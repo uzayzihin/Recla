@@ -74,3 +74,45 @@ Son yazım dosya saatinden değil zaman damgasından: masaüstü uygulaması bit
 ```
 
 Kaynak izi yol değil belge türü + satırdır (`kimlik:7`, `hafiza:37`); yol yayına çıkmaz. Örnek çıktı: `tools/robot/ornek/`.
+
+## Canlı nabız · `tools/robot/canli/` (Aşama 1b)
+
+Kullanıcı 29 Eyl 17:58: "live olmaliyiz her salise guncellenmeli". Şef onayı 18:2x: saniyede en çok 1 birleştirilmiş nabız, yalnız
+görünür sekmede abonelik, bütçe gözcüsü; sayfada dürüstçe "1 sn'de bir güncellenir". /app bu katmanı OKUR, yazmaz.
+
+```
+olay (kanca · gözcü) ──► gözcü (0,5 sn döngü, tekilleştirme, saniyede ≤1 nabız) ──► taşıma ──► sayfa (canli.js)
+kanca.py → ~/.recla/canli/olay.jsonl        dosya · supabase (robot_canli_yaz) · yerel SSE (yerel.py /akis)
+```
+
+| Dosya | İş |
+|---|---|
+| `olay.py` | olay şeması + `olay_kapisi` (yalnız sayı ve sabit kod) |
+| `kanca.py` | Claude Code kancası (PostToolUse · PostToolUseFailure · SubagentStop · Stop); ağ yok, çıktı yok, her durumda 0 |
+| `kanca_kur.py` | kancayı `~/.claude/settings.json`'a ekler/çıkarır (KULLANICI ADIMI; yedekli, `async: true`) |
+| `gozcu.py` | kuyruk + döküm imzası → olay → nabız; `nabiz_kapisi`; bütçe (`~/.recla/canli/butce.json`) |
+| `kosan.py` | şu an koşan (lider · cip · diger · is_akisi · alt_ajan · onay) + boşta + öteki hesap + bugünün sayaçları |
+| `canli.js` | sayfa istemcisi (UMD; `ReclaCanli.bagla/al/gorunum/kapi`) |
+| `yerel.py` · `ornek.html` | YEREL ölçüm (SSE); yayın değil |
+| `goc-taslak.sql` | Supabase göç TASLAĞI (supabase/migrations'a Aşama 2'de; uygulama ayrı "evet") |
+
+**Sabit şema adları** (değişirse sürüm artar):
+
+- Olay: `z` (ms) · `e` (`arac`/`ajan_bitti`/`oturum_durdu`) · `t` (adım türü) · `s` (H kodları) · `r` (ret türü) · `k` (`kanca`/`gozcu`) ·
+  `o` (oturum numarası) · `i` (çağrı numarası) · `a` (0/1 asistan)
+- Nabız (`surum` 1, `anahtar` `recla`): `gonderim` · `z_son` · `aralik_ms` · `n` · `sinif` · `arac_bugun` · `kosan{olcum, esik_sn,
+  sayim{lider,cip,diger,is_akisi,alt_ajan,onay}, liste[{tur, rol, son_sn, o}], bosta, surec, oteki_hesap{surec, dokum}}` ·
+  `bugun{olcum, gun, dokum, sayim{yazilan_mesaj, cip_tiklama, kesme, arac_cagrisi, asistan_arac_cagrisi, fis_denetimi, fis_ret,
+  kisit_kapisi, kisit_ret, bildirim, defter_cip, defter_kullanici_onayi}}` · `gecikme{ornek, p50, p95}` · `butce{ay_satir, sinir, kip}`
+- Supabase: tablo `robot_canli_nabiz(anahtar, nabiz, yazildi, surum)` tek satır · yazıcı `robot_canli_yaz(jsonb)` (service_role) ·
+  okuyucu `robot_canli_oku()` (anon) · Realtime kanalı `robot-canli`, `postgres_changes` süzgeci `anahtar=eq.recla`
+
+**Kurallar:** "canlı" yalnız bağlantı açık + son ileti ≤ 40 sn + ölçülmüş gecikme; koşan satırı 300 sn'yi geçince düşer (onay hariç);
+ilk okuma gecikme örneği sayılmaz; sözlük dışı kod `████`; yalnız `textContent`.
+
+**Ücret (ölçüldü 29 Eyl 18:1x, resmî belge):** Free (K17) Realtime ek ücreti $0; kota ayda 2 milyon ileti (her değişiklik × dinleyen
+istemci), aşılınca Fair Use kısıtı bütün projeye; Free: 200 eşzamanlı bağlantı, saniyede 100 ileti. Bugünkü hız 13.961 araç çağrısı,
+olaylı saniye 10.246 → sürekli açık 1 ziyaretçi ≈ 307 bin/ay. Bütçe varsayılanı 600.000 nabız/ay; aşınca 5 sn.
+
+**Kanca kurulumu (kullanıcı, tek komut):** `python3 tools/robot/canli/kanca_kur.py --uygula` (geri: `--geri`). Kanca kurulmazsa gözcü
+dökümden yine görür (algılama +0,5 sn).

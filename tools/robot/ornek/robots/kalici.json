@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "olcum": "2026-09-29T17:51:53+03:00",
+ "olcum": "2026-09-29T18:25:00+03:00",
  "olcu": {
   "kosan_sn": 300,
   "yarim_sn": 21600,
@@ -9,8 +9,8 @@
   "defter": "okundu"
  },
  "robot_sayisi": 18,
- "kosu_sayisi": 124,
- "kosan_sayisi": 4,
+ "kosu_sayisi": 126,
+ "kosan_sayisi": 3,
  "eslenemeyen_fis": 0,
  "durum_ad": {
   "kosuyor": [
@@ -81,7 +81,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "4. hüküm ALIGNED ████: S5 portal logo altı 9→0, ████ ve ████ gövdede kapandı, 718/2 yeni kırık 0",
@@ -97,7 +97,7 @@
      "satir": 31,
      "zaman": "2026-09-29T03:41:11+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "████ değişen PR'da ████ ile fark kutusunu ölç ve kırpıp gözle bak: #114 ████'da fark yalnız altyazı satırı (118,117)-(402,136).",
@@ -113,7 +113,7 @@
      "satir": 47,
      "zaman": "2026-09-29T03:41:11+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "ogrendi"
    },
    "sonraki_adim": {
@@ -127,7 +127,7 @@
      "satir": null,
      "zaman": "2026-09-29T03:41:11+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 42,
@@ -146,7 +146,7 @@
    },
    "son_kosu": {
     "no": 18,
-    "baslik": "Bağımsız denetçi · PR #114 ████ (İsim göçü main'e: canlıda \"Reader ████\" → Recla…)",
+    "baslik": "Bağımsız denetçi · PR #114 ████ (İsim göçü main'e: canlıda \"████\" → Recla…)",
     "durum": "bitti",
     "baslangic": "2026-09-29T02:18:48+03:00",
     "son_yazim": "2026-09-29T03:41:29+03:00"
@@ -180,40 +180,40 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
-    "metin": "Kayıt 2: 29 Eyl kayıtsız 13 söz + ████ sözleri → 23 §15 birebir (15 söz · 18 kayıt) · 01 29 ████ 2026 16:4x (#114 MERGED ████ · canlı 8 sayfa eski ad 0 · taban kırığı · ████ 16:40/████ 30…",
-    "gizli": 6,
+    "metin": "Kayıt 3: 23 §16 + ek (16:45-18:05 sözleri, ████ kayıtsız 4→0) · 01 17:4x + 18:0x düzeltme · 17 U24-U29 ek + U30-U36 + §3b (eski hesap ████ 8 + ████ 14 sahipli) · 02 17:5x · ████…",
+    "gizli": 5,
     "sebep": null,
     "gizli_sebep": {
      "ic_iz": 2,
-     "kisi": 3,
-     "musteri": 1
+     "kisi": 3
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "gecmis",
-     "satir": 24,
-     "zaman": "2026-09-29T17:02:00+03:00"
+     "satir": 25,
+     "zaman": "2026-09-29T18:08:48+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
-    "metin": "████ 'kayıtlı' eşleşmesi (ilk 40 karakter) başka satıra düşebilir: 16:21 'birleştir #114' K-G1 anışında, 16:31 söz 28 Eyl robot fişindeki yol önekinde, 16:41 söz 28 Eyl 02:20 sözünde bulundu. Fiş 'birebir' dediğinde kayıtlı görünen sözün gösterilen satırı okunur; söz orada değilse 23'e yazılır.…",
-    "gizli": 2,
+    "metin": "████ söz kapanışı: sonraki ████ satırının onay alanında söz metni birebir geçerse soz-bekleyen düşer; aynı metinli iki söz satırı (birleştir #75 ×2) tek kapanışla kapanır. Kapanış satırının hedefindeki #████ anahtarı olur: aynı gün 01'e #████ yazılmazsa fark çıkar. ████ hedefsiz sayısı ████'ten…",
+    "gizli": 7,
     "sebep": null,
     "gizli_sebep": {
-     "ic_iz": 2
+     "ic_iz": 4,
+     "kisi": 3
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "hafiza",
-     "satir": 18,
-     "zaman": "2026-09-29T17:01:53+03:00"
+     "satir": 21,
+     "zaman": "2026-09-29T18:08:41+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
-    "etiket": "tuzak"
+    "olcum": "2026-09-29T18:25:00+03:00",
+    "etiket": null
    },
    "sonraki_adim": {
     "metin": null,
@@ -224,50 +224,41 @@
     "kaynak": {
      "belge": "sonuc",
      "satir": null,
-     "zaman": "2026-09-29T17:02:17+03:00"
+     "zaman": "2026-09-29T18:09:07+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
-    "satir": 13,
-    "kaynakli": 13
+    "satir": 16,
+    "kaynakli": 16
    },
    "gecmis": {
-    "kosu": 19,
+    "kosu": 20,
     "son_tarih": "2026-09-29"
    },
    "kosu": {
     "toplam": 8,
-    "kosuyor": 1,
+    "kosuyor": 0,
     "beklemede": 0,
-    "bitti": 5,
+    "bitti": 6,
     "yarim": 2
    },
    "son_kosu": {
     "no": 8,
     "baslik": "Kayıt robotu: Kayıt 3: (a) 23-VIZYON: 29 Eyl kayıtsız sözler (████ ö…",
-    "durum": "kosuyor",
+    "durum": "bitti",
     "baslangic": "2026-09-29T17:46:12+03:00",
-    "son_yazim": "2026-09-29T17:52:04+03:00"
+    "son_yazim": "2026-09-29T18:09:38+03:00"
    },
-   "simdi": [
-    {
-     "no": 8,
-     "baslik": "Kayıt robotu: Kayıt 3: (a) 23-VIZYON: 29 Eyl kayıtsız sözler (████ ö…",
-     "son_yazim": "2026-09-29T17:52:04+03:00",
-     "son_yazim_sn": 0.0,
-     "adim": 44,
-     "asistan": 0
-    }
-   ],
+   "simdi": [],
    "kaynak_izi": {
     "kimlik": true,
     "hafiza": true,
     "gecmis": true,
     "fis": 8,
     "dokum": 6,
-    "sonuc": 5,
-    "defter": 8
+    "sonuc": 6,
+    "defter": 10
    },
    "log": "/robots/kayit/log",
    "kosular": "/robots/kayit/kosular.json"
@@ -286,7 +277,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "Bağlandığı araçlar (hiçbiri yeniden yazılmadı): ████ (para bayrağı) · ████ · ka… (████)",
@@ -301,7 +292,7 @@
      "satir": 18,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "Sıradaki: kusursuzlaştırma robotu satırı gündoğumuna bağlar · ████ 1-3 için kanca kararını kullanıcıya sunar · engel: yok.",
@@ -316,7 +307,7 @@
      "satir": 13,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -332,7 +323,7 @@
      "satir": 63,
      "zaman": "2026-09-28T02:23:21+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 8,
@@ -383,7 +374,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "Kanıt klasörü: ████ (gündoğumu çıktısı · zincir çıktısı · durum taslağı · rapor ilk 60 satır). (████)",
@@ -398,7 +389,7 @@
      "satir": 8,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "Prova sırasında gerçek ████ altına iki okuma özeti yazıldı (████; özetin varsayılan yeri, zararsız).",
@@ -413,7 +404,7 @@
      "satir": 14,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -429,7 +420,7 @@
      "satir": 28,
      "zaman": "2026-09-28T03:39:39+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 9,
@@ -480,7 +471,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "Ana belge: ████)",
@@ -495,7 +486,7 @@
      "satir": 9,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "Bu fiş 01-DURUM/17'ye yazmadı (YASAK).",
@@ -508,7 +499,7 @@
      "satir": 8,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -522,7 +513,7 @@
      "satir": null,
      "zaman": "2026-09-28T01:40:39+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 3,
@@ -576,7 +567,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "Kalıcılık ████ taraması: 7.791 ████ tarandı, 58 tam okundu, 206 talimat hamda 206/206 GEÇTİ; 18 tema VAR 5 · KISMEN 6 · YOK 4 · çelişki 1; rol arası ortak katman ve konuya göre getirme YOK, HAFIZA bu…",
@@ -591,7 +582,7 @@
      "satir": 17,
      "zaman": "2026-09-29T03:46:41+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "████",
@@ -608,7 +599,7 @@
      "satir": 25,
      "zaman": "2026-09-29T03:46:41+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "ogrendi"
    },
    "sonraki_adim": {
@@ -622,7 +613,7 @@
      "satir": 118,
      "zaman": "2026-09-29T03:46:20+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 20,
@@ -633,28 +624,37 @@
     "son_tarih": "2026-09-29"
    },
    "kosu": {
-    "toplam": 12,
-    "kosuyor": 0,
+    "toplam": 13,
+    "kosuyor": 1,
     "beklemede": 0,
     "bitti": 9,
     "yarim": 3
    },
    "son_kosu": {
-    "no": 12,
-    "baslik": "Kalıcılık ████ taraması: robot hafızası için bütün ████ talimatı",
-    "durum": "bitti",
-    "baslangic": "2026-09-29T02:37:20+03:00",
-    "son_yazim": "2026-09-29T03:47:24+03:00"
+    "no": 13,
+    "baslik": "Kaynak izi onarımı: '████ dedi' denip hamda olmayanlar + etiketsiz türetmeler",
+    "durum": "kosuyor",
+    "baslangic": "2026-09-29T18:09:32+03:00",
+    "son_yazim": "2026-09-29T18:24:09+03:00"
    },
-   "simdi": [],
+   "simdi": [
+    {
+     "no": 13,
+     "baslik": "Kaynak izi onarımı: '████ dedi' denip hamda olmayanlar + etiketsiz türetmeler",
+     "son_yazim": "2026-09-29T18:24:09+03:00",
+     "son_yazim_sn": 51.6,
+     "adim": 24,
+     "asistan": 0
+    }
+   ],
    "kaynak_izi": {
     "kimlik": true,
     "hafiza": true,
     "gecmis": true,
-    "fis": 12,
-    "dokum": 9,
+    "fis": 13,
+    "dokum": 10,
     "sonuc": 9,
-    "defter": 9
+    "defter": 10
    },
    "log": "/robots/ders/log",
    "kosular": "/robots/ders/kosular.json"
@@ -673,7 +673,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "29 Eyl ONARIM 2: 50+ doğrulama bulgusu üreticilerden kapandı (menü 60-108/140-188 her yerde, 44 px 0, basma 100%, CLS 0 ████ 21/21, ████, metin farkı listesi, ████ alt kısım); yeni kırık 0; dal u…",
@@ -689,7 +689,7 @@
      "satir": 21,
      "zaman": "2026-09-29T14:03:34+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "Öneri çipi kartı yalnız basınca doğar: ekran taraması tek başına kör. ████ geçişi 45 ekranı ████ haritasından okur, 7 çipi basar (4 görünüm × 7 = 28); onarımsız kopyada 'Seçim senin' tr 16 / katla 16 → DURDU, onarılmışta 0. Harf duyarsız tarama iki eşleşme daha çıkarır (bu maddenin dışı…",
@@ -706,7 +706,7 @@
      "satir": 104,
      "zaman": "2026-09-29T17:45:33+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "ogrendi"
    },
    "sonraki_adim": {
@@ -722,7 +722,7 @@
      "satir": 88,
      "zaman": "2026-09-29T14:03:11+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 99,
@@ -775,7 +775,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "Kural: önce prototip, onaysız kod/PR yok. (████)",
@@ -790,7 +790,7 @@
      "satir": 10,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "████'ı göremez: worktree kopyası scratchpad'den sunuldu, sahte ████ oturumu (harness) yalnız scratchpad'de.",
@@ -806,7 +806,7 @@
      "satir": 12,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "ogrendi"
    },
    "sonraki_adim": {
@@ -820,7 +820,7 @@
      "satir": null,
      "zaman": "2026-09-29T02:07:26+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 7,
@@ -873,7 +873,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "████ artık noindex'i iki yerden okur: HTML robots meta + ████ headers ████). ████ yoksa basım DURUR. (████)",
@@ -889,7 +889,7 @@
      "satir": 12,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "████ araması (site:, AI ████) başsız ve yerleşik tarayıcıda ████'ya takılır; CAPTCHA çözmek yasak. 'Yalnız masaüstünde koşar' deme: önce kayıtlı yollara bak: ████ checker/hesap kartı (████ §████ erişimi kullanıcı tuşu), ████ oturumsuz çalışır, ████ kullanıcının ████'unda girişsiz çalışır.…",
@@ -908,7 +908,7 @@
      "satir": 30,
      "zaman": "2026-09-29T02:47:57+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -924,7 +924,7 @@
      "satir": 22,
      "zaman": "2026-09-28T00:48:43+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 25,
@@ -975,7 +975,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "Gizlilik: kişi adı ve telefon bu dosyada, sayfada, PR'da yok (kural: ████). (████)",
@@ -990,7 +990,7 @@
      "satir": 8,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "og görseli yok (yalnız og:title/description): ████'nin kart görseli başsız tarayıcı ister, ████ önizlemesi başlık+açıklamayla çıkar.",
@@ -1006,7 +1006,7 @@
      "satir": 20,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -1020,7 +1020,7 @@
      "satir": 54,
      "zaman": "2026-09-28T04:06:53+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 15,
@@ -1073,7 +1073,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "████",
@@ -1090,7 +1090,7 @@
      "satir": 19,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "████ girişsiz: kaynak listesi tıklanınca giriş penceresi açılıyor; çerez bandında \"isteğe bağlıları reddet\" seçildi.",
@@ -1105,7 +1105,7 @@
      "satir": 23,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "ogrendi"
    },
    "sonraki_adim": {
@@ -1119,7 +1119,7 @@
      "satir": null,
      "zaman": "2026-09-28T01:26:30+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 18,
@@ -1172,7 +1172,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "Aylık tutar ████: kayıtlı ████ kararı yok (K59 ████ iç taban ████ ÷ ████, gösterilmez). (████)",
@@ -1189,7 +1189,7 @@
      "satir": 10,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "Sözleşmeyle uyum: ████'a giden çerçeve sözleşmesinin :████ satırı \"aylık ████ şimdi yazılmıyor\" diyor. Bu yüzden teklif sayfasının asıl yeri ████ gündeki karar görüşmesi.",
@@ -1205,7 +1205,7 @@
      "satir": 10,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "ogrendi"
    },
    "sonraki_adim": {
@@ -1222,7 +1222,7 @@
      "satir": 23,
      "zaman": "2026-09-28T01:32:53+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 5,
@@ -1273,7 +1273,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": null,
@@ -1286,7 +1286,7 @@
      "satir": null,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": null,
@@ -1299,7 +1299,7 @@
      "satir": null,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "sonraki_adim": {
     "metin": null,
@@ -1312,7 +1312,7 @@
      "satir": null,
      "zaman": null
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 0,
@@ -1359,7 +1359,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "Kullanıcı 28 Eyl 01:2x, birebir: \"daha hala ████ icin otomatik reels uretip atamiyon bile tweet bile atamiyorsun. (████)",
@@ -1375,7 +1375,7 @@
      "satir": 9,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "01:3x ████ · bu oturumda 3 dk önce üretilmiş kendi taslak çıktım (████; kullanıcı verisi 0, yeniden üretildi). \"Silme yok (taşı)\" kuralı çiğnendi; sonraki iki yenilemede ████ altına taşındı.",
@@ -1391,7 +1391,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -1405,7 +1405,7 @@
      "satir": null,
      "zaman": "2026-09-28T01:48:45+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 2,
@@ -1458,63 +1458,63 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
-    "metin": "Aşama 1: ████ veri katmanı (18 rol · 123 koşu · maskeli log · asistan robotları); 17/17 sınama, 18/18 mutasyon kırmızı; tam takım ████ (yeni kırık 0); robot/kalici-robot ████…",
-    "gizli": 3,
-    "sebep": null,
-    "gizli_sebep": {
-     "ic_iz": 3
-    },
-    "olculmedi": false,
-    "kaynak": {
-     "belge": "gecmis",
-     "satir": 23,
-     "zaman": "2026-09-29T17:49:08+03:00"
-    },
-    "olcum": "2026-09-29T17:51:53+03:00"
-   },
-   "ne_ogrendi": {
-    "metin": "Maske sınamasında ilk yeşil kanıt değil: ████ mutasyonun ████'ü yeşil kaldı (yol · e-posta · kapı ████ katmanı · BAŞLA); her korumaya tek başına ölçen örnek gerekti. Gözden geçirme ████ gerçek sızıntı buldu: ████ harfli firma adı, ████ bağlamında iç taban rakamı, kod izi (noktalı ad/deveHörgücü)…",
+    "metin": "Aşama ████ (salt okur): canlı ████ adres ölçüldü; İ02 dönüş kaydı yok (aktif teşhis akışı ████ koşu) → sayısız cümle; İ03 model dosyada, çelişki ad ('ilk proje'↔'ilk vaka'); İ04 ████' → ████ sı…",
     "gizli": 6,
     "sebep": null,
     "gizli_sebep": {
-     "fiyat": 4,
+     "fiyat": 3,
+     "ic_iz": 1,
      "kisi": 2
     },
     "olculmedi": false,
     "kaynak": {
-     "belge": "hafiza",
-     "satir": 41,
-     "zaman": "2026-09-29T17:49:08+03:00"
+     "belge": "gecmis",
+     "satir": 25,
+     "zaman": "2026-09-29T18:03:22+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
-    "etiket": "ogrendi"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
-   "sonraki_adim": {
-    "metin": "████ \"şerit açık: ████ mesajı (#115 → canlı doğruluk şeridi → bu ████ 2): ████ merge origin/main; ████ bağlama (18 kart × 6 alan, şu an koşan robotlar, ████ 18/18, envanter son ölçümden); İ07 kaynak satırları (████ · envanter:404) · İ08 envanter tazeleme · İ09 rozet/bugün · İ10 ████ ayrı sayım…",
-    "gizli": 8,
+   "ne_ogrendi": {
+    "metin": "/hakkimizda ve ████ elle yazılmış sayfa; üretici ████ yama listeleri (████). ████ için yama listesi yok, metin düzeltmesi yeni ████ satırı ister; §2-§12 hukukçu işaretli (████ §4.2), hukukçusuz yeniden yazılmaz.",
+    "gizli": 7,
     "sebep": null,
     "gizli_sebep": {
-     "ic_iz": 6,
-     "kisi": 1,
+     "ic_iz": 7
+    },
+    "olculmedi": false,
+    "kaynak": {
+     "belge": "hafiza",
+     "satir": 48,
+     "zaman": "2026-09-29T18:03:15+03:00"
+    },
+    "olcum": "2026-09-29T18:25:00+03:00",
+    "etiket": "tuzak"
+   },
+   "sonraki_adim": {
+    "metin": "████: K1, ████ kararları.",
+    "gizli": 3,
+    "sebep": null,
+    "gizli_sebep": {
+     "kisi": 2,
      "unvan": 1
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "sonuc",
-     "satir": 51,
-     "zaman": "2026-09-29T17:48:48+03:00"
+     "satir": 200,
+     "zaman": "2026-09-29T18:02:43+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
-    "satir": 36,
-    "kaynakli": 36
+    "satir": 43,
+    "kaynakli": 43
    },
    "gecmis": {
-    "kosu": 18,
+    "kosu": 20,
     "son_tarih": "2026-09-29"
    },
    "kosu": {
@@ -1529,23 +1529,23 @@
     "baslik": "Canlı doğruluk şeridi: ████ ana sayfa + /hakkimizda + ████ yanlış ve kaynaksız iddiaları",
     "durum": "kosuyor",
     "baslangic": "2026-09-29T17:46:08+03:00",
-    "son_yazim": "2026-09-29T17:51:57+03:00"
+    "son_yazim": "2026-09-29T18:21:38+03:00"
    },
    "simdi": [
     {
      "no": 8,
      "baslik": "Kalıcı robotlar: /robots'ta 18 adlı robot + canlı koşu + gerçek log (denetlenebilir)",
-     "son_yazim": "2026-09-29T17:51:52+03:00",
-     "son_yazim_sn": 1.2,
-     "adim": 102,
+     "son_yazim": "2026-09-29T18:24:43+03:00",
+     "son_yazim_sn": 17.5,
+     "adim": 189,
      "asistan": 1
     },
     {
      "no": 9,
      "baslik": "Canlı doğruluk şeridi: ████ ana sayfa + /hakkimizda + ████ yanlış ve kaynaksız iddiaları",
-     "son_yazim": "2026-09-29T17:51:57+03:00",
-     "son_yazim_sn": 0.0,
-     "adim": 45,
+     "son_yazim": "2026-09-29T18:21:38+03:00",
+     "son_yazim_sn": 202.3,
+     "adim": 135,
      "asistan": 0
     }
    ],
@@ -1555,7 +1555,7 @@
     "gecmis": true,
     "fis": 9,
     "dokum": 6,
-    "sonuc": 5,
+    "sonuc": 6,
     "defter": 6
    },
    "log": "/robots/site/log",
@@ -1578,7 +1578,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "Recla nihai form ana planı: 3 tur (sürüm 1 → ████ analizi 41 bulgu → sürüm 2 + ████ sürüm 3 eki), onaylandı; A 25 iş · B 7 başlık · C 5 aşama MONEY IN · D 19 tuş · E 10 risk; 24 kaynak satırı ████ ile s…",
@@ -1594,7 +1594,7 @@
      "satir": 31,
      "zaman": "2026-09-29T15:54:39+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": "Onaydan sonra plan kopyasındaki her dosya:satır ████ ile açılır; 24 satırda 1 kayma çıktı (boş satır). Uzun satırlı dosyada (01-DURUM) ████ ile kesilen çıktı yanlış 'tutmadı' alarmı verir; ████ ile satır içinde ara.",
@@ -1609,7 +1609,7 @@
      "satir": 18,
      "zaman": "2026-09-29T15:54:48+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
+    "olcum": "2026-09-29T18:25:00+03:00",
     "etiket": "ogrendi"
    },
    "sonraki_adim": {
@@ -1623,7 +1623,7 @@
      "satir": 83,
      "zaman": "2026-09-29T15:54:27+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 13,
@@ -1676,94 +1676,87 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
-    "metin": "████ kilit tablosu ████: 4 ████ + 6 ████ düğümü denetlendi (yerel PG16 26/26, kilitsiz mutasyonda tavan 5/5 delindi), tabloya eklendi; main 714/2 kırık → dal 716/0; PR #116 head ████, denetçi aligned,…",
-    "gizli": 5,
+    "metin": "Tek boğaz bekçisi: ████ 16 (bağ · bayt farkı · yok · ölçülemez → ████, onarım komutu, ████ olay) CLI+API+sarmalayıcı; ████ tek ölçüm (gosterge · tek-bogaz komutu); test 95→113, sınay…",
+    "gizli": 4,
     "sebep": null,
     "gizli_sebep": {
-     "arac": 2,
-     "ic_iz": 1,
+     "ic_iz": 2,
      "kisi": 2
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "gecmis",
-     "satir": 35,
-     "zaman": "2026-09-29T17:30:48+03:00"
+     "satir": 36,
+     "zaman": "2026-09-29T18:16:46+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
-    "metin": "Bir önceki satırın ('Maskeyi aramada SİLMEK…') kaynağı :41 yazıldı; o satır ████ test tablosu. Sınayıcı bulgularının doğru kaynağı SONUC :48-49 (8 bulgu tablosu :51-60).",
-    "gizli": 1,
+    "metin": "Harcama kapısı koruması yalnız ████'ü kendisi çağıran yolda: teklif · hazırlık · roleplay · lead ████ tarayıcı yalnız ████ sarmalayıcısına güvenir, bağ geri gelince kapısız; tek-bogaz bekçisi görür, durduramaz.",
+    "gizli": 4,
     "sebep": null,
     "gizli_sebep": {
-     "ic_iz": 1
+     "ic_iz": 4
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "hafiza",
-     "satir": 57,
-     "zaman": "2026-09-29T17:29:28+03:00"
+     "satir": 60,
+     "zaman": "2026-09-29T18:16:46+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00",
-    "etiket": null
+    "olcum": "2026-09-29T18:25:00+03:00",
+    "etiket": "ogrendi"
    },
    "sonraki_adim": {
-    "metin": null,
-    "gizli": 0,
+    "metin": "Fiş ████: 5 atlayan yola ████ ön çağrısı ekle (teklif · hazırlık · roleplay · lead ████ tarayıcı) ve kırmızı testini yaz (████ bağ senaryosuyla).",
+    "gizli": 5,
     "sebep": null,
-    "gizli_sebep": {},
-    "olculmedi": true,
+    "gizli_sebep": {
+     "ic_iz": 4,
+     "kisi": 1
+    },
+    "olculmedi": false,
     "kaynak": {
      "belge": "sonuc",
-     "satir": null,
-     "zaman": "2026-09-29T17:31:02+03:00"
+     "satir": 122,
+     "zaman": "2026-09-29T18:16:30+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
-    "satir": 52,
-    "kaynakli": 52
+    "satir": 55,
+    "kaynakli": 55
    },
    "gecmis": {
-    "kosu": 30,
+    "kosu": 31,
     "son_tarih": "2026-09-29"
    },
    "kosu": {
-    "toplam": 14,
-    "kosuyor": 1,
-    "beklemede": 0,
-    "bitti": 11,
+    "toplam": 15,
+    "kosuyor": 0,
+    "beklemede": 1,
+    "bitti": 12,
     "yarim": 2
    },
    "son_kosu": {
-    "no": 14,
-    "baslik": "Harcama kapısı bekçisi: tek boğaz bozulunca robotlar dursun",
-    "durum": "kosuyor",
-    "baslangic": "2026-09-29T17:46:09+03:00",
-    "son_yazim": "2026-09-29T17:51:26+03:00"
+    "no": 15,
+    "baslik": "Harcama kapısı: kapıyı çağırmayan 5 ████ yolu",
+    "durum": "beklemede",
+    "baslangic": null,
+    "son_yazim": null
    },
-   "simdi": [
-    {
-     "no": 14,
-     "baslik": "Harcama kapısı bekçisi: tek boğaz bozulunca robotlar dursun",
-     "son_yazim": "2026-09-29T17:51:26+03:00",
-     "son_yazim_sn": 27.1,
-     "adim": 26,
-     "asistan": 0
-    }
-   ],
+   "simdi": [],
    "kaynak_izi": {
     "kimlik": true,
     "hafiza": true,
     "gecmis": true,
-    "fis": 14,
+    "fis": 15,
     "dokum": 11,
-    "sonuc": 11,
-    "defter": 14
+    "sonuc": 12,
+    "defter": 15
    },
    "log": "/robots/sistem/log",
    "kosular": "/robots/sistem/kosular.json"
@@ -1782,7 +1775,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_olctu": {
     "metin": "████",
@@ -1798,7 +1791,7 @@
      "satir": 6,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "ne_ogrendi": {
     "metin": null,
@@ -1811,7 +1804,7 @@
      "satir": null,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "sonraki_adim": {
     "metin": "Sitemap'e /geo + /vaka (lastmod'lu) · ayrı fiş.",
@@ -1824,7 +1817,7 @@
      "satir": 63,
      "zaman": "2026-09-28T00:00:54+03:00"
     },
-    "olcum": "2026-09-29T17:51:53+03:00"
+    "olcum": "2026-09-29T18:25:00+03:00"
    },
    "hafiza": {
     "satir": 0,

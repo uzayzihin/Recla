@@ -38,6 +38,7 @@ MUSTERI = "Karadenizli"          # sahte müşteri sözlüğünde şirket adı
 KISI = "Hanife"                  # hareket._OZ_ADLAR'da
 DOSYA = "kur_kadro.py"
 KOMUT = "grep -rn parola"
+ESKI_AD = "Rea" + "der"          # robotun eski adı (isim göçü kapısı depoda düz yazısını saymasın diye parçalı)
 SIZINTI = ("şef", "Şef", EPOSTA, "ayse.kaya", "ornekfirma", YOL, "/Users/", "Bilinc/gizli", SIR, "GIZLIGIZLI", TELEFON, "532 111", MUSTERI,
            "karadenizli", KISI, DOSYA, "parola", "SGT GROUP", "TABAN", "@", "orkestra", "plan-anlik")
 SOZLUK = {"karadenizli": {"sirket": {"karadenizli"}, "ifade": {"mavi kavak"}, "kisi": {"hanife"}}}
@@ -287,7 +288,8 @@ class B_Sizinti(Temel):
                     "anahtar %s kasada" % SIR, "%s firmasına mail" % MUSTERI, "Mavi Kavak portalı", "Toplantıda Hanife Hanım vardı",
                     "`%s` koştu" % KOMUT, "db.onay ve isKur okunur", "fiyat 3.000 TL oldu", "Aylık ücret 1500", "SGT GROUP GLOBAL şirketi",
                     "%s aranır" % TELEFON, "gh pr create ile açıldı", "şef onayladı", "Şefin kararıyla", "şefe iletildi",
-                    "orkestra şefi yönetir", "The First Systemized robotu", "savaş lordu modunda"):
+                    "orkestra şefi yönetir", "The First Systemized robotu", "savaş lordu modunda", ESKI_AD + " Claude'un kararı",
+                    "robot " + ESKI_AD + " olarak açıldı"):
             m, n = K.maskele(ham, SOZLUK, izinli)
             self.assertGreater(n, 0, "KIRMIZI: maske hiçbir şey gizlemedi: %r" % ham)
             self.assertIsNone(K.metin_sebebi(m, SOZLUK, izinli), "KIRMIZI: maskeli metin kapıdan geçmedi: %r → %r" % (ham, m))
@@ -299,7 +301,7 @@ class B_Sizinti(Temel):
             self.assertNotIn(iz, m, "KIRMIZI: maske %r izini bıraktı: %r → %r" % (iz, ham, m))
             self.assertIsNotNone(K.metin_sebebi(ham, SOZLUK, izinli), "KIRMIZI: kapı ham %r metnini geçirdi" % ham)
         for temiz in ("Canlıda ölçer, uydurmaz: sayılar, sızıntı, canlı durum.", "PR'ı aynı head için salt-okur denetler.",
-                      "Şeffaf ölçüm, şefkatli dil ve şeftali rengi.",
+                      "Şeffaf ölçüm, şefkatli dil ve şeftali rengi.", "The Reader onayladı.",
                       "Site Robotu /robots sayfasını basar; 29 Eyl ölçüldü.", "GEO ve SEO ölçümü: 18 robot, 120 koşu."):
             m, n = K.maskele(temiz, SOZLUK, izinli)
             self.assertEqual((m, n), (temiz, 0), "yanlış pozitif: temiz metin maskelendi: %r → %r" % (temiz, m))

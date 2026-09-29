@@ -54,6 +54,7 @@ sys.path.insert(0, str(_BURASI.parent / "kur"))
 import hareket as H          # noqa: E402  salt okur: gizlilik süzgeci kalıpları, müşteri sözlüğü, adım türü, eşikler
 import hareket_sinif as HS   # noqa: E402  saf sınıflayıcı (H1…H26)
 import k59_metin             # noqa: E402  K59 iç unvan kalıbı (ICI_UNVAN)
+import isim_gocu             # noqa: E402  robotun eski adı: isim_gocu.KALAN (insan olan "The ..." hariç; ad burada yazılmaz)
 
 DEPO = _BURASI.parent.parent
 SURUM = 1
@@ -278,7 +279,8 @@ def _bulgular(s, sozluk, izinli):
     for d, sebep in ((_KOMUT, "ic_iz"), (_BAYRAK, "ic_iz"), (_YOL, "ic_iz"), (_DOSYA, "ic_iz"), (_NOKTALI, "ic_iz"),
                      (_CAGRI, "ic_iz"), (_ALT_CIZGI, "ic_iz"), (_KABUK, "ic_iz"), (H._AD_IZ, "ic_iz"), (H._OZ_IC, "ic_iz"),
                      (H._OZ_SIR, "sir"), (H._OZ_EPOSTA, "eposta"), (_AT, "eposta"), (H._OZ_TELEFON, "telefon"),
-                     (H._OZ_HITAP, "kisi"), (H._OZ_TERIM, "terim"), (k59_metin.ICI_UNVAN, "unvan"), (_SEF, "unvan")):
+                     (H._OZ_HITAP, "kisi"), (H._OZ_TERIM, "terim"), (k59_metin.ICI_UNVAN, "unvan"), (_SEF, "unvan"),
+                     (isim_gocu.KALAN, "unvan")):
         for m in d.finditer(s):
             ekle(m.start(), m.end(), sebep)
     for m in _DEVE.finditer(s):
