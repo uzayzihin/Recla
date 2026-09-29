@@ -26,17 +26,17 @@
     "/robots": "6732d7ad"
    },
    "saat_bas": "29 Eyl 07:25",
-   "saat_son": "29 Eyl 13:22",
+   "saat_son": "29 Eyl 13:47",
    "degismedi": true,
    "main_app": "fc6175b4",
    "main_app_esit": true
   },
   "guncel": {
-   "sha": "5cd67f7",
-   "saat": "29 Eyl 13:15",
+   "sha": "778d1c9",
+   "saat": "29 Eyl 13:40",
    "adres": "https://recla-git-prototip-tek-uzayzihin.vercel.app"
   },
-  "cekim": "29 Eyl 13:22"
+  "cekim": "29 Eyl 13:48"
  },
  "site": [
   [
@@ -3715,7 +3715,7 @@
     "--murekkep": "#0B0B0B",
     "--ink": "#0B0B0B"
    },
-   "sayfaH": 13095
+   "sayfaH": 13109
   },
   {
    "yuzey": "site",
@@ -3764,7 +3764,7 @@
     "--murekkep": "#F0EFEC",
     "--ink": "#F0EFEC"
    },
-   "sayfaH": 13095
+   "sayfaH": 13109
   },
   {
    "yuzey": "site",
