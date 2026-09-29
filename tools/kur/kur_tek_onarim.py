@@ -197,6 +197,23 @@ def pb_onarim2():
     return n
 
 
+# S5 CLS ≤ 0,1 (Lighthouse mobil /karsilastirma 0,1098 ölçüldü): başlığı olmayan sayfada ortak çubuk DOMContentLoaded'da gövdenin başına
+#   giriyor, bütün <main>'i aşağı itiyordu. Çubuğun yeri basılı sayfada durur (boş <header class="ust ust-menu">: CSS 72 px + 28 px ayırır,
+#   pb2_site.src.js cubukKur yerinde doldurur) → ilk boyamada yer hazır, kayma 0. Yer <main>'in başı. /karsilastirma: tek_kars.src.html.
+BAS_YER = '<header class="ust ust-menu pb2-yer" aria-label="Recla"></header>'
+BASLIKSIZ = ['isletme-test.html', 'palet/index.html', 'pb/karsilastirma/index.html', 'randevu.html']
+
+
+def baslik_yeri():
+    n = 0
+    for yol in BASLIKSIZ:
+        p = K / yol; s = p.read_text()
+        if BAS_YER in s: continue
+        m = re.findall(r'<main[^>]*>', s); assert len(m) == 1, yol  # sayfanın sütununda, öteki sayfalar gibi (bant da başlığın altına girer)
+        p.write_text(s.replace(m[0], m[0] + BAS_YER, 1)); n += 1
+    return n
+
+
 def bas_js():
     # S1: /beyin'de de Recla Beyni bandı (baş gözlemcisi; kur_beyin_her_yer.BAS_JS) · her sayfanın satır içi kopyası aynı
     eski, yeni = 'if(y==="/"||y==="/beyin")t=null;', 'if(y==="/")t=null;'
@@ -232,7 +249,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     sv = [a[a.index('--surum') + 1], a[a.index('--surum') + 2]] if '--surum' in a else []
     print('metin yamaları', metin_yamalari())
-    print('ONARIM 2 · K59b sayfa', k59b(), '· /yatirimci alt bilgi', yatirimci_alt(), '· /pb', pb_onarim2(), '· bant betiği', bas_js(), '· yasak 5', yasak5())
+    print('ONARIM 2 · K59b sayfa', k59b(), '· /yatirimci alt bilgi', yatirimci_alt(), '· /pb', pb_onarim2(), '· bant betiği', bas_js(), '· yasak 5', yasak5(), '· çubuk yeri', baslik_yeri())
     print('prototip katmanı eklenen', katman_ekle('vaka/oncesi-sonrasi/index.html'))
     print('bant CSS tazelenen', bant_css())
     print('beyin verisi', veri_yama('prototip/beyin-katman.js', envanter_ek), '· harita', veri_yama('prototip/serit.js', harita_ek))
