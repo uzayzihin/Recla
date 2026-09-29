@@ -606,6 +606,8 @@ const T_AD = {
   T30: 'parti durumu (JWT) is.durum ile, çift iz yok',
 };
 
+const GOCLER = readdirSync(path.join(KOK, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort();
+const TABAN_GOC = GOCLER.filter((f) => f < path.basename(GOC_AD));
 const ARAC = ['initdb', 'pg_ctl', 'psql'].every((a) => spawnSync('which', [a]).status === 0);
 const PG = { hazir: false, sebep: ARAC ? null : 'yerel PostgreSQL yok (initdb/pg_ctl/psql)' };
 function pgKur() {
@@ -630,8 +632,9 @@ function pgKurIc() {
   psql('aki_taban', `alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;`, true);
-  for (const f of readdirSync(path.join(KOK, 'supabase/migrations')).filter((f) => f.endsWith('.sql') && f !== path.basename(GOC_AD)).sort())
-    psql('aki_taban', oku('supabase/migrations/' + f), true, f);
+  // Taban: 0090'dan ÖNCE gelen göçlerin HEPSİ, dosya adı sırasıyla (origin/main'den gelen 0089 dahil). Sonrakiler (0091…) tabana girmez.
+  PG.taban = TABAN_GOC;
+  for (const f of PG.taban) psql('aki_taban', oku('supabase/migrations/' + f), true, f);
   psql('aki_taban', 'create publication supabase_realtime;', true);
   PG.hazir = true;
 }
@@ -640,6 +643,12 @@ function psql(db, sql, durdur = false, ad = '') {
     { input: sql, env: PG.env, encoding: 'utf8', maxBuffer: 64 << 20 });
   if (durdur && r.status) throw new Error(`psql ${ad || db}: ${r.stderr.slice(0, 400)}`);
   return r;
+}
+function sorgu(db, sql) {
+  const r = spawnSync('psql', ['-h', '127.0.0.1', '-p', String(PG.port), '-U', 'postgres', '-d', db, '-Atq', '-v', 'ON_ERROR_STOP=1', '-c', sql],
+    { env: PG.env, encoding: 'utf8' });
+  if (r.status) throw new Error(`psql ${db}: ${r.stderr.slice(0, 300)}`);
+  return r.stdout.trim();
 }
 let sayac = 0;
 function sina(gocMetni) {
@@ -661,7 +670,7 @@ after(() => {
 });
 const pgAtla = () => (pgKur(), PG.sebep || false);
 
-test('K2 · K5 · göç 0090 yerelde (shim + 0001…0088 + 0090): T01-T30 yeşil', { skip: pgAtla() }, () => {
+test('K2 · K5 · göç 0090 yerelde (shim + 0001…0089 + 0090): T01-T30 yeşil', { skip: pgAtla() }, () => {
   const s = sina(GOC);
   const eksik = Object.keys(T_AD).filter((t) => !s[t]);
   assert.deepEqual(eksik, [], 'sonucu okunmayan denetim');
@@ -671,6 +680,20 @@ test('K2 · K5 · göç 0090 yerelde (shim + 0001…0088 + 0090): T01-T30 yeşil
   assert.equal(psql('postgres', 'create database aki_iki template aki_taban;').status, 0);
   psql('aki_iki', GOC, true, '0090 ×1'); psql('aki_iki', GOC, true, '0090 ×2');
   psql('postgres', 'drop database aki_iki;');
+});
+
+test('E1 · sıra: 0090 origin/main\'in 0089 dahil bütün göçlerinden SONRA tek başına temiz koşar · numara tek · taban canlının bugünkü hâli', { skip: pgAtla() }, () => {
+  assert.deepEqual(GOCLER.filter((f) => f.startsWith('0090')), [path.basename(GOC_AD)], '0090 numarası tek değil');
+  assert.ok(PG.taban.includes('0089_robot_hareket_sayac.sql'), '0089 (main f497735, canlıda) tabanda yok');
+  assert.deepEqual(PG.taban, GOCLER.filter((f) => f < path.basename(GOC_AD)), 'taban 0090\'dan önceki göçlerin tamamı değil');
+  assert.ok(PG.taban.every((f, i) => i === 0 || PG.taban[i - 1] < f), 'taban sırasız');
+  // Taban = canlının 29 Eyl hâli: 0089'un nesneleri var, 0090'ınkiler yok.
+  assert.equal(sorgu('aki_taban', "select (to_regclass('public.robot_hareket_sayac') is not null)::text || ' ' || (to_regclass('public.app_robot_eslesme') is null)::text || ' ' || (to_regprocedure('public.kaynak_izi_oku(bigint,integer)') is null)::text"), 'true true true');
+  // 0090 tek dosya olarak, hata durdurmalı, iki kez: temiz.
+  assert.equal(psql('postgres', 'create database aki_e1 template aki_taban;').status, 0);
+  psql('aki_e1', GOC, true, '0090 ×1'); psql('aki_e1', GOC, true, '0090 ×2');
+  assert.equal(sorgu('aki_e1', "select (to_regclass('public.app_robot_eslesme') is not null)::text || ' ' || (to_regprocedure('public.kaynak_izi_oku(bigint,integer)') is not null)::text"), 'true true');
+  psql('postgres', 'drop database aki_e1;');
 });
 
 const MUTASYON = [

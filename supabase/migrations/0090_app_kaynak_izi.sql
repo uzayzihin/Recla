@@ -2,8 +2,12 @@
 -- 0090 — /app KAYNAK İZİ: kullanıcının /app'teki her komutu, Recla'nın her cevabı, oturum silme ve iş durumu denetim
 --        günlüğüne (events) · Realtime · kiracıya kilitli iki okuyucu (kaynak_izi_oku · app_robot_hareket_oku)
 -- ============================================================================
--- TASLAK · UYGULANMADI. Canlıya uygulamak ayrı "evet" ister (şef/kullanıcı). Numara: main'de son 0088, PR #115 0089'u tutuyor;
--- birleşme sırasında çakışırsa yeniden sayılır.
+-- TASLAK · UYGULANMADI. Canlıya uygulamak ayrı "evet" ister (kullanıcı: "0090 evet").
+-- SIRA (29 Eyl ölçümü): main f497735'te son göç 0089 (#115 birleşti; canlıda robot_hareket_sayac VAR, app_robot_eslesme ve
+--   kaynak_izi_oku YOK). 0090 0089'a DAYANIR (§7 robot_hareket_sayac_oku · robot_hareket_anlik_oku). #119 0091'i tutuyor, çakışma yok.
+--   1 · "birleştir #118" → 2 · "0090 evet" → yalnız bu dosya canlıya (supabase.sh tek; uygula.sh --canli TABAN'sız KOŞULMAZ) →
+--   3 · ayar satırı (§5b, Recla'nın kendi hesabı; kimlik göçte YOK) → 4 · aşağıdaki salt okuma doğrulaması.
+--   Yerel: shim + origin/main'in 0001…0089 göçlerinin HEPSİ sırayla + bu dosya (iki kez) temiz koşar (test/app-kaynak-izi.test.mjs).
 --
 -- Neden (kullanıcı 29 Eyl 18:0x, birebir): "the run keyboard u recla.app/app in icine tasiyoruz e o zaman orada bu isleri
 --   nasil yurutucem auditable yapmamassin" · "LOG everything - every action auditable."
@@ -55,7 +59,7 @@
 --       (zaman · robot · tur · sonuc · etiket · tr · kanit_yolu + son_yazim · kosan); ozet, pr, sahip, musteri_adlari ÇIKMAZ.
 --
 -- NASIL DOĞRULANIR
---   yerel: node --test test/app-kaynak-izi.test.mjs (PG16: shim + 0001…0088 + bu dosya; T01-T30 + kırmızı mutasyonlar)
+--   yerel: node --test test/app-kaynak-izi.test.mjs (PG16: shim + 0001…0089 hepsi sırayla + bu dosya ×2; T01-T30 + E1 + kırmızı mutasyonlar)
 --   canlı (uygulandıktan sonra, salt okuma):
 --     select pubname, tablename, attnames from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'events';
 --     select grantee, privilege_type from information_schema.role_table_grants where table_name = 'events'
