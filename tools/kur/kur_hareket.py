@@ -53,7 +53,7 @@ ROBOT_AD = {
     "satis": ("satış robotu", "sales robot"), "kurulum": ("kurulum robotu", "setup robot"),
     "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot"), "birlestirme": ("birleştirme robotu", "merge robot"),
     "yayin": ("yayın bekçisi", "release watcher"), "akis": ("otomasyon akışı", "automation flow"),
-    "insan": ("insan onayı", "human approval"), "sef": ("Recla · şef", "Recla · chief"),
+    "insan": ("insan onayı", "human approval"), "sef": ("Recla · lider robot", "Recla · lead robot"),
 }
 SONUC_AD = {   # anahtar → (TR, EN, sınıf)
     "gecti": ("geçti", "passed", "s-iyi"), "basarili": ("başarılı", "succeeded", "s-iyi"),
@@ -212,7 +212,11 @@ def sayaclar(v):
 SAYAC_AD = (("s24", "son 24 saatte hareket", "actions in the last 24 hours"),
             ("g7", "son 7 günde hareket", "actions in the last 7 days"),
             ("gecmeyen7", "7 günde geçmeyen ya da hata veren", "did not pass or failed in 7 days"),
-            ("birlesme7", "7 günde birleşen değişiklik", "changes merged in 7 days"),
+            # İ10 (fiş 20260929-1836): bu sayı "birlesme" TÜRÜNÜN sayısıdır; dalın main'le eşitlenmesi (etiket dal_esitleme, 0088) de bu
+            # türde. Okuyucu (0082) etiket kırılımı vermediği için PR birleşmesi ayrı sayılamıyor: etiket ne saydığını söyler (şef 29 Eyl
+            # ölçümü: 127-128 satır ↔ gerçek 80 PR). Ayrı sayım okuyucuya etiket sayacı eklenince (ayrı fiş).
+            ("birlesme7", "7 günde birleşme kaydı (PR birleşmesi ve dalın main'le eşitlenmesi birlikte)",
+             "merge records in 7 days (PR merges and branch syncs with main together)"),
             ("sinama7", "7 günde sınama ya da eski sürüm çalışması (sayılara girmez)", "test or old-version runs in 7 days (not in the counts)"))
 
 
@@ -784,8 +788,8 @@ def ajan_bolumu(m, k):
     return ('<section class="bolum ha" id="ajanlar" data-ha data-ha-kaynak="%s" data-ha-log="%s">' % (KAYNAK_AJAN, KAYNAK_LOG)
             + '<h2 class="gozetim">' + S("Ajan koşuları · asistan robotlar", "Agent runs · assistant robots") + "</h2>"
             + '<p class="duz">' + S(
-                "Robotların açtığı ajanlar da iş yapar: kaynak okur, denetler, çürütür, sınar, ölçer, yazar, kod değiştirir. Her koşu bir satırdır ve açan robotun asistan robotu diye adlandırılır: şefin açtığı ajan \"Recla'nın asistan robotu\", bir ajanın kendi açtığı yardımcı o ajanın asistan robotudur. Satırda tuş (şefin fişi mi, iş akışı mı), saat, süre, araç adımı sayısı, işlenen jeton ve son durum yazar; her koşunun logu adım adım açılır.",
-                "The agents the robots open do work too: they read sources, audit, refute, test, measure, write and change code. Every run is one row, named as the assistant robot of the robot that opened it: an agent opened by the chief is \"Recla's assistant robot\", and a helper an agent opens is that agent's assistant robot. Each row shows the trigger (the chief's brief or a workflow), the time, the duration, the number of tool steps, the units the model processed and the final status; each run's log opens step by step.")
+                "Robotların açtığı ajanlar da iş yapar: kaynak okur, denetler, çürütür, sınar, ölçer, yazar, kod değiştirir. Her koşu bir satırdır ve açan robotun asistan robotu diye adlandırılır: lider robotun açtığı ajan \"Recla'nın asistan robotu\", bir ajanın kendi açtığı yardımcı o ajanın asistan robotudur. Satırda tuş (lider robotun fişi mi, iş akışı mı), saat, süre, araç adımı sayısı, işlenen jeton ve son durum yazar; her koşunun logu adım adım açılır.",
+                "The agents the robots open do work too: they read sources, audit, refute, test, measure, write and change code. Every run is one row, named as the assistant robot of the robot that opened it: an agent opened by the lead robot is \"Recla's assistant robot\", and a helper an agent opens is that agent's assistant robot. Each row shows the trigger (the lead robot's brief or a workflow), the time, the duration, the number of tool steps, the units the model processed and the final status; each run's log opens step by step.")
             + " " + k("a0GjG6td") + "</p>"
             + '<p class="hk-baslik"><span data-ha-ozet-metin>' + S(
                 "Ajan koşuları canlı akıştan gelir; akış bağlanınca burada rol ve koşu sayısı yazar.",
@@ -1025,8 +1029,8 @@ def sayfa(v, sinif=_SINIF_CANLI):
                  "It proves the robots are working on Recla's own work: every row comes from a record file, a merge or a flow run. It is not a client result; measured client results are still zero. Runs of a flow whose name marks it as a test, and runs on a flow version that was replaced later, are faded and not counted: the flow's name does not tell whether such a run was real work or a test, so it is not counted as real work.")
              + " " + k("XJUqWH34", "SJ9l98kf") + "</p>"
              + '<p class="duz">' + S(
-                 "Konuşma satırı, Recla şefin konuşmasından yazılmış tek cümlelik bir kayıttır; yalnız kanıt eşi olan satır yayına çıkar. Kişi adı, e-posta, adres, telefon, fiyat ya da araç adı geçen satır, kaynağın adını taşıyan satır ve sayfanın tabir kuralına uymayan satır yayına çıkmaz; süzgeçte kalan satır sayılır. Konuşma satırı hareket sayısına girmez, ayrı sayılır.",
-                 "A conversation row is a one-sentence record written from the Recla chief's conversation; only rows with a matching evidence record are published. Rows naming a person, an email, an address, a phone number, a price or a tool, rows naming the source, and rows that break the page's wording rule are not published; the rows held back by the filter are counted. Conversation rows are not in the action counts; they are counted separately.")
+                 "Konuşma satırı, Recla lider robotunun konuşmasından yazılmış tek cümlelik bir kayıttır; yalnız kanıt eşi olan satır yayına çıkar. Kişi adı, e-posta, adres, telefon, fiyat ya da araç adı geçen satır, kaynağın adını taşıyan satır ve sayfanın tabir kuralına uymayan satır yayına çıkmaz; süzgeçte kalan satır sayılır. Konuşma satırı hareket sayısına girmez, ayrı sayılır.",
+                 "A conversation row is a one-sentence record written from the conversation of Recla's lead robot; only rows with a matching evidence record are published. Rows naming a person, an email, an address, a phone number, a price or a tool, rows naming the source, and rows that break the page's wording rule are not published; the rows held back by the filter are counted. Conversation rows are not in the action counts; they are counted separately.")
              + " " + k("a0GjG6td", "XJUqWH34") + "</p>"
              + '<p class="duz">' + S(
                  "Liste son 30 günün son 500 hareketini gösterir%s. Saati kayıtta olmayan iş kaydı listeye alınmaz; saat tahmin edilmez. Dal adı, dosya yolu, görev metni, müşteri adı ve kullanılan aracın adı basılmaz." % ((", ilk satır " + ilk) if ilk else ""),
@@ -1130,7 +1134,7 @@ def sina():
     with tempfile.TemporaryDirectory() as d:
         p = pathlib.Path(d) / "a.json"; p.write_text(json.dumps(v2(temiz), ensure_ascii=False), encoding="utf-8")
         yesil = sayfa(anlik_oku(p))
-    assert ('<span lang="tr">%s</span>' % temiz) in yesil and "Recla · şef" in yesil, "H1 yeşil: özet basılmadı"
+    assert ('<span lang="tr">%s</span>' % temiz) in yesil and "Recla · lider robot" in yesil, "H1 yeşil: özet basılmadı"
     assert "Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte 1, 7 günde 1." in yesil
     # E2: 217 karakterlik eski açıklama · güven cümlesi sonda · 61 karakterlik title → üçü de durmalı
     eski = ("Recla robotlarının ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, "

@@ -131,6 +131,12 @@ KART_SUREN = O["kart_suren"]
 # kart, günlük sayıları) kesit/olcum() tanımında kalır: iki ölçümün saati sayfada ayrı ayrı yazar.
 import kur_kadro as _KD
 ENV = _KD.oku()
+# Kalıcı robotlar (fiş 20260929-1836 Aşama 2; kullanıcı 29 Eyl 17:58 "live olmaliyiz her salise guncellenmeli"): tepe pano + 18 kalıcı
+# robot kartı + canlı nabız, kadro tepesinin HEMEN ALTINDA (sıra kapısı: tepe dörtlüsünün önünde robot adı 0). Veri robots/kalici.json +
+# robots/pano.json (tools/robot/kalici.py · pano.py; kendi ölçüm anlarıyla, kesitten bağımsız). Kapı tools/robot/sayfa.py bolum_kapisi.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "robot"))
+import sayfa as _KS
+KALICI = _KS.veri()
 ENS = ENV["sayilar"]
 ENV_TR, ENV_EN = _KD.uzun(ENV["an"]), _KD.uzun(ENV["an"], True)
 _IS_ILK = min(x["ilk"] for x in ENV["gorev_robotlari"] if x.get("ilk"))   # K59d: işlerin başlangıcı (envanter)
@@ -498,7 +504,7 @@ for _kk in ("k%d" % i for i in range(_HERO_BAS + 1, m.n + 1)):
     _iz_en = __import__("kur_ortak").IZ_NASIL_EN
     _on, _ip, _son = m.en[_kk].partition(_iz_en)
     m.tr[_kk], m.en[_kk] = _KD.kesme(m.tr[_kk]), _KD.kesme(_on) + _ip + _KD.kesme(_son)
-_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM), _KD.KADRO_YOL) +
+_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KS.bolum, KALICI, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM), _KD.KADRO_YOL) +
                _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
                _kd(_KD.kayitlar, kayit_bag, ("organizasyon", "site", "satis", "kurulum", "musteri-bulma"), SAYIM_TR, SAYIM_EN, SAAT))
 P.append(_KADRO_HTML)
@@ -725,7 +731,7 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz �
 SSS = [
  # 25 Eyl (robot/robots-envanter): eski cevap "Sistemi üç robot kurar" diyordu; "3" şema bölümlerinin sayısıydı. Sayı artık envanterden.
  ("Bu sistemleri kim kurdu?", "Who built these systems?",
-  "Recla, yani şef, işi tek sonuçlu görevlere böler ve asistan robotlarına dağıtır; kaynak kayıtlarını okuyup karta çeviren de onun asistan robotlarıdır. Sistemleri %d adlı robot kurar ve çalıştırır; her iş ayrı bir denetçiye kontrol ettirilir. İnsanın yaptığı tek şey onay vermek." % ENS["adli_robot"],
+  "Recla, yani lider robot, işi tek sonuçlu görevlere böler ve asistan robotlarına dağıtır; kaynak kayıtlarını okuyup karta çeviren de onun asistan robotlarıdır. Sistemleri %d adlı robot kurar ve çalıştırır; her iş ayrı bir denetçiye kontrol ettirilir. İnsanın yaptığı tek şey onay vermek." % ENS["adli_robot"],
   "Recla, the lead robot, splits the work into single-outcome tasks and hands them to its assistant robots; reading the source records and turning them into cards is also done by its assistant robots. %d named robots build and run the systems, and every job is checked by a separate auditor. The only thing a human does is approve." % ENS["adli_robot"],
   ("01M080C5", "ormd8kWA")),
  ("“Kurulu” tam olarak ne demek?", "What exactly does “installed” mean?",
@@ -805,7 +811,7 @@ head = ('<!doctype html><html lang="tr"><head><meta charset="utf-8">'
   '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'
   "<title>" + BASLIK + " · Recla</title>\n"
   '<meta name="description" content="' + DESC + '">\n'
-  "<style>\n" + CSS + EK_CSS + _HK.CSS + "</style></head><body>\n")
+  "<style>\n" + CSS + EK_CSS + _HK.CSS + _KS.CSS + "</style></head><body>\n")
 
 def jsonld():
     # Kurum düğümü öteki sekiz sayfayla AYNI kaynaktan (F7b · kETG9fgX NAP birebir · nbjnnQSi): önce burada ayrı, adressiz ve
@@ -845,6 +851,7 @@ kuyruk = (jsonld() + "<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_as
           "window.RC_SOZ = " + json.dumps(SOZ, ensure_ascii=False).replace("\u2014", "\\u2014") + ";\n" + DAVRANIS + "\n</script>\n"
           "<script>\n" + TOGGLE.replace("__TR__", json.dumps(m.tr, ensure_ascii=False)).replace("__EN__", json.dumps(m.en, ensure_ascii=False)) + "\n</script>\n" +
           "<script>\n" + _HK.js() + "\n</script>\n" +
+          "<script>\n" + _KS.js(KALICI) + "\n</script>\n" +
           "<script>\n" + __import__("kur_ortak").HAREKET + "\n</script>\n")
 
 YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",

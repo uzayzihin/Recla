@@ -1,7 +1,11 @@
 /* Canlı nabız · sayfa istemcisi (fiş 20260929-1710 Aşama 1b · şef 17:58: "live olmaliyiz her salise guncellenmeli").
  *
  * Kaynak: gözcünün nabzı (saniyede en çok 1; sayfada dürüstçe "1 sn'de bir güncellenir" yazar). Taşıma: Supabase Realtime
- * (robot_canli_nabiz tek satır UPSERT, goc-taslak.sql) ya da yerel ölçüm için SSE (yerel.py /akis).
+ * (robot_canli_nabiz tek satır UPSERT, 0091) ya da yerel ölçüm için SSE (yerel.py /akis). Aşama 2: /robots aynı kökenden 1 sn
+ * yoklar (canli.json; /robots CSP'si connect-src 'self', dış köken açılmaz). Yoklamada aynı nabız tekrar gelir: gonderim
+ * değişmedikçe işlenmez (gecikme örneği şişmez). Ziyaretçinin saati kaynaktan 2 sn'den fazla saparsa gecikme cevabın Date
+ * başlığıyla düzeltilir (1 sn çözünürlük; altında düzeltme yok).
+ * Durum: 'canli' · 'olculuyor' · 'durgun' (bağlantı var, 40 sn yeni nabız yok: akış durdu) · 'baglanti_yok' · 'bekleniyor'.
  * Kurallar (Recla Beyni: sahte canlılık yok):
  *   · Yalnız textContent. Nabızdaki her değer sayı ya da SABİT SÖZLÜKTEN kod; sözlük dışı kod "████" basılır, nabız kapıdan
  *     geçmezse hiç işlenmez (red sayacı artar).
@@ -26,13 +30,14 @@
   var ROL_AD = {
     denetci: ['Bağımsız Denetçi', 'Independent Auditor'], kayit: ['Kayıt Robotu', 'Record Robot'],
     kontrol: ['Kontrol Robotu', 'Control Robot'], devir: ['Gündoğumu-Günbatımı Robotu', 'Sunrise-Sunset Robot'],
-    hesap: ['Hesap ve Giriş Robotu', 'Account Robot'], ders: ['Ders ve Kaynak İzi Robotu', 'Source Trail Robot'],
+    hesap: ['Hesap ve Giriş Robotu', 'Account Robot'], ders: ['Kaynak İzi Robotu', 'Source Trail Robot'],
     prototip: ['Prototip Robotu', 'Prototype Robot'], app: ['/app Robotu', '/app Robot'], geo: ['GEO/SEO Robotu', 'GEO/SEO Robot'],
     portal: ['Portal ve Vaka Robotu', 'Portal and Case Robot'], musteri: ['Müşteri Teslim Robotu', 'Client Delivery Robot'],
     moneyin: ['MONEY IN Robotu', 'MONEY IN Robot'], satis: ['Satış Robotu', 'Sales Robot'], icerik: ['İçerik Robotu', 'Content Robot'],
     site: ['Site Robotu', 'Site Robot'], altyapi: ['Altyapı Robotu', 'Infrastructure Robot'],
     sistem: ['Sistem İnşa Robotu', 'System Builder Robot'], olcum: ['Ölçüm Robotu', 'Measurement Robot']
   };
+  var ROL_YOL = { ders: 'kaynak-izi' };   // yayın adresi (kart kimliği · günlük yolu): tabir kararı 23 Eyl
   var SINIF = /^H(?:[1-9]|1[0-9]|2[0-6])$/;
   var BUGUN = ['yazilan_mesaj', 'cip_tiklama', 'kesme', 'arac_cagrisi', 'asistan_arac_cagrisi', 'fis_denetimi', 'fis_ret',
     'kisit_kapisi', 'kisit_ret', 'bildirim', 'defter_cip', 'defter_kullanici_onayi'];
@@ -67,13 +72,24 @@
     return d[Math.min(d.length - 1, Math.round(p / 100 * (d.length - 1)))];
   }
 
-  function yeni() { return { nb: null, alindi: null, ornek: [], red: 0, baglanti: false }; }
+  function yeni() { return { nb: null, alindi: null, ornek: [], red: 0, baglanti: false, fark: 0, fark_ornek: [], tekrar: 0 }; }
+
+  /* Ziyaretçi saati ↔ kaynak saati: Date başlığı (1 sn'ye kesik) → fark örneği; ortanca |fark| > 2 sn ise uygulanır. */
+  function saatFarki(durum, sunucu, yerel) {
+    if (!isFinite(sunucu)) return durum.fark;
+    durum.fark_ornek.push(sunucu + 500 - yerel);
+    if (durum.fark_ornek.length > 15) durum.fark_ornek.shift();
+    var f = yuzdelik(durum.fark_ornek, 50);
+    durum.fark = Math.abs(f) > 2000 ? f : 0;
+    return durum.fark;
+  }
 
   /* Nabzı işle. alindi: sayfanın saati (ms). Gecikme örneği yalnız CANLI gelen ve yeni olay taşıyan nabızdan (n > 0);
      ilk okuma (bağlanınca verilen son nabız) örnek sayılmaz: eski nabız gecikmeyi şişirir, canlılık kanıtı da değildir. */
   function al(durum, ham, alindi, ilk) {
     var nb = kapi(ham);
     if (!nb) { durum.red++; return durum; }
+    if (durum.nb && durum.nb.gonderim === nb.gonderim) { durum.tekrar++; return durum; }   // yoklamada aynı nabız
     durum.nb = nb; durum.alindi = alindi;
     if (!ilk && nb.n > 0 && nb.z_son !== null) {
       durum.ornek.push(Math.max(0, alindi - nb.z_son));
@@ -91,7 +107,8 @@
     g.son_hareket_sn = nb.z_son === null ? null : Math.max(0, Math.round((simdi - nb.z_son) / 1000));
     g.cozunurluk_ms = nb.aralik_ms;
     var sessiz = (simdi - durum.alindi) / 1000;
-    if (!durum.baglanti || sessiz > DURGUN_SN) g.durum = 'baglanti_yok';
+    if (!durum.baglanti) g.durum = 'baglanti_yok';
+    else if (sessiz > DURGUN_SN) g.durum = 'durgun';
     else if (g.gecikme.ornek < 1) g.durum = 'olculuyor';
     else g.durum = 'canli';
     if (nb.kosan) {
@@ -99,13 +116,14 @@
       for (var i = 0; i < nb.kosan.liste.length; i++) {
         var x = nb.kosan.liste[i], sn = x.son_sn + yas;
         if (x.tur !== 'onay' && sn >= KOSAN_SN) continue;       // eski olay "koşuyor" gösterilmez
-        g.kosan.push({ tur: ad(TUR_AD, x.tur, dil), rol: x.rol === null ? null : ad(ROL_AD, x.rol, dil), sn: Math.round(sn) });
+        g.kosan.push({ tur: ad(TUR_AD, x.tur, dil), rol: x.rol === null ? null : ad(ROL_AD, x.rol, dil), sn: Math.round(sn),
+          anahtar: x.rol !== null && Object.prototype.hasOwnProperty.call(ROL_AD, x.rol) ? (ROL_YOL[x.rol] || x.rol) : null, kod: x.tur });
       }
       for (var t in nb.kosan.sayim) g.sayim[t] = nb.kosan.sayim[t];
       g.bosta = nb.kosan.bosta; g.oteki_hesap = nb.kosan.oteki_hesap ? nb.kosan.oteki_hesap.surec : null;
       g.kosan_olcum = nb.kosan.olcum;
     }
-    if (g.durum !== 'canli') g.kosan = g.kosan.filter(function (x) { return x.tur === ad(TUR_AD, 'onay', dil); });
+    if (g.durum !== 'canli') g.kosan = g.kosan.filter(function (x) { return x.kod === 'onay'; });
     g.bugun = nb.bugun ? nb.bugun.sayim : null; g.bugun_olcum = nb.bugun ? nb.bugun.olcum : null;
     g.arac_bugun = nb.arac_bugun; g.gonderim = nb.gonderim; g.butce_kip = nb.butce ? nb.butce.kip : null;
     return g;
@@ -113,7 +131,7 @@
 
   var DURUM_METIN = {
     canli: ['canlı', 'live'], olculuyor: ['bağlandı · gecikme ölçülüyor', 'connected · measuring latency'],
-    baglanti_yok: ['bağlantı yok', 'no connection'], bekleniyor: ['bağlanıyor', 'connecting']
+    durgun: ['akış durdu', 'stream stopped'], baglanti_yok: ['bağlantı yok', 'no connection'], bekleniyor: ['bağlanıyor', 'connecting']
   };
 
   function saat(ms) { if (ms === null || ms === undefined) return GIZLI; var d = new Date(ms); return d.toLocaleTimeString('tr-TR'); }
@@ -138,11 +156,21 @@
     yaz('arac-bugun', g.arac_bugun === undefined ? GIZLI : String(g.arac_bugun));
     yaz('olcum', saat(g.gonderim));
     TUR.forEach(function (t) { yaz('sayim-' + t, g.sayim[t] === undefined ? GIZLI : String(g.sayim[t])); });
+    var top = null;
+    TUR.forEach(function (t) { if (t !== 'onay' && g.sayim[t] !== undefined) top = (top || 0) + g.sayim[t]; });
+    yaz('kosan-toplam', top === null ? GIZLI : String(top));
     yaz('bosta', g.bosta === undefined || g.bosta === null ? GIZLI : String(g.bosta));
     yaz('oteki-hesap', g.oteki_hesap === undefined || g.oteki_hesap === null ? GIZLI : String(g.oteki_hesap));
     yaz('kosan-olcum', saat(g.kosan_olcum));
     BUGUN.forEach(function (b) { yaz('bugun-' + b, g.bugun && g.bugun[b] !== undefined ? String(g.bugun[b]) : GIZLI); });
     yaz('bugun-olcum', saat(g.bugun_olcum));
+    /* Robot kartları: data-canli-rol="<anahtar>" yuvası yalnız o rolün şu an koşan satırıyla dolar; öteki yuvalar boşalır. */
+    var yuva = kokEl.querySelectorAll ? kokEl.querySelectorAll('[data-canli-rol]') : [];
+    for (var y = 0; y < yuva.length; y++) {
+      var rk = yuva[y].getAttribute('data-canli-rol'), bul = null;
+      for (var q = 0; q < g.kosan.length; q++) if (g.kosan[q].anahtar === rk) { bul = g.kosan[q]; break; }
+      yuva[y].textContent = bul ? ((dil ? 'now: ' : 'şu an: ') + bul.tur + ' · ' + sure(bul.sn, dil)) : '';
+    }
     var liste = el('kosan');
     if (liste) {
       while (liste.firstChild) liste.removeChild(liste.firstChild);
@@ -154,13 +182,42 @@
     }
   }
 
-  /* Bağlan: {kok: Element, sse: '/akis'} ya da {kok, supabase: {url, anahtar, istemci}}. Görünür sekmede açık. */
+  /* Yoklama aralığı: taze akışta 1 sn; akış durduysa 5 sn; bağlantı yoksa 10 sn (boşuna istek yok). */
+  function aralik(durum, simdi) {
+    if (!durum.baglanti) return 10000;
+    if (!durum.nb || (simdi - durum.alindi) / 1000 > DURGUN_SN) return 5000;
+    return 1000;
+  }
+
+  /* Bağlan: {kok: Element, yoklama: adres} · {kok, sse: '/akis'} · {kok, supabase: {istemci}}. Görünür sekmede açık. */
   function bagla(o) {
     var durum = yeni(), kapat = null, dil = o.dil || 0;
     function isle(ham) { al(durum, ham, Date.now()); }
+    // Basılı görüntü (sayfanın kendi anlık ölçümü): ilk okuma sayılır; alındığı an = ölçüldüğü an (bağlantı yok, "canlı" değil).
+    if (o.ilk) al(durum, o.ilk, o.ilk.gonderim, true);
     function ac() {
       if (kapat) return;
-      if (o.sse) {
+      if (o.yoklama) {
+        var URL = o.yoklama, dur = false, zam = null, ilk = true;
+        var tur = function () {
+          if (dur) return;
+          fetch(URL, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+            if (!r.ok) throw new Error('durum ' + r.status);
+            var d = Date.parse(r.headers.get('Date') || '');
+            return r.json().then(function (j) { return [j, d]; });
+          }).then(function (x) {
+            var simdi = Date.now();
+            durum.baglanti = true;
+            saatFarki(durum, x[1], simdi);
+            al(durum, x[0], simdi + durum.fark, ilk);               // ilk okuma gecikme örneği değil
+            ilk = false;
+          }).catch(function () { durum.baglanti = false; }).then(function () {
+            if (!dur) zam = setTimeout(tur, aralik(durum, Date.now()));
+          });
+        };
+        tur();
+        kapat = function () { dur = true; if (zam) clearTimeout(zam); durum.baglanti = false; };
+      } else if (o.sse) {
         var es = new EventSource(o.sse);
         es.onopen = function () { durum.baglanti = true; };
         es.onerror = function () { durum.baglanti = false; };
@@ -182,11 +239,15 @@
     // hepAcik YALNIZ yerel ölçüm sayfası içindir (gizli önizleme panosunda document.hidden true); yayın sayfası kullanmaz.
     document.addEventListener('visibilitychange', gorunurluk);
     gorunurluk();
-    var zaman = setInterval(function () { bas(o.kok, gorunum(durum, Date.now(), dil), dil); }, 250);
+    var zaman = setInterval(function () {
+      var d = o.dilAl ? o.dilAl() : dil;                        // sayfanın dil düğmesi değişirse bir sonraki çizimde
+      bas(o.kok, gorunum(durum, Date.now(), d), d);
+    }, 250);
     return { durum: durum, dur: function () { clearInterval(zaman); if (kapat) kapat(); } };
   }
 
-  var Canli = { kapi: kapi, yeni: yeni, al: al, gorunum: gorunum, bagla: bagla, KOSAN_SN: KOSAN_SN, DURGUN_SN: DURGUN_SN,
+  var Canli = { ROL_AD: ROL_AD, ROL_YOL: ROL_YOL, kapi: kapi, yeni: yeni, al: al, gorunum: gorunum, bagla: bagla, saatFarki: saatFarki, aralik: aralik, bas: bas,
+    DURUM_METIN: DURUM_METIN, KOSAN_SN: KOSAN_SN, DURGUN_SN: DURGUN_SN,
     TUR: TUR, BUGUN: BUGUN, GIZLI: GIZLI };
   if (typeof module !== 'undefined' && module.exports) module.exports = Canli;
   else kok.ReclaCanli = Canli;

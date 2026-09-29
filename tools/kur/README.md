@@ -9,7 +9,8 @@ Sayfayı elle düzenlemek yanlıştır; bir sonraki basımda kaybolur. Metni ya 
 python3 tools/kur/bas.py                      # index.html + yatirimci.html
 python3 tools/kur/kur_r.py robots.html        # robots.html
 python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçevesi + AA renkleri
-python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü)
+python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü; site · satis'e kalıcı koşular bölümü)
+python3 tools/robot/kalici.py && python3 tools/robot/pano.py && python3 tools/robot/sayfa.py --log   # kalıcı robotlar: veri + 16 günlük (ÖNCE bunlar; kur_log ve kur_r okur)
 python3 tools/kur/kur_vaka.py                 # vaka/<slug>/index.html (anonim; adlı sürüm yalnız izin dosyasıyla)
 python3 tools/kur/kur_cevap.py                # cevap/<slug>.html × 12 + cevaplar.html + vaka/recla-geo (GEO cevap sayfaları; --sina · --dayanak)
 python3 tools/kur/kur_logo.py --bas            # site simgeleri = üçgen (icon.svg): favicon.ico + og-cover.png işareti + logo-ucgen.sha256 (--denetle · --sina)

@@ -34,10 +34,10 @@ test('canlı: gecikme ölçülmeden "canlı" yazılmaz (KIRMIZI örnek)', () => 
   const d = bagli();
   C.al(d, nabiz({ n: 0 }), T0 + 100);                       // olaysız nabız: örnek yok
   assert.equal(C.gorunum(d, T0 + 200).durum, 'olculuyor', 'KIRMIZI: ölçülmemiş gecikmeyle canlı dendi');
-  C.al(d, nabiz(), T0 + 400, true);                         // ilk okuma (bağlanınca verilen son nabız): örnek sayılmaz
+  C.al(d, nabiz({ gonderim: T0 + 1 }), T0 + 400, true);     // ilk okuma (bağlanınca verilen son nabız): örnek sayılmaz
   assert.equal(C.gorunum(d, T0 + 500).gecikme.ornek, 0);
   assert.notEqual(C.gorunum(d, T0 + 500).durum, 'canli');
-  C.al(d, nabiz(), T0 + 400);                               // canlı gelen olaylı nabız: örnek 700 ms
+  C.al(d, nabiz({ gonderim: T0 + 2 }), T0 + 400);           // canlı gelen olaylı nabız: örnek 700 ms
   const g = C.gorunum(d, T0 + 500);
   assert.equal(g.durum, 'canli');
   assert.deepEqual([g.gecikme.ornek, g.gecikme.p95], [1, 700]);
@@ -46,11 +46,40 @@ test('canlı: gecikme ölçülmeden "canlı" yazılmaz (KIRMIZI örnek)', () => 
 test('canlı: bağlantı yoksa ya da akış durduysa "canlı" yok, koşan listesi boşalır (onay hariç)', () => {
   const d = bagli();
   C.al(d, nabiz(), T0 + 100);
-  const kopuk = C.gorunum(d, T0 + (C.DURGUN_SN + 1) * 1000);
-  assert.equal(kopuk.durum, 'baglanti_yok');
+  const kopuk = C.gorunum(d, T0 + (C.DURGUN_SN + 1) * 1000);   // bağlantı açık ama 40 sn yeni nabız yok: akış durdu
+  assert.equal(kopuk.durum, 'durgun');
   assert.deepEqual(kopuk.kosan.map((x) => x.tur), ['onayını bekliyor']);
   d.baglanti = false;
   assert.equal(C.gorunum(d, T0 + 200).durum, 'baglanti_yok');
+});
+
+test('canlı: yoklamada aynı nabız tekrar gelir, gecikme örneği şişmez (KIRMIZI örnek)', () => {
+  const d = bagli();
+  C.al(d, nabiz({ gonderim: T0 + 1 }), T0 + 100);
+  for (let i = 0; i < 5; i++) C.al(d, nabiz({ gonderim: T0 + 1 }), T0 + 1100 + i * 1000);   // 1 sn yoklama, nabız aynı
+  const g = C.gorunum(d, T0 + 6000);
+  assert.equal(g.gecikme.ornek, 1, 'KIRMIZI: aynı nabız her yoklamada yeni örnek sayıldı');
+  assert.equal(g.gecikme.p50, 400);
+  assert.equal(d.tekrar, 5);
+});
+
+test('canlı: ziyaretçi saati kaynaktan > 2 sn saparsa Date başlığıyla düzeltilir, altında dokunulmaz', () => {
+  const d = C.yeni();
+  assert.equal(C.saatFarki(d, T0, T0 + 300), 0, '1 sn çözünürlükte küçük fark düzeltilmez');
+  const e = C.yeni();
+  for (let i = 0; i < 3; i++) C.saatFarki(e, T0 + i * 1000, T0 + i * 1000 - 60000);   // ziyaretçi saati 60 sn geri
+  assert.equal(e.fark, 60500);
+  assert.equal(C.saatFarki(C.yeni(), NaN, T0), 0, 'Date başlığı yoksa fark yok');
+});
+
+test('canlı: yoklama aralığı taze akışta 1 sn, durgunda 5 sn, bağlantısızda 10 sn', () => {
+  const d = bagli();
+  assert.equal(C.aralik(d, T0), 5000, 'nabız yokken 1 sn yoklanmaz');
+  C.al(d, nabiz({ gonderim: T0 + 1 }), T0 + 100);
+  assert.equal(C.aralik(d, T0 + 1000), 1000);
+  assert.equal(C.aralik(d, T0 + (C.DURGUN_SN + 1) * 1000), 5000);
+  d.baglanti = false;
+  assert.equal(C.aralik(d, T0 + 1000), 10000);
 });
 
 test('canlı: eski olay "koşuyor" gösterilmez (KIRMIZI örnek)', () => {

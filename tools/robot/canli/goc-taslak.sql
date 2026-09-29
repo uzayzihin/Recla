@@ -1,3 +1,5 @@
+-- TAŞINDI (Aşama 2, 29 Eyl): supabase/migrations/0091_robot_canli_nabiz.sql (yeniden koşulabilir yayın + biçim işlevi revoke'u).
+-- Bu taslak Aşama 1b'nin kaydı olarak kalır (silme yok); uygulanacak dosya 0091'dir.
 -- TASLAK · canlı nabız (fiş 20260929-1710 Aşama 1b). supabase/migrations'a DEĞİL: Aşama 2'de oraya NNNN_robot_canli_nabiz.sql olarak
 -- taşınır; UYGULAMA ayrı "evet" ister (şef 17:58). Şef onayı 29 Eyl 18:2x: saniyede ≤1 birleştirilmiş nabız, görünür sekmede abonelik,
 -- bütçe gözcüsü.

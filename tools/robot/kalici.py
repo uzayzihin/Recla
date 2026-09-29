@@ -67,6 +67,28 @@ DURUM_AD = {"kosuyor": ("koşuyor", "running"), "beklemede": ("beklemede", "wait
             "yarim": ("yarım", "unfinished")}
 ADIM_TUR = H.ADIM_TUR                      # komut · okuma · yazma · arama · alt_ajan · tarayici · rapor · diger
 ASISTAN_TUR = ("alt_ajan", "is_akisi")
+# Yayın adı: roller.json'daki ad yayında aynen basılır, YALNIZ tabir kararı (23 Eyl: "kaynak izi · Source Trail"; sayfalarda "ders"
+# sözcüğü 0, kur_ortak.terim_kapisi) gereği bir rolün adı düzeltilir. EN adlar tek kaynak burası (canli.js ROL_AD eşliği sınanır).
+YAYIN_AD = {"ders": "Kaynak İzi Robotu"}
+# Yayın yolu: aynı karar adreste de geçerli (og:url ve JSON-LD terim kapısından geçer): /robots/<yol>/log · /robots/<yol>/kosular.json.
+YAYIN_YOL = {"ders": "kaynak-izi"}
+AD_EN = {"denetci": "Independent Auditor", "kayit": "Record Robot", "kontrol": "Control Robot", "devir": "Sunrise-Sunset Robot",
+         "hesap": "Account Robot", "ders": "Source Trail Robot", "prototip": "Prototype Robot", "app": "/app Robot",
+         "geo": "GEO/SEO Robot", "portal": "Portal and Case Robot", "musteri": "Client Delivery Robot", "moneyin": "MONEY IN Robot",
+         "satis": "Sales Robot", "icerik": "Content Robot", "site": "Site Robot", "altyapi": "Infrastructure Robot",
+         "sistem": "System Builder Robot", "olcum": "Measurement Robot"}
+
+
+def yol(anahtar):
+    return YAYIN_YOL.get(anahtar, anahtar)
+
+
+def yayin_adi(r):
+    """roller.json satırı → (tr, en). EN adı yoksa ████ değil TR adı (uydurma çeviri yok)."""
+    tr = YAYIN_AD.get(r["anahtar"], r["ad"])
+    return tr, AD_EN.get(r["anahtar"], tr)
+
+
 BELGE = ("kimlik", "hafiza", "gecmis", "rol_tablosu", "fis", "dokum", "sonuc", "defter")   # kaynak izi türü (yol değil)
 BELGE_AD = {"kimlik": ("kimlik kaydı", "identity record"), "hafiza": ("hafıza", "memory"), "gecmis": ("geçmiş", "history"),
             "rol_tablosu": ("rol tablosu", "role table"), "fis": ("iş fişi", "work order"), "dokum": ("çalışma dökümü", "work log"),
@@ -877,7 +899,7 @@ def topla(k=None, simdi=None, sozluk=None, surec_sayim="olc"):
         son = ks[-1] if ks else None
         simdi_kos = [x for x in ks if x["durum"] == "kosuyor"]
         robotlar.append({
-            "anahtar": a, "ad": r["ad"],
+            "anahtar": a, "ad": yayin_adi(r)[0], "ad_en": yayin_adi(r)[1],
             "ne_yapar": ne_yapar, "ne_olctu": ne_olctu, "ne_ogrendi": ne_ogrendi, "sonraki_adim": sonraki,
             "hafiza": {"satir": haf["satir"] if haf else None, "kaynakli": haf["kaynakli"] if haf else None},
             "gecmis": {"kosu": gec["kosu"] if gec else None, "son_tarih": gson["tarih"] if gson else None},
@@ -891,7 +913,7 @@ def topla(k=None, simdi=None, sozluk=None, surec_sayim="olc"):
                            "fis": len(ks), "dokum": sum(1 for x in ks if x["kaynak"]["dokum"]),
                            "sonuc": sum(1 for x in ks if x["kaynak"]["sonuc"]),
                            "defter": sum((x["kaynak"]["defter"] or 0) for x in ks)},
-            "log": "/robots/%s/log" % a, "kosular": "/robots/%s/kosular.json" % a,
+            "yol": yol(a), "log": "/robots/%s/log" % yol(a), "kosular": "/robots/%s/kosular.json" % yol(a),
         })
     kalici = {
         "surum": SURUM, "olcum": olcum,
@@ -904,7 +926,7 @@ def topla(k=None, simdi=None, sozluk=None, surec_sayim="olc"):
         "durum_ad": {d: list(DURUM_AD[d]) for d in DURUM}, "belge_ad": {b: list(BELGE_AD[b]) for b in BELGE},
         "robotlar": robotlar,
     }
-    return kalici, {a: {"surum": SURUM, "olcum": olcum, "robot": a, "ad": next(r["ad"] for r in tablo if r["anahtar"] == a),
+    return kalici, {a: {"surum": SURUM, "olcum": olcum, "robot": a, "ad": next(yayin_adi(r)[0] for r in tablo if r["anahtar"] == a),
                         "kosular": ks} for a, ks in kosular.items()}
 
 
@@ -988,8 +1010,8 @@ def kapi(kalici, kosu_dosyalari, tablo, sozluk, izinli):
                 if v != GIZLI and metin_sebebi(v, sozluk, izinli, BASLIK_UST if son == "baslik" else METIN_UST):
                     raise KaliciDurdu("kalici METİN: %s → %s serbest metin kapıdan geçmedi (%s); basılmadı"
                                       % (ad, "/".join(map(str, yol[-3:])), metin_sebebi(v, sozluk, izinli)))
-            elif son == "ad" or (len(yol) >= 2 and yol[-2] in ("durum_ad", "belge_ad")) or (len(yol) >= 3 and yol[-3] in ("durum_ad", "belge_ad")):
-                if v not in {r["ad"] for r in tablo} and v not in {t for p in list(DURUM_AD.values()) + list(BELGE_AD.values()) for t in p}:
+            elif son in ("ad", "ad_en") or (len(yol) >= 2 and yol[-2] in ("durum_ad", "belge_ad")) or (len(yol) >= 3 and yol[-3] in ("durum_ad", "belge_ad")):
+                if v not in {x for r in tablo for x in yayin_adi(r)} and v not in {t for p in list(DURUM_AD.values()) + list(BELGE_AD.values()) for t in p}:
                     raise KaliciDurdu("kalici METİN: %s → ad alanı sözlük dışı; basılmadı" % ad)
             elif not SERBEST_DISI.match(v):
                 raise KaliciDurdu("kalici METİN: %s → %s kod alanında serbest metin; basılmadı" % (ad, "/".join(map(str, yol[-3:]))))
@@ -1010,7 +1032,7 @@ def yaz(hedef, kalici, kosu_dosyalari):
     y.write_text(json.dumps(kalici, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     yazilan.append(y)
     for a, kd in kosu_dosyalari.items():
-        d = hedef / "robots" / a
+        d = hedef / "robots" / yol(a)
         d.mkdir(parents=True, exist_ok=True)
         y = d / "kosular.json"
         y.write_text(json.dumps(yayinlik(kd), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

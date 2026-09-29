@@ -10,7 +10,7 @@ python3 tools/robot/kalici_test.py              # kırmızı örnekli sınama (n
 ```
 
 Çıkış kodu: 0 yazıldı · 5 kapı durdu (hiçbir dosya yazılmadı) · 2 müşteri sözlüğü okunamadı (gizlilik süzgeci açık kalmasın diye).
-Yazma yok: `tools/kur/*`, `robots*.html`, sitemap, göç (Aşama 2'de, şefin "şerit açık" mesajından sonra).
+Aşama 2'de (fiş 20260929-1836) /robots'a bağlandı: aşağıda "Aşama 2".
 
 ## Kaynaklar (salt okunur)
 
@@ -116,3 +116,33 @@ olaylı saniye 10.246 → sürekli açık 1 ziyaretçi ≈ 307 bin/ay. Bütçe v
 
 **Kanca kurulumu (kullanıcı, tek komut):** `python3 tools/robot/canli/kanca_kur.py --uygula` (geri: `--geri`). Kanca kurulmazsa gözcü
 dökümden yine görür (algılama +0,5 sn).
+
+## Aşama 2 · /robots bağlantısı (fiş 20260929-1836)
+
+Kullanıcı 29 Eyl 17:58 "implement et o zaman live olmaliyiz her salise guncellenmeli" · 18:0x "IMPLEMENT / LOG everything - every action
+auditable.". Elle HTML yok: her şey basılı ölçümden, kapıdan geçerek.
+
+```
+python3 tools/robot/kalici.py                  # robots/kalici.json + robots/<yol>/kosular.json (18 rol)
+python3 tools/robot/pano.py                    # robots/pano.json: {nabiz (gözcü biçimi, kapıdan geçmiş), sistem (taze)}
+python3 tools/robot/sayfa.py --log             # /robots/<yol>/log × 16 (kur_log'un günlüğü olmayan roller)
+RECLA_OLCUM_KOK=<kesit> python3 tools/kur/kur_log.py            # site · satis günlüğüne "kalıcı koşular" bölümü (+ öteki 3 aynen)
+RECLA_OLCUM_KOK=<kesit> RECLA_KESIT=<an> python3 tools/kur/kur_r.py robots.html   # pano + 18 kart, kadro tepesinin hemen altında
+python3 tools/robot/sayfa_test.py              # kırmızı: sahte canlılık · maskesiz alan · kaynaksız sayı (+ test/robot-kalici-sayfa)
+```
+
+| Parça | Dosya | Kural |
+|---|---|---|
+| Tepe pano | `sayfa.pano` | her sayı kutusunda `data-olcum` (ISO) + `data-kaynak` (sabit kod) + görünür "ölçüm HH:MM:SS · kaynak"; kaynaksız sayı = DUR |
+| 18 kart | `sayfa.kart` | altı alan: ne yapar · kaynak izi · ne ölçtü · ne öğrendi · sonraki adım · log; her alanın `belge:satır · saat` kaynağı |
+| Canlı | `canli.js` (yorumsuz gömülür) | basılı nabızla açılır (bağlantı yok, "canlı" değil); görünür sekmede `/robots/canli.json` 1 sn yoklama (akış durgunsa 5 sn, bağlantı yoksa 10 sn); aynı nabız tekrar işlenmez; ziyaretçi saati > 2 sn saparsa `Date` başlığıyla düzeltilir |
+| Aynı köken | `vercel.json` | `/robots/canli.json` → `robot_canli_oku` (anon), `s-maxage=1`: Supabase'e en çok ~1 istek/sn/bölge; /robots CSP `connect-src 'self'` DEĞİŞMEDİ (Realtime websocket için dış köken açmak yerine) |
+| Günlük | `sayfa.log_sayfasi` · `kur_log._kalici_bolum` | koşu başına başlık (maske + sayfa iğnesi + robot sayısı ████) · durum · kanıt · adım sayımı · asistanlar · adım adım log; kur_log beyaz listesi |
+| Yayın adı/yolu | `kalici.YAYIN_AD` · `YAYIN_YOL` | tabir kararı (23 Eyl): "ders" rolü yayında "Kaynak İzi Robotu", adresi `/robots/kaynak-izi/log` |
+| Göç | `supabase/migrations/0091_robot_canli_nabiz.sql` | UYGULANMADI (ayrı "evet"); sınama `supabase/tests/robot_canli_nabiz_sinama.py` (calistir.sh) |
+
+**Aşama 2 · kurulum (kullanıcı adımları, sırayla):**
+1. Göç: `0091_robot_canli_nabiz.sql` canlıya ("evet" ile). Doğrula: `/robots/canli.json` → `null` (200).
+2. Kasa: service_role anahtarı kasaya `supabase-canli` adıyla + `kasa.sh` ESLEME'ye `"supabase-canli|supabase-canli*|RECLA_CANLI_ANAHTAR"`.
+3. Kanca (tek komut, yedekli, geri alınır): `python3 tools/robot/canli/kanca_kur.py --uygula` (geri: `--geri`).
+4. Gözcü: `sed -e "s#__DEPO__#$HOME/.recla/hareket-toplayici#g" -e "s#__HOME__#$HOME#g" tools/launchd/app.recla.canli-gozcu.plist > ~/Library/LaunchAgents/app.recla.canli-gozcu.plist && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/app.recla.canli-gozcu.plist` → `tail ~/Library/Logs/recla-canli-gozcu.log`.

@@ -1,0 +1,145 @@
+{
+ "surum": 1,
+ "nabiz": {
+  "anahtar": "recla",
+  "surum": 1,
+  "gonderim": 1790699029513,
+  "z_son": 1790699025513,
+  "aralik_ms": 1000,
+  "n": 0,
+  "sinif": {},
+  "arac_bugun": 16257,
+  "kosan": {
+   "olcum": 1790699029513,
+   "esik_sn": 300,
+   "sayim": {
+    "lider": 1,
+    "cip": 3,
+    "diger": 0,
+    "is_akisi": 4,
+    "alt_ajan": 4,
+    "onay": 1
+   },
+   "liste": [
+    {
+     "tur": "lider",
+     "rol": null,
+     "son_sn": 166,
+     "o": 530119
+    },
+    {
+     "tur": "cip",
+     "rol": "site",
+     "son_sn": 5,
+     "o": 555290
+    },
+    {
+     "tur": "cip",
+     "rol": "altyapi",
+     "son_sn": 9,
+     "o": 29088
+    },
+    {
+     "tur": "cip",
+     "rol": "site",
+     "son_sn": 29,
+     "o": 19382
+    },
+    {
+     "tur": "is_akisi",
+     "rol": null,
+     "son_sn": 16,
+     "o": 530119
+    },
+    {
+     "tur": "is_akisi",
+     "rol": null,
+     "son_sn": 17,
+     "o": 530119
+    },
+    {
+     "tur": "is_akisi",
+     "rol": null,
+     "son_sn": 65,
+     "o": 530119
+    },
+    {
+     "tur": "is_akisi",
+     "rol": null,
+     "son_sn": 198,
+     "o": 530119
+    },
+    {
+     "tur": "alt_ajan",
+     "rol": "altyapi",
+     "son_sn": 4,
+     "o": 29088
+    },
+    {
+     "tur": "alt_ajan",
+     "rol": "site",
+     "son_sn": 6,
+     "o": 555290
+    },
+    {
+     "tur": "alt_ajan",
+     "rol": "altyapi",
+     "son_sn": 17,
+     "o": 29088
+    },
+    {
+     "tur": "alt_ajan",
+     "rol": "altyapi",
+     "son_sn": 40,
+     "o": 29088
+    },
+    {
+     "tur": "onay",
+     "rol": null,
+     "son_sn": 459,
+     "o": 378399
+    }
+   ],
+   "bosta": 11,
+   "surec": "proje_dizini",
+   "oteki_hesap": {
+    "surec": 35,
+    "dokum": "okunamaz_izin"
+   }
+  },
+  "bugun": {
+   "olcum": 1790699030336,
+   "gun": "2026-09-29",
+   "sayim": {
+    "yazilan_mesaj": 62,
+    "cip_tiklama": 34,
+    "kesme": 0,
+    "arac_cagrisi": 3922,
+    "asistan_arac_cagrisi": 12335,
+    "fis_denetimi": 6,
+    "fis_ret": 0,
+    "kisit_kapisi": 10,
+    "kisit_ret": 0,
+    "bildirim": 0,
+    "defter_cip": 37,
+    "defter_kullanici_onayi": 33
+   },
+   "dokum": "okundu"
+  },
+  "gecikme": {
+   "ornek": 0,
+   "p50": null,
+   "p95": null
+  },
+  "butce": {
+   "ay_satir": 0,
+   "sinir": 600000,
+   "kip": "tam"
+  }
+ },
+ "sistem": {
+  "sayi": 65,
+  "liste": 69,
+  "olcum": 1790699033460
+ }
+}

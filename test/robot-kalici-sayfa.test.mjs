@@ -1,0 +1,171 @@
+// Kalıcı robotlar · /robots bağlantısı (fiş 20260929-1836 Aşama 2). Kullanıcı 29 Eyl 17:58: "live olmaliyiz her salise guncellenmeli" ·
+// 18:0x "IMPLEMENT / LOG everything - every action auditable.". Basılı sayfaları ölçer: 18 kart × 6 alan · tepe panoda her sayının ölçüm
+// anı + kaynağı · /robots/<rol>/log 18/18 · basılı hâl "canlı" demez · gizlilik sızıntısı 0 · çıplak "şef" 0 (İ07) · canlı yoklama
+// aynı kökenden. Kırmızı örnekler (sahte canlılık · maskesiz alan · kaynaksız sayı) tools/robot/sayfa_test.py'de; burada koşturulur.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const require = createRequire(import.meta.url);
+const C = require(path.join(KOK, 'tools/robot/canli/canli.js'));
+const SAYFA = oku('robots.html');
+const KALICI = JSON.parse(oku('robots/kalici.json'));
+const PANO = JSON.parse(oku('robots/pano.json'));
+const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace(/<style[\s>][\s\S]*?<\/style>/g, ' ');
+const duz = (s) => gorunur(s).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+const bolum = () => {
+  const g = gorunur(SAYFA);
+  const i = g.indexOf('<section class="bolum" id="kalici">');
+  return i < 0 ? '' : g.slice(i, g.indexOf('</section>', i) + 10);
+};
+// kalici.py _SEF ile aynı: çıplak "şef" ve çekimleri; "şeffaf · şefkat · şeftali" değil
+const SEF = /(?<![\p{L}\p{N}_])[Şş](?:ef|EF)(?:ler|LER)?(?:in|e|i|ten|te|le|im|imiz|den|de|lerin|lere|leri|IN|E|I)?(?![\p{L}\p{N}_])/u;
+
+test('sayfa_test.py: kırmızı örnekler (sahte canlılık · maskesiz alan · kaynaksız sayı · kart kümesi · günlük beyaz listesi)', () => {
+  const r = spawnSync('python3', [path.join(KOK, 'tools/robot/sayfa_test.py')], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('yer: bölüm kadro tepesinin hemen altında (tepe 4 → kalıcı robotlar → adlı robotlar)', () => {
+  const g = gorunur(SAYFA);
+  const t4 = g.indexOf('data-tepe="4"'), kl = g.indexOf('<section class="bolum" id="kalici"'), rb = g.indexOf('<section class="bolum" id="robotlar"');
+  assert.ok(t4 > 0 && kl > t4 && rb > kl, `sıra: tepe4 ${t4} · kalici ${kl} · robotlar ${rb}`);
+  assert.ok(g.slice(g.indexOf('<section class="bolum" id="kadro"'), kl).trimEnd().endsWith('</section>'), 'kalıcı bölüm kadro bölümünün içine girmiş');
+});
+
+test('18 kart × 6 alan; kart kümesi = kalici.json; her alanın kaynağı yanında', () => {
+  const b = bolum();
+  const kartlar = [...b.matchAll(/<article class="kr" id="robot-([a-z0-9-]+)"[\s\S]*?<\/article>/g)];
+  assert.equal(kartlar.length, KALICI.robot_sayisi);
+  assert.equal(KALICI.robot_sayisi, 18);
+  assert.deepEqual(kartlar.map((x) => x[1]), KALICI.robotlar.map((r) => r.yol));
+  for (const [a, yol] of kartlar) {
+    assert.deepEqual([...a.matchAll(/<dt data-alan="([a-z_]+)"/g)].map((x) => x[1]),
+      ['ne_yapar', 'kaynak_izi', 'ne_olctu', 'ne_ogrendi', 'sonraki_adim', 'log'], yol);
+    const dd = [...a.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((x) => x[1]);
+    for (const d of dd.slice(0, 5)) assert.match(d, /<small>/, `${yol}: alanın ölçüm/kaynak satırı yok`);
+    assert.match(dd[5], new RegExp(`href="/robots/${yol}/log"`), `${yol}: log bağlantısı`);
+  }
+});
+
+test('/robots/<rol>/log 18/18: dosya var, sitemap\'te, tek h1; site ve satış günlüğünde kalıcı koşu bölümü', () => {
+  const sm = oku('sitemap.xml');
+  for (const r of KALICI.robotlar) {
+    const f = `robots/${r.yol}/log/index.html`;
+    assert.ok(existsSync(path.join(KOK, f)), f);
+    assert.ok(sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap: ${f}`);
+    const d = oku(f);
+    assert.equal((d.match(/<h1/g) || []).length, 1, f);
+    assert.ok(d.includes('id="kalici-kosular"'), `${f}: kalıcı koşu bölümü yok`);
+    assert.equal((d.match(/<details class="kkosu"/g) || []).length, r.kosu.toplam, `${f}: koşu sayısı`);
+    assert.ok(existsSync(path.join(KOK, `robots/${r.yol}/kosular.json`)), `${r.yol}/kosular.json`);
+  }
+});
+
+test('tepe pano: her sayının kutusunda ölçüm anı (ISO) + kaynak kodu + görünür saat ve kaynak', () => {
+  const b = bolum();
+  const kutu = [...b.matchAll(/<div class="pt"([^>]*)>([\s\S]*?)<\/small><\/div>/g)];
+  assert.ok(kutu.length >= 10, `kutu ${kutu.length}`);
+  assert.equal((b.match(/<div class="pt"/g) || []).length, kutu.length, 'biçim dışı kutu');
+  for (const [, oz, ic] of kutu) {
+    const o = oz.match(/data-olcum="(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d)"/);
+    assert.ok(o && /data-kaynak="[a-z_]+"/.test(oz), `kaynaksız sayı: ${oz}`);
+    assert.ok(ic.includes(`<time datetime="${o[1]}"`), 'görünür ölçüm saati yok');
+    assert.match(ic, /<b[^>]*>(████|[\d.]+)<\/b>/);
+  }
+  // sayılar basılı JSON'la birebir
+  const ks = PANO.nabiz.kosan.sayim;
+  const top = Object.entries(ks).filter(([t]) => t !== 'onay').reduce((a, [, n]) => a + n, 0);
+  assert.match(b, new RegExp(`<b data-canli="kosan-toplam">${top}</b>`));
+  assert.match(b, new RegExp(`<b data-canli="sayim-onay">${ks.onay}</b>`));
+  assert.match(b, new RegExp(`<b>${KALICI.robot_sayisi}</b>`));
+  assert.match(b, new RegExp(`<b>${PANO.sistem.sayi}</b>`));
+  const bitti = KALICI.robotlar.reduce((a, r) => a + r.kosu.bitti, 0);
+  assert.match(b, new RegExp(`<b>${bitti}</b>`));
+});
+
+test('sahte canlılık 0: basılı hâl "canlı" demez, sonsuz animasyon yok; "1 sn\'de bir güncellenir" ve gecikme yuvası var', () => {
+  const b = bolum();
+  const d = b.match(/<span data-canli="durum">([^<]*)<\/span>/);
+  assert.ok(d && !/^\s*(canlı|live)/i.test(d[1]), d && d[1]);
+  assert.ok(!b.includes('data-canli-durum="canli"'));
+  assert.ok(!/animation\s*:[^;"]*infinite/.test(SAYFA.split('id="kalici"')[1].split('</section>')[0]));
+  assert.match(b, /data-canli="cozunurluk">1 sn’de bir güncellenir|data-canli="cozunurluk">1 sn'de bir güncellenir/);
+  assert.match(b, /data-canli="gecikme">henüz ölçülmedi/);
+  // basılı nabız ilk okuma olarak verilir: bağlantısız görünüm "canlı" değil
+  const g = C.gorunum((() => { const x = C.yeni(); C.al(x, PANO.nabiz, PANO.nabiz.gonderim, true); return x; })(), Date.now(), 0);
+  assert.notEqual(g.durum, 'canli');
+});
+
+test('donuk 27 Eyl sayısı 0 (yeni bölüm): her ölçüm anı basımın günü', () => {
+  const b = bolum();
+  const anlar = [...b.matchAll(/data-olcum="(\d{4}-\d\d-\d\d)T/g)].map((x) => x[1]);
+  assert.ok(anlar.length > 0);
+  assert.ok(!/27 Eyl/.test(duz(b)), 'yeni bölümde 27 Eyl');
+  assert.ok(anlar.every((a) => a >= '2026-09-29'), anlar.join(','));
+});
+
+test('gizlilik: yeni bölüm + 16 yeni günlük + site/satış günlüğü: yol · e-posta · @ad · adres · jeton 0; tabir ("ders") 0', () => {
+  const YASAK = /[\w.+-]+@[\w-]+\.[a-z]{2,}|(?<![\w.])@[A-Za-z0-9_.]{3,}|\/Users\/|\/private\/|https?:\/\/(?!recla\.app)|www\.|eyJ[A-Za-z0-9_-]{20}|sk-[A-Za-z0-9]{8}/i;
+  const metinler = [['robots.html#kalici', duz(bolum())]];
+  for (const r of KALICI.robotlar) {
+    const d = oku(`robots/${r.yol}/log/index.html`);
+    const govde = d.split('<main class="sayfa">')[1].split('</main>')[0].replace(/<p class="imza">[\s\S]*?<\/p>/, ' ');
+    metinler.push([r.yol, duz(govde)]);
+  }
+  for (const [ad, t] of metinler) {
+    assert.ok(!YASAK.test(t), `${ad}: ${(t.match(YASAK) || [])[0]}`);
+    assert.ok(!/(?<![\p{L}])[Dd]ers|lessons?(?![a-z])/u.test(t), `${ad}: tabir`);
+  }
+});
+
+test('İ07: /robots · /robots/kadro · llms.txt · kalıcı günlükler: çıplak "şef" 0 (şeffaf/şefkat sayılmaz)', () => {
+  assert.ok(!SEF.test('şeffaf ölçüm, şefkat, şeftali'));
+  assert.ok(SEF.test('şefin denetçisi') && SEF.test('Şef · denetçi'));
+  const dosya = ['robots.html', 'robots/kadro/index.html', 'robots/hareket/index.html', 'llms.txt',
+    ...KALICI.robotlar.map((r) => `robots/${r.yol}/log/index.html`)];
+  for (const f of dosya) {
+    const s = oku(f);
+    const tr = [...s.matchAll(/var TR=(\{.*?\}), EN=/gs)].map((x) => Object.values(JSON.parse(x[1])).join(' ')).join(' ');
+    const t = (f.endsWith('.txt') ? s : duz(s)) + ' ' + tr;
+    const m = t.match(SEF);
+    assert.ok(!m, `${f}: "${m && t.slice(Math.max(0, m.index - 40), m.index + 30)}"`);
+  }
+});
+
+test('canlı yoklama aynı kökenden: /robots/canli.json → robot_canli_oku, 1 sn CDN önbelleği; CSP değişmedi', () => {
+  const v = JSON.parse(oku('vercel.json'));
+  const rw = v.rewrites.find((r) => r.source === '/robots/canli.json');
+  const sayac = v.rewrites.find((r) => r.source === '/robots/sayac.json');
+  assert.ok(rw && /\/rest\/v1\/rpc\/robot_canli_oku\?apikey=/.test(rw.destination));
+  assert.equal(rw.destination.split('apikey=')[1], sayac.destination.split('apikey=')[1], 'anon anahtarı öteki okuyucularla aynı');
+  const h = v.headers.find((x) => x.source === '/robots/canli.json').headers;
+  assert.ok(h.some((x) => x.key === 'Cache-Control' && /s-maxage=1(?!\d)/.test(x.value)));
+  assert.ok(h.some((x) => x.key === 'X-Robots-Tag' && x.value === 'noindex'));
+  assert.ok(SAYFA.includes("yoklama: '/robots/canli.json'") || SAYFA.includes('yoklama: "/robots/canli.json"'));
+  assert.ok(!/supabase\.co|apikey|eyJ[A-Za-z0-9_-]{20,}/.test(SAYFA));
+});
+
+test('canli.js rol adları ve yayın yolları kalici.json ile birebir (tek kaynak kalici.py)', () => {
+  assert.deepEqual(Object.keys(C.ROL_AD).sort(), KALICI.robotlar.map((r) => r.anahtar).sort());
+  for (const r of KALICI.robotlar) {
+    assert.deepEqual(C.ROL_AD[r.anahtar], [r.ad, r.ad_en], r.anahtar);
+    assert.equal(C.ROL_YOL[r.anahtar] || r.anahtar, r.yol, r.anahtar);
+  }
+});
+
+test('göç 0091: tek satır nabız, anon yalnız okur, yazıcı yalnız service_role, yayın yeniden koşulabilir; uygulanmadı notu', () => {
+  const sql = oku('supabase/migrations/0091_robot_canli_nabiz.sql');
+  assert.match(sql, /anahtar\s+text primary key check \(anahtar = 'recla'\)/);
+  assert.match(sql, /revoke all on public\.robot_canli_nabiz from anon, authenticated;/);
+  assert.match(sql, /grant execute on function public\.robot_canli_yaz\(jsonb\) to service_role;/);
+  assert.match(sql, /revoke all on function public\.robot_canli_yaz\(jsonb\) from public, anon, authenticated;/);
+  assert.match(sql, /not exists \(select 1 from pg_publication_tables/);
+  assert.match(sql, /UYGULAMA AYRI "EVET" İSTER/);
+});
