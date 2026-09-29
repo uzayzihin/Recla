@@ -44,7 +44,7 @@ SOZLUK = {"karadenizli": {"sirket": {"karadenizli"}, "ifade": {"mavi kavak"}, "k
 ROLLER = {"roller": [
     {"anahtar": "site", "ad": "Site Robotu", "gorev": "Sayfalar: logo ve /robots.", "desen": ["^site"]},
     {"anahtar": "satis", "ad": "Satış Robotu", "gorev": "Lead makinesi; %s müşterisine teklif (%s)." % (MUSTERI, EPOSTA),
-     "desen": ["satis"]},
+     "desen": ["teklif"]},                      # gerçek tablodaki gibi: desen kendi anahtarını tutmaz
     {"anahtar": "olcum", "ad": "Ölçüm Robotu", "gorev": "Canlıda ölçer.", "desen": ["olcum"]},
 ]}
 
@@ -341,6 +341,16 @@ class C_UydurmaRol(Temel):
         tablo, haric = K.roller(self.kk.k)
         f = K.fisler_oku(self.kk.k, tablo, haric)["20260929-1720-yanlis-basla.md"]
         self.assertEqual((f["rol"], f["rol_kaynak"]), ("site", "sen"), "KIRMIZI: BAŞLA'daki uydurma rol kabul edildi")
+
+    def test_sen_satiri_anahtarin_kendisiyse_eslenir(self):
+        self.kk.fis_yaz("20260929-1730-anahtar.md", "FABLE · PLAN KİPİ: bir plan", "yok-boyle-klasor", "20260929-AN-SONUC", sen="satis")
+        tablo, haric = K.roller(self.kk.k)
+        self.assertIsNone(K.esle("satis", tablo, haric), "sınama ön koşulu: desen anahtarı tutmamalı")
+        f = K.fisler_oku(self.kk.k, tablo, haric)["20260929-1730-anahtar.md"]
+        self.assertEqual((f["rol"], f["rol_kaynak"]), ("satis", "sen_anahtar"), "KIRMIZI: 'Sen \"satis\"sun' fişi eşlenmedi")
+        self.kk.fis_yaz("20260929-1731-anahtar-degil.md", "Plan", "yok-boyle-klasor", "20260929-AD-SONUC", sen="satisci")
+        f = K.fisler_oku(self.kk.k, tablo, haric)["20260929-1731-anahtar-degil.md"]
+        self.assertIsNone(f["rol"], "KIRMIZI: anahtara yalnız benzeyen rol metni eşlendi (uydurma)")
 
     def test_bozuk_rol_tablosu_durur(self):
         bozuk = {"roller": ROLLER["roller"] + [dict(ROLLER["roller"][0])]}

@@ -518,10 +518,15 @@ def fisler_oku(k, tablo, haric):
             baslik = re.sub(r"^(LOCAL|WORKTREE) · ", "", m.splitlines()[0].strip())
             rol, kaynak = None, None
             b = BASLA.search(m)
+            sen = re.search(r'Sen "([^"\n]+)"sun', m)
+            sen_anahtar = kadro_katla(sen.group(1).split(" · ")[0].strip()) if sen else None
             if b and b.group(1) in anahtarlar:
                 rol, kaynak = b.group(1), "basla"
+            elif sen_anahtar in anahtarlar:
+                # 'Sen "altyapi"sun': rol metni roller.json anahtarının KENDİSİ. 5 rolün deseni kendi anahtarını tutmuyor
+                # (devir · app · musteri · satis · altyapi; ölçüldü 29 Eyl 17:5x) → 20260929-1636 fişi eşlenemiyordu.
+                rol, kaynak = sen_anahtar, "sen_anahtar"
             else:
-                sen = re.search(r'Sen "([^"\n]+)"sun', m)
                 rol = esle(sen.group(1) if sen else baslik, tablo, haric)
                 kaynak = ("sen" if sen else "baslik") if rol else None
             son = next((b[0] for b in (SONUC_AD.findall(x) for x in BITIS_SATIR.findall(m)) if b), None) \
