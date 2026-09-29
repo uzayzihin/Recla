@@ -78,7 +78,9 @@ test('sayfa: noindex · no-referrer · tek h1 · devre dışı düğme ve TASLAK
 test('sayfa: ücretsiz / hediye / iç unvan / eski ad / og:url yok', () => {
   const s = panel.SAYFA;
   assert.ok(!/ücretsiz|ÜCRETSİZ|hediye|HEDİYE|bedava/i.test(s));
-  assert.ok(!/savaş lordu|orkestra şefi|First Systemized|Reader Claude|(^|[^a-zçğıöşü])şef([^a-zçğıöşü]|$)/i.test(s));
+  assert.ok(!/savaş lordu|orkestra şefi|First Systemized|(^|[^a-zçğıöşü])şef([^a-zçğıöşü]|$)/i.test(s));
+  const eski = spawnSync('python3', ['tools/kur/isim_gocu.py', '--say', 'api/supervise-panel.js'], { cwd: KOK, encoding: 'utf8' });
+  assert.match(eski.stdout, /^kalan eski ad: 0$/m, 'eski ad (isim_gocu)');
   assert.ok(!/og:url|rel="canonical"/.test(s));
 });
 

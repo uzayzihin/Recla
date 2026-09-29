@@ -15,7 +15,7 @@ Taslaktan farkı (fiş İŞ 2 a-g):
      X-Robots-Tag + no-referrer. Gizli bağlantı yetki sayılmaz (ders scUvUjUp:32): sayfa bunu kendisi söyler; hesapla giriş 2. aşama.
      Müşteri kartındaki ad ve e-postalar YALNIZ kapı için okunur, basılmaz.
   d) 'ücretsiz' · 'hediye' · 'bedava' · sıfır fiyat 0 (kullanıcı 29 Eyl 19:11 "ucretsiz yok artik"; panel ücret söylemez).
-  e) iç unvan (k59_metin.ICI_UNVAN + 'şef') ve eski ad (isim_gocu) 0: 'Şef · Reader' → 'Recla · lider robot'.
+  e) iç unvan (k59_metin.ICI_UNVAN + 'şef') ve eski ad (isim_gocu) 0: haritadaki şef kutusu → 'Recla · lider robot'.
   f) ders çipleri basımda ham Masters dosyasında satırıyla yeniden doğrulanır (cipler.json); doğrulanmayan çip BASILMAZ.
   g) tasarım: taslağın kendi tipi (kullanıcının gördüğü), açık/koyu, 375 ve 1280'de taşma 0 (tarayıcıda ölçülür).
 Neden ayrı dosya: supervise/ altına yeni klasör supervise --kilit ve defter testlerini kırar (kur_musteri.py:6201 yalnız pilot/
@@ -209,7 +209,7 @@ def utc3(z):
 
 
 # ——— harita (taslağın verisi + bugünkü ölçüm) ——————————————————————————————————————————————————————
-UNVAN_DEGIS = [("Şef · Reader", "Recla · lider robot"), ("şef işi", "lider robot işi"), ("şefin", "lider robotun"),
+UNVAN_DEGIS = [("şef işi", "lider robot işi"), ("şefin", "lider robotun"),
                ("Şef", "Lider robot"), ("şef", "lider robot")]
 IC_YOL_DEGIS = [(r"Bilinc/recla/kararlar-22eyl/1-supervise-teklif\.md", "teklif belgesi"), (r"1-supervise-teklif\.md", "teklif belgesi"),
                 (r"Bilinc/orkestra/02-OTURUMLAR\.md", "oturum defteri"), (r"02-OTURUMLAR\.md", "oturum defteri")]
@@ -690,7 +690,9 @@ window.RC_KIMLIK=IZ.kim; window.RC_SOZ=IZ.soz; window.RC_AKTARIM=IZ.akt;
 
 # ——— kapılar —————————————————————————————————————————————————————————————————————————————————————
 UCRET = re.compile(r"ucretsiz|bedava|hediye|\bfree\b|\b0\s*(?:tl|\$|usd|₺)|\bsifir\s+(?:tl|lira|dolar|ucret)")
-SEF = re.compile(r"(?<![a-zçğıöşü])şef(?![a-zçğıöşü])|(?<![a-zçğıöşü])şefin|reader", re.I)
+SEF = re.compile(r"(?<![a-zçğıöşü])şef(?![a-zçğıöşü])|(?<![a-zçğıöşü])şefin", re.I)
+# eski ad örneği tek kaynaktan (isim_gocu._AD: dönüştürücünün kendi listesi); bu dosya adı düz yazmaz (test/isim-gocu)
+ESKI_AD = re.search(r"\|([A-Z]\w+ Robot)\|", isim_gocu._AD).group(1)
 IC = re.compile(r"/Users/|~/|file:|Bilinc|orkestra|plan-anlik|\$/|\.env\b|kasa", re.I)
 TIRE = re.compile(r"[—–‒―⸺]|&mdash;|&#8212;|&ndash;|&#8211;")
 
@@ -888,9 +890,9 @@ def sina():
         ("kişisel veri: ad büyük harf", doc.replace(ic, "<p>%s</p>" % ad.upper() + ic), "kişisel veri"),
         ("kişisel veri: karttaki e-posta", doc.replace(ic, "<p>%s</p>" % v["gizli"]["posta"][0] + ic), "kişisel veri"),
         ("kişisel veri: telefon", doc.replace(ic, "<p>0532 555 44 33</p>" + ic), "kişisel veri"),
-        ("iç unvan: şef", doc.replace("Recla · lider robot", "Şef · Reader", 1), "iç unvan"),
+        ("iç unvan: şef", doc.replace("Recla · lider robot", "Şef", 1), "iç unvan"),
         ("iç unvan: savaş lordu", doc.replace(ic, "<p>Savaş Lordu</p>" + ic), "iç unvan"),
-        ("eski ad", doc.replace(ic, "<p>Reader Claude</p>" + ic), "iç unvan"),
+        ("eski ad", doc.replace(ic, "<p>%s</p>" % ESKI_AD + ic), "eski ad"),
         ("ücretsiz", doc.replace(ic, "<p>Pilot ücretsizdir.</p>" + ic), "ücretsiz"),
         ("hediye büyük harf", doc.replace(ic, "<p>HEDİYE PİLOT</p>" + ic), "ücretsiz"),
         ("sıfır fiyat", doc.replace(ic, "<p>0 TL</p>" + ic), "ücretsiz"),

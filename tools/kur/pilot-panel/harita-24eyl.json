@@ -1,5 +1,5 @@
 {
- "kaynak": "artifact JpB5d4vv v1790270605 (24 Eyl ölçümü, onarım 1)",
+ "kaynak": "artifact JpB5d4vv v1790270605 (24 Eyl ölçümü, onarım 1) · iç unvan/eski ad veri düzeyinde göç etti (29 Eyl): N.sef.ad → 'Recla · lider robot'",
  "DS": {
   "geo22": "<span class='olcmedi'>████</span> geo SKILL.md koşudan sonra değişti, o anki sürüm saklanmadı",
   "kur1652": "<code class='k' data-z='13'>BitpU5y9</code> <code class='k' data-z='467'>biCkn4qo</code> <code class='k' data-z='33'>y4NFj4Nv</code> (geo/protokol.md)",
@@ -31,7 +31,7 @@
   "sef": {
    "x": 400,
    "y": 46,
-   "ad": "Şef · Reader",
+   "ad": "Recla · lider robot",
    "alt": "yönetir, kurar",
    "rol": "Portalı kurdu, fişleri yazdı, robotları yönetti",
    "kayit": "<span class='olcmedi'>████</span> süre ve araç kaydı yok (robot kayıt sistemi dışında)",
