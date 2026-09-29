@@ -84,7 +84,7 @@ A :is(.aciklama,.alt-etiket,.tarih-satiri,.sema-alt){color:var(--soluk);font-siz
 /* kaynak izi = Claude satır içi kod çipi */
 A code,A code.k{font:500 .82em/1.5 var(--mono)!important;color:var(--pb2-kod)!important;background:var(--pb2-kod-zemin)!important;border:1px solid var(--cizgi);border-radius:7px;padding:1px 6px;white-space:nowrap}
 /* bağlantı: Claude mavisi değil, mürekkep + ince alt çizgi (vurgu değişmez) */
-A main :is(section,footer) a:not(.pill){color:var(--murekkep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+A main section a:not(.pill){color:var(--murekkep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 
 /* robotlar zeminde: kutulu sahne kalkar, sinaps şeridi sayfa zemininde */
 A .beyin-bolum{width:auto!important;margin:0 0 8px!important;padding:0}
@@ -196,10 +196,11 @@ A .teshis button.pill,A .onay .pill,A .sohbet-pencere .pill{background:var(--pb2
 A .teshis small{display:block;margin-top:12px;font-size:14px;color:var(--soluk)}
 
 /* alt bilgi: çekmecedeki "Recents" gibi soluk grup adları */
-A .alt-bilgi{text-align:left!important;border-top:1px solid var(--cizgi);font-size:15px!important}
-A .alt-bilgi .grup b{font:400 14px/1.3 var(--yazi)!important;letter-spacing:0!important;text-transform:none!important;margin-bottom:4px}
-A .alt-bilgi a{color:var(--murekkep)!important}
-A .alt-bilgi .imza{text-align:left!important;font-size:13px}
+/* ONARIM 2 · S15 (05:49 "en alt kismi protipteki gibi istiyorum"): alt bilgi ve şirket damgası R1 (9684132) tipinde kalır (ortalı, 13 px,
+   kendi grup başlıkları); PB v2'nin türettiği sola hizalı 15 px yeniden biçimleme kalktı (kural 7: türetme kullanıcının açık sözünü ezmez).
+   Renkler palet jetonundan (PPB/P0); P0'da R1 ile piksel karşılaştırması /karsilastirma notunda. Genişlik de R1'deki gibi okuma sütunu (720). */
+A footer.alt-bilgi{margin-inline:0!important;width:auto!important}
+@media (min-width:1100px){A footer.alt-bilgi{margin-inline:-20px!important}}
 
 /* ── ONARIM 1 (29 Eyl) · ortak katman her sayfada ──
    S6+S12 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): çubuk sayfa sütunundan bağımsız, ekran boyu 1160 px'e kadar
@@ -232,18 +233,60 @@ Z :is(.menu-dugme,.pb2-sag,.pb2-ara,.pill,button):active{transform:scale(.97)}
 Z :is(button,select,summary,input:not([type=checkbox]):not([type=radio]):not([type=hidden])):not(#rc-serit *,#rc-harita *,#rc-gorunum *,.pb2-kart){min-height:44px;min-width:44px}
 Z summary:not(#rc-serit *){min-height:45px}
 :where(Z ) :where(p,li,td,dd,small,span,h1,h2,h3,h4,figcaption,label,.alt-bilgi .grup) > :where(a){padding-block:calc(22px - .55em)}
-:where(Z ) :where(footer,.rc-legal__foot,.rc-legal__foot-links,.alt-bilgi,.dip) :where(a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-block:0}
+:where(Z ) :where(footer,.rc-legal__foot,.rc-legal__foot-links,.alt-bilgi,.dip) :where(a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding-block:0}
 Z code.k[role=button]{position:relative;isolation:isolate;display:inline-block;padding-block:calc(22px - .55em)!important;margin-block:calc(.55em - 22px)!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 Z code.k[role=button]::before{content:"";position:absolute;z-index:-1;inset:calc(22px - .55em) 0;background:var(--pb2-kod-zemin);border:1px solid var(--cizgi);border-radius:7px;pointer-events:none}
 A .teshis .kutu input{box-sizing:border-box;height:44px!important;padding-block:6.5px!important;background-clip:content-box!important}
 A .teshis .kutu input::before{top:8.5px!important}
 /* S15 (05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin"): /yatirimci koyu zemini canlıdaki değerlerle (#1B1A17), varsayılan PPB'de de */
-@media (prefers-color-scheme:dark){Z[data-pp="ppb"][data-sayfa="yatirimci"]:not([data-theme="light"]){--zemin:#1B1A17!important;--kart:#232220!important;--cip:#2E2C28!important;--cip2:#33312C!important;--murekkep:#F6F4EF!important;--soluk:#A9A69C!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}}
-Z[data-pp="ppb"][data-sayfa="yatirimci"][data-theme="dark"]{--zemin:#1B1A17!important;--kart:#232220!important;--cip:#2E2C28!important;--cip2:#33312C!important;--murekkep:#F6F4EF!important;--soluk:#A9A69C!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}
+/* ONARIM 2: S15 yalnız zemini istiyor (#1B1A17); kart ve metin S3/S16 Claude iPhone koyu setinden (#20201F · #F0EFEC · ikincil #9C9A93).
+   Kural 6: ikinci hâl ?yatirimci=claude (data-yz) → PPB koyu aynen (#151515); anahtar şeritte Aa › /yatirimci zemini. */
+@media (prefers-color-scheme:dark){Z[data-pp="ppb"][data-sayfa="yatirimci"]:not([data-yz="claude"]):not([data-theme="light"]){--zemin:#1B1A17!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#9C9A93!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}}
+Z[data-pp="ppb"][data-sayfa="yatirimci"]:not([data-yz="claude"])[data-theme="dark"]{--zemin:#1B1A17!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#9C9A93!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}
 /* S12: /timeturk'ün ayrı düğme sınıfı (a.cta) ortak tipte: mürekkep hap */
-Z a.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;border:0!important;font:600 17px/1.2 var(--yazi);text-decoration:none!important;box-shadow:none!important}
+Z :is(a.cta,a.pb2-cta){display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;border:0!important;font:600 17px/1.2 var(--yazi);text-decoration:none!important;box-shadow:none!important}
 /* S12: ortak sade alt satır (alt bilgisi olmayan sayfalar; öteki sayfaların alt bilgi dili: soluk, sola hizalı, ince çizgi) */
 Z .pb2-dip{margin:48px calc(50% - min(580px, 50vw - 16px)) 0;padding:18px 0 calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--cizgi);font:400 15px/1.4 var(--yazi);color:var(--soluk);text-align:left}
 Z .pb2-dip-ic{display:flex;flex-wrap:wrap;gap:0 16px}
 Z .pb2-dip a{display:inline-flex;align-items:center;min-height:44px;color:var(--murekkep);text-decoration:none}
 Z .pb2-dip-imza{margin:6px 0 0;font-size:13px;color:var(--soluk)}
+
+/* ── ONARIM 2 (29 Eyl) · ikinci doğrulama turu ──
+   S3 "görsel feedbackli" (06:29): basma geri bildirimi zemin anahtarından bağımsız (kareli de) · yazı alanları dahil */
+:root :is(a,button,summary,select,[role=button],label.kutu,.pill,input:not([type=hidden]),textarea):active{opacity:.62}
+:root :is(.menu-dugme,.pb2-sag,.pb2-ara,.pill,button):active{transform:scale(.97)}
+/* S1/S15 tek dil (04:26 "sag ustteki TR EN anahtarini oradan sokup yok et menu tusunun icine koy"): sayfanın kendi TR/EN hapı kalkar,
+   dil menünün içinde (menüdeki düğme sayfanınkini çağırır; gizli düğme de tıklanır) */
+html body .dil:not(.menu-panel .dil):not(.pb2-dil){display:none!important}
+/* S3/S6 düzen: logo yanı ızgara hücresinden taşmaz (375'te yuvarlak düğmelerin altına girmiyor) */
+Z header.ust-menu > .marka-bag,Z header.ust-menu > .rc-legal__brand{max-width:100%;overflow:hidden}
+/* K59a: /randevu'nun eski logo bağlantısı (a.ust) ortak çubukla ikinci logo olmasın */
+Z[data-sayfa="randevu"] main > a.ust[href="/"]{display:none!important}
+/* S3 "ana soru" ölçüsü: Claude iPhone başlık ölçeği her sayfada 30 px (375) → 40 px (1280) · ölçek anahtarı (Aa) bunu da büyütür */
+Z body h1{font-size:clamp(30px,7.6vw,40px)!important;line-height:1.14!important;letter-spacing:-.02em}
+/* S3 "düzenli": satır içi bağlantı dokunma dolgusu eşit eksi kenar boşluğuyla (satır içi blok bağlantıda dizilim aynı; kırıntı yolu kaymaz) */
+:where(Z ) :where(p,li,td,dd,small,span,h1,h2,h3,h4,figcaption,label,.alt-bilgi .grup) > :where(a){margin-block:calc(.55em - 22px)}
+:where(Z ) :where(nav.iz) :where(ol){align-items:center}
+:where(Z ) :where(footer,.rc-legal__foot,.alt-bilgi,.dip) :where(a){margin-block:0}
+/* S3 "düzenli": yasal sayfaların bağlantı alt çizgisi dolgunun altına inmez (kenar çizgisi yerine metin alt çizgisi, aynı renk) */
+Z.pb2-yasal main a{border-bottom:0!important;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold-metin) 30%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+Z.pb2-yasal main a:hover{text-decoration-color:var(--gold-metin)}
+/* S16 palet anahtarı yasal kutulara da ulaşır: kaynak izi kutusu · bilgi kutusu · tablo başı (canlıda sabit kiremit tonu) */
+Z.pb2-yasal{--gold-soft:var(--pp-kutu,var(--cip2))!important;--gold:var(--vurgu)!important;--gold-metin:var(--vurgu-metin)!important}
+/* S16 AA: giriş kutularının yer tutucusu paletin ikincil metni (tarayıcının #757575'i koyu zeminde 3,45-3,54 idi) */
+:root[data-pp] ::placeholder{color:var(--soluk)!important;opacity:1}
+/* S16 AA: /robots/hareket sınama satırları saydamlıkla solmaz (canlıdan devralınan .62: saat 2,52); ayrım satırın "sınama" etiketiyle */
+Z .hk-sinama{opacity:1!important}
+/* S16 AA: /ret "BAĞLANTI GEÇERSİZ" rozeti palete bağlı (koyu temada 2,44 idi) · kırmızı yalnız sol çizgide */
+Z .rozet--stop{background:var(--cip)!important;color:var(--murekkep)!important;box-shadow:inset 3px 0 0 var(--kotu,#E5484D)}
+Z .rozet--ok{background:var(--cip)!important;color:var(--murekkep)!important;box-shadow:inset 3px 0 0 var(--iyi,#1F7A3A)}
+/* S5: ilk ekranlarda çalışan sistem ve araçların adları (bandın altında) */
+.pb2-adlar{margin:-8px 0 20px;font:400 15px/1.35 var(--yazi,system-ui);color:var(--soluk)}
+@media (min-width:1100px){.pb2-adlar{margin-inline:calc(50% - min(580px, 50vw - 32px))}}
+.pb2-adlar p{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0}
+.pb2-adlar-bas{flex:0 0 auto;min-width:9.5em;color:var(--soluk)}
+@media (max-width:600px){.pb2-adlar-bas{flex-basis:100%;margin-top:6px}}
+.pb2-adlar a{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--murekkep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--cizgi)}
+.pb2-adlar a i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--iyi,#1F7A3A)}
+.pb2-adlar a.hep{color:var(--soluk)}
+.pb2-hedef{outline:2px solid var(--murekkep);outline-offset:4px;border-radius:12px}

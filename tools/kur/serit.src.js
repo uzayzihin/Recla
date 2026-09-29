@@ -20,24 +20,30 @@
   tem = tem === "dark" ? "koyu" : tem === "light" ? "acik" : tem; if (tem !== "acik" && tem !== "koyu") tem = "";
 
   var css = [
-    "#rc-serit{position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;box-sizing:border-box;width:100%;min-height:48px;padding:2px 12px;background:#111113;color:#F5F5F7;font:500 12.5px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;border-bottom:1px solid #2C2C2E}",
+    "#rc-serit{position:sticky;top:0;z-index:2147483000;align-self:flex-start;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;box-sizing:border-box;width:100%;min-height:48px;padding:2px 12px;background:#111113;color:#F5F5F7;font:500 12.5px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;border-bottom:1px solid #2C2C2E}",
     "#rc-serit *{box-sizing:border-box;font:inherit;letter-spacing:0}",
     "#rc-serit .rc-e{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     "#rc-serit .rc-e b{font-weight:700;background:#E0002E;color:#fff;border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:.04em}", // beyaz 11 px: #FF0033 3,96 → #E0002E 4,99
-    "#rc-serit .rc-beyin{flex:none;font-weight:700;font-size:11px;letter-spacing:.04em;color:#0B0B0A;background:#34C759;border-radius:4px;padding:2px 6px;text-decoration:none}",
+    "#rc-serit .rc-beyin{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0;margin:-13px 0;text-decoration:none}", // ONARIM 2 · S3: dokunma alanı 44 px (88×17 idi); rozet iç span'da, şerit yüksekliği aynı
+    "#rc-serit .rc-beyin span{font-weight:700;font-size:11px;letter-spacing:.04em;color:#0B0B0A;background:#34C759;border-radius:4px;padding:2px 6px}",
     "#rc-serit code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#fff}",
     "#rc-serit .rc-s{color:#A1A1A8}",
     "#rc-serit .rc-d{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}",
     "#rc-serit button,#rc-serit select{min-height:44px;border-radius:10px;border:1px solid #3A3A3C;background:#1C1C1E;color:#F5F5F7;padding:0 10px;cursor:pointer}",
     "#rc-serit button{font-weight:600;background:#F5F5F7;color:#111113;border-color:#F5F5F7}",
-    "#rc-serit select{padding:0 6px;max-width:112px}",
+    "#rc-serit select{padding:0 6px;max-width:none}",
     // palet: seçili paletin vurgu noktası + seçici tek kutuda (telefonda da; yükseklik 32 px, şerit yüksekliği değişmez)
-    "#rc-serit .rc-pal{display:inline-flex;align-items:center;gap:0;min-height:44px;border-radius:10px;border:1px solid #3A3A3C;background:#1C1C1E;padding-left:8px}",
-    "#rc-serit .rc-pal i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--rc-pal-renk,#C85A3A);box-shadow:0 0 0 1px rgba(245,245,247,.55)}",
-    "#rc-serit .rc-pal select{border:0;background:transparent;padding-left:5px;min-height:42px;height:42px}", // ONARIM 1: kutu 44 px (kenar dahil, S3 dokunma hedefi); şerit yüksekliği yer tutucuyla aynı (49/80 px)
+    "#rc-serit .rc-pal{position:relative;display:inline-flex;align-items:center;gap:0;min-height:44px;border:0;background:none;padding:0}",
+    "#rc-serit .rc-pal i{position:absolute;left:8px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:50%;background:var(--rc-pal-renk,#C85A3A);box-shadow:0 0 0 1px rgba(245,245,247,.55);pointer-events:none}",
+    "#rc-serit .rc-pal select{padding-left:23px;min-height:44px;height:44px;min-width:44px}", // ONARIM 2 · S3: seçicinin kendisi 44 px (62×42 idi)
+    // ONARIM 2 · S11 kural 6 "tek tıkla": #FF0033 anahtarı tek dokunuş (P4 ↔ önceki palet)
+    "#rc-serit .rc-ff{min-width:44px;padding:0 8px;background:#1C1C1E;color:#F5F5F7;border-color:#3A3A3C;display:inline-flex;align-items:center;gap:5px;font-weight:700}",
+    "#rc-serit .rc-ff i{flex:none;width:12px;height:12px;border-radius:50%;background:#FF0033;box-shadow:0 0 0 1px rgba(245,245,247,.55)}",
+    "#rc-serit .rc-ff[aria-pressed=true]{background:#F5F5F7;color:#111113;border-color:#F5F5F7}",
     "#rc-serit :focus-visible,#rc-harita :focus-visible{outline:2px solid #FF0033;outline-offset:2px}",
+    "#rc-serit :is(a,button,select):active,#rc-harita :is(a,button,input):active,#rc-gorunum :is(button,input,label):active{opacity:.62}#rc-serit button:active{transform:scale(.97)}", // ONARIM 2 · S3: şerit denetimleri de basınca yanıt verir
     "#rc-serit .rc-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
-    "@media (max-width:520px){#rc-serit .rc-e{gap:4px}#rc-serit .rc-e b,#rc-serit .rc-beyin{padding:2px 4px}#rc-serit{padding:2px 10px;gap:4px 6px}#rc-serit select{max-width:74px}#rc-serit .rc-d{gap:4px}#rc-serit button,#rc-serit select{padding:0 6px}#rc-serit select{max-width:70px}#rc-serit .rc-pal{padding-left:6px}#rc-serit .rc-pal select{max-width:62px;padding-left:4px}}",
+    "@media (max-width:520px){#rc-serit .rc-e{gap:4px}#rc-serit .rc-e b,#rc-serit .rc-beyin span{padding:2px 4px}#rc-serit{padding:2px 10px;gap:4px 6px}#rc-serit .rc-d{gap:4px}#rc-serit button,#rc-serit select{padding:0 6px}#rc-serit select{max-width:none;-webkit-appearance:none;appearance:none;padding:0 18px 0 7px;background-image:linear-gradient(45deg,transparent 50%,#A1A1A8 50%),linear-gradient(135deg,#A1A1A8 50%,transparent 50%);background-position:calc(100% - 11px) 50%,calc(100% - 7px) 50%;background-size:4px 4px;background-repeat:no-repeat}#rc-serit .rc-pal select{padding-left:7px}#rc-serit .rc-pal i{display:none}#rc-serit .rc-ff-t{display:none}#rc-serit .rc-d{gap:3px}}",
     // Recla Beyni (fiş 20260928-1825): yükseklik genişlikten bağımsız iki değer (geniş 1 satır · dar 2 satır) → baş gözlemcisinin yer tutucusu (41/64 px) birebir tutar
     "@media (min-width:521px){#rc-serit{flex-wrap:nowrap}}", "@media (max-width:520px){#rc-serit .rc-e{flex:1 1 100%}}",
     "#rc-kopya{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;box-sizing:border-box;width:100%;min-height:44px;padding:4px 12px;background:#F5F5F7;color:#161618;font:500 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;border-bottom:1px solid #D1D1D6}",
@@ -61,7 +67,9 @@
     "#rc-harita li a small{margin-left:auto;padding-left:8px;color:#8E8E93;font-size:12px}",
     "#rc-harita .rc-yolda{color:#56565C;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px}",
     "#rc-harita .rc-yolda span{white-space:nowrap}",
-    "@media (prefers-color-scheme:dark){#rc-harita{background:#111113;color:#F5F5F7}#rc-harita .rc-bas{border-color:rgba(255,255,255,.12)}#rc-harita input{border-color:rgba(255,255,255,.2)}#rc-harita .rc-kapat{background:#F5F5F7;color:#111113}#rc-harita .rc-kaynak,#rc-harita h3,#rc-harita .rc-yolda{color:#A1A1A8}#rc-harita li a:hover{background:rgba(255,255,255,.08)}#rc-harita li a[aria-current]{background:#F5F5F7;color:#111113}}",
+    // ONARIM 2 · S3: harita prototipin tema anahtarını izler (data-theme; boşsa cihaz) · koyu zemin S3 setinden (#151515 · kart #20201F · metin #F0EFEC)
+    "@media (prefers-color-scheme:dark){html:not([data-theme=light]) #rc-harita{background:#151515;color:#F0EFEC}html:not([data-theme=light]) #rc-harita .rc-bas{border-color:rgba(255,255,255,.12)}html:not([data-theme=light]) #rc-harita input{border-color:rgba(255,255,255,.2)}html:not([data-theme=light]) #rc-harita .rc-kapat{background:#F0EFEC;color:#151515}html:not([data-theme=light]) #rc-harita :is(.rc-kaynak,h3,.rc-yolda){color:#9C9A93}html:not([data-theme=light]) #rc-harita li a:hover{background:#20201F}html:not([data-theme=light]) #rc-harita li a[aria-current]{background:#F0EFEC;color:#151515}}",
+    "html[data-theme=dark] #rc-harita{background:#151515;color:#F0EFEC}html[data-theme=dark] #rc-harita .rc-bas{border-color:rgba(255,255,255,.12)}html[data-theme=dark] #rc-harita input{border-color:rgba(255,255,255,.2)}html[data-theme=dark] #rc-harita .rc-kapat{background:#F0EFEC;color:#151515}html[data-theme=dark] #rc-harita :is(.rc-kaynak,h3,.rc-yolda){color:#9C9A93}html[data-theme=dark] #rc-harita li a:hover{background:#20201F}html[data-theme=dark] #rc-harita li a[aria-current]{background:#F0EFEC;color:#151515}",
     "html.rc-var .dil{top:calc(10px + var(--rc-h,40px) + env(safe-area-inset-top,0px))}",
     "html.rc-app body{display:flex;flex-direction:column}html.rc-app #kok{flex:1 1 auto;min-height:0;height:auto}html.rc-app #rc-serit{position:relative}",
     "@media (min-width:640px) and (min-height:700px){html.rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px)))}}",
@@ -116,6 +124,9 @@
 
   // PPB = Recla Beyni × Claude iPhone (kullanıcı adı aynen) · Taban = palet yok (PB v2 site · /app P4 v2 kendi paleti)
   var PALETLER = [["ppb", "PPB"], ["p0", "P0 mevcut"], ["p1", "P1 kurbağa"], ["p2", "P2 güven"], ["p3", "P3 enerji"], ["p4", "P4 #FF0033"], ["taban", "Taban"]];
+  // ONARIM 2 · S3: dar ekranda seçici yazısı kesilmez: seçenek adı kısa, uzun ad title/aria'da (Zemin: düz → Düz · Tema: cihaz → Cihaz · A · İşi var → A iş var)
+  var DAR = matchMedia("(max-width:520px)").matches;
+  if (DAR) PALETLER = PALETLER.map(function (x) { return [x[0], x[1].split(" ")[0]]; });
   // nokta = sayfanın o anki vurgu jetonu (site: başlık üçgeni rengi · /app: nokta rengi); tahmin değil, hesaplanan stil
   function paletKutu(s) {
     var k = el("label", {"class": "rc-pal", title: "Palet: PPB = Recla Beyni × Claude iPhone"}, [el("i", {"aria-hidden": "true"}), s]);
@@ -123,6 +134,18 @@
     renk(); addEventListener("load", renk);
     try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renk); } catch (e) {}
     return k;
+  }
+
+  // ONARIM 2 · kural 6 "tek tıkla" (S11 · 06:29 "rengimiz de buydu"): tek dokunuşla #FF0033 (P4); ikinci dokunuş önceki palete döner
+  function ffDugme() {
+    var acik = pal === "p4", b = el("button", {type: "button", "class": "rc-ff", "aria-pressed": String(acik), "aria-label": "#FF0033 anahtarı: tek dokunuşla P4, bir daha dokununca önceki palet", title: "#FF0033 (P4) ↔ önceki palet"}, [el("i", {"aria-hidden": "true"}), el("span", {"class": "rc-ff-t", text: "FF0033"})]);
+    b.addEventListener("click", function () {
+      var x = oku(), once = x.onceki && x.onceki !== "p4" ? x.onceki : "ppb", yeni = acik ? once : "p4";
+      var u = new URL(location.href); u.searchParams.set("palet", yeni); u.searchParams.set("tema", tem);
+      try { localStorage.setItem("rc-proto", JSON.stringify({v: 2, palet: yeni, tema: tem, baslik: kok.getAttribute("data-baslik") || "claude", onceki: acik ? once : pal})); } catch (e) {}
+      location.replace(u.toString());
+    });
+    return b;
   }
 
   function bag(ad, href, not) {
@@ -152,8 +175,9 @@
       el("div", {"class": "rc-yolda"}, H.yolda.map(function (t) { return el("span", {text: t}); }))]);
     var s5 = null;
     if (H.pb) {
-      s5 = el("section", {}, [el("h3", {text: "PB v2 · /app Claude iPhone zemini ve yazısıyla (P4 akışları)"}), el("ul", {}, [bag("Karşılaştırma · en eski · mevcut · P3 · P4 · PB · PB v2", H.pb.kars, H.pb.kars)])]);
-      H.pb.gruplar.forEach(function (g) { n += g[1].length; s5.appendChild(el("h4", {text: "PB v2 · " + g[0]})); s5.appendChild(el("ul", {}, g[1].map(function (x) { return bag(x[0], "/pb#" + x[1]); }))); });
+      // ONARIM 2 · yasak 4: karşılaştırma kopyasının ekran adı da kullanıcının adıyla ("Sohbetler" → "Aktif İşler"; ekranın kendisi /pb'de eski adla durur)
+      s5 = el("section", {}, [el("h3", {text: "PB v2 · karşılaştırma kopyası (iPhone zemini ve yazısıyla, P4 akışları)"}), el("ul", {}, [bag("Karşılaştırma · en eski · mevcut · P3 · P4 · PB · PB v2", H.pb.kars, H.pb.kars)])]);
+      H.pb.gruplar.forEach(function (g) { n += g[1].length; s5.appendChild(el("h4", {text: "PB v2 · " + g[0]})); s5.appendChild(el("ul", {}, g[1].map(function (x) { return bag(x[1] === "a-sohbetler" ? "Aktif İşler" : x[0], "/pb#" + x[1]); }))); });
       n += 1;
     }
     ic.push(s0, s1, s2, s5, s3, s4);
@@ -179,10 +203,20 @@
       + (app ? '' : '<p class="rc-g-bolum">Başlık</p><div class="rc-g-kart" role="radiogroup" aria-label="Başlık">'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-b="claude"><span>Claude iPhone · ad ortada<small>S3 · varsayılan · menü solda, giriş sağda</small></span>' + TIK + '</button>'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-b="tip"><span>Tip · ad solda, menü sağda<small>S12 · /robots ve /yatirimci tipi · 1160 px</small></span>' + TIK + '</button></div>')
+      // ONARIM 2 · S15 ↔ S3/S16 (kural 6): /yatirimci koyu zemini iki hâl; varsayılan canlıdaki siyah (05:49 "siyah oyle kalsin")
+      + (burada === "/yatirimci" ? '<p class="rc-g-bolum">/yatirimci koyu zemini</p><div class="rc-g-kart" role="radiogroup" aria-label="/yatirimci koyu zemini">'
+      + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-yz="siyah"><span>Siyah · canlıdaki gibi<small>S15 · varsayılan · zemin #1B1A17, kart #20201F</small></span>' + TIK + '</button>'
+      + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-yz="claude"><span>Claude iPhone koyu<small>S3 · S16 · zemin #151515</small></span>' + TIK + '</button></div>' : '')
       + '<p class="rc-g-not">Tercih bu tarayıcıda saklanır. Prototip: yalnız görünüm değişir, metin aynı.</p></div>';
     var ol = p.querySelector("#rc-g-olcek"), wr = p.querySelector("#rc-g-wrap"), AD = ["küçük", "orta", "büyük"];
     function goster() { var x = P ? P.hal() : h; ol.value = x.olcek; ol.setAttribute("aria-valuetext", AD[x.olcek]); wr.checked = x.wrap === "acik"; p.querySelectorAll("[data-z]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-z") === x.zemin)); }); if (zs) zs.value = x.zemin;
-      var bs = kok.getAttribute("data-baslik") || "claude"; p.querySelectorAll("[data-b]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-b") === bs)); }); }
+      var bs = kok.getAttribute("data-baslik") || "claude"; p.querySelectorAll("[data-b]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-b") === bs)); });
+      var yz = kok.getAttribute("data-yz") === "claude" ? "claude" : "siyah"; p.querySelectorAll("[data-yz]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-yz") === yz)); }); }
+    p.querySelectorAll("[data-yz]").forEach(function (b) { b.addEventListener("click", function () {
+      var v = b.getAttribute("data-yz"); if (v === "claude") kok.setAttribute("data-yz", "claude"); else kok.removeAttribute("data-yz");
+      try { localStorage.setItem("rc-yz", v); } catch (e) {}
+      var u = new URL(location.href); if (u.searchParams.has("yatirimci")) { u.searchParams.delete("yatirimci"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+      goster(); }); });
     p.querySelectorAll("[data-b]").forEach(function (b) { b.addEventListener("click", function () {
       var v = b.getAttribute("data-b"); kok.setAttribute("data-baslik", v);
       try { var x = oku(); x.v = 2; x.palet = x.palet || pal; x.tema = x.tema == null ? tem : x.tema; x.baslik = v; localStorage.setItem("rc-proto", JSON.stringify(x)); } catch (e) {}
@@ -205,22 +239,22 @@
     kok.classList.add("rc-var"); if (app) kok.classList.add("rc-app");
     var dg = el("button", {type: "button", "aria-expanded": "false", "aria-controls": "rc-harita", "data-rc-gezin": "", text: "Gezin"});
     var P2 = pb2(), zs = el("select", {"aria-label": "Zemin", id: "rc-zemin"});
-    [["duz", "Zemin: düz"], ["kareli", "Zemin: kareli"]].forEach(function (x) { var o = el("option", {value: x[0], text: x[1]}); if (P2 && P2.hal().zemin === x[0]) o.selected = true; zs.appendChild(o); });
+    [["duz", DAR ? "Düz" : "Zemin: düz"], ["kareli", DAR ? "Kareli" : "Zemin: kareli"]].forEach(function (x) { var o = el("option", {value: x[0], text: x[1]}); if (P2 && P2.hal().zemin === x[0]) o.selected = true; zs.appendChild(o); });
     zs.addEventListener("change", function () { if (P2) P2.kur("zemin", zs.value); if (gp) gp.goster(); });
     // /app: senaryo anahtarı (A · B · C) şeritte, zemin seçicinin yerinde (yükseklik aynı; zemin Aa panelinde) · /pb karşılaştırma kopyası: dokunulmaz
     var sen = null;
     if (burada === "/app") {
       var sh = (location.hash.slice(1).split("-")[0] || "a").toLowerCase(); if (!/^[abc]$/.test(sh)) sh = "a";
       sen = el("select", {"aria-label": "Senaryo", id: "rc-senaryo", title: "Senaryo: A işi var · B sıfırdan · C işini bağla"});
-      [["a", "A · İşi var"], ["b", "B · Sıfırdan"], ["c", "C · İşini bağla"]].forEach(function (x) { var o = el("option", {value: x[0], text: x[1]}); if (x[0] === sh) o.selected = true; sen.appendChild(o); });
+      [["a", DAR ? "A iş var" : "A · İşi var"], ["b", DAR ? "B sıfır" : "B · Sıfırdan"], ["c", DAR ? "C bağla" : "C · İşini bağla"]].forEach(function (x) { var o = el("option", {value: x[0], text: x[1]}); if (x[0] === sh) o.selected = true; sen.appendChild(o); });
       sen.addEventListener("change", function () { history.replaceState(null, "", location.pathname + location.search + "#" + sen.value); location.reload(); });
     }
     var aa = el("button", {type: "button", "class": "rc-aa", "aria-haspopup": "dialog", "aria-controls": "rc-gorunum", "aria-label": "Görünüm: yazı boyutu, kaydırma, zemin", title: "Görünüm", text: "Aa"}), gp = null;
     var serit = el("div", {id: "rc-serit", role: "region", "aria-label": "Prototip şeridi"}, [
-      el("span", {"class": "rc-e"}, [el("b", {text: "PROTOTİP"}), el("a", {"class": "rc-beyin", href: "/beyin", title: "Recla Beyni: tasarım dili her sayfada", text: "RECLA BEYNİ"}), el("span", {"class": "rc-uzun rc-s", text: "sürüm"}), el("code", {text: V.surum.sha}), el("span", {"class": "rc-s", text: "· " + V.surum.saat})]),
-      el("span", {"class": "rc-d"}, [dg, aa, sen || zs,
+      el("span", {"class": "rc-e"}, [el("b", {text: "PROTOTİP"}), el("a", {"class": "rc-beyin", href: "/beyin", title: "Recla Beyni: tasarım dili her sayfada"}, [el("span", {text: "RECLA BEYNİ"})]), el("span", {"class": "rc-uzun rc-s", text: "sürüm"}), el("code", {text: V.surum.sha}), el("span", {"class": "rc-s", text: "· " + V.surum.saat})]),
+      el("span", {"class": "rc-d"}, [dg, aa, sen || zs, ffDugme(),
         paletKutu(secici("palet", "Palet", PALETLER, pal)),
-        secici("tema", "Tema", [["", "Tema: cihaz"], ["acik", "Açık"], ["koyu", "Koyu"]], tem)])]);
+        secici("tema", "Tema", [["", DAR ? "Cihaz" : "Tema: cihaz"], ["acik", "Açık"], ["koyu", "Koyu"]], tem)])]);
     var yer = d.getElementById("rc-serit-yer"); // Recla Beyni baş gözlemcisinin yer tutucusu (ilk boyamadan önce): şerit onun yerine geçer, kayma 0
     if (yer) yer.parentNode.replaceChild(serit, yer); else d.body.insertBefore(serit, d.body.firstChild);
     // ONARIM 1 · kural 2: /pb ve /pb/karsilastirma karşılaştırma kopyasıdır; künye + güncel /app bağlantısı (prototipin yerine geçmez)
@@ -251,7 +285,9 @@
       if (t > .5) serit.style.marginTop = (-t) + "px";
       kok.style.setProperty("--rc-h", serit.offsetHeight + "px");
     }
-    yuk(); addEventListener("resize", yuk);
+    yuk(); addEventListener("resize", yuk); addEventListener("load", yuk);
+    // ONARIM 2 · S3/S1: sayfanın kendi stili şeritten sonra uygulanırsa (/ret: body dolgusu) hiza yeniden ölçülür (12 px sola kayıyordu)
+    try { new ResizeObserver(function () { yuk(); }).observe(d.body); } catch (e) {}
   }
   if (d.body) kur(); else d.addEventListener("DOMContentLoaded", kur);
 })();

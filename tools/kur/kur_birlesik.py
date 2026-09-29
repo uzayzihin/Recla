@@ -39,6 +39,7 @@ def baslik(s):
 # PPB cihaz temasını canlı izler (tema boşsa data-theme yazılmaz); P0-P4 kuralları data-theme ister (cihazdan bir kez okunur, eskisi gibi).
 # ONARIM 1: ?baslik=claude|tip (S3 ↔ S12 anahtarı, kural 6) · varsayılan claude · rc-proto'da saklanır.
 # /pb karşılaştırma kopyasıdır (kural 2): orada PPB basılmaz (PB kendi paletiyle kalır); P0-P4 eskisi gibi.
+# ONARIM 2 (S16): /pb/karsilastirma bir site sayfası; PPB orada da uygulanır (yalnız /pb uygulama kopyası PB kendi paletiyle).
 def anahtar(app):
     js = ('(function(){try{var q=new URLSearchParams(location.search),L={},d=document.documentElement;'
           'try{L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};'
@@ -46,7 +47,7 @@ def anahtar(app):
           'if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";'
           'var bs=(q.has("baslik")?q.get("baslik"):L.baslik||"").toLowerCase();if(bs!=="tip")bs="claude";d.setAttribute("data-baslik",bs);'
           'if((q.has("palet")||q.has("tema")||q.has("baslik"))&&!q.has("onizle")){try{localStorage.setItem("rc-proto",JSON.stringify({v:2,palet:p,tema:t,baslik:bs}))}catch(e){}}'
-          'var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\\/pb(\\/|$)/.test(location.pathname);'
+          'var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\\/pb\\/?$/.test(location.pathname);'
           'if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}'
           'else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}'
           'else if(th){d.setAttribute("data-theme",th);}')

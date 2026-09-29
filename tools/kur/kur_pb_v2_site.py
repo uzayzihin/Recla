@@ -25,8 +25,39 @@ def css():
     return s
 
 
+# ONARIM 2 (29 Eyl) · S5: ana sayfanın ilk ekranlarında çalışan sistem ve araçların GERÇEK ADI (sayı değil). Kaynak: basılı /robots
+#   (envanterden basılı; elle ad yazılmaz). Kural: durumu "kurulu" sınıfında (açık · kullanıldı) olan ilk 3 sistem · farklı sağlayıcıdan ilk 3 araç.
+#   EN adı sayfanın kendi EN sözlüğünden. /robots yoksa ya da ad bulunamazsa boş liste (bağlantı basılmaz).
+def adlar():
+    import json
+    y = K / 'robots.html'
+    if not y.exists(): return {'sistem': [], 'arac': []}
+    s = y.read_text(); b = s[s.index('<body'):]
+    i = s.find('var TR='); j = s.find(', EN=', i)
+    dec = json.JSONDecoder()
+    tr, _ = dec.raw_decode(s[i + 7:]) if i >= 0 else ({}, 0)
+    en, _ = dec.raw_decode(s[j + 5:]) if j >= 0 else ({}, 0)
+    def bolum(kimlik):
+        k0 = b.find('id="' + kimlik + '"'); k1 = b.find('</section>', k0)
+        out = []
+        for m in re.finditer(r'<div class="sistem"><div class="ad"><span data-i18n="(k\d+)">([^<]+)</span></div><span class="durum ([\w-]+)">', b[k0:k1]):
+            out.append((m.group(2), en.get(m.group(1), m.group(2)), m.group(3)))
+        return out
+    sis = [(t, e) for t, e, d in bolum('sistemler') if d == 'kurulu'][:3]
+    ar, sag = [], set()
+    for t, e, d in bolum('araclar'):
+        v = t.split(' · ')[-1]
+        if d != 'kurulu' or v in sag: continue
+        sag.add(v); ar.append((t, e))
+        if len(ar) == 3: break
+    return {'sistem': [list(x) for x in sis], 'arac': [list(x) for x in ar]}
+
+
 def js():
     s = (K / 'tools/kur/pb2_site.src.js').read_text()
+    import json
+    assert s.count('__ADLAR__') == 1
+    s = s.replace('__ADLAR__', json.dumps(adlar(), ensure_ascii=False, separators=(',', ':')))
     s = re.sub(r'^/\*.*?\*/\s*', '', s, flags=re.S)
     s = '\n'.join(x.strip() for x in s.splitlines() if x.strip() and not x.strip().startswith('//'))
     assert '</script' not in s

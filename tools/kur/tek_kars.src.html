@@ -94,6 +94,7 @@ dialog img{width:100%;height:auto;border-radius:14px;display:block}
 dialog::backdrop{background:rgba(0,0,0,.72)}
 .dkare{width:min(80vw,420px);aspect-ratio:1;border-radius:28px;display:flex;align-items:flex-end;padding:18px;font:600 22px/1.2 var(--mono)}
 .not{font-size:13px;color:var(--soluk)}
+.mf{border-top:1px solid var(--cizgi,#E6E6E6);padding:6px 0}.mf summary{min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;cursor:pointer}.mf-iki{display:grid;grid-template-columns:1fr;gap:12px}@media (min-width:900px){.mf-iki{grid-template-columns:1fr 1fr}}.mf-yan ul{margin:6px 0 0;padding-left:18px;font-size:15px;line-height:1.45}.mf-yan li{margin-top:4px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -105,6 +106,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <p class="yorum" id="yorum-eski"></p>
   <section id="kararlar" aria-label="Kararlar"></section>
   <section id="baslik" aria-label="Başlık anahtarı"></section>
+  <section id="metin" aria-label="Metin farkı"></section>
   <div class="arac" id="arac">
     <div class="grup" role="group" aria-label="Kip"><span>Kip</span><button type="button" data-kip="yan">Yan yana</button><button type="button" data-kip="tek">Tek tek</button><button type="button" data-kip="renk">Renkler</button></div>
     <div class="grup" role="group" aria-label="Yüzey"><span>Yüzey</span><button type="button" data-yuzey="site">recla.app</button><button type="button" data-yuzey="app">/app</button><button type="button" data-yuzey="ikisi">İkisi</button></div>
@@ -154,6 +156,23 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     const ih = el("div", {class: "iki-hal"});
     [["claude", "S3 · Claude iPhone (varsayılan)"], ["tip", "S12 · /robots tipi"]].forEach(([v, a]) => ih.append(el("figure", {}, el("iframe", {src: "/?baslik=" + v + "&onizle=1", title: a, loading: "lazy"}), el("figcaption", {text: a + " · /?baslik=" + v}))));
     b.append(ih);
+  })();
+  // ── ONARIM 2 · S12 kural 11: metin farkı AYRI LİSTE (canlı ↔ prototip, işaretli blok dışı) · kural 6: eski ve yeni metin yan yana ──
+  (() => {
+    const m = V.metin, k = d.getElementById("metin"); if (!m) { k.append(el("h2", {text: "Metin farkı"}), el("p", {class: "yok", text: "████ ölçülmedi (metin-farki.json yok)"})); return; }
+    const t = m.toplam;
+    k.append(el("h2", {text: "Metin farkı · canlı ↔ prototip"}),
+      el("p", {class: "not", text: "Görünen metin, işaretli prototip bloğu (şerit, ortak çubuk, bant) dışında; canlı " + m.canli + " · ölçüm " + m.olcum + ". " + t.sayfa + " sayfa · farklı " + t.farkli + " · ölçülemeyen " + t.olculmedi + ". Kaynak: " + m.kaynak + ". Sayılar canlı veriyle değişen satırları da sayar (robot kayıt sayıları). Robotun eski adı ‹eski ad›, iç unvanlar ‹iç unvan› olarak maskeli (isim göçü ve K59 kapıları bu sayfayı da tarar)."}));
+    for (const s of m.sayfa) {
+      if (s.sebep) { k.append(el("details", {class: "mf"}, el("summary", {}, el("b", {text: s.yol}), el("span", {class: "yok", text: " ████ " + s.sebep})))); continue; }
+      if (!s.n_cikan && !s.n_giren) continue;
+      const liste = (x, n, ad) => el("div", {class: "mf-yan"}, el("b", {text: ad + " (" + n + ")"}), el("ul", {}, ...x.map(y => el("li", {text: y}))), n > x.length ? el("p", {class: "not", text: "ilk " + x.length + " satır; tamamı " + n}) : null);
+      k.append(el("details", {class: "mf"}, el("summary", {}, el("b", {text: s.yol}), el("span", {text: " · canlıda olup prototipte olmayan " + s.n_cikan + " · prototipte yeni " + s.n_giren})),
+        el("div", {class: "mf-iki"}, liste(s.cikan, s.n_cikan, "Canlı (eski metin)"), liste(s.giren, s.n_giren, "Prototip (yeni metin)"))));
+    }
+    if (m.app && m.app.terim) k.append(el("details", {class: "mf"}, el("summary", {}, el("b", {text: "/app"}), el("span", {text: " · iki uygulama baştan farklı (kural 2: /app'in kendisi değişir); ad göçü ve K59 terimleri kaynak kodda sayıldı (görünen metin değil; görünen metinde \"ders\" yalnız kullanıcının 17:14 sözünün alıntısında)"})),
+      el("ul", {}, ...m.app.terim.map(x => el("li", {text: "\"" + x.terim + "\" · canlı " + x.canli + " · prototip " + x.prototip})))));
+    else if (m.app) k.append(el("p", {class: "yok", text: "/app ████ " + m.app.sebep}));
   })();
   // ── durum (derin bağlantı: #yan/ikisi/375/acik · #tek/app/cekmece/guncel/375/acik · #renk/acik) ──
   const D = {kip: "yan", yuzey: "ikisi", w: 375, tema: "acik", ekran: null, surum: null};
@@ -241,6 +260,9 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     const r375 = V.renk.find(x => x.yuzey === y && x.surum === s && x.w === 375 && x.tema === t), r = V.renk.find(x => x.yuzey === y && x.surum === s && x.w === 1280 && x.tema === t);
     const k = el("div", {class: "rkart"}, el("h3", {text: SURUM.find(x => x[0] === s)[1] + " · " + YUZ[y] + " · " + (t === "acik" ? "açık" : "koyu")}), el("div", {class: "not", text: kisa[s][y]}));
     if (!r) { k.append(el("p", {class: "yok", text: "████ bu sürümde bu yüzeyin ekranı çekilmedi"})); return k; }
+    // ONARIM 2 · S10: koyu kart açık kartla aynıysa sürümün koyu teması yok (cihaz koyu tercihte de açık zemin ölçüldü); başlık yanıltmasın
+    const ra = t === "koyu" ? V.renk.find(x => x.yuzey === y && x.surum === s && x.w === 1280 && x.tema === "acik") : null;
+    if (ra && ra.zemin === r.zemin && ra.metin === r.metin) k.append(el("p", {class: "not", text: "Bu sürümün koyu teması yok: cihaz koyu tercihteyken de zemin " + r.zemin + ", metin " + r.metin + " ölçüldü (açık kartla aynı)."}));
     const ks = el("div", {class: "kareler"}, kare(r.zemin, "zemin"), kare(r.kart, "kart"), kare(r.metin, "metin"), kare(r.vurgu, "vurgu"), kare(r.isaret, "işaret", null, y === "app" ? "ilk ekranda işaret öğesi yok (üçgen çekmecenin içinde, çekmece kapalı) · ölçüldü" : "ilk ekranda başlık üçgeni yok · ölçüldü"));
     if (r.cta) ks.append(kare(r.cta.bg, "CTA", r.cta.metin), kare(r.cta.yazi, "CTA yazısı"));
     if (r.gonder) ks.append(kare(r.gonder, "gönder yuvarlağı"));
@@ -276,6 +298,9 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       pg.append(k);
     }
     kok.append(pg);
+    // ONARIM 2 · kural 6 (çelişki varsa ikisi de gösterilir) · S5 raporu
+    const N = V.notlar || [];
+    if (N.length) { kok.append(el("h2", {text: "İki hâl yan yana · raporlar"})); for (const n of N) kok.append(el("div", {class: "rkart"}, el("h3", {text: n.baslik}), el("div", {class: "kareler"}, ...n.kare.map(x => kare(x[0], x[1], x[2] || null))), el("p", {class: "not", text: n.not}))); }
   }
 
   // ── çizim + anahtarlar ──

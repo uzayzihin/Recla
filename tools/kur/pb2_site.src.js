@@ -11,6 +11,10 @@
     // ONARIM 1 (29 Eyl) · S1/S16: eski tipte kalan sayfalar (yasal 5 + /ret + /palet) PPB zeminine ve 17 px gövdeye bağlanır (pb2_site.src.css)
     if (/^\/(gizlilik|hakkimizda|iletisim|kosullar|kvkk|ret|palet|isletme-test)$/.test(y)) k.classList.add("pb2-yasal");
     if (y === "/yatirimci") k.setAttribute("data-sayfa", "yatirimci");
+    // ONARIM 2 · S15 ↔ S3/S16 (kural 6): /yatirimci koyu zemini varsayılan canlıdaki siyah (#1B1A17); ikinci hâl Claude iPhone koyu (#151515) ?yatirimci=claude
+    if (y === "/yatirimci") { try { var q0 = new URLSearchParams(location.search), yz = q0.get("yatirimci"); if (yz === "claude" || yz === "siyah") localStorage.setItem("rc-yz", yz); else yz = localStorage.getItem("rc-yz"); if (yz === "claude") k.setAttribute("data-yz", "claude"); } catch (e) {} }
+    // ONARIM 2 · K59a: /randevu'nun eski logo bağlantısı ortak çubukla ikinci logo olmasın (ilk boyamadan önce, kayma 0)
+    if (y === "/randevu") k.setAttribute("data-sayfa", "randevu");
     var IK = {
       "/app": '<path d="M5 12h14M13 6l6 6-6 6"/>',
       "/geo": '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
@@ -49,10 +53,9 @@
       if (h.__pb2c) return true; h.__pb2c = 1;
       var p = d.getElementById("menu-panel");
       if (p && h.contains(p) && h.querySelector("[data-menu]")) { h.classList.add("ust"); menuDuzelt(p); return true; }
-      // alt satır: sayfanın kendi sözü (Recla Beyni · Timeturk için hazırlandı · pazarlama kurulumu …) aynen
-      var alt = h.querySelector(".alt, small"), altHtml = alt ? alt.innerHTML : "";
-      if (!altHtml) { var mk = h.querySelector(".marka, b"); var sp = h.querySelector("span:not(.cip)"); var t = mk && mk.textContent.trim(); altHtml = t && t !== "Recla" ? esc(t) : sp && sp !== mk ? esc(sp.textContent.trim()) : ""; }
-      if (!altHtml && yeni) { var tt = (d.title || "").replace(/\s*[·:|\u2014-]\s*Recla\s*$/, "").replace(/^Recla\s*[·:|\u2014-]\s*/, "").split(" · ")[0].trim(); altHtml = esc(tt); }
+      // ONARIM 2 · K59a (29 Eyl ders kararı "logo yanı tek satır Recla · satış robotu", her sayfa): ortak çubuğun alt satırı sayfa adı değil,
+      //   her sayfada aynı tanım. Sayfa adı zaten h1'de; logo yanına basılınca 375'te yuvarlak düğmelerin altına giriyordu (/randevu, /p/pusula-klima).
+      var altHtml = '<span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span>';
       var mb = h.querySelector("a.marka-bag");
       if (!mb || h.classList.contains("rc-legal__top")) {
         h.innerHTML = '<a class="marka-bag" href="/" aria-label="Recla · ana sayfa">' + UCGEN + '<div><div class="marka">Recla</div>' + (altHtml ? '<div class="alt">' + altHtml + '</div>' : '') + '</div></a>';
@@ -96,11 +99,13 @@
       });
     }
     // dil değişince (sayfanın kendi düğmesi de) menüye eklenen satırlar çevrilir, düğme durumu eşlenir
-    new MutationObserver(function () {
-      var l = k.lang === "en" ? "en" : "tr";
+    // ONARIM 2 · S1/S15: EN sayfada (lang="en" baştan) de çevrilir: menü iki dilli kalmaz (Kadro · Recla Beyni · Vakalar · Yeni iş)
+    function dilUygula() {
+      var l = (k.lang || "tr").slice(0, 2) === "en" ? "en" : "tr";
       d.querySelectorAll(".pb2-t").forEach(function (e) { var v = e.getAttribute(l === "en" ? "data-en" : "data-tr"); if (e.textContent !== v) e.textContent = v; });
       d.querySelectorAll("[data-pb2-dil]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-pb2-dil") === l)); });
-    }).observe(k, {attributes: true, attributeFilter: ["lang"]});
+    }
+    new MutationObserver(dilUygula).observe(k, {attributes: true, attributeFilter: ["lang"]});
     var KISI = '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.2-3.4 4-5 7.2-5s6 1.6 7.2 5"/>';
     function svg(ic, c) { return '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>'; }
     function bas() {
@@ -133,7 +138,7 @@
       // [TÜRETİLDİ] "Yeni iş": kullanıcı 28 Eyl 07:03 "yeni iş ve ya proje üretilecekmiş gibi" · /app B akışı (hiçbir şeyi olmayan üye)
       if (g) {
         var alt = d.createElement("div"); alt.className = "pb2-alt";
-        alt.innerHTML = '<a class="pb2-hesap" href="/app">' + svg(KISI, "") + '</a><a class="pb2-yeni" href="/app#b">' + svg('<path d="M12 5v14M5 12h14"/>', "") + '<span>Yeni iş</span></a>';
+        alt.innerHTML = '<a class="pb2-hesap" href="/app">' + svg(KISI, "") + '</a><a class="pb2-yeni" href="/app#b">' + svg('<path d="M12 5v14M5 12h14"/>', "") + '<span class="pb2-t" data-tr="Yeni iş" data-en="New job">Yeni iş</span></a>';
         alt.firstChild.setAttribute("aria-label", gAd);
         p.appendChild(alt);
       }
@@ -171,14 +176,29 @@
           + '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots#sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots#araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>'
           + '<button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';
         hb.parentNode.insertBefore(s, hb.nextSibling);
+        // ONARIM 2 · S5: ilk iki ekranda çalışan sistem ve araçlar GERÇEK ADIYLA (yalnız sayı değil); adlar /robots'tan basım anında okunur
+        //   (kur_pb_v2_site.adlar: durumu "açık/kullanıldı" olan ilk 3 sistem · farklı sağlayıcıdan ilk 3 araç), her ad /robots'ta kendi satırına gider
+        if (ADLAR && ADLAR.sistem && ADLAR.sistem.length) {
+          var an = d.createElement("nav"); an.className = "pb2-adlar"; an.setAttribute("aria-label", "Çalışan sistemler ve araçlar");
+          function grup(ad, en, l, hep, hepEn, onek) {
+            return '<p><span class="pb2-adlar-bas pb2-t" data-tr="' + ad + '" data-en="' + en + '">' + ad + '</span>' + l.map(function (x) {
+              return '<a href="/robots#' + onek + slug(x[0]) + '"><i aria-hidden="true"></i><span class="pb2-t" data-tr="' + esc(x[0]) + '" data-en="' + esc(x[1]) + '">' + esc(x[0]) + '</span></a>'; }).join("")
+              + '<a class="hep" href="/robots#' + (onek === "s-" ? "sistemler" : "araclar") + '"><span class="pb2-t" data-tr="' + hep + '" data-en="' + hepEn + '">' + hep + '</span></a></p>';
+          }
+          an.innerHTML = grup("Çalışan sistemler", "Running systems", ADLAR.sistem, "hepsi →", "all →", "s-") + grup("Kullanılan araçlar", "Tools in use", ADLAR.arac, "hepsi →", "all →", "a-");
+          s.parentNode.insertBefore(an, s.nextSibling);
+        }
       }
       var ac = d.querySelector(".alt-cubuk .pill.vurgu");
       if (ac && !ac.querySelector(".tus")) ac.insertAdjacentHTML("beforeend", '<span class="tus" aria-hidden="true"></span>');
       return !!ac;
     }
     // ONARIM 1 · S5: "Paralel robotlar" satırları robotun hareket kaydına bağlı (satırın tamamı dokunulur, metin aynı)
+    // ONARIM 2 · S5: satır sayıları bandla aynı kaynaktan (/robots/hareket.json) ilk açılışta yenilenir; sayfanın kendi betiği bunu yalnız
+    //   bölüm ekrana girince yapıyordu, ilk ekranlarda basım anının (24 Eyl) sayısı kalıyordu → aynı sayfada iki farklı "7 gün" sayısı 0
     function robotSatirlari() {
       if (!ana) return;
+      try { if (window.RC_CANLI_YENILE) window.RC_CANLI_YENILE(); } catch (e) {}
       d.querySelectorAll(".serit-robot").forEach(function (li) {
         if (li.querySelector(".pb2-satir-bag")) return;
         var a = d.createElement("a"); a.className = "pb2-satir-bag"; a.href = "/robots/hareket";
@@ -194,6 +214,11 @@
         var r = a.getBoundingClientRect(); if (!r.width || !r.height) return;
         var cs = getComputedStyle(a), h = r.height, w = r.width; a.__pb2h = 1;
         if (cs.display === "inline") {
+          // ONARIM 2 · S3 "düzenli": alt kenar çizgisi dolgunun altına iner (metinden kopar) → aynı renk ve kalınlıkta metin alt çizgisi
+          if (parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== "none") {
+            a.style.textDecorationLine = "underline"; a.style.textDecorationColor = cs.borderBottomColor; a.style.textDecorationThickness = cs.borderBottomWidth;
+            a.style.textUnderlineOffset = "3px"; a.style.borderBottomWidth = "0px";
+          }
           var rs = a.getClientRects(), h1 = rs.length ? rs[0].height : h;
           if (h1 < 44) { var ek = Math.ceil((44 - h1) / 2) + (parseFloat(cs.paddingTop) || 0); a.style.paddingTop = a.style.paddingBottom = ek + "px"; }
           if (rs.length !== 1) return;
@@ -203,22 +228,48 @@
         var ust = a.parentElement ? getComputedStyle(a.parentElement).display : "";
         if (h < 44) {
           if (/flex|grid/.test(ust)) { a.style.minHeight = "44px"; if (!/flex|grid/.test(cs.display)) a.style.display = "flex"; a.style.alignItems = "center"; }
-          else { var e3 = Math.ceil((44 - h) / 2); a.style.paddingTop = a.style.paddingBottom = (parseFloat(cs.paddingTop) || 0) + e3 + "px"; }
+          else { var e3 = Math.ceil((44 - h) / 2); a.style.paddingTop = a.style.paddingBottom = (parseFloat(cs.paddingTop) || 0) + e3 + "px";
+            // ONARIM 2 · S3 "düzenli": eşit eksi kenar boşluğu → dokunma alanı 44, dizilim aynı (kırıntı yolu /cevap/* ve /cevaplar'da kaymıyordu)
+            a.style.marginTop = (parseFloat(cs.marginTop) || 0) - e3 + "px"; a.style.marginBottom = (parseFloat(cs.marginBottom) || 0) - e3 + "px"; }
         }
-        if (w < 44) a.style.minWidth = "44px";
+        // ONARIM 2 · S15/S3: dar bağlantı 44 px genişler ama eşit eksi kenar boşluğuyla (dizilim R1/canlıdaki gibi; "site" · "Vaka" aralıkları açılmaz)
+        if (w < 44) { var e4 = Math.ceil((44 - w) / 2); a.style.minWidth = "44px"; a.style.marginLeft = (parseFloat(cs.marginLeft) || 0) - e4 + "px"; a.style.marginRight = (parseFloat(cs.marginRight) || 0) - e4 + "px"; }
       });
     }
+    var ADLAR = __ADLAR__;
+    function slug(t) { return String(t).toLocaleLowerCase("tr").replace(/[çğıöşü]/g, function (c) { return {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u"}[c]; }).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+    // ONARIM 2 · S5/S6: /robots'ta her sistem ve araç satırı kendi adresini taşır (ana sayfadaki adlar doğrudan satıra gider; kapalı döküm açılır)
+    function satirAdresi() {
+      if (y !== "/robots") return;
+      [["sistemler", "s-"], ["araclar", "a-"]].forEach(function (g) {
+        var b = d.getElementById(g[0]); if (!b) return;
+        b.querySelectorAll(".sistem").forEach(function (x) { var a = x.querySelector(".ad"); if (a && !x.id) x.id = g[1] + slug(a.textContent.trim()); });
+      });
+      function git() { var h = decodeURIComponent(location.hash.slice(1)), x = h && d.getElementById(h); if (!x || !/^[sa]-/.test(h)) return;
+        var t = x.closest("details"); if (t) t.open = true; x.classList.add("pb2-hedef"); x.scrollIntoView({block: "center"}); }
+      git(); addEventListener("hashchange", git); addEventListener("load", function () { setTimeout(git, 60); });
+    }
+    // ONARIM 2 · S6: prototipten canlıya (https://recla.app) giden bağlantı 0: aynı yol bu adreste açılır (canlı alan adında dokunulmaz)
+    function yerelBag() {
+      if (/^(www\.)?recla\.app$/.test(location.hostname)) return;
+      d.querySelectorAll('a[href*="//recla.app"],a[href*="//www.recla.app"]').forEach(function (a) {
+        try { var u = new URL(a.getAttribute("href")); if (!/^(www\.)?recla\.app$/.test(u.hostname) || !/^https?:$/.test(u.protocol)) return;
+          a.setAttribute("data-pb2-canli", u.href); a.setAttribute("href", (u.pathname || "/") + u.search + u.hash); } catch (e) {}
+      });
+    }
+    // ONARIM 2 · S12 tip tek: /timeturk'ün ayrı düğme sınıfı (a.cta) sitenin hap düğmesine döner (kaynakta "cta" kalır: test/timeturk-portal tek CTA sayar)
+    function tipBirle() { d.querySelectorAll("a.cta").forEach(function (a) { a.classList.remove("cta"); a.classList.add("pill", "pb2-cta"); }); }
     var b1 = 0, b2 = 0, o = new MutationObserver(function () { if (!b1) b1 = bas(); if (!b2) b2 = anaSayfa(); if (b1 && b2) o.disconnect(); });
     o.observe(k, {childList: true, subtree: true});
     // ONARIM 1 · S12 (tip tek): alt bilgisi olmayan sayfaya aynı sade alt satır (sayfanın en altında; ilk ekranda kayma 0)
     function altBilgi() {
-      if (d.querySelector("footer,.alt-bilgi,.rc-legal__foot,.dip,.pb2-dip") || !d.body) return;
+      if (y === "/yatirimci" || d.querySelector("footer,.alt-bilgi,.rc-legal__foot,.dip,.pb2-dip") || !d.body) return;  // ONARIM 2 · S15: /yatirimci'ye yalnız menü
       var f = d.createElement("footer"); f.className = "pb2-dip";
       f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span></p>';
       d.body.appendChild(f);
     }
-    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); altBilgi(); o.disconnect(); hedefler(); });
-    addEventListener("load", function () { hedefler(); setTimeout(hedefler, 800); });
+    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); altBilgi(); o.disconnect(); yerelBag(); tipBirle(); satirAdresi(); dilUygula(); hedefler(); });
+    addEventListener("load", function () { yerelBag(); hedefler(); setTimeout(function () { yerelBag(); hedefler(); }, 800); });
     window.__pb2Hedef = hedefler;
   } catch (e) { if (window.console) console.error("pb2-site", e); }
 })();

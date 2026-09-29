@@ -97,6 +97,49 @@ KARARLAR_ONARIM = """const KARARLAR = [
   ["iPhone görünümü, seri ve seviye", "Kullanıcı isteği ve TRW uygulamasının ölçümü. Ders kapsamıyor (APP-DERS: mobil ayrıntılar ders dışı).", "[TÜRETİLDİ]"]
 """
 # /app'te görünür metinde 0 olması gerekenler (yasak 4 · kural 7; araç ve ürün adları, ders türevi adlar, onay/seçim sözü)
+DERS_YAMA = [
+    ('${k.ders.toLocaleString("tr-TR")} ders${k.ust.length', '${k.ders.toLocaleString("tr-TR")} kaynak izi${k.ust.length'),
+    ('${k.ders.toLocaleString("tr-TR")} ders</p>', '${k.ders.toLocaleString("tr-TR")} kaynak izi</p>'),
+    ('<span className="alt">${k.ders} ders</span>', '<span className="alt">${k.ders.toLocaleString("tr-TR")} kaynak izi</span>'),
+    ('alıntı yalnız o kampüsün ham derslerinden (Masters/)', 'alıntı yalnız o kampüsün ham kaynak kayıtlarından (Masters/)'),
+    ('"Önerilmiyor: derste yok, ödeme ve hukuk içeren bir dış aksiyon."', '"Önerilmiyor: kaynak izinde yok, ödeme ve hukuk içeren bir dış aksiyon."'),
+    ('ders: "ders yok · CLAUDE.md kural 4"', 'ders: "kaynak izi yok · CLAUDE.md kural 4"'),
+    ('"[TÜRETİLDİ] · en yakın ders N7 q9vfbmEK"', '"[TÜRETİLDİ] · en yakın kaynak izi N7 q9vfbmEK"'),
+    ('"[TÜRETİLDİ] · ders kapsamıyor"', '"[TÜRETİLDİ] · kaynak izi kapsamıyor"'),
+    ('Token satışı önermiyorum: derste yok, hukuk ve ödeme içeriyor.', 'Token satışı önermiyorum: kaynak izinde yok, hukuk ve ödeme içeriyor.'),
+    ('deger="Ders kimlikleri"', 'deger="Kaynak izi kimlikleri"'),
+    ('Sohbet · Onay · Cevaplar · Müşteriler; ders adlı ekran yok.', 'Sohbet · Onay · Cevaplar · Müşteriler; kampüs adlı ekran yok.'),
+    ('Senin adın her ekranda. Ders türevi adlar yalnız karşılaştırma sayfasında', 'Senin adın her ekranda. Kaynak izinden türetilen adlar yalnız karşılaştırma sayfasında'),
+    ('"Ders yok (\\"tokenomics\\" 0', '"Kaynak izi yok (\\"tokenomics\\" 0'),
+    ('Ders kapsamıyor (APP-DERS: mobil ayrıntılar ders dışı)', 'Kaynak izi kapsamıyor (APP-DERS: mobil ayrıntılar kapsam dışı)'),
+    ('Her karar bir ders kimliğine bağlı.', 'Her karar bir kaynak izi kimliğine bağlı.'),
+    ('Oyun, Web3 ve token için ders yok (arama:', 'Oyun, Web3 ve token için kaynak izi yok (arama:'),
+    ('Oyun ve Web3 için MONEY IN dersi yok;', 'Oyun ve Web3 için MONEY IN kaynak izi yok;'),
+]
+APP_UST_CSS = '''/* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): geniş ekranda tek menü tuşu sitedeki yerinde (sol üst, 1160 px kapsayıcı:
+   1280'de x=60-108 · 1440'ta x=140-188); cihaz çerçevesinin içindeki menü tuşu gizli, çekmece yine çerçevede açılır */
+.app-ust{display:none}
+@media (min-width:640px) and (min-height:700px){
+  .app-ust{position:relative;z-index:6;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;column-gap:12px;box-sizing:border-box;min-height:72px;padding:12px 0;width:min(1160px,calc(100vw - 32px));margin:0 auto;flex:none;isolation:isolate}
+  .app-ust::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--bar,rgba(249,249,247,.86));border-bottom:1px solid var(--ayrac)}
+  .app-ust .yuv{width:48px;height:48px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--kart);border:1px solid var(--ayrac);box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);color:var(--etiket);cursor:pointer;text-decoration:none}
+  .app-ust .yuv:last-child{justify-self:end}
+  .app-ust .yuv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .app-ust .yuv:active{opacity:.62;transform:scale(.97)}
+  .app-ust .orta{justify-self:center;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--etiket);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+  .app-ust .orta b{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600;line-height:1.25}
+  .app-ust .orta b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#FF0033);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+  .app-ust .orta small{font-size:15px;font-weight:400;line-height:1.3;color:var(--etiket2)}
+  .cihaz .nav-dugme[aria-label="Menüyü aç"]{visibility:hidden}
+  .rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px - 72px))!important}
+}
+'''
+# ONARIM 2 · S6/S1: geniş ekranda sayfa üst çubuğu (site çubuğuyla aynı yer ve dil); statik (ilk boyamada var, kayma 0), telefonda gizli
+APP_UST = ('<header class="app-ust"><button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button>'
+           '<a class="orta" href="/" aria-label="Recla · recla.app ana sayfa"><b>Recla</b><small>satış robotu</small></a>'
+           '<button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>\n'
+           '<script id="app-ust-js">(function(){try{var d=document;d.querySelectorAll("[data-app-ust]").forEach(function(b){b.addEventListener("click",function(){var a=window.__rcApp;if(!a)return;'
+           'if(b.getAttribute("data-app-ust")==="menu"){if(a.cekmeceAc)a.cekmeceAc();}else if(a.yeniSohbet)a.yeniSohbet("");});});}catch(e){}})();</script>\n')
 YASAK_APP = ['Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'seçim senin', 'Rea' + 'der Cla' + 'ude']
 
 
@@ -108,7 +151,18 @@ def onarim_yamala(y, P):
         'const haptik = (ms = 8) => { try { const u = navigator.userActivation; if (navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };  // ONARIM 1: dokunuş yoksa titreşim yok')
     # (c) S4 · 06:47 "seçili robot yazacak": Robot satırında seçili robotun adı
     y.r('<${Ik} ad="robot"/><span style=${{display: "flex", flexDirection: "column", minWidth: 0}}>Robot${r && h`<small style=${{fontSize: 13, color: "var(--kirmizi-metin)", fontWeight: 600}}>${r.ad}</small>`}</span></button>',
-        '<${Ik} ad="robot"/><span style=${{display: "flex", flexDirection: "column", minWidth: 0}} aria-label=${"Robot: " + (r ? r.ad : "seçilmedi")}>${r ? r.ad : "Robot"}</span></button>')
+        '<${Ik} ad="robot"/><span className="cm-rob" aria-label=${"Robot: " + (r ? r.ad : "seçilmedi")}>${r ? h`${r.ad}<small>Robot</small>` : "Robot"}</span></button>')
+    # ONARIM 2 · S4 (06:47 "(Code) yerine Robot yazacak oraya girip Robot seçtiler se seçili robot yazacak"): açılışta robot seçili gelmez →
+    #   çekmecede "Robot" yazar; kullanıcı seçince robotun adı (altında soluk "Robot": "Strategic Marketing" sistem adıyla karışmaz). İş değişince seçim sıfırlanır.
+    y.r('[aktifRobot, setAktifRobot] = useState(VERI[A.aktif].robot)', '[aktifRobot, setAktifRobot] = useState(null)')
+    y.r('setAktifIs(id); setAktifRobot(VERI[id].robot);', 'setAktifIs(id); setAktifRobot(null);')
+    # ONARIM 2 · S6: geniş ekrandaki sayfa üst çubuğu (menü · Yeni iş) uygulamanın kendi işlevlerini çağırır
+    y.r('return h`<${UI.Provider} value=${ui}>', 'window.__rcApp = ui; return h`<${UI.Provider} value=${ui}>')
+    # ONARIM 2 · S1/S3: ana ekran üst çubuğunda Recla + 15 px alt satır (site çubuğuyla aynı: "Recla · satış robotu", K59a)
+    y.r('return h`<${Sayfa} baslik="Recla" sinif="ana-ekran"', 'return h`<${Sayfa} baslik=${h`<span className="nb-ad">Recla</span><small className="nb-alt">satış robotu</small>`} sinif="ana-ekran"')
+    # ONARIM 2 · S16 AA: işletme karosunun harfi zemine göre (beyaz/#FF9500 2,20 · beyaz/#34C759 2,22 idi) → açık zeminde koyu harf
+    y.r('style=${is.id === "bos" ? null : {background: is.renk}} aria-hidden="true">${is.harf}</span>`;',
+        'style=${is.id === "bos" ? null : {background: is.renk, color: harfRengi(is.renk)}} aria-hidden="true">${is.harf}</span>`;\nconst harfRengi = r => { const m = /^#([0-9a-f]{6})$/i.exec(r || ""); if (!m) return "#FFFFFF"; const c = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .18 ? "#1C1C1E" : "#FFFFFF"; };')
     # (d) S4 · Üç İlke robotu ve Recla Move seçilir (yalnız boş sohbet açmıyor)
     y.r('${OPERASYON.map(([ad, alt, d]) => h`<button className="satir" key=${ad} onClick=${() => ui.yeniSohbet("")}>',
         '${OPERASYON.map(([ad, alt, d]) => h`<button className="satir" key=${ad} aria-pressed=${ui.aktifRobot === OPERASYON_ANAHTAR[ad]} onClick=${() => { haptik(12); ui.robotSec(OPERASYON_ANAHTAR[ad]); }}>')
@@ -223,6 +277,12 @@ def govde_yamala(s, P, kampus):
         '<li>Sol üstteki ≡ → en üstte Recla, altında iş seçici. Sol alttaki profil de aynı listeyi açar.</li>')
     y.r('<span>Recla · Prototip 4 · olgular kayıttan, adaylar örnek</span>', '<span>Recla · tek prototip · olgular kayıttan, adaylar örnek</span>')
     onarim_yamala(y, P)
+    # ONARIM 2 · 17:14 "Kaynak İzi diyecek ders tabiri yerine": /app'in görünen metninde "ders" terimi Kaynak izi olur (örnek müşteri
+    #   metinlerindeki "deneme dersi · 4 derslik paket" kurs anlamında, dokunulmaz; kullanıcının sözünün alıntısı birebir kalır)
+    for eski, yeni in DERS_YAMA:
+        k = y.s.count(eski)
+        if k < 1: sys.exit(f'EŞLEŞME 0: {eski[:80]!r}')
+        y.s = y.s.replace(eski, yeni)
     return y.s
 
 
@@ -236,7 +296,8 @@ def kur(kampus):
     assert bas.count('<title>Recla · tek prototip</title>') == 1
     govde = govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)
     css = (K / 'tools/kur/tek_app.src.css').read_text()
-    (K / 'app/index.html').write_text(bas + '<style id="' + CSS_ID + '">\n' + css + '</style>\n' + govde)
+    bas = re.sub(r'<header class="app-ust">.*?</script>\n', '', bas, flags=re.S)
+    (K / 'app/index.html').write_text(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + '</style>\n' + APP_UST + govde)
 
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──

@@ -115,3 +115,37 @@ a.cm-marka:active{opacity:.6}
 /* S3/S16 AA (ONARIM 1 ölçümü, 24 ekran × 4 kip): durum etiketi yazısı birincil mürekkep (yeşil ton zeminde kalır) · gri avatar koyulaştı (beyaz 5,3) */
 .etiket-c{color:var(--etiket)!important}
 .avatar:not(.robot):not(.sicak){background:#6C6B66;color:#FFFFFF}
+/* ── ONARIM 2 (29 Eyl) · ikinci doğrulama turu ── */
+/* S3 "görsel feedbackli" (06:29): basılan her öğe yanıt verir (Ekle · sistem hapı · Sesle yaz · Mesajı ilet · iş adı · yazma kutusu · bant bağlantısı) */
+#kok :is(a,button,summary,select,textarea,input:not([type=hidden]),[role=button],[role=switch],label):active{opacity:.62}
+#kok :is(button,[role=button]):active{transform:scale(.97)}
+.bb-app :is(a,button):active{opacity:.62}
+/* S1/S3: üst çubuk site çubuğuyla aynı dilde: solda yuvarlak menü · ortada Recla + 15 px alt satır · sağda yuvarlak düğme (kırmızı ikon değil) */
+.nav .nav-sol>.nav-dugme[aria-label="Menüyü aç"],.nav .nav-sag>.nav-dugme:not(.geri):has(>.i:only-child){width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:var(--kart);border:1px solid var(--ayrac);box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);color:var(--etiket)!important}
+.nav .nav-sol>.nav-dugme[aria-label="Menüyü aç"] .i,.nav .nav-sag>.nav-dugme:not(.geri):has(>.i:only-child) .i{width:22px;height:22px}
+.ana-ekran .nav{height:60px}
+.nav:has(.nav-dugme[aria-label="Menüyü aç"]){padding-inline:16px}  /* 375: menü tuşu sitedeki gibi x=16-60 */
+.ana-ekran .kaydir{padding-top:calc(var(--gu) + 60px)}
+.ana-ekran .nav-baslik{display:flex;flex-direction:column;align-items:center;line-height:1.25;max-width:240px}
+.nb-ad{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600}
+.nb-ad::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#FF0033);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+.nb-alt{font-size:15px;font-weight:400;color:var(--etiket2)}
+/* S6 geniş ekran üst çubuğu: kur_tek_app.APP_UST_CSS (aynı blok /pb karşılaştırma kopyasına da basılır) */
+/* S3 "ana soru" ölçüsü: site başlığıyla aynı ölçek (375: 30 px · 1280: 40 px) */
+.karsila h1{font-size:clamp(30px,7.6vw,40px);line-height:1.14;letter-spacing:-.02em}
+/* S16 AA: yer tutucu ve ████ kutusu üçüncül değil (PPB açıkta 2,87 · koyuda 3,43 idi) · tarayıcı varsayılanı #757575 da değil */
+#kok ::placeholder{color:color-mix(in srgb,var(--etiket) 62%,var(--kart));opacity:1}
+.yok-kutu{color:color-mix(in srgb,var(--etiket) 62%,var(--kart))}
+/* S16 AA: "Test modu açık." yazısı mürekkep (turuncu #C76A00 / #FAEAD2 = 3,24 idi); turuncu yalnız ikonda */
+.bant b{color:var(--etiket)}
+/* S3 düzen: kesik "…" 0 · çekmecedeki iş seçici alt satırı ve yazma kutusundaki sistem hapı sığmazsa satır kırılır */
+.is-dugme .ad small{white-space:normal;overflow:visible;text-overflow:clip}
+/* telefon genişliği (375 ve masaüstündeki 393 px çerçeve): sistem hapı ikinci satırda tam genişlikte (143 px kutuda 178 px ad kesiliyordu) */
+.ana-yazim .alt-sat{grid-template-columns:44px 1fr 44px 44px}
+.ana-yazim .alt-sat .yuvarlak[aria-label="Sesle yaz"]{grid-column:3;grid-row:1}
+.ana-yazim .alt-sat .gonder2{grid-column:4;grid-row:1}
+.ana-yazim .alt-sat .pb2-hap{grid-column:1/-1;grid-row:2;justify-self:start}
+.ana-yazim .alt-sat .kilit{grid-row:3}
+/* S4: çekmecede seçili robotun adının altında soluk "Robot" (sistem adıyla karışmaz; seçilmemişken satır "Robot") */
+.cm-rob{display:flex;flex-direction:column;min-width:0}
+.cm-rob small{font-size:13px;font-weight:400;color:var(--etiket2)}

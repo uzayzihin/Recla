@@ -42,7 +42,7 @@ def metin_yamalari():
     # S2: /pb 375 bant durum satırı kesilmez (TEK /app ADIM 4 kuralı aynen; beyin-katman sığan parçayı basar)
     p = K / 'pb/index.html'; s = p.read_text()
     PB_CSS = '<style id="pb-onarim">html .bb-app .bb-durum{align-items:flex-start}html .bb-app .bb-durum i{margin-top:4px}html .bb-app .bb-durum span{white-space:normal;text-overflow:clip;overflow:hidden;display:block;height:2.8em;line-height:1.4;overflow-wrap:normal;-webkit-line-clamp:unset;line-clamp:none}</style>'
-    y = re.sub(r'<style id="pb-onarim">.*?</style>', '', s, flags=re.S).replace(SON, PB_CSS + SON, 1)
+    y = s if s.count(PB_CSS) == 1 else re.sub(r'<style id="pb-onarim">.*?</style>', '', s, flags=re.S).replace(SON, PB_CSS + SON, 1)  # ONARIM 2: yerindeyse dokunma (tekrar koşu 0)
     if y != s: p.write_text(y); n += 1
     return n
 
@@ -99,17 +99,144 @@ def kos(*a):
     if r.returncode: sys.exit(f'DURDU · {a[0]} çıkış {r.returncode}\n{r.stdout[-1500:]}')
 
 
+
+# ══ ONARIM 2 (29 Eyl · ikinci doğrulama turu) ══════════════════════════════════════════════════════════════════════════
+# K59b (ders kararı 20260929-K59-ISIM-METINLERI-KARAR.md · kullanıcı 29 Eyl 02:44 form cevabı "Müşteri sayfasından çıksın (Recommended)"):
+#   iç unvan ve imge müşteri sayfasından çıkar: şef → lider robot (EN chief → lead robot, /app ve /robots'taki 'lider robot' ile tek ad) ·
+#   ordu/army → ekip/team · komutan/commander → lider robot. Kullanıcının 25 Eyl 23:23 "GEO ordusu kostur" sözü iç ad olarak kalır; canlıdaki
+#   eski metin /karsilastirma › Metin farkı'nda yan yana (kural 6). Ders kaynak adları (ör. "Command Your Subagents Army") birebir kalır.
+K59B_SAYFA = ['robots.html', 'vaka/recla-geo/index.html', 'vaka/danismanlik-gorunurluk/index.html', 'vaka/supervise-geo/index.html',
+              'recla/working-robots.html', 'supervise/working-robots.html']
+K59B_OZEL = [  # önce özel kalıplar (anlam korunur), sonra genel ek çekimleri
+    ('bugün şef, yani işleri dağıtan lider robot Recla görevlendiriyor', 'bugün işleri dağıtan lider robot Recla görevlendiriyor'),
+    ('Recla, yani şef,', 'Recla, yani lider robot,'),
+    ('Recla şefin konuşmasından', "lider robot Recla'nın konuşmasından"),
+    ('Recla şefinin', "lider robot Recla'nın"),
+    ('adlı 22 · ordu 5 ·', 'adlı 22 · GEO ekibi 5 ·'),
+    ('Robot ordusunun bedeni', 'Robot ekibinin bedeni'),
+    ('GEO ordusunun', 'GEO ekibinin'), ('GEO ordusu', 'GEO ekibi'),
+    ('Ordu: GEO Robotu ve asistan robotları', 'Ekip: GEO Robotu ve asistan robotları'),
+    ('bir robot ordusuyla yapılıyor; ordu burada', 'bir robot ekibiyle yapılıyor; ekip burada'),
+    ('Ordu düzeni', 'Ekip düzeni'), ('ordu kurulmadan', 'ekip kurulmadan'), ('Ordudan önce', 'Ekipten önce'),
+    ('Komutan ölçer', 'Lider robot ölçer'), ('bir komutan robot işi böler', 'bir lider robot işi böler'),
+    ('Komutan GEO Robotu;', 'Lider robot GEO Robotu;'), ('GEO Robotu · komutan', 'GEO Robotu · lider robot'),
+    ('5 in the army', '5 in the GEO team'), ('The GEO army', 'The GEO robot team'), ('of the GEO army', 'of the GEO robot team'),
+    ('with the GEO army', 'with the GEO robot team'), ('The army structure', 'The team structure'), ('before the army existed', 'before the team existed'),
+    ('Done before the army', 'Done before the team'), ('The army: the GEO Robot', 'The team: the GEO Robot'),
+    ('a robot army; the army here means', 'a robot team; the team here means'),
+    ('a commander robot splits', 'a lead robot splits'), ('The commander is the GEO Robot', 'The lead robot is the GEO Robot'),
+    ('GEO Robot · commander', 'GEO Robot · lead robot'), ('The commander measures', 'The lead robot measures'),
+    ("Recla chief's", "Recla lead robot's"), ("the chief's", "the lead robot's"), ("chief's brief", "lead robot's brief"), ('by the chief', 'by the lead robot'), ('Recla · chief', 'Recla · lead robot'),
+]
+_H = 'A-Za-zÇĞİÖŞÜçğıöşü0-9_'
+K59B_GENEL = [(r'(?<![%s])şefinin(?![%s])' % (_H, _H), 'lider robotunun'), (r'(?<![%s])şefe(?![%s])' % (_H, _H), 'lider robota'),
+              (r'(?<![%s])şefi(?![%s])' % (_H, _H), 'lider robotu'), (r'(?<![%s])şefin(?![%s])' % (_H, _H), 'lider robotun'),
+              (r'(?<![%s])Şefin(?![%s])' % (_H, _H), 'Lider robotun'), (r'(?<![%s])şef(?![%s])' % (_H, _H), 'lider robot'),
+              (r'(?<![%s])Şef(?![%s])' % (_H, _H), 'Lider robot')]
+K59B_KALAN = [r'(?<![%s"\-])[Oo]rdu(?:su|sunun|suyla|dan|nun)?(?![%s"])' % (_H, _H), r'[Kk]omutan', r'\b[Cc]ommander', r'\b[Cc]hief\b',
+              r'(?<![%s])[Şş]ef(?:in|inin|i|e)?(?![%s])' % (_H, _H), r'\b[Aa]rmy\b(?<!Subagents Army)']
+
+
+def k59b():
+    yollar = K59B_SAYFA + sorted(x.relative_to(K).as_posix() for x in K.glob('robots/**/*.html'))
+    n = 0
+    for yol in yollar:
+        p = K / yol
+        if not p.exists(): continue
+        s = p.read_text(); y = s
+        for a, b in K59B_OZEL: y = y.replace(a, b)
+        for a, b in K59B_GENEL: y = re.sub(a, b, y)
+        kalan = []
+        for k in K59B_KALAN:
+            for m in re.finditer(k, y):
+                if 'Subagents Army' in y[max(0, m.start() - 12):m.end()]: continue
+                kalan.append(y[max(0, m.start() - 30):m.end() + 20])
+        if kalan: sys.exit(f'DURDU · K59b {yol}: kalan {len(kalan)} · {kalan[:3]}')
+        if y != s: p.write_text(y); n += 1
+    return n
+
+
+def yatirimci_alt():
+    # S15 (05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin" · 16:47 yalnız menü eklendi): canlıda alt bilgi yok; prototipte R4'ün
+    #   eklediği ortak alt bilgi (SİTE · RECLA · ŞİRKET · YASAL) çıkar. Sayım kapısı: 1 bulunur ya da 0 (zaten çıkmış)
+    p = K / 'yatirimci.html'; s = p.read_text()
+    m = re.findall(r'<footer class="alt-bilgi site-alt">.*?</footer>', s, re.S)
+    if not m: return 0
+    if len(m) != 1: sys.exit(f'DURDU · yatirimci alt bilgi {len(m)}')
+    p.write_text(s.replace(m[0], '', 1)); return 1
+
+
+PB_CSS2 = ('<style id="pb-onarim2">#kok button,#kok [role=button]{min-width:44px;min-height:44px}'
+           '.karsila img,.bos img,.kz-robot{animation-iteration-count:2}.cip .yesil-nokta{animation-iteration-count:3}'
+           '#kok :is(a,button,summary,select,textarea,input:not([type=hidden]),[role=button],[role=switch],label):active{opacity:.62}#kok :is(button,[role=button]):active{transform:scale(.97)}</style>')
+
+
+def pb_onarim2():
+    import kur_tek_app as ta
+    n = 0
+    # /pb: S3 44 px (41×41 düğmeler) · kural 12 sonsuz animasyon 0 (suzul · canli) · S6 geniş ekranda menü tuşu sitedeki yerinde
+    p = K / 'pb/index.html'; s = p.read_text()
+    ek = PB_CSS2 + '<style id="pb-app-ust">' + ta.APP_UST_CSS + '</style>'
+    y = s if s.count(ek) == 1 else re.sub(r'<style id="pb-(?:onarim2|app-ust)">.*?</style>', '', s, flags=re.S).replace(SON, ek + SON, 1)
+    kd = '<div id="kok"></div>'
+    if y.count(ta.APP_UST + kd) != 1:
+        y = re.sub(r'<header class="app-ust">.*?</script>\n', '', y, flags=re.S)
+        assert y.count(kd) == 1, 'pb kok'
+        y = y.replace(kd, ta.APP_UST + kd, 1)
+    if 'window.__rcApp = ui; return h`<${UI.Provider} value=${ui}>' not in y:
+        assert y.count('return h`<${UI.Provider} value=${ui}>') == 1, 'pb UI.Provider'
+        y = y.replace('return h`<${UI.Provider} value=${ui}>', 'window.__rcApp = ui; return h`<${UI.Provider} value=${ui}>', 1)
+    if y != s: p.write_text(y); n += 1
+    # /pb/karsilastirma: S3 gövde 17 px (16 px idi)
+    p = K / 'pb/karsilastirma/index.html'; s = p.read_text()
+    ek = '<style id="pbk-onarim2">html body{font-size:17px!important;line-height:1.6}</style>'
+    y = s if s.count(ek) == 1 else re.sub(r'<style id="pbk-onarim2">.*?</style>', '', s, flags=re.S).replace(SON, ek + SON, 1)
+    if y != s: p.write_text(y); n += 1
+    return n
+
+
+def bas_js():
+    # S1: /beyin'de de Recla Beyni bandı (baş gözlemcisi; kur_beyin_her_yer.BAS_JS) · her sayfanın satır içi kopyası aynı
+    eski, yeni = 'if(y==="/"||y==="/beyin")t=null;', 'if(y==="/")t=null;'
+    n = 0
+    for p in sorted(K.rglob('*.html')):
+        r = p.relative_to(K).as_posix()
+        if r.startswith(('tools/', 'node_modules/', '.git/', 'test/')): continue
+        s = p.read_text()
+        if eski in s: p.write_text(s.replace(eski, yeni)); n += 1
+    return n
+
+
+def yasak5():
+    # yasak 5: 25 Eyl logo işindeki "site vurgusuna dokunma" sözü renk gerekçesi olarak kod yorumunda durmaz (icon.svg:2 · sw.js:17)
+    n = 0
+    p = K / 'icon.svg'; s = p.read_text()
+    y = s.replace('Renk C85A3A = site vurgusu ve başlık üçgeni (kullanıcı 25 Eyl 19:39 "site vurgusuna dokunma"; kaynak marka/recla-ucgen-1024.svg).',
+                  'Renk C85A3A = başlık üçgeniyle aynı site işareti (P0 paleti; kaynak marka/recla-ucgen-1024.svg). Biçim: kullanıcı 28 Eyl 00:04 "Recla nın logosu bizim üçgen var ya yatay üçgen o olacak". Prototipte renk palet anahtarında (P0 · PPB · #FF0033).')
+    if y != s:
+        p.write_text(y); n += 1
+        import kur_logo; kur_logo.kayit_yaz(str(K))
+    p = K / 'sw.js'; s = p.read_text()
+    a = '// 28 Eyl 00:0x "logo = yatay üçgen", renk 25 Eyl 19:39 "site vurgusuna dokunma"). Sürüm'
+    b = '// 28 Eyl 00:04 "logo = yatay üçgen"; renk başlık üçgeniyle aynı P0 site işareti). Sürüm'
+    if a in s: p.write_text(s.replace(a, b)); n += 1
+    for yol in ('icon.svg', 'sw.js'):
+        if 'site vurgusuna dokunma' in (K / yol).read_text(): sys.exit(f'DURDU · yasak 5 {yol}')
+    return n
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     sv = [a[a.index('--surum') + 1], a[a.index('--surum') + 2]] if '--surum' in a else []
     print('metin yamaları', metin_yamalari())
+    print('ONARIM 2 · K59b sayfa', k59b(), '· /yatirimci alt bilgi', yatirimci_alt(), '· /pb', pb_onarim2(), '· bant betiği', bas_js(), '· yasak 5', yasak5())
     print('prototip katmanı eklenen', katman_ekle('vaka/oncesi-sonrasi/index.html'))
     print('bant CSS tazelenen', bant_css())
     print('beyin verisi', veri_yama('prototip/beyin-katman.js', envanter_ek), '· harita', veri_yama('prototip/serit.js', harita_ek))
     kos('tools/kur/kur_tek_app.py', *(['--surum'] + sv if sv else []))
+    if '--metin-yok' not in a: kos('tools/kur/tek_metin_farki.py')  # ONARIM 2 · S12: canlı ↔ prototip metin farkı (ağ: recla.app GET)
     kos('tools/kur/kur_tek_kars.py', *(['--surum'] + sv if sv else []))
     kos('tools/kur/kur_ppb.py', *(['--surum'] + sv if sv else []))
     # sitemap lastmod = içeriğin git'te ilk göründüğü gün (kur_cerceve'nin kendi işlevi; birleşen /vaka/oncesi-sonrasi bugün değişti)
     import kur_cerceve as kc
     print('sitemap', kc.sitemap_lastmod())
-    print('tamam · ONARIM 1 basıldı')
+    print('tamam · ONARIM 1 + 2 basıldı')

@@ -16,7 +16,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bb[data-durdu] .bb-durum i{background:transparent;border:2px solid #B9B6AC}
 .bb-durum span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 @media (max-width:639px){.bb-durum{height:54px;align-items:flex-start}.bb-durum i{margin-top:4px}.bb-durum span{-webkit-line-clamp:3;line-clamp:3}}
-.bb-alt a{white-space:nowrap}
+.bb-alt a{white-space:nowrap;flex:none}  /* ONARIM 2 · S2: "Recla Beyni →" 375'te daralmaz (scrollWidth 102 > clientWidth 100 idi) */
 .bb-alt a,.bb-alt button{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#F6F4EF;font:inherit;text-underline-offset:3px}
 .bb-alt button{padding:0 12px;border-radius:10px;border:1px solid rgba(246,244,239,.28);background:transparent;cursor:pointer}
 .bb-alt button[disabled]{opacity:.5;cursor:default}

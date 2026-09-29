@@ -16,14 +16,14 @@
     ["musteri-bulma", "Müşteri bulma", "BULMA", "Customer finding"], ["birlestirme", "Birleştirme", "BİRLEŞ", "Merging"], ["yayin", "Yayın", "YAYIN", "Publishing"], ["akis", "Akış", "AKIŞ", "Flow"]];
   var KOTU = {hata: 1, kaldi: 1, sapti: 1, eksik: 1, yarim: 1};
   var S = {
-    tr: {baslik: "RECLA BEYNİ", kapi: "ONAY KAPISI", kapiAlt: "sen onaylamadan gitmez", girdi: "GİRDİ", cikti: "ÇIKTI", odul: "MONEY IN · ",
+    tr: {baslik: "RECLA BEYNİ", kapi: "ONAY KAPISI", kapiAlt: "sen onaylamadan gitmez", girdi: "GİRDİ", cikti: "ÇIKTI", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "boşta", yeni: "yeni hareket", durdu: "akış durdu", okunuyor: "veri okunuyor…", canli: "son yazım ", durduSon: "akış durdu · son güncelleme ",
       veriYok: "akış durdu · veri alınamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
       bekliyor: " bekliyor", tekrar: "▶ tekrar", nehir: "AKIŞ NEHRİ · son ", satir: " satır", kaynak: "KAYNAK İZİ", kimlik: " kaynak izi kimliği", dis: " dış bağlantı",
       buCevap: "BU SAYFA", kart: "kart: ", kartYok: "müşteri kartı yok", akisYok: "bu müşteri için canlı akış yok", izler: " iz", cizildi: " çizildi",
       sahipSatir: " satır bu müşterinin (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
       sinaps: "Recla Beyni: çalışan robot = ışık · onay kapısı = çizgi", robotYok: "bu robotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
-    en: {baslik: "RECLA BRAIN", kapi: "APPROVAL GATE", kapiAlt: "nothing leaves without your yes", girdi: "INPUT", cikti: "OUTPUT", odul: "MONEY IN · ",
+    en: {baslik: "RECLA BRAIN", kapi: "APPROVAL GATE", kapiAlt: "nothing leaves without your yes", girdi: "INPUT", cikti: "OUTPUT", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "idle", yeni: "new movement", durdu: "feed stopped", okunuyor: "reading data…", canli: "last write ", durduSon: "feed stopped · last update ",
       veriYok: "feed stopped · no data", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
       bekliyor: " waiting", tekrar: "▶ replay", nehir: "FLOW RIVER · last ", satir: " rows", kaynak: "SOURCE TRACE", kimlik: " source-trace ids", dis: " outside links",
@@ -51,7 +51,9 @@
   function acikZemin() { if (!duzZemin()) return false; var t = kok.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
   function ink(a) { return "rgba(" + (acikZemin() ? "11,11,11" : "246,244,239") + "," + a + ")"; }
   // PPB (29 Eyl): "1 nokta = 1 kayıt" bilgi taşır → 3:1 · nokta alfası açık .34→.44 (2,26→3,03) · koyu .24→.36 (2,09→3,14) · soluk #6C6B66 [TÜRETİLDİ, yalnız AA]
-  function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? (pp ? "#6C6B66" : "#6E6D68") : "#B9B6AC"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24)); }
+  // ONARIM 2 · S16: onay kapısı PPB'de Recla Beyni altını (/beyin ile aynı aile): açıkta #8A5A00 (5,62) · koyuda #E8B45A; palet jetonundan okunur
+  function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? (pp ? "#6C6B66" : "#6E6D68") : "#B9B6AC"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24));
+    var kp = pp ? (getComputedStyle(kok).getPropertyValue("--pp-kapi") || "").trim() : ""; KAPI = kp || (pp ? (a ? "#8A5A00" : "#E8B45A") : "rgba(224,122,87,.95)"); }
 
   // ── ortak veri ──
   var veri = null, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;
@@ -93,7 +95,13 @@
       L.girdi = {x: L.dar ? 14 : 14 + ks + 18, y: L.dar ? H * 0.62 : H * 0.52};
       L.kapi = {x: W - (L.dar ? 50 : 96), y1: H * 0.2, y2: H * 0.8};
       L.cikti = {x: W - (L.dar ? 18 : 34), y: H * 0.5};
-      L.alan = {x1: L.girdi.x + 16, x2: L.kapi.x - 14, y1: L.dar ? 86 : 30, y2: H - 30}; L.sutun = L.dar ? 4 : 8;
+      // ONARIM 2 · S3 düzen: son sütunun küme etiketi kapı yazısına çakışmaz (375 "AKIŞ 99 | ONAY KAPISI" bitişikti · 1280 "sen onaylamadan gitmez"
+      //   üstüne biniyordu): alan kapı yazısının sol kenarında biter · geniş ekranda sütun 88 px'ten darsa 4 sütun, 2 sıra (etiketler iç içe geçmez)
+      var kx = L.kapi.x - 14;
+      if (!L.dar) { this.c.font = "500 10px " + MONO; kx = Math.min(kx, L.kapi.x - 8 - this.c.measureText(T().kapiAlt).width / 2 - 8); }
+      else kx = L.kapi.x - 44;
+      L.alan = {x1: L.girdi.x + 16, x2: kx, y1: L.dar ? 86 : 30, y2: H - 30};
+      L.sutun = L.dar || (L.alan.x2 - L.alan.x1) / 8 < 88 ? 4 : 8;
     }
   };
   Bant.prototype.kumeKutu = function (i) {

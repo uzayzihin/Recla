@@ -56,6 +56,10 @@ def sayfa():
     import kur_palet as kp
     v['ff'] = {'ff': kp.kontrast('#FFFFFF', '#FF0033'), 'e0': kp.kontrast('#FFFFFF', '#E0002E')}  # ONARIM 1: karedeki oran hesaptan (elle 4,97 yazılmıştı; ölçüm 4,99)
     v['kararlar'] = kararlar()
+    # ONARIM 2 · S12 kural 11: metin farkı ayrı liste (tek_metin_farki.py) · kural 6 iki hâl yan yana + S5 raporu
+    mf = K / 'tools/kur/metin-farki.json'
+    v['metin'] = json.loads(mf.read_text()) if mf.exists() else None
+    v['notlar'] = notlar(kp)
     t = (K / 'tools/kur/tek_kars.src.html').read_text(); assert t.count('__VERI__') == 1
     html = t.replace('__VERI__', json.dumps(v, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     # ONARIM 1 (S1/S16): prototip katmanı (palet anahtarı · ortak çubuk + menü · şerit · Recla Beyni bandı) bu sayfada da; kaynak = tam katmanlı bir sayfa
@@ -63,6 +67,28 @@ def sayfa():
     html = html.replace('<script src="/prototip/serit.js" defer></script>\n</body>', '</body>')
     i = html.index('</head>'); html = html[:i] + b + html[i:]
     return html
+
+
+# ── ONARIM 2 · iki hâl yan yana (kural 6) + raporlar · oranlar hesaptan (kur_palet.kontrast) ──
+def notlar(kp):
+    k = kp.kontrast
+    return [
+        {'baslik': 'İkincil metin · S3 Claude iPhone ↔ PPB AA onarımı',
+         'kare': [['#6E6D68', 'S3 Claude iPhone (referans)', 'çipte ' + str(k('#6E6D68', '#EDEDEC')).replace('.', ',')],
+                  ['#6C6B66', 'PPB açık [TÜRETİLDİ, yalnız AA]', 'çipte ' + str(k('#6C6B66', '#EDEDEC')).replace('.', ',')],
+                  ['#97958D', 'S3 Claude iPhone koyu', 'çip2de ' + str(k('#97958D', '#323232')).replace('.', ',')],
+                  ['#9C9A93', 'PPB koyu [TÜRETİLDİ, yalnız AA]', 'çip2de ' + str(k('#9C9A93', '#323232')).replace('.', ',')]],
+         'not': 'Claude iPhone ikincil metni çip zemininde 4,5:1 altında kalıyor; PPB bu yüzden bir ton koyu (açık) / açık (koyu). İki hâl yan yana; PPB varsayılan, S3 değeri referans.'},
+        {'baslik': '/yatirimci koyu · S15 siyah ↔ S3/S16 Claude iPhone koyu',
+         'kare': [['#1B1A17', 'S15 zemin (canlıdaki siyah) · varsayılan'], ['#20201F', 'kart (S3/S16)'], ['#F0EFEC', 'metin (S3/S16)'], ['#151515', 'ikinci hâl zemin (PPB koyu)']],
+         'not': 'Kullanıcı 05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin": zemin #1B1A17. Kart ve metin Claude iPhone setinden. İkinci hâl: şeritte Aa › /yatirimci koyu zemini ya da ?yatirimci=claude.'},
+        {'baslik': 'Recla Beyni yeşil ışığı · açık zeminde grafik kontrastı (S5 raporu)',
+         'kare': [['#34C759', 'ışık · açık zemin #F9F9F7', str(k('#34C759', '#F9F9F7')).replace('.', ',') + ' (3:1 altında)'], ['#34C759', 'ışık · koyu zemin #151515', str(k('#34C759', '#151515')).replace('.', ',')]],
+         'not': 'Işık yalnız grafik; aynı bilgi bandın durum satırında metin olarak yazılı (son yazım, 7 gün kayıt sayısı). Marka yeşili değişmedi; AA tablosunda gerekçeli düşen çift (palet/paletler.json).'},
+        {'baslik': 'PPB vurgu ve onay kapısı · Recla Beyni paletinden (S16)',
+         'kare': [['#1F9D45', 'işaret · açık', str(k('#1F9D45', '#F9F9F7')).replace('.', ',')], ['#34C759', 'işaret · koyu'], ['#8A5A00', 'onay kapısı · açık', str(k('#8A5A00', '#FFFFFF')).replace('.', ',')], ['#E8B45A', 'onay kapısı · koyu (/beyin altını)'], ['#C85A3A', 'P0 kiremit (ikinci hâl, palet anahtarında)']],
+         'not': 'beyin.js paleti: #34C759 · #E8B45A · #E5484D · #1FA84A. Açık zeminde parlak yeşil ve altın 3:1 altında; aynı ailenin koyu tonu [TÜRETİLDİ, yalnız AA]. Kiremit #C85A3A P0 paletinde.'},
+    ]
 
 
 # ── Kararlar (kural 8: kullanıcının sözü birebir; kural 7: ders türevi ikinci seçenek burada) · kaynak 01-SOZ-TABLOSU.md ──
