@@ -3374,6 +3374,20 @@ _GUN_SEF = re.compile(r"^[0-9a-f]{6,8}$")
 # _OZ_IC commit özetini ancak rakam ve a-f harfi BİRLİKTE geçerse yakalıyor; ölçüm 29 Eyl (tek prototip envanteri): yayındaki gün
 # paketlerinde bu sınıftan 3 değer açıktı, gun_kapisi aynı ifadeyi kullandığı için durmadı. Tarih damgası (YYYYMMDD, ardından
 # HHMM ya da HHMMSS) kimlik değil, geçer. Yalnız gün yolunda (maske + gun_iz); canlı ajan adımı süzgeci (_OZ_IC) değişmedi.
+_GUN_UNVAN_ONBELLEK = []
+def _gun_unvan():
+    """K59 iç unvan kalıbı (The First Systemized · orkestra şefi · savaş lordu · MONEY IN ATTACK · warlord · conductor) TEK kaynaktan:
+    tools/kur/k59_metin.ICI_UNVAN. Kullanıcı 29 Eyl 02:43: iç unvanlar "Müşteri sayfasından çıksın"; /robots/hareket herkese açık,
+    defter satırı bu unvanları taşıyabiliyor (ölçüm 29 Eyl: "conductor eki istendi"). Okunamazsa DURUR (süzgeç açık kalmasın)."""
+    if not _GUN_UNVAN_ONBELLEK:
+        import importlib.util
+        try:
+            spec = importlib.util.spec_from_file_location("_recla_k59_metin", str(pathlib.Path(__file__).resolve().parent / "k59_metin.py"))
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            _GUN_UNVAN_ONBELLEK.append(m.ICI_UNVAN)
+        except Exception as e:
+            raise HareketDurdu("iç unvan kalıbı okunamadı (k59_metin, %s); gizlilik süzgeci açık kalmasın diye durdu" % type(e).__name__)
+    return _GUN_UNVAN_ONBELLEK[0]
 _GUN_KIMLIK = re.compile(r"(?<![0-9A-Za-z])(?!20\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:\d{4}|\d{6})?(?![0-9A-Za-z]))"
                          r"(?:\d{7,40}|[a-fA-F]{7,40})(?![0-9A-Za-z])")
 _GUN_ROBOT = re.compile(r"^robot:([a-z0-9_-]{2,40})$")
@@ -3440,7 +3454,7 @@ def _maske_araliklar(o, sozcukler):
     if len(k) != len(o):
         return None
     ar = []
-    for rx, metin in ((_OZ_IC, o), (_GUN_KIMLIK, o), (_AD_IZ, o), (_GUN_EK_IZ, o), (_OZ_ADRES, k), (_OZ_ARAC, k), (_OZ_FIYAT, k), (_OZ_FIYAT_ISO, o),
+    for rx, metin in ((_OZ_IC, o), (_GUN_KIMLIK, o), (_gun_unvan(), o), (_AD_IZ, o), (_GUN_EK_IZ, o), (_OZ_ADRES, k), (_OZ_ARAC, k), (_OZ_FIYAT, k), (_OZ_FIYAT_ISO, o),
                       (_OZ_KAYNAK, k), (_OZ_TERIM, o), (YASAK, o), (re.compile(r"@"), o)):
         ar += [(m.start(), m.end()) for m in rx.finditer(metin) if m.end() > m.start()]
     ar += [(i, i + 1) for i, ch in enumerate(o) if unicodedata.category(ch) == "Sc"]
@@ -3516,7 +3530,7 @@ def gun_iz(s, sozluk=None, ifadeler=frozenset()):
     """Yayına çıkacak metinde iz var mı: YASAK · sır · e-posta · telefon · iç iz · müşteri · hitap · yaygın ad · eski tabir. [gizli] hariç."""
     t = str(s).replace(GUN_SIFIR, " ").replace(GUN_SOZ_YER, " ")
     if YASAK.search(t) or _OZ_SIR.search(t) or "@" in t or _OZ_TELEFON.search(t) or _OZ_IC.search(t) or _GUN_KIMLIK.search(t) \
-            or _AD_IZ.search(t) or _GUN_EK_IZ.search(t):
+            or _gun_unvan().search(t) or _AD_IZ.search(t) or _GUN_EK_IZ.search(t):
         return True
     if _musteri_ifade_var(t, ifadeler):
         return True
@@ -3884,6 +3898,12 @@ def sina_gun():
     assert gun_iz("head 2529350", sozluk) and gun_iz("main cedacdb", sozluk) and gun_iz("döküm 93266895", sozluk)
     assert not gun_iz("gün 20260928 · 202609281910 basımı · 1506 iş · 285034 bayt", sozluk), "tarih damgası ya da sayı kimlik sanıldı"
     ok += 1
+    # K59 iç unvan (kullanıcı 29 Eyl 02:43 "Müşteri sayfasından çıksın"): defter satırında geçerse maskelenir, kapı elle sokulanda durur.
+    for t, iz in (("conductor eki istendi", "conductor"), ("orkestra şefi oturumu açtı", "şefi"), ("savaş lordu kipi", "lordu"),
+                  ("The First Systemized altyazısı", "systemized")):
+        h, _ = gun_suz(t, sozluk, sozcukler | {"eki", "istendi", "oturumu", "acti", "kipi", "altyazisi"})
+        assert h is not None and iz not in h.lower() and not gun_iz(h, sozluk), ("iç unvan kaçtı", t, h)
+    ok += 1
     for t in ("kullanıcı 02:0x 'sistemin isi bu: gizli söz' ve sonra", "kullanıcı: “gizli söz” dedi", "Kullanıcı 18:5x \"gizli söz"):
         h, _ = gun_suz(t, sozluk, sozcukler | {"ve", "sonra", "dedi", "kullanici"})
         assert h is not None and "gizli söz" not in h and GUN_SOZ_YER in h, ("kullanıcı sözü kaçtı", h)
@@ -3912,7 +3932,7 @@ def sina_gun():
         assert gun_kapisi(paket, sozluk)
         ok += 1
         for alan, deger in (("h", "rapor ali@x.com"), ("o", "Ayten Hanım aradı"), ("r", "/Users/x"), ("t", "vercel"), ("h", "ders notu"),
-                            ("h", "head 2529350"), ("o", "main cedacdb"), ("h", "döküm 93266895")):
+                            ("h", "head 2529350"), ("o", "main cedacdb"), ("h", "döküm 93266895"), ("o", "conductor eki")):
             kotu = copy.deepcopy(paket); kotu["satirlar"][0][alan] = deger
             try:
                 gun_kapisi(kotu, sozluk); raise AssertionError("kapı kaçırdı: %s" % deger)
@@ -3928,7 +3948,7 @@ def sina_gun():
             gun_kapisi(kotu, sozluk); raise AssertionError("alan kapısı kaçırdı")
         except HareketDurdu:
             ok += 1
-    print("sina-gun: %d/%d geçti (kırmızı %d · maske %d · müşteri kartı · eğik çizgi · tek sınıf kimlik · onay · yeşil · defter sayısı+sızıntı · kapı yeşil · kapı kırmızı 10)"
+    print("sina-gun: %d/%d geçti (kırmızı %d · maske %d · müşteri kartı · eğik çizgi · tek sınıf kimlik · iç unvan · onay · yeşil · defter sayısı+sızıntı · kapı yeşil · kapı kırmızı 11)"
           % (ok, ok, len(kirmizi), len(maske)))
     return ok
 
