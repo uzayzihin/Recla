@@ -714,6 +714,10 @@ PR_AD = {55: "tek pilot sayfası", 71: "canlı hareket şeridi (/supervise/worki
          105: "/supervise öz-denetim onarımı"}
 
 
+# birleştireni kayıtla bilinen PR (eylem defteri); öbürlerinde GitHub kaydı hesap adını gösterir, insanı ve robotu ayırmaz
+BIRLESTIREN = {71: ("Zincir robotu (Recla kurucusunun onayıyla)", "PR #71 → 4fe061a · eylem defteri 27 Eyl 16:08")}
+
+
 def gecmis_yeni(v, N):
     """24 Eyl ölçümünden sonraki satırlar: kesitteki koşu ve hükümlerden, PR birleşme saatleri gh listesinden."""
     b = v["sayac"]["bugun"]
@@ -740,7 +744,8 @@ def gecmis_yeni(v, N):
             if z > es:
                 if n not in PR_AD:   # ham GitHub başlığı müşteriye basılmaz (denetçi 19da07d)
                     raise OlcumDurdu("PR #%s için müşteri dilinde ad yok (PR_AD); basılmadı" % n)
-                sat.append((z, ani(z), "Kod deposu (birleştireni %s)" % O, "PR #%s birleşti: %s" % (n, PR_AD[n]), "PR #%s" % n))
+                kim, kanit = BIRLESTIREN.get(n, ("Kod deposu (birleştireni %s)" % O, "PR #%s" % n))
+                sat.append((z, ani(z), kim, "PR #%s birleşti: %s" % (n, PR_AD[n]), kanit))
     for z, saat, kim, ne, kanit in sat:
         N.kaydet(" ".join((saat, ne, kanit)))
     sat.sort()
@@ -844,9 +849,10 @@ def ek_bolumler(v, N, O_, toplam):
         ("Portalı kuran lider robot işinin süresi, araç sayısı", "robot kayıt sistemi dışında koştu"),
         ("İki elle GEO koşusunun araç sayısı", "akış kaydı yok; süre kayıtta var (12 dk, ~30 dk)"),
         ("Çürütme denetçisi ve fiş denetçisinin kendi kaydı", "hüküm dosyası yok, yalnız aktarım var"),
-        ("Denetçi hükümlerinin süresi", "24 Eyl ölçümündeki ilk 9 hükmün (22-23 Eyl) dosya saatlerinden türetildi (185-386 sn), ölçüm değil; sonraki hükümler için hesaplanmadı"),
-        ("#40'ı kimin birleştirdiği", "birleştirme kaydı yok"),
-        ("24 Eyl sonrası birleşen PR'ları (#71 · #72 · #76 · #96) kimin birleştirdiği", "birleştirme kaydı yok; işlem geçmişinde \"birleştireni ████\""),
+        ("Denetçi hükümlerinin süresi", "24 Eyl ölçümündeki ilk 9 hükmün (23 Eyl) dosya saatlerinden türetildi (185-386 sn), ölçüm değil; sonraki hükümler için hesaplanmadı"),
+        ("#40'ı kimin birleştirdiği", "birleşme commit'i var; birleştireni ayıran kayıt yok (commit mesajında robot etiketi yok)"),
+        ("24 Eyl sonrası birleşen #72 · #76 · #96'yı kimin birleştirdiği", "GitHub birleşme kaydı hesap adını gösterir, insanı ve robotu ayırmaz; robot kaydı yok (#71'inki var: zincir robotu)"),
+        ("Dalı Supervise adını taşımayan PR'ların denetçi hükümleri (#71 · #76 · #96)", "sayaç tanımı 24 Eyl ölçümüyle aynı kalsın diye sayılmadı; hükümler kayıtta var"),
         ("Teklif belgesini 22 Eyl'de yazan ve 24 Eyl 13:06 sürümünü yazan koşu", "satış kayıtlarında iki yazımın da koşusu yok; haritada kesik kutu"),
         ("Fiş denetçisinin kimliği", "hükmü yalnız satış fişinde aktarılmış (182002/gorev.txt §4); haritada kesik kutu"),
         ("22 Eyl GEO koşusunun ve vaka koşusunun dayandığı beceri dosyası sürümü", "dosyalar koşudan sonra değişti, eski sürüm saklanmadı"),
