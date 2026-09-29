@@ -26,17 +26,17 @@
     "/robots": "6732d7ad"
    },
    "saat_bas": "29 Eyl 07:25",
-   "saat_son": "29 Eyl 10:13",
+   "saat_son": "29 Eyl 13:22",
    "degismedi": true,
    "main_app": "fc6175b4",
    "main_app_esit": true
   },
   "guncel": {
-   "sha": "d36d5d6",
-   "saat": "29 Eyl 10:08",
+   "sha": "5cd67f7",
+   "saat": "29 Eyl 13:15",
    "adres": "https://recla-git-prototip-tek-uzayzihin.vercel.app"
   },
-  "cekim": "29 Eyl 10:14"
+  "cekim": "29 Eyl 13:22"
  },
  "site": [
   [
@@ -3665,8 +3665,8 @@
    "zemin": "#F9F9F7",
    "metin": "#0B0B0B",
    "kart": "#FFFFFF",
-   "vurgu": "#C85A3A",
-   "isaret": "#C85A3A",
+   "vurgu": "#1F9D45",
+   "isaret": "#1F9D45",
    "gonder": null,
    "cta": {
     "bg": "#242423",
@@ -3676,19 +3676,23 @@
     "oge": "a.pill.vurgu",
     "kutu": [
      20,
-     997,
+     1111,
      335,
      62
     ],
     "bgHam": "rgb(36, 36, 35)"
    },
-   "alan": 556,
-   "n": 2,
+   "alan": 1014,
+   "n": 10,
    "buyuk": 0,
    "renkler": [
     [
-     "#C85A3A",
-     456
+     "#1F9D45",
+     556
+    ],
+    [
+     "#1F7A3A",
+     358
     ],
     [
      "#34C759",
@@ -3697,17 +3701,21 @@
    ],
    "ornek": [
     "i 10×10 #34C759",
-    "span.pb2-isaret 24×19 #C85A3A"
+    "i 7×7 #1F7A3A",
+    "i 7×7 #1F7A3A",
+    "i 7×7 #1F7A3A",
+    "i 7×7 #1F7A3A",
+    "i 7×7 #1F7A3A"
    ],
    "degisken": {
-    "--vurgu": "#C85A3A",
-    "--pp-isaret": "#C85A3A",
+    "--vurgu": "#1F9D45",
+    "--pp-isaret": "#1F9D45",
     "--kart": "#FFFFFF",
     "--surface": "#FFFFFF",
     "--murekkep": "#0B0B0B",
     "--ink": "#0B0B0B"
    },
-   "sayfaH": 13314
+   "sayfaH": 13095
   },
   {
    "yuzey": "site",
@@ -3717,8 +3725,8 @@
    "zemin": "#151515",
    "metin": "#F0EFEC",
    "kart": "#20201F",
-   "vurgu": "#E07A57",
-   "isaret": "#E07A57",
+   "vurgu": "#34C759",
+   "isaret": "#34C759",
    "gonder": null,
    "cta": {
     "bg": "#F9F9F8",
@@ -3728,38 +3736,35 @@
     "oge": "a.pill.vurgu",
     "kutu": [
      20,
-     997,
+     1111,
      335,
      62
     ],
     "bgHam": "rgb(249, 249, 248)"
    },
-   "alan": 556,
-   "n": 2,
+   "alan": 656,
+   "n": 3,
    "buyuk": 0,
    "renkler": [
     [
-     "#E07A57",
-     456
-    ],
-    [
      "#34C759",
-     100
+     656
     ]
    ],
    "ornek": [
     "i 10×10 #34C759",
-    "span.pb2-isaret 24×19 #E07A57"
+    "span.pb2-isaret 24×19 #34C759",
+    "span.nokta 10×10 #34C759"
    ],
    "degisken": {
-    "--vurgu": "#E07A57",
-    "--pp-isaret": "#E07A57",
+    "--vurgu": "#34C759",
+    "--pp-isaret": "#34C759",
     "--kart": "#20201F",
     "--surface": "#20201F",
     "--murekkep": "#F0EFEC",
     "--ink": "#F0EFEC"
    },
-   "sayfaH": 13314
+   "sayfaH": 13095
   },
   {
    "yuzey": "site",
@@ -3769,8 +3774,8 @@
    "zemin": "#F9F9F7",
    "metin": "#0B0B0B",
    "kart": "#FFFFFF",
-   "vurgu": "#C85A3A",
-   "isaret": "#C85A3A",
+   "vurgu": "#1F9D45",
+   "isaret": "#1F9D45",
    "gonder": null,
    "cta": {
     "bg": "#242423",
@@ -3780,19 +3785,23 @@
     "oge": "a.pill.vurgu",
     "kutu": [
      300,
-     821,
+     845,
      680,
      56
     ],
     "bgHam": "rgb(36, 36, 35)"
    },
-   "alan": 556,
-   "n": 2,
+   "alan": 1014,
+   "n": 10,
    "buyuk": 0,
    "renkler": [
     [
-     "#C85A3A",
-     456
+     "#1F9D45",
+     556
+    ],
+    [
+     "#1F7A3A",
+     358
     ],
     [
      "#34C759",
@@ -3801,17 +3810,21 @@
    ],
    "ornek": [
     "i 10×10 #34C759",
-    "span.pb2-isaret 24×19 #C85A3A"
+    "i 7×7 #1F7A3A",
+    "i 7×7 #1F7A3A",
+    "i 7×7 #1F7A3A",
+    "i 7×7 #1F7A3A",
+    "i 7×7 #1F7A3A"
    ],
    "degisken": {
-    "--vurgu": "#C85A3A",
-    "--pp-isaret": "#C85A3A",
+    "--vurgu": "#1F9D45",
+    "--pp-isaret": "#1F9D45",
     "--kart": "#FFFFFF",
     "--surface": "#FFFFFF",
     "--murekkep": "#0B0B0B",
     "--ink": "#0B0B0B"
    },
-   "sayfaH": 10241
+   "sayfaH": 10050
   },
   {
    "yuzey": "site",
@@ -3821,8 +3834,8 @@
    "zemin": "#151515",
    "metin": "#F0EFEC",
    "kart": "#20201F",
-   "vurgu": "#E07A57",
-   "isaret": "#E07A57",
+   "vurgu": "#34C759",
+   "isaret": "#34C759",
    "gonder": null,
    "cta": {
     "bg": "#F9F9F8",
@@ -3832,38 +3845,35 @@
     "oge": "a.pill.vurgu",
     "kutu": [
      300,
-     821,
+     845,
      680,
      56
     ],
     "bgHam": "rgb(249, 249, 248)"
    },
-   "alan": 556,
-   "n": 2,
+   "alan": 656,
+   "n": 3,
    "buyuk": 0,
    "renkler": [
     [
-     "#E07A57",
-     456
-    ],
-    [
      "#34C759",
-     100
+     656
     ]
    ],
    "ornek": [
     "i 10×10 #34C759",
-    "span.pb2-isaret 24×19 #E07A57"
+    "span.pb2-isaret 24×19 #34C759",
+    "span.nokta 10×10 #34C759"
    ],
    "degisken": {
-    "--vurgu": "#E07A57",
-    "--pp-isaret": "#E07A57",
+    "--vurgu": "#34C759",
+    "--pp-isaret": "#34C759",
     "--kart": "#20201F",
     "--surface": "#20201F",
     "--murekkep": "#F0EFEC",
     "--ink": "#F0EFEC"
    },
-   "sayfaH": 10241
+   "sayfaH": 10050
   },
   {
    "yuzey": "app",
@@ -3877,21 +3887,21 @@
    "isaret": null,
    "gonder": null,
    "cta": {
-    "bg": "#E0002E",
+    "bg": "#242423",
     "yazi": "#FFFFFF",
-    "oran": 4.99,
-    "metin": "MONEY IN yolunu seç",
-    "oge": "button.dg.birincil.tam",
+    "oran": 15.54,
+    "metin": "App Store",
+    "oge": "button.cip.secili",
     "kutu": [
-     40,
-     365,
-     295,
+     72,
+     331,
+     96,
      44
     ],
-    "bgHam": "rgb(224, 0, 46)"
+    "bgHam": "rgb(36, 36, 35)"
    },
-   "alan": 23149,
-   "n": 11,
+   "alan": 23085,
+   "n": 10,
    "buyuk": 4,
    "renkler": [
     [
@@ -3907,12 +3917,12 @@
      200
     ],
     [
-     "#1F7A3A",
-     111
-    ],
-    [
      "#34C759",
      100
+    ],
+    [
+     "#1F7A3A",
+     47
     ]
    ],
    "ornek": [
@@ -3921,7 +3931,7 @@
     "span.okunmadi 10×10 #FF0033",
     "button.dg 116×48 #E0002E",
     "span.canli-nokta 7×7 #1F7A3A",
-    "span.yesil-nokta 8×8 #1F7A3A"
+    "button.dg 295×44 #E0002E"
    ],
    "degisken": {
     "--vurgu": "#FF0033",
@@ -3943,21 +3953,21 @@
    "isaret": null,
    "gonder": null,
    "cta": {
-    "bg": "#E0002E",
-    "yazi": "#FFFFFF",
-    "oran": 4.99,
-    "metin": "MONEY IN yolunu seç",
-    "oge": "button.dg.birincil.tam",
+    "bg": "#F9F9F8",
+    "yazi": "#111111",
+    "oran": 17.92,
+    "metin": "App Store",
+    "oge": "button.cip.secili",
     "kutu": [
-     40,
-     365,
-     295,
+     72,
+     331,
+     96,
      44
     ],
-    "bgHam": "rgb(224, 0, 46)"
+    "bgHam": "rgb(249, 249, 248)"
    },
-   "alan": 23149,
-   "n": 11,
+   "alan": 23085,
+   "n": 10,
    "buyuk": 4,
    "renkler": [
     [
@@ -3969,12 +3979,12 @@
      1600
     ],
     [
-     "#34C759",
-     211
-    ],
-    [
      "#FF0033",
      200
+    ],
+    [
+     "#34C759",
+     147
     ]
    ],
    "ornek": [
@@ -3983,7 +3993,7 @@
     "span.okunmadi 10×10 #FF0033",
     "button.dg 116×48 #E0002E",
     "span.canli-nokta 7×7 #34C759",
-    "span.yesil-nokta 8×8 #34C759"
+    "button.dg 295×44 #E0002E"
    ],
    "degisken": {
     "--vurgu": "#FF0033",
@@ -4004,22 +4014,9 @@
    "vurgu": "#FF0033",
    "isaret": null,
    "gonder": null,
-   "cta": {
-    "bg": "#242423",
-    "yazi": "#FFFFFF",
-    "oran": 15.54,
-    "metin": "App Store",
-    "oge": "button.cip.secili",
-    "kutu": [
-     678,
-     333,
-     96,
-     44
-    ],
-    "bgHam": "rgb(36, 36, 35)"
-   },
-   "alan": 25039,
-   "n": 13,
+   "cta": null,
+   "alan": 24975,
+   "n": 12,
    "buyuk": 4,
    "renkler": [
     [
@@ -4039,8 +4036,8 @@
      196
     ],
     [
-     "#1F7A3A",
-     113
+     "#34C759",
+     100
     ]
    ],
    "ornek": [
@@ -4057,7 +4054,7 @@
     "--kart": "#FFFFFF",
     "--murekkep": "#0B0B0B"
    },
-   "sayfaH": 818
+   "sayfaH": 854
   },
   {
    "yuzey": "app",
@@ -4070,22 +4067,9 @@
    "vurgu": "#FF0033",
    "isaret": null,
    "gonder": null,
-   "cta": {
-    "bg": "#F9F9F8",
-    "yazi": "#111111",
-    "oran": 17.92,
-    "metin": "App Store",
-    "oge": "button.cip.secili",
-    "kutu": [
-     678,
-     333,
-     96,
-     44
-    ],
-    "bgHam": "rgb(249, 249, 248)"
-   },
-   "alan": 25039,
-   "n": 13,
+   "cta": null,
+   "alan": 24975,
+   "n": 12,
    "buyuk": 4,
    "renkler": [
     [
@@ -4101,12 +4085,12 @@
      396
     ],
     [
-     "#34C759",
-     213
-    ],
-    [
      "#AE1B39",
      196
+    ],
+    [
+     "#34C759",
+     149
     ]
    ],
    "ornek": [
@@ -4123,7 +4107,7 @@
     "--kart": "#20201F",
     "--murekkep": "#F0EFEC"
    },
-   "sayfaH": 818
+   "sayfaH": 854
   }
  ],
  "hata": []
