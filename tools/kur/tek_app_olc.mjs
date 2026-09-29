@@ -1,6 +1,6 @@
 // TEK /app ölçümü (ADIM 3 · kural 4): 375 + 1280 · açık + koyu · A/B/C · akışlar uçtan uca. YALNIZ PROTOTİP.
 // Kendi statik sunucusunu depo kökünden açar (/app → app/index.html). Playwright: /Users/thereader/.robot/node_modules
-// node tools/kur/tek_app_olc.mjs [çıktı.json]
+// node tools/kur/tek_app_olc.mjs [çıktı.json]   ·   önizleme: TEK_URL=https://recla-git-prototip-tek-uzayzihin.vercel.app/app node tools/kur/tek_app_olc.mjs
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
@@ -18,7 +18,7 @@ const srv = http.createServer((q, s) => {
   if (!existsSync(f)) { s.writeHead(404); s.end(); return; }
   s.writeHead(200, { 'content-type': TUR[extname(f)] || 'application/octet-stream' }); s.end(readFileSync(f));
 });
-await new Promise(r => srv.listen(0, '127.0.0.1', r)); const A = `http://127.0.0.1:${srv.address().port}/app`;
+await new Promise(r => srv.listen(0, '127.0.0.1', r)); const A = process.env.TEK_URL || `http://127.0.0.1:${srv.address().port}/app`;  // TEK_URL=https://…vercel.app/app → önizlemede koşar
 const b = await chromium.launch();
 const YASAK = ['Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'Reader Claude', 'seçim senin', 'bu prototipte kapalı'];
 
