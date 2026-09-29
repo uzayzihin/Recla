@@ -3370,16 +3370,24 @@ _GUN_EPOSTA = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 _GUN_SOZCUK = re.compile(r"[A-Za-zÇĞİÖŞÜÂÎÛçğıöşüâîû][\wçğıöşüâîûÇĞİÖŞÜÂÎÛ]*")
 _GUN_TUR = re.compile(r"^[a-zçğıöşü][a-zçğıöşü -]{0,23}$")
 _GUN_SEF = re.compile(r"^[0-9a-f]{6,8}$")
+# Kısa kimlik, TEK SINIF: yalnız rakam ya da yalnız a-f harfi, 7-40 hane ("head 2529350" · "main cedacdb" · "döküm 93266895").
+# _OZ_IC commit özetini ancak rakam ve a-f harfi BİRLİKTE geçerse yakalıyor; ölçüm 29 Eyl (tek prototip envanteri): yayındaki gün
+# paketlerinde bu sınıftan 3 değer açıktı, gun_kapisi aynı ifadeyi kullandığı için durmadı. Tarih damgası (YYYYMMDD, ardından
+# HHMM ya da HHMMSS) kimlik değil, geçer. Yalnız gün yolunda (maske + gun_iz); canlı ajan adımı süzgeci (_OZ_IC) değişmedi.
+_GUN_KIMLIK = re.compile(r"(?<![0-9A-Za-z])(?!20\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:\d{4}|\d{6})?(?![0-9A-Za-z]))"
+                         r"(?:\d{7,40}|[a-fA-F]{7,40})(?![0-9A-Za-z])")
 _GUN_ROBOT = re.compile(r"^robot:([a-z0-9_-]{2,40})$")
 _ONAY_VAR = re.compile(r"^\s*(kullanici|evet|birlestir\s*#)|\bkullanici\s*(\d|:|'|\")")
 
 
 def gun_musteri_ifadeleri(kok=None):
-    """Müşteri defterinin BÜTÜN kartları (musteriler/*.md + kendi-isi/*.md; tek doğruluk kaynağı Robotlar/motor/musteri_defteri.py):
+    """Müşteri defterinin BÜTÜN kartları (musteriler/*.md + kendi-isi/*.md + taslak/*.md; tek doğruluk kaynağı Robotlar/motor/musteri_defteri.py):
     dosya adı + "Takma adlar" satırının her ifadesi (katlanmış). Recla'nın kendi kartı hariç (marka). Ölçüm 28 Eyl 19:1x: musteri_sozlugu
     yalnız üst dizini okuyor (2 kart), kendi-isi/ altındaki 9 kartın adları süzgeçten geçiyordu (örneklemde 2 ad sızdı). Okunamazsa DURUR."""
     kok = pathlib.Path(kok or MUSTERI_KOK)
-    dosyalar = [f for d in (kok, kok / "kendi-isi") if d.is_dir() for f in sorted(d.glob("*.md")) if not f.name.startswith(("_", "."))]
+    # [TÜRETİLDİ · kaynak: hafıza herkes-musteri "tek kaynak musteri_defteri.py"] Kart listesi musteri_sozlugu ile AYNI yoldan
+    # (_musteri_defteri(kok).kart_dosyalari: üst dizin + kendi-isi/ + taslak/). Önceki kendi glob'u taslak/'ı okumuyordu (29 Eyl ölçümü).
+    dosyalar = [pathlib.Path(f) for f in _musteri_defteri(kok).kart_dosyalari() if not pathlib.Path(f).name.startswith(("_", "."))]
     if not dosyalar:
         raise HareketDurdu("müşteri kartı 0: gizlilik süzgeci açık kalmasın diye durdu")
     out = set()
@@ -3432,7 +3440,7 @@ def _maske_araliklar(o, sozcukler):
     if len(k) != len(o):
         return None
     ar = []
-    for rx, metin in ((_OZ_IC, o), (_AD_IZ, o), (_GUN_EK_IZ, o), (_OZ_ADRES, k), (_OZ_ARAC, k), (_OZ_FIYAT, k), (_OZ_FIYAT_ISO, o),
+    for rx, metin in ((_OZ_IC, o), (_GUN_KIMLIK, o), (_AD_IZ, o), (_GUN_EK_IZ, o), (_OZ_ADRES, k), (_OZ_ARAC, k), (_OZ_FIYAT, k), (_OZ_FIYAT_ISO, o),
                       (_OZ_KAYNAK, k), (_OZ_TERIM, o), (YASAK, o), (re.compile(r"@"), o)):
         ar += [(m.start(), m.end()) for m in rx.finditer(metin) if m.end() > m.start()]
     ar += [(i, i + 1) for i, ch in enumerate(o) if unicodedata.category(ch) == "Sc"]
@@ -3507,7 +3515,8 @@ def gun_suz(metin, sozluk=None, sozcukler=frozenset(), igne=frozenset(), ifadele
 def gun_iz(s, sozluk=None, ifadeler=frozenset()):
     """Yayına çıkacak metinde iz var mı: YASAK · sır · e-posta · telefon · iç iz · müşteri · hitap · yaygın ad · eski tabir. [gizli] hariç."""
     t = str(s).replace(GUN_SIFIR, " ").replace(GUN_SOZ_YER, " ")
-    if YASAK.search(t) or _OZ_SIR.search(t) or "@" in t or _OZ_TELEFON.search(t) or _OZ_IC.search(t) or _AD_IZ.search(t) or _GUN_EK_IZ.search(t):
+    if YASAK.search(t) or _OZ_SIR.search(t) or "@" in t or _OZ_TELEFON.search(t) or _OZ_IC.search(t) or _GUN_KIMLIK.search(t) \
+            or _AD_IZ.search(t) or _GUN_EK_IZ.search(t):
         return True
     if _musteri_ifade_var(t, ifadeler):
         return True
@@ -3853,8 +3862,11 @@ def sina_gun():
         (mk / "kendi-isi" / "zorblax.md").write_text("| Alan | Değer | Kaynak |\n|---|---|---|\n| Takma adlar | zorblax, zorblax market, zorbx.com.tr |\n",
                                                      encoding="utf-8")
         (mk / "recla.md").write_text("| Alan | Değer |\n| Takma adlar | recla.app, recla |\n", encoding="utf-8")
+        (mk / "taslak").mkdir()                        # taslak/ kartı da (musteri_defteri.kart_dosyalari; 29 Eyl: önceki glob okumuyordu)
+        (mk / "taslak" / "quvelta.md").write_text("| Alan | Değer |\n|---|---|\n| Takma adlar | quvelta yapı |\n", encoding="utf-8")
         ifd = gun_musteri_ifadeleri(mk)
-        assert "recla" not in ifd and "zorblax market" in ifd
+        assert "recla" not in ifd and "zorblax market" in ifd and "quvelta yapi" in ifd, ("taslak kartı okunmadı", sorted(ifd))
+        assert gun_suz("Quvelta Yapı teklifi hazır", sozluk, sozcukler, ifadeler=ifd) == (None, "musteri"), "taslak kart adı kaçtı"
         for t in ("LOCAL · Zorblax Market robotu: başlat", "zorbx sitesi ölçüldü", "ZORBLAX portalı"):
             assert gun_suz(t, sozluk, sozcukler, ifadeler=ifd) == (None, "musteri"), ("kart adı kaçtı", t)
         assert gun_suz("Recla sitesi ölçüldü", sozluk, sozcukler | {"sitesi", "recla"}, ifadeler=ifd)[0] == "Recla sitesi ölçüldü"
@@ -3863,6 +3875,14 @@ def sina_gun():
     assert h and "isim-gocu" not in h and "tools/kur" not in h and "ders" not in h, ("eğik çizgili iz kaçtı", h)
     h, _ = gun_suz("önizleme recla-2h7uissub ve recla-v3q3audk8 açıldı", sozluk, sozcukler)
     assert h and "2h7uissub" not in h and "v3q3audk8" not in h, ("dağıtım kimliği kaçtı", h)
+    ok += 1
+    # Tek sınıf kısa kimlik (29 Eyl ölçümü: yayındaki paketlerde 3 değer): maskelenir; tarih damgası geçer; kapı elle sokulanda durur.
+    for t, iz in (("head 2529350 itildi", "2529350"), ("main cedacdb birleşti", "cedacdb"), ("döküm 93266895 okundu", "93266895"),
+                  ("sha DEADBEEF01 değil ama CAFEBABE itildi", "CAFEBABE")):
+        h, _ = gun_suz(t, sozluk, sozcukler | {"head", "main", "birlesti", "dokum", "degil", "ama"})
+        assert h is not None and iz not in h and not gun_iz(h, sozluk), ("tek sınıf kimlik kaçtı", t, h)
+    assert gun_iz("head 2529350", sozluk) and gun_iz("main cedacdb", sozluk) and gun_iz("döküm 93266895", sozluk)
+    assert not gun_iz("gün 20260928 · 202609281910 basımı · 1506 iş · 285034 bayt", sozluk), "tarih damgası ya da sayı kimlik sanıldı"
     ok += 1
     for t in ("kullanıcı 02:0x 'sistemin isi bu: gizli söz' ve sonra", "kullanıcı: “gizli söz” dedi", "Kullanıcı 18:5x \"gizli söz"):
         h, _ = gun_suz(t, sozluk, sozcukler | {"ve", "sonra", "dedi", "kullanici"})
@@ -3891,7 +3911,8 @@ def sina_gun():
         paket["kaynak"]["defter"] = len(out)
         assert gun_kapisi(paket, sozluk)
         ok += 1
-        for alan, deger in (("h", "rapor ali@x.com"), ("o", "Ayten Hanım aradı"), ("r", "/Users/x"), ("t", "vercel"), ("h", "ders notu")):
+        for alan, deger in (("h", "rapor ali@x.com"), ("o", "Ayten Hanım aradı"), ("r", "/Users/x"), ("t", "vercel"), ("h", "ders notu"),
+                            ("h", "head 2529350"), ("o", "main cedacdb"), ("h", "döküm 93266895")):
             kotu = copy.deepcopy(paket); kotu["satirlar"][0][alan] = deger
             try:
                 gun_kapisi(kotu, sozluk); raise AssertionError("kapı kaçırdı: %s" % deger)
@@ -3907,7 +3928,7 @@ def sina_gun():
             gun_kapisi(kotu, sozluk); raise AssertionError("alan kapısı kaçırdı")
         except HareketDurdu:
             ok += 1
-    print("sina-gun: %d/%d geçti (kırmızı %d · maske %d · müşteri kartı · eğik çizgi · onay · yeşil · defter sayısı+sızıntı · kapı yeşil · kapı kırmızı 7)"
+    print("sina-gun: %d/%d geçti (kırmızı %d · maske %d · müşteri kartı · eğik çizgi · tek sınıf kimlik · onay · yeşil · defter sayısı+sızıntı · kapı yeşil · kapı kırmızı 10)"
           % (ok, ok, len(kirmizi), len(maske)))
     return ok
 
