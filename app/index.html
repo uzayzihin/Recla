@@ -18176,8 +18176,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       var tur = e.tur || e.type, zaman = e.zaman || e.created_at;
       if (!zaman || e.id == null) return;
       if (/^app\.(komut|cevap|arac_sonucu)$/.test(tur) && e.ref && mesajId[e.ref]) return;   // aynı hareket chat_messages satırında (metinli) var
-      var ciddiyet = e.ciddiyet || e.severity, atlanan = +e.atlanan || 0, id = String(e.id).replace(/\D/g, '');
-      if (!id) return;
+      var ciddiyet = e.ciddiyet || e.severity, atlanan = +e.atlanan || 0, id = String(e.id);
+      if (!/^\d{1,19}$/.test(id)) return;                          // events.id bigserial: tamsayı değilse satır basılmaz (sayı uydurulmaz)
       out.push({ t: zaman, kim: AKTOR[e.aktor || e.actor] || 'sistem', ne: olayNe(e, tur),
         sonuc: (CIDDIYET[ciddiyet] || G) + (atlanan > 0 ? ' · ' + atlanan + ' kontrol atlandı' : ''),
         kaynak: { tur: 'olay', id: id, etiket: 'events kaydı #' + id } });

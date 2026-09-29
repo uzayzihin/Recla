@@ -414,7 +414,8 @@ test('Kaynak İzi satırı: SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗ (tıkl
     { id: 53, tur: 'app.yazim', aktor: 'owner', ciddiyet: 'info', tablo: 'leads', islem: 'degistir', alan: ['status', 'notes', 'x;<b>'], zaman: once(7) },
     { id: 54, tur: 'app.yazim', aktor: 'owner', ciddiyet: 'warn', tablo: 'gizli_tablo', islem: 'sil', zaman: once(7) },
     { id: 55, tur: 'is.durum', aktor: 'owner', ciddiyet: 'info', eski: 'awaiting_approval', yeni: 'approved', zaman: once(6) },
-    { id: 56, tur: 'app.elle_mesaj', aktor: 'owner', ciddiyet: 'warn', rol: 'assistant', zaman: once(6) }] }, SIMDI);
+    { id: 56, tur: 'app.elle_mesaj', aktor: 'owner', ciddiyet: 'warn', rol: 'assistant', zaman: once(6) },
+    { id: '57"><img src=x onerror=1>', tur: 'send.blocked', aktor: 'engine', ciddiyet: 'warn', zaman: once(6) }] }, SIMDI);
   const gh = duz(KI.izListeHtml(g, SIMDI));
   assert.ok(!gh.includes('#50'), 'aynı hareket iki kez');
   assert.ok(gh.includes('komut yazdın (metin bu listede yok)sen · kaydedildi · events kaydı #51↗'));
@@ -424,6 +425,7 @@ test('Kaynak İzi satırı: SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗ (tıkl
   assert.ok(gh.includes('iş durumu: onay bekliyor → onaylandısen · kaydedildi · events kaydı #55↗'));
   assert.ok(gh.includes('sohbete elle satır eklendi (Recla adına)sen · uyarı · events kaydı #56↗'), 'elle eklenen asistan satırı "Recla" görünmemeli');
   assert.ok(!/gizli_tablo|x;/.test(gh));
+  assert.ok(!/#57|#571|<img/.test(gh + KI.izListeHtml(g, SIMDI)), 'tamsayı olmayan events kimliğinden sayı uyduruldu');
 });
 
 test('kaynak adresi: /app?oturum=<id>&an=<zaman> sayfa açılışında o sohbeti yükler, adresi temizler', async () => {
