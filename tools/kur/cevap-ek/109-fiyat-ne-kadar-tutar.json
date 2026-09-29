@@ -15,7 +15,7 @@
    "How much do a GEO service and an automation setup cost?"
   ],
   "baslik": "GEO hizmeti ve otomasyon kurulumu fiyatı ne kadar? · Recla",
-  "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar. Fiyat kapsamdan sonra verilir; GEO'yu müşteriye kuran robot henüz hazır değil.",
+  "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu müşteri sitesine kuran robot henüz hazır değil.",
   "kisa": {
    "tur": "p",
    "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi sitesinde bir tutar da yazmıyor. [recla.app ana sayfasında](/) yazan model şu: ilk adım on beş dakikalık teşhis; her proje ücretlidir; fiyat, kapsam yazıldıktan sonra görüşmede verilir. Aylık abonelikte fiyat, ölçülen ek aylık kârının yüzde 10 ile 20'si aralığında konuşulur. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu müşteri sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",

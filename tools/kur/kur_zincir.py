@@ -249,6 +249,10 @@ def site_html(s):
                th, tr, "".join('<p class="not">%s</p>' % esc(x) for x in s["notlar"]), esc(V.KANIT_NOTU.split(" <")[0]),
                k(*s["iz"])))
 
+TITLE = "Recla'nın vakası: kendi zinciri, dört site · Recla"
+DESC = ("Recla ilk vakasını kendi dört sitesinde yaptı: pcssoft.org, uzayzihin.com, cryptohighway.app ve recla.app. Ölçülen "
+        "öncesi ve sonrası; ölçülmeyen hücre boş.")
+
 ZINCIR_CSS = """
 .vo-tarih{font-size:14.5px;color:var(--soluk)}
 .vaka-tablo small{color:var(--soluk);font-size:12.5px}
@@ -260,9 +264,7 @@ ZINCIR_CSS = """
 """
 
 def sayfa_html(siteler):
-    title = "Recla'nın vakası: kendi zinciri, dört site · Recla"
-    desc = ("Recla ilk vakasını kendi dört sitesinde yaptı: pcssoft.org, uzayzihin.com, cryptohighway.app ve recla.app. Ölçülen "
-            "öncesi ve sonrası; ölçülmeyen hücre boş.")
+    title, desc = TITLE, DESC
     n_top = sum(say(s)[0] for s in siteler); iki = sum(say(s)[1] for s in siteler); yay = sum(say(s)[2] for s in siteler)
     ozet = "".join('<a href="#%s"><b>%s</b><span>%s</span></a>'
                    % (s["kimlik"], esc(s["site"]), esc("%d ölçüt · sonrası ölçülen %d · sonrası yayında %d" % say(s)))
@@ -339,6 +341,21 @@ def uret(hedef=None, sessiz=False, siteler=None, kok=None):
         s2 = C.sitemap_yaz(s, [(URL, KC.sayfa_tarihi(CIKTI.as_posix(), doc).isoformat(), "weekly", "0.7")])
         if s2 != s:
             sm.write_text(s2, encoding="utf-8")
+    # llms.txt satırı sayfanın üreticisinden (elle değil): "## Kanıt" altında Recla'nın kendi GEO vakasının ardına; varsa tazelenir.
+    lt = hedef / "llms.txt"
+    if lt.is_file():
+        t = lt.read_text(encoding="utf-8")
+        satir = "- [%s](%s): %s" % (TITLE.replace(" · Recla", ""), URL, DESC)
+        eski = re.search(r"^- \[[^\]]*\]\(%s\):[^\n]*$" % re.escape(URL), t, re.M)
+        if eski:
+            t2 = t.replace(eski.group(0), satir)
+        else:
+            capa = re.search(r"^- \[[^\]]*\]\(https://recla\.app/vaka/recla-geo\):[^\n]*$", t, re.M)
+            if not capa:
+                dur("llms.txt'de Recla'nın GEO vakası satırı yok (bağlama noktası)")
+            t2 = t.replace(capa.group(0), capa.group(0) + "\n" + satir, 1)
+        if t2 != t:
+            lt.write_text(t2, encoding="utf-8")
     if not sessiz:
         n = sum(len(s["satirlar"]) for s in siteler)
         print("kur_zincir: %s · %d site · %d satır" % (CIKTI, len(siteler), n))

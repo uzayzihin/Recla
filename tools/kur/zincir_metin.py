@@ -149,6 +149,14 @@ TABLO = [
     ("does this diagnosis for free;", "does this diagnosis;"),
     ("its diagnosis is free and prices come after a written scope.", "prices come after a written scope."),
     ("Free, once, no obligation.", "Fifteen minutes, once, no obligation."),
+    # açıklama boyu 150-160 (TBhS34km; test/baslik-uzunlugu): sıfat çıkınca kısalan dört açıklama anlamlı sözle tamamlanır
+    ("Recla's client installer is still being built; prices come after a written scope.",
+     "Recla's client installer is still being built; its prices come after a written scope and a short call."),
+    ("Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla'da sonucu henüz sıfır.",
+     "Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla'da müşteri sonucu henüz sıfır."),
+    ("müşteri kaçağını teşhis eder, tek projeyi kurar.", "müşteri kaçağını görüşmede teşhis eder, tek projeyi kurar."),
+    ("Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar. Fiyat kapsamdan sonra verilir; GEO'yu müşteriye kuran robot henüz hazır değil.",
+     "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu müşteri sitesine kuran robot henüz hazır değil."),
 ]
 
 # Kalmaması gereken çekirdek sözler (Recla'nın teklifi olarak ücretsiz). Tablonun kaçırdığı biçimi de yakalasın diye geniş;
