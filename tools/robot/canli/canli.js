@@ -188,6 +188,12 @@
         li.textContent = x.tur + (x.rol ? ' · ' + x.rol : '') + ' · ' + sure(x.sn, dil);
         liste.appendChild(li);
       });
+      if (!g.kosan.length) {                                       // boş liste sessiz kalmaz: neden boş olduğu yazılır
+        var bos = document.createElement('li');
+        bos.textContent = g.durum === 'canli' ? (dil ? 'nothing running right now' : 'şu an koşan yok')
+          : (dil ? 'stream not connected: what is running now cannot be measured' : 'akış bağlı değil: şu an koşan ölçülemiyor');
+        liste.appendChild(bos);
+      }
     }
   }
 

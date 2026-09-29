@@ -613,6 +613,12 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
         li.textContent = x.tur + (x.rol ? ' · ' + x.rol : '') + ' · ' + sure(x.sn, dil);
         liste.appendChild(li);
       });
+      if (!g.kosan.length) {
+        var bos = document.createElement('li');
+        bos.textContent = g.durum === 'canli' ? (dil ? 'nothing running right now' : 'şu an koşan yok')
+          : (dil ? 'stream not connected: what is running now cannot be measured' : 'akış bağlı değil: şu an koşan ölçülemiyor');
+        liste.appendChild(bos);
+      }
     }
   }
   function aralik(durum, simdi) {
