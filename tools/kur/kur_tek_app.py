@@ -131,6 +131,8 @@ def onarim_yamala(y, P):
         '      <img className="kz-robot" src=${ui.robot} alt="Recla"/>\n      <${IsBant} ad=${ui.akis === "b" ? "Yeni iş · henüz yok" : ui.akis === "c" ? "İşini bağla" : ui.is.ad} hedef=${ui.akis === "b" ? "ilk ödeme, çoğu işte 2-6 hafta" : ui.akis === "c" ? "ilk ödeyen müşteri" : paraHedef(ui.is)}/>\n')
     # (g) S3/S16 AA: CryptoHighway karosu beyaz harfle #0A84FF 3,65 → #0066CC 5,57
     y.r('ch: {ad: "CryptoHighway", harf: "C", renk: "#0A84FF"', 'ch: {ad: "CryptoHighway", harf: "C", renk: "#0066CC"')
+    # K59b (iç unvan müşteri ekranından çıkar; EN karşılığı "lead robot"): OPERASYON satırında "Şef" → "Lider robot"
+    y.r('const OPERASYON = [["Recla Move", "Şef · seni bekliyor", "bekliyor"]', 'const OPERASYON = [["Recla Move", "Lider robot · seni bekliyor", "bekliyor"]')
     y.r('{ad: V.ad, harf: V.ad[0], renk: "#0A84FF",', '{ad: V.ad, harf: V.ad[0], renk: "#0066CC",')
     y.r('business: {ad: "Business Mastery", kisa: "BM", renk: "#8E8E93"', 'business: {ad: "Business Mastery", kisa: "BM", renk: "#636366"')  # beyaz harf 3,26 → 6,0
     # (h) S8 sayfa testi: yazma kutusu oku "Gönder" yerine "Mesajı ilet" (ürünün gönder oku; onay istemez, test harfiyle 0)

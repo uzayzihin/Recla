@@ -249,9 +249,9 @@ function AkisTabaka({akis, palet, sec}) {
 // S14 (kullanıcı 28 Eyl 07:03 "projemle MONEY IN yapmak istiyorum"): her ekranda iş adı + MONEY IN hedefi (tek satır, iş değişince değişir)
 const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen müşteri"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen müşteri") + " · ödeyen " + (is.odeyen == null ? YOK : is.odeyen); };
 const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b><span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span></div>`;
-// S4 (06:47 "üç ilke robotuna giricem ya da Reader Move Robotuna giricem"): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
+// S4 (28 Eyl 06:47, Üç İlke robotu ya da Recla Move robotuna girmek): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
 const SISTEM_ROBOT = {
-  reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Şef · seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
+  reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Lider robot · seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
   ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "#E0002E", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN. Renk: kullanıcının 28 Eyl 06:29'da verdiği #FF0033 (beyaz yazı için #E0002E).", adimlar: []},
   tip: {ad: "Tip prototipi robotu", kisa: "TP", renk: "#242423", motor: "tip-prototip", ozet: "Ana sayfa · /app", adimlar: []},
   portfoy: {ad: "Portföy portal robotu", kisa: "PP", renk: "#242423", motor: "portal", ozet: "Seni bekliyor · portal kartı", adimlar: []},
