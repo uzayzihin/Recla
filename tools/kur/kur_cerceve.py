@@ -366,6 +366,10 @@ HAK_DEGIS = [
  ('<p>Recla bir satış robotu. İsim bilinçli seçildi: bir kelime, bir marka, kolay hatırlanır. Recla hem PCS Yazılım’ın ürününün hem de bu ürünün içinde senin için çalışan robotun adı.</p>',
   '<p>Recla bir satış robotu. PCS Yazılım geliştirir.</p>'),
  ('<li><b>Yusuf İslam Aydın:</b> kurucu, mimar, geliştirici, ürün.</li>', KURUCU_LI),
+ # 11) K59c devamı: "hem ürün hem robot" açıklaması mühendislik anlatısı, soran olursa anlatılır (oAsDFGO7 VF:281-285); ismin
+ #     hikâyesi okura dair değil (RLS:493) → isim sorusu başlığı da kalkar. Yeni başlık "Kısaca" [TÜRETİLDİ: ders başlık adı vermiyor].
+ ('\n\n  <ul>\n    <li><b>Recla</b> = ürün (yazılım + robot bir bütün)</li>\n    <li><b>Recla.app</b> = ürünün yaşadığı yer (web/PWA arayüzü)</li>\n    <li><b>Recla</b> = ürünün içinde çalışan robot; beyni Anthropic Claude modelleri + sabit yapılandırma</li>\n  </ul>\n', '\n'),
+ ('<h2>Niye "Recla"?</h2>', '<h2>Kısaca</h2>'),
  # 8) (24 Eyl, mutabakat 20 §1 satır 3) veri yeri: fonksiyonlar fra1'e taşındı (vercel.json regions), KVKK ve gizlilik ile aynı olgu
  ('<li><b>Frontend:</b> Vercel CDN (global, statik HTML/JS)</li>',
   '<li><b>Web sayfaları ve formlar:</b> Vercel (sayfalar global CDN\'de; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>'),

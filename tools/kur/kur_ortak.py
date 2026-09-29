@@ -885,8 +885,8 @@ KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Tek proje kurulumu", "Müşteri 
 # Kurum düğümü (#kurum) ŞİRKETİ anlatır: tüzel ad, posta adresi, VKN, kuruluş, kurucu, şirket hesabı. Recla bir Brand düğümüdür
 # (#marka): ad, web adresi, logo, marka hesabı. Brand kurum düğümünün İÇİNDE durur, böylece #kurum'u basan her üretici (bas.py ·
 # kur_r · kur_log · kur_vaka · kur_hareket · kur_cerceve) markayı da taşır; hizmet düğümü markaya @id ile bağlanır.
-# Kaynak cümleler (görünür metin): /hakkimizda "Recla = ürün (yazılım + robot bir bütün)" · "Recla.app, PCS Yazılım
-# Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır." · "İsim bilinçli seçildi: bir kelime, bir marka, kolay hatırlanır."
+# Kaynak cümleler (görünür metin): /hakkimizda "Recla, … bir SaaS ürünüdür" · "Recla bir satış robotu. PCS Yazılım geliştirir." ·
+# "Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır." (29 Eyl K59c: "Recla = ürün" listesi ve isim hikâyesi kalktı)
 # · /iletisim "Şirket bilgileri PCS Yazılım Organizasyon Limited Şirketi … Web: recla.app"; meta açıklaması "Recla'yı PCS
 # Yazılım kurdu."
 # Logo ve kapak görseli Recla'nındır (sitedeki üçgen işaret); şirkete ait gösterilmez, marka düğümüne yazılır.
