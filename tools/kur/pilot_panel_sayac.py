@@ -231,6 +231,18 @@ def olc():
         t = ozet([o for o in kayit if o["klasor"] in taban])
         v["taban_24eyl"] = {k: t[k]["deger"] for k in ("kosu", "arac", "dakika", "hukum", "red")}
     v["pr"] = pr_listesi()
+    if isinstance(v["pr"], list):   # kesitte geçen ama başlığında Supervise olmayan PR'lar (#71 · #80): tek tek okunur
+        var = {x["pr"] for x in v["pr"]}
+        gerek = {int(k["is"]) for k in v["bugun"]["kosular"] if (k["is"] or "").isdigit()} | {x["pr"] for x in v["bugun"]["hukum"]["liste"] if x["pr"]}
+        for n in sorted(gerek - var):
+            try:
+                c = subprocess.run(["gh", "pr", "view", str(n), "--repo", "uzayzihin/Recla", "--json", "number,title,state,createdAt,mergedAt"],
+                                   capture_output=True, text=True, timeout=60)
+                x = json.loads(c.stdout)
+                v["pr"].append({"pr": x["number"], "durum": x["state"], "baslik": maske(x["title"][:120]), "acildi": x["createdAt"], "birlesti": x["mergedAt"]})
+            except Exception as e:
+                v["pr"].append({"pr": n, "hata": "gh okunamadı: %s" % e})
+        v["pr"].sort(key=lambda x: x["pr"])
     v["canli_sayac"] = canli_sayac()
     return v
 

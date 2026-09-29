@@ -239,15 +239,15 @@ def harita(v, N):
     site = [k for k in ks if k["robot"] == "site"]
     sh = b["red"]["site_hukum"]
     rk = lambda r: [k for k in ks if k["robot"] == r]
-    dk = lambda r: round(sum(k["dk"] for k in rk(r)), 1)
-    ar = lambda r: sum(k["arac"] for k in rk(r))
+    dk = lambda r: b["dakika"]["kirilim"].get(r, 0)   # sayaç kanıtıyla aynı değer (denetçi dff1818 bulgu 2)
+    ar = lambda r: b["arac"]["kirilim"].get(r, 0)
     NO["sef"]["alt"] = "işi böler, robotları koşturur"
     NO["site"]["alt"] = "%s öz-denetim" % N(len(site))
     NO["site"]["kayit"] = "%s dk · %s araç çağrısı · %s KALDI · %s GEÇTİ · %s sonuçsuz" % (
-        N(dk("site")), N(ar("site")), N(sh.get("KALDI", 0)), N(sh.get("GEÇTİ", 0)), N(sum(1 for k in site if k["sonucsuz"] or k["hukum"] not in ("KALDI", "GEÇTİ"))))
+        N(dk("site"), True), N(ar("site")), N(sh.get("KALDI", 0)), N(sh.get("GEÇTİ", 0)), N(sum(1 for k in site if k["sonucsuz"] or k["hukum"] not in ("KALDI", "GEÇTİ"))))
     NO["satis"]["alt"] = "%s koşu" % N(len(rk("satis")))
-    NO["satis"]["kayit"] = "%s dk · %s araç çağrısı" % (N(dk("satis")), N(ar("satis")))
-    NO["kurulum"]["kayit"] = "%s dk · %s araç çağrısı (robot kaydı) + elle 12 dk ve ~30 dk" % (N(dk("kurulum")), N(ar("kurulum")))
+    NO["satis"]["kayit"] = "%s dk · %s araç çağrısı" % (N(dk("satis"), True), N(ar("satis")))
+    NO["kurulum"]["kayit"] = "%s dk · %s araç çağrısı (robot kaydı) + elle 12 dk ve ~30 dk" % (N(dk("kurulum"), True), N(ar("kurulum")))
     hk = b["hukum"]
     NO["denetci"]["alt"] = "organizasyon · %s hüküm" % N(hk["deger"])
     NO["denetci"]["kayit"] = "%s uyumlu · %s eksik" % (N(hk["kirilim"].get("aligned", 0)), N(hk["kirilim"].get("incomplete", 0)))
@@ -257,6 +257,7 @@ def harita(v, N):
     d55 = [x for x in hk["liste"] if x["pr"] == 55]
     for x in E:
         if x["k"] == "K19":
+            x["ad"] = "lider robot (tek pilot sayfası, PR #55) → site robotu"
             x["veri"] = "PR #55: " + " → ".join("%s %s" % (zs(k), k["hukum"]) for k in f55) + "; denetçi " + \
                 " → ".join("%s %s" % (ani(d["zaman"]).split(" ")[-1], "uyumlu" if d["hukum"] == "aligned" else "eksik") for d in d55)
             x["kanit"] = "site/kayit/" + " · ".join(k["kayit"].split("/")[-1] for k in f55) + " · " + " · ".join(d["kayit"] for d in d55)
@@ -443,7 +444,7 @@ def uret(v):
     insa = [
         ("Recla · lider robot", "Bu portal: 5 sayfa (/supervise, e-posta, next-steps, working-robots, musteri-ozet)", "tools/kur/kur_musteri.py · PR #36 → 56efcc4",
          "Canlıda. Süre ve araç sayısı %s robot kayıt sistemi dışında koştu." % O),
-        ("Recla · lider robot", "Fiyat sayfası: tek pilot", "PR #55 · site/kayit/20260924-110816 · 120311 · 194959 · organizasyon/kayit/20260924-212833-pr55 · 213457-pr55",
+        ("Recla · lider robot", "Supervise portalı: tek pilot sayfası", "PR #55 · site/kayit/20260924-110816 · 120311 · 194959 · organizasyon/kayit/20260924-212833-pr55 · 213457-pr55",
          "Birleşti %s. Öz-denetim iki kez KALDI, üçüncü tur GEÇTİ; denetçi önce eksik, sonra uyumlu." % birlesti(55)),
         ("%s robot kaydı yok" % O, "Teklif belgesi: kapsam, 10 kalem dahil, 4 hariç", "teklif belgesi, satır 43-63",
          "Satış robotunun 22 Eyl'de Supervise koşusu 0 (ilki 23 Eyl 10:11). Belge 24 Eyl 13:06'da \"satış robotu paneli\" imzasıyla yeniden yazıldı; bu yazımın da koşu kaydı yok."),
@@ -480,7 +481,8 @@ def uret(v):
     ic.append('<section class="bolum" id="kartlar"><div class="bolum-bas"><div class="sol"><span class="no">2 / 2</span><h2>Onayınızı bekleyen değişiklikler</h2>'
               '<p class="ince">Bir değişiklik, bir kart, bir cümle. Önce ve sonra yan yana. "Sonra" kutusu, önizleme adresi açılıp ölçülmeden dolmaz.</p></div>%s</div>' % yorum("Onay kartları"))
     ic.append('<p class="guven">Onay e-postayla verilir: kartın "Onaylıyorum" düğmesi, konu satırında kart kodu yazılı hazır bir e-posta açar; anlaşmadaki onay adresinden '
-              'gönderin. Bu ilk onay önizlemenin hazırlanması içindir; sitenize çıkması için önizlemenin önce ve sonra hâliyle ikinci bir onay istenir. '
+              'gönderin. Kartlar pilot anlaşması onaylandıktan sonra işler: pilot, görüşmeden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla başlar (anlaşma madde 8). '
+              'Kart onayı önizlemenin hazırlanması içindir; sitenize çıkması için önizlemenin önce ve sonra hâliyle ikinci bir onay istenir. '
               '%s adresine gelen e-posta Recla\'nın gelen kutusuna düşüyor (son teslim %s, ölçüldü). %s</p>'
               % (ONAY, ani(bxh["son_teslim"]), cipler(("01M0NN6T75ASMN56TZDXAKKQAB", "o2386"), ("Zq08YOqu", "o290"))))
     ic.append('<div class="dayanak">Dayanak: %s</div>' % cipler(("fibPdlDw", "7"), ("01M0NN6T75ASMN56TZDXAKKQAB", "634"), ("y4NFj4Nv", "33"), ("XJUqWH34", "15")))
@@ -689,7 +691,7 @@ window.RC_KIMLIK=IZ.kim; window.RC_SOZ=IZ.soz; window.RC_AKTARIM=IZ.akt;
 
 
 # ——— kapılar —————————————————————————————————————————————————————————————————————————————————————
-UCRET = re.compile(r"ucretsiz|bedava|hediye|\bfree\b|\b0\s*(?:tl|\$|usd|₺)|\bsifir\s+(?:tl|lira|dolar|ucret)")
+UCRET = re.compile(r"ucret|fiyat|bedava|hediye|\bfree\b|\b0\s*(?:tl|\$|usd|₺)|\bsifir\s+(?:tl|lira|dolar|ucret)")
 SEF = re.compile(r"(?<![a-zçğıöşü])şef(?![a-zçğıöşü])|(?<![a-zçğıöşü])şefin", re.I)
 # eski ad örneği tek kaynaktan (isim_gocu._AD: dönüştürücünün kendi listesi); bu dosya adı düz yazmaz (test/isim-gocu)
 ESKI_AD = re.search(r"\|([A-Z]\w+ Robot)\|", isim_gocu._AD).group(1)
@@ -776,7 +778,7 @@ def kapi(doc, N, v):
         h.append("eski ad: %s" % isim_gocu.kalan(doc)[:2])
     m = UCRET.search(tum_k)
     if m:
-        h.append("ücretsiz sözü: %r" % m.group(0))
+        h.append("ücretsiz sözü (ücret/fiyat dahil, şef 29 Eyl): %r" % m.group(0))
     if TIRE.search(re.sub(r'<script type="application/json" id="iz">[\s\S]*?</script>', "", doc)):
         h.append("em dash / uzun tire")
     m = IC.search(re.sub(r"<script>[\s\S]*?</script>", "", doc))
@@ -896,6 +898,8 @@ def sina():
         ("ücretsiz", doc.replace(ic, "<p>Pilot ücretsizdir.</p>" + ic), "ücretsiz"),
         ("hediye büyük harf", doc.replace(ic, "<p>HEDİYE PİLOT</p>" + ic), "ücretsiz"),
         ("sıfır fiyat", doc.replace(ic, "<p>0 TL</p>" + ic), "ücretsiz"),
+        ("fiyat sözü", doc.replace(ic, "<p>Fiyat sayfası</p>" + ic), "ücretsiz"),
+        ("ücret sözü", doc.replace(ic, "<p>Pilot ücreti</p>" + ic), "ücretsiz"),
         ("em dash", doc.replace("</h1>", " — x</h1>"), "em dash"),
         ("iç yol", doc.replace(ic, "<p>/Users/thereader/x</p>" + ic), "iç yol"),
         ("iç belge", doc.replace(ic, "<p>Bilinc/orkestra/01-DURUM.md</p>" + ic), "iç yol"),
