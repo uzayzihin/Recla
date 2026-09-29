@@ -50,6 +50,14 @@
 --       satırları; başka kiracının aynı oturum kimliğine yazdığı satır sayılmaz, denetçi R5). Silme de harekettir.
 --       Sahip silinirken (owners → chat_sessions kaskadı) iz yazılmaz: sahip satırı yoktur, KVKK imhası durmaz (0053 §3).
 --   3 · is_durum_izi(): batches INSERT / status değişimi → 'is.durum' (eski · yeni: batch_status kümesi, serbest metin yok).
+--   0c · KİM (E3 AKTÖR, 30 Eyl · denetçi 29 Eyl 23:58 hükmü incomplete): iz_kim(). 2 · 3 · 5b · 8 · 8b'nin aktörü ölçülenden ya da
+--       yazanın bildiriminden yazılır; bilinmiyorsa BOŞ kalır. Bu göçün hiçbir tetiği 'system' yazmaz (tahmindi: sahibin
+--       "Onayla & gönder"i ile Recla'nın zamanlı işi aynı satırı bırakıyordu). Kimlik taşıma: Recla sunucusu (claude-proxy) her
+--       isteğine x-recla-uc · x-recla-aktor · x-recla-uid başlıklarını koyar (PostgREST bunları işlem içi 'request.headers'
+--       ayarına yazar), onay ve elle gönderim uçlarında batches.approved_by'a oturum sahibinin giriş kimliğini yazar. Başlık YALNIZ
+--       service_role isteğinde okunur; 'owner' için bildirilen kimlik satırın sahibinin giriş kimliği olmalıdır. Başlığın canlıda
+--       Supabase kapısından veritabanına ulaştığı ████ ölçülmedi (claude-proxy dağıtılmadı): ulaşmazsa aktör boş kalır (yanlış
+--       yazılmaz), onay satırı yine approved_by'dan sahibini taşır ('kanit': 'onay_alani').
 --   4 · events → supabase_realtime, SÜTUN LİSTESİYLE (id · owner_id · type · actor · severity · created_at): payload yayına girmez.
 --       Realtime'ın sütun listesine uyduğu ████ ölçülmedi; istemci olayı yalnız "yeniden oku" tetiği sayar, satırı basmaz.
 --   5 · Yetki temizliği: anon events'e hiç dokunmaz; authenticated yalnız SELECT (TRUNCATE · TRIGGER · REFERENCES geri alınır).
@@ -60,11 +68,13 @@
 --       Kapalı kümeli türlerin kapalı alanları ayrıca döner: app.yazim · sunucu.yazim → tablo · islem · alan (sütun adları)
 --       (+ sunucu.yazim'de yol · kim) · is.durum → eski · yeni (batch_status) · app.elle_mesaj → rol (chat_role) ·
 --       ayar.robot_defteri → islem · sahip. Serbest metin yok. Ayar satırı 'recla' olan hesap sahipsiz sunucu izini de okur (§8).
+--       KİM'in dayanağı (§0c) sunucu.yazim · is.durum · app.oturum_silindi · ayar.robot_defteri'nde döner: yol · kim · uc (biçim
+--       denetimli uç adı) · oturum (sahibin doğrulanmış oturumu) · kanit ('onay_alani'). Giriş kimliği dönmez. surum 3.
 --   5b · AYAR SATIRI: app_robot_eslesme (owner_id → sahip kodu) = Recla'nın kendi hesabını robot defterine bağlayan tek satır.
 --       Sahip kimliği göçe GÖMÜLMEZ; göçten sonra service_role ile yazılır (canlıda 4 owners, 4'ü "Recla" adlı; hangisi ████).
 --       Kiracı tabloyu okuyamaz/yazamaz; owners.business_name kiracının yazdığı alan olduğu için ada göre bağ YOK. Bağlama,
---       değiştirme, kaldırma izde: 'ayar.robot_defteri' {islem, sahip} (aktör system, warn). recla_hesabi_mi(): oturumdaki hesap
---       sahip = 'recla' ile bağlı mı (RLS ve okuyucular buna dayanır).
+--       değiştirme, kaldırma izde: 'ayar.robot_defteri' {islem, sahip, yol, kim} (aktör §0c: bildirilmediyse boş; warn).
+--       recla_hesabi_mi(): oturumdaki hesap sahip = 'recla' ile bağlı mı (RLS ve okuyucular buna dayanır).
 --   7 · app_robot_hareket_oku(n): Recla robot defteri yalnız EŞLENMİŞ hesapta görünür (sözleşme §4 KARAR-f).
 --       Sözleşme "robot_hareket_musteri.owner_id" diyordu; o tablonun kod CHECK'i 'recla'yı dışlıyor (0083:159), bu yüzden
 --       eşleme ayrı tabloda (§5b). Eşleme yoksa okuyucu {"eslesme": false} döner, satır 0. Okuyucu robot_hareket_sahip_oku'nun
@@ -72,11 +82,12 @@
 --       kosan); ozet, pr, sahip, musteri_adlari ÇIKMAZ. sahip = 'recla' eşlemesinde ek olarak 0089'un sayacı (birim → asla
 --       azalmayan toplam + ölçüm zamanı) ve anlığı (şu an koşan sınıf sınıf · ölçülemeyen sınıf kodları · son 60 sn) döner;
 --       ikisi Recla'nın bütünü olduğu için müşteri portalı eşlemesinde (ör. 'supervise') DÖNMEZ. 0090 bu yüzden 0089'a dayanır.
---   0 · ön denetim (yukarıda) · 0b · iz_oturum(): oturum kimliği, yol, kim; HATA VERMEZ (canlı auth.uid() bozuk JWT metninde hata
---       verir; tetikte kullanılsaydı sunucu yazımı düşerdi, doğrulayıcı 29 Eyl). Bütün tetikler bunu kullanır.
+--   0 · ön denetim (yukarıda) · 0b · iz_oturum(): oturum kimliği, yol, kim, bildirim (uc · adina · bildirilen); HATA VERMEZ (canlı
+--       auth.uid() bozuk JWT metninde hata verir; tetikte kullanılsaydı sunucu yazımı düşerdi, doğrulayıcı 29 Eyl). Bütün tetikler
+--       bunu kullanır.
 --   5c · events TRUNCATE yasak (0048 UPDATE/DELETE'i durduruyordu; boşaltma satır tetiği çalıştırmaz).
 --   8 · sunucu_yazim_izi(): public şemasındaki HER tablonun (events ve app_robot_eslesme hariç; ikisi de kendisi iz) her INSERT ·
---       UPDATE · DELETE'i → 'sunucu.yazim' {tablo, islem, alan, yol, kim}; her TRUNCATE'i → {tablo, islem 'bosalt'}. Kod yolundan
+--       UPDATE · DELETE'i → 'sunucu.yazim' {tablo, islem, alan, yol, kim, uc, oturum}; her TRUNCATE'i → {tablo, islem 'bosalt'}. Kod yolundan
 --       bağımsız (Postgres tetiği): claude-proxy (106 yazım) · n8n (robot defteri dahil) · wa-worker · /app · elle SQL. Değer, içerik,
 --       kişisel veri yok; satır kimliği uuid (ref_id) ya da tamsayı (satir). Sahipli satırın izi sahibinin /app'inde; sahipsiz
 --       satırın izi yalnız ayar satırı 'recla' olan hesapta (politika events_recla_sahipsiz_select). Oturumlu (JWT) yazımı §1b
@@ -86,10 +97,15 @@
 --   8c · olay tetiği: sonradan açılan public tablo kendiliğinden izlenir (kurulabilirse; okuyucu ölçer).
 --   İzlenmeyen (sayfada yazar): okumalar · şema değişiklikleri · auth şemasının öteki tabloları (oturum, yenileme belirteci) ·
 --       depolama (storage) · okuyucunun 'kapsam.izsiz' saydığı tablolar.
+--   AKTÖR SINIRI (sayfada yazar): kendini bildirmeyen yazanın aktörü boştur. Bugün bildiren yalnız Recla sunucusu (claude-proxy,
+--       dağıtılınca); n8n akışları · wa-worker · yönetici SQL'i · Supabase giriş sistemi bildirmez. Sohbette verilen onayı Recla'nın
+--       aracı uygular: izde aktör 'model' (oturum: sahibin doğrulanmış oturumu), approved_by yazılmaz. WhatsApp'tan gelen sahip
+--       komutunun yaptığı yazımlarda oturum doğrulanmaz (numara eşleşmesi): aktör boş, uç adı izde (komutun kendisi §1'de rolüyle
+--       'owner'). n8n akışlarının log_event'le yazdığı genel 'system' etiketi kimin yaptığını söylemez: sayfa "████ bilinmiyor" basar.
 --
 -- NASIL DOĞRULANIR
 --   yerel: node --test test/app-kaynak-izi.test.mjs (PG16: shim + CANLI auth.uid() tanımı + 0001…0089 hepsi sırayla + bu dosya ×2;
---          T01-T58 + E1 + ön denetim + kırmızı mutasyonlar)
+--          T01-T66 + E1 + ön denetim + kırmızı mutasyonlar; E3 AKTÖR: T57-T66)
 --   canlı (uygulamadan ÖNCE, salt okuma; §0 bunları göç anında da sınar):
 --     select conname, pg_get_constraintdef(oid) from pg_constraint where conrelid = 'public.events'::regclass and contype = 'c';
 --     select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r','p')
@@ -102,6 +118,12 @@
 --     select type, payload->>'tablo', count(*) from events where type = 'app.yazim' group by 1, 2;  → /app'te bir kayıt değişince artar
 --     select payload->>'yol', payload->>'kim', payload->>'tablo', count(*) from events where type = 'sunucu.yazim' group by 1, 2, 3;
 --                                                                                  → Recla sunucusu/akışı yazınca artar (kim ölçülür)
+--     select actor, payload->>'uc', payload->>'oturum', payload->>'kanit', count(*) from events
+--      where type in ('is.durum', 'sunucu.yazim', 'app.oturum_silindi') and created_at > now() - interval '1 day' group by 1, 2, 3, 4;
+--                                                  → E3 AKTÖR: /app'te "Onayla & gönder"den sonra actor 'owner' · uc 'approve-batch'
+--                                                    (başlık ulaştıysa) ya da kanit 'onay_alani'; actor 'system' 0 satır
+--     select count(*) from batches where status in ('approved', 'sent') and approved_at > now() - interval '1 day' and approved_by is null;
+--                                                  → claude-proxy dağıtıldıktan sonra /app'ten onaylanan partilerde 0
 --     select count(*) from pg_trigger where tgname = 'sunucu_yazim_izi_trg';       → public tablo sayısı − 2 (events · app_robot_eslesme)
 --     select tgname from pg_trigger where tgrelid = 'auth.users'::regclass and tgname = 'giris_hesabi_izi_trg';   → 1 satır ya da ████
 --     select evtname from pg_event_trigger where evtname = 'sunucu_yazim_izi_yeni_tablo_trg';                       → 1 satır ya da ████
@@ -123,7 +145,7 @@
 --   do $$ declare t text; begin foreach t in array array['owners','owner_compliance','channels','leads','messages','batch_leads',
 --     'offers','batches','upgrade_requests','chat_sessions','chat_messages'] loop
 --     execute format('drop trigger if exists app_yazim_izi_trg on %I', t); end loop; end $$;
---   drop function if exists app_yazim_izi(); drop function if exists iz_oturum();
+--   drop function if exists app_yazim_izi(); drop function if exists iz_kim(jsonb, uuid); drop function if exists iz_oturum();
 --   alter publication supabase_realtime drop table public.events;      -- yalnız bu göç eklediyse
 -- ============================================================================
 
@@ -156,11 +178,13 @@ begin
   begin
     perform log_event(null, x.tur, null, '{}'::jsonb, x.aktor, x.ciddiyet)
        from (values ('app.komut', 'owner', 'info'), ('app.cevap', 'model', 'info'), ('app.arac_sonucu', 'engine', 'info'),
-                    ('app.elle_mesaj', 'owner', 'warn'), ('app.yazim', 'owner', 'info'), ('app.yazim', 'owner', 'warn'),
-                    ('app.oturum_silindi', 'owner', 'warn'), ('app.oturum_silindi', 'system', 'warn'),
-                    ('is.durum', 'owner', 'info'), ('is.durum', 'system', 'info'), ('ayar.robot_defteri', 'system', 'warn'),
-                    ('sunucu.yazim', 'system', 'debug'), ('sunucu.yazim', 'system', 'info'), ('sunucu.yazim', 'system', 'warn'))
+                    ('app.elle_mesaj', 'owner', 'warn'), ('app.yazim', 'owner', 'info'), ('app.yazim', 'owner', 'warn'))
             x(tur, aktor, ciddiyet);
+    -- §0c: bu dört türün aktörü ölçülenden ya da bildirilenden yazılır; bilinmiyorsa BOŞ (canlıda actor boş geçilemiyorsa göç durur).
+    perform log_event(null, t.tur, null, '{}'::jsonb, a.aktor, t.ciddiyet)
+       from (values ('app.oturum_silindi', 'warn'), ('is.durum', 'info'), ('ayar.robot_defteri', 'warn'),
+                    ('sunucu.yazim', 'debug'), ('sunucu.yazim', 'info'), ('sunucu.yazim', 'warn')) t(tur, ciddiyet)
+      cross join (values ('owner'), ('model'), ('cron'), ('engine'), (null)) a(aktor);
     raise exception using errcode = 'P0001', message = '0090-on-denetim-geri-al';
   exception when others then
     if sqlerrm is distinct from '0090-on-denetim-geri-al' then
@@ -170,16 +194,28 @@ begin
 end $$;
 
 
--- ── 0b · oturum · yol · kim: HATA VERMEZ ────────────────────────────────────
+-- ── 0b · oturum · yol · kim · bildirim: HATA VERMEZ ─────────────────────────
 -- Canlı Supabase auth.uid() request.jwt.claims'i ::jsonb'ye çevirir; bozuk metinde ya da uuid olmayan 'sub'da HATA verir. Tetik
 -- gövdesinde auth.uid() kullanılsaydı Recla'nın sunucu yazımı (service_role · doğrudan bağlantı) bozuk bir ayar yüzünden DÜŞERDİ
 -- (doğrulayıcı 29 Eyl: 0090 öncesi düşmeyen yazım). iz_oturum() aynı ayarları okur, geçerli JWT'de auth.uid() ile aynı kimliği
 -- döner; bozuk metinde hata vermez: oturum yok sayılır, yol 'diger' yazılır, yazım DURMAZ ve iz yine yazılır.
--- Dönüş: {"uid": <uuid|null>, "yol": api | ziyaretci | giris | dogrudan | diger, "kim": <rol adı>}
+-- Dönüş: {"uid": <uuid|null>, "yol": api | ziyaretci | giris | dogrudan | diger, "kim": <rol adı>,
+--         "uc": <uç ya da akış adı>, "adina": <uuid>, "bildirilen": owner | model | cron | engine}
 --   yol = 'api' (API anahtarıyla, PostgREST service_role: claude-proxy · Edge) · 'ziyaretci' (anon anahtarı) · 'giris' (Supabase giriş
 --         sistemi, oturum rolü supabase_auth_admin) · 'dogrudan' (JWT'siz doğrudan bağlantı: n8n akışları · zamanlı iş · göç · yönetici
 --         SQL'i; hangisi olduğu AYRILMAZ) · 'diger' (başka JWT rolü ya da okunamayan JWT metni)
 --   kim = JWT'deki rol ya da doğrudan bağlantının oturum rolü (yalnız ^[a-z_][a-z0-9_]{0,62}$ biçiminde; değilse yazılmaz)
+-- BİLDİRİM (E3 AKTÖR, 30 Eyl): Recla'nın sunucusu veritabanına service_role ile yazar; veritabanı oturum sahibini GÖREMEZ. Sahibin
+--   "Onayla & gönder"i ile Recla'nın zamanlı işi bu yüzden aynı izi bırakıyordu (denetçi 29 Eyl, yerel ölçüm 30 Eyl). Yazan kendini
+--   bildirir; bildirim yalnız İKİ yoldan okunur, ötekinde YOK SAYILIR:
+--     yol 'api' (service_role anahtarı olan istek) → PostgREST'in işlem içi 'request.headers' ayarı:
+--        x-recla-uc (uç adı) · x-recla-aktor (owner | model | cron | engine) · x-recla-uid (sunucunun oturumunu doğruladığı
+--        hesap sahibinin giriş kimliği). Kiracının (authenticated) ya da ziyaretçinin (anon) gönderdiği aynı adlı başlık okunmaz.
+--     yol 'dogrudan' (JWT'siz bağlantı) → işlem içi özel ayar: recla.uc (akış adı) · recla.aktor (YALNIZ cron | engine; doğrudan
+--        bağlantı sahip ya da model adına yazamaz). Bugün depodaki hiçbir akış bu ayarı yazmıyor: akışların izi aktörsüz kalır.
+--        KURAL: yalnız `set local` (işlem içi). Oturum düzeyinde `set` havuzlu bağlantıda sonraki yazana sızar; current_setting
+--        ikisini ayırmaz: ilk bildiren akış eklenirken kural o akışın sınamasına yazılmalı (sınayıcı 30 Eyl notu).
+--   uc yalnız ^[a-z0-9][a-z0-9/_-]{0,47}$ biçiminde; adina yalnız uuid biçiminde. Bozuk başlık metni yazımı DURDURMAZ (bildirim yok sayılır).
 create or replace function iz_oturum()
 returns jsonb
 language plpgsql
@@ -190,10 +226,15 @@ declare
   v_sub text := nullif(current_setting('request.jwt.claim.sub', true), '');
   v_rol text := nullif(current_setting('request.jwt.claim.role', true), '');
   v_cl  text := nullif(current_setting('request.jwt.claims', true), '');
+  v_bs  text := nullif(current_setting('request.headers', true), '');
   v_j   jsonb;
+  v_h   jsonb;
   v_bozuk boolean := false;
   v_yol text;
   v_kim text;
+  v_uc  text;
+  v_adina text;
+  v_bil text;
 begin
   if v_cl is not null and (v_sub is null or v_rol is null) then
     begin
@@ -217,10 +258,72 @@ begin
                 else 'dogrudan' end;
   v_kim := coalesce(v_rol, session_user::text);
   if v_kim !~ '^[a-z_][a-z0-9_]{0,62}$' then v_kim := null; end if;
-  return jsonb_strip_nulls(jsonb_build_object('uid', v_sub, 'yol', v_yol, 'kim', v_kim));
+  -- Bildirim: yalnız service_role isteğinin başlığı ve JWT'siz doğrudan bağlantının işlem içi ayarı.
+  if v_yol = 'api' and v_bs is not null then
+    begin
+      v_h := v_bs::jsonb;
+      if jsonb_typeof(v_h) = 'object' then
+        select max(b.v) filter (where lower(b.k) = 'x-recla-uc'), max(b.v) filter (where lower(b.k) = 'x-recla-uid'),
+               max(b.v) filter (where lower(b.k) = 'x-recla-aktor')
+          into v_uc, v_adina, v_bil
+          from jsonb_each_text(v_h) b(k, v);
+      end if;
+    exception when others then
+      v_uc := null; v_adina := null; v_bil := null;        -- bozuk başlık metni: bildirim yok sayılır, yazım durmaz
+    end;
+    if v_bil not in ('owner', 'model', 'cron', 'engine') then v_bil := null; end if;
+  elsif v_yol = 'dogrudan' then
+    v_uc  := nullif(current_setting('recla.uc', true), '');
+    v_bil := nullif(current_setting('recla.aktor', true), '');
+    if v_bil not in ('cron', 'engine') then v_bil := null; end if;   -- doğrudan bağlantı sahip ya da model adına yazamaz
+  end if;
+  if v_uc !~ '^[a-z0-9][a-z0-9/_-]{0,47}$' then v_uc := null; end if;
+  if v_adina !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then v_adina := null; end if;
+  return jsonb_strip_nulls(jsonb_build_object('uid', v_sub, 'yol', v_yol, 'kim', v_kim,
+                                              'uc', v_uc, 'adina', lower(v_adina), 'bildirilen', v_bil));
 end $$;
 
 revoke all on function iz_oturum() from public, anon, authenticated;
+
+
+-- ── 0c · KİM: izin aktörü (E3 AKTÖR) · 'system' TAHMİNİ YOK ─────────────────
+-- Aktör ölçülenden yazılır, bilinmiyorsa BOŞ bırakılır (sayfa "████ bilinmiyor" der). Sıra:
+--   1 · kullanıcı oturumu (JWT 'sub'): yazan hesap sahibinin kendisi → 'owner' (yol · kim yazılmaz: eski davranış).
+--   2 · sunucu 'owner' bildirdi VE bildirdiği giriş kimliği satırın sahibinin giriş kimliği → 'owner'. Kimlik tutmuyorsa (başka
+--       hesabın satırı, kimliksiz bildirim, sahibi olmayan boşaltma) aktör BOŞ: bildirim tek başına sahip yapmaz. Sahipsiz satır
+--       (§8) bildirilen kimliğin hesabına yazılır (oturumlu JWT yazımıyla aynı kural); o hesapta aktör 'owner' olur.
+--   3 · sunucu ya da akış 'model' · 'cron' · 'engine' bildirdi → o (Recla'nın kendi işi: sohbette seçtiği araç · zamanlı iş ·
+--       gelen mesaj ve ödeme bildirimi).
+--   4 · hiçbiri → BOŞ. Yazanın yolu (yol · kim) ve bildirdiyse uç adı (uc) yine izde.
+-- SINIR: 'owner' (2) veritabanının kendi ölçümü DEĞİL, Recla sunucusunun bildirimidir: sunucu oturumu Supabase giriş sistemine
+--   doğrulatır (auth.getUser), kimliği başlıkla taşır; veritabanı yalnız o kimliğin satırın sahibine ait olduğunu denetler.
+-- Dönüş: {"aktor": owner | model | cron | engine | null, "ek": {yol, kim, uc, oturum}}
+--   oturum = true: sunucu bu yazımı satırın sahibinin doğrulanmış oturumunda yaptığını bildirdi (aktör model olsa da).
+--   Giriş kimliği (adina) ize YAZILMAZ.
+create or replace function iz_kim(p_o jsonb, p_sahip uuid)
+returns jsonb
+language plpgsql
+stable
+set search_path = public, pg_catalog
+as $$
+declare
+  v_b text := p_o->>'bildirilen';
+  v_oturumlu boolean := false;
+begin
+  if p_o->>'uid' is not null then
+    return jsonb_build_object('aktor', 'owner', 'ek', '{}'::jsonb);
+  end if;
+  if p_o->>'adina' is not null and p_sahip is not null then
+    v_oturumlu := exists (select 1 from owners o where o.id = p_sahip and o.auth_user_id = (p_o->>'adina')::uuid);
+  end if;
+  return jsonb_build_object(
+    'aktor', case when v_b = 'owner' then case when v_oturumlu then 'owner' end
+                  when v_b in ('model', 'cron', 'engine') then v_b end,
+    'ek', jsonb_strip_nulls(jsonb_build_object('yol', p_o->>'yol', 'kim', p_o->>'kim', 'uc', p_o->>'uc',
+                                               'oturum', case when v_oturumlu then true end)));
+end $$;
+
+revoke all on function iz_kim(jsonb, uuid) from public, anon, authenticated;
 
 
 -- ── 1 · komut izi ───────────────────────────────────────────────────────────
@@ -385,13 +488,17 @@ language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
+declare
+  v_k jsonb;
 begin
   -- Sahip silinirken (owners → chat_sessions kaskadı) sahip satırı artık yok: iz yazılmaz, silme durmaz.
   if exists (select 1 from owners o where o.id = old.owner_id) then
+    v_k := iz_kim(iz_oturum(), old.owner_id);              -- aktör ölçülenden; bilinmiyorsa boş (§0c: 'system' tahmini yok)
     perform log_event(
       old.owner_id, 'app.oturum_silindi', old.id,
-      jsonb_build_object('mesaj', (select count(*) from chat_messages m where m.session_id = old.id and m.owner_id = old.owner_id)),
-      case when (iz_oturum()->>'uid') is null then 'system' else 'owner' end,
+      jsonb_build_object('mesaj', (select count(*) from chat_messages m where m.session_id = old.id and m.owner_id = old.owner_id))
+        || (v_k->'ek'),
+      v_k->>'aktor',
       'warn');
   end if;
   return old;
@@ -406,19 +513,39 @@ create trigger app_oturum_silme_izi_trg
 
 
 -- ── 3 · iş durumu izi ───────────────────────────────────────────────────────
+-- KİM (E3 AKTÖR): §0c. Ek kanıt, ONAY ALANI: batches.approved_by (0048:352, giriş kimliği) bu yazımda dolduysa ya da değiştiyse VE
+-- satırın sahibinin giriş kimliğiyse onaylayan hesap sahibidir ('kanit': 'onay_alani'). Recla sunucusu bu alanı yalnız oturumunu
+-- doğruladığı sahibin onay ve elle gönderim uçlarında yazar; başlık veritabanına ulaşmasa da (████ canlıda ölçülmedi) onay satırı
+-- sahibini taşır. Alan jsonb üstünden okunur: canlıda şema kaymışsa (sütun yoksa) yazım DURMAZ.
 create or replace function is_durum_izi()
 returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
+declare
+  v_k     jsonb;
+  v_aktor text;
+  v_ek    jsonb;
+  v_onay  text;
 begin
   if tg_op = 'INSERT' or new.status is distinct from old.status then
+    v_k := iz_kim(iz_oturum(), new.owner_id);
+    v_aktor := v_k->>'aktor';
+    v_ek := v_k->'ek';
+    if v_aktor is null then
+      v_onay := to_jsonb(new)->>'approved_by';
+      if v_onay is not null and (tg_op = 'INSERT' or v_onay is distinct from (to_jsonb(old)->>'approved_by'))
+         and exists (select 1 from owners o where o.id = new.owner_id and o.auth_user_id::text = v_onay) then
+        v_aktor := 'owner';
+        v_ek := v_ek || jsonb_build_object('kanit', 'onay_alani');
+      end if;
+    end if;
     perform log_event(
       new.owner_id, 'is.durum', new.id,
       jsonb_build_object('eski', case when tg_op = 'INSERT' then null else old.status::text end,
-                         'yeni', new.status::text),
-      case when (iz_oturum()->>'uid') is null then 'system' else 'owner' end,
+                         'yeni', new.status::text) || v_ek,
+      v_aktor,
       'info');
   end if;
   return null;
@@ -505,19 +632,27 @@ language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
+declare
+  v_o jsonb := iz_oturum();
+  v_k jsonb;
 begin
   -- Yeni bağın sahibi izini görür; bağ başka hesaba taşınırsa ya da kaldırılırsa eski sahip de görür.
   -- Sahip silinirken (owners → app_robot_eslesme kaskadı) iz yazılmaz: sahip satırı yok, KVKK imhası durmaz.
+  -- KİM: §0c. Ayar satırını kimin yazdığı (yönetici SQL'i mi, sunucu mu) bildirilmediyse aktör boş, yol · kim izde.
   if tg_op <> 'DELETE' then
     if exists (select 1 from owners o where o.id = new.owner_id) then
+      v_k := iz_kim(v_o, new.owner_id);
       perform log_event(new.owner_id, 'ayar.robot_defteri', null,
-        jsonb_build_object('islem', case tg_op when 'INSERT' then 'ekle' else 'degistir' end, 'sahip', new.sahip), 'system', 'warn');
+        jsonb_build_object('islem', case tg_op when 'INSERT' then 'ekle' else 'degistir' end, 'sahip', new.sahip) || (v_k->'ek'),
+        v_k->>'aktor', 'warn');
     end if;
     if tg_op = 'INSERT' then return null; end if;
     if old.owner_id is not distinct from new.owner_id then return null; end if;
   end if;
   if exists (select 1 from owners o where o.id = old.owner_id) then
-    perform log_event(old.owner_id, 'ayar.robot_defteri', null, jsonb_build_object('islem', 'sil', 'sahip', old.sahip), 'system', 'warn');
+    v_k := iz_kim(v_o, old.owner_id);
+    perform log_event(old.owner_id, 'ayar.robot_defteri', null,
+      jsonb_build_object('islem', 'sil', 'sahip', old.sahip) || (v_k->'ek'), v_k->>'aktor', 'warn');
   end if;
   return null;
 end $$;
@@ -573,6 +708,15 @@ as $$
                 when e.type = 'app.elle_mesaj' then jsonb_strip_nulls(jsonb_build_object('rol', e.payload->>'rol'))
                 when e.type = 'ayar.robot_defteri' then jsonb_strip_nulls(jsonb_build_object(
                   'islem', e.payload->>'islem', 'sahip', e.payload->>'sahip'))
+                else '{}'::jsonb end
+           -- KİM'in dayanağı (§0c · E3 AKTÖR), kapalı küme: yazanın yolu · rolü · bildirdiği uç adı (biçim denetimli) · sahibin
+           -- doğrulanmış oturumu mu · onay alanı kanıtı. Giriş kimliği (adina) izde de okuyucuda da YOK.
+           || case when e.type in ('sunucu.yazim', 'is.durum', 'app.oturum_silindi', 'ayar.robot_defteri') then jsonb_strip_nulls(jsonb_build_object(
+                  'yol', case when e.type <> 'sunucu.yazim' then e.payload->>'yol' end,
+                  'kim', case when e.type <> 'sunucu.yazim' then e.payload->>'kim' end,
+                  'uc', case when e.payload->>'uc' ~ '^[a-z0-9][a-z0-9/_-]{0,47}$' then e.payload->>'uc' end,
+                  'oturum', case when e.payload->'oturum' = 'true'::jsonb then true end,
+                  'kanit', case when e.type = 'is.durum' and e.payload->>'kanit' = 'onay_alani' then 'onay_alani' end))
                 else '{}'::jsonb end as kapali
       from events e, ayar a
      where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))
@@ -589,7 +733,7 @@ as $$
        and c.relname not in ('events', 'app_robot_eslesme')
        and not exists (select 1 from pg_depend d where d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e'))
   select jsonb_build_object(
-    'surum', 2,
+    'surum', 3,
     'simdi', (select simdi from ayar),
     'son_hareket', (select max(e.created_at) from events e, ayar a
                      where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))
@@ -672,7 +816,9 @@ grant execute on function app_robot_hareket_oku(integer) to authenticated, servi
 -- (0078: "id dönmez"). batch_leads → parti kimliği. Sahip: owners → id · batch_leads → partinin sahibi · 'owner_id' sütunu uuid
 -- biçimindeyse o. Dönüşümler biçim denetimli: canlıda tipi kaymış bir sütun yazımı DURDURMAZ, iz sahipsiz yazılır.
 -- Sahipsiz satırın izi (robot defteri · ayar tabloları · sahipsiz engel kayıtları · boşaltma) owner_id boş yazılır ve YALNIZ ayar
--- satırı 'recla' olan hesapta görünür (politika events_recla_sahipsiz_select + kaynak_izi_oku).
+-- satırı 'recla' olan hesapta görünür (politika events_recla_sahipsiz_select + kaynak_izi_oku). İstisna: yazan kullanıcı oturumuyla
+-- (JWT) ya da Recla sunucusu oturumunu doğruladığı sahip adına (bildirilen kimlik, §0c) yazdıysa iz o hesabın (tablo · işlem · sütun
+-- adı; değer yok).
 -- Kullanıcı oturumuyla (JWT) yazım: app_yazim_izi (§1b) o tablo × işlemi izliyorsa onun işi; izlemiyorsa (oturumlu rpc'nin yazdığı
 -- tablo) burada 'app.yazim' (aktör owner) yazılır: hiçbir yol izsiz kalmaz.
 -- Çift iz yok: sohbet mesajı ekleme §1 · oturum silme §2 · parti oluşma ve durum §3 kendi izinde. Başka tetiğin yazımı
@@ -694,6 +840,7 @@ declare
   v_eski  jsonb := case when tg_op = 'UPDATE' then to_jsonb(old) end;
   v_bit   integer := case tg_op when 'INSERT' then 4 when 'DELETE' then 8 else 16 end;
   v_o     jsonb;
+  v_k     jsonb;
   v_uid   uuid;
   v_sahip uuid;
   v_ref   uuid;
@@ -764,6 +911,10 @@ begin
                when v_satir->>'owner_id' ~* c_uuid then (v_satir->>'owner_id')::uuid
              end;
   if v_uid is not null then v_sahip := coalesce(v_sahip, (select o.id from owners o where o.auth_user_id = v_uid limit 1)); end if;
+  -- Sunucu, oturumunu doğruladığı sahibin isteğinde sahipsiz bir satır yazdıysa iz o hesabın (oturumlu yazımla aynı kural).
+  if v_sahip is null and v_o->>'adina' is not null then
+    v_sahip := (select o.id from owners o where o.auth_user_id = (v_o->>'adina')::uuid limit 1);
+  end if;
   if v_sahip is not null and not exists (select 1 from owners o where o.id = v_sahip) then
     return null;                                            -- sahip silinirken (KVKK imhası) iz yazılmaz, silme durmaz
   end if;
@@ -783,12 +934,13 @@ begin
     return null;
   end if;
 
+  v_k := iz_kim(v_o, v_sahip);                              -- KİM: §0c (ölçülen ya da bildirilen; bilinmiyorsa boş)
   perform log_event(
     v_sahip, 'sunucu.yazim', v_ref,
     jsonb_build_object('tablo', tg_table_name,
                        'islem', case tg_op when 'INSERT' then 'ekle' when 'UPDATE' then 'degistir' else 'sil' end)
-      || (v_o - 'uid') || v_ek,
-    'system',
+      || (v_k->'ek') || v_ek,
+    v_k->>'aktor',
     case when tg_op = 'DELETE' then 'warn'
          when tg_table_name = any(c_durum) then 'debug'
          when tg_op = 'UPDATE' and v_alan <@ array['last_active_at']::text[] then 'debug'
@@ -805,9 +957,11 @@ language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
+declare
+  v_k jsonb := iz_kim(iz_oturum(), null);                   -- KİM: §0c; boşaltmanın sahibi yok, 'owner' yazılamaz
 begin
   perform log_event(null, 'sunucu.yazim', null,
-    jsonb_build_object('tablo', tg_table_name, 'islem', 'bosalt') || (iz_oturum() - 'uid'), 'system', 'warn');
+    jsonb_build_object('tablo', tg_table_name, 'islem', 'bosalt') || (v_k->'ek'), v_k->>'aktor', 'warn');
   return null;
 end $$;
 
@@ -861,6 +1015,7 @@ declare
   v_eski  jsonb;
   v_alan  text[];
   v_sahip uuid;
+  v_k     jsonb;
 begin
   begin
     v_satir := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
@@ -874,13 +1029,14 @@ begin
     if v_satir->>'id' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
       select o.id into v_sahip from owners o where o.auth_user_id = (v_satir->>'id')::uuid limit 1;
     end if;
+    v_k := iz_kim(iz_oturum(), v_sahip);                    -- KİM: §0c; giriş sistemi kendini bildirmez → aktör boş, yol 'giris'
     perform log_event(
       v_sahip, 'sunucu.yazim', null,
       jsonb_build_object('tablo', 'auth.users',
                          'islem', case tg_op when 'INSERT' then 'ekle' when 'UPDATE' then 'degistir' else 'sil' end)
-        || (iz_oturum() - 'uid')
+        || (v_k->'ek')
         || case when tg_op = 'UPDATE' then jsonb_build_object('alan', to_jsonb(v_alan)) else '{}'::jsonb end,
-      'system', case when tg_op = 'DELETE' then 'warn' else 'info' end);
+      v_k->>'aktor', case when tg_op = 'DELETE' then 'warn' else 'info' end);
   exception when others then
     raise warning '0090 giris_hesabi_izi: iz yazılamadı (%) · giriş durdurulmadı', sqlstate;
   end;
@@ -949,4 +1105,4 @@ create policy events_recla_sahipsiz_select on events
   using (owner_id is null and type = 'sunucu.yazim' and recla_hesabi_mi());
 
 
-do $$ begin raise notice '0090 ✅ /app kaynak izi: ön denetim · komut → events (içeriksiz) · /app tablo yazımları (değersiz) · oturum silme · iş durumu · her tablonun yazımı ve boşaltması (değersiz) · giriş hesabı (kurulabildiyse) · yeni tablo olay tetiği · events boşaltma yasağı · ayar satırı · Realtime · iki okuyucu'; end $$;
+do $$ begin raise notice '0090 ✅ /app kaynak izi: ön denetim · komut → events (içeriksiz) · /app tablo yazımları (değersiz) · oturum silme · iş durumu · her tablonun yazımı ve boşaltması (değersiz) · aktör ölçülen ya da bildirilen (system tahmini yok) · giriş hesabı (kurulabildiyse) · yeni tablo olay tetiği · events boşaltma yasağı · ayar satırı · Realtime · iki okuyucu'; end $$;

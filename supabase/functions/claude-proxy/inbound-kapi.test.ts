@@ -61,7 +61,8 @@ test("kapı birimi: yanıt metni sır değerini içermez", async () => {
 function handleInboundKapisi(ortam: Record<string, string | undefined>) {
   const bas = kaynak.indexOf("async function handleInbound(");
   assert.ok(bas >= 0, "handleInbound bulunamadı");
-  const sonIsaret = "const admin = createClient(SUPABASE_URL, SERVICE_KEY);";
+  // 30 Eyl (E3 AKTÖR): DB istemcisi artık yoneticiIstemci ile kurulur (göç 0090 §0c bildirimi); işaret o satır.
+  const sonIsaret = "const admin = yoneticiIstemci(`inbound/${channelKind}`, \"engine\");";
   const son = kaynak.indexOf(sonIsaret, bas);
   assert.ok(son > bas, "handleInbound içinde DB istemcisi satırı bulunamadı");
   const govde = kaynak.slice(bas, son) + 'return "KABUL";\n}\n';

@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripTypeScriptTypes } from 'node:module';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
@@ -441,10 +442,10 @@ test('Kaynak İzi satırı: SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗ (tıkl
   assert.ok(!/cevap yazdıRecla · sürüyor/.test(h));
   assert.ok(h.includes('gönderim kapıda durduRecla · uyarı · events kaydı #41↗'));
   assert.ok(h.includes('████ sözlük dışı olaysen · kaydedildi · events kaydı #42↗'), 'sözlük dışı olay türü basılmaz');
-  assert.ok(h.includes('mesaj gönderimiRecla · 9 gönderildi · saatlik toplam · çizelge kaydı↗'));
+  assert.ok(h.includes('mesaj gönderimisen ya da Recla · 9 gönderildi · saatlik toplam · çizelge kaydı↗'), 'çizelge gönderim satırı KİM (kimin onayladığı saatlik toplamda yok)');
   assert.ok(h.includes('müşteri adayı kaydısen ya da Recla · 4 aday eklendi · saatlik toplam'), 'çizelge aday satırı KİM');
   assert.ok(h.includes('mesaj partisisen ya da Recla · 1 parti oluştu · saatlik toplam'), 'çizelge parti satırı KİM');
-  assert.ok(satir.filter((s) => s.cz === 'lead' || s.cz === 'taslak').every((s) => s.kim === 'sen ya da Recla'), 'çizelge satırı "Recla" diye uyduruldu');
+  assert.ok(satir.filter((s) => s.cz === 'lead' || s.cz === 'taslak' || s.cz === 'gonderim').every((s) => s.kim === 'sen ya da Recla'), 'çizelge satırı "Recla" diye uyduruldu');
   assert.ok(!/Ayşe|Hanife|Kadıköy|Reply|gizli\b|ali@/.test(h), 'ayrıntı, araç girdisi, ad ya da e-posta sızdı');
   // Kaynak bağlantısı: sohbet → o mesaj (yeni sekmede de açılır); events kaydı → satırın kalıcı adresi.
   assert.ok(ham.includes(`href="/app?oturum=${U(1)}&amp;an=${encodeURIComponent(once(5))}"`), 'sohbet bağlantısı mesaja gitmiyor');
@@ -472,38 +473,38 @@ test('Kaynak İzi satırı: SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗ (tıkl
   assert.ok(gh.includes('iş durumu: onay bekliyor → onaylandısen · kaydedildi · events kaydı #55↗'));
   assert.ok(gh.includes('sohbete elle satır eklendi (Recla adına)sen · uyarı · events kaydı #56↗'), 'elle eklenen asistan satırı "Recla" görünmemeli');
   assert.ok(!/gizli_tablo|x;/.test(gh));
-  // §8 sunucu izi: KİM yazımın yolundan (kapalı küme), NE tablo · işlem · alan; sözlük dışı yol ████.
+  // §8 sunucu izi: KİM aktörden (üç değer), NEREDEN bildirilen uçtan ya da yazımın yolundan (kapalı küme); sözlük dışı yol ████.
   const sv = KI.izSatirlari({ olaylar: [
-    { id: 80, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'info', tablo: 'leads', islem: 'degistir', alan: ['email', 'status'], yol: 'api', kim: 'service_role', zaman: once(2) },
-    { id: 81, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'info', tablo: 'iys_consents', islem: 'ekle', yol: 'dogrudan', kim: 'postgres', zaman: once(2) },
-    { id: 82, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'debug', tablo: 'owners', islem: 'degistir', alan: ['last_active_at'], yol: 'api', zaman: once(2) },
-    { id: 83, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'warn', tablo: 'wa_link_codes', islem: 'sil', yol: '<b>x</b>', zaman: once(2) }] }, SIMDI);
+    { id: 80, tur: 'sunucu.yazim', aktor: 'owner', ciddiyet: 'info', tablo: 'leads', islem: 'degistir', alan: ['email', 'status'], yol: 'api', kim: 'service_role', uc: 'approve-batch', oturum: true, zaman: once(2) },
+    { id: 81, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'info', tablo: 'iys_consents', islem: 'ekle', yol: 'dogrudan', kim: 'postgres', zaman: once(2) },
+    { id: 82, tur: 'sunucu.yazim', aktor: 'cron', ciddiyet: 'debug', tablo: 'owners', islem: 'degistir', alan: ['last_active_at'], yol: 'api', uc: 'scheduled/wa-morning-brief', zaman: once(2) },
+    { id: 83, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'warn', tablo: 'wa_link_codes', islem: 'sil', yol: '<b>x</b>', zaman: once(2) }] }, SIMDI);
   const sh = duz(KI.izListeHtml(sv, SIMDI));
-  assert.ok(sh.includes('müşteri adayı kaydı değiştirildi · alan: e-posta, durumRecla sunucusu · kaydedildi · events kaydı #80↗'), sh);
-  assert.ok(sh.includes('İYS izin kaydı eklendiRecla akışı ya da yönetici (doğrudan bağlantı) · kaydedildi · events kaydı #81↗'), sh);
-  assert.ok(sh.includes('işletme bilgisi değiştirildi · alan: son etkinlik zamanıRecla sunucusu · ayrıntı kaydı'), 'etkinlik yoklaması "kaydedildi" diye basıldı: ' + sh);
-  assert.ok(sh.includes('WhatsApp bağlama kodu silindi████ · uyarı · events kaydı #83↗') && !/<b>x|service_role|postgres/.test(sh + KI.izListeHtml(sv, SIMDI)), 'sözlük dışı yol ya da rol adı basıldı');
+  assert.ok(sh.includes('müşteri adayı kaydı değiştirildi · alan: e-posta, durumsen · &quot;Onayla &amp; gönder&quot; düğmesi · kaydedildi · events kaydı #80↗'), sh);
+  assert.ok(sh.includes('İYS izin kaydı eklendi████ bilinmiyor · Recla akışı ya da yönetici (doğrudan bağlantı) · kaydedildi · events kaydı #81↗'), sh);
+  assert.ok(sh.includes('işletme bilgisi değiştirildi · alan: son etkinlik zamanıRecla · zamanlı sabah özeti · ayrıntı kaydı'), 'etkinlik yoklaması "kaydedildi" diye basıldı: ' + sh);
+  assert.ok(sh.includes('WhatsApp bağlama kodu silindi████ bilinmiyor · ████ · uyarı · events kaydı #83↗') && !/<b>x|service_role|postgres/.test(sh + KI.izListeHtml(sv, SIMDI)), 'sözlük dışı yol ya da rol adı basıldı');
   assert.ok(!/#57|#571|<img/.test(gh + KI.izListeHtml(g, SIMDI)), 'tamsayı olmayan events kimliğinden sayı uyduruldu');
-  // 2. tur: KİM uydurulmaz (aktörü boş ya da sözlük dışı olay ████, "sistem" değil) · ham sütun adı yok · boşaltma · giriş hesabı ·
-  // sözlük dışı tablo ve Object.prototype adları (constructor) sözlükte sayılmaz.
+  // 2. tur: KİM uydurulmaz (aktörü boş ya da sözlük dışı olay "████ bilinmiyor", "sistem" değil) · ham sütun adı yok · boşaltma ·
+  // giriş hesabı · sözlük dışı tablo ve Object.prototype adları (constructor) sözlükte sayılmaz. Yol KİM yerine geçmez.
   const t2 = KI.izSatirlari({ olaylar: [
     { id: 90, tur: 'send.blocked', aktor: null, ciddiyet: 'warn', zaman: once(1) },
     { id: 91, tur: 'send.blocked', aktor: 'uydurma', ciddiyet: 'warn', zaman: once(1) },
-    { id: 92, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'info', tablo: 'messages', islem: 'degistir', alan: ['sent_at', 'status', 'yeni_sutun', 'constructor'], yol: 'api', zaman: once(1) },
-    { id: 93, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'warn', tablo: 'system_replies', islem: 'bosalt', yol: 'dogrudan', zaman: once(1) },
-    { id: 94, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'info', tablo: 'auth.users', islem: 'degistir', alan: ['recovery_sent_at', 'recovery_token'], yol: 'giris', zaman: once(1) },
-    { id: 95, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'info', tablo: 'robot_hareket', islem: 'ekle', yol: 'dogrudan', zaman: once(1) },
-    { id: 96, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'info', tablo: 'constructor', islem: 'constructor', alan: ['x_y'], yol: 'diger', zaman: once(1) }] }, SIMDI);
+    { id: 92, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'info', tablo: 'messages', islem: 'degistir', alan: ['sent_at', 'status', 'yeni_sutun', 'constructor'], yol: 'api', zaman: once(1) },
+    { id: 93, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'warn', tablo: 'system_replies', islem: 'bosalt', yol: 'dogrudan', zaman: once(1) },
+    { id: 94, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'info', tablo: 'auth.users', islem: 'degistir', alan: ['recovery_sent_at', 'recovery_token'], yol: 'giris', zaman: once(1) },
+    { id: 95, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'info', tablo: 'robot_hareket', islem: 'ekle', yol: 'dogrudan', zaman: once(1) },
+    { id: 96, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'info', tablo: 'constructor', islem: 'constructor', alan: ['x_y'], yol: 'diger', zaman: once(1) }] }, SIMDI);
   const th = duz(KI.izListeHtml(t2, SIMDI));
-  assert.ok(th.includes('gönderim kapıda durdu████ · uyarı · events kaydı #90↗') && th.includes('gönderim kapıda durdu████ · uyarı · events kaydı #91↗'), 'aktörsüz olay "sistem" diye uyduruldu: ' + th);
-  assert.ok(th.includes('mesaj kaydı değiştirildi · alan: gönderim zamanı, durum ve 2 alan dahaRecla sunucusu'), th);
+  assert.ok(th.includes('gönderim kapıda durdu████ bilinmiyor · uyarı · events kaydı #90↗') && th.includes('gönderim kapıda durdu████ bilinmiyor · uyarı · events kaydı #91↗'), 'aktörsüz olay "sistem" diye uyduruldu: ' + th);
+  assert.ok(th.includes('mesaj kaydı değiştirildi · alan: gönderim zamanı, durum ve 2 alan daha████ bilinmiyor · Recla sunucusu'), th);
   assert.ok(!/sent_at|yeni_sutun|constructor|x_y|function/.test(th), 'ham sütun/tablo adı ya da sözlük dışı ad basıldı: ' + th);
-  assert.ok(th.includes('kanal gönderim engeli') === false && th.includes('otomatik cevap kaydı tamamen boşaltıldıRecla akışı ya da yönetici (doğrudan bağlantı) · uyarı'), th);
-  assert.ok(th.includes('giriş hesabı değiştirildi · alan: giriş bağlantısı gönderim zamanı, giriş bağlantısıSupabase giriş sistemi · kaydedildi'), th);
-  assert.ok(th.includes('robot defteri satırı eklendiRecla akışı ya da yönetici (doğrudan bağlantı)'), th);
-  assert.ok(th.includes('████ ████ · 1 alantanınmayan bağlantı · kaydedildi · events kaydı #96↗'), th);
+  assert.ok(th.includes('kanal gönderim engeli') === false && th.includes('otomatik cevap kaydı tamamen boşaltıldı████ bilinmiyor · Recla akışı ya da yönetici (doğrudan bağlantı) · uyarı'), th);
+  assert.ok(th.includes('giriş hesabı değiştirildi · alan: giriş bağlantısı gönderim zamanı, giriş bağlantısı████ bilinmiyor · Supabase giriş sistemi · kaydedildi'), th);
+  assert.ok(th.includes('robot defteri satırı eklendi████ bilinmiyor · Recla akışı ya da yönetici (doğrudan bağlantı)'), th);
+  assert.ok(th.includes('████ ████ · 1 alan████ bilinmiyor · tanınmayan bağlantı · kaydedildi · events kaydı #96↗'), th);
   // Kırmızı: "sistem" uydurması geri gelirse yakalanır.
-  const uyd = MODUL.replace("(soz(AKTOR, e.aktor || e.actor) || G)", "(soz(AKTOR, e.aktor || e.actor) || 'sistem')");
+  const uyd = MODUL.replace("soz(AKTOR, e.aktor || e.actor) || BILINMIYOR", "soz(AKTOR, e.aktor || e.actor) || 'sistem'");
   assert.notEqual(uyd, MODUL);
   assert.ok(duz(yukle(uyd).izListeHtml(yukle(uyd).izSatirlari({ olaylar: [{ id: 90, tur: 'send.blocked', ciddiyet: 'warn', zaman: once(1) }] }, SIMDI), SIMDI)).includes('sistem'));
   // Göçlerin açtığı her tablonun Türkçe adı var (dışarıdaki iki tablo hariç); sözlükte fazlalık yok.
@@ -523,7 +524,7 @@ async function ayrintiDenetim(modul) {
     if (ad === 'rpc:app_robot_hareket_oku') return { data: { surum: 1, eslesme: false } };
     if (ad === 'rpc:kaynak_izi_oku') {
       const ay = cagri.length > 0 && cagri[cagri.length - 1][1] && cagri[cagri.length - 1][1].p_ayrinti === true;
-      return { data: { surum: 2, satirlar: ay ? [{ id: 9, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'debug', tablo: 'owners', islem: 'degistir', alan: ['last_active_at'], yol: 'api', zaman: once(1) }] : [],
+      return { data: { surum: 3, satirlar: ay ? [{ id: 9, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'debug', tablo: 'owners', islem: 'degistir', alan: ['last_active_at'], yol: 'api', zaman: once(1) }] : [],
         kapsam: { izli: 49, izsiz: 0, giris_izi: true, olay_tetigi: true }, ayrinti: { sayi_24sa: 3, son: once(1), listede: ay } } };
     }
     return { data: [] };
@@ -541,7 +542,7 @@ async function ayrintiDenetim(modul) {
   tikla({ target: { closest: (q) => (q === '[data-ki-ayrinti]' ? {} : null) }, preventDefault() {} });
   await bekle(40);
   if (cagri.length < 2 || cagri[cagri.length - 1][1].p_ayrinti !== true) ihlal.push('"listede göster" p_ayrinti:true ile okumadı: ' + JSON.stringify(cagri));
-  if (!duz(liste.innerHTML).includes('işletme bilgisi değiştirildi · alan: son etkinlik zamanıRecla sunucusu · ayrıntı kaydı')) ihlal.push('ayrıntı satırı listelenmedi: ' + duz(liste.innerHTML));
+  if (!duz(liste.innerHTML).includes('işletme bilgisi değiştirildi · alan: son etkinlik zamanı████ bilinmiyor · Recla sunucusu · ayrıntı kaydı')) ihlal.push('ayrıntı satırı listelenmedi: ' + duz(liste.innerHTML));
   if (!duz(coz.innerHTML).includes('listeden çıkar')) ihlal.push('düğme "listeden çıkar" olmadı');
   return ihlal;
 }
@@ -624,15 +625,18 @@ test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve g
     ayrinti: { sayi_24sa: 1234, son: once(1), listede: false } }, SIMDI));
   assert.ok(g.includes('Recla robotları: toplayıcı ~15-30 dk\'da bir yazar · 2 çalışıyor · son yazım 20 dk önce'), g);
   assert.ok(!g.includes('Silinen sohbetin izi kalmaz'));
-  assert.ok(g.includes(`İzlenen (ölçüldü): /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si · veritabanındaki 49 tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 106 yazım yeri, akışlar ve robot defteri dahil) · giriş hesabı değişiklikleri (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme). "Her hareket" iddiası bu liste 0 olana dek yok.`), g);
+  assert.ok(g.includes(`İzlenen (ölçüldü): /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si · veritabanındaki 49 tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 106 yazım yeri, akışlar ve robot defteri dahil) · giriş hesabı değişiklikleri (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme) · ${AKTOR_SINIRI}. "Her hareket" iddiası bu liste 0 olana dek yok.`), g);
   assert.ok(g.includes('Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaçları): son 24 saatte 1.234 · son 1 dk önce · listede göster'), g);
   // Ölçülen eksik kapsam yazılır: izlenmeyen tablo (adı yalnız gelirse), giriş tetiği ve yeni tablo tetiği yoksa.
   const e = duz(KI.cozunurlukHtml({ goc: true, kapsam: { izli: 49, izsiz: 1, giris_izi: false, olay_tetigi: false, izsiz_adlar: ['robot_canli_nabiz', 'x<b>'] } }, SIMDI));
-  assert.ok(e.includes('İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme) · giriş hesabı değişiklikleri (████ giriş sistemine tetik kurulamadı) · 1 tablo (robot_canli_nabiz) · bundan sonra açılacak tablolar (████ yeni tablo tetiği kurulamadı).'), e);
+  assert.ok(e.includes('İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme) · ' + AKTOR_SINIRI + ' · giriş hesabı değişiklikleri (████ giriş sistemine tetik kurulamadı) · 1 tablo (robot_canli_nabiz) · bundan sonra açılacak tablolar (████ yeni tablo tetiği kurulamadı).'), e);
   assert.ok(!e.includes('· giriş hesabı değişiklikleri (tablo') && !/x<b>|x&lt;b/.test(e), e);
   // Kapsam okunamazsa sayı uydurulmaz.
   const o = duz(KI.cozunurlukHtml({ goc: true, kapsam: { izli: 'çok' } }, SIMDI));
   assert.ok(o.includes('kapsam ölçümü ████ okunamadı') && !/\d+ tablonun/.test(o), o);
+  assert.ok(o.includes('okunamadı. İzlenmeyen: ' + AKTOR_SINIRI + '.'), 'kapsam okunamayınca aktör sınırı yazılmadı: ' + o);
+  // KİM'in üç değeri her durumda (göç uygulanmış · uygulanmamış · kapsam okunamamış) yazar.
+  for (const x of [h, g, e, o]) assert.ok(x.includes(KIM_ACIKLAMA), 'KİM açıklaması yok: ' + x.slice(0, 200));
   assert.ok(!/sayılmadı/.test(g) && !/sayılmadı/.test(h), 'sunucu yazımları hâlâ "sayılmadı" diyor (depoda sayıldı: 106)');
   assert.ok(g.includes('████ okunamadı: zaman çizelgesi · o kaynağın satırı listede yok'), 'Kaynak İzi okuma hatası yazılmadı');
   // Başlık (soğuk okur): "kayda düşen hareketler", "her hareket" iddiası YOK; iddia yalnız olumsuz kapsam cümlesinde geçer.
@@ -646,6 +650,268 @@ test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve g
   const km = iddiaMut.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   assert.ok([...km.matchAll(/her hareket/gi)].some((m) => !/^her hareket" iddiası/i.test(km.slice(m.index, m.index + 48))), 'başlık iddiası mutasyonu yakalanmadı');
 });
+// ── E3 AKTÖR (30 Eyl · denetçi 29 Eyl 23:58 hükmü incomplete, tek engel): sahibin sunucu üstünden başlattığı eylem izde "sen" ──
+// Yerel PG ölçümü (30 Eyl, head 186ecdd): sahibin "Onayla & gönder"i ile zamanlı işin izi birebir aynıydı (aktör system · approved_by
+// boş). Onarım üç yerde: göç 0090 §0b · §0c (aktör ölçülenden ya da bildirilenden, bilinmiyorsa boş) · claude-proxy (her yönetici
+// istemcisi yazanı bildirir, onay uçları approved_by yazar) · sayfa (KİM üç değer, yol KİM yerine geçmez, aktör sınırı yazılı).
+const AKTOR_SINIRI = 'kimin yaptığını bildirmeyen yazanın kimliği (akışlar · doğrudan bağlantı · yönetici işlemi · giriş sistemi · WhatsApp\'tan gelen komutun yaptığı yazımlar: "████ bilinmiyor" yazılır)';
+const KIM_ACIKLAMA = 'Kim: "sen" = oturumu doğrulanmış hesap sahibi (/app\'te kendi yazdığın kayıt ya da bastığın düğmeyle Recla sunucusunun yaptığı yazım) · '
+  + '"Recla" = Recla kendiliğinden (sunucusu, zamanlı işi, sohbette kendi seçtiği araç) · "████ bilinmiyor" = yazan kimin yaptığını bildirmedi. '
+  + 'Sunucu üstünden yapılan işlemde "sen", Recla sunucusunun oturumunu doğrulayıp bildirdiği kimliktir; veritabanı o kimliğin bu hesaba ait '
+  + 'olduğunu denetler. Sohbette verdiğin onayı Recla\'nın seçtiği araç uygular: o satırda "Recla" yazar.';
+const PROXY_AD = 'supabase/functions/claude-proxy/index.ts';
+const PROXY = oku(PROXY_AD);
+const KIM_KUMESI = ['sen', 'Recla', '████ bilinmiyor', 'müşteri adayı'];
+
+// İki senaryo, sayfada: aynı yazımlar (mesaj gönderildi · parti gönderildi), biri sahibin onayıyla, öteki zamanlı işle.
+function kimDenetim(ki) {
+  const ihlal = [];
+  const satirlar = (olaylar) => duz(ki.izListeHtml(ki.izSatirlari({ olaylar }, SIMDI), SIMDI));
+  const sahip = [
+    { id: 201, tur: 'sunucu.yazim', aktor: 'owner', ciddiyet: 'info', tablo: 'messages', islem: 'degistir', alan: ['sent_at', 'status'], yol: 'api', kim: 'service_role', uc: 'approve-batch', oturum: true, zaman: once(3) },
+    { id: 202, tur: 'is.durum', aktor: 'owner', ciddiyet: 'info', eski: 'awaiting_approval', yeni: 'sent', yol: 'api', kim: 'service_role', uc: 'approve-batch', oturum: true, zaman: once(3) }];
+  const zamanli = [
+    { id: 211, tur: 'sunucu.yazim', aktor: 'cron', ciddiyet: 'info', tablo: 'messages', islem: 'degistir', alan: ['sent_at', 'status'], yol: 'api', kim: 'service_role', uc: 'scheduled/queued-retry', zaman: once(2) },
+    { id: 212, tur: 'is.durum', aktor: 'cron', ciddiyet: 'info', eski: 'awaiting_approval', yeni: 'sent', yol: 'api', kim: 'service_role', uc: 'scheduled/queued-retry', zaman: once(2) }];
+  const hs = satirlar(sahip), hz = satirlar(zamanli);
+  if (!hs.includes('iş durumu: onay bekliyor → gönderildisen · &quot;Onayla &amp; gönder&quot; düğmesi · kaydedildi · events kaydı #202↗')) ihlal.push('sahibin onayı "sen" görünmüyor: ' + hs);
+  if (!hs.includes('mesaj kaydı değiştirildi · alan: gönderim zamanı, durumsen · &quot;Onayla &amp; gönder&quot; düğmesi · kaydedildi · events kaydı #201↗')) ihlal.push('sahibin gönderimi "sen" görünmüyor: ' + hs);
+  if (!hz.includes('iş durumu: onay bekliyor → gönderildiRecla · zamanlı yeniden deneme · kaydedildi · events kaydı #212↗')) ihlal.push('zamanlı iş "Recla" görünmüyor: ' + hz);
+  if (hs.replace(/#\d+/g, '#') === hz.replace(/#\d+/g, '#')) ihlal.push('iki senaryo sayfada aynı görünüyor');
+  // Onay satırı: onaylayan alanı Türkçe adıyla (tarayıcı ölçümü 30 Eyl: sözlükte yoktu, "ve 1 alan daha" yazıyordu).
+  const onay = satirlar([{ id: 203, tur: 'sunucu.yazim', aktor: 'owner', ciddiyet: 'info', tablo: 'batches', islem: 'degistir', alan: ['approved_at', 'approved_by'], yol: 'api', uc: 'approve-batch', oturum: true, zaman: once(3) }]);
+  if (!onay.includes('mesaj partisi değiştirildi · alan: onay zamanı, onaylayansen · &quot;Onayla &amp; gönder&quot; düğmesi')) ihlal.push('onaylayan alanı adıyla basılmadı: ' + onay);
+  if ((hs.match(/sen · /g) || []).length !== 2 || /sen · /.test(hz)) ihlal.push('"sen" sayısı: sahip ' + (hs.match(/sen · /g) || []).length + ' · zamanlı ' + (hz.match(/sen · /g) || []).length);
+  // Öteki dayanaklar: onay alanı kanıtı · sohbet aracı (model, sahibin oturumunda) · sunucunun kendi kararı · yönetici · bilinmeyen.
+  const otOlay = [
+    { id: 221, tur: 'is.durum', aktor: 'owner', ciddiyet: 'info', eski: 'awaiting_approval', yeni: 'approved', yol: 'api', kim: 'service_role', kanit: 'onay_alani', zaman: once(1) },
+    { id: 222, tur: 'is.durum', aktor: 'model', ciddiyet: 'info', eski: 'awaiting_approval', yeni: 'approved', yol: 'api', uc: 'chat/arac', oturum: true, zaman: once(1) },
+    { id: 223, tur: 'is.durum', aktor: 'engine', ciddiyet: 'info', eski: 'awaiting_approval', yeni: 'cancelled', yol: 'api', uc: 'approve-batch', oturum: true, zaman: once(1) },
+    { id: 224, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'info', tablo: 'owners', islem: 'degistir', alan: ['plan'], yol: 'api', uc: 'admin/upgrade-requests', zaman: once(1) },
+    { id: 225, tur: 'is.durum', aktor: null, ciddiyet: 'info', eski: 'approved', yeni: 'sent', yol: 'dogrudan', kim: 'postgres', zaman: once(1) },
+    { id: 226, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'info', tablo: 'batches', islem: 'ekle', yol: 'api', uc: 'inbound/wa-sahip', zaman: once(1) },
+    { id: 227, tur: 'is.durum', aktor: 'engine', ciddiyet: 'info', eski: 'approved', yeni: 'sending', yol: 'dogrudan', uc: 'n8n/<b>batch</b>', zaman: once(1) },
+    { id: 228, tur: 'message.sent', aktor: 'system', ciddiyet: 'info', zaman: once(1) },
+    { id: 229, tur: 'lead.optout', aktor: 'lead', ciddiyet: 'info', zaman: once(1) },
+    { id: 230, tur: 'is.durum', aktor: 'system', ciddiyet: 'info', eski: 'draft', yeni: 'sent', kanit: 'uydurma', oturum: 'evet', uc: 17, zaman: once(1) },
+    { id: 231, tur: 'lead.unsubscribed', aktor: 'system', ciddiyet: 'info', zaman: once(1) },
+    { id: 232, tur: 'bekci.geriye_donuk', aktor: 'cron', ciddiyet: 'info', zaman: once(1) }];
+  const ot = satirlar(otOlay);
+  const bekle_ = [
+    ['iş durumu: onay bekliyor → onaylandısen · Recla sunucusu · onaylayan alanından · kaydedildi · events kaydı #221↗', 'onay alanı kanıtı'],
+    ['iş durumu: onay bekliyor → onaylandıRecla · sohbette Recla&#39;nın seçtiği araç (senin oturumunda) · kaydedildi · events kaydı #222↗', 'sohbet aracı'],
+    ['iş durumu: onay bekliyor → iptalRecla · &quot;Onayla &amp; gönder&quot; düğmesi (senin oturumunda) · kaydedildi · events kaydı #223↗', 'sunucunun kendi kararı'],
+    ['işletme bilgisi değiştirildi · alan: plan████ bilinmiyor · yönetici işlemi · kaydedildi · events kaydı #224↗', 'yönetici işlemi'],
+    ['iş durumu: onaylandı → gönderildi████ bilinmiyor · Recla akışı ya da yönetici (doğrudan bağlantı) · kaydedildi · events kaydı #225↗', 'akış (bildirimsiz)'],
+    ['mesaj partisi eklendi████ bilinmiyor · WhatsApp&#39;tan gelen komut (oturum doğrulanmadı) · kaydedildi · events kaydı #226↗', 'WhatsApp komutu'],
+    ['iş durumu: onaylandı → gönderiliyorRecla · ████ · kaydedildi · events kaydı #227↗', 'sözlük dışı uç adı'],
+    ['mesaj gönderildi████ bilinmiyor · kaydedildi · events kaydı #228↗', 'akışın genel system etiketi'],
+    ['ret alındımüşteri adayı · kaydedildi · events kaydı #229↗', 'müşteri adayı'],
+    ['iş durumu: taslak → gönderildi████ bilinmiyor · kaydedildi · events kaydı #230↗', 'sözlük dışı kanıt · oturum · uç yok sayılır'],
+    ['abonelikten çıkış alındı████ bilinmiyor · kaydedildi · events kaydı #231↗', 'akışın genel system etiketi (abonelikten çıkış Recla değil)'],
+    ['teslim bekçisi geriye dönük tarama yaptıRecla · kaydedildi · events kaydı #232↗', 'zamanlı akış (cron)']];
+  for (const [metin, ad] of bekle_) if (!ot.includes(metin)) ihlal.push(ad + ': ' + ot);
+  // Ham HTML'de (etiketler dahil) ham uç adı, rol ya da sözlük dışı değer yok. Sayfanın kendi <b> etiketi sayılmaz: kaçışlı hâl aranır.
+  if (/n8n\/|batch|&lt;b&gt;|uydurma|evet|postgres|service_role/.test(ot + ki.izListeHtml(ki.izSatirlari({ olaylar: [...otOlay, ...sahip, ...zamanli] }, SIMDI), SIMDI))) ihlal.push('ham uç adı, rol ya da sözlük dışı değer basıldı');
+  // KİM sütunu kapalı küme: olay satırlarında yalnız dört değer (üçü + müşteri adayı); "sistem" ve yol adı KİM olamaz.
+  const kimler = ki.izSatirlari({ olaylar: [...sahip, ...zamanli,
+    { id: 240, tur: 'sunucu.yazim', aktor: null, ciddiyet: 'info', tablo: 'leads', islem: 'ekle', yol: 'api', zaman: once(1) },
+    { id: 241, tur: 'is.durum', aktor: 'cron', ciddiyet: 'info', yeni: 'sent', zaman: once(1) },
+    { id: 242, tur: 'is.durum', aktor: 'system', ciddiyet: 'info', yeni: 'sent', zaman: once(1) },
+    { id: 243, tur: 'lead.optout', aktor: 'lead', ciddiyet: 'info', zaman: once(1) },
+    { id: 244, tur: 'is.durum', aktor: '<i>x</i>', ciddiyet: 'info', yeni: 'sent', zaman: once(1) }] }, SIMDI).map((x) => x.kim);
+  const disari = [...new Set(kimler.filter((k) => !KIM_KUMESI.includes(k)))];
+  if (disari.length) ihlal.push('KİM kümesi dışı değer: ' + disari.join(' | '));
+  if (!['sen', 'Recla', '████ bilinmiyor'].every((k) => kimler.includes(k))) ihlal.push('üç değerden biri hiç görünmedi: ' + [...new Set(kimler)].join(' | '));
+  return ihlal;
+}
+
+// Recla sunucusunun bildirdiği uç adları, koddan: yoneticiIstemci("…" ya da `…`, aktör, kimlik) + getOwnerAndLead(…, "…").
+function ucBildirimleri(kaynak) {
+  const out = [];
+  for (const m of kaynak.matchAll(/yoneticiIstemci\(\s*(?:"([^"\n]+)"|`([^`\n]+)`)\s*,\s*(?:"(owner|model|cron|engine)"|(null))\s*(?:,\s*([A-Za-z_.]+))?\s*\)/g))
+    out.push({ uc: m[1] || m[2], aktor: m[3] || null, uid: m[5] || null, yer: m.index });
+  return out;
+}
+const GELEN_KANAL = ['whatsapp', 'wa', '360dialog', 'instagram', 'ig', 'email', 'manual'];
+function ucAdlari(kaynak) {
+  const adlar = new Set();
+  for (const b of ucBildirimleri(kaynak)) {
+    if (b.uc === 'inbound/${channelKind}') GELEN_KANAL.forEach((k) => adlar.add('inbound/' + k));
+    else if (b.uc.startsWith('admin/${')) adlar.add('admin/upgrade-requests');
+    else adlar.add(b.uc);
+  }
+  for (const m of kaynak.matchAll(/getOwnerAndLead\(authHeader, lead_id, "([a-z0-9/_-]+)"\)/g)) adlar.add(m[1]);
+  return [...adlar].sort();
+}
+// Sunucu kodu denetimi (metin üstünden; Deno yerelde yok): ihlal listesi döner, kırmızı örnekler aynı işlevle sınanır.
+function proxyDenetim(kaynak) {
+  const ihlal = [];
+  const satirNo = (i) => kaynak.slice(0, i).split('\n').length;
+  const yorumsuz = (x) => x.replace(/\/\/[^\n]*/g, '');          // denetim koda bakar, açıklama satırına değil
+  // 1 · Bildirimsiz yönetici istemcisi yok: HER createClient çağrısı (anahtar adı ne olursa olsun) yardımcı ya da kullanıcı jetonuyla
+  // kimlik doğrulayan istemci olmalı; Deno.env.get(...) ile doğrudan kurulan istemci de yakalanır (sınayıcı 30 Eyl notu).
+  for (const m of kaynak.matchAll(/createClient\(([^\n]*)/g)) {
+    const devam = m[1] + kaynak.slice(m.index + m[0].length, m.index + m[0].length + 90);
+    const yardimci = /^SUPABASE_URL, SERVICE_KEY, \{ global: \{ headers: izBasliklari\(uc, aktor, uid\) \} \}\);/.test(m[1]);
+    const kimlikDogrulayan = /^SUPABASE_URL, SERVICE_KEY, \{\s*global: \{ headers: \{ Authorization: `Bearer \$\{token\}` \} \},/.test(devam);
+    if (!yardimci && !kimlikDogrulayan) ihlal.push('bildirimsiz yönetici istemcisi · satır ' + satirNo(m.index));
+  }
+  const b = ucBildirimleri(kaynak);
+  const degisken = [...kaynak.matchAll(/yoneticiIstemci\(uc, "owner", user\.id\)/g)].length;
+  if (b.length + degisken < 26) ihlal.push('bildiren yönetici istemcisi ' + (b.length + degisken) + ' (beklenen en az 26)');
+  // 2 · 'owner' yalnız oturumu doğrulanmış kimlikle: kimlik user.id ve çağrıdan ÖNCE aynı işlevde auth.getUser(token) var.
+  for (const x of b.filter((y) => y.aktor === 'owner')) {
+    if (x.uid !== 'user.id') ihlal.push('owner bildirimi kimliksiz · ' + x.uc);
+    const once_ = kaynak.slice(Math.max(0, x.yer - 700), x.yer);
+    if (!/auth\.getUser\(token\);\s*\n\s*if \((?:userErr|uerr) \|\| !user\) (?:return err|throw new Error)\(/.test(once_)) ihlal.push('owner bildirimi kimlik doğrulamadan önce · ' + x.uc);
+  }
+  // 3 · Zamanlı işler cron bildirir, kimlik taşımaz; her zamanlı uçta bildirim var.
+  const zamanliUc = [...kaynak.matchAll(/if \(path === "scheduled" && segments\[1\] === "([a-z-]+)"\)/g)].map((m) => 'scheduled/' + m[1]);
+  for (const u of zamanliUc) if (!b.some((x) => x.uc === u && x.aktor === 'cron' && !x.uid)) ihlal.push('zamanlı uç cron bildirmiyor · ' + u);
+  for (const x of b.filter((y) => y.aktor === 'cron')) if (!x.uc.startsWith('scheduled/') || x.uid) ihlal.push('cron bildirimi zamanlı uç dışında ya da kimlikli · ' + x.uc);
+  if (zamanliUc.length < 5) ihlal.push('zamanlı uç sayısı ' + zamanliUc.length);
+  // 4 · Sahibin uçları: her "owner/…" yolunda (kimlik doğrulayıp veritabanına dokunan) bildirim o ucun adıyla.
+  for (const m of kaynak.matchAll(/if \(path === "owner" && segments\[1\] === "([a-z-]+)"\) \{/g)) {
+    const govde = kaynak.slice(m.index, m.index + 1400);
+    if (/yoneticiIstemci\(|admin\./.test(govde.split('if (path === ')[1] || '') && !new RegExp('yoneticiIstemci\\("owner/' + m[1] + '", "owner", user\\.id\\)').test(govde))
+      ihlal.push('sahip ucu kendi adıyla bildirmiyor · owner/' + m[1]);
+  }
+  // 5 · approved_by: "Onayla & gönder" (gerçek yol + test modu yolu) ve elle gönderim oturum sahibinin kimliğini yazar.
+  const onayla = kaynak.slice(kaynak.indexOf('async function handleApproveBatch('), kaynak.indexOf('Deno.serve('));
+  if (!/const admin = yoneticiIstemci\("approve-batch", "owner", user\.id\);/.test(onayla)) ihlal.push('approve-batch sahibi bildirmiyor');
+  if (!/status: "sent",\s*approved_at: new Date\(\)\.toISOString\(\),\s*\.\.\.onayAlani\(user\.id\),/.test(onayla)) ihlal.push('approve-batch test modu yolu approved_by yazmıyor');
+  if (!/dispatchBatchById\(admin, owner, batch, n8nBase, user\.id\)/.test(onayla)) ihlal.push('approve-batch gerçek yol onaylayanı vermiyor');
+  if (!/await kendiKarari\.from\("batches"\)\.update\(\{\s*status: "cancelled",/.test(onayla) || !/const kendiKarari = yoneticiIstemci\("approve-batch", "engine", user\.id\);/.test(onayla))
+    ihlal.push('boş partinin iptali sahibin kararı gibi yazılıyor (sunucunun kendi kararı)');
+  const gonder = kaynak.slice(kaynak.indexOf('async function dispatchBatchById('), kaynak.indexOf('// ─── Inbound webhook'));
+  if (!/onaylayan: string \| null = null\) \{\s*await admin\.from\("batches"\)\s*\.update\(\{ status: "approved", approved_at: new Date\(\)\.toISOString\(\), \.\.\.onayAlani\(onaylayan\) \}\)/.test(gonder))
+    ihlal.push('dispatchBatchById approved_by yazmıyor');
+  const elle = kaynak.slice(kaynak.indexOf('segments[1] === "manual-send"'), kaynak.indexOf('segments[1] === "wa-link-code"'));
+  if (!/status: "approved",\s*approved_at: new Date\(\)\.toISOString\(\),\s*\.\.\.onayAlani\(user\.id\),/.test(elle)) ihlal.push('elle gönderim approved_by yazmıyor');
+  // 6 · SINIR: oturumu doğrulanmayan yollar approved_by YAZMAZ, sahip BİLDİRMEZ (sohbet aracı · WhatsApp komutu · gelen mesaj).
+  const arac = yorumsuz(kaynak.slice(kaynak.indexOf('case "recla_approve_batch": {'), kaynak.indexOf('case "recla_get_pending": {')));
+  if (!arac || /approved_by|onayAlani\(/.test(arac)) ihlal.push('sohbet aracı approved_by yazıyor (onayı model uygular; oturum sahibinin onayı ölçülmüyor)');
+  if (!/executeReclaTool\(name, input, \{ admin: aracIstemci, owner, n8nBase, lookupCounters \}\)/.test(kaynak)
+      || !/const aracIstemci = yoneticiIstemci\("chat\/arac", "model", user\.id\);/.test(kaynak)) ihlal.push('sohbet aracı model olarak bildirmiyor');
+  const gelen = yorumsuz(kaynak.slice(kaynak.indexOf('async function handleInbound('), kaynak.indexOf('async function handleAdmin(')));
+  if (/approved_by|onayAlani\(|"owner", /.test(gelen)) ihlal.push('gelen mesaj ucu sahip bildiriyor ya da approved_by yazıyor (oturum doğrulanmıyor)');
+  if (!/if \(channelType === "whatsapp"\) \{\s*const admin = yoneticiIstemci\("inbound\/wa-sahip", null\);/.test(gelen)) ihlal.push('WhatsApp sahip dalı aktörsüz bildirmiyor');
+  for (const m of kaynak.matchAll(/onayAlani\(([^)]*)\)/g)) if (!['uid?: string | null', 'onaylayan', 'user.id'].includes(m[1])) ihlal.push('approved_by doğrulanmamış kimlikten · ' + m[1]);
+  // 7 · service_role anahtarı başlığa, cevaba, ize çıkmaz: anahtar yalnız tanımında ve createClient'ın ikinci argümanında geçer.
+  const anahtar = [...kaynak.matchAll(/\bSERVICE_KEY\b/g)].map((m) => kaynak.slice(Math.max(0, m.index - 28), m.index + 11));
+  const disAnahtar = anahtar.filter((x) => !/const SERVICE_KEY|createClient\(SUPABASE_URL, SERVICE_KEY/.test(x));
+  if (disAnahtar.length) ihlal.push('service_role anahtarı istemci dışında kullanılıyor: ' + disAnahtar.join(' | '));
+  return ihlal;
+}
+// Başlık yardımcıları koddan alınır, tipleri silinir, gerçek girdilerle koşturulur.
+function yardimcilar(kaynak = PROXY) {
+  const bas = kaynak.indexOf('type IzAktor ='), son = kaynak.indexOf('\n}\n', kaynak.indexOf('function onayAlani(')) + 3;
+  assert.ok(bas > 0 && son > bas, 'yardımcılar bulunamadı');
+  const js = stripTypeScriptTypes(kaynak.slice(bas, son), { mode: 'strip' });
+  const cagri = [];
+  const f = new Function('createClient', 'SUPABASE_URL', 'SERVICE_KEY', js + '\nreturn { izBasliklari, yoneticiIstemci, onayAlani };');
+  return { ...f((...a) => { cagri.push(a); return { a }; }, 'https://ornek.supabase.co', 'GIZLI-SERVIS-ANAHTARI'), cagri };
+}
+
+test('E3 AKTÖR · sayfa: KİM üç değeri ayırır (sen · Recla · ████ bilinmiyor) · iki senaryo farklı görünür · yol KİM yerine geçmez', () => {
+  assert.deepEqual(kimDenetim(KI), []);
+  // Kırmızı 1 · bugünkü sayfa (186ecdd): sunucu yazımında KİM yoldan → sahibin onayı "Recla sunucusu" görünür.
+  const eskiKim = MODUL.replace("out.push({ t: zaman, kim: olayKim(e), nereden: olayNereden(e, tur), ne: olayNe(e, tur),",
+    "out.push({ t: zaman, kim: tur === 'sunucu.yazim' ? (soz(YOL, e.yol) || G) : olayKim(e), ne: olayNe(e, tur),");
+  assert.notEqual(eskiKim, MODUL);
+  assert.ok(kimDenetim(yukle(eskiKim)).some((x) => /sahibin gönderimi "sen" görünmüyor|KİM kümesi dışı/.test(x)), 'yoldan KİM mutasyonu yakalanmadı');
+  // Kırmızı 2 · "sistem" etiketi geri gelirse.
+  const sistem = MODUL.replace("cron: 'Recla', lead:", "cron: 'sistem', system: 'sistem', lead:");
+  assert.notEqual(sistem, MODUL);
+  assert.ok(kimDenetim(yukle(sistem)).some((x) => /zamanlı iş "Recla" görünmüyor/.test(x)) && kimDenetim(yukle(sistem)).some((x) => /KİM kümesi dışı değer: sistem/.test(x)), '"sistem" etiketi yakalanmadı');
+  // Kırmızı 3 · bilinmeyen yazan "Recla" diye uydurulursa.
+  const uydur = MODUL.replace("var BILINMIYOR = G + ' bilinmiyor';", "var BILINMIYOR = 'Recla';");
+  assert.notEqual(uydur, MODUL);
+  assert.ok(kimDenetim(yukle(uydur)).length, 'bilinmeyen → Recla uydurması yakalanmadı');
+  // Kırmızı 4 · NEREDEN basılmazsa uç adı kaybolur.
+  const yersiz = MODUL.replace("(s.nereden ? ' · ' + esc(s.nereden) : '')", "''");
+  assert.notEqual(yersiz, MODUL);
+  assert.ok(kimDenetim(yukle(yersiz)).length, 'NEREDEN mutasyonu yakalanmadı');
+  // Kırmızı 7 · genel 'system' etiketi yine "Recla" sayılırsa (sınayıcı 30 Eyl engeli: abonelikten çıkış "Recla" görünüyordu).
+  const sistemRecla = MODUL.replace("cron: 'Recla', lead:", "cron: 'Recla', system: 'Recla', lead:");
+  assert.notEqual(sistemRecla, MODUL);
+  assert.ok(kimDenetim(yukle(sistemRecla)).some((x) => /akışın genel system etiketi/.test(x)), "'system' → Recla mutasyonu yakalanmadı");
+  // Kırmızı 6 · onaylayan alanı sözlükten düşerse.
+  const onaysiz = MODUL.replace(" approved_by: 'onaylayan',", '');
+  assert.notEqual(onaysiz, MODUL);
+  assert.ok(kimDenetim(yukle(onaysiz)).some((x) => /onaylayan alanı/.test(x)), 'onaylayan alanı mutasyonu yakalanmadı');
+  // Kırmızı 5 · sözlük dışı uç adı ham basılırsa.
+  const hamUc = MODUL.replace("    return G;                                                  // bildirilmiş ama sözlükte olmayan uç: ad basılmaz", '    return uc;');
+  assert.notEqual(hamUc, MODUL);
+  assert.ok(kimDenetim(yukle(hamUc)).some((x) => /sözlük dışı uç adı|ham uç adı/.test(x)), 'ham uç adı mutasyonu yakalanmadı');
+  // Açıklama ve sınır metni: Türkçe, em dash yok, iç unvan yok, "ücretsiz" yok, "sistem" etiketi yok.
+  const metin = duz(KI.cozunurlukHtml({ goc: true, kapsam: { izli: 49, izsiz: 0, giris_izi: true, olay_tetigi: true } }, SIMDI));
+  assert.ok(metin.includes(KIM_ACIKLAMA) && metin.includes(AKTOR_SINIRI), metin);
+  const yeniMetin = KIM_ACIKLAMA + ' ' + AKTOR_SINIRI + ' ' + (MODUL.match(/var UC = \{([\s\S]*?)\};/) || [])[1];
+  assert.ok(!/—|ücretsiz|ucretsiz|bedava|orkestra|savaş lordu|First Systemized|şef|conductor|warlord/i.test(yeniMetin), 'yasak sözcük ya da em dash');
+  assert.ok(!/['"]sistem['"]/.test(MODUL.match(/var AKTOR = \{[^}]*\}/)[0]), 'AKTOR sözlüğünde "sistem" etiketi');
+  assert.ok(!/system:/.test(MODUL.match(/var AKTOR = \{[^}]*\}/)[0]), 'AKTOR sözlüğünde system anahtarı: genel etiket kimin yaptığını söylemez');
+});
+
+test('E3 AKTÖR · sunucu kodu: her yönetici istemcisi yazanı bildirir · sahip yalnız doğrulanmış oturumla · onay uçları approved_by yazar · anahtar dışarı çıkmaz', () => {
+  assert.deepEqual(proxyDenetim(PROXY), []);
+  const b = ucBildirimleri(PROXY);
+  assert.deepEqual(b.filter((x) => x.aktor === null).map((x) => x.uc).sort(), ['admin/${sub[0] ?? ""}', 'inbound/wa-sahip'], 'aktörsüz bildirim yalnız yönetici ve WhatsApp sahip dalında');
+  assert.deepEqual(b.filter((x) => x.aktor === 'engine').map((x) => x.uc).sort(), ['approve-batch', 'inbound/${channelKind}', 'stripe-webhook']);
+  assert.deepEqual(b.filter((x) => x.aktor === 'model').map((x) => x.uc), ['chat/arac']);
+  // Sayfa sözlüğü: sunucunun bildirdiği her ucun Türkçe adı var (yoksa ekranda ████ görünür).
+  const sozluk = MODUL.match(/var UC = \{([\s\S]*?)\};/)[1];
+  const adli = new Set([...sozluk.matchAll(/(?:^|[\s,{])'?([a-z0-9/_-]+)'?\s*:\s*'/g)].map((m) => m[1]));
+  const adsiz = ucAdlari(PROXY).filter((u) => !adli.has(u) && !u.startsWith('admin/'));
+  assert.deepEqual(adsiz, [], 'sayfada adı olmayan uç');
+  assert.ok(ucAdlari(PROXY).length >= 30, 'uç sayısı ' + ucAdlari(PROXY).length);
+  // Kırmızı örnekler: her gerileme kendi ihlalini üretir.
+  const kirmizi = [
+    ['bildirimsiz istemci geri gelir', (k) => k.replace('const admin = yoneticiIstemci("scheduled/followup-scan", "cron");', 'const admin = createClient(SUPABASE_URL, SERVICE_KEY);'), /bildirimsiz yönetici istemcisi|zamanlı uç cron bildirmiyor/],
+    ['approve-batch onaylayanı yazmaz', (k) => k.replace('dispatchBatchById(admin, owner, batch, n8nBase, user.id)', 'dispatchBatchById(admin, owner, batch, n8nBase)'), /gerçek yol onaylayanı vermiyor/],
+    ['test modu yolu approved_by yazmaz', (k) => k.replace('        approved_at: new Date().toISOString(),\n        ...onayAlani(user.id),\n      }).eq("id", batch.id);\n      sandboxResults', '      }).eq("id", batch.id);\n      sandboxResults'), /test modu yolu approved_by yazmıyor/],
+    ['elle gönderim approved_by yazmaz', (k) => k.replace('        approved_at: new Date().toISOString(),\n        ...onayAlani(user.id),\n      }).eq("id", batch.id);\n\n      if (dispatchResult', '        approved_at: new Date().toISOString(),\n      }).eq("id", batch.id);\n\n      if (dispatchResult'), /elle gönderim approved_by yazmıyor/],
+    ['zamanlı iş sahip diye bildirir', (k) => k.replace('yoneticiIstemci("scheduled/queued-retry", "cron")', 'yoneticiIstemci("scheduled/queued-retry", "owner")'), /owner bildirimi kimliksiz|zamanlı uç cron bildirmiyor/],
+    ['sahip kimlik doğrulanmadan bildirilir', (k) => k.replace('  const { data: { user }, error: userErr } = await userClient.auth.getUser(token);\n  if (userErr || !user) return err("invalid auth", 401);\n  // İz bildirimi (göç 0090 §0c): onay ve gönderim', '  const user = { id: body?.user_id };\n  // İz bildirimi (göç 0090 §0c): onay ve gönderim'), /owner bildirimi kimlik doğrulamadan önce · approve-batch/],
+    ['sohbet aracı approved_by yazar', (k) => k.replace('          .update({ status: "approved", approved_at: new Date().toISOString() })\n          .eq("id", input.batch_id)', '          .update({ status: "approved", approved_at: new Date().toISOString(), approved_by: ctx.owner.auth_user_id })\n          .eq("id", input.batch_id)'), /sohbet aracı approved_by yazıyor/],
+    ['sohbet aracı sahip diye bildirir', (k) => k.replace('{ admin: aracIstemci, owner, n8nBase, lookupCounters }', '{ admin, owner, n8nBase, lookupCounters }'), /sohbet aracı model olarak bildirmiyor/],
+    ['boş partinin iptali sahibe yazılır', (k) => k.replace('await kendiKarari.from("batches").update({', 'await admin.from("batches").update({'), /boş partinin iptali/],
+    ['WhatsApp komutu sahip diye bildirir', (k) => k.replace('const admin = yoneticiIstemci("inbound/wa-sahip", null);', 'const admin = yoneticiIstemci("inbound/wa-sahip", "owner", ownerByWa.auth_user_id);'), /gelen mesaj ucu sahip bildiriyor|WhatsApp sahip dalı/],
+    ['anahtarla doğrudan istemci (SERVICE_KEY adı geçmeden)', (k) => k.replace('const admin = yoneticiIstemci("scheduled/gmail-poll", "cron");', 'const admin = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);'), /bildirimsiz yönetici istemcisi/],
+    ['anahtar başlığa yazılır', (k) => k.replace('  if (aktor) h["x-recla-aktor"] = aktor;', '  if (aktor) h["x-recla-aktor"] = aktor;\n  h["x-recla-anahtar"] = SERVICE_KEY;'), /service_role anahtarı istemci dışında/],
+  ];
+  for (const [ad, mut, beklenen] of kirmizi) {
+    const k = mut(PROXY);
+    assert.notEqual(k, PROXY, 'kırmızı örnek uygulanamadı (sunucu kodu değişmiş): ' + ad);
+    const ih = proxyDenetim(k);
+    assert.ok(ih.some((x) => beklenen.test(x)), `${ad}: yakalanmadı (${ih.join(' | ') || 'ihlal 0'})`);
+  }
+});
+
+test('E3 AKTÖR · başlık yardımcıları: yalnız üç başlık · biçimsiz uç ve kimlik yazılmaz · anahtar başlıkta yok · approved_by yalnız geçerli kimlikle', () => {
+  const y = yardimcilar();
+  const A = '00000000-0000-4000-8000-00000000000a';
+  assert.deepEqual(y.izBasliklari('approve-batch', 'owner', A), { 'x-recla-uc': 'approve-batch', 'x-recla-aktor': 'owner', 'x-recla-uid': A });
+  assert.deepEqual(y.izBasliklari('scheduled/followup-scan', 'cron'), { 'x-recla-uc': 'scheduled/followup-scan', 'x-recla-aktor': 'cron' });
+  assert.deepEqual(y.izBasliklari('inbound/wa-sahip', null), { 'x-recla-uc': 'inbound/wa-sahip' });
+  assert.deepEqual(y.izBasliklari('inbound/Bozuk Kanal\r\nx-enjekte: 1', 'engine', 'uuid-degil'), { 'x-recla-aktor': 'engine' }, 'biçimsiz uç adı ya da kimlik başlığa yazıldı');
+  assert.deepEqual(y.izBasliklari('admin/', null, null), { 'x-recla-uc': 'admin/' });
+  assert.deepEqual(y.onayAlani(A), { approved_by: A });
+  assert.deepEqual([y.onayAlani(null), y.onayAlani(undefined), y.onayAlani(''), y.onayAlani('uuid-degil'), y.onayAlani(A + "'; drop")], [{}, {}, {}, {}, {}]);
+  y.yoneticiIstemci('approve-batch', 'owner', A);
+  assert.equal(y.cagri.length, 1);
+  assert.deepEqual(y.cagri[0], ['https://ornek.supabase.co', 'GIZLI-SERVIS-ANAHTARI', { global: { headers: { 'x-recla-uc': 'approve-batch', 'x-recla-aktor': 'owner', 'x-recla-uid': A } } }]);
+  assert.ok(!JSON.stringify(y.cagri[0][2]).includes('GIZLI-SERVIS-ANAHTARI'), 'service_role anahtarı başlıkta');
+  // Başlık adları göçün okuduğu adlarla aynı (iki taraf tek sözleşme).
+  for (const ad of ['x-recla-uc', 'x-recla-aktor', 'x-recla-uid']) assert.ok(GOC.includes("lower(b.k) = '" + ad + "'"), 'göç ' + ad + ' başlığını okumuyor');
+  assert.ok(GOC.includes("if v_bil not in ('owner', 'model', 'cron', 'engine') then v_bil := null; end if;") && PROXY.includes('type IzAktor = "owner" | "model" | "cron" | "engine";'), 'aktör kümesi iki tarafta aynı değil');
+  assert.ok(GOC.includes("if v_uc !~ '^[a-z0-9][a-z0-9/_-]{0,47}$' then v_uc := null; end if;") && PROXY.includes('const IZ_UC_BICIM = /^[a-z0-9][a-z0-9/_-]{0,47}$/;'), 'uç adı biçimi iki tarafta aynı değil');
+  // Kırmızı: biçim denetimi kalkarsa başlığa satır sonu girer.
+  const gevsek = yardimcilar(PROXY.replace('  if (IZ_UC_BICIM.test(uc)) h["x-recla-uc"] = uc;', '  h["x-recla-uc"] = uc;'));
+  assert.ok('x-recla-uc' in gevsek.izBasliklari('a\r\nb', null), 'biçim denetimi mutasyonu yakalanmadı');
+});
+
 // ── E3 · kapsam: depodaki HER yazım (claude-proxy · n8n-workflows · n8n-workflows/_eski · n8n/workflows: SQL + REST + çağrılan
 // işlev gövdeleri, iç içe · wa-worker · /app) göçlerin açtığı bir tabloya gider; 0090 §8 tetiği public'teki HER tabloya kurar.
 // Dışarıda yalnız iki tablo, adıyla: events (denetim günlüğünün kendisi; yazıcısı log_event, ekle-yalnız, boşaltma yasak) ·
@@ -874,7 +1140,7 @@ insert into _sonuc select 'T31', (j->'sayac'->'birim'->>'eylem')::bigint = 1234 
   and (j->'anlik'->>'kosan_toplam')::int = 7 and j->'anlik'->'kosan' = '{"alt_ajan":2,"surec":5}'::jsonb and j->'anlik'->'olculemedi' = '["sekme"]'::jsonb and (j->'anlik'->'son60'->>'cagri')::int = 7
   and (select array_agg(k order by k) from jsonb_object_keys(j->'sayac') k) = array['birim','olcum_zamani'] and (select array_agg(k order by k) from jsonb_object_keys(j->'anlik') k) = array['kosan','kosan_toplam','olculemedi','olcum_zamani','son60'], left(coalesce(j->'sayac', 'null')::text || ' ' || coalesce(j->'anlik', 'null')::text, 160) from _ra;
 insert into _sonuc select 'T32', (j->>'eslesme')::boolean and not (j ? 'sayac') and not (j ? 'anlik'), left(j::text, 160) from _rc;
-insert into _sonuc select 'T34', (select count(*) from events where type = 'ayar.robot_defteri' and owner_id = '10000000-0000-0000-0000-00000000000a' and actor = 'system' and payload = '{"islem":"ekle","sahip":"recla"}'::jsonb) = 1
+insert into _sonuc select 'T34', (select count(*) from events where type = 'ayar.robot_defteri' and owner_id = '10000000-0000-0000-0000-00000000000a' and actor is null and payload = '{"islem":"ekle","sahip":"recla","yol":"dogrudan","kim":"postgres"}'::jsonb) = 1
   and (select count(*) from events where type = 'ayar.robot_defteri' and owner_id = '10000000-0000-0000-0000-00000000000b') = 0
   and exists (select 1 from _ka, jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'ayar.robot_defteri' and x->>'islem' = 'ekle' and x->>'sahip' = 'recla'),
   (select coalesce(string_agg(owner_id::text || ' ' || payload::text, ';'), 'yok') from events where type = 'ayar.robot_defteri');
@@ -915,7 +1181,7 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000c'
 create temp table _c3 as select kaynak_izi_oku(null, 200) as j, (select count(*) from events where owner_id is null) as sahipsiz;
 reset role; select set_config('request.jwt.claim.sub','', false);
 create temp table _e3 as select * from events where id > (select id from _e3_once);
-insert into _sonuc select 'T37', count(*) = 3 and bool_and(actor = 'system' and owner_id = '10000000-0000-0000-0000-00000000000a' and payload->>'yol' = 'api' and payload->>'kim' = 'service_role')
+insert into _sonuc select 'T37', count(*) = 3 and bool_and(actor is null and owner_id = '10000000-0000-0000-0000-00000000000a' and payload->>'yol' = 'api' and payload->>'kim' = 'service_role')
   and bool_or(payload->>'islem' = 'ekle' and ref_id = '60000000-0000-0000-0000-00000000000a' and severity = 'info')
   and bool_or(payload->>'islem' = 'degistir' and payload->'alan' = '["email", "status"]'::jsonb)
   and bool_or(payload->>'islem' = 'sil' and severity = 'warn') and bool_and(payload::text !~ '(GIZLI|gizli@|5551112233|reached)'),
@@ -1029,6 +1295,164 @@ insert into _sonuc select 'T55', (j->'kapsam'->>'izsiz')::int = 1 and j->'kapsam
   and (j->'kapsam'->>'giris_izi')::boolean and (j->'kapsam'->>'olay_tetigi')::boolean
   and (select (j->'kapsam'->>'izsiz')::int = 1 and not (j->'kapsam' ? 'izsiz_adlar') from _c5), left((j->'kapsam')::text, 160) from _a5;
 drop table public._t55;
+-- ── E3 AKTÖR (30 Eyl · denetçi 29 Eyl 23:58): sahibin sunucu üstünden başlattığı eylem izde "sen" · Recla'nın kendiliğinden işi
+-- ayrı · bilinmeyen yazan BOŞ ('system' tahmini yok). Her yazım PostgREST'in yaptığı gibi kendi işleminde, işlem içi ayarlarla.
+insert into leads (id, owner_id, business_name) values ('51000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-00000000000a','GIZLIE3A'),('51000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-00000000000a','GIZLIE3B');
+insert into batches (id, owner_id, name, status) values ('31000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-00000000000a','GIZLIE3P','awaiting_approval'),('31000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-00000000000a','GIZLIE3P','awaiting_approval'),('31000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-00000000000a','GIZLIE3P','awaiting_approval'),('31000000-0000-0000-0000-000000000004','10000000-0000-0000-0000-00000000000a','GIZLIE3P','awaiting_approval'),('31000000-0000-0000-0000-000000000005','10000000-0000-0000-0000-00000000000a','GIZLIE3P','awaiting_approval'),('31000000-0000-0000-0000-000000000006','10000000-0000-0000-0000-00000000000a','GIZLIE3P','awaiting_approval'),('31000000-0000-0000-0000-000000000007','10000000-0000-0000-0000-00000000000a','GIZLIE3P','awaiting_approval');
+insert into messages (id, owner_id, lead_id, batch_id, direction, content, status) values ('71000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-00000000000a','51000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000001','out','GIZLIE3M','drafted'),('71000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-00000000000a','51000000-0000-0000-0000-000000000002','31000000-0000-0000-0000-000000000002','out','GIZLIE3M','drafted');
+insert into chat_sessions (id, owner_id) values ('21000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-00000000000a'),('21000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-00000000000a');
+create table public._t61 (id uuid primary key, owner_id uuid, ad text);
+grant insert on public._t61 to anon;
+create temp table _e5 (ad text primary key, bas bigint, son bigint);
+grant select on _e5 to authenticated;
+-- S1 · SAHİP · "Onayla & gönder" (claude-proxy approve-batch): başlık adı büyük/küçük harf karışık, kimlik büyük harfli (eşleşme harfe duyarsız).
+insert into _e5 select 'S1', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role","iss":"supabase"}', true), set_config('request.headers', '{"x-client-info":"supabase-js/2","X-Recla-Uc":"approve-batch","x-recla-aktor":"owner","x-recla-uid":"00000000-0000-0000-0000-00000000000A"}', true);
+update messages set status = 'sent', sent_at = now() where id = '71000000-0000-0000-0000-000000000001'; commit;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role","iss":"supabase"}', true), set_config('request.headers', '{"x-client-info":"supabase-js/2","X-Recla-Uc":"approve-batch","x-recla-aktor":"owner","x-recla-uid":"00000000-0000-0000-0000-00000000000A"}', true);
+update batches set status = 'sent', approved_at = now(), approved_by = '00000000-0000-0000-0000-00000000000a' where id = '31000000-0000-0000-0000-000000000001'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S1';
+-- S2 · RECLA KENDİLİĞİNDEN · zamanlı iş: AYNI yazımlar, oturum sahibi yok.
+insert into _e5 select 'S2', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role","iss":"supabase"}', true), set_config('request.headers', '{"x-client-info":"supabase-js/2","x-recla-uc":"scheduled/queued-retry","x-recla-aktor":"cron"}', true);
+update messages set status = 'sent', sent_at = now() where id = '71000000-0000-0000-0000-000000000002'; commit;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role","iss":"supabase"}', true), set_config('request.headers', '{"x-client-info":"supabase-js/2","x-recla-uc":"scheduled/queued-retry","x-recla-aktor":"cron"}', true);
+update batches set status = 'sent' where id = '31000000-0000-0000-0000-000000000002'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S2';
+create temp view _e5iz as select a.ad, e.id, e.type, e.actor, e.owner_id, e.ref_id, e.payload from _e5 a join events e on e.id > a.bas and e.id <= a.son;
+create temp view _e5imza as select ad, string_agg(type || '|' || coalesce(actor, '') || '|' || (payload - 'alan')::text || '|' || coalesce((payload->'alan')::text, ''), ';' order by id) as imza from _e5iz group by ad;
+insert into _sonuc select 'T57',
+  (select imza from _e5imza where ad = 'S1') is distinct from (select imza from _e5imza where ad = 'S2')
+  and (select count(*) = 3 and bool_and(actor = 'owner' and owner_id = '10000000-0000-0000-0000-00000000000a' and payload->>'uc' = 'approve-batch' and payload->'oturum' = 'true'::jsonb and payload->>'yol' = 'api') from _e5iz where ad = 'S1')
+  and (select count(*) = 2 and bool_and(actor = 'cron' and payload->>'uc' = 'scheduled/queued-retry' and not (payload ? 'oturum') and payload->>'yol' = 'api') from _e5iz where ad = 'S2')
+  and (select count(*) from _e5iz where ad = 'S1' and type = 'is.durum' and payload->>'eski' = 'awaiting_approval' and payload->>'yeni' = 'sent') = 1
+  and (select count(*) from _e5iz where ad = 'S2' and type = 'is.durum' and payload->>'eski' = 'awaiting_approval' and payload->>'yeni' = 'sent') = 1,
+  'S1: ' || coalesce((select string_agg(type || ' ' || coalesce(actor, 'BOS') || ' ' || coalesce(payload->>'uc', '-'), ',' order by id) from _e5iz where ad = 'S1'), 'iz yok')
+  || ' · S2: ' || coalesce((select string_agg(type || ' ' || coalesce(actor, 'BOS') || ' ' || coalesce(payload->>'uc', '-'), ',' order by id) from _e5iz where ad = 'S2'), 'iz yok');
+insert into _sonuc select 'T58', (select approved_by = '00000000-0000-0000-0000-00000000000a' and approved_at is not null from batches where id = '31000000-0000-0000-0000-000000000001')
+  and (select approved_by is null from batches where id = '31000000-0000-0000-0000-000000000002'),
+  'sahip: ' || coalesce((select approved_by::text from batches where id = '31000000-0000-0000-0000-000000000001'), 'BOS') || ' · zamanlı: ' || coalesce((select approved_by::text from batches where id = '31000000-0000-0000-0000-000000000002'), 'BOS');
+-- T59 · başlık veritabanına ulaşmadıysa (eski sunucu · kapıda düşen başlık) onay satırı yine sahibini taşır: batches.approved_by.
+-- Kimlik satırın sahibine ait değilse (B'nin giriş kimliği A'nın partisinde) aktör BOŞ kalır.
+insert into _e5 select 'S3', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-client-info":"supabase-js/2"}', true);
+update batches set status = 'approved', approved_at = now(), approved_by = '00000000-0000-0000-0000-00000000000a' where id = '31000000-0000-0000-0000-000000000003'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S3';
+insert into _e5 select 'S4', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-client-info":"supabase-js/2"}', true);
+update batches set status = 'approved', approved_at = now(), approved_by = '00000000-0000-0000-0000-00000000000b' where id = '31000000-0000-0000-0000-000000000004'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S4';
+insert into _sonuc select 'T59',
+  (select count(*) = 1 and bool_and(actor = 'owner' and payload->>'kanit' = 'onay_alani' and payload->>'yol' = 'api' and not (payload ? 'uc') and not (payload ? 'oturum')) from _e5iz where ad = 'S3' and type = 'is.durum')
+  and (select count(*) = 1 and bool_and(actor is null and payload->>'yol' = 'api') from _e5iz where ad = 'S3' and type = 'sunucu.yazim')
+  and (select count(*) = 1 and bool_and(actor is null and not (payload ? 'kanit')) from _e5iz where ad = 'S4' and type = 'is.durum'),
+  coalesce((select string_agg(ad || ' ' || type || ' ' || coalesce(actor, 'BOS') || ' ' || coalesce(payload->>'kanit', '-'), ',' order by id) from _e5iz where ad in ('S3', 'S4')), 'iz yok');
+-- T61 · sahte bildirim okunmaz: (a) ziyaretçi (anon) başlıkla kendini zamanlı iş ve sahip diye yazdıramaz · (b) kiracı (JWT) başlıkla
+-- kendini Recla diye yazdıramaz · (c) sunucu B'nin kimliğini A'nın satırında bildirirse aktör BOŞ · (d) kimliksiz 'owner' BOŞ ·
+-- (e) sözlük dışı aktör ve biçimsiz uç adı yazılmaz.
+insert into _e5 select 'S5a', coalesce(max(id), 0), null from events;
+begin; set local role anon; select set_config('request.jwt.claims', '{"role":"anon"}', true), set_config('request.headers', '{"x-recla-uc":"scheduled/queued-retry","x-recla-aktor":"cron","x-recla-uid":"00000000-0000-0000-0000-00000000000a"}', true);
+insert into public._t61 (id, owner_id, ad) values ('61000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000a', 'GIZLIE3'); commit;
+update _e5 set son = (select max(id) from events) where ad = 'S5a';
+insert into _e5 select 'S5b', coalesce(max(id), 0), null from events;
+begin; set local role authenticated; select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-00000000000a"}', true), set_config('request.headers', '{"x-recla-uc":"scheduled/queued-retry","x-recla-aktor":"cron"}', true);
+update leads set score = 61 where id = '51000000-0000-0000-0000-000000000001'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S5b';
+insert into _e5 select 'S5c', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-recla-uc":"approve-batch","x-recla-aktor":"owner","x-recla-uid":"00000000-0000-0000-0000-00000000000b"}', true);
+update leads set score = 62 where id = '51000000-0000-0000-0000-000000000001'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S5c';
+insert into _e5 select 'S5d', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-recla-uc":"approve-batch","x-recla-aktor":"owner"}', true);
+update leads set score = 63 where id = '51000000-0000-0000-0000-000000000001'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S5d';
+insert into _e5 select 'S5e', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-recla-uc":"Bozuk Uc; drop","x-recla-aktor":"system","x-recla-uid":"uuid-degil"}', true);
+update leads set score = 64 where id = '51000000-0000-0000-0000-000000000001'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S5e';
+insert into _sonuc select 'T61',
+  (select count(*) = 1 and bool_and(actor is null and payload->>'yol' = 'ziyaretci' and not (payload ? 'uc') and not (payload ? 'oturum')) from _e5iz where ad = 'S5a')
+  and (select count(*) = 1 and bool_and(type = 'app.yazim' and actor = 'owner' and not (payload ? 'uc')) from _e5iz where ad = 'S5b')
+  and (select count(*) = 1 and bool_and(actor is null and payload->>'uc' = 'approve-batch' and not (payload ? 'oturum')) from _e5iz where ad = 'S5c')
+  and (select count(*) = 1 and bool_and(actor is null and not (payload ? 'oturum')) from _e5iz where ad = 'S5d')
+  and (select count(*) = 1 and bool_and(actor is null and not (payload ? 'uc') and not (payload ? 'oturum') and payload::text !~ '(Bozuk|drop|uuid-degil)') from _e5iz where ad = 'S5e'),
+  coalesce((select string_agg(ad || ' ' || type || ' ' || coalesce(actor, 'BOS') || ' ' || coalesce(payload->>'uc', '-') || ' ' || coalesce(payload->>'yol', '-'), ',' order by id) from _e5iz where ad like 'S5%'), 'iz yok');
+-- T62 · doğrudan bağlantı (akış) kendini işlem içi ayarla bildirebilir: YALNIZ cron | engine. Sahip ya da model adına yazamaz.
+-- service_role isteğinde aynı ayar okunmaz (yalnız başlık).
+insert into _e5 select 'S6a', coalesce(max(id), 0), null from events;
+begin; set local recla.uc = 'n8n/batch-fire'; set local recla.aktor = 'engine';
+update batches set status = 'sending' where id = '31000000-0000-0000-0000-000000000005'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S6a';
+insert into _e5 select 'S6b', coalesce(max(id), 0), null from events;
+begin; set local recla.uc = 'n8n/batch-fire'; set local recla.aktor = 'owner';
+update batches set status = 'sent' where id = '31000000-0000-0000-0000-000000000005'; commit;
+begin; set local recla.uc = 'n8n/batch-fire'; set local recla.aktor = 'model';
+update batches set status = 'cancelled' where id = '31000000-0000-0000-0000-000000000005'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S6b';
+insert into _e5 select 'S6c', coalesce(max(id), 0), null from events;
+begin; set local recla.uc = 'n8n/sahte'; set local recla.aktor = 'cron'; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-client-info":"supabase-js/2"}', true);
+update batches set status = 'sending' where id = '31000000-0000-0000-0000-000000000006'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S6c';
+insert into _sonuc select 'T62',
+  (select count(*) = 1 and bool_and(actor = 'engine' and payload->>'uc' = 'n8n/batch-fire' and payload->>'yol' = 'dogrudan' and payload->>'kim' = 'postgres') from _e5iz where ad = 'S6a' and type = 'is.durum')
+  and (select count(*) = 2 and bool_and(actor is null and payload->>'uc' = 'n8n/batch-fire' and payload->>'yol' = 'dogrudan') from _e5iz where ad = 'S6b' and type = 'is.durum')
+  and (select count(*) = 1 and bool_and(actor is null and not (payload ? 'uc') and payload->>'yol' = 'api') from _e5iz where ad = 'S6c' and type = 'is.durum'),
+  coalesce((select string_agg(ad || ' ' || coalesce(actor, 'BOS') || ' ' || coalesce(payload->>'uc', '-') || ' ' || coalesce(payload->>'yol', '-'), ',' order by id) from _e5iz where ad like 'S6%' and type = 'is.durum'), 'iz yok');
+-- T63 · bozuk başlık metni yazımı DURDURMAZ: bildirim yok sayılır, iz aktörsüz yazılır.
+insert into _e5 select 'S7', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', 'bozuk{"x-recla-aktor":', true);
+update batches set status = 'sending' where id = '31000000-0000-0000-0000-000000000007'; commit;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '["x-recla-aktor","cron"]', true);
+update batches set status = 'sent' where id = '31000000-0000-0000-0000-000000000007'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S7';
+insert into _sonuc select 'T63', (select status = 'sent' from batches where id = '31000000-0000-0000-0000-000000000007')
+  and (select count(*) = 2 and bool_and(actor is null and payload->>'yol' = 'api' and not (payload ? 'uc')) from _e5iz where ad = 'S7' and type = 'is.durum'),
+  coalesce((select status::text from batches where id = '31000000-0000-0000-0000-000000000007'), 'yok') || ' · ' || coalesce((select string_agg(coalesce(actor, 'BOS') || ' ' || payload::text, ',' order by id) from _e5iz where ad = 'S7'), 'yazım durdu ya da izsiz');
+-- T65 · sunucu, oturumunu doğruladığı sahibin isteğinde sahipsiz bir satır yazdı: iz o hesabın, aktör owner.
+insert into _e5 select 'S8', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-recla-uc":"owner/manual-send","x-recla-aktor":"owner","x-recla-uid":"00000000-0000-0000-0000-00000000000a"}', true);
+insert into email_suppressions (email, reason) values ('e3sahipsiz@gizli.com', 'hard_bounce'); commit;
+update _e5 set son = (select max(id) from events) where ad = 'S8';
+insert into _sonuc select 'T65', count(*) = 1 and bool_and(owner_id = '10000000-0000-0000-0000-00000000000a' and actor = 'owner' and payload->>'uc' = 'owner/manual-send' and payload->'oturum' = 'true'::jsonb and payload::text !~ 'gizli'),
+  coalesce(string_agg(coalesce(owner_id::text, 'sahipsiz') || ' ' || coalesce(actor, 'BOS') || ' ' || payload::text, ','), 'iz yok') from _e5iz where ad = 'S8';
+-- T66 · oturum silme sunucu üstünden: sahibin isteğiyse "owner" · bildirilmediyse BOŞ ('system' değil) · sohbette Recla'nın seçtiği
+-- aracın yazımı 'model' (sahibin doğrulanmış oturumunda).
+insert into _e5 select 'S9a', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-recla-uc":"chat/sessions","x-recla-aktor":"owner","x-recla-uid":"00000000-0000-0000-0000-00000000000a"}', true);
+delete from chat_sessions where id = '21000000-0000-0000-0000-000000000001'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S9a';
+insert into _e5 select 'S9b', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-client-info":"supabase-js/2"}', true);
+delete from chat_sessions where id = '21000000-0000-0000-0000-000000000002'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S9b';
+insert into _e5 select 'S9c', coalesce(max(id), 0), null from events;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-recla-uc":"chat/arac","x-recla-aktor":"model","x-recla-uid":"00000000-0000-0000-0000-00000000000a"}', true);
+update leads set status = 'queued' where id = '51000000-0000-0000-0000-000000000002'; commit;
+update _e5 set son = (select max(id) from events) where ad = 'S9c';
+insert into _sonuc select 'T66',
+  (select count(*) = 1 and bool_and(actor = 'owner' and payload->>'uc' = 'chat/sessions' and payload->'oturum' = 'true'::jsonb) from _e5iz where ad = 'S9a' and type = 'app.oturum_silindi')
+  and (select count(*) = 1 and bool_and(actor is null and payload->>'yol' = 'api' and not (payload ? 'uc')) from _e5iz where ad = 'S9b' and type = 'app.oturum_silindi')
+  and (select count(*) = 1 and bool_and(actor = 'model' and payload->>'uc' = 'chat/arac' and payload->'oturum' = 'true'::jsonb) from _e5iz where ad = 'S9c' and type = 'sunucu.yazim'),
+  coalesce((select string_agg(ad || ' ' || type || ' ' || coalesce(actor, 'BOS') || ' ' || coalesce(payload->>'uc', '-'), ',' order by id) from _e5iz where ad like 'S9%'), 'iz yok');
+-- T64 · okuyucu: KİM'in dayanağı kapalı alanlarla döner (uc · oturum · yol · kanit); giriş kimliği ve başlık adı ne izde ne okuyucuda.
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+create temp table _a6 as select kaynak_izi_oku(null, 200) as j;
+reset role; select set_config('request.jwt.claim.sub','', false);
+insert into _sonuc select 'T64',
+  (j->>'surum')::int = 3
+  and exists (select 1 from jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'is.durum' and x->>'aktor' = 'owner' and x->>'uc' = 'approve-batch' and x->'oturum' = 'true'::jsonb and x->>'yol' = 'api' and x->>'yeni' = 'sent')
+  and exists (select 1 from jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'is.durum' and x->>'aktor' = 'cron' and x->>'uc' = 'scheduled/queued-retry' and not (x ? 'oturum'))
+  and exists (select 1 from jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'is.durum' and x->>'aktor' = 'owner' and x->>'kanit' = 'onay_alani')
+  and exists (select 1 from jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'is.durum' and x->'aktor' = 'null'::jsonb and x->>'yol' = 'api')
+  and exists (select 1 from jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'sunucu.yazim' and x->>'aktor' = 'owner' and x->>'uc' = 'approve-batch' and x->>'tablo' = 'messages')
+  and exists (select 1 from jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'app.oturum_silindi' and x->>'aktor' = 'owner' and x->>'uc' = 'chat/sessions')
+  and j::text !~* '(adina|bildirilen|x-recla|00000000-0000-0000-0000-00000000000[ab]|GIZLIE3)'
+  and (select count(*) from events e, _e5 a where a.ad = 'S1' and e.id > a.bas and e.payload::text ~* '(adina|bildirilen|x-recla|00000000-0000-0000-0000-00000000000[ab]|GIZLIE3)') = 0,
+  left((select string_agg(x::text, ' ') from jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'is.durum' and x ? 'uc'), 160) from _a6;
+-- T60 · 'system' tahmini 0: bu göçün tetiklerinin yazdığı dört türde, bütün sınama boyunca.
+insert into _sonuc select 'T60', count(*) filter (where actor = 'system') = 0 and count(*) > 30 and count(*) filter (where actor is null) > 0 and count(*) filter (where actor = 'owner') > 0,
+  count(*) filter (where actor = 'system')::text || ' system · ' || count(*) filter (where actor is null)::text || ' boş · ' || count(*)::text || ' satır'
+  from events where type in ('is.durum', 'sunucu.yazim', 'app.oturum_silindi', 'ayar.robot_defteri');
 -- T56 · KVKK: giriş hesabı silinir → sahip, kayıtları ve izleri kaskadla gider; giriş izi sahipsiz ve kimliksiz kalır; silme durmaz.
 create temp table _e56_once as select coalesce(max(id), 0) as id from events;
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000c';
@@ -1069,6 +1493,16 @@ const T_AD = {
   T52b: 'events boşaltılamaz', T53: 'giriş hesabı değişikliği sahibinin izinde (sütun adı) · iz yazılamazsa giriş durmaz',
   T54: 'sonradan açılan tablo kendiliğinden izde · tipi kaymış sütun yazımı durdurmaz · tamsayı kimlik', T55: 'kapsam katalogdan ölçülür; izlenmeyen tablo sayılır, adı yalnız Recla hesabında',
   T56: 'KVKK: giriş hesabı silinir, iz kimliksiz kalır, silme durmaz',
+  T57: 'E3 AKTÖR · sahibin onayı ile zamanlı işin izi FARKLI (owner · approve-batch · oturum ↔ cron · scheduled)',
+  T58: 'E3 AKTÖR · sahibin onayladığı partide approved_by dolu, zamanlı işin partisinde boş',
+  T59: 'E3 AKTÖR · başlık ulaşmasa da onay satırı sahibini approved_by\'dan taşır; başkasının kimliği sahip yapmaz',
+  T60: 'E3 AKTÖR · bu göçün tetiklerinde aktörü system olan satır 0',
+  T61: 'E3 AKTÖR · sahte bildirim okunmaz (ziyaretçi · kiracı · başka hesabın kimliği · kimliksiz owner · sözlük dışı)',
+  T62: 'E3 AKTÖR · doğrudan bağlantı yalnız cron/engine bildirebilir; service_role isteğinde işlem içi ayar okunmaz',
+  T63: 'E3 AKTÖR · bozuk başlık metni yazımı durdurmaz, iz aktörsüz yazılır',
+  T64: 'E3 AKTÖR · okuyucu KİM\'in dayanağını kapalı alanlarla döner; giriş kimliği ne izde ne okuyucuda',
+  T65: 'E3 AKTÖR · sahibin oturumunda yazılan sahipsiz satırın izi o hesabın',
+  T66: 'E3 AKTÖR · sunucu üstünden oturum silme: sahibinse owner, bildirilmediyse boş; sohbet aracı model',
 };
 
 // Supabase'in auth.uid() tanımı (canlıda; request.jwt.claim.sub ya da request.jwt.claims ->> 'sub', ::uuid). 0071 aynı ayarla
@@ -1141,7 +1575,7 @@ after(() => {
 });
 const pgAtla = () => (pgKur(), PG.sebep || false);
 
-test('K2 · K5 · göç 0090 yerelde (shim + canlı auth.uid() + 0001…0089 + 0090): T01-T56 yeşil', { skip: pgAtla() }, () => {
+test('K2 · K5 · E3 AKTÖR · göç 0090 yerelde (shim + canlı auth.uid() + 0001…0089 + 0090): T01-T66 yeşil', { skip: pgAtla() }, () => {
   const s = sina(GOC);
   const eksik = Object.keys(T_AD).filter((t) => !s[t]);
   assert.deepEqual(eksik, [], 'sonucu okunmayan denetim');
@@ -1286,12 +1720,12 @@ const MUTASYON = [
     .replace("using (owner_id is null and type = 'sunucu.yazim' and recla_hesabi_mi());", "using (owner_id is null and type = 'sunucu.yazim');")
     .replace("where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))", "where (e.owner_id = a.sahip or (e.owner_id is null and e.type = 'sunucu.yazim'))")],
   ['E3 · kırmızı: maskesiz alan (satırın değeri ize kopyalanır)', ['T37'], (g) => g
-    .replace("      || (v_o - 'uid') || v_ek,", "      || (v_o - 'uid') || v_ek || jsonb_build_object('deger', v_satir),")],
+    .replace("      || (v_k->'ek') || v_ek,", "      || (v_k->'ek') || v_ek || jsonb_build_object('deger', v_satir),")],
   ['E3 · kırmızı: okuyucu sunucu izinin ham payload\'ını döner', ['T47'], (g) => g
     .replace("                  'kim', case when e.type = 'sunucu.yazim' then e.payload->>'kim' end))",
              "                  'kim', case when e.type = 'sunucu.yazim' then e.payload->>'kim' end, 'payload', e.payload))")],
   ['E3 · kırmızı: sır anahtar ize yazılır (bağlama kodu)', ['T39'], (g) => g
-    .replace("      || (v_o - 'uid') || v_ek,", "      || (v_o - 'uid') || v_ek || jsonb_strip_nulls(jsonb_build_object('kod', v_satir->>'code')),")],
+    .replace("      || (v_k->'ek') || v_ek,", "      || (v_k->'ek') || v_ek || jsonb_strip_nulls(jsonb_build_object('kod', v_satir->>'code')),")],
   ['E3 · kırmızı: çift iz (sohbet · parti §1-§3 süzgeci yok)', ['T45'], (g) => g
     .replace("  if (tg_table_name = 'chat_messages' and tg_op = 'INSERT') or (tg_table_name = 'chat_sessions' and tg_op = 'DELETE')\n     or (tg_table_name = 'batches' and tg_op = 'INSERT') then",
              "  if false then")],
@@ -1308,6 +1742,45 @@ const MUTASYON = [
     .replace("  if v_uid is not null and exists (select 1 from pg_trigger t where t.tgrelid = tg_relid and t.tgname = 'app_yazim_izi_trg'", "  if v_uid is not null and false and exists (select 1 from pg_trigger t where t.tgrelid = tg_relid and t.tgname = 'app_yazim_izi_trg'")],
   ['parti durumu iki kez izlenir', ['T30'], (g) => g
     .replace("       and not (tg_table_name = 'batches' and y.k = 'status');", ';')],
+  // ── E3 AKTÖR (30 Eyl) ──
+  ['E3 AKTÖR · kırmızı: 186ecdd davranışı (aktör bildirimden değil, boş oturumda system): sahibin onayı ile zamanlı iş ayırt edilemez',
+    ['T57', 'T59', 'T60', 'T62', 'T66'], (g) => g
+    .replace("    'aktor', case when v_b = 'owner' then case when v_oturumlu then 'owner' end\n                  when v_b in ('model', 'cron', 'engine') then v_b end,",
+             "    'aktor', 'system',")],
+  ['E3 AKTÖR · kırmızı: bildirim okunmaz (sunucu başlığı yok sayılır)', ['T57', 'T65', 'T66'], (g) => g
+    .replace("  if v_yol = 'api' and v_bs is not null then", "  if false and v_bs is not null then")],
+  ['E3 AKTÖR · kırmızı: bildirim her rolde okunur (ziyaretçi kendini zamanlı iş diye yazdırır)', ['T61'], (g) => g
+    .replace("  if v_yol = 'api' and v_bs is not null then", "  if v_bs is not null then")],
+  ['E3 AKTÖR · kırmızı: bildirilen kimlik satırın sahibiyle eşlenmez (başka hesabın kimliği "sen" olur)', ['T61'], (g) => g
+    .replace("    v_oturumlu := exists (select 1 from owners o where o.id = p_sahip and o.auth_user_id = (p_o->>'adina')::uuid);",
+             "    v_oturumlu := true;")],
+  ['E3 AKTÖR · kırmızı: kimliksiz owner bildirimi sahip yapar', ['T61'], (g) => g
+    .replace("    'aktor', case when v_b = 'owner' then case when v_oturumlu then 'owner' end", "    'aktor', case when v_b = 'owner' then 'owner'")],
+  ['E3 AKTÖR · kırmızı: sözlük dışı aktör ve biçimsiz uç adı ize yazılır', ['T61'], (g) => g
+    .replace("    if v_bil not in ('owner', 'model', 'cron', 'engine') then v_bil := null; end if;\n", '')
+    .replace("  if v_uc !~ '^[a-z0-9][a-z0-9/_-]{0,47}$' then v_uc := null; end if;\n", '')
+    .replace("                  when v_b in ('model', 'cron', 'engine') then v_b end,", "                  else v_b end,")],
+  ['E3 AKTÖR · kırmızı: onay alanı kanıtı okunmaz (başlık ulaşmazsa onaylayan kaybolur)', ['T59'], (g) => g
+    .replace("    if v_aktor is null then\n      v_onay := to_jsonb(new)->>'approved_by';", "    if false then\n      v_onay := to_jsonb(new)->>'approved_by';")],
+  ['E3 AKTÖR · kırmızı: onay alanı sahibiyle eşlenmez (başkasının kimliği de onaylayan olur)', ['T59'], (g) => g
+    .replace("         and exists (select 1 from owners o where o.id = new.owner_id and o.auth_user_id::text = v_onay) then", "         then")],
+  ['E3 AKTÖR · kırmızı: doğrudan bağlantı model adına yazabilir', ['T62'], (g) => g
+    .replace("    if v_bil not in ('cron', 'engine') then v_bil := null; end if;   -- doğrudan bağlantı sahip ya da model adına yazamaz\n", '')],
+  ['E3 AKTÖR · kırmızı: service_role isteğinde işlem içi ayar da okunur', ['T62'], (g) => g
+    .replace("  elsif v_yol = 'dogrudan' then\n    v_uc  := nullif(current_setting('recla.uc', true), '');",
+             "  end if;\n  if v_uc is null and v_bil is null then\n    v_uc  := nullif(current_setting('recla.uc', true), '');")],
+  ['E3 AKTÖR · kırmızı: bozuk başlık metni yazımı düşürür', ['T63'], (g) => g
+    .replace("    exception when others then\n      v_uc := null; v_adina := null; v_bil := null;        -- bozuk başlık metni: bildirim yok sayılır, yazım durmaz\n    end;", '    end;')],
+  ['E3 AKTÖR · kırmızı: giriş kimliği ize yazılır', ['T64'], (g) => g
+    .replace("                                               'oturum', case when v_oturumlu then true end)));",
+             "                                               'oturum', case when v_oturumlu then true end, 'adina', p_o->>'adina')));")],
+  ['E3 AKTÖR · kırmızı: okuyucu KİM\'in dayanağını dönmez (sayfa uç adını ve oturumu göremez)', ['T64'], (g) => g
+    .replace("           || case when e.type in ('sunucu.yazim', 'is.durum', 'app.oturum_silindi', 'ayar.robot_defteri') then jsonb_strip_nulls(jsonb_build_object(",
+             "           || case when false then jsonb_strip_nulls(jsonb_build_object(")],
+  ['E3 AKTÖR · kırmızı: sahibin oturumunda yazılan sahipsiz satır sahipsiz kalır', ['T65'], (g) => g
+    .replace("  if v_sahip is null and v_o->>'adina' is not null then", "  if false then")],
+  ['E3 AKTÖR · kırmızı: oturum silme boş oturumda yine system yazar', ['T60', 'T66'], (g) => g
+    .replace("      v_k->>'aktor',\n      'warn');\n  end if;\n  return old;", "      coalesce(v_k->>'aktor', 'system'),\n      'warn');\n  end if;\n  return old;")],
 ];
 for (const [ad, beklenen, mut] of MUTASYON) {
   test(`kırmızı: ${ad} → ${beklenen.join(' + ')} KALDI`, { skip: pgAtla() }, () => {

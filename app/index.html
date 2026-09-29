@@ -17820,7 +17820,9 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
      Kuyrukta        = bu tarayıcının localStorage kuyruğu (recla.msg_queue.<owner>): sunucuya GİTMEDİ, öyle yazılır.
      Öteki satırlar  = "son hareket X önce". Kurgu satır yok. Bir kaynak okunamazsa "████ okunamadı: <kaynak>" yazılır ve
                        "Açık işin yok" DENMEZ (eksik liste boş liste gibi gösterilmez).
-   KAYNAK İZİ (/app/kaynak-izi): SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗. Kaynağı olmayan satır BASILMAZ.
+   KAYNAK İZİ (/app/kaynak-izi): SS:DD:ss · KİM · NEREDEN · NE · SONUÇ · KAYNAK↗. Kaynağı olmayan satır BASILMAZ.
+     KİM üç değeri ayırır: "sen" (oturumu doğrulanmış hesap sahibi) · "Recla" (kendiliğinden) · "████ bilinmiyor" (yazan kendini
+     bildirmedi). Yol (Recla sunucusu, doğrudan bağlantı) KİM değildir, NEREDEN'dir: sahibin onayı da zamanlı iş de aynı yoldan gelir.
      Kaynaklar (hepsi RLS'li, sahibine ait): chat_messages · zaman_cizelgesi (0070) · events (yalnız
      id,type,actor,severity,created_at; payload İSTENMEZ) · göç 0090 varsa kaynak_izi_oku + app_robot_hareket_oku.
      /robots/*.json ÇEKİLMEZ: sw.js cache-first, ilk cevap donar.
@@ -18167,15 +18169,16 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
                 robot_hareket_sayac: 'Recla toplam sayacı', robot_hareket_sayac_kaynak: 'toplam sayaç (kaynak kırılımı)',
                 robot_hareket_sayac_nabiz: 'sayaç ölçüm zamanı', robot_hareket_sinif: 'hareket sınıfı sayımı',
                 'auth.users': 'giriş hesabı' };
-  // 0090 §8 sunucu.yazim: KİM yazımın geldiği yoldan (kapalı küme). Doğrudan bağlantının n8n mi, zamanlı iş mi, yönetici mi olduğu
-  // ayrılmaz: öyle yazılır. Sözlük dışı yol ████.
+  // 0090 §8 sunucu.yazim · §3 is.durum: NEREDEN yazımın geldiği yoldan (kapalı küme); KİM DEĞİL (yol kimin başlattığını söylemez:
+  // sahibin onayı da zamanlı iş de aynı yoldan gelir). Doğrudan bağlantının n8n mi, zamanlı iş mi, yönetici mi olduğu ayrılmaz:
+  // öyle yazılır. Sözlük dışı yol ████.
   var YOL = { api: 'Recla sunucusu', dogrudan: 'Recla akışı ya da yönetici (doğrudan bağlantı)', ziyaretci: 'ziyaretçi sayfası',
               giris: 'Supabase giriş sistemi', diger: 'tanınmayan bağlantı' };
   var ISLEM = { ekle: 'eklendi', degistir: 'değiştirildi', sil: 'silindi', bosalt: 'tamamen boşaltıldı' };
   // Sütun adı müşteriye ham basılmaz (doğrulayıcı: "alan: sent_at, durum"): sözlükte olmayan alan yalnız SAYILIR.
   var ALAN = { content: 'metin', status: 'durum', meta: 'ayar', title: 'başlık', business_name: 'işletme adı', notes: 'not', note: 'not',
                score: 'puan', active: 'açık/kapalı', last_active_at: 'son etkinlik zamanı', email: 'e-posta', phone: 'telefon',
-               plan: 'plan', sent_at: 'gönderim zamanı', approved_at: 'onay zamanı', error: 'hata bilgisi', reason: 'sebep',
+               plan: 'plan', sent_at: 'gönderim zamanı', approved_at: 'onay zamanı', approved_by: 'onaylayan', error: 'hata bilgisi', reason: 'sebep',
                provider_message_id: 'gönderici mesaj kimliği', processed_at: 'işlenme zamanı', last_sent_at: 'son gönderim zamanı',
                last_ping_at: 'son yoklama zamanı', unsubscribed_at: 'abonelikten çıkış zamanı', used_at: 'kullanım zamanı',
                used_by_phone: 'kullanan telefon', whatsapp_phone: 'WhatsApp telefonu', wa_pinged: 'WhatsApp yoklaması',
@@ -18215,14 +18218,51 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     if (tur === 'ayar.robot_defteri') return (soz(DEFTER_SAHIP, e.sahip) || G) + ' robot defteri bu hesaba ' + (soz(DEFTER_ISLEM, e.islem) || G);
     return soz(OLAY, tur) ? OLAY[tur] + (/^app\.(komut|cevap)$/.test(tur) ? ' (metin bu listede yok)' : '') : G + ' sözlük dışı olay';
   }
-  var AKTOR = { owner: 'sen', model: 'Recla', engine: 'Recla', cron: 'sistem', system: 'sistem', lead: 'müşteri adayı' };
+  // KİM üç değeri ayırır (E3 AKTÖR, 30 Eyl): 'sen' = oturumu doğrulanmış hesap sahibi · 'Recla' = Recla kendiliğinden (sunucusu,
+  // zamanlı işi, modeli; kendini cron/engine diye bildiren akışı) · '████ bilinmiyor' = yazan kimin yaptığını bildirmedi (aktörü boş,
+  // sözlük dışı ya da genel 'system' etiketi: n8n akışları abonelikten çıkışı, teşhis formunun gelişini, teslim olaylarını da 'system'
+  // yazıyor; etiket Recla'yı da adayı da ziyaretçiyi de kapsar, sınayıcı 30 Eyl). Dördüncü ölçülmüş değer 'müşteri adayı' (actor
+  // 'lead'). "sistem" etiketi yok.
+  var BILINMIYOR = G + ' bilinmiyor';
+  var AKTOR = { owner: 'sen', model: 'Recla', engine: 'Recla', cron: 'Recla', lead: 'müşteri adayı' };
+  // NEREDEN: yazanın bildirdiği uç adı (kapalı sözlük; sözlük dışı uç ████). Recla sunucusunun bildirdiği her uç burada olmalı:
+  // test/app-kaynak-izi.test.mjs sunucu kodundan sayar, eksik uç testi kırar.
+  var UC = { 'approve-batch': '"Onayla & gönder" düğmesi', 'owner/manual-send': 'elle gönderim', 'owner/followup-now': 'takip taslağı isteği',
+             'owner/wa-link-code': 'WhatsApp bağlama kodu isteği', 'owner/wa-outbound-start': 'WhatsApp bağlantısı başlatma',
+             'owner/wa-outbound-status': 'WhatsApp bağlantı durumu', 'owner/reach': 'erişim özeti', 'owner/usage-today': 'günlük kullanım özeti',
+             chat: 'sohbet', 'chat/arac': 'sohbette Recla\'nın seçtiği araç', 'chat/sessions': 'sohbet listesi',
+             onboard: 'kurulum', 'onboard/approve': 'kurulum planı onayı', 'lead-tip': 'aday ipucu isteği', draft: 'taslak isteği',
+             score: 'puanlama isteği', reply: 'cevap taslağı isteği', 'billing-links': 'ödeme bağlantıları', 'billing-portal': 'ödeme paneli',
+             'stripe-webhook': 'ödeme bildirimi', 'scheduled/followup-scan': 'zamanlı takip taraması',
+             'scheduled/queued-retry': 'zamanlı yeniden deneme', 'scheduled/wa-morning-brief': 'zamanlı sabah özeti',
+             'scheduled/wa-inbound-ping': 'zamanlı cevap bildirimi', 'scheduled/gmail-poll': 'zamanlı e-posta yoklaması',
+             'inbound/whatsapp': 'gelen WhatsApp mesajı', 'inbound/wa': 'gelen WhatsApp mesajı', 'inbound/360dialog': 'gelen WhatsApp mesajı',
+             'inbound/instagram': 'gelen Instagram mesajı', 'inbound/ig': 'gelen Instagram mesajı', 'inbound/email': 'gelen e-posta',
+             'inbound/manual': 'elle girilen gelen mesaj', 'inbound/wa-sahip': 'WhatsApp\'tan gelen komut (oturum doğrulanmadı)' };
+  function ucAdi(uc){
+    if (typeof uc !== 'string' || !uc) return null;
+    if (soz(UC, uc)) return UC[uc];
+    if (/^admin\/[a-z0-9_-]{0,40}$/.test(uc)) return 'yönetici işlemi';
+    return G;                                                  // bildirilmiş ama sözlükte olmayan uç: ad basılmaz
+  }
+  // Olay satırının KİM'i ve NEREDEN'i. KİM yalnız aktörden (ölçülen ya da yazanın bildirdiği); yol KİM yerine geçmez.
+  function olayKim(e){ return soz(AKTOR, e.aktor || e.actor) || BILINMIYOR; }
+  function olayNereden(e, tur){
+    var p = [];
+    var u = ucAdi(e.uc);
+    if (u) p.push(u + (e.oturum === true && (e.aktor || e.actor) !== 'owner' ? ' (senin oturumunda)' : ''));
+    else if (typeof e.yol === 'string' && e.yol) p.push(soz(YOL, e.yol) || G);
+    if (tur === 'is.durum' && e.kanit === 'onay_alani') p.push('onaylayan alanından');
+    return p.join(' · ');
+  }
   var CIDDIYET = { debug: 'ayrıntı kaydı', info: 'kaydedildi', warn: 'uyarı', error: 'hata', critical: 'kritik' };
   // Çizelge (0070) saatlik TOPLAMDIR ve kimin yaptığını taşımaz: müşteri adayı satırına /app'te elle ve CSV ile eklenenler de,
-  // parti sayısına senin açtığın partiler de girer. KİM bu yüzden "sen ya da Recla" (uydurma "Recla" yok).
+  // parti sayısına senin açtığın partiler de, gönderime senin onayladığın ve elle gönderdiğin mesajlar da girer. KİM bu yüzden
+  // "sen ya da Recla" (uydurma "Recla" yok); kimin onayladığı tek tek olay satırlarında yazar.
   var CZ = {
     lead:     { kim: 'sen ya da Recla', ne: 'müşteri adayı kaydı', sonuc: ' aday eklendi', sayfa: 'customers' },
     taslak:   { kim: 'sen ya da Recla', ne: 'mesaj partisi', sonuc: ' parti oluştu', sayfa: 'approvals' },
-    gonderim: { kim: 'Recla', ne: 'mesaj gönderimi', sonuc: ' gönderildi', sayfa: 'reports' },
+    gonderim: { kim: 'sen ya da Recla', ne: 'mesaj gönderimi', sonuc: ' gönderildi', sayfa: 'reports' },
     cevap:    { kim: 'müşteri adayı', ne: 'gelen cevap', sonuc: ' cevap geldi', sayfa: 'reports' },
     ret:      { kim: 'müşteri adayı', ne: 'ret', sonuc: ' ret · gönderim durdu', sayfa: 'reports' }
   };
@@ -18288,8 +18328,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       if (/^app\.(komut|cevap|arac_sonucu)$/.test(tur) && e.ref && mesajId[e.ref]) return;   // aynı hareket chat_messages satırında (metinli) var
       var ciddiyet = e.ciddiyet || e.severity, atlanan = +e.atlanan || 0, id = String(e.id);
       if (!/^\d{1,19}$/.test(id)) return;                          // events.id bigserial: tamsayı değilse satır basılmaz (sayı uydurulmaz)
-      var kim = tur === 'sunucu.yazim' ? (soz(YOL, e.yol) || G) : (soz(AKTOR, e.aktor || e.actor) || G);   // aktörü yazılmamış olay: ████ (uydurma "sistem" yok)
-      out.push({ t: zaman, kim: kim, ne: olayNe(e, tur),
+      // aktörü yazılmamış olay: "████ bilinmiyor" (uydurma "sistem" yok); sunucu yazımında da KİM aktörden, yol NEREDEN'de
+      out.push({ t: zaman, kim: olayKim(e), nereden: olayNereden(e, tur), ne: olayNe(e, tur),
         sonuc: (soz(CIDDIYET, ciddiyet) || G) + (atlanan > 0 ? ' · ' + atlanan + ' kontrol atlandı' : ''),
         kaynak: { tur: 'olay', id: id, etiket: 'events kaydı #' + id } });
     });
@@ -18317,8 +18357,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     if (k.tur === 'olay' && k.id) return '<a href="' + esc(yol('/kaynak-izi') + '#olay-' + k.id) + '" data-ki-olay="' + esc(k.id) + '">' + esc(k.etiket) + '↗</a>';
     return '';
   }
-  var IM = { sen: '›', Recla: '◈', sistem: '·', 'Recla sunucusu': '◈', 'Recla akışı ya da yönetici (doğrudan bağlantı)': '◈',
-             'Supabase giriş sistemi': '·' };
+  var IM = { sen: '›', Recla: '◈' };
+  IM[BILINMIYOR] = '·';
   function izSatirHtml(s){
     var k = s && kaynakHtml(s.kaynak);
     if (!k) return '';                                         // kaynaksız satır basılmaz
@@ -18328,7 +18368,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       + '<span class="rc-cz__saat">' + esc(saat) + '</span>'
       + '<span class="rc-cz__im" aria-hidden="true">' + (IM[s.kim] || (s.kaynak && s.kaynak.tur === 'defter' ? '◇' : '←')) + '</span>'
       + '<span class="rc-cz__mt"><b>' + esc(s.ne) + '</b>'
-      + '<span class="rc-cz__ek">' + esc(s.kim) + ' · ' + esc(s.sonuc) + (s.saatlik ? ' · saatlik toplam' : '') + ' · ' + k + '</span>'
+      + '<span class="rc-cz__ek"><span data-ki-kim>' + esc(s.kim) + '</span>' + (s.nereden ? ' · ' + esc(s.nereden) : '') + ' · ' + esc(s.sonuc)
+      + (s.saatlik ? ' · saatlik toplam' : '') + ' · ' + k + '</span>'
       + '</span></li>';
   }
   function izListeHtml(satirlar, simdi){
@@ -18352,6 +18393,15 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
                  tablolar: ['batch_leads', 'batches', 'channels', 'chat_messages', 'chat_sessions', 'leads', 'messages', 'offers',
                             'owners', 'upgrade_requests'],
                  sunucu: { yer: 106 } };
+  // KİM'in üç değeri ve AKTÖR SINIRI (E3 AKTÖR, 30 Eyl): sayfa kimin yaptığını yalnız ölçülenden ya da yazanın bildirdiğinden yazar.
+  // Sınır açıkça yazılır: sunucu üstünden yapılan işlemde "sen" veritabanının kendi ölçümü değil, Recla sunucusunun bildirimidir.
+  var KIM_ACIKLAMA = 'Kim: "sen" = oturumu doğrulanmış hesap sahibi (/app\'te kendi yazdığın kayıt ya da bastığın düğmeyle Recla sunucusunun yaptığı yazım) · '
+    + '"Recla" = Recla kendiliğinden (sunucusu, zamanlı işi, sohbette kendi seçtiği araç) · "' + BILINMIYOR
+    + '" = yazan kimin yaptığını bildirmedi. Sunucu üstünden yapılan işlemde "sen", Recla sunucusunun oturumunu doğrulayıp bildirdiği '
+    + 'kimliktir; veritabanı o kimliğin bu hesaba ait olduğunu denetler. Sohbette verdiğin onayı Recla\'nın seçtiği araç uygular: '
+    + 'o satırda "Recla" yazar.';
+  var AKTOR_SINIRI = 'kimin yaptığını bildirmeyen yazanın kimliği (akışlar · doğrudan bağlantı · yönetici işlemi · giriş sistemi · '
+    + 'WhatsApp\'tan gelen komutun yaptığı yazımlar: "' + BILINMIYOR + '" yazılır)';
   function cozunurlukHtml(d, simdi){
     var h = '<div class="rc-cz__durum">Senin işlerin: ' + tazelikMetni(d)
       + (d.okundu ? ' · son okuma ' + yasSpan(d.okundu, '', simdi) : '') + '</div>';
@@ -18369,7 +18419,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     if (d.goc === true && k && tamSayi(k.izli) && tamSayi(k.izsiz)) {
       // Kapsam katalogdan ÖLÇÜLDÜ (0090 kaynak_izi_oku): sabit liste yok. Metin sabitlerden; tablo adı yalnız biçim denetimiyle.
       var ad = Array.isArray(k.izsiz_adlar) ? k.izsiz_adlar.filter(function(x){ return typeof x === 'string' && /^[a-z_][a-z0-9_]{0,62}$/.test(x); }) : [];
-      var yok = ['okumalar', 'şema değişiklikleri (tablo açma/silme)'];
+      var yok = ['okumalar', 'şema değişiklikleri (tablo açma/silme)', AKTOR_SINIRI];
       if (k.giris_izi !== true) yok.push('giriş hesabı değişiklikleri (' + G + ' giriş sistemine tetik kurulamadı)');
       if (k.izsiz > 0) yok.push(k.izsiz + ' tablo' + (ad.length ? ' (' + ad.join(', ') + ')' : ''));
       if (k.olay_tetigi !== true) yok.push('bundan sonra açılacak tablolar (' + G + ' yeni tablo tetiği kurulamadı)');
@@ -18380,11 +18430,12 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         + '. "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
     } else if (d.goc === true) {
       h += '<div class="rc-cz__durum rc-cz__durum--bekliyor">İzlenen: ' + yer + ' · ' + sunucu + ' · kapsam ölçümü ' + G
-        + ' okunamadı. "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
+        + ' okunamadı. İzlenmeyen: ' + AKTOR_SINIRI + '. "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
     } else {
       h += '<div class="rc-cz__durum">İzlenmeyen: ' + yer + ' (göç 0090 uygulanınca izlenir) · ' + sunucu
         + ' (göç 0090 uygulanınca izlenir). "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
     }
+    h += '<div class="rc-cz__durum" data-ki-kim-aciklama>' + KIM_ACIKLAMA + '</div>';   // sabit metin (kullanıcı verisi yok)
     // Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaç/durum yazımları): kayıtta, listede varsayılan olarak yok; sayısı yazar,
     // istenince listelenir (satırları 100'lük pencereyi doldurup "işletme bilgin değişti" diye okunuyordu).
     var a = d.ayrinti;
