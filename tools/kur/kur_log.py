@@ -544,7 +544,7 @@ def _metin_kapisi(ad, doc, m, gizli):
     """② METİN: yasak kalıp · em dash · yasak kelime · gizli iğne (dizin, slug, dal, sha, ad) · dış bağlantı."""
     metin = _metin(doc, m)
     temiz = metin.replace("recla.app", " ")                   # sitenin kendi adı yol izinde: izinli iç adres
-    # "Reader Claude" sitenin kendi persona adı (her sayfanın başlığında, /robots "Üstteki iki rol"). Tam ifade izinli;
+    # "Recla" sitenin kendi persona adı (her sayfanın başlığında, /robots "Üstteki iki rol"). Tam ifade izinli;
     # tek başına model adı ("claude", "opus" …) yine yasak (öz-denetim 2. tur Y4: aynı rol üç yüzeyde üç adla anılıyordu).
     temiz = re.sub(r"(?i)reader claude", " ", temiz)
     for rx in (kur_kosu.YASAK, YASAK_EK, SHA):
@@ -646,7 +646,7 @@ def _sayilar(ad, m, v):
         d = sy["dagilim"]
         _kadroda(ad)
         ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil şefin ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi de kadroda adlı robot olarak sayılır; üst rol olarak şefe bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
-               "At Recla, every change a robot makes is checked against its brief by the conductor's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is counted in the crew as a named robot too; it is a role above and reports to the conductor. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
+               "At Recla, every change a robot makes is checked against its brief by the lead robot's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is counted in the crew as a named robot too; it is a role above and reports to the lead robot. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
         sayi = (rozet(m, "%d hükümden %d'%s geçti%s" % (n, d["aligned"], ek(d["aligned"]), an_tr),
                       "%d of %d verdicts passed%s" % (d["aligned"], n, an_en), olcum=True)
                 + "<span>" + S("%d saptı · %d eksik" % (d["drifted"], d["incomplete"]),
@@ -659,8 +659,8 @@ def _sayilar(ad, m, v):
     elif ad == "site":
         hk, t = sy["hukum"], sy["tur"]
         _kadroda(ad)
-        ne = S("Reader Claude Recla'nın sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Site işi de kadroda sayılır: site robotu adlı robotlardan biridir, üst rol olarak Reader Claude'undur. Bu sayfa koşuların tamamı, en yenisi üstte.",
-               "Reader Claude builds Recla's pages and measures them live; after every change the work is audited again. Site work counts in the crew too: the site robot is one of the named robots and, as a role above, belongs to Reader Claude. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
+        ne = S("Recla kendi sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Site işi de kadroda sayılır: site robotu adlı robotlardan biridir, üst rol olarak Recla'nındır. Bu sayfa koşuların tamamı, en yenisi üstte.",
+               "Recla builds its own pages and measures them live; after every change the work is audited again. Site work counts in the crew too: the site robot is one of the named robots and, as a role above, belongs to Recla. This page lists every run, newest first.") + " " + k("SJ9l98kf", "fKqscbp8")
         acik = hk["gecti"] + hk["kaldi"]
         turler = sorted(t.items(), key=lambda x: -x[1])
         sayi = (rozet(m, "%d raporda açık hüküm: %d geçti · %d kaldı%s" % (acik, hk["gecti"], hk["kaldi"], an_tr),

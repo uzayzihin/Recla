@@ -83,10 +83,10 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 300, system: \"Reader Claud - Recla'nin beyni. Stale lead'e samimi bir takip mesaji yaz. Kullanici onceki mesaja cevap vermedi: hatirlatma + yeni aci + soft CTA. Turkce, 2-3 cumle. UYARI: mesajin sonuna imza, kunye, MERSIS veya ret linki YAZMA - onlari gonderim katmani ekliyor.\", messages: [{ role: 'user', content: 'Lead: ' + $json.business_name + ' (' + ($json.segment || '-') + '). Gonderen: ' + $json.sender_name + '. Onceki mesaja 3+ gun cevap yok. Takip mesaji yaz.' }] }) }}"
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 300, system: \"Sen Recla'sin, satis robotu. Stale lead'e samimi bir takip mesaji yaz. Kullanici onceki mesaja cevap vermedi: hatirlatma + yeni aci + soft CTA. Turkce, 2-3 cumle. UYARI: mesajin sonuna imza, kunye, MERSIS veya ret linki YAZMA - onlari gonderim katmani ekliyor.\", messages: [{ role: 'user', content: 'Lead: ' + $json.business_name + ' (' + ($json.segment || '-') + '). Gonderen: ' + $json.sender_name + '. Onceki mesaja 3+ gun cevap yok. Takip mesaji yaz.' }] }) }}"
       },
       "id": "claude-draft",
-      "name": "Reader Claud takip mesaji yaz",
+      "name": "Recla takip mesaji yaz",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -136,14 +136,14 @@
       "main": [
         [
           {
-            "node": "Reader Claud takip mesaji yaz",
+            "node": "Recla takip mesaji yaz",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Reader Claud takip mesaji yaz": {
+    "Recla takip mesaji yaz": {
       "main": [
         [
           {

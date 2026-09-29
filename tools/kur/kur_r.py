@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # NE ÜRETİR: recla.app/robots — kadro sayfası (hizmet bölümleri: 3 grup × 63 sistem, durumlar diskten ölçülü, TR/EN,
 #   ders kimliği baloncukları, SSS + JSON-LD; 25 Eyl'den beri kadro katmanları kur_kadro.py ile envanter-son.json'dan:
-#   The Reader · Reader Robot ve asistan robotları · adlı robotlar · sistemler · araçlar · kaynak alanları · kayıt bağlantıları).
+#   The Reader · Recla ve asistan robotları · adlı robotlar · sistemler · araçlar · kaynak alanları · kayıt bağlantıları).
 #   Tek dosya çıkarır, dış istek yoktur. "3 robot" yanlıştı: grup sayısıydı.
 # DÖRT KAPI (hiçbiri geçmezse sayfa BASILMAZ): (1) diskte kurulu olup sayfada satırı olmayan skill var mı,
 #   (2) kurulu satır sayısı = diskteki SKILL.md sayısı mı, (3) grup sayaçları toplamı = genel toplam mı,
@@ -133,6 +133,9 @@ import kur_kadro as _KD
 ENV = _KD.oku()
 ENS = ENV["sayilar"]
 ENV_TR, ENV_EN = _KD.uzun(ENV["an"]), _KD.uzun(ENV["an"], True)
+_IS_ILK = min(x["ilk"] for x in ENV["gorev_robotlari"] if x.get("ilk"))   # K59d: işlerin başlangıcı (envanter)
+_t = _KD._t(_IS_ILK)
+_IS_ILK_TR, _IS_ILK_EN = "%d %s %d" % (_t.day, _KD.AY_UZUN[_t.month], _t.year), "%s %d, %d" % (_KD.AY_UZUN_EN[_t.month], _t.day, _t.year)
 _ENV_ASISTAN = {s: _KD._toplam(v) for s, v in ENV["asistan"].items()}
 # Okuması süren alanlar AD AD basılır (23 Eyl, terim-kaynak-izi): sayaç "175 Business Mastery kartı" diyordu, oysa 175 =
 # Business Mastery 98 + Profit Systems 77 (disk, 23 Eyl 05:0x). Adı bilinmeyen yeni alan klasörü gelirse sayfa BASILMAZ.
@@ -441,7 +444,7 @@ P.append(JS_ISARET)
 P.append('<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>')
 P.append('<main class="sayfa">')
 P.append('<header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
-         '<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · Reader Claude</div></div></header>')
+         '<div><div class="marka">Recla</div><div class="alt">' + _KO.LOGO_ALT + '</div></div></header>')
 
 _HERO_BAS = m.n                                   # hero anahtarları da kesme işaretinden geçer (öz-denetim 8)
 # hero · kaynak alanı adları ve iz dağılımı burada basılmaz (şef 25 Eyl 23:4x: tepe dörtlüden önce robot ya da kaynak alanı adı 0);
@@ -449,7 +452,12 @@ _HERO_BAS = m.n                                   # hero anahtarları da kesme i
 P.append('<section class="hero">'
   # K51 (ders kararı 27 Eyl): "kurdu/kuruyor" (nesne Recla) yalnız PCS Yazılım; robotlar Recla'yı "inşa ediyor". EN kalıp birebir.
   '<h1 class="giris">' + m.s("Recla’yı Recla’nın robotları inşa ediyor.", "Recla’s robots are building Recla.") + "</h1>" + k("a0GjG6td", "XJUqWH34") +
-  '<p class="alt giris">' + m.s(
+  # K59d (29 Eyl, ders 20260929-K59-ISIM-METINLERI-KARAR.md:45): cümle tek başına iddia; ölçülmüş sayı + kayıt bağlantısıyla aktarım
+  # kanıtı (XJUqWH34 XJU:63-66 "Not fake authority, real transfers."). Sayı ve başlangıç ENVANTERDEN (elle yazılmaz): iş = görev
+  # koşusu (ENS["gorev_kosu"]), başlangıç = görev robotlarının en eski "ilk" anı. Fayda fiili yok: canlıda ölçülmedi (K59 SONUC §3).
+  '<p class="alt giris">' + m.s("%d iş, %s tarihinden bu yana, her adımı kayıtlı:" % (ENS["gorev_kosu"], _IS_ILK_TR),
+                                "%d jobs since %s, every step on record:" % (ENS["gorev_kosu"], _IS_ILK_EN)) +
+  ' <a href="/robots/hareket">' + m.s("kayıt defteri", "the log") + '</a>. ' + m.s(
      "%d robot (görev adıyla robotların %d koşusu yanında), %d rolde %d asistan robot koşusu, %d sistem ve %d araç: hepsi %s kadro envanterinde diskten ve kayıttan sayıldı; aynı işin tekrarları tek robot sayıldı, kuralı robot listesinin başında. Dökümleri aşağıda, robotların ve araçların ad ad listesi ayrı sayfada. Hizmet bölümlerindeki @@TOPLAM@@ satırın her birinin yanında ya “kurulu” ya “inşa ediliyor” yazar; ikisi arasında bir şey yok. Her hizmet satırının kaynak izi de yanında."
      % (ENS["robot"], ENS["gorev_kosu"], ENS["asistan_rol"], ENS["asistan_kosu"], ENS["sistem"], ENS["arac_tam"], ENV_TR),
      "%d robots (with the %d runs of the task-named robots beside them), %d assistant robot runs in %d roles, %d systems and %d tools: all counted from disk and records in the crew inventory of %s; repeats of the same job were counted as one robot, the rule is at the top of the robot list. The breakdowns are below, and every robot and tool by name is on a separate page. Each of the @@TOPLAM@@ rows in the service sections says either “installed” or “being built”; there is nothing in between. Each service row carries its Source Trail too."
@@ -503,8 +511,8 @@ import kur_hareket as _HK
 HK_VERI = _HK.anlik_oku()
 P.append(_HK.bolum(m, HK_VERI, k))
 
-# "Üstteki iki rol" bölümü (Reader Claude + Şef, iki ayrı kart) kaldırıldı (25 Eyl): Reader Claude şefin kendisidir ($/CLAUDE.md §0),
-# kartı yukarıdaki kadro bölümünde "Reader Robot" katmanı; iki günlük bağlantısı "Kayıtlar" bölümünde, beşiyle birlikte.
+# "Üstteki iki rol" bölümü (Recla + Şef, iki ayrı kart) kaldırıldı (25 Eyl): Recla şefin kendisidir ($/CLAUDE.md §0),
+# kartı yukarıdaki kadro bölümünde "Recla" katmanı; iki günlük bağlantısı "Kayıtlar" bölümünde, beşiyle birlikte.
 # Sistemler (katman 4): akış · veritabanı · üretici · zamanlı iş · skill. Hizmet bölümlerinden (aşağıda) önce.
 _SIS_HTML = _kd(_KD.sistemler, ENV, k, set(KIM))
 _KADRO_HTML += _SIS_HTML
@@ -717,8 +725,8 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz �
 SSS = [
  # 25 Eyl (robot/robots-envanter): eski cevap "Sistemi üç robot kurar" diyordu; "3" şema bölümlerinin sayısıydı. Sayı artık envanterden.
  ("Bu sistemleri kim kurdu?", "Who built these systems?",
-  "Reader Claude, yani şef, işi tek sonuçlu görevlere böler ve asistan robotlarına dağıtır; kaynak kayıtlarını okuyup karta çeviren de onun asistan robotlarıdır. Sistemleri %d adlı robot kurar ve çalıştırır; her iş ayrı bir denetçiye kontrol ettirilir. İnsanın yaptığı tek şey onay vermek." % ENS["adli_robot"],
-  "Reader Claude, the conductor, splits the work into single-outcome tasks and hands them to its assistant robots; reading the source records and turning them into cards is also done by its assistant robots. %d named robots build and run the systems, and every job is checked by a separate auditor. The only thing a human does is approve." % ENS["adli_robot"],
+  "Recla, yani şef, işi tek sonuçlu görevlere böler ve asistan robotlarına dağıtır; kaynak kayıtlarını okuyup karta çeviren de onun asistan robotlarıdır. Sistemleri %d adlı robot kurar ve çalıştırır; her iş ayrı bir denetçiye kontrol ettirilir. İnsanın yaptığı tek şey onay vermek." % ENS["adli_robot"],
+  "Recla, the lead robot, splits the work into single-outcome tasks and hands them to its assistant robots; reading the source records and turning them into cards is also done by its assistant robots. %d named robots build and run the systems, and every job is checked by a separate auditor. The only thing a human does is approve." % ENS["adli_robot"],
   ("01M080C5", "ormd8kWA")),
  ("“Kurulu” tam olarak ne demek?", "What exactly does “installed” mean?",
   "O sistemin çalıştırılabilir bir dosyası var demek. Sayfadaki sayıları robot diskten sayar; kurulu satır sayısı diskteki dosya sayısına eşit değilse sayfa basılmaz, üretici durur.",

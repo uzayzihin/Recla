@@ -6,14 +6,14 @@
 <title>Recla: müşterini bulur, mesajını yazar, sen onaylarsın</title>
 <meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Ücretsiz başla, Gmail'ini sonra bağla." />
 <meta name="author" content="PCS Yazılım Organizasyon Limited Şirketi" />
-<meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Reader Claud, Recla" />
+<meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Recla" />
 <link rel="canonical" href="https://recla.app/app" />
 
 <!-- Open Graph (Facebook, WhatsApp, LinkedIn, vb.) -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Recla" />
 <meta property="og:title" content="Recla: işletmenin satış robotu" />
-<meta property="og:description" content="Lead bulur, mesaj atar, onay akışıyla gönderir. Beyni Reader Claud, eli bağlı Gmail. PCS Yazılım ürünü." />
+<meta property="og:description" content="Lead bulur, mesaj atar, onay akışıyla gönderir. Beyni Anthropic Claude, eli bağlı Gmail. PCS Yazılım ürünü." />
 <meta property="og:url" content="https://recla.app/app" />
 <!-- İŞ 7 — önce icon.svg idi. WhatsApp, LinkedIn ve Twitter/X SVG önizleme
      GÖSTERMEZ: bağlantı paylaşıldığında kart görselsiz çıkıyordu, yani
@@ -30,7 +30,7 @@
 <!-- Twitter/X Card -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Recla: işletmenin satış robotu" />
-<meta name="twitter:description" content="Lead bulur, mesaj atar, onay akışıyla gönderir. Beyni Reader Claud." />
+<meta name="twitter:description" content="Lead bulur, mesaj atar, onay akışıyla gönderir. Beyni Anthropic Claude." />
 <meta name="twitter:image" content="https://recla.app/public/og-cover.png" />
 <meta name="twitter:image:alt" content="Müşterini Recla bulsun: sen gönder demeden hiçbir şey gitmez." />
 
@@ -1178,12 +1178,12 @@ html.rc-standalone body{background:var(--bg)}
   .rc-mark { animation: none; }
 }
 
-/* In-flight onboard placeholder — Reader Claud arkaplanda çalışıyor */
+/* In-flight onboard placeholder — Recla arkaplanda çalışıyor */
 .rc-bub.rc-pending { font-style: italic; opacity: 0.75; }
 .rc-bub.rc-pending .rc-pending__word { color: var(--ink); font-weight: 500; }
 .rc-bub.rc-pending .rc-pending__meta { color: var(--muted); font-size: 11.5px; }
 
-/* Reader Claud welcome bubble — proaktif karşılama + suggestion chips */
+/* Recla welcome bubble — proaktif karşılama + suggestion chips */
 .rc-welcome { max-width: 86%; }
 .rc-onbintro { max-width: 86%; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; background: color-mix(in srgb, var(--vurgu) 8%, var(--surface)); border: 1px solid var(--vurgu); border-radius: 16px; animation: rcBubIn .25s ease both; }
 .rc-onbintro__title { font: 700 16px/1.3 var(--v2-yazi); color: var(--ink); }
@@ -1299,7 +1299,7 @@ html.rc-standalone body{background:var(--bg)}
 .rc-onb-intro__chip:active { transform: scale(.97); }
 
 /* Onboarding checklist — empty-home progress kartı. 3 adım tamamlanınca
-   kart kaybolur, kullanıcı Reader Claud akışına geçer. */
+   kart kaybolur, kullanıcı Recla akışına geçer. */
 .rc-stream .rc-checklist{align-self:stretch;background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;animation:rcBubIn .2s ease both}
 .rc-stream .rc-checklist__head{display:flex;justify-content:space-between;align-items:baseline}
 .rc-stream .rc-checklist__title{font:600 13.5px/1.3 var(--v2-yazi);color:var(--ink)}
@@ -1459,7 +1459,7 @@ html.rc-standalone body{background:var(--bg)}
 .rc-stream .rc-bub.rc-a .rc-md-img img{display:block;width:100%;height:auto}
 .rc-stream .rc-bub.rc-u .rc-bub__img-link{display:inline-block;margin:4px 0;border-radius:10px;overflow:hidden;max-width:200px}
 .rc-stream .rc-bub.rc-u .rc-bub__img{display:block;width:100%;height:auto;border-radius:10px}
-/* Reader Claud soru checklist'i — discovery sırasında her soru bir
+/* Recla soru checklist'i — discovery sırasında her soru bir
    görev satırı. Cevap verilince üstü çizilir, sıradaki vurgulanır. */
 .rc-tasklist{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;background:color-mix(in srgb,var(--vurgu) 6%,var(--surface));border:1px solid var(--vurgu);border-radius:14px;padding:10px 12px;animation:rcUpIn .25s ease}
 .rc-tasklist__head{font:700 11px/1.2 var(--v2-yazi);color:var(--vurgu-metin);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -1502,11 +1502,11 @@ html.rc-standalone body{background:var(--bg)}
 /* Claude Code-style progress panel — replaces the loose pile of rc-thinking
    + rc-tool bubbles with a single compact "what's happening now" component
    (action label + elapsed + bar + task list). Owner spec: visual experience
-   while Reader Claud builds a plan should mirror Claude Code's terminal
+   while Recla builds a plan should mirror Claude Code's terminal
    compaction view, not a scrolling tool feed. */
 .rc-stream .rc-progress{align-self:stretch;max-width:100%;padding:14px 16px 13px;background:linear-gradient(135deg, color-mix(in srgb, var(--vurgu) 6%, var(--surface)), color-mix(in srgb, var(--vurgu) 3%, var(--bg)));border:1px solid color-mix(in srgb, var(--vurgu) 35%, transparent);border-radius:12px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12.5px;color:var(--ink);display:flex;flex-direction:column;gap:9px;animation:rcBubIn .25s ease both;box-shadow:0 2px 12px color-mix(in srgb,var(--vurgu) 8%,transparent)}
 .rc-progress__top{display:flex;align-items:center;gap:8px;line-height:1.3}
-/* v383: Star rotating animasyonu — Reader Claud düşünüyor sinyali */
+/* v383: Star rotating animasyonu — Recla düşünüyor sinyali */
 .rc-progress__star{color:var(--vurgu);font-weight:700;font-size:15px;opacity:1;animation:rcProgStar 1.8s linear infinite;display:inline-block}
 @keyframes rcProgStar{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .rc-progress__phase{color:var(--ink);font-weight:600;letter-spacing:.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1550,7 +1550,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-stream .rc-error__retry:hover{background:#AE1B02}
 .rc-stream .rc-error__retry:active{transform:scale(.97)}
 
-/* Inline action chip — Reader Claud bir tool çalıştırdıktan sonra
+/* Inline action chip — Recla bir tool çalıştırdıktan sonra
    kullanıcıya "şuna git" tek tık erişim verir. Stream'in içinde bir bubble
    gibi durur ama kompakt, action-oriented. */
 .rc-stream .rc-act-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:9px;background:var(--vurgu-dugme);color:#fff;border:0;padding:9px 14px;border-radius:99px;font:600 12.5px/1.2 var(--v2-yazi);font-family:inherit;cursor:pointer;max-width:88%;transition:filter .15s,transform .1s;animation:rcBubIn .2s ease both}
@@ -1572,14 +1572,14 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-stream .rc-draft-chip__arrow{font-size:18px;line-height:1;color:var(--muted)}
 
 /* Recla Gold — 4. resmi marka rengi. Sadece yazılarda kullanılır
-   (UI paleti değişmez): "Recla" tüm geçişlerinde, "Reader Claud"da
+   (UI paleti değişmez): "Recla" tüm geçişlerinde, "Recla"da
    "Re" ve "Cla" harflerinde. Karakter ağırlığı normal/inherit, sadece
    color override. Hover/click davranışı yoktur — saf marka rengi. */
 .rc-gold{color:var(--vurgu-metin)}
 
-/* Plan card — Reader Claud's onboarding output (atkı bere şal → plan).
+/* Plan card — Recla's onboarding output (atkı bere şal → plan).
    Mono-styled, single "Onayla & Çalıştır" CTA. No edit affordance by
-   design: owner trusts Reader Claud's research, not their own guesswork. */
+   design: owner trusts Recla's research, not their own guesswork. */
 .rc-plan{align-self:stretch;max-width:520px;margin:8px 0;background:var(--surface);border:1px solid var(--hairline);border-radius:18px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:14px;animation:rcBubIn .25s ease both}
 .rc-plan__head{display:flex;align-items:flex-start;gap:12px}
 .rc-plan__icon{font-size:22px;line-height:1;flex-shrink:0}
@@ -1714,7 +1714,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-rep__chrow-bar{height:5px;background:rgba(0,0,0,.06);border-radius:99px;overflow:hidden}
 #rc-drawer-sheet .rc-rep__chrow-fill{height:100%;background:var(--vurgu);border-radius:99px;transition:width .35s ease}
 
-/* Reader Claud "beyne erişim" sheet */
+/* Recla "beyne erişim" sheet */
 #rc-drawer-sheet .rc-rc__lede{font:400 12.5px/1.5 var(--v2-yazi);color:var(--ink);background:var(--surface);border-left:3px solid var(--vurgu);padding:10px 12px;border-radius:8px;margin-bottom:14px}
 #rc-drawer-sheet .rc-rc__group{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--hairline)}
 #rc-drawer-sheet .rc-rc__group:last-of-type{border-bottom:0;padding-bottom:0}
@@ -1856,7 +1856,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__photo-chip{display:inline-block;background:color-mix(in srgb,var(--vurgu) 14%,transparent);color:var(--ink);border:1px solid var(--vurgu);font:600 10.5px/1 var(--v2-yazi);padding:2px 7px;border-radius:99px;letter-spacing:.02em}
 /* v390: sales_score badge — batch header (Ø) + lead-level (🎯). Renk = kalite:
    hot 80+ yeşil (satışa hazır), warm 60-79 amber (marjinal), dim <60 soluk
-   (Reader Claud'a tekrar ettirmeye değer). Migration henüz uygulanmadıysa
+   (Recla'ya tekrar ettirmeye değer). Migration henüz uygulanmadıysa
    sales_score NULL → chip render edilmez, graceful degrade. */
 #rc-drawer-sheet .rc-aq__score{display:inline-block;font:700 10.5px/1 var(--v2-yazi);padding:2px 7px;border-radius:99px;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin-left:6px;vertical-align:middle}
 #rc-drawer-sheet .rc-aq__score--hot{background:color-mix(in srgb,#1d6b3a 14%,transparent);color:#1d6b3a;border:1px solid #1d6b3a}
@@ -2800,7 +2800,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
             <div class="sys__title">Sistemler</div>
             <div style="width:40px"></div>
           </div>
-          <div class="sys__lede">Reader Claud'un sahası: değiştir, hero ve robotlar otomatik uyarlanır.</div>
+          <div class="sys__lede">Recla'nın sahası: değiştir, hero ve robotlar otomatik uyarlanır.</div>
           <div class="sys__grid" id="sysGrid"></div>
         </div>
       </section>
@@ -2849,7 +2849,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Müşteri</span>
         </button>
-        <button class="rc-bnav__btn rc-bnav__btn--center" data-bnav="ask" type="button" aria-label="Reader Claud'a sor">
+        <button class="rc-bnav__btn rc-bnav__btn--center" data-bnav="ask" type="button" aria-label="Recla'ya sor">
           <span class="rc-bnav__fab">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </span>
@@ -2874,7 +2874,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
 
 <script>
 /* =========================================================
-   Reader Claud — single-file prototype v3
+   Recla — single-file prototype v3
    - 4 screens: onboarding / home / catalog / settings
    - white-label via window.CONFIG
    - vanilla, no framework
@@ -2893,7 +2893,7 @@ window.CONFIG = {
     N8N_WEBHOOK_BASE: "",
   },
   BUSINESS_NAME: "Recla",
-  ASSISTANT_NAME: "Reader Claud",
+  ASSISTANT_NAME: "Recla",
   CITY: "İstanbul",
   LIVE_COUNTERS: { today_reached: 47, today_replies: 12, today_appointments: 3 },
   WEEK_SUMMARY: { reached: 312, replies: 41, appointments: 8, sales: 2 },
@@ -2956,7 +2956,7 @@ const i18n = {
       eksikAlan:"Üçünü de doldur. Biri eksikse doğru yerde arayamam.",
 
 
-      uspNeeded:"USP'n için en az 1 cümle gerek, Reader Claud'un yakıtı bu",
+      uspNeeded:"USP'n için en az 1 cümle gerek, Recla'nın yakıtı bu",
 
     },
     chat:{
@@ -3476,7 +3476,7 @@ async function loadSessionIntoHome(sessionId){
       if (planPayload && planPayload.plan && typeof window._reclaAppendPlanCard === 'function') {
         try { window._reclaAppendPlanCard(planPayload.plan, planPayload.business || ''); } catch (_) {}
       }
-      // Plan üretimi devam ediyor — Reader Claud arkaplanda Claude API'ye
+      // Plan üretimi devam ediyor — Recla arkaplanda Claude API'ye
       // çalışıyor. Kullanıcının browser tab'ı kapansa bile edge function çalışır
       // ve plan_ready geldiğinde bu mesaj UPDATE edilir → realtime subscribe
       // yeniden render eder. Kullanıcıya net mesaj: 'devam ediyor, bekleyin'.
@@ -3492,7 +3492,7 @@ async function loadSessionIntoHome(sessionId){
         if (!isStale && !existingPill) {
           const note = document.createElement("div");
           note.className = "rc-bub rc-a rc-pending";
-          note.innerHTML = `<span class="rc-pending__word">Reader Claud düşünüyor…</span><span class="rc-pending__meta"> · arkaplanda devam ediyor</span>`;
+          note.innerHTML = `<span class="rc-pending__word">Recla düşünüyor…</span><span class="rc-pending__meta"> · arkaplanda devam ediyor</span>`;
           stream.appendChild(note);
         } else if (isStale && !existingPill) {
           // Donmuş — kullanıcıyı "yeniden başlat" diye uyaran error bubble.
@@ -3504,7 +3504,7 @@ async function loadSessionIntoHome(sessionId){
       }
     }
     // Eski session yüklemesinde en üste scroll — kullanıcı kendi mesajıyla
-    // başlasın, uzun Reader Claud cevabı altında kendi mesajını kaybetmesin.
+    // başlasın, uzun Recla cevabı altında kendi mesajını kaybetmesin.
     stream.scrollTop = 0;
   } catch (e) {
     console.warn("[recla] loadSessionIntoHome failed", e);
@@ -3566,7 +3566,7 @@ function setReclaGlyphMode(mode, opts){
 }
 window.setReclaGlyphMode = setReclaGlyphMode;
 
-// v382: Proaktif action chip injector — Reader Claud her cevap verdiğinde
+// v382: Proaktif action chip injector — Recla her cevap verdiğinde
 // cevabın bağlamına göre alta tek-tık butonlar ekler. Sabit toolbar yerine,
 // 'lead buldum / Sistemler menüsü / Gmail bağla / Onay Kuyruğunda / atayım mı'
 // gibi her cümleye özel chip. Yusuf'un eski Recla UX'i — proaktif, dinamik.
@@ -3804,7 +3804,7 @@ async function finishOnboarding(){
   S.city = S.onb.city;
   S.onboarded = true;
   saveState();
-  // v388: owners.sales_profile + city + icp DB'ye yaz. Reader Claud bunu mail
+  // v388: owners.sales_profile + city + icp DB'ye yaz. Recla bunu mail
   // draft'larında inject edecek. Hata olursa sessizce devam (offline mode).
   try {
     const sb = (typeof getSb === "function") ? getSb() : null;
@@ -3823,7 +3823,7 @@ async function finishOnboarding(){
       if (S.onb.offer) update.package_summary = S.onb.offer.trim();
       if (!Object.keys(update).length) throw new Error('bos');
       await sb.from('owners').update(update).eq('id', owner.id);
-      // RECLA cache'i de güncelle (sayfa reload olmadan Reader Claud kullansın)
+      // RECLA cache'i de güncelle (sayfa reload olmadan Recla kullansın)
       Object.assign(owner, update);
     }
   } catch (_) { /* offline veya RLS hatası — sessizce geç, state localStorage'da kayıtlı */ }
@@ -3851,7 +3851,7 @@ function rcIlkAramayiKur(){
   const metin  = ne || ((typeof rcIlkIsOku === "function") ? rcIlkIsOku() : "");
   if (!metin) return;
   // C — komut artık ayrıştırılmış üç alandan kuruluyor: hedef ve yer
-  // ayrı ayrı belli olduğu için Reader Claud'a çok daha net bir arama
+  // ayrı ayrı belli olduğu için Recla'ya çok daha net bir arama
   // veriyor ("kuaförler" + "Kadıköy" → Places segment + city).
   inp.value = (kim && nerede)
     ? `${nerede} bölgesindeki ${kim} için 20 yeni lead ara. Onlara ${metin} satıyorum.`
@@ -3899,7 +3899,7 @@ function renderHome(){
     if (typeof showScreen === "function") { showScreen("onboarding"); return; }
   }
 
-  // Setup wizard mode: owner.icp empty → Reader Claud asks for the business
+  // Setup wizard mode: owner.icp empty → Recla asks for the business
   // line up front. Composer placeholder + hero sub-line shift to guide that.
   const needsOnboarding = !!(owner && (!owner.icp || String(owner.icp).trim() === ''));
 
@@ -3910,10 +3910,10 @@ function renderHome(){
   if (owner) { try { rcIlkAramayiKur(); } catch (_) {} }
   if (ci) ci.placeholder = needsOnboarding
     ? "Ne satılıyor, kime? (senin işin bir cümlede)"
-    : "Reader Claud'a yaz...";
+    : "Recla'ya yaz...";
   if (heroSub) heroSub.textContent = needsOnboarding
     ? "Ne satılıyor, kime?"
-    : "Reader Claud Satış Robotu";
+    : "Recla Satış Robotu";
   if (heroMeta) {
     if (needsOnboarding) {
       heroMeta.textContent = "Tek satır söyle, Recla kurulacak";
@@ -3940,7 +3940,7 @@ function renderHome(){
           }
         }
       } catch (_) {}
-      heroMeta.innerHTML = `<span class="rc-hero-plan">${planLabel}</span><span class="rc-hero-dot">·</span>${sysChip}${chanChips}<span class="rc-hero-dot">·</span><span class="rc-hero-live">Reader Claud aktif</span>`;
+      heroMeta.innerHTML = `<span class="rc-hero-plan">${planLabel}</span><span class="rc-hero-dot">·</span>${sysChip}${chanChips}<span class="rc-hero-dot">·</span><span class="rc-hero-live">Recla aktif</span>`;
     }
   }
 
@@ -4490,7 +4490,7 @@ window._rcRelTime = function (iso) {
 };
 
 // Shared drawer sheet primitives — reused by Raporlar, Müşteriler,
-// Reader Claud sheets. Bottom-aligned on mobile, centered on desktop,
+// Recla sheets. Bottom-aligned on mobile, centered on desktop,
 // backdrop dismisses, ESC closes. Sheet contents are filled by caller.
 /* Recla.Router — sheet'leri gerçek route'lara bağlar. pushState, popstate,
    derin link. _reclaOpenSheet artık bir sayfa açar (tam ekran), URL pusher.
@@ -4686,7 +4686,7 @@ const RC_GIRIS_EKRANLARI = {
     ],
   },
   robot: {
-    baslik: '🧠 Reader Claud',
+    baslik: '🧠 Recla',
     ozet: 'Robotun beyni: hangi motoru dinliyor, hangi kapılardan geçiyor.',
     maddeler: [
       ['Motor kapıları', 'Teklif kilitli değilse outreach başlamaz. Robot bu kuralı kendisi uygular.'],
@@ -4852,7 +4852,7 @@ function rcRobotSec(anahtar){
   const inp = document.getElementById('composerInput');
   if (inp) inp.placeholder = anahtar
     ? (RC_ROBOTLAR[anahtar].ad + ' çalışıyor. Ne sormak istersin?')
-    : "Reader Claud'a yaz...";
+    : "Recla'ya yaz...";
 }
 function rcRobotSecimHtml(){
   const sira = ['marketing','automation','business'];
@@ -5202,7 +5202,7 @@ window.rcHuniDamga = rcHuniDamga;
    owners.meta.funnel.ilk_lead_saniye alanına yazılır.
 
    Tahmin değil, gerçek kullanıcı süresi: yazma süresi de, ağ süresi de,
-   Reader Claud'un düşünme süresi de içinde. Tek bir sayı, tek bir vaat.
+   Recla'nın düşünme süresi de içinde. Tek bir sayı, tek bir vaat.
    ═══════════════════════════════════════════════════════════════════════════ */
 const RC_AKIS_T0 = 'recla.akis_t0';
 function rcAkisSaatiBaslat(){
@@ -5859,14 +5859,14 @@ async function showReportsSheet(rangeDays){
     sysFilter(sb.from("batches").select("id", { count: "exact", head: true }).eq("owner_id", owner.id).eq("status", "awaiting_approval")),
     sysFilter(sb.from("messages").select("channel_id, channels(identifier, type)").eq("owner_id", owner.id).eq("direction", "out")),
     sysFilter(sb.from("messages").select("direction, created_at, status, content, leads!lead_id(business_name)").eq("owner_id", owner.id).gte("created_at", weekAgo).order("created_at", { ascending: false }).limit(2000)),
-    // Reader Claud aktivitesi: son DAYS gün içinde çağırdığı tool'lar.
-    // (chat_messages owner-bazlı, sistem filtresi yok — Reader Claud aktivitesi tüm sistemler)
+    // Recla aktivitesi: son DAYS gün içinde çağırdığı tool'lar.
+    // (chat_messages owner-bazlı, sistem filtresi yok — Recla aktivitesi tüm sistemler)
     sb.from("chat_messages").select("tool_use, created_at").eq("owner_id", owner.id).not("tool_use", "is", null).gte("created_at", weekAgo).limit(2000),
     // Kullanıcının API tüketimi — son DAYS gün usage JSONB satırları.
     sb.from("chat_messages").select("usage").eq("owner_id", owner.id).not("usage", "is", null).gte("created_at", weekAgo).limit(2000),
     // Won leads sold_amount_tl + kazandıran mesajın kanal bilgisi.
     sysFilter(sb.from("leads").select("sold_amount_tl, updated_at, created_at, won_from_message_id, segment, messages!leads_won_from_message_id_fkey(channel_id, channels(identifier, type))").eq("owner_id", owner.id).eq("status", "won")),
-    // Reader Claud feedback: son DAYS gün içinde 👍/👎 işaretlenmiş cevaplar.
+    // Recla feedback: son DAYS gün içinde 👍/👎 işaretlenmiş cevaplar.
     sb.from("chat_messages").select("meta").eq("owner_id", owner.id).eq("role", "assistant").not("meta->feedback", "is", null).gte("created_at", weekAgo).limit(500),
   ]);
   // Group leads by status
@@ -5989,7 +5989,7 @@ async function showReportsSheet(rangeDays){
   const lost = buckets.lost || 0;
   const winRate = (won + lost) > 0 ? Math.round((won / (won + lost)) * 100) : 0;
 
-  // Bugün Reader Claud ne yaptı — son 12 messages event'i timeline
+  // Bugün Recla ne yaptı — son 12 messages event'i timeline
   const todayMid2 = new Date(); todayMid2.setHours(0,0,0,0);
   const todayMsgs = (weekDaily.data || [])
     .filter(m => m.created_at && new Date(m.created_at) >= todayMid2)
@@ -5998,7 +5998,7 @@ async function showReportsSheet(rangeDays){
   if (todayMsgs.length > 0) {
     todayTimelineHtml = `
       <div class="rc-rep__section">
-        <div class="rc-rep__section-title">📅 Bugün Reader Claud ne yaptı</div>
+        <div class="rc-rep__section-title">📅 Bugün Recla ne yaptı</div>
         <div class="rc-rep__timeline">
           ${todayMsgs.map(m => {
             const hh = new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -6019,7 +6019,7 @@ async function showReportsSheet(rangeDays){
     `;
   }
 
-  // Reader Claud feedback toplu — 👍/👎 sayısı + oran.
+  // Recla feedback toplu — 👍/👎 sayısı + oran.
   let fbUp = 0, fbDown = 0;
   for (const r of (feedbackRows.data || [])) {
     const v = r?.meta?.feedback;
@@ -6083,7 +6083,7 @@ async function showReportsSheet(rangeDays){
             </div>
           `;
         }).join('')}
-        <div class="rc-set__hint">Lead'lerin nereden geldiği. Reader Claud'a en verimli kaynağa yönelmesini söyleyebilirsiniz.</div>
+        <div class="rc-set__hint">Lead'lerin nereden geldiği. Recla'ya en verimli kaynağa yönelmesini söyleyebilirsiniz.</div>
       </div>
     `;
   }
@@ -6113,7 +6113,7 @@ async function showReportsSheet(rangeDays){
             <div class="rc-rep__chrow-bar"><div class="rc-rep__chrow-fill" style="width:${Math.round((v / chanMaxVal2) * 100)}%;background:#1d6b3a"></div></div>
           </div>
         `).join('')}
-        <div class="rc-set__hint">Kazanılan satışlarda kapanış mesajının kanalı. Reader Claud'a 'en kazandıran kanala lead bul' diyebilirsiniz.</div>
+        <div class="rc-set__hint">Kazanılan satışlarda kapanış mesajının kanalı. Recla'ya 'en kazandıran kanala lead bul' diyebilirsiniz.</div>
       </div>
     `;
   }
@@ -6142,7 +6142,7 @@ async function showReportsSheet(rangeDays){
             <div class="rc-rep__chrow-bar"><div class="rc-rep__chrow-fill" style="width:${Math.round((v / segMax) * 100)}%;background:#1d6b3a"></div></div>
           </div>
         `).join('')}
-        <div class="rc-set__hint">Reader Claud'a 'en kazandıran segmentte 20 lead daha bul' diyebilirsiniz.</div>
+        <div class="rc-set__hint">Recla'ya 'en kazandıran segmentte 20 lead daha bul' diyebilirsiniz.</div>
       </div>
     `;
   }
@@ -6177,7 +6177,7 @@ async function showReportsSheet(rangeDays){
                   </div>
                 `).join('')}
               </div>
-              <div class="rc-set__hint">Won status'a geçerken işaretlenen mesajlar. Reader Claud'a 'bu mesajı template olarak kullan' diyerek yeni lead'lere uygulayabilirsiniz.</div>
+              <div class="rc-set__hint">Won status'a geçerken işaretlenen mesajlar. Recla'ya 'bu mesajı template olarak kullan' diyerek yeni lead'lere uygulayabilirsiniz.</div>
             </div>
           `;
         }
@@ -6199,7 +6199,7 @@ async function showReportsSheet(rangeDays){
   const costPerDay = DAYS > 0 ? Math.round((costUsd / DAYS) * 100) / 100 : 0;
   const totalTokens = inputTokens + outputTokens;
 
-  // Reader Claud tool kullanımı — son DAYS gün, kategori bazlı bar chart.
+  // Recla tool kullanımı — son DAYS gün, kategori bazlı bar chart.
   // tool_use JSONB ya array ya tek obje (eski versiyon). İkisini de destekle.
   const toolLabel = {
     web_search: '🌐 Web search',
@@ -6241,7 +6241,7 @@ async function showReportsSheet(rangeDays){
           </div>
         `;
       }).join('')
-    : '<div class="rc-rep__empty">Reader Claud bu pencerede henüz tool çağırmadı.</div>';
+    : '<div class="rc-rep__empty">Recla bu pencerede henüz tool çağırmadı.</div>';
 
   // Aktif sistem badge — Reports'un hangi scope'a baktığını göster
   let sysScopeBadge = '';
@@ -6304,7 +6304,7 @@ async function showReportsSheet(rangeDays){
     ` : ''}
     <div class="rc-rep__section">
       <div class="rc-rep__section-title">Lead durumu</div>
-      ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Reader Claud'a "[şehir]'de [segment] ara" de.</div>`}
+      ${leadRows || `<div class="rc-rep__empty">Henüz lead yok. Recla'ya "[şehir]'de [segment] ara" de.</div>`}
     </div>
     ${sourceHtml}
     ${segHtml}
@@ -6360,7 +6360,7 @@ async function showReportsSheet(rangeDays){
     })() : ''}
     <div class="rc-rep__section">
       <div class="rc-rep__section-title">
-        🧠 Reader Claud aktivitesi
+        🧠 Recla aktivitesi
         <span class="rc-rep__row-v">${toolTotal} çağrı</span>
       </div>
       ${toolRowsHtml}
@@ -6373,7 +6373,7 @@ async function showReportsSheet(rangeDays){
           <div class="rc-rep__stat"><div class="rc-rep__stat-n">${fbDown}</div><div class="rc-rep__stat-l">👎 zayıf</div></div>
           <div class="rc-rep__stat"><div class="rc-rep__stat-n">${fbUpRate}%</div><div class="rc-rep__stat-l">tatmin oranı</div></div>
         </div>
-        <div class="rc-set__hint">Chat cevaplarında 👍/👎 işaretlemeleri. Düşük oran → ton/uzunluk değiştir; Settings → Reader Claud tercihleri.</div>
+        <div class="rc-set__hint">Chat cevaplarında 👍/👎 işaretlemeleri. Düşük oran → ton/uzunluk değiştir; Settings → Recla tercihleri.</div>
       </div>
     ` : ''}
     ${costUsd > 0 ? (() => {
@@ -6386,7 +6386,7 @@ async function showReportsSheet(rangeDays){
       const roiClass = roiX >= 50 ? 'wow' : roiX >= 10 ? 'ok' : roiX >= 1 ? 'slow' : 'stall';
       return `
       <div class="rc-rep__section">
-        <div class="rc-rep__section-title">💰 Reader Claud maliyeti (Anthropic)</div>
+        <div class="rc-rep__section-title">💰 Recla maliyeti (Anthropic)</div>
         <div class="rc-rep__grid">
           <div class="rc-rep__stat"><div class="rc-rep__stat-n">$${costUsd.toFixed(2)}</div><div class="rc-rep__stat-l">son ${DAYS}g</div></div>
           <div class="rc-rep__stat"><div class="rc-rep__stat-n">$${costPerDay.toFixed(2)}</div><div class="rc-rep__stat-l">ortalama/gün</div></div>
@@ -6404,7 +6404,7 @@ async function showReportsSheet(rangeDays){
       </div>
       `;
     })() : ''}
-    <div class="rc-rep__foot">Detay rapor için Reader Claud'a "bu haftaki performans" yaz → kanal kanal özet çıkarır.</div>
+    <div class="rc-rep__foot">Detay rapor için Recla'ya "bu haftaki performans" yaz → kanal kanal özet çıkarır.</div>
   `;
   // Time range toggle — tıkla, sheet'i o günlerle yeniden aç.
   body.querySelectorAll('[data-range]').forEach(btn => {
@@ -6515,8 +6515,8 @@ async function showCustomersSheet(opts){
         ? `<div class="rc-rep__empty rc-empty">
             <div class="rc-empty__icon">${window.v2Robot ? window.v2Robot.mini(44) : ''}</div>
             <div class="rc-empty__title">Henüz lead yok</div>
-            <div class="rc-empty__sub">Recla Google Places'ten lead bulur. Reader Claud'a hedef segment + şehir ver.</div>
-            <button class="rc-empty__cta" data-empty-ask type="button">🤖 Reader Claud'a sor: "${owner.icp ? esc(owner.icp.split('·')[0]?.trim() || 'lead') : 'lead'} ara"</button>
+            <div class="rc-empty__sub">Recla Google Places'ten lead bulur. Recla'ya hedef segment + şehir ver.</div>
+            <button class="rc-empty__cta" data-empty-ask type="button">🤖 Recla'ya sor: "${owner.icp ? esc(owner.icp.split('·')[0]?.trim() || 'lead') : 'lead'} ara"</button>
             <div class="rc-empty__hint">Veya yukarıdan "+ Yeni lead ekle" ile manuel ekle.</div>
           </div>`
         : `<div class="rc-rep__empty rc-empty">
@@ -6557,7 +6557,7 @@ async function showCustomersSheet(opts){
             </select>
             <button class="rc-cust__selbar-del" data-del-sel type="button">🗑 Sil</button>
             <select class="rc-cust__selbar-status" data-batch-action>
-              <option value="">🤖 Reader Claud aksiyonu…</option>
+              <option value="">🤖 Recla aksiyonu…</option>
               <option value="batch">✉ Toplu taslak (aynı şablon, isim kişiselleştir)</option>
               <option value="individual">✍ Bireysel taslak (her birine ayrı, açı farklı)</option>
               <option value="research">🔬 Önce araştır, sonra yaz (websitesini aç + ürünü incele)</option>
@@ -6832,7 +6832,7 @@ async function showCustomersSheet(opts){
 
       // Duplicate check: aynı owner_id + business_name (case-insensitive)
       // VEYA aynı phone/email zaten varsa kullanıcıyı uyar, yine de eklemek isterse
-      // izin ver. Manual add'de Reader Claud devre dışı, kullanıcı net karar verir.
+      // izin ver. Manual add'de Recla devre dışı, kullanıcı net karar verir.
       try {
         let query = sb.from('leads').select('id, business_name, phone, email, status').eq('owner_id', owner.id);
         const orParts = [`business_name.ilike.${business_name}`];
@@ -6909,7 +6909,7 @@ async function showCustomersSheet(opts){
     // Search input + body genel dinleyici.
     searchEl?.addEventListener('keydown', navHandler);
     body.addEventListener('keydown', navHandler);
-    // Empty state CTA: composer'a Reader Claud için soru bırak ve home'a git.
+    // Empty state CTA: composer'a Recla için soru bırak ve home'a git.
     body.querySelector('[data-empty-ask]')?.addEventListener('click', () => {
       const seg = owner.icp ? owner.icp.split('·')[0]?.trim() : 'lead';
       const prompt = `${seg || 'lead'} segmentinde 10 yeni lead ara`;
@@ -6991,7 +6991,7 @@ async function showCustomersSheet(opts){
         <div class="rc-aq__msg-to">
           <span>${m.direction === 'in' ? '← müşteri' : '→ Recla'} · ${esc(m.channels?.identifier || m.channels?.type || 'kanal')} · ${new Date(m.created_at).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' })}${statusChip ? ' · ' + statusChip : ''}${isWonFrom ? ' · <b class="rc-ld__msg-won">🏆 Kapanış</b>' : ''}</span>
           <span class="rc-ld__msg-actions">
-            ${m.direction === 'in' ? `<button class="rc-ld__msg-reply" data-reply-msg="${esc(m.id)}" data-reply-content="${esc((m.content || '').slice(0, 280))}" type="button" title="Reader Claud bu mesaja yanıt önersin">↩ Yanıtla</button>` : ''}
+            ${m.direction === 'in' ? `<button class="rc-ld__msg-reply" data-reply-msg="${esc(m.id)}" data-reply-content="${esc((m.content || '').slice(0, 280))}" type="button" title="Recla bu mesaja yanıt önersin">↩ Yanıtla</button>` : ''}
             ${m.direction === 'out' && lead.status === 'won' && !isWonFrom ? `<button class="rc-ld__msg-mark" data-mark-won="${esc(m.id)}" type="button" title="Bu mesaj kapanıştı işaretle">🏆</button>` : ''}
             <button class="rc-ld__msg-copy" data-copy-msg="${esc(m.id)}" type="button" title="İçeriği kopyala">⧉</button>
           </span>
@@ -7024,7 +7024,7 @@ async function showCustomersSheet(opts){
         ${address ? `<div class="rc-ld__addr">📍 ${esc(address)}</div>` : (lead.district ? `<div class="rc-ld__addr">📍 ${esc(lead.district)}</div>` : '')}
         ${lead.score_reasoning ? `<div class="rc-ld__why">${esc(lead.score_reasoning)}</div>` : ''}
         ${lead.status === 'won' && lead.sold_amount_tl ? `<div class="rc-ld__sold">🏆 Satış: <b>${Number(lead.sold_amount_tl).toLocaleString('tr-TR')} TL</b> <button class="rc-ld__sold-edit" data-edit-sold type="button">düzenle</button></div>` : ''}
-        <div class="rc-ld__tip" data-tip-slot>${lead.reader_claud_tip ? `<span class="rc-ld__tip-icon">🧠</span> <span class="rc-ld__tip-text">${esc(lead.reader_claud_tip)}</span> <button class="rc-ld__tip-act" data-tip-act type="button" title="Reader Claud chat'e aktar">▶ Aktar</button> <button class="rc-ld__tip-refresh" data-tip-refresh type="button" title="Yenile">↺</button>` : `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Reader Claud'un tavsiyesini al</button>`}</div>
+        <div class="rc-ld__tip" data-tip-slot>${lead.reader_claud_tip ? `<span class="rc-ld__tip-icon">🧠</span> <span class="rc-ld__tip-text">${esc(lead.reader_claud_tip)}</span> <button class="rc-ld__tip-act" data-tip-act type="button" title="Recla chat'e aktar">▶ Aktar</button> <button class="rc-ld__tip-refresh" data-tip-refresh type="button" title="Yenile">↺</button>` : `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Recla'nın tavsiyesini al</button>`}</div>
         <div class="rc-ld__actions-row">
           ${phoneClean ? `<a class="rc-ld__act" href="tel:${esc(phoneClean)}">📞 Ara</a>` : ''}
           ${waUrl ? `<a class="rc-ld__act" href="${esc(waUrl)}" target="_blank" rel="noopener" title="${lastOutText ? 'Son draft mesaj hazır' : ''}">💬 WhatsApp${lastOutText ? ' ✎' : ''}</a>` : ''}
@@ -7040,7 +7040,7 @@ async function showCustomersSheet(opts){
         `).join('')}
       </div>
 
-      <div class="rc-ld__section-title">Reader Claud'a sor (bu lead için)</div>
+      <div class="rc-ld__section-title">Recla'ya sor (bu lead için)</div>
       <div class="rc-ld__quick-chips">
         ${(() => {
           // Status-bazlı öncelik: lead'in şu anki durumuna göre en
@@ -7169,7 +7169,7 @@ async function showCustomersSheet(opts){
         }
       });
     });
-    // Reader Claud tavsiyesi — backend /lead-tip cache'li çağrı
+    // Recla tavsiyesi — backend /lead-tip cache'li çağrı
     // Audit fix: fetchTip in-flight guard (kullanıcı 'Yenile'ye 10 kez basarsa
     // 10 paralel API call — API spam + Anthropic burn). Tek concurrent call.
     let _tipInFlight = false;
@@ -7178,7 +7178,7 @@ async function showCustomersSheet(opts){
       _tipInFlight = true;
       const slot = body.querySelector('[data-tip-slot]');
       if (!slot) { _tipInFlight = false; return; }
-      slot.innerHTML = '<span class="rc-ld__tip-icon">🧠</span> <span class="rc-ld__tip-load">Reader Claud düşünüyor…</span>';
+      slot.innerHTML = '<span class="rc-ld__tip-icon">🧠</span> <span class="rc-ld__tip-load">Recla düşünüyor…</span>';
       try {
         const { data: { session } } = await sb.auth.getSession();
         const supaUrl = localStorage.getItem('recla.supabase_url');
@@ -7192,7 +7192,7 @@ async function showCustomersSheet(opts){
         if (!resp.ok || !data.tip) {
           slot.innerHTML = `<button class="rc-ld__tip-gen" data-tip-gen type="button">🧠 Tavsiye alınamadı, tekrar dene</button>`;
         } else {
-          slot.innerHTML = `<span class="rc-ld__tip-icon">🧠</span> <span class="rc-ld__tip-text">${data.tip.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])}</span> <button class="rc-ld__tip-act" data-tip-act type="button" title="Reader Claud chat'e aktar">▶ Aktar</button> <button class="rc-ld__tip-refresh" data-tip-refresh type="button" title="Yenile">↺</button>`;
+          slot.innerHTML = `<span class="rc-ld__tip-icon">🧠</span> <span class="rc-ld__tip-text">${data.tip.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])}</span> <button class="rc-ld__tip-act" data-tip-act type="button" title="Recla chat'e aktar">▶ Aktar</button> <button class="rc-ld__tip-refresh" data-tip-refresh type="button" title="Yenile">↺</button>`;
         }
         slot.querySelector('[data-tip-gen]')?.addEventListener('click', () => fetchTip(true));
         slot.querySelector('[data-tip-refresh]')?.addEventListener('click', () => fetchTip(true));
@@ -7214,7 +7214,7 @@ async function showCustomersSheet(opts){
       const composer = document.getElementById('composerInput');
       const formEl = document.getElementById('rc-comp');
       if (composer && formEl) {
-        composer.value = `"${nameSafe}" (id ${lead.id}) için Reader Claud tavsiyesi: "${text}". Bu tavsiyeyi uygula: gerekli tool çağrısını yap (mesaj draft, lead update, vs). Kullanıcıya sonucu bildir.`;
+        composer.value = `"${nameSafe}" (id ${lead.id}) için Recla tavsiyesi: "${text}". Bu tavsiyeyi uygula: gerekli tool çağrısını yap (mesaj draft, lead update, vs). Kullanıcıya sonucu bildir.`;
         composer.focus();
         setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 120);
       }
@@ -7222,7 +7222,7 @@ async function showCustomersSheet(opts){
     body.querySelector('[data-tip-gen]')?.addEventListener('click', () => fetchTip(false));
     body.querySelector('[data-tip-refresh]')?.addEventListener('click', () => fetchTip(true));
     body.querySelector('[data-tip-act]')?.addEventListener('click', () => pushTipToChat());
-    // Skor manuel override — Reader Claud verdiği skoru beğenmediğinde
+    // Skor manuel override — Recla verdiği skoru beğenmediğinde
     // 0-100 arası kendi skorunu girer.
     body.querySelector('[data-edit-score]')?.addEventListener('click', async () => {
       const cur = lead.score != null ? String(lead.score) : '';
@@ -7262,7 +7262,7 @@ async function showCustomersSheet(opts){
       renderList();
     });
 
-    // Quick chip → lead context'iyle Reader Claud'a prompt at, auto-submit.
+    // Quick chip → lead context'iyle Recla'ya prompt at, auto-submit.
     const nameSafe = (lead.business_name || 'lead').replace(/"/g, "'");
     const leadCtx = `Lead: "${nameSafe}" (id ${lead.id}, segment ${lead.segment || '-'}, ${lead.district || '-'}, ${lead.website ? 'site ' + lead.website : 'site yok'}, ${lead.phone ? 'tel ' + lead.phone : ''}${lead.email ? ', ' + lead.email : ''}).`;
     const quickPrompts = {
@@ -8168,8 +8168,8 @@ async function showApprovalsSheet(){
       body.innerHTML = `<div class="rc-rep__empty rc-empty">
         <div class="rc-empty__icon">📤</div>
         <div class="rc-empty__title">Onay bekleyen batch yok</div>
-        <div class="rc-empty__sub">Reader Claud bir batch hazırlayınca burada listelenir. Kullanıcı onayı olmadan hiçbir mesaj lead'e gitmez: şeffaflık prensibi.</div>
-        <button class="rc-empty__cta" data-empty-ask-batch type="button">🤖 Reader Claud'a sor: "En sıcak 5 lead'e email batch çıkar"</button>
+        <div class="rc-empty__sub">Recla bir batch hazırlayınca burada listelenir. Kullanıcı onayı olmadan hiçbir mesaj lead'e gitmez: şeffaflık prensibi.</div>
+        <button class="rc-empty__cta" data-empty-ask-batch type="button">🤖 Recla'ya sor: "En sıcak 5 lead'e email batch çıkar"</button>
       </div>`;
       const btn = body.querySelector('[data-empty-ask-batch]');
       btn?.addEventListener('click', () => {
@@ -8334,7 +8334,7 @@ async function showApprovalsSheet(){
     body.innerHTML = `
       ${rcUyumKartHtml(uyum)}
       ${rcTeklifKartHtml(teklif)}
-      <div class="rc-aq__lede">Reader Claud hazırladı, gönderim için onay bekliyor. Her batch'i incele, kanal ve mesajları doğrula, ardından gönder.</div>
+      <div class="rc-aq__lede">Recla hazırladı, gönderim için onay bekliyor. Her batch'i incele, kanal ve mesajları doğrula, ardından gönder.</div>
       ${batches.length > 1 ? `
         <div class="rc-aq__bulk">
           <button class="rc-aq__bulk-btn" data-approve-all type="button">⚡ Hepsini onayla &amp; gönder (${batches.length} batch)</button>
@@ -8498,7 +8498,7 @@ async function showApprovalsSheet(){
         renderLeadDetail(leadId);
       });
     });
-    // Inbound mesaja Reader Claud yanıt önersin — mesaj-spesifik
+    // Inbound mesaja Recla yanıt önersin — mesaj-spesifik
     body.querySelectorAll('[data-reply-msg]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -8542,16 +8542,16 @@ async function showApprovalsSheet(){
         setTimeout(() => { try { window.RECLA?._openThread?.(leadId); } catch (_) {} }, 250);
       });
     });
-    // ↺ Reader Claud yeniden yaz — kullanıcı neden istediğini sorup,
+    // ↺ Recla yeniden yaz — kullanıcı neden istediğini sorup,
     // lead context'iyle composer'a prompt yazar. Mesaj msgId backend'e
-    // gönderilir ki Reader Claud orijinal mesajı görsün + revize edip
+    // gönderilir ki Recla orijinal mesajı görsün + revize edip
     // aynı row'u update etsin (recla_update_draft tool önerilir).
     body.querySelectorAll('[data-rewrite]').forEach(btn => {
       btn.addEventListener('click', () => {
         const msgId = btn.dataset.rewrite;
         const leadName = btn.dataset.rewriteLead || 'lead';
         const guidance = prompt(
-          `"${leadName}" için Reader Claud nasıl yeniden yazsın?\n\nÖrn: "daha kısa, 2 cümle", "daha agresif, satışı zorla", "daha samimi, isimle hitap", "fiyat ekle", "soru ile bitir"`,
+          `"${leadName}" için Recla nasıl yeniden yazsın?\n\nÖrn: "daha kısa, 2 cümle", "daha agresif, satışı zorla", "daha samimi, isimle hitap", "fiyat ekle", "soru ile bitir"`,
           ''
         );
         if (!guidance || !guidance.trim()) return;
@@ -8624,7 +8624,7 @@ async function showApprovalsSheet(){
   await renderQueue();
 }
 // ─── Yardım sheet ─────────────────────────────────────────────────────
-// Kısa SSS: Recla nedir, Reader Claud nedir, akış adımları, sorular.
+// Kısa SSS: Recla nedir, Recla nedir, akış adımları, sorular.
 // ─── Sistemler sheet (v1.5) ────────────────────────────────────────────
 // Bir owner birden çok Recla sistemi işletebilir: Consultant (default),
 // Reels, SEO, Web, Reklam. Her sistem ayrı bir 'iş' — ayrı plan, ayrı
@@ -8664,7 +8664,7 @@ async function showSystemsSheet(){
   ];
 
   // v372: Ders 2 (Generalist vs. Specialist) — 3 pazar × niş preset'leri.
-  // Tıklanınca sistem + plan tek seferde oluşur, KOBİ Reader Claud'a niş
+  // Tıklanınca sistem + plan tek seferde oluşur, KOBİ Recla'ya niş
   // bilgisi yazmaya gerek duymaz. Her preset bir niş şablonu.
   const nichePresets = [
     // Sağlık pazarı
@@ -8751,7 +8751,7 @@ async function showSystemsSheet(){
         </div>
       `).join('')}
     </div>
-    <div class="rc-set__hint" style="margin-top:10px">Boş sistem eklersen Reader Claud discovery sorularıyla niş belirler. Üstteki preset'ler daha hızlı kestirme.</div>
+    <div class="rc-set__hint" style="margin-top:10px">Boş sistem eklersen Recla discovery sorularıyla niş belirler. Üstteki preset'ler daha hızlı kestirme.</div>
   `;
 
   body.querySelectorAll('[data-activate-sys]').forEach(b => {
@@ -8983,7 +8983,7 @@ async function showWaLinkSheet(){
 
     const linked = codeInfo.already_linked && codeInfo.linked_phone;
     body.innerHTML = `
-      <div class="rc-set__hint" style="margin-bottom:12px">Reader Claud'la PWA dışından, telefonundan WhatsApp üzerinden konuş. Ana ekrandan ikona dokunmadan, WhatsApp'tan tek tuşla "kaç lead var?", "son raporu özetle", "bekleyenleri göster" yazabilirsin.</div>
+      <div class="rc-set__hint" style="margin-bottom:12px">Recla'yla PWA dışından, telefonundan WhatsApp üzerinden konuş. Ana ekrandan ikona dokunmadan, WhatsApp'tan tek tuşla "kaç lead var?", "son raporu özetle", "bekleyenleri göster" yazabilirsin.</div>
 
       ${linked ? `
         <div class="rc-wa__linked">
@@ -8991,7 +8991,7 @@ async function showWaLinkSheet(){
           <div class="rc-wa__linked-body">
             <div class="rc-wa__linked-title">Bağlı</div>
             <div class="rc-wa__linked-phone">${esc(codeInfo.linked_phone)}</div>
-            <div class="rc-wa__linked-meta">Bu numaradan gelen mesajlar Reader Claud chat'ine düşer.</div>
+            <div class="rc-wa__linked-meta">Bu numaradan gelen mesajlar Recla chat'ine düşer.</div>
           </div>
         </div>
 
@@ -9012,7 +9012,7 @@ async function showWaLinkSheet(){
           <div class="rc-wa__cmd"><code>/yardım</code> · komut listesi</div>
           <div class="rc-wa__cmd"><code>/unlink</code> · bağlantıyı kopar</div>
         </div>
-        <div class="rc-set__hint">Bunların dışında istediğin gibi konuş: "ne yapayım", "fikir ver" gibi serbest sorular Reader Claud'a düşer, chat olarak cevap alırsın.</div>
+        <div class="rc-set__hint">Bunların dışında istediğin gibi konuş: "ne yapayım", "fikir ver" gibi serbest sorular Recla'ya düşer, chat olarak cevap alırsın.</div>
 
         <div class="rc-ld__section-title" style="margin-top:18px">Yeni telefon eklemek istersen</div>
       ` : ''}
@@ -9041,7 +9041,7 @@ async function showWaLinkSheet(){
       <div class="rc-wa__step">
         <div class="rc-wa__step-num">3</div>
         <div class="rc-wa__step-body">
-          <div class="rc-wa__step-title">Reader Claud "✓ Bağlandı" yazar</div>
+          <div class="rc-wa__step-title">Recla "✓ Bağlandı" yazar</div>
           <div class="rc-wa__step-meta">Bundan sonra direkt o numaradan yazabilirsin: "kaç lead?", "son rapor", "planı göster".</div>
         </div>
       </div>
@@ -9072,10 +9072,10 @@ function showHelpSheet(){
     <div class="rc-help__guide">
       <div class="rc-help__guide-title">🚀 İlk gün akışı</div>
       <div class="rc-help__guide-step"><b>1</b> <span><b>İş tanımı yaz</b>. Composer'a 1-2 cümle: ne satıyorsun, kime, nereden müşteri buluyorsun.</span></div>
-      <div class="rc-help__guide-step"><b>2</b> <span><b>Reader Claud'un sorularını cevapla</b>. 15 kritik soru sorar (sınırsız mı, sezonluk mu, fiyat aralığı…). Her cümleyi atlama; plan eksik bilgiyle çıkar.</span></div>
+      <div class="rc-help__guide-step"><b>2</b> <span><b>Recla'nın sorularını cevapla</b>. 15 kritik soru sorar (sınırsız mı, sezonluk mu, fiyat aralığı…). Her cümleyi atlama; plan eksik bilgiyle çıkar.</span></div>
       <div class="rc-help__guide-step"><b>3</b> <span><b>Plan onayla</b>. Sayılar (gelir tahmini, kanal, kime satıldığı) makulse "Onayla & Çalıştır". Ürün fotoğrafı eklemek gönderim dönüşümünü ciddi arttırır.</span></div>
-      <div class="rc-help__guide-step"><b>4</b> <span><b>Gmail'ini bağla</b>. Ayarlar → Kanallar → Gmail. Reader Claud kendi Gmail'inden gönderir, Sent klasöründe görünür (Classic planda böyle; Pro/Business'ta kendi alan adından gönderebilirsin).</span></div>
-      <div class="rc-help__guide-step"><b>5</b> <span><b>Lead ara + “Sen Onayla”yı izle</b>. Reader Claud'a "Kadıköy'de tavukçu 20 lead" de. Mesajlar hazır olunca bildirim gelir, “Sen Onayla” ekranında incele.</span></div>
+      <div class="rc-help__guide-step"><b>4</b> <span><b>Gmail'ini bağla</b>. Ayarlar → Kanallar → Gmail. Recla kendi Gmail'inden gönderir, Sent klasöründe görünür (Classic planda böyle; Pro/Business'ta kendi alan adından gönderebilirsin).</span></div>
+      <div class="rc-help__guide-step"><b>5</b> <span><b>Lead ara + “Sen Onayla”yı izle</b>. Recla'ya "Kadıköy'de tavukçu 20 lead" de. Mesajlar hazır olunca bildirim gelir, “Sen Onayla” ekranında incele.</span></div>
       <div class="rc-help__guide-tip">İlk gün hedef: 1 plan, 1 kanal, 5+ lead, 1 mesaj onayı. Gerçek satış ortalama 12 günde çıkar.</div>
       <button class="rc-cust__save" type="button" style="margin-top:10px;width:100%" onclick="window.startReclaTour && window.startReclaTour(); _reclaCloseSheet && _reclaCloseSheet();">▶︎ İnteraktif turu tekrar başlat</button>
     </div>
@@ -9086,17 +9086,17 @@ function showHelpSheet(){
     </details>
 
     <details class="rc-help__q">
-      <summary><span><span class="rc-gold">Re</span>ader <span class="rc-gold">Cla</span>ud kim?</span></summary>
+      <summary><span><span class="rc-gold">Recla</span>'nın beyni ne?</span></summary>
       <div class="rc-help__a">Recla'nın beyni: işe göre model seçen yapay zekâ. Komutu sana verir, ama Recla'nın aklı odur. Yanlış komutta filtre olarak durur, Recla'nın itibarını korur.</div>
     </details>
 
     <details class="rc-help__q">
       <summary>Akış nasıl işliyor?</summary>
       <div class="rc-help__a">
-        1. Ne satıldığını tek cümle yaz → Reader Claud plan kurar<br>
+        1. Ne satıldığını tek cümle yaz → Recla plan kurar<br>
         2. Plan'ı incele → "Onayla &amp; çalıştır"<br>
         3. Email/IG/WhatsApp kanallarını bağla (Classic Email; Pro IG; Business WA)<br>
-        4. Reader Claud firmaları bulur, mesajları yazar → “Sen Onayla”ya düşer<br>
+        4. Recla firmaları bulur, mesajları yazar → “Sen Onayla”ya düşer<br>
         5. Her mesajı gör, düzenle, atla veya toplu onayla<br>
         6. Gönderim bağlı Gmail'den, Sent klasöründe görünür (şeffaflık)
       </div>
@@ -9104,7 +9104,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary>Recla doğrudan mesaj atabilir mi?</summary>
-      <div class="rc-help__a">Hayır. <b>Onay olmadan hiçbir şey lead'e gitmez.</b> Reader Claud taslar, “Sen Onayla”ya düşer, kullanıcı inceler. Onaylanırsa bağlı Gmail'den çıkar. Şeffaflık prensibi.</div>
+      <div class="rc-help__a">Hayır. <b>Onay olmadan hiçbir şey lead'e gitmez.</b> Recla taslar, “Sen Onayla”ya düşer, kullanıcı inceler. Onaylanırsa bağlı Gmail'den çıkar. Şeffaflık prensibi.</div>
     </details>
 
     <details class="rc-help__q">
@@ -9114,7 +9114,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary>“Sen Onayla” ne işe yarar?</summary>
-      <div class="rc-help__a">Reader Claud bir mesaj destesi hazırlar (örn. 10 firmaya açılış mesajı), buraya düşer. Menü → 📤 “Sen Onayla” ekranından her mesaj görüntülenir, düzenlenir veya atlanır. "Onayla &amp; gönder" basınca Recla gönderimi başlatır.</div>
+      <div class="rc-help__a">Recla bir mesaj destesi hazırlar (örn. 10 firmaya açılış mesajı), buraya düşer. Menü → 📤 “Sen Onayla” ekranından her mesaj görüntülenir, düzenlenir veya atlanır. "Onayla &amp; gönder" basınca Recla gönderimi başlatır.</div>
     </details>
 
     <details class="rc-help__q">
@@ -9134,7 +9134,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary>Lead bulamıyor, ne yapayım?</summary>
-      <div class="rc-help__a">Reader Claud Google Places üzerinden lead bulur. Spesifik segment + şehir + ilçe ver: "Kadıköy'de tavukçu", "Beşiktaş'ta web ajansı". Genel terimler ("müşteri", "iş") sonuç vermez. Ayrıca + Yeni lead ekle ile manuel girilebilir. CSV import da var (Müşteriler → ⤓ İçe aktar).</div>
+      <div class="rc-help__a">Recla Google Places üzerinden lead bulur. Spesifik segment + şehir + ilçe ver: "Kadıköy'de tavukçu", "Beşiktaş'ta web ajansı". Genel terimler ("müşteri", "iş") sonuç vermez. Ayrıca + Yeni lead ekle ile manuel girilebilir. CSV import da var (Müşteriler → ⤓ İçe aktar).</div>
     </details>
 
     <details class="rc-help__q">
@@ -9178,11 +9178,11 @@ function showHelpSheet(){
 
     <details class="rc-help__q">
       <summary>Otomatik takip nasıl çalışıyor?</summary>
-      <div class="rc-help__a">Settings → Otomasyon'dan ayarlanır: cevapsız gün eşiği (default 3 gün), lead başına max takip mesajı (default 2), sabah brief saati (default 09:00). Her sabah Recla cron'u stale lead'leri tarar, Reader Claud takip taslakları çıkarır, “Sen Onayla”ya bırakır. Kullanıcı onaylayınca gider.</div>
+      <div class="rc-help__a">Settings → Otomasyon'dan ayarlanır: cevapsız gün eşiği (default 3 gün), lead başına max takip mesajı (default 2), sabah brief saati (default 09:00). Her sabah Recla cron'u stale lead'leri tarar, Recla takip taslakları çıkarır, “Sen Onayla”ya bırakır. Kullanıcı onaylayınca gider.</div>
     </details>
 
     <details class="rc-help__q">
-      <summary>Reader Claud ayarları niye değiştirilemez?</summary>
+      <summary>Recla ayarları niye değiştirilemez?</summary>
       <div class="rc-help__a">Model işe göre seçilir: günlük işte hızlı model, zor işte daha güçlüsü. Ayarı sen değiştirmezsin ki her mesaj aynı denetimden geçsin; hiçbir mesaj sen onaylamadan gitmez.</div>
     </details>
 
@@ -9340,10 +9340,10 @@ async function showAdminSheet(){
       <div class="rc-adm__cron">
         <div class="rc-adm__cron-row">
           <button class="rc-cust__cancel" data-cron-scan="dry" type="button">Dry-run (sadece say)</button>
-          <button class="rc-cust__save" data-cron-scan="live" type="button">Live: Reader Claud taslakları yazsın</button>
+          <button class="rc-cust__save" data-cron-scan="live" type="button">Live: Recla taslakları yazsın</button>
         </div>
         <div class="rc-adm__cron-out" data-cron-out hidden></div>
-        <div class="rc-set__hint">/scheduled/followup-scan endpoint'i tetikler. Dry-run sadece sayım; live mode Reader Claud her stale lead (3-7g cevapsız) için Anthropic call yapar + draft batch oluşturur. Cron servisi (cron-job.org / GitHub Actions) günde 1 vurabilir.</div>
+        <div class="rc-set__hint">/scheduled/followup-scan endpoint'i tetikler. Dry-run sadece sayım; live mode Recla her stale lead (3-7g cevapsız) için Anthropic call yapar + draft batch oluşturur. Cron servisi (cron-job.org / GitHub Actions) günde 1 vurabilir.</div>
       </div>
 
       <div class="rc-ld__section-title">Bekleyen yükseltme talepleri (${pending.length})</div>
@@ -9382,7 +9382,7 @@ async function showAdminSheet(){
         const mode = b.dataset.cronScan; // 'dry' veya 'live'
         const secret = prompt('CRON_SECRET (Supabase env değerinden):');
         if (!secret) return;
-        if (mode === 'live' && !confirm('Live mode: Reader Claud her stale lead için Anthropic call yapacak (cost). Devam?')) return;
+        if (mode === 'live' && !confirm('Live mode: Recla her stale lead için Anthropic call yapacak (cost). Devam?')) return;
         b.disabled = true; const orig = b.textContent; b.textContent = 'Çağrılıyor…';
         cronOut.hidden = false; cronOut.textContent = 'Çalışıyor…';
         try {
@@ -9616,7 +9616,7 @@ async function showSettingsSheet(){
         return `
       <div class="rc-mailch__form" data-mailch-form="user_gmail_oauth" ${mailCh === 'user_gmail_oauth' ? '' : 'hidden'}>
         ${gmailReady
-          ? `<div class="rc-set__hint" style="color:#1d6b3a"><b>✓ Gmail bağlı: ${esc(emailChan.identifier || emailChan.credentials.user_email || '')}.</b> Reader Claud lead'lere bu Gmail'den mail atar. Sent klasöründe görünür.</div>
+          ? `<div class="rc-set__hint" style="color:#1d6b3a"><b>✓ Gmail bağlı: ${esc(emailChan.identifier || emailChan.credentials.user_email || '')}.</b> Recla lead'lere bu Gmail'den mail atar. Sent klasöründe görünür.</div>
              <button class="rc-cust__save rc-mailch__save" type="button" data-gmail-rebind>Hesap değiştir / yeniden bağla</button>`
           : `<div class="rc-set__hint">Google ile giriş yap → "Gmail erişimine izin ver" → otomatik dön. Recla saklamaz, sadece <b>send</b> + <b>readonly</b> scope ister.</div>
              <button class="rc-cust__save rc-mailch__save" type="button" data-gmail-connect>🟢 Gmail ile bağlan</button>`}
@@ -9633,11 +9633,11 @@ async function showSettingsSheet(){
       </div>
     </div>
 
-    <!-- Satış CTA — Reader Claud her mailin sonuna bunu koyar. Boşsa
+    <!-- Satış CTA — Recla her mailin sonuna bunu koyar. Boşsa
          owner.whatsapp_phone (Recla WA bağlı) wa.me link otomatik. -->
     <div class="rc-set__group" id="rc-sales-cta-group">
       <div class="rc-set__group-title">📅 Müşteri Randevu Link'in</div>
-      <div class="rc-set__hint" style="margin-bottom:10px">Reader Claud'un attığı her mailin sonuna bu link iliştirilir. Müşteri "evet görüşelim" derse buradan ulaşır. <b>Boş bırakırsan</b> Recla WhatsApp bağlı numarana <code>wa.me</code> link otomatik.</div>
+      <div class="rc-set__hint" style="margin-bottom:10px">Recla'nın attığı her mailin sonuna bu link iliştirilir. Müşteri "evet görüşelim" derse buradan ulaşır. <b>Boş bırakırsan</b> Recla WhatsApp bağlı numarana <code>wa.me</code> link otomatik.</div>
       <div class="rc-apikey__row">
         <label class="rc-set__lbl">🔗 Randevu / iletişim link'i <span class="rc-set__lbl-sub">(Calendly, web form, wa.me, vs.)</span></label>
         <input class="rc-cust__input" data-meta-path="sales_cta" type="url" placeholder="https://calendly.com/yusuf veya https://wa.me/9053..." value="${esc(o?.meta?.sales_cta || '')}" autocomplete="off" />
@@ -9647,11 +9647,11 @@ async function showSettingsSheet(){
       </div>
     </div>
 
-    <!-- Reader Claud Kapasitesi — bugünkü kullanım barı.
+    <!-- Recla Kapasitesi — bugünkü kullanım barı.
          $ rakamı YOK — kullanıcı dostu metafor (taze/aktif/yoğun/dinleniyor). -->
     <div class="rc-set__group" id="rc-capacity-group">
-      <div class="rc-set__group-title">⚡ Reader Claud Kapasitesi</div>
-      <div class="rc-set__hint" style="margin-bottom:10px">Reader Claud her gün belli bir araştırma kapasitesi kullanır. Dolduğunda 24 saatte tazelenir. Sohbet geçmişi her zaman kayıtlı.</div>
+      <div class="rc-set__group-title">⚡ Recla Kapasitesi</div>
+      <div class="rc-set__hint" style="margin-bottom:10px">Recla her gün belli bir araştırma kapasitesi kullanır. Dolduğunda 24 saatte tazelenir. Sohbet geçmişi her zaman kayıtlı.</div>
       <div id="rc-capacity-widget" style="padding:12px 14px;border-radius:12px;background:var(--card,#fff);border:1px solid var(--line,#e7dccb)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <span id="rc-cap-label" style="font-weight:500;font-size:14px;color:var(--ink,#1a1714)">Yükleniyor…</span>
@@ -9754,7 +9754,7 @@ async function showSettingsSheet(){
 
     <div class="rc-set__group">
       <div class="rc-set__group-title">🧪 Test modu</div>
-      <div class="rc-set__hint" style="margin-bottom:10px">Test modu açıkken Reader Claud her şeyi yapar (lead arar, mesaj draft'lar, plan kurar) <b>ama gerçek mail/IG/WA gönderimi yapılmaz</b>. Onay kuyruğunda "🧪 SANDBOX" badge'i ile görürsün. Pilot deneme + yeni segment denemek için açık tut.</div>
+      <div class="rc-set__hint" style="margin-bottom:10px">Test modu açıkken Recla her şeyi yapar (lead arar, mesaj draft'lar, plan kurar) <b>ama gerçek mail/IG/WA gönderimi yapılmaz</b>. Onay kuyruğunda "🧪 SANDBOX" badge'i ile görürsün. Pilot deneme + yeni segment denemek için açık tut.</div>
       <label class="rc-set__lbl rc-set__lbl-row">
         <input type="checkbox" data-f="sandbox_mode" ${o?.meta?.sandbox_mode ? 'checked' : ''} />
         <span><b>Test modu aktif</b>: mesajlar gerçek lead'e gitmez (sandbox)</span>
@@ -9772,7 +9772,7 @@ async function showSettingsSheet(){
 
       <label class="rc-set__lbl rc-set__lbl-row">
         <input type="checkbox" data-f="auto_followup" ${autoFollowup ? 'checked' : ''} />
-        <span>Otomatik takip taslakları (Reader Claud cevapsız lead'lere her gün taslak hazırlasın)</span>
+        <span>Otomatik takip taslakları (Recla cevapsız lead'lere her gün taslak hazırlasın)</span>
       </label>
 
       <label class="rc-set__lbl">Cevapsız gün eşiği</label>
@@ -9815,7 +9815,7 @@ async function showSettingsSheet(){
             ? '✗ Sistem bildirimleri engelli (tarayıcı ayarları)'
             : '🔔 Sistem bildirimlerini aç')
       }</button>
-      <div class="rc-set__hint">Reader Claud yeni batch hazırladığında (tab kapalıyken veya başka pencerede iken) sistem bildirimi gelir. Mesajların hazır olduğu gözden kaçırılmaz.</div>
+      <div class="rc-set__hint">Recla yeni batch hazırladığında (tab kapalıyken veya başka pencerede iken) sistem bildirimi gelir. Mesajların hazır olduğu gözden kaçırılmaz.</div>
     </div>
 
     <div class="rc-set__group">
@@ -9823,7 +9823,7 @@ async function showSettingsSheet(){
       <div class="rc-set__test-row">
         <button class="rc-cust__primary" data-demo-start type="button" style="background:var(--vurgu-dugme);color:#fff;font-weight:600;flex:1;min-height:44px">🎬 Tek tıkla demo sahnesi başlat (5 dk)</button>
       </div>
-      <div class="rc-set__hint">Tek tıkla: test modu açar, 5 örnek lead ekler, Reader Claud onlara mail draft hazırlar, onay kuyruğuna düşürür. Yanına KOBİ otururken Recla'yı uçtan uca göstermek için. Tüm akış sandbox: gerçek mesaj gitmez.</div>
+      <div class="rc-set__hint">Tek tıkla: test modu açar, 5 örnek lead ekler, Recla onlara mail draft hazırlar, onay kuyruğuna düşürür. Yanına KOBİ otururken Recla'yı uçtan uca göstermek için. Tüm akış sandbox: gerçek mesaj gitmez.</div>
       <div class="rc-set__test-row" style="margin-top:8px">
         <button class="rc-cust__cancel" data-seed-demo type="button" style="flex:1">🧪 Sadece 5 lead ekle</button>
         <button class="rc-cust__cancel" data-demo-mail type="button" style="flex:1">✉ Sadece 1 mail taslat</button>
@@ -9832,12 +9832,12 @@ async function showSettingsSheet(){
     </div>
 
     <div class="rc-set__group">
-      <div class="rc-set__group-title">Reader Claud tercihleri</div>
+      <div class="rc-set__group-title">Recla tercihleri</div>
       <label class="rc-set__lbl">Yasak kelimeler (virgülle ayır)</label>
       <input class="rc-cust__input" data-f="rc_banned" value="${esc((o.meta?.reader_claud_preferences?.banned_words || []).join(', '))}" placeholder="örn: 'küçük, fırsat, kaçırma, hemen alın'" />
       <label class="rc-set__lbl">Mesaj uzunluğu (lead'e gönderilen taslaklar)</label>
       <select class="rc-cust__input" data-f="rc_msg_length">
-        <option value=""${!o.meta?.reader_claud_preferences?.msg_length ? ' selected' : ''}>Otomatik (Reader Claud karar verir)</option>
+        <option value=""${!o.meta?.reader_claud_preferences?.msg_length ? ' selected' : ''}>Otomatik (Recla karar verir)</option>
         <option value="short"${o.meta?.reader_claud_preferences?.msg_length === 'short' ? ' selected' : ''}>Kısa (max 3 cümle, doğrudan satış)</option>
         <option value="medium"${o.meta?.reader_claud_preferences?.msg_length === 'medium' ? ' selected' : ''}>Orta (5-7 cümle, paragraflı)</option>
         <option value="long"${o.meta?.reader_claud_preferences?.msg_length === 'long' ? ' selected' : ''}>Uzun (detaylı, ürün özellikleri, sosyal kanıt)</option>
@@ -9846,7 +9846,7 @@ async function showSettingsSheet(){
       <textarea class="rc-cust__input rc-set__ta" data-f="rc_signature" placeholder="örn: 'Yusuf İ. Aydın · PCS Yazılım · +90 ...'">${esc(o.meta?.reader_claud_preferences?.signature || '')}</textarea>
       <label class="rc-set__lbl">Özel talimat (her cevapta uygulanır)</label>
       <textarea class="rc-cust__input rc-set__ta" data-f="rc_custom" placeholder="örn: 'Mail'lerde ürün linkini her zaman ekle' / 'Pazarlık marjı %15'">${esc(o.meta?.reader_claud_preferences?.custom_instructions || '')}</textarea>
-      <div class="rc-set__hint">Yasak kelimeler Reader Claud'un sözlüğünden çıkar. Mesaj uzunluğu draft'lara şablon olur. İmza taslaklarda en alta eklenir. Özel talimat her chat + draft cevabında uygulanır.</div>
+      <div class="rc-set__hint">Yasak kelimeler Recla'nın sözlüğünden çıkar. Mesaj uzunluğu draft'lara şablon olur. İmza taslaklarda en alta eklenir. Özel talimat her chat + draft cevabında uygulanır.</div>
       ${(() => {
         const pp = o.meta?.reader_claud_preferences || {};
         const bw = Array.isArray(pp.banned_words) ? pp.banned_words.filter(Boolean) : [];
@@ -9855,7 +9855,7 @@ async function showSettingsSheet(){
         if (!bw.length && !lenLabel && !pp.signature && !pp.custom_instructions) return '';
         return `
           <div class="rc-set__pref-preview">
-            <div class="rc-set__pref-preview-title">🧠 Reader Claud şu an bunları biliyor</div>
+            <div class="rc-set__pref-preview-title">🧠 Recla şu an bunları biliyor</div>
             ${bw.length ? `<div class="rc-set__pref-row"><b>Yasak:</b> ${bw.slice(0, 6).map(w => esc(w)).join(', ')}${bw.length > 6 ? ` +${bw.length - 6}` : ''}</div>` : ''}
             ${lenLabel ? `<div class="rc-set__pref-row"><b>Uzunluk:</b> ${esc(lenLabel)}</div>` : ''}
             ${pp.signature ? `<div class="rc-set__pref-row"><b>İmza:</b> ${esc(pp.signature.slice(0, 80))}${pp.signature.length > 80 ? '…' : ''}</div>` : ''}
@@ -9980,7 +9980,7 @@ async function showSettingsSheet(){
         const newMeta = Object.assign({}, o.meta || {}, { [path]: value || null });
         const { error } = await sb.from('owners').update({ meta: newMeta }).eq('id', o.id);
         if (error) throw error;
-        rcToast(value ? 'Randevu link\'i kaydedildi. Reader Claud sonraki maillere koyar.' : 'Link silindi, WhatsApp\'a düşecek.', 'success');
+        rcToast(value ? 'Randevu link\'i kaydedildi. Recla sonraki maillere koyar.' : 'Link silindi, WhatsApp\'a düşecek.', 'success');
         btn.textContent = '✓';
         setTimeout(() => { btn.textContent = 'Kaydet'; btn.disabled = false; }, 1500);
       } catch (err) {
@@ -10141,7 +10141,7 @@ async function showSettingsSheet(){
     }
   })();
 
-  // Reader Claud Kapasitesi widget — bugünkü kullanım barı.
+  // Recla Kapasitesi widget — bugünkü kullanım barı.
   // $ rakamı GÖSTERME, friendly "kapasite" metafor.
   (async () => {
     try {
@@ -10171,23 +10171,23 @@ async function showSettingsSheet(){
     location.reload();
   });
 
-  // v370: Tek tıkla demo sahnesi — sandbox aç + 5 lead seed + Reader Claud
+  // v370: Tek tıkla demo sahnesi — sandbox aç + 5 lead seed + Recla
   // batch draft tetikle. KOBİ yanında 5dk'da Recla'yı uçtan uca görür.
   body.querySelector('[data-demo-start]')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
-    // v370 fix: Gmail bağlı değilse Reader Claud send_batch'te takılır.
+    // v370 fix: Gmail bağlı değilse Recla send_batch'te takılır.
     // Önce kontrol et — yoksa kullanıcıyı doğrudan kanal kurulumuna yönlendir.
     const { data: chRows } = await sb.from('channels')
       .select('type, status, active').eq('owner_id', owner.id);
     const mailReady = (chRows || []).some(c => c.type === 'email' && c.status === 'connected' && c.active);
     if (!mailReady) {
-      if (confirm('Demo sahnesi mail draft hazırlıyor ama Gmail henüz bağlı değil.\n\nÖnce Gmail bağlamak ister misin? (5 saniye, Google izni)\n\nİptal dersen demo lead\'ler eklenir ama draft yazılmaz. Reader Claud channel bulamaz.')) {
+      if (confirm('Demo sahnesi mail draft hazırlıyor ama Gmail henüz bağlı değil.\n\nÖnce Gmail bağlamak ister misin? (5 saniye, Google izni)\n\nİptal dersen demo lead\'ler eklenir ama draft yazılmaz. Recla channel bulamaz.')) {
         sheet.remove();
         if (typeof showSettingsSheet === 'function') showSettingsSheet();
         return;
       }
     }
-    if (!confirm('Demo sahnesi başlatılacak:\n\n1. Test modu açılır (gerçek mesaj gitmez)\n2. 5 örnek lead eklenir\n3. Reader Claud 5 lead için mail draft çıkarır\n4. Onay Kuyruğu açılır\n\nDevam?')) return;
+    if (!confirm('Demo sahnesi başlatılacak:\n\n1. Test modu açılır (gerçek mesaj gitmez)\n2. 5 örnek lead eklenir\n3. Recla 5 lead için mail draft çıkarır\n4. Onay Kuyruğu açılır\n\nDevam?')) return;
     btn.disabled = true; const orig = btn.textContent; btn.textContent = 'Sahne hazırlanıyor…';
     try {
       // 1. Sandbox aç
@@ -10217,7 +10217,7 @@ async function showSettingsSheet(){
           if (existing?.id) leadIds.push(existing.id);
         }
       }
-      // 3. Reader Claud chat'e auto-prompt at — 5 lead'i hep birden draft'lasın
+      // 3. Recla chat'e auto-prompt at — 5 lead'i hep birden draft'lasın
       sheet.remove();
       if (typeof window.showScreen === 'function') window.showScreen('home');
       const composer = document.getElementById('composerInput');
@@ -10227,14 +10227,14 @@ async function showSettingsSheet(){
         composer.focus();
         setTimeout(() => formEl.dispatchEvent(new Event('submit', { cancelable: true })), 200);
       }
-      rcToast(`🎬 Sahne hazır: ${leadIds.length} lead, Reader Claud draft yazıyor. Onay Kuyruğuna bak.`, 'success');
+      rcToast(`🎬 Sahne hazır: ${leadIds.length} lead, Recla draft yazıyor. Onay Kuyruğuna bak.`, 'success');
     } catch (err) {
       btn.disabled = false; btn.textContent = orig;
       rcToast('Demo başlatılamadı: ' + (err?.message || 'bilinmeyen hata'), 'error');
     }
   });
 
-  // Demo mail draft tetikle — Reader Claud chat'e prompt at
+  // Demo mail draft tetikle — Recla chat'e prompt at
   body.querySelector('[data-demo-mail]')?.addEventListener('click', async () => {
     // Demo lead var mı kontrol et
     const { data: demos } = await sb.from('leads').select('id, business_name').eq('owner_id', owner.id).eq('source', 'demo').limit(1);
@@ -10302,7 +10302,7 @@ async function showSettingsSheet(){
     if (Notification.permission === 'granted') {
       // Test: kullanıcıya çalıştığını gösteren tek bir notification
       try {
-        new Notification('Reader Claud: Test bildirimi', {
+        new Notification('Recla: Test bildirimi', {
           body: 'Bildirimler çalışıyor. Yeni batch geldiğinde böyle uyaracak.',
           icon: '/icon.svg', tag: 'recla-test',
         });
@@ -10318,7 +10318,7 @@ async function showSettingsSheet(){
     if (result === 'granted') {
       rcToast('Bildirimler açıldı.', 'success');
       try {
-        new Notification('Reader Claud bildirimleri açıldı', {
+        new Notification('Recla bildirimleri açıldı', {
           body: 'Yeni batch hazır olduğunda buradan bildirim gelir.',
           icon: '/icon.svg', tag: 'recla-enabled',
         });
@@ -10400,30 +10400,27 @@ async function showSettingsSheet(){
 }
 
 // ─── Marka rengi (gold) helper ─────────────────────────────────────────
-// "Recla" → tam gold; "Reader Claud" → Re ve Cla gold (geri kalan ink).
+// "Recla" → tam gold (geri kalan ink).
 // HTML'e gömülecek metinlerde kullan. Input zaten escape edilmiş olmalı
 // (rcRenderMarkdown çıktısı vs); biz sadece marka kelimelerini sarıyoruz.
 // Kelime sınırı: harf/rakam dışı karakter veya string sınırı.
 function rcBrandHtml(input) {
   if (!input) return '';
   let s = String(input);
-  // Önce "Reader Claud" (daha spesifik) — "Re|ader Cla|ud"
-  s = s.replace(/(^|[^A-Za-zÇçĞğİıÖöŞşÜü])Reader(\s+)Claud(?![A-Za-zÇçĞğİıÖöŞşÜü])/g,
-    (_m, pre, ws) => `${pre}<span class="rc-gold">Re</span>ader${ws}<span class="rc-gold">Cla</span>ud`);
-  // Sonra geriye kalan "Recla" geçişleri — "Reader Claud"da geçmesin diye sıra önemli.
+  // "Recla" geçişleri (28 Eyl ad değişikliği: robotun eski adının "Re|Cla" boyaması kalktı, ad artık Recla)
   s = s.replace(/(^|[^A-Za-zÇçĞğİıÖöŞşÜü])Recla(?![A-Za-zÇçĞğİıÖöŞşÜü])/g,
     (_m, pre) => `${pre}<span class="rc-gold">Recla</span>`);
   return s;
 }
 window.rcBrandHtml = rcBrandHtml;
 
-// DOM walker — sayfadaki tüm görünür text node'larda Recla / Reader Claud
+// DOM walker — sayfadaki tüm görünür text node'larda Recla
 // geçişlerini bul ve gold-spanle değiştir. Boot'ta + MutationObserver ile
 // dinamik eklenen content (drawer içeriği, sheet açılışı vs) için tekrar.
 function rcApplyBrandToTextNodes(root) {
   const r = root || document.body;
   if (!r) return;
-  const BRAND_RE = /(Reader\s+Claud|Recla)(?![A-Za-zÇçĞğİıÖöŞşÜü])/;
+  const BRAND_RE = /(Recla)(?![A-Za-zÇçĞğİıÖöŞşÜü])/;
   const walker = document.createTreeWalker(r, NodeFilter.SHOW_TEXT, {
     acceptNode(n) {
       if (!n.nodeValue || !BRAND_RE.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
@@ -10602,7 +10599,7 @@ async function _reclaUpdateApprovalsPill(){
     try {
       if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
         const newCnt = curCount - prevCount;
-        const n = new Notification('Reader Claud: Onay bekleniyor', {
+        const n = new Notification('Recla: Onay bekleniyor', {
           body: `${newCnt} yeni batch onayınıza hazır (toplam ${curCount}). Tıklayın ↗`,
           icon: '/icon.svg',
           tag: 'recla-batch',
@@ -10720,7 +10717,7 @@ async function showRobotsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ return rcGirisKapisi("robot"); }
-  const sheet = _reclaOpenSheet("🧠 Reader Claud", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'robots' });
+  const sheet = _reclaOpenSheet("🧠 Recla", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'robots' });
   const body = sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -10728,7 +10725,7 @@ async function showRobotsSheet(){
 
   // Recla'nın "beyin" arayüzü: aktif yapılandırma + durum + son aktivite
   // + geçmiş plan oturumları. Kullanıcı burada Recla'yı doğrudan değil,
-  // beynini (Reader Claud'u) yönetiyor.
+  // beynini (Recla'yı) yönetiyor.
   const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
   const [{ data: sessions }, { data: channels }, { count: pendingBatches }, { count: weeklyOut }, { data: recentTools }, { data: wonMsgs }, { data: ownerMeta }] = await Promise.all([
     sb.from("chat_sessions").select("id, title, created_at, updated_at").eq("owner_id", owner.id).order("updated_at", { ascending: false }).limit(50),
@@ -10756,7 +10753,7 @@ async function showRobotsSheet(){
   }).slice(0, 6);
   const toolsHtml = toolItems.length
     ? toolItems.map(t => `<div class="rc-rc__tool"><span class="rc-rc__tool-name">${esc(toolLabel[t.name] || t.name)}</span><span class="rc-rc__tool-when">${new Date(t.when).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</span></div>`).join('')
-    : '<div class="rc-rep__empty">Reader Claud henüz tool çağırmadı (lead arama, batch hazırlama vb).</div>';
+    : '<div class="rc-rep__empty">Recla henüz tool çağırmadı (lead arama, batch hazırlama vb).</div>';
 
   // Plan revision history
   let planHistoryHtml = '';
@@ -10795,7 +10792,7 @@ async function showRobotsSheet(){
             `;
           }).join('')}
         </div>
-        <div class="rc-set__hint">Plan onaylanınca önceki sürüm geçmişe arşivlenir (max 10). 'Bu sürüme dön' Reader Claud'a komut atar.</div>
+        <div class="rc-set__hint">Plan onaylanınca önceki sürüm geçmişe arşivlenir (max 10). 'Bu sürüme dön' Recla'ya komut atar.</div>
       </div>
     `;
   }
@@ -10816,7 +10813,7 @@ async function showRobotsSheet(){
     if (top.length) {
       wonShortHtml = `
         <div class="rc-rc__group">
-          <div class="rc-set__group-title">🏆 Reader Claud'un kazandıran mesajları (top ${top.length})</div>
+          <div class="rc-set__group-title">🏆 Recla'nın kazandıran mesajları (top ${top.length})</div>
           <div class="rc-rc__won-list">
             ${top.map(([, b]) => `
               <div class="rc-rc__won-row">
@@ -10831,7 +10828,7 @@ async function showRobotsSheet(){
   }
 
   body.innerHTML = `
-    <div class="rc-rc__lede">Reader Claud, Recla'nın beyni. Kullanıcının Recla'yı çalıştırdığı kapı. Buradan robotu doğrudan değil, beyni üzerinden yönetiyorsunuz: yanlış komut filtre olunur, mantıklı komut tool olarak yürütülür.</div>
+    <div class="rc-rc__lede">Recla, ürünün beyni. Kullanıcının Recla'yı çalıştırdığı kapı. Buradan robotu doğrudan değil, beyni üzerinden yönetiyorsunuz: yanlış komut filtre olunur, mantıklı komut tool olarak yürütülür.</div>
 
     <div class="rc-rc__group">
       <div class="rc-set__group-title">Nasıl çalışır</div>
@@ -10868,7 +10865,7 @@ async function showRobotsSheet(){
       ${(sessions || []).length === 0 ? `<div class="rc-empty rc-empty--inline">
         <div class="rc-empty__icon">📋</div>
         <div class="rc-empty__title">Henüz plan yok</div>
-        <div class="rc-empty__sub">Home'da Reader Claud'a iş tanımı yaz, ilk plan otomatik oluşur.</div>
+        <div class="rc-empty__sub">Home'da Recla'ya iş tanımı yaz, ilk plan otomatik oluşur.</div>
         <button class="rc-empty__cta" data-go-onboard type="button">📝 İş tanımı yaz</button>
       </div>` : `
         <div class="rc-cust__list" data-sess-list>
@@ -10947,12 +10944,12 @@ async function showRobotsSheet(){
       }
     });
   });
-  // Plan revisyon sürüm geri yükleme — Reader Claud'a komut atar.
+  // Plan revisyon sürüm geri yükleme — Recla'ya komut atar.
   body.querySelectorAll('[data-restore-plan]').forEach(b => {
     b.addEventListener('click', () => {
       const idx = parseInt(b.dataset.restorePlan, 10);
       if (!Number.isFinite(idx)) return;
-      if (!confirm(`Bu plan sürümüne dönülsün mü? Mevcut plan da history'ye arşivlenecek, Reader Claud yeni mesaj template'i ile çalışacak.`)) return;
+      if (!confirm(`Bu plan sürümüne dönülsün mü? Mevcut plan da history'ye arşivlenecek, Recla yeni mesaj template'i ile çalışacak.`)) return;
       sheet.remove();
       if (typeof window.showScreen === 'function') window.showScreen('home');
       const composer = document.getElementById('composerInput');
@@ -11021,10 +11018,10 @@ function showUpgradeSheet(requiredTier, channelType){
 
 async function startEmailBinding(sb){
   // Re-trigger Google OAuth with gmail.send + gmail.readonly so:
-  // - gmail.send → Reader Claud onaylanan batch'leri kullanıcının
+  // - gmail.send → Recla onaylanan batch'leri kullanıcının
   //   Gmail'inden gönderebilir
   // - gmail.readonly → /scheduled/gmail-poll inbound cevapları her
-  //   15dk'da çekebilir, lead'e inbound olarak işler, Reader Claud
+  //   15dk'da çekebilir, lead'e inbound olarak işler, Recla
   //   auto-reply taslığı üretir
   // access_type=offline + prompt=consent → refresh_token ile uzun-vade
   // bağlantı (cron job'lar token tazeleyebilsin).
@@ -11741,7 +11738,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   <div class="rc-bd" data-rc-close></div>
   <div class="rc-card">
     <button class="rc-close" data-rc-close aria-label="Kapat">&times;</button>
-    <h2 id="rc-title">Reader Claud'a giriş</h2>
+    <h2 id="rc-title">Recla'ya giriş</h2>
     <p class="rc-sub">Google hesabınla devam et, tek tıkla.</p>
 
     <button class="rc-google" id="rc-google" type="button">
@@ -11983,12 +11980,12 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (ownerErr) { console.warn('[recla] owner fetch', ownerErr.message); return; }
 
       if (!owner) {
-        // YENİ KULLANICI SEED — boş bırak, Reader Claud onboarding wizard'ı
+        // YENİ KULLANICI SEED — boş bırak, Recla onboarding wizard'ı
         // ICP'yi soracak. Eskiden hardcoded "Recla + İstanbul tavukçuları"
         // ile geliyordu → yeni KOBİ default Recla profile görüyor, güven
         // kaybı yaşıyordu (audit 2026-06-04).
         // business_name varsa email local part (yusuf@x.com → "Yusuf")
-        // yoksa "İşletme" (Reader Claud sonra düzeltir)
+        // yoksa "İşletme" (Recla sonra düzeltir)
         const emailLocal = (session.user.email || '').split('@')[0];
         const displayName = emailLocal ? emailLocal.charAt(0).toUpperCase() + emailLocal.slice(1).toLowerCase() : 'İşletme';
         // İŞ 2 — ana sayfada yazılan cümle varsa hesabın ilk anından itibaren
@@ -11997,8 +11994,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         const seed = {
           auth_user_id: session.user.id,
           business_name: displayName,
-          city: null, // Reader Claud onboarding'de soracak
-          icp: '', // boş → Reader Claud "ne satıyorsun?" diye başlatır
+          city: null, // Recla onboarding'de soracak
+          icp: '', // boş → Recla "ne satıyorsun?" diye başlatır
           package_summary: ilkIs || null,
           tone: 'samimi-profesyonel',
           language: 'tr',
@@ -12155,7 +12152,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           // No draft yet but maybe an in-flight onboard is still running on
           // the server (placeholder asistan with tool_results.plan_pending).
           // Auto-load that session into home and subscribe to its updates so
-          // the plan card pops in as soon as Reader Claud finishes — even if
+          // the plan card pops in as soon as Recla finishes — even if
           // the user closed the tab mid-generation.
           const { data: pendings } = await sb
             .from('chat_messages')
@@ -12255,7 +12252,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           }
         }
         if (owner.icp && !meta.draft_plan) {
-          // Onboarding tamamlandı, draft yok, ekran boş — Reader Claud
+          // Onboarding tamamlandı, draft yok, ekran boş — Recla
           // proaktif karşılama + suggestion chips göster. Tıklayınca chip
           // composer'ı doldurur, kullanıcı Enter'a basana kadar model çağrısı yok.
           const stream = document.getElementById('rc-stream');
@@ -12273,7 +12270,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 <div class="rc-onbintro__steps">
                   <div class="rc-onbintro__step"><b>1. Pazar</b><br>Üç pazardan biri: Sağlık · Varlık · İlişkiler.</div>
                   <div class="rc-onbintro__step"><b>2. Niş</b><br>O pazarda belirli bir meslek (fizyoterapist, muhasebeci, fotoğrafçı...).</div>
-                  <div class="rc-onbintro__step"><b>3. Sistem</b><br>Reader Claud o nişe özel lead bulup mail/mesaj atar.</div>
+                  <div class="rc-onbintro__step"><b>3. Sistem</b><br>Recla o nişe özel lead bulup mail/mesaj atar.</div>
                 </div>
                 <div class="rc-onbintro__samples-title">🩺 Sağlık pazarı: daha iyi hissetmek isteyenler</div>
                 <div class="rc-onbintro__samples">
@@ -12292,7 +12289,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   <button class="rc-onbintro__sample" data-onb-sample="Düğün organizatörlerine portfolyo web sitesi + Instagram yönetim paketi satıyorum. Türkiye geneli ulaşıyorum.">💒 Düğün organizatörlerine paket</button>
                   <button class="rc-onbintro__sample" data-onb-sample="Aile fotoğrafçılarına rezervasyon sistemi + galeri sayfası satıyorum. İstanbul'daki freelance fotoğrafçılara ulaşıyorum.">📸 Fotoğrafçılara rezervasyon</button>
                 </div>
-                <div class="rc-onbintro__hint">İpucu: Ne satacağını düşünme. Sadece <b>hangi mesleğe</b> hizmet edeceğini yaz (örn: "diş kliniklerine"). Reader Claud o mesleğin yavaşlatan, para kaybettiren, günlük frustrate eden sorunlarını bilir → çözümünü senin ürününle eşler.</div>
+                <div class="rc-onbintro__hint">İpucu: Ne satacağını düşünme. Sadece <b>hangi mesleğe</b> hizmet edeceğini yaz (örn: "diş kliniklerine"). Recla o mesleğin yavaşlatan, para kaybettiren, günlük frustrate eden sorunlarını bilir → çözümünü senin ürününle eşler.</div>
                 <div class="rc-onbintro__shortcut">
                   <span>Daha hızlı:</span>
                   <button class="rc-onbintro__shortcut-btn" data-onb-presets type="button">🎯 Hazır niş şablonlarından seç →</button>
@@ -12461,7 +12458,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                       const frm1 = document.getElementById('rc-comp');
                       setTimeout(() => frm1?.dispatchEvent(new Event('submit', { cancelable: true })), 80);
                     } else if (step === 'batch') {
-                      // Tek tık → composer dolar + submit auto-fire. Reader Claud
+                      // Tek tık → composer dolar + submit auto-fire. Recla
                       // ANINDA batch hazırlamaya başlasın, Yusuf onay kuyruğunu görsün.
                       composer.value = "En sıcak 5 lead'e email taslağı çıkar, onaya bırak.";
                       composer.focus();
@@ -12654,7 +12651,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               }
               if (Array.isArray(staleOut) && staleOut.length > 0) {
                 const count = staleOut.length;
-                followupAlert = `<button class="rc-welcome__alert" data-followup-now data-count="${count}" type="button">🔁 <b>${count}</b> lead 3+ gündür cevapsız, Reader Claud şimdi takip taslakları yazsın →</button>`;
+                followupAlert = `<button class="rc-welcome__alert" data-followup-now data-count="${count}" type="button">🔁 <b>${count}</b> lead 3+ gündür cevapsız, Recla şimdi takip taslakları yazsın →</button>`;
               }
               // Son 24 saatte Recla ne yaptı — arka plan ops görünürlüğü.
               // Kullanıcı uygulamayı açar açmaz "yokken Recla ne yaptı"yı görür.
@@ -12848,14 +12845,14 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 if (typeof showSettingsSheet === 'function') showSettingsSheet();
               });
             });
-            // Takip alert → /owner/followup-now direkt backend call. Reader
+            // Takip alert → /owner/followup-now direkt backend call. Recla
             // Claud chat'inden geçmez; arka planda draft batch oluşturur,
             // kullanıcı onay kuyruğunda görür.
             welcome.querySelector('[data-followup-now]')?.addEventListener('click', async (e) => {
               const btn = e.currentTarget;
               const orig = btn.innerHTML;
               btn.disabled = true;
-              btn.innerHTML = '⏳ Reader Claud taslakları yazıyor… (10-30 sn)';
+              btn.innerHTML = '⏳ Recla taslakları yazıyor… (10-30 sn)';
               try {
                 const { data: { session } } = await window.RECLA.supabase.auth.getSession();
                 const supaUrl = localStorage.getItem('recla.supabase_url');
@@ -12881,7 +12878,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 btn.disabled = false;
               }
             });
-            // Pace bar → status'a göre Reader Claud aksiyonu tetikle.
+            // Pace bar → status'a göre Recla aksiyonu tetikle.
             welcome.querySelector('[data-pace]')?.addEventListener('click', (e) => {
               const st = e.currentTarget.dataset.status;
               const act = parseInt(e.currentTarget.dataset.actual, 10) || 0;
@@ -13366,7 +13363,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   async function refreshPending() {
     const R = window.RECLA;
     if (!R?.live) return;
-    // Counter reflects Reader Claud's send_batch / send_reply / send_email
+    // Counter reflects Recla's send_batch / send_reply / send_email
     // outputs that haven't been approved yet — the real owner-approval queue
     // (PILOT_STATE state -1 KALP-üstü kural).
     const { count } = await R.supabase
@@ -13395,7 +13392,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   function subscribeBatches() {
     const R = window.RECLA;
     if (!R?.live || R._subBatches) return;
-    // Realtime: Reader Claud queues a batch → counter updates instantly.
+    // Realtime: Recla queues a batch → counter updates instantly.
     R._subBatches = R.supabase
       .channel('recla-batches')
       .on('postgres_changes', {
@@ -14082,7 +14079,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
 /* ═══ SOHBET KUTUSU x ALT BAR CAKISMASI ═════════════════════════════════ */
 /* BULUNUS (420px render): composerInput alt kenari, alt barin ust kenarinin
-   15px ALTINDA kaliyordu — "Reader Claud a yaz..." yazisinin alt yarisi
+   15px ALTINDA kaliyordu — "Recla a yaz..." yazisinin alt yarisi
    kirpiliyordu.
    SEBEP: once tanimlanan
      @media(max-width:720px){ .rc-comp{padding-bottom: safe-area + 72px} }
@@ -14500,7 +14497,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       </button>
       <button data-rc-d-nav="robots" type="button">
         <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="2" y1="13" x2="4" y2="13"/><line x1="20" y1="13" x2="22" y2="13"/></svg>
-        Reader Claud
+        Recla
       </button>
       <button data-rc-d-nav="raporlar" type="button">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>
@@ -14709,8 +14706,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   $('rc-d-user').addEventListener('click', () => { close(); location.hash = '#/connect'; });
 
   // + Yeni iş → yeni chat session başlat, home'a dön, stream temizle.
-  // Reader Claud yeni temiz akışla devam eder. Mevcut planlar korunur
-  // (geçmiş Reader Claud sheet'inde + Son sohbetler'de durur).
+  // Recla yeni temiz akışla devam eder. Mevcut planlar korunur
+  // (geçmiş Recla sheet'inde + Son sohbetler'de durur).
   $('rc-d-newscan').addEventListener('click', () => {
     close();
     const R = window.RECLA;
@@ -14729,7 +14726,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     hero?.classList.remove('is-collapsed');
     const composer = document.getElementById('composerInput');
     composer?.focus();
-    rcToast("Yeni sohbet başladı. Reader Claud'a yaz.", 'info', { duration: 2500 });
+    rcToast("Yeni sohbet başladı. Recla'ya yaz.", 'info', { duration: 2500 });
   });
 
   // Global arama — lead + chat session + mesaj içeriği. Debounce 250ms.
@@ -14820,7 +14817,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
           }).join(''));
       }
       if (chatMsgs && chatMsgs.length) {
-        sections.push(`<div class="rc-d-global-grp">Reader Claud sohbet içerikleri</div>` +
+        sections.push(`<div class="rc-d-global-grp">Recla sohbet içerikleri</div>` +
           chatMsgs.map(m => {
             const snippet = (m.content || '').slice(0, 90).replace(/\n+/g, ' ');
             const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
@@ -15031,7 +15028,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
               lines.push('');
               for (const m of (msgs || [])) {
                 const ts = m.created_at ? new Date(m.created_at).toLocaleString('tr-TR') : '';
-                const who = m.role === 'user' ? 'Kullanıcı' : (m.role === 'assistant' ? 'Reader Claud' : m.role);
+                const who = m.role === 'user' ? 'Kullanıcı' : (m.role === 'assistant' ? 'Recla' : m.role);
                 lines.push(`[${ts}] ${who}:`);
                 if (m.content) lines.push(m.content);
                 if (Array.isArray(m.tool_use) && m.tool_use.length) {
@@ -15123,7 +15120,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 </script>
 
 <!-- =========================================================
-     Reader Claud chat — POST /functions/v1/claude-proxy/chat (SSE)
+     Recla chat — POST /functions/v1/claude-proxy/chat (SSE)
      - Streams text + thinking + tool indicators into #rc-stream
      - Persists history server-side (chat_messages table)
      - Collapses hero on first user message
@@ -15235,7 +15232,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     if (role === 'assistant') {
       div.dataset.role = 'assistant';
       div.dataset.raw = text || '';
-      // Mini Recla mascot avatar — Reader Claud'un "konuşan" hissi.
+      // Mini Recla mascot avatar — Recla'nın "konuşan" hissi.
       // Gold üçgen, ikizkenar dik üçgen formunda.
       const avatar = document.createElement('span');
       avatar.className = 'rc-bub__avatar';
@@ -15248,7 +15245,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       content.className = 'rc-bub__content';
       content.innerHTML = rcRenderMarkdown(text || '');
       div.appendChild(content);
-      // Soru-checklist: discovery + plan refinement turlarında Reader
+      // Soru-checklist: discovery + plan refinement turlarında Recla
       // Claud çok sayıda soru sorar; kullanıcı her cevap verdiğinde ilki
       // tikle, sıradakine ışık tut.
       updateTasklistForBubble(div);
@@ -15365,7 +15362,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   // Lightweight markdown renderer — Recla cevaplarında **bold**, *italic*,
   // `code`, başlıklar (### Başlık), listeler (-/1.), link [text](url).
   // İlk önce esc, sonra pattern'leri HTML'e çevir → XSS güvenli.
-  // Reader Claud bubble içindeki soruları (numerik liste + ? ile biten)
+  // Recla bubble içindeki soruları (numerik liste + ? ile biten)
   // tasklist olarak render eder. Streaming bittikten sonra her güncellemede
   // çağrılır (idempotent — questions değişirse list rebuild).
   function extractQuestionsFromText(src) {
@@ -15438,7 +15435,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     const doneCount = state.filter(s => s === 'done').length;
     list.innerHTML = `
       <div class="rc-tasklist__head">
-        <span>Reader Claud'un soruları · serbest seç</span>
+        <span>Recla'nın soruları · serbest seç</span>
         <span class="rc-tasklist__progress">${doneCount}/${total}</span>
       </div>
       ${qs.map((q, i) => {
@@ -15527,7 +15524,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     // Bold + italic
     out = out.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
     out = out.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<i>$1</i>');
-    // [Görsel: URL] → inline thumbnail (Reader Claud cevabında görsel
+    // [Görsel: URL] → inline thumbnail (Recla cevabında görsel
     // referansı varsa render et)
     out = out.replace(/\[Görsel:\s*(https?:[^\s\]]+)\]/g, (_, url) => {
       return `<a class="rc-md-img" href="${url}" target="_blank" rel="noopener noreferrer"><img src="${url}" alt="" loading="lazy" /></a>`;
@@ -15822,7 +15819,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 
     div._addTask = (id, label) => {
       // Duplicate guard: aynı tool_use_id için iki kere event gelirse
-      // (server retry / Reader Claud paralel batch) ikinci satır eklenmesin.
+      // (server retry / Recla paralel batch) ikinci satır eklenmesin.
       if (taskEls.has(id)) {
         liveTaskId = id;
         phaseEl.textContent = label + '…';
@@ -15889,7 +15886,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     footerEl.textContent = `… ${live} çalışıyor, ${done} tamam${err ? ', ' + err + ' hata' : ''}`;
   }
 
-  // Inline action chip emitter — Reader Claud bir tool çalıştırdıktan
+  // Inline action chip emitter — Recla bir tool çalıştırdıktan
   // sonra (lead arama, batch hazırlama, mesaj gönderme), chat akışına
   // küçük bir tıklanabilir kart ekler. Kullanıcı sonucu görmek için
   // başka bir yere geçmek zorunda kalmasın.
@@ -15971,15 +15968,15 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       activeProgressPanel = null;
     }
   }
-  // Onboard plan card — single "Onayla & Çalıştır" action. Reader Claud's
+  // Onboard plan card — single "Onayla & Çalıştır" action. Recla's
   // research output gets rendered as a structured card; no edit affordance
-  // (owner explicitly asked: "Ben kullanıcının Reader Claud'dan daha iyi
+  // (owner explicitly asked: "Ben kullanıcının Recla'dan daha iyi
   // kurabileceğine inanmıyorum").
   window._reclaAppendPlanCard = (plan, business) => appendPlanCard(plan, business);
   function appendPlanCard(plan, business) {
     if (!plan) return;
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    // Reader Claud bazı uzun alanlarda **bold** / *italic* / liste kullanır.
+    // Recla bazı uzun alanlarda **bold** / *italic* / liste kullanır.
     // esc edip sonra markdown render = XSS güvenli + zengin görünüm.
     const md = (s) => (typeof window.rcRenderMarkdown === 'function')
       ? window.rcRenderMarkdown(String(s ?? ''))
@@ -16218,7 +16215,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         <div class="rc-plan__row">
           <span class="rc-plan__v">${alreadyBound
             ? 'Email zaten bağlı. Lead aramaya geçilebilir.'
-            : "Reader Claud ilk mesajları bağlı Gmail hesabından atar. Sent klasöründe gözükür, şeffaf. Sonraki kanallar (Instagram / WhatsApp) Pro / Business'ta açılır."}</span>
+            : "Recla ilk mesajları bağlı Gmail hesabından atar. Sent klasöründe gözükür, şeffaf. Sonraki kanallar (Instagram / WhatsApp) Pro / Business'ta açılır."}</span>
         </div>
       </div>
       <button class="rc-plan__cta" data-bind ${alreadyBound ? 'disabled' : ''}>${alreadyBound ? '✓ Bağlı' : "Email'i bağla"}</button>
@@ -16303,7 +16300,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     stream.scrollTop = stream.scrollHeight;
   }
 
-  // Reader Claud kapasite/süre sınırına vardığında — teknik error değil,
+  // Recla kapasite/süre sınırına vardığında — teknik error değil,
   // kullanıcıya yumuşak rehberlik. CTA tıklanırsa yeni sohbet açar veya
   // verilen route'a navigate eder. Para/teknik dil YOK.
   function appendCapBanner(payload) {
@@ -16311,7 +16308,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     div.className = 'rc-cap-banner';
     div.style.cssText = 'margin:14px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#fff4e6,#fde8d0);border:1px solid #f0d6ad;color:#5a3a1a;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:10px';
     const msg = document.createElement('div');
-    msg.textContent = payload?.message_user || 'Reader Claud şu an dinleniyor, biraz sonra devam edebiliriz.';
+    msg.textContent = payload?.message_user || 'Recla şu an dinleniyor, biraz sonra devam edebiliriz.';
     div.appendChild(msg);
     const cta = payload?.cta;
     if (cta && cta.label) {
@@ -16343,7 +16340,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   }
 
   let busy = false;
-  // Reader Claud sarsılmaz — çalışırken bile kullanıcı mesaj yazabilir.
+  // Recla sarsılmaz — çalışırken bile kullanıcı mesaj yazabilir.
   // Busy iken submit → queue'ya eklenir. Cevap biter bitmez en eski
   // queue mesajı otomatik gönderilir. Chip tıklanırsa composer'a geri
   // alınır (edit modu); × ile silinebilir.
@@ -16384,7 +16381,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     queueEl.hidden = false;
     queueEl.innerHTML = `
       <div class="rc-mq__head">
-        <span>Sırada ${messageQueue.length} mesaj · Reader Claud bitince işlenir</span>
+        <span>Sırada ${messageQueue.length} mesaj · Recla bitince işlenir</span>
         ${busy ? `<button class="rc-mq__skip" data-mq-skip type="button" title="Şimdiki işi iptal et, sıradakine geç">↺ Şimdiki işi iptal et</button>` : ''}
       </div>
       <div class="rc-mq__items">
@@ -16459,7 +16456,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       rcToast('Görsel yükleniyor, bitince tekrar dene.', 'info');
       return;
     }
-    // Yüklü görsel URL'lerini mesajın başına yapıştır (Reader Claud
+    // Yüklü görsel URL'lerini mesajın başına yapıştır (Recla
     // chatSystem'de "[Görsel: URL] gördüğünde web_fetch ile açar" notu
     // var). Sonra attachments temizlenir.
     const attUrls = atts.filter(a => a.url).map(a => a.url);
@@ -16468,7 +16465,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     } else if (attUrls.length) {
       text = attUrls.map(u => `[Görsel: ${u}]`).join('\n') + '\n\nBu görseli incele, ürün analizi yap ve satış stratejisini buna göre güncelle.';
     }
-    // Reader Claud meşgulse mesajı queue'ya at (composer asla disabled değil).
+    // Recla meşgulse mesajı queue'ya at (composer asla disabled değil).
     if (busy) {
       if (!text.trim()) return;
       messageQueue.push({ id: queueIdSeq++, text: text.trim() });
@@ -16527,9 +16524,9 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     try { window._reclaHaptic?.(6); } catch (_) {}
     // Composer açık kalır — sadece submit butonu mode değiştirir.
     sendBtn.dataset.mode = 'queue';
-    input.placeholder = 'Reader Claud çalışıyor… mesaj yaz, sıraya girer';
+    input.placeholder = 'Recla çalışıyor… mesaj yaz, sıraya girer';
     hero?.classList.add('is-collapsed');
-    // Reader Claud'un sorduğu son tasklist'in current sorusunu tikle.
+    // Recla'nın sorduğu son tasklist'in current sorusunu tikle.
     try { advanceLatestTasklist(text); } catch (_) {}
     renderQueue(); // header skip butonunu göster
     // DUPLICATE SEND GUARD — Yusuf 2026-06-03: aynı mesajı 4 kez yanlışlıkla
@@ -16568,7 +16565,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       if (!session) throw new Error('Oturum yok. Tekrar giriş yap.');
 
       const currentSessionId = (typeof reclaSessionId === 'function') ? reclaSessionId() : null;
-      // /onboard'a da session_id geçir — multi-turn discovery (Reader Claud
+      // /onboard'a da session_id geçir — multi-turn discovery (Recla
       // önce soruyor, kullanıcı cevap veriyor, plan sonra çıkıyor).
       const reqBody = needsOnboarding
         ? { business: text, session_id: currentSessionId }
@@ -16717,7 +16714,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
               break;
             case 'done':
               dropProgressPanel(true);
-              // v382: Proaktif action chip card — Reader Claud her cevap
+              // v382: Proaktif action chip card — Recla her cevap
               // verdiğinde cevabın bağlamına göre tek-tık butonlar inject
               // edilir. 'atayım mı?' tek pattern değil — 'lead buldum',
               // 'Sistemler menüsünden', 'Gmail bağla', 'Onay Kuyruğunda',
@@ -16728,8 +16725,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
                 }
               } catch (_) { /* render fail — sessizce geç */ }
               // SAFETY NET — DEVRE DIŞI 2026-06-03 (infinite loop riski).
-              // Reader Claud yarıda kalıp auto-continuation tetikleniyordu,
-              // ama Reader Claud yine yarıda kalıyor → döngü → 67 dakika
+              // Recla yarıda kalıp auto-continuation tetikleniyordu,
+              // ama Recla yine yarıda kalıyor → döngü → 67 dakika
               // boyunca para yanmasına sebep oldu. Yarıda kalma problemi
               // backend (system prompt + tool registry) tarafında çözülecek.
               // Kullanıcı şu an "devam et" manuel yazıyor — daha güvenli.
@@ -16785,7 +16782,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         try { window._reclaRotatePlaceholder?.(true); } catch (_) {}
       }
       // QUEUE AUTO-RESUBMIT KALDIRILDI (Yusuf 2026-06-03 $15 yanma sebebi):
-      // Yusuf Reader Claud cevap vermeden 4 mesaj yazınca, eskiden buradan
+      // Yusuf Recla cevap vermeden 4 mesaj yazınca, eskiden buradan
       // arka arkaya otomatik tetikleniyordu → 4× $3-4 = $15.
       // Şimdi: queue'daki mesajları manuel onay olmadan göndermez.
       // Kullanıcı queue içindekileri açıkça tıkladığında gönderir.
@@ -17118,7 +17115,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 
   // Görsel attach — + butonu file picker açar, seçilen görseller
   // Supabase Storage'a yüklenir, composer üstünde thumbnail strip
-  // gösterilir, submit'te URL'ler mesajın başına eklenir (Reader Claud
+  // gösterilir, submit'te URL'ler mesajın başına eklenir (Recla
   // web_fetch ile açar). Attachments array'i window'da expose edilir
   // ki send() fonksiyonu kullanabilsin.
   const attachments = window._reclaAttachments = [];
@@ -17386,26 +17383,26 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     const STEPS = [
       {
         target: '#rc-composer, [data-composer]',
-        title: 'Selam, Reader Claud burada 👋',
-        msg: 'İşletmeni <b>1-2 cümleyle</b> composer\'a yaz: ne satıyorsun, kime. Örn: <i>"İstanbul tavukçularına web sitesi satıyorum."</i> Reader Claud ICP soruları sorar, plan çıkarır.',
+        title: 'Selam, Recla burada 👋',
+        msg: 'İşletmeni <b>1-2 cümleyle</b> composer\'a yaz: ne satıyorsun, kime. Örn: <i>"İstanbul tavukçularına web sitesi satıyorum."</i> Recla ICP soruları sorar, plan çıkarır.',
         placement: 'top',
       },
       {
         target: '[data-step="email"]',
         title: 'Mail kanalı bağla',
-        msg: 'Bu satıra <b>tıkla</b> → Google OAuth pop-up. Kişisel Gmail\'ini seç. Reader Claud lead\'lere senin Gmail\'inden mail atar, <b>Sent klasöründe</b> görürsün.',
+        msg: 'Bu satıra <b>tıkla</b> → Google OAuth pop-up. Kişisel Gmail\'ini seç. Recla lead\'lere senin Gmail\'inden mail atar, <b>Sent klasöründe</b> görürsün.',
         placement: 'bottom',
       },
       {
         target: '[data-step="lead"]',
         title: 'İlk lead arama',
-        msg: 'Bu satıra tıkla → composer\'a <b>hazır lead arama komutu</b> gelir. ICP\'ne göre özelleştirilmiş. Gönder → Reader Claud Google Places\'ten arar.',
+        msg: 'Bu satıra tıkla → composer\'a <b>hazır lead arama komutu</b> gelir. ICP\'ne göre özelleştirilmiş. Gönder → Recla Google Places\'ten arar.',
         placement: 'bottom',
       },
       {
         target: '#rcBellIcon, .rc-bell-icon, [data-bell]',
         title: 'Onay Kuyruğu (çan)',
-        msg: 'Reader Claud mesaj taslakları hazırladıkça <b>üst sağdaki çan</b>a düşer. Her birini gözden geçir, <b>onayla → gider</b>. Şeffaflık prensibi: onaysız tek mesaj gitmez.',
+        msg: 'Recla mesaj taslakları hazırladıkça <b>üst sağdaki çan</b>a düşer. Her birini gözden geçir, <b>onayla → gider</b>. Şeffaflık prensibi: onaysız tek mesaj gitmez.',
         placement: 'bottom',
       },
     ];
@@ -17536,7 +17533,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     }
     setTimeout(maybeStart, 1600);
 
-    // Manuel tetik için global: Reader Claud "turu yeniden göster" diyebilir
+    // Manuel tetik için global: Recla "turu yeniden göster" diyebilir
     window.startReclaTour = () => {
       try { localStorage.removeItem(TOUR_KEY); } catch(_){}
       stepIdx = 0;
