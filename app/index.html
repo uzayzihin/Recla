@@ -908,6 +908,13 @@ a.cm-marka:active{opacity:.6}
 .kr-mt span{font-size:13px;line-height:1.5;color:var(--etiket2)}
 .kisi-bas .satis-satir{display:inline-flex;align-items:center;gap:6px;color:var(--etiket)}
 .kisi-bas .satis-duzenle{min-height:44px;padding:0 10px;color:var(--kirmizi-metin);font-size:15px}
+/* S14-2 deneme 2 · karşılama canlı sırasıyla: test modu bandı → Başlangıç adımları → Durum → Şunu dene (canlı :12315 · :12382 · :12753 · :12818) */
+.kd-ust{gap:14px;padding-top:6px}
+.kd-ust .cipler{padding:2px 0;flex-wrap:wrap;overflow:visible}
+.kd-ust .kd-dene .grup-bas{padding:0 0 8px}
+.kd-uyari .i{color:var(--kirmizi-metin)}
+.kd-ok .i{color:var(--yesil-metin,#1F7A3A)}
+.ana-yazim textarea.ilk:not(:focus){white-space:pre;overflow:hidden;-webkit-mask-image:linear-gradient(to left,transparent 44px,#000 76px);mask-image:linear-gradient(to left,transparent 44px,#000 76px)}  /* dokunulmamış ilk arama komutu tek satır (sağı kesik), dokununca satır kırar ve büyür */
 /* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): geniş ekranda tek menü tuşu sitedeki yerinde (sol üst, 1160 px kapsayıcı:
    1280'de x=60-108 · 1440'ta x=140-188); cihaz çerçevesinin içindeki menü tuşu gizli, çekmece yine çerçevede açılır */
 .app-ust{display:none}
@@ -1035,7 +1042,7 @@ const GENEL_YOL = [
 const TOKEN_YOK = {id: "token", ad: "Token satışı", metin: "Önerilmiyor: kaynak izinde yok, ödeme ve hukuk içeren bir dış aksiyon.", ders: "kaynak izi yok · CLAUDE.md kural 4", kapali: true};
 const IS_TOHUM = {
   // kullanıcı kararı 28 Eyl 07:4x (şef iletisi): CryptoHighway TEK iş; Satoshi's Keyboard bu işin içinde bir proje (Sistemler)
-  ch: {ad: "CryptoHighway", harf: "C", renk: "#0066CC", tur: "Oyun + Satoshi's Keyboard", ozet: "Real prices. Fake money. Real discipline.", kaynak: "cryptohighway.md:4",
+  ch: {ad: "CryptoHighway", harf: "C", renk: "#0066CC", tur: "Oyun + Satoshi's Keyboard", teklif: "App Store strateji oyunu", teklifKaynak: "cryptohighway.md:4 (C akışı · Ne satıyorsun)", ozet: "Real prices. Fake money. Real discipline.", kaynak: "cryptohighway.md:4",
     durum: "başlanmadı (portal 0, ölçüm 0)", durumKaynak: "cryptohighway.md:12", odeyenKaynak: "cryptohighway.md:7", robot: "marketing",
     sistemler: [{id: "ch-app", ad: "App Store", ozet: "CryptoHighway Strategy Game"}, {id: "ch-web", ad: "cryptohighway.app", ozet: "Web sürümü · açılıyor (200)"}, {id: "ch-w3", ad: "ch1.online", ozet: "Web3 sürümü"}, {id: "ch-sk", ad: "Satoshi's Keyboard", ozet: "Proje · solana web3 real token app · site yok"}],
     sabah: ["Günaydın Yusuf. CryptoHighway kaydında ödeyen müşteri 0, recla.app/cryptohighway portalı henüz yok. Satoshi's Keyboard projesinin sitesi de yok.", "Bugün tek iş: MONEY IN yolunu seç. Seçince ilk taslakları yazarım; sen onaylamadan hiçbir şey gitmez."],
@@ -1396,7 +1403,7 @@ function MusteriEkrani() {
         <div className="grup-bas"><span>${ASAMA[a]}</span><span>${l.length}</span></div>
         <div className="liste" style=${{"--girinti": "68px"}}>${l.map(m => h`<button className="satir" key=${m.id} onClick=${() => ui.push({tur: "musteri", id: m.id})}>
           <div className=${"avatar" + (m.sicak ? " sicak" : "")}>${m.ad[0]}</div>
-          <span className="orta"><span style=${{display: "flex", gap: 6, alignItems: "center"}}><span style=${{fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>${m.ad}</span>${m.yeni && h`<span className="etiket-c olumlu">YENİ</span>`}</span><span className="alt">${m.tur} · ${m.ilce}</span>
+          <span className="orta"><span style=${{display: "flex", gap: 6, alignItems: "center"}}><span style=${{fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>${m.ad}</span>${m.yeni && !m.durum && h`<span className="etiket-c olumlu">YENİ</span>`}</span><span className="alt">${LEAD_ETIKET[m.durum || ilkDurum(m)]} · ${m.tur} · ${m.ilce}</span>
             <span className="mini-asama" aria-label=${`${m.asama + 1}/5 aşama`}>${ASAMA.map((_, i) => h`<i key=${i} className=${i <= m.asama ? "d" : ""}></i>`)}</span></span>
           <${Ik} ad="ok" s="ok"/>
         </button>`)}</div></div>`)
@@ -1408,21 +1415,22 @@ function MusteriEkrani() {
 }
 function MusteriDetay({id}) {
   const ui = useUI(); const {data} = useMusteriler();
-  const m = data && data.find(x => x.id === id); const [durS, setDur] = useState(null), [satis, setSatis] = useState(null);
-  useEffect(() => { setDur(null); setSatis(null); }, [id]);
+  const m = data && data.find(x => x.id === id); const q = useQueryClient();
   if (!m) return null;
-  const d = durS || ilkDurum(m);
+  const d = m.durum || ilkDurum(m), satis = m.satis == null ? null : m.satis;
+  const kaydet = alan => { const x = (db.musteri || []).find(y => y.id === m.id); if (x) Object.assign(x, alan); q.setQueryData(["musteri"], o => (o || []).map(y => y.id === m.id ? {...y, ...alan} : y)); };
+  const setDur = k => kaydet({durum: k, asama: DURUM_ASAMA[k] == null ? m.asama : DURUM_ASAMA[k]}), setSatis = n => kaydet({satis: n});
   const tutarDuzenle = () => { const v = window.prompt("Yeni satış tutarı (TL, boş geç → kaldır):", satis != null ? String(satis) : ""); if (v === null) return; const n = tlOku(v); setSatis(n); ui.bildir(n ? `Tutar: ${n.toLocaleString("tr-TR")} TL` : "Tutar kaldırıldı", {yesil: true}); };
   return h`<${Sayfa} baslik=${m.ad} kucuk=${true} sol=${h`<${GeriDugme} etiket="Müşteriler"/>`}>
     <div className="icerik" style=${{paddingTop: 10}}>
       <div className="kisi-bas"><div className=${"avatar buyuk-av" + (m.sicak ? " sicak" : "")}>${m.ad[0]}</div><h2>${m.ad}</h2><span className="lead-meta">${LEAD_ETIKET[d]} · ${m.tur} · ${m.ilce}${m.sicak ? " · sıcak aday" : ""}</span>${d === "kazanildi" && satis ? h`<span className="satis-satir">Satış: <b>${satis.toLocaleString("tr-TR")} TL</b> <button className="satis-duzenle" onClick=${tutarDuzenle}>düzenle</button></span>` : null}</div>
+      <${MusteriCanli} m=${m} dur=${d} setDur=${setDur} setSatis=${setSatis}/>
       <div className="hizli">
         <button onClick=${() => ui.push({tur: "konusma", id: m.sohbet})}><${Ik} ad="mesaj"/>Sohbet</button>
         <button onClick=${() => ui.tabakaAc(h`<${AramaTabaka} m=${m}/>`, "Ara · " + m.ad)}><${Ik} ad="telefon"/>Ara</button>
         <button onClick=${() => ui.tabakaAc(h`<${RandevuTabaka} m=${m}/>`, "Randevu")}><${Ik} ad="takvim"/>Randevu</button>
       </div>
       <${MusteriNot} m=${m}/>
-      <${MusteriCanli} m=${m} dur=${d} setDur=${setDur} setSatis=${setSatis}/>
       <div className="grup"><div className="grup-bas"><span>Aşama</span><span>${m.asama + 1}/5</span></div>
         <div className="liste"><div className="cizgi">${ASAMA.map((a, i) => h`<div key=${a} className=${"cz" + (i < m.asama ? " gecti" : i === m.asama ? " simdi" : "")}><span className="n">${i <= m.asama && h`<${Ik} ad="tik"/>`}</span><div>${a}<small>${i < m.asama ? "Tamamlandı" : i === m.asama ? "Şu an burada" : "Sırada"}</small></div></div>`)}</div></div></div>
       <div className="grup"><div className="grup-bas"><span>Sıradaki adım</span></div>
@@ -1584,6 +1592,45 @@ function KuralPanel({s}) {
   const kapi = k.filter(x => x.tur === "kapı").length;
   return h`<div className="kr"><div className="kr-ust"><span>${kapi ? kapi + " kapı: geçilmeden ilerlenmez" : k.length + " bölüm: bu motorda kapı yok, sıra var"}</span><span className="kr-kay">${s.kaynak || "anlık dosya"}</span></div>
     <ul className="kr-liste">${k.map((x, i) => h`<li key=${i}><span className=${"kr-tik" + (x.tur === "kapı" ? " kapi" : "")} aria-hidden="true">${x.tur === "kapı" ? "⛔" : "§"}</span><span className="kr-mt"><b>${x.heading || x.section || ""}</b><span>${x.ozet || ""}</span></span></li>`)}</ul></div>`;
+}
+// ── S14-2 deneme 2 (şef 99c107ce · 30 Eyl) · doğrulayıcının bulduğu, ölçülmemiş ve gerekçesiz canlı işlevler (esit_bagimsiz · probe_e1b) ──
+// Canlı = origin/main abf058b app/index.html (sha256 293a927e, https://recla.app/app ile aynı). Ölçüm: tools/kur/tek_app_esit.mjs (E1.0-E1.dene, E4.kalici).
+// (a) ilk arama komutu (rcIlkAramayiKur :3843-3866, renderHome :3910): ana ekran açılınca kutu boşsa işin kaydından komut kurulur, GÖNDERİLMEZ;
+//     Gönder'e basınca bu komut gider. Kural birebir: ne satılıyor + kime + nerede → üç kalıp; "ne" yoksa kutu boş kalır.
+//     P kaydında: ne = teklif (yoksa işin türü) · kime = icp · nerede = şehir. CryptoHighway kaydında kime ve şehir yok
+//     (C akışı "Kime ████ kayıtta yok"): uydurulmaz, kural "ne" kalıbına düşer.
+// (b) test modu bandı (:12315-12323): test modu açıkken karşılamada. P'de test modu varsayılan açık (Ayarlar › Test modu); bant metni P'nin Onay bandı.
+// (c) "Durum" çipleri (.rc-welcome__core :12753-12767, tıklama :12843): Mail ✓/⚠ · kendi Gemini anahtarı bağlıysa AI · test modu açıksa Test;
+//     hangisine dokunulursa Ayarlar açılır. P'de Gmail ve Gemini Araçlar kaydından (ARACLAR), test modu Ayarlar'dan; Ayarlar'daki Mail satırı Araçlar'a götürür.
+// (d) "Şunu dene" dört çip (:12818-12832): dokununca yazma kutusu dolar, gönderilmez. Hedef kitlenin kısa adı canlıdaki gibi "·"dan önceki kısım (:12695 · :12430).
+// (e) müşteri durumu kaydedilir (canlı :7141-7171 leads.status PATCH; liste :6506 ve yeniden açılan detay aynı kayıttan okur): P'de işin kaydına
+//     (db.musteri) yazılır; liste satırındaki durum, detaydaki seçili çip · üst satır · öne çıkan "Recla'ya sor" aynı kayıttan. P veritabanına bağlı
+//     değil: sayfa yeniden yüklenince P'nin bütün kaydı (onay · sohbet · müşteri) örnek hâline döner.
+//     Aşama çizgisi (P4) durumla birlikte ilerler (yeni/kuyruk → Bulundu … kazanıldı → Kazanıldı; kayıp aşamayı değiştirmez).
+const icpKisa = is => String((is && is.icp) || "").split("·")[0].trim();
+const ilkArama = is => {
+  const ne = String((is && (is.teklif || is.tur)) || "").trim(), kim = String((is && is.icp) || "").trim(), nerede = String((is && is.sehir) || "").trim();
+  if (!ne) return "";
+  return kim && nerede ? `${nerede} bölgesindeki ${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.`
+    : kim ? `${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.` : `${ne}. Bu işi alabilecek 20 yeni lead ara.`;
+};
+const SUNU_DENE = is => [["Bekleyenleri göster", "Bekleyen lead'leri göster"], ["Yeni müşteri adayı ara", icpKisa(is) ? `${icpKisa(is).replace(/"/g, "'")} segmentinde 10 yeni lead ara` : "Yeni lead ara"],
+  ["Bugünün özeti", "Bugün ne oldu? Sayıları ve bekleyen işleri özetle."], ["En sıcak 3 adaya e-posta taslağı", "En sıcak 3 lead'e email taslağı çıkar, onaya bırak."]];
+const aracBagli = ad => !!(ARACLAR.find(a => a[1] === ad) || [])[3];
+const DURUM_ASAMA = {yeni: 0, kuyruk: 0, ulasildi: 1, cevap: 2, gorusuyor: 3, randevu: 3, kazanildi: 4};
+YOL.uyari = '<path d="M12 4.2 2.9 19.5h18.2Z"/><path d="M12 10v4.4M12 16.9v.2"/>';
+function KarsilaDurum() {
+  const ui = useUI(); const mail = aracBagli("Gmail"), ai = aracBagli("Gemini");
+  const ayar = () => { haptik(4); ui.acSayfa({tur: "ayarlar", geri: "Recla"}); };
+  return h`<div className="cipler kd-durum" role="group" aria-label="Durum"><span className="et">Durum</span>
+    <button className=${"cip " + (mail ? "kd-ok" : "kd-uyari")} title="Mail kanalı" onClick=${ayar}><${Ik} ad=${mail ? "tik" : "uyari"}/>Mail</button>
+    ${ai && h`<button className="cip kd-ok" title="Kendi Gemini anahtarın bağlı" onClick=${ayar}><${Ik} ad="tik"/>AI</button>`}
+    ${ui.ayar.test && h`<button className="cip kd-test" title="Test modu açık: gerçek gönderim yok" onClick=${ayar}><${Ik} ad="kalkan"/>Test</button>`}</div>`;
+}
+function SunuDene({doldur}) {
+  const ui = useUI();
+  return h`<div className="kd-dene"><div className="grup-bas"><span>Şunu dene</span></div>
+    <div className="cipler kd-cipler">${SUNU_DENE(ui.is).map(([ad, t]) => h`<button key=${ad} className="cip" onClick=${() => { haptik(4); doldur(t); }}>${ad}</button>`)}</div></div>`;
 }
 const SISTEMLER = [{id: "s1", ad: "Temizlik · Kadıköy", ozet: "Kuaför, berber, salon"}, {id: "s2", ad: "Temizlik · Klinikler", ozet: "Diş ve güzellik klinikleri"}, {id: "s3", ad: "Oto yıkama ortaklığı", ozet: "Ataşehir, Kozyatağı"}];
 const ARACLAR = [
@@ -1780,14 +1827,17 @@ const MenuDugme = () => { const ui = useUI(); return h`<button className="nav-du
 // ana ekran (mevcut /app karşılaması korunur: "… için bugün ne yapalım?", sistem değiştir, çalışan robot, başlangıç adımları)
 function AnaEkran() {
   const ui = useUI(); const {data: soh} = useSohbetler(); const {data: g} = useGun(); const {data: onay} = useOnaylar();
-  const [yazi, setYazi] = useState(""); const ta = useRef();
+  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");
+  const boyla = odak => setTimeout(() => { const e = ta.current; if (!e) return; e.style.height = "auto"; e.style.height = Math.min(120, e.scrollHeight) + "px"; if (odak) { try { e.focus({preventScroll: true}); e.setSelectionRange(e.value.length, e.value.length); } catch (x) {} } }, 0);
+  useEffect(() => { if (ui.komut) return; const t = ilkArama(ui.is); setYazi(v => !v.trim() || v === ilkRef.current ? t : v); ilkRef.current = t; if (ta.current) ta.current.style.height = ""; }, [ui.aktifIs]);
+  const doldur = t => { setYazi(t); boyla(true); };
   useEffect(() => { if (ui.komut) { setYazi(ui.komut); ui.komutTemizle(); setTimeout(() => { if (ta.current) { ta.current.focus(); ta.current.style.height = "auto"; ta.current.style.height = Math.min(120, ta.current.scrollHeight) + "px"; } }, 350); } }, [ui.komut]);
   const r = ui.aktifRobot && ROBOTLAR[ui.aktifRobot]; const is = ui.is; const bos = !ui.isler.length;
-  const adimlar = [["İlk müşteri adaylarını bul", (db.musteri || []).length > 0, () => ui.yeniSohbet(is.icp ? `${is.icp} segmentinde 10 yeni lead ara` : "Yeni lead ara")], ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 lead'e email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];
+  const adimlar = [["İlk müşteri adaylarını bul", (db.musteri || []).length > 0, () => ui.yeniSohbet(icpKisa(is) ? `${icpKisa(is)} segmentinde 10 yeni lead ara` : "Yeni lead ara")], ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 lead'e email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];
   const gonder = () => { const t = yazi.trim(); if (!t) return; haptik(8); setYazi(""); ui.yeniSohbet(t); };
   return h`<${Sayfa} baslik=${h`<span className="nb-ad">Recla</span><small className="nb-alt">satış robotu</small>`} sinif="ana-ekran" sol=${h`<${MenuDugme}/>`} sag=${h`<button className="nav-dugme" aria-label=${ETIKET.yeni} onClick=${() => ui.yeniSohbet("")}><${Ik} ad="yaz"/></button>`} kucuk=${true}
     altKisim=${h`<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><div className="kutu">
-      <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" placeholder=${r ? `${r.ad} çalışıyor. Ne sormak istersin?` : "Recla'ya yaz…"}
+      <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" className=${yazi && yazi === ilkRef.current ? "ilk" : null} onFocus=${() => boyla(false)} onBlur=${() => { if (ta.current && yazi === ilkRef.current) ta.current.style.height = ""; }} placeholder=${r ? `${r.ad} çalışıyor. Ne sormak istersin?` : "Recla'ya yaz…"}
         onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }}
         onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(); } }}></textarea>${yazi && h`<button className="temizle" aria-label="Temizle" onClick=${() => { setYazi(""); if (ta.current) { ta.current.style.height = "auto"; ta.current.focus(); } }}><${Ik} ad="x"/></button>`}
       <div className="alt-sat"><button className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle")}><${Ik} ad="arti"/></button><${SistemHap}/>
@@ -1800,6 +1850,13 @@ function AnaEkran() {
       <h1>${ui.kisi ? ui.kisi + ", " : ""}${bos ? "hangi işle başlayalım?" : h`<button className="baslik-is" onClick=${() => ui.isSeciciAc()} aria-label=${is.ad + " · iş değiştir"}><em>${is.ad}</em><${Ik} ad="ok" s="asagi"/></button> için bugün ne yapalım?`}</h1>
       ${!bos && h`<span className="durum-hap"><span className="canli-nokta" style=${{width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"}}></span>${is.durum || "yeni kuruldu"} · ${onay ? onay.length : "…"} taslak bekliyor</span>`}
     </div>
+    ${!bos && h`<div className="icerik kd-ust">
+      ${ui.ayar.test && h`<div className="bant"><${Ik} ad="kalkan"/><span><b>Test modu açık.</b> Onayladıkların gerçek alıcıya gitmez. Daha › Test modu.</span></div>`}
+      <div className="baslangic"><div className="baslangic-ust">Başlangıç adımları<span>${adimlar.filter(a => a[1]).length}/3</span></div>
+        <div className="xp" style=${{marginTop: 0}}><i style=${{width: (adimlar.filter(a => a[1]).length / 3 * 100) + "%"}}></i></div>
+        <div className="gorevler" style=${{borderTop: 0, paddingTop: 0}}>${adimlar.map(([ad, ok, f]) => h`<button key=${ad} className=${"gorev" + (ok ? " tamam" : "")} style=${{textAlign: "left"}} disabled=${ok} aria-label=${ok ? ad + " · tamam" : ad} onClick=${() => ok ? null : f()}><span className="cember"><${Ik} ad="tik"/></span><span>${ad}</span>${!ok && h`<${Ik} ad="ok" s="ok" st=${{marginLeft: "auto", width: 14, height: 14, color: "var(--etiket3)", strokeWidth: 2.6}}/>`}</button>`)}</div></div>
+      <${KarsilaDurum}/>
+      <${SunuDene} doldur=${doldur}/></div>`}
     ${!bos && h`<div style=${{display: "flex", flexDirection: "column", gap: 10, padding: "10px 0 6px"}}>
       <div className="cipler"><span className="et">Sistem</span>
         ${is.sistemler.map(s => h`<button key=${s.id} className=${"cip" + (ui.sistem === s.id ? " secili" : "")} onClick=${() => { haptik(4); ui.sistemSec(s.id); }}>${s.ad}</button>`)}</div>
@@ -1813,9 +1870,6 @@ function AnaEkran() {
           <button className="is-satir" onClick=${() => ui.karsilamaAc("c")}><span className="karo karo-bos"><${Ik} ad="site"/></span><span className="orta"><b>Var olan işini bağla</b><small>Site, App Store, Instagram</small></span><${Ik} ad="ok" s="ok"/></button>
           <button className="is-satir" onClick=${() => ui.karsilamaAc("b")}><span className="karo karo-bos"><${Ik} ad="arti"/></span><span className="orta"><b>Yeni iş kur</b><small>3 fikir, ilk robot</small></span><${Ik} ad="ok" s="ok"/></button></div>`
         : h`<${ParaKart}/>
-      <div className="baslangic"><div className="baslangic-ust">Başlangıç adımları<span>${adimlar.filter(a => a[1]).length}/3</span></div>
-        <div className="xp" style=${{marginTop: 0}}><i style=${{width: (adimlar.filter(a => a[1]).length / 3 * 100) + "%"}}></i></div>
-        <div className="gorevler" style=${{borderTop: 0, paddingTop: 0}}>${adimlar.map(([ad, ok, f]) => h`<button key=${ad} className=${"gorev" + (ok ? " tamam" : "")} style=${{textAlign: "left"}} disabled=${ok} aria-label=${ok ? ad + " · tamam" : ad} onClick=${() => ok ? null : f()}><span className="cember"><${Ik} ad="tik"/></span><span>${ad}</span>${!ok && h`<${Ik} ad="ok" s="ok" st=${{marginLeft: "auto", width: 14, height: 14, color: "var(--etiket3)", strokeWidth: 2.6}}/>`}</button>`)}</div></div>
       <div className="grup"><div className="grup-bas" style=${{alignItems: "center"}}><span>${ETIKET.aktif}</span><button style=${{color: "var(--kirmizi-metin)", minHeight: 44, textTransform: "none", fontSize: 15}} onClick=${() => ui.push({tur: "sohbetler"})}>Tümü</button></div>
         <div className="liste" style=${{"--girinti": "66px"}}>${(soh || []).slice(0, 3).map(k => h`<button className="satir" key=${k.id} onClick=${() => ui.push({tur: "konusma", id: k.id})}>
           ${k.robot ? h`<div className="avatar robot" style=${{width: 36, height: 36}}><img src=${ui.robot} alt=""/></div>` : h`<div className="avatar" style=${{width: 36, height: 36, fontSize: 15}}>${k.ad[0]}</div>`}
@@ -2382,16 +2436,18 @@ function SesTabaka() {
     <div className="liste">${ORNEK.map(t => h`<button className="satir" key=${t} onClick=${() => { ui.tabakaKapat(); setTimeout(() => ui.komutYaz(t), 300); }}><span className="orta"><span>${t}</span></span><${Ik} ad="yukari" s="ok"/></button>`)}</div>
   </div>`;
 }
-function AyarlarSayfa() {
+function AyarlarSayfa({geri}) {
   const ui = useUI(); const [tema, setTema] = useState(() => document.documentElement.getAttribute("data-theme") || "sistem");
   const temaDegis = t => { setTema(t); if (t === "sistem") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); };
-  return h`<${Sayfa} baslik="Ayarlar" sol=${h`<${GeriDugme} etiket="Daha"/>`}>
+  return h`<${Sayfa} baslik="Ayarlar" sol=${h`<${GeriDugme} etiket=${geri || "Daha"}/>`}>
     <div className="icerik">
       <div className="grup"><div className="grup-bas"><span>Hesap</span></div><div className="liste">
         <div className="satir"><span className="orta"><span>Ad</span></span><span className="deger">${ui.kisi || "Yeni üye"}</span></div>
         <div className="satir"><span className="orta"><span>E-posta</span></span><span className="deger yok-kutu">████</span></div>
         <div className="satir"><span className="orta"><span>Plan</span></span><span className="deger yok-kutu">████</span></div>
       </div><div className="grup-alt">Prototip: hesap bilgisi gösterilmez.</div></div>
+      <div className="grup"><div className="grup-bas"><span>Kanallar</span></div><div className="liste">
+        <button className="satir" onClick=${() => ui.acSayfa({tur: "araclar"})}><span className="orta"><span>Mail</span><span className="alt">${aracBagli("Gmail") ? "Gmail bağlı" : "Gmail bağlı değil · Araçlar'da bağla"}</span></span><${Ik} ad="ok" s="ok"/></button></div></div>
       <div className="grup"><div className="grup-bas"><span>Görünüm</span></div>
         <${Bolumlu} secenekler=${[["sistem", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]]} deger=${tema} degis=${temaDegis}/>
         <${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>
@@ -2461,7 +2517,7 @@ function Gorunum({v}) {
   if (v.tur === "isler") return h`<${IslerSayfa}/>`;
   if (v.tur === "ara") return h`<${AramaSayfa}/>`;
   if (v.tur === "cikti") return h`<${CiktiDetay} i=${v.i}/>`;
-  if (v.tur === "ayarlar") return h`<${AyarlarSayfa}/>`;
+  if (v.tur === "ayarlar") return h`<${AyarlarSayfa} geri=${v.geri}/>`;
   if (v.tur === "yardim") return h`<${YardimSayfa}/>`;
   if (v.tur === "sohbetler") return h`<${SohbetEkrani} geri=${true}/>`;
   if (v.tur === "cevap") return h`<${CevapDetay} id=${v.id}/>`;

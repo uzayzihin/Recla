@@ -33,7 +33,7 @@ def parcalar():
     d = {}
     for m in re.finditer(r'^//@@ (\w+)\n(.*?)(?=^//@@ |\Z)', t, re.S | re.M):
         d[m.group(1)] = m.group(2)
-    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB'}, sorted(d)
+    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2'}, sorted(d)
     return d
 
 
@@ -301,12 +301,12 @@ def govde_yamala(s, P, kampus):
 # (aynı tıklama dizisi iki tarafta, 375 ve 1280). DERS_YAMA'dan sonra koşar: canlının metinleri birebir kalır.
 def esit_yamala(y, P):
     # veri + yardımcılar (canlı robotlar, remix yönergeleri, kurallar paneli)
-    y.r('const ROBOT_SIRA = ["marketing", "automation", "business"];\n', 'const ROBOT_SIRA = ["marketing", "automation", "business"];\n' + P['ESIT'])
+    y.r('const ROBOT_SIRA = ["marketing", "automation", "business"];\n', 'const ROBOT_SIRA = ["marketing", "automation", "business"];\n' + P['ESIT'] + P['ESIT2'])  # ESIT2: S14-2 deneme 2 (esit2_yamala)
     # (1) karşılama › Başlangıç adımları: canlının üç adımı, sırası ve işi (app/index.html:12382-12462)
     #     İlk müşteri adaylarını bul → "<icp> segmentinde 10 yeni lead ara" (icp yoksa "Yeni lead ara") gider · İlk taslağı hazırla ve onayla →
     #     "En sıcak 5 lead'e email taslağı çıkar, onaya bırak." gider · Gmail'i bağla → canlıda Google izin akışı, prototipte Araçlar (hesap yok)
     y.r('const adimlar = [["MONEY IN yolunu seç", !!is.yol, () => ui.paraAc()], ["İlk taslağı onayla", !!g && g.onay >= 1, () => ui.git("onay")], ["Göndermek için Gmail\'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];',
-        'const adimlar = [["İlk müşteri adaylarını bul", (db.musteri || []).length > 0, () => ui.yeniSohbet(is.icp ? `${is.icp} segmentinde 10 yeni lead ara` : "Yeni lead ara")], ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 lead\'e email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail\'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];')
+        'const adimlar = [["İlk müşteri adaylarını bul", (db.musteri || []).length > 0, () => ui.yeniSohbet(icpKisa(is) ? `${icpKisa(is)} segmentinde 10 yeni lead ara` : "Yeni lead ara")], ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 lead\'e email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail\'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];')
     #     yazma kutusu › Temizle (canlı composerClear :17014-17030): yazı varken görünür, basınca kutu boşalır
     y.r('onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(); } }}></textarea>',
         'onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(); } }}></textarea>'
@@ -324,14 +324,67 @@ def esit_yamala(y, P):
     y.dilim('function RobotTabaka({anahtar}) {', '\nconst OPERASYON = [', P['ESIT_RB'])
     # (4) müşteri detayı: durum üst satırda, kazanıldıysa satış tutarı (canlı :7021-7024 · :7239-7249)
     y.r('  const m = data && data.find(x => x.id === id); if (!m) return null;\n  return h`<${Sayfa} baslik=${m.ad} kucuk=${true} sol=${h`<${GeriDugme} etiket="Müşteriler"/>`}>',
-        '  const m = data && data.find(x => x.id === id); const [durS, setDur] = useState(null), [satis, setSatis] = useState(null);\n'
-        '  useEffect(() => { setDur(null); setSatis(null); }, [id]);\n'
-        '  if (!m) return null;\n  const d = durS || ilkDurum(m);\n'
+        '  const m = data && data.find(x => x.id === id); const q = useQueryClient();\n'
+        '  if (!m) return null;\n  const d = m.durum || ilkDurum(m), satis = m.satis == null ? null : m.satis;\n'
+        '  const kaydet = alan => { const x = (db.musteri || []).find(y => y.id === m.id); if (x) Object.assign(x, alan); q.setQueryData(["musteri"], o => (o || []).map(y => y.id === m.id ? {...y, ...alan} : y)); };\n'
+        '  const setDur = k => kaydet({durum: k, asama: DURUM_ASAMA[k] == null ? m.asama : DURUM_ASAMA[k]}), setSatis = n => kaydet({satis: n});\n'
         '  const tutarDuzenle = () => { const v = window.prompt("Yeni satış tutarı (TL, boş geç → kaldır):", satis != null ? String(satis) : ""); if (v === null) return; const n = tlOku(v); setSatis(n); ui.bildir(n ? `Tutar: ${n.toLocaleString("tr-TR")} TL` : "Tutar kaldırıldı", {yesil: true}); };\n'
         '  return h`<${Sayfa} baslik=${m.ad} kucuk=${true} sol=${h`<${GeriDugme} etiket="Müşteriler"/>`}>')
     y.r('<h2>${m.ad}</h2><span>${m.tur} · ${m.ilce}${m.sicak ? " · sıcak aday" : ""}</span></div>',
         '<h2>${m.ad}</h2><span className="lead-meta">${LEAD_ETIKET[d]} · ${m.tur} · ${m.ilce}${m.sicak ? " · sıcak aday" : ""}</span>'
         '${d === "kazanildi" && satis ? h`<span className="satis-satir">Satış: <b>${satis.toLocaleString("tr-TR")} TL</b> <button className="satis-duzenle" onClick=${tutarDuzenle}>düzenle</button></span>` : null}</div>')
+    esit2_yamala(y)
+
+
+# ── S14-2 deneme 2 (şef 99c107ce · 30 Eyl) · doğrulayıcının bulduğu ölçülmemiş ve gerekçesiz canlı işlevler ──
+# Kaynak: plan-anlik SONUC S14 ████ "yan yana işlev eşitliği" · dogrula:app-kullanici:3[10] · doğrulayıcı betikleri esit_bagimsiz.mjs · probe_e1b.mjs.
+# (1) ana ekran açılınca yazma kutusunda ilk arama komutu (canlı rcIlkAramayiKur :3843-3866): kutu boşsa kurulur, gönderilmez.
+# (2) karşılama canlı sırasıyla: test modu bandı → Başlangıç adımları → Durum (Mail · AI · Test → Ayarlar) → Şunu dene (4 çip kutuyu doldurur).
+#     P'nin kendi parçaları (sistem · robot · MONEY IN kartı · Aktif İşler) onların altında.
+# (3) müşteri durumu işin kaydında (esit_yamala MusteriDetay): liste satırında durum; detayda Durum ve Recla'ya sor başlığın hemen altında (canlı sırası :7020-7075).
+# (4) Ayarlar'da Mail satırı (canlıda Durum › Mail çipi Ayarlar'ı açar, mail kanalı orada): P'de Gmail bağlantısı Araçlar'da.
+# (5) CryptoHighway'in "ne satıyor" alanı: C akışının "Ne satıyorsun" satırındaki kayıtlı cümlenin başı (cryptohighway.md:4, "gerçek"); kime ve şehir yok.
+def esit2_yamala(y):
+    y.r('ch: {ad: "CryptoHighway", harf: "C", renk: "#0066CC", tur: "Oyun + Satoshi\'s Keyboard",',
+        'ch: {ad: "CryptoHighway", harf: "C", renk: "#0066CC", tur: "Oyun + Satoshi\'s Keyboard", teklif: "App Store strateji oyunu", teklifKaynak: "cryptohighway.md:4 (C akışı · Ne satıyorsun)",')
+    # (1) ilk arama komutu: iş değişince yeniden kurulur; kullanıcının yazdığına dokunulmaz (kutudaki metin son komut değilse).
+    #     Dokunulmamış komut kutuda tek satır (satır kırmadan, sağı kesik) durur; dokununca satır kırar ve büyür. Sebep: P'de üstte prototip şeridi +
+    #     Recla Beyni bandı + renk anahtarı (375'te 227 px) var; komutla iki satıra büyüyen kutu karşılama cümlesinin son satırını örtüyordu
+    #     (375×812, ölçüldü). Şunu dene çipi kutuyu doldurunca büyür ve odaklar (canlı :12829).
+    y.r('  const [yazi, setYazi] = useState(""); const ta = useRef();\n',
+        '  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n'
+        '  const boyla = odak => setTimeout(() => { const e = ta.current; if (!e) return; e.style.height = "auto"; e.style.height = Math.min(120, e.scrollHeight) + "px"; if (odak) { try { e.focus({preventScroll: true}); e.setSelectionRange(e.value.length, e.value.length); } catch (x) {} } }, 0);\n'
+        '  useEffect(() => { if (ui.komut) return; const t = ilkArama(ui.is); setYazi(v => !v.trim() || v === ilkRef.current ? t : v); ilkRef.current = t; if (ta.current) ta.current.style.height = ""; }, [ui.aktifIs]);\n'
+        '  const doldur = t => { setYazi(t); boyla(true); };\n')
+    y.r('      <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" ',
+        '      <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" className=${yazi && yazi === ilkRef.current ? "ilk" : null} onFocus=${() => boyla(false)} onBlur=${() => { if (ta.current && yazi === ilkRef.current) ta.current.style.height = ""; }} ')
+    # (2) Başlangıç adımları eski yerinden (MONEY IN kartının altı) karşılamanın hemen altına; test bandı · Durum · Şunu dene ile
+    bas = '      <div className="baslangic"><div className="baslangic-ust">'
+    son = '      <div className="grup"><div className="grup-bas" style=${{alignItems: "center"}}><span>${ETIKET.aktif}</span>'
+    assert y.s.count(bas) == 1 and y.s.count(son) == 1, (y.s.count(bas), y.s.count(son))
+    i = y.s.index(bas); j = y.s.index(son, i); blok = y.s[i:j]
+    assert blok.endswith('</div></div>\n') and blok.count('className="gorev') == 1, blok[-80:]
+    y.s = y.s[:i] + y.s[j:]
+    ust = ('    ${!bos && h`<div className="icerik kd-ust">\n'
+           '      ${ui.ayar.test && h`<div className="bant"><${Ik} ad="kalkan"/><span><b>Test modu açık.</b> Onayladıkların gerçek alıcıya gitmez. Daha › Test modu.</span></div>`}\n'
+           + blok +
+           '      <${KarsilaDurum}/>\n      <${SunuDene} doldur=${doldur}/></div>`}\n')
+    y.r('    ${!bos && h`<div style=${{display: "flex", flexDirection: "column", gap: 10, padding: "10px 0 6px"}}>',
+        ust + '    ${!bos && h`<div style=${{display: "flex", flexDirection: "column", gap: 10, padding: "10px 0 6px"}}>')
+    # (3) liste satırı: durum canlıdaki gibi satırın alt yazısında (canlı .rc-cust__meta :6506 "durum · ilçe · iletişim"); YENİ etiketi durum seçilince kalkar
+    y.r('<span className="alt">${m.tur} · ${m.ilce}</span>', '<span className="alt">${LEAD_ETIKET[m.durum || ilkDurum(m)]} · ${m.tur} · ${m.ilce}</span>')
+    y.r('${m.yeni && h`<span className="etiket-c olumlu">YENİ</span>`}', '${m.yeni && !m.durum && h`<span className="etiket-c olumlu">YENİ</span>`}')
+    #     detay: Durum + Recla'ya sor + Mesajlaşma başlığın hemen altında (açılışta seçili durum ekranda)
+    y.r('      <${MusteriCanli} m=${m} dur=${d} setDur=${setDur} setSatis=${setSatis}/>\n', '')
+    y.r('      <div className="hizli">\n', '      <${MusteriCanli} m=${m} dur=${d} setDur=${setDur} setSatis=${setSatis}/>\n      <div className="hizli">\n')
+    # (4) Ayarlar › Kanallar › Mail → Araçlar · karşılamadan açılınca geri düğmesi "Recla" (Daha'dan açılınca "Daha")
+    y.r('if (v.tur === "ayarlar") return h`<${AyarlarSayfa}/>`;', 'if (v.tur === "ayarlar") return h`<${AyarlarSayfa} geri=${v.geri}/>`;')
+    y.r('function AyarlarSayfa() {', 'function AyarlarSayfa({geri}) {')
+    y.r('return h`<${Sayfa} baslik="Ayarlar" sol=${h`<${GeriDugme} etiket="Daha"/>`}>', 'return h`<${Sayfa} baslik="Ayarlar" sol=${h`<${GeriDugme} etiket=${geri || "Daha"}/>`}>')
+    y.r('</div><div className="grup-alt">Prototip: hesap bilgisi gösterilmez.</div></div>\n',
+        '</div><div className="grup-alt">Prototip: hesap bilgisi gösterilmez.</div></div>\n'
+        '      <div className="grup"><div className="grup-bas"><span>Kanallar</span></div><div className="liste">\n'
+        '        <button className="satir" onClick=${() => ui.acSayfa({tur: "araclar"})}><span className="orta"><span>Mail</span><span className="alt">${aracBagli("Gmail") ? "Gmail bağlı" : "Gmail bağlı değil · Araçlar\'da bağla"}</span></span><${Ik} ad="ok" s="ok"/></button></div></div>\n')
 
 
 def kur(kampus):
@@ -443,6 +496,11 @@ def sina():
     say('S14-2 geri bildirim: kopyala + yönerge kullanıcı balonu + Yeniden sorusu', all(x in g for x in ('aria-label="Kopyala"', 'const YENIDEN_SORU', 'if (yon) ekle({kim: "s", metin: yon})')))
     say('S14-2 robot kartı: canlı adım komutu gider, uydurma kural 0', 'const CANLI_ROBOT = {' in g and 'ui.yeniSohbet(a[2]' in g and 'Bu üç satır örnek' not in g)
     say('S14-2 müşteri: durum bildirimi + kazanıldı tutarı + canlı istem', all(x in g for x in ('`Durum: ${LEAD_ETIKET[k]}', 'kazanıldı. Satış tutarı (TL)?', 'SOR_ISTEM[k](leadBaglam(m), dur)')))
+    # S14-2 deneme 2: karşılamanın canlı işlevleri + müşteri durumunun kaydı (ölçüm: tek_app_esit.mjs E1.0-E1.dene · E4.kalici)
+    say('S14-2 ilk arama komutu: canlı üç kalıp, gönderilmez', all(x in g for x in ('bölgesindeki ${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.', '${ne}. Bu işi alabilecek 20 yeni lead ara.', 'const t = ilkArama(ui.is); setYazi(')))
+    say('S14-2 karşılama sırası: test bandı → Başlangıç → Durum → Şunu dene, MONEY IN kartından önce', 0 < g.index('<div className="icerik kd-ust">') < g.index('<div className="baslangic">') < g.index('<${KarsilaDurum}/>') < g.index('<${SunuDene} doldur=${doldur}/>') < g.index('<${ParaKart}/>'))
+    say('S14-2 Şunu dene 4 çip + hedef kitle kısa adı (split ·)', g.count('["Bekleyenleri göster", ') == 1 and 'split("·")[0].trim()' in g and 'icpKisa(is) ? `${icpKisa(is)} segmentinde 10 yeni lead ara`' in g)
+    say('S14-2 müşteri durumu kayıtta (sayfa durumu 0), listede durum', 'const [durS, setDur]' not in g and 'const d = m.durum || ilkDurum(m)' in g and '${LEAD_ETIKET[m.durum || ilkDurum(m)]} · ${m.tur}' in g)
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')

@@ -208,3 +208,10 @@ a.cm-marka:active{opacity:.6}
 .kr-mt span{font-size:13px;line-height:1.5;color:var(--etiket2)}
 .kisi-bas .satis-satir{display:inline-flex;align-items:center;gap:6px;color:var(--etiket)}
 .kisi-bas .satis-duzenle{min-height:44px;padding:0 10px;color:var(--kirmizi-metin);font-size:15px}
+/* S14-2 deneme 2 · karşılama canlı sırasıyla: test modu bandı → Başlangıç adımları → Durum → Şunu dene (canlı :12315 · :12382 · :12753 · :12818) */
+.kd-ust{gap:14px;padding-top:6px}
+.kd-ust .cipler{padding:2px 0;flex-wrap:wrap;overflow:visible}
+.kd-ust .kd-dene .grup-bas{padding:0 0 8px}
+.kd-uyari .i{color:var(--kirmizi-metin)}
+.kd-ok .i{color:var(--yesil-metin,#1F7A3A)}
+.ana-yazim textarea.ilk:not(:focus){white-space:pre;overflow:hidden;-webkit-mask-image:linear-gradient(to left,transparent 44px,#000 76px);mask-image:linear-gradient(to left,transparent 44px,#000 76px)}  /* dokunulmamış ilk arama komutu tek satır (sağı kesik), dokununca satır kırar ve büyür */

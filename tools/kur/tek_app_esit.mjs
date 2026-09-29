@@ -1,9 +1,12 @@
 // S14-2 (SONUC S14 · ████ "yan yana işlev eşitliği" · dogrula:app-kullanici:3[10]) · korunan 4 mevcut /app ekranı: canlı /app ↔ P/app,
 // AYNI tıklama dizisi iki tarafta. YALNIZ PROTOTİP ölçümü; canlıya yazma 0.
-//   E1 karşılama "Yusuf, CryptoHighway için bugün ne yapalım?" (+ Başlangıç adımları, yazma kutusu)
+//   E1 karşılama "Yusuf, CryptoHighway için bugün ne yapalım?" (+ ilk arama komutu, test bandı, Başlangıç adımları, Durum çipleri, Şunu dene, yazma kutusu,
+//      açılışta görünürlük ve kaydırınca ulaşılırlık: öğenin merkezinde elementFromPoint öğenin kendisi mi)
 //   E2 mesaj geri bildirimi (Kopyala · beğen · beğenme · Yeniden · Kısalt · Daha agresif · Somutlaştır)
 //   E3 robot kartı Adımlar / Kurallar (Strategic Marketing · AI Automation · Business Mastery)
-//   E4 müşteri detayı 8 durum + Recla'ya sor
+//   E4 müşteri detayı 8 durum + Recla'ya sor (+ durumun kaydı: durum dizisi → Geri → liste → yeniden aç → Recla'ya sor · sayfa yeniden yüklenince)
+// Deneme 2 (şef 99c107ce · 30 Eyl): doğrulayıcının bulduğu kör noktalar (esit_bagimsiz.mjs · probe_e1b.mjs) adım oldu: E1.0 · E1.s · E1.gor · E1.ulas ·
+//   E1.durum · E1.dene · E3.kapat ekranı · E4.kalici · E4.yukle. Gerekçe bir işlevse yalnız beklenen desen tutunca geçer (başka değer → gerekçesiz).
 // Canlı = https://recla.app/app, SALT OKUMA: sayfa ve etkileşimde istenen her aynı-köken dosya GET ile çekilir; sha256'sı origin/main arşiviyle
 //   aynıysa etkileşim o baytlarla 127.0.0.1'de koşar (girişli ekranlar sahte oturumla). Supabase'e giden her istek yerelde karşılanır
 //   (canlı veritabanına istek 0); Google ve öteki dış adresler kesilir ve kaydedilir; yalnız esm.sh (supabase-js) ve Google Fonts GET geçer.
@@ -11,7 +14,8 @@
 // Ölçüt: 375 ve 1280 · her adımda sonuç imzası (açılan ekran/kart · giden metin · yeni robot cevabı · bildirim · soru penceresi · seçili öğe ·
 //   değişen metin) iki tarafta aynı ya da farkın gerekçesi GEREKCE'de yazılı; ölçülemeyen (kör) 0. Gerekçesiz fark ya da kör varsa çıkış 1.
 // Karşılaştırmada emoji/simge (⧉ ↺ ⓱ ✚ 🎯 👍 ✉ 🔬 💡 🚫 🔁 ↩ 📋 ○ › ✓ …) silinir: canlı emojili, P simgeli (S3 Claude iPhone); metin aynı olmalı.
-// node tools/kur/tek_app_esit.mjs [çıktı.json] · env: TEK_URL · TEK_KOK · CANLI_KOK (hazır origin/main arşivi) · GENISLIK=375,1280 · ADIM=E2
+// node tools/kur/tek_app_esit.mjs [çıktı.json] · env: TEK_URL · TEK_KOK · CANLI_KOK (hazır origin/main arşivi) · GENISLIK=375,1280 · ADIM=E2 · TEMA=koyu
+//   · MD=<yol> (farklar ve gerekçeleri SONUC'a basılacak Markdown tablo olarak; elle yazılmaz)
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import { createHash } from 'node:crypto';
@@ -73,11 +77,12 @@ const KURAL_ORNEK = [
 const b = await chromium.launch();
 const disAdres = []; let supabaseYerel = 0;
 async function baglam(w, taraf, o = {}) {
-  const c = await b.newContext({ viewport: { width: w, height: 812 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const c = await b.newContext({ viewport: { width: w, height: 812 }, colorScheme: process.env.TEMA === 'koyu' ? 'dark' : 'light', permissions: ['clipboard-read', 'clipboard-write'] });
   const kayit = { dis: [], db: [], soru: [] };
   if (taraf === 'canli') {
     const lead = o.lead ? { ...o.lead } : null;
-    const owner = { id: '00000000-0000-4000-8000-0000000000aa', auth_user_id: USER.id, business_name: 'CryptoHighway', city: 'İstanbul', sector: 'oyun', icp: o.icp ?? 'Kripto oyuncuları', plan: 'trial', channels: [{ type: 'email', status: 'connected', active: true }], package_summary: 'Oyun', sales_profile: { usp: 'Kripto oyuncularına pratik alanı' } };
+    const owner = { id: '00000000-0000-4000-8000-0000000000aa', auth_user_id: USER.id, business_name: 'CryptoHighway', city: 'İstanbul', sector: 'oyun', icp: o.icp ?? 'Kripto oyuncuları', plan: 'trial', channels: [{ type: 'email', status: 'connected', active: true }], package_summary: 'Oyun', sales_profile: { usp: 'Kripto oyuncularına pratik alanı' }, meta: { sandbox_mode: true } };
+    // meta.sandbox_mode: P'de test modu varsayılan açık (Ayarlar › Test modu) → canlı kopya da test modunda (bant + "Test" çipi aynı veriden)
     await c.addInitScript(x => { localStorage.setItem('recla.pwa_install_dismissed', '1'); localStorage.setItem('recla.install_dismissed', '1'); localStorage.setItem('sb-ksbxeauuxzcwsccfjgpc-auth-token', JSON.stringify(x)); },
       { access_token: jwt, token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, refresh_token: 'sahte', user: USER });
     await c.route(u => { const h = new URL(u).host; return !/^127\.0\.0\.1/.test(h) && !/esm\.sh$|fonts\.(googleapis|gstatic)\.com$|ksbxeauuxzcwsccfjgpc\.supabase\.co$/.test(h); },
@@ -178,7 +183,16 @@ const pGb = etiket => async s => { const g = s.p.locator('.itilen:not(.cikiyor) 
 const canliRobot = anahtar => async s => { await acCanli(s); await s.p.evaluate(k => rcRobotAc(k), anahtar); await s.p.waitForTimeout(1200); };
 const pRobot = ad => async s => { await acP(s, 'a-robotlar'); await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) button.satir', { hasText: ad }), 1200); };
 
-// ── ek ölçümler (adıma özgü alanlar) ──
+// ── görünürlük: öğe pencerede ve merkez satırındaki üç noktada (%25 · %50 · %75) en üstteki öğe kendisi ya da çocuğu (elementFromPoint) ──
+const GOR = `(e => { if (!e) return 'yok'; const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return 'boyutsuz'; if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return 'ekran dışı'; let ok = 0; for (const a of [.25, .5, .75]) { const x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width * a)), y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)); const u = document.elementFromPoint(x, y); if (u && (u === e || e.contains(u))) ok++; } return ok === 3 ? 'görünür' : ok ? 'kısmen örtülü' : 'örtülü'; })`;
+// kaydırınca ulaşılır mı: her öğe sırayla ortaya · alta · üste kaydırılır (iç içe kaydırma alanları dahil); birinde GOR "görünür" ise ulaşılır.
+// Metin değil yalnız durum karşılaştırılır (karşılama cümlesinin metni E1.1'de ayrıca ölçülür).
+const ULAS = async (p, secler) => p.evaluate(async ({ secler, G }) => { const gor = eval(G); const out = [];
+  for (const sec of secler) for (const e of document.querySelectorAll(sec)) { let st = 'yok';
+    for (const block of ['center', 'end', 'start', 'nearest']) { e.scrollIntoView({ block, inline: 'nearest' }); await new Promise(r => setTimeout(r, 180)); st = gor(e); if (st === 'görünür') break; }
+    out.push(st === 'görünür' ? 'ulaşılır' : 'ulaşılamaz (' + st + ')'); }
+  return out; }, { secler, G: GOR });
+let pIs = null;  // P'nin açık işinin kaydı (ne · kime · nerede): canlının ilk arama fonksiyonu bu veriyle de koşulur
 const EK = {
   selam: { canli: p => p.evaluate(() => (document.getElementById('dz-greet-text') || {}).innerText), p: p => p.evaluate(() => (document.querySelector('.karsila h1') || {}).innerText) },
   baslangic: {
@@ -217,6 +231,30 @@ const EK = {
     canli: p => p.evaluate(s => { const x = [...document.querySelectorAll('#rc-stream .rc-bub[data-role="assistant"]')].pop().querySelector(s); return x ? (x.disabled ? 'kapalı' : 'açık') + (/✓/.test(x.textContent) ? ' · işaretli' : '') : null; }, sec[0]),
     p: p => p.evaluate(s => { const g = [...document.querySelectorAll('.itilen:not(.cikiyor) .gb')].pop(); const x = g && g.querySelector(`button[aria-label="${s}"]`); return x ? (x.disabled ? 'kapalı' : 'açık') + (x.querySelectorAll('svg').length > 1 ? ' · işaretli' : '') : null; }, sec[1])
   }),
+  // ── deneme 2 ──
+  ilkKural: {  // canlının KENDİ rcIlkAramayiKur'u P kaydının verisiyle (ne · kime · nerede) koşar; P'nin kutusundakiyle aynı mı
+    canli: p => p.evaluate(v => { const inp = document.getElementById('composerInput'); const o = window.RECLA.owner; window.RECLA.owner = { ...o, package_summary: v.ne, icp: v.icp, city: v.sehir }; inp.value = ''; try { rcIlkAramayiKur(); } finally { window.RECLA.owner = o; } return inp.value; }, pIs),
+    p: p => p.evaluate(() => (document.querySelector('.ana-yazim textarea') || {}).value || '')
+  },
+  testBant: { canli: p => p.evaluate(() => document.querySelector('#rc-stream .rc-sandbox-banner') ? 'test modu bandı var' : 'yok'), p: p => p.evaluate(() => document.querySelector('.kd-ust .bant') ? 'test modu bandı var' : 'yok') },
+  durumCip: { canli: p => p.evaluate(() => [...document.querySelectorAll('.rc-welcome__core-chip')].map(x => x.innerText)), p: p => p.evaluate(() => [...document.querySelectorAll('.kd-durum .cip')].map(x => x.innerText)) },
+  deneCip: { canli: p => p.evaluate(() => [...document.querySelectorAll('.rc-welcome__chips .rc-welcome__chip')].map(x => x.innerText)), p: p => p.evaluate(() => [...document.querySelectorAll('.kd-dene .cip')].map(x => x.innerText)) },
+  gorSelam: { canli: p => p.evaluate(G => eval(G)(document.getElementById('dz-greet-text')), GOR), p: p => p.evaluate(G => eval(G)(document.querySelector('.karsila h1')), GOR) },
+  gorBaslangic: { canli: p => p.evaluate(G => [...document.querySelectorAll('#rc-stream .rc-checklist__item')].map(eval(G)), GOR), p: p => p.evaluate(G => [...document.querySelectorAll('.baslangic .gorev')].map(eval(G)), GOR) },
+  gorDurum: { canli: p => p.evaluate(G => [...document.querySelectorAll('.rc-welcome__core-chip')].map(eval(G)), GOR), p: p => p.evaluate(G => [...document.querySelectorAll('.kd-durum .cip')].map(eval(G)), GOR) },
+  ulas: {
+    canli: p => ULAS(p, ['#dz-greet-text', '#rc-stream .rc-checklist__item', '.rc-welcome__core-chip', '.rc-welcome__chips .rc-welcome__chip']),
+    p: p => ULAS(p, ['.karsila h1', '.baslangic .gorev', '.kd-durum .cip', '.kd-dene .cip'])
+  },
+  liste: {  // müşteri listesindeki satırın durumu (canlı .rc-cust__meta "durum · ilçe · iletişim" · P satır alt yazısı "durum · tür · ilçe")
+    canli: p => p.evaluate(ad => { const e = [...document.querySelectorAll('#rc-drawer-sheet [data-lead]')].find(x => x.innerText.includes(ad)); return e ? e.querySelector('.rc-cust__meta').innerText.split(' · ')[0].trim() : null; }, lead.business_name),
+    p: p => p.evaluate(ad => { const kok = document.querySelector('.sekme-kok:not([hidden])'); const e = kok && [...kok.querySelectorAll('button.satir')].find(x => x.innerText.includes(ad)); return e ? e.querySelector('.alt').innerText.split(' · ')[0].trim() : null; }, lead.business_name)
+  },
+  listeSatir: {  // satırın bütün metni (biçim farkı görünür kalsın diye ayrıca)
+    canli: p => p.evaluate(ad => { const e = [...document.querySelectorAll('#rc-drawer-sheet [data-lead]')].find(x => x.innerText.includes(ad)); return e ? e.innerText : null; }, lead.business_name),
+    p: p => p.evaluate(ad => { const kok = document.querySelector('.sekme-kok:not([hidden])'); const e = kok && [...kok.querySelectorAll('button.satir')].find(x => x.innerText.includes(ad)); return e ? e.innerText : null; }, lead.business_name)
+  },
+  musteriGor: { canli: p => p.evaluate(G => eval(G)(document.querySelector('#rc-drawer-sheet .rc-ld__status-chip.is-active')), GOR), p: p => p.evaluate(G => eval(G)([...document.querySelectorAll('.itilen:not(.cikiyor)')].pop().querySelector('.durum-cip.secik')), GOR) },
   pano: {
     canli: p => p.evaluate(async () => { const raw = [...document.querySelectorAll('#rc-stream .rc-bub[data-role="assistant"]')].pop().dataset.raw; return (await navigator.clipboard.readText()) === raw ? 'pano = mesajın kendisi' : 'pano farklı'; }),
     p: p => p.evaluate(async () => { const g = [...document.querySelectorAll('.itilen:not(.cikiyor) .gb')].pop(); const m = g.previousElementSibling && g.previousElementSibling.querySelector('.balon'); return (await navigator.clipboard.readText()) === (m ? m.innerText : '') ? 'pano = mesajın kendisi' : 'pano farklı'; })
@@ -240,6 +278,27 @@ A('E1.6', 'E1', 'yaz "Merhaba" + gönder', { ch: acCanli, ce: async s => { await
 A('E1.7', 'E1', 'yaz "Merhaba" + Temizle', { ch: async s => { await acCanli(s); await s.p.fill('#composerInput', 'Merhaba'); await s.p.waitForTimeout(300); }, ce: s => tikla(s.p, s.p.locator('#composerClear'), 700), ph: async s => { await acP(s, 'a'); await s.p.fill('.ana-yazim textarea', 'Merhaba'); await s.p.waitForTimeout(300); }, pe: s => tikla(s.p, s.p.locator('.ana-yazim [aria-label="Temizle"]'), 700) }, ['ekran', 'yazi', 'temizle'], { leadSayi: 0 });
 A('E1.8', 'E1', '+ (ekle)', { ch: acCanli, ce: s => tikla(s.p, s.p.locator('#rc-plus'), 1400), ph: s => acP(s, 'a'), pe: s => tikla(s.p, s.p.locator('.ana-yazim [aria-label="Ekle"]'), 1400) }, ['ekran', 'dosya'], { leadSayi: 0 });
 A('E1.9', 'E1', 'Mikrofon', { ch: acCanli, ce: s => tikla(s.p, s.p.locator('#rc-mic'), 1400), ph: s => acP(s, 'a'), pe: s => tikla(s.p, s.p.locator('.ana-yazim [aria-label="Sesle yaz"]'), 1400) }, ['ekran', 'bildirim'], { leadSayi: 0 });
+// E1 deneme 2 · doğrulayıcının kör noktaları: ilk arama komutu (canlı rcIlkAramayiKur :3843-3866) · test modu bandı (:12315) · Durum çipleri (:12753) ·
+//   Şunu dene (:12818) · açılışta görünürlük · kaydırınca ulaşılırlık. Hedef kitle: canlıda boşken ana ekran açılmaz; ".kural" adımlarında canlı kopyada
+//   hedef kitle "·" (kısa adı boş, P kaydındaki gibi): aynı kod P'nin verisiyle aynı sonucu verir mi.
+const E1A = { ch: acCanli, ph: s => acP(s, 'a') };
+A('E1.0', 'E1', 'açılış · yazma kutusundaki ilk arama komutu (gönderilmez)', { ...E1A, ce: bos, pe: bos }, ['yazi', 'giden'], { leadSayi: 0 });
+A('E1.0.kural', 'E1', 'ilk arama komutu: canlının kendi fonksiyonu P kaydının verisiyle', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'ilkKural', leadSayi: 0 });
+A('E1.s', 'E1', 'hiçbir şey yazmadan Gönder', { ...E1A, ce: s => tikla(s.p, s.p.locator('#composerSend'), 2600), pe: s => tikla(s.p, s.p.locator('.ana-yazim [aria-label="Mesajı ilet"]'), 3200) }, ['ekran', 'giden', 'cevap'], { leadSayi: 0 });
+A('E1.6b', 'E1', 'yaz "Merhaba" + Enter', { ...E1A, ce: async s => { await s.p.fill('#composerInput', 'Merhaba'); await s.p.press('#composerInput', 'Enter'); await s.p.waitForTimeout(2600); }, pe: async s => { await s.p.fill('.ana-yazim textarea', 'Merhaba'); await s.p.press('.ana-yazim textarea', 'Enter'); await s.p.waitForTimeout(3200); } }, ['ekran', 'giden', 'cevap'], { leadSayi: 0 });
+A('E1.3.kural', 'E1', 'İlk müşteri adaylarını bul · canlıda hedef kitlenin kısa adı boş (P kaydındaki gibi)', { ...E1A, ce: s => tikla(s.p, s.p.locator('[data-step="lead"]'), 2600), pe: s => tikla(s.p, s.p.locator('.gorev', { hasText: 'İlk müşteri adaylarını bul' }), 3200) }, ['ekran', 'giden', 'cevap'], { leadSayi: 0, icp: '·' });
+A('E1.bant', 'E1', 'açılış · test modu bandı', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'testBant', leadSayi: 0 });
+A('E1.durum', 'E1', 'açılış · Durum çipleri', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'durumCip', leadSayi: 0 });
+for (const ad of ['Mail', 'Test'])
+  A('E1.durum.' + ad, 'E1', 'Durum › ' + ad, { ...E1A, ce: s => tikla(s.p, s.p.locator('.rc-welcome__core-chip', { hasText: ad }), 1400), pe: s => tikla(s.p, s.p.locator('.kd-durum .cip', { hasText: ad }), 1400) }, ['ekran', 'giden'], { leadSayi: 0 });
+A('E1.dene', 'E1', 'açılış · Şunu dene çipleri', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'deneCip', leadSayi: 0 });
+for (const [i, ad] of ['Bekleyenleri göster', 'Yeni müşteri adayı ara', 'Bugünün özeti', 'En sıcak 3 adaya e-posta taslağı'].entries())
+  A('E1.dene.' + (i + 1), 'E1', 'Şunu dene › ' + ad, { ...E1A, ce: s => tikla(s.p, s.p.locator('.rc-welcome__chips .rc-welcome__chip', { hasText: ad }), 900), pe: s => tikla(s.p, s.p.locator('.kd-dene .cip', { hasText: ad }), 900) }, ['ekran', 'yazi', 'giden'], { leadSayi: 0 });
+A('E1.dene.2.kural', 'E1', 'Şunu dene › Yeni müşteri adayı ara · canlıda hedef kitlenin kısa adı boş (P kaydındaki gibi)', { ...E1A, ce: s => tikla(s.p, s.p.locator('.rc-welcome__chips .rc-welcome__chip', { hasText: 'Yeni müşteri adayı ara' }), 900), pe: s => tikla(s.p, s.p.locator('.kd-dene .cip', { hasText: 'Yeni müşteri adayı ara' }), 900) }, ['yazi'], { leadSayi: 0, icp: '·' });
+A('E1.gor.selam', 'E1', 'açılış · karşılama cümlesi görünür mü', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'gorSelam', leadSayi: 0 });
+A('E1.gor.baslangic', 'E1', 'açılış · Başlangıç adımları görünür mü', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'gorBaslangic', leadSayi: 0 });
+A('E1.gor.durum', 'E1', 'açılış · Durum çipleri görünür mü', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'gorDurum', leadSayi: 0 });
+A('E1.ulas', 'E1', 'kaydırınca ulaşılır: karşılama · 3 adım · Durum · Şunu dene', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'ulas', leadSayi: 0 });
 // E2 mesaj geri bildirimi (son robot mesajının altındaki çubuk)
 const E2 = (id, ad, csec, pad, alanlar, o = {}) => A(id, 'E2', ad, { ch: canliCevap, ce: async s => { if (o.cevap) s.kayit.cevap = o.cevap; await canliRemix(csec)(s); }, ph: pCevap, pe: async s => { if (o.cevap) s.kayit.cevap = o.cevap; await pGb(pad)(s); } }, alanlar, o);
 E2('E2.1', 'Kopyala', '.rc-bub__copy', 'Kopyala', ['bildirim', 'ek', 'giden'], { ek: 'pano' });
@@ -261,7 +320,7 @@ A('E3.kural.hata', 'E3', 'Kurallar · veritabanı yanıt vermiyor', { ...SM, ce:
 A('E3.kural.bos', 'E3', 'Kurallar · motorda satır yok', { ...SM, ce: kurTik, pe: kurTik }, ['ekran', 'ek'], { kural: 'bos', ek: 'kuralPanel' });
 A('E3.kural.satir', 'E3', 'Kurallar · satırlar (iki tarafa aynı örnek veri)', { ...SM, ce: kurTik, pe: kurTik }, ['ekran', 'ek'], { kural: 'satir', ek: 'kuralPanel' });
 A('E3.adimlar', 'E3', 'Kurallar → Adımlar', { ...SM, ce: async s => { await kurTik(s); await adimTik(s); }, pe: async s => { await kurTik(s); await adimTik(s); } }, ['ekran', 'ek'], { kural: 'bos', ek: 'sekme' });
-A('E3.kapat', 'E3', 'kartı kapat (canlı × · P Bitti)', { ...SM, ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-close]'), 900), pe: s => tikla(s.p, s.p.locator('.tabaka.acik .tabaka-bas button', { hasText: 'Bitti' }), 900) }, ['kart', 'giden']);
+A('E3.kapat', 'E3', 'kartı kapat (canlı × · P Bitti)', { ...SM, ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-close]'), 900), pe: s => tikla(s.p, s.p.locator('.tabaka.acik .tabaka-bas button', { hasText: 'Bitti' }), 900) }, ['kart', 'ekran', 'giden']);
 A('E3.adim.0', 'E3', 'adım §0 Taban metrikler', { ...SM, ce: s => tikla(s.p, s.p.locator('[data-rc-adim="0"]'), 3000), pe: s => tikla(s.p, s.p.locator('.tabaka.acik button.adim', { hasText: '§0 Taban metrikler' }), 3600) }, ['ekran', 'giden', 'cevap']);
 A('E3.adim.9', 'E3', 'adım §9 Müşteri bul', { ...SM, ce: s => tikla(s.p, s.p.locator('[data-rc-adim="9"]'), 3000), pe: s => tikla(s.p, s.p.locator('.tabaka.acik button.adim', { hasText: '§9 Müşteri bul' }), 3600) }, ['ekran', 'giden', 'cevap']);
 // E4 müşteri detayı (lead fikstürü P'deki müşteriden kurulur: ad · kimlik · segment · ilçe · ilk durum)
@@ -278,12 +337,41 @@ for (const [ad, k] of [['İlk mail yaz', 'email'], ['Araştır', 'research'], ['
   A('E4.sor.' + k, 'E4', "Recla'ya sor › " + ad, { ...MD, ce: s => tikla(s.p, s.p.locator(`[data-quick="${k}"]`), 3000), pe: s => tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .sor-cip', { hasText: new RegExp('^' + ad + '$') }), 3600) }, ['ekran', 'giden', 'cevap'], { lead: true });
 { const [ce, pe] = durumTik('cevap geldi');
   A('E4.sor.reply', 'E4', "durum › cevap geldi, sonra Recla'ya sor › Cevap önersin", { ...MD, ce: async s => { await ce(s); await tikla(s.p, s.p.locator('[data-quick="reply"]'), 3000); }, pe: async s => { await pe(s); await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .sor-cip', { hasText: /^Cevap önersin$/ }), 3600); } }, ['ekran', 'giden', 'cevap'], { lead: true }); }
+// E4 deneme 2 · durumun kaydı (canlı :7141-7171 PATCH leads.status; liste :6506 ve detay aynı kayıttan): durum dizisi → Geri → liste → yeniden aç → Recla'ya sor
+const DIZI = ['kuyruk', 'cevap geldi', 'görüşüyor', 'kazanıldı', 'kayıp', 'randevu'];
+const diziKos = async s => { for (const d of DIZI) { if (d === 'kazanıldı') s.kayit.cevap = IST.tutar; const [ce, pe] = durumTik(d); await (s.taraf === 'canli' ? ce : pe)(s); } };
+const geriListe = s => s.taraf === 'canli' ? tikla(s.p, s.p.locator('#rc-drawer-sheet [data-back]'), 1800) : tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .nav .geri'), 1400);
+const yenidenAc = s => s.taraf === 'canli' ? tikla(s.p, s.p.locator('#rc-drawer-sheet [data-lead]', { hasText: lead.business_name }), 1800) : tikla(s.p, s.p.locator('.sekme-kok:not([hidden]) button.satir', { hasText: lead.business_name }), 1400);
+const oneCikan = s => s.taraf === 'canli' ? tikla(s.p, s.p.locator('#rc-drawer-sheet .rc-ld__quick--hot'), 3000) : tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .sor-cip.one'), 3600);
+const iki = f => ({ ...MD, ce: f, pe: f });
+A('E4.kalici.liste', 'E4', 'durum dizisi (kuyruk → … → kazanıldı 1500 → kayıp → randevu) → Geri: listede durum', iki(async s => { await diziKos(s); await geriListe(s); }), ['ek'], { ek: 'liste', lead: true });
+A('E4.kalici.satir', 'E4', '… → Geri: listedeki satırın bütünü', iki(async s => { await diziKos(s); await geriListe(s); }), ['ek'], { ek: 'listeSatir', lead: true });
+A('E4.kalici.detay', 'E4', '… → Geri → müşteriyi yeniden aç', iki(async s => { await diziKos(s); await geriListe(s); await yenidenAc(s); }), ['ek'], { ek: 'musteri', lead: true });
+A('E4.kalici.sor', 'E4', "… → yeniden aç → Recla'ya sor › öne çıkan çip", iki(async s => { await diziKos(s); await geriListe(s); await yenidenAc(s); await oneCikan(s); }), ['ekran', 'giden', 'cevap'], { lead: true });
+A('E4.gor.ac', 'E4', 'açılış · seçili durum görünür mü', { ...MD, ce: bos, pe: bos }, ['ek'], { ek: 'musteriGor', lead: true });
+A('E4.gor.randevu', 'E4', '… → yeniden aç: seçili durum (randevu) görünür mü', iki(async s => { await diziKos(s); await geriListe(s); await yenidenAc(s); }), ['ek'], { ek: 'musteriGor', lead: true });
+A('E4.yukle', 'E4', 'durum › randevu → sayfayı yeniden yükle → müşteri', { ...MD, ce: async s => { await durumTik('randevu')[0](s); await canliMusteri(s); }, pe: async s => { await durumTik('randevu')[1](s); await s.p.reload(); await s.p.waitForTimeout(2600); } }, ['ek'], { ek: 'musteri', lead: true });
 
 // ── farkların gerekçesi (fark bu tabloda yoksa gerekçesiz sayılır → çıkış 1) ──
-// anahtar: adım kimliği + ':' + alan · değer: gerekçe
+// anahtar: adım kimliği + ':' + alan · değer: gerekçe (metin) ya da (genişlik, canlı, P) → gerekçe | null: işlev yalnız beklenen desende gerekçe verir,
+// başka bir değer gelirse fark gerekçesiz sayılır (gerekçe tablosu farkı örtmesin diye).
+const js = v => { try { return JSON.parse(v); } catch { return null; } };
+const dz = v => Object.values(js(v) || {});  // alanNorm dizileri {"0": …} nesnesine çevirir
 const GEREKCE = {
   'E1.1:ek': 'Karşılama cümlesi: canlı "Yusuf, bugün ne yapalım?" (iş adı yok: main\'de .rc-welcome__hi{display:none} "Selam tek yerde", app/index.html:18110). P "Yusuf, CryptoHighway için bugün ne yapalım?": görevde korunacak karşılama bu cümle (SONUC S14 korunanlar) ve S14 (kullanıcı 28 Eyl 07:03, iş adı her ekranda). P geri alınmadı.',
-  'E1.3:giden': 'Aynı kural, farklı veri: canlı "<hedef kitle> segmentinde 10 yeni lead ara", hedef kitle yoksa "Yeni lead ara" (app/index.html:12451). Canlıda hedef kitle boşken ana ekran hiç açılmıyor ("Üç satır, sonra arıyorum" formu, ölçüldü), bu yüzden canlı kopyada dolu. P\'deki CryptoHighway kaydında hedef kitle yok (cryptohighway.md); uydurulmadı, P aynı kuralla "Yeni lead ara" gönderir.',
+  'E1.3:giden': 'Aynı kural, farklı veri: canlı "<hedef kitlenin kısa adı> segmentinde 10 yeni lead ara", kısa ad boşsa "Yeni lead ara" (app/index.html:12430 split("·")[0] · :12451). Canlıda hedef kitle boşken ana ekran hiç açılmıyor ("Üç satır, sonra arıyorum" formu, ölçüldü), bu yüzden canlı kopyada dolu. P\'deki CryptoHighway kaydında hedef kitle yok (C akışı "Kime ████ kayıtta yok"); uydurulmadı. P aynı kuralla (icpKisa) "Yeni lead ara" gönderir; canlı kısa adı boş hâlde de aynısını gönderir (E1.3.kural, ölçüldü).',
+  // ── deneme 2 ──
+  'E1.0:yazi': 'Aynı kural (canlı rcIlkAramayiKur :3843-3866 ↔ P ilkArama), farklı veri: canlı kopyanın kaydında ne satılıyor "Oyun" + kime "Kripto oyuncuları" + nerede "İstanbul" (canlıda üçü dolu değilse ana ekran açılmaz, :3890); P\'nin CryptoHighway kaydında yalnız ne satılıyor var ("App Store strateji oyunu", C akışı · cryptohighway.md:4), kime ve şehir yok, uydurulmadı. Canlının kendi fonksiyonu P\'nin verisiyle aynı komutu kurar (E1.0.kural, ölçüldü). Görünüm: P\'de dokunulmamış komut tek satır, dokununca büyür (P\'de üstte prototip şeridi + Recla Beyni bandı + renk anahtarı; büyüyen kutu 375\'te karşılama cümlesini örtüyordu).',
+  'E1.s:giden': 'E1.0 ile aynı: giden, kutudaki ilk arama komutu; komutun kendisi veriden (canlı kopya "Oyun · Kripto oyuncuları · İstanbul", P kaydı "App Store strateji oyunu"). İki tarafta sohbet açılır, komut gider, robot cevap verir (ekran · cevap aynı).',
+  'E1.dene.2:yazi': 'Aynı kural, farklı veri (E1.3 ile aynı): canlı "<hedef kitlenin kısa adı> segmentinde 10 yeni lead ara" (:12821), P kaydında hedef kitle yok → "Yeni lead ara". Canlı kısa adı boş hâlde de "Yeni lead ara" yazar (E1.dene.2.kural, ölçüldü).',
+  'E1.durum.Mail:ekran': (w, c, p) => /^kart: ?Ayarlar$/.test(c) && p === 'sayfa:Ayarlar' ? 'Açılan ekran aynı: Ayarlar. Canlı Ayarlar\'ı alt kart (sheet) olarak açar, P aynı adlı sayfayı iter (P4 gezinme dili, S3 Claude iPhone). P Ayarlar\'ında Kanallar › Mail satırı Gmail bağlantısına (Araçlar) götürür; canlıda mail kanalı Ayarlar kartının içinde.' : null,
+  'E1.gor.selam:ek': (w, c, p) => w >= 960 && c === 'görünür' && p === 'örtülü' ? 'P /app masaüstünde telefon çerçevesinde (S3 Claude iPhone; 1280×812\'de ekran 536 px): üst çubuk 110 + yazma kutusu 322 px (PB v2: sistem seç S4 28 Eyl 22:34 · Kaynak izi 17:14) → içerik alanı 104 px; 40 px karşılama cümlesi (S3 ölçeği 375: 30 · 1280: 40) açılışta kutunun altında kalır. Cümle metni aynı ve bir kaydırmada görünür (E1.ulas); 375\'te açılışta görünür (ölçüldü). Çerçeve, başlık ölçeği ve yazma kutusu başka S maddelerinin kararı, bu maddede değiştirilmedi.' : null,
+  'E1.gor.baslangic:ek': (w, c, p) => dz(c).length === 3 && dz(c).every(x => x === 'görünür') && dz(p).length === 3 && dz(p).every(x => x === 'örtülü' || x === 'ekran dışı') ? 'Sıra canlıyla aynı (karşılama → test bandı → Başlangıç adımları → Durum → Şunu dene), ama P\'de üstte yalnız prototipte olan katmanlar var: prototip şeridi + Recla Beyni bandı (S5) + renk anahtarı (S11-2, kural 6) 375\'te 227 px, iş bandı (S14 "iş adı her ekranda") 63 px, 1280\'de telefon çerçevesi (E1.gor.selam). Üç adım açılışta yazma kutusunun altında; bir kaydırmada görünür ve basılır (E1.ulas · E1.3 · E1.4 · E1.5, ölçüldü).' : null,
+  'E1.gor.durum:ek': (w, c, p) => dz(c).length === 2 && dz(p).length === 2 && dz(p).every(x => x === 'ekran dışı' || x === 'örtülü') ? `Durum çipleri açılışta canlıda "${dz(c)[0]}" (${dz(c)[0] === 'görünür' ? 'ilk ekranda' : 'yazma kutusunun arkasında'}), P\'de "${dz(p)[0]}": P\'de sıra aynı ama üstteki prototip katmanları (E1.gor.baslangic) yüzünden aşağıda. İki tarafta da bir kaydırmada görünür ve basılır (E1.ulas · E1.durum.*, ölçüldü).` : null,
+  'E3.kapat:ekran': (w, c, p) => c === 'ana ekran' && p === 'sayfa:Robot' ? 'Kart kapanınca açıldığı yere döner: canlıda robot kartının görünür bir girişi yok (robot düğmeleri gizli çekmecede, 0×0; kart ölçümde canlının kendi rcRobotAc işleviyle ana ekrandan açıldı), P\'de kart Robot sayfasındaki satırdan açılır (S4 28 Eyl 06:47 "Robot … seçili robot yazacak"). P\'deki "Bu robotla çalış" düğmesi de bu yüzden P\'ye özgü (S4).' : null,
+  'E4.kalici.satir:ek': (w, c, p) => { const d = t => (String(t).replace(lead.business_name, '').match(/yeni|kuyruk|ulaşıldı|cevap geldi|görüşüyor|randevu|kazanıldı|kayıp/) || [])[0]; return d(c) && d(c) === d(p) ? `Satırdaki durum aynı ("${d(c)}", E4.kalici.liste). Satır biçimi farklı: canlı "#kısa kimlik · ad · skor · durum · ilçe · iletişim · son hareket", P "harf · ad · durum · tür · ilçe · aşama çizgisi" (P4 liste tasarımı, S3). P kaydında skor, iletişim ve son hareket zamanı yok (örnek aday), uydurulmadı.` : null; },
+  'E4.gor.randevu:ek': (w, c, p) => w >= 960 && c === 'görünür' && p === 'örtülü' ? 'P telefon çerçevesinde (1280×812\'de içerik alanı 341 px): Durum grubu başlığın hemen altında (canlı sırası) ama sekiz çip iki sıra; "randevu" ikinci sırada, sekme çubuğunun arkasında. İlk sıra açılışta görünür (E4.gor.ac); ikinci sıra bir kaydırmada. 375\'te ikisi de açılışta görünür (ölçüldü).' : null,
+  'E4.yukle:ek': (w, c, p) => (js(c) || {}).secili === 'randevu' && (js(p) || {}).secili === 'yeni' ? 'P veritabanına bağlı değil: durum işin kaydına (sayfa belleği) yazılır; aynı oturumda liste ve yeniden açılan detay aynı kayıttan okur (E4.kalici.*, ölçüldü). Sayfa yeniden yüklenince P\'nin bütün kaydı (onay · sohbet · müşteri) örnek hâline döner; canlı veritabanına yazdığı için durum kalır. Prototipte kalıcı kayıt yok (hesap · veritabanı yok).' : null,
   'E1.5:ekran': 'Gmail bağlama: canlı sayfadan çıkıp Google izin akışına gider (Supabase auth/v1/authorize; ölçümde istek yerelde karşılandı, Google\'a gidilmedi). Prototipte hesap/izin akışı yok (güvenlik kuralı: hesap açma ve OAuth izni yok); P aynı dokunuşta Araçlar sayfasını açar (Gmail · Göndermek için bağla).',
   'E1.8:ekran': '+ düğmesi: canlı doğrudan görsel seçme penceresi açar (yalnız görsel, en çok 4). P yazma kutusu PB v2 (S3 "claude iphone gibi" 28 Eyl 22:32 · S4 select system 22:34): + "Bağlam ekle" kartını açar, kartta Dosya ve Kamera var. Seçim penceresi bir dokunuş sonra.',
   'E1.8:dosya': 'Aynı sebep (E1.8): canlıda seçme penceresi ilk dokunuşta, P\'de Bağlam ekle kartındaki Dosya satırında.',
@@ -292,6 +380,8 @@ const GEREKCE = {
   'E4.sor.email:ekran': 'Canlı kusuru: "Recla\'ya sor" çipi detay sayfasını kaldırır ama body.rc-page-active kalır (sheet.remove(), app/index.html:7283), sohbet gizli ve ekran boş kalır; istem yine gider. P canlının amacını yapar (kod yorumu :7291 "Home\'a dön ve composer\'ı doldur + submit"): sohbet açılır. Canlının kusuru P\'ye kopyalanmadı.',
 };
 for (const k of ['research', 'angle', 'risk', 'reply']) GEREKCE[`E4.sor.${k}:ekran`] = GEREKCE['E4.sor.email:ekran'];
+GEREKCE['E4.kalici.sor:ekran'] = GEREKCE['E4.sor.email:ekran'];
+GEREKCE['E1.durum.Test:ekran'] = GEREKCE['E1.durum.Mail:ekran'];
 
 // ── koşu ──
 async function kos(adim, w, taraf, lead) {
@@ -346,6 +436,9 @@ async function pLead() {
   return { id: m[2], short_id: 12, business_name: ad, segment: m[3], district: m[4], status: durum, score: 50, email: null, phone: null, website: null, source: 'ornek', raw: {}, reader_claud_tip: null, system_id: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
 }
 const lead = await pLead();
+{ const s = await baglam(1280, 'p'); s.taraf = 'p'; await acP(s, 'a');
+  pIs = await s.p.evaluate(() => { const i = window.__rcApp && window.__rcApp.is; return i ? { ad: i.ad, ne: i.teklif || i.tur || '', icp: i.icp || '', sehir: i.sehir || '' } : null; });
+  await s.c.close(); kunye.p_is = pIs; }
 kunye.lead = { id: lead.id, ad: lead.business_name, segment: lead.segment, ilce: lead.district, durum: lead.status, kaynak: kunye.lead_kaynak || 'P lead bağlamı' }; delete kunye.lead_kaynak;
 
 const satirlar = [];
@@ -354,7 +447,7 @@ for (const w of GEN) for (const adim of ADIMLAR) {
   const [c, p] = await Promise.all([kos(adim, w, 'canli', lead), kos(adim, w, 'p', lead)]);
   const alanlar = adim.alanlar.map(alan => {
     const cv = alanNorm(alan, c[alan]), pv = alanNorm(alan, p[alan]);
-    const esit = cv === pv; const g = GEREKCE[adim.id + ':' + alan];
+    const esit = cv === pv; const G = GEREKCE[adim.id + ':' + alan]; const g = esit ? undefined : typeof G === 'function' ? G(w, cv, pv) || undefined : G;
     return { alan, canli: cv, p: pv, sonuc: c.kor || p.kor ? 'kör' : esit ? 'aynı' : g ? 'fark · gerekçeli' : 'fark · GEREKÇESİZ', gerekce: esit ? undefined : g };
   });
   const sat = { w, id: adim.id, ekran: adim.ekran, ad: adim.ad, alanlar, kor: c.kor || p.kor ? { canli: c.kor, p: p.kor } : undefined, canliDb: c.db, hata: [...(c.hata || []), ...(p.hata || [])] };
@@ -380,5 +473,14 @@ const sonuc = { kunye, sayim: { adim: satirlar.length, alan: satirlar.flatMap(x 
 console.log('\nkünye', JSON.stringify({ ...kunye, dosya: `${dosya.length} dosya, canlıyla farklı ${sonuc.sayim.dosya_farkli}` }));
 console.log('sayım', JSON.stringify(sonuc.sayim));
 if (CIKTI) writeFileSync(CIKTI, JSON.stringify(sonuc, null, 1));
+if (process.env.MD) {  // SONUC'a basılacak tablo: her fark (adım × alan), genişlikler birleşik, gerekçesiyle
+  const kisa = v => String(v).replace(/\|/g, '/').slice(0, 150) + (String(v).length > 150 ? '…' : '');
+  const grup = new Map();
+  for (const x of satirlar) for (const a of x.alanlar) if (a.sonuc !== 'aynı') { const k = x.id + '|' + a.alan + '|' + a.canli + '|' + a.p; const g = grup.get(k) || { id: x.id, ad: x.ad, alan: a.alan, canli: a.canli, p: a.p, sonuc: a.sonuc, gerekce: a.gerekce, w: [] }; g.w.push(x.w); grup.set(k, g); }
+  const satir = [...grup.values()].map(g => `| ${g.id} · ${kisa(g.ad)} | ${g.alan} | ${g.w.join(' · ')} | ${kisa(g.canli)} | ${kisa(g.p)} | ${g.sonuc === 'kör' ? '████ kör' : g.gerekce ? String(g.gerekce).replace(/\|/g, '/') : '**GEREKÇESİZ**'} |`);
+  writeFileSync(process.env.MD, `Ölçüm ${kunye.olcum} · tema ${process.env.TEMA || 'açık'} · ${GEN.join('/')} · canlı /app ${kunye.canli_app_sha} = origin/main ${kunye.main} · P ${process.env.TEK_URL || 'yerel ağaç'}\n` +
+    `Sayım: ${sonuc.sayim.adim} satır · ${sonuc.sayim.alan} alan · aynı ${sonuc.sayim.ayni} · gerekçeli fark ${sonuc.sayim.gerekceli} · gerekçesiz ${sonuc.sayim.gerekcesiz} · kör ${sonuc.sayim.kor} · canlıyla farklı dosya ${sonuc.sayim.dosya_farkli}\n\n` +
+    '| Adım | Alan | Genişlik | Canlı | P | Gerekçe |\n|---|---|---|---|---|---|\n' + satir.join('\n') + '\n');
+}
 await b.close(); srvC.close(); srvP.close();
 process.exit(sonuc.sayim.gerekcesiz || sonuc.sayim.kor || sonuc.sayim.dosya_farkli ? 1 : 0);

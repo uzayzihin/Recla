@@ -413,3 +413,43 @@ function RobotTabaka({anahtar}) {
     <button className=${"dg tam " + (aktif ? "sade" : "birincil")} onClick=${() => { haptik(12); ui.robotSec(anahtar); ui.tabakaKapat(); }}>${aktif ? h`<${Ik} ad="tik"/>Şu an bu robot çalışıyor` : "Bu robotla çalış"}</button>
   </div>`;
 }
+//@@ ESIT2
+// ── S14-2 deneme 2 (şef 99c107ce · 30 Eyl) · doğrulayıcının bulduğu, ölçülmemiş ve gerekçesiz canlı işlevler (esit_bagimsiz · probe_e1b) ──
+// Canlı = origin/main abf058b app/index.html (sha256 293a927e, https://recla.app/app ile aynı). Ölçüm: tools/kur/tek_app_esit.mjs (E1.0-E1.dene, E4.kalici).
+// (a) ilk arama komutu (rcIlkAramayiKur :3843-3866, renderHome :3910): ana ekran açılınca kutu boşsa işin kaydından komut kurulur, GÖNDERİLMEZ;
+//     Gönder'e basınca bu komut gider. Kural birebir: ne satılıyor + kime + nerede → üç kalıp; "ne" yoksa kutu boş kalır.
+//     P kaydında: ne = teklif (yoksa işin türü) · kime = icp · nerede = şehir. CryptoHighway kaydında kime ve şehir yok
+//     (C akışı "Kime ████ kayıtta yok"): uydurulmaz, kural "ne" kalıbına düşer.
+// (b) test modu bandı (:12315-12323): test modu açıkken karşılamada. P'de test modu varsayılan açık (Ayarlar › Test modu); bant metni P'nin Onay bandı.
+// (c) "Durum" çipleri (.rc-welcome__core :12753-12767, tıklama :12843): Mail ✓/⚠ · kendi Gemini anahtarı bağlıysa AI · test modu açıksa Test;
+//     hangisine dokunulursa Ayarlar açılır. P'de Gmail ve Gemini Araçlar kaydından (ARACLAR), test modu Ayarlar'dan; Ayarlar'daki Mail satırı Araçlar'a götürür.
+// (d) "Şunu dene" dört çip (:12818-12832): dokununca yazma kutusu dolar, gönderilmez. Hedef kitlenin kısa adı canlıdaki gibi "·"dan önceki kısım (:12695 · :12430).
+// (e) müşteri durumu kaydedilir (canlı :7141-7171 leads.status PATCH; liste :6506 ve yeniden açılan detay aynı kayıttan okur): P'de işin kaydına
+//     (db.musteri) yazılır; liste satırındaki durum, detaydaki seçili çip · üst satır · öne çıkan "Recla'ya sor" aynı kayıttan. P veritabanına bağlı
+//     değil: sayfa yeniden yüklenince P'nin bütün kaydı (onay · sohbet · müşteri) örnek hâline döner.
+//     Aşama çizgisi (P4) durumla birlikte ilerler (yeni/kuyruk → Bulundu … kazanıldı → Kazanıldı; kayıp aşamayı değiştirmez).
+const icpKisa = is => String((is && is.icp) || "").split("·")[0].trim();
+const ilkArama = is => {
+  const ne = String((is && (is.teklif || is.tur)) || "").trim(), kim = String((is && is.icp) || "").trim(), nerede = String((is && is.sehir) || "").trim();
+  if (!ne) return "";
+  return kim && nerede ? `${nerede} bölgesindeki ${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.`
+    : kim ? `${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.` : `${ne}. Bu işi alabilecek 20 yeni lead ara.`;
+};
+const SUNU_DENE = is => [["Bekleyenleri göster", "Bekleyen lead'leri göster"], ["Yeni müşteri adayı ara", icpKisa(is) ? `${icpKisa(is).replace(/"/g, "'")} segmentinde 10 yeni lead ara` : "Yeni lead ara"],
+  ["Bugünün özeti", "Bugün ne oldu? Sayıları ve bekleyen işleri özetle."], ["En sıcak 3 adaya e-posta taslağı", "En sıcak 3 lead'e email taslağı çıkar, onaya bırak."]];
+const aracBagli = ad => !!(ARACLAR.find(a => a[1] === ad) || [])[3];
+const DURUM_ASAMA = {yeni: 0, kuyruk: 0, ulasildi: 1, cevap: 2, gorusuyor: 3, randevu: 3, kazanildi: 4};
+YOL.uyari = '<path d="M12 4.2 2.9 19.5h18.2Z"/><path d="M12 10v4.4M12 16.9v.2"/>';
+function KarsilaDurum() {
+  const ui = useUI(); const mail = aracBagli("Gmail"), ai = aracBagli("Gemini");
+  const ayar = () => { haptik(4); ui.acSayfa({tur: "ayarlar", geri: "Recla"}); };
+  return h`<div className="cipler kd-durum" role="group" aria-label="Durum"><span className="et">Durum</span>
+    <button className=${"cip " + (mail ? "kd-ok" : "kd-uyari")} title="Mail kanalı" onClick=${ayar}><${Ik} ad=${mail ? "tik" : "uyari"}/>Mail</button>
+    ${ai && h`<button className="cip kd-ok" title="Kendi Gemini anahtarın bağlı" onClick=${ayar}><${Ik} ad="tik"/>AI</button>`}
+    ${ui.ayar.test && h`<button className="cip kd-test" title="Test modu açık: gerçek gönderim yok" onClick=${ayar}><${Ik} ad="kalkan"/>Test</button>`}</div>`;
+}
+function SunuDene({doldur}) {
+  const ui = useUI();
+  return h`<div className="kd-dene"><div className="grup-bas"><span>Şunu dene</span></div>
+    <div className="cipler kd-cipler">${SUNU_DENE(ui.is).map(([ad, t]) => h`<button key=${ad} className="cip" onClick=${() => { haptik(4); doldur(t); }}>${ad}</button>`)}</div></div>`;
+}
