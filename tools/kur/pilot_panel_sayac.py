@@ -3,7 +3,12 @@
 
     python3 tools/kur/pilot_panel_sayac.py          # ölçer, yeni kesit yazar, yolu basar
     python3 tools/kur/pilot_panel_sayac.py --kuru   # ölçer, yazmaz (özet ekrana)
+    python3 tools/kur/pilot_panel_sayac.py --kuru --kesim 2026-09-29T22:53:39+03:00   # o ana kadar kayda girenleri sayar
 
+Kesim (denetçi 30 Eyl E1): her sayı ölçüm anına bağlıdır. Yalnız zamanı ölçüm anından önce ya da ona eşit olan kayıt sayılır
+(koşuda klasör adındaki başlangıç anı, hükümde hukum.json 'zaman' alanı); sonradan kayda giren koşu ya da hüküm sayıyı
+değiştirmez, bir sonraki ölçümde eklenir. Zamanı okunamayan kayıt sayılmaz. Sınır: ölçüm anında süren koşunun araç ve dakika
+sayısı sonradan büyür; o kesit yeniden alınır.
 Tanım, 24 Eyl taslağının ham envanteriyle aynı (Bilinc/recla/kararlar-24eyl/pilot-paneli/olcum/envanter.py:3-4 ·
 supervise-kosular.json); 24 Eyl klasörlerinde bugünkü dosyalarla 28 · 2.163 · 511,0 · 9 · 22 verir (--kuru 'taban' satırı):
   tarama   Robotlar/{kurulum,musteri-bulma,organizasyon,satis,site}/{kayit,kayit-pr-disi}/*/
@@ -149,6 +154,63 @@ def tara():
     return out
 
 
+TR = datetime.timezone(datetime.timedelta(hours=3))
+
+
+def an_coz(z):
+    """Kayıt zamanını saat dilimli ana çevirir: ISO ('2026-09-29T22:53:39+03:00' · saniyesiz · 'Z') ya da klasör adı
+    ('20260924-212833-pr55'). Dilim yazmıyorsa Türkiye saati; saat yazmıyorsa günün sonu. Okunamazsa None."""
+    s = str(z or "").strip()
+    m = re.match(r"(\d{4})-?(\d{2})-?(\d{2})(?:[T -]?(\d{2}):?(\d{2})(?::?(\d{2}))?)?", s)
+    if not m:
+        return None
+    y, a, g, sa, dk, sn = m.groups()
+    dilim = TR
+    d = re.search(r"(Z|[+-]\d{2}:?\d{2})$", s[m.end():]) if s[10:11] == "T" else None   # dilim yalnız ISO biçiminde aranır
+    if d:
+        t = d.group(1)
+        dilim = datetime.timezone.utc if t == "Z" else datetime.timezone(
+            (1 if t[0] == "+" else -1) * datetime.timedelta(hours=int(t[1:3]), minutes=int(t[-2:])))
+    try:
+        if sa is None:
+            return datetime.datetime(int(y), int(a), int(g), 23, 59, 59, tzinfo=dilim)
+        return datetime.datetime(int(y), int(a), int(g), int(sa), int(dk), int(sn or 0), tzinfo=dilim)
+    except ValueError:
+        return None
+
+
+def kayit_ani(o):
+    """Kaydın kesimle karşılaştırılan anı: koşuda klasör adındaki başlangıç, hükümde hukum.json 'zaman' (yoksa klasör adı)."""
+    return an_coz(o.get("zaman")) or an_coz(o["klasor"].rsplit("/", 1)[-1])
+
+
+def kesimle(kayit, kesim):
+    """Ölçüm anına (kesim) kadar kayda girmiş olanlar. Kesimden sonraki koşu ve hüküm sayılmaz: sayı, sayfada yazan ölçüm
+    anına bağlıdır; sonradan eklenen kayıt onu değiştirmez (denetçi 30 Eyl E1). Zamanı okunamayan koşu ve hüküm sayılmaz."""
+    k = an_coz(kesim)
+    if k is None:
+        raise SystemExit("pilot_panel_sayac: kesim anı okunamadı: %r" % (kesim,))
+    out = []
+    for o in kayit:
+        a = kayit_ani(o) if o["tur"] in ("kosu", "denetci") else None
+        if o["tur"] == "elle" or (a is not None and a <= k):
+            out.append(o)
+    return out
+
+
+def sayilan(o):
+    """Sayaca giren kayıt mı (doğrudan koşu ya da Supervise işinin denetçi hükmü)."""
+    return dogrudan(o) or (o["tur"] == "denetci" and o.get("sup_denetci") and o["robot"] == "organizasyon")
+
+
+def kesim_disi(kayit, kesim):
+    """Sayaca girecekken kesimin dışında kalanlar: (kesimden sonra kayda girenler, zamanı okunamayanlar)."""
+    k = an_coz(kesim)
+    sonra = [o for o in kayit if sayilan(o) and kayit_ani(o) is not None and kayit_ani(o) > k]
+    zamansiz = [o for o in kayit if sayilan(o) and kayit_ani(o) is None]
+    return sonra, zamansiz
+
+
 def dogrudan(o):
     return o["tur"] == "kosu" and o["sup"] and (o["baslik_sup"] or o["robot"] == "satis")
 
@@ -222,10 +284,15 @@ def canli_sayac():
         return {"url": "https://recla.app/robots/sayac.json", "hata": str(e)}
 
 
-def olc():
-    an = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
-    kayit = tara()
-    v = {"olcum_ani": an, "tanim": "tools/kur/pilot_panel_sayac.py (docstring)", "bugun": ozet(kayit)}
+def olc(kesim=None):
+    an = kesim or datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    tum = tara()
+    kayit = kesimle(tum, an)
+    sonra, zamansiz = kesim_disi(tum, an)
+    v = {"olcum_ani": an, "tanim": "tools/kur/pilot_panel_sayac.py (docstring)",
+         "kesim": {"kural": "kayıt zamanı ≤ ölçüm anı (koşu: klasör adındaki başlangıç · hüküm: hukum.json zaman)",
+                   "sonra_kayda_giren": len(sonra), "zamani_okunamayan": [maske(o["klasor"]) for o in zamansiz]},
+         "bugun": ozet(kayit)}
     if TABAN.is_file():
         taban = {o["klasor"] for o in json.load(open(str(TABAN), encoding="utf-8"))}
         t = ozet([o for o in kayit if o["klasor"] in taban])
@@ -248,12 +315,20 @@ def olc():
 
 
 if __name__ == "__main__":
-    v = olc()
+    arg = sys.argv[1:]
+    kesim = None
+    if "--kesim" in arg:
+        if "--kuru" not in arg or arg.index("--kesim") + 1 >= len(arg):
+            raise SystemExit("pilot_panel_sayac: --kesim <an> yalnız --kuru ile (kesit her zaman ölçüldüğü anla yazılır). YAZILMADI")
+        kesim = arg[arg.index("--kesim") + 1]
+        if an_coz(kesim) is None:
+            raise SystemExit("pilot_panel_sayac: kesim anı okunamadı: %r. YAZILMADI" % kesim)
+    v = olc(kesim)
     b = v["bugun"]
-    ozet_satir = "koşu %d · araç %d · dk %s · hüküm %d · red %d (yeniden denetlenen %d) · taban %s" % (
+    ozet_satir = "koşu %d · araç %d · dk %s · hüküm %d · red %d (yeniden denetlenen %d) · taban %s · kesim %s: sonra kayda giren %d, zamanı okunamayan %d" % (
         b["kosu"]["deger"], b["arac"]["deger"], b["dakika"]["deger"], b["hukum"]["deger"], b["red"]["deger"],
-        b["red"]["yeniden_denetlenen"], v.get("taban_24eyl"))
-    if "--kuru" in sys.argv[1:]:
+        b["red"]["yeniden_denetlenen"], v.get("taban_24eyl"), v["olcum_ani"], v["kesim"]["sonra_kayda_giren"], len(v["kesim"]["zamani_okunamayan"]))
+    if "--kuru" in arg:
         print(ozet_satir)
         raise SystemExit(0)
     CIKTI.mkdir(parents=True, exist_ok=True)

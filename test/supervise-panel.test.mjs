@@ -3,6 +3,8 @@
 // Kırmızı örnekler: kapı sınaması (--sina: bayat sayı · işlevsiz düğme · noindex eksik · kişisel veri · ücretsiz · iç unvan …)
 // ve işlevin kendisi (yanlış kod, kodsuz, POST → 404, gövdede içerik yok). Kod depoda yok: kasadan okunabiliyorsa doğru kod
 // da sınanır ve taze basım bayt eşitliği ölçülür; kasa yoksa o iki test atlanır (atlandığı çıktıda yazar).
+// Sayılar ölçüm anına bağlı (denetçi 30 Eyl E1): kesimden sonra kayda giren hüküm kapıyı kırmaz; yapay hüküm klasörü geçici kayıt
+// kökünde sınanır (gerçek kayda yazılmaz). Kod ve türevi hata iletisine de yazılmaz: kodlu karşılaştırmalar değer basmaz.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -28,9 +30,10 @@ function cagir(yontem, kod) {
 }
 
 test('yetkisiz erişimde içerik yok: yanlış kod · kodsuz · kısa kod · POST → 404', () => {
-  for (const [y, k] of [['GET', 'yanlisKod_0123456789abcdefghij'], ['GET', 'p-yanlisKod_0123456789abcdefghij'], ['GET', undefined], ['GET', 'kisa'], ['GET', '../../etc/passwd'], ['POST', KOD || 'x'.repeat(32)]]) {
+  for (const [y, k, ad] of [['GET', 'yanlisKod_0123456789abcdefghij', 'yanlış kod'], ['GET', 'p-yanlisKod_0123456789abcdefghij', 'p- önekli yanlış kod'], ['GET', undefined, 'kodsuz'],
+    ['GET', 'kisa', 'kısa kod'], ['GET', '../../etc/passwd', 'yol kaçışı'], ['POST', KOD || 'x'.repeat(32), 'POST doğru kodla']]) {
     const r = cagir(y, k);
-    assert.equal(r.durum, 404, `${y} ${k}`);
+    assert.equal(r.durum, 404, `${y} ${ad}`);   // iletiye kod yazılmaz
     assert.ok(!r.govde.includes('Supervise için yapılan'), 'gövdede panel içeriği var');
     assert.equal(r.baslik['x-robots-tag'], 'noindex, nofollow');
     assert.equal(r.baslik['referrer-policy'], 'no-referrer');
@@ -52,7 +55,8 @@ test('depoda yalnız özet: OZET 64 hex, kod dosyada yok', () => {
 });
 
 test('doğru kod → 200 ve sayfanın kendisi (kasa varsa)', { skip: KOD ? false : 'kasada supervise-panel-kod yok' }, () => {
-  assert.equal(crypto.createHash('sha256').update(KOD).digest('hex'), panel.OZET, 'kasadaki kod basılı özetle tutmuyor');
+  // assert.ok: tutmazsa iki özet de çıktıya basılmaz (özet kodun türevidir)
+  assert.ok(crypto.createHash('sha256').update(KOD).digest('hex') === panel.OZET, 'kasadaki kod basılı özetle tutmuyor (kod yenilendiyse yeniden basım: python3 tools/kur/kur_pilot_panel.py)');
   const r = cagir('GET', KOD);
   assert.equal(r.durum, 200);
   assert.equal(cagir('GET', 'p-' + KOD).durum, 200, 'vercel.json p- önekiyle');
@@ -107,11 +111,89 @@ test('kapı sınaması: kırmızı örneklerin hepsi yakalanır, yeşil 0 hata (
   assert.match(r.stdout, /kırmızı (\d+)\/\1 yakalandı · yeşil 0 hata/);
 });
 
-test('taze basım bayt aynı (bayat kesit ya da elle düzenleme KIRMIZI)', { skip: KOD ? false : 'kasada kod yok' }, () => {
+// taze basım depodaki işlev dosyasıyla bayt aynı mı: tutmazsa dosyalar çıktıya basılmaz (OZET satırı kodun türevidir)
+function tazeBasimAyni(ek = {}) {
   const t = fs.mkdtempSync(path.join(os.tmpdir(), 'pilot-panel-'));
-  const r = spawnSync('python3', ['tools/kur/kur_pilot_panel.py'], { cwd: KOK, encoding: 'utf8', timeout: 240000, env: { ...process.env, RECLA_HEDEF: t } });
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(fs.readFileSync(path.join(t, 'api', 'supervise-panel.js'), 'utf8'), fs.readFileSync(ISLEV, 'utf8'));
+  try {
+    const r = spawnSync('python3', ['tools/kur/kur_pilot_panel.py'], { cwd: KOK, encoding: 'utf8', timeout: 240000, env: { ...process.env, ...ek, RECLA_HEDEF: t } });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.ok(fs.readFileSync(path.join(t, 'api', 'supervise-panel.js'), 'utf8') === fs.readFileSync(ISLEV, 'utf8'), 'taze basım depodaki api/supervise-panel.js ile bayt aynı değil');
+  } finally {
+    fs.rmSync(t, { recursive: true, force: true });
+  }
+}
+
+test('taze basım bayt aynı (bayat kesit ya da elle düzenleme KIRMIZI)', { skip: KOD ? false : 'kasada kod yok' }, () => {
+  tazeBasimAyni();
+});
+
+// Geçici kayıt kökü: üreticinin okuduğu klasörlere (Bilinc · Masters · Robotlar altı) sembolik bağ + organizasyon/kayit altında bir
+// yapay hüküm klasörü. Gerçek kayda yazılmaz. Temizlikte yalnız burada kurulanlar kaldırılır (bağ = unlink, klasör = boş rmdir):
+// bağın gösterdiği yere dokunulmaz.
+const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
+const KAYIT_VAR = fs.existsSync(path.join(OLCUM_KOK, 'Robotlar', 'organizasyon', 'kayit'));
+
+function yapayKok(zaman, hukum) {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'pilot-kok-'));
+  const kurulan = [];   // [tür, yol] kuruluş sırasıyla
+  const temizle = () => { for (const [tur, yol] of kurulan.splice(0).reverse()) { if (tur === 'klasor') fs.rmdirSync(yol); else fs.unlinkSync(yol); } };
+  const bagla = (kaynak, hedef, sec) => {
+    if (!fs.existsSync(hedef)) fs.mkdirSync(hedef);
+    kurulan.push(['klasor', hedef]);
+    for (const ad of fs.readdirSync(kaynak)) {
+      if (!sec(ad)) continue;
+      fs.symlinkSync(path.join(kaynak, ad), path.join(hedef, ad));
+      kurulan.push(['bag', path.join(hedef, ad)]);
+    }
+  };
+  try {
+    bagla(OLCUM_KOK, t, (ad) => ad === 'Bilinc' || ad === 'Masters');
+    bagla(path.join(OLCUM_KOK, 'Robotlar'), path.join(t, 'Robotlar'), (ad) => ['kurulum', 'musteri-bulma', 'satis', 'site'].includes(ad));
+    bagla(path.join(OLCUM_KOK, 'Robotlar', 'organizasyon'), path.join(t, 'Robotlar', 'organizasyon'), (ad) => ad === 'kayit-pr-disi');
+    bagla(path.join(OLCUM_KOK, 'Robotlar', 'organizasyon', 'kayit'), path.join(t, 'Robotlar', 'organizasyon', 'kayit'), () => true);
+    // klasör adı tekil (geçici kökün adından): kayıtta aynı adlı klasör olsa da çakışmaz
+    const k = path.join(t, 'Robotlar', 'organizasyon', 'kayit', zaman.slice(0, 10).replace(/-/g, '') + '-yapay-denetci-' + path.basename(t) + '-pr121');
+    fs.mkdirSync(k);
+    kurulan.push(['klasor', k]);
+    fs.writeFileSync(path.join(k, 'hukum.json'), JSON.stringify({ pr: 121, dal: 'robot/supervise-panel', hukum, zaman, model: 'yapay (test/supervise-panel)' }));
+    kurulan.push(['dosya', path.join(k, 'hukum.json')]);
+  } catch (e) {
+    temizle();
+    throw e;
+  }
+  return { kok: t, temizle };
+}
+
+const tr = (d) => new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 19) + '+03:00';
+const sonKesit = () => {
+  const d = path.join(KOK, 'tools', 'kur', 'pilot-panel');
+  return JSON.parse(fs.readFileSync(path.join(d, fs.readdirSync(d).filter((f) => /^sayac-.*\.json$/.test(f)).sort().pop()), 'utf8'));
+};
+
+test('sayı ölçüm anına bağlı: kesimden sonra kayda giren hüküm kapıyı kırmaz, kesimden önceye yazılan KIRMIZI', { skip: KOD && KAYIT_VAR ? false : 'kasada kod ya da kayıt kökü yok' }, () => {
+  const kesim = new Date(sonKesit().olcum_ani);
+  // yeşil: şimdi kayda giren yapay hüküm (denetimin kendi hükmü gibi) sayıyı değiştirmez
+  for (const hukum of ['incomplete', 'aligned']) {
+    const y = yapayKok(tr(new Date()), hukum);
+    try {
+      const r = spawnSync('python3', ['tools/kur/kur_pilot_panel.py', '--sina'], { cwd: KOK, encoding: 'utf8', timeout: 240000, env: { ...process.env, RECLA_OLCUM_KOK: y.kok } });
+      assert.equal(r.status, 0, hukum + ': ' + r.stdout + r.stderr);
+      assert.match(r.stdout, /kırmızı (\d+)\/\1 yakalandı · yeşil 0 hata/);
+      assert.match(r.stdout, /kesimden sonra kayda giren [1-9]\d* kayıt sayılmadı/);
+      tazeBasimAyni({ RECLA_OLCUM_KOK: y.kok });
+    } finally {
+      y.temizle();
+    }
+  }
+  // kırmızı: aynı hüküm kesimden bir dakika önceye yazılırsa sayı kayar, kapı durur
+  const y = yapayKok(tr(new Date(kesim.getTime() - 60e3)), 'incomplete');
+  try {
+    const r = spawnSync('python3', ['tools/kur/kur_pilot_panel.py', '--sina'], { cwd: KOK, encoding: 'utf8', timeout: 240000, env: { ...process.env, RECLA_OLCUM_KOK: y.kok } });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /^bayat sayı: kesit .* diskle tutmuyor \(hukum, red\)/);
+  } finally {
+    y.temizle();
+  }
 });
 
 test('2. PR: yedi bölüm; asistan düğmesi yok (çalışmayan düğme konmaz); ölçülemeyenler sebepli', () => {
