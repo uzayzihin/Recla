@@ -4,11 +4,17 @@
     python3 tools/kur/kur_pilot_panel.py              # api/supervise-panel.js basar (RECLA_HEDEF, varsayılan depo)
     python3 tools/kur/kur_pilot_panel.py --sina       # kapıları kırmızı + yeşil örnekle sınar, yazmaz
     python3 tools/kur/kur_pilot_panel.py --kod-uret   # kasada kod yoksa üretir (değer basılmaz)
+    python3 tools/kur/kur_pilot_panel.py --kod-yenile # kodu yeniler: eskisi kasada <ad>.onceki-<zaman> kalır; ardından basım şart
+    python3 tools/kur/kur_pilot_panel.py --ac <kök adres>      # paneli tarayıcıda açar (kod ve adres basılmaz)
+    python3 tools/kur/kur_pilot_panel.py --yokla <kök adres>   # yeni kod 200 · uydurma kod 404 · önceki kod 404 (yalnız durum kodu basılır)
 
 Kaynak: 24 Eyl taslağı (artifact JpB5d4vv, kullanıcı 29 Eyl 21:48 "canlıya almamız ve canlıya alırken güçlendirip düzeltmemiz").
 Taslaktan farkı (fiş İŞ 2 a-g):
   a) sayılar bugünkü kesitlerden: tools/kur/pilot-panel/sayac-*.json (pilot_panel_sayac.py) · site-*.json (pilot_panel_site.py) ·
-     erisim-*.json; her sayının yanında ölçüm anı. Basımda disk yeniden sayılır: kesit diskle tutmuyorsa BASILMAZ (bayat sayı).
+     erisim-*.json; her sayının yanında ölçüm anı. Her sayı o ölçüm anına bağlıdır (denetçi 30 Eyl E1): basımda disk AYNI KESİMLE
+     yeniden sayılır (kayıt zamanı ≤ ölçüm anı); kesimden sonra kayda giren koşu ya da hüküm sayıyı değiştirmez, kapıyı kırmaz.
+     Tutmuyorsa kesimden önceki kayıt ya da tanım değişmiştir: BASILMAZ (bayat sayı). Bayatlık sayının kaymasıyla değil ölçüm
+     anının yaşıyla ölçülür: yaşı YAS_ESIK_SAAT'i geçen kesitle depoya yeni basım yapılmaz (bayat ölçüm). Tanım sayfada yazar.
   b) TASLAK bandı ve devre dışı düğme yok. Onay yolu e-posta: hello@recla.app (gelen kutusuna teslim ölçüldü, erisim-*.json).
   c) Sayfa statik dosya DEĞİL: api/supervise-panel.js içine gömülür. Yalnız doğru kodla 200; öbür her istek 404, içerik yok.
      Kod depoda yok (kasa: supervise-panel-kod, ya da ortam SUPERVISE_PANEL_KOD); depoda yalnız SHA-256 özeti. noindex +
@@ -72,6 +78,84 @@ def kod_uret():
     print("kasaya yazıldı: %s (uzunluk %d; değer basılmaz)" % (KASA_AD, len(t)))
 
 
+def kod_yenile():
+    """Kodu yeniler. Eski dosya kasada '<ad>.onceki-<zaman>' adıyla kalır; yeni kod YALNIZ kasaya yazılır. Kod ve türevi (özet,
+    parça, kodlu adres) basılmaz. Ardından basım şart: yeni özet depoya yalnız basımla girer."""
+    if not KASA.is_dir():
+        raise OlcumDurdu("kasa klasörü yok; kod yenilenmedi")
+    if os.environ.get(ORTAM, "").strip():
+        raise OlcumDurdu("ortamda %s var: basım onu okur, kasadaki yeni kodu değil; ortamı boşaltıp yeniden deneyin" % ORTAM)
+    p = KASA / KASA_AD
+    onceki = "önceki kod yoktu"
+    if p.is_file():
+        y = KASA / ("%s.onceki-%s" % (KASA_AD, datetime.datetime.now().strftime("%Y%m%d%H%M%S")))
+        if y.exists():
+            raise OlcumDurdu("yedek adı dolu (%s); kod yenilenmedi" % y.name)
+        os.rename(str(p), str(y))
+        os.chmod(str(y), 0o600)
+        onceki = "önceki kod kasada %s" % y.name
+    t = secrets.token_urlsafe(32)
+    with os.fdopen(os.open(str(p), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
+        f.write(t + "\n")
+    print("kod yenilendi: kasada %s (uzunluk %d; değer basılmaz) · %s · şimdi basım: python3 tools/kur/kur_pilot_panel.py" % (KASA_AD, len(t), onceki))
+
+
+# ——— paneli açma ve erişim kapısını yoklama (kod yalnız Recla'nın kendi adreslerine gider; adres ve kod basılmaz) ————————————
+ALAN = re.compile(r"recla\.app|recla-[a-z0-9-]+-uzayzihin\.vercel\.app")
+
+
+def panel_adresi(kok, k):
+    u = urllib.parse.urlsplit(kok)
+    if u.scheme != "https" or u.path not in ("", "/") or u.query or u.fragment or not ALAN.fullmatch(u.netloc):
+        raise OlcumDurdu("kök adres https://recla.app ya da Recla'nın Vercel önizleme adresi olmalı (yol ve sorgu yazılmaz)")
+    return "https://%s/supervise/p-%s" % (u.netloc, k)
+
+
+def ac(kok):
+    import webbrowser
+    webbrowser.open(panel_adresi(kok, kod()))
+    print("panel tarayıcıda açıldı: %s (adres ve kod basılmaz)" % urllib.parse.urlsplit(kok).netloc)
+
+
+def yokla(kok):
+    """Erişim kapısını ölçer: yeni kod 200 ve sayfa depodakiyle bayt aynı · uydurma kod 404 · önceki kod 404. Yalnız sıra adı,
+    durum kodu ve bayt sayısı basılır. Olumsuz örnek gerçek koddan türetilmez (uydurma dizge)."""
+    import urllib.error
+    import urllib.request
+
+    def iste(k):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(panel_adresi(kok, k), headers={"User-Agent": "recla-panel-yokla"}), timeout=30)
+            return r.status, r.read(), {a.lower(): b for a, b in r.headers.items()}
+        except urllib.error.HTTPError as x:
+            return x.code, x.read(), {a.lower(): b for a, b in x.headers.items()}
+        except Exception as x:   # ileti adresi taşıyabilir: yalnız hata sınıfı
+            return type(x).__name__, b"", {}
+    js = (km.DEPO / CIKTI).read_text(encoding="utf-8")
+    sayfa = json.loads(re.search(r"^const SAYFA = (.*);$", js, re.M).group(1)).encode("utf-8")
+    sira = [("yeni kod", kod(), 200), ("uydurma kod", secrets.token_urlsafe(32), 404)]
+    eski = sorted(KASA.glob(KASA_AD + ".onceki-*"))
+    if eski:
+        sira.append(("önceki kod", eski[-1].read_text(encoding="utf-8").strip(), 404))
+    kaldi = 0
+    for ad, k, beklenen in sira:
+        durum, govde, bas_ = iste(k)
+        if beklenen == 200:
+            ek = "%d bayt · depodaki sayfayla bayt aynı: %s · noindex %s · no-referrer %s · no-store %s" % (
+                len(govde), "evet" if govde == sayfa else "HAYIR", "evet" if "noindex" in bas_.get("x-robots-tag", "") else "HAYIR",
+                "evet" if bas_.get("referrer-policy") == "no-referrer" else "HAYIR", "evet" if "no-store" in bas_.get("cache-control", "") else "HAYIR")
+            tamam = durum == 200 and "HAYIR" not in ek
+        else:
+            icerik = b"Supervise i\xc3\xa7in yap\xc4\xb1lan" in govde
+            ek = "gövdede panel içeriği %s" % ("VAR" if icerik else "yok")
+            tamam = durum == beklenen and not icerik
+        kaldi += 0 if tamam else 1
+        print("%s: %s (beklenen %d) · %s%s" % (ad, durum, beklenen, ek, "" if tamam else " · KALDI"))
+    print("kur_pilot_panel --yokla %s: %d/%d tuttu" % (urllib.parse.urlsplit(kok).netloc, len(sira) - kaldi, len(sira)))
+    if kaldi:
+        raise SystemExit(1)
+
+
 # ——— okuma ——————————————————————————————————————————————————————————————————————————————————————
 def son(desen):
     l = sorted(PP.glob(desen))
@@ -127,18 +211,49 @@ def cip_dogrula(cip):
     return kalan
 
 
+SAYILAN = ("kosu", "arac", "dakika", "hukum", "red")
+YAS_ESIK_SAAT = 24   # [TÜRETİLDİ] ders sayı vermiyor: basım, en çok bir gün önceki ölçümle yapılır (ölçüm ile basım aynı gün)
+
+
+def sayim_farki(sayac, kayit):
+    """Kesitin beş sayısı, aynı kesimle (kayıt zamanı ≤ ölçüm anı) yeniden sayılan kayıtla aynı mı; tutmayanların adı."""
+    disk = ps.ozet(ps.kesimle(kayit, sayac["olcum_ani"]))
+    return [k for k in SAYILAN if disk[k]["deger"] != sayac["bugun"][k]["deger"]]
+
+
+def olcum_yasi(olcum_ani, simdi=None):
+    """Ölçüm anının yaşı, saat olarak. Bayatlık bununla ölçülür."""
+    a = ps.an_coz(olcum_ani)
+    if a is None:
+        raise OlcumDurdu("ölçüm anı okunamadı: %r" % (olcum_ani,))
+    return ((simdi or datetime.datetime.now().astimezone()) - a).total_seconds() / 3600.0
+
+
+def yas_kapisi(olcum_ani, simdi=None):
+    y = olcum_yasi(olcum_ani, simdi)
+    if y < 0:
+        return ["bayat ölçüm: ölçüm anı %s şimdiden ileride (saat yanlış ya da kesit elle yazılmış)" % olcum_ani]
+    if y > YAS_ESIK_SAAT:
+        return ["bayat ölçüm: kesit %s, yaşı %s saat (eşik %d saat); önce python3 tools/kur/pilot_panel_sayac.py"
+                % (olcum_ani, ("%.1f" % y).replace(".", ","), YAS_ESIK_SAAT)]
+    return []
+
+
 def topla():
     v = {"sayac": jsn(son("sayac-*.json")), "site": jsn(son("site-*.json")), "erisim": jsn(son("erisim-*.json")),
          "harita": jsn(PP / "harita-24eyl.json"), "cip": jsn(PP / "cipler.json")}
     v["kod"] = kod()
     v["ozet"] = hashlib.sha256(v["kod"].encode()).hexdigest()
     v["gizli"] = kisisel()
-    # bayat sayı kapısı: disk bugün yeniden sayılır, kesitle aynı olmalı
-    disk = ps.ozet(ps.tara())
-    b = v["sayac"]["bugun"]
-    fark = [k for k in ("kosu", "arac", "dakika", "hukum", "red") if disk[k]["deger"] != b[k]["deger"]]
+    # bayat sayı kapısı: disk AYNI KESİMLE yeniden sayılır (kayıt zamanı ≤ kesitin ölçüm anı), kesitle aynı olmalı.
+    # Kesimden sonra kayda giren koşu ya da hüküm sayılmaz (kapının kendi denetim hükmü dahil; denetçi 30 Eyl E1).
+    tum = ps.tara()
+    v["kesim_sonrasi"] = len(ps.kesim_disi(tum, v["sayac"]["olcum_ani"])[0])
+    fark = sayim_farki(v["sayac"], tum)
     if fark:
-        raise OlcumDurdu("bayat sayı: kesit %s diskle tutmuyor (%s); önce python3 tools/kur/pilot_panel_sayac.py" % (v["sayac"]["olcum_ani"], ", ".join(fark)))
+        raise OlcumDurdu("bayat sayı: kesit %s, aynı kesimle yeniden sayılan diskle tutmuyor (%s): kesimden önceki kayıt ya da tanım "
+                         "değişmiş; önce python3 tools/kur/pilot_panel_sayac.py" % (v["sayac"]["olcum_ani"], ", ".join(fark)))
+    b = v["sayac"]["bugun"]
     if v["sayac"].get("taban_24eyl") != {"kosu": 28, "arac": 2163, "dakika": 511.0, "hukum": 9, "red": 22}:
         raise OlcumDurdu("tanım kaydı: 24 Eyl klasörleri taslağın sayılarını vermiyor; ölçüm tanımı değişmiş")
     c = v["sayac"].get("canli_sayac") or {}
@@ -181,6 +296,8 @@ ONLAR = {"1": "'u", "2": "'si", "3": "'u", "4": "'ı", "5": "'si", "6": "'ı", "
 def iyelik(n):
     """Sayıya 3. tekil iyelik eki (24'ü · 20'si · 3'ü)."""
     s = str(n)
+    if s == "0":
+        return "'ı"   # sıfırı (denetçi 30 Eyl B3)
     if s[-1] != "0":
         return EK[s[-1]]
     if len(s) >= 2 and s[-2] != "0":
@@ -304,6 +421,11 @@ def harita(v, N):
 
 
 # ——— sayfa ———————————————————————————————————————————————————————————————————————————————————————
+# sayaç tanımı, sayfada tek cümle (denetçi 30 Eyl E1): sayı ölçüm anına bağlı, sonradan kayda giren onu değiştirmez
+KESIM_CUMLE = ("Beş sayaç, robot kayıtlarının ölçüm anına (%s) kadar kayda giren işleri sayar; bu andan sonra kayda giren koşu ya da "
+               "hüküm bir sonraki ölçümde eklenir.")
+
+
 def uret(v):
     N = Sayilar()
     b, s, er = v["sayac"]["bugun"], v["site"], v["erisim"]
@@ -396,7 +518,7 @@ def uret(v):
     canli = v["sayac"]["canli_sayac"]
     damga = ("Ölçüldü: robot kayıtları %s · supervise.com.tr yalnız okuma, JavaScript çalıştırılmadan: %s · kapsam: Supervise'a doğrudan dönük robot "
              "koşuları. Canlı sayaç (recla.app/robots) aynı gün Recla'nın bütün robotlarını sayıyor: %s koşu · %s araç çağrısı (%s); tanımı "
-             "bu panelinkinden geniş." % (olc_kayit, olc_site, N(canli["kosu"]), N(canli["cagri"]), ani(canli["olcum_zamani"])))
+             "bu panelinkinden geniş. %s" % (olc_kayit, olc_site, N(canli["kosu"]), N(canli["cagri"]), ani(canli["olcum_zamani"]), KESIM_CUMLE % olc_kayit))
     yetki = er["yetki"]
     guven = ("Siz onaylamadan sitenize hiçbir şey çıkmaz. Recla'nın sitenizin kod deposunda yazma yetkisi %s (%s ölçüldü); anlaşma gereği "
              "değişikliği yayına almayı yalnız teknik kişiniz yapar." % ("var" if yetki.get("push") else "yok", olc_er))
@@ -762,6 +884,8 @@ def kapi(doc, N, v):
     dm = re.search(r'<div class="damga" id="damga">(.*?)</div>', doc)
     if not dm or ani(v["sayac"]["olcum_ani"]) not in dm.group(1) or ani(v["site"]["olcum_ani"]) not in dm.group(1):
         h.append("bayat sayı: damga bugünkü ölçüm anını taşımıyor")
+    if not dm or KESIM_CUMLE % ani(v["sayac"]["olcum_ani"]) not in dm.group(1):
+        h.append("bayat sayı: sayaç tanımı (sayı ölçüm anına bağlı) damgada yazmıyor")
     veri = re.search(r'<script type="application/json" id="veri">([\s\S]*?)</script>', doc)
     dizgeler = []
     if veri:   # yalnız okura görünen alanlar (koordinat, iç anahtar değil)
@@ -867,8 +991,18 @@ def islev(doc, ozet):
     return ISLEV % (ozet, s)
 
 
+def yas_satiri(v):
+    return "ölçüm yaşı %s saat (eşik %d) · kesimden sonra kayda giren %d kayıt sayılmadı" % (
+        ("%.1f" % olcum_yasi(v["sayac"]["olcum_ani"])).replace(".", ","), YAS_ESIK_SAAT, v["kesim_sonrasi"])
+
+
 def bas():
     v = topla()
+    # bayat ölçüm kapısı depoya yeni basımda durdurur; geçici hedefe (RECLA_HEDEF) basım var olan basımın bayt denetimidir,
+    # orada yaş ölçülür ve yazılır ama durdurmaz (yoksa test, eşik dolunca kendiliğinden kırmızıya döner)
+    yas = yas_kapisi(v["sayac"]["olcum_ani"])
+    if yas and km.HEDEF.resolve() == km.DEPO.resolve():
+        raise OlcumDurdu(yas[0])
     doc, N = uret(v)
     h = kapi(doc, N, v)
     if h:
@@ -876,8 +1010,8 @@ def bas():
     p = km.HEDEF / CIKTI
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(islev(doc, v["ozet"]), encoding="utf-8")
-    print("basıldı: %s (%d bayt; sayfa %d bayt) · kesitler: %s · %s · %s" % (
-        CIKTI, p.stat().st_size, len(doc.encode("utf-8")), v["sayac"]["olcum_ani"], v["site"]["olcum_ani"], v["erisim"]["olcum_ani"]))
+    print("basıldı: %s (%d bayt; sayfa %d bayt) · kesitler: %s · %s · %s · %s" % (
+        CIKTI, p.stat().st_size, len(doc.encode("utf-8")), v["sayac"]["olcum_ani"], v["site"]["olcum_ani"], v["erisim"]["olcum_ani"], yas_satiri(v)))
 
 
 def sina():
@@ -891,6 +1025,7 @@ def sina():
         ("bayat sayı: sayaç 24 Eyl", doc.replace('<b>%s</b><span>robot koşusu' % b["kosu"]["deger"], "<b>28</b><span>robot koşusu", 1), "bayat sayı"),
         ("bayat sayı: damga 24 Eyl", doc.replace(ani(v["sayac"]["olcum_ani"]), "24 Eyl 18:14"), "bayat sayı"),
         ("bayat sayı: metinde eski toplam", doc.replace(ic, "<p>2.163 araç çağrısı</p>" + ic), "kayıtsız sayı"),
+        ("bayat sayı: sayaç tanımı yok", doc.replace(KESIM_CUMLE % ani(v["sayac"]["olcum_ani"]), ""), "bayat sayı: sayaç tanımı"),
         ("işlevsiz düğme: disabled", doc.replace('<a class="btn ana" href=', '<button class="btn ana" type="button" disabled>Onaylıyorum</button><a class="btn ana" href=', 1), "işlevsiz düğme"),
         ("işlevsiz düğme: işleyicisiz button", doc.replace(ic, '<button class="btn" type="button">Onaylıyorum</button>' + ic), "işlevsiz düğme"),
         ("işlevsiz düğme: TASLAK bandı", doc.replace('<div class="sayfa">', '<div class="taslak-bant">TASLAK · düğmeler çalışmaz</div><div class="sayfa">', 1), "işlevsiz düğme"),
@@ -926,18 +1061,48 @@ def sina():
     js = islev(doc, v["ozet"])
     if json.loads(re.search(r"^const SAYFA = (.*);$", js, re.M).group(1)) != doc:
         kacti.append("işlev dosyası sayfayı bozuyor")
-    n = len(kirmizi) + 1
-    print("kur_pilot_panel --sina: kırmızı %d/%d yakalandı · yeşil %d hata%s%s" % (
-        n - len(kacti), n, len(yesil), (" · KAÇAN: " + ", ".join(kacti)) if kacti else "", (" · " + " · ".join(yesil)) if yesil else ""))
+    # kesim ve yaş kapıları (denetçi 30 Eyl E1): yapay kayıt yalnız bellekte, diske yazılmaz
+    tum = ps.tara()
+    an = ps.an_coz(v["sayac"]["olcum_ani"])
+    dk = datetime.timedelta(minutes=1)
+    esik = datetime.timedelta(hours=YAS_ESIK_SAAT)
+
+    def yapay(zaman, hukum):   # bu işin dalında, lider robotun denetçisinden gelmiş gibi bir hüküm kaydı
+        return {"robot": "organizasyon", "klasor": "organizasyon/kayit/%s-yapay-denetci-pr0" % zaman.strftime("%Y%m%d"), "tur": "denetci",
+                "sup": True, "baslik": "", "baslik_sup": False, "pr": 0, "dal": "robot/supervise-panel", "hukum": hukum,
+                "zaman": zaman.isoformat(timespec="seconds"), "sup_denetci": True, "veren": "lider robotun denetçisi"}
+    ilk = [o for o in ps.kesimle(tum, v["sayac"]["olcum_ani"]) if ps.sayilan(o)][0]
+    kirmizi2 = [
+        ("bayat sayı: kesimden önceye yazılmış yeni hüküm", sayim_farki(v["sayac"], tum + [yapay(an - dk, "incomplete")]) == ["hukum", "red"]),
+        ("bayat sayı: kesimden önceki kayıt silinmiş", bool(sayim_farki(v["sayac"], [o for o in tum if o is not ilk]))),
+        ("bayat ölçüm: yaş eşiği aşıldı", any(x.startswith("bayat ölçüm: kesit") for x in yas_kapisi(v["sayac"]["olcum_ani"], an + esik + dk))),
+        ("bayat ölçüm: ölçüm anı ileride", any(x.startswith("bayat ölçüm: ölçüm anı") for x in yas_kapisi(v["sayac"]["olcum_ani"], an - dk))),
+    ]
+    kacti += [ad_ for ad_, yakalandi in kirmizi2 if not yakalandi]
+    yesil2 = [("kesimden sonra kayda giren %s hükmü sayıyı değiştirdi" % h_, sayim_farki(v["sayac"], tum + [yapay(an + dk, h_)]))
+              for h_ in ("incomplete", "aligned", "drifted")]
+    yesil2.append(("eşiğin içindeki ölçüm bayat sayıldı", yas_kapisi(v["sayac"]["olcum_ani"], an + esik - dk)))
+    yesil = yesil + [ad_ for ad_, hata in yesil2 if hata]
+    n = len(kirmizi) + 1 + len(kirmizi2)
+    print("kur_pilot_panel --sina: kırmızı %d/%d yakalandı · yeşil %d hata%s%s · %s" % (
+        n - len(kacti), n, len(yesil), (" · KAÇAN: " + ", ".join(kacti)) if kacti else "", (" · " + " · ".join(yesil)) if yesil else "", yas_satiri(v)))
     if kacti or yesil:
         raise SystemExit(1)
 
 
 if __name__ == "__main__":
     try:
-        if "--kod-uret" in sys.argv[1:]:
+        arg = sys.argv[1:]
+        if "--kod-uret" in arg:
             kod_uret()
-        elif "--sina" in sys.argv[1:]:
+        elif "--kod-yenile" in arg:
+            kod_yenile()
+        elif "--ac" in arg or "--yokla" in arg:
+            ad = "--ac" if "--ac" in arg else "--yokla"
+            if arg.index(ad) + 1 >= len(arg):
+                raise OlcumDurdu("kullanım: kur_pilot_panel.py %s <kök adres> (örnek: https://recla.app)" % ad)
+            (ac if ad == "--ac" else yokla)(arg[arg.index(ad) + 1])
+        elif "--sina" in arg:
             sina()
         else:
             bas()
