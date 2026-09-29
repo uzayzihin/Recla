@@ -1,6 +1,9 @@
 # Palet prototipi (fiş 20260928-0738) · YALNIZ PROTOTİP
 # index.html (R4 9c9cc0d) + palet/app.html (/app Prototip 4) içine ?palet=p0..p4 &tema=acik|koyu anahtarı basar.
 # Parametresiz açılış = taban sayfa, piksel farkı 0 (bütün kurallar [data-pp] altında).
+# Tek prototip (prototip/tek, ADIM 2 · 29 Eyl): + PPB (kullanıcı 29 Eyl 04:17 "rekla beyni calismasindaki renk paletini istiyorum
+#   ama claude iphone ile birlesmis halde") · site kuralları html:root + !important (PB v2 Claude katmanını geçer; bağlantı sırasından bağımsız)
+#   · parametresiz açılış artık PPB (anahtar: kur_birlesik.anahtar) · basım: tools/kur/kur_ppb.py
 # Vurgunun yandığı yerler bütün paletlerde aynı: küçük noktalar + tek CTA (#teshis-formu / .dg.birincil).
 # python3 tools/kur/kur_palet.py <app-prototip-4.html>   → index.html, palet/app.html, palet/paletler.json
 import json, pathlib, re, sys
@@ -26,7 +29,26 @@ P = {
  'p4': {'ad': 'P4 · #FF0033', 'not': 'kullanıcı: "#FF0033 rengimiz de buydu cani ver" · nokta #FF0033, CTA aynı ton koyulaştırılmış (beyaz yazı AA)',
   'acik': dict(z='#F7F6F4', kart='#FFFFFF', cip='#EEECEA', cip2='#E7E5E2', ink='#161618', soluk='#56565C', ik='#161618', iky='#F7F6F4', ikm='#161618', v='#FF0033', cta='#E0002E', ctay='#FFFFFF', iyi='#1F7A3A'),
   'koyu': dict(z='#111113', kart='#1C1C1E', cip='#2C2C2E', cip2='#333336', ink='#F5F5F7', soluk='#A1A1A8', ik='#3A3A3C', iky='#F5F5F7', ikm='#F5F5F7', v='#FF0033', cta='#E0002E', ctay='#FFFFFF', iyi='#6FC48A')},
+ # PPB · yüzey = Claude iPhone (pb2_katman.src.css ölçümü, damla.py) · rol = Recla Beyni (beyin/index.html :root, 38ab8ac)
+ #   · /app vurgusu = #FF0033 (kullanıcı 28 Eyl 06:29 "rengimiz de buydu cani ver"; site vurgusu #C85A3A eski yerlerinde: 04:55 "vibe i ve tipini koru")
+ #   [TÜRETİLDİ] yalnız AA onarımı: soluk #6C6B66/#9C9A93 (Claude #6E6D68 çipte 4,43 · #97958D çip2'de 4,27) · /app kırmızı metin #C8002A/#FF5C75 · tuval noktası alfası .44/.36
+ 'ppb': {'ad': 'PPB · Recla Beyni × Claude iPhone', 'not': 'kullanıcı 29 Eyl 04:17: "rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde" · yüzey Claude iPhone · rol Recla Beyni · /app #FF0033',
+  'acik': dict(z='#F9F9F7', kart='#FFFFFF', cip='#EDEDEC', cip2='#F0EFEC', cek='#F3F3F0', cizgi='#E6E6E6', ink='#0B0B0B', soluk='#6C6B66',
+               ik='#242423', iky='#FFFFFF', ikm='#0B0B0B', kod='#284E90', kutu='#FAFAF9', hap2='#F0EFEC', bar='rgba(249,249,247,.86)',
+               v='#C85A3A', vm='#A03F24', cta='#C85A3A', ctay='#FFFFFF', kapi='#C85A3A', iyi='#1F7A3A', pil='#34C759', bekle='#8A5A00', kotu='#B3261E', anahtar='#34C759',
+               app=dict(bg='#F9F9F7', kart='#FFFFFF', kart2='#F0EFEC', balon='#F0EFEC', etiket='#0B0B0B', etiket2='#6C6B66', etiket3='rgba(11,11,11,.42)', ayrac='#E6E6E6',
+                        dolgu='#F0EFEC', dolgu2='#EDEDEC', bar='rgba(249,249,247,.86)', basili='rgba(11,11,11,.06)', sahne='#EDEDEC', cerceve='#242423',
+                        kirmizi='#E0002E', ctay='#FFFFFF', v='#FF0033', km='#C8002A', kton='rgba(255,0,51,.10)', kgolge='rgba(224,0,46,.30)',
+                        ik='#242423', iky='#FFFFFF', ikm='#0B0B0B', avatar='#242423', yesil='#1F7A3A', kapi='#C85A3A')),
+  'koyu': dict(z='#151515', kart='#20201F', cip='#262626', cip2='#323232', cek='#111111', cizgi='#363635', ink='#F0EFEC', soluk='#9C9A93',
+               ik='#F9F9F8', iky='#111111', ikm='#F0EFEC', kod='#7AA5E6', kutu='#323232', hap2='#434343', bar='rgba(21,21,21,.86)',
+               v='#E07A57', vm='#F0A188', cta='#E07A57', ctay='#151515', kapi='#E07A57', iyi='#6FC48A', pil='#34C759', bekle='#E8B45A', kotu='#F28B82', anahtar='#34C759',
+               app=dict(bg='#151515', kart='#20201F', kart2='#262626', balon='#323232', etiket='#F0EFEC', etiket2='#9C9A93', etiket3='rgba(240,239,236,.40)', ayrac='#363635',
+                        dolgu='#323232', dolgu2='#434343', bar='rgba(21,21,21,.86)', basili='rgba(240,239,236,.08)', sahne='#0B0B0B', cerceve='#323232',
+                        kirmizi='#E0002E', ctay='#FFFFFF', v='#FF0033', km='#FF5C75', kton='rgba(255,0,51,.22)', kgolge='rgba(224,0,46,.40)',
+                        ik='#F9F9F8', iky='#111111', ikm='#F0EFEC', avatar='#F9F9F8', yesil='#34C759', kapi='#E07A57'))},
 }
+SIRA = ['ppb', 'p0', 'p1', 'p2', 'p3', 'p4']  # anahtar sırası: PPB (varsayılan, kullanıcının son sözü S16) · P0-P4 · (taban = palet yok)
 
 def rgb(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 def rgba(h, a): return 'rgba(%d,%d,%d,%s)' % (*rgb(h), a)
@@ -35,13 +57,28 @@ def lum(h):
     r, g, b = (c / 255 for c in rgb(h)); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b)
 def kontrast(a, b): x, y = sorted((lum(a), lum(b)), reverse=True); return round((x + .05) / (y + .05), 2)
 
+# html:root[data-pp] (0,2,1) + !important → PB v2 Claude katmanını (:root[data-zemin="duz"] 0,2,0 · koyu 0,3,0 !important) bağlantı sırasından bağımsız geçer.
+# --pp-isaret / --pp-gonder / --pp-ok: PB v2 site tipinin sabit #C85A3A yerleri (başlık üçgeni · gönder yuvarlağı · ok) yalnız palet seçiliyken değişir (taban aynen).
+def _site_jeton(pid, t, c):
+    ppb = pid == 'ppb'
+    j = [f'--zemin:{c["z"]}', f'--kart:{c["kart"]}', f'--cip:{c["cip"]}', f'--cip2:{c["cip2"]}', f'--murekkep:{c["ink"]}', f'--soluk:{c["soluk"]}',
+         f'--cizgi:{c["cizgi"] if ppb else rgba(c["ink"], ".10" if t == "acik" else ".12")}', f'--vurgu:{c["v"]}', f'--vurgu-metin:{c["vm"] if ppb else c["ikm"]}',
+         f'--vurgu-acik:{c["cip"]}', f'--iyi:{c["iyi"]}', f'--pill:{c["ik"]}', f'--pill-yazi:{c["iky"]}', f'--cta:{c["cta"]}', f'--cta-yazi:{c["ctay"]}',
+         f'--pp-isaret:{c["v"]}', f'--pp-gonder:{c["cta"]}', f'--pp-ok:{c["ctay"]}',
+         f'--pb2-bar:{c["bar"] if ppb else rgba(c["z"], ".86")}', f'--pb2-cekmece:{c["cek"] if ppb else c["cip"]}', f'--pb2-hap:{c["ik"]}', f'--pb2-hap-yazi:{c["iky"]}',
+         f'--pb2-kutu-yaz:{c["kutu"] if ppb else c["kart"]}', f'--pb2-hap2:{c["hap2"] if ppb else c["cip2"]}', f'--pb2-kod:{c["kod"] if ppb else c["ink"]}',
+         f'--pb2-kod-zemin:{c["cip"]}']
+    if ppb: j += [f'--kotu:{c["kotu"]}', f'--bekle:{c["bekle"]}', f'--pil:{c["pil"]}', f'--pp-kapi:{c["kapi"]}', f'--pb2-anahtar-acik:{c["anahtar"]}']
+    return ';'.join(x + '!important' for x in j) + f';color-scheme:{"light" if t == "acik" else "dark"}'
+
+
 def site_css(pid, t, c):
-    kok = f':root[data-pp="{pid}"]'
-    sec = [f'{kok}'] if t == 'acik' else [f'{kok}[data-theme="dark"]']
-    return ','.join(sec) + '{' + ';'.join([
-        f'--zemin:{c["z"]}', f'--kart:{c["kart"]}', f'--cip:{c["cip"]}', f'--cip2:{c["cip2"]}', f'--murekkep:{c["ink"]}', f'--soluk:{c["soluk"]}',
-        f'--cizgi:{rgba(c["ink"], ".10" if t == "acik" else ".12")}', f'--vurgu:{c["v"]}', f'--vurgu-metin:{c["ikm"]}', f'--vurgu-acik:{c["cip"]}',
-        f'--iyi:{c["iyi"]}', f'--pill:{c["ik"]}', f'--pill-yazi:{c["iky"]}', f'--cta:{c["cta"]}', f'--cta-yazi:{c["ctay"]}']) + '}'
+    kok = f'html:root[data-pp="{pid}"]'
+    if pid == 'ppb':  # PPB cihaz temasını canlı izler (data-theme yalnız ?tema= ile yazılır)
+        if t == 'acik': return kok + '{' + _site_jeton(pid, t, c) + '}'
+        return ('@media (prefers-color-scheme:dark){' + kok + ':not([data-theme="light"]){' + _site_jeton(pid, t, c) + '}}\n'
+                + kok + '[data-theme="dark"]{' + _site_jeton(pid, t, c) + '}')
+    return (kok if t == 'acik' else kok + '[data-theme="dark"]') + '{' + _site_jeton(pid, t, c) + '}'
 
 # ana sayfa: --vurgu-metin/--vurgu-acik ikincile ve yüzeye döner → vurgu yalnız doğrudan var(--vurgu) kullanan küçük işaretlerde kalır
 SITE_DISIPLIN = '''
@@ -53,19 +90,43 @@ SITE_DISIPLIN = '''
 :root[data-pp] polygon[fill="#C85A3A"]{fill:var(--vurgu)}
 '''
 
+def _app_ppb(t, c):
+    a = c['app']
+    j = [f'--bg:{a["bg"]}', f'--kart:{a["kart"]}', f'--kart2:{a["kart2"]}', f'--balon:{a["balon"]}', f'--etiket:{a["etiket"]}', f'--etiket2:{a["etiket2"]}',
+         f'--etiket3:{a["etiket3"]}', f'--ayrac:{a["ayrac"]}', f'--dolgu:{a["dolgu"]}', f'--dolgu2:{a["dolgu2"]}', f'--bar:{a["bar"]}', f'--basili:{a["basili"]}',
+         f'--sahne:{a["sahne"]}', f'--cerceve:{a["cerceve"]}', f'--kirmizi:{a["kirmizi"]}', f'--cta-yazi:{a["ctay"]}', f'--vurgu:{a["v"]}',
+         f'--avatar-ust:{a["avatar"]}', f'--kirmizi-metin:{a["km"]}', f'--kirmizi-ton:{a["kton"]}', f'--kirmizi-golge:{a["kgolge"]}',
+         f'--ikincil:{a["ik"]}', f'--ikincil-yazi:{a["iky"]}', f'--ikincil-metin:{a["ikm"]}', f'--yesil:{a["yesil"]}', f'--pb-kapi:{a["kapi"]}',
+         ]
+    return ';'.join(x + '!important' for x in j) + f';color-scheme:{"light" if t == "acik" else "dark"}'
+
+
+# /app'e PB v2 Claude katmanı da basılı: :root[data-zemin="duz"]{--kart:#FFFFFF!important} (koyu #20201F) → palet jetonları da
+# html:root + !important olmalı, yoksa --kart Claude'da kalır (bugün P1-P4 /app kartı bu yüzden ölüydü; kur_ppb basamak kapısı ölçer).
+def _onemli(blok):
+    sec, govde = blok.split('{', 1)
+    govde = govde.rstrip('}')
+    return 'html' + sec + '{' + ';'.join(x + '!important' for x in govde.split(';') if x) + '}'
+
+
 def app_css(pid, t, c):
+    if pid == 'ppb':  # html:root (0,2,1) → /app 'ff' + 'mevcut' paletlerini (en çok 0,3,0) geçer; koyu: cihaz teması canlı + ?tema=
+        kok = 'html:root[data-pp="ppb"]'
+        if t == 'acik': return kok + '{' + _app_ppb(t, c) + '}'
+        return ('@media (prefers-color-scheme:dark){' + kok + ':not([data-theme="light"]){' + _app_ppb(t, c) + '}}\n'
+                + kok + '[data-theme="dark"]{' + _app_ppb(t, c) + '}')
     a = c.get('app', {})
     v, cta, ctay = a.get('v', c['v']), a.get('cta', c['cta']), a.get('ctay', c['ctay'])
     if t == 'acik': sec = f':root[data-pp="{pid}"]'
     else: sec = f':root[data-pp="{pid}"][data-theme="dark"]'
     ink = c['ink']
-    return sec + '{' + ';'.join([
+    return _onemli(sec + '{' + ';'.join([
         f'--bg:{c["z"]}', f'--kart:{c["kart"]}', f'--kart2:{c["cip"]}', f'--balon:{c["cip2"]}', f'--etiket:{ink}',
         f'--etiket2:{rgba(ink, ".64")}', f'--etiket3:{rgba(ink, ".36")}', f'--ayrac:{rgba(ink, ".14")}', f'--dolgu:{rgba(ink, ".06" if t == "acik" else ".10")}',
         f'--dolgu2:{rgba(ink, ".10" if t == "acik" else ".16")}', f'--bar:{rgba(c["z"], ".84")}', f'--basili:{rgba(ink, ".07")}',
         f'--sahne:{c["cip2"] if t == "acik" else "#08090A"}', f'--cerceve:{"#16181A" if t == "acik" else c["cip"]}',
         f'--kirmizi:{cta}', f'--cta-yazi:{ctay}', f'--vurgu:{v}', f'--avatar-ust:{c["ik"]}', f'--kirmizi-metin:{c["ikm"]}', f'--kirmizi-ton:{rgba(ink, ".08")}',
-        f'--kirmizi-golge:{rgba(cta, ".30")}', f'--ikincil:{c["ik"]}', f'--ikincil-yazi:{c["iky"]}', f'--ikincil-metin:{c["ikm"]}', f'--yesil:{c["iyi"]}']) + '}'
+        f'--kirmizi-golge:{rgba(cta, ".30")}', f'--ikincil:{c["ik"]}', f'--ikincil-yazi:{c["iky"]}', f'--ikincil-metin:{c["ikm"]}', f'--yesil:{c["iyi"]}']) + '}')
 
 # /app: kırmızı kullanan her şey ikincile döner; kalan: .dg.birincil (tek CTA) + nokta/rozet (okunmadı · sayaç · sekme rozeti · aşama · seri)
 _IK_ZEMIN = ['.gorev.tamam .cember', '.kay-arka.onay', '.m.s .balon', '.hap.dolu-hap', '.gonder', '.gonder2', '.bildirim .ik', '.acilis .simge',
@@ -85,8 +146,16 @@ APP_DISIPLIN = '\n'.join([
     ':root[data-pp] [style*="background: var(--kirmizi)"],:root[data-pp] [style*="var(--avatar-ust),var(--kirmizi)"]{background:var(--ikincil)!important;color:var(--ikincil-yazi)!important}',
     ':root[data-pp] :focus-visible{outline-color:var(--ikincil-metin)}',
     ':root[data-pp] .dg.birincil{background:var(--kirmizi);color:var(--cta-yazi)}',
-    ':root[data-pp] .sayac,:root[data-pp] .sekme .rozet{background:var(--vurgu);color:var(--cta-yazi)}',
+    ':root[data-pp] .sayac,:root[data-pp] .sekme .rozet{background:var(--kirmizi);color:var(--cta-yazi)}',  # rakamlı rozet metin taşır: CTA rengi (P4 #FF0033 + beyaz 3,96 → #E0002E 4,99)
     ':root[data-pp] .okunmadi{background:var(--vurgu);box-shadow:none}',
+])
+# PPB /app: Claude iPhone davranışı + Recla Beyni rolleri · kullanıcı balonu açık hap · gönder = #FF0033 ailesinden CTA yuvarlağı (yalnız ikon)
+#   · onay kapısı = turuncu sinaps çizgisi · MONEY IN = kesik ödül yolu (gerçek para olayı 0 → ışık yanmaz, yalnız çizgi)
+APP_PPB = '\n'.join([
+    ':root[data-pp="ppb"] .m.s .balon{background:var(--balon);color:var(--etiket);box-shadow:none}',
+    ':root[data-pp="ppb"] .gonder,:root[data-pp="ppb"] .gonder2{background:var(--kirmizi);border-color:var(--kirmizi);color:var(--cta-yazi)}',
+    ':root[data-pp="ppb"] .taslak,:root[data-pp="ppb"] .eylem-kart{box-shadow:inset 3px 0 0 var(--pb-kapi)}',
+    ':root[data-pp="ppb"] .para{outline:1.5px dashed var(--yesil);outline-offset:-1.5px}',
 ])
 
 # ?palet=p1&tema=koyu → data-pp + data-theme; /app P0 = mevcut /app paleti (#-mevcut işareti)
@@ -102,17 +171,18 @@ def anahtar(app):
 
 def css(app):
     bloklar = []
-    for pid, pal in P.items():
+    for pid in SIRA:
+        pal = P[pid]
         for t in ('acik', 'koyu'):
             f = app_css if app else site_css
             if app and pid == 'p0':  # /app mevcut paleti taban dosyada; yalnız ikincil + CTA jetonları eklenir
                 c = pal[t]; a = c['app']
                 sec = f':root[data-pp="p0"]' + ('' if t == 'acik' else '[data-theme="dark"]')
-                bloklar.append(sec + '{' + f'--kirmizi:{a["cta"]};--cta-yazi:{a["ctay"]};--vurgu:{a["v"]};--avatar-ust:{c["ik"]};--kirmizi-metin:{c["ikm"]};--kirmizi-ton:{rgba(c["ink"], ".08")};--ikincil:{c["ik"]};--ikincil-yazi:{c["iky"]};--ikincil-metin:{c["ikm"]}' + '}')
+                bloklar.append(_onemli(sec + '{' + f'--kirmizi:{a["cta"]};--cta-yazi:{a["ctay"]};--vurgu:{a["v"]};--avatar-ust:{c["ik"]};--kirmizi-metin:{c["ikm"]};--kirmizi-ton:{rgba(c["ink"], ".08")};--ikincil:{c["ik"]};--ikincil-yazi:{c["iky"]};--ikincil-metin:{c["ikm"]}' + '}'))
             else:
                 bloklar.append(f(pid, t, pal[t]))
-    return ('\n/* ── PALET PROTOTİPİ (fiş 20260928-0738) · yalnız ?palet= ile etkin · YALNIZ PROTOTİP ── */\n'
-            + '\n'.join(bloklar) + '\n' + (APP_DISIPLIN if app else SITE_DISIPLIN) + '\n')
+    return ('\n/* ── PALET PROTOTİPİ (fiş 20260928-0738 + PPB tek prototip 29 Eyl) · data-pp ile etkin (varsayılan ppb, ?palet=taban = palet yok) · YALNIZ PROTOTİP ── */\n'
+            + '\n'.join(bloklar) + '\n' + (APP_DISIPLIN + '\n' + APP_PPB if app else SITE_DISIPLIN) + '\n')
 
 def bas(yol, app):
     s = yol.read_text()
@@ -122,20 +192,64 @@ def bas(yol, app):
     s = s[:j] + anahtar(app) + s[j:]
     yol.write_text(s)
 
-# AA tablosu: her metin/düğme çifti (4,5 metin · 3,0 metin dışı işaret)
+# AA tablosu: her metin/düğme çifti (4,5 metin · 3,0 metin dışı işaret/ikon/UI) · düşen çift ya onarılır ya GEREKCE'de yazılı
+def karisim(h, a, arka):  # yarı saydam mürekkebin zemin üstündeki görünen rengi (tuval noktası)
+    f, b = rgb(h), rgb(arka); return '#%02X%02X%02X' % tuple(round(a * x + (1 - a) * y) for x, y in zip(f, b))
+
+GEREKCE = {
+    ('p0', 'acik', 'CTA yazısı / CTA (10) · site'): 'P0 = bugünkü canlı recla.app birebir (karşılaştırma tabanı, değiştirilmez); PB v2 sitesinde ana CTA yazısız gönder yuvarlağı (ikon 3:1 → 4,22 geçer)',
+    ('ppb', 'acik', 'pil (logo) / zemin'): 'yalnız logo ve pil göz (marka öğesi, WCAG 1.4.11 logo muafiyeti); metin ya da işaret olarak kullanılmaz',
+    ('ppb', 'acik', 'iOS anahtarı açık / kart'): 'Claude iPhone birebir (#34C759, kullanıcı S3); durum topuzun konumuyla da okunur, renk tek taşıyıcı değil (WCAG 1.4.1)',
+}
+
+
+def _ciftler_ppb(t, c):
+    a = c['app']
+    k = [('metin / zemin', c['ink'], c['z'], 4.5), ('metin / kart', c['ink'], c['kart'], 4.5), ('metin / çip', c['ink'], c['cip'], 4.5),
+         ('metin / çip2', c['ink'], c['cip2'], 4.5), ('metin / çekmece', c['ink'], c['cek'], 4.5),
+         ('soluk / zemin', c['soluk'], c['z'], 4.5), ('soluk / kart', c['soluk'], c['kart'], 4.5), ('soluk / çip', c['soluk'], c['cip'], 4.5),
+         ('soluk / çip2', c['soluk'], c['cip2'], 4.5), ('soluk / çekmece', c['soluk'], c['cek'], 4.5),
+         ('hap yazısı / hap', c['iky'], c['ik'], 4.5), ('kod / kod zemini', c['kod'], c['cip'], 4.5),
+         ('vurgu metni / zemin', c['vm'], c['z'], 4.5), ('vurgu metni / kart', c['vm'], c['kart'], 4.5),
+         ('işaret (başlık üçgeni) / zemin', c['v'], c['z'], 3.0), ('işaret / kart', c['v'], c['kart'], 3.0),
+         ('gönder oku / gönder yuvarlağı (ikon)', c['ctay'], c['cta'], 3.0), ('gönder yuvarlağı / yazma kutusu', c['cta'], c['kutu'], 3.0),
+         ('onay kapısı çizgisi / kart', c['kapi'], c['kart'], 3.0), ('canlı (iyi) metin / zemin', c['iyi'], c['z'], 4.5), ('canlı / kart', c['iyi'], c['kart'], 4.5),
+         ('bekle / zemin', c['bekle'], c['z'], 4.5), ('kötü / zemin', c['kotu'], c['z'], 4.5),
+         ('tuval noktası (1 nokta = 1 kayıt) / zemin', karisim('#0B0B0B' if t == 'acik' else '#F6F4EF', .44 if t == 'acik' else .36, c['z']), c['z'], 3.0),
+         ('pil (logo) / zemin', c['pil'], c['z'], 3.0), ('iOS anahtarı açık / kart', c['anahtar'], c['kart'], 3.0)]
+    ap = [('/app metin / zemin', a['etiket'], a['bg'], 4.5), ('/app metin / kart', a['etiket'], a['kart'], 4.5), ('/app metin / kart2', a['etiket'], a['kart2'], 4.5),
+          ('/app metin / kullanıcı balonu', a['etiket'], a['balon'], 4.5), ('/app ikincil metin / zemin', a['etiket2'], a['bg'], 4.5),
+          ('/app ikincil metin / kart', a['etiket2'], a['kart'], 4.5), ('/app ikincil metin / kart2', a['etiket2'], a['kart2'], 4.5),
+          ('/app ikincil metin / balon', a['etiket2'], a['balon'], 4.5), ('/app hap yazısı / ikincil hap', a['iky'], a['ik'], 4.5),
+          ('/app CTA yazısı / CTA (tek CTA · rakamlı rozet · gönder)', a['ctay'], a['kirmizi'], 4.5), ('/app CTA kenarı / zemin', a['kirmizi'], a['bg'], 3.0),
+          ('/app CTA kenarı / kart', a['kirmizi'], a['kart'], 3.0),
+          ('/app nokta #FF0033 / zemin', a['v'], a['bg'], 3.0), ('/app nokta / kart', a['v'], a['kart'], 3.0), ('/app nokta / kart2', a['v'], a['kart2'], 3.0),
+          ('/app kırmızı metin / zemin', a['km'], a['bg'], 4.5), ('/app kırmızı metin / kart', a['km'], a['kart'], 4.5), ('/app kırmızı metin / kart2', a['km'], a['kart2'], 4.5),
+          ('/app yeşil (canlı · ödül yolu) / kart', a['yesil'], a['kart'], 3.0), ('/app onay kapısı çizgisi / kart', a['kapi'], a['kart'], 3.0)]
+    return [('site',) + x for x in k] + [('app',) + x for x in ap]
+
+
 def aa():
     sat = []
-    for pid, pal in P.items():
+    for pid in SIRA:
+        pal = P[pid]
         for t in ('acik', 'koyu'):
             c = pal[t]
-            ciftler = [('metin / zemin (60)', c['ink'], c['z'], 4.5), ('soluk metin / zemin', c['soluk'], c['z'], 4.5),
-                       ('metin / kart (30)', c['ink'], c['kart'], 4.5), ('soluk metin / kart', c['soluk'], c['kart'], 4.5),
-                       ('metin / çip (30)', c['ink'], c['cip'], 4.5), ('ikincil hap yazısı / ikincil (30)', c['iky'], c['ik'], 4.5),
-                       ('ikincil metin / zemin', c['ikm'], c['z'], 4.5), ('CTA yazısı / CTA (10) · site', c['ctay'], c['cta'], 4.5),
-                       ('nokta (10) / zemin · işaret', c['v'], c['z'], 3.0)]
-            if 'app' in c: ciftler.append(('CTA yazısı / CTA · /app', c['app']['ctay'], c['app']['cta'], 4.5))
-            for ad, on, arka, esik in ciftler:
-                k = kontrast(on, arka); sat.append(dict(palet=pid, tema=t, cift=ad, on=on, arka=arka, oran=k, esik=esik, gecti=k >= esik))
+            if pid == 'ppb':
+                ciftler = _ciftler_ppb(t, c)
+            else:
+                ciftler = [('site',) + x for x in [
+                    ('metin / zemin (60)', c['ink'], c['z'], 4.5), ('soluk metin / zemin', c['soluk'], c['z'], 4.5),
+                    ('metin / kart (30)', c['ink'], c['kart'], 4.5), ('soluk metin / kart', c['soluk'], c['kart'], 4.5),
+                    ('metin / çip (30)', c['ink'], c['cip'], 4.5), ('ikincil hap yazısı / ikincil (30)', c['iky'], c['ik'], 4.5),
+                    ('ikincil metin / zemin', c['ikm'], c['z'], 4.5), ('CTA yazısı / CTA (10) · site', c['ctay'], c['cta'], 4.5),
+                    ('nokta (10) / zemin · işaret', c['v'], c['z'], 3.0), ('gönder oku / gönder yuvarlağı (ikon)', c['ctay'], c['cta'], 3.0)]]
+                ap = c.get('app', {})
+                ciftler.append(('app', '/app CTA yazısı / CTA · rakamlı rozet', ap.get('ctay', c['ctay']), ap.get('cta', c['cta']), 4.5))
+            for yuzey, ad, on, arka, esik in ciftler:
+                k = kontrast(on, arka); g = k >= esik
+                sat.append(dict(palet=pid, tema=t, yuzey=yuzey, cift=ad, on=on, arka=arka, oran=k, esik=esik, gecti=g,
+                                gerekce=None if g else GEREKCE.get((pid, t, ad))))
     return sat
 
 if __name__ == '__main__':

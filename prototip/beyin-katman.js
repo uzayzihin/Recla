@@ -50,7 +50,8 @@
   function duzZemin() { return kok.getAttribute("data-zemin") === "duz"; }
   function acikZemin() { if (!duzZemin()) return false; var t = kok.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
   function ink(a) { return "rgba(" + (acikZemin() ? "11,11,11" : "246,244,239") + "," + a + ")"; }
-  function boya() { var a = acikZemin(); YAZI = ink(.92); SOLUK = a ? "#6E6D68" : "#B9B6AC"; NOKTA = ink(a ? .34 : .24); }
+  // PPB (29 Eyl): "1 nokta = 1 kayıt" bilgi taşır → 3:1 · nokta alfası açık .34→.44 (2,26→3,03) · koyu .24→.36 (2,09→3,14) · soluk #6C6B66 [TÜRETİLDİ, yalnız AA]
+  function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? (pp ? "#6C6B66" : "#6E6D68") : "#B9B6AC"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24)); }
 
   // ── ortak veri ──
   var veri = null, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;

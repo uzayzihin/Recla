@@ -1,7 +1,8 @@
 /* Prototip şeridi · birleşik prototip (fiş 20260928-1655) + Recla Beyni etiketi (fiş 20260928-1825) · YALNIZ PROTOTİP
    Her sayfanın tepesinde: PROTOTİP · sürüm <sha> · <saat> · Gezin (her yere 2 tık) · palet · tema.
    PB v2 (fiş 20260928-2234): zemin anahtarı (düz ↔ kareli) + Görünüm paneli (yazı boyutu 3 durak · yazı · uzun satırları kaydır · zemin).
-   Kaynak: tools/kur/serit.src.js → kur_pb_v2.py veriyi gömer → /prototip/serit.js */
+   Tek prototip ADIM 2 (29 Eyl): palet seçicide PPB (varsayılan, kullanıcı 29 Eyl 04:17) · P0-P4 · Taban; yanında seçili paletin vurgu noktası (telefonda da görünür).
+   Kaynak: tools/kur/serit.src.js → kur_pb_v2.py / kur_ppb.py veriyi gömer → /prototip/serit.js */
 (function () {
   var V = __VERI__;
   if (window.__rcSerit) return; window.__rcSerit = 1;
@@ -9,16 +10,18 @@
 
   function norm(y) { y = (y || "/").replace(/\.html$/, "").replace(/\/index$/, ""); if (y.length > 1) y = y.replace(/\/$/, ""); return y || "/"; }
   function el(t, a, c) { var e = d.createElement(t); for (var k in a || {}) { if (k === "text") e.textContent = a[k]; else e.setAttribute(k, a[k]); } (c || []).forEach(function (x) { if (x) e.appendChild(x); }); return e; }
-  function oku() { try { return JSON.parse(localStorage.getItem("rc-proto") || "{}") || {}; } catch (e) { return {}; } }
+  // palet seçimi baş betiğiyle aynı kural (kur_birlesik.anahtar): rc-proto v2 · boşsa PPB · ?palet= (boş) = taban
+  function oku() { try { var x = JSON.parse(localStorage.getItem("rc-proto") || "{}") || {}; return x.v === 2 ? x : {}; } catch (e) { return {}; } }
   var q = new URLSearchParams(location.search), L = oku();
   var pal = (q.has("palet") ? q.get("palet") : L.palet || "").toLowerCase(), tem = (q.has("tema") ? q.get("tema") : L.tema || "").toLowerCase();
-  if (!/^p[0-4]$/.test(pal)) pal = ""; if (tem !== "acik" && tem !== "koyu") tem = "";
+  if (!pal) pal = q.has("palet") ? "taban" : "ppb"; if (!/^(ppb|p[0-4]|taban)$/.test(pal)) pal = "ppb";
+  tem = tem === "dark" ? "koyu" : tem === "light" ? "acik" : tem; if (tem !== "acik" && tem !== "koyu") tem = "";
 
   var css = [
     "#rc-serit{position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;box-sizing:border-box;width:100%;min-height:40px;padding:4px 12px;background:#111113;color:#F5F5F7;font:500 12.5px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;border-bottom:1px solid #2C2C2E}",
     "#rc-serit *{box-sizing:border-box;font:inherit;letter-spacing:0}",
     "#rc-serit .rc-e{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-    "#rc-serit .rc-e b{font-weight:700;background:#FF0033;color:#fff;border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:.04em}",
+    "#rc-serit .rc-e b{font-weight:700;background:#E0002E;color:#fff;border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:.04em}", // beyaz 11 px: #FF0033 3,96 → #E0002E 4,99
     "#rc-serit .rc-beyin{flex:none;font-weight:700;font-size:11px;letter-spacing:.04em;color:#0B0B0A;background:#34C759;border-radius:4px;padding:2px 6px;text-decoration:none}",
     "#rc-serit code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#fff}",
     "#rc-serit .rc-s{color:#A1A1A8}",
@@ -26,9 +29,13 @@
     "#rc-serit button,#rc-serit select{min-height:32px;border-radius:8px;border:1px solid #3A3A3C;background:#1C1C1E;color:#F5F5F7;padding:0 10px;cursor:pointer}",
     "#rc-serit button{font-weight:600;background:#F5F5F7;color:#111113;border-color:#F5F5F7}",
     "#rc-serit select{padding:0 6px;max-width:112px}",
+    // palet: seçili paletin vurgu noktası + seçici tek kutuda (telefonda da; yükseklik 32 px, şerit yüksekliği değişmez)
+    "#rc-serit .rc-pal{display:inline-flex;align-items:center;gap:0;min-height:32px;border-radius:8px;border:1px solid #3A3A3C;background:#1C1C1E;padding-left:8px}",
+    "#rc-serit .rc-pal i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--rc-pal-renk,#C85A3A);box-shadow:0 0 0 1px rgba(245,245,247,.55)}",
+    "#rc-serit .rc-pal select{border:0;background:transparent;padding-left:5px;min-height:30px;height:30px}", // kutu 32 px (kenar dahil): şerit yüksekliği yer tutucuyla aynı
     "#rc-serit :focus-visible,#rc-harita :focus-visible{outline:2px solid #FF0033;outline-offset:2px}",
     "#rc-serit .rc-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
-    "@media (max-width:520px){#rc-serit .rc-uzun{display:none}#rc-serit{padding:4px 10px;gap:6px}#rc-serit select{max-width:74px}#rc-serit .rc-d{gap:4px}#rc-serit button,#rc-serit select{padding:0 6px}#rc-serit select{max-width:70px}}",
+    "@media (max-width:520px){#rc-serit .rc-uzun{display:none}#rc-serit{padding:4px 10px;gap:6px}#rc-serit select{max-width:74px}#rc-serit .rc-d{gap:4px}#rc-serit button,#rc-serit select{padding:0 6px}#rc-serit select{max-width:70px}#rc-serit .rc-pal{padding-left:6px}#rc-serit .rc-pal select{max-width:62px;padding-left:4px}}",
     // Recla Beyni (fiş 20260928-1825): yükseklik genişlikten bağımsız iki değer (geniş 1 satır · dar 2 satır) → baş gözlemcisinin yer tutucusu (41/64 px) birebir tutar
     "@media (min-width:521px){#rc-serit{flex-wrap:nowrap}}", "@media (max-width:520px){#rc-serit .rc-e{flex:1 1 100%}}",
     "#rc-harita{position:fixed;inset:0;z-index:2147483600;overflow:auto;-webkit-overflow-scrolling:touch;background:#FFFFFF;color:#161618;font:15px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-align:left}",
@@ -96,10 +103,21 @@
     liste.forEach(function (x) { var o = el("option", {value: x[0], text: x[1]}); if (x[0] === deger) o.selected = true; s.appendChild(o); });
     s.addEventListener("change", function () {
       var u = new URL(location.href); u.searchParams.set("palet", d.getElementById("rc-palet").value); u.searchParams.set("tema", d.getElementById("rc-tema").value);
-      try { localStorage.setItem("rc-proto", JSON.stringify({palet: d.getElementById("rc-palet").value, tema: d.getElementById("rc-tema").value})); } catch (e) {}
+      try { localStorage.setItem("rc-proto", JSON.stringify({v: 2, palet: d.getElementById("rc-palet").value, tema: d.getElementById("rc-tema").value})); } catch (e) {}
       location.replace(u.toString());
     });
     return s;
+  }
+
+  // PPB = Recla Beyni × Claude iPhone (kullanıcı adı aynen) · Taban = palet yok (PB v2 site · /app P4 v2 kendi paleti)
+  var PALETLER = [["ppb", "PPB"], ["p0", "P0 mevcut"], ["p1", "P1 kurbağa"], ["p2", "P2 güven"], ["p3", "P3 enerji"], ["p4", "P4 #FF0033"], ["taban", "Taban"]];
+  // nokta = sayfanın o anki vurgu jetonu (site: başlık üçgeni rengi · /app: nokta rengi); tahmin değil, hesaplanan stil
+  function paletKutu(s) {
+    var k = el("label", {"class": "rc-pal", title: "Palet: PPB = Recla Beyni × Claude iPhone"}, [el("i", {"aria-hidden": "true"}), s]);
+    function renk() { var cs = getComputedStyle(kok), v = (cs.getPropertyValue(app ? "--vurgu" : "--pp-isaret") || "").trim(); k.style.setProperty("--rc-pal-renk", v || (app ? "#FF0033" : "#C85A3A")); }
+    renk(); addEventListener("load", renk);
+    try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renk); } catch (e) {}
+    return k;
   }
 
   function bag(ad, href, not) {
@@ -175,7 +193,7 @@
     var serit = el("div", {id: "rc-serit", role: "region", "aria-label": "Prototip şeridi"}, [
       el("span", {"class": "rc-e"}, [el("b", {text: "PROTOTİP"}), el("a", {"class": "rc-beyin", href: "/beyin", title: "Recla Beyni: tasarım dili her sayfada", text: "RECLA BEYNİ"}), pb ? el("a", {"class": "rc-beyin rc-pb", href: "/pb/karsilastirma", title: "PB v2: Claude iPhone zemini ve yazısı · karşılaştırma", text: "PB v2"}) : null, el("span", {"class": "rc-uzun rc-s", text: "sürüm"}), el("code", {text: V.surum.sha}), el("span", {"class": "rc-s", text: "· " + V.surum.saat})]),
       el("span", {"class": "rc-d"}, [dg, aa, zs,
-        secici("palet", "Palet", [["", "Palet: taban"], ["p0", "P0 mevcut"], ["p1", "P1 kurbağa"], ["p2", "P2 güven"], ["p3", "P3 enerji"], ["p4", "P4 #FF0033"]], pal),
+        paletKutu(secici("palet", "Palet", PALETLER, pal)),
         secici("tema", "Tema", [["", "Tema: cihaz"], ["acik", "Açık"], ["koyu", "Koyu"]], tem)])]);
     var yer = d.getElementById("rc-serit-yer"); // Recla Beyni baş gözlemcisinin yer tutucusu (ilk boyamadan önce): şerit onun yerine geçer, kayma 0
     if (yer) yer.parentNode.replaceChild(serit, yer); else d.body.insertBefore(serit, d.body.firstChild);

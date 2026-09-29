@@ -33,18 +33,24 @@ def baslik(s):
     return re.sub(r'\s*[·:|]\s*Recla\s*$', '', t)
 
 
-# ── palet anahtarı: ?palet=&tema= önce, yoksa bu tarayıcıda son seçim (rc-proto); ?palet= boş = taban ──
+# ── palet anahtarı: ?palet=&tema= önce, yoksa bu tarayıcıda son seçim (rc-proto v2) · değer yoksa PPB (kullanıcı 29 Eyl 04:17, S16) ──
+# Değerler: ppb (varsayılan) · p0..p4 · taban (palet yok = PB v2 site/P4 v2 /app aynen). ?palet= (boş) eski bağlantılarda taban demekti → taban.
+# rc-proto sürümlü ({v:2,…}): sürümsüz eski kayıt (ör. {palet:"p4"}) okunmaz, yoksa varsayılan PPB görünmezdi.
+# PPB cihaz temasını canlı izler (tema boşsa data-theme yazılmaz); P0-P4 kuralları data-theme ister (cihazdan bir kez okunur, eskisi gibi).
+# /pb karşılaştırma kopyasıdır (kural 2): orada PPB basılmaz (PB kendi paletiyle kalır); P0-P4 eskisi gibi.
 def anahtar(app):
     js = ('(function(){try{var q=new URLSearchParams(location.search),L={},d=document.documentElement;'
-          'try{L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}'
+          'try{L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};'
           'var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();'
-          'if(q.has("palet")||q.has("tema")){try{localStorage.setItem("rc-proto",JSON.stringify({palet:p,tema:t}))}catch(e){}}'
-          'var th=t==="koyu"||t==="dark"?"dark":t==="acik"||t==="light"?"light":"";'
-          'if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}'
+          'if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";'
+          'if(q.has("palet")||q.has("tema")){try{localStorage.setItem("rc-proto",JSON.stringify({v:2,palet:p,tema:t}))}catch(e){}}'
+          'var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\\/pb(\\/|$)/.test(location.pathname);'
+          'if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}'
+          'else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}'
           'else if(th){d.setAttribute("data-theme",th);}')
-    if app:
-        js += ('if(/^p[0-4]$/.test(p)){var h=location.hash.slice(1).split("-").filter(function(x){return x&&x!=="mevcut"&&x!=="ff"});'
-               'if(!h.length)h.push("a");h.push(p==="p0"?"mevcut":"ff");history.replaceState(null,"",location.pathname+location.search+"#"+h.join("-"));}')
+    if app:  # /app iç paleti: P0 → mevcut · P1-P4 ve PPB → ff (#FF0033) · taban → /app'in kendi varsayılanı
+        js += ('var pp=d.getAttribute("data-pp");if(pp){var h=location.hash.slice(1).split("-").filter(function(x){return x&&x!=="mevcut"&&x!=="ff"});'
+               'if(!h.length)h.push("a");h.push(pp==="p0"?"mevcut":"ff");history.replaceState(null,"",location.pathname+location.search+"#"+h.join("-"));}')
     return '<script>' + js + '}catch(e){}})();</script>'
 
 
