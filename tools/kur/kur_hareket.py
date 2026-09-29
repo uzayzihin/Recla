@@ -796,6 +796,255 @@ def js_ajan():
 # ——— /robots/hareket ———————————————————————————————————————————————————————————————————————————————
 # E2 (öz-denetim 1. tur, 24 Eyl 22:0x): ≤160 karakter, güven cümlesi BAŞTA; eski 217 karakterlik açıklama arama sonucunda
 # tam "müşteri adı ve dosya yolu basılmaz" cümlesinde kesiliyordu. Kimlik eşiği TBhS34km "description 150–160 karakter".
+# ——— HER HAREKET (fiş 20260928-1856 · kullanıcı 28 Eyl 18:5x "/robots sayfasi log everything - every action auditable ever
+# movement") · YALNIZ PROTOTİP ——————————————————————————————————————————————————————————————————————————————————————————
+# 30 satır tavanı yerine GÜNLÜK SAYFA: veri robots/hareket/gun/<YYYYMMDD>.json + gunler.json (hareket.py --gun-yayin basar; aynı
+# köken, durağan dosya: veritabanı ve CSP değişmez). Basımda son gün okunur; ilk HH_SAYFA satır HTML'de (JS kapalıyken de görünür),
+# kalanını betik sayfalar. Süzgeç: gün · sınıf (H1-H26) · kaynak · robot · tür · onay · serbest arama; durum adrese yazılır (#hh=…),
+# bağlantı paylaşılınca aynı süzgeç açılır. ÖLÇÜM KAPISI: başlıktaki "bugün N" = paketteki satır sayısı = kaynak toplamı ve defter
+# kaynağı = eylem defterinin satır sayısı (hareket.gun_kapisi paket yazılırken de ölçer; burada sayfa basılırken yeniden).
+import hareket_sinif as HS
+HH_SAYFA = 50
+HH_KOK = pathlib.Path(os.environ.get("RECLA_HH_KOK", str(KUR.parent.parent / "robots" / "hareket")))
+HH_KAYNAK_RENK = {"defter": "var(--vurgu)", "oturum": "var(--soluk)", "hukum": "var(--iyi)", "prototip": "var(--bekle, #8A5A00)",
+                  "git": "var(--murekkep)", "akis": "var(--vurgu-metin)"}
+HH_SONUC = {"gecti": ("geçti", "s-iyi"), "basarili": ("başarılı", "s-iyi"), "sapti": ("saptı", "s-kotu"), "hata": ("hata", "s-kotu"),
+            "eksik": ("eksik", "s-orta"), "sinama": ("sınama", "s-orta"), "acildi": ("açıldı", "s-notr"), "sustu": ("sustu", "s-notr"),
+            "islendi": ("işlendi", "s-notr"), "kayit": ("kayıt", "s-notr")}
+
+
+def hh_oku(kok=None):
+    """gunler.json + en yeni günün paketi. Yoksa (None, None): bölüm "ölçülemedi" yazar, sayı uydurmaz."""
+    kok = pathlib.Path(kok or HH_KOK)
+    try:
+        idx = json.loads((kok / "gunler.json").read_text(encoding="utf-8"))
+        g = idx["gunler"][0]["gun"]
+        p = json.loads((kok / "gun" / (g.replace("-", "") + ".json")).read_text(encoding="utf-8"))
+    except (OSError, ValueError, KeyError, IndexError):
+        return None, None
+    H.gun_kapisi(p)
+    if p["toplam"] != idx["gunler"][0]["toplam"]:
+        raise HareketSayfaDurdu("her hareket: gunler.json toplamı %s ↔ gün paketi %s" % (idx["gunler"][0]["toplam"], p["toplam"]))
+    return idx, p
+
+
+def _hh_gun_ad(g):
+    y, a, d = g.split("-")
+    return "%d %s %s" % (int(d), AY[int(a)], y), "%s %d, %s" % (AY_EN[int(a)], int(d), y)
+
+
+def hh_satir_html(s):
+    esc = lambda x: html.escape(x, quote=True)
+    ic = []
+    if s["h"] is None:
+        ic.append('<span class="hh-gizli">ayrıntı gizli</span>')
+    elif s["h"]:
+        ic.append(esc(s["h"]))
+    if s["o"] is None:
+        ic.append('<span class="hh-o"><span class="hh-gizli">sonuç gizli</span></span>')
+    elif s["o"]:
+        ic.append('<span class="hh-o">' + esc(s["o"]) + "</span>")
+    etiket = ""
+    if s["sn"] in HH_SONUC:
+        tr, sin = HH_SONUC[s["sn"]]
+        etiket = '<span class="hk-sonuc %s">%s</span>' % (sin, tr)
+    ust = ('<span class="hh-k" style="--hh-r:%s">%s</span> <span class="hh-s" title="%s">%s</span> <span class="hk-r">%s</span> · %s%s%s%s'
+           % (HH_KAYNAK_RENK[s["k"]], esc(H.GUN_KAYNAK_AD[s["k"]][0]), esc(HS.SINIF_AD[s["s"]][0]) if s["s"] in HS.SINIF_AD else "sınıfsız",
+              esc(s["s"]), esc(s["r"]), esc(s["t"]), (" · PR #%d" % s["pr"]) if s["pr"] else "",
+              ' · <span class="hh-onay">kullanıcı onayı var</span>' if s["on"] == "var" else "", " · kanıt kayıtlı" if s["kv"] else ""))
+    return ('<li class="hk-s hh-s-satir" lang="tr"><time>%s</time><span class="hk-is">%s%s</span>%s</li>'
+            % (esc(s["z"]), ust, ("<br>" + " ".join(ic)) if ic else "", etiket))
+
+
+def hh_saat(p):
+    """Saat başına hareket (0-23): Recla Beyni dilinde gerçek akışın ışığı · veri neyse o, dolgu yok."""
+    say = [0] * 24
+    for s in p["satirlar"]:
+        say[int(s["z"][:2])] += 1
+    ust = max(say) or 1
+    return ('<div class="hh-saat" role="img" aria-label="Saat başına hareket: %s">' % ", ".join("%02d: %d" % (i, n) for i, n in enumerate(say) if n)
+            + "".join('<i style="--h:%.3f" title="%02d:00 · %d hareket"></i>' % (n / ust, i, n) for i, n in enumerate(say))
+            + '</div><div class="hh-saat-eksen" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>')
+
+
+def her_hareket_html(m, k, idx=None, p=None):
+    S = m.s
+    esc = lambda x: html.escape(str(x), quote=True)
+    if p is None:
+        return ('<section class="bolum hh" id="her-hareket"><h2 class="hk-baslik">' + S("Her hareket", "Every action") + "</h2>"
+                + '<p class="duz">' + S("Günlük hareket dosyası ölçülemedi ████; sayı uydurulmadı.", "The daily action file could not be measured ████; no number was made up.")
+                + "</p></section>")
+    gtr, gen = _hh_gun_ad(p["gun"])
+    ky = p["kaynak"]
+    dag = " · ".join("%s %s" % (("████" if ky[x] is None else ky[x]), H.GUN_KAYNAK_AD[x][0]) for x in H.GUN_KAYNAK)
+    dag_en = " · ".join("%s %s" % (("████" if ky[x] is None else ky[x]), H.GUN_KAYNAK_AD[x][1]) for x in H.GUN_KAYNAK)
+    gz = p["gizlilik"]["sebep"]
+    gizli_n = sum(v for a, v in gz.items() if a != "maske")
+    secenek = lambda deger, ad: '<option value="%s">%s</option>' % (esc(deger), esc(ad))
+    gunler = "".join('<option value="%s"%s>%s · %d</option>' % (esc(g["gun"]), " selected" if g["gun"] == p["gun"] else "", esc(_hh_gun_ad(g["gun"])[0]), g["toplam"])
+                     for g in idx["gunler"])
+    siniflar = sorted({s["s"] for s in p["satirlar"]}, key=lambda x: (x == "—", int(x[1:]) if x != "—" else 0))
+    robotlar = sorted({s["r"] for s in p["satirlar"]})
+    turler = sorted({s["t"] for s in p["satirlar"]})
+    ilk = p["satirlar"][:HH_SAYFA]
+    sayfa_n = max(1, -(-p["toplam"] // HH_SAYFA))
+    return (
+        '<section class="bolum hh" id="her-hareket" data-hh data-hh-gun="%s" data-hh-n="%d" data-hh-sayfa-n="%d">' % (esc(p["gun"]), p["toplam"], HH_SAYFA)
+        + '<h2 class="hk-baslik">' + S("Her hareket · <span data-hh-gun-ad>%s</span> · <b data-hh-toplam>%d</b> kayıt" % (gtr, p["toplam"]),
+                                       "Every action · <span data-hh-gun-ad>%s</span> · <b data-hh-toplam>%d</b> records" % (gen, p["toplam"])) + "</h2>"
+        + '<p class="duz">' + S(
+            "Yalnız sonuç değil, her hareket: şefin eylem defterindeki her satır (çip, karar, ölçüm, gelen ve giden mesaj), her oturumun açılışı ve susuşu, her denetçi hükmü, prototip dallarına her işleme, ana sürüme her birleşme ve her otomasyon akışı çalışması. Her satırın hareket sınıfı (H1-H26), yapanı, türü ve kullanıcı onayı olup olmadığı yazılır.",
+            "Not only results, every action: each line of the chief's action ledger (chips, decisions, measurements, messages in and out), every work run opening and going quiet, every auditor verdict, every commit to a prototype branch, every merge to main and every automation flow run. Each row shows its action class (H1-H26), who did it, its type and whether the user approved it.")
+        + " " + k("a0GjG6td", "IcFneFCE") + "</p>"
+        + '<p class="hk-alt" data-hh-dagilim>' + S(dag, dag_en) + "</p>"
+        + '<p class="hk-alt" data-hh-olcum>' + S(
+            "Ölçüm: eylem defterinde bu gün <b>%d</b> satır, bu listede defterden <b>%d</b> hareket (fark %d). Toplam %d = kaynakların toplamı. Basım %s."
+            % (p["olcum"]["defter_satiri"], ky["defter"], ky["defter"] - p["olcum"]["defter_satiri"], p["toplam"], p["basim"][11:16]),
+            "Measured: the action ledger has <b>%d</b> lines for this day, this list has <b>%d</b> actions from it (difference %d). Total %d = sum of the sources. Printed %s."
+            % (p["olcum"]["defter_satiri"], ky["defter"], ky["defter"] - p["olcum"]["defter_satiri"], p["toplam"], p["basim"][11:16])) + "</p>"
+        + hh_saat(p)
+        + '<form class="hh-suz" data-hh-suz role="search" onsubmit="return false">'
+        + '<label>' + S("Gün", "Day") + ' <select data-hh-alan="gun">' + gunler + "</select></label>"
+        + '<label>' + S("Sınıf", "Class") + ' <select data-hh-alan="s"><option value="">' + S("hepsi", "all") + "</option>"
+        + "".join(secenek(x, "%s · %s" % (x, HS.SINIF_AD[x][0]) if x in HS.SINIF_AD else "sınıfsız") for x in siniflar) + "</select></label>"
+        + '<label>' + S("Kaynak", "Source") + ' <select data-hh-alan="k"><option value="">' + S("hepsi", "all") + "</option>"
+        + "".join(secenek(x, H.GUN_KAYNAK_AD[x][0]) for x in H.GUN_KAYNAK) + "</select></label>"
+        + '<label>' + S("Yapan", "Actor") + ' <select data-hh-alan="r"><option value="">' + S("hepsi", "all") + "</option>"
+        + "".join(secenek(x, x) for x in robotlar) + "</select></label>"
+        + '<label>' + S("Tür", "Type") + ' <select data-hh-alan="t"><option value="">' + S("hepsi", "all") + "</option>"
+        + "".join(secenek(x, x) for x in turler) + "</select></label>"
+        + '<label>' + S("Onay", "Approval") + ' <select data-hh-alan="on"><option value="">' + S("hepsi", "all") + "</option>"
+        + secenek("var", "kullanıcı onayı var") + secenek("yok", "kullanıcı onayı yok") + "</select></label>"
+        + '<label class="hh-ara">' + S("Ara", "Search") + ' <input type="search" data-hh-alan="q" autocomplete="off" spellcheck="false"></label>'
+        + "</form>"
+        + '<p class="hk-alt" data-hh-durum aria-live="polite">' + S("İlk %d satır gösteriliyor · %d sayfa" % (len(ilk), sayfa_n),
+                                                                     "Showing the first %d rows · %d pages" % (len(ilk), sayfa_n)) + "</p>"
+        + '<ol class="hk-liste hh-liste" data-hh-liste>' + "".join(hh_satir_html(s) for s in ilk) + "</ol>"
+        + '<nav class="hh-sayfa" data-hh-sayfa aria-label="' + S("Sayfalar", "Pages") + '"><a href="/robots/hareket/gun/%s.json">' % esc(p["gun"].replace("-", ""))
+        + S("bu günün bütün satırları (dosya)", "all rows of this day (file)") + "</a></nav>"
+        + '<p class="hk-alt">' + S(
+            "Gizlilik: sır, e-posta, telefon, kişi adı ya da müşteri adı geçen alan bütünüyle gizlenir (bugün %d alan); dosya yolu, dal ve sürüm kimliği, adres, araç adı, fiyat ve olası özel ad yalnız o parçada [gizli] olur (bugün %d alan). Kullanıcının sözü yayınlanmaz: yalnız onayın var olup olmadığı yazılır."
+            % (gizli_n, gz.get("maske", 0)),
+            "Privacy: a field naming a key or password, an email, a phone number, a person or a client is hidden entirely (%d fields today); file paths, branch and version ids, addresses, tool names, prices and possible proper names become [gizli] only in that part (%d fields today). The user's words are not published: only whether approval exists is shown."
+            % (gizli_n, gz.get("maske", 0))) + " " + k("XJUqWH34") + "</p>"
+        + "</section>")
+
+
+def hh_kisayol(m, hh=None):
+    """Sayfanın başında tek satır: bugünkü her hareketin sayısı ve bölüme atlama (sayı gün paketinden, uydurma yok)."""
+    _, p = hh_oku() if hh is None else hh
+    if p is None:
+        return ""
+    gtr, gen = _hh_gun_ad(p["gun"])
+    return ('<p class="hh-kisa"><a href="#her-hareket">' + m.s("Her hareket · %s · %d kayıt (eylem defteri %d satır) ↓" % (gtr, p["toplam"], p["kaynak"]["defter"]),
+                                                              "Every action · %s · %d records (action ledger %d lines) ↓" % (gen, p["toplam"], p["kaynak"]["defter"]))
+            + "</a></p>")
+
+
+HH_CSS = """
+.hh-kisa{margin-top:12px;font-size:15px}.hh-kisa a{font-weight:600;color:var(--vurgu-metin);text-underline-offset:3px}
+.hh{margin-top:26px}
+.hh .hk-baslik b{font-variant-numeric:tabular-nums}
+.hh-saat{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:56px;margin-top:14px;padding:8px 10px 0;background:var(--kart);border-radius:14px 14px 0 0;box-shadow:var(--golge)}
+.hh-saat i{display:block;height:calc(4px + var(--h) * 44px);border-radius:3px 3px 1px 1px;background:var(--vurgu);opacity:calc(.28 + var(--h) * .72)}
+.hh-saat-eksen{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--soluk);padding:4px 10px 6px;background:var(--kart);border-radius:0 0 14px 14px;box-shadow:var(--golge)}
+.hh-suz{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:16px}
+.hh-suz label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--soluk);min-width:0;flex:1 1 130px}
+.hh-suz select,.hh-suz input{font:inherit;font-size:14px;color:var(--murekkep);background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:8px 10px;min-height:44px;min-width:0;width:100%;box-sizing:border-box}
+.hh-suz .hh-ara{flex:2 1 220px}
+.hh-liste{margin-top:10px}
+.hh-k{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--soluk)}
+.hh-k::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hh-r)}
+.hh-s{font-family:var(--mono);font-size:12px;border:1px solid var(--cizgi);border-radius:6px;padding:0 5px}
+.hh-o{color:var(--soluk)}
+.hh-gizli{font-style:italic;color:var(--soluk)}
+.hh-onay{color:var(--iyi);font-weight:600}
+.hh-sayfa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px}
+.hh-sayfa button{font:inherit;min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);cursor:pointer}
+.hh-sayfa button[disabled]{opacity:.45;cursor:default}
+.hh-sayfa a{color:var(--soluk);text-underline-offset:2px}
+"""
+
+JS_HH = r"""
+(function(){
+  var kok=document.querySelector("[data-hh]"); if(!kok||!window.fetch) return;
+  var N=parseInt(kok.getAttribute("data-hh-sayfa-n"),10)||50, liste=kok.querySelector("[data-hh-liste]"), durum=kok.querySelector("[data-hh-durum]"),
+      nav=kok.querySelector("[data-hh-sayfa]"), suz=kok.querySelector("[data-hh-suz]"), toplamEl=kok.querySelector("[data-hh-toplam]");
+  var KAD={defter:"eylem defteri",oturum:"oturum",hukum:"denetçi hükmü",prototip:"prototip dalı",git:"ana sürüm",akis:"otomasyon akışı"};
+  var KR={defter:"var(--vurgu)",oturum:"var(--soluk)",hukum:"var(--iyi)",prototip:"var(--bekle, #8A5A00)",git:"var(--murekkep)",akis:"var(--vurgu-metin)"};
+  var SN={gecti:["geçti","s-iyi"],basarili:["başarılı","s-iyi"],sapti:["saptı","s-kotu"],hata:["hata","s-kotu"],eksik:["eksik","s-orta"],sinama:["sınama","s-orta"],acildi:["açıldı","s-notr"],sustu:["sustu","s-notr"],islendi:["işlendi","s-notr"],kayit:["kayıt","s-notr"]};
+  var AY=["","Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  var veri=null, gun=kok.getAttribute("data-hh-gun"), sayfa=1, onbellek={};
+  function e(s){ return String(s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function katla(s){ return String(s||"").replace(/İ/g,"i").replace(/I/g,"i").replace(/ı/g,"i").toLowerCase().replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ç/g,"c").replace(/ö/g,"o").replace(/ü/g,"u").replace(/â/g,"a").replace(/î/g,"i").replace(/û/g,"u"); }
+  function alan(a){ return suz.querySelector('[data-hh-alan="'+a+'"]'); }
+  function satir(s){
+    var ic=[];
+    if(s.h===null) ic.push('<span class="hh-gizli">ayrıntı gizli</span>'); else if(s.h) ic.push(e(s.h));
+    if(s.o===null) ic.push('<span class="hh-o"><span class="hh-gizli">sonuç gizli</span></span>'); else if(s.o) ic.push('<span class="hh-o">'+e(s.o)+'</span>');
+    var et=SN[s.sn]?'<span class="hk-sonuc '+SN[s.sn][1]+'">'+SN[s.sn][0]+'</span>':"";
+    return '<li class="hk-s hh-s-satir" lang="tr"><time>'+e(s.z)+'</time><span class="hk-is"><span class="hh-k" style="--hh-r:'+KR[s.k]+'">'+e(KAD[s.k]||s.k)+'</span> <span class="hh-s">'+e(s.s)+'</span> <span class="hk-r">'+e(s.r)+'</span> · '+e(s.t)
+      +(s.pr?" · PR #"+e(s.pr):"")+(s.on==="var"?' · <span class="hh-onay">kullanıcı onayı var</span>':"")+(s.kv?" · kanıt kayıtlı":"")+(ic.length?"<br>"+ic.join(" "):"")+'</span>'+et+'</li>';
+  }
+  function suzulmus(){
+    var f={s:alan("s").value,k:alan("k").value,r:alan("r").value,t:alan("t").value,on:alan("on").value}, q=katla(alan("q").value.trim());
+    return veri.satirlar.filter(function(s){
+      for(var a in f){ if(f[a]&&String(s[a])!==f[a]) return false; }
+      if(q){ var m=katla([s.z,s.s,s.r,s.t,s.h||"",s.o||"",KAD[s.k]||"",s.pr?"#"+s.pr:""].join(" ")); if(m.indexOf(q)<0) return false; }
+      return true;
+    });
+  }
+  function adres(){
+    var p=["g="+gun]; ["s","k","r","t","on","q"].forEach(function(a){ var v=alan(a).value; if(v) p.push(a+"="+encodeURIComponent(v)); });
+    if(sayfa>1) p.push("p="+sayfa);
+    try{ history.replaceState(null,"","#hh:"+p.join("&")); son=location.hash; }catch(x){}
+  }
+  function secenekler(a,degerler,ad){
+    var el=alan(a), eski=el.value, h='<option value="">hepsi</option>';
+    degerler.forEach(function(v){ h+='<option value="'+e(v)+'">'+e(ad?ad(v):v)+'</option>'; });
+    el.innerHTML=h; if(degerler.indexOf(eski)>=0) el.value=eski;
+  }
+  function ciz(){
+    var l=suzulmus(), n=Math.max(1,Math.ceil(l.length/N)); if(sayfa>n) sayfa=n;
+    liste.innerHTML=l.slice((sayfa-1)*N,sayfa*N).map(satir).join("")||'<li class="hk-s"><span class="hk-is">Bu süzgeçte hareket yok.</span></li>';
+    durum.textContent=l.length+" / "+veri.toplam+" hareket · sayfa "+sayfa+" / "+n;
+    toplamEl.textContent=String(veri.toplam);
+    var ga=kok.querySelector("[data-hh-gun-ad]"), gp=gun.split("-"); if(ga) ga.textContent=parseInt(gp[2],10)+" "+AY[parseInt(gp[1],10)]+" "+gp[0];
+    nav.innerHTML='<button type="button" data-y="-1"'+(sayfa<=1?" disabled":"")+'>‹ önceki</button><span>'+sayfa+" / "+n+'</span><button type="button" data-y="1"'+(sayfa>=n?" disabled":"")+'>sonraki ›</button> <a href="/robots/hareket/gun/'+gun.replace(/-/g,"")+'.json">bu günün bütün satırları (dosya)</a>';
+    adres();
+  }
+  function yukle(g,sonra){
+    if(onbellek[g]){ veri=onbellek[g]; gun=g; sonra&&sonra(); ciz(); return; }
+    durum.textContent="yükleniyor…";
+    var URL="/robots/hareket/gun/"+g.replace(/-/g,"")+".json";   /* aynı köken, durağan dosya */
+    fetch(URL,{cache:"no-cache"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+      if(!d||!d.satirlar||d.toplam!==d.satirlar.length) throw 0;
+      onbellek[g]=d; veri=d; gun=g;
+      secenekler("r",Array.from(new Set(d.satirlar.map(function(s){return s.r;}))).sort());
+      secenekler("t",Array.from(new Set(d.satirlar.map(function(s){return s.t;}))).sort());
+      sonra&&sonra(); ciz();
+    }).catch(function(){ durum.textContent="Bu günün dosyası okunamadı; basılı ilk satırlar duruyor."; });
+  }
+  suz.addEventListener("change",function(ev){ if(ev.target===alan("gun")){ sayfa=1; yukle(alan("gun").value); } else { sayfa=1; if(veri) ciz(); } });
+  var bekle; alan("q").addEventListener("input",function(){ clearTimeout(bekle); bekle=setTimeout(function(){ sayfa=1; if(veri) ciz(); },160); });
+  nav.addEventListener("click",function(ev){ var b=ev.target.closest("button[data-y]"); if(!b||b.disabled) return; sayfa+=parseInt(b.getAttribute("data-y"),10); ciz(); kok.scrollIntoView({block:"start"}); });
+  var son="";
+  function adresten(){
+    var h=(location.hash.match(/^#hh:(.*)$/)||[])[1], ilk={};
+    if(location.hash===son) return; son=location.hash;
+    if(h) h.split("&").forEach(function(x){ var i=x.indexOf("="); if(i>0) ilk[x.slice(0,i)]=decodeURIComponent(x.slice(i+1)); });
+    var g0=/^\d{4}-\d\d-\d\d$/.test(ilk.g||"")?ilk.g:kok.getAttribute("data-hh-gun");
+    if(!alan("gun").querySelector('option[value="'+g0+'"]')) g0=kok.getAttribute("data-hh-gun");
+    alan("gun").value=g0;
+    yukle(g0,function(){ ["s","k","r","t","on","q"].forEach(function(a){ alan(a).value=ilk[a]!=null?ilk[a]:""; }); sayfa=parseInt(ilk.p,10)||1; });
+    if(h) setTimeout(function(){ kok.scrollIntoView({block:"start"}); },60);
+  }
+  window.addEventListener("hashchange",adresten);
+  adresten();
+})();
+"""
+
+
 GUVEN_CUMLESI = "Müşteri adı ve dosya yolu basılmaz."
 HAREKET_DESC = (GUVEN_CUMLESI + " Recla robotları ve otomasyon akışlarının her işi günlere göre, "
                 "en yenisi üstte: saat, robot, tür, sonuç; geçmeyen de var.")
@@ -812,7 +1061,7 @@ def meta_kapisi(title, desc):
     return True
 
 
-def sayfa(v, sinif=_SINIF_CANLI):
+def sayfa(v, sinif=_SINIF_CANLI, hh=None):
     import kur_ortak as O
     from kur_ortak import Metin, k, ust, dil_ui, JS_ISARET, ld, meta, kafa, kuyruk
     m = Metin()
@@ -862,9 +1111,10 @@ def sayfa(v, sinif=_SINIF_CANLI):
              + '<p class="duz">' + S(
                  "Recla'yı inşa eden robotların ve Recla'da çalışan otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre. Ne yapıldığı ve neyin takıldığı aynı listede: geçmeyen denetim, yarım kalan görev ve hata veren akış ayıklanmadan yazılır.",
                  "Everything done by the robots building Recla and the automation flows running on it, newest first, by day. What was done and what got stuck sit in the same list: failed audits, unfinished tasks and flows that errored are written down without filtering.")
-             + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + baslik_html(m, v, k) + konusma_html(m, v, k)
+             + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + hh_kisayol(m, hh) + baslik_html(m, v, k) + konusma_html(m, v, k)
              + durum_html(m, v, k) + sayac_html(m, v, k, robots=False)
              + sinif_html(m, k, sinif_oku() if sinif is _SINIF_CANLI else sinif) + dokum + ajan_bolumu(m, k)
+             + her_hareket_html(m, k, *(hh_oku() if hh is None else hh))
              + '<div class="hk-gunler" data-hk-gunler>' + gun_html + "</div>"
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu liste neyi kanıtlar, neyi kanıtlamaz", "What this list proves and what it does not") + "</h2>"
              + '<p class="duz">' + S(
@@ -894,10 +1144,10 @@ def sayfa(v, sinif=_SINIF_CANLI):
               ".iz a{color:var(--soluk);text-underline-offset:2px}.iz [aria-current]{color:var(--murekkep);font-weight:600}"
               ".hk h1{margin-bottom:12px}.log-not .duz + .duz{margin-top:10px}")
     # 0083: ajan bölümünün betiği AYRI <script> bloğunda (biri düşerse öteki çalışır); CSS'i yalnız bu sayfada (robots.html değişmez).
-    doc = (meta(url, "index,follow", esc(title), esc(desc), esc(title)) + kafa(esc(title), esc(desc), CSS + iz_css + AJAN_CSS)
+    doc = (meta(url, "index,follow", esc(title), esc(desc), esc(title)) + kafa(esc(title), esc(desc), CSS + iz_css + AJAN_CSS + HH_CSS)
            + ld(sayfa=sayfa_dugumu, ekstra=[iz_ld]) + "</head><body>" + JS_ISARET + dil_ui()
            + '<main class="sayfa">' + ust(m) + iz + govde + "</main>"
-           + kuyruk(m, js(tam=True) + "\n</script>\n<script>\n" + js_ajan().strip("\n"), canli=False, kutu=False) + "</body></html>")
+           + kuyruk(m, js(tam=True) + "\n</script>\n<script>\n" + js_ajan().strip("\n") + "\n</script>\n<script>\n" + JS_HH.strip("\n"), canli=False, kutu=False) + "</body></html>")
     yer = "robots/hareket/index.html"
     doc, _ = O.sayfa_ayikla(doc, yer)
     O.css_kapisi(doc, yer); O.hareket_kapisi(doc, yer); O.cip_kapisi(doc, yer); O.kunye_kapisi(doc, yer); O.terim_kapisi(doc, yer)
