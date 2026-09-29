@@ -26,7 +26,19 @@
 -- DEĞİŞİKLİK (EKLE-YALNIZ; tablo, sütun, satır silinmez; mevcut işlev gövdesi değişmez):
 --   1 · app_komut_izi(): chat_messages INSERT → log_event 'app.komut' (user) · 'app.cevap' (assistant) · 'app.arac_sonucu' (tool).
 --       İÇERİK KOPYALANMAZ: yalnız oturum kimliği, karakter sayısı, araç çağrısı sayısı. Oturum silinse de iz kalır.
---   2 · app_oturum_silme_izi(): chat_sessions DELETE → 'app.oturum_silindi' (silinen mesaj sayısı). Silme de harekettir.
+--       AKTÖR YAZANDAN türetilir, role alanından değil: Recla'nın sunucusu (claude-proxy) service_role ile yazar (auth.uid() boş).
+--       Kullanıcı oturumuyla (JWT) doğrudan yazılan mesaj (0002:24 politikası sahibin role='assistant' yazmasına izin veriyor)
+--       'app.elle_mesaj' olur, aktör 'owner': sahibin elle eklediği satır izde "Recla cevap yazdı" diye GÖRÜNMEZ (denetçi R8).
+--   1b · app_yazim_izi(): kullanıcı oturumuyla (JWT) yapılan HER doğrudan tablo yazımı → 'app.yazim' {tablo, islem, alan}.
+--       Tablolar /app'in yazdığı yerlerin hepsi (app/index.html'den sayılır, test/app-kaynak-izi.test.mjs eşler): owners ·
+--       owner_compliance (uyum_kaydet rpc'si buraya yazar; rpc gövdesi depoda yok, ████) · channels · leads · messages ·
+--       batch_leads · offers · batches · upgrade_requests · chat_sessions (ekle/değiştir; silme §2'de) · chat_messages
+--       (değiştir/sil; ekleme §1'de). DEĞER KOPYALANMAZ: yalnız tablo adı, işlem, değişen SÜTUN ADLARI. Tek mesaj silme ve
+--       düzenleme artık iz bırakır (denetçi R9). Başka tetiğin yaptığı yazım (pg_trigger_depth() > 1) ve FK kaskadı (ebeveyn
+--       satırı artık yok: "on delete cascade" silmesi, "on delete set null" boşaltması) ayrıca yazılmaz: asıl hareket zaten izde. Recla'nın sunucu yazımları (service_role: n8n, claude-proxy) bu tetikte YOK; onların
+--       izi §1 (sohbet), §3 (iş durumu) ve n8n'in kendi events kayıtları. Kalan sunucu yazımları ████ sayılmadı.
+--   2 · app_oturum_silme_izi(): chat_sessions DELETE → 'app.oturum_silindi' (silinen mesaj sayısı: YALNIZ oturum sahibinin
+--       satırları; başka kiracının aynı oturum kimliğine yazdığı satır sayılmaz, denetçi R5). Silme de harekettir.
 --       Sahip silinirken (owners → chat_sessions kaskadı) iz yazılmaz: sahip satırı yoktur, KVKK imhası durmaz (0053 §3).
 --   3 · is_durum_izi(): batches INSERT / status değişimi → 'is.durum' (eski · yeni: batch_status kümesi, serbest metin yok).
 --   4 · events → supabase_realtime, SÜTUN LİSTESİYLE (id · owner_id · type · actor · severity · created_at): payload yayına girmez.
@@ -34,6 +46,8 @@
 --   5 · Yetki temizliği: anon events'e hiç dokunmaz; authenticated yalnız SELECT (TRUNCATE · TRIGGER · REFERENCES geri alınır).
 --   6 · kaynak_izi_oku(p_once, p_n): SECURITY INVOKER (RLS uygulanır) + açık kiracı süzgeci. payload DÖNMEZ (n8n olaylarında
 --       e-posta/telefon olabilir); yalnız id · zaman · tür · aktör · ciddiyet · atlanan kontrol sayısı · ref + son_hareket + simdi.
+--       Kapalı kümeli üç türün kapalı alanları ayrıca döner: app.yazim → tablo · islem · alan (sütun adları) · is.durum → eski ·
+--       yeni (batch_status) · app.elle_mesaj → rol (chat_role). Serbest metin yok.
 --   7 · app_robot_eslesme + app_robot_hareket_oku(n): Recla robot defteri yalnız EŞLENMİŞ hesapta görünür (sözleşme §4 KARAR-f).
 --       Sözleşme "robot_hareket_musteri.owner_id" diyordu; o tablonun kod CHECK'i 'recla'yı dışlıyor (0083:159), bu yüzden
 --       eşleme ayrı tabloda. Satır YAZILMAZ: hangi hesabın eşleneceği şef kararı (owners kimliği ████). Eşleme yoksa okuyucu
@@ -41,12 +55,13 @@
 --       (zaman · robot · tur · sonuc · etiket · tr · kanit_yolu + son_yazim · kosan); ozet, pr, sahip, musteri_adlari ÇIKMAZ.
 --
 -- NASIL DOĞRULANIR
---   yerel: node --test test/app-kaynak-izi.test.mjs (PG16: shim + 0001…0088 + bu dosya; T1-T20 + kırmızı mutasyonlar)
+--   yerel: node --test test/app-kaynak-izi.test.mjs (PG16: shim + 0001…0088 + bu dosya; T01-T30 + kırmızı mutasyonlar)
 --   canlı (uygulandıktan sonra, salt okuma):
 --     select pubname, tablename, attnames from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'events';
 --     select grantee, privilege_type from information_schema.role_table_grants where table_name = 'events'
 --       and grantee in ('anon','authenticated');                                  → yalnız authenticated · SELECT
 --     select count(*) from events where type like 'app.%';                         → /app'te bir komut yazınca artar
+--     select type, payload->>'tablo', count(*) from events where type = 'app.yazim' group by 1, 2;  → /app'te bir kayıt değişince artar
 --
 -- ROLLBACK (sıra önemli; yazılmış events satırları KALIR, ekle-yalnız)
 --   drop function if exists app_robot_hareket_oku(integer); drop table if exists app_robot_eslesme;
@@ -54,6 +69,10 @@
 --   drop trigger if exists is_durum_izi_trg on batches;              drop function if exists is_durum_izi();
 --   drop trigger if exists app_oturum_silme_izi_trg on chat_sessions; drop function if exists app_oturum_silme_izi();
 --   drop trigger if exists app_komut_izi_trg on chat_messages;        drop function if exists app_komut_izi();
+--   do $$ declare t text; begin foreach t in array array['owners','owner_compliance','channels','leads','messages','batch_leads',
+--     'offers','batches','upgrade_requests','chat_sessions','chat_messages'] loop
+--     execute format('drop trigger if exists app_yazim_izi_trg on %I', t); end loop; end $$;
+--   drop function if exists app_yazim_izi();
 --   alter publication supabase_realtime drop table public.events;      -- yalnız bu göç eklediyse
 -- ============================================================================
 
@@ -66,6 +85,15 @@ security definer
 set search_path = public, pg_catalog
 as $$
 begin
+  if auth.uid() is not null then
+    -- Kullanıcı oturumuyla (JWT) doğrudan yazılmış: Recla'nın sunucusu yazmadı. Rol ne olursa olsun aktör sahibin kendisi.
+    perform log_event(
+      new.owner_id, 'app.elle_mesaj', new.id,
+      jsonb_build_object('oturum', new.session_id, 'rol', new.role::text,
+                         'karakter', coalesce(char_length(new.content), 0)),
+      'owner', 'warn');
+    return null;
+  end if;
   perform log_event(
     new.owner_id,
     case new.role::text when 'user' then 'app.komut' when 'assistant' then 'app.cevap' else 'app.arac_sonucu' end,
@@ -87,6 +115,121 @@ create trigger app_komut_izi_trg
   for each row execute function app_komut_izi();
 
 
+-- ── 1b · /app'in her doğrudan tablo yazımı (kullanıcı oturumuyla) ───────────
+-- Değer kopyalanmaz: yalnız tablo adı, işlem (ekle · degistir · sil) ve değişen sütun ADLARI.
+create or replace function app_yazim_izi()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare
+  v_satir jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
+  v_eski  jsonb := case when tg_op = 'UPDATE' then to_jsonb(old) end;
+  v_sahip uuid;
+  v_ref   uuid;
+  v_alan  text[];
+  v_var   boolean;
+  fk      record;
+begin
+  if auth.uid() is null then return null; end if;          -- sunucu yazımı (service_role): bu tetiğin kapsamı değil
+  if pg_trigger_depth() > 1 then return null; end if;      -- başka tetiğin yaptığı yazım: asıl hareket zaten izde
+
+  -- Kaskad (FK "on delete cascade"): ebeveyn satırı artık yoksa bu silme ebeveynin silinmesidir; o hareket kendi izinde
+  -- (oturum silme §2, müşteri adayı silme bu tetik). RI kaskadı tetiği dışarıdaki sorgunun seviyesinde koşturur
+  -- (pg_trigger_depth() 1 kalır), bu yüzden ayrı denetlenir.
+  if tg_op = 'DELETE' then
+    for fk in select c.confrelid::regclass as ebeveyn, pa.attname as ecol, ca.attname as col,
+                     format_type(pa.atttypid, pa.atttypmod) as tip
+                from pg_constraint c
+                join pg_attribute ca on ca.attrelid = c.conrelid  and ca.attnum = c.conkey[1]
+                join pg_attribute pa on pa.attrelid = c.confrelid and pa.attnum = c.confkey[1]
+               where c.conrelid = tg_relid and c.contype = 'f' and c.confdeltype = 'c' and cardinality(c.conkey) = 1
+    loop
+      if v_satir->>fk.col is not null then
+        execute format('select exists (select 1 from %s where %I = ($1)::%s)', fk.ebeveyn, fk.ecol, fk.tip)
+           into v_var using v_satir->>fk.col;
+        if not v_var then return null; end if;
+      end if;
+    end loop;
+  end if;
+
+  v_sahip := case tg_table_name
+               when 'owners'      then (v_satir->>'id')::uuid
+               when 'batch_leads' then (select b.owner_id from batches b where b.id = (v_satir->>'batch_id')::uuid)
+               else (v_satir->>'owner_id')::uuid
+             end;
+  if v_sahip is null or not exists (select 1 from owners o where o.id = v_sahip) then return null; end if;
+
+  v_ref := case
+             when tg_table_name = 'owner_compliance' then v_sahip
+             when tg_table_name = 'batch_leads' then (v_satir->>'batch_id')::uuid
+             when (v_satir->>'id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then (v_satir->>'id')::uuid
+           end;
+
+  if tg_op = 'UPDATE' then
+    select coalesce(array_agg(y.k order by y.k), '{}') into v_alan
+      from jsonb_each(v_satir) y(k, v)
+     where v_eski->y.k is distinct from y.v
+       and y.k <> 'updated_at'
+       and not (tg_table_name = 'batches' and y.k = 'status');   -- durum değişimi §3'te (eski · yeni ile)
+    -- Kaskad (FK "on delete set null"): sütun boşa döndü VE eski ebeveyn artık yok → ebeveynin silinmesi, bu satırın hareketi değil.
+    for fk in select c.confrelid::regclass as ebeveyn, pa.attname as ecol, ca.attname as col,
+                     format_type(pa.atttypid, pa.atttypmod) as tip
+                from pg_constraint c
+                join pg_attribute ca on ca.attrelid = c.conrelid  and ca.attnum = c.conkey[1]
+                join pg_attribute pa on pa.attrelid = c.confrelid and pa.attnum = c.confkey[1]
+               where c.conrelid = tg_relid and c.contype = 'f' and c.confdeltype = 'n' and cardinality(c.conkey) = 1
+    loop
+      if fk.col = any(v_alan) and v_satir->>fk.col is null and v_eski->>fk.col is not null then
+        execute format('select exists (select 1 from %s where %I = ($1)::%s)', fk.ebeveyn, fk.ecol, fk.tip)
+           into v_var using v_eski->>fk.col;
+        if not v_var then v_alan := array_remove(v_alan, fk.col::text); end if;
+      end if;
+    end loop;
+    if cardinality(v_alan) = 0 then return null; end if;
+  elsif tg_op = 'INSERT' and tg_table_name = 'batches' then
+    return null;                                                  -- partinin oluşması §3'te
+  end if;
+
+  perform log_event(
+    v_sahip, 'app.yazim', v_ref,
+    jsonb_build_object('tablo', tg_table_name,
+                       'islem', case tg_op when 'INSERT' then 'ekle' when 'UPDATE' then 'degistir' else 'sil' end)
+      || case when tg_op = 'UPDATE' then jsonb_build_object('alan', to_jsonb(v_alan)) else '{}'::jsonb end,
+    'owner',
+    case when tg_op = 'DELETE' or (tg_op = 'UPDATE' and 'content' = any(v_alan)) then 'warn' else 'info' end);
+  return null;
+end $$;
+
+revoke all on function app_yazim_izi() from public, anon, authenticated;
+
+do $$
+declare
+  t record;
+begin
+  for t in select * from (values
+      ('owners',           'insert or update'),
+      ('owner_compliance', 'insert or update or delete'),
+      ('channels',         'insert or update or delete'),
+      ('leads',            'insert or update or delete'),
+      ('messages',         'insert or update or delete'),
+      ('batch_leads',      'insert or update or delete'),
+      ('offers',           'insert or update or delete'),
+      ('batches',          'insert or update or delete'),
+      ('upgrade_requests', 'insert or update or delete'),
+      ('chat_sessions',    'insert or update'),
+      ('chat_messages',    'update or delete')) x(tablo, islem)
+  loop
+    if to_regclass('public.' || t.tablo) is not null then
+      execute format('drop trigger if exists app_yazim_izi_trg on public.%I', t.tablo);
+      execute format('create trigger app_yazim_izi_trg after %s on public.%I for each row execute function app_yazim_izi()',
+                     t.islem, t.tablo);
+    end if;
+  end loop;
+end $$;
+
+
 -- ── 2 · oturum silme izi ────────────────────────────────────────────────────
 create or replace function app_oturum_silme_izi()
 returns trigger
@@ -99,7 +242,7 @@ begin
   if exists (select 1 from owners o where o.id = old.owner_id) then
     perform log_event(
       old.owner_id, 'app.oturum_silindi', old.id,
-      jsonb_build_object('mesaj', (select count(*) from chat_messages m where m.session_id = old.id)),
+      jsonb_build_object('mesaj', (select count(*) from chat_messages m where m.session_id = old.id and m.owner_id = old.owner_id)),
       case when auth.uid() is null then 'system' else 'owner' end,
       'warn');
   end if;
@@ -170,7 +313,15 @@ as $$
   with ayar as (select least(greatest(coalesce(p_n, 50), 1), 200) as n, now() as simdi, current_owner_id() as sahip),
   sec as (
     select e.id, e.created_at, e.type, e.actor, e.severity, e.ref_id,
-           coalesce(array_length(e.checks_skipped, 1), 0) as atlanan
+           coalesce(array_length(e.checks_skipped, 1), 0) as atlanan,
+           -- Kapalı kümeli alanlar (serbest metin değil): yalnız bu üç türde, yalnız bu anahtarlar.
+           case when e.type = 'app.yazim' then jsonb_strip_nulls(jsonb_build_object(
+                  'tablo', e.payload->>'tablo', 'islem', e.payload->>'islem',
+                  'alan', case when jsonb_typeof(e.payload->'alan') = 'array' then e.payload->'alan' end))
+                when e.type = 'is.durum' then jsonb_strip_nulls(jsonb_build_object(
+                  'eski', e.payload->>'eski', 'yeni', e.payload->>'yeni'))
+                when e.type = 'app.elle_mesaj' then jsonb_strip_nulls(jsonb_build_object('rol', e.payload->>'rol'))
+                else '{}'::jsonb end as kapali
       from events e, ayar a
      where e.owner_id = a.sahip
        and (p_once is null or e.id < p_once)
@@ -182,7 +333,7 @@ as $$
     'son_hareket', (select max(e.created_at) from events e, ayar a where e.owner_id = a.sahip),
     'satirlar', coalesce((select jsonb_agg(jsonb_build_object(
                    'id', s.id, 'zaman', s.created_at, 'tur', s.type, 'aktor', s.actor, 'ciddiyet', s.severity,
-                   'ref', s.ref_id, 'atlanan', s.atlanan) order by s.id desc) from sec s), '[]'::jsonb));
+                   'ref', s.ref_id, 'atlanan', s.atlanan) || s.kapali order by s.id desc) from sec s), '[]'::jsonb));
 $$;
 
 revoke all on function kaynak_izi_oku(bigint, integer) from public, anon;
@@ -229,4 +380,4 @@ $$;
 revoke all on function app_robot_hareket_oku(integer) from public, anon;
 grant execute on function app_robot_hareket_oku(integer) to authenticated, service_role;
 
-do $$ begin raise notice '0090 ✅ /app kaynak izi: komut → events (içeriksiz) · oturum silme · iş durumu · Realtime · iki okuyucu'; end $$;
+do $$ begin raise notice '0090 ✅ /app kaynak izi: komut → events (içeriksiz) · /app tablo yazımları (değersiz) · oturum silme · iş durumu · Realtime · iki okuyucu'; end $$;

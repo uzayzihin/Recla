@@ -262,24 +262,53 @@ create table _sonuc (ad text, gecti boolean, not_ text);
 grant insert on _sonuc to anon, authenticated;
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a','a@x'),('00000000-0000-0000-0000-00000000000b','b@x');
 insert into owners (id, auth_user_id, business_name) values ('10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000a','A'),('10000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-00000000000b','B');
-insert into chat_sessions (id, owner_id) values ('20000000-0000-0000-0000-00000000000a','10000000-0000-0000-0000-00000000000a'),('20000000-0000-0000-0000-00000000000b','10000000-0000-0000-0000-00000000000b');
+insert into chat_sessions (id, owner_id) values ('20000000-0000-0000-0000-00000000000a','10000000-0000-0000-0000-00000000000a'),('20000000-0000-0000-0000-00000000000b','10000000-0000-0000-0000-00000000000b'),('20000000-0000-0000-0000-0000000000a2','10000000-0000-0000-0000-00000000000a');
 insert into chat_messages (owner_id, session_id, role, content) values ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-00000000000a','user','GIZLIKOMUT musteri@ornek.com');
 insert into chat_messages (owner_id, session_id, role, content, tool_use) values ('10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-00000000000a','assistant','cevap', '[{"id":"t1","name":"recla_x","input":{}}]');
 insert into chat_messages (owner_id, session_id, role, content) values ('10000000-0000-0000-0000-00000000000b','20000000-0000-0000-0000-00000000000b','user','B komutu');
 insert into _sonuc select 'T01', count(*) = 2, count(*)::text from events where owner_id='10000000-0000-0000-0000-00000000000a' and type in ('app.komut','app.cevap');
 insert into _sonuc select 'T02', count(*) = 0 and (select count(*) from events) > 0, count(*)::text from events where payload::text ~ '(GIZLIKOMUT|musteri@)';
 insert into _sonuc select 'T03', (payload->>'arac')::int = 1, payload::text from events where type='app.cevap';
+-- R5: B (JWT) A'nın oturum kimliğine KENDİ sahipliğiyle satır yazabiliyor (0002:24); A'nın silme izi bu satırı saymamalı.
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+insert into chat_messages (owner_id, session_id, role, content) values ('10000000-0000-0000-0000-00000000000b','20000000-0000-0000-0000-00000000000a','user','B yabanci satir');
+-- R8: A (JWT) kendi oturumuna role='assistant' satırı yazar (politika izin veriyor) → izde "Recla cevap yazdı" GÖRÜNMEMELİ.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+insert into chat_messages (id, owner_id, session_id, role, content) values ('40000000-0000-0000-0000-00000000000a','10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-0000000000a2','assistant','SAHTECEVAP');
+-- R9: tek mesaj düzenleme ve silme iz bırakmalı.
+update chat_messages set content = 'DUZENLENDI' where id = '40000000-0000-0000-0000-00000000000a';
+delete from chat_messages where id = '40000000-0000-0000-0000-00000000000a';
+reset role; select set_config('request.jwt.claim.sub','', false);
+insert into _sonuc select 'T23', count(*) = 1 and bool_and(type = 'app.elle_mesaj' and actor = 'owner' and payload->>'rol' = 'assistant') and (select count(*) from events where ref_id = '40000000-0000-0000-0000-00000000000a' and type = 'app.cevap') = 0, coalesce(string_agg(type||'/'||actor, ';'), 'yok') from events where ref_id = '40000000-0000-0000-0000-00000000000a' and type like 'app.%' and type <> 'app.yazim';
+insert into _sonuc select 'T25', count(*) = 1 and bool_and(severity = 'warn' and payload->'alan' ? 'content' and payload::text !~ '(DUZENLENDI|SAHTECEVAP)'), coalesce(string_agg(payload::text||' '||severity, ';'), 'yok') from events where type = 'app.yazim' and payload->>'tablo' = 'chat_messages' and payload->>'islem' = 'degistir';
+insert into _sonuc select 'T24', count(*) = 1 and bool_and(ref_id = '40000000-0000-0000-0000-00000000000a' and actor = 'owner' and severity = 'warn'), coalesce(string_agg(payload::text, ';'), 'yok') from events where type = 'app.yazim' and payload->>'tablo' = 'chat_messages' and payload->>'islem' = 'sil';
+-- /app'in doğrudan tablo yazımı (JWT) değersiz izlenir; sunucu yazımı (auth.uid() boş) bu tetiğin kapsamı değil.
+-- T28 düzeneği: müşteri adayı eklenince owners'ı güncelleyen bir tetik (başka tetiğin yazımı ayrıca izlenmemeli).
+create function _t28() returns trigger language plpgsql security definer as $t$ begin update owners set meta = coalesce(meta, '{}'::jsonb) || jsonb_build_object('t28', coalesce((meta->>'t28')::int, 0) + 1) where id = new.owner_id; return null; end $t$;
+create trigger _t28_trg after insert on leads for each row execute function _t28();
+insert into leads (id, owner_id, business_name) values ('50000000-0000-0000-0000-00000000000a','10000000-0000-0000-0000-00000000000a','GIZLIFIRMA');
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+update leads set business_name = 'GIZLIDEGER', score = 50 where id = '50000000-0000-0000-0000-00000000000a';
+update leads set score = 50 where id = '50000000-0000-0000-0000-00000000000a';
+insert into leads (id, owner_id, business_name) values ('50000000-0000-0000-0000-00000000000b','10000000-0000-0000-0000-00000000000a','GIZLIYENI');
+delete from leads where id = '50000000-0000-0000-0000-00000000000b';
+reset role; select set_config('request.jwt.claim.sub','', false);
+insert into _sonuc select 'T21', count(*) = 3 and bool_and(actor = 'owner' and owner_id = '10000000-0000-0000-0000-00000000000a') and bool_or(payload->>'islem' = 'degistir' and payload->'alan' = '["business_name", "score"]'::jsonb) and bool_or(payload->>'islem' = 'ekle') and bool_or(payload->>'islem' = 'sil' and severity = 'warn'), coalesce(string_agg(payload::text, ';' order by id), 'yok') from events where type = 'app.yazim' and payload->>'tablo' = 'leads';
+insert into _sonuc select 'T22', count(*) > 0 and bool_and(payload::text !~ '(GIZLIFIRMA|GIZLIDEGER|GIZLIYENI)'), coalesce(string_agg(payload::text, ';'), 'yok') from events where type = 'app.yazim';
+insert into _sonuc select 'T28', (select count(*) from events where type = 'app.yazim' and payload->>'tablo' = 'owners') = 0 and (select (meta->>'t28')::int from owners where id = '10000000-0000-0000-0000-00000000000a') = 2, (select count(*) from events where type = 'app.yazim' and payload->>'tablo' = 'owners')::text || ' owners izi · tetik koştu mu: ' || coalesce((select meta->>'t28' from owners where id = '10000000-0000-0000-0000-00000000000a'), 'hayır');
+insert into _sonuc select 'T27', count(*) = 0, count(*)::text from events where type = 'app.yazim' and ref_id = '50000000-0000-0000-0000-00000000000a' and payload->>'islem' = 'ekle';
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
 delete from chat_sessions where id='20000000-0000-0000-0000-00000000000a';
 reset role; select set_config('request.jwt.claim.sub','', false);
 insert into _sonuc select 'T04', count(*) = 0, count(*)::text from chat_messages where owner_id='10000000-0000-0000-0000-00000000000a';
 insert into _sonuc select 'T05', count(*) = 2, count(*)::text from events where owner_id='10000000-0000-0000-0000-00000000000a' and type in ('app.komut','app.cevap');
-insert into _sonuc select 'T06', count(*) = 1, coalesce(string_agg(payload::text||' '||actor, ';'),'') from events where type='app.oturum_silindi' and (payload->>'mesaj')::int = 2 and actor = 'owner';
+insert into _sonuc select 'T06', count(*) = 1 and bool_and((payload->>'mesaj')::int = 2 and actor = 'owner'), coalesce(string_agg(payload::text||' '||actor, ';'),'') from events where type='app.oturum_silindi';
+insert into _sonuc select 'T26', count(*) = 1, count(*)::text || ' tek-mesaj silme izi (beklenen 1: yalnız R9; kaskad yazılmaz)' from events where type = 'app.yazim' and payload->>'tablo' = 'chat_messages' and payload->>'islem' = 'sil';
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
 create temp table _b as select kaynak_izi_oku() as j;
 create temp table _bx as select count(*) n from events where owner_id='10000000-0000-0000-0000-00000000000a';
 reset role; select set_config('request.jwt.claim.sub','', false);
-insert into _sonuc select 'T07', jsonb_array_length(j->'satirlar') = 1, (j->'satirlar')::text from _b;
+insert into _sonuc select 'T07', jsonb_array_length(j->'satirlar') = 2 and (select count(*) from events where owner_id = '10000000-0000-0000-0000-00000000000b') = 2, (j->'satirlar')::text from _b;
 insert into _sonuc select 'T08', position('payload' in j::text) = 0 and position('oturum' in j::text) = 0 and position('karakter' in j::text) = 0, left(j::text, 100) from _b;
 insert into _sonuc select 'T09', n = 0, n::text from _bx;
 set role anon;
@@ -298,6 +327,12 @@ insert into batches (id, owner_id, name, status) values ('30000000-0000-0000-000
 update batches set status = 'sending' where id = '30000000-0000-0000-0000-00000000000a';
 update batches set name = 'baska ad' where id = '30000000-0000-0000-0000-00000000000a';
 insert into _sonuc select 'T17', count(*) = 2 and bool_and(payload::text !~ 'GIZLIPARTI') and bool_or(payload->>'eski' = 'awaiting_approval' and payload->>'yeni' = 'sending'), coalesce(string_agg(payload::text, ';'),'') from events where type='is.durum';
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+update batches set status = 'cancelled' where id = '30000000-0000-0000-0000-00000000000a';
+create temp table _a as select kaynak_izi_oku(null, 200) as j;
+reset role; select set_config('request.jwt.claim.sub','', false);
+insert into _sonuc select 'T30', (select count(*) from events where type = 'app.yazim' and payload->>'tablo' = 'batches') = 0 and count(*) = 1, coalesce(string_agg(payload::text||' '||actor, ';'), 'yok') from events where type = 'is.durum' and payload->>'yeni' = 'cancelled' and actor = 'owner';
+insert into _sonuc select 'T29', exists (select 1 from jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'app.yazim' and x->>'tablo' = 'leads' and x->>'islem' = 'degistir' and x->'alan' = '["business_name", "score"]'::jsonb) and exists (select 1 from jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'is.durum' and x->>'yeni' = 'cancelled') and j::text !~ '(GIZLI|DUZENLENDI|SAHTECEVAP|"payload"|"karakter"|"oturum")', left(j::text, 160) from _a;
 insert into robot_hareket (id, zaman, robot, tur, sonuc, kaynak, etiket, sahip, pr, kanit_yolu) values (repeat('a',40), now() - interval '5 minutes', 'organizasyon', 'denetim', 'gecti', 'kayit', 'denetim_fis', 'recla', 116, '/robots/organizasyon/log');
 insert into robot_hareket (id, zaman, robot, tur, sonuc, kaynak, etiket, sahip, ozet) values (repeat('b',40), now() - interval '4 minutes', 'sef', 'konusma', 'kaydedildi', 'konusma', 'konusma_karar', 'recla', 'GIZLIOZET serbest metin burada');
 insert into robot_hareket_nabiz (tek, son_yazim, gelen, yeni, guncellenen, kaynaklar) values (true, now() - interval '3 minutes', 1, 1, 0, '{"ajan":{"durum":"okundu","kosan":3}}') on conflict (tek) do update set son_yazim = excluded.son_yazim, kaynaklar = excluded.kaynaklar;
@@ -325,6 +360,11 @@ const T_AD = {
   T14: 'events yayında, payload yayında değil', T15: 'events silinemez (ekle-yalnız)', T16: 'KVKK: sahip silinir, izi kaskadla gider',
   T17: 'iş durumu: oluşma + değişim, ad kopyalanmaz', T18: 'eşlemesiz hesap robot defterini görmez',
   T19: 'eşlenmiş hesap: satır var, serbest alan yok', T20: 'anon robot okuyucusunu çağıramaz',
+  T21: '/app tablo yazımı (JWT): ekle · değiştir (sütun adlarıyla) · sil', T22: 'tablo yazımında değer kopyalanmaz',
+  T23: 'sahibin elle yazdığı asistan satırı "Recla" görünmez (R8)', T24: 'tek mesaj silme iz bırakır (R9)',
+  T25: 'mesaj düzenleme iz bırakır, metin kopyalanmaz (R9)', T26: 'oturum silme kaskadı mesaj başına iz yazmaz',
+  T27: 'sunucu yazımı (auth.uid() boş) app.yazim üretmez', T28: 'başka tetiğin yazımı ayrıca izlenmez', T29: 'okuyucu kapalı alanları döner (tablo · alan · yeni), değer yok',
+  T30: 'parti durumu (JWT) is.durum ile, çift iz yok',
 };
 
 const ARAC = ['initdb', 'pg_ctl', 'psql'].every((a) => spawnSync('which', [a]).status === 0);
@@ -382,7 +422,7 @@ after(() => {
 });
 const pgAtla = () => (pgKur(), PG.sebep || false);
 
-test('K2 · K5 · göç 0090 yerelde (shim + 0001…0088 + 0090): T01-T20 yeşil', { skip: pgAtla() }, () => {
+test('K2 · K5 · göç 0090 yerelde (shim + 0001…0088 + 0090): T01-T30 yeşil', { skip: pgAtla() }, () => {
   const s = sina(GOC);
   const eksik = Object.keys(T_AD).filter((t) => !s[t]);
   assert.deepEqual(eksik, [], 'sonucu okunmayan denetim');
@@ -410,6 +450,22 @@ const MUTASYON = [
   ['K5 · T15 ekle-yalnız tetik düşerse iz silinebilir', ['T15'], (g) => g + '\ndrop trigger if exists events_append_only_trg on events;\n'],
   ['K5 · T16 silme izi sahibi silinmişken yazarsa KVKK silmesi durur', ['T16'], (g) => g
     .replace('  if exists (select 1 from owners o where o.id = old.owner_id) then\n', '  if true then\n')],
+  ['R8 · aktör role alanından: sahibin elle yazdığı asistan satırı "Recla cevap yazdı" olur', ['T23'], (g) => g
+    .replace('  if auth.uid() is not null then\n    -- Kullanıcı oturumuyla', '  if false then\n    -- Kullanıcı oturumuyla')],
+  ['R9 · chat_messages yazım izinden düşerse tek mesaj silme/düzenleme izsiz', ['T24', 'T25'], (g) => g
+    .replace("      ('chat_messages',    'update or delete')) x(tablo, islem)", "      ('chat_messages_yok', 'update or delete')) x(tablo, islem)")],
+  ['R5 · silme izi başka kiracının satırını da sayar', ['T06'], (g) => g
+    .replace('m.session_id = old.id and m.owner_id = old.owner_id', 'm.session_id = old.id')],
+  ['kaskad süzgeci yoksa oturum silme mesaj başına iz yazar (B de A\'nın silmesini kendi izinde görür)', ['T26', 'T07'], (g) => g
+    .replace("c.contype = 'f' and c.confdeltype = 'c'", "c.contype = 'f' and c.confdeltype = 'x'")],
+  ['tetik derinliği süzgeci yoksa başka tetiğin yazımı da izlenir', ['T28'], (g) => g
+    .replace('  if pg_trigger_depth() > 1 then return null; end if;', '')],
+  ['tablo yazımında değer kopyası', ['T22'], (g) => g
+    .replace("jsonb_build_object('tablo', tg_table_name,", "jsonb_build_object('deger', v_satir, 'tablo', tg_table_name,")],
+  ['sunucu yazımı da app.yazim olur (kapsam yalan)', ['T27'], (g) => g
+    .replace('  if auth.uid() is null then return null; end if;          -- sunucu yazımı', '  -- sunucu yazımı')],
+  ['parti durumu iki kez izlenir', ['T30'], (g) => g
+    .replace("       and not (tg_table_name = 'batches' and y.k = 'status');", ';')],
 ];
 for (const [ad, beklenen, mut] of MUTASYON) {
   test(`kırmızı: ${ad} → ${beklenen.join(' + ')} KALDI`, { skip: pgAtla() }, () => {
