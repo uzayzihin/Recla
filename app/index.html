@@ -18110,10 +18110,11 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       h += '<div class="rc-cz__durum">Recla robot defteri bu hesaba bağlı değil' + (d.goc === false ? ' · ' + G + ' göç 0090 uygulanmadı' : '') + '</div>';
     }
     if (d.goc !== true) h += '<div class="rc-cz__durum rc-cz__durum--bekliyor">Silinen sohbetin izi kalmaz (göç 0090 uygulanana dek).</div>';
-    h += '<div class="rc-cz__durum">İzlenmeyenler: /app\'in doğrudan tablo yazdığı ' + KAPSAM.toplam + ' yerden '
-      + (KAPSAM.toplam - KAPSAM.izlenen) + '\'ü (işletme bilgisi, müşteri adayı, mesaj ve kanal kayıtlarında ekleme, düzenleme, silme)'
-      + (d.goc === true ? '' : ' ve göç 0090 uygulanana dek bunların hepsi') + ' · Recla\'nın sunucudaki doğrudan tablo yazımları ('
-      + G + ' sayılmadı). "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
+    var kalan = (KAPSAM.toplam - KAPSAM.izlenen) + '\'ü (işletme bilgisi, müşteri adayı, mesaj ve kanal kayıtlarında ekleme, düzenleme, silme)';
+    h += '<div class="rc-cz__durum">İzlenmeyenler: /app\'in doğrudan tablo yazdığı '
+      + (d.goc === true ? KAPSAM.toplam + ' yerden ' + kalan
+                        : KAPSAM.toplam + ' yerin hepsi (göç 0090 uygulanınca ' + kalan + ' kalır)')
+      + ' · Recla\'nın sunucudaki doğrudan tablo yazımları (' + G + ' sayılmadı). "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
     return h;
   }
 
@@ -18595,7 +18596,8 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 #dz-side-sessions .dz-recent small{display:block;font-size:13px;line-height:1.3;color:var(--faint);overflow:hidden;text-overflow:ellipsis}
 #rc-ki .rc-cz__saat{flex-basis:66px}
 #rc-ki .rc-cz__list::before{left:75px}
-#rc-ki .rc-cz__saat,#rc-ki .rc-cz__ek,#rc-ki .rc-cz__gun,#rc-ki .rc-cz__durum,#rc-ki .rc-cz__bos,#rc-ki .rc-cz__yukle{font-size:13px}
+#rc-ki .rc-cz__saat,#rc-ki .rc-cz__ek,#rc-ki .rc-cz__gun,#rc-ki .rc-cz__durum,#rc-ki .rc-cz__bos,#rc-ki .rc-cz__yukle,#rc-ki .rc-cz__im{font-size:13px}
+#rc-ki .rc-cz__durum{display:block}
 #rc-ki .rc-cz__ek{overflow-wrap:anywhere}
 #rc-ki .rc-cz__ek a{color:inherit;text-decoration:underline}
 </style>

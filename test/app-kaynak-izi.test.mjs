@@ -241,7 +241,7 @@ test('kapsam satırı: "her hareket" iddiası yok; izlenmeyen yazım sayısı ko
   }
   assert.deepEqual(KI.KAPSAM, { toplam, izlenen }, 'sayfadaki kapsam sayısı kodla tutmuyor: KAPSAM\'ı güncelle');
   const h = duz(KI.cozunurlukHtml({ kanal: false, goc: false, robot: null }, SIMDI));
-  assert.ok(h.includes(`İzlenmeyenler: /app'in doğrudan tablo yazdığı ${toplam} yerden ${toplam - izlenen}'ü`));
+  assert.ok(h.includes(`İzlenmeyenler: /app'in doğrudan tablo yazdığı ${toplam} yerin hepsi (göç 0090 uygulanınca ${toplam - izlenen}'ü`), h);
   assert.ok(h.includes('"Her hareket" iddiası bu liste 0 olana dek yok.'));
   assert.ok(h.includes('Silinen sohbetin izi kalmaz (göç 0090 uygulanana dek).'));
   assert.ok(h.includes('Recla robot defteri bu hesaba bağlı değil · ████ göç 0090 uygulanmadı'));
@@ -249,6 +249,7 @@ test('kapsam satırı: "her hareket" iddiası yok; izlenmeyen yazım sayısı ko
   const g = duz(KI.cozunurlukHtml({ kanal: true, goc: true, robot: { eslesme: true, kosan: 2, son_yazim: once(20) } }, SIMDI));
   assert.ok(g.includes('Recla robotları: toplayıcı ~15-30 dk\'da bir yazar · 2 çalışıyor · son yazım 20 dk önce'), g);
   assert.ok(!g.includes('Silinen sohbetin izi kalmaz'));
+  assert.ok(g.includes(`İzlenmeyenler: /app'in doğrudan tablo yazdığı ${toplam} yerden ${toplam - izlenen}'ü (`), g);
 });
 
 // ── K2 · K5 · göç 0090, yerel PostgreSQL ile ───────────────────────────────
