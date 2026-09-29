@@ -125,6 +125,8 @@ KONUSMA_YOL = pathlib.Path(os.environ.get("RECLA_KONUSMA", str(OLCUM_KOK / "Bili
 YOKLAMA_URL = os.environ.get("RECLA_HAREKET_YOKLA", "https://recla.app/robots/hareket.json")   # yazıcı sürümü okuyucudan
 AJAN_KOK = pathlib.Path(os.environ.get("RECLA_AJAN_KOK", str(pathlib.Path.home() / ".claude" / "projects")))
 MUSTERI_KOK = pathlib.Path(os.environ.get("RECLA_MUSTERILER", str(OLCUM_KOK / "Bilinc" / "recla" / "musteriler")))
+MUSTERI_DEFTERI = pathlib.Path(os.environ.get("RECLA_MUSTERI_DEFTERI",      # kart listesinin TEK kaynağı (28 Eyl)
+                                          str(OLCUM_KOK / "Robotlar" / "motor" / "musteri_defteri.py")))
 AJAN_DEFTER = pathlib.Path(os.environ.get("RECLA_AJAN_DEFTER", str(pathlib.Path.home() / ".recla" / "hareket-ajan-defter.json")))
 KOSAN_DK = 5                                        # son yazımı bu kadar dakikadan yeni, bitmemiş koşu "şu an koşan"
 AJAN_PAKET_BAYT = 1500000                           # ajan paketi en çok bu kadar bayt (adımlarla); aşan koşu sonraki pakete
@@ -638,21 +640,61 @@ HITAP_AD = re.compile(r"(?<![\wçğıöşüâîûÇĞİÖŞÜÂÎÛ])([A-ZÇĞİ
 GENEL_POSTA = frozenset(("info", "iletisim", "hello", "bildirim", "noreply", "recla", "admin", "destek", "support", "mail", "posta"))
 
 
+def _musteri_defteri(kok):
+    """Müşteri defteri modülü (Robotlar/motor/musteri_defteri.py), kart dizini `kok`a çevrilmiş. Kart listesi ve takma adlar
+    YALNIZ buradan: defter üst dizini + kendi-isi/ + taslak/ okur (kart_dosyalari), takma adı "Takma adlar" satırından (kart_oku).
+    Yüklenemezse DURUR (sözlük eksik kalıp süzgeç sessizce açık kalmasın)."""
+    import importlib.util
+    try:
+        spec = importlib.util.spec_from_file_location("_recla_musteri_defteri", str(MUSTERI_DEFTERI))
+        md = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(md)
+        md.KART_DIZIN = str(kok)
+        md.kart_dosyalari, md.kart_oku, md.kart_mi       # arayüz yoksa AttributeError → durur
+    except Exception as e:                              # dosya yok · sözdizimi · arayüz değişti: hepsi aynı sonuç
+        raise HareketDurdu("müşteri sözlüğü okunamadı: müşteri defteri yüklenemedi (%s; RECLA_MUSTERI_DEFTERI); gizlilik süzgeci "
+                           "açık kalmasın diye durdu" % type(e).__name__)
+    return md
+
+
+def _ad_ekle(ad, sirket, ifade):
+    """Bir ad (dosya adı · takma ad · şirket adı) → tek sözcükse şirket sözcüğü; çok sözcüklüyse İFADE (sözcükler art arda geçmeli)
+    + bitişik yazımı. Alan adının (www'siz) gövdesi ayrıca eklenir. Çok sözcüklü adın sözcükleri TEK TEK eklenmez: "mavi kavak" için
+    "mavi" her geçtiğinde adım gizlenmesin (görünüm değişmesin)."""
+    t = re.sub(r"^(?:https?://)?(?:www\.)?", "", katla(ad).strip().strip("`*"))
+    parcalar = [t]
+    m = re.match(r"^([a-z0-9-]+)\.(?:[a-z]{2,}\.?)+$", t)
+    if m:
+        parcalar.append(m.group(1))
+    for p in parcalar:
+        s = re.findall(r"[a-z0-9]+", p)
+        if len(s) == 1:
+            sirket.add(s[0])
+        elif s:
+            ifade.add(" ".join(s))
+            sirket.add("".join(s))
+
+
 def musteri_sozlugu(kok=None):
-    """Bilinc/recla/musteriler/*.md → {kod: {"sirket": {katlanmış sözcük}, "kisi": {katlanmış ad}}}. Kod dosyanın adı. Şirket: dosya
-    adı · "Şirket" satırı · müşterinin alan adı. Kişi: hitaplı ad ("<Ad> Hanım/Bey/Hoca") · müşteri alan adındaki e-postanın yerel
-    kısmı · "kişi" geçen satırda tırnak içindeki tek sözcük. Sözlük YALNIZ bellekte: hiçbir dosyaya, pakete, sayfaya yazılmaz.
+    """Müşteri defterinin BÜTÜN kartları → {kod: {"sirket": {katlanmış sözcük}, "ifade": {katlanmış çok sözcüklü ad}, "kisi": {katlanmış
+    ad}}}. Kart dosyaları ve takma adlar müşteri defterinden (_musteri_defteri: musteriler/*.md + kendi-isi/*.md + taslak/*.md; elle
+    liste yok). Önceden yalnız üst dizin okunuyordu: 11 kartın 2'si; kendi-isi/ altındaki 9 işletmenin adı ajan adımı süzgecinden
+    geçiyordu (ölçüm 28 Eyl 19:1x, fiş 20260928-2120). Kod dosyanın adı. Şirket/ifade: dosya adı · "Takma adlar" · "Şirket" satırının
+    adı (ilk "(" ";" "," "·" ":" öncesi) · müşterinin alan adı. Kişi: hitaplı ad ("<Ad> Hanım/Bey/Hoca") · müşteri alan adındaki
+    e-postanın yerel kısmı · "kişi" geçen satırda tırnak içindeki tek sözcük. Sözlük YALNIZ bellekte: hiçbir dosyaya, pakete, sayfaya
+    yazılmaz.
 
     Sözlük okunamazsa DURUR (HareketDurdu: çıkış kodu ≠ 0, paket gönderilmez). Önceden dizin yoksa ya da bir dosya okunamazsa
     sözlük sessizce eksik kalıyor, ajan adımları o müşterinin adına karşı süzülmüyordu: gizlilik süzgeci açık kalıyor, bunu kimse
-    görmüyordu (#71 bağımsız denetçi, 27 Eyl). Durma sebepleri: dizin yok · dizin okunamadı · müşteri dosyası 0 · bir dosya
-    okunamadı ya da UTF-8 değil. Sebep metninde yalnız dosya sayısı/sırası yazar, müşteri adı yazmaz."""
+    görmüyordu (#71 bağımsız denetçi, 27 Eyl). Durma sebepleri: dizin yok · dizin okunamadı · müşteri defteri yüklenemedi · müşteri
+    dosyası 0 · bir dosya okunamadı ya da UTF-8 değil. Sebep metninde yalnız dosya sayısı/sırası yazar, müşteri adı yazmaz."""
     kok = pathlib.Path(kok or MUSTERI_KOK)
     out = {}
     try:
         if not kok.is_dir():
             raise HareketDurdu("müşteri sözlüğü okunamadı: dizin yok (RECLA_MUSTERILER); gizlilik süzgeci açık kalmasın diye durdu")
-        dosyalar = [f for f in sorted(kok.glob("*.md")) if not f.name.startswith(("_", "."))]
+        md = _musteri_defteri(kok)
+        dosyalar = [pathlib.Path(f) for f in md.kart_dosyalari() if not pathlib.Path(f).name.startswith(("_", "."))]
     except OSError as e:
         raise HareketDurdu("müşteri sözlüğü okunamadı: dizin okunamadı (%s); gizlilik süzgeci açık kalmasın diye durdu" % type(e).__name__)
     if not dosyalar:
@@ -664,9 +706,13 @@ def musteri_sozlugu(kok=None):
             raise HareketDurdu("müşteri sözlüğü okunamadı: %d/%d. dosya okunamadı (%s); gizlilik süzgeci açık kalmasın diye durdu"
                                % (i, len(dosyalar), type(e).__name__))
         kod = katla(f.stem)
-        sirket, kisi = {kod}, set()
-        for m in re.finditer(r"^\|\s*(?:Şirket|Firma|İşletme|Company)\s*\|\s*([^|(]+)", metin, re.M):
-            sirket |= set(re.findall(r"[a-z0-9]+", katla(m.group(1))))
+        sirket, ifade, kisi = {kod}, set(), set()
+        _ad_ekle(f.stem, sirket, ifade)
+        for m in re.finditer(r"^\|\s*(?:Şirket|Firma|İşletme|Company)\s*\|\s*([^|]+)", metin, re.M):
+            _ad_ekle(re.split(r"[(;,·:]", m.group(1))[0], sirket, ifade)
+        if md.kart_mi(str(f)):                         # takma adlar yalnız kartta (karta bağlı ek dosyada değil)
+            for t in md.kart_oku(str(f))["takma"]:
+                _ad_ekle(t, sirket, ifade)
         alanlar = {d for d in re.findall(r"\b([a-z0-9-]+)\.(?:com|net|org|co|app|io)(?:\.tr)?\b", katla(metin)) if d != "recla"}
         sirket |= alanlar & ({kod} | sirket)                           # yalnız müşterinin kendi alan adı (recla.app değil)
         for m in HITAP_AD.finditer(metin):
@@ -679,20 +725,26 @@ def musteri_sozlugu(kok=None):
                 for q in re.findall(r"[\"'“‘]([A-Za-zÇĞİÖŞÜçğıöşüâîû]{3,20})[\"'”’]", l):
                     kisi.add(katla(q))
         # Şirket sözcüğü GENEL'le süzülmez: portal kodu (ör. "supervise") GENEL'dedir, ama müşterinin adı olarak aranmalıdır.
-        out[kod] = {"sirket": {w for w in sirket if len(w) >= 4 and w not in ("recla", "reader")}, "kisi": {w for w in kisi if len(w) >= 3}}
+        # Recla'nın kendi adı (marka, kendi-isi/recla.md kartı dahil) sözlüğe girmez: her adımı gizlerdi.
+        marka = ("recla", "reader")
+        out[kod] = {"sirket": {w for w in sirket if len(w) >= 4 and w not in marka},
+                    "ifade": {x for x in ifade if not set(x.split()) & set(marka)},
+                    "kisi": {w for w in kisi if len(w) >= 3}}
     return out
 
 
 def musteri_esles(metin, sozluk):
-    """Metinde geçen müşteriler: [(kod, "musteri" | "kisi")]. Şirket sözcüğü büyük/küçük harf fark etmeden sözcük olarak; kişi adı
-    BÜYÜK harfle başlayan sözcük olarak (sıradan sözcükle aynı ad, ör. "özgür", küçük harfle eşleşmez)."""
+    """Metinde geçen müşteriler: [(kod, "musteri" | "kisi")]. Şirket sözcüğü büyük/küçük harf fark etmeden sözcük olarak; çok sözcüklü
+    ad (ifade) sözcükleri art arda geçerse ("Mavi Kavak", "mavi-kavak", "mavi.kavak"); kişi adı BÜYÜK harfle başlayan sözcük olarak
+    (sıradan sözcükle aynı ad, ör. "özgür", küçük harfle eşleşmez)."""
     if not metin or not sozluk:
         return []
-    kelime = set(re.findall(r"[a-z0-9]+", katla(metin)))
+    dizi = re.findall(r"[a-z0-9]+", katla(metin))
+    kelime, dizi = set(dizi), " %s " % " ".join(dizi)
     buyuk = {w.lower() for w in re.findall(r"[A-Za-z0-9]+", str(metin).translate(_TR_KATLA_BUYUK)) if w[:1].isupper()}
     out = []
     for kod, s in sozluk.items():
-        if kelime & s["sirket"]:
+        if kelime & s["sirket"] or any(" %s " % i in dizi for i in s.get("ifade", ())):
             out.append((kod, "musteri"))
         elif buyuk & s["kisi"]:
             out.append((kod, "kisi"))
@@ -863,7 +915,11 @@ def oku_kayit(robotlar=ROBOTLAR, simdi=None):
             if robot == "musteri-bulma":
                 gruplar.setdefault(("mb", d.name), []).append(d)
             elif dm is None or dm[1] is None:
-                say["saatsiz"] += 1
+                an = _hukum_zamani(d)               # saatsiz dizin ("20260928-sef-denetci-pr100"): denetçi hükmünün kendi zamanı
+                if an is None:
+                    say["saatsiz"] += 1
+                else:
+                    gruplar.setdefault((d.name, an), []).append(d)
             else:
                 gruplar.setdefault(dm, []).append(d)
         for anahtar, dizinler in gruplar.items():
@@ -888,6 +944,18 @@ def oku_kayit(robotlar=ROBOTLAR, simdi=None):
                     if a == "head_sha":
                         gizli.add(str(h[a])[:7])
     return satirlar, gizli, say
+
+
+def _hukum_zamani(d):
+    """Saatsiz kayıt dizinindeki hukum.json'un AÇIK "zaman" alanı (saat uydurulmaz: alan yoksa, tanınmazsa ya da dosya okunamazsa
+    None → satır "saatsiz" sayılır). Ölçüm 28 Eyl: şefin denetçi kayıtları "YYYYAAGG-sef-denetci-prN" adlı (dizin adında saat yok),
+    zaman hükmün içinde; toplayıcı bugünkü 16 hükmün 16'sını "saatsiz" diye atıyordu (fiş 20260928-2120)."""
+    h = d / "hukum.json"
+    try:
+        v = json.loads(h.read_text(encoding="utf-8")) if h.is_file() else None
+        return zaman_coz(v["zaman"]) if isinstance(v, dict) and isinstance(v.get("zaman"), str) else None
+    except (OSError, ValueError, UnicodeError):
+        return None
 
 
 def _kayit_grubu(robot, anahtar, dizinler, simdi, say):
