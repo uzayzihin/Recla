@@ -40,7 +40,7 @@ test('menü: ilk satır recla.app/app girişi, sonra GEO robotu (05:49)', () => 
 
 test('375 bant: ana sayfa ve /app şeridinde durum satırı kesilmez (iki satır, sığan parça) · dar ekranda RECLA BEYNİ + MONEY IN çizilir', () => {
   const k = oku('prototip/beyin-katman.js');
-  assert.match(k, /if \(this\.durumEl\.clientWidth\) \{ var fs = [^}]*sinir = Math\.min\(sinir, Math\.floor\(this\.durumEl\.clientWidth \/ \(fs \* \.62\)\) \* sat - 8\); \}/);
+  assert.match(k, /cw = kap \? kap\.clientWidth - 18 : 0;[\s\S]*sinir = Math\.min\(sinir, Math\.floor\(cw \/ \(fs \* \.62\)\) \* sat - 8\)/);
   assert.match(oku('app/index.html'), /html \.bb-app \.bb-durum span\{white-space:normal;text-overflow:clip/, '/app şeridi de iki satır');
   assert.match(k, /else \{ cy \+= 6; this\.yazi\(T\(\)\.baslik, 12, 8/);
   const b = blok(oku('index.html'));
