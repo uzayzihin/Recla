@@ -172,3 +172,15 @@ test('göç 0091: tek satır nabız, anon yalnız okur, yazıcı yalnız service
   assert.match(sql, /not exists \(select 1 from pg_publication_tables/);
   assert.match(sql, /UYGULAMA AYRI "EVET" İSTER/);
 });
+
+test('ücretsiz ilk iş yok (kullanıcı 29 Eyl 19:1x): /robots ücretsiz keşif/teşhis/ilk iş ve sıfır fiyat iddiası 0', () => {
+  const g = SAYFA.replace(/<style[\s>][\s\S]*?<\/style>/g, ' ');
+  const tr = [...SAYFA.matchAll(/var TR=(\{.*?\}), EN=(\{.*?\});/gs)].flatMap((x) => [...Object.values(JSON.parse(x[1])), ...Object.values(JSON.parse(x[2]))]).join(' ');
+  const t = g + ' ' + tr;
+  const IDDIA = /(?:ücretsiz|bedava)\s+(?:keşif|teşhis|ilk(?!\s+iş\s+yok)|deneme)|(?:keşif|teşhis|ilk iş|ilk vaka)[^.<]{0,30}ücretsiz(?!\s+(?:ilk iş\s+)?yok)|(?<!no )free (?:discovery|diagnosis|first|trial)|"price":\s*"0"/i;
+  const m = t.match(IDDIA);
+  assert.ok(!m, m && t.slice(Math.max(0, m.index - 40), m.index + 60));
+  assert.ok(IDDIA.test('Üç kademe olur: ücretsiz keşif (yalnız ilk vaka için)') && IDDIA.test('{"price": "0"}'), 'kalıp eski metni yakalamalı');
+  assert.ok(!IDDIA.test('Ücretsiz ilk iş yok: ilk vaka Recla’nın kendi sitelerinin zinciridir') && !IDDIA.test('There is no free first job'), 'olumsuz cümle yakalanmamalı');
+  assert.ok(IDDIA.test('a free discovery (only for the first case study'), 'EN eski metin yakalanmalı');
+});

@@ -329,8 +329,8 @@ EK_SATIRLAR = {
    "Describing your offer is enough: you talk freely for a few minutes, and that talk is turned into a nine-part decision file. Names that can't be confirmed are flagged and asked back to you; gaps aren't hidden, they sit in the open under their own heading.",
    None, ["01M0TQ9YAACKRPRNQSFG1SJ1HN", "X6bW5BcZ"]),
   ("Paket kademeleri", "Package tiers",
-   "Üç kademe olur: ücretsiz keşif (yalnız ilk vaka için, bir kez; karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi), orta paket, üst paket. Her kademenin içinde ne olduğu sayıyla yazılır: kaç düzeltme, kaç sayfa, hangi destek. Teslim süresi baştan net söylenir ve iş mümkünse erken teslim edilir.",
-   "There are three tiers: a free discovery (only for the first case study, once; in exchange for permission to use the case, the measured before and after, and a testimonial), a middle package, a top package. What each tier contains is written in numbers: how many revisions, how many pages, which support. The delivery time is stated clearly up front, and the work is delivered early when possible.",
+   "Üç kademe olur: keşif, orta paket, üst paket. Ücretsiz ilk iş yok: ilk vaka Recla’nın kendi sitelerinin zinciridir, öncesi ve sonrası ölçülerek yazılır. Her kademenin içinde ne olduğu sayıyla yazılır: kaç düzeltme, kaç sayfa, hangi destek. Teslim süresi baştan net söylenir ve iş mümkünse erken teslim edilir.",
+   "There are three tiers: a discovery, a middle package, a top package. There is no free first job: the first case is the chain of Recla’s own sites, with the before and after measured. What each tier contains is written in numbers: how many revisions, how many pages, which support. The delivery time is stated clearly up front, and the work is delivered early when possible.",
    None, ["01KYKP0G1ZW52501KF6JB523H8", "CaXfxjW8"]),
   ("Hizmet paketinin kurulması", "Building the service package",
    "İlk görüşmede sekiz şey sorulur: hedef, kitle, bugünkü durum, bütçe, rakipler, şu an ne işe yarıyor. Cevaplar kapsamı yazar; fiyat kapsamdan sonra, iki ya da üç seçenekle verilir. Trafik ya da satış getirmeyen kalem pakete girmez.",
@@ -834,8 +834,8 @@ def jsonld():
               "serviceType": "Müşteri kaçağı teşhisi", "provider": {"@id": "https://recla.app/#kurum"},
               "brand": {"@id": "https://recla.app/#marka"},
               "areaServed": "TR", "url": "https://recla.app/#teshis-formu",
-              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD",
-                         "description": "Teşhis ücretsizdir; kurulum ayrı fiyatlanır."}}
+              # Kullanıcı 29 Eyl 19:1x "ucretsiz yok artik" (hafıza ucretsiz-ilk-is-yok; #120 ile aynı dil): fiyat/ücretsiz iddiası yok.
+              "offers": {"@type": "Offer", "description": "On beş dakika, tek görüşme; kurulum ayrı fiyatlanır."}}
     return "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + "</script>\n"
                    for x in (org, sayfa, sss, hizmet))
 
