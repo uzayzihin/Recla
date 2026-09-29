@@ -408,6 +408,10 @@ TOPLAM_AD = (("jeton", "jeton işlendi", "units of model text processed", "okuna
              ("kosu", "robot koşusu", "robot runs", "oturum ve ajan dökümü, kopyasız", "transcripts of every run, no copies"),
              ("arsiv_dosya", "arşiv dosyası", "archive files", "hareket değil, arşiv sayımı", "not activity: an archive count"))
 assert all(x[0] in HSY.BIRIM for x in TOPLAM_AD)
+# Yöntem notu (29 Eyl onarım 2; hareket_sayac.py başlığı): 26 Eyl'in 59,47 milyarı satır satır regex'ti. Aynı kesit 29 Eyl'de yeniden
+# (~/.claude/projects, 26 Eyl 03:30 öncesi): regex 59.483.830.046 · tekil 17.346.028.875 (3,43 kat; dosyalardan bağımsız geçiş ve
+# defter aynı); o anın bütün kaynaklı tekil toplamı 27.426.242.214 (defter, yanit.zaman < 2026-09-26T00:30:00Z). Geçmiş kesit: değişmez.
+YONTEM_26 = {"regex": 59470548968, "tekil_oturum": 17346028875, "tekil_toplam": 27426242214, "kat": ("3,4", "3.4")}
 
 
 def sayac_son_oku(yol=None):
@@ -427,12 +431,18 @@ def sayi_tr(n):
     return "{:,}".format(n).replace(",", ".")
 
 
-def sayi_kisa(n):
-    """≥ 1 milyar: aşağı yuvarlanmış iki hane ("34,44 milyar" · "34.44 billion"; büyütülmez); altı tam sayı, binlik ayraçla."""
+def sayi_kisa(n, birimli=True):
+    """≥ 1 milyar: aşağı yuvarlanmış iki hane ("34,44 milyar" · "34.44 billion"; büyütülmez); altı tam sayı, binlik ayraçla.
+    birimli=False: yalnız sayı ("34,44" · "34.44"); birim kutunun etiketine yazılır (sayı <b>'si 148 px hücrede tek satır kalsın)."""
     if n >= 10 ** 9:
         q = n // 10 ** 7
-        return ("%d,%02d milyar" % (q // 100, q % 100), "%d.%02d billion" % (q // 100, q % 100))
+        tr, en = "%s,%02d" % (sayi_tr(q // 100), q % 100), "%s.%02d" % ("{:,}".format(q // 100), q % 100)
+        return (tr + " milyar", en + " billion") if birimli else (tr, en)
     return (sayi_tr(n), "{:,}".format(n))
+
+
+def milyar_metni(n):
+    return sayi_kisa(n)
 
 
 def _b_ceviri(m, tr, en):
@@ -449,7 +459,14 @@ def toplam_html(m, k, o):
     for x, tr, en, atr, aen in TOPLAM_AD:
         n = (o or {}).get("birim", {}).get(x)
         if type(n) is int:
-            kisa, aciklama, deger = _b_ceviri(m, *sayi_kisa(n)), _s(m, atr, aen), ' data-hk-toplam-deger="%d"' % n
+            # ≥ 1 milyar: "milyar" sayının <b>'sinde değil etikette ("34,47" + "milyar jeton işlendi"): 1280 genişlikte 148 px hücrede
+            # "34,47 milyar" iki satıra kırılıyordu (29 Eyl doğrulayıcısı), öteki hücreler tek satır. Sayaç asla azalmaz: basılı değer
+            # milyarı geçtiyse canlı değer de geçer, betik aynı biçimi yazar (data-hk-toplam-bicim).
+            milyar = n >= 10 ** 9
+            if milyar:
+                tr, en = "milyar " + tr, "billion " + en
+            kisa = _b_ceviri(m, *sayi_kisa(n, birimli=False))
+            aciklama, deger = _s(m, atr, aen), ' data-hk-toplam-deger="%d"%s' % (n, ' data-hk-toplam-bicim="milyar"' if milyar else "")
             # milyarı geçen sayının tamamı ayrı satırda (kısaltma yuvarlar, tamamı yuvarlamaz)
             tam = ('<small data-hk-toplam-tam="%s">%s</small>' % (x, _s(m, sayi_tr(n), "{:,}".format(n)))) if n >= 10 ** 9 else ""
         else:
@@ -460,12 +477,19 @@ def toplam_html(m, k, o):
         ilk = _gun_uzun(o["ilk_gun"]) if o.get("ilk_gun") else ("-", "-")
         a = _an(o["olcum_zamani"])
         an_tr, an_en = "%d %s %s" % (a.day, AY[a.month], a.strftime("%H:%M")), "%s %d, %s" % (AY_EN[a.month], a.day, a.strftime("%H:%M"))
+        y = YONTEM_26
         tr = ("Sayaç asla azalmaz: döküm arşivlense ya da silinse de sayı düşmez. Jeton ve çağrı sayımı ilk kayıttan (%s) bu yana; her model "
-              "yanıtı ve her araç çağrısı bir kez sayılır. Yalnız Recla'nın kullanıcı hesabı; bu bilgisayardaki öteki iki hesap henüz "
-              "sayılmadı." % ilk[0])
+              "yanıtı ve her araç çağrısı bir kez sayılır. Döküm aynı yanıtın kullanımını birden çok satıra yazar; satırları toplamak "
+              "jetonu ortalama %s kez sayar. 26 Eylül’de oturum dökümleri (masaüstü ajanı hariç) bu yolla %s ölçülmüştü, tekil "
+              "sayıları %sdı; bu sayaçla o anın toplamı %s. Yalnız Recla’nın kullanıcı hesabı; bu bilgisayardaki öteki iki hesap henüz sayılmadı."
+              % (ilk[0], y["kat"][0], milyar_metni(y["regex"])[0], milyar_metni(y["tekil_oturum"])[0], milyar_metni(y["tekil_toplam"])[0]))
         en = ("The counter never goes down: archiving or deleting a transcript does not lower it. Model text units and calls are counted "
-              "from the first record (%s); each model response and each tool call is counted once. Only Recla's user account; the other "
-              "two accounts on this computer are not counted yet." % ilk[1])
+              "from the first record (%s); each model response and each tool call is counted once. A transcript writes the usage of one "
+              "response on several lines; adding up lines counts the same units %s times on average. On September 26 the transcripts, "
+              "the desktop agent’s left out, were measured that way at %s, their unique count was %s; with this counter the total at "
+              "that moment was %s. "
+              "Only Recla’s user account; the other two accounts on this computer are not counted yet."
+              % (ilk[1], y["kat"][1], milyar_metni(y["regex"])[1], milyar_metni(y["tekil_oturum"])[1], milyar_metni(y["tekil_toplam"])[1]))
         zaman = ' data-hk-toplam-an="%s"' % o["olcum_zamani"]
         zmetin = _s(m, "Ölçüm " + an_tr + ".", "Measured " + an_en + ".")
     else:
@@ -685,10 +709,11 @@ JS = r"""
 (function(){
   var K=document.querySelector("[data-hk-toplam]"); if(!K) return;
   var URL=K.getAttribute("data-hk-toplam-kaynak"), AY={tr:__AY__,en:__AY_EN__}, VERI=null;
-  var M={tr:{olcum:"Ölçüm ",milyar:" milyar"},en:{olcum:"Measured ",milyar:" billion"}};
+  var M={tr:{olcum:"Ölçüm "},en:{olcum:"Measured "}};
   function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
   function ayrac(n,l){ var s=String(n), o=""; while(s.length>3){ o=(l==="en"?",":".")+s.slice(-3)+o; s=s.slice(0,-3); } return s+o; }
-  function kisa(n,l){ if(n<1e9) return ayrac(n,l); var q=Math.floor(n/1e7), r=q%100; return Math.floor(q/100)+(l==="en"?".":",")+(r<10?"0":"")+r+M[l].milyar; }
+  /* milyar=true: yalnız sayı ("34,47"); "milyar" kutunun etiketinde (basılı kutuda data-hk-toplam-bicim="milyar"). */
+  function kisa(n,l,milyar){ if(!milyar) return ayrac(n,l); var q=Math.floor(n/1e7), r=q%100; return ayrac(Math.floor(q/100),l)+(l==="en"?".":",")+(r<10?"0":"")+r; }
   function tamsayi(x){ return typeof x==="number"&&x>=0&&x%1===0&&x<=1e15; }
   function gecerli(v){ return !!v&&v.surum===1&&v.yazici===5&&!!v.birim&&typeof v.birim==="object"; }
   var PARCA=null; try{ PARCA=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}); }catch(e){}
@@ -700,7 +725,7 @@ JS = r"""
       var x=b.getAttribute("data-hk-toplam-sayi"), n=v.birim[x], eski=b.getAttribute("data-hk-toplam-deger");
       if(!tamsayi(n)) return;
       if(eski!==null&&n<+eski) n=+eski;                                   /* asla azalmaz: basılıdan küçük canlı değer yazılmaz */
-      b.setAttribute("data-hk-toplam-deger",String(n)); b.removeAttribute("data-i18n"); b.textContent=kisa(n,l);
+      b.setAttribute("data-hk-toplam-deger",String(n)); b.removeAttribute("data-i18n"); b.textContent=kisa(n,l,b.getAttribute("data-hk-toplam-bicim")==="milyar");
       var t=K.querySelector('[data-hk-toplam-tam="'+x+'"]'); if(t){ t.removeAttribute("data-i18n"); t.textContent=n>=1e9?ayrac(n,l):""; }
     });
     var z=K.querySelector("[data-hk-toplam-zaman]"), yeni=v.olcum_zamani;
@@ -1230,12 +1255,20 @@ def sina():
     assert not re.search(r'data-hk-toplam-sayi="\w+">0<', d_yok), "ölçülemeyen sayaç 0 basıldı"
     deger = dict(re.findall(r'data-hk-toplam-sayi="(\w+)" data-hk-toplam-deger="(\d+)"', d_say))
     assert deger == {x: str(SAY["birim"][x]) for x in deger} and len(deger) == 6, deger
-    assert ">34,43 milyar<" in d_say and "34.43 billion" in d_say and ">34.435.876.541<" in d_say and ">153.781<" in d_say, "kısaltma/ayraç"
+    assert ">34,43<" in d_say and '"34.43"' in d_say and ">34.435.876.541<" in d_say and ">153.781<" in d_say, "kısaltma/ayraç"
+    assert re.search(r'data-hk-toplam-sayi="jeton" data-hk-toplam-deger="34435876541" data-hk-toplam-bicim="milyar" data-i18n="k\d+">34,43<', d_say)
+    assert ">milyar jeton işlendi<" in d_say and "billion units of model text processed" in d_say, "milyar etikete yazılmadı"
+    assert 'data-hk-toplam-sayi="cagri" data-hk-toplam-deger="153781" data-i18n' in d_say, "milyar altı kutuya biçim yazıldı"
+    assert "milyar<" not in re.sub(r"<span[^>]*>milyar jeton", "", d_say.split("data-hk-toplam", 1)[1].split("</p></div>", 1)[0]), "sayıda birim"
+    assert "bu yolla 59,47 milyar ölçülmüştü, tekil sayıları 17,34 milyardı; bu sayaçla o anın toplamı 27,42 milyar." in d_say, "yöntem notu"
+    assert "at 59.47 billion, their unique count was 17.34 billion; with this counter the total at that moment was 27.42 billion." in d_say
+    assert "Recla’nın kullanıcı hesabı" in d_say and "Recla'nın kullanıcı" not in d_say and "Recla’s user account" in d_say, "kesme işareti"
+    assert sayi_kisa(1234567890123, birimli=False) == ("1.234,56", "1,234.56") and sayi_kisa(999999999) == ("999.999.999", "999,999,999")
     assert "ilk kayıttan (29 Temmuz)" in d_say and "Ölçüm 29 Eylül 06:10." in d_say, "etiket ya da ölçüm zamanı basılmadı"
     assert b_say.count("data-hk-toplam-sayi=") == 6 and 'data-hk-toplam-kaynak="/robots/sayac.json"' in b_say, "/robots bölümünde sayaç yok"
     blok = re.search(r'<div class="hk-sinif" data-hk-toplam.*?</p></div>', d_say, re.S).group(0)
     assert set(re.findall(r'class="([^"]+)"', blok)) <= {"hk-sinif", "hk-baslik", "hk-sayac", "hk-alt", "k"}, "sayaç bloğunda yeni sınıf"
-    print("kur_hareket sayaç: kırmızı %d/4 durdu, yazılan dosya 0 · dosya yok → ████ (0 değil) · yeşil 6 kutu = dosya, 34,43 milyar"
+    print("kur_hareket sayaç: kırmızı %d/4 durdu, yazılan dosya 0 · dosya yok → ████ (0 değil) · yeşil 6 kutu = dosya, 34,43 + 'milyar' etikette"
           " (aşağı yuvarlar) · /robots bölümünde de · yeni sınıf 0" % toplam_durdu)
     print("kur_hareket sınama: kırmızı %d/%d durdu · meta kırmızı %d/%d durdu · yeşil %d bayt · açıklama %d karakter · "
           "H1 konuşma kırmızı %d/%d durdu, yeşil özet basıldı (lang tr) ve ayrı sayıldı · ajan bölümü basılı boş (liste 0, şu an koşan "

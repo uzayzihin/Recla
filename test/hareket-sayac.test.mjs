@@ -6,11 +6,15 @@
 //   1 · toplayıcının kendi kırmızı/yeşil sınaması: tamlık (N çağrı → N) · tekil jeton (iterations kopyası 0) · aynı dosya iki kez = aynı ·
 //       yarım satır bir kez · inode/baş özeti değişince çift sayım 0 · dosya silinince toplam düşmez · gizlilik (sır · e-posta · yol ·
 //       komut · müşteri adı · oturum kimliği yayında 0) · küçülen/yollu/metinli paket DURUR · git artımlı · defter kaybı (29 Eyl
-//       doğrulayıcısı T5 kırılım kalır · T6 donma yok, çift sayım yok · T7 basılının altına inmez, --yaz küçüğü yazmaz) · izin 600
+//       doğrulayıcısı T5 kırılım kalır · T6 donma yok, çift sayım yok · T7 basılının altına inmez, --yaz küçüğü yazmaz) · izin 600 ·
+//       onarım 2: T8 ~/.recla bütünüyle gitse de BAŞKA dizindeki ikinci ayna tutar (kırmızı örnek: o da yoksa düşer) · kök içinde
+//       kopyalanan/taşınan döküm yeni döküm/koşu sayılmaz, gerçekten yeni döküm sayılır
 //   2 · arşiv betiği: taşınan döküm sayaçtan düşmez, arşiv kopyası bayt bayt aynı, okunmamış/yeni dosyaya dokunulmaz
 //   3 · 0089 kümeleri = toplayıcı kümeleri; yazıcı sürüm 5 küçülen toplamı REDDEDER, sürüm 1-4 0088'e aynen gider; tetikler; okuyucular
 //   4 · okuma yolu aynı köken (rewrite anon anahtarla, 0078'le aynı JWT) · önbellek başlığı
-//   5 · basılı sayfalar basılı sayaç dosyasıyla birebir (6 kutu · /robots ve /robots/hareket) · yeni CSS sınıfı 0 · betik asla azaltmaz
+//   5 · basılı sayfalar basılı sayaç dosyasıyla birebir (6 kutu · /robots ve /robots/hareket) · yeni CSS sınıfı 0 · betik asla azaltmaz ·
+//       "milyar" sayının <b>'sinde değil etikette (148 px hücrede tek satır) · yöntem notu (26 Eyl 59,47 milyar = satır toplamı) ·
+//       kıvrık kesme işareti (TR↔EN değişince görünen karakter aynı)
 //   6 · toplayıcı betiği sayacı gönderir; toplayıcı kaynağında satır silen SQL yok
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,11 +41,13 @@ test('1 · toplayıcı sınaması: tamlık · tekil jeton · monotonluk · yarı
   const r = py('tools/kur/hareket_sayac.py', '--sina');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const m = r.stdout.match(/hareket_sayac sınama: (\d+)\/(\d+) yeşil/);
-  assert.ok(m && m[1] === m[2] && +m[2] >= 47, r.stdout.slice(-400));
+  assert.ok(m && m[1] === m[2] && +m[2] >= 54, r.stdout.slice(-400));
   for (const ad of ['tamlık', 'iterations kopyası sayılmaz', 'yarım son satır', 'inode değişti', 'baş özeti değişti',
     'alt ajan dökümü silindi', 'gizlilik', 'küçülen toplam', 'birimde yol', 'defter: yanit satırı silme',
     'T5 · defter silindi + masaüstü kökü yok', 'T6 · defter kaybıyla aynı turda gelen yeni hareket', 'T6 · kaybolan kök geri geldi',
-    'T7 · defter VE ayna kayboldu', 'T7 · --yaz basılıdan küçüğü REDDEDER', 'yalnız sahibince okunur (600)']) {
+    'T7 · defter VE ayna kayboldu', 'T7 · --yaz basılıdan küçüğü REDDEDER', 'yalnız sahibince okunur (600)',
+    'T8 · ikinci ayna başka dizinde yazıldı', 'T8 · kırmızı örnek', 'T8 · ~/.recla bütünüyle gitti, yalnız ikinci ayna kaldı',
+    'kopya döküm: kök içinde kopyalanan', 'kopya döküm: kök içinde taşınan', 'kopya döküm: gerçekten yeni döküm yine sayıldı']) {
     assert.ok(r.stdout.includes(ad), `sınamada "${ad}" yok`);
   }
 });
@@ -112,13 +118,15 @@ test('4 · okuma yolu aynı köken: /robots/sayac.json + /robots/anlik.json → 
   assert.ok(baslik && baslik.headers.some((x) => x.key === 'X-Robots-Tag'), 'sayaç yolları önbellek/noindex başlığında değil');
 });
 
-test('5 · basılı sayaç dosyası kapıdan geçer, jeton ≥ 34,37 milyar (29 Eyl 05:4x tekil ölçüm), hiçbir birim negatif değil', () => {
+test('5 · basılı sayaç dosyası kapıdan geçer, jeton ≥ 34,59 milyar (29 Eyl 07:59 basılı tekil ölçüm; asla azalmaz), hiçbir birim negatif değil', () => {
   const r = spawnSync('python3', ['-c', 'import json,sys; sys.path.insert(0,"tools/kur"); import hareket_sayac as H; '
     + 'H.sayac_kapisi(json.load(open("tools/kur/sayac-son.json"))); print("ok")'], { cwd: KOK, encoding: 'utf8', env: ortam });
   assert.equal(r.stdout.trim(), 'ok', r.stderr);
-  assert.ok(SAYAC.birim.jeton >= 34368165679, `jeton ${SAYAC.birim.jeton} < 34.368.165.679`);
+  assert.ok(SAYAC.birim.jeton >= 34594841362, `jeton ${SAYAC.birim.jeton} < 34.594.841.362`);
   assert.equal(SAYAC.birim.jeton, SAYAC.birim.jeton_okunan + SAYAC.birim.jeton_yazilan);
-  assert.ok(SAYAC.birim.cagri >= 153441 && SAYAC.birim.git_satir >= 525291 && SAYAC.birim.arsiv_dosya >= 13336581, JSON.stringify(SAYAC.birim));
+  assert.ok(SAYAC.birim.cagri >= 154520 && SAYAC.birim.git_satir >= 543258 && SAYAC.birim.arsiv_dosya >= 13336581, JSON.stringify(SAYAC.birim));
+  // 26 Eyl'in 59,47 milyarı satır toplamıydı; o anın bu sayaçla toplamı 27,42 milyar (hareket_sayac.py başlığı): basılı sayı ondan büyük
+  assert.ok(SAYAC.birim.jeton > 27426242214, 'basılı jeton 26 Eyl tekil toplamının altında');
 });
 
 test('5 · /robots ve /robots/hareket: altı kutu basılı dosyayla birebir · yalnız mevcut sınıflar · betik basılıdan küçüğü yazmaz', () => {
@@ -150,6 +158,15 @@ test('5 · /robots ve /robots/hareket: altı kutu basılı dosyayla birebir · y
       assert.equal([...doc.matchAll(new RegExp(`"${k}": "([^"]*)"`, 'g'))].length, 2, `${f}: ${k} TR ve EN sözlüğünde yok`);
       assert.ok(doc.includes(`"${k}": "${ic}"`), `${f}: ${k} TR değeri basılı sayıyla aynı değil`);
     }
+    // "milyar" sayının <b>'sinde değil etikette: 1280 genişlikte 148 px hücrede "34,47 milyar" iki satıra kırılıyordu (29 Eyl doğrulayıcısı)
+    const jb = blok[0].match(/<b data-hk-toplam-sayi="jeton"([^>]*)>([^<]*)<\/b>(?:<span[^>]*>)+([^<]*)<\/span>/);
+    assert.ok(jb && / data-hk-toplam-bicim="milyar"/.test(jb[1]) && /^\d{1,3}(\.\d{3})*,\d\d$/.test(jb[2]), `${f}: jeton sayısı biçimi ${jb && jb[2]}`);
+    assert.equal(jb[3], 'milyar jeton işlendi', `${f}: milyar etikette değil`);
+    assert.ok(!/milyar|billion/.test(sayilar.map((x) => x[3]).join(' ')), `${f}: sayı <b>'sinde birim`);
+    // yöntem notu: 26 Eyl'in 59,47 milyarı satır toplamı; tekil 17,34 milyar; o anın bu sayaçla toplamı 27,42 milyar
+    assert.ok(blok[0].includes('bu yolla 59,47 milyar ölçülmüştü, tekil sayıları 17,34 milyardı; bu sayaçla o anın toplamı 27,42 milyar.'), `${f}: yöntem notu`);
+    // kesme işareti kıvrık: HTML'deki metin ile TR sözlüğündeki aynı karakter (dil değişince görünen karakter değişmez)
+    assert.ok(!/[A-Za-zçğıöşüÇĞİÖŞÜ]'[a-zçğıöşü]/.test(blok[0].replace(/<[^>]+>/g, ' ')), `${f}: sayaç bloğunda düz kesme işareti`);
     // mevcut sınıf kutusunun rakamı da çıplak (aynı kural, aynı görünüm)
     for (const [, ic] of doc.matchAll(/<b data-hk-sinif-sayac="\w+">([\s\S]*?)<\/b>/g)) assert.ok(!ic.includes('<'), `${f}: sınıf rakamında eleman`);
   }
@@ -161,6 +178,7 @@ test('5 · /robots ve /robots/hareket: altı kutu basılı dosyayla birebir · y
     getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = v; }, removeAttribute(k) { delete this.a[k]; },
     set textContent(v) { this._t = v; }, get textContent() { return this._t; } });
   kutular.jeton = el('jeton', 100); kutular.cagri = el('cagri', 50);
+  kutular.jeton.a['data-hk-toplam-bicim'] = 'milyar';
   kutular.jeton.a['data-i18n'] = 'k1'; kutular.cagri.a['data-i18n'] = 'k2';
   const zaman = el('zaman', 0); zaman.a = { 'data-hk-toplam-an': '2026-09-29T06:00:00+03:00' };
   const K = { getAttribute: () => '/robots/sayac.json', querySelectorAll: () => [kutular.jeton, kutular.cagri],
@@ -174,13 +192,14 @@ test('5 · /robots ve /robots/hareket: altı kutu basılı dosyayla birebir · y
   cevap = { surum: 1, yazici: 5, olcum_zamani: '2026-09-29T04:30:00+00:00', birim: { jeton: 34451975275, cagri: 49 } };
   vm.runInContext(betik, ctx);
   return new Promise((ok) => setTimeout(ok, 20)).then(() => {
-    assert.equal(kutular.jeton.textContent, '34,45 milyar', 'canlı büyük değer yazılmadı');
+    assert.equal(kutular.jeton.textContent, '34,45', 'canlı büyük değer yazılmadı (milyar etikette, sayıda değil)');
     assert.equal(kutular.jeton.a['data-hk-toplam-deger'], '34451975275');
     assert.ok(!('data-i18n' in kutular.jeton.a), 'canlı değer yazıldıktan sonra dil değişimi basılı sözlük değerini geri yazmamalı');
     assert.equal(kutular.cagri.a['data-hk-toplam-deger'], '50', 'canlı küçük değer basılıyı AZALTTI');
     assert.equal(kutular.cagri.textContent, '50');
     assert.match(zaman.textContent, /^Ölçüm 29 Eylül 07:30\.$/);
-    assert.equal(ctx.window.RC_SAYAC.kisa(34368165679, 'en'), '34.36 billion');
+    assert.equal(ctx.window.RC_SAYAC.kisa(34368165679, 'en', true), '34.36');
+    assert.equal(ctx.window.RC_SAYAC.kisa(1234567890123, 'tr', true), '1.234,56');
     assert.equal(ctx.window.RC_SAYAC.kisa(999999999, 'tr'), '999.999.999');
     assert.equal(ctx.window.RC_SAYAC.gecerli({ surum: 1, yazici: 4, birim: {} }), false, 'yazici 4 cevabı sayaç sayılmamalı');
   });

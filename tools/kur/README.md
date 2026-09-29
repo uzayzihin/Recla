@@ -279,6 +279,8 @@ degismiyor robots sayfasinda"* · *"25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4
 |---|---|---|
 | Toplayıcı | `hareket_sayac.py` | bütün kaynaklar ARTIMLI (dosya başına ofset): `~/.claude/projects` (üst döküm · alt ajan · iş akışı) · masaüstü ajan oturumları (gizli `.claude` iç dökümü dahil) · `Robotlar/**/akis.jsonl` · eylem defteri · bütün ortak git dizinleri · otomasyon sunucusu yürütmeleri (anahtar kasadan) · Masters (dizin mtime'ı) |
 | Defter | `~/.recla/hareket-defter.sqlite` (`RECLA_SAYAC_DEFTER`, izin 600) | imleç · yanıt (message.id, alan başına MAX) · çağrı (tool_use_id) · oturum · commit (hash) · eylem · yürütme · arşiv · çapa. Satır SİLİNMEZ (tetik), yüksek su DÜŞMEZ (tetik + `.yuksek-su.json` aynası, sürüm 2: değer + zaman) |
+| İkinci ayna | `$/_arsiv/sayac/hareket-yuksek-su.json` (`RECLA_SAYAC_AYNA2`, "" = kapalı; izin 600) | defterden BAŞKA dizinde aynı yüksek su: `~/.recla` bütünüyle kaybolsa da (defter + ayna) sayaç düşmez, yeni hareket aynı turda eklenir (`--sina` T8; kırmızı örnek: ikinci ayna da yoksa düşer). Yalnız küme anahtarı ve sayı taşır. Yazılamazsa tur durmaz, özet satırı "yazilamadi" der |
+| Kopya döküm | `imlec.kopya` | kökün içinde başka yola kopyalanan ya da taşınan döküm (aynı kaynakta ilk 4 KB özeti aynı, en az 256 bayt) yeni döküm/koşu sayılmaz; gerçekten yeni döküm sayılır. Yalnız YENİ satırda karar: eski satırlar yeniden sınıflanmaz (sayı düşmez, yüksek suyun altında donmaz). 29 Eyl gerçek defterde 1 örnek: aynı robot koşusunun 3 kopya `akis.jsonl`'i (eski satır, sayıda kalır) |
 | Yayın değeri | `sayac_nesnesi()` · `yuksek_su()` | MAX(SUM, yüksek su, çapa terimi): döküm arşivlense ya da silinse de sayı düşmez. Hiç okunmamış kaynağın birimi yazılmaz (0 değil); bir kez yayınlanan anahtar (kaynak kırılımı dahil) bu turda ölçülmese de kalır |
 | Defter kaybı | `yuksek_su()` · `capa` tablosu | dış yüksek su: ayna · basılı `sayac-son.json` · `--yaz` hedefi · yayındaki okuyucu. Defterin kendi yüksek suyunu aşan ve defterin W zamanına kadar açıklayamadığı dış değer P ÇAPA olur: yayın = P + W'den sonra doğan hareket. Kayıptan sonra yeni hareket aynı turda eklenir (donma yok), yeniden okunan eski döküm çift sayılmaz (29 Eyl doğrulayıcısı T5 · T6 · T7) |
 | Arşiv | `hareket_arsiv.py` | 30 günden eski, defterin SONUNA KADAR okuduğu dökümü `$/_arsiv/log/<kaynak>/…gz`'ye sıkıştırır, açıp SHA-256 ile doğrular; yalnız `--uygula` ile kaynağı kaldırır (taşır). Varsayılan kuru |
@@ -292,15 +294,23 @@ degismiyor robots sayfasinda"* · *"25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4
 python3 tools/kur/hareket_sayac.py --kuru                       # bir tur + özet (yalnız yerel defter yazılır; ilk tur ~2 dk, sonra ~1-3 sn)
 python3 tools/kur/hareket_sayac.py --kuru --json                # sayac.json + anlik.json biçimi + sürüm 5 paketi
 kasa.sh n8n-api -- python3 tools/kur/hareket_sayac.py --yaz tools/kur/sayac-son.json   # basılı son durum (yürütmeler dahil)
-python3 tools/kur/hareket_sayac.py --sina                       # kırmızı/yeşil 47 (sahte kökler; defter kaybı T5 · T6 · T7 dahil)
+python3 tools/kur/hareket_sayac.py --sina                       # kırmızı/yeşil 54 (sahte kökler; defter kaybı T5 · T6 · T7 · T8, kopya döküm dahil)
 python3 tools/kur/hareket_arsiv.py [--gun 30] [--kopyala|--uygula]   # varsayılan kuru; --sina 8
 PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_hareket_sayac_sinama.py <db>   # 0089: 58
 ```
 
 **Tanım (25-CANLI-PLAN K21):** jeton = her model yanıtı BİR KEZ (message.id), alan başına en büyük değer; usage'daki `iterations` kopyası
-sayılmaz. 26 Eyl'in 59,47 milyarı regex'le ölçülmüştü: `iterations` aynı dört alanı tekrar ettiği ve bir yanıt birden çok satıra yazıldığı
-için şişikti; o günün tekil karşılığı 18,25 milyar. Bugünkü tekil sayı 34,47 milyar (29 Eyl 06:27): 26 Eyl'in tekilinden büyük, kayıp yok.
+sayılmaz. 26 Eyl'in 59,47 milyarı satır satır regex'ti: döküm bir yanıtın usage'ını ortalama 2,02 satıra yazar, `iterations` aynı dört
+alanı bir kez daha taşır (29 Eyl: iterations taşıyan 98.975 tekil yanıtın 98.966'sında tek öğe, toplamı üst usage'a eşit; 9'unda boş).
+Aynı kesit (`~/.claude/projects`, 26 Eyl 03:30 öncesi) 29 Eyl'de yeniden: regex 59.483.830.046 (157.871 satır; 26 Eyl'deki 59.470.548.968 ·
+157.953 ile örtüşür), tekil 17.346.028.875 (78.279 yanıt), 3,43 kat; dosyalardan bağımsız geçiş ile defter aynı sayıyı verdi. (Önceki
+sürümdeki "18,25 milyar" bu kesitte tutmadı.) O anın bütün kaynaklı tekil toplamı 27.426.242.214; basılı sayı 34.594.841.362
+(29 Eyl 07:59): 3 günde +7,16 milyar, kayıp yok. Sayfa bu yöntem notunu sayaç kartının alt satırında söyler. İş akışı durum dosyaları
+(`*/workflows/wf_*.json`) ayrı kaynak değil, ajan dökümlerinin özeti: 133 koşunun 133'ünün dökümü `subagents/workflows` altında okunuyor.
 **Kurulum sırası (şef):** PR birleşir → 0089 canlıya (AYRI "evet") → `git -C ~/.recla/hareket-toplayici pull --ff-only origin main` →
-sonraki 15 dk turunda sayaç gider. **Kararlar kullanıcıda:** öteki iki macOS hesabının dökümleri (okunur durumda; içerik okunmadı) ·
+sonraki 15 dk turunda sayaç gider. **Kararlar kullanıcıda:** S22 ölçütü "sayac.json jeton ≥ 59,47 milyar" tekil sayımla karşılanamaz
+(yalnız çift sayımla aşılır; ölçütün tekil karşılığı 17,34 milyar oturum · 27,42 milyar bütün kaynak) · sayfadaki yöntem notu (59,47 → 17,34)
+kalsın mı · sayaç kartının kendisi (mevcut sınıflarla yeni kart; "sayılar mevcut öğelere" tanımına harfiyen uymuyor) ·
+öteki iki macOS hesabının dökümleri (okunur durumda; içerik okunmadı) ·
 `cleanupPeriodDays` (ayar değişikliği bu işin dışında) · 60 sn anlık kadansı (bugün 15 dk; 60 sn'yi otomasyon sunucusu üzerinden göndermek
 günde 1.440 yürütme ekler, doğrudan yazma yolu ayrı karar).

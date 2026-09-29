@@ -9,9 +9,13 @@ MILYARLARCA CIKMASI LAZIM" · 26 Eyl: "salisesi salisesine kımıldayan her kodu
 çağrısı ve 18,45 milyar tekil jeton vardı. /robots/sayac.json ve /robots/anlik.json 404 (S22 hiç başlatılmamıştı).
 
 TANIM (25-CANLI-PLAN K21): hareket = jeton (robotların okuduğu + yazdığı, önbellek dahil) + kod satırı + dosya + araç çağrısı.
-  jeton      her model yanıtı BİR KEZ (message.id; aynı yanıtın satırları arasında alan başına EN BÜYÜK değer). usage içindeki
-             "iterations" listesi aynı dört alanı tekrar eder; regex onu ikinci kez sayar (26 Eyl'in 59,47 milyarı bu yüzden şişti:
-             o günün tekil karşılığı 18,25 milyar). Burada yalnız usage'ın kendi dört alanı okunur.
+  jeton      her model yanıtı BİR KEZ (message.id; aynı yanıtın satırları arasında alan başına EN BÜYÜK değer). Döküm bir yanıtın
+             usage'ını ortalama 2,02 satıra yazar ve usage içindeki "iterations" listesi aynı dört alanı bir kez daha taşır (29 Eyl
+             ölçümü: iterations taşıyan 98.975 tekil yanıtın 98.966'sında tek öğe, toplamı üst usage'a eşit; 9'unda liste boş);
+             satır satır regex ikisini de sayar. 26 Eyl'in 59,47 milyarı böyle ölçüldü. Aynı kesit (~/.claude/projects, 26 Eyl
+             03:30 öncesi) 29 Eyl'de yeniden: regex 59.483.830.046 (157.871 satır), tekil 17.346.028.875 (78.279 yanıt), 3,43 kat;
+             dosyalardan bağımsız geçiş ile defter aynı tekil sayıyı verdi. O anın bütün kaynaklı tekil toplamı 27.426.242.214.
+             Burada yalnız usage'ın kendi dört alanı okunur.
   cagri      her tool_use kimliği BİR KEZ (kaynaklar arası tekil: masaüstü denetim dökümü ile iç döküm, robot akışı ile oturum dökümü
              aynı çağrıyı taşır).
   git_satir  bütün ortak git dizinlerinin bütün dallarındaki her commit BİR KEZ (hash), eklenen + silinen satır (numstat).
@@ -25,11 +29,14 @@ KAYNAKLAR (hepsi artımlı; imleç = dosya başına ofset):
   git       ortak git dizinleri (RECLA_SAYAC_GIT ya da tarama)
   akis      otomasyon sunucusunun yürütmeleri (public API, N8N_API_KEY kasadan; yoksa "kurulmadi", sayı uydurulmaz)
   arsiv     Masters (dizin mtime'ı artımlı)
+  (iş akışı durum dosyaları */workflows/wf_*.json ayrı kaynak DEĞİL: ajan dökümlerinin özeti. 29 Eyl: 133 koşunun 133'ünün ajan
+   dökümü subagents/workflows altında "oturum" kaynağında okunuyor; oradaki 52.832 tekil çağrı ≥ özetlerin toplamı 50.413.)
 
 DEFTER (~/.recla/hareket-defter.sqlite, RECLA_SAYAC_DEFTER; izin 600): imlec · yanit · cagri · sonuc_bekleyen · oturum · git_commit ·
   eylem · akis_calisma · masters_dizin · yuksek_su · capa · arsiv · tur. SATIR ASLA SİLİNMEZ (tetik); toplam = SUM; yayına giden =
   MAX(SUM, yüksek su, çapa terimi). Log arşivlense ya da silinse bile sayaç düşmez: kaybolan dosyanın imleci ve satırları defterde kalır.
 DEFTER KAYBI (29 Eyl doğrulayıcısı T5 · T6 · T7): dış yüksek su = ayna (defter.sqlite.yuksek-su.json, sürüm 2: değer + zaman W) ·
+  İKİNCİ ayna BAŞKA dizinde ($/_arsiv/sayac/hareket-yuksek-su.json, RECLA_SAYAC_AYNA2; ~/.recla bütünüyle kaybolsa da kalır) ·
   basılı sayac-son.json · --yaz hedefi · yayındaki /robots/sayac.json. Defterin kendi yüksek suyunu aşan dış değer P, defterin W'ye kadar
   açıkladığından büyükse ÇAPA olur: yayın = P + W'den sonra doğan hareket. Sonuç: kayıptan sonra yeni hareket AYNI turda eklenir (donma
   yok), yeniden okunan eski döküm çift sayılmaz, ölçülmeyen kaynağın kırılımı yüksek suyuyla kalır, --yaz basılı dosyaya küçük değer
@@ -91,6 +98,7 @@ DAKIKA_UST = 5000              # bir pakette en çok bu kadar dakika satırı (0
 SAYI_UST = 10 ** 15            # bir birimin üst sınırı (jeton 29 Eyl 3,4·10^10; 0089 CHECK ile aynı)
 PARCA = 8 * 1024 * 1024        # okuma parçası (bayt)
 BAS_UZ = 4096                  # dosyanın baştan yazıldığını yakalayan özetin uzunluğu
+KOPYA_ESIK = 256               # kopya döküm kararı için en kısa ortak baş (bayt; kısa ve genel ilk satır kopya sanılmasın)
 
 # ——— kapalı kümeler (0089 CHECK'leri bunlarla birebir; test/hareket-sayac.test.mjs eşliği ölçer) ——————————————————————
 # Adlar hareket.YASAK'a takılmaz: "claude", "n8n", "session", "token" paket metninde geçemez, bu yüzden kaynak "oturum", "akis".
@@ -157,7 +165,8 @@ def dk_tr(utc_dk):
 SEMA = """
 create table if not exists imlec (yol text primary key, kaynak text not null, tur text not null, rol text not null,
   cihaz integer, inode integer, ofset integer not null default 0, boyut integer, mtime real, bas_ozet text, bas_uz integer,
-  ilk text, son_okuma text, satir integer not null default 0, bozuk integer not null default 0, dogum text);
+  ilk text, son_okuma text, satir integer not null default 0, bozuk integer not null default 0, dogum text,
+  kopya integer not null default 0);
 create table if not exists yanit (mesaj_id text primary key, kaynak text not null, zaman text,
   girdi integer not null, cikti integer not null, onbellek_okuma integer not null, onbellek_yazma integer not null);
 create table if not exists cagri (tool_use_id text primary key, arac text, zaman text, kaynak text not null, rol text not null,
@@ -175,6 +184,7 @@ create table if not exists capa (birim text primary key, deger integer not null,
   kaynak text, kuruldu text);
 create index if not exists cagri_zaman on cagri (zaman);
 create index if not exists yanit_zaman on yanit (zaman);
+create index if not exists imlec_ozet on imlec (kaynak, bas_uz, bas_ozet);
 """
 SILINMEZ = ("imlec", "yanit", "cagri", "oturum", "git_commit", "eylem", "akis_calisma", "yuksek_su", "arsiv", "tur",
             "sonuc_bekleyen", "masters_dizin", "capa")
@@ -199,8 +209,11 @@ def defter_ac(yol=None):
     db.execute("pragma journal_mode=wal")
     db.execute("pragma synchronous=normal")
     db.executescript(SEMA)
-    if "dogum" not in {r[1] for r in db.execute("pragma table_info(imlec)")}:    # 29 Eyl öncesi defter: sütun eklenir, satır silinmez
+    sutun = {r[1] for r in db.execute("pragma table_info(imlec)")}
+    if "dogum" not in sutun:                     # 29 Eyl öncesi defter: sütun eklenir, satır silinmez
         db.execute("alter table imlec add column dogum text")
+    if "kopya" not in sutun:                     # 29 Eyl onarım 2 öncesi defter: eski satırlar kopya sayılmaz (sayı düşmez, donmaz)
+        db.execute("alter table imlec add column kopya integer not null default 0")
     _yalniz_sahip(str(yol) + "-wal", str(yol) + "-shm")
     # Satır asla silinmez; yüksek su asla düşmez (defterin kendi emniyeti; yayın tarafında 0089 tetiği aynı kuralı taşır).
     for t in SILINMEZ:
@@ -341,7 +354,7 @@ class Tur:
         self.db = db
         self.simdi = simdi or dt.datetime.now(UTC)
         self.durum = {}
-        self.not_ = {"dosya": 0, "okunan_dosya": 0, "bayt": 0, "satir": 0, "bozuk": 0, "bastan": 0, "kaybolan": 0}
+        self.not_ = {"dosya": 0, "okunan_dosya": 0, "bayt": 0, "satir": 0, "bozuk": 0, "bastan": 0, "kaybolan": 0, "kopya": 0}
         self.masters = None
 
     # — satır —
@@ -485,6 +498,14 @@ class Tur:
         except OSError:
             return
         simdi = utc_metin(self.simdi)
+        # KOPYA DÖKÜM: kökün içinde başka yola kopyalanan ya da taşınan döküm, ilk BAS_UZ baytı (en az bir tam satır ve KOPYA_ESIK
+        # bayt) aynı kaynakta başka bir yolun özetiyle aynıysa yeni döküm/koşu sayılmaz (jeton ve çağrı zaten tekil anahtarla tek).
+        # Yalnız YENİ satırda karar verilir: eski satırlar yeniden sınıflanmaz, sayı düşmez, yüksek suyun altında donmaz.
+        kopya = 0
+        if yeni and bu >= KOPYA_ESIK:
+            kopya = 1 if db.execute("select 1 from imlec where kaynak = ? and bas_uz = ? and bas_ozet = ? and yol != ? limit 1",
+                                    (kaynak, bu, oz, ys)).fetchone() else 0
+            self.not_["kopya"] += kopya
         with db:
             if a["yanit"]:
                 db.executemany(
@@ -512,10 +533,10 @@ class Tur:
                 db.executemany("insert or ignore into eylem (dosya, ofset, zaman) values (?,?,?)", a["eylem"])
             if yeni:
                 db.execute("insert into imlec (yol, kaynak, tur, rol, cihaz, inode, ofset, boyut, mtime, bas_ozet, bas_uz, ilk, son_okuma, "
-                           "satir, bozuk, dogum) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                           "satir, bozuk, dogum, kopya) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                            (ys, kaynak, tur, rol, st.st_dev, st.st_ino, yeni_ofset, st.st_size, st.st_mtime, oz, bu, simdi, simdi,
                             a["satir"], a["bozuk"], a["ilk_zaman"] or utc_metin(dt.datetime.fromtimestamp(
-                                getattr(st, "st_birthtime", None) or st.st_mtime, UTC))))
+                                getattr(st, "st_birthtime", None) or st.st_mtime, UTC)), kopya))
             else:
                 db.execute("update imlec set cihaz = ?, inode = ?, ofset = ?, boyut = ?, mtime = ?, bas_ozet = ?, bas_uz = ?, "
                            "son_okuma = ?, satir = satir + ?, bozuk = bozuk + ? where yol = ?",
@@ -735,15 +756,15 @@ def guncel(db, masters=None, durum=None):
     durum = durum or {}
     b, k = {}, {x: {} for x in KAYNAK}
     for kaynak in ("oturum", "masaustu", "robot"):
-        dokum = _bir(db, "select count(*) from imlec where kaynak = ?", (kaynak,))
+        dokum = _bir(db, "select count(*) from imlec where kaynak = ? and kopya = 0", (kaynak,))
         if not dokum and durum.get(kaynak) != "okundu":
             continue
         o, y, n = db.execute("select coalesce(sum(girdi + onbellek_okuma + onbellek_yazma), 0), coalesce(sum(cikti), 0), count(*) "
                              "from yanit where kaynak = ?", (kaynak,)).fetchone()
         k[kaynak].update(jeton=o + y, jeton_okunan=o, jeton_yazilan=y, yanit=n, dokum=dokum)
         k[kaynak]["cagri"] = _bir(db, "select count(*) from cagri where kaynak = ?", (kaynak,))
-        k[kaynak]["kosu"] = sum(n for t, n in db.execute("select tur, count(*) from imlec where kaynak = ? group by tur", (kaynak,))
-                                if (kaynak, t) not in KOPYA)
+        k[kaynak]["kosu"] = sum(n for t, n in db.execute("select tur, count(*) from imlec where kaynak = ? and kopya = 0 group by tur",
+                                                          (kaynak,)) if (kaynak, t) not in KOPYA)
         k[kaynak]["oturum"] = _bir(db, "select count(*) from oturum where kaynak = ?", (kaynak,))
     for kaynak, birim, sql in (("eylem", "eylem", "select count(*) from eylem"),
                                ("git", "git_satir", "select coalesce(sum(eklenen + silinen), 0) from git_commit"),
@@ -822,9 +843,25 @@ def ayna_yolu():
     return pathlib.Path(str(defter_yolu()) + ".yuksek-su.json")
 
 
-def ayna_oku():
-    """Ayna → ("ayna", W, değerler). Sürüm 2: {"surum": 2, "zaman": W, "deger": {…}}; sürüm 1 (düz sözlük): W = dosyanın mtime'ı."""
-    yol = ayna_yolu()
+def ayna2_yolu():
+    """İKİNCİ ayna, defterden BAŞKA dizinde: ~/.recla bütünüyle (defter + ayna) kaybolsa da yüksek su kalır (29 Eyl onarım 2: "defter
+    ve ayna aynı dizinde; ikisi birlikte kaybolursa ve basılı dosya ile uzak okuyucu yoksa sayaç düşüyor"). $/_arsiv hareket_arsiv'in
+    kökü: eski dökümler oraya taşınır, sayacın yüksek suyu da orada kalır. RECLA_SAYAC_AYNA2 ile değişir ("" = kapalı); başka bir
+    defterle (RECLA_SAYAC_DEFTER) koşan tur gerçek ikinci aynayı okumaz, yazmaz (sınama gerçek sayıya dokunmasın)."""
+    if "RECLA_SAYAC_AYNA2" in os.environ:
+        v = os.environ["RECLA_SAYAC_AYNA2"].strip()
+        return pathlib.Path(v) if v else None
+    if os.environ.get("RECLA_SAYAC_DEFTER"):
+        return None
+    return H.OLCUM_KOK / "_arsiv" / "sayac" / "hareket-yuksek-su.json"
+
+
+AYNA2_DURUM = {"durum": "kapali"}     # son turda ikinci aynanın yazımı: kapali · yazildi · yazilamadi (özet satırı söyler, gizlemez)
+
+
+def ayna_oku(yol=None, ad="ayna"):
+    """Ayna → (ad, W, değerler). Sürüm 2: {"surum": 2, "zaman": W, "deger": {…}}; sürüm 1 (düz sözlük): W = dosyanın mtime'ı."""
+    yol = yol or ayna_yolu()
     try:
         v = json.loads(yol.read_text(encoding="utf-8"))
         mt = yol.stat().st_mtime
@@ -832,10 +869,28 @@ def ayna_oku():
         return None
     if isinstance(v, dict) and v.get("surum") == AYNA_SURUM and isinstance(v.get("deger"), dict):
         w = v.get("zaman")
-        return ("ayna", w if isinstance(w, str) and _UTC_METIN.match(w) else None, v["deger"])
+        return (ad, w if isinstance(w, str) and _UTC_METIN.match(w) else None, v["deger"])
     if isinstance(v, dict):
-        return ("ayna", utc_metin(dt.datetime.fromtimestamp(mt, UTC)), v)
+        return (ad, utc_metin(dt.datetime.fromtimestamp(mt, UTC)), v)
     return None
+
+
+def aynalar():
+    """Okunabilen aynalar: defterin yanındaki + ikinci (başka dizin)."""
+    out = [ayna_oku()]
+    y2 = ayna2_yolu()
+    if y2 is not None:
+        out.append(ayna_oku(y2, "ayna2"))
+    return [x for x in out if x]
+
+
+def _ayna_yaz(yol, z, tum):
+    """Atomik yazım (geçici dosya + os.replace), izin 600. Yalnız anahtar (küme kodu) ve sayı taşır."""
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    tmp = yol.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"surum": AYNA_SURUM, "zaman": z, "deger": tum}, sort_keys=True), encoding="utf-8")
+    _yalniz_sahip(tmp)
+    os.replace(str(tmp), str(yol))
 
 
 def basili_yolu():
@@ -850,8 +905,8 @@ def basili_yolu():
 
 
 def dis_kaynaklar(ek=()):
-    """Defterin dışındaki yüksek su kaynakları: ayna · basılı dosya · ek (--yaz hedefi, yayındaki okuyucu)."""
-    out = [ayna_oku()]
+    """Defterin dışındaki yüksek su kaynakları: iki ayna · basılı dosya · ek (--yaz hedefi, yayındaki okuyucu)."""
+    out = aynalar()
     b = basili_yolu()
     if b is not None:
         out.append(sayac_dosyasi(b, "basili"))
@@ -871,7 +926,7 @@ def sonrasi(db, anahtar, w):
     if birim == "cagri":
         return _bir(db, "select count(*) from cagri where zaman > ? and kaynak in (%s)" % yer, (w,) + ks)
     if birim in ("dokum", "kosu"):
-        return sum(n for kk, tt, n in db.execute("select kaynak, tur, count(*) from imlec where dogum > ? and kaynak in (%s) "
+        return sum(n for kk, tt, n in db.execute("select kaynak, tur, count(*) from imlec where dogum > ? and kopya = 0 and kaynak in (%s) "
                                                  "group by 1, 2" % yer, (w,) + ks)
                    if birim == "dokum" or (kk, tt) not in KOPYA)
     if birim == "oturum":
@@ -945,17 +1000,23 @@ def yuksek_su(db, b, k, simdi, dis=()):
             out_b[birim] = v
         else:
             out_k.setdefault(kaynak, {})[birim] = v
-    # Ayna: defterin BÜTÜN yüksek suyu (bu turda ölçülmeyen anahtar dahil) + eski aynada kalan geçerli anahtar; hiçbiri düşmez.
-    onceki = ayna_oku()
+    # Ayna: defterin BÜTÜN yüksek suyu (bu turda ölçülmeyen anahtar dahil) + iki aynada kalan geçerli anahtar; hiçbiri düşmez.
+    # İki ayna aynı içeriği taşır; biri kaybolsa öteki bir sonraki turda onu yeniden kurar.
     tum = {r[0]: r[1] for r in db.execute("select birim, deger from yuksek_su") if anahtar_coz(r[0])}
-    for a_, v in ((onceki or (None, None, {}))[2] or {}).items():
-        if anahtar_coz(a_) and _sayi(v) and v > tum.get(a_, -1):
-            tum[a_] = v
-    ayna = ayna_yolu()
-    tmp = ayna.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"surum": AYNA_SURUM, "zaman": z, "deger": tum}, sort_keys=True), encoding="utf-8")
-    _yalniz_sahip(tmp)
-    os.replace(str(tmp), str(ayna))
+    for onceki in aynalar():
+        for a_, v in (onceki[2] or {}).items():
+            if anahtar_coz(a_) and _sayi(v) and v > tum.get(a_, -1):
+                tum[a_] = v
+    _ayna_yaz(ayna_yolu(), z, tum)
+    y2 = ayna2_yolu()
+    if y2 is None:
+        AYNA2_DURUM["durum"] = "kapali"
+    else:
+        try:
+            _ayna_yaz(y2, z, tum)
+            AYNA2_DURUM["durum"] = "yazildi"
+        except OSError as e:                  # ikinci ayna yazılamazsa tur durmaz (defter + ilk ayna yazıldı); özet satırı söyler
+            AYNA2_DURUM["durum"] = "yazilamadi (%s)" % type(e).__name__
     return out_b, out_k
 
 
@@ -1198,6 +1259,7 @@ def ozet_metni(t, s, a):
         if x in b:
             satir.append("  %-15s %s" % (x, _bin(b[x])))
     satir.append("  kaynak: " + " · ".join("%s %s" % (k, s["durum"][k]) for k in KAYNAK))
+    satir.append("  ikinci ayna: %s · kopya döküm (bu tur, sayılmadı): %d" % (AYNA2_DURUM["durum"], t.not_.get("kopya", 0)))
     for k in KAYNAK:
         if k in s["kaynak"]:
             satir.append("  %-9s %s" % (k, " · ".join("%s %s" % (x, _bin(v)) for x, v in s["kaynak"][k].items())))
@@ -1235,13 +1297,15 @@ def sina():
 
     asil = {k: os.environ.get(k) for k in ("RECLA_SAYAC_CC", "RECLA_SAYAC_COWORK", "RECLA_SAYAC_ROBOT", "RECLA_SAYAC_EYLEM",
                                            "RECLA_SAYAC_MASTERS", "RECLA_SAYAC_DEFTER", "RECLA_SAYAC_GIT", "N8N_API_KEY",
-                                           "RECLA_SAYAC_BASILI")}
+                                           "RECLA_SAYAC_BASILI", "RECLA_SAYAC_AYNA2")}
     d = pathlib.Path(tempfile.mkdtemp(prefix="hareket-sayac-sina-"))
     try:
         cc, cw, rb, ey, ms = d / "cc", d / "cowork", d / "Robotlar", d / "eylem", d / "Masters"
         os.environ.update(RECLA_SAYAC_CC=str(cc), RECLA_SAYAC_COWORK=str(cw), RECLA_SAYAC_ROBOT=str(rb), RECLA_SAYAC_EYLEM=str(ey),
                           RECLA_SAYAC_MASTERS=str(ms), RECLA_SAYAC_DEFTER=str(d / "defter.sqlite"), RECLA_SAYAC_GIT="", N8N_API_KEY="",
-                          RECLA_SAYAC_BASILI=str(d / "basili" / "sayac-son.json"))
+                          RECLA_SAYAC_BASILI=str(d / "basili" / "sayac-son.json"),
+                          RECLA_SAYAC_AYNA2=str(d / "baska-dizin" / "_arsiv" / "sayac" / "hareket-yuksek-su.json"))
+        ayna2 = pathlib.Path(os.environ["RECLA_SAYAC_AYNA2"])
         simdi = dt.datetime(2026, 9, 29, 3, 0, 30, tzinfo=UTC)
         SID = "11111111-2222-3333-4444-555555555555"
         # Gizlilik iğneleri: komut, yol, e-posta, sır, müşteri adı, oturum kimliği. Yayında 0 olmalı.
@@ -1373,10 +1437,17 @@ def sina():
         kontrol("defter · ayna · kilit yalnız sahibince okunur (600)", set(izin.values()) == {"0o600"}, izin)
         db.close()
 
-        def defter_sil(ayna_da=False):
-            for ek_ in ("", "-wal", "-shm") + ((".yuksek-su.json",) if ayna_da else ()):
+        def defter_sil(ayna_da=False, ayna2_da=None):
+            """ayna_da: defterin yanındaki ayna da gider. ayna2_da (varsayılan ayna_da ile aynı): başka dizindeki ikinci ayna da gider
+            (T7 basılı dosyayı ve --yaz hedefini TEK BAŞINA sınar; ikinci ayna T8'de ayrı sınanır)."""
+            for ek_ in ("", "-wal", "-shm", ".kilit") + ((".yuksek-su.json",) if ayna_da else ()):
                 try:
                     os.remove(str(d / "defter.sqlite") + ek_)
+                except OSError:
+                    pass
+            if (ayna_da if ayna2_da is None else ayna2_da):
+                try:
+                    os.remove(str(ayna2))
                 except OSError:
                     pass
 
@@ -1437,6 +1508,40 @@ def sina():
                 all(s9e["birim"][x] >= s9d["birim"][x] for x in s9d["birim"]) and s9e["kaynak"]["masaustu"] == s9d["kaynak"]["masaustu"],
                 {x: (s9e["birim"].get(x), s9d["birim"][x]) for x in s9d["birim"] if s9e["birim"].get(x, -1) < s9d["birim"][x]})
         os.environ["RECLA_SAYAC_BASILI"] = str(basili)
+        # T8 · ~/.recla BÜTÜNÜYLE kayboldu (defter + ayna + kilit), basılı dosya ve uzak okuyucu yok: yalnız BAŞKA dizindeki ikinci ayna
+        #      kalır. Kırmızı örnek önce: ikinci ayna da yoksa sayaç düşer (onarım 2 öncesi risk, 23.977.949 → 14.976.271 kopya sınaması);
+        #      yeşil: ikinci aynayla düşmez, kayıptan sonraki yeni hareket aynı turda eklenir.
+        _, s_ref, _ = kos(280)
+        try:
+            izin2, a2 = oct(os.stat(str(ayna2)).st_mode & 0o777), json.loads(ayna2.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            izin2, a2 = None, {"deger": {}}
+        kontrol("T8 · ikinci ayna başka dizinde yazıldı: 600 · sürüm 2 · yalnız küme anahtarı ve sayı (yol, metin 0)",
+                izin2 == "0o600" and a2.get("surum") == AYNA_SURUM and a2["deger"].get("jeton") == s_ref["birim"]["jeton"]
+                and all(anahtar_coz(x) and _sayi(v) for x, v in a2["deger"].items()) and not H.YASAK.search(json.dumps(a2)),
+                (izin2, a2.get("surum"), a2.get("deger", {}).get("jeton"), s_ref["birim"]["jeton"]))
+        yedek2 = ayna2.read_bytes() if ayna2.exists() else None
+        os.environ["RECLA_SAYAC_BASILI"] = ""
+        defter_sil(ayna_da=True, ayna2_da=True)
+        _, s_kirmizi, _ = kos(283)
+        kontrol("T8 · kırmızı örnek: defter + iki ayna + basılı yok → sayaç DÜŞER (jeton %d → %d): ikinci aynanın işi gerçek"
+                % (s_ref["birim"]["jeton"], s_kirmizi["birim"]["jeton"]), s_kirmizi["birim"]["jeton"] < s_ref["birim"]["jeton"],
+                (s_kirmizi["birim"]["jeton"], s_ref["birim"]["jeton"]))
+        defter_sil(ayna_da=True, ayna2_da=True)
+        if yedek2 is not None:
+            ayna2.write_bytes(yedek2)                        # kırmızı turun yazdığı küçük değer yerine T8 öncesi ikinci ayna
+        n4 = 3 + 10 + 4000 + 100
+        ek(ust, yanit("msg_11", SID, "2026-09-29T03:05:15.000Z", 4000, araclar=[("toolu_13", "Grep", {"pattern": "x"})]))
+        _, s_yesil, _ = kos(287)
+        kontrol("T8 · ~/.recla bütünüyle gitti, yalnız ikinci ayna kaldı: sayaç düşmedi, yeni hareket aynı turda eklendi (jeton +%d · çağrı +1)"
+                % n4, fark(s_yesil, s_ref, ("jeton", "cagri")) == (n4, 1)
+                and all(s_yesil["birim"][x] >= s_ref["birim"][x] for x in s_ref["birim"])
+                and s_yesil["kaynak"].get("masaustu") == s_ref["kaynak"]["masaustu"],
+                (fark(s_yesil, s_ref, ("jeton", "cagri")), {x: (s_yesil["birim"].get(x), v) for x, v in s_ref["birim"].items()
+                                                              if s_yesil["birim"].get(x, -1) < v}))
+        kontrol("T8 · ~/.recla'daki ayna ikinci aynadan yeniden kuruldu (aynı jeton)",
+                json.loads((d / "defter.sqlite.yuksek-su.json").read_text(encoding="utf-8"))["deger"]["jeton"] == s_yesil["birim"]["jeton"])
+        os.environ["RECLA_SAYAC_BASILI"] = str(basili)
         # 8 · paket kapısı: küçülen toplam · yol · metin · küme dışı → DUR
         t10, s10, a10 = kos(290, acik=True)
         p = paket(s10, a10, t10.db, simdi)
@@ -1487,6 +1592,39 @@ def sina():
                 (g1["birim"]["git_satir"], g1["birim"]["git_commit"], g2["birim"]["git_satir"], g3["birim"]["git_satir"], g3["birim"]["git_commit"])
                 == (3, 1, 3, 4, 2), (g1["birim"]["git_satir"], g3["birim"]["git_satir"], g3["birim"]["git_commit"]))
         kontrol("git durumu okundu", g3["durum"]["git"] == "okundu")
+        # 11 · kopya döküm: kökün içinde başka yola KOPYALANAN ya da TAŞINAN döküm yeni döküm/koşu sayılmaz (onarım 2 öncesi +1'di);
+        #      gerçekten yeni döküm yine +1. Jeton, yanıt, çağrı zaten tekil anahtarla tek. AYRI ve TEMİZ defterle: yukarıdaki kayıp
+        #      sınamalarının çapası ve yüksek suyu SUM'daki +1'i örtmesin (örtünce kırmızı örnek kopyada yeşil kalıyordu).
+        d11 = d / "kopya"
+        cc11 = d11 / "cc"
+        os.environ.update(RECLA_SAYAC_CC=str(cc11), RECLA_SAYAC_COWORK=str(d11 / "yok"), RECLA_SAYAC_ROBOT=str(d11 / "yok"),
+                          RECLA_SAYAC_EYLEM=str(d11 / "yok"), RECLA_SAYAC_MASTERS=str(d11 / "yok"),
+                          RECLA_SAYAC_DEFTER=str(d11 / "defter.sqlite"), RECLA_SAYAC_GIT="", RECLA_SAYAC_BASILI="", RECLA_SAYAC_AYNA2="")
+        ilk11 = cc11 / "-Users-ali-proje" / (SID + ".jsonl")
+        ek(ilk11, {"type": "user", "sessionId": SID, "timestamp": "2026-09-29T03:05:30.000Z", "message": {"content": "iş " + "z" * 300}},
+           yanit("msg_k1", SID, "2026-09-29T03:05:40.000Z", 70, araclar=[("toolu_k1", "Read", {})]))
+        _, k0, _ = kos(330)
+        sabit_k = ("dokum", "kosu", "jeton", "yanit", "cagri", "oturum")
+        kopya_yol = cc11 / "-Users-ali-kopya" / (SID + ".jsonl")
+        kopya_yol.parent.mkdir(parents=True)
+        shutil.copy2(str(ilk11), str(kopya_yol))
+        _, k1, _ = kos(340)
+        kontrol("kopya döküm: kök içinde kopyalanan döküm yeni döküm/koşu sayılmadı (döküm %d · koşu %d aynı)" % (k0["birim"]["dokum"],
+                k0["birim"]["kosu"]), all(k1["birim"][x] == k0["birim"][x] for x in sabit_k),
+                {x: (k1["birim"][x], k0["birim"][x]) for x in sabit_k})
+        tasinan = cc11 / "-Users-ali-tasinan" / "oturum.jsonl"
+        tasinan.parent.mkdir(parents=True)
+        shutil.move(str(kopya_yol), str(tasinan))
+        _, k2, _ = kos(350)
+        kontrol("kopya döküm: kök içinde taşınan döküm yeni döküm/koşu sayılmadı",
+                all(k2["birim"][x] == k0["birim"][x] for x in sabit_k), {x: (k2["birim"][x], k0["birim"][x]) for x in sabit_k})
+        SID2 = "22222222-3333-4444-5555-666666666666"
+        ek(cc11 / "-Users-ali-yeni" / (SID2 + ".jsonl"),
+           {"type": "user", "sessionId": SID2, "timestamp": "2026-09-29T03:06:00.000Z", "message": {"content": "yeni iş " + "y" * 400}},
+           yanit("msg_k2", SID2, "2026-09-29T03:06:10.000Z", 50, araclar=[("toolu_k2", "Read", {})]))
+        _, k3, _ = kos(360)
+        kontrol("kopya döküm: gerçekten yeni döküm yine sayıldı (döküm +1 · koşu +1 · çağrı +1 · oturum +1)",
+                fark(k3, k2, ("dokum", "kosu", "cagri", "oturum")) == (1, 1, 1, 1), fark(k3, k2, ("dokum", "kosu", "cagri", "oturum")))
     finally:
         for k, v in asil.items():
             if v is None:
