@@ -401,8 +401,9 @@ def hakkimizda_metin():
 # §3.3). Üç soru: kimiz, ne satıyoruz, neden (Aw9VHaLk 00-ALTYAZI-en.vtt:98-99 "Who are we, what are we selling / and why are we selling
 # it?"). "Ne satıyor" ana sayfanın kendi cümleleri (kur_landing :227 · :355 · :361 · :396; RANDEVU_ACIKLAMA), yeni vaat yok. Olgular
 # künyeden (KASE) ve OLGULAR.md satırlarından (eğitim, tecrübe, Code Chrysalis kişisel beyan, Teknopark 2025, portföy yalnız pcssoft.org).
-# Kalkan bölümler: "Recla nedir?" · "Kim yapıyor?" · "Kısaca" · "Felsefe" · "Recla yapılandırması" · "Altyapı" (OLGULAR "Altyapı
-# satırları ████"; doğru altyapı olguları /kvkk ve /gizlilik'te, test/hukuk-altyapi) · "Ekip" (içeriği "Kim kurdu" ve "Neden var"da).
+# Kalkan bölümler: "Recla nedir?" · "Kim yapıyor?" · "Kısaca" · "Felsefe" · "Recla yapılandırması" · "Ekip" (içeriği "Kim kurdu" ve
+# "Neden var"da). "Altyapı" kalır (test/hukuk-altyapi: /hakkimizda Supabase · n8n · Vercel yerini söyler, #95 ölçümü), yalnız bağlı
+# olmayan WhatsApp ve Instagram DM satırları çıkar (HUKUK-DOGRULAMA-26eyl §4.2: WhatsApp bağlı değil; o satırlar başka ürünü anlatıyordu).
 # XJUqWH34 02-ALTYAZI-ASR-SES.txt:79 "Proxies are acceptable." · :80 "Lying is never allowed."
 HAK_BASLIK = "Hakkımızda · Recla'yı kim kurdu, ne satıyor · Recla"
 HAK_ACIKLAMA = ("Recla'yı PCS Yazılım kurdu; şirketin kurucusu %s. Şirket 2025'te hakem onayıyla Zaim Teknopark'a kabul edildi. "
@@ -432,7 +433,17 @@ def hak_govde():
       '  <p>Ölçülmüş müşteri sonucu henüz yok. Bugünkü kanıt bu sitenin kendisi ve robotların <a href="/robots">/robots</a> sayfasındaki '
       'kayıtları. Acemi değil, erken: ilk sonuç ölçüldüğünde bu satır değişir ve o güne kadar bu sayfada vaka yok. ' + cip("UlyZHxIs", "XJUqWH34") + '</p>\n'
       '  <p>Bugün Recla\'nın kendi içinde %d sistem kurulu; hangisinin kurulu, hangisinin yapımda olduğu /robots sayfasında tek tek yazılı. '
-      % _ko.OLCUM["skill"] + cip("XJUqWH34") + '</p>\n'
+      % _ko.OLCUM["skill"] + cip("XJUqWH34") + '</p>\n\n'
+      '  <h2>Altyapı</h2>\n'
+      '  <p>Recla, kendi sunucusu olmayan dağıtık bir sistem:</p>\n'
+      '  <ul>\n'
+      '    <li><b>Web sayfaları ve formlar:</b> Vercel (sayfalar global CDN\'de; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>\n'
+      '    <li><b>Sunucu:</b> Amazon Web Services (AWS EC2 · Frankfurt / Almanya; n8n self-host)</li>\n'
+      '    <li><b>Veritabanı:</b> Supabase Postgres (AWS eu-central-1 · Frankfurt / Almanya)</li>\n'
+      '    <li><b>AI:</b> Anthropic Claude API (Recla’nın beyni)</li>\n'
+      '    <li><b>E-posta:</b> Resend altyapı</li>\n'
+      '  </ul>\n\n'
+      '  <p>Altyapı trafiği hiçbir kişisel hesabın üzerinden geçmez. Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.</p>\n\n'
       '  <p><a href="/#teshis-formu">On beş dakikalık müşteri kaçağı teşhisini al</a></p>\n\n')
 _HAK_GOVDE_RE = re.compile(r'(<h1>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2>İletişim</h2>)', re.S)
 def hakkimizda_govde():

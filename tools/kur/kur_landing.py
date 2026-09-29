@@ -271,7 +271,7 @@ def landing(takvim=""):
       '<li>' + S("Robotların işini ayrı bir denetçi kontrol eder. Kaydı, geçmeyenler dahil: %d hükümden %d'%s geçti, %d saptı, %d eksik. "
                    "Geçti: iş, fişinde isteneni yaptı · saptı: fişin dışına çıktı · eksik: isteneni tam yapmadı." % (kv["toplam"], d["aligned"], sayi_iyelik(d["aligned"]), d["drifted"], d["incomplete"]),
                  "A separate auditor checks the robots' work. Its log, failures included: %d of %d verdicts passed, %d drifted, %d incomplete. "
-                 "Passed: did what its brief asked · drifted: went outside the brief · incomplete: did only part of it." % (d["aligned"], kv["toplam"], d["drifted"], d["incomplete"]))
+                 "Passed: did what its brief asked · drifted: went outside the brief · incomplete: left part of it undone." % (d["aligned"], kv["toplam"], d["drifted"], d["incomplete"]))
       + ' ' + k("SJ9l98kf") + kayit_bag(m, "organizasyon") + '</li>'
       '<li>' + S("Ölçülmeyen şey vaka dosyamda boş durur, tahminle doldurulmaz.", "What isn't measured stays blank in my case file. No guesses.") + ' ' + k("NYO8E9eD") + '</li>'
       '<li>' + S("Tek tuş, tek eylem: robotların koşuları açık kayda basılır.", "One key, one action: the robots' runs are printed to an open log.") + '</li>'
