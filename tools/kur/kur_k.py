@@ -21,6 +21,8 @@ FORM_CSS = """
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--kotu:#F28B82} }
 :root[data-theme="dark"]{--kotu:#F28B82}
 """
+# Dönüş süresi sayısız (canlı doğruluk İ02, 29 Eyl): formdan ilk aramaya geçen süreyi tutan kayıt yok (aktif teşhis akışı 25 Eyl'den
+# beri 0 koşu, arama insan işi: KARAR-kurulum-form b5). "Beş dakika" CS Triage §3 cheatsheet'inden geliyordu; XJUqWH34 :80 "Lying is never allowed."
 def teshis_formu(m,S,cta_tr,cta_en,takvim=""):
     return ('<form class="form teshis" id="teshis-formu" data-teshis novalidate>'
       '<label for="t-ad">'+S("Adın","Your name")+'</label><input id="t-ad" name="ad" type="text" required autocomplete="name" maxlength="80" enterkeyhint="next">'
@@ -32,7 +34,7 @@ def teshis_formu(m,S,cta_tr,cta_en,takvim=""):
       '<label class="kutu"><input type="checkbox" name="iys_eposta" value="1"><span>'+S("Teşhis dışında Recla'dan e-postayla haber almak istiyorum. İsteğe bağlı; her e-postada tek tıkla çıkış var.","I'd also like to hear from Recla by email. Optional; every email has a one-click unsubscribe.")+'</span></label>'
       '<button class="pill" type="submit" data-gonder>'+S(cta_tr,cta_en)+'</button>'
       '<div class="durum" data-durum role="status" aria-live="polite"></div>'
-      '<small>'+S("Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.","You get one call within five minutes; if there's no answer, one reminder the same day, then it stops.")+' '+k("CS Triage §3","JyW8M2wX")+'</small>'
+      '<small>'+S("Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.","You get one call; if there's no answer, one reminder the same day, then it stops.")+' '+k("JyW8M2wX")+'</small>'
       '</form>'
       '<div class="onay" data-onay hidden data-takvim="'+takvim+'"><p class="gorunen" data-onay-1></p><p data-onay-2></p><p data-onay-3></p><p class="aciklama" data-onay-4></p></div>')
 
@@ -42,12 +44,12 @@ FORM_JS = r"""(function(){
   var T={
     tr:{gonder:"Gönderiliyor…", eksik:"Üç alan gerekli: ad, telefon, işletme adı.", tel:"Telefon numarası eksik görünüyor; en az on rakam gerekir.", eposta:"E-posta adresi bu haliyle geçersiz.", kutu:"E-postayla haber almak için e-posta adresi gerekir; adres yoksa kutu boş sayılır.",
         hata:'Gönderilemedi. Bir daha dene ya da ara: <a class="tel" href="tel:+905352072606">0535 207 26 06</a>',
-        o1:"Alındı, <b>{ad}</b>. <b>{is}</b> için teşhis sırasına girdin.", o2:"Beş dakika içinde <b>{tel}</b> numarasından aranacaksın.",
+        o1:"Alındı, <b>{ad}</b>. <b>{is}</b> için teşhis sırasına girdin.", o2:"<b>{tel}</b> numarasından aranacaksın.",
         o3a:'Şimdi konuşamıyorsan kendine saat seç: <a class="pill cerceve" href="{takvim}" target="_blank" rel="noopener">15 dakikalık teşhis saati seç</a>', o3b:"Şimdi konuşamıyorsan aramada söyle; saat birlikte seçilir.",
         o4:"Aramadan önce {is} adına açık kaynaklardan bakılır; görüşmede ne bulunduğu konuşulur."},
     en:{gonder:"Sending…", eksik:"Three fields are required: name, phone, business name.", tel:"The phone number looks incomplete; at least ten digits are needed.", eposta:"That email address doesn't look valid.", kutu:"To hear from Recla by email, an email address is needed; without one the box counts as unticked.",
         hata:'Couldn’t send. Try again or call: <a class="tel" href="tel:+905352072606">+90 535 207 26 06</a>',
-        o1:"Received, <b>{ad}</b>. <b>{is}</b> is in the diagnosis queue.", o2:"You’ll get a call at <b>{tel}</b> within five minutes.",
+        o1:"Received, <b>{ad}</b>. <b>{is}</b> is in the diagnosis queue.", o2:"You’ll get a call at <b>{tel}</b>.",
         o3a:'Can’t talk right now? Pick a time: <a class="pill cerceve" href="{takvim}" target="_blank" rel="noopener">Choose a 15-minute diagnosis slot</a>', o3b:"Can’t talk right now? Say so on the call; a time is picked together.",
         o4:"Before the call, {is} is looked up in public sources; what was found is discussed on the call."}
   };
