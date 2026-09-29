@@ -283,7 +283,7 @@ degismiyor robots sayfasinda"* · *"25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4
 | Kopya döküm | `imlec.kopya` | kökün içinde başka yola kopyalanan ya da taşınan döküm (aynı kaynakta ilk 4 KB özeti aynı, en az 256 bayt) yeni döküm/koşu sayılmaz; gerçekten yeni döküm sayılır. Yalnız YENİ satırda karar: eski satırlar yeniden sınıflanmaz (sayı düşmez, yüksek suyun altında donmaz). 29 Eyl gerçek defterde 1 örnek: aynı robot koşusunun 3 kopya `akis.jsonl`'i (eski satır, sayıda kalır) |
 | Yayın değeri | `sayac_nesnesi()` · `yuksek_su()` | MAX(SUM, yüksek su, çapa terimi): döküm arşivlense ya da silinse de sayı düşmez. Hiç okunmamış kaynağın birimi yazılmaz (0 değil); bir kez yayınlanan anahtar (kaynak kırılımı dahil) bu turda ölçülmese de kalır |
 | Defter kaybı | `yuksek_su()` · `capa` tablosu | dış yüksek su: ayna · basılı `sayac-son.json` · `--yaz` hedefi · yayındaki okuyucu. Defterin kendi yüksek suyunu aşan ve defterin W zamanına kadar açıklayamadığı dış değer P ÇAPA olur: yayın = P + W'den sonra doğan hareket. Kayıptan sonra yeni hareket aynı turda eklenir (donma yok), yeniden okunan eski döküm çift sayılmaz (29 Eyl doğrulayıcısı T5 · T6 · T7) |
-| Arşiv | `hareket_arsiv.py` | 30 günden eski, defterin SONUNA KADAR okuduğu dökümü `$/_arsiv/log/<kaynak>/…gz`'ye sıkıştırır, açıp SHA-256 ile doğrular; yalnız `--uygula` ile kaynağı kaldırır (taşır). Varsayılan kuru |
+| Arşiv | `hareket_arsiv.py` | 30 günden eski, defterin SONUNA KADAR okuduğu dökümü `$/_arsiv/log/<kaynak>/…gz`'ye sıkıştırır, açıp SHA-256 ile doğrular; yalnız `--uygula` ile kaynağı kaldırır (taşır). Varsayılan kuru. İzin: `.gz` 600, arşiv klasörleri 700 (kaynak dökümler gibi; iki kullanıcılı Mac) |
 | Yazma | `robot_hareket_yaz()` sürüm 5 (0089) | sayaç + kaynak kırılımı + durum + anlık + dakika özeti (H1-H4 × rol). **Toplamı küçülten paket REDDEDİLİR** (hepsi ya da hiç); sürüm 1-4 aynen 0088'e (`robot_hareket_yaz4`) |
 | Okuma | `vercel.json` · 0089 | `/robots/sayac.json` → `robot_hareket_sayac_oku` · `/robots/anlik.json` → `robot_hareket_anlik_oku` (anon, STABLE, "yazici": 5). 0088 okuyucuları DEĞİŞMEDİ ("yazici": 4) |
 | Basılı son durum | `sayac-son.json` (`hareket_sayac.py --yaz`) | sayfa bundan basılır; kapıdan geçmezse basım DURUR. `--yaz` hedefteki basılı sayıdan küçük ya da eksik anahtarlı sayacı YAZMAZ (küçülme kapısı, çıkış ≠ 0) |
@@ -295,7 +295,7 @@ python3 tools/kur/hareket_sayac.py --kuru                       # bir tur + öze
 python3 tools/kur/hareket_sayac.py --kuru --json                # sayac.json + anlik.json biçimi + sürüm 5 paketi
 kasa.sh n8n-api -- python3 tools/kur/hareket_sayac.py --yaz tools/kur/sayac-son.json   # basılı son durum (yürütmeler dahil)
 python3 tools/kur/hareket_sayac.py --sina                       # kırmızı/yeşil 54 (sahte kökler; defter kaybı T5 · T6 · T7 · T8, kopya döküm dahil)
-python3 tools/kur/hareket_arsiv.py [--gun 30] [--kopyala|--uygula]   # varsayılan kuru; --sina 8
+python3 tools/kur/hareket_arsiv.py [--gun 30] [--kopyala|--uygula]   # varsayılan kuru; --sina 9
 PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_hareket_sayac_sinama.py <db>   # 0089: 58
 ```
 

@@ -56,6 +56,7 @@ test('2 · arşiv: taşınan döküm sayaçtan düşmez · arşiv kopyası aynı
   const r = py('tools/kur/hareket_arsiv.py', '--sina');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /hareket_arsiv sınama: (\d+)\/\1 yeşil/);
+  assert.ok(r.stdout.includes('arşiv yalnız sahibince okunur'), 'arşiv izin sınaması (600/700) yok');
   const kaynak = oku('tools/kur/hareket_arsiv.py');
   assert.match(kaynak, /kip = "tasi" if "--uygula" in argv/, 'varsayılan kip kuru olmalı');
   assert.ok(kaynak.indexOf('os.remove(str(p))') > kaynak.indexOf('_sha(gecici, gz=True) != kaynak_sha'), 'kaynak doğrulamadan önce kaldırılıyor');

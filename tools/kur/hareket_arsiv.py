@@ -23,7 +23,7 @@ Kaynak izi: a0GjG6td "Log everything - every action auditable" (kareler-ocr.json
 kapsamıyor [TÜRETİLDİ]. Kök kural "silme yok (taşı)": $/CLAUDE.md §4.
 """
 import datetime as dt
-import gzip, hashlib, json, os, pathlib, shutil, sys, time
+import gzip, hashlib, json, os, pathlib, shutil, stat, sys, time
 
 KUR = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(KUR))
@@ -70,18 +70,35 @@ def adaylar(db, gun, simdi=None):
                 yield kaynak, p, rel, st.st_size, None
 
 
+def _klasor_yalniz_sahip(kok, klasor):
+    """Arşiv kökünden hedef klasöre kadar her klasör 700 doğar ve 700 kalır: kaynak dökümler 600, arşivi başka hesap okumasın."""
+    klasor.mkdir(mode=0o700, parents=True, exist_ok=True)
+    x = klasor
+    while True:
+        try:
+            os.chmod(str(x), 0o700)
+        except OSError:
+            pass
+        if x == kok or x.parent == x:
+            break
+        x = x.parent
+
+
 def tasi(db, kaynak, p, rel, kip):
     """Bir dosya: sıkıştır → doğrula → (kip 'tasi' ise) kaynağı kaldır. Dönüş: 'arsivlendi' | 'tasindi' | 'zaten' | hata metni."""
-    hedef = arsiv_kok() / kaynak / (rel + ".gz")
+    kok = arsiv_kok()
+    hedef = kok / kaynak / (rel + ".gz")
     kaynak_sha = _sha(p)
     if hedef.exists():
         if _sha(hedef, gz=True) != kaynak_sha:
             return "hedef var ve içeriği farklı: DOKUNULMADI"
+        HSY._yalniz_sahip(hedef)                                   # önceki sürümün 644 bıraktığı arşiv de 600'e iner
         durum = "zaten"
     else:
-        hedef.parent.mkdir(parents=True, exist_ok=True)
+        _klasor_yalniz_sahip(kok, hedef.parent)
         gecici = hedef.with_name(hedef.name + ".yaziliyor")
-        with open(p, "rb") as g, open(gecici, "wb") as ham:
+        with open(p, "rb") as g, os.fdopen(os.open(str(gecici), os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600), "wb") as ham:
+            os.fchmod(ham.fileno(), 0o600)                         # önceden kalmış geçici dosya da 600
             with gzip.GzipFile(fileobj=ham, mode="wb", compresslevel=9, mtime=int(os.stat(p).st_mtime)) as z:
                 shutil.copyfileobj(g, z, 1 << 20)
             ham.flush()
@@ -177,6 +194,11 @@ def sina():
                 r["sonuc"] == {"tasindi": 2} and hedef1.exists() and not eski1.exists() and not eski2.exists() and yeni.exists(), r)
         kontrol("arşiv kopyası açılınca kaynakla bayt bayt aynı (3 satır, JSON)",
                 len(gzip.open(hedef1, "rt", encoding="utf-8").read().splitlines()) == 3)
+        izin = {str(x.relative_to(d)): stat.S_IMODE(os.stat(x).st_mode)
+                for x in (hedef1, hedef1.parent, hedef1.parent.parent, d / "_arsiv" / "log")}
+        kontrol("arşiv yalnız sahibince okunur: .gz 600, arşiv klasörleri 700 (kaynak dökümler 600; iki kullanıcılı Mac)",
+                izin[str(hedef1.relative_to(d))] == 0o600 and all(v == 0o700 for k, v in izin.items() if not k.endswith(".gz")),
+                {k: oct(v) for k, v in izin.items()})
         kontrol("sayaç düşmedi (jeton · çağrı · döküm · yanıt aynı ya da büyük)",
                 all(r["sayac_sonra"][x] >= r["sayac_once"][x] for x in r["sayac_once"]) and r["sayac_sonra"]["cagri"] == 9, r)
         # yeni sayaç turu da düşürmez; arsiv tablosu satırı silinemez
