@@ -1410,7 +1410,7 @@ function Konusma({id, ilk}) {
     if (t.includes("money") || t.includes("para") || t.includes("yol")) {
       await dusun(700); const is = ui.is; const yol = is.yol && is.yollar.find(y => y.id === is.yol);
       ekle({kim: "r", metin: yol ? `${is.ad} için seçili yol: ${yol.ad}. Ödeyen müşteri şu an ${is.odeyen}.` : `${is.ad} için ${is.yollar.filter(y => !y.kapali).length} yol hazırladım. Token satışı önermiyorum: kaynak izinde yok, hukuk ve ödeme içeriyor.`});
-      ekle({kim: "r", kart: {baslik: "MONEY IN yolu", alt: yol ? yol.ad : "Seçim senin", dugmeler: [["Yolları gör", "para", 1]]}});
+      ekle({kim: "r", kart: {baslik: "MONEY IN yolu", alt: yol ? yol.ad : `${is.yollar.filter(y => !y.kapali).length} seçenek · 1 dakika`, dugmeler: [["Yolları gör", "para", 1]]}});
     } else if (t.includes("bul") || t.includes("ara") || t.includes("listele")) {
       await dusun(700); ekle({kim: "r", metin: "Haritada ve yorumlarda arıyorum. Adres, çalışma saati ve yorumlardaki dertleri topluyorum."});
       await dusun(1300, "ariyor"); ekle({kim: "r", kart: {baslik: "3 örnek aday", alt: "Prototip · gerçek kurum değil", dugmeler: [["Müşterilere ekle", "ekle-aday", 1], ["İlk mesajları yaz", "yaz"]]}});
@@ -1425,7 +1425,7 @@ function Konusma({id, ilk}) {
     } else if (t.includes("takip") || t.includes("kimi")) {
       await dusun(800); const m0 = db.musteri[0];
       ekle({kim: "r", metin: m0 ? `${m0.ad} için kısa bir takip yazayım mı?` : "Takip edilecek müşteri yok. Önce MONEY IN yolunu seçelim."});
-      ekle({kim: "r", kart: m0 ? {baslik: "Takip önerisi", alt: `${m0.ad} · 2. mesaj`, dugmeler: [["Takip yaz", "yaz", 1]]} : {baslik: "MONEY IN yolu", alt: "Seçim senin", dugmeler: [["Yolları gör", "para", 1]]}});
+      ekle({kim: "r", kart: m0 ? {baslik: "Takip önerisi", alt: `${m0.ad} · 2. mesaj`, dugmeler: [["Takip yaz", "yaz", 1]]} : {baslik: "MONEY IN yolu", alt: `${ui.is.yollar.filter(y => !y.kapali).length} seçenek · 1 dakika`, dugmeler: [["Yolları gör", "para", 1]]}});
     } else {
       await dusun(900); ekle({kim: "r", metin: "Anladım, bunu bir iş olarak aldım. İlk adımı taslak olarak Onay'a koyacağım; sen bakmadan hiçbir şey gitmez."});
       ekle({kim: "r", kart: {baslik: "İlk adım", alt: "Aday bul, sonra taslak yaz", dugmeler: [["Aday bul", "bul", 1]]}});

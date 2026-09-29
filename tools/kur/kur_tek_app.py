@@ -192,6 +192,13 @@ def onarim_yamala(y, P):
     # (h) S8 sayfa testi: yazma kutusu oku "Gönder" yerine "Mesajı ilet" (ürünün gönder oku; onay istemez, test harfiyle 0)
     k = y.s.count('aria-label="Gönder"'); assert k >= 1, k
     y.s = y.s.replace('aria-label="Gönder"', 'aria-label="Mesajı ilet"')
+    # (h2) S8-1 (SONUC S8 · dogrula:app-kullanici:3[1]): #a-konusma "MONEY IN yolunu göster" / "Bugün kimi takip edelim?" çipleri
+    #   "MONEY IN yolu · Seçim senin" kartını açıyordu (seçimi kullanıcıya bırakan söz). Kartın alt satırı, aynı kartın açılış mesajındaki
+    #   hâliyle aynı olur (isKur sabah kartı: "N seçenek · 1 dakika"); yeni metin yazılmaz. Ölçüm harf duyarsız: sina() · tek_app_olc.mjs
+    y.r('ekle({kim: "r", kart: {baslik: "MONEY IN yolu", alt: yol ? yol.ad : "Seçim senin",',
+        'ekle({kim: "r", kart: {baslik: "MONEY IN yolu", alt: yol ? yol.ad : `${is.yollar.filter(y => !y.kapali).length} seçenek · 1 dakika`,')
+    y.r(': {baslik: "MONEY IN yolu", alt: "Seçim senin",',
+        ': {baslik: "MONEY IN yolu", alt: `${ui.is.yollar.filter(y => !y.kapali).length} seçenek · 1 dakika`,')
     # (i) kararlar: yasak adlar 0, sözler birebir (tam söz /karsilastirma'da)
     y.dilim('const KARARLAR = [', '];\n', KARARLAR_ONARIM)
     return y
@@ -326,6 +333,16 @@ def serit(surum=None):
 
 
 # ── statik sınama: basılı /app'te olması ve olmaması gerekenler ──
+def tr_kucuk(t):  # toLocaleLowerCase('tr') karşılığı: İ → i, I → ı
+    return t.replace('İ', 'i').replace('I', 'ı').lower()
+
+
+def katla(t):  # rcTrKatla karşılığı (CLAUDE.md §2): İ · I · ı · i → i, aksan silinir · boşluk dizisi tek boşluk (satır kırığı arası kaçmaz)
+    import unicodedata
+    t = unicodedata.normalize('NFD', re.sub('[İIı]', 'i', re.sub(r'\s+', ' ', t)))
+    return ''.join(c for c in t if not unicodedata.combining(c)).lower()
+
+
 def sina():
     s = (K / 'app/index.html').read_text()
     g = s[s.index(KOK_DIV):]
@@ -333,7 +350,8 @@ def sina():
     def say(ad, kosul): bulgu.append((ad, bool(kosul)))
     ESKI_AD = 'Rea' + 'der Cla' + 'ude'  # isim göçü kapısı: araç eski adı birleşik yazmaz
     say('robotun eski adı 0', ESKI_AD not in s)
-    say('"seçim senin" 0', 'seçim senin' not in s)
+    # S8-1: harf duyarsız (eski sınama harf duyarlıydı, "Seçim senin" kaçtı) · iki uzayda: tr küçültme (ölçüt) + katla (CLAUDE.md §2)
+    say('"seçim senin" 0 (harf duyarsız: tr küçük + katla)', 'seçim senin' not in tr_kucuk(s) and katla('seçim senin') not in katla(s))
     say('"bu prototipte kapalı" 0', 'bu prototipte kapalı' not in s)
     say('ayrı "sk" işi 0 (Satoshi\'s Keyboard CH içinde)', not re.search(r'^  sk: \{ad: "Satoshi', g, re.M))
     say('varsayılan etiket: Aktif İşler · İşler · Yeni iş', 'const ETIKET_SEN = {ad: "Senin adların", aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};' in g)

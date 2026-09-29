@@ -23,11 +23,17 @@ const b = await chromium.launch();
 // ONARIM 1: yasak 4 · kural 7 · S8 (araç/ürün adları, ders türevi adlar, seçim sözü) · eski ad parçalı (isim göçü kapısı)
 const YASAK = ['Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'Rea' + 'der Cla' + 'ude', 'seçim senin', 'bu prototipte kapalı', 'Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet'];
 
+// S8-1 (SONUC S8 · dogrula:app-kullanici:3[1]): yasak sayımı HARF DUYARSIZ. Eski sayım harf duyarlıydı → "Seçim senin" kaçtı.
+//   İki uzayda sayılır, büyüğü yazılır: toLocaleLowerCase('tr') (ölçüt) ve katla (CLAUDE.md §2 rcTrKatla: İ·I·ı·i → i, aksan silinir;
+//   tr küçültme "ARTIFACTS"ı "artıfacts" yapar, katla yapmaz). Sayfaya giden işlevler kapanış taşımaz → yardımcılar içeride.
+
 // sayfanın içinde: görünür metin, taşma, #FF0033, AA, sonsuz animasyon
 const OLC = (YASAK) => {
   const cihaz = document.querySelector('.cihaz') || document.body;
   const metin = cihaz.innerText;
-  const yasak = Object.fromEntries(YASAK.map(y => [y, metin.split(y).length - 1]));
+  const katla = s => String(s).replace(/\s+/g, ' ').replace(/[İIı]/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), tr = s => String(s).toLocaleLowerCase('tr');
+  const say = (t, y) => t.split(y).length - 1;
+  const yasak = Object.fromEntries(YASAK.map(y => [y, Math.max(say(tr(metin), tr(y)), say(katla(metin), katla(y)))]));
   const tasma = document.documentElement.scrollWidth - innerWidth;
   const rgb = s => { const m = String(s).match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(',').map(x => parseFloat(x)); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   let ff = 0;
@@ -152,6 +158,45 @@ await akis('Hareket azaltma: sonsuz animasyon', async p => {
   const x = await p.evaluate(OLC, YASAK); return { sonsuz: x.sonsuz.length };
 });
 
+// 3 · S8-1: /app'in 45 ekranı (liste elle değil Gezin haritasından: /prototip/serit.js harita.app) × 375/1280 × açık/koyu
+//   + her ekrandaki öneri çiplerine basınca açılan kartlar: Konuşma çipleri (.oneriler .hap) · Sesle yaz örnek cümleleri
+//   (tabaka "Sesle yaz" → yazma kutusuna düşer → Mesajı ilet). Görünür metin = body.innerText (cihaz + üst çubuk + şerit).
+//   Her çip temiz yüklemede (about:blank → adres; /app mesajları kalıcı değil). "seçim senin" ≥1 ya da harita okunamazsa DURUR (çıkış 1).
+const S8_SOZ = 'seçim senin';
+const SAY = ([YASAK, SOZ]) => {
+  const katla = s => String(s).replace(/\s+/g, ' ').replace(/[İIı]/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), tr = s => String(s).toLocaleLowerCase('tr');
+  const say = (t, y) => t.split(y).length - 1, m = document.body.innerText, mt = tr(m), mk = katla(m);
+  const gor = el => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+  const yasak = Object.fromEntries(YASAK.map(y => [y, Math.max(say(mt, tr(y)), say(mk, katla(y)))]).filter(([, v]) => v));
+  const hap = [...document.querySelectorAll('.oneriler .hap')].filter(gor).map(e => e.textContent.trim());
+  const ses = [...document.querySelectorAll('.tabaka')].filter(t => { const b = t.querySelector('.tabaka-bas b'); return b && b.textContent.trim() === 'Sesle yaz'; })
+    .flatMap(t => [...t.querySelectorAll('.liste button.satir')].filter(gor).map(e => e.textContent.trim()));
+  const kart = [...document.querySelectorAll('.eylem-kart')].filter(gor).map(e => [...e.children].filter(x => x.matches('b, span')).map(x => x.textContent.trim()).join(' · '));
+  return { tr: say(mt, tr(SOZ)), katla: say(mk, katla(SOZ)), yasak, hap, ses, kart };
+};
+const serit = await (await fetch(new URL('/prototip/serit.js', A))).text();
+const HV = /^  var V = (.+);$/m.exec(serit);
+const EKRANLAR = HV ? JSON.parse(HV[1]).harita.app.flatMap(([, e]) => e) : [];
+async function s8(w, h, tema) {
+  const [c, p] = await sayfa(w, h, tema); const ekran = [], cip = [];
+  const ac = async (id, ms) => { await p.goto('about:blank'); await p.goto(A + '#' + id, { waitUntil: 'load' }); await p.waitForTimeout(ms); };
+  for (const [ad, id] of EKRANLAR) { await ac(id, /kuruluyor|taslaklar/.test(id) ? 3600 : 2400); ekran.push({ ad, id, ...await p.evaluate(SAY, [YASAK, S8_SOZ]) }); }
+  for (const e of ekran) for (const [tur, liste] of [['hap', e.hap], ['ses', e.ses]]) for (let i = 0; i < liste.length; i++) {
+    await ac(e.id, 2400); let yol = 'tık';  // açılış perdesi ~2 sn tıklamayı yutar (HAFIZA): ≥2,2 sn
+    const hedef = tur === 'hap' ? p.locator('.oneriler .hap').nth(i) : p.locator('.tabaka:has(.tabaka-bas b:text-is("Sesle yaz")) .liste button.satir').nth(i);
+    try { await hedef.click({ timeout: 5000 }); } catch { yol = 'dispatch'; await hedef.dispatchEvent('click'); }
+    if (tur === 'ses') {
+      await p.waitForTimeout(900); const g = p.locator('button[aria-label="Mesajı ilet"]:not([disabled]):visible').first();
+      try { await g.click({ timeout: 5000 }); } catch { yol += ' + dispatch'; await g.dispatchEvent('click'); }
+    }
+    await p.waitForTimeout(3200);
+    const o = await p.evaluate(SAY, [YASAK, S8_SOZ]); cip.push({ ekran: e.id, tur, cip: liste[i], yol, tr: o.tr, katla: o.katla, yasak: o.yasak, kart: o.kart });
+  }
+  await c.close();
+  return { w, tema, ekran: ekran.map(({ hap, ses, kart, ...x }) => ({ ...x, cip: hap.length + ses.length })), cip };
+}
+sonuc.s8 = await Promise.all([[375, 812, 'light'], [375, 812, 'dark'], [1280, 820, 'light'], [1280, 820, 'dark']].map(([w, h, t]) => s8(w, h, t)));
+
 await b.close(); srv.close();
 const g = sonuc.gorunum;
 const ozet = {
@@ -165,5 +210,18 @@ const ozet = {
   ilk_ekran_sonsuz: [...new Set(g.filter(x => x.y === '#a').flatMap(x => x.sonsuz))],
   akis: sonuc.akis
 };
+const s8e = sonuc.s8.flatMap(v => v.ekran.map(x => ({ ...x, v: v.w + ' ' + v.tema }))), s8c = sonuc.s8.flatMap(v => v.cip.map(x => ({ ...x, v: v.w + ' ' + v.tema })));
+ozet.s8 = {
+  soz: S8_SOZ, harita_ekran: EKRANLAR.length, gorunum: s8e.length, cip_basma: s8c.length,
+  cipler: [...new Set(s8c.map(x => x.ekran + ' › ' + x.cip))], dispatch: s8c.filter(x => x.yol !== 'tık').map(x => x.v + ' ' + x.ekran + ' › ' + x.cip + ' (' + x.yol + ')'),
+  tr_toplam: s8e.reduce((t, x) => t + x.tr, 0) + s8c.reduce((t, x) => t + x.tr, 0), katla_toplam: s8e.reduce((t, x) => t + x.katla, 0) + s8c.reduce((t, x) => t + x.katla, 0),
+  yer: [...s8e.filter(x => x.tr || x.katla).map(x => x.v + ' #' + x.id + ' tr ' + x.tr + ' katla ' + x.katla), ...s8c.filter(x => x.tr || x.katla).map(x => x.v + ' #' + x.ekran + ' › ' + x.cip + ' tr ' + x.tr + ' katla ' + x.katla)],
+  kartlar: [...new Set(s8c.flatMap(x => x.kart))],
+  obur_yasak: [...new Set([...s8e, ...s8c].flatMap(x => Object.entries(x.yasak).filter(([k]) => k !== S8_SOZ).map(([k, n]) => (x.id || x.ekran) + ' ' + k + ' ' + n)))]
+};
 writeFileSync(process.argv[2] || join(K, '..', 'tek-app-olcum.json'), JSON.stringify({ ozet, sonuc }, null, 1));
 console.log(JSON.stringify(ozet, null, 1));
+if (!EKRANLAR.length || !ozet.s8.cip_basma || ozet.s8.tr_toplam || ozet.s8.katla_toplam) {
+  console.error(`DURDU · S8-1: "${S8_SOZ}" tr ${ozet.s8.tr_toplam} · katla ${ozet.s8.katla_toplam} · harita ekran ${EKRANLAR.length} · çip basma ${ozet.s8.cip_basma}`);
+  process.exitCode = 1;
+}
