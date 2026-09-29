@@ -17814,7 +17814,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 
    AKTİF İŞLER (yan menü, eski "Son sohbetler"): her satır bir iş + ÖLÇÜLMÜŞ durum.
      Recla çalışıyor = chat_messages asistan satırında plan_pending var, plan_ready/plan_timeout yok, 10 dk'dan genç
-                       (hydrate'teki inFlight deseni) · ya da batches.status = 'sending'.
+                       (hydrate'teki inFlight deseni). Parti: batches.status = 'sending' VE onayı/oluşması 10 dk'dan genç →
+                       "Recla gönderiyor"; eskisi "gönderim bitmedi · ilerleme ████ ölçülmüyor" (updated_at canlıda yok).
      Seni bekliyor   = batches.status = 'awaiting_approval' · approvals.status = 'pending'.
      Kuyrukta        = bu tarayıcının localStorage kuyruğu (recla.msg_queue.<owner>): sunucuya GİTMEDİ, öyle yazılır.
      Öteki satırlar  = "son hareket X önce". Kurgu satır yok. Bir kaynak okunamazsa "████ okunamadı: <kaynak>" yazılır ve
@@ -18041,7 +18042,14 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   }
 
   // ── AKTİF İŞLER: model (saf) ─────────────────────────────────────────────
-  function partiZamani(b){ return { t: b.approved_at || b.created_at }; }
+  // Parti zamanı: canlı batches'te updated_at yok; elde yalnız onay (approved_at) ve oluşma (created_at) anı var. Etiket o alanın
+  // adıyla yazılır ("onaylandı X önce" · "oluştu X önce"): "son hareket" DENMEZ (gönderimin son anı ölçülmüyor).
+  function partiZamani(b){ return b.approved_at ? { t: b.approved_at, on: 'onaylandı ' } : { t: b.created_at, on: 'oluştu ' }; }
+  function enYeniParti(liste){
+    var m = null;
+    liste.forEach(function(b){ var z = partiZamani(b); if (z.t && isFinite(Date.parse(z.t)) && (!m || Date.parse(z.t) > Date.parse(m.t))) m = z; });
+    return m;
+  }
   function aktifModel(v, simdi){
     simdi = simdi || Date.now(); v = v || {};
     var calisan = {};
@@ -18062,16 +18070,25 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         satir.push({ tur: 'calisiyor', baslik: 'Sohbet', oturum: sid, durum: 'Recla çalışıyor', zaman: calisan[sid], on: 'başladı ' });
     });
     var partiler = v.partiler || [];
+    // 'sending' durumu tek başına "çalışıyor" kanıtı değil (depoda 'sending' yazan kod 0; takılı kalabilir): yalnız onayı/oluşması
+    // CALISIR_MS'den genç parti "Recla gönderiyor" der (plan_pending ile aynı sınır). Eskisi "ilerleme ölçülmüyor" diye yazılır.
     var gonderim = partiler.filter(function(b){ return b && b.status === 'sending'; });
-    if (gonderim.length) satir.push({ tur: 'calisiyor', baslik: gonderim.length + ' parti gönderiliyor', sayfa: 'approvals',
-      durum: 'Recla çalışıyor', zaman: enYeni(gonderim.map(partiZamani), 't'), on: 'son hareket ' });
+    if (gonderim.length) {
+      var gz = enYeniParti(gonderim);
+      var taze = !!gz && simdi - Date.parse(gz.t) <= CALISIR_MS;
+      satir.push({ tur: taze ? 'calisiyor' : 'bekliyor', baslik: gonderim.length + ' parti gönderim durumunda', sayfa: 'approvals',
+        durum: taze ? 'Recla gönderiyor' : 'gönderim bitmedi · ilerleme ' + G + ' ölçülmüyor', zaman: gz ? gz.t : null, on: gz ? gz.on : '' });
+    }
     var bekleyen = partiler.filter(function(b){ return b && b.status === 'awaiting_approval'; });
     var onay = (v.onaylar || []).filter(Boolean);
     // İki kaynak ayrı satır: bir onay kaydı bir partiyi gösterebilir, toplanırsa aynı iş iki kez sayılır.
-    if (bekleyen.length) satir.push({ tur: 'bekliyor', baslik: bekleyen.length + ' parti onay bekliyor', sayfa: 'approvals',
-      durum: 'Seni bekliyor', zaman: enYeni(bekleyen.map(partiZamani), 't'), on: 'son hareket ' });
+    if (bekleyen.length) {
+      var bz = enYeniParti(bekleyen);
+      satir.push({ tur: 'bekliyor', baslik: bekleyen.length + ' parti onay bekliyor', sayfa: 'approvals',
+        durum: 'Seni bekliyor', zaman: bz ? bz.t : null, on: bz ? bz.on : '' });
+    }
     if (onay.length) satir.push({ tur: 'bekliyor', baslik: onay.length + ' onay kaydı bekliyor', sayfa: 'approvals',
-      durum: 'Seni bekliyor', zaman: enYeni(onay, 'created_at'), on: 'son hareket ' });
+      durum: 'Seni bekliyor', zaman: enYeni(onay, 'created_at'), on: 'oluştu ' });
     var kuyruk = (v.kuyruk || []).filter(function(m){ return m && typeof m.text === 'string' && m.text.trim(); });
     if (kuyruk.length) satir.push({ tur: 'kuyruk', baslik: kisa(kuyruk[0].text, 60) + (kuyruk.length > 1 ? ' · +' + (kuyruk.length - 1) : ''),
       kuyruk: true, durum: 'Kuyrukta · yalnız bu tarayıcıda, henüz kayda düşmedi' });
@@ -18123,37 +18140,76 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     'teshis.form_received': 'teşhis formu geldi', 'teshis.notified': 'teşhis bildirimi gitti', 'message.sent': 'mesaj gönderildi'
   };
   // 0090 app.yazim / is.durum / app.elle_mesaj kapalı alanları: sözlük dışı değer ████ (serbest metin basılmaz).
+  // Göçlerin açtığı HER tablo (events ve app_robot_eslesme hariç: ikisi kendisi iz) + giriş hesabı; test göçlerden eşler.
+  // Sözlükte olmayan tablo (ör. sonradan açılan) ████ yazılır.
   var TABLO = { owners: 'işletme bilgisi', owner_compliance: 'yasal kimlik (uyum) kaydı', channels: 'kanal kaydı',
                 leads: 'müşteri adayı kaydı', messages: 'mesaj kaydı', batch_leads: 'parti-aday bağı', offers: 'teklif kaydı',
                 batches: 'mesaj partisi', upgrade_requests: 'plan yükseltme isteği', chat_sessions: 'sohbet', chat_messages: 'sohbet mesajı',
                 site_audits: 'site ölçümü', wa_link_codes: 'WhatsApp bağlama kodu', email_suppressions: 'e-posta gönderim engeli',
                 iys_consents: 'İYS izin kaydı', iys_queue: 'İYS bildirim sırası', system_replies: 'otomatik cevap kaydı',
-                channel_suppressions: 'kanal gönderim engeli', wa_sessions: 'WhatsApp oturumu' };
+                channel_suppressions: 'kanal gönderim engeli', wa_sessions: 'WhatsApp oturumu',
+                approvals: 'onay kaydı', calls: 'arama kaydı', call_interrupts: 'arama kesintisi kaydı', conversations: 'konuşma kaydı',
+                deviation_rules: 'sapma kuralı', deviations: 'sapma kaydı', engine_runs: 'motor koşusu', gate_params: 'kapı ayarı',
+                gate_params_rejected: 'reddedilen kapı ayarı', isletme_teshis_talepleri: 'işletme teşhisi talebi',
+                optout_keywords: 'ret sözcüğü', platform_flags: 'platform ayarı (acil durdurma dahil)', price_decisions: 'fiyat kararı',
+                segment_policy: 'segment kuralı', skill_chunks: 'beceri parçası', skill_versions: 'beceri sürümü',
+                system_aliases: 'sistem takma adı', system_outreach_policy: 'sistem ulaşma kuralı', variable_y_kinds: 'değişken türü',
+                robot_hareket: 'robot defteri satırı', robot_hareket_adim: 'robot defteri adımı', robot_hareket_anlik: 'şu an koşan ölçümü',
+                robot_hareket_dakika: 'dakikalık hareket özeti', robot_hareket_etiket: 'robot defteri etiketi',
+                robot_hareket_musteri: 'müşteri portalı eşlemesi', robot_hareket_nabiz: 'robot defteri nabzı',
+                robot_hareket_sayac: 'Recla toplam sayacı', robot_hareket_sayac_kaynak: 'toplam sayaç (kaynak kırılımı)',
+                robot_hareket_sayac_nabiz: 'sayaç ölçüm zamanı', robot_hareket_sinif: 'hareket sınıfı sayımı',
+                'auth.users': 'giriş hesabı' };
   // 0090 §8 sunucu.yazim: KİM yazımın geldiği yoldan (kapalı küme). Doğrudan bağlantının n8n mi, zamanlı iş mi, yönetici mi olduğu
   // ayrılmaz: öyle yazılır. Sözlük dışı yol ████.
-  var YOL = { api: 'Recla sunucusu', dogrudan: 'Recla akışı ya da yönetici (doğrudan bağlantı)', ziyaretci: 'ziyaretçi sayfası' };
-  var ISLEM = { ekle: 'eklendi', degistir: 'değiştirildi', sil: 'silindi' };
-  var ALAN = { content: 'metin', status: 'durum', meta: 'ayar', title: 'başlık', business_name: 'işletme adı', notes: 'not',
+  var YOL = { api: 'Recla sunucusu', dogrudan: 'Recla akışı ya da yönetici (doğrudan bağlantı)', ziyaretci: 'ziyaretçi sayfası',
+              giris: 'Supabase giriş sistemi', diger: 'tanınmayan bağlantı' };
+  var ISLEM = { ekle: 'eklendi', degistir: 'değiştirildi', sil: 'silindi', bosalt: 'tamamen boşaltıldı' };
+  // Sütun adı müşteriye ham basılmaz (doğrulayıcı: "alan: sent_at, durum"): sözlükte olmayan alan yalnız SAYILIR.
+  var ALAN = { content: 'metin', status: 'durum', meta: 'ayar', title: 'başlık', business_name: 'işletme adı', notes: 'not', note: 'not',
                score: 'puan', active: 'açık/kapalı', last_active_at: 'son etkinlik zamanı', email: 'e-posta', phone: 'telefon',
-               plan: 'plan' };
+               plan: 'plan', sent_at: 'gönderim zamanı', approved_at: 'onay zamanı', error: 'hata bilgisi', reason: 'sebep',
+               provider_message_id: 'gönderici mesaj kimliği', processed_at: 'işlenme zamanı', last_sent_at: 'son gönderim zamanı',
+               last_ping_at: 'son yoklama zamanı', unsubscribed_at: 'abonelikten çıkış zamanı', used_at: 'kullanım zamanı',
+               used_by_phone: 'kullanan telefon', whatsapp_phone: 'WhatsApp telefonu', wa_pinged: 'WhatsApp yoklaması',
+               wa_pinged_at: 'WhatsApp yoklama zamanı', wa_skipped: 'WhatsApp atlandı', access_token: 'erişim anahtarı',
+               credentials: 'bağlantı bilgisi', identifier: 'kanal kimliği', active_system_id: 'etkin sistem', cancelled: 'iptal',
+               close_at: 'kapanış zamanı', close_reason: 'kapanış sebebi', mersis_no: 'MERSİS no', needs_rescope: 'yeniden kapsam gereği',
+               package_summary: 'paket özeti', product_photo_url: 'ürün fotoğrafı', qr_data_url: 'QR kodu', qr_expires_at: 'QR süresi',
+               reader_claud_tip: 'Recla ipucu', reader_claud_tip_at: 'Recla ipucu zamanı', recla_plan: 'Recla planı',
+               recla_plan_history: 'plan geçmişi', recla_systems: 'Recla sistemleri', refreshed_at: 'yenilenme zamanı',
+               robot_active: 'robot açık/kapalı', sales_profile: 'satış profili', score_reasoning: 'puan gerekçesi', segment: 'segment',
+               sold_amount_tl: 'satış tutarı', tool_results: 'araç sonuçları', won_from_message_id: 'kazanılan mesaj',
+               last_sign_in_at: 'son giriş zamanı', recovery_sent_at: 'giriş bağlantısı gönderim zamanı', recovery_token: 'giriş bağlantısı',
+               confirmation_sent_at: 'onay bağlantısı gönderim zamanı', confirmation_token: 'onay bağlantısı',
+               email_confirmed_at: 'e-posta onay zamanı', encrypted_password: 'şifre', raw_user_meta_data: 'kullanıcı bilgisi',
+               raw_app_meta_data: 'hesap bilgisi', email_change: 'e-posta değişikliği', phone_change: 'telefon değişikliği',
+               banned_until: 'engel süresi', deleted_at: 'silinme zamanı',
+               deger: 'değer', guncellendi: 'güncellenme zamanı', olcum_zamani: 'ölçüm zamanı', kosan: 'şu an koşan',
+               olculemedi: 'ölçülemeyen', son60: 'son 60 sn', sayi: 'sayı', son_yazim: 'son yazım', kaynaklar: 'kaynak durumu',
+               durum: 'durum', sonuc: 'sonuç' };
   var PARTI = { draft: 'taslak', awaiting_approval: 'onay bekliyor', approved: 'onaylandı', sending: 'gönderiliyor', sent: 'gönderildi',
                 cancelled: 'iptal' };
   var ROL = { user: 'senin adına', assistant: 'Recla adına', tool: 'araç sonucu olarak' };
   var DEFTER_SAHIP = { recla: 'Recla', supervise: 'Supervise' };
   var DEFTER_ISLEM = { ekle: 'bağlandı', degistir: 'yeniden bağlandı', sil: 'artık bağlı değil' };
+  function soz(o, k){ return (typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k)) ? o[k] : null; }
   function olayNe(e, tur){
     if (tur === 'app.yazim' || tur === 'sunucu.yazim') {
-      var alanlar = (Array.isArray(e.alan) ? e.alan : []).filter(function(a){ return typeof a === 'string' && /^[a-z_][a-z0-9_]{0,40}$/.test(a); })
-        .map(function(a){ return ALAN[a] || a; });
-      return (TABLO[e.tablo] || G) + ' ' + (ISLEM[e.islem] || G) + (alanlar.length ? ' · alan: ' + alanlar.join(', ') : '');
+      var ham = Array.isArray(e.alan) ? e.alan : [];
+      var alanlar = ham.filter(function(a){ return soz(ALAN, a); }).map(function(a){ return ALAN[a]; });
+      var diger = ham.length - alanlar.length;
+      var ek = alanlar.length ? ' · alan: ' + alanlar.join(', ') + (diger > 0 ? ' ve ' + diger + ' alan daha' : '')
+             : diger > 0 ? ' · ' + diger + ' alan' : '';
+      return (soz(TABLO, e.tablo) || G) + ' ' + (soz(ISLEM, e.islem) || G) + ek;
     }
-    if (tur === 'is.durum' && (e.yeni || e.eski)) return 'iş durumu: ' + (e.eski ? (PARTI[e.eski] || G) + ' → ' : '') + (PARTI[e.yeni] || G);
-    if (tur === 'app.elle_mesaj') return 'sohbete elle satır eklendi (' + (ROL[e.rol] || G) + ')';
-    if (tur === 'ayar.robot_defteri') return (DEFTER_SAHIP[e.sahip] || G) + ' robot defteri bu hesaba ' + (DEFTER_ISLEM[e.islem] || G);
-    return OLAY[tur] ? OLAY[tur] + (/^app\.(komut|cevap)$/.test(tur) ? ' (metin bu listede yok)' : '') : G + ' sözlük dışı olay';
+    if (tur === 'is.durum' && (e.yeni || e.eski)) return 'iş durumu: ' + (e.eski ? (soz(PARTI, e.eski) || G) + ' → ' : '') + (soz(PARTI, e.yeni) || G);
+    if (tur === 'app.elle_mesaj') return 'sohbete elle satır eklendi (' + (soz(ROL, e.rol) || G) + ')';
+    if (tur === 'ayar.robot_defteri') return (soz(DEFTER_SAHIP, e.sahip) || G) + ' robot defteri bu hesaba ' + (soz(DEFTER_ISLEM, e.islem) || G);
+    return soz(OLAY, tur) ? OLAY[tur] + (/^app\.(komut|cevap)$/.test(tur) ? ' (metin bu listede yok)' : '') : G + ' sözlük dışı olay';
   }
   var AKTOR = { owner: 'sen', model: 'Recla', engine: 'Recla', cron: 'sistem', system: 'sistem', lead: 'müşteri adayı' };
-  var CIDDIYET = { debug: 'kaydedildi', info: 'kaydedildi', warn: 'uyarı', error: 'hata', critical: 'kritik' };
+  var CIDDIYET = { debug: 'ayrıntı kaydı', info: 'kaydedildi', warn: 'uyarı', error: 'hata', critical: 'kritik' };
   // Çizelge (0070) saatlik TOPLAMDIR ve kimin yaptığını taşımaz: müşteri adayı satırına /app'te elle ve CSV ile eklenenler de,
   // parti sayısına senin açtığın partiler de girer. KİM bu yüzden "sen ya da Recla" (uydurma "Recla" yok).
   var CZ = {
@@ -18225,9 +18281,9 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       if (/^app\.(komut|cevap|arac_sonucu)$/.test(tur) && e.ref && mesajId[e.ref]) return;   // aynı hareket chat_messages satırında (metinli) var
       var ciddiyet = e.ciddiyet || e.severity, atlanan = +e.atlanan || 0, id = String(e.id);
       if (!/^\d{1,19}$/.test(id)) return;                          // events.id bigserial: tamsayı değilse satır basılmaz (sayı uydurulmaz)
-      var kim = tur === 'sunucu.yazim' ? (YOL[e.yol] || G) : (AKTOR[e.aktor || e.actor] || 'sistem');
+      var kim = tur === 'sunucu.yazim' ? (soz(YOL, e.yol) || G) : (soz(AKTOR, e.aktor || e.actor) || G);   // aktörü yazılmamış olay: ████ (uydurma "sistem" yok)
       out.push({ t: zaman, kim: kim, ne: olayNe(e, tur),
-        sonuc: (CIDDIYET[ciddiyet] || G) + (atlanan > 0 ? ' · ' + atlanan + ' kontrol atlandı' : ''),
+        sonuc: (soz(CIDDIYET, ciddiyet) || G) + (atlanan > 0 ? ' · ' + atlanan + ' kontrol atlandı' : ''),
         kaynak: { tur: 'olay', id: id, etiket: 'events kaydı #' + id } });
     });
     (v.robot || []).forEach(function(r){
@@ -18254,7 +18310,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     if (k.tur === 'olay' && k.id) return '<a href="' + esc(yol('/kaynak-izi') + '#olay-' + k.id) + '" data-ki-olay="' + esc(k.id) + '">' + esc(k.etiket) + '↗</a>';
     return '';
   }
-  var IM = { sen: '›', Recla: '◈', sistem: '·', 'Recla sunucusu': '◈', 'Recla akışı ya da yönetici (doğrudan bağlantı)': '◈' };
+  var IM = { sen: '›', Recla: '◈', sistem: '·', 'Recla sunucusu': '◈', 'Recla akışı ya da yönetici (doğrudan bağlantı)': '◈',
+             'Supabase giriş sistemi': '·' };
   function izSatirHtml(s){
     var k = s && kaynakHtml(s.kaynak);
     if (!k) return '';                                         // kaynaksız satır basılmaz
@@ -18282,13 +18339,12 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   // Kapsam: /app kodundaki doğrudan tablo yazımları (toplam) ve 0090'ın tetik koyduğu tablolar. İkisi de
   // test/app-kaynak-izi.test.mjs'te koddan ve göç dosyasından yeniden sayılır; tutmazsa test kırılır.
   // sunucu: 0090 §8'in tetik koyduğu tablolar ve Recla sunucusunun (claude-proxy) doğrudan yazım yeri sayısı; test depodan yeniden sayar.
+  // sunucu.yer: Recla sunucusunun (claude-proxy) doğrudan yazım yeri sayısı; test depodan yeniden sayar. Veritabanı kapsamı SABİT
+  // DEĞİL: göç 0090 uygulanınca okuyucu katalogdan ölçer (kapsam: izlenen/izlenmeyen tablo · giriş izi · yeni tablo tetiği).
   var KAPSAM = { toplam: 67, rpc: ['uyum_kaydet'],
                  tablolar: ['batch_leads', 'batches', 'channels', 'chat_messages', 'chat_sessions', 'leads', 'messages', 'offers',
                             'owners', 'upgrade_requests'],
-                 sunucu: { yer: 106,
-                           tablolar: ['batch_leads', 'batches', 'channel_suppressions', 'channels', 'chat_messages', 'chat_sessions',
-                                      'email_suppressions', 'iys_consents', 'iys_queue', 'leads', 'messages', 'offers', 'owner_compliance',
-                                      'owners', 'site_audits', 'system_replies', 'upgrade_requests', 'wa_link_codes', 'wa_sessions'] } };
+                 sunucu: { yer: 106 } };
   function cozunurlukHtml(d, simdi){
     var h = '<div class="rc-cz__durum">Senin işlerin: ' + tazelikMetni(d)
       + (d.okundu ? ' · son okuma ' + yasSpan(d.okundu, '', simdi) : '') + '</div>';
@@ -18300,22 +18356,43 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     }
     if (d.goc !== true) h += '<div class="rc-cz__durum rc-cz__durum--bekliyor">Silinen sohbetin izi kalmaz (göç 0090 uygulanana dek).</div>';
     var yer = '/app\'in doğrudan tablo yazdığı ' + KAPSAM.toplam + ' yer ve ' + KAPSAM.rpc.join(', ') + ' rpc\'si';
-    var n = KAPSAM.sunucu.tablolar.length;
-    var sunucu = 'Recla sunucusunun ve akışlarının yazdığı ' + n + ' tablonun her ekleme · değiştirme · silmesi (sunucunun '
-      + KAPSAM.sunucu.yer + ' yazım yeri dahil)';
-    h += '<div class="rc-cz__durum">'
-      + (d.goc === true
-          ? 'İzlenen: ' + yer + ' · ' + sunucu + ' (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: bu '
-            + n + ' tablo dışındaki tablolara yazım ve okumalar.'
-          : 'İzlenmeyen: ' + yer + ' (göç 0090 uygulanınca izlenir) · ' + sunucu + ' (göç 0090 uygulanınca izlenir).')
-      + ' "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
+    var sunucu = 'veritabanındaki her tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun '
+      + KAPSAM.sunucu.yer + ' yazım yeri, akışlar ve robot defteri dahil)';
+    var k = d.kapsam;
+    if (d.goc === true && k && tamSayi(k.izli) && tamSayi(k.izsiz)) {
+      // Kapsam katalogdan ÖLÇÜLDÜ (0090 kaynak_izi_oku): sabit liste yok. Metin sabitlerden; tablo adı yalnız biçim denetimiyle.
+      var ad = Array.isArray(k.izsiz_adlar) ? k.izsiz_adlar.filter(function(x){ return typeof x === 'string' && /^[a-z_][a-z0-9_]{0,62}$/.test(x); }) : [];
+      var yok = ['okumalar', 'şema değişiklikleri (tablo açma/silme)'];
+      if (k.giris_izi !== true) yok.push('giriş hesabı değişiklikleri (' + G + ' giriş sistemine tetik kurulamadı)');
+      if (k.izsiz > 0) yok.push(k.izsiz + ' tablo' + (ad.length ? ' (' + ad.join(', ') + ')' : ''));
+      if (k.olay_tetigi !== true) yok.push('bundan sonra açılacak tablolar (' + G + ' yeni tablo tetiği kurulamadı)');
+      h += '<div class="rc-cz__durum">İzlenen (ölçüldü): ' + yer + ' · veritabanındaki ' + k.izli + ' tablonun ekleme · değiştirme · '
+        + 'silme · boşaltması (Recla sunucusunun ' + KAPSAM.sunucu.yer + ' yazım yeri, akışlar ve robot defteri dahil)'
+        + (k.giris_izi === true ? ' · giriş hesabı değişiklikleri' : '')
+        + ' (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: ' + yok.join(' · ')
+        + '. "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
+    } else if (d.goc === true) {
+      h += '<div class="rc-cz__durum rc-cz__durum--bekliyor">İzlenen: ' + yer + ' · ' + sunucu + ' · kapsam ölçümü ' + G
+        + ' okunamadı. "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
+    } else {
+      h += '<div class="rc-cz__durum">İzlenmeyen: ' + yer + ' (göç 0090 uygulanınca izlenir) · ' + sunucu
+        + ' (göç 0090 uygulanınca izlenir). "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
+    }
+    // Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaç/durum yazımları): kayıtta, listede varsayılan olarak yok; sayısı yazar,
+    // istenince listelenir (satırları 100'lük pencereyi doldurup "işletme bilgin değişti" diye okunuyordu).
+    var a = d.ayrinti;
+    if (d.goc === true && a && tamSayi(a.sayi_24sa) && a.sayi_24sa > 0) {
+      h += '<div class="rc-cz__durum">Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaçları): son 24 saatte ' + sayi(a.sayi_24sa)
+        + (a.son && isFinite(Date.parse(a.son)) ? ' · son ' + yasSpan(a.son, '', simdi) : '')
+        + ' · <button type="button" data-ki-ayrinti>' + (a.listede === true ? 'listeden çıkar' : 'listede göster') + '</button></div>';
+    }
     if (d.hatalar && d.hatalar.length) h += '<div class="rc-cz__durum rc-cz__durum--bekliyor">' + esc(G + ' okunamadı: ' + d.hatalar.join(', ') + ' · o kaynağın satırı listede yok') + '</div>';
     return h;
   }
 
   // ── veri (RLS'li; yalnız giriş yapmış sahibin kendi satırları) ────────────
   var durum = { goc: null, kanal: null, kanalDurum: null, rtOnay: false, rtHata: null, okundu: null, robot: null, robotAn: 0,
-                sayac: 0, mesgul: false, sonOkuma: 0, olayaKaydi: false };
+                sayac: 0, mesgul: false, sonOkuma: 0, olayaKaydi: false, ayrinti: false };
   function girisli(){ var R = W.RECLA; return (R && R.live && R.supabase && R.owner && R.owner.id) ? R : null; }
   function yakala(p){ return Promise.resolve(p).then(function(x){ return x || {}; }, function(e){ return { error: e }; }); }
   function kuyrukOku(oid){
@@ -18424,7 +18501,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     if (!R) return { hata: 'giris', kesin: await girisYok() };
     var sb = R.supabase, oid = R.owner.id;
     var robot = await robotOku(R);
-    var ki = durum.goc === true ? await yakala(sb.rpc('kaynak_izi_oku', { p_once: null, p_n: 100 })) : { error: 'goc' };
+    var ki = durum.goc === true ? await yakala(sb.rpc('kaynak_izi_oku', { p_once: null, p_n: 100, p_ayrinti: durum.ayrinti === true })) : { error: 'goc' };
     var x = await Promise.all([
       yakala(sb.from('chat_messages').select('id,session_id,content,created_at').eq('owner_id', oid).eq('role', 'user')
         .order('created_at', { ascending: false }).limit(60)),
@@ -18436,8 +18513,10 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     ]);
     durum.robot = robot;
     var AD = ['komutların', 'Recla\'nın cevapları', 'zaman çizelgesi', 'olay kayıtları'];
+    var kd = (!ki.error && ki.data && typeof ki.data === 'object') ? ki.data : {};
     return { komutlar: x[0].data || [], cevaplar: x[1].data || [], cizelge: x[2].data || [], olaylar: x[3].data || [],
              robot: (robot && robot.eslesme === true && robot.satirlar) || [], robotDurum: robot,
+             kapsam: kd.kapsam || null, ayrinti: kd.ayrinti || null,
              hatalar: AD.filter(function(a, i){ return x[i] && x[i].error; }) };
   }
   var olayaGidildi = false;
@@ -18453,7 +18532,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     durum.sayac = 0; durum.okundu = new Date().toISOString();
     if (v.hatalar.length) { try { console.warn('[kaynak-izi] okunamadı:', v.hatalar.join(', ')); } catch (e) {} }
     coz.innerHTML = cozunurlukHtml({ kanal: durum.kanal, kanalDurum: durum.kanalDurum, rtOnay: durum.rtOnay, rtHata: durum.rtHata,
-      okundu: durum.okundu, robot: v.robotDurum, goc: durum.goc, hatalar: v.hatalar });
+      okundu: durum.okundu, robot: v.robotDurum, goc: durum.goc, hatalar: v.hatalar, kapsam: v.kapsam, ayrinti: v.ayrinti });
     liste.innerHTML = izListeHtml(izSatirlari(v));
     // Kalıcı adres: /app/kaynak-izi#olay-<id> açıldıysa o satıra bir kez kayılır.
     var h = /^#olay-(\d+)$/.exec(W.location && W.location.hash || '');
@@ -18461,6 +18540,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   }
   function baglaIz(kok){
     kok.addEventListener('click', function(e){
+      var ay = e.target.closest && e.target.closest('[data-ki-ayrinti]');
+      if (ay) { e.preventDefault(); durum.ayrinti = !durum.ayrinti; izYenile(); return; }   // ayrıntı kaydı listede göster/çıkar
       var a = e.target.closest && e.target.closest('[data-ki-oturum],[data-ki-sayfa],[data-ki-olay]');
       if (!a) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;     // yeni sekme: adres kendi başına açılır
@@ -18859,6 +18940,7 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 #rc-ki .rc-cz__durum{display:block}
 #rc-ki .rc-cz__ek{overflow-wrap:anywhere}
 #rc-ki .rc-cz__ek a{color:inherit;text-decoration:underline}
+#rc-ki [data-ki-ayrinti]{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 </style>
 </body>
 </html>

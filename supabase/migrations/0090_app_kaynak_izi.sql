@@ -1,10 +1,15 @@
 -- ============================================================================
--- 0090 — /app KAYNAK İZİ: kullanıcının /app'teki her komutu, Recla'nın her cevabı, oturum silme ve iş durumu denetim
---        günlüğüne (events) · Realtime · kiracıya kilitli iki okuyucu (kaynak_izi_oku · app_robot_hareket_oku)
+-- 0090 — /app KAYNAK İZİ: kullanıcının /app'teki her komutu, Recla'nın her cevabı, oturum silme, iş durumu ve veritabanındaki
+--        HER tablonun her yazımı/boşaltması denetim günlüğüne (events) · Realtime · kiracıya kilitli iki okuyucu
+--        (kaynak_izi_oku · app_robot_hareket_oku)
 -- ============================================================================
 -- TASLAK · UYGULANMADI. Canlıya uygulamak ayrı "evet" ister (kullanıcı: "0090 evet").
--- SIRA (29 Eyl ölçümü): main f497735'te son göç 0089 (#115 birleşti; canlıda robot_hareket_sayac VAR, app_robot_eslesme ve
---   kaynak_izi_oku YOK). 0090 0089'a DAYANIR (§7 robot_hareket_sayac_oku · robot_hareket_anlik_oku). #119 0091'i tutuyor, çakışma yok.
+-- SIRA (29 Eyl ölçümü): main abf058b'de son göç 0089 (#115 birleşti; canlıda robot_hareket_sayac VAR, app_robot_eslesme ve
+--   kaynak_izi_oku YOK). 0090 0089'a DAYANIR (§7 robot_hareket_sayac_oku · robot_hareket_anlik_oku). #119 0091'i tutuyor (yeni tablo
+--   robot_canli_nabiz): 0091 önce uygulanırsa §8 döngüsü, sonra uygulanırsa §8c olay tetiği onu izler; olay tetiği canlıda
+--   kurulamadıysa okuyucu 'kapsam.izsiz' 1 sayar ve sayfa bunu yazar.
+--   Göç ÖNCE denetler (§0): log_event · 0089 · her tabloya tetik yetkisi · events'in bu göçün satırlarını kabul etmesi. Biri
+--   tutmazsa hiçbir şey değişmeden DURUR (tetikler kapalı-hata: uyumsuz kısıt Recla'nın bütün yazımlarını durdurabilirdi).
 --   1 · "birleştir #118" → 2 · "0090 evet" → yalnız bu dosya canlıya (supabase.sh tek; uygula.sh --canli TABAN'sız KOŞULMAZ) →
 --   3 · ayar satırı (§5b, Recla'nın kendi hesabı; kimlik göçte YOK) → 4 · aşağıdaki salt okuma doğrulaması.
 --   Yerel: shim + origin/main'in 0001…0089 göçlerinin HEPSİ sırayla + bu dosya (iki kez) temiz koşar (test/app-kaynak-izi.test.mjs).
@@ -48,7 +53,9 @@
 --   4 · events → supabase_realtime, SÜTUN LİSTESİYLE (id · owner_id · type · actor · severity · created_at): payload yayına girmez.
 --       Realtime'ın sütun listesine uyduğu ████ ölçülmedi; istemci olayı yalnız "yeniden oku" tetiği sayar, satırı basmaz.
 --   5 · Yetki temizliği: anon events'e hiç dokunmaz; authenticated yalnız SELECT (TRUNCATE · TRIGGER · REFERENCES geri alınır).
---   6 · kaynak_izi_oku(p_once, p_n): SECURITY INVOKER (RLS uygulanır) + açık kiracı süzgeci. payload DÖNMEZ (n8n olaylarında
+--   6 · kaynak_izi_oku(p_once, p_n, p_ayrinti): SECURITY INVOKER (RLS uygulanır) + açık kiracı süzgeci. Ayrıntı (debug) satırları
+--       varsayılan listede yok (sayısı + son anı 'ayrinti'); 'kapsam' katalogdan ölçülür (izlenen/izlenmeyen tablo · giriş izi ·
+--       yeni tablo tetiği; izlenmeyenin adı yalnız Recla hesabında). payload DÖNMEZ (n8n olaylarında
 --       e-posta/telefon olabilir); yalnız id · zaman · tür · aktör · ciddiyet · atlanan kontrol sayısı · ref + son_hareket + simdi.
 --       Kapalı kümeli türlerin kapalı alanları ayrıca döner: app.yazim · sunucu.yazim → tablo · islem · alan (sütun adları)
 --       (+ sunucu.yazim'de yol · kim) · is.durum → eski · yeni (batch_status) · app.elle_mesaj → rol (chat_role) ·
@@ -65,14 +72,28 @@
 --       kosan); ozet, pr, sahip, musteri_adlari ÇIKMAZ. sahip = 'recla' eşlemesinde ek olarak 0089'un sayacı (birim → asla
 --       azalmayan toplam + ölçüm zamanı) ve anlığı (şu an koşan sınıf sınıf · ölçülemeyen sınıf kodları · son 60 sn) döner;
 --       ikisi Recla'nın bütünü olduğu için müşteri portalı eşlemesinde (ör. 'supervise') DÖNMEZ. 0090 bu yüzden 0089'a dayanır.
---   8 · sunucu_yazim_izi(): claude-proxy (106 yazım · 11 tablo), n8n (8 tablo), wa-worker (1) ve /app'in (11) yazdığı 19 tablonun
---       her INSERT · UPDATE · DELETE'i → 'sunucu.yazim' {tablo, islem, alan, yol, kim}; kod yolundan bağımsız (Postgres tetiği).
---       Değer, içerik, kişisel veri yok; satır kimliği yalnız uuid. Sahipli satırın izi sahibinin /app'inde; sahipsiz satırın izi
---       yalnız ayar satırı 'recla' olan hesapta (politika events_recla_sahipsiz_select). Oturumlu (JWT) yazımı §1b izlemiyorsa
---       burada 'app.yazim' olur. Bu 19 tablo DIŞINDAKİ tablolara yazım ve okumalar izlenmez (sayfada yazar).
+--   0 · ön denetim (yukarıda) · 0b · iz_oturum(): oturum kimliği, yol, kim; HATA VERMEZ (canlı auth.uid() bozuk JWT metninde hata
+--       verir; tetikte kullanılsaydı sunucu yazımı düşerdi, doğrulayıcı 29 Eyl). Bütün tetikler bunu kullanır.
+--   5c · events TRUNCATE yasak (0048 UPDATE/DELETE'i durduruyordu; boşaltma satır tetiği çalıştırmaz).
+--   8 · sunucu_yazim_izi(): public şemasındaki HER tablonun (events ve app_robot_eslesme hariç; ikisi de kendisi iz) her INSERT ·
+--       UPDATE · DELETE'i → 'sunucu.yazim' {tablo, islem, alan, yol, kim}; her TRUNCATE'i → {tablo, islem 'bosalt'}. Kod yolundan
+--       bağımsız (Postgres tetiği): claude-proxy (106 yazım) · n8n (robot defteri dahil) · wa-worker · /app · elle SQL. Değer, içerik,
+--       kişisel veri yok; satır kimliği uuid (ref_id) ya da tamsayı (satir). Sahipli satırın izi sahibinin /app'inde; sahipsiz
+--       satırın izi yalnız ayar satırı 'recla' olan hesapta (politika events_recla_sahipsiz_select). Oturumlu (JWT) yazımı §1b
+--       izlemiyorsa burada 'app.yazim' olur. Robot sayaç/durum tabloları ve etkinlik yoklaması 'debug' (ayrıntı).
+--   8b · giris_hesabi_izi(): auth.users (Supabase giriş sistemi) ekle · değiştir (sütun adı) · sil → 'sunucu.yazim' tablo 'auth.users';
+--       kurulabilirse (yetki ████ canlıda ölçülmedi). AÇIK-HATA: iz yazılamazsa giriş durmaz.
+--   8c · olay tetiği: sonradan açılan public tablo kendiliğinden izlenir (kurulabilirse; okuyucu ölçer).
+--   İzlenmeyen (sayfada yazar): okumalar · şema değişiklikleri · auth şemasının öteki tabloları (oturum, yenileme belirteci) ·
+--       depolama (storage) · okuyucunun 'kapsam.izsiz' saydığı tablolar.
 --
 -- NASIL DOĞRULANIR
---   yerel: node --test test/app-kaynak-izi.test.mjs (PG16: shim + 0001…0089 hepsi sırayla + bu dosya ×2; T01-T30 + E1 + kırmızı mutasyonlar)
+--   yerel: node --test test/app-kaynak-izi.test.mjs (PG16: shim + CANLI auth.uid() tanımı + 0001…0089 hepsi sırayla + bu dosya ×2;
+--          T01-T58 + E1 + ön denetim + kırmızı mutasyonlar)
+--   canlı (uygulamadan ÖNCE, salt okuma; §0 bunları göç anında da sınar):
+--     select conname, pg_get_constraintdef(oid) from pg_constraint where conrelid = 'public.events'::regclass and contype = 'c';
+--     select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r','p')
+--       and not has_table_privilege(c.oid, 'TRIGGER');                              → 0 satır
 --   canlı (uygulandıktan sonra, salt okuma):
 --     select pubname, tablename, attnames from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'events';
 --     select grantee, privilege_type from information_schema.role_table_grants where table_name = 'events'
@@ -81,16 +102,20 @@
 --     select type, payload->>'tablo', count(*) from events where type = 'app.yazim' group by 1, 2;  → /app'te bir kayıt değişince artar
 --     select payload->>'yol', payload->>'kim', payload->>'tablo', count(*) from events where type = 'sunucu.yazim' group by 1, 2, 3;
 --                                                                                  → Recla sunucusu/akışı yazınca artar (kim ölçülür)
---     select count(*) from pg_trigger where tgname = 'sunucu_yazim_izi_trg';       → 19 (canlıda olmayan tablo atlanır: sayı ████)
+--     select count(*) from pg_trigger where tgname = 'sunucu_yazim_izi_trg';       → public tablo sayısı − 2 (events · app_robot_eslesme)
+--     select tgname from pg_trigger where tgrelid = 'auth.users'::regclass and tgname = 'giris_hesabi_izi_trg';   → 1 satır ya da ████
+--     select evtname from pg_event_trigger where evtname = 'sunucu_yazim_izi_yeni_tablo_trg';                       → 1 satır ya da ████
 --
 -- ROLLBACK (sıra önemli; yazılmış events satırları KALIR, ekle-yalnız)
---   drop function if exists app_robot_hareket_oku(integer); drop function if exists kaynak_izi_oku(bigint, integer);
+--   drop function if exists app_robot_hareket_oku(integer); drop function if exists kaynak_izi_oku(bigint, integer, boolean);
 --   drop policy if exists events_recla_sahipsiz_select on events;
---   do $$ declare t text; begin foreach t in array array['owners','owner_compliance','channels','leads','messages','batch_leads',
---     'offers','batches','upgrade_requests','chat_sessions','chat_messages','site_audits','wa_link_codes','email_suppressions',
---     'iys_consents','iys_queue','system_replies','channel_suppressions','wa_sessions'] loop
---     execute format('drop trigger if exists sunucu_yazim_izi_trg on %I', t); end loop; end $$;
---   drop function if exists sunucu_yazim_izi();
+--   drop event trigger if exists sunucu_yazim_izi_yeni_tablo_trg; drop function if exists sunucu_yazim_izi_yeni_tablo();
+--   drop trigger if exists giris_hesabi_izi_trg on auth.users; drop function if exists giris_hesabi_izi();
+--   do $$ declare t regclass; begin for t in select tgrelid::regclass from pg_trigger where tgname = 'sunucu_yazim_izi_trg' loop
+--     execute format('drop trigger if exists sunucu_yazim_izi_trg on %s', t);
+--     execute format('drop trigger if exists sunucu_bosaltma_izi_trg on %s', t); end loop; end $$;
+--   drop function if exists sunucu_yazim_izi_kur(regclass); drop function if exists sunucu_yazim_izi(); drop function if exists sunucu_bosaltma_izi();
+--   drop trigger if exists events_bosaltma_yasak_trg on events; drop function if exists events_bosaltma_yasak();
 --   drop function if exists recla_hesabi_mi(); drop table if exists app_robot_eslesme; drop function if exists app_robot_eslesme_izi();
 --   drop trigger if exists is_durum_izi_trg on batches;              drop function if exists is_durum_izi();
 --   drop trigger if exists app_oturum_silme_izi_trg on chat_sessions; drop function if exists app_oturum_silme_izi();
@@ -98,9 +123,104 @@
 --   do $$ declare t text; begin foreach t in array array['owners','owner_compliance','channels','leads','messages','batch_leads',
 --     'offers','batches','upgrade_requests','chat_sessions','chat_messages'] loop
 --     execute format('drop trigger if exists app_yazim_izi_trg on %I', t); end loop; end $$;
---   drop function if exists app_yazim_izi();
+--   drop function if exists app_yazim_izi(); drop function if exists iz_oturum();
 --   alter publication supabase_realtime drop table public.events;      -- yalnız bu göç eklediyse
 -- ============================================================================
+
+
+-- ── 0 · ön denetim: canlı şema bu göçü kaldırır mı (HİÇBİR DEĞİŞİKLİKTEN ÖNCE) ─────────────────────────
+-- Tetikler bilerek kapalı-hata çalışır (iz yazılamazsa asıl yazım durur: izsiz yazım olmaz). Bu yüzden canlıda uyumsuz bir kısıt
+-- Recla'nın bütün yazımlarını durdurabilirdi (doğrulayıcı 29 Eyl notu). Göç önce dener, uymazsa HİÇBİR ŞEY değişmeden durur:
+--   a · 0048 log_event ve 0089 okuyucuları var mı · b · izlenecek her tabloya tetik kurulabilir mi (TRIGGER yetkisi)
+--   c · events bu göçün yazacağı her tür × aktör × ciddiyet'i kabul ediyor mu (canlı CHECK kısıtları): deneme satırları GERİ ALINIR
+--       (events.id dizisi ilerler: numara boşluğu kalır, satır kalmaz).
+do $$
+declare
+  v_yok text;
+begin
+  if to_regprocedure('public.log_event(uuid,text,uuid,jsonb,text,text,uuid,text[],text[])') is null then
+    raise exception '0090 DURDU: log_event (0048) yok';
+  end if;
+  if to_regprocedure('public.robot_hareket_sayac_oku()') is null or to_regprocedure('public.robot_hareket_anlik_oku()') is null then
+    raise exception '0090 DURDU: 0089 okuyucuları yok (robot_hareket_sayac_oku · robot_hareket_anlik_oku): önce 0089';
+  end if;
+  select string_agg(format('%I', c.relname), ', ' order by c.relname) into v_yok
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition
+     and c.relname not in ('events', 'app_robot_eslesme')
+     and not exists (select 1 from pg_depend d where d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e')
+     and not has_table_privilege(c.oid, 'TRIGGER');
+  if v_yok is not null then
+    raise exception '0090 DURDU: şu tablolara tetik kurulamıyor (TRIGGER yetkisi yok), izsiz kalırlardı: %', v_yok;
+  end if;
+  begin
+    perform log_event(null, x.tur, null, '{}'::jsonb, x.aktor, x.ciddiyet)
+       from (values ('app.komut', 'owner', 'info'), ('app.cevap', 'model', 'info'), ('app.arac_sonucu', 'engine', 'info'),
+                    ('app.elle_mesaj', 'owner', 'warn'), ('app.yazim', 'owner', 'info'), ('app.yazim', 'owner', 'warn'),
+                    ('app.oturum_silindi', 'owner', 'warn'), ('app.oturum_silindi', 'system', 'warn'),
+                    ('is.durum', 'owner', 'info'), ('is.durum', 'system', 'info'), ('ayar.robot_defteri', 'system', 'warn'),
+                    ('sunucu.yazim', 'system', 'debug'), ('sunucu.yazim', 'system', 'info'), ('sunucu.yazim', 'system', 'warn'))
+            x(tur, aktor, ciddiyet);
+    raise exception using errcode = 'P0001', message = '0090-on-denetim-geri-al';
+  exception when others then
+    if sqlerrm is distinct from '0090-on-denetim-geri-al' then
+      raise exception '0090 DURDU: events bu göçün iz satırını kabul etmiyor (%): %', sqlstate, sqlerrm;
+    end if;
+  end;
+end $$;
+
+
+-- ── 0b · oturum · yol · kim: HATA VERMEZ ────────────────────────────────────
+-- Canlı Supabase auth.uid() request.jwt.claims'i ::jsonb'ye çevirir; bozuk metinde ya da uuid olmayan 'sub'da HATA verir. Tetik
+-- gövdesinde auth.uid() kullanılsaydı Recla'nın sunucu yazımı (service_role · doğrudan bağlantı) bozuk bir ayar yüzünden DÜŞERDİ
+-- (doğrulayıcı 29 Eyl: 0090 öncesi düşmeyen yazım). iz_oturum() aynı ayarları okur, geçerli JWT'de auth.uid() ile aynı kimliği
+-- döner; bozuk metinde hata vermez: oturum yok sayılır, yol 'diger' yazılır, yazım DURMAZ ve iz yine yazılır.
+-- Dönüş: {"uid": <uuid|null>, "yol": api | ziyaretci | giris | dogrudan | diger, "kim": <rol adı>}
+--   yol = 'api' (API anahtarıyla, PostgREST service_role: claude-proxy · Edge) · 'ziyaretci' (anon anahtarı) · 'giris' (Supabase giriş
+--         sistemi, oturum rolü supabase_auth_admin) · 'dogrudan' (JWT'siz doğrudan bağlantı: n8n akışları · zamanlı iş · göç · yönetici
+--         SQL'i; hangisi olduğu AYRILMAZ) · 'diger' (başka JWT rolü ya da okunamayan JWT metni)
+--   kim = JWT'deki rol ya da doğrudan bağlantının oturum rolü (yalnız ^[a-z_][a-z0-9_]{0,62}$ biçiminde; değilse yazılmaz)
+create or replace function iz_oturum()
+returns jsonb
+language plpgsql
+stable
+set search_path = public, pg_catalog
+as $$
+declare
+  v_sub text := nullif(current_setting('request.jwt.claim.sub', true), '');
+  v_rol text := nullif(current_setting('request.jwt.claim.role', true), '');
+  v_cl  text := nullif(current_setting('request.jwt.claims', true), '');
+  v_j   jsonb;
+  v_bozuk boolean := false;
+  v_yol text;
+  v_kim text;
+begin
+  if v_cl is not null and (v_sub is null or v_rol is null) then
+    begin
+      v_j := v_cl::jsonb;
+      if jsonb_typeof(v_j) = 'object' then
+        if v_sub is null and jsonb_typeof(v_j->'sub') = 'string' then v_sub := v_j->>'sub'; end if;
+        if v_rol is null and jsonb_typeof(v_j->'role') = 'string' then v_rol := v_j->>'role'; end if;
+      else
+        v_bozuk := true;
+      end if;
+    exception when others then
+      v_bozuk := true;                                     -- bozuk JWT metni: yazım durmaz
+    end;
+  end if;
+  if v_sub !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then v_sub := null; end if;
+  if v_rol !~ '^[a-z_][a-z0-9_]{0,62}$' then v_rol := null; end if;
+  v_yol := case when v_rol = 'service_role' then 'api'
+                when v_rol = 'anon' then 'ziyaretci'
+                when v_rol is not null or v_bozuk then 'diger'
+                when session_user::text = 'supabase_auth_admin' then 'giris'
+                else 'dogrudan' end;
+  v_kim := coalesce(v_rol, session_user::text);
+  if v_kim !~ '^[a-z_][a-z0-9_]{0,62}$' then v_kim := null; end if;
+  return jsonb_strip_nulls(jsonb_build_object('uid', v_sub, 'yol', v_yol, 'kim', v_kim));
+end $$;
+
+revoke all on function iz_oturum() from public, anon, authenticated;
 
 
 -- ── 1 · komut izi ───────────────────────────────────────────────────────────
@@ -111,7 +231,7 @@ security definer
 set search_path = public, pg_catalog
 as $$
 begin
-  if auth.uid() is not null then
+  if (iz_oturum()->>'uid') is not null then
     -- Kullanıcı oturumuyla (JWT) doğrudan yazılmış: Recla'nın sunucusu yazmadı. Rol ne olursa olsun aktör sahibin kendisi.
     perform log_event(
       new.owner_id, 'app.elle_mesaj', new.id,
@@ -158,8 +278,8 @@ declare
   v_var   boolean;
   fk      record;
 begin
-  if auth.uid() is null then return null; end if;          -- sunucu yazımı (service_role): bu tetiğin kapsamı değil
   if pg_trigger_depth() > 1 then return null; end if;      -- başka tetiğin yaptığı yazım: asıl hareket zaten izde
+  if (iz_oturum()->>'uid') is null then return null; end if;  -- sunucu yazımı (service_role · doğrudan): §8'in işi
 
   -- Kaskad (FK "on delete cascade"): ebeveyn satırı artık yoksa bu silme ebeveynin silinmesidir; o hareket kendi izinde
   -- (oturum silme §2, müşteri adayı silme bu tetik). RI kaskadı tetiği dışarıdaki sorgunun seviyesinde koşturur
@@ -200,19 +320,21 @@ begin
        and y.k <> 'updated_at'
        and not (tg_table_name = 'batches' and y.k = 'status');   -- durum değişimi §3'te (eski · yeni ile)
     -- Kaskad (FK "on delete set null"): sütun boşa döndü VE eski ebeveyn artık yok → ebeveynin silinmesi, bu satırın hareketi değil.
-    for fk in select c.confrelid::regclass as ebeveyn, pa.attname as ecol, ca.attname as col,
-                     format_type(pa.atttypid, pa.atttypmod) as tip
-                from pg_constraint c
-                join pg_attribute ca on ca.attrelid = c.conrelid  and ca.attnum = c.conkey[1]
-                join pg_attribute pa on pa.attrelid = c.confrelid and pa.attnum = c.confkey[1]
-               where c.conrelid = tg_relid and c.contype = 'f' and c.confdeltype = 'n' and cardinality(c.conkey) = 1
-    loop
-      if fk.col = any(v_alan) and v_satir->>fk.col is null and v_eski->>fk.col is not null then
-        execute format('select exists (select 1 from %s where %I = ($1)::%s)', fk.ebeveyn, fk.ecol, fk.tip)
-           into v_var using v_eski->>fk.col;
-        if not v_var then v_alan := array_remove(v_alan, fk.col::text); end if;
-      end if;
-    end loop;
+    if exists (select 1 from unnest(v_alan) k where v_satir->>k is null) then   -- yük: katalog yalnız bir sütun boşa döndüyse okunur
+      for fk in select c.confrelid::regclass as ebeveyn, pa.attname as ecol, ca.attname as col,
+                       format_type(pa.atttypid, pa.atttypmod) as tip
+                  from pg_constraint c
+                  join pg_attribute ca on ca.attrelid = c.conrelid  and ca.attnum = c.conkey[1]
+                  join pg_attribute pa on pa.attrelid = c.confrelid and pa.attnum = c.confkey[1]
+                 where c.conrelid = tg_relid and c.contype = 'f' and c.confdeltype = 'n' and cardinality(c.conkey) = 1
+      loop
+        if fk.col = any(v_alan) and v_satir->>fk.col is null and v_eski->>fk.col is not null then
+          execute format('select exists (select 1 from %s where %I = ($1)::%s)', fk.ebeveyn, fk.ecol, fk.tip)
+             into v_var using v_eski->>fk.col;
+          if not v_var then v_alan := array_remove(v_alan, fk.col::text); end if;
+        end if;
+      end loop;
+    end if;
     if cardinality(v_alan) = 0 then return null; end if;
   elsif tg_op = 'INSERT' and tg_table_name = 'batches' then
     return null;                                                  -- partinin oluşması §3'te
@@ -269,7 +391,7 @@ begin
     perform log_event(
       old.owner_id, 'app.oturum_silindi', old.id,
       jsonb_build_object('mesaj', (select count(*) from chat_messages m where m.session_id = old.id and m.owner_id = old.owner_id)),
-      case when auth.uid() is null then 'system' else 'owner' end,
+      case when (iz_oturum()->>'uid') is null then 'system' else 'owner' end,
       'warn');
   end if;
   return old;
@@ -296,7 +418,7 @@ begin
       new.owner_id, 'is.durum', new.id,
       jsonb_build_object('eski', case when tg_op = 'INSERT' then null else old.status::text end,
                          'yeni', new.status::text),
-      case when auth.uid() is null then 'system' else 'owner' end,
+      case when (iz_oturum()->>'uid') is null then 'system' else 'owner' end,
       'info');
   end if;
   return null;
@@ -325,6 +447,23 @@ end $$;
 revoke all on table events from anon;
 revoke insert, update, delete, truncate, references, trigger on table events from authenticated;
 grant select on table events to authenticated;
+
+-- ── 5c · events boşaltılamaz: 0048 UPDATE/DELETE'i durdurur ama TRUNCATE satır tetiği çalıştırmaz; denetim günlüğü izsiz silinmesin ──
+-- KVKK imhası (sahip silinince kaskad DELETE, 0053 §3) TRUNCATE değildir: etkilenmez.
+create or replace function events_bosaltma_yasak()
+returns trigger
+language plpgsql
+set search_path = public, pg_catalog
+as $$
+begin
+  raise exception 'events ekle-yalnız: TRUNCATE yasak (denetim günlüğü)' using errcode = 'raise_exception';
+end $$;
+revoke all on function events_bosaltma_yasak() from public, anon, authenticated;
+
+drop trigger if exists events_bosaltma_yasak_trg on events;
+create trigger events_bosaltma_yasak_trg
+  before truncate on events
+  for each statement execute function events_bosaltma_yasak();
 
 
 -- ── 5b · ayar satırı: Recla'nın kendi hesabı (robot defteri · sahipsiz sunucu izi) ──
@@ -387,8 +526,13 @@ grant execute on function recla_hesabi_mi() to authenticated, service_role;
 
 
 -- ── 6 · okuyucu: senin izin ─────────────────────────────────────────────────
--- p_once: bu id'den ESKİ satırlar (sayfalama; null = en yeni). p_n: 1-200.
-create or replace function kaynak_izi_oku(p_once bigint default null, p_n integer default 50)
+-- p_once: bu id'den ESKİ satırlar (sayfalama; null = en yeni). p_n: 1-200. p_ayrinti: ayrıntı (debug) satırları da listelensin mi.
+-- Ayrıntı satırları (etkinlik yoklaması · robot sayaç/durum yazımları) varsayılan listede YOK (100 satırlık pencereyi doldurup
+-- "işletme bilgin değişti" diye okunuyordu, doğrulayıcı 29 Eyl): sayısı (son 24 sa) ve son anı 'ayrinti' alanında döner.
+-- 'kapsam' KATALOGDAN ÖLÇÜLÜR: izlenen/izlenmeyen tablo sayısı (§8) · giriş hesabı tetiği (§8b) · yeni tablo olay tetiği (§8c).
+-- İzlenmeyen tabloların ADI yalnız Recla hesabında döner (şema adı müşteriye gösterilmez).
+drop function if exists kaynak_izi_oku(bigint, integer);
+create or replace function kaynak_izi_oku(p_once bigint default null, p_n integer default 50, p_ayrinti boolean default false)
 returns jsonb
 language sql
 stable
@@ -396,14 +540,15 @@ security invoker
 set search_path = public, pg_catalog
 as $$
   with ayar as (select least(greatest(coalesce(p_n, 50), 1), 200) as n, now() as simdi, current_owner_id() as sahip,
-                       recla_hesabi_mi() as recla),
+                       recla_hesabi_mi() as recla, coalesce(p_ayrinti, false) as ayrinti),
   sec as (
     select e.id, e.created_at, e.type, e.actor, e.severity, e.ref_id,
            coalesce(array_length(e.checks_skipped, 1), 0) as atlanan,
-           -- Kapalı kümeli alanlar (serbest metin değil): yalnız bu üç türde, yalnız bu anahtarlar.
+           -- Kapalı kümeli alanlar (serbest metin değil): yalnız bu türlerde, yalnız bu anahtarlar.
            case when e.type in ('app.yazim', 'sunucu.yazim') then jsonb_strip_nulls(jsonb_build_object(
                   'tablo', e.payload->>'tablo', 'islem', e.payload->>'islem',
                   'alan', case when jsonb_typeof(e.payload->'alan') = 'array' then e.payload->'alan' end,
+                  'satir', case when jsonb_typeof(e.payload->'satir') = 'number' then e.payload->'satir' end,
                   'yol', case when e.type = 'sunucu.yazim' then e.payload->>'yol' end,
                   'kim', case when e.type = 'sunucu.yazim' then e.payload->>'kim' end))
                 when e.type = 'is.durum' then jsonb_strip_nulls(jsonb_build_object(
@@ -414,21 +559,45 @@ as $$
                 else '{}'::jsonb end as kapali
       from events e, ayar a
      where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))
+       and (a.ayrinti or e.severity is distinct from 'debug')
        and (p_once is null or e.id < p_once)
      order by e.id desc
-     limit (select n from ayar))
+     limit (select n from ayar)),
+  kap as (
+    select c.relname::text as tablo,
+           exists (select 1 from pg_trigger g where g.tgrelid = c.oid and g.tgname = 'sunucu_yazim_izi_trg' and g.tgenabled <> 'D')
+       and exists (select 1 from pg_trigger g where g.tgrelid = c.oid and g.tgname = 'sunucu_bosaltma_izi_trg' and g.tgenabled <> 'D') as izli
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition
+       and c.relname not in ('events', 'app_robot_eslesme')
+       and not exists (select 1 from pg_depend d where d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e'))
   select jsonb_build_object(
-    'surum', 1,
+    'surum', 2,
     'simdi', (select simdi from ayar),
     'son_hareket', (select max(e.created_at) from events e, ayar a
-                     where e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim')),
+                     where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))
+                       and e.severity is distinct from 'debug'),
+    'ayrinti', (select jsonb_build_object('sayi_24sa', count(*), 'son', max(e.created_at), 'listede', (select ayrinti from ayar))
+                  from events e, ayar a
+                 where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))
+                   and e.severity = 'debug' and e.created_at > a.simdi - interval '24 hours'),
+    'kapsam', (select jsonb_build_object(
+                  'izli', count(*) filter (where k.izli), 'izsiz', count(*) filter (where not k.izli),
+                  'giris_izi', exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('auth.users')
+                                         and g.tgname = 'giris_hesabi_izi_trg' and g.tgenabled <> 'D'),
+                  'olay_tetigi', exists (select 1 from pg_event_trigger v where v.evtname = 'sunucu_yazim_izi_yeni_tablo_trg'
+                                           and v.evtenabled <> 'D'))
+                  || case when (select recla from ayar)
+                          then jsonb_build_object('izsiz_adlar', coalesce(jsonb_agg(k.tablo order by k.tablo) filter (where not k.izli), '[]'::jsonb))
+                          else '{}'::jsonb end
+                 from kap k),
     'satirlar', coalesce((select jsonb_agg(jsonb_build_object(
                    'id', s.id, 'zaman', s.created_at, 'tur', s.type, 'aktor', s.actor, 'ciddiyet', s.severity,
                    'ref', s.ref_id, 'atlanan', s.atlanan) || s.kapali order by s.id desc) from sec s), '[]'::jsonb));
 $$;
 
-revoke all on function kaynak_izi_oku(bigint, integer) from public, anon;
-grant execute on function kaynak_izi_oku(bigint, integer) to authenticated, service_role;
+revoke all on function kaynak_izi_oku(bigint, integer, boolean) from public, anon;
+grant execute on function kaynak_izi_oku(bigint, integer, boolean) to authenticated, service_role;
 
 
 -- ── 7 · okuyucu: Recla robot defteri, yalnız eşlenmiş hesapta ───────────────
@@ -472,24 +641,28 @@ $$;
 revoke all on function app_robot_hareket_oku(integer) from public, anon;
 grant execute on function app_robot_hareket_oku(integer) to authenticated, service_role;
 
--- ── 8 · sunucu yazım izi: kod yolundan BAĞIMSIZ (claude-proxy · n8n · WhatsApp işçisi · doğrudan bağlantı) ──
--- Ölçüm (depo, 29 Eyl): claude-proxy 106 doğrudan yazım (service_role) · 11 tablo; n8n akışları 8 tablo (SQL + mark_lead_optout ·
--- suppress_contact rpc'leri); wa-worker 1 tablo; /app 11 tablo. Birleşimleri (19 tablo) aşağıdaki listede; test/app-kaynak-izi.test.mjs
--- depodaki her yazımı bu listeyle yeniden eşler (listede olmayan tabloya yazım = kırmızı).
--- Her INSERT · UPDATE · DELETE → events 'sunucu.yazim' {tablo, islem, alan (UPDATE'te değişen SÜTUN ADLARI), yol, kim}:
---   yol = 'api' (API anahtarıyla, PostgREST service_role: claude-proxy · Edge) · 'ziyaretci' (anon anahtarı) · 'dogrudan' (JWT'siz
---         doğrudan veritabanı bağlantısı: n8n akışları · zamanlı iş · göç · yönetici SQL'i; hangisi olduğu AYRILMAZ) · 'diger'
---   kim = sunucu rolü: JWT'deki rol ya da doğrudan bağlantının oturum rolü (yalnız ^[a-z_][a-z0-9_]{0,62}$ biçiminde; değilse yazılmaz)
--- DEĞER, İÇERİK, KİŞİSEL VERİ KOPYALANMAZ. Satır kimliği yalnız uuid 'id' sütunundan (wa_link_codes'un anahtarı bağlama KODU: sır,
--- yazılmaz; batch_leads → parti kimliği). Sahip: owners → id · batch_leads → partinin sahibi · öteki → owner_id. Sahipsiz satır
--- (email_suppressions · channel_suppressions · system_replies'te owner_id boş olabilir) owner_id boş yazılır ve YALNIZ ayar satırı
--- 'recla' olan hesapta görünür (politika events_recla_sahipsiz_select + kaynak_izi_oku).
+-- ── 8 · sunucu yazım izi: kod yolundan BAĞIMSIZ, veritabanındaki HER tablo ──────────────────────────────
+-- Ölçüm (depo, 29 Eyl): claude-proxy 106 doğrudan yazım (service_role) · 11 tablo; n8n akışları (n8n-workflows · _eski · n8n/workflows)
+-- 8 tablo + robot defteri akışı robot_hareket_yaz ile 8 robot_hareket* tablosu; wa-worker 1 tablo; /app 11 tablo. Liste tutmak yerine
+-- tetik public şemasındaki HER tabloya kurulur (göç anında var olan hepsi + sonradan açılan, §8c): yeni bir yazıcı, elle SQL ya da
+-- depoda olmayan bir akış da izsiz kalmaz. Dışarıda kalan 2 tablo adıyla: events (denetim günlüğünün kendisi: her satırı zaten bir
+-- iz; ekle-yalnız 0048 · 0053, boşaltma §5c'de yasak) · app_robot_eslesme (kendi izi var: ayar.robot_defteri, §5b). Eklenti tabloları
+-- (pg_depend 'e') uygulamanın değil eklentinin: dışarıda. test/app-kaynak-izi.test.mjs depodaki her yazımı yeniden sayar.
+-- Her INSERT · UPDATE · DELETE → events 'sunucu.yazim' {tablo, islem, alan (UPDATE'te değişen SÜTUN ADLARI), yol, kim (§0b)};
+-- her TRUNCATE → {tablo, islem: 'bosalt', yol, kim} (sahipsiz, warn).
+-- DEĞER, İÇERİK, KİŞİSEL VERİ KOPYALANMAZ. Satır kimliği: 'id' sütunu uuid ise ref_id, tamsayı ise 'satir'. Öteki anahtarlar
+-- yazılmaz: wa_link_codes'un anahtarı bağlama KODU (sır), e-posta gibi doğal anahtarlar değerdir; robot defterinin kimliği sha1 özeti
+-- (0078: "id dönmez"). batch_leads → parti kimliği. Sahip: owners → id · batch_leads → partinin sahibi · 'owner_id' sütunu uuid
+-- biçimindeyse o. Dönüşümler biçim denetimli: canlıda tipi kaymış bir sütun yazımı DURDURMAZ, iz sahipsiz yazılır.
+-- Sahipsiz satırın izi (robot defteri · ayar tabloları · sahipsiz engel kayıtları · boşaltma) owner_id boş yazılır ve YALNIZ ayar
+-- satırı 'recla' olan hesapta görünür (politika events_recla_sahipsiz_select + kaynak_izi_oku).
 -- Kullanıcı oturumuyla (JWT) yazım: app_yazim_izi (§1b) o tablo × işlemi izliyorsa onun işi; izlemiyorsa (oturumlu rpc'nin yazdığı
 -- tablo) burada 'app.yazim' (aktör owner) yazılır: hiçbir yol izsiz kalmaz.
 -- Çift iz yok: sohbet mesajı ekleme §1 · oturum silme §2 · parti oluşma ve durum §3 kendi izinde. Başka tetiğin yazımı
--- (pg_trigger_depth() > 1) ve FK kaskadı ayrıca yazılmaz (§1b ile aynı kural). Etkinlik yoklaması (yalnız last_active_at) 'debug'.
--- İz yazılamazsa yazım DURUR (§1b gibi: izsiz yazım olmaz). Tetik gövdesinde hata verebilecek dönüşüm yok: JWT metni jsonb'ye
--- çevrilmez, düzenli ifadeyle okunur (bozuk ayar yazımı durdurmaz, yol 'dogrudan' olur).
+-- (pg_trigger_depth() > 1) ve FK kaskadı ayrıca yazılmaz (§1b ile aynı kural).
+-- AYRINTI (debug): etkinlik yoklaması (yalnız last_active_at) ve robot defterinin üzerine yazılan durum/sayaç tabloları. Kayda düşer;
+-- okuyucu onları varsayılan listede göstermez, sayısını ve son anını verir, istenince (p_ayrinti) listeler (§6).
+-- İz yazılamazsa yazım DURUR (izsiz yazım olmaz; §0 ön denetimi bunun canlıda kısıt yüzünden olmayacağını göç anında sınar).
 create or replace function sunucu_yazim_izi()
 returns trigger
 language plpgsql
@@ -497,17 +670,19 @@ security definer
 set search_path = public, pg_catalog
 as $$
 declare
+  c_uuid  constant text := '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+  c_durum constant text[] := array['robot_hareket_adim', 'robot_hareket_nabiz', 'robot_hareket_sayac', 'robot_hareket_sayac_kaynak',
+                                   'robot_hareket_sayac_nabiz', 'robot_hareket_anlik', 'robot_hareket_dakika', 'robot_hareket_sinif'];
   v_satir jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
   v_eski  jsonb := case when tg_op = 'UPDATE' then to_jsonb(old) end;
   v_bit   integer := case tg_op when 'INSERT' then 4 when 'DELETE' then 8 else 16 end;
-  v_uid   uuid := auth.uid();
+  v_o     jsonb;
+  v_uid   uuid;
   v_sahip uuid;
   v_ref   uuid;
+  v_ek    jsonb := '{}'::jsonb;
   v_alan  text[];
   v_var   boolean;
-  v_jwt   text;
-  v_yol   text;
-  v_kim   text;
   fk      record;
 begin
   if pg_trigger_depth() > 1 then return null; end if;      -- başka tetiğin yazımı: asıl hareket zaten izde
@@ -515,6 +690,8 @@ begin
      or (tg_table_name = 'batches' and tg_op = 'INSERT') then
     return null;                                            -- §1 · §2 · §3 kendi izinde
   end if;
+  v_o := iz_oturum();
+  v_uid := (v_o->>'uid')::uuid;
   if v_uid is not null and exists (select 1 from pg_trigger t where t.tgrelid = tg_relid and t.tgname = 'app_yazim_izi_trg'
                                      and t.tgenabled <> 'D' and (t.tgtype & v_bit) <> 0) then
     return null;                                            -- kullanıcı oturumu: §1b bu tablo × işlemi izliyor
@@ -543,65 +720,60 @@ begin
      where v_eski->y.k is distinct from y.v
        and y.k <> 'updated_at'
        and not (tg_table_name = 'batches' and y.k = 'status');   -- durum değişimi §3'te (eski · yeni ile)
-    for fk in select c.confrelid::regclass as ebeveyn, pa.attname as ecol, ca.attname as col,
-                     format_type(pa.atttypid, pa.atttypmod) as tip
-                from pg_constraint c
-                join pg_attribute ca on ca.attrelid = c.conrelid  and ca.attnum = c.conkey[1]
-                join pg_attribute pa on pa.attrelid = c.confrelid and pa.attnum = c.confkey[1]
-               where c.conrelid = tg_relid and c.contype = 'f' and c.confdeltype = 'n' and cardinality(c.conkey) = 1
-    loop
-      if fk.col = any(v_alan) and v_satir->>fk.col is null and v_eski->>fk.col is not null then
-        execute format('select exists (select 1 from %s where %I = ($1)::%s)', fk.ebeveyn, fk.ecol, fk.tip)
-           into v_var using v_eski->>fk.col;
-        if not v_var then v_alan := array_remove(v_alan, fk.col::text); end if;
-      end if;
-    end loop;
+    if exists (select 1 from unnest(v_alan) k where v_satir->>k is null) then   -- yük: katalog yalnız bir sütun boşa döndüyse okunur
+      for fk in select c.confrelid::regclass as ebeveyn, pa.attname as ecol, ca.attname as col,
+                       format_type(pa.atttypid, pa.atttypmod) as tip
+                  from pg_constraint c
+                  join pg_attribute ca on ca.attrelid = c.conrelid  and ca.attnum = c.conkey[1]
+                  join pg_attribute pa on pa.attrelid = c.confrelid and pa.attnum = c.confkey[1]
+                 where c.conrelid = tg_relid and c.contype = 'f' and c.confdeltype = 'n' and cardinality(c.conkey) = 1
+      loop
+        if fk.col = any(v_alan) and v_satir->>fk.col is null and v_eski->>fk.col is not null then
+          execute format('select exists (select 1 from %s where %I = ($1)::%s)', fk.ebeveyn, fk.ecol, fk.tip)
+             into v_var using v_eski->>fk.col;
+          if not v_var then v_alan := array_remove(v_alan, fk.col::text); end if;
+        end if;
+      end loop;
+    end if;
     if cardinality(v_alan) = 0 then return null; end if;
+    v_ek := jsonb_build_object('alan', to_jsonb(v_alan));
   end if;
 
-  v_sahip := case tg_table_name
-               when 'owners'      then (v_satir->>'id')::uuid
-               when 'batch_leads' then (select b.owner_id from batches b where b.id = (v_satir->>'batch_id')::uuid)
-               else case when v_satir ? 'owner_id' then (v_satir->>'owner_id')::uuid end
+  v_sahip := case
+               when tg_table_name = 'owners' then case when v_satir->>'id' ~* c_uuid then (v_satir->>'id')::uuid end
+               when tg_table_name = 'batch_leads' then
+                 case when v_satir->>'batch_id' ~* c_uuid
+                      then (select b.owner_id from batches b where b.id = (v_satir->>'batch_id')::uuid) end
+               when v_satir->>'owner_id' ~* c_uuid then (v_satir->>'owner_id')::uuid
              end;
-  if v_uid is not null then v_sahip := coalesce(v_sahip, current_owner_id()); end if;
+  if v_uid is not null then v_sahip := coalesce(v_sahip, (select o.id from owners o where o.auth_user_id = v_uid limit 1)); end if;
   if v_sahip is not null and not exists (select 1 from owners o where o.id = v_sahip) then
     return null;                                            -- sahip silinirken (KVKK imhası) iz yazılmaz, silme durmaz
   end if;
 
   v_ref := case
-             when tg_table_name = 'batch_leads' then (v_satir->>'batch_id')::uuid
-             when (v_satir->>'id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then (v_satir->>'id')::uuid
+             when tg_table_name = 'batch_leads' then case when v_satir->>'batch_id' ~* c_uuid then (v_satir->>'batch_id')::uuid end
+             when v_satir->>'id' ~* c_uuid then (v_satir->>'id')::uuid
            end;
+  if v_ref is null and v_satir->>'id' ~ '^[0-9]{1,18}$' then v_ek := v_ek || jsonb_build_object('satir', (v_satir->>'id')::bigint); end if;
 
   if v_uid is not null then
     perform log_event(
       v_sahip, 'app.yazim', v_ref,
       jsonb_build_object('tablo', tg_table_name,
-                         'islem', case tg_op when 'INSERT' then 'ekle' when 'UPDATE' then 'degistir' else 'sil' end)
-        || case when tg_op = 'UPDATE' then jsonb_build_object('alan', to_jsonb(v_alan)) else '{}'::jsonb end,
+                         'islem', case tg_op when 'INSERT' then 'ekle' when 'UPDATE' then 'degistir' else 'sil' end) || v_ek,
       'owner', case when tg_op = 'DELETE' then 'warn' else 'info' end);
     return null;
   end if;
 
-  -- KİM: API anahtarıyla gelen yazımın JWT rolü (PostgREST: request.jwt.claims ya da eski request.jwt.claim.role);
-  -- JWT yoksa doğrudan bağlantının oturum rolü. Metin jsonb'ye çevrilmez: bozuk ayar yazımı durdurmaz.
-  v_jwt := coalesce(nullif(current_setting('request.jwt.claim.role', true), ''),
-                    substring(coalesce(current_setting('request.jwt.claims', true), '') from '"role"\s*:\s*"([a-z_]{1,40})"'));
-  v_yol := case when v_jwt = 'service_role' then 'api' when v_jwt = 'anon' then 'ziyaretci'
-                when v_jwt is null then 'dogrudan' else 'diger' end;
-  v_kim := coalesce(v_jwt, session_user::text);
-  if v_kim !~ '^[a-z_][a-z0-9_]{0,62}$' then v_kim := null; end if;
-
   perform log_event(
     v_sahip, 'sunucu.yazim', v_ref,
     jsonb_build_object('tablo', tg_table_name,
-                       'islem', case tg_op when 'INSERT' then 'ekle' when 'UPDATE' then 'degistir' else 'sil' end,
-                       'yol', v_yol)
-      || case when v_kim is not null then jsonb_build_object('kim', v_kim) else '{}'::jsonb end
-      || case when tg_op = 'UPDATE' then jsonb_build_object('alan', to_jsonb(v_alan)) else '{}'::jsonb end,
+                       'islem', case tg_op when 'INSERT' then 'ekle' when 'UPDATE' then 'degistir' else 'sil' end)
+      || (v_o - 'uid') || v_ek,
     'system',
     case when tg_op = 'DELETE' then 'warn'
+         when tg_table_name = any(c_durum) then 'debug'
          when tg_op = 'UPDATE' and v_alan <@ array['last_active_at']::text[] then 'debug'
          else 'info' end);
   return null;
@@ -609,24 +781,148 @@ end $$;
 
 revoke all on function sunucu_yazim_izi() from public, anon, authenticated;
 
+-- Boşaltma (TRUNCATE) satır tetiği çalıştırmaz: ayrı deyim tetiği. Hangi satırların gittiği bilinmez; iz sahipsiz (Recla hesabı).
+create or replace function sunucu_bosaltma_izi()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  perform log_event(null, 'sunucu.yazim', null,
+    jsonb_build_object('tablo', tg_table_name, 'islem', 'bosalt') || (iz_oturum() - 'uid'), 'system', 'warn');
+  return null;
+end $$;
+
+revoke all on function sunucu_bosaltma_izi() from public, anon, authenticated;
+
+-- Tek kurulum yolu: göç anındaki her tablo (aşağıda), sonradan açılan tablo (§8c olay tetiği) ve elle (sonraki göç
+-- `select sunucu_yazim_izi_kur('public.<tablo>');` der). Kuran TRIGGER yetkisine sahip olmalı (SECURITY INVOKER).
+create or replace function sunucu_yazim_izi_kur(p_tablo regclass)
+returns void
+language plpgsql
+set search_path = public, pg_catalog
+as $$
+begin
+  execute format('drop trigger if exists sunucu_yazim_izi_trg on %s', p_tablo);
+  execute format('create trigger sunucu_yazim_izi_trg after insert or update or delete on %s '
+                 'for each row execute function sunucu_yazim_izi()', p_tablo);
+  execute format('drop trigger if exists sunucu_bosaltma_izi_trg on %s', p_tablo);
+  execute format('create trigger sunucu_bosaltma_izi_trg after truncate on %s '
+                 'for each statement execute function sunucu_bosaltma_izi()', p_tablo);
+end $$;
+
+revoke all on function sunucu_yazim_izi_kur(regclass) from public, anon, authenticated;
+
 do $$
 declare
-  t text;
+  t record;
 begin
-  foreach t in array array[
-      -- /app (§1b) ile ortak
-      'owners', 'owner_compliance', 'channels', 'leads', 'messages', 'batch_leads', 'offers', 'batches', 'upgrade_requests',
-      'chat_sessions', 'chat_messages',
-      -- yalnız sunucunun yazdığı
-      'site_audits', 'wa_link_codes', 'email_suppressions', 'iys_consents', 'iys_queue', 'system_replies', 'channel_suppressions',
-      'wa_sessions']
+  for t in select c.oid::regclass as tablo
+             from pg_class c join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition
+              and c.relname not in ('events', 'app_robot_eslesme')
+              and not exists (select 1 from pg_depend d where d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e')
   loop
-    if to_regclass('public.' || t) is not null then
-      execute format('drop trigger if exists sunucu_yazim_izi_trg on public.%I', t);
-      execute format('create trigger sunucu_yazim_izi_trg after insert or update or delete on public.%I '
-                     'for each row execute function sunucu_yazim_izi()', t);
-    end if;
+    perform sunucu_yazim_izi_kur(t.tablo);
   end loop;
+end $$;
+
+-- ── 8b · Supabase giriş sistemi (auth.users): giriş · çıkış bağlantısı üretme (claude-proxy /pwa generateLink) · hesap açma/silme ──
+-- auth şeması Supabase'in: tetik kurulabilirse kurulur (yetki yoksa göç DURMAZ, NOTICE yazar; okuyucu 'giris_izi' ile ölçer, sayfa
+-- "izlenmiyor" der). Bu tetik bilerek AÇIK-HATA: iz yazılamazsa giriş DURMAZ (giriş durursa kimse /app'e giremez), WARNING yazılır.
+-- Değer yok: yalnız işlem ve değişen SÜTUN ADLARI (ör. last_sign_in_at · recovery_sent_at). Giriş kimliği ize yazılmaz (ref yok).
+-- Sahip: owners.auth_user_id; hesap silinirken sahip satırı önce gider (kaskad), iz sahipsiz kalır (kişisel veri yok).
+create or replace function giris_hesabi_izi()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare
+  v_satir jsonb;
+  v_eski  jsonb;
+  v_alan  text[];
+  v_sahip uuid;
+begin
+  begin
+    v_satir := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
+    if tg_op = 'UPDATE' then
+      v_eski := to_jsonb(old);
+      select coalesce(array_agg(y.k order by y.k), '{}') into v_alan
+        from jsonb_each(v_satir) y(k, v)
+       where v_eski->y.k is distinct from y.v and y.k <> 'updated_at';
+      if cardinality(v_alan) = 0 then return null; end if;
+    end if;
+    if v_satir->>'id' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+      select o.id into v_sahip from owners o where o.auth_user_id = (v_satir->>'id')::uuid limit 1;
+    end if;
+    perform log_event(
+      v_sahip, 'sunucu.yazim', null,
+      jsonb_build_object('tablo', 'auth.users',
+                         'islem', case tg_op when 'INSERT' then 'ekle' when 'UPDATE' then 'degistir' else 'sil' end)
+        || (iz_oturum() - 'uid')
+        || case when tg_op = 'UPDATE' then jsonb_build_object('alan', to_jsonb(v_alan)) else '{}'::jsonb end,
+      'system', case when tg_op = 'DELETE' then 'warn' else 'info' end);
+  exception when others then
+    raise warning '0090 giris_hesabi_izi: iz yazılamadı (%) · giriş durdurulmadı', sqlstate;
+  end;
+  return null;
+end $$;
+
+revoke all on function giris_hesabi_izi() from public, anon, authenticated;
+
+do $$
+begin
+  if to_regclass('auth.users') is null then
+    raise notice '0090: auth.users yok · giriş izi kurulmadı';
+  elsif not has_table_privilege('auth.users', 'TRIGGER') then
+    raise notice '0090: ████ auth.users için tetik yetkisi yok · giriş hesabı değişiklikleri izlenmez (okuyucu giris_izi=false)';
+  else
+    drop trigger if exists giris_hesabi_izi_trg on auth.users;
+    create trigger giris_hesabi_izi_trg after insert or update or delete on auth.users
+      for each row execute function giris_hesabi_izi();
+  end if;
+exception when others then
+  raise notice '0090: ████ auth.users''a tetik kurulamadı (% %) · giriş hesabı değişiklikleri izlenmez (okuyucu giris_izi=false)', sqlstate, sqlerrm;
+end $$;
+
+-- ── 8c · sonradan açılan tablo: olay tetiği (CREATE TABLE → sunucu_yazim_izi_kur) ─────────────────────
+-- Kurulamazsa (yetki: ████ canlıda olay tetiği izni ölçülmedi) göç DURMAZ; o durumda yeni tablo izsiz kalır ve okuyucu 'kapsam'
+-- bunu SAYAR (sayfa "izlenmeyen tablo: N" der), sonraki göç sunucu_yazim_izi_kur çağırmalı. Olay tetiği içindeki hata tabloyu
+-- açan komutu DURDURMAZ (WARNING).
+create or replace function sunucu_yazim_izi_yeni_tablo()
+returns event_trigger
+language plpgsql
+set search_path = public, pg_catalog
+as $$
+declare
+  r record;
+begin
+  for r in select * from pg_event_trigger_ddl_commands()
+            where object_type = 'table' and schema_name = 'public'
+  loop
+    begin
+      if exists (select 1 from pg_class c where c.oid = r.objid and c.relkind in ('r', 'p') and not c.relispartition
+                   and c.relname not in ('events', 'app_robot_eslesme')) then
+        perform sunucu_yazim_izi_kur(r.objid::regclass);
+      end if;
+    exception when others then
+      raise warning '0090: yeni tablo % izsiz kaldı (%): sunucu_yazim_izi_kur elle çağrılmalı', r.object_identity, sqlerrm;
+    end;
+  end loop;
+end $$;
+
+revoke all on function sunucu_yazim_izi_yeni_tablo() from public, anon, authenticated;
+
+do $$
+begin
+  drop event trigger if exists sunucu_yazim_izi_yeni_tablo_trg;
+  create event trigger sunucu_yazim_izi_yeni_tablo_trg on ddl_command_end
+    when tag in ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')
+    execute function sunucu_yazim_izi_yeni_tablo();
+exception when others then
+  raise notice '0090: ████ olay tetiği kurulamadı (% %) · sonradan açılan tablo kendiliğinden izlenmez; okuyucu kapsamı sayar (olay_tetigi=false)', sqlstate, sqlerrm;
 end $$;
 
 -- Sahipsiz sunucu izi yalnız Recla'nın kendi hesabında (ayar satırı 'recla'); öteki kiracı görmez.
@@ -636,4 +932,4 @@ create policy events_recla_sahipsiz_select on events
   using (owner_id is null and type = 'sunucu.yazim' and recla_hesabi_mi());
 
 
-do $$ begin raise notice '0090 ✅ /app kaynak izi: komut → events (içeriksiz) · /app tablo yazımları (değersiz) · oturum silme · iş durumu · sunucu yazımları (19 tablo, değersiz) · ayar satırı · Realtime · iki okuyucu'; end $$;
+do $$ begin raise notice '0090 ✅ /app kaynak izi: ön denetim · komut → events (içeriksiz) · /app tablo yazımları (değersiz) · oturum silme · iş durumu · her tablonun yazımı ve boşaltması (değersiz) · giriş hesabı (kurulabildiyse) · yeni tablo olay tetiği · events boşaltma yasağı · ayar satırı · Realtime · iki okuyucu'; end $$;

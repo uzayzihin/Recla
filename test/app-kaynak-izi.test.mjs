@@ -176,18 +176,24 @@ function aktifDenetim(ki) {
     akan: [{ session_id: U(1), created_at: once(4), pp: { started_at: once(4) } },
            { session_id: U(3), created_at: once(11), pp: { started_at: once(11) } },             // 10 dk'dan eski: çalışmıyor
            { session_id: U(2), created_at: once(1), pp: { started_at: once(1) }, pr: { at: 1 } }], // plan hazır: çalışmıyor
-    partiler: [{ status: 'sending', created_at: once(9), approved_at: once(1) }, { status: 'awaiting_approval', created_at: once(5) }],
+    partiler: [{ status: 'sending', created_at: once(9), approved_at: once(1) }, { status: 'awaiting_approval', created_at: once(5) },
+               { status: 'sending', created_at: once(90), approved_at: once(45) }],        // 45 dk önce onaylanmış, hâlâ 'sending'
     onaylar: [{ created_at: once(6) }],
     kuyruk: [{ text: 'ali@ornek.com adresine yaz <b>x</b>' }],
   };
   const m = ki.aktifModel(v, SIMDI);
   const ham = ki.aktifHtml(m, SIMDI), h = duz(ham);
   const bekle = (kosul, ad) => { if (!kosul) ihlal.push(ad); };
-  bekle(m.satir.filter((s) => s.durum === 'Recla çalışıyor').length === 2, 'çalışan 2 değil (s1 + gönderim)');
+  bekle(m.satir.filter((s) => s.durum === 'Recla çalışıyor').length === 1, 'çalışan oturum 1 değil (s1)');
   bekle(h.includes('Kuaför listesiRecla çalışıyor · başladı 4 dk önce'), 'çalışan oturum satırı');
-  bekle(h.includes('1 parti gönderiliyorRecla çalışıyor · son hareket 1 dk önce'), 'gönderim zamanı approved_at');
-  bekle(h.includes('1 parti onay bekliyorSeni bekliyor · son hareket 5 dk önce'), 'bekleyen zamanı created_at');
-  bekle(h.includes('1 onay kaydı bekliyorSeni bekliyor'), 'iki kaynak ayrı satır');
+  // 'sending' + en yeni onay 1 dk önce → gönderiyor; zaman etiketi alanın adıyla ("onaylandı"), "son hareket" değil.
+  bekle(h.includes('2 parti gönderim durumundaRecla gönderiyor · onaylandı 1 dk önce'), 'gönderim satırı (approved_at, "onaylandı")');
+  bekle(h.includes('1 parti onay bekliyorSeni bekliyor · oluştu 5 dk önce'), 'bekleyen zamanı created_at ("oluştu")');
+  bekle(h.includes('1 onay kaydı bekliyorSeni bekliyor · oluştu 6 dk önce'), 'iki kaynak ayrı satır');
+  // 10 dk sınırı: yalnız eski 'sending' parti varsa "Recla gönderiyor" DENMEZ (sahte canlılık; doğrulayıcı 29 Eyl).
+  const eski = duz(ki.aktifHtml(ki.aktifModel({ partiler: [{ status: 'sending', created_at: once(90), approved_at: once(45) }] }, SIMDI), SIMDI));
+  bekle(!eski.includes('Recla gönderiyor') && !eski.includes('Recla çalışıyor') && eski.includes('1 parti gönderim durumundagönderim bitmedi · ilerleme ████ ölçülmüyor · onaylandı 45 dk önce'),
+    'eski sending partisi "gönderiyor" dedi: ' + eski);
   bekle(h.includes('Kuyrukta · yalnız bu tarayıcıda, henüz kayda düşmedi'), 'kuyruk satırı');
   bekle(!h.includes('ali@ornek.com') && h.includes('████ adresine yaz'), 'kuyruk metni süzgeçten geçmiyor');
   bekle(h.includes('Donmuş planson hareket 30 dk önce'), '10 dk\'dan eski plan_pending "çalışıyor" dedi');
@@ -455,7 +461,8 @@ test('Kaynak İzi satırı: SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗ (tıkl
   assert.ok(!gh.includes('#50'), 'aynı hareket iki kez');
   assert.ok(gh.includes('komut yazdın (metin bu listede yok)sen · kaydedildi · events kaydı #51↗'));
   assert.ok(gh.includes('sohbet silindisen · uyarı · events kaydı #52↗'));
-  assert.ok(gh.includes('müşteri adayı kaydı değiştirildi · alan: durum, notsen · kaydedildi · events kaydı #53↗'), gh);
+  // Sözlük dışı sütun adı basılmaz, yalnız sayılır (doğrulayıcı: ekranda "alan: sent_at, durum" çıkıyordu).
+  assert.ok(gh.includes('müşteri adayı kaydı değiştirildi · alan: durum, not ve 1 alan dahasen · kaydedildi · events kaydı #53↗'), gh);
   assert.ok(gh.includes('████ silindisen · uyarı · events kaydı #54↗'), 'sözlük dışı tablo adı basıldı');
   assert.ok(gh.includes('iş durumu: onay bekliyor → onaylandısen · kaydedildi · events kaydı #55↗'));
   assert.ok(gh.includes('sohbete elle satır eklendi (Recla adına)sen · uyarı · events kaydı #56↗'), 'elle eklenen asistan satırı "Recla" görünmemeli');
@@ -469,9 +476,74 @@ test('Kaynak İzi satırı: SS:DD:ss · KİM · NE · SONUÇ · KAYNAK↗ (tıkl
   const sh = duz(KI.izListeHtml(sv, SIMDI));
   assert.ok(sh.includes('müşteri adayı kaydı değiştirildi · alan: e-posta, durumRecla sunucusu · kaydedildi · events kaydı #80↗'), sh);
   assert.ok(sh.includes('İYS izin kaydı eklendiRecla akışı ya da yönetici (doğrudan bağlantı) · kaydedildi · events kaydı #81↗'), sh);
-  assert.ok(sh.includes('işletme bilgisi değiştirildi · alan: son etkinlik zamanıRecla sunucusu · kaydedildi'), sh);
+  assert.ok(sh.includes('işletme bilgisi değiştirildi · alan: son etkinlik zamanıRecla sunucusu · ayrıntı kaydı'), 'etkinlik yoklaması "kaydedildi" diye basıldı: ' + sh);
   assert.ok(sh.includes('WhatsApp bağlama kodu silindi████ · uyarı · events kaydı #83↗') && !/<b>x|service_role|postgres/.test(sh + KI.izListeHtml(sv, SIMDI)), 'sözlük dışı yol ya da rol adı basıldı');
   assert.ok(!/#57|#571|<img/.test(gh + KI.izListeHtml(g, SIMDI)), 'tamsayı olmayan events kimliğinden sayı uyduruldu');
+  // 2. tur: KİM uydurulmaz (aktörü boş ya da sözlük dışı olay ████, "sistem" değil) · ham sütun adı yok · boşaltma · giriş hesabı ·
+  // sözlük dışı tablo ve Object.prototype adları (constructor) sözlükte sayılmaz.
+  const t2 = KI.izSatirlari({ olaylar: [
+    { id: 90, tur: 'send.blocked', aktor: null, ciddiyet: 'warn', zaman: once(1) },
+    { id: 91, tur: 'send.blocked', aktor: 'uydurma', ciddiyet: 'warn', zaman: once(1) },
+    { id: 92, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'info', tablo: 'messages', islem: 'degistir', alan: ['sent_at', 'status', 'yeni_sutun', 'constructor'], yol: 'api', zaman: once(1) },
+    { id: 93, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'warn', tablo: 'system_replies', islem: 'bosalt', yol: 'dogrudan', zaman: once(1) },
+    { id: 94, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'info', tablo: 'auth.users', islem: 'degistir', alan: ['recovery_sent_at', 'recovery_token'], yol: 'giris', zaman: once(1) },
+    { id: 95, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'info', tablo: 'robot_hareket', islem: 'ekle', yol: 'dogrudan', zaman: once(1) },
+    { id: 96, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'info', tablo: 'constructor', islem: 'constructor', alan: ['x_y'], yol: 'diger', zaman: once(1) }] }, SIMDI);
+  const th = duz(KI.izListeHtml(t2, SIMDI));
+  assert.ok(th.includes('gönderim kapıda durdu████ · uyarı · events kaydı #90↗') && th.includes('gönderim kapıda durdu████ · uyarı · events kaydı #91↗'), 'aktörsüz olay "sistem" diye uyduruldu: ' + th);
+  assert.ok(th.includes('mesaj kaydı değiştirildi · alan: gönderim zamanı, durum ve 2 alan dahaRecla sunucusu'), th);
+  assert.ok(!/sent_at|yeni_sutun|constructor|x_y|function/.test(th), 'ham sütun/tablo adı ya da sözlük dışı ad basıldı: ' + th);
+  assert.ok(th.includes('kanal gönderim engeli') === false && th.includes('otomatik cevap kaydı tamamen boşaltıldıRecla akışı ya da yönetici (doğrudan bağlantı) · uyarı'), th);
+  assert.ok(th.includes('giriş hesabı değiştirildi · alan: giriş bağlantısı gönderim zamanı, giriş bağlantısıSupabase giriş sistemi · kaydedildi'), th);
+  assert.ok(th.includes('robot defteri satırı eklendiRecla akışı ya da yönetici (doğrudan bağlantı)'), th);
+  assert.ok(th.includes('████ ████ · 1 alantanınmayan bağlantı · kaydedildi · events kaydı #96↗'), th);
+  // Kırmızı: "sistem" uydurması geri gelirse yakalanır.
+  const uyd = MODUL.replace("(soz(AKTOR, e.aktor || e.actor) || G)", "(soz(AKTOR, e.aktor || e.actor) || 'sistem')");
+  assert.notEqual(uyd, MODUL);
+  assert.ok(duz(yukle(uyd).izListeHtml(yukle(uyd).izSatirlari({ olaylar: [{ id: 90, tur: 'send.blocked', ciddiyet: 'warn', zaman: once(1) }] }, SIMDI), SIMDI)).includes('sistem'));
+  // Göçlerin açtığı her tablonun Türkçe adı var (dışarıdaki iki tablo hariç); sözlükte fazlalık yok.
+  const TABLO_AD = MODUL.match(/var TABLO = \{([\s\S]*?)\};/)[1];
+  const sozluk = new Set([...TABLO_AD.matchAll(/(?:^|[\s,{])'?([a-z_.]+)'?\s*:/g)].map((m) => m[1]));
+  const eksik = [...TABLOLAR].filter((t) => !DISARIDA.includes(t) && !t.startsWith('_') && !sozluk.has(t)).sort();
+  assert.deepEqual(eksik, [], 'Türkçe adı olmayan tablo (ekranda ████ görünür)');
+});
+
+// 2. tur · girişli okuma: kapsam ve ayrıntı sayısı okuyucudan basılır; "listede göster" okuyucuyu p_ayrinti: true ile yeniden çağırır.
+async function ayrintiDenetim(modul) {
+  const liste = { innerHTML: '' }, coz = { innerHTML: '' };
+  let tikla = null;
+  const kok = { addEventListener: (ev, f) => { if (ev === 'click') tikla = f; }, querySelector: (q) => (q === '[data-ki-liste]' ? liste : coz) };
+  const cagri = [];
+  const sb = sahteSb((ad) => {
+    if (ad === 'rpc:app_robot_hareket_oku') return { data: { surum: 1, eslesme: false } };
+    if (ad === 'rpc:kaynak_izi_oku') {
+      const ay = cagri.length > 0 && cagri[cagri.length - 1][1] && cagri[cagri.length - 1][1].p_ayrinti === true;
+      return { data: { surum: 2, satirlar: ay ? [{ id: 9, tur: 'sunucu.yazim', aktor: 'system', ciddiyet: 'debug', tablo: 'owners', islem: 'degistir', alan: ['last_active_at'], yol: 'api', zaman: once(1) }] : [],
+        kapsam: { izli: 49, izsiz: 0, giris_izi: true, olay_tetigi: true }, ayrinti: { sayi_24sa: 3, son: once(1), listede: ay } } };
+    }
+    return { data: [] };
+  });
+  const rpc0 = sb.rpc; sb.rpc = (ad, p) => { if (ad === 'kaynak_izi_oku') cagri.push([ad, p]); return rpc0(ad, p); };
+  const { window } = sahneKur(modul, { sb, dugum: { 'rc-ki': kok }, ek: { _reclaOpenSheet: () => ({ querySelector: () => kok }) } });
+  window.showKaynakIziSheet(); await bekle(40);
+  const ihlal = [];
+  const c1 = duz(coz.innerHTML), l1 = duz(liste.innerHTML);
+  if (!cagri.length || cagri[0][1].p_ayrinti !== false) ihlal.push('ilk okuma p_ayrinti:false değil: ' + JSON.stringify(cagri));
+  if (!c1.includes('veritabanındaki 49 tablonun')) ihlal.push('ölçülen kapsam basılmadı: ' + c1);
+  if (!c1.includes('son 24 saatte 3') || !c1.includes('listede göster')) ihlal.push('ayrıntı sayısı/düğmesi yok: ' + c1);
+  if (l1.includes('son etkinlik zamanı')) ihlal.push('ayrıntı satırı istenmeden listede');
+  if (!tikla) { ihlal.push('tıklama bağlanmadı'); return ihlal; }
+  tikla({ target: { closest: (q) => (q === '[data-ki-ayrinti]' ? {} : null) }, preventDefault() {} });
+  await bekle(40);
+  if (cagri.length < 2 || cagri[cagri.length - 1][1].p_ayrinti !== true) ihlal.push('"listede göster" p_ayrinti:true ile okumadı: ' + JSON.stringify(cagri));
+  if (!duz(liste.innerHTML).includes('işletme bilgisi değiştirildi · alan: son etkinlik zamanıRecla sunucusu · ayrıntı kaydı')) ihlal.push('ayrıntı satırı listelenmedi: ' + duz(liste.innerHTML));
+  if (!duz(coz.innerHTML).includes('listeden çıkar')) ihlal.push('düğme "listeden çıkar" olmadı');
+  return ihlal;
+}
+test('2. tur · Kaynak İzi: kapsam ve ayrıntı sayısı okuyucudan · "listede göster" ayrıntıyı ister (p_ayrinti)', async () => {
+  assert.deepEqual(await ayrintiDenetim(MODUL), []);
+  const m = MODUL.replace("p_ayrinti: durum.ayrinti === true", 'p_ayrinti: false');
+  assert.notEqual(m, MODUL); assert.ok((await ayrintiDenetim(m)).length, 'düğme okuyucuya gitmiyorsa yakalanmadı');
 });
 
 test('kaynak adresi: /app?oturum=<id>&an=<zaman> sayfa açılışında o sohbeti yükler, adresi temizler', async () => {
@@ -510,15 +582,26 @@ test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve g
   assert.ok(yazim.some(([t, op]) => !eksikGoc.has(`${t}.${op}`)), 'leads tetikten düşünce yakalanmadı');
 
   const h = duz(KI.cozunurlukHtml({ goc: false, robot: null }, SIMDI));
-  assert.ok(h.includes(`İzlenmeyen: /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si (göç 0090 uygulanınca izlenir)`), h);
+  assert.ok(h.includes(`İzlenmeyen: /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si (göç 0090 uygulanınca izlenir) · veritabanındaki her tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 106 yazım yeri, akışlar ve robot defteri dahil) (göç 0090 uygulanınca izlenir).`), h);
   assert.ok(h.includes('"Her hareket" iddiası bu liste 0 olana dek yok.'));
   assert.ok(h.includes('Silinen sohbetin izi kalmaz (göç 0090 uygulanana dek).'));
   assert.ok(h.includes('Recla robot defteri bu hesaba bağlı değil · ████ göç 0090 uygulanmadı'));
   assert.ok(h.includes(YOK_METNI));
-  const g = duz(KI.cozunurlukHtml({ goc: true, robot: { eslesme: true, kosan: 2, son_yazim: once(20) }, hatalar: ['zaman çizelgesi'] }, SIMDI));
+  // Kapsam katalogdan ölçülür (0090 kaynak_izi_oku 'kapsam'): sayfada sabit tablo listesi yok.
+  const kap = { izli: 49, izsiz: 0, giris_izi: true, olay_tetigi: true, izsiz_adlar: [] };
+  const g = duz(KI.cozunurlukHtml({ goc: true, robot: { eslesme: true, kosan: 2, son_yazim: once(20) }, hatalar: ['zaman çizelgesi'], kapsam: kap,
+    ayrinti: { sayi_24sa: 1234, son: once(1), listede: false } }, SIMDI));
   assert.ok(g.includes('Recla robotları: toplayıcı ~15-30 dk\'da bir yazar · 2 çalışıyor · son yazım 20 dk önce'), g);
   assert.ok(!g.includes('Silinen sohbetin izi kalmaz'));
-  assert.ok(g.includes(`İzlenen: /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si · Recla sunucusunun ve akışlarının yazdığı 19 tablonun her ekleme · değiştirme · silmesi (sunucunun 106 yazım yeri dahil) (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: bu 19 tablo dışındaki tablolara yazım ve okumalar. "Her hareket" iddiası bu liste 0 olana dek yok.`), g);
+  assert.ok(g.includes(`İzlenen (ölçüldü): /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si · veritabanındaki 49 tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 106 yazım yeri, akışlar ve robot defteri dahil) · giriş hesabı değişiklikleri (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme). "Her hareket" iddiası bu liste 0 olana dek yok.`), g);
+  assert.ok(g.includes('Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaçları): son 24 saatte 1.234 · son 1 dk önce · listede göster'), g);
+  // Ölçülen eksik kapsam yazılır: izlenmeyen tablo (adı yalnız gelirse), giriş tetiği ve yeni tablo tetiği yoksa.
+  const e = duz(KI.cozunurlukHtml({ goc: true, kapsam: { izli: 49, izsiz: 1, giris_izi: false, olay_tetigi: false, izsiz_adlar: ['robot_canli_nabiz', 'x<b>'] } }, SIMDI));
+  assert.ok(e.includes('İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme) · giriş hesabı değişiklikleri (████ giriş sistemine tetik kurulamadı) · 1 tablo (robot_canli_nabiz) · bundan sonra açılacak tablolar (████ yeni tablo tetiği kurulamadı).'), e);
+  assert.ok(!e.includes('· giriş hesabı değişiklikleri (tablo') && !/x<b>|x&lt;b/.test(e), e);
+  // Kapsam okunamazsa sayı uydurulmaz.
+  const o = duz(KI.cozunurlukHtml({ goc: true, kapsam: { izli: 'çok' } }, SIMDI));
+  assert.ok(o.includes('kapsam ölçümü ████ okunamadı') && !/\d+ tablonun/.test(o), o);
   assert.ok(!/sayılmadı/.test(g) && !/sayılmadı/.test(h), 'sunucu yazımları hâlâ "sayılmadı" diyor (depoda sayıldı: 106)');
   assert.ok(g.includes('████ okunamadı: zaman çizelgesi · o kaynağın satırı listede yok'), 'Kaynak İzi okuma hatası yazılmadı');
   // Başlık (soğuk okur): "kayda düşen hareketler", "her hareket" iddiası YOK; iddia yalnız olumsuz kapsam cümlesinde geçer.
@@ -532,67 +615,117 @@ test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve g
   const km = iddiaMut.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   assert.ok([...km.matchAll(/her hareket/gi)].some((m) => !/^her hareket" iddiası/i.test(km.slice(m.index, m.index + 48))), 'başlık iddiası mutasyonu yakalanmadı');
 });
-// ── E3 · kapsam: depodaki HER sunucu yazımı (claude-proxy · n8n SQL'i ve çağırdığı rpc gövdeleri · wa-worker · /app) §8 listesinde ──
-// Defter tabloları kapsam dışı ve adıyla yazılı: events (denetim günlüğünün kendisi, ekle-yalnız) · robot_hareket* (Recla robot
-// defterinin kendisi; /app'te E2 okuyucusuyla). owner_compliance'a yazan uyum_kaydet'in gövdesi depoda yok: listede elle.
-const DEFTER = (t) => t === 'events' || t.startsWith('robot_hareket');
+// ── E3 · kapsam: depodaki HER yazım (claude-proxy · n8n-workflows · n8n-workflows/_eski · n8n/workflows: SQL + REST + çağrılan
+// işlev gövdeleri, iç içe · wa-worker · /app) göçlerin açtığı bir tabloya gider; 0090 §8 tetiği public'teki HER tabloya kurar.
+// Dışarıda yalnız iki tablo, adıyla: events (denetim günlüğünün kendisi; yazıcısı log_event, ekle-yalnız, boşaltma yasak) ·
+// app_robot_eslesme (kendi izi: ayar.robot_defteri). owner_compliance'a yazan uyum_kaydet'in gövdesi depoda yok (████): tablo
+// göçlerde var, tetik ona da kurulur.
+const DISARIDA = ['events', 'app_robot_eslesme'];
+// §8 kurulum döngüsü (göç anındaki her tablo): kırmızı örnekler buradan tablo düşürür.
+const KURULUM_DONGUSU = `              and c.relname not in ('events', 'app_robot_eslesme')
+              and not exists (select 1 from pg_depend d where d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e')
+  loop
+    perform sunucu_yazim_izi_kur(t.tablo);`;
+const disla = (g, t) => g.replace(KURULUM_DONGUSU, KURULUM_DONGUSU.replace("not in ('events', 'app_robot_eslesme')", `not in ('events', 'app_robot_eslesme', '${t}')`));
 const GOC_METNI = GOCLER.map((f) => oku('supabase/migrations/' + f)).join('\n');
 const TABLOLAR = new Set([...GOC_METNI.matchAll(/create table (?:if not exists )?(?:public\.)?([a-z_]+)\s*\(/gi)].map((m) => m[1].toLowerCase()));
 const JS_YAZIM = /\.from\(\s*['"`]([a-z_]+)['"`]\s*\)((?:(?!\.from\().){0,400}?)\.(update|delete|insert|upsert)\(/gs;
 function sqlYazim(sql) {
-  return [...sql.replace(/--[^\n]*/g, '').matchAll(/\b(?:insert\s+into|update|delete\s+from)\s+(?:only\s+)?(?:public\.)?"?([a-z_]+)"?/gi)]
-    .map((m) => m[1].toLowerCase()).filter((x) => TABLOLAR.has(x));
+  return [...sql.replace(/--[^\n]*/g, '').matchAll(/\b(?:insert\s+into|update|delete\s+from|truncate(?:\s+table)?)\s+(?:only\s+)?(?:public\.)?"?([a-z_]+)"?/gi)]
+    .map((m) => m[1].toLowerCase()).filter((x) => !['set', 'on', 'of', 'only', 'or', 'table'].includes(x));
 }
-function rpcGovde(ad) {
+// İşlevin son gövdesi. Adı "alter function X(...) rename to <ad>" ile değiştiyse (0089: robot_hareket_yaz → robot_hareket_yaz4)
+// X'in o andan önceki son gövdesi.
+function rpcGovde(ad, sinir = GOC_METNI.length) {
   let son = null;
-  for (const m of GOC_METNI.matchAll(new RegExp('create (?:or replace )?function (?:public\\.)?' + ad + '\\s*\\(', 'gi'))) son = m.index;
-  if (son == null) return '';
+  for (const m of GOC_METNI.matchAll(new RegExp('create (?:or replace )?function (?:public\\.)?' + ad + '\\s*\\(', 'gi'))) if (m.index < sinir) son = m.index;
+  if (son == null) {
+    const ad2 = [...GOC_METNI.matchAll(new RegExp('^\\s*alter function (?:public\\.)?([a-z_][a-z0-9_]*)\\s*\\([^)]*\\)\\s+rename to ' + ad + '\\b', 'gim'))]
+      .filter((m) => m.index < sinir).pop();
+    return ad2 ? rpcGovde(ad2[1], ad2.index) : '';
+  }
   const bas = GOC_METNI.indexOf('$$', son);
   return GOC_METNI.slice(bas, GOC_METNI.indexOf('$$', bas + 2));
+}
+// İşlev gövdesinin yazdığı tablolar + gövdenin çağırdığı işlevlerin yazdıkları (iç içe, en çok 4 kat; robot_hareket_yaz →
+// robot_hareket_yaz4 → robot defteri gibi).
+function rpcYazim(ad, kat = 0, gorulen = new Set()) {
+  if (kat > 4 || gorulen.has(ad)) return [];
+  gorulen.add(ad);
+  const g = rpcGovde(ad);
+  const out = sqlYazim(g);
+  for (const m of g.replace(/--[^\n]*/g, '').matchAll(/\b(?:select|perform|return|from|:=)\s+(?:public\.)?([a-z_][a-z0-9_]*)\s*\(/gi))
+    out.push(...rpcYazim(m[1].toLowerCase(), kat + 1, gorulen));
+  return out;
+}
+function n8nDosyalari() {
+  const out = [];
+  for (const d of ['n8n-workflows', 'n8n-workflows/_eski', 'n8n/workflows']) {
+    let adlar = [];
+    try { adlar = readdirSync(path.join(KOK, d)); } catch { continue; }
+    adlar.filter((f) => f.endsWith('.json')).sort().forEach((f) => out.push(d + '/' + f));
+  }
+  return out;
 }
 function sunucuYazanlar() {
   const k = new Map(); const ekle = (t, y) => { if (!k.has(t)) k.set(t, new Set()); k.get(t).add(y); };
   const proxy = oku('supabase/functions/claude-proxy/index.ts');
   const proxyYazim = [...proxy.matchAll(JS_YAZIM)];
   proxyYazim.forEach((m) => ekle(m[1], 'claude-proxy'));
-  for (const m of proxy.matchAll(/\.rpc\(\s*['"`]([a-z_0-9]+)['"`]/g)) sqlYazim(rpcGovde(m[1])).forEach((t) => ekle(t, 'claude-proxy rpc ' + m[1]));
+  for (const m of proxy.matchAll(/\.rpc\(\s*['"`]([a-z_0-9]+)['"`]/g)) rpcYazim(m[1]).forEach((t) => ekle(t, 'claude-proxy rpc ' + m[1]));
   for (const m of oku('wa-worker/index.js').matchAll(JS_YAZIM)) ekle(m[1], 'wa-worker');
-  for (const f of readdirSync(path.join(KOK, 'n8n-workflows')).filter((f) => f.endsWith('.json')).sort()) {
-    for (const n of JSON.parse(oku('n8n-workflows/' + f)).nodes || []) {
-      if (!/\.postgres$/.test(n.type || '')) continue;
-      const p = n.parameters || {}, op = p.operation || 'executeQuery';
-      if (op !== 'executeQuery') { const t = typeof p.table === 'object' ? p.table.value : p.table; if (t) ekle(String(t), 'n8n ' + f); continue; }
-      sqlYazim(p.query || '').forEach((t) => ekle(t, 'n8n ' + f));
-      for (const r of (p.query || '').replace(/--[^\n]*/g, '').matchAll(/\b(?:select|perform|from)\s+(?:public\.)?([a-z_][a-z0-9_]*)\s*\(/gi))
-        sqlYazim(rpcGovde(r[1].toLowerCase())).forEach((t) => ekle(t, 'n8n ' + f + ' rpc ' + r[1]));
+  const dosyalar = n8nDosyalari();
+  for (const f of dosyalar) {
+    for (const n of JSON.parse(oku(f)).nodes || []) {
+      const p = n.parameters || {};
+      if (/\.postgres$/.test(n.type || '')) {
+        const op = p.operation || 'executeQuery';
+        if (op !== 'executeQuery') { const t = typeof p.table === 'object' ? p.table.value : p.table; if (t) ekle(String(t), 'n8n ' + f); continue; }
+        sqlYazim(p.query || '').forEach((t) => ekle(t, 'n8n ' + f));
+        for (const r of (p.query || '').replace(/--[^\n]*/g, '').matchAll(/\b(?:select|perform|from)\s+(?:public\.)?([a-z_][a-z0-9_]*)\s*\(/gi))
+          rpcYazim(r[1].toLowerCase()).forEach((t) => ekle(t, 'n8n ' + f + ' rpc ' + r[1]));
+      } else if (/httpRequest$/.test(n.type || '')) {
+        const yontem = String(p.method || p.requestMethod || 'GET').toUpperCase();
+        const adres = JSON.stringify(p.url || '');
+        const rpc = adres.match(/rest\/v1\/rpc\/([a-z_][a-z0-9_]*)/);
+        if (rpc) { rpcYazim(rpc[1]).forEach((t) => ekle(t, 'n8n ' + f + ' REST rpc ' + rpc[1])); continue; }
+        const tab = adres.match(/rest\/v1\/([a-z_]+)/);
+        if (tab && yontem !== 'GET') ekle(tab[1], 'n8n ' + f + ' REST ' + yontem);
+      }
     }
   }
   for (const m of APP.matchAll(JS_YAZIM)) ekle(m[1], '/app');
-  return { k, proxyYazim: proxyYazim.length };
+  return { k, proxyYazim: proxyYazim.length, dosyalar };
 }
-function sunucuListesi(goc) {
-  const bas = goc.indexOf('foreach t in array array[\n      -- /app (§1b) ile ortak');
-  if (bas < 0) return new Set();
-  return new Set([...goc.slice(bas, goc.indexOf(']', bas)).matchAll(/'([a-z_]+)'/g)].map((m) => m[1]));
+function disaridakiler(goc) {
+  const m = goc.match(/perform sunucu_yazim_izi_kur\(t\.tablo\);/) && goc.match(/and c\.relname not in \(([^)]*)\)\n\s+and not exists \(select 1 from pg_depend d where d\.classid = 'pg_class'::regclass and d\.objid = c\.oid and d\.deptype = 'e'\)\n  loop\n    perform sunucu_yazim_izi_kur/);
+  return m ? [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]) : null;
 }
-test('E3 · kapsam: depodaki her sunucu yazımı (claude-proxy 106 · n8n + rpc gövdeleri · wa-worker · /app) göç 0090 §8 tetiğinde · sayfa aynı listeyi söyler', () => {
-  const { k, proxyYazim } = sunucuYazanlar();
-  const liste = sunucuListesi(GOC);
+test('E3 · kapsam: depodaki her yazım (claude-proxy 106 · n8n üç klasör SQL + REST + iç içe rpc · wa-worker · /app) göçlerin tablosuna gider, 0090 §8 hiçbirini dışlamaz', () => {
+  const { k, proxyYazim, dosyalar } = sunucuYazanlar();
   assert.equal(proxyYazim, 106, 'claude-proxy doğrudan yazım sayısı değişti: KAPSAM.sunucu.yer ve PR metni güncellenmeli');
   assert.equal(KI.KAPSAM.sunucu.yer, proxyYazim, 'sayfadaki sunucu yazım sayısı koddan sayılanla tutmuyor');
-  const yazilan = [...k.keys()].filter((t) => !DEFTER(t)).sort();
-  const eksik = yazilan.filter((t) => !liste.has(t)).map((t) => `${t} (${[...k.get(t)].slice(0, 3).join(', ')})`);
-  assert.deepEqual(eksik, [], 'sunucu tetiği olmayan tabloya yazım: izsiz kalır');
-  assert.ok(liste.has('owner_compliance'), 'uyum_kaydet\'in tablosu (owner_compliance) listede değil');
-  assert.deepEqual([...KI.KAPSAM.sunucu.tablolar].sort(), [...liste].sort(), 'sayfadaki sunucu tablo listesi göçle tutmuyor');
-  assert.ok(yazilan.length >= 18 && liste.size === 19, `ölçüm: ${yazilan.length} yazılan tablo · liste ${liste.size}`);
-  // Kırmızı: tablo listeden düşerse (tetiksiz tabloya yazım) test kırılır.
-  for (const t of ['wa_sessions', 'iys_queue', 'site_audits', 'email_suppressions']) {
-    const bas = GOC.indexOf('foreach t in array array[\n      -- /app (§1b) ile ortak');
-    const g = GOC.slice(0, bas) + GOC.slice(bas).replace(new RegExp(`'${t}',?\\s*`), '');
-    assert.notEqual(g, GOC, t + ' listede bulunamadı');
-    assert.ok(yazilan.some((x) => !sunucuListesi(g).has(x)), `${t} düşünce yakalanmadı`);
+  assert.ok(dosyalar.some((f) => f.startsWith('n8n/workflows/')) && dosyalar.some((f) => f.startsWith('n8n-workflows/_eski/')),
+    'n8n/workflows ve n8n-workflows/_eski taranmıyor (doğrulayıcı NOT 2)');
+  const yazilan = [...k.keys()].sort();
+  // Robot defteri akışı (robot_hareket_yaz → robot_hareket_yaz4) ve REST yazımları sayıma giriyor mu:
+  for (const t of ['robot_hareket', 'robot_hareket_sayac', 'robot_hareket_anlik', 'robot_hareket_dakika', 'messages', 'leads', 'wa_sessions'])
+    assert.ok(yazilan.includes(t), t + ' yazımı sayılmadı: ' + yazilan.join(','));
+  assert.ok([...k.get('messages')].some((y) => /REST PATCH/.test(y)), 'n8n REST PATCH yazımı sayılmadı');
+  const bilinmeyen = yazilan.filter((t) => !TABLOLAR.has(t)).map((t) => `${t} (${[...k.get(t)].slice(0, 2).join(', ')})`);
+  assert.deepEqual(bilinmeyen, [], 'göçlerde olmayan tabloya yazım (şema kayması ya da yazım hatası)');
+  const dis = disaridakiler(GOC);
+  assert.deepEqual(dis, DISARIDA, '0090 §8 kurulumu yalnız events ve app_robot_eslesme\'yi dışlamalı');
+  const izsiz = yazilan.filter((t) => dis.includes(t) && t !== 'events').map((t) => `${t} (${[...k.get(t)].join(', ')})`);
+  assert.deepEqual(izsiz, [], 'kurulumun dışladığı tabloya depodan yazım: izsiz kalır');
+  assert.ok([...k.get('events')].every((y) => / rpc /.test(y)), 'events\'e log_event dışından (doğrudan) yazım: ' + [...k.get('events')].join(', '));
+  // Kırmızı: kurulum bir tabloyu dışlarsa yakalanır.
+  for (const t of ['wa_sessions', 'robot_hareket', 'messages']) {
+    const d = disaridakiler(disla(GOC, t));
+    assert.ok(d && yazilan.some((x) => d.includes(x) && x !== 'events'), `${t} dışlanınca yakalanmadı`);
   }
+  // Kırmızı: n8n/workflows taranmasaydı REST PATCH yazımı görünmezdi (NOT 2).
+  assert.ok(![...k.get('messages')].every((y) => !/n8n\/workflows\//.test(y)), 'n8n/workflows yazımı listede değil');
 });
 
 // 0090'ın tetik kapsamı: genel tetik listesi (tablo × işlem) + §1 sohbet ekleme + §2 oturum silme + §3 parti ekleme/durum.
@@ -607,8 +740,10 @@ function kapsamHaritasi(goc) {
 // ── K2 · K5 · göç 0090, yerel PostgreSQL ile ───────────────────────────────
 const SINA = `
 \\set ON_ERROR_STOP 0
-create table _sonuc (ad text, gecti boolean, not_ text);
-grant insert on _sonuc to anon, authenticated;
+create schema sina; grant usage on schema sina to anon, authenticated, service_role;
+create table sina._sonuc (ad text, gecti boolean, not_ text);
+grant insert on sina._sonuc to anon, authenticated, service_role;
+set search_path = public, sina;
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a','a@x'),('00000000-0000-0000-0000-00000000000b','b@x'),('00000000-0000-0000-0000-00000000000c','c@x');
 insert into owners (id, auth_user_id, business_name) values ('10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000a','A'),('10000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-00000000000b','Recla'),('10000000-0000-0000-0000-00000000000c','00000000-0000-0000-0000-00000000000c','C');
 insert into chat_sessions (id, owner_id) values ('20000000-0000-0000-0000-00000000000a','10000000-0000-0000-0000-00000000000a'),('20000000-0000-0000-0000-00000000000b','10000000-0000-0000-0000-00000000000b'),('20000000-0000-0000-0000-0000000000a2','10000000-0000-0000-0000-00000000000a');
@@ -665,7 +800,7 @@ set role anon;
 do $$ begin perform 1 from events limit 1; insert into _sonuc values ('T10', false, 'okudu'); exception when insufficient_privilege then insert into _sonuc values ('T10', true, 'izin yok'); end $$;
 reset role;
 set role authenticated;
-do $$ begin execute 'truncate events'; insert into _sonuc values ('T11', false, 'yapti'); exception when insufficient_privilege then insert into _sonuc values ('T11', true, 'izin yok'); end $$;
+do $$ begin execute 'truncate events'; insert into _sonuc values ('T11', false, 'yapti'); exception when others then insert into _sonuc values ('T11', sqlstate = '42501', case when sqlstate = '42501' then 'izin yok' else 'izin VAR, başka engel: ' || sqlerrm end); end $$;
 do $$ begin insert into events (owner_id, type) values ('10000000-0000-0000-0000-00000000000b','sahte'); insert into _sonuc values ('T12', false, 'yazdi'); exception when insufficient_privilege then insert into _sonuc values ('T12', true, 'izin yok'); end $$;
 reset role;
 set role anon;
@@ -767,14 +902,23 @@ insert into _sonuc select 'T41', (select count(*) from _e3 where ref_id = '60000
   and not exists (select 1 from _a3, jsonb_array_elements(j->'satirlar') x where x->>'ref' = '60000000-0000-0000-0000-00000000000b')
   and exists (select 1 from _b3, jsonb_array_elements(j->'satirlar') x where x->>'ref' = '60000000-0000-0000-0000-00000000000b' and x->>'yol' = 'api'),
   (select count(*) from _a3, jsonb_array_elements(j->'satirlar') x where x->>'ref' = '60000000-0000-0000-0000-00000000000b')::text || ' A''da B izi';
-insert into _sonuc select 'T42', count(*) = 1 and bool_and(payload->>'yol' = 'dogrudan'), coalesce(string_agg(payload::text, ';'), 'yazım durdu ya da izsiz') from _e3 where type = 'sunucu.yazim' and ref_id = '70000000-0000-0000-0000-00000000000b';
+insert into _sonuc select 'T42', count(*) = 1 and bool_and(payload->>'yol' = 'diger' and payload->>'kim' = 'postgres') and (select count(*) from messages where id = '70000000-0000-0000-0000-00000000000b') = 1, coalesce(string_agg(payload::text, ';'), 'yazım durdu ya da izsiz') from _e3 where type = 'sunucu.yazim' and ref_id = '70000000-0000-0000-0000-00000000000b';
 insert into _sonuc select 'T43', count(*) = 1 and bool_and(severity = 'debug' and payload->'alan' = '["last_active_at"]'::jsonb), coalesce(string_agg(payload::text || ' ' || severity, ';'), 'yok') from _e3 where type = 'sunucu.yazim' and payload->>'tablo' = 'owners';
 insert into _sonuc select 'T44', count(*) = 1 and bool_and(type = 'app.yazim' and actor = 'owner' and owner_id = '10000000-0000-0000-0000-00000000000a' and payload->>'islem' = 'ekle' and not (payload ? 'yol')), coalesce(string_agg(type || ' ' || payload::text, ';'), 'yok') from _e3 where payload->>'tablo' = 'site_audits';
 insert into _sonuc select 'T45', (select count(*) from _e3 where type = 'sunucu.yazim' and payload->>'tablo' in ('chat_messages', 'batches')) = 0
   and (select count(*) from _e3 where type = 'app.cevap') = 1 and (select count(*) from _e3 where type = 'is.durum' and ref_id = '30000000-0000-0000-0000-0000000000a2') = 1
   and (select count(*) from _e3 where type = 'sunucu.yazim' and payload->>'tablo' = 'leads' and payload->'alan' = '[]'::jsonb) = 0,
   (select coalesce(string_agg(type || ' ' || coalesce(payload->>'tablo', ''), ';'), 'yok') from _e3 where payload->>'tablo' in ('chat_messages', 'batches') or type in ('app.cevap', 'is.durum'));
-insert into _sonuc select 'T46', count(*) = 19 and bool_and(t.tgtype & 28 = 28 and t.tgenabled = 'O'), count(*)::text || ' tablo: ' || string_agg(t.tgrelid::regclass::text, ',' order by 1) from pg_trigger t where t.tgname = 'sunucu_yazim_izi_trg';
+insert into _sonuc select 'T46', x.izsiz = 0 and x.n >= 49 and x.tip
+  and (select (j->'kapsam'->>'izsiz')::int = 0 and (j->'kapsam'->>'izli')::int = x.n from _a3),
+  x.n::text || ' tablo · izsiz: ' || x.adlar || ' · okuyucu: ' || (select coalesce(j->'kapsam', 'null')::text from _a3)
+  from (select count(*) as n, count(*) filter (where s.tgname is null or b.tgname is null) as izsiz,
+               coalesce(bool_and(s.tgtype & 28 = 28 and s.tgenabled = 'O' and b.tgtype & 32 = 32 and b.tgenabled = 'O'), false) as tip,
+               coalesce(string_agg(c.relname, ',') filter (where s.tgname is null or b.tgname is null), 'yok') as adlar
+          from pg_class c join pg_namespace n on n.oid = c.relnamespace
+          left join pg_trigger s on s.tgrelid = c.oid and s.tgname = 'sunucu_yazim_izi_trg'
+          left join pg_trigger b on b.tgrelid = c.oid and b.tgname = 'sunucu_bosaltma_izi_trg'
+         where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname not in ('events', 'app_robot_eslesme')) x;
 insert into _sonuc select 'T47', exists (select 1 from _a3, jsonb_array_elements(j->'satirlar') x where x->>'tur' = 'sunucu.yazim' and x->>'tablo' = 'leads' and x->>'islem' = 'degistir' and x->'alan' = '["email", "status"]'::jsonb and x->>'yol' = 'api' and x->>'kim' = 'service_role')
   and (select j::text from _a3) !~ '(GIZLI|gizli@|5551112233|"payload"|reached|sahipsiz@)', left((select j::text from _a3), 160);
 -- Kaskad: sunucu adayı silince ona bağlı site denetimi (lead_id "on delete cascade") ayrıca izlenmez; asıl hareket (aday silindi) izde.
@@ -785,6 +929,82 @@ reset role; select set_config('request.jwt.claims', '', false);
 insert into _sonuc select 'T48', count(*) filter (where payload->>'tablo' = 'leads' and payload->>'islem' = 'sil') = 1 and count(*) filter (where payload->>'tablo' = 'site_audits') = 0
   and (select count(*) from site_audits where lead_id = '50000000-0000-0000-0000-00000000000a') = 0,
   coalesce(string_agg(payload::text, ';'), 'yok') from events where id > (select id from _e3b_once) and type = 'sunucu.yazim';
+-- ── E4 · 2. tur (doğrulayıcı notları, 29 Eyl) ──
+create temp table _e4_once as select coalesce(max(id), 0) as id from events;
+grant select on _e4_once to authenticated;
+-- T49 · uuid olmayan 'sub' (canlı auth.uid() burada da hata verir): sunucu yazımı ve sohbet cevabı DÜŞMEZ, iz yazılır.
+select set_config('request.jwt.claims', '{"sub":"bozuk-sub","role":"service_role"}', false);
+insert into messages (id, owner_id, direction, content) values ('70000000-0000-0000-0000-00000000000c','10000000-0000-0000-0000-00000000000a','in','GIZLIMESAJ3');
+insert into chat_messages (id, owner_id, session_id, role, content) values ('40000000-0000-0000-0000-00000000000c','10000000-0000-0000-0000-00000000000a','20000000-0000-0000-0000-0000000000a2','assistant','GIZLICEVAP');
+select set_config('request.jwt.claims', '', false);
+insert into _sonuc select 'T49', (select count(*) from messages where id = '70000000-0000-0000-0000-00000000000c') = 1
+  and (select count(*) from events where id > (select id from _e4_once) and ref_id = '70000000-0000-0000-0000-00000000000c' and type = 'sunucu.yazim' and payload->>'yol' = 'api' and payload->>'kim' = 'service_role') = 1
+  and (select count(*) from events where id > (select id from _e4_once) and ref_id = '40000000-0000-0000-0000-00000000000c' and type = 'app.cevap') = 1,
+  (select coalesce(string_agg(type || ' ' || payload::text, ';'), 'yazım durdu ya da izsiz') from events where id > (select id from _e4_once));
+-- T50 · robot defteri (robot_hareket_yaz'ın yazdığı tablolar): her yazım izde, sahipsiz → yalnız Recla hesabı; defter satırı info,
+-- üzerine yazılan sayaç/durum tabloları ayrıntı (debug); değer yok. (Satırlar yukarıda T19 düzeneğinde doğrudan bağlantıyla yazıldı.)
+insert into _sonuc select 'T50',
+  (select count(*) from events where owner_id is null and type = 'sunucu.yazim' and payload->>'tablo' = 'robot_hareket' and payload->>'islem' = 'ekle' and severity = 'info') = 2
+  and (select count(distinct payload->>'tablo') from events where owner_id is null and type = 'sunucu.yazim' and severity = 'debug' and payload->>'tablo' in ('robot_hareket_sayac', 'robot_hareket_anlik', 'robot_hareket_nabiz', 'robot_hareket_sayac_nabiz')) = 4
+  and (select count(*) from events where type = 'sunucu.yazim' and payload->>'tablo' like 'robot\_hareket%' and payload::text ~ '(GIZLIOZET|organizasyon|konusma|aaaaaaaaaa|1234|sekme)') = 0
+  and exists (select 1 from _a3, jsonb_array_elements(j->'satirlar') x where x->>'tablo' = 'robot_hareket' and x->>'yol' = 'dogrudan')
+  and not exists (select 1 from _a3, jsonb_array_elements(j->'satirlar') x where x->>'tablo' in ('robot_hareket_sayac', 'robot_hareket_anlik'))
+  and not exists (select 1 from _b3, jsonb_array_elements(j->'satirlar') x where x->>'tablo' like 'robot\_hareket%')
+  and not exists (select 1 from _c3, jsonb_array_elements(j->'satirlar') x where x->>'tablo' like 'robot\_hareket%'),
+  (select coalesce(string_agg(payload->>'tablo' || '/' || severity, ',' order by id), 'yok') from events where type = 'sunucu.yazim' and payload->>'tablo' like 'robot\_hareket%');
+-- T51 · ayrıntı (debug) satırları: varsayılan listede yok, sayısı ve son anı var; p_ayrinti ile listelenir. Etkinlik yoklaması da ayrıntı.
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+create temp table _a4 as select kaynak_izi_oku(null, 200, true) as j;
+reset role; select set_config('request.jwt.claim.sub','', false);
+insert into _sonuc select 'T51',
+  not exists (select 1 from _a3, jsonb_array_elements(j->'satirlar') x where x->>'ciddiyet' = 'debug')
+  and (select (j->'ayrinti'->>'sayi_24sa')::int from _a3) >= 5 and (select j->'ayrinti'->>'son' from _a3) is not null
+  and exists (select 1 from _a4, jsonb_array_elements(j->'satirlar') x where x->>'ciddiyet' = 'debug' and x->>'tablo' = 'owners' and x->'alan' = '["last_active_at"]'::jsonb)
+  and exists (select 1 from _a4, jsonb_array_elements(j->'satirlar') x where x->>'ciddiyet' = 'debug' and x->>'tablo' = 'robot_hareket_sayac')
+  and (select (j->'ayrinti'->>'listede')::boolean from _a4) and not (select (j->'ayrinti'->>'listede')::boolean from _a3),
+  (select left(coalesce(j->'ayrinti', 'null')::text, 100) from _a3);
+-- T52 · boşaltma (TRUNCATE) izde (sahipsiz, uyarı; yalnız Recla hesabı) · events boşaltılamaz.
+create temp table _e52_once as select coalesce(max(id), 0) as id, count(*) as n from events;
+truncate system_replies;
+do $$ begin truncate events; insert into _sonuc values ('T52b', false, 'events boşaltıldı'); exception when others then insert into _sonuc values ('T52b', sqlerrm ~ 'TRUNCATE yasak', sqlerrm); end $$;
+insert into _sonuc select 'T52', count(*) = 1 and bool_and(owner_id is null and severity = 'warn' and payload->>'islem' = 'bosalt' and payload->>'yol' = 'dogrudan'),
+  coalesce(string_agg(payload::text, ';'), 'boşaltma izsiz') from events where id > (select id from _e52_once) and payload->>'tablo' = 'system_replies';
+-- T53 · giriş hesabı (auth.users): değişen SÜTUN ADI sahibinin izinde, değer yok · iz yazılamazsa giriş DURMAZ (açık-hata).
+create temp table _e53_once as select coalesce(max(id), 0) as id from events;
+update auth.users set email = 'yeni@gizli.com' where id = '00000000-0000-0000-0000-00000000000a';
+alter table events add constraint _t53 check (payload->>'tablo' is distinct from 'auth.users') not valid;
+update auth.users set email = 'ikinci@gizli.com' where id = '00000000-0000-0000-0000-00000000000a';
+alter table events drop constraint _t53;
+insert into _sonuc select 'T53', count(*) = 1 and bool_and(owner_id = '10000000-0000-0000-0000-00000000000a' and payload->>'islem' = 'degistir' and payload->'alan' = '["email"]'::jsonb and ref_id is null and payload::text !~ '(gizli|00000000-0000-0000-0000-00000000000a)')
+  and (select email from auth.users where id = '00000000-0000-0000-0000-00000000000a') = 'ikinci@gizli.com',
+  coalesce(string_agg(payload::text, ';'), 'giriş izi yok') || ' · e-posta: ' || coalesce((select email from auth.users where id = '00000000-0000-0000-0000-00000000000a'), 'yok') from events where id > (select id from _e53_once) and payload->>'tablo' = 'auth.users';
+-- T54 · sonradan açılan tablo kendiliğinden izde (olay tetiği) · tipi kaymış sütun (owner_id metin) yazımı durdurmaz · tamsayı kimlik 'satir'.
+create temp table _e54_once as select coalesce(max(id), 0) as id from events;
+create table public._t54 (id bigint primary key, owner_id text, ad text);
+insert into public._t54 values (7, 'bozuk-sahip', 'GIZLIAD');
+insert into _sonuc select 'T54', count(*) = 1 and bool_and(owner_id is null and (payload->>'satir')::int = 7 and payload->>'islem' = 'ekle' and payload::text !~ '(GIZLI|bozuk)')
+  and (select count(*) from public._t54) = 1,
+  coalesce(string_agg(payload::text, ';'), 'yeni tablo izsiz') from events where id > (select id from _e54_once) and payload->>'tablo' = '_t54';
+-- T55 · kapsam okuyucudan ÖLÇÜLÜR: olay tetiği kapalıyken açılan tablo "izlenmeyen" sayılır; adı yalnız Recla hesabında.
+alter event trigger sunucu_yazim_izi_yeni_tablo_trg disable;
+create table public._t55 (id uuid);
+alter event trigger sunucu_yazim_izi_yeni_tablo_trg enable;
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+create temp table _a5 as select kaynak_izi_oku(null, 5) as j;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000c', false);
+create temp table _c5 as select kaynak_izi_oku(null, 5) as j;
+reset role; select set_config('request.jwt.claim.sub','', false);
+insert into _sonuc select 'T55', (j->'kapsam'->>'izsiz')::int = 1 and j->'kapsam'->'izsiz_adlar' = '["_t55"]'::jsonb and (j->'kapsam'->>'izli')::int >= 50
+  and (j->'kapsam'->>'giris_izi')::boolean and (j->'kapsam'->>'olay_tetigi')::boolean
+  and (select (j->'kapsam'->>'izsiz')::int = 1 and not (j->'kapsam' ? 'izsiz_adlar') from _c5), left((j->'kapsam')::text, 160) from _a5;
+drop table public._t55;
+-- T56 · KVKK: giriş hesabı silinir → sahip, kayıtları ve izleri kaskadla gider; giriş izi sahipsiz ve kimliksiz kalır; silme durmaz.
+create temp table _e56_once as select coalesce(max(id), 0) as id from events;
+delete from auth.users where id = '00000000-0000-0000-0000-00000000000c';
+insert into _sonuc select 'T56', (select count(*) from owners where id = '10000000-0000-0000-0000-00000000000c') = 0
+  and (select count(*) from events where owner_id = '10000000-0000-0000-0000-00000000000c') = 0
+  and (select count(*) from events where id > (select id from _e56_once) and owner_id is null and payload->>'tablo' = 'auth.users' and payload->>'islem' = 'sil' and ref_id is null and payload::text !~ '0000000c') = 1,
+  (select coalesce(string_agg(coalesce(owner_id::text, 'sahipsiz') || ' ' || payload::text, ';'), 'iz yok') from events where id > (select id from _e56_once));
 do $$ begin delete from owners where id='10000000-0000-0000-0000-00000000000b'; insert into _sonuc select 'T16', count(*) = 0, count(*)::text || ' satir kaldi' from events where owner_id='10000000-0000-0000-0000-00000000000b'; exception when others then insert into _sonuc values ('T16', false, sqlerrm); end $$;
 \\pset format unaligned
 \\pset tuples_only on
@@ -809,12 +1029,22 @@ const T_AD = {
   T37: 'sunucu (API anahtarı) yazımı: ekle · değiştir (sütun adı) · sil izde, kim service_role, değer yok',
   T38: 'akış (doğrudan bağlantı) yazımı izde: yol dogrudan, kim oturum rolü', T39: 'bağlama kodu (sır anahtar) ize yazılmaz',
   T40: 'sahipsiz sunucu izi yalnız Recla hesabında (B ve C görmez)', T41: 'B\'nin sunucu izi A\'da görünmez, B\'de görünür',
-  T42: 'bozuk JWT ayarı yazımı durdurmaz, iz yine yazılır', T43: 'etkinlik yoklaması (last_active_at) debug',
+  T42: 'bozuk JWT metni (canlı auth.uid() hata verir) yazımı durdurmaz, iz yol diger ile yazılır', T43: 'etkinlik yoklaması (last_active_at) debug',
   T44: 'oturumlu rpc\'nin yazdığı izlenmeyen tablo yine izde (app.yazim)', T45: 'çift iz yok (sohbet · parti) · değişmeyen satır izsiz',
-  T46: '19 tablonun 19\'unda ekle/değiştir/sil tetiği açık', T47: 'okuyucu: sunucu izi kapalı alanlarla, değer yok',
+  T46: 'public\'teki her tablo (events · app_robot_eslesme hariç) ekle/değiştir/sil + boşaltma tetiğinde · okuyucu kapsamı aynı sayar', T47: 'okuyucu: sunucu izi kapalı alanlarla, değer yok',
   T48: 'kaskad silme ayrıca izlenmez (aday silindi izde, bağlı denetim satırı değil)',
+  T49: 'uuid olmayan sub: sunucu yazımı ve cevap düşmez, iz yazılır', T50: 'robot defteri yazımları izde (sahipsiz · yalnız Recla hesabı · sayaç ayrıntı · değer yok)',
+  T51: 'ayrıntı (debug) varsayılan listede yok, sayısı var, istenince listelenir', T52: 'boşaltma (TRUNCATE) izde, sahipsiz uyarı',
+  T52b: 'events boşaltılamaz', T53: 'giriş hesabı değişikliği sahibinin izinde (sütun adı) · iz yazılamazsa giriş durmaz',
+  T54: 'sonradan açılan tablo kendiliğinden izde · tipi kaymış sütun yazımı durdurmaz · tamsayı kimlik', T55: 'kapsam katalogdan ölçülür; izlenmeyen tablo sayılır, adı yalnız Recla hesabında',
+  T56: 'KVKK: giriş hesabı silinir, iz kimliksiz kalır, silme durmaz',
 };
 
+// Supabase'in auth.uid() tanımı (canlıda; request.jwt.claim.sub ya da request.jwt.claims ->> 'sub', ::uuid). 0071 aynı ayarla
+// oturum taklidi yapar (supabase/migrations/0071:94-116).
+const CANLI_AUTH_UID = `create or replace function auth.uid() returns uuid language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''),
+                  (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'))::uuid $$;`;
 const ARAC = ['initdb', 'pg_ctl', 'psql'].every((a) => spawnSync('which', [a]).status === 0);
 const PG = { hazir: false, sebep: ARAC ? null : 'yerel PostgreSQL yok (initdb/pg_ctl/psql)' };
 function pgKur() {
@@ -836,6 +1066,9 @@ function pgKurIc() {
   ];
   psql('postgres', kur.join('\n'));
   psql('aki_taban', oku('supabase/tests/00_supabase_shim.sql'), true);
+  // Shim'in auth.uid()'i yalnız request.jwt.claim.sub okur; canlı Supabase request.jwt.claims'i ::jsonb'ye çevirir (bozuk metinde
+  // HATA verir). Taban canlının tanımıyla kurulur: tetiklerin bozuk JWT'de yazımı düşürmediği canlıdaki gibi sınanır (doğrulayıcı 29 Eyl).
+  psql('aki_taban', CANLI_AUTH_UID, true);
   psql('aki_taban', `alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;`, true);
@@ -865,7 +1098,7 @@ function sina(gocMetni) {
   psql(db, gocMetni, true, '0090');
   const r = psql(db, SINA);
   const s = {};
-  for (const l of r.stdout.split('\n')) { const m = l.match(/^(GECTI|KALDI)\|(T\d\d)\|(.*)$/); if (m) s[m[2]] = { gecti: m[1] === 'GECTI', not: m[3] }; }
+  for (const l of r.stdout.split('\n')) { const m = l.match(/^(GECTI|KALDI)\|(T\d\d[a-z]?)\|(.*)$/); if (m) s[m[2]] = { gecti: m[1] === 'GECTI', not: m[3] }; }
   psql('postgres', `drop database ${db};`);
   return s;
 }
@@ -895,11 +1128,11 @@ test('E1 · sıra: 0090 origin/main\'in 0089 dahil bütün göçlerinden SONRA t
   assert.deepEqual(PG.taban, GOCLER.filter((f) => f < path.basename(GOC_AD)), 'taban 0090\'dan önceki göçlerin tamamı değil');
   assert.ok(PG.taban.every((f, i) => i === 0 || PG.taban[i - 1] < f), 'taban sırasız');
   // Taban = canlının 29 Eyl hâli: 0089'un nesneleri var, 0090'ınkiler yok.
-  assert.equal(sorgu('aki_taban', "select (to_regclass('public.robot_hareket_sayac') is not null)::text || ' ' || (to_regclass('public.app_robot_eslesme') is null)::text || ' ' || (to_regprocedure('public.kaynak_izi_oku(bigint,integer)') is null)::text"), 'true true true');
+  assert.equal(sorgu('aki_taban', "select (to_regclass('public.robot_hareket_sayac') is not null)::text || ' ' || (to_regclass('public.app_robot_eslesme') is null)::text || ' ' || (to_regprocedure('public.kaynak_izi_oku(bigint,integer,boolean)') is null)::text"), 'true true true');
   // 0090 tek dosya olarak, hata durdurmalı, iki kez: temiz.
   assert.equal(psql('postgres', 'create database aki_e1 template aki_taban;').status, 0);
   psql('aki_e1', GOC, true, '0090 ×1'); psql('aki_e1', GOC, true, '0090 ×2');
-  assert.equal(sorgu('aki_e1', "select (to_regclass('public.app_robot_eslesme') is not null)::text || ' ' || (to_regprocedure('public.kaynak_izi_oku(bigint,integer)') is not null)::text"), 'true true');
+  assert.equal(sorgu('aki_e1', "select (to_regclass('public.app_robot_eslesme') is not null)::text || ' ' || (to_regprocedure('public.kaynak_izi_oku(bigint,integer,boolean)') is not null)::text"), 'true true');
   psql('postgres', 'drop database aki_e1;');
   // Kırmızı: 0089 yoksa (sayaç okuyucusu yok) 0090 yarım kalmaz, DURUR: bağımlılık açık.
   assert.equal(psql('postgres', 'create database aki_e1k template aki_taban;').status, 0);
@@ -909,10 +1142,33 @@ test('E1 · sıra: 0090 origin/main\'in 0089 dahil bütün göçlerinden SONRA t
   psql('postgres', 'drop database aki_e1k;');
 });
 
+// ── §0 ön denetim: canlıda events kısıtı bu göçün iz satırını reddederse 0090 HİÇBİR ŞEY değiştirmeden durur ──
+// (tetikler kapalı-hata: kısıt kaymış canlıda göç kurulursa Recla'nın bütün yazımları durur; doğrulayıcı 29 Eyl notu)
+function onDenetim(goc) {
+  pgKur();
+  psql('postgres', 'drop database if exists aki_on;', true);
+  psql('postgres', 'create database aki_on template aki_taban;', true);
+  psql('aki_on', "alter table events add constraint _canli_kayma check (type <> 'sunucu.yazim') not valid;", true);
+  const once = sorgu('aki_on', 'select count(*) from events');
+  const r = psql('aki_on', '\\set ON_ERROR_STOP 1\n' + goc, false);
+  const durum = sorgu('aki_on', "select (to_regclass('public.app_robot_eslesme') is null)::text || ' ' || (select count(*) from pg_trigger where tgname in ('sunucu_yazim_izi_trg', 'app_yazim_izi_trg', 'app_komut_izi_trg'))::text || ' ' || ((select count(*) from events) - " + once + ")::text");
+  psql('postgres', 'drop database aki_on;');
+  return { durdu: r.status !== 0 && /0090 DURDU: events bu göçün iz satırını kabul etmiyor/.test(r.stderr), durum, stderr: r.stderr.slice(0, 300) };
+}
+test('§0 ön denetim: canlı events kısıtı iz satırını reddederse 0090 hiçbir şey değiştirmeden durur, deneme satırı kalmaz', { skip: pgAtla() }, () => {
+  const y = onDenetim(GOC);
+  assert.ok(y.durdu, 'durmadı: ' + y.stderr);
+  assert.equal(y.durum, 'true 0 0', 'yarım kaldı ya da deneme satırı kaldı');
+  // Kırmızı: ön denetim yoksa göç kısıtı fark etmeden kurulur.
+  const bas = GOC.indexOf('-- ── 0 · ön denetim'), son = GOC.indexOf('-- ── 0b ·');
+  assert.ok(bas > 0 && son > bas);
+  assert.ok(!onDenetim(GOC.slice(0, bas) + GOC.slice(son)).durdu, 'ön denetimsiz göç yine durdu: sınama bir şey yakalamıyor');
+});
+
 const MUTASYON = [
   ['K2 · definer + süzgeçsiz kaynak_izi_oku: B, A\'nın izini görür', ['T07'], (g) => g
     .replace(/(create or replace function kaynak_izi_oku[\s\S]*?)security invoker/, '$1security definer')
-    .replace("where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))\n       and (p_once", 'where (p_once')],
+    .replace("where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))\n       and (a.ayrinti", 'where (a.ayrinti')],
   ['K2 · süzgeçsiz robot okuyucusu: eşlemesiz hesap Recla defterini görür', ['T18'], (g) => g
     .replace('from app_robot_eslesme e where e.owner_id = current_owner_id()', "from app_robot_eslesme e where e.sahip = 'recla'")],
   ['K3 · robot okuyucusu tüm cevabı taşır: ozet · pr · sahip sızar', ['T19'], (g) => g
@@ -926,10 +1182,9 @@ const MUTASYON = [
   ['K5 · T16 silme izi sahibi silinmişken yazarsa KVKK silmesi durur', ['T16'], (g) => g
     .replace('  if exists (select 1 from owners o where o.id = old.owner_id) then\n', '  if true then\n')],
   ['R8 · aktör role alanından: sahibin elle yazdığı asistan satırı "Recla cevap yazdı" olur', ['T23'], (g) => g
-    .replace('  if auth.uid() is not null then\n    -- Kullanıcı oturumuyla', '  if false then\n    -- Kullanıcı oturumuyla')],
-  ['R9 · chat_messages iki tetik listesinden de düşerse tek mesaj silme/düzenleme izsiz', ['T24', 'T25'], (g) => g
-    .replace("      ('chat_messages',    'update or delete')) x(tablo, islem)", "      ('chat_messages_yok', 'update or delete')) x(tablo, islem)")
-    .replace("      'chat_sessions', 'chat_messages',\n      -- yalnız sunucunun yazdığı", "      'chat_sessions',\n      -- yalnız sunucunun yazdığı")],
+    .replace("  if (iz_oturum()->>'uid') is not null then\n    -- Kullanıcı oturumuyla", '  if false then\n    -- Kullanıcı oturumuyla')],
+  ['R9 · chat_messages iki tetikten de düşerse tek mesaj silme/düzenleme izsiz', ['T24', 'T25'], (g) => disla(g
+    .replace("      ('chat_messages',    'update or delete')) x(tablo, islem)", "      ('chat_messages_yok', 'update or delete')) x(tablo, islem)"), 'chat_messages')],
   ['R5 · silme izi başka kiracının satırını da sayar', ['T06'], (g) => g
     .replace('m.session_id = old.id and m.owner_id = old.owner_id', 'm.session_id = old.id')],
   ['kaskad süzgeci yoksa oturum silme mesaj başına iz yazar (B de A\'nın silmesini kendi izinde görür)', ['T26', 'T07'], (g) => g
@@ -939,7 +1194,7 @@ const MUTASYON = [
   ['tablo yazımında değer kopyası', ['T22'], (g) => g
     .replace("jsonb_build_object('tablo', tg_table_name,", "jsonb_build_object('deger', v_satir, 'tablo', tg_table_name,")],
   ['sunucu yazımı da app.yazim olur (kapsam yalan)', ['T27'], (g) => g
-    .replace('  if auth.uid() is null then return null; end if;          -- sunucu yazımı', '  -- sunucu yazımı')],
+    .replace("  if (iz_oturum()->>'uid') is null then return null; end if;  -- sunucu yazımı", '  -- sunucu yazımı')],
   ['E2 · sayaç/anlık sahip süzgeçsiz: müşteri portalı Recla\'nın bütün sayacını görür', ['T32'], (g) => g
     .replace("sy as (select robot_hareket_sayac_oku() as j where (select sahip from es) = 'recla'),", 'sy as (select robot_hareket_sayac_oku() as j),')
     .replace("an as (select robot_hareket_anlik_oku() as j where (select sahip from es) = 'recla')", 'an as (select robot_hareket_anlik_oku() as j)')],
@@ -950,35 +1205,55 @@ const MUTASYON = [
     .replace('revoke all on table app_robot_eslesme from public, anon, authenticated;', 'grant select, insert on table app_robot_eslesme to authenticated;')],
   ['E2 · bağlama izsiz', ['T34'], (g) => g
     .replace("      perform log_event(new.owner_id, 'ayar.robot_defteri', null,", "      perform 1; perform format('%s', new.owner_id, 'ayar.robot_defteri', null,")],
-  ['E3 · kırmızı: tetiksiz tabloya yazım izsiz kalır (wa_link_codes listeden düşer)', ['T39', 'T46'], (g) => g
-    .replace("'site_audits', 'wa_link_codes', 'email_suppressions',", "'site_audits', 'email_suppressions',")],
-  ['E3 · kırmızı: aday tablosu sunucu tetiğinden düşer', ['T37', 'T46'], (g) => g
-    .replace("'owners', 'owner_compliance', 'channels', 'leads', 'messages',", "'owners', 'owner_compliance', 'channels', 'messages',")],
+  ['E3 · kırmızı: tetiksiz tabloya yazım izsiz kalır (wa_link_codes kurulumdan düşer)', ['T39', 'T46'], (g) => disla(g, 'wa_link_codes')],
+  ['E3 · kırmızı: aday tablosu sunucu tetiğinden düşer', ['T37', 'T46'], (g) => disla(g, 'leads')],
+  ['E4 · kırmızı: robot defteri tabloları kurulumdan düşer (doğrulayıcı: "robot_hareket ailesi dışarıda")', ['T50', 'T46'], (g) => g
+    .replace(KURULUM_DONGUSU, KURULUM_DONGUSU.replace("and c.relname not in ('events', 'app_robot_eslesme')", "and c.relname not in ('events', 'app_robot_eslesme') and c.relname !~ '^robot_hareket'"))],
+  ['E4 · kırmızı: tetikte canlı auth.uid() (bozuk JWT sunucu yazımını düşürür; doğrulayıcının çürüttüğü hâl)', ['T42', 'T49'], (g) => g
+    .replace("  v_uid := (v_o->>'uid')::uuid;", '  v_uid := auth.uid();')
+    .replace("  if (iz_oturum()->>'uid') is not null then\n    -- Kullanıcı oturumuyla", '  if auth.uid() is not null then\n    -- Kullanıcı oturumuyla')],
+  ['E4 · kırmızı: iz_oturum JWT metnini hata yakalamadan çevirir', ['T42'], (g) => g
+    .replace("    exception when others then\n      v_bozuk := true;                                     -- bozuk JWT metni: yazım durmaz\n    end;", '    end;')],
+  ['E4 · kırmızı: okuyucu ayrıntıyı (debug) süzmez: yoklama satırları pencereyi doldurur', ['T50', 'T51'], (g) => g
+    .replace("       and (a.ayrinti or e.severity is distinct from 'debug')\n", '\n')],
+  ['E4 · kırmızı: robot sayaç/durum yazımları ayrıntı değil', ['T50'], (g) => g
+    .replace("         when tg_table_name = any(c_durum) then 'debug'\n", '')],
+  ['E4 · kırmızı: boşaltma (TRUNCATE) izsiz', ['T52', 'T46'], (g) => g
+    .replace("  execute format('create trigger sunucu_bosaltma_izi_trg after truncate on %s '\n                 'for each statement execute function sunucu_bosaltma_izi()', p_tablo);\n", '')],
+  ['E4 · kırmızı: events boşaltılabilir', ['T52b'], (g) => g
+    .replace("create trigger events_bosaltma_yasak_trg\n  before truncate on events\n  for each statement execute function events_bosaltma_yasak();", '')],
+  ['E4 · kırmızı: giriş izi kapalı-hata (iz yazılamazsa giriş durur)', ['T53'], (g) => g
+    .replace("  exception when others then\n    raise warning '0090 giris_hesabi_izi: iz yazılamadı (%) · giriş durdurulmadı', sqlstate;\n  end;", '  end;')],
+  ['E4 · kırmızı: giriş hesabı izlenmez', ['T53', 'T55'], (g) => g
+    .replace("    create trigger giris_hesabi_izi_trg after insert or update or delete on auth.users\n      for each row execute function giris_hesabi_izi();", '    null;')],
+  ['E4 · kırmızı: sonradan açılan tablo izsiz (olay tetiği yok)', ['T54', 'T55'], (g) => g
+    .replace("  create event trigger sunucu_yazim_izi_yeni_tablo_trg on ddl_command_end\n    when tag in ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')\n    execute function sunucu_yazim_izi_yeni_tablo();", '  null;')],
+  ['E4 · kırmızı: sahip sütunu biçim denetimsiz çevrilir (tipi kaymış sütun yazımı durdurur)', ['T54'], (g) => g
+    .replace("               when v_satir->>'owner_id' ~* c_uuid then (v_satir->>'owner_id')::uuid\n", "               when v_satir ? 'owner_id' then (v_satir->>'owner_id')::uuid\n")],
+  ['E4 · kırmızı: izlenmeyen tablonun adı her kiracıya döner', ['T55'], (g) => g
+    .replace("          || case when (select recla from ayar)\n", "          || case when true\n")],
   ['E3 · kırmızı: başka hesabın izi görünür (sahipsiz iz herkese)', ['T40'], (g) => g
     .replace("using (owner_id is null and type = 'sunucu.yazim' and recla_hesabi_mi());", "using (owner_id is null and type = 'sunucu.yazim');")
     .replace("where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))", "where (e.owner_id = a.sahip or (e.owner_id is null and e.type = 'sunucu.yazim'))")],
   ['E3 · kırmızı: maskesiz alan (satırın değeri ize kopyalanır)', ['T37'], (g) => g
-    .replace("                       'yol', v_yol)", "                       'yol', v_yol, 'deger', v_satir)")],
+    .replace("      || (v_o - 'uid') || v_ek,", "      || (v_o - 'uid') || v_ek || jsonb_build_object('deger', v_satir),")],
   ['E3 · kırmızı: okuyucu sunucu izinin ham payload\'ını döner', ['T47'], (g) => g
     .replace("                  'kim', case when e.type = 'sunucu.yazim' then e.payload->>'kim' end))",
              "                  'kim', case when e.type = 'sunucu.yazim' then e.payload->>'kim' end, 'payload', e.payload))")],
   ['E3 · kırmızı: sır anahtar ize yazılır (bağlama kodu)', ['T39'], (g) => g
-    .replace("      || case when v_kim is not null then jsonb_build_object('kim', v_kim) else '{}'::jsonb end",
-             "      || case when v_kim is not null then jsonb_build_object('kim', v_kim) else '{}'::jsonb end || jsonb_strip_nulls(jsonb_build_object('kod', v_satir->>'code'))")],
+    .replace("      || (v_o - 'uid') || v_ek,", "      || (v_o - 'uid') || v_ek || jsonb_strip_nulls(jsonb_build_object('kod', v_satir->>'code')),")],
   ['E3 · kırmızı: çift iz (sohbet · parti §1-§3 süzgeci yok)', ['T45'], (g) => g
     .replace("  if (tg_table_name = 'chat_messages' and tg_op = 'INSERT') or (tg_table_name = 'chat_sessions' and tg_op = 'DELETE')\n     or (tg_table_name = 'batches' and tg_op = 'INSERT') then",
              "  if false then")],
   ['E3 · kırmızı: tetik derinliği süzgeci yok (başka tetiğin yazımı da izlenir)', ['T43'], (g) => g
     .replace("  if pg_trigger_depth() > 1 then return null; end if;      -- başka tetiğin yazımı: asıl hareket zaten izde\n  if (tg_table_name", "  if (tg_table_name")],
-  ['E3 · kırmızı: JWT metni jsonb\'ye çevrilir (bozuk ayar yazımı durdurur)', ['T42'], (g) => g
-    .replace("substring(coalesce(current_setting('request.jwt.claims', true), '') from '\"role\"\\s*:\\s*\"([a-z_]{1,40})\"')",
-             "(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role')")],
   ['E3 · kırmızı: sahip silinirken iz yazılır (KVKK silmesi durur)', ['T16'], (g) => g
     .replace("  if v_sahip is not null and not exists (select 1 from owners o where o.id = v_sahip) then\n    return null;                                            -- sahip silinirken",
              "  if false then\n    return null;                                            -- sahip silinirken")],
-  ['E3 · kırmızı: kaskad süzgeci yok (bağlı satırın silinmesi de izlenir)', ['T48'], (g) => g
-    .replace("               where c.conrelid = tg_relid and c.contype = 'f' and c.confdeltype = 'c' and cardinality(c.conkey) = 1\n    loop\n      if v_satir->>fk.col is not null then\n        execute format('select exists (select 1 from %s where %I = ($1)::%s)', fk.ebeveyn, fk.ecol, fk.tip)\n           into v_var using v_satir->>fk.col;\n        if not v_var then return null; end if;\n      end if;\n    end loop;\n  end if;\n\n  if tg_op = 'UPDATE' then\n    select coalesce(array_agg(y.k order by y.k), '{}') into v_alan\n      from jsonb_each(v_satir) y(k, v)\n     where v_eski->y.k is distinct from y.v\n       and y.k <> 'updated_at'\n       and not (tg_table_name = 'batches' and y.k = 'status');   -- durum değişimi §3'te (eski · yeni ile)\n    for fk",
-             "               where c.conrelid = tg_relid and c.contype = 'f' and c.confdeltype = 'x' and cardinality(c.conkey) = 1\n    loop\n      if v_satir->>fk.col is not null then\n        execute format('select exists (select 1 from %s where %I = ($1)::%s)', fk.ebeveyn, fk.ecol, fk.tip)\n           into v_var using v_satir->>fk.col;\n        if not v_var then return null; end if;\n      end if;\n    end loop;\n  end if;\n\n  if tg_op = 'UPDATE' then\n    select coalesce(array_agg(y.k order by y.k), '{}') into v_alan\n      from jsonb_each(v_satir) y(k, v)\n     where v_eski->y.k is distinct from y.v\n       and y.k <> 'updated_at'\n       and not (tg_table_name = 'batches' and y.k = 'status');   -- durum değişimi §3'te (eski · yeni ile)\n    for fk")],
+  ['E3 · kırmızı: kaskad süzgeci yok (bağlı satırın silinmesi de izlenir)', ['T48'], (g) => {
+    const bas = g.indexOf('create or replace function sunucu_yazim_izi()');
+    return g.slice(0, bas) + g.slice(bas).replace("c.contype = 'f' and c.confdeltype = 'c'", "c.contype = 'f' and c.confdeltype = 'x'");
+  }],
   ['E3 · kırmızı: oturumlu yazım iki tetikte birden izlenir', ['T21'], (g) => g
     .replace("  if v_uid is not null and exists (select 1 from pg_trigger t where t.tgrelid = tg_relid and t.tgname = 'app_yazim_izi_trg'", "  if v_uid is not null and false and exists (select 1 from pg_trigger t where t.tgrelid = tg_relid and t.tgname = 'app_yazim_izi_trg'")],
   ['parti durumu iki kez izlenir', ['T30'], (g) => g
@@ -996,7 +1271,7 @@ for (const [ad, beklenen, mut] of MUTASYON) {
 test('K5 · göç metni: içerik kopyası 0 · SECURITY INVOKER okuyucu · anon/TRUNCATE kapanır · eşleme satırı yazılmaz · uygulanmadı notu', () => {
   assert.ok(/TASLAK · UYGULANMADI/.test(GOC));
   assert.ok(!/new\.content\s*[,)]/.test(GOC.replace(/char_length\(new\.content\)/g, '')), 'komut metni kopyalanıyor');
-  assert.ok(/create or replace function kaynak_izi_oku[\s\S]*?security invoker[\s\S]*?where e\.owner_id = a\.sahip/.test(GOC));
+  assert.ok(/create or replace function kaynak_izi_oku[\s\S]*?security invoker[\s\S]*?where \(e\.owner_id = a\.sahip/.test(GOC));
   assert.ok(!/'payload'/.test(GOC.slice(GOC.indexOf('create or replace function kaynak_izi_oku'))), 'okuyucu payload döndürüyor');
   assert.ok(GOC.includes('revoke all on table events from anon;'));
   assert.ok(GOC.includes('revoke insert, update, delete, truncate, references, trigger on table events from authenticated;'));
