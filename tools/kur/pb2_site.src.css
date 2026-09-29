@@ -242,3 +242,8 @@ A .teshis .kutu input::before{top:8.5px!important}
 Z[data-pp="ppb"][data-sayfa="yatirimci"][data-theme="dark"]{--zemin:#1B1A17!important;--kart:#232220!important;--cip:#2E2C28!important;--cip2:#33312C!important;--murekkep:#F6F4EF!important;--soluk:#A9A69C!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}
 /* S12: /timeturk'ün ayrı düğme sınıfı (a.cta) ortak tipte: mürekkep hap */
 Z a.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;border:0!important;font:600 17px/1.2 var(--yazi);text-decoration:none!important;box-shadow:none!important}
+/* S12: ortak sade alt satır (alt bilgisi olmayan sayfalar; öteki sayfaların alt bilgi dili: soluk, sola hizalı, ince çizgi) */
+Z .pb2-dip{margin:48px calc(50% - min(580px, 50vw - 16px)) 0;padding:18px 0 calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--cizgi);font:400 15px/1.4 var(--yazi);color:var(--soluk);text-align:left}
+Z .pb2-dip-ic{display:flex;flex-wrap:wrap;gap:0 16px}
+Z .pb2-dip a{display:inline-flex;align-items:center;min-height:44px;color:var(--murekkep);text-decoration:none}
+Z .pb2-dip-imza{margin:6px 0 0;font-size:13px;color:var(--soluk)}

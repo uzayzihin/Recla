@@ -109,4 +109,7 @@ if __name__ == '__main__':
     kos('tools/kur/kur_tek_app.py', *(['--surum'] + sv if sv else []))
     kos('tools/kur/kur_tek_kars.py', *(['--surum'] + sv if sv else []))
     kos('tools/kur/kur_ppb.py', *(['--surum'] + sv if sv else []))
+    # sitemap lastmod = içeriğin git'te ilk göründüğü gün (kur_cerceve'nin kendi işlevi; birleşen /vaka/oncesi-sonrasi bugün değişti)
+    import kur_cerceve as kc
+    print('sitemap', kc.sitemap_lastmod())
     print('tamam · ONARIM 1 basıldı')

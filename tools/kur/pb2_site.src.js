@@ -210,7 +210,14 @@
     }
     var b1 = 0, b2 = 0, o = new MutationObserver(function () { if (!b1) b1 = bas(); if (!b2) b2 = anaSayfa(); if (b1 && b2) o.disconnect(); });
     o.observe(k, {childList: true, subtree: true});
-    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); o.disconnect(); hedefler(); });
+    // ONARIM 1 · S12 (tip tek): alt bilgisi olmayan sayfaya aynı sade alt satır (sayfanın en altında; ilk ekranda kayma 0)
+    function altBilgi() {
+      if (d.querySelector("footer,.alt-bilgi,.rc-legal__foot,.dip,.pb2-dip") || !d.body) return;
+      var f = d.createElement("footer"); f.className = "pb2-dip";
+      f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span></p>';
+      d.body.appendChild(f);
+    }
+    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); altBilgi(); o.disconnect(); hedefler(); });
     addEventListener("load", function () { hedefler(); setTimeout(hedefler, 800); });
     window.__pb2Hedef = hedefler;
   } catch (e) { if (window.console) console.error("pb2-site", e); }

@@ -244,6 +244,8 @@ for (const w of [375, 1280]) for (const tema of ['acik', 'koyu']) {
     if (r.status() !== 200) { yok('app', ekran, ad, 'guncel', w, tema, `HTTP ${r.status()}`); continue; }
     await p.waitForTimeout(2600);
     if (ekran === 'karsilama') { const x = await p.evaluate(renkOlc); renk.push({ yuzey: 'app', surum: 'guncel', w, tema, ...x }); }
+    // ONARIM 1: renk ölçümü CTA adayını ekrana getirir (kaydırır); görüntü ilk ekrandan alınır ('… bugün ne yapalım?' satırı karede)
+    await p.evaluate(() => { document.querySelectorAll('.kaydir,.kz-sahne').forEach(k => { k.scrollTop = 0; }); scrollTo(0, 0); }); await p.waitForTimeout(300);
     await cek(p, 'app', ekran, 'guncel', w, tema, ad);
   }
   await c.close();
