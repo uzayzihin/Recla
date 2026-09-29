@@ -293,21 +293,123 @@ function SistemlerSayfa() {
   <//>`;
 }
 // S14 "mevcuttakileri de koru" (06:35): canlı /app müşteri detayının durum çipleri · "Recla'ya sor (bu lead için)" · Mesajlaşma (main app/index.html:7033-7080)
-const LEAD_DURUM = [["yeni", "Yeni"], ["kuyruk", "Kuyruk"], ["ulasildi", "Ulaşıldı"], ["cevap", "Cevap geldi"], ["gorusuyor", "Görüşüyor"], ["randevu", "Randevu"], ["kazanildi", "Kazanıldı"], ["kayip", "Kayıp"]];
-function MusteriCanli({m}) {
-  const ui = useUI(); const [dur, setDur] = useState(m.asama >= 3 ? "gorusuyor" : m.asama >= 2 ? "cevap" : m.asama >= 1 ? "ulasildi" : "yeni");
-  const one = dur === "cevap" ? ["reply", "Cevap önersin"] : dur === "gorusuyor" || dur === "randevu" ? ["close", "Kapama mesajı yaz"] : dur === "ulasildi" || dur === "kuyruk" ? ["followup", "Takip mesajı yaz"] : dur === "kazanildi" || dur === "kayip" ? ["post", "Sonuç analizi"] : ["email", "İlk mail yaz"];
+// S14-2 (SONUC S14 · dogrula:app-kullanici:3[10]): işlev canlıyla aynı (origin/main abf058b app/index.html · ölçüm tools/kur/tek_app_esit.mjs):
+//   durum çipi (:7141-7171): aynı durum → değişiklik yok · başka durum → "Durum: <etiket>" bildirimi, çip seçili, üstteki durum ve öne çıkan
+//   "Recla'ya sor" çipi değişir · kazanıldı → satış tutarı sorusu (boş geçilebilir; tutarla "Satış: N TL · düzenle", :7239-7249)
+//   Recla'ya sor (:7266-7295): lead bağlamı + canlıdaki istemin kendisi sohbette gider. Etiketler canlıdaki gibi küçük harf; emoji yerine yalnız metin (S3).
+const LEAD_DURUM = [["yeni", "yeni"], ["kuyruk", "kuyruk"], ["ulasildi", "ulaşıldı"], ["cevap", "cevap geldi"], ["gorusuyor", "görüşüyor"], ["randevu", "randevu"], ["kazanildi", "kazanıldı"], ["kayip", "kayıp"]];
+const LEAD_ETIKET = Object.fromEntries(LEAD_DURUM);
+const ilkDurum = m => m.asama >= 3 ? "gorusuyor" : m.asama >= 2 ? "cevap" : m.asama >= 1 ? "ulasildi" : "yeni";
+const tlOku = v => { const c = String(v).trim().replace(/[^\d.,]/g, "").replace(",", "."); const n = c ? parseFloat(c) : NaN; return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
+const leadBaglam = m => `Lead: "${(m.ad || "lead").replace(/"/g, "'")}" (id ${m.id}, segment ${m.tur || "-"}, ${m.ilce || "-"}, ${m.site ? "site " + m.site : "site yok"}, ${m.tel ? "tel " + m.tel : ""}${m.eposta ? ", " + m.eposta : ""}).`;
+// canlı quickPrompts (app/index.html:7268-7279), metin birebir
+const SOR_ISTEM = {
+  research: c => `${c} Bu lead için derinlemesine araştırma yap: web_search + web_fetch ile websitesini, sosyal medyasını, müşteri yorumlarını incele. Ürün/menü/fiyat seviyesi, müşteri profili, güçlü/zayıf noktalar. Sonuçları kısa rapor halinde özetle.`,
+  angle: c => `${c} Bu lead için EN GÜÇLÜ satış açısını bul. Hangi acı noktasına dokunursak satarız? Recla'nın hangi özelliği bu lead için decisive olur? Tek paragrafla net açı + 1 cümlede neden işe yarayacağı.`,
+  email: c => `${c} Bu lead için kişiselleştirilmiş ilk mail taslığı hazırla: tanışma değil, doğrudan satışa götüren bir mail. Onay kuyruğuna bırak.`,
+  followup: c => `${c} Bu lead'e bir önceki mesaj atıldı ama cevap gelmedi. Yeni açıyla kısa takip mesajı yaz (örnek: önceki mesajda eksik kalan fiyat/özellik/zaman, ya da yeni bir sebep ekle). Onay kuyruğuna bırak.`,
+  reply: c => `${c} Bu lead cevap verdi. Konuşma history'ye bak, son cevabına uygun yanıt taslığı çıkar: satışa götüren, soruyu cevaplayan, açık soru ile biten. Onay kuyruğuna bırak.`,
+  close: c => `${c} Bu lead görüşmede / randevuda. Şimdi satış kapama zamanı. Kararı netleştirecek mesaj/script yaz: net fiyat, açık çağrı (örn: "yarın ödeme yapabilirsek bugün başlatırım"), kapanış sorusu. Onay kuyruğuna bırak.`,
+  postmortem: (c, d) => `${c} Bu lead ${d === "kazanildi" ? "kazanıldı" : "kaybedildi"}. Hangi mesaj/aksiyon işe yaradı (veya çuvalladı)? Genel pipeline'a yansıtılacak çıkarım nedir? Kısa madde halinde analiz, sonraki lead'lere uygulanacak ipuçlarıyla.`,
+  risk: c => `${c} Bu lead'in satışa neden uygun OLMAYABILECEĞINI dürüstçe analiz et. Hangi sinyaller risk gösteriyor? Vakit kaybı mı, devam mı?`
+};
+function MusteriCanli({m, dur, setDur, setSatis}) {
+  const ui = useUI();
+  // öne çıkan çip durumdan (canlı :7047-7063); kazanıldı/kayıp çipi vurgusuz
+  const one = dur === "cevap" ? ["reply", "Cevap önersin", 1] : dur === "gorusuyor" || dur === "randevu" ? ["close", "Kapama mesajı yaz", 1] : dur === "ulasildi" || dur === "kuyruk" ? ["followup", "Takip mesajı yaz", 1] : dur === "kazanildi" || dur === "kayip" ? ["postmortem", "Post-mortem analiz", 0] : ["email", "İlk mail yaz", 1];
   const SOR = [one, ["research", "Araştır"], ["angle", "Satış açısı"], ["risk", "Risk"], ...(one[0] === "email" ? [] : [["email", "Mail"]])];
-  const IST = {reply: "cevap önerisi yaz", close: "kapama mesajı yaz", followup: "takip mesajı yaz", post: "sonucu analiz et", email: "ilk maili yaz", research: "araştır", angle: "en güçlü satış açısını bul", risk: "riskleri say"};
+  const durumSec = k => {
+    if (k === dur) return;
+    haptik(4); let tl = null;
+    if (k === "kazanildi") { const v = window.prompt(`"${m.ad || "Lead"}" kazanıldı. Satış tutarı (TL)?\n(boş geçilirse atlanır, sonra düzenlenebilir)`, ""); if (v !== null && v.trim()) tl = tlOku(v); }
+    setDur(k); if (tl) setSatis(tl);
+    ui.bildir(`Durum: ${LEAD_ETIKET[k]}${tl ? " · " + tl.toLocaleString("tr-TR") + " TL" : ""}`, {yesil: true});
+  };
   const msj = (db.mesaj[m.sohbet] || []).filter(x => x.metin).slice(-3);
   return h`<${React.Fragment}>
     <div className="grup"><div className="grup-bas"><span>Durum</span></div>
-      <div className="durum-cipler" role="radiogroup" aria-label="Durum">${LEAD_DURUM.map(([k, a]) => h`<button key=${k} role="radio" aria-checked=${dur === k} className=${"durum-cip" + (dur === k ? " secik" : "")} onClick=${() => { haptik(4); setDur(k); }}>${a}</button>`)}</div></div>
+      <div className="durum-cipler" role="radiogroup" aria-label="Durum">${LEAD_DURUM.map(([k, a]) => h`<button key=${k} role="radio" aria-checked=${dur === k} className=${"durum-cip" + (dur === k ? " secik" : "")} onClick=${() => durumSec(k)}>${a}</button>`)}</div></div>
     <div className="grup"><div className="grup-bas"><span>Recla'ya sor (bu lead için)</span></div>
-      <div className="durum-cipler">${SOR.map(([k, a], i) => h`<button key=${k} className=${"sor-cip" + (i === 0 ? " one" : "")} onClick=${() => { haptik(6); ui.yeniSohbet(`${m.ad} için ${IST[k]}.`); }}>${a}</button>`)}</div></div>
+      <div className="durum-cipler">${SOR.map(([k, a, sicak]) => h`<button key=${k} className=${"sor-cip" + (sicak ? " one" : "")} onClick=${() => { haptik(6); ui.yeniSohbet(SOR_ISTEM[k](leadBaglam(m), dur)); }}>${a}</button>`)}</div></div>
     <div className="grup"><div className="grup-bas"><span>Mesajlaşma</span><span>${msj.length}</span></div>
       ${msj.length ? h`<div className="liste">${msj.map((x, i) => h`<div className="satir" key=${i}><span className="orta"><span className="alt">${x.kim === "s" ? "Sen" : x.kim === "r" ? "Recla" : m.ad}</span><span style=${{whiteSpace: "normal"}}>${x.metin}</span></span></div>`)}</div>`
         : h`<div className="bos" style=${{padding: "14px 16px"}}><b>Henüz mesajlaşma yok</b><span>Recla ilk mesajı yazar; sen onaylamadan gitmez.</span></div>`}
       <button className="dg sade tam" style=${{marginTop: 8}} onClick=${() => ui.push({tur: "konusma", id: m.sohbet})}><${Ik} ad="mesaj"/>Mesajlaşmayı aç</button></div>
   <//>`;
+}
+//@@ ESIT
+// ── S14-2 · korunan 4 mevcut /app ekranının canlıyla işlev eşitliği (şef 99c107ce · 29 Eyl · SONUC S14 · dogrula:app-kullanici:3[10]) ──
+// Canlı /app = origin/main abf058b app/index.html (sha256 293a927e…, https://recla.app/app ile aynı; ölçüm tools/kur/tek_app_esit.mjs).
+// Robot kartı: ad · motor · özet · adımlar [ad, alt, komut] canlı RC_ROBOTLAR'ın kendisi (app/index.html:4765-4828, node ile okundu, elle kopya yok).
+const CANLI_ROBOT = {"marketing": {"ad": "Strategic Marketing", "motor": "strategic-marketing", "ozet": "Kime, hangi sözle sesleneceğini söyler. Teşhisten lansman okumasına.", "adimlar": [["§0 Taban metrikler", "Teşhisten önce sayı. Kaç satış geliyor, kaç lazım, kaç kişi görüyor.", "strategic-marketing motorunu çalıştır, §0 TABAN METRİKLER bölümünden başla. Sırayla sor: dönem başına kaç satış, kaç tanesine ihtiyacım var, müşteri başı değer, kaç kişi görüyor, kaç kişi aksiyona geçiyor. Cevabım yoksa [ARAŞTIRILMADI] yaz ve nasıl ölçeceğimi söyle."], ["§1 Teşhis", "Asıl problem erişim mi, teklif mi, kanal mı, mesaj mı? Dört dal sırayla elenir.", "strategic-marketing motorunu çalıştır, §1 TEŞHİS bölümünü uygula. Önce DAL 0 (kısıt gerçekten pazarlama mı), sonra DAL A erişim → B teklif → C kanal → D mesaj. Her dalın kanıtını iste, atlama. Çıkışta tek cümlelik asıl problem ver."], ["§2 Avatar", "Tek gerçek kişiye in. Demografik değil psikografik.", "strategic-marketing motorunu çalıştır, §2 AVATAR bölümünü uygula. En iyi müşterimi sor, satın almadan önceki hâlini sor, cümleleri birebir al. Müşterim yoksa soğuk başlangıç dört yolunu kullan ve çıktıyı [HİPOTEZ + TEST] etiketle."], ["§3 Araştırma", "Pazarın kendi kelimeleri. Altı kutu + söylenmeyeni de ara.", "strategic-marketing motorunu çalıştır, §3 ARAŞTIRMA bölümünü uygula. Altı kutuyu doldur. Her kutuda \"beklediğim ama bulamadığım ne\" sorusunu da sor. Etiketsiz cümle yazma."], ["§4 Müşteri görüşmesi", "CIA yöntemi: karar anının dilini çıkarmak.", "strategic-marketing motorunu çalıştır, §4 GÖRÜŞME (CIA Method) bölümünü uygula. Dönüşmüş müşteri ve dönüşmemiş aday için ayrı soru setleri hazırla. Yanlı kaynak uyarısını ve \"kararı ne belirledi\" sorusunu atlama."], ["§5 Plan", "Huni, farkındalık seviyesi, sofistikasyon, üç eşik.", "strategic-marketing motorunu çalıştır, §5 PLAN bölümünü uygula. İş hedefi → huni parçası → beş soru sırasını izle. Farkındalık ve sofistikasyonu ayrı belirle, üç eşiği mevcut/gereken olarak iki sayıyla ver."], ["§6 Metin yaz", "Kanca ailesi seç, adım-tetikleyici zincirini kur.", "strategic-marketing motorunu çalıştır, §6 YAZIM bölümünü uygula. Önce §5 planını iste; yoksa hangi girdinin eksik olduğunu söyle. Kanca kalıbı seçme. Önce aileyi seç ve nedenini yaz."], ["§7 İncele", "Yazdığım metni motorun denetimlerinden geçir.", "strategic-marketing motorunu çalıştır, §7 İNCELEME bölümünü uygula. Metnimi vereceğim. Dört mekanik taramayı ve iç tutarlılık taramasını uygula."], ["§8 Sonuçları oku", "Yayına aldım, sayılar şöyle. Ne anlama geliyor?", "strategic-marketing motorunu çalıştır, §8 LANSMAN VE OKUMA bölümünü uygula. Sayılarımı vereceğim. Sinyal eşiğini hesapla, tek değişken kuralını kontrol et."], ["§9 Müşteri bul", "Sıcak & yerel erişim, erişim hunisi, günlük tavan.", "strategic-marketing motorunu çalıştır, §9 MÜŞTERİ BULMA bölümünü uygula. Erişim hunisinin yedi sütununu kur, günlük mesaj tavanını ve üç temas kuralını uygula. Her satıra tarih koy."]]}, "automation": {"ad": "AI Automation", "motor": "ai-automation-core", "ozet": "Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.", "adimlar": [["§3 Teklifimi kur", "Sekiz adım: tek alıcı → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15sn kapısı.", "ai-automation-core motorunu çalıştır, §3 TEKLİF MOTORU bölümünü uygula. Sekiz adımı sırayla sor, her adımın kabul kriterini kontrol et. Mekanizma TAM ÜÇ ADIM olacak. Fiyat tabanı işletme maliyeti × 3. Sonunda 15 saniye kapısını uygula."], ["§4 Hedef liste", "Kaynak sırası, uydurma satır yasağı, DNS ve bounce taraması.", "ai-automation-core motorunu çalıştır, §4 HEDEF LİSTE MOTORU bölümünü uygula. Kaynak sırasını izle, her kayda kaynak URL yaz, uydurma e-posta üretme. Kapsama raporu ver."], ["§5 Outreach dizisi", "Email X / Variable Y, cadence, her takip bir öncekinden kısa.", "ai-automation-core motorunu çalıştır, §5 OUTREACH MOTORU bölümünü uygula. Sabit iskeleti ve kişiye özel gözlemi ayır. Doğrulanmamış gözlemle lead atla. İlk mesaj satış istemez."], ["§6 Karar görüşmesi", "13 aşama, üç kabul edilebilir sonuç, sahte ilerleme sinyalleri.", "ai-automation-core motorunu çalıştır, §6 KARAR GÖRÜŞMESİ MOTORU bölümünü uygula. 13 aşamayı sırala, teşhis bitmeden değer çerçevesine geçme. Altı sahte ilerleme sinyalini kontrol et."], ["§8 Ölç ve düzelt", "Hangi sinyal hangi bölüme gider.", "ai-automation-core motorunu çalıştır, §8 ÖLÇÜM ve DÜZELTME bölümünü uygula. Sayılarımı vereceğim. Kaynak sayı vermiyorsa eşik uydurma."], ["§13 Prototip / araç", "Ne inşa edeceğim, hangi araçla, nasıl yayına alırım.", "ai-automation-core motorunu çalıştır, §13 TEKNİK KATMAN bölümünü uygula. Fırsat çerçevesi, araç seçimi ve ajan yönetişimini sırayla değerlendir."]]}, "business": {"ad": "Business Mastery", "motor": "business-mastery-core", "ozet": "Satışın mekaniği: görüşme, itiraz, kapanış. Satış görüşmesinden zor müşteriye.", "adimlar": [["Satış görüşmesi", "Frame, qualifying, milestone, kapanış, high-ticket.", "business-mastery-core motorunu çalıştır, 01-satis-motoru bölümünü uygula. Görüşmem var. Frame kurulumunu, niteleme sorularını ve kapanış adımlarını sırayla ver. Nitelemeden sunuma geçme."], ["İtiraz geldi", "Genel yöntem + çok pahalı · düşüneyim · bilgi gönder.", "business-mastery-core motorunu çalıştır, 01-satis-motoru §11 İTİRAZLAR bölümünü uygula. İtirazı söyleyeceğim. Önce tiplendir, sonra karşılığı ver."], ["Mesajımı denetle", "Gönderim öncesi kontrol listesi + bar testi.", "business-mastery-core motorunu çalıştır, 02-outreach-motoru bölümünün gönderim öncesi kontrol listesini uygula. Mesajımı vereceğim. Maddeleri tek tek işaretle, bar testini uygula."], ["Teklifi karşı konulmaz yap", "Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi.", "business-mastery-core motorunu çalıştır, 03-pazarlama-motoru bölümünü uygula. Teklifimi vereceğim. Karşı konulmaz teklif ölçütlerini uygula ve ölçülebilir hâle getir."], ["Sınırsız müşteri", "Beş bölümlük sistem + aç pazar bulma + takip.", "business-mastery-core motorunu çalıştır, 04-isletme-motoru bölümünün SINIRSIZ MÜŞTERİ ve AÇ PAZAR kısımlarını uygula. Sektörümü söyleyeceğim."], ["Zor müşteri / sunum", "Çatışma yönetimi, müşteri davranışı, topluluk önünde konuşma.", "business-mastery-core motorunu çalıştır, 05-iletisim-motoru bölümünü uygula. Durumu anlatacağım. Çatışmayı büyütmeden yönet."]]}};
+ROBOT_SIRA.forEach(k => Object.assign(ROBOTLAR[k], CANLI_ROBOT[k]));
+YOL.kopya = '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V5.8A2.3 2.3 0 0 0 13.2 3.5H5.8A2.3 2.3 0 0 0 3.5 5.8v7.4a2.3 2.3 0 0 0 2.3 2.3h2.7"/>';
+// mesaj geri bildirimi: canlı remix yönergeleri (app/index.html:15318-15330), metin birebir; gönderilen yönerge kullanıcı balonu olur
+const YENIDEN_SORU = 'Nasıl yeniden yazsın?\nÖrn: "daha resmi", "fiyat ekle", "kısa cümlelerle", "soru ile bitir"';
+const YONERGE = {
+  yeniden: (yon, ham) => `Bir önceki cevabını şu direktife göre yeniden yaz: ${yon}. (Kısaltma 'kısalt' butonu, agresifleştirme 'agresif' butonu için ayrı). Cevabın ilk satırı: "${String(ham).slice(0, 200).replace(/\n+/g, " ").replace(/"/g, "'")}…"`,
+  kisalt: () => "Bir önceki cevabını YARI uzunluğuna kısalt: anlamı koru, ama gereksiz kelimeyi at. Madde işaretiyle 3-4 satıra sığar.",
+  satisci: () => 'Bir önceki cevabını daha SATIŞÇI, karar verdirici, doğrudan yaz. Tanışma değil, kapama. "Müsait olduğunda" / "düşünebilirsin" gibi yumuşatmaları çıkar. Net soru veya çağrı ekle.',
+  somut: () => 'Bir önceki cevabını somutlaştır: gerçek sayı, gerçek örnek, gerçek isim ekle. "Bazı işletmeler" yerine "Kadıköy\'de X kuaförü"; "yüksek dönüşüm" yerine "%23". Web search ile destekle.'
+};
+// robot kartı › Kurallar (canlı rcKurallariGoster app/index.html:5586-5631): motor_kurallari satırları, motor eşlemesi canlıdaki gibi.
+// Prototip veritabanına bağlı değil: satırlar /prototip/motor-kurallari.json'dan okunur ({kaynak, satirlar:[{engine, section, heading, ozet, tur}]}).
+// Dosya yoksa canlının hata dalı basılır ("Kurallar okunamadı."); uydurma kural yazılmaz (eski prototipteki üç örnek satır kalktı).
+const MOTOR_ESLEME = {marketing: ["marketing"], business: ["business"], automation: ["offer", "list", "outreach", "call", "legal", "frame", "prototype", "swarm", "meta", "delivery", "measure"]};
+async function motorKurallari(anahtar) {
+  try {
+    const r = await fetch("/prototip/motor-kurallari.json", {cache: "no-store"});
+    if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return {hata: `prototip veritabanına bağlı değil (motor-kurallari.json ${r.status})`};
+    const d = await r.json(); const izin = MOTOR_ESLEME[anahtar] || [];
+    return {kurallar: (d.satirlar || []).filter(x => izin.includes(x.engine)), kaynak: d.kaynak};
+  } catch (e) { return {hata: String(e.message || e)}; }
+}
+function KuralPanel({s}) {
+  if (!s || s.yukle) return h`<div className="kr-bos">kurallar okunuyor…</div>`;
+  if (s.hata) return h`<div className="kr-bos">Kurallar okunamadı.<br/><code>${String(s.hata).slice(0, 90)}</code></div>`;
+  const k = s.kurallar || [];
+  if (!k.length) return h`<div className="kr-bos">Bu motorda aktif kapı yok.<br/>Motor yüklenmemiş olabilir; uydurma kural gösterilmez.</div>`;
+  const kapi = k.filter(x => x.tur === "kapı").length;
+  return h`<div className="kr"><div className="kr-ust"><span>${kapi ? kapi + " kapı: geçilmeden ilerlenmez" : k.length + " bölüm: bu motorda kapı yok, sıra var"}</span><span className="kr-kay">${s.kaynak || "anlık dosya"}</span></div>
+    <ul className="kr-liste">${k.map((x, i) => h`<li key=${i}><span className=${"kr-tik" + (x.tur === "kapı" ? " kapi" : "")} aria-hidden="true">${x.tur === "kapı" ? "⛔" : "§"}</span><span className="kr-mt"><b>${x.heading || x.section || ""}</b><span>${x.ozet || ""}</span></span></li>`)}</ul></div>`;
+}
+//@@ ESIT_GB
+// mesaj geri bildirimi (canlı /app remix çubuğu app/index.html:15253-15335 · S14-2): Kopyala (panoya, "Kopyalandı") · beğen/beğenme bir kez
+// (düğme işaretli ve kapalı, "Geri bildirim alındı 👍/👎") · Yeniden yönerge sorar · Kısalt · Daha agresif · Somutlaştır: yönerge kullanıcı balonu olur, robot yeniden yazar
+function GeriBildirim({metin, onYeni, sade}) {
+  const ui = useUI(); const [oy, setOy] = useState({}); const [kop, setKop] = useState(false);
+  const ver = v => { if (oy[v]) return; haptik(6); setOy(o => ({...o, [v]: true})); ui.bildir(v === "up" ? "Geri bildirim alındı 👍" : "Geri bildirim alındı 👎", {yesil: true}); };
+  const kopyala = async () => { try { await navigator.clipboard.writeText(String(metin)); setKop(true); ui.bildir("Kopyalandı", {yesil: true}); setTimeout(() => setKop(false), 1400); } catch (e) { ui.bildir("Kopyalanamadı"); } };
+  const yeniden = () => { const y = window.prompt(YENIDEN_SORU, ""); if (!y || !y.trim()) return; onYeni("yeniden", YONERGE.yeniden(y.trim(), metin)); };
+  return h`<div className="gb" role="group" aria-label="Geri bildirim">
+    <button aria-label="Kopyala" title="Kopyala" onClick=${kopyala}><${Ik} ad=${kop ? "tik" : "kopya"}/></button>
+    <button className=${oy.up ? "secik" : ""} aria-label="İyi" title="Bu cevap iyiydi" aria-pressed=${!!oy.up} disabled=${!!oy.up} onClick=${() => ver("up")}><${Ik} ad="begen"/>${oy.up && h`<${Ik} ad="tik"/>`}</button>
+    <button className=${oy.down ? "secik" : ""} aria-label="Kötü" title="Bu cevap zayıftı" aria-pressed=${!!oy.down} disabled=${!!oy.down} onClick=${() => ver("down")}><${Ik} ad="begenme"/>${oy.down && h`<${Ik} ad="tik"/>`}</button>
+    ${!sade && h`<span className="ayir"></span>
+    <button title="Direktifle yeniden yaz" onClick=${yeniden}><${Ik} ad="yeniden"/>Yeniden</button>
+    <button title="Daha kısa, öze in" onClick=${() => onYeni("kisalt", YONERGE.kisalt())}><${Ik} ad="kisalt"/>Kısalt</button>
+    <button title="Daha satışçı, karar verdirici" onClick=${() => onYeni("satisci", YONERGE.satisci())}><${Ik} ad="hiz"/>Daha agresif</button>
+    <button title="Somut sayı + örnek ekle" onClick=${() => onYeni("somut", YONERGE.somut())}><${Ik} ad="hedef"/>Somutlaştır</button>`}
+  </div>`;
+}
+//@@ ESIT_RB
+// robot kartı (canlı rcRobotAc app/index.html:5500-5555 · S14-2): Adımlar / Kurallar sekmesi · Kurallar'a dokununca motor kuralları okunur ·
+// adıma dokununca kart kapanır, 260 ms sonra adımın komutu robota gider (canlı rcRobotaGonder; sohbet açılır, komut kullanıcı balonu olur).
+// Alttaki not canlının metni birebir (canlıda da not "kutuya gelir" der, kod gönderir: çelişki canlıda, metin değişikliği ayrı iş · kural 11).
+// "Bu robotla çalış" canlıda yok: S4 (28 Eyl 06:47 "seçili robot yazacak") için prototipte kalır.
+function RobotTabaka({anahtar}) {
+  const ui = useUI(); const r = ROBOTLAR[anahtar]; const [sek, setSek] = useState("adim"); const [kur, setKur] = useState(null);
+  const aktif = ui.aktifRobot === anahtar;
+  const sekDegis = async s => { setSek(s); if (s === "kural") { setKur({yukle: 1}); setKur(await motorKurallari(anahtar)); } };
+  const calistir = a => { haptik(10); ui.tabakaKapat(); setTimeout(() => ui.yeniSohbet(a[2] || komutYap(r, a)), 260); };
+  return h`<div className="tabaka-ic">
+    <div className="rb-gz">ROBOT</div>
+    <p className="rb-ozet">${r.ozet}</p>
+    <div className="rb-motor"><span>motor · <code>${r.motor}</code></span><span>${r.adimlar.length} adım</span></div>
+    <${Bolumlu} secenekler=${[["adim", "Adımlar"], ["kural", "Kurallar"]]} deger=${sek} degis=${sekDegis}/>
+    ${sek === "adim" ? h`<div className="liste">${r.adimlar.map(a => h`<button className="adim" key=${a[0]} onClick=${() => calistir(a)}><b>${a[0]}</b><span>${a[1]}</span></button>`)}</div>`
+      : h`<${KuralPanel} s=${kur}/>`}
+    <div className="rb-not">Adıma dokun → komut yazma kutusuna gelir. <b>Göndermeden önce okursun.</b><br/>Robot kuralları veritabanındaki motordan okur, kod içinden değil.</div>
+    <button className=${"dg tam " + (aktif ? "sade" : "birincil")} onClick=${() => { haptik(12); ui.robotSec(anahtar); ui.tabakaKapat(); }}>${aktif ? h`<${Ik} ad="tik"/>Şu an bu robot çalışıyor` : "Bu robotla çalış"}</button>
+  </div>`;
 }

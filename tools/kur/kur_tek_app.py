@@ -33,7 +33,7 @@ def parcalar():
     d = {}
     for m in re.finditer(r'^//@@ (\w+)\n(.*?)(?=^//@@ |\Z)', t, re.S | re.M):
         d[m.group(1)] = m.group(2)
-    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM'}, sorted(d)
+    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB'}, sorted(d)
     return d
 
 
@@ -173,7 +173,7 @@ def onarim_yamala(y, P):
     y.r('<div className="grup-alt">Dönen simge: çalışıyor · kırmızı nokta: seni bekliyor · boş halka: boşta. Prototipte örnek.</div>',
         '<div className="grup-alt">Dokun: robot seçilir, çekmecede adı yazar. Dönen simge: çalışıyor · kırmızı nokta: seni bekliyor · boş halka: boşta. Prototipte örnek.</div>')
     # (e) S14 mevcuttakileri koru: müşteri detayı · durum · Recla'ya sor (bu lead için) · Mesajlaşma
-    y.r('      <${MusteriNot} m=${m}/>\n', '      <${MusteriNot} m=${m}/>\n      <${MusteriCanli} m=${m}/>\n')
+    y.r('      <${MusteriNot} m=${m}/>\n', '      <${MusteriNot} m=${m}/>\n      <${MusteriCanli} m=${m} dur=${d} setDur=${setDur} setSatis=${setSatis}/>\n')
     # (f) S14 her ekranda iş adı + MONEY IN hedefi: sayfa · alt sayfa (tabaka) · karşılama kabuğu · giriş
     y.r('function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {\n  const [dolu, setDolu] = useState(false);',
         'function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {\n  const ui = useUI(); const [dolu, setDolu] = useState(false);')
@@ -292,7 +292,46 @@ def govde_yamala(s, P, kampus):
         k = y.s.count(eski)
         if k < 1: sys.exit(f'EŞLEŞME 0: {eski[:80]!r}')
         y.s = y.s.replace(eski, yeni)
+    esit_yamala(y, P)
     return y.s
+
+
+# ── S14-2 · korunan 4 mevcut /app ekranının canlıyla işlev eşitliği (SONUC S14 · dogrula:app-kullanici:3[10]) ──
+# Canlı /app = origin/main abf058b app/index.html (sha256 293a927e, https://recla.app/app ile aynı). Ölçüm: tools/kur/tek_app_esit.mjs
+# (aynı tıklama dizisi iki tarafta, 375 ve 1280). DERS_YAMA'dan sonra koşar: canlının metinleri birebir kalır.
+def esit_yamala(y, P):
+    # veri + yardımcılar (canlı robotlar, remix yönergeleri, kurallar paneli)
+    y.r('const ROBOT_SIRA = ["marketing", "automation", "business"];\n', 'const ROBOT_SIRA = ["marketing", "automation", "business"];\n' + P['ESIT'])
+    # (1) karşılama › Başlangıç adımları: canlının üç adımı, sırası ve işi (app/index.html:12382-12462)
+    #     İlk müşteri adaylarını bul → "<icp> segmentinde 10 yeni lead ara" (icp yoksa "Yeni lead ara") gider · İlk taslağı hazırla ve onayla →
+    #     "En sıcak 5 lead'e email taslağı çıkar, onaya bırak." gider · Gmail'i bağla → canlıda Google izin akışı, prototipte Araçlar (hesap yok)
+    y.r('const adimlar = [["MONEY IN yolunu seç", !!is.yol, () => ui.paraAc()], ["İlk taslağı onayla", !!g && g.onay >= 1, () => ui.git("onay")], ["Göndermek için Gmail\'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];',
+        'const adimlar = [["İlk müşteri adaylarını bul", (db.musteri || []).length > 0, () => ui.yeniSohbet(is.icp ? `${is.icp} segmentinde 10 yeni lead ara` : "Yeni lead ara")], ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 lead\'e email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail\'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];')
+    #     yazma kutusu › Temizle (canlı composerClear :17014-17030): yazı varken görünür, basınca kutu boşalır
+    y.r('onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(); } }}></textarea>',
+        'onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(); } }}></textarea>'
+        '${yazi && h`<button className="temizle" aria-label="Temizle" onClick=${() => { setYazi(""); if (ta.current) { ta.current.style.height = "auto"; ta.current.focus(); } }}><${Ik} ad="x"/></button>`}')
+    # (2) mesaj geri bildirimi: canlı remix çubuğu; yönerge kullanıcı balonu olur, robot yeniden yazar
+    y.dilim('function GeriBildirim({metin, onYeni, sade}) {', '\n// ── DAHA ──', P['ESIT_GB'])
+    y.r('const yenidenYaz = async (metin, mod) => { haptik(6); await dusun(900, "calisiyor"); ekle({kim: "r", metin: DONUSUM[mod](metin)}); };',
+        'const yenidenYaz = async (metin, mod, yon) => { haptik(6); if (yon) ekle({kim: "s", metin: yon}); await dusun(900, "calisiyor"); ekle({kim: "r", metin: DONUSUM[mod](metin)}); };')
+    y.r('onYeni=${mod => yenidenYaz(m.metin, mod)}', 'onYeni=${(mod, yon) => yenidenYaz(m.metin, mod, yon)}')
+    #     robot adımı ve lead istemi gelince (canlıda robotun motoru cevaplar): anahtar kelime dalları yerine tek, dürüst cevap
+    y.r('  const cevapla = async metin => {\n    const t = katla(metin);\n',
+        '  const cevapla = async metin => {\n    const t = katla(metin);\n'
+        '    if (/^Lead: "/.test(metin) || t.includes("motorunu calistir")) { await dusun(900, "calisiyor"); ekle({kim: "r", metin: "Aldım, çalıştırıyorum. Taslak çıkarsa Onay\'a koyarım; sen bakmadan hiçbir şey gitmez. Prototipte bu cevap örnek: gerçek sürümde robotun motoru yazar."}); return; }\n')
+    # (3) robot kartı: Adımlar / Kurallar · adım komutu robota gider
+    y.dilim('function RobotTabaka({anahtar}) {', '\nconst OPERASYON = [', P['ESIT_RB'])
+    # (4) müşteri detayı: durum üst satırda, kazanıldıysa satış tutarı (canlı :7021-7024 · :7239-7249)
+    y.r('  const m = data && data.find(x => x.id === id); if (!m) return null;\n  return h`<${Sayfa} baslik=${m.ad} kucuk=${true} sol=${h`<${GeriDugme} etiket="Müşteriler"/>`}>',
+        '  const m = data && data.find(x => x.id === id); const [durS, setDur] = useState(null), [satis, setSatis] = useState(null);\n'
+        '  useEffect(() => { setDur(null); setSatis(null); }, [id]);\n'
+        '  if (!m) return null;\n  const d = durS || ilkDurum(m);\n'
+        '  const tutarDuzenle = () => { const v = window.prompt("Yeni satış tutarı (TL, boş geç → kaldır):", satis != null ? String(satis) : ""); if (v === null) return; const n = tlOku(v); setSatis(n); ui.bildir(n ? `Tutar: ${n.toLocaleString("tr-TR")} TL` : "Tutar kaldırıldı", {yesil: true}); };\n'
+        '  return h`<${Sayfa} baslik=${m.ad} kucuk=${true} sol=${h`<${GeriDugme} etiket="Müşteriler"/>`}>')
+    y.r('<h2>${m.ad}</h2><span>${m.tur} · ${m.ilce}${m.sicak ? " · sıcak aday" : ""}</span></div>',
+        '<h2>${m.ad}</h2><span className="lead-meta">${LEAD_ETIKET[d]} · ${m.tur} · ${m.ilce}${m.sicak ? " · sıcak aday" : ""}</span>'
+        '${d === "kazanildi" && satis ? h`<span className="satis-satir">Satış: <b>${satis.toLocaleString("tr-TR")} TL</b> <button className="satis-duzenle" onClick=${tutarDuzenle}>düzenle</button></span>` : null}</div>')
 
 
 def kur(kampus):
@@ -399,6 +438,11 @@ def sina():
     say('iş bandı: sayfa + tabaka + karşılama + giriş', g.count('<${IsBant}') >= 4)
     say('müşteri detayı: durum · Recla\'ya sor · Mesajlaşma', all(x in g for x in ('LEAD_DURUM', "Recla'ya sor (bu lead için)", 'Mesajlaşma')))
     say('"Gönder" etiketi 0', 'aria-label="Gönder"' not in g)
+    # S14-2: korunan 4 ekran canlıdaki işlevle (ölçüm: tek_app_esit.mjs); burada yalnız yapı kapısı
+    say('S14-2 karşılama: canlının 3 başlangıç adımı', all(x in g for x in ('["İlk müşteri adaylarını bul"', '["İlk taslağı hazırla ve onayla"', '["Göndermek için Gmail\'i bağla"')))
+    say('S14-2 geri bildirim: kopyala + yönerge kullanıcı balonu + Yeniden sorusu', all(x in g for x in ('aria-label="Kopyala"', 'const YENIDEN_SORU', 'if (yon) ekle({kim: "s", metin: yon})')))
+    say('S14-2 robot kartı: canlı adım komutu gider, uydurma kural 0', 'const CANLI_ROBOT = {' in g and 'ui.yeniSohbet(a[2]' in g and 'Bu üç satır örnek' not in g)
+    say('S14-2 müşteri: durum bildirimi + kazanıldı tutarı + canlı istem', all(x in g for x in ('`Durum: ${LEAD_ETIKET[k]}', 'kazanıldı. Satış tutarı (TL)?', 'SOR_ISTEM[k](leadBaglam(m), dur)')))
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')
