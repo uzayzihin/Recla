@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <title>Recla: müşterini bulur, mesajını yazar, sen onaylarsın</title>
-<meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Ücretsiz başla, Gmail'ini sonra bağla." />
+<meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Gmail'ini sonra bağla." />
 <meta name="author" content="PCS Yazılım Organizasyon Limited Şirketi" />
 <meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Recla" />
 <link rel="canonical" href="https://recla.app/app" />
@@ -8052,7 +8052,7 @@ function rcUyumFormHtml(v){
     </div>
     <p class="rc-uyum__not">
       İYS marka kodun yoksa: <b>iys.org.tr</b> → e-Devlet ile giriş → Hizmet Sağlayıcı →
-      marka ekle. <b>0–5.000 alıcı bandında ücretsiz</b>, onay 1–3 iş günü.
+      marka ekle. <b>0–5.000 alıcı bandında İYS kaydı 0 TL</b>, onay 1–3 iş günü.
     </p>`;
 }
 
@@ -8237,7 +8237,7 @@ async function showApprovalsSheet(){
       const costChip = estCostUsd > 0
         ? `<span class="rc-aq__cost-chip">≈ $${estCostUsd.toFixed(2)}</span>`
         : (channelType === 'email' || channelType === 'instagram')
-          ? `<span class="rc-aq__cost-chip rc-aq__cost-chip--free">ücretsiz</span>`
+          ? `<span class="rc-aq__cost-chip rc-aq__cost-chip--free">kanal mesaj ücreti yok</span>`
           : '';
       // Email kanalında ürün fotoğrafı varsa her mesaj inline embed
       // gönderilir — batch header'a not olarak ekle.
@@ -9585,7 +9585,7 @@ async function showSettingsSheet(){
          outbound atar, kendi reputation. -->
     <div class="rc-set__group" id="rc-mail-channel-group">
       <div class="rc-set__group-title">📧 Mail Kanalım</div>
-      <div class="rc-set__hint" style="margin-bottom:10px">Lead'lere mail atmak için <b>kendi mail kanalını bağla</b>. Recla altyapı outbound için kullanılmaz: kendi domain'inden gönderim = kendi reputation'ın. Free: Gmail OAuth (ücretsiz, kendi Sent klasöründe). Pro/Business: kendi Resend / SMTP (kendi domain'in).</div>
+      <div class="rc-set__hint" style="margin-bottom:10px">Lead'lere mail atmak için <b>kendi mail kanalını bağla</b>. Recla altyapı outbound için kullanılmaz: kendi domain'inden gönderim = kendi reputation'ın. Classic: Gmail OAuth (kendi Sent klasöründe). Pro/Business: kendi Resend / SMTP (kendi domain'in).</div>
 
       ${(() => {
         // gmailReady = channels tablosundaki email row connected + active + has token.
@@ -9597,7 +9597,7 @@ async function showSettingsSheet(){
         const mailCh = o?.meta?.mail_channel || (gmailReady ? 'user_gmail_oauth' : null);
         const userResend = o?.meta?.user_resend || {};
         const options = [
-          { value: 'user_gmail_oauth', label: gmailReady ? '🟢 Gmail OAuth (bağlı)' : '🟢 Gmail OAuth: bağla', desc: 'Free plan default, ücretsiz, kendi Gmail Sent klasöründe görünür', dis: false },
+          { value: 'user_gmail_oauth', label: gmailReady ? '🟢 Gmail OAuth (bağlı)' : '🟢 Gmail OAuth: bağla', desc: 'Classic plan varsayılanı, kendi Gmail Sent klasöründe görünür', dis: false },
           { value: 'user_resend', label: '🟢 Kendi Resend hesabım', desc: 'BYO API key + verified domain (Pro/Business önerilir)', dis: false },
           { value: 'user_smtp', label: '⚪ Kendi SMTP (yakında)', desc: 'Kurumsal mail sunucusu', dis: true },
         ];
@@ -10975,7 +10975,7 @@ function showUpgradeSheet(requiredTier, channelType){
 
   const ownerPlan = window.RECLA?.owner?.plan || "free";
   const tiers = [
-    { id: "free",     name: "Classic",  channels: ["Email"],                                              desc: "Sıfır risk başlangıç: bağlı Gmail."  },
+    { id: "free",     name: "Classic",  channels: ["Email"],                                              desc: "Başlangıç: bağlı Gmail ile e-posta."  },
     { id: "pro",      name: "Pro",      channels: ["Email", "Instagram DM"],                              desc: "Görsel pazar: IG DM ile geniş erişim."          },
     { id: "business", name: "Business", channels: ["Email", "Instagram DM", "WhatsApp Business"],         desc: "Türkiye'nin %95 mesajlaşma kanalı, tam paket."   },
   ];
