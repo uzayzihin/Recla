@@ -28,6 +28,7 @@
     { "source": "/robots/kadro", "destination": "/robots/kadro/index.html" },
     { "source": "/robots/:ad/log", "destination": "/robots/:ad/log/index.html" },
     { "source": "/vaka/:slug", "destination": "/vaka/:slug/index.html" },
+    { "source": "/supervise/:kod(p-[A-Za-z0-9_-]{24,64})", "destination": "/api/supervise-panel?kod=:kod" },
     { "source": "/app", "destination": "/app/index.html" },
     { "source": "/app/:yol", "destination": "/app" }
   ],
@@ -46,6 +47,14 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "Content-Security-Policy", "value": "object-src 'none'; base-uri 'self'; frame-ancestors 'self'" }
+      ]
+    },
+    {
+      "source": "/supervise/:kod(p-[A-Za-z0-9_-]{24,64})",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Cache-Control", "value": "private, no-store" }
       ]
     },
     {

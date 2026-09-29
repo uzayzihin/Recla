@@ -1,0 +1,13 @@
+{
+ "olcum_ani": "2026-09-29T22:05:09+03:00",
+ "yontem": "gh api repos/<Supervise site deposu> (salt okuma) · gh api .../branches/main/protection",
+ "depo": "Supervise'ın site deposu (özel)",
+ "yetki": {"admin": false, "maintain": true, "push": true, "pull": true},
+ "dal_korumasi": "okunamadı (HTTP 404)",
+ "onay_yolu": {
+  "adres": "hello@recla.app",
+  "olcum": "Recla gelen kutusunda deliveredto:hello@recla.app araması (salt okuma), 29 Eyl 22:0x",
+  "son_teslim": "2026-09-29T21:35:38+03:00",
+  "mx": "recla.app MX → aspmx.l.google.com (dig, 29 Eyl 22:0x)"
+ }
+}

@@ -1,0 +1,869 @@
+{
+ "kaynak": "ham Masters doğrulaması 29 Eyl (grep -F, satır birebir); yol = Masters/ altına göreli",
+ "kimlik": {
+  "01M02GSQGD896EZNXY4QJTGF7G": {
+   "ad": "Mapping Global AI & Outreach Regulations · Daily Workshop · AI Automation",
+   "ham_ad": "Mapping Global AI & Outreach Regulations",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Mapping Global AI & Outreach Regulations",
+   "duzeltildi": false
+  },
+  "01M080C5Z3J4NWG1WJXBY29WEM": {
+   "ad": "Command Your Subagents Army · Weekly Workshop · AI Automation",
+   "ham_ad": "Command Your Subagents Army",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Command Your Subagents Army",
+   "duzeltildi": false
+  },
+  "01M0NN6T75ASMN56TZDXAKKQAB": {
+   "ad": "KANBAN CRM · Daily Workshop · AI Automation",
+   "ham_ad": "KANBAN CRM",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/KANBAN CRM",
+   "duzeltildi": false
+  },
+  "01M0YYWE25BV7C9TWX271AZ149": {
+   "ad": "Deploy Your Subagents Army · Weekly Workshop · AI Automation",
+   "ham_ad": "Deploy Your Subagents Army",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Deploy Your Subagents Army",
+   "duzeltildi": false
+  },
+  "01M20FC3Q9H769T66W4MFJMA28": {
+   "ad": "WebMCP · Weekly Workshop · AI Automation",
+   "ham_ad": "WebMCP: Making A Website Useable For Visitor AI Agents",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/WebMCP: Making A Website Useable For Visitor AI Agents",
+   "duzeltildi": false
+  },
+  "01M2JG0GSFXP8C8MCFX5BVW9QR": {
+   "ad": "Web & Sever MCPs Part II · Weekly Workshop · AI Automation",
+   "ham_ad": "Web & Sever MCPs Part II: Making A Website Useable via Visitor AI Agents",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Web & Sever MCPs Part II: Making A Website Useable via Visitor AI Agents",
+   "duzeltildi": false
+  },
+  "BitpU5y9": {
+   "ad": "Measurement · WEO · AI Automation",
+   "ham_ad": "Measurement",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Measurement",
+   "duzeltildi": false
+  },
+  "CJlRsgNg": {
+   "ad": "The Challenge Skill · Decision Call · AI Automation",
+   "ham_ad": "The Challenge Skill",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/The Challenge Skill",
+   "duzeltildi": false
+  },
+  "CaXfxjW8": {
+   "ad": "HOW TO ALWAYS SPOT THE MOVE THAT INCREASES YOUR PROFIT · Strategic Marketing",
+   "ham_ad": "HOW TO ALWAYS SPOT THE MOVE THAT INCREASES YOUR PROFIT",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/Knowledge Vault/Mini Courses/HOW TO TRACK NUMBERS AND MAX PROFIT /HOW TO ALWAYS SPOT THE MOVE THAT INCREASES YOUR PROFIT",
+   "duzeltildi": true
+  },
+  "CvJFYVur": {
+   "ad": "Prompting 101 · Daily Workshop · AI Automation",
+   "ham_ad": "Prompting 101",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Prompting 101",
+   "duzeltildi": false
+  },
+  "DruFs8PM": {
+   "ad": "Google Analytics & UI Design · Daily Workshop · AI Automation",
+   "ham_ad": "Google Analytics & UI Design",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Google Analytics & UI Design",
+   "duzeltildi": false
+  },
+  "FKndB1AL": {
+   "ad": "Pricing Gravity · Offer Blueprint · AI Automation",
+   "ham_ad": "Pricing Gravity",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Pricing Gravity",
+   "duzeltildi": false
+  },
+  "GsM5Mjkk": {
+   "ad": "Metadata · Prototype AI System · AI Automation",
+   "ham_ad": "Metadata",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Metadata",
+   "duzeltildi": false
+  },
+  "LDzpbktg": {
+   "ad": "Exit Rules · Decision Call · AI Automation",
+   "ham_ad": "Exit Rules",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Exit Rules",
+   "duzeltildi": false
+  },
+  "LG9ItYRy": {
+   "ad": "The Only Three Acceptable Outcomes · The End State · AI Automation",
+   "ham_ad": "The Only Three Acceptable Outcomes",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Outreach Engine - IRL Pathway/The End State/The Only Three Acceptable Outcomes",
+   "duzeltildi": false
+  },
+  "LjQsq9C8": {
+   "ad": "Back In Vercel · Prototype AI System · AI Automation",
+   "ham_ad": "Back In Vercel",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Back In Vercel",
+   "duzeltildi": false
+  },
+  "PhtYKvql": {
+   "ad": "Vercel · Prototype AI System · AI Automation",
+   "ham_ad": "Vercel",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Vercel",
+   "duzeltildi": false
+  },
+  "QVxNjMuR": {
+   "ad": "Speed Monitoring · AI Automation",
+   "ham_ad": "Speed Monitoring",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Previous AI Awareness Cycles/Previous AI Awareness Cycles/Speed Monitoring",
+   "duzeltildi": false
+  },
+  "SJ9l98kf": {
+   "ad": "Gearing Up For Launch · Strategic Marketing",
+   "ham_ad": "Gearing Up For Launch",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/1 - Strategic Marketing Bootcamp/Strategic Marketing Bootcamp/Act 4 - The Results/Gearing Up For Launch",
+   "duzeltildi": false
+  },
+  "TBhS34km": {
+   "ad": "Implementation Plan · WEO · AI Automation",
+   "ham_ad": "Implementation Plan",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Implementation Plan",
+   "duzeltildi": false
+  },
+  "TD5WeDXC": {
+   "ad": "Google Search Console · WEO · AI Automation",
+   "ham_ad": "Google Search Console",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Google Search Console",
+   "duzeltildi": false
+  },
+  "UUsDGoOf": {
+   "ad": "Client Management - Authority · Strategic Marketing",
+   "ham_ad": "Client Management - Authority",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/Skill Development Puzzles/Client Management Puzzles/Client Management Puzzles - Easy/Client Management - Authority",
+   "duzeltildi": false
+  },
+  "VD3XtFoP": {
+   "ad": "Help! Gemini Part 1 · AI Automation",
+   "ham_ad": "Help! Gemini Part 1",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Help! Gemini Part 1",
+   "duzeltildi": true
+  },
+  "XJUqWH34": {
+   "ad": "Proof Stack / Proxy · Offer Blueprint · AI Automation",
+   "ham_ad": "Proof Stack or Proof Proxy",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Proof Stack or Proof Proxy",
+   "duzeltildi": false
+  },
+  "YctmS3iZ": {
+   "ad": "AI Inspector That Roasts Any Page · Daily Workshop · AI Automation",
+   "ham_ad": "AI Inspector That Roasts Any Page",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/AI Inspector That Roasts Any Page",
+   "duzeltildi": false
+  },
+  "Zq08YOqu": {
+   "ad": "Voice Agents · Daily Workshop · AI Automation",
+   "ham_ad": "Voice Agents",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Voice Agents",
+   "duzeltildi": false
+  },
+  "a0GjG6td": {
+   "ad": "AI Graph Engineering · Weekly Workshop · AI Automation",
+   "ham_ad": "AI Graph Engineering",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/AI Graph Engineering",
+   "duzeltildi": false
+  },
+  "biCkn4qo": {
+   "ad": "GEO 101 · Strategic Marketing",
+   "ham_ad": "GEO 101",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/6 - Get Bigger Clients And Bigger Profits/THE RESTRICTED SECTION/GEO 101/GEO 101",
+   "duzeltildi": false
+  },
+  "c222SgTu": {
+   "ad": "LIVE BEGINNER CALL #8 - How to position your offer to get the most attention and buyers · Strategic Marketing",
+   "ham_ad": "LIVE BEGINNER CALL #8 - How to position your offer to get the most attention and buyers",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/5 - Advanced Persuasion/Writing for Influence/Create \"Effects\" In the Mind Of Your Reader/LIVE BEGINNER CALL #8 - How to position your offer to get the most attention and buyers",
+   "duzeltildi": true
+  },
+  "dkgzCY1z": {
+   "ad": "Timeline of a Super Successful Project, Part 3 · Strategic Marketing",
+   "ham_ad": "Timeline of a Super Successful Project Part. 3",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/5 - Advanced Persuasion/Writing for Influence/FORCE SUCCESS/ Timeline of a Super Successful Project Part. 3",
+   "duzeltildi": false
+  },
+  "fKqscbp8": {
+   "ad": "Drafting and Review · Strategic Marketing",
+   "ham_ad": "Drafting and Review",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/1 - Strategic Marketing Bootcamp/Strategic Marketing Bootcamp/Act 3 - The Blueprint/Drafting and Review",
+   "duzeltildi": false
+  },
+  "fibPdlDw": {
+   "ad": "Define The Outcome · Offer Blueprint · AI Automation",
+   "ham_ad": "Define The Outcome",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Define The Outcome",
+   "duzeltildi": false
+  },
+  "gYyljPWg": {
+   "ad": "Client Management - When to Push Back · Strategic Marketing",
+   "ham_ad": "Client Management - When to Push Back",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/Skill Development Puzzles/Client Management Puzzles/Client Management Puzzles - Easy/Client Management - When to Push Back",
+   "duzeltildi": false
+  },
+  "iBfWjTFg": {
+   "ad": "Call Control · Hello, Decision Maker · AI Automation",
+   "ham_ad": "Call Control",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Call Control",
+   "duzeltildi": false
+  },
+  "lX9YlG3M": {
+   "ad": "Loops For Agentic Systems · Weekly Workshop · AI Automation",
+   "ham_ad": "Loops For Agentic Systems",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Loops For Agentic Systems",
+   "duzeltildi": false
+  },
+  "nbjnnQSi": {
+   "ad": "Website Code Review · WEO · AI Automation",
+   "ham_ad": "Website Code Review",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Website Code Review",
+   "duzeltildi": false
+  },
+  "oAsDFGO7": {
+   "ad": "Value Frame · Decision Call · AI Automation",
+   "ham_ad": "Value Frame",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Value Frame",
+   "duzeltildi": false
+  },
+  "ormd8kWA": {
+   "ad": "AI Agents · Weekly Workshop · AI Automation",
+   "ham_ad": "AI Agents",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/AI Agents",
+   "duzeltildi": false
+  },
+  "ozE4xGWv": {
+   "ad": "ENV Variables · Backend Booking CRM · AI Automation",
+   "ham_ad": "ENV Variables",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Backend Booking CRM/CRM = Customer Relationship Manager/ENV Variables",
+   "duzeltildi": false
+  },
+  "rIteXPSs": {
+   "ad": "AI Inbound Phone Caller · AI Automation",
+   "ham_ad": "AI Inbound Phone Caller",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Previous AI Awareness Cycles/Previous AI Awareness Cycles/AI Inbound Phone Caller",
+   "duzeltildi": false
+  },
+  "scUvUjUp": {
+   "ad": "Robots & Sitemap · WEO · AI Automation",
+   "ham_ad": "Robots & Sitemap",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Robots & Sitemap",
+   "duzeltildi": false
+  },
+  "tgbi10vb": {
+   "ad": "SEO, AEO GEO · WEO · AI Automation",
+   "ham_ad": "SEO, AEO GEO",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/SEO, AEO GEO",
+   "duzeltildi": false
+  },
+  "tmGQWDH0": {
+   "ad": "How-to Migrate A Website Without Killing Traffic · Daily Workshop · AI Automation",
+   "ham_ad": "How-to Migrate A Website Without Killing Traffic",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/How-to Migrate A Website Without Killing Traffic",
+   "duzeltildi": false
+  },
+  "y4NFj4Nv": {
+   "ad": "Set Scope Boundaries · Offer Blueprint · AI Automation",
+   "ham_ad": "Set Scope Boundaries",
+   "klasor": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Set Scope Boundaries",
+   "duzeltildi": false
+  },
+  "zQK0um6B": {
+   "ad": "Winning Project Walkthrough - Generating leads via AI search · Strategic Marketing",
+   "ham_ad": "Winning Project Walkthrough - Generating leads via AI search",
+   "klasor": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/Live Call Recordings /Copy Conqueror Show/WINNING PROJECT BREAKDOWNS/Winning Project Walkthrough - Generating leads via AI search",
+   "duzeltildi": false
+  }
+ },
+ "soz": {
+  "01M02GSQGD896EZNXY4QJTGF7G|32": {
+   "cumle": "gdpr means any processing of personal data needs a lawful basis usually consent",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Mapping Global AI & Outreach Regulations/02-ALTYAZI-ASR-SES.txt",
+   "satir": 32,
+   "ref": "Mapping Global AI & Outreach Regulations/02-ALTYAZI-ASR-SES.txt:32",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M02GSQGD896EZNXY4QJTGF7G|52": {
+   "cumle": "chat bots voice bots must tell people",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Mapping Global AI & Outreach Regulations/02-ALTYAZI-ASR-SES.txt",
+   "satir": 52,
+   "ref": "Mapping Global AI & Outreach Regulations/02-ALTYAZI-ASR-SES.txt:52",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M080C5Z3J4NWG1WJXBY29WEM|223": {
+   "cumle": "is your logic here this blackboard is a location where we can audit what's being done so you can imagine if we",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Command Your Subagents Army/02-ALTYAZI-ASR-SES.txt",
+   "satir": 223,
+   "ref": "Command Your Subagents Army/02-ALTYAZI-ASR-SES.txt:223",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M0NN6T75ASMN56TZDXAKKQAB|634": {
+   "cumle": "So, in case they're not happy with something, they can create requests and do changes.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/KANBAN CRM/02-ALTYAZI-ASR-SES.txt",
+   "satir": 634,
+   "ref": "KANBAN CRM/02-ALTYAZI-ASR-SES.txt:634",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M0NN6T75ASMN56TZDXAKKQAB|o2386": {
+   "cumle": "Project Deliverables & Digital Sign-Off",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/KANBAN CRM/kareler-ocr.jsonl",
+   "satir": 2386,
+   "ref": "KANBAN CRM/kareler-ocr.jsonl:2386",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M0NN6T75ASMN56TZDXAKKQAB|o299": {
+   "cumle": "Leave comments",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/KANBAN CRM/kareler-ocr.jsonl",
+   "satir": 299,
+   "ref": "KANBAN CRM/kareler-ocr.jsonl:299",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M0YYWE25BV7C9TWX271AZ149|1309": {
+   "cumle": "The orchestrator assigns ownership and integrates results.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Deploy Your Subagents Army/02-ALTYAZI-ASR-SES.txt",
+   "satir": 1309,
+   "ref": "Deploy Your Subagents Army/02-ALTYAZI-ASR-SES.txt:1309",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M0YYWE25BV7C9TWX271AZ149|554": {
+   "cumle": "But again, that's something that the client is going to audit and request fixes and updates.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Deploy Your Subagents Army/02-ALTYAZI-ASR-SES.txt",
+   "satir": 554,
+   "ref": "Deploy Your Subagents Army/02-ALTYAZI-ASR-SES.txt:554",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M0YYWE25BV7C9TWX271AZ149|o13062": {
+   "cumle": "Sharing a Preview Deploy",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Deploy Your Subagents Army/kareler-ocr.jsonl",
+   "satir": 13062,
+   "ref": "Deploy Your Subagents Army/kareler-ocr.jsonl:13062",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M0YYWE25BV7C9TWX271AZ149|o16079": {
+   "cumle": "content=\"noindex, nofollow\"",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Deploy Your Subagents Army/kareler-ocr.jsonl",
+   "satir": 16079,
+   "ref": "Deploy Your Subagents Army/kareler-ocr.jsonl:16079",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M20FC3Q9H769T66W4MFJMA28|o7068": {
+   "cumle": "Expect prompt injection. Page content an agent reads can carry instructions.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/WebMCP: Making A Website Useable For Visitor AI Agents/kareler-ocr.jsonl",
+   "satir": 7068,
+   "ref": "WebMCP/kareler-ocr.jsonl:7068",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M2JG0GSFXP8C8MCFX5BVW9QR|o5813a": {
+   "cumle": "JSON-LD on core entities, questions answered directly and early,",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Web & Sever MCPs Part II: Making A Website Useable via Visitor AI Agents/kareler-ocr.jsonl",
+   "satir": 5813,
+   "ref": "Web & Sever MCPs Part II/kareler-ocr.jsonl:5813",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M2JG0GSFXP8C8MCFX5BVW9QR|o5813b": {
+   "cumle": "Self-contained, unambiguous facts near the top. An llms.txt",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Web & Sever MCPs Part II: Making A Website Useable via Visitor AI Agents/kareler-ocr.jsonl",
+   "satir": 5813,
+   "ref": "Web & Sever MCPs Part II/kareler-ocr.jsonl:5813",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "01M2JG0GSFXP8C8MCFX5BVW9QR|o9589": {
+   "cumle": "Structured data validates (Google's Rich Results Test or equivalent)",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Web & Sever MCPs Part II: Making A Website Useable via Visitor AI Agents/kareler-ocr.jsonl",
+   "satir": 9589,
+   "ref": "Web & Sever MCPs Part II/kareler-ocr.jsonl:9589",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "BitpU5y9|13": {
+   "cumle": "we now have an AI search card. So we have a summary of the number of mentions",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Measurement/02-ALTYAZI-ASR-SES.txt",
+   "satir": 13,
+   "ref": "WEO/Measurement/02-ALTYAZI-ASR-SES.txt:13",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "CJlRsgNg|125": {
+   "cumle": "You validate emotional tent, not their conclusion.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/The Challenge Skill/00-ALTYAZI-en.vtt",
+   "satir": 125,
+   "ref": "The Challenge Skill/00-ALTYAZI-en.vtt:125 (okunuş: intent)",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "CJlRsgNg|353": {
+   "cumle": "The clean way of doing this is we deliver the core outcome first and then we expand.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/The Challenge Skill/00-ALTYAZI-en.vtt",
+   "satir": 353,
+   "ref": "The Challenge Skill/00-ALTYAZI-en.vtt:353",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "CvJFYVur|295": {
+   "cumle": "it said escalate when needed",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Prompting 101/02-ALTYAZI-ASR-SES.txt",
+   "satir": 295,
+   "ref": "Prompting 101/02-ALTYAZI-ASR-SES.txt:295",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "CvJFYVur|300": {
+   "cumle": "now your ai can say it will escalate but it has no way to",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Prompting 101/02-ALTYAZI-ASR-SES.txt",
+   "satir": 300,
+   "ref": "Prompting 101/02-ALTYAZI-ASR-SES.txt:300",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "DruFs8PM|133": {
+   "cumle": "This will give you proof of work.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Google Analytics & UI Design/02-ALTYAZI-ASR-SES.txt",
+   "satir": 133,
+   "ref": "Google Analytics & UI Design/02-ALTYAZI-ASR-SES.txt:133",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "GsM5Mjkk|21": {
+   "cumle": "You'll notice this if you paste your URL into a metadata preview like metatags IO.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Metadata/00-ALTYAZI-en.vtt",
+   "satir": 21,
+   "ref": "Metadata/00-ALTYAZI-en.vtt:21",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "GsM5Mjkk|333": {
+   "cumle": "and your proper description across Google, Twitter, X, Facebook and LinkedIn.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Metadata/00-ALTYAZI-en.vtt",
+   "satir": 333,
+   "ref": "Metadata/00-ALTYAZI-en.vtt:333",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "GsM5Mjkk|73": {
+   "cumle": "So we check.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Metadata/00-ALTYAZI-en.vtt",
+   "satir": 73,
+   "ref": "Metadata/00-ALTYAZI-en.vtt:73",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "GsM5Mjkk|97": {
+   "cumle": "Run it locally if you want, just to make sure there are no errors.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Metadata/00-ALTYAZI-en.vtt",
+   "satir": 97,
+   "ref": "Metadata/00-ALTYAZI-en.vtt:97",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "GsM5Mjkk|o30": {
+   "cumle": "Recommend 1200+628",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Metadata/kareler-ocr.jsonl",
+   "satir": 30,
+   "ref": "Metadata/kareler-ocr.jsonl:30 (ekran yazısı)",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "LDzpbktg|453": {
+   "cumle": "you're not rejecting them, you're protecting the process.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Exit Rules/00-ALTYAZI-en.vtt",
+   "satir": 453,
+   "ref": "Exit Rules/00-ALTYAZI-en.vtt:453",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "LDzpbktg|465": {
+   "cumle": "When X is true, we can move.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Exit Rules/00-ALTYAZI-en.vtt",
+   "satir": 465,
+   "ref": "Exit Rules/00-ALTYAZI-en.vtt:465",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "LjQsq9C8|101": {
+   "cumle": "It's going to be a Vercel app domain by default,",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Back In Vercel/00-ALTYAZI-en.vtt",
+   "satir": 101,
+   "ref": "Back In Vercel/00-ALTYAZI-en.vtt:101",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "PhtYKvql|21": {
+   "cumle": "and Vercel automatically builds it and publishes it into a live preview URL.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/2. The Current AI Awareness Cycle/Building The Current AI Awareness Cycle/How-To Build Your Prototype AI System/Vercel/00-ALTYAZI-en.vtt",
+   "satir": 21,
+   "ref": "Vercel/00-ALTYAZI-en.vtt:21",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "QVxNjMuR|44": {
+   "cumle": "So a site that feels fast to a casual visitor can still score poorly, by the way, on deeper benchmarks.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Previous AI Awareness Cycles/Previous AI Awareness Cycles/Speed Monitoring/02-ALTYAZI-ASR-SES.txt",
+   "satir": 44,
+   "ref": "Speed Monitoring/02-ALTYAZI-ASR-SES.txt:44",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "SJ9l98kf|209": {
+   "cumle": "Every line in this deck has a fingerprint on it. None of them are yours.",
+   "yol": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/1 - Strategic Marketing Bootcamp/Strategic Marketing Bootcamp/Act 4 - The Results/Gearing Up For Launch/00-HAM-DERS.json",
+   "satir": 209,
+   "ref": "Gearing Up For Launch/00-HAM-DERS.json:209",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "SJ9l98kf|320": {
+   "cumle": "showing her the chain: every decision traces back to a real customer's words, not your guess.",
+   "yol": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/1 - Strategic Marketing Bootcamp/Strategic Marketing Bootcamp/Act 4 - The Results/Gearing Up For Launch/00-HAM-DERS.json",
+   "satir": 320,
+   "ref": "Gearing Up For Launch/00-HAM-DERS.json:320",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "SJ9l98kf|360": {
+   "cumle": "She is not questioning the strategy. She is making it fit her operation.",
+   "yol": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/1 - Strategic Marketing Bootcamp/Strategic Marketing Bootcamp/Act 4 - The Results/Gearing Up For Launch/00-HAM-DERS.json",
+   "satir": 360,
+   "ref": "Gearing Up For Launch/00-HAM-DERS.json:360",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "TBhS34km|76": {
+   "cumle": "crawlers that don't run JavaScript / might only see the default meta.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Implementation Plan/02-ALTYAZI-ASR-SES.txt",
+   "satir": 76,
+   "ref": "WEO/Implementation Plan/02-ALTYAZI-ASR-SES.txt:76-77",
+   "durum": "DOGRULANDI",
+   "nasil": "birden cok satira sarili (birlestirilince birebir)"
+  },
+  "TBhS34km|o118": {
+   "cumle": "Keep title/description within typical length (title - 50-60 chars, description - 150-160).",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Implementation Plan/kareler-ocr.jsonl",
+   "satir": 118,
+   "ref": "WEO/Implementation Plan/kareler-ocr.jsonl:118",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "TBhS34km|o118b": {
+   "cumle": "Both get the same stitle» and meta.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Implementation Plan/kareler-ocr.jsonl",
+   "satir": 118,
+   "ref": "WEO/Implementation Plan/kareler-ocr.jsonl:118 (ekran okuması)",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "TBhS34km|o118c": {
+   "cumle": "Prefer a single production base URL (env or constant) for canonical and og:urt so dev/staging don't",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Implementation Plan/kareler-ocr.jsonl",
+   "satir": 118,
+   "ref": "WEO/Implementation Plan/kareler-ocr.jsonl:118 (ekran okuması)",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "TD5WeDXC|27": {
+   "cumle": "If any problems arise, then go to URL inspection.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Google Search Console/02-ALTYAZI-ASR-SES.txt",
+   "satir": 27,
+   "ref": "WEO/Google Search Console/02-ALTYAZI-ASR-SES.txt:27",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "UUsDGoOf|111": {
+   "cumle": "Based on what we know right now, here’s the best move. We’ll adjust as we learn.”",
+   "yol": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/Skill Development Puzzles/Client Management Puzzles/Client Management Puzzles - Easy/Client Management - Authority/00-HAM-DERS.json",
+   "satir": 111,
+   "ref": "Client Management - Authority/00-HAM-DERS.json:111",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "XJUqWH34|15": {
+   "cumle": "I don't recommend any of you pretend that something is implemented when it isn't.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Proof Stack or Proof Proxy/02-ALTYAZI-ASR-SES.txt",
+   "satir": 15,
+   "ref": "Proof Stack or Proof Proxy/02-ALTYAZI-ASR-SES.txt:15",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "XJUqWH34|26": {
+   "cumle": "This means results, numbers, screenshots, metrics.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Proof Stack or Proof Proxy/02-ALTYAZI-ASR-SES.txt",
+   "satir": 26,
+   "ref": "Proof Stack or Proof Proxy/02-ALTYAZI-ASR-SES.txt:26",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "XJUqWH34|37": {
+   "cumle": "A messy operator feels risky, whereas a structured operator feels safe.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Proof Stack or Proof Proxy/02-ALTYAZI-ASR-SES.txt",
+   "satir": 37,
+   "ref": "Proof Stack or Proof Proxy/02-ALTYAZI-ASR-SES.txt:37",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "XJUqWH34|80": {
+   "cumle": "Lying is never allowed.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Proof Stack or Proof Proxy/02-ALTYAZI-ASR-SES.txt",
+   "satir": 80,
+   "ref": "Proof Stack or Proof Proxy/02-ALTYAZI-ASR-SES.txt:80",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "YctmS3iZ|42": {
+   "cumle": "We can use it to do an in-memory sandbox where we can preview HTML, CSS changes live.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/AI Inspector That Roasts Any Page/02-ALTYAZI-ASR-SES.txt",
+   "satir": 42,
+   "ref": "AI Inspector That Roasts Any Page/02-ALTYAZI-ASR-SES.txt:42",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "YctmS3iZ|55": {
+   "cumle": "Before modifying anything, the script cache the original HTML and inline styles in a memory stack.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/AI Inspector That Roasts Any Page/02-ALTYAZI-ASR-SES.txt",
+   "satir": 55,
+   "ref": "AI Inspector That Roasts Any Page/02-ALTYAZI-ASR-SES.txt:55",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "Zq08YOqu|o290": {
+   "cumle": "If an action failed, do not imply that it was / completed.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/Voice Agents/kareler-ocr.jsonl",
+   "satir": 290,
+   "ref": "Voice Agents/kareler-ocr.jsonl:290",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir (' / ' = satir sonu)"
+  },
+  "a0GjG6td|5551": {
+   "cumle": "you have your first ai agent and that's the orchestrator the maestro that guy is not an operator",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/AI Graph Engineering/02-ALTYAZI-ASR-SES.txt",
+   "satir": 5551,
+   "ref": "AI Graph Engineering/02-ALTYAZI-ASR-SES.txt:5551",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "a0GjG6td|o6371": {
+   "cumle": "REJECTED // BACK TO THE SWARM",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/AI Graph Engineering/kareler-ocr.jsonl",
+   "satir": 6371,
+   "ref": "AI Graph Engineering/kareler-ocr.jsonl:6371",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "a0GjG6td|o7568": {
+   "cumle": "Log everything - every action auditable",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/AI Graph Engineering/kareler-ocr.jsonl",
+   "satir": 7568,
+   "ref": "AI Graph Engineering/kareler-ocr.jsonl:7568",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "biCkn4qo|467": {
+   "cumle": "You can't really set firm deadlines",
+   "yol": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/6 - Get Bigger Clients And Bigger Profits/THE RESTRICTED SECTION/GEO 101/GEO 101/02-ALTYAZI-ASR-SES.txt",
+   "satir": 467,
+   "ref": "GEO 101/02-ALTYAZI-ASR-SES.txt:467",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "dkgzCY1z|125": {
+   "cumle": "Does it sound super generated by AI?",
+   "yol": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/5 - Advanced Persuasion/Writing for Influence/FORCE SUCCESS/ Timeline of a Super Successful Project Part. 3/00-ALTYAZI-en.vtt",
+   "satir": 125,
+   "ref": "Timeline of a Super Successful Project Part. 3/00-ALTYAZI-en.vtt:125",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "fKqscbp8|401": {
+   "cumle": "be able to go into the self-review and refinement.",
+   "yol": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/1 - Strategic Marketing Bootcamp/Strategic Marketing Bootcamp/Act 3 - The Blueprint/Drafting and Review/00-ALTYAZI-en-auto.vtt",
+   "satir": 401,
+   "ref": "Drafting and Review/00-ALTYAZI-en-auto.vtt:401",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "fibPdlDw|7": {
+   "cumle": "They buy a before and after result they can justify.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Define The Outcome/02-ALTYAZI-ASR-SES.txt",
+   "satir": 7,
+   "ref": "Define The Outcome/02-ALTYAZI-ASR-SES.txt:7",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "gYyljPWg|121": {
+   "cumle": "Explain how buyers decide at that stage and why simplicity wins",
+   "yol": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/Skill Development Puzzles/Client Management Puzzles/Client Management Puzzles - Easy/Client Management - When to Push Back/00-HAM-DERS.json",
+   "satir": 121,
+   "ref": "Client Management - When to Push Back/00-HAM-DERS.json:121",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "nbjnnQSi|11": {
+   "cumle": "Then on every page, we have an organization schema with name, URL, and logo.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Website Code Review/02-ALTYAZI-ASR-SES.txt",
+   "satir": 11,
+   "ref": "WEO/Website Code Review/02-ALTYAZI-ASR-SES.txt:11",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "nbjnnQSi|8": {
+   "cumle": "You don't have to worry too much about the code if it's too scary, but we can see",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Website Code Review/02-ALTYAZI-ASR-SES.txt",
+   "satir": 8,
+   "ref": "WEO/Website Code Review/02-ALTYAZI-ASR-SES.txt:8",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "oAsDFGO7|269": {
+   "cumle": "Tool names don't survive retelling.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Value Frame/00-ALTYAZI-en.vtt",
+   "satir": 269,
+   "ref": "Value Frame/00-ALTYAZI-en.vtt:269",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "oAsDFGO7|305": {
+   "cumle": "You answer in layers.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Value Frame/00-ALTYAZI-en.vtt",
+   "satir": 305,
+   "ref": "Value Frame/00-ALTYAZI-en.vtt:305",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "ormd8kWA|1250": {
+   "cumle": "agent that is creating the the workflow that agent is biased already it will try to defend its own",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/AI Agents/02-ALTYAZI-ASR-SES.txt",
+   "satir": 1250,
+   "ref": "AI Agents/02-ALTYAZI-ASR-SES.txt:1250",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "ormd8kWA|o2433": {
+   "cumle": "The auditor flags: the builder fixes • the auditor re-checks.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/AI Agents/kareler-ocr.jsonl",
+   "satir": 2433,
+   "ref": "AI Agents/kareler-ocr.jsonl:2433",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "ozE4xGWv|20": {
+   "cumle": "so that we don't send these environment file into our GitHub.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Backend Booking CRM/CRM = Customer Relationship Manager/ENV Variables/02-ALTYAZI-ASR-SES.txt",
+   "satir": 20,
+   "ref": "ENV Variables/02-ALTYAZI-ASR-SES.txt:20",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "rIteXPSs|99": {
+   "cumle": "This is your feedback loops.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Previous AI Awareness Cycles/Previous AI Awareness Cycles/AI Inbound Phone Caller/02-ALTYAZI-ASR-SES.txt",
+   "satir": 99,
+   "ref": "AI Inbound Phone Caller/02-ALTYAZI-ASR-SES.txt:99",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "scUvUjUp|32": {
+   "cumle": "Also to bear in mind that for security, private pages need authorization, not robots.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt",
+   "satir": 32,
+   "ref": "WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt:32",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "scUvUjUp|42": {
+   "cumle": "We should keep this as clean as possible with pages that are working, meaning the return status is 200.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt",
+   "satir": 42,
+   "ref": "WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt:42",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "scUvUjUp|49": {
+   "cumle": "Avoid also fake freshness, because this will hurt the trust levels, not only for the users that are using a website, but also for the crawlers.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt",
+   "satir": 49,
+   "ref": "WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt:49",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "scUvUjUp|59": {
+   "cumle": "And if you have different pages pointing to the same page, then use that as a preferred version.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt",
+   "satir": 59,
+   "ref": "WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt:59",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "scUvUjUp|90": {
+   "cumle": "So as quick review, the robots control the access, the sitemaps improve discovery and canonicals choose the URL.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt",
+   "satir": 90,
+   "ref": "WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt:90",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "scUvUjUp|o238": {
+   "cumle": "Disallow: / left from staging blocks the full",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Robots & Sitemap/kareler-ocr.jsonl",
+   "satir": 238,
+   "ref": "WEO/Robots & Sitemap/kareler-ocr.jsonl:238",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "tgbi10vb|31": {
+   "cumle": "those will now work with up to 30 keywords. So a full sentence instead of just a few words.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/SEO, AEO GEO/02-ALTYAZI-ASR-SES.txt",
+   "satir": 31,
+   "ref": "WEO/SEO, AEO GEO/02-ALTYAZI-ASR-SES.txt:31",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "tgbi10vb|9": {
+   "cumle": "the title, description, the tags.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/SEO, AEO GEO/02-ALTYAZI-ASR-SES.txt",
+   "satir": 9,
+   "ref": "WEO/SEO, AEO GEO/02-ALTYAZI-ASR-SES.txt:9",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "tmGQWDH0|o4142": {
+   "cumle": "X-Robots-Tag, value: noindex, nofollow",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/Build-With-Me Workshops/Daily Workshop/How-to Migrate A Website Without Killing Traffic/kareler-ocr.jsonl",
+   "satir": 4142,
+   "ref": "How-to Migrate A Website Without Killing Traffic/kareler-ocr.jsonl:4142",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "y4NFj4Nv|33": {
+   "cumle": "And the rule is, if it's not written, it will be assumed.",
+   "yol": "ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/Offer Blueprint/How-to Build An Offer/Set Scope Boundaries/00-ALTYAZI-en.vtt",
+   "satir": 33,
+   "ref": "Set Scope Boundaries/00-ALTYAZI-en.vtt:33",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "zQK0um6B|1137": {
+   "cumle": "citation  frequency,  what  your  position  is.",
+   "yol": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/Live Call Recordings /Copy Conqueror Show/WINNING PROJECT BREAKDOWNS/Winning Project Walkthrough - Generating leads via AI search/00-ALTYAZI-en-auto.vtt",
+   "satir": 1137,
+   "ref": "Winning Project Walkthrough/00-ALTYAZI-en-auto.vtt:1137",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  },
+  "zQK0um6B|937": {
+   "cumle": "of like the structure that it looks like that it looks like and um this is how ai reads your",
+   "yol": "strategic-marketing/Live-Captions&Screens/Strategic Marketing/Live Call Recordings /Copy Conqueror Show/WINNING PROJECT BREAKDOWNS/Winning Project Walkthrough - Generating leads via AI search/00-ALTYAZI-en-auto.vtt",
+   "satir": 937,
+   "ref": "Winning Project Walkthrough/00-ALTYAZI-en-auto.vtt:937",
+   "durum": "DOGRULANDI",
+   "nasil": "birebir"
+  }
+ }
+}
