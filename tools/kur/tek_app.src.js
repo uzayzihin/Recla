@@ -229,7 +229,7 @@ function AkisTabaka({akis, palet, sec}) {
     const kime = (ozet.find(r => r[0] === "Kime") || [])[1] || "";
     if (V.bilinen) {
       const is = VERI.ch; if (kime && !kime.startsWith("████")) is.kime = kime;
-      is.db.onay.unshift(...taslak);
+      is.db.onay.unshift(...taslak); is.db.gun.hedef = is.db.gun.onay + is.db.onay.length;  // S14: hedef = Onay'daki taslak (0/3 · Onay 3), B'deki gibi
       is.db.sohbet[0] = {...is.db.sohbet[0], onizleme: "İşini bağladık. 3 taslak Onay'da, sonra MONEY IN yolu."};
       is.ciktilar.unshift(["İş özeti · CryptoHighway", "onaylandı · bugün", "kitap"]);
       setIsler(l => l.includes("ch") ? l : [...l, "ch"]); setKarsilama(null); isSec("ch", true);
@@ -238,7 +238,7 @@ function AkisTabaka({akis, palet, sec}) {
     }
     const id = "bag" + t;
     VERI[id] = isKur(id, {ad: V.ad, harf: V.ad[0], renk: "#0A84FF", tur: "Bağlanan iş", ozet: "Özet onaylandı · tarama gerçek sürümde", kaynak: "", durum: "bağlandı · tarama ölçülmedi", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [{id: id + "-s", ad: V.ad, ozet: "Bağlanan sayfa"}], yollar: GENEL_YOL});
-    const is = VERI[id]; is.db.onay.push(...taslak);
+    const is = VERI[id]; is.db.onay.push(...taslak); is.db.gun.hedef = is.db.gun.onay + is.db.onay.length;  // S14: bağlanan yeni işte de hedef = taslak sayısı
     is.db.musteri.push(...taslak.map((o, i) => ({id: "m" + t + i, ad: o.kime, tur: "örnek işletme", ilce: "örnek aday", asama: 0, sicak: false, yeni: true, sonraki: "İlk mesaj taslağı Onay'da", sohbet: "k0", kanal: "posta"})));
     is.ciktilar.unshift(["İş özeti · " + V.ad, "onaylandı · bugün", "kitap"]);
     setIsler(l => [...l, id]); setKarsilama(null); isSec(id, true);
