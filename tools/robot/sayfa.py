@@ -248,7 +248,7 @@ def pano(m, v):
     liste = "".join("<li>%s%s · %s</li>" % (
         m.s(*_TUR_AD[x["tur"]]), (" · " + m.s(*_rol_ad(v, x["rol"]))) if x["rol"] else "",
         m.s("%d sn önce" % x["son_sn"], "%d s ago" % x["son_sn"])) for x in ko["liste"])
-    durum = ('<p class="nabiz" data-canli-durum="basili">'
+    durum = ('<p class="nabiz">'
              '<span data-canli="durum">' + _e("akış bağlı değil · basılı görüntü %s" % saat(nb["gonderim"], sn=True)) + "</span> · "
              '<span data-canli="cozunurluk">' + _e("1 sn'de bir güncellenir") + "</span> · "
              + m.s("gecikme (olay → bu ekran): ", "latency (event → this screen): ") + '<span data-canli="gecikme">'
@@ -329,7 +329,7 @@ def bolum(m, v, k, kim):
     sebep = {}
     kartlar = "".join(kart(m, r, kl["olcum"], sebep) for r in kl["robotlar"])
     iz = [i for i in IZ if i in kim]
-    h = ('<section class="bolum" id="%s">' % KOK_ID
+    h = ('<section class="bolum" id="%s" data-canli-durum="basili">' % KOK_ID   # canli.js bu özniteliği kök öğede tazeler
          + '<h2 class="gozetim">' + m.s("Şu an: koşan işler ve %d kalıcı robot" % kl["robot_sayisi"],
                                          "Right now: running jobs and %d permanent robots" % kl["robot_sayisi"]) + "</h2>"
          + '<p class="duz">' + m.s(
@@ -398,7 +398,7 @@ def bolum_kapisi(h, kalici):
 # ——— CSS + betik ————————————————————————————————————————————————————————————————————————————————————————————————————————
 CSS = """
 .nabiz{font-size:13.5px;color:var(--soluk);margin-top:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.nabiz[data-canli-durum="canli"] [data-canli="durum"]{color:var(--iyi);font-weight:600}
+#kalici[data-canli-durum="canli"] [data-canli="durum"]{color:var(--iyi);font-weight:600}
 .kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
 .pt{background:var(--kart);border-radius:16px;padding:12px 14px;box-shadow:var(--golge);min-width:0;display:flex;flex-direction:column;gap:4px}
 .pt b{font-family:var(--serif);font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

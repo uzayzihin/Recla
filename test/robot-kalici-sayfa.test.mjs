@@ -21,7 +21,7 @@ const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace
 const duz = (s) => gorunur(s).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const bolum = () => {
   const g = gorunur(SAYFA);
-  const i = g.indexOf('<section class="bolum" id="kalici">');
+  const i = g.indexOf('<section class="bolum" id="kalici"');
   return i < 0 ? '' : g.slice(i, g.indexOf('</section>', i) + 10);
 };
 // kalici.py _SEF ile aynı: çıplak "şef" ve çekimleri; "şeffaf · şefkat · şeftali" değil
@@ -95,6 +95,8 @@ test('sahte canlılık 0: basılı hâl "canlı" demez, sonsuz animasyon yok; "1
   const d = b.match(/<span data-canli="durum">([^<]*)<\/span>/);
   assert.ok(d && !/^\s*(canlı|live)/i.test(d[1]), d && d[1]);
   assert.ok(!b.includes('data-canli-durum="canli"'));
+  assert.match(b, /<section class="bolum" id="kalici" data-canli-durum="basili">/, 'canli.js durumu kök öğede tazeler; CSS aynı öğeye bakar');
+  assert.match(SAYFA, /#kalici\[data-canli-durum="canli"\]/);
   assert.ok(!/animation\s*:[^;"]*infinite/.test(SAYFA.split('id="kalici"')[1].split('</section>')[0]));
   assert.match(b, /data-canli="cozunurluk">1 sn’de bir güncellenir|data-canli="cozunurluk">1 sn'de bir güncellenir/);
   assert.match(b, /data-canli="gecikme">henüz ölçülmedi/);
