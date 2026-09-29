@@ -1630,6 +1630,8 @@ def gonder(p):
 # ——— tek giriş: bir tur + iki nesne ——————————————————————————————————————————————————————————————————————————————————
 def tur_kos(simdi=None, dis=(), kilit_sn=KILIT_SN, **kw):
     yol = defter_yolu()
+    if kw.get("canli") is None:                      # K25 canlı sınıflar (ps · ağ · launchctl) kilitten ÖNCE: defter kilidi ağ süresi kadar uzamasın
+        kw["canli"] = canli_olc(simdi)
     with Kilit(yol, kilit_sn):
         db = defter_ac(yol)
         t = Tur(db, simdi).kos(**kw)
