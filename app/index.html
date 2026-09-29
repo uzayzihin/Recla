@@ -18392,7 +18392,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 
   // ── veri (RLS'li; yalnız giriş yapmış sahibin kendi satırları) ────────────
   var durum = { goc: null, kanal: null, kanalDurum: null, rtOnay: false, rtHata: null, okundu: null, robot: null, robotAn: 0,
-                sayac: 0, mesgul: false, sonOkuma: 0, olayaKaydi: false, ayrinti: false };
+                sayac: 0, mesgul: false, sonOkuma: 0, olayaKaydi: false, ayrinti: false, robotSahip: null };
   function girisli(){ var R = W.RECLA; return (R && R.live && R.supabase && R.owner && R.owner.id) ? R : null; }
   function yakala(p){ return Promise.resolve(p).then(function(x){ return x || {}; }, function(e){ return { error: e }; }); }
   function kuyrukOku(oid){
@@ -18400,17 +18400,26 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     catch (e) { return []; }
   }
   function gocYok(err){ return !!err && (err.code === 'PGRST202' || /could not find|not find the function|404/i.test(String(err.message || err))); }
+  // Önbellek HESABA bağlı: aynı sekmede hesap değişirse (çıkış/giriş) önceki hesabın robot satırı yeni hesapta gösterilmez.
   function robotOku(R){
     if (durum.goc === false) return Promise.resolve(null);
-    if (durum.robotAn && Date.now() - durum.robotAn < ROBOT_MS) return Promise.resolve(durum.robot);
+    var sahip = R.owner.id;
+    if (durum.robotAn && durum.robotSahip === sahip && Date.now() - durum.robotAn < ROBOT_MS) return Promise.resolve(durum.robot);
+    if (durum.robotSahip !== sahip) { durum.robot = null; durum.robotAn = 0; }
     return yakala(R.supabase.rpc('app_robot_hareket_oku', { n: 30 })).then(function(x){
       if (x.error) { if (gocYok(x.error)) durum.goc = false; return null; }
-      durum.goc = true; durum.robotAn = Date.now(); kanalKur(R);
+      if (!W.RECLA || !W.RECLA.owner || W.RECLA.owner.id !== sahip) return null;   // okuma sürerken hesap değişti: basılmaz
+      durum.goc = true; durum.robotAn = Date.now(); durum.robotSahip = sahip; kanalKur(R);
       return x.data || null;
     });
   }
   function kanalKur(R){
+    if (durum.kanal && durum.kanalSahip !== R.owner.id) {                // hesap değişti: eski hesabın kanalı kapanır
+      try { R.supabase.removeChannel && R.supabase.removeChannel(durum.kanal); } catch (e) {}
+      durum.kanal = null; durum.kanalDurum = null; durum.rtOnay = false; durum.rtHata = null;
+    }
     if (durum.kanal || durum.goc !== true) return;
+    durum.kanalSahip = R.owner.id;
     try {
       durum.kanal = R.supabase.channel('recla-kaynak-izi')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'events', filter: 'owner_id=eq.' + R.owner.id },

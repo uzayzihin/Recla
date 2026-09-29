@@ -546,6 +546,32 @@ test('2. tur · Kaynak İzi: kapsam ve ayrıntı sayısı okuyucudan · "listede
   assert.notEqual(m, MODUL); assert.ok((await ayrintiDenetim(m)).length, 'düğme okuyucuya gitmiyorsa yakalanmadı');
 });
 
+// 2. tur · hesap değişimi: robot okuması önbellekte HESABA bağlı; A'nın (Recla hesabı) robot satırı B'de basılmaz.
+async function hesapDegisimi(modul) {
+  const kok = { innerHTML: '', querySelectorAll: () => [] };
+  const sb = sahteSb((ad) => (ad === 'rpc:app_robot_hareket_oku'
+    ? { data: sb.__sahip === 'o-a' ? { surum: 1, eslesme: true, kosan: 2, son_yazim: new Date(Date.now() - 60000).toISOString(), satirlar: [] } : { surum: 1, eslesme: false } }
+    : { data: [] }));
+  sb.__sahip = 'o-a';
+  sb.removeChannel = () => {};
+  const { window } = sahneKur(modul, { sb, dugum: { 'dz-side-sessions': kok } });
+  window.rcAktifIsler.yenile(); await bekle(30);
+  const a = duz(kok.innerHTML);
+  window.RECLA.owner = { id: 'o-b' }; sb.__sahip = 'o-b';
+  window.rcAktifIsler.yenile(); await bekle(30);
+  const b = duz(kok.innerHTML);
+  return { a, b };
+}
+test('2. tur · hesap değişimi: Recla hesabının robot satırı aynı sekmede açılan başka hesapta görünmez (önbellek hesaba bağlı)', async () => {
+  const { a, b } = await hesapDegisimi(MODUL);
+  assert.ok(a.includes('Recla robotları: 2 çalışıyor'), 'A\'da robot satırı yok: ' + a);
+  assert.ok(!b.includes('Recla robotları'), 'B\'de A\'nın robot satırı göründü: ' + b);
+  const m = MODUL.replace("if (durum.robotAn && durum.robotSahip === sahip && Date.now() - durum.robotAn < ROBOT_MS)", 'if (durum.robotAn && Date.now() - durum.robotAn < ROBOT_MS)')
+                 .replace("if (durum.robotSahip !== sahip) { durum.robot = null; durum.robotAn = 0; }", '');
+  assert.notEqual(m, MODUL);
+  assert.ok((await hesapDegisimi(m)).b.includes('Recla robotları'), 'hesaba bağlı olmayan önbellek yakalanmadı');
+});
+
 test('kaynak adresi: /app?oturum=<id>&an=<zaman> sayfa açılışında o sohbeti yükler, adresi temizler', async () => {
   const yuklenen = [], secilen = [], adres = [];
   const an = once(5);
