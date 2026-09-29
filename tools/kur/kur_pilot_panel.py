@@ -215,12 +215,17 @@ IC_YOL_DEGIS = [(r"Bilinc/recla/kararlar-22eyl/1-supervise-teklif\.md", "teklif 
                 (r"Bilinc/orkestra/02-OTURUMLAR\.md", "oturum defteri"), (r"02-OTURUMLAR\.md", "oturum defteri")]
 
 
+def yol_maske(s):
+    """Kayıt klasörü adındaki iç unvan ('sef-denetci') gösterimde '…' olur; kanıt yolu dosyada aynı kalır (denetçi 673c410 bulgu 4)."""
+    return re.sub(r"(?<![a-z])sef-denetci", "…-denetci", s)
+
+
 def temizle(s):
     for a, b in UNVAN_DEGIS:
         s = re.sub(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])%s(?![A-Za-zÇĞİÖŞÜçğıöşü])" % re.escape(a), b, s)
     for a, b in IC_YOL_DEGIS:
         s = re.sub(a, b, s)
-    return s.replace("–", "-")
+    return yol_maske(s.replace("–", "-"))
 
 
 def derin(o, f):
@@ -234,6 +239,13 @@ def derin(o, f):
 def harita(v, N):
     h = derin(v["harita"], temizle)
     DS, NO, E = h["DS"], h["N"], h["E"]
+    # iç kimlik "sef" (kutu, bağlantı ucu, ders anahtarı) sayfa verisinde de "lider" olur (kapı harfsiz yazımı da sayar)
+    NO["lider"] = NO.pop("sef")
+    DS["lider"] = DS.pop("sef")
+    for x in list(NO.values()) + E:
+        for a in ("a", "b", "d", "d2", "sinif"):
+            if x.get(a) == "sef":
+                x[a] = "lider"
     b = v["sayac"]["bugun"]
     ks = b["kosular"]
     site = [k for k in ks if k["robot"] == "site"]
@@ -241,7 +253,7 @@ def harita(v, N):
     rk = lambda r: [k for k in ks if k["robot"] == r]
     dk = lambda r: b["dakika"]["kirilim"].get(r, 0)   # sayaç kanıtıyla aynı değer (denetçi dff1818 bulgu 2)
     ar = lambda r: b["arac"]["kirilim"].get(r, 0)
-    NO["sef"]["alt"] = "işi böler, robotları koşturur"
+    NO["lider"]["alt"] = "işi böler, robotları koşturur"
     NO["site"]["alt"] = "%s öz-denetim" % N(len(site))
     NO["site"]["kayit"] = "%s dk · %s araç çağrısı · %s KALDI · %s GEÇTİ · %s sonuçsuz" % (
         N(dk("site"), True), N(ar("site")), N(sh.get("KALDI", 0)), N(sh.get("GEÇTİ", 0)), N(sum(1 for k in site if k["sonucsuz"] or k["hukum"] not in ("KALDI", "GEÇTİ"))))
@@ -269,14 +281,14 @@ def harita(v, N):
     p81 = [k for k in site if k["is"] == "81"]
     p71 = [k for k in site if k["is"] == "71"]
     yeni_d = [x for x in hk["liste"] if x["zaman"] > "2026-09-24T18:43"]
-    E.append({"k": "K21", "a": "sef", "b": "site", "c": [300, 121], "ad": "lider robot (canlı hareket şeridi · pilot prototipi) → site robotu",
+    E.append({"k": "K21", "a": "lider", "b": "site", "c": [300, 121], "ad": "lider robot (canlı hareket şeridi · pilot prototipi) → site robotu",
               "veri": "PR #71: " + " → ".join("%s %s" % (zs(k), k["hukum"]) for k in p71) + " · pilot prototipi (/supervise/pilot/prototip): " +
               " → ".join("%s %s" % (zs(k), "sonuçsuz: haftalık kullanım sınırı, 0 araç" if k["sonucsuz"] else k["hukum"]) for k in p81),
               "kanit": "site/kayit/" + " · ".join(k["kayit"].split("/")[-1] for k in p71 + p81),
               "saat": "%s - %s" % (ani(p71[0]["zaman"]), ani(p81[-1]["zaman"])), "d": "site"})
-    E.append({"k": "K22", "a": "sef", "b": "denetci", "c": [240, 196], "ad": "lider robot (24 Eyl sonrası PR'lar) → denetçi",
+    E.append({"k": "K22", "a": "lider", "b": "denetci", "c": [240, 196], "ad": "lider robot (24 Eyl sonrası PR'lar) → denetçi",
               "veri": "%s hüküm: " % N(len(yeni_d)) + " · ".join("PR #%s %s" % (x["pr"], "uyumlu" if x["hukum"] == "aligned" else "eksik") for x in yeni_d),
-              "kanit": " · ".join(x["kayit"] for x in yeni_d), "saat": "%s - %s" % (ani(yeni_d[0]["zaman"]), ani(yeni_d[-1]["zaman"])),
+              "kanit": yol_maske(" · ".join(x["kayit"] for x in yeni_d)), "saat": "%s - %s" % (ani(yeni_d[0]["zaman"]), ani(yeni_d[-1]["zaman"])),
               "d": "denetci2"})
     DS["denetci2"] = ("PR #55 · #80: " + DS["denetci"].split(" (denetci")[0] + " (denetci SKILL.md) · #81 · #102 · #105: lider robotun denetçisi, "
                       "dayandığı dosya " + O + " bu ölçümde okunmadı")
@@ -469,6 +481,7 @@ def uret(v):
          "Birleşti %s ve %s; ikisi de lider robotun denetçisinden uyumlu." % (birlesti(102), birlesti(105))),
         ("Müşteri bulma robotu", "Supervise için çalışmadı", "0 koşu", "Dürüst sıfır; haritada bağlantısı olmadığı için kutusu yok"),
     ]
+    insa = [tuple(yol_maske(x) for x in r) for r in insa]
     for r in insa:
         N.kaydet(" ".join(r))
     ic.append('<details><summary>Kim neyi inşa etti</summary><div class="tablo-kap"><table><thead><tr><th>Yapan</th><th>Ne</th><th>Kanıt</th><th>Durum</th></tr></thead><tbody>%s</tbody></table></div></details>'
@@ -692,7 +705,7 @@ window.RC_KIMLIK=IZ.kim; window.RC_SOZ=IZ.soz; window.RC_AKTARIM=IZ.akt;
 
 # ——— kapılar —————————————————————————————————————————————————————————————————————————————————————
 UCRET = re.compile(r"ucret|fiyat|bedava|hediye|\bfree\b|\b0\s*(?:tl|\$|usd|₺)|\bsifir\s+(?:tl|lira|dolar|ucret)")
-SEF = re.compile(r"(?<![a-zçğıöşü])şef(?![a-zçğıöşü])|(?<![a-zçğıöşü])şefin", re.I)
+SEF = re.compile(r"(?<![a-zçğıöşü])şef(?![a-zçğıöşü])|(?<![a-zçğıöşü])şefin|(?<![a-z])sef(?![a-zçğıöşü])", re.I)
 # eski ad örneği tek kaynaktan (isim_gocu._AD: dönüştürücünün kendi listesi); bu dosya adı düz yazmaz (test/isim-gocu)
 ESKI_AD = re.search(r"\|([A-Z]\w+ Robot)\|", isim_gocu._AD).group(1)
 IC = re.compile(r"/Users/|~/|file:|Bilinc|orkestra|plan-anlik|\$/|\.env\b|kasa", re.I)
@@ -893,6 +906,7 @@ def sina():
         ("kişisel veri: karttaki e-posta", doc.replace(ic, "<p>%s</p>" % v["gizli"]["posta"][0] + ic), "kişisel veri"),
         ("kişisel veri: telefon", doc.replace(ic, "<p>0532 555 44 33</p>" + ic), "kişisel veri"),
         ("iç unvan: şef", doc.replace("Recla · lider robot", "Şef", 1), "iç unvan"),
+        ("iç unvan: harfsiz yol", doc.replace(ic, "<p>organizasyon/kayit/20260927-sef-denetci-pr81</p>" + ic), "iç unvan"),
         ("iç unvan: savaş lordu", doc.replace(ic, "<p>Savaş Lordu</p>" + ic), "iç unvan"),
         ("eski ad", doc.replace(ic, "<p>%s</p>" % ESKI_AD + ic), "eski ad"),
         ("ücretsiz", doc.replace(ic, "<p>Pilot ücretsizdir.</p>" + ic), "ücretsiz"),

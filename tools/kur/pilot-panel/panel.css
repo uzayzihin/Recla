@@ -96,7 +96,7 @@ code.yol{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;word-
 .dugum:hover rect,.dugum:focus rect,.dugum.sec rect{stroke:var(--accent);stroke-width:2.5}
 .dugum.sifir rect{stroke-dasharray:4 4;fill:transparent}
 .dugum.sifir text{fill:var(--muted)}
-.dugum.sef rect{stroke:var(--gold);stroke-width:2}
+.dugum.lider rect{stroke:var(--gold);stroke-width:2}
 .kenar path{fill:none;stroke:var(--edge);stroke-width:1.6}
 .kenar.eksik path{stroke-dasharray:5 4}
 .kenar .et rect{fill:var(--card);stroke:var(--edge);stroke-width:1}
