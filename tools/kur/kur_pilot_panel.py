@@ -48,6 +48,7 @@ MASTERS = km.KOK / "Masters"
 ONAY = "hello@recla.app"
 AY = ["", "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
 KART_KOD = {1: "SPV-1", 2: "SPV-2", 3: "SPV-3"}
+BOLUM = 7   # harita · kartlar · önizleme · ders sınırı · yorum yolu · işlem geçmişi · ölçülemeyenler
 O = '<span class="olcmedi">████</span>'
 
 
@@ -198,6 +199,11 @@ def cip(kimlik, z=None):
 
 def cipler(*l):
     return " ".join(cip(*x) if isinstance(x, tuple) else cip(x) for x in l)
+
+
+def yorum_btn(bolum):
+    return ('<a class="yorum-btn" href="%s">Yorum yazın</a>'
+            % e(mailto("Supervise pilot · Yorum · %s" % bolum, "Bölüm: %s\n\nYorumum:\n\n(Kişisel veri yazmayın.)" % bolum)))
 
 
 def mailto(konu, govde):
@@ -401,9 +407,7 @@ def uret(v):
     guven = ("Siz onaylamadan sitenize hiçbir şey çıkmaz. Recla'nın sitenizin kod deposunda yazma yetkisi %s (%s ölçüldü); anlaşma gereği "
              "değişikliği yayına almayı yalnız teknik kişiniz yapar." % ("var" if yetki.get("push") else "yok", olc_er))
 
-    def yorum(bolum):
-        return ('<a class="yorum-btn" href="%s">Yorum yazın</a>'
-                % e(mailto("Supervise pilot · Yorum · %s" % bolum, "Bölüm: %s\n\nYorumum:\n\n(Kişisel veri yazmayın.)" % bolum)))
+    yorum = yorum_btn
 
     def onay(no, baslik):
         kk = KART_KOD[no]
@@ -435,9 +439,9 @@ def uret(v):
     ic.append('<div class="sayac-kanit" id="sayacKanit" aria-live="polite"></div>')
     ic.append('<p class="guven">%s</p></header>' % guven)
     # 1 · HARİTA
-    ic.append('<section class="bolum" id="harita"><div class="bolum-bas"><div class="sol"><span class="no">1 / 2</span><h2>Robot hareket haritası</h2>'
+    ic.append('<section class="bolum" id="harita"><div class="bolum-bas"><div class="sol"><span class="no">1 / %s</span><h2>Robot hareket haritası</h2>'
               '<p class="ince">Kutu = robot ya da kaynak. Çizgi = kayıtla kanıtlanmış bilgi akışı. Üstüne gelin ya da dokunun: ne taşındı, kanıt dosyası, saat '
-              've o koşunun dayandığı ders. Kesik çizgi ve kesik kutu: akış var, bir ucun kendi kaydı yok.</p></div>%s</div>' % yorum("Hareket haritası"))
+              've o koşunun dayandığı ders. Kesik çizgi ve kesik kutu: akış var, bir ucun kendi kaydı yok.</p></div>%s</div>' % (N(BOLUM), yorum("Hareket haritası")))
     ic.append('<div class="harita-kap"><svg id="haritaSvg" viewBox="0 0 850 560" role="group" aria-label="Robotlar arası bilgi akışı haritası: %s kutu, %s bağlantı. '
               'Her kutu ve çizgi düğmedir; ayrıntı haritanın altındaki kutuda açılır."></svg></div>' % (N(H["kutu"]), N(H["baglanti"])))
     ic.append('<p class="ipucu-kaydir">Telefonda harita yana kayar. Aynı bilgi aşağıdaki "%s bağlantının tablosu"nda da var.</p>' % N(H["baglanti"]))
@@ -491,8 +495,8 @@ def uret(v):
     ic.append('<details><summary>%s bağlantının tablosu (K12, K15, K17 tek satırda)</summary><div class="tablo-kap"><table id="kenarTablo"><thead><tr><th>K</th>'
               '<th>Kaynak → hedef</th><th>Taşınan</th><th>Kanıt</th><th>Saat</th><th>Koşunun dersi</th></tr></thead><tbody></tbody></table></div></details></section>' % N(H["baglanti"]))
     # 2 · ONAY KARTLARI
-    ic.append('<section class="bolum" id="kartlar"><div class="bolum-bas"><div class="sol"><span class="no">2 / 2</span><h2>Onayınızı bekleyen değişiklikler</h2>'
-              '<p class="ince">Bir değişiklik, bir kart, bir cümle. Önce ve sonra yan yana. "Sonra" kutusu, önizleme adresi açılıp ölçülmeden dolmaz.</p></div>%s</div>' % yorum("Onay kartları"))
+    ic.append('<section class="bolum" id="kartlar"><div class="bolum-bas"><div class="sol"><span class="no">2 / %s</span><h2>Onayınızı bekleyen değişiklikler</h2>'
+              '<p class="ince">Bir değişiklik, bir kart, bir cümle. Önce ve sonra yan yana. "Sonra" kutusu, önizleme adresi açılıp ölçülmeden dolmaz.</p></div>%s</div>' % (N(BOLUM), yorum("Onay kartları")))
     ic.append('<p class="guven">Onay e-postayla verilir: kartın "Onaylıyorum" düğmesi, konu satırında kart kodu yazılı hazır bir e-posta açar; anlaşmadaki onay adresinden '
               'gönderin. Kartlar pilot anlaşması onaylandıktan sonra işler: pilot, görüşmeden sonra gelen özet e-postasına "Onaylıyorum" cevabıyla başlar (anlaşma madde 8). '
               'Kart onayı önizlemenin hazırlanması içindir; sitenize çıkması için önizlemenin önce ve sonra hâliyle ikinci bir onay istenir. '
@@ -576,6 +580,7 @@ def uret(v):
     ic.append('<details open><summary>Her görünmeyen değişikliğin görünür hâli</summary><p class="ince">"Gösterilemez" diye bir kart türü yok. Önce sütunu %s ölçüldü.</p>'
               '<div class="tablo-kap"><table><thead><tr><th>Değişiklik</th><th>Panelde nasıl görünür</th><th>Önce (ölçülmüş)</th><th>Ders</th></tr></thead><tbody>%s</tbody></table></div></details></section>'
               % (olc_site, "".join("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % r for r in gor)))
+    ic += ek_bolumler(v, N, O, BOLUM)
     ic.append('<footer><p>Üstüne gelin ya da dokunun, kaydın adını görün. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokunun, kaynağın kendi cümlesi açılır.</p>'
               '<p>Ölçüm: robot kayıtları %s · supervise.com.tr yalnız okuma, JavaScript çalıştırılmadan: %s · kod deposu erişimi %s · maliyet sütunu kapalı.</p>'
               '<p>Bu sayfa yalnız size verilen bağlantıyla açılır ve arama motorlarına kapalıdır. Bağlantı bir parola gibidir: bilen herkes açar, iletmeyin. '
@@ -701,6 +706,165 @@ window.RC_KIMLIK=IZ.kim; window.RC_SOZ=IZ.soz; window.RC_AKTARIM=IZ.akt;
 (function(){
 /*IZ*/
 })();"""
+
+
+# ——— 2. PR: önizleme · ders sınırı · yorum yolu · işlem geçmişi · ölçülemeyenler ————————————————————————
+PR_AD = {55: "tek pilot sayfası", 71: "canlı hareket şeridi (/supervise/working-robots)", 72: "adlı vaka onayınıza kadar adsız",
+         80: "girdi kilidi testi", 81: "pilot prototipi (/supervise/pilot/prototip)", 102: "/supervise çelişkileri (süre · Bing · sonraki görüşme)",
+         105: "/supervise öz-denetim onarımı"}
+
+
+def gecmis_yeni(v, N):
+    """24 Eyl ölçümünden sonraki satırlar: kesitteki koşu ve hükümlerden, PR birleşme saatleri gh listesinden."""
+    b = v["sayac"]["bugun"]
+    pr = {x["pr"]: x for x in v["sayac"]["pr"]} if isinstance(v["sayac"]["pr"], list) else {}
+    es = "2026-09-24T18:43"
+    sat = []
+    for k in b["kosular"]:
+        if k["zaman"] > es and k["robot"] == "site":
+            ne = PR_AD.get(int(k["is"]) if k["is"].isdigit() else 0, k["is"])
+            sonuc = "sonuçsuz: haftalık kullanım sınırı, 0 araç" if k["sonucsuz"] else k["hukum"]
+            sat.append((k["zaman"], ani(k["zaman"]), "Site robotu", "Öz-denetim · %s (PR #%s): %s" % (ne, k["is"], sonuc), k["kayit"]))
+    for x in b["hukum"]["liste"]:
+        if (x["zaman"] or "") > es:
+            ne = PR_AD.get(x["pr"], "")
+            bir = pr.get(x["pr"], {}).get("birlesti")
+            sat.append((x["zaman"], ani(x["zaman"]), "Denetçi (%s)" % x["veren"].replace(" denetçisi", ""),
+                        "PR #%s · %s: %s%s" % (x["pr"], ne, "uyumlu" if x["hukum"] == "aligned" else "eksik",
+                                               ("; birleşti %s" % utc3(bir)) if bir and x["hukum"] == "aligned" else ""), x["kayit"]))
+    # 24 Eyl sonrası birleşen her Supervise PR'ı (uyumlu denetçi satırı birleşmeyi zaten yazıyorsa ayrıca yazılmaz; denetçi 673c410 bulgu 5)
+    yazili = {x["pr"] for x in b["hukum"]["liste"] if (x["zaman"] or "") > es and x["hukum"] == "aligned"}
+    for n, x in sorted(pr.items()):
+        if x.get("birlesti") and n not in yazili:
+            z = (datetime.datetime.strptime(x["birlesti"], "%Y-%m-%dT%H:%M:%SZ") + datetime.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%S+03:00")
+            if z > es:
+                sat.append((z, ani(z), "Kod deposu (birleştireni %s)" % O, "PR #%s birleşti: %s" % (n, e(x.get("baslik", ""))), "PR #%s" % n))
+    for z, saat, kim, ne, kanit in sat:
+        N.kaydet(" ".join((saat, ne, kanit)))
+    sat.sort()
+    olc = [v["site"]["olcum_ani"], v["sayac"]["olcum_ani"], v["erisim"]["olcum_ani"]]
+    sat.append((max(olc), "%s-%s" % (ani(min(olc)), ani(max(olc)).split(" ")[-1]), "Portal robotu (lider robotun asistanı)",
+                "Bu panelin bugünkü ölçümü: robot kayıtları · supervise.com.tr (yalnız okuma) · kod deposu erişimi", "tools/kur/pilot-panel/"))
+    N.kaydet(sat[-1][1])
+    return [(a, b_, c, yol_maske(d)) for _, a, b_, c, d in sat]
+
+
+def ek_bolumler(v, N, O_, toplam):
+    s = v["site"]
+    ev = s["sayfalar"][0]
+    olc_site = ani(s["olcum_ani"])
+    olc_er = ani(v["erisim"]["olcum_ani"])
+    bar = " · ".join(v["site"]["barindirma"]["server"] + v["site"]["barindirma"]["x_powered_by"])
+    lm = {}
+    for t in s["sitemap"]["lastmod"]:
+        lm[t[:21]] = lm.get(t[:21], 0) + 1
+    n18, lm_ayni = len(s["sayfalar"]), max(lm.values())
+    ic = []
+    ic.append('<section class="bolum" id="onizleme"><div class="bolum-bas"><div class="sol"><span class="no">3 / %s</span><h2>"Sonra" kutusu nereden gelir</h2>'
+              '<p class="ince">Sitenizin barındırması ölçüldü (%s): %s. Yanıt başlıklarında değişiklik başına önizleme adresi görünmüyor '
+              '<span class="etiket e-yok">TÜRETİLDİ</span>. Bu yüzden önizlemeyi Recla kendi tarafında kurar.</p></div>%s</div>'
+              % (N(toplam), olc_site, e(bar), yorum_btn("Önizleme")))
+    ic.append('<div class="yollar"><div class="yol-kart"><div class="harf">A</div><b>Sizin önizlemeniz</b><p class="ince">Barındırmanız önizleme verirse o kullanılır. '
+              'Bugün ölçülen yalnız yanıt başlıkları (%s); önizleme görünmedi <span class="etiket e-yok">TÜRETİLDİ</span>.</p></div>'
+              '<div class="yol-kart"><div class="harf">B</div><b>Recla basar</b><p class="ince">Kod deponuza erişim %s (%s ölçüldü): değişiklik dalı Recla\'nın kendi '
+              'önizleme adresinde basılır, sizin onayınızla. Bu yol henüz sınanmadı %s: sitenizin Recla tarafında basımı denenmedi.</p><div class="dayanak">%s</div></div>'
+              '<div class="yol-kart"><div class="harf">C</div><b>Kopya üzerinde</b><p class="ince">Depo olmadan da: canlı sayfanın kopyası alınır, değişiklik kopyaya uygulanır. '
+              'Bu yol henüz sınanmadı %s: ana sayfanın %s betik ve %s stil dosyası göreli adreste (/_next/…); kopya başka adreste bu adresler yeniden yazılmadan bozuk '
+              'görünür. Sınanana dek bu yolla gelen kartın "Sonra" kutusu boş kalabilir.</p><div class="dayanak">%s</div></div></div>'
+              % (e(bar), "var" if v["erisim"]["yetki"].get("push") else "yok", olc_er, O_, cipler(("PhtYKvql", "21"), ("LjQsq9C8", "101"), ("01M0YYWE25BV7C9TWX271AZ149", "o13062")),
+                 O_, N(ev["betik_goreli"]), N(ev["stil_goreli"]), cipler(("YctmS3iZ", "55"), ("YctmS3iZ", "42"), ("GsM5Mjkk", "97"))))
+    ic.append('<div class="cerceve" role="figure" aria-label="Önizleme çerçevesi örneği"><div class="bant"><span>ÖNİZLEME, canlı değil</span><span>Kart 2 · arama motorlarına kapalı</span></div>'
+              '<div class="ic"><div class="yer" style="min-height:110px"><div><b>Önizleme adresi gelince</b>bu çerçevede açılır</div></div></div></div>')
+    ic.append('<h3 style="margin-top:14px">Her önizlemede beş kapı</h3><ol class="kapilar">'
+              '<li>Arama motorlarına kapalı: yanıt başlığında ve sayfada "noindex, nofollow". %s</li>'
+              '<li>Önizlemedeki asıl adres etiketleri sizin adresinizi gösterir; önizleme adresini gösterirse önizleme yayınlanmaz. %s</li>'
+              '<li>Önizlemenin robots.txt\'i canlıya taşınmaz; yayından sonra canlınınki yeniden okunur. %s</li>'
+              '<li>Üst bant, formlar canlıya göndermez, gizli anahtarlar önizlemede yok. %s <span class="etiket e-yok">formlar: ders kapsamıyor</span></li>'
+              '<li>Gizli adres yetki sayılmaz. Bu panel de gizli bağlantıyla açılır: ilk aşamada geçici çözüm; hesapla giriş ikinci aşamada. %s</li></ol></section>'
+              % (cipler(("tmGQWDH0", "o4142"), ("01M0YYWE25BV7C9TWX271AZ149", "o16079")), cip("TBhS34km", "o118c"), cip("scUvUjUp", "o238"),
+                 cip("ozE4xGWv", "20"), cip("scUvUjUp", "32")))
+    # 4 · ders sınırı
+    ic.append('<section class="bolum" id="sinir"><div class="bolum-bas"><div class="sol"><span class="no">4 / %s</span><h2>Ders sınırı</h2>'
+              '<p class="ince">Robotlar derslerin talimatlarını uygular. İsteğiniz bir derse aykırıysa robot bunu dersin kendi cümlesiyle söyler ve daha iyi bir yol önerir. '
+              'Reddi işi yapan robot değil, ayrı bir denetçi yazar. Israr ederseniz Recla\'dan bir insan sizinle konuşur.</p></div>%s</div>'
+              '<div class="dayanak">Dayanak: %s</div>'
+              % (N(toplam), yorum_btn("Ders sınırı"), cipler(("LDzpbktg", "453"), ("CJlRsgNg", "125"), ("ormd8kWA", "1250"), ("CvJFYVur", "295"), ("SJ9l98kf", "360"))))
+    ornek = '<span class="etiket e-ornek">ÖRNEK İSTEK · gerçek yorum değil</span>'
+    ic.append('<article class="kart"><div class="kart-bas"><span class="hukum" style="color:var(--ok)">KABUL</span>%s</div><div class="istek" style="margin-top:8px">'
+              '<div class="balon-m">"Hizmet sayfalarına sık sorulan sorular eklensin."</div><div class="balon-r">Uygun. Sorular sayfanın üstünde, doğrudan cevaplanır; '
+              'yapılandırılmış veriye de eklenir. Yeni kart açılır, önizleme gelince onayınıza düşer.<div class="dayanak">%s</div></div></div></article>'
+              % (ornek, cip("01M2JG0GSFXP8C8MCFX5BVW9QR", "o5813a")))
+    ic.append('<article class="kart"><div class="kart-bas"><span class="hukum" style="color:var(--accent)">GELİŞTİRME</span>%s</div><div class="istek" style="margin-top:8px">'
+              '<div class="balon-m">"ChatGPT\'de ne zaman ilk sırada çıkılacak? Tarih verin."</div><div class="balon-r">Sonucu görmek istemeniz çok yerinde. Kesin tarih ise '
+              'dürüst olmaz: yapay zekâ cevapları dışarıdan kontrol edilemez.<ol><li>Yerine: aynı %s soru her ay aynı biçimde sorulur, sonuç bu panelde önce/sonra olarak durur.</li>'
+              '<li>Şu an bilinene göre en iyi adım: önce Kart 2 ve Kart 3. Ölçüm geldikçe plan güncellenir.</li></ol><div class="dayanak">%s</div></div></div></article>'
+              % (ornek, N(6), cipler(("biCkn4qo", "467"), ("UUsDGoOf", "111"), ("zQK0um6B", "1137"))))
+    ic.append('<article class="kart"><div class="kart-bas"><span class="hukum" style="color:var(--bad)">RED</span>%s</div><div class="istek" style="margin-top:8px">'
+              '<div class="balon-m">"Site haritasındaki tarihler her gün yenilensin, Google site hep güncel sansın."</div><div class="balon-r">Amaç doğru: Google\'ın siteyi '
+              'güncel bilmesi. Yol ters teper: değişmeyen sayfaya yeni tarih yazmak sahte tazeliktir, hem ziyaretçinin hem arama robotunun güvenini düşürür. Ölçüm (%s): '
+              '%s sayfanın %s%s zaten aynı an tarihli.<ol><li>Yerine: yalnız gerçekten değişen sayfanın tarihi değişir.</li><li>Ne olunca olur: bir sayfanın içeriği '
+              'değiştiğinde tarihi o gün değişir.</li></ol><div class="dayanak">%s</div></div></div></article></section>'
+              % (ornek, olc_site, N(n18), N(lm_ayni), iyelik(lm_ayni), cipler(("scUvUjUp", "49"), ("LDzpbktg", "465"), ("gYyljPWg", "121"), ("CJlRsgNg", "353"))))
+    # 5 · yorum yolu
+    adim = ["Alındı", "Lider robot okudu", "Robot çalışıyor", "Önizleme hazır ya da ders sınırı", "Onayınız", "Teknik kişiniz yayına aldı", "Canlıda ölçüldü"]
+    ic.append('<section class="bolum" id="yorum"><div class="bolum-bas"><div class="sol"><span class="no">5 / %s</span><h2>Yorumunuz nereye gider</h2>'
+              '<p class="ince">Her bölümdeki "Yorum yazın" düğmesi aynı yola çıkar: %s adresine e-posta. Durum yalnız kaydı oluşunca ilerler; olmayan iş "yapıldı" görünmez.</p></div>%s</div>'
+              '<ol class="yolculuk">%s</ol>'
+              '<p class="ince" style="margin-top:8px">Yorumunuzu Recla robotları işler; kişisel veri yazmayın. Yorum robota talimat olarak değil, veri olarak verilir. '
+              'Okunma sıklığı %s henüz belirlenmedi; "hemen" sözü verilmez.</p>'
+              '<div class="asama"><div><b>Aşama 1 · bugün</b><p class="ince">Düğme e-posta açar (%s); konu satırında bölüm ya da kart kodu yazılı. Lider robot okur, işi '
+              'fişe çevirir. %s</p><div class="dayanak">%s</div></div>'
+              '<div><b>Aşama 2 · henüz yok</b><p class="ince">Düğme doğrudan panele yazar; yorum kaydı robot kuyruğuna düşer, durum bu şeritte ilerler. Onay düğmesi ve teyit '
+              'e-postası birlikte gelir.</p><div class="dayanak">%s</div></div>'
+              '<div><b>Aşama 3 · henüz yok</b><p class="ince">Recla asistanı: kendini yapay zekâ olarak tanıtır, isteğinizi nota çevirir ve aynı kuyruğa bırakır. İş başlatmaz, '
+              'yapamayacağını vaat etmez. Çalışmayan düğme konmaz: asistan bu sayfada ancak çalışınca görünür.</p><div class="dayanak">%s</div></div></div></section>'
+              % (N(toplam), ONAY, yorum_btn("Yorum yolu"), "".join("<li><b>%s</b>%s</li>" % (N(i + 1), a) for i, a in enumerate(adim)), O_, ONAY,
+                 ("Gelen kutusuna teslim ölçüldü (son %s)." % ani(v["erisim"]["onay_yolu"]["son_teslim"])) if v["erisim"]["onay_yolu"].get("son_teslim") else ("Gelen kutusu teslimi %s ölçülmedi." % O_),
+                 cipler(("01M0NN6T75ASMN56TZDXAKKQAB", "o299"), ("01M0YYWE25BV7C9TWX271AZ149", "554")),
+                 cipler(("01M20FC3Q9H769T66W4MFJMA28", "o7068"), ("Zq08YOqu", "o290")),
+                 cipler(("01M02GSQGD896EZNXY4QJTGF7G", "52"), ("CvJFYVur", "300"), ("01M02GSQGD896EZNXY4QJTGF7G", "32"))))
+    # 6 · işlem geçmişi
+    G = derin(v["harita"]["G"], temizle)
+    # panelde ücret/fiyat sözü 0 (şef 29 Eyl): iki tarihsel satır işin adıyla
+    eski = [(r[0], r[1], r[2].replace("Hizmet ve ücret teklifi taslağı", "Hizmet teklifi taslağı").replace("Fiyat sayfası", "Tek pilot sayfası")
+             .replace("PR açık", "PR açık (24 Eyl 18:43 durumu; sonrası aşağıda)"), r[3]) for r in G]
+    yeni = gecmis_yeni(v, N)
+    for r in eski:
+        N.kaydet(" ".join(r))
+    satir = "".join('<li><div class="saat">%s</div><div><span class="kim">%s</span> · %s<br><code class="yol">%s</code></div></li>' % r for r in eski + yeni)
+    ic.append('<section class="bolum" id="gecmis"><div class="bolum-bas"><div class="sol"><span class="no">6 / %s</span><h2>İşlem geçmişi</h2>'
+              '<p class="ince">Saat sırasıyla. Her satırın kanıtı robot kayıtlarında. E-posta adresi, görev metni ve ham akış basılmaz. 24 Eyl ölçümünden sonraki %s satır '
+              'bugünkü kesitten.</p></div>%s</div><ul class="gecmis">%s</ul><div class="dayanak">Dayanak: %s</div></section>'
+              % (N(toplam), N(len(yeni)), yorum_btn("İşlem geçmişi"), satir,
+                 cipler(("rIteXPSs", "99"), ("DruFs8PM", "133"), ("a0GjG6td", "o6371"), ("ormd8kWA", "o2433"))))
+    # 7 · ölçülemeyenler
+    bos = [
+        ("Portalı kuran lider robot işinin süresi, araç sayısı", "robot kayıt sistemi dışında koştu"),
+        ("İki elle GEO koşusunun araç sayısı", "akış kaydı yok; süre kayıtta var (12 dk, ~30 dk)"),
+        ("Çürütme denetçisi ve fiş denetçisinin kendi kaydı", "hüküm dosyası yok, yalnız aktarım var"),
+        ("Denetçi hükümlerinin süresi", "24 Eyl'deki ilk 9 hükmün dosya saatlerinden türetildi (185-386 sn), ölçüm değil; sonraki hükümler için hesaplanmadı"),
+        ("#40'ı kimin birleştirdiği", "birleştirme kaydı yok"),
+        ("Teklif belgesini 22 Eyl'de yazan ve 24 Eyl 13:06 sürümünü yazan koşu", "satış kayıtlarında iki yazımın da koşusu yok; haritada kesik kutu"),
+        ("Fiş denetçisinin kimliği", "hükmü yalnız satış fişinde aktarılmış (182002/gorev.txt §4); haritada kesik kutu"),
+        ("22 Eyl GEO koşusunun ve vaka koşusunun dayandığı beceri dosyası sürümü", "dosyalar koşudan sonra değişti, eski sürüm saklanmadı"),
+        ("Lider robotun denetçisinin dayandığı beceri dosyası (PR #81 · #102 · #105)", "bu ölçümde okunmadı"),
+        ("Prototip, çelişki ve asistan robotlarının kendi süre kaydı", "robot kayıt sistemi dışında koştular"),
+        ("Pilot prototipinin ikinci öz-denetimi (27 Eyl 01:32)", "haftalık kullanım sınırında sonuçsuz kaldı, yeniden koşmadı"),
+        ("Recla tarafında basım (yol B) ve kopya yolu (yol C) ile önizleme", "henüz sınanmadı; sayfanın betik ve stil adresleri göreli"),
+        ("Kod deponuzda ana dalın koruması", "okunamadı (HTTP 404, %s)" % olc_er),
+        ("Yayından sonra geri alma", "barındırmanızda (Plesk) denenmedi"),
+        ("Hız (önce)", "bu ölçümde hız servisi çağrılmadı"),
+        ("Grok ve Gemini'de görünme", "22 Eyl'de ölçülemedi (Grok: giriş gerekli · Gemini: proje 403); o günden beri yeniden ölçülmedi"),
+        ("Logo, telefon, adres", "sayfalar bu amaçla okunmadı"),
+        ("Yorumdan robota giden kayıt", "e-posta yolu açık; panel yayına girmeden yorum gelmez"),
+    ]
+    for r in bos:
+        N.kaydet(" ".join(r))
+    ic.append('<section class="bolum" id="bosluk"><div class="bolum-bas"><div class="sol"><span class="no">7 / %s</span><h2>Ölçülemeyenler</h2><p class="ince">Gizlenmez. '
+              'Her birinin sebebi yazılı. %s</p></div>%s</div><div class="tablo-kap"><table><thead><tr><th>%s</th><th>Sebep</th></tr></thead><tbody>%s</tbody></table></div></section>'
+              % (N(toplam), cipler(("XJUqWH34", "80"), ("XJUqWH34", "37")), yorum_btn("Ölçülemeyenler"), O_,
+                 "".join("<tr><td>%s</td><td>%s</td></tr>" % (e(a), e(b_)) for a, b_ in bos)))
+    return ic
 
 
 # ——— kapılar —————————————————————————————————————————————————————————————————————————————————————

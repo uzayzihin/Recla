@@ -27,6 +27,12 @@ def kos(*a):
     return r.returncode, r.stdout.strip(), r.stderr.strip()
 
 
+def mx_ilk(mx):
+    """dig satırları sırasız gelir: öncelik sayısı en küçük kayıt (denetçi 4c2fd35 notu)."""
+    k = sorted((int(p[0]), p[1]) for p in (x.split() for x in mx.splitlines()) if len(p) == 2 and p[0].isdigit())
+    return k[0][1] if k else "████"
+
+
 def olc():
     t = ps.MUSTERI.read_text(encoding="utf-8")
     m = re.search(r"^\| GitHub erişimi \| `([\w.-]+/[\w.-]+)`", t, re.M)
@@ -51,7 +57,7 @@ def olc():
         "dal_korumasi": dal,
         "onay_yolu": {
             "adres": "hello@recla.app",
-            "mx": "recla.app MX → %s (dig, %s)" % (mx.split("\n")[0].split()[-1] if mx else "████", an[:16]),
+            "mx": "recla.app MX → %s (dig, en öncelikli kayıt, %s)" % (mx_ilk(mx), an[:16]),
             "son_teslim": oy.get("son_teslim"),
             "son_teslim_kaynak": oy.get("son_teslim_kaynak") or oy.get("olcum"),
         },

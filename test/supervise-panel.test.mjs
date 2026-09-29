@@ -113,3 +113,15 @@ test('taze basım bayt aynı (bayat kesit ya da elle düzenleme KIRMIZI)', { ski
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(fs.readFileSync(path.join(t, 'api', 'supervise-panel.js'), 'utf8'), fs.readFileSync(ISLEV, 'utf8'));
 });
+
+test('2. PR: yedi bölüm; asistan düğmesi yok (çalışmayan düğme konmaz); ölçülemeyenler sebepli', () => {
+  const s = panel.SAYFA;
+  for (let i = 1; i <= 7; i++) assert.ok(s.includes(`<span class="no">${i} / 7</span>`), `bölüm ${i} / 7`);
+  for (const id of ['harita', 'kartlar', 'onizleme', 'sinir', 'yorum', 'gecmis', 'bosluk']) assert.ok(s.includes(`id="${id}"`), id);
+  assert.ok(!/asistan-btn|asistanBtn/.test(s), 'asistan düğmesi');
+  const bos = s.split('id="bosluk"')[1] || '';
+  const satir = [...bos.matchAll(/<tr><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)];
+  assert.ok(satir.length >= 10, 'ölçülemeyenler satırı');
+  for (const [, ne, neden] of satir) assert.ok(ne.trim() && neden.trim(), 'sebepsiz satır: ' + ne);
+});
+
