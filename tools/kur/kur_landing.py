@@ -19,6 +19,8 @@
 #   · Recla asistanı: canlı yazışma kurulu değil. Pencere "Yapay zekâyla konuşuyorsun" DEMEZ; kurulmadığını söyler ve tek
 #     eylemi (teşhis formu) verir (XJUqWH34 "I don't recommend any of you pretend that something is implemented when it isn't.").
 #   · "Son basım: {tarih}" → "Sayıların ölçüm günü": basım günü her basımda değişir, sayılar kesitin anına aittir.
+#     Canlı doğruluk İ05 (29 Eyl): damga yalnız beceri/kart dosyalarının mtime'ıydı (27 Eyl), bloktaki sayılar ise kayıt dizinlerinden
+#     ve son hükümden (29 Eyl). Kesitin anı artık SAYILAN her kaynağın en yeni anı (kanit_ani()); blokta tek damga. XJUqWH34 :79-80.
 #   · Soğuk okur (28 Eyl, markayı bilmeyen işletme sahibi gözüyle): satır 4 (iz sayısı) çıktı; robot adları "Bu adımları yapan
 #     robotların adları:" ile açıklandı; itirazdaki "vekil kanıt" → "kanıt müşteride değil, Recla'da ölçüldü"; denetçi satırı
 #     "geçmeyenler dahil" der (6 saptı · 34 eksik neden yazılıyor, okura söylenir).
@@ -187,6 +189,26 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){
 UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
 
 
+def kanit_ani(robotlar=("site", "satis")):
+    """#kanit bloğunun TEK damgası: bloktaki sayıların kaynaklarının en yeni anı. Kaynaklar: beceri ve kart dosyaları (OLCUM, mtime),
+    denetçi hükümleri (hukum.json "zaman"), sayılan robotların saatli koşu dizinleri (ad damgası YYYYMMDD-HHMM; robotlar=None: kayıt
+    dizini olan bütün robotlar, OLCUM["kosu"] toplamının kaynağı, /yatirimci kanıt satırı). Saatsiz dizin
+    ve `_` arşivi damga vermez. Disk aynıysa sonuç aynı (basım anı değil): ikinci basım dosya yazmaz."""
+    import datetime, kur_kosu
+    adaylar = [datetime.datetime(int(OLCUM["tarih_tr_uzun"].split()[2]), _AY_NO[OLCUM["tarih_tr_uzun"].split()[1]],
+                                 int(OLCUM["tarih_tr_uzun"].split()[0]), *map(int, OLCUM["saat"].split(":")))]
+    adaylar += [datetime.datetime.fromisoformat(x["zaman"][:16]) for x in kur_kosu.oku()]
+    if robotlar is None:
+        robotlar = [d.name for d in ROBOTLAR.iterdir() if (d/"kayit").is_dir()]
+    for robot in robotlar:
+        for d in (ROBOTLAR/robot/"kayit").iterdir():
+            z = re.match(r"(\d{8})-(\d{2})(\d{2})(?=\d{0,2}(?:-|$))", d.name)
+            if d.is_dir() and not d.name.startswith("_") and z:
+                adaylar.append(datetime.datetime.strptime(z.group(1) + z.group(2) + z.group(3), "%Y%m%d%H%M"))
+    an = max(adaylar)
+    return ("%d %s %d saat %s" % (an.day, _AY[an.month], an.year, an.strftime("%H:%M")),
+            "%s %d, %d, %s" % (_AY_EN[an.month], an.day, an.year, an.strftime("%H:%M")))
+
 def landing(takvim=""):
     m = Metin(); S = m.s
     env = envanter_kaynak(); v = vaka_tabani(); g = geo_olcumu()
@@ -240,14 +262,16 @@ def landing(takvim=""):
     b.append('<section class="bolum" id="kanit">'
       '<p class="ust-satir">' + S("Sırada ne olacak, merak ediyor musun?", "Want to know what happens next?") + '</p>'
       '<h2>' + S("Robotların kaydını oku", "Read the robots' log") + '</h2>'
-      '<p class="tarih-satiri">' + S("Sayıların ölçüm günü: %s" % OLCUM["tarih_tr_uzun"], "Numbers measured on: %s" % OLCUM["tarih_en_uzun"]) + '</p>'
+      '<p class="tarih-satiri">' + S("Sayılar, kayıtların %s durumunu gösterir." % kanit_ani()[0], "The numbers show the logs as of %s." % kanit_ani()[1]) + '</p>'
       '<ul class="kayit">'
       '<li>' + S("Recla'yı Recla'nın robotları inşa ediyor ve çalıştırıyor: site robotunun %d koşusu açık kayıtta." % site_kosu,
                  "Recla is built and run by Recla's own robots: the site robot's %d runs are in the open log." % site_kosu) + ' ' + k("XJUqWH34") + kayit_bag(m, "site") + '</li>'
       '<li>' + S("Müşteri sonucum henüz yok.", "My client result: none yet.") + ' ' + k("UlyZHxIs") + '</li>'
       '<li>' + S("Onayın olmadan dışarı hiçbir mesaj gitmez.", "No message goes out without your yes.") + ' ' + k("ormd8kWA") + kayit_bag(m, "satis") + '</li>'
-      '<li>' + S("Robotların işini ayrı bir denetçi kontrol eder. Kaydı, geçmeyenler dahil: %d hükümden %d'%s geçti (%s), %d saptı, %d eksik." % (kv["toplam"], d["aligned"], sayi_iyelik(d["aligned"]), kv["an_tr"], d["drifted"], d["incomplete"]),
-                 "A separate auditor checks the robots' work. Its log, failures included: %d of %d verdicts passed (%s), %d drifted, %d incomplete." % (d["aligned"], kv["toplam"], kv["an_en"], d["drifted"], d["incomplete"]))
+      '<li>' + S("Robotların işini ayrı bir denetçi kontrol eder. Kaydı, geçmeyenler dahil: %d hükümden %d'%s geçti, %d saptı, %d eksik. "
+                   "Geçti: iş, fişinde isteneni yaptı · saptı: fişin dışına çıktı · eksik: isteneni tam yapmadı." % (kv["toplam"], d["aligned"], sayi_iyelik(d["aligned"]), d["drifted"], d["incomplete"]),
+                 "A separate auditor checks the robots' work. Its log, failures included: %d of %d verdicts passed, %d drifted, %d incomplete. "
+                 "Passed: did what its brief asked · drifted: went outside the brief · incomplete: left part of it undone." % (d["aligned"], kv["toplam"], d["drifted"], d["incomplete"]))
       + ' ' + k("SJ9l98kf") + kayit_bag(m, "organizasyon") + '</li>'
       '<li>' + S("Ölçülmeyen şey vaka dosyamda boş durur, tahminle doldurulmaz.", "What isn't measured stays blank in my case file. No guesses.") + ' ' + k("NYO8E9eD") + '</li>'
       '<li>' + S("Tek tuş, tek eylem: robotların koşuları açık kayda basılır.", "One key, one action: the robots' runs are printed to an open log.") + '</li>'
@@ -335,7 +359,8 @@ def landing(takvim=""):
                             "The robots doing these steps are named: run organized diagnoses · run optimized builds · run systemized follows up once built.") + '</p>'
       + sema(m)
       + '<p class="duz">' + S("Neyi yöneteceğim, teşhis görüşmesinde birlikte seçilir.", "What I'll manage is picked together, in the diagnosis.") + '</p>'
-      '<p class="duz">' + S("%d sistem Recla'nın kendi içinde kurulu." % OLCUM["skill"], "%d systems running inside Recla itself." % OLCUM["skill"]) + '</p>'
+      '<p class="duz">' + S("%d sistem Recla'nın kendi içinde kurulu. Şemadaki sistem, kayıt ve koşu sayıları da Recla'nın kendi işinden; müşteri sonucu değil." % OLCUM["skill"],
+                                "%d systems running inside Recla itself. The system, log and run counts in the diagram are also from Recla's own work, not client results." % OLCUM["skill"]) + ' ' + k("XJUqWH34") + '</p>'
       + legend(m)
       + '<p class="duz">' + S("Yaptığımın kaynağını gösteririm; kontrol edebilesin diye.", "I show the source of what I do, so you can check it.") + '</p>'
       '<p class="duz">' + S("En iyi yanı: “yapay zekâ beni anmıyor”dan “yapay zekâ beni anıyor”a geçersin. Bu yönü gösterir; sonuç için önceden söz vermem.",
