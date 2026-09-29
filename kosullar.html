@@ -247,7 +247,7 @@ li.appendChild(a);
 });
 }
 function hedefler() {
-d.querySelectorAll("a[href],[role=button]").forEach(function (a) {
+d.querySelectorAll("a[href],[role=button],summary").forEach(function (a) {
 if (a.__pb2h || a.closest("#rc-serit,#rc-harita,#rc-gorunum,.menu-panel,.pb2-kart,svg")) return;
 var r = a.getBoundingClientRect(); if (!r.width || !r.height) return;
 var cs = getComputedStyle(a), h = r.height, w = r.width; a.__pb2h = 1;

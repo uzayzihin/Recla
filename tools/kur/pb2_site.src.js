@@ -189,7 +189,7 @@
     // ONARIM 1 · S3 dokunma hedefi ≥44 px (Claude iPhone): CSS'in yakalamadığı bağlantılar ölçülerek büyütülür.
     //   Satır içi bağlantı: dolgu + eşit eksi kenar boşluğu → dokunma alanı 44 px, dizilim aynı (kayma 0). Esnek/ızgara öğesi: en az 44 px.
     function hedefler() {
-      d.querySelectorAll("a[href],[role=button]").forEach(function (a) {
+      d.querySelectorAll("a[href],[role=button],summary").forEach(function (a) {
         if (a.__pb2h || a.closest("#rc-serit,#rc-harita,#rc-gorunum,.menu-panel,.pb2-kart,svg")) return;
         var r = a.getBoundingClientRect(); if (!r.width || !r.height) return;
         var cs = getComputedStyle(a), h = r.height, w = r.width; a.__pb2h = 1;
