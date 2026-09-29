@@ -2,7 +2,8 @@
    Her sayfanın tepesinde: PROTOTİP · sürüm <sha> · <saat> · Gezin (her yere 2 tık) · palet · tema.
    PB v2 (fiş 20260928-2234): zemin anahtarı (düz ↔ kareli) + Görünüm paneli (yazı boyutu 3 durak · yazı · uzun satırları kaydır · zemin).
    Tek prototip ADIM 2 (29 Eyl): palet seçicide PPB (varsayılan, kullanıcı 29 Eyl 04:17) · P0-P4 · Taban; yanında seçili paletin vurgu noktası (telefonda da görünür).
-   Kaynak: tools/kur/serit.src.js → kur_pb_v2.py / kur_ppb.py veriyi gömer → /prototip/serit.js */
+   Tek prototip ADIM 3 (29 Eyl): /app'te zemin seçicinin yerinde senaryo anahtarı A · B · C (kullanıcı 28 Eyl 07:03 "2-3 çeşit prototip"); zemin Aa panelinde durur.
+   Kaynak: tools/kur/serit.src.js → kur_pb_v2.py / kur_ppb.py / kur_tek_app.py veriyi gömer → /prototip/serit.js */
 (function () {
   var V = __VERI__;
   if (window.__rcSerit) return; window.__rcSerit = 1;
@@ -136,7 +137,7 @@
     var k = V.surum;
     ic.push(bas, el("div", {"class": "rc-kaynak", text: "Sürüm " + k.sha + " · " + k.saat + " · site " + k.kaynak.site + " · /app " + k.kaynak.app + " · " + k.kaynak.palet + (k.kaynak.beyin ? " · " + k.kaynak.beyin : "") + " · bu sayfa " + burada}));
     var s1 = el("section", {}, [el("h3", {text: "recla.app · " + H.site.length + " sayfa"}), el("ul", {}, H.site.map(function (x) { return bag(x[0], x[1], x[1] === "/" ? "/" : null); }))]);
-    var s2 = el("section", {}, [el("h3", {text: "/app · Prototip 4"})]);
+    var s2 = el("section", {}, [el("h3", {text: "/app · tek prototip (A · B · C)"})]);
     H.app.forEach(function (g) { n += g[1].length; s2.appendChild(el("h4", {text: g[0]})); s2.appendChild(el("ul", {}, g[1].map(function (x) { return bag(x[0], "/app#" + x[1]); }))); });
     var s3 = el("section", {}, [el("h3", {text: "Müşteri sayfaları"})]);
     H.musteri.forEach(function (m) { n += m[1].length; s3.appendChild(el("h4", {text: m[0]})); s3.appendChild(el("ul", {}, m[1].map(function (x) { return bag(x[0], x[1], x[1]); }))); });
@@ -189,10 +190,18 @@
     var P2 = pb2(), zs = el("select", {"aria-label": "Zemin", id: "rc-zemin"});
     [["duz", "Zemin: düz"], ["kareli", "Zemin: kareli"]].forEach(function (x) { var o = el("option", {value: x[0], text: x[1]}); if (P2 && P2.hal().zemin === x[0]) o.selected = true; zs.appendChild(o); });
     zs.addEventListener("change", function () { if (P2) P2.kur("zemin", zs.value); if (gp) gp.goster(); });
+    // /app: senaryo anahtarı (A · B · C) şeritte, zemin seçicinin yerinde (yükseklik aynı; zemin Aa panelinde) · /pb karşılaştırma kopyası: dokunulmaz
+    var sen = null;
+    if (burada === "/app") {
+      var sh = (location.hash.slice(1).split("-")[0] || "a").toLowerCase(); if (!/^[abc]$/.test(sh)) sh = "a";
+      sen = el("select", {"aria-label": "Senaryo", id: "rc-senaryo", title: "Senaryo: A işi var · B sıfırdan · C işini bağla"});
+      [["a", "A · İşi var"], ["b", "B · Sıfırdan"], ["c", "C · İşini bağla"]].forEach(function (x) { var o = el("option", {value: x[0], text: x[1]}); if (x[0] === sh) o.selected = true; sen.appendChild(o); });
+      sen.addEventListener("change", function () { history.replaceState(null, "", location.pathname + location.search + "#" + sen.value); location.reload(); });
+    }
     var aa = el("button", {type: "button", "class": "rc-aa", "aria-haspopup": "dialog", "aria-controls": "rc-gorunum", "aria-label": "Görünüm: yazı boyutu, kaydırma, zemin", title: "Görünüm", text: "Aa"}), gp = null;
     var serit = el("div", {id: "rc-serit", role: "region", "aria-label": "Prototip şeridi"}, [
       el("span", {"class": "rc-e"}, [el("b", {text: "PROTOTİP"}), el("a", {"class": "rc-beyin", href: "/beyin", title: "Recla Beyni: tasarım dili her sayfada", text: "RECLA BEYNİ"}), pb ? el("a", {"class": "rc-beyin rc-pb", href: "/pb/karsilastirma", title: "PB v2: Claude iPhone zemini ve yazısı · karşılaştırma", text: "PB v2"}) : null, el("span", {"class": "rc-uzun rc-s", text: "sürüm"}), el("code", {text: V.surum.sha}), el("span", {"class": "rc-s", text: "· " + V.surum.saat})]),
-      el("span", {"class": "rc-d"}, [dg, aa, zs,
+      el("span", {"class": "rc-d"}, [dg, aa, sen || zs,
         paletKutu(secici("palet", "Palet", PALETLER, pal)),
         secici("tema", "Tema", [["", "Tema: cihaz"], ["acik", "Açık"], ["koyu", "Koyu"]], tem)])]);
     var yer = d.getElementById("rc-serit-yer"); // Recla Beyni baş gözlemcisinin yer tutucusu (ilk boyamadan önce): şerit onun yerine geçer, kayma 0

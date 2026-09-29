@@ -1,0 +1,87 @@
+/* TEK prototip · ADIM 3 (şef 1495f1d1 · 29 Eyl) · /app'in kendisi · üretici tools/kur/kur_tek_app.py · YALNIZ PROTOTİP
+   (1) yan menü: en üstte yatay üçgen + Recla (kullanıcı 28 Eyl 06:47 "Claude yerine Recla") · altında iş seçici
+   (2) PB v2 yazma kutusu /app'e taşındı: + · sistem hapı · mikrofon · gönder, altında kaynak izi alanı (vurgu palet jetonundan; yeşil ezme yok)
+   (3) Recla Beyni işaretleri her palette: onay kapısı turuncu çizgi · MONEY IN kesik ödül yolu (gerçek para 0 → sönük) · robot kartı nöron noktası · kaynak/sayı mono
+   (4) R2 robot hâlleri (okuyor · yazar · kosuyor) yalnız iş sürerken · (5) B/C akış parçaları · (6) ilk ekranda sonsuz animasyon yok */
+.cm-ust{display:flex;align-items:center;gap:8px;padding:2px 12px 4px 18px}
+.cm-marka{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--etiket)}
+.cm-marka svg{width:30px;height:24px;flex:none;color:var(--kirmizi)}
+.cm-is{padding:0 12px 8px 16px;display:flex}
+/* (2) yazma kutusu: Claude iPhone düzeni */
+.ana-yazim .kutu{border-radius:26px;box-shadow:none;border:1px solid var(--ayrac)}
+.ana-yazim .alt-sat{display:grid;grid-template-columns:44px minmax(0,max-content) 1fr 44px 44px;column-gap:8px;row-gap:6px;align-items:center}
+.ana-yazim .alt-sat>:first-child{grid-column:1;grid-row:1}
+.ana-yazim .alt-sat .pb2-hap{grid-column:2;grid-row:1}
+.ana-yazim .alt-sat .kilit{grid-column:1/-1;grid-row:2}
+.ana-yazim .alt-sat .yuvarlak[aria-label="Sesle yaz"]{grid-column:4;grid-row:1}
+.ana-yazim .alt-sat .gonder2{grid-column:5;grid-row:1}
+.pb2-hap{min-width:0;max-width:100%;height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--dolgu);color:var(--etiket);font:inherit;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.pb2-iz{margin:0;padding:4px 4px 0;font-size:13px;line-height:1.35;color:var(--etiket2);overflow-wrap:anywhere}
+.pb2-iz b{color:var(--etiket);font-weight:600}
+.pb2-iz code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;font-size:12px}
+.konusma .pb2-iz{padding:4px 16px 0}
+.pb2-tabaka .liste{border-radius:18px;flex:none}
+.pb2-sis .orta span:first-child{font-size:17px}
+.pb2-tik{width:22px;height:22px;flex:none;color:var(--etiket);stroke-width:2.4}
+.pb2-tik-yer{width:22px;flex:none}
+.pb2-ik{width:24px;height:24px;flex:none;stroke-width:1.8}
+.pb2-seridi{display:flex;gap:10px}
+.pb2-kare{width:104px;height:104px;border-radius:18px;background:var(--kart);border:1px solid var(--ayrac);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--etiket);font:inherit;font-size:15px;flex:none}
+.pb2-kare .i{width:26px;height:26px;stroke-width:1.8}
+.pb2-bos{flex:1;width:auto;border-style:dashed;color:var(--etiket2);text-align:center;padding:8px}
+.pb2-bos small{font-size:12px}
+/* (3) Recla Beyni işaretleri: her palette (renk jetonu paletten) */
+.taslak,.eylem-kart{box-shadow:inset 3px 0 0 var(--pb-kapi,#E07A57)}
+.para{outline:1.5px dashed color-mix(in srgb,var(--yesil) 55%,transparent);outline-offset:-1.5px}
+.robot-kart{background-image:radial-gradient(color-mix(in srgb,var(--etiket) 16%,transparent) 1px,transparent 1.2px);background-size:8px 8px}
+.kaynak,.etiket-t,.rb-motor,.para-sayi b,.kaynak-e{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;letter-spacing:0}
+/* (4) robot hâlleri · maske = robotun kendi resmi (ışık kafanın dışına taşmaz) */
+.rh{position:relative;display:inline-block;line-height:0;flex:none}
+.rh>img{display:block;width:100%;height:100%;animation:none}
+.rh-ic{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:var(--rh-m) center/100% 100% no-repeat;mask:var(--rh-m) center/100% 100% no-repeat}
+.rh-ic i{position:absolute;display:block;opacity:0;background:var(--bg)}
+.rh-tara{left:0;right:0;top:14%;height:2.6%}
+.rh-dol{left:21.08%;top:31.81%;width:25.16%;height:12.71%;border-radius:15%;transform-origin:right center}
+.rh-dol2{left:56.28%}
+.rh-kos{top:0;bottom:0;left:-18%;width:16%}
+.rh[data-hal="okuyor"] .rh-tara{opacity:.95;animation:rhTara 2.2s ease-in-out infinite}
+.rh[data-hal="yazar"] .rh-dol{opacity:.6;animation:rhDol 1.2s ease-in-out infinite alternate}
+.rh[data-hal="kosuyor"] .rh-kos{opacity:.55;animation:rhKos 1.6s linear infinite}
+@keyframes rhTara{0%,100%{top:14%}50%{top:86%}}
+@keyframes rhDol{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes rhKos{from{left:-18%}to{left:102%}}
+.rh.kz-robot{width:88px;height:88px;animation:suzul 3.2s ease-in-out 2}
+.c-bas{display:flex;align-items:center;gap:14px}
+.c-bas .rh.kz-robot{width:64px;height:64px;animation:none}
+.c-bas h1{flex:1;min-width:0}
+/* (6) ilk ekran: süzülme iki tur, çalışan robot noktası üç nabız, sonra durur (sonsuz animasyon yok · kural 12 · hafıza site-olcum F7) */
+.karsila img{animation-iteration-count:2}
+.cip .yesil-nokta{animation-iteration-count:3}
+/* alt sekme yazısı AA: --gri 3,09 → --etiket2 (açık 5,2 · koyu 6,6); seçili sekme palet kuralında */
+.sekme{color:var(--etiket2)}
+/* (1) iş seçici: ana başlıktaki iş adı ve Daha'nın en üstü de seçiciyi açar (ABC) */
+.baslik-is{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;display:inline-flex;align-items:center;gap:2px;cursor:pointer;text-align:inherit}
+.baslik-is .asagi{width:.6em;height:.6em;stroke-width:2.6;color:var(--kirmizi-metin);transform:rotate(90deg);flex:none}
+.daha-is .asagi{width:18px;height:18px;stroke-width:2.4;color:var(--etiket2);transform:rotate(90deg)}
+/* (5) B · C akış parçaları */
+.link-dg{min-height:44px;font-size:16px;font-weight:600;color:var(--kirmizi-metin);background:none;border:0}
+.acilir{display:inline-flex;align-items:center;gap:4px;min-height:44px;align-self:flex-start;font-size:15px;font-weight:600;color:var(--kirmizi-metin);background:none;border:0;padding:0}
+.acilir .asagi{width:16px;height:16px;stroke-width:2.6;transform:rotate(90deg);transition:transform .25s var(--yay)}
+.acilir.acik .asagi{transform:rotate(-90deg)}
+.gunler{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;line-height:1.35;background:var(--kart2);border-radius:12px;padding:10px 12px}
+.gunler b{font-weight:600;white-space:nowrap}
+.c-sat{display:flex;flex-direction:column;gap:2px;min-width:0}
+.c-b{font-weight:600}
+.c-s{color:var(--etiket2)}
+.c-iz{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:2px}
+.c-yok{color:var(--etiket2)}
+.kaynak-e{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--dolgu);color:var(--etiket2)}
+.kaynak-e.olcu{background:color-mix(in srgb,var(--yesil) 20%,transparent);color:var(--etiket)}
+.kaynak-e.yok-e{background:transparent;border:1px dashed var(--etiket3)}
+.kaynak-e.senin-e{background:var(--kirmizi-ton);color:var(--kirmizi-metin)}
+.anlama .sat>span:first-child{width:92px}
+.c-kalem{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none;margin:-8px -10px -8px 0;color:var(--etiket2);background:none;border:0}
+.c-kalem[aria-pressed="true"]{color:var(--kirmizi-metin)}
+.c-kalem .i{width:20px;height:20px}
+.c-duzen{font:inherit;font-size:16px;line-height:1.35;color:var(--etiket);background:var(--kart2);border:0;border-radius:10px;padding:8px 10px;min-height:88px;resize:vertical;outline:1.5px solid var(--kirmizi);box-sizing:border-box;width:100%}
+@media (prefers-reduced-motion:reduce){.rh-ic i{opacity:0!important;animation:none!important}.rh.kz-robot{animation:none}}
