@@ -26,7 +26,7 @@ YALITIK = DB + "_sayac"
 REPO = os.environ.get("RECLA_REPO", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 HOST = shlex.split(os.environ.get("PGHOST_ARG", "-h /var/run/postgresql -U postgres"))
 SONUC = []
-SIRLAR = ("kirlangic", "Kırlangıç", "/Users/", "gizli", "Failing row", "ghp_", "ali.veli", "34 milyar")
+SIRLAR = ("kirlangic", "Kırlangıç", "/Users/", "gizli", "Failing row", "ghp_", "ali.veli", "34 milyar", "ustareader", "thereader")
 sys.path.insert(0, os.path.join(REPO, "tools", "kur"))
 
 
@@ -90,7 +90,14 @@ def gercek_paket():
     os.environ.update(RECLA_SAYAC_CC=os.path.join(d, "cc"), RECLA_SAYAC_COWORK=os.path.join(d, "yok"),
                       RECLA_SAYAC_ROBOT=os.path.join(d, "yok"), RECLA_SAYAC_EYLEM=os.path.join(d, "eylem"),
                       RECLA_SAYAC_MASTERS=os.path.join(d, "Masters"), RECLA_SAYAC_DEFTER=os.path.join(d, "defter.sqlite"),
-                      RECLA_SAYAC_GIT="", N8N_API_KEY="")
+                      RECLA_SAYAC_GIT="", N8N_API_KEY="", RECLA_SAYAC_AG="0",                  # ağ sınıfları: ölçülmedi
+                      RECLA_SAYAC_PS=os.path.join(d, "ps.json"), RECLA_SAYAC_ZAMANLI=os.path.join(d, "zamanli.txt"))
+    cli = "/Applications/Claude.app/Contents/MacOS/Claude"                      # K25 sahte ps: 2 hesap, 3 süreç (gerçek ps okunmaz)
+    with open(os.path.join(d, "ps.json"), "w", encoding="utf-8") as f:
+        json.dump({"ben": "ali", "hesap": ["ali", "veli"], "surec": [["ali", 1, cli, cli, 0], ["veli", 2, cli, cli, 0],
+                                                                    ["veli", 3, "/x/claude", "/x/claude -p", 0]]}, f)
+    with open(os.path.join(d, "zamanli.txt"), "w", encoding="utf-8") as f:
+        f.write("-\t0\tapp.recla.hareket\n")
     simdi = dt.datetime.now(dt.timezone.utc).replace(microsecond=0) - dt.timedelta(minutes=2)
     ts = lambda dk: (simdi - dt.timedelta(minutes=dk)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     os.makedirs(os.path.join(d, "cc", "p"))
@@ -153,7 +160,8 @@ def main():
     o = json.loads(q("select robot_hareket_sayac_oku();", "anon"))
     kontrol("boş sayaç okuyucusu: yazici 5 · birim {} (0 uydurulmaz)", o.get("yazici") == 5 and o.get("birim") == {} and o.get("olcum_zamani") is None, o)
     o = json.loads(q("select robot_hareket_anlik_oku();", "anon"))
-    kontrol("boş anlık okuyucusu: yazici 5 · koşan {} · dakika []", o.get("yazici") == 5 and o.get("kosan") == {} and o.get("dakika") == [], o)
+    kontrol("boş anlık okuyucusu: yazici 5 · koşan {} · ölçülemeyen [] · dakika []",
+            o.get("yazici") == 5 and o.get("kosan") == {} and o.get("olculemedi") == [] and o.get("dakika") == [], o)
 
     # eski sürümler değişmeden: 0088 yazıcısına devir
     rc, o, e = yaz({"surum": 4, "sv": 1, "satirlar": [], "kaynaklar": {"git": {"durum": "okundu", "satir": 0}},
@@ -173,10 +181,15 @@ def main():
     kontrol("anon kaynak kırılımı = paketin kırılımı", s.get("kaynak") == p5["sayac_kaynak"], s.get("kaynak"))
     kontrol("durum ve ilk gün okuyucuda", s.get("durum") == p5["durum"] and s.get("ilk_gun") == p5["ilk_gun"], (s.get("durum"), s.get("ilk_gun")))
     a = json.loads(q("select robot_hareket_anlik_oku();", "anon"))
-    kontrol("anon anlık okuyucusu: koşan · son 60 sn · dakika (son 60 dk) paketle aynı",
-            a.get("kosan") == p5["anlik"]["kosan"] and a.get("son60") == p5["anlik"]["son60"]
+    kontrol("anon anlık okuyucusu: koşan (sınıf sınıf, K25) · ölçülemeyen kodları · son 60 sn · dakika (son 60 dk) paketle aynı",
+            a.get("kosan") == p5["anlik"]["kosan"] and a.get("olculemedi") == p5["anlik"]["olculemedi"]
+            and a.get("kosan_toplam") == sum(p5["anlik"]["kosan"].values()) and a.get("son60") == p5["anlik"]["son60"]
             and sum(x[3] for x in a.get("dakika", [])) == sum(x[3] for x in p5["dakika"]) > 0, (a.get("dakika"), p5["dakika"]))
-    yasak = re.compile(r"/Users/|@|kirlangic|Kırlangıç|toolu_|msg_|s-1|claude|session|token", re.I)
+    yasak = re.compile(r"/Users/|@|kirlangic|Kırlangıç|toolu_|msg_|s-1|claude|session|token|veli|\"ali\"", re.I)
+    kontrol("K25: paketin anlığı sınıf sınıf (süreç 3 = sahte ps · zamanlı 1) · ağ sınıfları ve sekme ölçülemeyenlerde (0 değil)",
+            p5["anlik"]["kosan"].get("surec") == 3 and p5["anlik"]["kosan"].get("zamanli") == 1
+            and {"akis_aktif", "saglik", "sekme"} <= set(p5["anlik"]["olculemedi"])
+            and not set(p5["anlik"]["olculemedi"]) & set(p5["anlik"]["kosan"]), p5["anlik"])
     kontrol("okuyucularda yol · e-posta · müşteri adı · çağrı/oturum kimliği 0", not yasak.search(json.dumps(s, ensure_ascii=False) + json.dumps(a, ensure_ascii=False)))
 
     # aynı paket iki kez: aynı · büyüyen paket: artar
@@ -204,7 +217,7 @@ def main():
         x = json.loads(json.dumps(buyuk))
         x.update(ek)
         return x
-    kucuk = kopya(olcum_zamani=sonra, dakika=[[dk, "H3", "ust_oturum", 999]], anlik=dict(buyuk["anlik"], kosan={"robot": 77}))
+    kucuk = kopya(olcum_zamani=sonra, dakika=[[dk, "H3", "ust_oturum", 999]], anlik=dict(buyuk["anlik"], kosan={"robot": 77}, olculemedi=[]))
     kucuk["sayac"]["cagri"] -= 1
     kirmizi = [("toplamı küçülten paket (cagri −1; aynı pakette yeni dakika ve anlık)", kucuk),
                ("kaynak kırılımı küçülen", kopya(sayac_kaynak=dict(buyuk["sayac_kaynak"], oturum=dict(buyuk["sayac_kaynak"]["oturum"], jeton=1)))),
@@ -217,7 +230,12 @@ def main():
                ("durumda serbest metin", kopya(durum=dict(buyuk["durum"], oturum="Kırlangıç okundu"))),
                ("üst alanda komut", kopya(komut="cat /Users/ali/gizli")),
                ("anlıkta fazla alan", kopya(anlik=dict(buyuk["anlik"], yol="/Users/ali"))),
-               ("anlıkta oturum kimliği", kopya(anlik=dict(buyuk["anlik"], kosan={"11111111-2222": 1}))),
+               ("anlıkta oturum kimliği", kopya(anlik=dict(buyuk["anlik"], kosan={"11111111-2222": 1}, olculemedi=[]))),
+               ("anlıkta hesap adı (koşan anahtarı)", kopya(anlik=dict(buyuk["anlik"], kosan={"ustareader": 3}, olculemedi=[]))),
+               ("ölçülemeyende küme dışı kod (hesap adı)", kopya(anlik=dict(buyuk["anlik"], olculemedi=buyuk["anlik"]["olculemedi"] + ["thereader"]))),
+               ("ölçülemeyen sınıf 0 ile hem koşanda hem listede", kopya(anlik=dict(buyuk["anlik"], kosan=dict(buyuk["anlik"]["kosan"], sekme=0)))),
+               ("ölçülemeyen listesi dizi değil", kopya(anlik=dict(buyuk["anlik"], olculemedi="sekme"))),
+               ("ölçülemeyende tekrar", kopya(anlik=dict(buyuk["anlik"], olculemedi=["sekme", "sekme"]))),
                ("dakikada rol yerine e-posta", kopya(dakika=[[dk, "H3", "ali.veli@kirlangic.com.tr", 1]])),
                ("dakikada küme dışı sınıf", kopya(dakika=[[dk, "H9", "ust_oturum", 1]])),
                ("dakika başı değil (:30)", kopya(dakika=[[dk[:17] + "30" + dk[19:], "H3", "ust_oturum", 1]])),
@@ -232,8 +250,8 @@ def main():
                 rc != 0 and not sizan and tablo() == t0, (e[:200] + " sızan=%s" % sizan))
 
     # anlık: eski ölçüm yenisinin üstüne yazılmaz
-    rc, _, e = yaz(kopya(olcum_zamani=sonra, anlik=dict(buyuk["anlik"], kosan={"robot": 3})), db)
-    eski = kopya(olcum_zamani="2026-09-01T00:00:00+03:00", anlik=dict(buyuk["anlik"], kosan={"robot": 99}))
+    rc, _, e = yaz(kopya(olcum_zamani=sonra, anlik=dict(buyuk["anlik"], kosan={"robot": 3}, olculemedi=[])), db)
+    eski = kopya(olcum_zamani="2026-09-01T00:00:00+03:00", anlik=dict(buyuk["anlik"], kosan={"robot": 99}, olculemedi=[]))
     rc2, _, e2 = yaz(eski, db)
     k = json.loads(q("select robot_hareket_anlik_oku();"))["kosan"]
     kontrol("anlık: yeni ölçüm yazılır, eski ölçüm (1 Eyl) yenisinin üstüne yazılmaz", rc == 0 and rc2 == 0 and k == {"robot": 3}, (k, e, e2))

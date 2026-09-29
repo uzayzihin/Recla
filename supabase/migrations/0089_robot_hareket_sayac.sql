@@ -20,7 +20,10 @@
 --       SAYAÇ YALNIZ ARTAR: yazıcı TOPLAMI KÜÇÜLTEN paketi REDDEDER (hepsi ya da hiç); eksilten güncelleme, anahtar değişimi, silme ve
 --       truncate TETİKLE reddedilir (K22 "sayaç asla eksilmez": döküm arşivlense, silinse de sayı düşmez).
 --   2 · robot_hareket_sayac_nabiz (tek satır): ölçüm zamanı (yalnız ileri gider) · ilk gün · kaynak durumu (okundu | okunamadi | kurulmadi).
---   3 · robot_hareket_anlik (tek satır, her turda değişir; azalabilir): şu an koşan döküm türü türü · son 60 sn (çağrı · yanıt · jeton).
+--   3 · robot_hareket_anlik (tek satır, her turda değişir; azalabilir): şu an koşan SINIF SINIF (K25 · 25-CANLI-PLAN:453 · :514; şef
+--       kararı 29 Eyl 17:1x: surec · ust_oturum · alt_ajan · is_akisi · masaustu · robot · denetci · akis_aktif · zamanli · saglik · sekme;
+--       ps alt sınırdır, toplayıcının kapısı koşan < ps'i durdurur) · ölçülemeyen sınıfların KODU (olculemedi: 0 yazılmaz, toplama girmez;
+--       koşan ile kesişmez) · son 60 sn (çağrı · yanıt · jeton). Yalnız kapalı küme kodu + sayı; hesap adı, yol, kimlik YOK.
 --       Eski ölçüm yenisinin üstüne yazılmaz.
 --   4 · robot_hareket_dakika: hareket akışının dakikalık özeti ((dakika, sınıf H1-H4, rol) → sayı), greatest() ile, yalnız artar.
 --       Rol kapalı kümeden (hareket.py ROL + KAYIT_ROBOT + üst oturum · masaüstü · robot); komut, yol, oturum kimliği HİÇBİR sütunda yok.
@@ -85,6 +88,7 @@ create table if not exists robot_hareket_anlik (
   tek          boolean primary key default true check (tek),
   olcum_zamani timestamptz not null,
   kosan        jsonb not null,
+  olculemedi   jsonb not null default '[]'::jsonb check (jsonb_typeof(olculemedi) = 'array'),
   son60        jsonb not null,
   kosan_sn     integer not null check (kosan_sn between 1 and 86400),
   pencere_sn   integer not null check (pencere_sn between 1 and 86400),
@@ -181,7 +185,8 @@ declare
   c_birim   constant text[] := array['jeton','jeton_okunan','jeton_yazilan','yanit','cagri','arac_adi','dokum','kosu','oturum',
                                      'git_satir','git_commit','eylem','akis_calismasi','arsiv_dosya'];
   c_kaynak  constant text[] := array['oturum','masaustu','robot','eylem','git','akis','arsiv'];
-  c_kosan   constant text[] := array['ust_oturum','alt_ajan','is_akisi','masaustu','robot'];
+  c_kosan   constant text[] := array['surec','ust_oturum','alt_ajan','is_akisi','masaustu','robot','denetci','akis_aktif','zamanli',
+                                     'saglik','sekme'];
   c_son60   constant text[] := array['cagri','yanit','jeton'];
   v_anahtar text;
   v_k       text;
@@ -304,7 +309,7 @@ begin
     raise exception 'robot_hareket_yaz: anlık nesne değil';
   end if;
   for v_anahtar in select jsonb_object_keys(v_anlik) loop
-    if v_anahtar not in ('kosan', 'son60', 'kosan_sn', 'pencere_sn') then
+    if v_anahtar not in ('kosan', 'olculemedi', 'son60', 'kosan_sn', 'pencere_sn') then
       raise exception 'robot_hareket_yaz: anlıkta beyaz liste dışı alan';
     end if;
   end loop;
@@ -316,6 +321,15 @@ begin
       raise exception 'robot_hareket_yaz: anlıkta koşan kümesi dışı';
     end if;
   end loop;
+  -- ölçülemeyen sınıflar: kapalı kümeden, tekrarsız, koşan ile kesişmez (bir sınıf ya sayılır ya ölçülemeyendir; 0 yazılmaz)
+  if coalesce(jsonb_typeof(v_anlik->'olculemedi'), 'array') <> 'array' then
+    raise exception 'robot_hareket_yaz: anlıkta ölçülemeyen listesi dizi değil';
+  end if;
+  if exists (select 1 from jsonb_array_elements(coalesce(v_anlik->'olculemedi', '[]'::jsonb)) e
+              where jsonb_typeof(e) <> 'string' or not ((e#>>'{}') = any(c_kosan)) or (v_anlik->'kosan') ? (e#>>'{}'))
+     or (select count(*) <> count(distinct e#>>'{}') from jsonb_array_elements(coalesce(v_anlik->'olculemedi', '[]'::jsonb)) e) then
+    raise exception 'robot_hareket_yaz: anlıkta ölçülemeyen listesi kümesi dışı';
+  end if;
   for v_b, v_v in select key, value from jsonb_each(v_anlik->'son60') loop
     if not (v_b = any(c_son60)) or jsonb_typeof(v_v) is distinct from 'number' or (v_v::text) !~ '^\d{1,16}$' then
       raise exception 'robot_hareket_yaz: anlıkta son 60 sn kümesi dışı';
@@ -326,10 +340,12 @@ begin
     raise exception 'robot_hareket_yaz: anlık penceresi biçim dışı';
   end if;
   begin
-    insert into robot_hareket_anlik as a (tek, olcum_zamani, kosan, son60, kosan_sn, pencere_sn)
-    values (true, v_olcum, v_anlik->'kosan', v_anlik->'son60', (v_anlik->>'kosan_sn')::integer, (v_anlik->>'pencere_sn')::integer)
-    on conflict (tek) do update set olcum_zamani = excluded.olcum_zamani, kosan = excluded.kosan, son60 = excluded.son60,
-                                    kosan_sn = excluded.kosan_sn, pencere_sn = excluded.pencere_sn, guncellendi = now()
+    insert into robot_hareket_anlik as a (tek, olcum_zamani, kosan, olculemedi, son60, kosan_sn, pencere_sn)
+    values (true, v_olcum, v_anlik->'kosan', coalesce(v_anlik->'olculemedi', '[]'::jsonb), v_anlik->'son60',
+            (v_anlik->>'kosan_sn')::integer, (v_anlik->>'pencere_sn')::integer)
+    on conflict (tek) do update set olcum_zamani = excluded.olcum_zamani, kosan = excluded.kosan, olculemedi = excluded.olculemedi,
+                                    son60 = excluded.son60, kosan_sn = excluded.kosan_sn, pencere_sn = excluded.pencere_sn,
+                                    guncellendi = now()
      where excluded.olcum_zamani >= a.olcum_zamani;
   exception when check_violation then
     raise exception 'robot_hareket_yaz: anlık penceresi aralık dışı';
@@ -401,7 +417,7 @@ as $$
     'durum', coalesce((select durum from n), '{}'::jsonb));
 $$;
 
--- /robots/anlik.json: şu an koşan + son 60 sn (son ölçümün) + son 60 dakikanın dakika özeti.
+-- /robots/anlik.json: şu an koşan (sınıf sınıf) + ölçülemeyen sınıfların kodu + son 60 sn (son ölçümün) + son 60 dakikanın dakika özeti.
 create or replace function robot_hareket_anlik_oku()
 returns jsonb
 language sql
@@ -409,7 +425,7 @@ stable
 security definer
 set search_path = public, pg_catalog
 as $$
-  with a as (select olcum_zamani, kosan, son60, kosan_sn, pencere_sn from robot_hareket_anlik where tek)
+  with a as (select olcum_zamani, kosan, olculemedi, son60, kosan_sn, pencere_sn from robot_hareket_anlik where tek)
   select jsonb_build_object(
     'surum', 1,
     'yazici', 5,
@@ -419,6 +435,7 @@ as $$
     'pencere_sn', (select pencere_sn from a),
     'kosan', coalesce((select kosan from a), '{}'::jsonb),
     'kosan_toplam', coalesce((select sum((e.value#>>'{}')::bigint) from a, jsonb_each(a.kosan) e), 0),
+    'olculemedi', coalesce((select olculemedi from a), '[]'::jsonb),
     'son60', coalesce((select son60 from a), '{}'::jsonb),
     'dakika', coalesce((select jsonb_agg(jsonb_build_array(d.dk, d.sinif, d.rol, d.sayi) order by d.dk, d.sinif, d.rol)
                           from robot_hareket_dakika d where d.dk > now() - interval '60 minutes'), '[]'::jsonb));

@@ -9,8 +9,10 @@
 //       doğrulayıcısı T5 kırılım kalır · T6 donma yok, çift sayım yok · T7 basılının altına inmez, --yaz küçüğü yazmaz) · izin 600 ·
 //       onarım 2: T8 ~/.recla bütünüyle gitse de BAŞKA dizindeki ikinci ayna tutar (kırmızı örnek: o da yoksa düşer) · kök içinde
 //       kopyalanan/taşınan döküm yeni döküm/koşu sayılmaz, gerçekten yeni döküm sayılır · K24 --izle: değişim yoksa tur ve gönderim
-//       0, yeni döküm satırı bir sonraki yoklamada pakete (gerçek saatte ≤ aralık + 4 sn) · K25 koşan ps ile sınanır (kırmızı örnek:
-//       mtime "koşan" der, ps'te süreç yok → düşer), 3 hesap ayrı, yayına hesap adı ve süreç sayısı gitmez
+//       0, yeni döküm satırı bir sonraki yoklamada pakete (gerçek saatte ≤ aralık + 4 sn) · K24 kilit: 900 sn turu kilidi tutarken
+//       --izle en çok aralık kadar bekler (kırmızı örnek: 120 sn sınırıyla tutucu bitene dek bekler) · K25 koşan SINIF SINIF, ps ALT
+//       SINIR (25-CANLI-PLAN:453, :514; kırmızı örnekler: (a) koşan < ps üreten sahte uygulama DURUR (b) ölçülemeyen sınıfı 0 basan
+//       sahte uygulama DURUR (c) anlıkta kimlik/yol/hesap adı DURUR), yayına hesap adı ve ps kırılımı gitmez
 //   2 · arşiv betiği: taşınan döküm sayaçtan düşmez, arşiv kopyası bayt bayt aynı, okunmamış/yeni dosyaya dokunulmaz
 //   3 · 0089 kümeleri = toplayıcı kümeleri; yazıcı sürüm 5 küçülen toplamı REDDEDER, sürüm 1-4 0088'e aynen gider; tetikler; okuyucular
 //   4 · okuma yolu aynı köken (rewrite anon anahtarla, 0078'le aynı JWT) · önbellek başlığı
@@ -44,7 +46,7 @@ test('1 · toplayıcı sınaması: tamlık · tekil jeton · monotonluk · yarı
   const r = py('tools/kur/hareket_sayac.py', '--sina');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const m = r.stdout.match(/hareket_sayac sınama: (\d+)\/(\d+) yeşil/);
-  assert.ok(m && m[1] === m[2] && +m[2] >= 68, r.stdout.slice(-400));
+  assert.ok(m && m[1] === m[2] && +m[2] >= 75, r.stdout.slice(-400));
   for (const ad of ['tamlık', 'iterations kopyası sayılmaz', 'yarım son satır', 'inode değişti', 'baş özeti değişti',
     'alt ajan dökümü silindi', 'gizlilik', 'küçülen toplam', 'birimde yol', 'defter: yanit satırı silme',
     'T5 · defter silindi + masaüstü kökü yok', 'T6 · defter kaybıyla aynı turda gelen yeni hareket', 'T6 · kaybolan kök geri geldi',
@@ -53,8 +55,9 @@ test('1 · toplayıcı sınaması: tamlık · tekil jeton · monotonluk · yarı
     'kopya döküm: kök içinde kopyalanan', 'kopya döküm: kök içinde taşınan', 'kopya döküm: gerçekten yeni döküm yine sayıldı',
     'K24 · izle: ilk yoklama paket gönderir', 'K24 · değişim yokken yoklama defter turu da koşmaz', 'K24 · yeni döküm satırı',
     'K24 · hareket durunca anlık boşaltılır', 'K24 · 900 sn turu defteri değiştirdi', 'K24 · aralık en çok 60 sn', 'K24 · gerçek saat',
-    'K25 · kırmızı örnek: döküm mtime', 'K25 · 1 etkileşimli CLI', 'K25 · tarayıcı köprüsü', 'K25 · 1 başsız CLI', 'K25 · ps okunamadı',
-    'K25 · 3 hesap ayrı sayılır', 'K25 · yayına']) {
+    'K24 · kilit: 900 sn turu kilidi', 'K24 · kilit: tur kilidi 6 sn', 'K24 · kilit kırmızı örneği', 'K24 · kilit gerçek saat',
+    'K25 · sınıf sınıf', 'K25 · ölçülemeyen sınıf 0 yazılmaz', 'K25 · ps ALT SINIR', 'K25 · denetçinin sahte girişi',
+    'K25 · KIRMIZI (a)', 'K25 · KIRMIZI (b)', 'K25 · KIRMIZI (c)', 'K25 · ağ sınıfları', 'K25 · zamanlı işler', 'K25 · yayına']) {
     assert.ok(r.stdout.includes(ad), `sınamada "${ad}" yok`);
   }
 });
@@ -77,7 +80,10 @@ test('3 · 0089 kümeleri = toplayıcı (birim · kaynak · dakika rolü · sın
   assert.deepEqual(kume(/sinif\s+text not null check \(sinif in \(([^)]*)\)\)/), [...SOZ.dakika_sinif].sort());
   assert.deepEqual(kume(/c_birim\s+constant text\[\] := array\[([\s\S]*?)\];/), [...SOZ.birim].sort());
   assert.deepEqual(kume(/c_kaynak\s+constant text\[\] := array\[([\s\S]*?)\];/), [...SOZ.kaynak].sort());
-  assert.deepEqual(kume(/c_kosan\s+constant text\[\] := array\[([\s\S]*?)\];/), [...SOZ.kosan_tur].sort());
+  assert.deepEqual(kume(/c_kosan\s+constant text\[\] := array\[([\s\S]*?)\];/), [...SOZ.kosan_sinif].sort());
+  for (const x of SOZ.kosan_tur) assert.ok(SOZ.kosan_sinif.includes(x), `döküm sınıfı ${x} K25 kümesinde yok`);
+  assert.match(MIG, /olculemedi\s+jsonb not null default '\[\]'::jsonb/, '0089: ölçülemeyen sınıflar sütunu yok');
+  assert.match(MIG, /'olculemedi', coalesce\(\(select olculemedi from a\), '\[\]'::jsonb\)/, 'anlık okuyucusu ölçülemeyenleri yazmıyor');
   assert.deepEqual(kume(/c_son60\s+constant text\[\] := array\[([\s\S]*?)\];/), [...SOZ.son60].sort());
   const eslesme = MIG.match(/constraint robot_hareket_sayac_kaynak_eslesme check \(([\s\S]*?)\)\n\);/)[1];
   for (const [k, birimler] of Object.entries(SOZ.kaynak_birim)) {
@@ -88,7 +94,7 @@ test('3 · 0089 kümeleri = toplayıcı (birim · kaynak · dakika rolü · sın
   assert.ok(MIG.includes(`> ${SOZ.dakika_ust}`) || MIG.includes(`jsonb_array_length(p_paket->'dakika') > ${SOZ.dakika_ust}`));
   // araç adı, sır izi, oturum sözcüğü kümelerde yok (paket metin kapısı bunları durdurur)
   const yasak = /claude|n8n|github|supabase|token|secret|session/i;
-  for (const v of [...SOZ.birim, ...SOZ.kaynak, ...SOZ.dakika_rol, ...SOZ.kosan_tur]) assert.ok(!yasak.test(v), v);
+  for (const v of [...SOZ.birim, ...SOZ.kaynak, ...SOZ.dakika_rol, ...SOZ.kosan_sinif]) assert.ok(!yasak.test(v), v);
 });
 
 test('3 · 0089 yazıcı: sürüm 5 küçülen toplamı REDDEDER · 1-4 aynen 0088 (yaz4) · tetikler · okuyucular anon · 0088 okuyucuları değişmez', () => {
@@ -236,11 +242,13 @@ test('7 · K24 anlık gönderici: ayrı plist + betik (depoda, yüklenmedi) · -
   const sh = oku('tools/launchd/hareket-anlik.sh');
   const m = sh.match(/hareket_sayac\.py" --izle --aralik (\d+)/);
   assert.ok(m && +m[1] >= 1 && +m[1] <= 60, 'anlık betik --izle --aralik ≤ 60 koşmalı');
-  assert.match(sh, /"\$KASA_SH" robot-hareket --/, 'sır kasadan, yalnız robot-hareket');
+  assert.match(sh, /"\$KASA_SH" n8n-api,robot-hareket --/, 'sır kasadan: webhook başlığı + aktif akış okuması (K25), başka sır yok');
   const r = py('tools/kur/hareket_sayac.py', '--sozluk-json');
   assert.equal(r.status, 0);
   const kaynak = oku('tools/kur/hareket_sayac.py');
   assert.match(kaynak, /^IZLE_SN = 60\b/m, 'aralık tavanı 60 sn');
   assert.match(kaynak, /return max\(1, min\(IZLE_SN, n\)\)/, 'uzun aralık 60a inmeli');
   assert.match(kaynak, /git=False, akis=False, arsiv=False/, 'izle turu hafif olmalı (git · akış · arşiv 900 sn turunda)');
+  assert.match(kaynak, /izle_adim\(hal, gonder_fn=gonder_fn, uzak_fn=uzak_fn, kilit_sn=aralik\)/, 'izle kilidi en çok aralık kadar beklemeli (120 değil)');
+  assert.ok(!/def ps_sinir\(/.test(kaynak), 'ps üst sınır (ps_sinir) yayın yolunda kalmamalı: plan ps\'i ALT sınır diyor');
 });
