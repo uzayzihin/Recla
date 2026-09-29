@@ -1710,7 +1710,14 @@ def isaret():
 # 2. düzeltme turu (denetçi P3): landing'in alt satırı o gün başka bir unvandı (29 Eyl K59a'dan beri LOGO_ALT). Bu sayfalarda Claude ölçülen
 # motordur ("Claude 0/6") ve LjQsq9C8 yapım aracının adını müşteri sayfasından siler. İşaret (üçgen) ve ad ("Recla") landing'le
 # birebir kalır (tek marka); yalnız alt satır, kaynağın serbest bıraktığı iki alan adıyla basılır. Ortak dosya değişmez (F7'ye not).
-ALT_MUSTERI = "Strategic Marketing · AI Automation"
+# K59a (29 Eyl, denetçi @2930f77 S5 · şef eki): portal logo yanı da ne sattığını söyler, kampüs adı değil (fpFlApB7 HL:175 ·
+# WBR:165-173). Tek kaynak kur_ortak.LOGO_ALT (içe aktarılmaz; isaret() gibi metin olarak okunur). ALT_YASAK kapısı aynen sürer.
+def _logo_alt():
+    m = re.search(r'^LOGO_ALT = "([^"\\]+)"$', (BASE / "kur_ortak.py").read_text(encoding="utf-8"), re.M)
+    if not m:
+        raise OlcumDurdu("LOGO_ALT kur_ortak.py içinde bulunamadı; müşteri işareti kurulamaz")
+    return m.group(1)
+ALT_MUSTERI = _logo_alt()
 ALT_YASAK = ("claude", "reader", "gpt", "openai", "anthropic", "vercel")
 def isaret_musteri():
     s = isaret()

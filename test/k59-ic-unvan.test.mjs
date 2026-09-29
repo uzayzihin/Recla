@@ -2,7 +2,8 @@
 // K59 iç unvan kapısı · kullanıcı 29 Eyl 02:43 (form cevabı, birebir): "Müşteri sayfasından çıksın (Recommended)"
 // Ders kararı: Bilinc/orkestra/plan-anlik/20260929-K59-ISIM-METINLERI-KARAR.md (K59a-d). Müşterinin gördüğü her izli dosyada
 // (HTML sayfaları, /app, sohbet sistemi metni, api, llms.txt) iç unvanlar 0: The First Systemized · orkestra şefi · savaş lordu ·
-// MONEY IN ATTACK (+ EN "conductor", "warlord"; şef eki 29 Eyl). Üçüncü taraf adları istisnası: k59_metin.DIS_AD. Sayaç ve dönüştürücü tek yerde: tools/kur/k59_metin.py. İç belgeler (Bilinc, Robotlar) depoda değil.
+// MONEY IN ATTACK (+ EN "conductor", "warlord"; şef eki 29 Eyl). Üçüncü taraf adları istisnası: k59_metin.DIS_AD.
+// Logo altında kampüs adı ("Strategic Marketing · …", portallar dahil) da 0: k59_metin.LOGO_ESKI (denetçi @2930f77 S5). Sayaç ve dönüştürücü tek yerde: tools/kur/k59_metin.py. İç belgeler (Bilinc, Robotlar) depoda değil.
 //   node --test test/k59-ic-unvan.test.mjs
 // =============================================================================
 import { test } from 'node:test';

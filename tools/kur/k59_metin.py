@@ -22,6 +22,8 @@ import json, pathlib, re, sys
 ICI_UNVAN = re.compile(r"The\s+First\s+Systemized|orkestra\s+şefi|savaş\s+lordu|MONEY\s+IN\s+ATTACK|war\s*lord|conductor", re.I)
 # Unvan olmayan üçüncü taraf adları (sayılmaz, değişmez): GEO aracı firması "Conductor" (rakip listesi) · OpenAI sayfa adresi.
 DIS_AD = ("Ahrefs, Conductor, Zeo", "/business/plugins/conductor/")
+# K59a logo yanı (denetçi @2930f77 S5): logonun altında kampüs adı ("Strategic Marketing · …") durmaz; ders adı olarak metinde geçmesi serbest.
+LOGO_ESKI = re.compile(r'class="(?:alt|rc-legal__brand-text)">\s*(?:<b>Recla</b>\s*<small>)?\s*Strategic\s+Marketing\s*·|<small>\s*Strategic\s+Marketing\s*·')
 
 LOGO_ALT = "satış robotu"   # kur_ortak.LOGO_ALT ile aynı (sina denetler)
 ESKI_ALT = "Strategic Marketing · The First Systemized"
@@ -71,11 +73,12 @@ def donustur(s):
     return s
 
 def say(s, etiketsiz=False):
+    n_logo = len(LOGO_ESKI.findall(s))
     for d in DIS_AD:
         s = s.replace(d, "")
     if etiketsiz:
         s = re.sub(r"<[^>]+>", "", s)
-    return len(ICI_UNVAN.findall(s))
+    return len(ICI_UNVAN.findall(s)) + n_logo
 
 def sina():
     kirmizi = 0
@@ -91,6 +94,9 @@ def sina():
     bekle("üçüncü taraf: firma Conductor ve OpenAI adresi sayılmaz",
           say("Semrush, Ahrefs, Conductor, Zeo Agency · https://openai.com/tr-TR/business/plugins/conductor/") == 0)
     bekle("üçüncü taraf istisnası dar: başka bağlamda Conductor sayılır", say("Semrush, Conductor · auditor") == 1)
+    bekle("portal logo altı kampüs adı sayılır", say('<div class="alt">Strategic Marketing · AI Automation</div>') == 1)
+    bekle("hukuk üst satırı kampüs adı sayılır", say('<small>Strategic Marketing · Recla</small>') == 1)
+    bekle("ders/kampüs adı metinde serbest", say('<p>Strategic Marketing kampüsünün dersi</p>') == 0)
     bekle("vaka/recla-geo cümlesi", say(donustur("assigned by the conductor Recla, the lead robot that hands out the work.")) == 0)
     bekle("logo altyazısı", donustur('<div class="alt">%s</div>' % ESKI_ALT) == '<div class="alt">satış robotu</div>')
     bekle("landing altyazısı", donustur('<div class="alt">The First Systemized</div>') == '<div class="alt">satış robotu</div>')
