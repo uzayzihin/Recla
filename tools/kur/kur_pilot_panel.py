@@ -715,7 +715,9 @@ PR_AD = {55: "tek pilot sayfası", 71: "canlı hareket şeridi (/supervise/worki
 
 
 # birleştireni kayıtla bilinen PR (eylem defteri); öbürlerinde GitHub kaydı hesap adını gösterir, insanı ve robotu ayırmaz
-BIRLESTIREN = {71: ("Zincir robotu (Recla kurucusunun onayıyla)", "PR #71 → 4fe061a · eylem defteri 27 Eyl 16:08")}
+BIRLESTIREN = {71: ("Zincir robotu (Recla kurucusunun onayıyla)", "PR #71 → 4fe061a · eylem defteri 27 Eyl 16:08"),
+               72: ("Recla kurucusu (GitHub'da kendisi)", "PR #72 → 87f3068 · durum kaydı 25 Eyl 19:35"),
+               76: ("Lider robot (denetçi uyumlu dedikten sonra)", "PR #76 → 6972fed · commit mesajında robot etiketi · durum kaydı 26 Eyl 01:29")}
 
 
 def gecmis_yeni(v, N):
@@ -851,7 +853,7 @@ def ek_bolumler(v, N, O_, toplam):
         ("Çürütme denetçisi ve fiş denetçisinin kendi kaydı", "hüküm dosyası yok, yalnız aktarım var"),
         ("Denetçi hükümlerinin süresi", "24 Eyl ölçümündeki ilk 9 hükmün (23 Eyl) dosya saatlerinden türetildi (185-386 sn), ölçüm değil; sonraki hükümler için hesaplanmadı"),
         ("#40'ı kimin birleştirdiği", "birleşme commit'i var; birleştireni ayıran kayıt yok (commit mesajında robot etiketi yok)"),
-        ("24 Eyl sonrası birleşen #72 · #76 · #96'yı kimin birleştirdiği", "GitHub birleşme kaydı hesap adını gösterir, insanı ve robotu ayırmaz; robot kaydı yok (#71'inki var: zincir robotu)"),
+        ("#96'yı kimin birleştirdiği", "GitHub birleşme kaydı hesap adını gösterir, insanı ve robotu ayırmaz; eylem defterinde ve durum kaydında birleştiren adı yok (#71 · #72 · #76'nınki kayıtlı)"),
         ("Dalı Supervise adını taşımayan PR'ların denetçi hükümleri (#71 · #76 · #96)", "sayaç tanımı 24 Eyl ölçümüyle aynı kalsın diye sayılmadı; hükümler kayıtta var"),
         ("Teklif belgesini 22 Eyl'de yazan ve 24 Eyl 13:06 sürümünü yazan koşu", "satış kayıtlarında iki yazımın da koşusu yok; haritada kesik kutu"),
         ("Fiş denetçisinin kimliği", "hükmü yalnız satış fişinde aktarılmış (182002/gorev.txt §4); haritada kesik kutu"),
