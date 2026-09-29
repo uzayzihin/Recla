@@ -16,8 +16,8 @@ HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolv
 SAYFA = {
  "index.html": dict(
    url="https://recla.app/", robots="index,follow",
-   title="Adın yapay zekâ cevaplarında var mı? Ücretsiz teşhis · Recla",
-   desc="Biri yapay zekâya senin gibi bir işletme sorduğunda adın cevapta geçiyor mu? Recla ölçer ve önünde duranı sırasıyla gösterir. İlk adım ücretsiz teşhis.",
+   title="Adın yapay zekâ cevaplarında var mı? On beş dakika · Recla",
+   desc="Biri yapay zekâya senin gibi bir işletme sorduğunda adın cevapta geçiyor mu? Recla ölçer ve önünde duranı sırasıyla gösterir. İlk adım on beş dakikalık teşhis.",
    ogt="Adın yapay zekâ cevaplarında var mı? · Recla"),
  "yatirimci.html": dict(
    url="https://recla.app/yatirimci", robots="noindex,nofollow",
