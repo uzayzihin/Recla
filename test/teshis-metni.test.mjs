@@ -49,6 +49,7 @@ export const SAYFALAR = [
   ['geo/index.html', 1, false],                              // /'un "Ne kadar tutar?" cevabının birebir alıntısı
   ['cevap/musteri-kacagi-teshisi.html', 1, true],            // SSS "bir şey almak zorunda mıyım?"
   ['cevap/recla-nedir-kim-kurdu-nasil-calisir.html', 1, true], // SSS "teşhisinde ne var, ne yok?"
+  ['p/recla/index.html', 1, true],                           // prototip SSS "Ne kadar tutar?" (girdi: Robotlar/site/skills/prototip/girdi/recla.json)
 ];
 
 // Ücretsiz İŞ ve eski paket sözleri (teshis_metin.YASAK ile aynı küme; iki yönde --sina / kırmızı örnekle sınanır). Katlanmış
@@ -67,6 +68,9 @@ const KAPSAM = [...new Set([...SAYFALAR.map(([f]) => f), 'llms.txt', 'cevaplar.h
   ...readdirSync(path.join(KOK, 'cevap')).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`),
   'vaka/index.html', ...readdirSync(path.join(KOK, 'vaka'), { withFileTypes: true }).filter((d) => d.isDirectory())
     .map((d) => `vaka/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, f))),
+  // Denetçi #122 E1 (29 Eyl 22:4x): /p/recla "ilk proje bu yüzden ücretsiz" taşıyordu, kapsamda değildi.
+  ...readdirSync(path.join(KOK, 'p'), { withFileTypes: true }).filter((d) => d.isDirectory())
+    .map((d) => `p/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, f))),
   'n8n-workflows/isletme-tanisi.json', 'n8n-workflows/teshis-formu.json', 'tools/kur/kutu.js', 'tools/kur/canli2.js'])];
 
 export function cumleSorunlari(ad, ham, enAz, en) {
@@ -114,6 +118,20 @@ test('1 · teşhis formu e-postası (düz metin + HTML) cümleyi birebir taşır
   assert.ok(!/yazılı not|bir sayfalık teşhis|teşhis sayfası/i.test(yorumsuz(js)), 'e-posta ölçülmemiş yazılı çıktı vaat ediyor');
 });
 
+// Ölçülmemiş yazılı çıktı sözü: görüşmeden sonra adaya yazan akış ölçülmedikçe (teshis_metin.YAZILI_GONDERIM = 0) yazılmaz.
+const YAZILI_GONDERIM = Number(KAYNAK.match(/^YAZILI_GONDERIM = (\d+)$/m)[1]);
+export const YAZILI = /sayfalık teşhis|teşhis sayfas|iş günü gelir|one-page diagnosis|diagnosis pages?\b|business day after the call|yazılı not/gi;
+export const yaziliSozler = (ad, ham) => [...coz(ham).matchAll(YAZILI)].map((m) => `${ad}: ${m[0]}`);
+
+test('3 · somut çıktı sözü yalnız ölçülmüşse: yazılı gönderim 0 iken kapsamda "bir sayfalık teşhis / iş günü gelir" 0', () => {
+  assert.equal(YAZILI_GONDERIM, 0, 'gönderen akış ölçüldüyse bu kapı yeniden yazılır');
+  assert.deepEqual(KAPSAM.flatMap((f) => yaziliSozler(f, taranan(f))), []);
+  // kırmızı: denetçi #122 E2'nin bulduğu cümleler geri gelirse durur
+  assert.equal(yaziliSozler('cevap/x.html', '<p>sonunda bir sayfalık teşhis yazılır</p><p>teşhis, görüşmeden sonraki iş günü gelir.</p>').length, 2);
+  assert.equal(yaziliSozler('yatirimci.html', '<li>görüşme başına bir sayfalık teşhis</li><li>then three diagnosis pages.</li>').length, 2);
+  assert.equal(yaziliSozler('index.html', `<p>${TR}</p><p>Teşhisin kapsamı yazılıdır.</p>`).length, 0);
+});
+
 test('2 · kapsamda ücretsiz İŞ ve "Pilot · ücretsiz" 0', () => {
   assert.deepEqual(KAPSAM.flatMap((f) => yasakSozler(f, taranan(f))), []);
 });
@@ -125,6 +143,7 @@ test('2 · kırmızı örnekler: yasak söz, eksik cümle, eski paket geri gelir
   assert.equal(yasakSozler('index.html', '<p>İlk vaka için teşhis ücretsiz.</p><p>ücretsiz ilk iş</p><p>İlk proje ücretsiz.</p>').length, 3);
   assert.equal(yasakSozler('yatirimci.html', 'data-ornek="{&quot;paket&quot;: {&quot;ad&quot;: &quot;Pilot&quot;}}"').length, 1);
   assert.equal(yasakSozler('cevap/x.html', '<p>The first project is free.</p>').length, 1);
+  assert.equal(yasakSozler('p/recla/index.html', '<p>İlk sen olabilirsin; ilk proje bu yüzden ücretsiz, yalnız ilk vaka için.</p>').length, 1);
   assert.equal(yasakSozler('llms.txt', 'Önce tanıdıklarından başla, ilk işi ölçülmüş bir vaka karşılığında ücretsiz yap.').length, 0);
   assert.equal(yasakSozler('index.html', `<p>${TR}</p><p>${EN}</p>`).length, 0);
   // eksik ya da değişmiş cümle
