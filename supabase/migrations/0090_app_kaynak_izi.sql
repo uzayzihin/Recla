@@ -433,11 +433,28 @@ create trigger is_durum_izi_trg
 
 
 -- ── 4 · Realtime (sütun listesi: payload yayına girmez) ─────────────────────
+-- Sütun listeli yayın PostgreSQL 15+ ister (canlı sürüm ████ ölçülmedi: 15 altında events yayına EKLENMEZ, NOTICE; sayfa zaten
+-- 15 sn yoklar). events canlıda önceden TÜM sütunlarıyla yayındaysa (████ canlı katalog okunmadı) payload yayından çıkarılır.
 do $$
+declare
+  v_sutun name[];
 begin
-  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
-     and not exists (select 1 from pg_publication_tables
-                      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'events') then
+  if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then return; end if;
+  select attnames into v_sutun from pg_publication_tables
+   where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'events';
+  if current_setting('server_version_num')::int < 150000 then
+    if v_sutun is not null then
+      raise notice '0090: ████ PostgreSQL 15 altı: events yayında ve sütun listesi kurulamıyor (payload yayında olabilir)';
+    else
+      raise notice '0090: PostgreSQL 15 altı: events yayına eklenmedi (sütun listesi yok; payload yayına girmesin)';
+    end if;
+    return;
+  end if;
+  if v_sutun is not null and 'payload' = any(v_sutun) then
+    alter publication supabase_realtime drop table public.events;      -- önceden payload'la yayındaydı: sütun listesine çevrilir
+    v_sutun := null;
+  end if;
+  if v_sutun is null then
     alter publication supabase_realtime add table public.events (id, owner_id, type, actor, severity, created_at);
   end if;
 end $$;

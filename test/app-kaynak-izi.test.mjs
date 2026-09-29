@@ -1141,7 +1141,7 @@ after(() => {
 });
 const pgAtla = () => (pgKur(), PG.sebep || false);
 
-test('K2 · K5 · göç 0090 yerelde (shim + 0001…0089 + 0090): T01-T30 yeşil', { skip: pgAtla() }, () => {
+test('K2 · K5 · göç 0090 yerelde (shim + canlı auth.uid() + 0001…0089 + 0090): T01-T56 yeşil', { skip: pgAtla() }, () => {
   const s = sina(GOC);
   const eksik = Object.keys(T_AD).filter((t) => !s[t]);
   assert.deepEqual(eksik, [], 'sonucu okunmayan denetim');
@@ -1194,6 +1194,25 @@ test('§0 ön denetim: canlı events kısıtı iz satırını reddederse 0090 hi
   const bas = GOC.indexOf('-- ── 0 · ön denetim'), son = GOC.indexOf('-- ── 0b ·');
   assert.ok(bas > 0 && son > bas);
   assert.ok(!onDenetim(GOC.slice(0, bas) + GOC.slice(son)).durdu, 'ön denetimsiz göç yine durdu: sınama bir şey yakalamıyor');
+});
+
+// §4 · events canlıda önceden TÜM sütunlarıyla yayındaysa (████ canlı katalog okunmadı) 0090 payload'ı yayından çıkarır.
+test('§4 Realtime: events önceden payload\'la yayındaysa 0090 sütun listesine çevirir (payload yayında kalmaz)', { skip: pgAtla() }, () => {
+  const kur = (goc) => {
+    psql('postgres', 'drop database if exists aki_yayin;', true);
+    psql('postgres', 'create database aki_yayin template aki_taban;', true);
+    psql('aki_yayin', 'alter publication supabase_realtime add table public.events;', true);
+    psql('aki_yayin', goc, true, '0090');
+    const r = sorgu('aki_yayin', "select array_to_string(attnames, ',') from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'events'");
+    psql('postgres', 'drop database aki_yayin;');
+    return r;
+  };
+  const r = kur(GOC);
+  assert.ok(r && !r.split(',').includes('payload') && r.split(',').includes('owner_id'), 'payload yayında kaldı: ' + r);
+  // Kırmızı: çevirme adımı yoksa payload yayında kalır.
+  const m = GOC.replace("    alter publication supabase_realtime drop table public.events;      -- önceden payload'la yayındaydı: sütun listesine çevrilir\n    v_sutun := null;\n", '');
+  assert.notEqual(m, GOC);
+  assert.ok(kur(m).split(',').includes('payload'), 'çevirme adımı kalkınca yakalanmadı');
 });
 
 const MUTASYON = [
