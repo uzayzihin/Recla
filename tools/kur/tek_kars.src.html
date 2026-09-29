@@ -127,7 +127,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       el("small", {text: "sha256 / " + K.mevcut.canli_bas["/"] + " · /app " + K.mevcut.canli_bas["/app"] + " · /yatirimci " + K.mevcut.canli_bas["/yatirimci"] + " · /robots " + K.mevcut.canli_bas["/robots"] + (K.mevcut.degismedi ? " · çekim boyunca değişmedi" : " · çekim sırasında DEĞİŞTİ")}),
       el("small", {text: "/app girişli ekranlar: main kopyası, sahte oturum (sha256 " + K.mevcut.main_app + (K.mevcut.main_app_esit ? " = canlı" : " ≠ canlı") + "); müşteri satırları örnek"}),
       el("div", {class: "ac"}, el("a", {href: "https://recla.app/", text: "recla.app"}), el("a", {href: "https://recla.app/app", text: "recla.app/app"}))),
-    el("div", {}, el("b", {text: "Güncel prototip"}), el("span", {text: "prototip/tek · " + K.guncel.sha + " · " + K.guncel.saat}), el("small", {text: P}),
+    el("div", {}, el("b", {text: "Güncel prototip"}), el("span", {text: "prototip/tek · görüntüler " + K.guncel.sha + " · " + K.guncel.saat}), el("small", {id: "surum-simdi", text: "bu sayfanın sürümü: şeritten okunuyor"}), el("small", {text: P}),
       el("div", {class: "ac"}, el("a", {href: "/", text: "recla.app"}), el("a", {href: "/app", text: "/app"}), el("a", {href: "/?palet=p4", text: "?palet=p4"}), el("a", {href: "/palet", text: "/palet"}))));
   d.getElementById("yorum-eski").textContent = "yorum: \"en eski recla.app\" iki türlü okunur. 0adbd21 (16 May) döneminde recla.app/ adresinde PWA'nın kendisi duruyordu; ana sayfanın ilk hâli 899a7e2 (22 Eyl). Bu sayfada recla.app sütunu 899a7e2'yi, /app sütunu 0adbd21'i gösterir.";
 
@@ -276,6 +276,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     else if (k && k.dataset.kare) { const h = k.dataset.kare.split(" ")[0]; const x = el("div", {class: "dkare", style: `background:${h}`}); const Lm = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; const n = parseInt(c.slice(1, 7), 16); return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }; x.style.color = Lm(h) > .18 ? "#0B0B0B" : "#FFFFFF"; x.textContent = h + " · " + k.dataset.ad; dic.replaceChildren(x); dlg.showModal(); }
     else if (ev.target === dlg || ev.target.closest("#buyut-ic")) dlg.close();
   });
+  // şeridin sürümü (dal ucundaki içerik commit'i): görüntülerin çekildiği sürümle yan yana
+  addEventListener("load", () => setTimeout(() => { const c = d.querySelector("#rc-serit code"), x = d.getElementById("surum-simdi"); if (x) x.textContent = c ? "bu sayfanın sürümü (şerit): " + c.textContent.trim() + (c.textContent.trim() === K.guncel.sha ? " · görüntülerle aynı" : " · görüntüler " + K.guncel.sha + "'den, arada yalnız bu sayfa") : "bu sayfanın sürümü: ████ şerit yok"; }, 300));
   addEventListener("hashchange", () => { oku(); ciz(); });
   oku(); ciz();
 })();

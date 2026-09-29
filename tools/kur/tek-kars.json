@@ -26,17 +26,17 @@
     "/robots": "6732d7ad"
    },
    "saat_bas": "29 Eyl 07:25",
-   "saat_son": "29 Eyl 07:54",
+   "saat_son": "29 Eyl 08:03",
    "degismedi": true,
    "main_app": "fc6175b4",
    "main_app_esit": true
   },
   "guncel": {
-   "sha": "e3cb052",
-   "saat": "29 Eyl 07:41",
+   "sha": "69e1c5c",
+   "saat": "29 Eyl 07:57",
    "adres": "https://recla-git-prototip-tek-uzayzihin.vercel.app"
   },
-  "cekim": "29 Eyl 07:54"
+  "cekim": "29 Eyl 08:03"
  },
  "site": [
   [
@@ -3080,60 +3080,6 @@
   },
   {
    "yuzey": "site",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "zemin": "#F9F9F7",
-   "metin": "#0B0B0B",
-   "kart": "#FFFFFF",
-   "vurgu": "#C85A3A",
-   "isaret": "#C85A3A",
-   "gonder": "#C85A3A",
-   "cta": {
-    "bg": "#FAFAF9",
-    "yazi": "#0B0B0B",
-    "oran": 18.85,
-    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
-    "oge": "a.pill.vurgu",
-    "kutu": [
-     20,
-     720,
-     335,
-     112
-    ],
-    "bgHam": "rgb(250, 250, 249)"
-   },
-   "alan": 8376,
-   "n": 6,
-   "buyuk": 5,
-   "renkler": [
-    [
-     "#C85A3A",
-     8276
-    ],
-    [
-     "#34C759",
-     100
-    ]
-   ],
-   "ornek": [
-    "i 10×10 #34C759",
-    "span.pb2-isaret 44×35 #C85A3A",
-    "span.tus 44×44 #C85A3A",
-    "span.tus 40×40 #C85A3A",
-    "span.tus 40×40 #C85A3A",
-    "span.tus 40×40 #C85A3A"
-   ],
-   "degisken": {
-    "--vurgu": "#C85A3A",
-    "--pp-isaret": "#C85A3A",
-    "--kart": "#FFFFFF",
-    "--murekkep": "#0B0B0B"
-   },
-   "sayfaH": 12877
-  },
-  {
-   "yuzey": "site",
    "surum": "eski",
    "w": 375,
    "tema": "koyu",
@@ -3216,60 +3162,6 @@
     "--murekkep": "#F6F4EF"
    },
    "sayfaH": 10790
-  },
-  {
-   "yuzey": "site",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "zemin": "#151515",
-   "metin": "#F0EFEC",
-   "kart": "#20201F",
-   "vurgu": "#E07A57",
-   "isaret": "#E07A57",
-   "gonder": "#E07A57",
-   "cta": {
-    "bg": "#323232",
-    "yazi": "#F0EFEC",
-    "oran": 11.15,
-    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
-    "oge": "a.pill.vurgu",
-    "kutu": [
-     20,
-     720,
-     335,
-     112
-    ],
-    "bgHam": "rgb(50, 50, 50)"
-   },
-   "alan": 8376,
-   "n": 6,
-   "buyuk": 5,
-   "renkler": [
-    [
-     "#E07A57",
-     8276
-    ],
-    [
-     "#34C759",
-     100
-    ]
-   ],
-   "ornek": [
-    "i 10×10 #34C759",
-    "span.pb2-isaret 44×35 #E07A57",
-    "span.tus 44×44 #E07A57",
-    "span.tus 40×40 #E07A57",
-    "span.tus 40×40 #E07A57",
-    "span.tus 40×40 #E07A57"
-   ],
-   "degisken": {
-    "--vurgu": "#E07A57",
-    "--pp-isaret": "#E07A57",
-    "--kart": "#20201F",
-    "--murekkep": "#F0EFEC"
-   },
-   "sayfaH": 12877
   },
   {
    "yuzey": "site",
@@ -3358,60 +3250,6 @@
   },
   {
    "yuzey": "site",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "zemin": "#F9F9F7",
-   "metin": "#0B0B0B",
-   "kart": "#FFFFFF",
-   "vurgu": "#C85A3A",
-   "isaret": "#C85A3A",
-   "gonder": "#C85A3A",
-   "cta": {
-    "bg": "#FAFAF9",
-    "yazi": "#0B0B0B",
-    "oran": 18.85,
-    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
-    "oge": "a.pill.vurgu",
-    "kutu": [
-     300,
-     680,
-     680,
-     112
-    ],
-    "bgHam": "rgb(250, 250, 249)"
-   },
-   "alan": 8376,
-   "n": 6,
-   "buyuk": 5,
-   "renkler": [
-    [
-     "#C85A3A",
-     8276
-    ],
-    [
-     "#34C759",
-     100
-    ]
-   ],
-   "ornek": [
-    "i 10×10 #34C759",
-    "span.pb2-isaret 44×35 #C85A3A",
-    "span.tus 44×44 #C85A3A",
-    "span.tus 40×40 #C85A3A",
-    "span.tus 40×40 #C85A3A",
-    "span.tus 40×40 #C85A3A"
-   ],
-   "degisken": {
-    "--vurgu": "#C85A3A",
-    "--pp-isaret": "#C85A3A",
-    "--kart": "#FFFFFF",
-    "--murekkep": "#0B0B0B"
-   },
-   "sayfaH": 10033
-  },
-  {
-   "yuzey": "site",
    "surum": "eski",
    "w": 1280,
    "tema": "koyu",
@@ -3496,60 +3334,6 @@
    "sayfaH": 8358
   },
   {
-   "yuzey": "site",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "koyu",
-   "zemin": "#151515",
-   "metin": "#F0EFEC",
-   "kart": "#20201F",
-   "vurgu": "#E07A57",
-   "isaret": "#E07A57",
-   "gonder": "#E07A57",
-   "cta": {
-    "bg": "#323232",
-    "yazi": "#F0EFEC",
-    "oran": 11.15,
-    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
-    "oge": "a.pill.vurgu",
-    "kutu": [
-     300,
-     680,
-     680,
-     112
-    ],
-    "bgHam": "rgb(50, 50, 50)"
-   },
-   "alan": 8376,
-   "n": 6,
-   "buyuk": 5,
-   "renkler": [
-    [
-     "#E07A57",
-     8276
-    ],
-    [
-     "#34C759",
-     100
-    ]
-   ],
-   "ornek": [
-    "i 10×10 #34C759",
-    "span.pb2-isaret 44×35 #E07A57",
-    "span.tus 44×44 #E07A57",
-    "span.tus 40×40 #E07A57",
-    "span.tus 40×40 #E07A57",
-    "span.tus 40×40 #E07A57"
-   ],
-   "degisken": {
-    "--vurgu": "#E07A57",
-    "--pp-isaret": "#E07A57",
-    "--kart": "#20201F",
-    "--murekkep": "#F0EFEC"
-   },
-   "sayfaH": 10033
-  },
-  {
    "yuzey": "app",
    "surum": "eski",
    "w": 375,
@@ -3632,72 +3416,6 @@
   },
   {
    "yuzey": "app",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "acik",
-   "zemin": "#F9F9F7",
-   "metin": "#0B0B0B",
-   "kart": "#FFFFFF",
-   "vurgu": "#FF0033",
-   "isaret": null,
-   "gonder": null,
-   "cta": {
-    "bg": "#E0002E",
-    "yazi": "#FFFFFF",
-    "oran": 4.99,
-    "metin": "MONEY IN yolunu seç",
-    "oge": "button.dg.birincil.tam",
-    "kutu": [
-     40,
-     361,
-     295,
-     44
-    ],
-    "bgHam": "rgb(224, 0, 46)"
-   },
-   "alan": 23149,
-   "n": 11,
-   "buyuk": 4,
-   "renkler": [
-    [
-     "#E0002E",
-     21138
-    ],
-    [
-     "#0A84FF",
-     1600
-    ],
-    [
-     "#FF0033",
-     200
-    ],
-    [
-     "#1F7A3A",
-     111
-    ],
-    [
-     "#34C759",
-     100
-    ]
-   ],
-   "ornek": [
-    "i 10×10 #34C759",
-    "span.karo 40×40 #0A84FF",
-    "span.okunmadi 10×10 #FF0033",
-    "button.dg 116×48 #E0002E",
-    "span.canli-nokta 7×7 #1F7A3A",
-    "span.yesil-nokta 8×8 #1F7A3A"
-   ],
-   "degisken": {
-    "--vurgu": "#FF0033",
-    "--kirmizi": "#E0002E",
-    "--kart": "#FFFFFF",
-    "--murekkep": "#0B0B0B"
-   },
-   "sayfaH": 820
-  },
-  {
-   "yuzey": "app",
    "surum": "eski",
    "w": 375,
    "tema": "koyu",
@@ -3776,68 +3494,6 @@
     "--ink": "#1B1A17"
    },
    "sayfaH": 812
-  },
-  {
-   "yuzey": "app",
-   "surum": "guncel",
-   "w": 375,
-   "tema": "koyu",
-   "zemin": "#151515",
-   "metin": "#F0EFEC",
-   "kart": "#20201F",
-   "vurgu": "#FF0033",
-   "isaret": null,
-   "gonder": null,
-   "cta": {
-    "bg": "#E0002E",
-    "yazi": "#FFFFFF",
-    "oran": 4.99,
-    "metin": "MONEY IN yolunu seç",
-    "oge": "button.dg.birincil.tam",
-    "kutu": [
-     40,
-     361,
-     295,
-     44
-    ],
-    "bgHam": "rgb(224, 0, 46)"
-   },
-   "alan": 23149,
-   "n": 11,
-   "buyuk": 4,
-   "renkler": [
-    [
-     "#E0002E",
-     21138
-    ],
-    [
-     "#0A84FF",
-     1600
-    ],
-    [
-     "#34C759",
-     211
-    ],
-    [
-     "#FF0033",
-     200
-    ]
-   ],
-   "ornek": [
-    "i 10×10 #34C759",
-    "span.karo 40×40 #0A84FF",
-    "span.okunmadi 10×10 #FF0033",
-    "button.dg 116×48 #E0002E",
-    "span.canli-nokta 7×7 #34C759",
-    "span.yesil-nokta 8×8 #34C759"
-   ],
-   "degisken": {
-    "--vurgu": "#FF0033",
-    "--kirmizi": "#E0002E",
-    "--kart": "#20201F",
-    "--murekkep": "#F0EFEC"
-   },
-   "sayfaH": 820
   },
   {
    "yuzey": "app",
@@ -3922,72 +3578,6 @@
   },
   {
    "yuzey": "app",
-   "surum": "guncel",
-   "w": 1280,
-   "tema": "acik",
-   "zemin": "#EDEDEC",
-   "metin": "#0B0B0B",
-   "kart": "#FFFFFF",
-   "vurgu": "#FF0033",
-   "isaret": null,
-   "gonder": null,
-   "cta": {
-    "bg": "#E0002E",
-    "yazi": "#FFFFFF",
-    "oran": 4.99,
-    "metin": "MONEY IN yolunu seç",
-    "oge": "button.dg.birincil.tam",
-    "kutu": [
-     646,
-     330,
-     329,
-     44
-    ],
-    "bgHam": "rgb(224, 0, 46)"
-   },
-   "alan": 25039,
-   "n": 13,
-   "buyuk": 4,
-   "renkler": [
-    [
-     "#E0002E",
-     22634
-    ],
-    [
-     "#0A84FF",
-     1600
-    ],
-    [
-     "#FF0033",
-     396
-    ],
-    [
-     "#AE1B39",
-     196
-    ],
-    [
-     "#1F7A3A",
-     113
-    ]
-   ],
-   "ornek": [
-    "i 10×10 #34C759",
-    "i 14×14 #FF0033",
-    "i 14×14 #AE1B39",
-    "span.karo 40×40 #0A84FF",
-    "span.okunmadi 10×10 #FF0033",
-    "button.dg 116×48 #E0002E"
-   ],
-   "degisken": {
-    "--vurgu": "#FF0033",
-    "--kirmizi": "#E0002E",
-    "--kart": "#FFFFFF",
-    "--murekkep": "#0B0B0B"
-   },
-   "sayfaH": 814
-  },
-  {
-   "yuzey": "app",
    "surum": "eski",
    "w": 1280,
    "tema": "koyu",
@@ -4066,6 +3656,416 @@
     "--ink": "#1B1A17"
    },
    "sayfaH": 800
+  },
+  {
+   "yuzey": "site",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "zemin": "#F9F9F7",
+   "metin": "#0B0B0B",
+   "kart": "#FFFFFF",
+   "vurgu": "#C85A3A",
+   "isaret": "#C85A3A",
+   "gonder": "#C85A3A",
+   "cta": {
+    "bg": "#FAFAF9",
+    "yazi": "#0B0B0B",
+    "oran": 18.85,
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     20,
+     720,
+     335,
+     112
+    ],
+    "bgHam": "rgb(250, 250, 249)"
+   },
+   "alan": 8376,
+   "n": 6,
+   "buyuk": 5,
+   "renkler": [
+    [
+     "#C85A3A",
+     8276
+    ],
+    [
+     "#34C759",
+     100
+    ]
+   ],
+   "ornek": [
+    "i 10×10 #34C759",
+    "span.pb2-isaret 44×35 #C85A3A",
+    "span.tus 44×44 #C85A3A",
+    "span.tus 40×40 #C85A3A",
+    "span.tus 40×40 #C85A3A",
+    "span.tus 40×40 #C85A3A"
+   ],
+   "degisken": {
+    "--vurgu": "#C85A3A",
+    "--pp-isaret": "#C85A3A",
+    "--kart": "#FFFFFF",
+    "--murekkep": "#0B0B0B"
+   },
+   "sayfaH": 12877
+  },
+  {
+   "yuzey": "site",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "zemin": "#151515",
+   "metin": "#F0EFEC",
+   "kart": "#20201F",
+   "vurgu": "#E07A57",
+   "isaret": "#E07A57",
+   "gonder": "#E07A57",
+   "cta": {
+    "bg": "#323232",
+    "yazi": "#F0EFEC",
+    "oran": 11.15,
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     20,
+     720,
+     335,
+     112
+    ],
+    "bgHam": "rgb(50, 50, 50)"
+   },
+   "alan": 8376,
+   "n": 6,
+   "buyuk": 5,
+   "renkler": [
+    [
+     "#E07A57",
+     8276
+    ],
+    [
+     "#34C759",
+     100
+    ]
+   ],
+   "ornek": [
+    "i 10×10 #34C759",
+    "span.pb2-isaret 44×35 #E07A57",
+    "span.tus 44×44 #E07A57",
+    "span.tus 40×40 #E07A57",
+    "span.tus 40×40 #E07A57",
+    "span.tus 40×40 #E07A57"
+   ],
+   "degisken": {
+    "--vurgu": "#E07A57",
+    "--pp-isaret": "#E07A57",
+    "--kart": "#20201F",
+    "--murekkep": "#F0EFEC"
+   },
+   "sayfaH": 12877
+  },
+  {
+   "yuzey": "site",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "zemin": "#F9F9F7",
+   "metin": "#0B0B0B",
+   "kart": "#FFFFFF",
+   "vurgu": "#C85A3A",
+   "isaret": "#C85A3A",
+   "gonder": "#C85A3A",
+   "cta": {
+    "bg": "#FAFAF9",
+    "yazi": "#0B0B0B",
+    "oran": 18.85,
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     300,
+     680,
+     680,
+     112
+    ],
+    "bgHam": "rgb(250, 250, 249)"
+   },
+   "alan": 8376,
+   "n": 6,
+   "buyuk": 5,
+   "renkler": [
+    [
+     "#C85A3A",
+     8276
+    ],
+    [
+     "#34C759",
+     100
+    ]
+   ],
+   "ornek": [
+    "i 10×10 #34C759",
+    "span.pb2-isaret 44×35 #C85A3A",
+    "span.tus 44×44 #C85A3A",
+    "span.tus 40×40 #C85A3A",
+    "span.tus 40×40 #C85A3A",
+    "span.tus 40×40 #C85A3A"
+   ],
+   "degisken": {
+    "--vurgu": "#C85A3A",
+    "--pp-isaret": "#C85A3A",
+    "--kart": "#FFFFFF",
+    "--murekkep": "#0B0B0B"
+   },
+   "sayfaH": 10033
+  },
+  {
+   "yuzey": "site",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "koyu",
+   "zemin": "#151515",
+   "metin": "#F0EFEC",
+   "kart": "#20201F",
+   "vurgu": "#E07A57",
+   "isaret": "#E07A57",
+   "gonder": "#E07A57",
+   "cta": {
+    "bg": "#323232",
+    "yazi": "#F0EFEC",
+    "oran": 11.15,
+    "metin": "On beş dakikalık müşteri kaçağı teşhisin",
+    "oge": "a.pill.vurgu",
+    "kutu": [
+     300,
+     680,
+     680,
+     112
+    ],
+    "bgHam": "rgb(50, 50, 50)"
+   },
+   "alan": 8376,
+   "n": 6,
+   "buyuk": 5,
+   "renkler": [
+    [
+     "#E07A57",
+     8276
+    ],
+    [
+     "#34C759",
+     100
+    ]
+   ],
+   "ornek": [
+    "i 10×10 #34C759",
+    "span.pb2-isaret 44×35 #E07A57",
+    "span.tus 44×44 #E07A57",
+    "span.tus 40×40 #E07A57",
+    "span.tus 40×40 #E07A57",
+    "span.tus 40×40 #E07A57"
+   ],
+   "degisken": {
+    "--vurgu": "#E07A57",
+    "--pp-isaret": "#E07A57",
+    "--kart": "#20201F",
+    "--murekkep": "#F0EFEC"
+   },
+   "sayfaH": 10033
+  },
+  {
+   "yuzey": "app",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "acik",
+   "zemin": "#F9F9F7",
+   "metin": "#0B0B0B",
+   "kart": "#FFFFFF",
+   "vurgu": "#FF0033",
+   "isaret": null,
+   "gonder": null,
+   "cta": {
+    "bg": "#E0002E",
+    "yazi": "#FFFFFF",
+    "oran": 4.99,
+    "metin": "MONEY IN yolunu seç",
+    "oge": "button.dg.birincil.tam",
+    "kutu": [
+     40,
+     361,
+     295,
+     44
+    ],
+    "bgHam": "rgb(224, 0, 46)"
+   },
+   "alan": 23149,
+   "n": 11,
+   "buyuk": 4,
+   "renkler": [
+    [
+     "#E0002E",
+     21138
+    ],
+    [
+     "#0A84FF",
+     1600
+    ],
+    [
+     "#FF0033",
+     200
+    ],
+    [
+     "#1F7A3A",
+     111
+    ],
+    [
+     "#34C759",
+     100
+    ]
+   ],
+   "ornek": [
+    "i 10×10 #34C759",
+    "span.karo 40×40 #0A84FF",
+    "span.okunmadi 10×10 #FF0033",
+    "button.dg 116×48 #E0002E",
+    "span.canli-nokta 7×7 #1F7A3A",
+    "span.yesil-nokta 8×8 #1F7A3A"
+   ],
+   "degisken": {
+    "--vurgu": "#FF0033",
+    "--kirmizi": "#E0002E",
+    "--kart": "#FFFFFF",
+    "--murekkep": "#0B0B0B"
+   },
+   "sayfaH": 820
+  },
+  {
+   "yuzey": "app",
+   "surum": "guncel",
+   "w": 375,
+   "tema": "koyu",
+   "zemin": "#151515",
+   "metin": "#F0EFEC",
+   "kart": "#20201F",
+   "vurgu": "#FF0033",
+   "isaret": null,
+   "gonder": null,
+   "cta": {
+    "bg": "#E0002E",
+    "yazi": "#FFFFFF",
+    "oran": 4.99,
+    "metin": "MONEY IN yolunu seç",
+    "oge": "button.dg.birincil.tam",
+    "kutu": [
+     40,
+     361,
+     295,
+     44
+    ],
+    "bgHam": "rgb(224, 0, 46)"
+   },
+   "alan": 23149,
+   "n": 11,
+   "buyuk": 4,
+   "renkler": [
+    [
+     "#E0002E",
+     21138
+    ],
+    [
+     "#0A84FF",
+     1600
+    ],
+    [
+     "#34C759",
+     211
+    ],
+    [
+     "#FF0033",
+     200
+    ]
+   ],
+   "ornek": [
+    "i 10×10 #34C759",
+    "span.karo 40×40 #0A84FF",
+    "span.okunmadi 10×10 #FF0033",
+    "button.dg 116×48 #E0002E",
+    "span.canli-nokta 7×7 #34C759",
+    "span.yesil-nokta 8×8 #34C759"
+   ],
+   "degisken": {
+    "--vurgu": "#FF0033",
+    "--kirmizi": "#E0002E",
+    "--kart": "#20201F",
+    "--murekkep": "#F0EFEC"
+   },
+   "sayfaH": 820
+  },
+  {
+   "yuzey": "app",
+   "surum": "guncel",
+   "w": 1280,
+   "tema": "acik",
+   "zemin": "#EDEDEC",
+   "metin": "#0B0B0B",
+   "kart": "#FFFFFF",
+   "vurgu": "#FF0033",
+   "isaret": null,
+   "gonder": null,
+   "cta": {
+    "bg": "#E0002E",
+    "yazi": "#FFFFFF",
+    "oran": 4.99,
+    "metin": "MONEY IN yolunu seç",
+    "oge": "button.dg.birincil.tam",
+    "kutu": [
+     646,
+     330,
+     329,
+     44
+    ],
+    "bgHam": "rgb(224, 0, 46)"
+   },
+   "alan": 25039,
+   "n": 13,
+   "buyuk": 4,
+   "renkler": [
+    [
+     "#E0002E",
+     22634
+    ],
+    [
+     "#0A84FF",
+     1600
+    ],
+    [
+     "#FF0033",
+     396
+    ],
+    [
+     "#AE1B39",
+     196
+    ],
+    [
+     "#1F7A3A",
+     113
+    ]
+   ],
+   "ornek": [
+    "i 10×10 #34C759",
+    "i 14×14 #FF0033",
+    "i 14×14 #AE1B39",
+    "span.karo 40×40 #0A84FF",
+    "span.okunmadi 10×10 #FF0033",
+    "button.dg 116×48 #E0002E"
+   ],
+   "degisken": {
+    "--vurgu": "#FF0033",
+    "--kirmizi": "#E0002E",
+    "--kart": "#FFFFFF",
+    "--murekkep": "#0B0B0B"
+   },
+   "sayfaH": 814
   },
   {
    "yuzey": "app",
