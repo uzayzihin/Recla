@@ -258,8 +258,8 @@ export const PG_ESLEME = {
   ],
   // vapi-ozet / vapi-web (sesli ajan, Robotlar/satis/skills/sesli-ajan/akislar.py üretir): 29 Eyl denetimi, satır satır
   // okundu ve yerel PG16'da gerçek satırla koşuldu. Dördü de executeQuery + $N::tür + queryReplacement dizisi, sorguda
-  // {{ }} yok; webhook'lar Header Auth. İstekten gelen TEK alan ip_hash ("Kapı: istek" boşlukları siler, 64 karakter)
-  // $2 olarak bağlı. Dikkat: $N'ler SQL yorum satırında da geçiyor; n8n'in biçimleyicisi yorumdakini de değiştirir, ham
+  // {{ }} yok; webhook'lar Header Auth. İstekten türeyen değerler: vapi-ozet'te Vapi raporundan kurulan payload ($1,
+  // JSON.stringify) · vapi-web'de ip_hash ($2; "Kapı: istek" boşlukları siler, 64 karakter). İkisi de bağlı. Dikkat: $N'ler SQL yorum satırında da geçiyor; n8n'in biçimleyicisi yorumdakini de değiştirir, ham
   // satır sonu taşıyan değer yorumdan kaçar (yerelde kanıtlandı). Bugün kaçamaz: değerler JSON.stringify · metin() ·
   // sabit · DB çıktısı. Kapı'daki boşluk temizliği bu yüzden yük taşır.
   "vapi-ozet.json :: events: arama.ozet": [
