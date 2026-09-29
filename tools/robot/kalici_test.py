@@ -38,8 +38,8 @@ MUSTERI = "Karadenizli"          # sahte müşteri sözlüğünde şirket adı
 KISI = "Hanife"                  # hareket._OZ_ADLAR'da
 DOSYA = "kur_kadro.py"
 KOMUT = "grep -rn parola"
-SIZINTI = (EPOSTA, "ayse.kaya", "ornekfirma", YOL, "/Users/", "Bilinc/gizli", SIR, "GIZLIGIZLI", TELEFON, "532 111", MUSTERI,
-           "karadenizli", KISI, DOSYA, "parola", "SGT GROUP", "TABAN")
+SIZINTI = ("şef", "Şef", EPOSTA, "ayse.kaya", "ornekfirma", YOL, "/Users/", "Bilinc/gizli", SIR, "GIZLIGIZLI", TELEFON, "532 111", MUSTERI,
+           "karadenizli", KISI, DOSYA, "parola", "SGT GROUP", "TABAN", "@", "orkestra", "plan-anlik")
 SOZLUK = {"karadenizli": {"sirket": {"karadenizli"}, "ifade": {"mavi kavak"}, "kisi": {"hanife"}}}
 ROLLER = {"roller": [
     {"anahtar": "site", "ad": "Site Robotu", "gorev": "Sayfalar: logo ve /robots.", "desen": ["^site"]},
@@ -91,7 +91,7 @@ class Kok:
             baslik, sen or rol_klasoru, self.kok, rol_klasoru, sonuc_adi)
         (self.fis / ad).write_text(metin, encoding="utf-8")
 
-    def sonuc_yaz(self, ad, an, sirada="şef birleştirmeyi sunar"):
+    def sonuc_yaz(self, ad, an, sirada="kullanıcıya birleştirmeyi sunar"):
         y = self.plan / ad
         y.write_text("# SONUC\n\n## Sıradaki\n- %s\n" % sirada, encoding="utf-8")
         os.utime(y, (an.timestamp(), an.timestamp()))
@@ -209,7 +209,7 @@ class B_Sizinti(Temel):
         self.kk.gecmis("site", "20260929-1700-site-isi.md", "Bilinc/orkestra/plan-anlik/20260929-SITE-ISI-SONUC.md",
                        "%s portalı %s Hanım için `%s` koşuldu (%s)" % (MUSTERI, KISI, KOMUT, YOL))
         self.kk.sonuc_yaz("20260929-SITE-ISI-SONUC.md", SIMDI - dt.timedelta(minutes=5),
-                          sirada="%s ile mavi kavak için %s gönder" % (EPOSTA, MUSTERI))
+                          sirada="%s ile mavi kavak için %s gönder; şefe bildir" % (EPOSTA, MUSTERI))
         self.kk.dokum_yaz("20260929-1700-site-isi.md", SIMDI - dt.timedelta(minutes=30), SIMDI - dt.timedelta(minutes=10),
                           araclar=SIZAN_ARACLAR)
 
@@ -242,7 +242,7 @@ class B_Sizinti(Temel):
 
     def test_kapi_maskesiz_durur(self):
         eski = K.maskele
-        K.maskele = lambda metin, sozluk, izinli: (metin, 0)          # maske devre dışı: kapı tek başına durdurmalı
+        K.maskele = lambda metin, sozluk, izinli, sebepler=None: (metin, 0)        # maske devre dışı: kapı tek başına durdurmalı
         try:
             with self.assertRaises(K.KaliciDurdu, msg="KIRMIZI: maske kapalıyken kapı sızıntıyı geçirdi"):
                 kal, kd = K.topla(self.kk.k, SIMDI, SOZLUK, collections.Counter({PROJE: 1}))
@@ -265,6 +265,17 @@ class B_Sizinti(Temel):
         bozuk["site"]["kosular"][0]["baslik"] = "Site işi %s" % EPOSTA
         with self.assertRaises(K.KaliciDurdu, msg="KIRMIZI: başlığa e-posta sızdı, kapı geçirdi"):
             K.kapi(kal, bozuk, tablo, SOZLUK, K._izinli_sozcukler(tablo))
+        for ic in ("Site işi %s için" % MUSTERI, "Site işi %s ile" % KISI, "Site işi ████/orkestra/plan-anlik/X"):
+            bozuk = copy.deepcopy(kd)                                  # YASAK'a takılmayan sızıntı: yalnız METİN katmanı yakalar
+            bozuk["site"]["kosular"][0]["baslik"] = ic
+            with self.assertRaises(K.KaliciDurdu, msg="KIRMIZI: başlığa %r girdi, METİN kapısı geçirdi" % ic):
+                K.kapi(kal, bozuk, tablo, SOZLUK, K._izinli_sozcukler(tablo))
+        for alan, anahtar, deger in (("ne_ogrendi", "gizli_sebep", {"uydurma_sebep": 1}), ("ne_yapar", "sebep", "keyfi"),
+                                     ("ne_olctu", "kaynak", {"belge": "gizli-klasor", "satir": 1, "zaman": None})):
+            bozuk_k = copy.deepcopy(kal)                               # sebep/belge kodu sabit kümeden olmalı
+            bozuk_k["robotlar"][0][alan][anahtar] = deger
+            with self.assertRaises(K.KaliciDurdu, msg="KIRMIZI: %s.%s sözlük dışı kodla geçti" % (alan, anahtar)):
+                K.kapi(bozuk_k, kd, tablo, SOZLUK, K._izinli_sozcukler(tablo))
         bozuk = copy.deepcopy(kd)
         bozuk["site"]["kosular"][0]["kanit"]["surec_olcu"] = "proje dizini %s" % MUSTERI
         with self.assertRaises(K.KaliciDurdu, msg="KIRMIZI: kod alanına serbest metin girdi, kapı geçirdi"):
@@ -275,11 +286,20 @@ class B_Sizinti(Temel):
         for ham in ("%s dosyasını oku" % YOL, "Bilinc/orkestra/plan-anlik/X-SONUC.md:21 satırı", "%s adresine yaz" % EPOSTA,
                     "anahtar %s kasada" % SIR, "%s firmasına mail" % MUSTERI, "Mavi Kavak portalı", "Toplantıda Hanife Hanım vardı",
                     "`%s` koştu" % KOMUT, "db.onay ve isKur okunur", "fiyat 3.000 TL oldu", "Aylık ücret 1500", "SGT GROUP GLOBAL şirketi",
-                    "%s aranır" % TELEFON, "gh pr create ile açıldı"):
+                    "%s aranır" % TELEFON, "gh pr create ile açıldı", "şef onayladı", "Şefin kararıyla", "şefe iletildi",
+                    "orkestra şefi yönetir", "The First Systemized robotu", "savaş lordu modunda"):
             m, n = K.maskele(ham, SOZLUK, izinli)
             self.assertGreater(n, 0, "KIRMIZI: maske hiçbir şey gizlemedi: %r" % ham)
             self.assertIsNone(K.metin_sebebi(m, SOZLUK, izinli), "KIRMIZI: maskeli metin kapıdan geçmedi: %r → %r" % (ham, m))
+        for ham, iz in (("Bilinc/orkestra/plan-anlik/ altında dur", "orkestra"), ("tools/kur/ klasörü", "kur/"),
+                        ("iletişim ali.veli@firma.co adresi", "@"), ("iletişim ali@firma adresi", "@"),
+                        ("~/Documents/gizli klasörü", "gizli"), ("/Users/x/y dosyası", "/Users"),
+                        ("katalog (motor/*.py)", ".py"), ("*.jsonl dökümleri", "jsonl")):
+            m, n = K.maskele(ham, SOZLUK, izinli)
+            self.assertNotIn(iz, m, "KIRMIZI: maske %r izini bıraktı: %r → %r" % (iz, ham, m))
+            self.assertIsNotNone(K.metin_sebebi(ham, SOZLUK, izinli), "KIRMIZI: kapı ham %r metnini geçirdi" % ham)
         for temiz in ("Canlıda ölçer, uydurmaz: sayılar, sızıntı, canlı durum.", "PR'ı aynı head için salt-okur denetler.",
+                      "Şeffaf ölçüm, şefkatli dil ve şeftali rengi.",
                       "Site Robotu /robots sayfasını basar; 29 Eyl ölçüldü.", "GEO ve SEO ölçümü: 18 robot, 120 koşu."):
             m, n = K.maskele(temiz, SOZLUK, izinli)
             self.assertEqual((m, n), (temiz, 0), "yanlış pozitif: temiz metin maskelendi: %r → %r" % (temiz, m))
@@ -316,6 +336,12 @@ class C_UydurmaRol(Temel):
         with self.assertRaises(K.KaliciDurdu, msg="KIRMIZI: uydurma rolün koşu dosyası kapıdan geçti"):
             K.kapi(kal, fazla_dosya, tablo, SOZLUK, izinli)
 
+    def test_basla_rol_disi_ise_sen_satirina_duser(self):
+        self.kk.fis_yaz("20260929-1720-yanlis-basla.md", "Yanlış BAŞLA", "uydurma", "20260929-YB-SONUC", sen="Site Robotu")
+        tablo, haric = K.roller(self.kk.k)
+        f = K.fisler_oku(self.kk.k, tablo, haric)["20260929-1720-yanlis-basla.md"]
+        self.assertEqual((f["rol"], f["rol_kaynak"]), ("site", "sen"), "KIRMIZI: BAŞLA'daki uydurma rol kabul edildi")
+
     def test_bozuk_rol_tablosu_durur(self):
         bozuk = {"roller": ROLLER["roller"] + [dict(ROLLER["roller"][0])]}
         (self.kk.kadro / "roller.json").write_text(json.dumps(bozuk, ensure_ascii=False), encoding="utf-8")
@@ -338,7 +364,7 @@ class D_SonucCakismasi(Temel):
         self.kk.gecmis("site", "20260929-1700-site-isi.md", "Bilinc/orkestra/plan-anlik/20260929-SITE-ISI-2-SONUC.md", "bitti")
         kal, kd = _uret(self.kk, collections.Counter())
         self.assertEqual(kd["site"]["kosular"][0]["durum"], "bitti", "GECMIS'teki SONUC (fişteki addan farklı) eşlenmeli")
-        self.assertEqual(kal["robotlar"][0]["sonraki_adim"]["metin"], "şef birleştirmeyi sunar")
+        self.assertEqual(kal["robotlar"][0]["sonraki_adim"]["metin"], "kullanıcıya birleştirmeyi sunar")
         self.assertEqual(kal["robotlar"][0]["sonraki_adim"]["kaynak"]["belge"], "sonuc")
 
 

@@ -53,6 +53,7 @@ _BURASI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(_BURASI.parent / "kur"))
 import hareket as H          # noqa: E402  salt okur: gizlilik süzgeci kalıpları, müşteri sözlüğü, adım türü, eşikler
 import hareket_sinif as HS   # noqa: E402  saf sınıflayıcı (H1…H26)
+import k59_metin             # noqa: E402  K59 iç unvan kalıbı (ICI_UNVAN)
 
 DEPO = _BURASI.parent.parent
 SURUM = 1
@@ -69,7 +70,7 @@ BELGE = ("kimlik", "hafiza", "gecmis", "rol_tablosu", "fis", "dokum", "sonuc", "
 BELGE_AD = {"kimlik": ("kimlik kaydı", "identity record"), "hafiza": ("hafıza", "memory"), "gecmis": ("geçmiş", "history"),
             "rol_tablosu": ("rol tablosu", "role table"), "fis": ("iş fişi", "work order"), "dokum": ("çalışma dökümü", "work log"),
             "sonuc": ("sonuç raporu", "result report"), "defter": ("eylem defteri", "action ledger")}
-SEBEP = tuple(H.GIZLILIK_SEBEP) + tuple(H.YAYIN_SEBEP) + ("uzunluk", "tumu_gizli")
+SEBEP = tuple(H.GIZLILIK_SEBEP) + tuple(H.YAYIN_SEBEP) + ("uzunluk", "tumu_gizli", "unvan")
 ETIKET_KOD = {"ogrendi": "ogrendi", "tuzak": "tuzak", "kural": "kural"}   # HAFIZA satır etiketi (katlanmış) → yayın kodu
 SABLON = ("00-NASIL.md", "DENETCI.md", "KAYNAK-IZI-BULUCU.md")   # kadro_denetle.SABLON ile aynı: fiş değil
 METIN_UST = 300
@@ -191,12 +192,13 @@ def _hizali_katla(s):
 _KOMUT = re.compile(r"`[^`\n]*`?")                                        # ters tırnak: komut · kod · dosya adı
 _BAYRAK = re.compile(r"(?<![\w-])--?[A-Za-z][\w-]*")                      # komut satırı bayrağı
 _YOL = re.compile(r"(?<![\w])(?:~|\$|\.{1,2})?/[^\s,;)\]'’]+"                 # mutlak yol (kesme işaretinde durur: /robots'ta)
-                  r"|(?<![\w/])[\w.$-]+(?:/[\w.$-]+){2,}"                    # göreli yol: en az iki eğik çizgi
-                  r"|(?<![\w/])[\w.$-]+/[\w$-]+\.[A-Za-z]{1,5}(?![\w])")    # göreli yol: tek eğik çizgi + dosya uzantısı
+                  r"|(?<![\w/*])[\w.$*-]+(?:/[\w.$*-]+){2,}"                 # göreli yol: en az iki eğik çizgi (glob dahil)
+                  r"|(?<![\w/*])[\w.$*-]+(?:/[\w.$*-]+)*/(?=[\s,;:)'’]|$)"       # klasör: eğik çizgiyle biten (tools/kur/ · _arsiv/)
+                  r"|(?<![\w/*])[\w.$*-]+/[\w$*-]+\.[A-Za-z]{1,5}(?![\w])")  # göreli yol: tek eğik çizgi + uzantı (motor/*.py)
 # Sitenin kendi sayfaları (kur_log.IC_BAG gibi): metinde geçen /robots · /app … yol sayılmaz.
 IC_BAG = re.compile(r"(?<![\w/])/(?:robots|app|yatirimci|geo|vaka|hakkimizda|iletisim|kvkk|cevap|robotla-konus)"
                     r"(?:/[a-z0-9-]+)*(?![\w/.])")
-_DOSYA = re.compile(r"(?<![\w.])[\w-]+\.(?:png|jpe?g|svg|ico|webp|gif|pdf|xml|toml|tsx?|jsx|lock|log|env|zip|sqlite|db|plist|"
+_DOSYA = re.compile(r"(?<![\w.*])[\w*-]+\.(?:png|jpe?g|svg|ico|webp|gif|pdf|xml|toml|tsx?|jsx|lock|log|env|zip|sqlite|db|plist|"
                     r"py|mjs|cjs|js|sh|sql|md|jsonl|json|html?|css|txt|csv|ya?ml|rtf|command)(?![\w])", re.I)
 _NOKTALI = re.compile(r"(?<![\w.])[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+(?:\(\S{0,40}?\))?(?![\w])")   # db.onay · Image.open(…)
 _CAGRI = re.compile(r"(?<![\w])[A-Za-z_]\w*\([^()\s]{0,40}\)|\.[A-Za-z_]\w*\([^()\s]{0,40}\)")    # getbbox() · .open(x)
@@ -208,6 +210,9 @@ KABUK = frozenset(("rm", "sed", "grep", "awk", "cat", "ls", "mv", "cp", "python3
                    "scp", "rsync", "tar", "psql", "sqlite3", "osascript", "xargs", "wc", "cut"))
 _KABUK = re.compile(r"(?<![\w-])(?:%s)(?![\w-])" % "|".join(sorted(KABUK, key=len, reverse=True)))
 _AT = re.compile(r"@[\w.-]+")                                              # kullanıcı adı / e-posta parçası
+# İç unvan (K59 · İ07 29 Eyl): müşterinin gördüğü sayfada 0. k59_metin.ICI_UNVAN + çıplak "şef" ve çekimleri. Gövde + açık ek listesi
+# (Python'da \w Türkçe harfi kapsar): "şeffaf · şefkat · şeftali" şef DEĞİL (sınamada yanlış pozitif örnekleri).
+_SEF = re.compile(r"(?<!\w)[Şş](?:ef|EF)(?:ler|LER)?(?:in|e|i|ten|te|le|im|imiz|den|de|lerin|lere|leri|IN|E|I)?(?!\w)")
 _SAYI = re.compile(r"(?<![\w])[≥≤<>~]?\d[\d.,]*(?![\w])")
 _SATIR_NO = re.compile(r"(?<=████):\d+(?:-\d+)?")                         # maskelenmiş yolun ":satır" kuyruğu
 _EMDASH = re.compile(r"\s*[—–]\s*")
@@ -273,7 +278,7 @@ def _bulgular(s, sozluk, izinli):
     for d, sebep in ((_KOMUT, "ic_iz"), (_BAYRAK, "ic_iz"), (_YOL, "ic_iz"), (_DOSYA, "ic_iz"), (_NOKTALI, "ic_iz"),
                      (_CAGRI, "ic_iz"), (_ALT_CIZGI, "ic_iz"), (_KABUK, "ic_iz"), (H._AD_IZ, "ic_iz"), (H._OZ_IC, "ic_iz"),
                      (H._OZ_SIR, "sir"), (H._OZ_EPOSTA, "eposta"), (_AT, "eposta"), (H._OZ_TELEFON, "telefon"),
-                     (H._OZ_HITAP, "kisi"), (H._OZ_TERIM, "terim")):
+                     (H._OZ_HITAP, "kisi"), (H._OZ_TERIM, "terim"), (k59_metin.ICI_UNVAN, "unvan"), (_SEF, "unvan")):
         for m in d.finditer(s):
             ekle(m.start(), m.end(), sebep)
     for m in _DEVE.finditer(s):
@@ -327,15 +332,17 @@ def _bulgular(s, sozluk, izinli):
     return out
 
 
-def _uygula(s, bulgular):
+def _uygula(s, bulgular, sebepler=None):
     if not bulgular:
         return s, 0
     birlesik = []
-    for a, b, _ in sorted(bulgular):
+    for a, b, sebep in sorted(bulgular):
         if birlesik and a <= birlesik[-1][1]:
             birlesik[-1][1] = max(birlesik[-1][1], b)
         else:
             birlesik.append([a, b])
+            if sebepler is not None:
+                sebepler[sebep] += 1                           # birleşen aralığın ilk sebebi sayılır
     out, i = [], 0
     for a, b in birlesik:
         out += [s[i:a], GIZLI]
@@ -346,8 +353,8 @@ def _uygula(s, bulgular):
     return re.sub(r"\s{2,}", " ", t).strip(), len(birlesik)
 
 
-def maskele(metin, sozluk, izinli):
-    """Serbest metin → (maskeli metin, gizlenen parça sayısı)."""
+def maskele(metin, sozluk, izinli, sebepler=None):
+    """Serbest metin → (maskeli metin, gizlenen parça sayısı). sebepler: Counter verilirse gizlenen parçaların sebebi sayılır."""
     if not isinstance(metin, str):
         return None, 0
     s = _EMDASH.sub(" · ", metin.replace("\r", " ").replace("\n", " ")).strip()
@@ -356,7 +363,7 @@ def maskele(metin, sozluk, izinli):
         b = _bulgular(s, sozluk, izinli)
         if not b:
             break
-        s, n = _uygula(s, b)
+        s, n = _uygula(s, b, sebepler)
         toplam += n
     return s, toplam
 
@@ -390,12 +397,13 @@ def yayin_metni(ham, sozluk, izinli, ust=METIN_UST):
     """Serbest metin → {"metin", "gizli" (gizlenen parça sayısı), "sebep" (alan tümden gizlendiyse)}. Metin yoksa None."""
     if ham is None:
         return None
-    m, n = maskele(ham, sozluk, izinli)
+    say = collections.Counter()
+    m, n = maskele(ham, sozluk, izinli, say)
     m = _kisalt(m, ust)
     sebep = metin_sebebi(m, sozluk, izinli, ust)
     if sebep or not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3,}", m.replace(GIZLI, "")):
-        return {"metin": GIZLI, "gizli": max(n, 1), "sebep": sebep or "tumu_gizli"}
-    return {"metin": m, "gizli": n, "sebep": None}
+        return {"metin": GIZLI, "gizli": max(n, 1), "sebep": sebep or "tumu_gizli", "gizli_sebep": dict(sorted(say.items()))}
+    return {"metin": m, "gizli": n, "sebep": None, "gizli_sebep": dict(sorted(say.items()))}
 
 
 # ——— kadro dosyaları ————————————————————————————————————————————————————————————————————————————————————————————————————
@@ -782,7 +790,8 @@ def _alan(ham, belge, satir, zaman, olcum, sozluk, izinli, ust=METIN_UST):
     """Kural 3 alanı: yayın metni + kaynak izi (belge türü + satır; yol değil) + ölçüm saati."""
     y = yayin_metni(ham, sozluk, izinli, ust) if ham is not None else None
     return {"metin": y["metin"] if y else None, "gizli": y["gizli"] if y else 0, "sebep": y["sebep"] if y else None,
-            "olculmedi": y is None, "kaynak": {"belge": belge, "satir": satir, "zaman": _zaman(zaman)}, "olcum": olcum}
+            "gizli_sebep": y["gizli_sebep"] if y else {}, "olculmedi": y is None,
+            "kaynak": {"belge": belge, "satir": satir, "zaman": _zaman(zaman)}, "olcum": olcum}
 
 
 def topla(k=None, simdi=None, sozluk=None, surec_sayim="olc"):
@@ -954,6 +963,11 @@ def kapi(kalici, kosu_dosyalari, tablo, sozluk, izinli):
                 if s["durum"] == "kosuyor" and kn.get("surec") is not True:
                     raise KaliciDurdu("kalici YAPI: %s asistanı 'koşuyor' ama süreç kanıtı yok; basılmadı" % a)
     for r in kalici["robotlar"]:
+        for alan in ("ne_yapar", "ne_olctu", "ne_ogrendi", "sonraki_adim"):
+            a = r[alan]
+            if not set(a.get("gizli_sebep") or {}) <= set(SEBEP) or (a.get("sebep") and a["sebep"] not in SEBEP) \
+                    or a["kaynak"]["belge"] not in BELGE:
+                raise KaliciDurdu("kalici YAPI: %s %s sebep/belge kodu sözlük dışı; basılmadı" % (r["anahtar"], alan))
         for s in r["simdi"]:
             if not (isinstance(s.get("son_yazim_sn"), (int, float)) and s["son_yazim_sn"] < KOSAN_SN):
                 raise KaliciDurdu("kalici YAPI: %s 'şu an koşan' listesinde eski döküm (sahte canlılık); basılmadı" % r["anahtar"])
