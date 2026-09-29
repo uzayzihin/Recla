@@ -15,6 +15,8 @@
 //   T2 T3  0077 sorun_o: severity listesi · dışlanan tip listesi
 //   Z4 Z5  0077: sessizlik eşiği sabite döndü · webhook uyarı penceresi 24 sa → 2 sa
 //   Z3 T1  parse: olay zamanı data.created_at'ten · bounced "tanınmadı" (ham_tip yazıldı)
+// 29 Eyl: vapi-ozet · vapi-web · vapi-randevu yeni düğümleri (4 Postgres + 6 IF) tabloda yoktu → her PR'da iki kırmızı,
+//   birleştirme kapısı durdu (#114). Düğümler denetlenip eklendi (yerel PG16'da gerçek satırla); kırmızı örnekler V1-V5 · VI1-VI4.
 // =============================================================================
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -91,7 +93,7 @@ test('Postgres: HER düğümün queryReplacement öğeleri SQL fonksiyonu parame
   const { farklar, sayi } = pgFarklari(akislar());
   assert.deepEqual(farklar, [], `\n  ${farklar.join('\n  ')}\n`);
   assert.equal(sayi, Object.keys(PG_ESLEME).length);
-  assert.ok(sayi >= 55, `Postgres düğüm sayısı ${sayi}`); // 24 Eyl: 58 → 55, wa-command-panel emekli (3 düğüm _eski/'de)
+  assert.ok(sayi >= 60, `Postgres düğüm sayısı ${sayi}`); // 24 Eyl: 58 → 55, wa-command-panel emekli (3 düğüm _eski/'de) · 29 Eyl: 56 → 60 (vapi-ozet 2 + vapi-web 2)
 });
 
 // ── 2 · IF / Switch ──────────────────────────────────────────────────────────
@@ -187,6 +189,33 @@ test('kilit denetçisi kırmızı örnekle: yer değişimi · sorguda $N kaymas�
     'yeni IF (tabloda yok)': ifDegis(BK, 'Gönderilecek mi?', (n, d) => { d.nodes.push({ ...JSON.parse(JSON.stringify(n)), name: 'Gönderilecek mi? 2' }); }),
   };
   for (const [ad, akis] of Object.entries(IF_ORNEK)) assert.ok(kosulFarklari(akis).farklar.length > 0, `${ad}: denetçi görmedi`);
+  // vapi-* (29 Eyl): tabloya denetlenerek giren 4 Postgres + 6 IF düğümünün güvenliği bozulursa denetçi GÖRMELİ.
+  // V1-V5 Postgres, VI1-VI4 IF; her biri bir güvenlik özelliğini kırar (tavan · işlem kilidi · bağlı parametre ·
+  // sunucu kaynaklı rez · kimliksiz gömülü sorgu · katı koşul · kapalı arıza dalı).
+  const VO = 'vapi-ozet.json'; const VW = 'vapi-web.json'; const VR = 'vapi-randevu.json';
+  const VAPI_PG = {
+    'V1 Defter: yer ayır tavanlar yer değişti (günlük 30 ↔ IP başına 2)': [metinDegis(VW, 'Defter: yer ayır', QR, '30, 2 ]', '2, 30 ]'), /Defter: yer ayır \$4: öğe/],
+    'V2 Defter: yer ayır işlem kilidi silindi (eşzamanlı istek tavanı deler)': [metinDegis(VW, 'Defter: yer ayır', 'query', "select pg_advisory_xact_lock(hashtext('recla:vapi-web:' || $1));", 'select 1;'), /Defter: yer ayır \$1: hedef/],
+    'V3 events: arama.ozet istek alanı SQL\'e gömüldü ($1 yerine {{ }})': [metinDegis(VO, 'events: arama.ozet', 'query', 'null, $1::jsonb', "null, '{{ JSON.stringify($json.payload) }}'::jsonb"), /events: arama\.ozet: \$1 sorguda hiç geçmiyor/],
+    'V4 Defter: boşa düştü rez istekten (hak iadesi taklit edilir)': [metinDegis(VW, 'Defter: boşa düştü', QR, "$json.rez_id || ''", "$('Webhook POST /vapi-web').first().json.body.rez || ''"), /Defter: boşa düştü \$1: öğe/],
+    'V5 yeni Postgres düğümü: ip_hash sorguya gömülü (tabloda yok)': [(() => { const a = kopya(); const d = a.find(([f]) => f === VW)[1];
+      d.nodes.push({ ...JSON.parse(JSON.stringify(dugum(a, VW, 'Defter: boşa düştü'))), name: 'Defter: gömülü sayım',
+        parameters: { operation: 'executeQuery', query: "select count(*) from events where payload->>'ip_ozet' = '{{ $json.body.ip_hash }}'", options: {} } }); return a; })(), /Defter: gömülü sayım: tabloda yok/],
+  };
+  for (const [ad, [akis, desen]] of Object.entries(VAPI_PG)) {
+    const f = pgFarklari(akis).farklar;
+    assert.ok(f.some((x) => desen.test(x)), `${ad}: denetçi görmedi\n  ${f.join('\n  ')}`);
+  }
+  const VAPI_IF = {
+    'VI1 Geçti mi? dalları ters (tavan aşılınca Vapi açılır)': [ifDegis(VW, 'Geçti mi?', (n, d) => { d.connections[n.name].main.reverse(); }), /Geçti mi\?: dallar değişti/],
+    'VI2 Açıldı mı? yanlış dalı boşa düşmüyor': [ifDegis(VW, 'Açıldı mı?', (n, d) => { d.connections[n.name].main[1] = [{ node: 'Respond: sonuç', type: 'main', index: 0 }]; }), /Açıldı mı\?: dallar değişti/],
+    'VI3 Yazılacak mı? gevşek koşul (yaz !== false)': [ifDegis(VR, 'Yazılacak mı?', (n) => { n.parameters.conditions.boolean[0].value1 = '={{ $json.yaz !== false }}'; }), /Yazılacak mı\?: parametreler değişti/],
+    'VI4 Rapor mu? gevşek koşul (!!ok)': [ifDegis(VO, 'Rapor mu?', (n) => { n.parameters.conditions.boolean[0].value1 = '={{ !!$json.ok }}'; }), /Rapor mu\?: parametreler değişti/],
+  };
+  for (const [ad, [akis, desen]] of Object.entries(VAPI_IF)) {
+    const f = kosulFarklari(akis).farklar;
+    assert.ok(f.some((x) => desen.test(x)), `${ad}: denetçi görmedi\n  ${f.join('\n  ')}`);
+  }
   // 0077 sabitleri
   const sql = fs.readFileSync(path.join(MIG_DIR, '0077_teslim_bekcisi.sql'), 'utf8');
   const sabitDegis = (eski, yeni) => { assert.equal(sql.split(eski).length, 2, eski); return sabitFarklari('0077_teslim_bekcisi.sql', sql.replace(eski, yeni)); };
