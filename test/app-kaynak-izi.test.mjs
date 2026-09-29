@@ -186,8 +186,10 @@ function aktifDenetim(ki) {
   const bekle = (kosul, ad) => { if (!kosul) ihlal.push(ad); };
   bekle(m.satir.filter((s) => s.durum === 'Recla çalışıyor').length === 1, 'çalışan oturum 1 değil (s1)');
   bekle(h.includes('Kuaför listesiRecla çalışıyor · başladı 4 dk önce'), 'çalışan oturum satırı');
-  // 'sending' + en yeni onay 1 dk önce → gönderiyor; zaman etiketi alanın adıyla ("onaylandı"), "son hareket" değil.
-  bekle(h.includes('2 parti gönderim durumundaRecla gönderiyor · onaylandı 1 dk önce'), 'gönderim satırı (approved_at, "onaylandı")');
+  // 'sending' + onay 1 dk önce → gönderiyor; zaman etiketi alanın adıyla ("onaylandı"), "son hareket" değil. 45 dk önce onaylanıp
+  // hâlâ 'sending' olan parti gencin arkasına gizlenmez: ayrı satır, "ilerleme ölçülmüyor".
+  bekle(h.includes('1 parti gönderim durumundaRecla gönderiyor · onaylandı 1 dk önce'), 'gönderim satırı (approved_at, "onaylandı")');
+  bekle(h.includes('1 parti gönderim durumundagönderim bitmedi · ilerleme ████ ölçülmüyor · onaylandı 45 dk önce'), 'eski sending partisi gencin arkasına gizlendi: ' + h);
   bekle(h.includes('1 parti onay bekliyorSeni bekliyor · oluştu 5 dk önce'), 'bekleyen zamanı created_at ("oluştu")');
   bekle(h.includes('1 onay kaydı bekliyorSeni bekliyor · oluştu 6 dk önce'), 'iki kaynak ayrı satır');
   // 10 dk sınırı: yalnız eski 'sending' parti varsa "Recla gönderiyor" DENMEZ (sahte canlılık; doğrulayıcı 29 Eyl).
@@ -212,6 +214,9 @@ test('Aktif İşler: durum yalnız ölçülmüş kaynaktan · başlık süzgeçl
   assert.notEqual(f1, MODUL); assert.ok(aktifDenetim(yukle(f1)).length, 'F1: başlık maskesiz → yakalanmadı');
   const f9 = MODUL.replace("return String(s == null ? '' : s).replace(/[&<>\"']/g, function(c){", "return String(s == null ? '' : s); String('').replace(/[&<>\"']/g, function(c){");
   assert.notEqual(f9, MODUL); assert.ok(aktifDenetim(yukle(f9)).length, 'F9: esc kaldırıldı → yakalanmadı');
+  // Kırmızı (2. tur): 'sending' için 10 dk sınırı kalkarsa 45 dk'lık parti "Recla gönderiyor" der → yakalanır.
+  const f13 = MODUL.replace("simdi - Date.parse(z.t) <= CALISIR_MS; };", "true; };");
+  assert.notEqual(f13, MODUL); assert.ok(aktifDenetim(yukle(f13)).length, 'sending 10 dk sınırı kalkınca yakalanmadı');
   assert.ok(duz(KI.aktifHtml(KI.aktifModel({ kanal: true }, SIMDI), SIMDI)).includes(`Realtime bağlı (sunucu onayladı) · yedek yoklama ${KI.YOKLAMA_MS / 1000} sn`));
 });
 

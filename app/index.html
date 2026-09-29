@@ -18072,12 +18072,19 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     var partiler = v.partiler || [];
     // 'sending' durumu tek başına "çalışıyor" kanıtı değil (depoda 'sending' yazan kod 0; takılı kalabilir): yalnız onayı/oluşması
     // CALISIR_MS'den genç parti "Recla gönderiyor" der (plan_pending ile aynı sınır). Eskisi "ilerleme ölçülmüyor" diye yazılır.
+    // Genç ve eski 'sending' partileri AYRI satır: eskisi gencin arkasına gizlenmez.
     var gonderim = partiler.filter(function(b){ return b && b.status === 'sending'; });
-    if (gonderim.length) {
-      var gz = enYeniParti(gonderim);
-      var taze = !!gz && simdi - Date.parse(gz.t) <= CALISIR_MS;
-      satir.push({ tur: taze ? 'calisiyor' : 'bekliyor', baslik: gonderim.length + ' parti gönderim durumunda', sayfa: 'approvals',
-        durum: taze ? 'Recla gönderiyor' : 'gönderim bitmedi · ilerleme ' + G + ' ölçülmüyor', zaman: gz ? gz.t : null, on: gz ? gz.on : '' });
+    var gencMi = function(b){ var z = partiZamani(b); return !!z.t && isFinite(Date.parse(z.t)) && simdi - Date.parse(z.t) <= CALISIR_MS; };
+    var genc = gonderim.filter(gencMi), eski = gonderim.filter(function(b){ return !gencMi(b); });
+    if (genc.length) {
+      var gz = enYeniParti(genc);
+      satir.push({ tur: 'calisiyor', baslik: genc.length + ' parti gönderim durumunda', sayfa: 'approvals',
+        durum: 'Recla gönderiyor', zaman: gz.t, on: gz.on });
+    }
+    if (eski.length) {
+      var ez = enYeniParti(eski);
+      satir.push({ tur: 'bekliyor', baslik: eski.length + ' parti gönderim durumunda', sayfa: 'approvals',
+        durum: 'gönderim bitmedi · ilerleme ' + G + ' ölçülmüyor', zaman: ez ? ez.t : null, on: ez ? ez.on : '' });
     }
     var bekleyen = partiler.filter(function(b){ return b && b.status === 'awaiting_approval'; });
     var onay = (v.onaylar || []).filter(Boolean);
