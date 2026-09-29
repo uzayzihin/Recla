@@ -39,7 +39,8 @@ def envanter():
     an = d['an']  # 2026-09-27T01:28:26
     ay = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
     g = re.match(r'(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)', an)
-    return {'an': f'{int(g[3])} {ay[int(g[2]) - 1]} {g[4]}:{g[5]}', 'adli_robot': d['sayilar']['adli_robot'], 'robot_calisiyor': d['sayilar']['robot_calisiyor']}
+    return {'an': f'{int(g[3])} {ay[int(g[2]) - 1]} {g[4]}:{g[5]}', 'adli_robot': d['sayilar']['adli_robot'], 'robot_calisiyor': d['sayilar']['robot_calisiyor'],
+            'sistem': d['sayilar']['sistem'], 'arac': d['sayilar']['arac_tam']}  # ONARIM 1 · S5: /robots'un söylediği sistem ve araç sayıları (aynı envanter)
 
 
 BAS_JS = r'''(function(){try{var d=document,y=location.pathname.replace(/\.html$/,"").replace(/\/index$/,"");if(y.length>1)y=y.replace(/\/$/,"");y=y||"/";

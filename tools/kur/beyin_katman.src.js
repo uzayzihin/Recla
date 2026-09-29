@@ -21,15 +21,15 @@
       veriYok: "akış durdu · veri alınamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
       bekliyor: " bekliyor", tekrar: "▶ tekrar", nehir: "AKIŞ NEHRİ · son ", satir: " satır", kaynak: "KAYNAK İZİ", kimlik: " kaynak izi kimliği", dis: " dış bağlantı",
       buCevap: "BU SAYFA", kart: "kart: ", kartYok: "müşteri kartı yok", akisYok: "bu müşteri için canlı akış yok", izler: " iz", cizildi: " çizildi",
-      sahipSatir: " satır bu müşterinin (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor",
-      sinaps: "çalışan robot = nöron ışığı · onay kapısı = sinaps", robotYok: "bu robotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
+      sahipSatir: " satır bu müşterinin (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
+      sinaps: "Recla Beyni: çalışan robot = ışık · onay kapısı = çizgi", robotYok: "bu robotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
     en: {baslik: "RECLA BRAIN", kapi: "APPROVAL GATE", kapiAlt: "nothing leaves without your yes", girdi: "INPUT", cikti: "OUTPUT", odul: "MONEY IN · ",
       bosta: "idle", yeni: "new movement", durdu: "feed stopped", okunuyor: "reading data…", canli: "last write ", durduSon: "feed stopped · last update ",
       veriYok: "feed stopped · no data", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
       bekliyor: " waiting", tekrar: "▶ replay", nehir: "FLOW RIVER · last ", satir: " rows", kaynak: "SOURCE TRACE", kimlik: " source-trace ids", dis: " outside links",
       buCevap: "THIS PAGE", kart: "card: ", kartYok: "no customer card", akisYok: "no live feed for this customer", izler: " traces", cizildi: " drawn",
-      sahipSatir: " rows are this customer's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named robots", calisan: " running",
-      sinaps: "running robot = neuron light · approval gate = synapse", robotYok: "no row for this robot in the last 30", robotSon: "last row ", nokta: "1 dot = 1 record"}
+      sahipSatir: " rows are this customer's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named robots", calisan: " running", sistem: " systems", arac: " tools",
+      sinaps: "Recla Brain: running robot = light · approval gate = line", robotYok: "no row for this robot in the last 30", robotSon: "last row ", nokta: "1 dot = 1 record"}
   };
   function dil() { return (kok.lang || "tr").slice(0, 2) === "en" ? "en" : "tr"; }
   function T() { return S[dil()]; }
@@ -311,8 +311,10 @@
       } else if (this.tur === "hareket") parca.push(sayi(sy.g7) + t.g7, sayi(sy.robot && sy.robot.insan) + t.insanKapi);
       else if (this.tur === "app") parca.push(sayi(sy.sonuc && sy.sonuc.bekliyor) + t.bekliyor);
       else if (this.tur !== "musteri") {
+        // ONARIM 1 · S5: robotlar · sistemler · araçlar ilk ekranda (envanter sayıları, ölçüm anıyla); robots bandında öne alınır
+        if (this.tur === "robots" && V.envanter) parca.push(t.envanter + V.envanter.an + ": " + sayi(V.envanter.adli_robot) + t.adli + ", " + sayi(V.envanter.robot_calisiyor) + t.calisan
+          + (V.envanter.sistem != null ? ", " + sayi(V.envanter.sistem) + t.sistem : "") + (V.envanter.arac != null ? ", " + sayi(V.envanter.arac) + t.arac : ""));
         parca.push(sayi(sy.g7) + t.g7, sayi(sy.robot && sy.robot.insan) + t.insanKapi, t.nokta);
-        if (this.tur === "robots" && V.envanter) parca.push(t.envanter + V.envanter.an + ": " + sayi(V.envanter.adli_robot) + t.adli + ", " + sayi(V.envanter.robot_calisiyor) + t.calisan);
       }
       parca.splice(1, 0, t.odul + (odul ? sayi(odul.satir) : "████"));
     }

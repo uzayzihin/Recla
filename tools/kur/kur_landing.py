@@ -400,7 +400,7 @@ def landing(takvim=""):
     b.append('<section class="beyin-bolum" id="beyin" aria-label="Recla Beyni">'
       '<p class="beyin-ust"><span class="beyin-durum" data-b="durum" role="status" aria-live="polite"><span class="beyin-nokta" aria-hidden="true"></span>'
       '<span data-b="durum-yazi">' + S("veri okunuyor…", "reading data…") + '</span></span>'
-      '<a href="/beyin">' + S("Robotların beyni: ışıklar gerçek kayıttan →", "The robots' brain: lights come from real records →") + '</a></p>'
+      '<a href="/beyin">' + S("Recla Beyni: ışıklar gerçek kayıttan →", "Recla Brain: lights come from real records →") + '</a></p>'
       '<div class="beyin-sahne"><canvas data-b="tuval" role="img" aria-label="Recla Beyni: robot kümeleri, onay kapısı ve ödül yolu"></canvas>'
       '<div class="beyin-alt"><span class="beyin-simdi" data-b="simdi" aria-live="polite"></span>'
       '<button class="beyin-dugme" data-b="oynat" type="button">▶</button></div></div>'

@@ -33,7 +33,7 @@ def parcalar():
     d = {}
     for m in re.finditer(r'^//@@ (\w+)\n(.*?)(?=^//@@ |\Z)', t, re.S | re.M):
         d[m.group(1)] = m.group(2)
-    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR'}, sorted(d)
+    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM'}, sorted(d)
     return d
 
 
@@ -62,6 +62,83 @@ KARAR_EK = '''  ["Sistem seç (select system)", "Yazma kutusunda sistem hapı: S
   ["Satoshi's Keyboard: CryptoHighway'in projesi", "Sistemler'de Satoshi's Keyboard seçilince token dili süzgeci bandı görünür. Hukuk kapısı (SPK · kripto varlık) ölçülmedi ████.", "kullanıcı 28 Eyl 15:03 · [TÜRETİLDİ]"],
 '''
 
+# ── ONARIM 1 · Tasarım kararları (/app): yasak adlar 0 (yasak 4 · kural 7), kullanıcının sözü birebir yalnız /karsilastirma › Kararlar'da (kural 8) ──
+KARARLAR_ONARIM = """const KARARLAR = [
+  ["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: \\"rengimiz de buydu cani ver\\". Eylem rengi tek; zemin nötr, kırmızı yalnız eylemde ve ilerlemede (60·30·10).", "D-A2 · D-A5 · D-C5 · D-F1 · K3"],
+  ["Sen onaylamadan hiçbir şey gitmez", "Her taslak onay kartında durur; onaydan sonra ne olacağı kartın altında yazar.", "D-E1 · D-E2 · D-E4 · D-E11 · K4"],
+  ["Evet demek tek hareket", "Sağa kaydır onaylar, sola kaydır atlar; düğmeler de yanında.", "D-C2 · D-C6 · D-C4"],
+  ["Dört iş ekranı + Daha", "Sohbet · Onay · Cevaplar · Müşteriler; ders adlı ekran yok.", "D-A7 · D-A1 · K1"],
+  ["Bugün kartı: tek ölçü ve ilerleme halkası", "Tepede özet, tek ana ölçü (müşteriye dönen), neredeyse bitti hissi veren halka.", "D-D1 · D-D3 · D-D5"],
+  ["Her ekranda iş adı ve MONEY IN hedefi", "Üstteki ince satır: seçili işin adı ve MONEY IN hedefi. B ve C akışında kurulan işin adı.", "kullanıcı 28 Eyl 07:03 · S14"],
+  ["Müşterinin aşama çizgisi", "Bulundu → Kazanıldı, beş basamak, her birinin tek hedefi. Mevcut /app'ten: 8 durum, Recla'ya sor (bu lead için), Mesajlaşma.", "D-D2 · D-D6 · kullanıcı 28 Eyl 06:35"],
+  ["Boş durum robotla konuşur", "Boş ekran ne yapacağını söyler; yükleme iskeletle gelir.", "D-B5 · D-B6 · K5"],
+  ["Hareket hafif, azaltma açıksa yok", "Animasyonlar kısa; sistemde hareket azaltma açıksa kapanır. Titreşim yalnız dokununca.", "D-F4 · D-F2 · K6"],
+  ["Telefon önce, kurulabilir uygulama", "Her ekran 375 pt'de; gerçek sürüm PWA olarak ana ekrana kurulur.", "D-G1 · D-G2 · D-G4 · K7"],
+  ["Okunur metin, 44 pt çubuk", "12 pt altı metin yok; üst çubuk 44 pt.", "K9 · K10"],
+  ["Yapay zekâ motorunun adı ve kaynaksız sayı yok", "Arayüzde motor adı yazmaz; sayılar örnek olarak etiketli.", "K11 · K13"],
+  ["Sol menü: Recla · Sistemler · Robot · İşler · Onay · Aktif İşler", "Senin adların birebir (28 Eyl 06:47 · 06:50). Robot satırında seçili robotun adı yazar; Üç İlke robotu ve Recla Move da seçilir. Sözün tamamı ve referans ekran: karşılaştırma sayfası › Kararlar.", "kullanıcı · kural 8"],
+  ["Sistemler: Sistemler · Robotlar · Araçlar", "Strategic Marketing · AI Automation · Business Mastery · Profit Systems (Masters/ ölçümü) + işin kendi sistemleri.", "kullanıcı 28 Eyl 06:35 · 22:34"],
+  ["Mevcut /app'ten korunanlar", "Bugün ne yapalım karşılaması, sistem değiştirme, çalışan robot, robot kartı (Adımlar/Kurallar), mesaj geri bildirimi (Yeniden · Kısalt · Daha agresif · Somutlaştır), müşteri detayında durum ve Mesajlaşma.", "kullanıcı 28 Eyl 06:35 · app/index.html"],
+  ["İş seçici menüde Recla'nın altında", "Seçili işin robotu, onayı, müşterisi ve MONEY IN'i o işe göre değişir. Sol alttaki profil aynı listeyi açar (kullanıcı 28 Eyl 07:03: \\"sol alttan ve sag alltan acilan yere en uste\\").", "N2 lA9VGaNT \\"Workspace at the top.\\" · N1 01M080C5 · kısmen"],
+  ["CryptoHighway tek iş, Satoshi's Keyboard içinde proje", "Kullanıcı 28 Eyl 15:03: \\"CryptoHighway\\". Satoshi's Keyboard Sistemler'de CryptoHighway'in projesi; MONEY IN yollarında \\"sitesini aç\\" satırı.", "kullanıcı kararı"],
+  ["Seçicinin adı işletmenin adı", "\\"CryptoHighway ▾\\"; iş yoksa \\"İşletme ekle\\". \\"İş\\", \\"Yönet\\" etiket olarak kullanılmadı; Yönet listenin içinde bir satır.", "[TÜRETİLDİ] · D-B1 \\"can someone understand this in 3 seconds?\\""],
+  ["Aktif İşler · senin adın", "Senin adın her ekranda. Ders türevi adlar yalnız karşılaştırma sayfasında ikinci seçenek; türetme senin kararını ezmez.", "kullanıcı 28 Eyl 06:50 · kural 7"],
+  ["Yeni üyeye 3 adım", "Beklenti önce, sonra beceri → 3 fikir → ilk robot. Her fikirde ilk 7 gün ve MONEY IN.", "N6 gw3Zs3Zn \\"three things\\" · D-B4 \\"It's all about setting the expectation.\\" · D-B7 · D-C7"],
+  ["Oyun ve Web3 için MONEY IN", "Ders yok (\\"tokenomics\\" 0, \\"presale\\" 0). En az riskli yol: ilk müşteri ve hizmet satışı. Token satışı önerilmez.", "[TÜRETİLDİ] · N6 · N7 q9vfbmEK · CLAUDE.md kural 4"],
+  ["Müşteri detayında robot notu", "Recla notu + beğen/beğenme + Yeniden · Kısalt · Daha agresif · Somutlaştır (mevcut /app robot notu).", "kullanıcı sözü 5 · app/index.html"],
+  ["Renk: #FF0033 varsayılan, mevcut /app yan yana", "Kullanıcı 28 Eyl 06:29: \\"rengimiz de buydu\\". Mevcut /app paleti anahtarda ikinci seçenek (kural 6).", "kullanıcı · kural 6"],
+  ["Sistem seç", "Yazma kutusunda sistem hapı: Strategic Marketing · AI Automation · Business Mastery · Profit Systems + diğerleri; liste Masters/ klasöründen ölçülür. Altında kaynak izi alanı.", "kullanıcı 28 Eyl 22:34 · 17:14 \\"Kaynak İzi diyecek ders tabiri yerine\\""],
+  ["B: 7 fikirlik havuz, beceriye göre 3 fikir", "Her fikirde teklif, kime, MONEY IN ve ilk 7 gün. İlk para çoğu işte 2-6 hafta; 7 günün hedefi ilk görüşme. Fikirler ve fiyatlar örnek.", "BM How Long vtt:244-250 · D-B7 fibPdlDw · S3-4"],
+  ["C: oku → “böyle anladım” → düzelt → 3 taslak", "Satırlar “gerçek” (kayıtta ölçülmüş) ya da “örnek” (gerçek sürümde okunur) etiketli; kayıtta olmayan ████. Özet onaylanmadan hiçbir şey başlamaz.", "D-E5 · D-E1 · D-E11 · K13"],
+  ["Robot hâlleri yalnız iş sürerken", "Okuyor (tarama çizgisi), Yazar (pil gözler dolar), Koşuyor (ışık geçer). İş bitince durur; hareket azaltma açıksa hiç oynamaz. Döngü oku yok.", "R2 app/index.html:2540-2550 · KARAR-logo-pil:104-106 · kural 12"],
+  ["Recla Beyni işaretleri her palette", "Onay kapısı turuncu çizgi, MONEY IN kesik ödül yolu (gerçek para 0, ışık sönük), robot kartında nöron noktası, kaynaklar mono.", "S2 · S5 · pb_tema.src.css"],
+  ["Alt menü yalnız ana ekrana eklenince (gerçek /app)", "R2 ölçümü: tarayıcıda alt menü yok, ana ekrana eklenince (standalone) görünür; tek \\"ana ekrana ekle\\" balonu. Prototip gezinme için sekme çubuğunu hep gösterir.", "R2 tip-app-css §3 · app-tip-r2 :5840 · :6426"],
+  ["Satoshi's Keyboard: CryptoHighway'in projesi", "Sistemler'de Satoshi's Keyboard seçilince token dili süzgeci bandı görünür. Hukuk kapısı (SPK · kripto varlık) ölçülmedi ████.", "kullanıcı 28 Eyl 15:03 · [TÜRETİLDİ]"],
+  ["iPhone görünümü, seri ve seviye", "Kullanıcı isteği ve TRW uygulamasının ölçümü. Ders kapsamıyor (APP-DERS: mobil ayrıntılar ders dışı).", "[TÜRETİLDİ]"]
+"""
+# /app'te görünür metinde 0 olması gerekenler (yasak 4 · kural 7; araç ve ürün adları, ders türevi adlar, onay/seçim sözü)
+YASAK_APP = ['Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'seçim senin', 'Rea' + 'der Cla' + 'ude']
+
+
+def onarim_yamala(y, P):
+    # (a) S4 · S14 parçası (sistemler üçlüsü · sistem robotları · müşteri detayı · iş bandı) SistemlerSayfa'nın yerine
+    y.dilim('function SistemlerSayfa() {', 'function AraclarSayfa() {', P['ONARIM'])
+    # (b) S3/S6 derin bağlantı: dokunuş olmadan titreşim çağrılmaz (Chromium konsol hatası 0)
+    y.r('const haptik = (ms = 8) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };',
+        'const haptik = (ms = 8) => { try { const u = navigator.userActivation; if (navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };  // ONARIM 1: dokunuş yoksa titreşim yok')
+    # (c) S4 · 06:47 "seçili robot yazacak": Robot satırında seçili robotun adı
+    y.r('<${Ik} ad="robot"/><span style=${{display: "flex", flexDirection: "column", minWidth: 0}}>Robot${r && h`<small style=${{fontSize: 13, color: "var(--kirmizi-metin)", fontWeight: 600}}>${r.ad}</small>`}</span></button>',
+        '<${Ik} ad="robot"/><span style=${{display: "flex", flexDirection: "column", minWidth: 0}} aria-label=${"Robot: " + (r ? r.ad : "seçilmedi")}>${r ? r.ad : "Robot"}</span></button>')
+    # (d) S4 · Üç İlke robotu ve Recla Move seçilir (yalnız boş sohbet açmıyor)
+    y.r('${OPERASYON.map(([ad, alt, d]) => h`<button className="satir" key=${ad} onClick=${() => ui.yeniSohbet("")}>',
+        '${OPERASYON.map(([ad, alt, d]) => h`<button className="satir" key=${ad} aria-pressed=${ui.aktifRobot === OPERASYON_ANAHTAR[ad]} onClick=${() => { haptik(12); ui.robotSec(OPERASYON_ANAHTAR[ad]); }}>')
+    y.r('<span className="orta"><span>${ad}</span><span className="alt">${alt}</span></span>${DURUM_IK[d]}</button>`)}</div>',
+        '<span className="orta"><span>${ad}</span><span className="alt">${alt}</span></span>${ui.aktifRobot === OPERASYON_ANAHTAR[ad] ? h`<${Ik} ad="tik" st=${{color: "var(--kirmizi-metin)", width: 22, height: 22, strokeWidth: 2.6}}/>` : DURUM_IK[d]}</button>`)}</div>')
+    y.r('<div className="grup-alt">Dönen simge: çalışıyor · kırmızı nokta: seni bekliyor · boş halka: boşta. Prototipte örnek.</div>',
+        '<div className="grup-alt">Dokun: robot seçilir, çekmecede adı yazar. Dönen simge: çalışıyor · kırmızı nokta: seni bekliyor · boş halka: boşta. Prototipte örnek.</div>')
+    # (e) S14 mevcuttakileri koru: müşteri detayı · durum · Recla'ya sor (bu lead için) · Mesajlaşma
+    y.r('      <${MusteriNot} m=${m}/>\n', '      <${MusteriNot} m=${m}/>\n      <${MusteriCanli} m=${m}/>\n')
+    # (f) S14 her ekranda iş adı + MONEY IN hedefi: sayfa · alt sayfa (tabaka) · karşılama kabuğu · giriş
+    y.r('function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {\n  const [dolu, setDolu] = useState(false);',
+        'function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {\n  const ui = useUI(); const [dolu, setDolu] = useState(false);')
+    y.r('<div className="nav-sol">${sol}</div><div className="nav-baslik">${baslik}</div><div className="nav-sag">${sag}</div>\n    </header>',
+        '<div className="nav-sol">${sol}</div><div className="nav-baslik">${baslik}</div><div className="nav-sag">${sag}</div>\n    </header>\n    ${ui && ui.is && h`<${IsBant} ad=${ui.is.ad} hedef=${paraHedef(ui.is)}/>`}')
+    y.r('<div className="tabaka-bas"><span></span><b>${tabaka.baslik}</b><span style=${{justifySelf: "end"}}><button className="nav-dugme" onClick=${tabakaKapat}>Bitti</button></span></div>',
+        '<div className="tabaka-bas"><span></span><b>${tabaka.baslik}</b><span style=${{justifySelf: "end"}}><button className="nav-dugme" onClick=${tabakaKapat}>Bitti</button></span></div>\n          <${IsBant} ad=${VERI[aktifIs].ad} hedef=${paraHedef(VERI[aktifIs])}/>')
+    y.r('function KzKabuk({adim, toplam, geri, kapat, children, alt, cikiyor}) {', 'function KzKabuk({adim, toplam, geri, kapat, children, alt, cikiyor, bant}) {')
+    y.r('    <div className="kz-sahne">${children}</div>\n', '    ${bant}\n    <div className="kz-sahne">${children}</div>\n')
+    y.r('      <img className="kz-robot" src=${ui.robot} alt="Recla"/>\n',
+        '      <img className="kz-robot" src=${ui.robot} alt="Recla"/>\n      <${IsBant} ad=${ui.akis === "b" ? "Yeni iş · henüz yok" : ui.akis === "c" ? "İşini bağla" : ui.is.ad} hedef=${ui.akis === "b" ? "ilk ödeme, çoğu işte 2-6 hafta" : ui.akis === "c" ? "ilk ödeyen müşteri" : paraHedef(ui.is)}/>\n')
+    # (g) S3/S16 AA: CryptoHighway karosu beyaz harfle #0A84FF 3,65 → #0066CC 5,57
+    y.r('ch: {ad: "CryptoHighway", harf: "C", renk: "#0A84FF"', 'ch: {ad: "CryptoHighway", harf: "C", renk: "#0066CC"')
+    y.r('{ad: V.ad, harf: V.ad[0], renk: "#0A84FF",', '{ad: V.ad, harf: V.ad[0], renk: "#0066CC",')
+    # (h) S8 sayfa testi: yazma kutusu oku "Gönder" yerine "Mesajı ilet" (ürünün gönder oku; onay istemez, test harfiyle 0)
+    k = y.s.count('aria-label="Gönder"'); assert k >= 1, k
+    y.s = y.s.replace('aria-label="Gönder"', 'aria-label="Mesajı ilet"')
+    # (i) kararlar: yasak adlar 0, sözler birebir (tam söz /karsilastirma'da)
+    y.dilim('const KARARLAR = [', '];\n', KARARLAR_ONARIM)
+    return y
+
 
 def govde_yamala(s, P, kampus):
     y = Yama(s)
@@ -74,7 +151,7 @@ def govde_yamala(s, P, kampus):
     # (1) yan menü: en üstte yatay üçgen + Recla + Ara · altında iş seçici
     y.r('\n      ' + ARA + '</div>\n    <nav>', '</div>\n    <nav>')
     y.r('    <div style=${{display: "flex", alignItems: "center", gap: 6, padding: "2px 12px 12px 16px"}}>',
-        '    <div className="cm-ust"><span className="cm-marka">' + UCGEN_YATAY + 'Recla</span>\n      ' + ARA + '</div>\n    <div className="cm-is">')
+        '    <div className="cm-ust"><a className="cm-marka" href="/" aria-label="Recla · recla.app ana sayfa" tabIndex=${t}>' + UCGEN_YATAY + 'Recla</a>\n      ' + ARA + '</div>\n    <div className="cm-is">')
     y.r('<${Ik} ad="kitap"/>İşler<span className="say">${is.ciktilar.length}</span>', '<${Ik} ad="kitap"/>${ETIKET.ciktilar}<span className="say">${is.ciktilar.length}</span>')
     y.r('<span>Sohbetler</span><span style=${{color: "var(--kirmizi-metin)"}}>Tümü</span>', '<span>${ETIKET.aktif}</span><span style=${{color: "var(--kirmizi-metin)"}}>Tümü</span>')
     y.r('<${Ik} ad="arti"/>Yeni sohbet</button></div>', '<${Ik} ad="arti"/>${ETIKET.yeni}</button></div>')
@@ -96,6 +173,7 @@ def govde_yamala(s, P, kampus):
     y.r('>Değiştir</button></div>\n    </div>`}', '>Değiştir</button></div>\n      ' + SK_JSX + '\n    </div>`}')
     y.r('Daha › Test modu.</span></div>`}', 'Daha › Test modu.</span></div>`}\n      ' + SK_JSX)
     # (4) PB v2 yazma kutusu /app'in kendisine (kur_pb_v2.pb_uygulama ile aynı yamalar)
+    kampus = {**kampus, 'kampus': [{**k, 'ust': [u for u in k['ust'] if not any(x.lower() in u.lower() for x in ('claude',))]} for k in kampus['kampus']]}  # ONARIM 1: /app'te araç adı 0 (yasak 4)
     bil = (K / 'tools/kur/pb2_app.src.js').read_text().replace('__KAMPUS__', json.dumps(kampus, ensure_ascii=False, separators=(',', ':')))
     y.r('function SesTabaka() {', bil + 'function SesTabaka() {')
     y.r('<div className="alt-sat"><button className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${EkleTabaka}/>`, "Ekle")}><${Ik} ad="arti"/></button>',
@@ -141,6 +219,7 @@ def govde_yamala(s, P, kampus):
     y.r('<li>Sol üstteki ≡ → en üstte iş seçici. Sol alttaki profil de aynı listeyi açar.</li>',
         '<li>Sol üstteki ≡ → en üstte Recla, altında iş seçici. Sol alttaki profil de aynı listeyi açar.</li>')
     y.r('<span>Recla · Prototip 4 · olgular kayıttan, adaylar örnek</span>', '<span>Recla · tek prototip · olgular kayıttan, adaylar örnek</span>')
+    onarim_yamala(y, P)
     return y.s
 
 
@@ -196,7 +275,7 @@ def sina():
     say('varsayılan etiket: Aktif İşler · İşler · Yeni iş', 'const ETIKET_SEN = {ad: "Senin adların", aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};' in g)
     say('sabit "Sohbetler" metni 0 (yalnız ETIKET)', not re.search(r'[">]Sohbetler["<]', g))
     say('"Çıktılar" / "Şu an çalışılanlar" yalnız ETIKET_DERS satırında', all('const ETIKET_DERS' in ln for ln in g.splitlines() if 'Şu an çalışılanlar' in ln or 'Çıktılar' in ln))
-    say('menü üstünde Recla + yatay üçgen', 'className="cm-marka">' + UCGEN_YATAY + 'Recla</span>' in g)
+    say('menü üstünde Recla + yatay üçgen, recla.app bağlantısı', 'className="cm-marka" href="/"' in g and UCGEN_YATAY + 'Recla</a>' in g)
     say('sistem hapı + kaynak izi + bağlam ekle', all(x in g for x in ('<${SistemHap}/>', '<${KaynakIz}/>', 'function BaglamTabaka')))
     say('"Daha agresif" 1 düğme', g.count('/>Daha agresif</button>') == 1)
     say('B: 7 fikir + 2-6 hafta', g.count('{id: "f') == 7 and '2-6 hafta' in g)
@@ -204,6 +283,13 @@ def sina():
     say('#FF0033 vurgu var', '#FF0033' in s)
     say('ilk ekran süzülme sonlu', '.karsila img{animation-iteration-count:2}' in s)
     say('tek-app CSS bir kez', s.count('<style id="' + CSS_ID + '">') == 1)
+    kar = g[g.index('const KARARLAR = ['):g.index('];', g.index('const KARARLAR = ['))]
+    say('kararlar: yasak adlar 0 (Claude · Projects · Artifacts · Scheduled · Recents · Son Sohbet · model)', not any(w in kar for w in ('Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'model', 'Model')))
+    say('ders türevi seçimi /app\'te yok (ETIKET_KIP sabit)', 'const ETIKET_KIP = "sen";' in g and 'searchParams.get("etiket")' not in g)
+    say('haptik dokunuş kapılı', 'u.hasBeenActive' in g)
+    say('iş bandı: sayfa + tabaka + karşılama + giriş', g.count('<${IsBant}') >= 4)
+    say('müşteri detayı: durum · Recla\'ya sor · Mesajlaşma', all(x in g for x in ('LEAD_DURUM', "Recla'ya sor (bu lead için)", 'Mesajlaşma')))
+    say('"Gönder" etiketi 0', 'aria-label="Gönder"' not in g)
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')

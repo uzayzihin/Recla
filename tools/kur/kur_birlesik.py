@@ -37,13 +37,15 @@ def baslik(s):
 # Değerler: ppb (varsayılan) · p0..p4 · taban (palet yok = PB v2 site/P4 v2 /app aynen). ?palet= (boş) eski bağlantılarda taban demekti → taban.
 # rc-proto sürümlü ({v:2,…}): sürümsüz eski kayıt (ör. {palet:"p4"}) okunmaz, yoksa varsayılan PPB görünmezdi.
 # PPB cihaz temasını canlı izler (tema boşsa data-theme yazılmaz); P0-P4 kuralları data-theme ister (cihazdan bir kez okunur, eskisi gibi).
+# ONARIM 1: ?baslik=claude|tip (S3 ↔ S12 anahtarı, kural 6) · varsayılan claude · rc-proto'da saklanır.
 # /pb karşılaştırma kopyasıdır (kural 2): orada PPB basılmaz (PB kendi paletiyle kalır); P0-P4 eskisi gibi.
 def anahtar(app):
     js = ('(function(){try{var q=new URLSearchParams(location.search),L={},d=document.documentElement;'
           'try{L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};'
           'var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();'
           'if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";'
-          'if(q.has("palet")||q.has("tema")){try{localStorage.setItem("rc-proto",JSON.stringify({v:2,palet:p,tema:t}))}catch(e){}}'
+          'var bs=(q.has("baslik")?q.get("baslik"):L.baslik||"").toLowerCase();if(bs!=="tip")bs="claude";d.setAttribute("data-baslik",bs);'
+          'if(q.has("palet")||q.has("tema")||q.has("baslik")){try{localStorage.setItem("rc-proto",JSON.stringify({v:2,palet:p,tema:t,baslik:bs}))}catch(e){}}'
           'var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\\/pb(\\/|$)/.test(location.pathname);'
           'if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}'
           'else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}'
@@ -154,7 +156,7 @@ BEYIN_CSS = '''/* Recla Beyni (28 Eyl, kullanıcı: "landing page de kullanalım
 BEYIN_HTML = ('<section class="beyin-bolum" id="beyin" aria-label="Recla Beyni">'
   '<p class="beyin-ust"><span class="beyin-durum" data-b="durum" role="status" aria-live="polite"><span class="beyin-nokta" aria-hidden="true"></span>'
   '<span data-b="durum-yazi"><span data-i18n="kb1">veri okunuyor…</span></span></span>'
-  '<a href="/beyin"><span data-i18n="kb2">Robotların beyni: ışıklar gerçek kayıttan →</span></a></p>'
+  '<a href="/beyin"><span data-i18n="kb2">Recla Beyni: ışıklar gerçek kayıttan →</span></a></p>'
   '<div class="beyin-sahne"><canvas data-b="tuval" role="img" aria-label="Recla Beyni: robot kümeleri, onay kapısı ve ödül yolu"></canvas>'
   '<div class="beyin-alt"><span class="beyin-simdi" data-b="simdi" aria-live="polite"></span>'
   '<button class="beyin-dugme" data-b="oynat" type="button">▶</button></div></div>'
@@ -171,7 +173,7 @@ def beyin_landing():
     i = s.index('</style>'); s = s[:i] + BEYIN_CSS + s[i:]
     a = '</header><section class="hero hero-v6" id="hero">'
     assert s.count(a) == 1; s = s.replace(a, '</header>' + BEYIN_HTML + '<section class="hero hero-v6" id="hero">')
-    for dil, v in (('TR', ('veri okunuyor…', 'Robotların beyni: ışıklar gerçek kayıttan →')), ('EN', ('reading data…', "The robots' brain: lights come from real records →"))):
+    for dil, v in (('TR', ('veri okunuyor…', 'Recla Beyni: ışıklar gerçek kayıttan →')), ('EN', ('reading data…', "Recla Brain: lights come from real records →"))):
         a = dil + '={"k1": '
         assert s.count(a) == 1; s = s.replace(a, dil + '={"kb1": ' + json.dumps(v[0], ensure_ascii=False) + ', "kb2": ' + json.dumps(v[1], ensure_ascii=False) + ', "k1": ')
     p.write_text(s)

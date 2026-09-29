@@ -21,11 +21,11 @@ P = {
   'acik': dict(z='#F3F5F4', kart='#FFFFFF', cip='#E6EAE8', cip2='#DFE4E1', ink='#16191B', soluk='#50585C', ik='#25292C', iky='#F3F5F4', ikm='#25292C', v='#1F9D45', cta='#34C759', ctay='#0A1F10', iyi='#1F7A3A'),
   'koyu': dict(z='#16181A', kart='#202326', cip='#2A2E31', cip2='#30353A', ink='#EEF1EF', soluk='#A3ABA7', ik='#353B40', iky='#EEF1EF', ikm='#EEF1EF', v='#30D158', cta='#30D158', ctay='#06170B', iyi='#6FC48A')},
  'p2': {'ad': 'P2 · Akıllı Güven', 'not': 'gece mavisi + canlı turkuaz',
-  'acik': dict(z='#F4F7FB', kart='#FFFFFF', cip='#E7EDF5', cip2='#DFE7F1', ink='#0B1B34', soluk='#4A5A72', ik='#0B1B34', iky='#F4F7FB', ikm='#0B1B34', v='#0B929E', cta='#14B8C4', ctay='#0B1B34', iyi='#1F7A3A'),
-  'koyu': dict(z='#0A1426', kart='#11203A', cip='#172A48', cip2='#1C3150', ink='#EAF1FA', soluk='#9FB0C8', ik='#1F3A63', iky='#EAF1FA', ikm='#EAF1FA', v='#2DE0D0', cta='#2DE0D0', ctay='#0A1426', iyi='#6FC48A')},
+  'acik': dict(z='#F4F7FB', kart='#FFFFFF', cip='#E7EDF5', cip2='#DFE7F1', ink='#0B1B34', soluk='#4A5A72', ik='#1A1C20', iky='#F4F7FB', ikm='#0B1B34', v='#0B929E', cta='#14B8C4', ctay='#0B1B34', iyi='#1F7A3A'),
+  'koyu': dict(z='#0A1426', kart='#11203A', cip='#172A48', cip2='#1C3150', ink='#EAF1FA', soluk='#9FB0C8', ik='#2C3035', iky='#EAF1FA', ikm='#EAF1FA', v='#2DE0D0', cta='#2DE0D0', ctay='#0A1426', iyi='#6FC48A')},
  'p3': {'ad': 'P3 · Robotik Enerji', 'not': 'metalik gri + elektrik mavisi + altın sarısı (MONEY IN)',
-  'acik': dict(z='#EEF0F2', kart='#FFFFFF', cip='#E1E5EA', cip2='#D8DDE3', ink='#15181C', soluk='#4F5862', ik='#1F5BFF', iky='#FFFFFF', ikm='#1A4FE0', v='#AD7F00', cta='#F5B800', ctay='#15181C', iyi='#1F7A3A'),
-  'koyu': dict(z='#1A1D21', kart='#24282D', cip='#2E3339', cip2='#353B42', ink='#EDEFF2', soluk='#A5ADB7', ik='#2A62F0', iky='#FFFFFF', ikm='#8FB0FF', v='#FFC61A', cta='#FFC61A', ctay='#15181C', iyi='#6FC48A')},
+  'acik': dict(z='#EEF0F2', kart='#FFFFFF', cip='#E1E5EA', cip2='#D8DDE3', ink='#15181C', soluk='#4F5862', ik='#1F2226', iky='#FFFFFF', ikm='#1A4FE0', v='#AD7F00', cta='#F5B800', ctay='#15181C', iyi='#1F7A3A'),
+  'koyu': dict(z='#1A1D21', kart='#24282D', cip='#2E3339', cip2='#353B42', ink='#EDEFF2', soluk='#A5ADB7', ik='#33373C', iky='#FFFFFF', ikm='#8FB0FF', v='#FFC61A', cta='#FFC61A', ctay='#15181C', iyi='#6FC48A')},
  'p4': {'ad': 'P4 · #FF0033', 'not': 'kullanıcı: "#FF0033 rengimiz de buydu cani ver" · nokta #FF0033, CTA aynı ton koyulaştırılmış (beyaz yazı AA)',
   'acik': dict(z='#F7F6F4', kart='#FFFFFF', cip='#EEECEA', cip2='#E7E5E2', ink='#161618', soluk='#56565C', ik='#161618', iky='#F7F6F4', ikm='#161618', v='#FF0033', cta='#E0002E', ctay='#FFFFFF', iyi='#1F7A3A'),
   'koyu': dict(z='#111113', kart='#1C1C1E', cip='#2C2C2E', cip2='#333336', ink='#F5F5F7', soluk='#A1A1A8', ik='#3A3A3C', iky='#F5F5F7', ikm='#F5F5F7', v='#FF0033', cta='#E0002E', ctay='#FFFFFF', iyi='#6FC48A')},
@@ -63,8 +63,8 @@ def _site_jeton(pid, t, c):
     ppb = pid == 'ppb'
     j = [f'--zemin:{c["z"]}', f'--kart:{c["kart"]}', f'--cip:{c["cip"]}', f'--cip2:{c["cip2"]}', f'--murekkep:{c["ink"]}', f'--soluk:{c["soluk"]}',
          f'--cizgi:{c["cizgi"] if ppb else rgba(c["ink"], ".10" if t == "acik" else ".12")}', f'--vurgu:{c["v"]}', f'--vurgu-metin:{c["vm"] if ppb else c["ikm"]}',
-         f'--vurgu-acik:{c["cip"]}', f'--iyi:{c["iyi"]}', f'--pill:{c["ik"]}', f'--pill-yazi:{c["iky"]}', f'--cta:{c["cta"]}', f'--cta-yazi:{c["ctay"]}',
-         f'--pp-isaret:{c["v"]}', f'--pp-gonder:{c["cta"]}', f'--pp-ok:{c["ctay"]}',
+         f'--vurgu-acik:{c["cip"]}', f'--iyi:{c["iyi"]}', f'--pill:{c["ik"]}', f'--pill-yazi:{c["iky"]}', f'--cta:{c["ik"]}', f'--cta-yazi:{c["iky"]}',
+         f'--pp-isaret:{c["v"]}', f'--pp-gonder:{c["ik"]}', f'--pp-ok:{c["iky"]}',
          f'--pb2-bar:{c["bar"] if ppb else rgba(c["z"], ".86")}', f'--pb2-cekmece:{c["cek"] if ppb else c["cip"]}', f'--pb2-hap:{c["ik"]}', f'--pb2-hap-yazi:{c["iky"]}',
          f'--pb2-kutu-yaz:{c["kutu"] if ppb else c["kart"]}', f'--pb2-hap2:{c["hap2"] if ppb else c["cip2"]}', f'--pb2-kod:{c["kod"] if ppb else c["ink"]}',
          f'--pb2-kod-zemin:{c["cip"]}']
@@ -81,8 +81,9 @@ def site_css(pid, t, c):
     return (kok if t == 'acik' else kok + '[data-theme="dark"]') + '{' + _site_jeton(pid, t, c) + '}'
 
 # ana sayfa: --vurgu-metin/--vurgu-acik ikincile ve yüzeye döner → vurgu yalnız doğrudan var(--vurgu) kullanan küçük işaretlerde kalır
+# ONARIM 1 (S11): ana düğme her palette mürekkep hap (en eski tip, büyük vurgu dolgusu 0); palet yalnız rengi değiştirir, yanan yer kümesi aynı
 SITE_DISIPLIN = '''
-:root[data-pp] .pill.vurgu{background:var(--cta);color:var(--cta-yazi)}
+:root[data-pp] .pill.vurgu{background:var(--pill);color:var(--pill-yazi)}
 :root[data-pp] .kart.onerilen,:root[data-pp] .onay{outline-color:var(--pill)}
 :root[data-pp] .yol .rozet-one{background:var(--pill);color:var(--pill-yazi)}
 :root[data-pp] .sema .hat,:root[data-pp] .sema .dugum.robot{stroke:var(--soluk)}
@@ -197,7 +198,6 @@ def karisim(h, a, arka):  # yarı saydam mürekkebin zemin üstündeki görünen
     f, b = rgb(h), rgb(arka); return '#%02X%02X%02X' % tuple(round(a * x + (1 - a) * y) for x, y in zip(f, b))
 
 GEREKCE = {
-    ('p0', 'acik', 'CTA yazısı / CTA (10) · site'): 'P0 = bugünkü canlı recla.app birebir (karşılaştırma tabanı, değiştirilmez); PB v2 sitesinde ana CTA yazısız gönder yuvarlağı (ikon 3:1 → 4,22 geçer)',
     ('ppb', 'acik', 'pil (logo) / zemin'): 'yalnız logo ve pil göz (marka öğesi, WCAG 1.4.11 logo muafiyeti); metin ya da işaret olarak kullanılmaz',
     ('ppb', 'acik', 'iOS anahtarı açık / kart'): 'Claude iPhone birebir (#34C759, kullanıcı S3); durum topuzun konumuyla da okunur, renk tek taşıyıcı değil (WCAG 1.4.1)',
 }
@@ -209,10 +209,10 @@ def _ciftler_ppb(t, c):
          ('metin / çip2', c['ink'], c['cip2'], 4.5), ('metin / çekmece', c['ink'], c['cek'], 4.5),
          ('soluk / zemin', c['soluk'], c['z'], 4.5), ('soluk / kart', c['soluk'], c['kart'], 4.5), ('soluk / çip', c['soluk'], c['cip'], 4.5),
          ('soluk / çip2', c['soluk'], c['cip2'], 4.5), ('soluk / çekmece', c['soluk'], c['cek'], 4.5),
-         ('hap yazısı / hap', c['iky'], c['ik'], 4.5), ('kod / kod zemini', c['kod'], c['cip'], 4.5),
+         ('hap yazısı / hap', c['iky'], c['ik'], 4.5), ('CTA yazısı / CTA (ana düğme = mürekkep hap) · site', c['iky'], c['ik'], 4.5), ('kod / kod zemini', c['kod'], c['cip'], 4.5),
          ('vurgu metni / zemin', c['vm'], c['z'], 4.5), ('vurgu metni / kart', c['vm'], c['kart'], 4.5),
          ('işaret (başlık üçgeni) / zemin', c['v'], c['z'], 3.0), ('işaret / kart', c['v'], c['kart'], 3.0),
-         ('gönder oku / gönder yuvarlağı (ikon)', c['ctay'], c['cta'], 3.0), ('gönder yuvarlağı / yazma kutusu', c['cta'], c['kutu'], 3.0),
+         ('gönder oku / ana düğme (ikon)', c['iky'], c['ik'], 3.0),
          ('onay kapısı çizgisi / kart', c['kapi'], c['kart'], 3.0), ('canlı (iyi) metin / zemin', c['iyi'], c['z'], 4.5), ('canlı / kart', c['iyi'], c['kart'], 4.5),
          ('bekle / zemin', c['bekle'], c['z'], 4.5), ('kötü / zemin', c['kotu'], c['z'], 4.5),
          ('tuval noktası (1 nokta = 1 kayıt) / zemin', karisim('#0B0B0B' if t == 'acik' else '#F6F4EF', .44 if t == 'acik' else .36, c['z']), c['z'], 3.0),
@@ -242,8 +242,8 @@ def aa():
                     ('metin / zemin (60)', c['ink'], c['z'], 4.5), ('soluk metin / zemin', c['soluk'], c['z'], 4.5),
                     ('metin / kart (30)', c['ink'], c['kart'], 4.5), ('soluk metin / kart', c['soluk'], c['kart'], 4.5),
                     ('metin / çip (30)', c['ink'], c['cip'], 4.5), ('ikincil hap yazısı / ikincil (30)', c['iky'], c['ik'], 4.5),
-                    ('ikincil metin / zemin', c['ikm'], c['z'], 4.5), ('CTA yazısı / CTA (10) · site', c['ctay'], c['cta'], 4.5),
-                    ('nokta (10) / zemin · işaret', c['v'], c['z'], 3.0), ('gönder oku / gönder yuvarlağı (ikon)', c['ctay'], c['cta'], 3.0)]]
+                    ('ikincil metin / zemin', c['ikm'], c['z'], 4.5), ('CTA yazısı / CTA (ana düğme = mürekkep hap) · site', c['iky'], c['ik'], 4.5),
+                    ('nokta (10) / zemin · işaret', c['v'], c['z'], 3.0), ('gönder oku / ana düğme (ikon)', c['iky'], c['ik'], 3.0)]]
                 ap = c.get('app', {})
                 ciftler.append(('app', '/app CTA yazısı / CTA · rakamlı rozet', ap.get('ctay', c['ctay']), ap.get('cta', c['cta']), 4.5))
             for yuzey, ad, on, arka, esik in ciftler:

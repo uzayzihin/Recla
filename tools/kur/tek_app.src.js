@@ -2,10 +2,11 @@
 // ── TEK prototip · ADIM 3 (şef 1495f1d1 · 29 Eyl) · /app'in kendisi; /pb yalnız karşılaştırma (anayasa kural 2)
 // Anayasa: Bilinc/orkestra/plan-anlik/20260929-PROTOTIP-TALIMAT-ANALIZI/03-ANAYASA.md (S1-S16). Üretici: tools/kur/kur_tek_app.py
 // Menü adları kullanıcınınki birebir (28 Eyl 06:47 · 06:50): Recla · Sistemler · Robot (+ seçili robot) · İşler · Onay · Aktif İşler.
-// Ders türevi adlar yalnız ikinci seçenek: /app?etiket=ders (kural 7: türetme senin kararını ezmez).
+// Ders türevi adlar ikinci seçenek olarak YALNIZ karşılaştırma sayfasında durur (/karsilastirma › Kararlar; kural 7). ONARIM 1: /app hiçbir
+// ekranda senin adlarını değiştirmez (yasak 4: "Aktif İşler" → "Şu an çalışılanlar", "İşler" → "Çıktılar" gibi).
 const ETIKET_SEN = {ad: "Senin adların", aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};
 const ETIKET_DERS = {ad: "Ders türevi", aktif: "Şu an çalışılanlar", ciktilar: "Çıktılar", yeni: "Yeni sohbet"};
-const ETIKET_KIP = (() => { try { return new URLSearchParams(location.search).get("etiket") === "ders" ? "ders" : "sen"; } catch (e) { return "sen"; } })();
+const ETIKET_KIP = "sen";
 const ETIKET = ETIKET_KIP === "ders" ? ETIKET_DERS : ETIKET_SEN;
 // Satoshi's Keyboard = CryptoHighway'in projesi (kullanıcı 28 Eyl 15:03 "CryptoHighway": tek iş). Sistem › Satoshi's Keyboard seçiliyken bant.
 const SK_BANT = "Satoshi's Keyboard projesi · token dili süzgeci açık: getiri, kazanç ya da yatırım sözü içeren taslak Onay'a gelmez [TÜRETİLDİ · en az riskli]. Hukuk kapısı (SPK · kripto varlık) ölçülmedi: ████";
@@ -67,7 +68,7 @@ function KarsilamaB({bitir, kapat, cGec, adim0}) {
     h`<button className="dg birincil tam" disabled=${kur < 6} style=${kur < 6 ? {opacity: .45} : null} onClick=${bitti}><${Ik} ad="onay"/>Onay'a git · 3 taslak</button>`
   ];
   const KURULUM = f ? [`İş açıldı: ${f.ad}`, "Teklif cümlesi yazıldı", `İlk müşteri tipi: ${f.kime}`, `Robot atandı: ${ROBOTLAR[f.robot].ad}`, "Örnek adaylar çıkarıldı · 3'ü ilk sırada", "İlk 3 mesaj taslağı Onay'da"] : [];
-  return h`<${KzKabuk} adim=${adim} toplam=${4} geri=${adim > 0 && adim < 3 ? () => setAdim(a => a - 1) : null} kapat=${kapat} alt=${ALT[adim]} cikiyor=${cik}>
+  return h`<${KzKabuk} adim=${adim} toplam=${4} geri=${adim > 0 && adim < 3 ? () => setAdim(a => a - 1) : null} kapat=${kapat} alt=${ALT[adim]} cikiyor=${cik} bant=${h`<${IsBant} ad=${f ? f.kisaAd : "Yeni iş · henüz yok"} hedef=${f ? f.para : "ilk ödeme, çoğu işte 2-6 hafta"}/>`}>
     ${adim === 0 && h`<div className="kz-adim" key="0">
       <${Rh} src=${ui.robot} sinif="kz-robot" alt="Recla"/>
       <h1>Recla sana <em>müşteri bulur</em>, mesajı yazar. Sen onaylarsın.</h1>
@@ -163,7 +164,7 @@ function KarsilamaC({bitir, kapat, bGec, adim0}) {
     h`<button className="dg birincil tam" disabled=${yaz < 3} style=${yaz < 3 ? {opacity: .45} : null} onClick=${bitti}><${Ik} ad="onay"/>Onay'a koy ve başla</button>`
   ];
   const duzelt = (i, metin) => { const y = oz.map(r => [...r]); y[i][1] = metin; y[i][2] = "senin"; y[i][3] = "sen yazdın"; setOzet(y); };
-  return h`<${KzKabuk} adim=${adim} toplam=${4} geri=${adim > 0 ? () => setAdim(a => a - 1) : null} kapat=${kapat} alt=${ALT[adim]} cikiyor=${cik}>
+  return h`<${KzKabuk} adim=${adim} toplam=${4} geri=${adim > 0 ? () => setAdim(a => a - 1) : null} kapat=${kapat} alt=${ALT[adim]} cikiyor=${cik} bant=${h`<${IsBant} ad=${V.ad || "İşin"} hedef=${"ilk ödeyen müşteri"}/>`}>
     ${adim === 0 && h`<div className="kz-adim" key="0">
       <h1>İşini bağla, <em>gerisini ben okurum.</em></h1>
       <p className="alt">En az bir tane yeter. Şifre istemem; herkese açık sayfaları okurum.</p>
@@ -196,18 +197,13 @@ function KarsilamaC({bitir, kapat, bGec, adim0}) {
 }
 //@@ AKIS
 function AkisTabaka({akis, palet, sec}) {
-  const [a, setA] = useState(akis), [p, setP] = useState(palet), [e, setE] = useState(ETIKET_KIP);
-  const baslat = () => {
-    if (e === ETIKET_KIP) { sec(a, p); return; }
-    try { const u = new URL(location.href); if (e === "ders") u.searchParams.set("etiket", "ders"); else u.searchParams.delete("etiket"); u.hash = a + (p === "mevcut" ? "-mevcut" : ""); location.replace(u.toString()); } catch (er) { sec(a, p); }
-  };
+  const [a, setA] = useState(akis), [p, setP] = useState(palet);
+  const baslat = () => sec(a, p);
   return h`<div className="tabaka-ic">
     ${Object.entries(AKIS).map(([k, x]) => h`<button key=${k} className=${"akis-kart" + (a === k ? " secik" : "")} aria-pressed=${a === k} onClick=${() => { haptik(4); setA(k); }}><span className="harf">${x.harf}</span><span><b>${x.ad}</b><span>${x.alt}</span></span></button>`)}
     <div className="kz-etiket" style=${{marginBottom: 0}}>Renk</div>
     <${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${p} degis=${setP}/>
-    <div className="kz-etiket" style=${{marginBottom: 0}}>Menü adları</div>
-    <${Bolumlu} secenekler=${[["sen", ETIKET_SEN.ad], ["ders", ETIKET_DERS.ad]]} deger=${e} degis=${setE}/>
-    <div className="ornek">Varsayılan senin adların: ${ETIKET_SEN.aktif} · ${ETIKET_SEN.ciktilar}. Ders türevi ikinci seçenektir; seçince sayfa o adlarla açılır.</div>
+    <div className="ornek">Menü adları senin adların: ${ETIKET_SEN.aktif} · ${ETIKET_SEN.ciktilar}. İkinci seçenek karşılaştırma sayfasında.</div>
     <button className="dg birincil tam" onClick=${baslat}>Bu akışı başlat</button>
   </div>`;
 }
@@ -248,3 +244,65 @@ function AkisTabaka({akis, palet, sec}) {
     setIsler(l => [...l, id]); setKarsilama(null); isSec(id, true);
     setTimeout(() => { setSekme("onay"); bildir(`${V.ad} bağlandı · 3 taslak Onay'da`, {yesil: true}); }, 400);
   };
+//@@ ONARIM
+// ── TEK · ONARIM 1 (şef 1495f1d1 · 29 Eyl) · anayasa S4 · S6 · S14 ──
+// S14 (kullanıcı 28 Eyl 07:03 "projemle MONEY IN yapmak istiyorum"): her ekranda iş adı + MONEY IN hedefi (tek satır, iş değişince değişir)
+const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen müşteri"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen müşteri") + " · ödeyen " + (is.odeyen == null ? YOK : is.odeyen); };
+const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b><span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span></div>`;
+// S4 (06:47 "üç ilke robotuna giricem ya da Reader Move Robotuna giricem"): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
+const SISTEM_ROBOT = {
+  reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Şef · seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
+  ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "#E0002E", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN. Renk: kullanıcının 28 Eyl 06:29'da verdiği #FF0033 (beyaz yazı için #E0002E).", adimlar: []},
+  tip: {ad: "Tip prototipi robotu", kisa: "TP", renk: "#242423", motor: "tip-prototip", ozet: "Ana sayfa · /app", adimlar: []},
+  portfoy: {ad: "Portföy portal robotu", kisa: "PP", renk: "#242423", motor: "portal", ozet: "Seni bekliyor · portal kartı", adimlar: []},
+  denetci: {ad: "Bağımsız denetçi", kisa: "BD", renk: "#242423", motor: "denetci", ozet: "PR denetimi", adimlar: []}
+};
+Object.assign(ROBOTLAR, SISTEM_ROBOT);
+const OPERASYON_ANAHTAR = {"Recla Move": "reclamove", "Üç İlke robotu": "ucilke", "Tip prototipi robotu": "tip", "Portföy portal robotu": "portfoy", "Bağımsız denetçi": "denetci"};
+// S4 (06:35 "Systems / Robots / Tools · Strategic Marketing / AI Automation / Business Mastery") + 22:34 ("select system … Profit Systems gibi")
+function SistemlerSayfa() {
+  const ui = useUI(); const [sek, setSek] = useState("sistem");
+  const ANA = (KAMPUS.kampus || []).filter(k => (KAMPUS.ana || []).includes(k.klasor));
+  const robotAnahtar = {"strategic-marketing": "marketing", "ai-automation": "automation", "business-mastery": "business"};
+  return h`<${Sayfa} baslik="Sistemler" sol=${h`<${GeriDugme} etiket="Geri"/>`}>
+    <div className="icerik" style=${{gap: 16}}>
+      <${Bolumlu} secenekler=${[["sistem", "Sistemler"], ["robot", "Robotlar"], ["arac", "Araçlar"]]} deger=${sek} degis=${setSek}/>
+      ${sek === "sistem" && h`<div className="grup"><div className="grup-bas"><span>Recla sistemleri</span><span>${ANA.length}</span></div>
+        <div className="liste" style=${{"--girinti": "58px"}}>${ANA.map(k => h`<button className="satir" key=${k.klasor} onClick=${() => { haptik(); robotAnahtar[k.klasor] ? ui.robotAc(robotAnahtar[k.klasor]) : ui.tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"); }}>
+          <span className="ikon-kutu" style=${{background: "var(--ikincil, var(--etiket))", color: "var(--ikincil-yazi, var(--bg))"}}><${Ik} ad="sistem"/></span><span className="orta"><span>${k.ad}</span><span className="alt">${k.ders} ders · Masters/${k.klasor}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>
+        <div className="grup-alt">Kullanıcı 28 Eyl 22:34: select system. Liste Masters/ klasöründen ölçüldü (${KAMPUS.olcum}).</div></div>
+      <div className="grup"><div className="grup-bas"><span>${ui.is.ad} sistemleri</span><span>${ui.is.sistemler.length}</span></div>
+        <div className="liste">${ui.is.sistemler.map(s => h`<button className="satir" key=${s.id} aria-current=${ui.sistem === s.id ? "true" : undefined} onClick=${() => { haptik(); ui.sistemSec(s.id); }}>
+          <span className="ikon-kutu" style=${{background: ui.sistem === s.id ? "var(--kirmizi)" : "var(--gri)"}}><${Ik} ad="sistem"/></span>
+          <span className="orta"><span>${s.ad}</span><span className="alt">${s.ozet}</span></span>${ui.sistem === s.id && h`<${Ik} ad="tik" st=${{color: "var(--kirmizi-metin)", width: 22, height: 22, strokeWidth: 2.6}}/>`}</button>`)}</div></div>
+      <div className="liste"><button className="satir" onClick=${() => ui.tabakaAc(h`<${YeniSistemTabaka}/>`, "Yeni sistem")} style=${{color: "var(--kirmizi-metin)"}}><${Ik} ad="arti"/><span className="orta"><span>Yeni sistem kur</span></span></button></div>
+      <div className="ornek">Sistemler ${ui.is.ad} kaydından (${ui.is.kaynak || "kurulum"})</div>`}
+      ${sek === "robot" && h`<div className="grup"><div className="grup-bas"><span>Robotlar</span></div>
+        <div className="liste" style=${{"--girinti": "58px"}}>${[...ROBOT_SIRA, ...Object.keys(SISTEM_ROBOT)].map(k => { const x = ROBOTLAR[k]; return h`<button className="satir" key=${k} onClick=${() => { haptik(12); ui.robotSec(k); }}>
+          <span className="ikon-kutu" style=${{background: x.renk, fontSize: 13, fontWeight: 700}}>${x.kisa}</span><span className="orta"><span>${x.ad}</span><span className="alt">${x.adimlar.length ? x.adimlar.length + " adım · " + x.motor : x.ozet.split(".")[0]}</span></span>${ui.aktifRobot === k ? h`<${Ik} ad="tik" st=${{color: "var(--kirmizi-metin)", width: 22, height: 22, strokeWidth: 2.6}}/>` : DURUM_IK.bosta}</button>`; })}</div>
+        <div className="grup-alt">Dokun: robot seçilir, çekmecede "Robot" yerine adı yazar.</div></div>`}
+      ${sek === "arac" && h`<div className="grup"><div className="grup-bas"><span>Araçlar</span><span>${ARACLAR.length}</span></div>
+        <div className="liste" style=${{"--girinti": "58px"}}>${ARACLAR.map(([ik, ad, alt, b]) => h`<button className="satir" key=${ad} onClick=${() => ui.acSayfa({tur: "araclar"})}>
+          <span className="ikon-kutu" style=${{background: b ? "var(--yesil)" : "var(--gri)"}}><${Ik} ad=${ik}/></span><span className="orta"><span>${ad}</span><span className="alt">${alt}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div></div>`}
+    </div>
+  <//>`;
+}
+// S14 "mevcuttakileri de koru" (06:35): canlı /app müşteri detayının durum çipleri · "Recla'ya sor (bu lead için)" · Mesajlaşma (main app/index.html:7033-7080)
+const LEAD_DURUM = [["yeni", "Yeni"], ["kuyruk", "Kuyruk"], ["ulasildi", "Ulaşıldı"], ["cevap", "Cevap geldi"], ["gorusuyor", "Görüşüyor"], ["randevu", "Randevu"], ["kazanildi", "Kazanıldı"], ["kayip", "Kayıp"]];
+function MusteriCanli({m}) {
+  const ui = useUI(); const [dur, setDur] = useState(m.asama >= 3 ? "gorusuyor" : m.asama >= 2 ? "cevap" : m.asama >= 1 ? "ulasildi" : "yeni");
+  const one = dur === "cevap" ? ["reply", "Cevap önersin"] : dur === "gorusuyor" || dur === "randevu" ? ["close", "Kapama mesajı yaz"] : dur === "ulasildi" || dur === "kuyruk" ? ["followup", "Takip mesajı yaz"] : dur === "kazanildi" || dur === "kayip" ? ["post", "Sonuç analizi"] : ["email", "İlk mail yaz"];
+  const SOR = [one, ["research", "Araştır"], ["angle", "Satış açısı"], ["risk", "Risk"], ...(one[0] === "email" ? [] : [["email", "Mail"]])];
+  const IST = {reply: "cevap önerisi yaz", close: "kapama mesajı yaz", followup: "takip mesajı yaz", post: "sonucu analiz et", email: "ilk maili yaz", research: "araştır", angle: "en güçlü satış açısını bul", risk: "riskleri say"};
+  const msj = (db.mesaj[m.sohbet] || []).filter(x => x.metin).slice(-3);
+  return h`<${React.Fragment}>
+    <div className="grup"><div className="grup-bas"><span>Durum</span></div>
+      <div className="durum-cipler" role="radiogroup" aria-label="Durum">${LEAD_DURUM.map(([k, a]) => h`<button key=${k} role="radio" aria-checked=${dur === k} className=${"durum-cip" + (dur === k ? " secik" : "")} onClick=${() => { haptik(4); setDur(k); }}>${a}</button>`)}</div></div>
+    <div className="grup"><div className="grup-bas"><span>Recla'ya sor (bu lead için)</span></div>
+      <div className="durum-cipler">${SOR.map(([k, a], i) => h`<button key=${k} className=${"sor-cip" + (i === 0 ? " one" : "")} onClick=${() => { haptik(6); ui.yeniSohbet(`${m.ad} için ${IST[k]}.`); }}>${a}</button>`)}</div></div>
+    <div className="grup"><div className="grup-bas"><span>Mesajlaşma</span><span>${msj.length}</span></div>
+      ${msj.length ? h`<div className="liste">${msj.map((x, i) => h`<div className="satir" key=${i}><span className="orta"><span className="alt">${x.kim === "s" ? "Sen" : x.kim === "r" ? "Recla" : m.ad}</span><span style=${{whiteSpace: "normal"}}>${x.metin}</span></span></div>`)}</div>`
+        : h`<div className="bos" style=${{padding: "14px 16px"}}><b>Henüz mesajlaşma yok</b><span>Recla ilk mesajı yazar; sen onaylamadan gitmez.</span></div>`}
+      <button className="dg sade tam" style=${{marginTop: 8}} onClick=${() => ui.push({tur: "konusma", id: m.sohbet})}><${Ik} ad="mesaj"/>Mesajlaşmayı aç</button></div>
+  <//>`;
+}

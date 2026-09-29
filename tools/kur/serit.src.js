@@ -20,7 +20,7 @@
   tem = tem === "dark" ? "koyu" : tem === "light" ? "acik" : tem; if (tem !== "acik" && tem !== "koyu") tem = "";
 
   var css = [
-    "#rc-serit{position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;box-sizing:border-box;width:100%;min-height:40px;padding:4px 12px;background:#111113;color:#F5F5F7;font:500 12.5px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;border-bottom:1px solid #2C2C2E}",
+    "#rc-serit{position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;box-sizing:border-box;width:100%;min-height:48px;padding:2px 12px;background:#111113;color:#F5F5F7;font:500 12.5px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;border-bottom:1px solid #2C2C2E}",
     "#rc-serit *{box-sizing:border-box;font:inherit;letter-spacing:0}",
     "#rc-serit .rc-e{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     "#rc-serit .rc-e b{font-weight:700;background:#E0002E;color:#fff;border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:.04em}", // beyaz 11 px: #FF0033 3,96 → #E0002E 4,99
@@ -28,18 +28,21 @@
     "#rc-serit code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#fff}",
     "#rc-serit .rc-s{color:#A1A1A8}",
     "#rc-serit .rc-d{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}",
-    "#rc-serit button,#rc-serit select{min-height:32px;border-radius:8px;border:1px solid #3A3A3C;background:#1C1C1E;color:#F5F5F7;padding:0 10px;cursor:pointer}",
+    "#rc-serit button,#rc-serit select{min-height:44px;border-radius:10px;border:1px solid #3A3A3C;background:#1C1C1E;color:#F5F5F7;padding:0 10px;cursor:pointer}",
     "#rc-serit button{font-weight:600;background:#F5F5F7;color:#111113;border-color:#F5F5F7}",
     "#rc-serit select{padding:0 6px;max-width:112px}",
     // palet: seçili paletin vurgu noktası + seçici tek kutuda (telefonda da; yükseklik 32 px, şerit yüksekliği değişmez)
-    "#rc-serit .rc-pal{display:inline-flex;align-items:center;gap:0;min-height:32px;border-radius:8px;border:1px solid #3A3A3C;background:#1C1C1E;padding-left:8px}",
+    "#rc-serit .rc-pal{display:inline-flex;align-items:center;gap:0;min-height:44px;border-radius:10px;border:1px solid #3A3A3C;background:#1C1C1E;padding-left:8px}",
     "#rc-serit .rc-pal i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--rc-pal-renk,#C85A3A);box-shadow:0 0 0 1px rgba(245,245,247,.55)}",
-    "#rc-serit .rc-pal select{border:0;background:transparent;padding-left:5px;min-height:30px;height:30px}", // kutu 32 px (kenar dahil): şerit yüksekliği yer tutucuyla aynı
+    "#rc-serit .rc-pal select{border:0;background:transparent;padding-left:5px;min-height:42px;height:42px}", // ONARIM 1: kutu 44 px (kenar dahil, S3 dokunma hedefi); şerit yüksekliği yer tutucuyla aynı (49/80 px)
     "#rc-serit :focus-visible,#rc-harita :focus-visible{outline:2px solid #FF0033;outline-offset:2px}",
     "#rc-serit .rc-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
-    "@media (max-width:520px){#rc-serit .rc-uzun{display:none}#rc-serit{padding:4px 10px;gap:6px}#rc-serit select{max-width:74px}#rc-serit .rc-d{gap:4px}#rc-serit button,#rc-serit select{padding:0 6px}#rc-serit select{max-width:70px}#rc-serit .rc-pal{padding-left:6px}#rc-serit .rc-pal select{max-width:62px;padding-left:4px}}",
+    "@media (max-width:520px){#rc-serit .rc-e{gap:4px}#rc-serit .rc-e b,#rc-serit .rc-beyin{padding:2px 4px}#rc-serit{padding:2px 10px;gap:4px 6px}#rc-serit select{max-width:74px}#rc-serit .rc-d{gap:4px}#rc-serit button,#rc-serit select{padding:0 6px}#rc-serit select{max-width:70px}#rc-serit .rc-pal{padding-left:6px}#rc-serit .rc-pal select{max-width:62px;padding-left:4px}}",
     // Recla Beyni (fiş 20260928-1825): yükseklik genişlikten bağımsız iki değer (geniş 1 satır · dar 2 satır) → baş gözlemcisinin yer tutucusu (41/64 px) birebir tutar
     "@media (min-width:521px){#rc-serit{flex-wrap:nowrap}}", "@media (max-width:520px){#rc-serit .rc-e{flex:1 1 100%}}",
+    "#rc-kopya{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;box-sizing:border-box;width:100%;min-height:44px;padding:4px 12px;background:#F5F5F7;color:#161618;font:500 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;border-bottom:1px solid #D1D1D6}",
+    "#rc-kopya b{font-weight:700}#rc-kopya a{display:inline-flex;align-items:center;min-height:44px;color:#0B0B0B;font-weight:600;text-underline-offset:3px}",
+    "@media (prefers-color-scheme:dark){#rc-kopya{background:#1C1C1E;color:#F5F5F7;border-color:#3A3A3C}#rc-kopya a{color:#F5F5F7}}",
     "#rc-harita{position:fixed;inset:0;z-index:2147483600;overflow:auto;-webkit-overflow-scrolling:touch;background:#FFFFFF;color:#161618;font:15px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-align:left}",
     "#rc-harita[hidden]{display:none}",
     "#rc-harita *{box-sizing:border-box;letter-spacing:0}",
@@ -63,7 +66,7 @@
     "html.rc-app body{display:flex;flex-direction:column}html.rc-app #kok{flex:1 1 auto;min-height:0;height:auto}html.rc-app #rc-serit{position:relative}",
     "@media (min-width:640px) and (min-height:700px){html.rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px)))}}",
     // PB v2 · şerit düğmesi + Görünüm paneli (Claude iPhone ayar ekranının zemin/ölçek davranışı; marka öğesi yok)
-    "#rc-serit .rc-aa{min-width:36px;padding:0 8px;background:#1C1C1E;color:#F5F5F7;border-color:#3A3A3C;font-weight:700}",
+    "#rc-serit .rc-aa{min-width:44px;padding:0 8px;background:#1C1C1E;color:#F5F5F7;border-color:#3A3A3C;font-weight:700}",
     "#rc-serit .rc-pb{background:#F5F5F7}",
     "#rc-gorunum{--g-zemin:#F9F9F7;--g-kart:#FFFFFF;--g-ayrac:#E6E6E6;--g-yazi:#0B0B0B;--g-ikincil:#6E6D68;--g-ray:#E5E5E5;--g-kapali:#C5C5C7;--g-dugme:#FFFFFF;position:fixed;inset:0;z-index:2147483600;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.32);font:17px/1.3 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;letter-spacing:0;text-align:left}",
     "@media (prefers-color-scheme:dark){html:not([data-theme=light]) #rc-gorunum{--g-zemin:#151515;--g-kart:#20201F;--g-ayrac:#363635;--g-yazi:#F0EFEC;--g-ikincil:#97958D;--g-ray:#363635;--g-kapali:#5C5C5F;--g-dugme:#343434}}",
@@ -105,7 +108,7 @@
     liste.forEach(function (x) { var o = el("option", {value: x[0], text: x[1]}); if (x[0] === deger) o.selected = true; s.appendChild(o); });
     s.addEventListener("change", function () {
       var u = new URL(location.href); u.searchParams.set("palet", d.getElementById("rc-palet").value); u.searchParams.set("tema", d.getElementById("rc-tema").value);
-      try { localStorage.setItem("rc-proto", JSON.stringify({v: 2, palet: d.getElementById("rc-palet").value, tema: d.getElementById("rc-tema").value})); } catch (e) {}
+      try { localStorage.setItem("rc-proto", JSON.stringify({v: 2, palet: d.getElementById("rc-palet").value, tema: d.getElementById("rc-tema").value, baslik: kok.getAttribute("data-baslik") || "claude"})); } catch (e) {}
       location.replace(u.toString());
     });
     return s;
@@ -172,9 +175,19 @@
       + '<p class="rc-g-bolum">Zemin</p><div class="rc-g-kart" role="radiogroup" aria-label="Zemin">'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-z="duz"><span>Düz · robotlar zeminde<small>Sahne kutusu ve ızgara yok; robotlar sayfanın zemininde</small></span>' + TIK + '</button>'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-z="kareli"><span>Kareli sahne · bugünkü<small>Koyu sahne kutusu ve kareli ızgara (0494972)</small></span>' + TIK + '</button></div>'
+      // ONARIM 1 · S3 ↔ S12 (kural 6: çelişki anahtarla, soru yok): varsayılan Claude iPhone çubuğu; ikinci hâl /robots tipi
+      + (app ? '' : '<p class="rc-g-bolum">Başlık</p><div class="rc-g-kart" role="radiogroup" aria-label="Başlık">'
+      + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-b="claude"><span>Claude iPhone · ad ortada<small>S3 · varsayılan · menü solda, giriş sağda</small></span>' + TIK + '</button>'
+      + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-b="tip"><span>Tip · ad solda, menü sağda<small>S12 · /robots ve /yatirimci tipi · 1160 px</small></span>' + TIK + '</button></div>')
       + '<p class="rc-g-not">Tercih bu tarayıcıda saklanır. Prototip: yalnız görünüm değişir, metin aynı.</p></div>';
     var ol = p.querySelector("#rc-g-olcek"), wr = p.querySelector("#rc-g-wrap"), AD = ["küçük", "orta", "büyük"];
-    function goster() { var x = P ? P.hal() : h; ol.value = x.olcek; ol.setAttribute("aria-valuetext", AD[x.olcek]); wr.checked = x.wrap === "acik"; p.querySelectorAll("[data-z]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-z") === x.zemin)); }); if (zs) zs.value = x.zemin; }
+    function goster() { var x = P ? P.hal() : h; ol.value = x.olcek; ol.setAttribute("aria-valuetext", AD[x.olcek]); wr.checked = x.wrap === "acik"; p.querySelectorAll("[data-z]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-z") === x.zemin)); }); if (zs) zs.value = x.zemin;
+      var bs = kok.getAttribute("data-baslik") || "claude"; p.querySelectorAll("[data-b]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-b") === bs)); }); }
+    p.querySelectorAll("[data-b]").forEach(function (b) { b.addEventListener("click", function () {
+      var v = b.getAttribute("data-b"); kok.setAttribute("data-baslik", v);
+      try { var x = oku(); x.v = 2; x.palet = x.palet || pal; x.tema = x.tema == null ? tem : x.tema; x.baslik = v; localStorage.setItem("rc-proto", JSON.stringify(x)); } catch (e) {}
+      var u = new URL(location.href); if (u.searchParams.has("baslik")) { u.searchParams.delete("baslik"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+      goster(); }); });
     ol.addEventListener("input", function () { if (P) P.kur("olcek", ol.value); goster(); });
     wr.addEventListener("change", function () { if (P) P.kur("wrap", wr.checked ? "acik" : "kapali"); goster(); });
     p.querySelectorAll("[data-z]").forEach(function (b) { b.addEventListener("click", function () { if (P) P.kur("zemin", b.getAttribute("data-z")); goster(); }); });
@@ -204,12 +217,18 @@
     }
     var aa = el("button", {type: "button", "class": "rc-aa", "aria-haspopup": "dialog", "aria-controls": "rc-gorunum", "aria-label": "Görünüm: yazı boyutu, kaydırma, zemin", title: "Görünüm", text: "Aa"}), gp = null;
     var serit = el("div", {id: "rc-serit", role: "region", "aria-label": "Prototip şeridi"}, [
-      el("span", {"class": "rc-e"}, [el("b", {text: "PROTOTİP"}), el("a", {"class": "rc-beyin", href: "/beyin", title: "Recla Beyni: tasarım dili her sayfada", text: "RECLA BEYNİ"}), pb ? el("a", {"class": "rc-beyin rc-pb", href: "/pb/karsilastirma", title: "PB v2: Claude iPhone zemini ve yazısı · karşılaştırma", text: "PB v2"}) : null, el("span", {"class": "rc-uzun rc-s", text: "sürüm"}), el("code", {text: V.surum.sha}), el("span", {"class": "rc-s", text: "· " + V.surum.saat})]),
+      el("span", {"class": "rc-e"}, [el("b", {text: "PROTOTİP"}), el("a", {"class": "rc-beyin", href: "/beyin", title: "Recla Beyni: tasarım dili her sayfada", text: "RECLA BEYNİ"}), el("span", {"class": "rc-uzun rc-s", text: "sürüm"}), el("code", {text: V.surum.sha}), el("span", {"class": "rc-s", text: "· " + V.surum.saat})]),
       el("span", {"class": "rc-d"}, [dg, aa, sen || zs,
         paletKutu(secici("palet", "Palet", PALETLER, pal)),
         secici("tema", "Tema", [["", "Tema: cihaz"], ["acik", "Açık"], ["koyu", "Koyu"]], tem)])]);
     var yer = d.getElementById("rc-serit-yer"); // Recla Beyni baş gözlemcisinin yer tutucusu (ilk boyamadan önce): şerit onun yerine geçer, kayma 0
     if (yer) yer.parentNode.replaceChild(serit, yer); else d.body.insertBefore(serit, d.body.firstChild);
+    // ONARIM 1 · kural 2: /pb ve /pb/karsilastirma karşılaştırma kopyasıdır; künye + güncel /app bağlantısı (prototipin yerine geçmez)
+    if (pb) {
+      var kn = el("div", {id: "rc-kopya", role: "note"}, [el("b", {text: "Karşılaştırma kopyası"}), el("span", {text: "PB v2 · 28 Eyl 23:33 (0b87db8) · prototipin yerine geçmez"}),
+        el("a", {href: "/pb/karsilastirma", text: "PB v2 karşılaştırması"}), el("a", {href: "/app", text: "güncel /app →"})]);
+      serit.parentNode.insertBefore(kn, serit.nextSibling);
+    }
     var p = harita(); d.body.appendChild(p);
     gp = gorunum(zs); d.body.appendChild(gp); aa.addEventListener("click", function () { gp.ac(true); });
     var ara = p.querySelector("#rc-ara");
