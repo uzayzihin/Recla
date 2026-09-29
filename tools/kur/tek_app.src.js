@@ -453,3 +453,50 @@ function SunuDene({doldur}) {
   return h`<div className="kd-dene"><div className="grup-bas"><span>Şunu dene</span></div>
     <div className="cipler kd-cipler">${SUNU_DENE(ui.is).map(([ad, t]) => h`<button key=${ad} className="cip" onClick=${() => { haptik(4); doldur(t); }}>${ad}</button>`)}</div></div>`;
 }
+//@@ ESIT3
+// ── S14-2 deneme 3 (şef 99c107ce · 30 Eyl · kurtarma) · müşteri detayındaki öteki canlı işlevler P'ye (S14 "mevcuttakileri de koru", 28 Eyl 06:35) ──
+// Canlı = origin/main abf058b app/index.html renderLeadDetail (sha256 293a927e = https://recla.app/app). Ölçüm: tools/kur/tek_app_esit.mjs E4.skor · E4.harita ·
+// E4.ilkmesaj · E4.sil · E4.not (envanter kapısı E0.E4 her canlı düğmeyi ya bir adıma ya bir gerekçeye bağlar).
+// (a) skor ✎ (:7023 · :7227-7237): "score N ✎"; N = kayıttaki skor, yoksa 0 (canlı `lead.score ?? 0`, aynı kural). Dokununca "Skor (0-100):" sorulur,
+//     sayı değilse "Sayı değil.", değilse 0-100'e kırpılıp kaydedilir ve "Skor: N" bildirimi çıkar.
+// (b) Harita (:6948 · :7033): Google Haritalar araması, sorgu = ad + ilçe (canlının kuralı); yeni sekmede açılır.
+// (c) "Recla ilk mesajı atsın (onayla & gönder akışı)" (:7085 · :7358-7370): istem birebir, sohbete gider. Canlıda yalnız giden mesaj kaydı yokken çıkar;
+//     P'de giden mesaj kaydı hiç yok (elle mesaj kaydı P'de yok), bu yüzden her zaman görünür.
+// (d) "Bu lead'i sil" (:7087 · :7251-7263): onay sorusu birebir; evet → kayıttan çıkar, "<ad> silindi." bildirimi, müşteri listesine döner. Hayır → hiçbir şey.
+// (e) Not (:7102-7106 · :7374-7411): yer tutucu birebir; yazınca "● Kaydetmek için bekleniyor…", 2,5 sn sessizlikte ya da odaktan çıkınca sessiz kaydeder;
+//     "Notu kaydet" → "Kaydediliyor…" → "✓ Kaydedildi" + "Not kaydedildi." (2 sn sonra düğme eski adına döner). Kayıt işin kaydında (db.musteri, sayfa belleği).
+//     Kaydetme P'nin öteki kayıt işleri gibi kısa bekler (api: bekle): canlıda kayıt sürerken düğme kapalıdır.
+const skorOku = v => { const n = parseInt(String(v).replace(/[^\d]/g, ""), 10); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null; };
+const haritaAdres = m => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((m.ad || "") + (m.ilce ? " " + m.ilce : ""))}`;
+function LeadEylem({m}) {
+  const ui = useUI(), q = useQueryClient();
+  const ad = String(m.ad || "").replace(/"/g, "'");
+  const ilk = () => { haptik(6); ui.yeniSohbet(`"${ad}" lead'ine ilk açılış mesajını hazırla, onay kuyruğuna bırak.`); };
+  const sil = () => {
+    const n = m.ad || "bu lead";
+    if (!window.confirm(`"${n}" silinsin mi? Mesajlaşma geçmişi de kalkar, geri alınamaz.`)) return;
+    haptik(12); db.musteri = (db.musteri || []).filter(y => y.id !== m.id); ui.pop();
+    setTimeout(() => q.setQueryData(["musteri"], o => (o || []).filter(y => y.id !== m.id)), 360); ui.bildir(`${n} silindi.`, {yesil: true});
+  };
+  return h`<div className="lead-eylem">
+    <button className="dg sade tam" onClick=${ilk}><${Ik} ad="yaz"/><span>Recla ilk mesajı atsın (onayla & gönder akışı)</span></button>
+    <button className="dg sade tam lead-sil" onClick=${sil}><${Ik} ad="sil"/><span>Bu lead'i sil</span></button></div>`;
+}
+function LeadNot({m, kaydet}) {
+  const ui = useUI(); const [v, setV] = useState(m.notlar || ""); const [et, setEt] = useState("Notu kaydet"), [mesgul, setM] = useState(false);
+  const ilk = useRef((m.notlar || "").trim()), kirli = useRef(false), deger = useRef(m.notlar || ""), zam = useRef(0), don = useRef([]);
+  useEffect(() => () => { clearTimeout(zam.current); don.current.forEach(clearTimeout); }, []);
+  const kayit = async sessiz => {
+    const t = deger.current.trim();
+    if (t === ilk.current && !kirli.current) return;
+    setM(true); setEt("Kaydediliyor…"); await bekle(120);
+    kaydet({notlar: t || null}); setM(false); setEt("✓ Kaydedildi"); kirli.current = false;
+    if (!sessiz) ui.bildir("Not kaydedildi.", {yesil: true});
+    don.current.push(setTimeout(() => setEt("Notu kaydet"), 2000));  // canlı gibi: önceki geri dönüş sayacı silinmez (:7395)
+  };
+  const yaz = e => { setV(e.target.value); deger.current = e.target.value; kirli.current = true; setEt("● Kaydetmek için bekleniyor…"); clearTimeout(zam.current); zam.current = setTimeout(() => kayit(true), 2500); };
+  const cik = () => { clearTimeout(zam.current); if (kirli.current) kayit(true); };
+  return h`<div className="grup lead-not"><div className="grup-bas"><span>Not</span></div>
+    <textarea className="lead-not-yaz" rows="3" value=${v} onInput=${yaz} onBlur=${cik} placeholder="Bu lead için not: kim kimdir, ne dedi, ne zaman aranacak…" aria-label="Not"></textarea>
+    <button className="dg sade tam" disabled=${mesgul} onClick=${() => kayit(false)}>${et}</button></div>`;
+}

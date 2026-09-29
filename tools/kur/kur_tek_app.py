@@ -33,7 +33,7 @@ def parcalar():
     d = {}
     for m in re.finditer(r'^//@@ (\w+)\n(.*?)(?=^//@@ |\Z)', t, re.S | re.M):
         d[m.group(1)] = m.group(2)
-    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2'}, sorted(d)
+    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2', 'ESIT3'}, sorted(d)
     return d
 
 
@@ -301,7 +301,7 @@ def govde_yamala(s, P, kampus):
 # (aynı tıklama dizisi iki tarafta, 375 ve 1280). DERS_YAMA'dan sonra koşar: canlının metinleri birebir kalır.
 def esit_yamala(y, P):
     # veri + yardımcılar (canlı robotlar, remix yönergeleri, kurallar paneli)
-    y.r('const ROBOT_SIRA = ["marketing", "automation", "business"];\n', 'const ROBOT_SIRA = ["marketing", "automation", "business"];\n' + P['ESIT'] + P['ESIT2'])  # ESIT2: S14-2 deneme 2 (esit2_yamala)
+    y.r('const ROBOT_SIRA = ["marketing", "automation", "business"];\n', 'const ROBOT_SIRA = ["marketing", "automation", "business"];\n' + P['ESIT'] + P['ESIT2'] + P['ESIT3'])  # ESIT2: S14-2 deneme 2 (esit2_yamala) · ESIT3: deneme 3 (esit3_yamala)
     # (1) karşılama › Başlangıç adımları: canlının üç adımı, sırası ve işi (app/index.html:12382-12462)
     #     İlk müşteri adaylarını bul → "<icp> segmentinde 10 yeni lead ara" (icp yoksa "Yeni lead ara") gider · İlk taslağı hazırla ve onayla →
     #     "En sıcak 5 lead'e email taslağı çıkar, onaya bırak." gider · Gmail'i bağla → canlıda Google izin akışı, prototipte Araçlar (hesap yok)
@@ -334,6 +334,7 @@ def esit_yamala(y, P):
         '<h2>${m.ad}</h2><span className="lead-meta">${LEAD_ETIKET[d]} · ${m.tur} · ${m.ilce}${m.sicak ? " · sıcak aday" : ""}</span>'
         '${d === "kazanildi" && satis ? h`<span className="satis-satir">Satış: <b>${satis.toLocaleString("tr-TR")} TL</b> <button className="satis-duzenle" onClick=${tutarDuzenle}>düzenle</button></span>` : null}</div>')
     esit2_yamala(y)
+    esit3_yamala(y)
 
 
 # ── S14-2 deneme 2 (şef 99c107ce · 30 Eyl) · doğrulayıcının bulduğu ölçülmemiş ve gerekçesiz canlı işlevler ──
@@ -385,6 +386,26 @@ def esit2_yamala(y):
         '</div><div className="grup-alt">Prototip: hesap bilgisi gösterilmez.</div></div>\n'
         '      <div className="grup"><div className="grup-bas"><span>Kanallar</span></div><div className="liste">\n'
         '        <button className="satir" onClick=${() => ui.acSayfa({tur: "araclar"})}><span className="orta"><span>Mail</span><span className="alt">${aracBagli("Gmail") ? "Gmail bağlı" : "Gmail bağlı değil · Araçlar\'da bağla"}</span></span><${Ik} ad="ok" s="ok"/></button></div></div>\n')
+
+
+# ── S14-2 deneme 3 (şef 99c107ce · 30 Eyl · kurtarma) · müşteri detayındaki öteki canlı işlevler (S14 "mevcuttakileri de koru", 28 Eyl 06:35) ──
+# Kaynak: canlı renderLeadDetail (origin/main abf058b app/index.html :7020-7118 · :7227-7263 · :7358-7411). Deneme 1'in düzelticisi bunları "ölçülmedi" diye
+# bırakmıştı; tek_app_esit.mjs envanter kapısı (E0.E4) canlıdaki her düğmeyi ölçülen bir adıma ya da yazılı gerekçeye bağlar.
+# (a) başlık satırında "score N ✎" (skor düzenle) · (b) hızlı satırda Harita (4 sütun) · (c) Mesajlaşma altında "Recla ilk mesajı atsın" + "Bu lead'i sil"
+# (d) Not grubu (yer tutucu, kayıt ve bildirim canlıdaki gibi). Veri işin kaydında (db.musteri); P veritabanına bağlı değil.
+def esit3_yamala(y):
+    y.r('  const tutarDuzenle = () => {',
+        '  const skorDuzenle = () => { const v = window.prompt("Skor (0-100):", m.skor != null ? String(m.skor) : ""); if (v === null) return; const n = skorOku(v); if (n == null) { ui.bildir("Sayı değil."); return; } kaydet({skor: n}); ui.bildir(`Skor: ${n}`, {yesil: true}); };\n'
+        '  const tutarDuzenle = () => {')
+    y.r('${m.ilce}${m.sicak ? " · sıcak aday" : ""}</span>${d === "kazanildi" && satis',
+        '${m.ilce}${m.sicak ? " · sıcak aday" : ""} · <button className="skor-duzenle" title="Skoru düzenle" onClick=${skorDuzenle}>score ${m.skor != null ? m.skor : 0} ✎</button></span>${d === "kazanildi" && satis')
+    y.r('      <${MusteriCanli} m=${m} dur=${d} setDur=${setDur} setSatis=${setSatis}/>\n      <div className="hizli">\n',
+        '      <${MusteriCanli} m=${m} dur=${d} setDur=${setDur} setSatis=${setSatis} kaydet=${kaydet}/>\n      <div className="hizli dort">\n')
+    y.r('<${Ik} ad="takvim"/>Randevu</button>\n',
+        '<${Ik} ad="takvim"/>Randevu</button>\n        <a href=${haritaAdres(m)} target="_blank" rel="noopener"><${Ik} ad="harita"/>Harita</a>\n')
+    y.r('function MusteriCanli({m, dur, setDur, setSatis}) {', 'function MusteriCanli({m, dur, setDur, setSatis, kaydet}) {')
+    y.r('<${Ik} ad="mesaj"/>Mesajlaşmayı aç</button></div>\n  <//>`;',
+        '<${Ik} ad="mesaj"/>Mesajlaşmayı aç</button>\n      <${LeadEylem} m=${m}/></div>\n    <${LeadNot} key=${m.id} m=${m} kaydet=${kaydet}/>\n  <//>`;')
 
 
 def kur(kampus):
@@ -501,6 +522,8 @@ def sina():
     say('S14-2 karşılama sırası: test bandı → Başlangıç → Durum → Şunu dene, MONEY IN kartından önce', 0 < g.index('<div className="icerik kd-ust">') < g.index('<div className="baslangic">') < g.index('<${KarsilaDurum}/>') < g.index('<${SunuDene} doldur=${doldur}/>') < g.index('<${ParaKart}/>'))
     say('S14-2 Şunu dene 4 çip + hedef kitle kısa adı (split ·)', g.count('["Bekleyenleri göster", ') == 1 and 'split("·")[0].trim()' in g and 'icpKisa(is) ? `${icpKisa(is)} segmentinde 10 yeni lead ara`' in g)
     say('S14-2 müşteri durumu kayıtta (sayfa durumu 0), listede durum', 'const [durS, setDur]' not in g and 'const d = m.durum || ilkDurum(m)' in g and '${LEAD_ETIKET[m.durum || ilkDurum(m)]} · ${m.tur}' in g)
+    # S14-2 deneme 3: müşteri detayındaki öteki canlı işlevler (ölçüm: tek_app_esit.mjs E4.skor · E4.harita · E4.ilkmesaj · E4.sil · E4.not · E0 envanter)
+    say('S14-2 müşteri: skor ✎ · Harita · ilk mesaj · sil · Not canlı metinleriyle', all(x in g for x in ('window.prompt("Skor (0-100):"', 'score ${m.skor != null ? m.skor : 0} ✎', 'href=${haritaAdres(m)}', 'lead\'ine ilk açılış mesajını hazırla, onay kuyruğuna bırak.', 'silinsin mi? Mesajlaşma geçmişi de kalkar, geri alınamaz.', 'Bu lead için not: kim kimdir, ne dedi, ne zaman aranacak…', '"Not kaydedildi."')))
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')
