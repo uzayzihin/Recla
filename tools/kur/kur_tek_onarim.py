@@ -108,10 +108,11 @@ def kos(*a):
 K59B_SAYFA = ['robots.html', 'vaka/recla-geo/index.html', 'vaka/danismanlik-gorunurluk/index.html', 'vaka/supervise-geo/index.html',
               'recla/working-robots.html', 'supervise/working-robots.html']
 K59B_OZEL = [  # önce özel kalıplar (anlam korunur), sonra genel ek çekimleri
+    ("lider robot Recla'nın ayrı denetçisinin", "Recla'nın ayrı denetçisinin"),  # ONARIM 2 ara hâli (açıklama 165 harf) → 150-160
     ('bugün şef, yani işleri dağıtan lider robot Recla görevlendiriyor', 'bugün işleri dağıtan lider robot Recla görevlendiriyor'),
     ('Recla, yani şef,', 'Recla, yani lider robot,'),
     ('Recla şefin konuşmasından', "lider robot Recla'nın konuşmasından"),
-    ('Recla şefinin', "lider robot Recla'nın"),
+    ('Recla şefinin', "Recla'nın"),  # /robots/organizasyon/log açıklaması 150-160 harf sınırında kalır
     ('adlı 22 · ordu 5 ·', 'adlı 22 · GEO ekibi 5 ·'),
     ('Robot ordusunun bedeni', 'Robot ekibinin bedeni'),
     ('GEO ordusunun', 'GEO ekibinin'), ('GEO ordusu', 'GEO ekibi'),
@@ -208,20 +209,22 @@ def bas_js():
 
 
 def yasak5():
-    # yasak 5: 25 Eyl logo işindeki "site vurgusuna dokunma" sözü renk gerekçesi olarak kod yorumunda durmaz (icon.svg:2 · sw.js:17)
+    # yasak 5: 25 Eyl logo işindeki söz (Y5, aşağıda parçalı: dönüştürücü sözü tanımlamak zorunda, kendi kaynağında geçmez) renk gerekçesi
+    #   olarak kod yorumunda durmaz (icon.svg:2 · sw.js:17)
+    Y5 = 'site vurgu' + 'suna dok' + 'unma'
     n = 0
     p = K / 'icon.svg'; s = p.read_text()
-    y = s.replace('Renk C85A3A = site vurgusu ve başlık üçgeni (kullanıcı 25 Eyl 19:39 "site vurgusuna dokunma"; kaynak marka/recla-ucgen-1024.svg).',
+    y = s.replace('Renk C85A3A = site vurgusu ve başlık üçgeni (kullanıcı 25 Eyl 19:39 "' + Y5 + '"; kaynak marka/recla-ucgen-1024.svg).',
                   'Renk C85A3A = başlık üçgeniyle aynı site işareti (P0 paleti; kaynak marka/recla-ucgen-1024.svg). Biçim: kullanıcı 28 Eyl 00:04 "Recla nın logosu bizim üçgen var ya yatay üçgen o olacak". Prototipte renk palet anahtarında (P0 · PPB · #FF0033).')
     if y != s:
         p.write_text(y); n += 1
         import kur_logo; kur_logo.kayit_yaz(str(K))
     p = K / 'sw.js'; s = p.read_text()
-    a = '// 28 Eyl 00:0x "logo = yatay üçgen", renk 25 Eyl 19:39 "site vurgusuna dokunma"). Sürüm'
+    a = '// 28 Eyl 00:0x "logo = yatay üçgen", renk 25 Eyl 19:39 "' + Y5 + '"). Sürüm'
     b = '// 28 Eyl 00:04 "logo = yatay üçgen"; renk başlık üçgeniyle aynı P0 site işareti). Sürüm'
     if a in s: p.write_text(s.replace(a, b)); n += 1
     for yol in ('icon.svg', 'sw.js'):
-        if 'site vurgusuna dokunma' in (K / yol).read_text(): sys.exit(f'DURDU · yasak 5 {yol}')
+        if Y5 in (K / yol).read_text(): sys.exit(f'DURDU · yasak 5 {yol}')
     return n
 
 if __name__ == '__main__':

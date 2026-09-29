@@ -207,9 +207,9 @@ def kadro(m, v, k, kim):
     b_kosu = s["asistan_kosu"] - r_kosu - i_kosu            # başsız robot koşularının açtığı asistan robotlar (robotun kendisi ya da kayıtta yok)
     p = ['<section class="bolum" id="kadro"><h2 class="gozetim">' + m.s("Kadro: kim çalışıyor, kaç kez çalıştı", "The crew: who works and how often") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d robot (tepede %d · adlı %d · ordu %d · görev adıyla %d · numaralı %d; hem tepede hem adlı robotlarda duran robot bir kez sayılır%s) · %d asistan robot rolünde %d koşu (Recla'nın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d araç. Kadro tepeden aşağı dizili; en üstteki dört kartın sırası değişmez. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanımı ya da görev adı kayıtlı işçidir; koşu, onun bir çalışmasıdır."
+            "%d robot (tepede %d · adlı %d · GEO ekibi %d · görev adıyla %d · numaralı %d; hem tepede hem adlı robotlarda duran robot bir kez sayılır%s) · %d asistan robot rolünde %d koşu (Recla'nın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d araç. Kadro tepeden aşağı dizili; en üstteki dört kartın sırası değişmez. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanımı ya da görev adı kayıtlı işçidir; koşu, onun bir çalışmasıdır."
             % (s["robot"], s["tepe_robot"], s["adli_robot"], s["ordu_robot"], s["gorev_robot"], s["numarali_robot"], kur_tr, s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_tam"]),
-            "%d robots (%d at the top · %d named · %d in the army · %d named by their task · %d numbered; a robot that stands both at the top and among the named robots is counted once%s) · %d runs in %d assistant robot roles (Recla's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a worker with a recorded definition or task name; a run is one of its jobs."
+            "%d robots (%d at the top · %d named · %d in the GEO team · %d named by their task · %d numbered; a robot that stands both at the top and among the named robots is counted once%s) · %d runs in %d assistant robot roles (Recla's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a worker with a recorded definition or task name; a run is one of its jobs."
             % (s["robot"], s["tepe_robot"], s["adli_robot"], s["ordu_robot"], s["gorev_robot"], s["numarali_robot"], kur_en, s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_tam"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
          '<p class="aciklama">' + m.s(
             "Ölçüm: %s. Robotların tanım dosyaları, kayıt klasörleri, oturum dökümleri ve ajan kayıtları diskten sayıldı; ajanın açıklaması, görev metni, kişi ve müşteri adı buraya basılmaz, yalnız rolü ve sayısı. Kurulmamış olan 0 diye değil “kurulmadı” diye yazar. ████ işareti iki yerde durur: kayıtta henüz olmayan bir bilginin yeri (tahminle doldurulmaz) ya da kayıtta olup yayına çıkmayan bir parça (yol, sır, iç dosya adı, müşteri adı)."
@@ -238,7 +238,7 @@ def kadro(m, v, k, kim):
     p.append('<div class="rol" data-tepe="2"><h3>' + m.s(TEPE_RECLA, "Recla · lead robot") + "</h3><p>" +
              m.s(*E.ROBOT_METIN["reader-claude"][2:]) + "</p>" + _iz(k, kim, sef["iz"] if sef else []) +
              '<p class="sayac">' + m.s(
-                "%d şef oturumu (%s tarihinden beri) · %d iş akışı · asistan robotları: %d rol, %d koşu · son hareket %s"
+                "%d lider robot oturumu (%s tarihinden beri) · %d iş akışı · asistan robotları: %d rol, %d koşu · son hareket %s"
                 % (rr["sef_oturumu"], gun(rr["ilk"]), rr["is_akisi"], r_rol, r_kosu, tarih(rr["son"])),
                 "%s (since %s) · %s · assistant robots: %s, %s · last activity %s"
                 % (_say_en(rr["sef_oturumu"], "lead robot sessions"), gun(rr["ilk"], True), _say_en(rr["is_akisi"], "workflows"),
@@ -385,7 +385,7 @@ def sistemler(m, v, k, kim):
             kur = sum(1 for x in xs if x["durum"] == "kurulu")
             onay = sum(1 for x in xs if x["durum"] == "onay")
             p.append('<div class="rol"><h3>' + m.s(*E.SISTEM_GRUP[g]) + '</h3><p class="sayac">' + m.s(
-                "%d hizmet dosyası. Kurulu hizmet olarak sayılan: %d; bunlar aşağıdaki hizmet bölümlerinde satır satır duruyor. Dosyası yazılmış, kurulu hizmet sayısına girmesi şef onayı bekleyen: %d."
+                "%d hizmet dosyası. Kurulu hizmet olarak sayılan: %d; bunlar aşağıdaki hizmet bölümlerinde satır satır duruyor. Dosyası yazılmış, kurulu hizmet sayısına girmesi lider robot onayı bekleyen: %d."
                 % (len(xs), kur, onay),
                 "%d service files. Counted as installed services: %d; they are listed row by row in the service sections below. Written but awaiting the lead robot's approval before they count as installed services: %d."
                 % (len(xs), kur, onay)) + "</p></div>")
@@ -501,7 +501,7 @@ def numarali(m, v, k, kim):
 # ——— TAM SAYIM (26 Eyl, S10): The Run Keyboard beş madde · robotlar ad ad · sistemler sınıf sınıf · araçlar ad ad · ek kategoriler ————
 # Sayfada elle yazılmış sayı yok: her sayı envanter-son.json'dan; satır sayısı JSON'daki listenin boyuna eşit (test/robots-envanter).
 TEPE_SOZ_GIZLI = E.TEPE_SOZ.replace("an empire", "an " + E.GIZLI)     # büyük söz ölçülmüş müşteri sonucu gelene dek gizli (madde 5)
-SAHIP_ETIKET = {"reader": ("Recla'nın asistan robotları · şef oturumlarından", "Recla's assistant robots · from lead robot sessions"),
+SAHIP_ETIKET = {"reader": ("Recla'nın asistan robotları · lider robot oturumlarından", "Recla's assistant robots · from lead robot sessions"),
                 "isci": ("Recla'nın işçi oturumlarının asistan robotları", "Assistant robots of Recla's worker sessions"),
                 "bilinmiyor": ("Sahibi kayıtta olmayan", "Owner not in the record"), "robot_bilinmiyor": ("Sahibi kayıtta olmayan başsız koşular", "Headless runs with no owner in the record")}
 KAYNAK_ETIKET = {"alt_ajan": ("alt ajan", "subagent"), "is_akisi": ("iş akışı", "workflow"), "robot_sh": ("başsız koşu", "headless run")}
@@ -602,7 +602,7 @@ def run_keyboard(m, v, k, kim):
     wh_en = "████ (not read in this measurement)" if t.get("webhook") is None else str(t.get("webhook"))
     soz = ("The Reader'ın sözü: “%s”." % E.RK_SOZ, "In The Reader's words: “%s”." % E.RK_SOZ) if rk.get("tanim") else ("", "")
     return ('<p class="sayac">' + m.s("The Run Keyboard, beş madde:", "The Run Keyboard, five points:") + "</p><ol class=\"rk\">"
-            "<li>" + m.s("Tetik etiketi (son 7 gün): kullanıcı isteği %d · şef fişi %d · zamanlayıcı %d · webhook %s. İsteğin metni basılmaz, yalnız türü ve sayısı."
+            "<li>" + m.s("Tetik etiketi (son 7 gün): kullanıcı isteği %d · lider robot fişi %d · zamanlayıcı %d · webhook %s. İsteğin metni basılmaz, yalnız türü ve sayısı."
                          % (t.get("kullanici", 0), t.get("sef_fisi", 0), t.get("zamanlayici", 0), wh_tr),
                          "Trigger label (last 7 days): user request %d · lead robot brief %d · schedule %d · webhook %s. The request text is not printed, only its type and count."
                          % (t.get("kullanici", 0), t.get("sef_fisi", 0), t.get("zamanlayici", 0), wh_en)) + "</li>"
@@ -698,11 +698,11 @@ def robot_listesi(m, v, k, kim, bag=None):
         return ("Başsız koşu görevleri · %s" % ad[0], "Headless run tasks · %s" % ad[1])
     sira = sorted(obek, key=lambda z: (oncelik.get(z, 2), -len(obek[z]), z))
     if bag:
-        ozet = ['<tr data-o><td>%s</td><td>%d</td></tr>' % (m.s("GEO ordusu", "The GEO army"), len(ordu))]
+        ozet = ['<tr data-o><td>%s</td><td>%d</td></tr>' % (m.s("GEO ekibi", "The GEO robot team"), len(ordu))]
         ozet += ['<tr data-o><td>%s</td><td>%d</td></tr>' % (m.s(*_etiket(sh)), len(obek[sh])) for sh in sira]
         p.append(_tablo(m, [("Öbek", "Group"), ("Robot", "Robots")], ozet) +
-                 _liste_bag(m, bag, "Tam sayım, ad ad: görev adıyla robotların ve GEO ordusunun adı, koşusu ve tarihi ayrı sayfada",
-                            "Full count, by name: the name, runs and dates of every task-named robot and of the GEO army are on a separate page"))
+                 _liste_bag(m, bag, "Tam sayım, ad ad: görev adıyla robotların ve GEO ekibinin adı, koşusu ve tarihi ayrı sayfada",
+                            "Full count, by name: the name, runs and dates of every task-named robot and of the GEO robot team are on a separate page"))
         _okunamayan(m, ok, p)
         p.append("</section>")
         return "".join(p)
@@ -714,10 +714,10 @@ def robot_listesi(m, v, k, kim, bag=None):
         tr, en = re.sub(r"Robotu$", "robotu", tr), re.sub(r"Robot$", "robot", en)
         durum = ("%d koşu" % x["kosu"], _say_en(x["kosu"], "runs")) if x["kosu"] else ("planlı · 0 koşu", "planned · 0 runs")
         satir.append('<tr data-r="ordu"><td>%s <small>%s</small></td><td>%d</td><td>%s</td></tr>' % (m.s(_e(tr), _e(en)), m.s(*durum), x["kosu"], _aralik(x)))
-    p.append('<details class="tik"><summary>' + m.s("GEO ordusu", "The GEO army") + '<span class="rozet">' +
+    p.append('<details class="tik"><summary>' + m.s("GEO ekibi", "The GEO robot team") + '<span class="rozet">' +
              m.s("%d robot" % len(ordu), _say_en(len(ordu), "robots")) + "</span></summary><div class=\"ic\">" +
-             '<p class="aciklama">' + m.s("Komutan ölçer, kurar, sokar ve yeniden ölçer. Koşusu olmayan robot “planlı · 0 koşu” yazar; uydurma koşu yok.",
-                                        "The commander measures, builds, places and measures again. A robot with no run says “planned · 0 runs”; no invented runs.") + "</p>" +
+             '<p class="aciklama">' + m.s("Lider robot ölçer, kurar, sokar ve yeniden ölçer. Koşusu olmayan robot “planlı · 0 koşu” yazar; uydurma koşu yok.",
+                                        "The lead robot measures, builds, places and measures again. A robot with no run says “planned · 0 runs”; no invented runs.") + "</p>" +
              _tablo(m, bas, satir) + "</div></details>")
     # Süzgeç iki ayrı görevi aynı görünen ada indirirse (ör. talimat kuyruğu atılınca) "sıra/toplam" eklenir: aynı görünen ayrı görevleri
     # ayırma kuralı envanterdekiyle aynı (adın sonundaki · i/n). Satır ve sayı değişmez.
@@ -763,7 +763,7 @@ def sistem_siniflari(m, v, k, kim):
     ozet_en = " · ".join("%s %d" % (E.SISTEM_SINIF_METIN[x["sinif"]][1].lower(), len(x["satir"])) for x in st)
     p = ['<p class="duz">' + m.s("%d sistem, %d sınıf: %s. Her satır diskten ya da kayıttan sayıldı; akışların açık/kapalı durumu canlı listeden." % (say, len(st), ozet_tr),
                                 "%d systems in %d classes: %s. Every row was counted from disk or records; whether a flow is on or off comes from the live list." % (say, len(st), ozet_en)) + " " + _iz(k, kim, ["a0GjG6td", "XJUqWH34"]) + "</p>"
-         '<p class="aciklama">' + m.s("● açık ya da yüklü · ○ kapalı · ◐ kurulu, sayıya girmesi şef onayı bekliyor. Otomasyon akışlarının adı canlı listenin satırında %d harfte kesili gelir (“…”); aynı görünen akışlar “sıra/toplam” ile ayrılır, her satır listede ayrı bir akıştır. Adda ████, kayıtta olup yayına çıkmayan bir parçadır (kaynağın özel adı, iç dosya adı ya da kimlik); satır yine sayılır." % E.N8N_AD_KESIM,
+         '<p class="aciklama">' + m.s("● açık ya da yüklü · ○ kapalı · ◐ kurulu, sayıya girmesi lider robot onayı bekliyor. Otomasyon akışlarının adı canlı listenin satırında %d harfte kesili gelir (“…”); aynı görünen akışlar “sıra/toplam” ile ayrılır, her satır listede ayrı bir akıştır. Adda ████, kayıtta olup yayına çıkmayan bir parçadır (kaynağın özel adı, iç dosya adı ya da kimlik); satır yine sayılır." % E.N8N_AD_KESIM,
                                      "● on or loaded · ○ off · ◐ installed, awaiting the lead robot's approval to count. Flow names arrive cut at %d characters in the live list row (“…”); flows that look the same are told apart by “number/total”, and every row is a separate flow in the list. ████ in a name is a part that is in the record but not published (a source's own name, an internal file name or an ID); the row still counts." % E.N8N_AD_KESIM) + "</p>"]
     for x in st:
         satir = ['<tr><td>%s</td><td>%s</td></tr>' % (_e(y["ad"]), DURUM_ISARET.get(y.get("durum"), "")) for y in x["satir"]]

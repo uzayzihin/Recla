@@ -71,9 +71,11 @@ function denetle(s, v, a = KADRO) {
   var_(`Ölçüm: ${uzun(v.an)}.`, 'ölçüm saati');
   var_(`${uzun(v.an)} envanterinden`, 'sayfa altı ölçüm saati');
   // 3 · kadro: toplam cümlesi, The Reader, Recla
+  // K59b (kullanıcı 29 Eyl 02:44 form cevabı "Müşteri sayfasından çıksın"; 20260929-K59-ISIM-METINLERI-KARAR.md K59b): iç imge müşteri sayfasında
+  //   "ordu/şef" değil "GEO ekibi/lider robot" (tek prototip ONARIM 2); sayılar yine envanterden
   const [rr, rk] = toplam(v.asistan.reader || []);
   const [ir, ik] = toplam(v.asistan.isci || []);
-  var_(`${S.robot} robot (tepede ${S.tepe_robot} · adlı ${S.adli_robot} · ordu ${S.ordu_robot} · görev adıyla ${S.gorev_robot} · numaralı ${S.numarali_robot}; hem tepede hem adlı robotlarda duran robot bir kez sayılır${S.robot_kurulmadi ? `, kurulmamış ${S.robot_kurulmadi} adlı robot sayıya girmez` : ''}) · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Recla’nın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_tam} araç.`, 'kadro cümlesi');
+  var_(`${S.robot} robot (tepede ${S.tepe_robot} · adlı ${S.adli_robot} · GEO ekibi ${S.ordu_robot} · görev adıyla ${S.gorev_robot} · numaralı ${S.numarali_robot}; hem tepede hem adlı robotlarda duran robot bir kez sayılır${S.robot_kurulmadi ? `, kurulmamış ${S.robot_kurulmadi} adlı robot sayıya girmez` : ''}) · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Recla’nın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_tam} araç.`, 'kadro cümlesi');
   // 3a · katman 0'da yalnız The Reader (insan 1) · numaralı robotlar robot sayısına girer, açıklanmamış yer girmez
   var_(`İnsan sayısı ayrıca tutulur: ${S.insan}, yalnız The Reader;`, 'katman 0 sayısı');
   if (S.insan !== 1 || (v.insanlar || []).map((x) => x.id).join() !== 'the-reader') sorun.push(`katman 0: ${JSON.stringify((v.insanlar || []).map((x) => x.id))}`);
@@ -122,7 +124,7 @@ function denetle(s, v, a = KADRO) {
   // The Run Keyboard beş madde · büyük söz gizli
   const rkb = v.run_keyboard || { tetik: {}, bugun: {} };
   var_(`Enter sayımı, bugün: ${rkb.bugun.tus} tuş → ${rkb.bugun.arac_cagrisi} araç çağrısı.`, 'Enter sayımı');
-  var_(`Tetik etiketi (son 7 gün): kullanıcı isteği ${rkb.tetik.kullanici} · şef fişi ${rkb.tetik.sef_fisi} · zamanlayıcı ${rkb.tetik.zamanlayici} ·`, 'tetik etiketi');
+  var_(`Tetik etiketi (son 7 gün): kullanıcı isteği ${rkb.tetik.kullanici} · lider robot fişi ${rkb.tetik.sef_fisi} · zamanlayıcı ${rkb.tetik.zamanlayici} ·`, 'tetik etiketi');
   if (/empire|imparatorluk/.test(katla(duz(s)))) sorun.push('büyük söz (empire) sayfada');
   for (const x of v.numarali || []) if (x.katki) var_(`İlk katkısı (${tarih(x.katki)} kaydı):`, `numaralı ${x.id}`);
   const acik = (d.match(/1–5\. Robot · zamanla açıklanacak\. Robot sayısına girmez\./g) || []).length;
@@ -131,7 +133,7 @@ function denetle(s, v, a = KADRO) {
   var_(`Son ${h.gun} günde: ${h.mesaj} mesaj · ${h.oturum} oturum · ${h.etkin_gun} etkin gün · mesaj gönderdiği ${h.etkin_saat} ayrı saat · ilk ${tarih(h.ilk)} · son ${tarih(h.son)}`, 'The Reader');
   var_(`Tek tuşla başlayan işçi oturumu: ${v.reader.tek_tus} `, 'tek tuş');
   var_(`toplam ${v.reader.toplam.mesaj} mesaj, ${v.reader.toplam.oturum} oturum`, 'The Reader toplamı');
-  var_(`${v.reader_robot.sef_oturumu} şef oturumu (${gun(v.reader_robot.ilk)} tarihinden beri) · ${v.reader_robot.is_akisi} iş akışı · asistan robotları: ${rr} rol, ${rk} koşu`, 'Recla');
+  var_(`${v.reader_robot.sef_oturumu} lider robot oturumu (${gun(v.reader_robot.ilk)} tarihinden beri) · ${v.reader_robot.is_akisi} iş akışı · asistan robotları: ${rr} rol, ${rk} koşu`, 'Recla');
   var_(`Recla’nın açtığı işçi oturumu: ${S.isci_oturumu}; onların asistan robotları: ${ir} rol, ${ik} koşu.`, 'işçi oturumları');
   var_(`Recla’nın asistan robotları${rr} rol · ${rk} koşu`, 'asistan robotları başlığı');
   // 4 · rol satırları: "<Rol> · Recla’nın asistan robotu" + "N koşu: B bitti · D durduruldu · S sürüyor · ilk … · son …"

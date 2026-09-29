@@ -53,7 +53,7 @@ ROBOT_AD = {
     "satis": ("satış robotu", "sales robot"), "kurulum": ("kurulum robotu", "setup robot"),
     "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot"), "birlestirme": ("birleştirme robotu", "merge robot"),
     "yayin": ("yayın bekçisi", "release watcher"), "akis": ("otomasyon akışı", "automation flow"),
-    "insan": ("insan onayı", "human approval"), "sef": ("Recla · şef", "Recla · chief"),
+    "insan": ("insan onayı", "human approval"), "sef": ("Recla · lider robot", "Recla · lead robot"),
 }
 SONUC_AD = {   # anahtar → (TR, EN, sınıf)
     "gecti": ("geçti", "passed", "s-iyi"), "basarili": ("başarılı", "succeeded", "s-iyi"),
@@ -631,8 +631,8 @@ def ajan_bolumu(m, k):
     return ('<section class="bolum ha" id="ajanlar" data-ha data-ha-kaynak="%s" data-ha-log="%s">' % (KAYNAK_AJAN, KAYNAK_LOG)
             + '<h2 class="gozetim">' + S("Ajan koşuları · asistan robotlar", "Agent runs · assistant robots") + "</h2>"
             + '<p class="duz">' + S(
-                "Robotların açtığı ajanlar da iş yapar: kaynak okur, denetler, çürütür, sınar, ölçer, yazar, kod değiştirir. Her koşu bir satırdır ve açan robotun asistan robotu diye adlandırılır: şefin açtığı ajan \"Recla'nın asistan robotu\", bir ajanın kendi açtığı yardımcı o ajanın asistan robotudur. Satırda tuş (şefin fişi mi, iş akışı mı), saat, süre, araç adımı sayısı, işlenen jeton ve son durum yazar; her koşunun logu adım adım açılır.",
-                "The agents the robots open do work too: they read sources, audit, refute, test, measure, write and change code. Every run is one row, named as the assistant robot of the robot that opened it: an agent opened by the chief is \"Recla's assistant robot\", and a helper an agent opens is that agent's assistant robot. Each row shows the trigger (the chief's brief or a workflow), the time, the duration, the number of tool steps, the units the model processed and the final status; each run's log opens step by step.")
+                "Robotların açtığı ajanlar da iş yapar: kaynak okur, denetler, çürütür, sınar, ölçer, yazar, kod değiştirir. Her koşu bir satırdır ve açan robotun asistan robotu diye adlandırılır: lider robotun açtığı ajan \"Recla'nın asistan robotu\", bir ajanın kendi açtığı yardımcı o ajanın asistan robotudur. Satırda tuş (lider robotun fişi mi, iş akışı mı), saat, süre, araç adımı sayısı, işlenen jeton ve son durum yazar; her koşunun logu adım adım açılır.",
+                "The agents the robots open do work too: they read sources, audit, refute, test, measure, write and change code. Every run is one row, named as the assistant robot of the robot that opened it: an agent opened by the lead robot is \"Recla's assistant robot\", and a helper an agent opens is that agent's assistant robot. Each row shows the trigger (the lead robot's brief or a workflow), the time, the duration, the number of tool steps, the units the model processed and the final status; each run's log opens step by step.")
             + " " + k("a0GjG6td") + "</p>"
             + '<p class="hk-baslik"><span data-ha-ozet-metin>' + S(
                 "Ajan koşuları canlı akıştan gelir; akış bağlanınca burada rol ve koşu sayısı yazar.",
@@ -893,8 +893,8 @@ def her_hareket_html(m, k, idx=None, p=None):
         + '<h2 class="hk-baslik">' + S("Her hareket · <span data-hh-gun-ad>%s</span> · <b data-hh-toplam>%d</b> kayıt" % (gtr, p["toplam"]),
                                        "Every action · <span data-hh-gun-ad>%s</span> · <b data-hh-toplam>%d</b> records" % (gen, p["toplam"])) + "</h2>"
         + '<p class="duz">' + S(
-            "Yalnız sonuç değil, her hareket: şefin eylem defterindeki her satır (çip, karar, ölçüm, gelen ve giden mesaj), her oturumun açılışı ve susuşu, her denetçi hükmü, prototip dallarına her işleme, ana sürüme her birleşme ve her otomasyon akışı çalışması. Her satırın hareket sınıfı (H1-H26), yapanı, türü ve kullanıcı onayı olup olmadığı yazılır.",
-            "Not only results, every action: each line of the chief's action ledger (chips, decisions, measurements, messages in and out), every work run opening and going quiet, every auditor verdict, every commit to a prototype branch, every merge to main and every automation flow run. Each row shows its action class (H1-H26), who did it, its type and whether the user approved it.")
+            "Yalnız sonuç değil, her hareket: lider robotun eylem defterindeki her satır (çip, karar, ölçüm, gelen ve giden mesaj), her oturumun açılışı ve susuşu, her denetçi hükmü, prototip dallarına her işleme, ana sürüme her birleşme ve her otomasyon akışı çalışması. Her satırın hareket sınıfı (H1-H26), yapanı, türü ve kullanıcı onayı olup olmadığı yazılır.",
+            "Not only results, every action: each line of the lead robot's action ledger (chips, decisions, measurements, messages in and out), every work run opening and going quiet, every auditor verdict, every commit to a prototype branch, every merge to main and every automation flow run. Each row shows its action class (H1-H26), who did it, its type and whether the user approved it.")
         + " " + k("a0GjG6td", "IcFneFCE") + "</p>"
         + '<p class="hk-alt" data-hh-dagilim>' + S(dag, dag_en) + "</p>"
         + '<p class="hk-alt" data-hh-olcum>' + S(
@@ -1122,7 +1122,7 @@ def sayfa(v, sinif=_SINIF_CANLI, hh=None):
                  "It proves the robots are working on Recla's own work: every row comes from a record file, a merge or a flow run. It is not a client result; measured client results are still zero. Runs of a flow whose name marks it as a test, and runs on a flow version that was replaced later, are faded and not counted: the flow's name does not tell whether such a run was real work or a test, so it is not counted as real work.")
              + " " + k("XJUqWH34", "SJ9l98kf") + "</p>"
              + '<p class="duz">' + S(
-                 "Konuşma satırı, Recla şefin konuşmasından yazılmış tek cümlelik bir kayıttır; yalnız kanıt eşi olan satır yayına çıkar. Kişi adı, e-posta, adres, telefon, fiyat ya da araç adı geçen satır, kaynağın adını taşıyan satır ve sayfanın tabir kuralına uymayan satır yayına çıkmaz; süzgeçte kalan satır sayılır. Konuşma satırı hareket sayısına girmez, ayrı sayılır.",
+                 "Konuşma satırı, lider robot Recla'nın konuşmasından yazılmış tek cümlelik bir kayıttır; yalnız kanıt eşi olan satır yayına çıkar. Kişi adı, e-posta, adres, telefon, fiyat ya da araç adı geçen satır, kaynağın adını taşıyan satır ve sayfanın tabir kuralına uymayan satır yayına çıkmaz; süzgeçte kalan satır sayılır. Konuşma satırı hareket sayısına girmez, ayrı sayılır.",
                  "A conversation row is a one-sentence record written from the Recla chief's conversation; only rows with a matching evidence record are published. Rows naming a person, an email, an address, a phone number, a price or a tool, rows naming the source, and rows that break the page's wording rule are not published; the rows held back by the filter are counted. Conversation rows are not in the action counts; they are counted separately.")
              + " " + k("a0GjG6td", "XJUqWH34") + "</p>"
              + '<p class="duz">' + S(
@@ -1227,7 +1227,7 @@ def sina():
     with tempfile.TemporaryDirectory() as d:
         p = pathlib.Path(d) / "a.json"; p.write_text(json.dumps(v2(temiz), ensure_ascii=False), encoding="utf-8")
         yesil = sayfa(anlik_oku(p))
-    assert ('<span lang="tr">%s</span>' % temiz) in yesil and "Recla · şef" in yesil, "H1 yeşil: özet basılmadı"
+    assert ('<span lang="tr">%s</span>' % temiz) in yesil and "Recla · lider robot" in yesil, "H1 yeşil: özet basılmadı"  # K59b: "şef" → "lider robot"
     assert "Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte 1, 7 günde 1." in yesil
     # E2: 217 karakterlik eski açıklama · güven cümlesi sonda · 61 karakterlik title → üçü de durmalı
     eski = ("Recla robotlarının ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, "

@@ -723,7 +723,7 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz �
 SSS = [
  # 25 Eyl (robot/robots-envanter): eski cevap "Sistemi üç robot kurar" diyordu; "3" şema bölümlerinin sayısıydı. Sayı artık envanterden.
  ("Bu sistemleri kim kurdu?", "Who built these systems?",
-  "Recla, yani şef, işi tek sonuçlu görevlere böler ve asistan robotlarına dağıtır; kaynak kayıtlarını okuyup karta çeviren de onun asistan robotlarıdır. Sistemleri %d adlı robot kurar ve çalıştırır; her iş ayrı bir denetçiye kontrol ettirilir. İnsanın yaptığı tek şey onay vermek." % ENS["adli_robot"],
+  "Recla, yani lider robot, işi tek sonuçlu görevlere böler ve asistan robotlarına dağıtır; kaynak kayıtlarını okuyup karta çeviren de onun asistan robotlarıdır. Sistemleri %d adlı robot kurar ve çalıştırır; her iş ayrı bir denetçiye kontrol ettirilir. İnsanın yaptığı tek şey onay vermek." % ENS["adli_robot"],
   "Recla, the lead robot, splits the work into single-outcome tasks and hands them to its assistant robots; reading the source records and turning them into cards is also done by its assistant robots. %d named robots build and run the systems, and every job is checked by a separate auditor. The only thing a human does is approve." % ENS["adli_robot"],
   ("01M080C5", "ormd8kWA")),
  ("“Kurulu” tam olarak ne demek?", "What exactly does “installed” mean?",
@@ -936,10 +936,10 @@ _kiz = ('<nav class="iz" aria-label="Konum"><a href="/">recla.app</a><span aria-
 _khero = _kkd(lambda mm: '<section class="hero"><h1>' + mm.s("Robotlar ve araçlar ad ad", "Every robot and tool by name") + "</h1>"
     '<p class="duz">' + mm.s(
         "Kadronun tepesi The Reader; tepe kartları, adlı robotlar, sistemler ve bütün sayılar robotlar sayfasında. Bu sayfa aynı kadro "
-        "envanterinin (%s) iki ad listesini taşır: görev adıyla her robot ile GEO ordusu ve adı yayında olan her araç. İki liste robotlar sayfasındaki özetle aynı sayımdan "
+        "envanterinin (%s) iki ad listesini taşır: görev adıyla her robot ile GEO ekibi ve adı yayında olan her araç. İki liste robotlar sayfasındaki özetle aynı sayımdan "
         "aynı anda basılır." % ENV_TR,
         "The top of the crew is The Reader; the top cards, the named robots, the systems and every number are on the robots page. This "
-        "page carries the two name lists of the same crew inventory (%s): every robot by its task name with the GEO army, and every tool whose name is published. Both lists are "
+        "page carries the two name lists of the same crew inventory (%s): every robot by its task name with the GEO robot team, and every tool whose name is published. Both lists are "
         "printed at the same moment, from the same count as the summary on the robots page." % ENV_EN) + " " + _CIP("a0GjG6td", "XJUqWH34") + "</p>"
     '<p class="kayit-bag"><a href="/robots">' + mm.s("Robotlar sayfasına dön: kadro, sistemler ve sayılar", "Back to the robots page: crew, systems and numbers") +
     "</a></p></section>")

@@ -697,7 +697,7 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
     son_sef = max((o["son"] for o in sef if o["son"]), default=None)
     son24 = sum(1 for a in ajan_listesi if a["sahip"] == "reader" and a["zaman"] and (an - a["zaman"]).total_seconds() < 86400)
     ekle("reader-claude", kok/"Bilinc/orkestra/00-SEF.md", r"Orkestra Şefi", "calisiyor" if yakin(son_sef) else "kurulu",
-         kosu=len(sef), birim=("şef oturumu", "lead robot sessions"), son=son_sef,
+         kosu=len(sef), birim=("lider robot oturumu", "lead robot sessions"), son=son_sef,
          olctu=("son 24 saatte %d asistan robot koşusu başlattı" % son24, "started %d assistant robot runs in the last 24 hours" % son24),
          ogrendi=SERBEST, sonraki=SERBEST)
 
@@ -1968,7 +1968,7 @@ EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "kayit": ("robot kayıt klasörü", "robot record folders"), "rapor": ("rapor", "reports"), "hukum": ("denetçi hükmü", "auditor verdicts"),
   "tablo": ("tablo", "tables"), "sitemap": ("site haritasındaki adres", "addresses in the sitemap"), "rewrite": ("yönlendirme", "rewrites"),
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
-  "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("şef oturumu", "lead robot sessions"), "isci": ("işçi oturumu", "worker sessions"),
+  "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("lider robot oturumu", "lead robot sessions"), "isci": ("işçi oturumu", "worker sessions"),
   "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "client records", "client record"),
 
   "portal": ("müşteri portalı", "client portals", "client portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),

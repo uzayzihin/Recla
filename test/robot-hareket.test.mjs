@@ -531,7 +531,8 @@ test('8 · H2 working-robots: "0 sürüyor" yok · son hareket kutusu gizli baş
   // izinli olmayan müşteri "müşteri için". Ajan listesi basılı hâlde gizli (veri yoksa gösterilmez).
   const bolum = (s) => gorunur(oku(`${s}/working-robots.html`)).split('data-hk-portal')[1].split('</section>')[0];
   assert.match(bolum('recla'), /bütün hareketi gösterir: Recla'nın kendi işi/);
-  assert.match(bolum('recla'), /şefin konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve müşteriler için yapılan iş/);
+  // K59b (29 Eyl 02:44 "Müşteri sayfasından çıksın"): "şef" iç unvanı müşteri portalında "lider robot" (tek prototip ONARIM 2)
+  assert.match(bolum('recla'), /lider robotun konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve müşteriler için yapılan iş/);
   assert.match(bolum('recla'), /yazılı ad izni kayıtlı değilse yazmaz; o satırda "müşteri için" yazar/);
   assert.match(bolum('supervise'), /bu işe ait hareketi ve Recla'nın kendi işini gösterir/);
   assert.match(bolum('supervise'), /Başka bir müşteriye ait hareket burada yok\./);

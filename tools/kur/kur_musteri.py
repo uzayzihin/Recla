@@ -3940,11 +3940,11 @@ def canli_hareket_bolumu(S, kendi):
     # recla app tum musterilerde olur, tum musteriler de /recla da olur, ama bir baska musteri bir baska musteride olmaz."
     if kendi:
         kapsam = ("Bu bölüm bütün hareketi gösterir: Recla'nın kendi işi (robotların kaydı, birleşen değişiklikler, otomasyon akışları, "
-                  "şefin konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları) ve müşteriler için yapılan iş, "
+                  "lider robotun konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları) ve müşteriler için yapılan iş, "
                   "en yenisi üstte. Müşterinin adı, yazılı ad izni kayıtlı değilse yazmaz; o satırda \"müşteri için\" yazar. ")
     else:
         kapsam = ("Bu bölüm bu işe ait hareketi ve Recla'nın kendi işini gösterir: sitenizi ölçen ve bu sayfaları kuran robotların kaydı, "
-                  "Recla'nın robotlarının ve ajanlarının koşuları, şefin konuşmasından yazılan kayıtlar, en yenisi üstte. Başka bir müşteriye "
+                  "Recla'nın robotlarının ve ajanlarının koşuları, lider robotun konuşmasından yazılan kayıtlar, en yenisi üstte. Başka bir müşteriye "
                   "ait hareket burada yok. ")
     kapsam += ("Liste sayfa açıkken %s dk'da bir yenilenir; hareket kaydı %s dk gelmediyse üstteki satır \"akış durdu\" der, liste gizlenmez."
                % (N(CANLI_YENILE_DK), N(CANLI_DK)))
