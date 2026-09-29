@@ -1701,12 +1701,13 @@ def isaret():
     """Landing'deki wordmark bloğu, kur_ortak.py kaynağından metin olarak (içe aktarılmadan)."""
     s = (BASE / "kur_ortak.py").read_text(encoding="utf-8")
     m1 = re.search(r"^ISARET='([^']+)'", s, re.M)
-    m2 = re.search(r"^def ust\(m\): return '([^']+)'\+ISARET\+'([^']+)'", s, re.M)
-    if not (m1 and m2):
+    m2 = re.search(r"^def ust\(m\): return '([^']+)'\+ISARET\+'([^']+)'\+LOGO_ALT\+'([^']+)'", s, re.M)
+    m3 = re.search(r'^LOGO_ALT = "([^"\\]+)"$', s, re.M)   # K59a (29 Eyl): altyazı kur_ortak.LOGO_ALT sabitinde
+    if not (m1 and m2 and m3):
         raise OlcumDurdu("wordmark kur_ortak.py içinde bulunamadı; tek marka kapısı kurulamaz")
-    return m2.group(1) + m1.group(1) + m2.group(2)
+    return m2.group(1) + m1.group(1) + m2.group(2) + m3.group(1) + m2.group(3)
 
-# 2. düzeltme turu (denetçi P3): landing'in alt satırı "Strategic Marketing · The First Systemized". Bu sayfalarda Claude ölçülen
+# 2. düzeltme turu (denetçi P3): landing'in alt satırı o gün başka bir unvandı (29 Eyl K59a'dan beri LOGO_ALT). Bu sayfalarda Claude ölçülen
 # motordur ("Claude 0/6") ve LjQsq9C8 yapım aracının adını müşteri sayfasından siler. İşaret (üçgen) ve ad ("Recla") landing'le
 # birebir kalır (tek marka); yalnız alt satır, kaynağın serbest bıraktığı iki alan adıyla basılır. Ortak dosya değişmez (F7'ye not).
 ALT_MUSTERI = "Strategic Marketing · AI Automation"

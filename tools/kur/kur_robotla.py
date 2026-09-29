@@ -222,7 +222,7 @@ def sayfa_bas():
 <script type="application/ld+json">{ld}</script>
 </head><body>
 <main class="sayfa konus">
-<header class="ust">{isaret}<div><div class="marka">Recla</div><div class="alt">Strategic Marketing · The First Systemized</div></div></header>
+<header class="ust">{isaret}<div><div class="marka">Recla</div><div class="alt">satış robotu</div></div></header>
 <section class="giris" aria-labelledby="baslik">
 <p class="gozetim">{gozetim}</p>
 <h1 id="baslik">{h1}</h1>

@@ -12,7 +12,7 @@ sahipleri yuzlerce belki binlerce robot ve sistem var." · "hangi robotun ajanla
     python3 tools/kur/envanter.py --sina           # kırmızı/yeşil sınama, geçici kopyada (gerçek kayda ve depoya yazmaz)
 
 Katmanlar (sayfada bu sırayla, KATMAN; kullanıcı 25 Eyl 23:0x-23:2x): TEPE = The Reader · The Run Keyboard (ikisi birlikte TEK robot)
-· Recla · The First Systemized (şef) · One Key Robotu · Recla'nın asistan robotları; sonra adlı robotlar · işçi ve öteki asistan robotlar
+· Recla · lider robot (şef) · One Key Robotu · Recla'nın asistan robotları; sonra adlı robotlar · işçi ve öteki asistan robotlar
 · sistemler · araçlar ve sahipleri · numaralı robotlar (6. Robot; "1–5. Robot · zamanla açıklanacak") · kaynak alanları.
 Kullanıcı (birebir): "hiyerarsi de The Reader - The Run Keyboard - Reader Robot - One Key - Reader Asistanlari bunlardan once hicbir
 zaman bir baska robot once gelemez" · "The Run Keyboard ... ikisinin birlesimi 1 adet robot ediyor ikisi de tek basina bir robot degil"
@@ -402,8 +402,8 @@ def rol_ozeti(kosular):
 # sözlükte olmayan yeni robot basılır ama "ne yaptığı bu sözlükte henüz yazılı değil" der (uydurma cümle yok).
 ROBOT_METIN = {
   "reader-claude": ("Recla · şef", "Recla · conductor",
-      "Recla’nın lider robotu; PCS Yazılım’ın ve Recla.app’in yönetici asistan robotu, orkestra şefi, savaş lordu (MONEY IN ATTACK kipinde robot ordusunu sistemli yönetir) ve usta öğrencisi: işi tek sonuçlu görevlere böler, asistan robotlarını koşturur, çıkan işi ayrı bir denetçiye kontrol ettirir.",
-      "Recla’s lead robot; PCS Yazılım’s and Recla.app’s executive assistant robot, conductor, warlord (runs the robot army systematically in MONEY IN ATTACK mode) and master apprentice: it splits work into single-outcome tasks, runs its assistant robots and has a separate auditor check the result."),
+      "Recla’nın lider robotu; PCS Yazılım’ın ve Recla.app’in yönetici asistan robotu: işi tek sonuçlu görevlere böler, asistan robotlarını koşturur, çıkan işi ayrı bir denetçiye kontrol ettirir.",
+      "Recla’s lead robot; PCS Yazılım’s and Recla.app’s executive assistant robot: it splits work into single-outcome tasks, runs its assistant robots and has a separate auditor check the result."),
   "organizasyon": ("Organizasyon robotu · denetçi", "Organisation robot · auditor",
       "Görev fişini, denetimi ve insan onayı kapısını tutar; her değişikliği fişiyle karşılaştırıp hükmünü yazar.",
       "Keeps the task brief, the audit and the human approval gate; it checks every change against its brief and writes a verdict."),
@@ -1162,7 +1162,7 @@ def sira_kapisi(veri):
         raise EnvanterDurdu("sıra: katman 0'da yalnız The Reader durur, bulunan %r. YAZILMADI" % ins)
     k = veri.get("katman") or []
     if k[:len(TEPE)] != TEPE or [x.get("id") for x in veri.get("tepe", [])] != TEPE:
-        raise EnvanterDurdu("sıra: tepe The Reader · The Run Keyboard · Recla · The First Systemized · One Key · Recla'nın asistanları olmalı, bulunan %r. YAZILMADI" % k[:len(TEPE)])
+        raise EnvanterDurdu("sıra: tepe The Reader · The Run Keyboard · Recla · lider robot · One Key · Recla'nın asistanları olmalı, bulunan %r. YAZILMADI" % k[:len(TEPE)])
     if sorted(k) != sorted(KATMAN) or not (k.index("arac") < k.index("numarali") < k.index("kaynak")):
         raise EnvanterDurdu("sıra: numaralı robotlar araçlardan sonra, kaynak alanlarından önce olmalı: %r. YAZILMADI" % k)
     cakisan = set(ins) & {x.get("id") for x in veri.get("numarali", [])}

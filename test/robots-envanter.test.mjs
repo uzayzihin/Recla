@@ -22,7 +22,7 @@ const BOLUM = ['kadro', 'robotlar', 'robot-listesi', 'isci-asistan', 'kayitlar',
 // Kadro sırası (kullanıcı 25 Eyl 23:0x-23:2x, birebir): "hiyerarsi de The Reader - The Run Keyboard - Reader Robot - One Key - Reader
 // Asistanlari bunlardan once hicbir zaman bir baska robot once gelemez" · The Reader + The Run Keyboard tek robot · "Recla dan
 // hemen sonra One Key Robotu gelir bunlarin arasina da hic bir sey giremez" · 6. Robot ve 1-5 araçlardan sonra, kaynak alanlarından önce.
-const TEPE_AD = ['The Reader', 'The Run Keyboard', 'Recla · The First Systemized', 'One Key'];
+const TEPE_AD = ['The Reader', 'The Run Keyboard', 'Recla · lider robot', 'One Key'];   // K59 (29 Eyl): unvan yerine tanım
 const SIRA = ['kadro', 'robotlar', 'robot-listesi', 'isci-asistan', 'sistemler', 'araclar', 'numarali', 'kaynaklar', 'ek'];
 const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const AY_UZUN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""/robots kadro bölümleri, sayfadaki sırayla: kadro (tepe: The Reader · The Run Keyboard · Recla · The First Systemized · One Key Robotu · Recla'nın
+"""/robots kadro bölümleri, sayfadaki sırayla: kadro (tepe: The Reader · The Run Keyboard · Recla · lider robot · One Key Robotu · Recla'nın
 asistan robotları) · adlı robotlar · işçi asistan robotları · kayıtlar · sistemler · araçlar ve sahipleri · numaralı robotlar · kaynak
 alanları. Sıra hiyerarsi_kapisi() ile ölçülür (kullanıcı 25 Eyl 23:0x-23:2x). Veri tools/kur/envanter-son.json'dan (envanter.py'nin basılı son ölçümü); metin envanter.py'nin sabit
 sözlüğünden. Sayfada elle yazılmış sayı yok: her sayı JSON'dan basılır (test/robots-envanter.test.mjs bayt bayt karşılaştırır).
@@ -232,7 +232,7 @@ def kadro(m, v, k, kim):
             "Worker sessions started with one key: %d (opened with one message, then worked with no further key press). Since %s: %d messages, %d sessions in total. Only a message's time is counted, never its content."
             % (rd["tek_tus"], gun(rd["toplam"]["ilk"], True), rd["toplam"]["mesaj"], rd["toplam"]["oturum"])) + "</p>" + run_keyboard(m, v, k, kim) + "</div>")
     # TEPE 2 · Recla
-    p.append('<div class="rol" data-tepe="2"><h3>' + m.s("Recla · The First Systemized", "Recla · The First Systemized") + "</h3><p>" +
+    p.append('<div class="rol" data-tepe="2"><h3>' + m.s(TEPE_RECLA, "Recla · lead robot") + "</h3><p>" +
              m.s(*E.ROBOT_METIN["reader-claude"][2:]) + "</p>" + _iz(k, kim, sef["iz"] if sef else []) +
              '<p class="sayac">' + m.s(
                 "%d şef oturumu (%s tarihinden beri) · %d iş akışı · asistan robotları: %d rol, %d koşu · son hareket %s"
@@ -883,10 +883,14 @@ def sayfa_sira_kapisi(doc, son_isaret='data-tepe="4"'):
     sizan = [a for a in _robot_adlari() + _kaynak_adlari() if a in on]
     if sizan:
         raise KadroDurdu("sıra: tepeden önce robot ya da kaynak alanı adı: %r. BASILMADI" % sizan)
-    ilk = [(on.find(a), a) for a in ("The Reader", "The Run Keyboard", "Recla · The First Systemized", "One Key") if a in on]
+    ilk = [(on.find(a), a) for a in ("The Reader", "The Run Keyboard", TEPE_RECLA, "One Key") if a in on]
     if not ilk or sorted(ilk)[0][1] != "The Reader":
         raise KadroDurdu("sıra: sayfada ilk anılan tepe adı The Reader olmalı: %r. BASILMADI" % [a for _, a in sorted(ilk)])
     return True
+
+# K59 (29 Eyl, kullanıcı 02:43 iç unvanlar "Müşteri sayfasından çıksın"; ders 20260929-K59-ISIM-METINLERI-KARAR.md:43): tepe 2'nin
+# başlığı unvan değil, kayıttaki tanımından ("Recla’nın lider robotu", envanter.ROBOT_METIN). Kapılar bu sabitle sayar.
+TEPE_RECLA = "Recla · lider robot"
 
 BOLUM_SIRASI = ("kadro", "robotlar", "robot-listesi", "isci-asistan", "sistemler", "araclar", "numarali", "kaynaklar", "ek")
 
@@ -909,9 +913,9 @@ def hiyerarsi_kapisi(h):
     sizan = [a for a in _robot_adlari() if a in on]
     if sizan:
         raise KadroDurdu("sıra: tepeden önce başka robot adı: %r. BASILMADI" % sizan)
-    ilk = [(on.find(a), a) for a in ("The Reader", "The Run Keyboard", "Recla · The First Systemized", "One Key") if a in on]
-    if [a for _, a in sorted(ilk)] != ["The Reader", "The Run Keyboard", "Recla · The First Systemized", "One Key"]:
-        raise KadroDurdu("sıra: tepe adları ilk anılışta The Reader · The Run Keyboard · Recla · The First Systemized · One Key olmalı, bulunan %r. BASILMADI"
+    ilk = [(on.find(a), a) for a in ("The Reader", "The Run Keyboard", TEPE_RECLA, "One Key") if a in on]
+    if [a for _, a in sorted(ilk)] != ["The Reader", "The Run Keyboard", TEPE_RECLA, "One Key"]:
+        raise KadroDurdu("sıra: tepe adları ilk anılışta The Reader · The Run Keyboard · " + TEPE_RECLA + " · One Key olmalı, bulunan %r. BASILMADI"
                          % [a for _, a in sorted(ilk)])
     yer = [(h.find('<section class="bolum" id="%s"' % b), b) for b in BOLUM_SIRASI]
     yer = [(i, b) for i, b in yer if i >= 0]

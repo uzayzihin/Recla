@@ -67,7 +67,7 @@ function denetle(h) {
     if (!/data-menu\b[^>]*aria-expanded="false"[^>]*aria-controls="menu-panel"/.test(bas[1])) s.push('Menü düğmesi (aria-expanded + aria-controls) yok');
     if ((bas[1].match(/data-dil="(tr|en)"/g) || []).length !== 2) s.push('başlıkta TR/EN iki düğme değil');
     if (!/<nav\b[^>]*id="menu-panel"[^>]*><button type="button" class="menu-kapat" data-menu-kapat>/.test(bas[1])) s.push('menü panelinde Kapat düğmesi yok (v6 2.2 KORU)');
-    if (!/<div class="alt">The First Systemized<\/div>/.test(bas[1])) s.push('logo altyazısı "The First Systemized" değil');
+    if (!/<div class="alt">satış robotu<\/div>/.test(bas[1])) s.push('logo altyazısı "satış robotu" değil (K59a)');
   }
   // 2 · bölüm sırası + tek h1
   const govde = h.split('</style>').pop().replace(/<script[\s>][\s\S]*?<\/script>/g, ' ');   // betik dizgeleri sayfa öğesi değil
