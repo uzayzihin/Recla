@@ -267,3 +267,39 @@ PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_har
 **Sıra (şef):** (1) `0082` ve `0083` canlıya, BİRLEŞMEDEN ÖNCE (geri uyumlu) · (2) birleştir · (3) toplayıcı döngüsü bu kodun olduğu
 çalışma kopyasına geçer; okuyucu `"yazici": 3` dediğinde toplayıcı ajan paketlerini gönderir (ilk turda bütün koşular, sonra yalnız
 yeni ya da değişen). Basılı son durum (`hareket-son.json`) tazelenmedi (robots.html'e dokunulmadı): ajan bölümü basılı hâlde dürüst boş.
+
+## Asla azalmayan sayaç · `/robots/sayac.json` + `/robots/anlik.json` (29 Eyl, S22 · 0089)
+
+Kullanıcı (birebir): *"LOG EVERYTHING - EVERY ACTION AUDITABLE"* · *"dalga mi geciyorsun son gunlerde milyonlarca hareket oldu bir sey
+degismiyor robots sayfasinda"* · *"25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4 GUN ONCEKI PLAN SU AN 10 MILYARLARCA CIKMASI LAZIM"* ·
+26 Eyl: *"sayac asla eksilmeden surekli artacak ama altindaki log u arsivlicez zamanla"*. Ölçüm (29 Eyl 05:3x): canlı `/robots/hareket.json`
+7 günde 734 satır; aynı 7 günde dökümlerde 88.759 tekil araç çağrısı ve 18,45 milyar tekil jeton. `sayac.json` / `anlik.json` 404'tü.
+
+| Parça | Dosya | İş |
+|---|---|---|
+| Toplayıcı | `hareket_sayac.py` | bütün kaynaklar ARTIMLI (dosya başına ofset): `~/.claude/projects` (üst döküm · alt ajan · iş akışı) · masaüstü ajan oturumları (gizli `.claude` iç dökümü dahil) · `Robotlar/**/akis.jsonl` · eylem defteri · bütün ortak git dizinleri · otomasyon sunucusu yürütmeleri (anahtar kasadan) · Masters (dizin mtime'ı) |
+| Defter | `~/.recla/hareket-defter.sqlite` (`RECLA_SAYAC_DEFTER`) | imleç · yanıt (message.id, alan başına MAX) · çağrı (tool_use_id) · oturum · commit (hash) · eylem · yürütme · arşiv. Satır SİLİNMEZ (tetik), yüksek su DÜŞMEZ (tetik + `.yuksek-su.json` aynası) |
+| Yayın değeri | `sayac_nesnesi()` | MAX(yüksek su, SUM): döküm arşivlense ya da silinse de sayı düşmez. Hiç okunmamış kaynağın birimi yazılmaz (0 değil) |
+| Arşiv | `hareket_arsiv.py` | 30 günden eski, defterin SONUNA KADAR okuduğu dökümü `$/_arsiv/log/<kaynak>/…gz`'ye sıkıştırır, açıp SHA-256 ile doğrular; yalnız `--uygula` ile kaynağı kaldırır (taşır). Varsayılan kuru |
+| Yazma | `robot_hareket_yaz()` sürüm 5 (0089) | sayaç + kaynak kırılımı + durum + anlık + dakika özeti (H1-H4 × rol). **Toplamı küçülten paket REDDEDİLİR** (hepsi ya da hiç); sürüm 1-4 aynen 0088'e (`robot_hareket_yaz4`) |
+| Okuma | `vercel.json` · 0089 | `/robots/sayac.json` → `robot_hareket_sayac_oku` · `/robots/anlik.json` → `robot_hareket_anlik_oku` (anon, STABLE, "yazici": 5). 0088 okuyucuları DEĞİŞMEDİ ("yazici": 4) |
+| Basılı son durum | `sayac-son.json` (`hareket_sayac.py --yaz`) | sayfa bundan basılır; kapıdan geçmezse basım DURUR |
+| Sayfa | `kur_hareket.py` `toplam_html` + betik | /robots ve /robots/hareket'te "Asla azalmayan sayaç": jeton · araç çağrısı · model yanıtı · kod satırı · robot koşusu · arşiv dosyası. Yalnız mevcut sınıflar (yeni CSS 0). Canlı değer basılıdan küçükse YAZILMAZ |
+| 7/24 | `tools/launchd/hareket-topla.sh` | hareket gönderiminin ardından `hareket_sayac.py --gonder`; 0089 uygulanmadıysa "sayaç GÖNDERİLMEDİ" yazar, 0 döner |
+
+```bash
+python3 tools/kur/hareket_sayac.py --kuru                       # bir tur + özet (yalnız yerel defter yazılır; ilk tur ~2 dk, sonra ~1-3 sn)
+python3 tools/kur/hareket_sayac.py --kuru --json                # sayac.json + anlik.json biçimi + sürüm 5 paketi
+kasa.sh n8n-api -- python3 tools/kur/hareket_sayac.py --yaz tools/kur/sayac-son.json   # basılı son durum (yürütmeler dahil)
+python3 tools/kur/hareket_sayac.py --sina                       # kırmızı/yeşil 37 (sahte kökler)
+python3 tools/kur/hareket_arsiv.py [--gun 30] [--kopyala|--uygula]   # varsayılan kuru; --sina 8
+PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_hareket_sayac_sinama.py <db>   # 0089: 58
+```
+
+**Tanım (25-CANLI-PLAN K21):** jeton = her model yanıtı BİR KEZ (message.id), alan başına en büyük değer; usage'daki `iterations` kopyası
+sayılmaz. 26 Eyl'in 59,47 milyarı regex'le ölçülmüştü: `iterations` aynı dört alanı tekrar ettiği ve bir yanıt birden çok satıra yazıldığı
+için şişikti; o günün tekil karşılığı 18,25 milyar. Bugünkü tekil sayı 34,47 milyar (29 Eyl 06:27): 26 Eyl'in tekilinden büyük, kayıp yok.
+**Kurulum sırası (şef):** PR birleşir → 0089 canlıya (AYRI "evet") → `git -C ~/.recla/hareket-toplayici pull --ff-only origin main` →
+sonraki 15 dk turunda sayaç gider. **Kararlar kullanıcıda:** öteki iki macOS hesabının dökümleri (okunur durumda; içerik okunmadı) ·
+`cleanupPeriodDays` (ayar değişikliği bu işin dışında) · 60 sn anlık kadansı (bugün 15 dk; 60 sn'yi otomasyon sunucusu üzerinden göndermek
+günde 1.440 yürütme ekler, doğrudan yazma yolu ayrı karar).

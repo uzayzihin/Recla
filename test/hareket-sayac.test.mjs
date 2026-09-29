@@ -1,0 +1,176 @@
+// Asla azalmayan hareket sayacı (S22 · D1 · 0089): toplayıcı (tools/kur/hareket_sayac.py) ↔ göç ↔ okuma yolu ↔ basılı sayfalar.
+//
+// Neden (kullanıcı, birebir): "LOG EVERYTHING - EVERY ACTION AUDITABLE" (29 Eyl) · "dalga mi geciyorsun son gunlerde milyonlarca hareket
+// oldu bir sey degismiyor robots sayfasinda" · "25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4 GUN ONCEKI PLAN SU AN 10 MILYARLARCA
+// CIKMASI LAZIM" · 26 Eyl: "sayac asla eksilmeden surekli artacak ama altindaki log u arsivlicez zamanla". Bu dosya şunları ölçer:
+//   1 · toplayıcının kendi kırmızı/yeşil sınaması: tamlık (N çağrı → N) · tekil jeton (iterations kopyası 0) · aynı dosya iki kez = aynı ·
+//       yarım satır bir kez · inode/baş özeti değişince çift sayım 0 · dosya silinince toplam düşmez · gizlilik (sır · e-posta · yol ·
+//       komut · müşteri adı · oturum kimliği yayında 0) · küçülen/yollu/metinli paket DURUR · git artımlı
+//   2 · arşiv betiği: taşınan döküm sayaçtan düşmez, arşiv kopyası bayt bayt aynı, okunmamış/yeni dosyaya dokunulmaz
+//   3 · 0089 kümeleri = toplayıcı kümeleri; yazıcı sürüm 5 küçülen toplamı REDDEDER, sürüm 1-4 0088'e aynen gider; tetikler; okuyucular
+//   4 · okuma yolu aynı köken (rewrite anon anahtarla, 0078'le aynı JWT) · önbellek başlığı
+//   5 · basılı sayfalar basılı sayaç dosyasıyla birebir (6 kutu · /robots ve /robots/hareket) · yeni CSS sınıfı 0 · betik asla azaltmaz
+//   6 · toplayıcı betiği sayacı gönderir; toplayıcı kaynağında satır silen SQL yok
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const ortam = { ...process.env, N8N_API_KEY: '', RECLA_HAREKET_DIS: '0' };
+const py = (...a) => spawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: ortam });
+const SOZ = JSON.parse(py('tools/kur/hareket_sayac.py', '--sozluk-json').stdout);
+const MIG = oku('supabase/migrations/0089_robot_hareket_sayac.sql');
+const SAYAC = JSON.parse(oku('tools/kur/sayac-son.json'));
+const kume = (desen) => {
+  const m = MIG.match(desen);
+  assert.ok(m, `0089: küme okunamadı (${desen})`);
+  return [...m[1].matchAll(/'([^']*)'/g)].map((x) => x[1]).sort();
+};
+
+test('1 · toplayıcı sınaması: tamlık · tekil jeton · monotonluk · yarım satır · inode · gizlilik · kırmızı paketler (hepsi yeşil)', () => {
+  const r = py('tools/kur/hareket_sayac.py', '--sina');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const m = r.stdout.match(/hareket_sayac sınama: (\d+)\/(\d+) yeşil/);
+  assert.ok(m && m[1] === m[2] && +m[2] >= 37, r.stdout.slice(-400));
+  for (const ad of ['tamlık', 'iterations kopyası sayılmaz', 'yarım son satır', 'inode değişti', 'baş özeti değişti',
+    'alt ajan dökümü silindi', 'gizlilik', 'küçülen toplam', 'birimde yol', 'defter: yanit satırı silme']) {
+    assert.ok(r.stdout.includes(ad), `sınamada "${ad}" yok`);
+  }
+});
+
+test('2 · arşiv: taşınan döküm sayaçtan düşmez · arşiv kopyası aynı · okunmamış ya da yeni dosyaya dokunulmaz', () => {
+  const r = py('tools/kur/hareket_arsiv.py', '--sina');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /hareket_arsiv sınama: (\d+)\/\1 yeşil/);
+  const kaynak = oku('tools/kur/hareket_arsiv.py');
+  assert.match(kaynak, /kip = "tasi" if "--uygula" in argv/, 'varsayılan kip kuru olmalı');
+  assert.ok(kaynak.indexOf('os.remove(str(p))') > kaynak.indexOf('_sha(gecici, gz=True) != kaynak_sha'), 'kaynak doğrulamadan önce kaldırılıyor');
+});
+
+test('3 · 0089 kümeleri = toplayıcı (birim · kaynak · dakika rolü · sınıf); kaynak-birim eşleşmesi = KAYNAK_BIRIM', () => {
+  const birim = kume(/birim\s+text primary key check \(birim in \(([\s\S]*?)\)\),/);
+  assert.deepEqual(birim, [...SOZ.birim].sort());
+  assert.deepEqual(kume(/kaynak\s+text not null check \(kaynak in \(([^)]*)\)\)/), [...SOZ.kaynak].sort());
+  assert.deepEqual(kume(/rol\s+text not null check \(rol in \(([\s\S]*?)\)\),/), [...SOZ.dakika_rol].sort());
+  assert.deepEqual(kume(/sinif\s+text not null check \(sinif in \(([^)]*)\)\)/), [...SOZ.dakika_sinif].sort());
+  assert.deepEqual(kume(/c_birim\s+constant text\[\] := array\[([\s\S]*?)\];/), [...SOZ.birim].sort());
+  assert.deepEqual(kume(/c_kaynak\s+constant text\[\] := array\[([\s\S]*?)\];/), [...SOZ.kaynak].sort());
+  assert.deepEqual(kume(/c_kosan\s+constant text\[\] := array\[([\s\S]*?)\];/), [...SOZ.kosan_tur].sort());
+  assert.deepEqual(kume(/c_son60\s+constant text\[\] := array\[([\s\S]*?)\];/), [...SOZ.son60].sort());
+  const eslesme = MIG.match(/constraint robot_hareket_sayac_kaynak_eslesme check \(([\s\S]*?)\)\n\);/)[1];
+  for (const [k, birimler] of Object.entries(SOZ.kaynak_birim)) {
+    assert.ok(eslesme.includes(`'${k}'`), `eşleşme kısıtında ${k} yok`);
+    for (const b of birimler) assert.ok(eslesme.includes(`'${b}'`), `eşleşme kısıtında ${k}·${b} yok`);
+  }
+  assert.ok(MIG.includes(`deger between 0 and ${SOZ.sayi_ust}`), 'üst sınır toplayıcıyla aynı değil');
+  assert.ok(MIG.includes(`> ${SOZ.dakika_ust}`) || MIG.includes(`jsonb_array_length(p_paket->'dakika') > ${SOZ.dakika_ust}`));
+  // araç adı, sır izi, oturum sözcüğü kümelerde yok (paket metin kapısı bunları durdurur)
+  const yasak = /claude|n8n|github|supabase|token|secret|session/i;
+  for (const v of [...SOZ.birim, ...SOZ.kaynak, ...SOZ.dakika_rol, ...SOZ.kosan_tur]) assert.ok(!yasak.test(v), v);
+});
+
+test('3 · 0089 yazıcı: sürüm 5 küçülen toplamı REDDEDER · 1-4 aynen 0088 (yaz4) · tetikler · okuyucular anon · 0088 okuyucuları değişmez', () => {
+  assert.match(MIG, /alter function robot_hareket_yaz\(jsonb\) rename to robot_hareket_yaz4/);
+  assert.match(MIG, /is distinct from '5' then\s+return robot_hareket_yaz4\(p_paket\);/);
+  assert.match(MIG, /toplamı yayındakinden küçük \(sayaç asla azalmaz\)/);
+  for (const t of ['robot_hareket_sayac', 'robot_hareket_sayac_kaynak', 'robot_hareket_dakika']) {
+    assert.match(MIG, new RegExp(`before update or delete on ${t}\\n`), `${t}: satır tetiği yok`);
+    assert.match(MIG, new RegExp(`before truncate on ${t}\\n`), `${t}: truncate tetiği yok`);
+  }
+  assert.match(MIG, /\(v_n->>v_alan\)::numeric < \(v_o->>v_alan\)::numeric/);
+  assert.match(MIG, /grant execute on function robot_hareket_sayac_oku\(\) to anon/);
+  assert.match(MIG, /grant execute on function robot_hareket_anlik_oku\(\) to anon/);
+  assert.match(MIG, /revoke all on function robot_hareket_yaz\(jsonb\) from public, anon, authenticated;/);
+  assert.ok(!/create or replace function robot_hareket_(oku|konusmali_oku|sahip_oku)\(/.test(MIG), '0088 okuyucuları yeniden tanımlanmamalı (yazici 4 kalır)');
+  assert.ok(!/\bdelete\s+from\b|\btruncate\s+robot/i.test(MIG.replace(/^--.*$/gm, '')), 'göç satır silmez');
+});
+
+test('4 · okuma yolu aynı köken: /robots/sayac.json + /robots/anlik.json → 0089 okuyucuları, 0078 ile aynı anon anahtar', () => {
+  const v = JSON.parse(oku('vercel.json'));
+  const bul = (s) => v.rewrites.find((r) => r.source === s);
+  const hareket = bul('/robots/hareket.json');
+  const anahtar = new URL(hareket.destination).searchParams.get('apikey');
+  for (const [s, fn] of [['/robots/sayac.json', 'robot_hareket_sayac_oku'], ['/robots/anlik.json', 'robot_hareket_anlik_oku']]) {
+    const r = bul(s);
+    assert.ok(r, `${s} rewrite yok`);
+    const u = new URL(r.destination);
+    assert.equal(u.origin + u.pathname, new URL(hareket.destination).origin + '/rest/v1/rpc/' + fn);
+    assert.equal(u.searchParams.get('apikey'), anahtar, 'anahtar 0078 okuyucusununkiyle aynı değil');
+    assert.ok(MIG.includes(`function ${fn}()`), `${fn} göçte yok`);
+  }
+  const rol = JSON.parse(Buffer.from(anahtar.split('.')[1], 'base64url').toString()).role;
+  assert.equal(rol, 'anon', 'rewrite anahtarı anon değil');
+  const baslik = v.headers.find((h) => h.source === '/robots/:dosya(hareket|hareket-tam|sayac|anlik).json');
+  assert.ok(baslik && baslik.headers.some((x) => x.key === 'X-Robots-Tag'), 'sayaç yolları önbellek/noindex başlığında değil');
+});
+
+test('5 · basılı sayaç dosyası kapıdan geçer, jeton ≥ 34,37 milyar (29 Eyl 05:4x tekil ölçüm), hiçbir birim negatif değil', () => {
+  const r = spawnSync('python3', ['-c', 'import json,sys; sys.path.insert(0,"tools/kur"); import hareket_sayac as H; '
+    + 'H.sayac_kapisi(json.load(open("tools/kur/sayac-son.json"))); print("ok")'], { cwd: KOK, encoding: 'utf8', env: ortam });
+  assert.equal(r.stdout.trim(), 'ok', r.stderr);
+  assert.ok(SAYAC.birim.jeton >= 34368165679, `jeton ${SAYAC.birim.jeton} < 34.368.165.679`);
+  assert.equal(SAYAC.birim.jeton, SAYAC.birim.jeton_okunan + SAYAC.birim.jeton_yazilan);
+  assert.ok(SAYAC.birim.cagri >= 153441 && SAYAC.birim.git_satir >= 525291 && SAYAC.birim.arsiv_dosya >= 13336581, JSON.stringify(SAYAC.birim));
+});
+
+test('5 · /robots ve /robots/hareket: altı kutu basılı dosyayla birebir · yalnız mevcut sınıflar · betik basılıdan küçüğü yazmaz', () => {
+  for (const f of ['robots.html', 'robots/hareket/index.html']) {
+    const doc = oku(f);
+    const blok = doc.match(/<div class="hk-sinif" data-hk-toplam data-hk-toplam-kaynak="\/robots\/sayac\.json">[\s\S]*?<\/p><\/div>/);
+    assert.ok(blok, `${f}: sayaç bloğu yok`);
+    const kutu = [...blok[0].matchAll(/data-hk-toplam-sayi="(\w+)" data-hk-toplam-deger="(\d+)"/g)].map((m) => [m[1], +m[2]]);
+    assert.deepEqual(kutu.map((x) => x[0]), ['jeton', 'cagri', 'yanit', 'git_satir', 'kosu', 'arsiv_dosya'], f);
+    for (const [b, n] of kutu) assert.equal(n, SAYAC.birim[b], `${f}: ${b} basılı ${n} ≠ dosya ${SAYAC.birim[b]}`);
+    // yeni CSS 0: bloktaki her sınıf sayfanın başka yerinde de kullanılıyor (kaynak = /robots'un çip sarmalayıcısı)
+    const siniflar = new Set([...blok[0].matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
+    const disari = doc.replace(blok[0], '');
+    for (const s of siniflar) {
+      assert.ok(['hk-alt', 'hk-baslik', 'hk-sayac', 'hk-sinif', 'k', 'kaynak'].includes(s), `${f}: yeni sınıf ${s}`);
+      assert.ok(new RegExp(`class="[^"]*\\b${s}\\b`).test(disari), `${f}: ${s} sınıfı yalnız sayaç bloğunda`);
+    }
+    assert.ok(doc.includes(`data-hk-toplam-an="${SAYAC.olcum_zamani}"`), `${f}: ölçüm zamanı basılı dosyayla aynı değil`);
+  }
+  // betik (vm): canlı değer büyükse yazılır, küçükse basılı kalır; 404'te dokunmaz
+  const doc = oku('robots/hareket/index.html');
+  const betik = doc.match(/\/\* Asla azalmayan sayaç[\s\S]*?\}\)\(\);/)[0];
+  const kutular = {};
+  const el = (ad, deger) => ({ _t: '', a: { 'data-hk-toplam-sayi': ad, 'data-hk-toplam-deger': String(deger) },
+    getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = v; }, removeAttribute(k) { delete this.a[k]; },
+    set textContent(v) { this._t = v; }, get textContent() { return this._t; } });
+  kutular.jeton = el('jeton', 100); kutular.cagri = el('cagri', 50);
+  const zaman = el('zaman', 0); zaman.a = { 'data-hk-toplam-an': '2026-09-29T06:00:00+03:00' };
+  const K = { getAttribute: () => '/robots/sayac.json', querySelectorAll: () => [kutular.jeton, kutular.cagri],
+    querySelector: (s) => (s.includes('zaman') ? zaman : null) };
+  let cevap = null;
+  const ctx = { window: {}, console: { info() {} }, Intl, Date, Math, String, isNaN,
+    document: { hidden: false, documentElement: { lang: 'tr' }, querySelector: () => K, addEventListener() {} },
+    fetch: () => Promise.resolve({ ok: !!cevap, json: () => Promise.resolve(cevap) }), setInterval() {} };
+  ctx.window.fetch = ctx.fetch;
+  vm.createContext(ctx);
+  cevap = { surum: 1, yazici: 5, olcum_zamani: '2026-09-29T04:30:00+00:00', birim: { jeton: 34451975275, cagri: 49 } };
+  vm.runInContext(betik, ctx);
+  return new Promise((ok) => setTimeout(ok, 20)).then(() => {
+    assert.equal(kutular.jeton.textContent, '34,45 milyar', 'canlı büyük değer yazılmadı');
+    assert.equal(kutular.jeton.a['data-hk-toplam-deger'], '34451975275');
+    assert.equal(kutular.cagri.a['data-hk-toplam-deger'], '50', 'canlı küçük değer basılıyı AZALTTI');
+    assert.equal(kutular.cagri.textContent, '50');
+    assert.match(zaman.textContent, /^Ölçüm 29 Eylül 07:30\.$/);
+    assert.equal(ctx.window.RC_SAYAC.kisa(34368165679, 'en'), '34.36 billion');
+    assert.equal(ctx.window.RC_SAYAC.kisa(999999999, 'tr'), '999.999.999');
+    assert.equal(ctx.window.RC_SAYAC.gecerli({ surum: 1, yazici: 4, birim: {} }), false, 'yazici 4 cevabı sayaç sayılmamalı');
+  });
+});
+
+test('6 · toplayıcı betiği sayacı gönderir (hareket gönderimi düşse de) · toplayıcı kaynağında satır silen SQL yok', () => {
+  const sh = oku('tools/launchd/hareket-topla.sh');
+  assert.match(sh, /hareket_sayac\.py" --gonder/);
+  assert.ok(!/exec "\$KASA_SH"/.test(sh), 'exec kalırsa sayaç satırı hiç koşmaz');
+  const kaynak = oku('tools/kur/hareket_sayac.py').split('def sina(')[0];
+  assert.ok(!/delete\s+from|truncate/i.test(kaynak.replace(/raise\(abort, 'defter: satır silinmez'\)/g, '')), 'toplayıcıda silme');
+  assert.match(kaynak, /before delete on %s begin/, 'defter silme tetiği yok');
+});

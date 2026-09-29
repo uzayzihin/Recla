@@ -1,0 +1,1268 @@
+# -*- coding: utf-8 -*-
+"""Hareket sayacı · S22 (D1): robotların her hareketi, tek tek, ASLA AZALMAYAN sayaçta. /robots/sayac.json · /robots/anlik.json.
+
+NEDEN (kullanıcı, birebir): "LOG EVERYTHING - EVERY ACTION AUDITABLE" (29 Eyl 05:2x) · "dalga mi geciyorsun son gunlerde milyonlarca
+hareket oldu bir sey degismiyor robots sayfasinda" · "25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4 GUN ONCEKI PLAN SU AN 10
+MILYARLARCA CIKMASI LAZIM" · 26 Eyl: "salisesi salisesine kımıldayan her kodu movement olarak işlemeliyiz bizi küçültmeyeceksin" ·
+"sayac asla eksilmeden surekli artacak ama altindaki log u arsivlicez zamanla" (25-CANLI-PLAN:431, K21 · K22 · K23).
+Ölçüm (29 Eyl 05:3x): canlı /robots/hareket.json 7 günde 734 satır (yalnız n8n + git + kayıt); aynı 7 günde dökümlerde 88.759 tekil araç
+çağrısı ve 18,45 milyar tekil jeton vardı. /robots/sayac.json ve /robots/anlik.json 404 (S22 hiç başlatılmamıştı).
+
+TANIM (25-CANLI-PLAN K21): hareket = jeton (robotların okuduğu + yazdığı, önbellek dahil) + kod satırı + dosya + araç çağrısı.
+  jeton      her model yanıtı BİR KEZ (message.id; aynı yanıtın satırları arasında alan başına EN BÜYÜK değer). usage içindeki
+             "iterations" listesi aynı dört alanı tekrar eder; regex onu ikinci kez sayar (26 Eyl'in 59,47 milyarı bu yüzden şişti:
+             o günün tekil karşılığı 18,25 milyar). Burada yalnız usage'ın kendi dört alanı okunur.
+  cagri      her tool_use kimliği BİR KEZ (kaynaklar arası tekil: masaüstü denetim dökümü ile iç döküm, robot akışı ile oturum dökümü
+             aynı çağrıyı taşır).
+  git_satir  bütün ortak git dizinlerinin bütün dallarındaki her commit BİR KEZ (hash), eklenen + silinen satır (numstat).
+  arsiv      Masters dosyası (13.336.581; "_" ile başlayan ad hariç): hareket değil ARŞİV sayımı, ayrı etiketle.
+KAYNAKLAR (hepsi artımlı; imleç = dosya başına ofset):
+  oturum    ~/.claude/projects/**/*.jsonl (üst döküm · alt ajan · iş akışı ajanı)
+  masaustu  ~/Library/Application Support/Claude/local-agent-mode-sessions/** (denetim dökümü + GİZLİ .claude dizinindeki iç döküm;
+            rg/glob gizli dizini atlar, os.walk atlamaz)
+  robot     $/Robotlar/**/akis.jsonl (başsız robot koşuları; oturum dökümünün kopyası, tekil anahtarla güvenli)
+  eylem     $/Bilinc/orkestra/eylem-defteri/*.jsonl (şefin her eylemi; her satır bir hareket)
+  git       ortak git dizinleri (RECLA_SAYAC_GIT ya da tarama)
+  akis      otomasyon sunucusunun yürütmeleri (public API, N8N_API_KEY kasadan; yoksa "kurulmadi", sayı uydurulmaz)
+  arsiv     Masters (dizin mtime'ı artımlı)
+
+DEFTER (~/.recla/hareket-defter.sqlite, RECLA_SAYAC_DEFTER): imlec · yanit · cagri · sonuc_bekleyen · oturum · git_commit · eylem ·
+  akis_calisma · masters_dizin · yuksek_su · arsiv · tur. SATIR ASLA SİLİNMEZ (tetik); toplam = SUM; yayına giden = MAX(yüksek su, SUM).
+  Log arşivlense ya da silinse bile sayaç düşmez: kaybolan dosyanın imleci ve satırları defterde kalır.
+ARTIMLI OKUMA: stat → inode ve ilk ≤4 KB özeti aynı, boyut ≥ ofset ise ofsete atla, yalnız SON TAM SATIRA (\\n) kadar oku; yarım son satır
+  bir sonraki tura kalır. Boyut küçüldüyse ya da özet değiştiyse 0'dan oku (tekil anahtarlar çift saymayı önler). Yeni inode 0'dan.
+YAYIN: paket yalnız sayı · zaman · kapalı küme kodu taşır (paket_kapisi + hareket.YASAK); yol, komut, metin, araç adı, oturum kimliği 0.
+
+  python3 tools/kur/hareket_sayac.py --kuru              bir tur + özet (yazma yalnız yerel deftere; ağ yalnız akış GET)
+  python3 tools/kur/hareket_sayac.py --kuru --json       /robots/sayac.json + /robots/anlik.json biçimi + sürüm 5 paket
+  python3 tools/kur/hareket_sayac.py --yaz <sayac.json> [<anlik.json>]
+                                                         basılı son durum (tools/kur/sayac-son.json): önce kapı, sonra yazım
+  python3 tools/kur/hareket_sayac.py --gonder            sürüm 5 paketi webhook'a (kasa.sh n8n-api,robot-hareket -- ile; 0089 şart)
+  python3 tools/kur/hareket_sayac.py --sina              kırmızı/yeşil (sahte kökler; gerçek dosya okunmaz, yazılmaz)
+  python3 tools/kur/hareket_sayac.py --sozluk-json       kümeler (0089 CHECK eşliği test/hareket-sayac.test.mjs'te)
+
+Kaynak izi (ham Masters, grep -F): a0GjG6td · kareler-ocr.jsonl:7568 · "Log everything - every action auditable" ·
+XJUqWH34:15 "I don't recommend any of you pretend that something is implemented when it isn't." (ölçülemeyen kaynak "kurulmadi"/
+"okunamadi", 0 yazılmaz). İmleç, sqlite, yüksek su, dizin mtime'ı: ders kapsamıyor [TÜRETİLDİ].
+"""
+import datetime as dt
+import fcntl, hashlib, json, os, pathlib, re, sqlite3, ssl, subprocess, sys, time, urllib.error, urllib.request
+
+KUR = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(KUR))
+import hareket as H            # noqa: E402  (kümeler, YASAK, rol_bul, zaman_coz, webhook adresi)
+import hareket_sinif as HS     # noqa: E402  (araç çağrısı → H1 · H2 · H3 · H4)
+
+EV = pathlib.Path.home()
+
+
+def _yol(ad, varsayilan):
+    return pathlib.Path(os.environ.get(ad, str(varsayilan)))
+
+
+def kokler():
+    """Kaynak kökleri (her çağrıda ortamdan: sınama sahte kök verir)."""
+    return {
+        "oturum": _yol("RECLA_SAYAC_CC", H.AJAN_KOK),
+        "masaustu": _yol("RECLA_SAYAC_COWORK", EV / "Library" / "Application Support" / "Claude" / "local-agent-mode-sessions"),
+        "robot": _yol("RECLA_SAYAC_ROBOT", H.ROBOTLAR),
+        "eylem": _yol("RECLA_SAYAC_EYLEM", H.OLCUM_KOK / "Bilinc" / "orkestra" / "eylem-defteri"),
+        "arsiv": _yol("RECLA_SAYAC_MASTERS", H.OLCUM_KOK / "Masters"),
+    }
+
+
+def defter_yolu():
+    return _yol("RECLA_SAYAC_DEFTER", EV / ".recla" / "hareket-defter.sqlite")
+
+
+YOKLA_URL = os.environ.get("RECLA_SAYAC_YOKLA", "https://recla.app/robots/sayac.json")
+SURUM = 1                      # sayac.json / anlik.json biçim sürümü
+YAZICI = 5                     # 0089: robot_hareket_yaz sürüm 5 (sayaç + anlık + dakika)
+KOSAN_SN = H.KOSAN_DK * 60     # "şu an koşan" = son yazımı bu kadar saniyeden yeni döküm (hareket.KOSAN_DK ile aynı eşik)
+ANLIK_SN = 60                  # "son 60 sn": anlık bölümün penceresi
+DAKIKA_DK = 60                 # anlik.json'a giden dakika özetinin penceresi (dk)
+DAKIKA_PAKET_SA = 6            # sürüm 5 pakete giden dakika satırlarının penceresi (saat); veritabanı greatest() ile yazar
+DAKIKA_UST = 5000              # bir pakette en çok bu kadar dakika satırı (0089 CHECK ile aynı)
+SAYI_UST = 10 ** 15            # bir birimin üst sınırı (jeton 29 Eyl 3,4·10^10; 0089 CHECK ile aynı)
+PARCA = 8 * 1024 * 1024        # okuma parçası (bayt)
+BAS_UZ = 4096                  # dosyanın baştan yazıldığını yakalayan özetin uzunluğu
+
+# ——— kapalı kümeler (0089 CHECK'leri bunlarla birebir; test/hareket-sayac.test.mjs eşliği ölçer) ——————————————————————
+# Adlar hareket.YASAK'a takılmaz: "claude", "n8n", "session", "token" paket metninde geçemez, bu yüzden kaynak "oturum", "akis".
+BIRIM = ("jeton", "jeton_okunan", "jeton_yazilan", "yanit", "cagri", "arac_adi", "dokum", "kosu", "oturum",
+         "git_satir", "git_commit", "eylem", "akis_calismasi", "arsiv_dosya")
+KAYNAK = ("oturum", "masaustu", "robot", "eylem", "git", "akis", "arsiv")
+KAYNAK_BIRIM = {
+    "oturum": ("jeton", "jeton_okunan", "jeton_yazilan", "yanit", "cagri", "dokum", "kosu", "oturum"),
+    "masaustu": ("jeton", "jeton_okunan", "jeton_yazilan", "yanit", "cagri", "dokum", "kosu", "oturum"),
+    "robot": ("jeton", "jeton_okunan", "jeton_yazilan", "yanit", "cagri", "dokum", "kosu", "oturum"),
+    "eylem": ("eylem",), "git": ("git_satir", "git_commit"), "akis": ("akis_calismasi",), "arsiv": ("arsiv_dosya",),
+}
+DURUM = ("okundu", "okunamadi", "kurulmadi")
+DAKIKA_SINIF = ("H1", "H2", "H3", "H4")            # okunan · ölçülen · denenen · reddedilen/başarısız (hareket_sinif)
+DAKIKA_ROL = ("ust_oturum", "masaustu", "robot") + H.ROL + H.KAYIT_ROBOT
+KOSAN_TUR = ("ust_oturum", "alt_ajan", "is_akisi", "masaustu", "robot")
+SON60 = ("cagri", "yanit", "jeton")
+KOPYA = {("masaustu", "audit"), ("robot", "akis")}  # başka dökümün kopyası: döküm sayılır, koşu sayılmaz
+assert len(set(DAKIKA_ROL)) == len(DAKIKA_ROL), "rol kümesinde çakışma"
+for _v in BIRIM + KAYNAK + DAKIKA_ROL + KOSAN_TUR + SON60:
+    assert not H.YASAK.search(_v), "küme değeri YASAK'a takılıyor: %s" % _v
+
+F = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+UTC = dt.timezone.utc
+_SID = re.compile(rb'"session(?:Id|_id)"\s*:\s*"([0-9A-Za-z_-]{8,80})"')
+_ISO_TAM = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$")
+_GUN = re.compile(r"^\d{4}-\d\d-\d\d$")
+_DK = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:00[+-]\d\d:\d\d$")   # dakika başı (yerel dosya +03:00, okuyucu +00:00)
+
+
+class SayacDurdu(SystemExit):
+    """Paket ya da yayın dosyası kapıdan geçmedi (yol, metin, küme dışı değer, küçülen toplam). Hiçbir şey yazılmaz, gönderilmez."""
+
+
+# ——— zaman —————————————————————————————————————————————————————————————————————————————————————————————————————
+def utc_iso(ts):
+    """Döküm zamanı → UTC 'YYYY-MM-DDTHH:MM:SS' (sıralanabilir metin) ya da None. Hızlı yol: 'Z' ile biten."""
+    if not isinstance(ts, str) or len(ts) < 19:
+        return None
+    if ts.endswith("Z") and ts[10:11] == "T":
+        return ts[:19]
+    try:
+        return H.zaman_coz(ts).astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S")
+    except (ValueError, TypeError):
+        return None
+
+
+def tr_iso(an):
+    return an.astimezone(H.TR_SAAT).replace(microsecond=0).isoformat()
+
+
+def utc_metin(an):
+    return an.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def dk_tr(utc_dk):
+    """'YYYY-MM-DDTHH:MM' (UTC) → 'YYYY-MM-DDTHH:MM:00+03:00' (Türkiye saati; dakika özetinin anahtarı)."""
+    an = dt.datetime.strptime(utc_dk, "%Y-%m-%dT%H:%M").replace(tzinfo=UTC)
+    return tr_iso(an)
+
+
+# ——— defter —————————————————————————————————————————————————————————————————————————————————————————————————————
+SEMA = """
+create table if not exists imlec (yol text primary key, kaynak text not null, tur text not null, rol text not null,
+  cihaz integer, inode integer, ofset integer not null default 0, boyut integer, mtime real, bas_ozet text, bas_uz integer,
+  ilk text, son_okuma text, satir integer not null default 0, bozuk integer not null default 0);
+create table if not exists yanit (mesaj_id text primary key, kaynak text not null, zaman text,
+  girdi integer not null, cikti integer not null, onbellek_okuma integer not null, onbellek_yazma integer not null);
+create table if not exists cagri (tool_use_id text primary key, arac text, zaman text, kaynak text not null, rol text not null,
+  basari integer, h2 integer not null default 0, sonuc integer);
+create table if not exists sonuc_bekleyen (tool_use_id text primary key, hata integer not null, cozuldu integer not null default 0);
+create table if not exists oturum (kimlik text primary key, kaynak text not null, ilk text);
+create table if not exists git_commit (hash text primary key, depo text, eklenen integer not null, silinen integer not null, zaman text);
+create table if not exists eylem (dosya text not null, ofset integer not null, zaman text, primary key (dosya, ofset));
+create table if not exists akis_calisma (kimlik text primary key, zaman text, durum text);
+create table if not exists masters_dizin (yol text primary key, mtime_ns integer, dosya integer not null, altlar text not null);
+create table if not exists yuksek_su (birim text primary key, deger integer not null, zaman text);
+create table if not exists arsiv (yol text primary key, hedef text not null, boyut integer, sha256 text, zaman text);
+create table if not exists tur (zaman text primary key, sure_ms integer, bayt integer, satir integer, dosya integer, durum text);
+create index if not exists cagri_zaman on cagri (zaman);
+create index if not exists yanit_zaman on yanit (zaman);
+"""
+SILINMEZ = ("imlec", "yanit", "cagri", "oturum", "git_commit", "eylem", "akis_calisma", "yuksek_su", "arsiv", "tur",
+            "sonuc_bekleyen", "masters_dizin")
+
+
+def defter_ac(yol=None):
+    yol = pathlib.Path(yol or defter_yolu())
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(str(yol), timeout=120)
+    db.execute("pragma journal_mode=wal")
+    db.execute("pragma synchronous=normal")
+    db.executescript(SEMA)
+    # Satır asla silinmez; yüksek su asla düşmez (defterin kendi emniyeti; yayın tarafında 0089 tetiği aynı kuralı taşır).
+    for t in SILINMEZ:
+        db.execute("create trigger if not exists %s_silinmez before delete on %s begin "
+                   "select raise(abort, 'defter: satır silinmez'); end" % (t, t))
+    db.execute("create trigger if not exists yuksek_su_dusmez before update on yuksek_su when new.deger < old.deger begin "
+               "select raise(abort, 'defter: yüksek su düşmez'); end")
+    db.commit()
+    return db
+
+
+class Kilit:
+    """Aynı anda iki tur defteri yazmasın (launchd + elle). Kilit alınamazsa 120 sn bekler, sonra durur."""
+    def __init__(self, yol):
+        self.yol = pathlib.Path(str(yol) + ".kilit")
+        self.f = None
+
+    def __enter__(self):
+        self.yol.parent.mkdir(parents=True, exist_ok=True)
+        self.f = open(self.yol, "w")
+        son = time.time() + 120
+        while True:
+            try:
+                fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return self
+            except OSError:
+                if time.time() > son:
+                    raise SayacDurdu("başka bir tur defteri tutuyor (120 sn beklendi)")
+                time.sleep(1)
+
+    def __exit__(self, *a):
+        fcntl.flock(self.f, fcntl.LOCK_UN)
+        self.f.close()
+        return False
+
+
+# ——— dosya türü ve rol ———————————————————————————————————————————————————————————————————————————————————————————————
+def tur_bul(kaynak, rel):
+    r = "/" + rel
+    if kaynak == "oturum":
+        if rel.count("/") == 1:
+            return "ust"
+        if "/subagents/workflows/" in r:
+            return "is_akisi"
+        if "/subagents/" in r:
+            return "alt_ajan"
+        return "diger"
+    if kaynak == "masaustu":
+        if rel.endswith("audit.jsonl"):
+            return "audit"
+        if "/subagents/" in r:
+            return "alt_ajan"
+        return "ic"
+    if kaynak == "robot":
+        return "akis"
+    return "eylem"
+
+
+def _meta_rol(yol, wf):
+    """Alt ajanın rolü: eşi agent-*.meta.json'dan hareket.rol_bul ile (açıklama yayına çıkmaz, yalnız ROL kodu döner)."""
+    meta = yol.with_name(yol.name[:-len(".jsonl")] + ".meta.json")
+    try:
+        m = json.loads(meta.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        m = {}
+    if not isinstance(m, dict):
+        m = {}
+    aciklama = m.get("description") if isinstance(m.get("description"), str) else None
+    evre = m.get("workflowPhase") if isinstance(m.get("workflowPhase"), str) else None
+    rol = H.rol_bul(m.get("agentType"), None if wf else aciklama, aciklama if wf else None, evre)
+    return rol if rol in H.ROL else "genel"
+
+
+def rol_bul(kaynak, tur, yol, rel):
+    if kaynak == "oturum":
+        if tur == "ust":
+            return "ust_oturum"
+        return _meta_rol(yol, tur == "is_akisi")
+    if kaynak == "masaustu":
+        return _meta_rol(yol, False) if tur == "alt_ajan" else "masaustu"
+    if kaynak == "robot":
+        ad = rel.split("/", 1)[0]
+        return ad if ad in H.KAYIT_ROBOT else "robot"
+    return "ust_oturum"
+
+
+def kosan_turu(kaynak, tur):
+    if kaynak == "oturum":
+        return {"ust": "ust_oturum", "alt_ajan": "alt_ajan", "is_akisi": "is_akisi"}.get(tur)
+    if kaynak == "masaustu":
+        return None if tur == "audit" else "masaustu"
+    if kaynak == "robot":
+        return "robot"
+    return None
+
+
+def dosyalar(kaynak, kok):
+    """Kaynağın jsonl dosyaları (os.walk GİZLİ dizinlere de iner: masaüstünün iç dökümü .claude altında). (yol, göreli yol)."""
+    if kaynak == "eylem":
+        for p in sorted(kok.glob("*.jsonl")):
+            yield p, p.name
+        return
+    for root, dirs, fs in os.walk(str(kok)):
+        dirs[:] = sorted(d for d in dirs if d not in ("node_modules", ".git"))
+        for f in sorted(fs):
+            if not f.endswith(".jsonl"):
+                continue
+            if kaynak == "robot" and f != "akis.jsonl":
+                continue
+            p = pathlib.Path(root) / f
+            yield p, str(p.relative_to(kok))
+
+
+def _ozet(yol, n):
+    if not n:
+        return ""
+    with open(yol, "rb") as f:
+        return hashlib.sha1(f.read(n)).hexdigest()
+
+
+# ——— tur ————————————————————————————————————————————————————————————————————————————————————————————————————————
+class Tur:
+    def __init__(self, db, simdi=None):
+        self.db = db
+        self.simdi = simdi or dt.datetime.now(UTC)
+        self.durum = {}
+        self.not_ = {"dosya": 0, "okunan_dosya": 0, "bayt": 0, "satir": 0, "bozuk": 0, "bastan": 0, "kaybolan": 0}
+        self.masters = None
+
+    # — satır —
+    def _satir(self, b, a, eylem_dosya, bas):
+        if eylem_dosya is not None:
+            try:
+                d = json.loads(b)
+            except ValueError:
+                a["bozuk"] += 1
+                return
+            z = None
+            if isinstance(d, dict) and isinstance(d.get("tarih"), str) and isinstance(d.get("saat"), str):
+                try:
+                    z = utc_metin(dt.datetime.strptime(d["tarih"] + "T" + d["saat"][:5], "%Y-%m-%dT%H:%M").replace(tzinfo=H.TR_SAAT))
+                except ValueError:
+                    z = None
+            a["eylem"].append((eylem_dosya, bas, z))
+            return
+        if b'"usage"' not in b and b"tool_use" not in b and b"tool_result" not in b:
+            m = _SID.search(b)
+            if m:
+                a["oturum"].add(m.group(1).decode("ascii", "replace"))
+            return
+        try:
+            d = json.loads(b)
+        except ValueError:
+            a["bozuk"] += 1
+            return
+        if not isinstance(d, dict):
+            return
+        sid = d.get("sessionId") or d.get("session_id")
+        if isinstance(sid, str) and sid:
+            a["oturum"].add(sid[:80])
+        m = d.get("message")
+        if not isinstance(m, dict):
+            return
+        zaman = utc_iso(d.get("timestamp"))
+        u = m.get("usage")
+        mid = m.get("id") or d.get("requestId") or d.get("request_id") or d.get("uuid")
+        if isinstance(u, dict) and isinstance(mid, str) and mid:
+            v = [u.get(k) if type(u.get(k)) is int and u.get(k) >= 0 else 0 for k in F]
+            e = a["yanit"].get(mid)
+            if e is None:
+                a["yanit"][mid] = [zaman] + v
+            else:
+                if zaman and (e[0] is None or zaman < e[0]):
+                    e[0] = zaman
+                for i in range(4):
+                    if v[i] > e[i + 1]:
+                        e[i + 1] = v[i]
+        c = m.get("content")
+        if not isinstance(c, list):
+            return
+        for x in c:
+            if not isinstance(x, dict):
+                continue
+            t = x.get("type")
+            if t == "tool_use" and isinstance(x.get("id"), str) and x["id"]:
+                tid = x["id"]
+                if tid in a["cagri"]:
+                    continue
+                ad = str(x.get("name") or "")[:200]
+                try:
+                    s, _ = HS.sinifla(ad, x.get("input"), {"is_error": False, "content": ""})
+                except Exception:                      # sınıflayıcı bir girdide düşerse çağrı yine sayılır (H3), sınıfı "yapılan"
+                    s = {"H3", "H5"}
+                a["cagri"][tid] = (ad, zaman, 1 if "H1" in s else 2, 1 if "H2" in s else 0)
+            elif t == "tool_result" and isinstance(x.get("tool_use_id"), str) and x["tool_use_id"]:
+                hata = x.get("is_error") is True or HS.cikis_hatasi_mi(x.get("content"))
+                a["sonuc"][x["tool_use_id"]] = 1 if hata else 0
+
+    # — dosya —
+    def dosya(self, yol, kaynak, rel):
+        ys = str(yol)
+        try:
+            st = os.stat(ys)
+        except OSError:
+            return
+        self.not_["dosya"] += 1
+        db = self.db
+        r = db.execute("select cihaz, inode, ofset, mtime, bas_ozet, bas_uz, tur, rol from imlec where yol = ?", (ys,)).fetchone()
+        if r is None:
+            tur = tur_bul(kaynak, rel)
+            rol = rol_bul(kaynak, tur, yol, rel)
+            ofset, yeni = 0, True
+        else:
+            cihaz, inode, ofset, mtime, bas_ozet, bas_uz, tur, rol = r
+            yeni = False
+            if (st.st_dev, st.st_ino) != (cihaz, inode) or st.st_size < ofset:
+                ofset = 0
+                self.not_["bastan"] += 1
+            elif st.st_size == ofset and st.st_mtime == mtime:
+                return
+            elif bas_uz:
+                try:
+                    if _ozet(ys, bas_uz) != bas_ozet:
+                        ofset = 0
+                        self.not_["bastan"] += 1
+                except OSError:
+                    return
+        a = {"yanit": {}, "cagri": {}, "sonuc": {}, "oturum": set(), "eylem": [], "satir": 0, "bozuk": 0}
+        eylem_dosya = rel if kaynak == "eylem" else None
+        bas = ofset
+        try:
+            with open(ys, "rb") as f:
+                f.seek(ofset)
+                kalan = b""
+                while True:
+                    parca = f.read(PARCA)
+                    if not parca:
+                        break
+                    veri = kalan + parca
+                    son = veri.rfind(b"\n")
+                    if son < 0:
+                        kalan = veri
+                        continue
+                    i = 0
+                    while i <= son:
+                        j = veri.index(b"\n", i)
+                        if j > i:
+                            a["satir"] += 1
+                            self._satir(veri[i:j], a, eylem_dosya, bas + i)
+                        i = j + 1
+                    bas += son + 1
+                    kalan = veri[son + 1:]
+        except OSError:
+            self.durum[kaynak] = "okunamadi"
+            return
+        yeni_ofset = bas
+        self.not_["okunan_dosya"] += 1
+        self.not_["bayt"] += yeni_ofset - ofset
+        self.not_["satir"] += a["satir"]
+        self.not_["bozuk"] += a["bozuk"]
+        bu = min(BAS_UZ, yeni_ofset)
+        try:
+            oz = _ozet(ys, bu)
+        except OSError:
+            return
+        simdi = utc_metin(self.simdi)
+        with db:
+            if a["yanit"]:
+                db.executemany(
+                    "insert into yanit (mesaj_id, kaynak, zaman, girdi, cikti, onbellek_okuma, onbellek_yazma) values (?,?,?,?,?,?,?) "
+                    "on conflict (mesaj_id) do update set girdi = max(girdi, excluded.girdi), cikti = max(cikti, excluded.cikti), "
+                    "onbellek_okuma = max(onbellek_okuma, excluded.onbellek_okuma), "
+                    "onbellek_yazma = max(onbellek_yazma, excluded.onbellek_yazma), "
+                    "zaman = case when yanit.zaman is null or (excluded.zaman is not null and excluded.zaman < yanit.zaman) "
+                    "then excluded.zaman else yanit.zaman end",
+                    [(mid, kaynak, e[0], e[1], e[2], e[3], e[4]) for mid, e in a["yanit"].items()])
+            if a["cagri"]:
+                db.executemany("insert or ignore into cagri (tool_use_id, arac, zaman, kaynak, rol, basari, h2) values (?,?,?,?,?,?,?)",
+                               [(tid, v[0], v[1], kaynak, rol, v[2], v[3]) for tid, v in a["cagri"].items()])
+            for tid, hata in a["sonuc"].items():
+                cur = db.execute("update cagri set sonuc = case when ? = 1 then 4 else basari end where tool_use_id = ? and sonuc is null",
+                                 (hata, tid))
+                if cur.rowcount == 0 and db.execute("select 1 from cagri where tool_use_id = ?", (tid,)).fetchone() is None:
+                    db.execute("insert or ignore into sonuc_bekleyen (tool_use_id, hata) values (?, ?)", (tid, hata))
+            if a["oturum"]:
+                db.executemany("insert or ignore into oturum (kimlik, kaynak, ilk) values (?,?,?)",
+                               [(s, kaynak, simdi) for s in a["oturum"]])
+            if a["eylem"]:
+                db.executemany("insert or ignore into eylem (dosya, ofset, zaman) values (?,?,?)", a["eylem"])
+            if yeni:
+                db.execute("insert into imlec (yol, kaynak, tur, rol, cihaz, inode, ofset, boyut, mtime, bas_ozet, bas_uz, ilk, son_okuma, "
+                           "satir, bozuk) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                           (ys, kaynak, tur, rol, st.st_dev, st.st_ino, yeni_ofset, st.st_size, st.st_mtime, oz, bu, simdi, simdi,
+                            a["satir"], a["bozuk"]))
+            else:
+                db.execute("update imlec set cihaz = ?, inode = ?, ofset = ?, boyut = ?, mtime = ?, bas_ozet = ?, bas_uz = ?, "
+                           "son_okuma = ?, satir = satir + ?, bozuk = bozuk + ? where yol = ?",
+                           (st.st_dev, st.st_ino, yeni_ofset, st.st_size, st.st_mtime, oz, bu, simdi, a["satir"], a["bozuk"], ys))
+
+    def bekleyenler(self):
+        """Sonucu çağrısından önce okunan (başka dosyada ya da sırada önce gelen) araç sonuçları: çağrı gelince bağlanır."""
+        db = self.db
+        with db:
+            for tid, hata in db.execute("select tool_use_id, hata from sonuc_bekleyen where cozuldu = 0").fetchall():
+                if db.execute("select 1 from cagri where tool_use_id = ?", (tid,)).fetchone() is None:
+                    continue
+                db.execute("update cagri set sonuc = case when ? = 1 then 4 else basari end where tool_use_id = ? and sonuc is null",
+                           (hata, tid))
+                db.execute("update sonuc_bekleyen set cozuldu = 1 where tool_use_id = ?", (tid,))
+
+    def kaynak(self, ad, kok):
+        if not kok.is_dir():
+            self.durum[ad] = "kurulmadi"
+            return
+        try:
+            liste = list(dosyalar(ad, kok))
+        except OSError:
+            self.durum[ad] = "okunamadi"
+            return
+        self.durum[ad] = "okundu"
+        for p, rel in liste:
+            self.dosya(p, ad, rel)
+        if self.durum.get(ad) == "okundu":
+            bilinen = self.db.execute("select count(*) from imlec where kaynak = ?", (ad,)).fetchone()[0]
+            self.not_["kaybolan"] += max(0, bilinen - len(liste))
+
+    # — git —
+    def git(self):
+        depolar = git_depolari()
+        if not depolar:
+            self.durum["git"] = "kurulmadi"
+            return
+        db = self.db
+        okunan = 0
+        for ortak, ad in depolar:
+            r = subprocess.run(["git", "--git-dir=" + ortak, "rev-list", "--all"], capture_output=True, text=True, timeout=300)
+            if r.returncode:
+                continue
+            okunan += 1
+            hepsi = [h for h in r.stdout.split() if re.match(r"^[0-9a-f]{40}$", h)]
+            bilinen = set()
+            for i in range(0, len(hepsi), 500):
+                parti = hepsi[i:i + 500]
+                bilinen |= {x[0] for x in db.execute("select hash from git_commit where hash in (%s)" % ",".join("?" * len(parti)), parti)}
+            yeni = [h for h in hepsi if h not in bilinen]
+            if not yeni:
+                continue
+            r = subprocess.run(["git", "--git-dir=" + ortak, "log", "--no-walk=unsorted", "--stdin", "--numstat", "--format=C %H %ct"],
+                               input="\n".join(yeni) + "\n", capture_output=True, text=True, timeout=600)
+            if r.returncode:
+                continue
+            satirlar, h, e, s, z = [], None, 0, 0, None
+            for l in r.stdout.splitlines():
+                if l.startswith("C "):
+                    if h:
+                        satirlar.append((h, ad, e, s, z))
+                    p = l.split()
+                    h, e, s = p[1], 0, 0
+                    z = utc_metin(dt.datetime.fromtimestamp(int(p[2]), UTC)) if len(p) > 2 and p[2].isdigit() else None
+                else:
+                    q = l.split("\t")
+                    if len(q) >= 3 and q[0].isdigit() and q[1].isdigit():
+                        e += int(q[0])
+                        s += int(q[1])
+            if h:
+                satirlar.append((h, ad, e, s, z))
+            with db:
+                db.executemany("insert or ignore into git_commit (hash, depo, eklenen, silinen, zaman) values (?,?,?,?,?)", satirlar)
+        self.durum["git"] = "okundu" if okunan else "okunamadi"
+
+    # — otomasyon akışı yürütmeleri —
+    def akis(self):
+        anahtar = os.environ.get("N8N_API_KEY", "").strip()
+        if not anahtar:
+            self.durum["akis"] = "kurulmadi"
+            return
+        db = self.db
+        imlec, sayfa, yeni = None, 0, []
+        try:
+            while sayfa < 400:                         # en çok 400 × 250 = 100 000 yürütme bir turda
+                y = "/executions?limit=250&includeData=false" + ("&cursor=" + urllib.request.quote(imlec) if imlec else "")
+                d = H._n8n(y, anahtar)
+                parti = [c for c in (d.get("data") or []) if isinstance(c, dict) and c.get("id") is not None]
+                sayfa += 1
+                kimlik = [str(c["id"]) for c in parti]
+                bilinen = {x[0] for x in db.execute("select kimlik from akis_calisma where kimlik in (%s)" % ",".join("?" * len(kimlik)),
+                                                    kimlik)} if kimlik else set()
+                for c in parti:
+                    if str(c["id"]) not in bilinen:
+                        yeni.append((str(c["id"]), utc_iso(c.get("startedAt")), str(c.get("status") or "")[:20]))
+                imlec = d.get("nextCursor")
+                if not imlec or not parti or bilinen:     # en yeniden eskiye: bilinene değince durulur
+                    break
+        except (urllib.error.URLError, OSError, ValueError):
+            self.durum["akis"] = "okunamadi"
+            return
+        with db:
+            db.executemany("insert or ignore into akis_calisma (kimlik, zaman, durum) values (?,?,?)", yeni)
+        self.durum["akis"] = "okundu"
+
+    # — Masters (arşiv sayımı; dizin mtime'ı değişmeyenin içeriği yeniden listelenmez) —
+    def arsiv(self, kok):
+        if not kok.is_dir():
+            self.durum["arsiv"] = "kurulmadi"
+            return
+        db = self.db
+        onceki = {r[0]: (r[1], r[2], r[3]) for r in db.execute("select yol, mtime_ns, dosya, altlar from masters_dizin")}
+        guncel, toplam, yigin, liste_n = [], 0, [str(kok)], 0
+        while yigin:
+            p = yigin.pop()
+            try:
+                mt = os.stat(p).st_mtime_ns
+            except OSError:
+                continue
+            e = onceki.get(p)
+            if e is not None and e[0] == mt:
+                n, altlar = e[1], json.loads(e[2])
+            else:
+                n, altlar = 0, []
+                try:
+                    with os.scandir(p) as it:
+                        for x in it:
+                            if x.name.startswith("_"):
+                                continue
+                            try:
+                                d = x.is_dir(follow_symlinks=False)
+                            except OSError:
+                                continue
+                            if d:
+                                altlar.append(x.name)
+                            else:
+                                n += 1
+                except OSError:
+                    continue
+                liste_n += 1
+                guncel.append((p, mt, n, json.dumps(sorted(altlar), ensure_ascii=False)))
+            toplam += n
+            yigin.extend(os.path.join(p, a) for a in altlar)
+        with db:
+            db.executemany("insert into masters_dizin (yol, mtime_ns, dosya, altlar) values (?,?,?,?) on conflict (yol) do update "
+                           "set mtime_ns = excluded.mtime_ns, dosya = excluded.dosya, altlar = excluded.altlar", guncel)
+        self.masters = toplam
+        self.not_["arsiv_listelenen_dizin"] = liste_n
+        self.durum["arsiv"] = "okundu"
+
+    def kos(self, kaynaklar=None, git=True, akis=True, arsiv=True):
+        t0 = time.time()
+        k = kokler()
+        for ad in ("oturum", "masaustu", "robot", "eylem"):
+            if kaynaklar is None or ad in kaynaklar:
+                self.kaynak(ad, k[ad])
+        self.bekleyenler()
+        if git:
+            self.git()
+        if akis:
+            self.akis()
+        if arsiv:
+            self.arsiv(k["arsiv"])
+        self.not_["sure_sn"] = round(time.time() - t0, 1)
+        with self.db:
+            self.db.execute("insert or ignore into tur (zaman, sure_ms, bayt, satir, dosya, durum) values (?,?,?,?,?,?)",
+                            (utc_metin(self.simdi) + ".%06d" % self.simdi.microsecond, int((time.time() - t0) * 1000),
+                             self.not_["bayt"], self.not_["satir"], self.not_["okunan_dosya"], json.dumps(self.durum)))
+        return self
+
+
+# ——— git depoları ———————————————————————————————————————————————————————————————————————————————————————————————
+def _git_tara(kok, derinlik):
+    """kok altında (derinlik sınırlı) .git taşıyan dizinler. Masters, node_modules, arşiv ve .claude (worktree kopyaları) atlanır."""
+    out, yigin = [], [(str(kok), 0)]
+    while yigin:
+        p, d = yigin.pop()
+        try:
+            with os.scandir(p) as it:
+                for x in it:
+                    if x.name == ".git":
+                        out.append(p)
+                    elif d < derinlik and x.is_dir(follow_symlinks=False) and x.name not in (
+                            "Masters", "node_modules", "_arsiv", ".claude", "Library", ".Trash"):
+                        yigin.append((x.path, d + 1))
+        except OSError:
+            continue
+    return out
+
+
+def git_depolari():
+    """[(ortak git dizini, ad)]: RECLA_SAYAC_GIT (yol listesi, os.pathsep ile) ya da tarama ($ · ~/Documents/Recla · ~/.recla).
+    Aynı deponun worktree'leri tek ortak dizine iner; klonlar ayrı dizindir ama commit tablosu hash'le tekil."""
+    env = os.environ.get("RECLA_SAYAC_GIT")
+    if env is not None:
+        adaylar = [p for p in env.split(os.pathsep) if p]
+    else:
+        adaylar = _git_tara(H.OLCUM_KOK, 3) + _git_tara(EV / "Documents" / "Recla", 2) + _git_tara(EV / ".recla", 2)
+    ortak = {}
+    for d in adaylar:
+        r = subprocess.run(["git", "-C", d, "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            c = r.stdout.strip()
+            ortak.setdefault(c, pathlib.Path(c).parent.name if pathlib.Path(c).name == ".git" else pathlib.Path(c).name)
+    return sorted(ortak.items(), key=lambda x: ("/.recla/" in x[0], x[0]))     # ana depo önce: commit'in "depo"su ilk görülen
+
+
+# ——— sayaç (defterden) ——————————————————————————————————————————————————————————————————————————————————————————————
+def _bir(db, sql, arg=()):
+    return db.execute(sql, arg).fetchone()[0] or 0
+
+
+def guncel(db, masters=None, durum=None):
+    """Defterin bugünkü SUM'ları (birim ve kaynak başına). Hiç okunmamış kaynağın birimi YAZILMAZ (0 değil; XJUqWH34:15): kaynak bu
+    turda okunduysa ya da defterde satırı varsa yazılır. masters: bu turda sayılan arşiv dosyası (yoksa o birim yazılmaz)."""
+    durum = durum or {}
+    b, k = {}, {x: {} for x in KAYNAK}
+    for kaynak in ("oturum", "masaustu", "robot"):
+        dokum = _bir(db, "select count(*) from imlec where kaynak = ?", (kaynak,))
+        if not dokum and durum.get(kaynak) != "okundu":
+            continue
+        o, y, n = db.execute("select coalesce(sum(girdi + onbellek_okuma + onbellek_yazma), 0), coalesce(sum(cikti), 0), count(*) "
+                             "from yanit where kaynak = ?", (kaynak,)).fetchone()
+        k[kaynak].update(jeton=o + y, jeton_okunan=o, jeton_yazilan=y, yanit=n, dokum=dokum)
+        k[kaynak]["cagri"] = _bir(db, "select count(*) from cagri where kaynak = ?", (kaynak,))
+        k[kaynak]["kosu"] = sum(n for t, n in db.execute("select tur, count(*) from imlec where kaynak = ? group by tur", (kaynak,))
+                                if (kaynak, t) not in KOPYA)
+        k[kaynak]["oturum"] = _bir(db, "select count(*) from oturum where kaynak = ?", (kaynak,))
+    for kaynak, birim, sql in (("eylem", "eylem", "select count(*) from eylem"),
+                               ("git", "git_satir", "select coalesce(sum(eklenen + silinen), 0) from git_commit"),
+                               ("git", "git_commit", "select count(*) from git_commit"),
+                               ("akis", "akis_calismasi", "select count(*) from akis_calisma")):
+        n = _bir(db, sql)
+        if n or durum.get(kaynak) == "okundu":
+            k[kaynak][birim] = n
+    if masters is not None:
+        k["arsiv"]["arsiv_dosya"] = masters
+    uc = [x for x in ("oturum", "masaustu", "robot") if k[x]]
+    if uc:
+        for x in ("jeton", "jeton_okunan", "jeton_yazilan", "yanit", "cagri", "dokum", "kosu"):
+            b[x] = sum(k[kaynak].get(x, 0) for kaynak in uc)
+        b["oturum"] = _bir(db, "select count(*) from oturum")          # oturum kimliği kaynaklar arası tekil
+        b["arac_adi"] = _bir(db, "select count(distinct arac) from cagri")
+    for kaynak in ("eylem", "git", "akis", "arsiv"):
+        b.update(k[kaynak])
+    return b, {x: v for x, v in k.items() if v}
+
+
+def yuksek_su(db, b, k, simdi):
+    """Yayına giden değer = MAX(yüksek su, güncel). Yüksek su yalnız artar (defter tetiği); ayna JSON aynı değerleri taşır: sqlite
+    kaybolsa bile sayaç düşmez (ayna okunur, en büyüğü alınır)."""
+    ayna_yolu = pathlib.Path(str(defter_yolu()) + ".yuksek-su.json")
+    try:
+        ayna = json.loads(ayna_yolu.read_text(encoding="utf-8"))
+        ayna = ayna if isinstance(ayna, dict) else {}
+    except (OSError, ValueError):
+        ayna = {}
+    eski = {r[0]: r[1] for r in db.execute("select birim, deger from yuksek_su")}
+    z = utc_metin(simdi)
+    out_b, out_k = {}, {}
+    anahtarlar = [(x, x, None) for x in b] + [("%s:%s" % (kaynak, x), x, kaynak) for kaynak in k for x in k[kaynak]]
+    with db:
+        for anahtar, birim, kaynak in anahtarlar:
+            deger = b[birim] if kaynak is None else k[kaynak][birim]
+            yayin = max(deger, eski.get(anahtar, 0), ayna.get(anahtar, 0) if type(ayna.get(anahtar)) is int else 0)
+            db.execute("insert into yuksek_su (birim, deger, zaman) values (?,?,?) on conflict (birim) do update "
+                       "set deger = excluded.deger, zaman = excluded.zaman where excluded.deger > yuksek_su.deger", (anahtar, yayin, z))
+            if kaynak is None:
+                out_b[birim] = yayin
+            else:
+                out_k.setdefault(kaynak, {})[birim] = yayin
+    # Önceki turlarda yayınlanıp bu turda ölçülemeyen birim (ör. arşiv bu tur taranmadı) de yüksek suyuyla kalır.
+    for anahtar, deger in eski.items():
+        if ":" in anahtar:
+            kaynak, birim = anahtar.split(":", 1)
+            if kaynak in KAYNAK and birim in BIRIM:
+                out_k.setdefault(kaynak, {}).setdefault(birim, deger)
+        elif anahtar in BIRIM:
+            out_b.setdefault(anahtar, deger)
+    tum = {r[0]: r[1] for r in db.execute("select birim, deger from yuksek_su")}
+    tmp = ayna_yolu.with_suffix(".tmp")
+    tmp.write_text(json.dumps(tum, sort_keys=True), encoding="utf-8")
+    os.replace(str(tmp), str(ayna_yolu))
+    return out_b, out_k
+
+
+def ilk_gun(db):
+    """Sayılan model yanıtlarının ve araç çağrılarının en eski günü (Türkiye saati): jeton ve çağrı serisinin başı. git'in kendi
+    geçmişi daha eskidir (29 Eyl ölçümü: 24 Mart), bu güne katılmaz: sayfa "… günden beri" derken jeton serisini anlatır."""
+    adaylar = [db.execute("select min(zaman) from yanit").fetchone()[0], db.execute("select min(zaman) from cagri").fetchone()[0]]
+    adaylar = [a for a in adaylar if a]
+    if not adaylar:
+        return None
+    return (dt.datetime.strptime(min(adaylar)[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC).astimezone(H.TR_SAAT)).strftime("%Y-%m-%d")
+
+
+def sayac_nesnesi(tur):
+    """/robots/sayac.json biçimi (yalnız sayı · zaman · küme kodu)."""
+    db = tur.db
+    b, k = guncel(db, tur.masters, tur.durum)
+    yb, yk = yuksek_su(db, b, k, tur.simdi)
+    durum = {x: tur.durum.get(x, "kurulmadi") for x in KAYNAK}
+    return {"surum": SURUM, "olcum_zamani": tr_iso(tur.simdi), "ilk_gun": ilk_gun(db),
+            "birim": {x: yb[x] for x in BIRIM if x in yb},
+            "kaynak": {x: {y: yk[x][y] for y in KAYNAK_BIRIM[x] if y in yk.get(x, {})} for x in KAYNAK if yk.get(x)},
+            "durum": durum}
+
+
+def anlik_nesnesi(tur):
+    """/robots/anlik.json biçimi: şu an koşan (son KOSAN_SN'de yazan döküm, tür türü) · son 60 sn hareket · son 60 dk dakika özeti."""
+    db = tur.db
+    simdi = tur.simdi
+    esik = simdi.timestamp() - KOSAN_SN
+    kosan = {x: 0 for x in KOSAN_TUR}
+    for kaynak, t, mt in db.execute("select kaynak, tur, mtime from imlec where mtime >= ?", (esik,)):
+        kt = kosan_turu(kaynak, t)
+        if kt:
+            kosan[kt] += 1
+    s60 = utc_metin(simdi - dt.timedelta(seconds=ANLIK_SN))
+    son = utc_metin(simdi + dt.timedelta(seconds=5))
+    y = db.execute("select count(*), coalesce(sum(girdi + cikti + onbellek_okuma + onbellek_yazma), 0) from yanit where zaman >= ? and zaman <= ?",
+                   (s60, son)).fetchone()
+    son60 = {"cagri": _bir(db, "select count(*) from cagri where zaman >= ? and zaman <= ?", (s60, son)), "yanit": y[0], "jeton": y[1]}
+    return {"surum": SURUM, "olcum_zamani": tr_iso(simdi), "kosan_sn": KOSAN_SN, "pencere_sn": ANLIK_SN,
+            "kosan": kosan, "kosan_toplam": sum(kosan.values()), "son60": son60,
+            "dakika": dakika_ozeti(db, simdi, DAKIKA_DK)}
+
+
+def dakika_ozeti(db, simdi, dakika):
+    """[[dakika (TR), sınıf, rol, sayı], …]: H3 her çağrı · H1 okuma · H2 ölçüm (hatasız) · H4 hata ya da ret. Sıfır yazılmaz."""
+    alt = utc_metin(simdi - dt.timedelta(minutes=dakika))
+    ust = utc_metin(simdi + dt.timedelta(seconds=5))
+    out = []
+    for dk, rol, h3, h1, h2, h4 in db.execute(
+            "select substr(zaman, 1, 16), rol, count(*), sum(sonuc = 1), sum(h2 = 1 and sonuc in (1, 2)), sum(sonuc = 4) "
+            "from cagri where zaman >= ? and zaman <= ? group by 1, 2 order by 1, 2", (alt, ust)):
+        if rol not in DAKIKA_ROL:
+            rol = "genel"
+        for sinif, n in (("H1", h1), ("H2", h2), ("H3", h3), ("H4", h4)):
+            if n:
+                out.append([dk_tr(dk), sinif, rol, int(n)])
+    return out
+
+
+# ——— kapı ————————————————————————————————————————————————————————————————————————————————————————————————————————
+def _sayi(x):
+    return type(x) is int and 0 <= x <= SAYI_UST
+
+
+def sayac_kapisi(o):
+    """sayac.json: yalnız beklenen alanlar; birim/kaynak kapalı kümeden; her değer negatif olmayan tamsayı; zaman ISO; metin 0."""
+    if not isinstance(o, dict) or set(o) - {"surum", "olcum_zamani", "ilk_gun", "birim", "kaynak", "durum", "yazici", "guncellendi"}:
+        raise SayacDurdu("sayaç: beyaz liste dışı üst alan")
+    if o.get("surum") != SURUM or not _ISO_TAM.match(str(o.get("olcum_zamani"))):
+        raise SayacDurdu("sayaç: sürüm ya da ölçüm zamanı biçim dışı")
+    if o.get("ilk_gun") is not None and not _GUN.match(str(o["ilk_gun"])):
+        raise SayacDurdu("sayaç: ilk gün biçim dışı")
+    if not isinstance(o.get("birim"), dict) or any(k not in BIRIM or not _sayi(v) for k, v in o["birim"].items()):
+        raise SayacDurdu("sayaç: birim küme dışı ya da değer sayı değil")
+    if not isinstance(o.get("kaynak"), dict):
+        raise SayacDurdu("sayaç: kaynak nesne değil")
+    for kaynak, d in o["kaynak"].items():
+        if kaynak not in KAYNAK or not isinstance(d, dict) or any(k not in KAYNAK_BIRIM[kaynak] or not _sayi(v) for k, v in d.items()):
+            raise SayacDurdu("sayaç: kaynak kırılımı küme dışı")
+    if not isinstance(o.get("durum"), dict) or any(k not in KAYNAK or v not in DURUM for k, v in o["durum"].items()):
+        raise SayacDurdu("sayaç: kaynak durumu küme dışı")
+    _metin(o)
+    return True
+
+
+def anlik_kapisi(o):
+    if not isinstance(o, dict) or set(o) - {"surum", "olcum_zamani", "kosan_sn", "pencere_sn", "kosan", "kosan_toplam", "son60", "dakika",
+                                          "yazici", "guncellendi", "simdi"}:
+        raise SayacDurdu("anlık: beyaz liste dışı üst alan")
+    if o.get("surum") != SURUM or not _ISO_TAM.match(str(o.get("olcum_zamani"))):
+        raise SayacDurdu("anlık: sürüm ya da ölçüm zamanı biçim dışı")
+    if not (_sayi(o.get("kosan_sn")) and _sayi(o.get("pencere_sn")) and _sayi(o.get("kosan_toplam"))):
+        raise SayacDurdu("anlık: pencere ya da toplam sayı değil")
+    if not isinstance(o.get("kosan"), dict) or any(k not in KOSAN_TUR or not _sayi(v) for k, v in o["kosan"].items()):
+        raise SayacDurdu("anlık: koşan kümesi dışı")
+    if sum(o["kosan"].values()) != o["kosan_toplam"]:
+        raise SayacDurdu("anlık: koşan toplamı tutmuyor")
+    if not isinstance(o.get("son60"), dict) or any(k not in SON60 or not _sayi(v) for k, v in o["son60"].items()):
+        raise SayacDurdu("anlık: son 60 sn küme dışı")
+    dakika_kapisi(o.get("dakika"))
+    _metin(o)
+    return True
+
+
+def dakika_kapisi(liste):
+    if not isinstance(liste, list) or len(liste) > DAKIKA_UST:
+        raise SayacDurdu("dakika: liste değil ya da %d'den uzun" % DAKIKA_UST)
+    for x in liste:
+        if not (isinstance(x, list) and len(x) == 4 and isinstance(x[0], str) and _DK.match(x[0]) and x[1] in DAKIKA_SINIF
+                and x[2] in DAKIKA_ROL and _sayi(x[3]) and x[3] > 0):
+            raise SayacDurdu("dakika: satır biçim dışı (dakika · sınıf · rol · sayı)")
+    return True
+
+
+def _metin(o):
+    """Son emniyet: JSON metninde hareket.YASAK (yol · e-posta · adres · araç adı · sır izi) 0."""
+    m = H.YASAK.search(json.dumps(o, ensure_ascii=False))
+    if m:
+        raise SayacDurdu("metin: yayında yasak iz var (%s…)" % H.katla(m.group(0))[:3])
+
+
+def paket(sayac, anlik, db, simdi, uzak=None):
+    """Sürüm 5 paketi: sayaç (uzaktaki yüksek suyla MAX; toplam asla küçülmez) + kaynak kırılımı + durum + anlık + dakika (son 6 sa)."""
+    uzak = uzak or {}
+    ub, uk = uzak.get("birim") or {}, uzak.get("kaynak") or {}
+    birim = {x: max(v, ub.get(x, 0) if _sayi(ub.get(x)) else 0) for x, v in sayac["birim"].items()}
+    kaynak = {kk: {x: max(v, (uk.get(kk) or {}).get(x, 0) if _sayi((uk.get(kk) or {}).get(x)) else 0) for x, v in d.items()}
+              for kk, d in sayac["kaynak"].items()}
+    dakika = dakika_ozeti(db, simdi, DAKIKA_PAKET_SA * 60)[-DAKIKA_UST:] if db is not None else []
+    p = {"surum": YAZICI, "olcum_zamani": sayac["olcum_zamani"], "ilk_gun": sayac["ilk_gun"], "sayac": birim, "sayac_kaynak": kaynak,
+         "durum": sayac["durum"], "anlik": {k: anlik[k] for k in ("kosan", "son60", "kosan_sn", "pencere_sn")}, "dakika": dakika}
+    paket_kapisi(p, uzak)
+    return p
+
+
+def paket_kapisi(p, uzak=None):
+    """Sürüm 5 paketi ağa çıkmadan: yapı + metin + KÜÇÜLME (uzaktaki yüksek sudan küçük tek değer = DUR)."""
+    if not isinstance(p, dict) or set(p) != {"surum", "olcum_zamani", "ilk_gun", "sayac", "sayac_kaynak", "durum", "anlik", "dakika"}:
+        raise SayacDurdu("paket: üst alanlar beyaz listeyle aynı değil")
+    sayac_kapisi({"surum": SURUM, "olcum_zamani": p["olcum_zamani"], "ilk_gun": p["ilk_gun"], "birim": p["sayac"],
+                  "kaynak": p["sayac_kaynak"], "durum": p["durum"]})
+    a = p["anlik"]
+    anlik_kapisi({"surum": SURUM, "olcum_zamani": p["olcum_zamani"], "kosan_sn": a.get("kosan_sn"), "pencere_sn": a.get("pencere_sn"),
+                  "kosan": a.get("kosan"), "kosan_toplam": sum((a.get("kosan") or {}).values()) if isinstance(a.get("kosan"), dict) else -1,
+                  "son60": a.get("son60"), "dakika": p["dakika"]})
+    ub = (uzak or {}).get("birim") or {}
+    for x, v in p["sayac"].items():
+        if _sayi(ub.get(x)) and v < ub[x]:
+            raise SayacDurdu("paket: %s toplamı yayındakinden küçük (sayaç asla azalmaz)" % x)
+    _metin(p)
+    return True
+
+
+def yaz(o, yol, kapi):
+    """Basılı son durum / önizleme: ÖNCE kapı, SONRA yazım. Kapı durursa yazılan dosya 0."""
+    kapi(o)
+    metin = json.dumps(o, ensure_ascii=False, indent=0, sort_keys=False) + "\n"
+    pathlib.Path(yol).write_text(metin, encoding="utf-8")
+    return len(metin)
+
+
+# ——— yayın (yazıcı yoklaması + gönderim) ———————————————————————————————————————————————————————————————————————————
+def uzak_sayac(url=None):
+    """/robots/sayac.json (0089 okuyucusu): {"yazici": 5, "birim": …} ya da None (0089 uygulanmadı / okunamadı)."""
+    url = url or YOKLA_URL
+    if not url.startswith("https://"):
+        return None, "yoklama adresi https değil"
+    try:
+        istek = urllib.request.Request(url, headers={"Accept": "application/json"})
+        with urllib.request.urlopen(istek, timeout=30, context=ssl.create_default_context()) as f:
+            v = json.loads(f.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        return None, "okuyucu %d döndü (0089 uygulanmadı)" % e.code
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        return None, "okuyucu okunamadı (%s)" % type(e).__name__
+    if isinstance(v, dict) and v.get("yazici") == YAZICI and isinstance(v.get("birim"), dict):
+        return v, "okuyucu yazici %d dedi" % YAZICI
+    return None, "okuyucu cevabında yazici %d yok" % YAZICI
+
+
+def gonder(p):
+    sir = os.environ.get("RECLA_HAREKET_SIR", "").strip()
+    if not sir:
+        raise SayacDurdu("RECLA_HAREKET_SIR yok: kasa.sh n8n-api,robot-hareket -- ile koş (şef kurar)")
+    if not H.GONDER_URL.startswith("https://"):
+        raise SayacDurdu("gönderim adresi https değil")
+    paket_kapisi(p)
+    istek = urllib.request.Request(H.GONDER_URL, data=json.dumps(p).encode("utf-8"), method="POST")
+    istek.add_header("Content-Type", "application/json")
+    istek.add_header(H.GONDER_BASLIK, sir)
+    try:
+        with urllib.request.urlopen(istek, timeout=120, context=ssl.create_default_context()) as f:
+            return f.status, f.read().decode("utf-8", "replace")[:300]
+    except urllib.error.HTTPError as e:
+        raise SayacDurdu("gönderim %d döndü" % e.code)
+
+
+# ——— tek giriş: bir tur + iki nesne ——————————————————————————————————————————————————————————————————————————————————
+def tur_kos(simdi=None, **kw):
+    yol = defter_yolu()
+    with Kilit(yol):
+        db = defter_ac(yol)
+        t = Tur(db, simdi).kos(**kw)
+        s = sayac_nesnesi(t)
+        a = anlik_nesnesi(t)
+        sayac_kapisi(s)
+        anlik_kapisi(a)
+        return t, s, a
+
+
+def _bin(n):
+    return "{:,}".format(n).replace(",", ".")
+
+
+def ozet_metni(t, s, a):
+    b = s["birim"]
+    satir = ["SAYAÇ (%s · tur %.1f sn · okunan %s bayt, %s satır, %d dosya · baştan okunan %d · kaybolan %d · bozuk satır %d)" % (
+        s["olcum_zamani"], t.not_.get("sure_sn", 0), _bin(t.not_["bayt"]), _bin(t.not_["satir"]), t.not_["okunan_dosya"],
+        t.not_["bastan"], t.not_["kaybolan"], t.not_["bozuk"])]
+    for x in BIRIM:
+        if x in b:
+            satir.append("  %-15s %s" % (x, _bin(b[x])))
+    satir.append("  kaynak: " + " · ".join("%s %s" % (k, s["durum"][k]) for k in KAYNAK))
+    for k in KAYNAK:
+        if k in s["kaynak"]:
+            satir.append("  %-9s %s" % (k, " · ".join("%s %s" % (x, _bin(v)) for x, v in s["kaynak"][k].items())))
+    satir.append("  ilk gün %s · şu an koşan %d (%s) · son 60 sn: %s · dakika satırı %d" % (
+        s["ilk_gun"], a["kosan_toplam"], json.dumps(a["kosan"]), json.dumps(a["son60"]), len(a["dakika"])))
+    return "\n".join(satir)
+
+
+# ——— sınama ——————————————————————————————————————————————————————————————————————————————————————————————————————
+def sina():
+    """Kırmızı/yeşil (sahte kökler geçici dizinde; gerçek döküm, gerçek defter OKUNMAZ, YAZILMAZ)."""
+    import tempfile, shutil
+    sonuc = []
+
+    def kontrol(ad, kosul, ayrinti=""):
+        sonuc.append((ad, bool(kosul)))
+        print("  %s %s%s" % ("✅" if kosul else "❌", ad, ("  · " + str(ayrinti)[:200]) if ayrinti and not kosul else ""))
+
+    def ek(p, *satirlar, son_nl=True):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "ab") as f:
+            metin = "\n".join(json.dumps(x, ensure_ascii=False) for x in satirlar)
+            f.write((metin + ("\n" if son_nl else "")).encode("utf-8"))
+
+    def yanit(mid, sid, ts, cr, out=10, iterations=True, araclar=(), sonuclar=()):
+        u = {"input_tokens": 3, "output_tokens": out, "cache_read_input_tokens": cr, "cache_creation_input_tokens": 100}
+        if iterations:
+            u["iterations"] = [dict(u)]                # 26 Eyl regex'inin ikinci kez saydığı kopya
+        icerik = [{"type": "tool_use", "id": t, "name": n, "input": i} for t, n, i in araclar]
+        return {"type": "assistant", "sessionId": sid, "timestamp": ts, "message": {"id": mid, "usage": u, "content": icerik}}
+
+    def sonuc_satiri(sid, ts, tid, hata=False, icerik="tamam"):
+        return {"type": "user", "sessionId": sid, "timestamp": ts,
+                "message": {"content": [{"type": "tool_result", "tool_use_id": tid, "is_error": hata, "content": icerik}]}}
+
+    asil = {k: os.environ.get(k) for k in ("RECLA_SAYAC_CC", "RECLA_SAYAC_COWORK", "RECLA_SAYAC_ROBOT", "RECLA_SAYAC_EYLEM",
+                                           "RECLA_SAYAC_MASTERS", "RECLA_SAYAC_DEFTER", "RECLA_SAYAC_GIT", "N8N_API_KEY")}
+    d = pathlib.Path(tempfile.mkdtemp(prefix="hareket-sayac-sina-"))
+    try:
+        cc, cw, rb, ey, ms = d / "cc", d / "cowork", d / "Robotlar", d / "eylem", d / "Masters"
+        os.environ.update(RECLA_SAYAC_CC=str(cc), RECLA_SAYAC_COWORK=str(cw), RECLA_SAYAC_ROBOT=str(rb), RECLA_SAYAC_EYLEM=str(ey),
+                          RECLA_SAYAC_MASTERS=str(ms), RECLA_SAYAC_DEFTER=str(d / "defter.sqlite"), RECLA_SAYAC_GIT="", N8N_API_KEY="")
+        simdi = dt.datetime(2026, 9, 29, 3, 0, 30, tzinfo=UTC)
+        SID = "11111111-2222-3333-4444-555555555555"
+        # Gizlilik iğneleri: komut, yol, e-posta, sır, müşteri adı, oturum kimliği. Yayında 0 olmalı.
+        IGNE = ("ali.veli@kirlangic.com.tr", "/Users/ali/gizli", "ghp_ABCDEFGH12345678", "Kırlangıç", "kirlangic", SID, "rm -rf")
+        ust = cc / "-Users-ali-proje" / (SID + ".jsonl")
+        ek(ust,
+           # ilk satır 4 KB'tan uzun: baş özeti sabit kalır, ofset/inode kuralları özete sığınmadan sınanır
+           {"type": "user", "sessionId": SID, "timestamp": "2026-09-29T02:58:00.000Z",
+            "message": {"content": "Kırlangıç için /Users/ali/gizli " + "x" * 5000}},
+           yanit("msg_1", SID, "2026-09-29T02:59:00.000Z", 64500, araclar=[
+               ("toolu_1", "Bash", {"command": "cat /Users/ali/gizli/notlar.txt # ali.veli@kirlangic.com.tr ghp_ABCDEFGH12345678"}),
+               ("toolu_2", "Read", {"file_path": "/Users/ali/gizli/a.md"}),
+               ("toolu_3", "Bash", {"command": "rm -rf /tmp/x && node --test test/a.test.mjs"})]),
+           yanit("msg_1", SID, "2026-09-29T02:59:01.000Z", 64500, out=40),        # aynı yanıt ikinci satırda (akış): tek sayılır, çıktı max
+           sonuc_satiri(SID, "2026-09-29T02:59:10.000Z", "toolu_1"),
+           sonuc_satiri(SID, "2026-09-29T02:59:11.000Z", "toolu_2"),
+           sonuc_satiri(SID, "2026-09-29T03:00:10.000Z", "toolu_3", icerik="Exit code 1\nfail"))
+        alt = cc / "-Users-ali-proje" / SID / "subagents" / "agent-a1.jsonl"
+        ek(alt, yanit("msg_2", SID, "2026-09-29T03:00:20.000Z", 1000, araclar=[("toolu_4", "Grep", {"pattern": "kirlangic"})]),
+           sonuc_satiri(SID, "2026-09-29T03:00:21.000Z", "toolu_4", hata=True, icerik="permission denied"))
+        (alt.parent / "agent-a1.meta.json").write_text(json.dumps({"agentType": "general-purpose", "description": "Denetle PR #7 Kırlangıç"}),
+                                                        encoding="utf-8")
+        # masaüstü: denetim dökümü ile gizli .claude altındaki iç döküm AYNI yanıtı ve AYNI çağrıyı taşır
+        cid = "99999999-8888-7777-6666-555555555555"
+        ayni = yanit("msg_3", cid, "2026-09-29T02:30:00.000Z", 5000, araclar=[("toolu_5", "Write", {"file_path": "/Users/ali/x"})])
+        ek(cw / "a" / "b" / "local_1" / "audit.jsonl", dict(ayni, session_id=cid, _audit_hmac="x"))
+        ek(cw / "a" / "b" / "local_1" / ".claude" / "projects" / "p" / (cid + ".jsonl"), ayni)
+        # robot akışı: oturum dökümünün kopyası (msg_1 bir daha)
+        ek(rb / "site" / "kayit" / "20260929-055900" / "akis.jsonl", yanit("msg_1", SID, "2026-09-29T02:59:00.000Z", 64500))
+        ek(ey / "20260929.jsonl", {"tarih": "2026-09-29", "saat": "05:59", "tur": "olcum", "hedef": "ali.veli@kirlangic.com.tr"},
+           {"tarih": "2026-09-29", "saat": "06:00", "tur": "yazma", "hedef": "/Users/ali/gizli"})
+        for i in range(5):
+            (ms / "a" / "b").mkdir(parents=True, exist_ok=True)
+            (ms / "a" / "b" / ("f%d.txt" % i)).write_text("x")
+        (ms / "_arsiv").mkdir(parents=True, exist_ok=True)
+        (ms / "_arsiv" / "gizli.txt").write_text("x")
+        (ms / "a" / "_gecici.txt").write_text("x")
+
+        def kos(sn, acik=False):
+            t_, s_, a_ = tur_kos(simdi + dt.timedelta(seconds=sn))
+            if not acik:
+                t_.db.close()
+            return t_, s_, a_
+
+        t, s, a = kos(0, acik=True)
+        b = s["birim"]
+        beklenen_jeton = (3 + 40 + 64500 + 100) + (3 + 10 + 1000 + 100) + (3 + 10 + 5000 + 100)
+        kontrol("tamlık: örnek dökümde 5 araç çağrısı → cagri 5 (masaüstü kopyası tek)", b["cagri"] == 5, b["cagri"])
+        kontrol("jeton tekil: iterations kopyası sayılmaz (kendi 64.500, regex 129.000 → 64.500) · aynı yanıtın iki satırı tek, çıktı max",
+                b["jeton"] == beklenen_jeton, (b["jeton"], beklenen_jeton))
+        kontrol("yanıt tekil: 3 (oturum · alt ajan · masaüstü; robot akışı ve denetim dökümü kopyası 0)", b["yanit"] == 3, b["yanit"])
+        kontrol("okunan + yazılan = jeton", b["jeton_okunan"] + b["jeton_yazilan"] == b["jeton"])
+        kontrol("döküm 5 (üst · alt ajan · denetim · iç · robot) · koşu 3 (kopyalar hariç)", b["dokum"] == 5 and b["kosu"] == 3, (b["dokum"], b["kosu"]))
+        kontrol("eylem defteri: her satır bir hareket (2)", b["eylem"] == 2, b["eylem"])
+        kontrol("arşiv: '_' ile başlayan ad sayılmaz (5)", b["arsiv_dosya"] == 5, b.get("arsiv_dosya"))
+        kontrol("durum: git ve akış kurulmadı → birimi YAZILMAZ (0 değil)", s["durum"]["git"] == "kurulmadi" and s["durum"]["akis"] == "kurulmadi"
+                and "git_satir" not in b and "akis_calismasi" not in b and "git" not in s["kaynak"], (s["durum"], sorted(b)))
+        dk = {(x[1], x[2]): x[3] for x in a["dakika"]}
+        kontrol("dakika özeti: H3 her çağrı · H1 okuma · H2 ölçüm (hatasızsa) · H4 hata/ret · rol kodu (alt ajan 'denetci')",
+                dk.get(("H3", "ust_oturum")) and sum(v for (h, r), v in dk.items() if h == "H3") == 5
+                and sum(v for (h, r), v in dk.items() if h == "H4") == 2 and dk.get(("H4", "denetci")) == 1
+                and sum(v for (h, r), v in dk.items() if h == "H1") == 2, a["dakika"])
+        kontrol("şu an koşan: son 5 dk'da yazan döküm türü türü, toplam tutar", a["kosan_toplam"] == sum(a["kosan"].values()) > 0, a["kosan"])
+        yayin = json.dumps({"s": s, "a": a, "p": paket(s, a, t.db, simdi)}, ensure_ascii=False)
+        t.db.close()
+        kontrol("gizlilik: sır · e-posta · yol · komut · müşteri adı · oturum kimliği yayında 0 (%d iğne)" % len(IGNE),
+                not any(i.lower() in yayin.lower() for i in IGNE), [i for i in IGNE if i.lower() in yayin.lower()])
+
+        # 1 · aynı dosyalar iki kez okunursa toplam değişmez
+        t2, s2, a2 = kos(30)
+        kontrol("ikinci tur (yeni satır yok): toplam aynı", s2["birim"] == b, (s2["birim"], b))
+        # 2 · yarım son satır: sayılmaz; tamamlanınca bir kez sayılır
+        yarim = json.dumps(yanit("msg_4", SID, "2026-09-29T03:01:00.000Z", 700, araclar=[("toolu_6", "Read", {})]))
+        with open(ust, "ab") as f:
+            f.write(yarim[:40].encode())
+        _, s3, _ = kos(60)
+        kontrol("yarım son satır okunmaz (çağrı hâlâ 5, bozuk 0)", s3["birim"]["cagri"] == 5, s3["birim"]["cagri"])
+        with open(ust, "ab") as f:
+            f.write((yarim[40:] + "\n").encode())
+        _, s4, _ = kos(90)
+        _, s4b, _ = kos(95)
+        kontrol("yarım satır tamamlanınca 1 kez sayılır (6) · bir tur daha: 6", s4["birim"]["cagri"] == 6 and s4b["birim"]["cagri"] == 6,
+                (s4["birim"]["cagri"], s4b["birim"]["cagri"]))
+        # 3 · inode değişirse (dosya yeniden yazıldı: ilk 4 KB aynı, ilk satırdan sonra 1 çağrı ARAYA girdi, sona 1 çağrı eklendi)
+        #     → 0'dan okunur: aradaki de sayılır, eskiler çift sayılmaz
+        ilk_satir, geri = ust.read_bytes().split(b"\n", 1)
+        araya = json.dumps(yanit("msg_6", SID, "2026-09-29T02:58:30.000Z", 10, araclar=[("toolu_8", "Glob", {})])).encode() + b"\n"
+        sona = json.dumps(yanit("msg_5", SID, "2026-09-29T03:02:00.000Z", 10, araclar=[("toolu_7", "Edit", {})])).encode() + b"\n"
+        yeni = ust.with_name("gecici")
+        yeni.write_bytes(ilk_satir + b"\n" + araya + geri + sona)
+        os.replace(str(yeni), str(ust))
+        _, s5, _ = kos(120)
+        kontrol("inode değişti: 0'dan okundu, araya giren sayıldı, çift sayım 0 (çağrı 8, yanıt 6)",
+                s5["birim"]["cagri"] == 8 and s5["birim"]["yanit"] == 6, (s5["birim"]["cagri"], s5["birim"]["yanit"]))
+        # 4 · aynı inode, baştan yazıldı (başa 1 çağrı girdi; ilk 4 KB özeti değişti, boyut büyüdü) → 0'dan okunur: baştaki sayılır,
+        #     eskiler tekil anahtarla çift sayılmaz
+        eski_icerik = ust.read_bytes()
+        basa = json.dumps(yanit("msg_7", SID, "2026-09-29T02:57:00.000Z", 10, araclar=[("toolu_9", "Read", {})])).encode() + b"\n"
+        with open(ust, "r+b") as f:
+            f.seek(0)
+            f.write(basa + eski_icerik + json.dumps(sonuc_satiri(SID, "2026-09-29T03:03:00.000Z", "toolu_7")).encode() + b"\n")
+        _, s6, _ = kos(150)
+        kontrol("baş özeti değişti (aynı inode): 0'dan okundu, baştaki sayıldı, çift sayım 0 (çağrı 9, yanıt 7)",
+                s6["birim"]["cagri"] == 9 and s6["birim"]["yanit"] == 7, (s6["birim"]["cagri"], s6["birim"]["yanit"]))
+        # 5 · dosya silinirse (ya da arşivlenirse) toplam düşmez; Masters dosyası silinirse yayın yüksek suda kalır
+        once = s6["birim"]
+        shutil.rmtree(str(cc / "-Users-ali-proje" / SID))
+        os.remove(str(ms / "a" / "b" / "f0.txt"))
+        _, s7, _ = kos(180)
+        kontrol("alt ajan dökümü silindi: jeton · çağrı · döküm düşmedi", all(s7["birim"][x] >= once[x] for x in once), (s7["birim"], once))
+        kontrol("Masters dosyası silindi: yayın yüksek suda (5), düşmedi", s7["birim"]["arsiv_dosya"] == 5, s7["birim"]["arsiv_dosya"])
+        (ms / "a" / "b" / "f9.txt").write_text("x")
+        (ms / "a" / "b" / "f10.txt").write_text("x")
+        _, s8, _ = kos(210)
+        kontrol("Masters'a 2 dosya eklendi (4 → 6): yayın 6", s8["birim"]["arsiv_dosya"] == 6, s8["birim"]["arsiv_dosya"])
+        # 6 · defter bir satırı silemez, yüksek su düşemez (tetik)
+        db = defter_ac()
+        for ad, sql in (("yanit satırı silme", "delete from yanit"), ("imleç silme", "delete from imlec"),
+                        ("yüksek su düşürme", "update yuksek_su set deger = deger - 1")):
+            try:
+                with db:
+                    db.execute(sql)
+                kontrol("defter: %s REDDEDİLİR" % ad, False)
+            except sqlite3.DatabaseError:
+                kontrol("defter: %s REDDEDİLİR (tetik)" % ad, True)
+        # 7 · sqlite kaybolsa bile ayna yüksek su korur
+        db.close()
+        for ek_ in ("", "-wal", "-shm"):
+            try:
+                os.remove(str(d / "defter.sqlite") + ek_)
+            except OSError:
+                pass
+        shutil.rmtree(str(cw))
+        _, s9, _ = kos(240)
+        kontrol("defter silindi + masaüstü kökü kayboldu: ayna yüksek su, jeton düşmedi", s9["birim"]["jeton"] >= s8["birim"]["jeton"]
+                and s9["birim"]["cagri"] >= s8["birim"]["cagri"], (s9["birim"]["jeton"], s8["birim"]["jeton"]))
+        # 8 · paket kapısı: küçülen toplam · yol · metin · küme dışı → DUR
+        t10, s10, a10 = kos(270, acik=True)
+        p = paket(s10, a10, t10.db, simdi)
+        uzak = {"yazici": YAZICI, "birim": dict(s10["birim"], jeton=s10["birim"]["jeton"] + 1000)}
+        p2 = paket(s10, a10, t10.db, simdi, uzak)
+        t10.db.close()
+        kontrol("uzaktaki yüksek su büyükse paket onu taşır (asla küçülmez)", p2["sayac"]["jeton"] == uzak["birim"]["jeton"])
+        kirmizi = [("küçülen toplam", lambda q: q, {"birim": dict(p["sayac"], cagri=p["sayac"]["cagri"] + 5)}),
+                   ("birimde yol", lambda q: dict(q, sayac=dict(q["sayac"], **{"/Users/ali": 1})), None),
+                   ("durumda serbest metin", lambda q: dict(q, durum=dict(q["durum"], oturum="Kırlangıç okundu")), None),
+                   ("dakikada rol yerine e-posta", lambda q: dict(q, dakika=[["2026-09-29T06:00:00+03:00", "H3", "ali.veli@kirlangic.com.tr", 1]]), None),
+                   ("sayı yerine metin", lambda q: dict(q, sayac=dict(q["sayac"], jeton="34 milyar")), None),
+                   ("negatif sayı", lambda q: dict(q, sayac=dict(q["sayac"], eylem=-1)), None),
+                   ("fazla üst alan (komut)", lambda q: dict(q, komut="cat /Users/ali"), None),
+                   ("anlıkta oturum kimliği", lambda q: dict(q, anlik=dict(q["anlik"], kosan=dict(q["anlik"]["kosan"], **{SID: 1}))), None),
+                   ("sınıf kümesi dışı", lambda q: dict(q, dakika=[["2026-09-29T06:00:00+03:00", "H9", "ust_oturum", 1]]), None)]
+        for ad, bozan, u in kirmizi:
+            try:
+                paket_kapisi(bozan(json.loads(json.dumps(p))), u)
+                kontrol("kırmızı paket DURUR: %s" % ad, False)
+            except SayacDurdu:
+                kontrol("kırmızı paket DURUR: %s" % ad, True)
+        # 9 · yayın dosyası: kapı durursa yazılan dosya 0
+        hedef = d / "cikti" / "sayac.json"
+        hedef.parent.mkdir()
+        try:
+            yaz(dict(s10, birim=dict(s10["birim"], jeton="/Users/ali")), hedef, sayac_kapisi)
+            kontrol("bozuk sayaç yazılmaz", False)
+        except SayacDurdu:
+            kontrol("bozuk sayaç: kapı durdu, yazılan dosya 0", not hedef.exists())
+        yaz(s10, hedef, sayac_kapisi)
+        kontrol("yeşil: sayaç yazıldı ve geri okununca kapıdan geçer", sayac_kapisi(json.loads(hedef.read_text(encoding="utf-8"))))
+        # 10 · git: aynı depo iki kez okunursa aynı · yeni commit satırı ekler
+        g = d / "depo"
+        g.mkdir()
+        ortam = dict(os.environ, GIT_AUTHOR_NAME="s", GIT_AUTHOR_EMAIL="s@s", GIT_COMMITTER_NAME="s", GIT_COMMITTER_EMAIL="s@s")
+        run = lambda *x: subprocess.run(["git", "-C", str(g)] + list(x), capture_output=True, text=True, env=ortam)
+        run("init", "-q")
+        (g / "a.txt").write_text("1\n2\n3\n")
+        run("add", "."); run("commit", "-qm", "ilk")
+        os.environ["RECLA_SAYAC_GIT"] = str(g)
+        _, g1, _ = kos(300)
+        _, g2, _ = kos(310)
+        (g / "a.txt").write_text("1\n2\n")
+        run("commit", "-qam", "iki")
+        _, g3, _ = kos(320)
+        kontrol("git: 3 satır, 1 commit · ikinci okuma aynı · yeni commit (+1 silinen): 4 satır, 2 commit",
+                (g1["birim"]["git_satir"], g1["birim"]["git_commit"], g2["birim"]["git_satir"], g3["birim"]["git_satir"], g3["birim"]["git_commit"])
+                == (3, 1, 3, 4, 2), (g1["birim"]["git_satir"], g3["birim"]["git_satir"], g3["birim"]["git_commit"]))
+        kontrol("git durumu okundu", g3["durum"]["git"] == "okundu")
+    finally:
+        for k, v in asil.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        shutil.rmtree(str(d), ignore_errors=True)
+    kalan = [a for a, ok in sonuc if not ok]
+    print("hareket_sayac sınama: %d/%d yeşil%s" % (len(sonuc) - len(kalan), len(sonuc), (" · KALAN: " + " | ".join(kalan)) if kalan else ""))
+    return 0 if not kalan else 1
+
+
+def sozluk():
+    return {"birim": BIRIM, "kaynak": KAYNAK, "kaynak_birim": KAYNAK_BIRIM, "durum": DURUM, "dakika_sinif": DAKIKA_SINIF,
+            "dakika_rol": DAKIKA_ROL, "kosan_tur": KOSAN_TUR, "son60": SON60, "yazici": YAZICI, "surum": SURUM,
+            "sayi_ust": SAYI_UST, "dakika_ust": DAKIKA_UST}
+
+
+def main(argv):
+    if "--sina" in argv:
+        return sina()
+    if "--sozluk-json" in argv:
+        print(json.dumps(sozluk(), ensure_ascii=False, indent=1))
+        return 0
+    if not any(x in argv for x in ("--kuru", "--yaz", "--gonder")):
+        print(__doc__)
+        return 0
+    t, s, a = tur_kos()
+    if "--yaz" in argv:
+        i = argv.index("--yaz")
+        yollar = [x for x in argv[i + 1:i + 3] if not x.startswith("--")]
+        if not yollar:
+            raise SayacDurdu("--yaz <sayac.json> [<anlik.json>]")
+        n = yaz(s, yollar[0], sayac_kapisi)
+        print("sayaç yazıldı: %s · %d bayt" % (pathlib.Path(yollar[0]).name, n))
+        if len(yollar) > 1:
+            n = yaz(a, yollar[1], anlik_kapisi)
+            print("anlık yazıldı: %s · %d bayt" % (pathlib.Path(yollar[1]).name, n))
+    if "--gonder" in argv:
+        uzak, neden = uzak_sayac()
+        if uzak is None:
+            print("sayaç GÖNDERİLMEDİ: %s · yerel defter tazelendi (%s)" % (neden, s["olcum_zamani"]))
+        else:
+            p = paket(s, a, t.db, t.simdi, uzak)
+            durum, govde = gonder(p)
+            print("sayaç gönderildi · yazıcı %d (%s) · %d birim · %d dakika satırı → %d · %s" % (
+                YAZICI, neden, len(p["sayac"]), len(p["dakika"]), durum, govde[:160]))
+    if "--kuru" in argv:
+        if "--json" in argv:
+            print(json.dumps({"sayac": s, "anlik": a, "paket": paket(s, a, t.db, t.simdi)}, ensure_ascii=False, indent=1))
+        else:
+            print(ozet_metni(t, s, a))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

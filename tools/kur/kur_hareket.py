@@ -392,6 +392,85 @@ def sinif_html(m, k, o):
             + (m.s(*ek) if ek else "") + "</span> " + k("a0GjG6td", "XJUqWH34") + "</p></div>")
 
 
+# ——— asla azalmayan sayaç (0089 · S22) ————————————————————————————————————————————————————————————————————————————
+# Kullanıcı 29 Eyl (birebir): "dalga mi geciyorsun son gunlerde milyonlarca hareket oldu bir sey degismiyor robots sayfasinda" ·
+# "25- CANLI PLANINDA MILYARLARCA CIKIYORDU O 4 GUN ONCEKI PLAN SU AN 10 MILYARLARCA CIKMASI LAZIM". Sayılar mevcut öğelere (hk-sinif ·
+# hk-baslik · hk-sayac · hk-alt) yazılır: YENİ CSS 0. Basılı hâl tools/kur/sayac-son.json'dan (hareket_sayac.py --yaz; kapıdan geçmezse
+# basım DURUR), tarayıcıda /robots/sayac.json'dan (0089 robot_hareket_sayac_oku, aynı köken). Canlı değer basılıdan küçükse YAZILMAZ:
+# sayaç asla azalmaz (K22). Okunamazsa sayı yerine ████ + "ölçülemedi" (XJUqWH34:15); 0 basılmaz.
+import hareket_sayac as HSY
+SAYAC_SON = pathlib.Path(os.environ.get("RECLA_SAYAC_SON", str(KUR / "sayac-son.json")))
+KAYNAK_SAYAC = "/robots/sayac.json"
+TOPLAM_AD = (("jeton", "jeton işlendi", "units of model text processed", "okunan + yazılan, önbellek dahil", "read + written, cache included"),
+             ("cagri", "araç çağrısı", "tool calls", "her çağrı bir kez", "each call once"),
+             ("yanit", "model yanıtı", "model responses", "her yanıt bir kez", "each response once"),
+             ("git_satir", "kod satırı kımıldadı", "lines of code moved", "eklenen + silinen, her commit bir kez", "added + deleted, each commit once"),
+             ("kosu", "robot koşusu", "robot runs", "oturum ve ajan dökümü, kopyasız", "transcripts of every run, no copies"),
+             ("arsiv_dosya", "arşiv dosyası", "archive files", "hareket değil, arşiv sayımı", "not activity: an archive count"))
+assert all(x[0] in HSY.BIRIM for x in TOPLAM_AD)
+
+
+def sayac_son_oku(yol=None):
+    """Basılı son durum (hareket_sayac.py --yaz). Yoksa None (sayfa ████ basar); varsa ve kapıdan geçmezse basım DURUR."""
+    yol = pathlib.Path(yol or SAYAC_SON)
+    if not yol.is_file():
+        return None
+    try:
+        o = json.loads(yol.read_text(encoding="utf-8"))
+        HSY.sayac_kapisi(o)
+    except (ValueError, HSY.SayacDurdu) as e:
+        raise HareketSayfaDurdu("sayaç dosyası kapıdan geçmedi (%s). BASILMADI" % str(e)[:60])
+    return o
+
+
+def sayi_tr(n):
+    return "{:,}".format(n).replace(",", ".")
+
+
+def sayi_kisa(n):
+    """≥ 1 milyar: aşağı yuvarlanmış iki hane ("34,44 milyar" · "34.44 billion"; büyütülmez); altı tam sayı, binlik ayraçla."""
+    if n >= 10 ** 9:
+        q = n // 10 ** 7
+        return ("%d,%02d milyar" % (q // 100, q % 100), "%d.%02d billion" % (q // 100, q % 100))
+    return (sayi_tr(n), "{:,}".format(n))
+
+
+def toplam_html(m, k, o):
+    """Asla azalmayan sayaç: altı kutu (jeton · çağrı · yanıt · kod satırı · koşu · arşiv). o: sayac_son_oku() dönüşü ya da None."""
+    kutu = ""
+    for x, tr, en, atr, aen in TOPLAM_AD:
+        n = (o or {}).get("birim", {}).get(x)
+        if type(n) is int:
+            kisa, aciklama, deger = _s(m, *sayi_kisa(n)), _s(m, atr, aen), ' data-hk-toplam-deger="%d"' % n
+            # milyarı geçen sayının tamamı ayrı satırda (kısaltma yuvarlar, tamamı yuvarlamaz)
+            tam = ('<small data-hk-toplam-tam="%s">%s</small>' % (x, _s(m, sayi_tr(n), "{:,}".format(n)))) if n >= 10 ** 9 else ""
+        else:
+            kisa, aciklama, deger, tam = GIZLI, _s(m, "ölçülemedi", "not measured"), "", ""
+        kutu += ('<div><b data-hk-toplam-sayi="%s"%s>%s</b><span>%s</span><small>%s</small>%s</div>'
+                 % (x, deger, kisa, _s(m, tr, en), aciklama, tam))
+    if o:
+        ilk = _gun_uzun(o["ilk_gun"]) if o.get("ilk_gun") else ("-", "-")
+        a = _an(o["olcum_zamani"])
+        an_tr, an_en = "%d %s %s" % (a.day, AY[a.month], a.strftime("%H:%M")), "%s %d, %s" % (AY_EN[a.month], a.day, a.strftime("%H:%M"))
+        tr = ("Sayaç asla azalmaz: döküm arşivlense ya da silinse de sayı düşmez. Jeton ve çağrı sayımı ilk kayıttan (%s) bu yana; her model "
+              "yanıtı ve her araç çağrısı bir kez sayılır. Yalnız Recla'nın kullanıcı hesabı; bu bilgisayardaki öteki iki hesap henüz "
+              "sayılmadı." % ilk[0])
+        en = ("The counter never goes down: archiving or deleting a transcript does not lower it. Model text units and calls are counted "
+              "from the first record (%s); each model response and each tool call is counted once. Only Recla's user account; the other "
+              "two accounts on this computer are not counted yet." % ilk[1])
+        zaman = ' data-hk-toplam-an="%s"' % o["olcum_zamani"]
+        zmetin = _s(m, "Ölçüm " + an_tr + ".", "Measured " + an_en + ".")
+    else:
+        tr = "Sayaç bu basımda ölçülemedi: basılı son durum yok. Sayı uydurulmaz; canlı okuyucu yazınca burada görünür."
+        en = "The counter could not be measured for this snapshot: there is no printed state. No number is made up; it appears here once the live reader writes."
+        zaman, zmetin = "", ""
+    return ('<div class="hk-sinif" data-hk-toplam data-hk-toplam-kaynak="%s"><p class="hk-baslik">' % KAYNAK_SAYAC
+            + m.s("Asla azalmayan sayaç: robotların bütün hareketi", "The counter that never goes down: all robot activity")
+            + '</p><div class="hk-sayac">' + kutu + "</div>"
+            + '<p class="hk-alt"><span data-hk-toplam-metin>' + m.s(tr, en) + '</span> <span data-hk-toplam-zaman%s>' % zaman + zmetin
+            + "</span> " + k("a0GjG6td", "XJUqWH34") + "</p></div>")
+
+
 def bolum(m, v, k, sinif=_SINIF_CANLI):
     """/robots bölümü. m: sayfanın Metin'i · v: anlik_oku() · k: sayfanın çip işlevi. Konuşma satırı bu bölümde yok (canlı okuyucu
     robot_hareket_oku da vermez): basılı ve canlı hâl aynı listeyi söyler."""
@@ -407,6 +486,7 @@ def bolum(m, v, k, sinif=_SINIF_CANLI):
                 "The work done by the robots and the automation flows, newest first. Nothing is picked: audit verdicts, robot tasks, merges, release checks and flow runs land here as they are recorded, including the ones that did not pass or failed.")
             + " " + k("a0GjG6td", "SJ9l98kf") + "</p>"
             + durum_html(m, v, k) + sayac_html(m, v, k) + sinif_html(m, k, sinif_oku() if sinif is _SINIF_CANLI else sinif)
+            + toplam_html(m, k, sayac_son_oku())
             + '<ol class="hk-liste" data-hk-liste>' + "".join(satir_html(m, r) for r in ust) + "</ol>" + devam
             + '<p class="aciklama">' + m.s(
                 "Her satır sabit bir sözlükten basılır: saat, robot, işin türü, sonuç, varsa değişiklik numarası. Dal adı, dosya yolu, görev metni, müşteri adı ve kullanılan aracın adı basılmaz. Soluk satır sınama ya da sonradan değiştirilen akış sürümündeki çalışmadır, sayılara girmez. Günlükler basıldıkları anda donar: bağlantıdaki saat günlüğün son satırıdır, ondan yeni iş o günlükte henüz yoktur, bu listede vardır.",
@@ -590,6 +670,46 @@ JS = r"""
   window.RC_HAREKET={durum:durum,once:once,gecerli:gecerli};
   if(window.MutationObserver) new MutationObserver(ciz).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   yenile(); setInterval(function(){ if(VERI&&!document.hidden) ciz(); },60000); setInterval(yenile,300000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) yenile(); });
+})();
+/* Asla azalmayan sayaç (0089 · /robots/sayac.json, aynı köken). Yalnız sayı ve ölçüm zamanı yazılır (textContent). Canlı değer basılı
+   değerden KÜÇÜKSE yazılmaz: sayaç asla azalmaz. Cevap yoksa ya da biçimi tanınmazsa (0089 uygulanmadan 404) basılı son durum kalır. */
+(function(){
+  var K=document.querySelector("[data-hk-toplam]"); if(!K) return;
+  var URL=K.getAttribute("data-hk-toplam-kaynak"), AY={tr:__AY__,en:__AY_EN__}, VERI=null;
+  var M={tr:{olcum:"Ölçüm ",milyar:" milyar"},en:{olcum:"Measured ",milyar:" billion"}};
+  function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
+  function ayrac(n,l){ var s=String(n), o=""; while(s.length>3){ o=(l==="en"?",":".")+s.slice(-3)+o; s=s.slice(0,-3); } return s+o; }
+  function kisa(n,l){ if(n<1e9) return ayrac(n,l); var q=Math.floor(n/1e7), r=q%100; return Math.floor(q/100)+(l==="en"?".":",")+(r<10?"0":"")+r+M[l].milyar; }
+  function tamsayi(x){ return typeof x==="number"&&x>=0&&x%1===0&&x<=1e15; }
+  function gecerli(v){ return !!v&&v.surum===1&&v.yazici===5&&!!v.birim&&typeof v.birim==="object"; }
+  var PARCA=null; try{ PARCA=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}); }catch(e){}
+  function an(iso,l){ if(!PARCA) return null; var o={}; PARCA.formatToParts(new Date(iso)).forEach(function(p){ o[p.type]=p.value; });
+    return l==="en"?AY.en[+o.month]+" "+(+o.day)+", "+o.hour+":"+o.minute:(+o.day)+" "+AY.tr[+o.month]+" "+o.hour+":"+o.minute; }
+  function ciz(){
+    if(!VERI) return; var l=dil(), v=VERI;
+    [].forEach.call(K.querySelectorAll("[data-hk-toplam-sayi]"),function(b){
+      var x=b.getAttribute("data-hk-toplam-sayi"), n=v.birim[x], eski=b.getAttribute("data-hk-toplam-deger");
+      if(!tamsayi(n)) return;
+      if(eski!==null&&n<+eski) n=+eski;                                   /* asla azalmaz: basılıdan küçük canlı değer yazılmaz */
+      b.setAttribute("data-hk-toplam-deger",String(n)); b.textContent=kisa(n,l);
+      var t=K.querySelector('[data-hk-toplam-tam="'+x+'"]'); if(t){ t.removeAttribute("data-i18n"); t.textContent=n>=1e9?ayrac(n,l):""; }
+    });
+    var z=K.querySelector("[data-hk-toplam-zaman]"), yeni=v.olcum_zamani;
+    if(z&&typeof yeni==="string"&&!isNaN(Date.parse(yeni))){
+      var bas=z.getAttribute("data-hk-toplam-an"); if(bas&&Date.parse(yeni)<Date.parse(bas)) yeni=bas;
+      var yazi=an(yeni,l); if(yazi){ z.setAttribute("data-hk-toplam-an",yeni); z.textContent=M[l].olcum+yazi+"."; }
+    }
+  }
+  function yenile(){
+    if(document.hidden||!window.fetch) return;
+    fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; })
+      .then(function(v){ if(gecerli(v)){ VERI=v; ciz(); } else if(window.console) console.info("sayaç: canlı okuyucu yok ya da boş, basılı son durum kalıyor"); })
+      .catch(function(e){ if(window.console) console.info("sayaç okunamadı, basılı son durum kalıyor", (e&&e.message)||""); });
+  }
+  window.RC_SAYAC={kisa:kisa,gecerli:gecerli};
+  if(window.MutationObserver) new MutationObserver(ciz).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  yenile(); setInterval(yenile,300000);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) yenile(); });
 })();
 """
@@ -864,7 +984,7 @@ def sayfa(v, sinif=_SINIF_CANLI):
                  "Everything done by the robots building Recla and the automation flows running on it, newest first, by day. What was done and what got stuck sit in the same list: failed audits, unfinished tasks and flows that errored are written down without filtering.")
              + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + baslik_html(m, v, k) + konusma_html(m, v, k)
              + durum_html(m, v, k) + sayac_html(m, v, k, robots=False)
-             + sinif_html(m, k, sinif_oku() if sinif is _SINIF_CANLI else sinif) + dokum + ajan_bolumu(m, k)
+             + sinif_html(m, k, sinif_oku() if sinif is _SINIF_CANLI else sinif) + toplam_html(m, k, sayac_son_oku()) + dokum + ajan_bolumu(m, k)
              + '<div class="hk-gunler" data-hk-gunler>' + gun_html + "</div>"
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu liste neyi kanıtlar, neyi kanıtlamaz", "What this list proves and what it does not") + "</h2>"
              + '<p class="duz">' + S(
@@ -1058,6 +1178,57 @@ def sina():
         assert g in re.sub(r"<[^>]+>", " ", d_ok.split("data-hk-sinif>", 1)[1].split("data-hk-sinif-metin", 1)[0]), g
     print("kur_hareket sınıf: ölçülemedi ████ (0 değil) · kırmızı %d/4 durdu, yazılan dosya 0 · alt döküm sızmadı · yeşil 5 kutu = kaynak"
           % sinif_durdu)
+    # ASLA AZALMAYAN SAYAÇ (0089): kırmızı: basılı sayaç dosyasında metin sayı · yol anahtarı · serbest metin durum · fazla alan → basım
+    # DURUR, yazılan dosya 0 · dosya yoksa ████ + "ölçülemedi" (0 değil) · yeşil: altı kutu dosyayla birebir, kısaltma aşağı yuvarlar,
+    # /robots bölümünde de aynı blok, yeni sınıf 0 (CSS değişmez).
+    SAY = {"surum": 1, "olcum_zamani": "2026-09-29T06:10:53+03:00", "ilk_gun": "2026-07-29",
+           "birim": {"jeton": 34435876541, "cagri": 153781, "yanit": 139627, "git_satir": 528098, "kosu": 3154, "arsiv_dosya": 13336581},
+           "kaynak": {"git": {"git_satir": 528098}}, "durum": {"oturum": "okundu", "akis": "kurulmadi"}}
+    asil_son, asil_dis2 = globals()["SAYAC_SON"], os.environ.get("RECLA_HAREKET_DIS")
+    toplam_durdu = 0
+    try:
+        os.environ["RECLA_HAREKET_DIS"] = "0"
+        _SINIF_ONBELLEK.clear()
+        for bozuk in ({"birim": dict(SAY["birim"], jeton="34 milyar")}, {"birim": dict(SAY["birim"], **{"/Users/ali": 1})},
+                      {"durum": {"oturum": "Kırlangıç okundu"}}, {"yol": "/Users/ali/gizli"}):
+            with tempfile.TemporaryDirectory() as d:
+                p = pathlib.Path(d) / "sayac.json"
+                p.write_text(json.dumps(dict(SAY, **bozuk), ensure_ascii=False), encoding="utf-8")
+                globals()["SAYAC_SON"] = p
+                os.environ["RECLA_HEDEF"] = d
+                try:
+                    bas(); raise AssertionError("sayaç kapısı kaçırdı: %r" % bozuk)
+                except HareketSayfaDurdu:
+                    toplam_durdu += 1
+                assert not any(pathlib.Path(d).rglob("*.html")), "sayaç kapısı durdu ama sayfa yazıldı"
+        globals()["SAYAC_SON"] = pathlib.Path("/yok/sayac-son.json")
+        d_yok = sayfa(v, sinif=yok)
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "sayac.json"
+            p.write_text(json.dumps(SAY, ensure_ascii=False), encoding="utf-8")
+            globals()["SAYAC_SON"] = p
+            d_say = sayfa(v, sinif=yok)
+            import kur_ortak as _O
+            m_ = _O.Metin()
+            b_say = bolum(m_, v, _O.k, sinif=yok)
+    finally:
+        globals()["SAYAC_SON"] = asil_son
+        os.environ.pop("RECLA_HEDEF", None)
+        if asil_dis2 is None: os.environ.pop("RECLA_HAREKET_DIS", None)
+        else: os.environ["RECLA_HAREKET_DIS"] = asil_dis2
+        _SINIF_ONBELLEK.clear()
+    kutular = re.findall(r'data-hk-toplam-sayi="(\w+)"[^>]*>([^<]*(?:<span[^>]*>[^<]*</span>)?)', d_yok)
+    assert len(kutular) == 6 and all(x[1] == GIZLI for x in kutular) and "ölçülemedi" in d_yok.split("data-hk-toplam", 1)[1], kutular
+    assert not re.search(r'data-hk-toplam-sayi="\w+">0<', d_yok), "ölçülemeyen sayaç 0 basıldı"
+    deger = dict(re.findall(r'data-hk-toplam-sayi="(\w+)" data-hk-toplam-deger="(\d+)"', d_say))
+    assert deger == {x: str(SAY["birim"][x]) for x in deger} and len(deger) == 6, deger
+    assert ">34,43 milyar<" in d_say and "34.43 billion" in d_say and ">34.435.876.541<" in d_say and ">153.781<" in d_say, "kısaltma/ayraç"
+    assert "ilk kayıttan (29 Temmuz)" in d_say and "Ölçüm 29 Eylül 06:10." in d_say, "etiket ya da ölçüm zamanı basılmadı"
+    assert b_say.count("data-hk-toplam-sayi=") == 6 and 'data-hk-toplam-kaynak="/robots/sayac.json"' in b_say, "/robots bölümünde sayaç yok"
+    blok = re.search(r'<div class="hk-sinif" data-hk-toplam.*?</p></div>', d_say, re.S).group(0)
+    assert set(re.findall(r'class="([^"]+)"', blok)) <= {"hk-sinif", "hk-baslik", "hk-sayac", "hk-alt", "k"}, "sayaç bloğunda yeni sınıf"
+    print("kur_hareket sayaç: kırmızı %d/4 durdu, yazılan dosya 0 · dosya yok → ████ (0 değil) · yeşil 6 kutu = dosya, 34,43 milyar"
+          " (aşağı yuvarlar) · /robots bölümünde de · yeni sınıf 0" % toplam_durdu)
     print("kur_hareket sınama: kırmızı %d/%d durdu · meta kırmızı %d/%d durdu · yeşil %d bayt · açıklama %d karakter · "
           "H1 konuşma kırmızı %d/%d durdu, yeşil özet basıldı (lang tr) ve ayrı sayıldı · ajan bölümü basılı boş (liste 0, şu an koşan "
           "gizli), ayrı betik · ajan kırmızı %d/2 durdu" % (
