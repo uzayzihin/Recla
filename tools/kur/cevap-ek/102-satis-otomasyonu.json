@@ -226,8 +226,8 @@
      "Satış otomasyonu ne kadar tutar?",
      "How much does sales automation cost?"
     ],
-    "tr": "Tutarı kapsam belirler: kaç adım, kaç kanal, hangi araç. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Recla'da teşhis ücretsizdir. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi).",
-    "en": "The scope sets the cost: how many steps, how many channels, which tools. A price means nothing without scope; that's why the price comes after the scope. At Recla the diagnosis is free. The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The first case study is the first measured client example Recla will publish; in return for the first project, you allow the result to be published with its before and after, plus a short client comment (a testimonial).",
+    "tr": "Tutarı kapsam belirler: kaç adım, kaç kanal, hangi araç. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Recla'da teşhis ücretsizdir. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi).",
+    "en": "The scope sets the cost: how many steps, how many channels, which tools. A price means nothing without scope; that's why the price comes after the scope. At Recla the diagnosis is free. The first case is free, once for one firm. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The first case study is the first measured client example Recla will publish; in return for the first project, you allow the result to be published with its before and after, plus a short client comment (a testimonial).",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -259,8 +259,8 @@
      "Satış takip sistemi yapay zekâ ile ne yapar?",
      "What does an AI sales follow-up system do?"
     ],
-    "tr": "Takibin iki ölçüsü var: ne kadar hızlı dönüldüğü ve nerede durulduğu. Harvard Business Review'da 2011'de yayımlanan bir araştırma, şirketlerin çoğunun çevrim içi gelen adaya yeterince hızlı dönmediğini yazıyor ([HBR, The Short Life of Online Sales Leads](https://hbr.org/2011/03/the-short-life-of-online-sales-leads)); bu, hızlı dönüşün önemini gösterir, yapay zekânın onu tek başına çözdüğünü değil. Recla'nın teşhis formunda kural yazılı: formu dolduran kişiyi beş dakika içinde bir insan bir kez arar; cevap yoksa aynı gün bir hatırlatma yapılır, sonra biter.",
-    "en": "Follow-up has two measures: how fast you get back and where you stop. Research published in Harvard Business Review in 2011 reports that most companies do not respond to online leads nearly fast enough ([HBR, The Short Life of Online Sales Leads](https://hbr.org/2011/03/the-short-life-of-online-sales-leads)); that shows why fast replies matter, not that AI alone solves it. Recla's diagnosis form states the rule: a person calls whoever fills in the form once within five minutes; if there's no answer, one reminder the same day, then it stops.",
+    "tr": "Takibin iki ölçüsü var: ne kadar hızlı dönüldüğü ve nerede durulduğu. Harvard Business Review'da 2011'de yayımlanan bir araştırma, şirketlerin çoğunun çevrim içi gelen adaya yeterince hızlı dönmediğini yazıyor ([HBR, The Short Life of Online Sales Leads](https://hbr.org/2011/03/the-short-life-of-online-sales-leads)); bu, hızlı dönüşün önemini gösterir, yapay zekânın onu tek başına çözdüğünü değil. Recla'nın teşhis formunda kural yazılı: formu dolduran kişiyi bir insan bir kez arar; cevap yoksa aynı gün bir hatırlatma yapılır, sonra biter.",
+    "en": "Follow-up has two measures: how fast you get back and where you stop. Research published in Harvard Business Review in 2011 reports that most companies do not respond to online leads nearly fast enough ([HBR, The Short Life of Online Sales Leads](https://hbr.org/2011/03/the-short-life-of-online-sales-leads)); that shows why fast replies matter, not that AI alone solves it. Recla's diagnosis form states the rule: a person calls whoever fills in the form once; if there's no answer, one reminder the same day, then it stops.",
     "iz": [
      "JyW8M2wX"
     ]
@@ -315,11 +315,11 @@
   "You name a niche and a city, and back comes a list of decision makers with verified addresses. Sending is a different system’s job.",
   "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
   "The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
-  "Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
+  "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
   "Teşhis, kurulum ve müşteri bulma her ay sürer.",
   "13 hizmet satırından 2’si kurulu",
-  "İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-  "The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
+  "İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+  "The first case is free, once for one firm. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
   "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
   "telefonla arama ve sitedeki konuşma düğmesi henüz açık değil",
   "phone calling and the talk button on the site are not open yet"

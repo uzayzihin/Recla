@@ -19,8 +19,8 @@ def B(s):
     return s
 
 # Fiyat ve teklif (index.html sözlüğü, TR k206 · k209 · k210 · k207 · k208 · k166 · k134 · k220 · k214 · k193 · k124 · k222 · k87)
-FIYAT_TR = B("Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.")
-FIYAT_EN = B("Diagnosis: zero. The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.")
+FIYAT_TR = B("Teşhis sıfır. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.")
+FIYAT_EN = B("Diagnosis: zero. The first case is free, once for one firm. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.")
 KAPSAM_TR = B("Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.")
 KAPSAM_EN = B("A price means nothing without scope; that's why the price comes after the scope.")
 SAAT_TR = B("Saatlik ücret yok. Ödediğin şey geçirilen zaman değil, ölçülen sonuç.")
@@ -31,8 +31,8 @@ DOLAR_TR = B("Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çev
 DOLAR_EN = B("Prices are written in dollars; you pay in Turkish lira, converted at the rate on the invoice date.")
 VAKA_ILK_TR = "İlk vaka çalışması ücretsizdir; karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi."
 VAKA_ILK_EN = "The first case study is free; in return you give permission to use the case, the measured before and after, and a testimonial."
-ILK_SEN_TR = "İlk vaka sen olabilirsin; bu yüzden ilk proje ücretsiz: yalnız ilk vaka için."
-ILK_SEN_EN = "The first case study could be yours; so the first project is free: first case study only."
+ILK_SEN_TR = "İlk vaka sen olabilirsin: ilk vaka bir firma için bir kez ücretsiz."
+ILK_SEN_EN = "The first case study could be yours: the first case is free, once for one firm."
 # KIME: sitenin cümlesi "…kliniği, esnafı ve avukatı için kurulur." Şefin fişi 98-SITE-METNI-FISI m.2 (26 Eyl): avukat örneği ÇIKAR
 # (Avukatlık Kanunu m.55 + TBB Reklam Yasağı Yönetmeliği; ders Türk hukukunu kapsamıyor, ihtiyatlı yol). İlk cümle avukatsız
 # yazılır (sitenin cümlesinin alt kümesi, yeni kitle eklenmez); ikinci cümle sitede birebir kalır. kur_cevap.BASILMAZ kapısı.

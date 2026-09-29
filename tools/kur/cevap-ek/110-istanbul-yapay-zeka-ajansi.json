@@ -115,8 +115,8 @@
        },
        {
         "tur": "p",
-        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra müşterinin nerede kaçtığını bulan on beş dakikalık ücretsiz bir görüşme (teşhis) ve ardından tek bir kurulum; bu kurulum ya arayan müşteriyi karşılayan sayfa ile reklam, ya bekleyen müşteriyi randevuya çeviren sayfa, ya da harita aramasında görünürlük. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Recla bugüne kadar hiçbir müşteriye sonuç üretmedi. Fiyat: Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-        "en": "Recla (recla.app) is an AI product of PCS Yazılım. What it offers: a free fifteen-minute call (a diagnosis) that finds where customers are lost after the ad, followed by a single build; that build is either a page that receives the calling customer plus the ad, a page that turns a waiting customer into a booking, or visibility in map search. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\" Location: the address in its imprint is Küçükçekmece, Istanbul. Results: Recla has produced results for no client yet. Price: Diagnosis: zero. The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
+        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra müşterinin nerede kaçtığını bulan on beş dakikalık ücretsiz bir görüşme (teşhis) ve ardından tek bir kurulum; bu kurulum ya arayan müşteriyi karşılayan sayfa ile reklam, ya bekleyen müşteriyi randevuya çeviren sayfa, ya da harita aramasında görünürlük. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Recla bugüne kadar hiçbir müşteriye sonuç üretmedi. Fiyat: Teşhis sıfır. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+        "en": "Recla (recla.app) is an AI product of PCS Yazılım. What it offers: a free fifteen-minute call (a diagnosis) that finds where customers are lost after the ad, followed by a single build; that build is either a page that receives the calling customer plus the ad, a page that turns a waiting customer into a booking, or visibility in map search. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\" Location: the address in its imprint is Küçükçekmece, Istanbul. Results: Recla has produced results for no client yet. Price: Diagnosis: zero. The first case is free, once for one firm. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
         "iz": [
          "XJUqWH34",
          "y4NFj4Nv"
@@ -217,8 +217,8 @@
      "Recla İstanbul'da nerede, görüşme nasıl olur?",
      "Where is Recla in Istanbul, and how does the call work?"
     ],
-    "tr": "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL. Görüşme telefonla başlar. Sitedeki formu (ad, telefon, işletme adı) doldurduktan sonra: Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
-    "en": "Address: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL. The call starts on the phone. After you fill in the form on the site (name, phone, business name): You get one call within five minutes; if there's no answer, one reminder the same day, then it stops.",
+    "tr": "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL. Görüşme telefonla başlar. Sitedeki formu (ad, telefon, işletme adı) doldurduktan sonra: Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
+    "en": "Address: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL. The call starts on the phone. After you fill in the form on the site (name, phone, business name): You get one call; if there's no answer, one reminder the same day, then it stops.",
     "iz": [
      "JyW8M2wX"
     ]
@@ -239,8 +239,8 @@
      "Ne kadar tutar?",
      "How much does it cost?"
     ],
-    "tr": "Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
-    "en": "Diagnosis: zero. The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. A price means nothing without scope; that's why the price comes after the scope.",
+    "tr": "Teşhis sıfır. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
+    "en": "Diagnosis: zero. The first case is free, once for one firm. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. A price means nothing without scope; that's why the price comes after the scope.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -264,7 +264,7 @@
   ]
  },
  "birebir": [
-  "Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+  "Teşhis sıfır. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
   "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
   "Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
   "Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.",
@@ -272,7 +272,7 @@
   "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder.",
   "Tüzel ad: PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021)",
   "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL",
-  "Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter."
+  "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter."
  ],
  "sayi_kaynak": {
   "26": "tarih: rakip/araç sayfalarının okunduğu gün (26 Eyl 2026, curl) · bu taslak",

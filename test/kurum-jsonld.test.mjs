@@ -3,7 +3,8 @@
 // Neden (25 Eyl 2026, GEO düzeltme listesi D6; GEO Robotu'nun Teknik robotu): #kurum düğümü "name": "Recla",
 // "legalName": "PCS Yazılım Organizasyon Limited Şirketi" diyordu; yapay zekâ Recla'yı şirket sanıyordu. Kullanıcı (25 Eyl):
 // şirket PCS Yazılım Organizasyon Limited Şirketi, Recla onun ürünü. Sitenin kendi cümleleri de böyle ayırır: /hakkimizda
-// "Recla, … bir SaaS ürünüdür" · "Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır." (29 Eyl K59c)
+// "Recla'yı PCS Yazılım kurdu; şirketin kurucusu …" · "Recla'nın çatı şirketi PCS Yazılım Organizasyon Ltd. Şti." (29 Eyl canlı doğruluk İ04;
+// önceki "Recla, … bir SaaS ürünüdür" cümlesi başka ürünü anlatıyordu, kalktı)
 // /iletisim "Recla: Instagram: @recla.app" · "PCS Yazılım kurumsal: LinkedIn".
 // Kural: #kurum = Organization (PCS Yazılım, kaşe alanları), içinde Brand #marka (Recla, logo, marka hesabı); hizmet düğümü
 // provider=#kurum, brand=#marka; WebSite adı Recla, yayıncısı #kurum. Her {"@id": …} başvurusu aynı sayfada tanımlı düğüme gider.

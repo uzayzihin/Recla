@@ -19,7 +19,7 @@
   "kisa": {
    "tur": "p",
    "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi sitesinde teşhis dışında bir tutar da yazmıyor. [recla.app ana sayfasında](/) yazan model şu: teşhis ücretsiz. İlk proje de ücretsiz, ama tek bir işletme için: Recla'nın ilk vaka çalışması olacak işletme için. Vaka çıktıktan sonra her proje ücretlidir; fiyat, kapsam yazıldıktan sonra görüşmede verilir. Aylık abonelikte fiyat, ölçülen ek aylık kârının yüzde 10 ile 20'si aralığında konuşulur. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu müşteri sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
-   "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own site shows no amount other than for the diagnosis. The model written on [the recla.app home page](/) is: the diagnosis is free. The first project is free too, but for one business only: the one that becomes Recla's first case study. After the case study, every project is paid; the price is given in a conversation, after the scope is written. For the monthly subscription, the price is discussed within 10 to 20 percent of your measured added monthly profit. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
+   "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own site shows no amount other than for the diagnosis. The model written on [the recla.app home page](/) is: the diagnosis is free. The first case is free too, once for one firm: the one that becomes Recla's first case study. After the case study, every project is paid; the price is given in a conversation, after the scope is written. For the monthly subscription, the price is discussed within 10 to 20 percent of your measured added monthly profit. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
    "iz": [
     "y4NFj4Nv",
     "XJUqWH34"
@@ -207,8 +207,8 @@
      "Yapay zekâ ajansı fiyat listesi var mı?",
      "Is there a price list for an AI agency?"
     ],
-    "tr": "Recla'da sabit fiyat listesi yok. Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
-    "en": "Recla has no fixed price list. Diagnosis: zero. The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
+    "tr": "Recla'da sabit fiyat listesi yok. Teşhis sıfır. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
+    "en": "Recla has no fixed price list. Diagnosis: zero. The first case is free, once for one firm. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -298,7 +298,7 @@
   ]
  },
  "birebir": [
-  "Teşhis sıfır. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+  "Teşhis sıfır. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
   "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
   "Reklam bütçesi Recla'nın ücretine dahil değildir; onu doğrudan sen ödersin.",
   "Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çevrim fatura günündeki kurdan olur.",
