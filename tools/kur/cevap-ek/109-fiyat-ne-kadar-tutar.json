@@ -107,8 +107,8 @@
        },
        {
         "tur": "p",
-        "tr": "Ücret saatle hesaplanmaz; kapsamla ve, sonraki projelerde, hedef tutarsa ödenen primle hesaplanır.",
-        "en": "The fee isn't calculated by the hour; it's based on scope and, for later projects, a bonus paid only if the target is hit.",
+        "tr": "Ücret saatle hesaplanmaz; kapsamla ve hedef tutarsa ödenen primle hesaplanır.",
+        "en": "The fee isn't calculated by the hour; it's based on scope and a bonus paid only if the target is hit.",
         "iz": [
          "Bodmxk4H"
         ]

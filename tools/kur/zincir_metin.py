@@ -149,6 +149,9 @@ TABLO = [
     ("does this diagnosis for free;", "does this diagnosis;"),
     ("its diagnosis is free and prices come after a written scope.", "prices come after a written scope."),
     ("Free, once, no obligation.", "Fifteen minutes, once, no obligation."),
+    # soğuk okur (29 Eyl 20:0x) 8: "sonraki projelerde" ilk projenin farklı (ücretsiz) olduğunu ima ediyordu
+    ("kapsamla ve, sonraki projelerde, hedef tutarsa ödenen primle hesaplanır.", "kapsamla ve hedef tutarsa ödenen primle hesaplanır."),
+    ("based on scope and, for later projects, a bonus paid only if the target is hit.", "based on scope and a bonus paid only if the target is hit."),
     # açıklama boyu 150-160 (TBhS34km; test/baslik-uzunlugu): sıfat çıkınca kısalan dört açıklama anlamlı sözle tamamlanır
     ("Recla's client installer is still being built; prices come after a written scope.",
      "Recla's client installer is still being built; its prices come after a written scope and a short call."),

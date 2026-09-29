@@ -444,7 +444,7 @@ def hak_govde():
       '  <p>İşletme sahibinin her talebi kovalayacak vakti yok.</p>\n\n'
       '  <h2>Henüz erken</h2>\n'
       '  <p>Ölçülmüş müşteri sonucu henüz yok. Bugünkü kanıt bu sitenin kendisi ve robotların <a href="/robots">/robots</a> sayfasındaki '
-      'kayıtları. Acemi değil, erken: ilk sonuç ölçüldüğünde bu satır değişir ve o güne kadar bu sayfada vaka yok. ' + cip("UlyZHxIs", "XJUqWH34") + '</p>\n'
+      'kayıtları. Acemi değil, erken: ilk müşteri sonucu ölçüldüğünde bu satır değişir; o güne kadar bu sayfada müşteri vakası yok. ' + cip("UlyZHxIs", "XJUqWH34") + '</p>\n'
       '  <p>Bugün Recla\'nın kendi içinde %d sistem kurulu; hangisinin kurulu, hangisinin yapımda olduğu /robots sayfasında tek tek yazılı. '
       % _ko.OLCUM["skill"] + cip("XJUqWH34") + '</p>\n\n'
       '  <h2>Altyapı</h2>\n'

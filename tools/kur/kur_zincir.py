@@ -45,7 +45,7 @@ PL1 = PA + "20260928-VAKA-ONCESI-SONRASI/lh-pcssoft-sonra-tr-2.json"
 RC0 = "Robotlar/kurulum/kayit/20260922-2349-geo-recla/kontrol-kosu.txt"
 RC1 = PA + "20260928-VAKA-ONCESI-SONRASI/recla-kontrol-sonra/kosu.txt"
 
-CANLI, DAL, YOK = "yayında", "taslakta, yayına onay bekliyor", "sonrası yok"
+CANLI, DAL, YOK = "yayında", "taslakta, kurucunun yayın onayını bekliyor", "sonrası yok"
 
 def D(deger, tarih, dosya, *dizge):
     """Dolu hücre: dizgelerin hepsi dosyada birebir durmalı."""
@@ -84,13 +84,13 @@ SITELER = [
              "Değişim sayılmaz.",
              "Yapay zekâ cevabında pcssoft.org sorulduğunda ABD'deki aynı kısaltmalı bir yazılım firması anlatıldı: ad karışması."]},
  {"kimlik": "uzayzihin", "site": "uzayzihin.com", "url": "https://uzayzihin.com",
-  "kim": "Recla'nın kurucusunun kişisel sitesi. Site bir site kurucusunda duruyor; kod deposu yok.",
-  "yapilan": "Bu siteye dokunulmadı. Sosyal hesap parçası hazır, siteye konmadı: değişiklik sitenin sahibinin elinde.",
+  "kim": "Recla'nın kurucusunun kişisel sitesi. Site hazır bir site yapım aracında duruyor; kodu Recla'nın elinde değil.",
+  "yapilan": "Bu siteye dokunulmadı: değişikliği site yapım aracında kurucu kendisi yapar. Sosyal hesap parçası hazır, siteye konmadı.",
   "iz": ("XJUqWH34",),
   "satirlar": [
    ("Yapay zekâ cevabı, marka sorusu (Perplexity, tek koşu)", D("anılmadı; motor siteye erişemediğini yazdı", "28 Eyl", PX,
      "| 3 | marka | uzayzihin |", "siteye erişim başarısız"), B("siteye dokunulmadı, yeniden sorulmadı"), YOK),
-   ("Makine okur kimliği olan sayfa", D("0", "28 Eyl", OT, "| jsonld_sayfa | 2 | 0 | 0 | 42 |"), B("kod deposu yok, siteye dokunulmadı"), YOK),
+   ("Makine okur kimliği olan sayfa", D("0", "28 Eyl", OT, "| jsonld_sayfa | 2 | 0 | 0 | 42 |"), B("siteye dokunulmadı"), YOK),
    ("Görünür sosyal hesap bağlantısı", D("0", "29 Eyl", SB, "0 → parça hazır: 3"), B("parça hazır, siteye konmadı"), YOK),
    ("Hız: mobil performans puanı", D("96", "28 Eyl", LH, "| uzayzihin_com_ | 96 (81–98) |"), B("yeniden ölçülmedi"), YOK),
    ("Zincirin öbür sitelerine bağlantı", D("0", "28 Eyl", OT, "| zincir `<a>` → | recla | 0 | 0 | 0 |"), B("siteye dokunulmadı"), YOK),
@@ -130,14 +130,14 @@ SITELER = [
    ("pcssoft.org'a görünür bağlantı", D("yok", "28 Eyl", OT, "| zincir `<a>` → | recla | 0 | 0 | 0 |"),
     D("var, Hakkımızda sayfasında", "29 Eyl", "depo:hakkimizda.html", '<a href="https://pcssoft.org">pcssoft.org</a>'), CANLI),
    ("Görünür sosyal hesap bağlantısı", D("2", "29 Eyl", SB, "| recla.app |", "2 → **3**"), D("3", "29 Eyl", SB, "2 → **3**"), DAL),
-   ("Yapay zekâ cevabı, markasız sorular (Perplexity · Google özeti · Google modu)", D("1/18 · 0/19 · 0/19", "27 Eyl", GB,
+   ("Yapay zekâ cevabı, markasız sorular (Perplexity · Google özeti · Google modu)", D("18 soruda 1 · 19 soruda 0 · 19 soruda 0", "27 Eyl", GB,
      "**1/18**", "| Google AI Bakışı | 20/20 (AIO bloğu 18'inde) | 1/20 (q08) | **0/19** |", "| Google AI Modu | 20/20 | 1/20 (q08) | **0/19** |"),
     B("yeniden sorulmadı"), YOK),
    ("Yapay zekâ cevabı, marka sorusu (Perplexity, tek koşu)", D("doğru tanındı", "28 Eyl", PX, "**EVET, doğru**"), B("yeniden sorulmadı"), YOK),
    ("Hız: mobil performans puanı", D("100", "28 Eyl", LH, "| recla_app_ | 100 (100–100) |"), B("yeniden ölçülmedi"), YOK),
   ],
   "notlar": ["Telefon artık neredeyse her sayfada, ama üç farklı yazımla: tek yazıma inmesi açık iş.",
-             "Yapay zekâ cevaplarındaki ölçümün yöntemi ve 24-25 Eylül tabanı Recla'nın kendi GEO vakasında."]},
+             "Yapay zekâ cevaplarındaki ölçümün yöntemi ve 24-25 Eylül tabanı Recla'nın yapay zekâ görünürlüğü vakasında. 24 Eylül'de marka sorusunda motorlar Recla'yı başka adlarla karıştırmıştı; 28 Eylül'deki tek koşuda Perplexity doğru tanıdı. Tek koşu olduğu için değişim sayılmaz."]},
 ]
 
 KAYIT = [
@@ -263,6 +263,27 @@ ZINCIR_CSS = """
 .vk-ozet span{display:block;margin-top:6px;font-size:15px;line-height:1.55;color:var(--soluk)}
 """
 
+TERIMLER = ("Terimler: makine okur kimlik, arama motorlarının ve yapay zekânın okuduğu, sayfaya gömülü kurum bilgisidir. Marka sorusu "
+            "firmanın adını içerir; kategori sorusu adı geçmeyen \"hangi firma\" sorusudur. Tek koşu: soru bir kez soruldu. 200 sayfa "
+            "açılıyor, 301 tek adrese yönleniyor, 401 ve 404 açılmıyor demek. Taslak: hazırlanmış ama yayına alınmamış değişiklik.")
+KOTU = {"Telefonun farklı yazımı (kötüleşti)"}
+
+def yonlu_ozet(siteler):
+    """Yayındaki satırların yönü veriden: önce = sonra → aynı; KOTU'daki ölçüt → kötüleşti; öbürü iyileşti. Yapay zekâ cevabı satırları ayrı."""
+    yay = [(ad, o, so) for s in siteler for ad, o, so, c in s["satirlar"] if c == CANLI]
+    ayni = sum(1 for ad, o, so in yay if o["deger"] == so["deger"])
+    kotu = sum(1 for ad, o, so in yay if ad in KOTU)
+    if any(ad in KOTU and o["deger"] == so["deger"] for ad, o, so in yay):
+        dur("kötüleşti denen satırda önce = sonra")
+    iyi = len(yay) - ayni - kotu
+    taslak = sum(1 for s in siteler for _, _, _, c in s["satirlar"] if c == DAL)
+    yz = [(ad, so) for s in siteler for ad, _, so, _ in s["satirlar"] if ad.startswith("Yapay zekâ cevabı")]
+    yz_bos = sum(1 for _, so in yz if "bos" in so)
+    n = sum(len(s["satirlar"]) for s in siteler)
+    return ("%d ölçüt. Sonrası yayında olan ölçüt: %d (iyileşen %d · aynı kalan %d · kötüleşen %d). Sonrası taslakta ölçülen, yayında "
+            "olmayan ölçüt: %d. Yapay zekâ cevabı ölçütü: %d; sonrası ölçülmeyen: %d."
+            % (n, len(yay), iyi, ayni, kotu, taslak, len(yz), yz_bos))
+
 def sayfa_html(siteler):
     title, desc = TITLE, DESC
     n_top = sum(say(s)[0] for s in siteler); iki = sum(say(s)[1] for s in siteler); yay = sum(say(s)[2] for s in siteler)
@@ -276,22 +297,22 @@ def sayfa_html(siteler):
              + '<p class="vaka-rozet"%s><time datetime="2026-09-29">Son ölçüm: 29 Eylül 2026</time> '
                '<span class="rozetli" role="note">kendi işi, müşteri sonucu değil</span></p>' % giris(2)
              + '<p class="alt"%s>Recla ilk vakasını kendi zincirinde yaptı: PCS Yazılım\'ın ve kurucusunun dört sitesi. '
-               'Bu sayfa her sitede neyin ölçüldüğünü, öncesini ve sonrasını ve sonrasının yayında olup olmadığını gösterir. %s</p>'
+               'Recla, müşterisine satacağı işi önce kendi sitelerinde yapıyor; bu yüzden ilk vaka bir müşteri değil. Bu sayfa her sitede neyin ölçüldüğünü, öncesini ve sonrasını ve sonrasının yayında olup olmadığını gösterir. %s</p>'
                % (giris(3), k("vnigEOnG"))
              + '<p class="alt">Ölçülmeyen hücre ████ ile boş durur ve nedeni yanında yazar; kötüleşen satır da yazılır. '
                'Müşteri sonucu henüz yok. %s</p>' % k("XJUqWH34")
              + '<p class="vaka-lejant">%s %s</p>' % (esc(LEJANT_TR + " " + IZ_NASIL_TR), k("SJ9l98kf"))
+             + '<p class="vaka-lejant">%s</p>' % esc(TERIMLER)
              + "</section>"
-             + '<section class="bolum"><h2>Dört site, tek bakışta</h2><p>%d ölçüt; %d ölçütte sonrası ölçüldü, %d ölçütün sonrası '
-               'yayında. Öbürlerinin sonrası ya taslakta yayına onay bekliyor ya da henüz ölçülmedi. %s</p><div class="vk-ozet">%s</div>'
-               '</section>' % (n_top, iki, yay, k("XJUqWH34"), ozet)
+             + '<section class="bolum"><h2>Dört site, tek bakışta</h2><p>%s %s</p><div class="vk-ozet">%s</div>'
+               '</section>' % (esc(yonlu_ozet(siteler)), k("XJUqWH34"), ozet)
              + "".join(site_html(s) for s in siteler)
              + '<section class="bolum"><h2>Her adımın kaydı</h2><p>İşi yapan robotların koşuları açık kayıtta: '
                '<a href="/robots/hareket">hareket defteri</a> · <a href="/robots/site/log">site robotunun kaydı</a> · '
                '<a href="/robots/kurulum/log">kurulum robotunun kaydı</a>. %s</p>'
                '<p>Değişikliklerin kayıt numaraları (kod depoları kamuya kapalı; numaralar denetim içindir):</p>'
                '<ul class="liste">%s</ul>'
-               '<p>Yapay zekâ cevaplarındaki ölçümün yöntemi <a href="/vaka/recla-geo">Recla\'nın kendi GEO vakasında</a>. %s</p>'
+               '<p>Yapay zekâ cevaplarındaki ölçümün yöntemi <a href="/vaka/recla-geo">Recla\'nın yapay zekâ görünürlüğü vakasında</a>. %s</p>'
                '<p class="vk-cta"><a class="pill" href="/#teshis-formu">%s</a></p></section>'
                % (k("SJ9l98kf"), kayit, k("biCkn4qo", "tgbi10vb"), esc(V.TESHIS_CTA)))
     sayfa_d = {"@type": "WebPage", "@id": URL + "#sayfa", "url": URL, "name": title, "description": desc, "inLanguage": "tr",
