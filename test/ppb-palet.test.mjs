@@ -132,6 +132,20 @@ test('basılı CSS · PPB site + /app blokları var, site kuralları html:root +
   assert.equal((src.replace(/\/\*[\s\S]*?\*\//g, '').match(/:#C85A3A[;}]/g) || []).length, 0, 'pb2_site: sabit #C85A3A kalmadı (--pp-* geri dönüşü hariç)');
 });
 
+// S11-2 (SONUC S11 · dogrula:dil-her-yer:3[2] · kural 6): PPB'de /app iç anahtarı "Mevcut /app" CTA'yı gerçekten değiştirir.
+// Eski hâl: PPB jetonları (html:root + !important) taban :root[data-palet="mevcut"] kurallarını eziyordu → düğme basılı, CTA #E0002E kalıyordu.
+test('basılı CSS · PPB × "Mevcut /app" (S11-2): mevcut kırmızı ailesi PPB jetonunu özgüllükle geçer; #FF0033 hâli #E0002E', () => {
+  const app = oku('app/index.html');
+  assert.match(app, /html:root\[data-pp="ppb"\]\[data-palet="mevcut"\]\{--kirmizi:#AE1B39!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important/);
+  assert.match(app, /@media \(prefers-color-scheme:dark\)\{html:root\[data-pp="ppb"\]\[data-palet="mevcut"\]:not\(\[data-theme="light"\]\)\{--kirmizi:#DA3250!important/);
+  assert.match(app, /html:root\[data-pp="ppb"\]\[data-palet="mevcut"\]\[data-theme="dark"\]\{--kirmizi:#DA3250!important/);
+  assert.match(app, /html:root\[data-pp="ppb"\]\{[^}]*--kirmizi:#E0002E!important/);
+  assert.ok(oran('#FFFFFF', '#AE1B39') >= 4.5 && oran('#FFFFFF', '#DA3250') >= 4.5, 'mevcut CTA + beyaz');
+  // anahtar sol panel görünmezken de (telefon 375) sahnenin üstünde
+  assert.match(app, /<\$\{RenkSerit\} palet=\$\{palet\} degis=\$\{paletDegis\}\/>\n    <div className="sahne">/);
+  assert.match(app, /@media \(min-width:960px\) and \(min-height:700px\)\{\.renk-serit\{display:none\}\}/);
+});
+
 test('üretici · --sina: basılı hâl üreticiyle aynı (değişecek sayfa 0), kapılar yeşil', () => {
   const r = py('--sina');
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -143,6 +157,7 @@ test('kırmızı · bozuk kopya (html öneki / !important düşer) kapıyı DURD
   const once = spawnSync('git', ['status', '--porcelain'], { cwd: KOK, encoding: 'utf8' }).stdout;
   const r = py('--kirmizi');
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal((r.stdout.match(/DURDU ✓/g) || []).length, 3, r.stdout);
+  assert.equal((r.stdout.match(/DURDU ✓/g) || []).length, 4, r.stdout);  // S11-2: + PPB × "Mevcut /app" blokları düşerse değer kapısı
+  assert.match(r.stdout, /kırmızı · \/app PPB "Mevcut \/app" blokları yok: kaybeden [1-9]\d* → DURDU ✓/);
   assert.equal(spawnSync('git', ['status', '--porcelain'], { cwd: KOK, encoding: 'utf8' }).stdout, once, 'kırmızı sınama dosya yazdı');
 });

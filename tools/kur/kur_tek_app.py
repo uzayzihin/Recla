@@ -158,6 +158,8 @@ def onarim_yamala(y, P):
     y.r('setAktifIs(id); setAktifRobot(VERI[id].robot);', 'setAktifIs(id); setAktifRobot(null);')
     # ONARIM 2 · S6: geniş ekrandaki sayfa üst çubuğu (menü · Yeni iş) uygulamanın kendi işlevlerini çağırır
     y.r('return h`<${UI.Provider} value=${ui}>', 'window.__rcApp = ui; return h`<${UI.Provider} value=${ui}>')
+    # S11-2 (kural 6): sol panel görünmezken (telefon 375) renk anahtarı sahnenin üstünde (RenkSerit: ONARIM parçası · tek_app.src.css)
+    y.r('<${UI.Provider} value=${ui}>\n    <div className="sahne">', '<${UI.Provider} value=${ui}>\n    <${RenkSerit} palet=${palet} degis=${paletDegis}/>\n    <div className="sahne">')
     # ONARIM 2 · S1/S3: ana ekran üst çubuğunda Recla + 15 px alt satır (site çubuğuyla aynı: "Recla · satış robotu", K59a)
     y.r('return h`<${Sayfa} baslik="Recla" sinif="ana-ekran"', 'return h`<${Sayfa} baslik=${h`<span className="nb-ad">Recla</span><small className="nb-alt">satış robotu</small>`} sinif="ana-ekran"')
     # ONARIM 2 · S16 AA: işletme karosunun harfi zemine göre (beyaz/#FF9500 2,20 · beyaz/#34C759 2,22 idi) → açık zeminde koyu harf
@@ -385,6 +387,10 @@ def sina():
     say(f'sonsuz animasyon kuralı sonlu turla ezilir (açık {len(acik)}{": " + " · ".join(acik) if acik else ""})', not acik)
     # S3-3: sol panel (.yan-not) sahneden taşmaz → ortalama onu Recla Beyni bandının durum satırına bindirmez (ölçüm: tek_app_durum.mjs)
     say('sol panel sahnenin içinde, sığmazsa kendi içinde kayar (S3-3)', re.search(r'\.yan-not\{[^}]*max-height:calc\(100% \+ 8px\)[^}]*overflow-y:auto', s) is not None)
+    # S11-2 (kural 6): sol panel görünmezken renk anahtarı sahnenin üstünde; sol panel görünürken gizli (ölçüm: tek_app_renk.mjs)
+    say('renk anahtarı (#FF0033 ↔ Mevcut /app) sahnenin üstünde, sol panel görünmezken (S11-2)',
+        'const RenkSerit' in g and '<${RenkSerit} palet=${palet} degis=${paletDegis}/>\n    <div className="sahne">' in g
+        and '@media (min-width:960px) and (min-height:700px){.renk-serit{display:none}}' in s and '#kok{display:flex;flex-direction:column}' in s)
     say('tek-app CSS bir kez', s.count('<style id="' + CSS_ID + '">') == 1)
     kar = g[g.index('const KARARLAR = ['):g.index('];', g.index('const KARARLAR = ['))]
     say('kararlar: yasak adlar 0 (Claude · Projects · Artifacts · Scheduled · Recents · Son Sohbet · model)', not any(w in kar for w in ('Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'model', 'Model')))

@@ -168,3 +168,21 @@ a.cm-marka:active{opacity:.6}
    yine ortada durur. 1280×900 · 1440×900'de de panel 4 px taşıyordu: şimdi 16 px aşağıda başlar, içinde ~33 px kayar. 4 px iç boşluk + eksi dış boşluk: odak halkası kesilmez, genişlik 300 px kalır. */
 .yan-not{box-sizing:border-box;max-width:308px;max-height:calc(100% + 8px);padding:4px;margin:-4px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .yan-not>*{flex-shrink:0}
+/* ── S11-2 (29 Eyl) · kural 6 "ikisi de gösterilir": /app iç renk anahtarı (#FF0033 ↔ Mevcut /app) sol panel görünmezken de ekranda ──
+   SONUC S11 · dogrula:dil-her-yer:3[2]: sol panel yalnız ≥960 px genişlik ve ≥700 px yükseklikte görünür; telefonda (375) anahtar hiç yoktu.
+   Renk şeridi sahnenin üstünde; #kok esnek sütun, sahne kalan yüksekliği alır (ilk boyamada birlikte gelir, kayma yok). Prototip şeridiyle
+   aynı dil (#111113 · 44 px dokunma · basınca yanıt #kok kuralından), iki temada aynı. Sol panel görünürken gizli (tek anahtar, iki kopya değil). */
+#kok{display:flex;flex-direction:column}
+#kok>.sahne{flex:1 1 auto;min-height:0}
+.renk-serit{flex:none;display:flex;align-items:center;gap:6px;box-sizing:border-box;height:45px;padding:0 10px;background:#111113;color:#F5F5F7;border-bottom:1px solid #2C2C2E;font:500 12.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
+.renk-serit>span{color:#A1A1A8;margin-right:auto}
+.renk-serit button{min-height:44px;border-radius:10px;border:1px solid #3A3A3C;background:#1C1C1E;color:#F5F5F7;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.renk-serit button[aria-pressed="true"]{background:#F5F5F7;color:#111113;border-color:#F5F5F7}
+.renk-serit i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(245,245,247,.55)}
+#kok .renk-serit button:focus-visible{outline:2px solid #FF0033;outline-offset:2px}
+@media (min-width:960px) and (min-height:700px){.renk-serit{display:none}}
+/* Renk şeridi görünürken ana ekran karşılaması şeridin yüksekliği (45 px) kadar sıkışır: 375×812'de başlık kaydırma alanının içinde 9 px boşlukla
+   duruyordu, şeritle 36 px kesiliyordu. Üst boşluk 18→4 · aralık 10→6 · başlık üst payı 4→0 · robot 76→52 px (kod okunur) = 46 px ≥ 45:
+   hiçbir pencere boyunda başlık eskisinden fazla kesilmez. Sol panel görünürken aynen. */
+@media not all and (min-width:960px) and (min-height:700px){.karsila{padding-top:4px;gap:6px}.karsila img{width:52px;height:52px}.karsila h1{margin-top:0}}
+@media (min-width:640px) and (max-width:959px) and (min-height:700px){.rc-app #kok .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px - 72px - 45px))!important}}

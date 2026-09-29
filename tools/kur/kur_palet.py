@@ -54,6 +54,15 @@ P = {
 }
 SIRA = ['ppb', 'p0', 'p1', 'p2', 'p3', 'p4']  # anahtar sırası: PPB (varsayılan, kullanıcının son sözü S16) · P0-P4 · (taban = palet yok)
 
+# S11-2 (SONUC S11 · dogrula:dil-her-yer:3[2] · kural 6): PPB'de /app iç anahtarı "Mevcut /app" (data-palet="mevcut") → mevcut /app'in
+#   kırmızı ailesi; yüzey (zemin · kart · yazı) PPB kalır, ikincil disiplin aynı. PPB jetonları html:root + !important olduğu için taban
+#   :root[data-palet="mevcut"] kuralları eziliyordu (düğme basılı, CTA #E0002E kalıyordu). Değerler ölçülmüş kaynaktan, türetme yok:
+#   CTA · CTA yazısı · nokta = P0 /app (canlı origin/main app/index.html :357-360 "--vurgu-dugme:#AE1B39 TEK CTA rengi" · "--vurgu:#E93957")
+#   · kırmızı metin · ton · gölge = /app taban :root[data-palet="mevcut"] (açık #AE1B39/#FFE2E3 · koyu #FC7A83/#4B1D21; gölge koyuda ezilmez).
+APP_MEVCUT = {t: dict(cta=P['p0'][t]['app']['cta'], ctay=P['p0'][t]['app']['ctay'], v=P['p0'][t]['app']['v'], **ek)
+              for t, ek in (('acik', dict(km='#AE1B39', kton='#FFE2E3', kgolge='rgba(174,27,57,.32)')),
+                            ('koyu', dict(km='#FC7A83', kton='#4B1D21', kgolge='rgba(174,27,57,.32)')))}
+
 def rgb(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 def rgba(h, a): return 'rgba(%d,%d,%d,%s)' % (*rgb(h), a)
 def lum(h):
@@ -122,12 +131,22 @@ def _onemli(blok):
     return 'html' + sec + '{' + ';'.join(x + '!important' for x in govde.split(';') if x) + '}'
 
 
+def _app_ppb_mevcut(t):
+    m = APP_MEVCUT[t]
+    j = [f'--kirmizi:{m["cta"]}', f'--cta-yazi:{m["ctay"]}', f'--vurgu:{m["v"]}', f'--kirmizi-metin:{m["km"]}', f'--kirmizi-ton:{m["kton"]}', f'--kirmizi-golge:{m["kgolge"]}']
+    return ';'.join(x + '!important' for x in j)
+
+
 def app_css(pid, t, c):
     if pid == 'ppb':  # html:root (0,2,1) → /app 'ff' + 'mevcut' paletlerini (en çok 0,3,0) geçer; koyu: cihaz teması canlı + ?tema=
         kok = 'html:root[data-pp="ppb"]'
-        if t == 'acik': return kok + '{' + _app_ppb(t, c) + '}'
+        # S11-2: iç anahtar "Mevcut /app" → +[data-palet="mevcut"] (0,3,1 açık · 0,4,1 koyu): PPB jetonunu özgüllükle geçer, koyu açığı geçer
+        mv = kok + '[data-palet="mevcut"]'
+        if t == 'acik': return kok + '{' + _app_ppb(t, c) + '}\n' + mv + '{' + _app_ppb_mevcut(t) + '}'
         return ('@media (prefers-color-scheme:dark){' + kok + ':not([data-theme="light"]){' + _app_ppb(t, c) + '}}\n'
-                + kok + '[data-theme="dark"]{' + _app_ppb(t, c) + '}')
+                + kok + '[data-theme="dark"]{' + _app_ppb(t, c) + '}\n'
+                + '@media (prefers-color-scheme:dark){' + mv + ':not([data-theme="light"]){' + _app_ppb_mevcut(t) + '}}\n'
+                + mv + '[data-theme="dark"]{' + _app_ppb_mevcut(t) + '}')
     a = c.get('app', {})
     v, cta, ctay = a.get('v', c['v']), a.get('cta', c['cta']), a.get('ctay', c['ctay'])
     if t == 'acik': sec = f':root[data-pp="{pid}"]'
@@ -245,6 +264,12 @@ def _ciftler_ppb(t, c):
           ('/app nokta #FF0033 / zemin', a['v'], a['bg'], 3.0), ('/app nokta / kart', a['v'], a['kart'], 3.0), ('/app nokta / kart2', a['v'], a['kart2'], 3.0),
           ('/app kırmızı metin / zemin', a['km'], a['bg'], 4.5), ('/app kırmızı metin / kart', a['km'], a['kart'], 4.5), ('/app kırmızı metin / kart2', a['km'], a['kart2'], 4.5),
           ('/app yeşil (canlı · ödül yolu) / kart', a['yesil'], a['kart'], 3.0), ('/app onay kapısı çizgisi / kart', a['kapi'], a['kart'], 3.0)]
+    # S11-2: aynı yüzeyde iç anahtar "Mevcut /app" (kırmızı ailesi APP_MEVCUT)
+    m, mv = APP_MEVCUT[t], '/app · Mevcut /app anahtarı: '
+    ap += [(mv + 'CTA yazısı / CTA (tek CTA · rakamlı rozet · gönder)', m['ctay'], m['cta'], 4.5), (mv + 'CTA kenarı / zemin', m['cta'], a['bg'], 3.0),
+           (mv + 'CTA kenarı / kart', m['cta'], a['kart'], 3.0), (mv + 'nokta / zemin', m['v'], a['bg'], 3.0), (mv + 'nokta / kart', m['v'], a['kart'], 3.0),
+           (mv + 'nokta / kart2', m['v'], a['kart2'], 3.0), (mv + 'kırmızı metin / zemin', m['km'], a['bg'], 4.5), (mv + 'kırmızı metin / kart', m['km'], a['kart'], 4.5),
+           (mv + 'kırmızı metin / kart2', m['km'], a['kart2'], 4.5), (mv + 'kırmızı metin / kırmızı ton', m['km'], m['kton'], 4.5)]
     return [('site',) + x for x in k] + [('app',) + x for x in ap]
 
 

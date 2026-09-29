@@ -661,8 +661,11 @@ button.satir:active,.satir.bas:active{background:var(--basili)}
 
 /* ── PALET PROTOTİPİ (fiş 20260928-0738 + PPB tek prototip 29 Eyl) · data-pp ile etkin (varsayılan ppb, ?palet=taban = palet yok) · YALNIZ PROTOTİP ── */
 html:root[data-pp="ppb"]{--bg:#F9F9F7!important;--kart:#FFFFFF!important;--kart2:#F0EFEC!important;--balon:#F0EFEC!important;--etiket:#0B0B0B!important;--etiket2:#6C6B66!important;--etiket3:rgba(11,11,11,.42)!important;--ayrac:#E6E6E6!important;--dolgu:#F0EFEC!important;--dolgu2:#EDEDEC!important;--bar:rgba(249,249,247,.86)!important;--basili:rgba(11,11,11,.06)!important;--sahne:#EDEDEC!important;--cerceve:#242423!important;--kirmizi:#E0002E!important;--cta-yazi:#FFFFFF!important;--vurgu:#FF0033!important;--avatar-ust:#242423!important;--kirmizi-metin:#C8002A!important;--kirmizi-ton:rgba(255,0,51,.10)!important;--kirmizi-golge:rgba(224,0,46,.30)!important;--ikincil:#242423!important;--ikincil-yazi:#FFFFFF!important;--ikincil-metin:#0B0B0B!important;--yesil:#1F7A3A!important;--pb-kapi:#8A5A00!important;color-scheme:light}
+html:root[data-pp="ppb"][data-palet="mevcut"]{--kirmizi:#AE1B39!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important;--kirmizi-metin:#AE1B39!important;--kirmizi-ton:#FFE2E3!important;--kirmizi-golge:rgba(174,27,57,.32)!important}
 @media (prefers-color-scheme:dark){html:root[data-pp="ppb"]:not([data-theme="light"]){--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#9C9A93!important;--etiket3:rgba(240,239,236,.40)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#434343!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#0B0B0B!important;--cerceve:#323232!important;--kirmizi:#E0002E!important;--cta-yazi:#FFFFFF!important;--vurgu:#FF0033!important;--avatar-ust:#F9F9F8!important;--kirmizi-metin:#FF5C75!important;--kirmizi-ton:rgba(255,0,51,.22)!important;--kirmizi-golge:rgba(224,0,46,.40)!important;--ikincil:#F9F9F8!important;--ikincil-yazi:#111111!important;--ikincil-metin:#F0EFEC!important;--yesil:#34C759!important;--pb-kapi:#E8B45A!important;color-scheme:dark}}
 html:root[data-pp="ppb"][data-theme="dark"]{--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#9C9A93!important;--etiket3:rgba(240,239,236,.40)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#434343!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#0B0B0B!important;--cerceve:#323232!important;--kirmizi:#E0002E!important;--cta-yazi:#FFFFFF!important;--vurgu:#FF0033!important;--avatar-ust:#F9F9F8!important;--kirmizi-metin:#FF5C75!important;--kirmizi-ton:rgba(255,0,51,.22)!important;--kirmizi-golge:rgba(224,0,46,.40)!important;--ikincil:#F9F9F8!important;--ikincil-yazi:#111111!important;--ikincil-metin:#F0EFEC!important;--yesil:#34C759!important;--pb-kapi:#E8B45A!important;color-scheme:dark}
+@media (prefers-color-scheme:dark){html:root[data-pp="ppb"][data-palet="mevcut"]:not([data-theme="light"]){--kirmizi:#DA3250!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important;--kirmizi-metin:#FC7A83!important;--kirmizi-ton:#4B1D21!important;--kirmizi-golge:rgba(174,27,57,.32)!important}}
+html:root[data-pp="ppb"][data-palet="mevcut"][data-theme="dark"]{--kirmizi:#DA3250!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important;--kirmizi-metin:#FC7A83!important;--kirmizi-ton:#4B1D21!important;--kirmizi-golge:rgba(174,27,57,.32)!important}
 html:root[data-pp="p0"]{--kirmizi:#AE1B39!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important;--avatar-ust:#1C1B18!important;--kirmizi-metin:#1C1B18!important;--kirmizi-ton:rgba(30,29,26,.08)!important;--ikincil:#1C1B18!important;--ikincil-yazi:#F6F4EF!important;--ikincil-metin:#1C1B18!important}
 html:root[data-pp="p0"][data-theme="dark"]{--kirmizi:#DA3250!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important;--avatar-ust:#3A3833!important;--kirmizi-metin:#F6F4EF!important;--kirmizi-ton:rgba(246,244,239,.08)!important;--ikincil:#3A3833!important;--ikincil-yazi:#F6F4EF!important;--ikincil-metin:#F6F4EF!important}
 html:root[data-pp="p1"]{--bg:#F3F5F4!important;--kart:#FFFFFF!important;--kart2:#E6EAE8!important;--balon:#DFE4E1!important;--etiket:#16191B!important;--etiket2:rgba(22,25,27,.64)!important;--etiket3:rgba(22,25,27,.36)!important;--ayrac:rgba(22,25,27,.14)!important;--dolgu:rgba(22,25,27,.06)!important;--dolgu2:rgba(22,25,27,.10)!important;--bar:rgba(243,245,244,.84)!important;--basili:rgba(22,25,27,.07)!important;--sahne:#DFE4E1!important;--cerceve:#16181A!important;--kirmizi:#34C759!important;--cta-yazi:#0A1F10!important;--vurgu:#1F9D45!important;--avatar-ust:#25292C!important;--kirmizi-metin:#25292C!important;--kirmizi-ton:rgba(22,25,27,.08)!important;--kirmizi-golge:rgba(52,199,89,.30)!important;--ikincil:#25292C!important;--ikincil-yazi:#F3F5F4!important;--ikincil-metin:#25292C!important;--yesil:#1F7A3A!important}
@@ -865,6 +868,24 @@ a.cm-marka:active{opacity:.6}
    yine ortada durur. 1280×900 · 1440×900'de de panel 4 px taşıyordu: şimdi 16 px aşağıda başlar, içinde ~33 px kayar. 4 px iç boşluk + eksi dış boşluk: odak halkası kesilmez, genişlik 300 px kalır. */
 .yan-not{box-sizing:border-box;max-width:308px;max-height:calc(100% + 8px);padding:4px;margin:-4px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .yan-not>*{flex-shrink:0}
+/* ── S11-2 (29 Eyl) · kural 6 "ikisi de gösterilir": /app iç renk anahtarı (#FF0033 ↔ Mevcut /app) sol panel görünmezken de ekranda ──
+   SONUC S11 · dogrula:dil-her-yer:3[2]: sol panel yalnız ≥960 px genişlik ve ≥700 px yükseklikte görünür; telefonda (375) anahtar hiç yoktu.
+   Renk şeridi sahnenin üstünde; #kok esnek sütun, sahne kalan yüksekliği alır (ilk boyamada birlikte gelir, kayma yok). Prototip şeridiyle
+   aynı dil (#111113 · 44 px dokunma · basınca yanıt #kok kuralından), iki temada aynı. Sol panel görünürken gizli (tek anahtar, iki kopya değil). */
+#kok{display:flex;flex-direction:column}
+#kok>.sahne{flex:1 1 auto;min-height:0}
+.renk-serit{flex:none;display:flex;align-items:center;gap:6px;box-sizing:border-box;height:45px;padding:0 10px;background:#111113;color:#F5F5F7;border-bottom:1px solid #2C2C2E;font:500 12.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
+.renk-serit>span{color:#A1A1A8;margin-right:auto}
+.renk-serit button{min-height:44px;border-radius:10px;border:1px solid #3A3A3C;background:#1C1C1E;color:#F5F5F7;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.renk-serit button[aria-pressed="true"]{background:#F5F5F7;color:#111113;border-color:#F5F5F7}
+.renk-serit i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(245,245,247,.55)}
+#kok .renk-serit button:focus-visible{outline:2px solid #FF0033;outline-offset:2px}
+@media (min-width:960px) and (min-height:700px){.renk-serit{display:none}}
+/* Renk şeridi görünürken ana ekran karşılaması şeridin yüksekliği (45 px) kadar sıkışır: 375×812'de başlık kaydırma alanının içinde 9 px boşlukla
+   duruyordu, şeritle 36 px kesiliyordu. Üst boşluk 18→4 · aralık 10→6 · başlık üst payı 4→0 · robot 76→52 px (kod okunur) = 46 px ≥ 45:
+   hiçbir pencere boyunda başlık eskisinden fazla kesilmez. Sol panel görünürken aynen. */
+@media not all and (min-width:960px) and (min-height:700px){.karsila{padding-top:4px;gap:6px}.karsila img{width:52px;height:52px}.karsila h1{margin-top:0}}
+@media (min-width:640px) and (max-width:959px) and (min-height:700px){.rc-app #kok .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px - 72px - 45px))!important}}
 /* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): geniş ekranda tek menü tuşu sitedeki yerinde (sol üst, 1160 px kapsayıcı:
    1280'de x=60-108 · 1440'ta x=140-188); cihaz çerçevesinin içindeki menü tuşu gizli, çekmece yine çerçevede açılır */
 .app-ust{display:none}
@@ -1545,6 +1566,11 @@ function RobotlarSayfa() {
 // S14 (kullanıcı 28 Eyl 07:03 "projemle MONEY IN yapmak istiyorum"): her ekranda iş adı + MONEY IN hedefi (tek satır, iş değişince değişir)
 const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen müşteri"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen müşteri") + " · şimdi " + (is.odeyen == null ? YOK : is.odeyen) + " ödeyen"; };
 const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b><span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span></div>`;
+// S11-2 (SONUC S11 · dogrula:dil-her-yer:3[2] · kural 6 "ikisi de gösterilir"): /app iç renk anahtarı sol panel görünmezken (telefon 375 ·
+//   dar ya da kısa pencere) sahnenin üstünde. Sol paneldeki iki düğmeyle aynı adlar, aynı işlev (paletDegis); prototip denetimi, şeritle aynı dil.
+const RenkSerit = ({palet, degis}) => h`<div className="renk-serit" role="group" aria-label="Renk"><span>Renk</span>
+  <button aria-pressed=${palet === "ff"} onClick=${() => degis("ff")}><i style=${{background: "#FF0033"}}></i>#FF0033</button>
+  <button aria-pressed=${palet === "mevcut"} onClick=${() => degis("mevcut")}><i style=${{background: "#AE1B39"}}></i>Mevcut /app</button></div>`;
 // S4 (28 Eyl 06:47, Üç İlke robotu ya da Recla Move robotuna girmek): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
 const SISTEM_ROBOT = {
   reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Lider robot · seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
@@ -2522,6 +2548,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
   const Kz = karsilama === "b" ? KarsilamaB : karsilama === "c" ? KarsilamaC : null;
 
   window.__rcApp = ui; return h`<${UI.Provider} value=${ui}>
+    <${RenkSerit} palet=${palet} degis=${paletDegis}/>
     <div className="sahne">
       <aside className="yan-not">
         <b><span style=${{width: 34, height: 34, borderRadius: 9, background: "var(--kirmizi)", display: "grid", placeItems: "center"}} dangerouslySetInnerHTML=${{__html: UCGEN.replace("<svg", '<svg width="22" height="22"')}}></span>Recla</b>

@@ -133,6 +133,22 @@ def basamak_kapisi(site_css, app_css_metin, app_taban_css):
                         ret.append(f'/app {pid} iç={ic} tema={th} cihaz={"koyu" if koyu else "açık"} {oz}: kazanan {w and w["kaynak"]} {w and w["sec"]}')
                     elif pid == 'ppb' and ('[data-theme="dark"]' in w['sec'] or w['koyu']) != bekle_koyu:
                         ret.append(f'/app {pid} tema={th} {oz}: yanlış tema kuralı {w["sec"]}')
+    # S11-2 · değer kapısı (SONUC S11 · dogrula:dil-her-yer:3[2]): PPB'de iç anahtar CTA'yı gerçekten değiştirir. "#FF0033" (ff) → PPB /app
+    #   #E0002E · "Mevcut /app" → P0 /app #AE1B39 (açık) / #DA3250 (koyu); her tema durumunda (cihaz canlı · ?tema=) ve iki zeminde.
+    #   Eski kapı yalnız "kazanan PPB kuralı mı" soruyordu; mevcut da PPB'ye düşünce (düğme ölü) geçiyordu.
+    for ic in ('ff', 'mevcut'):
+        for zemin in ('duz', 'kareli'):
+            for th, koyu in durumlar('ppb'):
+                hal = {'data-pp': 'ppb', 'data-palet': ic, 'data-zemin': zemin}
+                if th: hal['data-theme'] = th
+                t = 'koyu' if (th == 'dark' or (th is None and koyu)) else 'acik'
+                a, m = kp.P['ppb'][t]['app'], kp.APP_MEVCUT[t]
+                bek = ({'--kirmizi': a['kirmizi'], '--cta-yazi': a['ctay'], '--vurgu': a['v'], '--kirmizi-metin': a['km']} if ic == 'ff'
+                       else {'--kirmizi': m['cta'], '--cta-yazi': m['ctay'], '--vurgu': m['v'], '--kirmizi-metin': m['km']})
+                for oz, deger in bek.items():
+                    w = kazanan(at + ap, hal, koyu, oz); say += 1
+                    if not w or w['d'][oz][0].upper() != deger.upper():
+                        ret.append(f'/app ppb iç={ic} zemin={zemin} tema={th} cihaz={"koyu" if koyu else "açık"} {oz}: {w and w["d"][oz][0]} ≠ {deger} (S11-2 değer)')
     return say, ret
 
 
@@ -187,6 +203,11 @@ def kirmizi():
     boz = kp.css(True).replace('!important', '')
     say, hata = basamak_kapisi(site, boz, app_taban_css(app))
     sonuc.append(('/app !important yok', len(hata))); print(f'kırmızı · /app !important yok: kaybeden {len(hata)} → {"DURDU ✓" if hata else "DURMADI ✗"}')
+    # S11-2: PPB × "Mevcut /app" blokları düşerse (29 Eyl 20:34 basılı hâl: düğme basılı, CTA #E0002E) değer kapısı DURMALI
+    boz, n = re.subn(r'(?:@media \(prefers-color-scheme:dark\)\{)?html:root\[data-pp="ppb"\]\[data-palet="mevcut"\][^{]*\{[^{}]*\}\}?', '', kp.css(True))
+    assert n == 3, n
+    say, hata = basamak_kapisi(site, boz, app_taban_css(app))
+    sonuc.append(('/app PPB Mevcut /app yok', len(hata))); print(f'kırmızı · /app PPB "Mevcut /app" blokları yok: kaybeden {len(hata)} → {"DURDU ✓" if hata else "DURMADI ✗"}')
     return 0 if all(n for _, n in sonuc) else 1
 
 
