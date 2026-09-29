@@ -149,3 +149,6 @@ a.cm-marka:active{opacity:.6}
 /* S4: çekmecede seçili robotun adının altında soluk "Robot" (sistem adıyla karışmaz; seçilmemişken satır "Robot") */
 .cm-rob{display:flex;flex-direction:column;min-width:0}
 .cm-rob small{font-size:13px;font-weight:400;color:var(--etiket2)}
+/* S3 44 px: başlıktaki iş seçici ("CryptoHighway · iş değiştir") ve yazma alanı dokunma yüksekliği 44 (dizilim eşit eksi kenar boşluğuyla aynı) */
+.karsila .baslik-is{min-height:44px;padding-block:5px;margin-block:-5px}
+.ana-yazim textarea{min-height:44px;box-sizing:border-box;padding-block:9px}

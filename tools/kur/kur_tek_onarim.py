@@ -168,7 +168,8 @@ def yatirimci_alt():
 
 
 PB_CSS2 = ('<style id="pb-onarim2">#kok button,#kok [role=button]{min-width:44px;min-height:44px}'
-           '.karsila img,.bos img,.kz-robot{animation-iteration-count:2}.cip .yesil-nokta{animation-iteration-count:3}'
+           '#kok :is(.karsila img,.bos img,.kz-robot){animation-iteration-count:2!important}#kok .cip .yesil-nokta{animation-iteration-count:3!important}'
+           '#kok ::placeholder{color:color-mix(in srgb,var(--etiket) 62%,var(--kart))!important;opacity:1}#kok textarea{min-height:44px;box-sizing:border-box}'
            '#kok :is(a,button,summary,select,textarea,input:not([type=hidden]),[role=button],[role=switch],label):active{opacity:.62}#kok :is(button,[role=button]):active{transform:scale(.97)}</style>')
 
 

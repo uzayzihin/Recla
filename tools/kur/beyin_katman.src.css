@@ -21,6 +21,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bb-alt button{padding:0 12px;border-radius:10px;border:1px solid rgba(246,244,239,.28);background:transparent;cursor:pointer}
 .bb-alt button[disabled]{opacity:.5;cursor:default}
 .bb :focus-visible{outline:2px solid #34C759;outline-offset:2px}
+.bb :is(a,button):active{opacity:.62}
 @media (min-width:640px){.bb-tuval{height:200px}}
 @media (min-width:1100px){.bb:not(.bb-app):not(.bb-yan){margin-inline:calc(50% - min(580px, 50vw - 32px))}}
 /* /app: sinaps şeridi (akışta, kök öncesi) + geniş ekranda cihazın sağında beyin sütunu (sabit, kayma 0) */
