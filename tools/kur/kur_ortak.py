@@ -919,13 +919,14 @@ def ld_sss(m):
     return {"@type":"FAQPage","@id":"https://recla.app/#sss","mainEntity":[
       {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":" ".join(a)}} for q,a in m.sss]}
 def ld_hizmet():
+    # Zincir vaka (29 Eyl 19:11, kullanıcı "ucretsiz yok artik"): teşhis için ücretli/ücretsiz iddiası yok, Offer fiyat alanı taşımaz.
     # Hizmeti PCS Yazılım verir (provider), Recla markasıyla (brand). serviceType görünür metne dayanır (bkz. KNOWS_ABOUT notu).
     return {"@type":"Service","@id":"https://recla.app/#hizmet","name":"Müşteri kaçağı teşhisi ve tek proje kurulumu",
       "serviceType":"Müşteri kaçağı teşhisi","provider":{"@id":"https://recla.app/#kurum"},"brand":{"@id":MARKA_ID},
       "areaServed":{"@type":"Country","name":"Türkiye"},"availableLanguage":["tr","en"],
-      "description":"On beş dakikalık ücretsiz teşhisle işletmenin müşteri kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.",
+      "description":"On beş dakikalık teşhisle işletmenin müşteri kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.",
       "offers":[
-        {"@type":"Offer","name":"Teşhis","price":"0","priceCurrency":"USD","description":"On beş dakika, ücretsiz, yükümlülük yok."},
+        {"@type":"Offer","name":"Teşhis","description":"On beş dakikalık görüşme, yükümlülük yok."},
         {"@type":"Offer","name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."},
         {"@type":"Offer","name":"Profesyonel","description":"Aylık abonelik, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."}]}
 def ld_site():

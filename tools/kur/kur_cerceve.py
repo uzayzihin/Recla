@@ -166,8 +166,8 @@ def iz_ekle(dosya="hakkimizda.html"):
 # D9 (25 Eyl, GEO Teknik robotu): başlık 58, açıklama 157 karakter (TBhS34km 50-60 · 150-160); ikisi de sayfanın kendi
 # cümleleri (önceki meta açıklaması + giriş paragrafı + h1). randevu.html'in <title>, meta, og ve WebPage düğümü bu ikisiyle aynı.
 RANDEVU_BASLIK = "On beş dakikalık müşteri kaçağı teşhisi · saat seç · Recla"
-RANDEVU_ACIKLAMA = ("On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. "
-                    "Ücretsiz, bir kez, yükümlülük yok. Kendine bir saat seç.")
+RANDEVU_ACIKLAMA = ("On beş dakikalık görüşme. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. "
+                    "Bir kez, yükümlülük yok. Kendine bir saat seç.")
 def randevu_yama():
     p = HEDEF/"randevu.html"
     if not p.exists(): return "dosya yok"
@@ -278,7 +278,8 @@ def randevu_jsonld():
 # birinci çoğul, çıktı (site kuralı KARAR-site-kullanici.md:38). Paragraf varsa TAZELENİR (önce "zaten var" deyip dokunmuyordu:
 # kaynak değişse sayfa eski sözü taşırdı).
 DURUST = ('<p class="durust">Açık söylemek gerekirse: Recla’nın müşteri sonucu henüz sıfır. '
-          'Bu yüzden ilk vaka bir firma için bir kez ücretsiz; bu görüşmenin sonunda da bir şey satın almak zorunda değilsin.</p>')
+          'Recla’nın vakası kendi zinciri: PCS Yazılım’ın ve kurucusunun dört sitesi, ölçülen öncesi ve sonrasıyla '
+          '<a href="/vaka/zincir">vaka sayfasında</a>. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin.</p>')
 def randevu_durustluk():
     p = HEDEF/"randevu.html"
     if not p.exists(): return "dosya yok"
@@ -296,6 +297,17 @@ def randevu_durustluk():
         s = s.replace("</style>", ".durust{font-size:14.5px;color:var(--soluk);margin-top:10px}\n</style>", 1)
     p.write_text(s, encoding="utf-8")
     return "eklendi"
+
+# --- /randevu · zincir vaka (29 Eyl 19:11, kullanıcı "ucretsiz yok artik"): giriş paragrafındaki "Ücretsiz," sıfatı çıkar; teşhis için
+# ücretli/ücretsiz iddiası yazılmaz. Tekrar koşturulabilir (ikinci koşuda "güncel").
+RANDEVU_UCRET = [("önerilir. Ücretsiz, bir kez, yükümlülük yok. Görüşmeden önce", "önerilir. Bir kez, yükümlülük yok. Görüşmeden önce")]
+def randevu_ucret():
+    p = HEDEF/"randevu.html"
+    if not p.exists(): return "dosya yok"
+    s = eski = p.read_text(encoding="utf-8")
+    for a, b in RANDEVU_UCRET: s = s.replace(a, b)
+    if s == eski: return "güncel"
+    p.write_text(s, encoding="utf-8"); return "yazıldı"
 
 # --- /hakkimizda · öz-denetim bulguları: 15 em dash · araç adı jargonu · dayanaksız cümleler ·
 # sayfaya sızmış iç not. Sayfa elle yazılmış; düzeltme burada tutulur ki yeniden basımda kaybolmasın.
@@ -421,17 +433,18 @@ def hak_govde():
       'edildi. Kabul, proje başvurusunun resmî hakem onayıyla geldi. Ofis orada ve müşteri yüz yüze de kabul edilir. Şirketin öteki işleri '
       '<a href="https://pcssoft.org">pcssoft.org</a>\'da. ' + cip("O77lZXzD") + '</p>\n\n'
       '  <h2>Ne satıyor</h2>\n'
-      '  <p>İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisi: işletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek '
+      '  <p>İlk adım on beş dakikalık müşteri kaçağı teşhisi: işletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek '
       'proje önerilir. Teşhisten sonra iki yol var: Başlangıç\'ta otuz günde parayı getiren tek proje kurulur; Aylık Abonelik\'te seçilen '
       'işler kurulur ve kurulunca çalışmayı sürdürür. Ayrıntısı <a href="/#teklif">ana sayfada</a>. ' + cip("uhgWRc4g") + '</p>\n'
-      '  <p>Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç\'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra '
-      'görüşmede verilir. ' + cip("Bodmxk4H") + '</p>\n'
+      '  <p>Başlangıç\'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. ' + cip("Bodmxk4H") + '</p>\n'
+      '  <p>Recla\'nın vakası kendi zinciri: PCS Yazılım\'ın ve kurucusunun dört sitesi. Ölçülen öncesi ve sonrası, adım adım '
+      'kaydıyla <a href="/vaka/zincir">vaka sayfasında</a>. ' + cip("vnigEOnG") + '</p>\n'
       '  <p>Taslağı robot yazar, son metni sen onaylarsın. ' + cip("a0GjG6td") + '</p>\n\n'
       '  <h2>Neden var</h2>\n'
       '  <p>İşletme sahibinin her talebi kovalayacak vakti yok.</p>\n\n'
       '  <h2>Henüz erken</h2>\n'
       '  <p>Ölçülmüş müşteri sonucu henüz yok. Bugünkü kanıt bu sitenin kendisi ve robotların <a href="/robots">/robots</a> sayfasındaki '
-      'kayıtları. Acemi değil, erken: ilk sonuç ölçüldüğünde bu satır değişir ve o güne kadar bu sayfada vaka yok. ' + cip("UlyZHxIs", "XJUqWH34") + '</p>\n'
+      'kayıtları. Acemi değil, erken: ilk müşteri sonucu ölçüldüğünde bu satır değişir; o güne kadar bu sayfada müşteri vakası yok. ' + cip("UlyZHxIs", "XJUqWH34") + '</p>\n'
       '  <p>Bugün Recla\'nın kendi içinde %d sistem kurulu; hangisinin kurulu, hangisinin yapımda olduğu /robots sayfasında tek tek yazılı. '
       % _ko.OLCUM["skill"] + cip("XJUqWH34") + '</p>\n\n'
       '  <h2>Altyapı</h2>\n'
@@ -463,17 +476,25 @@ def hakkimizda_govde():
 # §6 yalnız /app kodunda olan "Onay Kuyruğu"nu (üye 0). §1 ana sayfanın ürün tanımına (JSON-LD #hizmet, teklif kartları kur_landing
 # :352-364) ve CERCEVE-SOZLESME-v3 §2'ye ("Recla, PCS'nin ürünüdür") iner. §2-§5 ve §7-§12 hukukçu işaretli (Bilinc/recla/kararlar-25eyl/
 # HUKUK-DOGRULAMA-26eyl.md §4.2), burada yazılmaz. Sayfa elle yazılmış; düzeltme burada tutulur ki yeniden basımda kaybolmasın.
+# Zincir vaka (29 Eyl 19:11, kullanıcı "ucretsiz yok artik"): §1'deki "ücretsiz" teşhis sıfatı ve "İlk vaka, bir firma için bir kez
+# ücretsizdir." maddesi kalktı (#117'de 19:08-birleşme arası canlıydı; hukukçu notu SONUC 20260929-ZINCIR-VAKA-SONUC.md). §2-§12 dokunulmadı.
+KOS_1 = ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım on beş dakikalık müşteri kaçağı teşhisidir: '
+  'işletmenizde müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
+  '(otuz günlük ilk proje) ya da Aylık Abonelik. Kapsam ve fiyat, teşhis görüşmesinde '
+  'yazılı olarak belirlenir. İşi Recla\'nın yazılım robotları yapar; dışarı giden her metin onayınızdan sonra gider.</p>\n')
+KOS_117 = ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisidir: '
+  'işletmenizde müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
+  '(otuz günlük ilk proje) ya da Aylık Abonelik. İlk vaka, bir firma için bir kez ücretsizdir. Kapsam ve fiyat, teşhis görüşmesinde '
+  'yazılı olarak belirlenir. İşi Recla\'nın yazılım robotları yapar; dışarı giden her metin onayınızdan sonra gider.</p>\n')
 KOS_DEGIS = [
  ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi tarafından sunulan bir SaaS satış otomasyonu hizmetidir. Hizmetin içinde ürünle aynı adı taşıyan Recla robotu (Anthropic Claude tabanlı AI asistan) çalışır. Recla.app aracılığıyla:</p>\n'
   '  <ul>\n    <li>Hedef müşteri (lead) aranır</li>\n    <li>İletişim bilgisi zenginleştirilir</li>\n'
   '    <li>Kişiselleştirilmiş mesaj draftları oluşturulur</li>\n    <li>Onayınız sonrası mesajlar gönderilir (mail, WhatsApp, Instagram DM)</li>\n'
   '    <li>Cevaplar takip edilir, raporlar üretilir</li>\n  </ul>\n',
-  '<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisidir: '
-  'işletmenizde müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
-  '(otuz günlük ilk proje) ya da Aylık Abonelik. İlk vaka, bir firma için bir kez ücretsizdir. Kapsam ve fiyat, teşhis görüşmesinde '
-  'yazılı olarak belirlenir. İşi Recla\'nın yazılım robotları yapar; dışarı giden her metin onayınızdan sonra gider.</p>\n'),
+  KOS_1),
  ('<li>AI yanıtları her zaman onayınıza tabidir: Onay Kuyruğu sistemi şeffaflık sağlar</li>',
   '<li>Yapay zekânın yazdığı her taslak onayınıza tabidir; onayınız olmadan dışarı gönderilmez</li>'),
+ (KOS_117, KOS_1),
 ]
 def kosullar_metin():
     p = HEDEF/"kosullar.html"
@@ -972,6 +993,7 @@ body{flex-direction:column}
     print("  randevu başlık ve açıklama:", randevu_meta())
     print("  ret tek marka:", ret_tek_marka())
     print("  randevu dürüstlük:", randevu_durustluk())
+    print("  randevu ücret sözü:", randevu_ucret())
     print("  hakkimizda metin:", hakkimizda_metin())
     print("  hakkimizda gövde:", hakkimizda_govde())
     print("  kosullar metin:", kosullar_metin())

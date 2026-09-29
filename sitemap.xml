@@ -163,6 +163,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://recla.app/vaka/zincir</loc>
+    <lastmod>2026-09-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://recla.app/vaka</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>weekly</changefreq>
