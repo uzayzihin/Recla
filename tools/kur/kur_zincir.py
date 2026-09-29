@@ -45,7 +45,7 @@ PL1 = PA + "20260928-VAKA-ONCESI-SONRASI/lh-pcssoft-sonra-tr-2.json"
 RC0 = "Robotlar/kurulum/kayit/20260922-2349-geo-recla/kontrol-kosu.txt"
 RC1 = PA + "20260928-VAKA-ONCESI-SONRASI/recla-kontrol-sonra/kosu.txt"
 
-CANLI, DAL, YOK = "yayında", "dalda, yayına onay bekliyor", "sonrası yok"
+CANLI, DAL, YOK = "yayında", "taslakta, yayına onay bekliyor", "sonrası yok"
 
 def D(deger, tarih, dosya, *dizge):
     """Dolu hücre: dizgelerin hepsi dosyada birebir durmalı."""
@@ -63,7 +63,7 @@ SITELER = [
  {"kimlik": "pcssoft", "site": "pcssoft.org", "url": "https://pcssoft.org",
   "kim": "PCS Yazılım'ın kurumsal sitesi. Recla, PCS Yazılım'ın ürünü.",
   "yapilan": "Kurum adı, adres ve künye kaşeyle aynı yazıldı; makine okur kurum kimliğine MERSİS ve Recla bağlantısı eklendi; "
-             "hiçbir yere gitmeyen bağlantılar onarıldı (23 Eylül, yayında). Sosyal hesap bağları ve arama dosyaları bir dalda hazır.",
+             "hiçbir yere gitmeyen bağlantılar onarıldı (23 Eylül, yayında). Sosyal hesap bağları ve arama dosyaları taslak hâlinde hazır.",
   "iz": ("XJUqWH34", "scUvUjUp"),
   "satirlar": [
    ("Sayfada yanlış teknopark adı", A("38", "23 Eyl", PC0, "yanlis_kurum", True), A("0", "28 Eyl", PC1, "yanlis_kurum", True), CANLI),
@@ -99,7 +99,7 @@ SITELER = [
  {"kimlik": "cryptohighway", "site": "cryptohighway.app", "url": "https://cryptohighway.app",
   "kim": "PCS Yazılım'ın odak eğitimi oyunu (benzetim, gerçek para yok).",
   "yapilan": "Makine okur kimlik, yapay zekâ okurları için site özeti, tek adres yönlendirmesi, sosyal hesap bağları ve zincirin öbür "
-             "sitelerine bağlantı bir dalda hazır. Sunucuya dağıtım elle yapılıyor; dağıtım yapılmadı.",
+             "sitelerine bağlantı taslak hâlinde hazır. Site sunucusuna elle yükleniyor; taslak yüklenmedi.",
   "iz": ("XJUqWH34", "scUvUjUp"),
   "satirlar": [
    ("Yapay zekâ cevabı, marka sorusu (Perplexity, tek koşu)", D("anılmadı; motor siteyi açamadığını yazdı", "28 Eyl", PX,
@@ -114,11 +114,11 @@ SITELER = [
    ("Zincirin öbür sitelerine bağlantı", D("0", "28 Eyl", OT, "| zincir `<a>` → | recla | 0 | 0 | 0 |"),
     D("pcssoft.org ve recla.app", "28 Eyl", ZB, '"Pcs Yazılım" → pcssoft.org · "Recla" → recla.app'), DAL),
   ],
-  "notlar": ["Dalın sonrası yerel derlemede ölçüldü; yayındaki site 28 Eylül 23:26'da hâlâ öncesiyle aynıydı."]},
+  "notlar": ["Taslağın sonrası, sitenin bilgisayarda kurulan kopyasında ölçüldü; yayındaki site 28 Eylül 23:26'da hâlâ öncesiyle aynıydı."]},
  {"kimlik": "recla", "site": "recla.app", "url": "https://recla.app",
   "kim": "Bu site. Recla, müşterisine satacağı işi önce kendi sitesinde yapıyor.",
   "yapilan": "Yapay zekâ okurları için site özeti, soru-cevap sayfaları ve site haritası kuruldu (22-28 Eylül, yayında). Hakkımızda "
-             "sayfası şirketin sitesine bağlandı (29 Eylül, yayında). Sosyal hesap bağı bir dalda hazır.",
+             "sayfası şirketin sitesine bağlandı (29 Eylül, yayında). Sosyal hesap bağı taslak hâlinde hazır.",
   "iz": ("XJUqWH34", "biCkn4qo", "scUvUjUp"),
   "satirlar": [
    ("Yapay zekâ okurları için site özeti", D("yok (404)", "22 Eyl", RC0, "llms.txt: HTTP 404"),
@@ -145,7 +145,7 @@ KAYIT = [
  ("uzayzihin/Recla#74", "27 Eylül", "recla.app kurum kimliği, başlık ve açıklama boyları, yapay zekâ okurları için site özeti", CANLI),
  ("uzayzihin/Recla#75", "27 Eylül", "recla.app soru-cevap sayfaları ve Recla'nın kendi GEO vakası", CANLI),
  ("uzayzihin/Recla#117", "29 Eylül", "recla.app Hakkımızda sayfasından pcssoft.org'a bağlantı", CANLI),
- ("zincir-bag · seo · seo-ch · sosyal-bag dalları", "28-29 Eylül", "siteler arası bağlar, arama dosyaları, sosyal hesap bağları", DAL),
+ ("taslaklar (üç sitede)", "28-29 Eylül", "siteler arası bağlar, arama dosyaları, sosyal hesap bağları", DAL),
 ]
 
 
@@ -283,13 +283,13 @@ def sayfa_html(siteler):
              + '<p class="vaka-lejant">%s %s</p>' % (esc(LEJANT_TR + " " + IZ_NASIL_TR), k("SJ9l98kf"))
              + "</section>"
              + '<section class="bolum"><h2>Dört site, tek bakışta</h2><p>%d ölçüt; %d ölçütte sonrası ölçüldü, %d ölçütün sonrası '
-               'yayında. Öbürlerinin sonrası ya bir dalda yayına onay bekliyor ya da henüz ölçülmedi. %s</p><div class="vk-ozet">%s</div>'
+               'yayında. Öbürlerinin sonrası ya taslakta yayına onay bekliyor ya da henüz ölçülmedi. %s</p><div class="vk-ozet">%s</div>'
                '</section>' % (n_top, iki, yay, k("XJUqWH34"), ozet)
              + "".join(site_html(s) for s in siteler)
              + '<section class="bolum"><h2>Her adımın kaydı</h2><p>İşi yapan robotların koşuları açık kayıtta: '
                '<a href="/robots/hareket">hareket defteri</a> · <a href="/robots/site/log">site robotunun kaydı</a> · '
                '<a href="/robots/kurulum/log">kurulum robotunun kaydı</a>. %s</p>'
-               '<p>Yayına giren değişikliklerin birleştirme istekleri (kod depoları kamuya kapalı; numaralar denetim içindir):</p>'
+               '<p>Değişikliklerin kayıt numaraları (kod depoları kamuya kapalı; numaralar denetim içindir):</p>'
                '<ul class="liste">%s</ul>'
                '<p>Yapay zekâ cevaplarındaki ölçümün yöntemi <a href="/vaka/recla-geo">Recla\'nın kendi GEO vakasında</a>. %s</p>'
                '<p class="vk-cta"><a class="pill" href="/#teshis-formu">%s</a></p></section>'
