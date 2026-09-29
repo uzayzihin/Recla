@@ -246,8 +246,8 @@ def landing(takvim=""):
       '<h1 data-giris="2">' + S("Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.",
                                "To get your name into AI answers, I measure what's missing and, with your approval, set it up in order.")
       + '</h1>'
-      '<p class="alt" data-giris="3">' + S("Sitesi olan ve müşterisi beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisi.",
-                                        "For businesses with a website whose customers aren't coming in as expected. The first step is a free fifteen-minute customer-leak diagnosis.")
+      '<p class="alt" data-giris="3">' + S("Sitesi olan ve müşterisi beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık müşteri kaçağı teşhisi.",
+                                        "For businesses with a website whose customers aren't coming in as expected. The first step is a fifteen-minute customer-leak diagnosis.")
       + '</p>'
       '<div class="eylem" data-giris="4">' + dugme()
       + '<details class="pencere"><summary>' + S("Ölçümü gör →", "See the measurement →") + '</summary><div class="ic"><p>'
@@ -370,9 +370,9 @@ def landing(takvim=""):
     # 2.9 · TEKLİF
     b.append('<section class="bolum" id="teklif"><h2>' + S("Nasıl başlanır", "How it starts") + '</h2>'
       '<div class="kartlar">'
-      '<div class="kart"><div class="no">' + S("adım 1 · ücretsiz", "step 1 · free") + '</div><h3>' + S("Müşteri Kaçağı Teşhisi", "Customer-Leak Diagnosis") + '</h3><p>'
-      + S("Müşteri kaçağı teşhisi: on beş dakikalık görüşme. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Ücretsiz; bir firma için bir kez; yükümlülük yok.",
-          "Customer-leak diagnosis: a fifteen-minute call. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. Free; once for one firm; no obligation.")
+      '<div class="kart"><div class="no">' + S("adım 1 · on beş dakika", "step 1 · fifteen minutes") + '</div><h3>' + S("Müşteri Kaçağı Teşhisi", "Customer-Leak Diagnosis") + '</h3><p>'
+      + S("Müşteri kaçağı teşhisi: on beş dakikalık görüşme. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Bir firma için bir kez; yükümlülük yok.",
+          "Customer-leak diagnosis: a fifteen-minute call. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. Once for one firm; no obligation.")
       + ' ' + k("Bodmxk4H") + '</p></div>'
       '<p class="duz">' + S("Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
                             "After the diagnosis there are two paths: the Starter or the Monthly Subscription. Which one fits you is picked together in the diagnosis.") + ' ' + k("ahzoaYx8", "VD3XtFoP") + '</p>'
@@ -380,8 +380,9 @@ def landing(takvim=""):
       '<p>' + S("Başlangıç: Otuz Günlük İlk Proje. Parayı getiren tek proje kurulur: arayan müşteriyi karşılayan sayfa ve onu getiren reklam, ya da bekleyen müşteriyi randevuya çeviren sayfa, ya da harita aramasında görünürlük. Hangisinin kurulacağı teşhiste önerilir. Dahil: tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
                 "Starter: Thirty-Day First Project. The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search. Which one gets built is recommended in the diagnosis. Included: the setup of the one project, the measurement setup, a weekly three-line report, seven days of fixes after launch.")
       + ' ' + k("y4NFj4Nv", "IcFneFCE") + '</p>'
-      '<p>' + S("İlk vaka Başlangıç'tan ayrıdır ve ücretsizdir: bir firma için bir kez. Karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi.",
-                "The first case is separate from the Starter and free: once for one firm. In return: case permission, a measured before and after, and a confirmation sentence.") + ' ' + k("Bodmxk4H") + '</p></div>'
+      '<p>' + S("Recla'nın vakası kendi zinciri: ilk vaka, PCS Yazılım'ın ve kurucusunun dört sitesi. Ölçülen öncesi ve sonrası, adım adım kaydıyla ",
+                "Recla's case is its own chain: the first case is the four sites of PCS Yazılım and its founder. The measured before and after, with each step's record, is ")
+      + '<a href="/vaka/zincir">' + S("vaka sayfasında", "on the case page") + '</a>.' + ' ' + k("vnigEOnG") + '</p></div>'
       '<div class="kart yol onerilen"><span class="rozet-one">' + S("Sürekli ürün", "Ongoing product") + '</span><div class="no">' + S("profesyonel", "professional") + '</div><h3>' + S("Aylık Abonelik", "Monthly Subscription") + '</h3>'
       '<p>' + S("Profesyonel: Aylık Abonelik. Sonuç: seçilen işler kurulur ve kurulunca çalışmayı sürdürür; GEO seçildiyse önce ve sonra yan yana durur. Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer. Kurulunca robotlar ve sistemler ayın otuz günü, günün yirmi dört saati çalışır, müfredattaki talimatları uygular ve gelişir.",
                 "Professional: Monthly Subscription. Outcome: the chosen work gets built and, once built, keeps running; if GEO is picked, before and after sit side by side. In the subscription, diagnosis, setup and customer finding continue month by month. Once built, the robots and systems run all thirty days of the month, around the clock, and keep applying the curriculum's instructions and improving.")
@@ -418,8 +419,9 @@ def landing(takvim=""):
                 + ((' ' + k(*ids)) if ids else '') + '</p>' + ek + '</div></details>')
     b.append('<section class="bolum sss" id="sss"><h2>' + S("Sık sorulanlar", "Frequently asked") + '</h2>'
       + sss("Ne kadar tutar?", "How much does it cost?",
-            "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-            "The diagnosis is free. The first case is free, once for one firm. The price of the Starter and of the subscription is given in the call, after the scope is written.", ("01M1A5A5",))
+            "Teşhis on beş dakikalık bir görüşme; sonunda bir şey almak zorunda değilsin. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+            "The diagnosis is a fifteen-minute call; you don't have to buy anything at the end. The price of the Starter and of the subscription is given in the call, after the scope is written.", ("01M1A5A5",),
+            ("/vaka/zincir", "Recla'nın vakası: kendi zinciri →", "Recla's case: its own chain →"))
       + sss("Ne kadar sürer?", "How long does it take?",
             "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir müşteri için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.",
             "The diagnosis takes fifteen minutes. How long a three-engine first measurement takes for a client hasn't been measured yet; its scope is written in the diagnosis.")
@@ -462,7 +464,7 @@ def landing(takvim=""):
     # 2.12 · SON (form burada; bütün düğmeler buraya iner)
     b.append('<section class="bolum son-v6" id="son"><h2>' + S("Adın cevapta var mı? Öğrenmenin yolu on beş dakika.", "Is your name in the answer? Finding out takes fifteen minutes.") + '</h2>'
       + teshis_formu(m, S, CTA_TR, CTA_EN, takvim)
-      + '<p class="aciklama" style="margin-top:12px">' + S("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.", "Name, phone, business name. Free, once, no obligation.") + '</p></section>')
+      + '<p class="aciklama" style="margin-top:12px">' + S("Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.", "Name, phone, business name. Fifteen minutes, once, no obligation.") + '</p></section>')
 
     # 2.13 · ALT BİLGİ
     loglar = (("site", "site", "site"), ("satis", "satış", "sales"), ("organizasyon", "denetçi", "auditor"),

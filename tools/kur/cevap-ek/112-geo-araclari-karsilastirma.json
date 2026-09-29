@@ -317,8 +317,8 @@
      "Recla'da GEO ne kadar tutar?",
      "How much does GEO cost at Recla?"
     ],
-    "tr": "Teşhis sıfır. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
-    "en": "Diagnosis: zero. The first case is free, once for one firm. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. A price means nothing without scope; that's why the price comes after the scope.",
+    "tr": "İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
+    "en": "The price of the work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. A price means nothing without scope; that's why the price comes after the scope.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -332,7 +332,7 @@
   "dugme": "geo"
  },
  "birebir": [
-  "Teşhis sıfır. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+  "İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
   "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
   "Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.",
   "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır.",

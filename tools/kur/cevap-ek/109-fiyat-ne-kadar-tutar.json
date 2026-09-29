@@ -15,11 +15,11 @@
    "How much do a GEO service and an automation setup cost?"
   ],
   "baslik": "GEO hizmeti ve otomasyon kurulumu fiyatı ne kadar? · Recla",
-  "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar. Teşhis sıfır, ilk vaka projesi ücretsiz; GEO'yu müşteriye kuran robot henüz hazır değil.",
+  "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar. Fiyat kapsamdan sonra verilir; GEO'yu müşteriye kuran robot henüz hazır değil.",
   "kisa": {
    "tur": "p",
-   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi sitesinde teşhis dışında bir tutar da yazmıyor. [recla.app ana sayfasında](/) yazan model şu: teşhis ücretsiz. İlk proje de ücretsiz, ama tek bir işletme için: Recla'nın ilk vaka çalışması olacak işletme için. Vaka çıktıktan sonra her proje ücretlidir; fiyat, kapsam yazıldıktan sonra görüşmede verilir. Aylık abonelikte fiyat, ölçülen ek aylık kârının yüzde 10 ile 20'si aralığında konuşulur. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu müşteri sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
-   "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own site shows no amount other than for the diagnosis. The model written on [the recla.app home page](/) is: the diagnosis is free. The first case is free too, once for one firm: the one that becomes Recla's first case study. After the case study, every project is paid; the price is given in a conversation, after the scope is written. For the monthly subscription, the price is discussed within 10 to 20 percent of your measured added monthly profit. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
+   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi sitesinde bir tutar da yazmıyor. [recla.app ana sayfasında](/) yazan model şu: ilk adım on beş dakikalık teşhis; her proje ücretlidir; fiyat, kapsam yazıldıktan sonra görüşmede verilir. Aylık abonelikte fiyat, ölçülen ek aylık kârının yüzde 10 ile 20'si aralığında konuşulur. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu müşteri sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
+   "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own site shows no amount. The model written on [the recla.app home page](/) is: the first step is a fifteen-minute diagnosis; every project is paid; the price is given in a conversation, after the scope is written. For the monthly subscription, the price is discussed within 10 to 20 percent of your measured added monthly profit. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
    "iz": [
     "y4NFj4Nv",
     "XJUqWH34"
@@ -40,8 +40,8 @@
          "Teşhis",
          "Diagnosis"
         ],
-        "tr": "Fiyat: 0. İşletmende para nereden kaçıyor. Tek görüşme, bir kez, sonrasında yükümlülük yok. Hariç: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dâhil değil.",
-        "en": "Price: 0. Where money leaks out of your business. One call, once, no obligation afterwards. Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
+        "tr": "İşletmende para nereden kaçıyor. Tek görüşme, bir kez, sonrasında yükümlülük yok. Hariç: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dâhil değil.",
+        "en": "Where money leaks out of your business. One call, once, no obligation afterwards. Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
         "iz": [
          "y7Od6Ha0"
         ]
@@ -51,8 +51,8 @@
          "Otuz günlük proje",
          "Thirty-day project"
         ],
-        "tr": "Ücretsiz proje tek bir işletmeye yapılır: Recla'nın ilk vaka çalışması olacak işletmeye. Karşılığında işletme, işin adıyla yayımlanmasına izin verir, sonuç önce ve sonra ölçülür ve işletme kısa bir görüş cümlesi yazar. Vaka çıktıktan sonra ücretsiz proje yapılmaz. Ondan sonraki projelerde: Fiyat kapsam yazıldıktan sonra görüşmede verilir: taban ve hedef tutarsa sonuç primi. Taban, projenin sabit ücretidir. Prim hedef tutmazsa ödemezsin. Hedefin sayısı teşhiste sabitlenir, sonradan değişmez. Dâhil: tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
-        "en": "The free project is done for one business only: the one that becomes Recla's first case study. In return the business allows the work to be published under its name, the result is measured before and after, and the business writes a short testimonial. Once the case study is out, no more free projects are done. For projects after that: The price is given in a conversation after the scope is written: a base, plus a results bonus if the target is hit. The base is the project's fixed fee. If the target isn't hit, you don't pay the bonus. The target number is fixed in the diagnosis and doesn't change afterwards. Included: setup of the one project, setup of measurement, a weekly three-line report, seven days of fixes after launch.",
+        "tr": "Her proje ücretlidir. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi. Fiyat kapsam yazıldıktan sonra görüşmede verilir: taban ve hedef tutarsa sonuç primi. Taban, projenin sabit ücretidir. Prim hedef tutmazsa ödemezsin. Hedefin sayısı teşhiste sabitlenir, sonradan değişmez. Dâhil: tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
+        "en": "Every project is paid. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder. The price is given in a conversation after the scope is written: a base, plus a results bonus if the target is hit. The base is the project's fixed fee. If the target isn't hit, you don't pay the bonus. The target number is fixed in the diagnosis and doesn't change afterwards. Included: setup of the one project, setup of measurement, a weekly three-line report, seven days of fixes after launch.",
         "iz": [
          "y4NFj4Nv"
         ]
@@ -185,8 +185,8 @@
      "GEO hizmeti ne kadar?",
      "How much does a GEO service cost?"
     ],
-    "tr": "Recla'da GEO kurulumu bugün satılmıyor: Recla bunu önce kendi sitesinde hazırladı, ama hazırlığın sonucu ölçümde henüz görünmedi; müşteri sitesine kuran robotu da hazır değil. Satılabilen yalnız teşhisi: işletmenin yapay zekâ cevaplarında anılıp anılmadığı ölçülür ve sitesinin buna hazırlığı denetlenir. Teşhis ücretsiz; ilk teşhisin adı çıkarılmış kaydı [burada](/vaka/danismanlik-gorunurluk).",
-    "en": "Recla doesn't sell GEO setup today: Recla prepared this on its own site first, but no result has shown up in the measurement yet, and its robot that installs it on client sites isn't ready either. What can be sold is the diagnosis: whether the business is named in AI answers is measured and its site's readiness is checked. The diagnosis is free; the anonymised record of the first one is [here](/vaka/danismanlik-gorunurluk).",
+    "tr": "Recla'da GEO kurulumu bugün satılmıyor: Recla bunu önce kendi sitesinde hazırladı, ama hazırlığın sonucu ölçümde henüz görünmedi; müşteri sitesine kuran robotu da hazır değil. Satılabilen yalnız teşhisi: işletmenin yapay zekâ cevaplarında anılıp anılmadığı ölçülür ve sitesinin buna hazırlığı denetlenir. İlk teşhisin adı çıkarılmış kaydı [burada](/vaka/danismanlik-gorunurluk).",
+    "en": "Recla doesn't sell GEO setup today: Recla prepared this on its own site first, but no result has shown up in the measurement yet, and its robot that installs it on client sites isn't ready either. What can be sold is the diagnosis: whether the business is named in AI answers is measured and its site's readiness is checked. The anonymised record of the first diagnosis is [here](/vaka/danismanlik-gorunurluk).",
     "iz": [
      "XJUqWH34"
     ]
@@ -196,8 +196,8 @@
      "Otomasyon kurulum fiyatı ne kadar?",
      "How much does an automation setup cost?"
     ],
-    "tr": "İlk vaka projesi ücretsiz. Sonraki bir kurulumun sabit bir liste fiyatı yok: taban ücret ve hedef tutarsa ödenen prim, yukarıdaki \"Otuz günlük proje\" bölümünde anlatıldığı gibi kapsam yazıldıktan sonra belirlenir.",
-    "en": "The first case-study project is free. A later setup has no fixed list price: the base fee and the bonus paid only if the target is hit are set once the scope is written, as described in the \"Thirty-day project\" section above.",
+    "tr": "Bir kurulumun sabit bir liste fiyatı yok: taban ücret ve hedef tutarsa ödenen prim, yukarıdaki \"Otuz günlük proje\" bölümünde anlatıldığı gibi kapsam yazıldıktan sonra belirlenir.",
+    "en": "A setup has no fixed list price: the base fee and the bonus paid only if the target is hit are set once the scope is written, as described in the \"Thirty-day project\" section above.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -207,8 +207,8 @@
      "Yapay zekâ ajansı fiyat listesi var mı?",
      "Is there a price list for an AI agency?"
     ],
-    "tr": "Recla'da sabit fiyat listesi yok. Teşhis sıfır. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
-    "en": "Recla has no fixed price list. Diagnosis: zero. The first case is free, once for one firm. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
+    "tr": "Recla'da sabit fiyat listesi yok. İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
+    "en": "Recla has no fixed price list. The price of the work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -229,8 +229,8 @@
      "Yapay zekâ danışmanlık ücreti saatlik mi?",
      "Is AI consulting billed by the hour?"
     ],
-    "tr": "Recla'da değil: ücret saatle değil kapsamla hesaplanır. İlk görüşme olan teşhis ücretsiz.",
-    "en": "Not at Recla: the fee is based on scope, not hours. The first conversation, the diagnosis, is free.",
+    "tr": "Recla'da değil: ücret saatle değil kapsamla hesaplanır. İlk görüşme teşhistir.",
+    "en": "Not at Recla: the fee is based on scope, not hours. The first conversation is the diagnosis.",
     "iz": [
      "Bodmxk4H"
     ]
@@ -262,8 +262,8 @@
      "Yapay zekâ pazarlama paketlerinin fiyatı ne?",
      "What do AI marketing packages cost?"
     ],
-    "tr": "Recla'nın üç kademesi var: teşhis, otuz günlük proje ve aylık abonelik. Teşhis ücretsiz, ilk vaka projesi ücretsiz; öbürlerinin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-    "en": "Recla has three tiers: the diagnosis, the thirty-day project and the monthly subscription. The diagnosis is free and the first case-study project is free; the price of the rest is given in a conversation after the scope is written.",
+    "tr": "Recla'nın üç kademesi var: teşhis, otuz günlük proje ve aylık abonelik. Fiyat kapsam yazıldıktan sonra görüşmede verilir.",
+    "en": "Recla has three tiers: the diagnosis, the thirty-day project and the monthly subscription. The price is given in a conversation after the scope is written.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -298,12 +298,11 @@
   ]
  },
  "birebir": [
-  "Teşhis sıfır. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+  "İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
   "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
   "Reklam bütçesi Recla'nın ücretine dahil değildir; onu doğrudan sen ödersin.",
   "Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çevrim fatura günündeki kurdan olur.",
   "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
-  "Fiyat: 0.",
   "İşletmende para nereden kaçıyor. Tek görüşme, bir kez, sonrasında yükümlülük yok.",
   "kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dahil değil.",
   "Fiyat kapsam yazıldıktan sonra görüşmede verilir: taban ve hedef tutarsa sonuç primi.",
@@ -312,7 +311,7 @@
   "reklam bütçesi (onu doğrudan sen ödersin), ikinci bir proje tipi, logo ve marka işi, ürün fotoğrafı, hukuk ve muhasebe.",
   "Aylık abonelik, ay-be-ay, yıllık kilit yok. Fiyat görüşmede, ölçülen ek kârından hesaplanır.",
   "Fiyat, ölçülen ek aylık kârının yüzde 10 ile 20'si aralığında konuşulur. Kazancın bu işi taşımıyorsa bu açıkça söylenir ve iş yapılmaz. Hesap birlikte yapılır, tahminle değil ölçümle.",
-  "Vaka çıktıktan sonra her proje ücretlidir; fiyat, kapsam yazıldıktan sonra görüşmede verilir.",
+  "Her proje ücretlidir; fiyat, kapsam yazıldıktan sonra görüşmede verilir.",
   "İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
   "Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir."
  ],

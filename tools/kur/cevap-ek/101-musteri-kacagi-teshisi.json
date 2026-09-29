@@ -13,11 +13,11 @@
    "Why am I losing customers after my ads, and how does a diagnosis find where they drop off?"
   ],
   "baslik": "Müşteri kaçağı teşhisi: reklam sonrası kaçan müşteri · Recla",
-  "aciklama": "Reklam tıklanıyor ama kimse aramıyorsa kaçak reklamdan sonradır. Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla'da ücretsiz, sonucu henüz sıfır.",
+  "aciklama": "Reklam tıklanıyor ama kimse aramıyorsa kaçak reklamdan sonradır. Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla'da sonucu henüz sıfır.",
   "kisa": {
    "tur": "p",
-   "tr": "Müşteri kaçağı, reklamın getirdiği ilginin müşteriye dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Müşteri kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda bir sayfalık teşhis yazılır ve başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi ücretsiz yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir müşteri sonucu yok.",
-   "en": "A customer leak is interest from your ad that disappears before it turns into a customer: people see the ad and click but don't call, or they call and hear back too late. To find the leak, you look at how many people are left at each step: how many clicked, how many called or filled in a form, how many got a reply. A customer-leak diagnosis looks for the step where that loss happens in a fifteen-minute call; at the end a one-page diagnosis is written and the one project to start with is recommended. Recla (recla.app), an AI product of PCS Yazılım, does this diagnosis for free; Recla has no measured client result from it yet.",
+   "tr": "Müşteri kaçağı, reklamın getirdiği ilginin müşteriye dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Müşteri kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda bir sayfalık teşhis yazılır ve başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir müşteri sonucu yok.",
+   "en": "A customer leak is interest from your ad that disappears before it turns into a customer: people see the ad and click but don't call, or they call and hear back too late. To find the leak, you look at how many people are left at each step: how many clicked, how many called or filled in a form, how many got a reply. A customer-leak diagnosis looks for the step where that loss happens in a fifteen-minute call; at the end a one-page diagnosis is written and the one project to start with is recommended. Recla (recla.app), an AI product of PCS Yazılım, does this diagnosis; Recla has no measured client result from it yet.",
    "iz": [
     "y7Od6Ha0"
    ]
@@ -272,11 +272,11 @@
    },
    {
     "q": [
-     "Müşteri kaçağı teşhisi ücretli mi?",
-     "Does the customer-leak diagnosis cost anything?"
+     "Müşteri kaçağı teşhisinden sonra bir şey almak zorunda mıyım?",
+     "Do I have to buy anything after the customer-leak diagnosis?"
     ],
-    "tr": "Hayır, Recla'da teşhis ücretsiz: tek görüşme, bir kez, sonrasında yükümlülük yok. Kurulum ayrı fiyatlanır; fiyat kapsam yazıldıktan sonra verilir.",
-    "en": "No, at Recla the diagnosis is free: one call, once, no obligation afterwards. Setup is priced separately; the price comes after the scope is written.",
+    "tr": "Hayır: tek görüşme, bir kez, sonrasında yükümlülük yok. Kurulum ayrı fiyatlanır; fiyat kapsam yazıldıktan sonra verilir.",
+    "en": "No: one call, once, no obligation afterwards. Setup is priced separately; the price comes after the scope is written.",
     "iz": [
      "y4NFj4Nv"
     ]

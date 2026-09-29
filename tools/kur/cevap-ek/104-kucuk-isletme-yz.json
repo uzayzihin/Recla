@@ -20,8 +20,8 @@
   "aciklama": "Küçük işletme yapay zekâya araçtan değil kaçaktan başlar: müşterinin nerede kaybolduğunu bul, yalnız o tek işi kur, sonucu ölç. Esnaf ve klinikler için.",
   "kisa": {
    "tur": "p",
-   "tr": "Küçük işletme yapay zekâya araçtan değil, müşterinin kaybolduğu yerden başlamalı: reklam tıklanıyor ama kimse aramıyor mu, arayana geç mi dönülüyor, harita aramasında mı görünmüyorsun? Kaçağı bul, yalnız o tek işi kur, sonra veriyi bekle ve ölç. Aynı anda birkaç araç kurarsan hangisinin işe yaradığını ayıramazsın. Recla'nın bu soruya karşılığı şu: on beş dakikalık ücretsiz müşteri kaçağı teşhisi, ardından parayı getiren tek projenin kurulumu.",
-   "en": "A small business should start with AI not from a tool but from the place where customers get lost: are your ads clicked but nobody calls, do you get back to callers too late, are you invisible in map search? Find the leak, build only that one thing, then wait for the data and measure. If you set up several tools at once, you can't tell which one worked. Recla's answer to this question: a free fifteen-minute customer-leak diagnosis, followed by building the one project that brings in money.",
+   "tr": "Küçük işletme yapay zekâya araçtan değil, müşterinin kaybolduğu yerden başlamalı: reklam tıklanıyor ama kimse aramıyor mu, arayana geç mi dönülüyor, harita aramasında mı görünmüyorsun? Kaçağı bul, yalnız o tek işi kur, sonra veriyi bekle ve ölç. Aynı anda birkaç araç kurarsan hangisinin işe yaradığını ayıramazsın. Recla'nın bu soruya karşılığı şu: on beş dakikalık müşteri kaçağı teşhisi, ardından parayı getiren tek projenin kurulumu.",
+   "en": "A small business should start with AI not from a tool but from the place where customers get lost: are your ads clicked but nobody calls, do you get back to callers too late, are you invisible in map search? Find the leak, build only that one thing, then wait for the data and measure. If you set up several tools at once, you can't tell which one worked. Recla's answer to this question: a fifteen-minute customer-leak diagnosis, followed by building the one project that brings in money.",
    "iz": [
     "y7Od6Ha0",
     "X6bW5BcZ"
@@ -187,8 +187,8 @@
      "Küçük işletme için dijital pazarlama otomasyonu ne kadar tutar?",
      "How much does digital marketing automation cost for a small business?"
     ],
-    "tr": "Recla'da teşhis ücretsizdir. İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi). Reklam bütçesi Recla'nın ücretine dâhil değildir; onu doğrudan sen ödersin.",
-    "en": "At Recla the diagnosis is free. The first case is free, once for one firm. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The first case study is the first measured client example Recla will publish; in return for the first project, you allow the result to be published with its before and after, plus a short client comment (a testimonial). The ad budget isn't part of Recla's fee; you pay it directly.",
+    "tr": "İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir müşteri sonucu değil. Reklam bütçesi Recla'nın ücretine dâhil değildir; onu doğrudan sen ödersin.",
+    "en": "The price of the work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result. The ad budget isn't part of Recla's fee; you pay it directly.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -279,8 +279,8 @@
   "You ran the ad. People clicked. Nobody called.",
   "Ya da aradılar, sen geç döndün.",
   "Or they called, and you got back too late.",
-  "İlk vaka bir firma için bir kez ücretsiz. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-  "The first case is free, once for one firm. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
+  "İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+  "The price of the work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
   "telefonla arama ve sitedeki konuşma düğmesi henüz açık değil",
   "phone calling and the talk button on the site are not open yet"
  ],
