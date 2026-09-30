@@ -212,7 +212,7 @@ a.cm-marka:active{opacity:.6}
 .kd-ust{gap:14px;padding-top:6px}
 .kd-ust .cipler{padding:2px 0;flex-wrap:wrap;overflow:visible}
 .kd-ust .kd-dene .grup-bas{padding:0 0 8px}
-.kd-uyari .i{color:var(--kirmizi-metin)}
+.kd-takipuyari .i{color:var(--kirmizi-metin)}
 .kd-ok .i{color:var(--yesil-metin,#1F7A3A)}
 .ana-yazim textarea.ilk:not(:focus){white-space:pre;overflow:hidden;-webkit-mask-image:linear-gradient(to left,transparent 44px,#000 76px);mask-image:linear-gradient(to left,transparent 44px,#000 76px)}  /* dokunulmamış ilk arama komutu tek satır (sağı kesik), dokununca satır kırar ve büyür */
 /* S14-2 deneme 3 · müşteri detayındaki öteki canlı işlevler (canlı renderLeadDetail :7020-7118): skor ✎ · Harita · Recla ilk mesajı atsın · Bu lead'i sil · Not */
@@ -264,3 +264,16 @@ a.cm-marka:active{opacity:.6}
 :root[data-pp] .kd-zil-n{color:var(--cta-yazi)}
 .karsila .kd-toplu{flex:none;align-self:center;width:auto;min-height:44px;height:auto;padding:0 18px;border-radius:22px;font-size:15px;margin-top:6px}
 .karsila .kd-toplu[disabled]{opacity:.7}
+/* S14-2 tur 2 deneme 2 · takip uyarısı (canlı .rc-welcome__alert) + satış bilgisi formu (canlı .rc-dna) */
+.kd-takipuyari{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:44px;text-align:left;padding:10px 12px;border-radius:12px;background:var(--kart);border:1px solid var(--kirmizi);color:var(--etiket);font:inherit;font-size:15px;line-height:1.4}
+.kd-takipuyari .i{flex:none;width:18px;height:18px;color:var(--kirmizi-metin)}
+.kd-takipuyari b{color:var(--kirmizi-metin);font-weight:700}
+.kd-takipuyari:disabled{opacity:.7}
+.dna .dna-ozet{margin:0;font-size:15px;line-height:1.5;color:var(--etiket)}
+.dna-alan{display:flex;flex-direction:column;gap:6px}
+.dna-alan label{font-size:15px;font-weight:500;line-height:1.35;color:var(--etiket)}
+.dna-zor{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--kirmizi-metin);margin-left:4px}
+.dna-alan input{width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--ayrac);background:var(--kart2);color:var(--etiket);font:inherit;font-size:17px;outline:none}
+.dna-alan input:focus{border-color:var(--etiket2)}
+.dna-alan input::placeholder{color:var(--etiket2)}
+.dna-kaydet:disabled{opacity:.45}

@@ -33,7 +33,7 @@ def parcalar():
     d = {}
     for m in re.finditer(r'^//@@ (\w+)\n(.*?)(?=^//@@ |\Z)', t, re.S | re.M):
         d[m.group(1)] = m.group(2)
-    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2', 'ESIT3', 'ESIT4'}, sorted(d)
+    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2', 'ESIT3', 'ESIT4', 'ESIT5'}, sorted(d)
     return d
 
 
@@ -337,6 +337,7 @@ def esit_yamala(y, P):
     esit2_yamala(y)
     esit3_yamala(y)
     esit4_yamala(y, P)
+    esit5_yamala(y, P)
 
 
 # ── S14-2 deneme 2 (şef 99c107ce · 30 Eyl) · doğrulayıcının bulduğu ölçülmemiş ve gerekçesiz canlı işlevler ──
@@ -456,6 +457,44 @@ def esit4_yamala(y, P):
     y.r('takip: d.filter(m => m.asama > 0 && m.asama < 4).length});', 'takip: d.filter(m => m.asama > 0 && m.asama < 4).length, cevap: d.filter(m => P_DURUM(m) === "cevap").length});')
     y.r('secenekler=${[["hepsi", "Hepsi", s.hepsi], ["sicak", "Sıcak", s.sicak], ["takip", "Takipte", s.takip]]}',
         'secenekler=${[["hepsi", "Hepsi", s.hepsi], ["sicak", "Sıcak", s.sicak], ["takip", "Takipte", s.takip], ...(s.cevap || f === "cevap" ? [["cevap", "Cevap", s.cevap]] : [])]}')
+
+
+# ── S14-2 tur 2 · deneme 2 (şef 99c107ce · 30 Eyl) · doğrulayıcının bulguları: takip uyarısı · satış bilgisi formu ──
+# Kaynak: canlı origin/main app/index.html (sha256 293a927e = https://recla.app/app). Parçalar tek_app.src.js ESIT5'te (gerekçeleri orada).
+# (1) satış bilgisi formu: yazma niyetli her istemde (yeni sohbet · sohbette gönder · geri bildirim yönergesi), ilk alan boşken; kaydedince tutulan istemle devam.
+# (2) takip uyarısı: karşılamada sıcak müşteri / boş durum satırından sonra, "Şunu dene"den önce (canlı sıra: hotLeads · followupAlert · team · Şunu dene).
+# (3) müşteri kaydı her değişimde `guncel` zamanı alır (canlı leads.updated_at); takip uyarısı 3+ gün bunu sayar.
+# (4) alt tabaka kapanırken yenisi açılırsa (robot kartı → form) geciken kapanış yeni tabakayı silmez.
+def esit5_yamala(y, P):
+    y.r('function LeadNot({m, kaydet}) {', P['ESIT5'] + 'function LeadNot({m, kaydet}) {')
+    # (4)
+    y.r('  const tabakaAc = (icerik, baslik) => { setTabaka({icerik, baslik}); requestAnimationFrame(() => requestAnimationFrame(() => setTA(true))); };\n'
+        '  const tabakaKapat = () => { setTA(false); setTimeout(() => setTabaka(null), 450); };\n',
+        '  const tabakaNo = useRef(0);\n'
+        '  const tabakaAc = (icerik, baslik) => { tabakaNo.current++; setTabaka({icerik, baslik}); requestAnimationFrame(() => requestAnimationFrame(() => setTA(true))); };\n'
+        '  const tabakaKapat = () => { const n = tabakaNo.current; setTA(false); setTimeout(() => { if (tabakaNo.current === n) setTabaka(null); }, 450); };\n')
+    # (1)
+    y.r('  const yeniSohbet = t => {\n',
+        '  // satış bilgisi kapısı (canlı :16489-16499): form açıldıysa true döner; devam, kayıttan sonra çağrılır\n'
+        '  const dnaKapi = (metin, devam) => { const is = VERI[aktifIs]; if (!yazmaNiyeti(metin) || !satisDnaBos(is)) { devam(); return false; }\n'
+        '    tabakaAc(h`<${SatisDnaTabaka} key=${"dna" + Date.now()} is=${is} devam=${devam}/>`, DNA_BASLIK); return true; };\n'
+        '  const yeniSohbet = t => { if (t) dnaKapi(t, () => yeniSohbet0(t)); else yeniSohbet0(t); };\n'
+        '  const yeniSohbet0 = t => {\n')
+    y.r('    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet,', '    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, dnaKapi,')
+    y.r('  const yenidenYaz = async (metin, mod, yon) => { haptik(6); if (yon) ekle({kim: "s", metin: yon}); await dusun(900, "calisiyor"); ekle({kim: "r", metin: DONUSUM[mod](metin)}); };',
+        '  const yenidenYaz0 = async (metin, mod, yon) => { haptik(6); if (yon) ekle({kim: "s", metin: yon}); await dusun(900, "calisiyor"); ekle({kim: "r", metin: DONUSUM[mod](metin)}); };\n'
+        '  const yenidenYaz = (metin, mod, yon) => { ui.dnaKapi(yon || "", () => yenidenYaz0(metin, mod, yon)); };')
+    y.r('  const gonder = metin => { if (!metin.trim() || yaziyor) return; haptik(6); ekle({kim: "s", metin: metin.trim()}); setYazi(""); if (taRef.current) taRef.current.style.height = "auto"; cevapla(metin); };',
+        '  const gonder0 = metin => { haptik(6); ekle({kim: "s", metin: metin.trim()}); setYazi(""); if (taRef.current) taRef.current.style.height = "auto"; cevapla(metin); };\n'
+        '  const gonder = metin => { if (!metin.trim() || yaziyor) return; if (ui.dnaKapi(metin, () => gonder0(metin))) { setYazi(""); if (taRef.current) taRef.current.style.height = "auto"; } };')
+    # (2)
+    y.r('      <${KarsilaOzet}/>\n', '      <${KarsilaOzet}/>\n      <${KarsilaTakip}/>\n')
+    # (3)
+    y.r('  const kaydet = alan => { const x = (db.musteri || []).find(y => y.id === m.id); if (x) Object.assign(x, alan); q.setQueryData(["musteri"], o => (o || []).map(y => y.id === m.id ? {...y, ...alan} : y)); };',
+        '  const kaydet = alan0 => { const alan = {...alan0, guncel: Date.now()}; const x = (db.musteri || []).find(y => y.id === m.id); if (x) Object.assign(x, alan); q.setQueryData(["musteri"], o => (o || []).map(y => y.id === m.id ? {...y, ...alan} : y)); };')
+    # ölçüm (tek_app_esit.mjs pVeri): işin satış bilgisi ve sistemleri de kayıt kopyasında
+    y.r('onay: db.onay || []})), tabakaAc,',
+        'onay: db.onay || [], is: {satisBilgi: VERI[aktifIs].satisBilgi || null, sistemler: VERI[aktifIs].sistemler || [], sistem, gunHedef: db.gun.hedef}})), tabakaAc,')
 
 
 # ── S8-2 (şef 99c107ce · 30 Eyl · SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1 · kural 6) ──
@@ -618,6 +657,14 @@ def sina():
     say('S14-2 müşterili karşılama: üst çubuk zili (cevap bekleyenler, süzgeçli liste) + toplu onay (canlı soru metni)',
         all(x in g for x in ('<${KarsilaZil}/><button className="nav-dugme" aria-label=${ETIKET.yeni}', ' taslak bekliyor</span>`}\n      ${!bos && h`<${KarsilaToplu}/>`}', 'batch onaylansın ve kanal üstünden gönderilsin mi?',
                              'MUSTERI_SUZ.k = "cevap"; ui.musteriListe();', 'f === "cevap" ? P_DURUM(m) === "cevap"', '[["cevap", "Cevap", s.cevap]]')))
+    # S14-2 tur 2 deneme 2: takip uyarısı + satış bilgisi formu (ölçüm: tek_app_esit.mjs E1D · E1M.takip4 · form alanı)
+    say('S14-2 takip uyarısı: sıcak/boş satırından sonra, Şunu dene\'den önce; canlı metni ve bildirimi',
+        0 < g.index('<${KarsilaOzet}/>') < g.index('<${KarsilaTakip}/>') < g.index('<${SunuDene}')
+        and all(x in g for x in ('lead 3+ gündür cevapsız, Recla şimdi takip taslakları yazsın →', 'takip taslağı onay kuyruğunda.', 'Recla taslakları yazıyor… (10-30 sn)', 'guncel: Date.now()')))
+    say('S14-2 satış bilgisi formu: canlı yazma niyeti sözlüğü, üç gönderim yolunda kapı, kayıt işe yazılır',
+        all(x in g for x in ('kesin: ["taslak", "draft", "batch", /onaya\\s+(birak|dus|gonder|ver)/, /onay\\s+kuyru/]', 'const DNA_BASLIK = "Mesajı senin ağzından yazacağım";', 'Kaydet ve yazmaya başla',
+                             'if (t) dnaKapi(t, () => yeniSohbet0(t))', 'ui.dnaKapi(metin, () => gonder0(metin))', 'ui.dnaKapi(yon || "", () => yenidenYaz0(metin, mod, yon))', 'is.satisBilgi = {usp: v.usp.trim()'))
+        and "Sonra Ayarlar'dan değiştirebilirsin" not in g)
     # S8-2 (yasak 1 · kural 6): seçim isteyen akış tabakası 0, kendiliğinden açılış 0, #a-prototip Daha'ya, Daha satırı Gezin'i açar (ölçüm: tek_app_akis.mjs)
     say('S8-2 akış/renk seçim tabakası 0 · kendiliğinden açılış 0 · #a-prototip Daha · satır şeridin Gezin haritası',
         all(x not in g for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc', 'className=${"akis-kart"'))

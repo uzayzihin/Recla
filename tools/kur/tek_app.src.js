@@ -639,3 +639,60 @@ function KarsilaToplu() {
   };
   return h`<button className="dg birincil kd-toplu" disabled=${is} onClick=${hepsi}>${is ? `Gönderiliyor (${paket})…` : `Onayla & gönder (${paket})`}</button>`;
 }
+//@@ ESIT5
+// ── S14-2 tur 2 · deneme 2 (şef 99c107ce · 30 Eyl) · doğrulayıcının bulguları (takip uyarısı · satış bilgisi formu) ──
+// Canlı = origin/main app/index.html (sha256 293a927e = https://recla.app/app). Ölçüm: tools/kur/tek_app_esit.mjs (E1D · E1M.takip4 · "form" alanı · KAYNAK kapısı).
+// (a) Satış bilgisi formu (canlı rcSatisDnaMiniForm :5113-5162, kapı :16489-16499): kullanıcı İLK KEZ mesaj/taslak istediğinde açılır (arama istemez).
+//     Yazma niyeti eşleştiricisi canlınınkiyle aynı (rcTrKatla :4937 · rcTrGovde :4948 · rcTrIcerir :4961 · rcTrNiyet :4978 · RC_YAZMA_SOZLUK :5098-5107):
+//     "taslak · draft · batch · onaya bırak · onay kuyru…" tek başına; ya da nesne (mail · e-posta · mesaj · ileti · kampanya · yanıt · cevap · dm) + fiil
+//     (yaz · çıkar · hazırla · gönder · at). İlk alan şart (en az 8 harf), üçü isteğe bağlı. Kaydedince tutulan mesajla devam edilir; kapatılırsa mesaj gitmez.
+//     Kayıt işin kendi kaydına yazılır (is.satisBilgi); P'de sunucu yok. Canlı formun son cümlesi ("Sonra Ayarlar'dan … değiştirebilirsin") taşınmadı: canlı Ayarlar'da
+//     bu dört alanı değiştiren yer yok (kaynakta sales_profile yalnız bu formda yazılıyor; ölçüldü), P doğru olmayan cümleyi taşımaz.
+// (b) Takip uyarısı (canlı :12652-12655 · :12851-12880): durumu ulaşıldı/kuyruk olan ve 3+ gündür güncellenmemiş müşteri varken, sıcak müşteri / boş durum
+//     satırından sonra, "Şunu dene"den önce. Canlı düğme sohbete gitmeden sunucuya yazdırır (owner/followup-now) ve "N takip taslağı onay kuyruğunda." der;
+//     P'de sunucu ve yapay zekâ yok: aynı müşterilere örnek takip taslağı (Konusma "Takip yaz" metni) Onay'a konur, bildirim aynı. Aynı müşteriye bekleyen
+//     takip taslağı varken yenisi yazılmaz ("0 taslak", canlının drafts_created === 0 dalı). Müşterinin son güncellenme zamanı: kayıtta `guncel`
+//     (her kayıt değişiminde; canlı leads.updated_at), yoksa oluşma zamanı.
+const trKatla = m => String(m == null ? "" : m).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").toLowerCase();
+const TR_YUMUSAMA = {k: "[kg]", p: "[pb]", t: "[dt]"};
+const trKacir = x => x.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&");
+const trGovde = k => { const g = trKatla(k); if (g.length < 4) return trKacir(g); const son = g.slice(-1); return TR_YUMUSAMA[son] ? trKacir(g.slice(0, -1)) + TR_YUMUSAMA[son] : trKacir(g); };
+const trIcerir = (metin, govdeler) => { const t = trKatla(metin); if (!t) return false; for (const g of govdeler || []) { if (g instanceof RegExp) { if (g.test(t)) return true; continue; } if (new RegExp(trGovde(g)).test(t)) return true; } return false; };
+const YAZMA_SOZLUK = {kesin: ["taslak", "draft", "batch", /onaya\s+(birak|dus|gonder|ver)/, /onay\s+kuyru/], nesne: ["mail", /e-?posta/, "mesaj", "ileti", "kampanya", "yanit", "cevap", /\bdm\b/], fiil: ["yaz", "cikar", "hazirla", "gonder", /\bat\b/, /\batalim\b/]};
+const yazmaNiyeti = metin => { const t = trKatla(metin); if (!t) return false; if (trIcerir(t, YAZMA_SOZLUK.kesin)) return true; return trIcerir(t, YAZMA_SOZLUK.nesne) && trIcerir(t, YAZMA_SOZLUK.fiil); };
+const satisDnaBos = is => !(is && is.satisBilgi && String(is.satisBilgi.usp || "").trim().length >= 8);
+const DNA_BASLIK = "Mesajı senin ağzından yazacağım";
+const DNA_ALAN = [["usp", ["Rakipten farkın ne? ", "Tek cümle."], "Örn: 48 saatte teslim, memnun kalmazsan ücret yok", true], ["fiyat", ["Fiyat aralığın"], "Örn: Aylık 4.500₺ / Tek seferlik 25.000₺"],
+  ["kanit", ["Bir müşteri başarın: ", "somut, sayılı"], "Örn: Bir müşterimiz 3 ayda 30 yeni müşteri aldı"], ["itiraz", ["En sık duyduğun “ama…”"], "Örn: fiyat yüksek / zamanım yok"]];
+function SatisDnaTabaka({is, devam}) {
+  const ui = useUI(); const [v, setV] = useState({usp: "", fiyat: "", kanit: "", itiraz: ""}), [kayit, setKayit] = useState(false);
+  const ilk = useRef();
+  useEffect(() => { const t = setTimeout(() => { try { ilk.current && ilk.current.focus({preventScroll: true}); } catch (e) {} }, 520); return () => clearTimeout(t); }, []);
+  const kaydet = () => {
+    if (kayit || v.usp.trim().length < 8) return; setKayit(true); haptik(8);
+    is.satisBilgi = {usp: v.usp.trim(), fiyat: v.fiyat.trim(), kanit: v.kanit.trim(), itiraz: v.itiraz.trim(), zaman: Date.now()};
+    ui.tabakaKapat(); setTimeout(() => { try { devam && devam(); } catch (e) {} }, 60);
+  };
+  return h`<div className="tabaka-ic dna">
+    <p className="dna-ozet">Lead'ler hazır. Mesajı yazmadan önce dört şey soruyorum: <b>ilki şart, üçü isteğe bağlı.</b> Bunlar olmadan yazarsan mesaj yapay zeka kokar ve cevap almaz.</p>
+    ${DNA_ALAN.map(([k, et, yer, zor], i) => h`<div className="dna-alan" key=${k}><label htmlFor=${"dna-" + k}>${et[0]}${et[1] && h`<b>${et[1]}</b>`}${zor && h` <span className="dna-zor">zorunlu</span>`}</label>
+      <input id=${"dna-" + k} ref=${i === 0 ? ilk : null} data-dna=${k} type="text" autoComplete="off" placeholder=${yer} value=${v[k]} onInput=${e => { const d = e.target.value; setV(x => ({...x, [k]: d})); }}
+        onKeyDown=${e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); kaydet(); } }}/></div>`)}
+    <button className="dg birincil tam dna-kaydet" disabled=${kayit || v.usp.trim().length < 8} onClick=${kaydet}>${kayit ? "Kaydediliyor…" : "Kaydet ve yazmaya başla"}</button>
+  </div>`;
+}
+const takipZaman = m => m.guncel != null ? m.guncel : m.olusma;
+const TAKIP_METIN = is => `Merhaba, geçen hafta ${is.ad} için yazmıştım. 15 dakikalık bir görüşme için bu hafta hangi gün uygun?`;
+function KarsilaTakip() {
+  const ui = useUI(), q = useQueryClient(); const {data: mus} = useMusteriler(); const [yaziyor, setYaziyor] = useState(false);
+  const bayat = (mus || []).filter(x => ["ulasildi", "kuyruk"].includes(P_DURUM(x)) && takipZaman(x) != null && Date.now() - takipZaman(x) >= 3 * GUN_MS).slice(0, 20);
+  if (!bayat.length) return null;
+  const yazdir = async () => {
+    if (yaziyor) return; haptik(8); setYaziyor(true); await bekle(900);
+    const t = Date.now(), bekleyen = new Set((db.onay || []).filter(o => o.takip).map(o => o.musteri)), yeni = bayat.filter(m => !bekleyen.has(m.id));
+    for (const [i, m] of yeni.entries()) await api.taslakEkle({id: "o" + (t + i), kime: m.ad, musteri: m.id, paket: "p" + t, olusma: t, takip: true, kanal: m.kanal || "posta", saat: "şimdi", konu: "Kısa takip", metin: TAKIP_METIN(ui.is), neden: "3+ gündür cevap yok · örnek"});
+    await Promise.all([q.invalidateQueries({queryKey: ["onay"]}), q.invalidateQueries({queryKey: ["gun"]})]);
+    setYaziyor(false); ui.bildir(yeni.length ? `${yeni.length} takip taslağı onay kuyruğunda.` : "0 taslak", {yesil: yeni.length > 0});
+  };
+  return h`<button className="kd-takipuyari" disabled=${yaziyor} onClick=${yazdir}>${yaziyor ? "Recla taslakları yazıyor… (10-30 sn)" : h`<${Ik} ad="yeniden"/><span><b>${bayat.length}</b> lead 3+ gündür cevapsız, Recla şimdi takip taslakları yazsın →</span>`}</button>`;
+}
