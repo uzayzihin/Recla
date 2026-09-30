@@ -31,9 +31,11 @@ def _ts(ts_ms):
     return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(ts_ms / 1000)) + ".%03dZ" % (ts_ms % 1000)
 
 
-def _satir(tur, ts_ms, icerik, **ek):
+def _satir(tur, ts_ms, icerik, stop_reason=None, **ek):
     d = {"type": tur, "timestamp": _ts(ts_ms),
          "message": {"role": tur, "content": icerik}, "sessionId": "oturum-1"}
+    if stop_reason:
+        d["message"]["stop_reason"] = stop_reason
     d.update(ek)
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"))     # Claude Code dökümü sıkışık JSON yazar
 
@@ -205,23 +207,116 @@ class C_Gozcu(unittest.TestCase):
                 GZ.nabiz_kapisi(b, roller)
 
 
+INSAN = {"origin": {"kind": "human"}}
+GORSEL = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "AAAA"}}
+NOT = "<system-reminder>\nThe user sent a new message while you were working.\n</system-reminder>"
+# 30 Eyl 07:22 ölçülen türlerin sahte eşi (fiş 20260930-0804 O2): her satır TEK sınıfa girer; beklenen sınıf satırın yanında
+# (bağımsız sayım: sınıflandırıcıyı değil bu elle etiketlenmiş listeyi sayar).
+ORNEK_MESAJ = (
+    ("yazilan_mesaj", "merhaba, devam et", INSAN),
+    ("yazilan_mesaj", "<!-- reply -->\n> x\n\ntamam", INSAN),
+    ("yazilan_mesaj", [{"type": "text", "text": NOT}, {"type": "text", "text": "sistem notu önekli ama insan yazdı"}], INSAN),
+    ("yazilan_mesaj", [GORSEL, {"type": "text", "text": "görselle birlikte yazı"}], INSAN),
+    ("yazilan_mesaj", "<command-name>/clear</command-name>", INSAN),
+    ("cip_tiklama", "Fişi uygula: /a/b.md", INSAN),
+    ("run_dugmesi", [{"type": "text", "text": NOT}, {"type": "text", "text": "<bash-input>ls</bash-input>"}], INSAN),
+    ("run_dugmesi", "<bash-input>ls</bash-input>", INSAN),
+    ("yalniz_gorsel", [GORSEL, GORSEL], INSAN),
+    ("yalniz_gorsel", [GORSEL, {"type": "text", "text": NOT}], INSAN),
+    ("komut_kaydi", "<command-name>/model</command-name>\n<command-message>model</command-message>", {}),   # şefin set_session_model'i
+    ("diger_kayit", "<local-command-stdout>Set model</local-command-stdout>", {}),
+    ("diger_kayit", "<local-command-caveat>Caveat</local-command-caveat>", {"isMeta": True}),
+    ("baglam_ozeti", "This session is being continued from a previous conversation", {"isCompactSummary": True}),
+    ("oturumlar_arasi", "şeften ileti", {"isMeta": True, "origin": {"kind": "peer", "from": "x"}}),
+    ("gorev_bildirimi", "<task-notification>bitti</task-notification>", {"origin": {"kind": "task-notification"}}),
+    ("kesme", [{"type": "text", "text": "[Request interrupted by user]"}], {}),
+    ("diger_kayit", "gizli", {"isMeta": True}),
+    ("diger_kayit", "gevşek biçim, kökeni yok", {}),
+)
+
+
 class D_Bugun(unittest.TestCase):
     def test_bugun_sayaclari(self):
         kk = Kok()
         try:
             s = int(time.time() * 1000) - 5000
-            kk.dokum_ekle([_satir("user", s, "merhaba, devam et"), _satir("user", s, "<!-- reply -->\n> x\n\ntamam"),
-                           _satir("user", s, "<system-reminder>x</system-reminder>"), _satir("user", s, "Fişi uygula: /a/b.md"),
-                           _satir("user", s, "gizli", isMeta=True)]
+            kk.dokum_ekle([_satir("user", s, icerik, **ek) for _, icerik, ek in ORNEK_MESAJ]
                           + _cagri(s, 1, girdi={"command": "python3 Robotlar/motor/fis_denetle.py f.md"}, hata=True, cikti="Exit code 5")
                           + _cagri(s, 2, ad="PushNotification", girdi={"message": "x"}))
-            b = KO.bugun(kk.k)["sayim"]
-            self.assertEqual((b["yazilan_mesaj"], b["cip_tiklama"], b["fis_denetimi"], b["fis_ret"], b["bildirim"], b["arac_cagrisi"]),
-                             (2, 1, 1, 1, 1, 2))
-            kk.dokum_ekle([json.dumps({"type": "user", "timestamp": _ts(s), "message": {"content": "gevşek biçim"}})], ad="gevsek.jsonl")
-            self.assertEqual(KO.bugun(kk.k)["sayim"]["yazilan_mesaj"], 3, "gevşek JSON biçimi de sayılmalı")
+            bg = KO.bugun(kk.k)
+            b = bg["sayim"]
+            bagimsiz = collections.Counter(sinif for sinif, _, _ in ORNEK_MESAJ)
+            self.assertEqual({x: b[x] for x in KO.MESAJ_SINIF}, {x: bagimsiz.get(x, 0) for x in KO.MESAJ_SINIF},
+                             "mesaj sınıfları bağımsız (elle etiketli) sayımla eşit olmalı")
+            self.assertEqual(b["yazilan_mesaj"], 5, "KIRMIZI: insan mesajı sayısı ≠ 5 (şefin /model kaydı, bağlam özeti, yalnız görsel "
+                                                     "ya da oturumlar arası ileti sayıldı; ya da sistem notu önekli insan mesajı kaçtı)")
+            self.assertEqual((b["fis_denetimi"], b["fis_ret"], b["bildirim"], b["arac_cagrisi"]), (1, 1, 1, 2))
+            self.assertEqual((bg["tanim"], len(bg["gun"])), (KO.TANIM, 10))
+            kk.dokum_ekle([json.dumps({"type": "user", "timestamp": _ts(s), "origin": {"kind": "human"}, "message": {"content": "gevşek"}})],
+                          ad="gevsek.jsonl")
+            self.assertEqual(KO.bugun(kk.k)["sayim"]["yazilan_mesaj"], 6, "gevşek JSON biçimi de sayılmalı")
         finally:
             kk.sil()
+
+    def test_eski_kural_kirmizi(self):
+        """KIRMIZI örnek: origin'e bakmayan eski kural (origin/main kosan.py:232-244) bu örnekte 5 değil başka sayı verir."""
+        def eski(d):
+            c = (d.get("message") or {}).get("content")
+            if d.get("isMeta"):
+                return False
+            if isinstance(c, list):
+                c = " ".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text")
+            s = c.lstrip()
+            return not s.startswith(("Fişi uygula", "[Request interrupted")) and (not s.startswith("<") or s.startswith(("<!-- reply", "<command-name")))
+        satirlar = [json.loads(_satir("user", 0, icerik, **ek)) for _, icerik, ek in ORNEK_MESAJ]
+        self.assertNotEqual(sum(1 for d in satirlar if eski(d)), 5, "eski kural bu örnekte doğru sayıyorsa örnek kırmızıyı ölçmüyor")
+        self.assertEqual(sum(1 for d in satirlar if KO.mesaj_sinifi(d) == "yazilan_mesaj"), 5)
+
+
+class E_Kosan(unittest.TestCase):
+    """Tek tanım (fiş 20260930-0804 O3): turu açık + son 300 sn'de kendisi ya da turu açık asistanı yazmış + süreç var."""
+    def setUp(self):
+        self.kk = Kok()
+        self.simdi = int(time.time() * 1000)
+
+    def tearDown(self):
+        self.kk.sil()
+
+    def anlik(self):
+        return KO.anlik(self.kk.k, self.simdi, collections.Counter({KT.PROJE: 6}), {})
+
+    def test_turu_kapanan_kosmuyor(self):
+        """KIRMIZI örnek: 30 Eyl 13:26 şef turunu 13:24:05'te kapatmıştı, eski kural 142 sn yaşla 'koşan' saydı."""
+        self.kk.dokum_ekle([_satir("user", self.simdi - 30000, "Recla Move"),
+                            _satir("assistant", self.simdi - 20000, [{"type": "text", "text": "bitti"}], stop_reason="end_turn")],
+                           ad="kapali.jsonl")
+        self.kk.dokum_ekle([_satir("user", self.simdi - 30000, "Recla Move"), _satir("user", self.simdi - 10000,
+                            [{"type": "text", "text": "[Request interrupted by user]"}])], ad="kesik.jsonl")
+        a = self.anlik()
+        self.assertEqual(sum(v for t, v in a["sayim"].items() if t != "onay"), 0, "KIRMIZI: turu kapanmış oturum koşan sayıldı")
+        self.assertEqual(a["bosta"], 6)
+
+    def test_asistanini_bekleyen_kosuyor(self):
+        """Üst oturum 400 sn yazmadı (asistanını bekliyor), asistanı 20 sn önce yazdı: ikisi de koşuyor (eski kural ikisini de saymıyordu)."""
+        y = self.kk.dokum_ekle([_satir("user", self.simdi - 500000, "Recla Move"),
+                                _satir("assistant", self.simdi - 400000, [{"type": "tool_use", "id": "a1", "name": "Agent", "input": {}}],
+                                       stop_reason="tool_use")], ad="bekleyen.jsonl")
+        alt = y.with_suffix("") / "subagents"
+        alt.mkdir(parents=True)
+        (alt / "agent-1.jsonl").write_text("\n".join(_cagri(self.simdi - 30000, 3)[:1] + [
+            _satir("user", self.simdi - 20000, [{"type": "tool_result", "tool_use_id": "toolu_3", "content": "x"}])]) + "\n")
+        (alt / "agent-2.jsonl").write_text(_satir("assistant", self.simdi - 10000, [{"type": "text", "text": "son"}],
+                                                  stop_reason="end_turn") + "\n")                  # bitmiş asistan: koşmuyor
+        a = self.anlik()
+        self.assertEqual((a["sayim"]["lider"], a["sayim"]["alt_ajan"]), (1, 1), "KIRMIZI: asistanını bekleyen üst oturum ya da asistanı düştü")
+        self.assertTrue(all(x["son_sn"] < KO.KOSAN_SN for x in a["liste"] if x["tur"] != "onay"), "0091: koşan satırı < 300 sn")
+
+    def test_uzun_arac_yazmayan_olculmez(self):
+        """300 sn'den uzun, yazmayan tek araç çağrısı koşan sayılmaz (sayfada ████ + sebep)."""
+        self.kk.dokum_ekle([_satir("user", self.simdi - 700000, "Recla Move"),
+                            _satir("assistant", self.simdi - 600000, [{"type": "tool_use", "id": "b1", "name": "Bash", "input": {}}])],
+                           ad="uzun.jsonl")
+        self.assertEqual(self.anlik()["sayim"]["lider"], 0)
 
 
 if __name__ == "__main__":

@@ -39,8 +39,13 @@
   };
   var ROL_YOL = { ders: 'kaynak-izi' };   // yayın adresi (kart kimliği · günlük yolu): tabir kararı 23 Eyl
   var SINIF = /^H(?:[1-9]|1[0-9]|2[0-6])$/;
-  var BUGUN = ['yazilan_mesaj', 'cip_tiklama', 'kesme', 'arac_cagrisi', 'asistan_arac_cagrisi', 'fis_denetimi', 'fis_ret',
+  var BUGUN = ['yazilan_mesaj', 'cip_tiklama', 'run_dugmesi', 'yalniz_gorsel', 'komut_kaydi', 'baglam_ozeti', 'oturumlar_arasi',
+    'gorev_bildirimi', 'kesme', 'insan_diger', 'diger_kayit', 'arac_cagrisi', 'asistan_arac_cagrisi', 'fis_denetimi', 'fis_ret',
     'kisit_kapisi', 'kisit_ret', 'bildirim', 'defter_cip', 'defter_kullanici_onayi'];
+  /* Tanım sürümü (kosan.TANIM, onarım 30 Eyl): sayfadaki tanım cümleleri bu sürümün. Eski gözcünün nabzı (tanım yok) kapıdan geçer
+     ama o kutular basılı değer ve basılı damgasıyla kalır: değer ile damgası hep birlikte güncellenir (donuk damga 0). */
+  var TANIM = 2;
+  var TR_MS = 3 * 3600 * 1000;   // Türkiye saati (UTC+3, yaz saati yok): "bugün" o günün ölçümüne bakar
 
   function sayi(v) { return v === null || (typeof v === 'number' && isFinite(v) && v >= 0 && Math.floor(v) === v); }
   function ad(sozluk, kod, dil) { var x = Object.prototype.hasOwnProperty.call(sozluk, kod) ? sozluk[kod] : null; return x ? x[dil || 0] : GIZLI; }
@@ -61,7 +66,10 @@
         if (!x || TUR.indexOf(x.tur) < 0 || !sayi(x.son_sn) || !sayi(x.o) || (x.rol !== null && typeof x.rol !== 'string')) return null;
       }
     }
-    if (nb.bugun) { for (var b in nb.bugun.sayim || {}) if (BUGUN.indexOf(b) < 0 || !sayi(nb.bugun.sayim[b])) return null; }
+    if (nb.bugun) {
+      for (var b in nb.bugun.sayim || {}) if (BUGUN.indexOf(b) < 0 || !sayi(nb.bugun.sayim[b])) return null;
+      if (nb.bugun.gun !== undefined && !/^\d{4}-\d\d-\d\d$/.test(String(nb.bugun.gun))) return null;
+    }
     if (!nb.gecikme || !sayi(nb.gecikme.ornek) || !sayi(nb.gecikme.p50) || !sayi(nb.gecikme.p95)) return null;
     return nb;
   }
@@ -111,7 +119,8 @@
     else if (sessiz > DURGUN_SN) g.durum = 'durgun';
     else if (g.gecikme.ornek < 1) g.durum = 'olculuyor';
     else g.durum = 'canli';
-    if (nb.kosan) {
+    g.kosan_gecerli = !!(nb.kosan && nb.kosan.tanim === TANIM);
+    if (g.kosan_gecerli) {
       var yas = Math.max(0, (simdi - nb.kosan.olcum) / 1000);
       for (var i = 0; i < nb.kosan.liste.length; i++) {
         var x = nb.kosan.liste[i], sn = x.son_sn + yas;
@@ -126,9 +135,21 @@
     // Canlı değilken yalnız onay bekleyen kalır ve o da yalnız görüntü tazeyse (< 300 sn): eski görüntü "şu an" diye gösterilmez.
     var tazeGoruntu = nb.kosan && (simdi - nb.kosan.olcum) / 1000 < KOSAN_SN;
     if (g.durum !== 'canli') g.kosan = g.kosan.filter(function (x) { return x.kod === 'onay' && tazeGoruntu; });
-    g.bugun = nb.bugun ? nb.bugun.sayim : null; g.bugun_olcum = nb.bugun ? nb.bugun.olcum : null;
+    var bg = nb.bugun && nb.bugun.tanim === TANIM ? nb.bugun : null;
+    g.bugun = bg ? bg.sayim : null; g.bugun_olcum = bg ? bg.olcum : null; g.bugun_gun = bg ? bg.gun || null : null;
+    g.bugun_etiket = bg && bg.gun ? gunEtiketi(bg.gun, simdi) : null;
     g.arac_bugun = nb.arac_bugun; g.gonderim = nb.gonderim; g.butce_kip = nb.butce ? nb.butce.kip : null;
+    g.arac_gun = nb.bugun && nb.bugun.gun ? nb.bugun.gun : null;
+    g.arac_etiket = g.arac_gun ? gunEtiketi(g.arac_gun, simdi) : null;
     return g;
+  }
+
+  /* "bugün" yalnız ölçümün günü ziyaretçinin şu anki Türkiye günüyse; değilse ölçümün tarihi ("29 Eyl"): dünün sayısı "bugün" olmaz. */
+  var AY_TR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  var AY_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function gunEtiketi(gun, simdi) {
+    var bugunTR = new Date(simdi + TR_MS).toISOString().slice(0, 10), p = gun.split('-');
+    return gun === bugunTR ? ['bugün', 'today'] : [(+p[2]) + ' ' + AY_TR[+p[1] - 1], AY_EN[+p[1] - 1] + ' ' + (+p[2])];
   }
 
   var DURUM_METIN = {
@@ -151,36 +172,63 @@
     return Math.round(sn / 3600) + (dil ? ' h ago' : ' sa önce');
   }
 
+  /* ISO an (+03:00) → <time datetime> ve kutunun data-olcum özniteliği için (sayfa.py iso() ile aynı biçim). */
+  function isoTR(ms) {
+    return new Date(Math.floor(ms / 1000) * 1000 + TR_MS).toISOString().slice(0, 19) + '+03:00';
+  }
+
   function bas(kokEl, g, dil) {
-    function el(ad) { return kokEl.querySelector('[data-canli="' + ad + '"]'); }
-    function yaz(ad, metin) { var e = el(ad); if (e) e.textContent = metin; }
+    /* Aynı adlı BÜTÜN yuvalar (onarım O1: querySelector yalnız ilkini tazeliyordu; 5 kutunun damgası basım anında kalıyordu). */
+    function hepsi(ad) { return kokEl.querySelectorAll('[data-canli="' + ad + '"]'); }
+    function yaz(ad, metin) { var e = hepsi(ad); for (var i = 0; i < e.length; i++) e[i].textContent = metin; }
+    /* Damga yuvası: metin + <time datetime> + kutunun data-olcum'u birlikte (değer yazıldıysa damga da yazılır). */
+    function damga(ad, ms) {
+      if (ms === null || ms === undefined) return;
+      var e = hepsi(ad);
+      for (var i = 0; i < e.length; i++) {
+        e[i].textContent = saat(ms, dil);
+        if (e[i].setAttribute) e[i].setAttribute('datetime', isoTR(ms));
+        var kutu = e[i].closest ? e[i].closest('[data-olcum]') : null;
+        if (kutu) kutu.setAttribute('data-olcum', isoTR(ms));
+      }
+    }
     var dm = DURUM_METIN[g.durum][dil || 0];
     yaz('durum', g.durum === 'canli' ? dm : dm + ' · ' + (dil ? 'last activity ' : 'son hareket ') + sure(g.son_hareket_sn, dil));
     kokEl.setAttribute('data-canli-durum', g.durum);
     yaz('son-hareket', sure(g.son_hareket_sn, dil));
     yaz('gecikme', g.gecikme.ornek ? ('p50 ' + g.gecikme.p50 + ' ms · p95 ' + g.gecikme.p95 + ' ms · ' + g.gecikme.ornek +
       (dil ? ' samples' : ' örnek')) : (dil ? 'not measured yet' : 'henüz ölçülmedi'));
-    yaz('cozunurluk', g.cozunurluk_ms ? (dil ? 'updates every ' + g.cozunurluk_ms / 1000 + ' s' :
-      g.cozunurluk_ms / 1000 + " sn'de bir güncellenir") : GIZLI);
-    yaz('arac-bugun', g.arac_bugun === undefined ? GIZLI : bic(g.arac_bugun, dil));
+    /* "1 sn'de bir güncellenir" yalnız akış bağlıyken: "akış bağlı değil" ile aynı anda görünmez (onarım 30 Eyl). */
+    var bagli = g.durum === 'canli' || g.durum === 'olculuyor';
+    yaz('cozunurluk', bagli && g.cozunurluk_ms ? ' · ' + (dil ? 'updates every ' + g.cozunurluk_ms / 1000 + ' s' :
+      g.cozunurluk_ms / 1000 + " sn'de bir güncellenir") : '');
     yaz('olcum', saat(g.gonderim, dil));
-    TUR.forEach(function (t) { yaz('sayim-' + t, g.sayim[t] === undefined ? GIZLI : String(g.sayim[t])); });
-    var top = null;
-    TUR.forEach(function (t) { if (t !== 'onay' && g.sayim[t] !== undefined) top = (top || 0) + g.sayim[t]; });
-    yaz('kosan-toplam', top === null ? GIZLI : String(top));
-    yaz('bosta', g.bosta === undefined || g.bosta === null ? GIZLI : String(g.bosta));
-    yaz('oteki-hesap', g.oteki_hesap === undefined || g.oteki_hesap === null ? GIZLI : String(g.oteki_hesap));
-    yaz('kosan-olcum', saat(g.kosan_olcum, dil));
-    BUGUN.forEach(function (b) { yaz('bugun-' + b, g.bugun && g.bugun[b] !== undefined ? String(g.bugun[b]) : GIZLI); });
-    yaz('bugun-olcum', saat(g.bugun_olcum, dil));
+    if (g.arac_bugun !== undefined && g.arac_bugun !== null) {
+      yaz('arac-bugun', bic(g.arac_bugun, dil)); damga('arac-olcum', g.gonderim);
+      if (g.arac_etiket) yaz('arac-gun', g.arac_etiket[dil || 0]);
+    }
+    if (g.kosan_gecerli) {
+      TUR.forEach(function (t) { if (g.sayim[t] !== undefined) yaz('sayim-' + t, String(g.sayim[t])); });
+      var top = null;
+      TUR.forEach(function (t) { if (t !== 'onay' && g.sayim[t] !== undefined) top = (top || 0) + g.sayim[t]; });
+      if (top !== null) yaz('kosan-toplam', String(top));
+      yaz('bosta', g.bosta === undefined || g.bosta === null ? GIZLI : String(g.bosta));
+      yaz('oteki-hesap', g.oteki_hesap === undefined || g.oteki_hesap === null ? GIZLI : String(g.oteki_hesap));
+      damga('kosan-olcum', g.kosan_olcum);
+    }
+    if (g.bugun) {
+      BUGUN.forEach(function (b) { if (g.bugun[b] !== undefined) yaz('bugun-' + b, String(g.bugun[b])); });
+      damga('bugun-olcum', g.bugun_olcum);
+      if (g.bugun_etiket) yaz('bugun-gun', g.bugun_etiket[dil || 0]);
+    }
     /* Robot kartları: data-canli-rol="<anahtar>" yuvası yalnız o rolün şu an koşan satırıyla dolar; öteki yuvalar boşalır. */
-    var yuva = kokEl.querySelectorAll ? kokEl.querySelectorAll('[data-canli-rol]') : [];
+    var yuva = g.kosan_gecerli && kokEl.querySelectorAll ? kokEl.querySelectorAll('[data-canli-rol]') : [];
     for (var y = 0; y < yuva.length; y++) {
       var rk = yuva[y].getAttribute('data-canli-rol'), bul = null;
       for (var q = 0; q < g.kosan.length; q++) if (g.kosan[q].anahtar === rk) { bul = g.kosan[q]; break; }
       yuva[y].textContent = bul ? ((dil ? 'now: ' : 'şu an: ') + bul.tur + ' · ' + sure(bul.sn, dil)) : '';
     }
-    var liste = el('kosan');
+    var liste = g.kosan_gecerli || !g.gonderim ? hepsi('kosan')[0] : null;
     if (liste) {
       while (liste.firstChild) liste.removeChild(liste.firstChild);
       g.kosan.forEach(function (x) {
@@ -262,7 +310,7 @@
   }
 
   var Canli = { ROL_AD: ROL_AD, ROL_YOL: ROL_YOL, saat: saat, kapi: kapi, yeni: yeni, al: al, gorunum: gorunum, bagla: bagla, saatFarki: saatFarki, aralik: aralik, bas: bas,
-    DURUM_METIN: DURUM_METIN, KOSAN_SN: KOSAN_SN, DURGUN_SN: DURGUN_SN,
+    DURUM_METIN: DURUM_METIN, KOSAN_SN: KOSAN_SN, DURGUN_SN: DURGUN_SN, TANIM: TANIM, gunEtiketi: gunEtiketi, isoTR: isoTR,
     TUR: TUR, BUGUN: BUGUN, GIZLI: GIZLI };
   if (typeof module !== 'undefined' && module.exports) module.exports = Canli;
   else kok.ReclaCanli = Canli;

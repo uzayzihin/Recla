@@ -20,6 +20,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 import urllib.request
@@ -280,7 +281,8 @@ def nabiz_kapisi(nb, roller):
         raise NabizDurdu("sınıf sayımı sözlük dışı")
     ko = nb["kosan"]
     if ko is not None:
-        if set(ko) != {"olcum", "esik_sn", "sayim", "liste", "bosta", "surec", "oteki_hesap"} or ko["surec"] not in ("olculmedi", "proje_dizini"):
+        if set(ko) != {"olcum", "esik_sn", "tanim", "sayim", "liste", "bosta", "surec", "oteki_hesap"} \
+                or ko["surec"] not in ("olculmedi", "proje_dizini") or ko["tanim"] != KO.TANIM:
             raise NabizDurdu("koşan görüntüsü alanları sözlük dışı")
         if set(ko["sayim"]) != set(KO.TUR) or not all(sayi(v) for v in ko["sayim"].values()) or not sayi(ko["bosta"]):
             raise NabizDurdu("koşan sayımı bozuk")
@@ -293,7 +295,8 @@ def nabiz_kapisi(nb, roller):
                 raise NabizDurdu("koşan satırı sözlük dışı ya da eski (sahte canlılık)")
     bg = nb["bugun"]
     if bg is not None and (not set(bg["sayim"]) <= set(KO.BUGUN) or not all(sayi(v) for v in bg["sayim"].values())
-                           or not sayi(bg["olcum"]) or bg.get("dokum") not in ("okundu", "olculmedi")):
+                           or not sayi(bg["olcum"]) or bg.get("dokum") not in ("okundu", "olculmedi") or bg.get("tanim") != KO.TANIM
+                           or not re.fullmatch(r"\d{4}-\d\d-\d\d", str(bg.get("gun") or ""))):
         raise NabizDurdu("bugün sayaçları bozuk")
     g = nb["gecikme"]
     if not isinstance(g, dict) or set(g) != {"ornek", "p50", "p95"} or not all(sayi(v) for v in g.values()):
