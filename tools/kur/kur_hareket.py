@@ -351,8 +351,8 @@ def baslik_html(m, v, k):
             + m.s("jeton işlendi", "units of model text processed")
             + " · <b>" + m.s(*ct) + "</b> " + m.s("araç çağrısı", "tool calls") + " · <b>" + m.s(*yt) + "</b> " + m.s("model yanıtı", "model responses")
             + "</p>"
-            + '<p class="hk-alt">' + m.s("Tamamlanan iş kaydı, son 24 saatte:", "Completed work records, last 24 hours:")
-            + ' <b data-hk-sayac="s24">%d</b> ' % s["s24"] + '<span data-hk-sayac-an="%s">' % (v.get("son_yazim") or v.get("simdi") or "")
+            + '<p class="hk-alt">' + m.s("Son 24 saatte", "In the last 24 hours:")
+            + ' <b data-hk-sayac="s24">%d</b> ' % s["s24"] + m.s("tamamlanan iş kaydı", "completed work records") + ' <span data-hk-sayac-an="%s">' % (v.get("son_yazim") or v.get("simdi") or "")
             + m.s("(canlı listenin %s yazımı)" % ha_tr, "(live list, written %s)" % ha_en) + "</span></p>"
             + '<p class="hk-alt">' + (m.s(
                 "Jeton, araç çağrısı ve model yanıtı hareket defterinden, her döküm ve çağrı bir kez sayılır (ölçüm %s); tamamlanan iş kaydı "
@@ -362,7 +362,8 @@ def baslik_html(m, v, k):
                 "Jeton, araç çağrısı ve model yanıtı bu basımda ölçülemedi (hareket defteri okunamadı); 0 yazılmaz.",
                 "Units of model text, tool calls and model responses could not be measured for this print (the activity ledger could not be read); 0 is not written."))
             + " " + k("a0GjG6td", "XJUqWH34") + "</p>"
-            + '<p class="hk-alt" data-hk-anlik data-hk-anlik-kaynak="%s" hidden><span data-hk-anlik-metin></span></p>' % KAYNAK_ANLIK
+            + '<p class="hk-alt" data-hk-anlik data-hk-anlik-kaynak="%s" data-hk-canli-kaynak="/robots/canli.json" hidden>' % KAYNAK_ANLIK
+            + '<span data-hk-anlik-metin></span></p>'
             + '<p class="hk-alt">' + m.s("Sınama ve sonradan değiştirilen akış sürümlerindeki çalışmalar bu sayıya girmez, ayrı sayılır: son 24 saatte",
                                          "Test runs and runs on flow versions replaced later are not in this number; they are counted separately: last 24 hours")
             + ' <b data-hk-sayac="sinama24">%d</b>' % s["sinama24"] + m.s(", 7 günde", ", last 7 days")
@@ -883,13 +884,14 @@ JS_ANLIK = r"""
       +bic(v.son60.yanit,l)+(l?" model responses, ":" model yanıtı, ")+kisa(v.son60.jeton,l)+(l?" units of model text.":" jeton.");
     window.RC_ANLIK_VAR=true; yaz(m);
   }
+  function canliOku(URL){ return URL?fetch(URL,{cache:"no-store",credentials:"omit"}):Promise.resolve(null); }
   function yenile(){
     if(document.hidden||!window.fetch) return;
     fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; })
       .then(function(v){ if(gecerli(v)){ VERI=v; ALINDI=Date.now(); HATA=false; } else HATA=true; ciz(); })
       .catch(function(){ HATA=true; ciz(); });
     if(!document.querySelector('[data-canli="kosan-toplam"]'))            /* panosuz sayfa: tek tanımın sayısı aynı uçtan */
-      fetch("/robots/canli.json",{cache:"no-store",credentials:"omit"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){
+      canliOku(K.getAttribute("data-hk-canli-kaynak")).then(function(r){ return r&&r.ok?r.json():null; }).then(function(v){
         var k=v&&v.kosan, t=0; if(!k||k.tanim!==2||!k.sayim||typeof k.olcum!=="number"){ KC=null; ciz(); return; }
         for(var s in k.sayim) if(s!=="onay"&&typeof k.sayim[s]==="number") t+=k.sayim[s];
         KC={n:t,olcum:k.olcum}; ciz();
