@@ -425,6 +425,47 @@ def pb_s34():
     return 0
 
 
+# S4-1 (liste35 · SONUC S4 · dogrula:dil-her-yer:3[13] · dogrula:app-kullanici:3[2] · yasak 4 "Aktif İşler" → "Sohbetler" · kural 7)
+#   Söz (01-SOZ-TABLOSU #29, 28 Eyl 06:50, birebir): "Son Sohbet tabirini istemiyorum, onun yerine  Aktif İşler olabilir. dersler karar versin."
+#   /pb karşılaştırma kopyasında görünür
+#   "Sohbetler" 0, yerinde kullanıcının adı. P/app bunu kur_tek_app govde_yamala (1)'de ETIKET.aktif ile yapmıştı; /pb'de ETIKET yok, ad
+#   P/app'in ETIKET_SEN.aktif değerinden okunur (iki sayfa ayrışmaz). Yerler (ölçüldü, 33496cbf): ana ekran grup başlığı · çekmece
+#   "Sohbetler Tümü" · #a-sohbetler başlığı · Ara'da ekran kısayolu ve sonuç grubu · Tasarım kararları'nda kullanıcının adını türetmeyle ezen
+#   satır ('"Aktif İşler" yerine "Sohbetler"', [TÜRETİLDİ]; kural 7) → P/app'teki satır birebir. Gezin haritasındaki /pb etiketi zaten
+#   "Aktif İşler" (serit.src.js: x[1] === "a-sohbetler"). Adres (#a-sohbetler) ve kod tanımlayıcıları (useSohbetler, tur: "sohbetler")
+#   görünür metin değil, değişmez: eski bağlantılar kırılmaz. Yeni söz yok. Tekrar koşu 0; başka sayı = DURUR. Ölçüm: tek_pb_ad.mjs.
+S41_KARAR_ESKI = '  ["\\"Aktif İşler\\" yerine \\"Sohbetler\\"", "Menüde \\"İşler\\" (robot çıktıları) varken ikinci bir \\"İş\\" kelimesi karışıklık yapar.", "[TÜRETİLDİ] · D-C1 vGwANL5J \\"A confused customer does nothing.\\""],\n'
+
+
+def s41_yama(ad):
+    return (
+        ('return h`<${Sayfa} baslik="Sohbetler" sol=${geri', 'return h`<${Sayfa} baslik="' + ad + '" sol=${geri'),
+        ('<span>Sohbetler</span><span style=${{color: "var(--kirmizi-metin)"}}>Tümü</span>', '<span>' + ad + '</span><span style=${{color: "var(--kirmizi-metin)"}}>Tümü</span>'),
+        ('<span>Sohbetler</span><button style=${{color: "var(--kirmizi-metin)", minHeight: 44', '<span>' + ad + '</span><button style=${{color: "var(--kirmizi-metin)", minHeight: 44'),
+        ('["Sohbetler", "sohbet", "sohbetler"]', '["' + ad + '", "sohbet", "sohbetler"]'),
+        ('["Sohbetler", db.sohbet.filter(', '["' + ad + '", db.sohbet.filter('),
+    )
+
+
+def pb_s41():
+    app = (K / 'app/index.html').read_text()
+    m = re.findall(r'^const ETIKET_SEN = \{[^{}\n]*\baktif: "([^"]+)"', app, re.M)
+    if len(m) != 1 or m[0] != 'Aktif İşler': sys.exit(f'DURDU · S4-1 P/app ETIKET_SEN.aktif {m} (kullanıcının adı "Aktif İşler" beklenir)')
+    ad = m[0]
+    kr = [ln + '\n' for ln in app.splitlines() if ln.startswith('  ["' + ad + ' · senin adın", ')]
+    if len(kr) != 1: sys.exit(f'DURDU · S4-1 P/app karar satırı {len(kr)} (1 beklenir)')
+    p = K / 'pb/index.html'; s = p.read_text(); y = s
+    for eski, yeni in s41_yama(ad) + ((S41_KARAR_ESKI, kr[0]),):
+        if y.count(eski) == 1 and y.count(yeni) == 0: y = y.replace(eski, yeni)
+        elif not (y.count(eski) == 0 and y.count(yeni) == 1): sys.exit(f'DURDU · S4-1 /pb: eski {y.count(eski)} · yeni {y.count(yeni)} · {eski[:60]!r}')
+    # kapı: görünür etiket olarak "Sohbetler" (JSX metni ya da dize) ve ders türevi adlar 0; kod tanımlayıcısı sayılmaz
+    g = y[y.index('<div id="kok"></div>'):]
+    kalan = re.findall(r'[">]Sohbetler["<]', g) + [x for x in ('Son Sohbet', 'Şu an çalışılanlar', '"Çıktılar"', '>Çıktılar<') if x in g]
+    if kalan: sys.exit(f'DURDU · S4-1 /pb kalan: {kalan}')
+    if y != s: p.write_text(y); return 1
+    return 0
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     sv = [a[a.index('--surum') + 1], a[a.index('--surum') + 2]] if '--surum' in a else []
@@ -433,6 +474,7 @@ if __name__ == '__main__':
     print('S8-2 · /pb akış tabakası', pb_s82())
     print('S6-2 · /pb üst çubuk logosu + çekmecede Recla → /', pb_s62())
     print('S3-4 · /pb dokunma hedefleri 44 px + karşılama h1 30/40', pb_s34())
+    print('S4-1 · /pb görünür "Sohbetler" 0, yerinde "Aktif İşler"', pb_s41())
     print('prototip katmanı eklenen', katman_ekle('vaka/oncesi-sonrasi/index.html'))
     print('bant CSS tazelenen', bant_css())
     print('beyin verisi', veri_yama('prototip/beyin-katman.js', envanter_ek), '· harita', veri_yama('prototip/serit.js', harita_ek))

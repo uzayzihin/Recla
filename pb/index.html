@@ -1203,7 +1203,7 @@ function SohbetEkrani({geri}) {
     db.mesaj[id] = [{gun: "Şimdi"}, {kim: "r", metin: "Yeni bir iş açtık. Ne satıyorsun, kime satmak istiyorsun? Bir cümle yeter."}];
     q.invalidateQueries({queryKey: ["sohbet"]}); ui.push({tur: "konusma", id});
   };
-  return h`<${Sayfa} baslik="Sohbetler" sol=${geri ? h`<${GeriDugme} etiket="Geri"/>` : null} yenile=${() => q.invalidateQueries({queryKey: ["sohbet"]})} sag=${h`<button className="nav-dugme" onClick=${yeni} aria-label="Yeni iş başlat"><${Ik} ad="yaz"/></button>`}>
+  return h`<${Sayfa} baslik="Aktif İşler" sol=${geri ? h`<${GeriDugme} etiket="Geri"/>` : null} yenile=${() => q.invalidateQueries({queryKey: ["sohbet"]})} sag=${h`<button className="nav-dugme" onClick=${yeni} aria-label="Yeni iş başlat"><${Ik} ad="yaz"/></button>`}>
     <div className="icerik" style=${{gap: 12}}>
       ${isLoading ? h`<div className="iskelet"><i></i><i style=${{width: "70%"}}></i><i></i></div>` : h`<div className="liste" style=${{"--girinti": "76px"}}>
         ${data.map(k => h`<button className="satir" key=${k.id} onClick=${() => ui.push({tur: "konusma", id: k.id})}>
@@ -1398,7 +1398,7 @@ function Cekmece({acik}) {
       <button className="cm" onClick=${() => git({tur: "robotlar"})} tabIndex=${t}><${Ik} ad="robot"/><span style=${{display: "flex", flexDirection: "column", minWidth: 0}}>Robot${r && h`<small style=${{fontSize: 13, color: "var(--kirmizi-metin)", fontWeight: 600}}>${r.ad}</small>`}</span></button>
       <button className="cm" onClick=${() => git({tur: "isler"})} tabIndex=${t}><${Ik} ad="kitap"/>İşler<span className="say">${is.ciktilar.length}</span></button>
       <button className="cm" onClick=${() => { ui.cekmeceKapat(); ui.git("onay"); }} tabIndex=${t}><${Ik} ad="onay"/>Onay${onay && onay.length > 0 && h`<span className="sayac" style=${{marginLeft: "auto"}}>${onay.length}</span>`}</button>
-      <button className="cm-bas" style=${{width: "100%", minHeight: 44, alignItems: "center"}} tabIndex=${t} onClick=${() => git({tur: "sohbetler"})}><span>Sohbetler</span><span style=${{color: "var(--kirmizi-metin)"}}>Tümü</span></button>
+      <button className="cm-bas" style=${{width: "100%", minHeight: 44, alignItems: "center"}} tabIndex=${t} onClick=${() => git({tur: "sohbetler"})}><span>Aktif İşler</span><span style=${{color: "var(--kirmizi-metin)"}}>Tümü</span></button>
       ${(soh || []).map(k => h`<button key=${k.id} className="cm gecmis" onClick=${() => git({tur: "konusma", id: k.id})} tabIndex=${t}><${Ik} ad="sohbet" st=${{width: 20, height: 20, color: "var(--etiket2)"}}/><span style=${{flex: 1}}>${k.ad}</span>${k.okunmamis > 0 ? DURUM_IK.bekliyor : ""}</button>`)}
     </nav>
     <div className="cekmece-alt" style=${{borderTop: 0}}>
@@ -1456,7 +1456,7 @@ function AnaEkran() {
       <div className="baslangic"><div className="baslangic-ust">Başlangıç adımları<span>${adimlar.filter(a => a[1]).length}/3</span></div>
         <div className="xp" style=${{marginTop: 0}}><i style=${{width: (adimlar.filter(a => a[1]).length / 3 * 100) + "%"}}></i></div>
         <div className="gorevler" style=${{borderTop: 0, paddingTop: 0}}>${adimlar.map(([ad, ok, f]) => h`<button key=${ad} className=${"gorev" + (ok ? " tamam" : "")} style=${{textAlign: "left"}} disabled=${ok} aria-label=${ok ? ad + " · tamam" : ad} onClick=${() => ok ? null : f()}><span className="cember"><${Ik} ad="tik"/></span><span>${ad}</span>${!ok && h`<${Ik} ad="ok" s="ok" st=${{marginLeft: "auto", width: 14, height: 14, color: "var(--etiket3)", strokeWidth: 2.6}}/>`}</button>`)}</div></div>
-      <div className="grup"><div className="grup-bas" style=${{alignItems: "center"}}><span>Sohbetler</span><button style=${{color: "var(--kirmizi-metin)", minHeight: 44, textTransform: "none", fontSize: 15}} onClick=${() => ui.push({tur: "sohbetler"})}>Tümü</button></div>
+      <div className="grup"><div className="grup-bas" style=${{alignItems: "center"}}><span>Aktif İşler</span><button style=${{color: "var(--kirmizi-metin)", minHeight: 44, textTransform: "none", fontSize: 15}} onClick=${() => ui.push({tur: "sohbetler"})}>Tümü</button></div>
         <div className="liste" style=${{"--girinti": "66px"}}>${(soh || []).slice(0, 3).map(k => h`<button className="satir" key=${k.id} onClick=${() => ui.push({tur: "konusma", id: k.id})}>
           ${k.robot ? h`<div className="avatar robot" style=${{width: 36, height: 36}}><img src=${ui.robot} alt=""/></div>` : h`<div className="avatar" style=${{width: 36, height: 36, fontSize: 15}}>${k.ad[0]}</div>`}
           <span className="orta"><span style=${{fontWeight: 600}}>${k.ad}</span><span className="alt">${k.onizleme}</span></span>${k.okunmamis > 0 && h`<span className="okunmadi"></span>`}</button>`)}</div></div>`}
@@ -1565,7 +1565,7 @@ const KARARLAR = [
   ["İş seçici menüde Recla'nın altında", "Seçili işin robotu, onayı, müşterisi ve MONEY IN'i o işe göre değişir. Sol alttaki profil aynı listeyi açar (kullanıcı 28 Eyl 06:5x: \"sol alttan … açılan yere en üste\").", "N2 lA9VGaNT \"Workspace at the top.\" · N1 01M080C5 · kısmen"],
   ["CryptoHighway tek iş, Satoshi's Keyboard içinde proje", "Kullanıcı kararı 28 Eyl 07:4x. Satoshi's Keyboard Sistemler'de CryptoHighway'in projesi; MONEY IN yollarında \"sitesini aç\" satırı.", "kullanıcı kararı"],
   ["Seçicinin adı işletmenin adı", "\"CryptoHighway ▾\"; iş yoksa \"İşletme ekle\". \"İş\", \"Yönet\" etiket olarak kullanılmadı; Yönet listenin içinde bir satır.", "[TÜRETİLDİ] · D-B1 \"can someone understand this in 3 seconds?\""],
-  ["\"Aktif İşler\" yerine \"Sohbetler\"", "Menüde \"İşler\" (robot çıktıları) varken ikinci bir \"İş\" kelimesi karışıklık yapar.", "[TÜRETİLDİ] · D-C1 vGwANL5J \"A confused customer does nothing.\""],
+  ["Aktif İşler · senin adın", "Senin adın her ekranda. Kaynak izinden türetilen adlar yalnız karşılaştırma sayfasında ikinci seçenek; türetme senin kararını ezmez.", "kullanıcı 28 Eyl 06:50 · kural 7"],
   ["Yeni üyeye 3 adım", "Beklenti önce, sonra beceri → 3 fikir → ilk robot. Her fikirde ilk 7 gün ve MONEY IN.", "N6 gw3Zs3Zn \"three things\" · D-B4 \"It's all about setting the expectation.\" · D-B7 · D-C7"],
   ["Oyun ve Web3 için MONEY IN", "Ders yok (\"tokenomics\" 0, \"presale\" 0). En az riskli yol: ilk müşteri ve hizmet satışı. Token satışı önerilmez.", "[TÜRETİLDİ] · N6 · N7 q9vfbmEK · CLAUDE.md kural 4"],
   ["Müşteri detayında robot notu", "Recla notu + beğen/beğenme + Yeniden · Kısalt · Daha satışçı · Somutlaştır (mevcut /app reader_claud_tip).", "kullanıcı sözü 5 · app/index.html"],
@@ -1802,12 +1802,12 @@ const satiraKaydir = ad => setTimeout(() => { const e = [...document.querySelect
   const r = e.getBoundingClientRect(), kr = k.getBoundingClientRect(); k.scrollTop += r.top - kr.top - (kr.height - r.height) / 2; }, 120);
 
 // ── Prototip 4 · eksiksiz gezinme (şef iletisi 15:2x: "çoklu gezinmeli eksiksiz prototip", ölü bağlantı 0) ──
-const EKRAN_KISAYOL = [["Onay", "onay", "git:onay"], ["Cevaplar", "cevap", "git:cevap"], ["Müşteriler", "musteri", "git:musteri"], ["Sohbetler", "sohbet", "sohbetler"], ["Sistemler", "sistem", "sistemler"], ["Robot", "robot", "robotlar"], ["İşler", "kitap", "isler"], ["Kurulum listesi", "liste", "kurulum"], ["Araçlar", "arac", "araclar"], ["Ayarlar", "zil", "ayarlar"], ["Yardım", "yardim", "yardim"], ["Tasarım kararları", "kitap", "kararlar"]];
+const EKRAN_KISAYOL = [["Onay", "onay", "git:onay"], ["Cevaplar", "cevap", "git:cevap"], ["Müşteriler", "musteri", "git:musteri"], ["Aktif İşler", "sohbet", "sohbetler"], ["Sistemler", "sistem", "sistemler"], ["Robot", "robot", "robotlar"], ["İşler", "kitap", "isler"], ["Kurulum listesi", "liste", "kurulum"], ["Araçlar", "arac", "araclar"], ["Ayarlar", "zil", "ayarlar"], ["Yardım", "yardim", "yardim"], ["Tasarım kararları", "kitap", "kararlar"]];
 function AramaSayfa() {
   const ui = useUI(); const [q, setQ] = useState(""); const k = katla(q.trim());
   const git = hedef => hedef.startsWith("git:") ? ui.git(hedef.slice(4)) : ui.push({tur: hedef});
   const gruplar = !k ? [] : [
-    ["Sohbetler", db.sohbet.filter(x => katla(x.ad + " " + x.onizleme).includes(k)).map(x => [x.ad, x.onizleme, "sohbet", () => ui.push({tur: "konusma", id: x.id})])],
+    ["Aktif İşler", db.sohbet.filter(x => katla(x.ad + " " + x.onizleme).includes(k)).map(x => [x.ad, x.onizleme, "sohbet", () => ui.push({tur: "konusma", id: x.id})])],
     ["Müşteriler", db.musteri.filter(x => katla(x.ad + " " + x.tur).includes(k)).map(x => [x.ad, x.tur, "musteri", () => ui.push({tur: "musteri", id: x.id})])],
     ["Sistemler", ui.is.sistemler.filter(x => katla(x.ad + " " + x.ozet).includes(k)).map(x => [x.ad, x.ozet, "sistem", () => { ui.sistemSec(x.id); ui.push({tur: "sistemler"}); }])],
     ["Ekranlar", EKRAN_KISAYOL.filter(x => katla(x[0]).includes(k)).map(([ad, ik, hedef]) => [ad, "Ekran", ik, () => git(hedef)])]
