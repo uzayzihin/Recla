@@ -234,7 +234,7 @@ ROL = tuple(ROL_AD)
 UST_AD = {"reader": ("Recla", "Recla'nın", "Recla"), "belirsiz": ("üstü belirsiz", "üstü belirsiz", "parent unknown")}
 UST = tuple(UST_AD) + ROL                           # ust alanı: açan robotun rolü; "reader" = şefin kendisi
 TUS = ("sef_fisi", "is_akisi")                      # K3 "tuş" = tetik türü: şefin fişiyle açılan ajan · iş akışının ajanı
-TUS_AD = {"sef_fisi": ("şef fişi", "chief's brief"), "is_akisi": ("iş akışı", "workflow")}
+TUS_AD = {"sef_fisi": ("lider robot fişi", "lead robot's brief"), "is_akisi": ("iş akışı", "workflow")}
 ADIM_TUR = ("komut", "okuma", "yazma", "arama", "alt_ajan", "tarayici", "rapor", "diger")
 ADIM_AD = {"komut": ("komut", "command"), "okuma": ("okuma", "read"), "yazma": ("yazma", "write"), "arama": ("arama", "search"),
            "alt_ajan": ("alt ajan", "sub-agent"), "tarayici": ("tarayıcı", "browser"), "rapor": ("rapor", "report"),

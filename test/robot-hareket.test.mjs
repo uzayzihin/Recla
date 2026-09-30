@@ -368,9 +368,14 @@ test('4 · /robots bölümü: anlık dosyanın sayıları · 10 + 20 satır · "
   const gec = ['kaldi', 'sapti', 'hata', 'eksik', 'yarim'].reduce((t, x) => t + (sy.sonuc[x] || 0), 0);
   assert.deepEqual([say('s24'), say('g7'), say('gecmeyen7'), say('birlesme7'), say('sinama24'), say('sinama7')],
     [sy.s24, sy.g7, gec, sy.tur.birlesme || 0, sy.sinama24, sy.sinama7]);
-  // D1 başlığı (kullanıcı 24 Eyl 20:3x): "Recla 7/24 çalışıyor · son 24 saatte N hareket", N = gerçek iş
+  // D1 başlığı (kullanıcı 24 Eyl 20:3x "Recla 7/24 çalışıyor") + 29 Eyl 20:4x: "son 24 saatte 81 hareket yaziyor yanlis ... Tamamlanmis canli
+  // isler birer hareket çeşidi evet ama tek hareket çeşidi değil": 24 saatin hareketi BİRİM BİRİM (jeton · araç çağrısı · model yanıtı ·
+  // tamamlanan iş kaydı); iş kaydı sayısı gerçek iş (D1), tek başına "hareket" diye yazılmaz.
   const duz = b.replace(/<[^>]+>/g, '');
-  assert.ok(duz.includes(`Recla 7/24 çalışıyor · son 24 saatte ${sy.s24} hareket`), 'başlık yok ya da sayı gerçek iş değil');
+  assert.ok(duz.includes('Recla 7/24 çalışıyor · son 24 saatte '), 'başlık yok');
+  assert.ok(duz.includes(`${sy.s24} tamamlanan iş kaydı`), 'iş kaydı sayısı gerçek iş değil');
+  assert.ok(!duz.includes(`son 24 saatte ${sy.s24} hareket`), 'eski tek birimli başlık döndü (kullanıcı 29 Eyl 20:4x)');
+  assert.match(duz, /son 24 saatte (?:[\d,]+ (?:milyar|milyon)|[\d.]+|████) jeton işlendi · (?:[\d.]+|████) araç çağrısı · (?:[\d.]+|████) model yanıtı · /);
   const liste = b.split('data-hk-liste>')[1].split('</ol>')[0];
   const devam = b.split('data-hk-devam>')[1].split('</ol>')[0];
   const robotsSon = ANLIK.son.filter((r) => r.kaynak !== 'konusma');     // H1: /robots bölümünde konuşma satırı yok
