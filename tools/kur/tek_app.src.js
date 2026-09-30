@@ -353,6 +353,8 @@ const YONERGE = {
 // robot kartı › Kurallar (canlı rcKurallariGoster app/index.html:5586-5631): motor_kurallari satırları, motor eşlemesi canlıdaki gibi.
 // Prototip veritabanına bağlı değil: satırlar /prototip/motor-kurallari.json'dan okunur ({kaynak, satirlar:[{engine, section, heading, ozet, tur}]}).
 // Dosya yoksa canlının hata dalı basılır ("Kurallar okunamadı."); uydurma kural yazılmaz (eski prototipteki üç örnek satır kalktı).
+// deneme 4: dosya tools/kur/kur_motor_kurallari.py ile canlının kendi çağrısından (motor_kurallari(), anon GET, salt okuma) basılır; kaynak etiketi
+//   "canlı veritabanından kopya · <an>". Satırda < > canlıdaki gibi silinir (rcKuralSatiri :5596-5603).
 const MOTOR_ESLEME = {marketing: ["marketing"], business: ["business"], automation: ["offer", "list", "outreach", "call", "legal", "frame", "prototype", "swarm", "meta", "delivery", "measure"]};
 async function motorKurallari(anahtar) {
   try {
@@ -369,7 +371,7 @@ function KuralPanel({s}) {
   if (!k.length) return h`<div className="kr-bos">Bu motorda aktif kapı yok.<br/>Motor yüklenmemiş olabilir; uydurma kural gösterilmez.</div>`;
   const kapi = k.filter(x => x.tur === "kapı").length;
   return h`<div className="kr"><div className="kr-ust"><span>${kapi ? kapi + " kapı: geçilmeden ilerlenmez" : k.length + " bölüm: bu motorda kapı yok, sıra var"}</span><span className="kr-kay">${s.kaynak || "anlık dosya"}</span></div>
-    <ul className="kr-liste">${k.map((x, i) => h`<li key=${i}><span className=${"kr-tik" + (x.tur === "kapı" ? " kapi" : "")} aria-hidden="true">${x.tur === "kapı" ? "⛔" : "§"}</span><span className="kr-mt"><b>${x.heading || x.section || ""}</b><span>${x.ozet || ""}</span></span></li>`)}</ul></div>`;
+    <ul className="kr-liste">${k.map((x, i) => h`<li key=${i}><span className=${"kr-tik" + (x.tur === "kapı" ? " kapi" : "")} aria-hidden="true">${x.tur === "kapı" ? "⛔" : "§"}</span><span className="kr-mt"><b>${(x.heading || x.section || "").replace(/[<>]/g, "")}</b><span>${(x.ozet || "").replace(/[<>]/g, "")}</span></span></li>`)}</ul></div>`;
 }
 //@@ ESIT_GB
 // mesaj geri bildirimi (canlı /app remix çubuğu app/index.html:15253-15335 · S14-2): Kopyala (panoya, "Kopyalandı") · beğen/beğenme bir kez
@@ -459,25 +461,29 @@ function SunuDene({doldur}) {
 //     sayı değilse "Sayı değil.", değilse 0-100'e kırpılıp kaydedilir ve "Skor: N" bildirimi çıkar.
 // (b) Harita (:6948 · :7033): Google Haritalar araması, sorgu = ad + ilçe (canlının kuralı); yeni sekmede açılır.
 // (c) "Recla ilk mesajı atsın (onayla & gönder akışı)" (:7085 · :7358-7370): istem birebir, sohbete gider. Canlıda yalnız giden mesaj kaydı yokken çıkar;
-//     P'de giden mesaj kaydı hiç yok (elle mesaj kaydı P'de yok), bu yüzden her zaman görünür.
+//     deneme 4: P'de de öyle (giden = Onay'daki ya da onaylanan taslak + elle eklenen giden mesaj, leadMesaj). Gelen mesaj varken "Recla cevap önersin"
+//     (canlı :7080-7082 · :7297-7310, istem birebir).
 // (d) "Bu lead'i sil" (:7087 · :7251-7263): onay sorusu birebir; evet → kayıttan çıkar, "<ad> silindi." bildirimi, müşteri listesine döner. Hayır → hiçbir şey.
 // (e) Not (:7102-7106 · :7374-7411): yer tutucu birebir; yazınca "● Kaydetmek için bekleniyor…", 2,5 sn sessizlikte ya da odaktan çıkınca sessiz kaydeder;
 //     "Notu kaydet" → "Kaydediliyor…" → "✓ Kaydedildi" + "Not kaydedildi." (2 sn sonra düğme eski adına döner). Kayıt işin kaydında (db.musteri, sayfa belleği).
 //     Kaydetme P'nin öteki kayıt işleri gibi kısa bekler (api: bekle): canlıda kayıt sürerken düğme kapalıdır.
 const skorOku = v => { const n = parseInt(String(v).replace(/[^\d]/g, ""), 10); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null; };
 const haritaAdres = m => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((m.ad || "") + (m.ilce ? " " + m.ilce : ""))}`;
-function LeadEylem({m}) {
+function LeadEylem({m, msj}) {
   const ui = useUI(), q = useQueryClient();
-  const ad = String(m.ad || "").replace(/"/g, "'");
+  const ad = String(m.ad || "").replace(/"/g, "'"), l = msj || [];
   const ilk = () => { haptik(6); ui.yeniSohbet(`"${ad}" lead'ine ilk açılış mesajını hazırla, onay kuyruğuna bırak.`); };
+  const oner = () => { haptik(6); ui.yeniSohbet(`"${ad}" lead'inin son cevabına Recla bir yanıt taslığı çıkarsın, onaya bıraksın.`); };
   const sil = () => {
     const n = m.ad || "bu lead";
     if (!window.confirm(`"${n}" silinsin mi? Mesajlaşma geçmişi de kalkar, geri alınamaz.`)) return;
     haptik(12); db.musteri = (db.musteri || []).filter(y => y.id !== m.id); ui.pop();
+    db.onay = (db.onay || []).filter(o => !taslakAit(o, m)); q.invalidateQueries({queryKey: ["onay"]});  // deneme 4: canlı önce müşterinin mesajlarını siler (:7255)
     setTimeout(() => q.setQueryData(["musteri"], o => (o || []).filter(y => y.id !== m.id)), 360); ui.bildir(`${n} silindi.`, {yesil: true});
   };
   return h`<div className="lead-eylem">
-    <button className="dg sade tam" onClick=${ilk}><${Ik} ad="yaz"/><span>Recla ilk mesajı atsın (onayla & gönder akışı)</span></button>
+    ${l.some(x => x.yon === "in") && h`<button className="dg sade tam lead-oner" onClick=${oner}><${Ik} ad="cevap"/><span>Recla cevap önersin</span></button>`}
+    ${!l.some(x => x.yon === "out") && h`<button className="dg sade tam" onClick=${ilk}><${Ik} ad="yaz"/><span>Recla ilk mesajı atsın (onayla & gönder akışı)</span></button>`}
     <button className="dg sade tam lead-sil" onClick=${sil}><${Ik} ad="sil"/><span>Bu lead'i sil</span></button></div>`;
 }
 function LeadNot({m, kaydet}) {
@@ -497,4 +503,139 @@ function LeadNot({m, kaydet}) {
   return h`<div className="grup lead-not"><div className="grup-bas"><span>Not</span></div>
     <textarea className="lead-not-yaz" rows="3" value=${v} onInput=${yaz} onBlur=${cik} placeholder="Bu lead için not: kim kimdir, ne dedi, ne zaman aranacak…" aria-label="Not"></textarea>
     <button className="dg sade tam" disabled=${mesgul} onClick=${() => kayit(false)}>${et}</button></div>`;
+}
+//@@ ESIT4
+// ── S14-2 deneme 4 (şef 99c107ce · 30 Eyl · tur 1/2) · kurtarma doğrulayıcılarının bulguları (dogrula:S14-2:k:1 · k:2) ──
+// Canlı = origin/main app/index.html (sha256 293a927e = https://recla.app/app). Ölçüm: tools/kur/tek_app_esit.mjs (E1M · E4 · E3.kural · E0 envanter).
+// (a) müşterisi olan kullanıcıda karşılama (canlı :12324-12380 · :12533-12735, sıra canlıdaki gibi): Gmail kapısı (müşteri var + Gmail bağlı değil;
+//     test bandından sonra, Başlangıç adımlarından önce) · "Son 24 saatte Recla" satırı (+ "N onay bekliyor →" Onay'ı açar) · Son 7 gün · 4 aşamalı huni
+//     (≥ 3 müşteri) · en sıcak 3 müşteri (cevap geldi · görüşüyor · randevu, skora göre) ya da boş durum ("İlk batch'i hazırla" / "Takip mesajı yazdır",
+//     istemler birebir; sıcak müşteri satırı canlıdaki gibi Müşteriler listesini açar, :12967-12973). Sayılar P'nin kaydından: müşteri · Onay taslakları (paket = bir onay) · elle eklenen mesajlar. P kaydı bu oturumda doğar (zamanı
+//     olmayan kayıt bugünün). P'de gönderim yok (test modu, hesap/kanal yok): "mesaj gönderildi" sayısı 0 kalır.
+//     "Gmail ile bağla": canlıda Google izin akışı; prototipte hesap/izin yok → Araçlar (E1.5 ile aynı).
+// (b) müşteri detayında Mesajlaşma = o müşterinin mesajları (canlı renderLeadDetail :6978-7010): Onay'daki taslak "→ Recla · kanal · saat" satırı,
+//     onaylanan taslak, elle eklenen mesajlar (gelen "← müşteri"); gün başlığı ve boş durum metni canlıdaki gibi.
+// (c) "Mesaj ekle (elle)" (canlı :7108-7120 · :7412-7465): yön · kanal (bağlı kanal yok → yalnız "Otomatik") · metin · Kaydet; boşsa "Boş mesaj kaydedilmez.";
+//     gelen → durum cevap geldi, giden + yeni → ulaşıldı; kayıttan sonra yön "Müşteri cevap verdi"ye döner (canlı detayı yeniden kurar).
+// (d) Recla notu = canlı "Recla'nın tavsiyesi" (lead.reader_claud_tip, :7027): "Aktar" canlının istemiyle sohbete gönderir (:7214-7226), yenile düğmesi
+//     "Recla düşünüyor…" sonra notu yeniden okur (canlı sunucuda yapay zekâya yeniden yazdırır; P'de yapay zekâ yok, not kayıttan).
+// (e) × (canlı data-close): detayı kapatır, ana ekran açılır.
+// (f) mesaj satırında ⧉ kopyala · ↩ Yanıtla · kapanış işareti (canlı :6993-6996): canlı detayda bu üç düğmenin dinleyicisi yok (dinleyiciler yalnız
+//     Onay kuyruğunda, :8491-8532; ölçüldü: dokunuş sonuçsuz). P canlının kuyruk dinleyicisindeki işi yapar; ölü düğme P'ye kopyalanmadı.
+//     Kazanıldı'ya geçince son giden mesaj kapanış olur (canlı :7152-7157 won_from_message_id), satırında "Kapanış" yazar.
+const GUN_MS = 864e5;
+const sonGun = (t, n = 1) => t == null || Date.now() - t < n * GUN_MS;
+const saatYaz = t => new Date(t || Date.now()).toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
+const gunYaz = t => { const d = new Date(t || Date.now()); d.setHours(0, 0, 0, 0); const b = new Date(); b.setHours(0, 0, 0, 0); const f = Math.round((b - d) / GUN_MS);
+  return f === 0 ? "Bugün" : f === 1 ? "Dün" : f < 7 ? `${f} gün önce` : d.toLocaleDateString("tr-TR", {day: "2-digit", month: "long"}); };
+const taslakAit = (o, m) => o.musteri ? o.musteri === m.id : o.kime === m.ad;
+function leadMesaj(m) {
+  const bekleyen = (db.onay || []).filter(o => taslakAit(o, m)).map(o => ({id: o.id, yon: "out", metin: o.metin, zaman: o.olusma, durum: "drafted"}));
+  const onaylanan = Object.values(db.gecmis || {}).filter(g => g.tur === "onay" && taslakAit(g.o, m)).map(g => ({id: g.o.id, yon: "out", metin: g.o.metin, zaman: g.o.olusma, durum: "approved"}));
+  return [...bekleyen, ...onaylanan, ...(m.mesajlar || [])].sort((a, b) => (a.zaman || 0) - (b.zaman || 0));
+}
+const P_DURUM = m => m.durum || ilkDurum(m);
+const SICAK_DURUM = ["cevap", "gorusuyor", "randevu"];
+function KarsilaMailKapi() {
+  const ui = useUI(); const {data: mus} = useMusteriler();
+  if (aracBagli("Gmail") || !(mus || []).length) return null;
+  return h`<div className="kd-kapi" role="note"><b><${Ik} ad="posta"/>Lead'lerin hazır, göndermek için Gmail'i bağla</b>
+    <span>Aramayı ve yazmayı Gmail olmadan yaptım. Sıra <b>göndermeye</b> geldi; onun için Gmail izni gerekiyor. Giden her mesajı yine <b>sen onaylarsın</b> ve mailler <b>senin Sent klasöründe</b> durur.</span>
+    <button className="dg birincil kd-kapi-dg" onClick=${() => { haptik(6); ui.acSayfa({tur: "araclar"}); }}>Gmail ile bağla (5 saniye)</button></div>`;
+}
+function KarsilaOzet() {
+  const ui = useUI(); const {data: mus} = useMusteriler(); const {data: onay} = useOnaylar();
+  const m = mus || [], o = onay || [], msj = m.flatMap(leadMesaj), yolla = t => { haptik(6); ui.yeniSohbet(t); };
+  const bits = [], yeni = m.filter(x => sonGun(x.olusma)).length, taslak = o.filter(x => sonGun(x.olusma)).length, gelen = msj.filter(x => x.yon === "in" && sonGun(x.zaman)).length;
+  if (yeni) bits.push(h`<b>${yeni}</b> yeni lead bulundu`); if (taslak) bits.push(h`<b>${taslak}</b> taslak hazırlandı`); if (gelen) bits.push(h`<b>${gelen}</b> cevap geldi`);
+  const paket = new Set(o.map(x => x.paket || "p0")).size;
+  const o7 = msj.filter(x => x.yon === "out" && sonGun(x.zaman, 7)).length, i7 = msj.filter(x => x.yon === "in" && sonGun(x.zaman, 7)).length, w7 = m.filter(x => P_DURUM(x) === "kazanildi" && sonGun(x.olusma, 7)).length;
+  const hafta = []; if (o7) hafta.push(h`<b>${o7}</b> gönderim`); if (i7) hafta.push(h`<b>${i7}</b> cevap`); if (w7) hafta.push(h`<b>${w7}</b> kazanılan`);
+  const say = k => m.filter(x => k.includes(P_DURUM(x))).length, top = m.length, yuz = n => top ? Math.max(2, Math.round(n / top * 100)) : 0;
+  const ulasildi = say(["ulasildi", "cevap", "gorusuyor", "randevu", "kazanildi", "kayip"]), cevap = say(["cevap", "gorusuyor", "randevu", "kazanildi"]), kazan = say(["kazanildi"]);
+  const sicak = m.filter(x => SICAK_DURUM.includes(P_DURUM(x))).sort((a, b) => (b.skor || 0) - (a.skor || 0)).slice(0, 3);
+  const bekleyenLead = say(["ulasildi", "kuyruk"]), cevapli = say(SICAK_DURUM);
+  const kat = (...x) => x.reduce((a, b, i) => i ? [...a, " · ", b] : [b], []);
+  return h`<${React.Fragment}>
+    ${bits.length > 0 && h`<div className="kd-24"><${Ik} ad="hiz"/><span>Son 24 saatte Recla: ${kat(...bits)}${paket > 0 && o.length > 0 && h`<span> · <button className="kd-bekleyen" onClick=${() => { haptik(4); ui.git("onay"); }}>${paket} onay bekliyor →</button></span>`}</span></div>`}
+    ${hafta.length > 0 && h`<div className="kd-hafta">Son 7 gün · ${kat(...hafta)}</div>`}
+    ${top >= 3 && h`<div className="kd-huni" aria-label="Huni">${[["ara", "Bulundu", top], ["posta", "Ulaşıldı", ulasildi], ["sohbet", "Cevap", cevap], ["hedef", "Kazanıldı", kazan]].map(([ik, ad, n], i) => h`<div className="kd-huni-sat" key=${ad}><span className="kd-huni-ad"><${Ik} ad=${ik}/>${ad}</span><span className="kd-huni-bar"><i className=${i === 3 ? "kazan" : ""} style=${{width: (i ? yuz(n) : 100) + "%"}}></i></span><span className="kd-huni-n">${n}</span></div>`)}</div>`}
+    ${sicak.length > 0 ? h`<div className="kd-grup-bas">En sıcak ${sicak.length} lead</div><div className="kd-sicak">${sicak.map(x => { const t = x.not ? (x.not.length > 80 ? x.not.slice(0, 77) + "…" : x.not) : "";
+        return h`<button className="kd-sicak-satir" key=${x.id} onClick=${() => { haptik(4); ui.musteriListe(); }}><span className="kd-sicak-ad">${x.ad || "-"}</span><span className="kd-sicak-alt">${LEAD_ETIKET[P_DURUM(x)]} · ${x.ilce || "-"}</span><span className="kd-sicak-skor">${x.skor != null ? x.skor : 0}</span>${t && h`<span className="kd-sicak-not">${t}</span>`}</button>`; })}</div>`
+      : top >= 3 && cevapli === 0 && bekleyenLead > 0 ? h`<div className="kd-bos">Cevap bekleyen ${bekleyenLead} lead var, henüz sıcak fırsat yok. <button className="kd-takip" onClick=${() => yolla("Ulaşılmış ama cevap gelmemiş lead'ler için kısa takip mesajları yaz. Her birine BİREYSEL açı (önceki mesajda eksik kalan fiyat/özellik/garanti, ya da yeni bir sebep). Onay kuyruğuna bırak.")}>Takip mesajı yazdır →</button></div>`
+      : top >= 3 && bekleyenLead === 0 ? h`<div className="kd-bos">Hiç lead'e ulaşılmamış. <button className="kd-batch" onClick=${() => yolla("En sıcak 10 lead'i bul (skor + iletişim bilgisi + segment uyumu) ve her birine ilk açılış mesajı taslığı çıkar. Onay kuyruğuna bırak.")}>İlk batch'i hazırla →</button></div>` : null}
+  <//>`;
+}
+function LeadThread({m, dur, kaydet, msj}) {
+  const ui = useUI(); let gun = "";
+  const ad = String(m.ad || "lead").replace(/"/g, "'");
+  const kopya = async x => { try { await navigator.clipboard.writeText(String(x.metin || "").trim()); ui.bildir("Mesaj panoya kopyalandı", {yesil: true}); } catch (e) { ui.bildir("Kopyalanamadı"); } };
+  const yanitla = x => { haptik(6); ui.yeniSohbet(`"${ad}" (id ${m.id}) lead'inin şu inbound mesajına yanıt taslığı çıkar: "${String(x.metin || "").slice(0, 280)}". Bu cevaba uygun, satışa götüren, açık soru ile biten kısa bir mail/mesaj. Onay kuyruğuna bırak.`); };
+  const kapanis = x => { kaydet({kapanis: x.id}); ui.bildir("Bu mesaj kapanış olarak işaretlendi", {yesil: true}); };
+  if (!msj.length) return h`<div className="bos" style=${{padding: "14px 16px"}}><b>Henüz mesajlaşma yok</b><span>${m.eposta ? "Aşağıdan direkt yaz, ya da 'Recla ilk mesajı atsın' tuşu ile onay kuyruğu üzerinden hazırlat." : "Lead'in email/telefonu yok. Manuel iletişim için bilgiyi gir veya 'Recla ilk mesajı atsın'."}</span></div>`;
+  return h`<div className="ld-thread">${msj.map(x => { const g = gunYaz(x.zaman), bas = g !== gun ? h`<div className="ld-gun">${g}</div>` : null; gun = g; const kap = !!m.kapanis && x.id === m.kapanis;
+    return h`<${React.Fragment} key=${x.id}>${bas}<div className=${"ld-msg " + (x.yon === "in" ? "gelen" : "giden") + (kap ? " kapanis" : "")}>
+      <div className="ld-msg-ust"><span>${x.yon === "in" ? "← müşteri" : "→ Recla"} · ${x.kanal || "kanal"} · ${saatYaz(x.zaman)}${x.yon === "out" && x.durum === "sent" ? h` · <b className="ld-durum"><${Ik} ad="tik"/>gönderildi</b>` : null}${kap ? h` · <b className="ld-kapanis">Kapanış</b>` : null}</span>
+        <span className="ld-msg-eylem">${x.yon === "in" ? h`<button className="ld-yanitla" title="Recla bu mesaja yanıt önersin" onClick=${() => yanitla(x)}>↩ Yanıtla</button>` : null}${x.yon === "out" && dur === "kazanildi" && !kap ? h`<button className="ld-kupa" title="Bu mesaj kapanıştı işaretle" aria-label="Bu mesaj kapanıştı işaretle" onClick=${() => kapanis(x)}><${Ik} ad="hedef"/></button>` : null}<button className="ld-kopya" title="İçeriği kopyala" aria-label="İçeriği kopyala" onClick=${() => kopya(x)}><${Ik} ad="kopya"/></button></span></div>
+      <div className="ld-msg-govde">${x.metin}</div></div><//>`; })}</div>`;
+}
+function LeadMesajEkle({m, dur, kaydet}) {
+  const [yon, setYon] = useState("in"), [v, setV] = useState(""), [hata, setHata] = useState(null);
+  const yer = yon === "in" ? "Müşteri ne yazdı? (Email/WA/IG'den kopyalayabilirsiniz)" : "Ben ne yazdım? (Kendi attığım mesajı log'lamak için)";
+  const kaydetM = () => {
+    setHata(null); const t = v.trim(); if (!t) { setHata("Boş mesaj kaydedilmez."); return; }
+    const x = {id: "e" + Date.now(), yon, kanal: null, metin: t, zaman: Date.now(), durum: yon === "in" ? "delivered" : "sent"};
+    const alan = {mesajlar: [...(m.mesajlar || []), x]};
+    if (yon === "in") Object.assign(alan, {durum: "cevap", asama: DURUM_ASAMA.cevap}); else if (dur === "yeni") Object.assign(alan, {durum: "ulasildi", asama: DURUM_ASAMA.ulasildi});
+    haptik(6); kaydet(alan); setV(""); setYon("in");
+  };
+  return h`<div className="grup lead-mesaj-ekle"><div className="grup-bas"><span>Mesaj ekle (elle)</span></div>
+    <div className="lead-yon" role="group" aria-label="Yön">${[["in", "← Müşteri cevap verdi"], ["out", "→ Ben mesaj attım"]].map(([k, a]) => h`<button key=${k} data-yon=${k} aria-pressed=${yon === k} className=${yon === k ? "secik" : ""} onClick=${() => setYon(k)}>${a}</button>`)}</div>
+    <select className="lead-kanal" aria-label="Kanal"><option value="">Kanal: Otomatik (son kullanılan)</option></select>
+    <textarea className="lead-mesaj-yaz" rows="3" value=${v} onInput=${e => setV(e.target.value)} placeholder=${yer} aria-label="Eklenecek mesaj"></textarea>
+    <button className="dg sade tam lead-mesaj-kaydet" onClick=${kaydetM}>Kaydet</button>
+    ${hata && h`<div className="lead-hata" role="alert">${hata}</div>`}</div>`;
+}
+// Recla notu (canlı tavsiye yuvası :7027 · Aktar :7214-7226 · yenile :7174-7212): not = müşterinin kayıttaki tavsiyesi; P4 geri bildirim çubuğu yerinde kalır
+function MusteriNot({m}) {
+  const ui = useUI(); const [not, setNot] = useState(m.not || "Bu müşteri için henüz not yok. Sohbette sorarsan yazarım."); const [yz, setYz] = useState(false), [dus, setDus] = useState(false);
+  const yeni = async mod => { haptik(6); setYz(true); await bekle(750); setNot(t => DONUSUM[mod](t)); setYz(false); };
+  const ad = String(m.ad || "lead").replace(/"/g, "'");
+  const aktar = () => { const t = String(not || "").trim(); if (!t) return; haptik(6); ui.yeniSohbet(`"${ad}" (id ${m.id}) için Recla tavsiyesi: "${t}". Bu tavsiyeyi uygula: gerekli tool çağrısını yap (mesaj draft, lead update, vs). Kullanıcıya sonucu bildir.`); };
+  const yenile = async () => { if (dus) return; haptik(4); setDus(true); await bekle(700); setNot(m.not || not); setDus(false); };
+  return h`<section className="rc-not" aria-live="polite">
+    <div className="rc-not-bas"><img src=${ui.robot} alt=""/><b>Recla notu</b>${yz && h`<span className="zaman">Yazıyor…</span>`}</div>
+    <p className=${yz || dus ? "yaziyor" : ""}>${dus ? "Recla düşünüyor…" : not}</p>
+    ${m.not && !dus && h`<div className="rc-not-eylem"><button className="dg sade rc-not-aktar" title="Recla chat'e aktar" onClick=${aktar}><${Ik} ad="yukari"/>Aktar</button><button className="nav-dugme rc-not-yenile" title="Yenile" aria-label="Yenile" onClick=${yenile}><${Ik} ad="yenile"/></button></div>`}
+    <${GeriBildirim} metin=${not} onYeni=${yeni}/>
+  </section>`;
+}
+// (g) deneme 4b · envanter kapısının müşterili hâllerde bulduğu üç canlı öğe (E0.E1.Y · E0.E1.sicak; ölçüm E1M.Y.toplu · E1M.sicak.zil · E1M.Y.zil):
+//     · "Onayla & gönder (N)" (canlı #rc-approve :13378-13473): onay bekleyen paket varken; canlıda yazma kutusunun üstünde yüzer (yazının üstüne biner), P'de karşılama cümlesinin altında, akışta (korunan cümleyi örtmesin); soru "N batch onaylansın ve
+//       kanal üstünden gönderilsin mi?" (birebir), evet → bekleyenlerin hepsi onaylanır. Canlı sunucuda kanala gönderir (approve-batch); P'de kanal yok,
+//       test modu açıkken "test modunda gitmedi" (tek taslak onayıyla aynı söz, useIsle). N canlıdaki gibi paket sayısı.
+//     · üst çubuk zili (canlı #rcBellIcon :10674-10713): durumu "cevap geldi" olan müşteri sayısı; dokununca Müşteriler "cevap geldi" süzgeciyle açılır
+//       (canlı showCustomersSheet({initialStatusFilter: "replied"})). Süzgeç P listesinde bölümlünün dördüncü seçeneği, yalnız böyle müşteri varken.
+//     · "N mesaj paketi onayını bekliyor ›" bandı (canlı #rc-bell) P'ye taşınmadı: aynı iş alt sekme çubuğundaki Onay (rozetli, S4 "Onay"); gerekçe ölçüm aracında.
+const MUSTERI_SUZ = {k: null};  // zil → Müşteriler: bir kez uygulanacak süzgeç (MusteriEkrani okur ve siler)
+function KarsilaZil() {
+  const ui = useUI(); const {data: mus} = useMusteriler();
+  const n = (mus || []).filter(x => P_DURUM(x) === "cevap").length;
+  if (!n) return null;
+  return h`<button className="nav-dugme kd-zil" aria-label="Cevap bekleyen lead'ler" onClick=${() => { haptik(10); MUSTERI_SUZ.k = "cevap"; ui.musteriListe(); }}><${Ik} ad="zil"/><span className="kd-zil-n">${n > 99 ? "99+" : n}</span></button>`;
+}
+function KarsilaToplu() {
+  const ui = useUI(), q = useQueryClient(); const {data: onay} = useOnaylar(); const [is, setIs] = useState(false);
+  const o = onay || [], paket = new Set(o.map(x => x.paket || "p0")).size;
+  if (!o.length && !is) return null;
+  const hepsi = async () => {
+    if (is) return;
+    if (!window.confirm(`${paket} batch onaylansın ve kanal üstünden gönderilsin mi?`)) return;
+    haptik(14); setIs(true); const n = o.length;
+    for (const x of o) await api.isle({id: x.id, tur: "onay"});
+    await Promise.all([q.invalidateQueries({queryKey: ["onay"]}), q.invalidateQueries({queryKey: ["gun"]}), q.invalidateQueries({queryKey: ["kurulum"]})]);
+    setIs(false); await bekle(120);  // günlük hedef bildirimi (BugunKart) önce; onay sonucu en son ve ekranda kalan
+    ui.bildir(ui.ayar.test ? `${n} taslak onaylandı · test modunda gitmedi` : `${n} mesaj kanala gitti`, {yesil: true});
+  };
+  return h`<button className="dg birincil kd-toplu" disabled=${is} onClick=${hepsi}>${is ? `Gönderiliyor (${paket})…` : `Onayla & gönder (${paket})`}</button>`;
 }

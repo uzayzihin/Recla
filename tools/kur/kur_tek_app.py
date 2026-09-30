@@ -33,7 +33,7 @@ def parcalar():
     d = {}
     for m in re.finditer(r'^//@@ (\w+)\n(.*?)(?=^//@@ |\Z)', t, re.S | re.M):
         d[m.group(1)] = m.group(2)
-    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2', 'ESIT3'}, sorted(d)
+    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2', 'ESIT3', 'ESIT4'}, sorted(d)
     return d
 
 
@@ -336,6 +336,7 @@ def esit_yamala(y, P):
         '${d === "kazanildi" && satis ? h`<span className="satis-satir">Satış: <b>${satis.toLocaleString("tr-TR")} TL</b> <button className="satis-duzenle" onClick=${tutarDuzenle}>düzenle</button></span>` : null}</div>')
     esit2_yamala(y)
     esit3_yamala(y)
+    esit4_yamala(y, P)
 
 
 # ── S14-2 deneme 2 (şef 99c107ce · 30 Eyl) · doğrulayıcının bulduğu ölçülmemiş ve gerekçesiz canlı işlevler ──
@@ -407,6 +408,54 @@ def esit3_yamala(y):
     y.r('function MusteriCanli({m, dur, setDur, setSatis}) {', 'function MusteriCanli({m, dur, setDur, setSatis, kaydet}) {')
     y.r('<${Ik} ad="mesaj"/>Mesajlaşmayı aç</button></div>\n  <//>`;',
         '<${Ik} ad="mesaj"/>Mesajlaşmayı aç</button>\n      <${LeadEylem} m=${m}/></div>\n    <${LeadNot} key=${m.id} m=${m} kaydet=${kaydet}/>\n  <//>`;')
+
+
+# ── S14-2 deneme 4 (şef 99c107ce · 30 Eyl · tur 1/2) · kurtarma doğrulayıcılarının bulguları (dogrula:S14-2:k:1 · k:2) ──
+# Kaynak: canlı origin/main app/index.html (sha256 293a927e = https://recla.app/app). Parçalar tek_app.src.js ESIT4'te (gerekçeleri orada).
+# (1) karşılama, müşterisi olan kullanıcıda: Gmail kapısı Başlangıç adımlarından önce; son 24 saat · son 7 gün · huni · sıcak müşteriler / boş durum Durum'dan sonra.
+# (2) Onay taslağı müşteriye bağlı (musteri · paket · oluşma zamanı); aramadan eklenen adaylar da oluşma zamanıyla.
+# (3) müşteri detayı: Mesajlaşma = müşterinin mesajları (LeadThread) · ilk mesaj / cevap önersin mesajlara göre · Mesaj ekle (elle) · kazanıldı → kapanış · × ana ekran.
+# (4) Recla notu: Aktar + yenile (canlı tavsiye yuvası); eski MusteriNot çıkar, ESIT4'teki gelir.
+def esit4_yamala(y, P):
+    y.dilim('function MusteriNot({m}) {', '\n// ── karşılama: ortak kabuk', '')
+    y.r('function LeadNot({m, kaydet}) {', P['ESIT4'] + 'function LeadNot({m, kaydet}) {')
+    # (2) veri
+    y.r('sicak: i === 0, sonraki: "İlk mesaj taslağı Onay\'da", sohbet: "k1", not, kanal, yeni: true}));',
+        'sicak: i === 0, sonraki: "İlk mesaj taslağı Onay\'da", sohbet: "k1", not, kanal, yeni: true, olusma: t}));')
+    y.r('const onay = musteri.map((m, i) => ({id: "o" + t + i, kime: m.ad, kanal: m.kanal, saat: "şimdi", konu: yol.ad, metin,',
+        'const onay = musteri.map((m, i) => ({id: "o" + t + i, kime: m.ad, musteri: m.id, paket: "p" + t, olusma: t, kanal: m.kanal, saat: "şimdi", konu: yol.ad, metin,')
+    y.r('sonraki: "İlk mesajı yazmamı iste", sohbet: id, not: `${ui.is.ad} için aramada çıktı. Prototip: gerçek kurum değil.`})));',
+        'sonraki: "İlk mesajı yazmamı iste", sohbet: id, not: `${ui.is.ad} için aramada çıktı. Prototip: gerçek kurum değil.`, olusma: Date.now()})));')
+    # gezinme: ana ekran (× ile) · sıcak müşteriden detaya
+    y.r('  const ui = {git, push, pop, tabakaAc,',
+        '  const ui = {git, push, pop, anaEkran: () => { setYigin(y => ({...y, sohbet: [], musteri: []})); setSekme("sohbet"); },\n'
+        '    musteriListe: () => { setYigin(y => ({...y, musteri: []})); setSekme("musteri"); },\n'
+        '    kayit: () => JSON.parse(JSON.stringify({musteri: (db.musteri || []).map(m => ({...m, pdurum: m.durum || ilkDurum(m)})), onay: db.onay || []})), tabakaAc,')  # ölçüm (tek_app_esit.mjs pVeri): P kaydının kopyası, salt okuma
+    # (1) karşılama
+    y.r('      <div className="baslangic"><div className="baslangic-ust">', '      <${KarsilaMailKapi}/>\n      <div className="baslangic"><div className="baslangic-ust">')
+    y.r('      <${KarsilaDurum}/>\n', '      <${KarsilaDurum}/>\n      <${KarsilaOzet}/>\n')
+    # (3) müşteri detayı
+    y.r('return h`<${Sayfa} baslik=${m.ad} kucuk=${true} sol=${h`<${GeriDugme} etiket="Müşteriler"/>`}>',
+        'return h`<${Sayfa} baslik=${m.ad} kucuk=${true} sol=${h`<${GeriDugme} etiket="Müşteriler"/>`} sag=${h`<button className="nav-dugme" aria-label="Kapat" onClick=${() => ui.anaEkran()}><${Ik} ad="x"/></button>`}>')
+    y.r('  const msj = (db.mesaj[m.sohbet] || []).filter(x => x.metin).slice(-3);\n', '  const msj = leadMesaj(m);\n')
+    y.dilim('      ${msj.length ? h`<div className="liste">', '      <button className="dg sade tam" style=${{marginTop: 8}} onClick=${() => ui.push({tur: "konusma", id: m.sohbet})}><${Ik} ad="mesaj"/>Mesajlaşmayı aç</button>',
+            '      <${LeadThread} m=${m} dur=${dur} kaydet=${kaydet} msj=${msj}/>\n')
+    y.r('<${LeadEylem} m=${m}/>', '<${LeadEylem} m=${m} msj=${msj}/>')
+    y.r('    <${LeadNot} key=${m.id} m=${m} kaydet=${kaydet}/>\n', '    <${LeadNot} key=${m.id} m=${m} kaydet=${kaydet}/>\n    <${LeadMesajEkle} key=${"e" + m.id} m=${m} dur=${dur} kaydet=${kaydet}/>\n')
+    y.r('    setDur(k); if (tl) setSatis(tl);\n', '    setDur(k); if (tl) setSatis(tl);\n    if (k === "kazanildi") { const o = leadMesaj(m).filter(x => x.yon === "out").pop(); if (o) kaydet({kapanis: o.id}); }\n')
+    # (5) deneme 4b · envanter kapısının müşterili hâllerde bulduğu canlı öğeler: üst çubuk zili (cevap bekleyenler → Müşteriler, süzgeçli) · toplu onay
+    y.r('sag=${h`<button className="nav-dugme" aria-label=${ETIKET.yeni} onClick=${() => ui.yeniSohbet("")}><${Ik} ad="yaz"/></button>`} kucuk=${true}\n'
+        '    altKisim=${h`<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><div className="kutu">',
+        'sag=${h`<${React.Fragment}><${KarsilaZil}/><button className="nav-dugme" aria-label=${ETIKET.yeni} onClick=${() => ui.yeniSohbet("")}><${Ik} ad="yaz"/></button><//>`} kucuk=${true}\n'
+        '    altKisim=${h`<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><div className="kutu">')
+    y.r(' taslak bekliyor</span>`}\n', ' taslak bekliyor</span>`}\n      ${!bos && h`<${KarsilaToplu}/>`}\n')  # karşılama cümlesinin altında, akışta (cümleyi örtmez)
+    y.r('  const [f, setF] = useState("hepsi"), [ara, setAra] = useState(""), [odak, setO] = useState(false);\n',
+        '  const [f, setF] = useState("hepsi"), [ara, setAra] = useState(""), [odak, setO] = useState(false);\n'
+        '  useEffect(() => { if (MUSTERI_SUZ.k) { setF(MUSTERI_SUZ.k); MUSTERI_SUZ.k = null; } });\n')
+    y.r('(f === "hepsi" || (f === "sicak" ? m.sicak : m.asama > 0 && m.asama < 4))', '(f === "hepsi" || (f === "cevap" ? P_DURUM(m) === "cevap" : f === "sicak" ? m.sicak : m.asama > 0 && m.asama < 4))')
+    y.r('takip: d.filter(m => m.asama > 0 && m.asama < 4).length});', 'takip: d.filter(m => m.asama > 0 && m.asama < 4).length, cevap: d.filter(m => P_DURUM(m) === "cevap").length});')
+    y.r('secenekler=${[["hepsi", "Hepsi", s.hepsi], ["sicak", "Sıcak", s.sicak], ["takip", "Takipte", s.takip]]}',
+        'secenekler=${[["hepsi", "Hepsi", s.hepsi], ["sicak", "Sıcak", s.sicak], ["takip", "Takipte", s.takip], ...(s.cevap || f === "cevap" ? [["cevap", "Cevap", s.cevap]] : [])]}')
 
 
 # ── S8-2 (şef 99c107ce · 30 Eyl · SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1 · kural 6) ──
@@ -558,6 +607,17 @@ def sina():
     say('S14-2 müşteri durumu kayıtta (sayfa durumu 0), listede durum', 'const [durS, setDur]' not in g and 'const d = m.durum || ilkDurum(m)' in g and '${LEAD_ETIKET[m.durum || ilkDurum(m)]} · ${m.tur}' in g)
     # S14-2 deneme 3: müşteri detayındaki öteki canlı işlevler (ölçüm: tek_app_esit.mjs E4.skor · E4.harita · E4.ilkmesaj · E4.sil · E4.not · E0 envanter)
     say('S14-2 müşteri: skor ✎ · Harita · ilk mesaj · sil · Not canlı metinleriyle', all(x in g for x in ('window.prompt("Skor (0-100):"', 'score ${m.skor != null ? m.skor : 0} ✎', 'href=${haritaAdres(m)}', 'lead\'ine ilk açılış mesajını hazırla, onay kuyruğuna bırak.', 'silinsin mi? Mesajlaşma geçmişi de kalkar, geri alınamaz.', 'Bu lead için not: kim kimdir, ne dedi, ne zaman aranacak…', '"Not kaydedildi."')))
+    # S14-2 deneme 4: müşterili karşılama + müşterinin mesajları + Mesaj ekle + Recla notu eylemleri + × (ölçüm: tek_app_esit.mjs E1M · E4)
+    say('S14-2 müşterili karşılama: Gmail kapısı Başlangıç\'tan önce, özet Durum\'dan sonra, canlı istemler',
+        0 < g.index('<${KarsilaMailKapi}/>') < g.index('<div className="baslangic">') < g.index('<${KarsilaDurum}/>') < g.index('<${KarsilaOzet}/>') < g.index('<${SunuDene}')
+        and all(x in g for x in ("Lead'lerin hazır, göndermek için Gmail'i bağla", 'Son 24 saatte Recla: ', "İlk batch'i hazırla →", 'Takip mesajı yazdır →', 'Son 7 gün · ')))
+    say('S14-2 müşteri mesajları: taslak müşteriye bağlı · ilk mesaj giden yokken · cevap önersin · Mesaj ekle · kapanış · ×',
+        all(x in g for x in ('musteri: m.id, paket: "p" + t, olusma: t', '!l.some(x => x.yon === "out") && h`', "lead'inin son cevabına Recla bir yanıt taslığı çıkarsın",
+                             'Boş mesaj kaydedilmez.', 'kaydet({kapanis: o.id})', 'aria-label="Kapat" onClick=${() => ui.anaEkran()}', 'için Recla tavsiyesi: "'))
+        and g.count('function MusteriNot(') == 1 and 'db.mesaj[m.sohbet] || []).filter(x => x.metin).slice(-3)' not in g)
+    say('S14-2 müşterili karşılama: üst çubuk zili (cevap bekleyenler, süzgeçli liste) + toplu onay (canlı soru metni)',
+        all(x in g for x in ('<${KarsilaZil}/><button className="nav-dugme" aria-label=${ETIKET.yeni}', ' taslak bekliyor</span>`}\n      ${!bos && h`<${KarsilaToplu}/>`}', 'batch onaylansın ve kanal üstünden gönderilsin mi?',
+                             'MUSTERI_SUZ.k = "cevap"; ui.musteriListe();', 'f === "cevap" ? P_DURUM(m) === "cevap"', '[["cevap", "Cevap", s.cevap]]')))
     # S8-2 (yasak 1 · kural 6): seçim isteyen akış tabakası 0, kendiliğinden açılış 0, #a-prototip Daha'ya, Daha satırı Gezin'i açar (ölçüm: tek_app_akis.mjs)
     say('S8-2 akış/renk seçim tabakası 0 · kendiliğinden açılış 0 · #a-prototip Daha · satır şeridin Gezin haritası',
         all(x not in g for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc', 'className=${"akis-kart"'))
