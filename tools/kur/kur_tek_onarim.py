@@ -466,6 +466,52 @@ def pb_s41():
     return 0
 
 
+# S5-3 (liste35 · SONUC S5 · dogrula:dil-her-yer:3[7] · anayasa S5 + kural 12): P/pb 375'te mobil kısıtlamayla (CPU 4× · 1,6 Mbps · 150 ms) CLS
+#   0,1209, 3/3 (kaynak DIV.cihaz + SECTION.bb.bb-app + HEADER.nav). Kök neden (ölçüldü: tek_pb_cls.mjs + gövde çocuklarının kare kare izi):
+#   şerit betiği (serit.js, defer) yer tutucunun (#rc-serit-yer 72 px) yerine şeridi (71 px) koyar, ARDINDAN yer tutucusu olmayan "Karşılaştırma
+#   kopyası" künyesini (#rc-kopya, 375'te 112 px) ekler → bant, cihaz ve üst çubuk 111 px aşağı iner. Kısıtlamasız ağda betik ilk boyamadan önce
+#   koştuğu için 0; kısıtlamalı ağda ilk boyamadan sonra. Aynı künye /pb/karsilastirma'da da (aynı ölçümde 3 tekrarın 1'inde 0,1246, MAIN).
+#   Onarım: künye iki sayfaya basılır (ilk boyamada yeri ve biçimi hazır); içerik (KOPYA) ve üç #rc-kopya kuralı serit.src.js'ten okunur, iki yer
+#   ayrışmaz; şerit basılı künyeyi bulur, yenisini kurmaz (serit.src.js). CSS sayfanın rc-proto bloğunda (<style id="pb-s53">). Metin değişikliği 0.
+#   /pb'de ayrıca şeridin html.rc-app #kok kuralı (esnek sütunda #kok boşluğu doldurur, min-height 0) baştan: şerit yokken #kok height:100%
+#   küçülmediği için basılı künye 112 yerine 80 px'e sıkışıyor, şerit gelince 112'ye açılıyordu (yerelde ölçüldü: bant 152 → 183, 0,0067).
+#   Kural serit.src.js'ten okunur (.rc-app düşer); /pb'de şerit rc-app'i her zaman ekler (app = /app | /pb), son hâl aynı.
+#   Tekrar koşu 0; başka sayı = DURUR. Ölçüm: tek_pb_cls.mjs (PerformanceObserver, kısıtlamalı) + Lighthouse mobil.
+S53_SAYFA = (('pb/index.html', '<header class="app-ust">', 'once', True), ('pb/karsilastirma/index.html', '<body>', 'sonra', False))
+
+
+def s53_parca():
+    sr = (K / 'tools/kur/serit.src.js').read_text()
+    m = re.findall(r"^    var KOPYA = '([^'\n]+)';$", sr, re.M)
+    if len(m) != 1: sys.exit(f'DURDU · S5-3 serit.src.js KOPYA {len(m)} (1 beklenir)')
+    if sr.count('var kn = d.getElementById("rc-kopya");') != 1 or sr.count('kn.innerHTML = KOPYA;') != 1:
+        sys.exit('DURDU · S5-3 serit.src.js basılı künyeyi yeniden kullanmıyor (iki künye olur)')
+    css = re.findall(r'^    "((?:#rc-kopya|@media \(prefers-color-scheme:dark\)\{#rc-kopya)[^"\n]*)",', sr, re.M)
+    hepsi = re.findall(r'^\s*"[^"\n]*#rc-kopya', sr, re.M)  # #rc-kopya'ya dokunan her kural satırı bu üçü olmalı (yoksa basılı künye farklı biçimlenir)
+    if len(css) != 3 or len(hepsi) != 3: sys.exit(f'DURDU · S5-3 serit.src.js #rc-kopya kuralları {len(css)}/{len(hepsi)} (3/3 beklenir)')
+    kok = re.findall(r'html\.rc-app #kok\{([^{}]*)\}', sr)
+    if len(kok) != 1 or 'min-height:0' not in kok[0]: sys.exit(f'DURDU · S5-3 serit.src.js "html.rc-app #kok" {len(kok)} kural (1, min-height:0 beklenir)')
+    return '<div id="rc-kopya" role="note">' + m[0] + '</div>', ''.join(css), 'html #kok{' + kok[0] + '}'
+
+
+def pb_s53():
+    kn, css, kok = s53_parca(); yaz = {}  # yarım basım yok: iki sayfa da kapıdan geçerse yazılır
+    for yol, capa, yon, app in S53_SAYFA:
+        ek = '<style id="pb-s53">' + css + (kok if app else '') + '</style>'
+        p = K / yol; s = p.read_text()
+        y = s if s.count(ek) == 1 else re.sub(r'<style id="pb-s53">.*?</style>', '', s, flags=re.S).replace(SON, ek + SON, 1)
+        yeni = kn + capa if yon == 'once' else capa + kn
+        if y.count(yeni) != 1:
+            y = re.sub(r'<div id="rc-kopya" role="note">.*?</div>', '', y, flags=re.S)
+            if y.count(capa) != 1: sys.exit(f'DURDU · S5-3 {yol}: çapa {capa!r} {y.count(capa)} kez (1 beklenir)')
+            y = y.replace(capa, yeni, 1)
+        if y.count('id="rc-kopya"') != 1 or y.count('<style id="pb-s53">') != 1 or y.index(ek) > y.index(SON) or y.index(kn) < y.index(SON):
+            sys.exit(f'DURDU · S5-3 {yol}: künye ya da blok 1 değil, ya da blok rc-proto dışında / künye rc-proto içinde')
+        if y != s: yaz[p] = y
+    for p, y in yaz.items(): p.write_text(y)
+    return len(yaz)
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     sv = [a[a.index('--surum') + 1], a[a.index('--surum') + 2]] if '--surum' in a else []
@@ -475,6 +521,7 @@ if __name__ == '__main__':
     print('S6-2 · /pb üst çubuk logosu + çekmecede Recla → /', pb_s62())
     print('S3-4 · /pb dokunma hedefleri 44 px + karşılama h1 30/40', pb_s34())
     print('S4-1 · /pb görünür "Sohbetler" 0, yerinde "Aktif İşler"', pb_s41())
+    print('S5-3 · /pb + /pb/karsilastirma künye basılı (kısıtlamalı CLS)', pb_s53())
     print('prototip katmanı eklenen', katman_ekle('vaka/oncesi-sonrasi/index.html'))
     print('bant CSS tazelenen', bant_css())
     print('beyin verisi', veri_yama('prototip/beyin-katman.js', envanter_ek), '· harita', veri_yama('prototip/serit.js', harita_ek))

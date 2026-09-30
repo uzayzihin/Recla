@@ -258,10 +258,14 @@
     var yer = d.getElementById("rc-serit-yer"); // Recla Beyni baş gözlemcisinin yer tutucusu (ilk boyamadan önce): şerit onun yerine geçer, kayma 0
     if (yer) yer.parentNode.replaceChild(serit, yer); else d.body.insertBefore(serit, d.body.firstChild);
     // ONARIM 1 · kural 2: /pb ve /pb/karsilastirma karşılaştırma kopyasıdır; künye + güncel /app bağlantısı (prototipin yerine geçmez)
+    // S5-3: künyenin içeriği tek yerde (KOPYA). Üretici (kur_tek_onarim.pb_s53) aynı düğümü sayfaya basar → ilk boyamada yeri hazır; şerit onu
+    //   bulur, yenisini kurmaz (kısıtlamalı ağda şeritten sonra 112 px'lik künye girip bandı, cihazı ve üst çubuğu itiyordu: CLS 0,1209).
+    //   Basılı künyesi olmayan sayfada (eski kopya) burada kurulur.
+    var KOPYA = '<b>Karşılaştırma kopyası</b><span>PB v2 · 28 Eyl 23:33 (0b87db8) · prototipin yerine geçmez</span><a href="/pb/karsilastirma">PB v2 karşılaştırması</a><a href="/app">güncel /app →</a>';
     if (pb) {
-      var kn = el("div", {id: "rc-kopya", role: "note"}, [el("b", {text: "Karşılaştırma kopyası"}), el("span", {text: "PB v2 · 28 Eyl 23:33 (0b87db8) · prototipin yerine geçmez"}),
-        el("a", {href: "/pb/karsilastirma", text: "PB v2 karşılaştırması"}), el("a", {href: "/app", text: "güncel /app →"})]);
-      serit.parentNode.insertBefore(kn, serit.nextSibling);
+      var kn = d.getElementById("rc-kopya");
+      if (!kn) { kn = el("div", {id: "rc-kopya", role: "note"}); kn.innerHTML = KOPYA; }
+      if (kn.previousElementSibling !== serit) serit.parentNode.insertBefore(kn, serit.nextSibling);
     }
     var p = harita(); d.body.appendChild(p);
     gp = gorunum(zs); d.body.appendChild(gp); aa.addEventListener("click", function () { gp.ac(true); });
