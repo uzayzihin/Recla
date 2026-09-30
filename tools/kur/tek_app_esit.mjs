@@ -16,6 +16,12 @@
 //   son 7 gün · huni · sıcak müşteri · İlk batch · Takip) · E4 mesajlar (taslak · Mesaj ekle · cevap önersin · ⧉ · ↩ · kapanış · Recla notu Aktar/yenile · ×) ·
 //   E3.kural gerçek içerikle (canlı motor_kurallari() anon GET = P /prototip/motor-kurallari.json; KURAL_ORNEK yok) · dokunma hareketleri (perde · tutamak ·
 //   kenardan geri · aşağı çek). Envanter kapısı React olay bağı olan öğeleri de sayar (rolsüz div dahil) ve müşterili hâllerde de koşar.
+// Tur 2 · deneme 2 (şef 99c107ce · 30 Eyl): (1) canlı kopyanın kaydında satış bilgisi artık BOŞ (P kaydında böyle alan yok; önceki fikstür dolu veriyordu):
+//   yazma niyetli her istemde canlı "Mesajı senin ağzından yazacağım" formunu açar; P'ye taşındı. Form iki tarafta aynı kancayla doldurulur (formGec) ve
+//   açıldığı "form" alanıyla karşılaştırılır; formun kendisi E1D adımlarında. (2) takip uyarısı (hâl Aulas4: ulaşıldı + 4 gün; P sayfa saati 4 gün ileri).
+//   (3) P kaydında olmayan veriyle çıkan canlı öğeler canlıda ölçülür, P'de yokluğu ölçülür, gerekçesi yazılır: plan (iş hızı · takım) · kanal sayacı · kendi
+//   yapay zekâ anahtarı · müşterinin telefonu/e-postası/sitesi. Sistem çipleri iki tarafta (canlı kopyaya P'nin 4 sistemi). (4) KAYNAK kapısı: canlı
+//   kaynağında dört ekranı basan kod bölgelerindeki HER etkileşimli etiket (hangi veriyle çıkarsa çıksın) bir adıma ya da yazılı gerekçeye bağlanır.
 // Canlı = https://recla.app/app, SALT OKUMA: sayfa ve etkileşimde istenen her aynı-köken dosya GET ile çekilir; sha256'sı origin/main arşiviyle
 //   aynıysa etkileşim o baytlarla 127.0.0.1'de koşar (girişli ekranlar sahte oturumla). Supabase'e giden her istek yerelde karşılanır
 //   (canlı veritabanına istek 0); Google ve öteki dış adresler kesilir ve kaydedilir; yalnız esm.sh (supabase-js) ve Google Fonts GET geçer.
@@ -88,7 +94,7 @@ const DURUM_ANAHTAR = { yeni: 'discovered', kuyruk: 'queued', 'ulaşıldı': 're
 // Kurallar paneli üç veri hâli: veritabanı yanıt vermiyor · motorda satır yok (iki tarafa aynı araya girme) · gerçek satırlar (canlı kopyaya CANLI_KURAL, P kendi dosyası).
 
 const OWNER_ID = '00000000-0000-4000-8000-0000000000aa';
-let HAL = {};  // canlı kopyanın kaydı, P'nin kaydından (aşağıda pVeri)
+let HAL = {}, P_SISTEM = [];  // canlı kopyanın kaydı, P'nin kaydından (aşağıda pVeri)
 // PostgREST süzgeci (canlı kopyanın Supabase istekleri yerelde): eq · neq · in · gte · lte · gt · lt · is (+ not.) · order · limit; "or" (sistem kapsamı) geçer
 const suz = (rows, u, yalnizSuz) => { let x = rows; const sp = u.searchParams;
   for (const [k, v] of sp) { if (['select', 'order', 'limit', 'offset', 'or', 'columns', 'on_conflict'].includes(k)) continue;
@@ -109,7 +115,8 @@ async function baglam(w, taraf, o = {}) {
     // deneme 4: bütün kayıt (müşteriler · mesajlar · paketler) P'nin kaydından (HAL); süzgeçler yerelde uygulanır
     const V = JSON.parse(JSON.stringify(o.hal ? HAL[o.hal] : o.lead ? HAL.Y : { leads: [], msgs: [], batches: [] }));
     const TABLO = { leads: V.leads, messages: V.msgs, batches: V.batches, channels: [], batch_leads: [] };
-    const owner = { id: OWNER_ID, auth_user_id: USER.id, business_name: 'CryptoHighway', city: 'İstanbul', sector: 'oyun', icp: o.icp ?? 'Kripto oyuncuları', plan: 'trial', channels: [{ type: 'email', status: 'connected', active: true }], package_summary: 'Oyun', sales_profile: { usp: 'Kripto oyuncularına pratik alanı' }, meta: { sandbox_mode: true } };
+    const owner = { id: OWNER_ID, auth_user_id: USER.id, business_name: 'CryptoHighway', city: 'İstanbul', sector: 'oyun', icp: o.icp ?? 'Kripto oyuncuları', plan: 'trial', channels: [{ type: 'email', status: 'connected', active: true }], package_summary: 'Oyun', sales_profile: null, meta: { sandbox_mode: true, ...(typeof o.meta === 'function' ? o.meta() : o.meta || {}) } };
+    // sales_profile boş: P'nin iş kaydında satış bilgisi yok (tur 2); form iki tarafta aynı kancayla doldurulur. meta: P kaydında olmayan veri yalnız adı geçen adımlarda (OX)
     // meta.sandbox_mode: P'de test modu varsayılan açık (Ayarlar › Test modu) → canlı kopya da test modunda (bant + "Test" çipi aynı veriden)
     await c.addInitScript(x => { localStorage.setItem('recla.pwa_install_dismissed', '1'); localStorage.setItem('recla.install_dismissed', '1'); localStorage.setItem('sb-ksbxeauuxzcwsccfjgpc-auth-token', JSON.stringify(x)); },
       { access_token: jwt, token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, refresh_token: 'sahte', user: USER });
@@ -123,7 +130,7 @@ async function baglam(w, taraf, o = {}) {
       if (q.method() !== 'GET' && q.method() !== 'HEAD') kayit.db.push(q.method() + ' ' + p + ' ' + (q.postData() || '').slice(0, 400));
       if (p.startsWith('/auth/v1/user')) return cv(USER);
       if (p.startsWith('/auth/v1/')) return cv({});
-      if (p.startsWith('/rest/v1/owners')) return cv(nesne ? owner : [owner]);
+      if (p.startsWith('/rest/v1/owners')) { if (q.method() === 'PATCH') { try { Object.assign(owner, JSON.parse(q.postData() || '{}')); } catch {} } return cv(nesne ? owner : [owner]); }  // PATCH kalır: sistem değişimi sayfayı yeniden yükler
       const tm = p.match(/^\/rest\/v1\/([a-z_]+)$/);
       if (tm && TABLO[tm[1]]) {  // leads · messages · batches · channels · batch_leads: PostgREST süzgeci yerelde
         const ad = tm[1], rows = TABLO[ad], hedef = suz(rows, u, true);
@@ -134,6 +141,14 @@ async function baglam(w, taraf, o = {}) {
         const l = suz(rows, u).map(x => ad === 'messages' ? { channels: null, ...x } : x);
         return cv(nesne ? l[0] || null : l);
       }
+      // takip uyarısı (canlı :12851-12880): sunucu çağrılmaz; yanıt yerelde, canlının kendi sorgusuyla aynı süzgeç (:12546-12552: ulaşıldı/kuyruk + 3+ gündür güncellenmemiş).
+      // Sunucunun gerçek yanıtı ölçülemez (canlıya yazma yok): başarı yanıtı varsayılır; o.takipSifir → drafts_created 0 dalı.
+      if (p === '/functions/v1/claude-proxy/owner/followup-now' && q.method() === 'POST') { if (o.takipSifir) return cv({ ok: true, drafts_created: 0 }); const uc = Date.now() - 3 * 864e5, an = new Date().toISOString();
+        const bayat = V.leads.filter(x => ['reached', 'queued'].includes(x.status) && new Date(x.updated_at).getTime() <= uc), bid = 'bt' + Date.now();
+        if (bayat.length) V.batches.push({ id: bid, owner_id: OWNER_ID, system_id: null, status: 'awaiting_approval', created_at: an });
+        bayat.forEach((l, i) => V.msgs.push({ id: 'mt' + Date.now() + i, owner_id: OWNER_ID, lead_id: l.id, system_id: null, batch_id: bid, direction: 'out', status: 'drafted', content: 'Örnek takip taslağı.', channel_id: null, channels: null, created_at: an, sent_at: null }));
+        return cv({ ok: true, drafts_created: bayat.length }); }
+      if (p === '/functions/v1/claude-proxy/owner/reach') return cv(o.reach || {});  // kanal sayacı: yalnız OX adımlarında dolu
       if (p === '/functions/v1/claude-proxy/lead-tip' && q.method() === 'POST') { let d = {}; try { d = JSON.parse(q.postData() || '{}'); } catch {} const l = V.leads.find(x => x.id === d.lead_id); return cv(l && l.reader_claud_tip ? { tip: l.reader_claud_tip } : { error: 'yok' }); }  // aynı veri: müşterinin kayıttaki tavsiyesi
       if (p.startsWith('/rest/v1/chat_messages') && q.method() === 'GET') return cv([{ id: 'm1', content: 'Örnek cevap.', meta: {} }]);
       if (/^\/functions\/v1\/claude-proxy\/(chat|onboard)$/.test(p) && q.method() === 'POST') {
@@ -155,9 +170,10 @@ async function baglam(w, taraf, o = {}) {
       return r.continue();
     });
   }
-  await c.addInitScript(() => { window.__bildirim = []; const bak = () => document.querySelectorAll('.rc-toast__msg, #rc-toast.rc-show, .bildirim').forEach(x => { const t = (x.innerText || x.textContent || '').replace(/\s+/g, ' ').trim(); if (t && window.__bildirim[window.__bildirim.length - 1] !== t) window.__bildirim.push(t); });
+  await c.addInitScript(() => { let eski = []; try { eski = JSON.parse(sessionStorage.getItem('__olcum_bildirim') || '[]'); } catch (e) {} window.__bildirim = eski;  // sayfa yeniden yüklenirse (sistem değişimi) önceki bildirimler kalır
+    const bak = () => document.querySelectorAll('.rc-toast__msg, #rc-toast.rc-show, .bildirim').forEach(x => { const t = (x.innerText || x.textContent || '').replace(/\s+/g, ' ').trim(); if (t && window.__bildirim[window.__bildirim.length - 1] !== t) { window.__bildirim.push(t); try { sessionStorage.setItem('__olcum_bildirim', JSON.stringify(window.__bildirim)); } catch (e) {} } });
     new MutationObserver(bak).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] }); });  // #rc-toast (canlının ikinci bildirim yuvası, :13236-13249) sınıfla görünür olur
-  const p = await c.newPage(); const hata = []; p.on('pageerror', e => hata.push(String(e).slice(0, 160)));
+  const p = await c.newPage(); const hata = []; p.on('pageerror', e => hata.push(String(e).slice(0, 160))); p.__kayit = kayit; if (o.formTut) p.__formTut = true;
   p.on('dialog', async d => { kayit.soru.push(d.message()); const cevap = kayit.cevap; kayit.cevap = undefined; if (cevap == null) await d.dismiss(); else await d.accept(cevap); });
   p.on('filechooser', () => kayit.dosya = true);
   return { c, p, kayit, hata };
@@ -173,7 +189,7 @@ const IMZA_C = () => {
   const bub = [...document.querySelectorAll('#rc-stream .rc-bub')].filter(x => !x.classList.contains('rc-welcome'));
   const balon = bub.map(x => ({ rol: x.classList.contains('rc-u') || x.dataset.role === 'user' ? 'kullanici' : 'robot', metin: t(x.dataset.raw || (x.querySelector('.rc-bub__content') || x).innerText) }));
   let ekran;
-  if (sheet && vis(sheet)) ekran = 'kart:' + t((sheet.querySelector('.rc-ds__title') || {}).textContent);
+  if (sheet && vis(sheet)) ekran = 'kart:' + t((sheet.querySelector('.rc-ds__title') || {}).textContent).replace(/^📝\s*/, '');  // satış bilgisi formunun başlığındaki simge (karşılaştırmada simge silinir, boşluğu kalmasın)
   else if (document.body.classList.contains('dz-side-open')) ekran = 'menü';
   else if (!vis(akis)) ekran = 'boş (sohbet gizli, açık sayfa yok)';
   else ekran = balon.some(x => x.rol === 'kullanici') ? 'sohbet' : 'ana ekran';
@@ -201,7 +217,15 @@ const imza = (s, p) => p.evaluate(s.taraf === 'canli' ? IMZA_C : IMZA_P);
 // ── gezinme ──
 const acCanli = async s => { await s.p.goto(UC + '/app'); await s.p.waitForFunction(() => document.body.classList.contains('v2-girisli'), null, { timeout: 15000 }); await s.p.waitForTimeout(2200); };
 const acP = async (s, hash) => { await s.p.goto(UP + '/app#' + hash); await s.p.waitForTimeout(2600); };
-const tikla = async (p, loc, ms = 1400) => { await loc.first().click({ timeout: 6000 }); await p.waitForTimeout(ms); };
+// satış bilgisi formu kancası (tur 2): dokunuştan sonra form açıldıysa (canlı #rc-drawer-sheet [data-dna-kaydet] · P .tabaka.acik .dna-kaydet) iki tarafta aynı
+// biçimde doldurulur (yalnız zorunlu alan), kaydedilir ve tutulan istemin gitmesi beklenir. Açılış sayısı "form" alanında karşılaştırılır. Formun kendisini
+// ölçen adımlar (o.formTut) kancayı kapatır.
+const FORM = new WeakMap(), FORM_USP = 'Kripto oyuncularına pratik alanı';
+const formGec = async (p, ms) => { if (p.__formTut) return false;
+  const acik = await p.evaluate(() => document.querySelector('#rc-drawer-sheet [data-dna-kaydet]') ? 'c' : document.querySelector('.tabaka.acik .dna-kaydet') ? 'p' : null).catch(() => null);
+  if (!acik) return false; FORM.set(p, (FORM.get(p) || 0) + 1); const kok = acik === 'c' ? '#rc-drawer-sheet' : '.tabaka.acik';
+  await p.fill(kok + ' [data-dna="usp"]', FORM_USP); await p.locator(kok + (acik === 'c' ? ' [data-dna-kaydet]' : ' .dna-kaydet')).click({ timeout: 6000 }); await p.waitForTimeout(Math.max(ms, 3400)); return true; };
+const tikla = async (p, loc, ms = 1400) => { await loc.first().click({ timeout: 6000 }); await p.waitForTimeout(ms); await formGec(p, ms); };
 const canliMusteri = async (s, ad) => {
   await acCanli(s);
   const gor = await s.p.evaluate(() => { const e = document.querySelector('#rc-side [data-dz-sheet="customers"]'); const r = e.getBoundingClientRect(); if (r.width < 1 || r.left < 0 || r.right > innerWidth) return false; const u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!u && (u === e || e.contains(u)); });
@@ -362,6 +386,46 @@ const EK = {
   }
 };
 
+// ── tur 2 · deneme 2: satış bilgisi formu · takip uyarısı · P kaydında olmayan veriyle çıkan canlı öğeler ──
+const T_KUCUK = `(x => x ? (x.innerText || '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('tr') : '(yok)')`;
+const pMetinVar = (kok, re) => p => p.evaluate(({ kok, re }) => { const e = document.querySelector(kok); return e && new RegExp(re, 'i').test(e.innerText) ? 'var' : 'yok'; }, { kok, re });
+Object.assign(EK, {
+  dnaForm: {  // formun metni, dört alan (etiket | örnek) ve düğmenin hâli
+    canli: p => p.evaluate(T => { const t = eval(T), s = document.querySelector('#rc-drawer-sheet .rc-dna'); if (!s) return 'form yok'; const b = s.querySelector('[data-dna-kaydet]');
+      return { ozet: t(s.querySelector('.rc-dna__ozet')), alan: [...s.querySelectorAll('.rc-dna__alan')].map(a => t(a.querySelector('label')) + ' | ' + a.querySelector('input').placeholder), dugme: t(b) + (b.disabled ? ' · kapalı' : ' · açık') }; }, T_KUCUK),
+    p: p => p.evaluate(T => { const t = eval(T), s = document.querySelector('.tabaka.acik .dna'); if (!s) return 'form yok'; const b = s.querySelector('.dna-kaydet');
+      return { ozet: t(s.querySelector('.dna-ozet')), alan: [...s.querySelectorAll('.dna-alan')].map(a => t(a.querySelector('label')) + ' | ' + a.querySelector('input').placeholder), dugme: t(b) + (b.disabled ? ' · kapalı' : ' · açık') }; }, T_KUCUK) },
+  dnaNot: { canli: p => p.evaluate(T => eval(T)(document.querySelector('#rc-drawer-sheet .rc-dna__not')), T_KUCUK), p: p => p.evaluate(T => eval(T)(document.querySelector('.tabaka.acik .dna .dna-not')), T_KUCUK) },
+  dnaDugme: { canli: p => p.evaluate(() => { const b = document.querySelector('#rc-drawer-sheet [data-dna-kaydet]'); return b ? (b.disabled ? 'Kaydet kapalı' : 'Kaydet açık') : 'form yok'; }),
+    p: p => p.evaluate(() => { const b = document.querySelector('.tabaka.acik .dna-kaydet'); return b ? (b.disabled ? 'Kaydet kapalı' : 'Kaydet açık') : 'form yok'; }) },
+  dnaKayit: {  // kaydedilen dört değer: canlı owners.sales_profile (PATCH gövdesi, yerelde karşılandı) · P işin kaydı (ui.kayit)
+    canli: async p => { const x = (p.__kayit.db || []).filter(y => /^PATCH \/rest\/v1\/owners .*sales_profile/.test(y)).pop(); if (!x) return 'kayıt yok'; const sp = (JSON.parse(x.slice(x.indexOf('{'))).sales_profile) || {}; return [sp.usp, sp.price, sp.social_proof, sp.common_objection]; },
+    p: p => p.evaluate(() => { const sb = (window.__rcApp.kayit().is || {}).satisBilgi; return sb ? [sb.usp, sb.fiyat, sb.kanit, sb.itiraz] : 'kayıt yok'; }) },
+  takipOzet: {
+    canli: async p => ({ ...(await EK.karsilaOzet.canli(p)), uyari: await p.evaluate(T => eval(T)(document.querySelector('#rc-stream [data-followup-now]')), T_KUCUK) }),
+    p: async p => ({ ...(await EK.karsilaOzet.p(p)), uyari: await p.evaluate(T => eval(T)(document.querySelector('.kd-ust .kd-takipuyari')), T_KUCUK) }) },
+  ulasT: { canli: p => ULAS(p, ['[data-followup-empty]', '[data-followup-now]']), p: p => ULAS(p, ['.kd-takip', '.kd-takipuyari']) },
+  hiz: { canli: p => p.evaluate(T => eval(T)(document.querySelector('#rc-stream [data-pace]')), T_KUCUK), p: async p => (await pMetinVar('.sekme-kok:not([hidden])', 'haftalık iş hızı')(p)) === 'var' ? 'var' : '(yok)' },
+  takim: { canli: p => p.evaluate(T => eval(T)(document.querySelector('#rc-stream [data-team-go]')), T_KUCUK), p: async p => (await pMetinVar('.sekme-kok:not([hidden])', 'takım hazır')(p)) === 'var' ? 'var' : '(yok)' },
+  reach: { canli: p => p.evaluate(T => eval(T)(document.querySelector('#rc-stream .rc-welcome__reach')), T_KUCUK), p: async p => (await pMetinVar('.sekme-kok:not([hidden])', 'reach')(p)) === 'var' ? 'var' : '(yok)' },
+  sistemCip: {  // sistem çipleri ve seçili olan
+    canli: p => p.evaluate(() => [...document.querySelectorAll('#rc-stream .rc-welcome__sys-chip')].map(x => x.innerText.replace(/\s+/g, ' ').trim() + (x.classList.contains('is-active') ? ' · seçili' : ''))),
+    p: p => p.evaluate(() => { const k = [...document.querySelectorAll('.sekme-kok:not([hidden]) .cipler')].find(x => ((x.querySelector('.et') || {}).textContent || '').trim() === 'Sistem'); return k ? [...k.querySelectorAll('button.cip')].map(x => x.innerText.replace(/\s+/g, ' ').trim() + (x.classList.contains('secili') ? ' · seçili' : '')) : []; }) },
+  qp: { canli: p => p.evaluate(() => document.querySelector('.rc-qp') ? 'Hızlı senaryolar var' : 'Hızlı senaryolar yok'), p: async p => 'Hızlı senaryolar ' + (await pMetinVar('.sekme-kok:not([hidden])', 'hızlı senaryolar')(p)) },
+  onbKapi: {  // hedef kitlesi boş kullanıcıda ana ekran: kayıt formu mu, karşılama cümlesi mi
+    canli: p => p.evaluate(() => { const f = document.getElementById('onbTitle'), r = f && f.getBoundingClientRect(); const g = (document.getElementById('dz-greet-text') || {}).innerText || '';
+      return (f && r.width > 1 && r.height > 1 ? 'kayıt formu: ' + f.innerText.replace(/\s+/g, ' ').trim() : 'kayıt formu yok') + ' · karşılama cümlesi ' + (g.trim() ? 'var' : 'yok'); }),
+    p: p => p.evaluate(() => 'kayıt formu yok · karşılama cümlesi ' + (((document.querySelector('.karsila h1') || {}).innerText || '').trim() ? 'var' : 'yok')) },
+  iletisim: {  // müşteri detayının üst bağlantıları (ad → adres)
+    canli: p => p.evaluate(() => [...document.querySelectorAll('#rc-drawer-sheet .rc-ld__actions-row a')].map(a => a.innerText.replace(/\s+/g, ' ').trim() + ' → ' + (a.getAttribute('href') || '').replace(/(maps\/search\/\?api=1&query=).*/, '$1…').replace(/^((?:mailto:|https:\/\/wa\.me\/)[^?]*)\?.*/, '$1?…'))),
+    p: p => p.evaluate(() => { const k = [...document.querySelectorAll('.itilen:not(.cikiyor)')].pop(); return k ? [...k.querySelectorAll('.hizli > *')].map(a => a.innerText.replace(/\s+/g, ' ').trim() + (a.getAttribute('href') ? ' → ' + a.getAttribute('href').replace(/(maps\/search\/\?api=1&query=).*/, '$1…') : '')) : []; }) },
+  sorCip: { canli: p => p.evaluate(() => [...document.querySelectorAll('#rc-drawer-sheet .rc-ld__quick')].map(x => x.innerText.trim())), p: p => p.evaluate(() => { const k = [...document.querySelectorAll('.itilen:not(.cikiyor)')].pop(); return k ? [...k.querySelectorAll('.sor-cip')].map(x => x.innerText.trim()) : []; }) },
+  elle: {  // "Şimdi yaz ve gönder" bölümü
+    canli: p => p.evaluate(() => { const m = document.querySelector('#rc-drawer-sheet .rc-ld__manual'); if (!m) return '(yok)'; const t = x => x ? x.innerText.replace(/\s+/g, ' ').trim() : '';
+      return { baslik: t(m.previousElementSibling), kanal: [...m.querySelectorAll('[data-manual-channel] option')].map(o => o.text), yer: m.querySelector('[data-manual-content]').placeholder.replace(/\s+/g, ' '), dugme: t(m.querySelector('[data-manual-send]')), not: t(m.querySelector('.rc-ld__manual-meta')) }; }),
+    p: async p => (await pMetinVar('.itilen:not(.cikiyor)', 'şimdi yaz ve gönder')(p)) === 'var' ? 'var' : '(yok)' },
+});
+
 // ── adımlar: kimlik · ekran · ad · {ch: canlı hazırlık, ce: canlı eylem, ph: P hazırlık, pe: P eylem} · alanlar · seçenekler ──
 // hazırlık ekranı kurar; imza eylemden önce ve sonra alınır: "giden" = eylemle eklenen kullanıcı balonu, "cevap" = ondan sonra gelen robot balonu
 const IST = { yeniden: 'daha resmi', tutar: '1500' };
@@ -439,6 +503,69 @@ const yalnizP = (id, ekran, ad, ph, pe, alanlar, o = {}) => A(id, ekran, ad, { c
 const surukle = async (p, sec, dx, dy, x0) => { const e = p.locator(sec).last(); const b = await e.boundingBox(); if (!b) throw new Error('öğe yok: ' + sec); const x = b.x + (x0 != null ? x0 : b.width / 2), y = b.y + Math.min(b.height / 2, 40);
   await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(x + dx * i / 8, y + dy * i / 8); await p.mouse.up(); await p.waitForTimeout(900); };
 yalnizP('E1.kaydir', 'E1', 'P · ana ekranı aşağı çek (kaydırma alanının dokunma dinleyicisi)', s => acP(s, 'a'), s => surukle(s.p, '.sekme-kok:not([hidden]) .kok-sayfa .kaydir', 0, 160), ['ekran', 'yazi']);
+// ── tur 2 · deneme 2 ──
+// E1D satış bilgisi formu (canlı rcSatisDnaMiniForm :5113-5162 · kapı :16489-16499): kayıtta satış bilgisi yokken yazma niyetli istem formu açar.
+//   Öteki adımlarda form kancayla (formGec) geçilir ve "form" alanında karşılaştırılır; burada kanca kapalı (formTut), formun kendisi ölçülür.
+const FT = { leadSayi: 0, formTut: true };
+const adim2 = s => s.taraf === 'canli' ? tikla(s.p, s.p.locator('[data-step="batch"]'), 1800) : tikla(s.p, s.p.locator('.gorev', { hasText: 'İlk taslağı hazırla ve onayla' }), 1800);
+const dnaKok = s => s.taraf === 'canli' ? '#rc-drawer-sheet' : '.tabaka.acik', dnaKaydetSec = s => dnaKok(s) + (s.taraf === 'canli' ? ' [data-dna-kaydet]' : ' .dna-kaydet');
+const dnaYaz = (...v) => async s => { await adim2(s); const ad = s.taraf === 'canli' ? ['usp', 'price', 'proof', 'objection'] : ['usp', 'fiyat', 'kanit', 'itiraz']; for (const [i, t] of v.entries()) await s.p.fill(`${dnaKok(s)} [data-dna="${ad[i]}"]`, t); await s.p.waitForTimeout(300); };
+const dnaKaydet = (...v) => async s => { await dnaYaz(...v)(s); await s.p.locator(dnaKaydetSec(s)).click({ timeout: 6000 }); await s.p.waitForTimeout(3600); };
+const E1F = { ch: acCanli, ph: s => acP(s, 'a') }, ikiF = f => ({ ...E1F, ce: f, pe: f });
+A('E1D.ac', 'E1', 'satış bilgisi formu · kayıtta satış bilgisi yokken "İlk taslağı hazırla ve onayla"', ikiF(adim2), ['ekran', 'giden', 'ek'], { ...FT, ek: 'dnaForm' });
+A('E1D.not', 'E1', 'satış bilgisi formu · formun altındaki not', ikiF(adim2), ['ek'], { ...FT, ek: 'dnaNot' });
+A('E1D.kisa', 'E1', 'satış bilgisi formu · ilk alana 7 harf ("yedi ha")', ikiF(dnaYaz('yedi ha')), ['ek'], { ...FT, ek: 'dnaDugme' });
+A('E1D.dolu', 'E1', 'satış bilgisi formu · ilk alana 8+ harf', ikiF(dnaYaz(FORM_USP)), ['ek'], { ...FT, ek: 'dnaDugme' });
+A('E1D.kaydet', 'E1', 'satış bilgisi formu · yalnız ilk alan + Kaydet ve yazmaya başla', ikiF(dnaKaydet(FORM_USP)), ['ekran', 'giden', 'cevap', 'istek'], FT);
+A('E1D.tam', 'E1', 'satış bilgisi formu · dört alan + Kaydet: kayda yazılan değerler', ikiF(dnaKaydet(FORM_USP, 'Aylık 4.500 TL', 'Bir müşteri 3 ayda 30 müşteri aldı', 'fiyat yüksek')), ['ek'], { ...FT, ek: 'dnaKayit' });
+A('E1D.kapat', 'E1', 'satış bilgisi formu · kaydetmeden kapat (canlı × · P Bitti)', ikiF(async s => { await adim2(s); await s.p.locator(s.taraf === 'canli' ? '#rc-drawer-sheet [data-close]' : '.tabaka.acik .tabaka-bas button').first().click({ timeout: 6000 }); await s.p.waitForTimeout(1200); }), ['ekran', 'giden', 'yazi', 'ek'], { ...FT, ek: 'dnaDugme' });
+A('E1D.ikinci', 'E1', 'satış bilgisi formu · kayıttan sonra ikinci yazma niyetli istem (sohbette "Bir taslak daha hazırla")', ikiF(async s => { await dnaKaydet(FORM_USP)(s);
+  if (s.taraf === 'canli') { await s.p.fill('#composerInput', 'Bir taslak daha hazırla'); await s.p.locator('#composerSend').click({ timeout: 6000 }); } else { await s.p.fill('.itilen:not(.cikiyor) .yazim textarea', 'Bir taslak daha hazırla'); await s.p.locator('.itilen:not(.cikiyor) .yazim button[type="submit"]').click({ timeout: 6000 }); }
+  await s.p.waitForTimeout(3400); }), ['ekran', 'giden', 'cevap', 'ek'], { ...FT, ek: 'dnaDugme' });
+A('E1D.yaz', 'E1', 'satış bilgisi formu · yazma kutusundan (Şunu dene › En sıcak 3 adaya e-posta taslağı → gönder)', ikiF(async s => { if (s.taraf === 'canli') { await tikla(s.p, s.p.locator('.rc-welcome__chips .rc-welcome__chip', { hasText: 'En sıcak 3 adaya e-posta taslağı' }), 700); await tikla(s.p, s.p.locator('#composerSend'), 1800); }
+  else { await tikla(s.p, s.p.locator('.kd-dene .cip', { hasText: 'En sıcak 3 adaya e-posta taslağı' }), 700); await tikla(s.p, s.p.locator('.ana-yazim [aria-label="Mesajı ilet"]'), 1800); } }), ['ekran', 'giden', 'yazi', 'ek'], { ...FT, ek: 'dnaDugme' });
+// E1M.takip4 takip uyarısı (canlı :12652-12655 · :12851-12880): hâl A + ilk müşteri "ulaşıldı" + 4 gün. Canlı kopyada kayıt 4 gün önce (HAL.Aulas4);
+//   P aynı hâle kendi akışıyla gelir, sonra sayfanın saati 4 gün ileri alınır (Date.now; P'de kalıcı kayıt yok, gün geçirmenin başka yolu yok).
+const pTakip4 = async s => { await pMusteriA(s); await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .durum-cip', { hasText: /^ulaşıldı$/ }), 1400);
+  await s.p.evaluate(() => { const o = Date.now.bind(Date); Date.now = () => o() + 4 * 864e5; }); await sekmeTik(s, 'Onay'); await sekmeTik(s, 'Sohbet'); await s.p.waitForSelector('.bildirim', { state: 'detached', timeout: 8000 }); };
+const KT4 = { ch: acCanli, ph: pTakip4 }, takipTik = s => s.taraf === 'canli' ? tikla(s.p, s.p.locator('[data-followup-now]'), 2800) : tikla(s.p, s.p.locator('.kd-takipuyari'), 2800);
+A('E1M.takip4', 'E1', 'hâl A + müşteri "ulaşıldı" + 4 gün · karşılama ve takip uyarısı', { ...KT4, ce: bos, pe: bos }, ['ek'], { hal: 'Aulas4', ek: 'takipOzet' });
+A('E1M.takip4.ulas', 'E1', 'hâl A + "ulaşıldı" + 4 gün · kaydırınca ulaşılır: Takip mesajı yazdır · takip uyarısı', { ...KT4, ce: bos, pe: bos }, ['ek'], { hal: 'Aulas4', ek: 'ulasT' });
+A('E1M.takip4.dg', 'E1', 'hâl A + "ulaşıldı" + 4 gün · takip uyarısına dokun', { ...KT4, ce: takipTik, pe: takipTik }, ['ekran', 'giden', 'bildirim', 'istek'], { hal: 'Aulas4' });
+A('E1M.takip4.sifir', 'E1', 'takip uyarısı · yazılacak taslak yokken (canlı: sunucu 0 taslak döner · P: aynı müşteriye bekleyen takip taslağı var)', { ch: acCanli, ce: takipTik, ph: async s => { await pTakip4(s); await takipTik(s); await s.p.waitForSelector('.bildirim', { state: 'detached', timeout: 8000 }); }, pe: takipTik }, ['bildirim'], { hal: 'Aulas4', takipSifir: true });
+// P kaydında OLMAYAN veriyle çıkan canlı öğeler (canlı kopyaya yalnız bu adımlarda verilir: OX). Canlıda ölçülür; P'de öğenin yokluğu ölçülür; gerekçe GEREKCE'de.
+//   plan (meta.recla_plan: 3 odak etiketi + günlük hacim 5) → "Haftalık iş hızı" (:12581-12609 · :12882-12905) · "Takım hazır" (:12566-12580 · :12907-12917)
+//   kanal sayacı (owner/reach yanıtı) → "Reach … detay →" (:12676-12697 · :12923-12930) · kendi Gemini anahtarı → "✓ AI" çipi (:12764)
+//   sistemler (meta.recla_systems = P kaydındaki 4 sistem) → "Sistem:" çipleri (:12787-12806 · :12950-12965); P'de karşılığı Sistem çip sırası
+const OX = { leadSayi: 0, meta: () => ({ recla_plan: { focus_tags: ['seo', 'reels', 'ads'], channels: [{ type: 'email', daily_volume: 5 }] }, recla_systems: P_SISTEM, active_system_id: (P_SISTEM[0] || {}).id, api_keys: { gemini: 'olcum-icin-sahte-deger' } }),
+  reach: { channels: [{ type: 'email', status: 'active', today_sent: 3, cap_per_day: 50 }] } };
+const yalnizC = (id, ekran, ad, ce, alanlar, o) => A(id, ekran, ad, { ...E1F, ce, pe: bos }, alanlar, o);
+yalnizC('E1P.hiz', 'E1', 'canlı kopyada plan var · "Haftalık iş hızı" çubuğu', bos, ['ek'], { ...OX, ek: 'hiz' });
+yalnizC('E1P.hiz.dg', 'E1', 'canlı kopyada plan var · "Haftalık iş hızı"na dokun', s => tikla(s.p, s.p.locator('[data-pace]'), 3000), ['ekran', 'giden', 'cevap'], OX);
+yalnizC('E1P.takim', 'E1', 'canlı kopyada plan var · "Takım hazır, tek tık başlat"', bos, ['ek'], { ...OX, ek: 'takim' });
+yalnizC('E1P.takim.dg', 'E1', 'canlı kopyada plan var · "Takım hazır"a dokun', s => tikla(s.p, s.p.locator('[data-team-go]'), 3000), ['ekran', 'giden', 'cevap'], OX);
+yalnizC('E1R.cip', 'E1', 'canlı kopyada bağlı kanal sayacı var · "Reach" satırı', bos, ['ek'], { ...OX, ek: 'reach' });
+yalnizC('E1R.dg', 'E1', 'canlı kopyada bağlı kanal sayacı var · "detay →"', s => tikla(s.p, s.p.locator('[data-go-reach]'), 1800), ['ekran'], OX);
+yalnizC('E1K.cip', 'E1', 'canlı kopyada kendi yapay zekâ anahtarı var · Durum çipleri', bos, ['ek'], { ...OX, ek: 'durumCip' });
+yalnizC('E1K.dg', 'E1', 'canlı kopyada kendi yapay zekâ anahtarı var · Durum › AI', s => tikla(s.p, s.p.locator('.rc-welcome__core-chip', { hasText: 'AI' }), 1400), ['ekran'], OX);
+const pSistemCip = s => s.p.locator('.sekme-kok:not([hidden]) .cipler', { has: s.p.locator('.et', { hasText: /^Sistem$/ }) }).locator('button.cip');
+A('E1S.cip', 'E1', 'Sistem çipleri (canlı kopyaya P kaydındaki sistemler verildi)', { ...E1F, ce: bos, pe: bos }, ['ek'], { ...OX, ek: 'sistemCip' });
+A('E1S.sec', 'E1', 'Sistem › ikinci sisteme geç', { ...E1F, ce: s => tikla(s.p, s.p.locator('.rc-welcome__sys-chip').nth(1), 5200), pe: s => tikla(s.p, pSistemCip(s).nth(1), 1400) }, ['bildirim', 'istek', 'ek'], { ...OX, ek: 'sistemCip' });
+A('E1S.ayni', 'E1', 'Sistem › seçili sisteme dokun', { ...E1F, ce: s => tikla(s.p, s.p.locator('.rc-welcome__sys-chip').nth(0), 1800), pe: s => tikla(s.p, pSistemCip(s).nth(0), 1400) }, ['bildirim', 'istek', 'ek'], { ...OX, ek: 'sistemCip' });
+A('E1Q.yok', 'E1', '"Hızlı senaryolar" (canlı kaynağında var, :12473-12510): ekrana basılıyor mu', { ...E1F, ce: bos, pe: bos }, ['ek'], { leadSayi: 0, ek: 'qp' });
+A('E1Q.yok.A', 'E1', '"Hızlı senaryolar" · hâl A (3 aday)', { ...KH.A, ce: bos, pe: bos }, ['ek'], { hal: 'A', ek: 'qp' });
+A('E1O.kapi', 'E1', 'canlı kopyada hedef kitle boş · ana ekranda ne açılıyor', { ...E1F, ce: bos, pe: bos }, ['ek'], { leadSayi: 0, icp: '', ek: 'onbKapi' });
+// E4K müşterinin telefonu · e-postası · sitesi kayıtta varken (yalnız canlı kopyada: HAL.K; P adayları örnek, iletişim bilgisi yok): üst bağlantılar ·
+//   "WA mesajı" · "Tel scripti" · "Şimdi yaz ve gönder" (canlı :7031-7036 · :7075-7076 · :7093-7105 · :7314-7356)
+const KM = { ch: canliMusteri, ph: pMusteri }, pYokEt = async s => { s.kayit.pYok = true; };
+A('E4K.baglanti', 'E4', 'canlı kopyada müşterinin telefonu · e-postası · sitesi var · üst bağlantılar', { ...KM, ce: bos, pe: bos }, ['ek'], { hal: 'K', ek: 'iletisim' });
+A('E4K.sor', 'E4', "canlı kopyada müşterinin telefonu var · Recla'ya sor çipleri", { ...KM, ce: bos, pe: bos }, ['ek'], { hal: 'K', ek: 'sorCip' });
+A('E4K.elle', 'E4', 'canlı kopyada müşterinin iletişim bilgisi var · "Şimdi yaz ve gönder" bölümü', { ...KM, ce: bos, pe: bos }, ['ek'], { hal: 'K', ek: 'elle' });
+A('E4K.wa', 'E4', "canlı kopyada müşterinin telefonu var · Recla'ya sor › WA mesajı", { ...KM, ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-quick="wa"]'), 3000), pe: pYokEt }, ['ekran', 'giden', 'cevap'], { hal: 'K' });
+A('E4K.tel', 'E4', "canlı kopyada müşterinin telefonu var · Recla'ya sor › Tel scripti", { ...KM, ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-quick="call"]'), 3000), pe: pYokEt }, ['ekran', 'giden', 'cevap'], { hal: 'K' });
+A('E4K.elle.bos', 'E4', 'canlı kopyada iletişim bilgisi var · Şimdi yaz ve gönder · boş mesajla Gönder', { ...KM, ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-manual-send]'), 1200), pe: pYokEt }, ['bildirim', 'soru', 'istek'], { hal: 'K' });
+A('E4K.elle.iptal', 'E4', 'canlı kopyada iletişim bilgisi var · Şimdi yaz ve gönder · "Merhaba" + Gönder · soruya hayır', { ...KM, ce: async s => { await s.p.fill('#rc-drawer-sheet [data-manual-content]', 'Merhaba'); await tikla(s.p, s.p.locator('#rc-drawer-sheet [data-manual-send]'), 1500); }, pe: pYokEt }, ['soru', 'bildirim', 'istek'], { hal: 'K' });
+A('E4K.elle.gonder', 'E4', 'canlı kopyada iletişim bilgisi var · Şimdi yaz ve gönder · "Merhaba" + Gönder · soruya evet', { ...KM, ce: async s => { await s.p.fill('#rc-drawer-sheet [data-manual-content]', 'Merhaba'); s.kayit.cevap = ''; await tikla(s.p, s.p.locator('#rc-drawer-sheet [data-manual-send]'), 2200); }, pe: pYokEt }, ['soru', 'bildirim', 'istek'], { hal: 'K' });
 // E2 mesaj geri bildirimi (son robot mesajının altındaki çubuk)
 const E2 = (id, ad, csec, pad, alanlar, o = {}) => A(id, 'E2', ad, { ch: canliCevap, ce: async s => { if (o.cevap) s.kayit.cevap = o.cevap; await canliRemix(csec)(s); }, ph: pCevap, pe: async s => { if (o.cevap) s.kayit.cevap = o.cevap; await pGb(pad)(s); } }, alanlar, o);
 E2('E2.1', 'Kopyala', '.rc-bub__copy', 'Kopyala', ['bildirim', 'ek', 'giden'], { ek: 'pano' });
@@ -491,6 +618,14 @@ for (const [ad, k] of [['İlk mail yaz', 'email'], ['Araştır', 'research'], ['
   A('E4.sor.' + k, 'E4', "Recla'ya sor › " + ad, { ...MD, ce: s => tikla(s.p, s.p.locator(`[data-quick="${k}"]`), 3000), pe: s => tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .sor-cip', { hasText: new RegExp('^' + ad + '$') }), 3600) }, ['ekran', 'giden', 'cevap'], { lead: true });
 { const [ce, pe] = durumTik('cevap geldi');
   A('E4.sor.reply', 'E4', "durum › cevap geldi, sonra Recla'ya sor › Cevap önersin", { ...MD, ce: async s => { await ce(s); await tikla(s.p, s.p.locator('[data-quick="reply"]'), 3000); }, pe: async s => { await pe(s); await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .sor-cip', { hasText: /^Cevap önersin$/ }), 3600); } }, ['ekran', 'giden', 'cevap'], { lead: true }); }
+// tur 2 · deneme 2 (KAYNAK kapısı): duruma göre öne çıkan öteki çipler (canlı :7048-7073) ve satış tutarı › düzenle (:7239-7249) de tıklanır
+for (const [id, d, ad, k] of [['E4.sor.followup', 'ulaşıldı', 'Takip mesajı yaz', 'followup'], ['E4.sor.close', 'görüşüyor', 'Kapama mesajı yaz', 'close'], ['E4.sor.postmortem', 'kayıp', 'Post-mortem analiz', 'postmortem'], ['E4.sor.mail', 'ulaşıldı', 'Mail', 'email']]) { const [ce, pe] = durumTik(d);
+  A(id, 'E4', `durum › ${d}, sonra Recla'ya sor › ${ad}`, { ...MD, ce: async s => { await ce(s); await tikla(s.p, s.p.locator(`#rc-drawer-sheet [data-quick="${k}"]`), 3000); }, pe: async s => { await pe(s); await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .sor-cip', { hasText: new RegExp('^' + ad + '$') }), 3600); } }, ['ekran', 'giden', 'cevap'], { lead: true }); }
+const kazan1500 = async s => { s.kayit.cevap = IST.tutar; await durumTik('kazanıldı')[s.taraf === 'canli' ? 0 : 1](s); };
+const tutarTik = async s => { await s.p.waitForTimeout(4600);  // "Durum: kazanıldı" bildirimi kapansın (iki bildirim aynı anda ekrandayken gözlemci ikisini dönüşümlü sayar)
+  await (s.taraf === 'canli' ? tikla(s.p, s.p.locator('#rc-drawer-sheet [data-edit-sold]'), 1800) : tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .satis-duzenle'), 1400)); };
+for (const [id, cevap, ad] of [['E4.tutar.iptal', null, 'soru iptal'], ['E4.tutar.degis', '2500', '2500'], ['E4.tutar.kaldir', '', 'boş bırak (kaldır)']])
+  A(id, 'E4', 'kazanıldı 1500 → Satış › düzenle · ' + ad, { ...MD, ce: async s => { await kazan1500(s); if (cevap != null) s.kayit.cevap = cevap; await tutarTik(s); }, pe: async s => { await kazan1500(s); if (cevap != null) s.kayit.cevap = cevap; await tutarTik(s); } }, ['soru', 'bildirim', 'ek'], { ek: 'musteri', lead: true });
 // E4 deneme 2 · durumun kaydı (canlı :7141-7171 PATCH leads.status; liste :6506 ve detay aynı kayıttan): durum dizisi → Geri → liste → yeniden aç → Recla'ya sor
 const DIZI = ['kuyruk', 'cevap geldi', 'görüşüyor', 'kazanıldı', 'kayıp', 'randevu'];
 const diziKos = async s => { for (const d of DIZI) { if (d === 'kazanıldı') s.kayit.cevap = IST.tutar; const [ce, pe] = durumTik(d); await (s.taraf === 'canli' ? ce : pe)(s); } };
@@ -580,7 +715,7 @@ const GEREKCE = {
   'E1.9:bildirim': 'Aynı sebep (E1.9).',
   'E4.sor.email:ekran': 'Canlı kusuru: "Recla\'ya sor" çipi detay sayfasını kaldırır ama body.rc-page-active kalır (sheet.remove(), app/index.html:7283), sohbet gizli ve ekran boş kalır; istem yine gider. P canlının amacını yapar (kod yorumu :7291 "Home\'a dön ve composer\'ı doldur + submit"): sohbet açılır. Canlının kusuru P\'ye kopyalanmadı.',
 };
-for (const k of ['research', 'angle', 'risk', 'reply']) GEREKCE[`E4.sor.${k}:ekran`] = GEREKCE['E4.sor.email:ekran'];
+for (const k of ['research', 'angle', 'risk', 'reply', 'followup', 'close', 'postmortem', 'mail']) GEREKCE[`E4.sor.${k}:ekran`] = GEREKCE['E4.sor.email:ekran'];
 GEREKCE['E4.kalici.sor:ekran'] = GEREKCE['E4.sor.email:ekran'];
 GEREKCE['E1.durum.Test:ekran'] = GEREKCE['E1.durum.Mail:ekran'];
 // ── deneme 3 ──
@@ -591,6 +726,7 @@ const CANLI_BOS = 'Canlı kusuru (E4.sor ile aynı kod yolu: sheet.remove() + sh
 for (const k of ['E4.cevaponer', 'E4.tavsiye.aktar']) GEREKCE[k + ':ekran'] = (w, c, p) => /^boş/.test(c) && p === 'sohbet' ? CANLI_BOS : null;
 const OLU = ad => `Canlı kusuru: müşteri detayındaki ${ad} düğmesinin dinleyicisi yok (dinleyiciler yalnız Onay kuyruğunun renderQueue'sunda, app/index.html:8491-8532; renderLeadDetail bu düğmeyi basar ama bağlamaz): dokunuş sonuçsuz (ölçüldü). P canlının kuyruk dinleyicisindeki işi yapar (metin birebir); ölü düğme P'ye kopyalanmadı.`;
 GEREKCE['E4.yanitla:ekran'] = (w, c, p) => /^kart:/.test(c) && p === 'sohbet' ? OLU('↩ Yanıtla') : null;
+GEREKCE['E4.yanitla:form'] = (w, c, p) => c === '(yok)' && /formu açıldı ×1/.test(p) ? OLU('↩ Yanıtla') + ' P\'de istem gittiği için (yazma niyetli) önce satış bilgisi formu açılır; canlıda düğme ölü olduğu için istem de form da yok.' : null;
 GEREKCE['E4.yanitla:giden'] = (w, c, p) => c === '(yok)' && /lead'inin şu inbound mesajına yanıt taslığı çıkar: "Fiyat nedir\?"/.test(p) ? OLU('↩ Yanıtla') : null;
 GEREKCE['E4.kopya:bildirim'] = (w, c, p) => c === '(yok)' && p === 'Mesaj panoya kopyalandı' ? OLU('⧉ (kopyala)') : null;
 GEREKCE['E4.kupa:bildirim'] = (w, c, p) => p === c + ' / Bu mesaj kapanış olarak işaretlendi' || p === c + ' | Bu mesaj kapanış olarak işaretlendi' ? OLU('kapanış işareti') + ' Önceki bildirim ("' + c + '") iki tarafta aynı.' : null;
@@ -626,6 +762,46 @@ GEREKCE['E4.kaydir.asagi:ekran'] = (w, c, p) => c === CYOK && p === 'sayfa:' + l
 GEREKCE['E1.kaydir:ekran'] = (w, c, p) => c === CYOK && p === 'ana ekran' ? CEK_G : null;
 GEREKCE['E1.kaydir:yazi'] = (w, c, p) => c === CYOK && p !== '(boş)' ? CEK_G : null;
 
+// ── tur 2 · deneme 2 ──
+const SUNUCU_P = 'P veritabanına bağlı değil (prototipte hesap ve sunucu yok): aynı kayıt sayfa belleğinde tutulur.';
+GEREKCE['E1D.not:ek'] = (w, c, p) => c === "sonra ayarlar'dan değiştirebilirsin." && p === '(yok)' ? 'Canlı formun altında "Sonra Ayarlar\'dan değiştirebilirsin." yazıyor; canlı Ayarlar\'da bu dört alanı değiştiren bir yer yok (canlı kaynağında sales_profile yalnız bu formda yazılıyor: app/index.html:5154-5155; başka yerde 0 kullanım, sayıldı). P doğru olmayan cümleyi taşımadı; formun öteki bütün metinleri aynı (E1D.ac).' : null;
+for (const k of ['E1D.kaydet']) GEREKCE[k + ':istek'] = (w, c, p) => c === 'PATCH /rest/v1/owners | POST /functions/v1/claude-proxy/chat' && p === '(yok)' ? 'Canlı satış bilgisini sunucuya yazar (owners.sales_profile, PATCH), sonra tutulan istemi sohbet sunucusuna gönderir (claude-proxy/chat); ölçümde iki istek de yerelde karşılandı. ' + SUNUCU_P + ' Kaydedilen değerler iki tarafta aynı (E1D.tam); giden istem ve robot cevabı aynı (giden · cevap alanları).' : null;
+GEREKCE['E1D.kapat:yazi'] = (w, c, p) => c === '(boş)' && p !== '(boş)' ? 'Canlı, adımın istemini yazma kutusuna yazıp gönderir (:12455-12459); form açılınca kutu boşaltılır (:16498), açılıştaki ilk arama komutu da gider. P adımın istemini kutuya yazmadan gönderir; kutudaki ilk arama komutu (E1.0) yerinde kalır. İki tarafta da form kapanınca istem gitmez (giden aynı) ve ana ekrana dönülür (ekran aynı).' : null;
+GEREKCE['E1M.takip4.dg:istek'] = (w, c, p) => c === 'POST /functions/v1/claude-proxy/owner/followup-now' && p === '(yok)' ? 'Canlı düğme sohbete gitmeden sunucuya yazdırır (owner/followup-now; ölçümde istek yerelde karşılandı ve başarı yanıtı verildi: canlı sunucu çağrılmadı, canlıya yazma yok). P\'de sunucu ve yapay zekâ yok: aynı müşteriye örnek bir takip taslağı Onay\'a konur (sohbetteki "Takip yaz" metni, "örnek" etiketli). Bildirim iki tarafta aynı.' : null;
+const G_PLAN = 'Yalnız kayıtta plan varken çıkar (canlı owners.meta.recla_plan; plan, canlının kayıt akışındaki plan kartı onaylanınca yazılır). P\'nin iş kayıtlarında plan yok (odak etiketi ve kanal başına günlük hacim alanı yok; IS_TOHUM), uydurulmadı; aynı veride canlıda da çıkmaz (E0.E1 · E0.E1.Y · E0.E1.A envanteri). P\'de işin yönü MONEY IN yoluyla seçilir (S14 · MONEY IN FIRST), günlük hedef sohbetteki Bugün kartında.';
+GEREKCE['E1P.hiz:ek'] = (w, c, p) => /haftalık iş hızı/.test(c) && p === '(yok)' ? '"Haftalık iş hızı" çubuğu (haftalık hedef = plandaki kanalların günlük hacmi × 7; son 7 günün gönderimiyle karşılaştırır). ' + G_PLAN : null;
+for (const a of ['ekran', 'giden', 'cevap', 'form']) GEREKCE['E1P.hiz.dg:' + a] = (w, c, p) => (a === 'ekran' ? c === 'sohbet' && p === 'ana ekran' : a === 'giden' ? /^Haftalık hedef 35, şu ana kadar gönderim 0/.test(c) && p === '(yok)' : a === 'cevap' ? c === 'robot cevabı geldi' && p === '(yok)' : /formu açıldı ×1/.test(c) && p === '(yok)')
+  ? 'Canlıda "Haftalık iş hızı"na dokununca sohbete "Haftalık hedef N, şu ana kadar gönderim M (eksik K). Hızı yakala…" istemi gider' + (a === 'form' ? ' (istemde "batch" geçtiği için önce satış bilgisi formu açılır)' : '') + '. P\'de bu çubuk yok; aynı dokunuş yapılamaz. ' + G_PLAN : null;
+GEREKCE['E1P.takim:ek'] = (w, c, p) => /takım hazır, tek tık başlat/.test(c) && p === '(yok)' ? '"Takım hazır, tek tık başlat" düğmesi (plandaki en az 3 odak etiketiyle). ' + G_PLAN : null;
+for (const a of ['ekran', 'giden', 'cevap']) GEREKCE['E1P.takim.dg:' + a] = (w, c, p) => (a === 'ekran' ? c === 'sohbet' && p === 'ana ekran' : a === 'giden' ? /^Plan'daki lazer focus tag'leriyle Agentic Team kur/.test(c) && p === '(yok)' : c === 'robot cevabı geldi' && p === '(yok)')
+  ? 'Canlıda "Takım hazır"a dokununca sohbete "Plan\'daki lazer focus tag\'leriyle Agentic Team kur ve şimdi çalıştır: …" istemi gider. P\'de bu düğme yok; aynı dokunuş yapılamaz. ' + G_PLAN : null;
+const G_REACH = 'Yalnız bağlı ve etkin bir gönderim kanalı varken çıkar (sunucunun owner/reach yanıtı; kanal başına bugünkü gönderim / günlük tavan). P\'de bağlı gönderim kanalı yok (Gmail bağlı değil; test modu: onaylanan taslak gerçek alıcıya gitmez) ve prototipte kanal bağlanmaz (hesap ve izin akışı yok); sayılacak gönderim 0. Aynı veride canlıda da çıkmaz (E0.E1 envanteri).';
+GEREKCE['E1R.cip:ek'] = (w, c, p) => /^reach:/.test(c) && p === '(yok)' ? '"Reach" satırı. ' + G_REACH : null;
+GEREKCE['E1R.dg:ekran'] = (w, c, p) => /^kart: ?Ayarlar$/.test(c) && p === 'ana ekran' ? 'Canlıda "detay →" Ayarlar kartını açıp kanal sayaçlarına kaydırır. P\'de bu satır yok; aynı dokunuş yapılamaz. ' + G_REACH : null;
+const G_AI = 'Yalnız kullanıcı kendi Gemini anahtarını kaydettiyse çıkar (owners.meta.api_keys.gemini; canlı :12757 · :12764). Prototipte anahtar girilmez ve saklanmaz (güvenlik kuralı: anahtar ve kimlik bilgisi girilmez); P Araçlar\'ında Gemini satırı "Gerekmez, kendi kotan" der. Aynı veride (anahtar yok) canlıda da çıkmaz (E1.durum: iki çip, aynı).';
+GEREKCE['E1K.cip:ek'] = (w, c, p) => dz(c).join('|') === 'Mail|AI|Test' && dz(p).join('|') === 'Mail|Test' ? 'Durum şeridinde "✓ AI" çipi. ' + G_AI : null;
+GEREKCE['E1K.dg:ekran'] = (w, c, p) => /^kart: ?Ayarlar$/.test(c) && p === 'ana ekran' ? 'Canlıda "AI" çipi öteki Durum çipleri gibi Ayarlar\'ı açar (E1.durum.Mail ile aynı dinleyici, :12839-12843). P\'de bu çip yok; aynı dokunuş yapılamaz. ' + G_AI : null;
+GEREKCE['E1S.sec:bildirim'] = (w, c, p) => c === 'Aktif sistem değişti, yenileniyor…' && /^Sistem değişti: /.test(p) ? 'Aynı iş: seçili sistem değişir (ek alanı aynı: ikinci çip seçili). Canlı seçimi sunucuya yazıp sayfayı yeniden yükler ve "yenileniyor…" der; P\'de sunucu yok, seçim yerinde değişir ve bildirim yeni sistemin adını söyler.' : null;
+GEREKCE['E1S.sec:istek'] = (w, c, p) => /^PATCH \/rest\/v1\/owners( \| POST \/rest\/v1\/rpc\/son_hareket)?$/.test(c) && p === '(yok)' ? 'Canlı seçili sistemi sunucuya yazar (owners.meta.active_system_id, PATCH) ve sayfayı yeniden yükler (yeniden yüklenen sayfa son hareket zamanını da yazar: rpc/son_hareket); ölçümde istekler yerelde karşılandı. ' + SUNUCU_P : null;
+GEREKCE['E1O.kapi:ek'] = (w, c, p) => c === 'kayıt formu: Üç satır, sonra arıyorum · karşılama cümlesi yok' && p === 'kayıt formu yok · karşılama cümlesi var' ? 'Canlıda hedef kitle (owners.icp) boşken ana ekran açılmaz: "Üç satır, sonra arıyorum" kayıt formu çıkar (ne · kime · nerede), karşılama cümlesi basılmaz; karşılama bölgesinin bu dalındaki örnek cümle düğmeleri ve "Son taslak" çipi de yalnız bu hâlde basılır (:12117-12150 · :12262-12311). Korunan karşılama ekranı bu değil. P\'de iş kurma B ve C akışlarıyla yapılır (S14, 28 Eyl 07:03); CryptoHighway kaydında hedef kitle yok ama iş kurulu olduğu için karşılama açılır (E1.3 gerekçesi).' : null;
+const G_ILETISIM = 'Yalnız müşterinin telefonu, e-postası ya da sitesi kayıtta varken çıkar (canlı renderLeadDetail :7031-7036 · :7075-7076 · :7093). P\'nin adayları örnek (gerçek kişi ya da kurum değil): telefon, e-posta ve site alanı kayıtta yok, uydurulmadı. Aynı veride canlıda da çıkmaz (E0.E4 · E0.E4.A envanteri).';
+GEREKCE['E4K.baglanti:ek'] = (w, c, p) => { const C = dz(c), P = dz(p); return C.length === 5 && /^Ara tel:/.test(C[0]) && /^WhatsApp https:\/\/wa\.me\//.test(C[1]) && /^Email mailto:/.test(C[2]) && /^Site https:\/\/ornek\.test/.test(C[3]) && /^Harita /.test(C[4]) && P.length === 4 && P[3] === C[4]
+  ? 'Canlıda telefonu, e-postası ve sitesi olan müşteride dört bağlantı daha çıkar: Ara (tel:) · WhatsApp (wa.me) · Email (mailto:) · Site. ' + G_ILETISIM + ' Harita bağlantısı iki tarafta aynı (E4.harita). P\'deki Sohbet · Ara · Randevu düğmeleri P4 müşteri detayının kendi parçaları (envanter gerekçesi): Ara, arama notu kartını açar; telefon numarası olmadığı için tel: bağlantısı değildir.' : null; };
+GEREKCE['E4K.sor:ek'] = (w, c, p) => { const C = dz(c), P = dz(p); return C.length === P.length + 2 && C.slice(0, P.length).join('|') === P.join('|') && C.slice(-2).join('|') === 'WA mesajı|Tel scripti' ? '"Recla\'ya sor" çiplerinin sonunda iki çip daha: "WA mesajı" ve "Tel scripti". Öteki çipler ve sırası aynı. ' + G_ILETISIM : null; };
+GEREKCE['E4K.elle:ek'] = (w, c, p) => /Şimdi yaz ve gönder/.test(c) && p === '(yok)' ? '"Şimdi yaz ve gönder" bölümü (kanal seçimi · metin kutusu · Gönder): mesajı onay kuyruğu olmadan, bağlı kanaldan doğrudan gönderir. ' + G_ILETISIM + ' Ayrıca P\'de gönderim yok (test modu, bağlı kanal yok); P\'de her mesaj Onay\'dan geçer (S14 "sen onaylamadan gitmez").' : null;
+const pdeYok = (kosul, metin) => (w, c, p) => p === "P'de yok" && kosul(c) ? metin + ' P\'de bu düğme yok; aynı dokunuş yapılamaz. ' + G_ILETISIM : null;
+GEREKCE['E4K.wa:ekran'] = pdeYok(c => c === 'sohbet', 'Canlıda "WA mesajı" sohbeti açar.');
+GEREKCE['E4K.wa:giden'] = pdeYok(c => /Bu lead için kısa \(max 3 cümle\) WhatsApp mesajı yaz/.test(c), 'Canlıda "WA mesajı" sohbete "… kısa (max 3 cümle) WhatsApp mesajı yaz … Onay kuyruğuna bırak." istemini gönderir.');
+GEREKCE['E4K.wa:cevap'] = pdeYok(c => c === 'robot cevabı geldi', 'Canlıda istem gider, robot cevap verir.');
+GEREKCE['E4K.wa:form'] = pdeYok(c => /formu açıldı ×1/.test(c), 'Canlıda istem yazma niyetli olduğu için önce satış bilgisi formu açılır (E1D).');
+GEREKCE['E4K.tel:ekran'] = pdeYok(c => c === 'sohbet', 'Canlıda "Tel scripti" sohbeti açar.');
+GEREKCE['E4K.tel:form'] = pdeYok(c => /formu açıldı ×1/.test(c), 'Canlıda istemde "cevap" ve "hazırla" geçtiği için yazma niyetli sayılır; önce satış bilgisi formu açılır (E1D).');
+GEREKCE['E4K.tel:giden'] = pdeYok(c => /Bu lead için telefon araması scripti hazırla/.test(c), 'Canlıda "Tel scripti" sohbete "… telefon araması scripti hazırla …" istemini gönderir.');
+GEREKCE['E4K.tel:cevap'] = pdeYok(c => c === 'robot cevabı geldi', 'Canlıda istem gider, robot cevap verir.');
+for (const [k, b, so, i] of [['E4K.elle.bos', 'Mesaj boş.', '(yok)', '(yok)'], ['E4K.elle.iptal', '(yok)', 'GÖNDERİLECEK', '(yok)'], ['E4K.elle.gonder', 'Mesaj gönderildi', 'GÖNDERİLECEK', 'POST /functions/v1/claude-proxy/owner/manual-send']])
+  for (const [a, bek] of [['bildirim', b], ['soru', so], ['istek', i]]) GEREKCE[`${k}:${a}`] = pdeYok(c => bek === '(yok)' ? c === '(yok)' : c.includes(bek),
+    k === 'E4K.elle.bos' ? 'Canlıda boş mesajla Gönder "Mesaj boş." der, soru sormaz, istek atmaz.' : k === 'E4K.elle.iptal' ? 'Canlıda Gönder önce sorar ("… bu mesaj email kanalından GÖNDERİLECEK (onay kuyruğu yok). Devam?"); hayır denince istek atılmaz.' : 'Canlıda soruya evet denince mesaj sunucuya gönderilir (owner/manual-send; ölçümde istek yerelde karşılandı, canlı sunucu çağrılmadı) ve "Mesaj gönderildi" der.');
+
 // ── koşu ──
 async function kos(adim, w, taraf, lead) {
   const s = await baglam(w, taraf, adim.o); s.taraf = taraf; s.w = w;
@@ -634,6 +810,7 @@ async function kos(adim, w, taraf, lead) {
     await (taraf === 'canli' ? adim.f.ch : adim.f.ph)(s);
     const once = await imza(s, s.p); const dbOnce = s.kayit.db.length;
     await (taraf === 'canli' ? adim.f.ce : adim.f.pe)(s);
+    await formGec(s.p, 3400);
     const im = await imza(s, s.p);
     const url = new URL(s.p.url()), kok = new URL(taraf === 'canli' ? UC : UP);
     if (url.origin !== kok.origin) im.ekran = 'sayfadan çıkar → ' + url.host + url.pathname;
@@ -646,10 +823,11 @@ async function kos(adim, w, taraf, lead) {
     kayit.soru = s.kayit.soru.join(' | ') || '(yok)';
     kayit.dis = s.kayit.dis.length ? 'dış adres: ' + [...new Set(s.kayit.dis.map(x => x.split(' ')[1].split('/')[0]))].join(', ') : '(yok)';
     kayit.dosya = s.kayit.dosya ? 'seçme penceresi açıldı' : '(yok)';
+    kayit.form = FORM.get(s.p) ? 'satış bilgisi formu açıldı ×' + FORM.get(s.p) : '(yok)';
     kayit.db = s.kayit.db;
     kayit.istek = [...new Set(s.kayit.db.slice(dbOnce).map(x => x.split(' ').slice(0, 2).join(' ')).filter(x => !/ \/auth\/v1\//.test(x)))].join(' | ') || '(yok)';
     if (adim.o.ek && !s.kayit.pYok && !s.kayit.cYok) { const e = typeof adim.o.ek === 'string' ? EK[adim.o.ek] : EK.gbDugme(adim.o.ek); kayit.ek = await e[taraf](s.p); if (adim.o.ilkSatir && typeof kayit.ek === 'string') kayit.ek = kayit.ek.split(/(?<=\.)\s/)[0]; }
-    if (s.kayit.pYok) for (const a of adim.alanlar) kayit[a] = "P'de yok";
+    if (s.kayit.pYok) for (const a of [...adim.alanlar, 'form']) kayit[a] = "P'de yok";
     if (s.kayit.cYok) for (const a of adim.alanlar) kayit[a] = 'canlıda yok';
     kayit.hata = s.hata;
   } catch (e) { kayit.kor = String(e.message || e).split('\n')[0].slice(0, 200); }
@@ -684,6 +862,11 @@ const canliVeri = (v, degis = {}) => { const simdi = Date.now(), iso = t => new 
   return { leads, msgs, batches }; };
 const pvY = await pVeri(pMusteri), pvA = await pVeri(pAraEkle);
 HAL = { Y: canliVeri(pvY), A: canliVeri(pvA), Ycevap: canliVeri(pvY, { 0: { status: 'replied' } }), Aulas: canliVeri(pvA, { 0: { status: 'reached' } }) };
+// tur 2: takip uyarısı hâli (A + ilk müşteri ulaşıldı, bütün kayıt 4 gün önce) · iletişim bilgisi olan müşteri (yalnız canlı kopyada; P adaylarında yok)
+HAL.Aulas4 = (() => { const v = canliVeri(pvA, { 0: { status: 'reached' } }); const t = new Date(Date.now() - 4 * 864e5).toISOString(); v.leads.forEach(l => { l.created_at = t; l.updated_at = t; }); return v; })();
+HAL.K = canliVeri(pvY, { 0: { phone: '+90 555 000 00 00', whatsapp: '+90 555 000 00 00', email: 'ornek@ornek.test', website: 'https://ornek.test' } });
+P_SISTEM = ((pvA.is || {}).sistemler || []).map(x => ({ id: x.id, name: x.ad }));  // P kaydındaki sistemler → canlı kopyanın recla_systems'i (OX)
+kunye.p_sistem = P_SISTEM.map(x => x.name); kunye.p_satis_bilgisi = (pvA.is || {}).satisBilgi ? 'dolu' : 'boş';
 const lead = HAL.Y.leads[0], leadA = HAL.A.leads[0];  // E4: #a-musteridetay'ın açtığı müşteri (db.musteri[0]) · hâl A'da ilk aday
 { const s = await baglam(1280, 'p'); s.taraf = 'p'; await acP(s, 'a');
   pIs = await s.p.evaluate(() => { const i = window.__rcApp && window.__rcApp.is; return i ? { ad: i.ad, ne: i.teklif || i.tur || '', icp: i.icp || '', sehir: i.sehir || '' } : null; });
@@ -694,7 +877,8 @@ const satirlar = [];
 for (const w of GEN) for (const adim of ADIMLAR) {
   if (SADECE && !SADECE.has(adim.ekran) && !SADECE.has(adim.id)) continue;
   const [c, p] = await Promise.all([kos(adim, w, 'canli', lead), kos(adim, w, 'p', lead)]);
-  const alanlar = adim.alanlar.map(alan => {
+  const formVar = [c.form, p.form].some(x => x && x !== '(yok)' && x !== "P'de yok");  // form bir tarafta açıldıysa "form" alanı da karşılaştırılır
+  const alanlar = (formVar && !adim.alanlar.includes('form') ? [...adim.alanlar, 'form'] : adim.alanlar).map(alan => {
     const cv = alanNorm(alan, c[alan]), pv = alanNorm(alan, p[alan]);
     const esit = cv === pv; const G = GEREKCE[adim.id + ':' + alan]; const g = esit ? undefined : typeof G === 'function' ? G(w, cv, pv) || undefined : G;
     return { alan, canli: cv, p: pv, sonuc: c.kor || p.kor ? 'kör' : esit ? 'aynı' : g ? 'fark · gerekçeli' : 'fark · GEREKÇESİZ', gerekce: esit ? undefined : g };
@@ -739,6 +923,12 @@ const ENV = [
   { id: 'E0.E1.A', ekran: 'E1', hal: 'A', ad: 'karşılama · hâl A (aramadan 3 aday)', ...KH.A, ck: null, pk: null, o: { hal: 'A' } },
   { id: 'E0.E1.sicak', ekran: 'E1', hal: 'Ycevap', ad: 'karşılama · hâl Y + müşteri cevap geldi', ...KSC, ck: null, pk: null, o: { hal: 'Ycevap' } },
   { id: 'E0.E1.takip', ekran: 'E1', hal: 'Aulas', ad: 'karşılama · hâl A + müşteri ulaşıldı', ...KTK, ck: null, pk: null, o: { hal: 'Aulas' } },
+  // tur 2 · deneme 2
+  { id: 'E0.E1.takip4', ekran: 'E1', hal: 'Aulas4', ad: 'karşılama · hâl A + müşteri ulaşıldı + 4 gün (takip uyarısı)', ...KT4, ck: null, pk: null, o: { hal: 'Aulas4' } },
+  { id: 'E0.E1.X', ekran: 'E1', ad: 'karşılama · canlı kopyada plan + 4 sistem + kanal sayacı + kendi yapay zekâ anahtarı (P kaydında yalnız sistemler var)', ch: acCanli, ph: s => acP(s, 'a'), ck: null, pk: null, o: OX },
+  { id: 'E0.E1.form', ekran: 'E1', ad: 'satış bilgisi formu (kart)', ch: async s => { await acCanli(s); await adim2(s); }, ph: async s => { await acP(s, 'a'); await adim2(s); }, ck: '#rc-drawer-sheet', pk: '.tabaka.acik', o: FT },
+  { id: 'E0.E4.kazan', ekran: 'E4', ad: 'müşteri detayı · kazanıldı, tutar 1500 (Satış satırı)', ch: async s => { await canliMusteri(s); await kazan1500(s); }, ph: async s => { await pMusteri(s); await kazan1500(s); }, ck: '#rc-drawer-sheet', pk: 'e4p', o: { lead: true } },
+  { id: 'E0.E4.K', ekran: 'E4', ad: 'müşteri detayı · canlı kopyada telefon · e-posta · site var', ch: canliMusteri, ph: pMusteri, ck: '#rc-drawer-sheet', pk: 'e4p', o: { hal: 'K' } },
   { id: 'E0.E2', ekran: 'E2', ad: 'son robot mesajı + geri bildirim çubuğu', ch: async s => { await canliCevap(s); await s.p.locator('#rc-stream .rc-bub[data-role="assistant"]').last().hover(); await s.p.waitForTimeout(300); }, ph: pCevap, ck: 'e2c', pk: 'e2p', o: {} },
   ...[['marketing', 'Strategic Marketing'], ['automation', 'AI Automation'], ['business', 'Business Mastery']].map(([k, ad]) => ({ id: 'E0.E3.' + k, ekran: 'E3', robot: k, ad: 'robot kartı · ' + ad, ch: canliRobot(k), ph: pRobot(ad), ck: '#rc-drawer-sheet', pk: '.tabaka.acik', o: {} })),
   { id: 'E0.E4', ekran: 'E4', ad: 'müşteri detayı', ch: canliMusteri, ph: pMusteri, ck: '#rc-drawer-sheet', pk: 'e4p', o: { lead: true } },
@@ -751,7 +941,7 @@ const G_KABUK = 'Uygulama kabuğu (yan menü), korunan dört ekranın parçası 
 const G_PROTO = 'Prototip katmanı (yalnız prototipte, ürünün parçası değil): şerit Gezin · Aa · senaryo A/B/C (S14 28 Eyl 07:03 "2-3 çeşit prototip") · palet/tema ve #FF0033 anahtarı (S16 · S11 kural 6) · Recla Beyni bandı (S5). Canlıda karşılığı olmaz.';
 const G_MENU_P = 'P\'nin yan menüsü ve üst çubuğu (S4, 28 Eyl 06:47 · 06:50 · 22:34: yatay üçgen + Recla · iş seçici · Sistemler · Robot · İşler · Onay · Aktif İşler · Yeni iş; S6 "her yerde her yeri gezebilmeliyim" arama). Kabuk; korunan dört ekranın parçası değil.';
 const G_IS_P = 'İş adı ve iş seçici (S14: CryptoHighway tek iş, 28 Eyl 15:03; "içine işyeri ve ya proje entegre edilmiş gibi", 07:03): P\'de iş adı her ekranda; canlıda iş seçici yok.';
-const G_SISTEM_P = 'İşin sistemleri ve projesi (S14 07:03 "işyeri ve ya proje entegre edilmiş gibi": App Store · site · Satoshi\'s Keyboard projesi) ve MONEY IN kartı (S14 · MONEY IN FIRST): yalnız P\'de, canlıda karşılığı yok.';
+const G_SISTEM_P = 'Robot satırındaki "Değiştir" (S4, 28 Eyl 06:47 "Robot … seçili robot yazacak") ve MONEY IN kartının düğmesi (S14 · MONEY IN FIRST): yalnız P\'de, canlıda karşılığı yok. Sistem çiplerinin canlı karşılığı "Sistem:" şeridi (E1S).';
 const G_SEKME_P = 'P\'nin alt sekme çubuğu (P4 gezinme, S3 Claude iPhone): Sohbet · Onay · Cevaplar · Müşteriler · Daha. Canlıda aynı yerler yan menüde (kabuk). Ölçümde P\'de E4\'e #a-musteridetay derin bağlantısıyla (MONEY IN yolu seçili, 2 örnek aday) girilir; hâl A\'da Müşteriler sekmesi › satırla (E4.A.mesajlar · E4.ilkmesaj), Geri → liste → satır yolu E4.kalici.* adımlarında; Sohbet sekmesi E1M hâllerinde karşılamaya dönüş yolu.';
 const G_SISTEMSEC_P = 'Yazma kutusundaki sistem seçici (S4 "select system", 28 Eyl 22:34): yalnız P\'de.';
 const G_KART_P = 'Robot mesajındaki MONEY IN yolu kartı (P4 sohbeti, S14 MONEY IN): yalnız P\'de; canlıda sohbet cevabı düz metin.';
@@ -761,23 +951,28 @@ const G_ROBOTCIP_P = 'Seçili robot çipi (S4, 28 Eyl 06:47 "Robot … seçili r
 const G_PARA_P = 'MONEY IN kartının düğmesi (S14 · MONEY IN FIRST; kart yalnız P\'de): yol seçiliyken "Taslaklara bak" Onay sekmesini açar; aynı yere canlıdaki karşılığı olan "N onay bekliyor →" (E1M.Y.bekleyen) ve Onay sekmesi (E1M.Y.zil) de götürür.';
 const G_AKTIF_P = 'Aktif İşler satırı (S4, 28 Eyl 06:50 "Son Sohbet tabirini istemiyorum, onun yerine Aktif İşler"): o işin sohbetini açar. Yalnız P\'de ana ekranda; canlıda sohbet geçmişi yan menüde (kabuk).';
 const G_BILDIRIM_P = 'Bildirim balonu (P4): yukarı kaydırınca erken kapanır, dokunmasan 3 saniyede kendi kapanır. Canlıda bildirim yalnız kendi kapanır, dokunma dinleyicisi yok. Bildirimin metni her adımda "bildirim" alanıyla ölçülür.';
+const G_KART_KAPAT = 'P alt kartlarının ortak kabuğu (S3 Claude iPhone): perdeye dokunmak ve tutamağı aşağı çekmek kartı kapatır; sonuç Bitti ile aynı (satış bilgisi formunda E1D.kapat: istem gitmez, ana ekran; aynı kabuk robot kartında E3.perde · E3.tutamak ile ölçüldü). Canlıda kart tam ekran, perde ve tutamak yok; × ile kapanır.';
 const hepsi = ids => ids;  // okunurluk
 const ESLE = {
   canli: [
     [/id=dz-side-new|data-dz-go=|data-dz-sheet=/, { g: G_KABUK }],
     [/id=goCatalog/, 'E1.menu'],
     [/data-step=lead/, 'E1.3,E1.3.kural'], [/data-step=batch/, 'E1.4'], [/data-step=email/, 'E1.5'],
-    [/«[^»]*Mail».* data-core-act=/, 'E1.durum.Mail'], [/«[^»]*Test».* data-core-act=/, 'E1.durum.Test'],
+    [/«[^»]*Mail».* data-core-act=/, 'E1.durum.Mail'], [/«[^»]*Test».* data-core-act=/, 'E1.durum.Test'], [/«[^»]*AI».* data-core-act=/, 'E1K.cip,E1K.dg'],
+    [/data-pace=/, 'E1P.hiz,E1P.hiz.dg'], [/data-team-go=/, 'E1P.takim,E1P.takim.dg'], [/data-go-reach=/, 'E1R.cip,E1R.dg'], [/data-switch-sys=/, 'E1S.cip,E1S.sec,E1S.ayni'], [/data-followup-now=/, 'E1M.takip4,E1M.takip4.ulas,E1M.takip4.dg,E1M.takip4.sifir'],
+    [/data-dna=usp/, 'E1D.ac,E1D.kisa,E1D.dolu,E1D.kaydet'], [/data-dna=(price|proof|objection)/, 'E1D.ac,E1D.tam'], [/data-dna-kaydet=/, 'E1D.kisa,E1D.dolu,E1D.kaydet,E1D.tam,E1D.ikinci'],
+    [/href=tel:|href=https:\/\/wa\.me\/|href=mailto:|«[^»]*Site» .*href=/, 'E4K.baglanti'], [/data-quick=wa/, 'E4K.sor,E4K.wa'], [/data-quick=call/, 'E4K.sor,E4K.tel'],
+    [/data-manual-channel=|data-manual-content=/, 'E4K.elle,E4K.elle.iptal,E4K.elle.gonder'], [/data-manual-send=/, 'E4K.elle,E4K.elle.bos,E4K.elle.iptal,E4K.elle.gonder'],
     [/«Bekleyenleri göster».* data-prefill/, 'E1.dene.1'], [/«Yeni müşteri adayı ara».* data-prefill/, 'E1.dene.2,E1.dene.2.kural'], [/«Bugünün özeti».* data-prefill/, 'E1.dene.3'], [/«En sıcak 3 adaya e-posta taslağı».* data-prefill/, 'E1.dene.4'],
     [/id=composerInput/, 'E1.0,E1.6,E1.7'], [/id=composerClear/, 'E1.7'], [/id=rc-plus/, 'E1.8'], [/id=rc-mic/, 'E1.9'], [/id=composerSend/, 'E1.6,E1.s'],
     [/rc-bub__copy|^button «⧉»(?!.*data-copy-msg=)/, 'E2.1'], [/data-fb=up/, 'E2.2'], [/data-fb=down/, 'E2.3'], [/data-rx=rewrite/, 'E2.4,E2.5'], [/data-rx=shorter/, 'E2.6'], [/data-rx=aggressive/, 'E2.7'], [/data-rx=concrete/, 'E2.8'],
     [/data-rc-sek=adim/, (m, e) => e.robot === 'marketing' ? 'E3.adimlar' : 'E3.adimlar.' + e.robot], [/data-rc-sek=kural/, (m, e) => e.robot === 'marketing' ? 'E3.kural.hata,E3.kural.bos,E3.kural.satir' : 'E3.kural.satir.' + e.robot],
     [/data-rc-adim=(\d+)/, (m, e) => e.robot === 'marketing' ? 'E3.adim.' + m[1] : `E3.adim.${e.robot}.${m[1]}`],
-    [/data-close=/, (m, e) => e.ekran === 'E4' ? 'E4.kapat' : e.robot === 'marketing' ? 'E3.kapat' : 'E3.kapat.' + e.robot],
-    [/data-back=/, 'E4.kalici.liste,E4.kalici.detay'], [/data-edit-score=/, 'E4.skor,E4.skor.iptal,E4.skor.kirp,E4.skor.hata,E4.skor.kalici'], [/data-tip-gen=/, 'E4.tavsiye'], [/href=https:\/\/www\.google\.com\/maps/, 'E4.harita'],
+    [/data-close=/, (m, e) => e.ekran === 'E1' ? 'E1D.kapat' : e.ekran === 'E4' ? 'E4.kapat' : e.robot === 'marketing' ? 'E3.kapat' : 'E3.kapat.' + e.robot],
+    [/data-back=/, 'E4.kalici.liste,E4.kalici.detay'], [/data-edit-sold=/, 'E4.tutar.iptal,E4.tutar.degis,E4.tutar.kaldir'], [/data-edit-score=/, 'E4.skor,E4.skor.iptal,E4.skor.kirp,E4.skor.hata,E4.skor.kalici'], [/data-tip-gen=/, 'E4.tavsiye'], [/href=https:\/\/www\.google\.com\/maps/, 'E4.harita'],
     [/data-status=discovered/, 'E4.durum.yeni'], [/data-status=queued/, 'E4.durum.kuyruk'], [/data-status=reached/, 'E4.durum.ulaşıldı'], [/data-status=replied/, 'E4.durum.cevap geldi'],
     [/data-status=in_conversation/, 'E4.durum.görüşüyor'], [/data-status=booked/, 'E4.durum.randevu'], [/data-status=won/, 'E4.durum.kazanıldı,E4.kazanildi.tutar'], [/data-status=lost/, 'E4.durum.kayıp'],
-    [/data-quick=email/, 'E4.sor.email'], [/data-quick=research/, 'E4.sor.research'], [/data-quick=angle/, 'E4.sor.angle'], [/data-quick=risk/, 'E4.sor.risk'], [/data-quick=reply/, 'E4.sor.reply'], [/data-quick=(followup|close|postmortem)/, 'E4.kalici.sor'],
+    [/«[^»]*İlk mail yaz».* data-quick=email/, 'E4.sor.email'], [/data-quick=email/, 'E4.sor.mail'], [/data-quick=research/, 'E4.sor.research'], [/data-quick=angle/, 'E4.sor.angle'], [/data-quick=risk/, 'E4.sor.risk'], [/data-quick=reply/, 'E4.sor.reply'], [/data-quick=followup/, 'E4.sor.followup'], [/data-quick=close/, 'E4.sor.close,E4.kalici.sor'], [/data-quick=postmortem/, 'E4.sor.postmortem'],
     [/data-recla-first=/, 'E4.ilkmesaj'], [/data-lead-delete=/, 'E4.sil,E4.sil.iptal'], [/data-notes=/, 'E4.not.yaz,E4.not.oto,E4.not.kalici'], [/data-save-notes=/, 'E4.not.kaydet,E4.not.kaydet2,E4.not.bos'],
     [/data-dir=/, 'E4.mesaj.yon,E4.mesaj.yon.in'], [/data-msg-channel=/, 'E4.mesaj.kanal'], [/data-msg-body=/, 'E4.mesaj.gelen,E4.mesaj.giden'], [/data-save-msg=/, 'E4.mesaj.bos,E4.mesaj.gelen,E4.mesaj.giden'],
     // deneme 4
@@ -793,21 +988,23 @@ const ESLE = {
     [/aria-label=İlk müşteri adaylarını bul/, 'E1.3,E1.3.kural'], [/aria-label=İlk taslağı hazırla/, 'E1.4'], [/aria-label=Göndermek için Gmail/, 'E1.5'],
     [/«Mail» class=cip kd-/, 'E1.durum.Mail'], [/«Test» class=cip kd-test/, 'E1.durum.Test'],
     [/«Bekleyenleri göster» class=cip/, 'E1.dene.1'], [/«Yeni müşteri adayı ara» class=cip/, 'E1.dene.2,E1.dene.2.kural'], [/«Bugünün özeti» class=cip/, 'E1.dene.3'], [/«En sıcak 3 adaya e-posta taslağı» class=cip/, 'E1.dene.4'],
-    [/^button «(App Store|cryptohighway\.app|ch1\.online|Satoshi's Keyboard|Değiştir|MONEY IN yolunu seç)»/, { g: G_SISTEM_P }],
+    [/^button «(App Store|cryptohighway\.app|ch1\.online|Satoshi's Keyboard)» class=cip/, 'E1S.cip,E1S.sec,E1S.ayni'], [/^button «(Değiştir|MONEY IN yolunu seç)»/, { g: G_SISTEM_P }],
+    [/kd-takipuyari/, 'E1M.takip4,E1M.takip4.ulas,E1M.takip4.dg,E1M.takip4.sifir'],
+    [/data-dna=usp/, 'E1D.ac,E1D.kisa,E1D.dolu,E1D.kaydet'], [/data-dna=(fiyat|kanit|itiraz)/, 'E1D.ac,E1D.tam'], [/dna-kaydet/, 'E1D.kisa,E1D.dolu,E1D.kaydet,E1D.tam,E1D.ikinci'],
     [/^textarea .*aria-label=Mesaj\b/, 'E1.0,E1.6,E1.7'], [/aria-label=Temizle/, 'E1.7'], [/aria-label=Ekle\b/, 'E1.8'], [/aria-label=Sistem seç/, { g: G_SISTEMSEC_P }], [/aria-label=Sesle yaz/, 'E1.9'], [/aria-label=Mesajı ilet/, 'E1.6,E1.s'],
     [/^button «(Sohbet|Onay|Cevaplar|Müşteriler|Daha)( \d+)?» (class=sekme|aria-label=|$)/, { g: G_SEKME_P }],
     [/aria-label=Kopyala/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.1'], [/aria-label=İyi(?= |$)/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.2'], [/aria-label=Kötü(?= |$)/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.3'],
     [/^button «Yeniden»/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.4,E2.5'], [/^button «Kısalt»/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.6'],
     [/^button «Daha agresif»/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.7'], [/^button «Somutlaştır»/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.8'],
     [/^button «Yolları gör»/, { g: G_KART_P }],
-    [/^button «Bitti»/, (m, e) => e.robot === 'marketing' ? 'E3.kapat' : 'E3.kapat.' + e.robot],
+    [/^button «Bitti»/, (m, e) => e.ekran === 'E1' ? 'E1D.kapat' : e.robot === 'marketing' ? 'E3.kapat' : 'E3.kapat.' + e.robot],
     [/^button «Adımlar»/, (m, e) => e.robot === 'marketing' ? 'E3.adimlar' : 'E3.adimlar.' + e.robot], [/^button «Kurallar»/, (m, e) => e.robot === 'marketing' ? 'E3.kural.hata,E3.kural.bos,E3.kural.satir' : 'E3.kural.satir.' + e.robot],
     [/ sira=(\d+)$/, (m, e) => e.robot === 'marketing' ? 'E3.adim.' + m[1] : `E3.adim.${e.robot}.${m[1]}`],
     [/^button «(Şu an bu robot çalışıyor|Bu robotla çalış)»/, { g: G_ROBOTSEC_P }],
-    [/aria-label=Geri: Müşteriler/, 'E4.kalici.liste,E4.kalici.detay'], [/class=skor-duzenle/, 'E4.skor,E4.skor.iptal,E4.skor.kirp,E4.skor.hata,E4.skor.kalici'],
+    [/aria-label=Geri: Müşteriler/, 'E4.kalici.liste,E4.kalici.detay'], [/class=satis-duzenle/, 'E4.tutar.iptal,E4.tutar.degis,E4.tutar.kaldir'], [/class=skor-duzenle/, 'E4.skor,E4.skor.iptal,E4.skor.kirp,E4.skor.hata,E4.skor.kalici'],
     [/^button «(yeni|kuyruk|ulaşıldı|cevap geldi|görüşüyor|randevu|kazanıldı|kayıp)» .*class=durum-cip/, m => 'E4.durum.' + m[1]],
     [/^button «İlk mail yaz» .*class=sor-cip/, 'E4.sor.email'], [/^button «Araştır» .*class=sor-cip/, 'E4.sor.research'], [/^button «Satış açısı» .*class=sor-cip/, 'E4.sor.angle'], [/^button «Risk» .*class=sor-cip/, 'E4.sor.risk'],
-    [/^button «Cevap önersin» .*class=sor-cip/, 'E4.sor.reply'], [/^button «(Takip mesajı yaz|Kapama mesajı yaz|Post-mortem analiz|Mail)» .*class=sor-cip/, 'E4.kalici.sor'],
+    [/^button «Cevap önersin» .*class=sor-cip/, 'E4.sor.reply'], [/^button «Takip mesajı yaz» .*class=sor-cip/, 'E4.sor.followup'], [/^button «Kapama mesajı yaz» .*class=sor-cip/, 'E4.sor.close,E4.kalici.sor'], [/^button «Post-mortem analiz» .*class=sor-cip/, 'E4.sor.postmortem'], [/^button «Mail» .*class=sor-cip/, 'E4.sor.mail'],
     [/^a «Harita» href=https:\/\/www\.google\.com\/maps/, 'E4.harita'], [/^button «Recla ilk mesajı atsın/, 'E4.ilkmesaj'], [/class=dg sade tam lead-sil/, 'E4.sil,E4.sil.iptal'],
     [/class=lead-not-yaz/, 'E4.not.yaz,E4.not.oto,E4.not.kalici'], [/^button «(Notu kaydet|✓ Kaydedildi)» class=dg sade tam/, 'E4.not.kaydet,E4.not.kaydet2,E4.not.bos'],
     [/^button «(Sohbet|Ara|Randevu|Mesajlaşmayı aç|Recla ile ilerle)»/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : null],
@@ -820,6 +1017,7 @@ const ESLE = {
     [/aria-label=Kapat\b/, (m, e) => e.ekran === 'E4' ? 'E4.kapat' : null], [/rc-not-aktar/, 'E4.tavsiye.aktar'], [/rc-not-yenile/, 'E4.tavsiye.yenile'],
     [/class=ld-kopya/, 'E4.kopya'], [/class=ld-yanitla/, 'E4.yanitla'], [/class=ld-kupa/, 'E4.kupa'], [/lead-oner/, 'E4.cevaponer'],
     [/data-yon=/, 'E4.mesaj.yon,E4.mesaj.yon.in'], [/class=lead-kanal/, 'E4.mesaj.kanal'], [/class=lead-mesaj-yaz/, 'E4.mesaj.gelen,E4.mesaj.giden'], [/lead-mesaj-kaydet/, 'E4.mesaj.bos,E4.mesaj.gelen,E4.mesaj.giden'],
+    [/class=perde acik tepki=|class=tutamak tepki=/, (m, e) => e.ekran === 'E1' ? { g: G_KART_KAPAT } : null],
     [/class=perde acik tepki=/, 'E3.perde'], [/class=tutamak tepki=/, 'E3.tutamak'], [/class=sayfa itilen[^ ]* tepki=/, (m, e) => e.ekran === 'E4' ? 'E4.kaydir' : null],
     [/class=kaydir tepki=/, (m, e) => e.ekran === 'E4' ? 'E4.kaydir.asagi' : e.ekran === 'E1' ? 'E1.kaydir' : null],
   ]
@@ -850,6 +1048,72 @@ if (!SADECE || SADECE.has('E0') || ENV.some(e => SADECE.has(e.id)))
     for (const [t, x] of kotu) console.log(`     ${x.hata ? 'HATA ' + x.hata : 'ÖLÇÜLMEMİŞ'} · ${t}: ${x.d}`);
   }
 
+// ── KAYNAK kapısı (tur 2 · deneme 2): canlı kaynağında dört ekranı basan kod bölgelerindeki HER etkileşimli etiket → ölçülen adım ya da yazılı gerekçe ──
+// E0 envanteri yalnız ölçülen veri hâllerinde EKRANA ÇIKAN öğeleri görür; hangi veriyle çıkacağı bilinmeyen öğe orada kör kalır (doğrulayıcı üç turda üç yeni
+// hâl buldu). Bu kapı veriden bağımsızdır: origin/main app/index.html (= canlı, sha yukarıda sınanır) içinde bölge başı/sonu benzersiz çapa metniyle bulunur,
+// bölgedeki her <button · a · input · select · textarea> şablonu ve createElement('button'…) satırı sırayla KAYNAK_ESLE'ye sorulur. Eşleşmeyen etiket =
+// ölçülmemiş (çıkış 1); eşleşen adım ADIMLAR'da ve aynı ekranda olmalı. Çapa bulunamazsa (canlı kaynağı değişti) kapı kördür (çıkış 1).
+const KAYNAK_BOLGE = [
+  ['E1', 'karşılama bölgesi (hydrate: son taslak çipi → karşılama balonu dinleyicileri)', "if (meta.draft_plan && meta.draft_session_id && !owner.icp) {", "console.warn('[recla] karşılama bölgesi basılamadı:'"],
+  ['E1', 'satış bilgisi formu (rcSatisDnaMiniForm)', 'function rcSatisDnaMiniForm(devam){', 'window.rcSatisDnaBos = rcSatisDnaBos;'],
+  ['E1', 'başlangıç kartı (rcBaslangicKarti)', 'function rcBaslangicKarti(){', '(function rcBaslangicBagla(){'],
+  ['E2', 'robot mesajı balonu (appendBubble: kopyala + geri bildirim çubuğu)', "const copyBtn = document.createElement('button');", 'div.appendChild(remix);'],
+  ['E3', 'robot kartı (rcRobotAc + Kurallar paneli)', 'function rcRobotAc(anahtar){', '// UYUM ŞERİDİ'],
+  ['E4', 'müşteri detayı (renderLeadDetail)', 'async function renderLeadDetail(leadId) {', '\n  await renderList();\n}'],
+];
+const G_ONB = 'Yalnız hedef kitlesi boş kullanıcıda basılır (owner.icp boş: "Selam, ben Recla" ve "İlk sistemi kur" kartlarının örnek cümle düğmeleri, "Son taslak" çipi; karşılama cümlesi o dalda basılmaz, return :12311). O hâlde canlı ana ekranı açmaz, "Üç satır, sonra arıyorum" kayıt formunu gösterir (E1O.kapi, ölçüldü). Korunan karşılama ekranının parçası değil; P\'de iş kurma B ve C akışları (S14).';
+const G_GIRIS = 'Giriş yapılmamış ekran: başlangıç kartı bu içerikle yalnız oturum yokken basılır (rcBaslangicKarti :5261-5275). Korunan dört ekran girişli ekranlar; P\'nin giriş ekranı ayrı bir ekran (#a-giris), bu maddenin dışında.';
+const G_BAS = 'Başlangıç kartının girişli içeriği (robot seç · Kurallar · adım · örnek iş kartları): akışta başka öğe varken kart kaldırılır (rcBaslangicKarti :5240-5244). Girişli kullanıcıda karşılama bölgesi (test bandı · Başlangıç adımları · karşılama balonu) ya da kayıt formu akışa basıldığı için kart ekranda kalmaz: canlı kopyanın karşılama envanterlerinde (E0.E1 ve bütün hâlleri) bu düğmelerden 0 tane çıktı (çıksaydı "ölçülmemiş" sayılır, çıkış 1 olurdu). Robot kartının kendisi E3 ile ölçüldü.';
+const G_OLU_TAKIM = 'Ölü kod: elle takım kurucunun dinleyicileri var (:12975-13040) ama karşılama şablonunda (:12808-12826) data-team-builder ve data-team-manual öğesi yok (canlı kaynağında bu iki ad yalnız querySelector satırlarında geçiyor; sayıldı). Blok hiçbir veriyle çalışmaz, düğme basılmaz.';
+const tumAdim = on => ADIMLAR.filter(a => a.id.startsWith(on)).map(a => a.id).join(',');
+const KAYNAK_ESLE = [
+  [/createElement\(button\) rc-draft-chip|data-onb-sample|data-onb-presets|rc-onb-intro__chip/, { g: G_ONB }],
+  [/id="rc-mailgate-btn"/, 'E1M.Y.kapi.dg,E1M.A.kapi.dg'],
+  [/data-step="lead"/, 'E1.3,E1.3.kural'], [/data-step="batch"/, 'E1.4,E1D.ac'], [/data-step="email"/, 'E1.5'],
+  [/data-qp=/, 'E1Q.yok,E1Q.yok.A'], [/data-team-go/, 'E1P.takim,E1P.takim.dg'], [/data-pace/, 'E1P.hiz,E1P.hiz.dg'],
+  [/data-followup-empty/, 'E1M.takip.dg'], [/data-batch-empty/, 'E1M.A.batch'], [/data-hot-lead/, 'E1M.sicak.ac'], [/data-followup-now/, 'E1M.takip4,E1M.takip4.ulas,E1M.takip4.dg,E1M.takip4.sifir'],
+  [/data-go-pending/, 'E1M.Y.bekleyen'], [/data-go-reach/, 'E1R.cip,E1R.dg'],
+  [/data-core-act="settings".*title="Mail kanalı"/, 'E1.durum.Mail'], [/data-core-act="settings".*Gemini/, 'E1K.cip,E1K.dg'], [/data-core-act="settings".*Test modu/, 'E1.durum.Test'],
+  [/data-switch-sys/, 'E1S.cip,E1S.sec,E1S.ayni'],
+  [/data-prefill="Bekleyen/, 'E1.dene.1'], [/data-prefill="\$\{icpSnippet/, 'E1.dene.2,E1.dene.2.kural'], [/data-prefill="Bugün ne oldu/, 'E1.dene.3'], [/data-prefill="En sıcak 3/, 'E1.dene.4'],
+  [/data-tag-rm/, { g: G_OLU_TAKIM }],
+  [/data-dna="\$\{k\}"/, 'E1D.ac,E1D.kisa,E1D.dolu,E1D.kaydet,E1D.tam'], [/data-dna-kaydet/, 'E1D.kisa,E1D.dolu,E1D.kaydet,E1D.tam,E1D.ikinci'],
+  [/rc-ilkis-input|data-rc-bas-giris/, { g: G_GIRIS }], [/data-rc-robot-degis|data-rc-akt-kural|data-rc-akt-adim|data-rc-bas=/, { g: G_BAS }],
+  [/createElement\(button\) rc-bub__copy/, 'E2.1'], [/data-fb="up"/, 'E2.2'], [/data-fb="down"/, 'E2.3'], [/data-rx="rewrite"/, 'E2.4,E2.5'], [/data-rx="shorter"/, 'E2.6'], [/data-rx="aggressive"/, 'E2.7'], [/data-rx="concrete"/, 'E2.8'],
+  [/data-rc-adim=/, () => tumAdim('E3.adim.')], [/data-rc-sek="adim"/, 'E3.adimlar,E3.adimlar.automation,E3.adimlar.business'], [/data-rc-sek="kural"/, 'E3.kural.hata,E3.kural.bos,E3.kural.satir,E3.kural.satir.automation,E3.kural.satir.business'],
+  [/data-reply-msg/, 'E4.yanitla'], [/data-mark-won/, 'E4.kupa'], [/data-copy-msg/, 'E4.kopya'], [/data-back/, 'E4.kalici.liste,E4.kalici.detay'], [/data-edit-score/, 'E4.skor,E4.skor.iptal,E4.skor.kirp,E4.skor.hata,E4.skor.kalici'],
+  [/data-edit-sold/, 'E4.tutar.iptal,E4.tutar.degis,E4.tutar.kaldir'], [/data-tip-act/, 'E4.tavsiye.aktar'], [/data-tip-refresh/, 'E4.tavsiye.yenile'], [/data-tip-gen/, 'E4.tavsiye'],
+  [/href="tel:|href="\$\{esc\(waUrl\)\}"|href="\$\{esc\(mailtoUrl\)\}"|href="\$\{esc\(lead\.website\)\}"/, 'E4K.baglanti'], [/href="\$\{esc\(mapsUrl\)\}"/, 'E4.harita'],
+  [/data-status="\$\{s\}"/, () => tumAdim('E4.durum.') + ',E4.kazanildi.tutar'],
+  [/data-quick="\$\{f\.k\}"/, 'E4.sor.email,E4.sor.followup,E4.sor.reply,E4.sor.close,E4.sor.postmortem,E4.kalici.sor'], [/data-quick="\$\{k\}"/, 'E4.sor.research,E4.sor.angle,E4.sor.risk,E4.sor.mail'],
+  [/data-quick="wa"/, 'E4K.sor,E4K.wa'], [/data-quick="call"/, 'E4K.sor,E4K.tel'],
+  [/data-recla-reply/, 'E4.cevaponer'], [/data-recla-first/, 'E4.ilkmesaj'], [/data-lead-delete/, 'E4.sil,E4.sil.iptal'],
+  [/data-manual-channel|data-manual-content/, 'E4K.elle,E4K.elle.iptal,E4K.elle.gonder'], [/data-manual-send/, 'E4K.elle,E4K.elle.bos,E4K.elle.iptal,E4K.elle.gonder'],
+  [/data-notes/, 'E4.not.yaz,E4.not.oto,E4.not.kalici'], [/data-save-notes/, 'E4.not.kaydet,E4.not.kaydet2,E4.not.bos'],
+  [/data-dir=/, 'E4.mesaj.yon,E4.mesaj.yon.in'], [/data-msg-channel/, 'E4.mesaj.kanal'], [/data-msg-body/, 'E4.mesaj.gelen,E4.mesaj.giden'], [/data-save-msg/, 'E4.mesaj.bos,E4.mesaj.gelen,E4.mesaj.giden'],
+];
+const kaynakSatir = [];
+{ const src = readFileSync(join(MAIN, 'app/index.html'), 'utf8');
+  for (const [ekran, ad, bas, son] of KAYNAK_BOLGE) {
+    const i = src.indexOf(bas), j = i < 0 ? -1 : src.indexOf(son, i + bas.length);
+    if (i < 0 || src.indexOf(bas, i + 1) >= 0 || j < 0) { kaynakSatir.push({ ekran, bolge: ad, etiket: 'KÖR: bölge çapası ' + (i < 0 ? 'bulunamadı' : j < 0 ? 'sonu bulunamadı' : 'tek değil') + ': ' + bas.slice(0, 60), eslenmemis: true }); continue; }
+    const govde = src.slice(i, j), satirNo = k => src.slice(0, i + k).split('\n').length, bulunan = [];
+    for (const m of govde.matchAll(/<(button|a|input|select|textarea)\b((?:[^>"']|"[^"]*"|'(?=[^>]*=)[^']*')*)>/g)) bulunan.push([m.index, ('<' + m[1] + m[2] + '>').replace(/\sstyle="[^"]*"/g, '').replace(/\s+/g, ' ')]);
+    for (const m of govde.matchAll(/createElement\('(button|a|input|select|textarea)'\)/g)) { const c = govde.slice(m.index, m.index + 400).match(/className = '([^']+)'/); bulunan.push([m.index, `createElement(${m[1]}) ${c ? c[1] : ''}`]); }
+    for (const [k, etiket] of bulunan.sort((a, b) => a[0] - b[0])) {
+      let x = { eslenmemis: true };
+      for (const [re, h] of KAYNAK_ESLE) { if (!re.test(etiket)) continue; const v = typeof h === 'function' ? h() : h;
+        if (typeof v === 'object') { x = { gerekce: v.g }; break; }
+        const ids = v.split(',').filter(Boolean), yok = ids.filter(id => !ADIM_ID.has(id)), baska = ids.filter(id => ADIM_EKRAN.get(id) !== ekran);
+        x = !ids.length ? { hata: 'adım listesi boş' } : yok.length ? { hata: 'adım yok: ' + yok.join(',') } : baska.length ? { hata: `adım başka ekranın (${ekran} öğesi): ` + baska.join(',') } : { adim: ids.length > 8 ? `${ids.length} adım: ${ids[0]} … ${ids[ids.length - 1]}` : ids.join(' · ') }; break; }
+      kaynakSatir.push({ ekran, bolge: ad, satir: satirNo(k), etiket: etiket.slice(0, 170), ...x });
+    }
+  }
+  const kotu = kaynakSatir.filter(x => x.eslenmemis || x.hata);
+  console.log(`KAYNAK ${KAYNAK_BOLGE.length} bölge · ${kaynakSatir.length} etiket · adıma bağlı ${kaynakSatir.filter(x => x.adim).length} · gerekçeli ${kaynakSatir.filter(x => x.gerekce).length} · bağlanmayan ${kotu.length}`);
+  for (const x of kotu) console.log(`     ${x.hata ? 'HATA ' + x.hata : 'ÖLÇÜLMEMİŞ'} · ${x.ekran} :${x.satir || '?'} ${x.etiket}`);
+}
+
 // salt okuma kanıtı: canlı kopyanın istediği her aynı-köken dosya canlıyla aynı mı
 const dosya = [];
 for (const yol of [...istenen].sort()) {
@@ -863,7 +1127,8 @@ kunye.dosya = dosya; kunye.dis_adres = [...new Set(disAdres)]; kunye.supabase_ye
 const say = s => satirlar.flatMap(x => x.alanlar).filter(a => a.sonuc === s).length;
 const envTum = envSatir.flatMap(r => [...r.canli.map(x => ({ taraf: 'canli', ...x })), ...r.p.map(x => ({ taraf: 'p', ...x }))]);
 const sonuc = { kunye, sayim: { adim: satirlar.length, alan: satirlar.flatMap(x => x.alanlar).length, ayni: say('aynı'), gerekceli: say('fark · gerekçeli'), gerekcesiz: say('fark · GEREKÇESİZ'), kor: satirlar.filter(x => x.kor).length, dosya_farkli: dosya.filter(d => !d.esit).length,
-  env_ekran: envSatir.length, env_canli: envTum.filter(x => x.taraf === 'canli').length, env_p: envTum.filter(x => x.taraf === 'p').length, env_adim: envTum.filter(x => x.adim).length, env_gerekce: envTum.filter(x => x.gerekce).length, env_olculmemis: envTum.filter(x => x.eslenmemis || x.hata).length }, satirlar, envanter: envSatir };
+  env_ekran: envSatir.length, env_canli: envTum.filter(x => x.taraf === 'canli').length, env_p: envTum.filter(x => x.taraf === 'p').length, env_adim: envTum.filter(x => x.adim).length, env_gerekce: envTum.filter(x => x.gerekce).length, env_olculmemis: envTum.filter(x => x.eslenmemis || x.hata).length,
+  kaynak_bolge: KAYNAK_BOLGE.length, kaynak_etiket: kaynakSatir.length, kaynak_adim: kaynakSatir.filter(x => x.adim).length, kaynak_gerekce: kaynakSatir.filter(x => x.gerekce).length, kaynak_olculmemis: kaynakSatir.filter(x => x.eslenmemis || x.hata).length }, satirlar, envanter: envSatir, kaynak: kaynakSatir };
 console.log('\nkünye', JSON.stringify({ ...kunye, dosya: `${dosya.length} dosya, canlıyla farklı ${sonuc.sayim.dosya_farkli}` }));
 console.log('sayım', JSON.stringify(sonuc.sayim));
 if (CIKTI) writeFileSync(CIKTI, JSON.stringify(sonuc, null, 1));
@@ -881,4 +1146,4 @@ if (process.env.MD) {  // SONUC'a basılacak tablo: her fark (adım × alan), ge
         [...g.values()].map(v => `| ${v.ekran} | ${v.t === 'canli' ? 'canlı' : 'P'} | ${kisa(v.d)} | ${[...v.w].join(' · ')} | ${v.x.adim ? 'adım ' + v.x.adim : v.x.gerekce ? String(v.x.gerekce).replace(/\|/g, '/') : '**ÖLÇÜLMEMİŞ** ' + (v.x.hata || '')} |`).join('\n') + '\n'; })() : ''));
 }
 await b.close(); srvC.close(); srvP.close();
-process.exit(sonuc.sayim.gerekcesiz || sonuc.sayim.kor || sonuc.sayim.dosya_farkli || sonuc.sayim.env_olculmemis || !kunye.kural.esit ? 1 : 0);
+process.exit(sonuc.sayim.gerekcesiz || sonuc.sayim.kor || sonuc.sayim.dosya_farkli || sonuc.sayim.env_olculmemis || sonuc.sayim.kaynak_olculmemis || !kunye.kural.esit ? 1 : 0);
