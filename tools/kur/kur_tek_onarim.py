@@ -247,10 +247,23 @@ def yasak5():
     return n
 
 
+# S8-2 deneme 2 (doğrulayıcı d1 çürüttü: /pb 1280 açık+koyu sol panelde "Akışı ve rengi seç" + A/B/C + #FF0033 | Mevcut /app düğme kümesi):
+#   /pb sol panelinde seçim isteyen cümle ve renk düğmeleri yok (A/B/C satırı kur_tek_app.S82_YAMA'da, iki sayfada ortak). /pb'nin şeridinde
+#   Senaryo seçici yok (karşılaştırma kopyası): akış Gezin haritasında ve derin bağlantıda (#a · #b · #c), renk derin bağlantıda (-ff · -mevcut).
+S82_PB_YAMA = [
+    ('        <span>Prototip 4 · Prototip 3 tabanı. Akışı ve rengi seç; telefondan açınca tam ekran çalışır.</span>\n'
+     '        <div className="palet-dugmeler">\n'
+     '          <button aria-pressed=${palet === "ff"} onClick=${() => paletDegis("ff")}><i style=${{background: "#FF0033"}}></i>#FF0033</button>\n'
+     '          <button aria-pressed=${palet === "mevcut"} onClick=${() => paletDegis("mevcut")}><i style=${{background: "#AE1B39"}}></i>Mevcut /app</button></div>\n',
+     '        <span>Prototip 4 · Prototip 3 tabanı. Akış (A · B · C) üst şeritteki Gezin haritasında; adresle de açılır: #a · #b · #c, renk #a-ff · #a-mevcut. Telefondan açınca tam ekran çalışır.</span>\n'),
+]
+
+
 def pb_s82():
     """S8-2 (SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1 · kural 6): /pb karşılaştırma kopyasında da
     "Prototip · akış ve renk" tabakası yok (375 ve 430'da açılışta kendiliğinden çıkıyordu). TEK /app'le aynı yamalar (kur_tek_app.S82_YAMA)
-    + tabaka işlevi yerine şeridin Gezin haritasını açan gezinAc (tek_app.src.js AKIS). Tekrar koşu 0; başka sayı = DURUR. Ölçüm: tek_app_akis.mjs"""
+    + tabaka işlevi yerine şeridin Gezin haritasını açan gezinAc (tek_app.src.js AKIS) + sol panelde seçim kümesi 0 (S82_PB_YAMA).
+    Tekrar koşu 0; başka sayı = DURUR. Ölçüm: tek_app_akis.mjs"""
     import kur_tek_app as ta
     n = 0
     p = K / 'pb/index.html'; s = p.read_text()
@@ -263,9 +276,9 @@ def pb_s82():
         m = list(re.finditer(r'^// S8-2 \(SONUC S8 · dogrula:gezinme.*?\n\n?(?=// ── Prototip 4 · eksiksiz gezinme)', s, re.S | re.M))
         if len(m) != 1: sys.exit(f'DURDU · /pb: ne AkisTabaka ne S8-2 bloğu ({len(m)})')
         if m[0].group(0) != AK + '\n': p.write_text(s[:m[0].start()] + AK + '\n' + s[m[0].end():]); n += 1
-    for a, b in ta.S82_YAMA: n += yama('pb/index.html', a, b)
+    for a, b in ta.S82_YAMA + S82_PB_YAMA: n += yama('pb/index.html', a, b)
     s = p.read_text()
-    for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc'):
+    for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc', '<div className="akis-dugmeler">', '<div className="palet-dugmeler">', 'Akışı ve rengi seç'):
         if x in s: sys.exit(f'DURDU · /pb S8-2 kalan: {x}')
     return n
 

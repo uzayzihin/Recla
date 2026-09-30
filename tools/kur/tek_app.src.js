@@ -198,7 +198,8 @@ function KarsilamaC({bitir, kapat, bGec, adim0}) {
 //@@ AKIS
 // S8-2 (SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1): "Prototip · akış ve renk" tabakası (A/B/C kartları + renk
 //   bölümlüsü + başlat düğmesi) kullanıcıdan seçim istiyordu; adreste akış yokken açılışta kendiliğinden de çıkıyordu (akisSor, 900 ms). Tabaka yok.
-//   Akış/renk geçişi yalnız anahtarda (şerit: Gezin · Senaryo · #FF0033 · palet · sol panel · renk şeridi) ya da derin bağlantıda (#a · #b · #c) (kural 6).
+//   Akış/renk geçişi yalnız şerit anahtarında (Gezin · Senaryo · #FF0033 · palet) ya da derin bağlantıda (#a · #b · #c) (kural 6); sol panelde A/B/C
+//   düğmesi yok (deneme 2). /app'in #FF0033 ↔ Mevcut /app anahtarı (renk şeridi · sol panel) S11-2'nin ölçütü, seçim istemez.
 //   Daha › "Prototip: akış ve renk" şeridin Gezin haritasını açar (A · B · C ekranları); #a-prototip Daha'ya iner. Ölçüm: tools/kur/tek_app_akis.mjs
 const gezinAc = () => { const g = document.querySelector("[data-rc-gezin]"); if (!g) return false; if (g.getAttribute("aria-expanded") !== "true") g.click(); return true; };
 // #a-prototip → Daha: satır ekranın ortasına (yalnız o ekranın .kaydir kutusu kayar; gövde ve cihaz overflow:hidden, kaymaz)

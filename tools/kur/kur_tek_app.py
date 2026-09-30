@@ -413,8 +413,11 @@ def esit3_yamala(y):
 # "Prototip · akış ve renk" tabakası kullanıcıdan seçim istiyordu (A/B/C kartları + renk bölümlüsü + başlat düğmesi) ve adreste akış belirteci
 # yokken 900 ms'de kendiliğinden açılıyordu (Kok → akisSor). Tabaka P['AKIS']'ta kalktı; yerinde şeridin Gezin haritasını açan gezinAc.
 # Burada: kendiliğinden açılış 0 · Daha › "Prototip: akış ve renk" Gezin'i açar · #a-prototip Daha'ya iner (tabaka yok). Akış/renk geçişi yalnız
-# anahtarda (şerit · sol panel · renk şeridi) ya da derin bağlantıda (#a · #b · #c). Aynı yamalar /pb karşılaştırma kopyasında:
-# kur_tek_onarim.pb_s82(). Ölçüm: tools/kur/tek_app_akis.mjs (P/pb + P/app · 375/430/1280 × açık/koyu × ilk açılış ve #a-prototip).
+# şerit anahtarında (Gezin · Senaryo · #FF0033 · palet) ya da derin bağlantıda (#a · #b · #c). Aynı yamalar /pb karşılaştırma kopyasında:
+# kur_tek_onarim.pb_s82(). Ölçüm: tools/kur/tek_app_akis.mjs (P/pb + P/app · 375/430/1280/1440 × açık/koyu × ilk açılış · #a-prototip · hashchange).
+# Deneme 2 (doğrulayıcı d1 çürüttü: 1280'de sol panelde A/B/C düğmeleri + /pb'de "Akışı ve rengi seç" + renk düğmeleri): sol paneldeki A/B/C
+# düğme kümesi iki sayfada da yok (akış şeritte: /app Senaryo seçici · Gezin haritası #a · #b · #c). /app sol panelinde yalnız S11-2 renk anahtarı
+# (#FF0033 ↔ Mevcut /app; S11-2 ölçütü "anahtar aynı ekranda görünür", kural 6), cümlesi seçim istemez. /pb paneli: kur_tek_onarim.S82_PB_YAMA.
 S82_YAMA = [
     ('  useEffect(() => { if (akisSor) setTimeout(() => akisAc(), azHareket ? 0 : 900); }, []);\n',
      '  // S8-2: adreste akış yokken tabaka kendiliğinden açılmaz; akış A, geçiş şeritte ve #a · #b · #c derin bağlantısında (kural 6)\n'),
@@ -424,11 +427,19 @@ S82_YAMA = [
     ('moneyin: paraAc, prototip: akisAc, ', 'moneyin: paraAc, '),
     ('    if (d === "menu") setTimeout(() => setCekmece(true), 30);\n',
      '    if (d === "menu") setTimeout(() => setCekmece(true), 30);  // S8-2 ↓ #a-prototip: Daha, satır ekranda\n    if (d === "prototip") satiraKaydir("Prototip: akış ve renk");\n'),
+    # deneme 2: sol paneldeki A/B/C akış düğmeleri (şerit dışı seçim kümesi) yok · /app ve /pb'de aynı satır
+    ('        <div className="akis-dugmeler">${Object.entries(AKIS).map(([k, x]) => h`<button key=${k} aria-pressed=${akis === k} onClick=${() => baslat(k)}><b>${x.harf}</b> · ${x.ad}</button>`)}</div>\n',
+     ''),
+]
+# yalnız /app: sol panel cümlesi A/B/C düğmesi kalmadığı için doğru yeri söyler; renk anahtarı (S11-2) aynen kalır
+S82_APP_YAMA = [
+    ('<span>Tek prototip · /app\'in kendisi. Senaryo (A · B · C) ve renk burada ve üst şeritte; telefonda tam ekran.</span>',
+     '<span>Tek prototip · /app\'in kendisi. Senaryo (A · B · C) üst şeritte; #FF0033 ile mevcut /app rengi aşağıdaki anahtarda yan yana. Telefonda tam ekran.</span>'),
 ]
 
 
 def s82_yamala(y):
-    for a, b in S82_YAMA: y.r(a, b)
+    for a, b in S82_YAMA + S82_APP_YAMA: y.r(a, b)
 
 
 def kur(kampus):
@@ -551,6 +562,10 @@ def sina():
     say('S8-2 akış/renk seçim tabakası 0 · kendiliğinden açılış 0 · #a-prototip Daha · satır şeridin Gezin haritası',
         all(x not in g for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc', 'className=${"akis-kart"'))
         and all(x in g for x in ('const gezinAc = () =>', 'const akisAc = () => gezinAc();', 'prototip: {sk: "daha"}', 'if (d === "prototip") satiraKaydir(')))
+    # S8-2 deneme 2: sol panelde A/B/C düğme kümesi 0 · panel cümlesi seçim istemez · S11-2 renk anahtarı yerinde (iki düğme)
+    say('S8-2 sol panel: A/B/C düğmesi 0 · "seç" 0 · S11-2 renk anahtarı yerinde',
+        '<div className="akis-dugmeler">' not in g and 'Akışı ve rengi seç' not in g and S82_APP_YAMA[0][1] in g
+        and g.count('<div className="palet-dugmeler">') == 1)
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')
