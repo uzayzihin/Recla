@@ -1,0 +1,535 @@
+{
+ "kaynak": "artifact JpB5d4vv v1790270605 (24 Eyl ölçümü, onarım 1) · iç unvan/eski ad veri düzeyinde göç etti (29 Eyl): N.sef.ad → 'Recla · lider robot'",
+ "DS": {
+  "geo22": "<span class='olcmedi'>████</span> geo SKILL.md koşudan sonra değişti, o anki sürüm saklanmadı",
+  "kur1652": "<code class='k' data-z='13'>BitpU5y9</code> <code class='k' data-z='467'>biCkn4qo</code> <code class='k' data-z='33'>y4NFj4Nv</code> (geo/protokol.md)",
+  "sef": "<span class='olcmedi'>████</span> şef işi robot kayıt sistemi dışında koştu",
+  "vaka": "<span class='olcmedi'>████</span> vaka SKILL.md koşudan sonra değişti, o anki sürüm saklanmadı",
+  "denetci": "<code class='k' data-z='o2433'>ormd8kWA</code> <code class='k'>lX9YlG3M</code> <code class='k' data-z='223'>01M080C5Z3J4NWG1WJXBY29WEM</code> (denetci SKILL.md)",
+  "site": "<code class='k' data-z='125'>dkgzCY1z</code> <code class='k' data-z='401'>fKqscbp8</code> (fiş: 12-MAGICIAN satır 12)",
+  "github": "<span class='olcmedi'>████</span> GitHub robotunun birleştirme kaydı yok",
+  "yayin": "<code class='k'>lX9YlG3M</code> <code class='k' data-z='o7568'>a0GjG6td</code> <code class='k' data-z='21'>PhtYKvql</code> (yayin-bekcisi SKILL.md)",
+  "satis": "<code class='k'>FKndB1AL</code> <code class='k'>CaXfxjW8</code> (teklif) · <code class='k'>VD3XtFoP</code> <code class='k'>iBfWjTFg</code> <code class='k'>LG9ItYRy</code> (karar-gorusmesi): 16:51 · 17:22 koşuları. 10:11 · 11:08 · 18:20: <span class='olcmedi'>████</span> beceri dosyası okunmadı",
+  "satisGeo": "<code class='k' data-z='467'>biCkn4qo</code> <code class='k' data-z='o118'>TBhS34km</code> (geo SKILL.md, 06:13 sürümü) · <code class='k' data-z='13'>BitpU5y9</code> (protokol.md)",
+  "fis": "<span class='olcmedi'>████</span> fiş denetçisinin kendi kaydı yok",
+  "teklif": "<span class='olcmedi'>████</span> belgeyi yazan koşu yok",
+  "tel": "yok: kaynak sizinle yapılan görüşmenin notu",
+  "portal": "sayfaları şef bastı: <span class='olcmedi'>████</span> şef işi robot kayıt sistemi dışında",
+  "curutme": "<span class='olcmedi'>████</span> çürütme denetçisinin kendi kaydı yok",
+  "uretici": "koşu değil: üretici betik (kur_kosu.py), ders bağlanmadı"
+ },
+ "N": {
+  "tel": {
+   "x": 120,
+   "y": 46,
+   "ad": "Telefon görüşmesi",
+   "alt": "sizinle",
+   "rol": "Görüşmenin notu (kullanıcı aktardı)",
+   "kayit": "kurulum/kayit/20260922-2058-geo-supervise/telefon-gorusmesi.md",
+   "d": "tel"
+  },
+  "sef": {
+   "x": 400,
+   "y": 46,
+   "ad": "Recla · lider robot",
+   "alt": "yönetir, kurar",
+   "rol": "Portalı kurdu, fişleri yazdı, robotları yönetti",
+   "kayit": "<span class='olcmedi'>████</span> süre ve araç kaydı yok (robot kayıt sistemi dışında)",
+   "sinif": "sef",
+   "d": "sef"
+  },
+  "portal": {
+   "x": 680,
+   "y": 46,
+   "ad": "recla.app sayfaları",
+   "alt": "/supervise · /robots",
+   "rol": "Bu portalın 5 sayfası ve robot şeridi",
+   "kayit": "PR #36 → 56efcc4",
+   "d": "portal"
+  },
+  "teklif": {
+   "x": 680,
+   "y": 121,
+   "ad": "Teklif belgesi",
+   "alt": "yazan ████",
+   "rol": "Kapsam: 10 kalem dahil, 4 hariç (belge, robot koşusu değil)",
+   "kayit": "Bilinc/recla/kararlar-22eyl/1-supervise-teklif.md · satış robotunun 22 Eyl'de Supervise koşusu 0; 24 Eyl 13:06 yeniden yazımının da koşu kaydı yok",
+   "sinif": "sifir",
+   "d": "teklif"
+  },
+  "kurulum": {
+   "x": 120,
+   "y": 196,
+   "ad": "Kurulum robotu",
+   "alt": "1 koşu + 2 elle",
+   "rol": "GEO teşhisi, erişim adımları",
+   "kayit": "14,9 dk · 60 araç çağrısı (robot.sh) + elle 12 dk ve ~30 dk",
+   "d": "geo22",
+   "d2": "kur1652"
+  },
+  "site": {
+   "x": 400,
+   "y": 196,
+   "ad": "Site robotu",
+   "alt": "21 öz-denetim",
+   "rol": "Portalı yalnız denetledi, dosya değiştirmedi",
+   "kayit": "402,2 dk · 1.742 araç çağrısı · 16 KALDI · 3 GEÇTİ · 2 sonuçsuz",
+   "d": "site"
+  },
+  "satis": {
+   "x": 680,
+   "y": 196,
+   "ad": "Satış robotu",
+   "alt": "6 koşu",
+   "rol": "Takip maili ve teklif-mail taslakları (23 Eyl)",
+   "kayit": "93,9 dk · 361 araç çağrısı",
+   "d": "satis",
+   "d2": "satisGeo"
+  },
+  "curutme": {
+   "x": 120,
+   "y": 346,
+   "ad": "Çürütme denetçisi",
+   "alt": "ayrı ajan",
+   "rol": "Teşhisteki 28 iddiayı yeniden hesapladı",
+   "kayit": "554 + 259 sn (kosu.txt:64-78); kendi klasörü <span class='olcmedi'>████</span>",
+   "d": "curutme"
+  },
+  "denetci": {
+   "x": 400,
+   "y": 346,
+   "ad": "Denetçi",
+   "alt": "organizasyon · 9 hüküm",
+   "rol": "Fişi değişiklikle karşılaştırır, düzeltmez",
+   "kayit": "3 uyumlu · 6 eksik",
+   "d": "denetci"
+  },
+  "fis": {
+   "x": 680,
+   "y": 346,
+   "ad": "Fiş denetçisi",
+   "alt": "kimliği ████",
+   "rol": "Satış maili 17:22'yi denetledi: eksik",
+   "kayit": "yalnız satis/kayit/20260923-182002/gorev.txt §4'te aktarılmış; kendi kaydı <span class='olcmedi'>████</span>",
+   "sinif": "sifir",
+   "d": "fis"
+  },
+  "org": {
+   "x": 120,
+   "y": 496,
+   "ad": "Organizasyon robotu",
+   "alt": "vaka",
+   "rol": "Teşhisten vaka dosyası, PR #40 ve #43",
+   "kayit": "organizasyon/kayit/…pr40 · pr43",
+   "d": "vaka"
+  },
+  "yayin": {
+   "x": 400,
+   "y": 496,
+   "ad": "Yayın bekçisi",
+   "alt": "canlıyı ölçer",
+   "rol": "Birleşmeden sonra canlıyı ölçer",
+   "kayit": "kurulum/kayit/20260923-173019-yayin-recla",
+   "d": "yayin"
+  },
+  "github": {
+   "x": 680,
+   "y": 496,
+   "ad": "GitHub robotu",
+   "alt": "birleştirir",
+   "rol": "Denetçi uyumlu deyince birleştirir (yalnız Recla deposu)",
+   "kayit": "ayrı kayıt yok; kanıt merge commit mesajı",
+   "d": "github"
+  }
+ },
+ "E": [
+  {
+   "k": "K1",
+   "a": "kurulum",
+   "b": "kurulum",
+   "loop": "sol",
+   "ad": "kurulum (elle teşhis 20:46) → kurulum (skill koşusu 22:06)",
+   "veri": "rakip alan adları (motorun en çok okuduğu)",
+   "kanit": "kurulum/kayit/20260922-2206-geo-supervise/girdi.json · _kaynak",
+   "saat": "22 Eyl 22:06",
+   "d": "geo22"
+  },
+  {
+   "k": "K2",
+   "a": "tel",
+   "b": "kurulum",
+   "ad": "telefon görüşmesi → kurulum",
+   "veri": "sizin \"oldu\" ölçütünüz: ChatGPT ve Claude, ikincil Grok",
+   "kanit": "2206/girdi.json musteri_motorlari._kaynak · 2206/kosu.txt:83-85",
+   "saat": "22 Eyl 23:01",
+   "d": "geo22"
+  },
+  {
+   "k": "K3",
+   "a": "sef",
+   "b": "kurulum",
+   "c": [
+    220,
+    90
+   ],
+   "ad": "şef (motorlar) → kurulum",
+   "veri": "ChatGPT'de 6 soru yakalaması; Grok ve Gemini ölçülemedi",
+   "kanit": "2206/kosu.txt:86-94 (olcum.py ice-al)",
+   "saat": "22 Eyl 23:04–23:18 (dosya saati)",
+   "d": "sef"
+  },
+  {
+   "k": "K4",
+   "a": "kurulum",
+   "b": "curutme",
+   "iki": 1,
+   "ad": "kurulum ⇄ çürütme denetçisi",
+   "veri": "28 iddia yeniden hesap → 7 uyuşmazlık; 2. tur 1 kalan + 5 yeni için düzeltme yapıldı (işi yapanın kaydı; 3. tur çürütme yok)",
+   "kanit": "2206/kosu.txt:64-78 (554 sn + 259 sn)",
+   "saat": "22 Eyl 22:50 (working-robots satırı)",
+   "d": "curutme"
+  },
+  {
+   "k": "K5",
+   "a": "kurulum",
+   "b": "org",
+   "c": [
+    330,
+    346
+   ],
+   "ad": "kurulum (salt okunur) → organizasyon (vaka)",
+   "veri": "teşhis → vaka dosyası",
+   "kanit": "Bilinc/orkestra/02-OTURUMLAR.md:46",
+   "saat": "22 Eyl 21:12–21:2x",
+   "d": "vaka"
+  },
+  {
+   "k": "K6",
+   "a": "org",
+   "b": "denetci",
+   "ad": "vaka PR #40, #43 → denetçi",
+   "veri": "fiş ↔ değişiklik: 5 hüküm, son uyumlu (#43)",
+   "kanit": "organizasyon/kayit/20260923-0516…0559-pr40/pr43/hukum.json",
+   "saat": "23 Eyl 05:19–06:04",
+   "d": "denetci",
+   "not": "#40 05:22:30'da birleşti, denetçi o anda eksik diyordu; commit mesajında robot etiketi yok. #43 06:04:54'te, uyumludan sonra birleşti."
+  },
+  {
+   "k": "K7",
+   "a": "kurulum",
+   "b": "sef",
+   "c": [
+    300,
+    150
+   ],
+   "ad": "kurulum kayıtları → şef",
+   "veri": "sayfadaki her sayı",
+   "kanit": "tools/kur/kur_musteri.py:94-96 · 02-OTURUMLAR.md:51",
+   "saat": "22 Eyl 23:07 →",
+   "d": "sef"
+  },
+  {
+   "k": "K7",
+   "a": "sef",
+   "b": "portal",
+   "ad": "şef → portal",
+   "veri": "5 sayfa basıldı",
+   "kanit": "kur_musteri.py · PR #36",
+   "saat": "22 Eyl 23:07 →",
+   "d": "sef"
+  },
+  {
+   "k": "K8",
+   "a": "teklif",
+   "b": "sef",
+   "eksik": 1,
+   "ad": "teklif belgesi → şef (kur_musteri.py) → portal sayfaları",
+   "veri": "10 kalem dahil · 4 hariç · 3 girdi",
+   "kanit": "kur_musteri.py:97 · 1-supervise-teklif.md:43-63 · canlı working-robots 22:07 satırı",
+   "saat": "22 Eyl 22:07 (canlı satır)",
+   "tur": "belge (satış robotu koşusu yok)",
+   "d": "teklif",
+   "not": "Belgeyi yazan <span class='olcmedi'>████</span>: satış robotunun 22 Eyl'de Supervise koşusu 0 (ilki 23 Eyl 10:11). Belge 24 Eyl 13:06'da \"satış robotu paneli\" imzasıyla yeniden yazıldı; bu yazımın da koşu kaydı yok."
+  },
+  {
+   "k": "K9",
+   "a": "sef",
+   "b": "site",
+   "iki": 1,
+   "ad": "şef ⇄ site robotu",
+   "veri": "portal sürümü → öz-denetim (19 tur); KALDI dönünce şef onarım turu açtı",
+   "kanit": "site/kayit/*/gorev.txt 'head' · 02-OTURUMLAR.md:99,107,112,119",
+   "saat": "22 Eyl 23:40 – 23 Eyl 15:29",
+   "d": "site"
+  },
+  {
+   "k": "K10",
+   "a": "kurulum",
+   "b": "site",
+   "ad": "kurulum kayıtları → site robotu",
+   "veri": "sayfadaki sayıların kaynağı",
+   "kanit": "18 site koşusunun akış kaydı kurulum/kayit'i okudu (ör. 20260923-012503 → 7 dosya)",
+   "saat": "23 Eyl 00:53–15:29",
+   "d": "site"
+  },
+  {
+   "k": "K11",
+   "a": "sef",
+   "b": "denetci",
+   "c": [
+    560,
+    196
+   ],
+   "ad": "şef (PR #36) → denetçi",
+   "veri": "hüküm: uyumlu",
+   "kanit": "organizasyon/kayit/20260923-172319-pr36/hukum.json",
+   "saat": "23 Eyl 17:29:45",
+   "d": "denetci"
+  },
+  {
+   "k": "K11",
+   "a": "denetci",
+   "b": "github",
+   "ad": "denetçi → GitHub robotu",
+   "veri": "uyumlu → birleştirme",
+   "kanit": "merge 56efcc4",
+   "saat": "23 Eyl 17:30:09",
+   "d": "github"
+  },
+  {
+   "k": "K11",
+   "a": "github",
+   "b": "yayin",
+   "ad": "GitHub robotu → yayın bekçisi",
+   "veri": "birleşme → canlı ölçüm: hazır",
+   "kanit": "kurulum/kayit/20260923-173019-yayin-recla/rapor.md",
+   "saat": "23 Eyl 17:30:43",
+   "d": "yayin"
+  },
+  {
+   "k": "K12·15·17",
+   "a": "satis",
+   "b": "satis",
+   "loop": "sag",
+   "ad": "satış → satış",
+   "veri": "mail turları (K12, 10:11 → 10:54 → 11:08) · önceki mail (K15) · teklif taslağı (K17)",
+   "kanit": "satis/kayit/20260923-101118 · 105446/gorev.txt:4 · 165155/gorev.txt:10 · 172241 akış",
+   "saat": "23 Eyl 10:11–17:22",
+   "d": "satis"
+  },
+  {
+   "k": "K13",
+   "a": "kurulum",
+   "b": "satis",
+   "c": [
+    400,
+    285
+   ],
+   "ad": "kurulum (geo becerisi) → satış 10:54",
+   "veri": "GEO protokolü",
+   "kanit": "satis/kayit/20260923-105446/akis.jsonl: SKILL.md ve protokol.md okundu",
+   "saat": "23 Eyl 10:54",
+   "d": "satisGeo"
+  },
+  {
+   "k": "K14",
+   "a": "satis",
+   "b": "denetci",
+   "ad": "satış → denetçi (PR dışı)",
+   "veri": "mail 1a · 1b · 3 · 4: uyumlu",
+   "kanit": "organizasyon/kayit-pr-disi/20260923-111529-…-mail/hukum.json",
+   "saat": "23 Eyl 11:15–11:19",
+   "d": "denetci"
+  },
+  {
+   "k": "K16",
+   "a": "kurulum",
+   "b": "satis",
+   "c": [
+    400,
+    345
+   ],
+   "ad": "kurulum 16:52 → satış 17:22 ve 18:20",
+   "veri": "erişim adımları (Search Console ve site erişimi)",
+   "kanit": "kurulum/kayit/20260923-165238 (yazma) · satis/kayit/20260923-172241 (okuma) · 182002/gorev.txt:33",
+   "saat": "23 Eyl 16:5x → 17:22 → 18:20",
+   "d": "kur1652"
+  },
+  {
+   "k": "K18",
+   "a": "satis",
+   "b": "fis",
+   "iki": 1,
+   "eksik": 1,
+   "ad": "satış 17:22 → fiş denetçisi → satış 18:20",
+   "veri": "bulgular, hüküm: eksik",
+   "kanit": "satis/kayit/20260923-182002/gorev.txt §4",
+   "saat": "23 Eyl 18:0x–18:20",
+   "d": "fis",
+   "not": "Denetçinin kimliği ve kendi kaydı <span class='olcmedi'>████</span>. 18:20 turundan sonra yeniden denetim yok."
+  },
+  {
+   "k": "K19",
+   "a": "sef",
+   "b": "site",
+   "c": [
+    470,
+    121
+   ],
+   "ad": "şef (fiyat sayfası) → site robotu",
+   "veri": "PR #55: iki kez KALDI; ikincisinden sonra denetim yok",
+   "kanit": "site/kayit/20260924-110816 · 120311 · PR #55 açık",
+   "saat": "24 Eyl 11:08–12:18",
+   "d": "site"
+  },
+  {
+   "k": "K20",
+   "a": "denetci",
+   "b": "portal",
+   "c": [
+    560,
+    110
+   ],
+   "ad": "denetçi hükümleri → /robots şeridi",
+   "veri": "saat · PR no · hüküm (müşteri adı basılmaz)",
+   "kanit": "tools/kur/kur_kosu.py:1-8 · kur_log.py:8-13",
+   "saat": "tek saati yok: her basımda yenilenir",
+   "d": "uretici"
+  }
+ ],
+ "G": [
+  [
+   "22 Eyl 20:46",
+   "Kurulum robotu",
+   "Elle GEO teşhisi: 6 çağrı, 36 web araması",
+   "kurulum/kayit/20260922-2058-geo-supervise/kosu.txt"
+  ],
+  [
+   "22 Eyl 21:12",
+   "Organizasyon robotu",
+   "Teşhisten vaka dosyası",
+   "02-OTURUMLAR.md:46"
+  ],
+  [
+   "22 Eyl 22:06",
+   "Kurulum robotu",
+   "GEO koşusu: 18 adres, 24 istek ölçüldü",
+   "kurulum/kayit/20260922-2206-geo-supervise/kosu.txt"
+  ],
+  [
+   "22 Eyl 22:07",
+   "Teklif belgesi (yazan <span class='olcmedi'>████</span>)",
+   "Kapsam yazıldı: 10 dahil, 4 hariç. Satış robotunun 22 Eyl'de Supervise koşusu yok",
+   "1-supervise-teklif.md:43-63 · saat: canlı working-robots satırı"
+  ],
+  [
+   "22 Eyl 22:50",
+   "Çürütme denetçisi",
+   "28 iddia yeniden hesaplandı, 7 uyuşmazlık, düzeltildi",
+   "2206/kosu.txt:64-78"
+  ],
+  [
+   "22 Eyl 23:07",
+   "Şef",
+   "Bu portal kuruldu (süre <span class='olcmedi'>████</span>)",
+   "kur_musteri.py:94-96"
+  ],
+  [
+   "22 Eyl 23:40",
+   "Site robotu",
+   "Öz-denetim 1: KALDI",
+   "site/kayit/20260922-234043"
+  ],
+  [
+   "23 Eyl 00:53–15:29",
+   "Site robotu",
+   "Öz-denetim 18 tur daha: 13 KALDI · 3 GEÇTİ · 2 sonuçsuz",
+   "site/kayit/20260923-*"
+  ],
+  [
+   "23 Eyl 05:19–06:04",
+   "Denetçi",
+   "Vaka PR #40: 05:19:45 eksik → 05:22:30 birleşti → 05:25:19 yine eksik; hiç uyumlu almadı, kim birleştirdi <span class='olcmedi'>████</span>. PR #43: 2 eksik, 06:04:31 uyumlu, 06:04:54 birleşti",
+   "organizasyon/kayit/*-pr40 · *-pr43"
+  ],
+  [
+   "23 Eyl 06:16 · 09:58",
+   "Denetçi",
+   "Portal PR #36: iki kez eksik",
+   "organizasyon/kayit/*-pr36/hukum.json"
+  ],
+  [
+   "23 Eyl 10:11–11:14",
+   "Satış robotu",
+   "Takip maili, 3 tur",
+   "satis/kayit/20260923-101118 · 105446 · 110836"
+  ],
+  [
+   "23 Eyl 10:54",
+   "Satış robotu",
+   "Kurulumun GEO protokolünü okudu",
+   "satis/kayit/20260923-105446/akis.jsonl"
+  ],
+  [
+   "23 Eyl 11:19",
+   "Denetçi",
+   "Mail: uyumlu",
+   "organizasyon/kayit-pr-disi/20260923-111529-…-mail"
+  ],
+  [
+   "23 Eyl 16:51",
+   "Satış robotu",
+   "Hizmet ve ücret teklifi taslağı",
+   "satis/kayit/20260923-165155"
+  ],
+  [
+   "23 Eyl 16:52",
+   "Kurulum robotu",
+   "Erişim adımları yazıldı",
+   "kurulum/kayit/20260923-165238"
+  ],
+  [
+   "23 Eyl 17:22",
+   "Satış robotu",
+   "Teklif ve kurulum adımları tek mailde",
+   "satis/kayit/20260923-172241"
+  ],
+  [
+   "23 Eyl 17:29",
+   "Denetçi → GitHub robotu → yayın bekçisi",
+   "Portal PR #36 uyumlu (17:29:45) → birleşti (17:30:09) → canlı hazır (17:30:43)",
+   "hukum.json · 56efcc4 · kurulum/kayit/20260923-173019-yayin-recla"
+  ],
+  [
+   "23 Eyl 18:0x",
+   "Fiş denetçisi",
+   "Mail: eksik (kendi kaydı <span class='olcmedi'>████</span>)",
+   "satis/kayit/20260923-182002/gorev.txt §4"
+  ],
+  [
+   "23 Eyl 18:20",
+   "Satış robotu",
+   "Mail 2. tur: denetim bulguları uygulandı; yeniden denetlenmedi",
+   "satis/kayit/20260923-182002"
+  ],
+  [
+   "24 Eyl 11:08 · 12:03",
+   "Site robotu",
+   "Fiyat sayfası PR #55: iki kez KALDI; ikincisinden sonra yeniden denetlenmedi, PR açık",
+   "site/kayit/20260924-110816 · 120311"
+  ],
+  [
+   "24 Eyl 18:14–18:43",
+   "Şef",
+   "Bu panelin ölçümü (yalnız okuma)",
+   "pilot-paneli/hareket-verisi.json"
+  ]
+ ],
+ "K": {
+  "kosu": "<b>28 robot koşusu</b> (Supervise'a doğrudan dönük): site 21 · satış 6 · kurulum 1. 2'si sonuçsuz: <code class='yol'>site/kayit/20260923-005325</code> (sonuç satırı yok) · <code class='yol'>20260923-012428</code> (1 sn, 0 araç, model reddedildi). Kayıtlar: <code class='yol'>Robotlar/{site,satis,kurulum}/kayit/2026092*</code>. Ayrıca dolaylı 10 koşu ve 2 elle GEO koşusu bu sayıya katılmadı. Çapraz sınama: 23 Eyl 18:15 öncesi 31 koşu · 526,5 dk; şefin satırında 526,4 dk (0,1 dk fark) (<code class='yol'>satis/kayit/20260923-182002/gorev.txt §2</code>).",
+  "arac": "<b>2.163 araç çağrısı</b>: her koşunun akış kaydındaki çağrılar toplandı. Dağılım: komut satırı 1.233 · okuma 342 · yazma 293 · dosya arama 244 · düzenleme 47 · web araması 2 · araç arama 1 · alt ajan 1 = 2.163. Kaynak: <code class='yol'>akis.jsonl</code> × 28 (24 Eyl yeniden sayıldı).",
+  "dk": "<b>511,0 dakika</b>: site 402,2 · satış 93,9 · kurulum 14,9. Kaynak: akış kayıtlarının sonuç satırı (duration_ms). Portalı kuran şef işinin süresi <span class='olcmedi'>████</span> (kayıt yok).",
+  "hukum": "<b>9 denetçi hükmü</b>: 3 uyumlu · 6 eksik. PR #40 ×2 eksik · PR #43 ×2 eksik, 1 uyumlu · PR #36 ×2 eksik, 1 uyumlu (17:29:45) · mail 1 uyumlu (11:19). Kaynak: <code class='yol'>organizasyon/kayit/*/hukum.json</code>.",
+  "red": "<b>22 geri çevirme</b>: site robotunun öz-denetimi 16 kez KALDI dedi, denetçi 6 kez eksik dedi. <b>20'sinden sonra aynı iş yeniden denetlendi</b>; son hükümler: portal (PR #36) uyumlu, 17:30'da birleşti · vaka PR #43 uyumlu, birleşti. <b>2'sinden sonra yeniden denetim yok:</b> (1) vaka PR #40: 05:19:45 eksik → 05:22:30 birleşti → 05:25:19 yine eksik; #40 hiç uyumlu almadan birleşti, kimin birleştirdiği <span class='olcmedi'>████</span> · (2) fiyat sayfası PR #55: 24 Eyl 12:03 koşusu KALDI, sonrasında denetim yok; PR açık, canlıda değil. \"Yeniden denetlendi\" düzeltildi demek değildir: aynı sürüm yeniden de denetlenmiş olabilir (ör. PR #36 09:58 hükmü ile 09:59 koşusu aynı sürüm). Kaynak: <code class='yol'>site/kayit/*/rapor.md</code> · <code class='yol'>organizasyon/kayit/*/hukum.json</code> · <code class='yol'>pilot-paneli/dogrulama/onarim1-e1.py</code>. <code class='k' data-z='o6371'>a0GjG6td</code> <code class='k' data-z='o2433'>ormd8kWA</code> <code class='k' data-z='15'>XJUqWH34</code>"
+ }
+}
