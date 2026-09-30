@@ -78,7 +78,7 @@ try { dispatchEvent(new Event("rc-pb2")); } catch (e) {}
   .cihaz .nav-dugme[aria-label="Menüyü aç"]{visibility:hidden}
   .rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px - 72px))!important}
 }
-</style><!--/rc-proto--><style>
+</style><style id="pb-s62">.cm-ust{display:flex;align-items:center;gap:8px;padding:2px 12px 4px 18px}.cm-marka{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--etiket)}.cm-marka svg{width:30px;height:24px;flex:none;color:var(--kirmizi)}.cm-is{padding:0 12px 8px 16px;display:flex}a.cm-marka{text-decoration:none;min-height:44px}a.cm-marka:active{opacity:.6}.nb-ad{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600}.nb-ad::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#FF0033);clip-path:polygon(40% 25%,40% 100%,100% 100%)}</style><!--/rc-proto--><style>
 :root{
   --bg:#F2F2F7; --kart:#FFFFFF; --kart2:#F2F2F7; --etiket:#000000; --etiket2:rgba(60,60,67,.62); --etiket3:rgba(60,60,67,.32);
   --ayrac:rgba(60,60,67,.18); --dolgu:rgba(120,120,128,.12); --dolgu2:rgba(120,120,128,.2); --bar:rgba(249,249,249,.8);
@@ -1387,11 +1387,12 @@ function Cekmece({acik}) {
   const r = ROBOTLAR[ui.aktifRobot]; const is = ui.is; const bos = !ui.isler.length;
   const secici = () => { haptik(6); ui.cekmeceKapat(); setTimeout(() => ui.isSeciciAc(), 160); };
   return h`<aside className=${"cekmece" + (acik ? " acik" : "")} aria-hidden=${!acik} aria-label="Menü">
-    <div style=${{display: "flex", alignItems: "center", gap: 6, padding: "2px 12px 12px 16px"}}>
+    <div className="cm-ust"><a className="cm-marka" href="/" aria-label="Recla · recla.app ana sayfa" tabIndex=${t}><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>Recla</a>
+      <button className="yuvarlak" style=${{width: 44, height: 44, background: "var(--kart)", boxShadow: "0 2px 10px rgba(0,0,0,.08)", flex: "none"}} aria-label="Ara" tabIndex=${t} onClick=${() => git({tur: "ara"})}><${Ik} ad="ara"/></button></div>
+    <div className="cm-is">
       <button className="is-dugme" tabIndex=${t} onClick=${secici} aria-label=${bos ? "İşletme ekle" : `İş seçici: ${is.ad}. Değiştirmek için dokun`} aria-haspopup="dialog">
         <${Karo} is=${is}/><span className="ad"><b>${bos ? "İşletme ekle" : is.ad}<${Ik} ad="ok" s="asagi"/></b><small>${bos ? "Bağla ya da yeni kur" : ui.isler.length > 1 ? `${ui.isler.length} işin var · ${is.tur}` : is.tur}</small></span>
-      </button>
-      <button className="yuvarlak" style=${{width: 44, height: 44, background: "var(--kart)", boxShadow: "0 2px 10px rgba(0,0,0,.08)", flex: "none"}} aria-label="Ara" tabIndex=${t} onClick=${() => git({tur: "ara"})}><${Ik} ad="ara"/></button></div>
+      </button></div>
     <nav>
       <button className="cm" onClick=${() => git({tur: "sistemler"})} tabIndex=${t}><${Ik} ad="sistem"/>Sistemler<span className="say">${is.sistemler.length}</span></button>
       <button className="cm" onClick=${() => git({tur: "robotlar"})} tabIndex=${t}><${Ik} ad="robot"/><span style=${{display: "flex", flexDirection: "column", minWidth: 0}}>Robot${r && h`<small style=${{fontSize: 13, color: "var(--kirmizi-metin)", fontWeight: 600}}>${r.ad}</small>`}</span></button>
@@ -1425,7 +1426,7 @@ function AnaEkran() {
   const r = ui.aktifRobot && ROBOTLAR[ui.aktifRobot]; const is = ui.is; const bos = !ui.isler.length;
   const adimlar = [["MONEY IN yolunu seç", !!is.yol, () => ui.paraAc()], ["İlk taslağı onayla", !!g && g.onay >= 1, () => ui.git("onay")], ["Göndermek için Gmail'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];
   const gonder = () => { const t = yazi.trim(); if (!t) return; haptik(8); setYazi(""); ui.yeniSohbet(t); };
-  return h`<${Sayfa} baslik="Recla" sinif="ana-ekran" sol=${h`<${MenuDugme}/>`} sag=${h`<button className="nav-dugme" aria-label="Yeni sohbet" onClick=${() => ui.yeniSohbet("")}><${Ik} ad="yaz"/></button>`} kucuk=${true}
+  return h`<${Sayfa} baslik=${h`<span className="nb-ad">Recla</span>`} sinif="ana-ekran" sol=${h`<${MenuDugme}/>`} sag=${h`<button className="nav-dugme" aria-label="Yeni sohbet" onClick=${() => ui.yeniSohbet("")}><${Ik} ad="yaz"/></button>`} kucuk=${true}
     altKisim=${h`<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><div className="kutu">
       <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" placeholder=${r ? `${r.ad} çalışıyor. Ne sormak istersin?` : "Recla'ya yaz…"}
         onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }}

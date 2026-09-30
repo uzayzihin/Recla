@@ -282,12 +282,65 @@ def pb_s82():
         if x in s: sys.exit(f'DURDU · /pb S8-2 kalan: {x}')
     return n
 
+# S6-2 (SONUC S6 · dogrula:gezinme:3[1] · anayasa S6 "her yerde her yeri gezebilmeliyim" · S13 "Recla nın logosu bizim üçgen … yatay üçgen"):
+#   /pb karşılaştırma kopyası P4 v2 gövdesinde kaldı: (a) ana ekran üst çubuğu düz "Recla" yazısı, üçgen yok → 375'te üst çubuk logosu 0 (geniş
+#   ekran çubuğu .app-ust 640 px altında gizli), 1280'de cihaz çubuğunda 0 · (b) çekmecenin başı iş seçici + Ara; "Recla → /" satırı yalnız TEK
+#   /app'e basılmıştı (kur_tek_app govde_yamala (1)) → recla.app'e yalnız Gezin ile gidiliyordu. Onarım P/app'in aynısı: çekmecenin en üstünde
+#   yatay üçgen + Recla bağlantısı (href="/") ve Ara, altında iş seçici · ana ekran başlığında .nb-ad üçgeni. İşaretleme kur_tek_app'in
+#   parçalarından (ARA · UCGEN_YATAY), CSS tek_app.src.css'teki aynı kurallardan okunur: iki sayfa ayrışmaz. Metin eklenmez (başlık yine "Recla").
+#   Tekrar koşu 0; başka sayı = DURUR. Ölçüm: tek_pb_gezin.mjs (375 · 1280 × açık/koyu, /pb ve /app).
+S62_SECICI = ('.cm-ust', '.cm-marka', '.cm-marka svg', '.cm-is', 'a.cm-marka', 'a.cm-marka:active', '.nb-ad', '.nb-ad::before')
+S62_ESKI_BAS = '    <div style=${{display: "flex", alignItems: "center", gap: 6, padding: "2px 12px 12px 16px"}}>\n'
+
+
+def s62_css():
+    css = re.sub(r'/\*.*?\*/', '', (K / 'tools/kur/tek_app.src.css').read_text(), flags=re.S)
+    out = []
+    for sec in S62_SECICI:
+        m = re.findall(r'(?m)^' + re.escape(sec) + r'\{[^{}]*\}', css)
+        if len(m) != 1: sys.exit(f'DURDU · S6-2 tek_app.src.css "{sec}" {len(m)} kural (1 beklenir)')
+        out.append(m[0])
+    return '<style id="pb-s62">' + ''.join(out) + '</style>'
+
+
+def pb_s62():
+    import kur_tek_app as ta
+    ust = ('    <div className="cm-ust"><a className="cm-marka" href="/" aria-label="Recla · recla.app ana sayfa" tabIndex=${t}>' + ta.UCGEN_YATAY
+           + 'Recla</a>\n      ' + ta.ARA + '</div>\n    <div className="cm-is">')
+    son = '\n      ' + ta.ARA + '</div>\n    <nav>'
+    n = 0
+    p = K / 'pb/index.html'; s = p.read_text(); y = s
+    # (b) çekmecenin başı: Recla → / + Ara, altında iş seçici (P/app'le aynı sıra)
+    if y.count(S62_ESKI_BAS) == 1:
+        i = y.index(S62_ESKI_BAS); j = y.index(son, i); dug = y[i + len(S62_ESKI_BAS):j]
+        if not (dug.startswith('      <button className="is-dugme"') and dug.endswith('</button>') and dug.count('className="is-dugme"') == 1):
+            sys.exit('DURDU · S6-2 /pb çekmece başı beklenen iş seçici değil')
+        y = y[:i] + ust + '\n' + dug + '</div>\n    <nav>' + y[j + len(son):]
+    elif y.count(ust) != 1 or S62_ESKI_BAS in y:
+        sys.exit(f'DURDU · S6-2 /pb çekmece başı: eski {y.count(S62_ESKI_BAS)} · yeni {y.count(ust)}')
+    # (a) ana ekran üst çubuğu: "Recla" başlığında yatay üçgen (P/app .nb-ad)
+    ea, ya = 'return h`<${Sayfa} baslik="Recla" sinif="ana-ekran"', 'return h`<${Sayfa} baslik=${h`<span className="nb-ad">Recla</span>`} sinif="ana-ekran"'
+    if y.count(ea) == 1 and y.count(ya) == 0: y = y.replace(ea, ya)
+    elif not (y.count(ea) == 0 and y.count(ya) == 1): sys.exit(f'DURDU · S6-2 /pb ana ekran başlığı: eski {y.count(ea)} · yeni {y.count(ya)}')
+    ek = s62_css()
+    if y.count(ek) != 1: y = re.sub(r'<style id="pb-s62">.*?</style>', '', y, flags=re.S).replace(SON, ek + SON, 1)
+    if y != s: p.write_text(y); n += 1
+    # kapı: /pb çekmece başı P/app'inkiyle bayt aynı (iki sayfa ayrışmaz) · üçgen hem çekmecede hem başlıkta
+    app = (K / 'app/index.html').read_text()
+    if app.count(ust) != 1: sys.exit(f'DURDU · S6-2 P/app çekmece başı {app.count(ust)} (kur_tek_app değişmiş: bu yama da güncellenmeli)')
+    y = p.read_text()
+    for x in (ust, ya, ek):
+        if y.count(x) != 1: sys.exit(f'DURDU · S6-2 /pb kalan: {x[:60]!r} {y.count(x)}')
+    return n
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     sv = [a[a.index('--surum') + 1], a[a.index('--surum') + 2]] if '--surum' in a else []
     print('metin yamaları', metin_yamalari())
     print('ONARIM 2 · K59b sayfa', k59b(), '· /yatirimci alt bilgi', yatirimci_alt(), '· /pb', pb_onarim2(), '· bant betiği', bas_js(), '· yasak 5', yasak5(), '· çubuk yeri', baslik_yeri())
     print('S8-2 · /pb akış tabakası', pb_s82())
+    print('S6-2 · /pb üst çubuk logosu + çekmecede Recla → /', pb_s62())
     print('prototip katmanı eklenen', katman_ekle('vaka/oncesi-sonrasi/index.html'))
     print('bant CSS tazelenen', bant_css())
     print('beyin verisi', veri_yama('prototip/beyin-katman.js', envanter_ek), '· harita', veri_yama('prototip/serit.js', harita_ek))
