@@ -1,0 +1,104 @@
+{
+ "surum": 1,
+ "nabiz": {
+  "anahtar": "recla",
+  "surum": 1,
+  "gonderim": 1790704332487,
+  "z_son": 1790704332487,
+  "aralik_ms": 1000,
+  "n": 0,
+  "sinif": {},
+  "arac_bugun": 17297,
+  "kosan": {
+   "olcum": 1790704332487,
+   "esik_sn": 300,
+   "sayim": {
+    "lider": 0,
+    "cip": 1,
+    "diger": 0,
+    "is_akisi": 0,
+    "alt_ajan": 1,
+    "onay": 2
+   },
+   "liste": [
+    {
+     "tur": "cip",
+     "rol": "site",
+     "son_sn": 0,
+     "o": 19382
+    },
+    {
+     "tur": "alt_ajan",
+     "rol": "site",
+     "son_sn": 89,
+     "o": 19382
+    },
+    {
+     "tur": "onay",
+     "rol": null,
+     "son_sn": 4709,
+     "o": 29088
+    },
+    {
+     "tur": "onay",
+     "rol": null,
+     "son_sn": 5762,
+     "o": 378399
+    }
+   ],
+   "bosta": 13,
+   "surec": "proje_dizini",
+   "oteki_hesap": {
+    "surec": 31,
+    "dokum": "okunamaz_izin"
+   }
+  },
+  "bugun": {
+   "olcum": 1790704332847,
+   "gun": "2026-09-29",
+   "sayim": {
+    "yazilan_mesaj": 64,
+    "cip_tiklama": 34,
+    "kesme": 0,
+    "arac_cagrisi": 4261,
+    "asistan_arac_cagrisi": 13036,
+    "fis_denetimi": 6,
+    "fis_ret": 0,
+    "kisit_kapisi": 10,
+    "kisit_ret": 0,
+    "bildirim": 0,
+    "defter_cip": 37,
+    "defter_kullanici_onayi": 34
+   },
+   "dokum": "okundu"
+  },
+  "gecikme": {
+   "ornek": 0,
+   "p50": null,
+   "p95": null
+  },
+  "butce": {
+   "ay_satir": 0,
+   "sinir": 600000,
+   "kip": "tam"
+  }
+ },
+ "sistem": {
+  "sayi": 66,
+  "liste": 70,
+  "olcum": 1790704334515
+ },
+ "son24": {
+  "olcum": 1790704334516,
+  "pencere_sn": 86400,
+  "son_kayit": 1790704126000,
+  "jeton": 3652364056,
+  "yanit": 17618,
+  "cagri": 18717,
+  "git_commit": 241,
+  "git_satir": 72308,
+  "eylem": 232,
+  "akis_calismasi": 314,
+  "kaynak": "hareket_defteri"
+ }
+}

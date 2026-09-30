@@ -1378,7 +1378,7 @@ def sayfa_ayikla(doc, ad="sayfa"):
 
 # Y2 (öz-denetim 2. tur): şema düğümü rolün BÜTÜN dizinlerinin koşusunu sayar ve /robots#<rol>'e iner; o bölüm
 # aynı toplamı dökümüyle göstermeli, yoksa ziyaretçi "28" diyen düğümden "4" diyen bölüme düşer.
-KAYIT_AD = {"satis": ("satış robotu", "sales robot", False), "organizasyon": ("Şef · denetçi", "Lead robot · auditor", True),
+KAYIT_AD = {"satis": ("satış robotu", "sales robot", False), "organizasyon": ("Lider robot · denetçi", "Lead robot · auditor", True),
             "kurulum": ("kurulum robotu", "setup robot", False), "site": ("Recla · site", "Recla · site", True),
             "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot", False)}
 # Kayıt sayfasının BAŞLIĞI da tek kaynakta (öz-denetim 4. tur Y7/C1): günlük h1'i, /robots ve / bağlantıları buradan.

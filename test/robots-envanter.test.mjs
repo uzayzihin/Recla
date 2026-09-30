@@ -121,8 +121,9 @@ function denetle(s, v, a = KADRO) {
   var_(`${S.sistem} sistem, ${(v.sistem_tam || []).length} sınıf:`, 'sistem sınıfları cümlesi');
   // The Run Keyboard beş madde · büyük söz gizli
   const rkb = v.run_keyboard || { tetik: {}, bugun: {} };
-  var_(`Enter sayımı, bugün: ${rkb.bugun.tus} tuş → ${rkb.bugun.arac_cagrisi} araç çağrısı.`, 'Enter sayımı');
-  var_(`Tetik etiketi (son 7 gün): kullanıcı isteği ${rkb.tetik.kullanici} · şef fişi ${rkb.tetik.sef_fisi} · zamanlayıcı ${rkb.tetik.zamanlayici} ·`, 'tetik etiketi');
+  // İ09 (fiş 20260929-1836): "bugün" envanterin ölçüm günüydü (donmuş); cümle ölçüm gününü söyler.
+  var_(`Enter sayımı, envanterin ölçüm günü (${gun(v.an)}): ${rkb.bugun.tus} tuş → ${rkb.bugun.arac_cagrisi} araç çağrısı.`, 'Enter sayımı');
+  var_(`Tetik etiketi (son 7 gün): kullanıcı isteği ${rkb.tetik.kullanici} · lider robot fişi ${rkb.tetik.sef_fisi} · zamanlayıcı ${rkb.tetik.zamanlayici} ·`, 'tetik etiketi');
   if (/empire|imparatorluk/.test(katla(duz(s)))) sorun.push('büyük söz (empire) sayfada');
   for (const x of v.numarali || []) if (x.katki) var_(`İlk katkısı (${tarih(x.katki)} kaydı):`, `numaralı ${x.id}`);
   const acik = (d.match(/1–5\. Robot · zamanla açıklanacak\. Robot sayısına girmez\./g) || []).length;
@@ -131,7 +132,7 @@ function denetle(s, v, a = KADRO) {
   var_(`Son ${h.gun} günde: ${h.mesaj} mesaj · ${h.oturum} oturum · ${h.etkin_gun} etkin gün · mesaj gönderdiği ${h.etkin_saat} ayrı saat · ilk ${tarih(h.ilk)} · son ${tarih(h.son)}`, 'The Reader');
   var_(`Tek tuşla başlayan işçi oturumu: ${v.reader.tek_tus} `, 'tek tuş');
   var_(`toplam ${v.reader.toplam.mesaj} mesaj, ${v.reader.toplam.oturum} oturum`, 'The Reader toplamı');
-  var_(`${v.reader_robot.sef_oturumu} şef oturumu (${gun(v.reader_robot.ilk)} tarihinden beri) · ${v.reader_robot.is_akisi} iş akışı · asistan robotları: ${rr} rol, ${rk} koşu`, 'Recla');
+  var_(`${v.reader_robot.sef_oturumu} lider robot oturumu (${gun(v.reader_robot.ilk)} tarihinden beri) · ${v.reader_robot.is_akisi} iş akışı · asistan robotları: ${rr} rol, ${rk} koşu`, 'Recla');
   var_(`Recla’nın açtığı işçi oturumu: ${S.isci_oturumu}; onların asistan robotları: ${ir} rol, ${ik} koşu.`, 'işçi oturumları');
   var_(`Recla’nın asistan robotları${rr} rol · ${rk} koşu`, 'asistan robotları başlığı');
   // 4 · rol satırları: "<Rol> · Recla’nın asistan robotu" + "N koşu: B bitti · D durduruldu · S sürüyor · ilk … · son …"
@@ -147,10 +148,12 @@ function denetle(s, v, a = KADRO) {
   const satir = (rb.match(/<div class="sistem">/g) || []).length;
   if (satir !== v.robotlar.length) sorun.push(`robot satırı ${satir}, envanterde ${v.robotlar.length}`);
   const dSay = (d) => v.robotlar.filter((r) => r.durum === d).length;
-  var_(`${S.adli_robot} adlı robot: ${dSay('calisiyor')} çalışıyor · ${dSay('kurulu')} kurulu · ${dSay('kismen')} kısmen${S.robot_kurulmadi ? ` · ${S.robot_kurulmadi} kurulmadı` : '; kurulmamış adlı robot yok'}.`, 'robot sayısı cümlesi');
+  var_(`${S.adli_robot} adlı robot: ${dSay('calisiyor')} son 7 günde çalıştı · ${dSay('kurulu')} kurulu · ${dSay('kismen')} kısmen${S.robot_kurulmadi ? ` · ${S.robot_kurulmadi} kurulmadı` : '; kurulmamış adlı robot yok'}.`, 'robot sayısı cümlesi');
   if (dSay('calisiyor') + dSay('kurulu') + dSay('kismen') !== S.adli_robot) sorun.push('adlı robot durumlarının toplamı sayıdan sapıyor');
   for (const r of v.robotlar) {
-    const k = r.kosu === null ? 'koşu sayısı kayıtta yok' : `${r.kosu} ${r.birim[0]}`;
+    // İ07 (fiş 20260929-1836): basılı envanterdeki eski birim adı görünen adda yeni adıyla (kur_kadro._BIRIM_TR)
+    const BIRIM_TR = { 'şef oturumu': 'lider robot oturumu' };
+    const k = r.kosu === null ? 'koşu sayısı kayıtta yok' : `${r.kosu} ${BIRIM_TR[r.birim[0]] || r.birim[0]}`;
     var_(`Son kayıt: ${tarih(r.son)} · ${k}`, `robot ${r.id}`);
     if (r.log && !rb.includes(`href="${r.log}"`)) sorun.push(`robot ${r.id}: ${r.log} bağlantısı yok`);
   }
