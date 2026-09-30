@@ -1790,15 +1790,14 @@ const AKIS = {
   b: {harf: "B", ad: "Hiçbir şeyi olmayan yeni üye", alt: "Bu ne, ne yapacağım? Üç adım: beceri → 3 iş fikri → ilk robot.", kisi: null, isler: [], aktif: "bos", karsilama: "b"},
   c: {harf: "C", ad: "Hazır işini bağlayan üye", alt: "Site, App Store, Instagram → robot tarar → özet → ilk taslaklar.", kisi: "Yusuf", isler: [], aktif: "bos", karsilama: "c"}
 };
-function AkisTabaka({akis, palet, sec}) {
-  const [a, setA] = useState(akis), [p, setP] = useState(palet);
-  return h`<div className="tabaka-ic">
-    ${Object.entries(AKIS).map(([k, x]) => h`<button key=${k} className=${"akis-kart" + (a === k ? " secik" : "")} aria-pressed=${a === k} onClick=${() => { haptik(4); setA(k); }}><span className="harf">${x.harf}</span><span><b>${x.ad}</b><span>${x.alt}</span></span></button>`)}
-    <div className="kz-etiket" style=${{marginBottom: 0}}>Renk</div>
-    <${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${p} degis=${setP}/>
-    <button className="dg birincil tam" onClick=${() => sec(a, p)}>Bu akışı başlat</button>
-  </div>`;
-}
+// S8-2 (SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1): "Prototip · akış ve renk" tabakası (A/B/C kartları + renk
+//   bölümlüsü + başlat düğmesi) kullanıcıdan seçim istiyordu; adreste akış yokken açılışta kendiliğinden de çıkıyordu (akisSor, 900 ms). Tabaka yok.
+//   Akış/renk geçişi yalnız anahtarda (şerit: Gezin · Senaryo · #FF0033 · palet · sol panel · renk şeridi) ya da derin bağlantıda (#a · #b · #c) (kural 6).
+//   Daha › "Prototip: akış ve renk" şeridin Gezin haritasını açar (A · B · C ekranları); #a-prototip Daha'ya iner. Ölçüm: tools/kur/tek_app_akis.mjs
+const gezinAc = () => { const g = document.querySelector("[data-rc-gezin]"); if (!g) return false; if (g.getAttribute("aria-expanded") !== "true") g.click(); return true; };
+// #a-prototip → Daha: satır ekranın ortasına (yalnız o ekranın .kaydir kutusu kayar; gövde ve cihaz overflow:hidden, kaymaz)
+const satiraKaydir = ad => setTimeout(() => { const e = [...document.querySelectorAll(".sekme-kok:not([hidden]) .kaydir .satir")].find(x => x.textContent.includes(ad)), k = e && e.closest(".kaydir"); if (!k) return;
+  const r = e.getBoundingClientRect(), kr = k.getBoundingClientRect(); k.scrollTop += r.top - kr.top - (kr.height - r.height) / 2; }, 120);
 
 // ── Prototip 4 · eksiksiz gezinme (şef iletisi 15:2x: "çoklu gezinmeli eksiksiz prototip", ölü bağlantı 0) ──
 const EKRAN_KISAYOL = [["Onay", "onay", "git:onay"], ["Cevaplar", "cevap", "git:cevap"], ["Müşteriler", "musteri", "git:musteri"], ["Sohbetler", "sohbet", "sohbetler"], ["Sistemler", "sistem", "sistemler"], ["Robot", "robot", "robotlar"], ["İşler", "kitap", "isler"], ["Kurulum listesi", "liste", "kurulum"], ["Araçlar", "arac", "araclar"], ["Ayarlar", "zil", "ayarlar"], ["Yardım", "yardim", "yardim"], ["Tasarım kararları", "kitap", "kararlar"]];
@@ -2053,7 +2052,7 @@ const DERIN = {giris: {}, karsilama: {}, menu: {},
   isler: {sk: "sohbet", v: {tur: "isler"}}, ara: {sk: "sohbet", v: {tur: "ara"}}, yonet: {sk: "sohbet", v: {tur: "yonet"}},
   ayarlar: {sk: "daha", v: {tur: "ayarlar"}}, yardim: {sk: "daha", v: {tur: "yardim"}}, kurulum: {sk: "daha", v: {tur: "kurulum"}}, kararlar: {sk: "daha", v: {tur: "kararlar"}},
   musteridetay: {sk: "musteri", yol: 1, v: () => ({tur: "musteri", id: db.musteri[0].id})}, cikti: {sk: "sohbet", yol: 1, v: {tur: "cikti", i: 0}},
-  isletmeler: {t: 1}, moneyin: {t: 1}, prototip: {t: 1}, ekle: {t: 1}, sistemsec: {t: 1}, baglam: {t: 1}, ses: {t: 1}, yenisistem: {t: 1}, durdur: {t: 1},
+  isletmeler: {t: 1}, moneyin: {t: 1}, prototip: {sk: "daha"}, ekle: {t: 1}, sistemsec: {t: 1}, baglam: {t: 1}, ses: {t: 1}, yenisistem: {t: 1}, durdur: {t: 1},
   marketing: {t: 1}, automation: {t: 1}, business: {t: 1}, randevu: {t: 1, sk: "musteri", yol: 1}, aramusteri: {t: 1, sk: "musteri", yol: 1}, taslak: {t: 1, sk: "onay", yol: 1}};
 // adres: yalnız düz #işaret okunur (artifact kuralı) → "#a", "#b-mevcut", "#a-ff-onay" gibi tire ile birleşik belirteçler
 function isaretOku() {
@@ -2081,7 +2080,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
   const robot = useRobot();
   const saat = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
   useEffect(() => { const t = setTimeout(() => setAcilis(false), azHareket ? 0 : 700); return () => clearTimeout(t); }, []);
-  useEffect(() => { if (akisSor) setTimeout(() => akisAc(), azHareket ? 0 : 900); }, []);
+  // S8-2: adreste akış yokken tabaka kendiliğinden açılmaz; akış A, geçiş şeritte ve #a · #b · #c derin bağlantısında (kural 6)
   useEffect(() => { const f = () => { const x = isaretOku(); if (x.sekme) setSekme(x.sekme); if (x.derin && derinRef.current) derinRef.current(x.derin); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   const git = t => { if (t === sekme) { setYigin(y => ({...y, [t]: []})); return; } setSekme(t); };
   const push = v => setYigin(y => ({...y, [sekme]: [...y[sekme], {...v, anahtar: Date.now() + Math.random()}]}));
@@ -2126,7 +2125,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
   };
   const isSeciciAc = () => tabakaAc(h`<${IsSeciciTabaka}/>`, "İşletmeler");
   const paraAc = () => tabakaAc(h`<${ParaTabaka}/>`, "MONEY IN · " + VERI[aktifIs].ad);
-  const akisAc = () => tabakaAc(h`<${AkisTabaka} akis=${akis} palet=${palet} sec=${(a, p) => { tabakaKapat(); setTimeout(() => { if (a === akis) { paletDegis(p); } else baslat(a, p); }, 300); }}/>`, "Prototip · akış ve renk");
+  const akisAc = () => gezinAc();  // S8-2: seçim tabakası yok; şeridin Gezin haritası (A · B · C ekranları)
   const karsilamaAc = t => { setCekmece(false); setKarsilama(t); };
   const yolSec = yid => {
     const is = VERI[aktifIs]; const yol = is.yollar.find(y => y.id === yid); if (!yol || yol.kapali) return;
@@ -2170,9 +2169,10 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
     if (x.yol && !db.musteri.length) { const y = (VERI[aktifIs].yollar || []).find(y => !y.kapali); if (y) yolSec(y.id); }
     if (x.sk) setSekme(x.sk);
     if (x.v) { const v = typeof x.v === "function" ? x.v() : x.v; setYigin(y => ({...y, [x.sk]: [{...v, anahtar: Date.now() + Math.random()}]})); }
-    if (d === "menu") setTimeout(() => setCekmece(true), 30);
+    if (d === "menu") setTimeout(() => setCekmece(true), 30);  // S8-2 ↓ #a-prototip: Daha, satır ekranda
+    if (d === "prototip") satiraKaydir("Prototip: akış ve renk");
     const m = db.musteri[0], o = db.onay[0];
-    const T = {isletmeler: isSeciciAc, moneyin: paraAc, prototip: akisAc, marketing: () => robotAc("marketing"), automation: () => robotAc("automation"), business: () => robotAc("business"),
+    const T = {isletmeler: isSeciciAc, moneyin: paraAc, marketing: () => robotAc("marketing"), automation: () => robotAc("automation"), business: () => robotAc("business"),
       ekle: () => tabakaAc(h`<${EkleTabaka}/>`, "Ekle"), sistemsec: () => tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"), baglam: () => tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle"), ses: () => tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz"), yenisistem: () => tabakaAc(h`<${YeniSistemTabaka}/>`, "Yeni sistem"),
       durdur: () => tabakaAc(h`<${DurdurTabaka}/>`, "Robotları durdur"),
       randevu: () => m && tabakaAc(h`<${RandevuTabaka} m=${m}/>`, "Randevu"), aramusteri: () => m && tabakaAc(h`<${AramaTabaka} m=${m}/>`, "Ara · " + m.ad),

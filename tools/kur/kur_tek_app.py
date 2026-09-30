@@ -293,6 +293,7 @@ def govde_yamala(s, P, kampus):
         if k < 1: sys.exit(f'EŞLEŞME 0: {eski[:80]!r}')
         y.s = y.s.replace(eski, yeni)
     esit_yamala(y, P)
+    s82_yamala(y)
     return y.s
 
 
@@ -406,6 +407,28 @@ def esit3_yamala(y):
     y.r('function MusteriCanli({m, dur, setDur, setSatis}) {', 'function MusteriCanli({m, dur, setDur, setSatis, kaydet}) {')
     y.r('<${Ik} ad="mesaj"/>Mesajlaşmayı aç</button></div>\n  <//>`;',
         '<${Ik} ad="mesaj"/>Mesajlaşmayı aç</button>\n      <${LeadEylem} m=${m}/></div>\n    <${LeadNot} key=${m.id} m=${m} kaydet=${kaydet}/>\n  <//>`;')
+
+
+# ── S8-2 (şef 99c107ce · 30 Eyl · SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1 · kural 6) ──
+# "Prototip · akış ve renk" tabakası kullanıcıdan seçim istiyordu (A/B/C kartları + renk bölümlüsü + başlat düğmesi) ve adreste akış belirteci
+# yokken 900 ms'de kendiliğinden açılıyordu (Kok → akisSor). Tabaka P['AKIS']'ta kalktı; yerinde şeridin Gezin haritasını açan gezinAc.
+# Burada: kendiliğinden açılış 0 · Daha › "Prototip: akış ve renk" Gezin'i açar · #a-prototip Daha'ya iner (tabaka yok). Akış/renk geçişi yalnız
+# anahtarda (şerit · sol panel · renk şeridi) ya da derin bağlantıda (#a · #b · #c). Aynı yamalar /pb karşılaştırma kopyasında:
+# kur_tek_onarim.pb_s82(). Ölçüm: tools/kur/tek_app_akis.mjs (P/pb + P/app · 375/430/1280 × açık/koyu × ilk açılış ve #a-prototip).
+S82_YAMA = [
+    ('  useEffect(() => { if (akisSor) setTimeout(() => akisAc(), azHareket ? 0 : 900); }, []);\n',
+     '  // S8-2: adreste akış yokken tabaka kendiliğinden açılmaz; akış A, geçiş şeritte ve #a · #b · #c derin bağlantısında (kural 6)\n'),
+    ('  const akisAc = () => tabakaAc(h`<${AkisTabaka} akis=${akis} palet=${palet} sec=${(a, p) => { tabakaKapat(); setTimeout(() => { if (a === akis) { paletDegis(p); } else baslat(a, p); }, 300); }}/>`, "Prototip · akış ve renk");',
+     '  const akisAc = () => gezinAc();  // S8-2: seçim tabakası yok; şeridin Gezin haritası (A · B · C ekranları)'),
+    ('prototip: {t: 1}, ', 'prototip: {sk: "daha"}, '),
+    ('moneyin: paraAc, prototip: akisAc, ', 'moneyin: paraAc, '),
+    ('    if (d === "menu") setTimeout(() => setCekmece(true), 30);\n',
+     '    if (d === "menu") setTimeout(() => setCekmece(true), 30);  // S8-2 ↓ #a-prototip: Daha, satır ekranda\n    if (d === "prototip") satiraKaydir("Prototip: akış ve renk");\n'),
+]
+
+
+def s82_yamala(y):
+    for a, b in S82_YAMA: y.r(a, b)
 
 
 def kur(kampus):
@@ -524,6 +547,10 @@ def sina():
     say('S14-2 müşteri durumu kayıtta (sayfa durumu 0), listede durum', 'const [durS, setDur]' not in g and 'const d = m.durum || ilkDurum(m)' in g and '${LEAD_ETIKET[m.durum || ilkDurum(m)]} · ${m.tur}' in g)
     # S14-2 deneme 3: müşteri detayındaki öteki canlı işlevler (ölçüm: tek_app_esit.mjs E4.skor · E4.harita · E4.ilkmesaj · E4.sil · E4.not · E0 envanter)
     say('S14-2 müşteri: skor ✎ · Harita · ilk mesaj · sil · Not canlı metinleriyle', all(x in g for x in ('window.prompt("Skor (0-100):"', 'score ${m.skor != null ? m.skor : 0} ✎', 'href=${haritaAdres(m)}', 'lead\'ine ilk açılış mesajını hazırla, onay kuyruğuna bırak.', 'silinsin mi? Mesajlaşma geçmişi de kalkar, geri alınamaz.', 'Bu lead için not: kim kimdir, ne dedi, ne zaman aranacak…', '"Not kaydedildi."')))
+    # S8-2 (yasak 1 · kural 6): seçim isteyen akış tabakası 0, kendiliğinden açılış 0, #a-prototip Daha'ya, Daha satırı Gezin'i açar (ölçüm: tek_app_akis.mjs)
+    say('S8-2 akış/renk seçim tabakası 0 · kendiliğinden açılış 0 · #a-prototip Daha · satır şeridin Gezin haritası',
+        all(x not in g for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc', 'className=${"akis-kart"'))
+        and all(x in g for x in ('const gezinAc = () =>', 'const akisAc = () => gezinAc();', 'prototip: {sk: "daha"}', 'if (d === "prototip") satiraKaydir(')))
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')

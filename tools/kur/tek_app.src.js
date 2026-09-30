@@ -196,17 +196,14 @@ function KarsilamaC({bitir, kapat, bGec, adim0}) {
   <//>`;
 }
 //@@ AKIS
-function AkisTabaka({akis, palet, sec}) {
-  const [a, setA] = useState(akis), [p, setP] = useState(palet);
-  const baslat = () => sec(a, p);
-  return h`<div className="tabaka-ic">
-    ${Object.entries(AKIS).map(([k, x]) => h`<button key=${k} className=${"akis-kart" + (a === k ? " secik" : "")} aria-pressed=${a === k} onClick=${() => { haptik(4); setA(k); }}><span className="harf">${x.harf}</span><span><b>${x.ad}</b><span>${x.alt}</span></span></button>`)}
-    <div className="kz-etiket" style=${{marginBottom: 0}}>Renk</div>
-    <${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${p} degis=${setP}/>
-    <div className="ornek">Menü adları senin adların: ${ETIKET_SEN.aktif} · ${ETIKET_SEN.ciktilar}. İkinci seçenek karşılaştırma sayfasında.</div>
-    <button className="dg birincil tam" onClick=${baslat}>Bu akışı başlat</button>
-  </div>`;
-}
+// S8-2 (SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1): "Prototip · akış ve renk" tabakası (A/B/C kartları + renk
+//   bölümlüsü + başlat düğmesi) kullanıcıdan seçim istiyordu; adreste akış yokken açılışta kendiliğinden de çıkıyordu (akisSor, 900 ms). Tabaka yok.
+//   Akış/renk geçişi yalnız anahtarda (şerit: Gezin · Senaryo · #FF0033 · palet · sol panel · renk şeridi) ya da derin bağlantıda (#a · #b · #c) (kural 6).
+//   Daha › "Prototip: akış ve renk" şeridin Gezin haritasını açar (A · B · C ekranları); #a-prototip Daha'ya iner. Ölçüm: tools/kur/tek_app_akis.mjs
+const gezinAc = () => { const g = document.querySelector("[data-rc-gezin]"); if (!g) return false; if (g.getAttribute("aria-expanded") !== "true") g.click(); return true; };
+// #a-prototip → Daha: satır ekranın ortasına (yalnız o ekranın .kaydir kutusu kayar; gövde ve cihaz overflow:hidden, kaymaz)
+const satiraKaydir = ad => setTimeout(() => { const e = [...document.querySelectorAll(".sekme-kok:not([hidden]) .kaydir .satir")].find(x => x.textContent.includes(ad)), k = e && e.closest(".kaydir"); if (!k) return;
+  const r = e.getBoundingClientRect(), kr = k.getBoundingClientRect(); k.scrollTop += r.top - kr.top - (kr.height - r.height) / 2; }, 120);
 //@@ BITIR
   // B bitti: seçilen örnek fikir yeni iş olur (3 örnek aday + 3 taslak Onay'da · ilk para 2-6 hafta)
   const bBitir = f => {

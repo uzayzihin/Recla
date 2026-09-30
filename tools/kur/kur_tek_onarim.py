@@ -34,8 +34,9 @@ def metin_yamalari():
     n += yama('index.html', '"kb2": "The robots\' brain: lights come from real records →"', '"kb2": "Recla Brain: lights come from real records →"')
     n += yama('index.html', '<span data-i18n="kb2">Robotların beyni: ışıklar gerçek kayıttan →</span>', '<span data-i18n="kb2">Recla Beyni: ışıklar gerçek kayıttan →</span>')
     n += yama('beyin/index.html', '<h1>Robotların beyni. Her ışık gerçek bir kayıt.</h1>', '<h1>Recla Beyni. Her ışık gerçek bir kayıt.</h1>')
-    # S8: /pb karşılaştırma kopyasında da seçim isteyen söz 0 (TEK /app'teki gibi "Renk")
-    n += yama('pb/index.html', '<div className="kz-etiket" style=${{marginBottom: 0}}>Renk · seçim senin</div>', '<div className="kz-etiket" style=${{marginBottom: 0}}>Renk</div>')
+    # S8: /pb karşılaştırma kopyasında da seçim isteyen söz 0 (TEK /app'teki gibi "Renk") · S8-2'den sonra tabakanın kendisi yok (pb_s82)
+    if 'function AkisTabaka(' in (K / 'pb/index.html').read_text():
+        n += yama('pb/index.html', '<div className="kz-etiket" style=${{marginBottom: 0}}>Renk · seçim senin</div>', '<div className="kz-etiket" style=${{marginBottom: 0}}>Renk</div>')
     # S3/S6: derin bağlantıda dokunuşsuz titreşim çağrısı yok (konsol hatası 0) · /pb de
     n += yama('pb/index.html', 'const haptik = (ms = 8) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };',
               'const haptik = (ms = 8) => { try { const u = navigator.userActivation; if (navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };  // ONARIM 1: dokunuş yoksa titreşim yok')
@@ -245,11 +246,35 @@ def yasak5():
         if Y5 in (K / yol).read_text(): sys.exit(f'DURDU · yasak 5 {yol}')
     return n
 
+
+def pb_s82():
+    """S8-2 (SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1 · kural 6): /pb karşılaştırma kopyasında da
+    "Prototip · akış ve renk" tabakası yok (375 ve 430'da açılışta kendiliğinden çıkıyordu). TEK /app'le aynı yamalar (kur_tek_app.S82_YAMA)
+    + tabaka işlevi yerine şeridin Gezin haritasını açan gezinAc (tek_app.src.js AKIS). Tekrar koşu 0; başka sayı = DURUR. Ölçüm: tek_app_akis.mjs"""
+    import kur_tek_app as ta
+    n = 0
+    p = K / 'pb/index.html'; s = p.read_text()
+    AK = ta.parcalar()['AKIS']
+    m = list(re.finditer(r'^function AkisTabaka\(\{akis, palet, sec\}\) \{\n.*?\n\}\n', s, re.S | re.M))
+    if m:
+        if len(m) != 1 or 'Bu akışı başlat' not in m[0].group(0): sys.exit(f'DURDU · /pb AkisTabaka {len(m)}')
+        p.write_text(s[:m[0].start()] + AK + s[m[0].end():]); n += 1
+    else:  # basılmış: blok (S8-2 yorumu → Prototip 4 başlığı) kaynaktakiyle aynı olmalı, değilse tazelenir
+        m = list(re.finditer(r'^// S8-2 \(SONUC S8 · dogrula:gezinme.*?\n\n?(?=// ── Prototip 4 · eksiksiz gezinme)', s, re.S | re.M))
+        if len(m) != 1: sys.exit(f'DURDU · /pb: ne AkisTabaka ne S8-2 bloğu ({len(m)})')
+        if m[0].group(0) != AK + '\n': p.write_text(s[:m[0].start()] + AK + '\n' + s[m[0].end():]); n += 1
+    for a, b in ta.S82_YAMA: n += yama('pb/index.html', a, b)
+    s = p.read_text()
+    for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc'):
+        if x in s: sys.exit(f'DURDU · /pb S8-2 kalan: {x}')
+    return n
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     sv = [a[a.index('--surum') + 1], a[a.index('--surum') + 2]] if '--surum' in a else []
     print('metin yamaları', metin_yamalari())
     print('ONARIM 2 · K59b sayfa', k59b(), '· /yatirimci alt bilgi', yatirimci_alt(), '· /pb', pb_onarim2(), '· bant betiği', bas_js(), '· yasak 5', yasak5(), '· çubuk yeri', baslik_yeri())
+    print('S8-2 · /pb akış tabakası', pb_s82())
     print('prototip katmanı eklenen', katman_ekle('vaka/oncesi-sonrasi/index.html'))
     print('bant CSS tazelenen', bant_css())
     print('beyin verisi', veri_yama('prototip/beyin-katman.js', envanter_ek), '· harita', veri_yama('prototip/serit.js', harita_ek))
