@@ -4,9 +4,12 @@
 Şu an koşan · TEK TANIM (onarım O3, 30 Eyl; önceki üç tanım: pano "son yazım < 300 sn" · anlik.json · ListAgents meşgul):
   Asistan KOŞUYOR = turu açık (son kullanıcı/yanıt kaydı turu kapatan yanıt değil: model yazıyor ya da araç koşuyor) VE son 300 sn
   içinde dökümüne yazmış. Oturum KOŞUYOR = kendisi turu açık ve son 300 sn'de yazmış YA DA koşan bir asistanı (iş akışı ajanı dahil)
-  var. İkisinde de dökümün proje dizininde canlı claude süreci şart. Turu kapanmış ve koşan asistanı olmayan oturum (son kayıt araç
-  çağrısız yanıt · "[Request interrupted") yeni yazmış olsa da koşmuyor: boşta sayılır. Ölçüm 30 Eyl 14:27: şef turunu 12 sa önce
-  kapatmıştı ama iş akışı 49 sn önce yazmıştı, ListAgents "meşgul" diyordu; bu tanım ikisini de sayar.
+  var. İkisinde de dökümün proje dizininde canlı claude süreci şart. Turu kapanmış ve koşan asistanı olmayan oturum (son kayıt
+  yanıtı bitiren kayıt · "[Request interrupted") yeni yazmış olsa da koşmuyor: boşta sayılır. Ölçüm 30 Eyl 14:27: şef turunu
+  12 sa önce kapatmıştı ama iş akışı 49 sn önce yazmıştı, ListAgents "meşgul" diyordu; bu tanım ikisini de sayar.
+  Tur YALNIZ yanıtı bitiren kayıtla (stop_reason end_turn / stop_sequence) ya da kesmeyle kapanır (2. tur K1, 30 Eyl): asistan
+  dökümü düşünme ve ara metin kaydını stop_reason'sız yazar, model aynı yanıtı sürdürür. Önceki kural ("araç çağrısız yanıt = tur
+  kapalı") bu kayıtta turu kapalı okuyordu; denetçi ölçümü: 'koşan iş' 5 sn'lik 11.143 noktanın 2.468'inde (%22,1) yanlıştı.
   Asistanlar üst oturumdan bağımsız sayılır (üst oturum asistanını beklerken yazmaz; eski kural asistanı hiç saymıyordu).
   lider      ilk kullanıcı mesajında aktivasyon sözü (fis_denetle.py ile aynı desen: (?:recla|reader)\\s*move)
   cip        ilk kullanıcı mesajı "Fişi uygula: <fiş>" (rol: kalici.fisler_oku)
@@ -58,6 +61,7 @@ TUR_AD = {"lider": ("lider robot", "lead robot"), "cip": ("iş fişi robotu", "w
           "onay": ("onayını bekliyor", "awaiting your approval")}
 AKTIVASYON = re.compile(r"(?:recla|reader)\s*move", re.I)
 ONAY_ARAC = ("AskUserQuestion", "ExitPlanMode")
+TUR_KAPATAN = ("end_turn", "stop_sequence")   # yanıtı bitiren stop_reason; öteki her yanıt kaydı (null · tool_use) turu açık bırakır
 LISTE_UST = 40
 _TS = re.compile(rb'"timestamp":\s*"([^"]+)"')
 
@@ -69,9 +73,10 @@ def _ms(ts):
 
 def son_durum(yol, bayt=262144):
     """Dökümün sonu → (son zaman damgası ms, sonucu gelmemiş son araç adı | None, tur_acik). Metin tutulmaz.
-    tur_acik: son kullanıcı/yanıt kaydı turu kapatan yanıt DEĞİL (model yazıyor ya da araç koşuyor). Turu kapatan: araç çağrısı
-    taşımayan yanıt kaydı ya da "[Request interrupted" kesme satırı. Sistem, ek ve kuyruk kayıtları (attachment · stop_hook_summary ·
-    queue-operation) tur durumunu değiştirmez."""
+    tur_acik: son kullanıcı/yanıt kaydı turu kapatan kayıt DEĞİL (model yazıyor ya da araç koşuyor). Turu kapatan: yanıtı bitiren
+    kayıt (stop_reason TUR_KAPATAN'da, araç çağrısı taşımıyor) ya da "[Request interrupted" kesme satırı. stop_reason'sız düşünme ve
+    ara metin kaydı turu KAPATMAZ (asistan dökümü bunları yanıt sürerken yazar). Sistem, ek ve kuyruk kayıtları (attachment ·
+    stop_hook_summary · queue-operation) tur durumunu değiştirmez."""
     try:
         with open(yol, "rb") as f:
             f.seek(0, 2)
@@ -103,7 +108,7 @@ def son_durum(yol, bayt=262144):
             elif c.get("type") == "tool_result":
                 bekleyen.pop(c.get("tool_use_id"), None)
         if d["type"] == "assistant":
-            acik = arac_var or m.get("stop_reason") == "tool_use"
+            acik = arac_var or m.get("stop_reason") not in TUR_KAPATAN
         else:
             metin = m.get("content") if isinstance(m.get("content"), str) else " ".join(
                 c.get("text", "") for c in icerik if isinstance(c, dict) and c.get("type") == "text")

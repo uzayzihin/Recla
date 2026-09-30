@@ -46,6 +46,18 @@ def _cagri(ts_ms, i, ad="Bash", girdi=None, hata=False, cikti="tamam"):
             _satir("user", ts_ms + 40, [{"type": "tool_result", "tool_use_id": "toolu_%d" % i, "is_error": hata, "content": cikti}])]
 
 
+DUSUNME = {"type": "thinking", "thinking": "", "signature": "imza"}
+
+
+def _yanit(ts_ms, blok, stop_reason=None, kimlik="msg_1"):
+    """Asistan dökümünün yanıt kaydı, gerçek biçimiyle (30 Eyl 17:5x, 227 asistan dökümü · 6.127 yanıt kaydı): her içerik bloğu AYRI
+    kayıt, aynı message.id; model yanıtı bitirmeden yazılan düşünme (2.410; 2.409'unun ardı aynı yanıtın devamı) · ara metin (165) ·
+    araç çağrısı kaydında stop_reason alanı VAR ama null. Yanıtı bitiren kayıt stop_sequence (181) ya da end_turn (22) taşır."""
+    return json.dumps({"type": "assistant", "timestamp": _ts(ts_ms), "isSidechain": True, "sessionId": "oturum-1",
+                       "message": {"id": kimlik, "type": "message", "role": "assistant", "content": [blok],
+                                   "stop_reason": stop_reason, "stop_sequence": None}}, ensure_ascii=False, separators=(",", ":"))
+
+
 class Kok(KT.Kok):
     def dokum_ekle(self, satirlar, ad="oturum-1.jsonl", proje=KT.PROJE):
         y = self.dokum / proje / ad
@@ -330,6 +342,59 @@ class E_Kosan(unittest.TestCase):
                             _satir("assistant", self.simdi - 600000, [{"type": "tool_use", "id": "b1", "name": "Bash", "input": {}}])],
                            ad="uzun.jsonl")
         self.assertEqual(self.anlik()["sayim"]["lider"], 0)
+
+    def _sef_ve_ajan(self):
+        """Şef turunu 12 sa önce kapatmış; iş akışı ajanının (boş) döküm yolu döner."""
+        y = self.kk.dokum_ekle([_satir("user", self.simdi - 50000000, "Recla Move"),
+                                _satir("assistant", self.simdi - 40000000, [{"type": "text", "text": "iş akışı başladı"}],
+                                       stop_reason="end_turn")], ad="sef.jsonl")
+        wf = y.with_suffix("") / "subagents" / "workflows" / "wf_1"
+        wf.mkdir(parents=True)
+        return wf / "agent-a.jsonl"
+
+    def _uclu(self):
+        a = self.anlik()
+        return a["sayim"]["lider"], a["sayim"]["is_akisi"], a["bosta"]
+
+    def test_dusunen_asistan_kosuyor(self):
+        """KIRMIZI örnek (denetçi K1, 30 Eyl 17:35 · kayit/20260930-sef-denetci-pr124/rapor.md:28-36): asistan dökümü düşünme ve ara
+        metin kaydını stop_reason OLMADAN yazar, model aynı yanıtı (aynı message.id) sürdürür. Eski kural (araç çağrısı var ya da
+        stop_reason == tool_use) bu kaydı turu kapatan yanıt sandı: şef + iş akışı ajanı 1 · 1 · boşta 5 → 0 · 0 · boşta 6."""
+        ajan = self._sef_ve_ajan()
+        adimlar = (
+            ("araç çağrısı ve sonucu", _cagri(self.simdi - 60000, 4)),
+            ("düşünme kaydı, stop_reason yok", [_yanit(self.simdi - 50000, DUSUNME)]),
+            ("ara metin kaydı, stop_reason yok", [_yanit(self.simdi - 45000, {"type": "text", "text": "ara not"})]),
+            ("aynı yanıtın araç çağrısı kaydı", [_yanit(self.simdi - 40000, {"type": "tool_use", "id": "toolu_5", "name": "Bash",
+                                                                          "input": {}})]),
+        )
+        for ad, satirlar in adimlar:
+            with open(ajan, "a", encoding="utf-8") as f:
+                f.write("\n".join(satirlar) + "\n")
+            self.assertEqual(self._uclu(), (1, 1, 5), "KIRMIZI: iş akışı ajanı yanıtını sürdürürken koşan sayılmadı (son kayıt: %s)" % ad)
+
+    def test_dusunen_oturum_kosuyor(self):
+        """Aynı kural üst oturumda: son kaydı stop_reason'sız düşünme olan oturum koşuyor; yanıt end_turn ile bitince koşmuyor."""
+        y = self.kk.dokum_ekle([_satir("user", self.simdi - 9000, "Recla Move"), _yanit(self.simdi - 5000, DUSUNME)], ad="dusunen.jsonl")
+        self.assertEqual(self.anlik()["sayim"]["lider"], 1, "KIRMIZI: düşünen oturum (stop_reason yok) turu kapalı okundu")
+        with open(y, "a", encoding="utf-8") as f:
+            f.write(_yanit(self.simdi - 1000, {"type": "text", "text": "bitti"}, "end_turn") + "\n")
+        self.assertEqual((self.anlik()["sayim"]["lider"], self.anlik()["bosta"]), (0, 6), "KIRMIZI: turu end_turn ile kapanan oturum koşan sayıldı")
+
+    def test_tur_yalniz_bitis_ya_da_kesmeyle_kapanir(self):
+        """Turu kapatan kayıtlar: yanıtı bitiren end_turn · stop_sequence (düşünme kaydı bunu taşıyorsa o da: üst oturum dökümü
+        yanıtın stop_reason'ını her bloğa yazar) · '[Request interrupted'. Aşırı düzeltmenin (her kayıt 'açık') kırmızısı."""
+        ajan = self._sef_ve_ajan()
+        t, metin = self.simdi - 50000, {"type": "text", "text": "son"}
+        kapatan = (
+            ("end_turn", [_yanit(t, DUSUNME), _yanit(t + 900, metin, "end_turn")]),
+            ("stop_sequence", [_yanit(t, DUSUNME), _yanit(t + 900, metin, "stop_sequence")]),
+            ("düşünme kaydında end_turn", [_yanit(t, DUSUNME, "end_turn")]),
+            ("kesme", [_yanit(t, DUSUNME), _satir("user", t + 900, [{"type": "text", "text": "[Request interrupted by user]"}])]),
+        )
+        for ad, satirlar in kapatan:
+            ajan.write_text("\n".join(_cagri(self.simdi - 60000, 4) + satirlar) + "\n", encoding="utf-8")
+            self.assertEqual(self._uclu(), (0, 0, 6), "KIRMIZI: turu kapanan asistan koşan sayıldı (%s)" % ad)
 
 
 if __name__ == "__main__":
