@@ -218,6 +218,8 @@ ORNEK_MESAJ = (
     ("yazilan_mesaj", [{"type": "text", "text": NOT}, {"type": "text", "text": "sistem notu önekli ama insan yazdı"}], INSAN),
     ("yazilan_mesaj", [GORSEL, {"type": "text", "text": "görselle birlikte yazı"}], INSAN),
     ("yazilan_mesaj", "<command-name>/clear</command-name>", INSAN),
+    ("yazilan_mesaj", "<command-message>docs is running…</command-message>\n<command-name>/docs</command-name>", INSAN),
+    ("yazilan_mesaj", '<pasted_content id="x">yapıştırılan</pasted_content>\n\nbunu uygula', INSAN),
     ("cip_tiklama", "Fişi uygula: /a/b.md", INSAN),
     ("run_dugmesi", [{"type": "text", "text": NOT}, {"type": "text", "text": "<bash-input>ls</bash-input>"}], INSAN),
     ("run_dugmesi", "<bash-input>ls</bash-input>", INSAN),
@@ -248,13 +250,13 @@ class D_Bugun(unittest.TestCase):
             bagimsiz = collections.Counter(sinif for sinif, _, _ in ORNEK_MESAJ)
             self.assertEqual({x: b[x] for x in KO.MESAJ_SINIF}, {x: bagimsiz.get(x, 0) for x in KO.MESAJ_SINIF},
                              "mesaj sınıfları bağımsız (elle etiketli) sayımla eşit olmalı")
-            self.assertEqual(b["yazilan_mesaj"], 5, "KIRMIZI: insan mesajı sayısı ≠ 5 (şefin /model kaydı, bağlam özeti, yalnız görsel "
+            self.assertEqual(b["yazilan_mesaj"], 7, "KIRMIZI: insan mesajı sayısı ≠ 7 (şefin /model kaydı, bağlam özeti, yalnız görsel "
                                                      "ya da oturumlar arası ileti sayıldı; ya da sistem notu önekli insan mesajı kaçtı)")
             self.assertEqual((b["fis_denetimi"], b["fis_ret"], b["bildirim"], b["arac_cagrisi"]), (1, 1, 1, 2))
             self.assertEqual((bg["tanim"], len(bg["gun"])), (KO.TANIM, 10))
             kk.dokum_ekle([json.dumps({"type": "user", "timestamp": _ts(s), "origin": {"kind": "human"}, "message": {"content": "gevşek"}})],
                           ad="gevsek.jsonl")
-            self.assertEqual(KO.bugun(kk.k)["sayim"]["yazilan_mesaj"], 6, "gevşek JSON biçimi de sayılmalı")
+            self.assertEqual(KO.bugun(kk.k)["sayim"]["yazilan_mesaj"], 8, "gevşek JSON biçimi de sayılmalı")
         finally:
             kk.sil()
 
@@ -269,8 +271,8 @@ class D_Bugun(unittest.TestCase):
             s = c.lstrip()
             return not s.startswith(("Fişi uygula", "[Request interrupted")) and (not s.startswith("<") or s.startswith(("<!-- reply", "<command-name")))
         satirlar = [json.loads(_satir("user", 0, icerik, **ek)) for _, icerik, ek in ORNEK_MESAJ]
-        self.assertNotEqual(sum(1 for d in satirlar if eski(d)), 5, "eski kural bu örnekte doğru sayıyorsa örnek kırmızıyı ölçmüyor")
-        self.assertEqual(sum(1 for d in satirlar if KO.mesaj_sinifi(d) == "yazilan_mesaj"), 5)
+        self.assertNotEqual(sum(1 for d in satirlar if eski(d)), 7, "eski kural bu örnekte doğru sayıyorsa örnek kırmızıyı ölçmüyor")
+        self.assertEqual(sum(1 for d in satirlar if KO.mesaj_sinifi(d) == "yazilan_mesaj"), 7)
 
 
 class E_Kosan(unittest.TestCase):

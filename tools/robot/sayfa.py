@@ -482,6 +482,7 @@ CSS = """
 .pt span{font-size:13.5px;line-height:1.4}
 .pt .pt-ek{font-variant-numeric:tabular-nums;color:var(--murekkep)}
 .pt small,.kr small{display:block;font-size:12px;color:var(--soluk);line-height:1.4;margin-top:4px}
+.kp .pt:has(.pt-tanim){grid-column:span 2}
 .kp-bas{font-family:var(--sans);font-size:16px;font-weight:600;margin-top:22px}
 .kosan-liste{list-style:none;margin:8px 0 0;padding:0;font-size:14px;line-height:1.5;display:grid;gap:2px}
 .krl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}

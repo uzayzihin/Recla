@@ -22,8 +22,9 @@
   oteki_hesap  öteki macOS kullanıcısının claude süreci: yalnız SAYI; dökümü okunamaz (izin), kullanıcı adı yazılmaz.
 Bugün (TR günü) · kullanıcı satırı TEK sınıfa girer (mesaj_sinifi; onarım O2: eski sayaç origin'e bakmıyordu, 30 Eyl 07:22'de
   25 ↔ insan yazımı 19):
-  insan_mesaj      origin.kind = human, sistem notu (<system-reminder>) ve görsel çıkınca kalan yazılı metin boş değil; "<!--" yanıtı
-                   ve insanın yazdığı "/komut" dahil · fiş açılışı, Run düğmesi, kesme hariç
+  insan_mesaj      origin.kind = human, sistem notu (<system-reminder>) ve görsel çıkınca kalan metin boş değil; "<!--" yanıtı,
+                   yapıştırma (<pasted…>) ve insanın yazdığı "/komut" (<command-message>/<command-name>) dahil · fiş açılışı, Run
+                   düğmesi, kesme hariç (30 Eyl 14:3x ölçümü: yapıştırmalı bir mesaj ve 13 komut 'öteki insan kaydı'na düşüyordu)
   cip_tiklama      "Fişi uygula" (fiş açılışı) · run_dugmesi <bash-input> · yalniz_gorsel yazısız görsel · kesme "[Request interrupted"
   komut_kaydi      insan kökenli olmayan <command-name> kaydı (şefin set_session_model'i "/model" olarak düşer; kip kayıtları)
   baglam_ozeti     isCompactSummary · oturumlar_arasi origin peer · gorev_bildirimi origin task-notification
@@ -248,7 +249,7 @@ def mesaj_sinifi(d):
     if tur == "human":
         if yazi.startswith("<bash-input>"):
             return "run_dugmesi"
-        if yazi and (not yazi.startswith("<") or yazi.startswith(("<!--", "<command-name>"))):
+        if yazi:                              # düz metin · "<!--" yanıtı · yapıştırma (<pasted…>) · insanın yazdığı /komut (<command-…>)
             return "yazilan_mesaj"
         if not yazi and gorsel:
             return "yalniz_gorsel"

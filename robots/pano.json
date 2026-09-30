@@ -3,14 +3,14 @@
  "nabiz": {
   "anahtar": "recla",
   "surum": 1,
-  "gonderim": 1790767715417,
-  "z_son": 1790767714417,
+  "gonderim": 1790767852313,
+  "z_son": 1790767851313,
   "aralik_ms": 1000,
   "n": 0,
   "sinif": {},
-  "arac_bugun": 4303,
+  "arac_bugun": 4350,
   "kosan": {
-   "olcum": 1790767715417,
+   "olcum": 1790767852313,
    "esik_sn": 300,
    "tanim": 2,
    "sayim": {
@@ -18,15 +18,21 @@
     "cip": 2,
     "diger": 0,
     "is_akisi": 1,
-    "alt_ajan": 0,
+    "alt_ajan": 2,
     "onay": 2
    },
    "liste": [
     {
      "tur": "lider",
      "rol": null,
-     "son_sn": 8,
+     "son_sn": 75,
      "o": 530119
+    },
+    {
+     "tur": "cip",
+     "rol": "altyapi",
+     "son_sn": 1,
+     "o": 807685
     },
     {
      "tur": "cip",
@@ -35,27 +41,33 @@
      "o": 322434
     },
     {
-     "tur": "cip",
+     "tur": "is_akisi",
+     "rol": null,
+     "son_sn": 75,
+     "o": 530119
+    },
+    {
+     "tur": "alt_ajan",
      "rol": "altyapi",
-     "son_sn": 44,
+     "son_sn": 2,
      "o": 807685
     },
     {
-     "tur": "is_akisi",
-     "rol": null,
-     "son_sn": 8,
-     "o": 530119
+     "tur": "alt_ajan",
+     "rol": "altyapi",
+     "son_sn": 42,
+     "o": 807685
     },
     {
      "tur": "onay",
      "rol": "altyapi",
-     "son_sn": 46917,
+     "son_sn": 47054,
      "o": 378399
     },
     {
      "tur": "onay",
      "rol": "altyapi",
-     "son_sn": 47295,
+     "son_sn": 47432,
      "o": 29088
     }
    ],
@@ -67,11 +79,11 @@
    }
   },
   "bugun": {
-   "olcum": 1790767715702,
+   "olcum": 1790767852618,
    "gun": "2026-09-30",
    "tanim": 2,
    "sayim": {
-    "yazilan_mesaj": 29,
+    "yazilan_mesaj": 30,
     "cip_tiklama": 12,
     "run_dugmesi": 10,
     "yalniz_gorsel": 2,
@@ -80,10 +92,10 @@
     "oturumlar_arasi": 50,
     "gorev_bildirimi": 7,
     "kesme": 2,
-    "insan_diger": 1,
+    "insan_diger": 0,
     "diger_kayit": 29,
-    "arac_cagrisi": 1972,
-    "asistan_arac_cagrisi": 2331,
+    "arac_cagrisi": 1990,
+    "asistan_arac_cagrisi": 2360,
     "fis_denetimi": 0,
     "fis_ret": 0,
     "kisit_kapisi": 1,
@@ -108,15 +120,15 @@
  "sistem": {
   "sayi": 70,
   "liste": 74,
-  "olcum": 1790767716471
+  "olcum": 1790767853537
  },
  "son24": {
-  "olcum": 1790767716472,
+  "olcum": 1790767853539,
   "pencere_sn": 86400,
-  "son_kayit": 1790767684000,
-  "jeton": 3459890030,
-  "yanit": 15642,
-  "cagri": 16858,
+  "son_kayit": 1790767805000,
+  "jeton": 3461722508,
+  "yanit": 15644,
+  "cagri": 16867,
   "git_commit": 343,
   "git_satir": 63926,
   "eylem": 191,
