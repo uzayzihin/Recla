@@ -116,14 +116,16 @@ async function ekranTara([ad, hash, kur]) {
   const olu = [], hedef = [];
   for (let i = 0; i < adaylar.length; i++) {
     let c2, p2; try { [c2, p2] = await sayfaAc(hash, kur); } catch (e) { olu.push({ i, ad: adaylar[i], neden: 'yol tekrar kurulamadı' }); continue; }
+    // S14-2 deneme 3: sonucu soru penceresi (prompt/confirm) olan düğme ölü değildir (canlıdaki skor ✎ · Bu lead'i sil gibi); pencere kaydedilip kapatılır
+    const sorular = []; p2.on('dialog', d => { sorular.push(d.message()); d.dismiss().catch(() => {}); });
     try {
       const a2 = await p2.evaluate(ADAYLAR); const j = a2.indexOf(adaylar[i]);
       const i0 = await p2.evaluate(IMZA);
       await p2.locator(`[data-harita="${j >= 0 ? j : i}"]`).first().click({ timeout: 4000 }); await p2.waitForTimeout(900);
       const s = await p2.evaluate(IMZA); ekranlar.add(s.ekran);
-      const degisti = s.ekran !== i0.ekran || s.metin !== i0.metin || s.durum !== i0.durum || s.tema !== i0.tema;
+      const degisti = s.ekran !== i0.ekran || s.metin !== i0.metin || s.durum !== i0.durum || s.tema !== i0.tema || sorular.length > 0;
       if (!degisti || /kapalı/.test(s.bildirim)) olu.push({ i, ad: adaylar[i], neden: !degisti ? 'değişiklik yok' : 'kapalı bildirimi' });
-      else hedef.push([adaylar[i], s.ekran === i0.ekran ? (s.bildirim ? 'bildirim' : 'aynı ekranda durum') : s.ekran]);
+      else hedef.push([adaylar[i], s.ekran === i0.ekran ? (sorular.length ? 'soru penceresi' : s.bildirim ? 'bildirim' : 'aynı ekranda durum') : s.ekran]);
     } catch (e) { olu.push({ i, ad: adaylar[i], neden: 'tıklanamadı: ' + String(e).split('\n')[0].slice(0, 80) }); }
     await c2.close();
   }
