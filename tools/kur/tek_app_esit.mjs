@@ -458,7 +458,7 @@ const adimTik = async s => { const l = s.taraf === 'canli' ? s.p.locator('[data-
 const SM = { ch: canliRobot('marketing'), ph: pRobot('Strategic Marketing') };
 A('E3.kural.hata', 'E3', 'Kurallar · veritabanı yanıt vermiyor', { ...SM, ce: kurTik, pe: kurTik }, ['ekran', 'ek'], { kural: 'hata', ek: 'kuralPanel', ilkSatir: true });
 A('E3.kural.bos', 'E3', 'Kurallar · motorda satır yok', { ...SM, ce: kurTik, pe: kurTik }, ['ekran', 'ek'], { kural: 'bos', ek: 'kuralPanel' });
-A('E3.kural.satir', 'E3', 'Kurallar · satırlar (iki tarafa aynı örnek veri)', { ...SM, ce: kurTik, pe: kurTik }, ['ekran', 'ek'], { kural: 'satir', ek: 'kuralPanel' });
+A('E3.kural.satir', 'E3', 'Kurallar · satırlar · Strategic Marketing (canlı kopyaya canlının motor_kurallari() yanıtı · P kendi dosyası)', { ...SM, ce: kurTik, pe: kurTik }, ['ekran', 'ek'], { kural: 'satir', ek: 'kuralPanel' });
 A('E3.adimlar', 'E3', 'Kurallar → Adımlar', { ...SM, ce: async s => { await kurTik(s); await adimTik(s); }, pe: async s => { await kurTik(s); await adimTik(s); } }, ['ekran', 'ek'], { kural: 'bos', ek: 'sekme' });
 A('E3.kapat', 'E3', 'kartı kapat (canlı × · P Bitti)', { ...SM, ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-close]'), 900), pe: s => tikla(s.p, s.p.locator('.tabaka.acik .tabaka-bas button', { hasText: 'Bitti' }), 900) }, ['kart', 'ekran', 'giden']);
 // deneme 3: üç robotun BÜTÜN adımları (canlı RC_ROBOTLAR: 10 · 6 · 6 = 22; sayıyı E0 envanter kapısı sınar: canlıda ölçülmeyen adım düğmesi kalırsa çıkış 1)
@@ -770,7 +770,7 @@ const ESLE = {
     [/«[^»]*Mail».* data-core-act=/, 'E1.durum.Mail'], [/«[^»]*Test».* data-core-act=/, 'E1.durum.Test'],
     [/«Bekleyenleri göster».* data-prefill/, 'E1.dene.1'], [/«Yeni müşteri adayı ara».* data-prefill/, 'E1.dene.2,E1.dene.2.kural'], [/«Bugünün özeti».* data-prefill/, 'E1.dene.3'], [/«En sıcak 3 adaya e-posta taslağı».* data-prefill/, 'E1.dene.4'],
     [/id=composerInput/, 'E1.0,E1.6,E1.7'], [/id=composerClear/, 'E1.7'], [/id=rc-plus/, 'E1.8'], [/id=rc-mic/, 'E1.9'], [/id=composerSend/, 'E1.6,E1.s'],
-    [/rc-bub__copy|^button «⧉»/, 'E2.1'], [/data-fb=up/, 'E2.2'], [/data-fb=down/, 'E2.3'], [/data-rx=rewrite/, 'E2.4,E2.5'], [/data-rx=shorter/, 'E2.6'], [/data-rx=aggressive/, 'E2.7'], [/data-rx=concrete/, 'E2.8'],
+    [/rc-bub__copy|^button «⧉»(?!.*data-copy-msg=)/, 'E2.1'], [/data-fb=up/, 'E2.2'], [/data-fb=down/, 'E2.3'], [/data-rx=rewrite/, 'E2.4,E2.5'], [/data-rx=shorter/, 'E2.6'], [/data-rx=aggressive/, 'E2.7'], [/data-rx=concrete/, 'E2.8'],
     [/data-rc-sek=adim/, (m, e) => e.robot === 'marketing' ? 'E3.adimlar' : 'E3.adimlar.' + e.robot], [/data-rc-sek=kural/, (m, e) => e.robot === 'marketing' ? 'E3.kural.hata,E3.kural.bos,E3.kural.satir' : 'E3.kural.satir.' + e.robot],
     [/data-rc-adim=(\d+)/, (m, e) => e.robot === 'marketing' ? 'E3.adim.' + m[1] : `E3.adim.${e.robot}.${m[1]}`],
     [/data-close=/, (m, e) => e.ekran === 'E4' ? 'E4.kapat' : e.robot === 'marketing' ? 'E3.kapat' : 'E3.kapat.' + e.robot],
@@ -824,11 +824,12 @@ const ESLE = {
     [/class=kaydir tepki=/, (m, e) => e.ekran === 'E4' ? 'E4.kaydir.asagi' : e.ekran === 'E1' ? 'E1.kaydir' : null],
   ]
 };
-const ADIM_ID = new Set(ADIMLAR.map(a => a.id));
+const ADIM_ID = new Set(ADIMLAR.map(a => a.id)), ADIM_EKRAN = new Map(ADIMLAR.map(a => [a.id, a.ekran]));  // öğe yalnız kendi ekranının adımına bağlanır (başka ekranın adımı = ölçülmemiş)
 const esle = (taraf, d, e) => {
   for (const [re, h] of ESLE[taraf]) { const m = d.match(re); if (!m) continue; const x = typeof h === 'function' ? h(m, e) : h; if (x == null) continue;
     if (typeof x === 'object') return { gerekce: x.g };
-    const ids = x.split(','); const yok = ids.filter(i => !ADIM_ID.has(i)); return yok.length ? { hata: 'adım yok: ' + yok.join(',') } : { adim: ids.join(' · ') }; }
+    const ids = x.split(','); const yok = ids.filter(i => !ADIM_ID.has(i)); if (yok.length) return { hata: 'adım yok: ' + yok.join(',') };
+    const baska = ids.filter(i => ADIM_EKRAN.get(i) !== e.ekran); return baska.length ? { hata: `adım başka ekranın (${e.ekran} öğesi): ` + baska.join(',') } : { adim: ids.join(' · ') }; }
   return { eslenmemis: true };
 };
 const envSatir = [];
