@@ -371,19 +371,53 @@ S34_HEDEF = ('html .app-ust .orta{min-height:44px;justify-content:center}'
              '#kok .anahtar[role=switch]{box-sizing:content-box;border-block:7px solid transparent;margin-block:-7px;background-clip:padding-box;border-radius:16px/23px}')
 # CSS'in bağlandığı işaretleme /pb'de var olmalı (ölü kural yazılmaz)
 S34_ISARET = ('<header class="app-ust">', '<a class="orta" href="/"', 'className="arama"', 'className="kz-girdi"', '<span role="switch" className="anahtar"', '<div className="karsila')
+# S3-4 deneme 2 (bağımsız doğrulayıcı çürüttü, bbc2dae4): alt tabakanın sürükleme tutamağı (div.tutamak) 375'te 359×13, 1280'de 393×13 px.
+#   Düğme rolü yok, yalnız React onPointerDown/Move/Up bağlı: standart seçiciyle (a, button, [role]…) ölçen tek_pb_hedef.mjs onu görmüyordu
+#   (ölçüm kör noktası; ölçüm artık React olay bağlarını ve imleci de hedef sayar). Aynı genişletilmiş ölçüm /pb'de açılan iki prototip
+#   katmanında da 44 altı buldu: şeridin Gezin haritası (bağlantılar 36 px, "Sayfa ara" 40, "Kapat" 40; /pb'nin kendi Daha › "Prototip: akış ve
+#   renk" satırı da bu haritayı açar, S8-2) ve Aa paneli ("Yazı boyutu" etiketi 88×20, "Uzun satırları kaydır" anahtarı 51×31).
+#   Onarım yine yalnız /pb'nin pb-s34 bloğunda (şerit ortak dosyası serit.src.js 83 sayfada; ona dokunulmadı, öteki sayfalar bu maddenin dışı):
+#   · tutamak 44 px: alt iç boşluk +31, alt dış boşluk −31 (başlık satırı yerinde, çubuk yerinde), iki yandan %25 içeride. Başlık satırının
+#     sağındaki "Bitti" (sağdan ≤55 px, Aa 1,25'te de) tutamağın altında kalmaz; tutamak başlık yazısının üstüne biner (saydam, yazı görünür):
+#     başlıktan tutup sürüklemek tabakayı indirir (iPhone tabakası gibi). z-index 1: başlık satırı sonra gelen kardeş, yoksa isabeti o alırdı.
+#   · Gezin haritası: bağlantı, arama ve Kapat en az 44 px (satırlar 8 px uzar; harita kaydırılır).
+#   · Aa paneli: etiket 12 px iç boşluk + 12 px eksi dış boşluk (satır aynı), anahtar /pb'deki anahtarla aynı saydam kenar (görünen 51×31,
+#     dokunma 51×45; yarıçap 15,5/22,5 → iç köşe 15,5 = eski hap). :checked kuralı background kısaltmasıyla kırpmayı sıfırlar: ayrı satır.
+#   Şerit kuralları eşit özgüllükte sonra basılan şerit stiline yenilir: html önekli. Kaynak kurallar serit.src.js'te yoksa DURUR.
+S34_TUTAMAK = '#kok .tutamak{position:relative;z-index:1;padding-bottom:33px;margin:0 25% -31px}'
+S34_SERIT = ('html #rc-harita li a,html #rc-harita input,html #rc-harita .rc-kapat{min-height:44px}'
+             'html #rc-gorunum .rc-g-boyut>label{display:inline-block;padding-block:12px;margin-block:-12px}'
+             'html #rc-gorunum .rc-g-anahtar{box-sizing:content-box;border-block:7px solid transparent;margin-block:-7px;background-clip:padding-box;border-radius:15.5px/22.5px}'
+             'html #rc-gorunum .rc-g-anahtar:checked{background-clip:padding-box}')
+# tutamak geometrisi bu işaretlemeye bağlı: çubuk 6+5+2 px, başlık satırı [boş · başlık · Bitti]
+S34_ISARET2 = ('.tutamak{padding:6px 0 2px;display:grid;place-items:center;touch-action:none;cursor:grab}',
+               '.tutamak i{width:36px;height:5px;border-radius:3px;background:var(--etiket3)}',
+               '<div className="tutamak" onPointerDown=${tDown} onPointerMove=${tMove} onPointerUp=${tUp} onPointerCancel=${tUp}><i></i></div>\n'
+               '          <div className="tabaka-bas"><span></span><b>${tabaka.baslik}</b><span style=${{justifySelf: "end"}}><button className="nav-dugme" onClick=${tabakaKapat}>Bitti</button></span></div>',
+               '.tabaka-bas{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 8px 8px}')
+S34_SERIT_ISARET = ('"#rc-harita li a{display:flex;align-items:center;min-height:36px;', '"#rc-harita input{flex:1 1 220px;min-height:40px;',
+                    '"#rc-harita .rc-kapat{min-height:40px;', '<div class="rc-g-satir rc-g-boyut"><label for="rc-g-olcek">Yazı boyutu</label>',
+                    '#rc-gorunum .rc-g-boyut{display:block;padding:12px 0 10px}', '#rc-gorunum *{box-sizing:border-box;',
+                    '#rc-gorunum .rc-g-anahtar{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:51px;height:31px;border-radius:99px;',
+                    '#rc-gorunum .rc-g-anahtar:checked{background:#34C759}', "#rc-gorunum .rc-g-anahtar::after{content:'';position:absolute;top:2px;left:2px;")
 
 
 def s34_css():
     css = re.sub(r'/\*.*?\*/', '', (K / 'tools/kur/tek_app.src.css').read_text(), flags=re.S)
     m = re.findall(r'(?m)^\.karsila h1\{([^{}]*)\}', css)
     if len(m) != 1 or 'clamp(30px' not in m[0]: sys.exit(f'DURDU · S3-4 tek_app.src.css ".karsila h1" {len(m)} kural (1, clamp(30px…) beklenir)')
-    return '<style id="pb-s34">html .karsila h1{' + m[0] + '}' + S34_HEDEF + '</style>'
+    return '<style id="pb-s34">html .karsila h1{' + m[0] + '}' + S34_HEDEF + S34_TUTAMAK + S34_SERIT + '</style>'
 
 
 def pb_s34():
     p = K / 'pb/index.html'; s = p.read_text()
     for x in S34_ISARET:
         if x not in s: sys.exit(f'DURDU · S3-4 /pb işaretleme yok: {x!r}')
+    for x in S34_ISARET2:
+        if s.count(x) != 1: sys.exit(f'DURDU · S3-4 /pb tutamak işaretlemesi {s.count(x)} (1 beklenir): {x[:70]!r}')
+    sr = (K / 'tools/kur/serit.src.js').read_text()
+    for x in S34_SERIT_ISARET:
+        if sr.count(x) != 1: sys.exit(f'DURDU · S3-4 serit.src.js kural {sr.count(x)} (1 beklenir): {x[:70]!r}')
     ek = s34_css()
     y = s if s.count(ek) == 1 else re.sub(r'<style id="pb-s34">.*?</style>', '', s, flags=re.S).replace(SON, ek + SON, 1)
     if y.count(ek) != 1 or y.count('<style id="pb-s34">') != 1 or y.index(ek) > y.index(SON): sys.exit('DURDU · S3-4 /pb blok 1 değil ya da rc-proto dışında')
