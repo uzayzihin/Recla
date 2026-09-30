@@ -430,6 +430,9 @@ def harita(v, N):
 # sayaç tanımı, sayfada tek cümle (denetçi 30 Eyl E1): sayı ölçüm anına bağlı, sonradan kayda giren onu değiştirmez
 KESIM_CUMLE = ("Beş sayaç, robot kayıtlarının ölçüm anına (%s) kadar kayda giren işleri sayar; bu andan sonra kayda giren koşu ya da "
                "hüküm bir sonraki ölçümde eklenir.")
+# bayatlık eşiği, sayfada tek cümle (denetçi 30 Eyl 2. tur K1): sayaçların ölçüm anı ve eşik; eşik sayısı YAS_ESIK_SAAT'ten basılır
+YAS_CUMLE = ("Sayaçlardaki sayılar %s ölçümüne aittir; ölçüm %d saatten eskiyse sayfanın yeni sürümü hazırlanmadan önce sayaçlar "
+             "yeniden ölçülür.")
 
 
 def uret(v):
@@ -524,7 +527,8 @@ def uret(v):
     canli = v["sayac"]["canli_sayac"]
     damga = ("Ölçüldü: robot kayıtları %s · supervise.com.tr yalnız okuma, JavaScript çalıştırılmadan: %s · kapsam: Supervise'a doğrudan dönük robot "
              "koşuları. Canlı sayaç (recla.app/robots) aynı gün Recla'nın bütün robotlarını sayıyor: %s koşu · %s araç çağrısı (%s); tanımı "
-             "bu panelinkinden geniş. %s" % (olc_kayit, olc_site, N(canli["kosu"]), N(canli["cagri"]), ani(canli["olcum_zamani"]), KESIM_CUMLE % olc_kayit))
+             "bu panelinkinden geniş. %s %s" % (olc_kayit, olc_site, N(canli["kosu"]), N(canli["cagri"]), ani(canli["olcum_zamani"]), KESIM_CUMLE % olc_kayit,
+                                              N.kaydet(YAS_CUMLE % (olc_kayit, YAS_ESIK_SAAT))))
     yetki = er["yetki"]
     guven = ("Siz onaylamadan sitenize hiçbir şey çıkmaz. Recla'nın sitenizin kod deposunda yazma yetkisi %s (%s ölçüldü); anlaşma gereği "
              "değişikliği yayına almayı yalnız teknik kişiniz yapar." % ("var" if yetki.get("push") else "yok", olc_er))
@@ -1061,6 +1065,11 @@ def kapi(doc, N, v):
         h.append("bayat sayı: damga bugünkü ölçüm anını taşımıyor")
     if not dm or KESIM_CUMLE % ani(v["sayac"]["olcum_ani"]) not in dm.group(1):
         h.append("bayat sayı: sayaç tanımı (sayı ölçüm anına bağlı) damgada yazmıyor")
+    # bayatlık eşiği (2. tur K1): cümle damgada, ölçüm anıyla ve koddaki eşikle (YAS_ESIK_SAAT) aynı sayıyla
+    if not dm or YAS_CUMLE % (ani(v["sayac"]["olcum_ani"]), YAS_ESIK_SAAT) not in dm.group(1):
+        ey = re.search(r"ölçüm (\d+) saatten eskiyse", dm.group(1)) if dm else None
+        h.append("bayat ölçüm eşiği: %s" % ("sayfada %s saat, kodda %d saat (YAS_ESIK_SAAT)" % (ey.group(1), YAS_ESIK_SAAT)
+                                             if ey and int(ey.group(1)) != YAS_ESIK_SAAT else "eşik cümlesi damgada yok ya da değişmiş"))
     veri = re.search(r'<script type="application/json" id="veri">([\s\S]*?)</script>', doc)
     dizgeler = []
     if veri:   # yalnız okura görünen alanlar (koordinat, iç anahtar değil)
@@ -1201,6 +1210,9 @@ def sina():
         ("bayat sayı: damga 24 Eyl", doc.replace(ani(v["sayac"]["olcum_ani"]), "24 Eyl 18:14"), "bayat sayı"),
         ("bayat sayı: metinde eski toplam", doc.replace(ic, "<p>2.163 araç çağrısı</p>" + ic), "kayıtsız sayı"),
         ("bayat sayı: sayaç tanımı yok", doc.replace(KESIM_CUMLE % ani(v["sayac"]["olcum_ani"]), ""), "bayat sayı: sayaç tanımı"),
+        ("bayat ölçüm eşiği: cümle yok", doc.replace(YAS_CUMLE % (ani(v["sayac"]["olcum_ani"]), YAS_ESIK_SAAT), ""), "bayat ölçüm eşiği"),
+        ("bayat ölçüm eşiği: sayfada başka sayı", doc.replace("ölçüm %d saatten eskiyse" % YAS_ESIK_SAAT, "ölçüm %d saatten eskiyse" % (YAS_ESIK_SAAT * 2)),
+         "bayat ölçüm eşiği"),
         ("işlevsiz düğme: disabled", doc.replace('<a class="btn ana" href=', '<button class="btn ana" type="button" disabled>Onaylıyorum</button><a class="btn ana" href=', 1), "işlevsiz düğme"),
         ("işlevsiz düğme: işleyicisiz button", doc.replace(ic, '<button class="btn" type="button">Onaylıyorum</button>' + ic), "işlevsiz düğme"),
         ("işlevsiz düğme: TASLAK bandı", doc.replace('<div class="sayfa">', '<div class="taslak-bant">TASLAK · düğmeler çalışmaz</div><div class="sayfa">', 1), "işlevsiz düğme"),
@@ -1247,7 +1259,17 @@ def sina():
                 "sup": True, "baslik": "", "baslik_sup": False, "pr": 0, "dal": "robot/supervise-panel", "hukum": hukum,
                 "zaman": zaman.isoformat(timespec="seconds"), "sup_denetci": True, "veren": "lider robotun denetçisi"}
     ilk = [o for o in ps.kesimle(tum, v["sayac"]["olcum_ani"]) if ps.sayilan(o)][0]
+
+    def kod_esigi_degisti():   # sayfa basıldıktan sonra koddaki eşik değişirse sayfa eski sayıyı taşır: kapı yakalamalı
+        global YAS_ESIK_SAAT
+        eski = YAS_ESIK_SAAT
+        YAS_ESIK_SAAT = eski * 2
+        try:
+            return any(x.startswith("bayat ölçüm eşiği") for x in kapi(doc, N, v))
+        finally:
+            YAS_ESIK_SAAT = eski
     kirmizi2 = [
+        ("bayat ölçüm eşiği: koddaki eşik değişti, sayfa eski sayıda", kod_esigi_degisti()),
         ("bayat sayı: kesimden önceye yazılmış yeni hüküm", sayim_farki(v["sayac"], tum + [yapay(an - dk, "incomplete")]) == ["hukum", "red"]),
         ("bayat sayı: kesimden önceki kayıt silinmiş", bool(sayim_farki(v["sayac"], [o for o in tum if o is not ilk]))),
         ("bayat ölçüm: yaş eşiği aşıldı", any(x.startswith("bayat ölçüm: kesit") for x in yas_kapisi(v["sayac"]["olcum_ani"], an + esik + dk))),
