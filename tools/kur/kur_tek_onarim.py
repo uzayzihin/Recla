@@ -288,9 +288,19 @@ def pb_s82():
 #   /app'e basılmıştı (kur_tek_app govde_yamala (1)) → recla.app'e yalnız Gezin ile gidiliyordu. Onarım P/app'in aynısı: çekmecenin en üstünde
 #   yatay üçgen + Recla bağlantısı (href="/") ve Ara, altında iş seçici · ana ekran başlığında .nb-ad üçgeni. İşaretleme kur_tek_app'in
 #   parçalarından (ARA · UCGEN_YATAY), CSS tek_app.src.css'teki aynı kurallardan okunur: iki sayfa ayrışmaz. Metin eklenmez (başlık yine "Recla").
-#   Tekrar koşu 0; başka sayı = DURUR. Ölçüm: tek_pb_gezin.mjs (375 · 1280 × açık/koyu, /pb ve /app).
+#   Tekrar koşu 0; başka sayı = DURUR. Ölçüm: tek_pb_gezin.mjs (375 · 1280 · 1440 × açık/koyu, /pb ve /app; çekmece tarifi dahil).
 S62_SECICI = ('.cm-ust', '.cm-marka', '.cm-marka svg', '.cm-is', 'a.cm-marka', 'a.cm-marka:active', '.nb-ad', '.nb-ad::before')
 S62_ESKI_BAS = '    <div style=${{display: "flex", alignItems: "center", gap: 6, padding: "2px 12px 12px 16px"}}>\n'
+# S6-2 deneme 2 (doğrulayıcı çürüttü): çekmecenin başı değişince çekmeceyi tarif eden metinler yanlış kaldı. /pb 1280 ve üstünde sol panelde
+#   (.yan-not) "Sol üstteki ≡ → en üstte iş seçici" yazıyordu; ölçülen çekmecede en üstte Recla, iş seçici onun altında. P/app aynı değişiklikte
+#   (kur_tek_app govde_yamala (1) + KARARLAR_ONARIM) bu tarifleri düzeltmişti; /pb aynı üç tarifi P/app'in metniyle alır (yeni söz yok, kapı:
+#   'yeni' P/app'te birebir var, 'eski' P/app'te 0). (1) geniş ekran sol panel · (2) A senaryosu tanımı (AKIS.a) · (3) Daha › Tasarım kararları başlığı.
+S62_TARIF = (
+    ('<li>Sol üstteki ≡ → en üstte iş seçici. Sol alttaki profil de aynı listeyi açar.</li>',
+     '<li>Sol üstteki ≡ → en üstte Recla, altında iş seçici. Sol alttaki profil de aynı listeyi açar.</li>'),
+    ('İş seçici sol menünün en üstünde.", kisi: "Yusuf"', 'İş seçici menüde Recla\'nın hemen altında.", kisi: "Yusuf"'),
+    ('\n  ["İş seçici sol menünün en üstünde", "', '\n  ["İş seçici menüde Recla\'nın altında", "'),
+)
 
 
 def s62_css():
@@ -324,13 +334,20 @@ def pb_s62():
     elif not (y.count(ea) == 0 and y.count(ya) == 1): sys.exit(f'DURDU · S6-2 /pb ana ekran başlığı: eski {y.count(ea)} · yeni {y.count(ya)}')
     ek = s62_css()
     if y.count(ek) != 1: y = re.sub(r'<style id="pb-s62">.*?</style>', '', y, flags=re.S).replace(SON, ek + SON, 1)
-    if y != s: p.write_text(y); n += 1
-    # kapı: /pb çekmece başı P/app'inkiyle bayt aynı (iki sayfa ayrışmaz) · üçgen hem çekmecede hem başlıkta
+    # (c) çekmeceyi tarif eden metinler P/app'teki gibi (yeni çekmece sırası: en üstte Recla, altında iş seçici)
     app = (K / 'app/index.html').read_text()
+    for eski, yeni in S62_TARIF:
+        if app.count(yeni) < 1 or app.count(eski) != 0: sys.exit(f'DURDU · S6-2 tarif P/app\'te değil: {yeni[:60]!r} {app.count(yeni)} · eski {app.count(eski)}')
+        if y.count(eski) == 1 and y.count(yeni) == 0: y = y.replace(eski, yeni)
+        elif not (y.count(eski) == 0 and y.count(yeni) == 1): sys.exit(f'DURDU · S6-2 /pb tarif: eski {y.count(eski)} · yeni {y.count(yeni)} · {yeni[:60]!r}')
+    if y != s: p.write_text(y); n += 1
+    # kapı: /pb çekmece başı P/app'inkiyle bayt aynı (iki sayfa ayrışmaz) · üçgen hem çekmecede hem başlıkta · tarifler P/app metniyle
     if app.count(ust) != 1: sys.exit(f'DURDU · S6-2 P/app çekmece başı {app.count(ust)} (kur_tek_app değişmiş: bu yama da güncellenmeli)')
     y = p.read_text()
-    for x in (ust, ya, ek):
+    for x in (ust, ya, ek) + tuple(t[1] for t in S62_TARIF):
         if y.count(x) != 1: sys.exit(f'DURDU · S6-2 /pb kalan: {x[:60]!r} {y.count(x)}')
+    for x in (t[0] for t in S62_TARIF):
+        if x in y: sys.exit(f'DURDU · S6-2 /pb eski tarif kaldı: {x[:60]!r}')
     return n
 
 
