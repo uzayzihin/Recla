@@ -32,6 +32,8 @@ from kur_ortak import *
 from kur_ortak import _OLCUM_KOK, _AY, OlcumDurdu
 import kur_k
 from kur_k import FORM_CSS, FORM_JS, teshis_formu
+# Teşhis görüşmesinin ücret cümlesi TEK KAYNAK (teshis_metin.py; 29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24).
+from teshis_metin import TESHIS_TR, TESHIS_EN, DERS as TESHIS_DERS
 
 KUR = pathlib.Path(__file__).resolve().parent
 ENVANTER = KUR / "envanter-son.json"
@@ -371,9 +373,9 @@ def landing(takvim=""):
     b.append('<section class="bolum" id="teklif"><h2>' + S("Nasıl başlanır", "How it starts") + '</h2>'
       '<div class="kartlar">'
       '<div class="kart"><div class="no">' + S("adım 1 · on beş dakika", "step 1 · fifteen minutes") + '</div><h3>' + S("Müşteri Kaçağı Teşhisi", "Customer-Leak Diagnosis") + '</h3><p>'
-      + S("Müşteri kaçağı teşhisi: on beş dakikalık görüşme. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Bir firma için bir kez; yükümlülük yok.",
-          "Customer-leak diagnosis: a fifteen-minute call. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. Once for one firm; no obligation.")
-      + ' ' + k("Bodmxk4H") + '</p></div>'
+      + S("Müşteri kaçağı teşhisi: on beş dakikalık görüşme. " + TESHIS_TR + " Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Bir firma için bir kez; yükümlülük yok.",
+          "Customer-leak diagnosis: a fifteen-minute call. " + TESHIS_EN + " In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. Once for one firm; no obligation.")
+      + ' ' + k("Bodmxk4H", *TESHIS_DERS) + '</p></div>'
       '<p class="duz">' + S("Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
                             "After the diagnosis there are two paths: the Starter or the Monthly Subscription. Which one fits you is picked together in the diagnosis.") + ' ' + k("ahzoaYx8", "VD3XtFoP") + '</p>'
       '<div class="kart yol"><div class="no">' + S("başlangıç", "starter") + '</div><h3>' + S("Otuz Günlük İlk Proje", "Thirty-Day First Project") + '</h3>'
@@ -419,8 +421,8 @@ def landing(takvim=""):
                 + ((' ' + k(*ids)) if ids else '') + '</p>' + ek + '</div></details>')
     b.append('<section class="bolum sss" id="sss"><h2>' + S("Sık sorulanlar", "Frequently asked") + '</h2>'
       + sss("Ne kadar tutar?", "How much does it cost?",
-            "Teşhis on beş dakikalık bir görüşme; sonunda bir şey almak zorunda değilsin. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-            "The diagnosis is a fifteen-minute call; you don't have to buy anything at the end. The price of the Starter and of the subscription is given in the call, after the scope is written.", ("01M1A5A5",),
+            TESHIS_TR + " Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+            TESHIS_EN + " The price of the Starter and of the subscription is given in the call, after the scope is written.", ("01M1A5A5",) + TESHIS_DERS,
             ("/vaka/zincir", "Recla'nın vakası: kendi zinciri →", "Recla's case: its own chain →"))
       + sss("Ne kadar sürer?", "How long does it take?",
             "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir müşteri için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.",

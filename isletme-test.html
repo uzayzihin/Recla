@@ -98,8 +98,8 @@
        + satir('Günlük bütçe.', t.proje.gunluk_butce.metin, t.proje.gunluk_butce.ders) + '</section>';
     h += '<section><h2>On beş saniyelik teklif</h2>'
        + '<div class="satir">' + esc(t.teklif_15sn.metin) + ders(t.teklif_15sn.ders) + '</div></section>';
-    h += '<section><h2>Paket ve uyarılar</h2>'
-       + satir(t.paket.ad + ' · ' + t.paket.ucret + '.', 'Sonrası: ' + t.paket.sonrasi, t.paket.ders);
+    h += '<section><h2>İlk adım ve uyarılar</h2>'
+       + satir(t.paket.ad + ' · ' + t.paket.ucret + '.', t.paket.sonrasi, t.paket.ders);
     t.uyarilar.forEach(function (u) { h += satir('Uyarı.', u.metin, u.ders); });
     h += '</section>';
     // Bu satır bir İDDİA DEĞİL, bu çağrının ölçüsü; o yüzden ders kimliği taşımaz ve

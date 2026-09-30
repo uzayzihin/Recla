@@ -1098,9 +1098,9 @@ TEK_KAYNAK += [
     _T1((1,), None, "Client results are still zero; the robot records on the site are proxy evidence.", "", "Client results are zero so far; the robot records are proxy evidence."),
     _T1((12,), None, "The honest way is to measure the same questions before and after, with the same method.", "", "Honest measurement: same questions, same method, before and after."),
     _T1((101,), None, "Find the broken spot, fix one thing, then wait for the data.", "", "Find the break, fix one thing, then wait for data."),
-    _T1((101,), None, "Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation.",
+    _T1((101,), None, "Included: a fifteen-minute call, a count of leaked customers, one project recommendation.",
         # öz-denetim 6 (27 Eyl): recla-nedir (108) TR listeyi taşıyor; EN de taşır ("The counting method" öncülsüz kalıyordu)
-        "", {108: "What the diagnosis includes: a fifteen-minute call, a count of leaked customers, a one-page diagnosis and one project recommendation.",
+        "", {108: "What the diagnosis includes: a fifteen-minute call, a count of leaked customers and one project recommendation.",
              "*": "What the diagnosis includes is on [the customer-leak page](%s)." % S101}),
     # bileşik: stratejik satış (1) ev; "Recla iyi mi?" (11) sayfasında işaret
     _T1((1,), "Karar verici listesi: " + LEAD_TR, "Decision-maker list: " + LEAD_EN,

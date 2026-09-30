@@ -778,8 +778,9 @@ def geo_html(ana, robots, vaka):
     kaynak = _cumle(robots, "/robots", "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında "
                                        "işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.")
     # Zincir vaka (29 Eyl 19:11, "ucretsiz yok artik"): /'un "Ne kadar tutar?" cevabı değişti; alıntı birebir onu izler.
-    ucret = _cumle(ana, "/", "Teşhis on beş dakikalık bir görüşme; sonunda bir şey almak zorunda değilsin. Başlangıç'ın ve aboneliğin "
-                             "fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+    # Teşhis metni (29 Eyl 21:40, "derslerın talimatlari karar versin"): cevap teşhis cümlesiyle başlar (TEK KAYNAK teshis_metin.py).
+    from teshis_metin import TESHIS_TR
+    ucret = _cumle(ana, "/", TESHIS_TR + " Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
     secim = _cumle(ana, "/", "Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde "
                              "birlikte seçilir.")
     for ad, rz in (("Yapay zekâ görünürlüğü teşhisi", "kurulu"), ("Yapay zekâya kaynak olmak", "inşa ediliyor")):
@@ -959,7 +960,7 @@ def dizin_sina():
 
     kirmizi = [
         ("/ görünürlük cümlesi değişti", "index.html", "kendisi taşıyan robot henüz hazır değil", "kendisi taşıyan robot hazır"),
-        ("/ ücret cümlesi değişti", "index.html", "Teşhis on beş dakikalık bir görüşme;", "Teşhis 100 dolar;"),
+        ("/ ücret cümlesi değişti", "index.html", "Teşhis görüşmesi ücretsizdir;", "Teşhis 100 dolar;"),
         ("/robots teşhis rozeti değişti", "robots.html",
          re.compile(r'(<span data-i18n="k\d+">Yapay zekâ görünürlüğü teşhisi</span></div><span class=)"durum kurulu"(><span data-i18n="k\d+">)kurulu</span>'),
          r'\1"durum"\2inşa ediliyor</span>'),

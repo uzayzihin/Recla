@@ -67,7 +67,10 @@ test('İ04: /hakkimizda üç soruya cevap verir, /kosullar §1 Recla\'yı PCS ü
   for (const b of ['Kim kurdu', 'Ne satıyor', 'Neden var']) assert.ok(h.includes(b), `/hakkimizda "${b}" yok`);
   // Zincir vaka (29 Eyl 19:11): ücretsiz ilk vaka yok; vaka Recla'nın kendi zinciri, bağlantısıyla.
   assert.ok(h.includes("Recla'nın vakası kendi zinciri") && oku('hakkimizda.html').includes('href="/vaka/zincir"'), '/hakkimizda vakayı kendi zinciri diye söylemiyor');
-  assert.ok(!/ücretsiz/i.test(h), '/hakkimizda görünür metinde ücretsiz sözü var');
+  // Teşhis metni (29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24): tek izinli "ücretsiz" teşhis görüşmesinin cümlesi (teshis_metin.py).
+  const teshis = oku('tools/kur/teshis_metin.py').match(/^TESHIS_TR = "(.*)"$/m)[1];
+  assert.ok(h.includes(teshis), '/hakkimizda teşhis cümlesini taşımıyor');
+  assert.ok(!/ücretsiz/i.test(h.split(teshis).join(' ')), '/hakkimizda görünür metinde teşhis cümlesi dışında ücretsiz sözü var');
   const k = gorunur(oku('kosullar.html'));
   assert.ok(k.includes("Recla , PCS Yazılım Organizasyon Limited Şirketi'nin ürünüdür.") || k.includes("Recla, PCS Yazılım Organizasyon Limited Şirketi'nin ürünüdür."),
     '/kosullar §1 ürün tanımı yok');
