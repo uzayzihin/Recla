@@ -2,9 +2,11 @@
 """Canlı nabız · şu an koşan + bugünün sayaçları (fiş 20260929-1710 Aşama 1b · şef 18:0x tepe eki · onarım fiş 20260930-0804).
 
 Şu an koşan · TEK TANIM (onarım O3, 30 Eyl; önceki üç tanım: pano "son yazım < 300 sn" · anlik.json · ListAgents meşgul):
-  Oturum ya da asistan KOŞUYOR = turu açık (son kullanıcı/yanıt kaydı turu kapatan yanıt değil: model yazıyor ya da araç koşuyor)
-  VE son 300 sn içinde kendisi ya da turu açık bir asistanı dökümüne yazmış VE dökümün proje dizininde canlı claude süreci var.
-  Turu kapanmış oturum (son kayıt araç çağrısız yanıt · "[Request interrupted") yeni yazmış olsa da koşmuyor: boşta sayılır.
+  Asistan KOŞUYOR = turu açık (son kullanıcı/yanıt kaydı turu kapatan yanıt değil: model yazıyor ya da araç koşuyor) VE son 300 sn
+  içinde dökümüne yazmış. Oturum KOŞUYOR = kendisi turu açık ve son 300 sn'de yazmış YA DA koşan bir asistanı (iş akışı ajanı dahil)
+  var. İkisinde de dökümün proje dizininde canlı claude süreci şart. Turu kapanmış ve koşan asistanı olmayan oturum (son kayıt araç
+  çağrısız yanıt · "[Request interrupted") yeni yazmış olsa da koşmuyor: boşta sayılır. Ölçüm 30 Eyl 14:27: şef turunu 12 sa önce
+  kapatmıştı ama iş akışı 49 sn önce yazmıştı, ListAgents "meşgul" diyordu; bu tanım ikisini de sayar.
   Asistanlar üst oturumdan bağımsız sayılır (üst oturum asistanını beklerken yazmaz; eski kural asistanı hiç saymıyordu).
   lider      ilk kullanıcı mesajında aktivasyon sözü (fis_denetle.py ile aynı desen: (?:recla|reader)\\s*move)
   cip        ilk kullanıcı mesajı "Fişi uygula: <fiş>" (rol: kalici.fisler_oku)
@@ -182,7 +184,7 @@ def anlik(k, simdi_ms, surec_sayim, fis_rol, oteki=None):
             yas = (simdi_ms - son) / 1000
             # Üst oturumun kendi etkinliği: kendi son kaydı ya da turu açık asistanının son kaydı (hangisi tazeyse)
             s_yas = yas if bekleyen in ONAY_ARAC else min([yas] + [x[1] for x in asistan])
-            kosuyor = bekleyen in ONAY_ARAC or (acik and s_yas < KOSAN_SN)
+            kosuyor = bekleyen in ONAY_ARAC or (acik and yas < KOSAN_SN) or bool(asistan)
             if not kosuyor and not asistan:
                 continue
             ilk = K._ilk_kullanici(y)

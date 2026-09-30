@@ -311,6 +311,17 @@ class E_Kosan(unittest.TestCase):
         self.assertEqual((a["sayim"]["lider"], a["sayim"]["alt_ajan"]), (1, 1), "KIRMIZI: asistanını bekleyen üst oturum ya da asistanı düştü")
         self.assertTrue(all(x["son_sn"] < KO.KOSAN_SN for x in a["liste"] if x["tur"] != "onay"), "0091: koşan satırı < 300 sn")
 
+    def test_turu_kapali_ama_is_akisi_kosan_oturum_kosuyor(self):
+        """30 Eyl 14:27 ölçümü: şef turunu 12 sa önce kapatmış, iş akışı ajanı 49 sn önce yazmış; ListAgents 'meşgul'. Oturum da koşuyor."""
+        y = self.kk.dokum_ekle([_satir("user", self.simdi - 50000000, "Recla Move"),
+                                _satir("assistant", self.simdi - 40000000, [{"type": "text", "text": "iş akışı başladı"}],
+                                       stop_reason="end_turn")], ad="sef.jsonl")
+        wf = y.with_suffix("") / "subagents" / "workflows" / "wf_1"
+        wf.mkdir(parents=True)
+        (wf / "agent-a.jsonl").write_text("\n".join(_cagri(self.simdi - 60000, 4)[:1]) + "\n")
+        a = self.anlik()
+        self.assertEqual((a["sayim"]["lider"], a["sayim"]["is_akisi"]), (1, 1), "KIRMIZI: iş akışı koşan oturum boşta sayıldı")
+
     def test_uzun_arac_yazmayan_olculmez(self):
         """300 sn'den uzun, yazmayan tek araç çağrısı koşan sayılmaz (sayfada ████ + sebep)."""
         self.kk.dokum_ekle([_satir("user", self.simdi - 700000, "Recla Move"),

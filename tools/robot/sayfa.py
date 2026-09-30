@@ -216,13 +216,15 @@ def _gun_etiketi(gun):
 
 
 # Tanım cümleleri (onarım O2 · O3; fiş 20260930-0804: "tanım tek cümleyle sayfada"). Ölçülemeyen parça ████ + sebebiyle.
-TANIM_KOSAN = ("Koşan: turu açık (model yazıyor ya da araç koşuyor) ve son 5 dk içinde kendisi ya da asistanı dökümüne yazmış oturum "
-               "ve asistan robotu; turunu bitirmiş oturum yeni yazmış olsa da koşmuyor. %s: izin istemi bekleyen araç çağrısı dökümde "
-               "görünmez, 5 dk'dan uzun süren ve yazmayan tek araç çağrısı sayılmaz." % GIZLI,
-               "Running: a session or assistant robot whose turn is open (the model is writing or a tool is running) and that, itself or "
-               "an assistant, wrote to its transcript in the last 5 min; a session that finished its turn is not running even if it just "
-               "wrote. %s: a tool call waiting for a permission prompt is not visible in the transcript, a single tool call that runs "
-               "longer than 5 min without writing is not counted." % GIZLI)
+TANIM_KOSAN = ("Koşan: turu açık (model yazıyor ya da araç koşuyor) ve son 5 dk içinde dökümüne yazmış asistan robotu; kendisi böyle olan "
+               "ya da böyle bir asistanı (iş akışı dahil) olan oturum. Turunu bitirmiş, koşan asistanı olmayan oturum yeni yazmış olsa da "
+               "koşmuyor. %s: izin istemi bekleyen araç çağrısı dökümde görünmez, 5 dk'dan uzun süren ve yazmayan tek araç çağrısı "
+               "sayılmaz." % GIZLI,
+               "Running: an assistant robot whose turn is open (the model is writing or a tool is running) and that wrote to its transcript "
+               "in the last 5 min; a session that is like that itself or has such an assistant (workflows included). A session that "
+               "finished its turn and has no running assistant is not running even if it just wrote. %s: a tool call waiting for a "
+               "permission prompt is not visible in the transcript, a single tool call that runs longer than 5 min without writing is not "
+               "counted." % GIZLI)
 TANIM_BOSTA = ("Süreç sayımıdır, oturum değil: açık claude süreci eksi koşan ve onay bekleyen oturum. Süreç oturumla birebir eşlenemez "
                "(%s: süreç bilgisinde oturum kimliği yok)." % GIZLI,
                "A process count, not a session count: open claude processes minus running and approval-waiting sessions. A process "
