@@ -351,6 +351,46 @@ def pb_s62():
     return n
 
 
+# S3-4 (liste35 · SONUC S3 · dogrula:app-kullanici:3[2] · dogrula:dil-her-yer:3[12] · anayasa S3 "claude iphone gibi yazi karakteri ve
+#   olceklendirmesi"): /pb'de görünür her dokunma hedefi ≥ 44×44 CSS px, karşılama sorusu (h1) P/app'teki ölçekte (375: 30 px · 1280: 40 px).
+#   Kök neden (ölçüldü, tek_pb_hedef.mjs): Onarım 2'nin 44 px kuralı (PB_CSS2 #kok button) 37a40b3'te de yerindeydi; 12 hedef 40,9×40,9 çıktı
+#   çünkü o uçta ilk açılışta "Prototip · akış ve renk" tabakası açılıyor, arkadaki ekran .ekranlar.arkada scale(.93) ile küçülüyordu
+#   (44 × 0,93 = 40,9). S8-2 (9549f5a1) tabakayı kaldırdı → ilk açılışta 12 hedef 44. d4d3eaf9'da kalan: h1 28 px (sayfanın kendi .karsila h1
+#   kuralı; P/app'te tek_app.src.css:135 clamp) · 1280'de geniş ekran çubuğunun "Recla · satış robotu" bağlantısı 40,8 px yüksek · alt ekranlarda
+#   arama girdisi 24 px (44 px kutunun içinde), form girdisi 26 px (56 px satırın içinde), anahtar (role=switch) 51×31 px.
+#   Onarım yalnız /pb'ye <style id="pb-s34">. Blok sayfanın kendi CSS'inden ÖNCE basılı (rc-proto): eşit özgüllükte sayfa kazanır, bu yüzden
+#   seçiciler html / #kok önekli. h1 kuralı tek_app.src.css'ten okunur (iki sayfa ayrışmaz). Hedefler görünüşü değiştirmeden büyür: eşit eksi
+#   kenar boşluğu (dizilim aynı, Aa ölçeğinde de: artan iç boşluk = eksi dış boşluk), anahtarın izi saydam kenarla (görünen 51×31, dokunma
+#   51×45; kenar 7 px: 6,5 px kenar cihaz pikseline 6'ya yuvarlanıp 43 ölçüldü; iç köşe yarıçapı 16 px kalır). Metin değişikliği 0. Tekrar koşu 0; başka sayı = DURUR. Ölçüm: tek_pb_hedef.mjs.
+#   Bedel (ölçüldü, yazılı): 1280×812'de cihaz çerçevesinde karşılama bandı 174 px (üst çubuk altı → yazma kutusu); robot 76 px + 40 px h1 sığmaz,
+#   h1'in 4/5 satır parçası yazma kutusunun altında kalır (28 px'te 0/4 idi). P/app aynı görünümde 5/5, 1280×900 ve 1440×900'de 4/5 örtülü;
+#   /pb 1280×900 ve 1440×900'de 0/5. Ölçüt 1280'de 40 px istiyor; kutu (S4) ve ölçek (S3) başka maddelerin kararı, değiştirilmedi.
+S34_HEDEF = ('html .app-ust .orta{min-height:44px;justify-content:center}'
+             '#kok .arama input{align-self:stretch}'
+             '#kok .kz-girdi input:not([type=file]){padding-block:11px;margin-block:-9px}'
+             '#kok .anahtar[role=switch]{box-sizing:content-box;border-block:7px solid transparent;margin-block:-7px;background-clip:padding-box;border-radius:16px/23px}')
+# CSS'in bağlandığı işaretleme /pb'de var olmalı (ölü kural yazılmaz)
+S34_ISARET = ('<header class="app-ust">', '<a class="orta" href="/"', 'className="arama"', 'className="kz-girdi"', '<span role="switch" className="anahtar"', '<div className="karsila')
+
+
+def s34_css():
+    css = re.sub(r'/\*.*?\*/', '', (K / 'tools/kur/tek_app.src.css').read_text(), flags=re.S)
+    m = re.findall(r'(?m)^\.karsila h1\{([^{}]*)\}', css)
+    if len(m) != 1 or 'clamp(30px' not in m[0]: sys.exit(f'DURDU · S3-4 tek_app.src.css ".karsila h1" {len(m)} kural (1, clamp(30px…) beklenir)')
+    return '<style id="pb-s34">html .karsila h1{' + m[0] + '}' + S34_HEDEF + '</style>'
+
+
+def pb_s34():
+    p = K / 'pb/index.html'; s = p.read_text()
+    for x in S34_ISARET:
+        if x not in s: sys.exit(f'DURDU · S3-4 /pb işaretleme yok: {x!r}')
+    ek = s34_css()
+    y = s if s.count(ek) == 1 else re.sub(r'<style id="pb-s34">.*?</style>', '', s, flags=re.S).replace(SON, ek + SON, 1)
+    if y.count(ek) != 1 or y.count('<style id="pb-s34">') != 1 or y.index(ek) > y.index(SON): sys.exit('DURDU · S3-4 /pb blok 1 değil ya da rc-proto dışında')
+    if y != s: p.write_text(y); return 1
+    return 0
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     sv = [a[a.index('--surum') + 1], a[a.index('--surum') + 2]] if '--surum' in a else []
@@ -358,6 +398,7 @@ if __name__ == '__main__':
     print('ONARIM 2 · K59b sayfa', k59b(), '· /yatirimci alt bilgi', yatirimci_alt(), '· /pb', pb_onarim2(), '· bant betiği', bas_js(), '· yasak 5', yasak5(), '· çubuk yeri', baslik_yeri())
     print('S8-2 · /pb akış tabakası', pb_s82())
     print('S6-2 · /pb üst çubuk logosu + çekmecede Recla → /', pb_s62())
+    print('S3-4 · /pb dokunma hedefleri 44 px + karşılama h1 30/40', pb_s34())
     print('prototip katmanı eklenen', katman_ekle('vaka/oncesi-sonrasi/index.html'))
     print('bant CSS tazelenen', bant_css())
     print('beyin verisi', veri_yama('prototip/beyin-katman.js', envanter_ek), '· harita', veri_yama('prototip/serit.js', harita_ek))
