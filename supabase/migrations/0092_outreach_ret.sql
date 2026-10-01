@@ -236,7 +236,7 @@ declare
   j1 text := md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text);   -- verilmiş
   j2 text := md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text);   -- verilmiş, ret yok
   jx text := md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text);   -- VERİLMEMİŞ
-  r record; n int; i int;
+  r record; n int; i int; v_eski_tuz bytea;
 begin
   -- (a) kayıt: yalnız özet yazılır, jetonun kendisi değil
   if outreach_jeton_ver(array[j1, j2, j1]) <> 2 then
@@ -316,6 +316,22 @@ begin
   if (select count(*) from outreach_ret_tuz where gun = current_date) <> 1 then
     raise exception '0092 DOĞRULAMA BAŞARISIZ — günün tuzu yok';
   end if;
+  -- KIRMIZI (denetçi 5. tur bilgisi): tuz rastgele olmalı. Sabit/sıfır tuz "tuzsuz değil" denetimini
+  -- geçer ama özet yine hesaplanabilir. Ölçü: sıfır anahtarlı HMAC eşleşmez · tuz silinip yeniden
+  -- üretilince öncekinden farklı. Değer basılmaz, yalnız karşılaştırılır.
+  if exists (select 1 from outreach_ret_sayac
+              where kaynak_ozeti = encode(hmac(convert_to('203.0.113.5|' || date_trunc('minute', now())::text, 'UTF8'),
+                                               decode(repeat('00', 32), 'hex'), 'sha256'), 'hex')) then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — SABİT (sıfır) tuzla özet sayaçta';
+  end if;
+  select tuz into v_eski_tuz from outreach_ret_tuz where gun = current_date;
+  delete from outreach_ret_tuz where gun = current_date;
+  perform set_config('request.headers', '{"x-forwarded-for":"192.0.2.44"}', true);
+  perform outreach_ret_al(jx, null);
+  if (select tuz from outreach_ret_tuz where gun = current_date) is not distinct from v_eski_tuz then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — tuz yeniden üretilince AYNI (rastgele değil)';
+  end if;
+  perform set_config('request.headers', '{"x-forwarded-for":"203.0.113.5"}', true);
   perform set_config('request.headers', '{"x-forwarded-for":"198.51.100.7"}', true);
   select * into r from outreach_ret_al(jx, null) limit 1;
   if r.mesaj like 'Çok fazla%' then
