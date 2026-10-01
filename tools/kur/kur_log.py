@@ -14,7 +14,7 @@ serbest metin (görev, rapor, kanıt, recap, lead) sayfaya ASLA girmez. Kaynak o
      (iç bağlantılar hariç) · sha · dal adı · model/araç adı · dizin adı · slug kelimesi · işletme/kişi adı · em dash.
 Ders: SJ9l98kf (paper trail) · XJUqWH34 (proof/proxy, yalan yok) · ormd8kWA (denetçi) · RPM72U4M (karne) ·
 UlyZHxIs (erken, acemi değil) · DruFs8PM (kayıt = proof of work) · GsM5Mjkk (ekranda sızan iz = arıza)."""
-import json, re, pathlib, sys, os, html, copy
+import json, re, pathlib, sys, os, html, copy, urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_ortak as O
@@ -187,14 +187,45 @@ def _dizinler(ad):
     return kok, sorted(d for d in kok.iterdir() if d.is_dir())
 
 def _ortak_gizli(kok, dizinler):
-    """Tam dizin adları (alt dizinler dahil) + zaman damgalı dizinlerin slug kelimeleri."""
+    """Gizli iğne = dizin yolunun TAMAMI ve türevleri: tam ad (alt dizinler dahil) · zaman damgasız tam slug · URL-kodlu ad.
+    Büyük/küçük harf ve ayraç türevlerini katla() karşılaştırmada zaten eşitler.
+    1 Eki (C6, şef kararı "kapı gevşemez, iğne daralır"): slug'ın TEK kelimesi artık iğne değil. 29 Eyl tarihli bir dizinin
+    6 kelimelik slug'ından tek bir kelime sitenin 102 sayfasının 87'sinin görünür metninde geçiyordu ve beş günlüğün basımını
+    durduruyordu (yanlış alarm). Tam yol ve türevleri hâlâ yakalanır (sina_igne)."""
     g = set()
     for d in dizinler:
         # Tam ad iğnesi en az 6 karakter (katlanmış): "_fis" → "fis", "fişiyle" kelimesinde yanlış alarm verirdi.
         g |= {x for x in [d.name] + [y.name for y in d.iterdir() if y.is_dir()] if len(katla(x)) >= 6}
         if not d.name.startswith("_"):
-            g |= slug_kelimeleri(d.name) - GENEL_KELIME
+            govde = re.sub(r"^\d{8}-\d{4,6}-?", "", d.name)
+            if len(katla(govde).split()) >= 2:                        # tam slug (tek kelimelik slug sıradan kelimedir)
+                g.add(govde)
+            g.add(urllib.parse.quote(d.name, safe=""))                # URL-kodlu tam ad
     return g
+
+
+def sina_igne():
+    """Sentetik yol (gerçek kayıttan türetilmez): tam yol / tam slug / URL-kodlu / büyük harf → KALDI · yalnız sıradan kelime → GEÇER."""
+    import tempfile
+    ad = "20990101-0000-ornek-gizli-yol-deneme"
+    with tempfile.TemporaryDirectory() as t:
+        d = pathlib.Path(t) / ad
+        d.mkdir()
+        g = _ortak_gizli(pathlib.Path(t), [d])
+    def yakalar(metin):
+        samanlik = " " + katla(metin) + " "
+        return any(katla(x) and katla(x) in samanlik for x in g)
+    durumlar = [("tam ad", "kayıt: " + ad, True), ("tam slug", "iş ornek-gizli-yol-deneme bitti", True),
+                ("URL-kodlu", "/k/" + urllib.parse.quote(ad, safe=""), True), ("büyük harf", ad.upper(), True),
+                ("yalnız sıradan kelime", "bu sayfada gizli bir deneme yok", False)]
+    hata = 0
+    for adi, metin, beklenen in durumlar:
+        ok = yakalar(metin) == beklenen
+        hata += not ok
+        print(("✓ " if ok else "✗ ") + adi + ": " + ("KALDI" if yakalar(metin) else "GEÇER"))
+    print("iğne sınaması: %d/%d" % (len(durumlar) - hata, len(durumlar)))
+    if hata:
+        raise SystemExit(1)
 
 
 # ——— Okuyucular: her biri {satirlar, sayi, gizli, kirmizi, an} döndürür ————————————————————————
@@ -946,7 +977,9 @@ def sina():
 
 
 if __name__ == "__main__":
-    if "--sina" in sys.argv:
+    if "--igne-sina" in sys.argv:
+        sina_igne()
+    elif "--sina" in sys.argv:
         sina()
     else:
         bas()
