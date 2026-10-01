@@ -524,7 +524,7 @@ def esit7_yamala(y, P):
     y.r('function LeadNot({m, kaydet}) {', P['ESIT7'] + 'function LeadNot({m, kaydet}) {')
     # Konuşma
     y.r('  const kref = useRef(), taRef = useRef();\n',
-        '  const kref = useRef(), taRef = useRef();\n  const is7 = useIs(); const yk = useYazimEk(yazi, setYazi, taRef); const [asagi, setAsagi] = useState(false);\n'
+        '  const kref = useRef(), taRef = useRef();\n  const is7 = useIs(); const yk = useYazimEk(yazi, setYazi, taRef); const [asagi, setAsagi] = useState(false); const ipucu = useIpucu(yazi);\n'
         '  const goster = m => { (db.mesaj[id] ||= []).push(m); setEk(e => [...e, m]); };\n'
         '  const cikis = {robot: t => goster({kim: "r", metin: t}), not: () => setEk(e => [...e, {kim: "n", not: "kuyruk", n: IS.kuyruk.length, id: "kn" + Date.now()}])};\n'
         '  useEffect(() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (!el) return; const yakin = () => el.scrollHeight - el.scrollTop - el.clientHeight < 80;\n'
@@ -571,24 +571,24 @@ def esit7_yamala(y, P):
         'altKisim=${h`<div className="konusma-alt"><button type="button" className="yeni-mesaj" hidden=${!asagi} aria-label="En aşağı kay" onClick=${() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (el) el.scrollTop = el.scrollHeight; setAsagi(false); }}>↓ Yeni mesaj</button><${KaynakIz}/>')
     y.r('<div className="yazim"><form', '<div className="yazim"><${Kuyruk} duzenle=${t => { setYazi(t); setTimeout(() => { if (taRef.current) taRef.current.focus(); }, 0); }}/>${yk.palet}<form')
     y.r('placeholder=${ui.aktifRobot ? ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?" : "Recla\'ya yaz"}',
-        'placeholder=${is7.mesgul ? "Recla çalışıyor… mesaj yaz, sıraya girer" : ui.aktifRobot ? ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?" : "Recla\'ya yaz"}')
+        'placeholder=${is7.mesgul ? "Recla çalışıyor… mesaj yaz, sıraya girer" : ipucu}')
     y.r('onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; }}',
-        'onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; yk.yazildi(e); }}')
+        'onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; yk.yazildi(e); ipuGirdi(e.target.value); }}')
     y.r('onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(yazi); } }}',
         'onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(yazi); } }}')
     y.r('<button type="submit" className=${"gonder" + (yazi.trim() ? " hazir" : "")} aria-label="Mesajı ilet">',
         '<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}>')
     # ana ekran yazma kutusu (canlıda aynı yazma kutusu)
     y.r('  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n',
-        '  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n  const isD = useIs(); const yk = useYazimEk(yazi, setYazi, ta);\n')
+        '  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n  const isD = useIs(); const yk = useYazimEk(yazi, setYazi, ta); const ipucu = useIpucu(yazi);\n')
     y.r('  const gonder = () => { const t = yazi.trim(); if (!t) return; haptik(8); setYazi(""); ui.yeniSohbet(t); };',
         '  const gonder = () => { const t = yazi.trim(); if (!t) return; if (IS.mesgul) { kuyrugaAt(t); setYazi(""); yk.kapat(); return; } haptik(8); setYazi(""); ui.yeniSohbet(t); };')
     y.r('<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><div className="kutu">',
         '<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><${Kuyruk} duzenle=${doldur}/>${yk.palet}<div className="kutu">')
     y.r('placeholder=${r ? `${r.ad} çalışıyor. Ne sormak istersin?` : "Recla\'ya yaz…"}',
-        'placeholder=${isD.mesgul ? "Recla çalışıyor… mesaj yaz, sıraya girer" : r ? `${r.ad} çalışıyor. Ne sormak istersin?` : "Recla\'ya yaz…"}')
+        'placeholder=${isD.mesgul ? "Recla çalışıyor… mesaj yaz, sıraya girer" : ipucu}')
     y.r('onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }}\n        onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(); } }}',
-        'onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; yk.yazildi(e); }}\n        onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(); } }}')
+        'onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; yk.yazildi(e); ipuGirdi(e.target.value); }}\n        onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(); } }}')
     y.r('<button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim()} onClick=${gonder}>',
         '<button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim() || isD.mesgul} onClick=${gonder}>')
 
@@ -771,6 +771,7 @@ def sina():
     say('S14-2 tur 5 yazma kutusu: ↓ Yeni mesaj · / komutları (8) · @ müşteri · ↑ ↓ geçmiş iki kutuda',
         all(x in g for x in ('>↓ Yeni mesaj</button>', 'aria-label="En aşağı kay"', '{cmd: "/cancel", label: "Mevcut işi iptal"', '>Eşleşen lead yok</div>', '>Aranıyor…</div>')) and g.count('= useYazimEk(yazi, setYazi,') == 2 and g.count('if (yk.tus(e)) return;') == 2)
     css7 = s[s.index('/* S14-2 tur 5 · robot çalışırken'):] if '/* S14-2 tur 5 · robot çalışırken' in s else ''
+    say('S14-2 tur 5 yazma kutusu ipucu: canlının 12 ipucu + paket ipucu, iki kutuda', 'function useIpucu(yazi)' in g and g.count('const ipucu = useIpucu(yazi);') == 2 and '"Recla ile konuş"' in g and g.count('ipuGirdi(e.target.value);') == 2 and "batch onayda, 'Onay kuyruğunu aç' diyebilirsiniz" in g)
     say('S14-2 tur 5 sonsuz animasyon 0 (panel · kuyruk · palet)', bool(css7) and 'infinite' not in css7[:css7.find('</style>')])
     say('S8-2 akış/renk seçim tabakası 0 · kendiliğinden açılış 0 · #a-prototip Daha · satır şeridin Gezin haritası',
         all(x not in g for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc', 'className=${"akis-kart"'))

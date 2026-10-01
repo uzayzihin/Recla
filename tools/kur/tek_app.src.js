@@ -948,6 +948,25 @@ function KuyrukNotu({m, gonder, kaldir}) {
   useIs();
   return h`<div className="m r kuyruk-not"><span className="yer-av"></span><div className="balon">⏳ ${m.n} mesajın kuyrukta bekliyor. <button type="button" className="kn-gonder" onClick=${() => { const x = IS.kuyruk.shift(); isYay(); kaldir(); if (x) gonder(x.text); }}>Sıradakini gönder</button> <button type="button" className="kn-sil" onClick=${() => { IS.kuyruk.length = 0; isYay(); kaldir(); }}>Hepsini sil</button></div></div>`;
 }
+// yazma kutusu ipucu (canlı :15143-15187 · tek yazma kutusu; P'de iki kutu aynı durumu paylaşır): açılıştan 1,5 sn sonra döner (:15187); boş ve boştayken
+//   7 sn'de bir sıradaki ipucu, onay bekleyen paket varsa yalnız o (chooseIdleHint :15159); kullanıcı yazınca durur, kendisi silince baştan (:15180-15183);
+//   iş başlarken "Recla çalışıyor…", bitince bir kez baştan (:16784; dönüş yeniden başlamaz); robot seçilince o anlık robot cümlesi (rcRobotSec :4853-4855).
+//   Canlıda sahip kaydı yüklenince bir kez "Recla'ya yaz..." basılır (:3911-3913; 1,5 sn'lik dönüşle yarışır): P'de yükleme yok; ölçüm ilk değeri karşılaştırmaz.
+const IPUCU_ILK = "Ne yapalım? Örn: Kadıköy'deki kuaförleri bul";
+const IPUCU = ["Recla ile konuş", "Yeni segment ara: '[şehir] [ICP'in] 50 lead'", "Görsel at: ürün fotoğrafımı analiz et", "Bugünü özetle: sayılar + bekleyen işler", "Sıcak lead'lere takip mesajı yaz", "Plan'ı revize et: WhatsApp yerine Instagram", "Lead'lerin websitelerini araştır + skor ver", "Recla'nın haftalık raporunu göster", "En sıcak 3 lead'e bireysel mail", "Yeni şehre genişle: 'Bursa [ICP'in] 30'", "Mesaj şablonunu daha agresif yap", "Cevap gelen lead'lere yanıt taslakla"];
+const IPU = {metin: IPUCU_ILK, idx: -1, zaman: null, deger: "", basladi: false};
+const ipuSec = () => { const paket = new Set((db.onay || []).map(o => o.paket || "p0")).size; if (paket > 0) return `${paket} batch onayda, 'Onay kuyruğunu aç' diyebilirsiniz`; IPU.idx = (IPU.idx + 1) % IPUCU.length; return IPUCU[IPU.idx]; };
+const ipuDondur = sifirla => { if (IS.mesgul || IPU.deger) return; if (sifirla) IPU.idx = -1; IPU.metin = ipuSec(); isYay(); };
+const ipuBaslat = () => { clearInterval(IPU.zaman); ipuDondur(true); IPU.zaman = setInterval(() => ipuDondur(false), 7000); };
+const ipuGirdi = v => { IPU.deger = v; if (v && IPU.zaman) { clearInterval(IPU.zaman); IPU.zaman = null; } else if (!v && !IPU.zaman) ipuBaslat(); };  // yalnız kullanıcının yazması (onInput)
+function useIpucu(yazi) {
+  const is = useIs(), ui = useUI();
+  useEffect(() => { IPU.deger = yazi; }, [yazi]);
+  useEffect(() => { if (IPU.basladi) return; IPU.basladi = true; setTimeout(ipuBaslat, 1500); }, []);
+  const m = useRef(is.mesgul); useEffect(() => { if (m.current && !is.mesgul) ipuDondur(true); m.current = is.mesgul; });
+  const r = useRef(ui.aktifRobot); useEffect(() => { if (r.current !== ui.aktifRobot) { IPU.metin = ui.aktifRobot ? ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?" : "Recla'ya yaz..."; isYay(); } r.current = ui.aktifRobot; });
+  return IPU.metin;
+}
 // geçmiş (canlı _reclaPushHistory :16841-16849): gönderilen mesaj (kuyruğa atılan değil), ardışık aynı tekrar edilmez, en çok 50
 const GECMIS = {liste: [], imlec: 0, taslak: ""};
 const gecmisEkle = t0 => { const t = (t0 || "").trim(); if (!t) return; if (GECMIS.liste[GECMIS.liste.length - 1] === t) { GECMIS.imlec = GECMIS.liste.length; return; } GECMIS.liste.push(t); if (GECMIS.liste.length > 50) GECMIS.liste = GECMIS.liste.slice(-50); GECMIS.imlec = GECMIS.liste.length; };

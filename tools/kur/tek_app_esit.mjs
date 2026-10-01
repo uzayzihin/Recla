@@ -798,7 +798,7 @@ EK.calisir = {
         alt: (f => f && !f.hidden ? t(f.textContent) : '')(pn.querySelector('.rc-progress__footer')) } : '(yok)',
       kuyruk: mq && !mq.hidden && mq.innerHTML.trim() ? t(mq.innerText) : '(yok)', not: notlar.length ? notlar.map(x => t(x.innerText)).join(' | ') : '(yok)',
       palet: pal ? [...pal.children].map(x => t(x.innerText) + (x.classList.contains('is-sel') ? ' [seçili]' : '')) : '(yok)',
-      yazi: ta ? ta.value : '', ipucu: ta && ta.placeholder === BI ? BI : '(boşta)', gonder: sb ? (sb.disabled ? 'kapalı' : 'açık') : 'yok',
+      yazi: ta ? ta.value : '', ipucu: ta ? ta.placeholder : '(yok)', gonder: sb ? (sb.disabled ? 'kapalı' : 'açık') : 'yok',
       asagi: jb && !jb.hidden ? 'görünür' : 'gizli', altta: st && st.scrollHeight > st.clientHeight + 1 ? (st.scrollHeight - st.scrollTop - st.clientHeight < 80 ? 'evet' : 'hayır') : 'kaydırma yok',
       son: robot.length ? robot[robot.length - 1].slice(0, 120) : '(yok)' }; }, BOS_IPUCU)),
   p: async p => e5norm(await p.evaluate(BI => { const t = x => (x || '').replace(/\s+/g, ' ').trim();
@@ -816,12 +816,15 @@ EK.calisir = {
         alt: (f => f ? t(f.textContent) : '')(pn.querySelector('.is-alt')) } : '(yok)',
       kuyruk: mq ? t(mq.innerText) : '(yok)', not: notlar.length ? notlar.map(x => t(x.innerText)).join(' | ') : '(yok)',
       palet: pal ? [...pal.children].map(x => t(x.innerText) + (x.classList.contains('secili') ? ' [seçili]' : '')) : '(yok)',
-      yazi: ta ? ta.value : '', ipucu: ta && ta.placeholder === BI ? BI : '(boşta)', gonder: sb ? (sb.disabled ? 'kapalı' : 'açık') : 'yok',
+      yazi: ta ? ta.value : '', ipucu: ta ? ta.placeholder : '(yok)', gonder: sb ? (sb.disabled ? 'kapalı' : 'açık') : 'yok',
       asagi: jb && !jb.hidden ? 'görünür' : 'gizli', altta: st && st.scrollHeight > st.clientHeight + 1 ? (st.scrollHeight - st.scrollTop - st.clientHeight < 80 ? 'evet' : 'hayır') : 'kaydırma yok',
       son: robot.length ? robot[robot.length - 1].slice(0, 120) : '(yok)' }; }, BOS_IPUCU)) };
 const e5sec = (ek, alanlar) => ({ canli: async p => { const x = await ek.canli(p); return Object.fromEntries(alanlar.map(a => [a, x[a]])); }, p: async p => { const x = await ek.p(p); return Object.fromEntries(alanlar.map(a => [a, x[a]])); } });
 EK.asagi = e5sec(EK.calisir, ['asagi', 'altta', 'son']);
-EK.palet = e5sec(EK.calisir, ['palet', 'yazi']);  // / · @ · geçmiş: seçici ve kutunun değeri (sohbetin geri kalanı hazırlığa bağlı)
+EK.palet = e5sec(EK.calisir, ['palet', 'yazi']);
+// yazma kutusu ipucu dizisi (canlı :15143-15187): 16 sn boyunca saniyede bir okunur, ardışık farklı değerler karşılaştırılır (dönüş anı iki tarafta yükleme anına bağlı)
+const ipucuDizi = async (p, taraf) => { const out = []; for (let k = 0; k < 17; k++) { const v = await (taraf === 'canli' ? EK.calisir.canli(p) : EK.calisir.p(p)); if (out[out.length - 1] !== v.ipucu) out.push(v.ipucu); await p.waitForTimeout(1000); } return out.slice(0, 3); };
+EK.ipucu = { canli: p => ipucuDizi(p, 'canli'), p: p => ipucuDizi(p, 'p') };  // / · @ · geçmiş: seçici ve kutunun değeri (sohbetin geri kalanı hazırlığa bağlı)
 EK.calisir = e5sec(EK.calisir, ['panel', 'kuyruk', 'not', 'palet', 'yazi', 'ipucu', 'gonder', 'asagi', 'son']);
 // hazırlık: iki tarafta ana ekrandan "Aday bul" gider (canlıda tek yazma kutusu; P'de ana ekran kutusu yeni sohbet açar, sohbetin kutusu sonra)
 const cKutu = '#composerInput', pKutu = '.itilen:not(.cikiyor) .yazim textarea';
@@ -876,6 +879,12 @@ const MN = [['E5.mention', '"Selam @" → müşteriler (ad · segment · ilçe �
 for (const [id, ad, keys] of MN) A(id, 'E5', '@ müşteri · ' + ad, { ...KH.Y, ce: yazC(keys), pe: yazP(keys) }, ['ekran', 'ek'], { ek: 'palet', hal: 'Y' });
 A('E5.mention.tik', 'E5', '@ müşteri · "@" sonra ikinci satıra dokun', { ...KH.Y, ce: async s => { await yazC(['@'])(s); await s.p.locator('[data-mention-i="1"]').dispatchEvent('mousedown'); await s.p.waitForTimeout(400); },
   pe: async s => { await yazP(['@'])(s); await s.p.locator('.yk-satir').nth(1).dispatchEvent('mousedown'); await s.p.waitForTimeout(400); } }, ['ekran', 'ek'], { ek: 'palet', hal: 'Y' });
+// ipucu ölçümü kullanıcı "x" yazıp silince başlar: iki tarafta dönüş baştan (canlı :15180-15183). Açılıştaki ilk değer canlıda sahip kaydı yüklemesiyle
+//   (:3911-3913 "Recla'ya yaz...") 1,5 sn'lik ilk dönüşün yarışına bağlı; P'de yükleme yok (SONUC S14-2 tur 5 gerekçesi), bu yüzden ölçülmez.
+const yazSil = kutu => async s => { await s.p.fill(kutu, 'x'); await s.p.waitForTimeout(300); await s.p.fill(kutu, ''); };
+A('E5.ipucu', 'E5', 'yazma kutusu ipucu: yazıp silince baştan, sonra 7 sn\'de bir sıradaki (12 ipucu)', { ch: acCanli, ph: s => acP(s, 'a'), ce: yazSil(cKutu), pe: yazSil('.ana-yazim textarea') }, ['ekran', 'ek'], { ek: 'ipucu' });
+A('E5.ipucu.paket', 'E5', 'yazma kutusu ipucu: onay bekleyen paket varken yalnız "N batch onayda"', { ...KH.Y, ce: yazSil(cKutu), pe: yazSil('.ana-yazim textarea') }, ['ekran', 'ek'], { ek: 'ipucu', hal: 'Y' });
+A('E5.ipucu.sohbet', 'E5', 'yazma kutusu ipucu sohbet ekranında, iş bittikten sonra baştan', { ch: c5(17000), ph: p5(17000), ce: bos, pe: bos }, ['ekran', 'ek'], { ek: 'ipucu', ...E5O });
 // ↑ ↓ geçmiş: gönderilen mesaj (kuyruğa giden değil) boş kutuda ↑ ile geri gelir; ↓ taslağa döner
 const gC = keys => async s => { await acCanli(s); await cGonder(s, 'Merhaba'); await s.p.waitForTimeout(2500); await yazC(keys)(s); };
 const gP = keys => async s => { await acP(s, 'a'); await s.p.fill('.ana-yazim textarea', 'Merhaba'); await s.p.press('.ana-yazim textarea', 'Enter'); await s.p.waitForTimeout(3500); await yazP(keys, pKutu)(s); };
