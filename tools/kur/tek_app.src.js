@@ -729,7 +729,9 @@ function soruCikar(src) {  // canlı extractQuestionsFromText birebir
   return out;
 }
 const soruHal = (m, metin) => { const qs = soruCikar(metin != null ? metin : m.metin);  // tur 5: akan cevapta görünen kısımdan (canlı updateTasklistForBubble her parçada)
-  if (qs.length < 3) return null; if (!m.soru || m.soru.durum.length !== qs.length) m.soru = {durum: qs.map(() => "bekliyor"), secili: -1}; return {qs, st: m.soru}; };
+  if (qs.length < 3) return null; if (!m.soru) m.soru = {durum: qs.map(() => "bekliyor"), secili: -1};
+  else if (m.soru.durum.length !== qs.length) m.soru.durum = qs.map((_, i) => m.soru.durum[i] || "bekliyor");  // akarken soru eklenince seçim ve işaretler kalır (canlı tasklistCurrent :15417)
+  return {qs, st: m.soru}; };
 // kullanıcı gönderince (canlı advanceLatestTasklist): en yeni, bekleyen sorusu olan listede seçili soru (yoksa ilk bekleyen) tamam olur, seçim silinir
 const soruIlerlet = liste => { for (let i = liste.length - 1; i >= 0; i--) { const m = liste[i]; if (m.kim !== "r" || !m.metin) continue; const x = soruHal(m); if (!x) continue;
   const st = x.st; if (!st.durum.some(d => d !== "tamam")) continue;

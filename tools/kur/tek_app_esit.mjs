@@ -943,6 +943,17 @@ EK.akan = { canli: async p => ({ akiyor: await p.evaluate(() => { const b = [...
   p: async p => ({ akiyor: await p.evaluate(() => { const u = [...document.querySelectorAll('.itilen:not(.cikiyor)')].filter(y => y.querySelector('.mesajlar')).pop(); const b = u && [...u.querySelectorAll('.m.r .balon.md')].pop(); return b && b.innerText.length < 900 ? 'evet' : 'hayır'; }), ...(await EK.gbVar.p(p)) }) };
 A('E5.akarken.gb', 'E5', 'cevap akarken akan balonda geri bildirim çubuğu var', { ch: cAkarken, ph: pAkarken, ce: bos, pe: bos }, ['ekran', 'ek'], { ek: 'akan', sse: 'uzun' });
 A('E5.akarken.kisalt', 'E5', 'cevap akarken akan balonda Kısalt → istem kuyruğa', { ch: cAkarken, ph: pAkarken, ce: cRx('shorter'), pe: pRx('Kısalt') }, ['ekran', 'ek'], { ek: 'gbVar', sse: 'uzun' });
+// tur 5 · doğrulayıcı B 4. tur: akarken Kopyala ekrandaki kısmı kopyalar (canlı :15253-15268 dataset.raw; akışta :16647). Ölçülen: pano, basıldığı andaki metinden uzun mu
+const kopyaOlc = (taraf) => async s => { const gor = await s.p.evaluate(t => { if (t === 'c') { const b = [...document.querySelectorAll('#rc-stream .rc-bub[data-role="assistant"]')].pop(); return (b && b.dataset.raw || '').length; }
+    const u = [...document.querySelectorAll('.itilen:not(.cikiyor)')].filter(y => y.querySelector('.mesajlar')).pop(); const b = u && [...u.querySelectorAll('.m.r .balon.md')].pop(); return b ? b.innerText.length : 0; }, taraf);
+  if (taraf === 'c') { const bb = s.p.locator('#rc-stream .rc-bub[data-role="assistant"]').last(); await bb.hover(); await bb.locator('.rc-bub__copy').click({ timeout: 6000 }); }
+  else await s.p.locator('.itilen:not(.cikiyor) .gb').last().locator('button[aria-label="Kopyala"]').click({ timeout: 6000 });
+  await s.p.waitForTimeout(300); const pano = await s.p.evaluate(() => navigator.clipboard.readText()); await s.p.evaluate(x => { window.__kopya = x; }, { gor, pano: pano.length, son: pano.slice(-12) }); };
+// ölçüt: basıldığında akış sürüyor (10 parça × 600 ms); pano cevabın tamamına eşitse ekranda olmayan metin de kopyalanmış demektir
+const kopyaHuk = (k, n) => !k ? '(basılmadı)' : k.pano >= n - 5 ? 'pano: cevabın tamamı (ekranda olmayan metin de)' : 'pano: akışın o anki kısmı';
+EK.kopya = { canli: p => p.evaluate(n => { const k = window.__kopya; return !k ? '(basılmadı)' : k.pano >= n - 5 ? 'pano: cevabın tamamı (ekranda olmayan metin de)' : 'pano: akışın o anki kısmı'; }, UZUN.length),
+  p: p => p.evaluate(n => { const k = window.__kopya; return !k ? '(basılmadı)' : k.pano >= n - 5 ? 'pano: cevabın tamamı (ekranda olmayan metin de)' : 'pano: akışın o anki kısmı'; }, UZUN.length) };
+A('E5.akarken.kopya', 'E5', 'cevap akarken akan balonda Kopyala → panoya ekrandaki kısım', { ch: cAkarken, ph: pAkarken, ce: kopyaOlc('c'), pe: kopyaOlc('p') }, ['ek'], { ek: 'kopya', sse: 'uzun' });
 // tur 5 · doğrulayıcı A 3. tur: robot kartı adımı iş sürerken (canlı :5532-5550 → rcRobotaGonder :5548 → kuyruk); ana ekrana dönmez, ipucu "Recla çalışıyor…" kalır
 A('E5.mesgul.adim', 'E5', 'çalışırken robot kartı › Strategic Marketing › Metin yaz → kuyruğa, ipucu çalışıyor', {
   ch: c5(1500, async s => { await s.p.evaluate(() => rcRobotAc('marketing')); await s.p.waitForTimeout(1200); }), ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-rc-adim]', { hasText: 'Metin yaz' }), 1800),
