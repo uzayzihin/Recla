@@ -72,12 +72,15 @@ class Izleyici:
             return []
         out = []
         for desen in ("*/*.jsonl", "*/*/subagents/**/agent-*.jsonl"):
-            for y in self.kok.glob(desen):
-                try:
-                    if yas_sn is None or simdi - y.stat().st_mtime < yas_sn:
-                        out.append(y)
-                except OSError:
-                    continue
+            try:
+                for y in self.kok.glob(desen):
+                    try:
+                        if yas_sn is None or simdi - y.stat().st_mtime < yas_sn:
+                            out.append(y)
+                    except OSError:
+                        continue
+            except OSError:  # InterruptedError dahil: tarama yarım kalırsa eldekiyle devam
+                continue
         return out
 
     def dizin(self):
@@ -344,15 +347,24 @@ class Gozcu:
     def tik(self):
         simdi = self.saat()
         if simdi - self.izle.son_dizin >= DIZIN_MS:
-            self.izle.dizin()
+            try:
+                self.izle.dizin()
+            except OSError:
+                self.izle.son_dizin = simdi
         self.olay_al(self.kuyruk.oku() + self.izle.oku())
         if simdi - self.son_kosan >= KOSAN_MS:
-            self.kosan = KO.anlik(self.k, simdi, self.surec_olc(), self.fis_rol, KO.oteki_hesap())
+            try:
+                self.kosan = KO.anlik(self.k, simdi, self.surec_olc(), self.fis_rol, KO.oteki_hesap())
+            except OSError:
+                pass
             self.son_kosan = simdi
         if simdi - self.son_bugun >= BUGUN_MS:
-            self.bugun = KO.bugun(self.k)
-            self.arac_taban = self.bugun["sayim"]["arac_cagrisi"] + self.bugun["sayim"]["asistan_arac_cagrisi"]
-            self.arac_canli = 0
+            try:
+                self.bugun = KO.bugun(self.k)
+                self.arac_taban = self.bugun["sayim"]["arac_cagrisi"] + self.bugun["sayim"]["asistan_arac_cagrisi"]
+                self.arac_canli = 0
+            except OSError:
+                pass
             self.son_bugun = simdi
         if simdi - self.son_nabiz < self.butce.aralik_ms:
             return None
