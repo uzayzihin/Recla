@@ -71,7 +71,10 @@ KIMLIK_EK = {
  "zuZSOozp": "The Power Of Showing Up · The Future Is Now! · AI Automation",
  # 25 Eyl (robots-envanter): kadro katmanı 0'da "6. Robot" (dış göz) çipi; kaynak marka/KARAR-logo-pil.md "OULS5Fpu:60-63".
  # Ad kimlikler3.js RC_KIMLIK ile ve kartın ilk satırıyla (strategic-marketing/OULS5Fpu.md) aynı.
- "OULS5Fpu": "Design Mini Course · Strategic Marketing"
+ "OULS5Fpu": "Design Mini Course · Strategic Marketing",
+ # 1 Eki (C6, canli-sistem satırı): adlar kimlik_ekle.py'nin karttan kimlikler3.js'e yazdığıyla birebir (elle ad yok).
+ "z6R1RS6r": "What Are You Installing? · What Is Installing The Current AI Awareness Cycle? · AI Automation",
+ "Wxi5vXCh": "Booking CRM Introduction · CRM = Customer Relationship Manager · AI Automation"
 }
 KIM = json.loads(KIMLIK_JSON)
 for _i, _a in KIMLIK_EK.items():
