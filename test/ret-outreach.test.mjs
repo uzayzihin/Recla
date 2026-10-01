@@ -143,10 +143,11 @@ test('KIRMIZI: bozuk jetonla hiçbir RPC çağrılmaz', async () => {
 test('0092: tablolarda adres/ad/firma/jeton sütunu yok, RLS açık, anon satır ekleyemez, kayıt yalnız service_role', () => {
   const sutun = (ad) => {
     const g = new RegExp(`create table if not exists ${ad} \\(([\\s\\S]*?)\\n\\);`).exec(MIG)[1];
-    return [...g.matchAll(/^\s{2}([a-z_]+)\s/gm)].map((m) => m[1]);
+    return [...g.matchAll(/^\s{2}([a-z_]+)\s/gm)].map((m) => m[1]).filter((x) => x !== 'primary');
   };
   assert.deepEqual(sutun('outreach_jeton'), ['jeton_ozeti', 'verildi_at', 'ret_at', 'ret_ileti']);
-  assert.deepEqual(sutun('outreach_ret_sayac'), ['dakika', 'deneme']);
+  assert.deepEqual(sutun('outreach_ret_sayac'), ['dakika', 'kaynak_ozeti', 'deneme']);
+  assert.match(MIG, /primary key \(dakika, kaynak_ozeti\)/, 'sayaç kaynak başına (tek ortak sayaç değil)');
   for (const tb of ['outreach_jeton', 'outreach_ret_sayac']) {
     assert.match(MIG, new RegExp(`alter table ${tb}\\s+enable row level security;`));
     assert.match(MIG, new RegExp(`revoke all on table ${tb}\\s+from public, anon, authenticated;`));
@@ -156,5 +157,35 @@ test('0092: tablolarda adres/ad/firma/jeton sütunu yok, RLS açık, anon satır
   assert.match(MIG, /grant execute on function outreach_jeton_ver\(text\[\]\)\s+to service_role;/);
   const retAl = /create or replace function outreach_ret_al[\s\S]*?end \$\$;/.exec(MIG)[0];
   assert.doesNotMatch(retAl, /insert into outreach_jeton/, 'ret_al jeton satırı EKLEMEZ');
+  // H7: sayaç yalnız başarısız dalda (kayıtsız/bozuk jeton); kayıtlı jeton hız sınırına takılmaz
+  const basarisiz = /if v_var is null then([\s\S]*?)return next; return;\n  end if;/.exec(retAl);
+  assert.ok(basarisiz, 'başarısız dal bulunamadı');
+  assert.match(basarisiz[1], /insert into outreach_ret_sayac/);
+  assert.equal((retAl.match(/insert into outreach_ret_sayac/g) || []).length, 1, 'sayaç başka yerde artmaz');
   assert.doesNotMatch(MIG, /create policy/i);
+});
+
+// Şef 1 Eki 21:5x: sayfadaki iletişim adresi tek kaynaktan. Kaynak zinciri: Bilinc/pcs/resmi/
+// GONDEREN-KIMLIGI.md "E-posta" ← recla.app canlı JSON-LD (index.html "email"). Sayfadaki her
+// adres (dize birleştirmesi çözülerek) JSON-LD adresine eşit olmalı.
+export function sayfaAdresleri(html) {
+  const birlesik = html.replace(/<!--[\s\S]*?-->/g, '').replace(/'\s*\+\s*'/g, '');   // yorumdaki maske örneği adres değil
+  return [...new Set(birlesik.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [])];
+}
+const kaynakAdres = () => {
+  const a = [...new Set([...readFileSync(path.join(KOK, 'index.html'), 'utf8').matchAll(/"email":"([^"]+)"/g)].map((m) => m[1]))];
+  assert.equal(a.length, 1, `index.html JSON-LD'de tek adres beklenir: ${a}`);
+  return a[0];
+};
+
+test('ret.html iletişim adresi tek kaynaktan (index.html JSON-LD)', () => {
+  const k = kaynakAdres();
+  assert.equal(k, 'hello@recla.app');
+  assert.deepEqual(sayfaAdresleri(HTML), [k]);
+});
+
+test('KIRMIZI: kaynakta olmayan adres (iletisim@ — eski hâl) → KALDI', () => {
+  const eski = HTML.replace("'hello' + '@recla.app", "'iletisim' + '@recla.app");
+  assert.notEqual(eski, HTML, 'bozma uygulanamadı');
+  assert.notDeepEqual(sayfaAdresleri(eski), [kaynakAdres()]);
 });

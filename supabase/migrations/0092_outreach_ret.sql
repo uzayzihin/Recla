@@ -30,7 +30,12 @@
 --   outreach_jeton_durum(jetonlar[])  → anon. Yalnız VERİLMİŞ jetonlar döner (ret_at ile).
 --                                       Sayfa: satır yok = geçersiz bağlantı. Makine: ret tabanı.
 --   outreach_ret_al(jeton, ileti)     → anon. Tek tık. Kayıtsız jeton → ok=false, satır 0.
---                                       Basit hız sınırı: dakikada en çok 120 çağrı (hepsi).
+--                                       Hız sınırı YALNIZ başarısız (bozuk/kayıtsız) denemelere ve
+--                                       KAYNAK BAŞINA: bir kaynak dakikada 120'yi aşınca o kaynağın
+--                                       başarısızları "Çok fazla istek" alır.
+--                                       KAYITLI jetonla ret ASLA sınırlanmaz (denetçi C4b H7: tek
+--                                       ortak sayaç, 121 rastgele istekle gerçek alıcının retini
+--                                       engelliyordu; 01M02GSQ ASR:432 "the working unsubscribe button").
 --
 -- Ders: 01M02GSQ (Mapping Global AI & Outreach Regulations) OCR:168 "let you send
 --   first, then honour unsubscribes" · ASR:432 "the working unsubscribe button".
@@ -51,12 +56,17 @@ comment on table outreach_jeton is
    kimliği. Adres/ad/firma YOK. Ret = ret_at doldurulur; anon satır ekleyemez.';
 
 create table if not exists outreach_ret_sayac (
-  dakika  timestamptz primary key,
-  deneme  int not null default 0
+  dakika        timestamptz not null,
+  kaynak_ozeti  text not null,
+  deneme        int not null default 0,
+  primary key (dakika, kaynak_ozeti)
 );
 
 comment on table outreach_ret_sayac is
-  '0092: outreach_ret_al hız sınırı. Dakika başına tek satır; 1 günden eskisi silinir.';
+  '0092: outreach_ret_al başarısız deneme sayacı, kaynak başına (kayıtlı jeton sayılmaz).
+   Kaynak = istemci IP''si (PostgREST request.headers: cf-connecting-ip, yoksa x-forwarded-for
+   ilk değer); HAM IP TUTULMAZ, sha256(ip | dakika). Dakikada 1000 kaynaktan sonrası ortak
+   "tasma" kovasına düşer (sahte başlıkla tablo şişirilemez). 1 saatten eskisi silinir.';
 
 alter table outreach_jeton     enable row level security;
 alter table outreach_ret_sayac enable row level security;
@@ -141,30 +151,37 @@ declare v_ozet  text := _outreach_jeton_ozeti(p_jeton);
         v_ileti text := nullif(lower(btrim(coalesce(p_ileti, ''))), '');
         v_dk    timestamptz := date_trunc('minute', now());
         v_say   int;
+        v_bas   json := nullif(current_setting('request.headers', true), '')::json;
+        v_kay   text;
         v_once  timestamptz;
         v_var   boolean;
 begin
-  -- Hız sınırı: her çağrı sayılır (geçerli ya da değil). Dakikada 120'den fazlası reddedilir.
-  insert into outreach_ret_sayac (dakika, deneme) values (v_dk, 1)
-  on conflict (dakika) do update set deneme = outreach_ret_sayac.deneme + 1
-  returning deneme into v_say;
-  delete from outreach_ret_sayac where dakika < now() - interval '1 day';
-  if v_say > 120 then
-    ok := false; mesaj := 'Çok fazla istek. Bir dakika sonra tekrar dene.'; zaten := false;
+  if v_ozet is not null then
+    select true, j.ret_at into v_var, v_once from outreach_jeton j where j.jeton_ozeti = v_ozet;
+  end if;
+
+  if v_var is null then
+    -- Başarısız deneme (bozuk ya da kayıtsız jeton): satır EKLENMEZ, yalnız sayaç artar.
+    -- Kayıtlı jeton bu dala hiç girmez → sayaç ne kadar dolsa da gerçek ret engellenmez.
+    v_kay := btrim(split_part(coalesce(v_bas->>'cf-connecting-ip', v_bas->>'x-forwarded-for', ''), ',', 1));
+    v_kay := encode(sha256(convert_to(coalesce(nullif(v_kay, ''), 'bilinmiyor') || '|' || v_dk::text, 'UTF8')), 'hex');
+    if not exists (select 1 from outreach_ret_sayac where dakika = v_dk and kaynak_ozeti = v_kay)
+       and (select count(*) from outreach_ret_sayac where dakika = v_dk) >= 1000 then
+      v_kay := 'tasma';
+    end if;
+    insert into outreach_ret_sayac (dakika, kaynak_ozeti, deneme) values (v_dk, v_kay, 1)
+    on conflict (dakika, kaynak_ozeti) do update set deneme = outreach_ret_sayac.deneme + 1
+    returning deneme into v_say;
+    delete from outreach_ret_sayac where dakika < now() - interval '1 hour';
+    ok := false; zaten := false;
+    mesaj := case when v_say > 120 then 'Çok fazla istek. Bir dakika sonra tekrar dene.'
+                  when v_ozet is null then 'Bağlantı geçersiz.'
+                  else 'Bağlantı geçersiz ya da süresi dolmuş.' end;
     return next; return;
   end if;
 
-  if v_ozet is null then
-    ok := false; mesaj := 'Bağlantı geçersiz.'; zaten := false; return next; return;
-  end if;
   if v_ileti is not null and v_ileti !~ '^[a-z0-9][a-z0-9-]{0,95}$' then
     v_ileti := null;          -- bozuk ileti kimliği reti ENGELLEMEZ, yalnız yazılmaz
-  end if;
-
-  select true, j.ret_at into v_var, v_once from outreach_jeton j where j.jeton_ozeti = v_ozet;
-  if v_var is null then       -- kayıtsız jeton: satır EKLENMEZ
-    ok := false; mesaj := 'Bağlantı geçersiz ya da süresi dolmuş.'; zaten := false;
-    return next; return;
   end if;
 
   update outreach_jeton
@@ -180,7 +197,7 @@ end $$;
 
 comment on function outreach_ret_al(text, text) is
   '0092: C4 outreach tek tıkla ret. Giriş İSTEMEZ (m.9/4). Yalnız kayıtlı jeton;
-   idempotent; dakikada 120 çağrı sınırı.';
+   idempotent; başarısız denemeler dakikada 120 ile sınırlı, kayıtlı jeton sınırsız.';
 
 revoke all on function _outreach_jeton_ozeti(text)        from public, anon, authenticated;
 revoke all on function outreach_jeton_ver(text[])         from public, anon, authenticated;
@@ -259,16 +276,34 @@ begin
     if sqlerrm like '0092 DOĞRULAMA%' then raise; end if;
   end;
 
-  -- (i) KIRMIZI: hız sınırı — dakikada 120'yi aşan çağrı geçerli jetonla bile reddedilir
+  -- (i) KIRMIZI: hız sınırı — A kaynağından 125 rastgele (kayıtsız) deneme: A sınırlanır,
+  --     B kaynağı sınırlanmaz, A'dan KAYITLI jetonla ret yine alınır (denetçi C4b H7 · şef ölçütü)
+  perform set_config('request.headers', '{"x-forwarded-for":"203.0.113.5, 10.0.0.1"}', true);
   for i in 1..125 loop
-    select * into r from outreach_ret_al(jx, null) limit 1;
+    select * into r from outreach_ret_al(md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text), null) limit 1;
   end loop;
-  select * into r from outreach_ret_al(j2, null) limit 1;
   if r.ok or r.mesaj not like 'Çok fazla%' then
     raise exception '0092 DOĞRULAMA BAŞARISIZ — hız sınırı çalışmadı (%)', r.mesaj;
+  end if;
+  if exists (select 1 from outreach_ret_sayac where kaynak_ozeti like '%203.0.113%') then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — ham IP sayaçta';
+  end if;
+  perform set_config('request.headers', '{"x-forwarded-for":"198.51.100.7"}', true);
+  select * into r from outreach_ret_al(jx, null) limit 1;
+  if r.mesaj like 'Çok fazla%' then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — B kaynağı A yüzünden sınırlandı (tek ortak sayaç)';
+  end if;
+  perform set_config('request.headers', '{"x-forwarded-for":"203.0.113.5"}', true);
+  update outreach_jeton set ret_at = null where jeton_ozeti = _outreach_jeton_ozeti(j2);
+  select * into r from outreach_ret_al(j2, 'c4-dogrulama-h1-g2') limit 1;
+  if not r.ok then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — sel altında GERÇEK RET ENGELLENDİ (%)', r.mesaj;
+  end if;
+  if (select ret_at from outreach_jeton where jeton_ozeti = _outreach_jeton_ozeti(j2)) is null then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — sel altında ret yazılmadı';
   end if;
 
   delete from outreach_jeton where jeton_ozeti in (_outreach_jeton_ozeti(j1), _outreach_jeton_ozeti(j2));
   delete from outreach_ret_sayac;
-  raise notice '0092 ✅ doğrulandı — yalnız verilmiş jetonla ret, rastgele jeton satır 0, jeton özetle tutuluyor, idempotens, hız sınırı, adres yok.';
+  raise notice '0092 ✅ doğrulandı — yalnız verilmiş jetonla ret, rastgele jeton satır 0, jeton özetle tutuluyor, idempotens, hız sınırı (yalnız başarısızlara, kaynak başına; sel altında gerçek ret alınır), ham IP yok, adres yok.';
 end $$;

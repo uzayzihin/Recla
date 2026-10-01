@@ -176,7 +176,7 @@ test('kırmızı: /ret/<jeton> CSP\'si jsDelivr ya da Supabase\'i kapatırsa dur
 test('yeşil: supabase-js yüklenmezse sayfa görünür hata basar (sonsuz "Yükleniyor…" yok)', () => {
   const k = sayfayiKostur('/ret/' + JETON, {});
   assert.match(k, /SAYFA YÜKLENEMEDİ/);
-  assert.match(k, /iletisim/);
+  assert.match(k, /hello@recla\.app/);
 });
 
 // Sahte tarayıcı: kart, düğmeler ve createElement; rpc çağrılan fonksiyonun adına göre cevap verir.
