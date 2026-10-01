@@ -207,6 +207,10 @@
       + (burada === "/yatirimci" ? '<p class="rc-g-bolum">/yatirimci koyu zemini</p><div class="rc-g-kart" role="radiogroup" aria-label="/yatirimci koyu zemini">'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-yz="siyah"><span>Siyah · canlıdaki gibi<small>S15 · varsayılan · zemin #1B1A17, kart #20201F</small></span>' + TIK + '</button>'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-yz="claude"><span>Claude iPhone koyu<small>S3 · S16 · zemin #151515</small></span>' + TIK + '</button></div>' : '')
+      // S16-3 (1 Eki) · kural 7: PPB açık temada vurgu iki hâl; varsayılan türetilmiş ton künyesiyle [TÜRETİLDİ], ikinci hâl beyin.js renkleri
+      + (app ? '' : '<p class="rc-g-bolum">PPB vurgusu (açık tema)</p><div class="rc-g-kart" role="radiogroup" aria-label="PPB vurgusu">'
+      + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-ppv="tur"><span>Koyu yeşil · AA [TÜRETİLDİ]<small>varsayılan · #1F9D45 işaret · #1F7A3A vurgu metni</small></span>' + TIK + '</button>'
+      + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-ppv="beyin"><span>Recla Beyni yeşili · beyin.js<small>#34C759 işaret · #1FA84A vurgu metni · açıkta AA altında</small></span>' + TIK + '</button></div>')
       // S15-1 (1 Eki) · S15 ↔ R4 (kural 6-7): ana sayfa alt kısmı iki hâl; varsayılan R1 birebir (05:49 "en alt kismi protipteki gibi")
       + (burada === "/" ? '<p class="rc-g-bolum">Alt kısım</p><div class="rc-g-kart" role="radiogroup" aria-label="Alt kısım">'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-alt="r1"><span>R1 · prototipteki gibi<small>S15 · varsayılan · Site haritası 6 bağlantı (9684132)</small></span>' + TIK + '</button>'
@@ -216,7 +220,13 @@
     function goster() { var x = P ? P.hal() : h; ol.value = x.olcek; ol.setAttribute("aria-valuetext", AD[x.olcek]); wr.checked = x.wrap === "acik"; p.querySelectorAll("[data-z]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-z") === x.zemin)); }); if (zs) zs.value = x.zemin;
       var bs = kok.getAttribute("data-baslik") || "claude"; p.querySelectorAll("[data-b]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-b") === bs)); });
       var yz = kok.getAttribute("data-yz") === "claude" ? "claude" : "siyah"; p.querySelectorAll("[data-yz]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-yz") === yz)); });
+      var pv = kok.getAttribute("data-ppv") === "beyin" ? "beyin" : "tur"; p.querySelectorAll("[data-ppv]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-ppv") === pv)); });
       var al = kok.getAttribute("data-alt") === "ek" ? "ek" : "r1"; p.querySelectorAll("[data-alt]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-alt") === al)); }); }
+    p.querySelectorAll("[data-ppv]").forEach(function (b) { b.addEventListener("click", function () {
+      var v = b.getAttribute("data-ppv"); if (v === "beyin") kok.setAttribute("data-ppv", "beyin"); else kok.removeAttribute("data-ppv");
+      try { localStorage.setItem("rc-ppv", v); } catch (e) {}
+      var u = new URL(location.href); if (u.searchParams.has("ppv")) { u.searchParams.delete("ppv"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+      goster(); }); });
     p.querySelectorAll("[data-alt]").forEach(function (b) { b.addEventListener("click", function () {
       var v = b.getAttribute("data-alt"); if (v === "ek") kok.setAttribute("data-alt", "ek"); else kok.removeAttribute("data-alt");
       try { localStorage.setItem("rc-alt", v); } catch (e) {}

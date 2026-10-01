@@ -11,6 +11,8 @@
     // ONARIM 1 (29 Eyl) · S1/S16: eski tipte kalan sayfalar (yasal 5 + /ret + /palet) PPB zeminine ve 17 px gövdeye bağlanır (pb2_site.src.css)
     if (/^\/(gizlilik|hakkimizda|iletisim|kosullar|kvkk|ret|palet|isletme-test)$/.test(y)) k.classList.add("pb2-yasal");
     if (y === "/yatirimci") k.setAttribute("data-sayfa", "yatirimci");
+    // S16-3 (1 Eki) · kural 7: PPB vurgusunun ikinci hâli (beyin.js renkleri) ?ppv=beyin · rc-ppv; varsayılan türetilmiş koyu ton [TÜRETİLDİ]
+    try { var q2 = new URLSearchParams(location.search), pv = q2.get("ppv"); if (pv === "beyin" || pv === "tur") localStorage.setItem("rc-ppv", pv); else pv = localStorage.getItem("rc-ppv"); if (pv === "beyin") k.setAttribute("data-ppv", "beyin"); } catch (e) {}
     // S15-1 (1 Eki) · kural 6-7: ana sayfa alt kısmı varsayılan R1 birebir; ikinci hâl ?alt=ek (R4 ek bağlantılı) · seçim rc-alt'ta saklanır
     if (ana) { try { var q1 = new URLSearchParams(location.search), al = q1.get("alt"); if (al === "ek" || al === "r1") localStorage.setItem("rc-alt", al); else al = localStorage.getItem("rc-alt"); if (al === "ek") k.setAttribute("data-alt", "ek"); } catch (e) {} }
     // ONARIM 2 · S15 ↔ S3/S16 (kural 6): /yatirimci koyu zemini varsayılan canlıdaki siyah (#1B1A17); ikinci hâl Claude iPhone koyu (#151515) ?yatirimci=claude

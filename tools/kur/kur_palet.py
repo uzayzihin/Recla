@@ -201,6 +201,9 @@ def anahtar(app):
     js += '}}catch(e){}})();'
     return '<script>' + js + '</script>'
 
+PPV_BEYIN = {'vurgu': '#34C759', 'pp-isaret': '#34C759', 'vurgu-metin': '#1FA84A'}  # S16-3: beyin.js yeşili · koyu yeşili (birebir)
+
+
 def css(app):
     bloklar = []
     for pid in SIRA:
@@ -213,6 +216,11 @@ def css(app):
                 bloklar.append(_onemli(sec + '{' + f'--kirmizi:{a["cta"]};--cta-yazi:{a["ctay"]};--vurgu:{a["v"]};--avatar-ust:{c["ik"]};--kirmizi-metin:{c["ikm"]};--kirmizi-ton:{rgba(c["ink"], ".08")};--ikincil:{c["ik"]};--ikincil-yazi:{c["iky"]};--ikincil-metin:{c["ikm"]}' + '}'))
             else:
                 bloklar.append(f(pid, t, pal[t]))
+            # S16-3 (1 Eki · kural 7 · liste35 S16-3): PPB açık temada vurgunun İKİNCİ hâli beyin.js renkleriyle (#34C759 işaret/vurgu · #1FA84A
+            #   vurgu metni); varsayılan türetilmiş koyu ton [TÜRETİLDİ, yalnız AA]. Kural açık kuraldan hemen sonra, koyu kurallardan ÖNCE basılır:
+            #   eşit özgüllükte koyu kurallar sonra geldiği için koyu tema hiç değişmez. Anahtar: ?ppv=beyin · rc-ppv · şerit Aa › PPB vurgusu.
+            if not app and pid == 'ppb' and t == 'acik':
+                bloklar.append(_onemli(':root[data-pp="ppb"][data-ppv="beyin"]{' + ';'.join(f'--{k}:{v}' for k, v in PPV_BEYIN.items()) + '}'))
     # ONARIM 2 · S5 CLS (/app Lighthouse 3 tekrarın 1'inde 0,2044): gövdenin varsayılan 8 px kenar boşluğu şerit yer tutucusuyla çöküyor,
     #   şerit gövdeyi esnek kutu yapınca 8 px geri açılıyordu (bütün gövde kayıyordu) → /app gövdesi baştan esnek sütun (baş bloğunda, ilk
     #   boyamadan önce; kenar boşluğu çökmez). Kenar boşluğu 8 px kalır: .bb-app bandı bunu -8 px ile karşılıyor.
@@ -234,6 +242,9 @@ def karisim(h, a, arka):  # yarı saydam mürekkebin zemin üstündeki görünen
 GEREKCE = {
     ('ppb', 'acik', 'pil (logo) / zemin'): 'yalnız logo ve pil göz (marka öğesi, WCAG 1.4.11 logo muafiyeti); metin ya da işaret olarak kullanılmaz',
     ('ppb', 'acik', 'iOS anahtarı açık / kart'): 'Claude iPhone birebir (#34C759, kullanıcı S3); durum topuzun konumuyla da okunur, renk tek taşıyıcı değil (WCAG 1.4.1)',
+    # S16-3: ikinci hâl bilerek beyin.js renkleri (kural 7: türetme kullanıcının açık sözünü ezmez, ikisi de anahtarda); AA geçen hâl varsayılan
+    **{('ppb', 'acik', 'PPB vurgu ikinci hâl (beyin.js) · ' + ad): 'S16-3 ikinci hâl: Recla Beyni paletinin kendi rengi birebir (beyin.js); açık zeminde AA altında kaldığı için varsayılan hâl aynı ailenin koyu tonu [TÜRETİLDİ] (#1F9D45 · #1F7A3A, AA geçer); bu hâl yalnız şeritte Aa › PPB vurgusu ya da ?ppv=beyin ile seçilir'
+       for ad in ('işaret / zemin', 'vurgu metni / zemin', 'vurgu metni / kart', 'CTA yazısı / vurgu')},
     # ONARIM 2 (S5 raporu): bandın yeşil ışıkları açık zeminde 2,11 (PB v2 SONUC:63 "grafik kontrastı 2,1"; 28 Eyl'den beri açık, raporda yoktu)
     ('ppb', 'acik', 'Recla Beyni yeşil ışığı (bant, grafik) / zemin'): 'yalnız grafik ışık; aynı bilgi bant durum satırında metin olarak yazılı (son yazım saati, 7 gün kayıt sayısı) ve nokta sayısıyla da okunur (WCAG 1.4.11 metinle taşınan bilgi); marka yeşili değişmedi, koyu temada 8,23',
 }
@@ -292,6 +303,13 @@ def _tuval(pid, t, c):
         ('Recla Beyni tuval · bant soluk yazı (kapı alt yazısı · küme adları · saat) / zemin', soluk_bant, z, 4.5)]]
 
 
+def _ppv(pid, t, c):  # S16-3: PPB açık · ikinci hâl (beyin.js renkleri) AA oranları; düşenler GEREKCE'de (bilerek ikinci hâl, varsayılan AA geçer)
+    if pid != 'ppb' or t != 'acik': return []
+    v, vm = PPV_BEYIN['vurgu'], PPV_BEYIN['vurgu-metin']
+    return [('site', 'PPB vurgu ikinci hâl (beyin.js) · işaret / zemin', v, c['z'], 3.0), ('site', 'PPB vurgu ikinci hâl (beyin.js) · vurgu metni / zemin', vm, c['z'], 4.5),
+            ('site', 'PPB vurgu ikinci hâl (beyin.js) · vurgu metni / kart', vm, c['kart'], 4.5), ('site', 'PPB vurgu ikinci hâl (beyin.js) · CTA yazısı / vurgu', c['ctay'], v, 4.5)]
+
+
 def aa():
     sat = []
     for pid in SIRA:
@@ -311,6 +329,7 @@ def aa():
                 ap = c.get('app', {})
                 ciftler.append(('app', '/app CTA yazısı / CTA · rakamlı rozet', ap.get('ctay', c['ctay']), ap.get('cta', c['cta']), 4.5))
             ciftler += _tuval(pid, t, c)
+            ciftler += _ppv(pid, t, c)
             for yuzey, ad, on, arka, esik in ciftler:
                 k = kontrast(on, arka); g = k >= esik
                 sat.append(dict(palet=pid, tema=t, yuzey=yuzey, cift=ad, on=on, arka=arka, oran=k, esik=esik, gecti=g,
