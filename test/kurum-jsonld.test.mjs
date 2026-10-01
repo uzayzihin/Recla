@@ -21,7 +21,7 @@ import path from 'node:path';
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KURUM = 'https://recla.app/#kurum';
 const MARKA = 'https://recla.app/#marka';
-const PCS_LOGO = 'https://pcssoft.org/logo.png';
+const PCS_LOGO = 'https://recla.app/public/pcs-yazilim-logo-150.jpg';
 const SAYFALAR = ['index.html', 'yatirimci.html', 'robots.html', 'hakkimizda.html', 'iletisim.html', 'kosullar.html',
   'gizlilik.html', 'kvkk.html', 'randevu.html', 'vaka/danismanlik-gorunurluk/index.html', 'robots/kadro/index.html', 'robots/hareket/index.html',
   ...['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'].map((a) => `robots/${a}/log/index.html`)];
@@ -70,7 +70,7 @@ export function sorunlar(ad, html, gorunen = {}) {
   if (o.legalName !== 'PCS Yazılım Organizasyon Limited Şirketi') s.push(`${ad}: legalName "${o.legalName}"`);
   for (const k of ['taxID', 'address', 'foundingDate', 'founder']) if (!o[k]) s.push(`${ad}: #kurum ${k} yok`);
   // C6 (1 Eki): ders nbjnnQSi 02-ALTYAZI-ASR-SES.txt:11 "organization schema with name, URL, and logo" → logo şart; ama yalnız
-  // şirketin kendi logosu (pcssoft.org'un JSON-LD'sindeki adres). Recla işareti şirkete yazılırsa yine kırmızı.
+  // şirketin kendi logosu (Instagram @pcssoft profil fotoğrafı, 150×150, recla.app/public'te; kur_ortak.KURUM_LOGO). Recla işareti şirkete yazılırsa yine kırmızı.
   if (!o.logo) s.push(`${ad}: #kurum logo yok (şirketin kendi logosu ${PCS_LOGO} olmalı)`);
   else if (o.logo !== PCS_LOGO) s.push(`${ad}: logo şirkete yazılmış ama şirketin değil ("${o.logo}"; Recla işareti marka düğümünde durur)`);
   const b = o.brand;
@@ -150,7 +150,7 @@ test('kırmızı: eski birleşik düğüm ("name": "Recla", markasız, logolu, i
 
 test('kırmızı: #kurum logosuz durur (C6 · nbjnnQSi :11 "name, URL, and logo")', () => {
   const ld = temiz(); delete kurumu(ld).logo;
-  assert.deepEqual(sorunlar('logosuz', sar(ld), GORUNEN), ['logosuz: #kurum logo yok (şirketin kendi logosu https://pcssoft.org/logo.png olmalı)']);
+  assert.deepEqual(sorunlar('logosuz', sar(ld), GORUNEN), ['logosuz: #kurum logo yok (şirketin kendi logosu https://recla.app/public/pcs-yazilim-logo-150.jpg olmalı)']);
 });
 
 test('kırmızı: görünür kaynağı olmayan knowsAbout ("Pazarlama teşhisi ve dijital pazarlama kurulumu") durur', () => {

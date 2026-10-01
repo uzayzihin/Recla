@@ -172,7 +172,7 @@ def site_html(kok):
 # C6 (1 Eki 2026, GEO/SEO robotu): üçgen kuralı RECLA'NIN işareti içindir. Şirket düğümü (#kurum = PCS Yazılım) şirketin KENDİ
 # logosunu taşır (kur_ortak.KURUM_LOGO; ders nbjnnQSi 02-ALTYAZI-ASR-SES.txt:11 "organization schema with name, URL, and logo").
 # Muafiyet yalnız: adres PCS logosu VE hemen önündeki düğüm #kurum (araya #marka girmez). Başka her logo yine üçgen olmalı.
-PCS_LOGO = "https://pcssoft.org/logo.png"
+PCS_LOGO = "https://recla.app/public/pcs-yazilim-logo-150.jpg"
 def sirket_logosu(s, konum, lg):
     if lg != PCS_LOGO:
         return False
@@ -311,7 +311,7 @@ def sina():
     ornek("JSON-LD logo robot PNG", lambda k: yaz(k, "index.html",
           open(os.path.join(k, "index.html"), encoding="utf-8").read().replace('"logo":"https://recla.app/icon.svg"', '"logo":"https://recla.app/icon-robot.png"', 1)))
     ornek("PCS logosu marka düğümünde (C6 muafiyeti yalnız #kurum)", lambda k: yaz(k, "index.html",
-          open(os.path.join(k, "index.html"), encoding="utf-8").read().replace('"@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg"', '"@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://pcssoft.org/logo.png"', 1)))
+          open(os.path.join(k, "index.html"), encoding="utf-8").read().replace('"@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg"', '"@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/public/pcs-yazilim-logo-150.jpg"', 1)))
     ornek("head'e og-recla robot kartı", lambda k: yaz(k, "hakkimizda.html",
           open(os.path.join(k, "hakkimizda.html"), encoding="utf-8").read().replace("</head>", '<meta property="og:image" content="https://recla.app/public/og-recla.png"></head>', 1)))
     ornek("temiz kopya", lambda k: None, "GEÇER")

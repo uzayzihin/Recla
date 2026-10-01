@@ -152,7 +152,7 @@ test('sayfalar: sekme/ana ekran simgesi üçgen, JSON-LD logo icon.svg, head\'de
     // C6 (1 Eki): şirket düğümü (#kurum) şirketin kendi logosunu taşır; muafiyet yalnız orada (kur_logo.sirket_logosu ile aynı kural).
     for (const m of s.matchAll(/"logo"\s*:\s*"([^"]*)"/g)) {
       const lg = m[1], on = s.slice(Math.max(0, m.index - 200), m.index);
-      const sirket = lg === 'https://pcssoft.org/logo.png' && /"@id"\s*:\s*"https:\/\/recla\.app\/#kurum"/.test(on) && !on.includes('#marka');
+      const sirket = lg === 'https://recla.app/public/pcs-yazilim-logo-150.jpg' && /"@id"\s*:\s*"https:\/\/recla\.app\/#kurum"/.test(on) && !on.includes('#marka');
       if (lg.startsWith('http') && lg !== 'https://recla.app/icon.svg' && !sirket) hata.push(r + ' logo ' + lg);
     }
     if (ROBOT_IZI.test(head)) hata.push(r + ' head robot izi');
