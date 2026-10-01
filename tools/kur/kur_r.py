@@ -616,6 +616,14 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
          "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı çıkarılmış <a href=\"/vaka/danismanlik-gorunurluk\">vakası</a> yayında. Recla’nın kendi ölçümü de açık: <a href=\"/vaka/recla-geo\">Recla önce Recla için</a>.",
          "It measures whether the business is mentioned in AI search, checks the site's readiness against written thresholds, and produces a diagnosis and a plan. It does not write to the site; the first diagnosis is published as an <a href=\"/vaka/danismanlik-gorunurluk\">anonymised case</a>. Recla’s own measurement is public too: <a href=\"/vaka/recla-geo\">Recla first, for Recla</a>.",
          "kurulum/skills/geo", ("biCkn4qo", "tgbi10vb", "nbjnnQSi", "hdeDjMxG")) +
+  # 17. kurulu satır: `kurulum/skills/canli-sistem` (C5, 1 Eki 18:42; şef kararı 1 Eki 20:4x, KAYITLI_SKILL 16 → 17). Cümleler C5'in
+  # ölçülmüş sonucundan (Bilinc/orkestra/plan-anlik/20261001-C5-CANLI-SISTEM-SONUC.md: elle 1 örnek koşu, Verifier 35/35, gönderim 0,
+  # takvimde değil; denetçi C5 GEÇTİ 28/28). Sahte canlılık yok: "takvimde değil" yazılır. Ders izi z6R1RS6r vtt :57-105 ·
+  # Buqhb2Ij ASR :98 "We are not handling payments online at this point." (ödeme havaleyle) · Wxi5vXCh ASR :26-27.
+  sistem("Canlı sistem kurulumu", "Live system setup",
+         "Aday iş ortağı olunca sıradaki adımlar tek zincirde hazırlanır: kayıt kartı, teklif bağlantısı, havaleyle ödeme ve gelir defteri, takvim taslağı, hoş geldin e-postası taslağı. Sen onaylamadan hiçbir şey gönderilmez. Bir örnek kayıtla elle bir kez koştu ve ayrı denetçi 35 ölçünün hepsini geçti; henüz takvimde değil.",
+         "When a prospect becomes a partner, the next steps are prepared in one chain: a record card, an offer link, bank-transfer payment and an income ledger, a calendar draft, a welcome email draft. Nothing is sent without your approval. It ran once by hand with a sample record, and a separate auditor passed all 35 checks; it is not on a schedule yet.",
+         "kurulum/skills/canli-sistem", ("z6R1RS6r", "Buqhb2Ij", "Wxi5vXCh")) +
   sistem("Yapay zekâya kaynak olmak", "Becoming a source for AI",
          "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.",
          "Being discoverable and being answer-ready are different jobs; the third is an AI naming the business in its answer. The robot cannot do the third one yet.",
