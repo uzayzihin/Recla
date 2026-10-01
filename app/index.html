@@ -1812,8 +1812,8 @@ const haritaAdres = m => `https://www.google.com/maps/search/?api=1&query=${enco
 function LeadEylem({m, msj}) {
   const ui = useUI(), q = useQueryClient();
   const ad = String(m.ad || "").replace(/"/g, "'"), l = msj || [];
-  const ilk = () => { haptik(6); ui.yeniSohbet(`"${ad}" lead'ine ilk açılış mesajını hazırla, onay kuyruğuna bırak.`); };
-  const oner = () => { haptik(6); ui.yeniSohbet(`"${ad}" lead'inin son cevabına Recla bir yanıt taslığı çıkarsın, onaya bıraksın.`); };
+  const ilk = () => { haptik(6); ui.yeniSohbetEv(`"${ad}" lead'ine ilk açılış mesajını hazırla, onay kuyruğuna bırak.`); };
+  const oner = () => { haptik(6); ui.yeniSohbetEv(`"${ad}" lead'inin son cevabına Recla bir yanıt taslığı çıkarsın, onaya bıraksın.`); };
   const sil = () => {
     const n = m.ad || "bu lead";
     if (!window.confirm(`"${n}" silinsin mi? Mesajlaşma geçmişi de kalkar, geri alınamaz.`)) return;
@@ -1891,7 +1891,7 @@ function LeadThread({m, dur, kaydet, msj}) {
   const ui = useUI(); let gun = "";
   const ad = String(m.ad || "lead").replace(/"/g, "'");
   const kopya = async x => { try { await navigator.clipboard.writeText(String(x.metin || "").trim()); ui.bildir("Mesaj panoya kopyalandı", {yesil: true}); } catch (e) { ui.bildir("Kopyalanamadı"); } };
-  const yanitla = x => { haptik(6); ui.yeniSohbet(`"${ad}" (id ${m.id}) lead'inin şu inbound mesajına yanıt taslığı çıkar: "${String(x.metin || "").slice(0, 280)}". Bu cevaba uygun, satışa götüren, açık soru ile biten kısa bir mail/mesaj. Onay kuyruğuna bırak.`); };
+  const yanitla = x => { haptik(6); ui.yeniSohbetEv(`"${ad}" (id ${m.id}) lead'inin şu inbound mesajına yanıt taslığı çıkar: "${String(x.metin || "").slice(0, 280)}". Bu cevaba uygun, satışa götüren, açık soru ile biten kısa bir mail/mesaj. Onay kuyruğuna bırak.`); };
   const kapanis = x => { kaydet({kapanis: x.id}); ui.bildir("Bu mesaj kapanış olarak işaretlendi", {yesil: true}); };
   if (!msj.length) return h`<div className="bos" style=${{padding: "14px 16px"}}><b>Henüz mesajlaşma yok</b><span>${m.eposta ? "Aşağıdan direkt yaz, ya da 'Recla ilk mesajı atsın' tuşu ile onay kuyruğu üzerinden hazırlat." : "Lead'in email/telefonu yok. Manuel iletişim için bilgiyi gir veya 'Recla ilk mesajı atsın'."}</span></div>`;
   return h`<div className="ld-thread">${msj.map(x => { const g = gunYaz(x.zaman), bas = g !== gun ? h`<div className="ld-gun">${g}</div>` : null; gun = g; const kap = !!m.kapanis && x.id === m.kapanis;
@@ -1922,7 +1922,7 @@ function MusteriNot({m}) {
   const ui = useUI(); const [not, setNot] = useState(m.not || "Bu müşteri için henüz not yok. Sohbette sorarsan yazarım."); const [yz, setYz] = useState(false), [dus, setDus] = useState(false);
   const yeni = async mod => { haptik(6); setYz(true); await bekle(750); setNot(t => DONUSUM[mod](t)); setYz(false); };
   const ad = String(m.ad || "lead").replace(/"/g, "'");
-  const aktar = () => { const t = String(not || "").trim(); if (!t) return; haptik(6); ui.yeniSohbet(`"${ad}" (id ${m.id}) için Recla tavsiyesi: "${t}". Bu tavsiyeyi uygula: gerekli tool çağrısını yap (mesaj draft, lead update, vs). Kullanıcıya sonucu bildir.`); };
+  const aktar = () => { const t = String(not || "").trim(); if (!t) return; haptik(6); ui.yeniSohbetEv(`"${ad}" (id ${m.id}) için Recla tavsiyesi: "${t}". Bu tavsiyeyi uygula: gerekli tool çağrısını yap (mesaj draft, lead update, vs). Kullanıcıya sonucu bildir.`); };
   const yenile = async () => { if (dus) return; haptik(4); setDus(true); await bekle(700); setNot(m.not || not); setDus(false); };
   return h`<section className="rc-not" aria-live="polite">
     <div className="rc-not-bas"><img src=${ui.robot} alt=""/><b>Recla notu</b>${yz && h`<span className="zaman">Yazıyor…</span>`}</div>
@@ -2483,7 +2483,7 @@ function MusteriCanli({m, dur, setDur, setSatis, kaydet}) {
     <div className="grup"><div className="grup-bas"><span>Durum</span></div>
       <div className="durum-cipler" role="radiogroup" aria-label="Durum">${LEAD_DURUM.map(([k, a]) => h`<button key=${k} role="radio" aria-checked=${dur === k} className=${"durum-cip" + (dur === k ? " secik" : "")} onClick=${() => durumSec(k)}>${a}</button>`)}</div></div>
     <div className="grup"><div className="grup-bas"><span>Recla'ya sor (bu lead için)</span></div>
-      <div className="durum-cipler">${SOR.map(([k, a, sicak]) => h`<button key=${k} className=${"sor-cip" + (sicak ? " one" : "")} onClick=${() => { haptik(6); ui.yeniSohbet(SOR_ISTEM[k](leadBaglam(m), dur)); }}>${a}</button>`)}</div></div>
+      <div className="durum-cipler">${SOR.map(([k, a, sicak]) => h`<button key=${k} className=${"sor-cip" + (sicak ? " one" : "")} onClick=${() => { haptik(6); ui.yeniSohbetEv(SOR_ISTEM[k](leadBaglam(m), dur)); }}>${a}</button>`)}</div></div>
     <div className="grup"><div className="grup-bas"><span>Mesajlaşma</span><span>${msj.length}</span></div>
       <${LeadThread} m=${m} dur=${dur} kaydet=${kaydet} msj=${msj}/>
       <button className="dg sade tam" style=${{marginTop: 8}} onClick=${() => ui.push({tur: "konusma", id: m.sohbet})}><${Ik} ad="mesaj"/>Mesajlaşmayı aç</button>
@@ -3323,7 +3323,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
   // satış bilgisi kapısı (canlı :16489-16499): form açıldıysa true döner; devam, kayıttan sonra çağrılır
   const dnaKapi = (metin, devam) => { const is = VERI[aktifIs]; if (!yazmaNiyeti(metin) || !satisDnaBos(is)) { devam(); return false; }
     tabakaAc(h`<${SatisDnaTabaka} key=${"dna" + Date.now()} is=${is} devam=${devam}/>`, DNA_BASLIK); return true; };
-  const yeniSohbet = t => { if (t && IS.mesgul) { kuyrugaAt(t); IPU.ezen = "Recla'ya yaz..."; const sid = IS.aktif && IS.aktif.sohbet; setSekme("sohbet");
+  const yeniSohbet = (t, anaEkran) => { if (t && IS.mesgul) { kuyrugaAt(t); if (anaEkran) IPU.ezen = "Recla'ya yaz..."; const sid = IS.aktif && IS.aktif.sohbet; setSekme("sohbet");
       setYigin(y => ({...y, sohbet: sid && !y.sohbet.some(x => x.id === sid) ? [...y.sohbet, {tur: "konusma", id: sid, ilk: null, anahtar: Date.now() + Math.random()}] : y.sohbet})); isYay(); return; }
     if (t) dnaKapi(t, () => yeniSohbet0(t)); else yeniSohbet0(t); };
   const yeniSohbet0 = t => {
@@ -3398,7 +3398,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
     musteriListe: () => { setYigin(y => ({...y, musteri: []})); setSekme("musteri"); },
     kayit: () => JSON.parse(JSON.stringify({musteri: (db.musteri || []).map(m => ({...m, pdurum: m.durum || ilkDurum(m)})), onay: db.onay || [], is: {satisBilgi: VERI[aktifIs].satisBilgi || null, sistemler: VERI[aktifIs].sistemler || [], sistem, gunHedef: db.gun.hedef}})), tabakaAc, tabakaKapat, bildir, kutla, ayar, ayarDegis, robot,
     cekmeceAc: () => setCekmece(true), cekmeceKapat: () => setCekmece(false), acSayfa, robotAc, robotSec, aktifRobot, sistem, sistemSec,
-    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, dnaKapi,
+    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, yeniSohbetEv: t => yeniSohbet(t, true), dnaKapi,
     akis, palet, paletDegis, is: VERI[aktifIs], isler, aktifIs, kisi: A.kisi, isSec, isSeciciAc, paraAc, akisAc, karsilamaAc, yolSec,
     cikis: () => { setYigin({sohbet: [], onay: [], cevap: [], musteri: [], daha: []}); setSekme("sohbet"); setGiris(true); }};
 

@@ -587,9 +587,15 @@ def esit7_yamala(y, P):
     # tur 5 · doğrulayıcı A: "Recla'ya sor" · "Recla ilk mesajı atsın" · "Cevap önersin" · ↩ Yanıtla · tavsiye aktar (hepsi ui.yeniSohbet) canlıda kartı kapatıp
     #   ana ekrana döner ve kutudan gönderir (:7280-7293 → send :16465-16473): meşgulse kuyruğa, satış bilgisi kapısından ÖNCE. P: meşgulse kuyruğa + çalışan sohbete dön.
     y.r('  const yeniSohbet = t => { if (t) dnaKapi(t, () => yeniSohbet0(t)); else yeniSohbet0(t); };',
-        '  const yeniSohbet = t => { if (t && IS.mesgul) { kuyrugaAt(t); IPU.ezen = "Recla\'ya yaz..."; const sid = IS.aktif && IS.aktif.sohbet; setSekme("sohbet");\n'
+        '  const yeniSohbet = (t, anaEkran) => { if (t && IS.mesgul) { kuyrugaAt(t); if (anaEkran) IPU.ezen = "Recla\'ya yaz..."; const sid = IS.aktif && IS.aktif.sohbet; setSekme("sohbet");\n'
         '      setYigin(y => ({...y, sohbet: sid && !y.sohbet.some(x => x.id === sid) ? [...y.sohbet, {tur: "konusma", id: sid, ilk: null, anahtar: Date.now() + Math.random()}] : y.sohbet})); isYay(); return; }\n'
         '    if (t) dnaKapi(t, () => yeniSohbet0(t)); else yeniSohbet0(t); };')
+    # tur 5 · doğrulayıcı A 3. tur: "Recla'ya yaz..." yalnız canlıda ana ekrana dönen yollarda (showScreen home → :3911): data-quick :7286 · recla-reply :7303 ·
+    #   recla-first :7362 · ↩ Yanıtla :8510 · tavsiye aktar :7213. Robot kartı adımı (:5548), başlangıç adımı, arama, Yardım ana ekrana dönmez → ipucu "Recla çalışıyor…".
+    y.r('    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, dnaKapi,', '    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, yeniSohbetEv: t => yeniSohbet(t, true), dnaKapi,')
+    for a in ('const ilk = () => { haptik(6); ui.yeniSohbet(', 'const oner = () => { haptik(6); ui.yeniSohbet(', 'const yanitla = x => { haptik(6); ui.yeniSohbet(',
+              'if (!t) return; haptik(6); ui.yeniSohbet(', 'onClick=${() => { haptik(6); ui.yeniSohbet(SOR_ISTEM[k]'):
+        y.r(a, a.replace('ui.yeniSohbet(', 'ui.yeniSohbetEv('))
     # ana ekran yazma kutusu (canlıda aynı yazma kutusu)
     y.r('  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n',
         '  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n  const isD = useIs(); const yk = useYazimEk(yazi, setYazi, ta); const ipucu = useIpucu(yazi);\n')

@@ -929,6 +929,18 @@ const cCikDon = async s => { const gor = await s.p.evaluate(() => { const e = do
 const pCikDon = async s => { await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .nav .geri'), 900); await tikla(s.p, s.p.locator('.sekme-kok:not([hidden]) button.satir', { hasText: 'Aday bul' }), 1400); };
 A('E5.geri', 'E5', 'çalışırken sohbetten çık, dön (canlı: Müşteriler kartı aç-kapat · P: Geri → Aktif İşler) → akış ve ilerleme paneli yerinde', { ch: c5(3000), ph: p5(3000), ce: cCikDon, pe: pCikDon }, ['ekran', 'ek'], { ek: 'geriAkis', ...E5O });
 A('E5.geri.bitti', 'E5', 'çalışırken çık, dön, iş bitsin → sonuç akışta', { ch: c5(3000), ph: p5(3000), ce: async s => { await cCikDon(s); await s.p.waitForTimeout(14000); }, pe: async s => { await pCikDon(s); await s.p.waitForTimeout(14000); } }, ['ekran', 'ek'], { ek: 'geri', ...E5O });
+// tur 5 · doğrulayıcı B 2. tur (+ A 2. tur ikincil): robot ÇALIŞIRKEN "Yeni sohbet". Canlı (:2613 · dinleyici :17696-17702) akışı siler, oturumu sıfırlar, ana ekrana
+//   döner; süren isteğe ve kuyruğa dokunmaz → panel ve İptal kaybolur, gönder düğmesi kapalı kalır, eski işin cevabı yeni sohbete akar. P'de yeni iş yeni sohbet açar;
+//   süren iş kendi sohbetinde, paneli ve İptal'i orada kalır. Canlı kusuru, kopyalanmadı (gerekçe yalnız bu desende geçer).
+const cYeni = async s => { const gor = await s.p.evaluate(() => { const e = document.querySelector('#dz-side-new'); const r = e.getBoundingClientRect(); if (r.width < 1 || r.left < 0 || r.right > innerWidth) return false; const u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!u && (u === e || e.contains(u)); });
+  if (!gor) await tikla(s.p, s.p.locator('[aria-label="Menü"]:visible'), 700); await tikla(s.p, s.p.locator('#dz-side-new'), 1500); await s.p.waitForTimeout(13000); };
+const pYeni = async s => { await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .nav .geri'), 900); await tikla(s.p, s.p.locator('[aria-label="Yeni iş"]:visible'), 1500); await s.p.waitForTimeout(13000); };
+A('E5.mesgul.yeni', 'E5', 'çalışırken Yeni sohbet (canlı yan menü · P Yeni iş) → iş bitince yeni sohbette ne var', { ch: c5(1500), ph: p5(1500), ce: cYeni, pe: pYeni }, ['ekran', 'ek'], { ek: 'geri', ...E5O });
+// tur 5 · doğrulayıcı A 3. tur: robot kartı adımı iş sürerken (canlı :5532-5550 → rcRobotaGonder :5548 → kuyruk); ana ekrana dönmez, ipucu "Recla çalışıyor…" kalır
+A('E5.mesgul.adim', 'E5', 'çalışırken robot kartı › Strategic Marketing › Metin yaz → kuyruğa, ipucu çalışıyor', {
+  ch: c5(1500, async s => { await s.p.evaluate(() => rcRobotAc('marketing')); await s.p.waitForTimeout(1200); }), ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-rc-adim]', { hasText: 'Metin yaz' }), 1800),
+  ph: p5(1500, async s => { await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .nav .geri'), 900); await s.p.goto(UP + '/app#a-robotlar'); await s.p.waitForTimeout(600); await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) button.satir', { hasText: 'Strategic Marketing' }), 1200); }),
+  pe: s => tikla(s.p, s.p.locator('.tabaka.acik button', { hasText: 'Metin yaz' }), 1800) }, ['form', 'ek'], { ek: 'mesgul', ...E5O });
 // ↑ ↓ geçmiş: gönderilen mesaj (kuyruğa giden değil) boş kutuda ↑ ile geri gelir; ↓ taslağa döner
 const gC = keys => async s => { await acCanli(s); await cGonder(s, 'Merhaba'); await s.p.waitForTimeout(2500); await yazC(keys)(s); };
 const gP = keys => async s => { await acP(s, 'a'); await s.p.fill('.ana-yazim textarea', 'Merhaba'); await s.p.press('.ana-yazim textarea', 'Enter'); await s.p.waitForTimeout(3500); await yazP(keys, pKutu)(s); };
@@ -976,6 +988,8 @@ const GEREKCE = {
 };
 for (const k of ['research', 'angle', 'risk', 'reply', 'followup', 'close', 'postmortem', 'mail']) GEREKCE[`E4.sor.${k}:ekran`] = GEREKCE['E4.sor.email:ekran'];
 GEREKCE['E4.kalici.sor:ekran'] = GEREKCE['E4.sor.email:ekran'];
+GEREKCE['E5.mesgul.yeni:ekran'] = (w, c, p) => c === 'ana ekran' && p === 'sohbet' ? 'Aynı yol (E5.mesgul.yeni:ek): canlıda Yeni sohbet ana ekrana döner, akışta kullanıcı balonu kalmaz (imza "ana ekran"); P\'de Yeni iş robotun karşılama cümlesiyle yeni bir sohbet açar (imza "sohbet"). Canlıda P\'nin bu ekranının karşılığı karşılama ekranı.' : null;
+GEREKCE['E5.mesgul.yeni:ek'] = (w, c, p) => { try { const C = JSON.parse(c), P = JSON.parse(p); return /^Haritada ve yorumlarda/.test(C.son) && /yeni bir sohbet/.test(P.son) ? 'Canlı kusuru (kopyalanmadı): canlıda "Yeni sohbet" (:17696-17702) iş sürerken akışı siler ama isteğe dokunmaz; panel ve İptal kaybolur, eski işin cevabı yeni sohbete akar, ana ekran yüklenince ipucu "Recla\'ya yaz..." (:3911). P\'de yeni iş yeni sohbet açar (karşılama cümlesi), süren işin cevabı ve paneli kendi sohbetinde kalır (E5.geri ile o sohbete dönülür). Yan menü kabuk (G_KABUK).' : null; } catch (e) { return null; } };
 GEREKCE['E5.mesgul.sor.arastir:ekran'] = GEREKCE['E5.mesgul.sor:ekran']; GEREKCE['E5.mesgul.ilkmesaj:ekran'] = (w, c, p) => /^boş/.test(c) && p === 'sohbet' ? 'Canlı kusuru (E4.sor.email ile aynı aile): "Recla ilk mesajı atsın" da kartı kaldırır, body.rc-page-active kalır, akış gizli; mesaj kuyruğa girer (ek alanı iki tarafta aynı). P çalışan sohbete döner.' : null;
 GEREKCE['E1.durum.Test:ekran'] = GEREKCE['E1.durum.Mail:ekran'];
 // ── deneme 3 ──
