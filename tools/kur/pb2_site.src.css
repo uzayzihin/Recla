@@ -201,6 +201,9 @@ A .teshis small{display:block;margin-top:12px;font-size:14px;color:var(--soluk)}
    Renkler palet jetonundan (PPB/P0); P0'da R1 ile piksel karşılaştırması /karsilastirma notunda. Genişlik de R1'deki gibi okuma sütunu (720). */
 A footer.alt-bilgi{margin-inline:0!important;width:auto!important}
 @media (min-width:1100px){A footer.alt-bilgi{margin-inline:-20px!important}}
+/* S15-1 (1 Eki) · S15 05:49 "en alt kismi protipteki gibi" ↔ R4 07:17 gezinme (kural 6-7): Site haritası satırındaki R4 ek bağlantıları
+   (Giriş · GEO robotu · Vakalar · Cevaplar) varsayılanda gizli → alt kısım R1 (9684132) birebir; ikinci hâl ?alt=ek (data-alt="ek"), şerit Aa › Alt kısım. */
+html:not([data-alt="ek"]) footer .r4-ek{display:none}
 
 /* ── ONARIM 1 (29 Eyl) · ortak katman her sayfada ──
    S6+S12 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): çubuk sayfa sütunundan bağımsız, ekran boyu 1160 px'e kadar

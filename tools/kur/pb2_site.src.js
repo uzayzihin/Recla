@@ -11,6 +11,8 @@
     // ONARIM 1 (29 Eyl) · S1/S16: eski tipte kalan sayfalar (yasal 5 + /ret + /palet) PPB zeminine ve 17 px gövdeye bağlanır (pb2_site.src.css)
     if (/^\/(gizlilik|hakkimizda|iletisim|kosullar|kvkk|ret|palet|isletme-test)$/.test(y)) k.classList.add("pb2-yasal");
     if (y === "/yatirimci") k.setAttribute("data-sayfa", "yatirimci");
+    // S15-1 (1 Eki) · kural 6-7: ana sayfa alt kısmı varsayılan R1 birebir; ikinci hâl ?alt=ek (R4 ek bağlantılı) · seçim rc-alt'ta saklanır
+    if (ana) { try { var q1 = new URLSearchParams(location.search), al = q1.get("alt"); if (al === "ek" || al === "r1") localStorage.setItem("rc-alt", al); else al = localStorage.getItem("rc-alt"); if (al === "ek") k.setAttribute("data-alt", "ek"); } catch (e) {} }
     // ONARIM 2 · S15 ↔ S3/S16 (kural 6): /yatirimci koyu zemini varsayılan canlıdaki siyah (#1B1A17); ikinci hâl Claude iPhone koyu (#151515) ?yatirimci=claude
     if (y === "/yatirimci") { try { var q0 = new URLSearchParams(location.search), yz = q0.get("yatirimci"); if (yz === "claude" || yz === "siyah") localStorage.setItem("rc-yz", yz); else yz = localStorage.getItem("rc-yz"); if (yz === "claude") k.setAttribute("data-yz", "claude"); } catch (e) {} }
     // ONARIM 2 · K59a: /randevu'nun eski logo bağlantısı ortak çubukla ikinci logo olmasın (ilk boyamadan önce, kayma 0)
@@ -234,7 +236,9 @@
             a.style.marginTop = (parseFloat(cs.marginTop) || 0) - e3 + "px"; a.style.marginBottom = (parseFloat(cs.marginBottom) || 0) - e3 + "px"; }
         }
         // ONARIM 2 · S15/S3: dar bağlantı 44 px genişler ama eşit eksi kenar boşluğuyla (dizilim R1/canlıdaki gibi; "site" · "Vaka" aralıkları açılmaz)
-        if (w < 44) { var e4 = Math.ceil((44 - w) / 2); a.style.minWidth = "44px"; a.style.marginLeft = (parseFloat(cs.marginLeft) || 0) - e4 + "px"; a.style.marginRight = (parseFloat(cs.marginRight) || 0) - e4 + "px"; }
+        // S15-1 (1 Eki): kenar boşluğu ve genişlik Chromium düzen biriminin (1/64 px) katı, birbirini tam götürür: eski Math.ceil satırı 1,78 px kısaltıyor,
+        //   ortalı alt kısım satırları R1'e göre ±1 px kayıyordu (tek_alt_olc); genişlik yine ≥ 44 px
+        if (w < 44) { var e4 = Math.ceil((44 - w) * 32) / 64; a.style.minWidth = (w + 2 * e4) + "px"; a.style.marginLeft = (parseFloat(cs.marginLeft) || 0) - e4 + "px"; a.style.marginRight = (parseFloat(cs.marginRight) || 0) - e4 + "px"; }
       });
     }
     var ADLAR = __ADLAR__;

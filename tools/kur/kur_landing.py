@@ -645,8 +645,10 @@ def landing(takvim=""):
           ("/", "Ana sayfa", "Home"), ("/#misyon", "Misyon", "Mission"), ("/robots", "Robotlar", "Robots"),
           ("/vaka/danismanlik-gorunurluk", "Vaka", "Case"), ("/hakkimizda", "Hakkımızda", "About"), ("/iletisim", "İletişim", "Contact")))
       # R4: ortak site haritasında olup burada olmayan yollar (SITE_HARITA), statik iki dilli: mevcut anahtar numarası kaymaz
-      + "".join(' · <a href="%s">%s</a>' % (y, _iki(tr, en)) for y, tr, en, g in SITE_HARITA
-                if y not in ("/", "/robots", "/hakkimizda", "/iletisim", "/yatirimci", "/kosullar", "/gizlilik", "/kvkk", "/robots/hareket")) + '</div>'
+      # S15-1 (1 Eki) · S15 05:49 "en alt kismi protipteki gibi" ↔ R4 07:17 gezinme (kural 6-7): ek bağlantılar span.r4-ek içinde; varsayılan
+      #   R1 birebir (gizli, html:not([data-alt=ek])), ikinci hâl ?alt=ek / şerit Aa › Alt kısım (kur_alt_r1.py · pb2_site.src.*)
+      + '<span class="r4-ek">' + "".join(' · <a href="%s">%s</a>' % (y, _iki(tr, en)) for y, tr, en, g in SITE_HARITA
+                if y not in ("/", "/robots", "/hakkimizda", "/iletisim", "/yatirimci", "/kosullar", "/gizlilik", "/kvkk", "/robots/hareket")) + '</span></div>'
       '<div class="grup"><b>' + S("Yasal", "Legal") + '</b>'
       + ' · '.join('<a href="%s">%s</a>' % (h, S(tr, en)) for h, tr, en in (
           ("/kosullar", "Koşullar ve iade", "Terms and refunds"), ("/gizlilik", "Gizlilik", "Privacy"), ("/kvkk", "KVKK", "KVKK"))) + '</div>'
