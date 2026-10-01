@@ -173,6 +173,43 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
         (gonderen ? '<br>Gönderen: <b>' + E(gonderen) + '</b>' : '') + '</div>');
   }
 
+  // C4 outreach bağlantısı: /ret?t=<jeton>&i=<ileti kimliği> (migration 0092).
+  // Bu alıcılar veritabanında adresle kayıtlı DEĞİL (kişi verisi en az): jeton yalnız
+  // outreach_ret'te aranır, adres gösterilmez. i yoksa ya da biçimi bozuksa eski yol (0056).
+  var ileti = new URLSearchParams(location.search).get('i') || '';
+  var ILETI_RE = /^[a-z0-9][a-z0-9-]{0,95}$/;
+  if (ILETI_RE.test(ileti)) {
+    var GONDEREN_C4 = 'PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (Recla)';
+    sb.rpc('outreach_ret_sorgu', { p_jetonlar: [jeton] }).then(function(r){
+      if (r.error) { yuklenemedi(); return; }
+      if (r.data && r.data.length) { bitti('Bu adres zaten listede değil.', GONDEREN_C4); return; }
+      ciz('<h1>İleti almayı bırakmak istiyor musun?</h1>' +
+          '<p>Bu iletiyi aldığın e-posta adresine ticari ileti gönderimi durdurulacak.</p>' +
+          '<button id="btn" type="button">Evet, listeden çıkar</button>' +
+          '<button class="geri" id="vaz" type="button">Vazgeç, iletileri almaya devam et</button>' +
+          dipnot(GONDEREN_C4));
+      document.getElementById('vaz').onclick = function(){
+        ciz('<h1>Bir şey değişmedi.</h1><p>Bu sekmeyi kapatabilirsin.</p>' + dipnot(GONDEREN_C4));
+      };
+      document.getElementById('btn').onclick = function(){
+        var b = this; b.disabled = true; b.textContent = 'Kaydediliyor…';
+        function kaydedilemedi(mesaj){
+          b.disabled = false; b.textContent = 'Evet, listeden çıkar';
+          var p = document.createElement('p');
+          p.style.cssText = 'color:var(--stop);font-size:13.5px;margin-top:10px';
+          p.textContent = mesaj || 'Kaydedilemedi, tekrar dene.';
+          b.parentNode.insertBefore(p, b.nextSibling);
+        }
+        sb.rpc('outreach_ret_al', { p_jeton: jeton, p_ileti: ileti }).then(function(r2){
+          var s = (r2.data && r2.data[0]) || null;
+          if (r2.error || !s || !s.ok) { kaydedilemedi(s && s.mesaj); return; }
+          bitti(s.mesaj, GONDEREN_C4);
+        }, function(){ kaydedilemedi(); });
+      };
+    }, yuklenemedi);
+    return;
+  }
+
   sb.rpc('ret_durum', { p_token: jeton }).then(function(r){
     // supabase-js ağ/sunucu hatasını reddetmez, {error} ile çözer (öz-denetim 2. tur bulgu 1). Hata = teknik sorun,
     // geçersiz jeton değil: geçerli bağlantısı olan kişiye "bağlantı geçersiz" denmez.
