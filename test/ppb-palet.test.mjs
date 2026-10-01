@@ -114,14 +114,15 @@ const oran = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); 
 test('AA · paletler.json: her oran yeniden hesaplanır; düşen çift gerekçesiz 0', () => {
   const j = JSON.parse(oku('palet/paletler.json'));
   assert.equal(j.varsayilan, 'ppb'); assert.deepEqual(j.sira, ['ppb', 'p0', 'p1', 'p2', 'p3', 'p4']);
-  let dusen = 0;
+  let dusen = 0, ikinci = 0;  // S16-3 (1 Eki): PPB vurgusunun bilerek ikinci hâli (beyin.js renkleri) cırcıra girmez, ayrıca sayılır
   for (const x of j.aa) {
     const k = oran(x.on, x.arka);
     assert.ok(Math.abs(k - x.oran) < 0.011, `${x.palet} ${x.cift}: ${k} ≠ ${x.oran}`);
-    if (k < x.esik) { dusen++; assert.ok(x.gerekce && x.gerekce.length > 20, `gerekçesiz düşen: ${x.palet} ${x.tema} ${x.cift} ${k.toFixed(2)}`); }
+    if (k < x.esik) { if (/ikinci hâl \(beyin\.js\)/.test(x.cift)) ikinci++; else dusen++; assert.ok(x.gerekce && x.gerekce.length > 20, `gerekçesiz düşen: ${x.palet} ${x.tema} ${x.cift} ${k.toFixed(2)}`); }
   }
   assert.ok(j.aa.filter((x) => x.palet === 'ppb').length >= 90, 'PPB çiftleri eksik');
   assert.ok(dusen <= 3, 'düşen çift arttı: ' + dusen);
+  assert.equal(ikinci, 4, 'S16-3 ikinci hâlin düşen satırı 4 olmalı (işaret · vurgu metni ×2 · CTA yazısı), hepsi gerekçeli');
 });
 
 test('AA · PPB ana çiftleri (kullanıcı #FF0033 /app · site #C85A3A eski yerlerinde)', () => {
