@@ -33,7 +33,7 @@ def parcalar():
     d = {}
     for m in re.finditer(r'^//@@ (\w+)\n(.*?)(?=^//@@ |\Z)', t, re.S | re.M):
         d[m.group(1)] = m.group(2)
-    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2', 'ESIT3', 'ESIT4', 'ESIT5'}, sorted(d)
+    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2', 'ESIT3', 'ESIT4', 'ESIT5', 'ESIT6'}, sorted(d)
     return d
 
 
@@ -338,6 +338,7 @@ def esit_yamala(y, P):
     esit3_yamala(y)
     esit4_yamala(y, P)
     esit5_yamala(y, P)
+    esit6_yamala(y, P)
 
 
 # ── S14-2 deneme 2 (şef 99c107ce · 30 Eyl) · doğrulayıcının bulduğu ölçülmemiş ve gerekçesiz canlı işlevler ──
@@ -495,6 +496,20 @@ def esit5_yamala(y, P):
     # ölçüm (tek_app_esit.mjs pVeri): işin satış bilgisi ve sistemleri de kayıt kopyasında
     y.r('onay: db.onay || []})), tabakaAc,',
         'onay: db.onay || [], is: {satisBilgi: VERI[aktifIs].satisBilgi || null, sistemler: VERI[aktifIs].sistemler || [], sistem, gunHedef: db.gun.hedef}})), tabakaAc,')
+
+
+# ── S14-2 tur 3 (prototip robotu · 1 Eki) · doğrulayıcı 1: robot mesajında proaktif düğme kartı + soru listesi (parça ESIT6, gerekçeleri orada) ──
+# (1) her robot metin mesajının altında RobotEk (soru listesi → düğme kartı), geri bildirim çubuğundan önce (canlı sıra: içerik → liste → kart → remix)
+# (2) kullanıcı gönderince en yeni bekleyen soru listesi ilerler (canlı advanceLatestTasklist; düğmenin doldurduğu istem de aynı yoldan)
+# (3) ölçüm kancası window.__olcumCevap (tek_app_esit.mjs E2X): bir sonraki robot cevabının metni; canlı kopyada aynı metin SSE ile gelir. Kullanıcı yüzeyi yok.
+def esit6_yamala(y, P):
+    y.r('function LeadNot({m, kaydet}) {', P['ESIT6'] + 'function LeadNot({m, kaydet}) {')
+    y.r('<div className="balon">${m.metin}</div></div>\n              ${m.kim === "r" && ((liste[i + 1] || {}).kim',
+        '<div className="balon">${m.metin}</div></div>\n              ${m.kim === "r" && h`<${RobotEk} m=${m} gonder=${gonder}/>`}\n              ${m.kim === "r" && ((liste[i + 1] || {}).kim')
+    y.r('  const gonder0 = metin => { haptik(6); ekle({kim: "s", metin: metin.trim()});',
+        '  const gonder0 = metin => { haptik(6); soruIlerlet(liste); ekle({kim: "s", metin: metin.trim()});')
+    y.r('  const cevapla = async metin => {\n    const t = katla(metin);\n',
+        '  const cevapla = async metin => {\n    if (window.__olcumCevap) { const x = window.__olcumCevap; window.__olcumCevap = null; await dusun(900); ekle({kim: "r", metin: x}); return; }  // ölçüm kancası (E2X)\n    const t = katla(metin);\n')
 
 
 # ── S8-2 (şef 99c107ce · 30 Eyl · SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1 · kural 6) ──

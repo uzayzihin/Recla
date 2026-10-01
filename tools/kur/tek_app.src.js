@@ -696,3 +696,57 @@ function KarsilaTakip() {
   };
   return h`<button className="kd-takipuyari" disabled=${yaziyor} onClick=${yazdir}>${yaziyor ? "Recla taslakları yazıyor… (10-30 sn)" : h`<${Ik} ad="yeniden"/><span><b>${bayat.length}</b> lead 3+ gündür cevapsız, Recla şimdi takip taslakları yazsın →</span>`}</button>`;
 }
+
+//@@ ESIT6
+// ── S14-2 tur 3 (prototip robotu · 1 Eki · fiş 20261001-0615) · doğrulayıcı 1'in bulgusu: robot mesajındaki proaktif düğme kartı ve soru listesi ──
+// Canlı = origin/main app/index.html (sha256 293a927e = https://recla.app/app): rcInjectProactiveChips :3573-3682 (her robot cevabı bitince :16723,
+//   eski sohbet açılınca :3430) · soru listesi extractQuestionsFromText · updateTasklistForBubble :15404 · renderTasklistInner :15433 ·
+//   bindTasklistClicks :15450 · advanceLatestTasklist :15473 (kullanıcı gönderince :16530). Desenler ve sıra BİREBİR; düğme yazıları canlınınki
+//   (emoji yok: P'de simge dili, S3). Eylem: fill → aynı istem sohbete gider · approvals → Onay sekmesi · customers → Müşteriler sekmesi ·
+//   settings / settings-demo → Ayarlar · systems → Sistemler (P'de alt kart değil itilen sayfa/sekme, P4 gezinme dili).
+// Bilerek fark: canlıda seçili sorunun kutusu sonsuz nabız atar (.rc-task.is-current .rc-task__box animation:rcTaskPulse infinite) → P'de durağan
+//   vurgu (anayasa kural 12 "sahte canlılık, sonsuz animasyon yok" · S5-1).
+const PRO_ONAY1 = /[a-zçğıöşü]+(ay[ıi]m|ey[ıi]m|al[ıi]m|el[ıi]m|y[ıi]m|tay[ıi]m|teyim)\s+m[ıiuü]\??/i;
+const PRO_ONAY2 = /(atay[ıia]y[ıi]m|atayım|atalım|göndereyim|gönderelim|gönder[ıie]?y?i?m|onaylar mısın|onayl[ıia]yor musun|tamam mı|hazır mı|onay bekliyorum|onayını|hemen (atıyorum|gönderiyorum)|bas (yeter|geçer)|onay (gerek|şart)|onayla[mr]?\s*mı|çıkartayım|çekeyim|hazırlayayım|yapayım|edeyim|deneyeyim|deneyim|kurayım|tasarlayayım|açayım|başlatayım|bulayım)/i;
+function proaktifEylem(raw0) {
+  const raw = String(raw0 || "").trim(); if (!raw || raw.length < 6) return [];
+  const a = [];
+  if (PRO_ONAY1.test(raw) || PRO_ONAY2.test(raw)) { a.push({ad: "Evet, başla", tur: "ana", fill: "evet, başla"}); a.push({ad: "Revize", tur: "ikinci", fill: "revize: "}); a.push({ad: "İptal", tur: "ucuncu", fill: "iptal"}); }
+  const foundLeads = /\b\d+\s*lead\b|\blead\s+(buldu[mn]?|hazır|bulundu)|draft\s+(hazır|oluşturdum|yazdım)/i.test(raw);
+  const queueReady = /onay\s*kuyruğ|kuyru[ğg]un|bekleyen\s+(batch|mail|draft|taslak)|taslak(lar)?\s+hazır|kuyrukta hazır/i.test(raw);
+  if ((foundLeads || queueReady) && !a.some(x => x.sheet === "approvals")) a.push({ad: "Sen Onayla: aç", tur: "ana", sheet: "approvals"});
+  if (foundLeads && !a.some(x => x.sheet === "customers")) a.push({ad: "Müşterileri Gör", tur: "ikinci", sheet: "customers"});
+  if (/sistemler menüsü|sistemler ekranı|hazır şablon|hazır niş|niş şablon|preset|fizyoterapist|diş klinik|mali müşavir|emlakçı|düğün organizatör|tavukçu kasap|niş seç/i.test(raw) && !a.some(x => x.sheet === "systems")) a.push({ad: "Hazır Niş Şablonları", tur: "ikinci", sheet: "systems"});
+  if (/gmail\s+(bağla|kur|yok)|mail\s+kanal[ıi]\s+(yok|kur|bağla|bağlı değil)|kanal\s+bağl|mail kanal[ıi] eks/i.test(raw)) a.push({ad: "Gmail Bağla (Ayarlar)", tur: "ana", sheet: "settings"});
+  if (/sandbox|test\s+modu\s*(aç|başlat|kur)?/i.test(raw)) a.push({ad: "Test Modunu Aç", tur: "ikinci", sheet: "settings-demo"});
+  if (a.length === 0 && /api\s+kaynak|hunter|gemini key|brave key|google places key/i.test(raw)) a.push({ad: "API Kaynaklarım", tur: "ikinci", sheet: "settings"});
+  if (a.length === 0 && /\bayarlar\b|\bayarlardan\b|kurulum/i.test(raw)) a.push({ad: "Ayarları Aç", tur: "ucuncu", sheet: "settings"});
+  return a;
+}
+function soruCikar(src) {  // canlı extractQuestionsFromText birebir
+  if (!src) return []; const out = [];
+  for (const raw of String(src).split("\n")) { const line = raw.trim(); const m = line.match(/^(?:\d+[.)]|[-*])\s+(.+\?)\s*$/); if (m) out.push(m[1].trim().replace(/\*\*/g, "").replace(/\*/g, "").slice(0, 220)); }
+  return out;
+}
+const soruHal = m => { const qs = soruCikar(m.metin); if (qs.length < 3) return null; if (!m.soru || m.soru.durum.length !== qs.length) m.soru = {durum: qs.map(() => "bekliyor"), secili: -1}; return {qs, st: m.soru}; };
+// kullanıcı gönderince (canlı advanceLatestTasklist): en yeni, bekleyen sorusu olan listede seçili soru (yoksa ilk bekleyen) tamam olur, seçim silinir
+const soruIlerlet = liste => { for (let i = liste.length - 1; i >= 0; i--) { const m = liste[i]; if (m.kim !== "r" || !m.metin) continue; const x = soruHal(m); if (!x) continue;
+  const st = x.st; if (!st.durum.some(d => d !== "tamam")) continue;
+  if (st.secili >= 0 && st.secili < st.durum.length && st.durum[st.secili] !== "tamam") st.durum[st.secili] = "tamam"; else { const k = st.durum.findIndex(d => d !== "tamam"); if (k !== -1) st.durum[k] = "tamam"; }
+  st.secili = -1; return true; } return false; };
+function RobotEk({m, gonder}) {
+  const ui = useUI(); const [, yenile] = useState(0); const [kapali, setKapali] = useState(false);
+  const x = m.metin ? soruHal(m) : null, eylem = m.metin ? proaktifEylem(m.metin) : [];
+  if (!x && !eylem.length) return null;
+  const bas = e => { haptik(4); setKapali(true);
+    if (e.fill) { setTimeout(() => gonder(e.fill), 60); return; }
+    if (e.sheet === "approvals") ui.git("onay"); else if (e.sheet === "customers") ui.git("musteri");
+    else if (e.sheet === "systems") ui.acSayfa({tur: "sistemler"}); else ui.acSayfa({tur: "ayarlar", geri: "Recla"}); };
+  const soruBas = i => { const st = x.st; haptik(3); if (st.durum[i] === "tamam") { st.durum[i] = "bekliyor"; if (st.secili === i) st.secili = -1; } else st.secili = i; yenile(n => n + 1); };
+  return h`<div className="robot-ek">
+    ${x && h`<div className="soru-liste" data-sig=${x.qs.join("|")}><div className="soru-bas"><span>Recla'nın soruları · serbest seç</span><span className="soru-say">${x.st.durum.filter(d => d === "tamam").length}/${x.qs.length}</span></div>
+      ${x.qs.map((q, i) => { const tamam = x.st.durum[i] === "tamam", su = i === x.st.secili && !tamam;
+        return h`<button key=${i} type="button" className=${"soru" + (tamam ? " tamam" : su ? " secili" : "")} data-soru=${i} title=${tamam ? "Tıkla → cevaplanmadı işaretle" : "Tıkla → bu soruyu cevaplayacağım"} onClick=${() => soruBas(i)}><span className="soru-kutu">${tamam ? "✓" : ""}</span><span className="soru-yazi">${q}</span></button>`; })}</div>`}
+    ${eylem.length > 0 && h`<div className=${"pk-kart" + (kapali ? " kapali" : "")}>${eylem.map(e => h`<button key=${e.ad} type="button" className=${"pk pk-" + e.tur} disabled=${kapali} onClick=${() => bas(e)}>${e.ad}</button>`)}</div>`}
+  </div>`;
+}

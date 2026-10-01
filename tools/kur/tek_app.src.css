@@ -277,3 +277,22 @@ a.cm-marka:active{opacity:.6}
 .dna-alan input:focus{border-color:var(--etiket2)}
 .dna-alan input::placeholder{color:var(--etiket2)}
 .dna-kaydet:disabled{opacity:.45}
+/* S14-2 tur 3 (1 Eki) · robot mesajının proaktif düğme kartı + soru listesi (canlı rcInjectProactiveChips · rc-tasklist; tek_app.src.js ESIT6).
+   Dokunma hedefi ≥ 44 px (S3). Seçili soru durağan vurgu: canlıdaki sonsuz nabız (rcTaskPulse infinite) P'de yok (kural 12 · S5-1). */
+.robot-ek{margin:6px 0 2px 38px;display:flex;flex-direction:column;gap:8px;max-width:calc(100% - 48px)}
+.pk-kart{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--ayrac)}
+.pk-kart.kapali{opacity:.6}
+.pk{min-height:44px;padding:0 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pk-ana{border:none;background:var(--kirmizi);color:#fff}
+.pk-ikinci{border:1px solid var(--kirmizi);background:transparent;color:var(--etiket)}
+.pk-ucuncu{border:1px solid var(--ayrac);background:transparent;color:var(--etiket2);font-weight:500}
+.pk:disabled{opacity:.5;cursor:default}
+.soru-liste{display:flex;flex-direction:column;gap:6px;background:var(--kart);border:1px solid var(--kirmizi);border-radius:14px;padding:10px 12px}
+.soru-bas{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--kirmizi-metin)}
+.soru-say{font-variant-numeric:tabular-nums;font-weight:600;color:var(--etiket);background:var(--zemin);padding:2px 8px;border-radius:99px;font-size:11px;border:1px solid var(--ayrac)}
+.soru{display:flex;gap:8px;align-items:flex-start;min-height:44px;padding:8px;border-radius:9px;background:var(--zemin);border:1px solid transparent;font:inherit;text-align:left;width:100%;color:inherit;cursor:pointer}
+.soru.secili{border-color:var(--kirmizi);box-shadow:0 0 0 3px var(--kirmizi-ton)}
+.soru.tamam{opacity:.55}.soru.tamam .soru-yazi{text-decoration:line-through;color:var(--etiket2)}
+.soru-kutu{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--etiket2);flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:1px}
+.soru.secili .soru-kutu{border-color:var(--kirmizi)}
+.soru.tamam .soru-kutu{background:var(--kirmizi);border-color:var(--kirmizi);color:#fff}
