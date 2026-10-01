@@ -3,7 +3,8 @@
  "_degisiklik": [
   "KIME cümlesinden avukat çıkarıldı; ikinci cümle site cümlesi olarak kalır (98 madde 2)",
   "kurucu adı ve eğitimi görünen metinden çıkarıldı; ad yalnız JSON-LD kurum düğümünde (founder), cevap /hakkimizda'ya bağlanır (99 m.8, K1/K6)",
-  "başlık 'kim kurdu' → 'kurucusu kim': hedef sorgunun 'kurucusu' çekirdeği başlıkta yoktu (geo/kontrol.py kuralı)"
+  "başlık 'kim kurdu' → 'kurucusu kim': hedef sorgunun 'kurucusu' çekirdeği başlıkta yoktu (geo/kontrol.py kuralı)",
+  "1 Eki 2026 · onarim/kur-cevap: Landing v6 (6dccd792, 28 Eyl) sonrası siteden kalkan cümleler sitenin bugünkü birebir cümleleriyle değişti ya da düştü (kur_cevap 'site cümlesi sitede birebir yok (47)'); teşhisin dâhil/hariç listesi sitede yok."
  ],
  "sayfa": {
   "no": 108,
@@ -90,8 +91,8 @@
          "Teşhis",
          "Diagnosis"
         ],
-        "tr": "On beş dakika. Müşterin kim, para nerede kaçıyor; tek proje seçilir, sana gösterilir, sen onaylarsın.",
-        "en": "Fifteen minutes. Who your customer is, where the money leaks; one project is chosen, shown to you, and you approve it.",
+        "tr": "Müşteri kaçağı teşhisi: on beş dakikalık görüşme. Hangisinin kurulacağı teşhiste önerilir.",
+        "en": "Customer-leak diagnosis: a fifteen-minute call. Which one gets built is recommended in the diagnosis.",
         "iz": [
          "y7Od6Ha0",
          "X6bW5BcZ"
@@ -131,8 +132,8 @@
      },
      {
       "tur": "p",
-      "tr": "Görüşmeyi insan yapar; robot görüşmeye önce hazırlık yapar. Teşhisi ve taslağı robot yapar. Son metni sen onaylarsın.",
-      "en": "A person runs the call; the robot prepares for it beforehand. The robot does the diagnosis and the draft. You approve the final copy.",
+      "tr": "Teşhisi robot hazırlar, görüşmeyi insan yapar. Onayın olmadan dışarı hiçbir mesaj gitmez.",
+      "en": "The robot prepares the diagnosis; a human runs the call. No message goes out without your yes.",
       "iz": [
        "a0GjG6td"
       ]
@@ -253,8 +254,8 @@
      "Recla'nın müşteri kaçağı teşhisi nedir?",
      "What is Recla's customer-leak diagnosis?"
     ],
-    "tr": "On beş dakikalık bir görüşme. Recla'nın çıkış varsayımı şu: Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. Dâhil olanlar: on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, tek proje önerisi. Sayımın yöntemi sitede ayrıntılı yazmıyor. Formu [ana sayfada](/#teshis-formu).",
-    "en": "A fifteen-minute call. Recla's starting assumption is: If your ad gets clicks but nobody calls, the leak isn't in the ad; it's in what comes after. Included: a fifteen-minute call, a count of leaked customers, one project recommendation. The counting method isn't described in detail on the site. The form is [on the home page](/#teshis-formu).",
+    "tr": "On beş dakikalık bir görüşme. Recla'nın çıkış varsayımı şu: Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Formu [ana sayfada](/#teshis-formu).",
+    "en": "A fifteen-minute call. Recla's starting assumption is: If your ad gets clicks but nobody calls, the leak isn't in the ad; it's in what comes after. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. The form is [on the home page](/#teshis-formu).",
     "iz": [
      "y7Od6Ha0"
     ]
@@ -264,8 +265,8 @@
      "Recla'nın teşhisinde ne var, ne yok?",
      "What is in Recla's diagnosis, and what isn't?"
     ],
-    "tr": "On beş dakikalık bir görüşme: müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ad, telefon, işletme adı yeter; bir kez, yükümlülük yok. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Hariç olanlar: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dâhil değil.",
-    "en": "A fifteen-minute call: where customers slip away is discussed and the one project that brings in money is recommended. Name, phone and business name are enough; once, no obligation. The diagnosis call is free; charges begin when the Starter or the monthly subscription is started. Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
+    "tr": "On beş dakikalık bir görüşme: müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ad, telefon, işletme adı yeter; bir kez, yükümlülük yok. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
+    "en": "A fifteen-minute call: where customers slip away is discussed and the one project that brings in money is recommended. Name, phone and business name are enough; once, no obligation. The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -275,8 +276,8 @@
      "Recla'nın aylık abonelik fiyatı ne kadar?",
      "How much is Recla's monthly subscription?"
     ],
-    "tr": "Sabit bir abonelik fiyatı sitede yazmıyor; aylık aboneliğin ölçülen ek kârdan nasıl hesaplandığı [fiyat sayfasında](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar) yazılı.",
-    "en": "There is no fixed subscription price on the site; how the monthly subscription is set from your measured added profit is explained on [the price page](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar).",
+    "tr": "Sabit bir abonelik fiyatı sitede yazmıyor; fiyatın nasıl verildiği [fiyat sayfasında](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar) yazılı.",
+    "en": "There is no fixed subscription price on the site; how the price is given is explained on [the price page](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar).",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -342,23 +343,27 @@
   ]
  },
  "birebir": [
-  "Teşhisi ve taslağı robot yapar. Son metni sen onaylarsın.",
+  "Onayın olmadan dışarı hiçbir mesaj gitmez.",
   "Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.",
-  "Her hafta üç satır rapor gelir: ne yapıldı, ne öğrenildi, sıradaki ne.",
+  "Robotların ne yaptığı, ne öğrendiği ve sırada ne olduğu üç satırlık raporla gelir.",
   "Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır.",
-  "On beş dakika. Müşterin kim, para nerede kaçıyor.",
-  "Tek proje seçilir, sana gösterilir, sen onaylarsın.",
-  "Otuz gün. Tek proje, sayıyla rapor.",
-  "on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, tek proje önerisi.",
-  "kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dahil değil.",
-  "Aylık abonelik, ay-be-ay, yıllık kilit yok. Fiyat görüşmede, ölçülen ek kârından hesaplanır.",
-  "Fiyat, ölçülen ek aylık kârının yüzde 10 ile 20'si aralığında konuşulur. Kazancın bu işi taşımıyorsa bu açıkça söylenir ve iş yapılmaz. Hesap birlikte yapılır, tahminle değil ölçümle.",
+  "Müşteri kaçağı teşhisi: on beş dakikalık görüşme.",
+  "Hangisinin kurulacağı teşhiste önerilir.",
+  "Başlangıç: Otuz Günlük İlk Proje.",
+  "Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır.",
+  "Ay-be-ay, yıllık kilit yok.",
   "İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
   "PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021)",
   "Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL",
   "MERSİS: 0723082209700001",
   "KVKK veri sorumlusu: PCS Yazılım Organizasyon Limited Şirketi",
-  "Telefonla arama ve sitedeki konuşma düğmesi henüz açık değil."
+  "Telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
+  "Customer-leak diagnosis: a fifteen-minute call.",
+  "Which one gets built is recommended in the diagnosis.",
+  "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
+  "The robot prepares the diagnosis; a human runs the call.",
+  "No message goes out without your yes.",
+  "In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too."
  ],
  "sayi_kaynak": {
   "20": "ana sayfa k171 'yüzde 10 ile 20'si' (aylık abonelik fiyat aralığı; EN metinde ve kısa cevapta rakamla)"
