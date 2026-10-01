@@ -773,6 +773,8 @@ const SENARYO = {
     [1300 * KAT, 'tool_result', { id: 'tu1', name: 'recla_search_leads', is_error: false, content: '3 lead kaydedildi' }], [50, 'done', {}]]),
   // uzun cevap (↓ Yeni mesaj): düşünme 900 ms → 28 satır 10 parçada, parça arası 600 ms (P: __olcumCevap + __olcumAkis 20)
   uzun: () => [[[0, 'session_ready', { session_id: 's1' }], [200, 'thinking_start', {}], [700, 'text_start', {}], ...parcala(UZUN).map((x, i) => [i ? 600 : 0, 'text', { delta: x }]), [50, 'done', {}]]],
+  // önce kısa cevap, sonra araçlı iş (tur 5 · doğrulayıcı A 2. tur: çalışırken önceki robot mesajının geri bildirim çubuğu)
+  kisaArac: () => [...SENARYO.kisa(), ...SENARYO.arac()],
   // kısa cevap (geçmiş): P genel dalı ("Anladım, bunu bir iş olarak aldım…")
   kisa: () => [[[0, 'session_ready', { session_id: 's1' }], [200, 'thinking_start', {}], [700, 'text_start', {}], [0, 'text', { delta: 'Anladım, bunu bir iş olarak aldım. İlk adımı taslak olarak Onay\'a koyacağım; sen bakmadan hiçbir şey gitmez.' }], [50, 'done', {}]]],
 };
@@ -904,6 +906,17 @@ A('E5.mesgul.sor.arastir', 'E5', "çalışırken müşteri detayı › Recla'ya 
   ce: s => tikla(s.p, s.p.locator('[data-quick="research"]'), 1500), pe: s => tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .sor-cip', { hasText: /^Araştır$/ }).last(), 1500) }, E5M, { ek: 'mesgul', hal: 'Y', ...E5O });
 A('E5.mesgul.ilkmesaj', 'E5', 'çalışırken hâl A müşteri detayı › Recla ilk mesajı atsın → kuyruğa', { ch: cMesgul(acCanli, () => leadA.business_name), ph: pMesgul(pKarsilaA, () => leadA.business_name),
   ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-recla-first]'), 1500), pe: s => tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .lead-eylem button', { hasText: 'Recla ilk mesajı atsın' }).last(), 1500) }, E5M, { ek: 'mesgul', hal: 'A', ...E5O });
+// tur 5 · doğrulayıcı A 2. tur: iş sürerken ÖNCEKİ robot mesajının geri bildirim çubuğu durur; basılan istem kuyruğa girer (canlı :15272-15340 → send :16467-16474)
+const cOnceCevap = async s => { await acCanli(s); await cGonder(s, 'Merhaba'); await s.p.waitForTimeout(2500); await cGonder(s, 'Aday bul'); await s.p.waitForTimeout(1500); };
+const pOnceCevap = async s => { await acP(s, 'a'); await s.p.evaluate(k => { window.__olcumKat = k; }, KAT); await s.p.fill('.ana-yazim textarea', 'Merhaba'); await s.p.press('.ana-yazim textarea', 'Enter');
+  await s.p.evaluate(() => { window.__olcumKat = 1; }); await s.p.waitForTimeout(3500); await s.p.evaluate(k => { window.__olcumKat = k; }, KAT); await pGonder(s, 'Aday bul'); await s.p.waitForTimeout(1500); };
+const cRx = rx => async s => { const bb = s.p.locator('#rc-stream .rc-bub[data-role="assistant"]').filter({ has: s.p.locator('[data-rx]') }).last(); await bb.hover(); await s.p.waitForTimeout(250); await tikla(s.p, bb.locator(`[data-rx="${rx}"]`), 1200); };
+const pRx = ad => async s => { const g = s.p.locator('.itilen:not(.cikiyor) .gb').last(); await g.scrollIntoViewIfNeeded(); await tikla(s.p, g.locator(`button:has-text("${ad}")`), 1200); };
+EK.gbVar = { canli: async p => { const x = await EK.calisir.canli(p); const n = await p.evaluate(() => [...document.querySelectorAll('#rc-stream .rc-bub[data-role="assistant"]')].filter(b => b.querySelector('[data-rx="shorter"]')).length > 0 ? 'var' : 'yok'); return { cubuk: n, kuyruk: x.kuyruk, panel: x.panel === '(yok)' ? '(yok)' : 'var' }; },
+  p: async p => { const x = await EK.calisir.p(p); const n = await p.evaluate(() => { const u = [...document.querySelectorAll('.itilen:not(.cikiyor)')].filter(y => y.querySelector('.mesajlar')).pop(); return u && u.querySelector('.gb') ? 'var' : 'yok'; }); return { cubuk: n, kuyruk: x.kuyruk, panel: x.panel === '(yok)' ? '(yok)' : 'var' }; } };
+A('E5.mesgul.gb', 'E5', 'çalışırken önceki robot mesajında geri bildirim çubuğu var', { ch: cOnceCevap, ph: pOnceCevap, ce: bos, pe: bos }, ['ekran', 'ek'], { ek: 'gbVar', sse: 'kisaArac' });
+A('E5.mesgul.kisalt', 'E5', 'çalışırken önceki robot mesajında Kısalt → istem kuyruğa', { ch: cOnceCevap, ph: pOnceCevap, ce: cRx('shorter'), pe: pRx('Kısalt') }, ['ekran', 'giden', 'ek'], { ek: 'gbVar', sse: 'kisaArac' });
+A('E5.mesgul.agresif', 'E5', 'çalışırken önceki robot mesajında Daha agresif → istem kuyruğa', { ch: cOnceCevap, ph: pOnceCevap, ce: cRx('aggressive'), pe: pRx('Daha agresif') }, ['ekran', 'giden', 'ek'], { ek: 'gbVar', sse: 'kisaArac' });
 // tur 5 · doğrulayıcı B: robot ÇALIŞIRKEN sohbetten çıkıp dönmek. Canlıda tek akış (#rc-stream :2717) yerinde kalır (kart kapanınca :4538 yalnız kartı kaldırır):
 //   kullanıcı balonu, akan metin, ilerleme paneli + İptal görünür; iş bitince sonuç kalır. P: Geri → ana ekran → Aktif İşler'deki aynı sohbet.
 EK.geri = { canli: async p => { const x = await EK.calisir.canli(p); const k = await p.evaluate(() => { const b = [...document.querySelectorAll('#rc-stream .rc-bub.rc-u')].pop(); return b ? b.innerText.replace(/\s+/g, ' ').trim() : '(yok)'; });
