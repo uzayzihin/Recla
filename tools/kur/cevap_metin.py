@@ -478,6 +478,10 @@ dict(no=6, dil="tr", eksen="otomasyon", asama="karar",
       "No. Recla's offer today is written for businesses.", "XJUqWH34"),
     S("Fiyat neden sitede rakamla yazmıyor?", "Why isn't the price written as a number on the site?",
       KAPSAM_TR + " " + ODEME_TR, KAPSAM_EN + " " + ODEME_EN, "y4NFj4Nv"),
+    # 1 Eki (onarim/kur-cevap): saatlik ücret ve reklam bütçesi soruları siteden kalktı; yerine ana sayfa SSS'inin iki cevabı, birebir
+    S("Ödeme nasıl yapılır?", "How do I pay?", B("E-fatura ve banka havalesiyle; kart bilgisi alınmaz."),
+      B("By e-invoice and bank transfer; no card details are taken."), "y4NFj4Nv"),
+    S("Yıllık sözleşme var mı?", "Is there an annual contract?", B("Ay-be-ay, yıllık kilit yok."), B("Month to month, no annual lock-in."), "y4NFj4Nv"),
   ],
   ilgili=[12, 3, 9]),
 
@@ -1093,7 +1097,6 @@ TEK_KAYNAK += [
     _T1((12,), None, "The honest way is to measure the same questions before and after, with the same method.", "", "Honest measurement: same questions, same method, before and after."),
     _T1((101,), UC_ADIM_TR, UC_ADIM_EN, "Üç adım: teşhis, kurulum, takip.", "Three steps: diagnose, build, follow up."),
     # 1 Eki (onarim/kur-cevap): Landing v6 cümleleri; EN ≥12 sözcük, evi tek sayfa
-    _T1((109,), "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.", "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.", "Teşhis ücretsiz; sonrası [fiyat cevabında](%s)." % S109, "The diagnosis is free; later costs: [the price answer](%s)." % S109),
     _T1((101,), "Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır.", "In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too.", "Teşhisin kapsamı [müşteri kaçağı sayfasında](%s) yazılı." % S101, "What the diagnosis covers is on [the customer-leak page](%s)." % S101),
     # bileşik: stratejik satış (1) ev; "Recla iyi mi?" (11) sayfasında işaret
     _T1((1,), "Karar verici listesi: " + LEAD_TR, "Decision-maker list: " + LEAD_EN,

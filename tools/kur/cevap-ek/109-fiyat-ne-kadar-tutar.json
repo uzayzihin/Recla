@@ -19,8 +19,8 @@
   "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu müşteri sitesine kuran robot henüz hazır değil.",
   "kisa": {
    "tur": "p",
-   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi sitesinde bir tutar da yazmıyor. [recla.app ana sayfasında](/) yazan model şu: ilk adım on beş dakikalık teşhis; teşhis görüşmesi ücretsiz; fiyat, kapsam yazıldıktan sonra görüşmede verilir. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu müşteri sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
-   "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own site shows no amount. The model written on [the recla.app home page](/) is: the first step is a fifteen-minute diagnosis; the diagnosis call is free; the price follows in the call, once the scope is written. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
+   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi sitesinde bir tutar da yazmıyor. [recla.app ana sayfasında](/) yazan model şu: ilk adım on beş dakikalık teşhis; fiyat, kapsam yazıldıktan sonra görüşmede verilir. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu müşteri sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
+   "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own site shows no amount. The model written on [the recla.app home page](/) is: the first step is a fifteen-minute diagnosis; the price follows in the call, once the scope is written. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
    "iz": [
     "y4NFj4Nv",
     "XJUqWH34"

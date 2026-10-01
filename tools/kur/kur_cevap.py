@@ -982,8 +982,12 @@ SAYFA_ICI_ESIK = 7                                       # aynı sayfada (sss ce
 def tekrar_kapisi(belgeler):
     """Öz-denetim 2 (27 Eyl): TR ve EN ayrı; her birimin varsayılan dildeki görünür metni ve öbür dildeki sözlük değeri taranır.
     Sayfalar arası ya da aynı sayfada iki ayrı birimde ≥TEKRAR_ESIK sözcüklük aynı cümle = DUR. Şablon satırları (künye, yazan,
-    lejant, not, konu etiketi), gezinme ve ölçüm izi dışarıda; bilinçli ortak blok yalnız K51 adım cümlesi."""
-    ortak = {katla(x) for x in O.adim_cumlesi()}
+    lejant, not, konu etiketi), gezinme ve ölçüm izi dışarıda; bilinçli ortak blok K51 adım cümlesi ve teşhis ücret cümlesi."""
+    # 1 Eki (onarim/kur-cevap): teşhis ücret cümlesi de bilinçli ortak blok: tek tanımı teshis_metin.TESHIS_TR/EN ve
+    # test/teshis-metni her teşhis sayfasında BİREBİR ister (101 · 108 · 109); yalnız bu iki tam cümle muaf, parçası değil.
+    import teshis_metin as TM
+    ortak_cumle = list(O.adim_cumlesi()) + [TM.TESHIS_TR, TM.TESHIS_EN]
+    ortak = {katla(x) for x in ortak_cumle}
     ortak_parca = ortak | {katla(p) for x in O.adim_cumlesi() for p in re.split(r"(?<=[.!?:;])\s+", x)}
     yer, orj, ic_yer = {}, {}, {}
     for ad, doc in belgeler:
