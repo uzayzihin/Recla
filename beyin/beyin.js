@@ -55,7 +55,7 @@
 
   function renk(a){ return getComputedStyle(document.documentElement).getPropertyValue(a).trim() || "ui-monospace,Menlo,monospace"; }
   // PB v2 (fiş 20260928-2234): düz zeminde ızgara 0, sahne saydam, mürekkep zemine göre
-  function duzZemin(){ return document.documentElement.getAttribute("data-zemin") === "duz"; }
+  function duzZemin(){ var k = document.documentElement; return k.getAttribute("data-zemin") === "duz" && k.getAttribute("data-sahne") !== "beyin"; }
   function acikZemin(){ if (!duzZemin()) return false; var t = document.documentElement.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
   function ink(a){ return "rgba(" + (acikZemin() ? "11,11,11" : "246,244,239") + "," + a + ")"; }
   // S16-1 (1 Eki): tuval yazısı AA ≥ 4,5 (fillText DOM taramasına görünmez; tools/kur/tek_tuval_aa.mjs ölçer). Açık zeminde yeşil YAZI koyu yeşil

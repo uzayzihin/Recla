@@ -47,7 +47,7 @@
   var MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
   var YAZI = "rgba(246,244,239,.92)", SOLUK = "#B9B6AC", NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#E5484D", AMBER = "#E8B45A", KAPI = "rgba(224,122,87,.95)";
   // PB v2 (fiş 20260928-2234): robotlar sayfa zemininde · düz zeminde ızgara 0 · mürekkep zemine göre (açık zeminde koyu), yeşil/turuncu ışık aynı
-  function duzZemin() { return kok.getAttribute("data-zemin") === "duz"; }
+  function duzZemin() { return kok.getAttribute("data-zemin") === "duz" && kok.getAttribute("data-sahne") !== "beyin"; }
   function acikZemin() { if (!duzZemin()) return false; var t = kok.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
   function ink(a) { return "rgba(" + (acikZemin() ? "11,11,11" : "246,244,239") + "," + a + ")"; }
   // S16-1 (1 Eki): tuval yazısı AA ≥ 4,5 (tek_tuval_aa.mjs): açık zeminde yeşil YAZI koyu yeşil (#1F7A3A = PPB vurgu metni); #34C759 yalnız ışık/pil/çizgi.

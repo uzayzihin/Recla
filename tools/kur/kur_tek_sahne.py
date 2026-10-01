@@ -1,0 +1,59 @@
+# TEK UYUM (2 Eki · şef Recla Move · kullanıcı 1 Eki 23:5x "renkleri Recla Brain gibi degil") · YALNIZ PROTOTİP
+# Recla Beyni sahnesi anahtarı (data-sahne="beyin|duz", varsayılan beyin): sayfa zemini düz kalır (Claude iPhone, S3 28 Eyl 22:32), sahne Recla Beyni
+# renginde (beyin/index.html @eeab1bc3: koyu sahne #1B1A17 · kâğıt beyazı noktalar · yeşil ışık · beyaz robot · amber kapı). "duz" = önceki saydam sahne.
+# Kaynaklar: pb2_bas.src.js · pb2_katman.src.css · beyin_katman.src.js · beyin/beyin.js · serit.src.js (Aa › Recla Beyni sahnesi).
+# Bu üretici yalnız yerinde yeniler (sayım kapılı, tekrar koşturulabilir):
+#   (1) her sayfanın PB v2 baş bloğu (pb2_bas + pb2-css) = kur_pb_v2.pb2_blok() · eski blok sayfada tam 1 kez olmalı
+#   (2) prototip/beyin-katman.js = beyin_katman.src.js + sayfadaki mevcut veri (__VERI__ yerinde)
+# /app ve /karsilastirma sonra kendi üreticileriyle (kur_tek_app · serit.js) basılır.
+# python3 tools/kur/kur_tek_sahne.py [--sina]
+import pathlib, re, subprocess, sys
+
+K = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(K / 'tools/kur'))
+import kur_pb_v2  # noqa: E402
+
+BLOK = re.compile(r'<script>\(function \(\) \{\ntry \{\nvar d = document, k = d\.documentElement, OLCEK = \[1, 1\.125, 1\.25\], A = "rc-pb2".*?</script><style id="pb2-css">.*?</style>', re.S)
+
+
+def sayfalar():
+    return [p for p in sorted(K.rglob('*.html')) if '.git' not in p.parts and 'node_modules' not in p.parts and '<style id="pb2-css">' in p.read_text(errors='ignore')]
+
+
+def bloklar():
+    yeni, n, d = kur_pb_v2.pb2_blok(), 0, 0
+    for p in sayfalar():
+        s = p.read_text(); m = BLOK.findall(s)
+        if len(m) != 1: sys.exit(f'DURDU · {p.relative_to(K)}: PB v2 baş bloğu {len(m)} kez (1 beklenir)')
+        n += 1
+        if m[0] != yeni: p.write_text(s.replace(m[0], yeni)); d += 1
+    return n, d
+
+
+def katman():
+    src = (K / 'tools/kur/beyin_katman.src.js').read_text(); p = K / 'prototip/beyin-katman.js'; s = p.read_text()
+    a, b = src.split('__VERI__')
+    m = re.search(r'\{"basim":.*?\}(?=' + re.escape(b[:40]) + ')', s, re.S)
+    if not m: sys.exit('DURDU · beyin-katman.js: veri bulunamadı')
+    yeni = a + m.group(0) + b
+    if yeni != s: p.write_text(yeni); return 1
+    return 0
+
+
+def sina():
+    ok = []
+    t = (K / 'index.html').read_text()
+    ok.append(('baş betiği sahne anahtarı (varsayılan beyin)', 'sh = al("sahne", ["beyin", "duz"])' in t and 'k.setAttribute("data-sahne", sh)' in t))
+    ok.append(('saydam sahne kuralları yalnız sahne≠beyin', ':root[data-zemin="duz"] .bb{' not in t and ':root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb{' in t))
+    ok.append(('bant betiği sahne anahtarını okur', 'kok.getAttribute("data-sahne") !== "beyin"' in (K / 'prototip/beyin-katman.js').read_text()))
+    ok.append(('beyin.js sahne anahtarını okur', 'k.getAttribute("data-sahne") !== "beyin"' in (K / 'beyin/beyin.js').read_text()))
+    ok.append(('şerit Aa › Recla Beyni sahnesi', 'data-sh="beyin"' in (K / 'prototip/serit.js').read_text()))
+    for ad, d in ok: print(('✓ ' if d else '✗ ') + ad)
+    return all(d for _, d in ok)
+
+
+if __name__ == '__main__':
+    if '--sina' not in sys.argv:
+        n, d = bloklar(); k = katman()
+        print(f'baş bloğu: {n} sayfa · {d} yenilendi · beyin-katman.js {"yenilendi" if k else "aynı"}')
+    sys.exit(0 if sina() else 1)
