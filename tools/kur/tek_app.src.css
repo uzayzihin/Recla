@@ -145,7 +145,9 @@ a.cm-marka:active{opacity:.6}
 .ana-yazim .alt-sat .yuvarlak[aria-label="Sesle yaz"]{grid-column:3;grid-row:1}
 .ana-yazim .alt-sat .gonder2{grid-column:4;grid-row:1}
 .ana-yazim .alt-sat .pb2-hap{grid-column:1/-1;grid-row:2;justify-self:start}
-.ana-yazim .alt-sat .kilit{grid-row:3}
+/* Bağımsız denetim 1 Eki bulgu 1: kilit notu ayrı (3.) satırdaydı ve telefonda karşılamanın yerini yiyordu; artık + ile mikrofon arasındaki boş
+   hücrede (satır 1), gerekirse iki satıra kırılır. Yazma kutusu bir satır (26 px) kısalır; metin aynı. */
+.ana-yazim .alt-sat .kilit{grid-column:2;grid-row:1;min-width:0;line-height:1.25}
 /* S4: çekmecede seçili robotun adının altında soluk "Robot" (sistem adıyla karışmaz; seçilmemişken satır "Robot") */
 .cm-rob{display:flex;flex-direction:column;min-width:0}
 .cm-rob small{font-size:13px;font-weight:400;color:var(--etiket2)}
@@ -185,7 +187,21 @@ a.cm-marka:active{opacity:.6}
    duruyordu, şeritle 36 px kesiliyordu. Üst boşluk 18→4 · aralık 10→6 · başlık üst payı 4→0 · robot 76→52 px (kod okunur) = 46 px ≥ 45:
    hiçbir pencere boyunda başlık eskisinden fazla kesilmez. Sol panel görünürken aynen. */
 @media not all and (min-width:960px) and (min-height:700px){.karsila{padding-top:4px;gap:6px}.karsila img{width:52px;height:52px}.karsila h1{margin-top:0}}
-@media (min-width:640px) and (max-width:959px) and (min-height:700px){.rc-app #kok .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px - 72px - 45px))!important}}
+/* Bağımsız denetim 1 Eki bulgu 1: 1280'de karşılamanın 5 satırından 4'ü yazı kutusunun arkasındaydı. Kök: çerçeve 393 px telefon, ama başlık
+   pencere genişliğinden (7.6vw) 40 px'e ölçekleniyordu ve sıkı karşılama yalnız 960 altındaydı. Çerçevenin içi telefondur: telefonun ölçeği
+   (393 × 7,6% = 30 px) ve telefonun sıkı karşılaması. Sitedeki 40 px başlık değişmez. */
+@media (min-width:640px) and (min-height:700px){.rc-app .cihaz .karsila{padding-top:4px;gap:6px}.rc-app .cihaz .karsila img{width:52px;height:52px}.rc-app .cihaz .karsila h1{margin-top:0;font-size:30px}}
+/* Bulgu 1 + 13 (çift başlık): geniş ekranda sayfanın üst çubuğu (≡ · Recla satış robotu · +) ana ekranın çubuğunun aynısı; çerçevenin içindeki
+   ana ekran çubuğu yalnız sağ düğmeleri tutar (Yeni iş ✎ · cevap zili), "Recla / satış robotu" yazısı ve gizli menü tuşu çıkar, çubuk 60 → 44 px.
+   Öteki ekranların çubukları (Geri · sayfa adı) aynen kalır. */
+@media (min-width:640px) and (min-height:700px){.rc-app .cihaz .ana-ekran .nav{height:44px}.rc-app .cihaz .ana-ekran .nav-baslik{visibility:hidden}
+  /* çubuk en üstteyken saydam (Claude iPhone: kaydırınca dolar, .nav.dolu), iş bandı ✎'in yanında aynı satırda; kaydırınca çubuk dolar, içerik altına girer */
+  .rc-app .cihaz .ana-ekran .nav.hep:not(.dolu){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+  .rc-app .cihaz .ana-ekran .nav .nav-sag{pointer-events:auto}
+  .rc-app .cihaz .ana-ekran .kaydir{padding-top:var(--gu)}
+  .rc-app .cihaz .ana-ekran .kaydir>.is-bant{min-height:44px;box-sizing:border-box;align-content:center;padding-right:60px}
+  .rc-app .cihaz .ana-ekran:has(.kd-zil) .kaydir>.is-bant{padding-right:108px}}
+@media (min-width:640px) and (max-width:959px) and (min-height:700px){.rc-app #kok .cihaz{height:min(852px,max(530px,calc(100vh - 48px - var(--rc-h,40px) - 94px - 72px - 45px)))!important}}
 /* S14-2 · korunan 4 ekranın canlıyla işlev eşitliği (tek_app_esit.mjs): Temizle · işaretli geri bildirim · Kurallar paneli (canlı rc-kr) · durum ve satış satırı */
 .ana-yazim .kutu{position:relative}
 .ana-yazim .kutu:has(.temizle) textarea{padding-right:44px}

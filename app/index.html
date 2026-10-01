@@ -845,7 +845,9 @@ a.cm-marka:active{opacity:.6}
 .ana-yazim .alt-sat .yuvarlak[aria-label="Sesle yaz"]{grid-column:3;grid-row:1}
 .ana-yazim .alt-sat .gonder2{grid-column:4;grid-row:1}
 .ana-yazim .alt-sat .pb2-hap{grid-column:1/-1;grid-row:2;justify-self:start}
-.ana-yazim .alt-sat .kilit{grid-row:3}
+/* Bağımsız denetim 1 Eki bulgu 1: kilit notu ayrı (3.) satırdaydı ve telefonda karşılamanın yerini yiyordu; artık + ile mikrofon arasındaki boş
+   hücrede (satır 1), gerekirse iki satıra kırılır. Yazma kutusu bir satır (26 px) kısalır; metin aynı. */
+.ana-yazim .alt-sat .kilit{grid-column:2;grid-row:1;min-width:0;line-height:1.25}
 /* S4: çekmecede seçili robotun adının altında soluk "Robot" (sistem adıyla karışmaz; seçilmemişken satır "Robot") */
 .cm-rob{display:flex;flex-direction:column;min-width:0}
 .cm-rob small{font-size:13px;font-weight:400;color:var(--etiket2)}
@@ -885,7 +887,21 @@ a.cm-marka:active{opacity:.6}
    duruyordu, şeritle 36 px kesiliyordu. Üst boşluk 18→4 · aralık 10→6 · başlık üst payı 4→0 · robot 76→52 px (kod okunur) = 46 px ≥ 45:
    hiçbir pencere boyunda başlık eskisinden fazla kesilmez. Sol panel görünürken aynen. */
 @media not all and (min-width:960px) and (min-height:700px){.karsila{padding-top:4px;gap:6px}.karsila img{width:52px;height:52px}.karsila h1{margin-top:0}}
-@media (min-width:640px) and (max-width:959px) and (min-height:700px){.rc-app #kok .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px - 72px - 45px))!important}}
+/* Bağımsız denetim 1 Eki bulgu 1: 1280'de karşılamanın 5 satırından 4'ü yazı kutusunun arkasındaydı. Kök: çerçeve 393 px telefon, ama başlık
+   pencere genişliğinden (7.6vw) 40 px'e ölçekleniyordu ve sıkı karşılama yalnız 960 altındaydı. Çerçevenin içi telefondur: telefonun ölçeği
+   (393 × 7,6% = 30 px) ve telefonun sıkı karşılaması. Sitedeki 40 px başlık değişmez. */
+@media (min-width:640px) and (min-height:700px){.rc-app .cihaz .karsila{padding-top:4px;gap:6px}.rc-app .cihaz .karsila img{width:52px;height:52px}.rc-app .cihaz .karsila h1{margin-top:0;font-size:30px}}
+/* Bulgu 1 + 13 (çift başlık): geniş ekranda sayfanın üst çubuğu (≡ · Recla satış robotu · +) ana ekranın çubuğunun aynısı; çerçevenin içindeki
+   ana ekran çubuğu yalnız sağ düğmeleri tutar (Yeni iş ✎ · cevap zili), "Recla / satış robotu" yazısı ve gizli menü tuşu çıkar, çubuk 60 → 44 px.
+   Öteki ekranların çubukları (Geri · sayfa adı) aynen kalır. */
+@media (min-width:640px) and (min-height:700px){.rc-app .cihaz .ana-ekran .nav{height:44px}.rc-app .cihaz .ana-ekran .nav-baslik{visibility:hidden}
+  /* çubuk en üstteyken saydam (Claude iPhone: kaydırınca dolar, .nav.dolu), iş bandı ✎'in yanında aynı satırda; kaydırınca çubuk dolar, içerik altına girer */
+  .rc-app .cihaz .ana-ekran .nav.hep:not(.dolu){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+  .rc-app .cihaz .ana-ekran .nav .nav-sag{pointer-events:auto}
+  .rc-app .cihaz .ana-ekran .kaydir{padding-top:var(--gu)}
+  .rc-app .cihaz .ana-ekran .kaydir>.is-bant{min-height:44px;box-sizing:border-box;align-content:center;padding-right:60px}
+  .rc-app .cihaz .ana-ekran:has(.kd-zil) .kaydir>.is-bant{padding-right:108px}}
+@media (min-width:640px) and (max-width:959px) and (min-height:700px){.rc-app #kok .cihaz{height:min(852px,max(530px,calc(100vh - 48px - var(--rc-h,40px) - 94px - 72px - 45px)))!important}}
 /* S14-2 · korunan 4 ekranın canlıyla işlev eşitliği (tek_app_esit.mjs): Temizle · işaretli geri bildirim · Kurallar paneli (canlı rc-kr) · durum ve satış satırı */
 .ana-yazim .kutu{position:relative}
 .ana-yazim .kutu:has(.temizle) textarea{padding-right:44px}
@@ -1093,7 +1109,11 @@ a.cm-marka:active{opacity:.6}
   .app-ust .orta b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#FF0033);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
   .app-ust .orta small{font-size:15px;font-weight:400;line-height:1.3;color:var(--etiket2)}
   .cihaz .nav-dugme[aria-label="Menüyü aç"]{visibility:hidden}
-  .rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px - 72px))!important}
+  .rc-app .cihaz{height:min(852px,max(530px,calc(100vh - 48px - var(--rc-h,40px) - 94px - 72px)))!important}
+  /* bulgu 1: 812 px'ten kısa pencerede telefon ekranı 530 px'in altına basılmaz (sahne 530 + 2 × 12) (karşılama yazma kutusunun üstünde kalır); sayfa çerçeve kadar kayar */
+  html body{overflow-y:auto}
+  /* bağımsız denetim 1 Eki bulgu 1: sahnenin 24 px dikey payı 12'ye iner, telefon ekranı 14 px uzar (12 px çerçeve kenarı 1280×812'de pencerenin içinde kalır) */
+  .rc-app #kok>.sahne{padding-block:12px;min-height:554px}
 }
 </style>
 <header class="app-ust"><button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button><a class="orta" href="/" aria-label="Recla · recla.app ana sayfa"><b>Recla</b><small>satış robotu</small></a><button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>
@@ -2645,7 +2665,7 @@ function AnaEkran() {
   const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");
   const isD = useIs(); const yk = useYazimEk(yazi, setYazi, ta); const ipucu = useIpucu(yazi);
   const boyla = odak => setTimeout(() => { const e = ta.current; if (!e) return; e.style.height = "auto"; e.style.height = Math.min(120, e.scrollHeight) + "px"; if (odak) { try { e.focus({preventScroll: true}); e.setSelectionRange(e.value.length, e.value.length); } catch (x) {} } }, 0);
-  useEffect(() => { if (ui.komut) return; const t = ilkArama(ui.is); setYazi(v => !v.trim() || v === ilkRef.current ? t : v); ilkRef.current = t; if (ta.current) ta.current.style.height = ""; }, [ui.aktifIs]);
+  useEffect(() => { if (ui.komut) return; setYazi(v => v === ilkRef.current ? "" : v); ilkRef.current = ""; if (ta.current) ta.current.style.height = ""; }, [ui.aktifIs]);
   const doldur = t => { setYazi(t); boyla(true); };
   useEffect(() => { if (ui.komut) { setYazi(ui.komut); ui.komutTemizle(); setTimeout(() => { if (ta.current) { ta.current.focus(); ta.current.style.height = "auto"; ta.current.style.height = Math.min(120, ta.current.scrollHeight) + "px"; } }, 350); } }, [ui.komut]);
   const r = ui.aktifRobot && ROBOTLAR[ui.aktifRobot]; const is = ui.is; const bos = !ui.isler.length;

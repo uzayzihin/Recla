@@ -131,7 +131,11 @@ APP_UST_CSS = '''/* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var
   .app-ust .orta b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#FF0033);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
   .app-ust .orta small{font-size:15px;font-weight:400;line-height:1.3;color:var(--etiket2)}
   .cihaz .nav-dugme[aria-label="Menüyü aç"]{visibility:hidden}
-  .rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px - 72px))!important}
+  .rc-app .cihaz{height:min(852px,max(530px,calc(100vh - 48px - var(--rc-h,40px) - 94px - 72px)))!important}
+  /* bulgu 1: 812 px'ten kısa pencerede telefon ekranı 530 px'in altına basılmaz (sahne 530 + 2 × 12) (karşılama yazma kutusunun üstünde kalır); sayfa çerçeve kadar kayar */
+  html body{overflow-y:auto}
+  /* bağımsız denetim 1 Eki bulgu 1: sahnenin 24 px dikey payı 12'ye iner, telefon ekranı 14 px uzar (12 px çerçeve kenarı 1280×812'de pencerenin içinde kalır) */
+  .rc-app #kok>.sahne{padding-block:12px;min-height:554px}
 }
 '''
 # S1-1 (1 Eki · tek_hucre.mjs): orta bağlantı 1280'de 79×41 ölçüldü → min-height 44 (S3 dokunma hedefi; satırdaki yuvarlaklar 44+, yerleşim değişmez)
@@ -358,10 +362,13 @@ def esit2_yamala(y):
     #     Dokunulmamış komut kutuda tek satır (satır kırmadan, sağı kesik) durur; dokununca satır kırar ve büyür. Sebep: P'de üstte prototip şeridi +
     #     Recla Beyni bandı + renk anahtarı (375'te 227 px) var; komutla iki satıra büyüyen kutu karşılama cümlesinin son satırını örtüyordu
     #     (375×812, ölçüldü). Şunu dene çipi kutuyu doldurunca büyür ve odaklar (canlı :12829).
+    #     Bağımsız denetim 1 Eki bulgu 3: kutu dolu açılınca komut ipucu sanılıyor, ortasına dokunup yazınca "App Store strateji oyKadıköy'deki…" gibi
+    #     karışık mesaj gidiyordu. Kutu BOŞ açılır (yer tutucu ipucu, gerçek metin değil); ilk arama komutu kutuya yazılmaz. Canlı rcIlkAramayiKur kutuyu
+    #     doldurur: fark tek_app_esit E1.0 / E1.s gerekçesinde (canlı kusuru).
     y.r('  const [yazi, setYazi] = useState(""); const ta = useRef();\n',
         '  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n'
         '  const boyla = odak => setTimeout(() => { const e = ta.current; if (!e) return; e.style.height = "auto"; e.style.height = Math.min(120, e.scrollHeight) + "px"; if (odak) { try { e.focus({preventScroll: true}); e.setSelectionRange(e.value.length, e.value.length); } catch (x) {} } }, 0);\n'
-        '  useEffect(() => { if (ui.komut) return; const t = ilkArama(ui.is); setYazi(v => !v.trim() || v === ilkRef.current ? t : v); ilkRef.current = t; if (ta.current) ta.current.style.height = ""; }, [ui.aktifIs]);\n'
+        '  useEffect(() => { if (ui.komut) return; setYazi(v => v === ilkRef.current ? "" : v); ilkRef.current = ""; if (ta.current) ta.current.style.height = ""; }, [ui.aktifIs]);\n'
         '  const doldur = t => { setYazi(t); boyla(true); };\n')
     y.r('      <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" ',
         '      <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" className=${yazi && yazi === ilkRef.current ? "ilk" : null} onFocus=${() => boyla(false)} onBlur=${() => { if (ta.current && yazi === ilkRef.current) ta.current.style.height = ""; }} ')
@@ -760,7 +767,7 @@ def sina():
     say('S14-2 robot kartı: canlı adım komutu gider, uydurma kural 0', 'const CANLI_ROBOT = {' in g and 'ui.yeniSohbet(a[2]' in g and 'Bu üç satır örnek' not in g)
     say('S14-2 müşteri: durum bildirimi + kazanıldı tutarı + canlı istem', all(x in g for x in ('`Durum: ${LEAD_ETIKET[k]}', 'kazanıldı. Satış tutarı (TL)?', 'SOR_ISTEM[k](leadBaglam(m), dur)')))
     # S14-2 deneme 2: karşılamanın canlı işlevleri + müşteri durumunun kaydı (ölçüm: tek_app_esit.mjs E1.0-E1.dene · E4.kalici)
-    say('S14-2 ilk arama komutu: canlı üç kalıp, gönderilmez', all(x in g for x in ('bölgesindeki ${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.', '${ne}. Bu işi alabilecek 20 yeni lead ara.', 'const t = ilkArama(ui.is); setYazi(')))
+    say('denetim bulgu 3: yazma kutusu boş açılır (ilk arama komutu kutuya yazılmaz; ilkArama kuralı canlıyla aynı kalır)', all(x in g for x in ('bölgesindeki ${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.', '${ne}. Bu işi alabilecek 20 yeni lead ara.', 'setYazi(v => v === ilkRef.current ? "" : v); ilkRef.current = "";')) and 'const t = ilkArama(ui.is); setYazi(' not in g)
     say('S14-2 karşılama sırası: test bandı → Başlangıç → Durum → Şunu dene, MONEY IN kartından önce', 0 < g.index('<div className="icerik kd-ust">') < g.index('<div className="baslangic">') < g.index('<${KarsilaDurum}/>') < g.index('<${SunuDene} doldur=${doldur}/>') < g.index('<${ParaKart}/>'))
     say('S14-2 Şunu dene 4 çip + hedef kitle kısa adı (split ·)', g.count('["Bekleyenleri göster", ') == 1 and 'split("·")[0].trim()' in g and 'icpKisa(is) ? `${icpKisa(is)} segmentinde 10 yeni lead ara`' in g)
     say('S14-2 müşteri durumu kayıtta (sayfa durumu 0), listede durum', 'const [durS, setDur]' not in g and 'const d = m.durum || ilkDurum(m)' in g and '${LEAD_ETIKET[m.durum || ilkDurum(m)]} · ${m.tur}' in g)
