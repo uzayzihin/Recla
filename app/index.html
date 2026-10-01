@@ -1,7 +1,7 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Recla · tek prototip</title>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Recla · satış robotu</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FF0033">
-<!--rc-proto--><script>(function(){try{var q=new URLSearchParams(location.search),L={},d=document.documentElement;try{L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";var bs=(q.has("baslik")?q.get("baslik"):L.baslik||"").toLowerCase();if(bs!=="tip")bs="claude";d.setAttribute("data-baslik",bs);if((q.has("palet")||q.has("tema")||q.has("baslik"))&&!q.has("onizle")){try{var Y={};for(var k in L)Y[k]=L[k];Y.v=2;Y.palet=p;Y.tema=t;Y.baslik=bs;localStorage.setItem("rc-proto",JSON.stringify(Y))}catch(e){}}var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\/pb\/?$/.test(location.pathname);if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}else if(th){d.setAttribute("data-theme",th);}var pp=d.getAttribute("data-pp");if(pp){var h=location.hash.slice(1).split("-").filter(function(x){return x&&x!=="mevcut"&&x!=="ff"});if(!h.length)h.push("a");h.push(pp==="p0"?"mevcut":"ff");history.replaceState(null,"",location.pathname+location.search+"#"+h.join("-"));}}catch(e){}})();</script><script src="/prototip/serit.js" defer></script><script>(function () {
+<!--rc-canli--><meta name="rc-surum" content="prototip/tek e6f6ef3e (81013716) · tek-son: kabuk gizli, seçimler açılış varsayılanında"><script>(function(){try{try{localStorage.removeItem("rc-proto");localStorage.removeItem("rc-pb2")}catch(e){}var u=new URL(location.href),q=u.searchParams,deg=0;["palet","tema","baslik","zemin","olcek","wrap","onizle"].forEach(function(k){if(q.has(k)){q.delete(k);deg=1}});var app=/^\/(app|pb)(\/|$)/.test(location.pathname),Y=/^(b|c|mevcut|fikir|kuruluyor|tarama|anladim|taslaklar|kararlar|prototip)$/;function temiz(){if(!app)return null;var t=location.hash.slice(1).split("-"),k=t.filter(function(x){return !Y.test(x.toLowerCase())});return k.length===t.length?null:k.join("-")}var h=temiz();if(deg||h!==null)history.replaceState(history.state,"",u.pathname+u.search+(h===null?location.hash:h?"#"+h:""));if(app)addEventListener("hashchange",function(){var h=temiz();if(h!==null)history.replaceState(history.state,"",location.pathname+location.search+(h?"#"+h:""))});document.documentElement.setAttribute("data-canli","1")}catch(e){}})();</script><!--/rc-canli--><!--rc-proto--><script>(function(){try{var q=new URLSearchParams(location.search),L={},d=document.documentElement;try{L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";var bs=(q.has("baslik")?q.get("baslik"):L.baslik||"").toLowerCase();if(bs!=="tip")bs="claude";d.setAttribute("data-baslik",bs);if((q.has("palet")||q.has("tema")||q.has("baslik"))&&!q.has("onizle")){try{var Y={};for(var k in L)Y[k]=L[k];Y.v=2;Y.palet=p;Y.tema=t;Y.baslik=bs;localStorage.setItem("rc-proto",JSON.stringify(Y))}catch(e){}}var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\/pb\/?$/.test(location.pathname);if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}else if(th){d.setAttribute("data-theme",th);}var pp=d.getAttribute("data-pp");if(pp){var h=location.hash.slice(1).split("-").filter(function(x){return x&&x!=="mevcut"&&x!=="ff"});if(!h.length)h.push("a");h.push(pp==="p0"?"mevcut":"ff");history.replaceState(null,"",location.pathname+location.search+"#"+h.join("-"));}}catch(e){}})();</script><script src="/prototip/serit.js" defer></script><script>(function () {
 try {
 var d = document, k = d.documentElement, OLCEK = [1, 1.125, 1.25], A = "rc-pb2", L = {}, q = new URLSearchParams(location.search), yaz = 0;
 try { L = JSON.parse(localStorage.getItem(A) || "{}") || {}; } catch (e) {}
@@ -1485,7 +1485,7 @@ function OnayEkrani() {
           : ui.is.yol ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Hepsi temiz</b><span>Yeni taslak gelince burada göreceksin. Şimdi Recla'ya yeni bir iş ver.</span><button className="hap dolu-hap" onClick=${() => ui.git("sohbet")}>Sohbete git</button></div>`
           : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Önce MONEY IN yolu</b><span>${ui.is.ad} için ilk paranın nereden geleceğini seç; taslakları ben yazarım.</span><button className="hap dolu-hap" onClick=${() => ui.paraAc()}>Yolları gör</button></div>`}
       </div>
-      <div className="ornek">Prototip · örnek veri, gerçek müşteri değil</div>
+      <div className="ornek">Önizleme · örnek veri, gerçek müşteri değil</div>
     </div>
   <//>`;
 }
@@ -1513,7 +1513,7 @@ function CevapEkrani() {
           </button>`)}
         </div>`}
       </div>
-      <div className="ornek">Prototip · örnek veri</div>
+      <div className="ornek">Önizleme · örnek veri</div>
     </div>
   <//>`;
 }
@@ -1573,7 +1573,7 @@ function MusteriEkrani() {
         </button>`)}</div></div>`)
         : data && !data.length ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Henüz aday yok</b><span>${ui.is.ad} kaydında müşteri yok. MONEY IN yolunu seç; adayları robot çıkarsın.</span><button className="hap dolu-hap" onClick=${() => ui.paraAc()}>Yolları gör</button></div>`
         : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Sonuç yok</b><span>Aramayı değiştir ya da Recla'dan yeni aday iste.</span></div>`}
-      <div className="ornek">Prototip · adaylar örnek, gerçek kişi ya da kurum değil</div>
+      <div className="ornek">Önizleme · adaylar örnek, gerçek kişi ya da kurum değil</div>
     </div>
   <//>`;
 }
@@ -1661,14 +1661,14 @@ function Konusma({id, ilk}) {
   const cevapla = async metin => {
     if (window.__olcumCevap) { const x = window.__olcumCevap; window.__olcumCevap = null; await dusun(900); ekle({kim: "r", metin: x}); return; }  // ölçüm kancası (E2X)
     const t = katla(metin);
-    if (/^Lead: "/.test(metin) || t.includes("motorunu calistir")) { await dusun(900, "calisiyor"); ekle({kim: "r", metin: "Aldım, çalıştırıyorum. Taslak çıkarsa Onay'a koyarım; sen bakmadan hiçbir şey gitmez. Prototipte bu cevap örnek: gerçek sürümde robotun motoru yazar."}); return; }
+    if (/^Lead: "/.test(metin) || t.includes("motorunu calistir")) { await dusun(900, "calisiyor"); ekle({kim: "r", metin: "Aldım, çalıştırıyorum. Taslak çıkarsa Onay'a koyarım; sen bakmadan hiçbir şey gitmez. Önizlemede bu cevap örnek: gerçek sürümde robotun motoru yazar."}); return; }
     if (t.includes("money") || t.includes("para") || t.includes("yol")) {
       await dusun(700); const is = ui.is; const yol = is.yol && is.yollar.find(y => y.id === is.yol);
       ekle({kim: "r", metin: yol ? `${is.ad} için seçili yol: ${yol.ad}. Ödeyen müşteri şu an ${is.odeyen}.` : `${is.ad} için ${is.yollar.filter(y => !y.kapali).length} yol hazırladım. Token satışı önermiyorum: kaynak izinde yok, hukuk ve ödeme içeriyor.`});
       ekle({kim: "r", kart: {baslik: "MONEY IN yolu", alt: yol ? yol.ad : `${is.yollar.filter(y => !y.kapali).length} seçenek · 1 dakika`, dugmeler: [["Yolları gör", "para", 1]]}});
     } else if (t.includes("bul") || t.includes("ara") || t.includes("listele")) {
       await dusun(700); ekle({kim: "r", metin: "Haritada ve yorumlarda arıyorum. Adres, çalışma saati ve yorumlardaki dertleri topluyorum."});
-      await dusun(1300, "ariyor", "recla_search_leads"); ekle({kim: "r", kart: {baslik: "3 örnek aday", alt: "Prototip · gerçek kurum değil", dugmeler: [["Müşterilere ekle", "ekle-aday", 1], ["İlk mesajları yaz", "yaz"]]}});
+      await dusun(1300, "ariyor", "recla_search_leads"); ekle({kim: "r", kart: {baslik: "3 örnek aday", alt: "Önizleme · gerçek kurum değil", dugmeler: [["Müşterilere ekle", "ekle-aday", 1], ["İlk mesajları yaz", "yaz"]]}});
     } else if (t.includes("onay") || t.includes("taslak")) {
       await dusun(700); const n = (q.getQueryData(["onay"]) || []).length;
       ekle({kim: "r", metin: n ? `Onay'da ${n} taslak var. Her birinde neden o mesajı yazdığımı da not ettim.` : "Onay'da bekleyen taslak yok. Yeni aday bulayım mı?"});
@@ -1706,7 +1706,7 @@ function Konusma({id, ilk}) {
       }, cikis);
     } else if (ey === "ekle-aday") {
       const ids = ["y1", "y2", "y3"].map(x => x + Date.now());
-      await api.musteriEkle([1, 2, 3].map((n, i) => ({id: ids[i], ad: `Örnek aday ${n} (örnek)`, tur: ui.is.tur || "Aday", ilce: "örnek aday", asama: 0, sicak: false, yeni: true, sonraki: "İlk mesajı yazmamı iste", sohbet: id, not: `${ui.is.ad} için aramada çıktı. Prototip: gerçek kurum değil.`, olusma: Date.now()})));
+      await api.musteriEkle([1, 2, 3].map((n, i) => ({id: ids[i], ad: `Örnek aday ${n} (örnek)`, tur: ui.is.tur || "Aday", ilce: "örnek aday", asama: 0, sicak: false, yeni: true, sonraki: "İlk mesajı yazmamı iste", sohbet: id, not: `${ui.is.ad} için aramada çıktı. Önizleme: gerçek kurum değil.`, olusma: Date.now()})));
       q.invalidateQueries({queryKey: ["musteri"]});
       ui.bildir("3 aday Müşteriler'e eklendi", {yesil: true, geriAl: async () => { await api.musteriSil(ids); q.invalidateQueries({queryKey: ["musteri"]}); }});
     } else if (ey === "takvim") ui.bildir("Perşembe 14:00 takvime eklendi", {yesil: true});
@@ -1771,7 +1771,7 @@ const MOTOR_ESLEME = {marketing: ["marketing"], business: ["business"], automati
 async function motorKurallari(anahtar) {
   try {
     const r = await fetch("/prototip/motor-kurallari.json", {cache: "no-store"});
-    if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return {hata: `prototip veritabanına bağlı değil (motor-kurallari.json ${r.status})`};
+    if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return {hata: `önizleme veritabanına bağlı değil (motor-kurallari.json ${r.status})`};
     const d = await r.json(); const izin = MOTOR_ESLEME[anahtar] || [];
     return {kurallar: (d.satirlar || []).filter(x => izin.includes(x.engine)), kaynak: d.kaynak};
   } catch (e) { return {hata: String(e.message || e)}; }
@@ -2485,7 +2485,7 @@ function RobotlarSayfa() {
       ${ui.akis === "a" && h`<div className="grup"><div className="grup-bas"><span>Sistem robotları</span></div>
         <div className="liste" style=${{"--girinti": "58px"}}>${OPERASYON.map(([ad, alt, d]) => h`<button className="satir" key=${ad} aria-pressed=${ui.aktifRobot === OPERASYON_ANAHTAR[ad]} onClick=${() => { haptik(12); ui.robotSec(OPERASYON_ANAHTAR[ad]); }}>
           <span className="ikon-kutu" style=${{background: "var(--kart2)"}}><img src=${ui.robot} alt="" style=${{width: 22, height: 22}}/></span><span className="orta"><span>${ad}</span><span className="alt">${alt}</span></span>${ui.aktifRobot === OPERASYON_ANAHTAR[ad] ? h`<${Ik} ad="tik" st=${{color: "var(--kirmizi-metin)", width: 22, height: 22, strokeWidth: 2.6}}/>` : DURUM_IK[d]}</button>`)}</div>
-        <div className="grup-alt">Dokun: robot seçilir, çekmecede adı yazar. Dönen simge: çalışıyor · kırmızı nokta: seni bekliyor · boş halka: boşta. Prototipte örnek.</div></div>`}
+        <div className="grup-alt">Dokun: robot seçilir, çekmecede adı yazar. Dönen simge: çalışıyor · kırmızı nokta: seni bekliyor · boş halka: boşta. Önizlemede örnek.</div></div>`}
     </div>
   <//>`;
 }
@@ -2592,8 +2592,8 @@ function AraclarSayfa() {
         <div className="liste" style=${{"--girinti": "58px"}}>${ARACLAR.map(([ik, ad, alt]) => h`<div className="satir" key=${ad}>
           <span className="ikon-kutu" style=${{background: bagli[ad] ? "var(--yesil)" : "var(--gri)"}}><${Ik} ad=${ik}/></span>
           <span className="orta"><span>${ad}</span><span className="alt">${alt}</span></span>
-          <span role="switch" className="anahtar" aria-checked=${!!bagli[ad]} aria-label=${ad} onClick=${() => { haptik(); setB(b => ({...b, [ad]: !b[ad]})); ui.bildir(`${ad} ${bagli[ad] ? "bağlantısı kesildi" : "bağlandı"} · prototip`, {yesil: !bagli[ad]}); }}></span></div>`)}</div></div>
-      <div className="ornek">Prototip · gerçek bağlantı yapılmaz</div>
+          <span role="switch" className="anahtar" aria-checked=${!!bagli[ad]} aria-label=${ad} onClick=${() => { haptik(); setB(b => ({...b, [ad]: !b[ad]})); ui.bildir(`${ad} ${bagli[ad] ? "bağlantısı kesildi" : "bağlandı"} · önizleme`, {yesil: !bagli[ad]}); }}></span></div>`)}</div></div>
+      <div className="ornek">Önizleme · gerçek bağlantı yapılmaz</div>
     </div>
   <//>`;
 }
@@ -2694,7 +2694,7 @@ function AnaEkran() {
         <div className="liste" style=${{"--girinti": "66px"}}>${(soh || []).slice(0, 3).map(k => h`<button className="satir" key=${k.id} onClick=${() => ui.push({tur: "konusma", id: k.id})}>
           ${k.robot ? h`<div className="avatar robot" style=${{width: 36, height: 36}}><img src=${ui.robot} alt=""/></div>` : h`<div className="avatar" style=${{width: 36, height: 36, fontSize: 15}}>${k.ad[0]}</div>`}
           <span className="orta"><span style=${{fontWeight: 600}}>${k.ad}</span><span className="alt">${k.onizleme}</span></span>${k.okunmamis > 0 && h`<span className="okunmadi"></span>`}</button>`)}</div></div>`}
-      <div className="ornek">${is.kaynak ? `Olgular kayıttan · ${is.kaynak}` : "Prototip"}</div>
+      <div className="ornek">${is.kaynak ? `Olgular kayıttan · ${is.kaynak}` : "Önizleme"}</div>
     </div>
   <//>`;
 }
@@ -2751,14 +2751,12 @@ function DahaEkrani() {
       <div className="liste" style=${{"--girinti": "58px"}}>
         <${Satir} ik="arac" renk="#FF9500" ad="Araçlar" deger=${ARACLAR.length + " bağlantı"} onClick=${() => ui.push({tur: "araclar"})}/>
         <${Satir} ik="sistem" renk="#5856D6" ad="İşletmeler" deger=${ui.isler.length + " iş"} onClick=${() => ui.isSeciciAc()}/>
-        <${Satir} ik="hedef" renk="var(--kirmizi)" ad="Prototip: akış ve renk" deger=${ui.akis.toUpperCase() + " · " + (ui.palet === "mevcut" ? "mevcut" : "#FF0033")} onClick=${() => ui.akisAc()}/>
-        <${Satir} ik="kitap" renk="#0A84FF" ad="Tasarım kararları" deger="Kaynak izi kimlikleri" onClick=${() => ui.push({tur: "kararlar"})}/>
         <${Satir} ik="zil" renk="#8E8E93" ad="Ayarlar" deger="Görünüm · hesap" onClick=${() => ui.push({tur: "ayarlar"})}/>
         <${Satir} ik="yardim" renk="#8E8E93" ad="Yardım ve canlı destek" onClick=${() => ui.push({tur: "yardim"})}/>
       </div>
       <div className="liste"><button className="satir kirmizi-yazi" onClick=${() => ui.tabakaAc(h`<${DurdurTabaka}/>`, "Robotları durdur")}>Robotları durdurmayı iste</button></div>
       <div className="grup-alt" style=${{textAlign: "center", display: "flex", flexDirection: "column", gap: 8, alignItems: "center"}}>
-        <span>Recla · tek prototip · olgular kayıttan, adaylar örnek</span>
+        <span>Recla · olgular kayıttan, adaylar örnek</span>
         <button className="hap" onClick=${surum} disabled=${denetle}>${denetle ? "Denetleniyor…" : "Güncellemeleri denetle"}</button>
       </div>
     </div>
@@ -2768,7 +2766,7 @@ function DurdurTabaka() {
   const ui = useUI();
   return h`<div className="tabaka-ic">
     <div className="sonra"><${Ik} ad="dur"/><span>Bütün robotlar yeni mesaj yazmayı ve göndermeyi hemen bırakır. İstek destek@recla.app adresine gider; kurucu onaylar.</span></div>
-    <button className="dg birincil tam" onClick=${() => { ui.tabakaKapat(); ui.bildir("Prototip: istek gönderilmedi"); }}>Durdurmayı iste</button>
+    <button className="dg birincil tam" onClick=${() => { ui.tabakaKapat(); ui.bildir("Önizleme: istek gönderilmedi"); }}>Durdurmayı iste</button>
     <button className="dg sade tam" onClick=${() => ui.tabakaKapat()}>Vazgeç</button>
   </div>`;
 }
@@ -3021,9 +3019,9 @@ function cGenel(g) {
   const ham = (g.magaza || (g.site ? g.site.replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[./]/)[0] : "") || g.google || (g.insta || "").replace("@", "")).trim() || "Yeni iş";
   const ad = ham.charAt(0).toLocaleUpperCase("tr-TR") + ham.slice(1);
   return {ad, bilinen: false,
-    tarama: [...[[g.site, "Site"], [g.magaza, "App Store"], [g.insta, "Instagram"], [g.google, "Google işletme"]].filter(x => x[0] && x[0].trim()).map(([v, k]) => [k + " · " + v.trim(), "Sayfa okunur: ne sattığın, fiyat, yorumlar. Prototip gerçek tarama yapmaz.", "örnek", "gerçek sürümde"]),
+    tarama: [...[[g.site, "Site"], [g.magaza, "App Store"], [g.insta, "Instagram"], [g.google, "Google işletme"]].filter(x => x[0] && x[0].trim()).map(([v, k]) => [k + " · " + v.trim(), "Sayfa okunur: ne sattığın, fiyat, yorumlar. Önizleme gerçek tarama yapmaz.", "örnek", "gerçek sürümde"]),
       ["Kitle ve benzerleri", "Yorumlardan ve benzer işlerden müşteri tipi çıkarılır.", "örnek", "gerçek sürümde"]],
-    ozet: [["Ne satıyorsun", "████ · prototip tarama yapmaz; gerçek sürümde bağladığın sayfadan okunur.", "kayıtta yok", "ölçülmedi"], ["Kime", "████ · yorumlardan ve benzer işlerden çıkarılır.", "kayıtta yok", "ölçülmedi"], ["MONEY IN", "████ · özet onaylanınca ilk müşteri tipi seçilir.", "kayıtta yok", "ölçülmedi"], ["İlk hedef", "İlk ödeyen müşteri.", "örnek", "[TÜRETİLDİ]"]],
+    ozet: [["Ne satıyorsun", "████ · önizleme tarama yapmaz; gerçek sürümde bağladığın sayfadan okunur.", "kayıtta yok", "ölçülmedi"], ["Kime", "████ · yorumlardan ve benzer işlerden çıkarılır.", "kayıtta yok", "ölçülmedi"], ["MONEY IN", "████ · özet onaylanınca ilk müşteri tipi seçilir.", "kayıtta yok", "ölçülmedi"], ["İlk hedef", "İlk ödeyen müşteri.", "örnek", "[TÜRETİLDİ]"]],
     taslak: [1, 2, 3].map(n => [`Aday ${n} (örnek)`, "posta", `${ad} ile tanışma`, `Merhaba,\n${ad} olarak size kısa bir önerimiz var. Gerçek sürümde bu cümleyi sitenden okuduğum teklifle yazarım.\n15 dakikalık bir görüşme uygun mu?`])};
 }
 function KarsilamaC({bitir, kapat, bGec, adim0}) {
@@ -3061,7 +3059,7 @@ function KarsilamaC({bitir, kapat, bGec, adim0}) {
       <div className="c-bas"><${Rh} src=${ui.robot} sinif="kz-robot" hal=${tara < n ? "okuyor" : "bosta"}/><h1>${tara < n ? "İşini okuyorum" : h`<em>Okudum</em>`}</h1></div>
       <div className="tarama-cubuk" aria-hidden="true"><i style=${{width: Math.min(tara, n) / n * 100 + "%"}}></i></div>
       <div className="dusunme">${V.tarama.map(([b, s, e, k], i) => h`<div className="sat" key=${i}>${tara > i ? h`<${Ik} ad="tik"/>` : h`<span className="bekle"></span>`}<span className="c-sat"><b className="c-b">${b}</b>${tara > i ? h`<span className="c-s">${s}</span><span className="c-iz"><span className=${"kaynak-e " + ETK[e]}>${e}</span><span className="kaynak">${k}</span></span>` : h`<span className="c-s">Okunuyor…</span>`}</span></div>`)}</div>
-      <div className="ornek">“gerçek” = Recla kaydında ölçülmüş (28 Eyl) · “örnek” = gerçek sürümde robot okur · prototip hiçbir siteye bağlanmaz</div>
+      <div className="ornek">“gerçek” = Recla kaydında ölçülmüş (28 Eyl) · “örnek” = gerçek sürümde robot okur · önizleme hiçbir siteye bağlanmaz</div>
     </div>`}
     ${adim === 2 && h`<div className="kz-adim" key="2">
       <h1>İşini <em>böyle anladım</em></h1>
@@ -3174,7 +3172,7 @@ function EkleTabaka() {
     <label className="kz-girdi" style=${{cursor: "pointer"}}><${Ik} ad="kitap"/><span style=${{display: "flex", flexDirection: "column", flex: 1, padding: "6px 0"}}><small style=${{fontSize: 12, color: "var(--etiket2)"}}>Dosya ya da fotoğraf</small><span>${dosya || "Seç"}</span></span>
       <input id="ek-dosya" type="file" accept="image/*,.pdf,.csv,.txt" style=${{position: "absolute", opacity: 0, width: 1, height: 1}} onChange=${e => setDosya(e.target.files[0] ? e.target.files[0].name : null)}/></label>
     <div className="kz-girdi"><${Ik} ad="site"/><label><small>Bağlantı</small><input id="ek-bag" value=${bag} onInput=${e => setBag(e.target.value)} placeholder="https://"/></label></div>
-    <div className="ornek">Prototip: dosya yüklenmez, yalnız adı mesaja eklenir</div>
+    <div className="ornek">Önizleme: dosya yüklenmez, yalnız adı mesaja eklenir</div>
     <button className="dg birincil tam" disabled=${!dosya && !bag.trim()} style=${dosya || bag.trim() ? null : {opacity: .45}} onClick=${ekle}><${Ik} ad="arti"/>Mesaja ekle</button>
   </div>`;
 }
@@ -3221,20 +3219,20 @@ function SistemTabaka() {
       ${derinAcik && DERIN_AD.map(([id, ad]) => h`<button className="satir pb2-sis" key=${id} role="radio" aria-checked=${String(s.d === id)} onClick=${() => { haptik(4); yaz({d: id}); }}><span className="orta"><span>${ad}</span></span>${s.d === id ? h`<${Ik} ad="tik" s="pb2-tik"/>` : h`<span className="pb2-tik-yer"></span>`}</button>`)}</div>
     <div className="liste"><button className="satir" aria-expanded=${String(acik)} onClick=${() => setAcik(x => !x)}><span className="orta"><span>Diğer sistemler</span></span><span className="deger">${diger.length}</span><${Ik} ad="ok" s="ok"/></button>
       ${acik && h`<div role="radiogroup" aria-label="Diğer sistemler">${diger.map(k => h`<${SistemSatir} key=${k.klasor} k=${k} secili=${s.k === k.klasor} sec=${sec}/>`)}</div>`}</div>
-    <div className="ornek">Seçim bu sohbetin kaynak izi alanını belirler: alıntı yalnız o kampüsün ham kaynak kayıtlarından (Masters/). Liste diskten ölçüldü (${KAMPUS.olcum}). Prototip: cevap üretilmez; derinlik yalnız arayüz.</div>
+    <div className="ornek">Seçim bu sohbetin kaynak izi alanını belirler: alıntı yalnız o kampüsün ham kaynak kayıtlarından (Masters/). Liste diskten ölçüldü (${KAMPUS.olcum}). Önizleme: cevap üretilmez; derinlik yalnız arayüz.</div>
   </div>`;
 }
 function BaglamTabaka() {
   const ui = useUI(); const sonra = f => { ui.tabakaKapat(); setTimeout(f, 320); };
   return h`<div className="tabaka-ic pb2-tabaka">
     <div className="pb2-seridi">
-      <button className="pb2-kare" onClick=${() => ui.bildir("Prototip: kamera açılmaz")}><${Ik} ad="kamera"/><span>Kamera</span></button>
-      <div className="pb2-kare pb2-bos"><span>Son görseller</span><small>prototipte okunmaz</small></div>
+      <button className="pb2-kare" onClick=${() => ui.bildir("Önizleme: kamera açılmaz")}><${Ik} ad="kamera"/><span>Kamera</span></button>
+      <div className="pb2-kare pb2-bos"><span>Son görseller</span><small>önizlemede okunmaz</small></div>
     </div>
     <div className="liste"><button className="satir" onClick=${() => sonra(() => ui.tabakaAc(h`<${EkleTabaka}/>`, "Ekle"))}><${Ik} ad="dosya" s="pb2-ik"/><span className="orta"><span>Dosya ekle</span></span></button></div>
     <div className="liste"><button className="satir" onClick=${() => sonra(() => ui.git("onay"))}><${Ik} ad="simsek" s="pb2-ik"/><span className="orta"><span>İzin</span></span><span className="deger">Sen onaylamadan gitmez</span><${Ik} ad="ok" s="ok"/></button></div>
     <div className="liste"><button className="satir" onClick=${() => sonra(() => ui.acSayfa({tur: "araclar"}))}><${Ik} ad="bag2" s="pb2-ik"/><span className="orta"><span>Bağlantılar</span></span><${Ik} ad="ok" s="ok"/></button></div>
-    <div className="ornek">Prototip: dosya yüklenmez, kamera açılmaz; yalnız arayüz.</div>
+    <div className="ornek">Önizleme: dosya yüklenmez, kamera açılmaz; yalnız arayüz.</div>
   </div>`;
 }
 function SesTabaka() {
@@ -3254,12 +3252,11 @@ function AyarlarSayfa({geri}) {
         <div className="satir"><span className="orta"><span>Ad</span></span><span className="deger">${ui.kisi || "Yeni üye"}</span></div>
         <div className="satir"><span className="orta"><span>E-posta</span></span><span className="deger yok-kutu">████</span></div>
         <div className="satir"><span className="orta"><span>Plan</span></span><span className="deger yok-kutu">████</span></div>
-      </div><div className="grup-alt">Prototip: hesap bilgisi gösterilmez.</div></div>
+      </div><div className="grup-alt">Önizleme: hesap bilgisi gösterilmez.</div></div>
       <div className="grup"><div className="grup-bas"><span>Kanallar</span></div><div className="liste">
         <button className="satir" onClick=${() => ui.acSayfa({tur: "araclar"})}><span className="orta"><span>Mail</span><span className="alt">${aracBagli("Gmail") ? "Gmail bağlı" : "Gmail bağlı değil · Araçlar'da bağla"}</span></span><${Ik} ad="ok" s="ok"/></button></div></div>
       <div className="grup"><div className="grup-bas"><span>Görünüm</span></div>
-        <${Bolumlu} secenekler=${[["sistem", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]]} deger=${tema} degis=${temaDegis}/>
-        <${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>
+        <${Bolumlu} secenekler=${[["sistem", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]]} deger=${tema} degis=${temaDegis}/></div>
       <div className="grup"><div className="liste" style=${{"--girinti": "16px"}}>
         <div className="satir"><span className="orta"><span>Dil</span></span><span className="deger">Türkçe</span></div>
         <button className="satir" role="switch" aria-checked=${ui.ayar.bildirim} onClick=${() => { haptik(); ui.ayarDegis("bildirim"); }}><span className="orta"><span>Bildirimler</span></span><span className="anahtar" aria-hidden="true" aria-checked=${ui.ayar.bildirim}></span></button>
@@ -3296,13 +3293,13 @@ function GirisEkrani({gir}) {
       <h1>Müşterini bulur, mesajını yazar, <em>sen onaylarsın.</em></h1>
       <p className="alt">Recla'ya giriş. Google ile girersin: yalnız kimlik. Göndermek için Gmail'i sonra bağlarsın.</p>
       ${eposta && !gitti && h`<div className="kz-girdi" style=${{width: "100%", boxSizing: "border-box"}}><${Ik} ad="posta"/><label><small>E-posta</small><input id="giris-eposta" type="email" value=${adres} onInput=${e => setAdres(e.target.value)} placeholder="ornek@ornek.test"/></label></div>`}
-      ${gitti && h`<div className="sonra" style=${{textAlign: "left"}}><${Ik} ad="tik"/><span>Prototip: bağlantı gönderilmedi. Gerçek uygulamada e-postana giriş bağlantısı gelir.</span></div>`}
+      ${gitti && h`<div className="sonra" style=${{textAlign: "left"}}><${Ik} ad="tik"/><span>Önizleme: bağlantı gönderilmedi. Gerçek uygulamada e-postana giriş bağlantısı gelir.</span></div>`}
     </div></div>
     <div className="kz-alt">
       ${!eposta ? h`<button className="dg birincil tam" onClick=${bitir}>Google ile devam et</button><button className="dg sade tam" onClick=${() => setE(true)}><${Ik} ad="posta"/>E-posta ile devam et</button>`
         : !gitti ? h`<button className="dg birincil tam" disabled=${!adres.includes("@")} style=${adres.includes("@") ? null : {opacity: .45}} onClick=${() => setGitti(true)}>Giriş bağlantısı gönder</button><button className="dg sade tam" onClick=${() => setE(false)}>Geri</button>`
         : h`<button className="dg birincil tam" onClick=${bitir}>Bağlantıya tıkladım, devam</button>`}
-      <div className="ornek">Prototip · hesap açılmaz, giriş yapılmaz</div>
+      <div className="ornek">Önizleme · hesap açılmaz, giriş yapılmaz</div>
     </div>
   </div>`;
 }
@@ -3467,7 +3464,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
   // C bitti: CryptoHighway (kayıttan) ya da bağlanan yeni iş · özet onaylandı · 3 taslak Onay'da
   const cBitir = ({V, ozet}) => {
     const t = Date.now();
-    const taslak = V.taslak.map(([k, kanal, konu, metin], i) => ({id: "oc" + t + i, kime: k, kanal, saat: "şimdi", konu, metin, neden: V.bilinen ? "İşini bağlarken okuduğum kayıttan · cryptohighway.md:4" : "prototip: gerçek tarama yok · örnek"}));
+    const taslak = V.taslak.map(([k, kanal, konu, metin], i) => ({id: "oc" + t + i, kime: k, kanal, saat: "şimdi", konu, metin, neden: V.bilinen ? "İşini bağlarken okuduğum kayıttan · cryptohighway.md:4" : "önizleme: gerçek tarama yok · örnek"}));
     const kime = (ozet.find(r => r[0] === "Kime") || [])[1] || "";
     if (V.bilinen) {
       const is = VERI.ch; if (kime && !kime.startsWith("████")) is.kime = kime;
@@ -3586,4 +3583,4 @@ function Kutlama() {
 
 ReactDOM.createRoot(document.getElementById("kok")).render(h`<${QueryClientProvider} client=${qc}><${Kok}/><//>`);
 })();
-</script>
+</script><!--rc-canli-css--><style id="rc-canli-css">#rc-serit,#rc-harita,#rc-gorunum,#rc-serit-yer{display:none!important}html.rc-app .yan-not,html.rc-app .renk-serit{display:none!important}html.rc-app body{margin:0}html.rc-app .bb-app{margin:0}@media (min-width:640px) and (min-height:700px){html.rc-app:root{--gu:0px;--ga:0px}html.rc-app body{background:var(--bg)}html.rc-app #kok .sahne{padding:0!important;gap:0!important}html.rc-app #kok .cihaz{width:min(733px,100%)!important;height:100%!important;border-radius:0!important;box-shadow:none!important}html.rc-app .durum-cubugu,html.rc-app .ada,html.rc-app .ev-cizgisi{display:none!important}}</style><!--/rc-canli-css-->
