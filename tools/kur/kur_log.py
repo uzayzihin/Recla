@@ -186,44 +186,96 @@ def _dizinler(ad):
         raise LogDurdu("%s kaydı okunamadı: kayıt dizini yok; sayfa BASILMADI" % ad)
     return kok, sorted(d for d in kok.iterdir() if d.is_dir())
 
-def _ortak_gizli(kok, dizinler):
-    """Gizli iğne = dizin yolunun TAMAMI ve türevleri: tam ad (alt dizinler dahil) · zaman damgasız tam slug · URL-kodlu ad.
+# Kamu metni = sitenin yayındaki sayfalarının görünür metni. Günlük ve hareket sayfaları HARİÇ: onlar kayıttan basılır,
+# bir sızıntı kendi basıldığı sayfayla "kamu kelimesi" olup kendini aklayamaz. Yayın dışı klasörler (.vercelignore) de hariç.
+KAMU_HARIC = re.compile(r"^(?:node_modules|\.git|test|tools|supabase|docs|outputs|infra|n8n|geo/system-builder|robots/[^/]+/log"
+                        r"|robots/hareket)(?:/|$)")
+_KAMU = None
+
+def kamu_metni(depo=None):
+    """Sitenin basılı sayfalarının görünür metni (katlanmış, sayfalar " " ile bitişik). Elle liste değil, her basımda ölçülür."""
+    global _KAMU
+    if depo is None and _KAMU is not None:
+        return _KAMU
+    kok = pathlib.Path(depo or O.DEPO)
+    p = []
+    for f in sorted(kok.rglob("*.html")):
+        if KAMU_HARIC.match(f.relative_to(kok).as_posix()):
+            continue
+        d = re.sub(r"<(script|style|head)\b.*?</\1>", " ", f.read_text(encoding="utf-8", errors="replace"), flags=re.S | re.I)
+        p.append(katla(html.unescape(re.sub(r"<[^>]+>", " ", d))))
+    if not "".join(p).strip():
+        raise LogDurdu("kamu metni ölçülemedi: %s altında sayfa yok; iğne sıradan kelimeyi ayıramaz, basım DURDU" % kok)
+    m = " " + " ".join(p) + " "
+    if depo is None:
+        _KAMU = m
+    return m
+
+def kamu_kelimeleri(depo=None):
+    return set(kamu_metni(depo).split())
+
+def _ortak_gizli(kok, dizinler, kamu=None):
+    """Gizli iğne = dizin yolu ve parçaları: tam ad (alt dizinler dahil) · URL-kodlu ad · zaman damgasız slug'ın 2+ kelimelik
+    ardışık parçası (tam slug dahil), sitenin görünür metninde AYNEN geçenler hariç · slug'ın TEK kelimeleri, yalnız sitenin
+    görünür metninde GEÇMEYENLER. Kamu metninde geçen parça kapıyı kendi sayfasında da tetikler (ölçüldü 1 Eki 21:5x: iki
+    sıradan kelimelik parçalar dört günlüğün kendi metninde, biri 161 kez); o parça ad değil, sitenin dilidir.
     Büyük/küçük harf ve ayraç türevlerini katla() karşılaştırmada zaten eşitler.
-    1 Eki (C6, şef kararı "kapı gevşemez, iğne daralır"): slug'ın TEK kelimesi artık iğne değil. 29 Eyl tarihli bir dizinin
-    6 kelimelik slug'ından tek bir kelime sitenin 102 sayfasının 87'sinin görünür metninde geçiyordu ve beş günlüğün basımını
-    durduruyordu (yanlış alarm). Tam yol ve türevleri hâlâ yakalanır (sina_igne)."""
+    1 Eki (C6, şef kararı "kapı gevşemez, iğne daralır"): 29 Eyl tarihli bir dizinin 6 kelimelik slug'ından tek bir kelime
+    sitenin 102 sayfasının 87'sinin görünür metninde geçiyordu ve beş günlüğün basımını durduruyordu (yanlış alarm).
+    İlk daraltma (fe057be6) tek kelimeyi ve 2-4 kelimelik parçaları tümden bırakmıştı (denetçi ölçtü: gizli adın ayırt edici
+    tek kelimesi ve parçaları geçiyordu). Şef kararı (1 Eki 21:4x): sıradan kelime elle listelenmez, kamu_kelimeleri() ölçer."""
+    kamu = kamu_metni() if kamu is None else kamu                    # " katlanmış metin " (kelime kümesi değil)
+    kelime = set(kamu.split())
     g = set()
     for d in dizinler:
         # Tam ad iğnesi en az 6 karakter (katlanmış): "_fis" → "fis", "fişiyle" kelimesinde yanlış alarm verirdi.
         g |= {x for x in [d.name] + [y.name for y in d.iterdir() if y.is_dir()] if len(katla(x)) >= 6}
         if not d.name.startswith("_"):
-            govde = re.sub(r"^\d{8}-\d{4,6}-?", "", d.name)
-            if len(katla(govde).split()) >= 2:                        # tam slug (tek kelimelik slug sıradan kelimedir)
-                g.add(govde)
             g.add(urllib.parse.quote(d.name, safe=""))                # URL-kodlu tam ad
+            k = katla(re.sub(r"^\d{8}-\d{4,6}-?", "", d.name)).split()
+            g |= {p for p in (" ".join(k[i:j]) for i in range(len(k)) for j in range(i + 2, len(k) + 1))
+                  if p not in kamu}                                   # 2+ kelimelik ardışık parça (kapıyla aynı alt dize ölçüsü)
+            g |= slug_kelimeleri(d.name) - kelime                     # ayırt edici tek kelime (kamu metninde yok)
     return g
 
 
 def sina_igne():
-    """Sentetik yol (gerçek kayıttan türetilmez): tam yol / tam slug / URL-kodlu / büyük harf → KALDI · yalnız sıradan kelime → GEÇER."""
+    """Sentetik yol (gerçek kayıttan türetilmez): tam yol / tam slug / 2-4 kelimelik parça / URL-kodlu / büyük harf /
+    ayırt edici tek kelime → KALDI · kamu metninde geçen tek kelime ve ayrık kelimeler → GEÇER. Kamu kelimeleri GERÇEK
+    sayfalardan ölçülür; sentetik addaki sıradan kelimelerin orada olduğu da sınanır (ölçüm boş dönerse sınama düşer)."""
     import tempfile
-    ad = "20990101-0000-ornek-gizli-yol-deneme"
+    kamu = kamu_metni()
+    sirali = ["sayfa", "kaynak", "robot", "olcum"]                    # kamuda tek tek VAR, ardışık parça olarak YOK (ölçülür)
+    ayirt = "qzvarnokel"                                              # hiçbir sayfada olmayan uydurma kelime
+    ad = "20990101-0000-%s-%s" % (ayirt, "-".join(sirali))            # slug: 5 kelime
     with tempfile.TemporaryDirectory() as t:
         d = pathlib.Path(t) / ad
         d.mkdir()
-        g = _ortak_gizli(pathlib.Path(t), [d])
+        g = _ortak_gizli(pathlib.Path(t), [d], kamu)
     def yakalar(metin):
         samanlik = " " + katla(metin) + " "
         return any(katla(x) and katla(x) in samanlik for x in g)
-    durumlar = [("tam ad", "kayıt: " + ad, True), ("tam slug", "iş ornek-gizli-yol-deneme bitti", True),
+    kelime = set(kamu.split())
+    onkosul = [("sıradan kelimeler kamu metninde ölçüldü", all(w in kelime for w in sirali)),
+               ("uydurma kelime kamu metninde yok", ayirt not in kamu),
+               ("2-4 kelimelik sıradan parçalar kamu metninde aynen yok", not any(" ".join(sirali[i:j]) in kamu
+                                                                  for i in range(4) for j in range(i + 2, 5)))]
+    durumlar = [("tam ad", "kayıt: " + ad, True), ("tam slug", "iş %s-%s bitti" % (ayirt, "-".join(sirali)), True),
                 ("URL-kodlu", "/k/" + urllib.parse.quote(ad, safe=""), True), ("büyük harf", ad.upper(), True),
-                ("yalnız sıradan kelime", "bu sayfada gizli bir deneme yok", False)]
+                ("2 kelime parça", "bu Sayfa_Kaynak satırı", True), ("3 kelime parça", "kaynak robot ölçüm", True),
+                ("4 kelime parça", "sayfa-kaynak-robot-ölçüm", True), ("ayırt edici tek kelime", "Qzvarnokel geçti", True),
+                ("sıradan tek kelime", "bu sayfada bir kaynak var", False),
+                ("sıradan kelimeler ayrık", "robot bu sayfada kaynak gösterdi, ölçüm ayrı", False)]
     hata = 0
+    for adi, ok in onkosul:
+        hata += not ok
+        print(("✓ " if ok else "✗ ") + adi)
     for adi, metin, beklenen in durumlar:
         ok = yakalar(metin) == beklenen
         hata += not ok
         print(("✓ " if ok else "✗ ") + adi + ": " + ("KALDI" if yakalar(metin) else "GEÇER"))
-    print("iğne sınaması: %d/%d" % (len(durumlar) - hata, len(durumlar)))
+    n = len(onkosul) + len(durumlar)
+    print("iğne sınaması: %d/%d" % (n - hata, n))
     if hata:
         raise SystemExit(1)
 
