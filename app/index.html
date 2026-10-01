@@ -2393,7 +2393,7 @@ function BaslangicKarti({gonder}) {
 }
 // HIZ çizelgesi (tur 5 · doğrulayıcı B 7. tur): canlı zaman_cizelgesi (supabase 0069/0070) P'nin kendi kaydından: her müşteri (leads.created_at) saat başına
 //   "Liste çıktı" (ayrıntı ilçe ya da segment), her Onay paketi (batches awaiting_approval, paketin ilk taslağının anı) "Taslak onaya düştü"; Avrupa/İstanbul saati,
-//   Bugün · Dün · "GG Ay"; en yeni önce, en çok 60. Gönderim/ret P'de yok (test modu, gönderim yok): o satırlar doğmaz. Görünüm canlı rcCizelgeGoster :5701-5760 ·
+//   Bugün · Dün · "GG Ay"; en yeni önce, en çok 60. Ret (channel_suppressions) P'de yok: o satır doğmaz. Görünüm canlı rcCizelgeGoster :5701-5760 ·
 //   rcCizelgeSatiri :5689-5699 · son_hareket ("Bugün hareket yok. Son hareket: …"). Satır yoksa canlının boş hâli; kurgu satır yok.
 const CZ_IM = {lead: "◇", taslak: "◈", gonderim: "→", cevap: "←", ret: "×"};
 const AY_TR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
@@ -2404,8 +2404,13 @@ function cizelgeSatir() {
   const simdi = Date.now(), sb = t => Math.floor(t / 36e5) * 36e5, ham = new Map();
   const ekle = (an, tur, baslik, ayr) => { const k = an + "|" + tur; const x = ham.get(k) || {an, tur, baslik, adet: 0, ayr: new Set()}; x.adet++; if (ayr) x.ayr.add(ayr); ham.set(k, x); };
   for (const m of db.musteri || []) ekle(sb(m.olusma || simdi), "lead", "Liste çıktı", m.ilce || m.tur);
-  const pk = new Map(); for (const o of db.onay || []) { const p = o.paket || "p0", t = o.olusma || simdi; pk.set(p, Math.min(pk.has(p) ? pk.get(p) : t, t)); }
+  // 8. tur (A + B): onaylanan paket de sayılır (batches 'sent'; test modunda sunucu onayı mesajları 'sent' yapar, index.ts :5956-5984) ve her onaylanan taslak
+  //   "Mesaj gitti" olur (messages out sent, anı taslağın anı); müşteri detayında elle kaydedilen gelen mesaj "Cevap geldi" (in), giden "Mesaj gitti" (out sent :7447-7455).
+  const onaylanan = Object.values(db.gecmis || {}).filter(g => g.tur === "onay").map(g => g.o);
+  const pk = new Map(); for (const o of [...(db.onay || []), ...onaylanan]) { const p = o.paket || "p0", t = o.olusma || simdi; pk.set(p, Math.min(pk.has(p) ? pk.get(p) : t, t)); }
   for (const t of pk.values()) ekle(sb(t), "taslak", "Taslak onaya düştü", null);
+  for (const o of onaylanan) ekle(sb(o.olusma || simdi), "gonderim", "Mesaj gitti", null);
+  for (const m of db.musteri || []) for (const x of m.mesajlar || []) { if (x.yon === "in") ekle(sb(x.zaman || simdi), "cevap", "Cevap geldi", null); else if (x.yon === "out" && x.durum !== "drafted") ekle(sb(x.zaman || simdi), "gonderim", "Mesaj gitti", null); }
   return [...ham.values()].sort((a, b) => b.an - a.an).slice(0, 60).map(x => ({...x, saat: istSaat(x.an), gun: istEtiket(x.an), ayrinti: [...x.ayr].sort().join(" · ") || null}));
 }
 function Cizelge() {
