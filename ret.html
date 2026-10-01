@@ -180,9 +180,9 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
   var ILETI_RE = /^[a-z0-9][a-z0-9-]{0,95}$/;
   if (ILETI_RE.test(ileti)) {
     var GONDEREN_C4 = 'PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (Recla)';
-    sb.rpc('outreach_ret_sorgu', { p_jetonlar: [jeton] }).then(function(r){
-      if (r.error) { yuklenemedi(); return; }
-      if (r.data && r.data.length) { bitti('Bu adres zaten listede değil.', GONDEREN_C4); return; }
+    sb.rpc('outreach_ret_sorgu', { p_jetonlar: [jeton] }).then(function(rs){
+      if (rs.error) { yuklenemedi(); return; }
+      if (rs.data && rs.data.length) { bitti('Bu adres zaten listede değil.', GONDEREN_C4); return; }
       ciz('<h1>İleti almayı bırakmak istiyor musun?</h1>' +
           '<p>Bu iletiyi aldığın e-posta adresine ticari ileti gönderimi durdurulacak.</p>' +
           '<button id="btn" type="button">Evet, listeden çıkar</button>' +
@@ -200,11 +200,11 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
           p.textContent = mesaj || 'Kaydedilemedi, tekrar dene.';
           b.parentNode.insertBefore(p, b.nextSibling);
         }
-        sb.rpc('outreach_ret_al', { p_jeton: jeton, p_ileti: ileti }).then(function(r2){
-          var s = (r2.data && r2.data[0]) || null;
-          if (r2.error || !s || !s.ok) { kaydedilemedi(s && s.mesaj); return; }
+        sb.rpc('outreach_ret_al', { p_jeton: jeton, p_ileti: ileti }).then(function(ra){
+          var s = (ra.data && ra.data[0]) || null;
+          if (ra.error || !s || !s.ok) { kaydedilemedi(s && s.mesaj); return; }
           bitti(s.mesaj, GONDEREN_C4);
-        }, function(){ kaydedilemedi(); });
+        }, function(){ kaydedilemedi(null); });
       };
     }, yuklenemedi);
     return;

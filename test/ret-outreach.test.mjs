@@ -107,6 +107,15 @@ test('KIRMIZI: kayıt başarısızsa düğme geri gelir, KAYDEDİLDİ yazılmaz'
   assert.equal(s.el.btn.disabled, false);
 });
 
+test('KIRMIZI: outreach_ret_al reddedilirse düğme geri gelir (donmaz)', async () => {
+  const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, { outreach_ret_al: 'red' });
+  await s.bekle();
+  s.el.btn.onclick.call(s.el.btn);
+  await s.bekle(); await s.bekle();
+  assert.equal(s.el.btn.disabled, false);
+  assert.match(s.kart.innerHTML, /Kaydedilemedi/);
+});
+
 test('KIRMIZI: i yoksa ya da bozuksa outreach yolu açılmaz, eski yol (ret_durum)', async () => {
   for (const q of [`?t=${JETON}`, `?t=${JETON}&i=<script>`, `?t=${JETON}&i=C4-BUYUK`, `?t=${JETON}&i=`]) {
     const s = sayfa(q, { ret_durum: { data: [{ gecerli: false }], error: null } });
