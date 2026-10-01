@@ -50,6 +50,10 @@
   function duzZemin() { return kok.getAttribute("data-zemin") === "duz"; }
   function acikZemin() { if (!duzZemin()) return false; var t = kok.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
   function ink(a) { return "rgba(" + (acikZemin() ? "11,11,11" : "246,244,239") + "," + a + ")"; }
+  // S16-1 (1 Eki): tuval yazısı AA ≥ 4,5 (tek_tuval_aa.mjs): açık zeminde yeşil YAZI koyu yeşil (#1F7A3A = PPB vurgu metni); #34C759 yalnız ışık/pil/çizgi.
+  //   Ödülsüz "MONEY IN · 0" açıkta soluk mürekkep (SOLUK), koyuda eskisi gibi soluk yeşil.
+  function yesilYazi() { return acikZemin() ? "#1F7A3A" : YESIL; }
+  function odulRenk(v) { return v ? yesilYazi() : (acikZemin() ? SOLUK : "rgba(52,199,89,.85)"); }
   // PPB (29 Eyl): "1 nokta = 1 kayıt" bilgi taşır → 3:1 · nokta alfası açık .34→.44 (2,26→3,03) · koyu .24→.36 (2,09→3,14) · soluk #6C6B66 [TÜRETİLDİ, yalnız AA]
   // ONARIM 2 · S16: onay kapısı PPB'de Recla Beyni altını (/beyin ile aynı aile): açıkta #8A5A00 (5,62) · koyuda #E8B45A; palet jetonundan okunur
   function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? (pp ? "#6C6B66" : "#6E6D68") : "#B9B6AC"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24));
@@ -159,8 +163,8 @@
     else { c.moveTo(o.x, o.y + 8); c.bezierCurveTo(o.x, L.H - 4, k.mx, L.H - 4, k.mx, k.my + 8); }
     c.stroke(); c.setLineDash([]); c.lineWidth = 1;
     var oy = t.odul + (odulN == null ? "████" : sayi(odulN));
-    if (L.dikey) this.yazi(oy, L.W - 14, o.y + 24, {h: "right", r: odulVar ? YESIL : "rgba(52,199,89,.85)", p: 10});
-    else this.yazi(oy, L.W - 12, L.H - 10, {h: "right", r: odulVar ? YESIL : "rgba(52,199,89,.85)", p: 10});
+    if (L.dikey) this.yazi(oy, L.W - 14, o.y + 24, {h: "right", r: odulRenk(odulVar), p: 10});
+    else this.yazi(oy, L.W - 12, L.H - 10, {h: "right", r: odulRenk(odulVar), p: 10});
   };
   Bant.prototype.kafa = function () { var k = this.L.kafa; return {x: k.x, y: k.y, s: k.s, mx: k.x + k.s * .5, my: k.y + k.s * .72}; };
   Bant.prototype.basCiz = function (alt, v) {
@@ -168,8 +172,8 @@
     this.robot(k.x, k.y, k.s, canli, odulVar);
     var hal = !v ? t.durdu : (durdu(v) ? t.durdu : (this.halIsik > .02 ? t.yeni : t.bosta));
     var x = L.dar || L.dikey ? k.x + k.s + 10 : k.x, y1 = L.dar || L.dikey ? k.y + 10 : 16, y2 = L.dar || L.dikey ? k.y + 28 : k.y + k.s + 16;
-    if (L.dar || L.dikey) { this.yazi(this.sigdir(t.baslik + (alt ? " · " + alt : ""), (L.dikey ? L.W - 8 : L.kapi.x - 10) - x, 11), x, y1, {p: 11}); this.yazi("● " + hal, x, y2, {r: canli ? YESIL : SOLUK, k: "500"}); }
-    else { this.yazi(t.baslik, 14, 14, {p: 11}); if (alt) this.yazi(alt, 14 + 96, 14, {r: SOLUK, k: "500"}); this.yazi("● " + hal, k.x, y2, {r: canli ? YESIL : SOLUK, k: "500", p: 10}); }
+    if (L.dar || L.dikey) { this.yazi(this.sigdir(t.baslik + (alt ? " · " + alt : ""), (L.dikey ? L.W - 8 : L.kapi.x - 10) - x, 11), x, y1, {p: 11}); this.yazi("● " + hal, x, y2, {r: canli ? yesilYazi() : SOLUK, k: "500"}); }
+    else { this.yazi(t.baslik, 14, 14, {p: 11}); if (alt) this.yazi(alt, 14 + 96, 14, {r: SOLUK, k: "500"}); this.yazi("● " + hal, k.x, y2, {r: canli ? yesilYazi() : SOLUK, k: "500", p: 10}); }
   };
   Bant.prototype.sigdir = function (m, w, p) {
     var c = this.c; c.font = "600 " + p + "px " + MONO; if (c.measureText(m).width <= w) return m;
@@ -212,7 +216,7 @@
     var c = this.c, L = this.L, b = this, v = veri, son = (v && v.son) || [], n = KUME.length, x0 = L.W < 560 ? 12 : 150, x1 = L.W - (L.W < 560 ? 70 : 170), cy = L.H / 2;
     // dar ekranda da iki etiket (ADIM 4: pb-v2-site farkı "RECLA BEYNİ / MONEY IN · 0 dar ekranda çizilmiyor"): üstte küçük, sıra aşağı iner
     if (L.W >= 560) this.yazi(T().baslik, 12, cy, {p: 11});
-    else { cy += 6; this.yazi(T().baslik, 12, 8, {p: 9}); this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, 8, {h: "right", p: 9, r: odul && odul.satir > 0 ? YESIL : SOLUK, k: "500"}); }
+    else { cy += 6; this.yazi(T().baslik, 12, 8, {p: 9}); this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, 8, {h: "right", p: 9, r: odul && odul.satir > 0 ? yesilYazi() : SOLUK, k: "500"}); }
     KUME.forEach(function (k, i) {
       var x = x0 + (x1 - x0) * (i + .5) / n, sat = son.find(function (s) { return s.robot === k[0]; }), dk = sat ? (Date.now() - new Date(sat.zaman).getTime()) / 60000 : 1e9;
       var tazelik = v && !durdu(v) ? (dk <= 60 ? 1 : dk <= 1440 ? .45 : 0) : 0, p = b.parlak[k[0]] || {g: 0}, g = Math.max(tazelik, p.g);
@@ -224,7 +228,7 @@
     var gx = x1 + 22; c.lineWidth = 4 + this.kapiIsik * 4; c.strokeStyle = this.kapiIsik > .02 ? YESIL : KAPI; c.beginPath(); c.moveTo(gx, cy - 20); c.lineTo(gx, cy + 6); c.stroke(); c.lineWidth = 1;
     this.yazi(dil() === "en" ? "GATE" : "KAPI", gx, cy + 16, {h: "center", p: 8.5, r: SOLUK, k: "500"});
     var ox = gx + 26; c.fillStyle = this.ciktiIsik > .02 ? YESIL : ink(.6); c.fillRect(ox - 4, cy - 11, 8, 8);
-    if (L.W >= 560) this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, cy - 7, {h: "right", p: 10, r: odul && odul.satir > 0 ? YESIL : "rgba(52,199,89,.85)"});
+    if (L.W >= 560) this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, cy - 7, {h: "right", p: 10, r: odulRenk(odul && odul.satir > 0)});
   };
   Bant.prototype.ciz_hareket = function () {
     // akış nehri: son 30 satır zaman ekseninde girdiden kapıya akar; şerit = robot; insan onayı kapı çizgisinde halka

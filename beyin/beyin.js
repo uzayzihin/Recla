@@ -58,6 +58,10 @@
   function duzZemin(){ return document.documentElement.getAttribute("data-zemin") === "duz"; }
   function acikZemin(){ if (!duzZemin()) return false; var t = document.documentElement.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
   function ink(a){ return "rgba(" + (acikZemin() ? "11,11,11" : "246,244,239") + "," + a + ")"; }
+  // S16-1 (1 Eki): tuval yazısı AA ≥ 4,5 (fillText DOM taramasına görünmez; tools/kur/tek_tuval_aa.mjs ölçer). Açık zeminde yeşil YAZI koyu yeşil
+  //   (#1F7A3A = PPB "vurgu metni", paletler.json); #34C759 yalnız ışık, pil ve çizgide (grafik). Ödülsüz hâl soluk mürekkep.
+  function yesilYazi(){ return acikZemin() ? "#1F7A3A" : "#34C759"; }
+  function odulYazi_(var_){ return var_ ? yesilYazi() : (acikZemin() ? ink(.66) : "rgba(52,199,89,.8)");  // koyuda .7 → .8: #1B1A17 üstünde 4,38 → ≥ 4,5 }
   function zamanYaz(iso){
     return new Intl.DateTimeFormat(dil()==="en"?"en-GB":"tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(iso));
   }
@@ -199,15 +203,15 @@
     if (L.yatay){
       c.textAlign = "left"; c.fillText(t.girdi, L.girdi.x - 5, L.girdi.y - 18);
       c.textAlign = "center"; c.fillText(t.kapi, L.kapi.x, L.kapi.y1 - 16);
-      c.fillStyle = ink(.55); c.fillText(t.kapiAlt, L.kapi.x, L.kapi.y2 + 16);
+      c.fillStyle = ink(.62); c.fillText(t.kapiAlt, L.kapi.x, L.kapi.y2 + 16);
       c.fillStyle = ink(.78); c.textAlign = "right"; c.fillText(t.cikti, L.cikti.x + 5, L.cikti.y - 18);
-      c.textAlign = "center"; c.fillStyle = odulVar ? "#34C759" : "rgba(52,199,89,.7)";
+      c.textAlign = "center"; c.fillStyle = odulYazi_(odulVar);
       c.fillText(odulYazi, (agiz.x + L.cikti.x)/2 + 20, L.H - 12);
     } else {
       c.textAlign = "left"; c.fillText(t.girdi, L.girdi.x + 12, L.girdi.y);
       c.textAlign = "center"; c.fillText(t.kapi + " · " + t.kapiAlt, L.W/2, L.kapi.y - 16);
       c.textAlign = "left"; c.fillText(t.cikti, L.cikti.x + 12, L.cikti.y);
-      c.fillStyle = odulVar ? "#34C759" : "rgba(52,199,89,.7)"; c.textAlign = "right";
+      c.fillStyle = odulYazi_(odulVar); c.textAlign = "right";
       c.fillText(odulYazi, L.W - 14, L.kapi.y + 26);
     }
     if (L.yatay && veri && veri.sayac){

@@ -85,6 +85,13 @@ def notlar(kp):
         {'baslik': 'Recla Beyni yeşil ışığı · açık zeminde grafik kontrastı (S5 raporu)',
          'kare': [['#34C759', 'ışık · açık zemin #F9F9F7', str(k('#34C759', '#F9F9F7')).replace('.', ',') + ' (3:1 altında)'], ['#34C759', 'ışık · koyu zemin #151515', str(k('#34C759', '#151515')).replace('.', ',')]],
          'not': 'Işık yalnız grafik; aynı bilgi bandın durum satırında metin olarak yazılı (son yazım, 7 gün kayıt sayısı). Marka yeşili değişmedi; AA tablosunda gerekçeli düşen çift (palet/paletler.json).'},
+        # S16-1 (1 Eki): tuval (fillText) yazıları AA tablosunda (yuzey "tuval"); kare = PPB açık/koyu, alt satır = bütün paletlerin en düşüğü
+        (lambda T: {'baslik': 'Recla Beyni tuval yazıları · AA ≥ 4,5 (S16-1; fillText DOM taramasına görünmez, ölçüm tek_tuval_aa.mjs)',
+         'kare': [[x['on'], ('açık · ' if x['tema'] == 'acik' else 'koyu · ') + x['cift'].split(' · ', 1)[1].split(' / ')[0], str(x['oran']).replace('.', ',')]
+                  for x in T if x['palet'] == 'ppb'],
+         'not': 'Açık zeminde yeşil yazı koyu yeşil #1F7A3A (PPB vurgu metni); #34C759 yalnız ışık, pil ve çizgide. Ödülsüz hâl soluk mürekkep. Altı palet × iki tema '
+                + str(len(T)) + ' satır, en düşük ' + str(min(x['oran'] for x in T)).replace('.', ',') + ':1 (palet/paletler.json "aa", yuzey tuval).'})(
+            [a for a in json.loads((K / 'palet/paletler.json').read_text())['aa'] if a['yuzey'] == 'tuval']),
         {'baslik': 'PPB vurgu ve onay kapısı · Recla Beyni paletinden (S16)',
          'kare': [['#1F9D45', 'işaret · açık', str(k('#1F9D45', '#F9F9F7')).replace('.', ',')], ['#34C759', 'işaret · koyu'], ['#8A5A00', 'onay kapısı · açık', str(k('#8A5A00', '#FFFFFF')).replace('.', ',')], ['#E8B45A', 'onay kapısı · koyu (/beyin altını)'], ['#C85A3A', 'P0 kiremit (ikinci hâl, palet anahtarında)']],
          'not': 'beyin.js paleti: #34C759 · #E8B45A · #E5484D · #1FA84A. Açık zeminde parlak yeşil ve altın 3:1 altında; aynı ailenin koyu tonu [TÜRETİLDİ, yalnız AA]. Kiremit #C85A3A P0 paletinde.'},

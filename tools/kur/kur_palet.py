@@ -273,6 +273,25 @@ def _ciftler_ppb(t, c):
     return [('site',) + x for x in k] + [('app',) + x for x in ap]
 
 
+# S16-1 (1 Eki): Recla Beyni TUVAL yazıları (fillText; DOM taramasına görünmez, ölçüm tools/kur/tek_tuval_aa.mjs). Renk kuralları betiklerle aynı:
+#   tools/kur/beyin_katman.src.js (bant: yesilYazi · odulRenk · SOLUK) ve beyin/beyin.js (yesilYazi · odulYazi_ · kapı alt yazısı ink .62).
+#   Saydam renk zemine karıştırılıp hex yazılır (tablo oranı yeniden hesaplanabilsin).
+def _karis(rgb, a, arka):
+    z = [int(arka[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join('%02X' % round(rgb[i] * a + z[i] * (1 - a)) for i in range(3))
+def _tuval(pid, t, c):
+    z, acik = c['z'], t == 'acik'
+    yesil = '#1F7A3A' if acik else '#34C759'
+    soluk_bant = ('#6C6B66' if pid == 'ppb' else '#6E6D68') if acik else '#B9B6AC'
+    ink = (11, 11, 11) if acik else (246, 244, 239)
+    return [('tuval',) + x for x in [
+        ('Recla Beyni tuval · "MONEY IN · N" / "ÖDÜL · MONEY IN · N" ödül var · "● canlı" / zemin', yesil, z, 4.5),
+        ('Recla Beyni tuval · bant "MONEY IN · 0" (ödülsüz) / zemin', soluk_bant if acik else _karis((52, 199, 89), .85, z), z, 4.5),
+        ('Recla Beyni tuval · /beyin "ÖDÜL · MONEY IN · 0" (ödülsüz) / zemin', _karis(ink, .66, z) if acik else _karis((52, 199, 89), .8, z), z, 4.5),
+        ('Recla Beyni tuval · /beyin kapı alt yazısı "sen onaylamadan gitmez" / zemin', _karis(ink, .62, z), z, 4.5),
+        ('Recla Beyni tuval · bant soluk yazı (kapı alt yazısı · küme adları · saat) / zemin', soluk_bant, z, 4.5)]]
+
+
 def aa():
     sat = []
     for pid in SIRA:
@@ -291,6 +310,7 @@ def aa():
                     ('metin / yasal kutu', c['ink'], _kutu(pid, t, c), 4.5), ('soluk metin / yasal kutu', c['soluk'], _kutu(pid, t, c), 4.5)]]
                 ap = c.get('app', {})
                 ciftler.append(('app', '/app CTA yazısı / CTA · rakamlı rozet', ap.get('ctay', c['ctay']), ap.get('cta', c['cta']), 4.5))
+            ciftler += _tuval(pid, t, c)
             for yuzey, ad, on, arka, esik in ciftler:
                 k = kontrast(on, arka); g = k >= esik
                 sat.append(dict(palet=pid, tema=t, yuzey=yuzey, cift=ad, on=on, arka=arka, oran=k, esik=esik, gecti=g,
