@@ -659,6 +659,19 @@ S82_APP_YAMA = [
 # TEK UYUM (2 Eki · şef Recla Move · kullanıcı 1 Eki 23:5x "recla.app/app claude iphone gibi bile degil"): Claude iPhone referanslarıyla fark kapatma
 #   (plan-anlik/20261001-TEK-UYUM-KARSILASTIRMA, fark listesi). Görünen metin ve textContent aynı kalır (tek_app_esit ekran imzası nav-baslik'i okur).
 UYUM_YAMA = [
+    # Bağımsız denetim 1 Eki bulgu 5: sabah özeti "recla.app/cryptohighway portalı henüz yok" diyordu; adres 2 Eki 01:5x ölçüldü: canlı ve önizleme 200,
+    #   başlık "CryptoHighway · yapay zekâ görünürlüğü durumu · Recla" (kayıt cryptohighway.md:10 "404 · 28 Sep" bayat). Satoshi's Keyboard cümlesi kayıttan, aynı.
+    ('recla.app/cryptohighway portalı henüz yok. Satoshi', 'recla.app/cryptohighway portalı açık: yapay zekâ görünürlüğü durumu (2 Eki ölçüldü). Satoshi'),
+    # bulgu 6: aynı ada iki sayı (/app 1.203 · 308 ↔ recla.app 191 · 320). İkisi de ölçülü, paydaları farklı: kayıt = kampüste 02-ALTYAZI.md taşıyan klasör
+    #   (Power Up çağrıları, arşiv dahil · pb2_kampus.olc) · müfredat = okunan kart sayısı (kur_ortak.OLCUM kart_biten/kart_suren, recla.app ile aynı tek kaynak).
+    #   /app ikisini de adıyla yazar; müfredat önce (recla.app'teki sayı).
+    ('const kampusAlt = k => `${k.ders.toLocaleString("tr-TR")} kaynak izi${k.ust.length ? " · " + k.ust.join(" · ") : ""}`;',
+     'const kampusSayi = k => (k.mufredat != null ? `müfredat ${k.mufredat.toLocaleString("tr-TR")}${k.suruyor ? " (okuma sürüyor)" : ""} · ` : "") + `${k.ders.toLocaleString("tr-TR")} kayıt`;\n'
+     'const kampusAlt = k => `${kampusSayi(k)}${k.ust.length ? " · " + k.ust.join(" · ") : ""}`;'),
+    ('<code>Masters/${k.klasor}</code> · ${k.ders.toLocaleString("tr-TR")} kaynak izi</p>`;', '<code>Masters/${k.klasor}</code> · ${kampusSayi(k)}</p>`;'),
+    # bulgu 12: Sistemler'de iç süreç notu ("Kullanıcı 28 Eyl 22:34: select system.") görünür metindeydi; yerine paydanın açıklaması
+    ('<span className="alt">${k.ders.toLocaleString("tr-TR")} kaynak izi</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>\n        <div className="grup-alt">Kullanıcı 28 Eyl 22:34: select system. Liste Masters/ klasöründen ölçüldü (${KAMPUS.olcum}).</div></div>',
+     '<span className="alt">${kampusSayi(k)}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>\n        <div className="grup-alt">Müfredat: okunan kaynak izi kartı (recla.app\'teki sayı). Kayıt: altyazılı ders ve çağrı kaydı. Liste Masters/ klasöründen ölçüldü (${KAMPUS.olcum}).</div></div>'),
     # fark 8 · Ayarlar'da yazı boyu · yazı karakteri · kod yazı karakteri · uzun satırları kaydır (Claude Code › Appearance, 28 Eyl 22:33 k1;
     #   kullanıcı 22:32 "claude iphone gibi yazi karakteri ve olceklendirmesi istiyorum. / ustune wrap ozelligi"). Şeritteki Aa ile aynı kayıt (rc-pb2 · __rcPb2.kur).
     ('function AyarlarSayfa({geri}) {\n',
@@ -878,6 +891,11 @@ if __name__ == '__main__':
     if '--sina' in a and len(a) == 1: sys.exit(0 if sina() else 1)
     surum = (a[a.index('--surum') + 1], a[a.index('--surum') + 2]) if '--surum' in a else None
     kampus = json.loads((K / 'tools/kur/pb2-kampus.json').read_text())
+    # bulgu 6: müfredat sayısı recla.app ile aynı tek kaynaktan (kur_ortak.OLCUM; "SM 191 · AI 320" elle yazılmaz)
+    sys.path.insert(0, str(K / 'tools/kur')); import kur_ortak  # noqa: E402
+    for x in kampus['kampus']:
+        if x['klasor'] in kur_ortak.OLCUM['kart_biten']: x['mufredat'] = kur_ortak.OLCUM['kart_biten'][x['klasor']]
+        elif x['klasor'] in kur_ortak.OLCUM['kart_suren']: x['mufredat'], x['suruyor'] = kur_ortak.OLCUM['kart_suren'][x['klasor']], True
     kur(kampus)
     v = serit(surum)
     ok = sina()
