@@ -200,7 +200,9 @@ const IMZA_P = () => {
   const t = x => String(x || '').replace(/\s+/g, ' ').trim();
   const tb = document.querySelector('.tabaka.acik');
   const kok = document.querySelector('.sekme-kok:not([hidden])');
-  const itilen = kok ? [...kok.querySelectorAll('.itilen:not(.cikiyor)')].pop() : null;
+  // tur 3 · A: son itilen sayfa değil, ekranın ortasında EN ÜSTTEKİ sayfa (konuşmanın altına itilen sayfa görünmüyordu, imza 'sayfa:Ayarlar' diyordu)
+  const ust = (() => { const u = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return u && u.closest('.itilen:not(.cikiyor)'); })();
+  const itilen = kok ? (ust && kok.contains(ust) ? ust : [...kok.querySelectorAll('.itilen:not(.cikiyor)')].pop()) : null;
   const konusma = itilen && itilen.querySelector('.mesajlar');
   let ekran;
   if (tb) ekran = 'kart:' + t((tb.querySelector('.tabaka-bas b') || {}).textContent);
@@ -617,6 +619,18 @@ AX('E2X.soru.geri', 'soru listesi › 2. soru tamam → ona yeniden dokun (geri 
 for (const [id, ad, csec, pad, cevap] of [['kisalt', 'Kısalt', '[data-rx="shorter"]', 'Kısalt'], ['agresif', 'Daha agresif', '[data-rx="aggressive"]', 'Daha agresif'], ['somut', 'Somutlaştır', '[data-rx="concrete"]', 'Somutlaştır'], ['yeniden', 'Yeniden · "daha resmi"', '[data-rx="rewrite"]', 'Yeniden', IST.yeniden]])
   AX('E2X.soru.gb.' + id, 'soru listesi + geri bildirim › ' + ad + ' (liste ilerler)', 'soru', async s => { if (cevap) s.kayit.cevap = cevap; await (s.taraf === 'canli' ? canliRemix(csec)(s) : pGb(pad)(s)); }, ['giden', 'cevap', 'ek']);
 AX('E2X.soru.gb.secili', 'soru listesi › 2. soru seçili → Kısalt (seçili soru tamam)', 'soru', async s => { await soruTik(1)(s); await (s.taraf === 'canli' ? canliRemix('[data-rx="shorter"]')(s) : pGb('Kısalt')(s)); }, ['giden', 'cevap', 'ek']);
+// tur 3 · A: robot balonu markdown (canlı rcRenderMarkdown :15503-15576 · kod kopyala :15201-15212)
+PRO.md = '**Plan** hazır, ayrıntı [rapor](https://ornek.test/rapor) ve https://ornek.test/b adresinde.\n```\nkod satırı\n```';
+Object.assign(EK, { md: {
+  canli: p => p.evaluate(() => { const b = [...document.querySelectorAll('#rc-stream .rc-bub[data-role="assistant"]')].find(x => x.querySelector('.rc-md-pre')); if (!b) return null; const c = b.querySelector('.rc-bub__content') || b;
+    return { a: [...c.querySelectorAll('a.rc-md-a')].map(a => a.innerText + ' → ' + a.getAttribute('href') + ' · ' + a.target), b: [...c.querySelectorAll('b')].map(x => x.innerText), kod: [...c.querySelectorAll('.rc-md-pre code')].map(x => x.textContent.trim()), kopya: [...c.querySelectorAll('[data-copy-code]')].map(x => x.innerText.trim()) }; }),
+  p: p => p.evaluate(() => { const c = [...document.querySelectorAll('.itilen:not(.cikiyor) .balon.md')].find(x => x.querySelector('.rc-md-pre')); if (!c) return null;
+    return { a: [...c.querySelectorAll('a.rc-md-a')].map(a => a.innerText + ' → ' + a.getAttribute('href') + ' · ' + a.target), b: [...c.querySelectorAll('b')].map(x => x.innerText), kod: [...c.querySelectorAll('.rc-md-pre code')].map(x => x.textContent.trim()), kopya: [...c.querySelectorAll('[data-copy-code]')].map(x => x.innerText.trim()) }; }) },
+  mdPano: { canli: p => p.evaluate(async () => { try { return await navigator.clipboard.readText(); } catch (e) { return 'okunamadı'; } }), p: p => p.evaluate(async () => { try { return await navigator.clipboard.readText(); } catch (e) { return 'okunamadı'; } }) } });
+const mdKopya = s => s.taraf === 'canli' ? tikla(s.p, s.p.locator('#rc-stream [data-copy-code]').last(), 300) : tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .balon.md [data-copy-code]').last(), 300);
+AX('E2X.md', 'robot cevabında markdown (kalın · bağlantı · çıplak adres · kod bloğu)', 'md', bos, ['ek'], 'md');
+AX('E2X.md.kopya', 'kod bloğu › ⧉ Kopyala (düğme yazısı · pano)', 'md', mdKopya, ['ek'], 'md');
+AX('E2X.md.pano', 'kod bloğu › ⧉ Kopyala sonrası pano', 'md', mdKopya, ['ek'], 'mdPano');
 AX('E2X.soru.evet', 'soru listesi + kart › Evet, başla (liste ilerler, kart kapanır)', 'soru', pkTik('Evet, başla'), ['giden', 'cevap', 'ek']);
 
 // E3 robot kartı (canlıda kartın görünür bir giriş yolu ölçümde yok: menü Sohbet · Onay bekleyenler · Gelen cevaplar · Müşteriler · Ayarlar · Yardım;
@@ -980,7 +994,7 @@ const ENV = [
   { id: 'E0.E4.kazan', ekran: 'E4', ad: 'müşteri detayı · kazanıldı, tutar 1500 (Satış satırı)', ch: async s => { await canliMusteri(s); await kazan1500(s); }, ph: async s => { await pMusteri(s); await kazan1500(s); }, ck: '#rc-drawer-sheet', pk: 'e4p', o: { lead: true } },
   { id: 'E0.E4.K', ekran: 'E4', ad: 'müşteri detayı · canlı kopyada telefon · e-posta · site var', ch: canliMusteri, ph: pMusteri, ck: '#rc-drawer-sheet', pk: 'e4p', o: { hal: 'K' } },
   // tur 3: robot metnine göre çıkan soru listesi + düğme kartı (yedi metin: her düğme türü en az bir hâlde)
-  ...['soru', 'lead', 'nis', 'gmail', 'test', 'api', 'ayar'].map(k => ({ id: 'E0.E2.X.' + k, ekran: 'E2', ad: 'robot mesajı · "' + PRO[k].split('\n')[0].slice(0, 40) + '…" · liste/kart', ch: proC(PRO[k]), ph: proP(PRO[k]), ck: 'e2c', pk: 'e2p', o: { cevapMetin: PRO[k] } })),
+  ...['soru', 'lead', 'nis', 'gmail', 'test', 'api', 'ayar', 'md'].map(k => ({ id: 'E0.E2.X.' + k, ekran: 'E2', ad: 'robot mesajı · "' + PRO[k].split('\n')[0].slice(0, 40) + '…" · liste/kart', ch: proC(PRO[k]), ph: proP(PRO[k]), ck: 'e2c', pk: 'e2p', o: { cevapMetin: PRO[k] } })),
   { id: 'E0.E2', ekran: 'E2', ad: 'son robot mesajı + geri bildirim çubuğu', ch: async s => { await canliCevap(s); await s.p.locator('#rc-stream .rc-bub[data-role="assistant"]').last().hover(); await s.p.waitForTimeout(300); }, ph: pCevap, ck: 'e2c', pk: 'e2p', o: {} },
   ...[['marketing', 'Strategic Marketing'], ['automation', 'AI Automation'], ['business', 'Business Mastery']].map(([k, ad]) => ({ id: 'E0.E3.' + k, ekran: 'E3', robot: k, ad: 'robot kartı · ' + ad, ch: canliRobot(k), ph: pRobot(ad), ck: '#rc-drawer-sheet', pk: '.tabaka.acik', o: {} })),
   { id: 'E0.E4', ekran: 'E4', ad: 'müşteri detayı', ch: canliMusteri, ph: pMusteri, ck: '#rc-drawer-sheet', pk: 'e4p', o: { lead: true } },
@@ -1011,6 +1025,7 @@ const ESLE = {
     ...[['Evet, başla', 'E2X.onay.evet,E2X.soru.evet'], ['Revize', 'E2X.onay.revize'], ['İptal', 'E2X.onay.iptal'], ['Sen Onayla: aç', 'E2X.lead.onay'], ['Müşterileri Gör', 'E2X.lead.musteri'], ['Hazır Niş Şablonları', 'E2X.nis.dg'], ['Gmail Bağla (Ayarlar)', 'E2X.gmail.dg'], ['Test Modunu Aç', 'E2X.test.dg'], ['API Kaynaklarım', 'E2X.api.dg'], ['Ayarları Aç', 'E2X.ayar.dg']]
       .map(([ad, ids]) => [new RegExp('^button «[^»]*' + ad.replace(/[()]/g, '\\$&') + '»'), (m, e) => e.ekran === 'E2' ? ids : null]),
     [/data-task-idx=/, (m, e) => e.ekran === 'E2' ? 'E2X.soru.sec,E2X.soru.gonder,E2X.soru.geri' : null],
+    [/data-copy-code=/, (m, e) => e.ekran === 'E2' ? 'E2X.md.kopya,E2X.md.pano' : null], [/class=rc-md-(a|img)/, (m, e) => e.ekran === 'E2' ? 'E2X.md' : null],
     [/id=dz-side-new|data-dz-go=|data-dz-sheet=/, { g: G_KABUK }],
     [/id=goCatalog/, 'E1.menu'],
     [/data-step=lead/, 'E1.3,E1.3.kural'], [/data-step=batch/, 'E1.4'], [/data-step=email/, 'E1.5'],
@@ -1040,6 +1055,8 @@ const ESLE = {
     ...[['Evet, başla', 'E2X.onay.evet,E2X.soru.evet'], ['Revize', 'E2X.onay.revize'], ['İptal', 'E2X.onay.iptal'], ['Sen Onayla: aç', 'E2X.lead.onay'], ['Müşterileri Gör', 'E2X.lead.musteri'], ['Hazır Niş Şablonları', 'E2X.nis.dg'], ['Gmail Bağla (Ayarlar)', 'E2X.gmail.dg'], ['Test Modunu Aç', 'E2X.test.dg'], ['API Kaynaklarım', 'E2X.api.dg'], ['Ayarları Aç', 'E2X.ayar.dg']]
       .map(([ad, ids]) => [new RegExp('^button «' + ad.replace(/[()]/g, '\\$&') + '» .*class=pk '), (m, e) => e.ekran === 'E2' ? ids : null]),
     [/data-soru=/, (m, e) => e.ekran === 'E2' ? 'E2X.soru.sec,E2X.soru.gonder,E2X.soru.geri' : null],
+    [/^div «» class=balon md tepki=onClick$/, { g: 'Robot balonunun tıklama dinleyicisi olay devridir (canlıda aynısı #rc-stream üstünde, :15201-15212): yalnız balondaki kod bloğunun "⧉ Kopyala" düğmesine tepki verir (E2X.md.kopya · E2X.md.pano, ölçüldü); balonun kendisine dokunmak bir şey yapmaz.' }],
+    [/data-copy-code=/, (m, e) => e.ekran === 'E2' ? 'E2X.md.kopya,E2X.md.pano' : null], [/class=rc-md-(a|img)/, (m, e) => e.ekran === 'E2' ? 'E2X.md' : null],
     [/href=\/beyin|data-rc-gezin|aria-label=Görünüm|id=rc-senaryo|FF0033 anahtarı|id=rc-palet|id=rc-tema|^button «#FF0033»|^button «Mevcut \/app»|^button «▶ tekrar»|^button «[ABC] · /, { g: G_PROTO }],
     [/aria-label=Menüyü aç/, 'E1.menu'],
     [/aria-label=İş seçici|aria-label=CryptoHighway · iş değiştir/, { g: G_IS_P }],
@@ -1119,6 +1136,9 @@ const KAYNAK_BOLGE = [
   ['E2', 'robot mesajı balonu (appendBubble: kopyala + geri bildirim çubuğu)', "const copyBtn = document.createElement('button');", 'div.appendChild(remix);'],
   ['E2', 'robot mesajı proaktif düğme kartı (rcInjectProactiveChips; tur 3, doğrulayıcı 1)', 'window.rcInjectProactiveChips = function(bubble) {', 'contentEl.appendChild(card);'],
   ['E2', 'robot mesajı soru listesi (renderTasklistInner; tur 3, doğrulayıcı 1)', 'function renderTasklistInner(list, qs, state, current) {', 'function advanceLatestTasklist(userText) {'],
+  ['E2', 'robot balonu markdown (rcRenderMarkdown; tur 3, doğrulayıcı A)', 'function rcRenderMarkdown(src) {', 'window.rcRenderMarkdown = rcRenderMarkdown;'],
+  ['E2', 'araç sonucu düğmesi (_reclaInlineActionForTool; tur 3, doğrulayıcı A)', 'function _reclaInlineActionForTool(toolName, content) {', "el.querySelector('.rc-act-chip__label').textContent = chip.label;"],
+  ['E2', 'hata balonu (appendError; tur 3, doğrulayıcı A)', 'function appendError(msg, opts = {}) {', "retry.textContent = '↻ Tekrar dene';"],
   ['E3', 'robot kartı (rcRobotAc + Kurallar paneli)', 'function rcRobotAc(anahtar){', '// UYUM ŞERİDİ'],
   ['E4', 'müşteri detayı (renderLeadDetail)', 'async function renderLeadDetail(leadId) {', '\n  await renderList();\n}'],
 ];
@@ -1142,6 +1162,9 @@ const KAYNAK_ESLE = [
   [/rc-ilkis-input|data-rc-bas-giris/, { g: G_GIRIS }], [/data-rc-robot-degis|data-rc-akt-kural|data-rc-akt-adim|data-rc-bas=/, { g: G_BAS }],
   [/^createElement\(button\) $/, () => tumAdim('E2X.') .split(',').filter(x => /\.(evet|revize|iptal|onay|musteri|dg)$/.test(x)).join(',')],  // düğme kartı (sınıfsız düğme, mkBtn)
   [/data-task-idx=/, 'E2X.soru.sec,E2X.soru.gonder,E2X.soru.geri'],
+  [/data-copy-code/, 'E2X.md.kopya,E2X.md.pano'], [/rc-md-a|rc-md-img/, 'E2X.md'],
+  [/createElement\(button\) rc-act-chip/, { g: 'Yalnız robot sunucuda bir ARAÇ çalıştırıp akışa araç sonucu (tool_result) yazınca basılır (canlı :16688 → _reclaInlineActionForTool :15893-15946): "N lead listede: Müşterilere git ›" · "Onay Kuyruğunda hazır: incele & onayla" · "Raporlara git". P\'de sunucu ve araç yok, sohbet cevabı sayfada yazılır; aynı işin P karşılığı aday bulma kartı (Müşterilere ekle) ve "N taslak Onay\'a düştü" bildirimi (dokununca Onay; E1M.Y.bekleyen ile ölçüldü). Rapor ekranı P\'de yok.' }],
+  [/createElement\(button\) rc-error__retry/, { g: 'Yalnız sohbet isteği ağ ya da sunucu hatasıyla düşünce basılır (canlı appendError :16279-16300; son istemi yeniden gönderir). P\'de sohbet sunucuya gitmez (cevap sayfada yazılır), bu hata hâli doğmaz.' }],
   [/createElement\(button\) rc-bub__copy/, 'E2.1'], [/data-fb="up"/, 'E2.2'], [/data-fb="down"/, 'E2.3'], [/data-rx="rewrite"/, 'E2.4,E2.5'], [/data-rx="shorter"/, 'E2.6'], [/data-rx="aggressive"/, 'E2.7'], [/data-rx="concrete"/, 'E2.8'],
   [/data-rc-adim=/, () => tumAdim('E3.adim.')], [/data-rc-sek="adim"/, 'E3.adimlar,E3.adimlar.automation,E3.adimlar.business'], [/data-rc-sek="kural"/, 'E3.kural.hata,E3.kural.bos,E3.kural.satir,E3.kural.satir.automation,E3.kural.satir.business'],
   [/data-reply-msg/, 'E4.yanitla'], [/data-mark-won/, 'E4.kupa'], [/data-copy-msg/, 'E4.kopya'], [/data-back/, 'E4.kalici.liste,E4.kalici.detay'], [/data-edit-score/, 'E4.skor,E4.skor.iptal,E4.skor.kirp,E4.skor.hata,E4.skor.kalici'],

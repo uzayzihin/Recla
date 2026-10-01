@@ -750,3 +750,83 @@ function RobotEk({m, gonder}) {
     ${eylem.length > 0 && h`<div className=${"pk-kart" + (kapali ? " kapali" : "")}>${eylem.map(e => h`<button key=${e.ad} type="button" className=${"pk pk-" + e.tur} disabled=${kapali} onClick=${() => bas(e)}>${e.ad}</button>`)}</div>`}
   </div>`;
 }
+
+// ── tur 3 · doğrulayıcı A: robot balonu markdown (canlı appendBubble :15246 content.innerHTML = rcRenderMarkdown(text)) — bağlantı, kalın, eğik,
+//   başlık, liste, satır içi kod, kod bloğu + "⧉ Kopyala" (canlı dinleyici :15201-15212: panoya kod, düğme 1,5 sn "✓ Kopyalandı"), [Görsel: URL].
+  function mdHtml(src) {  // canlı rcRenderMarkdown :15503-15576 birebir (betikle alındı)
+    if (!src) return '';
+    const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    // Code blocks (```lang\n...```) önce — içerdiklerini escape edip <pre> sar
+    const codeBlocks = [];
+    src = src.replace(/```(\w+)?\n?([\s\S]*?)```/g, (_, lang, code) => {
+      codeBlocks.push(`<pre class="rc-md-pre"><button class="rc-md-pre-copy" data-copy-code type="button">⧉ Kopyala</button><code>${escHtml(code)}</code></pre>`);
+      return ` CB${codeBlocks.length - 1} `;
+    });
+    // Inline code (`...`) — aynı koruma
+    const inlineCodes = [];
+    src = src.replace(/`([^`\n]+)`/g, (_, code) => {
+      inlineCodes.push(`<code class="rc-md-code">${escHtml(code)}</code>`);
+      return ` IC${inlineCodes.length - 1} `;
+    });
+    // Şimdi ana metin escape
+    let out = escHtml(src);
+    // Headings: ### Title / ## Title / # Title (line start)
+    out = out.replace(/^###\s+(.+)$/gm, '<h3 class="rc-md-h3">$1</h3>');
+    out = out.replace(/^##\s+(.+)$/gm, '<h2 class="rc-md-h2">$1</h2>');
+    out = out.replace(/^#\s+(.+)$/gm, '<h1 class="rc-md-h1">$1</h1>');
+    // Bold + italic
+    out = out.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+    out = out.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<i>$1</i>');
+    // [Görsel: URL] → inline thumbnail (Recla cevabında görsel
+    // referansı varsa render et)
+    out = out.replace(/\[Görsel:\s*(https?:[^\s\]]+)\]/g, (_, url) => {
+      return `<a class="rc-md-img" href="${url}" target="_blank" rel="noopener noreferrer"><img src="${url}" alt="" loading="lazy" /></a>`;
+    });
+    // Links [text](url) — url'yi de escape ettik (escHtml zaten yaptı)
+    out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, txt, url) => {
+      // Sadece http(s)/mailto: izinli
+      const ok = /^(https?:|mailto:)/i.test(url);
+      return ok ? `<a class="rc-md-a" href="${url}" target="_blank" rel="noopener noreferrer">${txt}</a>` : txt;
+    });
+    // Çıplak URL → otomatik link (href="..." içindekileri atla)
+    out = out.replace(/(\bhttps?:\/\/[^\s<>"'()]+[^\s<>"'().,!?;:])/g, (url, _, offset, src) => {
+      const before = src.slice(Math.max(0, offset - 8), offset);
+      if (/href="$/.test(before) || /src="$/.test(before)) return url;
+      return `<a class="rc-md-a" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+    });
+    // Lists: blok bazlı işle
+    const lines = out.split('\n');
+    const result = [];
+    let inUL = false, inOL = false;
+    for (const line of lines) {
+      const ulMatch = line.match(/^\s*[-*]\s+(.+)$/);
+      const olMatch = line.match(/^\s*\d+\.\s+(.+)$/);
+      if (ulMatch) {
+        if (!inUL) { result.push('<ul class="rc-md-ul">'); inUL = true; }
+        if (inOL) { result.push('</ol>'); inOL = false; }
+        result.push(`<li>${ulMatch[1]}</li>`);
+      } else if (olMatch) {
+        if (!inOL) { result.push('<ol class="rc-md-ol">'); inOL = true; }
+        if (inUL) { result.push('</ul>'); inUL = false; }
+        result.push(`<li>${olMatch[1]}</li>`);
+      } else {
+        if (inUL) { result.push('</ul>'); inUL = false; }
+        if (inOL) { result.push('</ol>'); inOL = false; }
+        result.push(line);
+      }
+    }
+    if (inUL) result.push('</ul>');
+    if (inOL) result.push('</ol>');
+    out = result.join('\n');
+    // Code block & inline code'ları geri yerleştir
+    out = out.replace(/ CB(\d+) /g, (_, i) => codeBlocks[+i]);
+    out = out.replace(/ IC(\d+) /g, (_, i) => inlineCodes[+i]);
+    // Çift newline → paragraf değil, sadece <br> bırak (chat bubble compact)
+    out = out.replace(/\n\n+/g, '<br><br>').replace(/\n/g, '<br>');
+    // Marka kelimelerini gold ile sar (escape edilmiş HTML üzerine son adım).
+    // (canlıdaki rcBrandHtml marka sarmalayıcısı P'de yok: E3 KURAL_MARKA gerekçesi)
+    return out;
+  }
+async function mdKodKopyala(e) { const b = e.target.closest && e.target.closest("[data-copy-code]"); if (!b) return; e.stopPropagation();
+  const code = ((b.closest("pre") || {}).querySelector ? b.closest("pre").querySelector("code") : null); const t = code ? code.textContent : ""; if (!t) return;
+  try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = "✓ Kopyalandı"; setTimeout(() => { b.textContent = o; }, 1500); } catch (x) {} }

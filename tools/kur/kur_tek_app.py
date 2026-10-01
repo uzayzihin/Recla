@@ -506,7 +506,7 @@ def esit5_yamala(y, P):
 def esit6_yamala(y, P):
     y.r('function LeadNot({m, kaydet}) {', P['ESIT6'] + 'function LeadNot({m, kaydet}) {')
     y.r('<div className="balon">${m.metin}</div></div>\n              ${m.kim === "r" && ((liste[i + 1] || {}).kim',
-        '<div className="balon">${m.metin}</div></div>\n              ${m.kim === "r" && h`<${RobotEk} m=${m} gonder=${gonder}/>`}\n              ${m.kim === "r" && ((liste[i + 1] || {}).kim')
+        '${m.kim === "r" ? h`<div className="balon md" onClick=${mdKodKopyala} dangerouslySetInnerHTML=${{__html: mdHtml(m.metin)}}></div>` : h`<div className="balon">${m.metin}</div>`}</div>\n              ${m.kim === "r" && h`<${RobotEk} m=${m} gonder=${gonder}/>`}\n              ${m.kim === "r" && ((liste[i + 1] || {}).kim')  # tur 3 · A: robot balonu canlıdaki gibi markdown
     y.r('  const gonder0 = metin => { haptik(6); ekle({kim: "s", metin: metin.trim()});',
         '  const gonder0 = metin => { haptik(6); soruIlerlet(liste); ekle({kim: "s", metin: metin.trim()});')
     # tur 3 · doğrulayıcı B: canlıda geri bildirim istemi (Kısalt · Daha agresif · Somutlaştır · Yeniden) formu gönderir → liste ilerler (:15349-15352 → :16530)

@@ -296,3 +296,12 @@ a.cm-marka:active{opacity:.6}
 .soru-kutu{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--etiket2);flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:1px}
 .soru.secili .soru-kutu{border-color:var(--kirmizi)}
 .soru.tamam .soru-kutu{background:var(--kirmizi);border-color:var(--kirmizi);color:#fff}
+/* tur 3 · doğrulayıcı A: konuşmanın (.itilen.tam, z 20) üstüne itilen sayfa altında kalıyordu (z 12) → Ayarlar/Sistemler görünmüyordu */
+.itilen.tam ~ .itilen{z-index:21}
+/* robot balonu markdown (canlı rc-md-*) */
+.balon.md .rc-md-a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.balon.md .rc-md-pre{position:relative;margin:8px 0;padding:34px 12px 10px;border-radius:10px;background:var(--kart2);overflow:auto;white-space:pre}
+.balon.md .rc-md-pre-copy{position:absolute;top:4px;right:4px;min-height:44px;min-width:44px;padding:0 10px;border:1px solid var(--ayrac);border-radius:999px;background:var(--kart);color:var(--etiket);font:inherit;font-size:13px;cursor:pointer}
+.balon.md .rc-md-code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em;background:var(--kart2);padding:1px 5px;border-radius:5px}
+.balon.md .rc-md-ul,.balon.md .rc-md-ol{margin:4px 0;padding-left:22px}
+.balon.md .rc-md-img img{max-width:100%;border-radius:10px;display:block;margin-top:6px}

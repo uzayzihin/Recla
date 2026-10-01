@@ -996,6 +996,15 @@ a.cm-marka:active{opacity:.6}
 .soru-kutu{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--etiket2);flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:1px}
 .soru.secili .soru-kutu{border-color:var(--kirmizi)}
 .soru.tamam .soru-kutu{background:var(--kirmizi);border-color:var(--kirmizi);color:#fff}
+/* tur 3 · doğrulayıcı A: konuşmanın (.itilen.tam, z 20) üstüne itilen sayfa altında kalıyordu (z 12) → Ayarlar/Sistemler görünmüyordu */
+.itilen.tam ~ .itilen{z-index:21}
+/* robot balonu markdown (canlı rc-md-*) */
+.balon.md .rc-md-a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.balon.md .rc-md-pre{position:relative;margin:8px 0;padding:34px 12px 10px;border-radius:10px;background:var(--kart2);overflow:auto;white-space:pre}
+.balon.md .rc-md-pre-copy{position:absolute;top:4px;right:4px;min-height:44px;min-width:44px;padding:0 10px;border:1px solid var(--ayrac);border-radius:999px;background:var(--kart);color:var(--etiket);font:inherit;font-size:13px;cursor:pointer}
+.balon.md .rc-md-code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em;background:var(--kart2);padding:1px 5px;border-radius:5px}
+.balon.md .rc-md-ul,.balon.md .rc-md-ol{margin:4px 0;padding-left:22px}
+.balon.md .rc-md-img img{max-width:100%;border-radius:10px;display:block;margin-top:6px}
 /* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): geniş ekranda tek menü tuşu sitedeki yerinde (sol üst, 1160 px kapsayıcı:
    1280'de x=60-108 · 1440'ta x=140-188); cihaz çerçevesinin içindeki menü tuşu gizli, çekmece yine çerçevede açılır */
 .app-ust{display:none}
@@ -1627,7 +1636,7 @@ function Konusma({id, ilk}) {
         ${liste.map((m, i) => m.gun ? h`<div className="gun-ayrac" key=${"g" + i}>${m.gun}</div>`
           : m.kart ? h`<div className="m r" key=${i}><span className="yer-av"><img src=${ui.robot} alt=""/></span><div className="eylem-kart"><b>${m.kart.baslik}</b><span>${m.kart.alt}</span>
               <div className="dugmeler">${m.kart.dugmeler.map(([ad, ey, ana]) => h`<button key=${ad} className=${"hap" + (ana ? " dolu-hap" : "")} onClick=${e => eylem(ey, ey.startsWith("git:") ? null : e.currentTarget)}>${ad}</button>`)}</div></div></div>`
-          : h`<${React.Fragment} key=${i}><div className=${"m " + m.kim}>${m.kim === "r" && h`<span className="yer-av">${(liste[i + 1] || {}).kim !== "r" || (liste[i + 1] || {}).kart ? h`<img src=${ui.robot} alt=""/>` : ""}</span>`}<div className="balon">${m.metin}</div></div>
+          : h`<${React.Fragment} key=${i}><div className=${"m " + m.kim}>${m.kim === "r" && h`<span className="yer-av">${(liste[i + 1] || {}).kim !== "r" || (liste[i + 1] || {}).kart ? h`<img src=${ui.robot} alt=""/>` : ""}</span>`}${m.kim === "r" ? h`<div className="balon md" onClick=${mdKodKopyala} dangerouslySetInnerHTML=${{__html: mdHtml(m.metin)}}></div>` : h`<div className="balon">${m.metin}</div>`}</div>
               ${m.kim === "r" && h`<${RobotEk} m=${m} gonder=${gonder}/>`}
               ${m.kim === "r" && ((liste[i + 1] || {}).kim !== "r" || (liste[i + 1] || {}).kart) && !yaziyor && h`<${GeriBildirim} metin=${m.metin} onYeni=${(mod, yon) => yenidenYaz(m.metin, mod, yon)}/>`}<//>`)}
         ${yaziyor && h`<div className="m r"><span className="yer-av"><img src=${ui.robot} alt=""/></span><div className="balon yaziyor-b" aria-label="Recla yazıyor"><i></i><i></i><i></i></div></div>`}
@@ -1997,6 +2006,86 @@ function RobotEk({m, gonder}) {
     ${eylem.length > 0 && h`<div className=${"pk-kart" + (kapali ? " kapali" : "")}>${eylem.map(e => h`<button key=${e.ad} type="button" className=${"pk pk-" + e.tur} disabled=${kapali} onClick=${() => bas(e)}>${e.ad}</button>`)}</div>`}
   </div>`;
 }
+
+// ── tur 3 · doğrulayıcı A: robot balonu markdown (canlı appendBubble :15246 content.innerHTML = rcRenderMarkdown(text)) — bağlantı, kalın, eğik,
+//   başlık, liste, satır içi kod, kod bloğu + "⧉ Kopyala" (canlı dinleyici :15201-15212: panoya kod, düğme 1,5 sn "✓ Kopyalandı"), [Görsel: URL].
+  function mdHtml(src) {  // canlı rcRenderMarkdown :15503-15576 birebir (betikle alındı)
+    if (!src) return '';
+    const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    // Code blocks (```lang\n...```) önce — içerdiklerini escape edip <pre> sar
+    const codeBlocks = [];
+    src = src.replace(/```(\w+)?\n?([\s\S]*?)```/g, (_, lang, code) => {
+      codeBlocks.push(`<pre class="rc-md-pre"><button class="rc-md-pre-copy" data-copy-code type="button">⧉ Kopyala</button><code>${escHtml(code)}</code></pre>`);
+      return ` CB${codeBlocks.length - 1} `;
+    });
+    // Inline code (`...`) — aynı koruma
+    const inlineCodes = [];
+    src = src.replace(/`([^`\n]+)`/g, (_, code) => {
+      inlineCodes.push(`<code class="rc-md-code">${escHtml(code)}</code>`);
+      return ` IC${inlineCodes.length - 1} `;
+    });
+    // Şimdi ana metin escape
+    let out = escHtml(src);
+    // Headings: ### Title / ## Title / # Title (line start)
+    out = out.replace(/^###\s+(.+)$/gm, '<h3 class="rc-md-h3">$1</h3>');
+    out = out.replace(/^##\s+(.+)$/gm, '<h2 class="rc-md-h2">$1</h2>');
+    out = out.replace(/^#\s+(.+)$/gm, '<h1 class="rc-md-h1">$1</h1>');
+    // Bold + italic
+    out = out.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+    out = out.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<i>$1</i>');
+    // [Görsel: URL] → inline thumbnail (Recla cevabında görsel
+    // referansı varsa render et)
+    out = out.replace(/\[Görsel:\s*(https?:[^\s\]]+)\]/g, (_, url) => {
+      return `<a class="rc-md-img" href="${url}" target="_blank" rel="noopener noreferrer"><img src="${url}" alt="" loading="lazy" /></a>`;
+    });
+    // Links [text](url) — url'yi de escape ettik (escHtml zaten yaptı)
+    out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, txt, url) => {
+      // Sadece http(s)/mailto: izinli
+      const ok = /^(https?:|mailto:)/i.test(url);
+      return ok ? `<a class="rc-md-a" href="${url}" target="_blank" rel="noopener noreferrer">${txt}</a>` : txt;
+    });
+    // Çıplak URL → otomatik link (href="..." içindekileri atla)
+    out = out.replace(/(\bhttps?:\/\/[^\s<>"'()]+[^\s<>"'().,!?;:])/g, (url, _, offset, src) => {
+      const before = src.slice(Math.max(0, offset - 8), offset);
+      if (/href="$/.test(before) || /src="$/.test(before)) return url;
+      return `<a class="rc-md-a" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+    });
+    // Lists: blok bazlı işle
+    const lines = out.split('\n');
+    const result = [];
+    let inUL = false, inOL = false;
+    for (const line of lines) {
+      const ulMatch = line.match(/^\s*[-*]\s+(.+)$/);
+      const olMatch = line.match(/^\s*\d+\.\s+(.+)$/);
+      if (ulMatch) {
+        if (!inUL) { result.push('<ul class="rc-md-ul">'); inUL = true; }
+        if (inOL) { result.push('</ol>'); inOL = false; }
+        result.push(`<li>${ulMatch[1]}</li>`);
+      } else if (olMatch) {
+        if (!inOL) { result.push('<ol class="rc-md-ol">'); inOL = true; }
+        if (inUL) { result.push('</ul>'); inUL = false; }
+        result.push(`<li>${olMatch[1]}</li>`);
+      } else {
+        if (inUL) { result.push('</ul>'); inUL = false; }
+        if (inOL) { result.push('</ol>'); inOL = false; }
+        result.push(line);
+      }
+    }
+    if (inUL) result.push('</ul>');
+    if (inOL) result.push('</ol>');
+    out = result.join('\n');
+    // Code block & inline code'ları geri yerleştir
+    out = out.replace(/ CB(\d+) /g, (_, i) => codeBlocks[+i]);
+    out = out.replace(/ IC(\d+) /g, (_, i) => inlineCodes[+i]);
+    // Çift newline → paragraf değil, sadece <br> bırak (chat bubble compact)
+    out = out.replace(/\n\n+/g, '<br><br>').replace(/\n/g, '<br>');
+    // Marka kelimelerini gold ile sar (escape edilmiş HTML üzerine son adım).
+    // (canlıdaki rcBrandHtml marka sarmalayıcısı P'de yok: E3 KURAL_MARKA gerekçesi)
+    return out;
+  }
+async function mdKodKopyala(e) { const b = e.target.closest && e.target.closest("[data-copy-code]"); if (!b) return; e.stopPropagation();
+  const code = ((b.closest("pre") || {}).querySelector ? b.closest("pre").querySelector("code") : null); const t = code ? code.textContent : ""; if (!t) return;
+  try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = "✓ Kopyalandı"; setTimeout(() => { b.textContent = o; }, 1500); } catch (x) {} }
 function LeadNot({m, kaydet}) {
   const ui = useUI(); const [v, setV] = useState(m.notlar || ""); const [et, setEt] = useState("Notu kaydet"), [mesgul, setM] = useState(false);
   const ilk = useRef((m.notlar || "").trim()), kirli = useRef(false), deger = useRef(m.notlar || ""), zam = useRef(0), don = useRef([]);
