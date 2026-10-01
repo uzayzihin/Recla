@@ -509,6 +509,8 @@ def esit6_yamala(y, P):
         '<div className="balon">${m.metin}</div></div>\n              ${m.kim === "r" && h`<${RobotEk} m=${m} gonder=${gonder}/>`}\n              ${m.kim === "r" && ((liste[i + 1] || {}).kim')
     y.r('  const gonder0 = metin => { haptik(6); ekle({kim: "s", metin: metin.trim()});',
         '  const gonder0 = metin => { haptik(6); soruIlerlet(liste); ekle({kim: "s", metin: metin.trim()});')
+    # tur 3 · doğrulayıcı B: canlıda geri bildirim istemi (Kısalt · Daha agresif · Somutlaştır · Yeniden) formu gönderir → liste ilerler (:15349-15352 → :16530)
+    y.r('  const yenidenYaz0 = async (metin, mod, yon) => { haptik(6);', '  const yenidenYaz0 = async (metin, mod, yon) => { haptik(6); soruIlerlet(liste);')
     y.r('  const cevapla = async metin => {\n    const t = katla(metin);\n',
         '  const cevapla = async metin => {\n    if (window.__olcumCevap) { const x = window.__olcumCevap; window.__olcumCevap = null; await dusun(900); ekle({kim: "r", metin: x}); return; }  // ölçüm kancası (E2X)\n    const t = katla(metin);\n')
 

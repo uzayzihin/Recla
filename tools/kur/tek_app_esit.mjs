@@ -579,13 +579,14 @@ E2('E2.8', 'Somutlaştır', '[data-rx="concrete"]', 'Somutlaştır', ['ekran', '
 // ── S14-2 tur 3 (1 Eki · doğrulayıcı 1): robot mesajındaki proaktif düğme kartı (canlı rcInjectProactiveChips :3573-3682) ve soru listesi
 //   (updateTasklistForBubble :15404 · advanceLatestTasklist :15473). İki tarafa AYNI robot metni verilir: canlı kopyada SSE cevabı (o.cevapMetin),
 //   P'de ölçüm kancası window.__olcumCevap (P cevapla() bir sonraki cevabı bu metinle yazar). Okunan: en son soru listesi (başlık · sayaç · her soru hâli)
-//   ve en son düğme kartı (yazılar · kapalı mı).
+//   ve en son düğme kartı (yazılar · kapalı mı). Liste: ölçülen mesajın (ilk) listesi; P'nin Daha agresif/Yeniden benzetimi yeni mesajı da numaralı sorularla
+//   yazar (canlıda yapay zekâ da yazar), canlı kopyada ikinci cevap "Örnek cevap." (sseIlk) → "son liste" farklı mesajı okurdu.
 Object.assign(EK, { robotEk: {
-  canli: p => p.evaluate(() => { const t = x => x ? x.innerText.replace(/\s+/g, ' ').trim() : '(yok)'; const l = [...document.querySelectorAll('#rc-stream .rc-tasklist')].pop(), k = [...document.querySelectorAll('#rc-stream .rc-bub__action-card')].pop();
+  canli: p => p.evaluate(() => { const t = x => x ? x.innerText.replace(/\s+/g, ' ').trim() : '(yok)'; const l = [...document.querySelectorAll('#rc-stream .rc-tasklist')][0], k = [...document.querySelectorAll('#rc-stream .rc-bub__action-card')].pop();
     return { bas: l ? t(l.querySelector('.rc-tasklist__head span')).toLocaleLowerCase('tr') : '(yok)', say: l ? t(l.querySelector('.rc-tasklist__progress')) : '(yok)',
       soru: l ? [...l.querySelectorAll('[data-task-idx]')].map(x => (x.classList.contains('is-done') ? 'tamam · ' : x.classList.contains('is-current') ? 'seçili · ' : '') + t(x.querySelector('.rc-task__text') || x)) : [],
       kart: k ? [...k.querySelectorAll('button')].map(x => t(x) + (x.disabled ? ' · kapalı' : '')) : [] }; }),
-  p: p => p.evaluate(() => { const t = x => x ? x.innerText.replace(/\s+/g, ' ').trim() : '(yok)'; const kok = document.querySelector('.itilen:not(.cikiyor)') || document; const l = [...kok.querySelectorAll('.soru-liste')].pop(), k = [...kok.querySelectorAll('.pk-kart')].pop();
+  p: p => p.evaluate(() => { const t = x => x ? x.innerText.replace(/\s+/g, ' ').trim() : '(yok)'; const kok = document.querySelector('.itilen:not(.cikiyor)') || document; const l = [...kok.querySelectorAll('.soru-liste')][0], k = [...kok.querySelectorAll('.pk-kart')].pop();
     return { bas: l ? t(l.querySelector('.soru-bas span')).toLocaleLowerCase('tr') : '(yok)', say: l ? t(l.querySelector('.soru-say')) : '(yok)',
       soru: l ? [...l.querySelectorAll('.soru')].map(x => (x.classList.contains('tamam') ? 'tamam · ' : x.classList.contains('secili') ? 'seçili · ' : '') + t(x.querySelector('.soru-yazi'))) : [],
       kart: k ? [...k.querySelectorAll('button')].map(x => t(x) + (x.disabled ? ' · kapalı' : '')) : [] }; }) } });
@@ -612,6 +613,10 @@ AX('E2X.soru.sec', 'soru listesi › 2. soruya dokun (seçili)', 'soru', soruTik
 AX('E2X.soru.gonder', 'soru listesi › 2. soru seçili → "İstanbul" gönder (2. soru tamam)', 'soru', async s => { await soruTik(1)(s); await yazGonder('İstanbul')(s); }, ['giden', 'cevap', 'ek']);
 AX('E2X.soru.sirali', 'soru listesi › seçim yokken "İstanbul" gönder (ilk bekleyen tamam)', 'soru', yazGonder('İstanbul'), ['giden', 'cevap', 'ek']);
 AX('E2X.soru.geri', 'soru listesi › 2. soru tamam → ona yeniden dokun (geri alınır)', 'soru', async s => { await soruTik(1)(s); await yazGonder('İstanbul')(s); await soruTik(1)(s); }, ['ek']);
+// tur 3 · doğrulayıcı B: soru listeli mesajda geri bildirim istemi (canlı formu gönderir → liste ilerler); seçili soruyla da
+for (const [id, ad, csec, pad, cevap] of [['kisalt', 'Kısalt', '[data-rx="shorter"]', 'Kısalt'], ['agresif', 'Daha agresif', '[data-rx="aggressive"]', 'Daha agresif'], ['somut', 'Somutlaştır', '[data-rx="concrete"]', 'Somutlaştır'], ['yeniden', 'Yeniden · "daha resmi"', '[data-rx="rewrite"]', 'Yeniden', IST.yeniden]])
+  AX('E2X.soru.gb.' + id, 'soru listesi + geri bildirim › ' + ad + ' (liste ilerler)', 'soru', async s => { if (cevap) s.kayit.cevap = cevap; await (s.taraf === 'canli' ? canliRemix(csec)(s) : pGb(pad)(s)); }, ['giden', 'cevap', 'ek']);
+AX('E2X.soru.gb.secili', 'soru listesi › 2. soru seçili → Kısalt (seçili soru tamam)', 'soru', async s => { await soruTik(1)(s); await (s.taraf === 'canli' ? canliRemix('[data-rx="shorter"]')(s) : pGb('Kısalt')(s)); }, ['giden', 'cevap', 'ek']);
 AX('E2X.soru.evet', 'soru listesi + kart › Evet, başla (liste ilerler, kart kapanır)', 'soru', pkTik('Evet, başla'), ['giden', 'cevap', 'ek']);
 
 // E3 robot kartı (canlıda kartın görünür bir giriş yolu ölçümde yok: menü Sohbet · Onay bekleyenler · Gelen cevaplar · Müşteriler · Ayarlar · Yardım;

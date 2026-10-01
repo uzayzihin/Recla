@@ -1556,7 +1556,7 @@ function Konusma({id, ilk}) {
   useEffect(() => { api.sohbetOku(id).then(() => q.invalidateQueries({queryKey: ["sohbet"]})); }, [id]);
   const ilkGitti = useRef(false);
   useEffect(() => { if (ilk && data && !ilkGitti.current) { ilkGitti.current = true; setTimeout(() => gonder(ilk), 350); } }, [data]);
-  const yenidenYaz0 = async (metin, mod, yon) => { haptik(6); if (yon) ekle({kim: "s", metin: yon}); await dusun(900, "calisiyor"); ekle({kim: "r", metin: DONUSUM[mod](metin)}); };
+  const yenidenYaz0 = async (metin, mod, yon) => { haptik(6); soruIlerlet(liste); if (yon) ekle({kim: "s", metin: yon}); await dusun(900, "calisiyor"); ekle({kim: "r", metin: DONUSUM[mod](metin)}); };
   const yenidenYaz = (metin, mod, yon) => { ui.dnaKapi(yon || "", () => yenidenYaz0(metin, mod, yon)); };
   useEffect(() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (el) requestAnimationFrame(() => el.scrollTo({top: el.scrollHeight, behavior: azHareket ? "auto" : "smooth"})); }, [data, ek.length, yaziyor]);
   const ekle = m => { (db.mesaj[id] ||= []).push(m); setEk(e => [...e, m]); };
