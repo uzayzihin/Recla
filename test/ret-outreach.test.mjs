@@ -15,6 +15,7 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HTML = readFileSync(path.join(KOK, 'ret.html'), 'utf8');
 const MIG = readFileSync(path.join(KOK, 'supabase/migrations/0092_outreach_ret.sql'), 'utf8');
 const JETON = '0123456789abcdef'.repeat(4);
+const VERILMIS = { outreach_jeton_durum: { data: [{ jeton: JETON, ret_at: null }], error: null } };
 
 // Son satır içi betik = sayfa mantığı (ilki anahtar, ikincisi CDN)
 const betikler = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
@@ -60,9 +61,9 @@ function sayfa(arama, cevaplar = {}) {
 }
 
 test('outreach bağlantısı: sorgu sonra onay ekranı; sayfa açılınca ret ALINMAZ', async () => {
-  const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`);
+  const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, VERILMIS);
   await s.bekle();
-  assert.deepEqual(s.cagri.map((c) => c.ad), ['outreach_ret_sorgu']);
+  assert.deepEqual(s.cagri.map((c) => c.ad), ['outreach_jeton_durum']);
   assert.deepEqual(s.cagri[0].arg, { p_jetonlar: [JETON] });
   assert.match(s.kart.innerHTML, /İleti almayı bırakmak istiyor musun/);
   assert.doesNotMatch(s.kart.innerHTML, /class="adres"/, 'adres kutusu yok (adres tutulmuyor)');
@@ -70,7 +71,7 @@ test('outreach bağlantısı: sorgu sonra onay ekranı; sayfa açılınca ret AL
 });
 
 test('tek tık: outreach_ret_al jeton + ileti kimliğiyle; KAYDEDİLDİ', async () => {
-  const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, {
+  const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, { ...VERILMIS,
     outreach_ret_al: { data: [{ ok: true, mesaj: 'Kaydedildi. Bu adrese bir daha ticari ileti gönderilmeyecek.', zaten: false }], error: null },
   });
   await s.bekle();
@@ -82,7 +83,7 @@ test('tek tık: outreach_ret_al jeton + ileti kimliğiyle; KAYDEDİLDİ', async 
 
 test('zaten ret: sorgu satır döndürürse düğme yok, "zaten listede değil"', async () => {
   const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, {
-    outreach_ret_sorgu: { data: [{ jeton: JETON, ret_at: '2026-10-01T20:00:00Z' }], error: null },
+    outreach_jeton_durum: { data: [{ jeton: JETON, ret_at: '2026-10-01T20:00:00Z' }], error: null },
   });
   await s.bekle();
   assert.match(s.kart.innerHTML, /zaten listede değil/);
@@ -91,7 +92,7 @@ test('zaten ret: sorgu satır döndürürse düğme yok, "zaten listede değil"'
 
 test('KIRMIZI: sorgu hatası "bağlantı geçersiz" demez, yüklenemedi + kaçış adresi', async () => {
   for (const c of [{ data: null, error: { message: 'x' } }, 'red']) {
-    const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, { outreach_ret_sorgu: c });
+    const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, { outreach_jeton_durum: c });
     await s.bekle(); await s.bekle();
     assert.match(s.kart.innerHTML, /SAYFA YÜKLENEMEDİ/);
     assert.match(s.kart.innerHTML, /@recla\.app/);
@@ -99,7 +100,7 @@ test('KIRMIZI: sorgu hatası "bağlantı geçersiz" demez, yüklenemedi + kaçı
 });
 
 test('KIRMIZI: kayıt başarısızsa düğme geri gelir, KAYDEDİLDİ yazılmaz', async () => {
-  const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, { outreach_ret_al: { data: [{ ok: false, mesaj: 'Bağlantı geçersiz.' }], error: null } });
+  const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, { ...VERILMIS, outreach_ret_al: { data: [{ ok: false, mesaj: 'Bağlantı geçersiz.' }], error: null } });
   await s.bekle();
   s.el.btn.onclick.call(s.el.btn);
   await s.bekle();
@@ -108,7 +109,7 @@ test('KIRMIZI: kayıt başarısızsa düğme geri gelir, KAYDEDİLDİ yazılmaz'
 });
 
 test('KIRMIZI: outreach_ret_al reddedilirse düğme geri gelir (donmaz)', async () => {
-  const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, { outreach_ret_al: 'red' });
+  const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`, { ...VERILMIS, outreach_ret_al: 'red' });
   await s.bekle();
   s.el.btn.onclick.call(s.el.btn);
   await s.bekle(); await s.bekle();
@@ -124,6 +125,14 @@ test('KIRMIZI: i yoksa ya da bozuksa outreach yolu açılmaz, eski yol (ret_duru
   }
 });
 
+test('KIRMIZI: verilmemiş jeton (durum satırsız) → BAĞLANTI GEÇERSİZ, düğme yok, ret çağrısı yok', async () => {
+  const s = sayfa(`?t=${JETON}&i=c4-krc-h1-g3`);
+  await s.bekle();
+  assert.match(s.kart.innerHTML, /BAĞLANTI GEÇERSİZ/);
+  assert.equal(s.el.btn, undefined);
+  assert.deepEqual(s.cagri.map((c) => c.ad), ['outreach_jeton_durum']);
+});
+
 test('KIRMIZI: bozuk jetonla hiçbir RPC çağrılmaz', async () => {
   const s = sayfa('?t=abc&i=c4-krc-h1-g3');
   await s.bekle();
@@ -131,13 +140,21 @@ test('KIRMIZI: bozuk jetonla hiçbir RPC çağrılmaz', async () => {
   assert.match(s.kart.innerHTML, /BAĞLANTI GEÇERSİZ/);
 });
 
-test('0092: tabloda adres/ad/firma sütunu yok, RLS açık, anon yalnız iki fonksiyon', () => {
-  const tablo = /create table if not exists outreach_ret \(([\s\S]*?)\n\);/.exec(MIG)[1];
-  const sutunlar = [...tablo.matchAll(/^\s{2}([a-z_]+)\s/gm)].map((m) => m[1]);
-  assert.deepEqual(sutunlar, ['jeton', 'ileti_kimligi', 'ret_at']);
-  assert.match(MIG, /alter table outreach_ret enable row level security;/);
-  assert.match(MIG, /revoke all on table outreach_ret from public, anon, authenticated;/);
+test('0092: tablolarda adres/ad/firma/jeton sütunu yok, RLS açık, anon satır ekleyemez, kayıt yalnız service_role', () => {
+  const sutun = (ad) => {
+    const g = new RegExp(`create table if not exists ${ad} \\(([\\s\\S]*?)\\n\\);`).exec(MIG)[1];
+    return [...g.matchAll(/^\s{2}([a-z_]+)\s/gm)].map((m) => m[1]);
+  };
+  assert.deepEqual(sutun('outreach_jeton'), ['jeton_ozeti', 'verildi_at', 'ret_at', 'ret_ileti']);
+  assert.deepEqual(sutun('outreach_ret_sayac'), ['dakika', 'deneme']);
+  for (const tb of ['outreach_jeton', 'outreach_ret_sayac']) {
+    assert.match(MIG, new RegExp(`alter table ${tb}\\s+enable row level security;`));
+    assert.match(MIG, new RegExp(`revoke all on table ${tb}\\s+from public, anon, authenticated;`));
+  }
   const anon = [...MIG.matchAll(/grant execute on function (\w+)\([^)]*\)\s+to anon/g)].map((m) => m[1]);
-  assert.deepEqual(anon.sort(), ['outreach_ret_al', 'outreach_ret_sorgu']);
+  assert.deepEqual(anon.sort(), ['outreach_jeton_durum', 'outreach_ret_al']);
+  assert.match(MIG, /grant execute on function outreach_jeton_ver\(text\[\]\)\s+to service_role;/);
+  const retAl = /create or replace function outreach_ret_al[\s\S]*?end \$\$;/.exec(MIG)[0];
+  assert.doesNotMatch(retAl, /insert into outreach_jeton/, 'ret_al jeton satırı EKLEMEZ');
   assert.doesNotMatch(MIG, /create policy/i);
 });

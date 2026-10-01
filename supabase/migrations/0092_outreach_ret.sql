@@ -8,86 +8,106 @@
 -- makine) adayları yerelde tutar; ürettiği jeton veritabanında yok → bağlantı
 -- "geçersiz" düşer. Ret bağlantısı görünür ama çalışmaz = m.9/4 ihlali.
 --
--- BU MIGRATION ayrı, adres TUTMAYAN bir ret kaydı açar:
---   outreach_ret(jeton, ileti_kimligi, ret_at)
---   · jeton: makinenin alıcı başına ürettiği 64 haneli rastgele hex (secrets.token_hex(32)).
---     Jeton ↔ adres eşlemesi YALNIZ makinenin yerel defterinde (adres özeti, sha256).
---   · ileti_kimligi: hangi iletinin bağlantısı tıklandı (c4-<aday>-h<hafta>-g<gün>).
---   · ret_at: zaman.
---   E-posta adresi, ad, firma bu tabloya HİÇ yazılmaz (KVKK: en az veri).
+-- BU MIGRATION adres TUTMAYAN, VERİLMİŞ JETON KAYDI açar:
+--   outreach_jeton(jeton_ozeti, verildi_at, ret_at, ret_ileti)
+--   · jeton_ozeti = sha256(jeton) hex. Jetonun kendisi tutulmaz: tablo sızsa bile
+--     geçerli bir ret bağlantısı üretilemez.
+--   · E-posta adresi, ad, firma bu tabloya HİÇ yazılmaz (KVKK: en az veri).
+--     Jeton ↔ adres özeti eşlemesi yalnız makinenin yerel defterinde.
 --
--- İKİ FONKSİYON, ikisi de anon (ret sayfası oturumsuz çalışır, m.9/4):
---   outreach_ret_al(jeton, ileti)  → kayıt. İdempotent: ikinci tık zarar vermez.
---   outreach_ret_sorgu(jetonlar[]) → hangi jetonlar ret verdi. Makine HER gönderim
---     kapısından önce sorar; sayfa "zaten ret" demek için tek jetonla sorar.
+-- NEDEN VERİLMİŞ JETON KAYDI (imza değil) — denetçi C4b B2:
+--   İlk sürümde anon, biçimi doğru RASTGELE bir jetonla satır ekleyebiliyordu (çöp).
+--   İki yol vardı: (1) sunucunun doğruladığı HMAC imzası, (2) verilmiş jeton kaydı.
+--   (1) makine ile veritabanı arasında YENİ bir ortak gizli değer ister: kasaya yeni
+--   dosya (kullanıcı eli) + veritabanına gizli değer yerleştirme + iki uçta dönüşüm.
+--   (2) kasadaki MEVCUT `supabase-db` bağlantısıyla çalışır, gizli değer çoğaltmaz;
+--   üstelik gönderimden önce "bu bağlantı gerçekten çalışır mı" sorusunu da cevaplar
+--   (kayıtsız jeton = ölü ret bağlantısı → gönderim kapısı durur).
+--   Seçim (2). Ret = VAR OLAN satırda UPDATE; anon hiçbir koşulda satır EKLEYEMEZ.
 --
--- GÜVENLİK: jeton 256 bit rastgele; bilmeyen başkası adına ret veremez, sorgu
---   bilinmeyen jeton için boş döner (adres yok, sızacak bir şey yok).
---   Bilinen açık: anon biçimi doğru rastgele jetonla satır ekleyebilir (çöp satır,
---   kimseye bağlı değil). Hız sınırı yok — ölçülmüş risk, sahibi bu migration değil.
+-- FONKSİYONLAR:
+--   outreach_jeton_ver(jetonlar[])    → yalnız service_role. Makine gönderimden önce kaydeder.
+--   outreach_jeton_durum(jetonlar[])  → anon. Yalnız VERİLMİŞ jetonlar döner (ret_at ile).
+--                                       Sayfa: satır yok = geçersiz bağlantı. Makine: ret tabanı.
+--   outreach_ret_al(jeton, ileti)     → anon. Tek tık. Kayıtsız jeton → ok=false, satır 0.
+--                                       Basit hız sınırı: dakikada en çok 120 çağrı (hepsi).
 --
 -- Ders: 01M02GSQ (Mapping Global AI & Outreach Regulations) OCR:168 "let you send
 --   first, then honour unsubscribes" · ASR:432 "the working unsubscribe button".
 --   Tek tık + giriş yok: [DERS YOK] — Ticari İletişim Yönetmeliği m.9/4 (0056 notu).
 -- ============================================================================
 
-create table if not exists outreach_ret (
-  jeton          text primary key
-                 check (jeton ~ '^[0-9a-f]{64}$'),
-  ileti_kimligi  text
-                 check (ileti_kimligi is null or ileti_kimligi ~ '^[a-z0-9][a-z0-9-]{0,95}$'),
-  ret_at         timestamptz not null default now()
+create table if not exists outreach_jeton (
+  jeton_ozeti  text primary key
+               check (jeton_ozeti ~ '^[0-9a-f]{64}$'),
+  verildi_at   timestamptz not null default now(),
+  ret_at       timestamptz,
+  ret_ileti    text
+               check (ret_ileti is null or ret_ileti ~ '^[a-z0-9][a-z0-9-]{0,95}$')
 );
 
-comment on table outreach_ret is
-  '0092: C4 outreach ret kaydı. Adres/ad/firma YOK; yalnız rastgele jeton + ileti
-   kimliği + zaman. Jeton ↔ adres özeti eşlemesi makinenin yerel defterinde.';
+comment on table outreach_jeton is
+  '0092: C4 outreach verilmiş ret jetonları. Yalnız sha256(jeton) + zamanlar + ileti
+   kimliği. Adres/ad/firma YOK. Ret = ret_at doldurulur; anon satır ekleyemez.';
 
-alter table outreach_ret enable row level security;
--- Politika yok: anon/authenticated tabloyu doğrudan okuyamaz, yazamaz. Erişim yalnız
--- aşağıdaki iki security definer fonksiyonla.
-revoke all on table outreach_ret from public, anon, authenticated;
+create table if not exists outreach_ret_sayac (
+  dakika  timestamptz primary key,
+  deneme  int not null default 0
+);
+
+comment on table outreach_ret_sayac is
+  '0092: outreach_ret_al hız sınırı. Dakika başına tek satır; 1 günden eskisi silinir.';
+
+alter table outreach_jeton     enable row level security;
+alter table outreach_ret_sayac enable row level security;
+-- Politika yok: anon/authenticated tabloları doğrudan okuyamaz, yazamaz.
+revoke all on table outreach_jeton     from public, anon, authenticated;
+revoke all on table outreach_ret_sayac from public, anon, authenticated;
+
+
+create or replace function _outreach_jeton_ozeti(p_jeton text)
+returns text
+language sql
+immutable
+set search_path = public, pg_catalog
+as $$
+  select case when lower(btrim(coalesce(p_jeton, ''))) ~ '^[0-9a-f]{64}$'
+              then encode(sha256(convert_to(lower(btrim(p_jeton)), 'UTF8')), 'hex') end
+$$;
 
 
 -- ---------------------------------------------------------------------------
--- 1) outreach_ret_al — tek tıkla ret
+-- 1) outreach_jeton_ver — yalnız service_role (makine, kasa `supabase-db`)
 -- ---------------------------------------------------------------------------
-create or replace function outreach_ret_al(p_jeton text, p_ileti text default null)
-returns table (ok boolean, mesaj text, zaten boolean)
+create or replace function outreach_jeton_ver(p_jetonlar text[])
+returns int
 language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
-declare v_jeton text := lower(btrim(coalesce(p_jeton, '')));
-        v_ileti text := nullif(lower(btrim(coalesce(p_ileti, ''))), '');
-        v_n int;
+declare v_n int;
 begin
-  if v_jeton !~ '^[0-9a-f]{64}$' then
-    ok := false; mesaj := 'Bağlantı geçersiz.'; zaten := false; return next; return;
+  if coalesce(cardinality(p_jetonlar), 0) > 1000 then
+    raise exception 'outreach_jeton_ver: en çok 1000 jeton (gelen %)', cardinality(p_jetonlar);
   end if;
-  -- Bozuk ileti kimliği reti ENGELLEMEZ (ret her koşulda alınır); yalnız kaydedilmez.
-  if v_ileti is not null and v_ileti !~ '^[a-z0-9][a-z0-9-]{0,95}$' then
-    v_ileti := null;
+  if exists (select 1 from unnest(coalesce(p_jetonlar, '{}')) x where _outreach_jeton_ozeti(x) is null) then
+    raise exception 'outreach_jeton_ver: biçimi bozuk jeton (64 hex değil)';
   end if;
-
-  insert into outreach_ret (jeton, ileti_kimligi) values (v_jeton, v_ileti)
-  on conflict (jeton) do nothing;
+  insert into outreach_jeton (jeton_ozeti)
+  select distinct _outreach_jeton_ozeti(x) from unnest(p_jetonlar) x
+  on conflict (jeton_ozeti) do nothing;
   get diagnostics v_n = row_count;
-
-  ok := true;
-  zaten := (v_n = 0);
-  mesaj := 'Kaydedildi. Bu adrese bir daha ticari ileti gönderilmeyecek.';
-  return next;
+  return v_n;
 end $$;
 
-comment on function outreach_ret_al(text, text) is
-  '0092: C4 outreach tek tıkla ret. Giriş İSTEMEZ (m.9/4). İdempotent.';
+comment on function outreach_jeton_ver(text[]) is
+  '0092: C4 makinesinin ürettiği ret jetonlarını kaydeder (yalnız özet). service_role.';
 
 
 -- ---------------------------------------------------------------------------
--- 2) outreach_ret_sorgu — gönderimden önce ret tabanı
+-- 2) outreach_jeton_durum — anon: verilmiş mi, ret var mı
 -- ---------------------------------------------------------------------------
-create or replace function outreach_ret_sorgu(p_jetonlar text[])
+create or replace function outreach_jeton_durum(p_jetonlar text[])
 returns table (jeton text, ret_at timestamptz)
 language plpgsql
 stable
@@ -96,69 +116,159 @@ set search_path = public, pg_catalog
 as $$
 begin
   if coalesce(cardinality(p_jetonlar), 0) > 1000 then
-    raise exception 'outreach_ret_sorgu: en çok 1000 jeton (gelen %)', cardinality(p_jetonlar);
+    raise exception 'outreach_jeton_durum: en çok 1000 jeton (gelen %)', cardinality(p_jetonlar);
   end if;
   return query
-    select r.jeton, r.ret_at
-      from outreach_ret r
-     where r.jeton = any (select lower(btrim(x)) from unnest(coalesce(p_jetonlar, '{}')) x);
+    select lower(btrim(x)), j.ret_at
+      from unnest(coalesce(p_jetonlar, '{}')) x
+      join outreach_jeton j on j.jeton_ozeti = _outreach_jeton_ozeti(x);
 end $$;
 
-comment on function outreach_ret_sorgu(text[]) is
-  '0092: verilen jetonlardan ret verenler. Bilinmeyen jeton boş döner.';
-
-revoke all on function outreach_ret_al(text, text)  from public;
-revoke all on function outreach_ret_sorgu(text[])   from public;
-grant execute on function outreach_ret_al(text, text) to anon, authenticated, service_role;
-grant execute on function outreach_ret_sorgu(text[])  to anon, authenticated, service_role;
+comment on function outreach_jeton_durum(text[]) is
+  '0092: verilen jetonlardan KAYITLI olanlar ve ret zamanı. Kayıtsız jeton satır döndürmez.';
 
 
 -- ---------------------------------------------------------------------------
--- 3) DOĞRULAMA — kırmızı örnekler dahil
+-- 3) outreach_ret_al — tek tıkla ret (yalnız kayıtlı jeton), hız sınırlı
+-- ---------------------------------------------------------------------------
+create or replace function outreach_ret_al(p_jeton text, p_ileti text default null)
+returns table (ok boolean, mesaj text, zaten boolean)
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare v_ozet  text := _outreach_jeton_ozeti(p_jeton);
+        v_ileti text := nullif(lower(btrim(coalesce(p_ileti, ''))), '');
+        v_dk    timestamptz := date_trunc('minute', now());
+        v_say   int;
+        v_once  timestamptz;
+        v_var   boolean;
+begin
+  -- Hız sınırı: her çağrı sayılır (geçerli ya da değil). Dakikada 120'den fazlası reddedilir.
+  insert into outreach_ret_sayac (dakika, deneme) values (v_dk, 1)
+  on conflict (dakika) do update set deneme = outreach_ret_sayac.deneme + 1
+  returning deneme into v_say;
+  delete from outreach_ret_sayac where dakika < now() - interval '1 day';
+  if v_say > 120 then
+    ok := false; mesaj := 'Çok fazla istek. Bir dakika sonra tekrar dene.'; zaten := false;
+    return next; return;
+  end if;
+
+  if v_ozet is null then
+    ok := false; mesaj := 'Bağlantı geçersiz.'; zaten := false; return next; return;
+  end if;
+  if v_ileti is not null and v_ileti !~ '^[a-z0-9][a-z0-9-]{0,95}$' then
+    v_ileti := null;          -- bozuk ileti kimliği reti ENGELLEMEZ, yalnız yazılmaz
+  end if;
+
+  select true, j.ret_at into v_var, v_once from outreach_jeton j where j.jeton_ozeti = v_ozet;
+  if v_var is null then       -- kayıtsız jeton: satır EKLENMEZ
+    ok := false; mesaj := 'Bağlantı geçersiz ya da süresi dolmuş.'; zaten := false;
+    return next; return;
+  end if;
+
+  update outreach_jeton
+     set ret_at = coalesce(ret_at, now()),
+         ret_ileti = coalesce(ret_ileti, v_ileti)
+   where jeton_ozeti = v_ozet;
+
+  ok := true;
+  zaten := (v_once is not null);
+  mesaj := 'Kaydedildi. Bu adrese bir daha ticari ileti gönderilmeyecek.';
+  return next;
+end $$;
+
+comment on function outreach_ret_al(text, text) is
+  '0092: C4 outreach tek tıkla ret. Giriş İSTEMEZ (m.9/4). Yalnız kayıtlı jeton;
+   idempotent; dakikada 120 çağrı sınırı.';
+
+revoke all on function _outreach_jeton_ozeti(text)        from public, anon, authenticated;
+revoke all on function outreach_jeton_ver(text[])         from public, anon, authenticated;
+revoke all on function outreach_jeton_durum(text[])       from public;
+revoke all on function outreach_ret_al(text, text)        from public;
+grant execute on function outreach_jeton_ver(text[])      to service_role;
+grant execute on function outreach_jeton_durum(text[])    to anon, authenticated, service_role;
+grant execute on function outreach_ret_al(text, text)     to anon, authenticated, service_role;
+
+
+-- ---------------------------------------------------------------------------
+-- 4) DOĞRULAMA — kırmızı örnekler dahil
 -- ---------------------------------------------------------------------------
 do $$
 declare
-  j1 text := md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text);
-  j2 text := md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text);
-  r record; n int;
+  j1 text := md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text);   -- verilmiş
+  j2 text := md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text);   -- verilmiş, ret yok
+  jx text := md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text);   -- VERİLMEMİŞ
+  r record; n int; i int;
 begin
-  -- (a) ret alınıyor mu?
+  -- (a) kayıt: yalnız özet yazılır, jetonun kendisi değil
+  if outreach_jeton_ver(array[j1, j2, j1]) <> 2 then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — jeton kaydı 2 satır değil';
+  end if;
+  if exists (select 1 from outreach_jeton where jeton_ozeti in (j1, j2)) then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — jetonun KENDİSİ tabloda';
+  end if;
+
+  -- (b) KIRMIZI: verilmemiş rastgele jeton → ret alınmaz, satır 0
+  select count(*) into n from outreach_jeton;
+  select * into r from outreach_ret_al(jx, 'c4-dogrulama-h1-g1') limit 1;
+  if r.ok then raise exception '0092 DOĞRULAMA BAŞARISIZ — VERİLMEMİŞ JETON KABUL EDİLDİ'; end if;
+  if (select count(*) from outreach_jeton) <> n then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — verilmemiş jeton satır ekledi';
+  end if;
+  if exists (select 1 from outreach_jeton_durum(array[jx])) then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — verilmemiş jeton durum döndü';
+  end if;
+
+  -- (c) verilmiş jetonla ret
   select * into r from outreach_ret_al(j1, 'c4-dogrulama-h1-g1') limit 1;
   if not r.ok or r.zaten then raise exception '0092 DOĞRULAMA BAŞARISIZ — ret alınamadı (%)', r.mesaj; end if;
 
-  -- (b) ikinci tık zarar vermiyor, "zaten" diyor
+  -- (d) ikinci tık zarar vermiyor, "zaten" diyor, ilk ret zamanı korunur
   select * into r from outreach_ret_al(upper(j1), null) limit 1;
   if not r.ok or not r.zaten then raise exception '0092 DOĞRULAMA BAŞARISIZ — idempotens'; end if;
-  select count(*) into n from outreach_ret where jeton = j1;
-  if n <> 1 then raise exception '0092 DOĞRULAMA BAŞARISIZ — çift satır (%)', n; end if;
 
-  -- (c) sorgu: ret veren döner, vermeyen dönmez
-  select count(*) into n from outreach_ret_sorgu(array[j1, j2]);
-  if n <> 1 then raise exception '0092 DOĞRULAMA BAŞARISIZ — sorgu % satır (1 beklenir)', n; end if;
-  select count(*) into n from outreach_ret_sorgu(array[j2]);
-  if n <> 0 then raise exception '0092 DOĞRULAMA BAŞARISIZ — ret vermeyen jeton döndü'; end if;
+  -- (e) durum: ikisi kayıtlı, yalnız j1 retli
+  select count(*) into n from outreach_jeton_durum(array[j1, j2, jx]);
+  if n <> 2 then raise exception '0092 DOĞRULAMA BAŞARISIZ — durum % satır (2 beklenir)', n; end if;
+  select count(*) into n from outreach_jeton_durum(array[j1, j2]) where ret_at is not null;
+  if n <> 1 then raise exception '0092 DOĞRULAMA BAŞARISIZ — retli sayısı % (1 beklenir)', n; end if;
 
-  -- (d) KIRMIZI: bozuk jeton kabul edilmemeli
+  -- (f) KIRMIZI: bozuk jeton
   select * into r from outreach_ret_al('abc', null) limit 1;
   if r.ok then raise exception '0092 DOĞRULAMA BAŞARISIZ — KISA JETON KABUL EDİLDİ'; end if;
-  select * into r from outreach_ret_al(repeat('g', 64), null) limit 1;
-  if r.ok then raise exception '0092 DOĞRULAMA BAŞARISIZ — HEX DIŞI JETON KABUL EDİLDİ'; end if;
+  begin
+    perform outreach_jeton_ver(array['abc']);
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — bozuk jeton kaydedildi';
+  exception when raise_exception then
+    if sqlerrm like '0092 DOĞRULAMA%' then raise; end if;
+  end;
 
-  -- (e) bozuk ileti kimliği reti engellemez, yalnız kaydedilmez
+  -- (g) bozuk ileti kimliği reti engellemez, yalnız yazılmaz
   select * into r from outreach_ret_al(j2, '<script>') limit 1;
   if not r.ok then raise exception '0092 DOĞRULAMA BAŞARISIZ — bozuk ileti kimliği reti engelledi'; end if;
-  if (select ileti_kimligi from outreach_ret where jeton = j2) is not null then
+  if (select ret_ileti from outreach_jeton where jeton_ozeti = _outreach_jeton_ozeti(j2)) is not null then
     raise exception '0092 DOĞRULAMA BAŞARISIZ — bozuk ileti kimliği yazıldı';
   end if;
 
-  -- (f) KIRMIZI: 1000'den büyük sorgu reddedilmeli
+  -- (h) KIRMIZI: 1000'den büyük sorgu
   begin
-    perform * from outreach_ret_sorgu(array_fill('0'::text, array[1001]));
+    perform * from outreach_jeton_durum(array_fill('0'::text, array[1001]));
     raise exception '0092 DOĞRULAMA BAŞARISIZ — 1001 jetonluk sorgu kabul edildi';
   exception when raise_exception then
     if sqlerrm like '0092 DOĞRULAMA%' then raise; end if;
   end;
 
-  delete from outreach_ret where jeton in (j1, j2);
-  raise notice '0092 ✅ doğrulandı — oturumsuz ret, idempotens, sorgu, bozuk jeton reddi, adres tutulmuyor.';
+  -- (i) KIRMIZI: hız sınırı — dakikada 120'yi aşan çağrı geçerli jetonla bile reddedilir
+  for i in 1..125 loop
+    select * into r from outreach_ret_al(jx, null) limit 1;
+  end loop;
+  select * into r from outreach_ret_al(j2, null) limit 1;
+  if r.ok or r.mesaj not like 'Çok fazla%' then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — hız sınırı çalışmadı (%)', r.mesaj;
+  end if;
+
+  delete from outreach_jeton where jeton_ozeti in (_outreach_jeton_ozeti(j1), _outreach_jeton_ozeti(j2));
+  delete from outreach_ret_sayac;
+  raise notice '0092 ✅ doğrulandı — yalnız verilmiş jetonla ret, rastgele jeton satır 0, jeton özetle tutuluyor, idempotens, hız sınırı, adres yok.';
 end $$;

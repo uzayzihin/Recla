@@ -174,15 +174,17 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
   }
 
   // C4 outreach bağlantısı: /ret?t=<jeton>&i=<ileti kimliği> (migration 0092).
-  // Bu alıcılar veritabanında adresle kayıtlı DEĞİL (kişi verisi en az): jeton yalnız
-  // outreach_ret'te aranır, adres gösterilmez. i yoksa ya da biçimi bozuksa eski yol (0056).
+  // Bu alıcılar veritabanında adresle kayıtlı DEĞİL (kişi verisi en az): jetonun özeti yalnız
+  // outreach_jeton'da aranır (makinenin verdiği jeton), adres gösterilmez. i yoksa ya da biçimi bozuksa eski yol (0056).
   var ileti = new URLSearchParams(location.search).get('i') || '';
   var ILETI_RE = /^[a-z0-9][a-z0-9-]{0,95}$/;
   if (ILETI_RE.test(ileti)) {
     var GONDEREN_C4 = 'PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (Recla)';
-    sb.rpc('outreach_ret_sorgu', { p_jetonlar: [jeton] }).then(function(rs){
+    sb.rpc('outreach_jeton_durum', { p_jetonlar: [jeton] }).then(function(rs){
       if (rs.error) { yuklenemedi(); return; }
-      if (rs.data && rs.data.length) { bitti('Bu adres zaten listede değil.', GONDEREN_C4); return; }
+      var dj = (rs.data && rs.data[0]) || null;
+      if (!dj) { hata('Bağlantı geçersiz ya da süresi dolmuş.'); return; }   // verilmemiş jeton
+      if (dj.ret_at) { bitti('Bu adres zaten listede değil.', GONDEREN_C4); return; }
       ciz('<h1>İleti almayı bırakmak istiyor musun?</h1>' +
           '<p>Bu iletiyi aldığın e-posta adresine ticari ileti gönderimi durdurulacak.</p>' +
           '<button id="btn" type="button">Evet, listeden çıkar</button>' +
