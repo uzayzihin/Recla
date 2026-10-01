@@ -376,3 +376,5 @@ a.cm-marka:active{opacity:.6}
 .cz-mt{display:flex;flex-direction:column}
 .cz-adet{font-size:13px;color:var(--etiket2)}
 .cz-ek{font-size:13px;color:var(--etiket2)}
+/* tur 5 görsel kontrol: uzun ipucu (robot cümlesi · "Recla çalışıyor…") dar kutuda iki satıra kayıp kesilmesin; yalnız kutu boşken */
+.yazim textarea:placeholder-shown,.ana-yazim textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

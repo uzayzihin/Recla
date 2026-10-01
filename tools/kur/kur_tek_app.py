@@ -533,7 +533,7 @@ def esit7_yamala(y, P):
     y.r('  useEffect(() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (el) requestAnimationFrame(() => el.scrollTo({top: el.scrollHeight, behavior: azHareket ? "auto" : "smooth"})); }, [data, ek.length, yaziyor]);',
         '  const zorOnce = useRef({n: -1, y: false, p: 0, g: 0});  // canlı: yeni balon (appendBubble :15359) · panel açılışı (:15755) · araç satırı (_addTask :15830) en alta indirir; panel kapanışı indirmez\n'
         '  useEffect(() => { const el = kref.current && kref.current.querySelector(".kaydir"); const o = zorOnce.current, pl = is7.paneller.filter(p => p.sohbet === id);\n'
-        '    const n = liste.length, pn = pl.length, gn = pl.reduce((s, p) => s + p.gorev.length, 0); const zorla = n !== o.n || (yaziyor && !o.y) || pn > o.p || gn > o.g; zorOnce.current = {n, y: yaziyor, p: pn, g: gn};\n'
+        '    const n = liste.length, pn = pl.length, gn = pl.reduce((s, p) => s + p.gorev.length, 0); const zorla = liste.some(m => !m.gun) && (n !== o.n || (yaziyor && !o.y) || pn > o.p || gn > o.g); zorOnce.current = {n, y: yaziyor, p: pn, g: gn};  // boş akışta (yalnız başlangıç kartı) kaydırma yok: kart baştan görünür (canlı :5255 akış başı)\n'
         '    if (el && zorla) requestAnimationFrame(() => el.scrollTo({top: el.scrollHeight, behavior: azHareket || IS.mesgul ? "auto" : "smooth"})); });')
     y.r('  const ekle = m => { (db.mesaj[id] ||= []).push(m); setEk(e => [...e, m]); };\n',
         '  const ekle = m => { const a = IS.aktif; if (!a || a.sohbet !== id) { goster(m); return; }  // iş sürerken sırayla: metin akar, sonra sıradaki\n'

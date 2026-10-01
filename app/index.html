@@ -1076,6 +1076,8 @@ a.cm-marka:active{opacity:.6}
 .cz-mt{display:flex;flex-direction:column}
 .cz-adet{font-size:13px;color:var(--etiket2)}
 .cz-ek{font-size:13px;color:var(--etiket2)}
+/* tur 5 görsel kontrol: uzun ipucu (robot cümlesi · "Recla çalışıyor…") dar kutuda iki satıra kayıp kesilmesin; yalnız kutu boşken */
+.yazim textarea:placeholder-shown,.ana-yazim textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): geniş ekranda tek menü tuşu sitedeki yerinde (sol üst, 1160 px kapsayıcı:
    1280'de x=60-108 · 1440'ta x=140-188); cihaz çerçevesinin içindeki menü tuşu gizli, çekmece yine çerçevede açılır */
 .app-ust{display:none}
@@ -1646,7 +1648,7 @@ function Konusma({id, ilk}) {
   const yenidenYaz = (metin, mod, yon) => { if (IS.mesgul) { kuyrugaAt(yon || ""); return; } ui.dnaKapi(yon || "", () => yenidenYaz0(metin, mod, yon)); };
   const zorOnce = useRef({n: -1, y: false, p: 0, g: 0});  // canlı: yeni balon (appendBubble :15359) · panel açılışı (:15755) · araç satırı (_addTask :15830) en alta indirir; panel kapanışı indirmez
   useEffect(() => { const el = kref.current && kref.current.querySelector(".kaydir"); const o = zorOnce.current, pl = is7.paneller.filter(p => p.sohbet === id);
-    const n = liste.length, pn = pl.length, gn = pl.reduce((s, p) => s + p.gorev.length, 0); const zorla = n !== o.n || (yaziyor && !o.y) || pn > o.p || gn > o.g; zorOnce.current = {n, y: yaziyor, p: pn, g: gn};
+    const n = liste.length, pn = pl.length, gn = pl.reduce((s, p) => s + p.gorev.length, 0); const zorla = liste.some(m => !m.gun) && (n !== o.n || (yaziyor && !o.y) || pn > o.p || gn > o.g); zorOnce.current = {n, y: yaziyor, p: pn, g: gn};  // boş akışta (yalnız başlangıç kartı) kaydırma yok: kart baştan görünür (canlı :5255 akış başı)
     if (el && zorla) requestAnimationFrame(() => el.scrollTo({top: el.scrollHeight, behavior: azHareket || IS.mesgul ? "auto" : "smooth"})); });
   const ekle = m => { const a = IS.aktif; if (!a || a.sohbet !== id) { goster(m); return; }  // iş sürerken sırayla: metin akar, sonra sıradaki
     a.zincir = a.zincir.then(async () => { if (a.iptal) return; goster(m); if (m.kim === "r" && m.metin) await metinAkit(a, m, () => setEk(e => [...e])); }); };
