@@ -93,8 +93,9 @@ KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # iptal etme sınaması geçti, Gmail'de ölçüldü) → 15'ten 16'ya (şef kararı). Telefonla arama Faz B, kurulu değil.
 # 1 Eki 2026 20:4x (şef Recla Move kararı, C6 SONUC §9 m.6; GEO/SEO robotu diskten saydı, elle yazmadı):
 #   python3: {q.parent.relative_to(ROBOTLAR) for q in ROBOTLAR.glob("*/skills/*/SKILL.md")} − BEKLEYEN_SKILL → 19 − 2 = 17.
-#   Bugün diske düşen: kurulum/skills/canli-sistem (18:42) · satis/skills/teklif (18:45). İkisi çıkınca 15; önceki "16"nın
-#   hangi skill'i saydığı kayıtta yok (liste tutulmamış) → fark ölçülemedi, sayı diskten.
+#   Fark = kurulum/skills/canli-sistem: bugün OLUŞAN tek SKILL.md (`stat -f %SB` 1 Eki 18:42). satis/skills/teklif 22 Eyl 07:20'de
+#   oluşmuş, 1 Eki 18:45 yalnız değişim saati (denetçi E3 düzeltmesi; ilk commit mesajı "teklif bugün düştü" diyordu, yanlış).
+#   Dün 18 − 2 = 16 = eski kayıtlı sayı.
 KAYITLI_SKILL = 17
 # Diskte duran ama kurulu sayısına ŞEF KARARI olmadan girmeyen skill'ler. Ölçüm kökü elle ayıklanmaz (#45 denetimi 23 Eyl 06:19:
 # "sayfalar elle ayıklanmış bir kökten basıldı, tekrar üretilemiyor"); bekleyen skill burada adıyla ve sebebiyle durur, sayfa
