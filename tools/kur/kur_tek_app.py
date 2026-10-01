@@ -33,7 +33,7 @@ def parcalar():
     d = {}
     for m in re.finditer(r'^//@@ (\w+)\n(.*?)(?=^//@@ |\Z)', t, re.S | re.M):
         d[m.group(1)] = m.group(2)
-    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2', 'ESIT3', 'ESIT4', 'ESIT5', 'ESIT6'}, sorted(d)
+    assert set(d) == {'BAS', 'BC', 'AKIS', 'BITIR', 'ONARIM', 'ESIT', 'ESIT_GB', 'ESIT_RB', 'ESIT2', 'ESIT3', 'ESIT4', 'ESIT5', 'ESIT6', 'ESIT7'}, sorted(d)
     return d
 
 
@@ -295,6 +295,7 @@ def govde_yamala(s, P, kampus):
         y.s = y.s.replace(eski, yeni)
     esit_yamala(y, P)
     s82_yamala(y)
+    esit7_yamala(y, P)
     return y.s
 
 
@@ -515,6 +516,80 @@ def esit6_yamala(y, P):
         '  const cevapla = async metin => {\n    if (window.__olcumCevap) { const x = window.__olcumCevap; window.__olcumCevap = null; await dusun(900); ekle({kim: "r", metin: x}); return; }  // ölçüm kancası (E2X)\n    const t = katla(metin);\n')
 
 
+# ── S14-2 tur 5 (prototip robotu · 1 Eki · fiş 20261001-1745) · tur 4 doğrulayıcı A+B: robot çalışırken (parça ESIT7, canlı satırları orada) ──
+# (1) her robot işi isCalis içinde: ilerleme paneli (dusun = thinking_start; "ariyor"/araçlı adım = tool_use_start → tool_result) · İptal · cevap metni akar
+# (2) meşgulken gönderilen her mesaj (yazma kutusu · öneri · düğme kartı · geri bildirim istemi · iki yazma kutusu) kuyruğa; bitişte kuyruk notu
+# (3) ↓ Yeni mesaj · / komutları · @ müşteri · ↑ ↓ geçmiş iki yazma kutusunda (canlıda tek yazma kutusu)
+def esit7_yamala(y, P):
+    y.r('function LeadNot({m, kaydet}) {', P['ESIT7'] + 'function LeadNot({m, kaydet}) {')
+    # Konuşma
+    y.r('  const kref = useRef(), taRef = useRef();\n',
+        '  const kref = useRef(), taRef = useRef();\n  const is7 = useIs(); const yk = useYazimEk(yazi, setYazi, taRef); const [asagi, setAsagi] = useState(false);\n'
+        '  const goster = m => { (db.mesaj[id] ||= []).push(m); setEk(e => [...e, m]); };\n'
+        '  const cikis = {robot: t => goster({kim: "r", metin: t}), not: () => setEk(e => [...e, {kim: "n", not: "kuyruk", n: IS.kuyruk.length, id: "kn" + Date.now()}])};\n'
+        '  useEffect(() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (!el) return; const yakin = () => el.scrollHeight - el.scrollTop - el.clientHeight < 80;\n'
+        '    IS.kaydir[id] = () => { if (yakin()) { el.scrollTop = el.scrollHeight; setAsagi(false); } else setAsagi(true); };  // canlı rcSoftScrollDown :15196\n'
+        '    const f = () => { if (yakin()) setAsagi(false); }; el.addEventListener("scroll", f); return () => { el.removeEventListener("scroll", f); delete IS.kaydir[id]; }; }, [id]);\n')
+    y.r('if (el) requestAnimationFrame(() => el.scrollTo({top: el.scrollHeight, behavior: azHareket ? "auto" : "smooth"})); }, [data, ek.length, yaziyor]);',
+        'if (el) requestAnimationFrame(() => el.scrollTo({top: el.scrollHeight, behavior: azHareket || IS.mesgul ? "auto" : "smooth"})); }, [data, ek.length, yaziyor, is7.paneller.length]);')
+    y.r('  const ekle = m => { (db.mesaj[id] ||= []).push(m); setEk(e => [...e, m]); };\n',
+        '  const ekle = m => { const a = IS.aktif; if (!a || a.sohbet !== id) { goster(m); return; }  // iş sürerken sırayla: metin akar, sonra sıradaki\n'
+        '    a.zincir = a.zincir.then(async () => { if (a.iptal) return; goster(m); if (m.kim === "r" && m.metin) await metinAkit(a, m, () => setEk(e => [...e])); }); };\n')
+    y.r('  const dusun = async (ms, h2 = "dusunuyor") => { setHal(h2); setYz(true); await bekle(ms); setYz(false); setHal("bosta"); };\n',
+        '  const dusun = async (ms, h2 = "dusunuyor", arac) => { const a = IS.aktif && IS.aktif.sohbet === id ? IS.aktif : null;\n'
+        '    if (!a) { setHal(h2); setYz(true); await bekle(ms); setYz(false); setHal("bosta"); return; }\n'
+        '    await a.zincir; if (a.iptal) throw IPTAL;\n'
+        '    const p = panelAc(a, null); if (!p.sonra) p.sonra = (db.mesaj[id] || []).slice(-1)[0] || null;  // panel akışta o anki son mesajın altında\n'
+        '    const gid = arac ? "t" + Date.now() : null; if (gid) gorevEkle(p, gid, aracEtiket(arac));\n'
+        '    setHal(h2); setYz(true); try { await isBekle(a, ms); if (gid) gorevBit(p, gid, false); } finally { setYz(false); setHal("bosta"); } };\n')
+    y.r('await dusun(1300, "ariyor");', 'await dusun(1300, "ariyor", "recla_search_leads");')
+    y.r('  const gonder0 = metin => { haptik(6); soruIlerlet(liste); ekle({kim: "s", metin: metin.trim()}); setYazi(""); if (taRef.current) taRef.current.style.height = "auto"; cevapla(metin); };',
+        '  const gonder0 = metin => { haptik(6); soruIlerlet(liste); gecmisEkle(metin); ekle({kim: "s", metin: metin.trim()}); setYazi(""); if (taRef.current) taRef.current.style.height = "auto"; isCalis(id, ui.aktifIs, () => cevapla(metin), cikis); };')
+    y.r('  const gonder = metin => { if (!metin.trim() || yaziyor) return; if (ui.dnaKapi(',
+        '  const gonder = metin => { if (!metin.trim()) return; if (IS.mesgul) { kuyrugaAt(metin); setYazi(""); if (taRef.current) taRef.current.style.height = "auto"; yk.kapat(); return; }  // canlı send :16465-16473\n    if (ui.dnaKapi(')
+    y.r('  const yenidenYaz0 = async (metin, mod, yon) => { haptik(6); soruIlerlet(liste); if (yon) ekle({kim: "s", metin: yon}); await dusun(900, "calisiyor"); ekle({kim: "r", metin: DONUSUM[mod](metin)}); };\n',
+        '  const yenidenYaz0 = (metin, mod, yon) => { haptik(6); soruIlerlet(liste); if (yon) { gecmisEkle(yon); ekle({kim: "s", metin: yon}); } return isCalis(id, ui.aktifIs, async () => { await dusun(900, "calisiyor"); ekle({kim: "r", metin: DONUSUM[mod](metin)}); }, cikis); };\n')
+    y.r('  const yenidenYaz = (metin, mod, yon) => { ui.dnaKapi(',
+        '  const yenidenYaz = (metin, mod, yon) => { if (IS.mesgul) { kuyrugaAt(yon || ""); return; } ui.dnaKapi(')  # canlı: istem formdan gider → meşgulken kuyruk
+    y.r('    if (ey === "yaz") {\n      await dusun(1400, "calisiyor");\n',
+        '    if (ey === "yaz") { if (IS.mesgul) { kuyrugaAt(dugme ? dugme.textContent : "Taslak yaz"); return; }\n      isCalis(id, ui.aktifIs, async () => {\n      await dusun(1400, "calisiyor", "recla_send_batch");\n')
+    y.r('      ui.bildir(`${hedefler.length} taslak Onay\'a düştü`, {git: "onay"});\n    } else if (ey === "ekle-aday") {',
+        '      ui.bildir(`${hedefler.length} taslak Onay\'a düştü`, {git: "onay"});\n      }, cikis);\n    } else if (ey === "ekle-aday") {')
+    # görünüm: akış · panel · not · yazma kutusu
+    y.r('<div className="balon md" onClick=${mdKodKopyala} dangerouslySetInnerHTML=${{__html: mdHtml(m.metin)}}></div>',
+        '<div className="balon md" onClick=${mdKodKopyala} dangerouslySetInnerHTML=${{__html: mdHtml(m.akis != null ? m.metin.slice(0, m.akis) : m.metin)}}></div>')
+    y.r('${m.kim === "r" && h`<${RobotEk} m=${m} gonder=${gonder}/>`}', '${m.kim === "r" && m.akis == null && h`<${RobotEk} m=${m} gonder=${gonder}/>`}')
+    y.r('!yaziyor && h`<${GeriBildirim}', '!yaziyor && m.akis == null && h`<${GeriBildirim}')
+    y.r('${liste.map((m, i) => m.gun ?', '${liste.map((m, i) => [m.not ? h`<${KuyrukNotu} key=${m.id} m=${m} gonder=${gonder} kaldir=${() => setEk(e => e.filter(x => x !== m))}/>` : m.gun ?')
+    y.r('yenidenYaz(m.metin, mod, yon)}/>`}<//>`)}\n        ${yaziyor && h`',
+        'yenidenYaz(m.metin, mod, yon)}/>`}<//>`, ...is7.paneller.filter(p => p.sohbet === id && p.sonra === m).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)])}\n'
+        '        ${is7.paneller.filter(p => p.sohbet === id && !p.sonra).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)}\n        ${yaziyor && h`')
+    y.r('altKisim=${h`<div><${KaynakIz}/>',
+        'altKisim=${h`<div className="konusma-alt"><button type="button" className="yeni-mesaj" hidden=${!asagi} aria-label="En aşağı kay" onClick=${() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (el) el.scrollTop = el.scrollHeight; setAsagi(false); }}>↓ Yeni mesaj</button><${KaynakIz}/>')
+    y.r('<div className="yazim"><form', '<div className="yazim"><${Kuyruk} duzenle=${t => { setYazi(t); setTimeout(() => { if (taRef.current) taRef.current.focus(); }, 0); }}/>${yk.palet}<form')
+    y.r('placeholder=${ui.aktifRobot ? ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?" : "Recla\'ya yaz"}',
+        'placeholder=${is7.mesgul ? "Recla çalışıyor… mesaj yaz, sıraya girer" : ui.aktifRobot ? ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?" : "Recla\'ya yaz"}')
+    y.r('onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; }}',
+        'onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; yk.yazildi(e); }}')
+    y.r('onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(yazi); } }}',
+        'onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(yazi); } }}')
+    y.r('<button type="submit" className=${"gonder" + (yazi.trim() ? " hazir" : "")} aria-label="Mesajı ilet">',
+        '<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}>')
+    # ana ekran yazma kutusu (canlıda aynı yazma kutusu)
+    y.r('  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n',
+        '  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n  const isD = useIs(); const yk = useYazimEk(yazi, setYazi, ta);\n')
+    y.r('  const gonder = () => { const t = yazi.trim(); if (!t) return; haptik(8); setYazi(""); ui.yeniSohbet(t); };',
+        '  const gonder = () => { const t = yazi.trim(); if (!t) return; if (IS.mesgul) { kuyrugaAt(t); setYazi(""); yk.kapat(); return; } haptik(8); setYazi(""); ui.yeniSohbet(t); };')
+    y.r('<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><div className="kutu">',
+        '<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><${Kuyruk} duzenle=${doldur}/>${yk.palet}<div className="kutu">')
+    y.r('placeholder=${r ? `${r.ad} çalışıyor. Ne sormak istersin?` : "Recla\'ya yaz…"}',
+        'placeholder=${isD.mesgul ? "Recla çalışıyor… mesaj yaz, sıraya girer" : r ? `${r.ad} çalışıyor. Ne sormak istersin?` : "Recla\'ya yaz…"}')
+    y.r('onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }}\n        onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(); } }}',
+        'onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; yk.yazildi(e); }}\n        onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(); } }}')
+    y.r('<button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim()} onClick=${gonder}>',
+        '<button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim() || isD.mesgul} onClick=${gonder}>')
+
+
 # ── S8-2 (şef 99c107ce · 30 Eyl · SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1 · kural 6) ──
 # "Prototip · akış ve renk" tabakası kullanıcıdan seçim istiyordu (A/B/C kartları + renk bölümlüsü + başlat düğmesi) ve adreste akış belirteci
 # yokken 900 ms'de kendiliğinden açılıyordu (Kok → akisSor). Tabaka P['AKIS']'ta kalktı; yerinde şeridin Gezin haritasını açan gezinAc.
@@ -654,7 +729,7 @@ def sina():
     say('"Gönder" etiketi 0', 'aria-label="Gönder"' not in g)
     # S14-2: korunan 4 ekran canlıdaki işlevle (ölçüm: tek_app_esit.mjs); burada yalnız yapı kapısı
     say('S14-2 karşılama: canlının 3 başlangıç adımı', all(x in g for x in ('["İlk müşteri adaylarını bul"', '["İlk taslağı hazırla ve onayla"', '["Göndermek için Gmail\'i bağla"')))
-    say('S14-2 geri bildirim: kopyala + yönerge kullanıcı balonu + Yeniden sorusu', all(x in g for x in ('aria-label="Kopyala"', 'const YENIDEN_SORU', 'if (yon) ekle({kim: "s", metin: yon})')))
+    say('S14-2 geri bildirim: kopyala + yönerge kullanıcı balonu + Yeniden sorusu', all(x in g for x in ('aria-label="Kopyala"', 'const YENIDEN_SORU', 'if (yon) { gecmisEkle(yon); ekle({kim: "s", metin: yon}); }')))
     say('S14-2 robot kartı: canlı adım komutu gider, uydurma kural 0', 'const CANLI_ROBOT = {' in g and 'ui.yeniSohbet(a[2]' in g and 'Bu üç satır örnek' not in g)
     say('S14-2 müşteri: durum bildirimi + kazanıldı tutarı + canlı istem', all(x in g for x in ('`Durum: ${LEAD_ETIKET[k]}', 'kazanıldı. Satış tutarı (TL)?', 'SOR_ISTEM[k](leadBaglam(m), dur)')))
     # S14-2 deneme 2: karşılamanın canlı işlevleri + müşteri durumunun kaydı (ölçüm: tek_app_esit.mjs E1.0-E1.dene · E4.kalici)
@@ -684,6 +759,16 @@ def sina():
                              'if (t) dnaKapi(t, () => yeniSohbet0(t))', 'ui.dnaKapi(metin, () => gonder0(metin))', 'ui.dnaKapi(yon || "", () => yenidenYaz0(metin, mod, yon))', 'is.satisBilgi = {usp: v.usp.trim()'))
         and "Sonra Ayarlar'dan değiştirebilirsin" not in g)
     # S8-2 (yasak 1 · kural 6): seçim isteyen akış tabakası 0, kendiliğinden açılış 0, #a-prototip Daha'ya, Daha satırı Gezin'i açar (ölçüm: tek_app_akis.mjs)
+    # S14-2 tur 5: robot çalışırken (ESIT7) · canlı metinleri birebir; sonsuz animasyon yok
+    say('S14-2 tur 5 çalışırken: ilerleme paneli + İptal + canlı iptal cümlesi + araç etiketi',
+        all(x in g for x in ('function IsPaneli({p})', 'aria-label="İptal et"', '"İptal edildi. İstenirse yeniden başlatılabilir."', '"İptal ediliyor…"', '"Plan hazır"', 'recla_search_leads: "Lead aranıyor (Google Places)"')) and g.count('isCalis(id, ui.aktifIs,') == 3)
+    say('S14-2 tur 5 kuyruk: meşgulken gönderim kuyruğa, başlık · ↺ · düzenle · × · bitiş notu (kendiliğinden gönderim 0)',
+        all(x in g for x in ('Sırada ${is.kuyruk.length} mesaj · Recla bitince işlenir', '↺ Şimdiki işi iptal et', 'title="Düzenle (composer\'a alır)"', '⏳ ${m.n} mesajın kuyrukta bekliyor.', '>Sıradakini gönder</button>', '>Hepsini sil</button>', '"Recla çalışıyor… mesaj yaz, sıraya girer"'))
+        and g.count('if (IS.mesgul) { kuyrugaAt(') == 4)
+    say('S14-2 tur 5 yazma kutusu: ↓ Yeni mesaj · / komutları (8) · @ müşteri · ↑ ↓ geçmiş iki kutuda',
+        all(x in g for x in ('>↓ Yeni mesaj</button>', 'aria-label="En aşağı kay"', '{cmd: "/cancel", label: "Mevcut işi iptal"', '>Eşleşen lead yok</div>', '>Aranıyor…</div>')) and g.count('= useYazimEk(yazi, setYazi,') == 2 and g.count('if (yk.tus(e)) return;') == 2)
+    css7 = s[s.index('/* S14-2 tur 5 · robot çalışırken'):] if '/* S14-2 tur 5 · robot çalışırken' in s else ''
+    say('S14-2 tur 5 sonsuz animasyon 0 (panel · kuyruk · palet)', bool(css7) and 'infinite' not in css7[:css7.find('</style>')])
     say('S8-2 akış/renk seçim tabakası 0 · kendiliğinden açılış 0 · #a-prototip Daha · satır şeridin Gezin haritası',
         all(x not in g for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc', 'className=${"akis-kart"'))
         and all(x in g for x in ('const gezinAc = () =>', 'const akisAc = () => gezinAc();', 'prototip: {sk: "daha"}', 'if (d === "prototip") satiraKaydir(')))

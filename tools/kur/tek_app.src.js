@@ -830,3 +830,162 @@ function RobotEk({m, gonder}) {
 async function mdKodKopyala(e) { const b = e.target.closest && e.target.closest("[data-copy-code]"); if (!b) return; e.stopPropagation();
   const code = ((b.closest("pre") || {}).querySelector ? b.closest("pre").querySelector("code") : null); const t = code ? code.textContent : ""; if (!t) return;
   try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = "✓ Kopyalandı"; setTimeout(() => { b.textContent = o; }, 1500); } catch (x) {} }
+//@@ ESIT7
+// ── S14-2 tur 5 (prototip robotu · 1 Eki · fiş 20261001-1745) · tur 4 doğrulayıcı A+B: robot ÇALIŞIRKEN canlının yaptığı her şey ──
+// Canlı = origin/main app/index.html (sha256 293a927e = https://recla.app/app). Bu parçadaki her davranış canlı satırından:
+//   ilerleme paneli appendProgressPanel :15737-15869 (✻ evre … (süre · token) · İptal · çubuk · araç satırları ▰/✗ · 5'ten çok satırda alt sayaç) ·
+//   ensure/drop :15957-15970 · SSE thinking_start / tool_use_start / tool_result :16663-16694 · başarıda "Plan hazır" (… · tamam) 600 ms + 350 ms sönme ·
+//   İptal → "İptal ediliyor…" → AbortError → robot balonu "İptal edildi. İstenirse yeniden başlatılabilir." :15763-15784 · :16754-16757 ·
+//   meşgulken gönderilen her mesaj kuyruğa (send :16465-16473; DNA kapısından ve geçmişten önce) · renderQueue :16377-16415 (başlık · ↺ Şimdiki işi iptal et ·
+//   düzenle → yazma kutusuna alır · ×) · bitişte kuyruk notu :16786-16812 (⏳ N mesajın kuyrukta bekliyor · Sıradakini gönder · Hepsini sil; otomatik gönderim YOK) ·
+//   meşgulken yazma kutusu açık, ipucu "Recla çalışıyor… mesaj yaz, sıraya girer", gönder düğmesi kapalı (Enter kuyruğa atar) :16518-16521 · :16541-16542 ·
+//   cevap metni parça parça akar (SSE text :16641-16661): balon açılırken en alta iner (appendBubble :15359), sonraki parçalarda kullanıcı yukarıdaysa
+//   (alttan > 80 px) inmez, "↓ Yeni mesaj" çıkar; dokununca en alta iner, alta inince kaybolur (:15187-15218) ·
+//   / komutları SLASH_COMMANDS :16851-16901 · @ müşteri seçici :16903-16958 (200 ms bekleme · "Aranıyor…" · en çok 8 · ad içerir, harf duyarsız · son güncellenen önce) ·
+//   ↑ ↓ geçmiş :16821-16849 · :16996-17011 (en çok 50; boş kutuda ya da imleç başta ↑).
+// Bilerek fark (gerekçe SONUC S14-2): canlıda ✻ dönme, çubuk parıltısı ve canlı satır nabzı sonsuz animasyon → P'de durağan (anayasa kural 12 · S5-1);
+//   evre/süre/çubuk canlıdaki gibi zamanla değişir (200 ms sayaç, 4 sn evre). Geçmiş ve kuyruk P'de oturum içinde (P'de kalıcı kayıt yok).
+const ARAC_ETIKET = {  // canlı RC_TOOL_TASK :15692-15711 birebir; emoji yok (P simge dili, S3)
+  web_search: "Pazar taranıyor", code_execution: "Sayılar tartılıyor", bash_code_execution: "Hesap yapılıyor",
+  recla_search_leads: "Lead aranıyor (Google Places)", recla_get_leads: "Lead havuzu çekiliyor", recla_get_lead_detail: "Lead detayı inceleniyor",
+  recla_enrich_emails: "Hunter ile mail bulunuyor", recla_verify_email: "Mail doğrulanıyor (Hunter)", recla_web_search: "Brave Search ile araştırılıyor",
+  recla_draft_reply: "Mesaj demleniyor", recla_send_email: "Tek mail gönderiliyor", recla_send_batch: "Mail draft batch hazırlanıyor",
+  recla_send_reply: "Cevap taslığı hazırlanıyor", recla_approve_batch: "Onay işleniyor", recla_get_pending: "Onay kuyruğu okunuyor",
+  recla_mark_lead: "Lead durumu güncelleniyor", recla_update_owner: "Profil güncelleniyor", recla_get_stats: "Sayaçlar getiriliyor"};
+const aracEtiket = ad => ARAC_ETIKET[ad] || (ad ? `${ad} çalışıyor` : "Araç çalışıyor");  // canlı _rcLabelForTool :15733
+const EVRE_PLAN = ["Aiming leads", "Hedef belirleniyor", "Sektör inceleniyor", "Pazar tartılıyor", "Kanal stratejisi kuruluyor", "Mesaj tonu seçiliyor", "Fiyat aralığı hesaplanıyor", "Plan örgütleniyor"];
+const EVRE_KESIF = ["Bilgi toplanıyor", "Discovery turu", "Maliyet/marj soruluyor", "Hedef segment netleştiriliyor", "Rekabet ölçülüyor", "Avantaj analiz ediliyor"];
+const sureYaz = s => s < 60 ? s.toFixed(1) + "s" : `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s`;  // canlı _rcFmtElapsed :15864
+const IPTAL = {iptal: true};
+const olcKat = () => Math.max(1, +(window.__olcumKat || 1));  // ölçüm kancası: süreleri uzatır (tek_app_esit.mjs E5); kullanıcı yüzeyi yok
+// tek iş (canlıda tek akış: busy · _reclaActiveAbort): bütün sohbetler ve iki yazma kutusu aynı işi ve aynı kuyruğu görür
+const IS = {mesgul: false, aktif: null, paneller: [], kuyruk: [], kuyrukSira: 1, dinle: new Set(), kaydir: {}};
+const isYay = () => IS.dinle.forEach(f => f());
+function useIs() { const [, y] = useState(0); useEffect(() => { const f = () => y(n => n + 1); IS.dinle.add(f); return () => IS.dinle.delete(f); }, []); return IS; }
+const isBekle = (a, ms) => new Promise((ok, red) => { if (a.iptal) { red(IPTAL); return; }
+  const z = setTimeout(() => { a.kes = null; ok(); }, azHareket ? Math.min(ms, 60) : ms * olcKat()); a.kes = () => { clearTimeout(z); a.kes = null; red(IPTAL); }; });
+// panel: thinking_start ya da tool_use_start ilk geldiğinde açılır (ensureProgressPanel). Keşif evreleri canlıda yalnız hedef kitle boşken (:15961); o hâlde canlı
+//   ana ekranı açmaz, "Üç satır, sonra arıyorum" formu çıkar (E1O.kapi). P'nin açık ana ekranı canlının dolu hâline karşılık → plan evreleri (EVRE_KESIF sözlükte kalır).
+function panelAc(a, yer) {
+  if (a.panel && !a.panel.bitti) return a.panel;
+  const p = {id: "p" + Date.now() + Math.random(), sohbet: a.sohbet, yer, bas: Date.now(), r: Math.floor(Math.random() * 8), kesif: false, gorev: [], canli: null, token: 0, faz: null, bitti: null, kapan: false, iptalEdiliyor: false};
+  p.evreler = p.kesif ? EVRE_KESIF : EVRE_PLAN; p.faz = p.evreler[0] + "…"; p.r = p.r % p.evreler.length;
+  a.panel = p; IS.paneller.push(p);
+  p.zaman = setInterval(() => { if (p.bitti) { clearInterval(p.zaman); return; } isYay(); }, 200);  // canlı tick 200 ms
+  p.evreZaman = setInterval(() => { if (p.bitti) { clearInterval(p.evreZaman); return; } if (!p.canli) { p.r = (p.r + 1) % p.evreler.length; p.faz = p.evreler[p.r] + "…"; } }, 4000);
+  isYay(); return p;
+}
+function panelDus(a, basari) {  // dropProgressPanel(success): _collapse
+  const p = a.panel; a.panel = null; if (!p || p.bitti) return;
+  p.bitti = basari ? "tamam" : "dustu"; p.son = Date.now(); clearInterval(p.zaman); clearInterval(p.evreZaman);
+  if (basari) p.faz = "Plan hazır";
+  isYay();
+  setTimeout(() => { p.kapan = true; isYay(); setTimeout(() => { IS.paneller = IS.paneller.filter(x => x !== p); isYay(); }, 350); }, basari ? 600 : 0);
+}
+const gorevEkle = (p, id, etiket) => { if (p.gorev.some(g => g.id === id)) { p.canli = id; p.faz = etiket + "…"; return; } p.gorev.push({id, etiket, hal: "canli"}); p.canli = id; p.faz = etiket + "…"; isYay(); };
+const gorevBit = (p, id, hata) => { const g = p.gorev.find(x => x.id === id); if (!g) return; g.hal = hata ? "hata" : "tamam"; if (p.canli === id) p.canli = null; isYay(); };
+function isIptal() {  // panel İptal · kuyruk "↺ Şimdiki işi iptal et": ac.abort()
+  const a = IS.aktif; if (!a) return false; a.iptal = true; if (a.kes) a.kes(); return true;
+}
+// iş: canlı send() try/catch/finally :16547-16812. fn(a) içindeki her bekleme isBekle'dir (İptal'de IPTAL fırlatır).
+async function isCalis(sohbet, isAnahtar, fn, cikis) {
+  const a = {sohbet, is: isAnahtar, kes: null, iptal: false, panel: null, zincir: Promise.resolve()};
+  IS.aktif = a; IS.mesgul = true; isYay();
+  try { await fn(a); await a.zincir; if (a.iptal) throw IPTAL; panelDus(a, true); }
+  catch (e) { panelDus(a, false); if (e !== IPTAL) throw e; await bekle(0); cikis.robot("İptal edildi. İstenirse yeniden başlatılabilir."); }
+  finally {
+    if (IS.aktif === a) IS.aktif = null; IS.mesgul = !!IS.aktif; isYay();
+    if (IS.kuyruk.length > 0) cikis.not();  // canlı :16786-16812: kuyruk varsa not; kendiliğinden gönderim yok
+  }
+}
+// cevap metni parça parça (canlı SSE text delta): her parça token sayacını artırır; kullanıcı aşağıdaysa iner, yukarıdaysa "↓ Yeni mesaj"
+async function metinAkit(a, m, yenile) {
+  const n = m.metin.length, adim = Math.max(4, Math.ceil(n / 10));
+  if (azHareket) return;
+  m.akis = 0; yenile();
+  while (m.akis < n) {
+    if (a.iptal) { m.metin = m.metin.slice(0, m.akis); delete m.akis; yenile(); return; }
+    await new Promise(r => setTimeout(r, 30 * olcKat()));
+    m.akis = Math.min(n, m.akis + adim); if (a.panel) a.panel.token += Math.ceil(adim / 4); yenile();
+    requestAnimationFrame(() => { const f = IS.kaydir[a.sohbet]; if (f) f(); });
+  }
+  delete m.akis; yenile();
+}
+function IsPaneli({p}) {
+  const t = ((p.son || Date.now()) - p.bas) / 1000;
+  const yuzde = p.bitti === "tamam" ? 100 : t < 60 ? (t / 60) * 70 : 70 + Math.min(25, ((t - 60) / 60) * 25);
+  const meta = p.bitti === "tamam" ? `(${sureYaz(t)} · tamam)` : p.token > 0 ? `(${sureYaz(t)} · ${p.token} token)` : `(${sureYaz(t)})`;
+  const canli = p.gorev.filter(g => g.hal === "canli").length, tamam = p.gorev.filter(g => g.hal === "tamam").length, hata = p.gorev.filter(g => g.hal === "hata").length;
+  const iptal = () => { haptik(6); p.iptalEdiliyor = true; p.faz = isIptal() ? "İptal ediliyor…" : "İptal: bağlantı yok, sayfayı yenileyin"; isYay(); };
+  return h`<div className=${"is-panel" + (p.kapan ? " kapaniyor" : "")} data-mod=${p.kesif ? "discovery" : "plan"} role="status">
+    <div className="is-panel-ust"><span className="is-yildiz" aria-hidden="true">✻</span><span className="is-evre">${p.faz}</span><span className="is-sure">${meta}</span>
+      <button type="button" className="is-iptal" aria-label="İptal et" disabled=${p.iptalEdiliyor || !!p.bitti} onClick=${iptal}>İptal</button></div>
+    <div className="is-cubuk"><i style=${{width: yuzde.toFixed(1) + "%"}}></i></div>
+    <div className="is-gorevler">${p.gorev.map(g => h`<div key=${g.id} className=${"is-gorev " + g.hal}><span className="is-isaret">${g.hal === "hata" ? "✗" : "▰"}</span><span className="is-gorev-ad">${g.etiket}</span></div>`)}</div>
+    ${p.gorev.length > 5 && h`<div className="is-alt">… ${canli} çalışıyor, ${tamam} tamam${hata ? ", " + hata + " hata" : ""}</div>`}
+  </div>`;
+}
+// kuyruk (canlı renderQueue :16377-16415): yazma kutusunun üstünde; başlık büyük harf (canlı text-transform)
+function Kuyruk({duzenle}) {
+  const is = useIs(); if (!is.kuyruk.length) return null;
+  const kirp = t => (t || "").slice(0, 60) + ((t || "").length > 60 ? "…" : "");
+  return h`<div className="kuyruk" role="region" aria-label="Sıradaki mesajlar">
+    <div className="kuyruk-bas"><span>Sırada ${is.kuyruk.length} mesaj · Recla bitince işlenir</span>
+      ${is.mesgul && h`<button type="button" className="kuyruk-atla" title="Şimdiki işi iptal et, sıradakine geç" onClick=${() => { haptik(4); isIptal(); }}>↺ Şimdiki işi iptal et</button>`}</div>
+    <div className="kuyruk-ogeler">${is.kuyruk.map(m => h`<div key=${m.id} className="kuyruk-oge">
+      <button type="button" className="kuyruk-duzenle" title="Düzenle (composer'a alır)" onClick=${() => { const i = is.kuyruk.findIndex(x => x.id === m.id); if (i === -1) return; const x = is.kuyruk.splice(i, 1)[0]; isYay(); duzenle(x.text); }}>${kirp(m.text)}</button>
+      <button type="button" className="kuyruk-sil" aria-label="Sil" onClick=${() => { const i = is.kuyruk.findIndex(x => x.id === m.id); if (i !== -1) is.kuyruk.splice(i, 1); isYay(); }}>×</button></div>`)}</div>
+  </div>`;
+}
+const kuyrugaAt = t => { if (!t.trim()) return; IS.kuyruk.push({id: IS.kuyrukSira++, text: t.trim()}); isYay(); };
+// bitişteki kuyruk notu (canlı :16794-16811; DOM'da, kayda yazılmaz). Eski not da çalışır: Sıradakini gönder → ilkini çıkarır, notu kaldırır, gönderir.
+function KuyrukNotu({m, gonder, kaldir}) {
+  useIs();
+  return h`<div className="m r kuyruk-not"><span className="yer-av"></span><div className="balon">⏳ ${m.n} mesajın kuyrukta bekliyor. <button type="button" className="kn-gonder" onClick=${() => { const x = IS.kuyruk.shift(); isYay(); kaldir(); if (x) gonder(x.text); }}>Sıradakini gönder</button> <button type="button" className="kn-sil" onClick=${() => { IS.kuyruk.length = 0; isYay(); kaldir(); }}>Hepsini sil</button></div></div>`;
+}
+// geçmiş (canlı _reclaPushHistory :16841-16849): gönderilen mesaj (kuyruğa atılan değil), ardışık aynı tekrar edilmez, en çok 50
+const GECMIS = {liste: [], imlec: 0, taslak: ""};
+const gecmisEkle = t0 => { const t = (t0 || "").trim(); if (!t) return; if (GECMIS.liste[GECMIS.liste.length - 1] === t) { GECMIS.imlec = GECMIS.liste.length; return; } GECMIS.liste.push(t); if (GECMIS.liste.length > 50) GECMIS.liste = GECMIS.liste.slice(-50); GECMIS.imlec = GECMIS.liste.length; };
+const SLASH = [  // canlı SLASH_COMMANDS :16851-16860 birebir (emoji yok)
+  {cmd: "/lead", label: "Lead ara", prompt: "Kadıköy'de [SEGMENT] segmentinde 20 yeni lead ara. Websitesi + telefonu olanları önceliklendir."},
+  {cmd: "/brief", label: "Bugünü özetle", prompt: "Bugünün özetini ver: dün vs bugün gönderim sayısı, gelen cevap, bekleyen batch, en sıcak lead. Sayılarla, kısa madde."},
+  {cmd: "/hot", label: "Sıcaklara mail", prompt: "En sıcak 3 lead'i bul (cevap verdi / yüksek skor / kısa zaman önce ulaşıldı). Her birine bireysel mail taslığı çıkar, onay kuyruğuna bırak."},
+  {cmd: "/follow", label: "Takip yaz", prompt: "Cevapsız bekleyen lead'ler için kısa takip mesajları yaz: selam tekrarı değil, yeni açı. Onay kuyruğuna bırak."},
+  {cmd: "/revise", label: "Plan revize", prompt: "Planda hangi noktayı değiştirmek istediğimi söyleyeceğim, sonra revize et + kaydet. Hazırsan 'hangi noktayı?' diye sor."},
+  {cmd: "/research", label: "Lead araştır", prompt: "Belirteceğim lead için web_search + web_fetch ile derinlemesine araştırma yap: websitesini aç, sosyal medyayı incele, fiyat seviyesini bul. Hangi lead?"},
+  {cmd: "/team", label: "Agentic team kur", prompt: "Bu iş için Agentic Team kur. 4-6 lazer focus tag (TEK KELIME, MAX 10 KARAKTER), her tag için 1 cümle ne araştıracak. Otomatik mod, düzeltmek istersem söylerim."},
+  {cmd: "/cancel", label: "Mevcut işi iptal", prompt: "Şu an çalıştığın işi iptal et, yeni komuta hazırla."}];
+const P2C_DURUM = {yeni: "discovered", kuyruk: "queued", ulasildi: "reached", cevap: "replied", gorusuyor: "in_conversation", randevu: "booked", kazanildi: "won", kayip: "lost"};  // canlı leads.status değeri (seçicide ham yazılır)
+// iki yazma kutusunun ortak eki: / komutları · @ müşteri · ↑ ↓ geçmiş. tus(e) true dönerse olay tüketildi.
+function useYazimEk(yazi, setYazi, taRef) {
+  const [pal, setPal] = useState(null);  // {tur: "slash"|"mention", liste, i, yukleniyor, bos, bas}
+  const zaman = useRef(0);
+  const koy = (v, pos) => { setYazi(v); setTimeout(() => { const e = taRef.current; if (!e) return; e.style.height = "auto"; e.style.height = Math.min(120, e.scrollHeight) + "px"; e.focus(); const k = pos == null ? v.length : pos; try { e.setSelectionRange(k, k); } catch (x) {} }, 0); };
+  const slashAc = (q, i0) => { const term = katla(q || ""); const l = SLASH.filter(c => !term || katla(c.cmd).includes(term) || katla(c.label).includes(term)); if (!l.length) { setPal(null); return; } setPal({tur: "slash", liste: l, i: i0 != null && i0 < l.length ? i0 : 0}); };
+  const mentionAc = (q, bas, i0) => { setPal({tur: "mention", liste: [], i: 0, yukleniyor: true, bas});
+    clearTimeout(zaman.current); zaman.current = setTimeout(() => { const t = katla(q); const l = (db.musteri || []).filter(m => katla(m.ad || "").includes(t)).sort((x, y) => (y.guncel || y.olusma || 0) - (x.guncel || x.olusma || 0)).slice(0, 8);
+      setPal({tur: "mention", liste: l, i: i0 != null && i0 < l.length ? i0 : 0, bos: !l.length, bas}); }, 200); };
+  const sec = (p, i) => { const x = p.liste[i]; if (!x) return; if (p.tur === "slash") { setPal(null); koy(x.prompt); return; }
+    const e = taRef.current, imlec = e ? e.selectionStart : yazi.length, once = yazi.slice(0, p.bas), sonra = yazi.slice(imlec), ek = `"${x.ad || "?"}" (id ${x.id}) `;
+    setPal(null); koy(once + ek + sonra, once.length + ek.length); };
+  const yazildi = e => { const v = e.target.value;
+    if (v.startsWith("/") && !v.includes(" ") && !v.includes("\n")) { slashAc(v); return; }
+    const imlec = e.target.selectionStart, m = v.slice(0, imlec).match(/(^|\s)@([^\s@]{0,30})$/);
+    if (m) mentionAc(m[2], imlec - m[2].length - 1); else if (pal) setPal(null); };
+  const tus = e => {
+    if (pal && pal.liste.length) { const n = pal.liste.length;
+      if (e.key === "ArrowDown") { e.preventDefault(); const i = (pal.i + 1) % n; pal.tur === "slash" ? slashAc(yazi, i) : setPal({...pal, i}); return true; }
+      if (e.key === "ArrowUp") { e.preventDefault(); const i = (pal.i - 1 + n) % n; pal.tur === "slash" ? slashAc(yazi, i) : setPal({...pal, i}); return true; }
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sec(pal, pal.i); return true; }
+      if (e.key === "Escape") { e.preventDefault(); setPal(null); return true; } }
+    if (e.key === "Enter") return false;
+    const ta = e.target, G = GECMIS;
+    if (e.key === "ArrowUp" && (ta.value === "" || ta.selectionStart === 0) && G.liste.length > 0) { e.preventDefault(); if (G.imlec === G.liste.length) G.taslak = ta.value; G.imlec = Math.max(0, G.imlec - 1); koy(G.liste[G.imlec]); return true; }
+    if (e.key === "ArrowDown" && G.imlec < G.liste.length) { e.preventDefault(); G.imlec = Math.min(G.liste.length, G.imlec + 1); koy(G.imlec === G.liste.length ? G.taslak : G.liste[G.imlec]); return true; }
+    return false; };
+  const palet = pal && h`<div className="yk-palet" role="listbox" aria-label=${pal.tur === "slash" ? "Komutlar" : "Lead seç"}>
+    ${pal.yukleniyor ? h`<div className="yk-bos">Aranıyor…</div>` : pal.bos ? h`<div className="yk-bos">Eşleşen lead yok</div>`
+      : pal.liste.map((x, i) => h`<button key=${i} type="button" className=${"yk-satir" + (i === pal.i ? " secili" : "")} data-yk=${pal.tur} onMouseDown=${e => { e.preventDefault(); sec(pal, i); }}>
+        <span className="yk-cmd">${pal.tur === "slash" ? x.cmd : x.ad || "?"}</span><span className="yk-etiket">${pal.tur === "slash" ? x.label : `${x.tur || "-"} · ${x.ilce || "-"} · ${P2C_DURUM[x.durum || ilkDurum(x)] || ""}`}</span></button>`)}</div>`;
+  return {yazildi, tus, palet, kapat: () => setPal(null)};
+}
