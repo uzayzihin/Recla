@@ -126,7 +126,7 @@ APP_UST_CSS = '''/* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var
   .app-ust .yuv:last-child{justify-self:end}
   .app-ust .yuv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .app-ust .yuv:active{opacity:.62;transform:scale(.97)}
-  .app-ust .orta{justify-self:center;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--etiket);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+  .app-ust .orta{justify-self:center;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;text-decoration:none;color:var(--etiket);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
   .app-ust .orta b{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600;line-height:1.25}
   .app-ust .orta b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#FF0033);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
   .app-ust .orta small{font-size:15px;font-weight:400;line-height:1.3;color:var(--etiket2)}
@@ -134,6 +134,7 @@ APP_UST_CSS = '''/* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var
   .rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px - 72px))!important}
 }
 '''
+# S1-1 (1 Eki · tek_hucre.mjs): orta bağlantı 1280'de 79×41 ölçüldü → min-height 44 (S3 dokunma hedefi; satırdaki yuvarlaklar 44+, yerleşim değişmez)
 # ONARIM 2 · S6/S1: geniş ekranda sayfa üst çubuğu (site çubuğuyla aynı yer ve dil); statik (ilk boyamada var, kayma 0), telefonda gizli
 APP_UST = ('<header class="app-ust"><button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button>'
            '<a class="orta" href="/" aria-label="Recla · recla.app ana sayfa"><b>Recla</b><small>satış robotu</small></a>'
