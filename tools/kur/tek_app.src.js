@@ -989,6 +989,9 @@ const SLASH = [  // canlı SLASH_COMMANDS :16851-16860 birebir (emoji yok)
   {cmd: "/cancel", label: "Mevcut işi iptal", prompt: "Şu an çalıştığın işi iptal et, yeni komuta hazırla."}];
 const P2C_DURUM = {yeni: "discovered", kuyruk: "queued", ulasildi: "reached", cevap: "replied", gorusuyor: "in_conversation", randevu: "booked", kazanildi: "won", kayip: "lost"};  // canlı leads.status değeri (seçicide ham yazılır)
 // iki yazma kutusunun ortak eki: / komutları · @ müşteri · ↑ ↓ geçmiş. tus(e) true dönerse olay tüketildi.
+// Bağımsız denetim 1 Eki bulgu 9: @ seçimi kutuya iç kimliği basıyordu ('"Ad" (id y2179…)'); kutuda yalnız @Ad görünür, gönderilen metin canlıdaki gibi
+//   '"Ad" (id …)' (acik(): robot kaydı kimlikle bulur). Esc açık menüyü (eşleşme yokken de) kapatır ve olayı tüketir; genel Esc sohbetten çıkarmaz.
+const ANIS = new Map();
 function useYazimEk(yazi, setYazi, taRef) {
   const [pal, setPal] = useState(null);  // {tur: "slash"|"mention", liste, i, yukleniyor, bos, bas}
   const zaman = useRef(0);
@@ -998,13 +1001,14 @@ function useYazimEk(yazi, setYazi, taRef) {
     clearTimeout(zaman.current); zaman.current = setTimeout(() => { const t = String(q).toLowerCase(); const l = (db.musteri || []).filter(m => String(m.ad || "").toLowerCase().includes(t))  /* canlı ilike %q% */.sort((x, y) => (y.guncel || y.olusma || 0) - (x.guncel || x.olusma || 0)).slice(0, 8);
       setPal({tur: "mention", liste: l, i: i0 != null && i0 < l.length ? i0 : 0, bos: !l.length, bas}); }, 200); };
   const sec = (p, i) => { const x = p.liste[i]; if (!x) return; if (p.tur === "slash") { setPal(null); koy(x.prompt); return; }
-    const e = taRef.current, imlec = e ? e.selectionStart : yazi.length, once = yazi.slice(0, p.bas), sonra = yazi.slice(imlec), ek = `"${x.ad || "?"}" (id ${x.id}) `;
+    const e = taRef.current, imlec = e ? e.selectionStart : yazi.length, once = yazi.slice(0, p.bas), sonra = yazi.slice(imlec), gor = `@${x.ad || "?"}`, ek = gor + " "; ANIS.set(gor, `"${x.ad || "?"}" (id ${x.id})`);
     setPal(null); koy(once + ek + sonra, once.length + ek.length); };
   const yazildi = e => { const v = e.target.value;
     if (v.startsWith("/") && !v.includes(" ") && !v.includes("\n")) { slashAc(v); return; }
     const imlec = e.target.selectionStart, m = v.slice(0, imlec).match(/(^|\s)@([^\s@]{0,30})$/);
     if (m) mentionAc(m[2], imlec - m[2].length - 1); else if (pal) setPal(null); };
   const tus = e => {
+    if (pal && e.key === "Escape") { e.preventDefault(); setPal(null); return true; }
     if (pal && pal.liste.length) { const n = pal.liste.length;
       if (e.key === "ArrowDown") { e.preventDefault(); const i = (pal.i + 1) % n; pal.tur === "slash" ? slashAc(yazi, i) : setPal({...pal, i}); return true; }
       if (e.key === "ArrowUp") { e.preventDefault(); const i = (pal.i - 1 + n) % n; pal.tur === "slash" ? slashAc(yazi, i) : setPal({...pal, i}); return true; }
@@ -1018,8 +1022,9 @@ function useYazimEk(yazi, setYazi, taRef) {
   const palet = pal && h`<div className="yk-palet" role="listbox" aria-label=${pal.tur === "slash" ? "Komutlar" : "Lead seç"}>
     ${pal.yukleniyor ? h`<div className="yk-bos">Aranıyor…</div>` : pal.bos ? h`<div className="yk-bos">Eşleşen lead yok</div>`
       : pal.liste.map((x, i) => h`<button key=${i} type="button" className=${"yk-satir" + (i === pal.i ? " secili" : "")} data-yk=${pal.tur} onMouseDown=${e => { e.preventDefault(); sec(pal, i); }}>
-        <span className="yk-cmd">${pal.tur === "slash" ? x.cmd : x.ad || "?"}</span><span className="yk-etiket">${pal.tur === "slash" ? x.label : `${x.tur || "-"} · ${x.ilce || "-"} · ${P2C_DURUM[x.durum || ilkDurum(x)] || ""}`}</span></button>`)}</div>`;
-  return {yazildi, tus, palet, kapat: () => setPal(null)};
+        <span className="yk-cmd">${pal.tur === "slash" ? x.cmd : x.ad || "?"}</span><span className="yk-etiket">${pal.tur === "slash" ? x.label : `${x.tur || "-"} · ${x.ilce || "-"} · ${LEAD_ETIKET[x.durum || ilkDurum(x)] || ""}`}</span></button>`)}</div>`;
+  const acik = t => [...ANIS.keys()].sort((a, b) => b.length - a.length).reduce((v, k) => v.split(k).join(ANIS.get(k)), String(t || ""));
+  return {yazildi, tus, palet, acik, kapat: () => setPal(null)};
 }
 
 // ── tur 5 · doğrulayıcı B 5. tur: başlangıç kartı (canlı rcBaslangicKarti :5236-5380 · rcRobotSecimHtml :4857-4874). Girişli kullanıcıda akış boşken (Yeni sohbet

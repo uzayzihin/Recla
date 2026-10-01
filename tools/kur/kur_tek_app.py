@@ -659,6 +659,11 @@ S82_APP_YAMA = [
 # TEK UYUM (2 Eki · şef Recla Move · kullanıcı 1 Eki 23:5x "recla.app/app claude iphone gibi bile degil"): Claude iPhone referanslarıyla fark kapatma
 #   (plan-anlik/20261001-TEK-UYUM-KARSILASTIRMA, fark listesi). Görünen metin ve textContent aynı kalır (tek_app_esit ekran imzası nav-baslik'i okur).
 UYUM_YAMA = [
+    # bulgu 9: genel Esc (çekmece/tabaka/geri) tüketilmiş olayı görmezden gelir: "/" ve "@" menüsünü kapatan Esc sohbetten çıkarmaz
+    ('const f = e => { if (e.key === "Escape") { if (tabakaAcik)', 'const f = e => { if (e.key === "Escape" && !e.defaultPrevented) { if (tabakaAcik)'),
+    # bulgu 9: kutuda @Ad, gönderilen metin '"Ad" (id …)' (iki kutu)
+    ('const gonder = () => { const t = yazi.trim(); if (!t) return; if (IS.mesgul) {', 'const gonder = () => { const t = yk.acik(yazi).trim(); if (!t) return; if (IS.mesgul) {'),
+    ('const gonder = metin => { if (!metin.trim()) return; if (IS.mesgul) { kuyrugaAt(metin);', 'const gonder = metin0 => { const metin = yk.acik(metin0); if (!metin.trim()) return; if (IS.mesgul) { kuyrugaAt(metin);'),
     # Bağımsız denetim 1 Eki bulgu 5: sabah özeti "recla.app/cryptohighway portalı henüz yok" diyordu; adres 2 Eki 01:5x ölçüldü: canlı ve önizleme 200,
     #   başlık "CryptoHighway · yapay zekâ görünürlüğü durumu · Recla" (kayıt cryptohighway.md:10 "404 · 28 Sep" bayat). Satoshi's Keyboard cümlesi kayıttan, aynı.
     ('recla.app/cryptohighway portalı henüz yok. Satoshi', 'recla.app/cryptohighway portalı açık: yapay zekâ görünürlüğü durumu (2 Eki ölçüldü). Satoshi'),
