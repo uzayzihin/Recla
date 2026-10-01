@@ -1699,8 +1699,8 @@ function Konusma({id, ilk}) {
           : m.kart ? h`<div className="m r" key=${i}><span className="yer-av"><img src=${ui.robot} alt=""/></span><div className="eylem-kart"><b>${m.kart.baslik}</b><span>${m.kart.alt}</span>
               <div className="dugmeler">${m.kart.dugmeler.map(([ad, ey, ana]) => h`<button key=${ad} className=${"hap" + (ana ? " dolu-hap" : "")} onClick=${e => eylem(ey, ey.startsWith("git:") ? null : e.currentTarget)}>${ad}</button>`)}</div></div></div>`
           : h`<${React.Fragment} key=${i}><div className=${"m " + m.kim}>${m.kim === "r" && h`<span className="yer-av">${(liste[i + 1] || {}).kim !== "r" || (liste[i + 1] || {}).kart ? h`<img src=${ui.robot} alt=""/>` : ""}</span>`}${m.kim === "r" ? h`<div className="balon md" onClick=${mdKodKopyala} dangerouslySetInnerHTML=${{__html: mdHtml(m.akis != null ? m.metin.slice(0, m.akis) : m.metin)}}></div>` : h`<div className="balon">${m.metin}</div>`}</div>
-              ${m.kim === "r" && m.akis == null && h`<${RobotEk} m=${m} gonder=${gonder}/>`}
-              ${m.kim === "r" && ((liste[i + 1] || {}).kim !== "r" || (liste[i + 1] || {}).kart) && m.akis == null && h`<${GeriBildirim} metin=${m.metin} onYeni=${(mod, yon) => yenidenYaz(m.metin, mod, yon)}/>`}<//>`, ...is7.paneller.filter(p => p.sohbet === id && p.sonraI === i).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)])}
+              ${m.kim === "r" && h`<${RobotEk} m=${m} akan=${m.akis != null ? m.metin.slice(0, m.akis) : undefined} gonder=${gonder}/>`}
+              ${m.kim === "r" && ((liste[i + 1] || {}).kim !== "r" || (liste[i + 1] || {}).kart) && h`<${GeriBildirim} metin=${m.metin} onYeni=${(mod, yon) => yenidenYaz(m.metin, mod, yon)}/>`}<//>`, ...is7.paneller.filter(p => p.sohbet === id && p.sonraI === i).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)])}
         ${is7.paneller.filter(p => p.sohbet === id && (p.sonraI < 0 || p.sonraI >= liste.length)).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)}
         ${yaziyor && h`<div className="m r"><span className="yer-av"><img src=${ui.robot} alt=""/></span><div className="balon yaziyor-b" aria-label="Recla yazıyor"><i></i><i></i><i></i></div></div>`}
       </div>
@@ -2047,15 +2047,16 @@ function soruCikar(src) {  // canlı extractQuestionsFromText birebir
   for (const raw of String(src).split("\n")) { const line = raw.trim(); const m = line.match(/^(?:\d+[.)]|[-*])\s+(.+\?)\s*$/); if (m) out.push(m[1].trim().replace(/\*\*/g, "").replace(/\*/g, "").slice(0, 220)); }
   return out;
 }
-const soruHal = m => { const qs = soruCikar(m.metin); if (qs.length < 3) return null; if (!m.soru || m.soru.durum.length !== qs.length) m.soru = {durum: qs.map(() => "bekliyor"), secili: -1}; return {qs, st: m.soru}; };
+const soruHal = (m, metin) => { const qs = soruCikar(metin != null ? metin : m.metin);  // tur 5: akan cevapta görünen kısımdan (canlı updateTasklistForBubble her parçada)
+  if (qs.length < 3) return null; if (!m.soru || m.soru.durum.length !== qs.length) m.soru = {durum: qs.map(() => "bekliyor"), secili: -1}; return {qs, st: m.soru}; };
 // kullanıcı gönderince (canlı advanceLatestTasklist): en yeni, bekleyen sorusu olan listede seçili soru (yoksa ilk bekleyen) tamam olur, seçim silinir
 const soruIlerlet = liste => { for (let i = liste.length - 1; i >= 0; i--) { const m = liste[i]; if (m.kim !== "r" || !m.metin) continue; const x = soruHal(m); if (!x) continue;
   const st = x.st; if (!st.durum.some(d => d !== "tamam")) continue;
   if (st.secili >= 0 && st.secili < st.durum.length && st.durum[st.secili] !== "tamam") st.durum[st.secili] = "tamam"; else { const k = st.durum.findIndex(d => d !== "tamam"); if (k !== -1) st.durum[k] = "tamam"; }
   st.secili = -1; return true; } return false; };
-function RobotEk({m, gonder}) {
+function RobotEk({m, gonder, akan}) {
   const ui = useUI(); const [, yenile] = useState(0); const [kapali, setKapali] = useState(false);
-  const x = m.metin ? soruHal(m) : null, eylem = m.metin ? proaktifEylem(m.metin) : [];
+  const x = (akan != null ? akan : m.metin) ? soruHal(m, akan) : null, eylem = akan == null && m.metin ? proaktifEylem(m.metin) : [];  // düğme kartı canlıda yalnız bitişte (done :16716)
   if (!x && !eylem.length) return null;
   const bas = e => { haptik(4); setKapali(true);
     if (e.fill) { setTimeout(() => gonder(e.fill), 60); return; }

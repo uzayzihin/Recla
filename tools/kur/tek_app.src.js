@@ -728,15 +728,16 @@ function soruCikar(src) {  // canlı extractQuestionsFromText birebir
   for (const raw of String(src).split("\n")) { const line = raw.trim(); const m = line.match(/^(?:\d+[.)]|[-*])\s+(.+\?)\s*$/); if (m) out.push(m[1].trim().replace(/\*\*/g, "").replace(/\*/g, "").slice(0, 220)); }
   return out;
 }
-const soruHal = m => { const qs = soruCikar(m.metin); if (qs.length < 3) return null; if (!m.soru || m.soru.durum.length !== qs.length) m.soru = {durum: qs.map(() => "bekliyor"), secili: -1}; return {qs, st: m.soru}; };
+const soruHal = (m, metin) => { const qs = soruCikar(metin != null ? metin : m.metin);  // tur 5: akan cevapta görünen kısımdan (canlı updateTasklistForBubble her parçada)
+  if (qs.length < 3) return null; if (!m.soru || m.soru.durum.length !== qs.length) m.soru = {durum: qs.map(() => "bekliyor"), secili: -1}; return {qs, st: m.soru}; };
 // kullanıcı gönderince (canlı advanceLatestTasklist): en yeni, bekleyen sorusu olan listede seçili soru (yoksa ilk bekleyen) tamam olur, seçim silinir
 const soruIlerlet = liste => { for (let i = liste.length - 1; i >= 0; i--) { const m = liste[i]; if (m.kim !== "r" || !m.metin) continue; const x = soruHal(m); if (!x) continue;
   const st = x.st; if (!st.durum.some(d => d !== "tamam")) continue;
   if (st.secili >= 0 && st.secili < st.durum.length && st.durum[st.secili] !== "tamam") st.durum[st.secili] = "tamam"; else { const k = st.durum.findIndex(d => d !== "tamam"); if (k !== -1) st.durum[k] = "tamam"; }
   st.secili = -1; return true; } return false; };
-function RobotEk({m, gonder}) {
+function RobotEk({m, gonder, akan}) {
   const ui = useUI(); const [, yenile] = useState(0); const [kapali, setKapali] = useState(false);
-  const x = m.metin ? soruHal(m) : null, eylem = m.metin ? proaktifEylem(m.metin) : [];
+  const x = (akan != null ? akan : m.metin) ? soruHal(m, akan) : null, eylem = akan == null && m.metin ? proaktifEylem(m.metin) : [];  // düğme kartı canlıda yalnız bitişte (done :16716)
   if (!x && !eylem.length) return null;
   const bas = e => { haptik(4); setKapali(true);
     if (e.fill) { setTimeout(() => gonder(e.fill), 60); return; }

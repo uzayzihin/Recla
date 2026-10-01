@@ -565,10 +565,11 @@ def esit7_yamala(y, P):
     # görünüm: akış · panel · not · yazma kutusu
     y.r('<div className="balon md" onClick=${mdKodKopyala} dangerouslySetInnerHTML=${{__html: mdHtml(m.metin)}}></div>',
         '<div className="balon md" onClick=${mdKodKopyala} dangerouslySetInnerHTML=${{__html: mdHtml(m.akis != null ? m.metin.slice(0, m.akis) : m.metin)}}></div>')
-    y.r('${m.kim === "r" && h`<${RobotEk} m=${m} gonder=${gonder}/>`}', '${m.kim === "r" && m.akis == null && h`<${RobotEk} m=${m} gonder=${gonder}/>`}')
+    y.r('${m.kim === "r" && h`<${RobotEk} m=${m} gonder=${gonder}/>`}', '${m.kim === "r" && h`<${RobotEk} m=${m} akan=${m.akis != null ? m.metin.slice(0, m.akis) : undefined} gonder=${gonder}/>`}')  # tur 5 · B 3. tur: soru listesi akarken de
     # tur 5 · doğrulayıcı A 2. tur: canlıda her robot balonunun çubuğu iş sürerken de durur (appendBubble :15272-15340; dokunmatikte hep görünür :1436),
     #   basınca istem send'e gider → meşgulse kuyruğa. P'de "!yaziyor" çubuğu iş boyunca kaldırıyordu: artık yalnız metin akarken (m.akis) gizli.
-    y.r('!yaziyor && h`<${GeriBildirim}', 'm.akis == null && h`<${GeriBildirim}')
+    # tur 5 · doğrulayıcı B 3. tur: canlıda çubuk balon açılır açılmaz (appendBubble :15270-15283, akan balon text_start :16637), akarken de basılır → kuyruğa
+    y.r('!yaziyor && h`<${GeriBildirim}', 'h`<${GeriBildirim}')
     y.r('${liste.map((m, i) => m.gun ?', '${liste.map((m, i) => [m.not ? h`<${KuyrukNotu} key=${m.id} m=${m} gonder=${gonder} kaldir=${() => { const l = db.mesaj[id] || []; const j = l.indexOf(m); if (j !== -1) l.splice(j, 1); setEk(e => e.filter(x => x !== m)); }}/>` : m.gun ?')
     y.r('yenidenYaz(m.metin, mod, yon)}/>`}<//>`)}\n        ${yaziyor && h`',
         'yenidenYaz(m.metin, mod, yon)}/>`}<//>`, ...is7.paneller.filter(p => p.sohbet === id && p.sonraI === i).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)])}\n'

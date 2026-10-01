@@ -936,6 +936,13 @@ const cYeni = async s => { const gor = await s.p.evaluate(() => { const e = docu
   if (!gor) await tikla(s.p, s.p.locator('[aria-label="Menü"]:visible'), 700); await tikla(s.p, s.p.locator('#dz-side-new'), 1500); await s.p.waitForTimeout(13000); };
 const pYeni = async s => { await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .nav .geri'), 900); await tikla(s.p, s.p.locator('[aria-label="Yeni iş"]:visible'), 1500); await s.p.waitForTimeout(13000); };
 A('E5.mesgul.yeni', 'E5', 'çalışırken Yeni sohbet (canlı yan menü · P Yeni iş) → iş bitince yeni sohbette ne var', { ch: c5(1500), ph: p5(1500), ce: cYeni, pe: pYeni }, ['ekran', 'ek'], { ek: 'geri', ...E5O });
+// tur 5 · doğrulayıcı B 3. tur: cevap AKARKEN akan balonun geri bildirim çubuğu (canlı appendBubble :15270-15283; text_start :16637); Kısalt → kuyruk (:16469)
+const cAkarken = async s => { await acCanli(s); await cGonder(s, 'Merhaba'); await s.p.waitForTimeout(2600); };
+const pAkarken = async s => { await acP(s, 'a'); await s.p.evaluate(x => { window.__olcumCevap = x; window.__olcumAkis = 20; }, UZUN); await s.p.fill('.ana-yazim textarea', 'Merhaba'); await s.p.press('.ana-yazim textarea', 'Enter'); await s.p.waitForTimeout(2600); };
+EK.akan = { canli: async p => ({ akiyor: await p.evaluate(() => { const b = [...document.querySelectorAll('#rc-stream .rc-bub[data-role="assistant"]')].pop(); return b && b.dataset.raw && b.dataset.raw.length < 600 ? 'evet' : 'hayır'; }), ...(await EK.gbVar.canli(p)) }),
+  p: async p => ({ akiyor: await p.evaluate(() => { const u = [...document.querySelectorAll('.itilen:not(.cikiyor)')].filter(y => y.querySelector('.mesajlar')).pop(); const b = u && [...u.querySelectorAll('.m.r .balon.md')].pop(); return b && b.innerText.length < 900 ? 'evet' : 'hayır'; }), ...(await EK.gbVar.p(p)) }) };
+A('E5.akarken.gb', 'E5', 'cevap akarken akan balonda geri bildirim çubuğu var', { ch: cAkarken, ph: pAkarken, ce: bos, pe: bos }, ['ekran', 'ek'], { ek: 'akan', sse: 'uzun' });
+A('E5.akarken.kisalt', 'E5', 'cevap akarken akan balonda Kısalt → istem kuyruğa', { ch: cAkarken, ph: pAkarken, ce: cRx('shorter'), pe: pRx('Kısalt') }, ['ekran', 'ek'], { ek: 'gbVar', sse: 'uzun' });
 // tur 5 · doğrulayıcı A 3. tur: robot kartı adımı iş sürerken (canlı :5532-5550 → rcRobotaGonder :5548 → kuyruk); ana ekrana dönmez, ipucu "Recla çalışıyor…" kalır
 A('E5.mesgul.adim', 'E5', 'çalışırken robot kartı › Strategic Marketing › Metin yaz → kuyruğa, ipucu çalışıyor', {
   ch: c5(1500, async s => { await s.p.evaluate(() => rcRobotAc('marketing')); await s.p.waitForTimeout(1200); }), ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-rc-adim]', { hasText: 'Metin yaz' }), 1800),
