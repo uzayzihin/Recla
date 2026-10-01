@@ -133,10 +133,13 @@
         var cb = d.createElement("div"); cb.className = "pb2-cekmece-bas"; cb.innerHTML = '<b aria-hidden="true"></b>'; cb.firstChild.textContent = m.textContent.trim();
         var ara = d.createElement("button"); ara.type = "button"; ara.className = "pb2-ara"; ara.setAttribute("aria-label", "Sayfa ara"); ara.innerHTML = svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l4.6 4.6"/>', "");
         ara.addEventListener("click", function () { var gz = d.querySelector("[data-rc-gezin]"); b.click(); if (gz) setTimeout(function () { gz.click(); }, 0); });
-        cb.appendChild(ara); p.insertBefore(cb, p.firstChild);
+        // S15-2 (1 Eki) · S15 05:49 "acilan menunun en ustunde recla.app/app girisi olsun, altinda GEO Robot olsun": arama yuvarlağı DOM'da
+        //   bağlantılardan SONRA (odak ve okuma sırası Giriş → GEO robotu → …); görsel yeri aynı (başlığın sağı: pb2_site.src.css .menu-panel > .pb2-ara)
+        p.insertBefore(cb, p.firstChild);
       }
       var kp = p.querySelector("[data-menu-kapat]"); if (kp) kp.insertAdjacentHTML("beforeend", svg('<path d="M6 6l12 12M18 6L6 18"/>', ""));
       p.querySelectorAll("a[href]").forEach(function (a) { var ic = IK[a.getAttribute("href")]; if (ic) a.insertAdjacentHTML("afterbegin", svg(ic, "pb2-ik")); });
+      if (ara) p.appendChild(ara);  // S15-2: bağlantılardan sonra, hesap/Yeni iş satırından önce
       // FARK 3 · alt: solda yuvarlak hesap (Claude "R" = hesap → Giriş) · sağda dar koyu hap "+ Yeni iş" (Claude "+ New session")
       // [TÜRETİLDİ] "Yeni iş": kullanıcı 28 Eyl 07:03 "yeni iş ve ya proje üretilecekmiş gibi" · /app B akışı (hiçbir şeyi olmayan üye)
       if (g) {
