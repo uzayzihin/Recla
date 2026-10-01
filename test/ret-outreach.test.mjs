@@ -148,9 +148,18 @@ test('0092: tablolarda adres/ad/firma/jeton sütunu yok, RLS açık, anon satır
   assert.deepEqual(sutun('outreach_jeton'), ['jeton_ozeti', 'verildi_at', 'ret_at', 'ret_ileti']);
   assert.deepEqual(sutun('outreach_ret_sayac'), ['dakika', 'kaynak_ozeti', 'deneme']);
   assert.match(MIG, /primary key \(dakika, kaynak_ozeti\)/, 'sayaç kaynak başına (tek ortak sayaç değil)');
-  for (const tb of ['outreach_jeton', 'outreach_ret_sayac']) {
+  assert.deepEqual(sutun('outreach_ret_tuz'), ['gun', 'tuz']);
+  assert.match(MIG, /revoke all on table outreach_ret_tuz from public, anon, authenticated, service_role;/);
+  // tuz migration'da DEĞER olarak yok, yalnız veritabanında üretilir
+  assert.match(MIG, /gen_random_bytes\(32\)/);
+  assert.doesNotMatch(MIG, /insert into outreach_ret_tuz[^;]*decode\(/);
+  // kaynak özeti tuzlu HMAC; tuzsuz sha256(ip|dakika) ret_al'da yok
+  const ral = /create or replace function outreach_ret_al[\s\S]*?end \$\$;/.exec(MIG)[0];
+  assert.match(ral, /v_kay := encode\(hmac\(/);
+  assert.doesNotMatch(ral, /v_kay := encode\(sha256\(/);
+  for (const tb of ['outreach_jeton', 'outreach_ret_sayac', 'outreach_ret_tuz']) {
     assert.match(MIG, new RegExp(`alter table ${tb}\\s+enable row level security;`));
-    assert.match(MIG, new RegExp(`revoke all on table ${tb}\\s+from public, anon, authenticated;`));
+    assert.match(MIG, new RegExp(`revoke all on table ${tb}\\s+from public, anon, authenticated(, service_role)?;`));
   }
   const anon = [...MIG.matchAll(/grant execute on function (\w+)\([^)]*\)\s+to anon/g)].map((m) => m[1]);
   assert.deepEqual(anon.sort(), ['outreach_jeton_durum', 'outreach_ret_al']);

@@ -65,9 +65,23 @@ create table if not exists outreach_ret_sayac (
 comment on table outreach_ret_sayac is
   '0092: outreach_ret_al başarısız deneme sayacı, kaynak başına (kayıtlı jeton sayılmaz).
    Kaynak = istemci IP''si (PostgREST request.headers: cf-connecting-ip, yoksa x-forwarded-for
-   ilk değer); HAM IP TUTULMAZ, sha256(ip | dakika). Dakikada 1000 kaynaktan sonrası ortak
+   ilk değer); HAM IP TUTULMAZ: HMAC-SHA256(ip | dakika, günlük gizli tuz). Tuzsuz sha256
+   IPv4 uzayı küçük olduğu için geri çevrilebilirdi (şef 1 Eki 22:3x). Dakikada 1000 kaynaktan sonrası ortak
    "tasma" kovasına düşer (sahte başlıkla tablo şişirilemez). 1 saatten eskisi silinir.';
 
+-- Günlük gizli tuz: YALNIZ veritabanında üretilir (gen_random_bytes), migration'da/diskte/
+-- çıktıda değeri yoktur; gün dönünce yenisi üretilir, eskisi silinir. Kimse okuyamaz (RLS +
+-- revoke); yalnız outreach_ret_al (security definer) kullanır.
+create table if not exists outreach_ret_tuz (
+  gun  date primary key,
+  tuz  bytea not null check (octet_length(tuz) = 32)
+);
+
+comment on table outreach_ret_tuz is
+  '0092: outreach_ret_sayac kaynak özeti için günlük gizli HMAC tuzu. Okunmaz, basılmaz.';
+
+alter table outreach_ret_tuz   enable row level security;
+revoke all on table outreach_ret_tuz from public, anon, authenticated, service_role;
 alter table outreach_jeton     enable row level security;
 alter table outreach_ret_sayac enable row level security;
 -- Politika yok: anon/authenticated tabloları doğrudan okuyamaz, yazamaz.
@@ -145,7 +159,7 @@ create or replace function outreach_ret_al(p_jeton text, p_ileti text default nu
 returns table (ok boolean, mesaj text, zaten boolean)
 language plpgsql
 security definer
-set search_path = public, pg_catalog
+set search_path = public, extensions, pg_catalog
 as $$
 declare v_ozet  text := _outreach_jeton_ozeti(p_jeton);
         v_ileti text := nullif(lower(btrim(coalesce(p_ileti, ''))), '');
@@ -153,6 +167,7 @@ declare v_ozet  text := _outreach_jeton_ozeti(p_jeton);
         v_say   int;
         v_bas   json := nullif(current_setting('request.headers', true), '')::json;
         v_kay   text;
+        v_tuz   bytea;
         v_once  timestamptz;
         v_var   boolean;
 begin
@@ -164,7 +179,12 @@ begin
     -- Başarısız deneme (bozuk ya da kayıtsız jeton): satır EKLENMEZ, yalnız sayaç artar.
     -- Kayıtlı jeton bu dala hiç girmez → sayaç ne kadar dolsa da gerçek ret engellenmez.
     v_kay := btrim(split_part(coalesce(v_bas->>'cf-connecting-ip', v_bas->>'x-forwarded-for', ''), ',', 1));
-    v_kay := encode(sha256(convert_to(coalesce(nullif(v_kay, ''), 'bilinmiyor') || '|' || v_dk::text, 'UTF8')), 'hex');
+    insert into outreach_ret_tuz (gun, tuz) values (current_date, gen_random_bytes(32))
+    on conflict (gun) do nothing;
+    delete from outreach_ret_tuz where gun < current_date;
+    select t.tuz into v_tuz from outreach_ret_tuz t where t.gun = current_date;
+    v_kay := encode(hmac(convert_to(coalesce(nullif(v_kay, ''), 'bilinmiyor') || '|' || v_dk::text, 'UTF8'),
+                         v_tuz, 'sha256'), 'hex');
     if not exists (select 1 from outreach_ret_sayac where dakika = v_dk and kaynak_ozeti = v_kay)
        and (select count(*) from outreach_ret_sayac where dakika = v_dk) >= 1000 then
       v_kay := 'tasma';
@@ -288,6 +308,14 @@ begin
   if exists (select 1 from outreach_ret_sayac where kaynak_ozeti like '%203.0.113%') then
     raise exception '0092 DOĞRULAMA BAŞARISIZ — ham IP sayaçta';
   end if;
+  -- KIRMIZI: tuzsuz özet (sha256(ip|dakika)) geri çevrilebilir → sayaçta OLMAMALI
+  if exists (select 1 from outreach_ret_sayac
+              where kaynak_ozeti = encode(sha256(convert_to('203.0.113.5|' || date_trunc('minute', now())::text, 'UTF8')), 'hex')) then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — TUZSUZ IP özeti sayaçta (geri çevrilebilir)';
+  end if;
+  if (select count(*) from outreach_ret_tuz where gun = current_date) <> 1 then
+    raise exception '0092 DOĞRULAMA BAŞARISIZ — günün tuzu yok';
+  end if;
   perform set_config('request.headers', '{"x-forwarded-for":"198.51.100.7"}', true);
   select * into r from outreach_ret_al(jx, null) limit 1;
   if r.mesaj like 'Çok fazla%' then
@@ -305,5 +333,5 @@ begin
 
   delete from outreach_jeton where jeton_ozeti in (_outreach_jeton_ozeti(j1), _outreach_jeton_ozeti(j2));
   delete from outreach_ret_sayac;
-  raise notice '0092 ✅ doğrulandı — yalnız verilmiş jetonla ret, rastgele jeton satır 0, jeton özetle tutuluyor, idempotens, hız sınırı (yalnız başarısızlara, kaynak başına; sel altında gerçek ret alınır), ham IP yok, adres yok.';
+  raise notice '0092 ✅ doğrulandı — yalnız verilmiş jetonla ret, rastgele jeton satır 0, jeton özetle tutuluyor, idempotens, hız sınırı (yalnız başarısızlara, kaynak başına; sel altında gerçek ret alınır), IP yalnız tuzlu HMAC, adres yok.';
 end $$;
