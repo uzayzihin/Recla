@@ -2025,7 +2025,8 @@ def sina():
     kok = pathlib.Path(tempfile.mkdtemp(prefix="kur_cevap_sina_", dir=os.environ.get("RECLA_SINA_KOK") or None))
     kaynak = [*SITE_KAYNAK, "sitemap.xml", "vaka/danismanlik-gorunurluk/index.html", "kvkk.html", "iletisim.html",
               "robots/organizasyon/log/index.html", "robots/site/log/index.html", "robots/kurulum/log/index.html",
-              "robots.txt", "hakkimizda.html", "kosullar.html"]         # ek sayfaların iç bağlantıları ve kod bloğu kaynağı
+              "robots.txt", "hakkimizda.html", "kosullar.html",
+              "vaka/zincir/index.html"]                                 # ek sayfaların iç bağlantıları ve kod bloğu kaynağı (zincir: #120)
     def hazirla():
         d = pathlib.Path(tempfile.mkdtemp(dir=kok))
         for rel in kaynak:
@@ -2067,7 +2068,7 @@ def sina():
         ("kova: çipsiz ders iddiası (kısa cevabın çipi düştü)", lambda: s(5)["kisa"].update(iz=[])),
         # öz-denetim 2 C6 (27 Eyl): kısa çipsiz madde de kovaya girer (eskiden kısa birim atlanıyordu: 101 "Reklam verdin, tıklandı…")
         # öz-denetim 2 (27 Eyl): TEK_KAYNAK işareti boşsa SSS cevabı bir dilde boş kalıyordu (109 "Reklam bütçesi fiyata dâhil mi?" EN)
-        ("TEK_KAYNAK: boş işaret bir dilde cevabı boşaltır", lambda: next(e for e in CM.TEK_KAYNAK if e.get("en") == CM.REKLAM_EN).update(yerine_en=""),
+        ("TEK_KAYNAK: boş işaret bir dilde cevabı boşaltır", lambda: next(e for e in CM.TEK_KAYNAK if e.get("en") == CM.FIYAT_EN).update(yerine_en=""),
             "tek dilde boş"),
         # iddia eşleme (S75b, 27 Eyl): 4f840b6'da basılan iki cümle geri gelirse basım durur
         ("iddia eşleme: hedefte olmayan 'ilk vakanın karşılığı' vaadi", lambda: next(e for e in CM.TEK_KAYNAK if isinstance(e.get("yerine_en"), dict)
@@ -2092,6 +2093,8 @@ def sina():
         ("tekrar: aynı sayfada iki birimde iki noktadan sonra aynı cümle", lambda: [q.update(tr=q["tr"] + " " + g + " Bu cümle aynı sayfada iki ayrı cevapta kelimesi kelimesine aynı duruyor ve kapıyı sınıyor.")
             for q, g in zip(s(101)["sss"][:2], ("Ölçüt şu:", "Hedef şu:"))], "birebir tekrar"),
         ("tekrar: aynı uzun cümle iki sayfada", lambda: [s(n)["kisa"].update(tr=s(n)["kisa"]["tr"] + " Bu cümle iki ayrı sayfada kelimesi kelimesine aynı duruyor ve tekrar kapısını sınamak için eklendi.") for n in (1, 2)]),
+        # 1 Eki (onarim/kur-cevap): teşhis cümlesinin muafiyeti yalnız tam cümle; bir sözcüğü değişmiş kopya iki sayfada DURUR
+        ("tekrar: teşhis cümlesinin değişmiş kopyası iki sayfada", lambda: [s(n)["kisa"].update(en=s(n)["kisa"]["en"] + " " + __import__("teshis_metin").TESHIS_EN.replace("is free", "costs nothing")) for n in (1, 2)], "birebir tekrar"),
         ("kova: izsiz sayı ('iddia değil' tanıma rakam)", lambda: next(q for q in s(101)["sss"] if q["tr"].startswith("Reklamın ya da sayfanın"))
             .update(tr=next(q for q in s(101)["sss"] if q["tr"].startswith("Reklamın ya da sayfanın"))["tr"] + " Her 3 tıklamadan biri kaybolur.")),
         # K51 (şef kararı (i), 27 Eyl): Recla özneli "ajan" muafiyetle bile basılmaz; muaf türü olmayan "ajan" da basılmaz
@@ -2278,7 +2281,7 @@ if __name__ == "__main__":
         _d = pathlib.Path(tempfile.mkdtemp(prefix="kur_cevap_kova_"))
         for _rel in [*SITE_KAYNAK, "sitemap.xml", "vaka/danismanlik-gorunurluk/index.html", "kvkk.html", "iletisim.html", "robots.txt",
                      "robots/organizasyon/log/index.html", "robots/site/log/index.html", "robots/kurulum/log/index.html", "hakkimizda.html",
-                     "kosullar.html"]:
+                     "kosullar.html", "vaka/zincir/index.html"]:
             (_d/_rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(HEDEF/_rel, _d/_rel)
         uret(_d, sessiz=True)
         print("sayfa\tkova\tçip · iz · gerekçe\tparagraf")
