@@ -366,3 +366,13 @@ a.cm-marka:active{opacity:.6}
 .bas-not{margin:0;font-size:15px;color:var(--etiket2)}
 .bas-cz{font-size:15px;color:var(--etiket2)}
 .bas-cz span{display:block;font-size:13px}
+.cz-durum{font-size:15px;color:var(--etiket2)}
+.cz-durum.canli b{color:var(--yesil-metin,#1F7A3A)}
+.cz-gun{margin-top:6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--etiket2)}
+.cz-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.cz-li{display:flex;gap:8px;align-items:baseline;font-size:15px;color:var(--etiket)}
+.cz-saat{font-variant-numeric:tabular-nums;color:var(--etiket2);font-size:13px}
+.cz-im{color:var(--kirmizi-metin)}
+.cz-mt{display:flex;flex-direction:column}
+.cz-adet{font-size:13px;color:var(--etiket2)}
+.cz-ek{font-size:13px;color:var(--etiket2)}

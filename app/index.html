@@ -1066,6 +1066,16 @@ a.cm-marka:active{opacity:.6}
 .bas-not{margin:0;font-size:15px;color:var(--etiket2)}
 .bas-cz{font-size:15px;color:var(--etiket2)}
 .bas-cz span{display:block;font-size:13px}
+.cz-durum{font-size:15px;color:var(--etiket2)}
+.cz-durum.canli b{color:var(--yesil-metin,#1F7A3A)}
+.cz-gun{margin-top:6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--etiket2)}
+.cz-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.cz-li{display:flex;gap:8px;align-items:baseline;font-size:15px;color:var(--etiket)}
+.cz-saat{font-variant-numeric:tabular-nums;color:var(--etiket2);font-size:13px}
+.cz-im{color:var(--kirmizi-metin)}
+.cz-mt{display:flex;flex-direction:column}
+.cz-adet{font-size:13px;color:var(--etiket2)}
+.cz-ek{font-size:13px;color:var(--etiket2)}
 /* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): geniş ekranda tek menü tuşu sitedeki yerinde (sol üst, 1160 px kapsayıcı:
    1280'de x=60-108 · 1440'ta x=140-188); cihaz çerçevesinin içindeki menü tuşu gizli, çekmece yine çerçevede açılır */
 .app-ust{display:none}
@@ -2379,7 +2389,35 @@ function BaslangicKarti({gonder}) {
     <div className="bas-baslik">Nereden başlayalım?</div>
     <div className="bas-adimlar">${r.adimlar.map((a, i) => h`<button key=${i} type="button" className="bas-adim" data-bas-adim=${i} onClick=${() => { haptik(10); gonder(a[2] || komutYap(r, a)); }}><span className="bas-adimad">${a[0]}</span><span className="bas-adimalt">${a[1]}</span></button>`)}</div>
     <p className="bas-not">Adıma dokun, robot çalışır. Ya da aşağıya kendi cümleni yaz.</p>
-    <div className="bas-gz alt">HIZ</div><div className="bas-cz">Henüz hiç hareket yok.<br/><span>Robot çalıştığında satırlar burada belirir. <b>Kurgu satır göstermiyoruz.</b></span></div></div>`;
+    <div className="bas-gz alt">HIZ</div><${Cizelge}/></div>`;
+}
+// HIZ çizelgesi (tur 5 · doğrulayıcı B 7. tur): canlı zaman_cizelgesi (supabase 0069/0070) P'nin kendi kaydından: her müşteri (leads.created_at) saat başına
+//   "Liste çıktı" (ayrıntı ilçe ya da segment), her Onay paketi (batches awaiting_approval, paketin ilk taslağının anı) "Taslak onaya düştü"; Avrupa/İstanbul saati,
+//   Bugün · Dün · "GG Ay"; en yeni önce, en çok 60. Gönderim/ret P'de yok (test modu, gönderim yok): o satırlar doğmaz. Görünüm canlı rcCizelgeGoster :5701-5760 ·
+//   rcCizelgeSatiri :5689-5699 · son_hareket ("Bugün hareket yok. Son hareket: …"). Satır yoksa canlının boş hâli; kurgu satır yok.
+const CZ_IM = {lead: "◇", taslak: "◈", gonderim: "→", cevap: "←", ret: "×"};
+const AY_TR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+const istGun = t => new Date(t).toLocaleDateString("en-CA", {timeZone: "Europe/Istanbul"});
+const istSaat = t => new Date(t).toLocaleTimeString("tr-TR", {timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hour12: false});
+const istEtiket = t => { const g = istGun(t), b = istGun(Date.now()), d = istGun(Date.now() - 864e5); if (g === b) return "Bugün"; if (g === d) return "Dün"; const [, ay, gun] = g.split("-"); return gun + " " + AY_TR[+ay - 1]; };
+function cizelgeSatir() {
+  const simdi = Date.now(), sb = t => Math.floor(t / 36e5) * 36e5, ham = new Map();
+  const ekle = (an, tur, baslik, ayr) => { const k = an + "|" + tur; const x = ham.get(k) || {an, tur, baslik, adet: 0, ayr: new Set()}; x.adet++; if (ayr) x.ayr.add(ayr); ham.set(k, x); };
+  for (const m of db.musteri || []) ekle(sb(m.olusma || simdi), "lead", "Liste çıktı", m.ilce || m.tur);
+  const pk = new Map(); for (const o of db.onay || []) { const p = o.paket || "p0", t = o.olusma || simdi; pk.set(p, Math.min(pk.has(p) ? pk.get(p) : t, t)); }
+  for (const t of pk.values()) ekle(sb(t), "taslak", "Taslak onaya düştü", null);
+  return [...ham.values()].sort((a, b) => b.an - a.an).slice(0, 60).map(x => ({...x, saat: istSaat(x.an), gun: istEtiket(x.an), ayrinti: [...x.ayr].sort().join(" · ") || null}));
+}
+function Cizelge() {
+  const r = cizelgeSatir();
+  if (!r.length) return h`<div className="bas-cz">Henüz hiç hareket yok.<br/><span>Robot çalıştığında satırlar burada belirir. <b>Kurgu satır göstermiyoruz.</b></span></div>`;
+  const son = r[0], bugun = son.gun === "Bugün";
+  const gunOnce = Math.floor((Date.now() - son.an) / 864e5), sonEt = son.gun === "Dün" ? "dün" : (() => { const g = istGun(son.an).split("-"); return g[2] + " " + AY_TR[+g[1] - 1] + " " + g[0]; })();
+  const gruplar = []; for (const x of r) { if (!gruplar.length || gruplar[gruplar.length - 1].gun !== x.gun) gruplar.push({gun: x.gun, satir: []}); gruplar[gruplar.length - 1].satir.push(x); }
+  return h`<div className="bas-cz dolu">
+    ${bugun ? h`<div className="cz-durum canli"><b>Bugün çalışıyor.</b></div>` : h`<div className="cz-durum"><b>Bugün hareket yok.</b> Son hareket: ${sonEt} <span className="cz-gecen">· ${gunOnce} gün önce</span></div>`}
+    ${gruplar.map(g => h`<${React.Fragment} key=${g.gun}><div className="cz-gun">${g.gun}</div><ul className="cz-liste">${g.satir.map(x => h`<li key=${x.an + x.tur} className=${"cz-li " + x.tur}><span className="cz-saat">${x.saat}</span><span className="cz-im" aria-hidden="true">${CZ_IM[x.tur] || "·"}</span><span className="cz-mt"><b>${x.baslik}${x.adet > 1 ? h` <span className="cz-adet">${x.adet}</span>` : ""}</b>${x.ayrinti ? h`<span className="cz-ek">${String(x.ayrinti).slice(0, 60)}</span>` : ""}</span></li>`)}</ul><//>`)}
+  </div>`;
 }
 function LeadNot({m, kaydet}) {
   const ui = useUI(); const [v, setV] = useState(m.notlar || ""); const [et, setEt] = useState("Notu kaydet"), [mesgul, setM] = useState(false);

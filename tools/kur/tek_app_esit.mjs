@@ -157,6 +157,8 @@ async function baglam(w, taraf, o = {}) {
         const sse = (e, d) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`;
         return r.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream', 'access-control-allow-origin': '*', 'access-control-expose-headers': '*' }, body: sse('session_ready', { session_id: 's1' }) + sse('text_start', {}) + sse('text', { delta: (o.cevapMetin && !kayit.sseIlk++) ? o.cevapMetin : 'Örnek cevap.' }) + sse('done', {}) });  // E2X: iki tarafa aynı robot metni (P'de window.__olcumCevap)
       }
+      // tur 5 · doğrulayıcı B 7. tur: HIZ çizelgesi canlı kopyada fikstürden (supabase 0069/0070 zaman_cizelgesi + son_hareket'in kuralları; önceden her rpc [] dönüyordu → satırlı hâl kördü)
+      if (p === '/rest/v1/rpc/zaman_cizelgesi' || p === '/rest/v1/rpc/son_hareket') { const z = czFikstur(TABLO); return cv(p.endsWith('son_hareket') ? z.son : z.satir); }
       if (p === '/rest/v1/rpc/motor_kurallari') { if (o.kural === 'hata') return cv({ message: 'ölçüm: veritabanı yanıt vermedi', code: 'XX000' }, 500); return cv(o.kural === 'bos' ? [] : CANLI_KURAL || []); }
       if (p.startsWith('/rest/v1/rpc/')) return cv([]);
       if (p.startsWith('/rest/v1/')) return cv(nesne ? null : []);
@@ -181,6 +183,19 @@ async function baglam(w, taraf, o = {}) {
   return { c, p, kayit, hata };
 }
 
+// zaman_cizelgesi (0070) yerelde: leads (created_at) · batches (awaiting_approval/approved/sent/sending) · messages out sent/delivered · in · saat başına, İstanbul
+const czIst = (t, o) => new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/Istanbul', ...o });
+const czGun = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+const czFikstur = T => { const ham = new Map(), sb = t => Math.floor(new Date(t).getTime() / 36e5) * 36e5;
+  const ekle = (an, tur, baslik, ayr) => { const k = an + '|' + tur; const x = ham.get(k) || { an, tur, baslik, adet: 0, ayr: new Set() }; x.adet++; if (ayr) x.ayr.add(ayr); ham.set(k, x); };
+  for (const l of T.leads) ekle(sb(l.created_at), 'lead', 'Liste çıktı', l.district || l.segment);
+  for (const b of T.batches) if (['awaiting_approval', 'approved', 'sent', 'sending'].includes(b.status)) ekle(sb(b.created_at), 'taslak', 'Taslak onaya düştü', b.name || null);
+  for (const m of T.messages) { if (m.direction === 'out' && ['sent', 'delivered'].includes(m.status)) ekle(sb(m.created_at), 'gonderim', 'Mesaj gitti', null); if (m.direction === 'in') ekle(sb(m.created_at), 'cevap', 'Cevap geldi', null); }
+  const bugun = czGun(Date.now()), dun = czGun(Date.now() - 864e5);
+  const satir = [...ham.values()].sort((a, b) => b.an - a.an).slice(0, 60).map(x => { const g = czGun(x.an);
+    return { an: new Date(x.an).toISOString(), saat: czIst(x.an, { hour: '2-digit', minute: '2-digit', hour12: false }), gun_etiketi: g === bugun ? 'Bugün' : g === dun ? 'Dün' : czIst(x.an, { day: '2-digit', month: 'short' }), tur: x.tur, baslik: x.baslik, ayrinti: [...x.ayr].sort().join(' · ') || null, adet: x.adet }; });
+  const en = satir[0]; const son = [{ an: en ? en.an : null, gun_once: en ? Math.floor((Date.now() - new Date(en.an)) / 864e5) : null, etiket: !en ? 'hiç hareket yok' : czGun(en.an) === bugun ? 'bugün' : czGun(en.an) === dun ? 'dün' : czIst(en.an, { day: '2-digit', month: 'short', year: 'numeric' }) }];
+  return { satir, son }; };
 // ── imza: her iki tarafın ekranını aynı alanlara indirger ──
 const NORM = t => String(t ?? '').replace(/[\p{Extended_Pictographic}←-⇿①-⓿✀-➿⬀-⯿■-◿•✓✎⧉️›]/gu, '').replace(/\s+/g, ' ').trim();
 const IMZA_C = () => {
@@ -994,6 +1009,12 @@ const pMesgulYeni = async s => { await p5(1500)(s); await tikla(s.p, s.p.locator
 const cSecM = s => tikla(s.p, s.p.locator('#rc-stream [data-rc-sec="marketing"]'), 1200), pSecM = s => tikla(s.p, s.p.locator('.itilen:not(.cikiyor) [data-bas-sec="marketing"]'), 1200);
 EK.basMesgul = { canli: async p => { const x = await EK.bas.canli(p); const v = await p.evaluate(() => (document.getElementById('composerInput') || {}).value || ''); return { ipucu: x.ipucu, kutu: v ? 'dolu' : 'boş', kart: /ÇALIŞAN ROBOT/.test(x.kart) ? 'çalışan robot' : /ROBOT SEÇ/.test(x.kart) ? 'robot seç' : '(yok)' }; },
   p: async p => { const x = await EK.bas.p(p); const v = await p.evaluate(() => { const u = [...document.querySelectorAll('.itilen:not(.cikiyor)')].filter(y => y.querySelector('.mesajlar')).pop(); const ta = u && u.querySelector('.yazim textarea'); return ta ? ta.value : ''; }); return { ipucu: x.ipucu, kutu: v ? 'dolu' : 'boş', kart: /ÇALIŞAN ROBOT/.test(x.kart) ? 'çalışan robot' : /ROBOT SEÇ/.test(x.kart) ? 'robot seç' : '(yok)' }; } };
+// tur 5 · B 7. tur: HIZ çizelgesi satırlı hâl (hâl Y: 2 müşteri + 1 paket) · iki tarafta Strategic Marketing seçili ÇALIŞAN ROBOT kartı
+const cHizAc = async s => { await acCanli(s); const gor = await s.p.evaluate(() => { const e = document.querySelector('#dz-side-new'); const r = e.getBoundingClientRect(); if (r.width < 1 || r.left < 0 || r.right > innerWidth) return false; const u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!u && (u === e || e.contains(u)); });
+  if (!gor) await tikla(s.p, s.p.locator('[aria-label="Menü"]:visible'), 700); await tikla(s.p, s.p.locator('#dz-side-new'), 1800); await tikla(s.p, s.p.locator('#rc-stream [data-rc-sec="marketing"]'), 2200); };
+const pHizAc = async s => { await pKarsilaY(s); await tikla(s.p, s.p.locator('[aria-label="Yeni iş"]:visible'), 1800);
+  if (await s.p.locator('.itilen:not(.cikiyor) .bas-degis').count()) await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .bas-degis'), 900); await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) [data-bas-sec="marketing"]'), 1200); };
+A('E1B.hiz', 'E1', 'ÇALIŞAN ROBOT › HIZ çizelgesi kayıttan (hâl Y: 2 müşteri · 1 paket)', { ch: cHizAc, ph: pHizAc, ce: bos, pe: bos }, ['ek'], { ek: 'bas', hal: 'Y' });
 // tur 5 · B 6. tur: kart yalnız akış boşken (canlı :5240-5244 "mesajVar" kaldırır). Mesajı olan sohbette kart yok: canlı girişli açılış · P #a-konusma (Sabah özeti)
 A('E1B.dolu', 'E1', 'mesajı olan sohbette başlangıç kartı yok', { ch: acCanli, ph: pCevap, ce: bos, pe: bos }, ['ek'], { ek: 'basKart' });
 EK.basKart = { canli: async p => ({ kart: (await EK.bas.canli(p)).kart === '(yok)' ? '(yok)' : 'var' }), p: async p => ({ kart: (await EK.bas.p(p)).kart === '(yok)' ? '(yok)' : 'var' }) };
@@ -1054,7 +1075,7 @@ GEREKCE['E4.kalici.sor:ekran'] = GEREKCE['E4.sor.email:ekran'];
 const G_BAS_IPUCU = (w, c, p) => { try { const C = JSON.parse(c), P = JSON.parse(p); if (C.kutu !== 'dolu' || P.kutu !== 'dolu' || KAYNAK_ETIKET(C.kart) !== KAYNAK_ETIKET(P.kart)) return null;
   const ipFark = C.ipucu !== P.ipucu, etiket = C.kart !== P.kart;
   return [etiket && KURAL_AYNI, ipFark && 'İpucu farkı görünmez: canlıda tek yazma kutusu ilk arama komutuyla dolu (rcIlkAramayiKur), ipucu yalnız kutu boşken görünür ve dönüş kutu doluyken durur (:15169); P\'de sohbetin kutusu ayrı ve boş açılır (komut ana ekran kutusunda), ipucusu döner. Kutudaki komut iki tarafta yerinde (kutu: dolu).'].filter(Boolean).join(' · ') || null; } catch (e) { return null; } };
-for (const id of ['E1B.kart', 'E1B.sec', 'E1B.sec.automation', 'E1B.sec.business', 'E1B.degis', 'E1B.kural', 'E1B.kural.gizle']) GEREKCE[id + ':ek'] = G_BAS_IPUCU;
+for (const id of ['E1B.kart', 'E1B.sec', 'E1B.sec.automation', 'E1B.sec.business', 'E1B.degis', 'E1B.kural', 'E1B.kural.gizle', 'E1B.hiz']) GEREKCE[id + ':ek'] = G_BAS_IPUCU;
 // tur 5 · A 5. tur: canlı kusuru (veri kaybı), kopyalanmadı: istem kutunun üstüne yazılır, gönderilince/kuyruğa girince kutu boşalır; aynı kalıp recla-reply :7303 · recla-first :7362 ·
 //   ↩ Yanıtla :8510 · tavsiye aktar :7213 · robot kartı adımı :5545 · başlangıç kartı adımı :5380 · başlangıç adımları :12455/:12463. Gerekçe yalnız bu desende: canlı kutu boş, P'de yarım yazı aynen.
 GEREKCE['E5.taslak.mesgul:ek'] = GEREKCE['E5.taslak.bos:ek'] = (w, c, p) => c === '{"kutu":""}' && p === '{"kutu":"taslak notum"}' ? 'Canlı kusuru (veri kaybı), kopyalanmadı: "Recla\'ya sor" ve benzerleri istemi yazma kutusunun ÜSTÜNE yazıp gönderir (:7287-7292; kuyrukta :16472, gönderimde :16548 kutu boşalır), kullanıcının yarım yazısı silinir. Aynı kalıp: recla-reply :7303 · recla-first :7362 · ↩ Yanıtla :8510 · tavsiye aktar :7213 · robot kartı adımı :5545 · başlangıç kartı adımı :5380 · başlangıç adımları :12455/:12463. P\'de istem ayrı yoldan gider, yarım yazı ana ekran kutusunda kalır.' : null;
@@ -1209,7 +1230,7 @@ const canliVeri = (v, degis = {}) => { const simdi = Date.now(), iso = t => new 
     score_reasoning: null, system_id: null, created_at: iso(m.olusma), updated_at: iso(m.guncel || m.olusma), ...(degis[i] || {}) }));  // tur 5: updated_at P'nin kaydından (@ seçici sırası)
   const msgs = v.onay.map(o => { const l = v.musteri.find(m => o.musteri ? o.musteri === m.id : o.kime === m.ad);
     return { id: o.id, owner_id: OWNER_ID, lead_id: l ? l.id : null, system_id: null, batch_id: o.paket || 'p0', direction: 'out', status: 'drafted', content: o.metin, channel_id: null, channels: null, created_at: iso(o.olusma), sent_at: null }; });
-  const batches = [...new Set(v.onay.map(o => o.paket || 'p0'))].map(id => ({ id, owner_id: OWNER_ID, system_id: null, status: 'awaiting_approval', created_at: iso(simdi) }));
+  const batches = [...new Set(v.onay.map(o => o.paket || 'p0'))].map(id => ({ id, owner_id: OWNER_ID, system_id: null, status: 'awaiting_approval', created_at: iso(Math.min(...v.onay.filter(o => (o.paket || 'p0') === id).map(o => o.olusma || simdi))) }));  // tur 5: paketin anı ilk taslağınınki (P çizelgesiyle aynı)
   return { leads, msgs, batches }; };
 const pvY = await pVeri(pMusteri), pvA = await pVeri(pAraEkle);
 HAL = { Y: canliVeri(pvY), A: canliVeri(pvA), Ycevap: canliVeri(pvY, { 0: { status: 'replied' } }), Aulas: canliVeri(pvA, { 0: { status: 'reached' } }) };
@@ -1489,7 +1510,7 @@ const G5 = {
 const G_ONB = 'Yalnız hedef kitlesi boş kullanıcıda basılır (owner.icp boş: "Selam, ben Recla" ve "İlk sistemi kur" kartlarının örnek cümle düğmeleri, "Son taslak" çipi; karşılama cümlesi o dalda basılmaz, return :12311). O hâlde canlı ana ekranı açmaz, "Üç satır, sonra arıyorum" kayıt formunu gösterir (E1O.kapi, ölçüldü). Korunan karşılama ekranının parçası değil; P\'de iş kurma B ve C akışları (S14).';
 const G_GIRIS = 'Giriş yapılmamış ekran: başlangıç kartı bu içerikle yalnız oturum yokken basılır (rcBaslangicKarti :5261-5275). Korunan dört ekran girişli ekranlar; P\'nin giriş ekranı ayrı bir ekran (#a-giris), bu maddenin dışında.';
 const G_BAS = 'Ölü kod: "örnek iş kartları" (data-rc-bas, RC_BASLANGICLAR) rcBaslangicKarti içinde return :5381\'den sonra (eslint no-unreachable :5383); hiçbir hâlde basılmaz. (Tur 5 doğrulayıcı B: önceki metin "girişli kullanıcıda kart ekranda kalmaz" diyordu, yanlıştı: "+ Yeni sohbet" sonrası akış boşken ROBOT SEÇ / ÇALIŞAN ROBOT kartı çıkar; o düğmeler artık E1B.* adımlarına bağlı.)';
-const G_CZ = 'HIZ çizelgesi (rcCizelgeGoster :5701-5760): yalnız metin ve liste, etkileşimli öğe yok; P\'de kayıt olmadığından canlının boş hâli ("Henüz hiç hareket yok…", E1B.kart metninde aynı).';
+const G_CZ = 'HIZ çizelgesi (rcCizelgeGoster :5701-5760): yalnız metin ve liste, etkileşimli öğe yok. P\'de kendi kaydından (müşteriler, Onay paketleri) canlının zaman_cizelgesi kurallarıyla basılır (tur 5 doğrulayıcı B 7. tur: önceki "P\'de kayıt yok" metni yanlıştı); satırlı hâl E1B.hiz ile ölçülür.';
 const G_UYUM = 'Uyum şeridi "Eksikleri doldur" (rcUyumSeridiGoster :5774-5832): yalnız sunucunun uyum_durumu() cevabı gönderim kapısını KAPALI derse basılır (fonksiyon yoksa ya da kapı açıksa çıkmaz :5779-5786). P\'de sunucu yok, gönderim yok (test modu): şerit doğmaz.';
 const G_OLU_TAKIM = 'Ölü kod: elle takım kurucunun dinleyicileri var (:12975-13040) ama karşılama şablonunda (:12808-12826) data-team-builder ve data-team-manual öğesi yok (canlı kaynağında bu iki ad yalnız querySelector satırlarında geçiyor; sayıldı). Blok hiçbir veriyle çalışmaz, düğme basılmaz.';
 const tumAdim = on => ADIMLAR.filter(a => a.id.startsWith(on)).map(a => a.id).join(',');
