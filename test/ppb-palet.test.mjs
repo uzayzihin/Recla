@@ -57,6 +57,17 @@ test('anahtar · ?palet=taban ve eski ?palet= (boş) → palet yok (PB v2 site a
   }
 });
 
+// S11-1 (1 Eki): şeridin #FF0033 anahtarı rc-proto'ya "onceki" yazıp ?palet=p4 ile yeniden yükler; baş betiği kaydı birleştirerek yazmalı,
+// yoksa 2. dokunuş önceki palete değil PPB'ye düşer (P0→P4→PPB · P2→P4→PPB · P3→P4→PPB, dogrula:renk-palet:3[1]).
+test('anahtar · ?palet= yüklemesi rc-proto\'daki bilinmeyen alanları korur (onceki) · site, /app', () => {
+  for (const [dosya, yol, once] of [['index.html', '/', 'p0'], ['app/index.html', '/app', 'p2'], ['robots.html', '/robots', 'p3'], ['index.html', '/', 'ppb']]) {
+    const r = kos(anahtar(dosya), { yol, arama: '?palet=p4&tema=', kayit: JSON.stringify({ v: 2, palet: 'p4', tema: '', baslik: 'claude', onceki: once }) });
+    const k = JSON.parse(r.depo);
+    assert.equal(k.onceki, once, `${dosya}: onceki silindi (${r.depo})`);
+    assert.equal(k.palet, 'p4'); assert.equal(k.v, 2);
+  }
+});
+
 test('anahtar · sürümsüz eski kayıt (ör. {palet:"p4"}) okunmaz → PPB; v2 kayıt okunur', () => {
   assert.equal(kos(anahtar('index.html'), { kayit: '{"palet":"p4","tema":""}' }).oz['data-pp'], 'ppb');
   const r = kos(anahtar('index.html'), { kayit: '{"v":2,"palet":"p4","tema":"koyu"}' });
