@@ -55,7 +55,9 @@ CSS = ('<style id="rc-canli-css">'
 
 BLOK = BAS + '<meta name="rc-surum" content="' + SURUM + '">' + JS + SON
 CBLOK = CBAS + CSS + CSON
-BASLIK = ('<title>Recla · tek prototip</title>', '<title>Recla · satış robotu</title>')
+# sekme başlığı: /app ve /app'in Recla Beyni bandından açılan /beyin (ikisi de / ve /app'ten tıklanır)
+BASLIK = [('<title>Recla · tek prototip</title>', '<title>Recla · satış robotu</title>'),
+          ('<title>Recla Beyni · prototip</title>', '<title>Recla Beyni</title>')]
 
 # /app içi (yalnız app/index.html): kabuk satırları ve görünür 'Prototip' sözcüğü.
 #  · Daha › 'Prototip: akış ve renk' (sürüm seçiciyi açar = kabuk), 'Tasarım kararları' (prototip karar belgesi: kaynak kod satırları)
@@ -116,7 +118,9 @@ def bas(s):
     s = s.replace('<!--rc-proto-->', BLOK + '<!--rc-proto-->', 1)
     i = s.find('</head>')
     s = s[:i] + CBLOK + s[i:]
-    return s.replace(*BASLIK)
+    for a, b in BASLIK:
+        s = s.replace(a, b)
+    return s
 
 
 def sayfalar():
