@@ -98,9 +98,10 @@ let HAL = {}, P_SISTEM = [];  // canlı kopyanın kaydı, P'nin kaydından (aşa
 // PostgREST süzgeci (canlı kopyanın Supabase istekleri yerelde): eq · neq · in · gte · lte · gt · lt · is (+ not.) · order · limit; "or" (sistem kapsamı) geçer
 const suz = (rows, u, yalnizSuz) => { let x = rows; const sp = u.searchParams;
   for (const [k, v] of sp) { if (['select', 'order', 'limit', 'offset', 'or', 'columns', 'on_conflict'].includes(k)) continue;
-    const m = String(v).match(/^(not\.)?(eq|neq|in|gte|lte|gt|lt|is)\.(.*)$/s); if (!m) continue; const [, not, op, deg] = m;
+    const m = String(v).match(/^(not\.)?(eq|neq|in|gte|lte|gt|lt|is|ilike|like)\.(.*)$/s); if (!m) continue; const [, not, op, deg] = m;
     const f = r => { const a = r[k]; switch (op) { case 'eq': return String(a) === deg; case 'neq': return String(a) !== deg; case 'is': return deg === 'null' ? a == null : String(a) === deg;
       case 'in': return deg.replace(/^\(|\)$/g, '').split(',').map(z => z.replace(/^"|"$/g, '')).includes(String(a));
+      case 'ilike': case 'like': { const rx = new RegExp('^' + deg.split('%').map(z => z.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', op === 'ilike' ? 'iu' : 'u'); return a != null && rx.test(String(a)); }  // tur 5: @ müşteri seçici
       default: if (a == null) return false; return op === 'gte' ? String(a) >= deg : op === 'lte' ? String(a) <= deg : op === 'gt' ? String(a) > deg : String(a) < deg; } };
     x = x.filter(r => not ? !f(r) : f(r)); }
   if (yalnizSuz) return x;
@@ -118,6 +119,7 @@ async function baglam(w, taraf, o = {}) {
     const owner = { id: OWNER_ID, auth_user_id: USER.id, business_name: 'CryptoHighway', city: 'İstanbul', sector: 'oyun', icp: o.icp ?? 'Kripto oyuncuları', plan: 'trial', channels: [{ type: 'email', status: 'connected', active: true }], package_summary: 'Oyun', sales_profile: null, meta: { sandbox_mode: true, ...(typeof o.meta === 'function' ? o.meta() : o.meta || {}) } };
     // sales_profile boş: P'nin iş kaydında satış bilgisi yok (tur 2); form iki tarafta aynı kancayla doldurulur. meta: P kaydında olmayan veri yalnız adı geçen adımlarda (OX)
     // meta.sandbox_mode: P'de test modu varsayılan açık (Ayarlar › Test modu) → canlı kopya da test modunda (bant + "Test" çipi aynı veriden)
+    if (o.sse) await c.addInitScript(SSE_KANCA, { olaylar: SENARYO[o.sse]() });  // tur 5: zamanlı SSE (thinking_start · tool_use_start · tool_result · metin parçaları)
     await c.addInitScript(x => { localStorage.setItem('recla.pwa_install_dismissed', '1'); localStorage.setItem('recla.install_dismissed', '1'); localStorage.setItem('sb-ksbxeauuxzcwsccfjgpc-auth-token', JSON.stringify(x)); },
       { access_token: jwt, token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, refresh_token: 'sahte', user: USER });
     await c.route(u => { const h = new URL(u).host; return !/^127\.0\.0\.1/.test(h) && !/esm\.sh$|fonts\.(googleapis|gstatic)\.com$|ksbxeauuxzcwsccfjgpc\.supabase\.co$/.test(h); },
@@ -745,12 +747,157 @@ A('E4.kupa', 'E4', '→ Ben mesaj attım + kazanıldı → öteki giden mesajda 
 yalnizP('E4.kaydir', 'E4', 'P · müşteri detayını soldan kaydır (kenardan geri)', pMusteri, s => surukle(s.p, '.itilen:not(.cikiyor)', 220, 0, 8), ['ekran']);
 yalnizP('E4.kaydir.asagi', 'E4', 'P · müşteri detayını aşağı çek (kaydırma alanının dokunma dinleyicisi)', pMusteri, s => surukle(s.p, '.itilen:not(.cikiyor) .kaydir', 0, 160), ['ekran']);
 
+// ── S14-2 tur 5 (prototip robotu · 1 Eki · fiş 20261001-1745) · E5 robot ÇALIŞIRKEN (tur 4 doğrulayıcı A + B) ──
+// Canlı kopyada sohbet artık zamanlı SSE ile koşar (SSE_KANCA: sayfanın fetch'i yalnız claude-proxy/chat|onboard için ReadableStream döndürür; olaylar
+//   SENARYO'dan, süreler KAT ile uzar; signal.abort → AbortError, canlının İptal yolu :16754). P aynı süreleri window.__olcumKat ile uzatır (ESIT7 olcKat).
+//   Olay sırası P'nin "Aday bul" akışıyla aynı: düşünme (700 ms) → metin (10 parça × 30 ms) → araç recla_search_leads (1300 ms) → araç sonucu → bitti.
+// Ölçülen (EK.calisir): ilerleme paneli (evre · süre biçimi · İptal · araç satırları · alt sayaç) · kuyruk · bitiş notu · / ve @ seçici · yazma kutusu
+//   (değer · ipucu · gönder düğmesi) · ↓ Yeni mesaj · akışın altında mı · son robot balonu. Evre adı canlıda 4 sn'de bir değişir → listede olan "⟨evre⟩".
+const KAT = 6;
+const SSE_KANCA = ({ olaylar }) => { const asil = window.fetch; let n = 0;
+  window.fetch = function (u, o = {}) { const url = String((u && u.url) || u);
+    if (!/\/functions\/v1\/claude-proxy\/(chat|onboard)$/.test(url)) return asil.apply(this, arguments);
+    const liste = olaylar[Math.min(n++, olaylar.length - 1)], enc = new TextEncoder(), zaman = []; let bitti = false;
+    const st = new ReadableStream({ start(c) { const kes = () => { if (bitti) return; bitti = true; zaman.forEach(clearTimeout); try { c.error(new DOMException('The user aborted a request.', 'AbortError')); } catch (e) {} };
+      if (o.signal) { if (o.signal.aborted) { kes(); return; } o.signal.addEventListener('abort', kes); }
+      let t = 0; for (const [ms, e, d] of liste) { t += ms; zaman.push(setTimeout(() => { if (!bitti) c.enqueue(enc.encode(`event: ${e}\ndata: ${JSON.stringify(d)}\n\n`)); }, t)); }
+      zaman.push(setTimeout(() => { if (!bitti) { bitti = true; c.close(); } }, t + 20)); } });
+    return Promise.resolve(new Response(st, { status: 200, headers: { 'content-type': 'text/event-stream', 'x-recla-session-id': 's1' } })); }; };
+const P_ARA_METIN = 'Haritada ve yorumlarda arıyorum. Adres, çalışma saati ve yorumlardaki dertleri topluyorum.';  // P cevapla "bul" dalının metni (kur_tek_app TABAN)
+const parcala = (m, n = 10) => { const a = Math.max(4, Math.ceil(m.length / n)), out = []; for (let i = 0; i < m.length; i += a) out.push(m.slice(i, i + a)); return out; };
+const UZUN = Array.from({ length: 28 }, (_, i) => `${i + 1}. satır: aynı uzun cevap iki tarafta parça parça akar.`).join('\n');
+const SENARYO = {
+  // "Aday bul": düşünme → metin → araç → sonuç → bitti (P: dusun 700 → metin → dusun 1300 ariyor recla_search_leads → kart)
+  arac: () => [1, 2].map(() => [[0, 'session_ready', { session_id: 's1' }], [200, 'thinking_start', {}], [700 * KAT - 200, 'text_start', {}],
+    ...parcala(P_ARA_METIN).map((x, i) => [i ? 30 * KAT : 0, 'text', { delta: x }]), [30 * KAT, 'tool_use_start', { id: 'tu1', name: 'recla_search_leads' }],
+    [1300 * KAT, 'tool_result', { id: 'tu1', name: 'recla_search_leads', is_error: false, content: '3 lead kaydedildi' }], [50, 'done', {}]]),
+  // uzun cevap (↓ Yeni mesaj): düşünme 900 ms → 28 satır 10 parçada, parça arası 600 ms (P: __olcumCevap + __olcumAkis 20)
+  uzun: () => [[[0, 'session_ready', { session_id: 's1' }], [200, 'thinking_start', {}], [700, 'text_start', {}], ...parcala(UZUN).map((x, i) => [i ? 600 : 0, 'text', { delta: x }]), [50, 'done', {}]]],
+  // kısa cevap (geçmiş): P genel dalı ("Anladım, bunu bir iş olarak aldım…")
+  kisa: () => [[[0, 'session_ready', { session_id: 's1' }], [200, 'thinking_start', {}], [700, 'text_start', {}], [0, 'text', { delta: 'Anladım, bunu bir iş olarak aldım. İlk adımı taslak olarak Onay\'a koyacağım; sen bakmadan hiçbir şey gitmez.' }], [50, 'done', {}]]],
+};
+const EVRE = ['Aiming leads', 'Hedef belirleniyor', 'Sektör inceleniyor', 'Pazar tartılıyor', 'Kanal stratejisi kuruluyor', 'Mesaj tonu seçiliyor', 'Fiyat aralığı hesaplanıyor', 'Plan örgütleniyor',
+  'Bilgi toplanıyor', 'Discovery turu', 'Maliyet/marj soruluyor', 'Hedef segment netleştiriliyor', 'Rekabet ölçülüyor', 'Avantaj analiz ediliyor'];  // canlı RC_PHASES_PLAN + DISCOVERY (KAYNAK'ta sınanır)
+const e5norm = o => { if (!o || typeof o !== 'object') return o; const x = { ...o };
+  if (x.panel && typeof x.panel === 'object') { const q = x.panel; x.panel = [EVRE.includes(String(q.evre).replace(/…$/, '')) ? '⟨evre⟩…' : q.evre,
+    String(q.sure).replace(/\d+m \d+s|\d+(\.\d+)?s/, 'Ns').replace(/\d+ token/, 'N token'), 'İptal ' + q.iptal, 'görev: ' + (q.gorev.join(' ; ') || '-'), q.alt ? 'alt: ' + q.alt : ''].filter(Boolean).join(' | '); }
+  if (typeof x.yazi === 'string') x.yazi = x.yazi.replace(/\(id [^)\s]+\)/g, '(id ⟨kimlik⟩)');
+  return x; };
+const BOS_IPUCU = 'Recla çalışıyor… mesaj yaz, sıraya girer';
+// "altta" (akışın altında mı) yalnız ↓ Yeni mesaj adımlarında (EK.asagi): öteki adımlarda akışın boyu iki tarafın kendi içeriğine bağlı (P sohbeti başka kabukta)
+EK.calisir = {
+  canli: async p => e5norm(await p.evaluate(BI => { const t = x => (x || '').replace(/\s+/g, ' ').trim();
+    const pn = [...document.querySelectorAll('#rc-stream .rc-progress')].filter(x => !x.classList.contains('is-collapsing')).pop();
+    const mq = document.getElementById('rc-mq'), notlar = [...document.querySelectorAll('#rc-stream .rc-bub')].filter(x => x.querySelector('#rc-queue-send-next'));
+    const pal = ['rc-slash', 'rc-mention'].map(i => document.getElementById(i)).find(x => x && !x.hidden);
+    const ta = document.getElementById('composerInput'), sb = document.getElementById('composerSend'), jb = document.getElementById('rc-jump'), st = document.getElementById('rc-stream');
+    const robot = [...document.querySelectorAll('#rc-stream .rc-bub[data-role="assistant"]')].filter(x => !x.querySelector('#rc-queue-send-next')).map(x => t((x.querySelector('.rc-bub__content') || x).innerText)).filter(Boolean);  // çizilmiş metin (P'deki gibi)
+    return { panel: pn ? { evre: t(pn.querySelector('.rc-progress__phase').textContent), sure: t(pn.querySelector('.rc-progress__meta').textContent),
+        iptal: (b => b ? (b.disabled ? 'kapalı' : 'açık') : 'yok')(pn.querySelector('[data-rc-cancel]')),
+        gorev: [...pn.querySelectorAll('.rc-progress__task')].map(r => t(r.innerText) + ' · ' + (r.classList.contains('is-err') ? 'hata' : r.classList.contains('is-done') ? 'tamam' : 'canlı')),
+        alt: (f => f && !f.hidden ? t(f.textContent) : '')(pn.querySelector('.rc-progress__footer')) } : '(yok)',
+      kuyruk: mq && !mq.hidden && mq.innerHTML.trim() ? t(mq.innerText) : '(yok)', not: notlar.length ? notlar.map(x => t(x.innerText)).join(' | ') : '(yok)',
+      palet: pal ? [...pal.children].map(x => t(x.innerText) + (x.classList.contains('is-sel') ? ' [seçili]' : '')) : '(yok)',
+      yazi: ta ? ta.value : '', ipucu: ta && ta.placeholder === BI ? BI : '(boşta)', gonder: sb ? (sb.disabled ? 'kapalı' : 'açık') : 'yok',
+      asagi: jb && !jb.hidden ? 'görünür' : 'gizli', altta: st && st.scrollHeight > st.clientHeight + 1 ? (st.scrollHeight - st.scrollTop - st.clientHeight < 80 ? 'evet' : 'hayır') : 'kaydırma yok',
+      son: robot.length ? robot[robot.length - 1].slice(0, 120) : '(yok)' }; }, BOS_IPUCU)),
+  p: async p => e5norm(await p.evaluate(BI => { const t = x => (x || '').replace(/\s+/g, ' ').trim();
+    const vis = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && !e.hidden && getComputedStyle(e).visibility !== 'hidden'; };
+    const ust = [...document.querySelectorAll('.itilen:not(.cikiyor)')].filter(x => x.querySelector('.mesajlar')).pop();
+    const pn = [...document.querySelectorAll('.is-panel')].filter(x => !x.classList.contains('kapaniyor')).pop();
+    const mq = [...document.querySelectorAll('.kuyruk')].find(vis), notlar = ust ? [...ust.querySelectorAll('.kuyruk-not')] : [];
+    const pal = [...document.querySelectorAll('.yk-palet')].find(vis);
+    const ta = ust ? ust.querySelector('.yazim textarea') : document.querySelector('.ana-yazim textarea'), sb = ust ? ust.querySelector('.yazim .gonder') : document.querySelector('.ana-yazim .gonder2');
+    const jb = ust && ust.querySelector('.yeni-mesaj'), st = ust && ust.querySelector('.kaydir');
+    const robot = ust ? [...ust.querySelectorAll('.mesajlar .m.r .balon.md')].map(x => t(x.innerText)).filter(Boolean) : [];
+    return { panel: pn ? { evre: t(pn.querySelector('.is-evre').textContent), sure: t(pn.querySelector('.is-sure').textContent),
+        iptal: (b => b ? (b.disabled ? 'kapalı' : 'açık') : 'yok')(pn.querySelector('.is-iptal')),
+        gorev: [...pn.querySelectorAll('.is-gorev')].map(r => t(r.innerText) + ' · ' + (r.classList.contains('hata') ? 'hata' : r.classList.contains('tamam') ? 'tamam' : 'canlı')),
+        alt: (f => f ? t(f.textContent) : '')(pn.querySelector('.is-alt')) } : '(yok)',
+      kuyruk: mq ? t(mq.innerText) : '(yok)', not: notlar.length ? notlar.map(x => t(x.innerText)).join(' | ') : '(yok)',
+      palet: pal ? [...pal.children].map(x => t(x.innerText) + (x.classList.contains('secili') ? ' [seçili]' : '')) : '(yok)',
+      yazi: ta ? ta.value : '', ipucu: ta && ta.placeholder === BI ? BI : '(boşta)', gonder: sb ? (sb.disabled ? 'kapalı' : 'açık') : 'yok',
+      asagi: jb && !jb.hidden ? 'görünür' : 'gizli', altta: st && st.scrollHeight > st.clientHeight + 1 ? (st.scrollHeight - st.scrollTop - st.clientHeight < 80 ? 'evet' : 'hayır') : 'kaydırma yok',
+      son: robot.length ? robot[robot.length - 1].slice(0, 120) : '(yok)' }; }, BOS_IPUCU)) };
+const e5sec = (ek, alanlar) => ({ canli: async p => { const x = await ek.canli(p); return Object.fromEntries(alanlar.map(a => [a, x[a]])); }, p: async p => { const x = await ek.p(p); return Object.fromEntries(alanlar.map(a => [a, x[a]])); } });
+EK.asagi = e5sec(EK.calisir, ['asagi', 'altta', 'son']);
+EK.palet = e5sec(EK.calisir, ['palet', 'yazi']);  // / · @ · geçmiş: seçici ve kutunun değeri (sohbetin geri kalanı hazırlığa bağlı)
+EK.calisir = e5sec(EK.calisir, ['panel', 'kuyruk', 'not', 'palet', 'yazi', 'ipucu', 'gonder', 'asagi', 'son']);
+// hazırlık: iki tarafta ana ekrandan "Aday bul" gider (canlıda tek yazma kutusu; P'de ana ekran kutusu yeni sohbet açar, sohbetin kutusu sonra)
+const cKutu = '#composerInput', pKutu = '.itilen:not(.cikiyor) .yazim textarea';
+const cGonder = async (s, m) => { await s.p.fill(cKutu, m); await s.p.press(cKutu, 'Enter'); };
+const pGonder = async (s, m) => { await s.p.fill(pKutu, m); await s.p.press(pKutu, 'Enter'); };
+const c5 = (ms, sonra) => async s => { await acCanli(s); await cGonder(s, 'Aday bul'); await s.p.waitForTimeout(ms); if (sonra) await sonra(s, 'c'); };
+const p5 = (ms, sonra) => async s => { await acP(s, 'a'); await s.p.evaluate(k => { window.__olcumKat = k; }, KAT); await s.p.fill('.ana-yazim textarea', 'Aday bul'); await s.p.press('.ana-yazim textarea', 'Enter');
+  await s.p.waitForTimeout(ms); if (sonra) await sonra(s, 'p'); };
+const kuyruga = metin => async (s, t) => { await (t === 'c' ? cGonder : pGonder)(s, metin); await s.p.waitForTimeout(400); };
+const ikisi = (...f) => async (s, t) => { for (const x of f) await x(s, t); };
+const bekleMs = ms => async s => { await s.p.waitForTimeout(ms); };
+const tik5 = (c, pp, ms = 1500) => ({ ce: s => tikla(s.p, s.p.locator(c), ms), pe: s => tikla(s.p, s.p.locator(pp), ms) });
+const E5O = { sse: 'arac' }, E5F = ['ekran', 'giden', 'cevap', 'ek'];
+const UZUN_MSG = 'Bu mesaj altmış karakterden uzun olsun diye biraz daha uzatılmış bir kuyruk mesajıdır';
+A('E5.panel', 'E5', 'çalışırken · düşünme: ilerleme paneli (evre · süre · İptal), yazma kutusu ipucu, gönder kapalı', { ch: c5(1500), ce: bos, ph: p5(1500), pe: bos }, ['ekran', 'ek'], { ek: 'calisir', ...E5O });
+A('E5.arac', 'E5', 'çalışırken · araç: panelde araç satırı (Lead aranıyor), evre araç adı, token sayacı', { ch: c5(9000), ce: bos, ph: p5(9000), pe: bos }, ['ekran', 'ek'], { ek: 'calisir', ...E5O });
+A('E5.bitti', 'E5', 'iş bitti: panel "Plan hazır" ile kapanır, yazma kutusu açılır', { ch: c5(17000), ce: bos, ph: p5(17000), pe: bos }, ['ekran', 'ek'], { ek: 'calisir', ...E5O });
+A('E5.iptal', 'E5', 'düşünürken İptal → "İptal edildi. İstenirse yeniden başlatılabilir."', { ch: c5(1500), ph: p5(1500), ...tik5('[data-rc-cancel]', '.is-iptal') }, E5F, { ek: 'calisir', ...E5O });
+A('E5.iptal.arac', 'E5', 'araç çalışırken İptal (yarım kalan metin akışta kalır)', { ch: c5(9000), ph: p5(9000), ...tik5('[data-rc-cancel]', '.is-iptal') }, E5F, { ek: 'calisir', ...E5O });
+A('E5.kuyruk', 'E5', 'meşgulken yazılan mesaj kuyruğa (balon yok, kutu boşalır)', { ch: c5(1500), ph: p5(1500), ce: s => kuyruga('İkinci mesaj')(s, 'c'), pe: s => kuyruga('İkinci mesaj')(s, 'p') }, E5F, { ek: 'calisir', ...E5O });
+A('E5.kuyruk.iki', 'E5', 'kuyrukta iki mesaj, 60 karakterden uzunu kırpılır', { ch: c5(1500, kuyruga('İkinci mesaj')), ph: p5(1500, kuyruga('İkinci mesaj')), ce: s => kuyruga(UZUN_MSG)(s, 'c'), pe: s => kuyruga(UZUN_MSG)(s, 'p') }, E5F, { ek: 'calisir', ...E5O });
+A('E5.kuyruk.sil', 'E5', 'kuyruk · × sil', { ch: c5(1500, kuyruga('İkinci mesaj')), ph: p5(1500, kuyruga('İkinci mesaj')), ...tik5('[data-qdel]', '.itilen:not(.cikiyor) .kuyruk-sil', 600) }, E5F, { ek: 'calisir', ...E5O });
+A('E5.kuyruk.duzenle', 'E5', 'kuyruk · mesaja dokun → yazma kutusuna alır', { ch: c5(1500, kuyruga('İkinci mesaj')), ph: p5(1500, kuyruga('İkinci mesaj')), ...tik5('[data-qedit]', '.itilen:not(.cikiyor) .kuyruk-duzenle', 600) }, E5F, { ek: 'calisir', ...E5O });
+A('E5.kuyruk.atla', 'E5', 'kuyruk · ↺ Şimdiki işi iptal et → iptal cümlesi + bekleyen kuyruk notu', { ch: c5(1500, kuyruga('İkinci mesaj')), ph: p5(1500, kuyruga('İkinci mesaj')), ...tik5('[data-mq-skip]', '.itilen:not(.cikiyor) .kuyruk-atla') }, E5F, { ek: 'calisir', ...E5O });
+A('E5.not', 'E5', 'iş biter, kuyruk doluysa not: "N mesajın kuyrukta bekliyor" (kendiliğinden gönderim yok)', { ch: c5(1500, kuyruga('İkinci mesaj')), ph: p5(1500, kuyruga('İkinci mesaj')), ce: bekleMs(16000), pe: bekleMs(16000) }, E5F, { ek: 'calisir', ...E5O });
+A('E5.not.gonder', 'E5', 'not · Sıradakini gönder → kuyruktaki mesaj gider, yeni iş başlar', { ch: c5(1500, ikisi(kuyruga('İkinci mesaj'), bekleMs(16000))), ph: p5(1500, ikisi(kuyruga('İkinci mesaj'), bekleMs(16000))), ...tik5('#rc-queue-send-next', '.kn-gonder') }, E5F, { ek: 'calisir', ...E5O });
+A('E5.not.sil', 'E5', 'not · Hepsini sil → kuyruk ve not kalkar', { ch: c5(1500, ikisi(kuyruga('İkinci mesaj'), bekleMs(16000))), ph: p5(1500, ikisi(kuyruga('İkinci mesaj'), bekleMs(16000))), ...tik5('#rc-queue-clear', '.kn-sil', 600) }, E5F, { ek: 'calisir', ...E5O });
+// ↓ Yeni mesaj: uzun cevap akarken kullanıcı yukarı kaydırır (ilk parçalar geldikten sonra; balon açılışında iki taraf da en alta iner)
+const yukari = async (s, t) => { await s.p.waitForFunction(t => { const st = t === 'c' ? document.getElementById('rc-stream') : [...document.querySelectorAll('.itilen:not(.cikiyor) .kaydir')].pop();
+    return st && st.scrollHeight > st.clientHeight + 200; }, t, { timeout: 20000 }); await s.p.waitForTimeout(300);
+  await s.p.evaluate(t => { const st = t === 'c' ? document.getElementById('rc-stream') : [...document.querySelectorAll('.itilen:not(.cikiyor) .kaydir')].pop(); st.scrollTop = 0; }, t); await s.p.waitForTimeout(150); };
+const cUzun = sonra => async s => { await acCanli(s); await cGonder(s, 'Merhaba'); await yukari(s, 'c'); if (sonra) await sonra(s); };
+const pUzun = sonra => async s => { await acP(s, 'a'); await s.p.evaluate(x => { window.__olcumCevap = x; window.__olcumAkis = 20; }, UZUN); await s.p.fill('.ana-yazim textarea', 'Merhaba'); await s.p.press('.ana-yazim textarea', 'Enter');
+  await yukari(s, 'p'); if (sonra) await sonra(s); };
+A('E5.asagi', 'E5', 'cevap akarken yukarıdaysan: akış inmez, "↓ Yeni mesaj" çıkar', { ch: cUzun(), ph: pUzun(), ce: bekleMs(6500), pe: bekleMs(6500) }, ['ekran', 'ek'], { ek: 'asagi', sse: 'uzun' });
+A('E5.asagi.tik', 'E5', '"↓ Yeni mesaj" → en alta iner, düğme kaybolur', { ch: cUzun(bekleMs(6500)), ph: pUzun(bekleMs(6500)), ...tik5('#rc-jump', '.yeni-mesaj', 600) }, ['ekran', 'ek'], { ek: 'asagi', sse: 'uzun' });
+A('E5.asagi.el', 'E5', 'kullanıcı kendisi alta kaydırınca düğme kaybolur', { ch: cUzun(bekleMs(6500)), ph: pUzun(bekleMs(6500)),
+  ce: async s => { await s.p.evaluate(() => { const st = document.getElementById('rc-stream'); st.scrollTop = st.scrollHeight; }); await s.p.waitForTimeout(500); },
+  pe: async s => { await s.p.evaluate(() => { const st = [...document.querySelectorAll('.itilen:not(.cikiyor) .kaydir')].pop(); st.scrollTop = st.scrollHeight; }); await s.p.waitForTimeout(500); } }, ['ekran', 'ek'], { ek: 'asagi', sse: 'uzun' });
+// / komutları ve @ müşteri seçici: ana ekranın yazma kutusu (canlıda tek kutu); P'de dokunulmamış ilk arama komutu önce silinir (canlıda kutu boş açılır)
+const yazC = keys => async s => { await s.p.fill(cKutu, ''); await s.p.focus(cKutu); for (const k of keys) { if (k.startsWith('⌨')) await s.p.keyboard.press(k.slice(1)); else await s.p.keyboard.type(k); await s.p.waitForTimeout(120); } await s.p.waitForTimeout(500); };
+const yazP = (keys, kutu = '.ana-yazim textarea') => async s => { await s.p.fill(kutu, ''); await s.p.focus(kutu); for (const k of keys) { if (k.startsWith('⌨')) await s.p.keyboard.press(k.slice(1)); else await s.p.keyboard.type(k); await s.p.waitForTimeout(120); } await s.p.waitForTimeout(500); };
+const SL = [['E5.slash', '"/" → 8 komut', ['/']], ['E5.slash.suz', '"/fo" → süzülür', ['/fo']], ['E5.slash.yok', '"/zz" → liste kapanır', ['/zz']], ['E5.slash.bosluk', '"/lead " (boşluk) → liste kapanır', ['/lead ']],
+  ['E5.slash.enter', '"/le" + Enter → komut metni kutuya', ['/le', '⌨Enter']], ['E5.slash.ok', '"/" ↓ ↓ Enter → üçüncü komut', ['/', '⌨ArrowDown', '⌨ArrowDown', '⌨Enter']],
+  ['E5.slash.yukari', '"/" ↑ → sonuncu seçili', ['/', '⌨ArrowUp']], ['E5.slash.esc', '"/" Esc → liste kapanır, "/" kalır', ['/', '⌨Escape']]];
+for (const [id, ad, keys] of SL) A(id, 'E5', '/ komutları · ' + ad, { ch: acCanli, ph: s => acP(s, 'a'), ce: yazC(keys), pe: yazP(keys) }, ['ekran', 'ek'], { ek: 'palet' });
+A('E5.slash.tik', 'E5', '/ komutları · "/" sonra "/hot" satırına dokun → komut metni', { ch: acCanli, ph: s => acP(s, 'a'), ce: async s => { await yazC(['/'])(s); await s.p.locator('[data-slash-i]', { hasText: '/hot' }).dispatchEvent('mousedown'); await s.p.waitForTimeout(400); },
+  pe: async s => { await yazP(['/'])(s); await s.p.locator('.yk-satir', { hasText: '/hot' }).dispatchEvent('mousedown'); await s.p.waitForTimeout(400); } }, ['ekran', 'ek'], { ek: 'palet' });
+A('E5.slash.sohbet', 'E5', '/ komutları sohbet ekranının kutusunda da ("/" → 8 komut)', { ch: canliCevap, ph: pCevap, ce: yazC(['/']), pe: yazP(['/'], pKutu) }, ['ekran', 'ek'], { ek: 'palet' });
+const MN = [['E5.mention', '"Selam @" → müşteriler (ad · segment · ilçe · durum)', ['Selam @']], ['E5.mention.suz', '"@2" → süzülür', ['@2']], ['E5.mention.yok', '"@zzz" → Eşleşen lead yok', ['@zzz']],
+  ['E5.mention.enter', '"Selam @" + Enter → ad ve kimlik kutuya', ['Selam @', '⌨Enter']], ['E5.mention.ok', '"@" ↓ Enter → ikinci müşteri', ['@', '⌨ArrowDown', '⌨Enter']], ['E5.mention.esc', '"@" Esc → kapanır', ['@', '⌨Escape']]];
+for (const [id, ad, keys] of MN) A(id, 'E5', '@ müşteri · ' + ad, { ...KH.Y, ce: yazC(keys), pe: yazP(keys) }, ['ekran', 'ek'], { ek: 'palet', hal: 'Y' });
+A('E5.mention.tik', 'E5', '@ müşteri · "@" sonra ikinci satıra dokun', { ...KH.Y, ce: async s => { await yazC(['@'])(s); await s.p.locator('[data-mention-i="1"]').dispatchEvent('mousedown'); await s.p.waitForTimeout(400); },
+  pe: async s => { await yazP(['@'])(s); await s.p.locator('.yk-satir').nth(1).dispatchEvent('mousedown'); await s.p.waitForTimeout(400); } }, ['ekran', 'ek'], { ek: 'palet', hal: 'Y' });
+// ↑ ↓ geçmiş: gönderilen mesaj (kuyruğa giden değil) boş kutuda ↑ ile geri gelir; ↓ taslağa döner
+const gC = keys => async s => { await acCanli(s); await cGonder(s, 'Merhaba'); await s.p.waitForTimeout(2500); await yazC(keys)(s); };
+const gP = keys => async s => { await acP(s, 'a'); await s.p.fill('.ana-yazim textarea', 'Merhaba'); await s.p.press('.ana-yazim textarea', 'Enter'); await s.p.waitForTimeout(3500); await yazP(keys, pKutu)(s); };
+A('E5.gecmis', 'E5', 'geçmiş · gönderdikten sonra boş kutuda ↑ → son mesaj', { ch: bos, ph: bos, ce: gC(['⌨ArrowUp']), pe: gP(['⌨ArrowUp']) }, ['ekran', 'ek'], { ek: 'palet', sse: 'kisa' });
+A('E5.gecmis.asagi', 'E5', 'geçmiş · ↑ sonra ↓ → boş taslağa döner', { ch: bos, ph: bos, ce: gC(['⌨ArrowUp', '⌨ArrowDown']), pe: gP(['⌨ArrowUp', '⌨ArrowDown']) }, ['ekran', 'ek'], { ek: 'palet', sse: 'kisa' });
+A('E5.gecmis.kuyruk', 'E5', 'geçmiş · kuyruğa giden mesaj geçmişe girmez (iş sürerken ↑ → yalnız gönderilen)', { ch: c5(1500, kuyruga('İkinci mesaj')), ph: p5(1500, kuyruga('İkinci mesaj')),
+  ce: yazC(['⌨ArrowUp']), pe: yazP(['⌨ArrowUp'], pKutu) }, ['ekran', 'ek'], { ek: 'palet', ...E5O });
+
 // ── farkların gerekçesi (fark bu tabloda yoksa gerekçesiz sayılır → çıkış 1) ──
+// tur 5 · canlı kusuru: / ve @ seçici açıkken Enter İKİ dinleyiciye gider: önce :11514 (Enter → #composerSend.click → :11505 kutudaki "/le" ya da "Selam @"
+//   sohbete gider, kutu boşalır), sonra :16974 (seçici: komut metni / ad kutuya yazılır). Seçicinin amacı (:16985-16987 Enter → slashSelect · :16978 mentionSelect)
+//   yalnız seçmek; P yalnız seçer, yarım komutu sohbete göndermez. Gerekçe yalnız bu desende geçer: canlı sohbete geçmiş, P ana ekranda; kutuda aynı seçim.
+const G_ENTER2 = 'Canlı kusuru (iki dinleyici): seçici açıkken Enter canlıda önce :11514 → #composerSend.click → :11505 ile kutudaki yarım metni ("/le", "Selam @") sohbete gönderir, sonra :16974 seçiciyle seçilen komutu/adı kutuya yazar. P yalnız seçer (seçicinin işi :16985-16987 · :16978); yarım metin gitmez. Kutudaki seçim iki tarafta aynı.';
+const G_ENTER_EKRAN = (w, c, p) => c === 'sohbet' && p === 'ana ekran' ? G_ENTER2 : null;
+const G_ENTER_EK = (w, c, p) => { try { const C = JSON.parse(c), P = JSON.parse(p); return C.palet === P.palet && (C.yazi === P.yazi || P.yazi.endsWith(C.yazi) && /^Selam /.test(P.yazi) && /^"/.test(C.yazi)) ? G_ENTER2 + ' @ seçicide canlı :16944-16947 "önce" kısmını gönderilip boşalmış kutudan alır (P: "Selam " kalır).' : null; } catch (e) { return null; } };
 // anahtar: adım kimliği + ':' + alan · değer: gerekçe (metin) ya da (genişlik, canlı, P) → gerekçe | null: işlev yalnız beklenen desende gerekçe verir,
 // başka bir değer gelirse fark gerekçesiz sayılır (gerekçe tablosu farkı örtmesin diye).
 const js = v => { try { return JSON.parse(v); } catch { return null; } };
 const dz = v => Object.values(js(v) || {});  // alanNorm dizileri {"0": …} nesnesine çevirir
 const GEREKCE = {
+  'E5.slash.enter:ekran': G_ENTER_EKRAN, 'E5.slash.ok:ekran': G_ENTER_EKRAN, 'E5.mention.enter:ekran': G_ENTER_EKRAN, 'E5.mention.ok:ekran': G_ENTER_EKRAN,
+  'E5.slash.enter:ek': G_ENTER_EK, 'E5.slash.ok:ek': G_ENTER_EK, 'E5.mention.enter:ek': G_ENTER_EK, 'E5.mention.ok:ek': G_ENTER_EK,
   'E1.1:ek': 'Karşılama cümlesi: canlı "Yusuf, bugün ne yapalım?" (iş adı yok: main\'de .rc-welcome__hi{display:none} "Selam tek yerde", app/index.html:18110). P "Yusuf, CryptoHighway için bugün ne yapalım?": görevde korunacak karşılama bu cümle (SONUC S14 korunanlar) ve S14 (kullanıcı 28 Eyl 07:03, iş adı her ekranda). P geri alınmadı.',
   'E1.3:giden': 'Aynı kural, farklı veri: canlı "<hedef kitlenin kısa adı> segmentinde 10 yeni lead ara", kısa ad boşsa "Yeni lead ara" (app/index.html:12430 split("·")[0] · :12451). Canlıda hedef kitle boşken ana ekran hiç açılmıyor ("Üç satır, sonra arıyorum" formu, ölçüldü), bu yüzden canlı kopyada dolu. P\'deki CryptoHighway kaydında hedef kitle yok (C akışında "Kime" satırı kayıtta yok); uydurulmadı. P aynı kuralla (icpKisa) "Yeni lead ara" gönderir; canlı kısa adı boş hâlde de aynısını gönderir (E1.3.kural, ölçüldü).',
   // ── deneme 2 ──
@@ -919,7 +1066,7 @@ async function pVeri(kur) {
 const canliVeri = (v, degis = {}) => { const simdi = Date.now(), iso = t => new Date(t || simdi).toISOString();
   const leads = v.musteri.map((m, i) => ({ id: m.id, short_id: 12 + i, owner_id: OWNER_ID, business_name: m.ad, segment: m.tur, district: m.ilce, status: P2C[m.pdurum] || 'discovered', score: m.skor ?? null,
     phone: null, whatsapp: null, email: null, website: null, ig_handle: null, source: 'ornek', raw: {}, notes: m.notlar || null, sold_amount_tl: m.satis ?? null, won_from_message_id: null, reader_claud_tip: m.not || null,
-    score_reasoning: null, system_id: null, created_at: iso(m.olusma), updated_at: iso(simdi), ...(degis[i] || {}) }));
+    score_reasoning: null, system_id: null, created_at: iso(m.olusma), updated_at: iso(m.guncel || m.olusma), ...(degis[i] || {}) }));  // tur 5: updated_at P'nin kaydından (@ seçici sırası)
   const msgs = v.onay.map(o => { const l = v.musteri.find(m => o.musteri ? o.musteri === m.id : o.kime === m.ad);
     return { id: o.id, owner_id: OWNER_ID, lead_id: l ? l.id : null, system_id: null, batch_id: o.paket || 'p0', direction: 'out', status: 'drafted', content: o.metin, channel_id: null, channels: null, created_at: iso(o.olusma), sent_at: null }; });
   const batches = [...new Set(v.onay.map(o => o.paket || 'p0'))].map(id => ({ id, owner_id: OWNER_ID, system_id: null, status: 'awaiting_approval', created_at: iso(simdi) }));
@@ -958,10 +1105,11 @@ for (const w of GEN) for (const adim of ADIMLAR) {
 // ── E0 envanter kapısı (deneme 3): dört ekranda görünen her etkileşimli öğe → ölçülen adım ya da yazılı gerekçe ──
 // Öğe: button · a[href] · input · textarea · select · [role=button] · [tabindex] …, boyutlu ve görünür (kaydırınca ulaşılır olanlar dahil), iç içe olanın dıştakisi.
 // Bağlanmayan öğe "ölçülmemiş" sayılır (çıkış 1). Bağlanan adım ADIMLAR'da olmalı (yoksa çıkış 1).
+// tur 5: kök etkileşimliyse (↓ Yeni mesaj) kendisi de sayılır
 const DUG = kokSec => { const kok = kokSec ? document.querySelector(kokSec) : document.body; if (!kok) return ['KÖK YOK ' + kokSec];
   const sec = 'button, a[href], [role="button"], input:not([type="hidden"]), textarea, select, summary, [onclick], [data-step], [data-core-act], [data-status], [data-quick], [data-lead], [data-rx], [data-fb], [data-rc-sek], [data-rc-adim], [data-close], [data-back], [tabindex]:not([tabindex="-1"])';
   const out = []; const adimlar = [...kok.querySelectorAll('button.adim')];
-  for (const e of kok.querySelectorAll(sec)) { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+  for (const e of [...(kok.matches && kok.matches(sec) ? [kok] : []), ...kok.querySelectorAll(sec)]) { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
     if (!(r.width > 0 && r.height > 0) || cs.visibility === 'hidden') continue;
     if (e.parentElement && e.parentElement.closest(sec) && kok.contains(e.parentElement.closest(sec))) continue;
     const d = [...e.attributes].filter(a => a.name.startsWith('data-') || ['id', 'aria-label', 'href', 'type', 'class'].includes(a.name)).map(a => a.name + '=' + a.value.slice(0, 50)).join(' ');
@@ -979,6 +1127,15 @@ const KOKSEC = {
   e2c: () => { const b = [...document.querySelectorAll('#rc-stream .rc-bub[data-role="assistant"]')].pop(); if (!b) return '#yok'; b.id = '__bb'; return '#__bb'; },
   e2p: () => { const g = [...document.querySelectorAll('.itilen:not(.cikiyor) .gb')].pop(); if (!g) return '#yok'; g.parentElement.id = '__gb'; return '#__gb'; },
   e4p: () => { const x = [...document.querySelectorAll('.itilen:not(.cikiyor)')].pop(); if (!x) return '#yok'; x.id = '__md'; return '#__md'; },
+  // tur 5: robot çalışırken · P sohbetinin yazma bölgesi ve akışı · bitiş notu · açık seçici
+  e5py: () => { const x = [...document.querySelectorAll('.itilen:not(.cikiyor)')].filter(y => y.querySelector('.mesajlar')).pop(); const k = x && x.querySelector('.konusma-alt'); if (!k) return '#yok'; k.id = '__e5y'; return '#__e5y'; },
+  e5pa: () => { const x = [...document.querySelectorAll('.itilen:not(.cikiyor)')].filter(y => y.querySelector('.mesajlar')).pop(); const k = x && x.querySelector('.mesajlar'); if (!k) return '#yok'; k.id = '__e5a'; return '#__e5a'; },
+  e5pnl: () => { const b = [...document.querySelectorAll('#rc-stream .rc-progress')].pop(); if (!b) return '#yok'; b.id = '__e5k'; return '#__e5k'; },
+  e5ppnl: () => { const b = [...document.querySelectorAll('.is-panel')].pop(); if (!b) return '#yok'; b.id = '__e5k'; return '#__e5k'; },
+  e5cn: () => { const b = [...document.querySelectorAll('#rc-stream .rc-bub')].filter(x => x.querySelector('#rc-queue-send-next')).pop(); if (!b) return '#yok'; b.id = '__e5n'; return '#__e5n'; },
+  e5pn: () => { const b = [...document.querySelectorAll('.kuyruk-not')].pop(); if (!b) return '#yok'; b.id = '__e5n'; return '#__e5n'; },
+  e5pp: () => { const b = [...document.querySelectorAll('.yk-palet')].find(x => x.getBoundingClientRect().height > 1); if (!b) return '#yok'; b.id = '__e5p'; return '#__e5p'; },
+  e5pj: () => { const b = [...document.querySelectorAll('.itilen:not(.cikiyor) .yeni-mesaj')].pop(); if (!b) return '#yok'; b.id = '__e5j'; return '#__e5j'; },
 };
 const ENV = [
   { id: 'E0.E1', ekran: 'E1', ad: 'karşılama + yazma kutusu (sayfanın tamamı)', ch: acCanli, ph: s => acP(s, 'a'), ck: null, pk: null, o: { leadSayi: 0 } },
@@ -999,6 +1156,14 @@ const ENV = [
   ...[['marketing', 'Strategic Marketing'], ['automation', 'AI Automation'], ['business', 'Business Mastery']].map(([k, ad]) => ({ id: 'E0.E3.' + k, ekran: 'E3', robot: k, ad: 'robot kartı · ' + ad, ch: canliRobot(k), ph: pRobot(ad), ck: '#rc-drawer-sheet', pk: '.tabaka.acik', o: {} })),
   { id: 'E0.E4', ekran: 'E4', ad: 'müşteri detayı', ch: canliMusteri, ph: pMusteri, ck: '#rc-drawer-sheet', pk: 'e4p', o: { lead: true } },
   { id: 'E0.E4.A', ekran: 'E4', ad: 'müşteri detayı · hâl A (taslak yok)', ch: canliMusteriA, ph: pMusteriA, ck: '#rc-drawer-sheet', pk: 'e4p', o: { hal: 'A' } },
+  // tur 5: robot çalışırken (düşünme + kuyrukta 1 mesaj) · bitiş notu · / ve @ seçici açık · ↓ Yeni mesaj görünür
+  { id: 'E0.E5.yazim', ekran: 'E5', ad: 'çalışırken · yazma bölgesi (kuyruk 1 mesaj)', ch: c5(1500, kuyruga('İkinci mesaj')), ph: p5(1500, kuyruga('İkinci mesaj')), ck: '#rc-comp', pk: 'e5py', o: E5O },
+  { id: 'E0.E5.akis', ekran: 'E5', ad: 'çalışırken · sohbet akışı (ilerleme paneli)', ch: c5(1500), ph: p5(1500), ck: '#rc-stream', pk: 'e5pa', o: E5O },
+  { id: 'E0.E5.arac', ekran: 'E5', ad: 'çalışırken · araç satırlı panel', ch: c5(9000), ph: p5(9000), ck: 'e5pnl', pk: 'e5ppnl', o: E5O },
+  { id: 'E0.E5.not', ekran: 'E5', ad: 'iş bitti · kuyruk notu', ch: c5(1500, ikisi(kuyruga('İkinci mesaj'), bekleMs(16000))), ph: p5(1500, ikisi(kuyruga('İkinci mesaj'), bekleMs(16000))), ck: 'e5cn', pk: 'e5pn', o: E5O },
+  { id: 'E0.E5.slash', ekran: 'E5', ad: '/ seçici açık', ch: async s => { await acCanli(s); await yazC(['/'])(s); }, ph: async s => { await acP(s, 'a'); await yazP(['/'])(s); }, ck: '#rc-slash', pk: 'e5pp', o: {} },
+  { id: 'E0.E5.mention', ekran: 'E5', ad: '@ seçici açık (hâl Y: 2 müşteri)', ch: async s => { await KH.Y.ch(s); await yazC(['@'])(s); }, ph: async s => { await KH.Y.ph(s); await yazP(['@'])(s); }, ck: '#rc-mention', pk: 'e5pp', o: { hal: 'Y' } },
+  { id: 'E0.E5.asagi', ekran: 'E5', ad: '↓ Yeni mesaj görünür', ch: cUzun(bekleMs(6500)), ph: pUzun(bekleMs(6500)), ck: '#rc-jump', pk: 'e5pj', o: { sse: 'uzun' } },
   { id: 'E0.E4.dolu', ekran: 'E4', ad: 'müşteri detayı · gelen + giden mesaj eklendi, kazanıldı', ch: async s => { await canliMusteri(s); await mesajEkle('in', 'Fiyat nedir?')(s); await mesajEkle('out', 'Yarın ararım.')(s); await kazanBos(s); },
     ph: async s => { await pMusteri(s); await mesajEkle('in', 'Fiyat nedir?')(s); await mesajEkle('out', 'Yarın ararım.')(s); await kazanBos(s); }, ck: '#rc-drawer-sheet', pk: 'e4p', o: { lead: true } },
 ];
@@ -1019,8 +1184,26 @@ const G_AKTIF_P = 'Aktif İşler satırı (S4, 28 Eyl 06:50 "Son Sohbet tabirini
 const G_BILDIRIM_P = 'Bildirim balonu (P4): yukarı kaydırınca erken kapanır, dokunmasan 3 saniyede kendi kapanır. Canlıda bildirim yalnız kendi kapanır, dokunma dinleyicisi yok. Bildirimin metni her adımda "bildirim" alanıyla ölçülür.';
 const G_KART_KAPAT = 'P alt kartlarının ortak kabuğu (S3 Claude iPhone): perdeye dokunmak ve tutamağı aşağı çekmek kartı kapatır; sonuç Bitti ile aynı (satış bilgisi formunda E1D.kapat: istem gitmez, ana ekran; aynı kabuk robot kartında E3.perde · E3.tutamak ile ölçüldü). Canlıda kart tam ekran, perde ve tutamak yok; × ile kapanır.';
 const hepsi = ids => ids;  // okunurluk
+const G_MESGUL_KUTU = 'Meşgulken de aynı düğme: dinleyicisi meşguliyeti okumaz (canlı rc-plus :17148-17157 · rc-mic :17096-17099; P + ve Sesle yaz aynı); işlevi E1.8 · E1.9\'da ölçülü.';
+const G_ONERI_MESGUL = 'P4 sohbetinin öneri hapları (yalnız P\'de, sohbet ekranının parçası; E2 envanterinde aynı gerekçe ailesi): meşgulken dokunuş mesajı kuyruğa atar (gonder → kuyrugaAt), canlı yazma kutusunun meşgulken davranışı (E5.kuyruk).';
+const G_KARSILA_AKIS = 'Karşılama bölgesi (Başlangıç adımları · Durum çipleri · Şunu dene) canlıda sohbet akışının başında kalır, robot çalışırken yukarı kaydırınca ulaşılır; işlevleri E1 adımlarında ölçülü (E1.3-E1.5 · E1.durum · E1.dene). P\'de karşılama ana ekranda, sohbet onun üstüne itilen sayfada (P4 gezinme, S3 Claude iPhone): Geri ile aynı öğelere dönülür.';
+const E5_ESLE_C = [
+  [/class=rc-checklist__item|class=rc-welcome__/, { g: G_KARSILA_AKIS }],
+  [/data-rc-cancel=/, 'E5.iptal,E5.iptal.arac'], [/data-mq-skip=/, 'E5.kuyruk.atla'], [/data-qedit=/, 'E5.kuyruk.duzenle,E5.kuyruk.iki'], [/data-qdel=/, 'E5.kuyruk.sil'],
+  [/id=rc-queue-send-next/, 'E5.not.gonder'], [/id=rc-queue-clear/, 'E5.not.sil'], [/id=rc-jump/, 'E5.asagi,E5.asagi.tik,E5.asagi.el'],
+  [/data-slash-i=/, 'E5.slash,E5.slash.tik,E5.slash.ok,E5.slash.yukari'], [/data-mention-i=/, 'E5.mention,E5.mention.tik,E5.mention.ok'],
+  [/id=composerInput/, 'E5.kuyruk,E5.kuyruk.iki,E5.gecmis.kuyruk'], [/id=composerSend/, 'E5.panel,E5.kuyruk'], [/id=composerClear/, 'E5.kuyruk.duzenle'], [/id=rc-plus|id=rc-mic/, { g: G_MESGUL_KUTU }],
+].map(([re, h]) => [re, (m, e) => e.ekran === 'E5' ? h : null]);
+const E5_ESLE_P = [
+  [/class=is-iptal/, 'E5.iptal,E5.iptal.arac'], [/class=kuyruk-atla/, 'E5.kuyruk.atla'], [/class=kuyruk-duzenle/, 'E5.kuyruk.duzenle,E5.kuyruk.iki'], [/class=kuyruk-sil/, 'E5.kuyruk.sil'],
+  [/class=kn-gonder/, 'E5.not.gonder'], [/class=kn-sil/, 'E5.not.sil'], [/class=yeni-mesaj/, 'E5.asagi,E5.asagi.tik,E5.asagi.el'],
+  [/class=yk-satir[^ ]*.* data-yk=slash|data-yk=slash/, 'E5.slash,E5.slash.tik,E5.slash.ok,E5.slash.yukari'], [/data-yk=mention/, 'E5.mention,E5.mention.tik,E5.mention.ok'],
+  [/^textarea .*aria-label=Mesaj\b/, 'E5.kuyruk,E5.kuyruk.iki,E5.gecmis.kuyruk'], [/aria-label=Mesajı ilet/, 'E5.panel,E5.kuyruk'], [/aria-label=Temizle/, 'E5.kuyruk.duzenle'], [/aria-label=Ekle\b|aria-label=Sesle yaz/, { g: G_MESGUL_KUTU }],
+  [/^button «[^»]*» class=hap/, { g: G_ONERI_MESGUL }],
+].map(([re, h]) => [re, (m, e) => e.ekran === 'E5' ? h : null]);
 const ESLE = {
   canli: [
+    ...E5_ESLE_C,
     // tur 3 · düğme kartı (stil dışında özniteliği yok: yazısından) · soru listesi
     ...[['Evet, başla', 'E2X.onay.evet,E2X.soru.evet'], ['Revize', 'E2X.onay.revize'], ['İptal', 'E2X.onay.iptal'], ['Sen Onayla: aç', 'E2X.lead.onay'], ['Müşterileri Gör', 'E2X.lead.musteri'], ['Hazır Niş Şablonları', 'E2X.nis.dg'], ['Gmail Bağla (Ayarlar)', 'E2X.gmail.dg'], ['Test Modunu Aç', 'E2X.test.dg'], ['API Kaynaklarım', 'E2X.api.dg'], ['Ayarları Aç', 'E2X.ayar.dg']]
       .map(([ad, ids]) => [new RegExp('^button «[^»]*' + ad.replace(/[()]/g, '\\$&') + '»'), (m, e) => e.ekran === 'E2' ? ids : null]),
@@ -1098,6 +1281,7 @@ const ESLE = {
     [/class=kaydir tepki=/, (m, e) => e.ekran === 'E4' ? 'E4.kaydir.asagi' : e.ekran === 'E1' ? 'E1.kaydir' : null],
   ]
 };
+ESLE.p.unshift(...E5_ESLE_P);
 const ADIM_ID = new Set(ADIMLAR.map(a => a.id)), ADIM_EKRAN = new Map(ADIMLAR.map(a => [a.id, a.ekran]));  // öğe yalnız kendi ekranının adımına bağlanır (başka ekranın adımı = ölçülmemiş)
 const esle = (taraf, d, e) => {
   for (const [re, h] of ESLE[taraf]) { const m = d.match(re); if (!m) continue; const x = typeof h === 'function' ? h(m, e) : h; if (x == null) continue;
@@ -1141,7 +1325,25 @@ const KAYNAK_BOLGE = [
   ['E2', 'hata balonu (appendError; tur 3, doğrulayıcı A)', 'function appendError(msg, opts = {}) {', "retry.textContent = '↻ Tekrar dene';"],
   ['E3', 'robot kartı (rcRobotAc + Kurallar paneli)', 'function rcRobotAc(anahtar){', '// UYUM ŞERİDİ'],
   ['E4', 'müşteri detayı (renderLeadDetail)', 'async function renderLeadDetail(leadId) {', '\n  await renderList();\n}'],
+  // tur 5 (doğrulayıcı A+B tur 4): robot çalışırken · kuyruk · sınır afişi · plan kartı · ↓ Yeni mesaj · sohbet motorunun geri kalanı. 5. öğe: bölgeye özel eşleme
+  //   (genel KAYNAK_ESLE'den önce sorulur). Ekran "E1|E5" = öğe iki ekranın adımına bağlanabilir. Bölgeler sırayla taranır; önceki bölgenin içindeki etiket tekrar sayılmaz.
+  ['E5', 'ilerleme paneli (appendProgressPanel; tur 5)', 'function appendProgressPanel(opts = {}) {', 'function _rcFmtElapsed(s) {', [[/data-rc-cancel/, 'E5.iptal,E5.iptal.arac']]],
+  ['E5', 'plan kartı + kanal bağlama kartı (appendPlanCard · appendChannelBindCard; tur 5)', 'function appendPlanCard(plan, business) {', 'async function approveReclaPlan(', [[/./, { g: 'G_PLAN' }]]],
+  ['E5', 'sınır afişi (appendCapBanner; tur 5)', 'function appendCapBanner(payload) {', 'let busy = false;', [[/./, { g: 'G_CAP' }]]],
+  ['E5', 'kuyruk (renderQueue; tur 5)', 'function renderQueue() {', 'window._reclaQueueSize = () => messageQueue.length;', [[/data-mq-skip/, 'E5.kuyruk.atla'], [/data-qedit=/, 'E5.kuyruk.duzenle,E5.kuyruk.iki'], [/data-qdel=/, 'E5.kuyruk.sil']]],
+  ['E5', 'gönderim (send: meşgulken kuyruk · İptal · bitişte kuyruk notu; tur 5)', 'async function send(text) {', "form.addEventListener('submit', (e) => {", [[/id="rc-queue-send-next"/, 'E5.not.gonder'], [/id="rc-queue-clear"/, 'E5.not.sil']]],
+  ['E1|E5', 'sohbet akışı + yazma kutusu işaretlemesi (↓ Yeni mesaj · onay bandı · kutu; tur 5)', '<div class="rc-stream" id="rc-stream"></div>', '</form>',
+    [[/id="rc-jump"/, 'E5.asagi,E5.asagi.tik,E5.asagi.el'], [/id="rc-bell"/, 'E1M.Y.zil'], [/id="composerInput"/, 'E1.0,E1.6,E1.7'], [/id="composerClear"/, 'E1.7'], [/id="rc-plus"/, 'E1.8'], [/id="rc-attach-input"/, 'E1.8'], [/id="rc-mic"/, 'E1.9'], [/id="composerSend"/, 'E1.6,E1.s']]],
+  ['E2|E5', 'sohbet motorunun kalanı (yazma kutusu IIFE :15137-17243: / komutları · @ müşteri · görsel eki · öteki bölgelerin dışında kalan her etiket; tur 5)', "const jumpBtn = $('rc-jump');", "dragDepth = 0;\n      compForm.classList.remove('rc-drag-over');",
+    [[/data-slash-i=/, 'E5.slash.tik,E5.slash.sohbet'], [/data-mention-i=/, 'E5.mention.tik,E5.mention'], [/rc-att__del/, { g: 'G_ATT' }], [/rc-bub__img-link/, { g: 'G_IMG' }]]],
 ];
+// tur 5 gerekçeleri (bölgeye özel eşlemede adla anılır)
+const G5 = {
+  G_PLAN: 'Yalnız hedef kitlesi boş kullanıcının ilk sohbetinde (/onboard) sunucu plan_ready gönderince basılır (canlı :16694-16712 → appendPlanCard :15976; onaydan sonra kanal bağlama kartı appendChannelBindCard :16197). Hedef kitle boşken canlı ana ekranı açmaz, "Üç satır, sonra arıyorum" kayıt formu çıkar (G_ONB): korunan dört ekranın dışında, kayıt akışı. P\'de işi olmayan üyenin kayıt akışı B (#b · #b-karsilama · #b-fikir · #b-kuruluyor), hazır işini bağlayan üyeninki C (#c …); bu ekranlar 64 hücrenin /app satırlarında ölçülür.',
+  G_CAP: 'Yalnız sunucu günlük kullanım sınırına varınca basılır: HTTP 429 daily_cap_hit (canlı :16588-16596) ya da SSE cap_hit (:16742-16747); afişin tek düğmesi sunucunun verdiği cta (yeni sohbet ya da bir sayfa). P\'de sunucu ve kullanım sayacı yok, cevap sayfada yazılır: sınır hâli doğmaz ve uydurulmaz (anayasa kural 12: gerçek veri, sahte canlılık yok).',
+  G_ATT: 'Görsel eki şeridi: yalnız + ile seçilen görsel Supabase Storage\'a yüklenince basılır (canlı ingestFiles :17160 · renderAttachments :17124). P\'de + "Bağlam ekle" kartını açar (E1.8 gerekçesi: PB v2 yazma kutusu, S3/S4); P\'de depolama yok, yükleme olmaz.',
+  G_IMG: 'Kullanıcı balonundaki görsel bağlantısı: yalnız mesaj yüklenmiş görselin "[Görsel: URL]" satırıyla başlarsa basılır (send :16464-16466 → appendBubble :15351). P\'de görsel yükleme yok (G_ATT).',
+};
 const G_ONB = 'Yalnız hedef kitlesi boş kullanıcıda basılır (owner.icp boş: "Selam, ben Recla" ve "İlk sistemi kur" kartlarının örnek cümle düğmeleri, "Son taslak" çipi; karşılama cümlesi o dalda basılmaz, return :12311). O hâlde canlı ana ekranı açmaz, "Üç satır, sonra arıyorum" kayıt formunu gösterir (E1O.kapi, ölçüldü). Korunan karşılama ekranının parçası değil; P\'de iş kurma B ve C akışları (S14).';
 const G_GIRIS = 'Giriş yapılmamış ekran: başlangıç kartı bu içerikle yalnız oturum yokken basılır (rcBaslangicKarti :5261-5275). Korunan dört ekran girişli ekranlar; P\'nin giriş ekranı ayrı bir ekran (#a-giris), bu maddenin dışında.';
 const G_BAS = 'Başlangıç kartının girişli içeriği (robot seç · Kurallar · adım · örnek iş kartları): akışta başka öğe varken kart kaldırılır (rcBaslangicKarti :5240-5244). Girişli kullanıcıda karşılama bölgesi (test bandı · Başlangıç adımları · karşılama balonu) ya da kayıt formu akışa basıldığı için kart ekranda kalmaz: canlı kopyanın karşılama envanterlerinde (E0.E1 ve bütün hâlleri) bu düğmelerden 0 tane çıktı (çıksaydı "ölçülmemiş" sayılır, çıkış 1 olurdu). Robot kartının kendisi E3 ile ölçüldü.';
@@ -1179,18 +1381,30 @@ const KAYNAK_ESLE = [
   [/data-dir=/, 'E4.mesaj.yon,E4.mesaj.yon.in'], [/data-msg-channel/, 'E4.mesaj.kanal'], [/data-msg-body/, 'E4.mesaj.gelen,E4.mesaj.giden'], [/data-save-msg/, 'E4.mesaj.bos,E4.mesaj.gelen,E4.mesaj.giden'],
 ];
 const kaynakSatir = [];
-{ const src = readFileSync(join(MAIN, 'app/index.html'), 'utf8');
-  for (const [ekran, ad, bas, son] of KAYNAK_BOLGE) {
+const kaynakKapsam = [];  // tur 5: taranmış bölgeler (mutlak konum); sonraki bölge bunların içindeki etiketi yeniden saymaz
+{ const src = readFileSync(process.env.KAYNAK_SRC || join(MAIN, 'app/index.html'), 'utf8');  // KAYNAK_SRC: kırmızı örnek (bozulmuş kopya) yalnız bu kapıya
+  for (const [ekran, ad, bas, son, ozel] of KAYNAK_BOLGE) {
     const i = src.indexOf(bas), j = i < 0 ? -1 : src.indexOf(son, i + bas.length);
     if (i < 0 || src.indexOf(bas, i + 1) >= 0 || j < 0) { kaynakSatir.push({ ekran, bolge: ad, etiket: 'KÖR: bölge çapası ' + (i < 0 ? 'bulunamadı' : j < 0 ? 'sonu bulunamadı' : 'tek değil') + ': ' + bas.slice(0, 60), eslenmemis: true }); continue; }
     const govde = src.slice(i, j), satirNo = k => src.slice(0, i + k).split('\n').length, bulunan = [];
     for (const m of govde.matchAll(/<(button|a|input|select|textarea)\b((?:[^>"']|"[^"]*"|'(?=[^>]*=)[^']*')*)>/g)) bulunan.push([m.index, ('<' + m[1] + m[2] + '>').replace(/\sstyle="[^"]*"/g, '').replace(/\s+/g, ' ')]);
+    // tur 5: ham sayım. Etiket içinde ${…} ya da tırnak varsa yukarıdaki desen kaçırabiliyordu (canlı :12800 data-switch-sys · :12821 data-prefill · :16221 data-bind);
+    //   her "<button|a|input|select|textarea" başlangıcı etiket olur: desen yakalamadıysa satırın kendisi (200 harf) sorulur.
+    const yakalanan = new Set(bulunan.map(x => x[0]));
+    // etiketin sonu: ${…} derinliği ve tırnak dışındaki ilk ">" (sonraki etiketin özniteliği bu etikete karışmasın)
+    const etiketSonu = k => { let d = 0, q = null; for (let x = k; x < Math.min(govde.length, k + 600); x++) { const ch = govde[x];
+      if (q) { if (ch === q && govde[x - 1] !== '\\') q = null; continue; } if (ch === '"' || ch === "'" || ch === '`') { if (d === 0 && ch === '`') return x; q = ch; continue; }
+      if (ch === '$' && govde[x + 1] === '{') { d++; x++; continue; } if (ch === '}' && d > 0) { d--; continue; } if (ch === '>' && d === 0) return x + 1; } return k + 200; };
+    for (const m of govde.matchAll(/<(button|a|input|select|textarea)\b/g)) if (!yakalanan.has(m.index)) bulunan.push([m.index, 'ham: ' + govde.slice(m.index, etiketSonu(m.index)).replace(/\sstyle="[^"]*"/g, '').replace(/\s+/g, ' ')]);
     for (const m of govde.matchAll(/createElement\('(button|a|input|select|textarea)'\)/g)) { const c = govde.slice(m.index, m.index + 400).match(/className = '([^']+)'/); bulunan.push([m.index, `createElement(${m[1]}) ${c ? c[1] : ''}`]); }
+    for (const m of govde.matchAll(/createElement\("(button|a|input|select|textarea)"\)|\bel\(["'](button|a|input|select|textarea)["']/g)) bulunan.push([m.index, 'ham: ' + govde.slice(m.index, m.index + 160).split('\n')[0]]);  // çift tırnak · el() yardımcısı
+    const ekranlar = ekran.split('|'), onceki = kaynakKapsam.slice(); kaynakKapsam.push([i, j]);
     for (const [k, etiket] of bulunan.sort((a, b) => a[0] - b[0])) {
+      if (onceki.some(([a, z]) => i + k >= a && i + k < z)) continue;  // önceki bölgede sayıldı
       let x = { eslenmemis: true };
-      for (const [re, h] of KAYNAK_ESLE) { if (!re.test(etiket)) continue; const v = typeof h === 'function' ? h() : h;
-        if (typeof v === 'object') { x = { gerekce: v.g }; break; }
-        const ids = v.split(',').filter(Boolean), yok = ids.filter(id => !ADIM_ID.has(id)), baska = ids.filter(id => ADIM_EKRAN.get(id) !== ekran);
+      for (const [re, h] of [...(ozel || []), ...KAYNAK_ESLE]) { if (!re.test(etiket)) continue; const v = typeof h === 'function' ? h() : h;
+        if (typeof v === 'object') { x = { gerekce: G5[v.g] || v.g }; break; }
+        const ids = v.split(',').filter(Boolean), yok = ids.filter(id => !ADIM_ID.has(id)), baska = ids.filter(id => !ekranlar.includes(ADIM_EKRAN.get(id)));
         x = !ids.length ? { hata: 'adım listesi boş' } : yok.length ? { hata: 'adım yok: ' + yok.join(',') } : baska.length ? { hata: `adım başka ekranın (${ekran} öğesi): ` + baska.join(',') } : { adim: ids.length > 8 ? `${ids.length} adım: ${ids[0]} … ${ids[ids.length - 1]}` : ids.join(' · ') }; break; }
       kaynakSatir.push({ ekran, bolge: ad, satir: satirNo(k), etiket: etiket.slice(0, 170), ...x });
     }

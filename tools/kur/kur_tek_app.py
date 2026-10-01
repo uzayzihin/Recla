@@ -528,10 +528,13 @@ def esit7_yamala(y, P):
         '  const goster = m => { (db.mesaj[id] ||= []).push(m); setEk(e => [...e, m]); };\n'
         '  const cikis = {robot: t => goster({kim: "r", metin: t}), not: () => setEk(e => [...e, {kim: "n", not: "kuyruk", n: IS.kuyruk.length, id: "kn" + Date.now()}])};\n'
         '  useEffect(() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (!el) return; const yakin = () => el.scrollHeight - el.scrollTop - el.clientHeight < 80;\n'
-        '    IS.kaydir[id] = () => { if (yakin()) { el.scrollTop = el.scrollHeight; setAsagi(false); } else setAsagi(true); };  // canlı rcSoftScrollDown :15196\n'
-        '    const f = () => { if (yakin()) setAsagi(false); }; el.addEventListener("scroll", f); return () => { el.removeEventListener("scroll", f); delete IS.kaydir[id]; }; }, [id]);\n')
-    y.r('if (el) requestAnimationFrame(() => el.scrollTo({top: el.scrollHeight, behavior: azHareket ? "auto" : "smooth"})); }, [data, ek.length, yaziyor]);',
-        'if (el) requestAnimationFrame(() => el.scrollTo({top: el.scrollHeight, behavior: azHareket || IS.mesgul ? "auto" : "smooth"})); }, [data, ek.length, yaziyor, is7.paneller.length]);')
+        '    IS.yakin[id] = yakin; IS.kaydir[id] = y => { if (y) { el.scrollTop = el.scrollHeight; setAsagi(false); } else setAsagi(true); };  // canlı rcSoftScrollDown :15196\n'
+        '    const f = () => { if (yakin()) setAsagi(false); }; el.addEventListener("scroll", f); return () => { el.removeEventListener("scroll", f); delete IS.kaydir[id]; delete IS.yakin[id]; }; }, [id]);\n')
+    y.r('  useEffect(() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (el) requestAnimationFrame(() => el.scrollTo({top: el.scrollHeight, behavior: azHareket ? "auto" : "smooth"})); }, [data, ek.length, yaziyor]);',
+        '  const zorOnce = useRef({n: -1, y: false, p: 0, g: 0});  // canlı: yeni balon (appendBubble :15359) · panel açılışı (:15755) · araç satırı (_addTask :15830) en alta indirir; panel kapanışı indirmez\n'
+        '  useEffect(() => { const el = kref.current && kref.current.querySelector(".kaydir"); const o = zorOnce.current, pl = is7.paneller.filter(p => p.sohbet === id);\n'
+        '    const n = liste.length, pn = pl.length, gn = pl.reduce((s, p) => s + p.gorev.length, 0); const zorla = n !== o.n || (yaziyor && !o.y) || pn > o.p || gn > o.g; zorOnce.current = {n, y: yaziyor, p: pn, g: gn};\n'
+        '    if (el && zorla) requestAnimationFrame(() => el.scrollTo({top: el.scrollHeight, behavior: azHareket || IS.mesgul ? "auto" : "smooth"})); });')
     y.r('  const ekle = m => { (db.mesaj[id] ||= []).push(m); setEk(e => [...e, m]); };\n',
         '  const ekle = m => { const a = IS.aktif; if (!a || a.sohbet !== id) { goster(m); return; }  // iş sürerken sırayla: metin akar, sonra sıradaki\n'
         '    a.zincir = a.zincir.then(async () => { if (a.iptal) return; goster(m); if (m.kim === "r" && m.metin) await metinAkit(a, m, () => setEk(e => [...e])); }); };\n')

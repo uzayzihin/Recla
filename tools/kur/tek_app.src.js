@@ -858,8 +858,9 @@ const EVRE_KESIF = ["Bilgi toplanıyor", "Discovery turu", "Maliyet/marj soruluy
 const sureYaz = s => s < 60 ? s.toFixed(1) + "s" : `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s`;  // canlı _rcFmtElapsed :15864
 const IPTAL = {iptal: true};
 const olcKat = () => Math.max(1, +(window.__olcumKat || 1));  // ölçüm kancası: süreleri uzatır (tek_app_esit.mjs E5); kullanıcı yüzeyi yok
+const olcAkis = () => Math.max(1, +(window.__olcumAkis || olcKat()));  // ölçüm kancası: yalnız metin akışını yavaşlatır (E5.asagi)
 // tek iş (canlıda tek akış: busy · _reclaActiveAbort): bütün sohbetler ve iki yazma kutusu aynı işi ve aynı kuyruğu görür
-const IS = {mesgul: false, aktif: null, paneller: [], kuyruk: [], kuyrukSira: 1, dinle: new Set(), kaydir: {}};
+const IS = {mesgul: false, aktif: null, paneller: [], kuyruk: [], kuyrukSira: 1, dinle: new Set(), kaydir: {}, yakin: {}};
 const isYay = () => IS.dinle.forEach(f => f());
 function useIs() { const [, y] = useState(0); useEffect(() => { const f = () => y(n => n + 1); IS.dinle.add(f); return () => IS.dinle.delete(f); }, []); return IS; }
 const isBekle = (a, ms) => new Promise((ok, red) => { if (a.iptal) { red(IPTAL); return; }
@@ -898,16 +899,20 @@ async function isCalis(sohbet, isAnahtar, fn, cikis) {
     if (IS.kuyruk.length > 0) cikis.not();  // canlı :16786-16812: kuyruk varsa not; kendiliğinden gönderim yok
   }
 }
-// cevap metni parça parça (canlı SSE text delta): her parça token sayacını artırır; kullanıcı aşağıdaysa iner, yukarıdaysa "↓ Yeni mesaj"
+// cevap metni parça parça (canlı SSE text delta): her parça token sayacını artırır; kullanıcı aşağıdaysa iner, yukarıdaysa "↓ Yeni mesaj".
+// "Aşağıda mı" parça eklenmeden ÖNCE okunur, karar parça çizildikten sonra uygulanır (canlıda parça birkaç harf, büyüme 80 px eşiğinin altında kalır;
+//   P'nin parçası metnin onda biri: önce okumak canlının kullanıcıya görünen davranışını verir).
+const cizilince = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 async function metinAkit(a, m, yenile) {
   const n = m.metin.length, adim = Math.max(4, Math.ceil(n / 10));
   if (azHareket) return;
   m.akis = 0; yenile();
   while (m.akis < n) {
     if (a.iptal) { m.metin = m.metin.slice(0, m.akis); delete m.akis; yenile(); return; }
-    await new Promise(r => setTimeout(r, 30 * olcKat()));
+    await new Promise(r => setTimeout(r, 30 * olcAkis()));
+    const y = IS.yakin[a.sohbet] ? IS.yakin[a.sohbet]() : true;
     m.akis = Math.min(n, m.akis + adim); if (a.panel) a.panel.token += Math.ceil(adim / 4); yenile();
-    requestAnimationFrame(() => { const f = IS.kaydir[a.sohbet]; if (f) f(); });
+    await cizilince(); const f = IS.kaydir[a.sohbet]; if (f) f(y);
   }
   delete m.akis; yenile();
 }
