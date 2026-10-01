@@ -141,13 +141,10 @@ a.cm-marka:active{opacity:.6}
 /* S3 düzen: kesik "…" 0 · çekmecedeki iş seçici alt satırı ve yazma kutusundaki sistem hapı sığmazsa satır kırılır */
 .is-dugme .ad small{white-space:normal;overflow:visible;text-overflow:clip}
 /* telefon genişliği (375 ve masaüstündeki 393 px çerçeve): sistem hapı ikinci satırda tam genişlikte (143 px kutuda 178 px ad kesiliyordu) */
-.ana-yazim .alt-sat{grid-template-columns:44px 1fr 44px 44px}
+.ana-yazim .alt-sat{grid-template-columns:44px minmax(0,1fr) 44px 44px;column-gap:6px}
 .ana-yazim .alt-sat .yuvarlak[aria-label="Sesle yaz"]{grid-column:3;grid-row:1}
 .ana-yazim .alt-sat .gonder2{grid-column:4;grid-row:1}
-.ana-yazim .alt-sat .pb2-hap{grid-column:1/-1;grid-row:2;justify-self:start}
-/* Bağımsız denetim 1 Eki bulgu 1: kilit notu ayrı (3.) satırdaydı ve telefonda karşılamanın yerini yiyordu; artık + ile mikrofon arasındaki boş
-   hücrede (satır 1), gerekirse iki satıra kırılır. Yazma kutusu bir satır (26 px) kısalır; metin aynı. */
-.ana-yazim .alt-sat .kilit{grid-column:2;grid-row:1;min-width:0;line-height:1.25}
+.ana-yazim .alt-sat .pb2-hap{grid-column:2;grid-row:1;justify-self:start}
 /* S4: çekmecede seçili robotun adının altında soluk "Robot" (sistem adıyla karışmaz; seçilmemişken satır "Robot") */
 .cm-rob{display:flex;flex-direction:column;min-width:0}
 .cm-rob small{font-size:13px;font-weight:400;color:var(--etiket2)}
@@ -394,3 +391,58 @@ a.cm-marka:active{opacity:.6}
 .cz-ek{font-size:13px;color:var(--etiket2)}
 /* tur 5 görsel kontrol: uzun ipucu (robot cümlesi · "Recla çalışıyor…") dar kutuda iki satıra kayıp kesilmesin; yalnız kutu boşken */
 .yazim textarea:placeholder-shown,.ana-yazim textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ── TEK UYUM (2 Eki · şef Recla Move · kullanıcı 1 Eki 23:5x "recla.app/app claude iphone gibi bile degil") · referans: 28 Eyl 22:33-22:35
+   ekran görüntüleri (plan-anlik/20261001-TEK-UYUM-KARSILASTIRMA fark 2): Claude iPhone'da robotun cevabı balonsuz, zeminin üstünde tam genişlik düz yazı;
+   senin mesajın sağda açık balonda. Robot simgesi yalnız "yazıyor" göstergesinde (Claude'un çalışırken dönen işareti gibi). ── */
+#kok .m.r:not(.kuyruk-not) .balon{background:transparent;padding:2px 2px;max-width:100%;border-radius:0;box-shadow:none}
+#kok .m.r:not(:has(.yaziyor-b))>.yer-av{display:none}
+#kok .m.r:not(.kuyruk-not){width:100%}
+#kok .m.r+.m.r{margin-top:10px}
+/* fark 3 · sohbet üst çubuğu: Claude iPhone'daki gibi ortada kalın ad + altında durum; robot simgesi çubukta yok */
+#kok .robot-bas.uyum{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2;min-width:0}
+#kok .robot-bas.uyum img{display:none}
+#kok .robot-bas.uyum b{font-size:17px;font-weight:600;color:var(--etiket);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kok .robot-bas.uyum .uyum-ayrac{display:none}
+#kok .robot-bas.uyum small{font-size:13px;font-weight:400;color:var(--etiket2)}
+/* geri düğmesi: referanstaki yuvarlak ‹ (Claude Code ayarları, 28 Eyl 22:33 k1); yazı ekranda yok, ekran okuyucuda "Geri: …" kalır */
+#kok .nav .nav-dugme.geri{width:44px;height:44px;min-width:44px;padding:0;margin-left:4px;border-radius:50%;justify-content:center;font-size:0;gap:0;background:var(--kart);color:var(--etiket);border:1px solid var(--ayrac);box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05)}
+#kok .nav .nav-dugme.geri .i{width:22px;height:22px}
+/* fark 4 · yazma kutusu Claude iPhone gibi iki satır: metin + [＋ · sistem hapı (model hapının yerinde, 22:34 "select system") · mikrofon · gönder].
+   Hap 15 px; 375'te 151 px boşluğa "Strategic Marketing" (155 px) aralık 6 + iç pay 10 ile sığar; uzun ad hapın içinde iki satıra kırılır, kesilmez.
+   Kilit notu ve kaynak izi kutunun altında tek açıklama satırı (Claude'da kutunun altında yazı yok; iki bilgi düşmesin diye küçük ve soluk). */
+#kok .alt-sat .pb2-hap{font-size:15px;padding:4px 12px;height:auto;min-height:44px;max-width:100%;white-space:normal;line-height:1.15;text-align:left;overflow:visible;text-overflow:clip}
+#kok .kutu-alt{padding:6px 16px 0;font-size:12px;line-height:1.35;color:var(--etiket2);text-align:center}
+#kok .kutu-alt .kilit{display:inline;font-size:12px;flex:none}
+#kok .kutu-alt .kilit .i{width:12px;height:12px;vertical-align:-2px;margin-right:3px}
+#kok .kutu-alt .pb2-iz{display:inline;padding:0;font-size:12px}
+#kok .kutu-alt .pb2-iz code{font-size:11px}
+/* fark 4 (sohbet) · sohbetin yazma kutusu ana ekranınkiyle aynı kart: metin + [＋ · sistem hapı · mikrofon · gönder]; çubuk zemini yok, kart yüzer.
+   Gönder boşken soluk ama yerinde (Claude'da da görünür); dolunca tam renk. */
+#kok .yazim{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding:4px 12px calc(8px + var(--ga))}
+#kok .yazim .alan{flex-direction:column;align-items:stretch;gap:6px;border-radius:26px;padding:10px 12px 8px 14px;border:1px solid var(--ayrac);background:var(--kart)}
+#kok .yazim .alan .alt-sat{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;column-gap:6px;align-items:center}
+#kok .yazim .alan .alt-sat .pb2-hap{grid-column:2;justify-self:start}
+#kok .yazim .alan .gonder{width:44px;height:44px;transform:none;opacity:.3}
+#kok .yazim .alan .gonder.hazir{opacity:1}
+#kok .yazim .alan .gonder .i{width:19px;height:19px}
+#kok .konusma-alt .kutu-alt{padding:0 16px calc(6px + var(--ga))}
+/* fark 7 · alt sayfalar (Sistem seç · Bağlam ekle · Ekle · Sesle yaz …): Claude iPhone'daki gibi sayfa zemini ekranın zemini, seçenekler köşeleri yuvarlak
+   beyaz kartta (koyuda #20201F), solda yuvarlak ✕, ortada başlık; üst köşeler 28 px */
+#kok .tabaka{background:var(--bg);border-radius:28px 28px 0 0}
+#kok .tabaka .liste{background:var(--kart);border-radius:16px;overflow:hidden}
+#kok .tabaka-bas{padding:8px 12px 10px}
+#kok .tb-kapat{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--kart);border:1px solid var(--ayrac);color:var(--etiket);cursor:pointer}
+#kok .tb-kapat .i{width:20px;height:20px}
+#kok .tb-kapat:active{opacity:.6;transform:scale(.97)}
+/* fark 8 · Ayarlar › Yazı: yazı boyutu kaydırıcısı (Claude "Transcript text size": küçük A · çizgi · büyük A) */
+#kok .gy-boyut .orta{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding-block:8px}
+#kok .gy-kaydir{display:flex;align-items:center;gap:10px;min-height:44px}
+#kok .gy-kaydir small{font-size:13px;color:var(--etiket2)}
+#kok .gy-kaydir b{font-size:20px;font-weight:400;color:var(--etiket2)}
+#kok .gy-kaydir input{flex:1;min-width:0;height:44px;accent-color:var(--etiket);cursor:pointer}
+/* fark 6 · yan menü (Claude iPhone menüsü, 28 Eyl 22:33 k4/k5): menü zemini ekranın bir ton koyusu (#F9F9F7 → #F3F3F1 · Claude #F3F3F0),
+   "+ Yeni iş" Claude'un "New session" hapı gibi mürekkep (açıkta siyah, koyuda beyaz), profil dairesi koyu gri, "Tümü" soluk (Claude "View all"). Adlar aynı. */
+#kok .cekmece{background:color-mix(in srgb,var(--bg) 97.5%,#000)}
+#kok .cekmece-alt .dg.birincil{background:var(--etiket)!important;color:var(--bg)!important;border-color:transparent!important;box-shadow:0 4px 16px -6px rgba(0,0,0,.35)}
+#kok .cekmece-alt .avatar{background:#2B2A28!important;color:#fff!important}
+#kok .cekmece .cm-bas>span:last-child{color:var(--etiket2)!important}

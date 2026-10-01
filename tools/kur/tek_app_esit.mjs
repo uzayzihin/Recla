@@ -537,7 +537,7 @@ A('E1D.kisa', 'E1', 'satış bilgisi formu · ilk alana 7 harf ("yedi ha")', iki
 A('E1D.dolu', 'E1', 'satış bilgisi formu · ilk alana 8+ harf', ikiF(dnaYaz(FORM_USP)), ['ek'], { ...FT, ek: 'dnaDugme' });
 A('E1D.kaydet', 'E1', 'satış bilgisi formu · yalnız ilk alan + Kaydet ve yazmaya başla', ikiF(dnaKaydet(FORM_USP)), ['ekran', 'giden', 'cevap', 'istek'], FT);
 A('E1D.tam', 'E1', 'satış bilgisi formu · dört alan + Kaydet: kayda yazılan değerler', ikiF(dnaKaydet(FORM_USP, 'Aylık 4.500 TL', 'Bir müşteri 3 ayda 30 müşteri aldı', 'fiyat yüksek')), ['ek'], { ...FT, ek: 'dnaKayit' });
-A('E1D.kapat', 'E1', 'satış bilgisi formu · kaydetmeden kapat (canlı × · P Bitti)', ikiF(async s => { await adim2(s); await s.p.locator(s.taraf === 'canli' ? '#rc-drawer-sheet [data-close]' : '.tabaka.acik .tabaka-bas button').first().click({ timeout: 6000 }); await s.p.waitForTimeout(1200); }), ['ekran', 'giden', 'yazi', 'ek'], { ...FT, ek: 'dnaDugme' });
+A('E1D.kapat', 'E1', 'satış bilgisi formu · kaydetmeden kapat (canlı × · P Bitti)', ikiF(async s => { await adim2(s); await s.p.locator(s.taraf === 'canli' ? '#rc-drawer-sheet [data-close]' : '.tabaka.acik .tabaka-bas button[aria-label="Kapat"]').first().click({ timeout: 6000 }); await s.p.waitForTimeout(1200); }), ['ekran', 'giden', 'yazi', 'ek'], { ...FT, ek: 'dnaDugme' });
 A('E1D.ikinci', 'E1', 'satış bilgisi formu · kayıttan sonra ikinci yazma niyetli istem (sohbette "Bir taslak daha hazırla")', ikiF(async s => { await dnaKaydet(FORM_USP)(s);
   if (s.taraf === 'canli') { await s.p.fill('#composerInput', 'Bir taslak daha hazırla'); await s.p.locator('#composerSend').click({ timeout: 6000 }); } else { await s.p.fill('.itilen:not(.cikiyor) .yazim textarea', 'Bir taslak daha hazırla'); await s.p.locator('.itilen:not(.cikiyor) .yazim button[type="submit"]').click({ timeout: 6000 }); }
   await s.p.waitForTimeout(3400); }), ['ekran', 'giden', 'cevap', 'ek'], { ...FT, ek: 'dnaDugme' });
@@ -661,7 +661,7 @@ A('E3.kural.hata', 'E3', 'Kurallar · veritabanı yanıt vermiyor', { ...SM, ce:
 A('E3.kural.bos', 'E3', 'Kurallar · motorda satır yok', { ...SM, ce: kurTik, pe: kurTik }, ['ekran', 'ek'], { kural: 'bos', ek: 'kuralPanel' });
 A('E3.kural.satir', 'E3', 'Kurallar · satırlar · Strategic Marketing (canlı kopyaya canlının motor_kurallari() yanıtı · P kendi dosyası)', { ...SM, ce: kurTik, pe: kurTik }, ['ekran', 'ek'], { kural: 'satir', ek: 'kuralPanel' });
 A('E3.adimlar', 'E3', 'Kurallar → Adımlar', { ...SM, ce: async s => { await kurTik(s); await adimTik(s); }, pe: async s => { await kurTik(s); await adimTik(s); } }, ['ekran', 'ek'], { kural: 'bos', ek: 'sekme' });
-A('E3.kapat', 'E3', 'kartı kapat (canlı × · P Bitti)', { ...SM, ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-close]'), 900), pe: s => tikla(s.p, s.p.locator('.tabaka.acik .tabaka-bas button', { hasText: 'Bitti' }), 900) }, ['kart', 'ekran', 'giden']);
+A('E3.kapat', 'E3', 'kartı kapat (canlı × · P Bitti)', { ...SM, ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-close]'), 900), pe: s => tikla(s.p, s.p.locator('.tabaka.acik .tabaka-bas button[aria-label="Kapat"]'), 900) }, ['kart', 'ekran', 'giden']);
 // deneme 3: üç robotun BÜTÜN adımları (canlı RC_ROBOTLAR: 10 · 6 · 6 = 22; sayıyı E0 envanter kapısı sınar: canlıda ölçülmeyen adım düğmesi kalırsa çıkış 1)
 const ADIM_SAY = { marketing: 10, automation: 6, business: 6 };
 for (const [anahtar, ad] of [['marketing', 'Strategic Marketing'], ['automation', 'AI Automation'], ['business', 'Business Mastery']]) {
@@ -671,7 +671,7 @@ for (const [anahtar, ad] of [['marketing', 'Strategic Marketing'], ['automation'
   if (anahtar === 'marketing') continue;
   A(`E3.kural.satir.${anahtar}`, 'E3', `Kurallar · satırlar · ${ad}`, { ...R, ce: kurTik, pe: kurTik }, ['ekran', 'ek'], { kural: 'satir', ek: 'kuralPanel' });
   A(`E3.adimlar.${anahtar}`, 'E3', `Kurallar → Adımlar · ${ad}`, { ...R, ce: async s => { await kurTik(s); await adimTik(s); }, pe: async s => { await kurTik(s); await adimTik(s); } }, ['ekran', 'ek'], { kural: 'bos', ek: 'sekme' });
-  A(`E3.kapat.${anahtar}`, 'E3', `kartı kapat · ${ad}`, { ...R, ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-close]'), 900), pe: s => tikla(s.p, s.p.locator('.tabaka.acik .tabaka-bas button', { hasText: 'Bitti' }), 900) }, ['kart', 'ekran', 'giden']);
+  A(`E3.kapat.${anahtar}`, 'E3', `kartı kapat · ${ad}`, { ...R, ce: s => tikla(s.p, s.p.locator('#rc-drawer-sheet [data-close]'), 900), pe: s => tikla(s.p, s.p.locator('.tabaka.acik .tabaka-bas button[aria-label="Kapat"]'), 900) }, ['kart', 'ekran', 'giden']);
 }
 // deneme 4 · P robot kartının öteki iki kapatma yolu (canlıda kart tam ekran, perde display:none): perdeye dokun · tutamağı aşağı çek → Bitti ile aynı sonuç mu
 const perdeTik = async s => { const pt = await s.p.evaluate(() => { const e = document.querySelector('.perde.acik'); if (!e) return null; for (let y = 4; y < innerHeight; y += 12) for (const x of [innerWidth / 2, 12, innerWidth - 12]) if (document.elementFromPoint(x, y) === e) return { x, y }; return null; });
@@ -1425,7 +1425,7 @@ const ESLE = {
     [/^button «Yeniden»/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.4,E2.5'], [/^button «Kısalt»/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.6'],
     [/^button «Daha agresif»/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.7'], [/^button «Somutlaştır»/, (m, e) => e.ekran === 'E4' ? { g: G_P4_MD } : 'E2.8'],
     [/^button «Yolları gör»/, { g: G_KART_P }],
-    [/^button «Bitti»/, (m, e) => e.ekran === 'E1' ? 'E1D.kapat' : e.robot === 'marketing' ? 'E3.kapat' : 'E3.kapat.' + e.robot],
+    [/^button «Bitti»|class=tb-kapat/, (m, e) => e.ekran === 'E1' ? 'E1D.kapat' : e.robot === 'marketing' ? 'E3.kapat' : 'E3.kapat.' + e.robot],
     [/^button «Adımlar»/, (m, e) => e.robot === 'marketing' ? 'E3.adimlar' : 'E3.adimlar.' + e.robot], [/^button «Kurallar»/, (m, e) => e.robot === 'marketing' ? 'E3.kural.hata,E3.kural.bos,E3.kural.satir' : 'E3.kural.satir.' + e.robot],
     [/ sira=(\d+)$/, (m, e) => e.robot === 'marketing' ? 'E3.adim.' + m[1] : `E3.adim.${e.robot}.${m[1]}`],
     [/^button «(Şu an bu robot çalışıyor|Bu robotla çalış)»/, { g: G_ROBOTSEC_P }],

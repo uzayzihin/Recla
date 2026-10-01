@@ -185,7 +185,9 @@ def onarim_yamala(y, P):
     y.r('      ${!kucuk && h`<h1 className="buyuk">${baslik}</h1>`}\n',
         '      ${ui && ui.is && h`<${IsBant} ad=${ui.is.ad} hedef=${paraHedef(ui.is)}/>`}\n      ${!kucuk && h`<h1 className="buyuk">${baslik}</h1>`}\n')  # akışta: sığmazsa satır kırılır, kesik "…" 0
     y.r('<div className="tabaka-bas"><span></span><b>${tabaka.baslik}</b><span style=${{justifySelf: "end"}}><button className="nav-dugme" onClick=${tabakaKapat}>Bitti</button></span></div>',
-        '<div className="tabaka-bas"><span></span><b>${tabaka.baslik}</b><span style=${{justifySelf: "end"}}><button className="nav-dugme" onClick=${tabakaKapat}>Bitti</button></span></div>\n          <${IsBant} ad=${VERI[aktifIs].ad} hedef=${paraHedef(VERI[aktifIs])}/>')
+        '<div className="tabaka-bas"><span><button type="button" className="tb-kapat" aria-label="Kapat" onClick=${tabakaKapat}><${Ik} ad="x"/></button></span><b>${tabaka.baslik}</b><span></span></div>')
+    # TEK UYUM fark 7 (2 Eki): Claude iPhone alt sayfası (Select model · Add context, 28 Eyl 22:35): solda yuvarlak ✕, ortada başlık; canlı /app de × ile kapanır
+    #   (tek_app_esit E1D.kapat · E3.kapat "canlı ×"). Önceki P: sağda kırmızı "Bitti" + iş bandı (Claude'da yok, söz tablosunda birebir söz yok).
     y.r('function KzKabuk({adim, toplam, geri, kapat, children, alt, cikiyor}) {', 'function KzKabuk({adim, toplam, geri, kapat, children, alt, cikiyor, bant}) {')
     y.r('    <div className="kz-sahne">${children}</div>\n', '    ${bant}\n    <div className="kz-sahne">${children}</div>\n')
     y.r('      <img className="kz-robot" src=${ui.robot} alt="Recla"/>\n',
@@ -300,6 +302,7 @@ def govde_yamala(s, P, kampus):
     esit_yamala(y, P)
     s82_yamala(y)
     esit7_yamala(y, P)
+    uyum_yamala(y)
     return y.s
 
 
@@ -651,6 +654,51 @@ S82_APP_YAMA = [
     ('<span>Tek prototip · /app\'in kendisi. Senaryo (A · B · C) ve renk burada ve üst şeritte; telefonda tam ekran.</span>',
      '<span>Tek prototip · /app\'in kendisi. Senaryo (A · B · C) üst şeritte; #FF0033 ile mevcut /app rengi aşağıdaki anahtarda yan yana. Telefonda tam ekran.</span>'),
 ]
+
+
+# TEK UYUM (2 Eki · şef Recla Move · kullanıcı 1 Eki 23:5x "recla.app/app claude iphone gibi bile degil"): Claude iPhone referanslarıyla fark kapatma
+#   (plan-anlik/20261001-TEK-UYUM-KARSILASTIRMA, fark listesi). Görünen metin ve textContent aynı kalır (tek_app_esit ekran imzası nav-baslik'i okur).
+UYUM_YAMA = [
+    # fark 8 · Ayarlar'da yazı boyu · yazı karakteri · kod yazı karakteri · uzun satırları kaydır (Claude Code › Appearance, 28 Eyl 22:33 k1;
+    #   kullanıcı 22:32 "claude iphone gibi yazi karakteri ve olceklendirmesi istiyorum. / ustune wrap ozelligi"). Şeritteki Aa ile aynı kayıt (rc-pb2 · __rcPb2.kur).
+    ('function AyarlarSayfa({geri}) {\n',
+     'function GorunumYazi() {\n'
+     '  const [, yen] = useState(0);\n'
+     '  useEffect(() => { const f = () => yen(x => x + 1); addEventListener("rc-pb2", f); return () => removeEventListener("rc-pb2", f); }, []);\n'
+     '  const P = window.__rcPb2, hal = P ? P.hal() : {olcek: 0, wrap: "acik"};\n'
+     '  const kur = (ad, v) => { haptik(4); if (P) P.kur(ad, v); yen(x => x + 1); };\n'
+     '  return h`<div className="grup"><div className="grup-bas"><span>Yazı</span></div><div className="liste" style=${{"--girinti": "16px"}}>\n'
+     '    <div className="satir gy-boyut"><span className="orta"><span>Yazı boyutu</span><span className="gy-kaydir"><small aria-hidden="true">A</small><input type="range" min="0" max="2" step="1" value=${hal.olcek} aria-label="Yazı boyutu" onInput=${e => kur("olcek", e.target.value)}/><b aria-hidden="true">A</b></span></span></div>\n'
+     '    <div className="satir"><span className="orta"><span>Yazı karakteri</span></span><span className="deger">Sistem</span></div>\n'
+     '    <div className="satir"><span className="orta"><span>Kod yazı karakteri</span></span><span className="deger">SF Mono</span></div>\n'
+     '    <button className="satir" role="switch" aria-checked=${hal.wrap === "acik"} onClick=${() => kur("wrap", hal.wrap === "acik" ? "kapali" : "acik")}><span className="orta"><span>Uzun satırları kaydır</span></span><span className="anahtar" aria-hidden="true" aria-checked=${hal.wrap === "acik"}></span></button>\n'
+     '  </div><div className="grup-alt">Üst şeritteki Aa ile aynı ayar; biri değişince öteki de değişir.</div></div>`;\n'
+     '}\n'
+     'function AyarlarSayfa({geri}) {\n'),
+    ('<${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>\n      <div className="grup"><div className="liste" style=${{"--girinti": "16px"}}>\n        <div className="satir"><span className="orta"><span>Dil</span>',
+     '<${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>\n      <${GorunumYazi}/>\n      <div className="grup"><div className="liste" style=${{"--girinti": "16px"}}>\n        <div className="satir"><span className="orta"><span>Dil</span>'),
+    # fark 4 (sohbet) · sohbetin yazma kutusu ana ekranınkiyle aynı iki satır: [＋ · sistem hapı · mikrofon · gönder]; kaynak izi + kilit kutunun altında.
+    #   Hap form içinde olduğu için type="button" (yoksa basınca mesaj gönderirdi).
+    ('return h`<button className="pb2-hap" aria-label=${"Sistem seç · şu an " + k.ad}', 'return h`<button type="button" className="pb2-hap" aria-label=${"Sistem seç · şu an " + k.ad}'),
+    ('<${KaynakIz}/>\n      <div className="oneriler">', '<div className="oneriler">'),
+    ('<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}><${Ik} ad="yukari"/></button></div>\n      </form></div></div>`}>',
+     '<div className="alt-sat"><button type="button" className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle")}><${Ik} ad="arti"/></button><${SistemHap}/>'
+     '<button type="button" className="yuvarlak" aria-label="Sesle yaz" onClick=${() => ui.tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz")}><${Ik} ad="mikrofon"/></button>'
+     '<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}><${Ik} ad="yukari"/></button></div></div>\n      </form>'
+     '<div className="kutu-alt"><span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div></div></div>`}>'),
+    # fark 4 · yazma kutusu iki satır (Claude: metin + [＋ · model hapı · mikrofon · gönder]); kilit notu ve kaynak izi kutunun altında tek açıklama satırı
+    ('<${SistemHap}/>\n        <span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span>\n        <button className="yuvarlak" aria-label="Sesle yaz"',
+     '<${SistemHap}/>\n        <button className="yuvarlak" aria-label="Sesle yaz"'),
+    ('<${Ik} ad="yukari"/></button></div><${KaynakIz}/>\n    </div></div>`}>',
+     '<${Ik} ad="yukari"/></button></div>\n    </div><div className="kutu-alt"><span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div></div>`}>'),
+    # fark 3 · sohbet üst çubuğu: ortada kalın ad, altında durum (Claude: "Recla Move / Remote control"); ayraç yalnız metinde
+    ('const bas = h`<div className=${"robot-bas hal-" + hal}><img src=${ui.robot} alt=""/><small className=${hal !== "bosta" ? "canli" : ""}>${k ? k.ad : "Recla"} · ${HAL_YAZI[hal]}</small></div>`;',
+     'const bas = h`<div className=${"robot-bas uyum hal-" + hal}><img src=${ui.robot} alt=""/><b>${k ? k.ad : "Recla"}</b><span className="uyum-ayrac"> · </span><small className=${hal !== "bosta" ? "canli" : ""}>${HAL_YAZI[hal]}</small></div>`;'),
+]
+
+
+def uyum_yamala(y):
+    for a, b in UYUM_YAMA: y.r(a, b)
 
 
 def s82_yamala(y):

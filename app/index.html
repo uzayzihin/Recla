@@ -841,13 +841,10 @@ a.cm-marka:active{opacity:.6}
 /* S3 düzen: kesik "…" 0 · çekmecedeki iş seçici alt satırı ve yazma kutusundaki sistem hapı sığmazsa satır kırılır */
 .is-dugme .ad small{white-space:normal;overflow:visible;text-overflow:clip}
 /* telefon genişliği (375 ve masaüstündeki 393 px çerçeve): sistem hapı ikinci satırda tam genişlikte (143 px kutuda 178 px ad kesiliyordu) */
-.ana-yazim .alt-sat{grid-template-columns:44px 1fr 44px 44px}
+.ana-yazim .alt-sat{grid-template-columns:44px minmax(0,1fr) 44px 44px;column-gap:6px}
 .ana-yazim .alt-sat .yuvarlak[aria-label="Sesle yaz"]{grid-column:3;grid-row:1}
 .ana-yazim .alt-sat .gonder2{grid-column:4;grid-row:1}
-.ana-yazim .alt-sat .pb2-hap{grid-column:1/-1;grid-row:2;justify-self:start}
-/* Bağımsız denetim 1 Eki bulgu 1: kilit notu ayrı (3.) satırdaydı ve telefonda karşılamanın yerini yiyordu; artık + ile mikrofon arasındaki boş
-   hücrede (satır 1), gerekirse iki satıra kırılır. Yazma kutusu bir satır (26 px) kısalır; metin aynı. */
-.ana-yazim .alt-sat .kilit{grid-column:2;grid-row:1;min-width:0;line-height:1.25}
+.ana-yazim .alt-sat .pb2-hap{grid-column:2;grid-row:1;justify-self:start}
 /* S4: çekmecede seçili robotun adının altında soluk "Robot" (sistem adıyla karışmaz; seçilmemişken satır "Robot") */
 .cm-rob{display:flex;flex-direction:column;min-width:0}
 .cm-rob small{font-size:13px;font-weight:400;color:var(--etiket2)}
@@ -1094,6 +1091,61 @@ a.cm-marka:active{opacity:.6}
 .cz-ek{font-size:13px;color:var(--etiket2)}
 /* tur 5 görsel kontrol: uzun ipucu (robot cümlesi · "Recla çalışıyor…") dar kutuda iki satıra kayıp kesilmesin; yalnız kutu boşken */
 .yazim textarea:placeholder-shown,.ana-yazim textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ── TEK UYUM (2 Eki · şef Recla Move · kullanıcı 1 Eki 23:5x "recla.app/app claude iphone gibi bile degil") · referans: 28 Eyl 22:33-22:35
+   ekran görüntüleri (plan-anlik/20261001-TEK-UYUM-KARSILASTIRMA fark 2): Claude iPhone'da robotun cevabı balonsuz, zeminin üstünde tam genişlik düz yazı;
+   senin mesajın sağda açık balonda. Robot simgesi yalnız "yazıyor" göstergesinde (Claude'un çalışırken dönen işareti gibi). ── */
+#kok .m.r:not(.kuyruk-not) .balon{background:transparent;padding:2px 2px;max-width:100%;border-radius:0;box-shadow:none}
+#kok .m.r:not(:has(.yaziyor-b))>.yer-av{display:none}
+#kok .m.r:not(.kuyruk-not){width:100%}
+#kok .m.r+.m.r{margin-top:10px}
+/* fark 3 · sohbet üst çubuğu: Claude iPhone'daki gibi ortada kalın ad + altında durum; robot simgesi çubukta yok */
+#kok .robot-bas.uyum{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2;min-width:0}
+#kok .robot-bas.uyum img{display:none}
+#kok .robot-bas.uyum b{font-size:17px;font-weight:600;color:var(--etiket);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kok .robot-bas.uyum .uyum-ayrac{display:none}
+#kok .robot-bas.uyum small{font-size:13px;font-weight:400;color:var(--etiket2)}
+/* geri düğmesi: referanstaki yuvarlak ‹ (Claude Code ayarları, 28 Eyl 22:33 k1); yazı ekranda yok, ekran okuyucuda "Geri: …" kalır */
+#kok .nav .nav-dugme.geri{width:44px;height:44px;min-width:44px;padding:0;margin-left:4px;border-radius:50%;justify-content:center;font-size:0;gap:0;background:var(--kart);color:var(--etiket);border:1px solid var(--ayrac);box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05)}
+#kok .nav .nav-dugme.geri .i{width:22px;height:22px}
+/* fark 4 · yazma kutusu Claude iPhone gibi iki satır: metin + [＋ · sistem hapı (model hapının yerinde, 22:34 "select system") · mikrofon · gönder].
+   Hap 15 px; 375'te 151 px boşluğa "Strategic Marketing" (155 px) aralık 6 + iç pay 10 ile sığar; uzun ad hapın içinde iki satıra kırılır, kesilmez.
+   Kilit notu ve kaynak izi kutunun altında tek açıklama satırı (Claude'da kutunun altında yazı yok; iki bilgi düşmesin diye küçük ve soluk). */
+#kok .alt-sat .pb2-hap{font-size:15px;padding:4px 12px;height:auto;min-height:44px;max-width:100%;white-space:normal;line-height:1.15;text-align:left;overflow:visible;text-overflow:clip}
+#kok .kutu-alt{padding:6px 16px 0;font-size:12px;line-height:1.35;color:var(--etiket2);text-align:center}
+#kok .kutu-alt .kilit{display:inline;font-size:12px;flex:none}
+#kok .kutu-alt .kilit .i{width:12px;height:12px;vertical-align:-2px;margin-right:3px}
+#kok .kutu-alt .pb2-iz{display:inline;padding:0;font-size:12px}
+#kok .kutu-alt .pb2-iz code{font-size:11px}
+/* fark 4 (sohbet) · sohbetin yazma kutusu ana ekranınkiyle aynı kart: metin + [＋ · sistem hapı · mikrofon · gönder]; çubuk zemini yok, kart yüzer.
+   Gönder boşken soluk ama yerinde (Claude'da da görünür); dolunca tam renk. */
+#kok .yazim{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding:4px 12px calc(8px + var(--ga))}
+#kok .yazim .alan{flex-direction:column;align-items:stretch;gap:6px;border-radius:26px;padding:10px 12px 8px 14px;border:1px solid var(--ayrac);background:var(--kart)}
+#kok .yazim .alan .alt-sat{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;column-gap:6px;align-items:center}
+#kok .yazim .alan .alt-sat .pb2-hap{grid-column:2;justify-self:start}
+#kok .yazim .alan .gonder{width:44px;height:44px;transform:none;opacity:.3}
+#kok .yazim .alan .gonder.hazir{opacity:1}
+#kok .yazim .alan .gonder .i{width:19px;height:19px}
+#kok .konusma-alt .kutu-alt{padding:0 16px calc(6px + var(--ga))}
+/* fark 7 · alt sayfalar (Sistem seç · Bağlam ekle · Ekle · Sesle yaz …): Claude iPhone'daki gibi sayfa zemini ekranın zemini, seçenekler köşeleri yuvarlak
+   beyaz kartta (koyuda #20201F), solda yuvarlak ✕, ortada başlık; üst köşeler 28 px */
+#kok .tabaka{background:var(--bg);border-radius:28px 28px 0 0}
+#kok .tabaka .liste{background:var(--kart);border-radius:16px;overflow:hidden}
+#kok .tabaka-bas{padding:8px 12px 10px}
+#kok .tb-kapat{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--kart);border:1px solid var(--ayrac);color:var(--etiket);cursor:pointer}
+#kok .tb-kapat .i{width:20px;height:20px}
+#kok .tb-kapat:active{opacity:.6;transform:scale(.97)}
+/* fark 8 · Ayarlar › Yazı: yazı boyutu kaydırıcısı (Claude "Transcript text size": küçük A · çizgi · büyük A) */
+#kok .gy-boyut .orta{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding-block:8px}
+#kok .gy-kaydir{display:flex;align-items:center;gap:10px;min-height:44px}
+#kok .gy-kaydir small{font-size:13px;color:var(--etiket2)}
+#kok .gy-kaydir b{font-size:20px;font-weight:400;color:var(--etiket2)}
+#kok .gy-kaydir input{flex:1;min-width:0;height:44px;accent-color:var(--etiket);cursor:pointer}
+/* fark 6 · yan menü (Claude iPhone menüsü, 28 Eyl 22:33 k4/k5): menü zemini ekranın bir ton koyusu (#F9F9F7 → #F3F3F1 · Claude #F3F3F0),
+   "+ Yeni iş" Claude'un "New session" hapı gibi mürekkep (açıkta siyah, koyuda beyaz), profil dairesi koyu gri, "Tümü" soluk (Claude "View all"). Adlar aynı. */
+#kok .cekmece{background:color-mix(in srgb,var(--bg) 97.5%,#000)}
+#kok .cekmece-alt .dg.birincil{background:var(--etiket)!important;color:var(--bg)!important;border-color:transparent!important;box-shadow:0 4px 16px -6px rgba(0,0,0,.35)}
+#kok .cekmece-alt .avatar{background:#2B2A28!important;color:#fff!important}
+#kok .cekmece .cm-bas>span:last-child{color:var(--etiket2)!important}
 /* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): geniş ekranda tek menü tuşu sitedeki yerinde (sol üst, 1160 px kapsayıcı:
    1280'de x=60-108 · 1440'ta x=140-188); cihaz çerçevesinin içindeki menü tuşu gizli, çekmece yine çerçevede açılır */
 .app-ust{display:none}
@@ -1733,16 +1785,15 @@ function Konusma({id, ilk}) {
   };
   const liste = data ? (db.mesaj[id] || []) : [];  // tur 5: akış kayıttan (sohbet yeniden açılınca mesaj, akan metin, panel ve kuyruk notu yerinde)
   const oneriler = ["MONEY IN yolunu göster", "Onay'da ne var?", "Dünkü cevapları özetle", "Bugün kimi takip edelim?"];
-  const bas = h`<div className=${"robot-bas hal-" + hal}><img src=${ui.robot} alt=""/><small className=${hal !== "bosta" ? "canli" : ""}>${k ? k.ad : "Recla"} · ${HAL_YAZI[hal]}</small></div>`;
+  const bas = h`<div className=${"robot-bas uyum hal-" + hal}><img src=${ui.robot} alt=""/><b>${k ? k.ad : "Recla"}</b><span className="uyum-ayrac"> · </span><small className=${hal !== "bosta" ? "canli" : ""}>${HAL_YAZI[hal]}</small></div>`;
   return h`<div ref=${kref} style=${{position: "absolute", inset: 0}}>
-    <${Sayfa} baslik=${bas} kucuk=${true} sinif="konusma" sol=${h`<${GeriDugme} etiket="Sohbet"/>`} altKisim=${h`<div className="konusma-alt"><button type="button" className="yeni-mesaj" hidden=${!asagi} aria-label="En aşağı kay" onClick=${() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (el) el.scrollTop = el.scrollHeight; setAsagi(false); }}>↓ Yeni mesaj</button><${KaynakIz}/>
-      <div className="oneriler">${oneriler.map(o => h`<button className="hap" key=${o} onClick=${() => gonder(o)}>${o}</button>`)}</div>
+    <${Sayfa} baslik=${bas} kucuk=${true} sinif="konusma" sol=${h`<${GeriDugme} etiket="Sohbet"/>`} altKisim=${h`<div className="konusma-alt"><button type="button" className="yeni-mesaj" hidden=${!asagi} aria-label="En aşağı kay" onClick=${() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (el) el.scrollTop = el.scrollHeight; setAsagi(false); }}>↓ Yeni mesaj</button><div className="oneriler">${oneriler.map(o => h`<button className="hap" key=${o} onClick=${() => gonder(o)}>${o}</button>`)}</div>
       <div className="yazim"><${Kuyruk} duzenle=${t => { setYazi(t); setTimeout(() => { if (taRef.current) taRef.current.focus(); }, 0); }}/>${yk.palet}<form onSubmit=${e => { e.preventDefault(); gonder(yazi); }}>
         <div className="alan"><textarea ref=${taRef} rows="1" value=${yazi} placeholder=${ipuGoster(is7.mesgul, ipucu)} aria-label="Mesaj"
           onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; yk.yazildi(e); ipuGirdi(e.target.value); }}
           onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(yazi); } }}></textarea>
-        <button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}><${Ik} ad="yukari"/></button></div>
-      </form></div></div>`}>
+        <div className="alt-sat"><button type="button" className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle")}><${Ik} ad="arti"/></button><${SistemHap}/><button type="button" className="yuvarlak" aria-label="Sesle yaz" onClick=${() => ui.tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz")}><${Ik} ad="mikrofon"/></button><button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}><${Ik} ad="yukari"/></button></div></div>
+      </form><div className="kutu-alt"><span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div></div></div>`}>
       <div className="mesajlar" aria-live="polite">
         ${liste.map((m, i) => [m.not ? h`<${KuyrukNotu} key=${m.id} m=${m} gonder=${gonder} kaldir=${() => { const l = db.mesaj[id] || []; const j = l.indexOf(m); if (j !== -1) l.splice(j, 1); setEk(e => e.filter(x => x !== m)); }}/>` : m.gun ? h`<div className="gun-ayrac" key=${"g" + i}>${m.gun}</div>`
           : m.kart ? h`<div className="m r" key=${i}><span className="yer-av"><img src=${ui.robot} alt=""/></span><div className="eylem-kart"><b>${m.kart.baslik}</b><span>${m.kart.alt}</span>
@@ -2677,10 +2728,9 @@ function AnaEkran() {
         onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; yk.yazildi(e); ipuGirdi(e.target.value); }}
         onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(); } }}></textarea>${yazi && h`<button className="temizle" aria-label="Temizle" onClick=${() => { setYazi(""); if (ta.current) { ta.current.style.height = "auto"; ta.current.focus(); } }}><${Ik} ad="x"/></button>`}
       <div className="alt-sat"><button className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle")}><${Ik} ad="arti"/></button><${SistemHap}/>
-        <span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span>
         <button className="yuvarlak" aria-label="Sesle yaz" onClick=${() => ui.tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz")}><${Ik} ad="mikrofon"/></button>
-        <button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim() || isD.mesgul} onClick=${gonder}><${Ik} ad="yukari"/></button></div><${KaynakIz}/>
-    </div></div>`}>
+        <button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim() || isD.mesgul} onClick=${gonder}><${Ik} ad="yukari"/></button></div>
+    </div><div className="kutu-alt"><span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div></div>`}>
     <div className="karsila">
       <img src=${ui.robot} alt="Recla"/>
       <h1>${ui.kisi ? ui.kisi + ", " : ""}${bos ? "hangi işle başlayalım?" : h`<button className="baslik-is" onClick=${() => ui.isSeciciAc()} aria-label=${is.ad + " · iş değiştir"}><em>${is.ad}</em><${Ik} ad="ok" s="asagi"/></button> için bugün ne yapalım?`}</h1>
@@ -3221,7 +3271,7 @@ function useSistem() {
 }
 function SistemHap() {
   const ui = useUI(); const [s] = useSistem(); const k = kampusBul(s.k);
-  return h`<button className="pb2-hap" aria-label=${"Sistem seç · şu an " + k.ad} aria-haspopup="dialog" onClick=${() => { haptik(4); ui.tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"); }}>${k.ad}</button>`;
+  return h`<button type="button" className="pb2-hap" aria-label=${"Sistem seç · şu an " + k.ad} aria-haspopup="dialog" onClick=${() => { haptik(4); ui.tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"); }}>${k.ad}</button>`;
 }
 function KaynakIz() {
   const [s] = useSistem(); const k = kampusBul(s.k);
@@ -3265,6 +3315,18 @@ function SesTabaka() {
     <div className="liste">${ORNEK.map(t => h`<button className="satir" key=${t} onClick=${() => { ui.tabakaKapat(); setTimeout(() => ui.komutYaz(t), 300); }}><span className="orta"><span>${t}</span></span><${Ik} ad="yukari" s="ok"/></button>`)}</div>
   </div>`;
 }
+function GorunumYazi() {
+  const [, yen] = useState(0);
+  useEffect(() => { const f = () => yen(x => x + 1); addEventListener("rc-pb2", f); return () => removeEventListener("rc-pb2", f); }, []);
+  const P = window.__rcPb2, hal = P ? P.hal() : {olcek: 0, wrap: "acik"};
+  const kur = (ad, v) => { haptik(4); if (P) P.kur(ad, v); yen(x => x + 1); };
+  return h`<div className="grup"><div className="grup-bas"><span>Yazı</span></div><div className="liste" style=${{"--girinti": "16px"}}>
+    <div className="satir gy-boyut"><span className="orta"><span>Yazı boyutu</span><span className="gy-kaydir"><small aria-hidden="true">A</small><input type="range" min="0" max="2" step="1" value=${hal.olcek} aria-label="Yazı boyutu" onInput=${e => kur("olcek", e.target.value)}/><b aria-hidden="true">A</b></span></span></div>
+    <div className="satir"><span className="orta"><span>Yazı karakteri</span></span><span className="deger">Sistem</span></div>
+    <div className="satir"><span className="orta"><span>Kod yazı karakteri</span></span><span className="deger">SF Mono</span></div>
+    <button className="satir" role="switch" aria-checked=${hal.wrap === "acik"} onClick=${() => kur("wrap", hal.wrap === "acik" ? "kapali" : "acik")}><span className="orta"><span>Uzun satırları kaydır</span></span><span className="anahtar" aria-hidden="true" aria-checked=${hal.wrap === "acik"}></span></button>
+  </div><div className="grup-alt">Üst şeritteki Aa ile aynı ayar; biri değişince öteki de değişir.</div></div>`;
+}
 function AyarlarSayfa({geri}) {
   const ui = useUI(); const [tema, setTema] = useState(() => document.documentElement.getAttribute("data-theme") || "sistem");
   const temaDegis = t => { setTema(t); if (t === "sistem") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); };
@@ -3280,6 +3342,7 @@ function AyarlarSayfa({geri}) {
       <div className="grup"><div className="grup-bas"><span>Görünüm</span></div>
         <${Bolumlu} secenekler=${[["sistem", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]]} deger=${tema} degis=${temaDegis}/>
         <${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>
+      <${GorunumYazi}/>
       <div className="grup"><div className="liste" style=${{"--girinti": "16px"}}>
         <div className="satir"><span className="orta"><span>Dil</span></span><span className="deger">Türkçe</span></div>
         <button className="satir" role="switch" aria-checked=${ui.ayar.bildirim} onClick=${() => { haptik(); ui.ayarDegis("bildirim"); }}><span className="orta"><span>Bildirimler</span></span><span className="anahtar" aria-hidden="true" aria-checked=${ui.ayar.bildirim}></span></button>
@@ -3574,8 +3637,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
         <div className=${"perde" + (tabakaAcik ? " acik" : "")} onClick=${tabakaKapat}></div>
         ${tabaka && h`<div className=${"tabaka" + (tabakaAcik ? " acik" : "") + (tdy != null ? " surukle" : "")} role="dialog" aria-modal="true" aria-label=${tabaka.baslik} style=${tdy != null ? {transform: `translateY(${tdy}px)`} : null}>
           <div className="tutamak" onPointerDown=${tDown} onPointerMove=${tMove} onPointerUp=${tUp} onPointerCancel=${tUp}><i></i></div>
-          <div className="tabaka-bas"><span></span><b>${tabaka.baslik}</b><span style=${{justifySelf: "end"}}><button className="nav-dugme" onClick=${tabakaKapat}>Bitti</button></span></div>
-          <${IsBant} ad=${VERI[aktifIs].ad} hedef=${paraHedef(VERI[aktifIs])}/>
+          <div className="tabaka-bas"><span><button type="button" className="tb-kapat" aria-label="Kapat" onClick=${tabakaKapat}><${Ik} ad="x"/></button></span><b>${tabaka.baslik}</b><span></span></div>
           ${tabaka.icerik}
         </div>`}
         <div className="bildirim-alan" aria-live="polite">${bildirim && h`<div key=${bildirim.id} className=${"bildirim" + (bildirim.git_ ? " git" : "")} role="status"
