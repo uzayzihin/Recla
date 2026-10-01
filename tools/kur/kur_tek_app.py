@@ -575,7 +575,8 @@ def esit7_yamala(y, P):
     y.r('${liste.map((m, i) => m.gun ?', '${liste.map((m, i) => [m.not ? h`<${KuyrukNotu} key=${m.id} m=${m} gonder=${gonder} kaldir=${() => { const l = db.mesaj[id] || []; const j = l.indexOf(m); if (j !== -1) l.splice(j, 1); setEk(e => e.filter(x => x !== m)); }}/>` : m.gun ?')
     y.r('yenidenYaz(m.metin, mod, yon)}/>`}<//>`)}\n        ${yaziyor && h`',
         'yenidenYaz(m.metin, mod, yon)}/>`}<//>`, ...is7.paneller.filter(p => p.sohbet === id && p.sonraI === i).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)])}\n'
-        '        ${is7.paneller.filter(p => p.sohbet === id && (p.sonraI < 0 || p.sonraI >= liste.length)).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)}\n        ${yaziyor && h`')
+        '        ${is7.paneller.filter(p => p.sohbet === id && (p.sonraI < 0 || p.sonraI >= liste.length)).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)}\n'
+        '        ${!ilk && !liste.some(m => m.kim === "s") && !(IS.aktif && IS.aktif.sohbet === id) && h`<${BaslangicKarti} gonder=${gonder}/>`}\n        ${yaziyor && h`')  # tur 5 · B 5. tur: başlangıç kartı
     y.r('altKisim=${h`<div><${KaynakIz}/>',
         'altKisim=${h`<div className="konusma-alt"><button type="button" className="yeni-mesaj" hidden=${!asagi} aria-label="En aşağı kay" onClick=${() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (el) el.scrollTop = el.scrollHeight; setAsagi(false); }}>↓ Yeni mesaj</button><${KaynakIz}/>')
     y.r('<div className="yazim"><form', '<div className="yazim"><${Kuyruk} duzenle=${t => { setYazi(t); setTimeout(() => { if (taRef.current) taRef.current.focus(); }, 0); }}/>${yk.palet}<form')
@@ -592,10 +593,10 @@ def esit7_yamala(y, P):
     y.r('  const yeniSohbet = t => { if (t) dnaKapi(t, () => yeniSohbet0(t)); else yeniSohbet0(t); };',
         '  const yeniSohbet = (t, anaEkran) => { if (t && IS.mesgul) { kuyrugaAt(t); if (anaEkran) IPU.ezen = "Recla\'ya yaz..."; const sid = IS.aktif && IS.aktif.sohbet; setSekme("sohbet");\n'
         '      setYigin(y => ({...y, sohbet: sid && !y.sohbet.some(x => x.id === sid) ? [...y.sohbet, {tur: "konusma", id: sid, ilk: null, anahtar: Date.now() + Math.random()}] : y.sohbet})); isYay(); return; }\n'
-        '    if (t) dnaKapi(t, () => yeniSohbet0(t)); else yeniSohbet0(t); };')
+        '    if (t) dnaKapi(t, () => yeniSohbet0(t)); else { IPU.metin = "Recla\'ya yaz..."; isYay(); yeniSohbet0(t); } };')  # Yeni iş = canlı Yeni sohbet → showScreen home → :3911
     # tur 5 · doğrulayıcı A 3. tur: "Recla'ya yaz..." yalnız canlıda ana ekrana dönen yollarda (showScreen home → :3911): data-quick :7286 · recla-reply :7303 ·
     #   recla-first :7362 · ↩ Yanıtla :8510 · tavsiye aktar :7213. Robot kartı adımı (:5548), başlangıç adımı, arama, Yardım ana ekrana dönmez → ipucu "Recla çalışıyor…".
-    y.r('    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, dnaKapi,', '    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, yeniSohbetEv: t => yeniSohbet(t, true), dnaKapi,')
+    y.r('    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, dnaKapi,', '    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, yeniSohbetEv: t => yeniSohbet(t, true), robotSecKart: k => setAktifRobot(k), dnaKapi,')  # robotSecKart: canlı rcRobotSec (bildirim yok)
     for a in ('const ilk = () => { haptik(6); ui.yeniSohbet(', 'const oner = () => { haptik(6); ui.yeniSohbet(', 'const yanitla = x => { haptik(6); ui.yeniSohbet(',
               'if (!t) return; haptik(6); ui.yeniSohbet(', 'onClick=${() => { haptik(6); ui.yeniSohbet(SOR_ISTEM[k]'):
         y.r(a, a.replace('ui.yeniSohbet(', 'ui.yeniSohbetEv('))

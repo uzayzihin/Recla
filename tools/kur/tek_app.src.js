@@ -730,7 +730,7 @@ function soruCikar(src) {  // canlı extractQuestionsFromText birebir
 }
 const soruHal = (m, metin) => { const qs = soruCikar(metin != null ? metin : m.metin);  // tur 5: akan cevapta görünen kısımdan (canlı updateTasklistForBubble her parçada)
   if (qs.length < 3) return null; if (!m.soru) m.soru = {durum: qs.map(() => "bekliyor"), secili: -1};
-  else if (m.soru.durum.length !== qs.length) m.soru.durum = qs.map((_, i) => m.soru.durum[i] || "bekliyor");  // akarken soru eklenince seçim ve işaretler kalır (canlı tasklistCurrent :15417)
+  else if (m.soru.durum.length !== qs.length) m.soru.durum = qs.map(() => "bekliyor");  // soru sayısı değişince işaretler sıfırlanır (canlı getTasklistState :15376-15384), seçim kalır (tasklistCurrent :15417)
   return {qs, st: m.soru}; };
 // kullanıcı gönderince (canlı advanceLatestTasklist): en yeni, bekleyen sorusu olan listede seçili soru (yoksa ilk bekleyen) tamam olur, seçim silinir
 const soruIlerlet = liste => { for (let i = liste.length - 1; i >= 0; i--) { const m = liste[i]; if (m.kim !== "r" || !m.metin) continue; const x = soruHal(m); if (!x) continue;
@@ -1018,4 +1018,28 @@ function useYazimEk(yazi, setYazi, taRef) {
       : pal.liste.map((x, i) => h`<button key=${i} type="button" className=${"yk-satir" + (i === pal.i ? " secili" : "")} data-yk=${pal.tur} onMouseDown=${e => { e.preventDefault(); sec(pal, i); }}>
         <span className="yk-cmd">${pal.tur === "slash" ? x.cmd : x.ad || "?"}</span><span className="yk-etiket">${pal.tur === "slash" ? x.label : `${x.tur || "-"} · ${x.ilce || "-"} · ${P2C_DURUM[x.durum || ilkDurum(x)] || ""}`}</span></button>`)}</div>`;
   return {yazildi, tus, palet, kapat: () => setPal(null)};
+}
+
+// ── tur 5 · doğrulayıcı B 5. tur: başlangıç kartı (canlı rcBaslangicKarti :5236-5380 · rcRobotSecimHtml :4857-4874). Girişli kullanıcıda akış boşken (Yeni sohbet
+//   :17696-17702 sonrası) akışta: robot seçili değilse ROBOT SEÇ (3 robot), seçiliyse ÇALIŞAN ROBOT (değiştir · özet · motor · N adım · kuralları gör/gizle ·
+//   Nereden başlayalım? adımları · HIZ çizelgesi). Seçim/değiştir canlıda rcRobotSec (bildirim yok, ipucu robot cümlesi / "Recla'ya yaz..."). Adıma dokununca
+//   komut gönderilir (rcRobotaGonder :5372). Çizelge P'de kayıt olmadığı için canlının boş hâli (rcCizelgeGoster :5715-5719); uyum şeridi sunucu cevabı
+//   olmadan çıkmaz (rcUyumSeridiGoster :5774-5786; P'de sunucu yok). Akışa başka bir şey girince kart kalkar (:5240-5244 → P: sohbette kullanıcı mesajı yokken).
+function BaslangicKarti({gonder}) {
+  const ui = useUI(); const [kur, setKur] = useState(null); const k = ui.aktifRobot;
+  if (!k) return h`<div className="bas-kart" data-bas="sec"><div className="bas-gz">ROBOT SEÇ</div><div className="bas-baslik">Hangi motorla çalışacağız?</div>
+    <div className="bas-sec">${ROBOT_SIRA.map(a => { const r = ROBOTLAR[a]; return h`<button key=${a} type="button" className="bas-sec-kart" data-bas-sec=${a} onClick=${() => { haptik(12); setKur(null); ui.robotSecKart(a); }}>
+      <span className="bas-ad">${r.ad}</span><span className="bas-ozet">${r.ozet}</span><span className="bas-alt"><code>${r.motor}</code><i>${r.adimlar.length} adım</i></span></button>`; })}</div>
+    <p className="bas-not">Seçtiğin robot bu sohbeti yönetir: kuralları onun motorundan okur. İstediğin an değiştirirsin, değiştirince yeni sohbet açılır.</p></div>`;
+  const r = ROBOTLAR[k];
+  const kural = async () => { if (kur) { setKur(null); return; } setKur({yukle: 1}); setKur(await motorKurallari(k)); };
+  return h`<div className="bas-kart" data-bas="aktif"><div className="bas-gz">ÇALIŞAN ROBOT</div>
+    <div className="bas-akt"><div className="bas-akt-ust"><span className="bas-ad">${r.ad}</span><button type="button" className="bas-degis" onClick=${() => { haptik(6); setKur(null); ui.robotSecKart(null); }}>değiştir</button></div>
+      <p className="bas-ozet">${r.ozet}</p><div className="bas-kaynak">motor · <code>${r.motor}</code><span>${r.adimlar.length} adım</span></div>
+      <button type="button" className="bas-kural" onClick=${kural}>${kur ? "kuralları gizle" : "Bu robotun kurallarını gör"}</button>
+      ${kur && h`<div className="bas-kurallar"><${KuralPanel} s=${kur}/></div>`}</div>
+    <div className="bas-baslik">Nereden başlayalım?</div>
+    <div className="bas-adimlar">${r.adimlar.map((a, i) => h`<button key=${i} type="button" className="bas-adim" data-bas-adim=${i} onClick=${() => { haptik(10); gonder(a[2] || komutYap(r, a)); }}><span className="bas-adimad">${a[0]}</span><span className="bas-adimalt">${a[1]}</span></button>`)}</div>
+    <p className="bas-not">Adıma dokun, robot çalışır. Ya da aşağıya kendi cümleni yaz.</p>
+    <div className="bas-gz alt">HIZ</div><div className="bas-cz">Henüz hiç hareket yok.<br/><span>Robot çalıştığında satırlar burada belirir. <b>Kurgu satır göstermiyoruz.</b></span></div></div>`;
 }

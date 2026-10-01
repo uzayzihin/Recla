@@ -349,3 +349,20 @@ a.cm-marka:active{opacity:.6}
 .yk-bos{padding:12px;font-size:15px;color:var(--etiket2)}
 .gonder:disabled{opacity:.5}
 .gonder2:disabled{opacity:.5}
+/* tur 5 · başlangıç kartı (canlı rcBaslangicKarti · rcRobotSecimHtml): yeni ve boş sohbette */
+.bas-kart{margin:8px 0 6px 36px;padding:14px;border-radius:16px;background:var(--kart);border:1px solid var(--ayrac);display:flex;flex-direction:column;gap:10px;font-size:15px}
+.bas-gz{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--etiket2)}
+.bas-gz.alt{margin-top:4px}
+.bas-baslik{font-size:17px;font-weight:600;color:var(--etiket)}
+.bas-sec,.bas-adimlar{display:flex;flex-direction:column;gap:8px}
+.bas-sec-kart,.bas-adim{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--ayrac);background:var(--dolgu);color:var(--etiket);font:inherit;text-align:left;cursor:pointer}
+.bas-ad,.bas-adimad{font-weight:600}
+.bas-ozet,.bas-adimalt{font-size:15px;color:var(--etiket2)}
+.bas-alt,.bas-kaynak{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--etiket2)}
+.bas-alt i{font-style:normal}
+.bas-akt{display:flex;flex-direction:column;gap:6px}
+.bas-akt-ust{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bas-degis,.bas-kural{min-height:44px;padding:0 10px;border:0;background:none;color:var(--kirmizi-metin);font:inherit;font-size:15px;font-weight:600;cursor:pointer;align-self:flex-start}
+.bas-not{margin:0;font-size:15px;color:var(--etiket2)}
+.bas-cz{font-size:15px;color:var(--etiket2)}
+.bas-cz span{display:block;font-size:13px}

@@ -1049,6 +1049,23 @@ a.cm-marka:active{opacity:.6}
 .yk-bos{padding:12px;font-size:15px;color:var(--etiket2)}
 .gonder:disabled{opacity:.5}
 .gonder2:disabled{opacity:.5}
+/* tur 5 · başlangıç kartı (canlı rcBaslangicKarti · rcRobotSecimHtml): yeni ve boş sohbette */
+.bas-kart{margin:8px 0 6px 36px;padding:14px;border-radius:16px;background:var(--kart);border:1px solid var(--ayrac);display:flex;flex-direction:column;gap:10px;font-size:15px}
+.bas-gz{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--etiket2)}
+.bas-gz.alt{margin-top:4px}
+.bas-baslik{font-size:17px;font-weight:600;color:var(--etiket)}
+.bas-sec,.bas-adimlar{display:flex;flex-direction:column;gap:8px}
+.bas-sec-kart,.bas-adim{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--ayrac);background:var(--dolgu);color:var(--etiket);font:inherit;text-align:left;cursor:pointer}
+.bas-ad,.bas-adimad{font-weight:600}
+.bas-ozet,.bas-adimalt{font-size:15px;color:var(--etiket2)}
+.bas-alt,.bas-kaynak{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--etiket2)}
+.bas-alt i{font-style:normal}
+.bas-akt{display:flex;flex-direction:column;gap:6px}
+.bas-akt-ust{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bas-degis,.bas-kural{min-height:44px;padding:0 10px;border:0;background:none;color:var(--kirmizi-metin);font:inherit;font-size:15px;font-weight:600;cursor:pointer;align-self:flex-start}
+.bas-not{margin:0;font-size:15px;color:var(--etiket2)}
+.bas-cz{font-size:15px;color:var(--etiket2)}
+.bas-cz span{display:block;font-size:13px}
 /* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): geniş ekranda tek menü tuşu sitedeki yerinde (sol üst, 1160 px kapsayıcı:
    1280'de x=60-108 · 1440'ta x=140-188); cihaz çerçevesinin içindeki menü tuşu gizli, çekmece yine çerçevede açılır */
 .app-ust{display:none}
@@ -1702,6 +1719,7 @@ function Konusma({id, ilk}) {
               ${m.kim === "r" && h`<${RobotEk} m=${m} akan=${m.akis != null ? m.metin.slice(0, m.akis) : undefined} gonder=${gonder}/>`}
               ${m.kim === "r" && ((liste[i + 1] || {}).kim !== "r" || (liste[i + 1] || {}).kart) && h`<${GeriBildirim} metin=${m.akis != null ? m.metin.slice(0, m.akis) : m.metin} onYeni=${(mod, yon) => yenidenYaz(m.metin, mod, yon)}/>`}<//>`, ...is7.paneller.filter(p => p.sohbet === id && p.sonraI === i).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)])}
         ${is7.paneller.filter(p => p.sohbet === id && (p.sonraI < 0 || p.sonraI >= liste.length)).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)}
+        ${!ilk && !liste.some(m => m.kim === "s") && !(IS.aktif && IS.aktif.sohbet === id) && h`<${BaslangicKarti} gonder=${gonder}/>`}
         ${yaziyor && h`<div className="m r"><span className="yer-av"><img src=${ui.robot} alt=""/></span><div className="balon yaziyor-b" aria-label="Recla yazıyor"><i></i><i></i><i></i></div></div>`}
       </div>
     <//>
@@ -2049,7 +2067,7 @@ function soruCikar(src) {  // canlı extractQuestionsFromText birebir
 }
 const soruHal = (m, metin) => { const qs = soruCikar(metin != null ? metin : m.metin);  // tur 5: akan cevapta görünen kısımdan (canlı updateTasklistForBubble her parçada)
   if (qs.length < 3) return null; if (!m.soru) m.soru = {durum: qs.map(() => "bekliyor"), secili: -1};
-  else if (m.soru.durum.length !== qs.length) m.soru.durum = qs.map((_, i) => m.soru.durum[i] || "bekliyor");  // akarken soru eklenince seçim ve işaretler kalır (canlı tasklistCurrent :15417)
+  else if (m.soru.durum.length !== qs.length) m.soru.durum = qs.map(() => "bekliyor");  // soru sayısı değişince işaretler sıfırlanır (canlı getTasklistState :15376-15384), seçim kalır (tasklistCurrent :15417)
   return {qs, st: m.soru}; };
 // kullanıcı gönderince (canlı advanceLatestTasklist): en yeni, bekleyen sorusu olan listede seçili soru (yoksa ilk bekleyen) tamam olur, seçim silinir
 const soruIlerlet = liste => { for (let i = liste.length - 1; i >= 0; i--) { const m = liste[i]; if (m.kim !== "r" || !m.metin) continue; const x = soruHal(m); if (!x) continue;
@@ -2336,6 +2354,30 @@ function useYazimEk(yazi, setYazi, taRef) {
       : pal.liste.map((x, i) => h`<button key=${i} type="button" className=${"yk-satir" + (i === pal.i ? " secili" : "")} data-yk=${pal.tur} onMouseDown=${e => { e.preventDefault(); sec(pal, i); }}>
         <span className="yk-cmd">${pal.tur === "slash" ? x.cmd : x.ad || "?"}</span><span className="yk-etiket">${pal.tur === "slash" ? x.label : `${x.tur || "-"} · ${x.ilce || "-"} · ${P2C_DURUM[x.durum || ilkDurum(x)] || ""}`}</span></button>`)}</div>`;
   return {yazildi, tus, palet, kapat: () => setPal(null)};
+}
+
+// ── tur 5 · doğrulayıcı B 5. tur: başlangıç kartı (canlı rcBaslangicKarti :5236-5380 · rcRobotSecimHtml :4857-4874). Girişli kullanıcıda akış boşken (Yeni sohbet
+//   :17696-17702 sonrası) akışta: robot seçili değilse ROBOT SEÇ (3 robot), seçiliyse ÇALIŞAN ROBOT (değiştir · özet · motor · N adım · kuralları gör/gizle ·
+//   Nereden başlayalım? adımları · HIZ çizelgesi). Seçim/değiştir canlıda rcRobotSec (bildirim yok, ipucu robot cümlesi / "Recla'ya yaz..."). Adıma dokununca
+//   komut gönderilir (rcRobotaGonder :5372). Çizelge P'de kayıt olmadığı için canlının boş hâli (rcCizelgeGoster :5715-5719); uyum şeridi sunucu cevabı
+//   olmadan çıkmaz (rcUyumSeridiGoster :5774-5786; P'de sunucu yok). Akışa başka bir şey girince kart kalkar (:5240-5244 → P: sohbette kullanıcı mesajı yokken).
+function BaslangicKarti({gonder}) {
+  const ui = useUI(); const [kur, setKur] = useState(null); const k = ui.aktifRobot;
+  if (!k) return h`<div className="bas-kart" data-bas="sec"><div className="bas-gz">ROBOT SEÇ</div><div className="bas-baslik">Hangi motorla çalışacağız?</div>
+    <div className="bas-sec">${ROBOT_SIRA.map(a => { const r = ROBOTLAR[a]; return h`<button key=${a} type="button" className="bas-sec-kart" data-bas-sec=${a} onClick=${() => { haptik(12); setKur(null); ui.robotSecKart(a); }}>
+      <span className="bas-ad">${r.ad}</span><span className="bas-ozet">${r.ozet}</span><span className="bas-alt"><code>${r.motor}</code><i>${r.adimlar.length} adım</i></span></button>`; })}</div>
+    <p className="bas-not">Seçtiğin robot bu sohbeti yönetir: kuralları onun motorundan okur. İstediğin an değiştirirsin, değiştirince yeni sohbet açılır.</p></div>`;
+  const r = ROBOTLAR[k];
+  const kural = async () => { if (kur) { setKur(null); return; } setKur({yukle: 1}); setKur(await motorKurallari(k)); };
+  return h`<div className="bas-kart" data-bas="aktif"><div className="bas-gz">ÇALIŞAN ROBOT</div>
+    <div className="bas-akt"><div className="bas-akt-ust"><span className="bas-ad">${r.ad}</span><button type="button" className="bas-degis" onClick=${() => { haptik(6); setKur(null); ui.robotSecKart(null); }}>değiştir</button></div>
+      <p className="bas-ozet">${r.ozet}</p><div className="bas-kaynak">motor · <code>${r.motor}</code><span>${r.adimlar.length} adım</span></div>
+      <button type="button" className="bas-kural" onClick=${kural}>${kur ? "kuralları gizle" : "Bu robotun kurallarını gör"}</button>
+      ${kur && h`<div className="bas-kurallar"><${KuralPanel} s=${kur}/></div>`}</div>
+    <div className="bas-baslik">Nereden başlayalım?</div>
+    <div className="bas-adimlar">${r.adimlar.map((a, i) => h`<button key=${i} type="button" className="bas-adim" data-bas-adim=${i} onClick=${() => { haptik(10); gonder(a[2] || komutYap(r, a)); }}><span className="bas-adimad">${a[0]}</span><span className="bas-adimalt">${a[1]}</span></button>`)}</div>
+    <p className="bas-not">Adıma dokun, robot çalışır. Ya da aşağıya kendi cümleni yaz.</p>
+    <div className="bas-gz alt">HIZ</div><div className="bas-cz">Henüz hiç hareket yok.<br/><span>Robot çalıştığında satırlar burada belirir. <b>Kurgu satır göstermiyoruz.</b></span></div></div>`;
 }
 function LeadNot({m, kaydet}) {
   const ui = useUI(); const [v, setV] = useState(m.notlar || ""); const [et, setEt] = useState("Notu kaydet"), [mesgul, setM] = useState(false);
@@ -3328,7 +3370,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
     tabakaAc(h`<${SatisDnaTabaka} key=${"dna" + Date.now()} is=${is} devam=${devam}/>`, DNA_BASLIK); return true; };
   const yeniSohbet = (t, anaEkran) => { if (t && IS.mesgul) { kuyrugaAt(t); if (anaEkran) IPU.ezen = "Recla'ya yaz..."; const sid = IS.aktif && IS.aktif.sohbet; setSekme("sohbet");
       setYigin(y => ({...y, sohbet: sid && !y.sohbet.some(x => x.id === sid) ? [...y.sohbet, {tur: "konusma", id: sid, ilk: null, anahtar: Date.now() + Math.random()}] : y.sohbet})); isYay(); return; }
-    if (t) dnaKapi(t, () => yeniSohbet0(t)); else yeniSohbet0(t); };
+    if (t) dnaKapi(t, () => yeniSohbet0(t)); else { IPU.metin = "Recla'ya yaz..."; isYay(); yeniSohbet0(t); } };
   const yeniSohbet0 = t => {
     const id = "k" + Date.now();
     db.sohbet.unshift({id, ad: t ? (t.length > 30 ? t.slice(0, 29) + "…" : t) : ETIKET.yeni, onizleme: t || "Ne satıyorsun, kime satmak istiyorsun?", saat: "şimdi", okunmamis: 0});
@@ -3401,7 +3443,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
     musteriListe: () => { setYigin(y => ({...y, musteri: []})); setSekme("musteri"); },
     kayit: () => JSON.parse(JSON.stringify({musteri: (db.musteri || []).map(m => ({...m, pdurum: m.durum || ilkDurum(m)})), onay: db.onay || [], is: {satisBilgi: VERI[aktifIs].satisBilgi || null, sistemler: VERI[aktifIs].sistemler || [], sistem, gunHedef: db.gun.hedef}})), tabakaAc, tabakaKapat, bildir, kutla, ayar, ayarDegis, robot,
     cekmeceAc: () => setCekmece(true), cekmeceKapat: () => setCekmece(false), acSayfa, robotAc, robotSec, aktifRobot, sistem, sistemSec,
-    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, yeniSohbetEv: t => yeniSohbet(t, true), dnaKapi,
+    komut, komutYaz, komutTemizle: () => setKomut(null), yeniSohbet, yeniSohbetEv: t => yeniSohbet(t, true), robotSecKart: k => setAktifRobot(k), dnaKapi,
     akis, palet, paletDegis, is: VERI[aktifIs], isler, aktifIs, kisi: A.kisi, isSec, isSeciciAc, paraAc, akisAc, karsilamaAc, yolSec,
     cikis: () => { setYigin({sohbet: [], onay: [], cevap: [], musteri: [], daha: []}); setSekme("sohbet"); setGiris(true); }};
 
