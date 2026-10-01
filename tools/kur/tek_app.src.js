@@ -894,11 +894,11 @@ function isIptal() {  // panel İptal · kuyruk "↺ Şimdiki işi iptal et": ac
 // iş: canlı send() try/catch/finally :16547-16812. fn(a) içindeki her bekleme isBekle'dir (İptal'de IPTAL fırlatır).
 async function isCalis(sohbet, isAnahtar, fn, cikis) {
   const a = {sohbet, is: isAnahtar, kes: null, iptal: false, panel: null, zincir: Promise.resolve()};
-  IS.aktif = a; IS.mesgul = true; IPU.ezen = null; isYay();
+  IS.aktif = a; IS.mesgul = true; IPU.metin = "Recla çalışıyor… mesaj yaz, sıraya girer"; isYay();
   try { await fn(a); await a.zincir; if (a.iptal) throw IPTAL; panelDus(a, true); }
   catch (e) { panelDus(a, false); if (e !== IPTAL) throw e; await bekle(0); cikis.robot("İptal edildi. İstenirse yeniden başlatılabilir."); }
   finally {
-    if (IS.aktif === a) IS.aktif = null; IS.mesgul = !!IS.aktif; IPU.ezen = null; isYay();
+    if (IS.aktif === a) IS.aktif = null; IS.mesgul = !!IS.aktif; isYay();
     if (IS.kuyruk.length > 0) cikis.not();  // canlı :16786-16812: kuyruk varsa not; kendiliğinden gönderim yok
   }
 }
@@ -960,7 +960,9 @@ const IPUCU = ["Recla ile konuş", "Yeni segment ara: '[şehir] [ICP'in] 50 lead
 const IPU = {metin: IPUCU_ILK, idx: -1, zaman: null, deger: "", basladi: false, ezen: null};
 // canlıda "Recla'ya sor" ve benzerleri ana ekrana döner (showScreen home → :3911-3913 "Recla'ya yaz..."), sonra kutudan gönderir; meşgulse bu yazı
 //   "Recla çalışıyor…" üstünde kalır, iş bitince dönüş ezer. P: IPU.ezen (yeniSohbet meşgulken), iş başlarken ve bitince silinir.
-const ipuGoster = (mesgul, ipucu) => IPU.ezen || (mesgul ? "Recla çalışıyor… mesaj yaz, sıraya girer" : ipucu);
+// tur 5 · doğrulayıcı A 6. tur: canlıda ipucu tek değer, SON YAZAN kazanır: gönderim "Recla çalışıyor…" yazar (:16527), robot seçimi (:4853-4855) ve ana ekrana dönüş
+//   (:3911) meşgulken de üstüne yazar; dönüş yalnız boşta ve kutu boşken (:15169), iş bitince bir kez baştan (:16784).
+const ipuGoster = () => IPU.metin;
 const ipuSec = () => { const paket = new Set((db.onay || []).map(o => o.paket || "p0")).size; if (paket > 0) return `${paket} batch onayda, 'Onay kuyruğunu aç' diyebilirsiniz`; IPU.idx = (IPU.idx + 1) % IPUCU.length; return IPUCU[IPU.idx]; };
 const ipuDondur = sifirla => { if (IS.mesgul || IPU.deger) return; if (sifirla) IPU.idx = -1; IPU.metin = ipuSec(); isYay(); };
 const ipuBaslat = () => { clearInterval(IPU.zaman); ipuDondur(true); IPU.zaman = setInterval(() => ipuDondur(false), 7000); };
