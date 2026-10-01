@@ -526,7 +526,7 @@ def esit7_yamala(y, P):
     y.r('  const kref = useRef(), taRef = useRef();\n',
         '  const kref = useRef(), taRef = useRef();\n  const is7 = useIs(); const yk = useYazimEk(yazi, setYazi, taRef); const [asagi, setAsagi] = useState(false); const ipucu = useIpucu(yazi);\n'
         '  const goster = m => { (db.mesaj[id] ||= []).push(m); setEk(e => [...e, m]); };\n'
-        '  const cikis = {robot: t => goster({kim: "r", metin: t}), not: () => setEk(e => [...e, {kim: "n", not: "kuyruk", n: IS.kuyruk.length, id: "kn" + Date.now()}])};\n'
+        '  const cikis = {robot: t => goster({kim: "r", metin: t}), not: () => goster({kim: "n", not: "kuyruk", n: IS.kuyruk.length, id: "kn" + Date.now()})};  // not akışta kalır (canlı stream.appendChild)\n'
         '  useEffect(() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (!el) return; const yakin = () => el.scrollHeight - el.scrollTop - el.clientHeight < 80;\n'
         '    IS.yakin[id] = yakin; IS.kaydir[id] = y => { if (y) { el.scrollTop = el.scrollHeight; setAsagi(false); } else setAsagi(true); };  // canlı rcSoftScrollDown :15196\n'
         '    const f = () => { if (yakin()) setAsagi(false); }; el.addEventListener("scroll", f); return () => { el.removeEventListener("scroll", f); delete IS.kaydir[id]; delete IS.yakin[id]; }; }, [id]);\n')
@@ -542,7 +542,7 @@ def esit7_yamala(y, P):
         '  const dusun = async (ms, h2 = "dusunuyor", arac) => { const a = IS.aktif && IS.aktif.sohbet === id ? IS.aktif : null;\n'
         '    if (!a) { setHal(h2); setYz(true); await bekle(ms); setYz(false); setHal("bosta"); return; }\n'
         '    await a.zincir; if (a.iptal) throw IPTAL;\n'
-        '    const p = panelAc(a, null); if (!p.sonra) p.sonra = (db.mesaj[id] || []).slice(-1)[0] || null;  // panel akışta o anki son mesajın altında\n'
+        '    const p = panelAc(a, null); if (p.sonraI == null) p.sonraI = (db.mesaj[id] || []).length - 1;  // panel akışta o anki son mesajın altında (sıra no: sohbet yeniden açılınca da yerinde)\n'
         '    const gid = arac ? "t" + Date.now() : null; if (gid) gorevEkle(p, gid, aracEtiket(arac));\n'
         '    setHal(h2); setYz(true); try { await isBekle(a, ms); if (gid) gorevBit(p, gid, false); } finally { setYz(false); setHal("bosta"); } };\n')
     y.r('await dusun(1300, "ariyor");', 'await dusun(1300, "ariyor", "recla_search_leads");')
@@ -558,26 +558,36 @@ def esit7_yamala(y, P):
         '    if (ey === "yaz") { if (IS.mesgul) { kuyrugaAt(dugme ? dugme.textContent : "Taslak yaz"); return; }\n      isCalis(id, ui.aktifIs, async () => {\n      await dusun(1400, "calisiyor", "recla_send_batch");\n')
     y.r('      ui.bildir(`${hedefler.length} taslak Onay\'a düştü`, {git: "onay"});\n    } else if (ey === "ekle-aday") {',
         '      ui.bildir(`${hedefler.length} taslak Onay\'a düştü`, {git: "onay"});\n      }, cikis);\n    } else if (ey === "ekle-aday") {')
+    # tur 5 · doğrulayıcı B: robot çalışırken sohbetten çıkıp dönünce P sohbeti boştu (liste = 60 sn önbellekli sorgu kopyası + bileşenin sıfırlanan durumu).
+    #   Canlıda tek akış (#rc-stream :2717) sayfa açılıp kapanınca yerinde kalır (:4538). P: ilk okuma bittikten sonra akış doğrudan kayıttan (db.mesaj, aynı nesneler).
+    y.r('  const liste = [...(data || []), ...ek.filter(m => !(data || []).includes(m))];',
+        '  const liste = data ? (db.mesaj[id] || []) : [];  // tur 5: akış kayıttan (sohbet yeniden açılınca mesaj, akan metin, panel ve kuyruk notu yerinde)')
     # görünüm: akış · panel · not · yazma kutusu
     y.r('<div className="balon md" onClick=${mdKodKopyala} dangerouslySetInnerHTML=${{__html: mdHtml(m.metin)}}></div>',
         '<div className="balon md" onClick=${mdKodKopyala} dangerouslySetInnerHTML=${{__html: mdHtml(m.akis != null ? m.metin.slice(0, m.akis) : m.metin)}}></div>')
     y.r('${m.kim === "r" && h`<${RobotEk} m=${m} gonder=${gonder}/>`}', '${m.kim === "r" && m.akis == null && h`<${RobotEk} m=${m} gonder=${gonder}/>`}')
     y.r('!yaziyor && h`<${GeriBildirim}', '!yaziyor && m.akis == null && h`<${GeriBildirim}')
-    y.r('${liste.map((m, i) => m.gun ?', '${liste.map((m, i) => [m.not ? h`<${KuyrukNotu} key=${m.id} m=${m} gonder=${gonder} kaldir=${() => setEk(e => e.filter(x => x !== m))}/>` : m.gun ?')
+    y.r('${liste.map((m, i) => m.gun ?', '${liste.map((m, i) => [m.not ? h`<${KuyrukNotu} key=${m.id} m=${m} gonder=${gonder} kaldir=${() => { const l = db.mesaj[id] || []; const j = l.indexOf(m); if (j !== -1) l.splice(j, 1); setEk(e => e.filter(x => x !== m)); }}/>` : m.gun ?')
     y.r('yenidenYaz(m.metin, mod, yon)}/>`}<//>`)}\n        ${yaziyor && h`',
-        'yenidenYaz(m.metin, mod, yon)}/>`}<//>`, ...is7.paneller.filter(p => p.sohbet === id && p.sonra === m).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)])}\n'
-        '        ${is7.paneller.filter(p => p.sohbet === id && !p.sonra).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)}\n        ${yaziyor && h`')
+        'yenidenYaz(m.metin, mod, yon)}/>`}<//>`, ...is7.paneller.filter(p => p.sohbet === id && p.sonraI === i).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)])}\n'
+        '        ${is7.paneller.filter(p => p.sohbet === id && (p.sonraI < 0 || p.sonraI >= liste.length)).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)}\n        ${yaziyor && h`')
     y.r('altKisim=${h`<div><${KaynakIz}/>',
         'altKisim=${h`<div className="konusma-alt"><button type="button" className="yeni-mesaj" hidden=${!asagi} aria-label="En aşağı kay" onClick=${() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (el) el.scrollTop = el.scrollHeight; setAsagi(false); }}>↓ Yeni mesaj</button><${KaynakIz}/>')
     y.r('<div className="yazim"><form', '<div className="yazim"><${Kuyruk} duzenle=${t => { setYazi(t); setTimeout(() => { if (taRef.current) taRef.current.focus(); }, 0); }}/>${yk.palet}<form')
     y.r('placeholder=${ui.aktifRobot ? ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?" : "Recla\'ya yaz"}',
-        'placeholder=${is7.mesgul ? "Recla çalışıyor… mesaj yaz, sıraya girer" : ipucu}')
+        'placeholder=${ipuGoster(is7.mesgul, ipucu)}')
     y.r('onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; }}',
         'onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; yk.yazildi(e); ipuGirdi(e.target.value); }}')
     y.r('onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(yazi); } }}',
         'onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(yazi); } }}')
     y.r('<button type="submit" className=${"gonder" + (yazi.trim() ? " hazir" : "")} aria-label="Mesajı ilet">',
         '<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}>')
+    # tur 5 · doğrulayıcı A: "Recla'ya sor" · "Recla ilk mesajı atsın" · "Cevap önersin" · ↩ Yanıtla · tavsiye aktar (hepsi ui.yeniSohbet) canlıda kartı kapatıp
+    #   ana ekrana döner ve kutudan gönderir (:7280-7293 → send :16465-16473): meşgulse kuyruğa, satış bilgisi kapısından ÖNCE. P: meşgulse kuyruğa + çalışan sohbete dön.
+    y.r('  const yeniSohbet = t => { if (t) dnaKapi(t, () => yeniSohbet0(t)); else yeniSohbet0(t); };',
+        '  const yeniSohbet = t => { if (t && IS.mesgul) { kuyrugaAt(t); IPU.ezen = "Recla\'ya yaz..."; const sid = IS.aktif && IS.aktif.sohbet; setSekme("sohbet");\n'
+        '      setYigin(y => ({...y, sohbet: sid && !y.sohbet.some(x => x.id === sid) ? [...y.sohbet, {tur: "konusma", id: sid, ilk: null, anahtar: Date.now() + Math.random()}] : y.sohbet})); isYay(); return; }\n'
+        '    if (t) dnaKapi(t, () => yeniSohbet0(t)); else yeniSohbet0(t); };')
     # ana ekran yazma kutusu (canlıda aynı yazma kutusu)
     y.r('  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n',
         '  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n  const isD = useIs(); const yk = useYazimEk(yazi, setYazi, ta); const ipucu = useIpucu(yazi);\n')
@@ -586,7 +596,7 @@ def esit7_yamala(y, P):
     y.r('<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><div className="kutu">',
         '<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><${Kuyruk} duzenle=${doldur}/>${yk.palet}<div className="kutu">')
     y.r('placeholder=${r ? `${r.ad} çalışıyor. Ne sormak istersin?` : "Recla\'ya yaz…"}',
-        'placeholder=${isD.mesgul ? "Recla çalışıyor… mesaj yaz, sıraya girer" : ipucu}')
+        'placeholder=${ipuGoster(isD.mesgul, ipucu)}')
     y.r('onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }}\n        onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); gonder(); } }}',
         'onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; yk.yazildi(e); ipuGirdi(e.target.value); }}\n        onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(); } }}')
     y.r('<button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim()} onClick=${gonder}>',
@@ -766,13 +776,21 @@ def sina():
     say('S14-2 tur 5 çalışırken: ilerleme paneli + İptal + canlı iptal cümlesi + araç etiketi',
         all(x in g for x in ('function IsPaneli({p})', 'aria-label="İptal et"', '"İptal edildi. İstenirse yeniden başlatılabilir."', '"İptal ediliyor…"', '"Plan hazır"', 'recla_search_leads: "Lead aranıyor (Google Places)"')) and g.count('isCalis(id, ui.aktifIs,') == 3)
     say('S14-2 tur 5 kuyruk: meşgulken gönderim kuyruğa, başlık · ↺ · düzenle · × · bitiş notu (kendiliğinden gönderim 0)',
-        all(x in g for x in ('Sırada ${is.kuyruk.length} mesaj · Recla bitince işlenir', '↺ Şimdiki işi iptal et', 'title="Düzenle (composer\'a alır)"', '⏳ ${m.n} mesajın kuyrukta bekliyor.', '>Sıradakini gönder</button>', '>Hepsini sil</button>', '"Recla çalışıyor… mesaj yaz, sıraya girer"'))
+        'if (t && IS.mesgul) { kuyrugaAt(t);' in g and all(x in g for x in ('Sırada ${is.kuyruk.length} mesaj · Recla bitince işlenir', '↺ Şimdiki işi iptal et', 'title="Düzenle (composer\'a alır)"', '⏳ ${m.n} mesajın kuyrukta bekliyor.', '>Sıradakini gönder</button>', '>Hepsini sil</button>', '"Recla çalışıyor… mesaj yaz, sıraya girer"', 'ipuGoster(is7.mesgul, ipucu)', 'ipuGoster(isD.mesgul, ipucu)'))
         and g.count('if (IS.mesgul) { kuyrugaAt(') == 4)
     say('S14-2 tur 5 yazma kutusu: ↓ Yeni mesaj · / komutları (8) · @ müşteri · ↑ ↓ geçmiş iki kutuda',
         all(x in g for x in ('>↓ Yeni mesaj</button>', 'aria-label="En aşağı kay"', '{cmd: "/cancel", label: "Mevcut işi iptal"', '>Eşleşen lead yok</div>', '>Aranıyor…</div>')) and g.count('= useYazimEk(yazi, setYazi,') == 2 and g.count('if (yk.tus(e)) return;') == 2)
     css7 = s[s.index('/* S14-2 tur 5 · robot çalışırken'):] if '/* S14-2 tur 5 · robot çalışırken' in s else ''
     say('S14-2 tur 5 yazma kutusu ipucu: canlının 12 ipucu + paket ipucu, iki kutuda', 'function useIpucu(yazi)' in g and g.count('const ipucu = useIpucu(yazi);') == 2 and '"Recla ile konuş"' in g and g.count('ipuGirdi(e.target.value);') == 2 and "batch onayda, 'Onay kuyruğunu aç' diyebilirsiniz" in g)
     say('S14-2 tur 5 sonsuz animasyon 0 (panel · kuyruk · palet)', bool(css7) and 'infinite' not in css7[:css7.find('</style>')])
+    # tur 5: sözdizimi kapısı (bir // yorumu satırın geri kalanını yorum yaptı, sayfa hiç kurulmadı; öteki kapılar metin aradığı için geçti)
+    import tempfile
+    kirik = []
+    for i, m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', s, re.S)):
+        if len(m.group(2)) < 1000 or 'src=' in m.group(1): continue
+        with tempfile.NamedTemporaryFile('w', suffix='.mjs', delete=False) as f: f.write(m.group(2))
+        if subprocess.run(['node', '--check', f.name], capture_output=True).returncode: kirik.append(i)
+    say('betik sözdizimi: her satır içi betik node --check geçer (kırık betik 0)', not kirik)
     say('S8-2 akış/renk seçim tabakası 0 · kendiliğinden açılış 0 · #a-prototip Daha · satır şeridin Gezin haritası',
         all(x not in g for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc', 'className=${"akis-kart"'))
         and all(x in g for x in ('const gezinAc = () =>', 'const akisAc = () => gezinAc();', 'prototip: {sk: "daha"}', 'if (d === "prototip") satiraKaydir(')))

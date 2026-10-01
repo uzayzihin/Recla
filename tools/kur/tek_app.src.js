@@ -891,11 +891,11 @@ function isIptal() {  // panel İptal · kuyruk "↺ Şimdiki işi iptal et": ac
 // iş: canlı send() try/catch/finally :16547-16812. fn(a) içindeki her bekleme isBekle'dir (İptal'de IPTAL fırlatır).
 async function isCalis(sohbet, isAnahtar, fn, cikis) {
   const a = {sohbet, is: isAnahtar, kes: null, iptal: false, panel: null, zincir: Promise.resolve()};
-  IS.aktif = a; IS.mesgul = true; isYay();
+  IS.aktif = a; IS.mesgul = true; IPU.ezen = null; isYay();
   try { await fn(a); await a.zincir; if (a.iptal) throw IPTAL; panelDus(a, true); }
   catch (e) { panelDus(a, false); if (e !== IPTAL) throw e; await bekle(0); cikis.robot("İptal edildi. İstenirse yeniden başlatılabilir."); }
   finally {
-    if (IS.aktif === a) IS.aktif = null; IS.mesgul = !!IS.aktif; isYay();
+    if (IS.aktif === a) IS.aktif = null; IS.mesgul = !!IS.aktif; IPU.ezen = null; isYay();
     if (IS.kuyruk.length > 0) cikis.not();  // canlı :16786-16812: kuyruk varsa not; kendiliğinden gönderim yok
   }
 }
@@ -954,7 +954,10 @@ function KuyrukNotu({m, gonder, kaldir}) {
 //   Canlıda sahip kaydı yüklenince bir kez "Recla'ya yaz..." basılır (:3911-3913; 1,5 sn'lik dönüşle yarışır): P'de yükleme yok; ölçüm ilk değeri karşılaştırmaz.
 const IPUCU_ILK = "Ne yapalım? Örn: Kadıköy'deki kuaförleri bul";
 const IPUCU = ["Recla ile konuş", "Yeni segment ara: '[şehir] [ICP'in] 50 lead'", "Görsel at: ürün fotoğrafımı analiz et", "Bugünü özetle: sayılar + bekleyen işler", "Sıcak lead'lere takip mesajı yaz", "Plan'ı revize et: WhatsApp yerine Instagram", "Lead'lerin websitelerini araştır + skor ver", "Recla'nın haftalık raporunu göster", "En sıcak 3 lead'e bireysel mail", "Yeni şehre genişle: 'Bursa [ICP'in] 30'", "Mesaj şablonunu daha agresif yap", "Cevap gelen lead'lere yanıt taslakla"];
-const IPU = {metin: IPUCU_ILK, idx: -1, zaman: null, deger: "", basladi: false};
+const IPU = {metin: IPUCU_ILK, idx: -1, zaman: null, deger: "", basladi: false, ezen: null};
+// canlıda "Recla'ya sor" ve benzerleri ana ekrana döner (showScreen home → :3911-3913 "Recla'ya yaz..."), sonra kutudan gönderir; meşgulse bu yazı
+//   "Recla çalışıyor…" üstünde kalır, iş bitince dönüş ezer. P: IPU.ezen (yeniSohbet meşgulken), iş başlarken ve bitince silinir.
+const ipuGoster = (mesgul, ipucu) => IPU.ezen || (mesgul ? "Recla çalışıyor… mesaj yaz, sıraya girer" : ipucu);
 const ipuSec = () => { const paket = new Set((db.onay || []).map(o => o.paket || "p0")).size; if (paket > 0) return `${paket} batch onayda, 'Onay kuyruğunu aç' diyebilirsiniz`; IPU.idx = (IPU.idx + 1) % IPUCU.length; return IPUCU[IPU.idx]; };
 const ipuDondur = sifirla => { if (IS.mesgul || IPU.deger) return; if (sifirla) IPU.idx = -1; IPU.metin = ipuSec(); isYay(); };
 const ipuBaslat = () => { clearInterval(IPU.zaman); ipuDondur(true); IPU.zaman = setInterval(() => ipuDondur(false), 7000); };
@@ -985,9 +988,9 @@ function useYazimEk(yazi, setYazi, taRef) {
   const [pal, setPal] = useState(null);  // {tur: "slash"|"mention", liste, i, yukleniyor, bos, bas}
   const zaman = useRef(0);
   const koy = (v, pos) => { setYazi(v); setTimeout(() => { const e = taRef.current; if (!e) return; e.style.height = "auto"; e.style.height = Math.min(120, e.scrollHeight) + "px"; e.focus(); const k = pos == null ? v.length : pos; try { e.setSelectionRange(k, k); } catch (x) {} }, 0); };
-  const slashAc = (q, i0) => { const term = katla(q || ""); const l = SLASH.filter(c => !term || katla(c.cmd).includes(term) || katla(c.label).includes(term)); if (!l.length) { setPal(null); return; } setPal({tur: "slash", liste: l, i: i0 != null && i0 < l.length ? i0 : 0}); };
+  const slashAc = (q, i0) => { const term = trKatla(q || ""); const l = SLASH.filter(c => !term || trKatla(c.cmd).includes(term) || trKatla(c.label).includes(term));  /* canlı rcTrKatla :4934 */ if (!l.length) { setPal(null); return; } setPal({tur: "slash", liste: l, i: i0 != null && i0 < l.length ? i0 : 0}); };
   const mentionAc = (q, bas, i0) => { setPal({tur: "mention", liste: [], i: 0, yukleniyor: true, bas});
-    clearTimeout(zaman.current); zaman.current = setTimeout(() => { const t = katla(q); const l = (db.musteri || []).filter(m => katla(m.ad || "").includes(t)).sort((x, y) => (y.guncel || y.olusma || 0) - (x.guncel || x.olusma || 0)).slice(0, 8);
+    clearTimeout(zaman.current); zaman.current = setTimeout(() => { const t = String(q).toLowerCase(); const l = (db.musteri || []).filter(m => String(m.ad || "").toLowerCase().includes(t))  /* canlı ilike %q% */.sort((x, y) => (y.guncel || y.olusma || 0) - (x.guncel || x.olusma || 0)).slice(0, 8);
       setPal({tur: "mention", liste: l, i: i0 != null && i0 < l.length ? i0 : 0, bos: !l.length, bas}); }, 200); };
   const sec = (p, i) => { const x = p.liste[i]; if (!x) return; if (p.tur === "slash") { setPal(null); koy(x.prompt); return; }
     const e = taRef.current, imlec = e ? e.selectionStart : yazi.length, once = yazi.slice(0, p.bas), sonra = yazi.slice(imlec), ek = `"${x.ad || "?"}" (id ${x.id}) `;
