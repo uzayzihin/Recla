@@ -61,7 +61,10 @@
 
   // ── ortak veri ──
   var veri = null, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;
-  function durdu(v) { return !v || !v.son_yazim || (Date.now() - new Date(v.son_yazim).getTime()) > DURDU_DK * 60000; }
+  // S5-2 (1 Eki · kural 12): "akış durdu" kararı ve gösterilen saat EN YENİ KAYDIN zamanından (son[].zaman); son_yazim yalnız dosyanın yazıldığı an
+  //   (yazıcı 15 dk'da bir yazar, kayıt olmasa da tazelenir → kayıt 2 sa 10 dk eskiyken "canlı · son yazım 27 dk önce" yazıyordu).
+  function sonKayit(v) { var z = 0; ((v && v.son) || []).forEach(function (r) { var t = Date.parse(r && r.zaman); if (t > z) z = t; }); return z ? new Date(z).toISOString() : null; }
+  function durdu(v) { var z = sonKayit(v); return !z || (Date.now() - new Date(z).getTime()) > DURDU_DK * 60000; }
   function al(u) { return fetch(u, {cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
 
   // ── bant ──
@@ -314,7 +317,7 @@
     if (!v) { el.setAttribute("data-durdu", ""); parca.push(t.veriYok); }
     else {
       if (durdu(v)) el.setAttribute("data-durdu", ""); else el.removeAttribute("data-durdu");
-      parca.unshift((durdu(v) ? t.durduSon : t.canli) + once(v.son_yazim));
+      parca.unshift((durdu(v) ? t.durduSon : t.canli) + once(sonKayit(v) || v.son_yazim));
       var sy = v.sayac || {};
       if (this.tur === "cevap") { var iz = this.kaynakIzi(); parca.push(iz.kim.length + t.kimlik, iz.dis + t.dis); }
       else if (this.tur === "robot") {

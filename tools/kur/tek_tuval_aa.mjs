@@ -56,10 +56,11 @@ const isler = []; for (const y of SAYFA) for (const w of [375, 1280]) for (const
 const satir = []; const dusuk = new Map(); let kor = 0;
 async function kos({ y, w, tema, pal }) {
   const c = await b.newContext({ viewport: { width: w, height: 812 }, colorScheme: tema === 'koyu' ? 'dark' : 'light' }); await c.addInitScript(KANCA); const p = await c.newPage();
-  const r = { y, w, tema, pal };
+  const r = { y, w, tema, pal }, hata = []; p.on('pageerror', e => hata.push(String(e).slice(0, 140)));  // sayfa hatası = kör (bozuk betik tuvali hiç çizmez, yazı sayısı sessizce düşer)
   try { await p.goto(`${U}${y}?palet=${pal}&tema=${tema}`, { waitUntil: 'load', timeout: 30000 }); await p.waitForTimeout(3500);
     await p.evaluate(async () => { for (let i = 0; i < 6; i++) { scrollBy(0, innerHeight * .8); await new Promise(r => setTimeout(r, 350)); } scrollTo(0, 0); await new Promise(r => setTimeout(r, 600)); });
     r.yazi = Object.values(await p.evaluate(() => window.__tuval || {}));
+    if (hata.length) { r.kor = 'sayfa hatası: ' + hata[0]; kor++; }
   } catch (e) { r.kor = String(e.message || e).split('\n')[0].slice(0, 160); kor++; }
   await c.close(); return r;
 }

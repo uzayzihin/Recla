@@ -61,7 +61,8 @@
   // S16-1 (1 Eki): tuval yazısı AA ≥ 4,5 (fillText DOM taramasına görünmez; tools/kur/tek_tuval_aa.mjs ölçer). Açık zeminde yeşil YAZI koyu yeşil
   //   (#1F7A3A = PPB "vurgu metni", paletler.json); #34C759 yalnız ışık, pil ve çizgide (grafik). Ödülsüz hâl soluk mürekkep.
   function yesilYazi(){ return acikZemin() ? "#1F7A3A" : "#34C759"; }
-  function odulYazi_(var_){ return var_ ? yesilYazi() : (acikZemin() ? ink(.66) : "rgba(52,199,89,.8)");  // koyuda .7 → .8: #1B1A17 üstünde 4,38 → ≥ 4,5 }
+  // koyuda ödülsüz .7 → .8: #1B1A17 üstünde 4,38 → ≥ 4,5
+  function odulYazi_(var_){ return var_ ? yesilYazi() : (acikZemin() ? ink(.66) : "rgba(52,199,89,.8)"); }
   function zamanYaz(iso){
     return new Intl.DateTimeFormat(dil()==="en"?"en-GB":"tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(iso));
   }
@@ -307,7 +308,9 @@
     baslat();
   }
 
-  function durdu(){ return !veri || !veri.son_yazim || (Date.now() - new Date(veri.son_yazim).getTime()) > DURDU_DK*60000; }
+  // S5-2 (1 Eki · kural 12): karar ve saat en yeni kaydın zamanından (son[].zaman); son_yazim dosyanın yazıldığı an, kayıt olmasa da tazelenir
+  function sonKayit(){ var z = 0; ((veri && veri.son) || []).forEach(function(r){ var t = Date.parse(r && r.zaman); if (t > z) z = t; }); return z ? new Date(z).toISOString() : null; }
+  function durdu(){ var z = sonKayit(); return !z || (Date.now() - new Date(z).getTime()) > DURDU_DK*60000; }
 
   function yazilariDoldur(){
     var t = T(), d = $("durum");
@@ -320,7 +323,7 @@
       dugmeAc(false); return;
     }
     if (d){ if (durdu()) d.setAttribute("data-durdu", "1"); else d.removeAttribute("data-durdu"); }
-    yaz("durum-yazi", (durdu() ? t.durduSon : t.canli) + once(veri.son_yazim));
+    yaz("durum-yazi", (durdu() ? t.durduSon : t.canli) + once(sonKayit() || veri.son_yazim));
     var sy = veri.sayac || {}, bg = (veri.sinif && veri.sinif.bugun) || {}, robot = sy.robot || {}, sn = sy.sonuc || {};
     yaz("n-gelen", sayi(bg.H10));
     yaz("n-beyin", sayi(bg.H1) + " · " + sayi(bg.H3) + " · " + sayi(bg.H5));
