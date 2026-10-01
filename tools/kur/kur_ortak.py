@@ -91,7 +91,10 @@ KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # İkisi de ŞEF KARARI: 01-DURUM "Son kararlar" 23 Eyl 00:3x satırı (13→14 vaka, 14→15 geo; basımdan hemen önce diskten sayıldı).
 # 23 Eyl 05:5x: `satis/skills/sesli-ajan/SKILL.md` (sesli ajan Faz A, şef workflow'u; Cal.com'a gerçek randevu yazıp
 # iptal etme sınaması geçti, Gmail'de ölçüldü) → 15'ten 16'ya (şef kararı). Telefonla arama Faz B, kurulu değil.
-KAYITLI_SKILL = 16
+# 1 Eki 21:0x (şef Recla Move kararı, prototip/tek dalı): diskte 19 SKILL.md (ls Robotlar/*/skills/*/SKILL.md), BEKLEYEN_SKILL 2 → 17. Bugün yazılan/değişen:
+# kurulum/canli-sistem 18:42 · satis/teklif 18:45 · musteri-bulma/lead-makinesi 18:52 · site/prototip 18:53 · kurulum/geo 19:10 · satis/karar-gorusmesi 19:10 ·
+# musteri-bulma/outreach 20:42 (C makineleri). Main ayrı iş.
+KAYITLI_SKILL = 17
 # Diskte duran ama kurulu sayısına ŞEF KARARI olmadan girmeyen skill'ler. Ölçüm kökü elle ayıklanmaz (#45 denetimi 23 Eyl 06:19:
 # "sayfalar elle ayıklanmış bir kökten basıldı, tekrar üretilemiyor"); bekleyen skill burada adıyla ve sebebiyle durur, sayfa
 # gerçek kökten basılır. Kapı: listedeki yol diskte yoksa liste bayattır, sayfa BASILMAZ. Şef karar verince satır buradan
