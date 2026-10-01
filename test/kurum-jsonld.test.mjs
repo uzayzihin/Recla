@@ -21,6 +21,7 @@ import path from 'node:path';
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KURUM = 'https://recla.app/#kurum';
 const MARKA = 'https://recla.app/#marka';
+const PCS_LOGO = 'https://pcssoft.org/logo.png';
 const SAYFALAR = ['index.html', 'yatirimci.html', 'robots.html', 'hakkimizda.html', 'iletisim.html', 'kosullar.html',
   'gizlilik.html', 'kvkk.html', 'randevu.html', 'vaka/danismanlik-gorunurluk/index.html', 'robots/kadro/index.html', 'robots/hareket/index.html',
   ...['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'].map((a) => `robots/${a}/log/index.html`)];
@@ -68,7 +69,10 @@ export function sorunlar(ad, html, gorunen = {}) {
   if (o.name !== 'PCS Yazılım') s.push(`${ad}: #kurum adı "${o.name}" (şirketin adı PCS Yazılım; Recla markadır)`);
   if (o.legalName !== 'PCS Yazılım Organizasyon Limited Şirketi') s.push(`${ad}: legalName "${o.legalName}"`);
   for (const k of ['taxID', 'address', 'foundingDate', 'founder']) if (!o[k]) s.push(`${ad}: #kurum ${k} yok`);
-  if (o.logo) s.push(`${ad}: logo şirkete yazılmış (logo Recla'nın işareti; marka düğümünde durur)`);
+  // C6 (1 Eki): ders nbjnnQSi 02-ALTYAZI-ASR-SES.txt:11 "organization schema with name, URL, and logo" → logo şart; ama yalnız
+  // şirketin kendi logosu (pcssoft.org'un JSON-LD'sindeki adres). Recla işareti şirkete yazılırsa yine kırmızı.
+  if (!o.logo) s.push(`${ad}: #kurum logo yok (şirketin kendi logosu ${PCS_LOGO} olmalı)`);
+  else if (o.logo !== PCS_LOGO) s.push(`${ad}: logo şirkete yazılmış ama şirketin değil ("${o.logo}"; Recla işareti marka düğümünde durur)`);
   const b = o.brand;
   if (!b || b['@type'] !== 'Brand' || b['@id'] !== MARKA || b.name !== 'Recla' || b.url !== 'https://recla.app/') {
     s.push(`${ad}: #kurum içinde Brand #marka (Recla) yok ya da eksik`);
@@ -142,6 +146,11 @@ test('kırmızı: eski birleşik düğüm ("name": "Recla", markasız, logolu, i
   for (const beklenen of ['adı "Recla"', 'Brand #marka', 'logo şirkete', 'Instagram hesabı şirkete', '"Recla" adlı Organization', 'Service brand']) {
     assert.ok(s.includes(beklenen), `"${beklenen}" yakalanmadı: ${s}`);
   }
+});
+
+test('kırmızı: #kurum logosuz durur (C6 · nbjnnQSi :11 "name, URL, and logo")', () => {
+  const ld = temiz(); delete kurumu(ld).logo;
+  assert.deepEqual(sorunlar('logosuz', sar(ld), GORUNEN), ['logosuz: #kurum logo yok (şirketin kendi logosu https://pcssoft.org/logo.png olmalı)']);
 });
 
 test('kırmızı: görünür kaynağı olmayan knowsAbout ("Pazarlama teşhisi ve dijital pazarlama kurulumu") durur', () => {
