@@ -806,6 +806,9 @@ window.RC_SOZ={"BitpU5y9": "So we have a summary of the number of mentions in so
     if(R||!("requestAnimationFrame" in window)) return;
     var hedef=parseInt(String(b.textContent).replace(/\D/g,""),10);
     if(!(hedef>=50)) return;
+    /* CLS 0 şartı: kutu ÖLÇÜSÜ değişmemeli. Blok öğede metin değişimi kutuyu değiştirmez, dokunma.
+       Satır içi öğede genişlik metinle değişir → yalnız orada genişlik rezerve edilir.
+       (Ölçüldü: display'i koşulsuz inline-block yapmak /robots sayaçlarında CLS 0,062 üretti.) */
     var d=getComputedStyle(b).display;
     if(d==="inline"||d==="inline-block"){
       var w=b.getBoundingClientRect().width;
@@ -917,6 +920,11 @@ window.RC_SOZ={"BitpU5y9": "So we have a summary of the number of mentions in so
 })();
 </script>
 <script>
+/* Canlı hareket: bu portalın gördüğü satırlar aynı kökenden okunur (data-hk-kaynak). Görünürlük: iş ortağı portalında Recla'nın
+   işi ve bu iş ortağının işi; Recla portalında bütün iş, adı izinli olmayan iş ortağının satırında "iş ortağı için". Metin yalnız
+   textContent ile yazılır. Durum son yazımdan: 60 dk içinde "canlı", sonra "son kayıt N önce" (liste gizlenmez). Son hareket en yeni
+   satırdan: kaç dakika önce ve ne. Ajan koşuları ayrı listede: açan robotun asistan robotu, tuş, araç adımı, süre, işlenen jeton.
+   Cevap yoksa ya da biçimi tanınmazsa basılı metin kalır. Sonsuz animasyon yok; sekme gizliyken istek yok. */
 (function(){
   var K=document.querySelector("[data-hk-portal]"); if(!K) return;
   var URL=K.getAttribute("data-hk-kaynak"), DURDU=60, YENILE=5, GORUNUR=10;

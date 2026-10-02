@@ -538,6 +538,8 @@ addEventListener("load", function () { yerelBag(); hedefler(); setTimeout(functi
 window.__pb2Hedef = hedefler;
 } catch (e) { if (window.console) console.error("pb2-site", e); }
 })();</script><!--/rc-proto--><style id="tf-css">
+/* Ortak başlık katmanının (pb2-site) PPB'de karşılığı olmayan 5 jetonu bu sayfada PPB'ye bağlanır: menü düğmesi zemini/kenarı, gölge (saf siyah → #121110),
+   çekmece perdesi, seçili satır; çekmece kartının iç gölgesi de. Ölçüm: /iletisim'de aynı 3 izin dışı renk (#000000 gölge · #303030 · #3A3A39) var; ortak katmanın onarımı birleştiricide. */
 :root[data-zemin="duz"]{--pb2-yuvarlak:#FFFFFF;--pb2-yuvarlak-kenar:#E6E6E6;--pb2-golge:0 1px 3px rgba(18,17,16,.06),0 4px 14px rgba(18,17,16,.05);--pb2-perde:rgba(18,17,16,.18);--pb2-secili:#F0EFEC}
 @media (prefers-color-scheme:dark){:root[data-zemin="duz"]:not([data-theme="light"]){--pb2-yuvarlak:#323232;--pb2-yuvarlak-kenar:#363635;--pb2-golge:0 1px 3px rgba(18,17,16,.4);--pb2-perde:rgba(18,17,16,.5);--pb2-secili:#262626}}
 :root[data-zemin="duz"][data-theme="dark"]{--pb2-yuvarlak:#323232;--pb2-yuvarlak-kenar:#363635;--pb2-golge:0 1px 3px rgba(18,17,16,.4);--pb2-perde:rgba(18,17,16,.5);--pb2-secili:#262626}

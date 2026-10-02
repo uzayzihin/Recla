@@ -697,6 +697,8 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
     return '<div class="rc-satir"><span>' + esc(baslik) + "</span><p>" + esc(govde) + ders(k) + "</p></div>";
   }
   function bar(g, azHareket) {
+    // Sunucu sayıyı vermediyse çubuk BASILMAZ. Varsayılan koymak (38/40) uydurma sayı demekti;
+    // kutu yalnız gelen JSON'u gösterir, kendi sayısını yazmaz (XJUqWH34).
     if (typeof g.baslangic !== "number" || typeof g.cita !== "number") return "";
     var d = Math.max(0, Math.min(100, g.baslangic)), c = Math.max(0, Math.min(100, g.cita));
     return '<div class="rc-esik"><span class="rc-esik-ad">' + esc(g.ad) + (g.en_kisa ? " ·" : "") + '</span>'
@@ -715,6 +717,7 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
       + "<p class=\"rc-hamle\">" + esc((t.gostergeler.filter(function (g) { return g.en_kisa; })[0] || t.gostergeler[0]).hamle)
       + ders((t.gostergeler.filter(function (g) { return g.en_kisa; })[0] || t.gostergeler[0]).ders) + "</p></div></div>";
     h += satir(l.proje, t.proje.ad + ". " + t.proje.neden, t.proje.ders);
+    // ÖRNEK kart kısa basılır: ilk üç satır açık, kalanı tık arkasında. Ziyaretçinin KENDİ sonucu her zaman tam.
     if (kisa) h += '<details class="rc-devam"><summary>' + esc(l.devam) + "</summary>";
     h += satir(l.kabul, t.proje.kabul_sarti.metin, t.proje.kabul_sarti.ders);
     h += satir(l.butce, t.proje.gunluk_butce.metin, t.proje.gunluk_butce.ders);
@@ -799,6 +802,9 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
     if(R||!("requestAnimationFrame" in window)) return;
     var hedef=parseInt(String(b.textContent).replace(/\D/g,""),10);
     if(!(hedef>=50)) return;
+    /* CLS 0 şartı: kutu ÖLÇÜSÜ değişmemeli. Blok öğede metin değişimi kutuyu değiştirmez, dokunma.
+       Satır içi öğede genişlik metinle değişir → yalnız orada genişlik rezerve edilir.
+       (Ölçüldü: display'i koşulsuz inline-block yapmak /robots sayaçlarında CLS 0,062 üretti.) */
     var d=getComputedStyle(b).display;
     if(d==="inline"||d==="inline-block"){
       var w=b.getBoundingClientRect().width;

@@ -644,6 +644,7 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
   function icMaske(s){ if(!s) return s;
     IC_SOZ.forEach(function(p){ s=s.replace(new RegExp("(^|[^"+HARF+"])("+p[0]+")(?![" +HARF+"])","gi"),function(m,on,w){ var b=p[1]; return on+(w.charAt(0)!==w.charAt(0).toLocaleLowerCase("tr")?b.charAt(0).toLocaleUpperCase("tr")+b.slice(1):b); }); });
     return IC_KOK.test(s)?null:s; }
+  /* Her şey hareket (0088 sinif): yalnız sayı yazılır; anahtar H1-H26, değer negatif olmayan tamsayı, yoksa basılı hâl kalır. */
   var SINIF=["H1", "H3", "H5", "H6", "H4"], SKAYNAK={"dagitim": ["dağıtım", "deployment"], "depo": ["kod deposu", "code repository"], "git": ["sürüm geçmişi", "version history"], "ajan": ["ajan koşuları", "agent runs"], "akis": ["otomasyon akışları", "automation flows"], "oturum": ["oturum dökümleri", "session transcripts"], "kayit": ["iş kayıtları", "work records"], "konusma": ["konuşma kaydı", "conversation records"], "toplayici": ["toplayıcının kendi günlüğü", "the collector's own log"], "olay": ["olay kaynağı", "event source"]};
   var MS={tr:{g7:"7 günde ",son:" · son gün ",m1:"Sınıflar ayrı sayılır ve toplanmaz: bir araç çağrısı hem denenen hem okunan olabilir. Pencere ",m2:", son gün ",m3:". Sayılar canlı okuyucudan.",ok1:"Şu an okunamayan kaynak: ",ok2:"; bu kaynağın hareketi sayılara girmedi.",okn1:"Şu an okunamayan kaynaklar: ",okn2:"; bu kaynakların hareketi sayılara girmedi."},
           en:{g7:"7 days ",son:" · last day ",m1:"The classes are counted apart and not added up: one tool call can be both tried and read. Window ",m2:", last day ",m3:". The numbers come from the live reader.",ok1:"Source not readable right now: ",ok2:"; its activity is not in the counts.",okn1:"Sources not readable right now: ",okn2:"; their activity is not in the counts."}};
@@ -742,6 +743,8 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
       if(b) b.textContent=String(sn.toplam[h]||0);
       if(a){ a.removeAttribute("data-i18n"); a.textContent=MS[l].g7+(sn.g7[h]||0)+MS[l].son+(sn.bugun[h]||0); }
     });
+    /* Pencere cümlesi her geçerli cevapta yazılır. Okunamayan kaynak eki yalnız cevap kaynak durumunu taşıyınca (/robots/hareket);
+       /robots'un özet cevabı taşımaz: ek basılı hâliyle kalır. */
     var mt=kap.querySelector("[data-hk-sinif-metin]");
     if(mt){ mt.removeAttribute("data-i18n"); mt.textContent=MS[l].m1+gunAd(sn.ilk_gun,l)+" – "+gunAd(sn.son_gun,l)+MS[l].m2+gunAd(sn.son_gun,l)+MS[l].m3; }
     var ke=kap.querySelector("[data-hk-sinif-kaynak]");
@@ -792,6 +795,9 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
     if(R||!("requestAnimationFrame" in window)) return;
     var hedef=parseInt(String(b.textContent).replace(/\D/g,""),10);
     if(!(hedef>=50)) return;
+    /* CLS 0 şartı: kutu ÖLÇÜSÜ değişmemeli. Blok öğede metin değişimi kutuyu değiştirmez, dokunma.
+       Satır içi öğede genişlik metinle değişir → yalnız orada genişlik rezerve edilir.
+       (Ölçüldü: display'i koşulsuz inline-block yapmak /robots sayaçlarında CLS 0,062 üretti.) */
     var d=getComputedStyle(b).display;
     if(d==="inline"||d==="inline-block"){
       var w=b.getBoundingClientRect().width;

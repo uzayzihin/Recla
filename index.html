@@ -818,6 +818,9 @@ var eski=window.RC_CANLI_YENILE;window.RC_CANLI_YENILE=function(){if(eski)eski()
     if(R||!("requestAnimationFrame" in window)) return;
     var hedef=parseInt(String(b.textContent).replace(/\D/g,""),10);
     if(!(hedef>=50)) return;
+    /* CLS 0 şartı: kutu ÖLÇÜSÜ değişmemeli. Blok öğede metin değişimi kutuyu değiştirmez, dokunma.
+       Satır içi öğede genişlik metinle değişir → yalnız orada genişlik rezerve edilir.
+       (Ölçüldü: display'i koşulsuz inline-block yapmak /robots sayaçlarında CLS 0,062 üretti.) */
     var d=getComputedStyle(b).display;
     if(d==="inline"||d==="inline-block"){
       var w=b.getBoundingClientRect().width;

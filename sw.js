@@ -1,3 +1,15 @@
+// Recla service worker.
+// HTML/document requests are network-first so every reload gets the
+// freshest shell (no "Cmd+Shift+R / private window" dance after a
+// deploy). Static assets (icons, fonts, manifest) stay cache-first so
+// offline launch still works. Bump CACHE when SHELL contents change.
+// activate sırasında eski anahtarlar siliniyor, yeni kök taze gelir.
+// güncelleme mesajı yalnız gerçek güncellemede (ilk kurulumda yollanınca Safari'de
+// ilk ziyaret sayfayı kendiliğinden yeniliyordu).
+// döndü (saydam zemin, marka rengi #E93957); manifest'e 192/512 PNG ikonları eklendi, zemin
+// ve tema rengi site zeminine (#F6F4EF) eşitlendi. Sürüm atlanmazsa önbellekten
+// (cache-first) eski ikon sunulmaya devam eder.
+// atlanmazsa önbellekten (cache-first) eski renkli simge sunulur.
 const CACHE = 'recla-shell-v399';
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 
@@ -12,8 +24,15 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    // claim()'den ÖNCE: yalnız önceki SW'nin kontrolündeki sekmeler döner
+    // (includeUncontrolled yok). İlk kurulumda hiçbir sekme kontrollü değildir
+    // → liste boş → mesaj yok → sayfa yenilenmez. Eskiden her kurulumda
+    // yollanıyordu; Safari'de ilk ziyarette sayfa kendiliğinden yenileniyor,
+    // uçuştaki esm.sh importu iptal oluyordu ("hydrate failed").
     const guncellenenler = await self.clients.matchAll({ type: 'window' });
     await self.clients.claim();
+    // Güncelleme: önceki sürümün sekmelerine "yeni sürüm" de. Sayfa sürüm
+    // başına en fazla bir kez yeniler (sessionStorage 'recla.sw_reload_v').
     for (const c of guncellenenler) c.postMessage({ type: 'recla-sw-updated', cache: CACHE });
   })());
 });
@@ -24,6 +43,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
+  // API calls — always network, no caching, no SW interception.
   if (
     url.pathname.startsWith('/functions/') ||
     url.pathname.startsWith('/rest/') ||
@@ -37,8 +57,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Supabase JS via esm.sh — let the browser handle caching.
   if (url.hostname === 'esm.sh') return;
 
+  // Fonts (Google Fonts) — stale-while-revalidate.
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
@@ -53,6 +75,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Same-origin HTML / document requests — NETWORK-FIRST. Every reload
+  // gets the freshest shell so deploys propagate automatically without
+  // needing private windows or Cmd+Shift+R. Falls back to last-known-
+  // good cached copy only when offline.
   const isHtml = req.mode === 'navigate'
     || (req.destination === 'document')
     || url.pathname === '/'
@@ -74,6 +100,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Other same-origin shell assets — cache first, network fallback (fast launches).
   event.respondWith(
     caches.match(req).then((cached) => cached || fetch(req).then((resp) => {
       if (resp.ok && url.origin === self.location.origin) {

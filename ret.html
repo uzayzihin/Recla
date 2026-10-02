@@ -55,6 +55,7 @@ button:disabled{opacity:.45;cursor:default}
 .dip b{color:var(--ink);font-weight:600}
 .yukleniyor{color:var(--muted);font-size:14px}
 
+/* --- Ortak çerçeve: marka işareti + wordmark. Landing ile aynı işaret ve alt metin. --- */
 .rc-mark { width: 16px; height: 23px; flex: none; color: var(--brand); }
 .rc-legal__brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
 .rc-legal__brand-text { display: flex; flex-direction: column; line-height: 1.15; }
@@ -426,6 +427,9 @@ window.__pb2Hedef = hedefler;
 </main>
 
 <script>
+/* index.html ile AYNI public anon anahtar. Bu anahtar zaten tarayiciya
+   gonderiliyor ve RLS altinda calisiyor; ret_durum/ret_al disinda anon
+   hicbir seye erisemez (bkz. migration 0056). */
 window.__RECLA_SUPABASE_URL  = "https://ksbxeauuxzcwsccfjgpc.supabase.co";
 window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE";
 </script>
@@ -436,6 +440,12 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
   var E = function(s){ return String(s == null ? '' : s)
     .replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
 
+  // Jeton: /ret/<token>  ya da  /ret?t=<token>
+  //
+  // ⚠️ TESTTE YAKALANDI: eskiden yalnızca son yol parçası 'ret' ise ?t= 'ye
+  //   düşüyordu. /ret.html?t=... gibi her sapmada bağlantı ÖLÜYORDU: yani
+  //   ret linki bazı yollarda sessizce çalışmıyordu (m.9/4 ihlali).
+  //   Artık: jeton BİÇİMİNE bakılır, yola değil.
   var qT   = new URLSearchParams(location.search).get('t') || '';
   var son  = (location.pathname.replace(/\/+$/,'').split('/').pop() || '');
   var JETON_RE = /^[0-9a-fA-F]{32,128}$/;
@@ -457,6 +467,7 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
         dipnot(null));
   }
 
+  // "Yükleniyor…" gösteriyordu ve kaçış adresi hiç basılmıyordu. Artık görünür hata + adres.
   function yuklenemedi(){
     ciz('<span class="rozet rozet--stop">SAYFA YÜKLENEMEDİ</span>' +
         '<h1>Sayfa şu an açılamadı.</h1><p>Sayfayı yenile. Açılmazsa aşağıdaki adrese yaz.</p>' +
@@ -483,6 +494,7 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
   }
 
   sb.rpc('ret_durum', { p_token: jeton }).then(function(r){
+    // geçersiz jeton değil: geçerli bağlantısı olan kişiye "bağlantı geçersiz" denmez.
     if (r.error) { yuklenemedi(); return; }
     var d = (r.data && r.data[0]) || null;
     if (!d || !d.gecerli) { hata('Bağlantı geçersiz ya da süresi dolmuş.'); return; }
@@ -503,6 +515,7 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
 
     document.getElementById('btn').onclick = function(){
       var b = this; b.disabled = true; b.textContent = 'Kaydediliyor…';
+      // Kayıt olmazsa düğme geri gelir, sebep düğmenin altına yazılır. İstek reddedilirse de aynı yol
       function kaydedilemedi(mesaj){
         b.disabled = false; b.textContent = 'Evet, listeden çıkar';
         var p = document.createElement('p');

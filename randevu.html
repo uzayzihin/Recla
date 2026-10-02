@@ -428,13 +428,14 @@ window.__pb2Hedef = hedefler;
 <script>
 (function () {
   'use strict';
+  // Cal.com resmî gömme betiği (A7xKdtVS: ücretsiz katmanda HTML embed dahil).
   var ETKINLIK = 'recla/teshis-15dk';
   var bekle = document.getElementById('bekle');
   var yedek = document.getElementById('yedek');
   var kutu = document.getElementById('cal-inline');
   var yuklendi = false;
 
-  function dus(sebep) {
+  function dus(sebep) {                 // dürüst düşme: boş kutu bırakma
     if (yuklendi) return;
     console.error('randevu: takvim yüklenemedi', sebep);
     if (bekle) bekle.hidden = true;
@@ -471,8 +472,11 @@ window.__pb2Hedef = hedefler;
       calLink: ETKINLIK,
       config: { theme: 'auto' },
     });
+    // Marka: renk BİZİM sayfamızdan geçirilir (vi8KIeQK: ücretsiz katmanda marka sınırı var,
+    // uygulanmazsa sayfanın kendi çerçevesi yine Recla'nın).
     Cal('ui', { styles: { branding: { brandColor: '#C85A3A' } }, hideEventTypeDetails: false, theme: 'auto' });
 
+    // Widget gerçekten çizildi mi: ölç, varsay. 8 saniyede iframe yoksa yedeğe düş.
     var sayac = setInterval(function () {
       if (kutu.querySelector('iframe')) {
         yuklendi = true; clearInterval(sayac);

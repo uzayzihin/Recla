@@ -405,6 +405,8 @@ window.__pb2Hedef = hedefler;
   }
   function bas(t, o) {
     var h = '';
+    // Sektör ve hat bir OKUMA, yani iddia: ders kimliği taşımak zorunda (magician satır 5).
+    // İkisi de `is_tipi` bloğunda ve kimliği sunucu basıyor (dwFJ4cP7: bir iş tipi, bir proje tipi).
     h += '<section><h2>' + esc(t.isletme) + ' · ' + esc(t.sehir) + '</h2>'
        + '<div class="satir"><strong>İş tipi.</strong> ' + esc(t.is_tipi.sektor)
        + ' · hat: ' + esc(t.is_tipi.hat) + ders(t.is_tipi.ders) + '</div></section>';
@@ -417,6 +419,7 @@ window.__pb2Hedef = hedefler;
       h += satir(g.ad + ' ' + g.baslangic + ' → ' + g.cita + (g.en_kisa ? ' (en kısa kalan)' : '') + '.',
                  g.neden + ' Hamle: ' + g.hamle, g.ders);
     });
+    // Çıtanın neden 40 olduğu da bir iddia: gerekçesi ve kimliği sunucudan geliyor.
     h += satir('Çıta neden 40.', t.cita_gerekce.metin, t.cita_gerekce.ders);
     h += '</section>';
     h += '<section><h2>İlk proje</h2>'
@@ -429,6 +432,8 @@ window.__pb2Hedef = hedefler;
        + satir(t.paket.ad + ' · ' + t.paket.ucret + '.', 'Sonrası: ' + t.paket.sonrasi, t.paket.ders);
     t.uyarilar.forEach(function (u) { h += satir('Uyarı.', u.metin, u.ders); });
     h += '</section>';
+    // Bu satır bir İDDİA DEĞİL, bu çağrının ölçüsü; o yüzden ders kimliği taşımaz ve
+    // ölçü olduğu açıkça yazar (magician satır 5: kimliksiz cümle kalmasın diye etiketli).
     if (o) h += '<div class="olcu">Ölçü (iddia değil, bu çağrının kendi sayısı): '
               + esc(o.model || '?') + ' · ' + Math.round((o.sure_ms || 0) / 100) / 10
               + ' sn</div>';

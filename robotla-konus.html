@@ -48,6 +48,7 @@ p{margin:0}
 .pill.cerceve{background:transparent;color:var(--murekkep);box-shadow:none;border:1px solid var(--cizgi)}
 .pill.vurgu{background:var(--vurgu);color:#fff}
 .pill:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+/* robotla-konus · sayfaya özel. Renk ve yazı ortak.css değişkenlerinden; yeni renk 0. */
 .sayfa.konus{padding-block:28px 64px}
 .giris h1{margin:0 0 12px}
 .giris .gorunen{margin-bottom:14px}
@@ -59,6 +60,7 @@ html .sahne[data-durum="konusuyor"] button.pill.vurgu.buyuk,html .sahne[data-dur
 .pill.vurgu.buyuk{background:var(--vurgu-metin);color:#fff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.vurgu.buyuk{background:var(--vurgu);color:var(--zemin)}}
 :root[data-theme="dark"] .pill.vurgu.buyuk{background:var(--vurgu);color:var(--zemin)}
+/* Metin içi bağlar da dokunma hedefi: kutu dikeyde ≥ 44 px, satır aralığı değişmez (YctmS3iZ). */
 .durum a,.mikrofon a,.kayit a{display:inline-block;padding-block:14px;margin-block:-14px}
 .durum{font-size:15.5px;line-height:1.5;color:var(--murekkep)}
 .durum a{font-weight:600}
@@ -445,6 +447,8 @@ window.__pb2Hedef = hedefler;
 </main>
 <script type="application/json" id="konus-metin">{"dugme": "Recla'nın robotuyla konuş", "dugme_bitir": "Görüşmeyi bitir", "hazir": "Görüşme en çok üç dakika sürer. Konuşamayacak bir yerdeysen saatini kendin seç:", "izin": "Tarayıcı mikrofon izni istiyor. İzin verince görüşme başlar.", "baglaniyor": "Robota bağlanılıyor…", "konusuyor": "Görüşme sürüyor. Konuşmaya başlayabilirsin.", "robot_konusuyor": "Robot konuşuyor", "dinliyor": "Seni dinliyor", "kalan": "kalan süre", "bitti": "Görüşme bitti. Randevu yazıldıysa onay e-postası adresine gelir; yazılmadıysa saatini kendin seçebilirsin:", "h_rate_ip": "Bugün bu bağlantıdan iki görüşme yapıldı. Yarın yeniden dene ya da saatini kendin seç:", "h_rate_total": "Bugünkü görüşme sınırı doldu. Yarın yeniden dene ya da saatini kendin seç:", "h_mesgul": "Robot şu an başka görüşmelerde. Birazdan yeniden dene ya da saatini kendin seç:", "h_rate": "Kısa sürede çok deneme oldu. Bir dakika sonra yeniden dene ya da saatini kendin seç:", "h_mikrofon": "Mikrofon izni verilmedi. Uygulama içi bir tarayıcıdaysan bağlantıyı Safari ya da Chrome'da aç; değilsen adres çubuğundaki mikrofon simgesinden izin ver. Ya da saatini kendin seç:", "h_desteksiz": "Bu tarayıcı mikrofona erişemiyor. Bağlantıyı Safari ya da Chrome'da aç, ya da saatini kendin seç:", "h_varsayilan": "Robot şu an açılamadı. Saatini kendin seçebilirsin:", "h_koptu": "Bağlantı koptu, görüşme bitti. Randevu yazıldıysa onay e-postası gelir; yazılmadıysa saatini kendin seç:"}</script>
 <script type="module">
+// robotla-konus · tek düğme. Vapi Web SDK'sı AYNI ORIGIN'deki uca yönlenir; SDK'ya verilen
+// "anahtar" bir yer tutucudur, sunucu onu okumaz. Asistan kimliği ve süre tavanı sunucuda sabittir.
 const SDK = 'https://cdn.jsdelivr.net/npm/@vapi-ai/web@2.7.1/+esm';
 const UC = location.origin + '/api/robotla-konus';
 const EN_UZUN = 180;
@@ -453,9 +457,10 @@ const q = (s) => document.querySelector(s);
 const sahne = q('[data-durum]'), dugme = q('[data-dugme]'), metin = q('[data-durum-metni]');
 const canli = q('[data-canli]'), kimMetni = q('[data-kim-metni]'), sure = q('[data-sure]');
 let vapi = null, durum = 'hazir', basla = 0, tik = null, bitti = false;
+// yüklenen SDK bir koşuda görüşmeyi ~55 sn geciktirdi (önceki üç koşuda 6,9 sn).
 let sdkSozu = null;
 const sdkYukle = () => (sdkSozu = sdkSozu || import(SDK).catch((e) => { sdkSozu = null; throw e; }));
-const onYukle = () => sdkYukle().catch(() => {});
+const onYukle = () => sdkYukle().catch(() => {});   // ön yükleme sessiz; asıl çağrı hatayı yine görür
 if (document.readyState === 'complete') onYukle(); else addEventListener('load', onYukle, { once: true });
 
 function durumYap(d, m, randevuBagi) {
@@ -470,6 +475,7 @@ function durumYap(d, m, randevuBagi) {
 function kimYap(k) { sahne.dataset.kim = k; kimMetni.textContent = k === 'robot' ? M.robot_konusuyor : M.dinliyor; }
 function sureYaz() {
   const gecen = Math.floor((Date.now() - basla) / 1000);
+  // Bekçi: süre tavanı + 20 sn geçtiyse ve bitiş haberi gelmediyse görüşme bitmiş sayılır.
   if (gecen > EN_UZUN + 20 && durum === 'konusuyor') { if (vapi) vapi.stop(); return bitir(); }
   const kalan = Math.max(0, EN_UZUN - gecen);
   sure.textContent = Math.floor(kalan / 60) + ':' + String(kalan % 60).padStart(2, '0');
@@ -494,12 +500,14 @@ function bitir() {
 async function baslat() {
   bitti = false;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return hataGoster('desteksiz');
+  // Önce izin: görüşme, ziyaretçi izin penceresini okurken açılıp süresini ve günlük hakkını yemesin.
   durumYap('izin', M.izin);
   try {
     const akis = await navigator.mediaDevices.getUserMedia({ audio: true });
     akis.getTracks().forEach((t) => t.stop());
   } catch (e) { return hataGoster('mikrofon'); }
   durumYap('baglaniyor', M.baglaniyor);
+  // "Vapi is not a constructor"). İki biçim de kabul edilir.
   try {
     const m = await sdkYukle();
     const Vapi = (m.default && m.default.default) || m.default;
@@ -512,6 +520,8 @@ async function baslat() {
   vapi.on('camera-error', () => hataGoster('mikrofon'));
   vapi.on('error', (ev) => {
     if (durum === 'baglaniyor' || durum === 'izin') return hataGoster(nedenOku(ev));
+    // Görüşme sırasında yalnız bağlantıyı düşüren hata sayılır (Daily 'error' ölümcüldür; ses işleme uyarıları değil).
+    // Sessiz kopma yok: ekran "sürüyor" demeye devam etmez (Zq08YOqu).
     if (durum === 'konusuyor' && ev && (ev.type === 'daily-error' || ev.type === 'daily-call-join-error')) {
       bitti = true; if (vapi) vapi.stop(); hataGoster('koptu');
     }
@@ -528,6 +538,7 @@ dugme.addEventListener('click', () => {
 });
 addEventListener('pagehide', () => { if (vapi) vapi.stop(); });
 
+// Kaynak izi çipleri: dokununca kuralın kendi cümlesi açılır.
 document.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => {
   const acik = !b.classList.contains('acik');
   document.querySelectorAll('[data-k].acik').forEach((x) => { x.classList.remove('acik'); x.setAttribute('aria-expanded', 'false'); });

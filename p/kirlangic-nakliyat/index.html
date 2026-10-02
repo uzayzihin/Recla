@@ -579,6 +579,7 @@ window.__pb2Hedef = hedefler;
   f.telefon.setAttribute("aria-invalid",TEL.test(tel)?"false":"true");
   if(ad.length<2){mesaj(d.eksik,true);f.ad.focus();return;}
   if(!TEL.test(tel)){mesaj(d.tel,true);f.telefon.focus();return;}
+  // Uç bu alanı zorunlu sayıyor: boş gidersе 400 döner ve lead kaybolur.
   if(f.ucuncu&&f.ucuncu.hasAttribute("data-zorunlu")&&ucuncu.length<2){
    f.ucuncu.setAttribute("aria-invalid","true");mesaj(d.ucuncu,true);f.ucuncu.focus();return;}
   if(f.ucuncu) f.ucuncu.setAttribute("aria-invalid","false");
