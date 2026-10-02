@@ -233,7 +233,8 @@ def css(app):
     # ONARIM 2 · S5 CLS (/app Lighthouse 3 tekrarın 1'inde 0,2044): gövdenin varsayılan 8 px kenar boşluğu şerit yer tutucusuyla çöküyor,
     #   şerit gövdeyi esnek kutu yapınca 8 px geri açılıyordu (bütün gövde kayıyordu) → /app gövdesi baştan esnek sütun (baş bloğunda, ilk
     #   boyamadan önce; kenar boşluğu çökmez). Kenar boşluğu 8 px kalır: .bb-app bandı bunu -8 px ile karşılıyor.
-    return ('\n/* ── PALET PROTOTİPİ (fiş 20260928-0738 + PPB tek prototip 29 Eyl) · data-pp ile etkin (varsayılan ppb, ?palet=taban = palet yok) · YALNIZ PROTOTİP ── */\n'
+    # B42 (birleştirici 2 Eki): işaret öneki '/* ── PALET PROTOTİPİ' kalır (kur_ppb.PALET_BAS · kur_tek_app · gizlilik.ISARET bulur); iç fiş/sürüm notu yayında 0
+    return ('\n/* ── PALET PROTOTİPİ · data-pp ile etkin (varsayılan ppb) ── */\n'
             + '\n'.join(bloklar) + '\n' + (APP_DISIPLIN + '\n' + APP_PPB + '\nhtml body{display:flex;flex-direction:column}' if app else SITE_DISIPLIN) + '\n')
 
 def bas(yol, app):

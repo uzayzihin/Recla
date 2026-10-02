@@ -26,7 +26,7 @@
     "#rc-serit{position:sticky;top:0;z-index:2147483000;align-self:flex-start;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;box-sizing:border-box;width:100%;min-height:48px;padding:2px 12px;background:#111113;color:#F5F5F7;font:500 12.5px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;border-bottom:1px solid #2C2C2E}",
     "#rc-serit *{box-sizing:border-box;font:inherit;letter-spacing:0}",
     "#rc-serit .rc-e{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-    "#rc-serit .rc-e b{font-weight:700;background:#E0002E;color:#fff;border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:.04em}", // beyaz 11 px: #FF0033 3,96 → #E0002E 4,99
+    "#rc-serit .rc-e b{font-weight:700;background:#A03F24;color:#fff;border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:.04em}", // beyaz 11 px: #FF0033 3,96 → #E0002E 4,99
     "#rc-serit .rc-beyin{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0;margin:-13px 0;text-decoration:none}", // ONARIM 2 · S3: dokunma alanı 44 px (88×17 idi); rozet iç span'da, şerit yüksekliği aynı
     "#rc-serit .rc-beyin span{font-weight:700;font-size:11px;letter-spacing:.04em;color:#0B0B0A;background:#34C759;border-radius:4px;padding:2px 6px}",
     "#rc-serit code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#fff}",
@@ -39,11 +39,11 @@
     "#rc-serit .rc-pal{position:relative;display:inline-flex;align-items:center;gap:0;min-height:44px;border:0;background:none;padding:0}",
     "#rc-serit .rc-pal i{position:absolute;left:8px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:50%;background:var(--rc-pal-renk,#C85A3A);box-shadow:0 0 0 1px rgba(245,245,247,.55);pointer-events:none}",
     "#rc-serit .rc-pal select{padding-left:23px;min-height:44px;height:44px;min-width:44px}", // ONARIM 2 · S3: seçicinin kendisi 44 px (62×42 idi)
-    // ONARIM 2 · S11 kural 6 "tek tıkla": #FF0033 anahtarı tek dokunuş (P4 ↔ önceki palet)
+    // ONARIM 2 · S11 kural 6 "tek tıkla": anahtar tek dokunuş (P4 ↔ önceki palet) · B16 (birleştirici, tek-son ile tutarlı): şerit stilinde kırmızı → Recla Beyni --vurgu #C85A3A / --vurgu-metin #A03F24
     "#rc-serit .rc-ff{min-width:44px;padding:0 8px;background:#1C1C1E;color:#F5F5F7;border-color:#3A3A3C;display:inline-flex;align-items:center;gap:5px;font-weight:700}",
-    "#rc-serit .rc-ff i{flex:none;width:12px;height:12px;border-radius:50%;background:#FF0033;box-shadow:0 0 0 1px rgba(245,245,247,.55)}",
+    "#rc-serit .rc-ff i{flex:none;width:12px;height:12px;border-radius:50%;background:#C85A3A;box-shadow:0 0 0 1px rgba(245,245,247,.55)}",
     "#rc-serit .rc-ff[aria-pressed=true]{background:#F5F5F7;color:#111113;border-color:#F5F5F7}",
-    "#rc-serit :focus-visible,#rc-harita :focus-visible{outline:2px solid #FF0033;outline-offset:2px}",
+    "#rc-serit :focus-visible,#rc-harita :focus-visible{outline:2px solid #C85A3A;outline-offset:2px}",
     "#rc-serit :is(a,button,select):active,#rc-harita :is(a,button,input):active,#rc-gorunum :is(button,input,label):active{opacity:.62}#rc-serit button:active{transform:scale(.97)}#rc-serit select:is(:active,:focus){border-color:#F5F5F7;background-color:#2C2C2E}", // ONARIM 2 · S3: şerit denetimleri de basınca yanıt verir (seçici basınca açılır: odak rengi)
     "#rc-serit .rc-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     "@media (max-width:520px){#rc-serit .rc-e{gap:4px}#rc-serit .rc-e b,#rc-serit .rc-beyin span{padding:2px 4px}#rc-serit{padding:2px 10px;gap:4px 6px}#rc-serit .rc-d{gap:4px}#rc-serit button,#rc-serit select{padding:0 6px}#rc-serit select{max-width:none;-webkit-appearance:none;appearance:none;padding:0 18px 0 7px;background-image:linear-gradient(45deg,transparent 50%,#A1A1A8 50%),linear-gradient(135deg,#A1A1A8 50%,transparent 50%);background-position:calc(100% - 11px) 50%,calc(100% - 7px) 50%;background-size:4px 4px;background-repeat:no-repeat}#rc-serit .rc-pal select{padding-left:7px}#rc-serit .rc-pal i{display:none}#rc-serit .rc-ff-t{display:none}#rc-serit .rc-d{gap:3px}}",
