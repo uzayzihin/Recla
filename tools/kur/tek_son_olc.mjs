@@ -54,7 +54,7 @@ const imza = p => p.evaluate(() => { const d = document.documentElement; const k
   return JSON.stringify({ pp: d.getAttribute('data-pp'), theme: d.getAttribute('data-theme'), palet: d.getAttribute('data-palet'), zemin: d.getAttribute('data-zemin'), wrap: d.getAttribute('data-wrap'), baslik: d.getAttribute('data-baslik'), olcek: d.style.getPropertyValue('--rc-olcek'),
     vurgu: getComputedStyle(d).getPropertyValue('--vurgu').trim(), bg: getComputedStyle(document.body).backgroundColor, kok: k ? k.innerText.replace(/\s+/g, ' ').slice(0, 160) : null }); });
 
-// 1 · ekranlar + yasak metin + kabuk: / ve /app × 375 · 1280 × açık · koyu; /app'te 5 sekme + çekmece
+// 1 · ekranlar + yasak metin + kabuk (1c: /app alt sayfaları da): / ve /app × 375 · 1280 × açık · koyu; /app'te 5 sekme + çekmece
 for (const tema of ['light', 'dark']) for (const w of [375, 1280]) {
   const [c, p] = await sayfa(w, tema);
   for (const yol of ['/', '/app']) {
@@ -80,6 +80,25 @@ for (const [w, tema] of [[375, 'light'], [1280, 'dark']]) {
   for (const e of DERIN_EKRAN) {
     await p.goto('about:blank'); await p.goto(`${B}/app#a-${e}`); await p.waitForTimeout(1500);
     const s = await tara(p, `app-${w}-${tema === 'light' ? 'acik' : 'koyu'}#${e}`); sonuc.yasak.push(...s.yasak); sonuc.kabuk.push(...s.kabuk); s.bag.forEach(h => (sonuc.baglanti[h] ||= `/app#${e}`));
+  }
+  await c.close();
+}
+// 1c · /app alt sayfaları (şef [87765c] 2 Eki: tek_son_olc bunları da tarar; kırmızı örnek c0a352c6 önizlemesi, üst şerit
+//      "Prototip · örnek kayıtlar…" + /app/runkeyboard "PROTOTİP" rozeti → KIRMIZI olmalı). Sayfa boyunca kaydırarak, 4 ekran.
+const APP_ALT = ['/app/moduller', '/app/hesaplar', '/app/mentor', '/app/runkeyboard'];
+sonuc.app_alt = {};
+for (const tema of ['light', 'dark']) for (const w of [375, 1280]) {
+  const [c, p] = await sayfa(w, tema);
+  for (const yol of APP_ALT) {
+    await p.goto('about:blank'); await p.goto(B + yol, { waitUntil: 'load' }); await p.waitForTimeout(1500);
+    const ad = `${yol.slice(1).replace(/\//g, '_')}-${w}-${tema === 'light' ? 'acik' : 'koyu'}`;
+    await p.screenshot({ path: join(OUT, ad + '.png') }); sonuc.ekran.push(ad + '.png');
+    const once = sonuc.yasak.length;
+    const r = await tara(p, ad); sonuc.yasak.push(...r.yasak); sonuc.kabuk.push(...r.kabuk); r.bag.forEach(h => (sonuc.baglanti[h] ||= ad));
+    const t = await p.evaluate(() => document.body.scrollHeight);
+    for (let y = 700; y < t; y += 700) { await p.evaluate(v => scrollTo(0, v), y); await p.waitForTimeout(120); const s = await tara(p, `${ad}@${y}`); sonuc.yasak.push(...s.yasak.map(x => x.replace(`${ad}@${y}`, ad))); sonuc.kabuk.push(...s.kabuk.map(x => x.replace(`${ad}@${y}`, ad))); }
+    sonuc.yasak = [...new Set(sonuc.yasak)];  // kaydırmada aynı metin tek sayılır
+    sonuc.app_alt[ad] = sonuc.yasak.length - once;
   }
   await c.close();
 }
