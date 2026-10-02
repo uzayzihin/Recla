@@ -78,6 +78,9 @@ function denetle(h) {
   // #99 denetçisinin soğuk okuru: ilk ekranda açıklanmamış kaynak izi kodu okuru durduruyor; lejant misyon bölümünde.
   const hero = govde.match(/<section\b[^>]*id="hero"[\s\S]*?<\/section>/);
   if (hero && /<code class="k">/.test(hero[0])) s.push('hero\'da kaynak izi kodu var');
+  // E dalgası · anasayfa (2 Eki, E-ADIMI madde 1 · 3 · 17): ilk ekran = Recla Beyni sahnesi + kısa h1 + tek çağrı (.ilk-ekran, #beyin içinde).
+  const ilk = govde.match(/<div class="ilk-ekran">[\s\S]*?<\/div><\/div>/);
+  if (ilk && /<code class="k">/.test(ilk[0])) s.push('ilk ekranda kaynak izi kodu var');
   // 3 · tek dönüşüm: her .pill bağlantısı #teshis-formu; form #son içinde
   const pill = [...govde.matchAll(/<a class="pill[^"]*" href="([^"]+)"/g)].map((x) => x[1]);
   if (pill.length < 4) s.push(`düğme ${pill.length} (en az 4: hero · kanıt · fayda · teklif)`);
@@ -97,7 +100,9 @@ function denetle(h) {
   if (biz) s.push(`birinci çoğul (TR): "${biz[0]}"`);
   const we = ENk.match(/(?<![a-z0-9])(we|our|ours|us|let's|we're|we'll|we've)(?![a-z0-9])/);
   if (we) s.push(`birinci çoğul (EN): "${we[0]}"`);
-  const fiyat = HEPSI.match(/\d[\d.,]*\s*(?:TL|₺|\$|USD|EUR|€|lira|dolar|dollars?)(?![a-zçğıöşü])|(?:₺|\$|€)\s*\d/i);
+  // Fiyat rakamı 0 (v6 FIYAT-YENIDEN K1) → kullanıcı 30 Eyl sözüyle tek istisna: aylık abonelik 5.000 $ (SSS "Ne kadar tutar?", şef EK 2 Eki).
+  const FIYAT_IZINLI = ['Aylık abonelik ayda 5.000 $.', 'The monthly subscription is $5,000 a month.'];
+  const fiyat = FIYAT_IZINLI.reduce((t, c) => t.split(c).join(' '), HEPSI).match(/\d[\d.,]*\s*(?:TL|₺|\$|USD|EUR|€|lira|dolar|dollars?)(?![a-zçğıöşü])|(?:₺|\$|€)\s*\d/i);
   if (fiyat) s.push(`fiyat rakamı: "${fiyat[0]}"`);
   if (/(?<![a-z0-9])bakim|maintenance|upkeep/.test(trKatla(HEPSI))) s.push('"bakım" sözcüğü var');
   const L2 = /(?<![a-z0-9])(her|every|everything|only|live|today|keys?|keyboard)(?![a-z0-9])|canli|bugun/;
@@ -156,7 +161,9 @@ const KIRMIZI = [
   ['menü barı yok (main e5029fc hâli: <nav> 0)', (h) => h.replace(/<nav\b[\s\S]*?<\/nav>/, ''), 'başlıkta <nav'],
   ['RUN KEYBOARD hedefi sabitten sapar', (h) => h.replace(`<a href="${RUN_KEYBOARD_HEDEF}"><span`, '<a href="/app"><span'), 'menü bağlantıları'],
   ['Kapat düğmesi düşer', (h) => h.replace(/<button type="button" class="menu-kapat" data-menu-kapat>[\s\S]*?<\/button>/, ''), 'Kapat düğmesi'],
-  ['hero\'ya kaynak izi kodu', (h) => h.replace('sırasıyla kurarım.</span></h1>', 'sırasıyla kurarım.</span> <code class="k">XJUqWH34</code></h1>'), 'kaynak izi kodu'],
+  ['hero\'ya kaynak izi kodu', (h) => h.replace('sırasıyla kurarım.</span></p>', 'sırasıyla kurarım.</span> <code class="k">XJUqWH34</code></p>'), 'kaynak izi kodu'],
+  ['ilk ekran başlığına kaynak izi kodu', (h) => h.replace('cevaplarında var mı?</span></h1>', 'cevaplarında var mı?</span> <code class="k">XJUqWH34</code></h1>'), 'ilk ekranda kaynak izi kodu'],
+  ['izinli fiyat cümlesinden sapan fiyat', (h) => h.replaceAll('Aylık abonelik ayda 5.000 $.', 'Aylık abonelik ayda 4.000 $.'), 'fiyat rakamı'],
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],
   ['yatırım bağlantısı düğme', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a class="pill" href="/yatirimci">'), 'silik değil'],
   ['kanıt hero\'nun altından iner', (h) => h.replace('id="kanit"', 'id="kanit-x"').replace('id="problem"', 'id="kanit"').replace('id="kanit-x"', 'id="problem"'), 'bölüm sırası'],
