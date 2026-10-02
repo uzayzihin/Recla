@@ -1001,6 +1001,18 @@ def sahneli_bas(gercek=None, sessiz=False):
             for rel in kume:
                 if rel.endswith(".html") and rel not in _kk.HARIC and (sahne/rel).read_bytes() != (gercek/rel).read_bytes():
                     (sahne/rel).write_text(_kk.donustur((sahne/rel).read_text(encoding="utf-8"), rel)[0], encoding="utf-8")
+        # B9 EN katmanı (tools/kur/kur_en.py, zincirde kelimeden sonra): yasal sayfalar EN metnini data-tr/data-en ile taşır;
+        #   sahnede yeniden basılan sayfa da aynı katmandan geçer, yoksa basım EN niteliklerini siler (tarih sınaması yeşil adımı).
+        try:
+            import kur_en as _ke
+            _en_yol = pathlib.Path(__file__).resolve().parent / "parca/en-ceviri.json"; _en = json.loads(_en_yol.read_text(encoding="utf-8")) if _en_yol.exists() else {}
+        except ImportError:
+            _ke, _en = None, {}
+        if _ke is not None:
+            for rel in kume:
+                if rel in _en and rel not in _ke.HARIC and (sahne/rel).exists():
+                    m = {_ke.N(k): v for k, v in _en[rel].items()}
+                    (sahne/rel).write_text(_ke.uygula((sahne/rel).read_text(encoding="utf-8"), m)[0], encoding="utf-8")
         yeni = sorted(set(_sahne_dosyalari(sahne)) - set(kume))
         if yeni:
             raise SystemExit("kur_cerceve: sahnede beklenmeyen yeni dosya: %s. BASILMADI (yazılan dosya 0)" % yeni)

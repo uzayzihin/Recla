@@ -35,7 +35,8 @@ def katman():
     a, b = src.split('__VERI__')
     m = re.search(r'\{"basim":.*?\}(?=' + re.escape(b[:40]) + ')', s, re.S)
     if not m: sys.exit('DURDU · beyin-katman.js: veri bulunamadı')
-    yeni = a + m.group(0) + b
+    veri = m.group(0).replace('"tur":"müşteri"', '"tur":"iş ortağı"')  # kur_beyin_her_yer ile aynı: tür adı kur_kelime dilinde
+    yeni = a + veri + b
     if yeni != s: p.write_text(yeni); return 1
     return 0
 

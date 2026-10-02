@@ -125,7 +125,7 @@
     var s1 = el("section", {}, [el("h3", {text: "recla.app · " + H.site.length + " sayfa"}), el("ul", {}, H.site.map(function (x) { return bag(x[0], x[1], x[1] === "/" ? "/" : null); }))]);
     var s2 = el("section", {}, [el("h3", {text: "/app · tek prototip (A · B · C)"})]);
     H.app.forEach(function (g) { n += g[1].length; s2.appendChild(el("h4", {text: g[0]})); s2.appendChild(el("ul", {}, g[1].map(function (x) { return bag(x[0], "/app#" + x[1]); }))); });
-    var s3 = el("section", {}, [el("h3", {text: "Müşteri sayfaları"})]);
+    var s3 = el("section", {}, [el("h3", {text: "İş ortağı sayfaları"})]);
     H.musteri.forEach(function (m) { n += m[1].length; s3.appendChild(el("h4", {text: m[0]})); s3.appendChild(el("ul", {}, m[1].map(function (x) { return bag(x[0], x[1], x[1]); }))); });
     var s4 = el("section", {}, [el("h3", {text: "Yolda · portal standardı (" + H.yolda.length + " sayfa, henüz yok; bağlantı değil)"}),
       el("div", {"class": "rc-yolda"}, H.yolda.map(function (t) { return el("span", {text: t}); }))]);
@@ -163,7 +163,7 @@
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-yz="siyah"><span>Siyah · canlıdaki gibi<small>S15 · varsayılan · zemin #1B1A17, kart #20201F</small></span>' + TIK + '</button>'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-yz="claude"><span>Claude iPhone koyu<small>S3 · S16 · zemin #151515</small></span>' + TIK + '</button></div>' : '')
       + (app ? '' : '<p class="rc-g-bolum">PPB vurgusu (açık tema)</p><div class="rc-g-kart" role="radiogroup" aria-label="PPB vurgusu">'
-      + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-ppv="tur"><span>Koyu yeşil · AA [TÜRETİLDİ]<small>varsayılan · #1F9D45 işaret · #1F7A3A vurgu metni</small></span>' + TIK + '</button>'
+      + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-ppv="tur"><span>Koyu yeşil · AA · örnek<small>varsayılan · #1F9D45 işaret · #1F7A3A vurgu metni</small></span>' + TIK + '</button>'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-ppv="beyin"><span>Recla Beyni yeşili · beyin.js<small>#34C759 işaret · #1FA84A vurgu metni · açıkta AA altında</small></span>' + TIK + '</button></div>')
       + (burada === "/" ? '<p class="rc-g-bolum">Alt kısım</p><div class="rc-g-kart" role="radiogroup" aria-label="Alt kısım">'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-alt="r1"><span>R1 · prototipteki gibi<small>S15 · varsayılan · Site haritası 6 bağlantı (9684132)</small></span>' + TIK + '</button>'
