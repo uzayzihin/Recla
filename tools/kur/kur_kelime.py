@@ -99,6 +99,29 @@ UNVAN = (
 IC_IZ = (("LOCAL · ", ""), ("WORKTREE · ", ""), ("ÖZ-DENETİM · ", "Öz denetim · "), ("DENETİM · ", "Denetim · "),
          ("ÜRETİM · ", "Üretim · "), ("ONARIM · ", "Onarım · "))
 UNVAN_KALAN = re.compile(r"(?i)lider robot|lead robot|Recla Move")
+# Yapım düzeninin iç terimleri (fiş · başsız · işçi oturumu · eylem defteri) görünür metinde sade Türkçe.
+#   Kalıp ifadeler genel biçimlerden önce; alıntı ve ölçülmüş sorgu içinde birebir kalır. Ham günlük verisi (gun/*.json) dokunulmaz.
+IC_TERIM = (
+    ("Kapıdaki robot birleşmelerinde insan sözü eylem defterinde; bu akışa taşınmıyor.",
+     "İnsanın verdiği onaylar ayrı bir kayıtta tutulur; bu akışa taşınmıyor."),
+    ("sözü eylem defterinin onay alanında", "sözü ayrı onay kaydında"),
+    ("eylem defterindeki", "iş kaydındaki"), ("eylem defterinde", "iş kaydında"), ("eylem defteri", "iş kaydı"),
+    ("Çıkan işi fişiyle ve kurallarıyla karşılaştırır, hükmünü yazar", "Çıkan işi verilen görevle ve kurallarıyla karşılaştırır, sonucunu yazar"),
+    ("her değişikliği fişiyle karşılaştırıp hükmünü yazar", "her değişikliği verilen görevle karşılaştırıp sonucunu yazar"),
+    ("çıkan işi fişiyle karşılaştırdı. Her işin fişi ve denetçi hükmü", "çıkan işi verilen görevle karşılaştırdı. Her işin görevi ve denetçi sonucu"),
+    ("değişiklik fişiyle karşılaştırıldı", "değişiklik kontrol edildi"), ("değişikliği fişiyle karşılaştırdı", "değişikliği kontrol etti"),
+    ("robotlara verilen iş fişlerini açılmadan önce denetler", "robotlara verilen işleri başlamadan önce denetler"),
+    ("para satırı eksik fişi geri çevirir", "harcama sınırı eksik işi geri çevirir"),
+    ("Görev fişini, denetimi ve insan onayı kapısını tutar", "Görev tanımını, denetimi ve insan onayını tutar"),
+    ("Görev fişi", "Görev tanımı"), ("Fişteki işi", "Verilen işi"), ("Recla fişi", "Recla görevi"), ("aynı fiş (", "aynı görev ("),
+    ("İşçi oturumlarının", "Ayrı iş oturumlarının"), ("işçi oturumlarının", "ayrı iş oturumlarının"),
+    ("işçi oturumları", "ayrı iş oturumları"), ("işçi oturumunun", "ayrı iş oturumunun"), ("işçi oturumu", "ayrı iş oturumu"),
+    ("Başsız tarayıcı", "Ekransız tarayıcı"), ("başsız tarayıcı", "ekransız tarayıcı"),
+    ("Başsız koşu", "Kendi başına koşu"), ("başsız koşu", "kendi başına koşu"),
+    ("başsız robot", "kendi başına çalışan robot"), ("Başsız robot", "Kendi başına çalışan robot"),
+)
+IC_TERIM_SAYI = re.compile(r"(?<![0-9])(\d+) fiş(?![a-zçğıöşü])")      # "182 fiş" → "182 yazılı görev"
+IC_TERIM_KALAN = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:(?:[Ff]iş(?:i|ler|in|e|te|ten|iyle|leri|lerini|ini)?|[Bb]aşsız)(?![a-zçğıöşü])|[İi]şçi oturum|[Ee]ylem defter)")
 
 
 class KelimeDurdu(Exception):
@@ -188,6 +211,9 @@ def donustur(metin, ad="sayfa"):
         metin = metin.replace(e, y)
     for e, y in IC_IZ:
         metin = metin.replace(e, y)
+    for e, y in IC_TERIM:
+        metin = metin.replace(e, y)
+    metin = IC_TERIM_SAYI.sub(r"\1 yazılı görev", metin)
     for i, d in enumerate(DIS_AD):
         metin = metin.replace("\x00D%d\x00" % i, d)
     for i, a_ in enumerate(alinti):

@@ -36,7 +36,7 @@
     };
     // ONARIM 1 · S6/S15 tek menü: her sayfada aynı satırlar, aynı sıra (05:49: en üstte recla.app/app girişi, altında GEO Robot) · TR · EN her menüde.
     // Yeni satırlar (Kadro · Recla Beyni · Vakalar) sayfaların kendi başlıkları; gezinme için eklendi ("her yerde her yeri gezebilmeliyim", 16:47).
-    var MENU = [["/app", "Giriş", "Sign in", "recla.app/app", "giris"], ["/geo", "GEO robotu", "The GEO robot"], ["/robots/hareket", "Koşu klavyesi", "The run keyboard"],
+    var MENU = [["/app", "Giriş", "Sign in", "recla.app/app", "giris"], ["/geo", "GEO robotu", "The GEO robot"], ["/robots/hareket", "The Run Keyboard", "The Run Keyboard"],
       ["/robots", "Kadro", "Team"], ["/beyin", "Recla Beyni", "Recla Brain"], ["/vaka", "Vakalar", "Cases"],
       ["/hakkimizda", "Hakkımızda", "About"], ["/iletisim", "İletişim", "Contact"], ["/yatirimci", "Recla'ya yatırım", "Invest Recla", null, "silik"]];
     var UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>';

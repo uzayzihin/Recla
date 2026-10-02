@@ -1,0 +1,100 @@
+// Görünür metnin doğruluğu: yanlış bilgi satırları 0 · denetçi sayısı tek kaynaktan · "The Run Keyboard" adı çevrilmez ·
+// yapım düzeninin iç terimleri görünür metinde 0 · kartı olmayan iç kaynak etiketi çipi gerçek kimliğin yanında basılmaz.
+// Her kapının kırmızı örneği var: kapı bozuk metni yakalamazsa test düşer.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync, mkdtempSync, writeFileSync, copyFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const oku = (y) => readFileSync(path.join(KOK, y), 'utf8');
+const SAYFA10 = ['index.html', 'app/index.html', 'robots.html', 'hakkimizda.html', 'vaka/index.html', 'iletisim.html',
+  'yatirimci.html', 'geo/index.html', 'cevaplar.html', 'beyin/index.html'];
+const gorunen = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '\n')
+  .replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
+// 1 · yanlış bilgi
+const YANLIS = [
+  ['iletisim.html', /WhatsApp Komut Paneli|WhatsApp Command Panel/, 'emekli panel'],
+  ['robots.html', /Kutusu ana sayfada|box is on the home page/, 'kutu ana sayfada değil'],
+  ['hakkimizda.html', /sunucusu olmayan|without a server of its own/, 'sunucu çelişkisi'],
+  ['hakkimizda.html', /WhatsApp\/Instagram(?:'|&#x27;)dan gönderim|email\/WhatsApp\/Instagram/, 'bağlı olmayan kanal'],
+  ['hakkimizda.html', /Meta WhatsApp Business Cloud API|Meta Graph API/, 'bağlı olmayan kanal altyapıda'],
+];
+const yanlisBul = (ad, h) => YANLIS.filter(([f, d]) => f === ad && d.test(h)).map(([, , n]) => n);
+test('yeşil: yanlış bilgi satırları yayında 0', () => {
+  for (const f of new Set(YANLIS.map((x) => x[0]))) assert.deepEqual(yanlisBul(f, oku(f)), [], f);
+});
+test('kırmızı: emekli panel ve sunucu çelişkisi geri gelirse yakalanır', () => {
+  assert.deepEqual(yanlisBul('iletisim.html', '<p>Recla.app/ayarlar → WhatsApp Komut Paneli</p>'), ['emekli panel']);
+  assert.deepEqual(yanlisBul('hakkimizda.html', '<p>Recla, kendi sunucusu olmayan dağıtık bir sistem:</p>'), ['sunucu çelişkisi']);
+});
+
+// 2 · denetçi sayısı tek kaynaktan (tools/kur/envanter-son.json)
+test('yeşil: ana sayfa · /yatirimci · /robots denetçi sayısı envanterle aynı (denetci_sayi --sina)', () => {
+  const r = spawnSync('python3', ['tools/kur/denetci_sayi.py', '--sina'], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const env = JSON.parse(oku('tools/kur/envanter-son.json'));
+  const n = env.ek.find((e) => e.id === 'kanit').parca.find((p) => p.id === 'hukum').sayi;
+  for (const f of ['index.html', 'yatirimci.html', 'robots.html']) {
+    const sayilar = [...oku(f).matchAll(/(?:sayımı\)?: |count\)?: |Count of [^:<]+: |· )(\d+) (?:kontrol|checks)|(\d+) (?:denetçi kontrolü|auditor checks)/g)].map((m) => +(m[1] || m[2]));
+    assert.ok(sayilar.length > 0 && sayilar.every((x) => x === n), `${f}: ${sayilar} ≠ ${n}`);
+  }
+});
+test('kırmızı: tek sayfada elle yazılmış ayrı sayı → denetçi kapısı durur', () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'denetci-'));
+  for (const f of ['index.html', 'yatirimci.html', 'robots.html']) copyFileSync(path.join(KOK, f), path.join(tmp, f));
+  const y = readFileSync(path.join(tmp, 'yatirimci.html'), 'utf8').replace(/sayımı: (\d+) kontrol/, (m, d) => `sayımı: ${+d + 31} kontrol`);
+  writeFileSync(path.join(tmp, 'yatirimci.html'), y);
+  const r = spawnSync('python3', ['tools/kur/denetci_sayi.py', '--sina', '--kok', tmp], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 1, 'sapan sayı yakalanmadı');
+  assert.match(r.stdout, /SAPAN yatirimci\.html/);
+});
+
+// 3 · "The Run Keyboard" (kullanıcının özel adı, çevrilmez) · ayrı dallara verilen app alt klasörleri taranmaz
+const YAYIN_DISI = /^(\.git|node_modules|tools|test|docs|outputs|_eski|_onceki)(\/|$)|^app\/(mentor|runkeyboard|hesaplar|moduller)\//;
+function htmlListe(d = '', out = []) {
+  for (const a of readdirSync(path.join(KOK, d))) {
+    const r = d ? `${d}/${a}` : a;
+    if (YAYIN_DISI.test(r)) continue;
+    const st = statSync(path.join(KOK, r));
+    if (st.isDirectory()) htmlListe(r, out); else if (r.endsWith('.html')) out.push(r);
+  }
+  return out;
+}
+const ESKI_AD = /Koşu klavyesi|koşu klavyesi|The run keyboard/;
+test('yeşil: yayımlanan sayfalarda eski çeviri ad 0, menü adı "The Run Keyboard"', () => {
+  const kalan = htmlListe().filter((f) => ESKI_AD.test(oku(f)));
+  assert.deepEqual(kalan, []);
+  assert.match(oku('index.html'), /<a href="\/robots\/hareket"><span data-i18n="k\d+">The Run Keyboard<\/span>/);
+  assert.match(oku('tools/kur/kur_ortak.py'), /\("\/robots\/hareket", "The Run Keyboard", "The Run Keyboard", "menu"\)/);
+});
+test('kırmızı: çevrilmiş ad geri gelirse yakalanır', () => {
+  assert.ok(ESKI_AD.test('<span data-tr="Koşu klavyesi" data-en="The run keyboard">Koşu klavyesi</span>'));
+});
+
+// 4 · iç terimler (kur_kelime IC_TERIM katmanı)
+const IC = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:(?:[Ff]iş(?:i|ler|in|e|te|ten|iyle|leri|lerini|ini)?|[Bb]aşsız)(?![a-zçğıöşü])|[İi]şçi oturum|[Ee]ylem defter)/g;
+test('yeşil: on sayfanın görünür metninde iç terim 0', () => {
+  for (const f of SAYFA10) assert.deepEqual(gorunen(oku(f)).match(IC) || [], [], f);
+});
+test('kırmızı: iç terimli satır kapıdan geçmez; kelime katmanı sade Türkçeye çevirir', () => {
+  const ham = '<li>Recla’nın açtığı işçi oturumu: 77 · 182 fiş · Başsız koşu görevleri · eylem defterinde</li>';
+  assert.equal(gorunen(ham).match(IC).length, 4);
+  const py = 'import sys;sys.path.insert(0,"tools/kur");import kur_kelime as k;print(k.donustur(sys.argv[1])[0])';
+  const out = execFileSync('python3', ['-c', py, ham], { cwd: KOK, encoding: 'utf8' });
+  assert.deepEqual(gorunen(out).match(IC) || [], [], out);
+  assert.match(out, /ayrı iş oturumu: 77 · 182 yazılı görev · Kendi başına koşu/);
+});
+
+// 5 · kartı olmayan iç kaynak etiketi ("CS Triage §3" gibi) gerçek kimlik çipinin yanında basılmaz
+const CS_YANINDA = /<code class="k">[A-Za-z0-9]{8,26}<\/code>\s*<code class="k">(?:CS|PS)[^<]*<\/code>|<code class="k">(?:CS|PS)[^<]*<\/code>\s*<code class="k">[A-Za-z0-9]{8,26}<\/code>/;
+test('yeşil: ana sayfa · /yatirimci · /geo gerçek kimliğin yanında iç etiket çipi 0', () => {
+  for (const f of ['index.html', 'yatirimci.html', 'geo/index.html']) assert.ok(!CS_YANINDA.test(oku(f)), f);
+});
+test('kırmızı: iç etiket çipi gerçek kimliğin yanına dönerse yakalanır', () => {
+  assert.ok(CS_YANINDA.test('<code class="k">CS Triage §3</code> <code class="k">JyW8M2wX</code>'));
+});
