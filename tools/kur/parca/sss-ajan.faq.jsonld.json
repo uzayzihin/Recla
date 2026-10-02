@@ -1,0 +1,88 @@
+{
+  "@type": "FAQPage",
+  "@id": "https://recla.app/#sss",
+  "dateModified": "2026-10-02",
+  "inLanguage": "tr",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Ne kadar tutar?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Teşhis görüşmesi ücretsiz. Aylık abonelik 5.000 $, aydan aya ödenir. Bu tutarın sizin işinizdeki karşılığını teşhiste kendi rakamlarınızla hesaplarız."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ne kadar sürer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ölçülmüş bir iş ortağı örneği var mı?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Evet: adı gizli bir danışmanlık firması, taban 0/6 (22 Eylül 2026); sonrası henüz ölçülmedi. İş ortağı sonucu henüz yok."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Garanti veriyor musunuz?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Hayır, sonuç garantisi verilmez."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Hangi yapay zekâyı kullanıyorsunuz?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ölçüm, soruyu soran kişinin kullandığı yapay zekâ motorlarında yapılır; motorların adı ölçüm tablosunda yazar."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Sitemin şifresini verecek miyim?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ödemeyi nasıl yaparım?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "E-fatura ve banka havalesiyle; kart bilgisi alınmaz."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Aboneliği nasıl iptal ederim?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "E-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Beni arayıp sıkıştırır mısınız?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Bir kez aranırsın. Cevap yoksa bir hatırlatma, sonra biter."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Yaptığınız işin kanıtı nerede?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "İş ortağı sonucu henüz sıfır. Robotların yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla hareket defterinde duruyor; geçmeyenler de listede."
+      }
+    }
+  ]
+}

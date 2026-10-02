@@ -156,8 +156,8 @@
    }
   },
   "p4": {
-   "ad": "P4 · #FF0033",
-   "not": "kullanıcı: \"#FF0033 rengimiz de buydu cani ver\" · nokta #FF0033, CTA aynı ton koyulaştırılmış (beyaz yazı AA)",
+   "ad": "P4 · kızıl",
+   "not": "B16 (şef 2 Eki · kullanıcı 2 Eki 03:1x \"prototip tek in rengi niye ff0033 asiri sacma\"): eski #FF0033/#E0002E → tek-son çevirisi nokta #C85A3A, CTA #A03F24 (beyaz yazı AA 6,50)",
    "acik": {
     "z": "#F7F6F4",
     "kart": "#FFFFFF",
@@ -168,8 +168,8 @@
     "ik": "#161618",
     "iky": "#F7F6F4",
     "ikm": "#161618",
-    "v": "#FF0033",
-    "cta": "#E0002E",
+    "v": "#C85A3A",
+    "cta": "#A03F24",
     "ctay": "#FFFFFF",
     "iyi": "#1F7A3A"
    },
@@ -183,8 +183,8 @@
     "ik": "#3A3A3C",
     "iky": "#F5F5F7",
     "ikm": "#F5F5F7",
-    "v": "#FF0033",
-    "cta": "#E0002E",
+    "v": "#C85A3A",
+    "cta": "#A03F24",
     "ctay": "#FFFFFF",
     "iyi": "#6FC48A"
    }
@@ -3696,9 +3696,9 @@
    "tema": "acik",
    "yuzey": "site",
    "cift": "nokta (10) / zemin · işaret",
-   "on": "#FF0033",
+   "on": "#C85A3A",
    "arka": "#F7F6F4",
-   "oran": 3.67,
+   "oran": 3.9,
    "esik": 3.0,
    "gecti": true,
    "gerekce": null
@@ -3745,8 +3745,8 @@
    "yuzey": "app",
    "cift": "/app CTA yazısı / CTA · rakamlı rozet",
    "on": "#FFFFFF",
-   "arka": "#E0002E",
-   "oran": 4.99,
+   "arka": "#A03F24",
+   "oran": 6.5,
    "esik": 4.5,
    "gecti": true,
    "gerekce": null
@@ -3912,9 +3912,9 @@
    "tema": "koyu",
    "yuzey": "site",
    "cift": "nokta (10) / zemin · işaret",
-   "on": "#FF0033",
+   "on": "#C85A3A",
    "arka": "#111113",
-   "oran": 4.76,
+   "oran": 4.47,
    "esik": 3.0,
    "gecti": true,
    "gerekce": null
@@ -3961,8 +3961,8 @@
    "yuzey": "app",
    "cift": "/app CTA yazısı / CTA · rakamlı rozet",
    "on": "#FFFFFF",
-   "arka": "#E0002E",
-   "oran": 4.99,
+   "arka": "#A03F24",
+   "oran": 6.5,
    "esik": 4.5,
    "gecti": true,
    "gerekce": null
@@ -4027,37 +4027,5 @@
    "gecti": true,
    "gerekce": null
   }
- ],
- "kaynak": {
-  "ppb": {
-   "#F9F9F7": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · zemin (açık)",
-   "#FFFFFF": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · kart (açık)",
-   "#EDEDEC": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · kod/çip (açık)",
-   "#F0EFEC": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · hap (açık)",
-   "#F3F3F0": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · menü zemini (açık, referans k5 pikseli)",
-   "#E6E6E6": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · ayırıcı (açık)",
-   "#0B0B0B": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · birincil yazı (açık)",
-   "#151515": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · zemin (koyu)",
-   "#20201F": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · kart (koyu)",
-   "#262626": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · kod (koyu)",
-   "#323232": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · kutu (koyu)",
-   "#111111": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · menü zemini (koyu, referans k4 pikseli)",
-   "#363635": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · ayırıcı (koyu)",
-   "#F0EFEC|koyu": "Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · birincil yazı (koyu)",
-   "#5B564F": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --soluk (açık)",
-   "#A9A69C": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --soluk (koyu)",
-   "#34C759": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --pil (durum · canlı · açık anahtar; logo yeşili marka/logo-ana)",
-   "#1F7A3A": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --iyi (açık)",
-   "#6FC48A": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --iyi (koyu)",
-   "#1B1A17": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --sahne (yeşil üstünde yazı)",
-   "#8A5A00": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --bekle (açık)",
-   "#E8B45A": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --bekle (koyu)",
-   "#B3261E": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --kotu (açık)",
-   "#F28B82": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --kotu (koyu)",
-   "#C85A3A": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --vurgu (açık) · kapı (.adim.kapi border-color:var(--vurgu)) · logo üçgeni (kullanıcı 24 Eyl 02:15 \"o da turuncu ucgen logo olacak\")",
-   "#A03F24": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --vurgu-metin (açık) · /app yazılı düğme dolgusu [TÜRETİLDİ yalnız AA: beyaz yazı #C85A3A üstünde 4,22, #A03F24 üstünde 6,50]",
-   "#E07A57": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --vurgu (koyu) · kapı (koyu)",
-   "#F0A188": "Recla Beyni (beyin/index.html @eeab1bc3 :root) · --vurgu-metin (koyu)"
-  }
- }
+ ]
 }

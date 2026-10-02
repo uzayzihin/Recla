@@ -1,0 +1,55 @@
+{
+  "kod": "sss-ajan",
+  "sayfalar": [
+    {
+      "yol": "/developers",
+      "baslik": "Yapay zekâ ajanları ve geliştiriciler için rehber",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false
+    }
+  ],
+  "rewrite": [
+    {
+      "source": "/developers",
+      "destination": "/developers/index.html"
+    }
+  ],
+  "ana_sayfa": {
+    "sss_bolumu": {
+      "degistir": "index.html içindeki <section class=\"bolum sss\" id=\"sss\"> … </section> (tek bölüm)",
+      "ile": "tools/kur/parca/sss-ajan.sss.html"
+    },
+    "jsonld_faqpage": {
+      "degistir": "ana sayfa JSON-LD @graph içindeki FAQPage düğümü (@id https://recla.app/#sss)",
+      "ile": "tools/kur/parca/sss-ajan.faq.jsonld.json"
+    },
+    "i18n": {
+      "dosya": "tools/kur/parca/sss-ajan.i18n.json",
+      "nereye": "index.html `var TR={…}, EN={…}` sözlüklerine TR → TR, EN → EN (yeni anahtarlar sssa-*; eski k131 artık kullanılmıyor, silinmez)"
+    },
+    "rc_kimlik_ek": {
+      "dosya": "tools/kur/parca/sss-ajan.kimlik.json",
+      "nereye": "index.html window.RC_KIMLIK (anahtar = okunur etiket, değer = ad) ve window.RC_SOZ (anahtar = etiket, değer = soz)"
+    },
+    "alt_bilgi_tarih": {
+      "oneri": "ders: görünür son güncelleme alt bilgide (footer)",
+      "kaynak": "AI Automation · K1476 (TBhS34km ASR:36 \"Add a visible last updated date on the footer.\")",
+      "karar": "e-anasayfa işçisi; tarih yalnız içerik değişince (K1480)"
+    }
+  },
+  "karsilastirma": {
+    "yol": "/karsilastirma#fiyat",
+    "not": "SSS 'Ne kadar tutar?' ikinci yolu (ders: fiyat sitede yazmaz) yalnız burada",
+    "veri": "tools/kur/parca/sss-ajan.veri.json → sorular[0].ikinci_yol"
+  },
+  "llms_txt": {
+    "ekle": "- [Yapay zekâ ajanları ve geliştiriciler için rehber](https://recla.app/developers): Recla'yı okuyan insanlar ve yapay zekâ ajanları için tek giriş: hızlı rehber, okuma uçları, yazma uçları. Açık API belgesi ve MCP sunucusu yok.",
+    "ne_zaman": "yalnız sayfa yayına alınınca (bekleyen sayfa sitemap'e ve llms.txt'ye girmez, K1481 · scUvUjUp ASR:45)"
+  },
+  "serit": "prototip işaretini birleştirici koyar (A20); sayfalarda şerit/seçici yok",
+  "uretici": "python3 tools/kur/kur_sss_ajan.py   (içerik değişince: --tazele)",
+  "kapi": "python3 tools/kur/sss_ajan_kapi.py   ·   kırmızı örnek: --kirmizi (14/14)",
+  "kanit": "python3 tools/kur/kur_sss_ajan.py --onizle <EK> && TEK_EK=<EK> node tools/kur/sss_ajan_ekran.mjs",
+  "not": "Ortak dosyaya yazılmadı (index.html · vercel.json · sitemap.xml · llms.txt · menü). /developers üst menüye girmez (K652 az seçenek); ana sayfadan SSS altındaki bağlantıyla ve llms.txt ile bulunur. Uç eklenince /developers aynı değişiklikte yeniden üretilir; kapı K4 senkronu sınar."
+}

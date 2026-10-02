@@ -17,7 +17,7 @@ const kos = (...a) => spawnSync('python3', [ARAC, ...a], { cwd: KOK, encoding: '
 // c sınıfı: uygulanmış göçler, oturum günlükleri, arşiv, eski akışlar, çıktı dökümleri, anlık envanter kesiti
 // robots/hareket/gun/: eylem defterinin günlük yayın paketi (oturum günlüğü, c sınıfı). Satırlar o günün kaydı; göçün kendisini
 // anlatan satırlar da var ("şef adı Reader … → Recla"): çevrilirse kayıt anlamını yitirir. Tek prototip 29 Eyl.
-const TARIHSEL = /^(supabase\/migrations\/|docs\/|outputs\/|n8n-workflows\/_eski\/|implementation_|infra\/teshis|tools\/kur\/_eski\/|tools\/kur\/envanter-son\.json|robots\/hareket\/gun\/)/;
+const TARIHSEL = /^(supabase\/migrations\/|docs\/|outputs\/|n8n-workflows\/_eski\/|implementation_|infra\/teshis|tools\/kur\/_eski\/|tools\/kur\/envanter-son\.json|robots\/hareket\/gun\/|test\/kanit\/)/;   // test/kanit: ölçüm kanıtı (eski sitenin OCR/ekran okuması, birebir kalır; birleştirici e-zincir-onizleme)
 // eski adı TANIMLAMAK zorunda olan iki dosya (dönüştürücü ve bu test): ayrı sayılır, kapıdan muaf
 const TANIM = new Set(['tools/kur/isim_gocu.py', 'test/isim-gocu.test.mjs']);
 const METIN = /\.(html|js|mjs|ts|py|json|md|txt|css|sql|sh|xml|webmanifest|yml|yaml)$/;

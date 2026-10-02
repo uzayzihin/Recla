@@ -150,7 +150,12 @@ test('basılı CSS · PPB site + /app blokları var, site kuralları html:root +
   const site = oku('prototip/palet-site.css');
   assert.match(site, /html:root\[data-pp="ppb"\]\{--zemin:#F9F9F7!important/);
   assert.match(site, /@media \(prefers-color-scheme:dark\)\{html:root\[data-pp="ppb"\]:not\(\[data-theme="light"\]\)\{--zemin:#151515!important/);
-  assert.match(site, /html:root\[data-pp="p4"\]\{[^}]*--pp-isaret:#FF0033!important/);
+  // B16 (şef 2 Eki · kullanıcı 2 Eki 03:1x "prototip tek in rengi niye ff0033 asiri sacma"): P4 tek-son çevirisi, yayın CSS'inde eski kırmızı 0
+  assert.match(site, /html:root\[data-pp="p4"\]\{[^}]*--pp-isaret:#C85A3A!important/);
+  const eskiKirmizi = (c) => /#FF0033|#E0002E|255,\s*0,\s*51/i.test(c);
+  assert.equal(eskiKirmizi(site), false, 'palet-site.css: #FF0033 · #E0002E 0');
+  assert.equal(eskiKirmizi(oku('prototip/serit.js')), false, 'serit.js: #FF0033 · #E0002E 0');
+  assert.equal(eskiKirmizi(site.replace('--pp-isaret:#C85A3A', '--pp-isaret:#FF0033')), true, 'kırmızı örnek: eski P4 yakalanır');
   const app = oku('app/index.html');
   assert.match(app, /html:root\[data-pp="ppb"\]\{--bg:#F9F9F7!important[^}]*--kirmizi:#A03F24!important[^}]*--vurgu:#C85A3A!important/);  // F3 05:3x
   const src = oku('tools/kur/pb2_site.src.css');

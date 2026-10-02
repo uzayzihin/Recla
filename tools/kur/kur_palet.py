@@ -26,9 +26,9 @@ P = {
  'p3': {'ad': 'P3 · Robotik Enerji', 'not': 'metalik gri + elektrik mavisi + altın sarısı (MONEY IN)',
   'acik': dict(z='#EEF0F2', kart='#FFFFFF', cip='#E1E5EA', cip2='#D8DDE3', ink='#15181C', soluk='#4F5862', ik='#1F2226', iky='#FFFFFF', ikm='#1A4FE0', v='#AD7F00', cta='#F5B800', ctay='#15181C', iyi='#1F7A3A'),
   'koyu': dict(z='#1A1D21', kart='#24282D', cip='#2E3339', cip2='#353B42', ink='#EDEFF2', soluk='#A5ADB7', ik='#33373C', iky='#FFFFFF', ikm='#8FB0FF', v='#FFC61A', cta='#FFC61A', ctay='#15181C', iyi='#6FC48A')},
- 'p4': {'ad': 'P4 · #FF0033', 'not': 'kullanıcı: "#FF0033 rengimiz de buydu cani ver" · nokta #FF0033, CTA aynı ton koyulaştırılmış (beyaz yazı AA)',
-  'acik': dict(z='#F7F6F4', kart='#FFFFFF', cip='#EEECEA', cip2='#E7E5E2', ink='#161618', soluk='#56565C', ik='#161618', iky='#F7F6F4', ikm='#161618', v='#FF0033', cta='#E0002E', ctay='#FFFFFF', iyi='#1F7A3A'),
-  'koyu': dict(z='#111113', kart='#1C1C1E', cip='#2C2C2E', cip2='#333336', ink='#F5F5F7', soluk='#A1A1A8', ik='#3A3A3C', iky='#F5F5F7', ikm='#F5F5F7', v='#FF0033', cta='#E0002E', ctay='#FFFFFF', iyi='#6FC48A')},
+ 'p4': {'ad': 'P4 · kızıl', 'not': 'B16 (şef 2 Eki · kullanıcı 2 Eki 03:1x "prototip tek in rengi niye ff0033 asiri sacma"): eski #FF0033/#E0002E → tek-son çevirisi nokta #C85A3A, CTA #A03F24 (beyaz yazı AA 6,50)',
+  'acik': dict(z='#F7F6F4', kart='#FFFFFF', cip='#EEECEA', cip2='#E7E5E2', ink='#161618', soluk='#56565C', ik='#161618', iky='#F7F6F4', ikm='#161618', v='#C85A3A', cta='#A03F24', ctay='#FFFFFF', iyi='#1F7A3A'),
+  'koyu': dict(z='#111113', kart='#1C1C1E', cip='#2C2C2E', cip2='#333336', ink='#F5F5F7', soluk='#A1A1A8', ik='#3A3A3C', iky='#F5F5F7', ikm='#F5F5F7', v='#C85A3A', cta='#A03F24', ctay='#FFFFFF', iyi='#6FC48A')},
  # PPB · yüzey = Claude iPhone (pb2_katman.src.css ölçümü, damla.py) · rol = Recla Beyni (beyin/index.html :root, 38ab8ac)
  #   · /app vurgusu = #FF0033 (kullanıcı 28 Eyl 06:29 "rengimiz de buydu cani ver")
  #   ONARIM 2 (29 Eyl, S16): site vurgusu ve onay kapısı Recla Beyni paletinden (beyin.js: yeşil #34C759 · altın #E8B45A · kırmızı #E5484D ·
@@ -233,7 +233,8 @@ def css(app):
     # ONARIM 2 · S5 CLS (/app Lighthouse 3 tekrarın 1'inde 0,2044): gövdenin varsayılan 8 px kenar boşluğu şerit yer tutucusuyla çöküyor,
     #   şerit gövdeyi esnek kutu yapınca 8 px geri açılıyordu (bütün gövde kayıyordu) → /app gövdesi baştan esnek sütun (baş bloğunda, ilk
     #   boyamadan önce; kenar boşluğu çökmez). Kenar boşluğu 8 px kalır: .bb-app bandı bunu -8 px ile karşılıyor.
-    return ('\n/* ── PALET PROTOTİPİ (fiş 20260928-0738 + PPB tek prototip 29 Eyl) · data-pp ile etkin (varsayılan ppb, ?palet=taban = palet yok) · YALNIZ PROTOTİP ── */\n'
+    # B42 (birleştirici 2 Eki): işaret öneki '/* ── PALET PROTOTİPİ' kalır (kur_ppb.PALET_BAS · kur_tek_app · gizlilik.ISARET bulur); iç fiş/sürüm notu yayında 0
+    return ('\n/* ── PALET PROTOTİPİ · data-pp ile etkin (varsayılan ppb) ── */\n'
             + '\n'.join(bloklar) + '\n' + (APP_DISIPLIN + '\n' + APP_PPB + '\nhtml body{display:flex;flex-direction:column}' if app else SITE_DISIPLIN) + '\n')
 
 def bas(yol, app):

@@ -353,7 +353,9 @@ test('3 · JS yorumları: iç dosya adı · okuyucu/yazıcı işlev adı · migr
       const dizgesiz = m[0].replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
       return [...dizgesiz.matchAll(/\/\*[\s\S]*?\*\//g)].map((y) => y[0]);
     });
-    assert.ok(yorumlar.some((y) => y.includes('Canlı hareket')), `${f}: canlı hareket betiğinin açıklama yorumu bulunamadı`);
+    // B15 (birleştirici 2 Eki · şef kararı): yayına giden kopyada yorumlar ortak süzgeçle kırpılır (tools/kur/kur_yorum_suz.py); açıklama yorumu
+    //   artık beklenmez, betiğin kendisi beklenir. Kalan yorum varsa (üretici çapası) yasak ad taşımaz.
+    assert.ok(s.includes('/robots/hareket.json'), `${f}: canlı hareket betiği bulunamadı`);
     for (const y of yorumlar) assert.ok(!YASAK.test(y), `${f}: JS yorumu iç ad ya da yasak ad taşıyor: ${y.slice(0, 140).replace(/\s+/g, ' ')}`);
   }
 });
@@ -532,7 +534,7 @@ test('8 · H2 working-robots: "0 sürüyor" yok · son hareket kutusu gizli baş
   const bolum = (s) => gorunur(oku(`${s}/working-robots.html`)).split('data-hk-portal')[1].split('</section>')[0];
   assert.match(bolum('recla'), /bütün hareketi gösterir: Recla'nın kendi işi/);
   // K59b (29 Eyl 02:44 "Müşteri sayfasından çıksın"): "şef" iç unvanı müşteri portalında "lider robot" (tek prototip ONARIM 2)
-  assert.match(bolum('recla'), /lider robotun konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve iş ortakları için yapılan iş/);
+  assert.match(bolum('recla'), /Recla’nın konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve iş ortakları için yapılan iş/);
   assert.match(bolum('recla'), /yazılı ad izni kayıtlı değilse yazmaz; o satırda "iş ortağı için" yazar/);
   assert.match(bolum('supervise'), /bu işe ait hareketi ve Recla'nın kendi işini gösterir/);
   assert.match(bolum('supervise'), /Başka bir iş ortağına ait hareket burada yok\./);

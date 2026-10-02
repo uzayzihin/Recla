@@ -1,0 +1,227 @@
+{
+ "url": "http://127.0.0.1:58712/zincir",
+ "olcum": [
+  {
+   "w": 375,
+   "tema": "light",
+   "dis": 0,
+   "hata": [],
+   "tasma": false,
+   "sw": 375,
+   "kirikGorsel": [],
+   "gorsel": 14,
+   "izinDisi": {},
+   "siyah": 0,
+   "musteri": 0,
+   "ders": [
+    "ders",
+    "ders"
+   ],
+   "emdash": 0,
+   "kucukDokunma": [],
+   "baglar": [
+    "/",
+    "/app",
+    "#pcssoft",
+    "#cryptohighway",
+    "#uzayzihin",
+    "/zincir/pcssoft",
+    "/zincir/cryptohighway",
+    "/zincir/uzayzihin",
+    "/zincir/uzayzihin/hikaye"
+   ],
+   "gorselYanit": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "w": 375,
+   "tema": "dark",
+   "dis": 0,
+   "hata": [],
+   "tasma": false,
+   "sw": 375,
+   "kirikGorsel": [],
+   "gorsel": 14,
+   "izinDisi": {},
+   "siyah": 0,
+   "musteri": 0,
+   "ders": [
+    "ders",
+    "ders"
+   ],
+   "emdash": 0,
+   "kucukDokunma": [],
+   "baglar": [
+    "/",
+    "/app",
+    "#pcssoft",
+    "#cryptohighway",
+    "#uzayzihin",
+    "/zincir/pcssoft",
+    "/zincir/cryptohighway",
+    "/zincir/uzayzihin",
+    "/zincir/uzayzihin/hikaye"
+   ],
+   "gorselYanit": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "w": 1280,
+   "tema": "light",
+   "dis": 0,
+   "hata": [],
+   "tasma": false,
+   "sw": 1280,
+   "kirikGorsel": [],
+   "gorsel": 14,
+   "izinDisi": {},
+   "siyah": 0,
+   "musteri": 0,
+   "ders": [
+    "ders",
+    "ders"
+   ],
+   "emdash": 0,
+   "kucukDokunma": [],
+   "baglar": [
+    "/",
+    "/app",
+    "#pcssoft",
+    "#cryptohighway",
+    "#uzayzihin",
+    "/zincir/pcssoft",
+    "/zincir/cryptohighway",
+    "/zincir/uzayzihin",
+    "/zincir/uzayzihin/hikaye"
+   ],
+   "gorselYanit": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  },
+  {
+   "w": 1280,
+   "tema": "dark",
+   "dis": 0,
+   "hata": [],
+   "tasma": false,
+   "sw": 1280,
+   "kirikGorsel": [],
+   "gorsel": 14,
+   "izinDisi": {},
+   "siyah": 0,
+   "musteri": 0,
+   "ders": [
+    "ders",
+    "ders"
+   ],
+   "emdash": 0,
+   "kucukDokunma": [],
+   "baglar": [
+    "/",
+    "/app",
+    "#pcssoft",
+    "#cryptohighway",
+    "#uzayzihin",
+    "/zincir/pcssoft",
+    "/zincir/cryptohighway",
+    "/zincir/uzayzihin",
+    "/zincir/uzayzihin/hikaye"
+   ],
+   "gorselYanit": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ]
+  }
+ ],
+ "baglar": [
+  {
+   "h": "/",
+   "durum": 200,
+   "title": "Adın yapay zekâ cevaplarında var mı? Ücretsiz teşhis · Recla",
+   "kopya": false
+  },
+  {
+   "h": "/app",
+   "durum": 200,
+   "title": "Recla · satış robotu",
+   "kopya": false
+  },
+  {
+   "h": "/zincir/pcssoft",
+   "durum": 404,
+   "title": "",
+   "kopya": false
+  },
+  {
+   "h": "/zincir/cryptohighway",
+   "durum": 404,
+   "title": "",
+   "kopya": false
+  },
+  {
+   "h": "/zincir/uzayzihin",
+   "durum": 404,
+   "title": "",
+   "kopya": false
+  },
+  {
+   "h": "/zincir/uzayzihin/hikaye",
+   "durum": 404,
+   "title": "",
+   "kopya": false
+  }
+ ]
+}

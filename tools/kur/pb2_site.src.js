@@ -13,9 +13,12 @@
     if (y === "/yatirimci") k.setAttribute("data-sayfa", "yatirimci");
     if (y === "/robots") k.setAttribute("data-sayfa", "robots");   // C2 onarım 1 · Y4: tip referansı /robots + /yatirimci (28 Eyl 04:55)
     // S16-3 (1 Eki) · kural 7: PPB vurgusunun ikinci hâli (beyin.js renkleri) ?ppv=beyin · rc-ppv; varsayılan türetilmiş koyu ton [TÜRETİLDİ]
-    try { var q2 = new URLSearchParams(location.search), pv = q2.get("ppv"); if (pv === "beyin" || pv === "tur") localStorage.setItem("rc-ppv", pv); else pv = localStorage.getItem("rc-ppv"); if (pv === "beyin") k.setAttribute("data-ppv", "beyin"); } catch (e) {}
+    // B23 · V11 (birleştirici 2 Eki): "linkin sonuna bir şey eklense bile başka bir sürüm açılmayacak" → ?ppv · ?alt ve kayıtlı seçimleri
+    //   yalnız karşılaştırma bağlamında (/karsilastirma · /pb · iframe; baş betiğindeki pr kuralıyla aynı) okunur; öteki sayfada varsayılan hâl.
+    var kars = /^\/(karsilastirma|pb)(\/|$)/.test(location.pathname) || window.self !== window.top;
+    if (kars) try { var q2 = new URLSearchParams(location.search), pv = q2.get("ppv"); if (pv === "beyin" || pv === "tur") localStorage.setItem("rc-ppv", pv); else pv = localStorage.getItem("rc-ppv"); if (pv === "beyin") k.setAttribute("data-ppv", "beyin"); } catch (e) {}
     // S15-1 (1 Eki) · kural 6-7: ana sayfa alt kısmı varsayılan R1 birebir; ikinci hâl ?alt=ek (R4 ek bağlantılı) · seçim rc-alt'ta saklanır
-    if (ana) { try { var q1 = new URLSearchParams(location.search), al = q1.get("alt"); if (al === "ek" || al === "r1") localStorage.setItem("rc-alt", al); else al = localStorage.getItem("rc-alt"); if (al === "ek") k.setAttribute("data-alt", "ek"); } catch (e) {} }
+    if (ana && kars) { try { var q1 = new URLSearchParams(location.search), al = q1.get("alt"); if (al === "ek" || al === "r1") localStorage.setItem("rc-alt", al); else al = localStorage.getItem("rc-alt"); if (al === "ek") k.setAttribute("data-alt", "ek"); } catch (e) {} }
     // F9 (2 Eki): /yatirimci tek dilde; ayrı koyu zemin ve ?yatirimci= anahtarı (rc-yz) kalktı
     // ONARIM 2 · K59a: /randevu'nun eski logo bağlantısı ortak çubukla ikinci logo olmasın (ilk boyamadan önce, kayma 0)
     if (y === "/randevu") k.setAttribute("data-sayfa", "randevu");
@@ -98,13 +101,22 @@
         b.addEventListener("click", function () {
           var l = b.getAttribute("data-pb2-dil"); if (b.getAttribute("aria-disabled") === "true") return;
           var o = d.querySelector('[data-dil="' + l + '"]'); if (o) { o.click(); return; }
-          d.querySelectorAll("[data-tr]").forEach(function (e) { e.textContent = e.getAttribute(l === "en" ? "data-en" : "data-tr"); });
-          k.lang = l; try { localStorage.setItem("rc-dil", l); } catch (e) {}
+          cevir(l); try { localStorage.setItem("rc-dil", l); } catch (e) {}
         });
       });
+      // B9: kendi dil düğmesi olmayan EN'li sayfa kayıtlı seçimi açılışta uygular (başka sayfada EN seçildiyse)
+      if (enVar && !d.querySelector("[data-dil]")) { var kd = ""; try { kd = localStorage.getItem("rc-dil") || ""; } catch (e) {} if (kd === "en") { if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", function () { cevir("en"); }); else cevir("en"); } }
     }
     // dil değişince (sayfanın kendi düğmesi de) menüye eklenen satırlar çevrilir, düğme durumu eşlenir
     // ONARIM 2 · S1/S15: EN sayfada (lang="en" baştan) de çevrilir: menü iki dilli kalmaz (Kadro · Recla Beyni · Vakalar · Yeni iş)
+    // B9 · TR · EN: [data-tr] öğelerinin metni, [data-en-<nitelik>] öğelerinin niteliği (kur_en.py basar)
+    function cevir(l) {
+      d.querySelectorAll("[data-tr]").forEach(function (e) { e.textContent = e.getAttribute(l === "en" ? "data-en" : "data-tr"); });
+      ["aria-label", "placeholder", "alt", "title"].forEach(function (n) {
+        d.querySelectorAll("[data-en-" + n + "]").forEach(function (e) { e.setAttribute(n, e.getAttribute((l === "en" ? "data-en-" : "data-tr-") + n)); });
+      });
+      k.lang = l;
+    }
     function dilUygula() {
       var l = (k.lang || "tr").slice(0, 2) === "en" ? "en" : "tr";
       d.querySelectorAll(".pb2-t").forEach(function (e) { var v = e.getAttribute(l === "en" ? "data-en" : "data-tr"); if (e.textContent !== v) e.textContent = v; });
@@ -145,6 +157,20 @@
       }
       var kp = p.querySelector("[data-menu-kapat]"); if (kp) kp.insertAdjacentHTML("beforeend", svg('<path d="M6 6l12 12M18 6L6 18"/>', ""));
       p.querySelectorAll("a[href]").forEach(function (a) { var ic = IK[a.getAttribute("href")]; if (ic) a.insertAdjacentHTML("afterbegin", svg(ic, "pb2-ik")); });
+      // B8 · E9 (birleştirici): E dalgası sayfaları menüde; Giriş'in altında Run Keyboard (S15 "en ustunde recla.app/app girisi"),
+      //   sonra gruplar (ad + alt satır). Var olan bağlantı tekrarlanmaz; menü sözü TR/EN data-tr/data-en (sayfanın TOGGLE'ı çevirir).
+      if (!p.querySelector("[data-menu-ek]")) {
+        var iki = function (x) { return '<span data-tr="' + esc(x.tr) + '" data-en="' + esc(x.en) + '">' + esc((d.documentElement.lang || "tr").slice(0, 2) === "en" ? x.en : x.tr) + '</span>'; };
+        var gr = p.querySelector('a[href="/app"]');
+        MENU_EK.forEach(function (g) {
+          if (p.querySelector('a[href="' + g.yol + '"]')) return;
+          var alt = (g.alt || []).filter(function (x) { return !p.querySelector('a[href="' + x.yol + '"]'); });
+          var ht = (g.ust === "/app" ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
+            + '<a href="' + g.yol + '">' + iki(g) + '</a>'
+            + (alt.length ? '<p class="pb2-menu-alt">' + alt.map(function (x) { return '<a href="' + x.yol + '">' + iki(x) + '</a>'; }).join(" · ") + '</p>' : '') + '</div>';
+          if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
+        });
+      }
       if (ara) p.appendChild(ara);  // S15-2: bağlantılardan sonra, hesap/Yeni iş satırından önce
       // FARK 3 · alt: solda yuvarlak hesap (Claude "R" = hesap → Giriş) · sağda dar koyu hap "+ Yeni iş" (Claude "+ New session")
       // [TÜRETİLDİ] "Yeni iş": kullanıcı 28 Eyl 07:03 "yeni iş ve ya proje üretilecekmiş gibi" · /app B akışı (hiçbir şeyi olmayan üye)
@@ -257,6 +283,8 @@
       });
     }
     var ADLAR = __ADLAR__;
+    // B8 · E9 (birleştirici 2 Eki): parca/*.json 'ust_menu' girdileri; üretici (kur_pb_v2_site.menu_ek) basımda gömer
+    var MENU_EK = __MENU_EK__;
     function slug(t) { return String(t).toLocaleLowerCase("tr").replace(/[çğıöşü]/g, function (c) { return {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u"}[c]; }).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
     // ONARIM 2 · S5/S6: /robots'ta her sistem ve araç satırı kendi adresini taşır (ana sayfadaki adlar doğrudan satıra gider; kapalı döküm açılır)
     function satirAdresi() {
@@ -282,11 +310,24 @@
     var b1 = 0, b2 = 0, o = new MutationObserver(function () { if (!b1) b1 = bas(); if (!b2) b2 = anaSayfa(); if (b1 && b2) o.disconnect(); });
     o.observe(k, {childList: true, subtree: true});
     // ONARIM 1 · S12 (tip tek): alt bilgisi olmayan sayfaya aynı sade alt satır (sayfanın en altında; ilk ekranda kayma 0)
+    var ALT_EK = __ALT_EK__;  // B34 · parca alt_bilgi: her sayfanın alt bilgisinde küçük bağ
+    function altEk(k) {
+      if (!k) return;
+      ALT_EK.forEach(function (a) {
+        if (k.querySelector('a[href="' + a.yol + '"]')) return;
+        var e = d.createElement("a"); e.href = a.yol; e.className = "pb2-alt-ek";
+        e.innerHTML = '<span class="pb2-t" data-tr="' + a.tr + '" data-en="' + a.en + '">' + a.tr + '</span>';
+        k.appendChild(e);
+      });
+    }
     function altBilgi() {
-      if (y === "/yatirimci" || d.querySelector("footer,.alt-bilgi,.dip,.pb2-dip") || !d.body) return;  // ONARIM 2 · S15: /yatirimci'ye yalnız menü
+      if (y === "/yatirimci" || !d.body) return;  // ONARIM 2 · S15: /yatirimci'ye yalnız menü
+      var v = d.querySelector("footer,.alt-bilgi,.dip,.pb2-dip");
+      if (v) { altEk(v.querySelector(".pb2-dip-ic,nav,.dip-ic") || v); return; }
       var f = d.createElement("footer"); f.className = "pb2-dip";
       f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span></p>';
       d.body.appendChild(f);
+      altEk(f.querySelector(".pb2-dip-ic"));
     }
     d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); altBilgi(); o.disconnect(); yerelBag(); tipBirle(); satirAdresi(); dilUygula(); hedefler(); });
     addEventListener("load", function () { yerelBag(); hedefler(); setTimeout(function () { yerelBag(); hedefler(); }, 800); });

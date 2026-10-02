@@ -21,10 +21,44 @@ def kucult_css(css):
     return re.sub(r'\s*\n\s*', '', css).strip()
 
 
-def pb2_blok():
-    js = (K / 'tools/kur/pb2_bas.src.js').read_text()
+def yorumsuz_js(js):
+    """B21 (birleştirme · şef [87765c]): yayına giden ortak JS'te iç yorum 0; kaynak dosyadaki yorum kalır.
+    Baştaki /* … */ ve satır başı // eskiden de süzülüyordu; kod satırının SONUNDAKİ // yorum (ör. "; // C2 onarım 1 · Y4 …") yayına
+    gidiyordu (ppb-palet.test.mjs:170 e-* dallarında kırmızı). Satır, dizge ('…' "…" `…`) ve regex /…/ içi atlanarak taranır."""
     js = re.sub(r'^/\*.*?\*/\s*', '', js, flags=re.S)
-    js = '\n'.join(x.strip() for x in js.splitlines() if x.strip() and not x.strip().startswith('//'))
+    out = []
+    for x in js.splitlines():
+        x = x.strip()
+        if not x or x.startswith('//'):
+            continue
+        q, i, kes = None, 0, None
+        while i < len(x):
+            c = x[i]
+            if q:
+                if c == '\\': i += 2; continue
+                if c == q: q = None
+            elif c in '\'"`':
+                q = c
+            elif c == '/' and x[i + 1:i + 2] == '/':
+                kes = i; break
+            elif c == '/' and x[i + 1:i + 2] not in ('*',):
+                # regex başlangıcı: önceki anlamlı karakter işleç/ayraç ise kapanan /'ye kadar atla
+                onc = x[:i].rstrip()[-1:] or '('
+                if onc in '(,=:[!&|?{};+-*%<>~^':
+                    j = i + 1
+                    while j < len(x) and x[j] != '/':
+                        j += 2 if x[j] == '\\' else 1
+                    i = j
+            i += 1
+        if kes is not None:
+            x = x[:kes].rstrip()
+        if x:
+            out.append(x)
+    return '\n'.join(out)
+
+
+def pb2_blok():
+    js = yorumsuz_js((K / 'tools/kur/pb2_bas.src.js').read_text())
     return '<script>' + js + '</script><style id="pb2-css">' + kucult_css((K / 'tools/kur/pb2_katman.src.css').read_text()) + '</style>'
 
 

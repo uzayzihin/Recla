@@ -1,7 +1,7 @@
 'use strict';
 // =============================================================================
 // /api/teshis — recla.app/teshis formunun TEK arka kapısı (Vercel serverless,
-// AYNI ORIGIN). Kaynak karar: $/Bilinc/recla/KARAR-kurulum-form.md §b3.
+// AYNI ORIGIN). Kaynak karar: iç karar dosyası KARAR-kurulum-form §b3.
 //
 // Neden araya bu katman giriyor (ders FDoOKmmI, üç gerekçe birebir):
 //   1. Tarayıcı yalnız kendi origin'iyle konuşur → CORS yok.

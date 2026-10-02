@@ -91,6 +91,10 @@ UNVAN = (
     #   Aktivasyon sözü kullanımı 0: “Recla Move” yazılınca → Açılış sözü yazılınca (envanter.py:891 kaynağı da aynı).
     ("“Recla Move” yazılınca", "Açılış sözü yazılınca"), ("When “Recla Move” is typed", "When the opening phrase is typed"),
 )
+# B32 · K3 (ara yayın; şef 19:2x): oturum/fiş başlığı önekleri (iç biçim) görünür metinde 0: kip etiketi kalkar, büyük harfli tür etiketi
+#   okunur etikete döner. Ham günlük (robots/hareket/gun/*.json) ölçüm verisidir, dokunulmaz.
+IC_IZ = (("LOCAL · ", ""), ("WORKTREE · ", ""), ("ÖZ-DENETİM · ", "Öz denetim · "), ("DENETİM · ", "Denetim · "),
+         ("ÜRETİM · ", "Üretim · "), ("ONARIM · ", "Onarım · "))
 UNVAN_KALAN = re.compile(r"(?i)lider robot|lead robot|Recla Move")
 
 
@@ -178,6 +182,8 @@ def donustur(metin, ad="sayfa"):
     metin = re.sub(r"\x01(\s+)mi([a-zçğıöşü]*)", lambda m: m.group(1) + "mı" + m.group(2).translate(str.maketrans("ie", "ıa")), metin)
     metin = metin.replace("\x01", "")
     for e, y in UNVAN:
+        metin = metin.replace(e, y)
+    for e, y in IC_IZ:
         metin = metin.replace(e, y)
     for i, d in enumerate(DIS_AD):
         metin = metin.replace("\x00D%d\x00" % i, d)

@@ -6,7 +6,6 @@
   "redirects": [
     { "source": "/teshis", "destination": "/", "permanent": true },
     { "source": "/teshis/", "destination": "/", "permanent": true },
-    { "source": "/satin-al", "destination": "/#teshis-formu", "permanent": false },
     { "source": "/ret.html/:token", "destination": "/ret/:token", "permanent": true },
     { "source": "/vaka/supervise-geo", "destination": "/vaka/danismanlik-gorunurluk", "permanent": false },
     { "source": "/vaka/supervise-geo/:yol*", "destination": "/vaka/danismanlik-gorunurluk", "permanent": false },
@@ -31,7 +30,15 @@
     { "source": "/robots/:ad/log", "destination": "/robots/:ad/log/index.html" },
     { "source": "/vaka/:slug", "destination": "/vaka/:slug/index.html" },
     { "source": "/app", "destination": "/app/index.html" },
-    { "source": "/app/:yol", "destination": "/app" }
+    { "source": "/teshis/tesekkur", "destination": "/teshis/tesekkur/index.html" },
+    { "source": "/teshis/takip", "destination": "/teshis/takip/index.html" },
+    { "source": "/satin-al", "destination": "/satin-al/index.html" },
+    { "source": "/satin-al/sirada", "destination": "/satin-al/sirada/index.html" },
+    { "source": "/developers", "destination": "/developers/index.html" },
+    { "source": "/app/runkeyboard", "destination": "/app/runkeyboard/index.html" },
+    { "source": "/app/moduller", "destination": "/app/moduller/index.html" },
+    { "source": "/app/hesaplar", "destination": "/app/hesaplar/index.html" },
+    { "source": "/app/mentor", "destination": "/app/mentor/index.html" }
   ],
   "headers": [
     {

@@ -1,0 +1,347 @@
+{
+ "cekim": "2 Ekim 2026",
+ "eski": {
+  "site": "site-ana-ilk-eski",
+  "app": "app-giris-eski"
+ },
+ "gorsel": [
+  {
+   "anahtar": "d-site-mevcut-375",
+   "yuzey": "site",
+   "surum": "mevcut",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-site-mevcut-375.webp"
+  },
+  {
+   "anahtar": "d-app-mevcut-375",
+   "yuzey": "app",
+   "surum": "mevcut",
+   "w": 375,
+   "http": 200,
+   "maske": 1,
+   "dosya": "/karsilastirma/gorsel/d-app-mevcut-375.webp"
+  },
+  {
+   "anahtar": "d-site-mevcut-1280",
+   "yuzey": "site",
+   "surum": "mevcut",
+   "w": 1280,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-site-mevcut-1280.webp"
+  },
+  {
+   "anahtar": "d-app-mevcut-1280",
+   "yuzey": "app",
+   "surum": "mevcut",
+   "w": 1280,
+   "http": 200,
+   "maske": 1,
+   "dosya": "/karsilastirma/gorsel/d-app-mevcut-1280.webp"
+  },
+  {
+   "anahtar": "d-site-guncel-375",
+   "yuzey": "site",
+   "surum": "guncel",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-site-guncel-375.webp"
+  },
+  {
+   "anahtar": "d-app-guncel-375",
+   "yuzey": "app",
+   "surum": "guncel",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-app-guncel-375.webp"
+  },
+  {
+   "anahtar": "d-site-guncel-1280",
+   "yuzey": "site",
+   "surum": "guncel",
+   "w": 1280,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-site-guncel-1280.webp"
+  },
+  {
+   "anahtar": "d-app-guncel-1280",
+   "yuzey": "app",
+   "surum": "guncel",
+   "w": 1280,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-app-guncel-1280.webp"
+  },
+  {
+   "anahtar": "d-fiyat-varsayilan-375",
+   "yuzey": "fiyat",
+   "surum": "varsayilan",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-fiyat-varsayilan-375.webp"
+  },
+  {
+   "anahtar": "d-fiyat-ikinci-375",
+   "yuzey": "fiyat",
+   "surum": "ikinci",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-fiyat-ikinci-375.webp"
+  },
+  {
+   "anahtar": "d-zincir-pcssoft-ppb-375",
+   "yuzey": "zincir-pcssoft",
+   "surum": "ppb",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-zincir-pcssoft-ppb-375.webp"
+  },
+  {
+   "anahtar": "d-zincir-pcssoft-marka-375",
+   "yuzey": "zincir-pcssoft",
+   "surum": "marka",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-zincir-pcssoft-marka-375.webp"
+  },
+  {
+   "anahtar": "d-zincir-cryptohighway-ppb-375",
+   "yuzey": "zincir-cryptohighway",
+   "surum": "ppb",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-zincir-cryptohighway-ppb-375.webp"
+  },
+  {
+   "anahtar": "d-zincir-cryptohighway-marka-375",
+   "yuzey": "zincir-cryptohighway",
+   "surum": "marka",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-zincir-cryptohighway-marka-375.webp"
+  },
+  {
+   "anahtar": "d-zincir-uzayzihin-ppb-375",
+   "yuzey": "zincir-uzayzihin",
+   "surum": "ppb",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-zincir-uzayzihin-ppb-375.webp"
+  },
+  {
+   "anahtar": "d-zincir-uzayzihin-marka-375",
+   "yuzey": "zincir-uzayzihin",
+   "surum": "marka",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-zincir-uzayzihin-marka-375.webp"
+  }
+ ],
+ "renk": [
+  {
+   "anahtar": "d-site-mevcut-375",
+   "yuzey": "site",
+   "surum": "mevcut",
+   "w": 375,
+   "zemin": "#F6F4EF",
+   "yazi": "#1E1D1A",
+   "vurgu": "#C85A3A",
+   "cta": {
+    "zemin": "#C85A3A",
+    "yazi": "#FFFFFF",
+    "metin": "On beş dakikalık müşteri kaçağı teşhisini al ⏎"
+   }
+  },
+  {
+   "anahtar": "d-app-mevcut-375",
+   "yuzey": "app",
+   "surum": "mevcut",
+   "w": 375,
+   "zemin": "#F6F4EF",
+   "yazi": "#1B1A17",
+   "vurgu": "#E93957",
+   "cta": {
+    "zemin": "#AE1B39",
+    "yazi": "#FFFFFF",
+    "metin": "Google ile devam et"
+   }
+  },
+  {
+   "anahtar": "d-site-mevcut-1280",
+   "yuzey": "site",
+   "surum": "mevcut",
+   "w": 1280,
+   "zemin": "#F6F4EF",
+   "yazi": "#1E1D1A",
+   "vurgu": "#C85A3A",
+   "cta": {
+    "zemin": "#C85A3A",
+    "yazi": "#FFFFFF",
+    "metin": "On beş dakikalık müşteri kaçağı teşhisini al ⏎"
+   }
+  },
+  {
+   "anahtar": "d-app-mevcut-1280",
+   "yuzey": "app",
+   "surum": "mevcut",
+   "w": 1280,
+   "zemin": "#F6F4EF",
+   "yazi": "#1B1A17",
+   "vurgu": "#E93957",
+   "cta": {
+    "zemin": "#AE1B39",
+    "yazi": "#FFFFFF",
+    "metin": "Google ile devam et"
+   }
+  },
+  {
+   "anahtar": "d-site-guncel-375",
+   "yuzey": "site",
+   "surum": "guncel",
+   "w": 375,
+   "zemin": "#F9F9F7",
+   "yazi": "#0B0B0B",
+   "vurgu": "#C85A3A",
+   "cta": {
+    "zemin": "#0B0B0B",
+    "yazi": "#FFFFFF",
+    "metin": "On beş dakikalık alıcı kaçağı teşhisini al"
+   }
+  },
+  {
+   "anahtar": "d-app-guncel-375",
+   "yuzey": "app",
+   "surum": "guncel",
+   "w": 375,
+   "zemin": "#F9F9F7",
+   "yazi": "#0B0B0B",
+   "vurgu": "#C85A3A",
+   "cta": {
+    "zemin": "#F0EFEC",
+    "yazi": "#0B0B0B",
+    "metin": "Strategic Marketing"
+   }
+  },
+  {
+   "anahtar": "d-site-guncel-1280",
+   "yuzey": "site",
+   "surum": "guncel",
+   "w": 1280,
+   "zemin": "#F9F9F7",
+   "yazi": "#0B0B0B",
+   "vurgu": "#C85A3A",
+   "cta": {
+    "zemin": "#0B0B0B",
+    "yazi": "#FFFFFF",
+    "metin": "On beş dakikalık alıcı kaçağı teşhisini al ⏎"
+   }
+  },
+  {
+   "anahtar": "d-app-guncel-1280",
+   "yuzey": "app",
+   "surum": "guncel",
+   "w": 1280,
+   "zemin": "#F9F9F7",
+   "yazi": "#0B0B0B",
+   "vurgu": "#C85A3A",
+   "cta": {
+    "zemin": "#F0EFEC",
+    "yazi": "#0B0B0B",
+    "metin": "Strategic Marketing"
+   }
+  },
+  {
+   "anahtar": "d-zincir-pcssoft-ppb-375",
+   "yuzey": "zincir-pcssoft",
+   "surum": "ppb",
+   "w": 375,
+   "zemin": "#F9F9F7",
+   "yazi": "#0B0B0B",
+   "vurgu": "#C85A3A",
+   "cta": {
+    "zemin": "#0B0B0B",
+    "yazi": "#FFFFFF",
+    "metin": "On beş dakikalık alıcı kaçağı teşhisini al"
+   }
+  },
+  {
+   "anahtar": "d-zincir-pcssoft-marka-375",
+   "yuzey": "zincir-pcssoft",
+   "surum": "marka",
+   "w": 375,
+   "zemin": "#FFFFFF",
+   "yazi": "#09090B",
+   "vurgu": "#C85A3A",
+   "cta": {
+    "zemin": "#0B0B0B",
+    "yazi": "#FFFFFF",
+    "metin": "On beş dakikalık alıcı kaçağı teşhisini al"
+   }
+  },
+  {
+   "anahtar": "d-zincir-cryptohighway-ppb-375",
+   "yuzey": "zincir-cryptohighway",
+   "surum": "ppb",
+   "w": 375,
+   "zemin": "#F9F9F7",
+   "yazi": "#0B0B0B",
+   "vurgu": null,
+   "cta": {
+    "zemin": "#0B0B0B",
+    "yazi": "#FFFFFF",
+    "metin": "App Store'dan indir"
+   }
+  },
+  {
+   "anahtar": "d-zincir-cryptohighway-marka-375",
+   "yuzey": "zincir-cryptohighway",
+   "surum": "marka",
+   "w": 375,
+   "zemin": "#031822",
+   "yazi": "#DBE7EE",
+   "vurgu": null,
+   "cta": {
+    "zemin": "#2DD4A8",
+    "yazi": "#03231A",
+    "metin": "App Store'dan indir"
+   }
+  },
+  {
+   "anahtar": "d-zincir-uzayzihin-ppb-375",
+   "yuzey": "zincir-uzayzihin",
+   "surum": "ppb",
+   "w": 375,
+   "zemin": "#F9F9F7",
+   "yazi": "#0B0B0B",
+   "vurgu": "#C85A3A",
+   "cta": {
+    "zemin": "#0B0B0B",
+    "yazi": "#FFFFFF",
+    "metin": "Bültene katıl"
+   }
+  },
+  {
+   "anahtar": "d-zincir-uzayzihin-marka-375",
+   "yuzey": "zincir-uzayzihin",
+   "surum": "marka",
+   "w": 375,
+   "zemin": "#FFFFFF",
+   "yazi": "#111111",
+   "vurgu": "#B01B38",
+   "cta": null
+  }
+ ]
+}

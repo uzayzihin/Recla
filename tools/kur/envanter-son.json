@@ -983,7 +983,7 @@
    "durum": "calisiyor",
    "kosu": 4,
    "birim": [
-    "lider robot oturumu",
+    "Recla oturumu",
     "conductor sessions"
    ],
    "son": "2026-09-27T01:26:58",
@@ -26755,7 +26755,7 @@
     },
     {
      "id": "ornek_portal",
-     "sayi": 3
+     "sayi": 4
     },
     {
      "id": "vaka",

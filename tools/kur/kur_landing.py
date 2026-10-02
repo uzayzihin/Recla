@@ -30,6 +30,8 @@ from kur_ortak import *
 from kur_ortak import _OLCUM_KOK, _AY, OlcumDurdu, _iki
 import kur_k
 from kur_k import FORM_CSS, FORM_JS, teshis_formu
+# E dalgası · anasayfa (2 Eki, E-ADIMI 1 · 3 · 4 · 17): ilk ekran metni ve CSS'i tek kaynaktan; basılı sayfaya cerrahi yama aynı sabitleri kullanır.
+from kur_anasayfa_e import H1_TR, H1_EN, NE_TR, NE_EN, CSS as ILK_CSS, SSS_TR, SSS_EN
 
 KUR = pathlib.Path(__file__).resolve().parent
 ENVANTER = KUR / "envanter-son.json"
@@ -206,7 +208,7 @@ html.js .sohbet-dugmesi:not(.cikti){opacity:0;visibility:hidden}
 
 SOHBET_JS = """(function(){var b=document.querySelector("[data-sohbet]"),p=document.getElementById("sohbet-penceresi");if(!b||!p)return;
 setTimeout(function(){b.classList.add("cikti");},@@GECIKME@@);
-(function(){var c=document.querySelector("[data-alt-cubuk]"),h=document.querySelector("#hero .pill"),s=document.getElementById("son");if(!c||!h||!s||!("IntersectionObserver" in window))return;
+(function(){var c=document.querySelector("[data-alt-cubuk]"),h=document.querySelector(".ilk-ekran .pill"),s=document.getElementById("son");if(!c||!h||!s||!("IntersectionObserver" in window))return;
 var hg=true,sg=false;function g(){c.hidden=hg||sg;}
 new IntersectionObserver(function(es){es.forEach(function(x){hg=x.isIntersecting;});g();}).observe(h);
 var ig={};var io=new IntersectionObserver(function(es){es.forEach(function(x){ig[x.target.id||"alt"]=x.isIntersecting;});sg=!!(ig.son||ig.alt);g();},{threshold:0.05});
@@ -404,18 +406,21 @@ def landing(takvim=""):
       '<div class="beyin-sahne"><canvas data-b="tuval" role="img" aria-label="Recla Beyni: robot kümeleri, onay kapısı ve ödül yolu"></canvas>'
       '<div class="beyin-alt"><span class="beyin-simdi" data-b="simdi" aria-live="polite"></span>'
       '<button class="beyin-dugme" data-b="oynat" type="button">▶</button></div></div>'
+      # E · ilk ekran: sahnenin hemen altında kısa h1 + TEK birincil çağrı + çağrının ne yaptığı (hareket yok)
+      '<div class="ilk-ekran"><h1>' + S(H1_TR, H1_EN) + '</h1><div class="eylem">' + dugme()
+      + '<p class="ne-olur">' + S(NE_TR, NE_EN) + '</p></div></div>'
       '<script src="/beyin/beyin.js" defer></script></section>')
 
     # 2.3 · HERO
     b.append('<section class="hero hero-v6" id="hero">'
       '<p class="ust-satir" data-giris="1">' + S("Recla'nın sorusu: Paran neden girmiyor?", "Recla's question: Why isn't your money coming in?") + '</p>'
-      '<h1 data-giris="2">' + S("Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.",
+      '<p class="giris-cumle" data-giris="2">' + S("Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.",
                                "To get your name into AI answers, I measure what's missing and, with your approval, set it up in order.")
-      + '</h1>'
+      + '</p>'
       '<p class="alt" data-giris="3">' + S("Sitesi olan ve müşterisi beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisi.",
                                         "For businesses with a website whose customers aren't coming in as expected. The first step is a free fifteen-minute customer-leak diagnosis.")
       + '</p>'
-      '<div class="eylem" data-giris="4">' + dugme()
+      '<div class="eylem" data-giris="4">'   # E: çağrı ilk ekranda (aynı ekranda ikinci çağrı yok)
       + '<details class="pencere"><summary>' + S("Ölçümü gör →", "See the measurement →") + '</summary><div class="ic"><p>'
       + S("Bir danışmanlık firmasının alanında, firma adının geçmediği %d soru bir yapay zekâ modeline soruldu: firma %d kez anıldı. Cevaplar hazırlanırken dönen %d kaynak sayfanın %d tanesi firmanın sayfasıydı. Adıyla arandığında sitesi %d. sırada; yani adıyla bulunuyor, alanındaki sorularda anılmıyor. Sonrası henüz ölçülmedi."
           % (v["soru"], v["anilma"], v["kaynak"], v["musteri"], v["sira"]),
@@ -543,9 +548,7 @@ def landing(takvim=""):
       '<div class="kart yol"><div class="no">' + S("başlangıç", "starter") + '</div><h3>' + S("Otuz Günlük İlk Proje", "Thirty-Day First Project") + '</h3>'
       '<p>' + S("Başlangıç: Otuz Günlük İlk Proje. Parayı getiren tek proje kurulur: arayan müşteriyi karşılayan sayfa ve onu getiren reklam, ya da bekleyen müşteriyi randevuya çeviren sayfa, ya da harita aramasında görünürlük. Hangisinin kurulacağı teşhiste önerilir. Dahil: tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
                 "Starter: Thirty-Day First Project. The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search. Which one gets built is recommended in the diagnosis. Included: the setup of the one project, the measurement setup, a weekly three-line report, seven days of fixes after launch.")
-      + ' ' + k("y4NFj4Nv", "IcFneFCE") + '</p>'
-      '<p>' + S("İlk vaka Başlangıç'tan ayrıdır ve ücretsizdir: bir firma için bir kez. Karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi.",
-                "The first case is separate from the Starter and free: once for one firm. In return: case permission, a measured before and after, and a confirmation sentence.") + ' ' + k("Bodmxk4H") + '</p></div>'
+      + ' ' + k("y4NFj4Nv", "IcFneFCE") + '</p></div>'   # "ilk vaka ücretsiz" çıktı: kullanıcı 29 Eyl "ucretsiz yok artik" (hafıza ucretsiz-ilk-is-yok)
       '<div class="kart yol onerilen"><span class="rozet-one">' + S("Sürekli ürün", "Ongoing product") + '</span><div class="no">' + S("profesyonel", "professional") + '</div><h3>' + S("Aylık Abonelik", "Monthly Subscription") + '</h3>'
       '<p>' + S("Profesyonel: Aylık Abonelik. Sonuç: seçilen işler kurulur ve kurulunca çalışmayı sürdürür; GEO seçildiyse önce ve sonra yan yana durur. Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer. Kurulunca robotlar ve sistemler ayın otuz günü, günün yirmi dört saati çalışır, müfredattaki talimatları uygular ve gelişir.",
                 "Professional: Monthly Subscription. Outcome: the chosen work gets built and, once built, keeps running; if GEO is picked, before and after sit side by side. In the subscription, diagnosis, setup and customer finding continue month by month. Once built, the robots and systems run all thirty days of the month, around the clock, and keep applying the curriculum's instructions and improving.")
@@ -553,8 +556,8 @@ def landing(takvim=""):
       '<p>' + S("GEO robotunun ölçümü bu işlerden biridir, teşhiste seçilebilir: GEO robotu ölçer ve listeler; düzeltme onayınla elle kurulur; aynı sorular yeniden sorulur. Haftalık üç satırlık rapor ve ayda bir tek sayfalık özet gelir. Ay-be-ay, yıllık kilit yok. Sıfırdan yeni bir proje tipi ayrı bir Başlangıç'tır.",
                 "The GEO robot's measurement is one of these jobs and can be picked in the diagnosis: the GEO robot measures and lists; fixes are set up by hand with your approval; the same questions are asked again. A weekly three-line report and a one-page monthly summary arrive. Month to month, no annual lock-in. A brand-new project type is a separate Starter.")
       + ' ' + k("01M2DHQV") + '</p></div></div>'
-      '<p class="duz" style="margin-top:14px">' + S("Fiyat kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
-                                                  "The price is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.") + ' ' + k("01M1A5A5") + '</p>'
+      '<p class="duz" style="margin-top:14px">' + S("Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+                                                  "The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.") + ' ' + k("01M1A5A5") + '</p>'
       '<p class="duz">' + S("Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.",
                             "Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.") + ' ' + k("vnigEOnG") + '</p>'
       '<p class="duz">' + S("İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
@@ -582,8 +585,7 @@ def landing(takvim=""):
                 + ((' ' + k(*ids)) if ids else '') + '</p>' + ek + '</div></details>')
     b.append('<section class="bolum sss" id="sss"><h2 class="bas">' + S("Sık sorulanlar", "Frequently asked") + '</h2>'
       + sss("Ne kadar tutar?", "How much does it cost?",
-            "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-            "The diagnosis is free. The first case is free, once for one firm. The price of the Starter and of the subscription is given in the call, after the scope is written.", ("01M1A5A5",))
+            SSS_TR[1], SSS_EN[1], ("01M1A5A5",))   # aylık 5.000 $: kullanıcı 30 Eyl sözü (kur_anasayfa_e.SSS_TR notu)
       + sss("Ne kadar sürer?", "How long does it take?",
             "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir müşteri için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.",
             "The diagnosis takes fifteen minutes. How long a three-engine first measurement takes for a client hasn't been measured yet; its scope is written in the diagnosis.")
@@ -677,7 +679,7 @@ def landing(takvim=""):
     # anlamadım" dedi; sayı /robots'ta duruyor. dkgzCY1z "Is it going to be misunderstood?"
     assert "@@" not in govde, "doldurulmamış yer tutucu"
     kur_k.SON_METIN = m
-    h = kafa("Recla", "", LANDING_CSS + CALISAN_CSS + FORM_CSS)   # R4: MENU_CSS + ALT_CSS kafa()'da, her sayfada
+    h = kafa("Recla", "", LANDING_CSS + ILK_CSS + CALISAN_CSS + FORM_CSS)   # R4: MENU_CSS + ALT_CSS kafa()'da, her sayfada
     h = sohbet_doldur(h); js = sohbet_doldur(SOHBET_JS)
     cjs = CALISAN_JS.replace("@@ADLAR@@", json.dumps({k_: v_[:2] for k_, v_ in CALISAN_ROBOT.items()}, ensure_ascii=False))
     return h + govde + "\n" + kuyruk(m, js + "\n" + FORM_JS + "\n" + cjs, canli=False, alt=False)   # R4: MENU_JS kuyruk()'ta; alt bilgi kendi

@@ -23,7 +23,7 @@ K = pathlib.Path(__file__).resolve().parents[2]
 HARIC = ('tools/', 'test/', 'node_modules/', 'outputs/', 'docs/')
 BAS, SON = '<!--rc-canli-->', '<!--/rc-canli-->'
 CBAS, CSON = '<!--rc-canli-css-->', '<!--/rc-canli-css-->'
-SURUM = 'prototip/tek 5f9dbd4a · tek-son: kabuk gizli, seçimler açılış varsayılanında'
+SURUM = 'tek-son: kabuk gizli, seçimler açılış varsayılanında'
 
 # Hash belirteçleri (app/index.html isaretOku · AKIS · DERIN.kz): senaryo b/c, 'mevcut' rengi, B/C karşılama ekranları,
 # Tasarım kararları ekranı ve #prototip (Daha'daki 'Prototip: akış ve renk' satırına iner)

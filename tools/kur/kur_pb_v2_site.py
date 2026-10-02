@@ -53,13 +53,64 @@ def adlar():
     return {'sistem': [list(x) for x in sis], 'arac': [list(x) for x in ar]}
 
 
+# B8 · E9 (birleştirici 2 Eki): parca/*.json sayfalarından üst menü girdileri (ust_menu: true). Gruplar: /zincir (alt: menu_alti) ·
+#   /mentor (alt: /zincir/<site>/mentor) · /satin-al · /teshis/takip · /app/runkeyboard Giriş'in altında. Kısa ad = başlığın ilk parçası.
+MENU_EN = {"/zincir": "Chain", "/mentor": "Mentor", "/satin-al": "Buy", "/teshis/takip": "After the form", "/app/runkeyboard": "Run Keyboard",
+           "/zincir/pcssoft": "PCSsoft", "/zincir/cryptohighway": "CryptoHighway", "/zincir/uzayzihin": "uzayzihin",
+           "/zincir/cryptohighway/mentor": "Where CryptoHighway stands"}
+def menu_ek():
+    import json
+    import glob
+    sayfa = {}
+    for f in sorted(glob.glob(str(K / 'tools/kur/parca/*.json'))):
+        if pathlib.Path(f).name.count('.') > 1: continue
+        for x in json.loads(pathlib.Path(f).read_text()).get('sayfalar', []) or []:
+            if x.get('ust_menu'): sayfa[x['yol'].rstrip('/') or '/'] = x
+    kisa = lambda y: (sayfa[y].get('menu_adi') or sayfa[y]['baslik'].split(' · ')[0]).strip()
+    ogd = lambda y: {"yol": y, "tr": kisa(y), "en": MENU_EN.get(y, kisa(y))}
+    out, kullanilan = [], set()
+    if '/app/runkeyboard' in sayfa: out.append(dict(ogd('/app/runkeyboard'), ust="/app")); kullanilan.add('/app/runkeyboard')
+    if '/zincir' in sayfa:
+        alt = [y.rstrip('/') for y in sayfa['/zincir'].get('menu_alti', []) if y.rstrip('/') in sayfa]
+        out.append(dict(ogd('/zincir'), alt=[ogd(y) for y in alt])); kullanilan |= {'/zincir', *alt}
+    if '/mentor' in sayfa:
+        alt = [y for y in sayfa if y.startswith('/zincir/') and y.endswith('/mentor')]
+        out.append(dict(ogd('/mentor'), alt=[ogd(y) for y in alt])); kullanilan |= {'/mentor', *alt}
+    for y in ('/satin-al', '/teshis/takip'):
+        if y in sayfa: out.append(ogd(y)); kullanilan.add(y)
+    kalan = sorted(set(sayfa) - kullanilan)
+    assert not kalan, "menü girdisi gruplanmadı: %s" % kalan
+    return out
+
+
+ALT_EN = {"/karsilastirma": "Comparison"}
+
+
+def alt_ek():
+    """B34 · parca/*.json "alt_bilgi" {metin, href} → her sayfanın alt bilgisine küçük bağ (üst menü ve /app menüsü 0)."""
+    import json
+    import glob
+    out = []
+    for f in sorted(glob.glob(str(K / 'tools/kur/parca/*.json'))):
+        if pathlib.Path(f).name.count('.') > 1: continue
+        a = json.loads(pathlib.Path(f).read_text()).get('alt_bilgi')
+        if isinstance(a, dict) and a.get('href'):
+            out.append({"yol": a['href'], "tr": a['metin'], "en": ALT_EN.get(a['href'], a['metin'])})
+    return out
+
+
 def js():
     s = (K / 'tools/kur/pb2_site.src.js').read_text()
     import json
+    assert s.count('__ALT_EK__') == 1
+    s = s.replace('__ALT_EK__', json.dumps(alt_ek(), ensure_ascii=False, separators=(',', ':')))
+    import json
     assert s.count('__ADLAR__') == 1
     s = s.replace('__ADLAR__', json.dumps(adlar(), ensure_ascii=False, separators=(',', ':')))
-    s = re.sub(r'^/\*.*?\*/\s*', '', s, flags=re.S)
-    s = '\n'.join(x.strip() for x in s.splitlines() if x.strip() and not x.strip().startswith('//'))
+    assert s.count('__MENU_EK__') == 1
+    s = s.replace('__MENU_EK__', json.dumps(menu_ek(), ensure_ascii=False, separators=(',', ':')))
+    import kur_pb_v2
+    s = kur_pb_v2.yorumsuz_js(s)                   # B21: satır sonu // iç yorum da süzülür (kaynakta kalır)
     assert '</script' not in s
     return s
 
