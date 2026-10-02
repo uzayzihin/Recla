@@ -105,7 +105,7 @@ IC_TERIM = (
     ("Kapıdaki robot birleşmelerinde insan sözü eylem defterinde; bu akışa taşınmıyor.",
      "İnsanın verdiği onaylar ayrı bir kayıtta tutulur; bu akışa taşınmıyor."),
     ("sözü eylem defterinin onay alanında", "sözü ayrı onay kaydında"),
-    ("eylem defterindeki", "iş kaydındaki"), ("eylem defterinde", "iş kaydında"), ("eylem defteri", "iş kaydı"),
+    ("eylem defterindeki", "iş kaydındaki"), ("eylem defterinde", "iş kaydında"), ("eylem defteri", "iş kaydı"), ("Eylem defteri", "İş kaydı"),
     ("Çıkan işi fişiyle ve kurallarıyla karşılaştırır, hükmünü yazar", "Çıkan işi verilen görevle ve kurallarıyla karşılaştırır, sonucunu yazar"),
     ("her değişikliği fişiyle karşılaştırıp hükmünü yazar", "her değişikliği verilen görevle karşılaştırıp sonucunu yazar"),
     ("çıkan işi fişiyle karşılaştırdı. Her işin fişi ve denetçi hükmü", "çıkan işi verilen görevle karşılaştırdı. Her işin görevi ve denetçi sonucu"),
@@ -119,9 +119,43 @@ IC_TERIM = (
     ("Başsız tarayıcı", "Ekransız tarayıcı"), ("başsız tarayıcı", "ekransız tarayıcı"),
     ("Başsız koşu", "Kendi başına koşu"), ("başsız koşu", "kendi başına koşu"),
     ("başsız robot", "kendi başına çalışan robot"), ("Başsız robot", "Kendi başına çalışan robot"),
+    ("Recla’nın fişi mi, iş akışı mı", "Recla’nın iş emri mi, iş akışı mı"), ("Recla'nın fişi mi, iş akışı mı", "Recla'nın iş emri mi, iş akışı mı"),
+    ("denetçisi fişiyle karşılaştırır ve hükmünü yazar", "denetçisi verilen görevle karşılaştırır ve sonucunu yazar"),
+    ("GÖREV FİŞİ", "GÖREV TANIMI"), ("Fiş dosyası", "Görev dosyası"),
+    ("kuralı fişte", "kuralı iş emrinde"), ("yasağı fişte", "yasağı iş emrinde"),
+    ("Başsız oturumu", "Kendi başına koşusu"), ("başsız oturumu", "kendi başına koşusu"),
+    ("Başsız oturum", "Kendi başına koşu"), ("başsız oturum", "kendi başına koşu"),
 )
 IC_TERIM_SAYI = re.compile(r"(?<![0-9])(\d+) fiş(?![a-zçğıöşü])")      # "182 fiş" → "182 yazılı görev"
-IC_TERIM_KALAN = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:(?:[Ff]iş(?:i|ler|in|e|te|ten|iyle|leri|lerini|ini)?|[Bb]aşsız)(?![a-zçğıöşü])|[İi]şçi oturum|[Ee]ylem defter)")
+# Kalıp ifadelerden sonra kalan "fiş" sözcüğü ekiyle birlikte "görev"e döner (fişte → görevde · FİŞİ → GÖREVİ); "fişek" gibi başka
+# sözcükler ve tanınmayan ek dokunulmaz (IC_TERIM_KALAN kapısı yakalar). Kalan "başsız" → "kendi başına".
+_FIS_EK = {"": "", "i": "i", "e": "e", "te": "de", "ten": "den", "teki": "deki", "in": "in", "ini": "ini", "ine": "ine", "inde": "inde",
+           "iyle": "iyle", "ler": "ler", "leri": "leri", "lerle": "lerle", "lerin": "lerin", "lerini": "lerini", "lere": "lere", "'e": "e", "'i": "i"}
+IC_TERIM_FIS = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])(Fiş|fiş|FİŞ)((?:'[a-zçğıöşü]+|[a-zçğıöşüİI]+)?)(?![A-Za-zÇĞİÖŞÜçğıöşü])")
+# Sayaç ekten bağımsız gövdeyi arar ("fişleriyse" gibi tabloda olmayan ek zinciri de sayılır); "afiş" · "fişek" sayılmaz.
+IC_TERIM_GOVDE = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:[Ff]iş(?!ek|e?k[a-zçğıöşü])|FİŞ|[Bb]aşsız)|[İi]şçi oturum|[Ee]ylem defter")
+IC_TERIM_NO = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])([Ff]iş|FİŞ)\s+20\d{6}(?:-\d{4,6})?")     # "fiş 20260928-0738" → "fiş" (iç numara)
+IC_TERIM_BASSIZ = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])([Bb])aşsız(?![a-zçğıöşü])")
+
+
+def _fis_gorev(m):
+    kok, ek = m.group(1), m.group(2)
+    ek_k = ek.replace("İ", "i").replace("I", "ı").lower() if kok == "FİŞ" else ek
+    if ek_k not in _FIS_EK:
+        return m.group(0)
+    y = "görev" + _FIS_EK[ek_k]
+    return y.replace("i", "İ").upper() if kok == "FİŞ" else (y[:1].upper() + y[1:] if kok == "Fiş" else y)
+
+
+def ic_terim(metin):
+    """Yapım düzeninin iç terimleri → sade Türkçe (kalıp ifadeler · sayılı fiş · kalan fiş/başsız). Alıntı korumasını çağıran yapar."""
+    for e, y in IC_TERIM:
+        metin = metin.replace(e, y)
+    metin = IC_TERIM_SAYI.sub(r"\1 yazılı görev", metin)
+    metin = IC_TERIM_NO.sub(r"\1", metin)
+    metin = IC_TERIM_FIS.sub(_fis_gorev, metin)
+    return IC_TERIM_BASSIZ.sub(lambda m: ("K" if m.group(1) == "B" else "k") + "endi başına", metin)
+IC_TERIM_KALAN = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:(?:[Ff]iş(?:i|ler|in|e|te|ten|iyle|leri|lerini|ini)?|[Bb]aşsız)(?![a-zçğıöşü])|[İi]şçi oturum|[Ee]ylem defter|FİŞ)")
 
 
 class KelimeDurdu(Exception):
@@ -211,9 +245,7 @@ def donustur(metin, ad="sayfa"):
         metin = metin.replace(e, y)
     for e, y in IC_IZ:
         metin = metin.replace(e, y)
-    for e, y in IC_TERIM:
-        metin = metin.replace(e, y)
-    metin = IC_TERIM_SAYI.sub(r"\1 yazılı görev", metin)
+    metin = ic_terim(metin)
     for i, d in enumerate(DIS_AD):
         metin = metin.replace("\x00D%d\x00" % i, d)
     for i, a_ in enumerate(alinti):
@@ -230,7 +262,7 @@ def kalan(metin):
             metin = metin.replace(sar[0] + q + sar[1], sar[0] + sar[1])
     for d in DIS_AD:
         metin = metin.replace(d, "")
-    return len(re.findall(r"(?i)m[üu]şter[iı]", metin)) + len(re.findall(r"(?i)lider robot|lead robot", metin))
+    return len(re.findall(r"(?i)m[üu]şter[iı]", metin)) + len(re.findall(r"(?i)lider robot|lead robot", metin)) + len(IC_TERIM_GOVDE.findall(metin))
 
 
 def sayfalar(secili=None):
@@ -351,6 +383,12 @@ def sina():
                   ('"q": "reklamdan sonra müşteri kaybı"', '"q": "reklamdan sonra müşteri kaybı"'),
                   ("<p>reklamdan sonra müşteri kaybı olur</p>", "<p>reklamdan sonra alıcı kaybı olur</p>"),
                   ("<p>kullanıcı: “müşterilerime yazdım” dedi</p>", "<p>kullanıcı: “müşterilerime yazdım” dedi</p>")]
+    yesil += [("Satırda tuş (Recla’nın fişi mi, iş akışı mı)", "Satırda tuş (Recla’nın iş emri mi, iş akışı mı)"),
+              ("<td>GÖREV FİŞİ · satış robotu</td><td>FİŞ · KURULUM robotu</td>", "<td>GÖREV TANIMI · satış robotu</td><td>GÖREV · KURULUM robotu</td>"),
+              ("Başsız oturumu olup (başsız oturum sayısıyla)", "Kendi başına koşusu olup (kendi başına koşu sayısıyla)"),
+              ("sır diske yazılmaz kuralı fişte", "sır diske yazılmaz kuralı iş emrinde"), ("PR #59 fişini kapat", "PR #59 görevini kapat"), ("YALNIZ PROTOTİP · fiş 20260928-0738 · kullanıcı", "YALNIZ PROTOTİP · görev · kullanıcı"), ("Eylem defteri · bugün", "İş kaydı · bugün"),
+              ("Koltuk bir afişte değil, fişek değil", "Koltuk bir afişte değil, fişek değil"),
+              ("<p>kullanıcı: “fişi uygula” dedi</p>", "<p>kullanıcı: “fişi uygula” dedi</p>")]
     g = sum(donustur(a)[0] == b for a, b in yesil)
     for a, b in yesil:
         if donustur(a)[0] != b:
@@ -366,8 +404,11 @@ def sina():
     kirmizi += "İş ortağı bulma" not in donustur("Müşteri bulma robotu")[0]   # C2 · B5: önceki uç (6ebffb0c) bunu basıyordu
     kirmizi += kalan("- [Kayıt](https://recla.app/x): Müşteri adı basılmaz.") == 1   # düz metin (llms.txt satırı) de sayılır
     kirmizi += all(any(p == K / m for p in sayfalar()) for m in METIN_DOSYA if (K / m).is_file())   # llms.txt varsayılan kapsamda
-    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/7" % (g, len(yesil), kirmizi))
-    return g == len(yesil) and kirmizi == 7
+    kirmizi += kalan("işin fişleriyse burada") == 1   # tanınmayan ekli iç terim dönmez, sayaç yakalar
+    kirmizi += kalan("örnek fiş · başsız koşu · eylem defteri") == 3 and kalan(donustur("örnek fiş · başsız koşu · eylem defteri")[0]) == 0
+    kirmizi += kalan("Koltuk bir afişte, fişek") == 0   # başka sözcük sayılmaz
+    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/10" % (g, len(yesil), kirmizi))
+    return g == len(yesil) and kirmizi == 10
 
 
 if __name__ == "__main__":

@@ -685,9 +685,9 @@ def robot_listesi(m, v, k, kim, bag=None):
     if yok and not bag:                               # "burada görev adıyla robotu çıkmayan": listenin yanında anlamlı (öz-denetim 1 C3)
         _rol_ad = lambda i: tuple(x.split(" · ")[0] for x in E.ROBOT_METIN[i][:2])
         p.append('<p class="aciklama">' + m.s(
-            "Başsız oturumu olup burada görev adıyla robotu çıkmayan robotlar (başsız oturum sayısıyla): %s. Bu robotların kayıt klasörleri görev dosyası taşımıyor; koşuları kendi adlı robot satırında sayılır."
+            "Kendi başına koşusu olup burada görev adıyla robotu çıkmayan robotlar (kendi başına koşu sayısıyla): %s. Bu robotların kayıt klasörleri görev dosyası taşımıyor; koşuları kendi adlı robot satırında sayılır."
             % " · ".join("%s %d" % (_rol_ad(r)[0], n) for r, n in yok),
-            "Robots with headless sessions but no task-named robot here (with their headless session count): %s. Their record folders hold no task file; their runs are counted on their own named-robot row."
+            "Robots with self-running sessions but no task-named robot here (with their self-running session count): %s. Their record folders hold no task file; their runs are counted on their own named-robot row."
             % " · ".join("%s %d" % (_rol_ad(r)[1], n) for r, n in yok)) + "</p>")
     # görev robotları, sahibine göre öbek (özet kipinde de aynı öbekleme: sayılar tam listeyle birebir)
     oncelik = {"reader": 0, "isci": 1}
@@ -725,7 +725,8 @@ def robot_listesi(m, v, k, kim, bag=None):
              _tablo(m, bas, satir) + "</div></details>")
     # Süzgeç iki ayrı görevi aynı görünen ada indirirse (ör. talimat kuyruğu atılınca) "sıra/toplam" eklenir: aynı görünen ayrı görevleri
     # ayırma kuralı envanterdekiyle aynı (adın sonundaki · i/n). Satır ve sayı değişmez.
-    gorunen = {id(x): _robot_ad(x["ad"]) for x in gr}
+    import kur_kelime                                  # görev adındaki iç terim (fiş · başsız) sade Türkçe
+    gorunen = {id(x): kur_kelime.ic_terim(_robot_ad(x["ad"])) for x in gr}
     esler = collections.defaultdict(list)
     for x in gr:
         esler[E.katla(gorunen[id(x)])].append(x)
