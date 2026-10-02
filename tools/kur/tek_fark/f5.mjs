@@ -3,7 +3,10 @@
 // (Adaylar · iş ortağı). Kırmızı örnek: TEK_KOK=kirmizi (e6f6ef3e) → durmalı.
 import { chromium, sunucu, K } from './srv.mjs';
 import { readFileSync } from 'node:fs';
-const dosya = (readFileSync(K + '/app/index.html', 'utf8').match(/[Mm]üşteri/g) || []).length;
+// onarım turu 1 (denetçi B12): desen Türkçe büyük/küçük harf ve aksansız (MÜŞTERİ · Müşteri · musteri); dokunma sonrası ekranlar fd.mjs'te
+const katla = t => t.replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr');
+const DESEN = /m[üu][şs]ter[iı]/;
+const dosya = (katla(readFileSync(K + '/app/index.html', 'utf8')).match(/müşter[iı]/g) || []).length;  // dosyada aksansız "musteri" kod adıdır (db.musteri · #a-musteri), sayılmaz
 const ser = readFileSync(K + '/prototip/serit.js', 'utf8');
 const ekran = [...new Set(['', ...[...ser.matchAll(/\["[^"]+","([abc](?:-[a-z0-9]+)*)"\]/g)].map(m => m[1])])];
 const { srv, U } = await sunucu(); const b = await chromium.launch(); let kotu = 0; const bul = []; let adaylar = 0, ortak = 0;
@@ -14,7 +17,8 @@ for (const w of [375, 1280]) {
     const r = await p.evaluate(() => { const t = [document.body.innerText];
       for (const x of document.querySelectorAll('[placeholder],[aria-label],[title],[alt]')) t.push(x.getAttribute('placeholder') || '', x.getAttribute('aria-label') || '', x.getAttribute('title') || '', x.getAttribute('alt') || '');
       for (const x of document.querySelectorAll('[data-durum],.bb-durum,[class*="durum"]')) t.push(x.textContent || '');
-      const s = t.join('\n'); return { m: (s.match(/.{0,30}[Mm]üşteri.{0,20}/g) || []).slice(0, 4), a: /Aday/.test(s), o: /iş ortağı/.test(s) }; });
+      const s = t.join('\n'); return { s, a: /Aday/.test(s), o: /iş ortağı/.test(s) }; });
+    r.m = katla(r.s).split('\n').filter(x => DESEN.test(x)).slice(0, 4).map(x => x.trim().slice(0, 60));
     if (r.a) adaylar++; if (r.o) ortak++;
     if (r.m.length) { kotu++; bul.push(`${w} #${e || '(açılış)'}: ${r.m.join(' | ')}`); }
   }

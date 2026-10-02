@@ -1,6 +1,7 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Recla · tek prototip</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F9F9F7">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F9F7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151515">
 <!--rc-proto--><script>(function(){try{if(!sessionStorage.getItem("rc-oturum")){["rc-proto","rc-ppv","rc-alt","rc-yz"].forEach(function(k){localStorage.removeItem(k)});var B=JSON.parse(localStorage.getItem("rc-pb2")||"{}")||{};if(B.zemin||B.sahne){delete B.zemin;delete B.sahne;localStorage.setItem("rc-pb2",JSON.stringify(B))}sessionStorage.setItem("rc-oturum","1")}}catch(e){}try{var pr=/^\/(karsilastirma|pb)(\/|$)/.test(location.pathname)||window.self!==window.top,q=new URLSearchParams(pr?location.search:""),L={},d=document.documentElement;try{if(pr)L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";var bs=(q.has("baslik")?q.get("baslik"):L.baslik||"").toLowerCase();if(bs!=="tip")bs="claude";d.setAttribute("data-baslik",bs);if((q.has("palet")||q.has("tema")||q.has("baslik"))&&!q.has("onizle")){try{var Y={};for(var k in L)Y[k]=L[k];Y.v=2;Y.palet=p;Y.tema=t;Y.baslik=bs;localStorage.setItem("rc-proto",JSON.stringify(Y))}catch(e){}}var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\/pb\/?$/.test(location.pathname);if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}else if(th){d.setAttribute("data-theme",th);}var pp=d.getAttribute("data-pp");if(pp&&pr){var h=location.hash.slice(1).split("-").filter(function(x){return x&&x!=="mevcut"&&x!=="ff"});if(!h.length)h.push("a");h.push(pp==="p0"?"mevcut":"ff");history.replaceState(null,"",location.pathname+location.search+"#"+h.join("-"));}}catch(e){}})();</script><script src="/prototip/serit.js" defer></script><script>(function () {
 try {
 var d = document, k = d.documentElement, OLCEK = [1, 1.125, 1.25], A = "rc-pb2", L = {}, yaz = 0;
@@ -68,7 +69,7 @@ try { dispatchEvent(new Event("rc-pb2")); } catch (e) {}
   --bg:#F2F2F7; --kart:#FFFFFF; --kart2:#F2F2F7; --etiket:#000000; --etiket2:rgba(60,60,67,.62); --etiket3:rgba(60,60,67,.32);
   --ayrac:rgba(60,60,67,.18); --dolgu:rgba(120,120,128,.12); --dolgu2:rgba(120,120,128,.2); --bar:rgba(249,249,249,.8);
   --basili:rgba(0,0,0,.07); --kirmizi:#34C759; --vurgu:#34C759; --avatar-ust:#5B564F; --kirmizi-metin:#1F7A3A; --kirmizi-ton:rgba(52,199,89,.12);
-  --kirmizi-golge:rgba(52,199,89,.38); --yesil:#34C759; --turuncu:#C76A00; --turuncu-ton:rgba(255,149,0,.15);
+  --kirmizi-golge:rgba(52,199,89,.38); --yesil:#34C759; --turuncu:#8A5A00; --turuncu-ton:rgba(138,90,0,.15);
   --gri:#8E8E93; --balon:#E9E9EB; --perde:rgba(0,0,0,.32); --sahne:#E3E3E8; --cerceve:#161618;
   --yay:cubic-bezier(.32,.72,0,1); --zipla:cubic-bezier(.34,1.56,.64,1);
   --gu:0px; --ga:0px;
@@ -79,7 +80,7 @@ try { dispatchEvent(new Event("rc-pb2")); } catch (e) {}
   --bg:#000000; --kart:#1C1C1E; --kart2:#2C2C2E; --etiket:#FFFFFF; --etiket2:rgba(235,235,245,.62); --etiket3:rgba(235,235,245,.32);
   --ayrac:rgba(84,84,88,.6); --dolgu:rgba(120,120,128,.24); --dolgu2:rgba(120,120,128,.34); --bar:rgba(24,24,26,.8);
   --basili:rgba(255,255,255,.09); --kirmizi-metin:#6FC48A; --kirmizi-ton:rgba(52,199,89,.22); --kirmizi-golge:rgba(52,199,89,.5);
-  --yesil:#30D158; --turuncu:#FFB340; --turuncu-ton:rgba(255,159,10,.2); --balon:#2A292E; --perde:rgba(0,0,0,.55);
+  --yesil:#34C759; --turuncu:#E8B45A; --turuncu-ton:rgba(232,180,90,.2); --balon:#2A292E; --perde:rgba(0,0,0,.55);
   --sahne:#0A0A0B; --cerceve:#2C2C2E;
 }}
 :root[data-theme="dark"]{
@@ -87,7 +88,7 @@ try { dispatchEvent(new Event("rc-pb2")); } catch (e) {}
   --bg:#000000; --kart:#1C1C1E; --kart2:#2C2C2E; --etiket:#FFFFFF; --etiket2:rgba(235,235,245,.62); --etiket3:rgba(235,235,245,.32);
   --ayrac:rgba(84,84,88,.6); --dolgu:rgba(120,120,128,.24); --dolgu2:rgba(120,120,128,.34); --bar:rgba(24,24,26,.8);
   --basili:rgba(255,255,255,.09); --kirmizi-metin:#6FC48A; --kirmizi-ton:rgba(52,199,89,.22); --kirmizi-golge:rgba(52,199,89,.5);
-  --yesil:#30D158; --turuncu:#FFB340; --turuncu-ton:rgba(255,159,10,.2); --balon:#2A292E; --perde:rgba(0,0,0,.55);
+  --yesil:#34C759; --turuncu:#E8B45A; --turuncu-ton:rgba(232,180,90,.2); --balon:#2A292E; --perde:rgba(0,0,0,.55);
   --sahne:#0A0A0B; --cerceve:#2C2C2E;
 }
 html,body{height:100%}
@@ -282,7 +283,7 @@ button.satir:active,.satir.bas:active{background:var(--basili)}
 .mini-asama i.d{background:var(--vurgu)}
 .okunmadi{width:10px;height:10px;border-radius:50%;background:var(--vurgu);flex:none;box-shadow:0 0 0 3px var(--kirmizi-ton)}
 .etiket-c{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.etiket-c.olumlu{background:rgba(52,199,89,.16);color:#1E8E3E}
+.etiket-c.olumlu{background:rgba(52,199,89,.16);color:#1F7A3A}
 :root[data-theme="dark"] .etiket-c.olumlu{color:var(--yesil)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .etiket-c.olumlu{color:var(--yesil)}}
 .etiket-c.soru{background:var(--turuncu-ton);color:var(--turuncu)}
@@ -645,10 +646,10 @@ button.satir:active,.satir.bas:active{background:var(--basili)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* ── PALET PROTOTİPİ (fiş 20260928-0738 + PPB tek prototip 29 Eyl) · data-pp ile etkin (varsayılan ppb, ?palet=taban = palet yok) · YALNIZ PROTOTİP ── */
-html:root[data-pp="ppb"]{--bg:#F9F9F7!important;--kart:#FFFFFF!important;--kart2:#F0EFEC!important;--balon:#F0EFEC!important;--etiket:#0B0B0B!important;--etiket2:#5B564F!important;--etiket3:rgba(11,11,11,.42)!important;--ayrac:#E6E6E6!important;--dolgu:#F0EFEC!important;--dolgu2:#EDEDEC!important;--bar:rgba(249,249,247,.86)!important;--basili:rgba(11,11,11,.06)!important;--sahne:#EDEDEC!important;--cerceve:#0B0B0B!important;--kirmizi:#34C759!important;--cta-yazi:#1B1A17!important;--vurgu:#34C759!important;--avatar-ust:#0B0B0B!important;--kirmizi-metin:#1F7A3A!important;--kirmizi-ton:rgba(52,199,89,.14)!important;--kirmizi-golge:rgba(52,199,89,.35)!important;--ikincil:#0B0B0B!important;--ikincil-yazi:#FFFFFF!important;--ikincil-metin:#0B0B0B!important;--yesil:#1F7A3A!important;--pb-kapi:#8A5A00!important;color-scheme:light}
+html:root[data-pp="ppb"]{--bg:#F9F9F7!important;--kart:#FFFFFF!important;--kart2:#F0EFEC!important;--balon:#F0EFEC!important;--etiket:#0B0B0B!important;--etiket2:#5B564F!important;--etiket3:rgba(11,11,11,.42)!important;--ayrac:#E6E6E6!important;--dolgu:#F0EFEC!important;--dolgu2:#EDEDEC!important;--bar:rgba(249,249,247,.86)!important;--basili:rgba(11,11,11,.06)!important;--sahne:#EDEDEC!important;--cerceve:#0B0B0B!important;--kirmizi:#A03F24!important;--cta-yazi:#FFFFFF!important;--vurgu:#C85A3A!important;--avatar-ust:#0B0B0B!important;--kirmizi-metin:#A03F24!important;--kirmizi-ton:rgba(200,90,58,.12)!important;--kirmizi-golge:rgba(200,90,58,.32)!important;--ikincil:#0B0B0B!important;--ikincil-yazi:#FFFFFF!important;--ikincil-metin:#0B0B0B!important;--yesil:#1F7A3A!important;--pb-kapi:#C85A3A!important;color-scheme:light}
 
-@media (prefers-color-scheme:dark){html:root[data-pp="ppb"]:not([data-theme="light"]){--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#A9A69C!important;--etiket3:rgba(240,239,236,.40)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#363635!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#111111!important;--cerceve:#323232!important;--kirmizi:#34C759!important;--cta-yazi:#1B1A17!important;--vurgu:#34C759!important;--avatar-ust:#F0EFEC!important;--kirmizi-metin:#6FC48A!important;--kirmizi-ton:rgba(52,199,89,.20)!important;--kirmizi-golge:rgba(52,199,89,.40)!important;--ikincil:#F0EFEC!important;--ikincil-yazi:#151515!important;--ikincil-metin:#F0EFEC!important;--yesil:#34C759!important;--pb-kapi:#E8B45A!important;color-scheme:dark}}
-html:root[data-pp="ppb"][data-theme="dark"]{--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#A9A69C!important;--etiket3:rgba(240,239,236,.40)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#363635!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#111111!important;--cerceve:#323232!important;--kirmizi:#34C759!important;--cta-yazi:#1B1A17!important;--vurgu:#34C759!important;--avatar-ust:#F0EFEC!important;--kirmizi-metin:#6FC48A!important;--kirmizi-ton:rgba(52,199,89,.20)!important;--kirmizi-golge:rgba(52,199,89,.40)!important;--ikincil:#F0EFEC!important;--ikincil-yazi:#151515!important;--ikincil-metin:#F0EFEC!important;--yesil:#34C759!important;--pb-kapi:#E8B45A!important;color-scheme:dark}
+@media (prefers-color-scheme:dark){html:root[data-pp="ppb"]:not([data-theme="light"]){--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#A9A69C!important;--etiket3:rgba(240,239,236,.40)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#363635!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#111111!important;--cerceve:#323232!important;--kirmizi:#E07A57!important;--cta-yazi:#1B1A17!important;--vurgu:#E07A57!important;--avatar-ust:#F0EFEC!important;--kirmizi-metin:#F0A188!important;--kirmizi-ton:rgba(224,122,87,.20)!important;--kirmizi-golge:rgba(224,122,87,.36)!important;--ikincil:#F0EFEC!important;--ikincil-yazi:#151515!important;--ikincil-metin:#F0EFEC!important;--yesil:#34C759!important;--pb-kapi:#E07A57!important;color-scheme:dark}}
+html:root[data-pp="ppb"][data-theme="dark"]{--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#A9A69C!important;--etiket3:rgba(240,239,236,.40)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#363635!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#111111!important;--cerceve:#323232!important;--kirmizi:#E07A57!important;--cta-yazi:#1B1A17!important;--vurgu:#E07A57!important;--avatar-ust:#F0EFEC!important;--kirmizi-metin:#F0A188!important;--kirmizi-ton:rgba(224,122,87,.20)!important;--kirmizi-golge:rgba(224,122,87,.36)!important;--ikincil:#F0EFEC!important;--ikincil-yazi:#151515!important;--ikincil-metin:#F0EFEC!important;--yesil:#34C759!important;--pb-kapi:#E07A57!important;color-scheme:dark}
 
 
 
@@ -821,7 +822,7 @@ a.cm-marka:active{opacity:.6}
 /* S16 AA: yer tutucu ve ████ kutusu üçüncül değil (PPB açıkta 2,87 · koyuda 3,43 idi) · tarayıcı varsayılanı #757575 da değil */
 #kok ::placeholder{color:color-mix(in srgb,var(--etiket) 62%,var(--kart));opacity:1}
 .yok-kutu{color:color-mix(in srgb,var(--etiket) 62%,var(--kart))}
-/* S16 AA: "Test modu açık." yazısı mürekkep (turuncu #C76A00 / #FAEAD2 = 3,24 idi); turuncu yalnız ikonda */
+/* S16 AA: "Test modu açık." yazısı mürekkep (turuncu #8A5A00 / #FAEAD2 = 3,24 idi); turuncu yalnız ikonda */
 .bant b{color:var(--etiket)}
 /* S3 düzen: kesik "…" 0 · çekmecedeki iş seçici alt satırı ve yazma kutusundaki sistem hapı sığmazsa satır kırılır */
 .is-dugme .ad small{white-space:normal;overflow:visible;text-overflow:clip}
@@ -1173,6 +1174,9 @@ html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}
   /* bağımsız denetim 1 Eki bulgu 1: sahnenin 24 px dikey payı 12'ye iner, telefon ekranı 14 px uzar (12 px çerçeve kenarı 1280×812'de pencerenin içinde kalır) */
   .rc-app #kok>.sahne{padding-block:12px;min-height:554px}
 }
+
+/* F1 onarım 1 (şef [fc9292] 2 Eki · denetçi B5): geniş ekrandaki telefon çerçevesinde sahte durum çubuğu (saat · sinyal · pil) yok — sahte canlılık 0; çerçeve şimdilik kalır */
+.rc-app .cihaz .durum-cubugu{display:none!important}
 </style>
 <header class="app-ust"><button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button><a class="orta" href="/" aria-label="Recla · recla.app ana sayfa"><b>Recla</b><small>satış robotu</small></a><button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>
 <script id="app-ust-js">(function(){try{var d=document;d.querySelectorAll("[data-app-ust]").forEach(function(b){b.addEventListener("click",function(){var a=window.__rcApp;if(!a)return;if(b.getAttribute("data-app-ust")==="menu"){if(a.cekmeceAc)a.cekmeceAc();}else if(a.yeniSohbet)a.yeniSohbet("");});});}catch(e){}})();</script>
@@ -1260,6 +1264,8 @@ const ASAMA = ["Bulundu", "Mesaj gitti", "Cevap geldi", "Görüşme", "Kazanıld
 // ── işler (Prototip 4) · yalnız Recla kayıtlarındaki olgular: Bilinc/recla/musteriler/kendi-isi/*.md (dosya:satır "kaynak" alanında).
 //    Kayıtta olmayan her şey ████. Adaylar ve taslaklar "örnek" etiketlidir, gerçek kişi ya da kurum değildir.
 const YOK = "████";
+// F13 · F1: /karsilastirma çerçevesinde (prototip gezinmesi) mi; /app sayfasının kendisinde senaryo seçici ve prototip kayıtları (Tasarım kararları) yok
+const CERCEVE = /^\/(karsilastirma|pb)(\/|$)/.test(location.pathname) || window.self !== window.top;
 // ── TEK prototip · ADIM 3 (şef 1495f1d1 · 29 Eyl) · /app'in kendisi; /pb yalnız karşılaştırma (anayasa kural 2)
 // Anayasa: Bilinc/orkestra/plan-anlik/20260929-PROTOTIP-TALIMAT-ANALIZI/03-ANAYASA.md (S1-S16). Üretici: tools/kur/kur_tek_app.py
 // Menü adları kullanıcınınki birebir (28 Eyl 06:47 · 06:50): Recla · Sistemler · Robot (+ seçili robot) · İşler · Onay · Aktif İşler.
@@ -1283,7 +1289,7 @@ const GENEL_YOL = [
 const TOKEN_YOK = {id: "token", ad: "Token satışı", metin: "Önerilmiyor: kaynak izinde yok, ödeme ve hukuk içeren bir dış aksiyon.", ders: "kaynak izi yok · Recla kuralı: dış aksiyon açık onay ister", kapali: true};
 const IS_TOHUM = {
   // kullanıcı kararı 28 Eyl 07:4x (şef iletisi): CryptoHighway TEK iş; Satoshi's Keyboard bu işin içinde bir proje (Sistemler)
-  ch: {ad: "CryptoHighway", harf: "C", renk: "#0066CC", tur: "Oyun + Satoshi's Keyboard", teklif: "App Store strateji oyunu", teklifKaynak: "CryptoHighway kaydı · satır 4 (C akışı · Ne satıyorsun)", ozet: "Real prices. Fake money. Real discipline.", kaynak: "CryptoHighway kaydı · satır 4",
+  ch: {ad: "CryptoHighway", harf: "C", renk: "#A03F24", tur: "Oyun + Satoshi's Keyboard", teklif: "App Store strateji oyunu", teklifKaynak: "CryptoHighway kaydı · satır 4 (C akışı · Ne satıyorsun)", ozet: "Real prices. Fake money. Real discipline.", kaynak: "CryptoHighway kaydı · satır 4",
     durum: "başlanmadı (portal açık, ölçüm 0)", durumKaynak: "CryptoHighway kaydı · satır 12", odeyenKaynak: "CryptoHighway kaydı · satır 7", robot: "marketing",
     sistemler: [{id: "ch-app", ad: "App Store", ozet: "CryptoHighway Strategy Game"}, {id: "ch-web", ad: "cryptohighway.app", ozet: "Web sürümü · açılıyor (200)"}, {id: "ch-w3", ad: "ch1.online", ozet: "Web3 sürümü"}, {id: "ch-sk", ad: "Satoshi's Keyboard", ozet: "Proje · solana web3 real token app · site yok"}],
     sabah: ["Günaydın Yusuf. CryptoHighway kaydında ödeyen iş ortağı 0, recla.app/cryptohighway portalı açık: yapay zekâ görünürlüğü durumu (2 Eki ölçüldü). Satoshi's Keyboard projesinin sitesi de yok.", "Bugün tek iş: MONEY IN yolunu seç. Seçince ilk taslakları yazarım; sen onaylamadan hiçbir şey gitmez."],
@@ -1296,7 +1302,7 @@ const IS_TOHUM = {
   recla: {ad: "Recla", harf: "R", renk: "#1C1C1E", tur: "Yazılım ürünü", ozet: "PCS Yazılım'ın ürünü", kaynak: "recla.md:4",
     durum: "aktif (iç): 7 günde 696 hareket", durumKaynak: "recla.md:11", odeyenKaynak: "recla.md:7", robot: "automation",
     sistemler: [{id: "r-app", ad: "recla.app", ozet: "/recla açılıyor (200)"}], yollar: GENEL_YOL},
-  bekirzade: {ad: "Bekirzade", harf: "B", renk: "#FF9500", tur: "Dönerci ve yemekhane", ozet: "Dönerci Bekirzade", kaynak: "bekirzade.md:4",
+  bekirzade: {ad: "Bekirzade", harf: "B", renk: "#8A5A00", tur: "Dönerci ve yemekhane", ozet: "Dönerci Bekirzade", kaynak: "bekirzade.md:4",
     durum: "çalışma 28 Eyl 00:50'de başladı", durumKaynak: "bekirzade.md:13", odeyenKaynak: "bekirzade.md:7", robot: "marketing",
     sistemler: [{id: "b-web", ad: "bekirzade.com", ozet: "Açılıyor (200)"}], yollar: GENEL_YOL},
   susutown: {ad: "SusuTown", harf: "S", renk: "#34C759", tur: "Tekstil", ozet: "tekstil üretim ve ticareti", kaynak: "susutown.md:9",
@@ -1630,7 +1636,7 @@ function CevapDetay({id}) {
   <//>`;
 }
 
-// ── MÜŞTERİLER ──
+// ── ADAYLAR ──
 function Bolumlu({secenekler, deger, degis}) {
   const i = Math.max(0, secenekler.findIndex(s => s[0] === deger));
   return h`<div className="bolumlu" role="group">
@@ -1837,7 +1843,7 @@ const ROBOT_SIRA = ["marketing", "automation", "business"];
 // ── S14-2 · korunan 4 mevcut /app ekranının canlıyla işlev eşitliği (şef 99c107ce · 29 Eyl · SONUC S14 · dogrula:app-kullanici:3[10]) ──
 // Canlı /app = origin/main abf058b app/index.html (sha256 293a927e…, https://recla.app/app ile aynı; ölçüm tools/kur/tek_app_esit.mjs).
 // Robot kartı: ad · motor · özet · adımlar [ad, alt, komut] canlı RC_ROBOTLAR'ın kendisi (app/index.html:4765-4828, node ile okundu, elle kopya yok).
-const CANLI_ROBOT = {"marketing": {"ad": "Strategic Marketing", "motor": "strategic-marketing", "ozet": "Kime, hangi sözle sesleneceğini söyler. Teşhisten lansman okumasına.", "adimlar": [["§0 Taban metrikler", "Teşhisten önce sayı. Kaç satış geliyor, kaç lazım, kaç kişi görüyor.", "strategic-marketing motorunu çalıştır, §0 TABAN METRİKLER bölümünden başla. Sırayla sor: dönem başına kaç satış, kaç tanesine ihtiyacım var, alıcı başı değer, kaç kişi görüyor, kaç kişi aksiyona geçiyor. Cevabım yoksa [ARAŞTIRILMADI] yaz ve nasıl ölçeceğimi söyle."], ["§1 Teşhis", "Asıl problem erişim mi, teklif mi, kanal mı, mesaj mı? Dört dal sırayla elenir.", "strategic-marketing motorunu çalıştır, §1 TEŞHİS bölümünü uygula. Önce DAL 0 (kısıt gerçekten pazarlama mı), sonra DAL A erişim → B teklif → C kanal → D mesaj. Her dalın kanıtını iste, atlama. Çıkışta tek cümlelik asıl problem ver."], ["§2 Avatar", "Tek gerçek kişiye in. Demografik değil psikografik.", "strategic-marketing motorunu çalıştır, §2 AVATAR bölümünü uygula. En iyi alıcımı sor, satın almadan önceki hâlini sor, cümleleri birebir al. Alıcım yoksa soğuk başlangıç dört yolunu kullan ve çıktıyı [HİPOTEZ + TEST] etiketle."], ["§3 Araştırma", "Pazarın kendi kelimeleri. Altı kutu + söylenmeyeni de ara.", "strategic-marketing motorunu çalıştır, §3 ARAŞTIRMA bölümünü uygula. Altı kutuyu doldur. Her kutuda \"beklediğim ama bulamadığım ne\" sorusunu da sor. Etiketsiz cümle yazma."], ["§4 Alıcı görüşmesi", "CIA yöntemi: karar anının dilini çıkarmak.", "strategic-marketing motorunu çalıştır, §4 GÖRÜŞME (CIA Method) bölümünü uygula. Dönüşmüş alıcı ve dönüşmemiş aday için ayrı soru setleri hazırla. Yanlı kaynak uyarısını ve \"kararı ne belirledi\" sorusunu atlama."], ["§5 Plan", "Huni, farkındalık seviyesi, sofistikasyon, üç eşik.", "strategic-marketing motorunu çalıştır, §5 PLAN bölümünü uygula. İş hedefi → huni parçası → beş soru sırasını izle. Farkındalık ve sofistikasyonu ayrı belirle, üç eşiği mevcut/gereken olarak iki sayıyla ver."], ["§6 Metin yaz", "Kanca ailesi seç, adım-tetikleyici zincirini kur.", "strategic-marketing motorunu çalıştır, §6 YAZIM bölümünü uygula. Önce §5 planını iste; yoksa hangi girdinin eksik olduğunu söyle. Kanca kalıbı seçme. Önce aileyi seç ve nedenini yaz."], ["§7 İncele", "Yazdığım metni motorun denetimlerinden geçir.", "strategic-marketing motorunu çalıştır, §7 İNCELEME bölümünü uygula. Metnimi vereceğim. Dört mekanik taramayı ve iç tutarlılık taramasını uygula."], ["§8 Sonuçları oku", "Yayına aldım, sayılar şöyle. Ne anlama geliyor?", "strategic-marketing motorunu çalıştır, §8 LANSMAN VE OKUMA bölümünü uygula. Sayılarımı vereceğim. Sinyal eşiğini hesapla, tek değişken kuralını kontrol et."], ["§9 Aday bul", "Sıcak & yerel erişim, erişim hunisi, günlük tavan.", "strategic-marketing motorunu çalıştır, §9 MÜŞTERİ BULMA bölümünü uygula. Erişim hunisinin yedi sütununu kur, günlük mesaj tavanını ve üç temas kuralını uygula. Her satıra tarih koy."]]}, "automation": {"ad": "AI Automation", "motor": "ai-automation-core", "ozet": "Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.", "adimlar": [["§3 Teklifimi kur", "Sekiz adım: tek alıcı → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15sn kapısı.", "ai-automation-core motorunu çalıştır, §3 TEKLİF MOTORU bölümünü uygula. Sekiz adımı sırayla sor, her adımın kabul kriterini kontrol et. Mekanizma TAM ÜÇ ADIM olacak. Fiyat tabanı işletme maliyeti × 3. Sonunda 15 saniye kapısını uygula."], ["§4 Hedef liste", "Kaynak sırası, uydurma satır yasağı, DNS ve bounce taraması.", "ai-automation-core motorunu çalıştır, §4 HEDEF LİSTE MOTORU bölümünü uygula. Kaynak sırasını izle, her kayda kaynak URL yaz, uydurma e-posta üretme. Kapsama raporu ver."], ["§5 Outreach dizisi", "Email X / Variable Y, cadence, her takip bir öncekinden kısa.", "ai-automation-core motorunu çalıştır, §5 OUTREACH MOTORU bölümünü uygula. Sabit iskeleti ve kişiye özel gözlemi ayır. Doğrulanmamış gözlemle lead atla. İlk mesaj satış istemez."], ["§6 Karar görüşmesi", "13 aşama, üç kabul edilebilir sonuç, sahte ilerleme sinyalleri.", "ai-automation-core motorunu çalıştır, §6 KARAR GÖRÜŞMESİ MOTORU bölümünü uygula. 13 aşamayı sırala, teşhis bitmeden değer çerçevesine geçme. Altı sahte ilerleme sinyalini kontrol et."], ["§8 Ölç ve düzelt", "Hangi sinyal hangi bölüme gider.", "ai-automation-core motorunu çalıştır, §8 ÖLÇÜM ve DÜZELTME bölümünü uygula. Sayılarımı vereceğim. Kaynak sayı vermiyorsa eşik uydurma."], ["§13 Prototip / araç", "Ne inşa edeceğim, hangi araçla, nasıl yayına alırım.", "ai-automation-core motorunu çalıştır, §13 TEKNİK KATMAN bölümünü uygula. Fırsat çerçevesi, araç seçimi ve ajan yönetişimini sırayla değerlendir."]]}, "business": {"ad": "Business Mastery", "motor": "business-mastery-core", "ozet": "Satışın mekaniği: görüşme, itiraz, kapanış. Satış görüşmesinden zor alıcıya.", "adimlar": [["Satış görüşmesi", "Frame, qualifying, milestone, kapanış, high-ticket.", "business-mastery-core motorunu çalıştır, 01-satis-motoru bölümünü uygula. Görüşmem var. Frame kurulumunu, niteleme sorularını ve kapanış adımlarını sırayla ver. Nitelemeden sunuma geçme."], ["İtiraz geldi", "Genel yöntem + çok pahalı · düşüneyim · bilgi gönder.", "business-mastery-core motorunu çalıştır, 01-satis-motoru §11 İTİRAZLAR bölümünü uygula. İtirazı söyleyeceğim. Önce tiplendir, sonra karşılığı ver."], ["Mesajımı denetle", "Gönderim öncesi kontrol listesi + bar testi.", "business-mastery-core motorunu çalıştır, 02-outreach-motoru bölümünün gönderim öncesi kontrol listesini uygula. Mesajımı vereceğim. Maddeleri tek tek işaretle, bar testini uygula."], ["Teklifi karşı konulmaz yap", "Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi.", "business-mastery-core motorunu çalıştır, 03-pazarlama-motoru bölümünü uygula. Teklifimi vereceğim. Karşı konulmaz teklif ölçütlerini uygula ve ölçülebilir hâle getir."], ["Sınırsız iş ortağı", "Beş bölümlük sistem + aç pazar bulma + takip.", "business-mastery-core motorunu çalıştır, 04-isletme-motoru bölümünün SINIRSIZ MÜŞTERİ ve AÇ PAZAR kısımlarını uygula. Sektörümü söyleyeceğim."], ["Zor alıcı / sunum", "Çatışma yönetimi, alıcı davranışı, topluluk önünde konuşma.", "business-mastery-core motorunu çalıştır, 05-iletisim-motoru bölümünü uygula. Durumu anlatacağım. Çatışmayı büyütmeden yönet."]]}};
+const CANLI_ROBOT = {"marketing": {"ad": "Strategic Marketing", "motor": "strategic-marketing", "ozet": "Kime, hangi sözle sesleneceğini söyler. Teşhisten lansman okumasına.", "adimlar": [["§0 Taban metrikler", "Teşhisten önce sayı. Kaç satış geliyor, kaç lazım, kaç kişi görüyor.", "strategic-marketing motorunu çalıştır, §0 TABAN METRİKLER bölümünden başla. Sırayla sor: dönem başına kaç satış, kaç tanesine ihtiyacım var, alıcı başı değer, kaç kişi görüyor, kaç kişi aksiyona geçiyor. Cevabım yoksa [ARAŞTIRILMADI] yaz ve nasıl ölçeceğimi söyle."], ["§1 Teşhis", "Asıl problem erişim mi, teklif mi, kanal mı, mesaj mı? Dört dal sırayla elenir.", "strategic-marketing motorunu çalıştır, §1 TEŞHİS bölümünü uygula. Önce DAL 0 (kısıt gerçekten pazarlama mı), sonra DAL A erişim → B teklif → C kanal → D mesaj. Her dalın kanıtını iste, atlama. Çıkışta tek cümlelik asıl problem ver."], ["§2 Avatar", "Tek gerçek kişiye in. Demografik değil psikografik.", "strategic-marketing motorunu çalıştır, §2 AVATAR bölümünü uygula. En iyi alıcımı sor, satın almadan önceki hâlini sor, cümleleri birebir al. Alıcım yoksa soğuk başlangıç dört yolunu kullan ve çıktıyı [HİPOTEZ + TEST] etiketle."], ["§3 Araştırma", "Pazarın kendi kelimeleri. Altı kutu + söylenmeyeni de ara.", "strategic-marketing motorunu çalıştır, §3 ARAŞTIRMA bölümünü uygula. Altı kutuyu doldur. Her kutuda \"beklediğim ama bulamadığım ne\" sorusunu da sor. Etiketsiz cümle yazma."], ["§4 Alıcı görüşmesi", "CIA yöntemi: karar anının dilini çıkarmak.", "strategic-marketing motorunu çalıştır, §4 GÖRÜŞME (CIA Method) bölümünü uygula. Dönüşmüş alıcı ve dönüşmemiş aday için ayrı soru setleri hazırla. Yanlı kaynak uyarısını ve \"kararı ne belirledi\" sorusunu atlama."], ["§5 Plan", "Huni, farkındalık seviyesi, sofistikasyon, üç eşik.", "strategic-marketing motorunu çalıştır, §5 PLAN bölümünü uygula. İş hedefi → huni parçası → beş soru sırasını izle. Farkındalık ve sofistikasyonu ayrı belirle, üç eşiği mevcut/gereken olarak iki sayıyla ver."], ["§6 Metin yaz", "Kanca ailesi seç, adım-tetikleyici zincirini kur.", "strategic-marketing motorunu çalıştır, §6 YAZIM bölümünü uygula. Önce §5 planını iste; yoksa hangi girdinin eksik olduğunu söyle. Kanca kalıbı seçme. Önce aileyi seç ve nedenini yaz."], ["§7 İncele", "Yazdığım metni motorun denetimlerinden geçir.", "strategic-marketing motorunu çalıştır, §7 İNCELEME bölümünü uygula. Metnimi vereceğim. Dört mekanik taramayı ve iç tutarlılık taramasını uygula."], ["§8 Sonuçları oku", "Yayına aldım, sayılar şöyle. Ne anlama geliyor?", "strategic-marketing motorunu çalıştır, §8 LANSMAN VE OKUMA bölümünü uygula. Sayılarımı vereceğim. Sinyal eşiğini hesapla, tek değişken kuralını kontrol et."], ["§9 Aday bul", "Sıcak & yerel erişim, erişim hunisi, günlük tavan.", "strategic-marketing motorunu çalıştır, §9 ADAY BULMA bölümünü uygula. Erişim hunisinin yedi sütununu kur, günlük mesaj tavanını ve üç temas kuralını uygula. Her satıra tarih koy."]]}, "automation": {"ad": "AI Automation", "motor": "ai-automation-core", "ozet": "Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.", "adimlar": [["§3 Teklifimi kur", "Sekiz adım: tek alıcı → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15sn kapısı.", "ai-automation-core motorunu çalıştır, §3 TEKLİF MOTORU bölümünü uygula. Sekiz adımı sırayla sor, her adımın kabul kriterini kontrol et. Mekanizma TAM ÜÇ ADIM olacak. Fiyat tabanı işletme maliyeti × 3. Sonunda 15 saniye kapısını uygula."], ["§4 Hedef liste", "Kaynak sırası, uydurma satır yasağı, DNS ve bounce taraması.", "ai-automation-core motorunu çalıştır, §4 HEDEF LİSTE MOTORU bölümünü uygula. Kaynak sırasını izle, her kayda kaynak URL yaz, uydurma e-posta üretme. Kapsama raporu ver."], ["§5 Outreach dizisi", "Email X / Variable Y, cadence, her takip bir öncekinden kısa.", "ai-automation-core motorunu çalıştır, §5 OUTREACH MOTORU bölümünü uygula. Sabit iskeleti ve kişiye özel gözlemi ayır. Doğrulanmamış gözlemle lead atla. İlk mesaj satış istemez."], ["§6 Karar görüşmesi", "13 aşama, üç kabul edilebilir sonuç, sahte ilerleme sinyalleri.", "ai-automation-core motorunu çalıştır, §6 KARAR GÖRÜŞMESİ MOTORU bölümünü uygula. 13 aşamayı sırala, teşhis bitmeden değer çerçevesine geçme. Altı sahte ilerleme sinyalini kontrol et."], ["§8 Ölç ve düzelt", "Hangi sinyal hangi bölüme gider.", "ai-automation-core motorunu çalıştır, §8 ÖLÇÜM ve DÜZELTME bölümünü uygula. Sayılarımı vereceğim. Kaynak sayı vermiyorsa eşik uydurma."], ["§13 Prototip / araç", "Ne inşa edeceğim, hangi araçla, nasıl yayına alırım.", "ai-automation-core motorunu çalıştır, §13 TEKNİK KATMAN bölümünü uygula. Fırsat çerçevesi, araç seçimi ve ajan yönetişimini sırayla değerlendir."]]}, "business": {"ad": "Business Mastery", "motor": "business-mastery-core", "ozet": "Satışın mekaniği: görüşme, itiraz, kapanış. Satış görüşmesinden zor alıcıya.", "adimlar": [["Satış görüşmesi", "Frame, qualifying, milestone, kapanış, high-ticket.", "business-mastery-core motorunu çalıştır, 01-satis-motoru bölümünü uygula. Görüşmem var. Frame kurulumunu, niteleme sorularını ve kapanış adımlarını sırayla ver. Nitelemeden sunuma geçme."], ["İtiraz geldi", "Genel yöntem + çok pahalı · düşüneyim · bilgi gönder.", "business-mastery-core motorunu çalıştır, 01-satis-motoru §11 İTİRAZLAR bölümünü uygula. İtirazı söyleyeceğim. Önce tiplendir, sonra karşılığı ver."], ["Mesajımı denetle", "Gönderim öncesi kontrol listesi + bar testi.", "business-mastery-core motorunu çalıştır, 02-outreach-motoru bölümünün gönderim öncesi kontrol listesini uygula. Mesajımı vereceğim. Maddeleri tek tek işaretle, bar testini uygula."], ["Teklifi karşı konulmaz yap", "Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi.", "business-mastery-core motorunu çalıştır, 03-pazarlama-motoru bölümünü uygula. Teklifimi vereceğim. Karşı konulmaz teklif ölçütlerini uygula ve ölçülebilir hâle getir."], ["Sınırsız iş ortağı", "Beş bölümlük sistem + aç pazar bulma + takip.", "business-mastery-core motorunu çalıştır, 04-isletme-motoru bölümünün SINIRSIZ İŞ ORTAĞI ve AÇ PAZAR kısımlarını uygula. Sektörümü söyleyeceğim."], ["Zor alıcı / sunum", "Çatışma yönetimi, alıcı davranışı, topluluk önünde konuşma.", "business-mastery-core motorunu çalıştır, 05-iletisim-motoru bölümünü uygula. Durumu anlatacağım. Çatışmayı büyütmeden yönet."]]}};
 ROBOT_SIRA.forEach(k => Object.assign(ROBOTLAR[k], CANLI_ROBOT[k]));
 YOL.kopya = '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V5.8A2.3 2.3 0 0 0 13.2 3.5H5.8A2.3 2.3 0 0 0 3.5 5.8v7.4a2.3 2.3 0 0 0 2.3 2.3h2.7"/>';
 // mesaj geri bildirimi: canlı remix yönergeleri (app/index.html:15318-15330), metin birebir; gönderilen yönerge kullanıcı balonu olur
@@ -1853,13 +1859,20 @@ const YONERGE = {
 // Dosya yoksa canlının hata dalı basılır ("Kurallar okunamadı."); uydurma kural yazılmaz (eski prototipteki üç örnek satır kalktı).
 // deneme 4: dosya tools/kur/kur_motor_kurallari.py ile canlının kendi çağrısından (motor_kurallari(), anon GET, salt okuma) basılır; kaynak etiketi
 //   "canlı veritabanından kopya · <an>". Satırda < > canlıdaki gibi silinir (rcKuralSatiri :5596-5603).
+const F5_ALICI = {"": "al\u0131c\u0131", "ler": "al\u0131c\u0131lar", "leri": "al\u0131c\u0131lar\u0131", "lere": "al\u0131c\u0131lara", "lerin": "al\u0131c\u0131lar\u0131n", "nin": "al\u0131c\u0131n\u0131n", "ye": "al\u0131c\u0131ya", "yi": "al\u0131c\u0131y\u0131", "si": "al\u0131c\u0131s\u0131", "li": "al\u0131c\u0131l\u0131", "den": "al\u0131c\u0131dan", "de": "al\u0131c\u0131da", "le": "al\u0131c\u0131la", "lerimiz": "al\u0131c\u0131lar\u0131m\u0131z", "lerinin": "al\u0131c\u0131lar\u0131n\u0131n", "leriniz": "al\u0131c\u0131lar\u0131n\u0131z"};
+function f5Alici(t) { if (typeof t !== "string") return t;
+  return t.replace(/([Mm])\u00fc\u015fteri([a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc]*)/g, (z, h, e) => e in F5_ALICI ? (h === "M" ? F5_ALICI[e].charAt(0).toLocaleUpperCase("tr-TR") + F5_ALICI[e].slice(1) : F5_ALICI[e]) : z)
+    .replace(/M\u00dc\u015eTER\u0130/g, "ALICI"); }
 const MOTOR_ESLEME = {marketing: ["marketing"], business: ["business"], automation: ["offer", "list", "outreach", "call", "legal", "frame", "prototype", "swarm", "meta", "delivery", "measure"]};
 async function motorKurallari(anahtar) {
   try {
     const r = await fetch("/prototip/motor-kurallari.json", {cache: "no-store"});
     if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return {hata: `prototip veritabanına bağlı değil (motor-kurallari.json ${r.status})`};
     const d = await r.json(); const izin = MOTOR_ESLEME[anahtar] || [];
-    return {kurallar: (d.satirlar || []).filter(x => izin.includes(x.engine)), kaynak: d.kaynak};
+    // F5 (kullanıcı 1 Eki "musteri demicez"): veri canlı veritabanının sha256'lı kopyası, dokunulmaz; GÖRÜNTÜDE kelime eşlenir (kurallardaki aday =
+    //   Recla kullanıcısının alıcısı → alıcı, tools/kur/f5_kelime.json 'alici')
+    const es = x => ({...x, heading: f5Alici(x.heading), ozet: f5Alici(x.ozet)});
+    return {kurallar: (d.satirlar || []).filter(x => izin.includes(x.engine)).map(es), kaynak: (d.kaynak || "") + " · görüntüde eşlendi (aday → alıcı)"};
   } catch (e) { return {hata: String(e.message || e)}; }
 }
 function KuralPanel({s}) {
@@ -2594,7 +2607,7 @@ const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b classN
 //   dar ya da kısa pencere) sahnenin üstünde. Sol paneldeki iki düğmeyle aynı adlar, aynı işlev (paletDegis); prototip denetimi, şeritle aynı dil.
 // S4 (28 Eyl 06:47, Üç İlke robotu ya da Recla Move robotuna girmek): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
 const SISTEM_ROBOT = {
-  reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Lider robot · seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
+  reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
   ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "var(--kirmizi)", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN.", adimlar: []},
   tip: {ad: "Tip prototipi robotu", kisa: "TP", renk: "#242423", motor: "tip-prototip", ozet: "Ana sayfa · /app", adimlar: []},
   portfoy: {ad: "Portföy portal robotu", kisa: "PP", renk: "#242423", motor: "portal", ozet: "Seni bekliyor · portal kartı", adimlar: []},
@@ -2835,17 +2848,17 @@ function DahaEkrani() {
         <${Ik} ad="ok" s="ok"/></button></div>
       <div className="liste" style=${{"--girinti": "58px"}}>
         <${Satir} ik="liste" renk="var(--kirmizi)" ad="Kurulum listesi" sayac=${kalan || null} deger=${kalan ? null : "Tamam"} onClick=${() => ui.push({tur: "kurulum"})}/>
-        <${Satir} ik="ates" renk="#FF9500" ad="Seri ve görevler" deger=${g ? `${g.seri} gün` : ""} onClick=${() => ui.git("onay")}/>
+        <${Satir} ik="ates" renk="#8A5A00" ad="Seri ve görevler" deger=${g ? `${g.seri} gün` : ""} onClick=${() => ui.git("onay")}/>
       </div>
       <div className="grup"><div className="liste" style=${{"--girinti": "58px"}}>
         <${Satir} ik="kalkan" renk="#34C759" ad="Test modu" sag=${h`<span role="switch" className="anahtar" aria-checked=${ui.ayar.test} aria-label="Test modu" onClick=${e => { e.stopPropagation(); haptik(); ui.ayarDegis("test"); }}></span>`} onClick=${() => { haptik(); ui.ayarDegis("test"); }}/>
-        <${Satir} ik="zil" renk="#FF3B30" ad="Bildirimler" sag=${h`<span role="switch" className="anahtar" aria-checked=${ui.ayar.bildirim} aria-label="Bildirimler" onClick=${e => { e.stopPropagation(); haptik(); ui.ayarDegis("bildirim"); }}></span>`} onClick=${() => { haptik(); ui.ayarDegis("bildirim"); }}/>
+        <${Satir} ik="zil" renk="#B3261E" ad="Bildirimler" sag=${h`<span role="switch" className="anahtar" aria-checked=${ui.ayar.bildirim} aria-label="Bildirimler" onClick=${e => { e.stopPropagation(); haptik(); ui.ayarDegis("bildirim"); }}></span>`} onClick=${() => { haptik(); ui.ayarDegis("bildirim"); }}/>
       </div><div className="grup-alt">Test modu açıkken onayladığın mesajlar gerçek alıcıya gitmez. İlk haftalar açık kalsın.</div></div>
       <div className="liste" style=${{"--girinti": "58px"}}>
-        <${Satir} ik="arac" renk="#FF9500" ad="Araçlar" deger=${ARACLAR.length + " bağlantı"} onClick=${() => ui.push({tur: "araclar"})}/>
-        <${Satir} ik="sistem" renk="#5856D6" ad="İşletmeler" deger=${ui.isler.length + " iş"} onClick=${() => ui.isSeciciAc()}/>
+        <${Satir} ik="arac" renk="#8A5A00" ad="Araçlar" deger=${ARACLAR.length + " bağlantı"} onClick=${() => ui.push({tur: "araclar"})}/>
+        <${Satir} ik="sistem" renk="#1B1A17" ad="İşletmeler" deger=${ui.isler.length + " iş"} onClick=${() => ui.isSeciciAc()}/>
         ${CERCEVE && h`<${Satir} ik="hedef" renk="var(--kirmizi)" ad="Prototip: akış ve renk" deger=${ui.akis.toUpperCase()} onClick=${() => ui.akisAc()}/>`}
-        <${Satir} ik="kitap" renk="#0A84FF" ad="Tasarım kararları" deger="Kaynak izi kimlikleri" onClick=${() => ui.push({tur: "kararlar"})}/>
+        ${CERCEVE && h`<${Satir} ik="kitap" renk="#5B564F" ad="Tasarım kararları" deger="Kaynak izi kimlikleri" onClick=${() => ui.push({tur: "kararlar"})}/>`}
         <${Satir} ik="zil" renk="#8E8E93" ad="Ayarlar" deger="Görünüm · hesap" onClick=${() => ui.push({tur: "ayarlar"})}/>
         <${Satir} ik="yardim" renk="#8E8E93" ad="Yardım ve canlı destek" onClick=${() => ui.push({tur: "yardim"})}/>
       </div>
@@ -2881,7 +2894,7 @@ function Kurulum() {
   <//>`;
 }
 const KARARLAR = [
-  ["Tek canlı renk: Recla Beyni yeşili #34C759", "F3 (2 Eki fark listesi): kullanıcı 29 Eyl 04:17 PPB paleti (Recla Beyni renkleri, sohbet uygulaması zemini); 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: \"rengimiz de buydu cani ver\". Eylem rengi tek; zemin nötr, kırmızı yalnız eylemde ve ilerlemede (60·30·10).", "D-A2 · D-A5 · D-C5 · D-F1 · K3"],
+  ["Renk: Claude iPhone yüzeyi × Recla Beyni vurgusu", "F3 (2 Eki fark listesi, 05:3x düzeltme): kullanıcı 29 Eyl 04:17 \"rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde\"; zemin, kart ve yazı Claude iPhone ölçümü, vurgu Recla Beyni turuncusu #C85A3A, durum ışığı yeşil #34C759; 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: \"rengimiz de buydu cani ver\". Eylem rengi tek; zemin nötr, vurgu yalnız eylemde ve ilerlemede (60·30·10).", "D-A2 · D-A5 · D-C5 · D-F1 · K3"],
   ["Sen onaylamadan hiçbir şey gitmez", "Her taslak onay kartında durur; onaydan sonra ne olacağı kartın altında yazar.", "D-E1 · D-E2 · D-E4 · D-E11 · K4"],
   ["Evet demek tek hareket", "Sağa kaydır onaylar, sola kaydır atlar; düğmeler de yanında.", "D-C2 · D-C6 · D-C4"],
   ["Dört iş ekranı + Daha", "Sohbet · Onay · Cevaplar · Adaylar; kampüs adlı ekran yok.", "D-A7 · D-A1 · K1"],
@@ -2903,7 +2916,7 @@ const KARARLAR = [
   ["Yeni üyeye 3 adım", "Beklenti önce, sonra beceri → 3 fikir → ilk robot. Her fikirde ilk 7 gün ve MONEY IN.", "N6 gw3Zs3Zn \"three things\" · D-B4 \"It's all about setting the expectation.\" · D-B7 · D-C7"],
   ["Oyun ve Web3 için MONEY IN", "Kaynak izi yok (\"tokenomics\" 0, \"presale\" 0). En az riskli yol: ilk iş ortağı ve hizmet satışı. Token satışı önerilmez.", "[TÜRETİLDİ] · N6 · N7 q9vfbmEK · Recla kuralı: dış aksiyon açık onay ister"],
   ["Aday detayında robot notu", "Recla notu + beğen/beğenme + Yeniden · Kısalt · Daha agresif · Somutlaştır (mevcut /app robot notu).", "kullanıcı sözü 5 · app/index.html"],
-  ["Renk: PPB paleti, denemeler /karsilastirma'da", "Kullanıcı 28 Eyl 06:29: \"rengimiz de buydu\". Mevcut /app paleti anahtarda ikinci seçenek (kural 6).", "kullanıcı · kural 6"],
+  ["Renk: PPB paleti, denemeler /karsilastirma'da", "Kullanıcı 28 Eyl 06:29: \"rengimiz de buydu\". Palet denemeleri yalnız /karsilastirma'da; /app tek sürüm.", "kullanıcı · kural 6"],
   ["Sistem seç", "Yazma kutusunda sistem hapı: Strategic Marketing · AI Automation · Business Mastery · Profit Systems + diğerleri; liste Masters/ klasöründen ölçülür. Altında kaynak izi alanı.", "kullanıcı 28 Eyl 22:34 · 17:14 \"Kaynak İzi diyecek ders tabiri yerine\""],
   ["B: 7 fikirlik havuz, beceriye göre 3 fikir", "Her fikirde teklif, kime, MONEY IN ve ilk 7 gün. İlk para çoğu işte 2-6 hafta; 7 günün hedefi ilk görüşme. Fikirler ve fiyatlar örnek.", "BM How Long vtt:244-250 · D-B7 fibPdlDw · S3-4"],
   ["C: oku → “böyle anladım” → düzelt → 3 taslak", "Satırlar “gerçek” (kayıtta ölçülmüş) ya da “örnek” (gerçek sürümde okunur) etiketli; kayıtta olmayan ████. Özet onaylanmadan hiçbir şey başlamaz.", "D-E5 · D-E1 · D-E11 · K13"],
@@ -3192,7 +3205,7 @@ const satiraKaydir = ad => setTimeout(() => { const e = [...document.querySelect
   const r = e.getBoundingClientRect(), kr = k.getBoundingClientRect(); k.scrollTop += r.top - kr.top - (kr.height - r.height) / 2; }, 120);
 
 // ── Prototip 4 · eksiksiz gezinme (şef iletisi 15:2x: "çoklu gezinmeli eksiksiz prototip", ölü bağlantı 0) ──
-const EKRAN_KISAYOL = [["Onay", "onay", "git:onay"], ["Cevaplar", "cevap", "git:cevap"], ["Adaylar", "musteri", "git:musteri"], [ETIKET.aktif, "sohbet", "sohbetler"], ["Sistemler", "sistem", "sistemler"], ["Robot", "robot", "robotlar"], [ETIKET.ciktilar, "kitap", "isler"], ["Kurulum listesi", "liste", "kurulum"], ["Araçlar", "arac", "araclar"], ["Ayarlar", "zil", "ayarlar"], ["Yardım", "yardim", "yardim"], ["Tasarım kararları", "kitap", "kararlar"]];
+const EKRAN_KISAYOL = [["Onay", "onay", "git:onay"], ["Cevaplar", "cevap", "git:cevap"], ["Adaylar", "musteri", "git:musteri"], [ETIKET.aktif, "sohbet", "sohbetler"], ["Sistemler", "sistem", "sistemler"], ["Robot", "robot", "robotlar"], [ETIKET.ciktilar, "kitap", "isler"], ["Kurulum listesi", "liste", "kurulum"], ["Araçlar", "arac", "araclar"], ["Ayarlar", "zil", "ayarlar"], ["Yardım", "yardim", "yardim"], ...(CERCEVE ? [["Tasarım kararları", "kitap", "kararlar"]] : [])];
 function AramaSayfa() {
   const ui = useUI(); const [q, setQ] = useState(""); const k = katla(q.trim());
   const git = hedef => hedef.startsWith("git:") ? ui.git(hedef.slice(4)) : ui.push({tur: hedef});
@@ -3387,7 +3400,7 @@ function YardimSayfa() {
       <div className="liste" style=${{"--girinti": "58px"}}>
         <button className="satir" onClick=${() => ui.yeniSohbet("Yardım lazım: ")}><span className="ikon-kutu" style=${{background: "var(--kirmizi)"}}><${Ik} ad="sohbet"/></span><span className="orta"><span>Recla'ya sor</span></span><${Ik} ad="ok" s="ok"/></button>
         <button className="satir" onClick=${kopyala}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad="posta"/></span><span className="orta"><span>Canlı destek</span><span className="alt">destek@recla.app · dokun: kopyala</span></span></button>
-        <button className="satir" onClick=${() => ui.push({tur: "kararlar"})}><span className="ikon-kutu" style=${{background: "#0A84FF"}}><${Ik} ad="kitap"/></span><span className="orta"><span>Tasarım kararları</span></span><${Ik} ad="ok" s="ok"/></button>
+        ${CERCEVE && h`<button className="satir" onClick=${() => ui.push({tur: "kararlar"})}><span className="ikon-kutu" style=${{background: "#5B564F"}}><${Ik} ad="kitap"/></span><span className="orta"><span>Tasarım kararları</span></span><${Ik} ad="ok" s="ok"/></button>`}
       </div>
     </div>
   <//>`;
@@ -3458,7 +3471,7 @@ const DERIN = {giris: {}, karsilama: {}, menu: {},
   konusma: {sk: "sohbet", v: () => ({tur: "konusma", id: db.sohbet[0].id})}, sohbetler: {sk: "sohbet", v: {tur: "sohbetler"}},
   sistemler: {sk: "sohbet", v: {tur: "sistemler"}}, robotlar: {sk: "sohbet", v: {tur: "robotlar"}}, araclar: {sk: "sohbet", v: {tur: "araclar"}},
   isler: {sk: "sohbet", v: {tur: "isler"}}, ara: {sk: "sohbet", v: {tur: "ara"}}, yonet: {sk: "sohbet", v: {tur: "yonet"}},
-  ayarlar: {sk: "daha", v: {tur: "ayarlar"}}, yardim: {sk: "daha", v: {tur: "yardim"}}, kurulum: {sk: "daha", v: {tur: "kurulum"}}, kararlar: {sk: "daha", v: {tur: "kararlar"}},
+  ayarlar: {sk: "daha", v: {tur: "ayarlar"}}, yardim: {sk: "daha", v: {tur: "yardim"}}, kurulum: {sk: "daha", v: {tur: "kurulum"}}, ...(CERCEVE ? {kararlar: {sk: "daha", v: {tur: "kararlar"}}} : {}),
   musteridetay: {sk: "musteri", yol: 1, v: () => ({tur: "musteri", id: db.musteri[0].id})}, cikti: {sk: "sohbet", yol: 1, v: {tur: "cikti", i: 0}},
   isletmeler: {t: 1}, moneyin: {t: 1}, prototip: {sk: "daha"}, ekle: {t: 1}, ses: {t: 1}, yenisistem: {t: 1}, durdur: {t: 1},
   marketing: {t: 1}, automation: {t: 1}, business: {t: 1}, randevu: {t: 1, sk: "musteri", yol: 1}, aramusteri: {t: 1, sk: "musteri", yol: 1}, taslak: {t: 1, sk: "onay", yol: 1},
@@ -3477,8 +3490,6 @@ function Kok() {
   const baslat = (a, p, gl) => { veriSifirla(); qc.clear(); if (p) setPalet(p); setGirisli(!!gl); setAkis(a); setTur(x => x + 1); };
   return h`<${Uygulama} key=${akis + tur} akis=${akis} palet=${palet} paletDegis=${setPalet} baslat=${baslat} ilkSekme=${tur === 0 ? ilk.sekme : null} akisSor=${tur === 0 && !ilk.akis} girisli=${girisli}/>`;
 }
-// F13: /karsilastirma çerçevesinde (prototip gezinmesi) mi; /app sayfasının kendisinde senaryo seçici yok
-const CERCEVE = /^\/(karsilastirma|pb)(\/|$)/.test(location.pathname) || window.self !== window.top;
 function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli}) {
   const A = AKIS[akis];
   const [sekme, setSekme] = useState(ilkSekme || "sohbet");
@@ -3563,7 +3574,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
   // B bitti: seçilen örnek fikir yeni iş olur (3 örnek aday + 3 taslak Onay'da · ilk para 2-6 hafta)
   const bBitir = f => {
     const id = "yeni" + Date.now(), t = Date.now();
-    VERI[id] = isKur(id, {ad: f.kisaAd, harf: f.kisaAd[0], renk: "#248A3D", tur: f.ad, ozet: f.teklif, kaynak: "", durum: "yeni kuruldu · 1. gün", durumKaynak: "", odeyenKaynak: "", robot: f.robot,
+    VERI[id] = isKur(id, {ad: f.kisaAd, harf: f.kisaAd[0], renk: "#1F7A3A", tur: f.ad, ozet: f.teklif, kaynak: "", durum: "yeni kuruldu · 1. gün", durumKaynak: "", odeyenKaynak: "", robot: f.robot,
       sistemler: [{id: id + "-s", ad: f.sistem, ozet: f.kime}], yollar: [{id: "yeni-yol", ad: f.para, metin: f.teklif, ders: "[TÜRETİLDİ] örnek fikir · ilk para 2-6 hafta (BM vtt:244-250)", robot: f.robot}],
       sabah: [`${f.ad} kuruldu. Teklif cümlen: “${f.teklif}”`, "Bugün 1. gün. İlk 3 mesaj taslağı Onay'da; sen bakmadan hiçbiri gitmez. İlk para çoğu işte 2-6 hafta sürer; 7 günün hedefi ilk görüşme."]});
     const is = VERI[id]; is.yol = "yeni-yol";
@@ -3589,7 +3600,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
       return;
     }
     const id = "bag" + t;
-    VERI[id] = isKur(id, {ad: V.ad, harf: V.ad[0], renk: "#0066CC", tur: "Bağlanan iş", ozet: "Özet onaylandı · tarama gerçek sürümde", kaynak: "", durum: "bağlandı · tarama ölçülmedi", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [{id: id + "-s", ad: V.ad, ozet: "Bağlanan sayfa"}], yollar: GENEL_YOL});
+    VERI[id] = isKur(id, {ad: V.ad, harf: V.ad[0], renk: "#A03F24", tur: "Bağlanan iş", ozet: "Özet onaylandı · tarama gerçek sürümde", kaynak: "", durum: "bağlandı · tarama ölçülmedi", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [{id: id + "-s", ad: V.ad, ozet: "Bağlanan sayfa"}], yollar: GENEL_YOL});
     const is = VERI[id]; is.db.onay.push(...taslak); is.db.gun.hedef = is.db.gun.onay + is.db.onay.length;  // S14: bağlanan yeni işte de hedef = taslak sayısı
     is.db.musteri.push(...taslak.map((o, i) => ({id: "m" + t + i, ad: o.kime, tur: "örnek işletme", ilce: "örnek aday", asama: 0, sicak: false, yeni: true, sonraki: "İlk mesaj taslağı Onay'da", sohbet: "k0", kanal: "posta"})));
     is.ciktilar.unshift(["İş özeti · " + V.ad, "onaylandı · bugün", "kitap"]);

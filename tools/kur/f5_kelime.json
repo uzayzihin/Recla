@@ -2,6 +2,14 @@
  "kaynak": "F5 (şef fark listesi 2 Eki · T18 \"musteri demicez\") · kelime: Bilinc/orkestra/plan-anlik/20261001-AD-TABLOSU-SONUC.md:14-16 (client → iş ortağı · prospect → aday · customer = client'ın alıcısı) ve :29 öneri, (d) tablosu :60-71. Ders robotu kelimesi gelene kadar bu dosya geçerli. Client'ın alıcısı için 'alıcı' / salon örneğinde 'gelenler' tablonun :15 kendi örneğidir; kapsamı kullanıcının açık sorusu (:30), [TÜRETİLDİ].",
  "ozel": [
   [
+   "§9 MÜŞTERİ BULMA",
+   "§9 ADAY BULMA"
+  ],
+  [
+   "SINIRSIZ MÜŞTERİ",
+   "SINIRSIZ İŞ ORTAĞI"
+  ],
+  [
    "Bir müşterimiz 3 ayda 30 yeni müşteri aldı",
    "Bir iş ortağımız 3 ayda 30 yeni alıcı kazandı"
   ],
@@ -162,6 +170,29 @@
   "si": "ı",
   "li": "lı",
   "den": "dan",
-  "de": "da"
+  "de": "da",
+  "le": "la",
+  "lerimiz": "larımız",
+  "lerinin": "larının",
+  "leriniz": "larınız"
+ },
+ "alici_not": "Robot › Kurallar görüntüsü (canlı veritabanı kopyası, sha256'lı alıntı; veriye dokunulmaz): kurallar Recla kullanıcısının işini anlatır, oradaki müşteri = client'ın alıcısı (AD-TABLOSU :15 customer) → alıcı [TÜRETİLDİ]",
+ "alici": {
+  "": "alıcı",
+  "ler": "alıcılar",
+  "leri": "alıcıları",
+  "lere": "alıcılara",
+  "lerin": "alıcıların",
+  "nin": "alıcının",
+  "ye": "alıcıya",
+  "yi": "alıcıyı",
+  "si": "alıcısı",
+  "li": "alıcılı",
+  "den": "alıcıdan",
+  "de": "alıcıda",
+  "le": "alıcıla",
+  "lerimiz": "alıcılarımız",
+  "lerinin": "alıcılarının",
+  "leriniz": "alıcılarınız"
  }
 }

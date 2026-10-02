@@ -138,6 +138,9 @@ APP_UST_CSS = '''/* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var
   /* bağımsız denetim 1 Eki bulgu 1: sahnenin 24 px dikey payı 12'ye iner, telefon ekranı 14 px uzar (12 px çerçeve kenarı 1280×812'de pencerenin içinde kalır) */
   .rc-app #kok>.sahne{padding-block:12px;min-height:554px}
 }
+
+/* F1 onarım 1 (şef [fc9292] 2 Eki · denetçi B5): geniş ekrandaki telefon çerçevesinde sahte durum çubuğu (saat · sinyal · pil) yok — sahte canlılık 0; çerçeve şimdilik kalır */
+.rc-app .cihaz .durum-cubugu{display:none!important}
 '''
 # S1-1 (1 Eki · tek_hucre.mjs): orta bağlantı 1280'de 79×41 ölçüldü → min-height 44 (S3 dokunma hedefi; satırdaki yuvarlaklar 44+, yerleşim değişmez)
 # ONARIM 2 · S6/S1: geniş ekranda sayfa üst çubuğu (site çubuğuyla aynı yer ve dil); statik (ilk boyamada var, kayma 0), telefonda gizli
@@ -793,7 +796,15 @@ UYUM_YAMA = [
     ('  const baslat = (a, p) => { veriSifirla(); qc.clear(); if (p) setPalet(p); setAkis(a); setTur(x => x + 1); };',
      '  const [girisli, setGirisli] = useState(false);\n  const baslat = (a, p, gl) => { veriSifirla(); qc.clear(); if (p) setPalet(p); setGirisli(!!gl); setAkis(a); setTur(x => x + 1); };'),
     ('akisSor=${tur === 0 && !ilk.akis}/>`;', 'akisSor=${tur === 0 && !ilk.akis} girisli=${girisli}/>`;'),
-    ('function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {', '// F13: /karsilastirma çerçevesinde (prototip gezinmesi) mi; /app sayfasının kendisinde senaryo seçici yok\nconst CERCEVE = /^\\/(karsilastirma|pb)(\\/|$)/.test(location.pathname) || window.self !== window.top;\nfunction Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli}) {'),
+    ('function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {', 'function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli}) {'),
+    ('const YOK = "████";', 'const YOK = "████";\n// F13 · F1: /karsilastirma çerçevesinde (prototip gezinmesi) mi; /app sayfasının kendisinde senaryo seçici ve prototip kayıtları (Tasarım kararları) yok\nconst CERCEVE = /^\\/(karsilastirma|pb)(\\/|$)/.test(location.pathname) || window.self !== window.top;'),
+    # F1 onarım 1 (şef [fc9292] · denetçi B4): Tasarım kararları (kaynak kodları D-A2 · K3 · kural 6 · P0-P4) prototip kaydı → yalnız çerçevede; /app'te giriş 0
+    ('        <${Satir} ik="kitap" renk="#0A84FF" ad="Tasarım kararları" deger="Kaynak izi kimlikleri" onClick=${() => ui.push({tur: "kararlar"})}/>\n',
+     '        ${CERCEVE && h`<${Satir} ik="kitap" renk="#0A84FF" ad="Tasarım kararları" deger="Kaynak izi kimlikleri" onClick=${() => ui.push({tur: "kararlar"})}/>`}\n'),
+    (', ["Yardım", "yardim", "yardim"], ["Tasarım kararları", "kitap", "kararlar"]];', ', ["Yardım", "yardim", "yardim"], ...(CERCEVE ? [["Tasarım kararları", "kitap", "kararlar"]] : [])];'),
+    ('        <button className="satir" onClick=${() => ui.push({tur: "kararlar"})}><span className="ikon-kutu" style=${{background: "#0A84FF"}}><${Ik} ad="kitap"/></span><span className="orta"><span>Tasarım kararları</span></span><${Ik} ad="ok" s="ok"/></button>\n',
+     '        ${CERCEVE && h`<button className="satir" onClick=${() => ui.push({tur: "kararlar"})}><span className="ikon-kutu" style=${{background: "#0A84FF"}}><${Ik} ad="kitap"/></span><span className="orta"><span>Tasarım kararları</span></span><${Ik} ad="ok" s="ok"/></button>`}\n'),
+    ('kararlar: {sk: "daha", v: {tur: "kararlar"}},', '...(CERCEVE ? {kararlar: {sk: "daha", v: {tur: "kararlar"}}} : {}),'),
 ]
 
 
@@ -801,7 +812,9 @@ UYUM_YAMA = [
 UYUM_TOPLU = [('cryptohighway.md:', 'CryptoHighway kaydı · satır '), ('CLAUDE.md kural 4', 'Recla kuralı: dış aksiyon açık onay ister'),
     # F3 (2 Eki · şef fark listesi): kaynaksız kırmızı görünür yüzeyde 0 (PPB vurgusu Recla Beyni yeşili, kaynak kur_palet.PPB_KAYNAK)
     ('m.content = palet === "mevcut" ? "#F6F4EF" : "#FF0033";', 'm.content = palet === "mevcut" ? "#F6F4EF" : "#F9F9F7";'),
-    ('["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: ', '["Tek canlı renk: Recla Beyni yeşili #34C759", "F3 (2 Eki fark listesi): kullanıcı 29 Eyl 04:17 PPB paleti (Recla Beyni renkleri, sohbet uygulaması zemini); 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: '),
+    ('["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: ', '["Renk: Claude iPhone yüzeyi × Recla Beyni vurgusu", "F3 (2 Eki fark listesi, 05:3x düzeltme): kullanıcı 29 Eyl 04:17 \\"rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde\\"; zemin, kart ve yazı Claude iPhone ölçümü, vurgu Recla Beyni turuncusu #C85A3A, durum ışığı yeşil #34C759; 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: '),
+    (' Eylem rengi tek; zemin nötr, kırmızı yalnız eylemde ve ilerlemede (60·30·10).', ' Eylem rengi tek; zemin nötr, vurgu yalnız eylemde ve ilerlemede (60·30·10).'),
+    ('Mevcut /app paleti anahtarda ikinci seçenek (kural 6).', 'Palet denemeleri yalnız /karsilastirma\'da; /app tek sürüm.'),
     ('["Renk: #FF0033 varsayılan, mevcut /app yan yana"', '["Renk: PPB paleti, denemeler /karsilastirma\'da"')]
 
 
@@ -817,6 +830,9 @@ def uyum_yamala(y):
 #   her biçim aday'a ekiyle çevrilir; bilinmeyen ek basımı durdurur.
 def musterisiz(s, tam=True):
     j = json.loads((K / 'tools/kur/f5_kelime.json').read_text())
+    if tam:
+        if s.count('__F5_ALICI__') != 1: sys.exit('F5: __F5_ALICI__ yer tutucusu 1 değil')
+        s = s.replace('__F5_ALICI__', json.dumps(j['alici'], ensure_ascii=True))
     for a, b in j['ozel']:
         if a not in s and tam: sys.exit(f'F5 EŞLEŞME 0: {a!r}')
         s = s.replace(a, b)
@@ -825,7 +841,12 @@ def musterisiz(s, tam=True):
         if ek not in j['ek']: sys.exit(f'F5 bilinmeyen ek: {m.group(0)!r}')
         return ('A' if m.group(1) == 'M' else 'a') + 'day' + j['ek'][ek]
     s = re.sub(r'([Mm])üşteri(\w*)', cevir, s)
-    assert 'üşteri' not in s
+    def buyuk(m):  # büyük harf (denetçi B12: "§9 MÜŞTERİ BULMA"): ADAY + ekin büyüğü
+        ek = m.group(1).replace('İ', 'i').replace('I', 'ı').lower()
+        if ek not in j['ek']: sys.exit(f'F5 bilinmeyen büyük ek: {m.group(0)!r}')
+        return 'ADAY' + j['ek'][ek].replace('ı', 'I').upper()
+    s = re.sub(r'MÜŞTERİ(\w*)', buyuk, s)
+    assert 'üşteri' not in s and 'ÜŞTERİ' not in s
     if not tam: return s
     # F14 (2 Eki · kullanıcı 28 Eyl 17:14 "Kaynak İzi diyecek ders tabiri yerine"): /app'in görünen metninde "ders" 0. Örnek işlerdeki kurs
     #   anlamı (özel ders işi) da "oturum" olur; kaynak anlamı DERS_YAMA'da Kaynak izi oldu.
@@ -844,7 +865,17 @@ F14_KELIME = [('Kaynak: Bilinc/orkestra/plan-anlik/20260928-APP-DERS.md, APP-TAS
 
 # F1 + F3 (şef [fc9292] 2 Eki): /app kaynağında kırmızı tanım 0 — kullanılmayan P0-P4 ve 'mevcut' palet blokları, taban :root kırmızıları
 #   (PPB jetonları onları zaten eziyor; taban PPB değerine çekilir), RenkSerit bileşeni; yorumlardaki eski renk adı "eski kırmızı" olur.
-KIRMIZI_YOK = ('#FF0033', '#E0002E', '#AE1B39', '#FF4D6D', '#E93957', '#DA3250', '#FF3D63', '255,0,51', '#E07A57', '#D67554')  # #C85A3A yalnız logo üçgeninde (LOGO_IZIN)
+RENK_ESLE = [('#FF9500', '#8A5A00'), ('#C76A00', '#8A5A00'), ('#FFB340', '#E8B45A'),   # iOS turuncusu · Test modu → Recla Beyni --bekle
+              ('rgba(255,149,0,', 'rgba(138,90,0,'), ('rgba(255,159,10,', 'rgba(232,180,90,'),
+              ('#30D158', '#34C759'),                                                     # iOS koyu yeşil → Recla Beyni --pil
+              ('#1E8E3E', '#1F7A3A'), ('#248A3D', '#1F7A3A'),                             # yeşil metinler → Recla Beyni --iyi
+              ('#FF3B30', '#B3261E'),                                                     # iOS kırmızısı (Bildirimler) → Recla Beyni --kotu
+              ('#0066CC', '#A03F24'),                                                     # CryptoHighway karosu → Recla Beyni --vurgu-metin (beyaz harf 6,50)
+              ('#0A84FF', '#5B564F'),                                                     # iOS mavisi (simgeler) → Recla Beyni --soluk
+              ('#5856D6', '#1B1A17')]                                                     # iOS moru (İşletmeler) → Recla Beyni --sahne
+KIRMIZI_YOK = ('#FF0033', '#E0002E', '#AE1B39', '#FF4D6D', '#E93957', '#DA3250', '#FF3D63', '255,0,51', '#D67554', '#E5484D')
+# F3 05:3x (şef [fc9292]): izinli doygun renkler = Recla Beyni @eeab1bc3 :root ∪ Claude iPhone ölçümü (doygun olan yok); kaynak kur_palet.PPB_KAYNAK
+KAYNAKLI = {'#C85A3A', '#A03F24', '#E07A57', '#F0A188', '#34C759', '#1F7A3A', '#6FC48A', '#B3261E', '#F28B82', '#8A5A00', '#E8B45A'}
 def kirmizisiz(s):
     s, n = re.subn(r'(?:@media[^{]*\{)?html:root\[data-pp="(?:p[0-4])"\][^{]*\{[^{}]*\}\}?|(?:@media[^{]*\{)?html:root\[data-pp="ppb"\]\[data-palet="mevcut"\][^{]*\{[^{}]*\}\}?', '', s)
     # taban 'mevcut' iç paleti (canlı /app vurgusu #AE1B39) — /app'te seçilemez
@@ -862,8 +893,19 @@ def kirmizisiz(s):
     i = s.find('const RenkSerit = ('); j = s.find('</div>`;\n', i)
     if i >= 0: s = s[:i] + s[j + len('</div>`;\n'):]
     s = s.replace('#FF0033', 'eski kırmızı')
-    logo = s.count('<polygon points="2,1 2,4 5,4" fill="#C85A3A"/>')
-    if s.upper().count('#C85A3A') != logo: print('KIRMIZI KALDI #C85A3A logo dışında', s.upper().count('#C85A3A') - logo); sys.exit(1)
+    # F3 05:3x düzeltme (şef [fc9292] · denetçi B7): iki kaynakta (Claude iPhone · Recla Beyni @eeab1bc3) olmayan doygun renk 0 → en yakın anlamlı jeton
+    for x, y in RENK_ESLE:
+        s = re.sub(re.escape(x), y, s, flags=re.I)
+    # F3 05:3x: doygunluğu > 0,25 olan her renk iki kaynaktan birinde (KAYNAKLI); değilse basım durur
+    def doygun(r_, g_, b_): mx, mn = max(r_, g_, b_), min(r_, g_, b_); return mx and (mx - mn) / mx > .25
+    disari = set()
+    for m in re.finditer(r'#([0-9A-Fa-f]{6})\b', s):
+        h = m.group(1).upper(); rgb_ = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+        if doygun(*rgb_) and '#' + h not in KAYNAKLI: disari.add('#' + h)
+    for m in re.finditer(r'rgba?\((\d+),\s*(\d+),\s*(\d+)', s):
+        rgb_ = tuple(int(x) for x in m.groups())
+        if doygun(*rgb_) and '#%02X%02X%02X' % rgb_ not in KAYNAKLI: disari.add('rgb(%d,%d,%d)' % rgb_)
+    if disari: print('KAYNAKSIZ DOYGUN RENK', sorted(disari)); sys.exit(1)
     kalan = [k for k in KIRMIZI_YOK if k.lower() in s.lower()]
     if kalan:
         for k in kalan:
@@ -882,7 +924,9 @@ def kur(kampus):
     assert simdi.count(KOK_DIV) == 1 and taban.count(KOK_DIV) == 1
     bas = simdi[:simdi.index(KOK_DIV)]
     bas = re.sub(r'<style id="' + CSS_ID + r'">.*?</style>\n?', '', bas, flags=re.S)
-    bas = bas.replace('<title>Recla Prototip 4</title>', '<title>Recla · tek prototip</title>').replace('<meta name="theme-color" content="#FF0033">', '<meta name="theme-color" content="#F9F9F7">')
+    bas = bas.replace('<title>Recla Prototip 4</title>', '<title>Recla · tek prototip</title>').replace('<meta name="theme-color" content="#FF0033">', '<meta name="theme-color" content="#F9F9F7">').replace('<meta name="theme-color" content="#F9F9F7">\n', '<meta name="theme-color" content="#F9F9F7">\n<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151515">\n') if '#151515">' not in bas else bas
+    # onarım turu 1 (denetçi B11): açık meta yalnız açık temada; koyuda #151515 (ilk eşleşen meta kazanır)
+    bas = bas.replace('<meta name="theme-color" content="#F9F9F7">', '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F9F7">')
     assert bas.count('<title>Recla · tek prototip</title>') == 1
     govde = govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)
     css = (K / 'tools/kur/tek_app.src.css').read_text()

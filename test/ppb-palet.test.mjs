@@ -132,14 +132,16 @@ test('AA · paletler.json: her oran yeniden hesaplanır; düşen çift gerekçes
     if (k < x.esik) { if (/ikinci hâl \(beyin\.js\)/.test(x.cift)) ikinci++; else dusen++; assert.ok(x.gerekce && x.gerekce.length > 20, `gerekçesiz düşen: ${x.palet} ${x.tema} ${x.cift} ${k.toFixed(2)}`); }
   }
   assert.ok(j.aa.filter((x) => x.palet === 'ppb').length >= 90, 'PPB çiftleri eksik');
-  // F3 (2 Eki şef fark listesi): vurgu Recla Beyni yeşili #34C759 Claude iPhone zemininde değişmez → yeşil GRAFİK çiftleri 3:1 altında, hepsi gerekçeli. Cırcır 10 (ölçüldü).
-  assert.ok(dusen <= 10, 'düşen çift arttı: ' + dusen);
-  assert.equal(ikinci, 3, 'S16-3 ikinci hâlin düşen satırı 3 (işaret · vurgu metni ×2), hepsi gerekçeli');
+  // F3 05:3x düzeltme (şef [fc9292] 2 Eki): vurgu Recla Beyni --vurgu #C85A3A/#E07A57; yeşil yalnız pil/durum (grafik, 3:1 altı gerekçeli). Cırcır 3 (ölçüldü).
+  //   S16-3 yeşil "ikinci hâl" (kaynaksız #1FA84A) kalktı.
+  assert.ok(dusen <= 3, 'düşen çift arttı: ' + dusen);
+  assert.equal(ikinci, 0, 'S16-3 ikinci hâl kalktı');
 });
 
-test('AA · PPB ana çiftleri (F3: Claude iPhone zemini + Recla Beyni yeşili, yeşil üstünde koyu yazı)', () => {
-  assert.ok(oran('#1B1A17', '#34C759') >= 4.5, '/app CTA + koyu yazı (7,84)');
-  assert.ok(oran('#FFFFFF', '#34C759') < 4.5, 'yeşil üstüne beyaz yazılmaz (2,22)');
+test('AA · PPB ana çiftleri (F3 05:3x: Claude iPhone yüzeyi + Recla Beyni vurgusu)', () => {
+  assert.ok(oran('#FFFFFF', '#A03F24') >= 4.5, '/app açık CTA: beyaz yazı Recla Beyni --vurgu-metin üstünde (6,50)');
+  assert.ok(oran('#FFFFFF', '#C85A3A') < 4.5, 'beyaz yazı --vurgu #C85A3A üstünde AA altı (4,22) → yazılı düğme dolgusu #A03F24');
+  assert.ok(oran('#1B1A17', '#E07A57') >= 4.5, '/app koyu CTA: #1B1A17 yazı --vurgu koyu üstünde (5,88)');
   assert.ok(oran('#5B564F', '#EDEDEC') >= 4.5 && oran('#6E6D68', '#EDEDEC') < 4.5, 'ikincil yazı Recla Beyni --soluk (Claude ikincili çipte AA altı)');
   assert.ok(oran('#A9A69C', '#323232') >= 4.5 && oran('#97958D', '#323232') < 4.5, 'koyu ikincil Recla Beyni --soluk');
 });
@@ -150,19 +152,19 @@ test('basılı CSS · PPB site + /app blokları var, site kuralları html:root +
   assert.match(site, /@media \(prefers-color-scheme:dark\)\{html:root\[data-pp="ppb"\]:not\(\[data-theme="light"\]\)\{--zemin:#151515!important/);
   assert.match(site, /html:root\[data-pp="p4"\]\{[^}]*--pp-isaret:#FF0033!important/);
   const app = oku('app/index.html');
-  assert.match(app, /html:root\[data-pp="ppb"\]\{--bg:#F9F9F7!important[^}]*--kirmizi:#34C759!important[^}]*--vurgu:#34C759!important/);
+  assert.match(app, /html:root\[data-pp="ppb"\]\{--bg:#F9F9F7!important[^}]*--kirmizi:#A03F24!important[^}]*--vurgu:#C85A3A!important/);  // F3 05:3x
   const src = oku('tools/kur/pb2_site.src.css');
   assert.equal((src.replace(/\/\*[\s\S]*?\*\//g, '').match(/:#C85A3A[;}]/g) || []).length, 0, 'pb2_site: sabit #C85A3A kalmadı (--pp-* geri dönüşü hariç)');
 });
 
 // F1 + F3 (şef 2 Eki [fc9292]: "kullanılmayan palet tanımları kalksın"): /app'te palet seçimi yok → S11-2 "Mevcut /app" anahtarı, iç 'mevcut'
 // paleti ve P0-P4 blokları /app kaynağında 0; kırmızı tanım (#FF0033 · #E0002E · #AE1B39 · rgba(255,0,51)) 0; PPB hâli #34C759.
-test('basılı CSS · /app yalnız PPB: P0-P4 ve "Mevcut /app" blokları 0, kırmızı tanım 0, PPB #34C759 (F1 · F3)', () => {
+test('basılı CSS · /app yalnız PPB: P0-P4 ve "Mevcut /app" blokları 0, kırmızı tanım 0, PPB CTA #A03F24 (F1 · F3 05:3x)', () => {
   const app = oku('app/index.html');
   assert.doesNotMatch(app, /data-pp="p[0-4]"\]/);
   assert.doesNotMatch(app, /data-palet="mevcut"\]/);
   for (const k of ['#FF0033', '#E0002E', '#AE1B39', '#E93957', '#DA3250', '255,0,51', 'RenkSerit']) assert.ok(!app.toUpperCase().includes(k.toUpperCase()), `/app'te ${k}`);
-  assert.match(app, /html:root\[data-pp="ppb"\]\{[^}]*--kirmizi:#34C759!important/);
+  assert.match(app, /html:root\[data-pp="ppb"\]\{[^}]*--kirmizi:#A03F24!important/);
 });
 
 test('üretici · --sina: basılı hâl üreticiyle aynı (değişecek sayfa 0), kapılar yeşil', () => {

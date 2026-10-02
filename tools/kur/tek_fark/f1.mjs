@@ -2,7 +2,7 @@
 // prototip şeridi · rozet (PROTOTİP · RECLA BEYNİ) · sürüm damgası · Gezin · Aa · senaryo · palet · tema · zemin seçicisi · /app renk satırı · sol prototip paneli GÖRÜNÜR 0;
 // ?palet=p4&tema=koyu&zemin=kareli doğrudan açılışta yok sayılır (data-pp=ppb, data-theme yok, data-zemin=duz); /app adresine #…-ff yazılmaz; yüklemede kayma (CLS) < 0,02.
 // Karşılaştırma bağlamı (/karsilastirma) şeridi korur.
-import { chromium, sunucu } from './srv.mjs';
+import { chromium, sunucu, K } from './srv.mjs';
 const { srv, U } = await sunucu(); const b = await chromium.launch(); let kotu = 0;
 const OLC = () => { const gor = e => { if (!e) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' && r.bottom > 0 && r.top < innerHeight * 3; };
   const sec = [...document.querySelectorAll('select,button')].filter(e => gor(e) && /^(Palet|Tema|Senaryo|Zemin)$/.test(e.getAttribute('aria-label') || '') || gor(e) && /^(Gezin|Aa)$/.test(e.textContent.trim()));
@@ -20,4 +20,23 @@ for (const y of ['/', '/app', '/robots', '/beyin', '/yatirimci', '/cevaplar']) f
   if (!ok) kotu++; console.log(ok ? '✓' : '✗', y, w, JSON.stringify(r)); await p.close(); }
 const k = await b.newPage({ viewport: { width: 1280, height: 812 } }); await k.goto(U + '/karsilastirma'); await k.waitForTimeout(2500);
 const kr = await k.evaluate(() => !!document.getElementById('rc-serit')); console.log(kr ? '✓' : '✗', '/karsilastirma şerit (karşılaştırma bağlamı)', kr); if (!kr) kotu++;
+// onarım turu 1 (şef [fc9292] · denetçi B2 B4 B5 B11): /pb tema rengi #FF0033 değil · /app'te Tasarım kararları girişi 0 (Daha · Yardım · Ara · #a-kararlar) ·
+//   1280 telefon çerçevesinde sahte durum çubuğu (saat · sinyal · pil) görünmez · koyu temada theme-color #151515
+const { readFileSync: oku } = await import('node:fs');
+const pbTema = (oku(K + '/pb/index.html', 'utf8').match(/<meta name="theme-color" content="([^"]+)"/) || [])[1];
+const pbOk = pbTema && !/FF0033|E0002E/i.test(pbTema) && !/m\.content = [^;]*#FF0033/.test(oku(K + '/pb/index.html', 'utf8'));
+console.log(pbOk ? '✓' : '✗', '/pb theme-color', pbTema); if (!pbOk) kotu++;
+for (const w of [375, 1280]) for (const tema of ['light', 'dark']) {
+  const c = await b.newContext({ viewport: { width: w, height: 812 }, colorScheme: tema }); const p = await c.newPage();
+  const sonuc = {};
+  for (const e of ['a-daha', 'a-yardim', 'a-ara', 'a-kararlar']) { await p.goto('about:blank'); await p.goto(U + '/app#' + e); await p.waitForTimeout(1100);
+    sonuc[e] = await p.evaluate(() => { const gor = x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(x).visibility !== 'hidden'; };
+      return [...document.querySelectorAll('button, .satir, h1, .nav-baslik')].filter(gor).some(x => /Tasarım kararları/.test(x.innerText || '')); }); }
+  await p.goto('about:blank'); await p.goto(U + '/app'); await p.waitForTimeout(1500);
+  const dc = await p.evaluate(() => { const d = document.querySelector('.durum-cubugu'); if (!d) return false; const r = d.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(d).display !== 'none'; });
+  const tc = await p.evaluate(() => { const m = [...document.querySelectorAll('meta[name="theme-color"]')].find(x => !x.media || matchMedia(x.media).matches); return m && m.content; });
+  const ok = !Object.values(sonuc).some(Boolean) && !dc && tc === (tema === 'dark' ? '#151515' : '#F9F9F7');
+  if (!ok) kotu++; console.log(ok ? '✓' : '✗', `/app ${w} ${tema === 'dark' ? 'koyu' : 'açık'} · Tasarım kararları görünür ${JSON.stringify(sonuc)} · durum çubuğu ${dc} · theme-color ${tc}`);
+  await c.close();
+}
 console.log('kötü', kotu); await b.close(); srv.close(); process.exit(kotu ? 1 : 0);

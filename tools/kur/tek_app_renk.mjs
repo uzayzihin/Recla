@@ -33,7 +33,8 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
 // Telefonda (< 960 px) üstteki renk satırı gizli (ekranın %28'i prototip katmanıydı); aynı anahtar Ayarlar › Görünüm'de → ölçüm o ekranda.
 // 2 Eki 03:1x şef durdurma: /app CTA #FF0033 değişikliği geri alındı (kullanıcı itirazı, kaynak ölçülüyor) → PPB CTA #E0002E.
 // F1 + F3 (2 Eki · şef fark listesi): /app tek sürüm, iç renk anahtarı GÖRÜNMEZ (denemeler /karsilastirma'da); CTA PPB vurgusu = Recla Beyni yeşili #34C759.
-const HEX = { ff: 'rgb(52, 199, 89)', mevcut_acik: 'rgb(174, 27, 57)', mevcut_koyu: 'rgb(218, 50, 80)' };  // #34C759 · #AE1B39 · #DA3250
+// F3 05:3x düzeltme (şef [fc9292]): CTA = Recla Beyni vurgusu — açık --vurgu-metin #A03F24 (beyaz yazı 6,50) · koyu --vurgu #E07A57
+const HEX = { ff: 'rgb(160, 63, 36)', ff_koyu: 'rgb(224, 122, 87)', mevcut_acik: 'rgb(174, 27, 57)', mevcut_koyu: 'rgb(218, 50, 80)' };
 
 // sayfanın içinde: anahtar düğmeleri (görünür + üstte) · CTA'lar · kök öznitelikleri · yerleşim
 const OLC = () => {
@@ -63,7 +64,7 @@ for (const [w, hgt] of [...OLCUT, ...EK]) for (const tema of ['light', 'dark']) 
   kayit.adim.push({ ad: 'açılış', ...o0 });
   if (o0.pp !== 'ppb' || o0.arama) bul(`parametresiz açılış PPB değil (data-pp=${o0.pp}, arama="${o0.arama}")`);
   if (o0.ff.length || o0.mevcut.length) bul(`F1: renk anahtarı görünür (#FF0033 ${o0.ff.length} · Mevcut /app ${o0.mevcut.length})`);
-  for (const c of o0.cta) if (c.bg !== HEX.ff) bul(`F3: CTA "${c.t}" ${c.bg} ≠ ${HEX.ff}`);
+  const beklenen = tema === "dark" ? HEX.ff_koyu : HEX.ff; for (const c of o0.cta) if (c.bg !== beklenen) bul(`F3: CTA "${c.t}" ${c.bg} ≠ ${beklenen}`);
   if (!o0.cta.length) { bul('CTA bulunamadı (kör)'); kor++; }
   if (o0.yatayTasma) bul(`yatay taşma ${o0.yatayTasma} px`);
   if (o0.seritCihaz) bul(`renk şeridi cihaza ${o0.seritCihaz} px biniyor`);

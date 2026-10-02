@@ -254,7 +254,7 @@ const RenkSerit = ({palet, degis}) => h`<div className="renk-serit" role="group"
   <button aria-pressed=${palet === "mevcut"} onClick=${() => degis("mevcut")}><i style=${{background: "#AE1B39"}}></i>Mevcut /app</button></div>`;
 // S4 (28 Eyl 06:47, Üç İlke robotu ya da Recla Move robotuna girmek): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
 const SISTEM_ROBOT = {
-  reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Lider robot · seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
+  reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
   ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "var(--kirmizi)", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN.", adimlar: []},
   tip: {ad: "Tip prototipi robotu", kisa: "TP", renk: "#242423", motor: "tip-prototip", ozet: "Ana sayfa · /app", adimlar: []},
   portfoy: {ad: "Portföy portal robotu", kisa: "PP", renk: "#242423", motor: "portal", ozet: "Seni bekliyor · portal kartı", adimlar: []},
@@ -355,13 +355,20 @@ const YONERGE = {
 // Dosya yoksa canlının hata dalı basılır ("Kurallar okunamadı."); uydurma kural yazılmaz (eski prototipteki üç örnek satır kalktı).
 // deneme 4: dosya tools/kur/kur_motor_kurallari.py ile canlının kendi çağrısından (motor_kurallari(), anon GET, salt okuma) basılır; kaynak etiketi
 //   "canlı veritabanından kopya · <an>". Satırda < > canlıdaki gibi silinir (rcKuralSatiri :5596-5603).
+const F5_ALICI = __F5_ALICI__;
+function f5Alici(t) { if (typeof t !== "string") return t;
+  return t.replace(/([Mm])\u00fc\u015fteri([a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc]*)/g, (z, h, e) => e in F5_ALICI ? (h === "M" ? F5_ALICI[e].charAt(0).toLocaleUpperCase("tr-TR") + F5_ALICI[e].slice(1) : F5_ALICI[e]) : z)
+    .replace(/M\u00dc\u015eTER\u0130/g, "ALICI"); }
 const MOTOR_ESLEME = {marketing: ["marketing"], business: ["business"], automation: ["offer", "list", "outreach", "call", "legal", "frame", "prototype", "swarm", "meta", "delivery", "measure"]};
 async function motorKurallari(anahtar) {
   try {
     const r = await fetch("/prototip/motor-kurallari.json", {cache: "no-store"});
     if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return {hata: `prototip veritabanına bağlı değil (motor-kurallari.json ${r.status})`};
     const d = await r.json(); const izin = MOTOR_ESLEME[anahtar] || [];
-    return {kurallar: (d.satirlar || []).filter(x => izin.includes(x.engine)), kaynak: d.kaynak};
+    // F5 (kullanıcı 1 Eki "musteri demicez"): veri canlı veritabanının sha256'lı kopyası, dokunulmaz; GÖRÜNTÜDE kelime eşlenir (kurallardaki müşteri =
+    //   Recla kullanıcısının alıcısı → alıcı, tools/kur/f5_kelime.json 'alici')
+    const es = x => ({...x, heading: f5Alici(x.heading), ozet: f5Alici(x.ozet)});
+    return {kurallar: (d.satirlar || []).filter(x => izin.includes(x.engine)).map(es), kaynak: (d.kaynak || "") + " · görüntüde eşlendi (müşteri → alıcı)"};
   } catch (e) { return {hata: String(e.message || e)}; }
 }
 function KuralPanel({s}) {

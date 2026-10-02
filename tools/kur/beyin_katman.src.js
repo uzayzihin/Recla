@@ -45,7 +45,9 @@
   function rastgele(t) { return function () { t |= 0; t = t + 0x6D2B79F5 | 0; var x = Math.imul(t ^ t >>> 15, 1 | t); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
   if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
   var MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
-  var YAZI = "rgba(246,244,239,.92)", SOLUK = "#B9B6AC", NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#E5484D", AMBER = "#E8B45A", KAPI = "rgba(224,122,87,.95)";
+  // F3 05:3x düzeltme (şef [fc9292] · denetçi B6): her renk Recla Beyni @eeab1bc3 jetonu — sahne-soluk #A9A69C · --kotu #F28B82 · --bekle #E8B45A ·
+  //   kapı = --vurgu (.adim.kapi border-color:var(--vurgu)): koyu sahnede #E07A57 tam renk (yarı saydam .95 karışımı #D67554 veriyordu), açık zeminde #C85A3A
+  var YAZI = "rgba(246,244,239,.92)", SOLUK = "#A9A69C", NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#F28B82", AMBER = "#E8B45A", KAPI = "#E07A57";
   // PB v2 (fiş 20260928-2234): robotlar sayfa zemininde · düz zeminde ızgara 0 · mürekkep zemine göre (açık zeminde koyu), yeşil/turuncu ışık aynı
   function duzZemin() { return kok.getAttribute("data-zemin") === "duz" && kok.getAttribute("data-sahne") !== "beyin"; }
   function acikZemin() { if (!duzZemin()) return false; var t = kok.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
@@ -56,8 +58,8 @@
   function odulRenk(v) { return v ? yesilYazi() : (acikZemin() ? SOLUK : "rgba(52,199,89,.85)"); }
   // PPB (29 Eyl): "1 nokta = 1 kayıt" bilgi taşır → 3:1 · nokta alfası açık .34→.44 (2,26→3,03) · koyu .24→.36 (2,09→3,14) · soluk #6C6B66 [TÜRETİLDİ, yalnız AA]
   // ONARIM 2 · S16: onay kapısı PPB'de Recla Beyni altını (/beyin ile aynı aile): açıkta #8A5A00 (5,62) · koyuda #E8B45A; palet jetonundan okunur
-  function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? (pp ? "#6C6B66" : "#6E6D68") : "#B9B6AC"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24));
-    var kp = pp ? (getComputedStyle(kok).getPropertyValue("--pp-kapi") || "").trim() : ""; KAPI = kp || (pp ? (a ? "#8A5A00" : "#E8B45A") : "rgba(224,122,87,.95)"); }
+  function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? "#5B564F" : "#A9A69C"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24));
+    var cs = getComputedStyle(kok), kp = a ? ((cs.getPropertyValue("--pp-kapi") || cs.getPropertyValue("--pb-kapi") || "").trim()) : ""; KAPI = kp || (a ? "#C85A3A" : "#E07A57"); }
 
   // ── ortak veri ──
   var veri = null, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;
