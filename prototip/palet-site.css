@@ -20,4 +20,3 @@ html:root[data-pp] .pill.vurgu.buyuk{background:var(--pill)!important;color:var(
 :root[data-pp] .yol .rozet-one{background:var(--pill);color:var(--pill-yazi)}
 :root[data-pp] .sema .hat,:root[data-pp] .sema .dugum.robot{stroke:var(--soluk)}
 :root[data-pp] .teshis .kutu input{accent-color:var(--pill)}
-:root[data-pp] polygon[fill="#C85A3A"]{fill:var(--vurgu)}

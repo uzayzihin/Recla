@@ -4,6 +4,9 @@
 // Ölçüt (Playwright · / · /app · /robots × 375×812 ve 1280×812 × açık/koyu · parametresiz açılış):
 //   (1) data-pp = ppb · (2) sayfa zemini Claude iPhone ölçümü: açık #F9F9F7 · koyu #151515
 //   (3) görünür hiçbir öğenin zemini, yazısı, kenarı ya da SVG dolgusu kaynaksız kırmızı/turuncu değil (#FF0033 · #E0002E · #D67554 · #C85A3A · #E07A57) → RET
+//   İSTİSNA (şef [fc9292] 2 Eki): LOGO üçgeni (polygon points="2,1 2,4 5,4") kendi rengini taşır, #C85A3A — palet değil, marka işareti
+//   (kullanıcı 25 Eyl KESİN SON "logo kendi rengini taşır" · 28 Eyl 00:04 · kaynak Bilinc/recla/marka/recla-ucgen-1024.svg · hafıza recla-ana-logo).
+//   Logo dışında #C85A3A (vurgu, düğme, çizgi) RET; görünür logo varsa rengi #C85A3A olmalı (palete boyanırsa RET).
 //   (4) /app gönder #34C759 (Recla Beyni yeşili), ikon koyu · (5) palet/paletler.json: PPB'nin her rengi kur_palet.PPB_KAYNAK'ta kaynaklı (kaynaksız 0)
 // Kırmızı örnek: TEK_KOK=<e6f6ef3e ağacı> ile koşunca (3)(4)(5) DURMALI. Çıkış 1: herhangi biri tutmazsa ya da ölçüm kör kalırsa.
 // node tools/kur/tek_ff_olc.mjs [çıktı.json] · önizleme: TEK_URL=… · başka ağaç: TEK_KOK=<kök>
@@ -40,9 +43,11 @@ catch (e) { hata.push('paletler.json okunamadı: ' + e.message); }
 const OLC = ([YASAK]) => {
   const gor = e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
     const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0; };
-  const k = [];
+  const k = [], lg = [];
   for (const e of document.querySelectorAll('body *')) {
-    if (!gor(e)) continue; const cs = getComputedStyle(e), yaz = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (!gor(e)) continue; const logo = e.matches('polygon[points="2,1 2,4 5,4"]');
+    if (logo) { lg.push(getComputedStyle(e).fill); continue; }
+    const cs = getComputedStyle(e), yaz = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
     for (const [ad, v] of [['zemin', cs.backgroundColor], ['kenar', cs.borderTopWidth !== '0px' && cs.borderTopStyle !== 'none' ? cs.borderTopColor : ''], ['yazı', yaz ? cs.color : ''],
       ['dolgu', e instanceof SVGElement ? cs.fill : ''], ['çizgi', e instanceof SVGElement && cs.stroke !== 'none' ? cs.stroke : '']])
       if (v && YASAK.some(y => v.startsWith(y))) k.push(`${e.tagName.toLowerCase()}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).slice(0, 22)} ${ad} ${v}`);
@@ -50,7 +55,7 @@ const OLC = ([YASAK]) => {
   }
   const bz = getComputedStyle(document.body).backgroundColor, hz = getComputedStyle(document.documentElement).backgroundColor;
   const g = [...document.querySelectorAll('.gonder2, .yazim .gonder')].find(gor), gs = g && getComputedStyle(g), ik = g && g.querySelector('svg') && getComputedStyle(g.querySelector('svg')).color;
-  return { pp: document.documentElement.getAttribute('data-pp'), zemin: bz !== 'rgba(0, 0, 0, 0)' ? bz : hz, yasak: [...new Set(k)].slice(0, 10), yasakSay: k.length, gonder: g ? { bg: gs.backgroundColor, ikon: ik || gs.color } : null };
+  return { pp: document.documentElement.getAttribute('data-pp'), zemin: bz !== 'rgba(0, 0, 0, 0)' ? bz : hz, yasak: [...new Set(k)].slice(0, 10), yasakSay: k.length, gonder: g ? { bg: gs.backgroundColor, ikon: ik || gs.color } : null, logo: lg };
 };
 const b = await chromium.launch();
 for (const yol of ['/', '/app', '/robots']) for (const [w, h] of [[375, 812], [1280, 812]]) for (const tema of ['light', 'dark']) {
@@ -59,11 +64,12 @@ for (const yol of ['/', '/app', '/robots']) for (const [w, h] of [[375, 812], [1
   const r = await p.evaluate(OLC, [YASAK]); const bul = [];
   if (r.pp !== 'ppb') bul.push(`data-pp ${r.pp}`);
   if (r.zemin !== ZEMIN[tema]) bul.push(`zemin ${r.zemin} ≠ ${ZEMIN[tema]}`);
+  const lgYanlis = r.logo.filter(f => f !== 'rgb(200, 90, 58)'); if (lgYanlis.length) bul.push(`logo üçgeni kendi renginde değil (#C85A3A): ${[...new Set(lgYanlis)].join(' · ')}`);
   if (r.yasakSay) bul.push(`kaynaksız kırmızı/turuncu ${r.yasakSay}: ${r.yasak.join(' | ')}`);
   if (yol === '/app') { if (!r.gonder) bul.push('gönder bulunamadı (kör)'); else { if (r.gonder.bg !== YESIL) bul.push(`gönder ${r.gonder.bg}`); if (!/^rgb\(([0-3]?\d), ([0-3]?\d), ([0-3]?\d)\)/.test(r.gonder.ikon)) bul.push(`gönder ikonu koyu değil ${r.gonder.ikon}`); } }
   if (kons.length) bul.push('sayfa hatası: ' + kons.join(' | '));
   hata.push(...bul); sonuc.push({ yol, w, tema, ...r, bulgu: bul });
-  console.log(bul.length ? '✗' : '✓', yol, `${w}×${h}`, tema === 'dark' ? 'koyu' : 'açık', bul.join(' ; ').slice(0, 300)); await ctx.close();
+  console.log(bul.length ? '✗' : '✓', yol, `${w}×${h}`, tema === 'dark' ? 'koyu' : 'açık', `logo ${r.logo.length}`, bul.join(' ; ').slice(0, 300)); await ctx.close();
 }
 await b.close(); srv.close();
 console.log(`F3 renk: ${sonuc.filter(x => !x.bulgu.length).length}/${sonuc.length} · bulgu ${hata.length}`);

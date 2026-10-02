@@ -2702,7 +2702,7 @@ function Cekmece({acik}) {
   const r = ROBOTLAR[ui.aktifRobot]; const is = ui.is; const bos = !ui.isler.length;
   const secici = () => { haptik(6); ui.cekmeceKapat(); setTimeout(() => ui.isSeciciAc(), 160); };
   return h`<aside className=${"cekmece" + (acik ? " acik" : "")} aria-hidden=${!acik} aria-label="Menü">
-    <div className="cm-ust"><a className="cm-marka" href="/" aria-label="Recla · recla.app ana sayfa" tabIndex=${t}><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>Recla</a>
+    <div className="cm-ust"><a className="cm-marka" href="/" aria-label="Recla · recla.app ana sayfa" tabIndex=${t}><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>Recla</a>
       <button className="yuvarlak" style=${{width: 44, height: 44, background: "var(--kart)", boxShadow: "0 2px 10px rgba(0,0,0,.08)", flex: "none"}} aria-label="Ara" tabIndex=${t} onClick=${() => git({tur: "ara"})}><${Ik} ad="ara"/></button></div>
     <div className="cm-is">
       <button className="is-dugme" tabIndex=${t} onClick=${secici} aria-label=${bos ? "İşletme ekle" : `İş seçici: ${is.ad}. Değiştirmek için dokun`} aria-haspopup="dialog">

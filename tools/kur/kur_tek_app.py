@@ -767,6 +767,9 @@ UYUM_YAMA = [
     ('function isKur(id, t) {\n', '// F10: sabah özeti sayfa açılınca kayıttan yazılır; saati o an (sabit saat yok)\nconst ACILIS_SAAT = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});\nfunction isKur(id, t) {\n'),
     # F12 (2 Eki · hafıza: iç unvanlar müşteri sayfasında yok): /app'te "Lider robot" 0; Recla Move adı kalır (kullanıcı 28 Eyl 06:47 "Recla Move robotuna girmek")
     ('const OPERASYON = [["Recla Move", "Lider robot · seni bekliyor", "bekliyor"]', 'const OPERASYON = [["Recla Move", "Robotları ve planı canlandırır · seni bekliyor", "bekliyor"]'),
+    # LOGO (şef [fc9292] 2 Eki): menüdeki Recla üçgeni logo, kendi rengini taşır (#C85A3A · Bilinc/recla/marka/recla-ucgen-1024.svg); palet vurgusu değil
+    ('aria-label="Recla · recla.app ana sayfa" tabIndex=${t}><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>',
+     'aria-label="Recla · recla.app ana sayfa" tabIndex=${t}><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'),
     # F10: sistem robotlarının durumu canlı akıştan okunmuyor → dönen "çalışıyor" simgesi 0 (sahte canlılık yok); dipnot yeşil noktayı (F3) söyler
     ('["Üç İlke robotu", "Log · recla.app · MONEY IN", "calisiyor"], ["Tip prototipi robotu", "Ana sayfa · /app", "calisiyor"]',
      '["Üç İlke robotu", "Log · recla.app · MONEY IN", "bosta"], ["Tip prototipi robotu", "Ana sayfa · /app", "bosta"]'),
@@ -841,7 +844,7 @@ F14_KELIME = [('Kaynak: Bilinc/orkestra/plan-anlik/20260928-APP-DERS.md, APP-TAS
 
 # F1 + F3 (şef [fc9292] 2 Eki): /app kaynağında kırmızı tanım 0 — kullanılmayan P0-P4 ve 'mevcut' palet blokları, taban :root kırmızıları
 #   (PPB jetonları onları zaten eziyor; taban PPB değerine çekilir), RenkSerit bileşeni; yorumlardaki eski renk adı "eski kırmızı" olur.
-KIRMIZI_YOK = ('#FF0033', '#E0002E', '#AE1B39', '#FF4D6D', '#E93957', '#DA3250', '#FF3D63', '255,0,51', '#E07A57', '#C85A3A', '#D67554')
+KIRMIZI_YOK = ('#FF0033', '#E0002E', '#AE1B39', '#FF4D6D', '#E93957', '#DA3250', '#FF3D63', '255,0,51', '#E07A57', '#D67554')  # #C85A3A yalnız logo üçgeninde (LOGO_IZIN)
 def kirmizisiz(s):
     s, n = re.subn(r'(?:@media[^{]*\{)?html:root\[data-pp="(?:p[0-4])"\][^{]*\{[^{}]*\}\}?|(?:@media[^{]*\{)?html:root\[data-pp="ppb"\]\[data-palet="mevcut"\][^{]*\{[^{}]*\}\}?', '', s)
     # taban 'mevcut' iç paleti (canlı /app vurgusu #AE1B39) — /app'te seçilemez
@@ -859,6 +862,8 @@ def kirmizisiz(s):
     i = s.find('const RenkSerit = ('); j = s.find('</div>`;\n', i)
     if i >= 0: s = s[:i] + s[j + len('</div>`;\n'):]
     s = s.replace('#FF0033', 'eski kırmızı')
+    logo = s.count('<polygon points="2,1 2,4 5,4" fill="#C85A3A"/>')
+    if s.upper().count('#C85A3A') != logo: print('KIRMIZI KALDI #C85A3A logo dışında', s.upper().count('#C85A3A') - logo); sys.exit(1)
     kalan = [k for k in KIRMIZI_YOK if k.lower() in s.lower()]
     if kalan:
         for k in kalan:
@@ -952,7 +957,7 @@ def sina():
     say('varsayılan etiket: Aktif İşler · İşler · Yeni iş', 'const ETIKET_SEN = {ad: "Senin adların", aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};' in g)
     say('sabit "Sohbetler" metni 0 (yalnız ETIKET)', not re.search(r'[">]Sohbetler["<]', g))
     say('"Çıktılar" / "Şu an çalışılanlar" yalnız ETIKET_DERS satırında', all('const ETIKET_DERS' in ln for ln in g.splitlines() if 'Şu an çalışılanlar' in ln or 'Çıktılar' in ln))
-    say('menü üstünde Recla + yatay üçgen, recla.app bağlantısı', 'className="cm-marka" href="/"' in g and UCGEN_YATAY + 'Recla</a>' in g)
+    say('menü üstünde Recla + yatay üçgen, recla.app bağlantısı', 'className="cm-marka" href="/"' in g and UCGEN_YATAY.replace('fill="currentColor"', 'fill="#C85A3A"') + 'Recla</a>' in g)  # LOGO kendi rengi (2 Eki)
     say('sistem hapı + kaynak izi + bağlam ekle', all(x in g for x in ('<${SistemHap}/>', '<${KaynakIz}/>', 'function BaglamTabaka')))
     say('"Daha agresif" 1 düğme', g.count('/>Daha agresif</button>') == 1)
     say('B: 7 fikir + 2-6 hafta', g.count('{id: "f') == 7 and '2-6 hafta' in g)
