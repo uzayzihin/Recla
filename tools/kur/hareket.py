@@ -3391,7 +3391,50 @@ def _gun_unvan():
 _GUN_KIMLIK = re.compile(r"(?<![0-9A-Za-z])(?!20\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:\d{4}|\d{6})?(?![0-9A-Za-z]))"
                          r"(?:\d{7,40}|[a-fA-F]{7,40})(?![0-9A-Za-z])")
 _GUN_ROBOT = re.compile(r"^robot:([a-z0-9_-]{2,40})$")
-_ONAY_VAR = re.compile(r"^\s*(kullanici|evet|birlestir\s*#)|\bkullanici\s*(\d|:|'|\")")
+# Yayın iç iz süzgeci (gün paketinin metin alanları r · t · h · o): oturum başlığı öneki, fiş numarası, oturum kimliği, kullanıcı saat
+# damgası, iç karar kodu (K + rakam) ve PR numarası okunur karşılığa döner ya da kırpılır. Sayı ve satır değişmez, yalnız metin.
+_GUN_ONEK = {"ÖZ-DENETİM": "Öz denetim · ", "DENETİM": "Denetim · ", "ÜRETİM": "Üretim · ", "ONARIM": "Onarım · ", "LOCAL": "", "WORKTREE": ""}
+_GUN_IC_KIRP = (
+    (re.compile(r"(?<![\w-])(ÖZ-DENETİM|DENETİM|ÜRETİM|ONARIM|LOCAL|WORKTREE)\s*·\s*"), lambda m: _GUN_ONEK[m.group(1)]),
+    (re.compile(r"\(\s*(?:LOCAL|WORKTREE)\s*\)|(?<![\w-])(?:LOCAL|WORKTREE)(?![\w-])"), ""),
+    (re.compile(r"\s*\(\s*fiş\s+20\d{6}(?:-\d{4,6})?\s*\)"), ""),
+    (re.compile(r"(fiş)\s+20\d{6}(?:-\d{4,6})?"), r"\1"),
+    (re.compile(r"(?<!\w)(?:şef|Recla)\s+\[[0-9a-f]{6,8}\]"), "Recla"),
+    (re.compile(r"(?<!\w)şef\s+[0-9a-f]{6,8}(?!\w)"), "Recla"),
+    (re.compile(r"\bRecla\s+(?=[0-9]*[a-f])[0-9a-f]{6,8}(?!\w)"), "Recla"),
+    (re.compile(r"(?<!\w)\[[0-9a-f]{6}\]"), ""),
+    (re.compile(r"((?:[Kk]ullan[ıi]c[ıi]|KULLANICI)(?:n[ıi]n)?)\s+(?:\d{1,2}\s+(?:Eyl|Eki|Ağu|Kas)\w*\s+)?\d{1,2}:\d[0-9x]"), r"\1"),
+    (re.compile(r"\s*\(\s*K\d{2,3}[a-z]?\s*\)"), ""),
+    (re.compile(r"(?<![\w-])K\d{2,3}[a-z]?(?![\w-])\s*"), ""),
+    (re.compile(r"\s*\(\s*(?:PR\s*)?#\d{1,5}\s*\)"), ""),
+    (re.compile(r"(?<![\w&#])(?:PR\s*)?#\d{1,5}(?:'[a-zçğıöşü]+)?(?!\w)"), "PR"),
+    (re.compile(r"\bPR(?:\s*[/,∩+]\s*PR\b|\s+PR\b)+"), "PR"),
+)
+_GUN_IC_TOPARLA = ((re.compile(r"\(\s*[,;·+]?\s*\)"), ""), (re.compile(r"\(\s*[,;·+]\s*"), "("), (re.compile(r"\s*·\s*(?:[+,;]\s*)+"), " · "),
+                   (re.compile(r"(?:\s*·\s*){2,}"), " · "), (re.compile(r"\s{2,}"), " "))
+_GUN_IC_UC = ((re.compile(r"^\s*[+,;·:]\s*"), ""), (re.compile(r"\s*·\s*$"), ""))
+# Kapı ve sınama aynı deseni kullanır: kırpmadan sonra tek eşleşme kalırsa paket yazılmaz.
+_GUN_IC_IZ = re.compile(r"(?:ÖZ-DENETİM|DENETİM|ÜRETİM|ONARIM|LOCAL|WORKTREE)\s*·|(?<![\w-])(?:LOCAL|WORKTREE)(?![\w-])|fiş\s+20\d{6}"
+                        r"|(?<!\w)şef\s+\[?[0-9a-f]{6,8}\b|\bRecla\s+(?=[0-9]*[a-f])[0-9a-f]{6,8}(?!\w)|(?<!\w)\[[0-9a-f]{6}\]"
+                        r"|(?:[Kk]ullan[ıi]c[ıi]|KULLANICI)(?:n[ıi]n)?\s+(?:\d{1,2}\s+\w+\s+)?\d{1,2}:\d"
+                        r"|(?<![\w-])K\d{2,3}[a-z]?(?![\w-])|\bPR\s*#\d|(?<![\w&#])#\d{1,5}(?!\w)")
+
+
+def gun_ic_iz_kirp(s, uc=True):
+    """Yayına giden metindeki iç izi okunur karşılığa çevirir ya da kırpar (None ve boş dizge aynen döner). uc=False: baştaki ve
+    sondaki ayraç ile boşluk korunur (HTML metin düğümü)."""
+    if not isinstance(s, str) or not s:
+        return s
+    for rx, y in _GUN_IC_KIRP + _GUN_IC_TOPARLA + (_GUN_IC_UC if uc else ()):
+        s = rx.sub(y, s)
+    return s.strip() if uc else s
+
+
+def gun_ic_iz_var(s):
+    return bool(isinstance(s, str) and _GUN_IC_IZ.search(s))
+
+
+_ONAY_VAR =re.compile(r"^\s*(kullanici|evet|birlestir\s*#)|\bkullanici\s*(\d|:|'|\")")
 
 
 def gun_musteri_ifadeleri(kok=None):
@@ -3486,6 +3529,7 @@ def gun_suz(metin, sozluk=None, sozcukler=frozenset(), igne=frozenset(), ifadele
     if not isinstance(metin, str):
         return None, "bicim"
     o = re.sub(r"[\x00-\x1f\x7f-\x9f]+", " ", metin).replace("—", "·").replace("–", "-").strip()
+    o = gun_ic_iz_kirp(o)
     # Kullanıcının birebir sözü yalnız onay alanında değil, hedef/sonuç metninde de alıntılanıyor (ölçüm 28 Eyl: "kullanıcı 02:0x '…'"):
     # tırnak içi söz yayınlanmaz, yerine "[kullanıcı sözü]" yazılır (sözün VARLIĞI görünür, içeriği değil).
     o = _GUN_SOZ.sub(lambda m: m.group(1) + GUN_SOZ_YER, o)
@@ -3529,6 +3573,8 @@ def gun_suz(metin, sozluk=None, sozcukler=frozenset(), igne=frozenset(), ifadele
 def gun_iz(s, sozluk=None, ifadeler=frozenset()):
     """Yayına çıkacak metinde iz var mı: YASAK · sır · e-posta · telefon · iç iz · müşteri · hitap · yaygın ad · eski tabir. [gizli] hariç."""
     t = str(s).replace(GUN_SIFIR, " ").replace(GUN_SOZ_YER, " ")
+    if gun_ic_iz_var(t):
+        return True
     if YASAK.search(t) or _OZ_SIR.search(t) or "@" in t or _OZ_TELEFON.search(t) or _OZ_IC.search(t) or _GUN_KIMLIK.search(t) \
             or _gun_unvan().search(t) or _AD_IZ.search(t) or _GUN_EK_IZ.search(t):
         return True
@@ -3551,7 +3597,7 @@ def onay_turu(onay):
 def gun_aktor(sef, sozcukler=frozenset()):
     s = str(sef or "").strip()
     if _GUN_SEF.match(s):
-        return "şef " + s
+        return "Recla"                                  # oturum kimliği yayına çıkmaz
     m = _GUN_ROBOT.match(s)
     if m:
         ad, _ = gun_suz(m.group(1).replace("_", " ").replace("-", " "), None, sozcukler | {katla(x) for x in m.group(1).replace("_", " ").replace("-", " ").split()})
@@ -3564,9 +3610,9 @@ def gun_tur(tur):
     return t if _GUN_TUR.match(t) and not gun_iz(t) else "diğer"
 
 
-def _gun_satir(an, kaynak, sinif, aktor, tur, hedef="", sonuc_metni="", onay="yok", kanit=0, sn=None, pr=None, sira=0):
+def _gun_satir(an, kaynak, sinif, aktor, tur, hedef="", sonuc_metni="", onay="yok", kanit=0, sn=None, sira=0):
     return {"z": an.astimezone(TR_SAAT).strftime("%H:%M"), "k": kaynak, "s": sinif, "r": aktor, "t": tur, "h": hedef, "o": sonuc_metni,
-            "on": onay, "kv": 1 if kanit else 0, "sn": sn, "pr": pr, "_an": an, "_sira": sira}
+            "on": onay, "kv": 1 if kanit else 0, "sn": sn, "pr": None, "_an": an, "_sira": sira}
 
 
 def defter_satirlari(gun, sozluk, sozcukler, igne=frozenset(), kok=None, say=None, ifadeler=frozenset()):
@@ -3674,9 +3720,8 @@ def hukum_satirlari(gunler, robotlar=None, say=None):
         if g not in out:
             continue
         hk = DENETCI_HUKUM.get(str(d.get("hukum", "")).lower())
-        pr = d.get("pr") if isinstance(d.get("pr"), int) and 0 < d.get("pr") < 100000 else None
         sinif = d.get("sinif") if re.match(r"^H(?:[1-9]|1[0-9]|2[0-6])$", str(d.get("sinif", ""))) else "H2"
-        out[g].append(_gun_satir(an, "hukum", sinif, "denetçi", "denetçi hükmü", "", "", "yok", 1, sn=hk or "eksik", pr=pr))
+        out[g].append(_gun_satir(an, "hukum", sinif, "denetçi", "denetçi hükmü", "", "", "yok", 1, sn=hk or "eksik"))
     return out
 
 
@@ -3753,11 +3798,10 @@ def gun_paketleri(simdi=None, gunler=None, n8n=True, sozluk=None, sozcukler=None
         for s in git_s:
             an = zaman_coz(s["zaman"])
             if gun_of(an) == g:
-                pr_ = s.get("pr")
                 satirlar.append(_gun_satir(an, "git", "H18" if s["etiket"] != ESITLEME_ETIKET else "H5",
                                            "birleştirme robotu" if s["robot"] == "birlestirme" else "insan onayı",
                                            "dal eşitlendi" if s["etiket"] == ESITLEME_ETIKET else "main'e birleşti", "", "", "yok",
-                                           1, sn="basarili", pr=pr_))
+                                           1, sn="basarili"))
         if akis_s is not None:
             for s in akis_s:
                 an = zaman_coz(s["zaman"])
@@ -3803,15 +3847,15 @@ def gun_kapisi(p, sozluk=None, igne=frozenset(), ifadeler=frozenset()):
             dur("sınıf")
         if s["sn"] is not None and s["sn"] not in GUN_SONUC and s["sn"] not in ("eksik",):
             dur("sonuç kümesi")
-        if s["pr"] is not None and not (isinstance(s["pr"], int) and 0 < s["pr"] < 100000):
-            dur("PR numarası")
+        if s["pr"] is not None:
+            dur("PR numarası yayında")
         for a in ("r", "t", "h", "o"):
             v = s[a]
             if v is None and a in ("h", "o"):
                 continue                                # null = alan süzgeçte gizlendi (sayfada "ayrıntı gizli")
             if not isinstance(v, str) or len(v) > GUN_UST + 2:
                 dur("metin alanı biçimi")
-            if a == "r" and re.match(r"^(şef|oturum) [0-9a-f]{6,8}$", v):
+            if a == "r" and re.match(r"^oturum [0-9a-f]{6,8}$", v):
                 continue                                # oturum kısa kimliği (kisa_kimlik): sha değil, sınıf paketinde de yayında
             if gun_iz(v, sozluk, ifadeler):
                 dur("'%s' alanında iz" % a)
@@ -3835,6 +3879,70 @@ def gun_yayin(dizin, paketler):
            "gunler": [{"gun": p["gun"], "toplam": p["toplam"], "kaynak": p["kaynak"], "kaynak_durum": p["kaynak_durum"]} for p in paketler]}
     (dizin / "gunler.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return idx
+
+
+def gun_ic_iz_yeniden(dizin):
+    """Yayındaki gün paketlerini (<dizin>/gun/*.json) iç iz süzgecinden yeniden geçirir: r · t · h · o kırpılır, PR numarası null olur.
+    Satır sayısı, kaynak sayıları, basım zamanı ve alan adları değişmez; paket kapıdan geçmezse HİÇBİRİ yazılmaz. Dönüş: [(dosya, değişen alan)]."""
+    dizin = pathlib.Path(dizin)
+    yeni, rapor = {}, []
+    for f in sorted((dizin / "gun").glob("*.json")):
+        p = json.loads(f.read_text(encoding="utf-8"))
+        once = (p["toplam"], json.dumps(p["kaynak"], sort_keys=True), len(p["satirlar"]), p["basim"])
+        n = 0
+        for s in p["satirlar"]:
+            for a in ("r", "t", "h", "o"):
+                y = gun_ic_iz_kirp(s[a])
+                if y != s[a]:
+                    s[a] = y; n += 1
+            if s["pr"] is not None:
+                s["pr"] = None; n += 1
+        if (p["toplam"], json.dumps(p["kaynak"], sort_keys=True), len(p["satirlar"]), p["basim"]) != once:
+            raise HareketDurdu("%s: sayı değişti. YAZILMADI" % f.name)
+        gun_kapisi(p)
+        yeni[f] = json.dumps(p, ensure_ascii=False, separators=(",", ":")) + "\n"
+        rapor.append((f.name, n))
+    for f, metin in yeni.items():
+        f.write_text(metin, encoding="utf-8")
+    return rapor
+
+
+def sina_gun_ic_iz():
+    """Kırmızı: oturum başlığı öneki · fiş numarası · oturum kimliği · kullanıcı saati · K kodu · PR numarası süzgeçten sonra 0;
+    kapı elle sokulan izi ve PR numarasını durdurur. Yeşil: iç izsiz metin aynen kalır."""
+    import copy
+    kirmizi = [("LOCAL · Kayıt robotu: onarım", "Kayıt robotu: onarım"), ("WORKTREE · liste", "liste"),
+               ("DENETİM · kadro", "Denetim · kadro"), ("PB v2 SONUC (fiş 20260928-2234)", "PB v2 SONUC"),
+               ("fiş 20260928-1902 GEÇER", "fiş GEÇER"), ("şef 06ca9f03", "Recla"), ("şef [87765c] kararı", "Recla kararı"),
+               ("Recla 1495f1d1 ölçtü", "Recla ölçtü"), ("eşik (kullanıcı 03:17)", "eşik (kullanıcı)"),
+               ("kullanıcı 29 Eyl 01:14 onayı", "kullanıcı onayı"), ("robot arşivlendi (K38)", "robot arşivlendi"),
+               ("K59 robotuna iletildi", "robotuna iletildi"), ("PR #114 kapı", "PR kapı"), ("#96 denetçi", "PR denetçi"),
+               ("çakışma (∩ #75/#77)", "çakışma (∩ PR)"), ("açık PR 1 (#44)", "açık PR 1")]
+    ok = 0
+    for g, b in kirmizi:
+        y = gun_ic_iz_kirp(g)
+        assert y == b and not gun_ic_iz_var(y) and gun_ic_iz_var(g), ("iç iz süzgeci", g, y)
+        ok += 1
+    for temiz in ("tip prototipi ölçüldü, taşma 0", "renk #[gizli] ve #151515", "oturum 72ebc5ec", "H11 çip · 12 satır", "0K228JT kimliği"):
+        assert gun_ic_iz_kirp(temiz) == temiz and not gun_ic_iz_var(temiz), ("yeşil bozuldu", temiz)
+        ok += 1
+    assert gun_aktor("06ca9f03") == "Recla"
+    simdi = dt.datetime(2026, 9, 28, 12, 0, tzinfo=TR_SAAT)
+    satir = {"z": "10:00", "k": "defter", "s": "H2", "r": "Recla", "t": "olcum", "h": "ölçüm", "o": "", "on": "yok", "kv": 0, "sn": None, "pr": None}
+    paket = {"surum": 1, "gun": "2026-09-28", "basim": iso(simdi), "toplam": 1, "kaynak": dict({k: 0 for k in GUN_KAYNAK}, defter=1),
+             "olcum": {"defter_satiri": 1, "defter_bozuk": 0}, "gizlilik": {"sebep": {}}, "kaynak_durum": {k: "okundu" for k in GUN_KAYNAK},
+             "satirlar": [satir]}
+    assert gun_kapisi(paket)
+    ok += 1
+    for alan, deger in (("r", "şef 06ca9f03"), ("h", "LOCAL · iş"), ("o", "fiş 20260928-2234"), ("h", "kullanıcı 06:5x"), ("o", "K59 robotu"),
+                        ("h", "PR #114"), ("pr", 114)):
+        kotu = copy.deepcopy(paket); kotu["satirlar"][0][alan] = deger
+        try:
+            gun_kapisi(kotu); raise AssertionError("kapı kaçırdı: %s" % deger)
+        except HareketDurdu:
+            ok += 1
+    print("sina-gun-ic-iz: %d/%d geçti (kırmızı %d · yeşil 5 · aktör · kapı yeşil · kapı kırmızı 7)" % (ok, ok, len(kirmizi)))
+    return ok
 
 
 def sina_gun():
@@ -3955,7 +4063,11 @@ def sina_gun():
 
 def main(argv):
     if "--sina-gun" in argv:
-        return sina_gun()
+        return sina_gun() + sina_gun_ic_iz()
+    if "--gun-ic-iz" in argv:                      # yayındaki gün paketlerini iç iz süzgecinden yeniden geçirir (kaynak okunmaz)
+        for ad, n in gun_ic_iz_yeniden(pathlib.Path(argv[argv.index("--gun-ic-iz") + 1])):
+            print("gün paketi %s · değişen alan %d" % (ad, n))
+        return
     if "--gun-yayin" in argv:                      # gün defteri (her hareket): ajan ve sınıf taraması YOK, yalnız gün kaynakları
         dizin = pathlib.Path(argv[argv.index("--gun-yayin") + 1])
         paketler, durum = gun_paketleri(n8n="--akis-yok" not in argv)
