@@ -130,6 +130,10 @@
       // FARK 2 + 4 · çekmece başı: işaret + marka adı (serif, "Claude" yerine "Recla" · 06:47) · sağda arama yuvarlağı (X yok):
       // arama = prototip şeridinin Gezin haritası ("Sayfa ara" alanı; her sayfaya 2 tık, S6)
       var m = h.querySelector(".marka, .rc-legal__brand b");
+      // C2 ek (şef fc9292 2 Eki · A ölçtü: logo üçgeni genişlik 0): logo = sayfanın kendi svg'si (UCGEN, fill #C85A3A = Recla Beyni --vurgu ·
+      //   kullanıcı 24 Eyl 02:15 "o da turuncu ucgen logo olacak" · 28 Eyl 00:04 yatay üçgen · marka/recla-ucgen-1024.svg); adın soluna taşınır
+      var lg = m && h.querySelector(".marka-bag > svg, .rc-legal__brand > svg");
+      if (lg) { lg.classList.add("pb2-logo"); m.insertBefore(lg, m.firstChild); }
       if (m) {
         var cb = d.createElement("div"); cb.className = "pb2-cekmece-bas"; cb.innerHTML = '<b aria-hidden="true"></b>'; cb.firstChild.textContent = m.textContent.trim();
         var ara = d.createElement("button"); ara.type = "button"; ara.className = "pb2-ara"; ara.setAttribute("aria-label", "Sayfa ara"); ara.innerHTML = svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l4.6 4.6"/>', "");
@@ -174,15 +178,14 @@
       var hero = d.querySelector(".hero-v6"), sahne = d.querySelector(".beyin-bolum .beyin-sahne");
       if (!hero || !sahne) return false;
       if (!hero.querySelector(".pb2-isaret")) { var i = d.createElement("span"); i.className = "pb2-isaret"; i.setAttribute("aria-hidden", "true"); hero.insertBefore(i, hero.firstChild); }
-      // ONARIM 1 · S5: ana sayfa bandı öteki sayfalarla tek dil: robot kafası + kümeler + kapı + çıktı (1160 × 200, "robots" bandı), en üstte
-      //   (17:11 "direkt en ustte") · robotlar · sistemler · araçlar ilk ekranda, /robots bölümlerine bağlı (07:17 "robotlar sistemler toolar calisiyor")
-      if (!d.querySelector(".bb-ana")) {
-        var hb = d.querySelector("header.ust-menu"); if (!hb) return false;
-        var s = d.createElement("section"); s.className = "bb bb-ana"; s.setAttribute("data-bb", "robots"); s.setAttribute("aria-label", "Recla Beyni");
-        s.innerHTML = '<canvas class="bb-tuval" role="img" aria-label="Recla Beyni"></canvas><div class="bb-alt"><span class="bb-durum" role="status"><i aria-hidden="true"></i><span>veri okunuyor…</span></span>'
-          + '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots#sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots#araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>'
-          + '<button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';
-        hb.parentNode.insertBefore(s, hb.nextSibling);
+      // C2 · F2 (2 Eki · şef fark listesi; kullanıcı 28 Eyl 17:11 "mevcutu begendim bu mevcutu landing page de kullanalim direkt en ustte",
+      //   "mevcut" = prototip/recla-beyni @eeab1bc /beyin sahnesi, döküm 8e5e63e1:436): en üstte sayfanın kendi Recla Beyni sahnesi (/beyin/beyin.js,
+      //   gerçek kayıt) görünür; ikinci bir bant (bb-ana: "akış durdu · veri alınamadı · ▶ tekrar") kurulmaz. ONARIM 1 · S5'in robotlar · sistemler ·
+      //   araçlar bağlantıları sahnenin üst satırına taşınır (07:17 "robotlar sistemler toolar calisiyor"), çalışan adlar sahnenin altında.
+      var bol = sahne.closest(".beyin-bolum"), bu = bol.querySelector(".beyin-ust");
+      if (bu && !bu.querySelector(".bb-uclu")) {
+        var s = bol;
+        bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots#sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots#araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
         // ONARIM 2 · S5: ilk iki ekranda çalışan sistem ve araçlar GERÇEK ADIYLA (yalnız sayı değil); adlar /robots'tan basım anında okunur
         //   (kur_pb_v2_site.adlar: durumu "açık/kullanıldı" olan ilk 3 sistem · farklı sağlayıcıdan ilk 3 araç), her ad /robots'ta kendi satırına gider
         if (ADLAR && ADLAR.sistem && ADLAR.sistem.length) {

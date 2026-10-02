@@ -15,29 +15,29 @@
   var KUMELER = [
     ["organizasyon","Organizasyon","ORG","Organization","ORG"],["site","Site","SİTE","Site","SITE"],
     ["satis","Satış","SATIŞ","Sales","SALES"],["kurulum","Kurulum","KURULUM","Setup","SETUP"],
-    ["musteri-bulma","Müşteri bulma","BULMA","Customer finding","FIND"],["birlestirme","Birleştirme","BİRLEŞ","Merging","MERGE"],
+    ["musteri-bulma","Aday bulma","BULMA","Prospect finding","FIND"],["birlestirme","Birleştirme","BİRLEŞ","Merging","MERGE"],
     ["yayin","Yayın","YAYIN","Publishing","PUBLISH"],["akis","Akış","AKIŞ","Flow","FLOW"]
   ];
   var KOTU = {hata:1,kaldi:1,sapti:1,eksik:1,yarim:1};
   var SOZ = {
     tr: {insan:"İnsan", insanKapi:"İnsan (kapı)", girdi:"GİRDİ", kapi:"ONAY KAPISI", kapiAlt:"sen onaylamadan gitmez", cikti:"ÇIKTI",
-      odul:"ÖDÜL · MONEY IN · ", durdu:"akış durdu", veriYok:"veri yok · akış durdu", baslik:"RECLA BEYNİ",
+      odul:"ÖDÜL · MONEY IN · ", durdu:"", veriYok:"", baslik:"RECLA BEYNİ",
       noktaSatir:function(a,b,c,d){ return a+" nokta + "+b+" kapı olayı = "+c+" / "+d+" gerçek kayıt · 7 gün"; },
-      canli:"son yazım ", durduSon:"akış durdu · son güncelleme ", durduVeri:"akış durdu · veri alınamadı",
-      dk:" dk önce", sa:" sa önce", gun:" gün önce", tekrar:"tekrar ", tekrarBitti:"tekrar bitti · yeni satır gelince gerçek zamanında yanar",
-      az:"hareket azaltma açık · son 30 satır durağan gösteriliyor", durduDugme:"akış durdu · tekrar oynatma düğmeyle",
-      dugme:"▶ son 30 kaydı tekrar oynat", kapiInsan:"insan", kapiRobot:"denetçi · insan sözü eylem defterinde; bu akışa taşınmıyor", kapiIc:"içeride",
-      satirYok:"satır yok", veriAlinmadi:"████ veri alınamadı: /robots/hareket.json cevap vermedi",
+      canli:"son yazım ", durduSon:"son kayıt ", durduVeri:function(k){ return "kayıt okunamadı (" + k + ")"; },
+      dk:" dk önce", sa:" sa önce", gun:" gün önce", tekrar:"son 30 kayıt ", tekrarBitti:"son 30 kayıt oynadı · yeni kayıt gelince gerçek zamanında yanar",
+      az:"hareket azaltma açık · son 30 satır durağan gösteriliyor", durduDugme:"",
+      dugme:"▶ son 30 kaydı oynat", kapiInsan:"insan", kapiRobot:"denetçi · insan sözü eylem defterinde; bu akışa taşınmıyor", kapiIc:"içeride",
+      satirYok:"satır yok", veriAlinmadi:function(k){ return "kayıt okunamadı (" + k + "): /robots/hareket.json"; },
       odulYok:"████ ödül kaynağı okunamadı.", odulSifir:function(z){ return "Gelir defterinde kanıtlı satır yok (ölçüm "+z+"). Robotun ağzındaki kod MONEY IN'in kaynak izi."; },
       sonuc:{basarili:"başarılı",gecti:"geçti",kaydedildi:"kaydedildi",bekliyor:"bekliyor",hata:"hata",kaldi:"kaldı",sapti:"saptı",eksik:"eksik",yarim:"yarım"}},
     en: {insan:"Human", insanKapi:"Human (gate)", girdi:"INPUT", kapi:"APPROVAL GATE", kapiAlt:"nothing leaves without your yes", cikti:"OUTPUT",
-      odul:"REWARD · MONEY IN · ", durdu:"feed stopped", veriYok:"no data · feed stopped", baslik:"RECLA BRAIN",
+      odul:"REWARD · MONEY IN · ", durdu:"", veriYok:"", baslik:"RECLA BRAIN",
       noktaSatir:function(a,b,c,d){ return a+" dots + "+b+" gate events = "+c+" / "+d+" real records · 7 days"; },
-      canli:"last write ", durduSon:"feed stopped · last update ", durduVeri:"feed stopped · no data",
-      dk:" min ago", sa:" h ago", gun:" days ago", tekrar:"replay ", tekrarBitti:"replay done · a new row lights up in real time",
-      az:"reduced motion on · last 30 rows shown still", durduDugme:"feed stopped · replay with the button",
-      dugme:"▶ replay the last 30 records", kapiInsan:"human", kapiRobot:"auditor · human word is in the action ledger; not carried into this feed", kapiIc:"inside",
-      satirYok:"no rows", veriAlinmadi:"████ no data: /robots/hareket.json did not answer",
+      canli:"last write ", durduSon:"last record ", durduVeri:function(k){ return "log could not be read (" + k + ")"; },
+      dk:" min ago", sa:" h ago", gun:" days ago", tekrar:"last 30 records ", tekrarBitti:"last 30 records played · a new record lights up in real time",
+      az:"reduced motion on · last 30 rows shown still", durduDugme:"",
+      dugme:"▶ play the last 30 records", kapiInsan:"human", kapiRobot:"auditor · human word is in the action ledger; not carried into this feed", kapiIc:"inside",
+      satirYok:"no rows", veriAlinmadi:function(k){ return "log could not be read (" + k + "): /robots/hareket.json"; },
       odulYok:"████ reward source unreadable.", odulSifir:function(z){ return "No evidenced row in the income ledger (measured "+z+"). The code in the robot's mouth is MONEY IN's source trace."; },
       sonuc:{basarili:"success",gecti:"passed",kaydedildi:"recorded",bekliyor:"waiting",hata:"error",kaldi:"failed",sapti:"drifted",eksik:"incomplete",yarim:"partial"}}
   };
@@ -49,7 +49,7 @@
   var $ = function(b){ return document.querySelector('[data-b="' + b + '"]'); };
   function yaz(b, t){ var e = $(b); if (e) e.textContent = t; }
   var c = tuval.getContext("2d");
-  var veri = null, odul = null, sonGorulen = null, simdiSatir = null, simdiOnEk = "";
+  var hataKod = "", veri = null, odul = null, sonGorulen = null, simdiSatir = null, simdiOnEk = "";
   var noktalar = {}, parlak = {}, kapiIsik = 0, kapiRenk = "iyi", ciktiIsik = 0, parcaciklar = [];
   var duzen = null, kuyruk = [], tekrarda = false, sayac = 0, toplamTekrar = 0, altYazi = "";
 
@@ -223,10 +223,7 @@
       c.font = "500 12px " + mono; c.fillStyle = ink(.6);
       c.fillText(t.noktaSatir(sayi(cizilen), sayi(kapiOlay), sayi(cizilen + kapiOlay), sayi(veri.sayac.g7)), 16, 34);
     }
-    if (!veri || durdu()){
-      c.textAlign = "center"; c.textBaseline = "top"; c.font = "600 14px " + mono; c.fillStyle = ink(.9);
-      c.fillText(veri ? t.durdu : t.veriYok, L.W/2, L.yatay ? (L.W < 900 ? 56 : 16) : L.girdi.y + 34);
-    }
+    // C2 · F2 (2 Eki): tuvalde "akış durdu / veri yok" yazısı yok; durum satırı tek satırda nedeni söyler (son kayıt saati ya da okunamama kodu)
     parcaciklar.forEach(function(p){ c.fillStyle = p.renk; c.fillRect(p.x-3, p.y-3, 6, 6); });
   }
 
@@ -234,7 +231,7 @@
     if (simdiSatir){
       var s = simdiSatir, t = T();
       yaz("simdi", simdiOnEk + zamanYaz(s.zaman) + " · " + ad(s.robot) + " · " + ((dil()==="en" ? s.en : s.tr) || s.etiket) + " · " + (t.sonuc[s.sonuc] || s.sonuc));
-    } else if (altYazi){ yaz("simdi", T()[altYazi]); }
+    } else { yaz("simdi", altYazi ? T()[altYazi] : ""); }
   }
   // Bir satırı oynat: girdi → küme → (dışa dönükse) kapı → çıktı.
   function satirOynat(s){
@@ -317,11 +314,13 @@
     var dg = $("oynat"); if (dg) dg.textContent = t.dugme;
     if (!veri){
       if (d) d.setAttribute("data-durdu", "1");
-      yaz("durum-yazi", t.durduVeri);
+      yaz("durum-yazi", t.durduVeri(hataKod));
       ["n-gelen","n-beyin","n-kapi","n-cikti","n-deneme","n-gercek"].forEach(function(b){ yaz(b, "████"); });
-      var tb0 = $("kayit"); if (tb0){ tb0.textContent = ""; var r0 = tb0.insertRow(), h0 = r0.insertCell(); h0.colSpan = 5; h0.textContent = t.veriAlinmadi; }
+      var tb0 = $("kayit"); if (tb0){ tb0.textContent = ""; var r0 = tb0.insertRow(), h0 = r0.insertCell(); h0.colSpan = 5; h0.textContent = t.veriAlinmadi(hataKod); }
+      if (dg) dg.hidden = true;
       dugmeAc(false); return;
     }
+    if (dg) dg.hidden = false;
     if (d){ if (durdu()) d.setAttribute("data-durdu", "1"); else d.removeAttribute("data-durdu"); }
     yaz("durum-yazi", (durdu() ? t.durduSon : t.canli) + once(sonKayit() || veri.son_yazim));
     var sy = veri.sayac || {}, bg = (veri.sinif && veri.sinif.bugun) || {}, robot = sy.robot || {}, sn = sy.sonuc || {};
@@ -374,7 +373,7 @@
         sonGorulen = enYeni || eski;
         yazilariDoldur(); ciz();
       })
-      .catch(function(){ if (ilk){ veri = null; yazilariDoldur(); ciz(); } });
+      .catch(function(e){ if (ilk){ veri = null; hataKod = e && /^\d+$/.test(e.message) ? e.message : e instanceof SyntaxError ? (dil()==="en" ? "invalid data" : "geçersiz veri") : (dil()==="en" ? "network error" : "ağ hatası"); yazilariDoldur(); ciz(); } });
   }
 
   var dg = $("oynat"); if (dg) dg.addEventListener("click", tekrarOynat);
