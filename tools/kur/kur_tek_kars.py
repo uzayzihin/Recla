@@ -55,14 +55,20 @@ def gorsel(anahtar, w, g, eski_ad=None):
     return (x['dosya'], None) if (K / x['dosya'].lstrip('/')).exists() else (None, 'görsel dosyası diskte yok')
 
 
-def sekil(dosya, sebep, baslik, alt_yazi, w):
+OLCUM_NOTU = 'Eski/mevcut sayfanın kendi metni; yeni sürümde bu sözler yok.'   # onarım 1 · şef kararı (2): ölçülmüş kayıt kırpılmaz
+APP_EKRAN_NOTU = ('Ekranlar farklı: eski = karşılama · mevcut = giriş · yeni = ana ekran. Canlı /app girişsiz yalnız giriş ekranını açar; '
+                  'aynı ekranı çekmek oturum ister, sahte oturumla çekilmedi.')   # onarım 1 · şef kararı (3)
+
+
+def sekil(dosya, sebep, baslik, alt_yazi, w, not_=None):
     if not dosya:
         assert sebep, 'sebepsiz boş hücre: ' + baslik
         return f'<figure class="bos"><div class="yok">████</div><figcaption><b>{e(baslik)}</b><span>{e(sebep)}</span></figcaption></figure>'
     from PIL import Image
     en, boy = Image.open(K / dosya.lstrip('/')).size   # gerçek boyut: yer ayrılır, kayma olmaz
     return (f'<figure><a href="{e(dosya)}" title="Tek başına aç"><img src="{e(dosya)}" alt="{e(baslik)}" width="{en}" height="{boy}" loading="lazy" decoding="async"></a>'
-            f'<figcaption><b>{e(baslik)}</b><span>{e(alt_yazi)}</span></figcaption></figure>')
+            f'<figcaption><b>{e(baslik)}</b><span>{e(alt_yazi)}</span>'
+            + (f'<small class="olcum-notu">{e(not_)}</small>' if not_ else '') + '</figcaption></figure>')
 
 
 def ornek(hexler, eski=False):
@@ -88,6 +94,7 @@ def sayfa():
     # ── 1-2 · recla.app ana sayfa ve /app: üç zaman yan yana, iki genişlik ──
     for yz, ad, yol in YUZEY:
         bolum = [f'<section id="{yz}" aria-labelledby="{yz}-b"><h2 id="{yz}-b">{e(ad)}</h2>']
+        if yz == 'app': bolum.append(f'<p class="not ekran-notu">{e(APP_EKRAN_NOTU)}</p>')
         for w, wad in ((375, 'Telefon · 375 px'), (1280, 'Masaüstü · 1280 px')):
             bolum.append(f'<h3>{wad}</h3><div class="yan yan-{w}">')
             for s, sad in SURUM:
@@ -95,7 +102,7 @@ def sayfa():
                     d, sb = gorsel(None, w, g, eski_ad=v['eski'][yz]); alt = f'{ESKI_TARIH[yz]} hâli'
                 else:
                     d, sb = gorsel(f'd-{yz}-{s}', w, g); alt = ('canlı recla.app' if s == 'mevcut' else 'tek prototip') + f' · çekim {gun}'
-                bolum.append(sekil(d, sb, sad, alt, w))
+                bolum.append(sekil(d, sb, sad, alt, w, OLCUM_NOTU if s in ('eski', 'mevcut') else None))
             bolum.append('</div>')
         bolum.append('</section>')
         parca.append(''.join(bolum))
@@ -183,6 +190,8 @@ figure a{display:block}
 figure img{display:block;width:100%;height:auto;background:var(--cip)}
 figcaption{display:flex;flex-direction:column;gap:2px;padding:10px 12px;font-size:14px}
 figcaption span{color:var(--soluk)}
+.olcum-notu{color:var(--soluk);font-size:13px;margin-top:4px}
+section,h3[id]{scroll-margin-top:76px}
 .yok{display:grid;place-items:center;aspect-ratio:375/812;font-size:28px;color:var(--soluk);background:var(--cip)}
 .tablo{overflow-x:auto}
 table{border-collapse:collapse;min-width:520px;width:100%;font-size:15px}
@@ -228,6 +237,9 @@ def sina(h):
     sonuc.append(('her görsel diskte', not eksik, ' '.join(eksik[:3])))
     sonuc.append(('#fiyat bloğu', 'id="fiyat"' in h, ''))
     sonuc.append(('zincir 3 blok', all(f'id="zincir-{k}"' in h for k, _, _ in ZINCIR), ''))
+    notlu = [f for f in re.findall(r'<figure>.*?</figure>', h, re.S) if re.search(r'<b>(En eski|Mevcut · canlı)</b>', f)]
+    sonuc.append(('eski/mevcut her görselin altında ölçüm notu', len(notlu) == 8 and all(OLCUM_NOTU in f for f in notlu), str(len(notlu))))
+    sonuc.append(('/app ekran notu', APP_EKRAN_NOTU in h, ''))
     sonuc.append(('tek h1', len(re.findall(r'<h1[\s>]', h)) == 1, ''))
     sonuc.append(('uzun tire 0', '—' not in h, ''))
     sonuc.append(('boş hücre sebepli', all('<span>' in x for x in re.findall(r'<figure class="bos">.*?</figure>', h, re.S)), ''))

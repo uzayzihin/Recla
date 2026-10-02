@@ -42,6 +42,9 @@ test('kural 9: iki yüzey × iki genişlik × üç zaman = 12 hücre, her biri g
     for (const s of ['En eski', 'Mevcut · canlı', 'Yeni tasarım']) assert.equal(b.split(`<b>${s}</b>`).length - 1, 2, id + ' ' + s);
   }
   assert.match(SAYFA, /id="renkler"[\s\S]*Yeni tasarımın paleti \(PPB\)[\s\S]*Eski prototip rengi/);
+  // onarım 1: 8 eski/mevcut görselin altında ölçüm notu · /app başlığında ekran farkı notu
+  assert.equal(SAYFA.split('Eski/mevcut sayfanın kendi metni; yeni sürümde bu sözler yok.').length - 1, 8);
+  assert.match(SAYFA, /<h2 id="app-b">recla\.app\/app<\/h2><p class="not ekran-notu">Ekranlar farklı: eski = karşılama · mevcut = giriş · yeni = ana ekran/);
 });
 
 test('B11 + B17: #fiyat iki yol ve üç zincir bloğu (PPB ↔ kendi rengi) korunur', () => {
@@ -112,6 +115,9 @@ test('kırmızı: üretici kapıları bozulmuş kopyada KALDI verir (betik · pa
     ['gizlilik · iç yol', SAYFA.replace('</main>', '<p>Bilinc/orkestra</p></main>')],
     ['gizlilik · commit', SAYFA.replace('</main>', '<p>uç b9356672</p></main>')],
     ['eski kırmızı yalnız eski örnekte', SAYFA.replace('--vurgu:#C85A3A', '--vurgu:#FF0033')],
+    // onarım 1 (şef kararı 2-3): ölçülmüş eski/mevcut görselin notu ve /app ekran farkı notu düşerse KALDI
+    ['eski/mevcut her görselin altında ölçüm notu', SAYFA.replace('<small class="olcum-notu">Eski/mevcut sayfanın kendi metni; yeni sürümde bu sözler yok.</small>', '')],
+    ['/app ekran notu', SAYFA.replace('Ekranlar farklı: eski = karşılama', 'Ekranlar: eski = karşılama')],
   ];
   for (const [kapi, h] of bozuk) {
     writeFileSync(join(kok, 'karsilastirma/index.html'), h);
