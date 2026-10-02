@@ -12,6 +12,9 @@ import fnmatch, hashlib, os, pathlib, re, subprocess, sys, tempfile
 K = pathlib.Path(__file__).resolve().parents[2]
 Y = '\x00'                                       # kırpılan yorumun yer işareti (toparla siler)
 ISARET = re.compile(r'<!--/?[a-z0-9-]+-->')
+# üreticilerin blok çapası olan yorumlar kalır: /*BILGI*/ · /*BILGI-SON*/ (kur_asistan) · /*@@TESTLER*/ … /*TESTLER@@*/ (kur_insider) ·
+#   "/* ── PALET PROTOTİPİ …" (kur_ppb.PALET_BAS; B42 ile iç not taşımaz)
+CAPA = re.compile(r'/\*[A-Z0-9@_-]+\*/|/\* ── PALET PROTOTİPİ[^*]*\*/')
 ANAHTAR = {'return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'new', 'else', 'do', 'yield', 'await', 'instanceof'}
 ONCE_REGEX = set('(,=:[!&|?{};+-*%<>~^')
 
@@ -28,6 +31,7 @@ def js_suz(s):
             say += 1; out.append(Y); i = j; continue
         if c == '/' and s.startswith('/*', i):
             j = s.find('*/', i + 2); j = n if j < 0 else j + 2
+            if CAPA.fullmatch(s[i:j]): out.append(s[i:j]); i = j; continue
             say += 1; out.append(Y + '\n' + Y if '\n' in s[i:j] else Y + ' '); i = j; continue
         if c in '\'"':
             j = i + 1
@@ -78,6 +82,7 @@ def css_suz(s):
         c = s[i]
         if c == '/' and s.startswith('/*', i):
             j = s.find('*/', i + 2); j = n if j < 0 else j + 2
+            if CAPA.fullmatch(s[i:j]): out.append(s[i:j]); i = j; continue
             say += 1; out.append(Y + '\n' + Y if '\n' in s[i:j] else Y); i = j; continue
         if c in '\'"':
             j = i + 1
