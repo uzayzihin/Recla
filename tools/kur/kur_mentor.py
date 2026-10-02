@@ -41,7 +41,8 @@ YASAK = [
 #   kullanıcı saat damgası 0. Kapı basılan dosyanın TAMAMINA (ortak baş bloğu dahil) uygulanır; üretici gömülü betikteki yorumları süzer.
 GIZLI = re.compile(r"Bilinc/|Robotlar/|/Users/|eylem-defteri|plan-anlik|fisler/|Mac'te|LOCAL ·|WORKTREE ·|DENETİM ·|ÜRETİM ·|ONARIM ·|TEK A[ ·]"
                    r"|[Kk]ullanıcı[^.\n<]{0,30}\d{1,2}:\d[0-9x]|\d{1,2}:\dx(?![A-Za-z])|fiş \d{8}|\.md:\d"
-                   r"|(?<![0-9A-Za-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,12}(?![0-9A-Za-z])")
+                   r"|(?<![0-9A-Za-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,12}(?![0-9A-Za-z])"
+                   r"|ONARIM \d|[Oo]narım \d|\d{1,2} (?:Eyl|Eki) \d\d:\d\d|Mac’te|[Ee]ylem defteri|Bilinc\\")
 
 
 def gizli_kapi(ad, t):
@@ -60,7 +61,21 @@ def dur(m):
 def proto_blok():
     s = (K / "vaka/bekirzade-kurtarma/index.html").read_text(encoding="utf-8")
     i, j = s.index("<!--rc-proto-->"), s.index("<!--/rc-proto-->") + len("<!--/rc-proto-->")
-    return s[i:j]
+    return blok_yorum_sil(s[i:j])
+
+
+def blok_yorum_sil(b):
+    """Ortak baş bloğunun satır içi betiklerindeki // iç yorumları (onarım, şef, tarih-saat izleri) yayına çıkmaz. Yalnız boşluktan sonra
+    gelen // silinir (adresteki https:// dokunulmaz); /* */ da süzülür. Sonuç sayfada konsol hatası 0 ile ölçülür (mentor_olc.mjs)."""
+    def sus(m):
+        ac, ic, kap = m.group(1), m.group(2), m.group(3)
+        if "src=" in ac:
+            return m.group(0)
+        ic = re.sub(r"[ \t]+//[^\n]*", "", ic)
+        ic = re.sub(r"(?m)^//[^\n]*\n?", "", ic)
+        return ac + yorum_sil(ic) + kap
+    b = re.sub(r"(<script[^>]*>)(.*?)(</script>)", sus, b, flags=re.S)
+    return re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + yorum_sil(m.group(2)) + m.group(3), b, flags=re.S)
 
 
 def kurum_jsonld():
@@ -317,7 +332,9 @@ def mentor_sayfa(v, dur_tab, basim):
              % (len(v["adimlar"]), len(v["bolumler"]), v["kutu"], ", ".join(onayli)))
     g.append('<section class="bolum" aria-labelledby="ilkBaslik"><h2 id="ilkBaslik">İlk adım</h2><div class="ilk"><b>Kendin başlamak istersen</b>'
              '<p>1. adımla başla: işini kimin için yaptığını tek cümleyle yaz.</p>'
-             '<a class="ikincil" href="#adim-1">1. adımı aç</a></div></section>')
+             '<a class="ikincil" href="#adim-1">1. adımı aç</a></div>'
+             '<div class="ilk"><b>Birlikte başlamak istersen</b><p>Teşhis görüşmesi iste; görüşmede işinin bu yolun hangi adımında durduğunu ve sıradakini yazılı alırsın.</p>'
+             '<a class="ikincil" href="#cagriBaslik">Görüşmeye git</a></div></section>')
     g.append('<section class="bolum" aria-labelledby="sisBaslik" id="sistemler"><h2 id="sisBaslik">Bu yolu yürüten sistemler</h2>'
              '<p>Durumlar <a href="/robots">robotlar sayfasından</a> okunur; bu sayfa basılırken (%s) okundu. Robotlar sayfasında satırı olmayan sistem «henüz tanımlanmadı» görünür.</p>'
              '<ul class="sistemler">%s</ul></section>'
@@ -334,15 +351,15 @@ def mentor_sayfa(v, dur_tab, basim):
             g.append(
                 '<details class="adim" id="adim-%d"%s><summary><span class="no">%d</span><span><b>%s</b><span class="cikti">Çıktı: %s</span></span>'
                 '<svg class="ok" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>'
-                '<div class="adim-ic"><dl class="bag"><div><dt>Sistem</dt><dd>%s</dd></div><div><dt>Robot</dt><dd>Recla</dd></div>'
+                '<div class="adim-ic"><dl class="bag"><div><dt>Motor</dt><dd>%s · %s</dd></div><div><dt>Sistem</dt><dd>%s</dd></div><div><dt>Robot</dt><dd>Recla</dd></div>'
                 '<div><dt>Araç</dt><dd>%s</dd></div><div><dt>Onay</dt><dd>%s</dd></div></dl><div class="kutular">%s</div>'
-                '<div class="izler"><span>Kaynak İzi</span>%s</div></div></details>'
-                % (a["no"], " open" if a["no"] == 1 else "", a["no"], E(a["ad"]), E(a["cikti"]),
+                '<div class="izler"><span>Kaynak İzi</span>%s</div><p><a class="ikincil" href="/app#/adim/%d">Bu adımı uygulamada aç</a></p></div></details>'
+                % (a["no"], " open" if a["no"] == 1 else "", a["no"], E(a["ad"]), E(a["cikti"]), E(ALAN), E(a["motor"]),
                    " ".join(E(s) + " " + dz(s) for s in a["sistem"]),
                    E(" · ".join(a["arac"])) if a["arac"] else "araç yok, iş Recla'nın kendi yazısı",
                    "<b>dışarı gitmeden önce sen onaylarsın</b>" if a["onay"] else "gerekmez, iş içeride kalır",
                    "".join('<div class="kutu%s"><h4>%s</h4><p>%s</p></div>' % (" hata" if k == "hata" else "", ad, E(a[k])) for k, ad in KUTU),
-                   " ".join('<span class="iz-ad">%s ·</span> <code class="k">%s</code>' % (E(ALAN), E(i)) for i in a["iz"]["kimlik"])))
+                   " ".join('<span class="iz-ad">%s ·</span> <code class="k">%s</code>' % (E(ALAN), E(i)) for i in a["iz"]["kimlik"]), a["no"]))
         g.append("</div>")
     g.append("</section>")
     z = v["zincir"]
@@ -359,6 +376,7 @@ def mentor_sayfa(v, dur_tab, basim):
     g.append('<section class="bolum" aria-labelledby="sozBaslik"><h2 id="sozBaslik">Bu sayfadaki adlar</h2><dl class="sozluk">'
              '<div><dt>Uygulamada</dt><dd>recla.app/app\'te select system\'den Strategic Marketing seçilince bu 12 adım tuş olur. Tuşa basınca iş Aktif İşler\'e, '
              'onay isteyen iş Onay\'a düşer. Bu bölüm yapım aşamasında. <a class="ikincil" href="/app">Uygulamayı aç</a></dd></div>'
+             '<div><dt>Motor · §</dt><dd>Strategic Marketing motorunun bölüm numarası; adım uygulamada bu bölümün altında durur.</dd></div>'
              '<div><dt>Onay</dt><dd>Dışarı gidecek her iş önce senin önüne gelir; sen onaylamadan gitmez.</dd></div>'
              '<div><dt>Kaynak İzi</dt><dd>Adımın altındaki kısa kod, adımın dayandığı kayıtlı kaynağın kimliği. %s</dd></div>'
              '<div><dt>Recla Beyni</dt><dd>Sayfanın üstündeki şerit: Recla\'nın robotlarını ve sistemlerini durumuyla gösterir.</dd></div></dl></section>' % E(IZ_NASIL_TR))
@@ -399,7 +417,8 @@ def portal_sayfa(m, p):
                 "".join('<span class="isaret %s"><i></i>%s %d</span>' % (d, E(p["durumlar"][d]), p["sayim"][d]) for d in sira),
                 "".join('<i class="c-%s" style="width:%.4g%%"></i>' % (d, 100 * p["sayim"][d] / top) for d in sira), cagri()))
     g.append('<section class="bolum" aria-labelledby="sBaslik"><div class="sirada"><div class="ust-sat">Sırada</div><h2 id="sBaslik">%d. %s</h2><p>%s</p>'
-             '<div class="kanitlar">%s</div></div></section>' % (s["no"], E(ad(s["no"])), E(s["neden"]), kanit([s["kanit"]])))
+             '<div class="kanitlar">%s</div><p><a class="ikincil" href="/app#/adim/%d">Adımı uygulamada aç</a></p></div></section>'
+             % (s["no"], E(ad(s["no"])), E(s["neden"]), kanit([s["kanit"]]), s["no"]))
     g.append('<section class="bolum" aria-labelledby="lBaslik"><h2 id="lBaslik">On iki adım</h2>'
              '<p>Kaynak: CryptoHighway için yazılan pazarlama karar dosyası ve prototip sayfası; ikisinden en yeni değişiklik %s. '
              'Karar dosyası Recla\'nın iç kaydı; adı yazar, bu sayfadan açılmaz.</p><ol class="adim-liste">%s</ol></section>'
@@ -482,7 +501,11 @@ def main():
         gizli = [("iç yol", "<p>kaynak Bilinc/orkestra/plan-anlik/x.md:12</p>"), ("Users", '<a title="/Users/thereader/Documents">x</a>'),
                  ("Mac", "<p>(Mac'te) açılır</p>"), ("fiş başlığı", "<p>LOCAL · Mentor</p>"), ("kullanıcı saati", "<p>kullanıcı 06:5x dedi</p>"),
                  ("commit", "<p>sürüm 7e51674d</p>"), ("satır iğnesi", "<p>CRYPTOHIGHWAY-SM-KARARLARI.md:115</p>"),
-                 ("süzülmemiş betik yorumu", "<script>" + ham_yorum + "</script>")]
+                 ("süzülmemiş betik yorumu", "<script>" + ham_yorum + "</script>"),
+                 ("ONARIM n", "<script>var a=1;  // ONARIM 2 · S15: x</script>"), ("onarım n", "<p>C2 onarım 1 · Y4</p>"),
+                 ("tarih-saat", "<p>(28 Eyl 04:55)</p>"), ("kıvrık Mac", "<p>(Mac’te)</p>"), ("eylem defteri", "<p>eylem defteri satırı</p>"),
+                 ("Bilinc ters bölü", "<p>Bilinc\\orkestra</p>"),
+                 ("süzülmemiş baş bloğu", (K / "vaka/bekirzade-kurtarma/index.html").read_text(encoding="utf-8"))]
         yakalanan = 0
         for ad, gv, st in kirmizi:
             s = kapilar("kırmızı-" + ad, gv, st, izin)
