@@ -108,6 +108,10 @@ def ortak(t, marka=False):
     t = t.replace('href="index.html#', f'href="{YOL}#')
     t = t.replace('href="index.html"', f'href="{YOL}"')
     t = t.replace('href="hikaye.html"', f'href="{YOL}/hikaye"')
+    # "Web Reader" = kullanıcının 2022 kendi adı (HIKAYE-KAYNAK, söz 37/37 birebir), robotun eski adı değil:
+    #   isim_gocu.py KORU_IM "birebir" imi alıntının öğesine yazılır (test/isim-gocu.test.mjs kullanıcı sözü alıntısını saymaz)
+    t = degistir(t, '<li><span class="yil">2022</span>«…I was Web Reader', '<li data-alinti="birebir"><span class="yil">2022</span>«…I was Web Reader', t.count('<li><span class="yil">2022</span>«…I was Web Reader'))
+    t = degistir(t, '<blockquote><p>«…I was Web Reader', '<blockquote data-alinti="birebir"><p>«…I was Web Reader', t.count('<blockquote><p>«…I was Web Reader'))
     if 'index.html' in t.split('</head>', 1)[1] or 'hikaye.html' in t.split('</head>', 1)[1]:
         sys.exit('eski göreli bağ kaldı')
     return t
@@ -115,6 +119,14 @@ def ortak(t, marka=False):
 
 def ana(marka=False):
     t = ortak(oku('index.html'), marka)
+    # S8 · kural 5-7 (⛔ BAĞLAM): sayfada onay/seçim sorusu yok; varsayılan kullanıcının kendi sözü.
+    #   K5 kimlik cümlesi = kullanıcı sözü birebir (HIKAYE-KAYNAK.md:424 · S31 · 27 Eyl 02:55:38) → alıntı olarak basılır.
+    t = degistir(t, '<span class="bos">████ kimlik cümlesi: «…I am The Reader of True Mind Education.…» ilk ekranda basılsın mı? (K5)</span>',
+                 '<blockquote><p>«…I am The Reader of True Mind Education.…»</p><cite>Yusuf İslam Aydın · 27 Eylül 2026</cite></blockquote>', 1)
+    t = degistir(t, '<span class="bos">████ bülten karşılığı ücretsiz mini ders olsun mu? (K4)</span>',
+                 '<span class="bos">████ bülten karşılığı: tanımlı değil (K4)</span>', 1)
+    t = degistir(t, '<span class="bos">████ misyon metni: metin onayı bekliyor (K5)</span>',
+                 '<span class="bos">████ misyon metni: yazılı söz yok</span>', 1)
     # tek birincil çağrı: CryptoHighway düğmeleri ikincil (çerçeve); alt bilgide aynı birincil çağrı tekrar (K751)
     t = degistir(t, '<a class="dugme" href="https://cryptohighway.app">CryptoHighway\'e geç</a>',
                  '<a class="dugme cerceve" href="https://cryptohighway.app">CryptoHighway\'e geç</a>', 2)
@@ -125,7 +137,10 @@ def ana(marka=False):
 
 
 def hikaye(marka=False):
-    return ortak(oku('hikaye.html'), marka)
+    t = ortak(oku('hikaye.html'), marka)
+    t = degistir(t, '<span class="bos">████ «…I am The Reader of True Mind Education.…» basılsın mı? (K5)</span>',
+                 '<blockquote><p>«…I am The Reader of True Mind Education.…»</p><cite>27 Eylül 2026</cite></blockquote>', 1)
+    return t
 
 
 def yaz(yol, icerik):
@@ -141,7 +156,7 @@ if __name__ == '__main__':
         print(f'ikinci seçenek yazıldı: {cik}'); sys.exit(0)
     a, h = ana(), hikaye()
     for ad, t in (('ana', a), ('hikaye', h)):
-        for yasak in ('müşteri', '—', '#000000', '#000;', 'rgba(0,0,0'):
+        for yasak in ('müşteri', '—', '#000000', '#000;', 'rgba(0,0,0', 'basılsın mı', 'olsun mu', 'onayı bekliyor', 'FF0033'):
             if yasak in t:
                 sys.exit(f'{ad}: yasak dizgi {yasak!r}')
     yaz(os.path.join(HEDEF, 'index.html'), a)
