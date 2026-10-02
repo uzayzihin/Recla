@@ -73,6 +73,30 @@ C_KURAL = {
 }
 
 
+# F3 (fark listesi 2 Eki · kullanıcı 29 Eyl 04:17 "rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde"):
+# ortak katmanda her renk İKİ kaynaktan birinden ölçülür ve kaynağı burada yazar. iP = Claude iPhone referansı
+# (Bilinc/orkestra/plan-anlik/20260928-PB-CLAUDE-IPHONE/referans/<ekran>.png'de birebir piksel, ≥20 px) · Bey = Recla Beyni beyin/index.html @eeab1bc3.
+# Kaynağı olmayan renk (kırmızı #E0002E/#FF0033/#E5484D, turuncu onay kapısı #D67554, eski terracotta #C85A3A ailesi) basılmaz.
+RENK_KAYNAK = {
+    "#FFFFFF": "iP 13-select-model · 1-ayarlar kart", "#FFF": "iP 13-select-model · 1-ayarlar kart", "#F9F9F8": "iP 4-menu-koyu · 5-menu-acik hap",
+    "#FAFAF9": "iP 2-sohbet-acik yazma kutusu", "#F3F3F0": "iP 5-menu-acik çekmece", "#F0EFEC": "iP 2-sohbet-acik hap · 6-ayarlar-koyu metin",
+    "#EDEDEC": "iP 2-sohbet-acik kod zemini", "#E7E6E1": "iP 9-yazma-kutusu seçili satır", "#E6E6E6": "iP 1-ayarlar ayırıcı",
+    "#C5C5C7": "iP 1-ayarlar anahtar kapalı", "#7AA5E6": "iP 3-sohbet-koyu kod yazısı", "#284E90": "iP 2-sohbet-acik kod yazısı",
+    "#434343": "iP 3-sohbet-koyu hap", "#3A3A39": "iP 4-menu-koyu yuvarlak kenarı", "#323232": "iP 3-sohbet-koyu yazma kutusu",
+    "#303030": "iP 9-yazma-kutusu yuvarlak", "#262626": "iP 3-sohbet-koyu kod zemini", "#262625": "iP 9-yazma-kutusu · 5-menu-acik seçili koyu",
+    "#242423": "iP 5-menu-acik koyu hap", "#20201F": "iP 6-ayarlar-koyu kart", "#151515": "iP 3-sohbet-koyu zemin", "#111111": "iP 4-menu-koyu çekmece",
+    "#97958D": "iP 6-ayarlar-koyu ikincil metin",
+    "#34C759": "Bey --pil / iyi ışık", "#E8B45A": "Bey --bekle (amber kapı)", "#1B1A17": "Bey --sahne / koyu zemin", "#F6F4EF": "Bey --sahne-yazi / kâğıt",
+    "#A9A69C": "Bey --sahne-soluk / gri", "#1F7A3A": "Bey --iyi (açık)", "#6FC48A": "Bey --iyi (koyu)", "#232220": "Bey --kart (koyu)",
+    "#FCFBF8": "Bey --kart (açık)", "#1E1D1A": "Bey --murekkep (açık)", "#5B564F": "Bey --soluk (açık)",
+}
+
+
+def renk_kapi(metin):
+    """Kaynaksız renk kodları (yorum dışı). Boş liste = geçti."""
+    return sorted({h.upper() for h in re.findall(r"#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b(?![0-9A-Fa-f])", metin)} - set(RENK_KAYNAK))
+
+
 def c_kapi(c):
     return [k for k, (rx,) in C_KURAL.items() if not re.search(rx, c)]
 
@@ -95,11 +119,17 @@ if __name__ == '__main__':
     eksik = c_kapi(css())
     if eksik:
         sys.exit('KAPI: ortak katmanda kural yok: %s. BASILMADI' % ', '.join(eksik))
+    kaynaksiz = renk_kapi(css() + js())
+    if kaynaksiz:
+        sys.exit('KAPI (F3): kaynağı olmayan renk: %s. BASILMADI' % ', '.join(kaynaksiz))
     if '--sina' in sys.argv:
         c0 = css()
         kirmizi = [c_kapi(re.sub(rx, '', c0, count=1)) == [k] for k, (rx,) in C_KURAL.items()]
         assert all(kirmizi), 'C kapısı kırmızı örneği kaçırdı'
         print('C kapısı: yeşil 3/3 · kırmızı %d/3 yakalandı' % sum(kirmizi))
+        rk = [renk_kapi(c0 + 'x{color:%s}' % h) == [h] for h in ('#D67554', '#E0002E', '#FF0033', '#E5484D', '#C85A3A')]
+        assert all(rk) and not renk_kapi(c0 + js()), 'F3 renk kapısı'
+        print('F3 renk kapısı: yeşil (kaynaksız 0, %d renk kaynaklı) · kırmızı %d/5 yakalandı' % (len(set(re.findall(r'#[0-9A-Fa-f]{6}\b', c0))), sum(rk)))
     b = blok()
     n = 0
     for p, r, s in sayfalar():

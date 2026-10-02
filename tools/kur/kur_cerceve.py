@@ -117,10 +117,10 @@ def alt(kendi):
 # --- Palet: landing ile birebir, karanlık mod dahil (legal.css'in değişken ADLARI korunur) ---
 PALET = """/* recla-palet-v1 · landing ile birebir, karanlık mod dahil */
 :root {
-  --gold: #C85A3A;
-  --gold-metin: #A03F24;
-  --gold-dark: #A8482C;
-  --gold-soft: #F3DCD3;
+  --gold: #1F7A3A;
+  --gold-metin: #1F7A3A;
+  --gold-dark: #1F7A3A;
+  --gold-soft: #F0EFEC;
   --bg: #F6F4EF;
   --surface: #FCFBF8;
   --ink: #1E1D1A;
@@ -130,12 +130,12 @@ PALET = """/* recla-palet-v1 · landing ile birebir, karanlık mod dahil */
   --green: #1F7A3A;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --gold: #34C759; --gold-metin: #6FC48A; --gold-dark: #1F7A3A; --gold-soft: #262626;
   --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
   --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 } }
 :root[data-theme="dark"] {
-  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --gold: #34C759; --gold-metin: #6FC48A; --gold-dark: #1F7A3A; --gold-soft: #262626;
   --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
   --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 }"""
@@ -1203,7 +1203,8 @@ def yasal_sina():
         HEDEF = T
         try:
             g = legal_css_gomulu(); a1 = alt("/kvkk"); a2 = alt("/ret")
-            yesil = ["rc-legal__foot" not in g and ".alt-bilgi{" in g, 'class="alt-bilgi site-alt"' in a1 and "rc-legal__foot" not in a1,
+            import kur_pb_v2_site as _pv
+            yesil = ["rc-legal__foot" not in g and ".alt-bilgi{" in g and not _pv.renk_kapi(g), 'class="alt-bilgi site-alt"' in a1 and "rc-legal__foot" not in a1,
                      'class="rc-legal__foot"' in a2]
             (T / "y.html").write_text("<head>" + LEGAL_BAG + "</head><body></body>", encoding="utf-8")
             legal_gom("y.html"); ilk = (T / "y.html").read_text(encoding="utf-8"); legal_gom("y.html")

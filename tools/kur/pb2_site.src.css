@@ -1,8 +1,8 @@
 /* PB v2 site tipi (fiş 20260929-0057) · Claude iPhone dili · YALNIZ PROTOTİP
    Z = :root[data-zemin="duz"] (varsayılan). Kareli zeminde eski tip birebir kalır (karşılaştırma).
    A = Z + ana sayfa (data-pb2s="ana"). Renkler referans/1-13'ten damla.py ile ölçüldü.
-   Tek prototip ADIM 2 (29 Eyl): sabit #C85A3A yerleri (başlık üçgeni · gönder yuvarlağı · ok) --pp-* jetonuna bağlı; jeton yalnız palet
-   seçiliyken basılır (kur_palet.site_css), yoksa geri dönüş aynı sabit → ?palet=taban bugünkü PB v2 site ile aynı. */
+   Tek prototip ADIM 2 (29 Eyl): eski sabit terracotta yerleri (başlık üçgeni · gönder yuvarlağı · ok) --pp-* jetonuna bağlı; jeton yoksa geri dönüş
+   mürekkep (F3, 2 Eki: kaynağı olmayan renk 0; her rengin kaynağı kur_pb_v2_site.RENK_KAYNAK). */
 
 /* ── tokenlar ── */
 Z{--pb2-bar:rgba(249,249,247,.86);--pb2-yuvarlak:#FFFFFF;--pb2-yuvarlak-kenar:#E6E6E6;--pb2-golge:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);--pb2-cekmece:#F3F3F0;--pb2-hap:#242423;--pb2-hap-yazi:#FFFFFF;--pb2-kutu-yaz:#FAFAF9;--pb2-hap2:#F0EFEC;--pb2-kod:#284E90;--pb2-kod-zemin:#EDEDEC;--pb2-perde:rgba(0,0,0,.18);--pb2-anahtar-acik:#34C759;--pb2-secili:#E7E6E1;--pb2-cw:min(77vw,380px)}
@@ -17,7 +17,7 @@ Z header.ust-menu > .marka-bag,Z header.ust-menu > .rc-legal__brand{grid-column:
 Z header.ust-menu > .marka-bag > svg,Z header.ust-menu > .rc-legal__brand > svg{display:none}
 Z header.ust-menu > .marka-bag > div,Z header.ust-menu > .rc-legal__brand > span{display:flex;flex-direction:column;align-items:center;min-width:0}
 Z header.ust-menu .marka,Z header.ust-menu .rc-legal__brand b{display:flex;align-items:center;gap:6px;font:600 17px/1.25 var(--yazi)!important;letter-spacing:-.01em!important;color:var(--murekkep)}
-Z header.ust-menu .marka::before,Z header.ust-menu .rc-legal__brand b::before,Z .pb2-cekmece-bas b::before,Z .pb2-isaret{content:"";display:inline-block;width:15px;height:12px;flex:none;background:var(--pp-isaret,#C85A3A);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+Z header.ust-menu .marka::before,Z header.ust-menu .rc-legal__brand b::before,Z .pb2-cekmece-bas b::before,Z .pb2-isaret{content:"";display:inline-block;width:15px;height:12px;flex:none;background:var(--pp-isaret,var(--murekkep));clip-path:polygon(40% 25%,40% 100%,100% 100%)}
 Z header.ust-menu .alt,Z header.ust-menu .rc-legal__brand small{font:400 15px/1.3 var(--yazi)!important;color:var(--soluk)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 Z .menu-dugme.simge,Z .pb2-sag,Z .menu-panel .menu-kapat{width:48px!important;height:48px;min-height:48px;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;background:var(--pb2-yuvarlak)!important;border:1px solid var(--pb2-yuvarlak-kenar)!important;box-shadow:var(--pb2-golge);color:var(--murekkep)!important;cursor:pointer;text-decoration:none}
 Z .menu-dugme.simge svg{width:22px;height:22px}
@@ -28,7 +28,7 @@ Z :is(.menu-dugme.simge,.pb2-sag,.menu-kapat):focus-visible{outline:2px solid va
 /* ── ortak menü: Claude iPhone çekmecesi (soldan · ikonlu satırlar · altta hesap yuvarlağı + dar koyu hap) ──
    Tek prototip ADIM 4: 5 fark kapandı. Referans 28-0647-k1 (açık) · 28-2233-k3 (koyu): çekmece köşesiz ve gölgesiz, sayfa sağda
    yuvarlak kart olarak durur (karartma yok) · başlık serif · sağda arama yuvarlağı (X yok) · ilk satır seçili zeminli (#E7E6E1, damla) ·
-   altta solda hesap yuvarlağı, sağda dar koyu hap. Seçili satır koyu tonu #262625 [TÜRETİLDİ]: koyu referansta seçili satır yok. */
+   altta solda hesap yuvarlağı, sağda dar koyu hap. Seçili satır koyu tonu #262625: referans 9-yazma-kutusu ve 5-menu-acik'ta piksel olarak var (F3 kaynak tablosu). */
 Z .menu-dugme.simge svg.pb2-uc{width:22px;height:22px}
 Z .menu-dugme.simge svg.pb2-uc path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;transform:none!important;opacity:1!important}
 Z .menu-panel{flex-basis:auto}
@@ -243,11 +243,9 @@ Z code.k[role=button]{position:relative;isolation:isolate;display:inline-block;p
 Z code.k[role=button]::before{content:"";position:absolute;z-index:-1;inset:calc(22px - .55em) 0;background:var(--pb2-kod-zemin);border:1px solid var(--cizgi);border-radius:7px;pointer-events:none}
 A .teshis .kutu input{box-sizing:border-box;height:44px!important;padding-block:6.5px!important;background-clip:content-box!important}
 A .teshis .kutu input::before{top:8.5px!important}
-/* S15 (05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin"): /yatirimci koyu zemini canlıdaki değerlerle (#1B1A17), varsayılan PPB'de de */
-/* ONARIM 2: S15 yalnız zemini istiyor (#1B1A17); kart ve metin S3/S16 Claude iPhone koyu setinden (#20201F · #F0EFEC · ikincil #9C9A93).
-   Kural 6: ikinci hâl ?yatirimci=claude (data-yz) → PPB koyu aynen (#151515); anahtar şeritte Aa › /yatirimci zemini. */
-@media (prefers-color-scheme:dark){Z[data-pp="ppb"][data-sayfa="yatirimci"]:not([data-yz="claude"]):not([data-theme="light"]){--zemin:#1B1A17!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#9C9A93!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}}
-Z[data-pp="ppb"][data-sayfa="yatirimci"]:not([data-yz="claude"])[data-theme="dark"]{--zemin:#1B1A17!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#9C9A93!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}
+/* F9 (fark listesi 2 Eki · şef): 28 Eyl 05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin" ESKİ; 28 Eyl 18:42 "tum site recla beyni
+   gibi olsun ama her yer" + 22:32 "sitenin arka plani claude iphone gibi" YENİ → /yatirimci tek dilde (zemin ve renk jetonları öteki sayfalarla
+   aynı), tipi (yerleşim, başlık, düğme) korunur (28 Eyl 04:55 "vibe i ve tipini koru"). Ayrı koyu zemin (#1B1A17) ve ?yatirimci= anahtarı kalktı. */
 /* S12: /timeturk'ün ayrı düğme sınıfı (a.cta) ortak tipte: mürekkep hap */
 /* ONARIM 2 · S12: /timeturk bölüm başlıkları /yatirimci tipindeki h2 ölçüsünde (25 px idi; /robots-/yatirimci-/cevap: 27 px/700) */
 Z[data-sayfa="timeturk"] main h2{font-size:clamp(22px,5vw,27px);line-height:1.25}
@@ -285,7 +283,7 @@ Z.pb2-yasal{--gold-soft:var(--pp-kutu,var(--cip2))!important;--gold:var(--vurgu)
 /* S16 AA: /robots/hareket sınama satırları saydamlıkla solmaz (canlıdan devralınan .62: saat 2,52); ayrım satırın "sınama" etiketiyle */
 Z .hk-sinama{opacity:1!important}
 /* S16 AA: /ret "BAĞLANTI GEÇERSİZ" rozeti palete bağlı (koyu temada 2,44 idi) · kırmızı yalnız sol çizgide */
-Z .rozet--stop{background:var(--cip)!important;color:var(--murekkep)!important;box-shadow:inset 3px 0 0 var(--kotu,#E5484D)}
+Z .rozet--stop{background:var(--cip)!important;color:var(--murekkep)!important;box-shadow:inset 3px 0 0 var(--bekle,#E8B45A)}
 Z .rozet--ok{background:var(--cip)!important;color:var(--murekkep)!important;box-shadow:inset 3px 0 0 var(--iyi,#1F7A3A)}
 /* S5: ilk ekranlarda çalışan sistem ve araçların adları (bandın altında) */
 .pb2-adlar{margin:-8px 0 20px;font:400 15px/1.35 var(--yazi,system-ui);color:var(--soluk)}
@@ -311,3 +309,5 @@ Z :is(p,li,dd,dt,td,blockquote,div.not,div.ad,p.duz,p.sayac,div.cevap,span.hk-is
 Z h2:not([class]):not(:is(#rc-serit,#rc-harita,#rc-gorunum,[data-proto]) *){font-family:var(--yazi)!important;font-weight:700!important;font-size:clamp(22px,5vw,27px)!important;line-height:1.25!important;letter-spacing:-.02em!important;text-transform:none!important}
 /* S3-2: kod ve kayıt yazısı genel "monospace" değil, Claude kod yığını (ui-monospace · SF Mono · SFMono-Regular · Menlo …) */
 Z :is(code,pre,kbd,samp,tt){font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace!important}
+/* F3: logo işareti her sayfada mürekkep (/robots ile aynı); /ret'in kendi stilindeki eski terracotta (--gold) görünmez */
+Z .rc-mark{color:var(--murekkep)!important}

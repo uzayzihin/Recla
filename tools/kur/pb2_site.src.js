@@ -15,8 +15,7 @@
     try { var q2 = new URLSearchParams(location.search), pv = q2.get("ppv"); if (pv === "beyin" || pv === "tur") localStorage.setItem("rc-ppv", pv); else pv = localStorage.getItem("rc-ppv"); if (pv === "beyin") k.setAttribute("data-ppv", "beyin"); } catch (e) {}
     // S15-1 (1 Eki) · kural 6-7: ana sayfa alt kısmı varsayılan R1 birebir; ikinci hâl ?alt=ek (R4 ek bağlantılı) · seçim rc-alt'ta saklanır
     if (ana) { try { var q1 = new URLSearchParams(location.search), al = q1.get("alt"); if (al === "ek" || al === "r1") localStorage.setItem("rc-alt", al); else al = localStorage.getItem("rc-alt"); if (al === "ek") k.setAttribute("data-alt", "ek"); } catch (e) {} }
-    // ONARIM 2 · S15 ↔ S3/S16 (kural 6): /yatirimci koyu zemini varsayılan canlıdaki siyah (#1B1A17); ikinci hâl Claude iPhone koyu (#151515) ?yatirimci=claude
-    if (y === "/yatirimci") { try { var q0 = new URLSearchParams(location.search), yz = q0.get("yatirimci"); if (yz === "claude" || yz === "siyah") localStorage.setItem("rc-yz", yz); else yz = localStorage.getItem("rc-yz"); if (yz === "claude") k.setAttribute("data-yz", "claude"); } catch (e) {} }
+    // F9 (2 Eki): /yatirimci tek dilde; ayrı koyu zemin ve ?yatirimci= anahtarı (rc-yz) kalktı
     // ONARIM 2 · K59a: /randevu'nun eski logo bağlantısı ortak çubukla ikinci logo olmasın (ilk boyamadan önce, kayma 0)
     if (y === "/randevu") k.setAttribute("data-sayfa", "randevu");
     if (y === "/timeturk") k.setAttribute("data-sayfa", "timeturk");
@@ -36,7 +35,7 @@
     var MENU = [["/app", "Giriş", "Sign in", "recla.app/app", "giris"], ["/geo", "GEO robotu", "The GEO robot"], ["/robots/hareket", "Koşu klavyesi", "The run keyboard"],
       ["/robots", "Kadro", "Team"], ["/beyin", "Recla Beyni", "Recla Brain"], ["/vaka", "Vakalar", "Cases"],
       ["/hakkimizda", "Hakkımızda", "About"], ["/iletisim", "İletişim", "Contact"], ["/yatirimci", "Recla'ya yatırım", "Invest Recla", null, "silik"]];
-    var UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>';
+    var UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>';
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
     function satir(m) {
       return '<a href="' + m[0] + '"' + (m[4] ? ' class="' + m[4] + '"' : '') + '><span class="pb2-t" data-tr="' + esc(m[1]) + '" data-en="' + esc(m[2]) + '">' + esc(m[1]) + '</span>' + (m[3] ? '<small>' + m[3] + '</small>' : '') + '</a>';
