@@ -201,8 +201,8 @@ A .teshis small{display:block;margin-top:12px;font-size:14px;color:var(--soluk)}
 /* ONARIM 2 · S15 (05:49 "en alt kismi protipteki gibi istiyorum"): alt bilgi ve şirket damgası R1 (9684132) tipinde kalır (ortalı, 13 px,
    kendi grup başlıkları); PB v2'nin türettiği sola hizalı 15 px yeniden biçimleme kalktı (kural 7: türetme kullanıcının açık sözünü ezmez).
    Renkler palet jetonundan (PPB/P0); P0'da R1 ile piksel karşılaştırması /karsilastirma notunda. Genişlik de R1'deki gibi okuma sütunu (720). */
-A footer.alt-bilgi{margin-inline:0!important;width:auto!important}
-@media (min-width:1100px){A footer.alt-bilgi{margin-inline:-20px!important}}
+A footer.alt-bilgi{margin-inline:4px!important;width:auto!important}
+@media (min-width:1100px){A footer.alt-bilgi{margin-inline:-16px!important}}
 /* S15-1 (1 Eki) · S15 05:49 "en alt kismi protipteki gibi" ↔ R4 07:17 gezinme (kural 6-7): Site haritası satırındaki R4 ek bağlantıları
    (Giriş · GEO robotu · Vakalar · Cevaplar) varsayılanda gizli → alt kısım R1 (9684132) birebir; ikinci hâl ?alt=ek (data-alt="ek"), şerit Aa › Alt kısım. */
 html:not([data-alt="ek"]) footer .r4-ek{display:none}
@@ -229,7 +229,7 @@ Z .menu-panel .dil-min .ayir{color:var(--soluk);opacity:.6}
 Z{--bg:var(--zemin)!important;--surface:var(--kart)!important;--ink:var(--murekkep)!important;--muted:var(--soluk)!important;--hairline:var(--cizgi)!important;--hairline-2:var(--cizgi)!important}
 Z.pb2-yasal{--z:var(--zemin)!important;--k:var(--kart)!important;--m:var(--murekkep)!important;--s:var(--soluk)!important;--c:var(--cizgi)!important;--kagit:var(--zemin)!important}
 Z.pb2-yasal,Z.pb2-yasal body{background:var(--zemin)!important;color:var(--murekkep)!important}
-Z.pb2-yasal body{font-size:17px!important;line-height:1.55!important}
+Z.pb2-yasal body{font-size:17px!important;line-height:1.6!important}
 Z.pb2-yasal code.k{color:var(--murekkep)!important}
 /* S3 "görsel feedbackli": her dokunulabilir öğe basılınca yanıt verir (Claude iPhone gibi hafif solma) */
 Z :is(a,button,summary,select,[role=button],label.kutu,.pill):active{opacity:.62}
@@ -303,7 +303,7 @@ Z .rozet--ok{background:var(--cip)!important;color:var(--murekkep)!important;box
 Z :is(main,article,.sayfa) :is(p,li,dd,dt,td,blockquote):not([class]):not(:is(small,figcaption,footer,nav,header,label,button,summary,.menu-panel,.alt-bilgi,.imza,time,.rozet,.cip,th,h1,h2,h3,h4,h5,h6,code,pre,#rc-serit,#rc-harita,#rc-gorunum,[data-proto]) *){font-size:17px!important;line-height:1.6}
 /* asıl metin sınıfları (ölçülen, 2 Eki): /robots açıklama · ad · sayaç · düz paragraf · cevap · /robots/hareket satırı · /randevu giriş ve dürüstlük
    paragrafı · /isletme-test bandı · /vaka kartı. İkincil etiketler (kaynak satırı · lejant · alt satır · kanıt çipi · durum rozeti) kendi ölçüsünde kalır. */
-Z :is(main,article,.sayfa) :is(div.not,div.ad,p.duz,p.sayac,div.cevap,span.hk-is,p.giris,p.durust,div.bant,a.vk-kart){font-size:17px!important}
+Z :is(main,article,.sayfa) :is(div.not,div.ad,p.duz,p.sayac,div.cevap,span.hk-is,p.giris,p.durust,div.bant,a.vk-kart){font-size:17px!important;line-height:1.6!important}
 Z :is(p,li,dd,dt,td,blockquote,div.not,div.ad,p.duz,p.sayac,div.cevap,span.hk-is,p.giris,p.durust,div.bant,a.vk-kart):not([class*=" "]) > :is(span,q,b,strong,em,i,a,cite,mark,u,s):not([class]){font-size:inherit!important}
 /* S12-1: sınıfsız bölüm başlığı (h2) her sayfada /robots-/yatirimci tipinde: 22 px (375) → 27 px (1280) · 700 · -.02em · 1.25 (yatirimci.html h2) */
 Z h2:not([class]):not(:is(#rc-serit,#rc-harita,#rc-gorunum,[data-proto]) *){font-family:var(--yazi)!important;font-weight:700!important;font-size:clamp(22px,5vw,27px)!important;line-height:1.25!important;letter-spacing:-.02em!important;text-transform:none!important}
@@ -311,3 +311,14 @@ Z h2:not([class]):not(:is(#rc-serit,#rc-harita,#rc-gorunum,[data-proto]) *){font
 Z :is(code,pre,kbd,samp,tt){font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace!important}
 /* F3: logo işareti her sayfada mürekkep (/robots ile aynı); /ret'in kendi stilindeki eski terracotta (--gold) görünmez */
 Z .rc-mark{color:var(--murekkep)!important}
+/* F16 (28 Eyl 22:32 "claude iphone gibi … yazi karakteri ve olceklendirmesi"): ölçek Claude iPhone referansından (20260928-PB-CLAUDE-IPHONE/referans,
+   1260×2736 = iPhone Air 420×912 nokta, 3 px = 1 nokta; CSS 1 px = 1 nokta). Ölçülen: gövde 17 nokta · satır aralığı 27,3 nokta (×1,6) ·
+   metnin yan boşluğu 16,7 nokta · çekmece satırları 50 nokta arayla · çekmece başlığı serif ≈22 nokta (mürekkep yüksekliği 16,3 nokta). */
+Z body{line-height:1.6}
+Z .sayfa{padding-inline:16px!important}
+Z.pb2-yasal body{padding-inline:16px!important}
+Z .menu-panel a{min-height:50px}
+Z .pb2-cekmece-bas b{font-size:22px!important}
+Z .pb2-cekmece-bas b::before{width:17px;height:13px}
+/* F15 ↔ F16: ana sayfanın alt kısmı (28 Eyl 05:49 "en alt kismi protipteki gibi") R1 genişliğinde kalır: sayfa boşluğu 20 → 16 olunca
+   yukarıdaki A footer.alt-bilgi kenar boşluğu 0 → 4 px (telefon) ve -20 → -16 px (≥1100) oldu. */
