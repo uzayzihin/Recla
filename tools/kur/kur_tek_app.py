@@ -153,7 +153,7 @@ APP_UST = ('<header class="app-ust"><button type="button" class="yuv" aria-label
            '<script id="app-erisim-js">(function(){var d=document,acan=null,son=null,kul=0;'
            'function od(a){return [].slice.call(a.querySelectorAll("a[href],button:not([disabled]),input,select,textarea,[tabindex]")).filter(function(e){return e.getAttribute("tabindex")!=="-1"&&e.getClientRects().length;});}'
            'function esle(){var a=d.querySelector("aside.cekmece");if(!a)return;var g=a.getAttribute("aria-hidden")==="true";if(g===son)return;son=g;'
-           'if(g){a.setAttribute("inert","");if(Date.now()-kul<2000&&acan&&acan.isConnected&&(d.activeElement===d.body||!d.activeElement))acan.focus({preventScroll:true});}'
+           'if(g){var ae=d.activeElement;a.setAttribute("inert","");if(Date.now()-kul<2000&&acan&&acan.isConnected&&(!ae||ae===d.body||a.contains(ae)))acan.focus({preventScroll:true});}'
            'else{a.removeAttribute("inert");if(Date.now()-kul>=2000)return;setTimeout(function(){var l=[].slice.call(a.querySelectorAll("a[href],button:not([disabled]),input,select,textarea"));l=l.filter(function(e){return e.getClientRects().length;});if(l[0])l[0].focus({preventScroll:true});},60);}}'
            'd.addEventListener("pointerdown",function(e){kul=Date.now();var b=e.target.closest&&e.target.closest("button,a");if(b&&!b.closest("aside.cekmece"))acan=b;},true);'
            'd.addEventListener("keydown",function(e){kul=Date.now();var a=d.querySelector("aside.cekmece");if(!a)return;var acik=a.getAttribute("aria-hidden")!=="true";'
@@ -163,6 +163,46 @@ APP_UST = ('<header class="app-ust"><button type="button" class="yuv" aria-label
            'else if(e.key==="Tab"&&tam){var l=[].slice.call(a.querySelectorAll("a[href],button:not([disabled]),input,select,textarea")).filter(function(x){return x.getClientRects().length;});if(!l.length)return;'
            'var i=l.indexOf(d.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();l[l.length-1].focus();}else if(!e.shiftKey&&(i<0||i===l.length-1)){e.preventDefault();l[0].focus();}}},true);'
            'new MutationObserver(esle).observe(d.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["aria-hidden"]});esle();})();</script>\n')
+# B50 (hız): gövde boşluğu ilk boyamadan önce sıfır; rc-app sınıfı ilk boyamada var (sonradan eklenince 1280'de sayfa kayıyordu)
+ILK_BAS = ('<style id="app-ilk-css">html,body{margin:0}</style>'
+           '<script id="app-ilk-js">document.documentElement.classList.add("rc-var","rc-app");document.documentElement.style.setProperty("--rc-h","0px")</script>')
+ILK_CSS = ('\nhtml.rc-app #kok{flex:1 1 auto;min-height:0;height:auto}'
+           '\n@media (min-width:640px) and (min-height:700px){html.rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px)))}}\n')
+# B50 (hız): ilk ekran iskeleti durağan HTML; React ilk işlemede #kok içini temizleyip yerine kendi ekranını koyar (aynı karede, kayma 0)
+ISKELET = ('<div id="kok"><div class="sahne"><div class="cihaz"><div class="ekranlar"><div class="sekme-kok"><div class="sayfa kok-sayfa"><div class="sayfa ana-ekran">'
+           '<header class="nav hep"><div class="nav-sol"></div><div class="nav-baslik"><span class="nb-ad">Recla</span><small class="nb-alt">satış robotu</small></div><div class="nav-sag"></div></header>'
+           '<div class="kaydir"><div class="is-bant" style="min-height:44px"></div><div class="karsila"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">'
+           '<h1>Yusuf, <button type="button" class="baslik-is" tabindex="-1"><em>CryptoHighway</em><svg class="i asagi" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button> için bugün ne yapalım?</h1>'
+           '</div></div></div></div></div></div></div></div><i hidden data-ilk-son></i></div>')
+ISKELET_RE = re.compile(r'<div id="kok">.*?<i hidden data-ilk-son></i></div>', re.S)
+CDN = ['https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js',
+       'https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js', 'https://cdn.jsdelivr.net/npm/@tanstack/react-query@4.36.1/build/umd/index.production.js']
+
+
+ERISIM_JS = '<script id="app-erisim-js">'
+
+
+def erisim_tekle(bas):
+    """Baş bloktaki eski app-erisim-js kopyalarını kaldırır; basımda APP_UST tek kopyayı ekler (yineleme güvenli: tam 1)."""
+    return re.sub(r'<script id="app-erisim-js">.*?</script>\n?', '', bas, flags=re.S)
+
+
+def ilk_ekran(g):
+    """İskelet + dış betikler defer + uygulama betiği belge ayrıştırılınca (defer betiklerden sonra) çalışır."""
+    assert g.count(KOK_DIV) == 1
+    g = g.replace(KOK_DIV, ISKELET)
+    for u in CDN:
+        e = f'<script src="{u}"></script>'
+        assert g.count(e) == 1, u
+        g = g.replace(e, f'<script src="{u}" defer></script>')
+    a = '<script>\n(() => {\nconst {useState'
+    assert g.count(a) == 1
+    g = g.replace(a, '<script>\naddEventListener("DOMContentLoaded", () => {\nconst {useState')
+    z = '})();\n</script>'
+    i = g.rindex(z)
+    return g[:i] + '});\n</script>' + g[i + len(z):]
+
+
 YASAK_APP = ['Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'seçim senin', 'Rea' + 'der Cla' + 'ude']
 
 
@@ -1258,7 +1298,8 @@ def prototip_gorunur(s):
 
 
 def kur(kampus):
-    simdi = (K / 'app/index.html').read_text()
+    simdi = ISKELET_RE.sub(KOK_DIV, (K / 'app/index.html').read_text())
+    simdi = re.sub(r'<style id="app-ilk-css">.*?</style><script id="app-ilk-js">.*?</script>', '', simdi, flags=re.S)
     taban = git_dosya(TABAN, 'app/index.html')
     assert simdi.count(KOK_DIV) == 1 and taban.count(KOK_DIV) == 1
     bas = simdi[:simdi.index(KOK_DIV)]
@@ -1267,10 +1308,13 @@ def kur(kampus):
     # onarım turu 1 (denetçi B11): açık meta yalnız açık temada; koyuda #151515 (ilk eşleşen meta kazanır)
     bas = bas.replace('<meta name="theme-color" content="#F9F9F7">', '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F9F7">')
     assert bas.count('<title>Recla · satış robotu</title>') == 1
-    govde = e_app_yamala(govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus))
+    govde = ilk_ekran(e_app_yamala(govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)))
     css = (K / 'tools/kur/tek_app.src.css').read_text()
     bas = re.sub(r'<header class="app-ust">.*?</script>\n', '', bas, flags=re.S)
-    tam = ic_izsiz(kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + E_APP_CSS + '</style>\n' + APP_UST + govde)))   # birleştirici: ic_izsiz (Bilinc/ · Masters/) e-app gizlilik hattıyla tek yolda
+    bas = erisim_tekle(bas)
+    assert bas.count('<meta charset="utf-8">') == 1
+    bas = bas.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + ILK_BAS)
+    tam = ic_izsiz(kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + E_APP_CSS + ILK_CSS + '</style>\n' + APP_UST + govde)))   # birleştirici: ic_izsiz (Bilinc/ · Masters/) e-app gizlilik hattıyla tek yolda
     # GİZLİLİK (şef [2480c3] 2 Eki 18:1x): bu üreticinin bastığı kısımda yorum 0; bütün dosyada iç yol · saat damgası · commit kısaltması 0 (tools/kur/gizlilik.py)
     import gizlilik
     i = tam.index('<style id="' + CSS_ID + '">')
@@ -1343,11 +1387,18 @@ def sonsuz_acik(s):
 
 def sina():
     s = (K / 'app/index.html').read_text()
-    g = s[s.index(KOK_DIV):]
+    g = s[s.index('<div id="kok">'):]
     bulgu = []
     def say(ad, kosul): bulgu.append((ad, bool(kosul)))
     ESKI_AD = 'Rea' + 'der Cla' + 'ude'  # isim göçü kapısı: araç eski adı birleşik yazmaz
     say('robotun eski adı 0', ESKI_AD not in s)
+    # yineleme güvenliği: app-erisim-js tam 1; kırmızı örnek: iki fazla kopyalı baş blok ölçütü düşürür, temizleyiciden sonra yine tam 1 olur
+    fazla = s.replace(ERISIM_JS, ERISIM_JS.replace('>', '>/**/') + '</script>\n' + ERISIM_JS, 1).replace(ERISIM_JS, ERISIM_JS.replace('>', '>/**/') + '</script>\n' + ERISIM_JS, 1)
+    say('app-erisim-js tam 1 · kırmızı örnek (3 kopya) yakalanır · temizleyici + basım 1 kopya bırakır',
+        s.count(ERISIM_JS) == 1 and fazla.count(ERISIM_JS) == 3 and (erisim_tekle(fazla[:fazla.index('<header class="app-ust">')]) + APP_UST).count(ERISIM_JS) == 1)
+    say('ilk boyama: app-ilk-css <head> başında · iskelet 1 · dört dış betik defer · uygulama DOMContentLoaded',
+        s.startswith('<!doctype html><html lang="tr"><head><meta charset="utf-8">' + ILK_BAS) and s.count('<i hidden data-ilk-son></i>') == 1
+        and all(s.count(f'<script src="{u}" defer></script>') == 1 for u in CDN) and s.count('<script>\naddEventListener("DOMContentLoaded", () => {') == 1)
     say('iç işaret 0: [TÜRETİLDİ] · "Ders türevi" · "Prototip / araç" (bölüm adı Teknik katman)',
         all(x not in s for x in ('TÜRETİLDİ', 'Ders türevi', 'Prototip / araç')) and '"Bölüm 13 Teknik katman"' in s and '/^örnek fikir · kaynak izi yok|örnek · kaynak izi yok/.test(y.ders)' in s)
     # S8-1: harf duyarsız (eski sınama harf duyarlıydı, "Seçim senin" kaçtı) · iki uzayda: tr küçültme (ölçüt) + katla (CLAUDE.md §2)
