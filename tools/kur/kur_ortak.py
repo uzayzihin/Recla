@@ -107,6 +107,10 @@ BEKLEYEN_SKILL = {
     # 23 Eyl 07:2x ölçüldü (#45 3. tur): SKILL.md 07:21'de yazıldı, yayın bekçisi oturumu sürüyor (02-OTURUMLAR 06:5x
     # satırı), /robots'ta satırı yok. Üretici "diskte 17, kayıtlı 16" ile doğru olarak durdu. Şefte.
     "kurulum/skills/yayin-bekcisi": "23 Eyl: yayın bekçisi oturumu sürüyor; kurulu sayısı şef kararı bekliyor",
+    # 2 Eki 07:xx (şef Recla Move [fc9292] kararı, prototip/tek): SKILL.md 06:32'de yazıldı (taslak); bağımsız denetim aligned
+    # (Bilinc/orkestra/plan-anlik/20261002-V24-SUZGEC-DENETCI-HUKUM.md:83 "Hüküm: aligned."), ama kurulumu/kaydı yapılmadı (fiş "kurulum yok").
+    # KAYITLI_SKILL 18 kalır; /robots'ta kurulu satırı yok.
+    "moneyin/skills/money-in-suzgeci": "2 Eki: taslak, denetçi aligned (V24-SUZGEC-DENETCI-HUKUM:83); kurulum/kayıt yok, şef kararı BEKLEYEN",
 }
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
