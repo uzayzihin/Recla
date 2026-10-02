@@ -64,6 +64,10 @@ const OLC = ([YASAK, KAYNAKLI, siki]) => {
   const g = [...document.querySelectorAll('.gonder2, .yazim .gonder')].find(gor), gs = g && getComputedStyle(g), ik = g && g.querySelector('svg') && getComputedStyle(g.querySelector('svg')).color;
   return { pp: document.documentElement.getAttribute('data-pp'), zemin: bz !== 'rgba(0, 0, 0, 0)' ? bz : hz, yasak: [...new Set(k)].slice(0, 10), yasakSay: k.length, gonder: g ? { bg: gs.backgroundColor, ikon: ik || gs.color } : null, logo: lg };
 };
+// /app iç ekran listesi: prototip/serit.js Gezin haritası verisi (harita.app). Liste boşsa ölçüm kör kalır → tarayıcı açılmadan DURUR.
+const SER = readFileSync(join(K, 'prototip/serit.js'), 'utf8');
+const EKRAN = [...new Set([...SER.matchAll(/\["[^"]+","(a(?:-[a-z0-9]+)*)"\]/g)].map(m => m[1]))];
+if (!EKRAN.length) { console.log('DURDU · /app iç ekran listesi boş (prototip/serit.js harita.app) · ölçüm kör'); srv.close(); process.exit(1); }
 const b = await chromium.launch();
 for (const yol of ['/', '/app', '/robots']) for (const [w, h] of [[375, 812], [1280, 812]]) for (const tema of ['light', 'dark']) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: tema }); const p = await ctx.newPage(); const kons = []; p.on('pageerror', e => kons.push(String(e).slice(0, 120)));
@@ -85,8 +89,6 @@ for (const yol of ['/', '/app', '/robots']) for (const [w, h] of [[375, 812], [1
   console.log(bul.length ? '✗' : '✓', yol, `${w}×${h}`, tema === 'dark' ? 'koyu' : 'açık', `logo ${r.logo.length}`, bul.join(' ; ').slice(0, 300)); await ctx.close();
 }
 // (3b) /app iç ekranları (denetçi B7: simge renkleri Daha · Menü · İşletmeler'de): sıkı ölçüm 375 + 1280 × açık/koyu
-const SER = readFileSync(join(K, 'prototip/serit.js'), 'utf8');
-const EKRAN = [...new Set([...SER.matchAll(/\["[^"]+","(a(?:-[a-z0-9]+)*)"\]/g)].map(m => m[1]))];
 let ic = 0;
 for (const [w, h] of [[375, 812], [1280, 812]]) for (const tema of ['light', 'dark']) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: tema }); const p = await ctx.newPage();

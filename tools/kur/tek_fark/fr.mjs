@@ -22,6 +22,7 @@ const ser = readFileSync(K + '/prototip/serit.js', 'utf8');
 // B43 (birleştirici): --yol /yatirimci → o sayfa tek ekran, görünüm sayfa boyuna uzatılır (bütün sayfa ölçülür); izin kümesi aynı
 const YOL = process.argv.includes('--yol') ? process.argv[process.argv.indexOf('--yol') + 1] : '';
 const ekran = YOL ? [''] : [...new Set(['', ...[...ser.matchAll(/\["[^"]+","([abc](?:-[a-z0-9]+)*)"\]/g)].map(m => m[1])])];
+if (!YOL && ekran.length < 2) { console.log('DURDU · /app iç ekran listesi boş (prototip/serit.js harita.app) · ölçüm kör'); process.exit(1); }
 const OLC = IZIN_L => { const IZ = new Set(IZIN_L), dis = {}, siyah = [];
   const rgbs = v => [...String(v || '').matchAll(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/g)].filter(m => m[4] === undefined || +m[4] > 0).map(m => `${m[1]},${m[2]},${m[3]}`);
   const gor = e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
