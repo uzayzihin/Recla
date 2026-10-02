@@ -34,7 +34,7 @@
   var AZ = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var DURDU_DK = 60, YOKLAMA_MS = 60000, ADIM_MS = 520, EN_COK = 10;
   var KUME = [["organizasyon", "Organizasyon", "ORG", "Organization"], ["site", "Site", "SİTE", "Site"], ["satis", "Satış", "SATIŞ", "Sales"], ["kurulum", "Kurulum", "KURULUM", "Setup"],
-    ["musteri-bulma", "Aday bulma", "BULMA", "Customer finding"], ["birlestirme", "Birleştirme", "BİRLEŞ", "Merging"], ["yayin", "Yayın", "YAYIN", "Publishing"], ["akis", "Akış", "AKIŞ", "Flow"]];
+    ["musteri-bulma", "Aday bulma", "BULMA", "Prospect finding"], ["birlestirme", "Birleştirme", "BİRLEŞ", "Merging"], ["yayin", "Yayın", "YAYIN", "Publishing"], ["akis", "Akış", "AKIŞ", "Flow"]];
   var KOTU = {hata: 1, kaldi: 1, sapti: 1, eksik: 1, yarim: 1};
   var S = {
     tr: {baslik: "RECLA BEYNİ", kapi: "ONAY KAPISI", kapiAlt: "sen onaylamadan gitmez", girdi: "GİRDİ", cikti: "ÇIKTI", odul: "MONEY\u00a0IN\u00a0· ",
@@ -48,8 +48,8 @@
       bosta: "idle", yeni: "new movement", durdu: "feed stopped", okunuyor: "reading data…", canli: "last write ", durduSon: "feed stopped · last update ",
       veriYok: "records unavailable", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
       bekliyor: " waiting", tekrar: "▶ replay", nehir: "FLOW RIVER · last ", satir: " rows", kaynak: "SOURCE TRACE", kimlik: " source-trace ids", dis: " outside links",
-      buCevap: "THIS PAGE", kart: "card: ", turAday: "prospect", turOrtak: "partner", kartYok: "no customer card", akisYok: "no live feed for this customer", izler: " traces", cizildi: " drawn",
-      sahipSatir: " rows are this customer's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named robots", calisan: " running", sistem: " systems", arac: " tools",
+      buCevap: "THIS PAGE", kart: "card: ", turAday: "prospect", turOrtak: "partner", kartYok: "no partner card", akisYok: "no live feed for this partner", izler: " traces", cizildi: " drawn",
+      sahipSatir: " rows are this partner's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named robots", calisan: " running", sistem: " systems", arac: " tools",
       sinaps: "Recla Brain: running robot = light · approval gate = line", robotYok: "no row for this robot in the last 30", robotSon: "last row ", nokta: "1 dot = 1 record"}
   };
   function dil() { return (kok.lang || "tr").slice(0, 2) === "en" ? "en" : "tr"; }

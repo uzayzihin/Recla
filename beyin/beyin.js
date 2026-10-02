@@ -36,7 +36,7 @@
   var KUMELER = [
     ["organizasyon","Organizasyon","ORG","Organization","ORG"],["site","Site","SİTE","Site","SITE"],
     ["satis","Satış","SATIŞ","Sales","SALES"],["kurulum","Kurulum","KURULUM","Setup","SETUP"],
-    ["musteri-bulma","Aday bulma","BULMA","Customer finding","FIND"],["birlestirme","Birleştirme","BİRLEŞ","Merging","MERGE"],
+    ["musteri-bulma","Aday bulma","BULMA","Prospect finding","FIND"],["birlestirme","Birleştirme","BİRLEŞ","Merging","MERGE"],
     ["yayin","Yayın","YAYIN","Publishing","PUBLISH"],["akis","Akış","AKIŞ","Flow","FLOW"]
   ];
   var KOTU = {hata:1,kaldi:1,sapti:1,eksik:1,yarim:1};

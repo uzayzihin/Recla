@@ -147,10 +147,15 @@ for (const yol of ['/', '/beyin', '/robots', '/yatirimci', '/cevaplar']) for (co
   const ok12 = dolu === 0 && acilis.length >= 20 && !h.length; if (!ok12) kotu++; sonuc.push({ siteUcus: yol, w, ornek: acilis.length, dolu, yolda, hata: h, ok: ok12 });
   console.log(ok12 ? '✓' : '✗', 'site uçuşu ·', yol, w, `örnek ${acilis.length} · dolu üstü en çok ${dolu} px · yolda en çok ${yolda} px (uçuş ${yolda >= 50 ? 'var' : 'yok'})`, h[0] || ''); await p.close(); }
 // (13) onarım 2 · Y2: iş ortağı sayfalarında bandın görünen metni + title + aria-label'da "müşteri" 0 (veri alanı "tur":"müşteri" ekrana basılmaz)
+// (13b) dört dosyada İngilizce "customer" 0 (EN sözlükleri burada; yorum dahil)
+{ const ks = ['tools/kur/beyin_katman.src.js', 'tools/kur/beyin_katman.src.css', 'prototip/beyin-katman.js', 'beyin/beyin.js'].flatMap(f => [...readFileSync(join(K, f), 'utf8').matchAll(/customer\w*/gi)].map(m => f + ':' + m[0]));
+  const ok13b = !ks.length; if (!ok13b) kotu++; sonuc.push({ kelimeEN: ks, ok: ok13b }); console.log(ok13b ? '✓' : '✗', 'customer 0 · dosyalar', ks.length, ks.slice(0, 4).join(' · ')); }
 for (const yol of ['/recla', '/supervise', '/timeturk', '/gaggiamilano', '/bekirzade', '/cryptohighway', '/pcssoft', '/satoshiskeyboard', '/susutown', '/uzayzihin', '/milyarderoluyoruz']) {
   const { p, h } = await ac(yol, 375, 'light', 'eski');
   const r = await p.evaluate(() => [...document.querySelectorAll('.bb')].map(b => [b.innerText, ...[...b.querySelectorAll('[title],[aria-label]')].map(e => (e.getAttribute('title') || '') + ' ' + (e.getAttribute('aria-label') || ''))].join(' ')).join(' | '));
-  const bul = (r.match(/[Mm]üşteri\S*/g) || []), ok13 = r.length > 0 && !bul.length && !h.length; if (!ok13) kotu++; sonuc.push({ kelime: yol, bulunan: bul, ok: ok13 });
+  // EN (şef fc9292 ek): sayfa dili İngilizceye alınır (katman <html lang>'ı izler), bant metni yeniden basılır; "customer" 0
+  const en = await p.evaluate(async () => { document.documentElement.lang = 'en'; await new Promise(r => setTimeout(r, 300)); return [...document.querySelectorAll('.bb')].map(b => [b.innerText, ...[...b.querySelectorAll('[title],[aria-label]')].map(e => (e.getAttribute('title') || '') + ' ' + (e.getAttribute('aria-label') || ''))].join(' ')).join(' | '); });
+  const bul = [...(r.match(/[Mm]üşteri\S*/g) || []), ...(en.match(/customer\S*/gi) || [])], ok13 = r.length > 0 && !bul.length && !h.length; if (!ok13) kotu++; sonuc.push({ kelime: yol, bulunan: bul, ok: ok13 });
   console.log(ok13 ? '✓' : '✗', 'müşteri 0 ·', yol, bul.length ? bul.slice(0, 3).join(',') : (r.length ? '0' : 'bant yok'), h[0] || ''); await p.close(); }
 for (const fx of ['yok', 'eski', 'taze']) { const { p } = await ac('/', 1280, 'light', fx); const r = await p.evaluate(OLC);
   const ok2 = fx === 'taze' ? (r.canli.length === 1 && r.canli[0] === 'akis') : r.canli.length === 0; if (!ok2) kotu++; sonuc.push({ fikstur: fx, canli: r.canli, ok: ok2 });
