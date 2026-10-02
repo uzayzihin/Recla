@@ -182,7 +182,6 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
 .serit-kaynak{font-size:13px;color:var(--soluk);margin-top:6px}
 
 
-/* C2 · B2 (2 Eki · F3 düzeltme 05:3x): vurgu yazı = Recla Beyni --vurgu-metin, soluk = RB --soluk (beyin/index.html @eeab1bc3 :16-17 açık · :23-24 koyu); idi iki kaynakta da olmayan kiremit */
 :root{--soluk:#5B564F;--vurgu-yazi:#A03F24}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--soluk:#A9A69C;--vurgu-yazi:#F0A188}}
 :root[data-theme="dark"]{--soluk:#A9A69C;--vurgu-yazi:#F0A188}
@@ -620,7 +619,6 @@ window.RC_SOZ={"VD3XtFoP": "No back end, no email systems, no dashboards, no int
   f.telefon.setAttribute("aria-invalid",TEL.test(tel)?"false":"true");
   if(ad.length<2){mesaj(d.eksik,true);f.ad.focus();return;}
   if(!TEL.test(tel)){mesaj(d.tel,true);f.telefon.focus();return;}
-  // Uç bu alanı zorunlu sayıyor: boş gidersе 400 döner ve lead kaybolur.
   if(f.ucuncu&&f.ucuncu.hasAttribute("data-zorunlu")&&ucuncu.length<2){
    f.ucuncu.setAttribute("aria-invalid","true");mesaj(d.ucuncu,true);f.ucuncu.focus();return;}
   if(f.ucuncu) f.ucuncu.setAttribute("aria-invalid","false");

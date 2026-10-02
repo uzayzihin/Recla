@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-varsayilan="mekanizma-adi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>İki kart, bir seçim · Recla</title><meta name="description" content="İki kart, bir seçim: şu an birini seçmek zorunda olsanız hangisini seçerdiniz? Ad, telefon ya da e-posta istenmez."><meta property="og:type" content="website"><meta property="og:url" content="https://recla.app/insider-test"><meta property="og:site_name" content="Recla"><meta property="og:title" content="İki kart, bir seçim · Recla"><meta property="og:description" content="İki kart, bir seçim: şu an birini seçmek zorunda olsanız hangisini seçerdiniz? Ad, telefon ya da e-posta istenmez."><meta property="og:image" content="https://recla.app/insider-test-og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="İki kart, bir seçim. Şu an birini seçmek zorunda olsanız hangisini seçerdiniz?"><meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://recla.app/#kurum","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg"},{"@type":"WebSite","@id":"https://recla.app/#site","url":"https://recla.app/","name":"Recla","publisher":{"@id":"https://recla.app/#kurum"}},{"@type":"WebPage","@id":"https://recla.app/insider-test#sayfa","url":"https://recla.app/insider-test","name":"İki kart, bir seçim · Recla","description":"İki kart, bir seçim: şu an birini seçmek zorunda olsanız hangisini seçerdiniz? Ad, telefon ya da e-posta istenmez.","inLanguage":["tr","en"],"isPartOf":{"@id":"https://recla.app/#site"},"publisher":{"@id":"https://recla.app/#kurum"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://recla.app/insider-test-og.png","width":1200,"height":630}}]}</script>
-<!-- ÜRETİLDİ: python3 tools/kur/kur_insider.py · kaynak tools/kur/insider/*.json · elle düzenleme bir sonraki basımda kaybolur -->
+
 <style>
 :root{color-scheme:light dark}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 .gizli-metin{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -44,7 +44,6 @@ p{margin:0}
 .dil button{border:0;background:transparent;color:var(--soluk);font:600 12px/1 var(--sans);padding:8px 13px;border-radius:99px;cursor:pointer;min-height:44px;min-width:44px}
 .dil button[aria-pressed="true"]{background:var(--pill);color:var(--pill-yazi)}
 .dil button:focus-visible{outline:2px solid var(--vurgu)}
-/* insider-test · sayfaya özel. Renk ve yazı ortak.css değişkenlerinden; yeni renk 0. */
 .sayfa.insider{max-width:880px;padding-block:28px 64px}
 .giris,.rol,.kazma,.son,.bos{max-width:640px}
 .giris h1{margin:0 0 12px}
@@ -83,11 +82,7 @@ p{margin:0}
 .on .isaret{display:none;align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:3px 8px}
 .kartcik.secildi .on{box-shadow:0 0 0 2px var(--vurgu),var(--golge-buyuk)}
 .kartcik.secildi .on .isaret{display:inline-block}
-/* Seçilmeyen kart geri çekilir ama metin karşıtlığı düşmez (axe color-contrast, 23 Eyl 03:5x ölçüldü): saydamlık yok. */
 .kartcik.secilmedi .on{box-shadow:none;background:transparent;outline:1px solid var(--cizgi);outline-offset:-1px}
-/* Talimat bir diyalogda açılır: arka plan iki kart için AYNI ölçüde kararır ve seçilemez; kapanınca sayfa
-   yerinden oynamaz (2. tur: şerit alttaki kartı öne çıkarıyor, kapat düğmesi dil anahtarının altına giriyordu). */
-/* Kutunun kendisi diyalog: gölge diyaloğun taşma kırpmasına takılmaz (iç kutuya verilince köşelerde kesik görünüyordu). */
 .talimat{border:1px solid var(--cizgi);padding:0;margin:auto;background:var(--kart);color:var(--murekkep);border-radius:22px;box-shadow:var(--golge-buyuk);width:calc(100% - 32px);max-width:520px}
 .talimat::backdrop{background:rgba(20,19,17,.55)}
 .talimat-kutu{display:grid;gap:10px;padding:20px 20px 16px}
@@ -128,9 +123,6 @@ p{margin:0}
 .imza a,.son a{color:var(--murekkep);display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
 .kvkk a{color:var(--murekkep);display:inline-block;padding:12px 4px;margin:-12px 0}
 .sahne,.kazma,.son{scroll-margin-top:72px}
-/* Dil anahtarı landing'deki yerinde (sağ üst) açılır; içerik sütunu (880) ile anahtarın yan yana sığmadığı genişlikte
-   sayfayla birlikte kayar. Sabit kalınca elle kaydırmada soru başlığını ve kart satırlarını örtüyordu (öz-denetim 8. tur
-   D8-2, 375'te iki ekranda ölçüldü). 1120 px ve üstünde landing'deki gibi sabit. */
 @media (max-width:1119px){.dil{position:absolute}}
 @media (prefers-reduced-motion:no-preference){
   .belir{animation:belir .5s cubic-bezier(.32,.72,.33,1) both}
@@ -514,9 +506,6 @@ var dil = oku(ls, 'rc-dil') === 'en' ? 'en' : 'tr';
 function m(a){ var c = M[a]; return c ? c[dil === 'en' ? 1 : 0] : ''; }
 function tm(o, a){ var v = o[a + '_' + dil]; return (v === undefined || v === null || v === '') ? o[a + '_tr'] : v; }
 
-// Adres: ?t=<test> hangi test · ?k=<kısa etiket> kime gönderildi · ?s=<sıra> kartların yeri (gönderen kişiler
-// arasında dengeler, MEKANIZMA-ADI §4.1 · §4.6). Üçü de sayfada basılmaz ve adres çubuğundan silinir: bağlantı
-// başkasına iletilirse etiket onunla gitmesin, adres testin neyi ölçtüğünü söylemesin. Sekme boyunca saklanır.
 var q = new URLSearchParams(location.search);
 var tHam = (q.get('t') || '').trim().toLowerCase();
 var slug = tHam || oku(ss, 'insider-t') || VARSAYILAN || '';
@@ -562,7 +551,6 @@ $$('[data-dil]').forEach(function(b){
   b.addEventListener('click', function(){ dil = b.getAttribute('data-dil') === 'en' ? 'en' : 'tr'; yaz(ls, 'rc-dil', dil); metinleriUygula(); });
 });
 
-// İz: ancak kayıttan SONRA görünür (yöntem seçimden önce anlatılmaz, MEKANIZMA-ADI §4.5)
 function izBas(){
   var ul = $('[data-iz]'); if (!ul || !test) return;
   ul.textContent = '';
@@ -590,7 +578,6 @@ function sonuGoster(){
   odakla(son); kaydir(son);
 }
 
-// 1 · Test yok ya da hazırlanıyor: sahte seçenek basılmaz
 if (!test || test.hazirlaniyor) {
   $$('[data-akis]').forEach(function(x){ x.hidden = true; });
   var bos = $(test ? '[data-bos="hazir"]' : '[data-bos="yok"]'); if (bos) bos.hidden = false;
@@ -598,12 +585,9 @@ if (!test || test.hazirlaniyor) {
   return;
 }
 if (test.sinama) $('[data-sinama]').hidden = false;
-// Anahtarlar sürüme bağlı: yeni tur (surum+1) aynı sekmede de baştan açılır.
 var ON = 'insider-' + test.slug + '-' + test.surum;
 var TAMAM = ON + '-tamam';
 
-// Yanıt numarası: rastgele, kişiyi tanımlamaz; seçimi "Neden?" ve "Başka?" cevaplarına bağlar, "tekrar dene"de
-// çift satırı önler (aynı numara ikinci kez yazılmaz).
 function yeniNo(){
   var a = new Uint8Array(6), x = '', i;
   try { crypto.getRandomValues(a); } catch (_) { for (i = 0; i < 6; i++) a[i] = Math.floor(Math.random() * 256); }
@@ -613,8 +597,6 @@ function yeniNo(){
 durum.no = oku(ss, ON + '-no') || '';
 if (!/^[0-9a-f]{12}$/.test(durum.no)) { durum.no = yeniNo(); yaz(ss, ON + '-no', durum.no); }
 
-// 2 · Sıra: bağlantı söylüyorsa o (gönderen kişiler arasında dönüşümlü dağıtır), yoksa rastgele
-// (türetildi: sıra etkisini dengelemek için); sekme boyunca sabit.
 var idler = test.secenekler.map(function(x){ return x.id; });
 function gecerli(x){ return !!x && x.length === idler.length && x.split('').sort().join('') === idler.slice().sort().join(''); }
 var sakli = oku(ss, 'insider-sira-' + test.slug) || '';
@@ -628,8 +610,6 @@ else {
 yaz(ss, 'insider-sira-' + test.slug, durum.sira); yaz(ss, 'insider-sira-kaynak-' + test.slug, durum.siraKaynagi);
 function secenek(id){ var x = null; test.secenekler.forEach(function(y){ if (y.id === id) x = y; }); return x; }
 
-// 3 · Kartların yüzü (kapalıyken inert: görünmez ve dokunulamaz). Dil değişince yeniden basılır;
-// seçim korunur.
 function kartlariBas(){
   var yuvalar = $$('.kartcik');
   durum.sira.split('').forEach(function(id, n){
@@ -644,7 +624,6 @@ function kartlariBas(){
       var b = el('button', 'cip'); b.type = 'button';
       b.appendChild(el('span', '', cip.slice(0, i))); b.appendChild(el('span', 'ayrac', '·')); b.appendChild(el('code', '', cip.slice(i + 3)));
       b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'talimat');
-      // Seçimden önceki her dokunuş kayda girer (dkgzCY1z: davranışa bak).
       b.addEventListener('click', function(){
         if (!durum.secim && durum.cip.indexOf(id) < 0) durum.cip.push(id);
         talimatAc(id);
@@ -660,7 +639,6 @@ function kartlariBas(){
   });
   durumlariYaz();
 }
-// Seçim düğmelerinin hâli yerinde güncellenir (yeniden basılmaz: odak kaybolmasın).
 function durumlariYaz(){
   $$('.kartcik').forEach(function(kart){
     var id = kart.getAttribute('data-secenek'), b = $('.on .sec', kart); if (!b) return;
@@ -674,17 +652,12 @@ function durumlariYaz(){
   });
 }
 
-// 4 · Talimat diyaloğu: içerik dokunulan kartın talimatı (bu testte iki kartta aynı); etiket kimlik + kartın
-// YERİ. Ad, yani testin ölçtüğü değişken, etikette yazılmaz; "talimat" sözcüğü de yazılmaz (B ailesinin ana
-// sözcüğü, 2. tur). Diyalog açıkken iki kart da aynı ölçüde kararır ve seçilemez; kapanınca kaydırma, kart
-// boyu ve odak eskisi gibidir (UavVPv1V: yönlendirme yok).
 function yeriYaz(){
   if (!durum.acikCip) return;
   var n = $$('.kartcik').map(function(kk){ return kk.getAttribute('data-secenek'); }).indexOf(durum.acikCip);
   var genis = !!(GENIS && GENIS.matches);
   $('[data-talimat-yer]', dlg).textContent = m(genis ? (n === 0 ? 'yer_sol' : 'yer_sag') : (n === 0 ? 'yer_ust' : 'yer_alt'));
 }
-// Telefon çevrilince ya da pencere 700 px eşiğini geçince etiket yeni düzeni söyler (öz-denetim 5. tur D5-1).
 if (GENIS) { try { GENIS.addEventListener('change', yeriYaz); } catch (_) { try { GENIS.addListener(yeriYaz); } catch (__) {} } }
 function talimatYaz(){
   var x = secenek(durum.acikCip); if (!x) return;
@@ -697,7 +670,6 @@ function talimatAc(id){
   if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); }
   else { dlg.setAttribute('open', ''); odakla($('[data-talimat-kapat]', dlg)); }
 }
-// Kapanınca odak diyaloğu açan çipe döner (APG dialog), sayfa kaymaz.
 function kapandi(){
   var id = durum.acikCip; durum.acikCip = '';
   var geri = null;
@@ -717,7 +689,6 @@ metinleriUygula();
 var kalinan = oku(ss, TAMAM);
 if (kalinan && kalinan !== 'neden' && kalinan !== 'baska') { durum.secimKayitli = true; sonuGoster(); return; }
 
-// 5 · Rol: tek dokunuş → kartlar görünür ve döner; süre sayacı kartlar açıldığında başlar
 $$('[data-rol]').forEach(function(b){
   b.addEventListener('click', function(){
     if (durum.rol) return;
@@ -742,7 +713,6 @@ $$('[data-rol]').forEach(function(b){
   });
 });
 
-// 6 · Kayıt: yalnız sunucu "kaydedildi" derse ilerlenir (sessiz başarı yok, Recla/CLAUDE.md §3)
 function gonder(govde, cikti, basarida){
   durum.mesgul = true; durumlariYaz();
   cikti.removeAttribute('data-i18n'); cikti.textContent = '';
@@ -760,9 +730,6 @@ function gonder(govde, cikti, basarida){
     }, function(){ return bitir('hata'); });
 }
 
-// 7 · Seçim TEK DOKUNUŞLA kaydedilir (rJ8kjd5C · 2. tur: seçip ayrılan kişi veriden düşmesin). İlk dokunuş
-// kilitlenir (uXtGZH00: "şu an"); kayıt düşerse aynı seçim aynı yanıt numarasıyla yeniden denenir.
-// Gövde = KVKK satırının saydığı liste, fazlası yok (tarayıcı kapısı anahtarları birebir sınar).
 var secDurum = $('[data-secim-durum]');
 function sec_(id){
   if (durum.mesgul || durum.secimKayitli || !durum.tGoster) return;
@@ -780,9 +747,6 @@ function sec_(id){
     });
 }
 
-// 8 · Kazma (MEKANIZMA-ADI §4.2 madde 4 · dkgzCY1z · QEE5jQzt): önce yalnız "Neden?", ardından yalnız "Başka?".
-// İkisi de isteğe bağlı ve ikisi de HER ziyaretçiye sorulur (iz satırı "soruldu" diyor, öz-denetim 8. tur D8-3);
-// yazılan her cümle kendi düğmesiyle, aynı yanıt numarasıyla ayrı satır olur.
 function adimAc(ad){
   $$('.kazma').forEach(function(x){ x.hidden = x.getAttribute('data-adim') !== ad; });
   var x = $('.kazma[data-adim="' + ad + '"]'); x.classList.add('belir');
@@ -808,8 +772,6 @@ $$('.kazma').forEach(function(bol){
   });
 });
 
-// 9 · Seçim kaydedildikten sonra sekme yenilenirse kalınan adımdan sürer ("Neden?" kaybolmasın, öz-denetim 8. tur);
-// kartlar da seçim işaretiyle geri gelir: kişi neyi seçtiğini görerek cevaplar (öz-denetim 9. tur D9-2).
 if (kalinan === 'neden' || kalinan === 'baska') {
   durum.secimKayitli = true; durum.secim = oku(ss, ON + '-secim') || ''; durum.nedenYazildi = oku(ss, ON + '-neden') === '1';
   durum.tGoster = 1;

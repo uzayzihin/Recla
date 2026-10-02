@@ -29,11 +29,9 @@ body{margin:0;background:var(--zemin);color:var(--murekkep);font:17px/1.45 var(-
 a{color:var(--vurgu-metin)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
-/* prototip şeridi (E-ADIMI madde 5) */
 .serit{background:var(--cip2);border-bottom:1px solid var(--cizgi);font-size:14px;color:var(--murekkep)}
 .serit-ic{max-width:1240px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .serit b{font-size:12px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:6px;background:var(--murekkep);color:var(--zemin)}
-/* üst çubuk */
 .ust{position:sticky;top:0;z-index:5;background:var(--zemin);border-bottom:1px solid var(--cizgi)}
 .ust-ic{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
 .logo{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;color:var(--murekkep);text-decoration:none;min-height:44px}
@@ -44,7 +42,6 @@ button{font:inherit;color:inherit}
 .ust-cagri{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--dugme);color:var(--dugme-yazi);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
 .kopru-pil{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--cip);font-size:15px;white-space:nowrap;border:0;cursor:pointer}
 .nokta{width:8px;height:8px;border-radius:50%;background:var(--soluk);flex:none;display:inline-block}
-/* yol (her yerden her yere: ana sayfa · uygulama · bu sayfa) */
 nav.yol{max-width:1240px;margin:0 auto;padding:4px 16px 0;font-size:14px;color:var(--soluk)}
 nav.yol ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
 nav.yol li+li::before{content:"›";margin-right:6px}
@@ -70,7 +67,6 @@ textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--cizgi
 .tur{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;font-size:15px}
 .tur[aria-pressed="true"]{background:var(--murekkep);color:var(--zemin);border-color:var(--murekkep)}
 .tur-ne{font-size:14px;color:var(--soluk);min-height:40px;margin:0 0 12px}
-/* Run Keyboard'un kendi düğmesi ikincil görünümde (madde 3: sayfanın birincil çağrısı teşhis) */
 .dugme-ik{min-height:48px;width:100%;border:1px solid var(--murekkep);border-radius:24px;background:var(--kart);color:var(--murekkep);font-weight:600;cursor:pointer;font-size:17px}
 .dugme-ik:disabled{opacity:.45;cursor:not-allowed}
 .dugme2{min-height:44px;flex:1;border:1px solid var(--cizgi);border-radius:22px;background:var(--kart);cursor:pointer;font-weight:600}
@@ -89,7 +85,6 @@ dl.ok dd{margin:0;overflow-wrap:anywhere}
 .sonuc[hidden],.siradaki[hidden]{display:none}
 .siradaki{margin-top:8px;font-size:14px;color:var(--soluk)}
 .siradaki b{color:var(--murekkep)}
-/* zincir */
 .ozet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:2px 0 12px;font-size:15px}
 .cubuk{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--cip);width:100%;margin:0 0 16px}
 .cubuk i{display:block;height:100%}
@@ -124,7 +119,6 @@ details.kay li{font-family:var(--es);font-size:12px;color:var(--soluk);overflow-
 .bas-satir{display:none;grid-template-columns:repeat(5,minmax(0,1fr));font-size:13px;color:var(--soluk);padding:0 0 4px}
 .bas-satir div{padding:0 14px}
 .bas-satir b{display:block;color:var(--murekkep);font-weight:600;font-size:14px}
-/* tuşlar */
 details.grup{border-top:1px solid var(--cizgi)}
 details.grup:first-of-type{border-top:0}
 details.grup summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;font-weight:600}
@@ -134,14 +128,12 @@ ol.sorular{margin:0 0 12px;padding-left:22px;display:grid;gap:8px;font-size:15px
 ol.sorular .tt{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:7px;background:var(--cip);color:var(--soluk);margin-right:6px}
 .ac-bag{display:inline-flex;align-items:center;min-height:32px}
 .mac-not{font-size:14px;color:var(--soluk);margin:0 0 12px;overflow-wrap:anywhere}
-/* iz */
 ul.iz{list-style:none;margin:0;padding:0}
 ul.iz li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--cizgi);font-size:15px}
 ul.iz li:first-child{border-top:0}
 ul.iz time{font-variant-numeric:tabular-nums;color:var(--soluk);font-size:14px}
 ul.iz .tt{font-size:12px;color:var(--soluk)}
 ul.iz .kno{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-/* durum (Ö5 köprü · salt okur) */
 .du-ust{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .du-ust .ac{margin:0;flex:1;min-width:160px}
 .du-yenile{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;font-size:15px}
@@ -274,14 +266,12 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
 
 <script>
 (function(){
-  // Tema: sistemin açık/koyu ayarını izler; sayfada tema/palet seçici yok (A20 · V3 · V11).
   function el(ad, sinif, metin){ var e = document.createElement(ad); if (sinif) e.className = sinif; if (metin != null) e.textContent = metin; return e; }
   function saatKisa(s){ return s.replace(/^2 Eki /, ""); }
   var ISARET = {tam:"tam", kismen:"kısmen", yok:"yok"};
   function isaret(d){ var s = el("span", "isaret " + d); s.appendChild(el("i")); s.appendChild(document.createTextNode(ISARET[d])); return s; }
   var bildirimZ;
   function bildir(m){ var b = document.getElementById("bildirim"); b.textContent = m; b.classList.add("acik"); clearTimeout(bildirimZ); bildirimZ = setTimeout(function(){ b.classList.remove("acik"); }, 4200); }
-  // kanıt: yayında sayfası olan → bağlantı; olmayan → yalnız adı (çıkmaz bağlantı yok)
   function kanitOge(k){
     if (k.adres) { var a = el("a", null, k.ad); a.href = k.adres; return a; }
     return el("span", "mac", k.ad);
@@ -301,7 +291,6 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
     });
     if (v.runkeyboard_app_ayni) { var s = el("span"); s.appendChild(document.createTextNode(v.canli_olcum.slice(11,16) + " ölçümünde bu adres: ")); s.appendChild(el("b", null, "/app'in kopyasıydı")); o.appendChild(s); }
 
-    // türler
     var tk = document.getElementById("turler"), secili = null;
     v.turler.forEach(function(t){
       var b = el("button", "tur", t.ad); b.type = "button"; b.setAttribute("aria-pressed", "false");
@@ -341,7 +330,6 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
     document.getElementById("onayla").addEventListener("click", function(){ bitir("Gönderilmedi: köprü bağlı değil. Robota giden komut 0, kayıt 0."); });
     document.getElementById("reddet").addEventListener("click", function(){ bitir("Reddedildi. Prototip olduğu için kayıt tutulmadı."); });
 
-    // zincir
     var say = v.sayim, top = say.tam + say.kismen + say.yok;
     var oz = document.getElementById("ozet");
     oz.appendChild(el("b", null, top + " adımın " + say.tam + "'si tam"));
@@ -370,10 +358,8 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
       });
       kutuS.appendChild(hk); tb.appendChild(kutuS);
     });
-    // madde 13: bir sonraki değeri hatırlat (veriden; ilk "yok" adım)
     if (ilkYok) { var zs = document.getElementById("zSiradaki"); zs.appendChild(el("b", null, "Sıradaki: ")); zs.appendChild(document.createTextNode("ilk boş adım " + ilkYok + ". Köprü kurulunca bunu buradan «zincir» komutuyla başlatırsın.")); zs.hidden = false; }
 
-    // tuşlar
     var t = v.tuslar, ta = document.getElementById("tusAc");
     ta.textContent = "Önizleme sayfasında cevabını bekleyen " + t.toplam + " soru. Cevabı bugün oradan veriyorsun; köprü kurulunca bu sayfa cevabı robota iletecek.";
     var ETIKET = {}; v.siteler.forEach(function(s){ ETIKET[s.ad] = s.etiket; });
@@ -393,7 +379,6 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
       kap.appendChild(det);
     });
 
-    // Kaynak İzi: bu sayfanın düzenini veren kararlar (kampüs · K numarası · kaynağın adı · karar)
     var iz = document.getElementById("iz");
     v.kaynak_izi.forEach(function(r){
       var li = el("li"); li.appendChild(el("b", "kno", r.k));
@@ -404,8 +389,6 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
     document.getElementById("alt").textContent = "Prototip. Bu sayfa hiçbir yere yazmaz. Veri " + v.uretildi.slice(11) + "'te (2 Eki) ölçüldü.";
   }
 
-  // Durum kartı: köprünün salt okur yönü yalnız bilgisayardaki yerel sunucuda (127.0.0.1) ölçülür.
-  // Başka her adreste (canlı dahil) istek atılmaz; kart «bağlı değil · son görülme: hiç» der (K13: ölçmediğine canlı demez).
   (function(){
     if (location.hostname !== "127.0.0.1") return;
     var ac = document.getElementById("duAc"), govde = document.getElementById("duGovde"), yenile = document.getElementById("duYenile");

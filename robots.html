@@ -591,8 +591,6 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
     b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''));
     yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
   function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
-  /* Sonradan basılan çipler de bağlanır (23 Eyl, terim-kaynak-izi): teşhis kutusu çıktısını bu betikten SONRA basıyor;
-     tarayıcıda ölçüldü, kutudaki 9 çipe dokununca hiçbir şey açılmıyordu. Bağlanmamış çip = kırık kaynak izi. */
   function bagla(kok){ if(!kok||!kok.querySelectorAll) return;
     var liste=[].slice.call(kok.querySelectorAll("code.k:not([data-id])")); if(kok.matches&&kok.matches("code.k:not([data-id])")) liste.push(kok);
     liste.forEach(tek); }
@@ -637,21 +635,15 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
 </script>
 <script>
 
-/* Canlı hareket. Veri aynı kökenden (/robots/hareket.json; sunucu tarafında yeniden yazılır, dış köken yok).
-   Cevap yoksa ya da biçimi tanınmazsa basılı son durum olduğu gibi kalır. Metin yalnız textContent ile yazılır.
-   Ölü CSS ayıklaması betiğin sınıflarını buradan okur: class="hk-s hk-sinama hk-gun hk-is hk-r hk-kanit hk-sonuc s-iyi s-kotu s-orta s-notr hk-canli hk-durdu bolum gozetim hk-liste"
-   D1 sınama satırı soluk ve sayılara girmez · D4 bağlantı adı günlüğün son satırı · D5 hareket listesi boşsa "canlı" denmez. */
 (function(){
   var K=document.querySelector("[data-hk]"); if(!K) return;
   var TAM=K.getAttribute("data-hk-kip")==="tam", URL=K.getAttribute("data-hk-kaynak");
   var ROBOT={"organizasyon": ["denetçi", "auditor"], "site": ["Recla · site", "Recla · site"], "satis": ["satış robotu", "sales robot"], "kurulum": ["kurulum robotu", "setup robot"], "musteri-bulma": ["aday bulma robotu", "customer-finding robot"], "birlestirme": ["birleştirme robotu", "merge robot"], "yayin": ["yayın bekçisi", "release watcher"], "akis": ["otomasyon akışı", "automation flow"], "insan": ["insan onayı", "human approval"], "sef": ["Recla", "Recla"]}, SONUC={"gecti": ["geçti", "passed", "s-iyi"], "basarili": ["başarılı", "succeeded", "s-iyi"], "kaldi": ["kaldı", "failed", "s-kotu"], "sapti": ["saptı", "drifted", "s-kotu"], "hata": ["hata", "error", "s-kotu"], "eksik": ["eksik", "incomplete", "s-orta"], "yarim": ["yarım kaldı", "unfinished", "s-orta"], "bekliyor": ["bekliyor", "pending", "s-notr"], "kaydedildi": ["kaydedildi", "recorded", "s-notr"]}, KANIT=["/robots", "/robots/hareket", "/robots/organizasyon/log", "/robots/site/log", "/robots/satis/log", "/robots/kurulum/log", "/robots/musteri-bulma/log"], GECMEYEN=["kaldi", "sapti", "hata", "eksik", "yarim"], DURDU=60, GORUNUR=10;
   var KANIT_AD={"/robots": ["sayfa", "page"], "/robots/hareket": ["sayfa", "page"], "/robots/organizasyon/log": ["günlük · son satırı 29 Eyl 03:40", "log · last entry Sep 29, 03:40"], "/robots/site/log": ["günlük · son satırı 27 Eyl 01:32", "log · last entry Sep 27, 01:32"], "/robots/satis/log": ["günlük · son satırı 23 Eyl 18:20", "log · last entry Sep 23, 18:20"], "/robots/kurulum/log": ["günlük · son satırı 27 Eyl 16:54", "log · last entry Sep 27, 16:54"], "/robots/musteri-bulma/log": ["günlük · tarihsiz", "log · undated"]}, SINAMA="sinama", KONUSMA="konusma";
-  /* S9-2 · K59b: canlı satırdaki iç dil gösterilirken maskelenir (kaynağa yazılmaz); sözlük kur_hareket.IC_SOZ'den basılır. */
   var IC_SOZ=[["m\u00fc\u015fterilerinki", "i\u015f ortaklar\u0131n\u0131nki"], ["m\u00fc\u015fterilerinizi", "i\u015f ortaklar\u0131n\u0131z\u0131"], ["m\u00fc\u015fterilerimiz", "i\u015f ortaklar\u0131m\u0131z"], ["m\u00fc\u015fterileriniz", "i\u015f ortaklar\u0131n\u0131z"], ["m\u00fc\u015fterilerinin", "i\u015f ortaklar\u0131n\u0131n"], ["m\u00fc\u015fterileriyle", "i\u015f ortaklar\u0131yla"], ["m\u00fc\u015fterilerinde", "i\u015f ortaklar\u0131nda"], ["m\u00fc\u015fterisinden", "i\u015f orta\u011f\u0131ndan"], ["m\u00fc\u015fterilerden", "i\u015f ortaklar\u0131ndan"], ["m\u00fc\u015fterilerimi", "i\u015f ortaklar\u0131m\u0131"], ["m\u00fc\u015fterilerine", "i\u015f ortaklar\u0131na"], ["m\u00fc\u015fterilerini", "i\u015f ortaklar\u0131n\u0131"], ["m\u00fc\u015fterisinin", "i\u015f orta\u011f\u0131n\u0131n"], ["m\u00fc\u015fterisinde", "i\u015f orta\u011f\u0131nda"], ["m\u00fc\u015fterisiyle", "i\u015f orta\u011f\u0131yla"], ["m\u00fc\u015fterilerin", "i\u015f ortaklar\u0131n\u0131n"], ["m\u00fc\u015fterilerde", "i\u015f ortaklar\u0131nda"], ["m\u00fc\u015fterilerle", "i\u015f ortaklar\u0131yla"], ["m\u00fc\u015fterilerim", "i\u015f ortaklar\u0131m"], ["m\u00fc\u015fterisini", "i\u015f orta\u011f\u0131n\u0131"], ["m\u00fc\u015fterisine", "i\u015f orta\u011f\u0131na"], ["m\u00fc\u015fterimizi", "i\u015f orta\u011f\u0131m\u0131z\u0131"], ["m\u00fc\u015fterinizi", "i\u015f orta\u011f\u0131n\u0131z\u0131"], ["m\u00fc\u015fterinize", "i\u015f orta\u011f\u0131n\u0131za"], ["m\u00fc\u015fterileri", "i\u015f ortaklar\u0131"], ["m\u00fc\u015fterilere", "i\u015f ortaklar\u0131na"], ["m\u00fc\u015fterinin", "i\u015f orta\u011f\u0131n\u0131n"], ["m\u00fc\u015fteriden", "i\u015f orta\u011f\u0131ndan"], ["m\u00fc\u015fteriyle", "i\u015f orta\u011f\u0131yla"], ["m\u00fc\u015fteridir", "i\u015f orta\u011f\u0131d\u0131r"], ["m\u00fc\u015fterimin", "i\u015f orta\u011f\u0131m\u0131n"], ["m\u00fc\u015fterimde", "i\u015f orta\u011f\u0131mda"], ["m\u00fc\u015fterinde", "i\u015f orta\u011f\u0131nda"], ["m\u00fc\u015fterinle", "i\u015f orta\u011f\u0131nla"], ["m\u00fc\u015fterimiz", "i\u015f orta\u011f\u0131m\u0131z"], ["m\u00fc\u015fteriniz", "i\u015f orta\u011f\u0131n\u0131z"], ["m\u00fc\u015fteriler", "i\u015f ortaklar\u0131"], ["m\u00fc\u015fteriyi", "i\u015f orta\u011f\u0131n\u0131"], ["m\u00fc\u015fteriye", "i\u015f orta\u011f\u0131na"], ["m\u00fc\u015fteride", "i\u015f orta\u011f\u0131nda"], ["m\u00fc\u015fterisi", "i\u015f orta\u011f\u0131"], ["m\u00fc\u015fterimi", "i\u015f orta\u011f\u0131m\u0131"], ["m\u00fc\u015fterime", "i\u015f orta\u011f\u0131ma"], ["m\u00fc\u015fterini", "i\u015f orta\u011f\u0131n\u0131"], ["m\u00fc\u015fterine", "i\u015f orta\u011f\u0131na"], ["m\u00fc\u015fterim", "i\u015f orta\u011f\u0131m"], ["m\u00fc\u015fterin", "i\u015f orta\u011f\u0131n"], ["m\u00fc\u015fteri", "i\u015f orta\u011f\u0131"], ["komutan\\ ve\\ asistan\\ robotlardan\\ olu\u015fan\\ bir\\ ordu", "lider ve asistan robotlardan olu\u015fan bir ekip"], ["ordusunun", "ekibinin"], ["ordular\u0131", "ekipleri"], ["ordular", "ekipler"], ["ordusu", "ekibi"], ["orduyu", "ekibi"], ["orduya", "ekibe"], ["ordunun", "ekibin"], ["orduda", "ekipte"], ["ordudan", "ekipten"], ["ordu", "ekip"], ["komutanlar", "liderler"], ["komutan\u0131", "lideri"], ["komutan", "lider"], ["armies", "teams"], ["army", "team"], ["commanders", "leads"], ["commander", "lead"], ["\u015fefi", "Recla’yı"], ["\u015fefin", "Recla’nın"], ["\u015fef", "Recla"]], HARF="a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ", IC_KOK=new RegExp("(^|[^"+HARF+"])(?:ordu|komutan|arm(?:y|ies)|commander|\u015fef(?!f)|m\u00fc\u015fter)","i");
   function icMaske(s){ if(!s) return s;
     IC_SOZ.forEach(function(p){ s=s.replace(new RegExp("(^|[^"+HARF+"])("+p[0]+")(?![" +HARF+"])","gi"),function(m,on,w){ var b=p[1]; return on+(w.charAt(0)!==w.charAt(0).toLocaleLowerCase("tr")?b.charAt(0).toLocaleUpperCase("tr")+b.slice(1):b); }); });
     return IC_KOK.test(s)?null:s; }
-  /* Her şey hareket (0088 sinif): yalnız sayı yazılır; anahtar H1-H26, değer negatif olmayan tamsayı, yoksa basılı hâl kalır. */
   var SINIF=["H1", "H3", "H5", "H6", "H4"], SKAYNAK={"dagitim": ["dağıtım", "deployment"], "depo": ["kod deposu", "code repository"], "git": ["sürüm geçmişi", "version history"], "ajan": ["ajan koşuları", "agent runs"], "akis": ["otomasyon akışları", "automation flows"], "oturum": ["oturum dökümleri", "session transcripts"], "kayit": ["iş kayıtları", "work records"], "konusma": ["konuşma kaydı", "conversation records"], "toplayici": ["toplayıcının kendi günlüğü", "the collector's own log"], "olay": ["olay kaynağı", "event source"]};
   var MS={tr:{g7:"7 günde ",son:" · son gün ",m1:"Sınıflar ayrı sayılır ve toplanmaz: bir araç çağrısı hem denenen hem okunan olabilir. Pencere ",m2:", son gün ",m3:". Sayılar canlı okuyucudan.",ok1:"Şu an okunamayan kaynak: ",ok2:"; bu kaynağın hareketi sayılara girmedi.",okn1:"Şu an okunamayan kaynaklar: ",okn2:"; bu kaynakların hareketi sayılara girmedi."},
           en:{g7:"7 days ",son:" · last day ",m1:"The classes are counted apart and not added up: one tool call can be both tried and read. Window ",m2:", last day ",m3:". The numbers come from the live reader.",ok1:"Source not readable right now: ",ok2:"; its activity is not in the counts.",okn1:"Sources not readable right now: ",okn2:"; their activity is not in the counts."}};
@@ -667,7 +659,7 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
     var g=Math.floor(s/24); return l==="en"?g+" days ago":g+" gün önce";
   }
   function gecerli(v){
-    if(!v||v.surum!==1||!Array.isArray(v.son)||!v.son.length||!v.sayac||!v.son_yazim||!v.simdi) return false;   /* D5: boş liste = cevap yok */
+    if(!v||v.surum!==1||!Array.isArray(v.son)||!v.son.length||!v.sayac||!v.son_yazim||!v.simdi) return false;
     if(isNaN(Date.parse(v.son_yazim))||isNaN(Date.parse(v.simdi))) return false;
     for(var i=0;i<v.son.length;i++){ var r=v.son[i];
       if(!r||!ROBOT[r.robot]||!SONUC[r.sonuc]||typeof r.tr!=="string"||typeof r.en!=="string"||isNaN(Date.parse(r.zaman))) return false;
@@ -750,8 +742,6 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
       if(b) b.textContent=String(sn.toplam[h]||0);
       if(a){ a.removeAttribute("data-i18n"); a.textContent=MS[l].g7+(sn.g7[h]||0)+MS[l].son+(sn.bugun[h]||0); }
     });
-    /* Pencere cümlesi her geçerli cevapta yazılır. Okunamayan kaynak eki yalnız cevap kaynak durumunu taşıyınca (/robots/hareket);
-       /robots'un özet cevabı taşımaz: ek basılı hâliyle kalır. */
     var mt=kap.querySelector("[data-hk-sinif-metin]");
     if(mt){ mt.removeAttribute("data-i18n"); mt.textContent=MS[l].m1+gunAd(sn.ilk_gun,l)+" – "+gunAd(sn.son_gun,l)+MS[l].m2+gunAd(sn.son_gun,l)+MS[l].m3; }
     var ke=kap.querySelector("[data-hk-sinif-kaynak]");
@@ -764,8 +754,6 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
   }
   function yenile(){
     if(document.hidden||!window.fetch) return;
-    /* Hata sessiz yutulmaz: konsola iz + veri hiç gelmediyse durum satırında okunur hata. Önceki veri varsa o kalır.
-       Geçerli ama boş liste (D5) hata değildir: basılı son durum kalır, konsola yalnız not düşer. */
     function hata(neden){ HATA=true; if(window.console) console.error("canlı hareket okunamadı", neden); if(!VERI) cizHata(); }
     fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; })
       .then(function(v){ if(gecerli(v)){ VERI=v; HATA=false; T0=Date.now(); ciz(); }
@@ -781,10 +769,6 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
 
 </script>
 <script>
-/* Görsel katman Faz 1 · hareket (KARAR-gorsel-katman a2 · a3 · b1 · e1 · e2 · e4).
-   Üç kural: (1) temel durum görünür; gizleme yalnız html.js altında (bu dosya çalışmazsa sayfa tam görünür)
-   (2) prefers-reduced-motion: reduce → hareket 0, son değerler anında
-   (3) gözlemci 400 ms içinde ateşlenmezse görünür alandaki içerik yine açılır; kaydırmada ikinci emniyet (01M0TQER954B12GZPNR0K228JT). */
 (function(){
   var R=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var IO="IntersectionObserver" in window;
@@ -799,26 +783,15 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
     var bekle=false;
     window.addEventListener("scroll",function(){ if(bekle) return; bekle=true; requestAnimationFrame(function(){ bekle=false; liste.forEach(function(el){ if(!el.getAttribute("data-acildi")&&gorunurde(el)) ac(el); }); }); },{passive:true});
   }
-  /* e1/e4 · bölüm ödülü: kaydırınca beliren blok */
   kur(".acil",function(el){ el.setAttribute("data-acildi","1"); el.classList.add("goruldu"); },0.05);
-  /* e3 · her bölümün SON kaynak izi çipi ilk görünüşünde bir kez nabız atar (fsOHWDD4 kapatılmamış boşluk). Hareket CSS'te
-     yalnız prefers-reduced-motion: no-preference altında; burada yalnız sınıf eklenir, 1,4 sn sonra kaldırılır. */
   [].slice.call(document.querySelectorAll("section")).forEach(function(s){ var c=s.querySelectorAll("code.k"); if(c.length) c[c.length-1].setAttribute("data-nabiz","1"); });
   kur("[data-nabiz]",function(el){ el.setAttribute("data-acildi","1"); if(R) return; el.classList.add("nabiz"); setTimeout(function(){ el.classList.remove("nabiz"); },1400); },1);
-  /* a2 · canlı şema: görünür alana girince çizgiler 90 ms arayla çizilir */
   kur(".sema",function(el){ el.setAttribute("data-acildi","1"); el.classList.add("cizildi"); },0.2);
-  /* a3 · sayaç: bitiş değeri HTML'de basılı (olcum()); görünür alana girince 0'dan sayar. Genişlik sabitlenir → CLS 0 */
   kur("[data-sayac]",function(b){
     b.setAttribute("data-acildi","1");
     if(R||!("requestAnimationFrame" in window)) return;
     var hedef=parseInt(String(b.textContent).replace(/\D/g,""),10);
-    /* Küçük sayı sayılmaz: "0 robot" ya da "1 kurulu sistem" ara değeri, hemen üstündeki yeşil
-       "ölçüldü" rozetinin altında YANLIŞ bilgi olur (XJUqWH34). Eşik 50: 511 ve 175 sayılır,
-       13 · 3 · 0 doğrudan basılı kalır. (Ölçüldü: öz-denetim 3. tur, D4.) */
     if(!(hedef>=50)) return;
-    /* CLS 0 şartı: kutu ÖLÇÜSÜ değişmemeli. Blok öğede metin değişimi kutuyu değiştirmez, dokunma.
-       Satır içi öğede genişlik metinle değişir → yalnız orada genişlik rezerve edilir.
-       (Ölçüldü: display'i koşulsuz inline-block yapmak /robots sayaçlarında CLS 0,062 üretti.) */
     var d=getComputedStyle(b).display;
     if(d==="inline"||d==="inline-block"){
       var w=b.getBoundingClientRect().width;

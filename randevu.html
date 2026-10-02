@@ -19,19 +19,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">
-<!--
-  RANDEVU · recla.app/randevu
-  Ders LjQsq9C8: teslim edilen yüzey "professional, brand-free" olmalı: kullandığın aracı
-    ve kişisel kimliği iş ortağına reklam etme. Bu yüzden ziyaretçi recla.app'ten çıkmaz ve
-    hiçbir yerde ham Cal.com adresi ya da hesabın kişisel kullanıcı adı GÖSTERİLMEZ.
-  Ders A7xKdtVS: Cal.com ücretsiz katmanda HTML embed dahildir; widget etkinlik linkinden
-    "embed code" ile alınır (inline / floating / pop-up).
-  Ders vi8KIeQK: ücretsiz katmanın marka sınırı gerçektir: renk gönderimi sessizce yok
-    sayılabilir. Bu yüzden sayfanın kendi çerçevesi (başlık, zemin, dipnot) Recla'nındır;
-    marka yalnız widget'a bırakılmaz.
-  ⚠️ Dürüst düşme: widget yüklenmezse ziyaretçi boş ekranla kalmaz; telefon ve e-posta
-    görünür (CLAUDE.md §3: sessizce çalışmayan yüzey yanlış yüzeydir).
--->
+
 <style>
 :root{
   --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --murekkep:#1E1D1A; --soluk:#5B564F;
@@ -440,15 +428,13 @@ window.__pb2Hedef = hedefler;
 <script>
 (function () {
   'use strict';
-  // Cal.com resmî gömme betiği (A7xKdtVS: ücretsiz katmanda HTML embed dahil).
-  // Ziyaretçi recla.app'te kalır; adres çubuğunda Cal.com ve kişisel kullanıcı adı görünmez.
-  var ETKINLIK = 'recla/teshis-15dk';   // hesap adı yalnız burada; kişisel ad yok (kullanıcı 23 Eyl Cal.com adını 'recla' yaptı)
+  var ETKINLIK = 'recla/teshis-15dk';
   var bekle = document.getElementById('bekle');
   var yedek = document.getElementById('yedek');
   var kutu = document.getElementById('cal-inline');
   var yuklendi = false;
 
-  function dus(sebep) {                 // dürüst düşme: boş kutu bırakma
+  function dus(sebep) {
     if (yuklendi) return;
     console.error('randevu: takvim yüklenemedi', sebep);
     if (bekle) bekle.hidden = true;
@@ -485,11 +471,8 @@ window.__pb2Hedef = hedefler;
       calLink: ETKINLIK,
       config: { theme: 'auto' },
     });
-    // Marka: renk BİZİM sayfamızdan geçirilir (vi8KIeQK: ücretsiz katmanda marka sınırı var,
-    // uygulanmazsa sayfanın kendi çerçevesi yine Recla'nın).
     Cal('ui', { styles: { branding: { brandColor: '#C85A3A' } }, hideEventTypeDetails: false, theme: 'auto' });
 
-    // Widget gerçekten çizildi mi: ölç, varsay. 8 saniyede iframe yoksa yedeğe düş.
     var sayac = setInterval(function () {
       if (kutu.querySelector('iframe')) {
         yuklendi = true; clearInterval(sayac);

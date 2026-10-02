@@ -646,7 +646,6 @@ button.satir:active,.satir.bas:active{background:var(--basili)}
 .anlama input{min-height:44px;box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* ── PALET PROTOTİPİ · data-pp ile etkin (varsayılan ppb) ── */
 html:root[data-pp="ppb"]{--bg:#F9F9F7!important;--kart:#FFFFFF!important;--kart2:#F0EFEC!important;--balon:#F0EFEC!important;--etiket:#0B0B0B!important;--etiket2:#5B564F!important;--etiket3:rgba(11,11,11,.42)!important;--ayrac:#E6E6E6!important;--dolgu:#F0EFEC!important;--dolgu2:#EDEDEC!important;--bar:rgba(249,249,247,.86)!important;--basili:rgba(11,11,11,.06)!important;--sahne:#EDEDEC!important;--cerceve:#0B0B0B!important;--kirmizi:#A03F24!important;--cta-yazi:#FFFFFF!important;--vurgu:#C85A3A!important;--avatar-ust:#0B0B0B!important;--kirmizi-metin:#A03F24!important;--kirmizi-ton:rgba(200,90,58,.12)!important;--kirmizi-golge:rgba(200,90,58,.32)!important;--ikincil:#0B0B0B!important;--ikincil-yazi:#FFFFFF!important;--ikincil-metin:#0B0B0B!important;--yesil:#1F7A3A!important;--pb-kapi:#C85A3A!important;color-scheme:light}
 
 @media (prefers-color-scheme:dark){html:root[data-pp="ppb"]:not([data-theme="light"]){--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#A9A69C!important;--etiket3:rgba(240,239,236,.40)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#363635!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#111111!important;--cerceve:#323232!important;--kirmizi:#E07A57!important;--cta-yazi:#1B1A17!important;--vurgu:#E07A57!important;--avatar-ust:#F0EFEC!important;--kirmizi-metin:#F0A188!important;--kirmizi-ton:rgba(224,122,87,.20)!important;--kirmizi-golge:rgba(224,122,87,.36)!important;--ikincil:#F0EFEC!important;--ikincil-yazi:#151515!important;--ikincil-metin:#F0EFEC!important;--yesil:#34C759!important;--pb-kapi:#E07A57!important;color-scheme:dark}}
@@ -2079,12 +2078,12 @@ function RobotEk({m, gonder, akan}) {
     const codeBlocks = [];
     src = src.replace(/```(\w+)?\n?([\s\S]*?)```/g, (_, lang, code) => {
       codeBlocks.push(`<pre class="rc-md-pre"><button class="rc-md-pre-copy" data-copy-code type="button">⧉ Kopyala</button><code>${escHtml(code)}</code></pre>`);
-      return ` CB${codeBlocks.length - 1} `;
+      return `CB${codeBlocks.length - 1}`;
     });
     const inlineCodes = [];
     src = src.replace(/`([^`\n]+)`/g, (_, code) => {
       inlineCodes.push(`<code class="rc-md-code">${escHtml(code)}</code>`);
-      return ` IC${inlineCodes.length - 1} `;
+      return `IC${inlineCodes.length - 1}`;
     });
     let out = escHtml(src);
     out = out.replace(/^###\s+(.+)$/gm, '<h3 class="rc-md-h3">$1</h3>');
@@ -2127,8 +2126,8 @@ function RobotEk({m, gonder, akan}) {
     if (inUL) result.push('</ul>');
     if (inOL) result.push('</ol>');
     out = result.join('\n');
-    out = out.replace(/ CB(\d+) /g, (_, i) => codeBlocks[+i]);
-    out = out.replace(/ IC(\d+) /g, (_, i) => inlineCodes[+i]);
+    out = out.replace(/CB(\d+)/g, (_, i) => codeBlocks[+i]);
+    out = out.replace(/IC(\d+)/g, (_, i) => inlineCodes[+i]);
     out = out.replace(/\n\n+/g, '<br><br>').replace(/\n/g, '<br>');
     return out;
   }

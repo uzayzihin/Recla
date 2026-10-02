@@ -12,9 +12,6 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <style>
-/* /satin-al · E dalgası satin-al işçisi (2 Eki) · kaynak V09 prototipi Robotlar/site/cikti/20261002-v09-satin-al (denetçi aligned).
-   Renk = PPB: yüzey Claude iPhone + vurgu Recla Beyni. Jetonlar /prototip/palet-site.css (data-pp="ppb") ile aynı; burada yalnız yedek değer.
-   İzin kümesi: node tools/kur/tek_fark/fr.mjs --izin. Gölge yok, saf siyah yok, PPB dışı renk yok. */
 :root{
   color-scheme:light dark;
   --zemin:#F9F9F7;--kart:#FFFFFF;--cip:#EDEDEC;--cizgi:#E6E6E6;--murekkep:#0B0B0B;--soluk:#5B564F;
@@ -461,8 +458,7 @@ window.__pb2Hedef = hedefler;
 
   <aside class="sa-kart" aria-labelledby="fiyat-baslik">
     <div class="sa-fiyat-etiket" id="fiyat-baslik" data-tr="Aylık abonelik" data-en="Monthly subscription">Aylık abonelik</div>
-    <!-- Fiyat gösterimi (E-ADIMI madde 16). Varsayılan: kullanıcının fiyat sözü, aylık 5.000 $ (hafıza fiyat-5000-referans). Kaynak İzi ikinci yolu
-         da veriyor (fiyat sitede yazmaz); o yol aynı sayfada gizli durur, yalnız karşılaştırma çerçevesinde ?fiyat=a ile açılır (03-ANAYASA kural 6-7, seçici yok). -->
+    
     <div data-fiyat-yolu="varsayilan">
       <div class="sa-fiyat">5.000 $ <small data-tr="/ ay" data-en="/ month">/ ay</small></div>
       <p class="sa-fiyat-not"><span data-tr="Aydan aya ödenir." data-en="Paid month to month.">Aydan aya ödenir.</span> <code class="k" title="biCkn4qo · GEO 101 · ASR:470" data-tr-title="biCkn4qo · GEO 101 · ASR:470" data-en-title="biCkn4qo · GEO 101 · ASR:470" data-tr="biCkn4qo" data-en="biCkn4qo">biCkn4qo</code></p>
@@ -552,7 +548,6 @@ window.__pb2Hedef = hedefler;
 <p class="sa-izi" data-tr="Cümlelerin yanındaki küçük kod o cümlenin Kaynak İzi&#x27;dir; üstüne gelince adı görünür." data-en="The small code next to a sentence is that sentence&#x27;s Source Trace (Kaynak İzi); hover over it to see its name.">Cümlelerin yanındaki küçük kod o cümlenin Kaynak İzi'dir; üstüne gelince adı görünür.</p>
 </main>
 <script>
-/* Fiyat gösteriminin ikinci yolu (madde 16): seçici yok. Yalnız karşılaştırma çerçevesinde (iframe) ?fiyat=a ile açılır; doğrudan adreste her zaman varsayılan. */
 (function(){try{if(window.self===window.top)return;var q=new URLSearchParams(location.search);if(q.get("fiyat")!=="a")return;
 document.querySelectorAll("[data-fiyat-yolu]").forEach(function(e){e.hidden=e.getAttribute("data-fiyat-yolu")!=="a"});
 document.documentElement.setAttribute("data-fiyat-yolu","a");}catch(e){}})();

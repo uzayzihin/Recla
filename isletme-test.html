@@ -5,13 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>İşletme teşhisi · uç sınama</title>
-<!--
-  SINAMA SAYFASI. Ürün arayüzü DEĞİL: "İşletmeni yaz" kutusunun asıl arayüzü
-  index.html'e ayrı bir fişle girer (bu oturum index.html'e dokunmadı).
-  Burada tek iş /api/isletme ucunun canlıda gerçekten teşhis döndürdüğünü
-  gözle görmek. noindex taşır, vercel.json'a kural EKLENMEDİ (cleanUrls ile
-  /isletme-test.html doğrudan servis edilir).
--->
+
 <style>
   :root{--kagit:#fbfaf8;--murekkep:#17171a;--soluk:#5b5b66;--cizgi:#e3e1dc;--vurgu:#1b4de4;--kotu:#a3282f;--kart:#fff}
   @media (prefers-color-scheme:dark){:root{--kagit:#101014;--murekkep:#f2f1ee;--soluk:#a2a2ae;--cizgi:#2a2a33;--vurgu:#7aa2ff;--kotu:#ff8f95;--kart:#17171d}}
@@ -411,8 +405,6 @@ window.__pb2Hedef = hedefler;
   }
   function bas(t, o) {
     var h = '';
-    // Sektör ve hat bir OKUMA, yani iddia: ders kimliği taşımak zorunda (magician satır 5).
-    // İkisi de `is_tipi` bloğunda ve kimliği sunucu basıyor (dwFJ4cP7: bir iş tipi, bir proje tipi).
     h += '<section><h2>' + esc(t.isletme) + ' · ' + esc(t.sehir) + '</h2>'
        + '<div class="satir"><strong>İş tipi.</strong> ' + esc(t.is_tipi.sektor)
        + ' · hat: ' + esc(t.is_tipi.hat) + ders(t.is_tipi.ders) + '</div></section>';
@@ -425,7 +417,6 @@ window.__pb2Hedef = hedefler;
       h += satir(g.ad + ' ' + g.baslangic + ' → ' + g.cita + (g.en_kisa ? ' (en kısa kalan)' : '') + '.',
                  g.neden + ' Hamle: ' + g.hamle, g.ders);
     });
-    // Çıtanın neden 40 olduğu da bir iddia: gerekçesi ve kimliği sunucudan geliyor.
     h += satir('Çıta neden 40.', t.cita_gerekce.metin, t.cita_gerekce.ders);
     h += '</section>';
     h += '<section><h2>İlk proje</h2>'
@@ -438,8 +429,6 @@ window.__pb2Hedef = hedefler;
        + satir(t.paket.ad + ' · ' + t.paket.ucret + '.', 'Sonrası: ' + t.paket.sonrasi, t.paket.ders);
     t.uyarilar.forEach(function (u) { h += satir('Uyarı.', u.metin, u.ders); });
     h += '</section>';
-    // Bu satır bir İDDİA DEĞİL, bu çağrının ölçüsü; o yüzden ders kimliği taşımaz ve
-    // ölçü olduğu açıkça yazar (magician satır 5: kimliksiz cümle kalmasın diye etiketli).
     if (o) h += '<div class="olcu">Ölçü (iddia değil, bu çağrının kendi sayısı): '
               + esc(o.model || '?') + ' · ' + Math.round((o.sure_ms || 0) / 100) / 10
               + ' sn</div>';
