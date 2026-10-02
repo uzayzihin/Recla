@@ -59,4 +59,6 @@
 .ra-panel button:focus-visible,.ra-panel a:focus-visible{outline:3px solid var(--ra-odak);outline-offset:2px}
 .ra-baslik:focus-visible{outline:2px solid var(--ra-odak);outline-offset:2px;border-radius:4px}
 @media (max-width:480px){.ra-panel{left:12px;right:12px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px)}}
+html:has(.alt-cubuk) .ra-dugme{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+html:has(.alt-cubuk) .ra-panel{bottom:calc(142px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 162px);max-height:calc(100dvh - 162px)}
 @media (prefers-reduced-motion:reduce){.ra-dugme,.ra-dugme.ra-cikti{transition:none}.ra-dugme:hover{transform:none}}

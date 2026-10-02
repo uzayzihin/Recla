@@ -19,7 +19,9 @@ const IZIN = new Set([...hexler(rb), ...hexler(ci), 'F3F3F0', '111111', '6E6D68'
 const KIRMIZI6 = ['2B2A28', '8E8E93', '1C1C1E', '636366', '555555', '3B3B3B'];
 if (process.argv.includes('--izin')) { console.log([...IZIN].map(k => '#' + k.split(',').map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase()).sort().join(' ')); process.exit(0); }
 const ser = readFileSync(K + '/prototip/serit.js', 'utf8');
-const ekran = [...new Set(['', ...[...ser.matchAll(/\["[^"]+","([abc](?:-[a-z0-9]+)*)"\]/g)].map(m => m[1])])];
+// B43 (birleştirici): --yol /yatirimci → o sayfa tek ekran, görünüm sayfa boyuna uzatılır (bütün sayfa ölçülür); izin kümesi aynı
+const YOL = process.argv.includes('--yol') ? process.argv[process.argv.indexOf('--yol') + 1] : '';
+const ekran = YOL ? [''] : [...new Set(['', ...[...ser.matchAll(/\["[^"]+","([abc](?:-[a-z0-9]+)*)"\]/g)].map(m => m[1])])];
 const OLC = IZIN_L => { const IZ = new Set(IZIN_L), dis = {}, siyah = [];
   const rgbs = v => [...String(v || '').matchAll(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/g)].filter(m => m[4] === undefined || +m[4] > 0).map(m => `${m[1]},${m[2]},${m[3]}`);
   const gor = e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
@@ -38,8 +40,9 @@ const OLC = IZIN_L => { const IZ = new Set(IZIN_L), dis = {}, siyah = [];
   return { dis: Object.fromEntries(Object.entries(dis).map(([k, v]) => [k, { say: v.say, ornek: [...v.ornek] }])), siyah: siyah.length, siyahOrnek: [...new Set(siyah)].slice(0, 4) }; };
 const { srv, U } = await sunucu(); const b = await chromium.launch(); const top = {}; let siyah = 0, yuk = 0; const siyahOrnek = new Set();
 for (const w of [375, 1280]) for (const tema of ['light', 'dark']) {
-  const c = await b.newContext({ viewport: { width: w, height: 812 }, colorScheme: tema }); const p = await c.newPage();
-  for (const e of ekran) { await p.goto('about:blank'); await p.goto(U + '/app' + (e ? '#' + e : '')); await p.waitForTimeout(1100); yuk++;
+  const c = await b.newContext({ viewport: { width: w, height: 812 }, colorScheme: tema }); const p = await c.newPage();  // --yol: her ekranda görünüm yeniden uzatılır
+  for (const e of ekran) { await p.goto('about:blank'); await p.goto(U + (YOL || '/app') + (e ? '#' + e : '')); await p.waitForTimeout(1100); yuk++;
+    if (YOL) { const h = await p.evaluate(() => Math.min(document.documentElement.scrollHeight, 16000)); await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(7000); }  // açılış akışı (~6 sn) bitsin: geçiş ara rengi ölçülmez
     const r = await p.evaluate(OLC, [...IZIN]); siyah += r.siyah; r.siyahOrnek.forEach(x => siyahOrnek.add(x));
     for (const [k, v] of Object.entries(r.dis)) { (top[k] ||= { say: 0, ornek: new Set(), yer: new Set() }); top[k].say += v.say; v.ornek.forEach(x => top[k].ornek.size < 4 && top[k].ornek.add(x)); top[k].yer.size < 4 && top[k].yer.add(`${w}${tema === 'dark' ? 'k' : 'a'} #${e || '-'}`); } }
   await c.close(); }
