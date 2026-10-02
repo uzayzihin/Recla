@@ -75,6 +75,7 @@ blockquote{border-left:3px solid var(--ikincil)}
 .zs nav{display:flex;flex-wrap:wrap;gap:0 4px}
 .zs nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
 .zs nav a:first-child{padding-left:0}
+.zs p a{display:inline-flex;align-items:center;min-height:44px}
 """
 
 SERIT = ('<div class="zs" role="note" aria-label="Örnek sayfa"><div class="kap">'
