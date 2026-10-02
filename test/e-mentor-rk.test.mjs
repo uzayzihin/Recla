@@ -3,7 +3,8 @@
 // Kırmızı örnek: aynı denetleyici taban sürümde (7cd1a186) bulgu vermeli; vermiyorsa kör.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -83,4 +84,63 @@ test('davranış korunur: Mentor menü/İşler/Onay kimlikleri, Run Keyboard kö
   for (const id of ['kopruPil', 'kopruNokta', 'kopruYazi', 'kopruAc', 'olgu', 'alt', 'tablo', 'iz']) assert.ok(r.includes(`id="${id}"`), 'runkeyboard: ' + id);
   assert.ok((r.match(/href="\/#teshis-formu"/g) || []).length >= 3);
   assert.match(m, /<title>Recla · Mentor<\/title>/);
+});
+
+// ── Onarım 1 · fark üreticide: yeniden basım bayt eşit · eski üretici kırmızı · RK robot listesinde yok · veri "prototip" 0 · çekmece /app gibi itilir
+const MENTOR_KAYNAK = '/Users/thereader/Documents/$/Robotlar/site/cikti/20261002-mentor-prototip/site/app/index.html';
+const RK_KAYNAK = '/Users/thereader/Documents/$/Robotlar/site/cikti/20261002-runkeyboard/site/app/runkeyboard/veri.json';
+// Üreticiyi DOSYA YAZMADAN koşturur: mentor() + gizlilik.gizle (bas() ile aynı zincir) ya da uret() → stdout
+function mentorBas(uretici) {
+  const py = `import sys, importlib.util\nsys.path.insert(0, ${JSON.stringify(path.join(KOK, 'tools/kur'))})\nimport gizlilik\nsp = importlib.util.spec_from_file_location('u', ${JSON.stringify(uretici)})\nu = importlib.util.module_from_spec(sp); sp.loader.exec_module(u)\nsys.stdout.write(gizlilik.gizle(u.mentor((u.MENTOR / 'app/index.html').read_text(encoding='utf-8'))))`;
+  return execSync('python3 -', { input: py, maxBuffer: 1 << 26, cwd: KOK }).toString();
+}
+function veriBas(uretici) {
+  const py = `import sys, json, importlib.util\nsp = importlib.util.spec_from_file_location('r', ${JSON.stringify(uretici)})\nr = importlib.util.module_from_spec(sp); sp.loader.exec_module(r)\nc, _ = r.uret(json.load(open(r.KAYNAK, encoding='utf-8')))\nsys.stdout.write(json.dumps(c, ensure_ascii=False, indent=1) + "\\n")`;
+  return execSync('python3 -', { input: py, maxBuffer: 1 << 26, cwd: KOK }).toString();
+}
+const tabanDosya = (y, ad) => { const t = taban(y); if (t == null) return null; const p = path.join(mkdtempSync(path.join(tmpdir(), 'e-mentor-rk-')), ad); writeFileSync(p, t); return p; };
+
+test('mentor: üretici (kur_tek_app_alt.py) yeniden basımı yayındaki dosyayla bayt eşit', (t) => {
+  if (!existsSync(MENTOR_KAYNAK)) { t.skip('Mentor kaynağı bu makinede yok'); return; }
+  assert.equal(mentorBas(path.join(KOK, 'tools/kur/kur_tek_app_alt.py')), oku(SAYFALAR.mentor));
+});
+
+test(`mentor: kırmızı örnek · taban ${TABAN} üreticisiyle basım denetleyicide düşer`, (t) => {
+  const eski = tabanDosya('tools/kur/kur_tek_app_alt.py', 'kur_tek_app_alt.py');
+  if (!eski || !existsSync(MENTOR_KAYNAK)) { t.skip('taban üretici ya da kaynak yok'); return; }
+  const b = denetle(mentorBas(eski), 'mentor');
+  for (const x of ['Claude çubuğu yok', 'prototip şeridi', '375 tek sütun değil', 'dokunma <44: .cip']) assert.ok(b.includes(x), x + ' → ' + b.join(' | '));
+});
+
+test('runkeyboard: veri.json üreticisi (kur_runkeyboard.py) yeniden basımı bayt eşit · "prototip" 0 · taban üreticisi kırmızı', (t) => {
+  const v = oku('app/runkeyboard/veri.json');
+  assert.doesNotMatch(v, /prototip/i);
+  assert.equal(JSON.parse(v).halkalar[2].etiket, 'Yeni site');
+  if (!existsSync(RK_KAYNAK)) { t.skip('RK kaynağı bu makinede yok'); return; }
+  assert.equal(veriBas(path.join(KOK, 'tools/kur/runkeyboard/kur_runkeyboard.py')), v);
+  const eski = tabanDosya('tools/kur/runkeyboard/kur_runkeyboard.py', 'kur_runkeyboard.py');
+  if (eski) assert.match(veriBas(eski), /"etiket": "Prototip"/, 'taban üreticisi "Prototip" basmalı (kırmızı örnek)');
+});
+
+test('runkeyboard: sayfada görünür "prototip" 0 · Recla Beyni katmanı kur_birlestirici --robot listesinde yok', () => {
+  assert.doesNotMatch(metin(oku(SAYFALAR.runkeyboard)).replace(/<script\b[^>]*src=[^>]*><\/script>/g, ''), /prototip/i);
+  const b = oku('tools/kur/kur_birlestirici.py');
+  const m = b.match(/^ROBOT_SAYFA = (.*)$/m);
+  assert.ok(m && !/runkeyboard/.test(m[1]), 'ROBOT_SAYFA: ' + (m && m[1]));
+  const eski = taban('tools/kur/kur_birlestirici.py');
+  if (eski) assert.match(eski.match(/^ROBOT_SAYFA = (.*)$/m)[1], /runkeyboard/, 'kırmızı örnek: tabanda listedeydi');
+});
+
+export function cekmeceDenetle(html) {
+  const b = [], css = stiller(html);
+  if (!/body\.cekik \.govde\{transform:translateX\(84vw\);border-radius:28px;box-shadow:-12px 0 40px rgba\(var\(--golge-rgb\),\.18\)/.test(css)) b.push('ana içerik itilmiyor');
+  if (!/\.yan,\.yan\.acik\{[^}]*width:84vw;z-index:1;box-shadow:none/.test(css)) b.push('çekmece 84 % değil ya da karartmalı');
+  if (/\.yan\.acik\{[^}]*box-shadow:0 0 0 100vmax/.test(css.replace(/\.yan,\.yan\.acik\{[^}]*\}/g, '')) && !/@media \(max-width:999px\)\{\n\.yan,\.yan\.acik/.test(css)) b.push('karartma kaplaması');
+  if (!/id="cekikPerde"/.test(html) || !/document\.body\.classList\.toggle\("cekik", a\)/.test(html)) b.push('çekmece betiği /app gibi değil');
+  return b;
+}
+test('mentor: çekmece /app gibi (84 % · ana içerik 28 px köşeli kart olarak itilir · karartma yok); tabanda kırmızı', () => {
+  assert.deepEqual(cekmeceDenetle(oku(SAYFALAR.mentor)), []);
+  const eski = taban(SAYFALAR.mentor);
+  if (eski) for (const x of ['ana içerik itilmiyor', 'çekmece 84 % değil ya da karartmalı', 'çekmece betiği /app gibi değil']) assert.ok(cekmeceDenetle(eski).includes(x), x);
 });

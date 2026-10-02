@@ -20,7 +20,7 @@
   }
  ],
  "birlestirmeden_sonra": [
-  "python3 tools/kur/kur_beyin_her_yer.py (+ kur_birlesik): sayfaları rglob('*.html') ile bulur, bu sayfanın <head>'ine Recla Beyni bandı + /prototip/beyin-katman.js (arka plan robotları, S5) ekler ve serit.js Gezin haritasına koyar. Bu işçi ortak üreticiyi koşturmadı (bütün sayfaları yeniden yazar); bugün sayfada robot 0.",
+  "Recla Beyni katmanı bu sayfaya KONMAZ (E mentor-rk onarım 1): katman burada veri çekmiyordu (10 sn sonra da 'veri okunuyor…', tuval boş) ve kareli zemini getiriyordu; kur_birlestirici.py ROBOT_SAYFA'da yok. kur_beyin_her_yer.py bütün sayfaları rglob ile yeniden basar: koşarsa bu sayfayı dışarıda bırak, sonra node --test test/e-mentor-rk.test.mjs.",
   "python3 tools/kur/runkeyboard/kur_runkeyboard.py  → /zincir, /zincir/pcssoft, /zincir/cryptohighway, /zincir/uzayzihin(+/hikaye) sayfaları depoda varsa kanıt bağlantıları açılır (bugün 0/32 adresli; yoksa düz yazı, çıkmaz bağlantı yok)",
   "node --test test/runkeyboard.test.mjs",
   "node tools/kur/runkeyboard/sina.mjs  → 375+1280 açık/koyu ölçüm + renk kapısı (fr.mjs ile aynı izin kümesi)"

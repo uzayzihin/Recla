@@ -14,7 +14,7 @@
   --vurgu:#C85A3A; --vurgu-metin:#A03F24; --dugme:#A03F24; --dugme-yazi:#FFFFFF;
   --pil:#34C759; --kotu:#B3261E;
   
-  --bekle:#8A5A00; --bar:rgba(249,249,247,.86); --cekmece:#F3F3F0;
+  --bekle:#8A5A00; --bar:rgba(249,249,247,.86); --cekmece:#F3F3F0; --yay:cubic-bezier(.32,.72,0,1);
   --yazi:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
   --es:ui-monospace,"SF Mono",Menlo,monospace;
   color-scheme:light;
@@ -178,6 +178,17 @@ a.yan-logo{text-decoration:none;color:var(--murekkep)}
 .cb-alt{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:400;color:var(--soluk);white-space:nowrap;max-width:100%}
 .cb-alt span{overflow:hidden;text-overflow:ellipsis}
 @media (min-width:1000px){.cb #menuDugme{display:none !important}}
+@media (max-width:999px){
+.yan,.yan.acik{display:flex;position:fixed;inset:0 auto 0 0;width:84vw;z-index:1;box-shadow:none;overflow-y:auto}
+.yan{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .45s}
+.yan.acik{opacity:1;visibility:visible;transition:opacity .3s}
+.govde{position:relative;z-index:2;background:var(--zemin);min-height:100vh;transition:transform .45s var(--yay),border-radius .45s var(--yay),box-shadow .45s}
+body.cekik{overflow:hidden}
+body.cekik .govde{transform:translateX(84vw);border-radius:28px;box-shadow:-12px 0 40px rgba(var(--golge-rgb),.18);height:100vh;overflow:hidden}
+.cekik-perde{position:absolute;inset:0;z-index:40;background:transparent}
+}
+.cekik-perde[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.govde,.yan{transition:none}}
 </style>
 </head>
 <body>
@@ -209,6 +220,7 @@ a.yan-logo{text-decoration:none;color:var(--murekkep)}
       <button class="cb-orta" type="button" title="select system" aria-label="Mentor · select system: Strategic Marketing"><span class="cb-ad">Mentor</span><span class="cb-alt"><span>Strategic Marketing</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></span></button>
       <div class="cb-sag"><a class="cb-yuv" href="/app" aria-label="Recla /app'e dön"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="2"/><rect x="12.5" y="3.5" width="6" height="6" rx="2"/><rect x="3.5" y="12.5" width="6" height="6" rx="2"/><rect x="12.5" y="12.5" width="6" height="6" rx="2"/></svg></a></div>
     </header>
+    <div class="cekik-perde" id="cekikPerde" hidden></div>
     <main id="ekran"></main>
   </div>
 </div>
@@ -287,8 +299,12 @@ const R = {
     ["Bölüm 5", "Plan"], ["Bölüm 6", "Metin yaz"], ["Bölüm 7", "İncele"], ["Bölüm 8", "Sonuçları oku"], ["Bölüm 9", "Alıcı bul"]];
   const kayit = { isler: [], onay: [] };
   const yan = document.getElementById("yan"), md = document.getElementById("menuDugme");
-  md.addEventListener("click", () => { const a = !yan.classList.contains("acik"); yan.classList.toggle("acik", a); md.setAttribute("aria-expanded", a); });
-  yan.addEventListener("click", ev => { if (ev.target.closest("a")) { yan.classList.remove("acik"); md.setAttribute("aria-expanded", "false"); } });
+  const perde = document.getElementById("cekikPerde");
+  const cek = a => { yan.classList.toggle("acik", a); document.body.classList.toggle("cekik", a); md.setAttribute("aria-expanded", a); perde.hidden = !a; };
+  md.addEventListener("click", () => cek(!yan.classList.contains("acik")));
+  yan.addEventListener("click", ev => { if (ev.target.closest("a")) cek(false); });
+  perde.addEventListener("click", () => cek(false));
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && yan.classList.contains("acik")) cek(false); });
   const komut = a => "strategic-marketing motorunu çalıştır, " + a.motor + " içinde Mentor " + a.no + ". adımını (" + a.iz.cs + " · " + a.ad +
     ") uygula. Çıktı: " + a.cikti + "." + (a.onay ? " Dışarıya gidecek her şeyi önce onaya koy." : "");
   const saat = () => new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });

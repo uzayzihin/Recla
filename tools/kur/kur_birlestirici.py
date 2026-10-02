@@ -40,7 +40,9 @@ def asistan(sina=False):
 
 RC_SAYFA = ('zincir/index.html', 'developers/index.html')
 # B6: ortak katmanı olmayan Recla sayfaları (/zincir/<site> başka marka: konmaz)
-ROBOT_SAYFA = ('app/runkeyboard/index.html',)
+ROBOT_SAYFA = ()
+# E mentor-rk (2 Eki, şef kararı · onarım 1): /app/runkeyboard listeden çıktı. Katman o sayfada veri çekmiyordu (10 sn sonra da
+#   'veri okunuyor…', tuval boş) ve kareli zemini getiriyordu; sayfa /app'in Claude iPhone dilinde, katmansız (test/e-mentor-rk).
 # /app/runkeyboard: kendi kapısı (test/runkeyboard) localStorage · palet anahtarı taşıyan rc-proto bloğunu reddeder → şef kararı (2 Eki B6,
 #   S5 "robotlar her yerde"): yalnız robot katmanı = Recla Beyni baş bloğu (kur_beyin_her_yer.bas_blok: bb-css + baş gözlemcisi + beyin-katman.js), rc-proto'suz.
 #   Bir kez konduktan sonra kur_tek_sahne --bb öteki sayfalarla birlikte tazeler.

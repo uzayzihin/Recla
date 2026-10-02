@@ -64,7 +64,7 @@
   },
   {
    "ad": "c3",
-   "etiket": "Prototip",
+   "etiket": "Yeni site",
    "aciklama": "yeni site, yalnız bu bilgisayarda"
   },
   {
@@ -118,7 +118,7 @@
     "kanit": [
      {
       "ad": "Yeni sayfa",
-      "adres": null
+      "adres": "/zincir/pcssoft"
      },
      {
       "ad": "Denetçi hükmü",
@@ -136,7 +136,7 @@
     "kanit": [
      {
       "ad": "Önizleme sayfası",
-      "adres": null
+      "adres": "/zincir"
      },
      {
       "ad": "Denetçi hükmü",
@@ -202,7 +202,7 @@
     "kanit": [
      {
       "ad": "Yeni sayfa",
-      "adres": null
+      "adres": "/zincir/cryptohighway"
      },
      {
       "ad": "Denetçi hükmü",
@@ -220,7 +220,7 @@
     "kanit": [
      {
       "ad": "Önizleme sayfası",
-      "adres": null
+      "adres": "/zincir"
      },
      {
       "ad": "Denetçi hükmü",
@@ -286,11 +286,11 @@
     "kanit": [
      {
       "ad": "Yeni sayfa",
-      "adres": null
+      "adres": "/zincir/uzayzihin"
      },
      {
       "ad": "Hikâye sayfası",
-      "adres": null
+      "adres": "/zincir/uzayzihin/hikaye"
      },
      {
       "ad": "Denetçi hükmü",
@@ -308,7 +308,7 @@
     "kanit": [
      {
       "ad": "Önizleme sayfası",
-      "adres": null
+      "adres": "/zincir"
      },
      {
       "ad": "Denetçi hükmü",
@@ -370,7 +370,7 @@
    },
    "c3": {
     "durum": "kismen",
-    "ozet": "tek prototip sürüyor; site sayfaları denetimde",
+    "ozet": "yeni site sürüyor; site sayfaları denetimde",
     "kanit": [
      {
       "ad": "Site sayfaları sonucu",
@@ -433,7 +433,7 @@
     "Kısa bilgi": 3
    }
   },
-  "adres": null,
+  "adres": "/zincir",
   "sorular": [
    {
     "site": "pcssoft",
@@ -598,7 +598,7 @@
    "kampus": "AI Automation",
    "k": "K1199",
    "ad": "Proof Stack or Proof Proxy",
-   "karar": "Prototip yalan söylemez: \"bu kurulu\" değil, \"sizin için kuracağım bu, işte böyle görünür\" denir."
+   "karar": "Örnek kurulum yalan söylemez: \"bu kurulu\" değil, \"sizin için kuracağım bu, işte böyle görünür\" denir."
   },
   {
    "kampus": "AI Automation",
@@ -622,7 +622,7 @@
    "kampus": "AI Automation",
    "k": "K1481",
    "ad": "Robots & Sitemap",
-   "karar": "Üzerinde çalışılan prototip sayfası hazır değilse site haritasına konmaz; yalnız bulunmasını istediğin çalışan sayfalar."
+   "karar": "Üzerinde çalışılan sayfa hazır değilse site haritasına konmaz; yalnız bulunmasını istediğin çalışan sayfalar."
   },
   {
    "kampus": "Strategic Marketing",
