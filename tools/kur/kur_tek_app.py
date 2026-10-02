@@ -1090,6 +1090,19 @@ def e_app_yamala(s):
     return y.s
 
 
+def son_donusum(s):
+    """Basımın son adımı: görünür metindeki iç işaretler okunur karşılığa döner (gizlilik.kaynak_turu 'türetildi' geleneği)."""
+    # kullanılmayan ikinci seçenek adı
+    s = s.replace('const ETIKET_DERS = {ad: "Ders türevi", ', 'const ETIKET_DERS = {')
+    # motordaki bölüm adı (ai-automation §13 TEKNİK KATMAN)
+    s = s.replace('"Bölüm 13 Prototip / araç"', '"Bölüm 13 Teknik katman"')
+    s = s.replace('y.ders.includes("TÜRETİLDİ")', 'y.ders.includes("türetildi")')
+    # [TÜRETİLDİ · x] → (türetildi · x); dizgi başında ya da "· " sonrası düz, metin içinde parantezli
+    s = re.sub(r'\[TÜRETİLDİ · ([^\]]+)\]', r'(türetildi · \1)', s)
+    s = re.sub(r'(?<=["`])\[TÜRETİLDİ\]|(?<=· )\[TÜRETİLDİ\]', 'türetildi', s)
+    return s.replace('[TÜRETİLDİ]', '(türetildi)')
+
+
 def kur(kampus):
     simdi = (K / 'app/index.html').read_text()
     taban = git_dosya(TABAN, 'app/index.html')
@@ -1115,7 +1128,7 @@ def kur(kampus):
         bas_ = gizlilik.blok_gizle(bas_[:pb], html_yorum=False) + bas_[pb:pe] + gizlilik.blok_gizle(bas_[pe:], html_yorum=False)
     else:
         bas_ = gizlilik.blok_gizle(bas_, html_yorum=False)
-    tam = gizlilik.metin_gizle(bas_ + gizlilik.blok_gizle(tam[i:]))
+    tam = son_donusum(gizlilik.metin_gizle(bas_ + gizlilik.blok_gizle(tam[i:])))
     kalan = {k: v for k, v in gizlilik.tara(tam).items() if v}
     if kalan: sys.exit(f'GİZLİLİK: iz kaldı {kalan}')
     (K / 'app/index.html').write_text(tam)
@@ -1181,6 +1194,8 @@ def sina():
     def say(ad, kosul): bulgu.append((ad, bool(kosul)))
     ESKI_AD = 'Rea' + 'der Cla' + 'ude'  # isim göçü kapısı: araç eski adı birleşik yazmaz
     say('robotun eski adı 0', ESKI_AD not in s)
+    say('iç işaret 0: [TÜRETİLDİ] · "Ders türevi" · "Prototip / araç" (bölüm adı Teknik katman)',
+        all(x not in s for x in ('TÜRETİLDİ', 'Ders türevi', 'Prototip / araç')) and '"Bölüm 13 Teknik katman"' in s)
     # S8-1: harf duyarsız (eski sınama harf duyarlıydı, "Seçim senin" kaçtı) · iki uzayda: tr küçültme (ölçüt) + katla (CLAUDE.md §2)
     say('"seçim senin" 0 (harf duyarsız: tr küçük + katla)', 'seçim senin' not in tr_kucuk(s) and katla('seçim senin') not in katla(s))
     say('"bu prototipte kapalı" 0', 'bu prototipte kapalı' not in s)
