@@ -45,9 +45,9 @@
       odul:"ÖDÜL · MONEY IN · ", durdu:"son kayıt ", veriYok:"kayıt okunamadı", baslik:"RECLA BEYNİ",
       noktaSatir:function(a,b,c,d){ return a+" nokta + "+b+" kapı olayı = "+c+" / "+d+" gerçek kayıt · 7 gün"; },
       canli:"son yazım ", durduSon:"son kayıt ", durduVeri:"kayıt okunamadı",
-      dk:" dk önce", sa:" sa önce", gun:" gün önce", tekrar:"tekrar ", tekrarBitti:"tekrar bitti · yeni satır gelince gerçek zamanında yanar",
+      dk:" dk önce", sa:" sa önce", gun:" gün önce", tekrar:"son 30 kayıt ", tekrarBitti:"son 30 kayıt oynadı · yeni kayıt gelince gerçek zamanında yanar",
       az:"hareket azaltma açık · son 30 satır durağan gösteriliyor", durduDugme:"son 30 kayıt düğmeyle oynatılabilir",
-      dugme:"▶ son 30 kaydı tekrar oynat", kapiInsan:"insan", kapiRobot:"denetçi · insan sözü eylem defterinde; bu akışa taşınmıyor", kapiIc:"içeride",
+      dugme:"▶ son 30 kaydı oynat", kapiInsan:"insan", kapiRobot:"denetçi · insan sözü eylem defterinde; bu akışa taşınmıyor", kapiIc:"içeride",
       satirYok:"satır yok", veriAlinmadi:"████ veri alınamadı: /robots/hareket.json cevap vermedi",
       odulYok:"████ ödül kaynağı okunamadı.", odulSifir:function(z){ return "Gelir defterinde kanıtlı satır yok (ölçüm "+z+"). Robotun ağzındaki kod MONEY IN'in kaynak izi."; },
       sonuc:{basarili:"başarılı",gecti:"geçti",kaydedildi:"kaydedildi",bekliyor:"bekliyor",hata:"hata",kaldi:"kaldı",sapti:"saptı",eksik:"eksik",yarim:"yarım"}},
@@ -55,9 +55,9 @@
       odul:"REWARD · MONEY IN · ", durdu:"last record ", veriYok:"records unavailable", baslik:"RECLA BRAIN",
       noktaSatir:function(a,b,c,d){ return a+" dots + "+b+" gate events = "+c+" / "+d+" real records · 7 days"; },
       canli:"last write ", durduSon:"last record ", durduVeri:"records unavailable",
-      dk:" min ago", sa:" h ago", gun:" days ago", tekrar:"replay ", tekrarBitti:"replay done · a new row lights up in real time",
+      dk:" min ago", sa:" h ago", gun:" days ago", tekrar:"last 30 records ", tekrarBitti:"last 30 records played · a new record lights up in real time",
       az:"reduced motion on · last 30 rows shown still", durduDugme:"the last 30 rows can be replayed with the button",
-      dugme:"▶ replay the last 30 records", kapiInsan:"human", kapiRobot:"auditor · human word is in the action ledger; not carried into this feed", kapiIc:"inside",
+      dugme:"▶ play the last 30 records", kapiInsan:"human", kapiRobot:"auditor · human word is in the action ledger; not carried into this feed", kapiIc:"inside",
       satirYok:"no rows", veriAlinmadi:"████ no data: /robots/hareket.json did not answer",
       odulYok:"████ reward source unreadable.", odulSifir:function(z){ return "No evidenced row in the income ledger (measured "+z+"). The code in the robot's mouth is MONEY IN's source trace."; },
       sonuc:{basarili:"success",gecti:"passed",kaydedildi:"recorded",bekliyor:"waiting",hata:"error",kaldi:"failed",sapti:"drifted",eksik:"incomplete",yarim:"partial"}}
@@ -341,8 +341,10 @@
       yaz("durum-yazi", t.durduVeri + " (" + (veriHata || "████") + ")");
       ["n-gelen","n-beyin","n-kapi","n-cikti","n-deneme","n-gercek"].forEach(function(b){ yaz(b, "████"); });
       var tb0 = $("kayit"); if (tb0){ tb0.textContent = ""; var r0 = tb0.insertRow(), h0 = r0.insertCell(); h0.colSpan = 5; h0.textContent = t.veriAlinmadi; }
+      if (dg) dg.hidden = true;  // C2 (bbd07b94): veri yokken oynatma düğmesi gizli
       dugmeAc(false); return;
     }
+    if (dg) dg.hidden = false;
     if (d){ if (durdu()) d.setAttribute("data-durdu", "1"); else d.removeAttribute("data-durdu"); }
     yaz("durum-yazi", (durdu() ? t.durduSon : t.canli) + once(sonKayit() || veri.son_yazim));
     var sy = veri.sayac || {}, bg = (veri.sinif && veri.sinif.bugun) || {}, robot = sy.robot || {}, sn = sy.sonuc || {};
