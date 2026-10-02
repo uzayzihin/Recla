@@ -1,7 +1,8 @@
 {
  "_kaynak": "Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/02-satis-otomasyonu.json · taslak birimi C · 26 Eyl 2026 · robot yazdı, insan onayı yok. Cümle dayanakları taslak dosyasında (02-satis-otomasyonu.md).",
  "_degisiklik": [
-  "6563 cümlesi 'Ulaşma ve izin' adımından ve SSS 'Otomatik e-posta ve SMS göndermek için izin gerekir mi?' çıkarıldı; 6563 sayı kaynağından düştü (98 m.3: madde metni insan doğrulamadan basılmaz)"
+  "6563 cümlesi 'Ulaşma ve izin' adımından ve SSS 'Otomatik e-posta ve SMS göndermek için izin gerekir mi?' çıkarıldı; 6563 sayı kaynağından düştü (98 m.3: madde metni insan doğrulamadan basılmaz)",
+  "1 Eki 2026 · onarim/kur-cevap: Landing v6 (6dccd792, 28 Eyl) sonrası siteden kalkan cümleler sitenin bugünkü birebir cümleleriyle değişti ya da düştü (kur_cevap 'site cümlesi sitede birebir yok (47)')."
  ],
  "sayfa": {
   "no": 102,
@@ -226,8 +227,8 @@
      "Satış otomasyonu ne kadar tutar?",
      "How much does sales automation cost?"
     ],
-    "tr": "Tutarı kapsam belirler: kaç adım, kaç kanal, hangi araç. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir müşteri sonucu değil.",
-    "en": "The scope sets the cost: how many steps, how many channels, which tools. A price means nothing without scope; that's why the price comes after the scope. The price of the work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
+    "tr": "Tutarı kapsam belirler: kaç adım, kaç kanal, hangi araç. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir müşteri sonucu değil.",
+    "en": "The scope sets the cost: how many steps, how many channels, which tools. Without the scope a price means nothing, so there are no prices on this page. The price of the Starter and of the subscription is given in the call, after the scope is written. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -292,8 +293,8 @@
      "Recla bunu benim için kurar mı?",
      "Will Recla set this up for me?"
     ],
-    "tr": "Bu sayfadaki satış parçaları bugün Recla'nın kendi satışında çalışıyor. İşletmelere sunulan teklif ise şu: önce on beş dakikalık müşteri kaçağı teşhisi, sonra parayı getiren tek proje. Teşhis bir kezdir. İlk projeden sonra isteyen aylık aboneliğe geçer: ay-be-ay, yıllık kilit yok, fiyatı görüşmede ölçülen ek kârdan hesaplanır; abonelikte teşhis, kurulum ve müşteri bulma her ay sürer. Müşteri sonucu henüz sıfır.",
-    "en": "The sales parts on this page run on Recla's own sales today. The offer to businesses is this: first a fifteen-minute customer-leak diagnosis, then the one project that brings in money. The diagnosis happens once. After the first project, you can move to a monthly subscription: month to month, no yearly lock-in, priced in a conversation from the measured extra profit; with it, diagnosis, setup and customer finding continue every month. Client results are still zero.",
+    "tr": "Bu sayfadaki satış parçaları bugün Recla'nın kendi satışında çalışıyor. İşletmelere sunulan teklif ise şu: önce on beş dakikalık müşteri kaçağı teşhisi, sonra parayı getiren tek proje. Teşhis bir kezdir. İlk projeden sonra isteyen aylık aboneliğe geçer: ay-be-ay, yıllık kilit yok, fiyatı kapsam yazıldıktan sonra görüşmede verilir; abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer. Müşteri sonucu henüz sıfır.",
+    "en": "The sales parts on this page run on Recla's own sales today. The offer to businesses is this: first a fifteen-minute customer-leak diagnosis, then the one project that brings in money. The diagnosis happens once. After the first project, you can move to a monthly subscription: month to month, no yearly lock-in, priced in the call after the scope is written; with it, diagnosis, setup and customer finding continue every month. Client results are still zero.",
     "iz": [
      "y7Od6Ha0",
      "XJUqWH34"
@@ -307,20 +308,19 @@
   ]
  },
  "birebir": [
-  "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
-  "A price means nothing without scope; that's why the price comes after the scope.",
-  "Teşhisi ve taslağı robot yapar. Son metni sen onaylarsın.",
-  "Görüşmeyi insan yapar; robot önce hazırlar, bitince yedi blokta puanlar.",
+  "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
+  "Without the scope a price means nothing, so there are no prices on this page.",
+  "Onayın olmadan dışarı hiçbir mesaj gitmez.",
+  "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
   "Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir. Gönderme işi başka sistemde.",
   "You name a niche and a city, and back comes a list of decision makers with verified addresses. Sending is a different system’s job.",
   "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
   "The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
   "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
-  "Teşhis, kurulum ve müşteri bulma her ay sürer.",
+  "Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer.",
   "13 hizmet satırından 2’si kurulu",
-  "İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-  "The price of the work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
-  "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
+  "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "The price of the Starter and of the subscription is given in the call, after the scope is written.",
   "telefonla arama ve sitedeki konuşma düğmesi henüz açık değil",
   "phone calling and the talk button on the site are not open yet"
  ],
