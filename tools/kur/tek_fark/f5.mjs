@@ -5,7 +5,7 @@ import { chromium, sunucu, K } from './srv.mjs';
 import { readFileSync } from 'node:fs';
 // onarım turu 1 (denetçi B12): desen Türkçe büyük/küçük harf ve aksansız (MÜŞTERİ · Müşteri · musteri); dokunma sonrası ekranlar fd.mjs'te
 const katla = t => t.replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr');
-const DESEN = /m[üu][şs]ter[iı]/;
+const DESEN = /m[üu][şs]t(?:er[iı]|(?![a-zçğıöşü]))/;  // onarım 2 (C3): kesik kök "müşt" de
 const dosya = (katla(readFileSync(K + '/app/index.html', 'utf8')).match(/müşter[iı]/g) || []).length;  // dosyada aksansız "musteri" kod adıdır (db.musteri · #a-musteri), sayılmaz
 const ser = readFileSync(K + '/prototip/serit.js', 'utf8');
 const ekran = [...new Set(['', ...[...ser.matchAll(/\["[^"]+","([abc](?:-[a-z0-9]+)*)"\]/g)].map(m => m[1])])];

@@ -355,20 +355,17 @@ const YONERGE = {
 // Dosya yoksa canlının hata dalı basılır ("Kurallar okunamadı."); uydurma kural yazılmaz (eski prototipteki üç örnek satır kalktı).
 // deneme 4: dosya tools/kur/kur_motor_kurallari.py ile canlının kendi çağrısından (motor_kurallari(), anon GET, salt okuma) basılır; kaynak etiketi
 //   "canlı veritabanından kopya · <an>". Satırda < > canlıdaki gibi silinir (rcKuralSatiri :5596-5603).
-const F5_ALICI = __F5_ALICI__;
-function f5Alici(t) { if (typeof t !== "string") return t;
-  return t.replace(/([Mm])\u00fc\u015fteri([a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc]*)/g, (z, h, e) => e in F5_ALICI ? (h === "M" ? F5_ALICI[e].charAt(0).toLocaleUpperCase("tr-TR") + F5_ALICI[e].slice(1) : F5_ALICI[e]) : z)
-    .replace(/M\u00dc\u015eTER\u0130/g, "ALICI"); }
+const F5_KURAL = __F5_KURAL__;  // {sha: motor-kurallari.json sha256, t: {satır: [[alan, kaynak kelime, yeni kelime], …]}} · basımda f5_kurallar.json'dan
 const MOTOR_ESLEME = {marketing: ["marketing"], business: ["business"], automation: ["offer", "list", "outreach", "call", "legal", "frame", "prototype", "swarm", "meta", "delivery", "measure"]};
 async function motorKurallari(anahtar) {
   try {
     const r = await fetch("/prototip/motor-kurallari.json", {cache: "no-store"});
     if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return {hata: `prototip veritabanına bağlı değil (motor-kurallari.json ${r.status})`};
     const d = await r.json(); const izin = MOTOR_ESLEME[anahtar] || [];
-    // F5 (kullanıcı 1 Eki "musteri demicez"): veri canlı veritabanının sha256'lı kopyası, dokunulmaz; GÖRÜNTÜDE kelime eşlenir (kurallardaki müşteri =
-    //   Recla kullanıcısının alıcısı → alıcı, tools/kur/f5_kelime.json 'alici')
-    const es = x => ({...x, heading: f5Alici(x.heading), ozet: f5Alici(x.ozet)});
-    return {kurallar: (d.satirlar || []).filter(x => izin.includes(x.engine)).map(es), kaynak: (d.kaynak || "") + " · görüntüde eşlendi (müşteri → alıcı)"};
+    // F5 (kullanıcı 1 Eki "musteri demicez" · onarım turu 2): veri canlı veritabanının sha256'lı kopyası, dokunulmaz; GÖRÜNTÜDE her geçiş anlamına göre
+    //   (iş ortağı · aday · alıcı) satır satır eşlenir — karar tablosu tools/kur/f5_kurallar.json (AD-TABLOSU-SONUC :14-16)
+    const es = (x, i) => { const y = {...x}; for (const [alan, eski, yeni] of (d.sha256 === F5_KURAL.sha ? F5_KURAL.t[i] || [] : [])) y[alan] = String(y[alan] || "").replace(eski, yeni); return y; };
+    return {kurallar: (d.satirlar || []).map(es).filter(x => izin.includes(x.engine)), kaynak: (d.kaynak || "") + " · kaynak metindeki kelimeler görüntüde düz Türkçeye çevrildi"};
   } catch (e) { return {hata: String(e.message || e)}; }
 }
 function KuralPanel({s}) {

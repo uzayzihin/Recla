@@ -295,7 +295,7 @@ def govde_yamala(s, P, kampus):
         '<span>Tek prototip · /app\'in kendisi. Senaryo (A · B · C) ve renk burada ve üst şeritte; telefonda tam ekran.</span>')
     y.r('<li>Sol üstteki ≡ → en üstte iş seçici. Sol alttaki profil de aynı listeyi açar.</li>',
         '<li>Sol üstteki ≡ → en üstte Recla, altında iş seçici. Sol alttaki profil de aynı listeyi açar.</li>')
-    y.r('<span>Recla · Prototip 4 · olgular kayıttan, adaylar örnek</span>', '<span>Recla · tek prototip · olgular kayıttan, adaylar örnek</span>')
+    y.r('<span>Recla · Prototip 4 · olgular kayıttan, adaylar örnek</span>', '<span>Olgular Recla kayıtlarından; adaylar örnek</span>')  # F1 onarım 2 (denetçi N1): "tek prototip" sözü 0
     onarim_yamala(y, P)
     # ONARIM 2 · 17:14 "Kaynak İzi diyecek ders tabiri yerine": /app'in görünen metninde "ders" terimi Kaynak izi olur (örnek müşteri
     #   metinlerindeki "deneme dersi · 4 derslik paket" kurs anlamında, dokunulmaz; kullanıcının sözünün alıntısı birebir kalır)
@@ -812,7 +812,7 @@ UYUM_YAMA = [
 UYUM_TOPLU = [('cryptohighway.md:', 'CryptoHighway kaydı · satır '), ('CLAUDE.md kural 4', 'Recla kuralı: dış aksiyon açık onay ister'),
     # F3 (2 Eki · şef fark listesi): kaynaksız kırmızı görünür yüzeyde 0 (PPB vurgusu Recla Beyni yeşili, kaynak kur_palet.PPB_KAYNAK)
     ('m.content = palet === "mevcut" ? "#F6F4EF" : "#FF0033";', 'm.content = palet === "mevcut" ? "#F6F4EF" : "#F9F9F7";'),
-    ('["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: ', '["Renk: Claude iPhone yüzeyi × Recla Beyni vurgusu", "F3 (2 Eki fark listesi, 05:3x düzeltme): kullanıcı 29 Eyl 04:17 \\"rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde\\"; zemin, kart ve yazı Claude iPhone ölçümü, vurgu Recla Beyni turuncusu #C85A3A, durum ışığı yeşil #34C759; 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: '),
+    ('["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: ', '["Renk: sohbet uygulaması yüzeyi × Recla Beyni vurgusu", "F3 (2 Eki fark listesi, 05:3x düzeltme): kullanıcı 29 Eyl 04:17 \\"rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde\\"; zemin, kart ve yazı referans sohbet uygulamasının ölçümü, vurgu Recla Beyni turuncusu #C85A3A, durum ışığı yeşil #34C759; 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: '),
     (' Eylem rengi tek; zemin nötr, kırmızı yalnız eylemde ve ilerlemede (60·30·10).', ' Eylem rengi tek; zemin nötr, vurgu yalnız eylemde ve ilerlemede (60·30·10).'),
     ('Mevcut /app paleti anahtarda ikinci seçenek (kural 6).', 'Palet denemeleri yalnız /karsilastirma\'da; /app tek sürüm.'),
     ('["Renk: #FF0033 varsayılan, mevcut /app yan yana"', '["Renk: PPB paleti, denemeler /karsilastirma\'da"')]
@@ -830,9 +830,13 @@ def uyum_yamala(y):
 #   her biçim aday'a ekiyle çevrilir; bilinmeyen ek basımı durdurur.
 def musterisiz(s, tam=True):
     j = json.loads((K / 'tools/kur/f5_kelime.json').read_text())
-    if tam:
-        if s.count('__F5_ALICI__') != 1: sys.exit('F5: __F5_ALICI__ yer tutucusu 1 değil')
-        s = s.replace('__F5_ALICI__', json.dumps(j['alici'], ensure_ascii=True))
+    if tam:  # onarım turu 2: Kurallar görüntüsü satır satır anlam tablosundan (tools/kur/f5_kurallar.json); tablo motor kopyasının sha'sına bağlı
+        kt = json.loads((K / 'tools/kur/f5_kurallar.json').read_text()); mk = json.loads((K / 'prototip/motor-kurallari.json').read_text())
+        if kt['motor_sha256'] != mk.get('sha256'): sys.exit('F5: motor-kurallari.json değişmiş, f5_kurallar.json yeniden karar ister')
+        t = {}
+        for x in kt['satirlar']: t.setdefault(str(x['satir']), []).append([x['alan'], x['kaynak_kelime'], x['yeni_kelime']])
+        if s.count('__F5_KURAL__') != 1: sys.exit('F5: __F5_KURAL__ yer tutucusu 1 değil')
+        s = s.replace('__F5_KURAL__', json.dumps({'sha': kt['motor_sha256'], 't': t}, ensure_ascii=True, separators=(',', ':')))
     for a, b in j['ozel']:
         if a not in s and tam: sys.exit(f'F5 EŞLEŞME 0: {a!r}')
         s = s.replace(a, b)
@@ -846,7 +850,7 @@ def musterisiz(s, tam=True):
         if ek not in j['ek']: sys.exit(f'F5 bilinmeyen büyük ek: {m.group(0)!r}')
         return 'ADAY' + j['ek'][ek].replace('ı', 'I').upper()
     s = re.sub(r'MÜŞTERİ(\w*)', buyuk, s)
-    assert 'üşteri' not in s and 'ÜŞTERİ' not in s
+    assert 'üşteri' not in s and 'ÜŞTERİ' not in s and not re.search(r'(?i)m[üu]şt(?![a-zçğıöşü])', s)  # kesik kök de (C3)
     if not tam: return s
     # F14 (2 Eki · kullanıcı 28 Eyl 17:14 "Kaynak İzi diyecek ders tabiri yerine"): /app'in görünen metninde "ders" 0. Örnek işlerdeki kurs
     #   anlamı (özel ders işi) da "oturum" olur; kaynak anlamı DERS_YAMA'da Kaynak izi oldu.

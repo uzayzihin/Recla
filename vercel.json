@@ -9,7 +9,9 @@
     { "source": "/satin-al", "destination": "/#teshis-formu", "permanent": false },
     { "source": "/ret.html/:token", "destination": "/ret/:token", "permanent": true },
     { "source": "/vaka/supervise-geo", "destination": "/vaka/danismanlik-gorunurluk", "permanent": false },
-    { "source": "/vaka/supervise-geo/:yol*", "destination": "/vaka/danismanlik-gorunurluk", "permanent": false }
+    { "source": "/vaka/supervise-geo/:yol*", "destination": "/vaka/danismanlik-gorunurluk", "permanent": false },
+    { "source": "/pb", "destination": "/app", "permanent": false },
+    { "source": "/pb/:yol*", "destination": "/app", "permanent": false }
   ],
   "rewrites": [
     { "source": "/randevu", "destination": "/randevu.html" },

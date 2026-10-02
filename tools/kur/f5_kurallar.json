@@ -1,0 +1,436 @@
+{
+ "kaynak": "F5 onarım turu 2 (şef Recla Move [fc9292] 2 Eki): Robot › Kurallar görüntüsü — canlı veritabanı kopyası (prototip/motor-kurallari.json, sha256) DOKUNULMAZ; görüntüde her \"müşteri\" anlamına göre: Recla/operatörün ödeyen işletmesi → iş ortağı · henüz ödememiş → aday · iş ortağının kendi alıcısı → alıcı (Bilinc/orkestra/plan-anlik/20261001-AD-TABLOSU-SONUC.md :14-16). Sırayla, alandaki ilk geçiş değişir.",
+ "motor_sha256": "4ed4278dc70d87259ba5e768acf009be6107da8bb085ee0706a281b11ab8fd24",
+ "satirlar": [
+  {
+   "satir": 5,
+   "motor": "business",
+   "bolum": "§1.1",
+   "alan": "ozet",
+   "kaynak_kelime": "potansiyel müşteri sayısının",
+   "anlam": "aday (prospect, henüz ödememiş · :16)",
+   "yeni_kelime": "aday sayısının",
+   "gerekce": "satış görüşmesinde muhtaçlık: satıcının henüz ödemeyen olası alıcıları"
+  },
+  {
+   "satir": 43,
+   "motor": "business",
+   "bolum": "§3.2",
+   "alan": "ozet",
+   "kaynak_kelime": "Müşterinin",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "Alıcının",
+   "gerekce": "metin yazımı: işletmenin kendi alıcısının sorunu"
+  },
+  {
+   "satir": 44,
+   "motor": "business",
+   "bolum": "§3.2",
+   "alan": "heading",
+   "kaynak_kelime": "MÜŞTERİ",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "ALICI",
+   "gerekce": "işletmenin kendi alıcısının davranışı (geç ödeme, randevu)"
+  },
+  {
+   "satir": 44,
+   "motor": "business",
+   "bolum": "§3.2",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcı",
+   "gerekce": "aynı bölüm: işletmenin alıcısı geç ödüyor"
+  },
+  {
+   "satir": 51,
+   "motor": "business",
+   "bolum": "§3.8",
+   "alan": "ozet",
+   "kaynak_kelime": "Müşteriye",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "Alıcıya",
+   "gerekce": "görüşmedeki karşı taraf: işletmenin alıcısı"
+  },
+  {
+   "satir": 87,
+   "motor": "business",
+   "bolum": "§7.5",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteriye",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcıya",
+   "gerekce": "işletmenin alıcısıyla konuşma sınırı"
+  },
+  {
+   "satir": 87,
+   "motor": "business",
+   "bolum": "§7.5",
+   "alan": "ozet",
+   "kaynak_kelime": "Müşteri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "Alıcı",
+   "gerekce": "aynı bölüm"
+  },
+  {
+   "satir": 89,
+   "motor": "business",
+   "bolum": "§8.2",
+   "alan": "ozet",
+   "kaynak_kelime": "müşterinin",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcının",
+   "gerekce": "eğitimdeki gerçek alıcı"
+  },
+  {
+   "satir": 110,
+   "motor": "legal",
+   "bolum": "§0.1",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri değil",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "iş ortağı değil",
+   "gerekce": "\"hizmet sağlayıcısı Recla/Yusuf'tur\": Recla'nın ödeyen işletmesi (şef örneği)"
+  },
+  {
+   "satir": 116,
+   "motor": "legal",
+   "bolum": "§9.1",
+   "alan": "ozet",
+   "kaynak_kelime": "müşterilerimiz",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "iş ortaklarımız",
+   "gerekce": "Recla'nın uydurma referans cümlesi (yasak): Recla'nın ödeyen işletmeleri"
+  },
+  {
+   "satir": 116,
+   "motor": "legal",
+   "bolum": "§9.1",
+   "alan": "ozet",
+   "kaynak_kelime": "Referans müşteri",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "Referans iş ortağı",
+   "gerekce": "Recla'nın referans işletmesi"
+  },
+  {
+   "satir": 120,
+   "motor": "list",
+   "bolum": "§5.2",
+   "alan": "ozet",
+   "kaynak_kelime": "İlk müşteri hedefi",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "İlk iş ortağı hedefi",
+   "gerekce": "Recla'nın ilk ödeyen işletmesi (şef örneği)"
+  },
+  {
+   "satir": 125,
+   "motor": "list",
+   "bolum": "§7.4",
+   "alan": "ozet",
+   "kaynak_kelime": "tüketici müşterili",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "tüketici alıcılı",
+   "gerekce": "dikeyin kendi alıcıları tüketici"
+  },
+  {
+   "satir": 128,
+   "motor": "marketing",
+   "bolum": "§0",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcı",
+   "gerekce": "§0 taban metrik: işletmenin dönem başına alıcısı"
+  },
+  {
+   "satir": 128,
+   "motor": "marketing",
+   "bolum": "§0",
+   "alan": "ozet",
+   "kaynak_kelime": "Müşteri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "Alıcı",
+   "gerekce": "işletmenin alıcı başı değeri"
+  },
+  {
+   "satir": 134,
+   "motor": "marketing",
+   "bolum": "§10",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteriler",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcılar",
+   "gerekce": "sektörün alıcıları nasıl satın alıyor"
+  },
+  {
+   "satir": 141,
+   "motor": "marketing",
+   "bolum": "§5",
+   "alan": "heading",
+   "kaynak_kelime": "müşteri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcı",
+   "gerekce": "soğuk başlangıç: araştırma için işletmenin alıcısı yok (§2 avatar · §4 alıcı görüşmesi); denetçi örneği \"Varsa az sayıdaki alıcıyı\" bu yüzden alıcı kalır"
+  },
+  {
+   "satir": 141,
+   "motor": "marketing",
+   "bolum": "§5",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteriyi",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcıyı",
+   "gerekce": "aynı bölüm: görüşülecek alıcı"
+  },
+  {
+   "satir": 141,
+   "motor": "marketing",
+   "bolum": "§5",
+   "alan": "ozet",
+   "kaynak_kelime": "müşterile",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcıla",
+   "gerekce": "komşu pazardaki işletmelerin alıcıları (kaynak metin bu noktada kesik)"
+  },
+  {
+   "satir": 143,
+   "motor": "marketing",
+   "bolum": "§9",
+   "alan": "ozet",
+   "kaynak_kelime": "Müşteri başına",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "Alıcı başına",
+   "gerekce": "hedef işletmenin kendi alıcısı başına kazancı"
+  },
+  {
+   "satir": 158,
+   "motor": "marketing",
+   "bolum": "En büyük engel: SEN BİR RİSKSİN",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "iş ortağı",
+   "gerekce": "operatörün (Recla) ilk ödeyen işletmesi: deneyim için iş ortağı lazım"
+  },
+  {
+   "satir": 158,
+   "motor": "marketing",
+   "bolum": "En büyük engel: SEN BİR RİSKSİN",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "iş ortağı",
+   "gerekce": "aynı cümle"
+  },
+  {
+   "satir": 159,
+   "motor": "marketing",
+   "bolum": "FİYAT ARALIKLARI — reklam projesi yürütm",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteride",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "iş ortağında",
+   "gerekce": "fiyat aralığı: operatörün ilk ödeyen işletmesi"
+  },
+  {
+   "satir": 160,
+   "motor": "marketing",
+   "bolum": "GERİ İTME — açıklayarak, uzlaşarak değil",
+   "alan": "ozet",
+   "kaynak_kelime": "Müşteri",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "İş ortağı",
+   "gerekce": "operatöre ekleme isteyen işletme"
+  },
+  {
+   "satir": 164,
+   "motor": "marketing",
+   "bolum": "GÜVEN ÖĞELERİNİN SIRASI [EKLENTİ]",
+   "alan": "ozet",
+   "kaynak_kelime": "hasta/müşteri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "hasta/alıcı",
+   "gerekce": "işletmenin alıcı hikâyeleri"
+  },
+  {
+   "satir": 166,
+   "motor": "marketing",
+   "bolum": "İki içeriden kaynak",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcı",
+   "gerekce": "araştırma kaynağı: dönüşmüş alıcı"
+  },
+  {
+   "satir": 168,
+   "motor": "marketing",
+   "bolum": "İki tuzak",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcı",
+   "gerekce": "alıcı görüşmesi"
+  },
+  {
+   "satir": 170,
+   "motor": "marketing",
+   "bolum": "İtiraz karşılama",
+   "alan": "ozet",
+   "kaynak_kelime": "müşterilerinin",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcılarının",
+   "gerekce": "iş ortağına huniyi kendi alıcılarının gözünden anlat"
+  },
+  {
+   "satir": 174,
+   "motor": "marketing",
+   "bolum": "KOMŞU PAZARDAN ÖDÜNÇ ALMA — dört adım [E",
+   "alan": "ozet",
+   "kaynak_kelime": "müşterisi",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcısı",
+   "gerekce": "örnek oyuncunun alıcıları"
+  },
+  {
+   "satir": 175,
+   "motor": "marketing",
+   "bolum": "KULLANIM NOTU",
+   "alan": "ozet",
+   "kaynak_kelime": "Müşteri arıyorsa",
+   "anlam": "aday (prospect, henüz ödememiş · :16)",
+   "yeni_kelime": "Aday arıyorsa",
+   "gerekce": "operatör henüz ödemeyen işletme arıyor (§9 Aday bul)"
+  },
+  {
+   "satir": 175,
+   "motor": "marketing",
+   "bolum": "KULLANIM NOTU",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri yoksa",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "iş ortağı yoksa",
+   "gerekce": "motoru çalıştıracak ödeyen işletme"
+  },
+  {
+   "satir": 182,
+   "motor": "marketing",
+   "bolum": "Ölçekleme sırası",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "iş ortağı",
+   "gerekce": "vaka çalışması: operatörün ödeyen işletmesi"
+  },
+  {
+   "satir": 182,
+   "motor": "marketing",
+   "bolum": "Ölçekleme sırası",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteriye",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "iş ortağına",
+   "gerekce": "aynı iş ortağına bir sonraki proje (şef örneği)"
+  },
+  {
+   "satir": 184,
+   "motor": "marketing",
+   "bolum": "Operatör kim",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri bulma",
+   "anlam": "aday (prospect, henüz ödememiş · :16)",
+   "yeni_kelime": "aday bulma",
+   "gerekce": "§9 Aday bul bölümünün adı"
+  },
+  {
+   "satir": 187,
+   "motor": "marketing",
+   "bolum": "Proje matematiği — ROI",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcı",
+   "gerekce": "ROI: işletmenin alıcı başı değeri"
+  },
+  {
+   "satir": 192,
+   "motor": "marketing",
+   "bolum": "SPIN — dört katman",
+   "alan": "ozet",
+   "kaynak_kelime": "müşterileriniz",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcılarınız",
+   "gerekce": "SPIN sorusu iş ortağına: onun alıcıları"
+  },
+  {
+   "satir": 192,
+   "motor": "marketing",
+   "bolum": "SPIN — dört katman",
+   "alan": "ozet",
+   "kaynak_kelime": "müşterileri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcıları",
+   "gerekce": "aynı"
+  },
+  {
+   "satir": 192,
+   "motor": "marketing",
+   "bolum": "SPIN — dört katman",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcı",
+   "gerekce": "aynı"
+  },
+  {
+   "satir": 192,
+   "motor": "marketing",
+   "bolum": "SPIN — dört katman",
+   "alan": "ozet",
+   "kaynak_kelime": "müşt",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcı",
+   "gerekce": "aynı (kaynak metin kesik \"müşt\")"
+  },
+  {
+   "satir": 193,
+   "motor": "marketing",
+   "bolum": "Standart zincir",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteri dilinden",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "alıcı dilinden",
+   "gerekce": "işletmenin alıcısının dili"
+  },
+  {
+   "satir": 210,
+   "motor": "offer",
+   "bolum": "§1",
+   "alan": "ozet",
+   "kaynak_kelime": "Müşterisi",
+   "anlam": "alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "Alıcısı",
+   "gerekce": "dikeyin (OSGB · SMMM · klinik) kendi alıcısı tacir/esnaf mı"
+  },
+  {
+   "satir": 211,
+   "motor": "offer",
+   "bolum": "§1",
+   "alan": "ozet",
+   "kaynak_kelime": "Alıcının kendi müşterileri",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14) + alıcı (customer, iş ortağının kendi alıcısı · :15)",
+   "yeni_kelime": "İş ortağının kendi alıcıları",
+   "gerekce": "şef örneği: kaynaktaki \"Alıcı\" Recla'nın işletmesi, \"müşterileri\" onun alıcıları"
+  },
+  {
+   "satir": 219,
+   "motor": "offer",
+   "bolum": "§2.5",
+   "alan": "ozet",
+   "kaynak_kelime": "müşteriden",
+   "anlam": "iş ortağı (client, Recla/operatörün ödeyen işletmesi · AD-TABLOSU :14)",
+   "yeni_kelime": "iş ortağından",
+   "gerekce": "teslim kapsamı: operatörün ödeyen işletmesi"
+  }
+ ]
+}

@@ -1859,20 +1859,17 @@ const YONERGE = {
 // Dosya yoksa canlının hata dalı basılır ("Kurallar okunamadı."); uydurma kural yazılmaz (eski prototipteki üç örnek satır kalktı).
 // deneme 4: dosya tools/kur/kur_motor_kurallari.py ile canlının kendi çağrısından (motor_kurallari(), anon GET, salt okuma) basılır; kaynak etiketi
 //   "canlı veritabanından kopya · <an>". Satırda < > canlıdaki gibi silinir (rcKuralSatiri :5596-5603).
-const F5_ALICI = {"": "al\u0131c\u0131", "ler": "al\u0131c\u0131lar", "leri": "al\u0131c\u0131lar\u0131", "lere": "al\u0131c\u0131lara", "lerin": "al\u0131c\u0131lar\u0131n", "nin": "al\u0131c\u0131n\u0131n", "ye": "al\u0131c\u0131ya", "yi": "al\u0131c\u0131y\u0131", "si": "al\u0131c\u0131s\u0131", "li": "al\u0131c\u0131l\u0131", "den": "al\u0131c\u0131dan", "de": "al\u0131c\u0131da", "le": "al\u0131c\u0131la", "lerimiz": "al\u0131c\u0131lar\u0131m\u0131z", "lerinin": "al\u0131c\u0131lar\u0131n\u0131n", "leriniz": "al\u0131c\u0131lar\u0131n\u0131z"};
-function f5Alici(t) { if (typeof t !== "string") return t;
-  return t.replace(/([Mm])\u00fc\u015fteri([a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc]*)/g, (z, h, e) => e in F5_ALICI ? (h === "M" ? F5_ALICI[e].charAt(0).toLocaleUpperCase("tr-TR") + F5_ALICI[e].slice(1) : F5_ALICI[e]) : z)
-    .replace(/M\u00dc\u015eTER\u0130/g, "ALICI"); }
+const F5_KURAL = {"sha":"4ed4278dc70d87259ba5e768acf009be6107da8bb085ee0706a281b11ab8fd24","t":{"5":[["ozet","potansiyel m\u00fc\u015fteri say\u0131s\u0131n\u0131n","aday say\u0131s\u0131n\u0131n"]],"43":[["ozet","M\u00fc\u015fterinin","Al\u0131c\u0131n\u0131n"]],"44":[["heading","M\u00dc\u015eTER\u0130","ALICI"],["ozet","m\u00fc\u015fteri","al\u0131c\u0131"]],"51":[["ozet","M\u00fc\u015fteriye","Al\u0131c\u0131ya"]],"87":[["ozet","m\u00fc\u015fteriye","al\u0131c\u0131ya"],["ozet","M\u00fc\u015fteri","Al\u0131c\u0131"]],"89":[["ozet","m\u00fc\u015fterinin","al\u0131c\u0131n\u0131n"]],"110":[["ozet","m\u00fc\u015fteri de\u011fil","i\u015f orta\u011f\u0131 de\u011fil"]],"116":[["ozet","m\u00fc\u015fterilerimiz","i\u015f ortaklar\u0131m\u0131z"],["ozet","Referans m\u00fc\u015fteri","Referans i\u015f orta\u011f\u0131"]],"120":[["ozet","\u0130lk m\u00fc\u015fteri hedefi","\u0130lk i\u015f orta\u011f\u0131 hedefi"]],"125":[["ozet","t\u00fcketici m\u00fc\u015fterili","t\u00fcketici al\u0131c\u0131l\u0131"]],"128":[["ozet","m\u00fc\u015fteri","al\u0131c\u0131"],["ozet","M\u00fc\u015fteri","Al\u0131c\u0131"]],"134":[["ozet","m\u00fc\u015fteriler","al\u0131c\u0131lar"]],"141":[["heading","m\u00fc\u015fteri","al\u0131c\u0131"],["ozet","m\u00fc\u015fteriyi","al\u0131c\u0131y\u0131"],["ozet","m\u00fc\u015fterile","al\u0131c\u0131la"]],"143":[["ozet","M\u00fc\u015fteri ba\u015f\u0131na","Al\u0131c\u0131 ba\u015f\u0131na"]],"158":[["ozet","m\u00fc\u015fteri","i\u015f orta\u011f\u0131"],["ozet","m\u00fc\u015fteri","i\u015f orta\u011f\u0131"]],"159":[["ozet","m\u00fc\u015fteride","i\u015f orta\u011f\u0131nda"]],"160":[["ozet","M\u00fc\u015fteri","\u0130\u015f orta\u011f\u0131"]],"164":[["ozet","hasta/m\u00fc\u015fteri","hasta/al\u0131c\u0131"]],"166":[["ozet","m\u00fc\u015fteri","al\u0131c\u0131"]],"168":[["ozet","m\u00fc\u015fteri","al\u0131c\u0131"]],"170":[["ozet","m\u00fc\u015fterilerinin","al\u0131c\u0131lar\u0131n\u0131n"]],"174":[["ozet","m\u00fc\u015fterisi","al\u0131c\u0131s\u0131"]],"175":[["ozet","M\u00fc\u015fteri ar\u0131yorsa","Aday ar\u0131yorsa"],["ozet","m\u00fc\u015fteri yoksa","i\u015f orta\u011f\u0131 yoksa"]],"182":[["ozet","m\u00fc\u015fteri","i\u015f orta\u011f\u0131"],["ozet","m\u00fc\u015fteriye","i\u015f orta\u011f\u0131na"]],"184":[["ozet","m\u00fc\u015fteri bulma","aday bulma"]],"187":[["ozet","m\u00fc\u015fteri","al\u0131c\u0131"]],"192":[["ozet","m\u00fc\u015fterileriniz","al\u0131c\u0131lar\u0131n\u0131z"],["ozet","m\u00fc\u015fterileri","al\u0131c\u0131lar\u0131"],["ozet","m\u00fc\u015fteri","al\u0131c\u0131"],["ozet","m\u00fc\u015ft","al\u0131c\u0131"]],"193":[["ozet","m\u00fc\u015fteri dilinden","al\u0131c\u0131 dilinden"]],"210":[["ozet","M\u00fc\u015fterisi","Al\u0131c\u0131s\u0131"]],"211":[["ozet","Al\u0131c\u0131n\u0131n kendi m\u00fc\u015fterileri","\u0130\u015f orta\u011f\u0131n\u0131n kendi al\u0131c\u0131lar\u0131"]],"219":[["ozet","m\u00fc\u015fteriden","i\u015f orta\u011f\u0131ndan"]]}};  // {sha: motor-kurallari.json sha256, t: {satır: [[alan, kaynak kelime, yeni kelime], …]}} · basımda f5_kurallar.json'dan
 const MOTOR_ESLEME = {marketing: ["marketing"], business: ["business"], automation: ["offer", "list", "outreach", "call", "legal", "frame", "prototype", "swarm", "meta", "delivery", "measure"]};
 async function motorKurallari(anahtar) {
   try {
     const r = await fetch("/prototip/motor-kurallari.json", {cache: "no-store"});
     if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return {hata: `prototip veritabanına bağlı değil (motor-kurallari.json ${r.status})`};
     const d = await r.json(); const izin = MOTOR_ESLEME[anahtar] || [];
-    // F5 (kullanıcı 1 Eki "musteri demicez"): veri canlı veritabanının sha256'lı kopyası, dokunulmaz; GÖRÜNTÜDE kelime eşlenir (kurallardaki aday =
-    //   Recla kullanıcısının alıcısı → alıcı, tools/kur/f5_kelime.json 'alici')
-    const es = x => ({...x, heading: f5Alici(x.heading), ozet: f5Alici(x.ozet)});
-    return {kurallar: (d.satirlar || []).filter(x => izin.includes(x.engine)).map(es), kaynak: (d.kaynak || "") + " · görüntüde eşlendi (aday → alıcı)"};
+    // F5 (kullanıcı 1 Eki "musteri demicez" · onarım turu 2): veri canlı veritabanının sha256'lı kopyası, dokunulmaz; GÖRÜNTÜDE her geçiş anlamına göre
+    //   (iş ortağı · aday · alıcı) satır satır eşlenir — karar tablosu tools/kur/f5_kurallar.json (AD-TABLOSU-SONUC :14-16)
+    const es = (x, i) => { const y = {...x}; for (const [alan, eski, yeni] of (d.sha256 === F5_KURAL.sha ? F5_KURAL.t[i] || [] : [])) y[alan] = String(y[alan] || "").replace(eski, yeni); return y; };
+    return {kurallar: (d.satirlar || []).map(es).filter(x => izin.includes(x.engine)), kaynak: (d.kaynak || "") + " · kaynak metindeki kelimeler görüntüde düz Türkçeye çevrildi"};
   } catch (e) { return {hata: String(e.message || e)}; }
 }
 function KuralPanel({s}) {
@@ -2864,7 +2861,7 @@ function DahaEkrani() {
       </div>
       <div className="liste"><button className="satir kirmizi-yazi" onClick=${() => ui.tabakaAc(h`<${DurdurTabaka}/>`, "Robotları durdur")}>Robotları durdurmayı iste</button></div>
       <div className="grup-alt" style=${{textAlign: "center", display: "flex", flexDirection: "column", gap: 8, alignItems: "center"}}>
-        <span>Recla · tek prototip · olgular kayıttan, adaylar örnek</span>
+        <span>Olgular Recla kayıtlarından; adaylar örnek</span>
         <button className="hap" onClick=${surum} disabled=${denetle}>${denetle ? "Denetleniyor…" : "Güncellemeleri denetle"}</button>
       </div>
     </div>
@@ -2894,7 +2891,7 @@ function Kurulum() {
   <//>`;
 }
 const KARARLAR = [
-  ["Renk: Claude iPhone yüzeyi × Recla Beyni vurgusu", "F3 (2 Eki fark listesi, 05:3x düzeltme): kullanıcı 29 Eyl 04:17 \"rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde\"; zemin, kart ve yazı Claude iPhone ölçümü, vurgu Recla Beyni turuncusu #C85A3A, durum ışığı yeşil #34C759; 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: \"rengimiz de buydu cani ver\". Eylem rengi tek; zemin nötr, vurgu yalnız eylemde ve ilerlemede (60·30·10).", "D-A2 · D-A5 · D-C5 · D-F1 · K3"],
+  ["Renk: sohbet uygulaması yüzeyi × Recla Beyni vurgusu", "F3 (2 Eki fark listesi, 05:3x düzeltme): kullanıcı 29 Eyl 04:17 \"rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde\"; zemin, kart ve yazı referans sohbet uygulamasının ölçümü, vurgu Recla Beyni turuncusu #C85A3A, durum ışığı yeşil #34C759; 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: \"rengimiz de buydu cani ver\". Eylem rengi tek; zemin nötr, vurgu yalnız eylemde ve ilerlemede (60·30·10).", "D-A2 · D-A5 · D-C5 · D-F1 · K3"],
   ["Sen onaylamadan hiçbir şey gitmez", "Her taslak onay kartında durur; onaydan sonra ne olacağı kartın altında yazar.", "D-E1 · D-E2 · D-E4 · D-E11 · K4"],
   ["Evet demek tek hareket", "Sağa kaydır onaylar, sola kaydır atlar; düğmeler de yanında.", "D-C2 · D-C6 · D-C4"],
   ["Dört iş ekranı + Daha", "Sohbet · Onay · Cevaplar · Adaylar; kampüs adlı ekran yok.", "D-A7 · D-A1 · K1"],

@@ -6,7 +6,8 @@
 import { chromium, sunucu } from './srv.mjs';
 const L = 'a-zçğıöşüâîû';
 const katla = t => t.replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr');
-const DESEN = [['müşteri', /m[üu][şs]ter[iı]/], ['lider robot', /lider robot/], ['şef', new RegExp(`(^|[^${L}])şef(ler|in|e|i)?([^${L}]|$)`)], ['savaş lordu', /savaş lordu|first systemized|orkestra şefi/],
+// onarım 2: kesik kök "müşt" (C3) ve Kurallar kaynak satırında yanlış eşleme etiketi "(… → alıcı)" (C2) de bulgu
+const DESEN = [['müşteri', /m[üu][şs]t(?:er[iı]|(?![a-zçğıöşü]))/], ['yanlış eşleme etiketi', /görüntüde eşlendi|→ alıcı\)/], ['lider robot', /lider robot/], ['şef', new RegExp(`(^|[^${L}])şef(ler|in|e|i)?([^${L}]|$)`)], ['savaş lordu', /savaş lordu|first systemized|orkestra şefi/],
   ['#FF0033', /#ff0033|#e0002e/], ['senaryo seçici', /senaryo ?(\(?a ?· ?b|a\/b|seç)|prototip: akış/], ['ders', new RegExp(`(^|[^${L}])ders(ler|leri|i|in|te|ten)?([^${L}]|$)`)]];
 // "derse" (koşul fiili: "ne derse desin", "'evet' derse") ve kural metnindeki genel "senaryo" sözcüğü ders/F13 anlamı taşımaz (denetçi F14 notu)
 const { srv, U } = await sunucu(); const b = await chromium.launch(); const bul = []; let olcum = 0;
@@ -29,6 +30,10 @@ for (const w of [375, 1280]) {
       await p.locator('button:visible', { hasText: /^Kurallar$/ }).first().click(); await p.waitForTimeout(900);
       const kr = await p.evaluate(() => (document.querySelector('.kr') || {}).innerText || '');
       if (!kr) bul.push(`${w} ${r} · Kurallar kör (liste yok)`); await tara(p, `${w} ${r} · Kurallar`);
+      // C1 (onarım 2): anlam seçimi — şefin ve denetçinin örnek cümleleri görüntüde ad tablosunun kelimesiyle (tools/kur/f5_kurallar.json)
+      const BEKLE = { 'AI Automation': ['hizmet sağlayıcısı Recla/Yusuf\'tur, iş ortağı değil', 'İlk iş ortağı hedefi', 'İş ortağının kendi alıcıları'],
+        'Strategic Marketing': ['Aynı iş ortağına', 'deneyim için iş ortağı lazım, iş ortağı için deneyim', 'Varsa az sayıdaki alıcıyı kullan'] }[r] || [];
+      for (const x of BEKLE) if (!kr.includes(x)) bul.push(`${w} ${r} · Kurallar: anlam eşlemesi yok "${x}"`);
     }
     for (let i = 0; i < adimSay; i++) {
       await robotAc(p, r); const a = p.locator('button.adim:visible').nth(i); const ad = (await a.innerText()).split('\n')[0];
