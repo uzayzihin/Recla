@@ -1,5 +1,14 @@
+/* Recla Beyni her yerde (fiş 20260928-1825) · YALNIZ PROTOTİP
+   Tasarım dili: robotlar nöron kümesi · gerçek hareket ışık · onay kapısı görünür · MONEY IN ödül ışığı yalnız gerçek para olayında.
+   Kaynak: tools/kur/beyin_katman.src.js → kur_beyin_her_yer.py veriyi gömer → /prototip/beyin-katman.js
+   Veri: /robots/hareket.json (15 dk'da bir yazılır) · /<iş ortağı>/hareket.json (sahip akışı olan iş ortağı) · /beyin/odul.json ·
+   gömülü: iş ortağı kartlarının makine satırları · kaynak izi kimlikleri · envanter sayıları (basım anı yazılı).
+   Sahte canlılık yok: ışık yalnız gerçek satırdan; kayıt 60 dk'dan eskiyse ışık sönük + "son kayıt N önce", kaynak yoksa tek satır neden (2 Eki F2: "akış durdu" yazılmaz).
+   Hareket: açılışta bant görünürse son satırlar BİR KEZ akar (en çok ~6 sn), sonra durağan; sonsuz döngü yok.
+   prefers-reduced-motion: hareket 0 (kümeler durağan yanar). */
 (function () {
   "use strict";
+  // bulgu 15 (1 Eki bağımsız denetim): aynı sayfada /robots/hareket.json'u üç betik ayrı ayrı, aynı anda istiyordu (beyin.js · bu katman · sayfanın
   //   kendi canlı şeridi). Tek istek paylaşılır: yoldaki ya da 15 sn içinde bitmiş cevap her okuyucuya kopyasıyla verilir. Yalnız bu yolun GET'i;
   //   öteki her istek dokunulmadan geçer. beyin.js aynı parçayı taşır (hangisi önce koşarsa o kurar, ikinci kurmaz).
   (function () {
@@ -57,18 +66,23 @@
   function rastgele(t) { return function () { t |= 0; t = t + 0x6D2B79F5 | 0; var x = Math.imul(t ^ t >>> 15, 1 | t); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
   if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
   var MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
-  var YAZI = "rgba(246,244,239,.92)", SOLUK = "#A9A69C"  , NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#F28B82"  , KOTU_SOLUK = "rgba(242,139,130,.75)", AMBER = "#E8B45A", KAPI = "#E8B45A"  ;
+  var YAZI = "rgba(246,244,239,.92)", SOLUK = "#A9A69C" /* F3: soluk = Recla Beyni --soluk, eeab1bc3 koyu #A9A69C · açık #5B564F (boya); eski soluk B9B6AC iki kaynakta da yoktu */, NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#F28B82" /* F3 DÜZELTME (şef fc9292 2 Eki 05:3x): kötü sonuç = Recla Beyni --kotu, eeab1bc3:beyin/index.html koyu #F28B82 · açık #B3261E (boya) */, KOTU_SOLUK = "rgba(242,139,130,.75)", AMBER = "#E8B45A", KAPI = "#E8B45A" /* onarım 1 (şef fc9292, F3 kırmızı/turuncu 0): onay kapısı Recla Beyni amberi, eeab1bc3:beyin/index.html --bekle; açık zeminde #8A5A00 (boya) */;
+  // PB v2 (fiş 20260928-2234): robotlar sayfa zemininde · düz zeminde ızgara 0 · mürekkep zemine göre (açık zeminde koyu), yeşil/turuncu ışık aynı
   function duzZemin() { return kok.getAttribute("data-zemin") === "duz" && kok.getAttribute("data-sahne") !== "beyin"; }
   function acikZemin() { if (!duzZemin()) return false; var t = kok.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
   function ink(a) { return "rgba(" + (acikZemin() ? "11,11,11" : "246,244,239") + "," + a + ")"; }
+  // S16-1 (1 Eki): tuval yazısı AA ≥ 4,5 (tek_tuval_aa.mjs): açık zeminde yeşil YAZI koyu yeşil (#1F7A3A = PPB vurgu metni); #34C759 yalnız ışık/pil/çizgi.
   //   Ödülsüz "MONEY IN · 0" açıkta soluk mürekkep (SOLUK), koyuda eskisi gibi soluk yeşil.
   function yesilYazi() { return acikZemin() ? "#1F7A3A" : YESIL; }
   function odulRenk(v) { return v ? yesilYazi() : (acikZemin() ? SOLUK : "rgba(52,199,89,.85)"); }
+  // PPB (29 Eyl): "1 nokta = 1 kayıt" bilgi taşır → 3:1 · nokta alfası açık .34→.44 (2,26→3,03) · koyu .24→.36 (2,09→3,14) · soluk #6C6B66 [TÜRETİLDİ, yalnız AA] → F3 DÜZELTME 2 Eki: soluk Recla Beyni --soluk #5B564F / #A9A69C
+  // ONARIM 2 · S16: onay kapısı PPB'de Recla Beyni altını (/beyin ile aynı aile): açıkta #8A5A00 (5,62) · koyuda #E8B45A; palet jetonundan okunur
   function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? "#5B564F" : "#A9A69C"; KIRMIZI = a ? "#B3261E" : "#F28B82"; KOTU_SOLUK = a ? "rgba(179,38,30,.75)" : "rgba(242,139,130,.75)"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24));
     var kp = pp ? (getComputedStyle(kok).getPropertyValue("--pp-kapi") || "").trim() : ""; KAPI = kp || (a ? "#8A5A00" : "#E8B45A"); }
 
   // ── ortak veri ──
   var veri = null, veriHata = null, sahipHata = {}, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;
+  // S5-2 (1 Eki · kural 12): "akış durdu" kararı ve gösterilen saat EN YENİ KAYDIN zamanından (son[].zaman); son_yazim yalnız dosyanın yazıldığı an
   //   (yazıcı 15 dk'da bir yazar, kayıt olmasa da tazelenir → kayıt 2 sa 10 dk eskiyken "canlı · son yazım 27 dk önce" yazıyordu).
   function sonKayit(v) { var z = 0; ((v && v.son) || []).forEach(function (r) { var t = Date.parse(r && r.zaman); if (t > z) z = t; }); return z ? new Date(z).toISOString() : null; }
   // Service worker ağ yokken önbellekteki son kopyayı X-Recla-Onbellek başlığıyla (önbelleğe yazılış anı) verir: o veri canlı sayılmaz,
@@ -82,6 +96,7 @@
   // ── bant ──
   function Bant(el) {
     this.el = el; this.tur = el.getAttribute("data-bb"); this.id = el.getAttribute("data-bb-id") || "";
+    // B6 (2 Eki): baş gözlemcisi /p/<ad> için "ortak" yazar (sayfa kaynağında "müşteri" sözü 0, runkeyboard kapısı); iç tür adı aynı kalır
     if (this.tur === "ortak") { this.tur = "musteri"; el.setAttribute("data-bb", this.tur); }
     // baş gözlemcisi ilk kesimi "?" bırakır (iş ortağı adı listesi sayfa kaynağına girmesin): iş ortağı mı genel mi burada çözülür
     if (this.tur === "?") { if (/^\/vaka\//.test(location.pathname)) this.id = V.vaka[this.id] || this.id; this.tur = V.musteri.indexOf(this.id) >= 0 ? "musteri" : "genel"; if (this.tur === "genel") this.id = ""; el.setAttribute("data-bb", this.tur); if (this.id) el.setAttribute("data-bb-id", this.id); else el.removeAttribute("data-bb-id"); }
@@ -115,6 +130,7 @@
       L.girdi = {x: L.dar ? 14 : 14 + ks + 18, y: L.dar ? H * 0.62 : H * 0.52};
       L.kapi = {x: W - (L.dar ? 50 : 96), y1: H * 0.2, y2: H * 0.8};
       L.cikti = {x: W - (L.dar ? 18 : 34), y: H * 0.5};
+      // ONARIM 2 · S3 düzen: son sütunun küme etiketi kapı yazısına çakışmaz (375 "AKIŞ 99 | ONAY KAPISI" bitişikti · 1280 "sen onaylamadan gitmez"
       //   üstüne biniyordu): alan kapı yazısının sol kenarında biter · geniş ekranda sütun 88 px'ten darsa 4 sütun, 2 sıra (etiketler iç içe geçmez)
       var kx = L.kapi.x - 14;
       if (!L.dar) { this.c.font = "500 10px " + MONO; kx = Math.min(kx, L.kapi.x - 8 - this.c.measureText(T().kapiAlt).width / 2 - 8); }
@@ -185,6 +201,7 @@
   Bant.prototype.basCiz = function (alt, v) {
     var L = this.L, k = this.kafa(), t = T(), canli = v && !durdu(v), odulVar = odul && odul.satir > 0;
     this.robot(k.x, k.y, k.s, canli, odulVar);
+    // B ek (şef fc9292 · F2 "akış durdu … tekrar kırık hâli 0"): veri yoksa neden, eskiyse "son kayıt N önce"; "akış durdu" yazılmaz
     var hal = !v ? t.veriYok + " (" + (veriHata || "████") + ")" : onbellek(v) ? t.cevrimdisi + saat(onbellek(v)) : (durdu(v) ? t.durduSon + once(sonKayit(v) || v.son_yazim) : (this.halIsik > .02 ? t.yeni : t.bosta));
     var x = L.dar || L.dikey ? k.x + k.s + 10 : k.x, y1 = L.dar || L.dikey ? k.y + 10 : 16, y2 = L.dar || L.dikey ? k.y + 28 : k.y + k.s + 16;
     if (L.dar || L.dikey) { this.yazi(this.sigdir(t.baslik + (alt ? " · " + alt : ""), (L.dikey ? L.W - 8 : L.kapi.x - 10) - x, 11), x, y1, {p: 11}); this.yazi("● " + hal, x, y2, {r: canli ? yesilYazi() : SOLUK, k: "500"}); }
@@ -321,6 +338,8 @@
     var t = T(), v = this.akisi(), parca = [], el = this.el;
     if (this.tur === "musteri") {
       var k = V.kart[this.id];
+      // onarım 2 · Y2 (şef fc9292): veri alanı "tur":"müşteri" ekrana/title/aria'ya basılmaz; AD-TABLOSU (kur_kelime): ödemeyen → aday, ödeyen → iş ortağı
+      //   Y2b (denetçi 3. tur): etiket tek düz söz, ham alan değeri (kendi-işi · ödemeyen · ücretsiz-başlangıç) yazılmaz: kendi işi (kullanıcının kendi işletmesi
       //   aday değildir) → "kendi işi" · ödeyen → "iş ortağı" · gerisi → "aday"
       var etk = k && (k.alt === "kendi-işi" ? t.turKendi : k.odeme === "ödeyen" ? t.turOrtak : t.turAday);
       parca.push(k ? t.kart + etk + " · " + t.sonHareket + gunYaz(k.son_hareket) : t.kartYok);
@@ -328,9 +347,10 @@
       if (v && v.son) parca.push(v.son.filter(function (s) { return s.sahip === this.id; }, this).length + t.sahipSatir);
     }
     if (!yuklendi) { this.durumEl.textContent = this.durumYazi = t.okunuyor; return; }
+    // F2 (2 Eki · şef fark listesi): "akış durdu · veri alınamadı · ▶ tekrar" kırık hâli yok; veri yoksa tek satır ve ölçülen neden (HTTP kodu ya da ağ)
     if (!v) { el.setAttribute("data-durdu", ""); var nd = this.tur === "musteri" && V.sahip[this.id] ? sahipHata[this.id] : veriHata; this.durumEl.textContent = this.durumYazi = t.veriYok + " (" + (nd || "████") + ")"; this.durumEl.title = (this.tur === "musteri" && V.sahip[this.id] ? V.sahip[this.id] : "/robots/hareket.json") + " → " + (nd || "████"); if (this.dugme) this.dugme.style.display = "none"; return; }
     if (this.dugme) this.dugme.style.display = "";
-    {
+    {  // (f4297ce5'te buradaki "else" yukarıdaki if (this.dugme) satırına bağlanmıştı: düğmeli bantlarda durum satırı kurulmuyordu)
       if (durdu(v)) el.setAttribute("data-durdu", ""); else el.removeAttribute("data-durdu");
       parca.unshift((durdu(v) ? t.durduSon : t.canli) + once(sonKayit(v) || v.son_yazim));
       if (onbellek(v)) parca.unshift(t.cevrimdisi + saat(onbellek(v)));
@@ -342,6 +362,7 @@
       } else if (this.tur === "hareket") parca.push(sayi(sy.g7) + t.g7, sayi(sy.robot && sy.robot.insan) + t.insanKapi);
       else if (this.tur === "app") parca.push(sayi(sy.sonuc && sy.sonuc.bekliyor) + t.bekliyor);
       else if (this.tur !== "musteri") {
+        // ONARIM 1 · S5: robotlar · sistemler · araçlar ilk ekranda (envanter sayıları, ölçüm anıyla); robots bandında öne alınır
         if (this.tur === "robots" && V.envanter) parca.push(t.envanter + V.envanter.an + ": " + sayi(V.envanter.adli_robot) + t.adli + ", " + sayi(V.envanter.robot_calisiyor) + t.calisan
           + (V.envanter.sistem != null ? ", " + sayi(V.envanter.sistem) + t.sistem : "") + (V.envanter.arac != null ? ", " + sayi(V.envanter.arac) + t.arac : ""));
         parca.push(sayi(sy.g7) + t.g7, sayi(sy.robot && sy.robot.insan) + t.insanKapi, t.nokta);
@@ -442,10 +463,12 @@
   }
 
 
+  // ── TEK UYUM (2 Eki · S5 28 Eyl 22:32 "direkt sitenin arka planina ucarak otursunlar sitede yasasinlar" · S1 recla.app + /app her yer) ──
   // Arka plan robotları: sayfanın arkasında sabit tam ekran tuval (z-index -1, tıklama almaz). Her küme (KUME) markanın pil gözlü robotu olarak bir yere
   // "uçup oturur": uçuş yükleniş başına BİR kez (900 ms), hareket azaltmada hiç; sonra kare çizimi durur (sonsuz animasyon 0). Kural 12: göz yalnız o
   // robotun son DURDU_DK dakikada gerçek kaydı varsa dolu (yeşil), yoksa dolgusuz çerçeve; veri yoksa hepsi sönük. Boyut 7 günlük kayıt
   // sayısından (log).
+  // B grubu (2 Eki · ara denetim S3: 375'te ilk ekranda robot 0, /app'te hiç yok · /yatirimci 1280 robot 0): boş yer artık öğe kutusundan değil, ekranda
   //   gerçekten çizilenden ölçülür: yazı SATIRI kutuları (Range), denetim/ortam öğeleri, zemini · kenarı · gölgesi görünen kutular, şerit + bant + pencere.
   //   Eski kural yazı öğesinin bütün kutusunu ve her header/nav/footer'ı dolu sayıyordu: 375'te ana sayfanın kahraman bölümü (<header>) tümüyle doluydu.
   //   /app: ekranların zemini opak (#F9F9F7), z -1 tuval onun altında görünmez kalıyordu. Burada tuval ekranlardan bir kat üstte (z = .ekranlar + 1,
@@ -546,6 +569,7 @@
     KUME.forEach(function (k, i) {
       var h = arka.yer[i]; if (!h) return;
       // üst katmanda (/app) robot yalnız boş hücrelerden geçen yolla uçar (arkaYol); yolu yoksa kendi kutusunda belirir (soluk + küçükten)
+      // onarım 2 · Y1: sitede de (z -1) yol yalnız boş hücrelerden; robot yazının arkasından görünür geçmez. Yolu yoksa yerinde belirir.
       var yol = arka.yol ? arka.yol[i] : null, o = h, x, y;
       if (yol && e < 1) { var f = q * (yol.length - 1), j = Math.min(yol.length - 2, Math.floor(f)), t2 = f - j; x = yol[j][0] + (yol[j + 1][0] - yol[j][0]) * t2; y = yol[j][1] + (yol[j + 1][1] - yol[j][1]) * t2; }
       else { x = o.x + (h.x - o.x) * q; y = o.y + (h.y - o.y) * q; }
@@ -565,6 +589,7 @@
   // ölçüm kancası (tek_arka_olc): yerleşim + her robotun ışığı; yazma yok
   window.__rcArka = function () { return arka ? {ucti: arka.ucti, ust: arka.ust, ucuyor: !!(arka.yol && arka.yol.some(Boolean)), durdu: !veri || durdu(veri), yer: arka.yer.map(function (h, i) { return h && {k: KUME[i][0], x: h.x, y: h.y, w: h.w, h: h.h, canli: !!veri && !durdu(veri) && robotCanli(veri, KUME[i][0])}; })} : null; };
   window.__rcArkaHarita = function () { var W = innerWidth, G = W < 640 ? 4 : 8, o = doluluk(W, innerHeight, G); return {cw: o.cw, ch: o.ch, G: G, m: Array.prototype.join.call(o.m, "")}; };
+  // onarım 1 · B1 (şef fc9292 · kullanıcı 28 Eyl 22:32 "direkt sitenin arka planina ucarak otursunlar"): /app'te de uçuş, ama yalnız boş hücrelerden.
   //   Hedef konumdan geriye 8 yönlü genişlik öncelikli arama; her ara konumda robot kutusu (2 px pay) doluluk haritasında boş. Başlangıç: eski yeri
   //   erişilebilirse o, değilse ekran kenarına değen en yakın boş konum (kenarın dışından girer), o da yoksa erişilen en uzak konum. Tek konumsa yol yok.
   function arkaYol(o, h, eski, W, H) {
