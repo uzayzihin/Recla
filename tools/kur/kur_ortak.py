@@ -701,7 +701,7 @@ def ust_eski(m): return '<header class="ust giris">'+ISARET+'<div><div class="ma
 SITE_HARITA = (   # (yol, TR, EN, grup) · grup: menu · site · sirket · yasal
     ("/app", "Giriş", "Sign in", "menu"),
     ("/geo", "GEO robotu", "The GEO robot", "menu"),
-    ("/robots/hareket", "Koşu klavyesi", "The run keyboard", "menu"),
+    ("/robots/hareket", "The Run Keyboard", "The Run Keyboard", "menu"),
     ("/hakkimizda", "Hakkımızda", "About", "menu"),
     ("/iletisim", "İletişim", "Contact", "menu"),
     ("/", "Ana sayfa", "Home", "site"),
@@ -717,7 +717,7 @@ def _iki(tr, en, dil=None):
     if dil == "en": return '<span data-tr="%s" data-en="%s">%s</span>' % (tr, en, en)
     return '<span data-tr="%s" data-en="%s">%s</span>' % (tr, en, tr)
 def ust(m, menu=True, dil=None, kendi=None, tr_en=True):
-    """Ortak başlık: logo = ana sayfaya dönüş; menü (Giriş · GEO robotu · Koşu klavyesi · Hakkımızda · İletişim · yatırım · TR·EN).
+    """Ortak başlık: logo = ana sayfaya dönüş; menü (Giriş · GEO robotu · The Run Keyboard · Hakkımızda · İletişim · yatırım · TR·EN).
     m None ise sayfanın sözlüğü yok (cevap · portal): TR/EN anahtarı basılmaz, dil= sayfanın dili."""
     logo = ('<a class="marka-bag" href="/" aria-label="Recla · ana sayfa">' + ISARET
             + '<div><div class="marka">Recla</div><div class="alt">' + LOGO_ALT + '</div></div></a>')
@@ -766,7 +766,7 @@ ALT_CSS = """
 # hedef /robots/hareket, değişmez; /app menü hedefi olmaz (ayrı sessiz "Giriş" bağlantısı /app yeniden inşa edilince).
 RUN_KEYBOARD_HEDEF = "/robots/hareket"
 MENU = (("/geo", "GEO robotu", "THE GEO ROBOT", None),
-        (RUN_KEYBOARD_HEDEF, "Koşu klavyesi", "THE RUN KEYBOARD",
+        (RUN_KEYBOARD_HEDEF, "The Run Keyboard", "THE RUN KEYBOARD",
          ("Robotların hareketleri saatiyle açık kayıtta.", "The robots' moves, with their times, in the open log.")),
         ("/hakkimizda", "Hakkımızda", "ABOUT", None),
         ("/iletisim", "İletişim", "CONTACT", None))
@@ -1521,8 +1521,8 @@ def kayit_yolu(robot):
     """Robot günlüğünün adresi tek yerde (öz-denetim 5. tur K3). F7b: elle yazılı dört adres de buraya bağlandı (6. tur Y3)."""
     return "/robots/%s/log" % robot
 # Her günlüğün BİRİMİ tek yerde (öz-denetim 8. tur c2): denetçinin kaydı hüküm sayar (her koşusu bir hukum.json yazar,
-# günlük sayfasının başlığı "… · N hüküm"), ötekiler koşu. Önce /robots'ta aynı kayıt tek ekranda "46 hüküm" ve "46 koşu" idi.
-KAYIT_BIRIM = {"organizasyon": ("hüküm", "verdicts")}
+# günlük sayfasının başlığı "… · N kontrol"; görünür metinde "hüküm" yerine "kontrol"), ötekiler koşu. Önce /robots'ta aynı kayıt tek ekranda "46 hüküm" ve "46 koşu" idi.
+KAYIT_BIRIM = {"organizasyon": ("kontrol", "checks")}
 def kayit_birimi(robot):
     return KAYIT_BIRIM.get(robot, ("koşu", "runs"))
 def toplam_birimi(dizinler):

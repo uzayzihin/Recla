@@ -1965,7 +1965,7 @@ EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "fis": ("fiş", "briefs"), "etiket": ("iş akışı etiketi", "workflow labels"), "gorev_txt": ("başsız koşu görev dosyası", "headless run task files"),
   "kart": ("kaynak kaydı (kart)", "source records (cards)"), "kaynak_klasoru": ("kaynak içeriği klasörü", "source content folders"),
   "hafiza": ("hafıza kaydı", "memory records"), "karar_dosyasi": ("karar dosyası", "decision files"),
-  "kayit": ("robot kayıt klasörü", "robot record folders"), "rapor": ("rapor", "reports"), "hukum": ("denetçi hükmü", "auditor verdicts"),
+  "kayit": ("robot kayıt klasörü", "robot record folders"), "rapor": ("rapor", "reports"), "hukum": ("denetçi kontrolü", "auditor checks"),
   "tablo": ("tablo", "tables"), "sitemap": ("site haritasındaki adres", "addresses in the sitemap"), "rewrite": ("yönlendirme", "rewrites"),
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
   "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("Recla oturumu", "Recla sessions"), "isci": ("işçi oturumu", "worker sessions"),
