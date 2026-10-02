@@ -1180,6 +1180,37 @@ html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}
 
 /* F1 onarım 1 (şef [fc9292] 2 Eki · denetçi B5): geniş ekrandaki telefon çerçevesinde sahte durum çubuğu (saat · sinyal · pil) yok — sahte canlılık 0; çerçeve şimdilik kalır */
 .rc-app .cihaz .durum-cubugu{display:none!important}
+/* E dalgası · /app (madde 10-13 · E6 · E3+E4) */
+.e-cm-alt{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px 48px}
+.e-cm-alt .cip{height:30px;font-size:14px;text-decoration:none;color:var(--etiket)}
+a.cm,a.satir,a.cip{text-decoration:none;color:inherit}
+.e-alt{font-size:14px;color:var(--etiket2);line-height:1.35;margin-top:-4px}
+.gorev .e-odul{display:block;font-size:13px;color:var(--etiket2);font-weight:400}
+.e-ilk30{display:flex;flex-direction:column;gap:8px;border-top:.5px solid var(--ayrac);padding-top:10px}
+.e-ilk30 p{margin:0;font-size:14px;line-height:1.4;color:var(--etiket2)}
+.e-ilk30 p b{color:var(--etiket);font-weight:600}
+.e-araclar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--etiket2)}
+.e-araclar .cip{height:32px;font-size:14px;color:var(--etiket)}
+.e-rapor{background:var(--kart);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.e-rapor-bas{font-weight:600;font-size:16px}
+.e-asama{display:flex;gap:6px}
+.e-asama span{flex:1;text-align:center;font-size:13px;padding:6px 4px;border-radius:10px;background:var(--dolgu);color:var(--etiket2)}
+.e-asama span.bitti{color:var(--etiket)}
+.e-asama span.simdi{background:var(--kirmizi-ton);color:var(--kirmizi-metin);font-weight:600}
+.e-ilerleme{height:6px;border-radius:3px;background:var(--dolgu);overflow:hidden}
+.e-ilerleme i{display:block;height:100%;background:var(--kirmizi)}
+.e-satir{display:flex;justify-content:space-between;gap:10px;font-size:15px;width:100%;text-align:left;min-height:28px;align-items:center}
+.e-satir>span{color:var(--etiket2)}
+.e-satir>b{font-weight:500;text-align:right}
+.e-rapor3{margin:0;padding:10px 0 0;list-style:none;display:flex;flex-direction:column;gap:8px;border-top:.5px solid var(--ayrac)}
+.e-rapor3 li{display:flex;flex-direction:column;gap:2px;font-size:15px}
+.e-rapor3 li b{font-size:13px;color:var(--etiket2);font-weight:600}
+.e-rapor3 button{color:var(--kirmizi-metin);text-align:left;font-size:15px;min-height:28px}
+.e-onay-not{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;color:var(--etiket2);padding:0 4px}
+.e-onay-not .i{width:18px;height:18px;flex:none;margin-top:1px}
+.e-sonraki{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:6px 0 4px 44px;max-width:80%;padding:10px 14px;border-radius:14px;border:.5px dashed var(--ayrac);color:var(--etiket);font-size:14px;line-height:1.35;text-decoration:none}
+.e-sonraki-et{font-size:12px;font-weight:600;color:var(--etiket2)}
+.e-sonraki b{color:var(--kirmizi-metin);font-weight:600}
 </style>
 <header class="app-ust"><button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button><a class="orta" href="/" aria-label="Recla · recla.app ana sayfa"><b>Recla</b><small>satış robotu</small></a><button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>
 <script id="app-ust-js">(function(){try{var d=document;d.querySelectorAll("[data-app-ust]").forEach(function(b){b.addEventListener("click",function(){var a=window.__rcApp;if(!a)return;if(b.getAttribute("data-app-ust")==="menu"){if(a.cekmeceAc)a.cekmeceAc();}else if(a.yeniSohbet)a.yeniSohbet("");});});}catch(e){}})();</script>
@@ -1574,6 +1605,7 @@ function OnayEkrani() {
       ${ui.ayar.test && h`<div className="bant"><${Ik} ad="kalkan"/><span><b>Test modu açık.</b> Onayladıkların gerçek alıcıya gitmez. Daha › Test modu.</span></div>`}
       ${ui.aktifIs === "ch" && ui.sistem === "ch-sk" && h`<div className="bant"><${Ik} ad="kalkan"/><span>${SK_BANT}</span></div>`}
       <div className="grup">
+        <div className="e-onay-not" data-k="K1648 K1760 K1492"><${Ik} ad="kilit"/><span>Geri dönüşü olmayan her iş (gönderim, yayın, ödeme) önce burada senin onayını bekler.</span></div>
         <div className="grup-bas"><span>Bekleyen taslaklar</span><span>${data ? data.length : ""}</span></div>
         ${isLoading ? [0, 1].map(i => h`<div className="iskelet" key=${i}><i style=${{width: "45%"}}></i><i></i><i></i><i style=${{width: "60%"}}></i></div>`)
           : data.length ? h`<div style=${{display: "flex", flexDirection: "column", gap: 10}}>${data.map(o => h`<${TaslakKart} key=${o.id} o=${o}/>`)}</div>
@@ -1713,6 +1745,7 @@ function SohbetEkrani({geri}) {
   };
   return h`<${Sayfa} baslik=${ETIKET.aktif} sol=${geri ? h`<${GeriDugme} etiket="Geri"/>` : null} yenile=${() => q.invalidateQueries({queryKey: ["sohbet"]})} sag=${h`<button className="nav-dugme" onClick=${yeni} aria-label="Yeni iş başlat"><${Ik} ad="yaz"/></button>`}>
     <div className="icerik" style=${{gap: 12}}>
+      <${E_AktifRapor}/>
       ${isLoading ? h`<div className="iskelet"><i></i><i style=${{width: "70%"}}></i><i></i></div>` : h`<div className="liste" style=${{"--girinti": "76px"}}>
         ${data.map(k => h`<button className="satir" key=${k.id} onClick=${() => ui.push({tur: "konusma", id: k.id})}>
           <span style=${{width: 10}}>${k.okunmamis > 0 && h`<span className="okunmadi" style=${{display: "block"}}></span>`}</span>
@@ -1826,6 +1859,7 @@ function Konusma({id, ilk}) {
               ${m.kim === "r" && h`<${RobotEk} m=${m} akan=${m.akis != null ? m.metin.slice(0, m.akis) : undefined} gonder=${gonder}/>`}
               ${m.kim === "r" && ((liste[i + 1] || {}).kim !== "r" || (liste[i + 1] || {}).kart) && h`<${GeriBildirim} metin=${m.akis != null ? m.metin.slice(0, m.akis) : m.metin} onYeni=${(mod, yon) => yenidenYaz(m.metin, mod, yon)}/>`}<//>`, ...is7.paneller.filter(p => p.sohbet === id && p.sonraI === i).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)])}
         ${is7.paneller.filter(p => p.sohbet === id && (p.sonraI < 0 || p.sonraI >= liste.length)).map(p => h`<${IsPaneli} key=${p.id} p=${p}/>`)}
+        ${!yaziyor && liste.some(m => m.kim === "r" && !m.kart) && h`<${E_Sonraki}/>`}
         ${!ilk && !liste.some(m => !m.gun) && !(IS.aktif && IS.aktif.sohbet === id) && h`<${BaslangicKarti} gonder=${gonder}/>`}
         ${yaziyor && h`<div className="m r"><span className="yer-av"><img src=${ui.robot} alt=""/></span><div className="balon yaziyor-b" aria-label="Recla yazıyor"><i></i><i></i><i></i></div></div>`}
       </div>
@@ -2009,7 +2043,7 @@ function KarsilaOzet() {
   return h`<${React.Fragment}>
     ${bits.length > 0 && h`<div className="kd-24"><${Ik} ad="hiz"/><span>Son 24 saatte Recla: ${kat(...bits)}${paket > 0 && o.length > 0 && h`<span> · <button className="kd-bekleyen" onClick=${() => { haptik(4); ui.git("onay"); }}>${paket} onay bekliyor →</button></span>`}</span></div>`}
     ${hafta.length > 0 && h`<div className="kd-hafta">Son 7 gün · ${kat(...hafta)}</div>`}
-    ${top >= 3 && h`<div className="kd-huni" aria-label="Huni">${[["ara", "Bulundu", top], ["posta", "Ulaşıldı", ulasildi], ["sohbet", "Cevap", cevap], ["hedef", "Kazanıldı", kazan]].map(([ik, ad, n], i) => h`<div className="kd-huni-sat" key=${ad}><span className="kd-huni-ad"><${Ik} ad=${ik}/>${ad}</span><span className="kd-huni-bar"><i className=${i === 3 ? "kazan" : ""} style=${{width: (i ? yuz(n) : 100) + "%"}}></i></span><span className="kd-huni-n">${n}</span></div>`)}</div>`}
+    ${top >= 3 && h`<div className="kd-huni" aria-label="Huni">${[["ara", "Bulundu", top], ["posta", "Ulaşıldı", ulasildi], ["sohbet", "Cevap", cevap], ["hedef", "Kazanıldı", kazan]].map(([ik, ad, n], i) => h`<div className="kd-huni-sat" key=${ad} title=${E_HUNI[ad]}><span className="kd-huni-ad"><${Ik} ad=${ik}/>${ad}</span><span className="kd-huni-bar"><i className=${i === 3 ? "kazan" : ""} style=${{width: (i ? yuz(n) : 100) + "%"}}></i></span><span className="kd-huni-n">${n}</span></div>`)}</div>`}
     ${sicak.length > 0 ? h`<div className="kd-grup-bas">En sıcak ${sicak.length} lead</div><div className="kd-sicak">${sicak.map(x => { const t = x.not ? (x.not.length > 80 ? x.not.slice(0, 77) + "…" : x.not) : "";
         return h`<button className="kd-sicak-satir" key=${x.id} onClick=${() => { haptik(4); ui.musteriListe(); }}><span className="kd-sicak-ad">${x.ad || "-"}</span><span className="kd-sicak-alt">${LEAD_ETIKET[P_DURUM(x)]} · ${x.ilce || "-"}</span><span className="kd-sicak-skor">${x.skor != null ? x.skor : 0}</span>${t && h`<span className="kd-sicak-not">${t}</span>`}</button>`; })}</div>`
       : top >= 3 && cevapli === 0 && bekleyenLead > 0 ? h`<div className="kd-bos">Cevap bekleyen ${bekleyenLead} lead var, henüz sıcak fırsat yok. <button className="kd-takip" onClick=${() => yolla("Ulaşılmış ama cevap gelmemiş lead'ler için kısa takip mesajları yaz. Her birine BİREYSEL açı (önceki mesajda eksik kalan fiyat/özellik/garanti, ya da yeni bir sebep). Onay kuyruğuna bırak.")}>Takip mesajı yazdır →</button></div>`
@@ -2708,6 +2742,47 @@ function AraclarSayfa() {
 // sol çekmece (Claude iPhone eşlemesi, kullanıcı 28 Eyl 06:4x): Claude→Recla · Projects→Sistemler · Code→Robot · Artifacts→İşler · Scheduled→Onay · Recents→Aktif İşler (kullanıcı 28 Eyl; ders kararı bekliyor)
 const DURUM_IK = {calisiyor: h`<svg className="i donen aktif" viewBox="0 0 24 24" style=${{width: 20, height: 20, color: "var(--etiket2)"}}><path d="M12 3.5a8.5 8.5 0 1 1-8.1 5.9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`,
   bekliyor: h`<span className="okunmadi" title="seni bekliyor"></span>`, bosta: h`<span style=${{width: 10, height: 10, borderRadius: "50%", border: "2px solid var(--etiket3)", display: "block"}}></span>`};
+// ── E dalgası · /app (şef [2480c3] 2 Eki · E-ADIMI madde 10-13 · E6 · E3+E4). Üretici: tools/kur/kur_tek_app.py e_app_yamala ──
+const E_MODUL = [["CRM", "crm"], ["Randevu", "randevu"], ["Takvim", "takvim"], ["E-posta", "eposta"], ["Ödeme", "odeme"]];  // E6 · /app/moduller
+const E_MENU = [];  // tools/kur/parca/*.json app_menu:true
+// madde 10 · K867 küçük iş + ödülü [ödül metni TÜRETİLDİ]
+const E_ODUL = ["Ödülü: ilk aday listen", "Ödülü: ilk mesajın gitmeye hazır", "Ödülü: mesajlar senin adresinden gider"];
+// madde 12 · K1484 kart yardımcısı (üstüne gelince açıklama) [metin TÜRETİLDİ]
+const E_HUNI = {"Bulundu": "Robotun bulduğu aday sayısı", "Ulaşıldı": "İlk mesajı gitmiş aday", "Cevap": "Cevap vermiş aday", "Kazanıldı": "İş ortağın olmuş aday"};
+// madde 10 · K646 · K647 · K650: ilk sonucun zamanı (Recla için ölçülmedi ████) + araçlar eline verilir
+function E_Ilk30() {
+  const ui = useUI();
+  return h`<div className="e-ilk30" data-k="K646 K647 K650">
+    <p><b>İlk sonuç ne zaman?</b> Recla için henüz ölçülmedi ████. Kaynak İzi'ne göre ilk para çoğu işte 2-6 hafta sürer.</p>
+    <div className="e-araclar"><span>Araçların hazır:</span><a className="cip" href="/app/moduller#/crm">CRM ve randevu</a><button className="cip" onClick=${() => ui.git("onay")}>Onay</button><button className="cip" onClick=${() => ui.push({tur: "sohbetler"})}>${ETIKET.aktif}</button></div>
+  </div>`;
+}
+// madde 11 · K1645-K1648 · K668: aşama · ilerleme · son güncelleme · teslim kanıtı + "ne yaptık → ne öğrendik → sonraki hamle". Hepsi işin kendi kaydından (kurulum · onay · cevap · çıktı).
+function E_AktifRapor() {
+  const ui = useUI(); const {data: kur} = useKurulum(); const {data: onay} = useOnaylar(); const {data: cev} = useCevaplar();
+  const k = kur || [], bitti = k.filter(x => x.tamam).length, u = id => (k.find(x => x.id === id) || {}).tamam;
+  const asama = u("u5") ? 2 : u("u1") ? 1 : 0, o = (onay || []).length, c = (cev || []).length, cik = ui.is.ciktilar || [];
+  const son = ((db && db.sohbet) || [])[0];
+  return h`<section className="e-rapor" aria-label="İşin durumu" data-k="K1645 K1646 K1647 K1648 K668">
+    <div className="e-rapor-bas">${ui.is.ad}</div>
+    <div className="e-asama" aria-label="Aşama">${["Başlangıç", "Plan", "Kurulum"].map((a, i) => h`<span key=${a} className=${i < asama ? "bitti" : i === asama ? "simdi" : ""} aria-current=${i === asama ? "step" : null}>${a}</span>`)}</div>
+    <div className="e-ilerleme" title="Kurulum listesinde biten adım / bütün adım"><i style=${{width: (k.length ? Math.round(bitti / k.length * 100) : 0) + "%"}}></i></div>
+    <div className="e-satir"><span>İlerleme</span><b>${bitti}/${k.length} adım</b></div>
+    <div className="e-satir"><span>Son güncelleme</span><b>${son ? son.saat : "Henüz yok"}</b></div>
+    <button className="e-satir" onClick=${() => ui.push({tur: "isler"})}><span>Teslim kanıtı</span><b>${cik.length ? cik.length + " çıktı →" : "Henüz yok"}</b></button>
+    <ol className="e-rapor3">
+      <li><b>Ne yaptık</b><span>${cik.length ? cik[0][0] : "Henüz bir şey çıkmadı."}</span></li>
+      <li><b>Ne öğrendik</b><span>${c ? c + " cevap geldi." : "Henüz cevap yok."}</span></li>
+      <li><b>Sonraki hamle</b>${o ? h`<button onClick=${() => ui.git("onay")}>${o} taslak onayını bekliyor →</button>` : ui.is.yol ? h`<span>Yeni taslak gelince Onay'a düşer.</span>` : h`<button onClick=${() => ui.paraAc()}>MONEY IN yolunu seç →</button>`}</li>
+    </ol>
+  </section>`;
+}
+// madde 13 · K1681 (acıya bağlı) · K1222 (ekleyen, yerine geçmeyen) · K1541: her cevabın sonunda platformda açılabilecek sıradaki değer. Fiyat ve indirim yok (kullanıcı kararı 5.000 $/ay).
+function E_Sonraki() {
+  const d = db || {}, c = (d.cevap || []).length, o = (d.onay || []).length, m = (d.musteri || []).length;
+  const [ne, ad, yol] = c ? ["Cevap verenlerle görüşme gününü ayarla.", "Randevu", "randevu"] : o ? ["Onayladığın mesajlar senin adresinden gitsin.", "E-posta", "eposta"] : m ? ["Adaylarını tek listede takip et.", "CRM", "crm"] : ["İş ortağın ödeyince burada görürsün.", "Ödeme", "odeme"];
+  return h`<a className="e-sonraki" href=${"/app/moduller#/" + yol} data-k="K1681 K1222 K1541"><span className="e-sonraki-et">Sırada</span><span>${ne}</span><b>${ad} →</b></a>`;
+}
 function Cekmece({acik}) {
   const ui = useUI(); const {data: soh} = useSohbetler(); const {data: onay} = useOnaylar();
   const t = acik ? 0 : -1;
@@ -2723,11 +2798,14 @@ function Cekmece({acik}) {
       </button></div>
     <nav>
       <button className="cm" onClick=${() => git({tur: "sistemler"})} tabIndex=${t}><${Ik} ad="sistem"/>Sistemler<span className="say">${is.sistemler.length}</span></button>
+      <div className="e-cm-alt" aria-label="Sistemler · beş modül">${E_MODUL.map(([ad, yol]) => h`<a key=${yol} className="cip" href=${"/app/moduller#/" + yol} tabIndex=${t}>${ad}</a>`)}</div>
       <button className="cm" onClick=${() => git({tur: "robotlar"})} tabIndex=${t}><${Ik} ad="robot"/><span className="cm-rob" aria-label=${"Robot: " + (r ? r.ad : "seçilmedi")}>${r ? h`${r.ad}<small>Robot</small>` : "Robot"}</span></button>
       <button className="cm" onClick=${() => git({tur: "isler"})} tabIndex=${t}><${Ik} ad="kitap"/>${ETIKET.ciktilar}<span className="say">${is.ciktilar.length}</span></button>
       <button className="cm" onClick=${() => { ui.cekmeceKapat(); ui.git("onay"); }} tabIndex=${t}><${Ik} ad="onay"/>Onay${onay && onay.length > 0 && h`<span className="sayac" style=${{marginLeft: "auto"}}>${onay.length}</span>`}</button>
       <button className="cm-bas" style=${{width: "100%", minHeight: 44, alignItems: "center"}} tabIndex=${t} onClick=${() => git({tur: "sohbetler"})}><span>${ETIKET.aktif}</span><span style=${{color: "var(--kirmizi-metin)"}}>Tümü</span></button>
       ${(soh || []).map(k => h`<button key=${k.id} className="cm gecmis" onClick=${() => git({tur: "konusma", id: k.id})} tabIndex=${t}><${Ik} ad="sohbet" st=${{width: 20, height: 20, color: "var(--etiket2)"}}/><span style=${{flex: 1}}>${k.ad}</span>${k.okunmamis > 0 ? DURUM_IK.bekliyor : ""}</button>`)}
+      <a className="cm" href="/app/runkeyboard" tabIndex=${t}><${Ik} ad="hiz"/>The Run Keyboard</a>
+      ${E_MENU.map(([ad, yol]) => h`<a key=${yol} className="cm gecmis" href=${yol} tabIndex=${t}><${Ik} ad="site" st=${{width: 20, height: 20, color: "var(--etiket2)"}}/><span style=${{flex: 1}}>${ad}</span></a>`)}
     </nav>
     <div className="cekmece-alt" style=${{borderTop: 0}}>
       <button className="avatar" style=${{width: 44, height: 44, fontSize: 17, background: "linear-gradient(180deg,var(--avatar-ust),var(--kirmizi))", color: "#fff"}} tabIndex=${t} aria-label=${(ui.kisi || "Profil") + " · ayarlar ve daha fazlası"} onClick=${() => { haptik(4); ui.cekmeceKapat(); ui.git("daha"); }}>${(ui.kisi || "S")[0]}</button><span style=${{flex: 1}}></span>
@@ -2776,9 +2854,9 @@ function AnaEkran() {
     ${!bos && h`<div className="icerik kd-ust">
       ${ui.ayar.test && h`<div className="bant"><${Ik} ad="kalkan"/><span><b>Test modu açık.</b> Onayladıkların gerçek alıcıya gitmez. Daha › Test modu.</span></div>`}
       <${KarsilaMailKapi}/>
-      <div className="baslangic"><div className="baslangic-ust">Başlangıç adımları<span>${adimlar.filter(a => a[1]).length}/3</span></div>
+      <div className="baslangic"><div className="baslangic-ust">Başlangıç adımları<span>${adimlar.filter(a => a[1]).length}/3</span></div><div className="e-alt" data-k="K646 K867">İlk 30 günde bu üç şeye bak. Her adım küçük; bitince ödülünü hemen görürsün.</div>
         <div className="xp" style=${{marginTop: 0}}><i style=${{width: (adimlar.filter(a => a[1]).length / 3 * 100) + "%"}}></i></div>
-        <div className="gorevler" style=${{borderTop: 0, paddingTop: 0}}>${adimlar.map(([ad, ok, f]) => h`<button key=${ad} className=${"gorev" + (ok ? " tamam" : "")} style=${{textAlign: "left"}} disabled=${ok} aria-label=${ok ? ad + " · tamam" : ad} onClick=${() => ok ? null : f()}><span className="cember"><${Ik} ad="tik"/></span><span>${ad}</span>${!ok && h`<${Ik} ad="ok" s="ok" st=${{marginLeft: "auto", width: 14, height: 14, color: "var(--etiket3)", strokeWidth: 2.6}}/>`}</button>`)}</div></div>
+        <div className="gorevler" style=${{borderTop: 0, paddingTop: 0}}>${adimlar.map(([ad, ok, f], ei) => h`<button key=${ad} className=${"gorev" + (ok ? " tamam" : "")} style=${{textAlign: "left"}} disabled=${ok} aria-label=${ok ? ad + " · tamam" : ad} onClick=${() => ok ? null : f()}><span className="cember"><${Ik} ad="tik"/></span><span>${ad}${!ok && h`<small className="e-odul">${E_ODUL[ei]}</small>`}</span>${!ok && h`<${Ik} ad="ok" s="ok" st=${{marginLeft: "auto", width: 14, height: 14, color: "var(--etiket3)", strokeWidth: 2.6}}/>`}</button>`)}</div><${E_Ilk30}/></div>
       <${KarsilaDurum}/>
       <${KarsilaOzet}/>
       <${KarsilaTakip}/>
@@ -2857,6 +2935,8 @@ function DahaEkrani() {
       <div className="liste" style=${{"--girinti": "58px"}}>
         <${Satir} ik="arac" renk="#8A5A00" ad="Araçlar" deger=${ARACLAR.length + " bağlantı"} onClick=${() => ui.push({tur: "araclar"})}/>
         <${Satir} ik="sistem" renk="#1B1A17" ad="İşletmeler" deger=${ui.isler.length + " iş"} onClick=${() => ui.isSeciciAc()}/>
+        <a className="satir" href="/app/hesaplar" data-k="K1497"><span className="ikon-kutu" style=${{background: "#5B564F"}}><${Ik} ad="kalkan"/></span><span className="orta"><span>Hesaplar ve roller</span></span><span className="deger">Yönetici · işletme sahibi<${Ik} ad="ok" s="ok"/></span></a>
+        <a className="satir" href="/app/moduller"><span className="ikon-kutu" style=${{background: "var(--kirmizi)"}}><${Ik} ad="takvim"/></span><span className="orta"><span>Beş modül</span></span><span className="deger">CRM · randevu · ödeme<${Ik} ad="ok" s="ok"/></span></a>
         ${CERCEVE && h`<${Satir} ik="hedef" renk="var(--kirmizi)" ad="Prototip: akış ve renk" deger=${ui.akis.toUpperCase()} onClick=${() => ui.akisAc()}/>`}
         ${CERCEVE && h`<${Satir} ik="kitap" renk="#5B564F" ad="Tasarım kararları" deger="Kaynak izi kimlikleri" onClick=${() => ui.push({tur: "kararlar"})}/>`}
         <${Satir} ik="zil" renk="#5B564F" ad="Ayarlar" deger="Görünüm · hesap" onClick=${() => ui.push({tur: "ayarlar"})}/>

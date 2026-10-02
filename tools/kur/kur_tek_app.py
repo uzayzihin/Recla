@@ -936,6 +936,135 @@ def s82_yamala(y):
     for a, b in S82_YAMA + S82_APP_YAMA: y.r(a, b)
 
 
+# ── E dalgası · /app (şef Recla Move [2480c3] 2 Eki · plan-anlik/20261002-PARALEL-E-DALGASI.md · kod "app") ──
+# E-ADIMI-UYGULAMA.md madde 10 (karşılama) · 11 (Aktif İşler + Onay) · 12 (menü düzeni) · 13 (kendini pazarlama) + E6 beş modül (/app/moduller)
+# + E3+E4 hesaplar/roller (/app/hesaplar) + /app/runkeyboard bağı (sayfayı e-runkeyboard üretir). Menü adları kullanıcınınki (S4), değişmez; eklenenler
+# onların altına/arkasına gelir. Görünür metinde "ders" yok (S15 Kaynak İzi), "müşteri" yok, iç unvan yok. Renk yalnız var(--…) jetonları (PPB).
+# tools/kur/parca/*.json içindeki app_menu:true sayfalar yan menüye bağlanır (birleştirici parçaları koyunca bu üretici yeniden basar).
+E_APP_CSS = '''/* E dalgası · /app (madde 10-13 · E6 · E3+E4) */
+.e-cm-alt{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px 48px}
+.e-cm-alt .cip{height:30px;font-size:14px;text-decoration:none;color:var(--etiket)}
+a.cm,a.satir,a.cip{text-decoration:none;color:inherit}
+.e-alt{font-size:14px;color:var(--etiket2);line-height:1.35;margin-top:-4px}
+.gorev .e-odul{display:block;font-size:13px;color:var(--etiket2);font-weight:400}
+.e-ilk30{display:flex;flex-direction:column;gap:8px;border-top:.5px solid var(--ayrac);padding-top:10px}
+.e-ilk30 p{margin:0;font-size:14px;line-height:1.4;color:var(--etiket2)}
+.e-ilk30 p b{color:var(--etiket);font-weight:600}
+.e-araclar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--etiket2)}
+.e-araclar .cip{height:32px;font-size:14px;color:var(--etiket)}
+.e-rapor{background:var(--kart);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.e-rapor-bas{font-weight:600;font-size:16px}
+.e-asama{display:flex;gap:6px}
+.e-asama span{flex:1;text-align:center;font-size:13px;padding:6px 4px;border-radius:10px;background:var(--dolgu);color:var(--etiket2)}
+.e-asama span.bitti{color:var(--etiket)}
+.e-asama span.simdi{background:var(--kirmizi-ton);color:var(--kirmizi-metin);font-weight:600}
+.e-ilerleme{height:6px;border-radius:3px;background:var(--dolgu);overflow:hidden}
+.e-ilerleme i{display:block;height:100%;background:var(--kirmizi)}
+.e-satir{display:flex;justify-content:space-between;gap:10px;font-size:15px;width:100%;text-align:left;min-height:28px;align-items:center}
+.e-satir>span{color:var(--etiket2)}
+.e-satir>b{font-weight:500;text-align:right}
+.e-rapor3{margin:0;padding:10px 0 0;list-style:none;display:flex;flex-direction:column;gap:8px;border-top:.5px solid var(--ayrac)}
+.e-rapor3 li{display:flex;flex-direction:column;gap:2px;font-size:15px}
+.e-rapor3 li b{font-size:13px;color:var(--etiket2);font-weight:600}
+.e-rapor3 button{color:var(--kirmizi-metin);text-align:left;font-size:15px;min-height:28px}
+.e-onay-not{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;color:var(--etiket2);padding:0 4px}
+.e-onay-not .i{width:18px;height:18px;flex:none;margin-top:1px}
+.e-sonraki{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:6px 0 4px 44px;max-width:80%;padding:10px 14px;border-radius:14px;border:.5px dashed var(--ayrac);color:var(--etiket);font-size:14px;line-height:1.35;text-decoration:none}
+.e-sonraki-et{font-size:12px;font-weight:600;color:var(--etiket2)}
+.e-sonraki b{color:var(--kirmizi-metin);font-weight:600}
+'''
+
+
+def e_menu():
+    """tools/kur/parca/*.json → app_menu:true sayfalar (yol · başlık). /app'in kendi alt sayfaları ve /app/runkeyboard sabit bağdır, tekrar edilmez."""
+    d = K / 'tools/kur/parca'
+    out, gor = [], {'/app', '/app/runkeyboard', '/app/moduller', '/app/hesaplar'}
+    for f in sorted(d.glob('*.json')) if d.is_dir() else []:
+        for x in json.loads(f.read_text()).get('sayfalar', []):
+            if x.get('app_menu') and x.get('yol') not in gor and str(x.get('yol', '')).startswith('/'):
+                gor.add(x['yol']); out.append([x.get('baslik') or x['yol'], x['yol']])
+    return out
+
+
+E_BILESEN = '''// ── E dalgası · /app (şef [2480c3] 2 Eki · E-ADIMI madde 10-13 · E6 · E3+E4). Üretici: tools/kur/kur_tek_app.py e_app_yamala ──
+const E_MODUL = [["CRM", "crm"], ["Randevu", "randevu"], ["Takvim", "takvim"], ["E-posta", "eposta"], ["Ödeme", "odeme"]];  // E6 · /app/moduller
+const E_MENU = __E_MENU__;  // tools/kur/parca/*.json app_menu:true
+// madde 10 · K867 küçük iş + ödülü [ödül metni TÜRETİLDİ]
+const E_ODUL = ["Ödülü: ilk aday listen", "Ödülü: ilk mesajın gitmeye hazır", "Ödülü: mesajlar senin adresinden gider"];
+// madde 12 · K1484 kart yardımcısı (üstüne gelince açıklama) [metin TÜRETİLDİ]
+const E_HUNI = {"Bulundu": "Robotun bulduğu aday sayısı", "Ulaşıldı": "İlk mesajı gitmiş aday", "Cevap": "Cevap vermiş aday", "Kazanıldı": "İş ortağın olmuş aday"};
+// madde 10 · K646 · K647 · K650: ilk sonucun zamanı (Recla için ölçülmedi ████) + araçlar eline verilir
+function E_Ilk30() {
+  const ui = useUI();
+  return h`<div className="e-ilk30" data-k="K646 K647 K650">
+    <p><b>İlk sonuç ne zaman?</b> Recla için henüz ölçülmedi ████. Kaynak İzi'ne göre ilk para çoğu işte 2-6 hafta sürer.</p>
+    <div className="e-araclar"><span>Araçların hazır:</span><a className="cip" href="/app/moduller#/crm">CRM ve randevu</a><button className="cip" onClick=${() => ui.git("onay")}>Onay</button><button className="cip" onClick=${() => ui.push({tur: "sohbetler"})}>${ETIKET.aktif}</button></div>
+  </div>`;
+}
+// madde 11 · K1645-K1648 · K668: aşama · ilerleme · son güncelleme · teslim kanıtı + "ne yaptık → ne öğrendik → sonraki hamle". Hepsi işin kendi kaydından (kurulum · onay · cevap · çıktı).
+function E_AktifRapor() {
+  const ui = useUI(); const {data: kur} = useKurulum(); const {data: onay} = useOnaylar(); const {data: cev} = useCevaplar();
+  const k = kur || [], bitti = k.filter(x => x.tamam).length, u = id => (k.find(x => x.id === id) || {}).tamam;
+  const asama = u("u5") ? 2 : u("u1") ? 1 : 0, o = (onay || []).length, c = (cev || []).length, cik = ui.is.ciktilar || [];
+  const son = ((db && db.sohbet) || [])[0];
+  return h`<section className="e-rapor" aria-label="İşin durumu" data-k="K1645 K1646 K1647 K1648 K668">
+    <div className="e-rapor-bas">${ui.is.ad}</div>
+    <div className="e-asama" aria-label="Aşama">${["Başlangıç", "Plan", "Kurulum"].map((a, i) => h`<span key=${a} className=${i < asama ? "bitti" : i === asama ? "simdi" : ""} aria-current=${i === asama ? "step" : null}>${a}</span>`)}</div>
+    <div className="e-ilerleme" title="Kurulum listesinde biten adım / bütün adım"><i style=${{width: (k.length ? Math.round(bitti / k.length * 100) : 0) + "%"}}></i></div>
+    <div className="e-satir"><span>İlerleme</span><b>${bitti}/${k.length} adım</b></div>
+    <div className="e-satir"><span>Son güncelleme</span><b>${son ? son.saat : "Henüz yok"}</b></div>
+    <button className="e-satir" onClick=${() => ui.push({tur: "isler"})}><span>Teslim kanıtı</span><b>${cik.length ? cik.length + " çıktı →" : "Henüz yok"}</b></button>
+    <ol className="e-rapor3">
+      <li><b>Ne yaptık</b><span>${cik.length ? cik[0][0] : "Henüz bir şey çıkmadı."}</span></li>
+      <li><b>Ne öğrendik</b><span>${c ? c + " cevap geldi." : "Henüz cevap yok."}</span></li>
+      <li><b>Sonraki hamle</b>${o ? h`<button onClick=${() => ui.git("onay")}>${o} taslak onayını bekliyor →</button>` : ui.is.yol ? h`<span>Yeni taslak gelince Onay'a düşer.</span>` : h`<button onClick=${() => ui.paraAc()}>MONEY IN yolunu seç →</button>`}</li>
+    </ol>
+  </section>`;
+}
+// madde 13 · K1681 (acıya bağlı) · K1222 (ekleyen, yerine geçmeyen) · K1541: her cevabın sonunda platformda açılabilecek sıradaki değer. Fiyat ve indirim yok (kullanıcı kararı 5.000 $/ay).
+function E_Sonraki() {
+  const d = db || {}, c = (d.cevap || []).length, o = (d.onay || []).length, m = (d.musteri || []).length;
+  const [ne, ad, yol] = c ? ["Cevap verenlerle görüşme gününü ayarla.", "Randevu", "randevu"] : o ? ["Onayladığın mesajlar senin adresinden gitsin.", "E-posta", "eposta"] : m ? ["Adaylarını tek listede takip et.", "CRM", "crm"] : ["İş ortağın ödeyince burada görürsün.", "Ödeme", "odeme"];
+  return h`<a className="e-sonraki" href=${"/app/moduller#/" + yol} data-k="K1681 K1222 K1541"><span className="e-sonraki-et">Sırada</span><span>${ne}</span><b>${ad} →</b></a>`;
+}
+'''
+
+
+def e_app_yamala(s):
+    y = Yama(s)
+    # bileşenler Cekmece'nin önüne
+    y.r('function Cekmece({acik}) {', E_BILESEN.replace('__E_MENU__', json.dumps(e_menu(), ensure_ascii=False)) + 'function Cekmece({acik}) {')
+    # madde 12 + E6: yan menüde Sistemler'in altında beş modül (kullanıcının adı "Sistemler" değişmez; E6 SONUC §3 "Beş modül Sistemler altında")
+    a = 'git({tur: "sistemler"})} tabIndex=${t}><${Ik} ad="sistem"/>Sistemler<span className="say">${is.sistemler.length}</span></button>'
+    y.r(a, a + '\n      <div className="e-cm-alt" aria-label="Sistemler · beş modül">${E_MODUL.map(([ad, yol]) => h`<a key=${yol} className="cip" href=${"/app/moduller#/" + yol} tabIndex=${t}>${ad}</a>`)}</div>')
+    # /app/runkeyboard (e-runkeyboard üretir) + parça sayfaları: Aktif İşler listesinin ardından, menü adlarının sırası bozulmaz
+    y.r('    </nav>\n    <div className="cekmece-alt"', '''      <a className="cm" href="/app/runkeyboard" tabIndex=${t}><${Ik} ad="hiz"/>The Run Keyboard</a>
+      ${E_MENU.map(([ad, yol]) => h`<a key=${yol} className="cm gecmis" href=${yol} tabIndex=${t}><${Ik} ad="site" st=${{width: 20, height: 20, color: "var(--etiket2)"}}/><span style=${{flex: 1}}>${ad}</span></a>`)}
+    </nav>\n    <div className="cekmece-alt"''')
+    # madde 12 · K1497: her gün kullanılmayan yönetim işleri sol menüde değil, profil (Daha) menüsünde
+    a = 'ad="İşletmeler" deger=${ui.isler.length + " iş"} onClick=${() => ui.isSeciciAc()}/>'
+    y.r(a, a + '''
+        <a className="satir" href="/app/hesaplar" data-k="K1497"><span className="ikon-kutu" style=${{background: "#5B564F"}}><${Ik} ad="kalkan"/></span><span className="orta"><span>Hesaplar ve roller</span></span><span className="deger">Yönetici · işletme sahibi<${Ik} ad="ok" s="ok"/></span></a>
+        <a className="satir" href="/app/moduller"><span className="ikon-kutu" style=${{background: "var(--kirmizi)"}}><${Ik} ad="takvim"/></span><span className="orta"><span>Beş modül</span></span><span className="deger">CRM · randevu · ödeme<${Ik} ad="ok" s="ok"/></span></a>''')
+    # madde 10 · karşılama: ilk 30 günün üç adımı + ödülü + ilk sonuç zamanı + araçlar (başlık "Başlangıç adımları" mevcut /app'ten, korunur)
+    a = '<div className="baslangic"><div className="baslangic-ust">Başlangıç adımları<span>${adimlar.filter(a => a[1]).length}/3</span></div>'
+    y.r(a, a + '<div className="e-alt" data-k="K646 K867">İlk 30 günde bu üç şeye bak. Her adım küçük; bitince ödülünü hemen görürsün.</div>')
+    a = '.map(([ad, ok, f]) => h`<button key=${ad} className=${"gorev" + (ok ? " tamam" : "")} style=${{textAlign: "left"}} disabled=${ok} aria-label=${ok ? ad + " · tamam" : ad} onClick=${() => ok ? null : f()}><span className="cember"><${Ik} ad="tik"/></span><span>${ad}</span>'
+    y.r(a, a.replace('([ad, ok, f])', '([ad, ok, f], ei)').replace('<span>${ad}</span>', '<span>${ad}${!ok && h`<small className="e-odul">${E_ODUL[ei]}</small>`}</span>'))
+    y.r('</div></div>\n      <${KarsilaDurum}/>', '</div><${E_Ilk30}/></div>\n      <${KarsilaDurum}/>')
+    # madde 12 · K1484/K1487: huni kartında sayının ne olduğu üstüne gelince yazar
+    y.r('className="kd-huni-sat" key=${ad}', 'className="kd-huni-sat" key=${ad} title=${E_HUNI[ad]}')
+    # madde 11 · Aktif İşler: işin durumu ve raporu listenin üstünde
+    y.r('<div className="icerik" style=${{gap: 12}}>', '<div className="icerik" style=${{gap: 12}}>\n      <${E_AktifRapor}/>')
+    # madde 11 · Onay: geri dönüşsüz iş insan onayından geçer (K1760 · K1492)
+    a = '<div className="grup-bas"><span>Bekleyen taslaklar</span>'
+    y.r(a, a.replace('<div className="grup-bas">', '<div className="e-onay-not" data-k="K1648 K1760 K1492"><${Ik} ad="kilit"/><span>Geri dönüşü olmayan her iş (gönderim, yayın, ödeme) önce burada senin onayını bekler.</span></div>\n        <div className="grup-bas">'))
+    # madde 13 · konuşmanın sonunda platformda sıradaki değer
+    a = '${!ilk && !liste.some(m => !m.gun)'
+    y.r(a, '${!yaziyor && liste.some(m => m.kim === "r" && !m.kart) && h`<${E_Sonraki}/>`}\n        ' + a)
+    return y.s
+
+
 def kur(kampus):
     simdi = (K / 'app/index.html').read_text()
     taban = git_dosya(TABAN, 'app/index.html')
@@ -946,10 +1075,10 @@ def kur(kampus):
     # onarım turu 1 (denetçi B11): açık meta yalnız açık temada; koyuda #151515 (ilk eşleşen meta kazanır)
     bas = bas.replace('<meta name="theme-color" content="#F9F9F7">', '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F9F7">')
     assert bas.count('<title>Recla · satış robotu</title>') == 1
-    govde = govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)
+    govde = e_app_yamala(govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus))
     css = (K / 'tools/kur/tek_app.src.css').read_text()
     bas = re.sub(r'<header class="app-ust">.*?</script>\n', '', bas, flags=re.S)
-    (K / 'app/index.html').write_text(kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + '</style>\n' + APP_UST + govde)))
+    (K / 'app/index.html').write_text(kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + E_APP_CSS + '</style>\n' + APP_UST + govde)))
 
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──
