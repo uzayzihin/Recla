@@ -368,3 +368,5 @@ Z{scroll-padding-top:88px}
 Z code.k:focus-visible{outline:2px solid var(--murekkep)!important;outline-offset:2px}
 Z [data-kaydir]:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
 Z .kayit-bag a{margin-block:0!important}
+Z .kayit-bag{position:relative;z-index:1}
+Z .bag-satiri{line-height:2.7}

@@ -1,6 +1,7 @@
 # Yatırımcı sayfası — metin v3 (SUNUM-yatirimci-v3.md) + kurulum robotu D9 (tel:) + iki dil
 from kur_ortak import *
 MAIL="hello@recla.app"; TEL_GORUNEN="0535 207 26 06"; TEL_HREF="tel:+905352072606"
+from kur_anasayfa_e import TANIM_TR, TANIM_EN
 def secim(kon): return 'mailto:'+MAIL+'?subject='+kon.replace(" ","%20")
 # Envanterdeki iki koşu kaydının satır sayısı DOSYADAN (önce elle "808 · 132" yazılıydı; ölçüldü 22 Eyl 22:2x: ikisi de tuttu).
 _ENV_DOSYA = {"teklif": ROBOTLAR.parent/"Bilinc"/"recla"/"TEKLIF-01-ai-automation-robotu.md",
@@ -24,7 +25,8 @@ def yatirimci():
     b=[JS_ISARET,dil_ui(),'<main class="sayfa">',ust(m, kendi="/yatirimci")]
     b.append('<section class="hero hero-y"><div class="hero-sol"><h1 data-giris="1">'+S("Teknopark ve üye işletmelere alıcı getiren %s adım."%AD[0],"%s steps that bring buyers to technopark businesses."%AD[1].capitalize())+' '+kad("e5bkcnDJ","SJ9l98kf","rRE438X3","UIW8S9SA")+'</h1>'
       '<div class="onbes" data-giris="2">'
-      '<div class="p"><span>'+S("Sonuç","Outcome")+'</span><p>'+S("Firmalarınıza, reklam bütçesini büyütmeden, ölçülebilir müşteri kazandırıyoruz.","We bring your companies measurable customers, without growing their ad budgets.")+' '+k("X6bW5BcZ","jmTJB6AG")+'</p></div>'
+      # tanım satırı: kullanıcının cümlesi birebir, kaynak izi kodu yok (cümle bir dersin değil kullanıcının); "işi bilen" hedef dilidir
+      '<div class="p"><span>'+S("Recla nedir?","What is Recla?")+'</span><p>'+S(TANIM_TR,TANIM_EN)+'</p></div>'
       '<div class="p"><span>'+S("Mekanizma","Mechanism")+'</span><p>'+S(*adim_cumlesi())+' '+k("y7Od6Ha0","qSMgFypg","uhgWRc4g")+'</p></div>'
       '<div class="p"><span>'+S("Neden işe yarıyor","Why it works")+'</span><p>'+S("Çünkü robotların yazdığı satırlar tahmine değil yazılı talimata dayanır; talimatın kimliği, yani kaynak izi, satırın yanında görünür.","Because the lines the robots write rest on written rules, not guesses; the rule's ID, its Source Trail, sits next to the line.")+' '+k("SJ9l98kf","HK7J3lxd","X6bW5BcZ")+'</p></div>'
       '<div class="p"><span>'+S("Sonraki adım","Next step")+'</span><p>'+S("Firmalarınızdan üçüne on beş dakikalık teşhis.","A fifteen-minute diagnosis for three of your companies.")+' '+k("UXM1QkBn","X6bW5BcZ")+'</p></div></div>'
@@ -75,7 +77,7 @@ def yatirimci():
       '<p>'+S("Kaynağın cümlesi:","The source's own line:")+' "You can\'t say \'the AI did it\'. Your company deployed it." '+k("a0GjG6td")+'</p></div></details></section>')
     b.append('<section class="bolum"><h2 class="bas">'+S("Otuz günün sonunda hangi sayı değişmiş olmalı?","Which number should have moved by day thirty?")+'</h2>'
       '<p class="gorunen">'+S("Ölçü tek kalıp: otuz günde, önceki sayıdan sonraki sayıya, şu metrikle ölçülür.","One template for the measure: in thirty days, from the before-number to the after-number, measured by this metric.")+' '+k("fibPdlDw")+'</p>'
-      '<p class="duz" style="margin-top:12px">'+S("Metrik ikisinden biri: ayda aranan müşteri sayısı, ya da müşteri başı maliyet.","The metric is one of two: customer calls per month, or cost per customer.")+' '+k("fibPdlDw")+'</p>'
+      '<p class="duz" style="margin-top:12px">'+S("Metrik tek: ayda aranan alıcı sayısı.","One metric: buyer calls per month.")+' '+k("fibPdlDw")+'</p>'
       '<p class="duz" style="margin-top:8px">'+S("Önceki sayı on beş dakikalık teşhiste ölçülür; tahmin edilmez.","The before-number is measured in the fifteen-minute diagnosis; it isn't guessed.")+' '+k("y7Od6Ha0","fibPdlDw")+'</p>'
       '<details class="tik"><summary>'+S("Kaynağın örneği","The source's example")+' <span class="rozet">'+S("sahadan vaka","field case")+'</span></summary><div class="ic"><p>'+S("İki haftada ayda 3 aramadan 15 aramaya; 6.000 dolardan 30.000 dolara.","In two weeks, from 3 calls a month to 15; from $6,000 to $30,000.")+'</p><p>'+S("Bu kaynağın kendi kaydı; Recla ölçmedi, Recla'nın müşterisi de değil.","This is the source's own record; Recla did not measure it, and it is not a Recla client.")+' '+k("XJUqWH34")+'</p></div></details>'
       '<details class="tik"><summary>'+S("Gelir modeli","Revenue model")+' <span class="rozet">'+S("fiyatlar · @@GELIR@@ satır","prices · @@GELIR@@ rows")+'</span></summary><div class="ic"><div class="tablo-kutu"><table><tr><th>'+S("Satır","Row")+'</th><th>'+S("Kural","Rule")+'</th><th>'+S("Rozet","Tag")+'</th><th>'+S("Kaynak","Source")+'</th></tr>'

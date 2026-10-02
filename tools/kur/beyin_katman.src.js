@@ -678,5 +678,7 @@
     function bosta() { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(basla, {timeout: 2500}); }
     if (d.readyState === "complete") bosta(); else addEventListener("load", bosta);
   }
-  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", kur); else kur();
+  // durağan ilk ekran iskeleti varsa (/app) uygulama onu kendi ekranıyla değiştirene kadar beklenir: gözlemciler kalıcı öğelere bağlanır
+  function baslat() { if (!d.querySelector("[data-ilk-son]")) { kur(); return; } var mo = new MutationObserver(function () { if (!d.querySelector("[data-ilk-son]")) { mo.disconnect(); kur(); } }); mo.observe(d.body || kok, {childList: true, subtree: true}); }
+  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", baslat); else baslat();
 })();
