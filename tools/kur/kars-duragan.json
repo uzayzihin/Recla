@@ -56,7 +56,7 @@
    "surum": "guncel",
    "w": 375,
    "http": 200,
-   "maske": 2,
+   "maske": 0,
    "dosya": "/karsilastirma/gorsel/d-app-guncel-375.webp"
   },
   {
@@ -74,7 +74,7 @@
    "surum": "guncel",
    "w": 1280,
    "http": 200,
-   "maske": 2,
+   "maske": 0,
    "dosya": "/karsilastirma/gorsel/d-app-guncel-1280.webp"
   },
   {
@@ -230,9 +230,9 @@
    "yazi": "#0B0B0B",
    "vurgu": "#C85A3A",
    "cta": {
-    "zemin": "#FFFFFF",
+    "zemin": "#F0EFEC",
     "yazi": "#0B0B0B",
-    "metin": "Bekleyenleri göster"
+    "metin": "Strategic Marketing"
    }
   },
   {
@@ -243,7 +243,11 @@
    "zemin": "#F9F9F7",
    "yazi": "#0B0B0B",
    "vurgu": "#C85A3A",
-   "cta": null
+   "cta": {
+    "zemin": "#0B0B0B",
+    "yazi": "#FFFFFF",
+    "metin": "On beş dakikalık alıcı kaçağı teşhisini al ⏎"
+   }
   },
   {
    "anahtar": "d-app-guncel-1280",
@@ -254,9 +258,9 @@
    "yazi": "#0B0B0B",
    "vurgu": "#C85A3A",
    "cta": {
-    "zemin": "#FFFFFF",
+    "zemin": "#F0EFEC",
     "yazi": "#0B0B0B",
-    "metin": "Bekleyenleri göster"
+    "metin": "Strategic Marketing"
    }
   },
   {
