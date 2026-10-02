@@ -310,10 +310,10 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       kok.append(el("h2", {text: YUZ[y]}));
       for (const s of SURUM.map(x => x[0])) kok.append(el("div", {class: "renk-tablo iki", style: "margin-bottom:14px"}, surumKart(y, s, "acik"), surumKart(y, s, "koyu")));
     }
-    // kullanıcının rengi + paletler (P0-P4 · PPB)
-    kok.append(el("h2", {text: "Paletler · #FF0033 · P0-P4 · PPB"}),
-      el("p", {class: "soz", text: "\"rengimiz de buydu cani ver bizim renge cani goruyon mu renk nasil canli yasiyor resmen\" (28 Eyl 06:29) · \"uc ilke robotuna verdigim rengi de gormek istiyorum.\" (28 Eyl 06:52)"}),
-      el("div", {class: "kareler", style: "margin-bottom:12px"}, kare("#FF0033", "kullanıcının karesi (06:29)", "beyaz yazı " + String(V.ff.ff).replace(".", ",")), kare("#E0002E", "aynı ton, beyaz yazı AA", String(V.ff.e0).replace(".", ",") + " · ikinci hâl")));
+    // renk kuralı (şef 2 Eki 03:1x, kullanıcı): kırmızı vurgu hiçbir yerde yok; palet Recla Beyni'nden (beyin/index.html @eeab1bc3) · paletler (P0-P4 · PPB) ölçüm olarak
+    kok.append(el("h2", {text: "Recla Beyni paleti · P0-P4 · PPB"}),
+      el("p", {class: "not", text: "Renk kuralı (2 Eki 03:1x): palet Recla Beyni'nden (beyin/index.html @eeab1bc3). Kareler üstte; altında oranlar kâğıt ve koyu zemin üstünde. Aşağıdaki palet ve sürüm kartları ölçümdür: içerikte hangi renk varsa onu gösterir."}),
+      el("div", {class: "kareler", style: "margin-bottom:12px"}, ...V.beyin.map(x => kare(x.hex, x.ad, "kâğıtta " + String(x.kagit).replace(".", ",") + " · koyuda " + String(x.koyu).replace(".", ",")))));
     const pg = el("div", {class: "palet"});
     for (const p of V.palet) {
       const k = el("div", {class: "rkart"}, el("h3", {text: p.ad + (p.id === "ppb" ? " · varsayılan" : "")}), el("p", {class: "not", text: p.not}));
