@@ -942,10 +942,10 @@ def kur(kampus):
     assert simdi.count(KOK_DIV) == 1 and taban.count(KOK_DIV) == 1
     bas = simdi[:simdi.index(KOK_DIV)]
     bas = re.sub(r'<style id="' + CSS_ID + r'">.*?</style>\n?', '', bas, flags=re.S)
-    bas = bas.replace('<title>Recla Prototip 4</title>', '<title>Recla · tek prototip</title>').replace('<meta name="theme-color" content="#FF0033">', '<meta name="theme-color" content="#F9F9F7">').replace('<meta name="theme-color" content="#F9F9F7">\n', '<meta name="theme-color" content="#F9F9F7">\n<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151515">\n') if '#151515">' not in bas else bas
+    bas = bas.replace('<title>Recla Prototip 4</title>', '<title>Recla · satış robotu</title>').replace('<meta name="theme-color" content="#FF0033">', '<meta name="theme-color" content="#F9F9F7">').replace('<meta name="theme-color" content="#F9F9F7">\n', '<meta name="theme-color" content="#F9F9F7">\n<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151515">\n') if '#151515">' not in bas else bas
     # onarım turu 1 (denetçi B11): açık meta yalnız açık temada; koyuda #151515 (ilk eşleşen meta kazanır)
     bas = bas.replace('<meta name="theme-color" content="#F9F9F7">', '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F9F7">')
-    assert bas.count('<title>Recla · tek prototip</title>') == 1
+    assert bas.count('<title>Recla · satış robotu</title>') == 1
     govde = govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)
     css = (K / 'tools/kur/tek_app.src.css').read_text()
     bas = re.sub(r'<header class="app-ust">.*?</script>\n', '', bas, flags=re.S)
