@@ -602,6 +602,11 @@ def _robot_ad(ad):
         return govde + (" (…)" if kesik else "") + son
     return govde + (" (…)" if kesik else "") + " robotu" + son
 
+def _odeyen(v):
+    """Envanterin müşteri defteri ölçümünden ödeyen müşteri sayısı; ölçülmediyse ████ (0 yazılmaz)."""
+    n = next((p["sayi"] for e in v.get("ek", []) if e.get("id") == "musteri" for p in e.get("parca", []) if p.get("id") == "odeyen"), None)
+    return str(n) if isinstance(n, int) else E.GIZLI
+
 RK_ISTEK = "the run keyboard önemli bir detay the run keyboard u netleştirmeliyiz"   # 23-VIZYON-VE-TALEPLER.md:138, birebir
 def run_keyboard(m, v, k, kim):
     """The Run Keyboard, beş madde (21-IS-LISTESI-24eyl.md:66): tetik etiketi · canlı günlük · tek açıklama · Enter sayımı · büyük söz gizli."""
@@ -619,12 +624,16 @@ def run_keyboard(m, v, k, kim):
                          "Live log: the activity behind the key is in the live list; the robot logs are records frozen when they were printed.") +
             ' <a href="/robots/hareket">' + m.s("canlı hareket", "live activity") + "</a></li>"
             "<li>" + m.s("Tek açıklama: " + E.RK_ACIKLAMA[0] + " " + soz[0], "One description: " + E.RK_ACIKLAMA[1] + " " + soz[1]) + "</li>"
-            "<li>" + m.s("Enter sayımı, envanterin ölçüm günü (%s): %d tuş → %d araç çağrısı. Tuş = The Reader'ın mesajı (alt sınır); içerik sayılmaz. Bugünün canlı sayısı yukarıdaki panoda."
-                         % (gun(v["an"]), b.get("tus", 0), b.get("arac_cagrisi", 0)),
-                         "Enter count, on the inventory's measurement day (%s): %d keys → %d tool calls. A key = one of The Reader's messages (a lower bound); content is not counted. Today's live count is on the board above."
-                         % (gun(v["an"], True), b.get("tus", 0), b.get("arac_cagrisi", 0))) + "</li>"
-            "<li>" + m.s("Büyük söz: ölçülmüş müşteri sonucu gelene dek gizli. Müşteri sonucu: 0.",
-                         "The big claim: hidden until a measured client result exists. Client results: 0.") + "</li></ol>" +
+            # Onarım O10 (denetim 30 Eyl): "ölçüm günü" tam gün değil, günün başından envanterin ölçüm anına kadar; aralık yazılır.
+            "<li>" + m.s("Enter sayımı, %s 00:00–%s arası (envanterin ölçüm anına dek): %d tuş → %d araç çağrısı. Tuş = The Reader'ın mesajı (alt sınır); içerik sayılmaz. Canlı sayı yukarıdaki panoda."
+                         % (gun(v["an"]), _t(v["an"]).strftime("%H:%M"), b.get("tus", 0), b.get("arac_cagrisi", 0)),
+                         "Enter count, %s 00:00–%s (up to the inventory's measurement): %d keys → %d tool calls. A key = one of The Reader's messages (a lower bound); content is not counted. The live count is on the board above."
+                         % (gun(v["an"], True), _t(v["an"]).strftime("%H:%M"), b.get("tus", 0), b.get("arac_cagrisi", 0))) + "</li>"
+            # Onarım O9 (denetim 30 Eyl): "Müşteri sonucu: 0." elle yazılıydı; sayı artık müşteri defterinin ölçümü (envanter, kendi anıyla).
+            "<li>" + m.s("Büyük söz: ölçülmüş müşteri sonucu gelene dek gizli. Ödeyen müşteri: %s (müşteri defteri, %s envanteri)."
+                         % (_odeyen(v), gun(v["an"])),
+                         "The big claim: hidden until a measured client result exists. Paying clients: %s (client ledger, %s inventory)."
+                         % (_odeyen(v), gun(v["an"], True))) + "</li></ol>" +
             '<p class="sayac">' + m.s("Beş madde The Reader'ın isteğinden: “%s”." % RK_ISTEK, "The five points come from The Reader's request: “%s”." % RK_ISTEK) +
             " " + _iz(k, kim, ["dkgzCY1z", "XJUqWH34", "a0GjG6td"]) + "</p>")
 

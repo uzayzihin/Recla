@@ -20,11 +20,11 @@ const T0 = 1790700000000;
 function nabiz(ek = {}) {
   return Object.assign({
     anahtar: 'recla', surum: 1, gonderim: T0, z_son: T0 - 300, aralik_ms: 1000, n: 3, sinif: { H3: 3, H1: 2 }, arac_bugun: 14000,
-    kosan: { olcum: T0, esik_sn: 300, surec: 'proje_dizini', bosta: 2, oteki_hesap: { surec: 3, dokum: 'okunamaz_izin' },
+    kosan: { olcum: T0, esik_sn: 300, tanim: 2, surec: 'proje_dizini', bosta: 2, oteki_hesap: { surec: 3, dokum: 'okunamaz_izin' },
       sayim: { lider: 1, cip: 1, diger: 0, is_akisi: 0, alt_ajan: 0, onay: 1 },
       liste: [{ tur: 'cip', rol: 'site', son_sn: 290, o: 5 }, { tur: 'onay', rol: null, son_sn: 3600, o: 6 },
         { tur: 'lider', rol: null, son_sn: 2, o: 7 }] },
-    bugun: { olcum: T0, gun: '2026-09-29', dokum: 'okundu', sayim: { yazilan_mesaj: 55 } },
+    bugun: { olcum: T0, gun: '2026-09-29', tanim: 2, dokum: 'okundu', sayim: { yazilan_mesaj: 55 } },
     gecikme: { ornek: 3, p50: 300, p95: 500 }, butce: { ay_satir: 10, sinir: 600000, kip: 'tam' }
   }, ek);
 }

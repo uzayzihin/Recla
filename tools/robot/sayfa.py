@@ -190,44 +190,85 @@ def _e(s):
 
 
 # ——— tepe pano ————————————————————————————————————————————————————————————————————————————————————————————————————————————
-def _kutu(m, sayi_html, etiket, olcum, kaynak, olcum_canli=None, ek=""):
-    """Pano kutusu: sayı + etiket + görünür ölçüm saati ve kaynak. olcum_canli: canli.js'in bu saati tazelediği yuva adı."""
+def _kutu(m, sayi_html, etiket, olcum, kaynak, olcum_canli=None, ek="", tanim=None, etiket_html=None, damga_oz=None):
+    """Pano kutusu: sayı + etiket + görünür ölçüm saati ve kaynak (+ tanım cümlesi). olcum_canli: canli.js'in bu saati değerle
+    BİRLİKTE tazelediği yuva adı (onarım O1: değeri canlı kutunun damgası basım anında kalmaz; kapı: donuk_damga_kapisi).
+    etiket_html: hazır iki dilli etiket (gün yuvası taşıyan) · damga_oz: <time>'a ek öznitelik (sayaç betiğinin yuvası)."""
     if kaynak not in KAYNAK:
         raise SayfaDurdu("kalici sayfa: kaynak kodu sözlük dışı: %r. BASILMADI" % kaynak)
     if not olcum:
-        raise SayfaDurdu("kalici sayfa: pano sayısının ölçüm anı yok (%r). BASILMADI" % etiket[0][:30])
-    yuva = (' data-canli="%s"' % olcum_canli) if olcum_canli else ""
-    return ('<div class="pt" data-olcum="%s" data-kaynak="%s"><b>%s</b><span>%s</span>%s<small>%s <time datetime="%s"%s>%s</time> · %s</small></div>'
-            % (iso(olcum), kaynak, sayi_html, m.s(*etiket), ek, m.s("ölçüm", "measured"), iso(olcum), yuva, saat(olcum, sn=True),
-               m.s(*KAYNAK[kaynak])))
+        raise SayfaDurdu("kalici sayfa: pano sayısının ölçüm anı yok (%r). BASILMADI" % (etiket or ("?",))[0][:30])
+    yuva = ((' data-canli="%s"' % olcum_canli) if olcum_canli else "") + (damga_oz or "")
+    return ('<div class="pt" data-olcum="%s" data-kaynak="%s"><b>%s</b><span>%s</span>%s<small>%s <time datetime="%s"%s>%s</time> · %s</small>%s</div>'
+            % (iso(olcum), kaynak, sayi_html, etiket_html or m.s(*etiket), ek, m.s("ölçüm", "measured"), iso(olcum), yuva,
+               saat(olcum, sn=True), m.s(*KAYNAK[kaynak]), ('<small class="pt-tanim">%s</small>' % tanim) if tanim else ""))
 
 
 def _canli_b(ad, deger):
     return '<b data-canli="%s">%s</b>' % (ad, _e(deger))
 
 
+def _gun_etiketi(gun):
+    """Basılı hâlde 'bugün' yazılmaz, ölçümün TARİHİ yazılır (onarım O4: JS'siz okur ertesi gün dünün sayısını 'bugün' okuyordu).
+    Tarayıcıda canli.js ölçümün günü ziyaretçinin Türkiye günüyse 'bugün' yazar."""
+    t = dt.date.fromisoformat(gun)
+    return "%d %s" % (t.day, _AY[t.month]), "%s %d" % (_AY_EN[t.month], t.day)
+
+
+# Tanım cümleleri (onarım O2 · O3; fiş 20260930-0804: "tanım tek cümleyle sayfada"). Ölçülemeyen parça ████ + sebebiyle.
+TANIM_KOSAN = ("Koşan: turu açık (model yazıyor ya da araç koşuyor) ve son 5 dk içinde dökümüne yazmış asistan robotu; kendisi böyle olan "
+               "ya da böyle bir asistanı (iş akışı dahil) olan oturum. Turunu bitirmiş, koşan asistanı olmayan oturum yeni yazmış olsa da "
+               "koşmuyor. %s: izin istemi bekleyen araç çağrısı dökümde görünmez, 5 dk'dan uzun süren ve yazmayan tek araç çağrısı "
+               "sayılmaz." % GIZLI,
+               "Running: an assistant robot whose turn is open (the model is writing or a tool is running) and that wrote to its transcript "
+               "in the last 5 min; a session that is like that itself or has such an assistant (workflows included). A session that "
+               "finished its turn and has no running assistant is not running even if it just wrote. %s: a tool call waiting for a "
+               "permission prompt is not visible in the transcript, a single tool call that runs longer than 5 min without writing is not "
+               "counted." % GIZLI)
+TANIM_BOSTA = ("Süreç sayımıdır, oturum değil: açık claude süreci eksi koşan ve onay bekleyen oturum. Süreç oturumla birebir eşlenemez "
+               "(%s: süreç bilgisinde oturum kimliği yok)." % GIZLI,
+               "A process count, not a session count: open claude processes minus running and approval-waiting sessions. A process "
+               "cannot be matched one to one to a session (%s: the process information carries no session id)." % GIZLI)
+TANIM_MESAJ = ("Yalnız The Reader'ın klavyeden yazıp gönderdiği mesaj sayılır (döküm kaydının kaynağı insan, yazısı boş değil). Ayrı "
+               "sayılanlar: ",
+               "Only messages The Reader typed and sent are counted (the record's origin is human and its text is not empty). Counted "
+               "separately: ")
+MESAJ_AYRI = (("komut_kaydi", "kip ve model kaydı", "mode and model records"), ("baglam_ozeti", "bağlam özeti", "context summaries"),
+              ("oturumlar_arasi", "oturumlar arası ileti", "messages between sessions"),
+              ("gorev_bildirimi", "görev bildirimi", "task notifications"), ("kesme", "kesme", "interruptions"),
+              ("insan_diger", "öteki insan kaydı", "other human records"), ("diger_kayit", "sistem kaydı", "system records"))
+
+
 def pano(m, v):
     nb, kl, sy, sis = v["pano"]["nabiz"], v["kalici"], v["sayac"], v["pano"]["sistem"]
     ko, bg = nb["kosan"], nb["bugun"]
     ks, bs = ko["sayim"], bg["sayim"]
+    if ko.get("tanim") != 2 or bg.get("tanim") != 2 or not bg.get("gun"):
+        raise SayfaDurdu("kalici sayfa: pano.json tanım 2 değil (koşan/mesaj tanımı eski). Önce: python3 tools/robot/pano.py. BASILMADI")
     kosan_top = sum(n for t, n in ks.items() if t != "onay")
     r = kl["robotlar"]
     gorev = {d: sum(x["kosu"][d] for x in r) for d in DURUM_AD}
     oh = (ko.get("oteki_hesap") or {}).get("surec")
+    gtr, gen = _gun_etiketi(bg["gun"])
+    gun_y = lambda ad: '<span data-canli="%s">%s</span>' % (ad, gtr), lambda ad: '<span data-canli="%s">%s</span>' % (ad, gen)
+    etk = lambda ad, tr, en: m.s(tr % gun_y[0](ad), en % gun_y[1](ad))
+    ayri = " · ".join(m.s("%s " % tr, "%s " % en) + '<span data-canli="bugun-%s">%d</span>' % (x, bs.get(x, 0)) for x, tr, en in MESAJ_AYRI)
     kutular = [
         _kutu(m, _canli_b("kosan-toplam", str(kosan_top)), ("koşan iş: oturum ve asistan robotu", "running jobs: sessions and assistant robots"),
-              ko["olcum"], "dokum", "kosan-olcum"),
-        _kutu(m, _canli_b("sayim-onay", str(ks["onay"])), ("onayını bekleyen", "awaiting your approval"), ko["olcum"], "dokum"),
-        _kutu(m, _canli_b("bosta", str(ko["bosta"]) if ko["bosta"] is not None else GIZLI), ("açık ama boşta oturum", "open but idle sessions"),
-              ko["olcum"], "surec"),
+              ko["olcum"], "dokum", "kosan-olcum", tanim=m.s(*TANIM_KOSAN)),
+        _kutu(m, _canli_b("sayim-onay", str(ks["onay"])), ("onayını bekleyen", "awaiting your approval"), ko["olcum"], "dokum", "kosan-olcum"),
+        _kutu(m, _canli_b("bosta", str(ko["bosta"]) if ko["bosta"] is not None else GIZLI),
+              ("boşta: açık claude süreci", "idle: open claude processes"), ko["olcum"], "surec", "kosan-olcum", tanim=m.s(*TANIM_BOSTA)),
         _kutu(m, "<b>%s</b>" % GIZLI, ("öteki hesabın işi: dökümü okunamaz (izin), yalnız süreci sayılır", "the other account's work: its transcripts cannot be read (permission), only its processes are counted"),
-              ko["olcum"], "surec", ek='<span class="pt-ek">' + m.s("süreç: ", "processes: ") + '<span data-canli="oteki-hesap">%s</span></span>'
+              ko["olcum"], "surec", "kosan-olcum", ek='<span class="pt-ek">' + m.s("süreç: ", "processes: ") + '<span data-canli="oteki-hesap">%s</span></span>'
               % (str(oh) if oh is not None else GIZLI)),
-        _kutu(m, _canli_b("arac-bugun", sayi(nb["arac_bugun"])), ("bugün araç çağrısı (asistanlar dahil)", "tool calls today (assistants included)"),
-              bg["olcum"], "dokum_bugun", "bugun-olcum"),
-        _kutu(m, "<b>%s</b>" % sayi(sy["birim"]["cagri"]), ("toplam hareket: araç çağrısı, %s tarihinden beri, asla azalmaz" % _gun(sy["ilk_gun"]),
-                                                           "total activity: tool calls since %s, never decreases" % _gun(sy["ilk_gun"], True)),
-              sy["olcum_zamani"], "sayac"),
+        _kutu(m, _canli_b("arac-bugun", sayi(nb["arac_bugun"])), None, nb["gonderim"], "dokum_bugun", "arac-olcum",
+              etiket_html=etk("arac-gun", "%s araç çağrısı (asistanlar dahil)", "tool calls on %s (assistants included)")),
+        # Onarım O5: toplam hareket kutusu da canlı (sayaç betiği /robots/sayac.json'dan değer + damga birlikte; asla azalmaz).
+        _kutu(m, '<b data-sayac-kutu="cagri" data-sayac-kutu-deger="%d">%s</b>' % (sy["birim"]["cagri"], sayi(sy["birim"]["cagri"])),
+              ("toplam hareket: araç çağrısı, %s tarihinden beri, asla azalmaz" % _gun(sy["ilk_gun"]),
+               "total activity: tool calls since %s, never decreases" % _gun(sy["ilk_gun"], True)),
+              sy["olcum_zamani"], "sayac", damga_oz=' data-sayac-kutu-an="%s"' % iso(sy["olcum_zamani"])),
         _kutu(m, "<b>%d</b>" % kl["robot_sayisi"], ("kalıcı robot · %d koşu" % kl["kosu_sayisi"], "permanent robots · %d runs" % kl["kosu_sayisi"]),
               kl["olcum"], "kadro"),
         _kutu(m, "<b>%d</b>" % gorev["bitti"], ("görev bitti · %d yarım · %d koşuyordu · %d beklemede" % (gorev["yarim"], gorev["kosuyor"], gorev["beklemede"]),
@@ -235,13 +276,15 @@ def pano(m, v):
               kl["olcum"], "kosu"),
         _kutu(m, "<b>%d</b>" % sis["sayi"], ("sistem, durumu ölçülen (açık · kurulu · kapalı; emekli sayılmaz)",
                                               "systems with a measured status (on · installed · off; retired not counted)"), sis["olcum"], "sistem"),
-        _kutu(m, _canli_b("bugun-yazilan_mesaj", str(bs["yazilan_mesaj"])),
-              ("The Run Keyboard: bugün yazılan mesaj · çip tıklaması ", "The Run Keyboard: messages typed today · chip clicks "),
-              bg["olcum"], "dokum_bugun", ek='<span class="pt-ek"><span data-canli="bugun-cip_tiklama">%d</span></span>' % bs["cip_tiklama"]),
-        _kutu(m, _canli_b("bugun-fis_denetimi", str(bs["fis_denetimi"])),
-              ("One Key: bugün fiş denetimi · ret · kısıt kapısı · ret · defterde çip · kullanıcı onayı",
-               "One Key: work-order checks today · refused · limit gate · refused · chips in the ledger · your approvals"),
-              bg["olcum"], "dokum_defter",
+        _kutu(m, _canli_b("bugun-yazilan_mesaj", str(bs["yazilan_mesaj"])), None, bg["olcum"], "dokum_bugun", "bugun-olcum",
+              etiket_html=etk("bugun-gun", "The Run Keyboard: %s insan mesajı · fiş açılışı · Run düğmesi · yalnız görsel ",
+                              "The Run Keyboard: human messages on %s · work-order opens · Run button · image only "),
+              ek='<span class="pt-ek">' + " · ".join('<span data-canli="bugun-%s">%d</span>' % (x, bs.get(x, 0))
+                                                    for x in ("cip_tiklama", "run_dugmesi", "yalniz_gorsel")) + "</span>",
+              tanim=m.s(*TANIM_MESAJ) + ayri + "."),
+        _kutu(m, _canli_b("bugun-fis_denetimi", str(bs["fis_denetimi"])), None, bg["olcum"], "dokum_defter", "bugun-olcum",
+              etiket_html=etk("bugun-gun", "One Key: %s fiş denetimi · ret · kısıt kapısı · ret · defterde çip · kullanıcı onayı",
+                              "One Key: work-order checks on %s · refused · limit gate · refused · chips in the ledger · your approvals"),
               ek='<span class="pt-ek">' + " · ".join('<span data-canli="bugun-%s">%d</span>' % (x, bs[x])
                                                     for x in ("fis_ret", "kisit_kapisi", "kisit_ret", "defter_cip", "defter_kullanici_onayi")) + "</span>"),
     ]
@@ -250,9 +293,10 @@ def pano(m, v):
              + "</li>" + "".join("<li>%s%s · %s</li>" % (
                  m.s(*_TUR_AD[x["tur"]]), (" · " + m.s(*_rol_ad(v, x["rol"]))) if x["rol"] else "",
                  m.s("ölçümden %d sn önce yazdı" % x["son_sn"], "wrote %d s before the measurement" % x["son_sn"])) for x in ko["liste"]))
+    # "akış bağlı değil" ile "1 sn'de bir güncellenir" aynı anda görünmez: çözünürlük yuvası basılı hâlde boş, akış bağlanınca dolar.
     durum = ('<p class="nabiz">'
-             '<span data-canli="durum">' + _e("akış bağlı değil · basılı görüntü %s" % saat(nb["gonderim"], sn=True)) + "</span> · "
-             '<span data-canli="cozunurluk">' + _e("1 sn'de bir güncellenir") + "</span> · "
+             '<span data-canli="durum">' + _e("akış bağlı değil · basılı görüntü %s" % saat(nb["gonderim"], sn=True)) + "</span>"
+             '<span data-canli="cozunurluk"></span> · '
              + m.s("gecikme (olay → bu ekran): ", "latency (event → this screen): ") + '<span data-canli="gecikme">'
              + _e("henüz ölçülmedi") + "</span></p>")
     return (durum + '<div class="kp">' + "".join(kutular) + "</div>"
@@ -278,12 +322,16 @@ def _gun(x, en=False):
 
 
 # ——— 18 kart ————————————————————————————————————————————————————————————————————————————————————————————————————————————
-def _alan_html(m, a, sebep_say):
-    """Kalıcı alan {metin, olculmedi, kaynak{belge, satir, zaman}} → <dd>."""
+def _alan_html(m, a, sebep_say, ad_satiri=None):
+    """Kalıcı alan {metin, olculmedi, kaynak{belge, satir, zaman}} → <dd>.
+    ad_satiri (onarım O12): sonuç raporunun adının yazılı olduğu geçmiş satırı. Sonuç raporunun yolu yayında gizli; okur ve denetçi
+    raporu bu satırdan bulur (geçmiş satırı "SONUC: <ad>" taşır; kalici.py sonraki adımı o satırın raporundan alır)."""
     kay = a.get("kaynak") or {}
     belge = kay.get("belge")
     b_tr, b_en = _BELGE.get(belge, (GIZLI, GIZLI))
     yer = ("%s:%d" % (b_tr, kay["satir"]), "%s:%d" % (b_en, kay["satir"])) if kay.get("satir") else (b_tr, b_en)
+    if belge == "sonuc" and kay.get("satir") and ad_satiri:
+        yer = (yer[0] + " (adı geçmiş:%d satırında)" % ad_satiri, yer[1] + " (named in history:%d)" % ad_satiri)
     if a.get("olculmedi") or not a.get("metin"):
         govde = m.s("%s ölçülmedi: kaynağında bu alan yok" % GIZLI, "%s not measured: the source has no such field" % GIZLI)
     else:
@@ -312,8 +360,12 @@ def kart(m, r, olcum, sebep_say):
           + "<small>" + m.s("ölçüm %s" % saat(olcum), "measured %s" % saat(olcum, True)) + "</small>")
     log = ('<a href="%s">' % r["log"] + m.s("koşu günlüğü · %d koşu" % ko["toplam"], "run log · %d runs" % ko["toplam"]) + "</a> · "
            '<a href="%s">' % r["kosular"] + m.s("ham kayıt (JSON)", "raw record (JSON)") + "</a>")
+    # Sonraki adım, "ne ölçtü"nün geçmiş satırında adı geçen sonuç raporundan gelir (kalici.py topla: gson → siradaki).
+    olc_k = r["ne_olctu"].get("kaynak") or {}
+    ad_satiri = olc_k.get("satir") if olc_k.get("belge") == "gecmis" else None
     dd = {"ne_yapar": _alan_html(m, r["ne_yapar"], sebep_say), "kaynak_izi": iz, "ne_olctu": _alan_html(m, r["ne_olctu"], sebep_say),
-          "ne_ogrendi": _alan_html(m, r["ne_ogrendi"], sebep_say), "sonraki_adim": _alan_html(m, r["sonraki_adim"], sebep_say), "log": log}
+          "ne_ogrendi": _alan_html(m, r["ne_ogrendi"], sebep_say),
+          "sonraki_adim": _alan_html(m, r["sonraki_adim"], sebep_say, ad_satiri), "log": log}
     ust = m.s("%d koşu · %d bitti · %d yarım · ölçümde %d koşuyordu" % (ko["toplam"], ko["bitti"], ko["yarim"], ko["kosuyor"]),
               "%d runs · %d done · %d unfinished · %d running when measured" % (ko["toplam"], ko["bitti"], ko["yarim"], ko["kosuyor"]))
     return ('<article class="kr" id="robot-%s" data-robot="%s"><h3>%s</h3><p class="kr-ust">%s <span class="kr-simdi" data-canli-rol="%s"></span></p><dl>'
@@ -359,6 +411,22 @@ def bolum(m, v, k, kim):
 
 # ——— kapılar ————————————————————————————————————————————————————————————————————————————————————————————————————————————
 _PT = re.compile(r'<div class="pt"([^>]*)>([\s\S]*?)</small></div>')
+_GUN_YUVA = ("bugun-gun", "arac-gun")
+
+
+def donuk_damga_kapisi(kutular):
+    """Onarım O1 (denetim 30 Eyl: 10 damga YANLIŞ): kutuda canlı değer yuvası varsa ölçüm damgası da canlı yuvalı olmalı (canli.js
+    ikisini birlikte yazar); değer canlı, damga basım anında kalan kutu = DUR. kutular: _PT.findall çıktısı."""
+    for oz, ic in kutular:
+        zaman = re.search(r"<time ([^>]*)>", ic)
+        deger = [a for a in re.findall(r'data-canli="([a-z_-]+)"', ic.split("<small>")[0]) if a not in _GUN_YUVA]
+        if re.search(r"data-sayac-kutu=", ic):
+            deger.append("sayac")
+        if not deger:
+            continue
+        if not zaman or not re.search(r'data-canli="[a-z-]+-olcum"|data-sayac-kutu-an=', zaman.group(1)):
+            raise SayfaDurdu("kalici sayfa: donuk damga: değeri canlı (%s) kutunun ölçüm damgası canlı yuvasız. BASILMADI" % deger[0])
+    return True
 
 
 def bolum_kapisi(h, kalici):
@@ -375,6 +443,13 @@ def bolum_kapisi(h, kalici):
             raise SayfaDurdu("kalici sayfa: kutuda görünür ölçüm saati ya da kaynak yok. BASILMADI")
     if h.count('<div class="pt"') != len(kutular):
         raise SayfaDurdu("kalici sayfa: kaynaksız sayı (kutu biçim dışı). BASILMADI")
+    donuk_damga_kapisi(kutular)
+    pano_h = h.split('<div class="krl">')[0]
+    if re.search(r"(?i)(?<![a-zçğıöşü])(bugün|today)(?![a-zçğıöşü])", re.sub(r"<[^>]+>", " ", pano_h)):
+        raise SayfaDurdu("kalici sayfa: basılı panoda 'bugün': JS'siz okur ertesi gün dünün sayısını 'bugün' okur (onarım O4). BASILMADI")
+    cz = re.search(r'<span data-canli="cozunurluk">([^<]*)</span>', h)
+    if not cz or cz.group(1).strip():
+        raise SayfaDurdu("kalici sayfa: basılı hâl 'akış bağlı değil' ile birlikte çözünürlük yazıyor. BASILMADI")
     for b in re.findall(r"<b[^>]*>([^<]*)</b>", h.split('<div class="krl">')[0]):
         if b != GIZLI and not re.fullmatch(r"[\d.]+", b):
             raise SayfaDurdu("kalici sayfa: pano sayısı biçim dışı: %r. BASILMADI" % b[:20])
@@ -407,6 +482,7 @@ CSS = """
 .pt span{font-size:13.5px;line-height:1.4}
 .pt .pt-ek{font-variant-numeric:tabular-nums;color:var(--murekkep)}
 .pt small,.kr small{display:block;font-size:12px;color:var(--soluk);line-height:1.4;margin-top:4px}
+.kp .pt:has(.pt-tanim){grid-column:span 2}
 .kp-bas{font-family:var(--sans);font-size:16px;font-weight:600;margin-top:22px}
 .kosan-liste{list-style:none;margin:8px 0 0;padding:0;font-size:14px;line-height:1.5;display:grid;gap:2px}
 .krl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}

@@ -1231,6 +1231,9 @@ _YOL = re.compile(r"^[~$.]*/|/[^/\s]*\.[A-Za-z0-9]{1,6}(?::\d+)?$|(?:^|/)(?:Bili
                   r"n8n-workflows|test|robots|scratchpad|worktrees|projects|memory|orkestra|kartlar|skills|motor)/")
 _DOSYA_ADI = re.compile(r"[\w.-]+\.(?:md|py|js|mjs|cjs|sh|json|jsonl|txt|html|css|ts|sql|ya?ml|command|plist|csv|log|toml|vtt)(?![\w])", re.I)
 _SITE_YOLU = re.compile(r"^/[a-z0-9._-]+(?:/(?:[a-z0-9._-]+|…))*/?$")   # "…" = yönlendirmenin yol parametresi (K22)
+# Aksanlı yazılmış iç yol ("Bilinç/devir") _YOL'dan kaçıyordu (30 Eyl envanteri: görev adı yayına çıktı, robots-envanter kırmızı):
+# aynı kalıp katlanmış sözcükte büyük-küçük harf duyarsız da aranır.
+_YOL_KATLI = re.compile(_YOL.pattern, re.I)
 _DESEN = {}
 # Uzantısız iç dosya adı (öz-denetim 12 2. koşu, Robotlar/site/kayit/20260926-183336 HATA 3: "12-MAGICIAN-STANDARDI §2 satır 12"
 # yayındaydı; _DOSYA_ADI uzantı ister). Gövde listesi diskten: Bilinc ve Robotlar altındaki dosyaların (kayıt klasörü hariç) tireli
@@ -1375,7 +1378,7 @@ def suz(ad, musteri=frozenset(), tanitici=False, govde=None):
     for m in re.finditer(r"\S+", s):
         a, b, w = m.start(), m.end(), m.group(0)
         ws = w.strip(".,;:()[]\"'’")
-        yol = "/" in ws and w != GIZLI and bool(_YOL.search(ws)) and not _SITE_YOLU.match(ws)
+        yol = "/" in ws and w != GIZLI and bool(_YOL.search(ws) or _YOL_KATLI.search(katla(ws))) and not _SITE_YOLU.match(ws)
         kw = katla(w)
         if len(k) != len(s):                              # katlama boyu değiştirdiyse sözcük sözcük
             yol = yol or bool(YASAK_YENI.search(kw)) or any(re.search(r"(?<![a-z0-9])" + re.escape(c), kw) for c in musteri)

@@ -99,7 +99,9 @@ test('sahte canlılık 0: basılı hâl "canlı" demez, sonsuz animasyon yok; "1
   assert.match(b, /<section class="bolum" id="kalici" data-canli-durum="basili">/, 'canli.js durumu kök öğede tazeler; CSS aynı öğeye bakar');
   assert.match(SAYFA, /#kalici\[data-canli-durum="canli"\]/);
   assert.ok(!/animation\s*:[^;"]*infinite/.test(SAYFA.split('id="kalici"')[1].split('</section>')[0]));
-  assert.match(b, /data-canli="cozunurluk">1 sn’de bir güncellenir|data-canli="cozunurluk">1 sn'de bir güncellenir/);
+  // Onarım 30 Eyl (fiş 20260930-0804 İŞ 3): "akış bağlı değil" ile "1 sn'de bir güncellenir" aynı anda görünmez; basılı hâlde çözünürlük
+  // yuvası boş, canli.js akış bağlanınca yazar (test/robot-canli-onarim.test.mjs ölçer).
+  assert.match(b, /data-canli="cozunurluk"><\/span>/);
   assert.match(b, /data-canli="gecikme">henüz ölçülmedi/);
   // basılı nabız ilk okuma olarak verilir: bağlantısız görünüm "canlı" değil
   const g = C.gorunum((() => { const x = C.yeni(); C.al(x, PANO.nabiz, PANO.nabiz.gonderim, true); return x; })(), Date.now(), 0);
@@ -192,16 +194,21 @@ test('ücretsiz ilk iş yok (kullanıcı 29 Eyl 19:1x): /robots ücretsiz keşif
 // Kullanıcı 29 Eyl 20:4x: "Bak 0 ajan diyor, ajanı gectim robotlar var sistemler var araclar var oturumlar var backgroud tasklar var
 // molyarlarca hareket geceklestiriyor recla, ama 0 yaziyor orda." Dakikalık canlı satır (/robots/anlik.json) sahte DOM'da koşar.
 import vm from 'node:vm';
-async function anlikSatiri(sayfa, cevap, simdiFark = 0) {
+// Onarım O3 (fiş 20260930-0804): oturum ve asistan sınıfları bu satırda sayılmaz; /robots'ta pano kutusuna işaret, /robots/hareket'te
+// aynı uçtan (/robots/canli.json, tanım 2) tek tanımın sayısı.
+const CANLI = () => ({ kosan: { olcum: Date.now() - 5000, tanim: 2, sayim: { lider: 1, cip: 0, diger: 0, is_akisi: 2, alt_ajan: 0, onay: 1 } } });
+async function anlikSatiri(sayfa, cevap, simdiFark = 0, canli = CANLI()) {
   const s = oku(sayfa);
   const js = s.slice(s.indexOf('/* Şu an koşan · son 60 sn'), s.indexOf('})();', s.indexOf('/* Şu an koşan · son 60 sn')) + 5);
   const el = () => ({ hidden: true, textContent: '', classList: { remove() {}, toggle() {} } });
   const metin = el(), km = el(), kp = el();
-  const K = Object.assign(el(), { getAttribute: () => '/robots/anlik.json', querySelector: () => metin });
+  const K = Object.assign(el(), { getAttribute: (a) => a === 'data-hk-canli-kaynak' ? '/robots/canli.json' : '/robots/anlik.json', querySelector: () => metin });
   const hareket = sayfa.includes('hareket');
   const document = { hidden: false, documentElement: { lang: 'tr' }, addEventListener() {},
-    querySelector: (q) => ({ '[data-hk-anlik]': K, '[data-ha-kosan]': hareket ? kp : null, '[data-ha-kosan-metin]': hareket ? km : null })[q] || null };
-  const fetch = () => cevap === null ? Promise.reject(new Error('ağ')) : Promise.resolve({ ok: true, json: () => Promise.resolve(cevap) });
+    querySelector: (q) => ({ '[data-hk-anlik]': K, '[data-ha-kosan]': hareket ? kp : null, '[data-ha-kosan-metin]': hareket ? km : null,
+      '[data-canli="kosan-toplam"]': hareket ? null : el() })[q] || null };
+  const fetch = (u) => u === '/robots/canli.json' ? (canli === null ? Promise.reject(new Error('ağ')) : Promise.resolve({ ok: true, json: () => Promise.resolve(canli) }))
+    : cevap === null ? Promise.reject(new Error('ağ')) : Promise.resolve({ ok: true, json: () => Promise.resolve(cevap) });
   const pencere = {};
   vm.runInNewContext(js, { document, fetch, window: Object.assign(pencere, { fetch }), setInterval() {}, Date, Math, JSON, isFinite, Promise });
   await new Promise((r) => setTimeout(r, 20));
@@ -216,16 +223,19 @@ const anlik = (yasSn, kosan) => {
 test('canlı satır: iş akışı koşarken "yok" demez; taze ölçüm "şu an", bayat ölçüm yaşını söyler; okunamazsa "ölçülemedi" (KIRMIZI örnekler)', async () => {
   for (const f of ['robots/hareket/index.html', 'robots.html']) {
     const taze = await anlikSatiri(f, anlik(40));
-    assert.match(taze, /^Şu an koşan \(ölçüm 40 sn önce\): 1 oturum · 2 iş akışı ajanı · 15 açık otomasyon akışı · 2 zamanlı iş · 5 sağlıklı servis ucu · 54 süreç/, f);
+    assert.match(taze, f === 'robots.html'
+      ? /^Şu an koşan \(ölçüm 40 sn önce\): oturum ve asistan robotu: üstteki 'koşan iş' kutusu \(tek tanım\) · 15 açık otomasyon akışı · 2 zamanlı iş · 5 sağlıklı servis ucu · 54 süreç/
+      : /^Şu an koşan \(ölçüm 40 sn önce\): 3 oturum ve asistan robotu \(tek tanım, \/robots panosu, ölçüm \d+ sn önce\) · 15 açık otomasyon akışı · 2 zamanlı iş · 5 sağlıklı servis ucu · 54 süreç/, f);
+    assert.ok(!/\d+ oturum · \d+ iş akışı ajanı/.test(taze), `${f}: KIRMIZI: ikinci 'koşan' tanımı (anlik.json oturum sayısı) geri geldi`);
     assert.ok(!/yok/.test(taze.split(' · ölçülen 0')[0]), `${f}: KIRMIZI: koşan varken "yok" dendi`);
-    assert.match(taze, /ölçülen 0: asistan robotu, masaüstü oturumu, başsız robot, denetçi · ölçülemedi \(████\): açık sekme/);
+    assert.match(taze, /ölçülen 0: masaüstü oturumu, başsız robot, denetçi · ölçülemedi \(████\): açık sekme/);
     assert.match(taze, /ondan önceki 60 sn: 14 araç çağrısı, 11 model yanıtı, 1,44 milyon jeton\./);
     const bayat = await anlikSatiri(f, anlik(1800));
     assert.match(bayat, /^Koşanların son ölçümü \(30 dk önce\)/, `${f}: KIRMIZI: 30 dk eski ölçüm "şu an" dendi`);
     assert.match(await anlikSatiri(f, anlik(300)), /^Son ölçümde koşan \(5 dk önce\)/);
     assert.equal(await anlikSatiri(f, null), 'Şu an koşan ölçülemedi: canlı ölçüm okunamadı.', `${f}: okunamayan ölçüm 0/yok olmamalı`);
     const bos = await anlikSatiri(f, anlik(20, { surec: 0, ust_oturum: 0, is_akisi: 0, akis_aktif: 0, zamanli: 0, saglik: 0 }));
-    assert.match(bos, /^Şu an koşan \(ölçüm 20 sn önce\): hiçbiri · ölçülen 0: /, 'hepsi 0 ise ölçülen 0 açıkça yazılır');
+    assert.match(bos, /^Şu an koşan \(ölçüm 20 sn önce\): [^·]*oturum ve asistan robotu[^·]* · ölçülen 0: /, 'hepsi 0 ise ölçülen 0 açıkça yazılır');
   }
   assert.ok(!oku('robots/hareket/index.html').includes('kosanYok'), 'eski "Şu an koşan ajan yok" metni sayfada');
 });

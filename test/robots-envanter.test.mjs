@@ -122,7 +122,8 @@ function denetle(s, v, a = KADRO) {
   // The Run Keyboard beş madde · büyük söz gizli
   const rkb = v.run_keyboard || { tetik: {}, bugun: {} };
   // İ09 (fiş 20260929-1836): "bugün" envanterin ölçüm günüydü (donmuş); cümle ölçüm gününü söyler.
-  var_(`Enter sayımı, envanterin ölçüm günü (${gun(v.an)}): ${rkb.bugun.tus} tuş → ${rkb.bugun.arac_cagrisi} araç çağrısı.`, 'Enter sayımı');
+  // Onarım O10 (fiş 20260930-0804): 'ölçüm günü' tam gün değildi (27 Eyl 00:00-01:28, 88 dk); cümle aralığı yazar.
+  var_(`Enter sayımı, ${gun(v.an)} 00:00–${v.an.slice(11, 16)} arası (envanterin ölçüm anına dek): ${rkb.bugun.tus} tuş → ${rkb.bugun.arac_cagrisi} araç çağrısı.`, 'Enter sayımı');
   var_(`Tetik etiketi (son 7 gün): kullanıcı isteği ${rkb.tetik.kullanici} · lider robot fişi ${rkb.tetik.sef_fisi} · zamanlayıcı ${rkb.tetik.zamanlayici} ·`, 'tetik etiketi');
   if (/empire|imparatorluk/.test(katla(duz(s)))) sorun.push('büyük söz (empire) sayfada');
   for (const x of v.numarali || []) if (x.katki) var_(`İlk katkısı (${tarih(x.katki)} kaydı):`, `numaralı ${x.id}`);
