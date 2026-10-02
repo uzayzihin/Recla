@@ -42,7 +42,9 @@ async function ac(yol, w, t, fx, ornek, aralik = 150) {
   const p = await b.newPage({ viewport: { width: w, height: 812 }, colorScheme: t }); const h = [], ag = { istek: 0, dusen: 0 }; p.on('pageerror', e => h.push(e.message));
   p.on('requestfailed', r => { if (r.url().includes('/robots/hareket.json')) ag.dusen++; });
   await p.route('**/robots/hareket.json', r => { ag.istek++; return FIKSTUR[fx] ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FIKSTUR[fx]) }) : r.fulfill({ status: 404, body: '' }); });
-  await p.addInitScript(() => { let n = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => { n++; return o(f); }; window.__raf = () => n; });
+  await p.addInitScript(() => { let n = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => { n++; return o(f); }; window.__raf = () => n;
+    // tuvale çizilen yazı DOM'da yok: fillText kancası (14 · "akış durdu" tuvalde de 0)
+    const ft = CanvasRenderingContext2D.prototype.fillText; window.__tuvalYazi = new Set(); CanvasRenderingContext2D.prototype.fillText = function (t, ...r) { window.__tuvalYazi.add(String(t)); return ft.call(this, t, ...r); }; });
   await p.goto(U + yol);
   // ornek: açılışta (perde kalkarken robotlar ilk kez oturur) 150 ms'de bir tuvalin kutu dışı boyalı pikseli
   const acilis = []; if (ornek) { const t0 = Date.now(); while (Date.now() - t0 < 4200) { await p.waitForTimeout(aralik); acilis.push(await p.evaluate(UCUS).catch(() => ({ boyali: 0, dolu: 0, ucuyor: false }))); } }
@@ -165,6 +167,17 @@ for (const [yol, bek] of [['/bekirzade', 'kendi işi'], ['/pcssoft', 'kendi işi
   const ham = r.match(/kendi-işi|ödemeyen|ödeyen|ücretsiz-başlangıç/g) || [], var_ = r.includes('kart: ' + bek), ok13c = !ham.length && var_ && !h.length;
   if (!ok13c) kotu++; sonuc.push({ kartEtiket: yol, w, ham, beklenen: bek, var: var_, ok: ok13c });
   console.log(ok13c ? '✓' : '✗', 'kart etiketi ·', yol, w, `ham ${ham.length}${ham.length ? ' (' + [...new Set(ham)].join(',') + ')' : ''} · "kart: ${bek}" ${var_ ? 'var' : 'YOK'}`, h[0] || ''); await p.close(); }
+// (14) B ek (şef fc9292 · C2 denetçisi: 80/82 sayfada "akış durdu · ▶ tekrar"): kayıt eskiyken (3 sa fikstür) bant metni + title + aria + TUVAL yazısında
+//      "akış durdu" / "feed stopped" 0, görünür "tekrar" düğmesi 0, durum satırında "son kayıt" var. Veri yokken (10) zaten tek satır neden.
+for (const yol of ['/', '/beyin', '/robots', '/yatirimci', '/cevaplar', '/app', '/recla', '/supervise', '/timeturk', '/gaggiamilano', '/bekirzade', '/cryptohighway', '/pcssoft', '/satoshiskeyboard', '/susutown', '/uzayzihin', '/milyarderoluyoruz']) {
+  const { p, h } = await ac(yol, 375, 'light', 'eski');
+  const r = await p.evaluate(() => { const gor = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none';
+    const bant = [...document.querySelectorAll('.bb')], metin = bant.map(b => [b.innerText, ...[...b.querySelectorAll('[title],[aria-label]')].map(e => (e.getAttribute('title') || '') + ' ' + (e.getAttribute('aria-label') || ''))].join(' ')).join(' | ');
+    return { metin, tuval: [...(window.__tuvalYazi || [])].join(' | '), tekrar: bant.some(b => [...b.querySelectorAll('button')].some(x => gor(x) && /tekrar|replay/.test(x.textContent))),
+      sonKayit: bant.filter(gor).map(b => (b.querySelector('.bb-durum span') || {}).textContent || '') }; });  // boş durum da sayılır (f4297ce5 boş satırı süzüp kaçırmıştı)
+  const durdu = ((r.metin + ' ' + r.tuval).match(/akış durdu|feed stopped/gi) || []).length, sk = (r.sonKayit.length > 0 || yol === '/app') && r.sonKayit.every(t =>  /* /app'te bant yok (F2), öteki sayfalarda görünür bant + dolu durum şart */ /son kayıt|last record|iş ortağı için canlı akış yok|kayıt okunamadı \((\d{3}|ağ hatası)\)/.test(t));
+  const ok14 = !durdu && !r.tekrar && sk && !h.length; if (!ok14) kotu++; sonuc.push({ eskiKayit: yol, durdu, tekrar: r.tekrar, durum: r.sonKayit, ok: ok14 });
+  console.log(ok14 ? '✓' : '✗', 'eski kayıt ·', yol, `"akış durdu" ${durdu} · tekrar ${r.tekrar ? 'GÖRÜNÜR' : 'yok'} · durum ${JSON.stringify(r.sonKayit).slice(0, 70)}`, h[0] || ''); await p.close(); }
 for (const fx of ['yok', 'eski', 'taze']) { const { p } = await ac('/', 1280, 'light', fx); const r = await p.evaluate(OLC);
   const ok2 = fx === 'taze' ? (r.canli.length === 1 && r.canli[0] === 'akis') : r.canli.length === 0; if (!ok2) kotu++; sonuc.push({ fikstur: fx, canli: r.canli, ok: ok2 });
   console.log(ok2 ? '✓' : '✗', 'kural 12 ·', fx, '→ canlı:', r.canli.join(',') || '0'); await p.close(); }

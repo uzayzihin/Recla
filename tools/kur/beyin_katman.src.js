@@ -3,7 +3,7 @@
    Kaynak: tools/kur/beyin_katman.src.js → kur_beyin_her_yer.py veriyi gömer → /prototip/beyin-katman.js
    Veri: /robots/hareket.json (15 dk'da bir yazılır) · /<iş ortağı>/hareket.json (sahip akışı olan iş ortağı) · /beyin/odul.json ·
    gömülü: iş ortağı kartlarının makine satırları · kaynak izi kimlikleri · envanter sayıları (basım anı yazılı).
-   Sahte canlılık yok: ışık yalnız gerçek satırdan; kayıt 60 dk'dan eskiyse ya da kaynak yoksa "akış durdu".
+   Sahte canlılık yok: ışık yalnız gerçek satırdan; kayıt 60 dk'dan eskiyse ışık sönük + "son kayıt N önce", kaynak yoksa tek satır neden (2 Eki F2: "akış durdu" yazılmaz).
    Hareket: açılışta bant görünürse son satırlar BİR KEZ akar (en çok ~6 sn), sonra durağan; sonsuz döngü yok.
    prefers-reduced-motion: hareket 0 (kümeler durağan yanar). */
 (function () {
@@ -38,14 +38,14 @@
   var KOTU = {hata: 1, kaldi: 1, sapti: 1, eksik: 1, yarim: 1};
   var S = {
     tr: {baslik: "RECLA BEYNİ", kapi: "ONAY KAPISI", kapiAlt: "sen onaylamadan gitmez", girdi: "GİRDİ", cikti: "ÇIKTI", odul: "MONEY\u00a0IN\u00a0· ",
-      bosta: "boşta", yeni: "yeni hareket", durdu: "akış durdu", okunuyor: "veri okunuyor…", canli: "son yazım ", durduSon: "akış durdu · son güncelleme ",
+      bosta: "boşta", yeni: "yeni hareket", durdu: "akış durdu", okunuyor: "veri okunuyor…", canli: "son yazım ", durduSon: "son kayıt ",
       veriYok: "kayıt okunamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
       bekliyor: " bekliyor", tekrar: "▶ tekrar", nehir: "AKIŞ NEHRİ · son ", satir: " satır", kaynak: "KAYNAK İZİ", kimlik: " kaynak izi kimliği", dis: " dış bağlantı",
       buCevap: "BU SAYFA", kart: "kart: ", turAday: "aday", turOrtak: "iş ortağı", turKendi: "kendi işi", kartYok: "iş ortağı kartı yok", akisYok: "bu iş ortağı için canlı akış yok", izler: " iz", cizildi: " çizildi",
       sahipSatir: " satır bu iş ortağının (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
       sinaps: "Recla Beyni: çalışan robot = ışık · onay kapısı = çizgi", robotYok: "bu robotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
     en: {baslik: "RECLA BRAIN", kapi: "APPROVAL GATE", kapiAlt: "nothing leaves without your yes", girdi: "INPUT", cikti: "OUTPUT", odul: "MONEY\u00a0IN\u00a0· ",
-      bosta: "idle", yeni: "new movement", durdu: "feed stopped", okunuyor: "reading data…", canli: "last write ", durduSon: "feed stopped · last update ",
+      bosta: "idle", yeni: "new movement", durdu: "feed stopped", okunuyor: "reading data…", canli: "last write ", durduSon: "last record ",
       veriYok: "records unavailable", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
       bekliyor: " waiting", tekrar: "▶ replay", nehir: "FLOW RIVER · last ", satir: " rows", kaynak: "SOURCE TRACE", kimlik: " source-trace ids", dis: " outside links",
       buCevap: "THIS PAGE", kart: "card: ", turAday: "prospect", turOrtak: "partner", turKendi: "own business", kartYok: "no partner card", akisYok: "no live feed for this partner", izler: " traces", cizildi: " drawn",
@@ -81,7 +81,7 @@
     var kp = pp ? (getComputedStyle(kok).getPropertyValue("--pp-kapi") || "").trim() : ""; KAPI = kp || (a ? "#8A5A00" : "#E8B45A"); }
 
   // ── ortak veri ──
-  var veri = null, veriHata = null, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;
+  var veri = null, veriHata = null, sahipHata = {}, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;
   // S5-2 (1 Eki · kural 12): "akış durdu" kararı ve gösterilen saat EN YENİ KAYDIN zamanından (son[].zaman); son_yazim yalnız dosyanın yazıldığı an
   //   (yazıcı 15 dk'da bir yazar, kayıt olmasa da tazelenir → kayıt 2 sa 10 dk eskiyken "canlı · son yazım 27 dk önce" yazıyordu).
   function sonKayit(v) { var z = 0; ((v && v.son) || []).forEach(function (r) { var t = Date.parse(r && r.zaman); if (t > z) z = t; }); return z ? new Date(z).toISOString() : null; }
@@ -194,7 +194,8 @@
   Bant.prototype.basCiz = function (alt, v) {
     var L = this.L, k = this.kafa(), t = T(), canli = v && !durdu(v), odulVar = odul && odul.satir > 0;
     this.robot(k.x, k.y, k.s, canli, odulVar);
-    var hal = !v ? t.durdu : (durdu(v) ? t.durdu : (this.halIsik > .02 ? t.yeni : t.bosta));
+    // B ek (şef fc9292 · F2 "akış durdu … tekrar kırık hâli 0"): veri yoksa neden, eskiyse "son kayıt N önce"; "akış durdu" yazılmaz
+    var hal = !v ? t.veriYok + " (" + (veriHata || "████") + ")" : (durdu(v) ? t.durduSon + once(sonKayit(v) || v.son_yazim) : (this.halIsik > .02 ? t.yeni : t.bosta));
     var x = L.dar || L.dikey ? k.x + k.s + 10 : k.x, y1 = L.dar || L.dikey ? k.y + 10 : 16, y2 = L.dar || L.dikey ? k.y + 28 : k.y + k.s + 16;
     if (L.dar || L.dikey) { this.yazi(this.sigdir(t.baslik + (alt ? " · " + alt : ""), (L.dikey ? L.W - 8 : L.kapi.x - 10) - x, 11), x, y1, {p: 11}); this.yazi("● " + hal, x, y2, {r: canli ? yesilYazi() : SOLUK, k: "500"}); }
     else { this.yazi(t.baslik, 14, 14, {p: 11}); if (alt) this.yazi(alt, 14 + 96, 14, {r: SOLUK, k: "500"}); this.yazi("● " + hal, k.x, y2, {r: canli ? yesilYazi() : SOLUK, k: "500", p: 10}); }
@@ -230,7 +231,7 @@
     var v = veri, t = T();
     this.basCiz(alt || "", v); this.girdiCiz();
     this.kumelerCiz(v && v.sayac && v.sayac.robot, secili); this.kapiCiz(); this.ciktiCiz(odul && odul.satir > 0, odul ? odul.satir : null);
-    if (!v) this.yazi(t.okunuyor === this.durumYazi ? t.okunuyor : t.durdu, this.L.W / 2, this.L.H / 2, {h: "center", p: 13});
+    if (!v) this.yazi(t.okunuyor === this.durumYazi ? t.okunuyor : t.veriYok + " (" + (veriHata || "████") + ")", this.L.W / 2, this.L.H / 2, {h: "center", p: 13});
   };
   Bant.prototype.ciz_robots = function () { this.ciz_genel(dil() === "en" ? "robot clusters" : "robot kümeleri"); };
   Bant.prototype.ciz_robot = function () { this.ciz_genel(ad(this.id), this.id); };
@@ -335,14 +336,14 @@
       //   aday değildir) → "kendi işi" · ödeyen → "iş ortağı" · gerisi → "aday"
       var etk = k && (k.alt === "kendi-işi" ? t.turKendi : k.odeme === "ödeyen" ? t.turOrtak : t.turAday);
       parca.push(k ? t.kart + etk + " · " + t.sonHareket + gunYaz(k.son_hareket) : t.kartYok);
-      if (!V.sahip[this.id]) { parca.unshift(t.akisYok + " → " + t.durdu); el.setAttribute("data-durdu", ""); this.durumBas(parca); this.dugme.disabled = true; return; }
+      if (!V.sahip[this.id]) { parca.unshift(t.akisYok); el.setAttribute("data-durdu", ""); this.durumBas(parca); this.dugme.disabled = true; this.dugme.style.display = "none"; return; }
       if (v && v.son) parca.push(v.son.filter(function (s) { return s.sahip === this.id; }, this).length + t.sahipSatir);
     }
     if (!yuklendi) { this.durumEl.textContent = this.durumYazi = t.okunuyor; return; }
     // F2 (2 Eki · şef fark listesi): "akış durdu · veri alınamadı · ▶ tekrar" kırık hâli yok; veri yoksa tek satır ve ölçülen neden (HTTP kodu ya da ağ)
-    if (!v) { el.setAttribute("data-durdu", ""); this.durumEl.textContent = this.durumYazi = t.veriYok + " (" + (veriHata || "████") + ")"; this.durumEl.title = "/robots/hareket.json → " + (veriHata || "████"); if (this.dugme) this.dugme.style.display = "none"; return; }
+    if (!v) { el.setAttribute("data-durdu", ""); var nd = this.tur === "musteri" && V.sahip[this.id] ? sahipHata[this.id] : veriHata; this.durumEl.textContent = this.durumYazi = t.veriYok + " (" + (nd || "████") + ")"; this.durumEl.title = (this.tur === "musteri" && V.sahip[this.id] ? V.sahip[this.id] : "/robots/hareket.json") + " → " + (nd || "████"); if (this.dugme) this.dugme.style.display = "none"; return; }
     if (this.dugme) this.dugme.style.display = "";
-    else {
+    {  // (f4297ce5'te buradaki "else" yukarıdaki if (this.dugme) satırına bağlanmıştı: düğmeli bantlarda durum satırı kurulmuyordu)
       if (durdu(v)) el.setAttribute("data-durdu", ""); else el.removeAttribute("data-durdu");
       parca.unshift((durdu(v) ? t.durduSon : t.canli) + once(sonKayit(v) || v.son_yazim));
       var sy = v.sayac || {};
@@ -362,7 +363,8 @@
     }
     if (this.tur === "app") parca.push(t.sinaps);
     this.durumBas(parca);
-    if (this.dugme) { this.dugme.textContent = t.tekrar; this.dugme.disabled = !(v && v.son && v.son.length) && this.tur !== "cevap"; }
+    // tekrar yalnız akış canlıyken (veri var ve son kayıt 60 dk içinde); eski ya da boşsa düğme görünmez
+    if (this.dugme) { this.dugme.textContent = t.tekrar; var oyn = !!(v && v.son && v.son.length && !durdu(v)); this.dugme.disabled = !oyn; this.dugme.style.display = oyn ? "" : "none"; }
   };
 
   // durum satırı yüksekliği sabit (CSS: geniş 2 · dar 3 satır): önce gelen parça önemli; sığmayan parça ekranda yazılmaz,
@@ -436,7 +438,7 @@
     var sahipler = {}; bantlar.forEach(function (b) { if (b.tur === "musteri" && V.sahip[b.id]) sahipler[b.id] = V.sahip[b.id]; });
     return Promise.all([
       al("/robots/hareket.json").then(function (v) { veriHata = null; return v; }, function (e) { veriHata = /^\d{3}$/.test(e && e.message) ? e.message : (dil() === "en" ? "network error" : "ağ hatası"); return null; }),
-      Promise.all(Object.keys(sahipler).map(function (id) { return al(sahipler[id]).then(function (v) { sahipVeri[id] = v; }, function () { sahipVeri[id] = null; }); })),
+      Promise.all(Object.keys(sahipler).map(function (id) { return al(sahipler[id]).then(function (v) { sahipVeri[id] = v; sahipHata[id] = null; }, function (e) { sahipVeri[id] = null; sahipHata[id] = /^\d{3}$/.test(e && e.message) ? e.message : (dil() === "en" ? "network error" : "ağ hatası"); }); })),
       ilk ? al("/beyin/odul.json").then(function (o) { odul = o; }, function () { odul = null; }) : null
     ]).then(function (r) {
       var v = r[0], eski = sonGorulen, enYeni = v && v.son && v.son[0] ? v.son[0].zaman : null;
@@ -456,7 +458,7 @@
   // ── TEK UYUM (2 Eki · şef Recla Move · S5 28 Eyl 22:32 "direkt sitenin arka planina ucarak otursunlar sitede yasasinlar" · S1 recla.app + /app her yer) ──
   // Arka plan robotları: sayfanın arkasında sabit tam ekran tuval (z-index -1, tıklama almaz). Her küme (KUME) markanın pil gözlü robotu olarak bir yere
   // "uçup oturur": uçuş yükleniş başına BİR kez (900 ms), hareket azaltmada hiç; sonra kare çizimi durur (sonsuz animasyon 0). Kural 12: göz yalnız o
-  // robotun son DURDU_DK dakikada gerçek kaydı varsa dolu (yeşil), yoksa dolgusuz çerçeve; veri yoksa hepsi sönük + "akış durdu". Boyut 7 günlük kayıt
+  // robotun son DURDU_DK dakikada gerçek kaydı varsa dolu (yeşil), yoksa dolgusuz çerçeve; veri yoksa hepsi sönük. Boyut 7 günlük kayıt
   // sayısından (log).
   // B grubu (2 Eki · ara denetim S3: 375'te ilk ekranda robot 0, /app'te hiç yok · /yatirimci 1280 robot 0): boş yer artık öğe kutusundan değil, ekranda
   //   gerçekten çizilenden ölçülür: yazı SATIRI kutuları (Range), denetim/ortam öğeleri, zemini · kenarı · gölgesi görünen kutular, şerit + bant + pencere.
