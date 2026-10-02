@@ -254,19 +254,17 @@ def mentor(s):
     vj = json.dumps(gomulu, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     js = yama(js, '"use strict";\n', '"use strict";\nconst VERI = ' + vj + ';\n', 1, 'M VERI sabiti')
 
-    s = yama(s, '<title>Recla · Mentor adımları</title>', '<title>Recla · Mentor (prototip)</title>\n' + SERIT_JS, 1, 'M title')
+    s = yama(s, '<title>Recla · Mentor adımları</title>', '<title>Recla · Mentor</title>', 1, 'M title')
     yama(s, '<meta name="robots" content="noindex">', '<meta name="robots" content="noindex">', 1, 'M noindex var')
     s = yama_re(s, r'rgba\(0,0,0,', 'rgba(var(--golge-rgb),', 3, 'M rgba siyah')
     css_ek = ('a.yan-logo{text-decoration:none;color:var(--murekkep)}\n'
               '.yan .grup{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin:14px 12px 0}\n'
               '@media (min-width:1000px){.yan{overflow-y:auto}}\n'
               '.is-secici svg,.sistem-sec svg{flex:none}\n'
-              + SERIT_CSS + '\n'
               # Onarım 1: durum yazısı uzadı ("yapım aşamasında, henüz çalışmıyor"); 1280'de 140 px düğüm kelimeyi ortadan kırıyordu
               + '@media (min-width:1000px){.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}\n.dugum .durum{overflow-wrap:normal}\n')
     s = yama(s, '.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}\n</style>',
              '.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}\n' + css_ek + '</style>', 1, 'M css ek')
-    s = yama(s, '<body>\n', '<body>\n' + SERIT_HTML + '\n', 1, 'M şerit')
     s = yama(s, '<div class="yan-logo"><span id="robotLogo"></span>Recla</div>',
              '<a class="yan-logo" href="/"><span id="robotLogo"></span>Recla</a>', 1, 'M marka')
     s = yama(s, '<span aria-hidden="true">▾</span>', SVG_ASAGI, 2, 'M ▾ simge')
@@ -274,13 +272,13 @@ def mentor(s):
     s = yama(s, '    </nav>\n    <p class="not">Prototip · robota giden istek 0</p>',
              '    </nav>\n    <p class="grup">Recla /app</p>\n    <nav aria-label="Recla /app sayfaları">\n'
              + ''.join(f'      <a href="{h}">{t}</a>\n' for h, t in MENTOR_GRUP) +
-             '    </nav>\n    <p class="not">Prototip · robota giden istek 0</p>', 1, 'M Recla /app grubu')
+             '    </nav>\n    <p class="not">Bu ekrandan robota giden istek: 0</p>', 1, 'M Recla /app grubu')
     # Onarım 1: kimlik gömülmediği için "Sekiz harfli kodlar" sözlük satırı düşer; bölüm adı "Bölüm N" olunca komut "Bölüm N içinde" okunur
     s = yama(s, '"<div><dt>Sekiz harfli kodlar</dt><dd>Adımın dayandığı kayıtlı kaynağın kimliği.</dd></div></dl>" +', '"</dl>" +', 1, 'M sözlük kimlik satırı')
     s = yama(s, '" bölümünde Mentor "', '" içinde Mentor "', 1, 'M komut bölüm sözü')
     # Recla Beyni şeridi: ölçüm saati yerine "örnek" etiketi (şef ek kural 6: sabit saat yok)
     s = yama(s, '<span>/robots ölçümü \' + R.e(v.robots_olcum.slice(11)) + "</span>',
-             '<span><span class="ornek">örnek</span> durumlar /robots ölçümünden, canlı değil</span>\' + "', 1, 'M beyin saati')
+             '<span>Durumlar /robots ölçümünden; canlı değil.</span>\' + "', 1, 'M beyin saati')
     s = yama(s, '\'</h1><p class="bos">Bu ekran tek prototipte duruyor; Mentor prototipi yalnız Strategic Marketing adımlarını, İşler ve Onay listesini gösterir.</p>\';',
              '\'</h1><p class="bos">Bu ekranın yeri Recla /app. Bu sayfa yalnız Strategic Marketing adımlarını, İşler ve Onay listesini gösterir.</p>'
              '<a class="dugme2" href="\' + { sistemler: "/app/moduller", robot: "/app#a-robotlar", aktif: "/app#a-aktifisler" }[yol] + \'">\' + '
@@ -288,6 +286,87 @@ def mentor(s):
     # ortak dosyalar en son gömülür (sayfa yamaları ortak metne değmesin)
     s = yama(s, '<link rel="stylesheet" href="/ortak.css">', '<style>\n' + css + '</style>', 1, 'M ortak.css göm')
     s = yama(s, '<script src="/ortak.js"></script>', '<script>\n' + js + '</script>', 1, 'M ortak.js göm')
+    # E mentor-rk: /app'in Claude iPhone dili, gizlilik süzgecinden SONRA (süzgeç idempotent; bas() yine süzer)
+    return mentor_claude(gizlilik.gizle(s))
+
+
+# ─────────── E mentor-rk · /app/mentor'u /app'in Claude iPhone diline taşır (TEKD-IPHONE #25) ───────────
+#   üst çubuk = app/index.html .nav (60 px · saturate(180%) blur(20px) · 44 px yuvarlak düğme · ortada 17 px + 15 px)
+#   kart 22 px · dokunma ≥44 · PPB (--bekle açık #8A5A00 · çekmece #F3F3F0/#111111) · 375 tek sütun
+#   çekmece = app/index.html .cekmece + .ekranlar.cekik (84 % · ana içerik 28 px köşeli kart olarak itilir · karartma yok)
+CB_CSS = ('.cb{position:sticky;top:0;z-index:20;height:60px;padding:0 8px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;'
+          'background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--cizgi);border-bottom:0}\n'
+          '.cb-sol{justify-self:start;display:flex}.cb-sag{justify-self:end;display:flex;gap:4px}\n'
+          '.cb-yuv{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:var(--kart);border:1px solid var(--cizgi);'
+          'box-shadow:0 1px 3px rgba(var(--golge-rgb),.06),0 4px 14px rgba(var(--golge-rgb),.05);color:var(--murekkep);cursor:pointer;text-decoration:none;flex:none}\n'
+          '.cb-yuv svg{width:22px;height:22px}\n'
+          '.cb-orta{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;min-width:0;max-width:240px;line-height:1.25;text-align:center;'
+          'border:0;background:transparent;padding:0 4px;color:var(--murekkep);cursor:pointer;font:inherit}\n'
+          '.cb-ad{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}\n'
+          '.cb-alt{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:400;color:var(--soluk);white-space:nowrap;max-width:100%}\n'
+          '.cb-alt span{overflow:hidden;text-overflow:ellipsis}\n'
+          '@media (min-width:1000px){.cb #menuDugme{display:none !important}}\n')
+CEKMECE_CSS = ('@media (max-width:999px){\n'
+               '.yan,.yan.acik{display:flex;position:fixed;inset:0 auto 0 0;width:84vw;z-index:1;box-shadow:none;overflow-y:auto}\n'
+               '.yan{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .45s}\n'
+               '.yan.acik{opacity:1;visibility:visible;transition:opacity .3s}\n'
+               '.govde{position:relative;z-index:2;background:var(--zemin);min-height:100vh;transition:transform .45s var(--yay),border-radius .45s var(--yay),box-shadow .45s}\n'
+               'body.cekik{overflow:hidden}\n'
+               'body.cekik .govde{transform:translateX(84vw);border-radius:28px;box-shadow:-12px 0 40px rgba(var(--golge-rgb),.18);height:100vh;overflow:hidden}\n'
+               '.cekik-perde{position:absolute;inset:0;z-index:40;background:transparent}\n'
+               '}\n.cekik-perde[hidden]{display:none}\n'
+               '@media (prefers-reduced-motion:reduce){.govde,.yan{transition:none}}\n')
+SVG_MENU_CB = ('<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'
+               '<path d="M4 7h14M4 11h10M4 15h12"/></svg>')
+SVG_APP_CB = ('<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">'
+              '<rect x="3.5" y="3.5" width="6" height="6" rx="2"/><rect x="12.5" y="3.5" width="6" height="6" rx="2"/>'
+              '<rect x="3.5" y="12.5" width="6" height="6" rx="2"/><rect x="12.5" y="12.5" width="6" height="6" rx="2"/></svg>')
+
+
+def mentor_claude(s):
+    # palet jetonları (PPB) + çubuk/çekmece/yay jetonu
+    s = yama(s, '  --bekle:#E8B45A;\n', '  --bekle:#8A5A00; --bar:rgba(249,249,247,.86); --cekmece:#F3F3F0; --yay:cubic-bezier(.32,.72,0,1);\n', 1, 'MC açık jetonlar')
+    s = yama(s, '--vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --kotu:#F28B82; color-scheme:dark;',
+             '--vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --kotu:#F28B82; --bekle:#E8B45A; --bar:rgba(21,21,21,.86); --cekmece:#111111; color-scheme:dark;', 2, 'MC koyu jetonlar')
+    # kart 22 px · dokunma ≥44
+    for eski, yeni, ad in [
+            ('.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;', '.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;', 'kart'),
+            ('.cip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:16px;', '.cip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;', 'cip'),
+            ('.dugum{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border-radius:14px;', '.dugum{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 14px;border-radius:22px;', 'dugum'),
+            ('.hata-kutu{padding:14px;border-radius:14px;', '.hata-kutu{padding:14px;border-radius:22px;', 'hata-kutu'),
+            ('.bolum-kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;', '.bolum-kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;', 'bolum-kart'),
+            ('.kutu{border-radius:14px;', '.kutu{border-radius:22px;', 'kutu'),
+            ('dialog{border:0;border-radius:20px;', 'dialog{border:0;border-radius:22px;', 'dialog'),
+            ('.uyari{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:14px;', '.uyari{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:22px;', 'uyari'),
+            # 375 tek sütun (durum ≤2 satır) · çekmece zemini PPB
+            ('.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}',
+             '.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}\n@media (max-width:599px){.beyin-dugum{grid-template-columns:minmax(0,1fr)}}', 'tek sütun'),
+            ('.yan{display:none;background:var(--cip2);', '.yan{display:none;background:var(--cekmece);', 'çekmece zemini')]:
+        s = yama(s, eski, yeni, 1, 'MC ' + ad)
+    # şerit kalıntıları: sayfa içi deneme şeridi + ölü CSS'i · pencere uyarısı (köprü durumu düz söylenir)
+    s = yama_re(s, r'\.prototip-serit\{[^}]*\}\n\.prototip-serit \.ornek\{[^}]*\}\n', '', 1, 'MC ölü şerit css')
+    s = yama(s, '    <div class="prototip-serit" id="prototipSerit" role="note"><span class="ornek">prototip</span><span>Deneme ekranı: «Çalıştır» robota bir şey göndermez; İşler ve Onay\'a düşen kayıtlar örnektir.</span></div>\n', '', 1, 'MC deneme şeridi')
+    s = yama(s, '<div class="uyari"><span class="ornek">örnek</span><span>Prototipte komut robota gitmez. Sonuç listeye örnek kayıt olarak düşer.</span></div>',
+             '<div class="uyari"><span>Köprü bağlı değil: komut bugün robota gitmez. Sonuç listeye örnek kayıt olarak düşer.</span></div>', 1, 'MC pencere uyarısı')
+    # üst çubuk + çekmece
+    s = yama(s, '.dugum .durum{overflow-wrap:normal}\n</style>', '.dugum .durum{overflow-wrap:normal}\n' + CB_CSS + CEKMECE_CSS + '</style>', 1, 'MC çubuk css')
+    i = s.index('    <header class="ust"><div class="ust-ic">'); j = s.index('</div></header>\n', i) + len('</div></header>\n')
+    if 'menuDugme' not in s[i:j] or 'sistem-sec' not in s[i:j]:
+        dur('MC çubuk: eski üst çubuk beklenen biçimde değil')
+    s = s[:i] + ('    <header class="ust cb">\n'
+                 '      <div class="cb-sol"><button class="cb-yuv" id="menuDugme" type="button" aria-label="Menüyü aç" aria-controls="yan" aria-expanded="false">' + SVG_MENU_CB + '</button></div>\n'
+                 '      <button class="cb-orta" type="button" title="select system" aria-label="Mentor · select system: Strategic Marketing"><span class="cb-ad">Mentor</span><span class="cb-alt"><span>Strategic Marketing</span>' + SVG_ASAGI + '</span></button>\n'
+                 '      <div class="cb-sag"><a class="cb-yuv" href="/app" aria-label="Recla /app\'e dön">' + SVG_APP_CB + '</a></div>\n'
+                 '    </header>\n'
+                 '    <div class="cekik-perde" id="cekikPerde" hidden></div>\n') + s[j:]
+    s = yama(s, '  md.addEventListener("click", () => { const a = !yan.classList.contains("acik"); yan.classList.toggle("acik", a); md.setAttribute("aria-expanded", a); });\n'
+                '  yan.addEventListener("click", ev => { if (ev.target.closest("a")) { yan.classList.remove("acik"); md.setAttribute("aria-expanded", "false"); } });\n',
+             '  const perde = document.getElementById("cekikPerde");\n'
+             '  const cek = a => { yan.classList.toggle("acik", a); document.body.classList.toggle("cekik", a); md.setAttribute("aria-expanded", a); perde.hidden = !a; };\n'
+             '  md.addEventListener("click", () => cek(!yan.classList.contains("acik")));\n'
+             '  yan.addEventListener("click", ev => { if (ev.target.closest("a")) cek(false); });\n'
+             '  perde.addEventListener("click", () => cek(false));\n'
+             '  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && yan.classList.contains("acik")) cek(false); });\n', 1, 'MC çekmece betiği')
     return s
 
 
