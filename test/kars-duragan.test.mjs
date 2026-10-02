@@ -44,14 +44,14 @@ test('kural 9: iki yüzey × iki genişlik × üç zaman = 12 hücre, her biri g
     for (const f of fig) { const m = f.match(/<a href="([^"]+)"[^>]*><img src="([^"]+)"/); assert.ok(m && m[1] === m[2] && existsSync(join(K, m[1])), f.slice(0, 80)); }
     for (const s of ['En eski', 'Mevcut · canlı', 'Yeni tasarım']) assert.equal(b.split(`<b>${s}</b>`).length - 1, 2, id + ' ' + s);
   }
-  assert.match(SAYFA, /id="renkler"[\s\S]*Yeni tasarımın paleti \(PPB\)[\s\S]*Eski prototip rengi/);
+  assert.match(SAYFA, /id="renkler"[\s\S]*Yeni tasarımın paleti \(PPB\)[\s\S]*Eski taslak rengi/);   // A20: görünen "prototip" 0
   // onarım 1: 8 eski/mevcut görselin altında ölçüm notu · /app başlığında ekran farkı notu
   assert.equal(SAYFA.split('Eski/mevcut sayfanın kendi metni; yeni sürümde bu sözler yok.').length - 1, 8);
   assert.match(SAYFA, /<h2 id="app-b">recla\.app\/app<\/h2><p class="not ekran-notu">Ekranlar farklı: eski = karşılama · mevcut = giriş · yeni = ana ekran/);
 });
 
 test('B11 + B17: #fiyat iki yol ve üç zincir bloğu (PPB ↔ kendi rengi) korunur', () => {
-  assert.match(SAYFA, /<section id="fiyat"[\s\S]*Varsayılan · aylık 5\.000 \$[\s\S]*İkinci yol · fiyat sitede yazılmaz/);
+  assert.match(SAYFA, /<section id="fiyat"[\s\S]*Varsayılan · Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20(?:'|&#x27;)si; en az 5\.000 \$\/ay\.[\s\S]*İkinci yol · fiyat sitede yazılmaz/);
   for (const z of ['pcssoft', 'cryptohighway', 'uzayzihin']) assert.match(SAYFA, new RegExp(`id="zincir-${z}"[\\s\\S]*?Varsayılan · PPB[\\s\\S]*?İkinci seçenek · kendi rengi`));
 });
 

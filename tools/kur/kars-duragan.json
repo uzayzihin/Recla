@@ -78,24 +78,6 @@
    "dosya": "/karsilastirma/gorsel/d-app-guncel-1280.webp"
   },
   {
-   "anahtar": "d-fiyat-varsayilan-375",
-   "yuzey": "fiyat",
-   "surum": "varsayilan",
-   "w": 375,
-   "http": 200,
-   "maske": 0,
-   "dosya": "/karsilastirma/gorsel/d-fiyat-varsayilan-375.webp"
-  },
-  {
-   "anahtar": "d-fiyat-ikinci-375",
-   "yuzey": "fiyat",
-   "surum": "ikinci",
-   "w": 375,
-   "http": 200,
-   "maske": 0,
-   "dosya": "/karsilastirma/gorsel/d-fiyat-ikinci-375.webp"
-  },
-  {
    "anahtar": "d-zincir-pcssoft-ppb-375",
    "yuzey": "zincir-pcssoft",
    "surum": "ppb",
@@ -148,6 +130,24 @@
    "http": 200,
    "maske": 0,
    "dosya": "/karsilastirma/gorsel/d-zincir-uzayzihin-marka-375.webp"
+  },
+  {
+   "anahtar": "d-fiyat-varsayilan-375",
+   "yuzey": "fiyat",
+   "surum": "varsayilan",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-fiyat-varsayilan-375.webp"
+  },
+  {
+   "anahtar": "d-fiyat-ikinci-375",
+   "yuzey": "fiyat",
+   "surum": "ikinci",
+   "w": 375,
+   "http": 200,
+   "maske": 0,
+   "dosya": "/karsilastirma/gorsel/d-fiyat-ikinci-375.webp"
   }
  ],
  "renk": [
