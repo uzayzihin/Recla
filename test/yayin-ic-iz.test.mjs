@@ -2,8 +2,8 @@
 //   yayımlanan dosyalarda (Vercel'e giden: .vercelignore dışı; tools/kur'dan yalnız kimlikler3.js) şunlar 0:
 //   (1) iç klasör yolu "Bilinc/" (yorum dahil; sayfa kaynağında okunur) · (2) yorumlarda "Recla Move" (iç not; görünür ROBOT ADI kalır: şef [87765c] kararı D9 ↔ S4, kural 7) ·
 //   (3) "aylık bakım" (abonelik dili) · (4) "lider robot" / "lead robot" (D9 iç unvan; şef kararı 2 Eki: şef → Recla, rol eylemle).
-//   Ölçüm verisi birebir kalır: ham hareket kaydı (robots/hareket/gun/*.json) ve /karsilastirma metin farkı tablosundaki terim satırı
-//   ("terim":"Recla Move") ölçülmüş veridir; ölçülmüş sorgu/alıntı (span.m-ham · <q> · <blockquote>) içindeki geçiş sayılmaz.
+//   /karsilastirma metin farkı tablosundaki terim satırı ("terim":"Recla Move") ölçülmüş veridir; ölçülmüş sorgu/alıntı (span.m-ham · <q> ·
+//   <blockquote>) içindeki geçiş sayılmaz. Hareket kaydı (robots/hareket/gun/*.json) muaf DEĞİL: yayına gider, aşağıda ayrıca taranır.
 //   api/ sunucu işlevi kaynağı da Vercel'e gider (B31): taranır.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,13 +27,11 @@ function yayin() {
   })('');
   return out;
 }
-const OLCUM_DOSYA = /^robots\/hareket\/gun\/.*\.json$/;
 const alintisiz = (s) => s.replace(/<span class="m-ham">[^<]*<\/span>|<q[\s>][\s\S]*?<\/q>|<blockquote[\s>][\s\S]*?<\/blockquote>/g, '');
 
 export function iz(dosyalar = yayin(), oku = (r) => readFileSync(path.join(KOK, r), 'utf8')) {
   const s = [];
   for (const r of dosyalar) {
-    if (OLCUM_DOSYA.test(r)) continue;
     const t = alintisiz(oku(r));
     const say = (re) => (t.match(re) || []).length;
     const n1 = say(/Bilinc\//g);
@@ -47,7 +45,7 @@ export function iz(dosyalar = yayin(), oku = (r) => readFileSync(path.join(KOK, 
     if (n2) s.push(`${r}: Recla Move ${n2}`);
     if (n3) s.push(`${r}: aylık bakım ${n3}`);
     if (n4) s.push(`${r}: lider robot ${n4}`);
-    // B32 (ara yayın K3 · K5): oturum/fiş başlığı önekleri ve kampüs klasör yolu yayında 0 (ham günlük JSON ölçüm verisi, yukarıda hariç)
+    // oturum/fiş başlığı önekleri ve kampüs klasör yolu yayında 0 (hareket kaydı dahil)
     const n5 = say(/LOCAL ·|WORKTREE ·|DENETİM ·|ÜRETİM ·|ONARIM ·/g), n6 = say(/Masters\//g);
     if (n5) s.push(`${r}: oturum başlığı ${n5}`);
     if (n6) s.push(`${r}: Masters/ ${n6}`);
@@ -85,7 +83,68 @@ test('kırmızı: her desen tek dosyada yakalanır, ölçüm verisi ve alıntı 
   const sahte = {
     'a.html': '<!-- kaynak: Bilinc/recla/x.md -->', 'b.js': '// şef Recla Move\nconst ad = "Recla Move";', 'f.html': '<p>“Recla Move” yazılınca açılır</p>', 'c.html': '<p>Kurulum + aylık bakım 500 ₺</p>',
     'd.html': '<p>Lider robota ara bildirim</p>', 'g.html': '<td>DENETİM · kadro</td><code>Masters/x</code>', 'e.html': '<span class="m-ham">lider robot nedir</span>',
-    'robots/hareket/gun/20260928.json': '{"x":"Recla Move"}', 'karsilastirma/index.html': '{"terim":"Recla Move","canli":0}',
+    'robots/hareket/gun/20260928.json': '{"x":"WORKTREE · liste"}', 'karsilastirma/index.html': '{"terim":"Recla Move","canli":0}',
   };
-  assert.deepEqual(iz(Object.keys(sahte), (r) => sahte[r]), ['a.html: Bilinc/ 1', 'b.js: Recla Move 1', 'f.html: Recla Move 1', 'c.html: aylık bakım 1', 'd.html: lider robot 1', 'g.html: oturum başlığı 1', 'g.html: Masters/ 1']);
+  assert.deepEqual(iz(Object.keys(sahte), (r) => sahte[r]), ['a.html: Bilinc/ 1', 'b.js: Recla Move 1', 'f.html: Recla Move 1', 'c.html: aylık bakım 1', 'd.html: lider robot 1', 'g.html: oturum başlığı 1', 'g.html: Masters/ 1', 'robots/hareket/gun/20260928.json: oturum başlığı 1']);
+});
+
+// Hareket kaydı (gün paketleri + /robots/hareket sayfası): görünen metinde oturum başlığı, fiş numarası, oturum kimliği, kullanıcı saat
+//   damgası, iç karar kodu ve PR numarası 0. Gün paketinde metin alanları (r · t · h · o) ve pr alanı; sayfada <script>/<style> dışı
+//   görünen metin + seçenek değerleri (betik içindeki ders adı "Call #12" sayılmaz). Türkçe harfe komşu \b yok (u bayraklı sınır).
+const HAREKET = /^robots\/hareket\/(gun\/[^/]+\.json|index\.html)$/;
+const S = '[\\p{L}\\p{N}_]';
+const IC_DESEN = [
+  ['oturum başlığı', /(?:ÖZ-DENETİM|DENETİM|ÜRETİM|ONARIM|LOCAL|WORKTREE)\s*·/gu],
+  ['fiş numarası', /fiş\s+20\d{6}/gu],
+  ['oturum kimliği', new RegExp(`(?<!${S})(?:şef\\s+\\[?[0-9a-f]{6,8}(?![0-9A-Za-z])|Recla\\s+(?=[0-9]*[a-f])[0-9a-f]{6,8}(?![0-9A-Za-z])|\\[[0-9a-f]{6}\\])`, 'gu')],
+  ['kullanıcı saati', /(?:[Kk]ullan[ıi]c[ıi]|KULLANICI)(?:n[ıi]n)?\s+(?:\d{1,2}\s+\p{L}+\s+)?\d{1,2}:\d/gu],
+  ['iç kod', new RegExp(`(?<![\\p{L}\\p{N}_-])K\\d{2,3}[a-z]?(?![\\p{L}\\p{N}_-])`, 'gu')],
+  ['PR numarası', new RegExp(`PR\\s*#\\d|(?<![\\p{L}\\p{N}_&#])#\\d{1,5}(?!${S})`, 'gu')],
+];
+const coz = (s) => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+function hareketMetni(r, t) {
+  if (r.endsWith('.json')) {
+    const p = JSON.parse(t);
+    const satir = p.satirlar || [];
+    return { metin: satir.flatMap((s) => ['r', 't', 'h', 'o'].map((a) => (typeof s[a] === 'string' ? s[a] : ''))).join('\n'), pr: satir.filter((s) => s.pr !== null && s.pr !== undefined).length };
+  }
+  const g = t.replace(/<script[\s>][\s\S]*?<\/script>|<style[\s>][\s\S]*?<\/style>/g, ' ');
+  const deger = [...g.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
+  return { metin: coz(g.replace(/<[^>]+>/g, ' ') + '\n' + deger.join('\n')), pr: 0 };
+}
+export function hareketIz(dosyalar = yayin().filter((r) => HAREKET.test(r)), oku = (r) => readFileSync(path.join(KOK, r), 'utf8')) {
+  const s = [];
+  for (const r of dosyalar) {
+    const { metin, pr } = hareketMetni(r, oku(r));
+    for (const [ad, re] of IC_DESEN) {
+      const n = (metin.match(re) || []).length;
+      if (n) s.push(`${r}: ${ad} ${n}`);
+    }
+    if (pr) s.push(`${r}: PR alanı ${pr}`);
+  }
+  return s;
+}
+
+test('hareket kaydı: oturum başlığı · fiş · oturum kimliği · kullanıcı saati · iç kod · PR numarası 0', () => {
+  const d = yayin().filter((r) => HAREKET.test(r));
+  assert.ok(d.length >= 2 && d.includes('robots/hareket/index.html'), `taranan hareket dosyası ${d.length}`);
+  assert.deepEqual(hareketIz(d), []);
+});
+
+test('kırmızı · hareket kaydı: her desen yakalanır; temiz metin, betik içi ders adı ve renk kodu sayılmaz', () => {
+  const satir = (o) => ({ z: '10:00', k: 'defter', s: 'H2', r: 'Recla', t: 'olcum', h: '', o: '', on: 'yok', kv: 0, sn: null, pr: null, ...o });
+  const sahte = {
+    'robots/hareket/gun/20260928.json': JSON.stringify({ satirlar: [
+      satir({ h: 'LOCAL · Kayıt robotu' }), satir({ h: 'PB v2 SONUC (fiş 20260928-2234)' }), satir({ r: 'şef 06ca9f03' }), satir({ o: 'eşik (kullanıcı 06:5x)' }),
+      satir({ o: 'görüşme robotu arşivlendi (K38)' }), satir({ h: 'PR #114 kapı' }), satir({ t: 'denetçi hükmü', pr: 114 }) ] }),
+    'robots/hareket/gun/20260929.json': JSON.stringify({ satirlar: [satir({ h: 'ölçüm 12 · taşma 0', o: 'renk #[gizli] ve #151515 · 0K228JT' }), satir({ r: 'oturum 72ebc5ec' })] }),
+    'robots/hareket/index.html': '<script>var k={"x":"Live Call #12 · K59"};</script><select data-hh-alan="r"><option value="Recla 1495f1d1">Recla</option></select>'
+      + '<ol><li><span class="hk-r">şef [87765c]</span> · denetçi hükmü · PR #114<br>#114&#x27;e metin · kullanıcı 29 Eyl 01:14</li></ol>',
+  };
+  assert.deepEqual(hareketIz(Object.keys(sahte), (r) => sahte[r]), [
+    'robots/hareket/gun/20260928.json: oturum başlığı 1', 'robots/hareket/gun/20260928.json: fiş numarası 1', 'robots/hareket/gun/20260928.json: oturum kimliği 1',
+    'robots/hareket/gun/20260928.json: kullanıcı saati 1', 'robots/hareket/gun/20260928.json: iç kod 1', 'robots/hareket/gun/20260928.json: PR numarası 1',
+    'robots/hareket/gun/20260928.json: PR alanı 1',
+    'robots/hareket/index.html: oturum kimliği 2', 'robots/hareket/index.html: kullanıcı saati 1', 'robots/hareket/index.html: PR numarası 2',
+  ]);
 });

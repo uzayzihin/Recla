@@ -1216,6 +1216,82 @@ def bas():
         len(doc), len(v["son"]), doc.count('<h2 class="gozetim">'), doc.count('<code class="k">'), doc.count("data-i18n="), doc.count("—")))
 
 
+# Basılı sayfada her hareket listesi ve Yapan/Tür seçenekleri gün paketinden gelir; paket iç iz süzgecinden yeniden geçince (hareket.py
+# --gun-ic-iz) aynı süzgeç basılı sayfaya yerinde uygulanır: sayfanın öteki katmanları korunur, yalnız bu bölgelerin metni değişir.
+HH_BOLGE = re.compile(r'<ol class="hk-liste hh-liste" data-hh-liste>.*?</ol>|<select data-hh-alan="[rt]">.*?</select>', re.S)
+_HH_PR = re.compile(r" · PR #\d{1,5}(?=[ ·<]|$)")
+
+
+def hh_ic_iz_yerinde(doc):
+    """(yeni sayfa, değişen düğüm sayısı). Metin düğümü ve option value: hareket.gun_ic_iz_kirp; basımın eklediği " · PR #N" kalkar;
+    aynı değere düşen seçenek bir kez kalır. Kırpmadan sonra bölgede iç iz kalırsa DURUR."""
+    say = [0]
+
+    def metin(x):
+        ham = html.unescape(x)
+        y = H.gun_ic_iz_kirp(_HH_PR.sub("", ham), uc=False)
+        if y == ham:
+            return x
+        say[0] += 1
+        return html.escape(y, quote=True)
+
+    def bolge(m):
+        b = m.group(0)
+        b = re.sub(r'(value=")([^"]*)(")', lambda v: v.group(1) + metin(v.group(2)) + v.group(3), b)
+        b = "".join(p if p.startswith("<") else metin(p) for p in re.split(r"(<[^>]+>)", b))
+        if b.startswith("<select"):
+            gor, out = set(), []
+            for p in re.split(r"(<option[^>]*>.*?</option>)", b):
+                v = re.match(r'<option value="([^"]*)"', p)
+                if v and v.group(1) and v.group(1) in gor:
+                    say[0] += 1
+                    continue
+                if v:
+                    gor.add(v.group(1))
+                out.append(p)
+            b = "".join(out)
+        duz = html.unescape(re.sub(r"<[^>]+>", " ", b)) + " " + " ".join(html.unescape(x) for x in re.findall(r'value="([^"]*)"', b))
+        if H.gun_ic_iz_var(duz):
+            raise HareketSayfaDurdu("her hareket listesinde iç iz kaldı (%s). BASILMADI" % H._GUN_IC_IZ.search(duz).group(0)[:12])
+        return b
+    yeni = HH_BOLGE.sub(bolge, doc)
+    if len(HH_BOLGE.findall(doc)) != 3:
+        raise HareketSayfaDurdu("her hareket bölgesi 3 değil (%d). BASILMADI" % len(HH_BOLGE.findall(doc)))
+    return yeni, say[0]
+
+
+def ic_iz_yerinde_bas():
+    hedef = pathlib.Path(os.environ.get("RECLA_HEDEF", str(KUR.parent.parent)))
+    yol = hedef / "robots" / "hareket" / "index.html"
+    doc = yol.read_text(encoding="utf-8")
+    yeni, n = hh_ic_iz_yerinde(doc)
+    metin_kapisi(yeni)
+    if yeni != doc:
+        yol.write_text(yeni, encoding="utf-8")
+    print("robots/hareket/index.html · iç iz süzgeci yerinde: değişen düğüm %d · %d → %d bayt" % (n, len(doc), len(yeni)))
+
+
+def sina_ic_iz_yerinde():
+    """Kırmızı: listede ve seçenekte iç iz → kırpılır; kırpılamayan elle sokulursa DURUR. Yeşil: temiz bölge bayt bayt aynı."""
+    temiz = ('<select data-hh-alan="r"><option value="">hepsi</option><option value="Recla">Recla</option></select>'
+             '<select data-hh-alan="t"><option value="olcum">olcum</option></select>'
+             '<ol class="hk-liste hh-liste" data-hh-liste><li><span class="hk-r">Recla</span> · olcum<br>ölçüm 12 · taşma 0</li></ol>')
+    assert hh_ic_iz_yerinde(temiz) == (temiz, 0), "yeşil bozuldu"
+    kirli = temiz.replace('<option value="Recla">Recla</option>', '<option value="Recla">Recla</option><option value="Recla 1495f1d1">Recla 1495f1d1</option>') \
+                 .replace("ölçüm 12 · taşma 0", "LOCAL · ölçüm (fiş 20260928-2234) · K59 #114&#x27;e (kullanıcı 03:17)") \
+                 .replace(" · olcum<br>", " · olcum · PR #114 · kanıt kayıtlı<br>")
+    y, n = hh_ic_iz_yerinde(kirli)
+    assert n >= 4 and not H.gun_ic_iz_var(html.unescape(y)) and y.count('value="Recla"') == 1, ("kırmızı kaçtı", y)
+    assert "· olcum · kanıt kayıtlı<br>ölçüm · PR (kullanıcı)</li>" in y, y
+    try:
+        hh_ic_iz_yerinde(temiz.replace("</ol>", "</ol>").replace("<select data-hh-alan=\"t\">", "<select data-hh-alan=\"x\">"))
+        raise AssertionError("bölge sayısı kapısı kaçtı")
+    except HareketSayfaDurdu:
+        pass
+    print("sina-ic-iz-yerinde: yeşil 1 · kırmızı 1 · bölge kapısı 1 geçti")
+    return True
+
+
 def sina():
     """Kırmızı: anlık dosyaya (a) serbest metin etiket (b) müşteri adı taşıyan tr (c) dış kanıt yolu (d) fazla alan
     (e) e-posta → basım DURMALI, yazılan dosya 0. Yeşil: gerçek anlık dosya basılır."""
@@ -1356,7 +1432,12 @@ def sina():
 
 
 if __name__ == "__main__":
-    if "--sina" in sys.argv:
+    if "--sina-ic-iz" in sys.argv:
+        sina_ic_iz_yerinde()
+    elif "--ic-iz-yerinde" in sys.argv:
+        sina_ic_iz_yerinde()
+        ic_iz_yerinde_bas()
+    elif "--sina" in sys.argv:
         sina()
     else:
         bas()
