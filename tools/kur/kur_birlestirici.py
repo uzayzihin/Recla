@@ -37,7 +37,33 @@ def asistan(sina=False):
     return 0 if not (sina and yazilan) else 1
 
 
+RC_SAYFA = ('app/runkeyboard/index.html', 'zincir/index.html')   # B6: ortak katmanı olmayan Recla sayfaları (/zincir/<site> başka marka: konmaz)
+
+
+def rcproto(sina=False):
+    """B6 · ortak katman: <!--rc-proto--> … <!--/rc-proto--> bloğu hakkimizda.html'den bayt bayt (kur_satin_al.py ile aynı yol);
+    bloğu olan sayfada yenilenir, olmayanda </head> öncesine konur. Sonra kur_tek_sahne (baş blokları · --bb) ve kur_pb_v2_site tazeler."""
+    BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
+    k = (K / 'hakkimizda.html').read_text(encoding='utf-8')
+    blok = k[k.index(BAS):k.index(SON) + len(SON)]
+    yaz = []
+    for rel in RC_SAYFA:
+        p = K / rel; s = p.read_text(encoding='utf-8')
+        if BAS in s:
+            y = s[:s.index(BAS)] + blok + s[s.index(SON) + len(SON):]
+        else:
+            if s.count('</head>') != 1: sys.exit('DURDU · %s: </head> %d kez' % (rel, s.count('</head>')))
+            y = s.replace('</head>', blok + '</head>')
+        if y != s:
+            yaz.append(rel)
+            if not sina: p.write_text(y, encoding='utf-8')
+    print('rc-proto: %d sayfa · %s %d' % (len(RC_SAYFA), 'yazılacak' if sina else 'yazıldı', len(yaz)))
+    return 0 if not (sina and yaz) else 1
+
+
 if __name__ == '__main__':
+    if '--rcproto' in sys.argv[1:]:
+        sys.exit(rcproto('--sina' in sys.argv[1:]))
     a = sys.argv[1:]
     if '--asistan' in a:
         sys.exit(asistan('--sina' in a))
