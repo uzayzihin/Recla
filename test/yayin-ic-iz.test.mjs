@@ -55,6 +55,28 @@ test('yayın: iç yol · Recla Move · aylık bakım · lider robot 0 (ölçüm 
   assert.deepEqual(iz(), []);
 });
 
+// B21 (şef [87765c]): ortak üretici blokları (pb2 baş betiği · <script id="pb2-site-js">) yayında iç yorum taşımaz: kod satırı sonundaki
+//   "; // C2 onarım 1 · Y4 …" biçimi 0 (kaynakta tools/kur/pb2_*.src.js yorum kalır; süzgeç kur_pb_v2.yorumsuz_js).
+export function ortakYorum(dosyalar = yayin().filter((r) => r.endsWith('.html')), oku = (r) => readFileSync(path.join(KOK, r), 'utf8')) {
+  const s = [];
+  for (const r of dosyalar) {
+    const h = oku(r);
+    const bloklar = [...h.matchAll(/<script id="pb2-site-js">([\s\S]*?)<\/script>/g), ...h.matchAll(/<script>([^<]*?OLCEK = \[1[\s\S]*?)<\/script><style id="pb2-css">/g)];
+    const n = bloklar.reduce((a, m) => a + (m[1].match(/[;{},)]\s+\/\/\s/g) || []).length, 0);
+    if (n) s.push(`${r}: ortak blokta satır sonu yorum ${n}`);
+  }
+  return s;
+}
+
+test('B21 · ortak üretici blokları: satır sonu // iç yorum 0', () => {
+  assert.deepEqual(ortakYorum(), []);
+});
+
+test('kırmızı · B21: satır sonu yorumlu blok yakalanır, dizgedeki // sayılmaz', () => {
+  const sahte = { 'a.html': '<script id="pb2-site-js">var a = 1;  // C2 onarım 1 · Y4\n</script>', 'b.html': '<script id="pb2-site-js">var u = "https://x";\n</script>' };
+  assert.deepEqual(ortakYorum(Object.keys(sahte), (r) => sahte[r]), ['a.html: ortak blokta satır sonu yorum 1']);
+});
+
 test('kırmızı: her desen tek dosyada yakalanır, ölçüm verisi ve alıntı sayılmaz', () => {
   const sahte = {
     'a.html': '<!-- kaynak: Bilinc/recla/x.md -->', 'b.js': '// şef Recla Move\nconst ad = "Recla Move";', 'f.html': '<p>“Recla Move” yazılınca açılır</p>', 'c.html': '<p>Kurulum + aylık bakım 500 ₺</p>',

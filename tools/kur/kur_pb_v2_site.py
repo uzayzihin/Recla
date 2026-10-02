@@ -58,8 +58,8 @@ def js():
     import json
     assert s.count('__ADLAR__') == 1
     s = s.replace('__ADLAR__', json.dumps(adlar(), ensure_ascii=False, separators=(',', ':')))
-    s = re.sub(r'^/\*.*?\*/\s*', '', s, flags=re.S)
-    s = '\n'.join(x.strip() for x in s.splitlines() if x.strip() and not x.strip().startswith('//'))
+    import kur_pb_v2
+    s = kur_pb_v2.yorumsuz_js(s)                   # B21: satır sonu // iç yorum da süzülür (kaynakta kalır)
     assert '</script' not in s
     return s
 
