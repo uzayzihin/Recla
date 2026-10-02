@@ -336,3 +336,8 @@ Z .pb2-cekmece-bas b{font-size:22px!important}
 Z .pb2-cekmece-bas b::before{width:17px;height:13px}
 /* F15 ↔ F16: ana sayfanın alt kısmı (28 Eyl 05:49 "en alt kismi protipteki gibi") R1 genişliğinde kalır: sayfa boşluğu 20 → 16 olunca
    yukarıdaki A footer.alt-bilgi kenar boşluğu 0 → 4 px (telefon) ve -20 → -16 px (≥1100) oldu. */
+/* Birleştirme (A F1 kapısı · C F2): / 375'te sahne tuvali yüksekliğini beyin.js sonradan veriyordu (H = W·1,3 · W ≥ 640'ta W·0,5) → CLS 0,17.
+   Tuval baştan aynı oranda yer ayırır; beyin.js'in yazdığı yükseklik bununla eşit, kayma yok. Renk yok. */
+.beyin-bolum .beyin-sahne{container-type:inline-size}
+.beyin-bolum .beyin-sahne canvas{aspect-ratio:10/13}
+@container (min-width:640px){.beyin-bolum .beyin-sahne canvas{aspect-ratio:2/1}}
