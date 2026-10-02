@@ -416,12 +416,12 @@ addEventListener("load", function () { yerelBag(); hedefler(); erisim(); setTime
 window.__pb2Hedef = hedefler;
 } catch (e) { if (window.console) console.error("pb2-site", e); }
 })();</script><!--/rc-proto--></head>
-<body><div id="rc-kopya" role="note"><b>Karşılaştırma kopyası</b><span>PB v2 · 28 Eyl 23:33 (0b87db8) · prototipin yerine geçmez</span><a href="/pb/karsilastirma">PB v2 karşılaştırması</a><a href="/app">güncel /app →</a></div>
+<body><div id="rc-kopya" role="note"><b>Karşılaştırma kopyası</b><span>PB v2 · 28 Eyl 23:33 (0b87db8) · örneğin yerine geçmez</span><a href="/pb/karsilastirma">PB v2 karşılaştırması</a><a href="/app">güncel /app →</a></div>
 <main><header class="ust ust-menu pb2-yer" aria-label="Recla"></header>
   <div class="ust">
     <h1>Altı kuşak, aynı altı ekran</h1>
-    <p>En eski /app · mevcut /app · Prototip 3 · Prototip 4 · <b>PB</b> (Prototip 4'ün akışları, Recla Beyni tasarım diliyle) · <b>PB v2</b> (aynı akışlar; Claude iPhone zemini ve yazısı, robotlar zeminde, sistem seçici). 375 pt, aynı altı ekran; yan yana ya da tek tek.</p>
-    <p>PB'yi gez: <a href="/pb#a">/pb#a</a> (işi olan) · <a href="/pb#b">/pb#b</a> (yeni üye) · <a href="/pb#c">/pb#c</a> (işini bağlayan) · her ekran derin bağlantıyla: <code>/pb#a-&lt;ekran&gt;</code>. PB v2 yeni ekranlar: <a href="/pb#a-sistemsec">/pb#a-sistemsec</a> (sistem seç) · <a href="/pb#a-baglam">/pb#a-baglam</a> (bağlam ekle). Zemin anahtarı şeritte: düz ↔ kareli. Hiçbir prototip onaylı değil.</p>
+    <p>En eski /app · mevcut /app · Örnek 3 · Örnek 4 · <b>PB</b> (Örnek 4'ün akışları, Recla Beyni tasarım diliyle) · <b>PB v2</b> (aynı akışlar; Claude iPhone zemini ve yazısı, robotlar zeminde, sistem seçici). 375 pt, aynı altı ekran; yan yana ya da tek tek.</p>
+    <p>PB'yi gez: <a href="/pb#a">/pb#a</a> (işi olan) · <a href="/pb#b">/pb#b</a> (yeni üye) · <a href="/pb#c">/pb#c</a> (işini bağlayan) · her ekran derin bağlantıyla: <code>/pb#a-&lt;ekran&gt;</code>. PB v2 yeni ekranlar: <a href="/pb#a-sistemsec">/pb#a-sistemsec</a> (sistem seç) · <a href="/pb#a-baglam">/pb#a-baglam</a> (bağlam ekle). Zemin anahtarı şeritte: düz ↔ kareli. Hiçbir örnek onaylı değil.</p>
     <p class="et">Görseller: en eski · mevcut · P3 · P4 = P4 karşılaştırmasının çekimleri (plan-anlik/20260928-APP-PROTOTIP-4/gorsel, 28 Eyl) · PB = bu dalın /pb çekimi (pb-cek.mjs, 375×812).</p>
   </div>
   <div class="kip" role="group" aria-label="Görünüm"><button type="button" id="kip-yan" aria-pressed="true">Yan yana</button><button type="button" id="kip-tek" aria-pressed="false">Tek tek</button></div>
@@ -431,10 +431,10 @@ window.__pb2Hedef = hedefler;
 </main>
 <script>
 (() => {
-  const KUSAK = [["eski", "En eski", "16 May · 0adbd21"], ["mevcut", "Mevcut /app", "origin/main 1efd2b6"], ["p3", "Prototip 3", "#FF0033"], ["p4", "Prototip 4", "#FF0033"], ["pb", "PB", "Recla Beyni"], ["pb2", "PB v2", "Claude iPhone zemini"]];
+  const KUSAK = [["eski", "En eski", "16 May · 0adbd21"], ["mevcut", "Mevcut /app", "origin/main 1efd2b6"], ["p3", "Örnek 3", "#FF0033"], ["p4", "Örnek 4", "#FF0033"], ["pb", "PB", "Recla Beyni"], ["pb2", "PB v2", "Claude iPhone zemini"]];
   const EKSIK_ESKI = "En eski sürümde 4 ekran var: kurulum, sohbet, katalog, ayarlar (index.html:702).";
   const EKRAN = [
-    ["Girişsiz", "ilk açılış", {eski: ["eski-onboarding", "Kurulum 1/4"], mevcut: ["mevcut-girissiz", "Giriş kapısı"], p3: [null, "Prototip 3'te girişsiz ekran yok"], p4: ["giris", "Giriş"], pb: ["pb-giris", "Giriş"], pb2: ["pb2-giris", "Giriş"]}],
+    ["Girişsiz", "ilk açılış", {eski: ["eski-onboarding", "Kurulum 1/4"], mevcut: ["mevcut-girissiz", "Giriş kapısı"], p3: [null, "Örnek 3'te girişsiz ekran yok"], p4: ["giris", "Giriş"], pb: ["pb-giris", "Giriş"], pb2: ["pb2-giris", "Giriş"]}],
     ["Girişli ana", "bugün ne yapalım", {eski: ["eski-home", "Sohbet"], mevcut: ["mevcut-girisli", "Ana"], p3: ["p3-girisli", "Ana"], p4: ["p4ff-girisli", "A · CryptoHighway"], pb: ["pb-girisli", "A · CryptoHighway"], pb2: ["pb2-girisli", "A · sistem hapı"]}],
     ["Sol menü", "≡", {eski: ["eski-catalog", "≡ Katalog'u açar"], mevcut: ["mevcut-menu", "Yan menü"], p3: ["p3-menu", "Çekmece"], p4: ["p4ff-menu", "En üstte iş seçici"], pb: ["pb-menu", "En üstte iş seçici"], pb2: ["pb2-menu", "En üstte iş seçici"]}],
     ["Robot kartı", "Adımlar · Kurallar", {eski: [null, EKSIK_ESKI], mevcut: ["mevcut-robot-kart", "Strategic Marketing"], p3: ["p3-robot-kart", "Strategic Marketing"], p4: ["p4ff-robot-kart", "Strategic Marketing"], pb: ["pb-robot-kart", "Strategic Marketing"], pb2: ["pb2-robot-kart", "Strategic Marketing"]}],

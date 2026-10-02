@@ -199,3 +199,36 @@ test('kırmızı · B52: ekli ve büyük harfli iç terim yakalanır; afiş, fi�
   };
   assert.deepEqual(icTerim(Object.keys(sahte), (r) => sahte[r]), ['a.html: iç terim 3', 'b.html: iç terim 2', 'robots/hareket/gun/20260928.json: iç terim 2']);
 });
+
+// B57-2 · "prototip" görünür metinde 0 (dürüstlük notunda "örnek"; kayıt metninde işin adı). Kapsam: script/style dışı metin + gün
+//   paketlerinin metin alanları. Kod adı ve varlık yolu (/prototip/asistan.css · kur_prototip.py · prototip.mjs · APP-PROTOTIP-4),
+//   ölçülmüş sorgu/alıntı (span.m-ham · <q> · <blockquote> · “…”) sayılmaz. /app ayrı işte kapanıyor: app/ bu taramada yok.
+//   Ayrı dallarda kapanan sayfalar (zincir · karsilastirma · teshis/takip) AYRI_DAL listesinde: o dallar kur_kelime --bas koşunca listeden çıkar.
+const AYRI_DAL = /^(app\/|zincir\/index\.html$|zincir\/(pcssoft|cryptohighway|uzayzihin)\/|karsilastirma\/|teshis\/takip\/|satin-al\/)/;
+const PROTO = /(?<![\p{L}\p{N}_/.\-])(?:Prototip|prototip|PROTOT[İI]P)\p{Ll}*(?![\p{L}\p{N}_/\-]|\.[A-Za-z])/gu;
+export function protoIz(dosyalar = yayin().filter((r) => !AYRI_DAL.test(r) && (r.endsWith('.html') || HAREKET.test(r))), oku = (r) => readFileSync(path.join(KOK, r), 'utf8')) {
+  const s = [];
+  for (const r of dosyalar) {
+    const t = oku(r);
+    const metin = r.endsWith('.json') ? hareketMetni(r, t).metin
+      : coz(alintisiz(t).replace(/<script[\s>][\s\S]*?<\/script>|<style[\s>][\s\S]*?<\/style>|<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/“[^”]*”/g, ' ');
+    const n = (metin.match(PROTO) || []).length;
+    if (n) s.push(`${r}: prototip ${n}`);
+  }
+  return s;
+}
+
+test('B57-2 · görünür "prototip" 0 (ayrı dallar hariç; kod adı, varlık yolu ve alıntı sayılmaz), gün paketleri dahil', () => {
+  assert.deepEqual(protoIz(), []);
+});
+
+test('kırmızı · B57-2: ekli ve büyük harfli "prototip" yakalanır; yol, kod adı, alıntı ve betik içi sayılmaz', () => {
+  const satir = (o) => ({ z: '10:00', k: 'prototip', s: 'H6', r: 'Recla', t: 'olcum', h: '', o: '', on: 'yok', kv: 0, sn: null, pr: null, ...o });
+  const sahte = {
+    'a.html': '<p>Bu bir prototip.</p><span class="rozetli">prototip hazır</span><h1>Prototip · Supervise</h1><p>Bu prototipte form yok</p>',
+    'b.html': '<link href="/prototip/asistan.css"><a href="/supervise/pilot/prototip/x.html">x</a><td>kur_prototip.py</td><td>prototip.mjs 2</td>'
+      + '<q>prototip</q><p>kullanıcı: “prototipler istiyorum.”</p><script>var T={"k":"prototip yazısı"};</script>',
+    'robots/hareket/gun/20260928.json': JSON.stringify({ satirlar: [satir({ r: 'prototip robotu', t: 'prototip dalına işlendi' })] }),
+  };
+  assert.deepEqual(protoIz(Object.keys(sahte), (r) => sahte[r]), ['a.html: prototip 4', 'robots/hareket/gun/20260928.json: prototip 2']);
+});

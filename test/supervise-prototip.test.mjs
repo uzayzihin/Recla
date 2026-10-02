@@ -17,7 +17,7 @@ import path from 'node:path';
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIZIN = path.join(KOK, 'supervise', 'pilot', 'prototip');
 const SAYFA = ['index', 'kosgeb-danismanligi', 'ar-ge-merkezi-danismanligi', 'tasarim-merkezi-danismanligi', 'teknopark-danismanligi'];
-const BANT = 'PROTOTİP · pilot başlasaydı üretilecekler · canlı sitenizde değil';
+const BANT = 'ÖRNEK · pilot başlasaydı üretilecekler · canlı sitenizde değil';
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
 const GIRDI_VAR = existsSync(path.join(OLCUM_KOK, 'Robotlar', 'kurulum', 'kayit', '20260922-2206-geo-supervise', 'olcum.md'))
   && existsSync(path.join(OLCUM_KOK, 'Bilinc', 'recla', 'musteriler', 'supervise.md'));
