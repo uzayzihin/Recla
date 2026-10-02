@@ -4,7 +4,7 @@
 //   (3) "aylık bakım" (abonelik dili) · (4) "lider robot" / "lead robot" (D9 iç unvan; şef kararı 2 Eki: şef → Recla, rol eylemle).
 //   Ölçüm verisi birebir kalır: ham hareket kaydı (robots/hareket/gun/*.json) ve /karsilastirma metin farkı tablosundaki terim satırı
 //   ("terim":"Recla Move") ölçülmüş veridir; ölçülmüş sorgu/alıntı (span.m-ham · <q> · <blockquote>) içindeki geçiş sayılmaz.
-//   api/ sunucu işlevi kaynağıdır, statik sunulmaz (sayılmaz).
+//   api/ sunucu işlevi kaynağı da Vercel'e gider (B31): taranır.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KOK = process.env.TEK_KOK || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DISARI = /^(tools|test|docs|n8n|n8n-workflows|supabase|infra|outputs|wa-worker|geo\/system-builder|\.github|\.git|node_modules|api)(\/|$)/;
+const DISARI = /^(tools|test|docs|n8n|n8n-workflows|supabase|infra|outputs|wa-worker|geo\/system-builder|\.github|\.git|node_modules)(\/|$)/;   // B31: api/ dağıtılıyor, taranır
 const UZANTI = /\.(html|js|css|json|xml|txt|webmanifest)$/;
 
 function yayin() {
