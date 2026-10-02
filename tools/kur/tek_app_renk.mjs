@@ -30,15 +30,17 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const A = process.env.TEK_URL || `http://127.0.0.1:${srv.address().port}/app`;
 const b = await chromium.launch();
 const bekle = ms => new Promise(r => setTimeout(r, ms));
-const HEX = { ff: 'rgb(224, 0, 46)', mevcut_acik: 'rgb(174, 27, 57)', mevcut_koyu: 'rgb(218, 50, 80)' };  // #E0002E · #AE1B39 · #DA3250
+// 2 Eki (şef Recla Move [336795] "/app vurgu rengi #FF0033 olmalı" · kullanıcı 28 Eyl 06:29): PPB /app CTA #FF0033 (yazı 19 px kalın, büyük yazı AA 3:1).
+// Telefonda (< 960 px) üstteki renk satırı gizli (ekranın %28'i prototip katmanıydı); aynı anahtar Ayarlar › Görünüm'de → ölçüm o ekranda.
+const HEX = { ff: 'rgb(255, 0, 51)', mevcut_acik: 'rgb(174, 27, 57)', mevcut_koyu: 'rgb(218, 50, 80)' };  // #FF0033 · #AE1B39 · #DA3250
 
 // sayfanın içinde: anahtar düğmeleri (görünür + üstte) · CTA'lar · kök öznitelikleri · yerleşim
 const OLC = () => {
   const gor = e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return null;
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return null;
     const u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return (u && (u === e || e.contains(u))) ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) } : null; };
-  const dug = t => [...document.querySelectorAll('button')].filter(e => e.innerText.trim() === t).map(e => ({ k: gor(e), bas: e.getAttribute('aria-pressed'), yer: e.closest('.renk-serit') ? 'renk-serit' : e.closest('.yan-not') ? 'yan-not' : 'diğer' })).filter(x => x.k);
-  const cta = [...document.querySelectorAll('.dg.birincil')].filter(e => /^(Yeni iş|MONEY IN yolunu seç)$/.test(e.innerText.trim())).map(e => ({ t: e.innerText.trim(), bg: getComputedStyle(e).backgroundColor, renk: getComputedStyle(e).color }));
+  const dug = t => [...document.querySelectorAll('button')].filter(e => e.innerText.trim() === t).map(e => ({ k: gor(e), bas: e.getAttribute('aria-pressed'), yer: e.closest('.renk-serit') ? 'renk-serit' : e.closest('.yan-not') ? 'yan-not' : e.closest('.bolumlu') ? 'ayarlar' : 'diğer' })).filter(x => x.k);
+  const cta = [...document.querySelectorAll('.dg.birincil')].filter(e => /^MONEY IN yolunu seç$/.test(e.innerText.trim()))  /* 2 Eki fark 6: menüdeki "Yeni iş" Claude "New session" gibi mürekkep hap, kırmızı CTA değil */.map(e => ({ t: e.innerText.trim(), bg: getComputedStyle(e).backgroundColor, renk: getComputedStyle(e).color }));
   const d = document.documentElement, rs = document.querySelector('.renk-serit'), ci = document.querySelector('.cihaz');
   const rk = rs && rs.getBoundingClientRect(), ck = ci && ci.getBoundingClientRect();
   return { ff: dug('#FF0033'), mevcut: dug('Mevcut /app'), cta, pp: d.getAttribute('data-pp'), palet: d.getAttribute('data-palet'), tema: d.getAttribute('data-theme'),
@@ -53,7 +55,8 @@ for (const [w, hgt] of [...OLCUT, ...EK]) for (const tema of ['light', 'dark']) 
   const olcut = OLCUT.some(([x, y]) => x === w && y === hgt);
   const ctx = await b.newContext({ viewport: { width: w, height: hgt }, colorScheme: tema, isMobile: w < 640, hasTouch: w < 640 });
   const p = await ctx.newPage(); const kons = []; p.on('pageerror', e => kons.push(String(e).slice(0, 160)));
-  await p.goto(A, { waitUntil: 'load' }); await bekle(2600);  // açılış perdesi ~2 sn tıklamayı yutar
+  await p.goto(w < 960 ? A + '#a-ayarlar' : A, { waitUntil: 'load' }); await bekle(2600);  // açılış perdesi ~2 sn tıklamayı yutar
+  if (w < 960) await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Mevcut /app' && e.getBoundingClientRect().width); if (b) b.scrollIntoView({block: 'center'}); }), await bekle(300);
   const kayit = { gorunum: `${w}×${hgt}`, tema: tema === 'dark' ? 'koyu' : 'açık', olcut, adim: [], bulgu: [] };
   const bul = m => { kayit.bulgu.push(m); hata++; };
   const o0 = await p.evaluate(OLC);

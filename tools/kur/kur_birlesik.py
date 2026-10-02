@@ -42,7 +42,13 @@ def baslik(s):
 # S11-1 (1 Eki): rc-proto birleştirerek yazılır (şeridin 'onceki' alanı korunur; yoksa #FF0033 anahtarının 2. dokunuşu PPB'ye düşer).
 # ONARIM 2 (S16): /pb/karsilastirma bir site sayfası; PPB orada da uygulanır (yalnız /pb uygulama kopyası PB kendi paletiyle).
 def anahtar(app):
-    js = ('(function(){try{var q=new URLSearchParams(location.search),L={},d=document.documentElement;'
+    # TEK UYUM (2 Eki · ara denetim K1/K5/Y5 "üstteki ayar düğmeleri sayfayı başka renge/prototipe çeviriyor ve seçim kalıcı kalıyor"): seçiciler kalır
+    #   (kural 9-10) ama seçim yalnız o sekmede yaşar: sekmenin ilk açılışında prototip seçimleri (rc-proto · rc-ppv · rc-alt · rc-yz · rc-pb2 zemin/sahne)
+    #   silinir; yeni açılış hep varsayılan (PPB · cihaz teması · Claude başlığı · R1 alt · düz zemin · Recla Beyni sahnesi). Yazı boyu/kaydırma kalıcı (Ayarlar).
+    js = ('(function(){try{if(!sessionStorage.getItem("rc-oturum")){["rc-proto","rc-ppv","rc-alt","rc-yz"].forEach(function(k){localStorage.removeItem(k)});'
+          'var B=JSON.parse(localStorage.getItem("rc-pb2")||"{}")||{};if(B.zemin||B.sahne){delete B.zemin;delete B.sahne;localStorage.setItem("rc-pb2",JSON.stringify(B))}'
+          'sessionStorage.setItem("rc-oturum","1")}}catch(e){}'
+          'try{var q=new URLSearchParams(location.search),L={},d=document.documentElement;'
           'try{L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};'
           'var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();'
           'if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";'

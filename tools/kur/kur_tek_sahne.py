@@ -40,6 +40,20 @@ def katman():
     return 0
 
 
+def anahtarlar(yollar=None):
+    # rc-proto bloğunun ilk betiği = kur_birlesik.anahtar(app) (kur_ppb ILK ile aynı yer); yollar verilirse yalnız onlar (2 Eki: önce /app, son basımda hepsi)
+    import kur_birlesik as kb
+    ILK = re.compile(re.escape(kb.BAS) + r'<script>.*?</script>', re.S); n = d = 0
+    for p in sayfalar():
+        r = p.relative_to(K).as_posix()
+        if yollar and r not in yollar: continue
+        s = p.read_text(); m = ILK.findall(s)
+        if len(m) != 1: sys.exit(f'DURDU · {r}: rc-proto ilk betiği {len(m)} kez (1 beklenir)')
+        yeni = kb.BAS + kb.anahtar(r in ('app/index.html', 'pb/index.html')); n += 1
+        if m[0] != yeni: p.write_text(s.replace(m[0], yeni)); d += 1
+    return n, d
+
+
 def sina():
     ok = []
     t = (K / 'index.html').read_text()
@@ -53,6 +67,8 @@ def sina():
 
 
 if __name__ == '__main__':
+    if '--anahtar' in sys.argv:  # yalnız seçici sıfırlama betiği: --anahtar [yol …] (yol yoksa bütün sayfalar)
+        a = sys.argv[sys.argv.index('--anahtar') + 1:]; print('anahtar betiği: %d sayfa · %d yenilendi' % anahtarlar(set(a) or None)); sys.exit(0)
     if '--sina' not in sys.argv:
         n, d = bloklar(); k = katman()
         print(f'baş bloğu: {n} sayfa · {d} yenilendi · beyin-katman.js {"yenilendi" if k else "aynı"}')

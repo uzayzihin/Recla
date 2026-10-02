@@ -873,16 +873,17 @@ const isBekle = (a, ms) => new Promise((ok, red) => { if (a.iptal) { red(IPTAL);
 function panelAc(a, yer) {
   if (a.panel && !a.panel.bitti) return a.panel;
   const p = {id: "p" + Date.now() + Math.random(), sohbet: a.sohbet, yer, bas: Date.now(), r: Math.floor(Math.random() * 8), kesif: false, gorev: [], canli: null, token: 0, faz: null, bitti: null, kapan: false, iptalEdiliyor: false};
-  p.evreler = p.kesif ? EVRE_KESIF : EVRE_PLAN; p.faz = p.evreler[0] + "…"; p.r = p.r % p.evreler.length;
+  p.evreler = p.kesif ? EVRE_KESIF : EVRE_PLAN; p.faz = "Düşünüyor…"; p.r = p.r % p.evreler.length;
   a.panel = p; IS.paneller.push(p);
   p.zaman = setInterval(() => { if (p.bitti) { clearInterval(p.zaman); return; } isYay(); }, 200);  // canlı tick 200 ms
-  p.evreZaman = setInterval(() => { if (p.bitti) { clearInterval(p.evreZaman); return; } if (!p.canli) { p.r = (p.r + 1) % p.evreler.length; p.faz = p.evreler[p.r] + "…"; } }, 4000);
+  // bağımsız denetim 1 Eki bulgu 11 (kural 12): evre yazısı olay olmadan 4 sn'de bir sabit listeden dönüyordu (canlı EVRE_PLAN döngüsü). P'de evre yalnız olayla
+  //   değişir: düşünme başlangıcı "Düşünüyor…", araç olayı aracın adı (gorevEkle). Süre sayacı gerçek geçen süre (200 ms tik, iş bitince durur).
   isYay(); return p;
 }
 function panelDus(a, basari) {  // dropProgressPanel(success): _collapse
   const p = a.panel; a.panel = null; if (!p || p.bitti) return;
   p.bitti = basari ? "tamam" : "dustu"; p.son = Date.now(); clearInterval(p.zaman); clearInterval(p.evreZaman);
-  if (basari) p.faz = "Plan hazır";
+  if (basari) p.faz = "Tamamlandı";  // bulgu 11: canlı her işte "Plan hazır" yazar (aday aramada da); P işin adını uydurmaz
   isYay();
   setTimeout(() => { p.kapan = true; isYay(); setTimeout(() => { IS.paneller = IS.paneller.filter(x => x !== p); isYay(); }, 350); }, basari ? 600 : 0);
 }
@@ -921,8 +922,10 @@ async function metinAkit(a, m, yenile) {
 }
 function IsPaneli({p}) {
   const t = ((p.son || Date.now()) - p.bas) / 1000;
-  const yuzde = p.bitti === "tamam" ? 100 : t < 60 ? (t / 60) * 70 : 70 + Math.min(25, ((t - 60) / 60) * 25);
-  const meta = p.bitti === "tamam" ? `(${sureYaz(t)} · tamam)` : p.token > 0 ? `(${sureYaz(t)} · ${p.token} token)` : `(${sureYaz(t)})`;
+  // bulgu 11 (kural 12): çubuk geçen süreden hesaplanıyordu (%2,8 → bitişte %100 sıçrama), token metin uzunluğundan türetiliyordu. P: çubuk yalnız biten olaylardan
+  //   (biten araç / (araç + 1)), bitişte dolar; token yazılmaz (gerçek sayaç yok). Süre gerçek.
+  const yuzde = p.bitti === "tamam" ? 100 : p.gorev.length ? (p.gorev.filter(g => g.hal !== "canli").length / (p.gorev.length + 1)) * 100 : 0;
+  const meta = p.bitti === "tamam" ? `(${sureYaz(t)} · tamam)` : `(${sureYaz(t)})`;
   const canli = p.gorev.filter(g => g.hal === "canli").length, tamam = p.gorev.filter(g => g.hal === "tamam").length, hata = p.gorev.filter(g => g.hal === "hata").length;
   const iptal = () => { haptik(6); p.iptalEdiliyor = true; p.faz = isIptal() ? "İptal ediliyor…" : "İptal: bağlantı yok, sayfayı yenileyin"; isYay(); };
   return h`<div className=${"is-panel" + (p.kapan ? " kapaniyor" : "")} data-mod=${p.kesif ? "discovery" : "plan"} role="status">
@@ -938,7 +941,7 @@ function Kuyruk({duzenle}) {
   const is = useIs(); if (!is.kuyruk.length) return null;
   const kirp = t => (t || "").slice(0, 60) + ((t || "").length > 60 ? "…" : "");
   return h`<div className="kuyruk" role="region" aria-label="Sıradaki mesajlar">
-    <div className="kuyruk-bas"><span>Sırada ${is.kuyruk.length} mesaj · Recla bitince işlenir</span>
+    <div className="kuyruk-bas"><span>Sırada ${is.kuyruk.length} mesaj · iş bitince “Sıradakini gönder” ile gider</span>
       ${is.mesgul && h`<button type="button" className="kuyruk-atla" title="Şimdiki işi iptal et, sıradakine geç" onClick=${() => { haptik(4); isIptal(); }}>↺ Şimdiki işi iptal et</button>`}</div>
     <div className="kuyruk-ogeler">${is.kuyruk.map(m => h`<div key=${m.id} className="kuyruk-oge">
       <button type="button" className="kuyruk-duzenle" title="Düzenle (composer'a alır)" onClick=${() => { const i = is.kuyruk.findIndex(x => x.id === m.id); if (i === -1) return; const x = is.kuyruk.splice(i, 1)[0]; isYay(); duzenle(x.text); }}>${kirp(m.text)}</button>
@@ -1054,12 +1057,12 @@ function BaslangicKarti({gonder}) {
 //   "Liste çıktı" (ayrıntı ilçe ya da segment), her Onay paketi (batches awaiting_approval, paketin ilk taslağının anı) "Taslak onaya düştü"; Avrupa/İstanbul saati,
 //   Bugün · Dün · "GG Ay"; en yeni önce, en çok 60. Ret (channel_suppressions) P'de yok: o satır doğmaz. Görünüm canlı rcCizelgeGoster :5701-5760 ·
 //   rcCizelgeSatiri :5689-5699 · son_hareket ("Bugün hareket yok. Son hareket: …"). Satır yoksa canlının boş hâli; kurgu satır yok.
-const CZ_IM = {lead: "◇", taslak: "◈", gonderim: "→", cevap: "←", ret: "×"};
+const CZ_IM = {lead: "◇", taslak: "◈", gonderim: "→", onay: "✓", cevap: "←", ret: "×"};
 const AY_TR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 const istGun = t => new Date(t).toLocaleDateString("en-CA", {timeZone: "Europe/Istanbul"});
 const istSaat = t => new Date(t).toLocaleTimeString("tr-TR", {timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hour12: false});
 const istEtiket = t => { const g = istGun(t), b = istGun(Date.now()), d = istGun(Date.now() - 864e5); if (g === b) return "Bugün"; if (g === d) return "Dün"; const [, ay, gun] = g.split("-"); return gun + " " + AY_TR[+ay - 1]; };
-function cizelgeSatir() {
+function cizelgeSatir(test) {
   const simdi = Date.now(), sb = t => Math.floor(t / 36e5) * 36e5, ham = new Map();
   const ekle = (an, tur, baslik, ayr) => { const k = an + "|" + tur; const x = ham.get(k) || {an, tur, baslik, adet: 0, ayr: new Set()}; x.adet++; if (ayr) x.ayr.add(ayr); ham.set(k, x); };
   for (const m of db.musteri || []) ekle(sb(m.olusma || simdi), "lead", "Liste çıktı", m.ilce || m.tur);
@@ -1067,13 +1070,16 @@ function cizelgeSatir() {
   //   "Mesaj gitti" olur (messages out sent, anı taslağın anı); müşteri detayında elle kaydedilen gelen mesaj "Cevap geldi" (in), giden "Mesaj gitti" (out sent :7447-7455).
   const onaylanan = Object.values(db.gecmis || {}).filter(g => g.tur === "onay").map(g => g.o);
   const pk = new Map(); for (const o of [...(db.onay || []), ...onaylanan]) { const p = o.paket || "p0", t = o.olusma || simdi; pk.set(p, Math.min(pk.has(p) ? pk.get(p) : t, t)); }
-  for (const t of pk.values()) ekle(sb(t), "taslak", "Taslak onaya düştü", null);
-  for (const o of onaylanan) ekle(sb(o.olusma || simdi), "gonderim", "Mesaj gitti", null);
+  // bağımsız denetim 1 Eki bulgu 10: taslak satırının alt metni boştu → paketteki taslak sayısı; test modunda onaylanan taslak "Mesaj gitti" değil, onay bildirimiyle
+  //   aynı söz "test modunda gitmedi" (canlı test modunda sunucu mesajı sent yapar, HIZ "Mesaj gitti" der; bildirim "gitmedi" der: çelişki).
+  const pn = new Map(); for (const o of [...(db.onay || []), ...onaylanan]) { const p = o.paket || "p0"; pn.set(p, (pn.get(p) || 0) + 1); }
+  for (const [p, t] of pk) ekle(sb(t), "taslak", "Taslak onaya düştü", pn.get(p) + " taslak");
+  for (const o of onaylanan) ekle(sb(o.olusma || simdi), test ? "onay" : "gonderim", test ? "Onaylandı · test modunda gitmedi" : "Mesaj gitti", null);
   for (const m of db.musteri || []) for (const x of m.mesajlar || []) { if (x.yon === "in") ekle(sb(x.zaman || simdi), "cevap", "Cevap geldi", null); else if (x.yon === "out" && x.durum !== "drafted") ekle(sb(x.zaman || simdi), "gonderim", "Mesaj gitti", null); }
   return [...ham.values()].sort((a, b) => b.an - a.an).slice(0, 60).map(x => ({...x, saat: istSaat(x.an), gun: istEtiket(x.an), ayrinti: [...x.ayr].sort().join(" · ") || null}));
 }
 function Cizelge() {
-  const r = cizelgeSatir();
+  const ui = useUI(); const r = cizelgeSatir(ui.ayar.test);
   if (!r.length) return h`<div className="bas-cz">Henüz hiç hareket yok.<br/><span>Robot çalıştığında satırlar burada belirir. <b>Kurgu satır göstermiyoruz.</b></span></div>`;
   const son = r[0], bugun = son.gun === "Bugün";
   const gunOnce = Math.floor((Date.now() - son.an) / 864e5), sonEt = son.gun === "Dün" ? "dün" : (() => { const g = istGun(son.an).split("-"); return g[2] + " " + AY_TR[+g[1] - 1] + " " + g[0]; })();

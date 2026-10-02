@@ -659,6 +659,17 @@ S82_APP_YAMA = [
 # TEK UYUM (2 Eki · şef Recla Move · kullanıcı 1 Eki 23:5x "recla.app/app claude iphone gibi bile degil"): Claude iPhone referanslarıyla fark kapatma
 #   (plan-anlik/20261001-TEK-UYUM-KARSILASTIRMA, fark listesi). Görünen metin ve textContent aynı kalır (tek_app_esit ekran imzası nav-baslik'i okur).
 UYUM_YAMA = [
+    # ara denetim 2 Eki Y2: aynı ekranda "portalı açık" ↔ "başlanmadı (portal 0, ölçüm 0)". Portal 2 Eki ölçüldü: 200, sayfada "ölçüm henüz yok · Durum Başlanmadı".
+    ('durum: "başlanmadı (portal 0, ölçüm 0)"', 'durum: "başlanmadı (portal açık, ölçüm 0)"'),
+    # bulgu 8: iş sürerken Gönder kapalıydı (yalnız Enter kuyruğa atıyordu); yazı varken Gönder kuyruğa atar (iki kutu). Kuyruk başlığı davranışla aynı söz.
+    ('<button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim() || isD.mesgul} onClick=${gonder}>', '<button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim()} onClick=${gonder}>'),
+    # bulgu 11 (kural 12): durum hep "Çevrimiçi", seçili robot hep "çalışıyor" yazıyordu; iş yokken "Boşta" / "seçili"
+    ('bosta: "Çevrimiçi",', 'bosta: "Boşta",'),
+    ('${aktif ? h`<${Ik} ad="tik"/>Şu an bu robot çalışıyor` : "Bu robotla çalış"}', '${aktif ? h`<${Ik} ad="tik"/>Seçili robot` : "Bu robotla çalış"}'),
+    ('<b>${r.ad}</b><span className="etiket-c olumlu">çalışıyor</span>', '<b>${r.ad}</b><span className="etiket-c olumlu">seçili</span>'),
+    ('<span className="yesil-nokta"></span>${r.ad} çalışıyor</button>', '<span className="yesil-nokta"></span>${r.ad} · seçili</button>'),
+    ('bildir(`${ROBOTLAR[k].ad} çalışıyor · yeni sohbet onunla başlar`', 'bildir(`${ROBOTLAR[k].ad} seçildi · yeni sohbet onunla başlar`'),
+    ('ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?"', 'ROBOTLAR[ui.aktifRobot].ad + " seçili. Ne sormak istersin?"'),
     # bulgu 9: genel Esc (çekmece/tabaka/geri) tüketilmiş olayı görmezden gelir: "/" ve "@" menüsünü kapatan Esc sohbetten çıkarmaz
     ('const f = e => { if (e.key === "Escape") { if (tabakaAcik)', 'const f = e => { if (e.key === "Escape" && !e.defaultPrevented) { if (tabakaAcik)'),
     # bulgu 9: kutuda @Ad, gönderilen metin '"Ad" (id …)' (iki kutu)
@@ -676,7 +687,7 @@ UYUM_YAMA = [
     ('<code>Masters/${k.klasor}</code> · ${k.ders.toLocaleString("tr-TR")} kaynak izi</p>`;', '<code>Masters/${k.klasor}</code> · ${kampusSayi(k)}</p>`;'),
     # bulgu 12: Sistemler'de iç süreç notu ("Kullanıcı 28 Eyl 22:34: select system.") görünür metindeydi; yerine paydanın açıklaması
     ('<span className="alt">${k.ders.toLocaleString("tr-TR")} kaynak izi</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>\n        <div className="grup-alt">Kullanıcı 28 Eyl 22:34: select system. Liste Masters/ klasöründen ölçüldü (${KAMPUS.olcum}).</div></div>',
-     '<span className="alt">${kampusSayi(k)}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>\n        <div className="grup-alt">Müfredat: okunan kaynak izi kartı (recla.app\'teki sayı). Kayıt: altyazılı ders ve çağrı kaydı. Liste Masters/ klasöründen ölçüldü (${KAMPUS.olcum}).</div></div>'),
+     '<span className="alt">${kampusSayi(k)}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>\n        <div className="grup-alt">Müfredat: okunan kaynak izi kartı (recla.app\'teki sayı). Kayıt: altyazılı eğitim videosu ve çağrı kaydı. Liste Masters/ klasöründen ölçüldü (${KAMPUS.olcum}).</div></div>'),
     # fark 8 · Ayarlar'da yazı boyu · yazı karakteri · kod yazı karakteri · uzun satırları kaydır (Claude Code › Appearance, 28 Eyl 22:33 k1;
     #   kullanıcı 22:32 "claude iphone gibi yazi karakteri ve olceklendirmesi istiyorum. / ustune wrap ozelligi"). Şeritteki Aa ile aynı kayıt (rc-pb2 · __rcPb2.kur).
     ('function AyarlarSayfa({geri}) {\n',
@@ -702,7 +713,7 @@ UYUM_YAMA = [
     ('<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}><${Ik} ad="yukari"/></button></div>\n      </form></div></div>`}>',
      '<div className="alt-sat"><button type="button" className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle")}><${Ik} ad="arti"/></button><${SistemHap}/>'
      '<button type="button" className="yuvarlak" aria-label="Sesle yaz" onClick=${() => ui.tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz")}><${Ik} ad="mikrofon"/></button>'
-     '<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}><${Ik} ad="yukari"/></button></div></div>\n      </form>'
+     '<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${!yazi.trim()}><${Ik} ad="yukari"/></button></div></div>\n      </form>'
      '<div className="kutu-alt"><span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div></div></div>`}>'),
     # fark 4 · yazma kutusu iki satır (Claude: metin + [＋ · model hapı · mikrofon · gönder]); kilit notu ve kaynak izi kutunun altında tek açıklama satırı
     ('<${SistemHap}/>\n        <span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span>\n        <button className="yuvarlak" aria-label="Sesle yaz"',
@@ -712,11 +723,21 @@ UYUM_YAMA = [
     # fark 3 · sohbet üst çubuğu: ortada kalın ad, altında durum (Claude: "Recla Move / Remote control"); ayraç yalnız metinde
     ('const bas = h`<div className=${"robot-bas hal-" + hal}><img src=${ui.robot} alt=""/><small className=${hal !== "bosta" ? "canli" : ""}>${k ? k.ad : "Recla"} · ${HAL_YAZI[hal]}</small></div>`;',
      'const bas = h`<div className=${"robot-bas uyum hal-" + hal}><img src=${ui.robot} alt=""/><b>${k ? k.ad : "Recla"}</b><span className="uyum-ayrac"> · </span><small className=${hal !== "bosta" ? "canli" : ""}>${HAL_YAZI[hal]}</small></div>`;'),
+    # Y11: alt sayfa açıkken kökte rc-tabaka sınıfı (uygulama dışı prototip katmanlarını karartır, tek_app.src.css)
+    ('    const f = e => { if (e.key === "Escape" && !e.defaultPrevented) { if (tabakaAcik)',
+     '    document.documentElement.classList.toggle("rc-tabaka", !!tabakaAcik);\n    const f = e => { if (e.key === "Escape" && !e.defaultPrevented) { if (tabakaAcik)'),
 ]
+
+
+# ara denetim Y7: görünür metinde iç dosya adı ve iç kural numarası (kaynak izi kalır, adı okunur olur)
+UYUM_TOPLU = [('cryptohighway.md:', 'CryptoHighway kaydı · satır '), ('CLAUDE.md kural 4', 'Recla kuralı: dış aksiyon açık onay ister')]
 
 
 def uyum_yamala(y):
     for a, b in UYUM_YAMA: y.r(a, b)
+    for a, b in UYUM_TOPLU:
+        if y.s.count(a) < 1: sys.exit(f'EŞLEŞME 0: {a!r}')
+        y.s = y.s.replace(a, b)
 
 
 def s82_yamala(y):
@@ -861,9 +882,9 @@ def sina():
     # S8-2 (yasak 1 · kural 6): seçim isteyen akış tabakası 0, kendiliğinden açılış 0, #a-prototip Daha'ya, Daha satırı Gezin'i açar (ölçüm: tek_app_akis.mjs)
     # S14-2 tur 5: robot çalışırken (ESIT7) · canlı metinleri birebir; sonsuz animasyon yok
     say('S14-2 tur 5 çalışırken: ilerleme paneli + İptal + canlı iptal cümlesi + araç etiketi',
-        all(x in g for x in ('function IsPaneli({p})', 'aria-label="İptal et"', '"İptal edildi. İstenirse yeniden başlatılabilir."', '"İptal ediliyor…"', '"Plan hazır"', 'recla_search_leads: "Lead aranıyor (Google Places)"')) and g.count('isCalis(id, ui.aktifIs,') == 3)
+        all(x in g for x in ('function IsPaneli({p})', 'aria-label="İptal et"', '"İptal edildi. İstenirse yeniden başlatılabilir."', '"İptal ediliyor…"', '"Tamamlandı"', 'recla_search_leads: "Lead aranıyor (Google Places)"')) and g.count('isCalis(id, ui.aktifIs,') == 3)
     say('S14-2 tur 5 kuyruk: meşgulken gönderim kuyruğa, başlık · ↺ · düzenle · × · bitiş notu (kendiliğinden gönderim 0)',
-        'if (t && IS.mesgul) { kuyrugaAt(t);' in g and all(x in g for x in ('Sırada ${is.kuyruk.length} mesaj · Recla bitince işlenir', '↺ Şimdiki işi iptal et', 'title="Düzenle (composer\'a alır)"', '⏳ ${m.n} mesajın kuyrukta bekliyor.', '>Sıradakini gönder</button>', '>Hepsini sil</button>', '"Recla çalışıyor… mesaj yaz, sıraya girer"', 'ipuGoster(is7.mesgul, ipucu)', 'ipuGoster(isD.mesgul, ipucu)'))
+        'if (t && IS.mesgul) { kuyrugaAt(t);' in g and all(x in g for x in ('Sırada ${is.kuyruk.length} mesaj · iş bitince “Sıradakini gönder” ile gider', '↺ Şimdiki işi iptal et', 'title="Düzenle (composer\'a alır)"', '⏳ ${m.n} mesajın kuyrukta bekliyor.', '>Sıradakini gönder</button>', '>Hepsini sil</button>', '"Recla çalışıyor… mesaj yaz, sıraya girer"', 'ipuGoster(is7.mesgul, ipucu)', 'ipuGoster(isD.mesgul, ipucu)'))
         and g.count('if (IS.mesgul) { kuyrugaAt(') == 4)
     say('S14-2 tur 5 yazma kutusu: ↓ Yeni mesaj · / komutları (8) · @ müşteri · ↑ ↓ geçmiş iki kutuda',
         all(x in g for x in ('>↓ Yeni mesaj</button>', 'aria-label="En aşağı kay"', '{cmd: "/cancel", label: "Mevcut işi iptal"', '>Eşleşen lead yok</div>', '>Aranıyor…</div>')) and g.count('= useYazimEk(yazi, setYazi,') == 2 and g.count('if (yk.tus(e)) return;') == 2)
@@ -896,11 +917,16 @@ if __name__ == '__main__':
     if '--sina' in a and len(a) == 1: sys.exit(0 if sina() else 1)
     surum = (a[a.index('--surum') + 1], a[a.index('--surum') + 2]) if '--surum' in a else None
     kampus = json.loads((K / 'tools/kur/pb2-kampus.json').read_text())
-    # bulgu 6: müfredat sayısı recla.app ile aynı tek kaynaktan (kur_ortak.OLCUM; "SM 191 · AI 320" elle yazılmaz)
-    sys.path.insert(0, str(K / 'tools/kur')); import kur_ortak  # noqa: E402
+    # bulgu 6: müfredat sayısı recla.app ile aynı formülden (kur_ortak.olcum: Bilinc/kartlar/<alan>/*.md; bitmiş külliyat KAYITLI_KART ile tutmalı).
+    #   kur_ortak içe aktarılmaz: modül yüklenirken skill kapısı (KAYITLI_SKILL, şef kararı) bu üreticiyle ilgisiz bir sayıda durdurabiliyor (2 Eki: disk 18 ↔ 17).
+    kartlar = K.parents[1] / 'Bilinc' / 'kartlar'
+    kayitli = dict(re.findall(r'"([a-z-]+)": (\d+)', re.search(r'^KAYITLI_KART\s*=\s*\{(.*?)\}', (K / 'tools/kur/kur_ortak.py').read_text(), re.M).group(1)))
     for x in kampus['kampus']:
-        if x['klasor'] in kur_ortak.OLCUM['kart_biten']: x['mufredat'] = kur_ortak.OLCUM['kart_biten'][x['klasor']]
-        elif x['klasor'] in kur_ortak.OLCUM['kart_suren']: x['mufredat'], x['suruyor'] = kur_ortak.OLCUM['kart_suren'][x['klasor']], True
+        n = sum(1 for _ in (kartlar / x['klasor']).glob('*.md')) if (kartlar / x['klasor']).is_dir() else 0
+        if x['klasor'] in kayitli:
+            if n != int(kayitli[x['klasor']]): sys.exit(f"DURDU · bitmiş külliyat {x['klasor']}: diskte {n}, kayıtlı {kayitli[x['klasor']]}")
+            x['mufredat'] = n
+        elif n: x['mufredat'], x['suruyor'] = n, True
     kur(kampus)
     v = serit(surum)
     ok = sina()
