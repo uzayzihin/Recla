@@ -1084,6 +1084,48 @@ function E_Sonraki() {
 '''
 
 
+# ── B49 kalan SAHTE öğeler (SAHTE-OGELER §1 · plan M7 "gerçek veri; veri yoksa akış durdu; sahte canlılık yok") ──
+# Her öğe: gerçek kaynağa bağlanır ya da ekranda "örnek" yazar ya da kalkar. ÖRNEK ve DONUK sınıflarına dokunulmaz.
+#   S03 günlük hedef sabit 2 değil: Onay'daki bekleyen taslak sayısından (bugün onaylanan + bekleyen).
+#   S05 MONEY IN yolu adayları/taslakları ve Yenile taslağı: "örnek" yazar, robot aramış gibi konuşmaz.
+#   S07 sistem robotları: hâl (bekliyor/boşta) okunmuyor → hâl simgesi ve "seni bekliyor" kalkar. B54: robot adında "prototip" 0.
+#   S08 araçlar: bağlantı durumu kayıttan okunmuyor → "Bağlı" iddiası 0, sayaç "araç" sayar.
+#   S11 Onay sonrası "Geri al": giden ileti geri alınamaz → yalnız "atla"da kalır.
+#   S13 cevap türü ve öneri "örnek" yazar; takvim bağlı değil → "takvime eklendi" 0.
+#   S14 B kurulum satırları ve 3 fikir: "örnek" yazar.
+#   S24 Yeniden · Kısalt · Daha agresif · Somutlaştır: sayfa içi metin dönüşümü → çıkan metin "örnek" işaretli.
+#   S25 takip metni: sabit kalıp → taslakta "örnek kalıp" yazar ("Örn:" yer tutucuları kalır).
+B49_YAMA = [
+    ('hedef: Math.min(g0.hedef, g0.onay + bekleyen.length)', 'hedef: g0.onay + bekleyen.length', 1),
+    ('kime: "Caferağa Kuaför", ', 'kime: "Caferağa Kuaför (örnek)", ', 1),
+    ('metin: `Seçildi. ${musteri.length} örnek aday çıkardım, her birine neden uygun olduğunu not ettim. İlk mesajları yazdım.`',
+     'metin: `Seçildi. Aşağıdakiler örnek: ${musteri.length} aday ve ilk mesaj taslakları bu yol için hazır kalıp, robot arama yapmadı. Gerçek sürümde adayları robot bulur, mesajları robot yazar.`', 1),
+    ('ozet: "Seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır."', 'ozet: "Açılış sözü: oturumu, robotları ve planı canlandırır."', 1),
+    ('tip: {ad: "Tip prototipi robotu", kisa: "TP",', 'tip: {ad: "Tip robotu", kisa: "TR",', 1),
+    ('ozet: "Seni bekliyor · portal kartı"', 'ozet: "Portal kartı"', 1),
+    ('const OPERASYON = [["Recla Move", "Robotları ve planı canlandırır · seni bekliyor", "bekliyor"], ["Üç İlke robotu", "Log · recla.app · MONEY IN", "bosta"], ["Tip prototipi robotu", "Ana sayfa · /app", "bosta"], ["Portföy portal robotu", "Seni bekliyor · portal kartı", "bekliyor"]',
+     'const OPERASYON = [["Recla Move", "Robotları ve planı canlandırır", null], ["Üç İlke robotu", "Log · recla.app · MONEY IN", null], ["Tip robotu", "Ana sayfa · /app", null], ["Portföy portal robotu", "Portal kartı", null]', 1),
+    ('"Tip prototipi robotu": "tip"', '"Tip robotu": "tip"', 1),
+    (': DURUM_IK[d]}</button>`)}', ': null}</button>`)}', 1),
+    ('Dokun: robot seçilir, çekmecede adı yazar. Yeşil nokta: seni bekliyor · boş halka: boşta. Çalışma durumu bu ekranda canlı akıştan okunmuyor; dönen simge yalnız gerçek iş sürerken.',
+     'Dokun: robot seçilir, çekmecede adı yazar. Robotların hâli bu ekranda okunmuyor; o yüzden hâl simgesi yok.', 1),
+    ('["wa", "WhatsApp", "Bağlı · test modu", true]', '["wa", "WhatsApp", "Bağlantı durumu kayıttan okunmuyor", false]', 1),
+    ('["posta", "Resend", "Gönderen adresi doğrulandı", true]', '["posta", "Resend", "Gönderen adresi · durum kayıttan okunmuyor", false]', 1),
+    ('deger=${ARACLAR.length + " bağlantı"}', 'deger=${ARACLAR.length + " araç"}', 1),
+    ('      yesil: tur === "onay",\n      geriAl: async () => {', '      yesil: tur === "onay",\n      geriAl: tur === "onay" ? null : async () => {', 1),
+    ('"Perşembe 14:00 takvime eklendi"', '"Takvim bağlı değil: randevu eklenmedi"', 2),
+    ('<b>Recla öneriyor</b>', '<b>Recla öneriyor · örnek</b>', 1),
+    ('"Örnek adaylar çıkarıldı · 3\'ü ilk sırada", "İlk 3 mesaj taslağı Onay\'da"', '"Örnek adaylar · robot arama yapmadı", "İlk 3 mesaj taslağı Onay\'da · örnek"', 1),
+    ('ekle({kim: "r", metin: DONUSUM[mod](metin)});', 'ekle({kim: "r", metin: DONUSUM[mod](metin) + "\\n\\n(örnek: bu dönüşümü sayfa yaptı, robot değil)"});', 1),
+    ('metin: TAKIP_METIN(ui.is), neden: "3+ gündür cevap yok · örnek"', 'metin: TAKIP_METIN(ui.is), neden: "3+ gündür cevap yok · örnek kalıp"', 1),
+]
+
+
+def b49_yamala(y):
+    for eski, yeni, n in B49_YAMA:
+        y.r(eski, yeni, n)
+
+
 def e_app_yamala(s):
     y = Yama(s)
     # Onarım 1 (denetçi madde 3 · hafıza abonelik-dili): "bakım" yok, aylık abonelik
@@ -1094,8 +1136,10 @@ def e_app_yamala(s):
     a = 'git({tur: "sistemler"})} tabIndex=${t}><${Ik} ad="sistem"/>Sistemler<span className="say">${is.sistemler.length}</span></button>'
     y.r(a, a + '\n      <div className="e-cm-alt" aria-label="Sistemler · beş modül">${E_MODUL.map(([ad, yol]) => h`<a key=${yol} className="cip" href=${"/app/moduller#/" + yol} tabIndex=${t}>${ad}</a>`)}</div>')
     # /app/runkeyboard (e-runkeyboard üretir) + parça sayfaları: Aktif İşler listesinin ardından, menü adlarının sırası bozulmaz
+    #   B55-G2: Recla Beyni bandının "Recla Beyni →" bağlantısı /app'te gizli (.bb-alt) → /beyin yan menüde tıklanır satır
     y.r('    </nav>\n    <div className="cekmece-alt"', '''      <a className="cm" href="/app/mentor" tabIndex=${t}><${Ik} ad="hedef"/>Mentor<span className="say">12 adım</span></a>
       <a className="cm" href="/app/runkeyboard" tabIndex=${t}><${Ik} ad="hiz"/>The Run Keyboard</a>
+      <a className="cm" href="/beyin" tabIndex=${t}><${Ik} ad="site"/>Recla Beyni</a>
       ${E_MENU.map(([ad, yol]) => h`<a key=${yol} className="cm gecmis" href=${yol} tabIndex=${t}><${Ik} ad="site" st=${{width: 20, height: 20, color: "var(--etiket2)"}}/><span style=${{flex: 1}}>${ad}</span></a>`)}
     </nav>\n    <div className="cekmece-alt"''')
     # madde 12 · K1497: her gün kullanılmayan yönetim işleri sol menüde değil, profil (Daha) menüsünde
@@ -1142,6 +1186,7 @@ def e_app_yamala(s):
         'const surum = () => ui.bildir("Sürüm denetimi bağlı değil · sayfa her açılışta yayındaki sürümü yükler");')
     y.r('saat: ACILIS_SAAT, okunmamis: 1}', 'saat: "", okunmamis: 1}')
     y.r('{gun: "Bugün " + ACILIS_SAAT}', '{gun: "Bugün"}')
+    b49_yamala(y)
     return y.s
 
 
@@ -1352,6 +1397,10 @@ def sina():
     say('S8-2 sol panel: A/B/C düğmesi 0 · "seç" 0 · F1 renk anahtarı 0 · kırmızı tanım 0',
         '<div className="akis-dugmeler">' not in g and 'Akışı ve rengi seç' not in g
         and '<div className="palet-dugmeler">' not in g and 'RenkSerit' not in g and not any(k.lower() in g.lower() for k in KIRMIZI_YOK))
+    say('B55-G2: /beyin yan menüde tıklanır satır; Hesaplar ve roller · Beş modül Daha\'da gerçek bağlantı (K1497), beş modül çipi yan menüde',
+        '<a className="cm" href="/beyin" tabIndex=${t}>' in g and '<a className="satir" href="/app/hesaplar"' in g and '<a className="satir" href="/app/moduller"' in g and 'href=${"/app/moduller#/" + yol}' in g)
+    say('B49 kalan SAHTE 9: hedef sabit 0 · "seni bekliyor"/"Bağlı · test modu"/"doğrulandı" 0 · takvime eklendi 0 · Onay sonrası Geri al 0 · dönüşüm/öneri/kurulum/takip "örnek" · B54 robot adında prototip 0',
+        all(y in g for _, y, _ in B49_YAMA) and all(x not in g for x in ('hedef: Math.min(g0.hedef', 'Seni bekliyor', 'canlandırır · seni bekliyor', '"Bağlı · test modu", true', '"Gönderen adresi doğrulandı", true', 'Perşembe 14:00 takvime eklendi', 'Tip prototipi robotu')))
     say('A iş seçici yalnız CryptoHighway (28 Eyl "CryptoHighway tek iş"): senaryo isler ["ch"] · öteki iş adı seçici/senaryo metninde 0 · zincir bağı yalnız CH · ISLER_P3 0',
         'isler: ["ch"], aktif: "ch"' in g and 'bag: "/zincir/cryptohighway"' in g and not re.search(r'isler: \[[^\]]*"(recla|bekirzade|susutown|pcssoft|uzayzihin)"', g)
         and all(x not in g for x in ('Recla, Bekirzade, SusuTown', 'bag: "/zincir/pcssoft"', 'bag: "/zincir/uzayzihin"', 'href="/p/sigma-center"')) and 'ISLER_P3' not in g)
