@@ -91,6 +91,9 @@ RENK_KAYNAK = {
     "#A9A69C": "Bey --sahne-soluk / gri", "#1F7A3A": "Bey --iyi (açık)", "#6FC48A": "Bey --iyi (koyu)", "#232220": "Bey --kart (koyu)",
     "#FCFBF8": "Bey --kart (açık)", "#1E1D1A": "Bey --murekkep (açık)", "#5B564F": "Bey --soluk (açık)",
     "#F9F9F7": "iP 1-ayarlar · 2-sohbet-acik zemin (baskın piksel %69; denetçi 2 Eki)",
+    # C2 onarım 1 · Y1: pb2_katman.src.css (style#pb2-css) iP damla ölçümü (20260928-PB-V2-RECLA-APP-APP-CLAUDE-IPH-SONUC.md:43); piksel sayımı referans/*.png
+    "#0B0B0B": "iP birincil yazı (açık) · 10-select-model 1.035.004 px", "#363635": "iP ayırıcı (koyu) · 6-ayarlar-koyu 19.390 px",
+    "#5C5C5F": "iP anahtar kapalı (koyu) · 6-ayarlar-koyu 7.076 px", "#6E6D68": "iP ikincil (açık) [TÜRETİLDİ, AA]: ölçülen #7A7974 (2-sohbet-acik 4.396 px) 4,14 → 4,92",
     # F3 DÜZELTME (şef fc9292 2 Eki 05:3x, fark listesi): vurgu = Recla Beyni --vurgu; iyi/kötü/bekle/soluk RB. beyin/index.html @eeab1bc3 :16-18 açık · :23-25 koyu
     "#C85A3A": "Bey --vurgu (açık) · logo üçgeni (24 Eyl 02:15 'o da turuncu ucgen logo olacak'; marka/recla-ucgen-1024.svg)", "#E07A57": "Bey --vurgu (koyu)",
     "#A03F24": "Bey --vurgu-metin (açık)", "#F0A188": "Bey --vurgu-metin (koyu)", "#B3261E": "Bey --kotu (açık)", "#F28B82": "Bey --kotu (koyu)",
@@ -147,11 +150,29 @@ def renk_kapi(metin):
         if "#" + h6.upper() not in izin and "#" + h.upper() not in izin:
             dus.add("#" + h.upper())
     for m in _FN.finditer(metin):
-        h, a = _fn_rgb(m.group(1), m.group(2))
+        try:
+            h, a = _fn_rgb(m.group(1), m.group(2))
+        except ValueError:                         # C2 onarım 1 · N5: JS şablonu (rgba(255,0,51,${a})) çökertmez
+            p_ = [x for x in re.split(r"[\s,/]+", m.group(2).strip()) if x]
+            try:                                   # renk kanalları sayıysa renk bilinir, yalnız alfa değişkendir
+                h, a = (_hex(*(float(x) for x in p_[:3])) if m.group(1).lower().startswith("rgb") else None), .5
+            except (ValueError, TypeError):
+                h = None
+            if h is None:
+                dus.add("çözülemeyen:" + m.group(0).replace(" ", "")[:40]); continue
         if h is None or (h == "#000000" and a < 1):
             continue
         if h not in izin:
             dus.add(m.group(0).replace(" ", ""))
+    for m in re.finditer(r"\b(hwb|oklch|oklab|lch|lab|color)\(\s*[^)]*\)", metin, re.I):   # izin listesi hex'le yazılır; bu biçimler düşer
+        if not re.match(r"color\(\s*\)", m.group(0), re.I):
+            dus.add(m.group(0).replace(" ", "")[:40])
+    for m in re.finditer(r"(?:\bfill|\bstroke|\bcolor|bgcolor|stop-color)\s*=\s*[\"']([A-Za-z]+)[\"']", metin):   # svg/html özniteliği fill="red"
+        if m.group(1).lower() in ADLI_RENK:
+            dus.add(m.group(1).lower())
+    for m in re.finditer(r"setProperty\(\s*[\"'][\w-]*(?:color|fill|stroke|background)[\w-]*[\"']\s*,\s*[\"']([A-Za-z]+)[\"']", metin):
+        if m.group(1).lower() in ADLI_RENK:
+            dus.add(m.group(1).lower())
     for m in re.finditer(r"(?<![\w-])" + _RENK_OZ + r"\s*:\s*([^;{}\"'\n]*)", metin, re.I):
         for w in re.findall(r"(?<![\w#-])[A-Za-z]+(?![\w-]|\()", m.group(1)):
             if w.lower() in ADLI_RENK:
@@ -160,6 +181,79 @@ def renk_kapi(metin):
         if m.group(1).lower() in ADLI_RENK:
             dus.add(m.group(1).lower())
     return sorted(dus)
+
+
+# C2 onarım 1 · Y1 (denetçi 2 Eki: kapı yalnız pb2-site bloğunu tarıyordu; pb2_katman.src.css ve palet-site.css'e konan #FF0033 kaçtı):
+# TAM TARAMA = yayımlanan her sayfanın bütün CSS'i (her <style> · style="" · bağlı yerel .css) + JS'i (satır içi <script> · bağlı yerel .js) +
+# svg/html renk öznitelikleri + C'nin kaynak dosyaları. Her renk sahibine yazılır; izin listesi dışı her renk düşer, çözülemeyen (tümüyle değişken) ayrı.
+SAHIP_STYLE = {"pb2-site": "C", "pb2-css": "C", "rc-legal": "C", "pb2-site-js": "C", "bb-css": "B"}
+SAHIP_DOSYA = {"prototip/palet-site.css": "A", "prototip/cerceve.css": "A", "prototip/serit.js": "A",
+               "prototip/beyin-katman.js": "B", "beyin/beyin.js": "B"}
+SAHIP_SAYFA = (("app/", "A"), ("palet/", "A"), ("pb/", "A·kural2"), ("karsilastirma/", "D"))   # sayfanın kendi stil/betiği
+
+
+def _sayfa_sahibi(r):
+    return next((sh for on, sh in SAHIP_SAYFA if r.startswith(on)), "sayfa")
+
+
+C_KAYNAK = ("tools/kur/pb2_site.src.css", "tools/kur/pb2_site.src.js", "tools/kur/pb2_katman.src.css")
+_ETIKET = re.compile(r"<(style|script)\b([^>]*)>(.*?)</\1>", re.S | re.I)
+_OZ = re.compile(r"""\s(?:style)\s*=\s*("([^"]*)"|'([^']*)')""", re.I)
+_SVG_OZ = re.compile(r"""\s(?:fill|stroke|stop-color|color|bgcolor)\s*=\s*["']([^"']+)["']""", re.I)
+_BAG = re.compile(r"""<(?:link[^>]+href|script[^>]+src)\s*=\s*["'](/[^"'?#]+\.(?:css|js))""", re.I)
+
+
+def tam_tara(kok=None, ek=None):
+    """{sahip: {renk: set(kaynak)}}, {sahip: {çözülemeyen: set(kaynak)}}. ek = {göreli yol: eklenecek metin} (kırmızı örnek, diske yazmaz)."""
+    kok = pathlib.Path(kok or K); ek = ek or {}; onbellek = {}
+    dus, coz = {}, {}
+
+    def oku(r):
+        f = kok / r
+        return (f.read_text(encoding="utf-8", errors="replace") if f.is_file() else "") + ek.get(r, "")
+
+    def yaz(sahip, metin, kaynak):
+        anahtar = hash(metin)
+        if anahtar not in onbellek:
+            onbellek[anahtar] = renk_kapi(metin)
+        for r_ in onbellek[anahtar]:
+            (coz if r_.startswith("çözülemeyen:") else dus).setdefault(sahip, {}).setdefault(r_, set()).add(kaynak)
+    for r in C_KAYNAK:
+        yaz("C", oku(r), r)
+    bagli = set()
+    for p in sorted(kok.rglob("*.html")):
+        r = p.relative_to(kok).as_posix()
+        if r.startswith(("tools/", "node_modules/", ".git/", "docs/", "outputs/", "test/")):
+            continue
+        h = oku(r)
+        govde = _ETIKET.sub(" ", h)
+        for m in _ETIKET.finditer(h):
+            a = m.group(2); i = re.search(r'id\s*=\s*["\']([^"\']+)', a); i = i.group(1) if i else ""
+            if "src=" in a.lower() and not m.group(3).strip():
+                continue
+            yaz(SAHIP_STYLE.get(i, _sayfa_sahibi(r)), m.group(3), r + " " + m.group(1).lower() + ("#" + i if i else ""))
+        oz = " ".join((m.group(2) or m.group(3) or "") for m in _OZ.finditer(govde))
+        if oz:
+            yaz(_sayfa_sahibi(r), "x{" + oz + "}", r + " style=")
+        sv = " ".join('fill="%s"' % m.group(1) for m in _SVG_OZ.finditer(govde))
+        if sv:
+            yaz(_sayfa_sahibi(r), sv, r + " svg/öznitelik")
+        bagli.update(m.group(1).lstrip("/") for m in _BAG.finditer(h))
+    for r in sorted(bagli | set(k_ for k_ in ek if not k_.startswith("tools/"))):
+        if (kok / r).is_file() or r in ek:
+            yaz(SAHIP_DOSYA.get(r, "sayfa"), oku(r), r)
+    return dus, coz
+
+
+def tam_rapor(dus, coz, ayrinti=False):
+    for sh in sorted(set(dus) | set(coz)):
+        d = dus.get(sh, {})
+        print("  %-5s kaynaksız %d renk%s" % (sh, len(d), (": " + " · ".join("%s (%d)" % (k_, len(v)) for k_, v in sorted(d.items(), key=lambda x: -len(x[1]))[:12])) if d else ""))
+        if coz.get(sh):
+            print("        çözülemeyen (tümüyle değişken) %d: %s" % (len(coz[sh]), " · ".join(sorted(coz[sh]))[:160]))
+        if ayrinti:
+            for k_, v in sorted(d.items()):
+                print("        %s ← %s" % (k_, ", ".join(sorted(v)[:4]) + (" …+%d" % (len(v) - 4) if len(v) > 4 else "")))
 
 
 def c_kapi(c):
@@ -184,9 +278,15 @@ if __name__ == '__main__':
     eksik = c_kapi(css())
     if eksik:
         sys.exit('KAPI: ortak katmanda kural yok: %s. BASILMADI' % ', '.join(eksik))
-    kaynaksiz = renk_kapi(css() + js())
+    kaynaksiz = renk_kapi(css() + js() + (K / 'tools/kur/pb2_katman.src.css').read_text(encoding='utf-8'))   # C2 onarım 1 · Y1: C'nin ortak CSS'i de
     if kaynaksiz:
         sys.exit('KAPI (F3): kaynağı olmayan renk: %s. BASILMADI' % ', '.join(kaynaksiz))
+    if '--renk-tam' in sys.argv:
+        # yayımlanan bütün sayfa (A · B · C · sayfa); çıkış 1 = izin listesi dışı renk var. Yazmaz.
+        d_, c_ = tam_tara()
+        print('TAM TARAMA (izin listesi %d renk): kaynaksız %d renk · çözülemeyen %d' % (len(RENK_KAYNAK), sum(len(v) for v in d_.values()), sum(len(v) for v in c_.values())))
+        tam_rapor(d_, c_, '-v' in sys.argv)
+        sys.exit(1 if d_ else 0)
     if '--sina' in sys.argv:
         c0 = css()
         kirmizi = [c_kapi(re.sub(rx, '', c0, count=1)) == [k] for k, (rx,) in C_KURAL.items()]
@@ -203,6 +303,14 @@ if __name__ == '__main__':
                 print('  KAÇTI: %s → %s' % (k, renk_kapi(c0 + k)))
         YESIL = ['x{color:#C85A3A}', 'x{color:rgb(224,122,87)}', 'x{color:rgba(0,0,0,.18)}', 'x{color:rgba(249,249,247,.86)}', 'x{color:transparent;fill:currentColor}', 'x{color:#34c759}', 'x{color:rgb(52 199 89 / .5)}']
         ry = [renk_kapi(c0 + k) == [] for k in YESIL]
+        # C2 onarım 1 · Y1 kırmızı: denetçinin iki eki (diske yazılmaz) tam taramada yakalanmalı; N5: şablonlu rgba çökmez
+        y1 = [('tools/kur/pb2_katman.src.css', 'x{color:#FF0033}', 'C'), ('prototip/palet-site.css', 'body{color:#FF0033}', 'A')]
+        ry1 = []
+        for yol, ekm, sh in y1:
+            d1, _ = tam_tara(ek={yol: ekm})
+            ry1.append('#FF0033' in d1.get(sh, {}) and yol in d1[sh]['#FF0033'])   # ekin kaynağı listede (palet-site'ta A'nın p4'ü zaten #FF0033)
+        rk.extend(ry1 + [renk_kapi('x{color:rgba(255,0,51,${a})}') == ['rgba(255,0,51,${a})'], renk_kapi('<circle fill="red"/>') == ['red'], renk_kapi('x{color:oklch(60% .2 20)}') != []])
+        KIRMIZI += [('Y1 pb2_katman ek', ''), ('Y1 palet-site ek', ''), ('N5 şablonlu rgba', ''), ('N5 svg fill=red', ''), ('N5 oklch', '')]
         assert all(rk) and all(ry) and not renk_kapi(c0 + js()), 'F3 renk kapısı'
         print('F3 renk kapısı (izin listesi): yeşil (kaynaksız 0, %d renk kaynaklı) · yeşil örnek %d/%d · kırmızı %d/%d yakalandı'
               % (len(set(re.findall(r'#[0-9A-Fa-f]{6}\b', c0))), sum(ry), len(YESIL), sum(rk), len(KIRMIZI)))
