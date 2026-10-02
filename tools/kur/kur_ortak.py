@@ -200,7 +200,19 @@ def _ilk_gorunus(rel):
     return _ILK_GORUNUS[rel]
 def sayfa_tarihi(rel, metin):
     """rel: depo köküne göre sayfa yolu ('kvkk.html', 'robots/site/log/index.html'); metin: BASILACAK içerik. Dönüş date."""
-    return _ilk_gorunus(rel).get(tarih_maskele(metin)) or BUGUN or datetime.date.today()
+    ilk = _ilk_gorunus(rel)
+    g = ilk.get(tarih_maskele(metin))
+    if g is None and metin:
+        # F5 kelime katmanı (kur_kelime) EN SON metin adımıdır: depoda çevrilmiş metin durur, üretici çevrilmemiş metni sorar.
+        #   Çevrilmiş hâli de aranır; yoksa içerik değişmediği hâlde sayfa "bugün değişti" sayılır (birleştirme 2 Eki, tarih-sina).
+        try:
+            import kur_kelime as _kk
+            if not getattr(_kk, "_toplandi", False):
+                _kk.sorgu_topla(); _kk._toplandi = True
+            g = ilk.get(tarih_maskele(_kk.donustur(metin, rel)[0]))
+        except Exception:
+            g = None
+    return g or BUGUN or datetime.date.today()
     commitler = list(zip(log[0::2], log[1::2]))
     kontrol = _git("cat-file", "--batch-check", girdi=("\n".join("%s:%s" % (h, rel) for h, _ in commitler) + "\n").encode())
     satir = kontrol.split(b"\n")[:len(commitler)]

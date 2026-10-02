@@ -977,6 +977,19 @@ def sahneli_bas(gercek=None, sessiz=False):
                 adimlar()
         finally:
             HEDEF = gercek
+        # F5 kelime katmanı (tools/kur/kur_kelime.py) EN SON metin adımıdır: sahnede yeniden basılıp değişen sayfa da aynı katmandan
+        #   geçer; yoksa çerçeve basımı yasal sayfalardaki çevrilmiş kelimeyi üreticinin eski kelimesine geri yazar (birleştirme 2 Eki:
+        #   tarih sınamasının yeşil adımı temiz depoda 6 sayfa yazıyordu).
+        try:
+            import kur_kelime as _kk
+        except ImportError:
+            _kk = None
+        if _kk is not None:
+            if not getattr(_kk, "_toplandi", False):
+                _kk.sorgu_topla(); _kk._toplandi = True
+            for rel in kume:
+                if rel.endswith(".html") and rel not in _kk.HARIC and (sahne/rel).read_bytes() != (gercek/rel).read_bytes():
+                    (sahne/rel).write_text(_kk.donustur((sahne/rel).read_text(encoding="utf-8"), rel)[0], encoding="utf-8")
         yeni = sorted(set(_sahne_dosyalari(sahne)) - set(kume))
         if yeni:
             raise SystemExit("kur_cerceve: sahnede beklenmeyen yeni dosya: %s. BASILMADI (yazılan dosya 0)" % yeni)

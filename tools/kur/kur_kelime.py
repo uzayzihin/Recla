@@ -219,6 +219,9 @@ def sorgu_k51():
             m = x.get("metin", "") if isinstance(x, dict) else x
             if isinstance(m, str) and re.search(r"(?i)m[üu]şter", m) and re.search(r"(?i)(?<![a-zçğıöşü])ajan(?!s|da)", m) and m not in SORGU:
                 SORGU.add(m); n += 1
+                # alıntı sayfada kaynak adı bağlantı içinde basılır (<a>Tasaahil</a>: …): adı çıkarılmış gövde de korunur
+                if isinstance(x, dict) and x.get("kaynak") and m.startswith(x["kaynak"] + ": "):
+                    SORGU.add(m[len(x["kaynak"]) + 2:])
     return n
 
 

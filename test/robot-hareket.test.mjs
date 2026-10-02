@@ -533,7 +533,7 @@ test('8 · H2 working-robots: "0 sürüyor" yok · son hareket kutusu gizli baş
   assert.match(bolum('recla'), /bütün hareketi gösterir: Recla'nın kendi işi/);
   // K59b (29 Eyl 02:44 "Müşteri sayfasından çıksın"): "şef" iç unvanı müşteri portalında "lider robot" (tek prototip ONARIM 2)
   assert.match(bolum('recla'), /lider robotun konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve iş ortakları için yapılan iş/);
-  assert.match(bolum('recla'), /yazılı ad izni kayıtlı değilse yazmaz; o satırda "müşteri için" yazar/);
+  assert.match(bolum('recla'), /yazılı ad izni kayıtlı değilse yazmaz; o satırda "iş ortağı için" yazar/);
   assert.match(bolum('supervise'), /bu işe ait hareketi ve Recla'nın kendi işini gösterir/);
   assert.match(bolum('supervise'), /Başka bir müşteriye ait hareket burada yok\./);
   for (const s of ['recla', 'supervise']) {
