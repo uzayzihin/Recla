@@ -35,7 +35,9 @@ const KURALLAR = {
     if (!/\.yuvarlak\{[^}]*width:44px;height:44px;border-radius:50%/.test(css(s))) h.push('44px yuvarlak düğme yok');
     if ((s.match(/class="yuvarlak|class:'yuvarlak|className: 'yuvarlak|class="menu-dugme yuvarlak|'menu-dugme yuvarlak'/g) || []).length < 1) h.push('çubukta yuvarlak düğme kullanılmıyor');
     return h; },
-  'kart köşesi 22px': s => { const h = []; for (const sec of ['.kart', '.liste']) { const r = kural(s, new RegExp('\\' + sec + '\\{[^}]*\\}')); if (r && !/border-radius:22px/.test(r)) h.push(sec + ' ' + (r.match(/border-radius:[^;}]+/) || ['?'])[0]); } return h; },
+  // kart görünümlü kural (zemini --kart olan) 22px köşe taşır; yalnız ızgara olan .liste (moduller) kart sayılmaz
+  'kart köşesi 22px': s => { const h = []; for (const sec of ['.kart', '.liste', '.satir']) { const r = kural(s, new RegExp('\\' + sec + '\\{[^}]*\\}'));
+    if (r && /background:var\(--kart\)/.test(r) && !/border-radius:22px/.test(r)) h.push(sec + ' ' + (r.match(/border-radius:[^;}]+/) || ['köşe yok'])[0]); } return h; },
   'koyu çekmece #111111 · açık #F3F3F0': s => { const h = []; if (!/--cekmece:#F3F3F0/.test(css(s))) h.push('açık --cekmece yok'); if (!/--cekmece:#111111/.test(css(s))) h.push('koyu --cekmece yok'); if (!/\.yan\{[^}]*background:var\(--cekmece\)/.test(css(s))) h.push('.yan zemini --cekmece değil'); return h; },
   'dokunma ≥44 (min-height < 44 yok)': s => [...css(s).matchAll(/(?:min-height|height):(\d+)px/g)].filter(m => +m[1] >= 24 && +m[1] < 44).map(m => m[0]),
   'gövde 17px': s => /body\{[^}]*(font-size:17px|font:17px)/.test(css(s)) ? [] : ['gövde 17px değil'],
