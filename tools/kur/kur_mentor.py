@@ -125,7 +125,8 @@ def kimlik_js(ids):
             for i in sorted(tut):
                 if i not in d:
                     try:
-                        d[i] = kimlik_ekle.ad_bul(i)
+                        import kur_kampus as _kk           # B63: karttan gelen adın kampüs eki çıkar (çip "<kimlik> · <başlık>")
+                        d[i] = _kk.kampus_sil(kimlik_ekle.ad_bul(i))
                         eklenen[i] = d[i]
                     except SystemExit as e:
                         dusen.append((i, str(e)))
