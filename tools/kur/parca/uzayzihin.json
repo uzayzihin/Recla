@@ -16,6 +16,14 @@
       "app_menu": false,
       "sitemap": false,
       "menu_grubu": "Zincir"
+    },
+    {
+      "yol": "/zincir/uzayzihin/marka/",
+      "baslik": "uzayzihin · marka rengi (ikinci seçenek)",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false,
+      "menu_grubu": "Zincir"
     }
   ],
   "rewrite": [],
@@ -24,5 +32,12 @@
     "/zincir/pcssoft",
     "/zincir/cryptohighway"
   ],
-  "not": "Klasör + index.html: vercel cleanUrls ile /zincir/uzayzihin ve /zincir/uzayzihin/hikaye rewrite istemez. Sayfa noindex,nofollow; sitemap'e girmez (E-ADIMI madde 6 · K1481). Mevcut /uzayzihin (Recla görünürlük sayfası) değişmedi; ad çakışması yok (madde 9). Şeritteki /zincir · /zincir/pcssoft · /zincir/cryptohighway bağları e-zincir-onizleme · e-pcssoft · e-cryptohighway dallarından gelir; bu dalda yerelde 404 (birleştirmeden sonra ölçülmeli). Renk PPB (S16 · A24); uzayzihin marka rengi (#B01B38 + #202452, ZINCIR-RENK-KARARI) ikinci seçenek: sayfada seçici yok, yalnız `python3 tools/kur/kur_zincir_uzayzihin.py --marka <klasör>` ile ayrı basılır. Üst menü: Recla menüsünde 'Zincir' grubu altında (E9 kabul d). Gizlilik: yayına giden iki sayfada kişisel hikâye (yıllar) ████ kutusu; tam hâli yalnız `--hikaye-tam <klasör>` ile yerelde. Kapı: test/zincir-uzayzihin-gizlilik.test.mjs (kırmızı 13/13)."
+  "not": "Klasör + index.html: vercel cleanUrls ile /zincir/uzayzihin · /zincir/uzayzihin/hikaye · /zincir/uzayzihin/marka/ rewrite istemez. Üç sayfa noindex,nofollow; sitemap'e girmez (E-ADIMI madde 6 · K1481). Mevcut /uzayzihin (Recla görünürlük sayfası) değişmedi; ad çakışması yok (madde 9). Şeritteki /zincir · /zincir/pcssoft · /zincir/cryptohighway bağları e-zincir-onizleme · e-pcssoft · e-cryptohighway dallarından gelir; bu dalda yerelde 404 (birleştirmeden sonra ölçülmeli). Renk: varsayılan PPB (A24 · S16); uzayzihin marka rengi (#B01B38 + #202452, ZINCIR-RENK-KARARI · AI Automation · K1832) ikinci seçenek /zincir/uzayzihin/marka/ (seçici yok, ayrı yol). /karsilastirma bloğunu birleştirici 'karsilastirma' alanından basar (şef Onarım 1: karsilastirma/index.html ve tek_kars.src.html'e bu dal yazmaz). Hikâye görünür (şef Onarım 1, kural 7). Gizlilik kapısı: test/zincir-uzayzihin-gizlilik.test.mjs (3 sayfa temiz, kırmızı 12/12). Üst menü: Recla menüsünde 'Zincir' grubu altında (E9 kabul d).",
+  "karsilastirma": {
+    "baslik": "uzayzihin rengi · PPB ↔ marka",
+    "sol": "/zincir/uzayzihin",
+    "sag": "/zincir/uzayzihin/marka/",
+    "soz": "A24 birebir",
+    "ders": "K1832"
+  }
 }

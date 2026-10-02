@@ -4,7 +4,8 @@
 Kaynak (salt-okur, sha256 ile sabit): Robotlar/site/cikti/20261002-zincir-bulunabilirlik/uzayzihin/yayin-onizleme/
   = C3 v2 uzayzihin prototipi (denetçi kapanış: aligned) + Ö6 bulunabilirlik paketi (JSON-LD · og · description).
 Yapılan dönüşümler (her biri sayılı, sayı tutmazsa betik durur):
-  1. Renk: PPB varsayılan (S16 · A24 · PARALEL-E-DALGASI ⛔ BAĞLAM); uzayzihin marka rengi (ZINCIR-RENK-KARARI §3-§4) yalnız --marka ile ayrı klasöre.
+  1. Renk: PPB varsayılan (S16 · A24 · PARALEL-E-DALGASI ⛔ BAĞLAM); uzayzihin marka rengi (ZINCIR-RENK-KARARI §3-§4 · K1832) ikinci seçenek
+     /zincir/uzayzihin/marka/ (şef Onarım 1: /karsilastirma bloğunu birleştirici parça json'dan basar).
      Yazı: Claude iPhone yazı ailesi ve 17 px ölçek (S3).
   2. Şerit: "örnek" şeridi (E-ADIMI madde 5 · K1199) + Recla'ya dönüş bağları (E kabul ölçütü b).
   3. noindex (madde 6 · K1481): bekleyen sayfa dizine ve site haritasına girmez.
@@ -44,7 +45,7 @@ def degistir(t, eski, yeni, say):
 # 1 · renk jetonları (kaynak :root bloğunun yerine)
 # VARSAYILAN = PPB (Recla Beyni × Claude iPhone): kullanıcı S16 (29 Eyl 04:17) + A24 (2 Eki 03:2x "hayir renkler recla beyni ve claude iphone gibi olacak")
 #   jetonlar prototip/palet-site.css:2-4 html:root[data-pp="ppb"] bloğundan birebir (zemin · kart · mürekkep · soluk · çizgi · vurgu · vurgu-metin · cta · çekmece).
-# İKİNCİ SEÇENEK (ders + şef renk kararı, kural 7: kullanıcı sözünü ezmez, sayfada seçici YOK): --marka ile ayrı dosyaya basılır, sayfaya girmez.
+# İKİNCİ SEÇENEK (ders + şef renk kararı, kural 7: kullanıcı sözünü ezmez, sayfada seçici YOK): /zincir/uzayzihin/marka/ ayrı sayfada (seçici değil, ayrı yol; noindex)ılır, sayfaya girmez.
 #   ZINCIR-RENK-KARARI-SONUC §3-§4 · K1832 01M0YYWE ASR:434 "so it has its own branding" · OULS5Fpu ASR:306.
 ESKI_KOK = re.compile(r':root\{--kagit:#F7F7F5;.*?\n@media \(prefers-color-scheme:dark\)\{:root\{[^}]*\}\}', re.S)
 YAZI = '--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",Arial,sans-serif;--serif:ui-serif,"New York",Georgia,"Times New Roman",serif'
@@ -85,6 +86,8 @@ SERIT = ('<div class="zs" role="note" aria-label="Örnek sayfa"><div class="kap"
          '</div></div>')
 
 BAS_EK = '<meta name="robots" content="noindex,nofollow">'
+SERIT_MARKA = ('<p><b>İKİNCİ SEÇENEK</b> · Aynı sayfa, uzayzihin\'in kendi renkleriyle (Instagram ve YouTube profil resmi). '
+               'Varsayılan sayfa: <a href="/zincir/uzayzihin">/zincir/uzayzihin</a></p>')
 
 
 def ortak(t, marka=False):
@@ -103,7 +106,7 @@ def ortak(t, marka=False):
         sys.exit('simge bulunamadı')
     t = degistir(t, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
                  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' + BAS_EK, 1)
-    t = degistir(t, '<body>', '<body>' + SERIT, 1)
+    t = degistir(t, '<body>', '<body>' + (SERIT.replace('</p><nav', '</p>' + SERIT_MARKA + '<nav', 1) if marka else SERIT), 1)
     # bağlar: ad çakışmasız alt yol
     t = t.replace('href="index.html#', f'href="{YOL}#')
     t = t.replace('href="index.html"', f'href="{YOL}"')
@@ -148,9 +151,9 @@ def hikaye(marka=False):
 
 
 # ── GİZLİLİK (PARALEL-E-DALGASI "GİZLİLİK", şef 18:1x): tek prototip adresi herkese açık. Yayına giden dosyada
-#   iç dosya yolu · "(Mac'te)" · iç defter/fiş başlığı · commit kısaltması · kişisel biyografi · kullanıcı saat damgası = 0.
+#   iç dosya yolu · "(Mac'te)" · iç defter/fiş başlığı · commit kısaltması · kullanıcı saat damgası = 0. ("kişisel biyografi" = iç sayfaya sızan sahip bilgisi;
+#   uzayzihin hikâyesi sitenin kendi içeriği, şef Onarım 1 kural 7 ile görünür.)
 #   Kaynak İzi yalnız okunur adla ("Strategic Marketing · K1481"). Üretici süzer (suz) ve denetler (denetle); --sina kırmızı örnekler.
-BIYO_IM = ('Özyeğin', 'restoran', 'Tokyo', 'tokyo', 'Chrysalis', 'Mahmutbey', 'Endüstri', 'endüstri', 'Web Reader', 'şirketi 2021', 'Teknopark a')  # Web Reader: kullanıcı sözü, birebir
 YASAK_RX = [
     (r'Bilinc/|Robotlar/|/Users/|plan-anlik|eylem-defteri|fisler/|kadro-hafiza', 'iç dosya yolu'),
     (r"\(Mac'te\)|Mac'te açılır|yalnız bu Mac", '(Mac\'te)'),
@@ -159,36 +162,26 @@ YASAK_RX = [
     (r'[Kk]ullanıcı,? \d{1,2}[:.]\d|\b\d{1,2}:\d{2}(?::\d{2})?\b', 'saat damgası'),
     (r'(?<!Strategic Marketing · )(?<!AI Automation · )\(?\bK\d{1,4}\b\)?', 'okunur adsız Kaynak İzi / iç kod'),
     (r'<!--', 'HTML yorumu'),
-    (r'|'.join(re.escape(x) for x in BIYO_IM), 'kişisel biyografi'),
+    (r'/\*', 'CSS/JS yorumu'),
 ]
 
 
 def suz(t, sayfa):
-    """Yayına gidecek sayfadan iç izleri ve kişisel biyografiyi çıkarır (hepsi sayılı)."""
+    """Yayına gidecek sayfadan iç izleri çıkarır (HTML/CSS yorumu · iç tuş kodu · ölçüm saati); SSS kutusu."""
     t = re.sub(r'<!--.*?-->', '', t, flags=re.S)
     t = re.sub(r'\s*\(K\d\)', '', t)                                   # iç tuş kodları (K1 · K2 · K4)
     t = t.replace('(2 Eki 03:59 okuması)', '(2 Ekim 2026 okuması)')     # ölçüm saati yerine gün
-    kutu = ('<span class="bos">████ yıllar ve hikâye: kişisel bilgi, Yusuf İslam Aydın yayına açık '
-            'dediğinde burada durur</span>')
-    if sayfa == 'ana':
-        t, n = re.subn(r'<section id="yol">.*?</section>',
-                       '<section id="yol"><span class="etiket">Yol</span><h2>Yıllar</h2>' + kutu + '</section>', t, flags=re.S)
-    else:
-        t, n = re.subn(r'<section><span class="etiket">Kurulum</span>.*?</section><section><span class="etiket">Çatışma</span>'
-                       r'.*?</section><section><span class="etiket">Çözüm</span>.*?</section>',
-                       '<section><span class="etiket">Yıllar</span>' + kutu + '</section>', t, flags=re.S)
-        t, m = re.subn(r'content="Yusuf İslam Aydın&#x27;ın kendi sözleriyle yılları:[^"]*"',
-                       'content="Yusuf İslam Aydın · The Reader · uzayzihin: kendi sözleriyle hikâye."', t)
-        if m != 3:
-            sys.exit(f'hikâye açıklaması {m}/3')
-    if n != 1:
-        sys.exit(f'{sayfa}: biyografi bölümü bulunamadı')
+    # şef Onarım 1 (kural 7): hikâye sitenin kendi içeriği, kullanıcı istedi → GÖRÜNÜR (biyografi maskesi yok).
+    t = re.sub(r'/\*.*?\*/', '', t, flags=re.S)                     # CSS yorumları (iç dosya adı/kod taşıyordu)
+    if sayfa == 'ana':                                                  # SSS: SM D9/A8 (varsayılan, ilk karar) + AA K1476 (10 soru) birlikte
+        t = degistir(t, '<span class="bos">████ itirazlar: kitleden gerçek kişilerle konuşmadan yazılmaz</span>',
+                     '<span class="bos">████ 10 soru: kitlenin gerçek itirazlarından, onlarla konuşunca yazılır</span>', 1)
     return t
 
 
 def denetle(t):
-    """Yasak iz listesi: [(neden, örnek)]; boş = temiz. <style> içi (renk/CSS) taranmaz."""
-    g = re.sub(r'<style>.*?</style>', '', t, flags=re.S)
+    """Yasak iz listesi: [(neden, örnek)]; boş = temiz. <style> dahil bütün dosya taranır."""
+    g = t
     return [(neden, m.group(0)) for rx, neden in YASAK_RX for m in [re.search(rx, g)] if m]
 
 
@@ -199,7 +192,7 @@ def sina():
         print('KIRMIZI temiz sayfa durdu:', denetle(temiz)); return 1
     ornek = ['Bilinc/orkestra/plan-anlik/x.md', '/Users/thereader/x', "yerel önizleme (Mac'te)", 'LOCAL · iş',
              'DENETİM · tek', 'uç 7e51674d', 'kullanıcı 06:5x', 'Kaynak İzi K1481', '<!-- yapıcı -->',
-             'Özyeğin Üniversitesi', 'restoran kuruyor', 'eylem-defteri/20261002.jsonl:203', 'SONUC dosyası']
+             '/* plan-anlik notu */', 'eylem-defteri/20261002.jsonl:203', 'SONUC dosyası']
     kalan = [o for o in ornek if not denetle(temiz.replace('</main>', '<p>' + o + '</p></main>'))]
     yesil = 'Strategic Marketing · K1481'
     yanlis = denetle(temiz.replace('</main>', '<p>' + yesil + '</p></main>'))
@@ -218,19 +211,12 @@ if __name__ == '__main__':
         sys.exit(sina())
     if '--denetle' in sys.argv:  # depodaki basılı sayfalar
         hata = 0
-        for y in ('index.html', os.path.join('hikaye', 'index.html')):
+        for y in ('index.html', os.path.join('hikaye', 'index.html'), os.path.join('marka', 'index.html')):
             d = denetle(open(os.path.join(HEDEF, y), encoding='utf8').read())
             print(f'{YOL}/{y}: {"temiz" if not d else d}'); hata += len(d)
         sys.exit(1 if hata else 0)
-    if '--marka' in sys.argv or '--hikaye-tam' in sys.argv:  # yalnız verilen klasöre, depoya değil (yayına gitmez)
-        bay = '--marka' if '--marka' in sys.argv else '--hikaye-tam'
-        cik = sys.argv[sys.argv.index(bay) + 1]
-        m = bay == '--marka'
-        yaz(os.path.join(cik, 'index.html'), suz(ana(m), 'ana') if m else ana())
-        yaz(os.path.join(cik, 'hikaye', 'index.html'), suz(hikaye(m), 'hikaye') if m else hikaye())
-        print(f'{bay} yazıldı: {cik}'); sys.exit(0)
-    a, h = suz(ana(), 'ana'), suz(hikaye(), 'hikaye')
-    for ad, t in (('ana', a), ('hikaye', h)):
+    a, h, mk = suz(ana(), 'ana'), suz(hikaye(), 'hikaye'), suz(ana(True), 'ana')
+    for ad, t in (('ana', a), ('hikaye', h), ('marka', mk)):
         for yasak in ('müşteri', '—', '#000000', '#000;', 'rgba(0,0,0', 'basılsın mı', 'olsun mu', 'onayı bekliyor', 'FF0033'):
             if yasak in t:
                 sys.exit(f'{ad}: yasak dizgi {yasak!r}')
@@ -238,7 +224,8 @@ if __name__ == '__main__':
             sys.exit(f'{ad}: gizlilik {denetle(t)}')
     yaz(os.path.join(HEDEF, 'index.html'), a)
     yaz(os.path.join(HEDEF, 'hikaye', 'index.html'), h)
+    yaz(os.path.join(HEDEF, 'marka', 'index.html'), mk)
     shutil.copyfile(os.path.join(KAYNAK, 'og.png'), os.path.join(HEDEF, 'og.png'))
     if hashlib.sha256(open(os.path.join(HEDEF, 'og.png'), 'rb').read()).hexdigest() != SHA['og.png']:
         sys.exit('og.png kopyası farklı')
-    print(f'yazıldı: {YOL} ({len(a)} bayt) · {YOL}/hikaye ({len(h)} bayt) · og.png')
+    print(f'yazıldı: {YOL} ({len(a)} bayt) · {YOL}/hikaye ({len(h)} bayt) · {YOL}/marka/ ({len(mk)} bayt) · og.png')

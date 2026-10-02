@@ -14,10 +14,10 @@ const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARAC = path.join(KOK, 'tools', 'kur', 'kur_zincir_uzayzihin.py');
 const kos = (...a) => spawnSync('python3', [ARAC, ...a], { cwd: KOK, encoding: 'utf8' });
 
-test('basılı /zincir/uzayzihin + /hikaye: gizlilik izi 0', () => {
+test('basılı /zincir/uzayzihin + /hikaye + /marka: gizlilik izi 0', () => {
   const r = kos('--denetle');
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal((r.stdout.match(/: temiz$/gm) || []).length, 2, r.stdout);
+  assert.equal((r.stdout.match(/: temiz$/gm) || []).length, 3, r.stdout);
 });
 
 test('kırmızı örnek: her yasak iz durur, okunur adlı Kaynak İzi yanlış alarm vermez', () => {
