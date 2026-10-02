@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="tr" data-zemin="duz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Zincir · üç site, bugün ve yeni hâli · Recla</title>
+<meta name="description" content="PCS Yazılım zincirinin üç sitesi: pcssoft.org, CryptoHighway ve uzayzihin.com. Solda bugünkü canlı hâl, sağda hazırlanan yeni hâl, altında ne değiştiği.">
+<meta name="theme-color" content="#F9F9F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<style>
+/* Renk = PPB: Recla Beyni × Claude iPhone jetonları (zemin · kart · çizgi · mürekkep · soluk · çip; vurgu Recla Beyni yeşili). Saf siyah yok. */
+:root{--zemin:#F9F9F7;--kart:#FFFFFF;--cip:#F0EFEC;--cip2:#EDEDEC;--murekkep:#0B0B0B;--soluk:#6E6D68;--cizgi:#E6E6E6;--vurgu:#1F7A3A;--isik:#34C759;--sahne:#1B1A17;--sahne-yazi:#F6F4EF;--golge-rgb:11,11,11;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--zemin:#151515;--kart:#20201F;--cip:#262626;--cip2:#323232;--murekkep:#F0EFEC;--soluk:#97958D;--cizgi:#363635;--vurgu:#6FC48A;--golge-rgb:11,11,11;color-scheme:dark}}
+:root[data-theme="dark"]{--zemin:#151515;--kart:#20201F;--cip:#262626;--cip2:#323232;--murekkep:#F0EFEC;--soluk:#97958D;--cizgi:#363635;--vurgu:#6FC48A;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font:16px/1.55 var(--sans)}
+a{color:var(--vurgu)}
+.ust-bar{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;padding:10px 16px;min-height:56px}
+.marka{display:inline-flex;align-items:center;gap:8px;color:var(--murekkep);text-decoration:none;font-weight:700;font-size:17px;min-height:44px}
+.marka svg{width:22px;height:18px}
+.ust-bar .bos-yer{flex:1}
+.gir{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--cizgi);border-radius:10px;background:var(--kart);color:var(--murekkep);text-decoration:none;font-weight:600;font-size:15px}
+.ornek{background:var(--sahne);color:var(--sahne-yazi);font-size:14px}
+.ornek p{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.ornek b{background:var(--isik);color:var(--murekkep-koyu,#0B0B0B);border-radius:4px;padding:2px 7px;font-size:12px;letter-spacing:.04em}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 64px}
+.iz-yolu{font-size:14px;color:var(--soluk);margin:0 0 6px}
+.iz-yolu a{color:var(--soluk)}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:24px;line-height:1.25;margin:0}
+h3{font-size:16px;margin:22px 0 8px}
+p{margin:0 0 10px}
+.soluk{color:var(--soluk);font-size:14px}
+.kartlar{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 28px}
+.kartlar a{display:block;padding:14px 16px;border:1px solid var(--cizgi);border-radius:12px;background:var(--kart);color:var(--murekkep);text-decoration:none;min-height:44px}
+.kartlar a span{display:block;font-size:13px;color:var(--soluk);margin-top:2px}
+section{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:20px;margin:0 0 28px;box-shadow:0 1px 2px rgba(var(--golge-rgb),.04)}
+.bas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}
+.rol{font-size:14px;color:var(--soluk)}
+.durum{display:inline-block;font-size:13px;padding:3px 9px;border-radius:7px;background:var(--cip);color:var(--murekkep);margin:4px 0 6px}
+.ac{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--murekkep);color:var(--zemin);text-decoration:none;font-weight:600;margin:6px 8px 4px 0}
+.ac2{background:var(--kart);color:var(--murekkep);border:1px solid var(--cizgi)}
+ol.degisim{padding-left:22px;margin:0}
+ol.degisim li{margin:0 0 6px}
+.cift{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{margin:0;min-width:0}
+figcaption{font-size:13px;color:var(--soluk);margin:0 0 6px}
+figcaption b{color:var(--murekkep)}
+.cerceve{border:1px solid var(--cizgi);border-radius:10px;overflow:auto;max-height:640px;background:var(--zemin)}
+.cerceve img{display:block;width:100%;height:auto}
+.dar .cerceve img{max-width:375px;margin:0 auto}
+details{margin-top:14px;border-top:1px solid var(--cizgi);padding-top:6px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+ul.acik{list-style:none;padding:0;margin:0}
+ul.acik li{background:var(--cip);border-radius:10px;padding:12px 14px;margin:0 0 8px}
+.tur{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--kart);color:var(--murekkep);border:1px solid var(--cizgi);margin:0 8px 4px 0}
+.iz{display:block;font-size:13px;color:var(--soluk);margin-top:4px}
+.iz i{font-style:normal;font-weight:600;color:var(--murekkep)}
+.kutu{font-family:ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:-.05em}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px}
+footer nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--cizgi);border-radius:10px;background:var(--kart);color:var(--murekkep);text-decoration:none}
+@media (max-width:720px){.cift,.kartlar{grid-template-columns:1fr}h1{font-size:25px}h2{font-size:21px}section{padding:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="ust-bar">
+  <a class="marka" href="/" aria-label="Recla ana sayfa"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>Recla</a>
+  <span class="bos-yer"></span>
+  <a class="gir" href="/app">Recla'ya gir</a>
+</header>
+<div class="ornek" role="note"><p><b>ÖRNEK</b><span>Bu sayfa ve üç sitenin yeni hâli henüz yayında değil. Burada «bunu sizin için kurarız» diye gösteriliyor.</span></p></div>
+
+<main>
+<p class="iz-yolu"><a href="/">Recla</a> › Zincir</p>
+<h1>Zincir: üç site, bugün ve yeni hâli</h1>
+<p>PCS Yazılım'ın üç sitesi aynı zincirin halkaları: şirket sitesi pcssoft.org, oyun CryptoHighway ve kurucunun kendi sitesi uzayzihin.com. Her site kendi adresinde, kendi markasıyla duruyor.</p>
+<p>Her bölümde solda sitenin bugünkü canlı hâli, sağda hazırlanan yeni hâli var. Altında ne değiştiği ve hâlâ açık kalanlar yazıyor.</p>
+<p class="soluk">Canlı ekranlar 2 Ekim'de çekildi (yalnız açıp bakıldı; giriş, form, tıklama yok). Yeni hâl ekranları aynı gün çekildi; kişisel bilgiler ve iç notlar ekran görüntüsünde gizli. Yeni sayfaların son hâli «Yeni hâlini aç» düğmesinde.</p>
+
+<nav class="kartlar" aria-label="Zincirin üç sitesi">
+  <a href="#pcssoft"><b>pcssoft.org</b><span>Şirket sitesi · PCS Yazılım</span></a>
+  <a href="#cryptohighway"><b>CryptoHighway</b><span>Oyun · App Store</span></a>
+  <a href="#uzayzihin"><b>uzayzihin.com</b><span>Kurucunun sitesi</span></a>
+</nav>
+
+<!-- PCSSOFT -->
+<section id="pcssoft">
+<div class="bas"><h2>pcssoft.org</h2><span class="rol">Şirket sitesi</span></div>
+<span class="durum">Bağımsız kontrol: 14'te 13 · kalan ölçüt «sayfada tek eylem olsun» diyor; alt bilgideki iki zincir bağlantısı bilerek bırakıldı · hız ve erişilebilirlik 100</span>
+<div><a class="ac" href="/zincir/pcssoft">Yeni hâlini aç</a></div>
+<h3>Ne değişti</h3>
+<ol class="degisim">
+<li>Başlık değişti. Canlıda «Yarıda Kalan Yazılımlara Değil, Hakem Onaylı Teknopark Şirketine Güvenin.» yazıyor, yeni sayfada «Yarıda kalan yazılıma değil, her hafta çalışan sisteme bakın.» İlk yarı korundu.</li>
+<li>Tek yol var: «Proje analizi alın». Aynı söz üç yerde duruyor: ilk ekranda, kanıtlardan sonra ve sonda. Canlıda ekranda 3 kez geçen WhatsApp yolu (1 düğme) yeni sayfada hiç yok.</li>
+<li>Kanıtı olmayan dört söz çıktı: «sıfır hata», «doğrudan ciroya dönüşür», «0,5 saniye», «7/24 destek». «Sabit bütçe» sözü de teyit gelene kadar çıktı. Yeni sayfada beşi de geçmiyor.</li>
+<li>Kurucu, Teknopark kabulü ve MERSİS kaydı kanıt olarak sayfanın üst kısmına çıktı.</li>
+<li>Hizmet alan kişi için bırakılan eski kelime canlıda ekranda 6 kez geçiyor (kapalı açılır bölümlerle 8). Yeni sayfada hiç geçmiyor.</li>
+<li>Zincir bağı: alt bilgide kurucunun sitesi uzayzihin.com ve şirketin ürünü recla.app tıklanır bağlantı olarak duruyor. Arama motorları ve yapay zekâ için şirketin, kurucunun ve ürünlerin kimlik bilgisi ayrı bir dosyada hazır.</li>
+<li>Renk: ekrandaki çekimde vurgu siyah-beyaz. Sonraki renk kararıyla her site kendi markasının rengini taşır; pcssoft'ta bu, canlı sitede ve paylaşım görselinde geçen kendi turuncusu.</li>
+<li>Bulunma paketi hazır: yapay zekâ araçları için site tanıtım dosyası, sayfa listesi, yapısal veri ve 4 soruluk sık sorulanlar. Google'ın arama puanı prototipte 63'ten 100'e çıktı.</li>
+</ol>
+<h3>Telefon (375 piksel genişlik)</h3>
+<div class="cift dar">
+<figure><figcaption><b>Bugün canlıda</b> · pcssoft.org/tr · 375×10652</figcaption><div class="cerceve"><img src="/zincir/gorsel/canli-pcssoft-375.jpg" width="375" height="10652" alt="pcssoft.org bugünkü telefon görünümü" loading="lazy"></div></figure>
+<figure><figcaption><b>Yeni hâli</b> · 375×3435</figcaption><div class="cerceve"><img src="/zincir/gorsel/prototip-pcssoft-375.jpg" width="375" height="3435" alt="pcssoft yeni telefon görünümü" loading="lazy"></div></figure>
+</div>
+<details><summary>Bilgisayar ekranı (1280 piksel genişlik)</summary>
+<div class="cift">
+<figure><figcaption><b>Bugün canlıda</b> · 1280×7153</figcaption><div class="cerceve"><img src="/zincir/gorsel/canli-pcssoft-1280.jpg" width="1280" height="7153" alt="pcssoft.org bugünkü bilgisayar görünümü" loading="lazy"></div></figure>
+<figure><figcaption><b>Yeni hâli</b> · 1280×2898</figcaption><div class="cerceve"><img src="/zincir/gorsel/prototip-pcssoft-1280.png" width="1280" height="2898" alt="pcssoft yeni bilgisayar görünümü" loading="lazy"></div></figure>
+</div></details>
+<h3>Açık kalanlar</h3>
+<ul class="acik">
+<li><span class="tur">Yayın</span>Yeni sayfa pcssoft.org'a henüz konmadı. Yayın, sitenin sahibinin açık sözüyle olur.<span class="iz">Kaynak İzi yok; bu kural Recla'nın kendi kuralı.</span></li>
+<li><span class="tur">Bekleyen bilgi</span>Sitenin kodunun durduğu klasör ve dal: <span class="kutu">████</span> (adı tahmin edilmedi).<span class="iz">Kaynak İzi yok.</span></li>
+<li><span class="tur">Bekleyen bilgi</span>PCS'ye en çok ödeyen ve işten en çok fayda gören alıcıların sektörü: <span class="kutu">████</span><span class="iz"><i>Kaynak İzi · Strategic Marketing · Live Beginner Call #6:</i> «pick the wealthiest, most desirable current customers that your client has»</span></li>
+<li><span class="tur">Bekleyen bilgi</span>Sayfadaki iletişim adresi hello@recla.app. Bu adres canlı pcssoft.org/tr'de de yazıyor. PCS için ayrı adres: <span class="kutu">████</span><span class="iz">Kaynak İzi yok.</span></li>
+<li><span class="tur">Bekleyen bilgi</span>«Sabit bütçe, sonradan gizli fatura yok» sözü, PCS'nin her projede bunu tuttuğu teyit edilene kadar sayfada yok. Teyit gelirse söz geri döner.<span class="iz"><i>Kaynak İzi · Strategic Marketing · Live Beginner Lesson #15:</i> «You can reduce the risk by giving them guarantees.»</span></li>
+<li><span class="tur">Not</span>«Sıfır hata», «ciroya dönüşür», «0,5 saniye» ve «7/24 destek» yeni sayfada yok; canlı sitede hâlâ duruyor. Canlıdan kalkması yayınla olur.<span class="iz"><i>Kaynak İzi · Strategic Marketing · Live Beginner Call #8:</i> «make unfounded claims lie to people»</span></li>
+<li><span class="tur">Bekleyen bilgi</span>Sayfadaki beş projeden adı yazılabilecek, gerçekten teslim edilmiş iş: <span class="kutu">████</span><span class="iz"><i>Kaynak İzi · Strategic Marketing · Live Beginner Call #13:</i> «how he helped specifically with certain projects»</span></li>
+<li><span class="tur">Not</span>PCS'den daha önce iş almış kişilerle kısa görüşme henüz yapılmadı. Görüşme dışarıya giden bir ileti; sahibinin onayıyla olur.<span class="iz"><i>Kaynak İzi · Strategic Marketing · The CIA Method:</i> «anybody who's already purchased from the business»</span></li>
+</ul>
+</section>
+
+<!-- CRYPTOHIGHWAY -->
+<section id="cryptohighway">
+<div class="bas"><h2>CryptoHighway</h2><span class="rol">Oyun · PCS Yazılım yapımı</span></div>
+<span class="durum">Bağımsız kontrol: 14'te 13 · kalan ölçüt «tek form olsun» diyor; form Strategic Marketing Kaynak İzi'ne göre kalktı · hız 100</span>
+<div><a class="ac" href="/zincir/cryptohighway">Yeni hâlini aç</a></div>
+<h3>Ne değişti</h3>
+<ol class="degisim">
+<li>Canlıda ilk ekranda İngilizce «It is going to hurt more.» yazıyor ve koltuk için e-posta formu var. Yeni sayfada form yok, tek düğme var: «App Store'dan indir». Düğme üç yerde duruyor.</li>
+<li>Düğmenin altında «İndirme ücretsiz, yatırma yok, çekme yok, 18+» yazıyor.</li>
+<li>App Store'daki 10 satın alma kaleminin hepsi yazıldı. En ucuzu Basic ₺29,99, en pahalısı Ultimate ₺1.799,99.</li>
+<li>App Store'daki 18+ sınırı ve «simüle kumar» etiketi açıkça yazıldı. Canlı ana sayfada «18+» hiç geçmiyor.</li>
+<li>Koltuk sayacı «3 / 10.000» okuma saatiyle birlikte yazıldı. Sayacın tam olarak neyi saydığı ölçülmedi, sayfada da iddia edilmedi.</li>
+<li>Zincir bağı: alt bilgide yapımcı PCS Yazılım (pcssoft.org) ve aynı şirketin ürünü Recla (recla.app) tıklanır bağlantı olarak duruyor. Kimlik bilgisinde oyun PCS Yazılım'ın yapımı olarak tanımlandı.</li>
+<li>Renk: sonraki renk kararıyla vurgu, oyunun logosundaki halkanın yeşil-turkuazı.</li>
+<li>Bulunma paketi hazır: site tanıtım dosyası, sayfa listesi, yapısal veri ve 6 soruluk sık sorulanlar. Google'ın arama puanı prototipte 63'ten 100'e çıktı.</li>
+</ol>
+<h3>Telefon (375 piksel genişlik)</h3>
+<div class="cift dar">
+<figure><figcaption><b>Bugün canlıda</b> · cryptohighway.app/?lang=tr · 375×2310</figcaption><div class="cerceve"><img src="/zincir/gorsel/canli-cryptohighway-375.jpg" width="375" height="2310" alt="CryptoHighway bugünkü telefon görünümü" loading="lazy"></div></figure>
+<figure><figcaption><b>Yeni hâli</b> · 375×3200</figcaption><div class="cerceve"><img src="/zincir/gorsel/prototip-cryptohighway-375.jpg" width="375" height="3200" alt="CryptoHighway yeni telefon görünümü" loading="lazy"></div></figure>
+</div>
+<details><summary>Bilgisayar ekranı (1280 piksel genişlik)</summary>
+<div class="cift">
+<figure><figcaption><b>Bugün canlıda</b> · 1280×2256</figcaption><div class="cerceve"><img src="/zincir/gorsel/canli-cryptohighway-1280.jpg" width="1280" height="2256" alt="CryptoHighway bugünkü bilgisayar görünümü" loading="lazy"></div></figure>
+<figure><figcaption><b>Yeni hâli</b> · 1280×2713</figcaption><div class="cerceve"><img src="/zincir/gorsel/prototip-cryptohighway-1280.png" width="1280" height="2713" alt="CryptoHighway yeni bilgisayar görünümü" loading="lazy"></div></figure>
+</div></details>
+<h3>Açık kalanlar</h3>
+<ul class="acik">
+<li><span class="tur">Yayın</span>Yeni sayfa cryptohighway.app'e henüz konmadı. Yayın, sitenin sahibinin açık sözüyle olur.<span class="iz">Kaynak İzi yok; bu kural Recla'nın kendi kuralı.</span></li>
+<li><span class="tur">Bekleyen bilgi</span>Site kodunun durduğu klasör ve dal: <span class="kutu">████</span> (adı tahmin edilmedi).<span class="iz">Kaynak İzi yok.</span></li>
+<li><span class="tur">İki yol</span>Kurucu koltuğu: bugün canlıda e-posta bırakan da kurucu sayılıyor, yeni sayfada tek yol uygulamayı indirmek. İki sayfa da yukarıda yan yana.<span class="iz">Kaynak İzi yok; bu fark iki sayfanın karşılaştırmasından çıktı.</span></li>
+<li><span class="tur">Bekleyen</span>Yapay zekâ araçlarının oyunu doğru tanıması için site düzeltmesi hazır. Bugün bu araçlar için hazırlanan tanıtım dosyası kilitli, dışarıdan okunamıyor; düzeltme kilidi açıyor ve her sayfaya şirket bilgisini ekliyor. Bilinen eksik: şirket bilgisinde logo yok ve logo resminin adresi bugün açılmıyor. Eksik kapanmadan yayına giderse yapay zekâ araçları şirketi logosuz görür.<span class="iz"><i>Kaynak İzi · Strategic Marketing · K129:</i> «maybe even do some AI search stuff»</span></li>
+<li><span class="tur">İki yol</span>Oyun içi satın almalar (Gold, abonelik). Varsayılan: sayfada öne çıkmaz, çünkü zincirde para yalnız recla.app ve pcssoft.org'dan girer. İkinci yol: satın almalar öne çıkar.<span class="iz"><i>Kaynak İzi (ikinci yol) · Strategic Marketing · Full Meta Ads Project Walkthrough:</i> «We want them to purchase many, many times all the way up our value ladder»</span></li>
+<li><span class="tur">Not</span>İlk kurucularla «oyunu nasıl buldun» görüşmesi henüz yapılmadı. Görüşme dışarıya giden bir ileti; sahibinin onayıyla olur.<span class="iz"><i>Kaynak İzi · Strategic Marketing · The CIA Method:</i> «ask them to tell me the story of how they found out about this»</span></li>
+<li><span class="tur">Bekleyen bilgi</span>Gold paketlerinin fiyatı ve aboneliklerin aylık olup olmadığı: <span class="kutu">████</span> (App Store'da bu iki bilgi yazmıyor).<span class="iz"><i>Kaynak İzi · Strategic Marketing · K761:</i> «they'll compare it to zero.»</span></li>
+<li><span class="tur">Bekleyen bilgi</span>«İlk 10.000 kurucu» sınırının gerçek sebebi: <span class="kutu">████</span><span class="iz"><i>Kaynak İzi · Strategic Marketing · Live Beginner Lesson #15:</i> «So you gotta make this real. It's gotta make logical sense.»</span></li>
+</ul>
+</section>
+
+<!-- UZAYZIHIN -->
+<section id="uzayzihin">
+<div class="bas"><h2>uzayzihin.com</h2><span class="rol">Kurucunun sitesi</span></div>
+<span class="durum">Bağımsız kontrol: 14'te 12 · kalan iki ölçüt Kaynak İzi kararıyla çelişiyor · hız 100</span>
+<div><a class="ac" href="/zincir/uzayzihin">Yeni hâlini aç</a><a class="ac ac2" href="/zincir/uzayzihin/hikaye">«Hikâyem» sayfası</a></div>
+<h3>Ne değişti</h3>
+<ol class="degisim">
+<li>Canlıda yalnız GoDaddy'nin hazır sayfası var. Üstte GoDaddy reklam şeridi, ortada «Yakında Başlatılacak» yazısı ve bir çerez kutusu duruyor. Yeni hâlde iki sayfa var: ana sayfa ve «Hikâyem».</li>
+<li>Ana sayfanın sırası şöyle: tanıtım, şimdi, bülten, CryptoHighway, yıllar, misyon, kanallar ve alt bilgi.</li>
+<li>Ziyaretçinin yolu bültenden YouTube ve Instagram'a, oradan CryptoHighway'e gidiyor. Recla menüde ikinci sırada, PCS Yazılım ise yalnız alt bilgide duruyor.</li>
+<li>Hikâye yalnız kurucunun kendi 14 sözünden kuruldu, yıllarıyla ve onun yazdığı gibi. Uydurulmuş söz yok.</li>
+<li>Bekleyen bilgiler sayfada «████» kutusu olarak duruyor.</li>
+<li>Zincir bağı baştan vardı: CryptoHighway ve Recla bağlantıları sayfada, PCS Yazılım alt bilgide. Kimlik bilgisinde kurucu, PCS Yazılım'ın kurucusu olarak tanımlandı.</li>
+<li>Renk: sonraki renk kararıyla vurgu, kurucunun Instagram ve YouTube profil resmindeki kırmızı; ikinci renk aynı resmin laciverti.</li>
+<li>Bulunma paketi hazır: site tanıtım dosyası, sayfa listesi ve yapısal veri (iki sayfa). Sık sorulanlar bölümü boş olduğu için yapısal veriye soru girmedi; soru uydurulmadı. Google'ın arama puanı prototipte 63'ten 100'e çıktı.</li>
+</ol>
+<h3>Telefon (375 piksel genişlik)</h3>
+<div class="cift dar">
+<figure><figcaption><b>Bugün canlıda</b> · uzayzihin.com · 375×900</figcaption><div class="cerceve"><img src="/zincir/gorsel/canli-uzayzihin-375.jpg" width="375" height="900" alt="uzayzihin.com bugünkü telefon görünümü" loading="lazy"></div></figure>
+<figure><figcaption><b>Yeni hâli</b> · ana sayfa · 375×4132</figcaption><div class="cerceve"><img src="/zincir/gorsel/prototip-uzayzihin-375.png" width="375" height="4132" alt="uzayzihin yeni ana sayfa telefon görünümü" loading="lazy"></div></figure>
+</div>
+<details><summary>Bilgisayar ekranı (1280 piksel genişlik)</summary>
+<div class="cift">
+<figure><figcaption><b>Bugün canlıda</b> · 1280×1034</figcaption><div class="cerceve"><img src="/zincir/gorsel/canli-uzayzihin-1280.jpg" width="1280" height="1034" alt="uzayzihin.com bugünkü bilgisayar görünümü" loading="lazy"></div></figure>
+<figure><figcaption><b>Yeni hâli</b> · ana sayfa · 1280×3425</figcaption><div class="cerceve"><img src="/zincir/gorsel/prototip-uzayzihin-1280.png" width="1280" height="3425" alt="uzayzihin yeni ana sayfa bilgisayar görünümü" loading="lazy"></div></figure>
+</div></details>
+<p class="soluk">«Hikâyem» sayfası yeni, canlıda karşılığı yok. Kurucunun kendi hikâyesi olduğu için bu önizlemede ekran görüntüsü yok; sayfanın kendisi kendi adresinde.</p>
+<div><a class="ac ac2" href="/zincir/uzayzihin/hikaye">«Hikâyem» sayfasını aç</a></div>
+<h3>Açık kalanlar</h3>
+<ul class="acik">
+<li><span class="tur">Yayın</span>Bu iki sayfa uzayzihin.com'daki «Yakında Başlatılacak» sayfasının yerine henüz konmadı. Alan adı bugün GoDaddy'de; yeni sayfanın açılması için alan adı ayarının değişmesi gerekir. Bu, sahibinin kendi hesabıyla yapılır.<span class="iz">Kaynak İzi yok; bu kural Recla'nın kendi kuralı.</span></li>
+<li><span class="tur">Bekleyen bilgi</span>uzayzihin.com için kod klasörü: <span class="kutu">████</span>. Bugünkü site GoDaddy'nin hazır sayfa aracıyla yapılmış, kod klasörü hiç olmayabilir.<span class="iz">Kaynak İzi yok.</span></li>
+<li><span class="tur">Bekleyen bilgi</span>Hikâyenin eksik bilgileri «Hikâyem» sayfasında <span class="kutu">████</span> kutusuyla duruyor; hiçbiri uydurulmadı.<span class="iz"><i>Kaynak İzi · Strategic Marketing · Live Beginner Call #17:</i> «It should be based on real life details if possible.»</span></li>
+<li><span class="tur">Bekleyen bilgi</span>Kurucuyu başkalarından ayıran tek cümle: <span class="kutu">████</span><span class="iz"><i>Kaynak İzi · Strategic Marketing · Copy Domination #11:</i> «unique about you and present it.»</span></li>
+<li><span class="tur">Not</span>Instagram, X ve YouTube profilindeki bağlantı bugün uzayzihin.com değil. Değişiklik bir hesap ayarı; robot yapmaz.<span class="iz"><i>Kaynak İzi · Strategic Marketing · Copy Domination #11:</i> «I click the link in bio bam.»</span></li>
+<li><span class="tur">İki yol</span>Bülten karşılığı ücretsiz mini kurs. Varsayılan: yok, çünkü «ücretsiz yok» kuralı bunu da kapsıyor olabilir. İkinci yol: bültene katılana ücretsiz mini kurs.<span class="iz"><i>Kaynak İzi (ikinci yol) · Strategic Marketing · Copy Domination #11:</i> «for a free ebook or a free course or what have you.»</span></li>
+<li><span class="tur">Bekleyen bilgi</span>«I am The Reader of True Mind Education.» cümlesinin ilk ekrandaki yeri: <span class="kutu">████</span><span class="iz"><i>Kaynak İzi · Strategic Marketing · Copy Domination #11:</i> «for here is all about selling the identity, right?»</span></li>
+<li><span class="tur">Bekleyen bilgi</span>«3 yıldır her gün video atıyorum» sözünün hangi kanaldan sayıldığı: <span class="kutu">████</span><span class="iz">Kaynak İzi yok.</span></li>
+</ul>
+</section>
+</main>
+
+<footer>
+<nav aria-label="Gezinme">
+  <a href="/">Ana sayfa</a>
+  <a href="/app">Recla'ya gir</a>
+  <a href="/zincir/pcssoft">pcssoft.org · yeni hâli</a>
+  <a href="/zincir/cryptohighway">CryptoHighway · yeni hâli</a>
+  <a href="/zincir/uzayzihin">uzayzihin.com · yeni hâli</a>
+</nav>
+</footer>
+</body>
+</html>
