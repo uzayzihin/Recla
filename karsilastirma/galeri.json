@@ -1,0 +1,248 @@
+{
+ "olcum": "02.10 03:00",
+ "kaynak": "git ls-remote --heads origin 'prototip/*'",
+ "dallar": [
+  {
+   "dal": "prototip/app-tip",
+   "sha": "bb599f22",
+   "tarih": "2026-09-28 05:30",
+   "konu": "prototip(/app): adım numarası başlıkla aynı hizada",
+   "ne": "/app 1. tur: sayfa belge gibi kayar, rahat boşluk, vurgu yalnız küçük noktalarda.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-app-tip-uzayzihin.vercel.app/app",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/app-tip-r2",
+   "sha": "35ab5fd7",
+   "tarih": "2026-09-28 06:27",
+   "konu": "prototip(/app) R2: renkler main, anatomi + hâller + düzeltmeler, emoji yerine Recla işaretleri",
+   "ne": "/app 2. tur: renkler canlıdaki gibi, ekran düzeni ve robot hâlleri düzeltildi, emoji yerine Recla işaretleri.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-app-tip-r2-uzayzihin.vercel.app/app",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/beyin-her-yer",
+   "sha": "04949722",
+   "tarih": "2026-09-28 21:05",
+   "konu": "Recla Beyni her yerde + PB: sürüm damgası e8367e2 · 28 Eyl 21:05",
+   "ne": "Recla Beyni bandı her sayfada (robotlar, onay kapısı, MONEY IN ışığı) + ilk PB.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-beyin-her-yer-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/birlesik",
+   "sha": "6d7c8d96",
+   "tarih": "2026-09-28 18:15",
+   "konu": "Birleşik prototip: sürüm damgası 0790823 · 28 Eyl 18:15",
+   "ne": "R4 + /app Prototip 4 v2 + palet anahtarı + Recla Beyni tek adreste, üstte sürüm şeridi.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-birlesik-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/isim-gocu",
+   "sha": "b0482380",
+   "tarih": "2026-09-28 18:52",
+   "konu": "İsim göçü prototipi: sürüm damgası 92315c9 · 28 Eyl 18:48",
+   "ne": "Sitede eski ad adı her yerde \"Recla\" oldu (sayfalarda 449 → 0).",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-isim-gocu-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/palet",
+   "sha": "461745d6",
+   "tarih": "2026-09-28 15:21",
+   "konu": "Palet prototipi: karşılaştırma görselleri mutlak yol (/palet → trailingSlash:false)",
+   "ne": "5 renk paleti × açık/koyu; ana sayfa ve /app için karşılaştırma sayfası.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-palet-uzayzihin.vercel.app/palet",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/pb-v2",
+   "sha": "53fdce49",
+   "tarih": "2026-09-28 23:33",
+   "konu": "PB v2: sürüm damgası e12ac10 · 28 Eyl 23:33",
+   "ne": "Tüm site ve /pb uygulama ekranı Claude iPhone zemini ve yazısıyla; düz/kareli zemin, yazı boyu, uzun satır anahtarı.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-pb-v2-uzayzihin.vercel.app/pb",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/pb-v2-site",
+   "sha": "d736ab36",
+   "tarih": "2026-09-29 02:06",
+   "konu": "PB v2 site: sürüm damgası e68c81f · 29 Eyl 02:06",
+   "ne": "recla.app ana sayfası ve menüsü Claude iPhone diliyle: kutulu robot kalktı, robotlar zeminde.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-pb-v2-site-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/recla-beyni",
+   "sha": "38ab8ac1",
+   "tarih": "2026-09-28 17:42",
+   "konu": "prototip: /robots günlükten sonra yeniden basıldı (organizasyon son satır saati eşliği)",
+   "ne": "/beyin sayfası: robotlar nöron kümesi, gerçek hareket akışı ışık; ana sayfanın en üstünde.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-recla-beyni-uzayzihin.vercel.app/beyin",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/robots-her-hareket",
+   "sha": "f17da772",
+   "tarih": "2026-09-28 19:34",
+   "konu": "Her hareket prototipi: /robots/hareket günlük sayfa + arama/süzgeç (eylem defteri · oturum · denetçi hükmü · prototip dalı · git · akış) · gizlilik kapısı (YALN",
+   "ne": "/robots/hareket: günün her hareketi tek listede, arama ve süzgeçle; gizlilik kapısı.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-robots-her-hareket-uzayzihin.vercel.app/robots/hareket",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/sosyal-bag",
+   "sha": "ef31696c",
+   "tarih": "2026-09-29 01:46",
+   "konu": "prototip: X @ReclaStrategic marka hesabı olarak alt bilgide + #marka sameAs",
+   "ne": "",
+   "ne_kaynak": "son commit konusu",
+   "adres": "https://recla-git-prototip-sosyal-bag-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/tek",
+   "sha": "872de128",
+   "tarih": "2026-10-02 02:16",
+   "konu": "tek prototip · bağımsız denetim bulgu 9: sohbette '/' ve '@' menüsü Esc ile kapanır, sohbetten çıkarmaz (genel Esc tüketilmiş olayı geçer; eşleşmesiz @ menüsü d",
+   "ne": "",
+   "ne_kaynak": "son commit konusu",
+   "adres": "https://recla-git-prototip-tek-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": "https://recla-tek-prototip.vercel.app/app"
+  },
+  {
+   "dal": "prototip/tek-son",
+   "sha": "d6599024",
+   "tarih": "2026-10-01 23:47",
+   "konu": "tek son · /beyin sekme başlığı 'Recla Beyni' (bandın 'Recla Beyni →' bağlantısı / ve /app'ten açar)",
+   "ne": "",
+   "ne_kaynak": "son commit konusu",
+   "adres": "https://recla-git-prototip-tek-son-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/tip-ana-sayfa",
+   "sha": "96841326",
+   "tarih": "2026-09-28 05:11",
+   "konu": "Tip prototipi: ana sayfa /yatirimci + /robots tipinde (YALNIZ PROTOTİP, PR yok)",
+   "ne": "Ana sayfa 1. tur: düğmeler siyah, kiremit dolgu 0, TR/EN menüye taşındı.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-tip-ana-sayfa-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/tip-ana-sayfa-r2",
+   "sha": "f8f38236",
+   "tarih": "2026-09-28 06:38",
+   "konu": "Tip prototipi R2: TR/EN varyant A sabitlendi (kullanıcı seçimi); basım değişmedi",
+   "ne": "Ana sayfa 2. tur: şimdiki sayfa + 1. turun alt kısmı + sade menü + geç çıkan robot sohbet düğmesi.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-tip-ana-sayfa-r2-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/tip-ana-sayfa-r3",
+   "sha": "7f0d76c2",
+   "tarih": "2026-09-28 06:48",
+   "konu": "Tip prototipi R3: yapışkan çubuk alt bilgi görünürken de gizli (375'te sayfa dibinde çıkıyordu)",
+   "ne": "Ana sayfa 3. tur: iki sütunlu giriş, açılır menü, yapışkan alt çubuk.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-tip-ana-sayfa-r3-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/tip-ana-sayfa-r3-ff0033",
+   "sha": "cf982148",
+   "tarih": "2026-09-28 06:55",
+   "konu": "Tip prototipi R3-b: yalnız ton önizlemesi, vurgu #FF0033 (kullanıcı seçecek; PR yok)",
+   "ne": "R3'ün yalnız vurgu rengi #FF0033 olan eşi.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-tip-ana-sayfa-r3-ff0033-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/tip-ana-sayfa-r4",
+   "sha": "88214583",
+   "tarih": "2026-09-28 16:50",
+   "konu": "Tip prototipi R4: /yatirimci ortak menü + alt bilgi (kullanıcı 28 Eyl: \"evet /yatirimci'ye menü ekle, prototip dalına it\"); metin main ile birebir",
+   "ne": "Ana sayfa 4. tur: her sayfada ortak menü + alt bilgi, \"şu an çalışan düzen\" bölümü.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-tip-ana-sayfa-r4-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/tip-ana-sayfa-r4-ff0033",
+   "sha": "76709283",
+   "tarih": "2026-09-28 16:50",
+   "konu": "Tip prototipi R4: /yatirimci ortak menü + alt bilgi (kullanıcı 28 Eyl: \"evet /yatirimci'ye menü ekle, prototip dalına it\"); metin main ile birebir",
+   "ne": "R4'ün yalnız vurgu rengi #FF0033 olan eşi (tonu göstermek için).",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-tip-ana-sayfa-r4-ff0033-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/vaka-oncesi-sonrasi",
+   "sha": "c8f3a539",
+   "tarih": "2026-09-28 22:48",
+   "konu": "prototip: satır kaynak izi yer tutucu yerine vaka dersinin çipi",
+   "ne": "Yeni sayfa /vaka/oncesi-sonrasi: ölçülmüş işlerin öncesi ve sonrası, kötüleşen satır da yazılı.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-vaka-oncesi-sonrasi-uzayzihin.vercel.app/vaka/oncesi-sonrasi",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/zincir-bag",
+   "sha": "5faf2677",
+   "tarih": "2026-09-28 22:05",
+   "konu": "prototip: zincir bağı recla.app → pcssoft.org (alt bilgi · /hakkimizda · JSON-LD)",
+   "ne": "cryptohighway.app alt bilgisi pcssoft.org ve recla.app'e bağlanır.",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-zincir-bag-uzayzihin.vercel.app/hakkimizda",
+   "http": 200,
+   "tek_link": null
+  },
+  {
+   "dal": "prototip/zincir-seo",
+   "sha": "5bd556d3",
+   "tarih": "2026-09-28 23:03",
+   "konu": "llms.txt: Şirket bölümüne şirket sitesi bağı (https://pcssoft.org/)",
+   "ne": "recla.app/llms.txt dosyasına şirket sitesi bağı (1 satır).",
+   "ne_kaynak": "eski galeri (29 Eyl)",
+   "adres": "https://recla-git-prototip-zincir-seo-uzayzihin.vercel.app/llms.txt",
+   "http": 200,
+   "tek_link": null
+  }
+ ]
+}
