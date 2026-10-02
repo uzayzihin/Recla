@@ -1,0 +1,58 @@
+{
+  "kod": "satin-al",
+  "sayfalar": [
+    {
+      "yol": "/satin-al",
+      "baslik": "Satın al",
+      "dosya": "satin-al/index.html",
+      "ust_menu": true,
+      "app_menu": false,
+      "sitemap": false
+    },
+    {
+      "yol": "/satin-al/sirada",
+      "baslik": "Ödeme alındı · sırada ne var",
+      "dosya": "satin-al/sirada/index.html",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false
+    }
+  ],
+  "rewrite": [
+    {
+      "source": "/satin-al",
+      "destination": "/satin-al/index.html"
+    },
+    {
+      "source": "/satin-al/sirada",
+      "destination": "/satin-al/sirada/index.html"
+    }
+  ],
+  "redirect_kaldir": [
+    {
+      "source": "/satin-al",
+      "destination": "/#teshis-formu",
+      "permanent": false,
+      "neden": "vercel.json:9 bugün /satin-al'ı teşhis formuna 307 ile yönlendiriyor; kalırsa sayfa hiç açılmaz (redirect rewrite'tan önce işler)"
+    }
+  ],
+  "test_guncelle": [
+    {
+      "dosya": "test/vaka-askida.test.mjs",
+      "satir": 184,
+      "bugun": "ozet('/satin-al') = '307 /#teshis-formu'",
+      "yeni": "200 /satin-al (yönlendirme kalkınca)",
+      "not": "vaka-askida.test.mjs:185 ozet('/satin-al') gerçek vercel.json'dan (depo().cfg); yönlendirme kalkınca bu satır kırılır, birleştirici beklentiyi '200 satin-al/index.html' yapar"
+    },
+    {
+      "dosya": "test/vercel-ret-bolge.test.mjs",
+      "satir": 150,
+      "not": "değişmez: satır 150 testin kendi 'eski' (origin/main 19b1a81) nesnesi, gerçek vercel.json'u okumuyor (ölçüldü)"
+    }
+  ],
+  "sitemap_notu": "İki sayfa da sitemap'e GİRMEZ (E-ADIMI madde 6, K1481); sayfalarda meta robots noindex. sitemap.xml:5 yorumu zaten /satin-al'ı dışarıda sayıyor.",
+  "rc_proto": "İki sayfanın <head> sonunda <!--rc-proto--> bloğu hakkimizda.html'den bayt bayt kopyalandı (tools/kur/kur_satin_al.py; --sina ile denetlenir). kur_birlesik.py / kur_pb_v2_site.py rglob ile iki sayfayı da bulur ve bloğu yeniden basar; Gezin haritasına kendiliğinden girer.",
+  "fiyat_yolu": "Varsayılan: kullanıcının fiyat sözü 'aylık 5.000 $' (hafıza fiyat-5000-referans). İkinci yol (fiyat sitede yazmaz, E-ADIMI madde 16 a) aynı sayfada [data-fiyat-yolu=a] hidden; yalnız iframe içinde ?fiyat=a ile açılır (rc-proto'daki pr kuralıyla aynı: doğrudan adreste anahtar yok, seçici yok). /karsilastirma'ya eklemek isterse birleştirici: <iframe src=\"/satin-al?fiyat=a\">.",
+  "odeme_saglayici_secilince": "K1463 (jUr8cr0P ASR:38): çift tıklama ikinci ödeme oturumu açmaz; başarı adresi = /satin-al/sirada, iptal adresi = /satin-al. Bugün havale (kullanıcı 'Şu an IBAN.', 23-VIZYON:3470), gerçek ödeme bağlantısı 0.",
+  "not": "Üst menü girdisi önerisi 'Satın al' (/satin-al), menünün altında, ikincil görünüm (E-ADIMI madde 3: birincil çağrı teşhis). /app menüsüne girmez. /satin-al/sirada yalnız /satin-al'dan ve ödeme sonrası açılır; menüye girmez, Gezin haritasında görünür. Sayfa içi bağlantılar: / · /#teshis-formu · /app · /iletisim · /satin-al/sirada · /satin-al (hepsi yerelde 200, gerçek sayfa)."
+}
