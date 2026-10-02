@@ -87,7 +87,9 @@ UNVAN = (
     ("Recla’s lead robot", "Recla"), ("Recla's lead robot", "Recla"), ("Recla · lead robot", "Recla"), ("Recla lead robot", "Recla"),
     ("GEO Robot · lead robot", "GEO Robot"), ("Lead robot GEO Robot", "GEO Robot"), ("a lead robot splits", "Recla splits"),
     ("The lead robot", "Recla"), ("the lead robot", "Recla"), ("a lead robot", "a Recla"), ("Lead robot", "Recla"), ("lead robot", "Recla"),
-    # "Recla Move" görünür adı kullanıcının sözü (S4 28 Eyl 06:47 "Recla Move robotuna girmek"; F12 kur_tek_app.py:771): şef kararı bekleniyor, dokunulmaz
+    # "Recla Move" ROBOT ADI kalır (şef [87765c] kararı: D9 ↔ S4, kural 7; S4 28 Eyl 06:47 "Recla Move robotuna girmek"; F12 kur_tek_app.py:771).
+    #   Aktivasyon sözü kullanımı 0: “Recla Move” yazılınca → Açılış sözü yazılınca (envanter.py:891 kaynağı da aynı).
+    ("“Recla Move” yazılınca", "Açılış sözü yazılınca"), ("When “Recla Move” is typed", "When the opening phrase is typed"),
 )
 UNVAN_KALAN = re.compile(r"(?i)lider robot|lead robot|Recla Move")
 

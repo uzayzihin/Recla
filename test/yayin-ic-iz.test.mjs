@@ -39,7 +39,8 @@ export function iz(dosyalar = yayin(), oku = (r) => readFileSync(path.join(KOK, 
     const n1 = say(/Bilinc\//g);
     // "Recla Move" yalnız YORUMDA (iç not; denetçi "şef R·M yorumları") 0: görünür ad kullanıcının sözü (S4, F12 kur_tek_app.py:771), ayrı sayılır
     const yorum = (t.match(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<![:"'\w\\])\/\/[^\n]*/g) || []).join('\n');
-    const n2 = (yorum.match(/Recla Move/g) || []).length;
+    // + aktivasyon sözü kullanımı (tırnaklı “Recla Move”) 0; robot adı ("Recla Move kancası", /app sistem robotu) sayılmaz
+    const n2 = (yorum.match(/Recla Move/g) || []).length + say(/“Recla Move”/g);
     const n3 = say(/aylık bakım/gi);
     const n4 = say(/lider robot|lead robot/gi);
     if (n1) s.push(`${r}: Bilinc/ ${n1}`);
@@ -56,9 +57,9 @@ test('yayın: iç yol · Recla Move · aylık bakım · lider robot 0 (ölçüm 
 
 test('kırmızı: her desen tek dosyada yakalanır, ölçüm verisi ve alıntı sayılmaz', () => {
   const sahte = {
-    'a.html': '<!-- kaynak: Bilinc/recla/x.md -->', 'b.js': '// şef Recla Move\nconst ad = "Recla Move";', 'c.html': '<p>Kurulum + aylık bakım 500 ₺</p>',
+    'a.html': '<!-- kaynak: Bilinc/recla/x.md -->', 'b.js': '// şef Recla Move\nconst ad = "Recla Move";', 'f.html': '<p>“Recla Move” yazılınca açılır</p>', 'c.html': '<p>Kurulum + aylık bakım 500 ₺</p>',
     'd.html': '<p>Lider robota ara bildirim</p>', 'e.html': '<span class="m-ham">lider robot nedir</span>',
     'robots/hareket/gun/20260928.json': '{"x":"Recla Move"}', 'karsilastirma/index.html': '{"terim":"Recla Move","canli":0}',
   };
-  assert.deepEqual(iz(Object.keys(sahte), (r) => sahte[r]), ['a.html: Bilinc/ 1', 'b.js: Recla Move 1', 'c.html: aylık bakım 1', 'd.html: lider robot 1']);
+  assert.deepEqual(iz(Object.keys(sahte), (r) => sahte[r]), ['a.html: Bilinc/ 1', 'b.js: Recla Move 1', 'f.html: Recla Move 1', 'c.html: aylık bakım 1', 'd.html: lider robot 1']);
 });
