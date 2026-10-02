@@ -995,7 +995,6 @@
   "Kapat": "Close",
   "Giriş": "Sign in",
   "GEO robotu": "The GEO robot",
-  "The Run Keyboard": "THE RUN KEYBOARD",
   "Hakkımızda": "About",
   "İletişim": "Contact",
   "Recla'ya yatırım": "Invest Recla",
@@ -1105,7 +1104,8 @@
   "Gizlilik": "Privacy",
   "KVKK": "KVKK",
   "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·": "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·",
-  "hello@recla.app": "hello@recla.app"
+  "hello@recla.app": "hello@recla.app",
+  "Robot hareketleri": "Robot activity"
  },
  "hakkimizda.html": {
   "Hakkımızda · Recla'yı kim kurdu, nasıl çalışır · Recla": "About · who built Recla and how it works · Recla",
@@ -1118,7 +1118,6 @@
   "Kapat": "Close",
   "Giriş": "Sign in",
   "GEO robotu": "The GEO robot",
-  "The Run Keyboard": "THE RUN KEYBOARD",
   "Hakkımızda": "About",
   "İletişim": "Contact",
   "Recla'ya yatırım": "Invest Recla",
@@ -1213,7 +1212,8 @@
   "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.": "The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.",
   "Recla planı kurar → hedef kitleyi bulur → kişiselleştirilmiş mesajlar yazar → kullanıcı onaylar → e-postayla gönderilir → cevaplar tek yerde toplanır. WhatsApp ve Instagram henüz bağlı değil.": "Recla sets up the plan → finds the target audience → writes personalized messages → the user approves → it is sent by email → replies are gathered in one place. WhatsApp and Instagram are not connected yet.",
   "Recla'nın kendine ait fiziksel sunucusu yok; sayfalar, veri ve otomasyonlar şu kiralık bulut hizmetlerinde çalışır:": "Recla has no physical server of its own; the pages, data and automations run on these rented cloud services:",
-  "Henüz bağlı değil.": "Not connected yet."
+  "Henüz bağlı değil.": "Not connected yet.",
+  "Robot hareketleri": "Robot activity"
  },
  "iletisim.html": {
   "İletişim · adres, e-posta, destek ve sosyal · Recla": "Contact · address, email, support and social · Recla",
@@ -1226,7 +1226,6 @@
   "Kapat": "Close",
   "Giriş": "Sign in",
   "GEO robotu": "The GEO robot",
-  "The Run Keyboard": "THE RUN KEYBOARD",
   "Hakkımızda": "About",
   "İletişim": "Contact",
   "Recla'ya yatırım": "Invest Recla",
@@ -1292,7 +1291,8 @@
   "Gizlilik": "Privacy",
   "KVKK": "KVKK",
   "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·": "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·",
-  "WhatsApp'tan Recla'yla konuşma henüz açık değil.": "Talking to Recla over WhatsApp is not open yet."
+  "WhatsApp'tan Recla'yla konuşma henüz açık değil.": "Talking to Recla over WhatsApp is not open yet.",
+  "Robot hareketleri": "Robot activity"
  },
  "kosullar.html": {
   "Kullanım koşulları · kabul edilebilir kullanım · Recla": "Terms of use · acceptable use · Recla",
@@ -1305,7 +1305,6 @@
   "Kapat": "Close",
   "Giriş": "Sign in",
   "GEO robotu": "The GEO robot",
-  "The Run Keyboard": "THE RUN KEYBOARD",
   "Hakkımızda": "About",
   "İletişim": "Contact",
   "Recla'ya yatırım": "Invest Recla",
@@ -1414,7 +1413,8 @@
   "Gizlilik": "Privacy",
   "KVKK": "KVKK",
   "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·": "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·",
-  "hello@recla.app": "hello@recla.app"
+  "hello@recla.app": "hello@recla.app",
+  "Robot hareketleri": "Robot activity"
  },
  "kvkk.html": {
   "KVKK aydınlatma metni · veri sorumlusu PCS Yazılım": "KVKK privacy notice · data controller PCS Yazılım",
@@ -1427,7 +1427,6 @@
   "Kapat": "Close",
   "Giriş": "Sign in",
   "GEO robotu": "The GEO robot",
-  "The Run Keyboard": "THE RUN KEYBOARD",
   "Hakkımızda": "About",
   "İletişim": "Contact",
   "Recla'ya yatırım": "Invest Recla",
@@ -1552,7 +1551,8 @@
   "Koşullar ve iade": "Terms and refunds",
   "Gizlilik": "Privacy",
   "KVKK": "KVKK",
-  "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·": "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·"
+  "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·": "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·",
+  "Robot hareketleri": "Robot activity"
  },
  "randevu.html": {
   "On beş dakikalık alıcı kaçağı teşhisi · saat seç · Recla": "Fifteen-minute buyer-leak diagnosis · pick a time · Recla",
