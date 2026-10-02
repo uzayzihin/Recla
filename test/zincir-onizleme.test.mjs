@@ -3,7 +3,8 @@
 //   node --test test/zincir-onizleme.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +18,7 @@ const GIZLI = [
   ['defter başlığı', /\b(LOCAL ·|WORKTREE ·|DENETİM ·|TEK A\b|ÜRETİM ·|ONARIM ·|fiş )/],
   ['commit', /(?<![#\w])[0-9a-f]{7,12}(?![\w])/],
   ['kullanıcı saati', /(kullanıcı|senin|sözün)[^<]{0,40}\b\d{1,2}[:.]\d{2}|\b\d{1,2}:\d{1,2}x\b/i],
+  ['iç karar tarihi', /\b\d{1,2} (Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\b[^<.]{0,40}(karar|kural)/i],
   ['iç unvan', /Recla Move|Orkestra Şefi|Savaş Lordu|Lider robot|First Systemized|(^|[^\p{L}])şef([^\p{L}]|$)/iu],  // Türkçe harfte \b YOK (CLAUDE.md §1)
 ];
 const metin = h => h.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
@@ -34,6 +36,7 @@ test('gizlilik kırmızı örnek: her kalıp kendi sızıntısını yakalar', ()
     'commit': 'uç 9aacc462 birleşti',
     'kullanıcı saati': 'senin 2 Ekim 01:55 sözün',
     'iç unvan': 'iki bağlantı şef kararıyla kaldı',
+    'iç karar tarihi': 'çünkü 29 Eylül «ücretsiz yok» kuralı bunu da kapsıyor',
   };
   for (const [ad, s] of Object.entries(ornek)) assert.ok(sizinti(s).includes(ad), `${ad} yakalanmadı: ${s}`);
 });
@@ -73,8 +76,66 @@ test('gezinme: ana sayfa · /app · üç zincir sitesi bağlı, görseller var, 
   const baglar = new Set([...SAYFA.matchAll(/href="([^"]+)"/g)].map(m => m[1]));
   for (const y of ['/', '/app', '/zincir/pcssoft', '/zincir/cryptohighway', '/zincir/uzayzihin']) assert.ok(baglar.has(y), y);
   const gorseller = [...SAYFA.matchAll(/src="(\/zincir\/gorsel\/[^"]+)"/g)].map(m => m[1]);
-  assert.equal(gorseller.length, 14);
+  assert.equal(gorseller.length, 12);
+  assert.ok(!/prototip-hikaye/.test(SAYFA), 'hikâye görseli önizlemeden çıktı (onarım 1)');
+  assert.ok(baglar.has('/zincir/uzayzihin/hikaye'));
   for (const g of gorseller) assert.ok(existsSync(join(K, g)), g);
   assert.ok(/<meta name="robots" content="noindex">/.test(SAYFA));
   assert.ok(!/\/zincir/.test(readFileSync(join(K, 'sitemap.xml'), 'utf8')));
+});
+
+// GÖRSEL GİZLİLİK (onarım 1 · denetçi: HTML temizdi, görseller değildi): yayına giden her görselin metni macOS Vision ile okunur
+//   (test/kanit/zincir-onizleme/ocr.py → ocr.json). Kayıt görselin sha256'sıyla bağlı: görsel değişip OCR yenilenmezse KALDI.
+//   Kurallar: iç kod «(K1)» · «DERS» etiketi · okuma saati · söz tarihi (kaynak/güncelleme/ölçüm satırı dışında) · kişisel biyografi · iç iz.
+const KANIT = join(K, 'test/kanit/zincir-onizleme');
+const AY = 'Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık|Eki|Eyl';
+const TARIH = new RegExp(`\\b\\d{1,2}\\s+(?:${AY})\\.?\\s+20\\d\\d\\b`);
+const TARIH_IZINLI = /Kaynak|Source|Son güncelleme|ölçüm|App Store|founders|\.app|\.org|\.com/;
+const GORSEL_KURAL = [
+  ['iç kod', /\(\s*K\d{1,4}\s*\)|\bDERS[İI]?\b/],
+  ['okuma saati', /\b\d{1,2}[:.]\d{2}\s*\)?\s*\/?\s*okuma/i],
+  ['biyografi', /Yusuf|İslam Aydın|Islam Ayd[ıi]n|Özyeğin|Ozyegin|restoran|Tokyo|endüstri mühendis/i],
+  ['iç iz', /Bilinc|Robotlar\/|\/Users|LOCAL ·|DENETİM ·|Mac'te|ustareader|eylem-defteri/],
+];
+function gorselIhlal(metin) {
+  const bulgu = [];
+  const sat = metin.split('\n');
+  for (const [ad, r] of GORSEL_KURAL) if (r.test(metin.replace(/\n/g, ' / '))) bulgu.push(ad);
+  sat.forEach((l, i) => { if (TARIH.test(l) && !TARIH_IZINLI.test(l) && !TARIH_IZINLI.test(sat[i - 1] || '')) bulgu.push('söz tarihi'); });
+  return [...new Set(bulgu)];
+}
+const sha = f => createHash('sha256').update(readFileSync(f)).digest('hex');
+
+test('görsel gizlilik: yayına giden 12 görselin OCR kaydı güncel ve ihlal 0', () => {
+  const ocr = JSON.parse(readFileSync(join(KANIT, 'ocr.json'), 'utf8'));
+  const gorseller = [...SAYFA.matchAll(/src="\/zincir\/gorsel\/([^"]+)"/g)].map(m => m[1]);
+  assert.equal(gorseller.length, 12);
+  for (const g of gorseller) {
+    assert.ok(ocr[g], `OCR kaydı yok: ${g}`);
+    assert.equal(ocr[g].sha256, sha(join(K, 'zincir/gorsel', g)), `OCR kaydı eski (ocr.py yeniden koşmalı): ${g}`);
+    assert.deepEqual(gorselIhlal(ocr[g].metin), [], g);
+  }
+  assert.deepEqual(readdirSync(join(K, 'zincir/gorsel')).filter(f => !gorseller.includes(f)), [], 'sayfada kullanılmayan yayın görseli');
+});
+
+test('görsel gizlilik kırmızı örnek: eski görseller (onarım 1 öncesi) KALDI', () => {
+  const eski = JSON.parse(readFileSync(join(KANIT, 'ocr-eski.json'), 'utf8'));
+  const onceki = readdirSync(join(KANIT, '_onceki'));
+  const bek = {
+    'prototip-hikaye-375.png': ['iç kod', 'biyografi', 'söz tarihi'],
+    'prototip-hikaye-1280.png': ['iç kod', 'biyografi', 'söz tarihi'],
+    'prototip-uzayzihin-375.png': ['iç kod', 'okuma saati', 'biyografi', 'söz tarihi'],
+    'prototip-uzayzihin-1280.png': ['iç kod', 'okuma saati', 'biyografi', 'söz tarihi'],
+    'prototip-cryptohighway-1280.png': ['okuma saati'],
+    'prototip-pcssoft-375.jpg': ['biyografi'],
+  };
+  for (const [g, beklenen] of Object.entries(bek)) {
+    const dosya = onceki.find(f => f.startsWith(g + '.onceki-'));
+    assert.ok(dosya, `eski görsel taşınmamış: ${g}`);
+    assert.equal(eski[g].sha256, sha(join(KANIT, '_onceki', dosya)), `kırmızı örnek gerçek eski görsel değil: ${g}`);
+    const b = gorselIhlal(eski[g].metin);
+    for (const x of beklenen) assert.ok(b.includes(x), `${g}: ${x} yakalanmadı (${b})`);
+  }
+  // izinli tarih bağlamı yanlış alarm vermez
+  assert.deepEqual(gorselIhlal('Kaynak: pcssoft.org/tr • 1 Eki 2026\nSon güncelleme: 2 Ekim 2026'), []);
 });
