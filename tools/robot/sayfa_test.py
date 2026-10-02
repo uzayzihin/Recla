@@ -144,6 +144,16 @@ class Gunluk(unittest.TestCase):
         self.assertNotRegex(re.sub(r"<[^>]+>", " ", doc.split("<main", 1)[1]), r"(?<![\w.])18 robot|üç robot")
         self.assertEqual(S.robot_sayisi_maske("6. Robot"), ("6. Robot", 0))                     # numaralı robotun adı
 
+    def test_ortak_sayisi_maskelenir(self):
+        # 28-OLAY O96 (2 Eki): fiş başlığı "11 müşterinin her biri…" /robots/moneyin/log'da sayi_iddia_kapisi RET 1 verdi
+        doc = self.kos("Tahsilat robotu: 11 müşterinin her biri ödeyen aboneye · gördü-cevapsız iki müşteri · 9 iş ortağı portalı")
+        govde = re.sub(r"<[^>]+>", " ", doc.split("<main", 1)[1])
+        self.assertNotRegex(govde, r"11 müşteri|iki müşteri|9 iş ortağı|müşteri")
+        for t, n in (("2 client portals", 1), ("1.200 işletme", 1), ("12 aktif işletmede", 1), ("üç müşteri", 1)):
+            self.assertEqual(S.ortak_sayisi_maske(t)[1], n, t)
+        for t in ("Business Mastery dersi", "focus on business", "müşteri kaçağı teşhisi", "6. Robot", "v2 işletme kartı"):
+            self.assertEqual(S.ortak_sayisi_maske(t), (t, 0), t)                                 # sayısız ad: dokunulmaz
+
     def test_igne_maske(self):
         self.assertEqual(S.igne_maske("Hukuk doğrulama robotu", ["dogrulama"])[0], "Hukuk ████ robotu")
         self.assertEqual(S.igne_maske("Hukuk doğrulama robotu", []), ("Hukuk doğrulama robotu", 0))
