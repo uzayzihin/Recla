@@ -1126,6 +1126,18 @@ html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}
 #kok input[type="range"]{background:transparent}
 #kok a.is-satir{color:inherit;text-decoration:none}
 
+#kok{--t-kod-zemin:#EDEDEC;--t-cekmece:#F3F3F0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #kok{--t-kod-zemin:#262626;--t-cekmece:#111111}}
+:root[data-theme="dark"] #kok{--t-kod-zemin:#262626;--t-cekmece:#111111}
+#kok .liste,#kok .tabaka .liste,#kok .baslangic,#kok .bugun,#kok .e-rapor{border-radius:22px}
+#kok .anahtar[aria-checked="true"]{background:#34C759}
+#kok .ders-not code,#kok .pb2-iz code{color:var(--etiket);background:var(--t-kod-zemin);padding:1px 5px;border-radius:5px}
+#kok .cekmece{background:var(--t-cekmece)}
+#kok .ana-yazim .kutu,#kok .yazim .alan{border-radius:28px;box-shadow:0 4px 18px -6px rgba(var(--golge-rgb),.16)}
+
+#kok .tabaka-ic>.liste{flex:none}
+#kok a.is-satir{box-sizing:border-box}
+
 .app-ust{display:none}
 @media (min-width:640px) and (min-height:700px){
   .app-ust{position:relative;z-index:6;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;column-gap:12px;box-sizing:border-box;min-height:72px;padding:12px 0;width:min(1160px,calc(100vw - 32px));margin:0 auto;flex:none;isolation:isolate}
@@ -2768,7 +2780,6 @@ function IsSeciciTabaka() {
       <button className="is-satir" onClick=${() => sonra(() => ui.karsilamaAc("b"))}><span className="karo karo-bos"><${Ik} ad="arti"/></span><span className="orta"><b>Yeni iş kur</b><small>Ne yapabildiğini söyle, 3 fikir çıkarayım</small></span><${Ik} ad="ok" s="ok"/></button>
       ${ui.isler.length > 1 && h`<button className="is-satir" onClick=${() => sonra(() => ui.acSayfa({tur: "yonet"}))}><span className="karo karo-bos"><${Ik} ad="liste"/></span><span className="orta"><b>Yönet</b><small>Bütün işlerin MONEY IN durumu yan yana</small></span><${Ik} ad="ok" s="ok"/></button>`}
     </div>
-    <div className="ders-not">Yer: sol menünün en üstü · <code>Kaynak İzi</code> "Workspace at the top." Ad: işletmenin kendi adı (örnek · kaynak izi yok) · <code>Kaynak İzi</code> "can someone understand this in 3 seconds?" Sol alttaki profil de bu listeyi açar.</div>
   </div>`;
 }
 function YonetSayfa() {

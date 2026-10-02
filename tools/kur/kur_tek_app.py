@@ -1113,7 +1113,10 @@ def e_app_yamala(s):
     # madde 13 · konuşmanın sonunda platformda sıradaki değer
     a = '${!ilk && !liste.some(m => !m.gun)'
     y.r(a, '${!yaziyor && liste.some(m => m.kim === "r" && !m.kart) && h`<${E_Sonraki}/>`}\n        ' + a)
-    return y.s
+    # İşletmeler sayfası: tasarım notu kullanıcıya görünmez
+    s, n = re.subn(r'\n    <div className="ders-not">Yer: sol menünün en üstü · [^\n]*?</div>(?=\n  </div>`;\n\}\nfunction YonetSayfa)', '', y.s)
+    if n != 1: sys.exit(f'e_app_yamala: İşletmeler notu {n} (1 beklenir)')
+    return s
 
 
 def son_donusum(s):
