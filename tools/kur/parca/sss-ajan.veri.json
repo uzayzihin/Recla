@@ -1,0 +1,398 @@
+{
+  "kod": "sss-ajan",
+  "not": "SSS (10 soru) + görünür son güncelleme + ajan giriş sayfası (/developers) için TEK veri kaynağı. Üretici: tools/kur/kur_sss_ajan.py · kapı: tools/kur/sss_ajan_kapi.py. 'tut' = ana sayfadaki kabul edilmiş metin aynen (index.html TR/EN sözlüğünden okunur, S9: önceki içerik daraltılmaz); 'yeni' = bu işte yazılan metin. Tarih yalnız içerik gerçekten değişince değişir (K1480 scUvUjUp ASR:49); kapı bunu içerik özetiyle sınar.",
+  "tarih": "2026-10-02",
+  "tarih_tr": "2 Ekim 2026",
+  "tarih_en": "2 October 2026",
+  "icerik_ozeti": "563c8015bdfa99ce",
+  "baslik": {
+    "tut": "k129"
+  },
+  "sorular": [
+    {
+      "no": 1,
+      "soru": {
+        "tut": "k130"
+      },
+      "cevap": {
+        "anahtar": "sssa1",
+        "tr": "Teşhis görüşmesi ücretsiz. Aylık abonelik 5.000 $, aydan aya ödenir. Bu tutarın sizin işinizdeki karşılığını teşhiste kendi rakamlarınızla hesaplarız.",
+        "en": "The diagnosis call is free. The monthly subscription is $5,000, paid month to month. In the diagnosis we work out what this amount means for your business, with your own numbers."
+      },
+      "iz": [
+        "biCkn4qo",
+        "nYVX3c2i"
+      ],
+      "dayanak": "Kullanıcı kararı 30 Eyl 07:4x (hafıza fiyat-5000-referans, birebir: \"5.000 dolar aylık recla calıştırmanın bedeli bu hem de her müşteri için\") + 29 Eyl 19:1x \"ucretsiz yok artik ilk ucretsiz proje haklarimizi\" (hafıza ucretsiz-ilk-is-yok: eski 'İlk vaka bir firma için bir kez ücretsiz' cümlesi geri alınır) · cümle biçimi V09 /satin-al (denetçi aligned, 20261002-V09-SATIN-AL-SONUC.md) · şef bağlam: /satin-al fiyatı iki yol, varsayılan kullanıcının fiyat sözü (PARALEL-E-DALGASI.md BAĞLAM).",
+      "ikinci_yol": {
+        "not": "E-ADIMI madde 16 (a) yolu: ders 'fiyat sitede yazmaz'. Varsayılan kullanıcının sözü (anayasa kural 7; şef SSS EK 2 Eki). Bu yol sayfada seçici olarak AÇILMAZ (A20, V3); yalnız /karsilastirma #fiyat'ta durur (birleştirici).",
+        "tr": "Teşhis görüşmesi ücretsiz. Ücret aylık abonelikle başlar; tutarı, kurulacak iş yazıldıktan sonra görüşmede söyleriz.",
+        "en": "The diagnosis call is free. Payment starts with a monthly subscription; we give the amount in the call, after the work to be built is written down.",
+        "iz": [
+          "01M1A5A5",
+          "01M0YYWE"
+        ],
+        "k": [
+          "K1533",
+          "K1535"
+        ]
+      },
+      "durum": "yeni"
+    },
+    {
+      "no": 2,
+      "soru": {
+        "tut": "k132"
+      },
+      "cevap": {
+        "tut": "k133"
+      },
+      "iz": [],
+      "durum": "tut"
+    },
+    {
+      "no": 3,
+      "soru": {
+        "tut": "k135"
+      },
+      "cevap": {
+        "tut": "k136"
+      },
+      "iz": [
+        "UlyZHxIs"
+      ],
+      "bag": {
+        "href": "/vaka/danismanlik-gorunurluk",
+        "tut": "k134"
+      },
+      "durum": "tut",
+      "dayanak": "Vaka sayfası: taban 0/6, sonrası [ÖLÇÜLMEDİ] · Robotlar/motor/musteri_defteri.py ozet 2 Eki 17:5x: ödeyen 0 → 'İş ortağı sonucu henüz yok' doğru."
+    },
+    {
+      "no": 4,
+      "soru": {
+        "tut": "k137"
+      },
+      "cevap": {
+        "tut": "k138"
+      },
+      "iz": [
+        "NYO8E9eD"
+      ],
+      "durum": "tut"
+    },
+    {
+      "no": 5,
+      "soru": {
+        "tut": "k139"
+      },
+      "cevap": {
+        "tut": "k140"
+      },
+      "iz": [
+        "oAsDFGO7"
+      ],
+      "durum": "tut"
+    },
+    {
+      "no": 6,
+      "soru": {
+        "tut": "k141"
+      },
+      "cevap": {
+        "tut": "k142"
+      },
+      "iz": [],
+      "durum": "tut"
+    },
+    {
+      "no": 7,
+      "soru": {
+        "tut": "k143"
+      },
+      "cevap": {
+        "tut": "k144"
+      },
+      "iz": [],
+      "durum": "tut",
+      "dayanak": "kosullar.html §5 (canlı): 'ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz' · V09: 'Kartla çevrim içi ödeme şu an yok.'"
+    },
+    {
+      "no": 8,
+      "soru": {
+        "tut": "k145"
+      },
+      "cevap": {
+        "tut": "k146"
+      },
+      "iz": [],
+      "durum": "tut",
+      "dayanak": "kosullar.html §5 (canlı): 'İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.'"
+    },
+    {
+      "no": 9,
+      "soru": {
+        "tut": "k147"
+      },
+      "cevap": {
+        "tut": "k148"
+      },
+      "iz": [
+        "JyW8M2wX",
+        "xStRR0oy"
+      ],
+      "durum": "tut"
+    },
+    {
+      "no": 10,
+      "soru": {
+        "tut": "k150"
+      },
+      "cevap": {
+        "tut": "k151"
+      },
+      "iz": [
+        "XJUqWH34",
+        "a0GjG6td"
+      ],
+      "bag": {
+        "href": "/robots/hareket",
+        "tut": "k149"
+      },
+      "durum": "tut"
+    }
+  ],
+  "alt": {
+    "cevaplar": {
+      "on": "k152",
+      "bag": "k153",
+      "href": "/cevaplar",
+      "olcu": "cevaplar.html içinde tekil /cevap/ bağlantısı 23 (2 Eki ölçüm) = 'yirmi üç'"
+    },
+    "vaka": {
+      "on": "k154",
+      "bag": "k155",
+      "href": "/vaka/recla-geo"
+    },
+    "ajan": {
+      "anahtar_on": "sssa-ajan",
+      "tr_on": "Yapay zekâ ajanları ve geliştiriciler için tek giriş: ",
+      "en_on": "One entry point for AI agents and developers: ",
+      "anahtar_bag": "sssa-ajan-bag",
+      "tr_bag": "Ajan ve geliştirici rehberi",
+      "en_bag": "Agent and developer guide",
+      "href": "/developers",
+      "iz": [
+        "01M2JG0G"
+      ]
+    },
+    "tarih": {
+      "anahtar_on": "sssa-tarih",
+      "tr_on": "Son güncelleme: ",
+      "en_on": "Last updated: ",
+      "anahtar_gun": "sssa-gun",
+      "iz": [
+        "TBhS34km",
+        "scUvUjUp"
+      ]
+    }
+  },
+  "uclar": [
+    {
+      "yol": "/robots/hareket.json",
+      "yontem": "GET",
+      "tur": "okuma",
+      "giris": "yok",
+      "tr": "Robotların son 30 hareketi ve sayaçlar.",
+      "en": "The robots' last 30 actions and counters."
+    },
+    {
+      "yol": "/robots/hareket-tam.json",
+      "yontem": "GET",
+      "tur": "okuma",
+      "giris": "yok",
+      "tr": "Son 500 hareket ve ajan koşularının özeti.",
+      "en": "The last 500 actions and a summary of agent runs."
+    },
+    {
+      "yol": "/recla/hareket.json",
+      "yontem": "GET",
+      "tur": "okuma",
+      "giris": "yok",
+      "tr": "Recla'nın kendi işlerinin son 30 hareketi.",
+      "en": "The last 30 actions on Recla's own work."
+    },
+    {
+      "yol": "/robots/hareket-ajan/{sayfa}",
+      "yontem": "GET",
+      "tur": "okuma",
+      "giris": "yok",
+      "tr": "Ajan koşuları, sayfa başına 50. sayfa: 1, 2, 3…",
+      "en": "Agent runs, 50 per page. page: 1, 2, 3…"
+    },
+    {
+      "yol": "/robots/hareket-log/{koşu}/{sayfa}",
+      "yontem": "GET",
+      "tur": "okuma",
+      "giris": "yok",
+      "tr": "Tek bir koşunun adım adım kaydı. koşu: 12 haneli kimlik, ajan koşuları listesinde yazar.",
+      "en": "Step-by-step log of one run. run: the 12-character id from the agent runs list."
+    },
+    {
+      "yol": "/api/teshis",
+      "yontem": "POST",
+      "tur": "yazma",
+      "giris": "aynı köken",
+      "tr": "Teşhis formunun arka kapısı. Yalnız recla.app sayfasından; 10 dakikada en çok 6 gönderim.",
+      "en": "Back end of the diagnosis form. Only from a recla.app page; at most 6 sends in 10 minutes."
+    },
+    {
+      "yol": "/api/isletme",
+      "yontem": "POST",
+      "tur": "yazma",
+      "giris": "aynı köken",
+      "tr": "\"İşletmeni yaz\" kutusunun arka kapısı.",
+      "en": "Back end of the \"write your business\" box."
+    },
+    {
+      "yol": "/api/insider",
+      "yontem": "POST",
+      "tur": "yazma",
+      "giris": "aynı köken",
+      "tr": "\"İki kart, bir seçim\" sayfasının arka kapısı.",
+      "en": "Back end of the \"two cards, one choice\" page."
+    },
+    {
+      "yol": "/api/robotla-konus/call/web",
+      "yontem": "POST",
+      "tur": "yazma",
+      "giris": "aynı köken",
+      "tr": "Robotla konuş sayfasında sesli görüşmeyi açar.",
+      "en": "Opens the voice call on the talk-to-the-robot page."
+    }
+  ],
+  "uc_haric": [
+    {
+      "yol": "/supervise/hareket.json",
+      "neden": "Bir iş ortağına ait hareket akışı; iş ortağının adı ajan sayfasına basılmaz."
+    }
+  ],
+  "okuma_dosyalari": [
+    {
+      "yol": "/llms.txt",
+      "tr": "Sitenin kısa özeti ve bütün cevap sayfaları, yapay zekâ için düz metin.",
+      "en": "A short summary of the site and every answer page, as plain text for AI."
+    },
+    {
+      "yol": "/sitemap.xml",
+      "tr": "Yayındaki sayfaların listesi.",
+      "en": "The list of published pages."
+    },
+    {
+      "yol": "/robots.txt",
+      "tr": "Tarama kuralları: her yer açık, yalnız /api/ ve /ret kapalı.",
+      "en": "Crawl rules: everything is open except /api/ and /ret."
+    },
+    {
+      "yol": "/cevaplar",
+      "tr": "Yapay zekâ, otomasyon ve görünürlük üzerine kanıtlı cevaplar.",
+      "en": "Answers with proof on AI, automation and visibility."
+    },
+    {
+      "yol": "/#sss",
+      "tr": "Sık sorulanlar: 10 soru, makine okur biçimde de (FAQPage).",
+      "en": "FAQ: 10 questions, also machine-readable (FAQPage)."
+    }
+  ],
+  "dersler": [
+    {
+      "k": "K1476",
+      "kimlik": "TBhS34km",
+      "atif": "ASR:33",
+      "alinti": "So for the first point, yes, create an FAQ section on the landing page with",
+      "ham": "Masters/ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Implementation Plan/02-ALTYAZI-ASR-SES.txt"
+    },
+    {
+      "k": "K1476+",
+      "kimlik": "TBhS34km",
+      "atif": "ASR:36",
+      "alinti": "Add a visible last updated date on the footer.",
+      "ham": "Masters/ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Implementation Plan/02-ALTYAZI-ASR-SES.txt"
+    },
+    {
+      "k": "K1480",
+      "kimlik": "scUvUjUp",
+      "atif": "ASR:49",
+      "alinti": "Avoid also fake freshness, because this will hurt the trust levels, not only for the",
+      "ham": "Masters/ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt"
+    },
+    {
+      "k": "K1480+",
+      "kimlik": "scUvUjUp",
+      "atif": "ASR:45",
+      "alinti": "You don't want that page to be found on search engines, then don't mention it here.",
+      "ham": "Masters/ai-automation/Live-Captions&Screens/AI Automation/4. Installing The Current AI Awareness Cycle/Website Engine Optimizations/WEO/Robots & Sitemap/02-ALTYAZI-ASR-SES.txt"
+    },
+    {
+      "k": "K1831",
+      "kimlik": "01M2JG0GSFXP8C8MCFX5BVW9QR",
+      "atif": "OCR:6710",
+      "alinti": "One landing point, for human developers and agents alike.",
+      "ham": "Masters/ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Web & Sever MCPs Part II: Making A Website Useable via Visitor AI Agents/kareler-ocr.jsonl"
+    },
+    {
+      "k": "K1831+a",
+      "kimlik": "01M2JG0GSFXP8C8MCFX5BVW9QR",
+      "atif": "OCR:6709",
+      "alinti": "Quick-guide block for agents, at the very top",
+      "ham": "Masters/ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Web & Sever MCPs Part II: Making A Website Useable via Visitor AI Agents/kareler-ocr.jsonl"
+    },
+    {
+      "k": "K1831+b",
+      "kimlik": "01M2JG0GSFXP8C8MCFX5BVW9QR",
+      "atif": "OCR:6709",
+      "alinti": "Update this page in the same change as any tool edit",
+      "ham": "Masters/ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Web & Sever MCPs Part II: Making A Website Useable via Visitor AI Agents/kareler-ocr.jsonl"
+    },
+    {
+      "k": "K1831+c",
+      "kimlik": "01M2JG0GSFXP8C8MCFX5BVW9QR",
+      "atif": "OCR:6709",
+      "alinti": "Full tool list - name, description, bucket, auth - kept in sync",
+      "ham": "Masters/ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Web & Sever MCPs Part II: Making A Website Useable via Visitor AI Agents/kareler-ocr.jsonl"
+    },
+    {
+      "k": "K1533",
+      "kimlik": "01M0YYWE25BV7C9TWX271AZ149",
+      "atif": "ASR:424",
+      "alinti": "no pricing on these website",
+      "ham": "Masters/ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Deploy Your Subagents Army/02-ALTYAZI-ASR-SES.txt"
+    },
+    {
+      "k": "K1535",
+      "kimlik": "01M0YYWE25BV7C9TWX271AZ149",
+      "atif": "OCR:7289",
+      "alinti": "keep the lack of public pricing intentional and confident.",
+      "ham": "Masters/ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Deploy Your Subagents Army/kareler-ocr.jsonl"
+    },
+    {
+      "k": "K761",
+      "kimlik": "rJ8kjd5C",
+      "atif": "ASR:1052",
+      "alinti": "they'll compare it to zero.",
+      "ham": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/5 - Advanced Persuasion/Writing for Influence/Create \"Effects\" In the Mind Of Your Reader/LIVE BEGINNER LESSON #15 - GET THEM TO TAKE ACTION NOW/02-ALTYAZI-ASR-SES.txt"
+    }
+  ],
+  "iz_k": {
+    "TBhS34km": "K1476",
+    "scUvUjUp": "K1480",
+    "01M2JG0G": "K1831"
+  },
+  "iz_ek": {
+    "01M2JG0G": {
+      "ad": "Web & Sever MCPs Part II: Making A Website Useable via Visitor AI Agents · Weekly Workshop · AI Automation",
+      "soz": "One landing point, for human developers and agents alike."
+    }
+  },
+  "not_iz": "Kaynak İzi okunur adla basılır (şef GİZLİLİK kuralı 2 Eki 18:1x): 'Kampüs · K-kod' (iz_k'da varsa) ya da 'Kampüs · ders adı'. Çipin metni RC_KIMLIK/RC_SOZ sözlüğüne bu etiketle anahtar olarak eklenir (birleştirici: parca/sss-ajan.json rc_kimlik_ek)."
+}
