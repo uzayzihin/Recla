@@ -1,7 +1,7 @@
 name: Recla node testleri
 
 # Yalnız node testleri (test/*.test.mjs). Sır kullanmaz, dış ağa çıkmaz (test/ag-kapali.mjs).
-# Ağ · depo dışı disk (Documents/$) · tarayıcı · saat isteyen dosyalar test/ci-ayrik.json'da
+# Depo dışı disk (Documents/$) · tarayıcı · saat isteyen dosyalar test/ci-ayrik.json'da
 # gerekçesiyle durur ve burada koşmaz; yerelde: npm run test:ayrik.
 # tools/kur Python sınamaları ayrı iştir; burada yalnız node testlerinin çağırdığı kadarı koşar.
 
@@ -38,6 +38,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.9'
+      # logo-ucgen → tools/kur/kur_logo.py PIL ister (yerel 11.3.0; HOME boşken ModuleNotFoundError ölçüldü).
+      - name: Python paketi
+        run: python -m pip install pillow==11.3.0
       - name: git kimliği (testler geçici depoda commit atıyor)
         run: |
           git config --global user.name "recla-ci"
