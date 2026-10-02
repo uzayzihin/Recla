@@ -1,5 +1,5 @@
 {
- "olcum": "02.10 03:00",
+ "olcum": "02.10 03:16",
  "kaynak": "git ls-remote --heads origin 'prototip/*'",
  "dallar": [
   {
@@ -133,6 +133,17 @@
    "adres": "https://recla-git-prototip-tek-uzayzihin.vercel.app/",
    "http": 200,
    "tek_link": "https://recla-tek-prototip.vercel.app/app"
+  },
+  {
+   "dal": "prototip/tek-kars",
+   "sha": "84255adc",
+   "tarih": "2026-10-02 03:01",
+   "konu": "tek prototip D: sürüm damgası b1ea360f · 2 Eki 03:01",
+   "ne": "",
+   "ne_kaynak": "son commit konusu",
+   "adres": "https://recla-git-prototip-tek-kars-uzayzihin.vercel.app/",
+   "http": 200,
+   "tek_link": null
   },
   {
    "dal": "prototip/tek-son",
