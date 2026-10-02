@@ -1,5 +1,6 @@
 // TEK SON · /app alt ekranlarında ortada başlık (375): /app/* sayfaları + /app çekmecesinden açılan her ekran.
-// Ölçüt: üst çubukta (y < 72 px) görünür, metinli, yatay merkezi ekran ortasına ±12 px olan öğe var mı.
+// Ölçüt: üst çubukta (y < 72 px) görünür, metinli, yatay merkezi ekran ortasına ±12 px olan öğe var mı;
+// üst çubuğu olmayan giriş ekranında ilk h1 (ilk 260 px, text-align center, merkez ±12 px).
 // TEK_URL=https://…vercel.app node tools/kur/tek_son_baslik_olc.mjs <kanıt klasörü>
 import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -12,7 +13,11 @@ const olc = () => p.evaluate(() => { const W = innerWidth / 2, o = [];
   for (const e of document.querySelectorAll('body *')) { if (e.children.length > 2) continue; const t = (e.innerText || '').trim(); if (!t || t.length > 40) continue;
     const r = e.getBoundingClientRect(), s = getComputedStyle(e); if (r.top < 0 || r.bottom > 72 || r.width === 0 || s.visibility === 'hidden' || +s.opacity === 0) continue;
     o.push({ t: t.replace(/\s+/g, ' '), m: Math.round(r.left + r.width / 2 - W), w: Math.round(r.width) }); }
-  const orta = o.filter(x => Math.abs(x.m) <= 12 && x.w < innerWidth * 0.8); return { orta: orta.map(x => x.t).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3), ust: o.slice(0, 6).map(x => `${x.t}@${x.m}`) }; });
+  const orta = o.filter(x => Math.abs(x.m) <= 12 && x.w < innerWidth * 0.8);
+  // üst çubuğu olmayan giriş ekranı (iPhone giriş düzeni): ilk h1 ilk 260 px'te ve ortadaysa sayılır, 'giriş:' önekiyle
+  const h = document.querySelector('h1'); if (!orta.length && h) { const r = h.getBoundingClientRect(), m = Math.round(r.left + r.width / 2 - W);
+    if (r.top >= 0 && r.top < 260 && Math.abs(m) <= 12 && getComputedStyle(h).textAlign === 'center') orta.push({ t: 'giriş: ' + h.innerText.trim(), m, w: Math.round(r.width) }); }
+  return { orta: orta.map(x => x.t).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3), ust: o.slice(0, 6).map(x => `${x.t}@${x.m}`) }; });
 const sonuc = [];
 for (const y of ['/app', '/app/moduller', '/app/hesaplar', '/app/mentor', '/app/runkeyboard']) {
   await p.goto(B + y, { waitUntil: 'load' }); await p.waitForTimeout(1500);
