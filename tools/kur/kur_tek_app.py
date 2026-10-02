@@ -809,10 +809,10 @@ def uyum_yamala(y):
 # F5 (2 Eki · şef fark listesi · T18 "musteri demicez"): /app'in bütün metninde "müşteri" 0. Kelime tools/kur/f5_kelime.json'dan
 #   (kaynak: AD-TABLOSU-SONUC client → iş ortağı · prospect → aday · client'ın alıcısı → alıcı/gelenler [TÜRETİLDİ]); önce özel ifadeler, kalan
 #   her biçim aday'a ekiyle çevrilir; bilinmeyen ek basımı durdurur.
-def musterisiz(s):
+def musterisiz(s, tam=True):
     j = json.loads((K / 'tools/kur/f5_kelime.json').read_text())
     for a, b in j['ozel']:
-        if a not in s: sys.exit(f'F5 EŞLEŞME 0: {a!r}')
+        if a not in s and tam: sys.exit(f'F5 EŞLEŞME 0: {a!r}')
         s = s.replace(a, b)
     def cevir(m):
         ek = m.group(2)
@@ -820,6 +820,7 @@ def musterisiz(s):
         return ('A' if m.group(1) == 'M' else 'a') + 'day' + j['ek'][ek]
     s = re.sub(r'([Mm])üşteri(\w*)', cevir, s)
     assert 'üşteri' not in s
+    if not tam: return s
     # F14 (2 Eki · kullanıcı 28 Eyl 17:14 "Kaynak İzi diyecek ders tabiri yerine"): /app'in görünen metninde "ders" 0. Örnek işlerdeki kurs
     #   anlamı (özel ders işi) da "oturum" olur; kaynak anlamı DERS_YAMA'da Kaynak izi oldu.
     for a, b in F14_KELIME:
@@ -866,6 +867,7 @@ def serit(surum=None):
     v = json.loads(VERI.search(yapi.read_text()).group(1))
     a = [list(x) for x in v['harita']['app'][0][1]]
     a = [x for x in a if x[1] != 'a-sohbetler']
+    for x in a: x[0] = musterisiz(x[0], False) if 'üşteri' in x[0] else x[0]  # F5: Gezin haritasında da "müşteri" 0 (Müşteriler → Adaylar)
     i = next(j for j, x in enumerate(a) if x[1] == 'a-konusma')
     if not any(x[1] == 'a-aktifisler' for x in a): a.insert(i + 1, ['Aktif İşler', 'a-aktifisler'])
     if not any(x[1] == 'a-sistemsec' for x in a):
