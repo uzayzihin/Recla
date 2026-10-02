@@ -91,6 +91,8 @@
   // ── bant ──
   function Bant(el) {
     this.el = el; this.tur = el.getAttribute("data-bb"); this.id = el.getAttribute("data-bb-id") || "";
+    // B6 (2 Eki): baş gözlemcisi /p/<ad> için "ortak" yazar (sayfa kaynağında "müşteri" sözü 0, runkeyboard kapısı); iç tür adı aynı kalır
+    if (this.tur === "ortak") { this.tur = "musteri"; el.setAttribute("data-bb", this.tur); }
     // baş gözlemcisi ilk kesimi "?" bırakır (iş ortağı adı listesi sayfa kaynağına girmesin): iş ortağı mı genel mi burada çözülür
     if (this.tur === "?") { if (/^\/vaka\//.test(location.pathname)) this.id = V.vaka[this.id] || this.id; this.tur = V.musteri.indexOf(this.id) >= 0 ? "musteri" : "genel"; if (this.tur === "genel") this.id = ""; el.setAttribute("data-bb", this.tur); if (this.id) el.setAttribute("data-bb-id", this.id); else el.removeAttribute("data-bb-id"); }
     this.tv = el.querySelector("canvas"); this.c = this.tv.getContext("2d");

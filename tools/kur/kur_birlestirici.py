@@ -39,8 +39,11 @@ def asistan(sina=False):
 
 
 RC_SAYFA = ('zincir/index.html', 'developers/index.html')
-# /app/runkeyboard: kendi gizlilik kapısı (test/runkeyboard) localStorage · palet anahtarı · HTML yorumu taşıyan rc-proto bloğunu reddeder;
-#   robot katmanı (S5) için yalnız robot parçası gerekir → açık (birleştirici SONUC B6)   # B6: ortak katmanı olmayan Recla sayfaları (/zincir/<site> başka marka: konmaz)
+# B6: ortak katmanı olmayan Recla sayfaları (/zincir/<site> başka marka: konmaz)
+ROBOT_SAYFA = ('app/runkeyboard/index.html',)
+# /app/runkeyboard: kendi kapısı (test/runkeyboard) localStorage · palet anahtarı taşıyan rc-proto bloğunu reddeder → şef kararı (2 Eki B6,
+#   S5 "robotlar her yerde"): yalnız robot katmanı = Recla Beyni baş bloğu (kur_beyin_her_yer.bas_blok: bb-css + baş gözlemcisi + beyin-katman.js), rc-proto'suz.
+#   Bir kez konduktan sonra kur_tek_sahne --bb öteki sayfalarla birlikte tazeler.
 
 
 def rcproto(sina=False):
@@ -64,7 +67,30 @@ def rcproto(sina=False):
     return 0 if not (sina and yaz) else 1
 
 
+def robot(sina=False):
+    sys.path.insert(0, str(K / 'tools/kur'))
+    import kur_beyin_her_yer as bh
+    blok = bh.bas_blok(); yaz = []
+    for rel in ROBOT_SAYFA:
+        p = K / rel; s = p.read_text(encoding='utf-8')
+        if '<!--rc-proto-->' in s: sys.exit('DURDU · %s: rc-proto var (robot katmanı rc-proto\'suz basılır)' % rel)
+        if 'id="bb-css"' in s:  # kur_tek_sahne --bb yalnız pb2-css'li sayfaları tazeler → bu sayfa burada tazelenir
+            i = s.index('<style id="bb-css">'); j = s.index('<script src="/prototip/beyin-katman.js" defer></script>', i) + len('<script src="/prototip/beyin-katman.js" defer></script>')
+            y = s[:i] + blok + s[j:]
+            if y != s:
+                yaz.append(rel)
+                if not sina: p.write_text(y, encoding='utf-8')
+            continue
+        if s.count('</head>') != 1: sys.exit('DURDU · %s: </head> %d kez' % (rel, s.count('</head>')))
+        yaz.append(rel)
+        if not sina: p.write_text(s.replace('</head>', blok + '</head>'), encoding='utf-8')
+    print('robot katmanı: %d sayfa · %s %d' % (len(ROBOT_SAYFA), 'yazılacak' if sina else 'yazıldı', len(yaz)))
+    return 0 if not (sina and yaz) else 1
+
+
 if __name__ == '__main__':
+    if '--robot' in sys.argv[1:]:
+        sys.exit(robot('--sina' in sys.argv[1:]))
     if '--rcproto' in sys.argv[1:]:
         sys.exit(rcproto('--sina' in sys.argv[1:]))
     a = sys.argv[1:]

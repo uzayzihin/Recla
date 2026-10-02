@@ -52,7 +52,7 @@ if(y==="/app"||y.indexOf("/app/")===0||y==="/pb")t=["app"];else if(y==="/robots/
 else if(m=y.match(/^\/robots\/([a-z-]+)\/log$/))t=["robot",m[1]];else if(y==="/robots"||y==="/robots/kadro"||y==="/yatirimci")t=["robots"];
 else if(/^\/cevap\//.test(y)||y==="/cevaplar"||y==="/geo"||y==="/vaka")t=["cevap"];
 else if(m=y.match(/^\/vaka\/([a-z0-9-]+)/))t=["?",m[1]];
-else if(m=y.match(/^\/p\/([a-z0-9-]+)/))t=["musteri",m[1]];else if(m=y.match(/^\/([a-z0-9-]+)/))t=["?",m[1]];else t=["genel"];
+else if(m=y.match(/^\/p\/([a-z0-9-]+)/))t=["ortak",m[1]];else if(m=y.match(/^\/([a-z0-9-]+)/))t=["?",m[1]];else t=["genel"];
 if(y==="/")t=null;
 function yap(k){var s=d.createElement("section");s.className="bb"+(k?" "+k:"");s.setAttribute("data-bb",t[0]);if(t[1])s.setAttribute("data-bb-id",t[1]);s.setAttribute("aria-label","Recla Beyni");
 s.innerHTML='<canvas class="bb-tuval" role="img" aria-label="Recla Beyni"></canvas><div class="bb-alt"><span class="bb-durum" role="status"><i aria-hidden="true"></i><span>veri okunuyor…</span></span><button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';return s}
