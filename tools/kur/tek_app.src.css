@@ -128,7 +128,7 @@ a.cm-marka:active{opacity:.6}
 .ana-ekran .kaydir{padding-top:calc(var(--gu) + 60px)}
 .ana-ekran .nav-baslik{display:flex;flex-direction:column;align-items:center;line-height:1.25;max-width:240px}
 .nb-ad{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600}
-.nb-ad::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#FF0033);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+.nb-ad::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#34C759);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
 .nb-alt{font-size:15px;font-weight:400;color:var(--etiket2)}
 /* S6 geniş ekran üst çubuğu: kur_tek_app.APP_UST_CSS (aynı blok /pb karşılaştırma kopyasına da basılır) */
 /* S3 "ana soru" ölçüsü: site başlığıyla aynı ölçek (375: 30 px · 1280: 40 px) */
@@ -178,7 +178,7 @@ a.cm-marka:active{opacity:.6}
 .renk-serit button{min-height:44px;border-radius:10px;border:1px solid #3A3A3C;background:#1C1C1E;color:#F5F5F7;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .renk-serit button[aria-pressed="true"]{background:#F5F5F7;color:#111113;border-color:#F5F5F7}
 .renk-serit i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(245,245,247,.55)}
-#kok .renk-serit button:focus-visible{outline:2px solid #FF0033;outline-offset:2px}
+#kok .renk-serit button:focus-visible{outline:2px solid #34C759;outline-offset:2px}
 @media (min-width:960px) and (min-height:700px){.renk-serit{display:none}}
 /* Renk şeridi görünürken ana ekran karşılaması şeridin yüksekliği (45 px) kadar sıkışır: 375×812'de başlık kaydırma alanının içinde 9 px boşlukla
    duruyordu, şeritle 36 px kesiliyordu. Üst boşluk 18→4 · aralık 10→6 · başlık üst payı 4→0 · robot 76→52 px (kod okunur) = 46 px ≥ 45:

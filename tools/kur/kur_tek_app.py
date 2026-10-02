@@ -128,7 +128,7 @@ APP_UST_CSS = '''/* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var
   .app-ust .yuv:active{opacity:.62;transform:scale(.97)}
   .app-ust .orta{justify-self:center;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;text-decoration:none;color:var(--etiket);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
   .app-ust .orta b{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600;line-height:1.25}
-  .app-ust .orta b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#FF0033);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+  .app-ust .orta b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#34C759);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
   .app-ust .orta small{font-size:15px;font-weight:400;line-height:1.3;color:var(--etiket2)}
   .cihaz .nav-dugme[aria-label="Menüyü aç"]{visibility:hidden}
   /* F1 (2 Eki): şerit ve üst bant yok → yalnız üst çubuk (72) + sahne payı (2 × 12) + gövde kenarı (8) */
@@ -733,7 +733,12 @@ UYUM_YAMA = [
 
 
 # ara denetim Y7: görünür metinde iç dosya adı ve iç kural numarası (kaynak izi kalır, adı okunur olur)
-UYUM_TOPLU = [('cryptohighway.md:', 'CryptoHighway kaydı · satır '), ('CLAUDE.md kural 4', 'Recla kuralı: dış aksiyon açık onay ister')]
+UYUM_TOPLU = [('cryptohighway.md:', 'CryptoHighway kaydı · satır '), ('CLAUDE.md kural 4', 'Recla kuralı: dış aksiyon açık onay ister'),
+    # F3 (2 Eki · şef fark listesi): kaynaksız kırmızı görünür yüzeyde 0 (PPB vurgusu Recla Beyni yeşili, kaynak kur_palet.PPB_KAYNAK)
+    ('m.content = palet === "mevcut" ? "#F6F4EF" : "#FF0033";', 'm.content = palet === "mevcut" ? "#F6F4EF" : "#F9F9F7";'),
+    ('renk: "#E0002E", motor: "uc-ilke"', 'renk: "var(--kirmizi)", motor: "uc-ilke"'),
+    ('["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: ', '["Tek canlı renk: Recla Beyni yeşili #34C759", "F3 (2 Eki şef fark listesi): kullanıcı 29 Eyl 04:17 PPB paleti (Recla Beyni renkleri, sohbet uygulaması zemini); 1 Eki 23:06 #FF0033 ilgisiz. Önceki söz 28 Eyl 06:29: '),
+    ('["Renk: #FF0033 varsayılan, mevcut /app yan yana"', '["Renk: PPB paleti, denemeler /karsilastirma\'da"')]
 
 
 def uyum_yamala(y):
@@ -753,7 +758,7 @@ def kur(kampus):
     assert simdi.count(KOK_DIV) == 1 and taban.count(KOK_DIV) == 1
     bas = simdi[:simdi.index(KOK_DIV)]
     bas = re.sub(r'<style id="' + CSS_ID + r'">.*?</style>\n?', '', bas, flags=re.S)
-    bas = bas.replace('<title>Recla Prototip 4</title>', '<title>Recla · tek prototip</title>')
+    bas = bas.replace('<title>Recla Prototip 4</title>', '<title>Recla · tek prototip</title>').replace('<meta name="theme-color" content="#FF0033">', '<meta name="theme-color" content="#F9F9F7">')
     assert bas.count('<title>Recla · tek prototip</title>') == 1
     govde = govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)
     css = (K / 'tools/kur/tek_app.src.css').read_text()
@@ -832,7 +837,7 @@ def sina():
     say('"Daha agresif" 1 düğme', g.count('/>Daha agresif</button>') == 1)
     say('B: 7 fikir + 2-6 hafta', g.count('{id: "f') == 7 and '2-6 hafta' in g)
     say('C: gerçek/örnek etiketi', '"gerçek": "olcu"' in g and '"örnek": "ornek-e"' in g)
-    say('#FF0033 vurgu var', '#FF0033' in s)
+    say('F3: PPB vurgusu Recla Beyni yeşili (#34C759), görünür #FF0033 0', '#34C759' in s and '["Tek canlı kırmızı: #FF0033"' not in g)
     say('ilk ekran süzülme sonlu', '.karsila img{animation-iteration-count:2}' in s)
     # S5-1 (kural 12): yalnız ilk ekran değil, /app'teki HER sonsuz animasyon kuralı, sonra gelen aynı seçicili kuralla sonlu tur alır
     acik = sonsuz_acik(s)

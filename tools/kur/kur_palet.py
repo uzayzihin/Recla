@@ -36,22 +36,31 @@ P = {
  #   (#34C759 2,11 · #E8B45A) → açık temada aynı ailenin koyu tonu [TÜRETİLDİ, yalnız AA]: işaret #1F9D45 (3,34) · vurgu metni #1F7A3A (5,10) ·
  #   kapı #8A5A00 (5,62, "bekle" jetonuyla aynı). Koyu temada paletin kendi tonu: #34C759 · #E8B45A. Kiremit #C85A3A P0'da (kural 6: ikisi de anahtarda).
  #   [TÜRETİLDİ] yalnız AA onarımı: soluk #6C6B66/#9C9A93 (Claude #6E6D68 çipte 4,43 · #97958D çip2'de 4,27) · /app kırmızı metin #C8002A/#FF5C75 · tuval noktası alfası .44/.36
- 'ppb': {'ad': 'PPB · Recla Beyni × Claude iPhone', 'not': 'kullanıcı 29 Eyl 04:17: "rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde" · yüzey Claude iPhone · rol Recla Beyni · /app #FF0033',
-  'acik': dict(z='#F9F9F7', kart='#FFFFFF', cip='#EDEDEC', cip2='#F0EFEC', cek='#F3F3F0', cizgi='#E6E6E6', ink='#0B0B0B', soluk='#6C6B66',
-               ik='#242423', iky='#FFFFFF', ikm='#0B0B0B', kod='#284E90', kutu='#FAFAF9', hap2='#F0EFEC', bar='rgba(249,249,247,.86)',
-               v='#1F9D45', vm='#1F7A3A', cta='#1F9D45', ctay='#FFFFFF', kapi='#8A5A00', iyi='#1F7A3A', pil='#34C759', bekle='#8A5A00', kotu='#B3261E', anahtar='#34C759', ykutu='#F0EFEC',
-               app=dict(bg='#F9F9F7', kart='#FFFFFF', kart2='#F0EFEC', balon='#F0EFEC', etiket='#0B0B0B', etiket2='#6C6B66', etiket3='rgba(11,11,11,.42)', ayrac='#E6E6E6',
-                        dolgu='#F0EFEC', dolgu2='#EDEDEC', bar='rgba(249,249,247,.86)', basili='rgba(11,11,11,.06)', sahne='#EDEDEC', cerceve='#242423',
-                        kirmizi='#E0002E', ctay='#FFFFFF', v='#FF0033', km='#C8002A', kton='rgba(255,0,51,.10)', kgolge='rgba(224,0,46,.30)',
-                        ik='#242423', iky='#FFFFFF', ikm='#0B0B0B', avatar='#242423', yesil='#1F7A3A', kapi='#8A5A00')),
-  'koyu': dict(z='#151515', kart='#20201F', cip='#262626', cip2='#323232', cek='#111111', cizgi='#363635', ink='#F0EFEC', soluk='#9C9A93',
-               ik='#F9F9F8', iky='#111111', ikm='#F0EFEC', kod='#7AA5E6', kutu='#323232', hap2='#434343', bar='rgba(21,21,21,.86)',
-               v='#34C759', vm='#34C759', cta='#34C759', ctay='#151515', kapi='#E8B45A', iyi='#6FC48A', pil='#34C759', bekle='#E8B45A', kotu='#F28B82', anahtar='#34C759', ykutu='#262626',
-               app=dict(bg='#151515', kart='#20201F', kart2='#262626', balon='#323232', etiket='#F0EFEC', etiket2='#9C9A93', etiket3='rgba(240,239,236,.40)', ayrac='#363635',
-                        dolgu='#323232', dolgu2='#434343', bar='rgba(21,21,21,.86)', basili='rgba(240,239,236,.08)', sahne='#0B0B0B', cerceve='#323232',
-                        kirmizi='#E0002E', ctay='#FFFFFF', v='#FF0033', km='#FF5C75', kton='rgba(255,0,51,.22)', kgolge='rgba(224,0,46,.40)',
-                        ik='#F9F9F8', iky='#111111', ikm='#F0EFEC', avatar='#F9F9F8', yesil='#34C759', kapi='#E8B45A'))},
+ # TEK UYUM F3 (2 Eki · şef fark listesi · kullanıcı 29 Eyl 04:17 "rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde" ·
+ #   1 Eki 23:06 "Recla Beyni ile ff0033 ün ne alakası var" · 2 Eki 03:2x "renkler recla beyni ve claude iphone gibi olacak, sadece recla beyni degil"):
+ #   HER jeton iki kaynaktan birinden ölçülü (C = Claude iPhone ölçümü · B = Recla Beyni @eeab1bc3); kaynağı PPB_KAYNAK'ta, paletler.json'a da yazılır.
+ #   Zemin · kart · yazı = C; vurgu = B yeşili #34C759 [ŞEF KARARI, TÜRETİLDİ: Claude ekranlarında vurgu pikseli ölçülmedi]; yeşil üstünde yazı B koyu #1B1A17
+ #   (7,84:1; beyaz 2,22); yeşil metin B --iyi; onay kapısı B --bekle; ikincil yazı B --soluk (C'nin ikincili #6E6D68/#97958D çipte AA altı 4,43/4,27).
+ #   Kaynaksız jeton 0: #FF0033 · #E0002E · #284E90 · #FAFAF9 · #242423 · #434343 · #6C6B66 · #9C9A93 kalktı.
+ 'ppb': {'ad': 'PPB · Recla Beyni × Claude iPhone', 'not': 'F3 (2 Eki): zemin/kart/yazı Claude iPhone ölçümü · vurgu Recla Beyni yeşili #34C759 · her jetonun kaynağı paletler.json kaynak alanında',
+  'acik': dict(z='#F9F9F7', kart='#FFFFFF', cip='#EDEDEC', cip2='#F0EFEC', cek='#F3F3F0', cizgi='#E6E6E6', ink='#0B0B0B', soluk='#5B564F',
+               ik='#0B0B0B', iky='#FFFFFF', ikm='#0B0B0B', kod='#0B0B0B', kutu='#FFFFFF', hap2='#F0EFEC', bar='rgba(249,249,247,.86)',
+               v='#34C759', vm='#1F7A3A', cta='#34C759', ctay='#1B1A17', kapi='#8A5A00', iyi='#1F7A3A', pil='#34C759', bekle='#8A5A00', kotu='#B3261E', anahtar='#34C759', ykutu='#EDEDEC',
+               app=dict(bg='#F9F9F7', kart='#FFFFFF', kart2='#F0EFEC', balon='#F0EFEC', etiket='#0B0B0B', etiket2='#5B564F', etiket3='rgba(11,11,11,.42)', ayrac='#E6E6E6',
+                        dolgu='#F0EFEC', dolgu2='#EDEDEC', bar='rgba(249,249,247,.86)', basili='rgba(11,11,11,.06)', sahne='#EDEDEC', cerceve='#0B0B0B',
+                        kirmizi='#34C759', ctay='#1B1A17', v='#34C759', km='#1F7A3A', kton='rgba(52,199,89,.14)', kgolge='rgba(52,199,89,.35)',
+                        ik='#0B0B0B', iky='#FFFFFF', ikm='#0B0B0B', avatar='#0B0B0B', yesil='#1F7A3A', kapi='#8A5A00')),
+  'koyu': dict(z='#151515', kart='#20201F', cip='#262626', cip2='#323232', cek='#111111', cizgi='#363635', ink='#F0EFEC', soluk='#A9A69C',
+               ik='#F0EFEC', iky='#151515', ikm='#F0EFEC', kod='#F0EFEC', kutu='#323232', hap2='#323232', bar='rgba(21,21,21,.86)',
+               v='#34C759', vm='#34C759', cta='#34C759', ctay='#1B1A17', kapi='#E8B45A', iyi='#6FC48A', pil='#34C759', bekle='#E8B45A', kotu='#F28B82', anahtar='#34C759', ykutu='#262626',
+               app=dict(bg='#151515', kart='#20201F', kart2='#262626', balon='#323232', etiket='#F0EFEC', etiket2='#A9A69C', etiket3='rgba(240,239,236,.40)', ayrac='#363635',
+                        dolgu='#323232', dolgu2='#363635', bar='rgba(21,21,21,.86)', basili='rgba(240,239,236,.08)', sahne='#111111', cerceve='#323232',
+                        kirmizi='#34C759', ctay='#1B1A17', v='#34C759', km='#6FC48A', kton='rgba(52,199,89,.20)', kgolge='rgba(52,199,89,.40)',
+                        ik='#F0EFEC', iky='#151515', ikm='#F0EFEC', avatar='#F0EFEC', yesil='#34C759', kapi='#E8B45A'))},
 }
+# F3: PPB jetonlarının kaynağı (renk → kaynak); paletler.json 'kaynak' alanı ve /karsilastirma türetme tablosu buradan. rgba değerleri aynı kaynağın saydamlığı [TÜRETİLDİ].
+PPB_KAYNAK = {'#F9F9F7': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · zemin (açık)', '#FFFFFF': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · kart (açık)', '#EDEDEC': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · kod/çip (açık)', '#F0EFEC': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · hap (açık)', '#F3F3F0': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · menü zemini (açık, referans k5 pikseli)', '#E6E6E6': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · ayırıcı (açık)', '#0B0B0B': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · birincil yazı (açık)', '#151515': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · zemin (koyu)', '#20201F': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · kart (koyu)', '#262626': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · kod (koyu)', '#323232': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · kutu (koyu)', '#111111': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · menü zemini (koyu, referans k4 pikseli)', '#363635': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · ayırıcı (koyu)', '#F0EFEC|koyu': 'Claude iPhone (pb2_katman.src.css ölçümü, referans 28 Eyl 22:33-22:35) · birincil yazı (koyu)', '#5B564F': 'Recla Beyni (beyin/index.html @eeab1bc3 :root) · --soluk (açık)', '#A9A69C': 'Recla Beyni (beyin/index.html @eeab1bc3 :root) · --soluk (koyu)', '#34C759': 'Recla Beyni (beyin/index.html @eeab1bc3 :root) · tuval yeşili (15 kullanım) [ŞEF KARARI vurgu]', '#1F7A3A': 'Recla Beyni (beyin/index.html @eeab1bc3 :root) · --iyi (açık)', '#6FC48A': 'Recla Beyni (beyin/index.html @eeab1bc3 :root) · --iyi (koyu)', '#1B1A17': 'Recla Beyni (beyin/index.html @eeab1bc3 :root) · --sahne (yeşil üstünde yazı)', '#8A5A00': 'Recla Beyni (beyin/index.html @eeab1bc3 :root) · --bekle (açık)', '#E8B45A': 'Recla Beyni (beyin/index.html @eeab1bc3 :root) · --bekle (koyu)', '#B3261E': 'Recla Beyni (beyin/index.html @eeab1bc3 :root) · --kotu (açık)', '#F28B82': 'Recla Beyni (beyin/index.html @eeab1bc3 :root) · --kotu (koyu)'}
+
 SIRA = ['ppb', 'p0', 'p1', 'p2', 'p3', 'p4']  # anahtar sırası: PPB (varsayılan, kullanıcının son sözü S16) · P0-P4 · (taban = palet yok)
 
 # S11-2 (SONUC S11 · dogrula:dil-her-yer:3[2] · kural 6): PPB'de /app iç anahtarı "Mevcut /app" (data-palet="mevcut") → mevcut /app'in
@@ -240,6 +249,13 @@ def karisim(h, a, arka):  # yarı saydam mürekkebin zemin üstündeki görünen
     f, b = rgb(h), rgb(arka); return '#%02X%02X%02X' % tuple(round(a * x + (1 - a) * y) for x, y in zip(f, b))
 
 GEREKCE = {
+    ('ppb', 'acik', 'işaret (başlık üçgeni) / zemin'): 'F3 şef kararı (vurgu Recla Beyni yeşili #34C759, Claude iPhone zemininde değişmez): başlık üçgeni logo (WCAG 1.4.11 logo muafiyeti); yanında "Recla" yazısı #0B0B0B',
+    ('ppb', 'acik', 'işaret / kart'): 'F3 şef kararı (vurgu Recla Beyni yeşili #34C759, Claude iPhone zemininde değişmez): işaret grafik; anlamı yanındaki metinle verilir (renk tek taşıyıcı değil, WCAG 1.4.1)',
+    ('ppb', 'acik', '/app CTA kenarı / zemin'): 'F3 şef kararı (vurgu Recla Beyni yeşili #34C759, Claude iPhone zemininde değişmez): CTA dolgusu; düğmeyi #1B1A17 yazı/ikon ayırt ettirir (yeşil üstünde 7,84:1, ölçüldü); yazı/ikonlu düğmede dolgu kenarı şartı aranmaz',
+    ('ppb', 'acik', '/app CTA kenarı / kart'): 'F3 şef kararı (vurgu Recla Beyni yeşili #34C759, Claude iPhone zemininde değişmez): CTA dolgusu; düğmeyi #1B1A17 yazı/ikon ayırt ettirir (yeşil üstünde 7,84:1, ölçüldü); yazı/ikonlu düğmede dolgu kenarı şartı aranmaz',
+    ('ppb', 'acik', '/app nokta / zemin'): 'F3 şef kararı (vurgu Recla Beyni yeşili #34C759, Claude iPhone zemininde değişmez): /app nokta (okunmadı · seni bekliyor) grafik; aynı durum satırda metin ya da sayıyla yazılı (renk tek taşıyıcı değil)',
+    ('ppb', 'acik', '/app nokta / kart'): 'F3 şef kararı (vurgu Recla Beyni yeşili #34C759, Claude iPhone zemininde değişmez): /app nokta grafik; aynı durum satırda metin ya da sayıyla yazılı',
+    ('ppb', 'acik', '/app nokta / kart2'): 'F3 şef kararı (vurgu Recla Beyni yeşili #34C759, Claude iPhone zemininde değişmez): /app nokta grafik; aynı durum satırda metin ya da sayıyla yazılı',
     ('ppb', 'acik', 'pil (logo) / zemin'): 'yalnız logo ve pil göz (marka öğesi, WCAG 1.4.11 logo muafiyeti); metin ya da işaret olarak kullanılmaz',
     ('ppb', 'acik', 'iOS anahtarı açık / kart'): 'Claude iPhone birebir (#34C759, kullanıcı S3); durum topuzun konumuyla da okunur, renk tek taşıyıcı değil (WCAG 1.4.1)',
     # S16-3: ikinci hâl bilerek beyin.js renkleri (kural 7: türetme kullanıcının açık sözünü ezmez, ikisi de anahtarda); AA geçen hâl varsayılan
@@ -272,7 +288,7 @@ def _ciftler_ppb(t, c):
           ('/app ikincil metin / balon', a['etiket2'], a['balon'], 4.5), ('/app hap yazısı / ikincil hap', a['iky'], a['ik'], 4.5),
           ('/app CTA yazısı / CTA (tek CTA · rakamlı rozet · gönder)', a['ctay'], a['kirmizi'], 4.5), ('/app CTA kenarı / zemin', a['kirmizi'], a['bg'], 3.0),
           ('/app CTA kenarı / kart', a['kirmizi'], a['kart'], 3.0),
-          ('/app nokta #FF0033 / zemin', a['v'], a['bg'], 3.0), ('/app nokta / kart', a['v'], a['kart'], 3.0), ('/app nokta / kart2', a['v'], a['kart2'], 3.0),
+          ('/app nokta / zemin', a['v'], a['bg'], 3.0), ('/app nokta / kart', a['v'], a['kart'], 3.0), ('/app nokta / kart2', a['v'], a['kart2'], 3.0),
           ('/app kırmızı metin / zemin', a['km'], a['bg'], 4.5), ('/app kırmızı metin / kart', a['km'], a['kart'], 4.5), ('/app kırmızı metin / kart2', a['km'], a['kart2'], 4.5),
           ('/app yeşil (canlı · ödül yolu) / kart', a['yesil'], a['kart'], 3.0), ('/app onay kapısı çizgisi / kart', a['kapi'], a['kart'], 3.0)]
     # S11-2: aynı yüzeyde iç anahtar "Mevcut /app" (kırmızı ailesi APP_MEVCUT)

@@ -1,11 +1,12 @@
-// S11-1 (liste35 · SONUC S11 · dogrula:renk-palet:3[1] · kural 6 "tek tıkla") · şeridin #FF0033 anahtarı (.rc-ff): 1. dokunuş P4, 2. dokunuş ÖNCEKİ palet.
-// Kusur (ölçüldü, 1 Eki şef ve 29 Eyl D3): 2. dokunuş hep PPB'ye düşüyordu. Sebep: ?palet= gelince baş betiği rc-proto'yu {v,palet,tema,baslik} ile
-//   yeniden yazıp şeridin "onceki" alanını siliyordu (tools/kur/kur_birlesik.py anahtar()). Onarım: kayıt birleştirerek yazılır.
-// Ölçüt: Playwright, gerçek dokunuş · 375×812 ve 1280×812 × açık/koyu × dört yol: / P0→P4→P0 · /app P2→P4→P2 · /robots P3→P4→P3 · / PPB→P4→PPB
-//   (+ /app PPB→P4→PPB). Her adımda <html data-pp> ve düğmenin aria-pressed'i; dokunmadan önce düğme pencerede ve merkezde en üstte mi (elementFromPoint).
-//   Son adımda rc-proto'daki önceki alanlar (baslik) korunmuş mu. Bir yol tutmazsa ya da düğme bulunamazsa (kör) çıkış 1.
-// Kırmızı örnek: TEK_KOK=<onarımsız ağaç> ile koşunca 2. dokunuşta "ppb" bulup DURMALI.
-// node tools/kur/tek_ff_olc.mjs [çıktı.json] · önizleme: TEK_URL=https://recla-git-prototip-tek-uzayzihin.vercel.app · başka ağaç: TEK_KOK=<kök>
+// S11 / F3 · PPB renk jetonları (şef fark listesi 2 Eki) · YALNIZ PROTOTİP. Dosya adı eski (S11-1 #FF0033 anahtarı, F1 ile kalktı).
+//   Kullanıcı 29 Eyl 04:17 "rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde" · 1 Eki 23:06 "Recla Beyni ile ff0033 ün ne
+//   alakası var" · 2 Eki 03:2x "renkler recla beyni ve claude iphone gibi olacak, sadece recla beyni degil".
+// Ölçüt (Playwright · / · /app · /robots × 375×812 ve 1280×812 × açık/koyu · parametresiz açılış):
+//   (1) data-pp = ppb · (2) sayfa zemini Claude iPhone ölçümü: açık #F9F9F7 · koyu #151515
+//   (3) görünür hiçbir öğenin zemini, yazısı, kenarı ya da SVG dolgusu kaynaksız kırmızı/turuncu değil (#FF0033 · #E0002E · #D67554 · #C85A3A · #E07A57) → RET
+//   (4) /app gönder #34C759 (Recla Beyni yeşili), ikon koyu · (5) palet/paletler.json: PPB'nin her rengi kur_palet.PPB_KAYNAK'ta kaynaklı (kaynaksız 0)
+// Kırmızı örnek: TEK_KOK=<e6f6ef3e ağacı> ile koşunca (3)(4)(5) DURMALI. Çıkış 1: herhangi biri tutmazsa ya da ölçüm kör kalırsa.
+// node tools/kur/tek_ff_olc.mjs [çıktı.json] · önizleme: TEK_URL=… · başka ağaç: TEK_KOK=<kök>
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
@@ -16,38 +17,55 @@ const { chromium } = require('playwright');
 const K = process.env.TEK_KOK || join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TUR = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, s) => {
-  const y = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+  let y = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (y === '/app') y = '/app/index.html';
   let f = join(K, y);
   if (existsSync(f) && statSync(f).isDirectory() && existsSync(join(f, 'index.html'))) f = join(f, 'index.html');
-  else if (existsSync(f + '.html')) f = f + '.html';  // /robots → robots.html (robots/ klasörü de var; Vercel cleanUrls gibi)
-  if (!existsSync(f)) { s.writeHead(404); s.end(); return; }
+  else if (existsSync(f + '.html')) f = f + '.html';
+  if (!existsSync(f) || statSync(f).isDirectory()) { s.writeHead(404); s.end(); return; }
   s.writeHead(200, { 'content-type': TUR[extname(f)] || 'application/octet-stream' }); s.end(readFileSync(f));
 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const U = (process.env.TEK_URL || `http://127.0.0.1:${srv.address().port}`).replace(/\/$/, '');
-const YOL = [['/', 'p0'], ['/app', 'p2'], ['/robots', 'p3'], ['/', 'ppb'], ['/app', 'ppb']];
-const b = await chromium.launch();
-const durum = p => p.evaluate(() => { const ff = document.querySelector('#rc-serit .rc-ff'); let L = null; try { L = JSON.parse(localStorage.getItem('rc-proto') || 'null'); } catch (e) {}
-  return { pp: document.documentElement.getAttribute('data-pp'), basildi: ff ? ff.getAttribute('aria-pressed') : null, kayit: L }; });
-const dokun = async p => {
-  const ff = p.locator('#rc-serit .rc-ff'); await ff.scrollIntoViewIfNeeded({ timeout: 6000 });
-  const ust = await ff.evaluate(e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.bottom <= 0 || r.top >= innerHeight) return 'pencere dışı'; const u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return u && (u === e || e.contains(u)) ? 'üstte' : 'örtülü: ' + (u ? u.tagName + '.' + u.className : 'yok'); });
-  if (ust !== 'üstte') throw new Error('düğme ' + ust);
-  await Promise.all([p.waitForEvent('load', { timeout: 15000 }), ff.click({ timeout: 6000 })]); await p.waitForTimeout(900);
+const YASAK = ['rgb(255, 0, 51)', 'rgb(224, 0, 46)', 'rgb(214, 117, 84)', 'rgb(200, 90, 58)', 'rgb(224, 122, 87)'];
+const ZEMIN = { light: 'rgb(249, 249, 247)', dark: 'rgb(21, 21, 21)' }, YESIL = 'rgb(52, 199, 89)';
+const hata = [], sonuc = [];
+// (5) kaynak tablosu
+try { const j = JSON.parse(readFileSync(join(K, 'palet/paletler.json'), 'utf8')); const kay = (j.kaynak || {}).ppb || null;
+  if (!kay) hata.push('paletler.json: PPB kaynak tablosu yok');
+  else { const renk = new Set(); const gez = o => { for (const v of Object.values(o)) { if (typeof v === 'string' && /^#[0-9A-F]{6}$/i.test(v)) renk.add(v.toUpperCase()); else if (v && typeof v === 'object') gez(v); } };
+    gez(j.paletler.ppb.acik); gez(j.paletler.ppb.koyu);
+    const eksik = [...renk].filter(r => !kay[r] && !kay[r + '|koyu'] && !Object.keys(kay).some(k => k.split('|')[0].toUpperCase() === r));
+    if (eksik.length) hata.push('PPB kaynaksız renk: ' + eksik.join(' · ')); console.log(eksik.length ? '✗' : '✓', `kaynak tablosu: ${renk.size} renk, kaynaksız ${eksik.length}`); } }
+catch (e) { hata.push('paletler.json okunamadı: ' + e.message); }
+const OLC = ([YASAK]) => {
+  const gor = e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
+    const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0; };
+  const k = [];
+  for (const e of document.querySelectorAll('body *')) {
+    if (!gor(e)) continue; const cs = getComputedStyle(e), yaz = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    for (const [ad, v] of [['zemin', cs.backgroundColor], ['kenar', cs.borderTopWidth !== '0px' && cs.borderTopStyle !== 'none' ? cs.borderTopColor : ''], ['yazı', yaz ? cs.color : ''],
+      ['dolgu', e instanceof SVGElement ? cs.fill : ''], ['çizgi', e instanceof SVGElement && cs.stroke !== 'none' ? cs.stroke : '']])
+      if (v && YASAK.some(y => v.startsWith(y))) k.push(`${e.tagName.toLowerCase()}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).slice(0, 22)} ${ad} ${v}`);
+    for (const b of ['::before', '::after']) { const p = getComputedStyle(e, b); if (p.content && p.content !== 'none' && YASAK.some(y => p.backgroundColor.startsWith(y))) k.push(`${e.tagName.toLowerCase()}${b} ${p.backgroundColor}`); }
+  }
+  const bz = getComputedStyle(document.body).backgroundColor, hz = getComputedStyle(document.documentElement).backgroundColor;
+  const g = [...document.querySelectorAll('.gonder2, .yazim .gonder')].find(gor), gs = g && getComputedStyle(g), ik = g && g.querySelector('svg') && getComputedStyle(g.querySelector('svg')).color;
+  return { pp: document.documentElement.getAttribute('data-pp'), zemin: bz !== 'rgba(0, 0, 0, 0)' ? bz : hz, yasak: [...new Set(k)].slice(0, 10), yasakSay: k.length, gonder: g ? { bg: gs.backgroundColor, ikon: ik || gs.color } : null };
 };
-const satir = []; let kotu = 0;
-for (const w of [375, 1280]) for (const tema of ['acik', 'koyu']) for (const [yol, ilk] of YOL) {
-  const c = await b.newContext({ viewport: { width: w, height: 812 }, colorScheme: tema === 'koyu' ? 'dark' : 'light' }); const p = await c.newPage();
-  const r = { w, tema, yol, ilk, adim: [] };
-  try {
-    await p.goto(`${U}${yol}?palet=${ilk}&tema=${tema}`, { waitUntil: 'load' }); await p.waitForTimeout(1500);
-    r.adim.push(await durum(p)); await dokun(p); r.adim.push(await durum(p)); await dokun(p); r.adim.push(await durum(p));
-    const [a0, a1, a2] = r.adim;
-    r.gecti = a0.pp === ilk && a0.basildi === 'false' && a1.pp === 'p4' && a1.basildi === 'true' && a2.pp === ilk && a2.basildi === 'false' && !!a2.kayit && a2.kayit.palet === ilk && a2.kayit.baslik === 'claude';
-  } catch (e) { r.kor = String(e.message || e).split('\n')[0].slice(0, 160); r.gecti = false; }
-  await c.close(); satir.push(r); if (!r.gecti) kotu++;
-  console.log(`${w} ${tema.padEnd(4)} ${(yol + ' ' + ilk).padEnd(12)} ${r.gecti ? '✓' : '✗'} ${r.kor ? 'KÖR ' + r.kor : r.adim.map(x => x.pp + (x.basildi === 'true' ? '●' : '○')).join(' → ')}`);
+const b = await chromium.launch();
+for (const yol of ['/', '/app', '/robots']) for (const [w, h] of [[375, 812], [1280, 812]]) for (const tema of ['light', 'dark']) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: tema }); const p = await ctx.newPage(); const kons = []; p.on('pageerror', e => kons.push(String(e).slice(0, 120)));
+  await p.goto(U + yol, { waitUntil: 'load' }); await p.waitForTimeout(2600);
+  const r = await p.evaluate(OLC, [YASAK]); const bul = [];
+  if (r.pp !== 'ppb') bul.push(`data-pp ${r.pp}`);
+  if (r.zemin !== ZEMIN[tema]) bul.push(`zemin ${r.zemin} ≠ ${ZEMIN[tema]}`);
+  if (r.yasakSay) bul.push(`kaynaksız kırmızı/turuncu ${r.yasakSay}: ${r.yasak.join(' | ')}`);
+  if (yol === '/app') { if (!r.gonder) bul.push('gönder bulunamadı (kör)'); else { if (r.gonder.bg !== YESIL) bul.push(`gönder ${r.gonder.bg}`); if (!/^rgb\(([0-3]?\d), ([0-3]?\d), ([0-3]?\d)\)/.test(r.gonder.ikon)) bul.push(`gönder ikonu koyu değil ${r.gonder.ikon}`); } }
+  if (kons.length) bul.push('sayfa hatası: ' + kons.join(' | '));
+  hata.push(...bul); sonuc.push({ yol, w, tema, ...r, bulgu: bul });
+  console.log(bul.length ? '✗' : '✓', yol, `${w}×${h}`, tema === 'dark' ? 'koyu' : 'açık', bul.join(' ; ').slice(0, 300)); await ctx.close();
 }
-console.log(`\nS11-1 · ${satir.length} yol × hâl · geçen ${satir.length - kotu} · tutmayan ${kotu} · ${U}`);
-if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify({ adres: U, satir }, null, 1));
-await b.close(); srv.close(); process.exit(kotu ? 1 : 0);
+await b.close(); srv.close();
+console.log(`F3 renk: ${sonuc.filter(x => !x.bulgu.length).length}/${sonuc.length} · bulgu ${hata.length}`);
+if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify({ olcut: 'F3 · PPB = Claude iPhone zemini + Recla Beyni yeşili · kaynaksız kırmızı/turuncu 0', sonuc, hata }, null, 1));
+process.exit(hata.length ? 1 : 0);

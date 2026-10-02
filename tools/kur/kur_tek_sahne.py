@@ -81,7 +81,7 @@ def palet(sina=False):
     for h in hata[:8]: print('  ', h)
     if gerekcesiz or hata or sina: return 1 if (gerekcesiz or hata) else 0
     a.write_text(y); (K / 'prototip/palet-site.css').write_text(site)
-    (K / 'palet/paletler.json').write_text(json.dumps({'sira': kp.SIRA, 'varsayilan': 'ppb', 'paletler': kp.P, 'aa': tablo}, ensure_ascii=False, indent=1) + '\n')
+    (K / 'palet/paletler.json').write_text(json.dumps({'sira': kp.SIRA, 'varsayilan': 'ppb', 'paletler': kp.P, 'aa': tablo, 'kaynak': {'ppb': kp.PPB_KAYNAK}}, ensure_ascii=False, indent=1) + '\n')
     print('yazıldı: app/index.html · prototip/palet-site.css · palet/paletler.json'); return 0
 
 
