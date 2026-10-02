@@ -30,9 +30,9 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const A = process.env.TEK_URL || `http://127.0.0.1:${srv.address().port}/app`;
 const b = await chromium.launch();
 const bekle = ms => new Promise(r => setTimeout(r, ms));
-// 2 Eki (şef Recla Move [336795] "/app vurgu rengi #FF0033 olmalı" · kullanıcı 28 Eyl 06:29): PPB /app CTA #FF0033 (yazı 19 px kalın, büyük yazı AA 3:1).
 // Telefonda (< 960 px) üstteki renk satırı gizli (ekranın %28'i prototip katmanıydı); aynı anahtar Ayarlar › Görünüm'de → ölçüm o ekranda.
-const HEX = { ff: 'rgb(255, 0, 51)', mevcut_acik: 'rgb(174, 27, 57)', mevcut_koyu: 'rgb(218, 50, 80)' };  // #FF0033 · #AE1B39 · #DA3250
+// 2 Eki 03:1x şef durdurma: /app CTA #FF0033 değişikliği geri alındı (kullanıcı itirazı, kaynak ölçülüyor) → PPB CTA #E0002E.
+const HEX = { ff: 'rgb(224, 0, 46)', mevcut_acik: 'rgb(174, 27, 57)', mevcut_koyu: 'rgb(218, 50, 80)' };  // #E0002E · #AE1B39 · #DA3250
 
 // sayfanın içinde: anahtar düğmeleri (görünür + üstte) · CTA'lar · kök öznitelikleri · yerleşim
 const OLC = () => {

@@ -1146,14 +1146,6 @@ a.cm-marka:active{opacity:.6}
 #kok .cekmece-alt .dg.birincil{background:var(--etiket)!important;color:var(--bg)!important;border-color:transparent!important;box-shadow:0 4px 16px -6px rgba(0,0,0,.35)}
 #kok .cekmece-alt .avatar{background:#2B2A28!important;color:#fff!important}
 #kok .cekmece .cm-bas>span:last-child{color:var(--etiket2)!important}
-/* ── TEK UYUM renk (2 Eki · şef Recla Move [336795]: "/app vurgu rengi #FF0033 olmalı" · kullanıcı 28 Eyl 06:29 #FF0033 karesi "rengimiz de buydu cani ver" · S11) ──
-   PPB /app jetonu --kirmizi #E0002E idi (AA için türetilmiş: beyaz yazı 4,99; #FF0033 + beyaz 3,96). Kural 7: kullanıcının açık kararı türetmeyle ezilmez → gönder,
-   rozet, tek CTA, logo #FF0033. Beyaz YAZI taşıyan öğelerde metin rengi aşağıda ayrıca ölçülür (AA). "Mevcut /app" anahtarı (S11-2) kendi rengini korur. */
-html:root[data-pp="ppb"]:not([data-palet="mevcut"]) #kok{--kirmizi:#FF0033}
-/* AA (ölçüldü 2 Eki, 375/1280 × açık/koyu, 6 ekran): #FF0033 zeminde beyaz yazı taşıyan yalnız 3 öğe var. Tek CTA yazısı 19 px kalın = WCAG "büyük yazı"
-   (≥ 18,66 px kalın, eşik 3:1; 3,96 geçer). Rakamlı rozet ve sayaç 13-14 px: büyük yazı olamaz → #E0002E (beyaz 4,99) kalır; gönder, işaret, logo ve CTA #FF0033. */
-html:root[data-pp="ppb"]:not([data-palet="mevcut"]) #kok .dg.birincil{font-size:19px;font-weight:700}
-html:root[data-pp="ppb"]:not([data-palet="mevcut"]) #kok :is(.rozet,.sayac){background:#E0002E}
 /* ara denetim 2 Eki Y4 (madde 13 KALDI): 1280 çerçevesinde sohbetin kaydırma alanı 270 px; liste en alta kayınca iş paneli (İptal) başlık çubuğunun
    arkasına çıkıyordu (9 ölçümün 7'si). Panel iş sürerken kaydırma alanının tepesine yapışır (başlığın hemen altı); bitince akıştaki yerine döner. */
 #kok .kaydir .is-panel:not(.kapaniyor){position:sticky;top:calc(var(--gu) + 48px);z-index:6;background:var(--kart);box-shadow:0 6px 18px -10px rgba(0,0,0,.25)}
