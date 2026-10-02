@@ -39,14 +39,14 @@
   var S = {
     tr: {baslik: "RECLA BEYNİ", kapi: "ONAY KAPISI", kapiAlt: "sen onaylamadan gitmez", girdi: "GİRDİ", cikti: "ÇIKTI", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "boşta", yeni: "yeni hareket", durdu: "akış durdu", okunuyor: "veri okunuyor…", canli: "son yazım ", durduSon: "akış durdu · son güncelleme ",
-      veriYok: "akış durdu · veri alınamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
+      veriYok: "kayıt okunamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
       bekliyor: " bekliyor", tekrar: "▶ tekrar", nehir: "AKIŞ NEHRİ · son ", satir: " satır", kaynak: "KAYNAK İZİ", kimlik: " kaynak izi kimliği", dis: " dış bağlantı",
       buCevap: "BU SAYFA", kart: "kart: ", kartYok: "müşteri kartı yok", akisYok: "bu müşteri için canlı akış yok", izler: " iz", cizildi: " çizildi",
       sahipSatir: " satır bu müşterinin (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
       sinaps: "Recla Beyni: çalışan robot = ışık · onay kapısı = çizgi", robotYok: "bu robotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
     en: {baslik: "RECLA BRAIN", kapi: "APPROVAL GATE", kapiAlt: "nothing leaves without your yes", girdi: "INPUT", cikti: "OUTPUT", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "idle", yeni: "new movement", durdu: "feed stopped", okunuyor: "reading data…", canli: "last write ", durduSon: "feed stopped · last update ",
-      veriYok: "feed stopped · no data", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
+      veriYok: "records unavailable", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
       bekliyor: " waiting", tekrar: "▶ replay", nehir: "FLOW RIVER · last ", satir: " rows", kaynak: "SOURCE TRACE", kimlik: " source-trace ids", dis: " outside links",
       buCevap: "THIS PAGE", kart: "card: ", kartYok: "no customer card", akisYok: "no live feed for this customer", izler: " traces", cizildi: " drawn",
       sahipSatir: " rows are this customer's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named robots", calisan: " running", sistem: " systems", arac: " tools",
@@ -81,7 +81,7 @@
     var kp = pp ? (getComputedStyle(kok).getPropertyValue("--pp-kapi") || "").trim() : ""; KAPI = kp || (pp ? (a ? "#8A5A00" : "#E8B45A") : "rgba(224,122,87,.95)"); }
 
   // ── ortak veri ──
-  var veri = null, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;
+  var veri = null, veriHata = null, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;
   // S5-2 (1 Eki · kural 12): "akış durdu" kararı ve gösterilen saat EN YENİ KAYDIN zamanından (son[].zaman); son_yazim yalnız dosyanın yazıldığı an
   //   (yazıcı 15 dk'da bir yazar, kayıt olmasa da tazelenir → kayıt 2 sa 10 dk eskiyken "canlı · son yazım 27 dk önce" yazıyordu).
   function sonKayit(v) { var z = 0; ((v && v.son) || []).forEach(function (r) { var t = Date.parse(r && r.zaman); if (t > z) z = t; }); return z ? new Date(z).toISOString() : null; }
@@ -239,23 +239,19 @@
     // sinaps şeridi: 8 nöron (son satırın tazeliğiyle yanar) → sinaps (onay kapısı) → çıktı
     var c = this.c, L = this.L, b = this, v = veri, son = (v && v.son) || [], n = KUME.length, x0 = L.W < 560 ? 12 : 150, x1 = L.W - (L.W < 560 ? 70 : 170), cy = L.H / 2;
     // dar ekranda da iki etiket (ADIM 4: pb-v2-site farkı "RECLA BEYNİ / MONEY IN · 0 dar ekranda çizilmiyor"): üstte küçük, sıra aşağı iner
-    // B grubu (2 Eki · şef, madde 6 önerisi): telefonda (<560 px) bant 111 → ~70 px; tuval 40 px'e inince (CSS) sık yerleşim: etiketler 8 px, nöron 5 px
-    var sik = L.W < 560 && L.H < 50, dy = sik ? 19 : null, rr = sik ? 5 : 7;
     if (L.W >= 560) this.yazi(T().baslik, 12, cy, {p: 11});
-    else if (sik) { this.yazi(T().baslik, 12, 6, {p: 8}); this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, 6, {h: "right", p: 8, r: odul && odul.satir > 0 ? yesilYazi() : SOLUK, k: "500"}); }
     else { cy += 6; this.yazi(T().baslik, 12, 8, {p: 9}); this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, 8, {h: "right", p: 9, r: odul && odul.satir > 0 ? yesilYazi() : SOLUK, k: "500"}); }
     KUME.forEach(function (k, i) {
       var x = x0 + (x1 - x0) * (i + .5) / n, sat = son.find(function (s) { return s.robot === k[0]; }), dk = sat ? (Date.now() - new Date(sat.zaman).getTime()) / 60000 : 1e9;
       var tazelik = v && !durdu(v) ? (dk <= 60 ? 1 : dk <= 1440 ? .45 : 0) : 0, p = b.parlak[k[0]] || {g: 0}, g = Math.max(tazelik, p.g);
-      var ny = sik ? dy : cy - 7;
-      c.beginPath(); c.arc(x, ny, rr, 0, 7); c.fillStyle = g > .02 ? "rgba(52,199,89," + (.25 + .75 * g) + ")" : ink(.16); c.fill();
+      c.beginPath(); c.arc(x, cy - 7, 7, 0, 7); c.fillStyle = g > .02 ? "rgba(52,199,89," + (.25 + .75 * g) + ")" : ink(.16); c.fill();
       c.strokeStyle = ink(.28); c.stroke();
-      if (i < n - 1) { c.beginPath(); c.moveTo(x + rr + 1, ny); c.lineTo(x + (x1 - x0) / n - rr - 1, ny); c.strokeStyle = ink(.12); c.stroke(); }
-      b.yazi(k[2], x, sik ? 32 : cy + 14, {h: "center", p: sik ? 8 : 8.5, r: SOLUK, k: "500"});
+      if (i < n - 1) { c.beginPath(); c.moveTo(x + 8, cy - 7); c.lineTo(x + (x1 - x0) / n - 8, cy - 7); c.strokeStyle = ink(.12); c.stroke(); }
+      b.yazi(k[2], x, cy + 14, {h: "center", p: 8.5, r: SOLUK, k: "500"});
     });
-    var gx = x1 + 22; c.lineWidth = 4 + this.kapiIsik * 4; c.strokeStyle = this.kapiIsik > .02 ? YESIL : KAPI; c.beginPath(); c.moveTo(gx, sik ? 12 : cy - 20); c.lineTo(gx, sik ? 26 : cy + 6); c.stroke(); c.lineWidth = 1;
-    this.yazi(dil() === "en" ? "GATE" : "KAPI", gx, sik ? 33 : cy + 16, {h: "center", p: sik ? 8 : 8.5, r: SOLUK, k: "500"});
-    var ox = gx + 26; c.fillStyle = this.ciktiIsik > .02 ? YESIL : ink(.6); c.fillRect(ox - 4, sik ? 15 : cy - 11, 8, 8);
+    var gx = x1 + 22; c.lineWidth = 4 + this.kapiIsik * 4; c.strokeStyle = this.kapiIsik > .02 ? YESIL : KAPI; c.beginPath(); c.moveTo(gx, cy - 20); c.lineTo(gx, cy + 6); c.stroke(); c.lineWidth = 1;
+    this.yazi(dil() === "en" ? "GATE" : "KAPI", gx, cy + 16, {h: "center", p: 8.5, r: SOLUK, k: "500"});
+    var ox = gx + 26; c.fillStyle = this.ciktiIsik > .02 ? YESIL : ink(.6); c.fillRect(ox - 4, cy - 11, 8, 8);
     if (L.W >= 560) this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, cy - 7, {h: "right", p: 10, r: odulRenk(odul && odul.satir > 0)});
   };
   Bant.prototype.ciz_hareket = function () {
@@ -339,12 +335,12 @@
       if (v && v.son) parca.push(v.son.filter(function (s) { return s.sahip === this.id; }, this).length + t.sahipSatir);
     }
     if (!yuklendi) { this.durumEl.textContent = this.durumYazi = t.okunuyor; return; }
-    if (!v) { el.setAttribute("data-durdu", ""); parca.push(t.veriYok); }
+    // F2 (2 Eki · şef fark listesi): "akış durdu · veri alınamadı · ▶ tekrar" kırık hâli yok; veri yoksa tek satır ve ölçülen neden (HTTP kodu ya da ağ)
+    if (!v) { el.setAttribute("data-durdu", ""); this.durumEl.textContent = this.durumYazi = t.veriYok + " (" + (veriHata || "████") + ")"; this.durumEl.title = "/robots/hareket.json → " + (veriHata || "████"); if (this.dugme) this.dugme.style.display = "none"; return; }
+    if (this.dugme) this.dugme.style.display = "";
     else {
       if (durdu(v)) el.setAttribute("data-durdu", ""); else el.removeAttribute("data-durdu");
-      // telefonda tek satırlık /app bandı (B grubu): "akış durdu · son güncelleme 3 sa önce" sığmıyordu → "akış durdu · 3 sa önce" (tam metin title'da)
-      var tek = el.classList.contains("bb-app") && this.tv.clientHeight < 50;
-      parca.unshift((durdu(v) ? (tek ? t.durdu + " · " : t.durduSon) : t.canli) + once(sonKayit(v) || v.son_yazim));
+      parca.unshift((durdu(v) ? t.durduSon : t.canli) + once(sonKayit(v) || v.son_yazim));
       var sy = v.sayac || {};
       if (this.tur === "cevap") { var iz = this.kaynakIzi(); parca.push(iz.kim.length + t.kimlik, iz.dis + t.dis); }
       else if (this.tur === "robot") {
@@ -373,7 +369,7 @@
     // öteki bantlar: satır sınırı CSS'teki gibi (dar 3 · geniş 2); sınır aşılınca "…" ile kesmek yerine parça yazılmaz (ADIM 4, /robots 375 ölçümü)
     // genişlik span'dan değil kapsayıcıdan (.bb-durum, esnek): span metne göre daralır, ilk kısa metin sınırı kendini küçültürdü
     var kap = this.durumEl.parentNode, cw = kap ? kap.clientWidth - 18 : 0;
-    if (cw > 40) { var fs = parseFloat(getComputedStyle(this.durumEl).fontSize) || 13, sat = this.el.classList.contains("bb-ana") || this.el.classList.contains("bb-app") ? (this.tv.clientHeight < 50 ? 1 : 2) : (innerWidth < 640 ? 3 : 2); sinir = Math.min(sinir, Math.floor(cw / (fs * .62)) * sat - 8); }
+    if (cw > 40) { var fs = parseFloat(getComputedStyle(this.durumEl).fontSize) || 13, sat = this.el.classList.contains("bb-ana") || this.el.classList.contains("bb-app") ? 2 : (innerWidth < 640 ? 3 : 2); sinir = Math.min(sinir, Math.floor(cw / (fs * .62)) * sat - 8); }
     parca.forEach(function (x) { if (!g.length || (g.join(" · ") + " · " + x).length <= sinir) g.push(x); });
     this.durumYazi = g.join(" · "); this.durumEl.textContent = this.durumYazi; this.durumEl.title = tam;
     this.tv.setAttribute("aria-label", T().baslik + ": " + tam);
@@ -435,7 +431,7 @@
   function oku(ilk) {
     var sahipler = {}; bantlar.forEach(function (b) { if (b.tur === "musteri" && V.sahip[b.id]) sahipler[b.id] = V.sahip[b.id]; });
     return Promise.all([
-      al("/robots/hareket.json").then(function (v) { return v; }, function () { return null; }),
+      al("/robots/hareket.json").then(function (v) { veriHata = null; return v; }, function (e) { veriHata = /^\d{3}$/.test(e && e.message) ? e.message : (dil() === "en" ? "network error" : "ağ hatası"); return null; }),
       Promise.all(Object.keys(sahipler).map(function (id) { return al(sahipler[id]).then(function (v) { sahipVeri[id] = v; }, function () { sahipVeri[id] = null; }); })),
       ilk ? al("/beyin/odul.json").then(function (o) { odul = o; }, function () { odul = null; }) : null
     ]).then(function (r) {

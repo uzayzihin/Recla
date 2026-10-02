@@ -107,6 +107,16 @@ for (const w of [375, 1280]) { const { p, h, acilis } = await ac('/app', w, 'lig
   const ok9 = izler.every(x => x.ok) && !h.length; if (!ok9) kotu++; sonuc.push({ etkilesim: '/app', w, izler, hata: h, ok: ok9 });
   console.log(ok9 ? '✓' : '✗', 'etkileşim /app', w, izler.map(x => `${x.ad}: oturan ${x.oturan}${x.gizli ? ' (gizli)' : ''}${x.belirmeDisari.length ? ' · belirmede kutu dışı ' + x.belirmeDisari.join('/') : ''} altı dolu ${x.kirli.length} düğme ${x.dugme.length}`).join(' · '), h[0] || '');
   await p.close(); }
+// (10) F2 (2 Eki şef fark listesi): veri yokken bant kırık değil: tek satır + ölçülen neden (HTTP kodu / ağ), '▶ tekrar' görünmez, 'akış durdu · veri alınamadı' 0
+//      · /app'te üst bant (.bb-app) görünmez (her genişlik). Bant CSS'i sayfalara basılı olduğundan bu satır basımdan sonra yeşerir (kur_tek_onarim.bant_css).
+for (const [yol, w] of [['/', 375], ['/', 1280], ['/app', 375], ['/app', 1280]]) { const { p, h } = await ac(yol, w, 'light', 'yok');
+  const r = await p.evaluate(() => { const app = document.querySelector('.bb-app'), gor = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const bant = [...document.querySelectorAll('.bb')].filter(e => gor(e) && !e.classList.contains('bb-yan')), sp = bant.map(e => e.querySelector('.bb-durum span')).filter(Boolean);
+    return { appBant: gor(app), metin: sp.map(x => x.textContent), satir: sp.map(x => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight || 18) || 0)),
+      tekrar: bant.some(e => [...e.querySelectorAll('button')].some(gor)), kirik: /veri alınamadı|no data/.test(document.body.innerText.replace(/████[^\n]*/g, '')) }; });
+  const ok10 = !r.appBant && !r.tekrar && !r.kirik && r.metin.every(t => /\((\d{3}|ağ hatası|network error)\)$/.test(t)) && r.satir.every(n => n <= 1) && !h.length;
+  if (!ok10) kotu++; sonuc.push({ veriYok: yol, w, ...r, hata: h, ok: ok10 });
+  console.log(ok10 ? '✓' : '✗', 'veri yok ·', yol, w, `/app bandı ${r.appBant ? 'GÖRÜNÜR' : 'yok'} · tekrar ${r.tekrar ? 'görünür' : 'yok'} · kırık metin ${r.kirik ? 'VAR' : '0'} ·`, JSON.stringify(r.metin), 'satır', r.satir.join('/'), h[0] || ''); await p.close(); }
 for (const fx of ['yok', 'eski', 'taze']) { const { p } = await ac('/', 1280, 'light', fx); const r = await p.evaluate(OLC);
   const ok2 = fx === 'taze' ? (r.canli.length === 1 && r.canli[0] === 'akis') : r.canli.length === 0; if (!ok2) kotu++; sonuc.push({ fikstur: fx, canli: r.canli, ok: ok2 });
   console.log(ok2 ? '✓' : '✗', 'kural 12 ·', fx, '→ canlı:', r.canli.join(',') || '0'); await p.close(); }
