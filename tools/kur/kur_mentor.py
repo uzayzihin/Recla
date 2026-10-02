@@ -384,7 +384,7 @@ def mentor_sayfa(v, dur_tab, basim):
              "Teşhis görüşmesinde işinin nereden alıcı kaçırdığına birlikte bakarız.").replace("<h2>", '<h2 id="cagriBaslik">', 1) + "</section>")
     g.append(gezin([("Ana sayfa", "/"), ("Uygulama", "/app"), ("Robotlar", "/robots"), ("Zincir", "/zincir"),
                     ("CryptoHighway yolun neresinde", "/zincir/cryptohighway/mentor"), ("CryptoHighway sitesi", "/zincir/cryptohighway"),
-                    ("Run Keyboard", "/app/runkeyboard"), ("Vakalar", "/vaka")]))
+                    ("The Run Keyboard", "/app/runkeyboard"), ("Vakalar", "/vaka")]))
     g.append('<p class="guncel">Son güncelleme: %s</p>' % E(tarih(v["uretildi"])))
     return "".join(g), ids
 

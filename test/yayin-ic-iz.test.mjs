@@ -169,3 +169,33 @@ test('kırmızı · hareket kaydı: şef · kullanıcı sözü · oturum numaras
     'robots/hareket/index.html: şef sözcüğü 1', 'robots/hareket/index.html: oturum numarası 1', 'robots/hareket/index.html: müşteri 1',
   ]);
 });
+
+// B52 · yapım düzeninin iç terimi (fiş · başsız · işçi oturumu · eylem defteri) görünür metinde 0: her yayın HTML'inin <script>/<style>
+//   dışı metni + gün paketlerinin metin alanları. Ekten bağımsız gövde aranır ("fişleriyse" de sayılır); "afiş" · "fişek" sayılmaz.
+//   Ölçülmüş sorgu ve alıntı (span.m-ham · <q> · <blockquote>) içindeki birebir söz sayılmaz (kullanıcının “fişi uygula” sözü gibi).
+const IC_TERIM = /(?<![\p{L}])(?:[Ff]iş(?!ek|e?k\p{Ll})|FİŞ|[Bb]aşsız)|[İi]şçi oturum|[Ee]ylem defter/gu;
+export function icTerim(dosyalar = yayin().filter((r) => r.endsWith('.html') || HAREKET.test(r)), oku = (r) => readFileSync(path.join(KOK, r), 'utf8')) {
+  const s = [];
+  for (const r of dosyalar) {
+    const t = oku(r);
+    const metin = r.endsWith('.json') ? hareketMetni(r, t).metin : coz(alintisiz(t).replace(/<script[\s>][\s\S]*?<\/script>|<style[\s>][\s\S]*?<\/style>|<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' '));
+    const n = (metin.match(IC_TERIM) || []).length;
+    if (n) s.push(`${r}: iç terim ${n}`);
+  }
+  return s;
+}
+
+test('B52 · görünür iç terim (fiş · başsız · işçi oturumu · eylem defteri) 0, gün paketleri dahil', () => {
+  assert.deepEqual(icTerim(), []);
+});
+
+test('kırmızı · B52: ekli ve büyük harfli iç terim yakalanır; afiş, fişek, alıntı ve betik içi sayılmaz', () => {
+  const satir = (o) => ({ z: '10:00', k: 'defter', s: 'H2', r: 'Recla', t: 'olcum', h: '', o: '', on: 'yok', kv: 0, sn: null, pr: null, ...o });
+  const sahte = {
+    'a.html': '<p>Satırda tuş (Recla’nın fişi mi, iş akışı mı)</p><td>FİŞ · SATIŞ ROBOTU</td><span>kuralı fişte</span>',
+    'b.html': '<p>Başsız oturumu olup</p><p>işin fişleriyse</p>',
+    'c.html': '<p>Koltuk bir afişte değil; fişek</p><q>fişi uygula</q><span class="m-ham">eylem defteri</span><script>var a="fiş";</script><!-- fiş 20260928 -->',
+    'robots/hareket/gun/20260928.json': JSON.stringify({ satirlar: [satir({ h: 'örnek fiş reCAPTCHA 0 → 1' }), satir({ o: 'eylem defteri 21 satır' })] }),
+  };
+  assert.deepEqual(icTerim(Object.keys(sahte), (r) => sahte[r]), ['a.html: iç terim 3', 'b.html: iç terim 2', 'robots/hareket/gun/20260928.json: iç terim 2']);
+});
