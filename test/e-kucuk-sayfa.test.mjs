@@ -1,0 +1,94 @@
+// E dalı e-kucuk-sayfa (fiş 20261002-2333 · VAAT S6 · A20 · D9/S15): /karsilastirma ana menü · /teshis/takip prototip notu 0 ·
+// /satin-al Kaynak İzi okunur adla + kaynakta iç hafıza adı 0 · gizlilik süzgecinde "hafıza adı" deseni (kırmızı örnekli).
+// Kırmızı örnek: aynı kurallar taban f484e6bd sayfalarında ihlal bulur.
+//   node --test test/e-kucuk-sayfa.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const K = join(dirname(fileURLToPath(import.meta.url)), '..');
+const TABAN = 'f484e6bd';
+const oku = f => readFileSync(join(K, f), 'utf8');
+const tabandan = f => { const r = spawnSync('git', ['-C', K, 'show', `${TABAN}:${f}`], { encoding: 'utf8', maxBuffer: 1 << 26 }); return r.status === 0 ? r.stdout : null; };
+const py = (args, opt = {}) => spawnSync('python3', args, { cwd: K, encoding: 'utf8', ...opt });
+const govde = s => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, ' ');
+const metin = s => govde(s).replace(/<[^>]+>/g, ' ');
+const FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.";
+const FIYAT_EN = 'The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business; at least $5,000/month. Plus a 10% performance share of the measured new profit.';
+const KAR = 'karsilastirma/index.html', TK = 'teshis/takip/index.html', SA = 'satin-al/index.html';
+
+// beklenen ana menü: pb2_site.src.js MENU + kur_pb_v2_site.menu_ek() (/ ve öteki sayfaların çizdiği sıra)
+const beklenenMenu = () => {
+  const r = py(['-c', `import sys, json, re; sys.path.insert(0, 'tools/kur'); import kur_tek_kars as k
+s, ek = k.menu_kaynak(); o = []
+for m in s:
+    o.append(m[0])
+    if m[0] == '/app': o += [g['yol'] for g in ek if g.get('ust') == '/app']
+for g in ek:
+    if g.get('ust') == '/app': continue
+    o.append(g['yol']); o += [x['yol'] for x in g.get('alt', [])]
+print(json.dumps(o + ['/app', '/app#b']))`]);
+  assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout); };
+const menuBaglari = s => { const m = s.match(/<nav class="menu-panel"[^>]*>([\s\S]*?)<\/nav>/); return m ? [...m[1].matchAll(/<a [^>]*href="([^"]+)"/g)].map(x => x[1]) : []; };
+
+const KURALLAR = {
+  [KAR]: {
+    'ana menü / ile aynı satırlar, aynı sıra': s => { const b = beklenenMenu(), m = menuBaglari(s); return JSON.stringify(m) === JSON.stringify(b) ? [] : [`menü ${m.length} bağ · beklenen ${b.length}`]; },
+    'üst çubukta yuvarlak menü + Giriş düğmesi': s => (/<summary class="yuvarlak" aria-label="Menü">/.test(s) && /<a class="yuvarlak sag" href="\/app"/.test(s)) ? [] : ['yuvarlak düğme yok'],
+  },
+  [TK]: {
+    'prototip notu 0': s => [...(s.match(/data-prototip-notu|>Prototip\.</g) || [])],
+    'görünen "prototip" 0': s => [...(metin(s).match(/prototip/gi) || [])],
+  },
+  [SA]: {
+    'kaynakta iç hafıza adı 0': s => [...(s.match(/hafıza [a-z0-9]+(?:-[a-z0-9]+)+/g) || [])],
+    'görünen "türetildi" 0': s => [...(metin(s).match(/türetildi/g) || [])],
+    'altyazı satırı izi 0 (vtt:/ASR:)': s => [...(s.match(/\b(?:vtt|ASR[\w-]*):\d/g) || [])],
+    'Kaynak İzi çipi satır kırar (adla uzadı · 375 taşma 0)': s => [...(s.match(/\.sa code\.k\{[^}]*white-space:nowrap/g) || [])],
+    'anayasa kodu 0 (kaynak dahil)': s => [...(s.match(/03-ANAYASA|kural \d/g) || [])],
+    // B56 fiyat dili (şef eki · dayanak SM F1 madde 4): fiyat satırı birebir, EN aynı anlam, Kaynak İzi Pricing + GET PAID NOW aynı paragrafta
+    'fiyat satırı (B56) TR + EN + iki Kaynak İzi': s => { const p = (s.match(/<p class="sa-fiyat-not"><span data-tr="Aylık abonelik ücreti[\s\S]*?<\/p>/) || [''])[0];
+      const h = []; if (!p.includes(`>${FIYAT_TR}</span>`)) h.push('TR cümle yok'); if (!p.includes(`data-en="${FIYAT_EN}"`)) h.push('EN yok');
+      if (!/>Bodmxk4H · Strategic Marketing · Pricing</.test(p) || !/>vnigEOnG · Strategic Marketing · GET PAID NOW</.test(p)) h.push('Kaynak İzi çipi');
+      if (!/<div class="sa-fiyat"><small data-tr="en az"[^>]*>en az<\/small> 5\.000 \$/.test(s)) h.push('büyük rakamda "en az" yok'); return h; },
+  },
+};
+// iki sayfada ortak: görünür kod çipinde kimlik varsa yanında okunur ad (kimlik · Kampüs · Başlık)
+const ADSIZ = s => [...govde(s).matchAll(/<code\b[^>]*>([^<]*)<\/code>/g)].map(m => m[1]).filter(t => /^[A-Za-z0-9]{8}$/.test(t.trim()));
+const ORTAK = { '#FF0033 · #E0002E 0': s => [...(s.match(/#FF0033|#E0002E/gi) || [])], '"müşteri" 0': s => [...(metin(s).match(/[Mm]üşteri|MÜŞTERİ/g) || [])], 'adsız kimlik çipi 0': ADSIZ };
+
+test('üç sayfa: bütün kurallar geçer', () => {
+  for (const [f, kk] of Object.entries(KURALLAR)) { const s = oku(f);
+    for (const [ad, fn] of Object.entries({ ...kk, ...ORTAK })) assert.deepEqual(fn(s), [], `${f} · ${ad}`); }
+  const s = oku(SA); const adli = [...govde(s).matchAll(/<code class="k"[^>]*>([^<]*)<\/code>/g)].map(m => m[1]);
+  assert.equal(adli.length, 27, '/satin-al kimlik çipi 27 (26 + B56 fiyat satırında Pricing ve GET PAID NOW, GEO 101 çipi o satırdan çıktı)');
+  assert.ok(adli.every(t => /^[A-Za-z0-9]{8} · (AI Automation|Strategic Marketing|Business Mastery) · \S/.test(t)), adli.find(t => !/ · /.test(t)));
+});
+
+test('kırmızı örnek: taban f484e6bd sayfalarında her kural ihlal bulur', t => {
+  for (const [f, kk] of Object.entries(KURALLAR)) { const s = tabandan(f);
+    if (s == null) { t.skip('taban commit yok'); return; }
+    for (const [ad, fn] of Object.entries(kk)) assert.ok(fn(s).length > 0, `kırmızı: ${f} · ${ad} tabanda 0 buldu`); }
+  assert.ok(ADSIZ(tabandan(SA)).length >= 20 && ADSIZ(tabandan(TK)).length === 2, 'kırmızı: adsız çip tabanda sayılmadı');
+});
+
+test('üreticiler: /karsilastirma kapıları + bayt eşit · kur_form takip notsuz · EN katmanı tutarlı · ortak blok aynı', () => {
+  const r = py(['tools/kur/kur_tek_kars.py', '--sina']); assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /✓ basılı sayfa üreticiyle eşit/);
+  const f = py(['-c', "import sys; sys.path.insert(0,'tools/kur'); import kur_form as k; t=k.takip(); s=k.tesekkur(); print(int('data-prototip-notu' in t), int('data-prototip-notu' in s), int('jmTJB6AG · Strategic Marketing' in t))"]);
+  assert.equal(f.stdout.trim(), '0 1 1', 'kur_form: takip notsuz + adlı, teşekkür kapsam dışı (değişmedi)');
+  const e = py(['tools/kur/kur_en.py', '--sina']); assert.equal(e.status, 0, e.stdout.slice(-400));
+  const sa = py(['tools/kur/kur_satin_al.py', '--sina']); assert.equal(sa.status, 0, sa.stdout + sa.stderr);
+});
+
+test('gizlilik süzgeci: "hafıza adı" deseni kırmızı örnekle yakalar, düz Türkçe yanlış alarm 0', () => {
+  const r = py(['tools/kur/gizlilik.py', '--kirmizi']); assert.equal(r.status, 0, r.stdout.slice(-600));
+  assert.match(r.stdout, /✓ yakaladı hafıza adı/);
+  const t = py(['-c', "import sys; sys.path.insert(0,'tools/kur'); import gizlilik as g; print(g.tara(open('satin-al/index.html',encoding='utf-8').read())['hafıza adı'], g.tara('hafıza kaydı açık')['hafıza adı'])"]);
+  assert.equal(t.stdout.trim(), '0 0');
+  const k = py(['-c', `import sys, subprocess; sys.path.insert(0,'tools/kur'); import gizlilik as g; s = subprocess.run(['git','show','${TABAN}:satin-al/index.html'],capture_output=True,text=True).stdout; print(g.tara(s)['hafıza adı'])`]);
+  assert.equal(k.stdout.trim(), '1', 'kırmızı: taban /satin-al hafıza adını süzgeç yakalamalı');
+});

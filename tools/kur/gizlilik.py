@@ -52,6 +52,9 @@ DESEN = {
     'iç referans adı': r'\bTRW\b',
     'tarihli iç kayıt': r'\b\d{1,2} (?:Eyl|Eki) (?:kaynak izi kararları|A·B·C)|ölçülmüş \(\d{1,2} (?:Eyl|Eki)\)',
     'ölçüm saat damgası': r'\b20\d\d-\d\d-\d\d \d\d:\d\d\b',
+    # E dalı e-kucuk-sayfa (fiş 20261002-2333 · D9): iç hafıza adı ("hafıza fiyat-5000-referans"). Ad tireli kimliktir; tiresiz "hafıza kaydı" ·
+    #   "hafıza 5" düz Türkçe/sayıdır, yakalanmaz (fişin 'hafıza [a-z0-9-]+' biçimi /robots ve /robots/hareket'te 5 dosyada yanlış alarm verirdi).
+    'hafıza adı': r'\bhafıza [a-z0-9]+(?:-[a-z0-9]+)+',
 }
 DESEN_RE = {k: re.compile(v) for k, v in DESEN.items()}
 
@@ -241,10 +244,11 @@ KIRMIZI = [
     ('iç belge adı', 'bkz. 03-ANAYASA.md'), ('iç referans adı', 'TRW uygulamasının ölçümü'),
     ('tarihli iç kayıt', '(28 Eyl kaynak izi kararları · 29 Eyl A·B·C sonucu)'), ('tarihli iç kayıt', 'kaydında ölçülmüş (28 Eyl)'),
     ('ölçüm saat damgası', '{"olcum":"2026-09-28 23:33"}'),
+    ('hafıza adı', 'aylık 5.000 $ (hafıza fiyat-5000-referans)'),
 ]
 # yanlış alarm olmamalı: Unicode kaçışı, değişken adı, istisna logo yazısı, düz Türkçe "Bölüm 3"
 YESIL = ['WhatsApp · SusuTown · ReactDOM · KaynakIz', '"\\u015eTER"', 'const useState2 = 1;', '>KPnYjr42</text>', 'Strategic Marketing Bölüm 3 · Kaynak İzi', 'çalışma 28 Eyl\'de başladı',
-         'Liste kampüs kayıtlarından ölçüldü (Eylül 2026 sonu)', '(Kaynak İzi kararları: mobil ayrıntılar kapsam dışı)', 'referans uygulamanın ölçümü']
+         'Liste kampüs kayıtlarından ölçüldü (Eylül 2026 sonu)', '(Kaynak İzi kararları: mobil ayrıntılar kapsam dışı)', 'referans uygulamanın ölçümü', 'hafıza kaydı açık · hafıza 5 satır']
 
 
 def kirmizi():
