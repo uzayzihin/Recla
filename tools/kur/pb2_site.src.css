@@ -297,3 +297,17 @@ Z .rozet--ok{background:var(--cip)!important;color:var(--murekkep)!important;box
 .pb2-adlar a i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--iyi,#1F7A3A)}
 .pb2-adlar a.hep{color:var(--soluk)}
 .pb2-hedef{outline:2px solid var(--murekkep);outline-offset:4px;border-radius:12px}
+
+/* ── C · site sayfaları (2 Eki · prototip/tek-site · şef Recla Move onayı: yalnız ortak katman) ──
+   S3-1 (S3 "Claude iPhone", 28 Eyl 22:32): asıl okunan metin her sayfada 17 px. Aa (17 → 19,125 → 21,25) bu kuralları da betikle ölçekler.
+   Kapsam: sınıfsız gövde öğeleri + sayfaların asıl metin sınıfları. Dışı: başlık · kod/kayıt (mono) · ikincil etiket (small · figcaption ·
+   footer · nav · header · label · düğme · summary · menü · time · rozet · çip · th) · prototip şeridi. Satır içi sınıfsız çocuk ebeveynini izler. */
+Z :is(main,article,.sayfa) :is(p,li,dd,dt,td,blockquote):not([class]):not(:is(small,figcaption,footer,nav,header,label,button,summary,.menu-panel,.alt-bilgi,.imza,time,.rozet,.cip,th,h1,h2,h3,h4,h5,h6,code,pre,#rc-serit,#rc-harita,#rc-gorunum,[data-proto]) *){font-size:17px!important;line-height:1.6}
+/* asıl metin sınıfları (ölçülen, 2 Eki): /robots açıklama · ad · sayaç · düz paragraf · cevap · /robots/hareket satırı · /randevu giriş ve dürüstlük
+   paragrafı · /isletme-test bandı · /vaka kartı. İkincil etiketler (kaynak satırı · lejant · alt satır · kanıt çipi · durum rozeti) kendi ölçüsünde kalır. */
+Z :is(main,article,.sayfa) :is(div.not,div.ad,p.duz,p.sayac,div.cevap,span.hk-is,p.giris,p.durust,div.bant,a.vk-kart){font-size:17px!important}
+Z :is(p,li,dd,dt,td,blockquote,div.not,div.ad,p.duz,p.sayac,div.cevap,span.hk-is,p.giris,p.durust,div.bant,a.vk-kart):not([class*=" "]) > :is(span,q,b,strong,em,i,a,cite,mark,u,s):not([class]){font-size:inherit!important}
+/* S12-1: sınıfsız bölüm başlığı (h2) her sayfada /robots-/yatirimci tipinde: 22 px (375) → 27 px (1280) · 700 · -.02em · 1.25 (yatirimci.html h2) */
+Z h2:not([class]):not(:is(#rc-serit,#rc-harita,#rc-gorunum,[data-proto]) *){font-family:var(--yazi)!important;font-weight:700!important;font-size:clamp(22px,5vw,27px)!important;line-height:1.25!important;letter-spacing:-.02em!important;text-transform:none!important}
+/* S3-2: kod ve kayıt yazısı genel "monospace" değil, Claude kod yığını (ui-monospace · SF Mono · SFMono-Regular · Menlo …) */
+Z :is(code,pre,kbd,samp,tt){font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace!important}

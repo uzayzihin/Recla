@@ -64,6 +64,19 @@ def js():
     return s
 
 
+# C · site sayfaları (2 Eki): S3-1 asıl metin 17 px · S12-1 sınıfsız h2 /yatirimci tipi · S3-2 kod yığını. Ölçüm tek_site (scratch olc.mjs) sayfada
+# yapılır; bu kapı yalnız kuralların CSS'te durduğunu sınar (kırmızı: biri silinince yakalanır).
+C_KURAL = {
+    'S3-1': (r'\(p,li,dd,dt,td,blockquote\):not\(\[class\]\):not\(:is\([^)]*\) \*\)\{font-size:17px!important', ),
+    'S12-1': (r'h2:not\(\[class\]\):not\(:is\([^)]*\) \*\)\{[^}]*font-size:clamp\(22px,5vw,27px\)!important[^}]*letter-spacing:-\.02em!important', ),
+    'S3-2': (r':is\(code,pre,kbd,samp,tt\)\{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace!important', ),
+}
+
+
+def c_kapi(c):
+    return [k for k, (rx,) in C_KURAL.items() if not re.search(rx, c)]
+
+
 def blok():
     return '<style id="pb2-site">' + css() + '</style><script id="pb2-site-js">' + js() + '</script>'
 
@@ -79,6 +92,14 @@ def sayfalar():
 
 
 if __name__ == '__main__':
+    eksik = c_kapi(css())
+    if eksik:
+        sys.exit('KAPI: ortak katmanda kural yok: %s. BASILMADI' % ', '.join(eksik))
+    if '--sina' in sys.argv:
+        c0 = css()
+        kirmizi = [c_kapi(re.sub(rx, '', c0, count=1)) == [k] for k, (rx,) in C_KURAL.items()]
+        assert all(kirmizi), 'C kapısı kırmızı örneği kaçırdı'
+        print('C kapısı: yeşil 3/3 · kırmızı %d/3 yakalandı' % sum(kirmizi))
     b = blok()
     n = 0
     for p, r, s in sayfalar():
