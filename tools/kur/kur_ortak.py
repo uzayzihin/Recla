@@ -688,6 +688,18 @@ class Metin:
     def ph(self,tr,en):
         self.n+=1; key="k%d"%self.n; self.tr[key]=tr; self.en[key]=en; return key
 def k(*ids): return " ".join('<code class="k">%s</code>'%i for i in ids)
+# B53-3 (D9 · S15): kimliğin yanında dersin okunur adı. Ad kimlikler3.js RC_KIMLIK'ten (kartın başlığından basılır, kimlik_ekle.ad_bul);
+#   ilk parça = ders adı. Ad yoksa DURUR (uydurma yok).
+def _rc_kimlik():
+    t = (pathlib.Path(__file__).resolve().parent / "kimlikler3.js").read_text(encoding="utf-8")
+    return json.loads(re.search(r"window\.RC_KIMLIK = (\{.*?\});\n", t).group(1))
+def kad(*ids):
+    import html as _h
+    M = _rc_kimlik(); out = []
+    for i in ids:
+        if i not in M: raise SystemExit("kimliğin okunur adı yok: %s" % i)
+        out.append('<code class="k">%s</code> <span class="k-ad" style="font-size:13px;font-weight:400;letter-spacing:0;white-space:nowrap;color:var(--soluk)">%s</span>' % (i, _h.escape(M[i].split(" · ")[0])))
+    return " ".join(out)
 def rozet(m,tr,en,olcum=False):
     # Rozet kısaltma taşır ("ölçüldü", "kaynak izli çıpa"). Ekran okuyucuya ne olduğu söylenir.
     ad = "Recla'nın kendi ölçümü" if olcum else "kaynak etiketi"

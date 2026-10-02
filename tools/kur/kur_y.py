@@ -22,7 +22,7 @@ def yatirimci():
     # Şef hükmü 28 Eyl 16:xx (yalnız prototip; ders nLpkaA3M ASR:329 "move header navbar and footer into layout"): tasarım aynı,
     # yalnız ortak menü (TR·EN menünün içinde) ve ortak alt bilgi eklenir. Kullanıcı 05:4x: "simdiki yatirimci sayfasi siyah oyle kalsin".
     b=[JS_ISARET,dil_ui(),'<main class="sayfa">',ust(m, kendi="/yatirimci")]
-    b.append('<section class="hero hero-y"><div class="hero-sol"><h1 data-giris="1">'+S("Teknopark ve üye işletmelere alıcı getiren %s adım."%AD[0],"%s steps that bring buyers to technopark businesses."%AD[1].capitalize())+' '+k("e5bkcnDJ","SJ9l98kf","rRE438X3","UIW8S9SA")+'</h1>'
+    b.append('<section class="hero hero-y"><div class="hero-sol"><h1 data-giris="1">'+S("Teknopark ve üye işletmelere alıcı getiren %s adım."%AD[0],"%s steps that bring buyers to technopark businesses."%AD[1].capitalize())+' '+kad("e5bkcnDJ","SJ9l98kf","rRE438X3","UIW8S9SA")+'</h1>'
       '<div class="onbes" data-giris="2">'
       '<div class="p"><span>'+S("Sonuç","Outcome")+'</span><p>'+S("Firmalarınıza, reklam bütçesini büyütmeden, ölçülebilir müşteri kazandırıyoruz.","We bring your companies measurable customers, without growing their ad budgets.")+' '+k("X6bW5BcZ","jmTJB6AG")+'</p></div>'
       '<div class="p"><span>'+S("Mekanizma","Mechanism")+'</span><p>'+S(*adim_cumlesi())+' '+k("y7Od6Ha0","qSMgFypg","uhgWRc4g")+'</p></div>'

@@ -170,7 +170,7 @@
       }
       var kp = p.querySelector("[data-menu-kapat]"); if (kp) kp.insertAdjacentHTML("beforeend", svg('<path d="M6 6l12 12M18 6L6 18"/>', ""));
       p.querySelectorAll("a[href]").forEach(function (a) { var ic = IK[a.getAttribute("href")]; if (ic) a.insertAdjacentHTML("afterbegin", svg(ic, "pb2-ik")); });
-      // B8 · E9 (birleştirici): E dalgası sayfaları menüde; Giriş'in altında Run Keyboard (S15 "en ustunde recla.app/app girisi"),
+      // B8 · E9 (birleştirici): E dalgası sayfaları menüde; Giriş → GEO robotu → Run Keyboard (S15 "en ustunde recla.app/app girisi"),
       //   sonra gruplar (ad + alt satır). Var olan bağlantı tekrarlanmaz; menü sözü TR/EN data-tr/data-en (sayfanın TOGGLE'ı çevirir).
       if (!p.querySelector("[data-menu-ek]")) {
         var iki = function (x) { return '<span data-tr="' + esc(x.tr) + '" data-en="' + esc(x.en) + '">' + esc((d.documentElement.lang || "tr").slice(0, 2) === "en" ? x.en : x.tr) + '</span>'; };
@@ -178,10 +178,11 @@
         MENU_EK.forEach(function (g) {
           if (p.querySelector('a[href="' + g.yol + '"]')) return;
           var alt = (g.alt || []).filter(function (x) { return !p.querySelector('a[href="' + x.yol + '"]'); });
-          var ht = (g.ust === "/app" ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
+          var sr = g.sonra ? p.querySelector('a[href="' + g.sonra + '"]') : null;
+          var ht = (g.ust === "/app" && !sr ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
             + '<a href="' + g.yol + '">' + iki(g) + '</a>'
             + (alt.length ? '<p class="pb2-menu-alt">' + alt.map(function (x) { return '<a href="' + x.yol + '">' + iki(x) + '</a>'; }).join(" · ") + '</p>' : '') + '</div>';
-          if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
+          if (sr) sr.insertAdjacentHTML("afterend", ht); else if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
         });
       }
       if (ara) p.appendChild(ara);  // S15-2: bağlantılardan sonra, hesap/Yeni iş satırından önce
