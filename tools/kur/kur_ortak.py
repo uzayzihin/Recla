@@ -594,7 +594,7 @@ class KutuDurdu(SystemExit):
 # Şef kararı 2 Eki (Ö1 · "ücretsiz ilk iş yok"): kayıtlı örnek teşhis paketindeki "ilk vaka ücretsiz" sözü yayında nötr cümleye döner;
 #   canlı akışın düzeltmesi ayrı iş. Değer hem düz hem &quot;-kaçışlı JSON içinde aynı kalır (tırnak içermez).
 ORNEK_PAKET_NOTR = (("ücretsiz, yalnız ilk vaka için; karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi",
-                     "örnek · teşhis ücretsiz; iş aylık abonelikle, ayda 5.000 $"),
+                     "örnek · teşhis ücretsiz; iş aylık abonelikle, en az 5.000 $/ay"),
                     ("Sonrası ücretli; fiyat kapsam yazıldıktan sonra görüşmede verilir.",
                      "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."))
 ORNEK_TABLO_TAZE = (("eşik dersin kendi vakasında", "eşik kaynağın kendi vakasında"),
