@@ -21,6 +21,10 @@ const B = (process.env.TEK_URL || `http://127.0.0.1:${srv.address().port}`).repl
 
 const YASAK = /prototip|palet|senaryo|\bP[0-4]\b|Mevcut \/app|\bGezin\b|sürüm \w{7,8}\b/i;
 const ESKI = /^\/(p|pb|palet|prototip|karsilastirma)(\/|$)/;
+// 2 Eki şef [87765c]: /karsilastirma (B34 durağan, parca/karsilastirma.json) ve /p/sigma-center (parca/sigma.json) gerçek sayfa;
+// öteki /p/* · /pb · /palet · /prototip · /karsilastirma/<alt> eski prototip sayılmaya devam eder.
+const GERCEK = /^\/(karsilastirma|p\/sigma-center)\/?$/;
+const eskiMi = y => ESKI.test(y) && !GERCEK.test(y);
 const KABUK = '#rc-serit,#rc-harita,#rc-gorunum,.yan-not,.renk-serit,.durum-cubugu,.ada,.ev-cizgisi,#rc-senaryo,#rc-kopya,.akis-sor';
 const b = await chromium.launch();
 const sonuc = { taban: B, kok: K, ekran: [], yasak: [], kabuk: [], param: [], baglanti: {}, kirik: [], eski: [], konsol: [] };
@@ -112,7 +116,7 @@ const DENE = [['/app', ''], ['/app', '?palet=p1'], ['/app', '?palet=p0'], ['/app
 const ic = Object.keys(sonuc.baglanti).filter(h => h.startsWith('/') && !h.startsWith('//'));
 for (const h of ic) {
   const yol = h.split(/[?#]/)[0] || '/';
-  if (ESKI.test(yol)) sonuc.eski.push(`${h} (${sonuc.baglanti[h]})`);
+  if (eskiMi(yol)) sonuc.eski.push(`${h} (${sonuc.baglanti[h]})`);
   let ok;
   if (YEREL) ok = !!dosya(yol) || /^\/(app|ret|randevu)(\/|$)/.test(yol);
   else { try { const r = await fetch(B + yol, { redirect: 'follow' }); ok = r.status < 400; } catch { ok = false; } }
