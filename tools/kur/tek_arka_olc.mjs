@@ -157,6 +157,14 @@ for (const yol of ['/recla', '/supervise', '/timeturk', '/gaggiamilano', '/bekir
   const en = await p.evaluate(async () => { document.documentElement.lang = 'en'; await new Promise(r => setTimeout(r, 300)); return [...document.querySelectorAll('.bb')].map(b => [b.innerText, ...[...b.querySelectorAll('[title],[aria-label]')].map(e => (e.getAttribute('title') || '') + ' ' + (e.getAttribute('aria-label') || ''))].join(' ')).join(' | '); });
   const bul = [...(r.match(/[Mm]üşteri\S*/g) || []), ...(en.match(/customer\S*/gi) || [])], ok13 = r.length > 0 && !bul.length && !h.length; if (!ok13) kotu++; sonuc.push({ kelime: yol, bulunan: bul, ok: ok13 });
   console.log(ok13 ? '✓' : '✗', 'müşteri 0 ·', yol, bul.length ? bul.slice(0, 3).join(',') : (r.length ? '0' : 'bant yok'), h[0] || ''); await p.close(); }
+// (13c) Y2b (denetçi 3. tur): kart etiketi tek düz söz; ham alan değeri (kendi-işi · ödemeyen · ödeyen · ücretsiz-başlangıç) bant metni/title/aria'da 0,
+//       beklenen söz var: bekirzade, pcssoft "kendi işi" · timeturk "aday" (375 + 1280)
+for (const [yol, bek] of [['/bekirzade', 'kendi işi'], ['/pcssoft', 'kendi işi'], ['/timeturk', 'aday']]) for (const w of [375, 1280]) {
+  const { p, h } = await ac(yol, w, 'light', 'eski');
+  const r = await p.evaluate(() => [...document.querySelectorAll('.bb')].map(b => [b.innerText, ...[...b.querySelectorAll('[title],[aria-label]')].map(e => (e.getAttribute('title') || '') + ' ' + (e.getAttribute('aria-label') || ''))].join(' ')).join(' | '));
+  const ham = r.match(/kendi-işi|ödemeyen|ödeyen|ücretsiz-başlangıç/g) || [], var_ = r.includes('kart: ' + bek), ok13c = !ham.length && var_ && !h.length;
+  if (!ok13c) kotu++; sonuc.push({ kartEtiket: yol, w, ham, beklenen: bek, var: var_, ok: ok13c });
+  console.log(ok13c ? '✓' : '✗', 'kart etiketi ·', yol, w, `ham ${ham.length}${ham.length ? ' (' + [...new Set(ham)].join(',') + ')' : ''} · "kart: ${bek}" ${var_ ? 'var' : 'YOK'}`, h[0] || ''); await p.close(); }
 for (const fx of ['yok', 'eski', 'taze']) { const { p } = await ac('/', 1280, 'light', fx); const r = await p.evaluate(OLC);
   const ok2 = fx === 'taze' ? (r.canli.length === 1 && r.canli[0] === 'akis') : r.canli.length === 0; if (!ok2) kotu++; sonuc.push({ fikstur: fx, canli: r.canli, ok: ok2 });
   console.log(ok2 ? '✓' : '✗', 'kural 12 ·', fx, '→ canlı:', r.canli.join(',') || '0'); await p.close(); }
