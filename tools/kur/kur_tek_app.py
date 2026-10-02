@@ -884,6 +884,16 @@ RENK_ESLE = [('#FF9500', '#8A5A00'), ('#C76A00', '#8A5A00'), ('#FFB340', '#E8B45
 KIRMIZI_YOK = ('#FF0033', '#E0002E', '#AE1B39', '#FF4D6D', '#E93957', '#DA3250', '#FF3D63', '255,0,51', '#D67554', '#E5484D', '#2B2A28', '#8E8E93', '#636366', '#1C1C1E', '12px #555,')
 # F3 05:3x (şef [fc9292]): izinli doygun renkler = Recla Beyni @eeab1bc3 :root ∪ Claude iPhone ölçümü (doygun olan yok); kaynak kur_palet.PPB_KAYNAK
 KAYNAKLI = {'#C85A3A', '#A03F24', '#E07A57', '#F0A188', '#34C759', '#1F7A3A', '#6FC48A', '#B3261E', '#F28B82', '#8A5A00', '#E8B45A'}
+def ic_izsiz(s):
+    """Birleştirme onarım 1 (şef [87765c] · denetçi TEK-BIRLESTIRME-DENETCI-HUKUM §2): yayımlanan sayfanın kaynağında iç klasör yolu 0.
+    TABAN gövdesinin (104ccb0) yorumları Bilinc/… yolu taşıyor; her basımda geri gelmesin diye son geçişte kısaltılır (anlam aynı)."""
+    s = s.replace("(Bilinc/recla/marka/logo-ana/recla-logo-ana.svg)", "(marka: recla-logo-ana.svg)").replace("Bilinc/recla/musteriler/kendi-isi/*.md", "Recla iç kayıtları")
+    s = re.sub(r"\$?/?Bilinc/(orkestra/plan-anlik/|recla/)", "", s)
+    if "Bilinc/" in s:
+        raise SystemExit("DURDU · /app kaynağında iç klasör yolu (Bilinc/) kaldı. BASILMADI")
+    return s
+
+
 def kirmizisiz(s):
     s, n = re.subn(r'(?:@media[^{]*\{)?html:root\[data-pp="(?:p[0-4])"\][^{]*\{[^{}]*\}\}?|(?:@media[^{]*\{)?html:root\[data-pp="ppb"\]\[data-palet="mevcut"\][^{]*\{[^{}]*\}\}?', '', s)
     # taban 'mevcut' iç paleti (canlı /app vurgusu #AE1B39) — /app'te seçilemez
@@ -949,7 +959,7 @@ def kur(kampus):
     govde = govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)
     css = (K / 'tools/kur/tek_app.src.css').read_text()
     bas = re.sub(r'<header class="app-ust">.*?</script>\n', '', bas, flags=re.S)
-    (K / 'app/index.html').write_text(kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + '</style>\n' + APP_UST + govde)))
+    (K / 'app/index.html').write_text(ic_izsiz(kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + '</style>\n' + APP_UST + govde))))
 
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──
