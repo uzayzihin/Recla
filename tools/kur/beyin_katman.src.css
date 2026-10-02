@@ -30,7 +30,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bb-app .bb-durum span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bb-app .bb-tuval{height:64px}
 .bb-app .bb-alt{min-height:44px;padding:0 12px}
-@media (max-width:559px){.bb-app .bb-tuval{height:56px}.bb-app button{display:none}}
+/* B grubu (2 Eki · şef, madde 6 önerisi): telefonda bant 111 → 71 px (tuval 40 + alt satır 30 + çizgi 1); durum tek satır (sığmayan parça yazılmaz,
+   beyin_katman.src.js durumBas), "Recla Beyni →" dokunma hedefi 44 px kalır: kutu tuvale 14 px taşar, yazı satırın ortasında */
+@media (max-width:559px){.bb-app .bb-tuval{height:40px}.bb-app button{display:none}
+.bb-app .bb-alt{min-height:30px;height:30px;padding:0 12px}
+.bb-app .bb-durum{height:auto;align-items:center}
+.bb-app .bb-durum i{margin-top:0}
+html body .bb-app .bb-durum span{-webkit-line-clamp:1;line-clamp:1;white-space:nowrap;height:auto;line-height:1.4}
+.bb-app .bb-alt a{min-height:44px;margin-top:-14px;padding-top:14px;box-sizing:border-box}}
 @media (min-width:640px) and (min-height:700px){.rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px))!important}}
 @media (min-width:640px) and (min-height:700px) and (max-height:860px){.bb-yan .bb-tuval{height:340px}}
 .bb-yan{position:fixed;right:24px;top:calc(50% + 70px);transform:translateY(-50%);width:min(300px,calc((100vw - 733px)/2 - 48px));z-index:5;margin:0;display:none}

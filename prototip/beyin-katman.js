@@ -8,6 +8,27 @@
    prefers-reduced-motion: hareket 0 (kümeler durağan yanar). */
 (function () {
   "use strict";
+  // bulgu 15 (1 Eki bağımsız denetim): aynı sayfada /robots/hareket.json'u üç betik ayrı ayrı, aynı anda istiyordu (beyin.js · bu katman · sayfanın
+  //   kendi canlı şeridi). Tek istek paylaşılır: yoldaki ya da 15 sn içinde bitmiş cevap her okuyucuya kopyasıyla verilir. Yalnız bu yolun GET'i;
+  //   öteki her istek dokunulmadan geçer. beyin.js aynı parçayı taşır (hangisi önce koşarsa o kurar, ikinci kurmaz).
+  (function () {
+    var w = window, asil = w.fetch, YOL = "/robots/hareket.json", TAZE_MS = 15000, son = null;
+    if (!asil || asil.__rcOrtak) return;
+    function bizim(u, o) {
+      try { var m = (o && o.method) || (u && typeof u === "object" && u.method) || "GET"; if (String(m).toUpperCase() !== "GET") return false;
+        var a = new URL(typeof u === "string" ? u : (u && u.url) || String(u), location.href); return a.origin === location.origin && a.pathname === YOL && !a.search; } catch (e) { return false; }
+    }
+    function yeni(u, o) {
+      if (!bizim(u, o)) return asil.apply(this, arguments);
+      if (!son || (son.bitti && Date.now() - son.t > TAZE_MS)) {
+        var k = son = {t: Date.now(), bitti: false};
+        k.p = asil.call(w, YOL, {cache: "no-store", headers: {Accept: "application/json"}}).then(function (r) { k.bitti = true; k.t = Date.now(); if (!r.ok && son === k) son = null; return r; },
+          function (e) { if (son === k) son = null; throw e; });
+      }
+      return son.p.then(function (r) { return r.clone(); });
+    }
+    yeni.__rcOrtak = true; w.fetch = yeni;
+  })();
   var V = {"basim":"2026-09-28","musteri":["recla","supervise","timeturk","gaggiamilano","bekirzade","cryptohighway","pcssoft","satoshiskeyboard","susutown","uzayzihin","milyarderoluyoruz"],"vaka":{"recla-geo":"recla"},"kart":{"supervise":{"ad":"supervise","tur":"müşteri","alt":"ücretsiz-başlangıç","odeme":"ödemeyen","iz":3649,"son_hareket":"2026-09-28"},"timeturk":{"ad":"timeturk","tur":"müşteri","alt":"aday","odeme":"ödemeyen","iz":270,"son_hareket":"2026-09-28"},"bekirzade":{"ad":"bekirzade","tur":"müşteri","alt":"kendi-işi","odeme":"ödemeyen","iz":167,"son_hareket":"2026-09-28"},"cryptohighway":{"ad":"cryptohighway","tur":"müşteri","alt":"kendi-işi","odeme":"ödemeyen","iz":372,"son_hareket":"2026-09-28"},"gaggiamilano":{"ad":"gaggiamilano","tur":"müşteri","alt":"kendi-işi","odeme":"ödemeyen","iz":101,"son_hareket":"2026-09-28"},"milyarderoluyoruz":{"ad":"milyarderoluyoruz","tur":"müşteri","alt":"kendi-işi","odeme":"ödemeyen","iz":49,"son_hareket":"2026-09-28"},"pcssoft":{"ad":"pcssoft","tur":"müşteri","alt":"kendi-işi","odeme":"ödemeyen","iz":836,"son_hareket":"2026-09-28"},"recla":{"ad":"recla","tur":"müşteri","alt":"kendi-işi","odeme":"ödemeyen","iz":13299,"son_hareket":"2026-09-28"},"satoshiskeyboard":{"ad":"satoshiskeyboard","tur":"müşteri","alt":"kendi-işi","odeme":"ödemeyen","iz":198,"son_hareket":"2026-09-28"},"susutown":{"ad":"susutown","tur":"müşteri","alt":"kendi-işi","odeme":"ödemeyen","iz":40,"son_hareket":"2026-09-28"},"uzayzihin":{"ad":"uzayzihin","tur":"müşteri","alt":"kendi-işi","odeme":"ödemeyen","iz":843,"son_hareket":"2026-09-28"}},"sahip":{"recla":"/recla/hareket.json","supervise":"/supervise/hareket.json"},"kaynak":{"biCkn4qo":20,"tgbi10vb":11,"nbjnnQSi":2,"TBhS34km":2,"a0GjG6td":6,"XJUqWH34":4,"SJ9l98kf":1,"IcFneFCE":1,"ormd8kWA":2,"UlyZHxIs":7,"hdeDjMxG":1,"AbonXM16":1,"qSMgFypg":1,"y4NFj4Nv":1,"01M02GSQ":1,"fKqscbp8":1,"iycsZcQC":1,"JyW8M2wX":2,"y7Od6Ha0":2,"X6bW5BcZ":1,"yyEb2XrU":1,"XWobK9US":1,"kETG9fgX":1,"zQK0um6B":3,"scUvUjUp":2,"Bodmxk4H":1,"aLuvVaV9":1},"envanter":{"an":"27 Eyl 01:28","adli_robot":22,"robot_calisiyor":16,"sistem":309,"arac":2071}};
   var d = document, kok = d.documentElement;
   var AZ = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -218,19 +239,23 @@
     // sinaps şeridi: 8 nöron (son satırın tazeliğiyle yanar) → sinaps (onay kapısı) → çıktı
     var c = this.c, L = this.L, b = this, v = veri, son = (v && v.son) || [], n = KUME.length, x0 = L.W < 560 ? 12 : 150, x1 = L.W - (L.W < 560 ? 70 : 170), cy = L.H / 2;
     // dar ekranda da iki etiket (ADIM 4: pb-v2-site farkı "RECLA BEYNİ / MONEY IN · 0 dar ekranda çizilmiyor"): üstte küçük, sıra aşağı iner
+    // B grubu (2 Eki · şef, madde 6 önerisi): telefonda (<560 px) bant 111 → ~70 px; tuval 40 px'e inince (CSS) sık yerleşim: etiketler 8 px, nöron 5 px
+    var sik = L.W < 560 && L.H < 50, dy = sik ? 19 : null, rr = sik ? 5 : 7;
     if (L.W >= 560) this.yazi(T().baslik, 12, cy, {p: 11});
+    else if (sik) { this.yazi(T().baslik, 12, 6, {p: 8}); this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, 6, {h: "right", p: 8, r: odul && odul.satir > 0 ? yesilYazi() : SOLUK, k: "500"}); }
     else { cy += 6; this.yazi(T().baslik, 12, 8, {p: 9}); this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, 8, {h: "right", p: 9, r: odul && odul.satir > 0 ? yesilYazi() : SOLUK, k: "500"}); }
     KUME.forEach(function (k, i) {
       var x = x0 + (x1 - x0) * (i + .5) / n, sat = son.find(function (s) { return s.robot === k[0]; }), dk = sat ? (Date.now() - new Date(sat.zaman).getTime()) / 60000 : 1e9;
       var tazelik = v && !durdu(v) ? (dk <= 60 ? 1 : dk <= 1440 ? .45 : 0) : 0, p = b.parlak[k[0]] || {g: 0}, g = Math.max(tazelik, p.g);
-      c.beginPath(); c.arc(x, cy - 7, 7, 0, 7); c.fillStyle = g > .02 ? "rgba(52,199,89," + (.25 + .75 * g) + ")" : ink(.16); c.fill();
+      var ny = sik ? dy : cy - 7;
+      c.beginPath(); c.arc(x, ny, rr, 0, 7); c.fillStyle = g > .02 ? "rgba(52,199,89," + (.25 + .75 * g) + ")" : ink(.16); c.fill();
       c.strokeStyle = ink(.28); c.stroke();
-      if (i < n - 1) { c.beginPath(); c.moveTo(x + 8, cy - 7); c.lineTo(x + (x1 - x0) / n - 8, cy - 7); c.strokeStyle = ink(.12); c.stroke(); }
-      b.yazi(k[2], x, cy + 14, {h: "center", p: 8.5, r: SOLUK, k: "500"});
+      if (i < n - 1) { c.beginPath(); c.moveTo(x + rr + 1, ny); c.lineTo(x + (x1 - x0) / n - rr - 1, ny); c.strokeStyle = ink(.12); c.stroke(); }
+      b.yazi(k[2], x, sik ? 32 : cy + 14, {h: "center", p: sik ? 8 : 8.5, r: SOLUK, k: "500"});
     });
-    var gx = x1 + 22; c.lineWidth = 4 + this.kapiIsik * 4; c.strokeStyle = this.kapiIsik > .02 ? YESIL : KAPI; c.beginPath(); c.moveTo(gx, cy - 20); c.lineTo(gx, cy + 6); c.stroke(); c.lineWidth = 1;
-    this.yazi(dil() === "en" ? "GATE" : "KAPI", gx, cy + 16, {h: "center", p: 8.5, r: SOLUK, k: "500"});
-    var ox = gx + 26; c.fillStyle = this.ciktiIsik > .02 ? YESIL : ink(.6); c.fillRect(ox - 4, cy - 11, 8, 8);
+    var gx = x1 + 22; c.lineWidth = 4 + this.kapiIsik * 4; c.strokeStyle = this.kapiIsik > .02 ? YESIL : KAPI; c.beginPath(); c.moveTo(gx, sik ? 12 : cy - 20); c.lineTo(gx, sik ? 26 : cy + 6); c.stroke(); c.lineWidth = 1;
+    this.yazi(dil() === "en" ? "GATE" : "KAPI", gx, sik ? 33 : cy + 16, {h: "center", p: sik ? 8 : 8.5, r: SOLUK, k: "500"});
+    var ox = gx + 26; c.fillStyle = this.ciktiIsik > .02 ? YESIL : ink(.6); c.fillRect(ox - 4, sik ? 15 : cy - 11, 8, 8);
     if (L.W >= 560) this.yazi(T().odul + (odul ? sayi(odul.satir) : "████"), L.W - 12, cy - 7, {h: "right", p: 10, r: odulRenk(odul && odul.satir > 0)});
   };
   Bant.prototype.ciz_hareket = function () {
@@ -317,7 +342,9 @@
     if (!v) { el.setAttribute("data-durdu", ""); parca.push(t.veriYok); }
     else {
       if (durdu(v)) el.setAttribute("data-durdu", ""); else el.removeAttribute("data-durdu");
-      parca.unshift((durdu(v) ? t.durduSon : t.canli) + once(sonKayit(v) || v.son_yazim));
+      // telefonda tek satırlık /app bandı (B grubu): "akış durdu · son güncelleme 3 sa önce" sığmıyordu → "akış durdu · 3 sa önce" (tam metin title'da)
+      var tek = el.classList.contains("bb-app") && this.tv.clientHeight < 50;
+      parca.unshift((durdu(v) ? (tek ? t.durdu + " · " : t.durduSon) : t.canli) + once(sonKayit(v) || v.son_yazim));
       var sy = v.sayac || {};
       if (this.tur === "cevap") { var iz = this.kaynakIzi(); parca.push(iz.kim.length + t.kimlik, iz.dis + t.dis); }
       else if (this.tur === "robot") {
@@ -346,7 +373,7 @@
     // öteki bantlar: satır sınırı CSS'teki gibi (dar 3 · geniş 2); sınır aşılınca "…" ile kesmek yerine parça yazılmaz (ADIM 4, /robots 375 ölçümü)
     // genişlik span'dan değil kapsayıcıdan (.bb-durum, esnek): span metne göre daralır, ilk kısa metin sınırı kendini küçültürdü
     var kap = this.durumEl.parentNode, cw = kap ? kap.clientWidth - 18 : 0;
-    if (cw > 40) { var fs = parseFloat(getComputedStyle(this.durumEl).fontSize) || 13, sat = this.el.classList.contains("bb-ana") || this.el.classList.contains("bb-app") ? 2 : (innerWidth < 640 ? 3 : 2); sinir = Math.min(sinir, Math.floor(cw / (fs * .62)) * sat - 8); }
+    if (cw > 40) { var fs = parseFloat(getComputedStyle(this.durumEl).fontSize) || 13, sat = this.el.classList.contains("bb-ana") || this.el.classList.contains("bb-app") ? (this.tv.clientHeight < 50 ? 1 : 2) : (innerWidth < 640 ? 3 : 2); sinir = Math.min(sinir, Math.floor(cw / (fs * .62)) * sat - 8); }
     parca.forEach(function (x) { if (!g.length || (g.join(" · ") + " · " + x).length <= sinir) g.push(x); });
     this.durumYazi = g.join(" · "); this.durumEl.textContent = this.durumYazi; this.durumEl.title = tam;
     this.tv.setAttribute("aria-label", T().baslik + ": " + tam);
@@ -430,36 +457,82 @@
   // Arka plan robotları: sayfanın arkasında sabit tam ekran tuval (z-index -1, tıklama almaz). Her küme (KUME) markanın pil gözlü robotu olarak bir yere
   // "uçup oturur": uçuş yükleniş başına BİR kez (900 ms), hareket azaltmada hiç; sonra kare çizimi durur (sonsuz animasyon 0). Kural 12: göz yalnız o
   // robotun son DURDU_DK dakikada gerçek kaydı varsa dolu (yeşil), yoksa dolgusuz çerçeve; veri yoksa hepsi sönük + "akış durdu". Boyut 7 günlük kayıt
-  // sayısından (log). Geniş ekranda içerik sütununun (1160 px) dışındaki kenarlara, dar ekranda ekranın altına, soluk.
+  // sayısından (log).
+  // B grubu (2 Eki · ara denetim S3: 375'te ilk ekranda robot 0, /app'te hiç yok · /yatirimci 1280 robot 0): boş yer artık öğe kutusundan değil, ekranda
+  //   gerçekten çizilenden ölçülür: yazı SATIRI kutuları (Range), denetim/ortam öğeleri, zemini · kenarı · gölgesi görünen kutular, şerit + bant + pencere.
+  //   Eski kural yazı öğesinin bütün kutusunu ve her header/nav/footer'ı dolu sayıyordu: 375'te ana sayfanın kahraman bölümü (<header>) tümüyle doluydu.
+  //   /app: ekranların zemini opak (#F9F9F7), z -1 tuval onun altında görünmez kalıyordu. Burada tuval ekranlardan bir kat üstte (z = .ekranlar + 1,
+  //   perde/bildirim/açılış katmanlarının altında) ama yalnız boş hücreye çizer; içerik değişince (DOM), ekran içinde kayınca ya da robota değen bir
+  //   geçiş başlayınca robotlar gizlenir/yeniden oturur, yazının üstünde kalmaz.
   var arka = null, CANLI_DK = DURDU_DK;
+  function zeminBul() { var s = d.querySelector(".cihaz .sayfa.ana-ekran"); return s && s.getClientRects().length ? s : null; }
   function arkaKur() {
     if (arka || !d.body) return;
     var cv = d.createElement("canvas"); cv.id = "rc-arka"; cv.setAttribute("aria-hidden", "true");
-    cv.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none";
+    var ek = d.querySelector(".cihaz .ekranlar"), z = -1;
+    if (ek) { var ez = parseInt(getComputedStyle(ek).zIndex, 10); z = (isFinite(ez) ? ez : 0) + 1; }
+    cv.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:" + z + ";pointer-events:none";
     d.body.insertBefore(cv, d.body.firstChild);
-    arka = {cv: cv, c: cv.getContext("2d"), yer: [], eski: null, ucti: false};
+    arka = {cv: cv, c: cv.getContext("2d"), yer: [], eski: null, ucti: false, ust: z > 0};
+    if (arka.ust) arkaGozle();
   }
-  // boş nokta: altında yazı, düğme, bağlantı, görsel, form öğesi yok (tuval pointer-events:none olduğu için elementFromPoint onu atlar)
-  var DOLU = /^(CANVAS|IMG|SVG|PATH|BUTTON|A|INPUT|TEXTAREA|SELECT|VIDEO|P|H1|H2|H3|H4|LI|SPAN|B|STRONG|EM|SMALL|LABEL|CODE|PRE|TD|TH|FIGURE|IFRAME|DT|DD)$/;
-  function bosMu(x, y) {
-    var e = d.elementFromPoint(x, y); if (!e) return true; if (e === d.body || e === kok) return true;
-    if (DOLU.test(e.tagName.toUpperCase()) || e.closest("#rc-serit,.bb,header,nav,footer,.cihaz,[role=dialog]")) return false;
-    for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.textContent.trim()) return false;
-    var cs = getComputedStyle(e), r = e.getBoundingClientRect();
-    if (cs.backgroundImage !== "none") return false;
-    if (!/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) && r.width * r.height < innerWidth * innerHeight * .4) return false;
+  var KAPALI = "#rc-serit,#rc-harita,#rc-gorunum,.bb,[role=dialog]", DENETIM = "a,button,input,select,textarea,img,svg,video,canvas,iframe,label,summary,[role=button],[tabindex]:not([tabindex='-1'])";
+  function gorunur(e) {
+    if (e.checkVisibility) return e.checkVisibility({opacityProperty: true, visibilityProperty: true});
+    for (var n = e; n && n.nodeType === 1; n = n.parentElement) { var cs = getComputedStyle(n); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < .02) return false; }
     return true;
   }
+  // doluluk haritası (1 = dolu): ekran G px hücrelere bölünür; tuval kendisi sayılmaz
+  function doluluk(W, H, G) {
+    var cw = Math.ceil(W / G), ch = Math.ceil(H / G), m = new Uint8Array(cw * ch), zm = null, Z = [], zr = null, gor = new WeakMap();
+    if (arka && arka.ust) { var ze = zeminBul(); if (ze) { zr = ze.getBoundingClientRect(); for (var a = ze; a && a !== d.body; a = a.parentElement) { Z.push(a); if (a.classList.contains("cihaz")) break; } zm = new Uint8Array(cw * ch); } }
+    function bas(r, pay, hd) {
+      if (!r || r.width <= 0 || r.height <= 0 || r.right + pay < 0 || r.bottom + pay < 0 || r.left - pay > W || r.top - pay > H) return;
+      var x0 = Math.max(0, Math.floor((r.left - pay) / G)), y0 = Math.max(0, Math.floor((r.top - pay) / G)), x1 = Math.min(cw - 1, Math.floor((r.right + pay) / G)), y1 = Math.min(ch - 1, Math.floor((r.bottom + pay) / G));
+      for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) hd[y * cw + x] = 1;
+    }
+    function ekranda(r) { return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < W && r.top < H; }
+    function gG(e) { var v = gor.get(e); if (v === undefined) { v = gorunur(e); gor.set(e, v); } return v; }
+    // 1 · yazı satırları
+    var tw = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, null), n, rg = d.createRange();
+    while ((n = tw.nextNode())) {
+      if (!/\S/.test(n.data)) continue; var pe = n.parentElement; if (!pe || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(pe.tagName)) continue;
+      rg.selectNodeContents(n); if (!ekranda(rg.getBoundingClientRect()) || !gG(pe)) continue;
+      var rs = rg.getClientRects(); for (var i = 0; i < rs.length; i++) bas(rs[i], 2, m);
+    }
+    // 2 · denetim + ortam öğeleri, şerit/bant/pencere
+    d.querySelectorAll(DENETIM + "," + KAPALI).forEach(function (e) { if (e === (arka && arka.cv)) return; var r = e.getBoundingClientRect(); if (ekranda(r) && gG(e)) bas(r, 2, m); });
+    // 3 · görünen kutular (zemin · zemin görseli · kenar · gölge); /app'te ana ekranın kendisi ve ataları yalnız ana ekranın dışında dolu
+    d.querySelectorAll("body *").forEach(function (e) {
+      if (e === (arka && arka.cv)) return; var r = e.getBoundingClientRect(); if (!ekranda(r)) return;
+      var cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return;
+      var bg = cs.backgroundColor, al = /rgba?\(([^)]*)\)/.exec(bg), sat = al ? al[1].split(",") : null, opak = bg !== "transparent" && !(sat && sat.length === 4 && +sat[3] <= .03);
+      var kenar = ["Top", "Right", "Bottom", "Left"].some(function (k) { return parseFloat(cs["border" + k + "Width"]) > 0 && cs["border" + k + "Style"] !== "none" && !/rgba\([^)]*,\s*0\)|transparent/.test(cs["border" + k + "Color"]); });
+      // sözde öğe (::before/::after) zemini: yapışkan başlığın buzlu zemini burada (ana sayfa 375: robot başlığın altında kalıyordu)
+      var sz = ["::before", "::after"].some(function (k) { var ps = getComputedStyle(e, k); if (ps.content === "none" || ps.display === "none") return false; var pb = ps.backgroundColor, pa = /rgba?\(([^)]*)\)/.exec(pb), pt = pa ? pa[1].split(",") : null; return (pb !== "transparent" && !(pt && pt.length === 4 && +pt[3] <= .03)) || ps.backgroundImage !== "none" || ps.boxShadow !== "none" || ps.backdropFilter && ps.backdropFilter !== "none"; });
+      var yapiskan = (cs.position === "fixed" || cs.position === "sticky") && r.width * r.height < W * H * .6;
+      if (!(opak || cs.backgroundImage !== "none" || kenar || cs.boxShadow !== "none" || sz || yapiskan || (cs.backdropFilter && cs.backdropFilter !== "none")) || !gG(e)) return;
+      bas(r, cs.boxShadow !== "none" ? 24 : 0, zm && Z.indexOf(e) >= 0 ? zm : m);
+    });
+    if (zm) for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++) { var cx = x * G + G / 2, cy = y * G + G / 2; if (zm[y * cw + x] && !(cx > zr.left && cx < zr.right && cy > zr.top && cy < zr.bottom)) m[y * cw + x] = 1; }
+    // tümleşik tablo: bir dikdörtgendeki dolu hücre sayısı O(1) (yerleşim her DOM değişiminde ucuz kalsın)
+    var I = new Uint32Array((cw + 1) * (ch + 1));
+    for (var yy = 0; yy < ch; yy++) for (var xx = 0; xx < cw; xx++) I[(yy + 1) * (cw + 1) + xx + 1] = m[yy * cw + xx] + I[yy * (cw + 1) + xx + 1] + I[(yy + 1) * (cw + 1) + xx] - I[yy * (cw + 1) + xx];
+    function dolu(x0, y0, x1, y1) { x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(cw - 1, x1); y1 = Math.min(ch - 1, y1); if (x1 < x0 || y1 < y0) return 0;
+      return I[(y1 + 1) * (cw + 1) + x1 + 1] - I[y0 * (cw + 1) + x1 + 1] - I[(y1 + 1) * (cw + 1) + x0] + I[y0 * (cw + 1) + x0]; }
+    return {m: m, cw: cw, ch: ch, G: G, dolu: dolu};
+  }
+  var ETIKET = "500 10px ui-monospace,SFMono-Regular,Menlo,monospace";
+  function etiket(i) { var say = (veri && veri.sayac && veri.sayac.robot) || {}; return KUME[i][2] + " " + sayi(say[KUME[i][0]] || 0); }
   function boyu(i) { var say = (veri && veri.sayac && veri.sayac.robot) || {}, b = Math.round(26 + Math.min(18, Math.log(1 + (say[KUME[i][0]] || 0)) * 3.6)); return innerWidth < 640 ? Math.round(b * .72) : b; }
-  // doluluk haritası: ekran 12 px ızgarayla bir kez taranır; robot + etiketi çevresinde 14 px boşlukla yalnız tamamen boş dikdörtgene oturur
+  // robot + etiketi (etiket genişliği ölçülür) çevresinde P px boşlukla yalnız tamamen boş dikdörtgene oturur; her robot kendi tohum noktasına en yakın boş yere
   function arkaYerlestir() {
-    var W = innerWidth, H = innerHeight, G = W < 640 ? 8 : 12, P = W < 640 ? 8 : 14, cw = Math.ceil(W / G), ch = Math.ceil(H / G), bos = new Uint8Array(cw * ch), tutulan = [], yer = [];
-    for (var gy = 0; gy < ch; gy++) for (var gx = 0; gx < cw; gx++) bos[gy * cw + gx] = bosMu(gx * G + G / 2, gy * G + G / 2) ? 1 : 0;
-    function serbest(x, y, w, h) { var x0 = Math.max(0, Math.floor((x - P) / G)), y0 = Math.max(0, Math.floor((y - P) / G)), x1 = Math.min(cw - 1, Math.ceil((x + w + P) / G)), y1 = Math.min(ch - 1, Math.ceil((y + h + P) / G));
-      if (x - P < 0 || y - P < 0 || x + w + P > W || y + h + P > H) return false;
-      for (var a = y0; a <= y1; a++) for (var b = x0; b <= x1; b++) if (!bos[a * cw + b]) return false; return true; }
+    var W = innerWidth, H = innerHeight, G = W < 640 ? 4 : 8, P = W < 640 ? 6 : 14, o = doluluk(W, H, G), cw = o.cw, ch = o.ch, tutulan = [], yer = [], c = arka.c;
+    c.font = ETIKET;
+    function serbest(x, y, w, h) { if (x - P < 0 || y - P < 0 || x + w + P > W || y + h + P > H) return false;
+      return !o.dolu(Math.floor((x - P) / G), Math.floor((y - P) / G), Math.floor((x + w + P) / G), Math.floor((y + h + P) / G)); }
     KUME.forEach(function (k, i) {
-      var s = boyu(i), w = Math.max(s, W < 640 ? 52 : 64), h = s + 14, r = rastgele(tohum("arka-" + k[0])), hx = r() * (W - w), hy = 60 + r() * (H - 60 - h), en = null, enD = 1e12;
+      var s = boyu(i), w = Math.ceil(Math.max(s, c.measureText(etiket(i)).width + 4)), h = s + 14, r = rastgele(tohum("arka-" + k[0])), hx = r() * (W - w), hy = 60 + r() * (H - 60 - h), en = null, enD = 1e12;
       for (var y = P; y + h + P <= H; y += G) for (var x = P; x + w + P <= W; x += G) {
         var dd = (x - hx) * (x - hx) + (y - hy) * (y - hy); if (dd >= enD) continue;
         if (tutulan.some(function (t) { return x < t.x + t.w + 20 && t.x < x + w + 20 && y < t.y + t.h + 16 && t.y < y + h + 16; })) continue;
@@ -470,6 +543,11 @@
     });
     return yer;
   }
+  // oturan robotlardan biri artık dolu hücreye mi düştü (DOM değişti, ekran kaydı)
+  function arkaCakisti() {
+    var W = innerWidth, H = innerHeight, G = W < 640 ? 4 : 8, o = doluluk(W, H, G);
+    return arka.yer.some(function (h) { return h && o.dolu(Math.floor(h.x / G), Math.floor(h.y / G), Math.floor((h.x + h.w) / G), Math.floor((h.y + h.h) / G)) > 0; });
+  }
   function robotCanli(v, k) { if (!v || !v.son) return false; return v.son.some(function (s) { return s && s.robot === k && (Date.now() - Date.parse(s.zaman)) <= CANLI_DK * 60000; }); }
   function arkaCiz(oran) {
     if (!arka) return;
@@ -477,30 +555,56 @@
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     var a = kok.getAttribute("data-theme") === "light" || (kok.getAttribute("data-theme") !== "dark" && !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
-    var say = (veri && veri.sayac && veri.sayac.robot) || {}, hepsiDurdu = !veri || durdu(veri), e = oran == null ? 1 : oran, q = 1 - Math.pow(1 - e, 3);
+    var hepsiDurdu = !veri || durdu(veri), e = oran == null ? 1 : oran, q = 1 - Math.pow(1 - e, 3);
     KUME.forEach(function (k, i) {
       var h = arka.yer[i]; if (!h) return;
-      var o = arka.eski && arka.eski[i] ? arka.eski[i] : {x: W / 2 - h.w / 2, y: -h.s - 20};
+      // üst katmanda (/app) uçuş içeriğin üstünden geçerdi: robot kendi boş kutusunda belirir (soluk + küçükten), kutunun dışına çıkmaz
+      var o = arka.ust ? h : arka.eski && arka.eski[i] ? arka.eski[i] : {x: W / 2 - h.w / 2, y: -h.s - 20};
       var x = o.x + (h.x - o.x) * q, y = o.y + (h.y - o.y) * q, s = h.s, ox = (h.w - h.s) / 2, u = s / 100, canli = !hepsiDurdu && robotCanli(veri, k[0]);
-      x += ox; c.beginPath();
+      c.save(); if (arka.ust && e < 1) { var mx = h.x + h.w / 2, my = h.y + h.h / 2, sc = .6 + .4 * q; c.globalAlpha = q; c.translate(mx, my); c.scale(sc, sc); c.translate(-mx, -my); }
+      var lx = x + h.w / 2; x += ox; c.beginPath();
       for (var t = 0; t <= 40; t++) { var an = t / 40 * Math.PI * 2, cs = Math.cos(an), sn = Math.sin(an); var px = x + (50 + 46 * Math.sign(cs) * Math.pow(Math.abs(cs), .4)) * u, py = y + (50 + 46 * Math.sign(sn) * Math.pow(Math.abs(sn), .4)) * u; t ? c.lineTo(px, py) : c.moveTo(px, py); }
       c.closePath(); c.fillStyle = "#FFFFFF"; c.fill(); c.strokeStyle = a ? "rgba(11,11,11,.30)" : "rgba(246,244,239,.22)"; c.lineWidth = 1.2; c.stroke();
       [22, 55].forEach(function (x0) { c.beginPath(); c.roundRect(x + x0 * u, y + 30 * u, 24 * u, 13 * u, 3.6 * u); if (canli) { c.fillStyle = YESIL; c.fill(); } else { c.strokeStyle = YESIL; c.lineWidth = Math.max(1.2, u * 1.6); c.stroke(); } });
       c.fillStyle = "#1B1A17"; c.fillRect(x + 36 * u, y + 67.5 * u, 28 * u, 5 * u);
-      if (e >= 1) { c.font = "500 10px ui-monospace,SFMono-Regular,Menlo,monospace"; c.fillStyle = a ? "rgba(11,11,11,.70)" : "rgba(246,244,239,.72)"; c.textAlign = "center";
-        c.fillText(k[2] + " " + sayi(say[k[0]] || 0), x + s / 2, y + s + 11); }
+      if (e >= 1) { c.font = ETIKET; c.fillStyle = a ? "rgba(11,11,11,.70)" : "rgba(246,244,239,.72)"; c.textAlign = "center";
+        c.fillText(etiket(i), lx, y + s + 11); }
+      c.restore();
     });
   }
   var arkaSure = null;
   // ölçüm kancası (tek_arka_olc): yerleşim + her robotun ışığı; yazma yok
-  window.__rcArka = function () { return arka ? {ucti: arka.ucti, durdu: !veri || durdu(veri), yer: arka.yer.map(function (h, i) { return h && {k: KUME[i][0], x: h.x, y: h.y, w: h.w, h: h.h, canli: !!veri && !durdu(veri) && robotCanli(veri, KUME[i][0])}; })} : null; };
-  function arkaUc(ms) {
+  window.__rcArka = function () { return arka ? {ucti: arka.ucti, ust: arka.ust, durdu: !veri || durdu(veri), yer: arka.yer.map(function (h, i) { return h && {k: KUME[i][0], x: h.x, y: h.y, w: h.w, h: h.h, canli: !!veri && !durdu(veri) && robotCanli(veri, KUME[i][0])}; })} : null; };
+  window.__rcArkaHarita = function () { var W = innerWidth, G = W < 640 ? 4 : 8, o = doluluk(W, innerHeight, G); return {cw: o.cw, ch: o.ch, G: G, m: Array.prototype.join.call(o.m, "")}; };
+  function arkaUc(ms, hazir) {
     if (!arka) return;
-    var yeni = arkaYerlestir();
+    var yeni = hazir || arkaYerlestir();
     if (AZ) { arka.yer = yeni; arka.eski = null; arkaCiz(null); arka.ucti = true; return; }
     arka.eski = arka.ucti ? arka.yer : null; arka.yer = yeni; arka.ucti = true;
-    var t0 = 0, sure = ms || 900;
+    var t0 = 0, sure = arka.ust ? 500 : ms || 900;
     (function adim(t) { if (!t0) t0 = t; var o = Math.min(1, (t - t0) / sure); arkaCiz(o); if (o < 1) requestAnimationFrame(adim); else arka.eski = null; })(performance.now());
+  }
+  // anında yeniden otur (uçuşsuz, tek çizim): üst katmanda (/app) içerik robotun yerine gelince
+  function arkaYeniden() { arka.yer = arkaYerlestir(); arka.eski = null; arkaCiz(null); arka.cv.style.visibility = ""; }
+  function arkaDeger(el) { if (!el || !el.getBoundingClientRect) return true; var r = el.getBoundingClientRect(); return arka.yer.some(function (h) { return h && r.left < h.x + h.w + 20 && h.x - 20 < r.right && r.top < h.y + h.h + 20 && h.y - 20 < r.bottom; }); }
+  function arkaGozle() {
+    var hedef = d.querySelector(".cihaz"); if (!hedef) return;
+    var gizliSure = null, son = 0, bekle = null;
+    function gizleSonra(ms) { arka.cv.style.visibility = "hidden"; clearTimeout(gizliSure); gizliSure = setTimeout(function () { if (arka.ucti) arkaYeniden(); }, ms); }
+    function sayi_(y) { return y.filter(Boolean).length; }
+    function bak() {
+      bekle = null; son = Date.now(); if (!arka.ucti || arka.cv.style.visibility === "hidden") return;
+      if (arkaCakisti()) { arkaYeniden(); return; }
+      // açılış perdesi (/app ~2 sn opak) kalkınca ya da yer açılınca: eksik robot varsa yeniden dene; yeni oturan bir kez uçarak gelir
+      if (arka.yer.some(function (h) { return !h; })) { var y = arkaYerlestir(); if (sayi_(y) > sayi_(arka.yer)) arkaUc(900, y); }
+    }
+    // DOM değişimi: gözlemci geri çağrısı boyamadan önce koşar → robot yazının üstünde hiç boyanmaz
+    if (window.MutationObserver) new MutationObserver(function () { if (!arka.ucti) return; if (Date.now() - son > 120) bak(); else if (!bekle) bekle = setTimeout(bak, 140); })
+      .observe(hedef, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "style", "hidden", "open", "aria-expanded"]});
+    hedef.addEventListener("transitionstart", function (ev) { if (arka.ucti && arkaDeger(ev.target)) gizleSonra(900); }, true);
+    hedef.addEventListener("transitionend", function () { if (arka.cv.style.visibility === "hidden") gizleSonra(120); else if (!bekle) bekle = setTimeout(bak, 140); }, true);
+    // ekran içi kaydırma (.kaydir): tuval içeriğin üstünde olduğundan kayarken gizli, durunca yeniden oturur
+    d.addEventListener("scroll", function (ev) { if (arka.ucti && ev.target !== d && hedef.contains(ev.target)) gizleSonra(220); }, {capture: true, passive: true});
   }
   // kaydırma bitince robotlar yeni boş yere bir kez süzülür (400 ms); kaydırma yoksa çizim yok
   addEventListener("scroll", function () { if (!arka || !arka.ucti) return; clearTimeout(arkaSure); arkaSure = setTimeout(function () { arkaUc(400); }, 220); }, {passive: true});

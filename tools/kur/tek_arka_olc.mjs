@@ -1,8 +1,13 @@
 // TEK UYUM (2 Eki · S5 "direkt sitenin arka planina ucarak otursunlar sitede yasasinlar" · S1 · kural 12) · arka plan robotları ölçümü · YALNIZ PROTOTİP
-// Her sayfa × 375/1280 × açık/koyu: (1) #rc-arka var · sabit · z-index -1 · tıklama almaz (2) oturan robotların (etiket dahil) altında yazı/düğme/görsel 0
-// (4 px ızgara, elementFromPoint) (3) oturduktan sonra 1,5 sn'de kare çizimi 0 (sonsuz animasyon yok) (4) kural 12, üç fikstür (hareket.json route):
-// yok → hepsi sönük · 3 sa eski → hepsi sönük · "akis" için şimdi → yalnız akis canlı. Çıkış 1: herhangi biri tutmazsa.
-// node tools/kur/tek_arka_olc.mjs [çıktı.json] · TEK_URL (önizleme) ya da yerel ağaç (TEK_KOK)
+// B grubu (2 Eki · ara denetim S3 + şef ◐): 375 muafiyeti ve /yatirimci 'boş yer yok' muafiyeti KALKTI. Her sayfa × 375/1280 × açık/koyu, İLK EKRANDA:
+// (1) #rc-arka var · sabit · tıklama almaz · z-index -1 (ya da /app'te ekranların bir üstü: .ekranlar z + 1, opak ekran zemininin üstünde boş hücreye)
+// (2) oturan robot ≥ 1 (3) GÖRÜNÜR: her robotun kutusunda tuval açık ↔ gizli ekran görüntüsü farklı (opak zeminin altında kalan robot sayılmaz)
+// (4) ALTI BOŞ: tuval gizliyken robot kutusu tek renk (yazı, düğme, kenar, görsel pikseli yok; eşik kanal farkı > 12) + kutuda denetim öğesi 0
+//     (elementFromPoint 4 px; a, button, input, select, textarea, label, [role=button]) (5) oturduktan sonra 1,5 sn'de kare çizimi 0 (sonsuz animasyon yok)
+// (6) kural 12, üç fikstür (hareket.json route): yok → hepsi sönük · 3 sa eski → hepsi sönük · "akis" için şimdi → yalnız akis canlı
+// (7) bulgu 15: yükleme başına /robots/hareket.json isteği ≤ izin (1; sayfanın kendi satır içi okuyucusu katmandan ÖNCE koşan /robots 2), düşen istek 0
+// (8) ölçerin kendi kırmızısı: yazı satırının olduğu kutu 'tek renk' DEĞİL çıkmalı · tuval silinince robot 'görünür' DEĞİL çıkmalı.
+// Çıkış 1: herhangi biri tutmazsa. node tools/kur/tek_arka_olc.mjs [çıktı.json] · TEK_URL (önizleme) ya da yerel ağaç (TEK_KOK)
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
@@ -21,31 +26,86 @@ const KUME = ['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma', 'birl
 const sayac = { robot: Object.fromEntries(KUME.map((k, i) => [k, [97, 87, 0, 16, 0, 43, 15, 118][i]])) };
 const iso = ms => new Date(Date.now() - ms).toISOString().replace(/\.\d+Z$/, '+00:00');
 const FIKSTUR = { yok: null, eski: { son: [{ robot: 'akis', zaman: iso(3 * 3600e3), sonuc: 'basarili', tr: 'x', en: 'x' }], sayac }, taze: { son: [{ robot: 'akis', zaman: iso(60e3), sonuc: 'basarili', tr: 'x', en: 'x' }, { robot: 'site', zaman: iso(3 * 3600e3), sonuc: 'basarili', tr: 'x', en: 'x' }], sayac } };
-// 1280'de robot + etiketin sığacağı 92×70 px boş alanı olmayan sayfa (gerekçe ölçüldü, 2 Eki): 0 robot kabul
-const BOS_YOK = { '/yatirimci': 'içerik sütunu ~1160 px, kenar 60 px; sabit alt çubuk ve bant ekranın geri kalanını kaplıyor' };
+// sayfanın kendi satır içi canlı okuyucusu katman betiğinden önce (ayrıştırma sırasında) koşuyorsa paylaşılan isteğe katılamaz (robots.html:733 yenile())
+const ISTEK_IZIN = { '/robots': 2 };
 const b = await chromium.launch(); const sonuc = []; let kotu = 0;
-async function ac(yol, w, t, fx) {
-  const p = await b.newPage({ viewport: { width: w, height: 812 }, colorScheme: t }); const h = []; p.on('pageerror', e => h.push(e.message));
-  await p.route('**/robots/hareket.json', r => FIKSTUR[fx] ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FIKSTUR[fx]) }) : r.fulfill({ status: 404, body: '' }));
+const an = await b.newPage();   // piksel çözücü (ölçülen sayfada tuval/rAF açmamak için ayrı sayfa)
+async function piksel(buf) { return an.evaluate(async b64 => { const bm = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+  const c = new OffscreenCanvas(bm.width, bm.height), x = c.getContext('2d'); x.drawImage(bm, 0, 0); return Array.from(x.getImageData(0, 0, bm.width, bm.height).data); }, buf.toString('base64')); }
+function tekRenk(px) { const say = new Map(); for (let i = 0; i < px.length; i += 4) { const k = (px[i] << 16) | (px[i + 1] << 8) | px[i + 2]; say.set(k, (say.get(k) || 0) + 1); }
+  let mod = 0, n = 0; for (const [k, v] of say) if (v > n) { n = v; mod = k; } const r = mod >> 16, g = (mod >> 8) & 255, bb = mod & 255; let kirli = 0;
+  for (let i = 0; i < px.length; i += 4) if (Math.max(Math.abs(px[i] - r), Math.abs(px[i + 1] - g), Math.abs(px[i + 2] - bb)) > 12) kirli++; return kirli; }
+function fark(a, c) { let f = 0; for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - c[i]), Math.abs(a[i + 1] - c[i + 1]), Math.abs(a[i + 2] - c[i + 2])) > 12) f++; return f; }
+const kirp = (r, W) => { const x = Math.max(0, Math.floor(r.x)), y = Math.max(0, Math.floor(r.y)); return { x, y, width: Math.min(W, Math.ceil(r.x + r.w)) - x, height: Math.min(812, Math.ceil(r.y + r.h)) - y }; };
+const tuvalGizle = (p, g) => p.evaluate(g => { const c = document.getElementById('rc-arka'); if (c) c.style.visibility = g ? 'hidden' : ''; }, g);
+async function ac(yol, w, t, fx, ornek) {
+  const p = await b.newPage({ viewport: { width: w, height: 812 }, colorScheme: t }); const h = [], ag = { istek: 0, dusen: 0 }; p.on('pageerror', e => h.push(e.message));
+  p.on('requestfailed', r => { if (r.url().includes('/robots/hareket.json')) ag.dusen++; });
+  await p.route('**/robots/hareket.json', r => { ag.istek++; return FIKSTUR[fx] ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FIKSTUR[fx]) }) : r.fulfill({ status: 404, body: '' }); });
   await p.addInitScript(() => { let n = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => { n++; return o(f); }; window.__raf = () => n; });
-  await p.goto(U + yol); await p.waitForTimeout(4200); return { p, h };
+  await p.goto(U + yol);
+  // ornek: açılışta (perde kalkarken robotlar ilk kez oturur) 150 ms'de bir tuvalin kutu dışı boyalı pikseli
+  const acilis = []; if (ornek) { const t0 = Date.now(); while (Date.now() - t0 < 4200) { await p.waitForTimeout(150); acilis.push(await p.evaluate(OLC).then(o => o.disari || 0, () => 0)); } }
+  else await p.waitForTimeout(4200); return { p, h, ag, acilis };
 }
 const OLC = () => {
-  const cv = document.getElementById('rc-arka'); if (!cv) return { var: false, oturan: 0, carpisma: [], canli: [] };
-  const cs = getComputedStyle(cv), a = window.__rcArka ? window.__rcArka() : null;
-  const DOLU = /^(IMG|SVG|PATH|BUTTON|A|INPUT|TEXTAREA|SELECT|VIDEO|CANVAS|IFRAME)$/i;
-  let carpisma = [];
-  for (const r of (a && a.yer || []).filter(Boolean)) for (let y = r.y; y <= r.y + r.h; y += 4) for (let x = r.x; x <= r.x + r.w; x += 4) {
-    const e = document.elementFromPoint(x, y); if (!e || e === document.body || e === document.documentElement) continue;
-    const yazi = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-    if (yazi || DOLU.test(e.tagName)) { carpisma.push(`${r.k}@${x},${y}:${e.tagName}`); if (carpisma.length > 5) break; } }
-  return { var: true, sabit: cs.position === 'fixed', z: cs.zIndex, tik: cs.pointerEvents, ucti: a && a.ucti, oturan: (a && a.yer || []).filter(Boolean).length, canli: (a && a.yer || []).filter(x => x && x.canli).map(x => x.k), carpisma };
+  const cv = document.getElementById('rc-arka'); if (!cv) return { var: false, oturan: 0, yer: [], dugme: [], canli: [] };
+  const cs = getComputedStyle(cv), a = window.__rcArka ? window.__rcArka() : null, ek = document.querySelector('.cihaz .ekranlar');
+  const DUGME = 'a,button,input,select,textarea,label,[role=button]', yer = (a && a.yer || []).filter(Boolean), dugme = [];
+  for (const r of yer) for (let y = r.y; y <= r.y + r.h; y += 4) for (let x = r.x; x <= r.x + r.w; x += 4) {
+    const e = document.elementFromPoint(x, y); if (e && e.closest(DUGME)) { dugme.push(`${r.k}@${x},${y}:${e.tagName}`); if (dugme.length > 5) break; } }
+  // tuvalde robot kutularının (2 px pay) dışında boyalı piksel (alfa > 0): dinlenmede 0 olmalı; /app'te belirme sırasında da
+  const dpr = cv.width / Math.max(1, cv.clientWidth), px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let disari = 0;
+  for (let i = 3, j = 0; i < px.length; i += 4, j++) if (px[i]) { const x = (j % cv.width) / dpr, y = Math.floor(j / cv.width) / dpr;
+    if (!yer.some(r => x >= r.x - 2 && x <= r.x + r.w + 2 && y >= r.y - 2 && y <= r.y + r.h + 2)) disari++; }
+  return { var: true, disari, sabit: cs.position === 'fixed', z: +cs.zIndex, ekZ: ek ? +getComputedStyle(ek).zIndex : null, ust: !!(a && a.ust), tik: cs.pointerEvents, ucti: a && a.ucti,
+    oturan: yer.length, yer, canli: yer.filter(x => x.canli).map(x => x.k), dugme };
 };
+async function pikselOlc(p, w, yer) {
+  const acik = [], gizli = []; for (const r of yer) acik.push(await p.screenshot({ clip: kirp(r, w) }));
+  await tuvalGizle(p, true); for (const r of yer) gizli.push(await p.screenshot({ clip: kirp(r, w) })); await tuvalGizle(p, false);
+  const gorunmez = [], kirli = [];
+  for (let i = 0; i < yer.length; i++) { const A = await piksel(acik[i]), G = await piksel(gizli[i]); if (fark(A, G) < 20) gorunmez.push(yer[i].k); const k = tekRenk(G); if (k) kirli.push(`${yer[i].k}:${k}px`); }
+  return { gorunmez, kirli };
+}
 for (const yol of ['/', '/beyin', '/robots', '/yatirimci', '/app', '/cevaplar']) for (const w of [375, 1280]) for (const t of ['light', 'dark']) {
-  const { p, h } = await ac(yol, w, t, 'eski'); const r = await p.evaluate(OLC);
+  const { p, h, ag } = await ac(yol, w, t, 'eski'); const r = await p.evaluate(OLC);
   const r0 = await p.evaluate(() => window.__raf()); await p.waitForTimeout(1500); const bos = (await p.evaluate(() => window.__raf())) - r0;
-  const ok = r.var && r.sabit && r.z === '-1' && r.tik === 'none' && r.ucti && !r.carpisma.length && bos === 0 && !r.canli.length && !h.length && (w < 640 || r.oturan >= 1 || BOS_YOK[yol]);
-  if (!ok) kotu++; sonuc.push({ yol, w, t, ...r, bosKare: bos, hata: h, ok }); console.log(ok ? '✓' : '✗', yol, w, t, `oturan ${r.oturan} · çarpışma ${r.carpisma.length} · boşta kare ${bos}`, h[0] || '');
+  const px = r.oturan ? await pikselOlc(p, w, r.yer) : { gorunmez: [], kirli: [] };
+  const katman = r.z === -1 || (r.ust && r.ekZ != null && r.z > r.ekZ);
+  const istekOk = ag.istek <= (ISTEK_IZIN[yol] || 1) && ag.dusen === 0;
+  const ok = r.var && !r.disari && r.sabit && katman && r.tik === 'none' && r.ucti && r.oturan >= 1 && !px.gorunmez.length && !px.kirli.length && !r.dugme.length && bos === 0 && !r.canli.length && !h.length && istekOk;
+  if (!ok) kotu++; const { yer, ...oz } = r; sonuc.push({ yol, w, t, ...oz, yer: yer.map(({ k, x, y, w, h }) => ({ k, x, y, w, h })), ...px, bosKare: bos, istek: ag, hata: h, ok });
+  console.log(ok ? '✓' : '✗', yol, w, t, `oturan ${r.oturan} · kutu dışı ${r.disari} · görünmeyen ${px.gorunmez.length} · altı dolu ${px.kirli.length} · düğme ${r.dugme.length} · z ${r.z} · boşta kare ${bos} · istek ${ag.istek}/düşen ${ag.dusen}`, px.kirli.slice(0, 3).join(' '), r.dugme[0] || '', h[0] || '');
+  // (8) ölçerin kırmızısı: ilk ölçülen sayfada bir kez
+  if (yol === '/' && w === 375 && t === 'light') {
+    const yazi = await p.evaluate(() => { for (const e of document.querySelectorAll('main h1, main h2, main p')) { const r = e.getBoundingClientRect(); if (r.width > 40 && r.height > 16 && r.top > 0 && r.bottom < innerHeight) return { k: 'yazi', x: r.x, y: r.y, w: Math.min(80, r.width), h: Math.min(40, r.height) }; } return null; });
+    const k1 = yazi ? (await pikselOlc(p, w, [yazi])).kirli.length === 1 : false;
+    let k2 = false; if (r.oturan) { await p.evaluate(() => { const c = document.getElementById('rc-arka'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }); k2 = (await pikselOlc(p, w, r.yer.slice(0, 1))).gorunmez.length === 1; }
+    const ok8 = k1 && k2; if (!ok8) kotu++; sonuc.push({ olcer_kirmizi: { yazi_kirli_cikti: k1, silinen_tuval_gorunmez_cikti: k2 }, ok: ok8 });
+    console.log(ok8 ? '✓' : '✗', 'ölçerin kırmızısı · yazı kutusu dolu çıktı:', k1, '· silinen tuval görünmez çıktı:', k2);
+  }
+  await p.close(); }
+// (9) /app üst katman etkileşimde: ekran içi kaydırma · menü (çekmece) · yazı kutusu · sistem seç. Her adımdan sonra (900 ms) görünen her robotun altı boş
+//     ve görünür (tuval gizliyse robot yok sayılır); adım bitince yeniden oturan ≥ 0. Robot içeriğin üstünde kalırsa ✗.
+const ADIM = [['kaydır', p => p.evaluate(() => { const k = document.querySelector('.ana-ekran .kaydir'); if (k) k.scrollTop += 180; })],
+  ['menü', p => p.evaluate(() => { const d = document.querySelector('.ana-ekran .nav-sol .nav-dugme, .ana-ekran .nav-dugme'); if (d) d.click(); })],
+  ['menü kapat', p => p.keyboard.press('Escape')],
+  ['yazı', async p => { const t = await p.$('.ana-yazim textarea'); if (t) { await t.click(); await p.keyboard.type('Merhaba Recla, bugün ne yapalım?'); } }],
+  ['sistem seç', p => p.evaluate(() => { const b = [...document.querySelectorAll('.ana-yazim button')].find(x => /Strategic|Sistem/.test(x.textContent)); if (b) b.click(); })],
+  // başa dön: açılanı kapat, kutuyu boşalt, ekranı başa kaydır → ilk ekrandaki gibi yeniden oturan ≥ 1 (geri gelmeyen robot ✗)
+  ['başa dön', async p => { await p.keyboard.press('Escape'); await p.evaluate(() => { const t = document.querySelector('.ana-yazim textarea'); if (t) { t.blur(); } const k = document.querySelector('.ana-ekran .kaydir'); if (k) k.scrollTop = 0; }); await p.mouse.click(5, 805); }]];
+for (const w of [375, 1280]) { const { p, h, acilis } = await ac('/app', w, 'light', 'eski', true); const izler = [{ ad: 'açılış', oturan: 0, gizli: false, kirli: [], gorunmez: [], dugme: [], belirmeDisari: acilis, ok: !acilis.some(Boolean) }];
+  for (const [ad, f] of ADIM) { await f(p); const ara = [], AN = [60, 120, 200, 300, 450];
+    // başa dön: robotlar yeniden belirirken (500 ms) beş anda tuval örneklenir; kutu dışı boyalı piksel 0 olmalı
+    if (ad === 'başa dön') for (let i = 0; i < AN.length; i++) { await p.waitForTimeout(AN[i] - (i ? AN[i - 1] : 0)); ara.push((await p.evaluate(OLC)).disari || 0); }
+    await p.waitForTimeout(900); if (process.env.ARKA_KARE) await p.screenshot({ path: `${process.env.ARKA_KARE}/etk-${w}-${ad.replace(/ /g, '-')}.png` });
+    const r = await p.evaluate(OLC), gizli = await p.evaluate(() => getComputedStyle(document.getElementById('rc-arka')).visibility === 'hidden');
+    const px = !gizli && r.oturan ? await pikselOlc(p, w, r.yer) : { gorunmez: [], kirli: [] };
+    const ok9 = !px.kirli.length && !px.gorunmez.length && !r.dugme.length && !r.disari && !ara.some(Boolean) && (ad !== 'başa dön' || (!gizli && r.oturan >= 1));
+    izler.push({ ad, oturan: gizli ? 0 : r.oturan, gizli, ...px, dugme: r.dugme, disari: r.disari, belirmeDisari: ara, ok: ok9 }); }
+  const ok9 = izler.every(x => x.ok) && !h.length; if (!ok9) kotu++; sonuc.push({ etkilesim: '/app', w, izler, hata: h, ok: ok9 });
+  console.log(ok9 ? '✓' : '✗', 'etkileşim /app', w, izler.map(x => `${x.ad}: oturan ${x.oturan}${x.gizli ? ' (gizli)' : ''}${x.belirmeDisari.length ? ' · belirmede kutu dışı ' + x.belirmeDisari.join('/') : ''} altı dolu ${x.kirli.length} düğme ${x.dugme.length}`).join(' · '), h[0] || '');
   await p.close(); }
 for (const fx of ['yok', 'eski', 'taze']) { const { p } = await ac('/', 1280, 'light', fx); const r = await p.evaluate(OLC);
   const ok2 = fx === 'taze' ? (r.canli.length === 1 && r.canli[0] === 'akis') : r.canli.length === 0; if (!ok2) kotu++; sonuc.push({ fikstur: fx, canli: r.canli, ok: ok2 });

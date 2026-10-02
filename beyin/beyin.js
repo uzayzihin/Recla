@@ -5,6 +5,27 @@
    dış betiği okumaz), hâller data- özelliğiyle yazılır. Dil: <html lang> (landing TR/EN anahtarı değiştirir). */
 (function(){
   "use strict";
+  // bulgu 15 (1 Eki bağımsız denetim): aynı sayfada /robots/hareket.json'u üç betik ayrı ayrı, aynı anda istiyordu (beyin.js · bu katman · sayfanın
+  //   kendi canlı şeridi). Tek istek paylaşılır: yoldaki ya da 15 sn içinde bitmiş cevap her okuyucuya kopyasıyla verilir. Yalnız bu yolun GET'i;
+  //   öteki her istek dokunulmadan geçer. beyin.js aynı parçayı taşır (hangisi önce koşarsa o kurar, ikinci kurmaz).
+  (function () {
+    var w = window, asil = w.fetch, YOL = "/robots/hareket.json", TAZE_MS = 15000, son = null;
+    if (!asil || asil.__rcOrtak) return;
+    function bizim(u, o) {
+      try { var m = (o && o.method) || (u && typeof u === "object" && u.method) || "GET"; if (String(m).toUpperCase() !== "GET") return false;
+        var a = new URL(typeof u === "string" ? u : (u && u.url) || String(u), location.href); return a.origin === location.origin && a.pathname === YOL && !a.search; } catch (e) { return false; }
+    }
+    function yeni(u, o) {
+      if (!bizim(u, o)) return asil.apply(this, arguments);
+      if (!son || (son.bitti && Date.now() - son.t > TAZE_MS)) {
+        var k = son = {t: Date.now(), bitti: false};
+        k.p = asil.call(w, YOL, {cache: "no-store", headers: {Accept: "application/json"}}).then(function (r) { k.bitti = true; k.t = Date.now(); if (!r.ok && son === k) son = null; return r; },
+          function (e) { if (son === k) son = null; throw e; });
+      }
+      return son.p.then(function (r) { return r.clone(); });
+    }
+    yeni.__rcOrtak = true; w.fetch = yeni;
+  })();
   var tuval = document.querySelector('[data-b="tuval"]');
   if (!tuval || !tuval.getContext) return;
   var KAYNAK = "/robots/hareket.json", ODUL = "/beyin/odul.json";
