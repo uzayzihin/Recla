@@ -167,7 +167,9 @@ def sayfa():
                  f'{sekil(a, asb, "Varsayılan · PPB", "/zincir/" + k, 375)}{sekil(b, bsb, "İkinci seçenek · kendi rengi " + renk, "/zincir/" + k + "/marka/", 375)}</div>')
     z.append('</section>')
     parca.append(''.join(z))
-    return SABLON.replace('__GOVDE__', '\n'.join(parca)).replace('__GUN__', e(gun)).replace('__UST__', menu_html())
+    sys.path.insert(0, str(K / 'tools/kur'))
+    from kur_kampus import kampus_sil   # B63: Kaynak İzi çipinde kampüs adı yok
+    return kampus_sil(SABLON.replace('__GOVDE__', '\n'.join(parca)).replace('__GUN__', e(gun)).replace('__UST__', menu_html()))
 
 
 # E dalı e-kucuk-sayfa (fiş 20261002-2333 · VAAT S6 "her yerde her yeri gezebilmeliyim"): / ile aynı ana menü, BETİKSİZ.

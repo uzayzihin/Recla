@@ -125,7 +125,8 @@ def kimlik_js(ids):
             for i in sorted(tut):
                 if i not in d:
                     try:
-                        d[i] = kimlik_ekle.ad_bul(i)
+                        import kur_kampus as _kk           # B63: karttan gelen adın kampüs eki çıkar (çip "<kimlik> · <başlık>")
+                        d[i] = _kk.kampus_sil(kimlik_ekle.ad_bul(i))
                         eklenen[i] = d[i]
                     except SystemExit as e:
                         dusen.append((i, str(e)))
@@ -485,11 +486,12 @@ def basilan():
                          "CryptoHighway'in Mentor yolundaki durumu: 12 adımın her biri için kayıtta ne var, sırada hangi adım var.",
                          [("recla.app", "/"), ("zincir", "/zincir"), ("cryptohighway", "/zincir/cryptohighway"), ("mentor", "/zincir/cryptohighway/mentor")],
                          G2, [], STIL)
-    # Kaynak İzi okunur ad: sözlükteki her ad ALAN ile biter (çipin önündeki "Strategic Marketing ·" doğru olsun)
+    # B63 (3 Eki): Kaynak İzi okunur adında kampüs adı yok (çip "<kimlik> · <başlık>"); ad sözlüğünde kampüs eki kalırsa basım durur
+    import kur_kampus as _kk
     sozluk = json.loads(re.search(r"window\.RC_KIMLIK = (\{.*?\});", t1, re.S).group(1))
-    yanlis = [k for k, a in sozluk.items() if not a.endswith(" · " + ALAN)]
+    yanlis = [k for k, a in sozluk.items() if any(a.endswith(" · " + x) for x in _kk.KAMPUS)]
     if yanlis:
-        dur("Kaynak İzi alanı %s değil: %s" % (ALAN, yanlis))
+        dur("Kaynak İzi adında kampüs eki kaldı: %s" % yanlis)
     return t1, t2, ek1, dus1
 
 
