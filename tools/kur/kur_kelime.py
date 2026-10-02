@@ -46,6 +46,11 @@ ALICI_ARKA3 = re.compile(r"^(yorum|soracağ|cümle|kaç|kayb|kop|nerede|nereden)
 ALICI_ON = re.compile(r"^(gelen|arayan|bekleyen|kaçan|kaçırılan|dolduran|ilginin|trafiğin|almamış|yerel|değerli|tıklamanın|işletmende|"
                       r"işletmede|siten|sitende|sitenin|salonun|dükkânın|dükkanın|restoranın|potansiyel|mevcut|sadık|mutlu|"
                       r"kaybedilen|kaybettiğin|kaybettiğiniz|yerine|aranan)$", re.I)
+# C2 · B5 (denetçi 2 Eki): bulunan kişi henüz ödememiştir → "aday" (AD-TABLOSU-SONUC.md:16 «prospect · henüz ödememiş aday», :29 «kişi henüz
+#   ödememişse … aday»). "müşteri bulma/bulan/bulmak…" → "aday bulma…"; "müşteriler bulmak" → "adaylar bulmak". İyelikli biçim ("ilk müşterimi
+#   bulurum") ödeyen ilk iş ortağını anlatır, değişmez.
+ADAY_ARKA = re.compile(r"^bul", re.I)
+ADAY_EK = {"": "aday", "ler": "adaylar"}
 ALICI_IYELIK = re.compile(r"^(işletmenin|firmanın|markanın|salonun|kliniğin)$", re.I)   # "işletmenin müşterisi" = alıcı ("Recla'nın kendi müşterisi" = iş ortağı)
 # Gözle denetlenen özel ifadeler (önce uygulanır; birebir).
 OZEL = (("kısa bir müşteri yorumudur", "kısa bir iş ortağı yorumudur"),     # ilk projenin referans sözü: iş ortağından
@@ -82,6 +87,8 @@ def _komsu(metin, bas, son):
 def anlam(metin, m):
     on, arka, on2, arka23 = _komsu(metin, m.start(), m.end())
     ek = m.group(2)
+    if ek in ADAY_EK and ADAY_ARKA.match(arka):
+        return "aday"
     if ALICI_ARKA.match(arka) or ALICI_ON.match(on) or any(ALICI_ARKA3.match(w) for w in arka23):
         return "alici"
     if ek.startswith("si") and (ALICI_IYELIK.match(on) or ALICI_IYELIK.match(on2)):
@@ -119,6 +126,8 @@ def donustur(metin, ad="sayfa"):
         a = anlam(metin, m)
         if a == "alici":
             y = _alici_ek(ek)
+        elif a == "aday":
+            y = ADAY_EK[ek]
         else:
             if ek not in ORTAK_EK:
                 raise KelimeDurdu("%s: tanınmayan ek 'müşteri%s' (ORTAK_EK'e eklenmeli). BASILMADI" % (ad, ek))
@@ -184,7 +193,10 @@ def sina():
         ("Gelen müşteriyi takip eden robot", "Gelen alıcıyı takip eden robot"),
         ("İlk müşterimi nasıl bulurum?", "İlk iş ortağımı nasıl bulurum?"),
         ("Henüz ölçülmüş müşteri sonucu yok.", "Henüz ölçülmüş iş ortağı sonucu yok."),
-        ("Müşteri bulma robotu", "İş ortağı bulma robotu"),
+        ("Müşteri bulma robotu", "Aday bulma robotu"),
+        ("yapay zeka ile müşteri bulma", "yapay zeka ile aday bulma"),
+        ("müşteriler bulmak için", "adaylar bulmak için"),
+        ("ilk müşterimi bulurum", "ilk iş ortağımı bulurum"),
         ("müşteri adaylarınıza yazın", "adaylarınıza yazın"),
         ("bir danışmanlık müşterisi", "bir danışmanlık iş ortağı"),
         ("sitende müşterinin sorusuna cevap", "sitende alıcının sorusuna cevap"),
@@ -215,8 +227,9 @@ def sina():
     kirmizi += kalan("hâlâ müşteri var") == 1      # sayaç kalan sözü bulur
     kirmizi += kalan("Müşterimetre") == 0          # dış ad sayılmaz
     kirmizi += kalan('<span class="m-ham">müşteri</span> ve müşteri') == 1   # alıntı sayılmaz, dışarıdaki sayılır
-    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/4" % (g, len(yesil), kirmizi))
-    return g == len(yesil) and kirmizi == 4
+    kirmizi += "İş ortağı bulma" not in donustur("Müşteri bulma robotu")[0]   # C2 · B5: önceki uç (6ebffb0c) bunu basıyordu
+    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/5" % (g, len(yesil), kirmizi))
+    return g == len(yesil) and kirmizi == 5
 
 
 if __name__ == "__main__":
