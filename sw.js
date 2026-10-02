@@ -10,8 +10,43 @@
 // ve tema rengi site zeminine (#F6F4EF) eşitlendi. Sürüm atlanmazsa önbellekten
 // (cache-first) eski ikon sunulmaya devam eder.
 // atlanmazsa önbellekten (cache-first) eski renkli simge sunulur.
-const CACHE = 'recla-shell-v399';
+const CACHE = 'recla-shell-v400';
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
+// Canlı veri (aynı kökenden .json: /robots/hareket.json, /robots/hareket-tam.json, /beyin/odul.json,
+// /<ad>/hareket.json …) NETWORK-FIRST. Ağ cevabı varsa o döner ve önbellek tazelenir; ağ düşer ya da
+// AG_SURE_MS içinde cevap gelmezse önbellekteki son kopya döner ve ONBELLEK_BASLIK o kopyanın önbelleğe
+// yazıldığı anı (ISO) taşır. Sayfa bu başlığı görünce veriyi canlı saymaz ("çevrimdışı · son okuma …").
+const AG_SURE_MS = 4000;
+const ONBELLEK_BASLIK = 'X-Recla-Onbellek';
+
+function canliVeriMi(url) {
+  return url.origin === self.location.origin && url.pathname.endsWith('.json');
+}
+
+async function onbellegeYaz(req, resp) {
+  const govde = await resp.arrayBuffer();
+  const basliklar = new Headers(resp.headers);
+  basliklar.set(ONBELLEK_BASLIK, new Date().toISOString());
+  const cache = await caches.open(CACHE);
+  await cache.put(req, new Response(govde, { status: resp.status, statusText: resp.statusText, headers: basliklar }));
+}
+
+async function canliVeri(event) {
+  const req = event.request;
+  const ag = fetch(req).then((resp) => {
+    if (resp.ok) event.waitUntil(onbellegeYaz(req, resp.clone()).catch(() => {}));
+    return resp;
+  });
+  let saat;
+  const sure = new Promise((coz) => { saat = setTimeout(coz, AG_SURE_MS, null); });
+  let cevap = null;
+  try { cevap = await Promise.race([ag, sure]); } catch (_) { cevap = null; }
+  clearTimeout(saat);
+  if (cevap) return cevap;
+  const eski = await caches.match(req);
+  if (eski) return eski;
+  return ag;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -97,6 +132,12 @@ self.addEventListener('fetch', (event) => {
         return cached || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
       }
     })());
+    return;
+  }
+
+  // Canlı veri — network-first, önbellek yalnız ağ yokken (başlıkla işaretli).
+  if (canliVeriMi(url)) {
+    event.respondWith(canliVeri(event));
     return;
   }
 

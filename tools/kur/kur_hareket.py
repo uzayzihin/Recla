@@ -501,9 +501,9 @@ JS = r"""
   var MS={tr:{g7:"7 günde ",son:" · son gün ",m1:"Sınıflar ayrı sayılır ve toplanmaz: bir araç çağrısı hem denenen hem okunan olabilir. Pencere ",m2:", son gün ",m3:". Sayılar canlı okuyucudan.",ok1:"Şu an okunamayan kaynak: ",ok2:"; bu kaynağın hareketi sayılara girmedi.",okn1:"Şu an okunamayan kaynaklar: ",okn2:"; bu kaynakların hareketi sayılara girmedi."},
           en:{g7:"7 days ",son:" · last day ",m1:"The classes are counted apart and not added up: one tool call can be both tried and read. Window ",m2:", last day ",m3:". The numbers come from the live reader.",ok1:"Source not readable right now: ",ok2:"; its activity is not in the counts.",okn1:"Sources not readable right now: ",okn2:"; their activity is not in the counts."}};
   var AY={tr:__AY__,en:__AY_EN__};
-  var M={tr:{canli:"Canlı · son güncelleme ",durdu:"Akış durdu · son güncelleme ",durdu2:". Liste o anki hâliyle duruyor; toplayıcı yeniden yazınca kendiliğinden güncellenir.",sayfa:"sayfa",degisiklik:" · değişiklik ",hareket:" hareket",takilan:" geçmedi ya da hata verdi",sinama:" sınama ya da eski sürüm",konusma:" konuşma kaydı",konusma1:"Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte ",konusma2:", 7 günde ",okunamadi:"Canlı akış okunamadı; aşağıdaki liste basılı son durumdur. 5 dakikada bir yeniden denenir.",sonh:"son hareket ",sonhOkunamadi:"son hareket okunamadı: canlı liste cevap vermedi",sonhBos:"son hareket yok: canlı listede satır yok",sonhSinama:"son hareket yok: canlı listede yalnız sınama satırı var"},
-         en:{canli:"Live · last update ",durdu:"Feed stopped · last update ",durdu2:". The list stays as it was; it refreshes on its own when the collector writes again.",sayfa:"page",degisiklik:" · change ",hareket:" actions",takilan:" did not pass or failed",sinama:" test or old-version runs",konusma:" conversation records",konusma1:"Conversation records are not in these numbers; they are counted separately: last 24 hours ",konusma2:", last 7 days ",okunamadi:"The live feed could not be read; the list below is the printed snapshot. Retried every 5 minutes.",sonh:"last activity ",sonhOkunamadi:"last activity unreadable: the live list did not respond",sonhBos:"no last activity: the live list has no rows",sonhSinama:"no last activity: the live list has only test rows"}};
-  var VERI=null, T0=0, HATA=false, BOS=false;
+  var M={tr:{canli:"Canlı · son güncelleme ",cevrimdisi:"Çevrimdışı · son okuma ",cevrimdisi2:". Liste o anki hâliyle duruyor; bağlantı gelince kendiliğinden güncellenir.",durdu:"Akış durdu · son güncelleme ",durdu2:". Liste o anki hâliyle duruyor; toplayıcı yeniden yazınca kendiliğinden güncellenir.",sayfa:"sayfa",degisiklik:" · değişiklik ",hareket:" hareket",takilan:" geçmedi ya da hata verdi",sinama:" sınama ya da eski sürüm",konusma:" konuşma kaydı",konusma1:"Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte ",konusma2:", 7 günde ",okunamadi:"Canlı akış okunamadı; aşağıdaki liste basılı son durumdur. 5 dakikada bir yeniden denenir.",sonh:"son hareket ",sonhOkunamadi:"son hareket okunamadı: canlı liste cevap vermedi",sonhBos:"son hareket yok: canlı listede satır yok",sonhSinama:"son hareket yok: canlı listede yalnız sınama satırı var"},
+         en:{canli:"Live · last update ",cevrimdisi:"Offline · last read ",cevrimdisi2:". The list stays as it was; it refreshes on its own when the connection returns.",durdu:"Feed stopped · last update ",durdu2:". The list stays as it was; it refreshes on its own when the collector writes again.",sayfa:"page",degisiklik:" · change ",hareket:" actions",takilan:" did not pass or failed",sinama:" test or old-version runs",konusma:" conversation records",konusma1:"Conversation records are not in these numbers; they are counted separately: last 24 hours ",konusma2:", last 7 days ",okunamadi:"The live feed could not be read; the list below is the printed snapshot. Retried every 5 minutes.",sonh:"last activity ",sonhOkunamadi:"last activity unreadable: the live list did not respond",sonhBos:"no last activity: the live list has no rows",sonhSinama:"no last activity: the live list has only test rows"}};
+  var VERI=null, T0=0, HATA=false, BOS=false, ONBELLEK=null;
   function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
   function once(dk,l){
     if(dk<1) return l==="en"?"just now":"az önce";
@@ -563,12 +563,14 @@ JS = r"""
   function ciz(){
     if(!VERI){ if(HATA) cizHata(); else if(BOS) sonHareket(null,dil(),"sonhBos"); return; }
     var l=dil(), v=VERI, d=durum(v,Date.now()-T0); sonHareket(v,l);
+    if(ONBELLEK&&d.kip!=="basili") d={kip:"cevrimdisi",dk:d.dk};
     var kutu=K.querySelector("[data-hk-durum]"), yazi=K.querySelector("[data-hk-durum-metin]");
     if(kutu&&yazi&&d.kip!=="basili"){
       kutu.removeAttribute("data-hk-hata");
       kutu.classList.remove("hk-canli","hk-durdu"); kutu.classList.add(d.kip==="canli"?"hk-canli":"hk-durdu");
       yazi.removeAttribute("data-i18n");
-      yazi.textContent=(d.kip==="canli"?M[l].canli:M[l].durdu)+once(d.dk,l)+(d.kip==="durdu"?M[l].durdu2:"");
+      if(d.kip==="cevrimdisi"){ var ao=an(ONBELLEK); yazi.textContent=M[l].cevrimdisi+gunKisa(ao,l)+" "+ao.s+M[l].cevrimdisi2; }
+      else yazi.textContent=(d.kip==="canli"?M[l].canli:M[l].durdu)+once(d.dk,l)+(d.kip==="durdu"?M[l].durdu2:"");
     }
     var sy=v.sayac, gec=0; GECMEYEN.forEach(function(x){ gec+=(sy.sonuc&&sy.sonuc[x])||0; });
     var deger={s24:sy.s24,g7:sy.g7,gecmeyen7:gec,birlesme7:(sy.tur&&sy.tur.birlesme)||0,sinama24:sy.sinama24,sinama7:sy.sinama7};
@@ -620,8 +622,10 @@ JS = r"""
     /* Hata sessiz yutulmaz: konsola iz + veri hiç gelmediyse durum satırında okunur hata. Önceki veri varsa o kalır.
        Geçerli ama boş liste (D5) hata değildir: basılı son durum kalır, konsola yalnız not düşer. */
     function hata(neden){ HATA=true; if(window.console) console.error("canlı hareket okunamadı", neden); if(!VERI) cizHata(); }
-    fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; })
-      .then(function(v){ if(gecerli(v)){ VERI=v; HATA=false; BOS=false; T0=Date.now(); ciz(); }
+    /* Service worker ağ yokken önbellek kopyasını X-Recla-Onbellek (önbelleğe yazılış anı) başlığıyla verir: o veri canlı sayılmaz. */
+    var ob=null;
+    fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ ob=r.headers&&r.headers.get?r.headers.get("X-Recla-Onbellek"):null; return r.ok?r.json():null; })
+      .then(function(v){ if(gecerli(v)){ VERI=v; ONBELLEK=ob&&!isNaN(Date.parse(ob))?ob:null; HATA=false; BOS=false; T0=Date.now(); ciz(); }
         else if(v&&v.surum===1&&Array.isArray(v.son)&&!v.son.length){ BOS=true; if(!VERI) sonHareket(null,dil(),"sonhBos"); if(window.console) console.info("canlı hareket: liste boş, basılı son durum kalıyor"); }
         else hata("cevap yok ya da geçersiz"); })
       .catch(function(e){ hata((e&&e.message)||"istek düştü"); });
