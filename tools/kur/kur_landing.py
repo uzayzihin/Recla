@@ -353,7 +353,7 @@ function uygula(d){if(!d||!d.sayac||!d.son)return;var r=d.sayac.robot||{},enc=1;
   else{el.textContent="";li.classList.remove("son24");}});
  var dur=s.querySelector("[data-durum]"),y=s.querySelector("[data-durum-yazi]"),dk=(Date.now()-new Date(d.son_yazim).getTime())/60000;
  dur.classList.toggle("canli",dk<=60);dur.classList.toggle("durdu",dk>60);
- y.textContent=(dk<=60?(en()?"live · last write ":"canlı · son yazım "):(en()?"feed stopped · last write ":"akış durdu · son yazım "))+once(d.son_yazim)+" · "+(en()?d.sayac.g7+" rows in 7 days":"7 günde "+d.sayac.g7+" satır");
+ y.textContent=(dk<=60?(en()?"live · last write ":"canlı · son yazım "):(en()?"last record ":"son kayıt "))+once(d.son_yazim)+" · "+(en()?d.sayac.g7+" rows in 7 days":"7 günde "+d.sayac.g7+" satır");
  if(!gor){gor=true;requestAnimationFrame(function(){s.classList.add("akti");});}}
 function cek(){fetch("/robots/hareket.json",{headers:{Accept:"application/json"}}).then(function(x){return x.ok?x.json():null;}).then(uygula).catch(function(){s.classList.add("akti");});}
 function basla(){cek();setInterval(function(){if(!document.hidden)cek();},300000);}
