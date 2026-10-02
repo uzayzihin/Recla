@@ -537,7 +537,7 @@ a.setAttribute("data-pb2-canli", u.href); a.setAttribute("href", (u.pathname || 
 function tipBirle() { d.querySelectorAll("a.cta").forEach(function (a) { a.classList.remove("cta"); a.classList.add("pill", "pb2-cta"); }); }
 var b1 = 0, b2 = 0, o = new MutationObserver(function () { if (!b1) b1 = bas(); if (!b2) b2 = anaSayfa(); if (b1 && b2) o.disconnect(); });
 o.observe(k, {childList: true, subtree: true});
-var ALT_EK = [{"yol":"/karsilastirma","tr":"Karşılaştırma","en":"Comparison"}];
+var ALT_EK = [{"yol":"/karsilastirma","tr":"Karşılaştırma","en":"Comparison"},{"yol":"/developers","tr":"Ajanlar için","en":"For agents"}];
 function altEk(k) {
 if (!k) return;
 ALT_EK.forEach(function (a) {

@@ -83,7 +83,7 @@ def menu_ek():
     return out
 
 
-ALT_EN = {"/karsilastirma": "Comparison"}
+ALT_EN = {"/karsilastirma": "Comparison", "/developers": "For agents"}
 
 
 def alt_ek():
