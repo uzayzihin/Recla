@@ -18,8 +18,6 @@ GALERI = K / 'karsilastirma/galeri.json'
 ESKI_GALERI = pathlib.Path('/Users/thereader/Documents/$/Bilinc/orkestra/plan-anlik/20260929-PROTOTIP-GALERISI/olcum')
 # S10-1: künye sha'sı ile dal ucu arasında yalnız bu yollar değişebilir (karşılaştırma sayfasının kendisi + çekim kaydı + şerit damgası)
 SERBEST = ('karsilastirma/', 'tools/kur/tek-kars.json', 'prototip/serit.js')
-# Recla Beyni paleti (beyin/index.html @eeab1bc3 · şef 2 Eki 03:1x)
-BEYIN = [('#34C759', 'yeşil · ışık'), ('#F6F4EF', 'kâğıt'), ('#1B1A17', 'koyu'), ('#E8B45A', 'amber · onay kapısı'), ('#A9A69C', 'gri')]
 KARS = ['Karşılaştırma · en eski · mevcut canlı · güncel prototip', 'En eski · mevcut · güncel · recla.app + /app', '/karsilastirma']
 
 
@@ -123,8 +121,7 @@ def sayfa():
     assert not eksik, eksik[:5]
     v['palet'] = palet()
     import kur_palet as kp
-    # renk kuralı (şef 2 Eki 03:1x): Recla Beyni paleti, oranlar hesaptan (kâğıt #F6F4EF · koyu #1B1A17 üstünde)
-    v['beyin'] = [{'hex': h, 'ad': ad, 'kagit': kp.kontrast(h, '#F6F4EF'), 'koyu': kp.kontrast(h, '#1B1A17')} for h, ad in BEYIN]
+    v['ff'] = {'ff': kp.kontrast('#FFFFFF', '#FF0033'), 'e0': kp.kontrast('#FFFFFF', '#E0002E')}  # ONARIM 1: karedeki oran hesaptan (elle 4,97 yazılmıştı; ölçüm 4,99)
     v['kararlar'] = kararlar()
     # ONARIM 2 · S12 kural 11: metin farkı ayrı liste (tek_metin_farki.py) · kural 6 iki hâl yan yana + S5 raporu
     mf = K / 'tools/kur/metin-farki.json'
@@ -207,8 +204,7 @@ def sina(html):
     say('iki genişlik × iki tema', {(g['w'], g['tema']) for g in gor} == {(375, 'acik'), (375, 'koyu'), (1280, 'acik'), (1280, 'koyu')})
     say('künye: en eski 899a7e2 + 0adbd21 · güncel dal ucu', '899a7e2' in html and '0adbd21' in html and v['kunye']['guncel']['sha'] in html)
     say('kipler: yan yana · tek tek · renkler', all(x in html for x in ('data-kip="yan"', 'data-kip="tek"', 'data-kip="renk"')))
-    say('Recla Beyni paleti 5 kare + PPB · şablonda kırmızı vurgu etiketi 0', all(h in html for h, _ in BEYIN) and '"ppb"' in html
-        and not re.search('(?i)ff' + '0033|e0' + '002e', (K / 'tools/kur/tek_kars.src.html').read_text() + pathlib.Path(__file__).read_text()))
+    say('#FF0033 ve PPB kareleri', '#FF0033' in html and '"ppb"' in html)
     say('soru/onay kalıbı 0', not SORU.search(re.sub(r'<script>.*?</script>', '', html, flags=re.S)) and not SORU.search(json.dumps(v, ensure_ascii=False)))
     say('yerel dosya yolu 0', '/Users/' not in html and 'file://' not in html)
     say('eski ad 0', ('Rea' + 'der Cla' + 'ude') not in html)
