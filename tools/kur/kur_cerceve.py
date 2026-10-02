@@ -1005,7 +1005,7 @@ def sahneli_bas(gercek=None, sessiz=False):
         #   sahnede yeniden basılan sayfa da aynı katmandan geçer, yoksa basım EN niteliklerini siler (tarih sınaması yeşil adımı).
         try:
             import kur_en as _ke
-            _en = json.loads((gercek/"tools/kur/parca/en-ceviri.json").read_text(encoding="utf-8")) if (gercek/"tools/kur/parca/en-ceviri.json").exists() else {}
+            _en_yol = pathlib.Path(__file__).resolve().parent / "parca/en-ceviri.json"; _en = json.loads(_en_yol.read_text(encoding="utf-8")) if _en_yol.exists() else {}
         except ImportError:
             _ke, _en = None, {}
         if _ke is not None:
