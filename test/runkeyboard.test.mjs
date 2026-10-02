@@ -105,3 +105,26 @@ test('parça dosyası: sitemap false, rewrite /app/:yol önüne; sitemap.xml ve 
   assert.equal(p.rewrite[0].destination, '/app/runkeyboard/index.html');
   assert.doesNotMatch(oku('sitemap.xml'), /runkeyboard/);
 });
+
+// Onarım 1 (gizlilik): herkese açık iki dosyada iç yol · defter · satır atfı · yerel cihaz ibaresi · iç başlık · commit kısaltması 0.
+// Kırmızı örnek: onarımdan önceki veri.json (e75588ab) aynı kapıda KALIR; yeni veri GEÇER. Üretici de aynı kapıyla süzer (--kapi).
+const YAYIN = /(Bilinc|Robotlar)\/|eylem-defteri|\.jsonl:\d|Mac'te|LOCAL ·|[0-9a-f]{8}\)/g;
+const KISISEL = /Özyeğin|Tokyo|restoranların|kullanıcı \d\d:\d/;
+test('yayın kapısı: veri.json + index.html iç bilgi 0; eski veri KALDI (kırmızı örnek)', (t) => {
+  for (const y of ['app/runkeyboard/veri.json', 'app/runkeyboard/index.html']) {
+    const s = oku(y);
+    assert.deepEqual(s.match(YAYIN) || [], [], y);
+    assert.doesNotMatch(s, KISISEL, y);
+    assert.doesNotMatch(s, /<!--/, y + ': HTML yorumu yok');
+  }
+  const v = JSON.parse(oku('app/runkeyboard/veri.json'));
+  assert.ok(!('iz' in v), 'defter satırları yayında değil');
+  assert.ok(v.kaynak_izi.length >= 10 && v.kaynak_izi.every((k) => /^K\d+$/.test(k.k) && /^(Strategic Marketing|AI Automation)$/.test(k.kampus) && k.karar));
+  for (const q of v.tuslar.sorular) assert.ok(q.metin.endsWith('?') && Object.keys(q).join() === 'site,tur,metin', q.metin);
+  let eski;
+  try { eski = execSync(`git -C "${KOK}" show e75588ab:app/runkeyboard/veri.json`, { maxBuffer: 1 << 24 }).toString(); } catch { t.skip('e75588ab yok'); return; }
+  assert.ok((eski.match(YAYIN) || []).length > 0, 'kırmızı örnek: eski veri kapıda KALMALI');
+  assert.match(eski, KISISEL);
+  const k = spawnSync('python3', [path.join(KOK, 'tools/kur/runkeyboard/kur_runkeyboard.py'), '--kapi', path.join(KOK, 'app/runkeyboard/veri.json')], { encoding: 'utf8' });
+  assert.equal(k.status, 0, k.stdout + k.stderr);
+});

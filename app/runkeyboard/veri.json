@@ -4,43 +4,33 @@
  "runkeyboard_app_ayni": true,
  "kopru": {
   "bagli": false,
-  "mac_programi_var": false,
-  "kaynak": [
-   "Bilinc/orkestra/plan-anlik/20261002-APP-UYGULAMA-PLANI.md:163",
-   "Bilinc/orkestra/plan-anlik/20260929-RUNKEYBOARD-KOPRU-PLANI.md:130",
-   "Bilinc/orkestra/plan-anlik/20260929-RUNKEYBOARD-KOPRU-PLANI.md:69"
-  ]
+  "mac_programi_var": false
  },
  "turler": [
   {
    "ad": "durum",
    "ne": "koşan iş, bugünkü hareket, harcama göstergesi",
-   "onay": "yok",
-   "kaynak": "Bilinc/orkestra/plan-anlik/20260929-RUNKEYBOARD-KOPRU-PLANI.md:100"
+   "onay": "yok"
   },
   {
    "ad": "dur",
-   "ne": "yeni iş alınmaz; açmak yalnız Mac'te",
-   "onay": "yok",
-   "kaynak": "Bilinc/orkestra/plan-anlik/20260929-RUNKEYBOARD-KOPRU-PLANI.md:101"
+   "ne": "yeni iş alınmaz; yeniden açmak yalnız bilgisayardan",
+   "onay": "yok"
   },
   {
    "ad": "iş",
    "ne": "serbest metinli iş isteği, Recla'ya gider",
-   "onay": "dış aksiyon çıkarsa kart",
-   "kaynak": "Bilinc/orkestra/plan-anlik/20260929-RUNKEYBOARD-KOPRU-PLANI.md:102"
+   "onay": "dış aksiyon çıkarsa kart"
   },
   {
    "ad": "zincir",
    "ne": "zincirin hazır işlerinden biri (Z1-Z5)",
-   "onay": "dış aksiyon çıkarsa kart",
-   "kaynak": "Bilinc/orkestra/plan-anlik/20260929-RUNKEYBOARD-KOPRU-PLANI.md:103"
+   "onay": "dış aksiyon çıkarsa kart"
   },
   {
    "ad": "onay",
    "ne": "bekleyen karta karar",
-   "onay": "iki adımlı doğrulama",
-   "kaynak": "Bilinc/orkestra/plan-anlik/20260929-RUNKEYBOARD-KOPRU-PLANI.md:104"
+   "onay": "iki adımlı doğrulama"
   }
  ],
  "siteler": [
@@ -93,483 +83,332 @@
    "sm": {
     "durum": "tam",
     "ozet": "kararlar yazıldı, denetçi onayladı",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:89"
-    ],
     "kanit": [
      {
       "ad": "Kararlar",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-ZINCIR-SM/PCSSOFT-SM-KARARLARI.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 03:07",
-     "tur": "sonuc",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:186"
-    },
-    "not": null
+     "tur": "sonuç"
+    }
    },
    "c2": {
     "durum": "tam",
     "ozet": "kart kabul edildi",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:40"
-    ],
     "kanit": [
      {
       "ad": "Teklif kartı",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C2-V2-PCSSOFT.md",
       "adres": null
      },
      {
       "ad": "Denetçi hükmü",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C2-V2-PCSSOFT-DENETCI-HUKUM.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 04:00",
-     "tur": "denetim",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:217"
-    },
-    "not": null
+     "tur": "denetim"
+    }
    },
    "c3": {
     "durum": "tam",
     "ozet": "sayfa kabul edildi; zincir bağları eklendi, yeniden denetimde",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-C3-V2-PCSSOFT-CH-DENETCI-HUKUM.md:110",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:263",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:320",
-     "Bilinc/orkestra/plan-anlik/20261002-V04-ZINCIR-BAGLARI-SONUC.md:8"
-    ],
     "kanit": [
      {
       "ad": "Yeni sayfa",
-      "yol": "Robotlar/site/cikti/20261002-c3v2-pcssoft/pcssoft/index.html",
       "adres": null
      },
      {
       "ad": "Denetçi hükmü",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C3-V2-PCSSOFT-CH-DENETCI-HUKUM.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 07:05",
-     "tur": "karar",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:320"
-    },
-    "not": null
+     "tur": "karar"
+    }
    },
    "oniz": {
     "durum": "yok",
     "ozet": "açık adres yok; yerel önizleme sayfası hazır ve onaylı",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:89",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:288"
-    ],
     "kanit": [
      {
       "ad": "Önizleme sayfası",
-      "yol": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html",
       "adres": null
      },
      {
       "ad": "Denetçi hükmü",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-ZINCIR-ONIZLEME-DENETCI-HUKUM.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 06:34",
-     "tur": "karar",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:288"
-    },
-    "not": null
+     "tur": "karar"
+    }
    },
    "canli": {
     "durum": "kismen",
     "ozet": "200 · açılıyor (06:59 ölçümü) · eski sayfa; yeni sayfa yayında değil",
-    "kaynak": [
-     "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json",
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:89"
-    ],
     "kanit": [
      {
       "ad": "Ölçüm kaydı",
-      "yol": "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 06:59",
-     "tur": "ölçüm",
-     "kaynak": "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json"
-    },
-    "not": null
+     "tur": "ölçüm"
+    }
    }
   },
   "cryptohighway": {
    "sm": {
     "durum": "tam",
     "ozet": "kararlar yazıldı, denetçi onayladı",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:90"
-    ],
     "kanit": [
      {
       "ad": "Kararlar",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-ZINCIR-SM/CRYPTOHIGHWAY-SM-KARARLARI.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 03:03",
-     "tur": "sonuc",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:170"
-    },
-    "not": null
+     "tur": "sonuç"
+    }
    },
    "c2": {
     "durum": "tam",
     "ozet": "kart kabul edildi",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:40"
-    ],
     "kanit": [
      {
       "ad": "Teklif kartı",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C2-V2-CRYPTOHIGHWAY.md",
       "adres": null
      },
      {
       "ad": "Denetçi hükmü",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C2-V2-CRYPTOHIGHWAY-DENETCI-HUKUM.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 04:03",
-     "tur": "denetim",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:219"
-    },
-    "not": null
+     "tur": "denetim"
+    }
    },
    "c3": {
     "durum": "tam",
     "ozet": "sayfa kabul edildi; zincir bağları eklendi, yeniden denetimde",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-C3-V2-PCSSOFT-CH-DENETCI-HUKUM.md:110",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:263",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:320",
-     "Bilinc/orkestra/plan-anlik/20261002-V04-ZINCIR-BAGLARI-SONUC.md:8"
-    ],
     "kanit": [
      {
       "ad": "Yeni sayfa",
-      "yol": "Robotlar/site/cikti/20261002-c3v2-cryptohighway/cryptohighway/index.html",
       "adres": null
      },
      {
       "ad": "Denetçi hükmü",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C3-V2-PCSSOFT-CH-DENETCI-HUKUM.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 07:05",
-     "tur": "karar",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:320"
-    },
-    "not": null
+     "tur": "karar"
+    }
    },
    "oniz": {
     "durum": "yok",
     "ozet": "açık adres yok; yerel önizleme sayfası hazır ve onaylı",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:90",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:288"
-    ],
     "kanit": [
      {
       "ad": "Önizleme sayfası",
-      "yol": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html",
       "adres": null
      },
      {
       "ad": "Denetçi hükmü",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-ZINCIR-ONIZLEME-DENETCI-HUKUM.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 06:34",
-     "tur": "karar",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:288"
-    },
-    "not": null
+     "tur": "karar"
+    }
    },
    "canli": {
     "durum": "kismen",
     "ozet": "200 · açılıyor (06:59 ölçümü) · eski sayfa; yeni sayfa yayında değil",
-    "kaynak": [
-     "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json",
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:90"
-    ],
     "kanit": [
      {
       "ad": "Ölçüm kaydı",
-      "yol": "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 06:59",
-     "tur": "ölçüm",
-     "kaynak": "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json"
-    },
-    "not": null
+     "tur": "ölçüm"
+    }
    }
   },
   "uzayzihin": {
    "sm": {
     "durum": "tam",
     "ozet": "kararlar yazıldı, denetçi onayladı",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:91"
-    ],
     "kanit": [
      {
       "ad": "Kararlar",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-UZAYZIHIN/SM-DERS-KARARLARI.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 03:05",
-     "tur": "sonuc",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:180"
-    },
-    "not": null
+     "tur": "sonuç"
+    }
    },
    "c2": {
     "durum": "tam",
     "ozet": "kart kabul edildi",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-C2-V2-UZAYZIHIN-DENETCI-HUKUM.md:77",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:262"
-    ],
     "kanit": [
      {
       "ad": "Teklif kartı",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C2-V2-UZAYZIHIN.md",
       "adres": null
      },
      {
       "ad": "Denetçi hükmü",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C2-V2-UZAYZIHIN-DENETCI-HUKUM.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 05:14",
-     "tur": "karar",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:262"
-    },
-    "not": null
+     "tur": "karar"
+    }
    },
    "c3": {
     "durum": "tam",
     "ozet": "sayfa kabul edildi; zincir bağları eklendi, yeniden denetimde",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-C3-V2-UZAYZIHIN-DENETCI-HUKUM.md:77",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:263",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:320",
-     "Bilinc/orkestra/plan-anlik/20261002-V04-ZINCIR-BAGLARI-SONUC.md:8"
-    ],
     "kanit": [
      {
       "ad": "Yeni sayfa",
-      "yol": "Robotlar/site/cikti/20261002-c3v2-uzayzihin/uzayzihin/index.html",
       "adres": null
      },
      {
       "ad": "Hikâye sayfası",
-      "yol": "Robotlar/site/cikti/20261002-c3v2-uzayzihin/uzayzihin/hikaye.html",
       "adres": null
      },
      {
       "ad": "Denetçi hükmü",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C3-V2-UZAYZIHIN-DENETCI-HUKUM.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 07:05",
-     "tur": "karar",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:320"
-    },
-    "not": null
+     "tur": "karar"
+    }
    },
    "oniz": {
     "durum": "yok",
     "ozet": "açık adres yok; yerel önizleme sayfası hazır ve onaylı",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:91",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:288"
-    ],
     "kanit": [
      {
       "ad": "Önizleme sayfası",
-      "yol": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html",
       "adres": null
      },
      {
       "ad": "Denetçi hükmü",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-ZINCIR-ONIZLEME-DENETCI-HUKUM.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 06:34",
-     "tur": "karar",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:288"
-    },
-    "not": null
+     "tur": "karar"
+    }
    },
    "canli": {
     "durum": "yok",
     "ozet": "200 · açılıyor (06:59 ölçümü) · GoDaddy «Yakında Başlatılacak» sayfası (9 geçiş)",
-    "kaynak": [
-     "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json",
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:91"
-    ],
     "kanit": [
      {
       "ad": "Ölçüm kaydı",
-      "yol": "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 06:59",
-     "tur": "ölçüm",
-     "kaynak": "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json"
-    },
-    "not": null
+     "tur": "ölçüm"
+    }
    }
   },
   "recla": {
    "sm": {
     "durum": "tam",
     "ozet": "kararlar yazıldı, denetçi onayladı",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:92"
-    ],
     "kanit": [
      {
       "ad": "Kararlar",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-ZINCIR-SM/RECLA-SM-KARARLARI.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 03:07",
-     "tur": "olcum",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:183"
-    },
-    "not": null
+     "tur": "ölçüm"
+    }
    },
    "c2": {
     "durum": "tam",
     "ozet": "kart kabul edildi",
-    "kaynak": [
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:92",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:220"
-    ],
     "kanit": [
      {
       "ad": "Teklif kartı",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C2-V2-RECLA.md",
       "adres": null
      },
      {
       "ad": "Denetçi hükmü",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-C2-V2-RECLA-DENETCI-HUKUM.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 04:03",
-     "tur": "denetim",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:220"
-    },
-    "not": null
+     "tur": "denetim"
+    }
    },
    "c3": {
     "durum": "kismen",
     "ozet": "tek prototip sürüyor; site sayfaları denetimde",
-    "kaynak": [
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:278",
-     "Bilinc/orkestra/eylem-defteri/20261002.jsonl:290"
-    ],
     "kanit": [
      {
       "ad": "Site sayfaları sonucu",
-      "yol": "Bilinc/orkestra/plan-anlik/20261002-TEK-SITE-SONUC.md",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 06:36",
-     "tur": "karar",
-     "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:292"
-    },
-    "not": null
+     "tur": "karar"
+    }
    },
    "oniz": {
     "durum": "kismen",
-    "ozet": "açık adres açılıyor ama 1 Eki 22:44 sürümü (e6f6ef3e); yeni işler dalda",
-    "kaynak": [
-     "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json",
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:57"
-    ],
+    "ozet": "açık adres açılıyor ama 1 Eki 22:44 sürümü; yeni işler dalda",
     "kanit": [
      {
       "ad": "Ölçüm kaydı",
-      "yol": "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 06:59",
-     "tur": "ölçüm",
-     "kaynak": "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json"
-    },
-    "not": null
+     "tur": "ölçüm"
+    }
    },
    "canli": {
     "durum": "tam",
     "ozet": "200 · açılıyor (06:59 ölçümü) · site açık; /app eski sürüm",
-    "kaynak": [
-     "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json",
-     "Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-DURUM-2.md:92"
-    ],
     "kanit": [
      {
       "ad": "Ölçüm kaydı",
-      "yol": "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json",
       "adres": null
      }
     ],
     "son": {
      "saat": "2 Eki 06:59",
-     "tur": "ölçüm",
-     "kaynak": "Robotlar/site/cikti/20261002-runkeyboard/olcum/canli.json"
-    },
-    "not": null
+     "tur": "ölçüm"
+    }
    }
   }
  },
@@ -579,152 +418,6 @@
   "yok": 4
  },
  "tuslar": {
-  "sorular": [
-   {
-    "site": "pcssoft",
-    "tur": "Evet / hayır",
-    "metin": "Bu yeni sayfa pcssoft.org'a konulsun mu?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:75"
-   },
-   {
-    "site": "pcssoft",
-    "tur": "Kısa bilgi",
-    "metin": "Sitenin kodu hangi klasörde ve hangi dalda?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:76"
-   },
-   {
-    "site": "pcssoft",
-    "tur": "Kısa bilgi",
-    "metin": "PCS'nin bugüne kadar en çok ödeyen ve işten en çok fayda gören alıcıları hangi sektörden?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:77"
-   },
-   {
-    "site": "pcssoft",
-    "tur": "Evet / hayır",
-    "metin": "Sayfadaki iletişim adresi hello@recla.app olarak kalsın mı?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:78"
-   },
-   {
-    "site": "pcssoft",
-    "tur": "Evet / hayır",
-    "metin": "«Sabit bütçe, sonradan gizli fatura yok» sözünü PCS her projede gerçekten tutuyor mu? Tutuyorsa söz sayfaya geri döner.",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:79"
-   },
-   {
-    "site": "pcssoft",
-    "tur": "Evet / hayır",
-    "metin": "«Sıfır hata», «ciroya dönüşür», «0,5 saniye» ve «7/24 destek» sözleri canlı siteden de kalksın mı?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:80"
-   },
-   {
-    "site": "pcssoft",
-    "tur": "Evet / hayır",
-    "metin": "Sayfadaki beş projeden adını yazmamıza izin verdiğin, gerçekten teslim edilmiş bir iş var mı?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:81"
-   },
-   {
-    "site": "pcssoft",
-    "tur": "Evet / hayır",
-    "metin": "PCS'den daha önce iş almış kişilerle kısa bir görüşme yapabilir miyiz?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:82"
-   },
-   {
-    "site": "cryptohighway",
-    "tur": "Evet / hayır",
-    "metin": "Bu yeni sayfa cryptohighway.app'e konulsun mu?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:112"
-   },
-   {
-    "site": "cryptohighway",
-    "tur": "Kısa bilgi",
-    "metin": "Site kodu hangi klasörde ve hangi dalda?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:113"
-   },
-   {
-    "site": "cryptohighway",
-    "tur": "Evet / hayır",
-    "metin": "Kurucu koltuğu bundan sonra yalnız uygulamayı indirene mi verilsin?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:114"
-   },
-   {
-    "site": "cryptohighway",
-    "tur": "Evet / hayır",
-    "metin": "ChatGPT gibi yapay zekâ araçlarının oyunu doğru tanıması için hazırlanan site düzeltmesi yayına alınsın mı?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:115"
-   },
-   {
-    "site": "cryptohighway",
-    "tur": "Evet / hayır",
-    "metin": "Oyunun içindeki satın almalar (Gold, abonelik) sayfada öne çıksın mı?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:116"
-   },
-   {
-    "site": "cryptohighway",
-    "tur": "Evet / hayır",
-    "metin": "İlk kurucularla «oyunu nasıl buldun» diye kısa bir görüşme yapmamıza evet der misin?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:117"
-   },
-   {
-    "site": "cryptohighway",
-    "tur": "Kısa bilgi",
-    "metin": "Gold paketlerinin fiyatı ne, abonelikler aylık mı?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:118"
-   },
-   {
-    "site": "cryptohighway",
-    "tur": "Kısa bilgi",
-    "metin": "«İlk 10.000 kurucu» sınırının gerçek sebebi ne?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:119"
-   },
-   {
-    "site": "uzayzihin",
-    "tur": "Evet / hayır",
-    "metin": "Bu iki sayfa uzayzihin.com'daki «Yakında Başlatılacak» sayfasının yerine konulsun mu?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:153"
-   },
-   {
-    "site": "uzayzihin",
-    "tur": "Kısa bilgi",
-    "metin": "uzayzihin.com için bir kod klasörü var mı; varsa hangi klasörde ve hangi dalda?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:154"
-   },
-   {
-    "site": "uzayzihin",
-    "tur": "Kısa bilgi",
-    "metin": "Hikâyenin eksik bilgileri neler? Eksikler: Özyeğin yılı, Tokyo programının adı ve süresi, restoranların adı ve yılı, 2022'de ne yaptığın, Recla'ya hangi ay başladığın ve seni en çok zorlayan an.",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:155"
-   },
-   {
-    "site": "uzayzihin",
-    "tur": "Kısa bilgi",
-    "metin": "Seni başkalarından ayıran tek cümle ne?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:156"
-   },
-   {
-    "site": "uzayzihin",
-    "tur": "Evet / hayır",
-    "metin": "Instagram, X ve YouTube profilindeki bağlantıyı uzayzihin.com olarak değiştirir misin? Bu bir hesap ayarı, robot yapmaz.",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:157"
-   },
-   {
-    "site": "uzayzihin",
-    "tur": "Evet / hayır",
-    "metin": "Bültene katılana karşılığında ücretsiz bir mini ders verilsin mi?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:158"
-   },
-   {
-    "site": "uzayzihin",
-    "tur": "Evet / hayır",
-    "metin": "«I am The Reader of True Mind Education.» cümlesi ilk ekranda yer alsın mı?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:159"
-   },
-   {
-    "site": "uzayzihin",
-    "tur": "Evet / hayır",
-    "metin": "«3 yıldır her gün video atıyorum» sözü (31 Temmuz 2026) YouTube kanalından mı sayılıyor?",
-    "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html:160"
-   }
-  ],
   "toplam": 24,
   "sayim": {
    "pcssoft": {
@@ -740,87 +433,220 @@
     "Kısa bilgi": 3
    }
   },
-  "kaynak": "Robotlar/site/cikti/20261002-zincir-onizleme/index.html",
-  "kabul": {
-   "saat": "2 Eki 06:34",
-   "tur": "karar",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:288"
-  },
-  "adres": null
+  "adres": null,
+  "sorular": [
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "Bu yeni sayfa pcssoft.org'a konulsun mu?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Kısa bilgi",
+    "metin": "Sitenin kodu hangi klasörde ve hangi dalda?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Kısa bilgi",
+    "metin": "PCS'nin bugüne kadar en çok ödeyen ve işten en çok fayda gören alıcıları hangi sektörden?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "Sayfadaki iletişim adresi hello@recla.app olarak kalsın mı?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "«Sabit bütçe, sonradan gizli fatura yok» sözünü PCS her projede gerçekten tutuyor mu?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "«Sıfır hata», «ciroya dönüşür», «0,5 saniye» ve «7/24 destek» sözleri canlı siteden de kalksın mı?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "Sayfadaki beş projeden adını yazmamıza izin verdiğin, gerçekten teslim edilmiş bir iş var mı?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "PCS'den daha önce iş almış kişilerle kısa bir görüşme yapabilir miyiz?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Evet / hayır",
+    "metin": "Bu yeni sayfa cryptohighway.app'e konulsun mu?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Kısa bilgi",
+    "metin": "Site kodu hangi klasörde ve hangi dalda?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Evet / hayır",
+    "metin": "Kurucu koltuğu bundan sonra yalnız uygulamayı indirene mi verilsin?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Evet / hayır",
+    "metin": "ChatGPT gibi yapay zekâ araçlarının oyunu doğru tanıması için hazırlanan site düzeltmesi yayına alınsın mı?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Evet / hayır",
+    "metin": "Oyunun içindeki satın almalar (Gold, abonelik) sayfada öne çıksın mı?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Evet / hayır",
+    "metin": "İlk kurucularla «oyunu nasıl buldun» diye kısa bir görüşme yapmamıza evet der misin?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Kısa bilgi",
+    "metin": "Gold paketlerinin fiyatı ne, abonelikler aylık mı?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Kısa bilgi",
+    "metin": "«İlk 10.000 kurucu» sınırının gerçek sebebi ne?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Evet / hayır",
+    "metin": "Bu iki sayfa uzayzihin.com'daki «Yakında Başlatılacak» sayfasının yerine konulsun mu?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Kısa bilgi",
+    "metin": "uzayzihin.com için bir kod klasörü var mı; varsa hangi klasörde ve hangi dalda?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Kısa bilgi",
+    "metin": "Hikâyenin eksik bilgileri neler?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Kısa bilgi",
+    "metin": "Seni başkalarından ayıran tek cümle ne?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Evet / hayır",
+    "metin": "Instagram, X ve YouTube profilindeki bağlantıyı uzayzihin.com olarak değiştirir misin?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Evet / hayır",
+    "metin": "Bültene katılana karşılığında ücretsiz bir mini ders verilsin mi?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Evet / hayır",
+    "metin": "«I am The Reader of True Mind Education.» cümlesi ilk ekranda yer alsın mı?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Evet / hayır",
+    "metin": "«3 yıldır her gün video atıyorum» sözü (31 Temmuz 2026) YouTube kanalından mı sayılıyor?"
+   }
+  ]
  },
- "iz": [
+ "kaynak_izi": [
   {
-   "saat": "07:05",
-   "tur": "karar",
-   "hedef": "TEK A denetçi 2. tur: F5 anlam eşlemesi",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:321"
+   "kampus": "Strategic Marketing",
+   "k": "K749",
+   "ad": "LIVE BEGINNER LESSON #15 - GET THEM TO TAKE ACTION NOW",
+   "karar": "Reklam, web sayfası ya da satış sayfasında genelde tek CTA olur; birden fazla seçenek kararsızlık yaratır, dönüşüm düşer."
   },
   {
-   "saat": "07:00",
-   "tur": "çip",
-   "hedef": "LOCAL · DENETİM · V04 zincir bağları + JSON-LD (3 prototip)",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:317"
+   "kampus": "Strategic Marketing",
+   "k": "K751",
+   "ad": "LIVE BEGINNER LESSON #15 - GET THEM TO TAKE ACTION NOW",
+   "karar": "Aynı CTA sayfa boyunca birkaç kez tekrarlanır: üstte hemen ikna olan için, aşağıda daha çok ikna isteyen için."
   },
   {
-   "saat": "06:57",
-   "tur": "karar",
-   "hedef": "Odak teyidi: ultimate plan üretimi + zincir (kullanıcı 06:5x iki kez)",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:316"
+   "kampus": "AI Automation",
+   "k": "K1574",
+   "ad": "Speed To Lead",
+   "karar": "Sitede çağrı (CTA) hem üst menüde hem ilk ekranda var; hangisine basılırsa aynı forma gelinir."
   },
   {
-   "saat": "06:57",
-   "tur": "çip",
-   "hedef": "LOCAL · ÜRETİM · B6 Run Keyboard /app/runkeyboard prototipi (zincir projesinin yürütüldüğü yer)",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:315"
+   "kampus": "AI Automation",
+   "k": "K1150",
+   "ad": "v0 implementation",
+   "karar": "Kurulan iskelet: başlıklı ilk ekran ve birincil çağrı, aynı çağrıyı taşıyan menü, güven bölümü, başarı hikâyesi, ardından ikinci çağrı."
   },
   {
-   "saat": "06:53",
-   "tur": "karar",
-   "hedef": "Odak: ultimate plan + zincir (kullanıcı 06:5x)",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:313"
+   "kampus": "Strategic Marketing",
+   "k": "K180",
+   "ad": "FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)",
+   "karar": "Düğmeye basınca tam olarak ne olacağı söylenir (elden tutarak kapanış)."
   },
   {
-   "saat": "06:53",
-   "tur": "çip",
-   "hedef": "LOCAL · ÜRETİM · V04 zincir bağları · pcssoft · uzayzihin · CryptoHighway prototiplerine (P→U→C→R→A)",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:312"
+   "kampus": "AI Automation",
+   "k": "K1598",
+   "ad": "AI Inspector That Roasts Any Page",
+   "karar": "'Submit' gibi edilgen düğme metni tıklatmaz; 'Ücretsiz site denetimini şimdi al' gibi bedava değer vaat eden düğme hemen tıklatır."
   },
   {
-   "saat": "06:36",
-   "tur": "karar",
-   "hedef": "TEK B onarım 2 (ced23e85) + C2 vurgu ölçümü",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:292"
+   "kampus": "AI Automation",
+   "k": "K1199",
+   "ad": "Proof Stack or Proof Proxy",
+   "karar": "Prototip yalan söylemez: \"bu kurulu\" değil, \"sizin için kuracağım bu, işte böyle görünür\" denir."
   },
   {
-   "saat": "06:35",
-   "tur": "karar",
-   "hedef": "TEK A onarım 1 (5f270e15) + skill sayımı",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:291"
+   "kampus": "AI Automation",
+   "k": "K1196",
+   "ad": "Proof Stack or Proof Proxy",
+   "karar": "Sahte vaka çalışması önerilmez; kurulmamış bir şey kurulmuş gibi gösterilmez."
   },
   {
-   "saat": "06:35",
-   "tur": "karar",
-   "hedef": "TEK C2 bitti (d9c17f6e) → denetçi",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:290"
+   "kampus": "AI Automation",
+   "k": "K1537",
+   "ad": "Deploy Your Subagents Army",
+   "karar": "Uydurma istatistik, yorum, ödül, ortak ya da alıcı markası gösterilmez."
   },
   {
-   "saat": "06:35",
-   "tur": "çip",
-   "hedef": "LOCAL · DENETİM · TEK PROTOTİP C2 site sayfaları (d9c17f6e)",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:289"
+   "kampus": "AI Automation",
+   "k": "K1814",
+   "ad": "Voice to Invoice Creator",
+   "karar": "Yapay zekânın eklediği demo etiketleri kaldırılır; sahaya satmaya gidilecekse MVP gerçek bir ürün gibi görünmeli ve hissettirmelidir."
   },
   {
-   "saat": "06:34",
-   "tur": "karar",
-   "hedef": "Zincir önizleme KABUL",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:288"
+   "kampus": "AI Automation",
+   "k": "K1481",
+   "ad": "Robots & Sitemap",
+   "karar": "Üzerinde çalışılan prototip sayfası hazır değilse site haritasına konmaz; yalnız bulunmasını istediğin çalışan sayfalar."
   },
   {
-   "saat": "06:30",
-   "tur": "karar",
-   "hedef": "Zincir önizleme denetçi incomplete B1-B7 → onarım",
-   "kaynak": "Bilinc/orkestra/eylem-defteri/20261002.jsonl:286"
+   "kampus": "Strategic Marketing",
+   "k": "K102",
+   "ad": "Drafting and Review",
+   "karar": "Yayından önce yazım hatalarını, bütün bağlantıların çalıştığını ve görselleri denetle."
+  },
+  {
+   "kampus": "AI Automation",
+   "k": "K1222",
+   "ad": "The Offer",
+   "karar": "Alıcılar baştan kurmak değil yükseltme ister; ekleme gibi hissedilince korku düşer."
+  },
+  {
+   "kampus": "Strategic Marketing",
+   "k": "K96",
+   "ad": "Drafting and Review",
+   "karar": "Metni sıkılmış, dikkati dağınık bir yabancı gibi oku; 17 kelimelik başlık fazladır, yediye indir; sıkıcı, kafa karıştırıcı, zor olanı sadeleştir."
+  },
+  {
+   "kampus": "Strategic Marketing",
+   "k": "K484",
+   "ad": "LIVE BEGINNER CALL #14 - INSPIRE BELIEF",
+   "karar": "Çoğu zaman inanç için 1-2 satırlık, 10 yaşındakinin anlayacağı basit bir açıklama yeter; karmaşık veriden daha çok inandırır."
   }
- ],
- "iz_atlanan": 0
+ ]
 }

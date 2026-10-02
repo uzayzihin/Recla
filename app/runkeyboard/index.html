@@ -6,10 +6,6 @@
 <meta name="robots" content="noindex">
 <title>The Run Keyboard · Recla</title>
 <meta name="description" content="Zincir projesinin yürüdüğü ekran: komut, onay kartı, dört site ve beş adım, kaynak izi. Prototip; köprü bağlı değil.">
-<!-- /app/runkeyboard · ayrı gerçek sayfa (E dalgası e-runkeyboard · 2 Eki).
-     Kaynak: B6 prototipi (Robotlar/site/cikti/20261002-runkeyboard, KABUL 08:09) + Ö5 köprü durum kartı (…-runkeyboard-kopru, KABUL 09:22).
-     Veri: /app/runkeyboard/veri.json ← tools/kur/runkeyboard/kur_runkeyboard.py (B6 07:06 ölçümü; değer uydurmaz).
-     Renk: yalnız Recla Beyni (beyin @eeab1bc3) + Claude iPhone (tools/kur/pb2_katman.src.css). Gölge = rgba(var(--golge-rgb),a), RB #121110. -->
 <style>
 :root{
   --zemin:#F9F9F7; --kart:#FFFFFF; --cip:#EDEDEC; --cip2:#F0EFEC; --murekkep:#0B0B0B; --soluk:#5B564F; --cizgi:#E6E6E6;
@@ -140,11 +136,11 @@ ol.sorular .tt{display:inline-block;font-size:12px;font-weight:600;padding:1px 7
 .mac-not{font-size:14px;color:var(--soluk);margin:0 0 12px;overflow-wrap:anywhere}
 /* iz */
 ul.iz{list-style:none;margin:0;padding:0}
-ul.iz li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--cizgi);font-size:15px}
+ul.iz li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--cizgi);font-size:15px}
 ul.iz li:first-child{border-top:0}
 ul.iz time{font-variant-numeric:tabular-nums;color:var(--soluk);font-size:14px}
 ul.iz .tt{font-size:12px;color:var(--soluk)}
-ul.iz .yer{font-size:13px;color:var(--soluk)}
+ul.iz .kno{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 /* durum (Ö5 köprü · salt okur) */
 .du-ust{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .du-ust .ac{margin:0;flex:1;min-width:160px}
@@ -203,12 +199,11 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
         <div id="duGovde"></div>
         <details class="plan" id="kopruPlan">
           <summary>Telefondan okumak için 9 adım · biten 0</summary>
-          <!-- kaynak: Bilinc/orkestra/plan-anlik/20261002-RK-KOPRU-SONUC.md:51-65 (Ö5 telefona açma planı, uygulanmadı) -->
-          <ol class="adimlar">
+                    <ol class="adimlar">
             <li>Bu sayfanın tek prototip adresine girmesine karar. <span>Recla</span></li>
             <li>Veritabanında köprü tabloları; yalnız sahibi okur. <span>Robot hazırlar, «evet» senden</span></li>
             <li>n8n'de iki akış: nabız yazma ve komut alma. <span>Robot</span></li>
-            <li>Mac'te köprü programı. Mac'ten çıkan her şey önce maskeden geçer. <span>Robot</span></li>
+            <li>Bilgisayarda köprü programı. Dışarı giden her şey önce maskeden geçer. <span>Robot</span></li>
             <li>Köprü sırrını üretip kasaya koymak. <span>Sen</span></li>
             <li>Köprüyü tek komutla Mac'e yüklemek. <span>Sen</span></li>
             <li>Giriş: sayfa yalnız sana açılır. Bu bitmeden 8. adım yayına çıkmaz. <span>Robot</span></li>
@@ -233,11 +228,11 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
             <dt>Komut</dt><dd id="okMetin"></dd>
             <dt>Mühür</dt><dd class="es" id="okMuhur"></dd>
             <dt>Saat</dt><dd id="okSaat"></dd>
-            <dt>Yol</dt><dd>bu sayfa → Mac'teki köprü → Recla → robot</dd>
+            <dt>Yol</dt><dd>bu sayfa → bilgisayardaki köprü → Recla → robot</dd>
           </dl>
           <div class="satir"><button class="dugme2" id="onayla" type="button">Onayla</button><button class="dugme2" id="reddet" type="button">Reddet</button></div>
           <div class="sonuc" id="okSonuc" role="status" hidden></div>
-          <p class="siradaki" id="okSiradaki" hidden><b>Sıradaki:</b> köprü kurulunca bu kart Mac'teki Recla'ya gider. Sonucu sağdaki Aktif İşler'de, izini Kaynak İzi'nde görürsün.</p>
+          <p class="siradaki" id="okSiradaki" hidden><b>Sıradaki:</b> köprü kurulunca bu kart bilgisayardaki Recla'ya gider. Sonucu sağdaki Aktif İşler'de, izini Kaynak İzi'nde görürsün.</p>
         </div>
       </section>
 
@@ -261,7 +256,7 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
 
       <section class="kart" aria-labelledby="i-baslik">
         <h2 id="i-baslik">Kaynak İzi</h2>
-        <p class="ac">Eylem defterinden zincirle ilgili son hareketler. Her satır defterdeki yerini yazar.</p>
+        <p class="ac">Bu sayfanın düzeni şu kararlara dayanır. Her satır: kampüs · karar numarası · kaynağın adı.</p>
         <ul class="iz" id="iz"></ul>
       </section>
     </div>
@@ -286,10 +281,10 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
   function isaret(d){ var s = el("span", "isaret " + d); s.appendChild(el("i")); s.appendChild(document.createTextNode(ISARET[d])); return s; }
   var bildirimZ;
   function bildir(m){ var b = document.getElementById("bildirim"); b.textContent = m; b.classList.add("acik"); clearTimeout(bildirimZ); bildirimZ = setTimeout(function(){ b.classList.remove("acik"); }, 4200); }
-  // kanıt: canlıda sayfası olan → bağlantı; olmayan → düz yazı (Mac'teki dosya; çıkmaz bağlantı yok)
+  // kanıt: yayında sayfası olan → bağlantı; olmayan → yalnız adı (çıkmaz bağlantı yok)
   function kanitOge(k){
     if (k.adres) { var a = el("a", null, k.ad); a.href = k.adres; return a; }
-    var s = el("span", "mac", k.ad + " (Mac'te)"); s.title = k.yol; return s;
+    return el("span", "mac", k.ad);
   }
   document.getElementById("kopruPil").addEventListener("click", function(){ bildir("Köprü bağlı değil: robota giden komut 0."); });
 
@@ -371,9 +366,6 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
         c.kanit.forEach(function(k){ kn.appendChild(kanitOge(k)); });
         d.appendChild(kn);
         var son = el("div", "son"); son.appendChild(document.createTextNode("Son hareket " + saatKisa(c.son.saat) + " · " + c.son.tur)); d.appendChild(son);
-        var det = el("details", "kay"); det.appendChild(el("summary", null, "Kaynak (" + c.kaynak.length + ")"));
-        var ul = el("ul"); c.kaynak.concat([c.son.kaynak]).forEach(function(k){ ul.appendChild(el("li", null, k)); }); det.appendChild(ul);
-        d.appendChild(det);
         hk.appendChild(d);
       });
       kutuS.appendChild(hk); tb.appendChild(kutuS);
@@ -397,23 +389,22 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
       qs.forEach(function(q){ var li = el("li"); li.appendChild(el("span", "tt", q.tur)); li.appendChild(document.createTextNode(q.metin)); ol.appendChild(li); });
       det.appendChild(ol);
       if (t.adres) { var a = el("a", "ac-bag", "Önizleme sayfasını aç"); a.href = t.adres + "#" + site; var p = el("p"); p.style.margin = "0 0 12px"; p.style.fontSize = "14px"; p.appendChild(a); det.appendChild(p); }
-      else det.appendChild(el("p", "mac-not", "Önizleme sayfası bugün yalnız Mac'te açılıyor (" + t.kaynak + ")."));
+      else det.appendChild(el("p", "mac-not", "Önizleme sayfası henüz yayında değil."));
       kap.appendChild(det);
     });
 
-    // iz
+    // Kaynak İzi: bu sayfanın düzenini veren kararlar (kampüs · K numarası · kaynağın adı · karar)
     var iz = document.getElementById("iz");
-    v.iz.forEach(function(r){
-      var li = el("li"); li.appendChild(el("time", null, r.saat));
-      var g = el("div"); g.appendChild(el("div", "tt", r.tur)); g.appendChild(el("div", null, r.hedef));
-      g.appendChild(el("div", "yer", "defter satır " + r.kaynak.split(":").pop() + " (Mac'te)"));
+    v.kaynak_izi.forEach(function(r){
+      var li = el("li"); li.appendChild(el("b", "kno", r.k));
+      var g = el("div"); g.appendChild(el("div", "tt", r.kampus + " · " + r.ad)); g.appendChild(el("div", null, r.karar));
       li.appendChild(g); iz.appendChild(li);
     });
 
-    document.getElementById("alt").textContent = "Prototip. Bu sayfa hiçbir yere yazmaz. Veri " + v.uretildi.slice(11) + "'te (2 Eki) ölçüldü; her sayı ve söz Mac'teki kaynağına bağlı.";
+    document.getElementById("alt").textContent = "Prototip. Bu sayfa hiçbir yere yazmaz. Veri " + v.uretildi.slice(11) + "'te (2 Eki) ölçüldü.";
   }
 
-  // Durum kartı (Ö5): köprünün salt okur yönü yalnız Mac'teki yerel sunucuda (127.0.0.1) ölçülür.
+  // Durum kartı: köprünün salt okur yönü yalnız bilgisayardaki yerel sunucuda (127.0.0.1) ölçülür.
   // Başka her adreste (canlı dahil) istek atılmaz; kart «bağlı değil · son görülme: hiç» der (K13: ölçmediğine canlı demez).
   (function(){
     if (location.hostname !== "127.0.0.1") return;
@@ -424,7 +415,6 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
       var k = el("div", "du-kaynak"); var h = el("h3"); h.appendChild(el("i", "nokta " + renk)); h.appendChild(document.createTextNode(baslik)); k.appendChild(h);
       k.appendChild(el("p", null, ozet));
       if (liste && liste.length){ var ul = el("ul"); liste.forEach(function(x){ ul.appendChild(x); }); k.appendChild(ul); }
-      if (d && d.kaynak){ k.appendChild(el("p", "es", d.kaynak)); }
       return k;
     }
     function okunamadi(baslik, d){ return kaynak(baslik, null, "kotu", "Okunamadı (" + (d && d.neden ? d.neden : "neden yazılmamış") + "). Yerine tahmin yazılmadı."); }
@@ -455,7 +445,7 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
       else {
         var li2 = s.servisler.map(function(x){ var e = el("li"); e.appendChild(el("span", "es", x.ad.replace(/^app\.recla\./, ""))); e.appendChild(document.createTextNode(x.calisiyor ? " · çalışıyor" : " · şu an çalışmıyor (son çıkış " + x.son_cikis + ")")); return e; });
         govde.appendChild(kaynak("Mac servisleri · " + s.calisan + "/" + s.servisler.length + " çalışıyor", s, s.servisler.length ? "iyi" : "amber",
-          s.servisler.length ? "Recla'nın bu Mac'te kayıtlı arka plan işleri." : "Kayıtlı Recla servisi bulunamadı.", li2));
+          s.servisler.length ? "Recla'nın bu bilgisayarda kayıtlı arka plan işleri." : "Kayıtlı Recla servisi bulunamadı.", li2));
       }
     }
     function olc(){

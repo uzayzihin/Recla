@@ -2,7 +2,7 @@
 // Canlı kipi: http://localhost:<port> (127.0.0.1 değil → durum kartı istek atmaz, canlıdaki gibi). Mac kipi: http://127.0.0.1:<port>,
 //   durum.json Ö5 toplayıcısının (Robotlar/site/cikti/20261002-runkeyboard-kopru/durum.py) gerçek çıktısıyla yanıtlanır.
 // Ölçülen: 375/1280 × açık/koyu · konsol hatası · dış istek · durum.json isteği · yatay taşma · yasak söz · 32 px altı dokunma hedefi ·
-//   hücre/soru/iz sayısı · renk kapısı (tools/kur/tek_fark/fr.mjs ile aynı izin kümesi ve aynı ölçüm) · iç bağlantılar 200 ve /app kopyası değil ·
+//   hücre/soru/Kaynak İzi satırı · görünen iç bilgi (yol, defter, cihaz ibaresi, commit kısaltması, kişisel bilgi; onarım 1) · renk kapısı (tools/kur/tek_fark/fr.mjs ile aynı izin kümesi ve aynı ölçüm) · iç bağlantılar 200 ve /app kopyası değil ·
 //   etkileşim (onay kartı, mühür = Node sha256, Onayla sonrası ağ isteği 0) · kırmızı örnekler (veri 404 · durum 500 · #FF0033 + saf siyah).
 // Kullanım: node tools/kur/runkeyboard/sina.mjs [çıktı klasörü]   (varsayılan Robotlar/site/cikti/20261002-e-runkeyboard)
 import { createRequire } from 'node:module';
@@ -41,7 +41,7 @@ const OLC = IZIN_L => { const IZ = new Set(IZIN_L), dis = {}; let siyah = 0;
 const SAY = () => { const m = document.body.innerText;
   const kucuk = [...document.querySelectorAll('a,button,summary,textarea')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && (r.height < 32 || r.width < 32); }).map(e => e.tagName + ':' + (e.textContent || '').trim().slice(0, 20) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
   return { tasma: document.documentElement.scrollWidth > innerWidth, musteri: /müşteri|musteri/i.test(m), uzunTire: m.includes('—'), icUnvan: /Recla Move|Orkestra Şefi|Savaş Lordu|Lider robot|(?<!\p{L})şef/iu.test(m), ders: /(?<!\p{L})ders/iu.test(m) ? (m.match(/.{0,30}(?<!\p{L})ders.{0,30}/iu) || [''])[0] : false,
-    ff: /#FF0033|#E0002E/i.test(document.documentElement.outerHTML), hucre: document.querySelectorAll('.hucre').length, soru: document.querySelectorAll('ol.sorular li').length, iz: document.querySelectorAll('ul.iz li').length,
+    ff: /#FF0033|#E0002E/i.test(document.documentElement.outerHTML), icBilgi: (m.match(/(Bilinc|Robotlar)\/|eylem-defteri|\.jsonl:\d|Mac'te|LOCAL ·|[0-9a-f]{8}\)|Özyeğin|Tokyo/g) || []).length, hucre: document.querySelectorAll('.hucre').length, soru: document.querySelectorAll('ol.sorular li').length, iz: document.querySelectorAll('ul.iz li').length,
     serit: !!document.querySelector('.serit') && document.querySelector('.serit').getBoundingClientRect().height > 0, cagri: document.querySelectorAll('a[href="/#teshis-formu"]').length,
     zemin: getComputedStyle(document.body).backgroundColor, kucuk, durumAc: document.getElementById('duAc').textContent, olgu: document.getElementById('olgu').textContent }; };
 
@@ -114,7 +114,7 @@ const O = Object.values(sonuc.olcum);
 sonuc.ozet = {
   konsolHatasi: O.reduce((a, x) => a + x.konsol.length, 0), disIstek: O.reduce((a, x) => a + x.dis.length, 0), canliDurumIstegi: O.reduce((a, x) => a + x.durumIstek, 0),
   izinDisiRenk: O.reduce((a, x) => a + Object.keys(x.renkDis).length, 0), gorunenSiyah: O.reduce((a, x) => a + x.siyah, 0), tasma: O.filter(x => x.tasma).length,
-  yasakSoz: O.filter(x => x.musteri || x.uzunTire || x.icUnvan || x.ders || x.ff).length, kucukHedef: O.reduce((a, x) => a + x.kucuk.length, 0),
+  yasakSoz: O.filter(x => x.musteri || x.uzunTire || x.icUnvan || x.ders || x.ff).length, icBilgi: O.reduce((a, x) => a + x.icBilgi, 0), kucukHedef: O.reduce((a, x) => a + x.kucuk.length, 0),
   sayilar: O.map(x => `${x.hucre}/${x.soru}/${x.iz}`), serit: O.every(x => x.serit), cagri: O.map(x => x.cagri),
   baglanti: Object.entries(sonuc.baglanti).map(([h, v]) => `${h} ${v.kod}${v.gercek === false ? ' SAHTE' : ''}${v.capa === false ? ' ÇAPA YOK' : ''}`),
   cikmaz: Object.values(sonuc.baglanti).filter(v => v.kod !== 200 || v.gercek === false || v.capa === false).length,
