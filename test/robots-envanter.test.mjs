@@ -163,7 +163,8 @@ function denetle(s, v, a = KADRO) {
   // 6 · sistemler, araçlar, kaynak alanları
   if (!d.includes(`${S.sistem_durumlu} sistem: `)) sorun.push(`sistemler: "${S.sistem_durumlu} sistem:" yok`);
   var_(`Dış servislerden kullanılan ${S.arac} araç, ${S.arac_sahip} sahip.`, 'araçlar');
-  const ad = { 'strategic-marketing': 'Strategic Marketing', 'ai-automation': 'AI Automation', 'business-mastery': 'Business Mastery', 'profit-systems': 'Profit Systems' };
+  // B63: kaynak alanı görünür metinde adsız, sırayla numaralı (kampüs adı 0)
+  const ad = { 'strategic-marketing': '1. alan', 'ai-automation': '2. alan', 'business-mastery': '3. alan', 'profit-systems': '4. alan' };
   for (const x of v.kaynak_alanlari) if (!s.includes(`<b>${x.kayit}</b><span>${ad[x.id]}</span>`)) sorun.push(`kaynak alanı ${x.id} ${x.kayit} yok`);
   var_(`Toplam ${S.kaynak_kayit} kaynak kaydı`, 'kaynak toplamı');
   // 7 · kayıtlar: canlı hareket + beş günlük, sayfanın başında

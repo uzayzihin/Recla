@@ -42,9 +42,10 @@ function denetle(src, js, css, parcaJson) {
       if (!metin(readFileSync(f, 'utf8')).includes(p.metin)) hata.push(`site metni yok: ${p.dosya} «${p.metin.slice(0, 50)}»`); }
     else if (p.tur === 'karar') { const f = dosyaYolu(p.dosya); if (!existsSync(f) || !readFileSync(f, 'utf8').includes(p.dayanak)) hata.push(`karar dayanağı yok: ${p.dosya}`); }
     else if (p.tur === 'kural') { const satir = readFileSync(E_ADIMI, 'utf8').split('\n').find(l => l.startsWith('| 18 |')) || '';
-      const m = ((p.kaynak || {}).ad || '').match(/^(AI Automation|Strategic Marketing) · K(\d+)$/); const kampus = m && m[1] === 'AI Automation' ? 'AA' : 'SM';
-      const kr = m ? (readFileSync(KARAR, 'utf8').split('\n')[+m[2] - 1] || '') : '';
-      if (!p.kimlik || !m || !satir.includes(`K${m[2]} ${p.kimlik}`) || !kr.startsWith(`parca-`) || !kr.includes(`,${kampus},`) || !kr.includes(`,${p.kimlik},`)) hata.push(`kural kimliği madde 18'de yok ya da okunur ad yanlış: ${p.kimlik} ${(p.kaynak || {}).ad}`); }
+      // B63: okunur ad kampüs adı taşımaz (yalnız K numarası); alan kararlar satırından
+      const m = ((p.kaynak || {}).ad || '').match(/^K(\d+)$/);
+      const kr = m ? (readFileSync(KARAR, 'utf8').split('\n')[+m[1] - 1] || '') : '';
+      if (!p.kimlik || !m || !satir.includes(`K${m[1]} ${p.kimlik}`) || !kr.startsWith(`parca-`) || !/,(AA|SM),/.test(kr) || !kr.includes(`,${p.kimlik},`)) hata.push(`kural kimliği madde 18'de yok ya da okunur ad yanlış: ${p.kimlik} ${(p.kaynak || {}).ad}`); }
     else if (p.tur === 'olgu') { if (/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts)\b|\bimport\(/.test(js)) hata.push('olgu çiğnendi: asistan.js ağ isteği içeriyor'); }
     else hata.push(`bilinmeyen tür ${p.tur}`);
   }

@@ -109,7 +109,7 @@
       {"id": "musaitlik", "soru": "Ne zaman görüşebiliriz?",
        "anahtar": ["musait", "bos saat", "randevu", "ne zaman gorus", "gorusme saat", "yarin", "bugun", "takvim", "saat ver", "gorusebil", "bu hafta"],
        "parcalar": [
-         {"metin": "Boş saatleri ben göremem; tahmin de etmem.", "kaynak": {"ad": "AI Automation · K1709"}, "tur": "kural", "kimlik": "Fg2iLiUL"},
+         {"metin": "Boş saatleri ben göremem; tahmin de etmem.", "kaynak": {"ad": "K1709"}, "tur": "kural", "kimlik": "Fg2iLiUL"},
          {"metin": "On beş dakika. İşletmende alıcının nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir.", "kaynak": {"ad": "Saat seç sayfası", "yol": "/randevu"}, "dosya": "randevu.html", "tur": "site"}],
        "baglar": [{"ad": "Kendine bir saat seç", "yol": "/randevu"}],
        "sonraki": ["sure", "arama", "fiyat"]},
@@ -127,19 +127,19 @@
       {"id": "kimsin", "soru": "Sen insan mısın?",
        "anahtar": ["insan mi", "insan misin", "yapay zeka mi", "bot mu", "bot mus", "robot mus", "robot mu", "kimsin", "sen kim", "gercek kisi", "canli destek mi"],
        "parcalar": [
-         {"metin": "Ben Recla'nın yapay zekâ asistanıyım; insan değilim.", "kaynak": {"ad": "AI Automation · K1561"}, "tur": "kural", "kimlik": "qfuuvKcC"},
-         {"metin": "Yalnız bu sitede yazılı olandan cevap veririm. Bilmediğimi uydurmam; o zaman seni bir insana yönlendiririm.", "kaynak": {"ad": "AI Automation · K1737"}, "tur": "kural", "kimlik": "rIteXPSs"}],
+         {"metin": "Ben Recla'nın yapay zekâ asistanıyım; insan değilim.", "kaynak": {"ad": "K1561"}, "tur": "kural", "kimlik": "qfuuvKcC"},
+         {"metin": "Yalnız bu sitede yazılı olandan cevap veririm. Bilmediğimi uydurmam; o zaman seni bir insana yönlendiririm.", "kaynak": {"ad": "K1737"}, "tur": "kural", "kimlik": "rIteXPSs"}],
        "sonraki": ["insan", "recla", "veri"]},
       {"id": "insan", "soru": "Bir insanla görüşmek istiyorum",
        "anahtar": ["insanla", "insan ile", "yetkili", "biriyle konus", "biriyle gorus", "temsilci", "canli kisi", "sizi arayabilir", "telefon numara", "numaraniz", "iletisim", "ulasabilir", "ulasmak"],
        "parcalar": [
-         {"metin": "Bir insanla konuşmak için takvimden saat seçebilir, arayabilir ya da yazabilirsin.", "kaynak": {"ad": "AI Automation · K1731"}, "tur": "kural", "kimlik": "rXr1tswR"}],
+         {"metin": "Bir insanla konuşmak için takvimden saat seçebilir, arayabilir ya da yazabilirsin.", "kaynak": {"ad": "K1731"}, "tur": "kural", "kimlik": "rXr1tswR"}],
        "baglar": [{"ad": "Kendine bir saat seç", "yol": "/randevu"}, {"ad": "Ara: 0535 207 26 06", "yol": "tel:+905352072606"}, {"ad": "Yaz: hello@recla.app", "yol": "mailto:hello@recla.app"}],
        "sonraki": ["musaitlik", "arama", "recla"]}
     ],
     "bilinmeyen": {
       "parcalar": [
-        {"metin": "Bunu bu sitede yazılı bulamadım. Tahmin etmem; yanlış bilgi vermek istemem.", "kaynak": {"ad": "AI Automation · K1737"}, "tur": "kural", "kimlik": "rIteXPSs"}],
+        {"metin": "Bunu bu sitede yazılı bulamadım. Tahmin etmem; yanlış bilgi vermek istemem.", "kaynak": {"ad": "K1737"}, "tur": "kural", "kimlik": "rIteXPSs"}],
       "giris_insan": "Bir insana sorabilirsin:",
       "sonraki": ["recla", "fiyat", "insan"]},
     "insan": {"soru": "İnsanla görüşmek ister misin?", "kimlik": "rXr1tswR",

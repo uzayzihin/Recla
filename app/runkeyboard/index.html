@@ -242,7 +242,7 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
     <div class="sag">
       <section class="kart" aria-labelledby="z-baslik">
         <h2 id="z-baslik">Aktif İşler · zincir</h2>
-        <p class="ac">Her site beş adımdan geçer: Strategic Marketing kararı, teklif kartı, yeni site, önizleme, canlı.</p>
+        <p class="ac">Her site beş adımdan geçer: Kaynak İzi kararı, teklif kartı, yeni site, önizleme, canlı.</p>
         <div class="ozet" id="ozet"></div>
         <div class="cubuk" id="cubuk" aria-hidden="true"></div>
         <div class="bas-satir" id="basSatir"></div>
@@ -392,7 +392,7 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
     var iz = document.getElementById("iz");
     v.kaynak_izi.forEach(function(r){
       var li = el("li");
-      var g = el("div"); g.appendChild(el("div", "tt", r.kampus + " · " + r.ad)); g.appendChild(el("div", null, r.karar));
+      var g = el("div"); g.appendChild(el("div", "tt", "Kaynak İzi · " + r.ad)); g.appendChild(el("div", null, r.karar));
       li.appendChild(g); iz.appendChild(li);
     });
 

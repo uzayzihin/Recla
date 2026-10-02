@@ -1287,8 +1287,8 @@ const SK_BANT = "Satoshi's Keyboard projesi · token dili süzgeci açık: getir
 const Rh = ({src, hal, sinif, alt = ""}) => h`<span className=${"rh" + (sinif ? " " + sinif : "")} data-hal=${hal || "bosta"} style=${{"--rh-m": `url("${src}")`}}><img src=${src} alt=${alt}/><span className="rh-ic" aria-hidden="true"><i className="rh-tara"></i><i className="rh-dol"></i><i className="rh-dol rh-dol2"></i><i className="rh-kos"></i></span></span>`;
 const ETK = {"gerçek": "olcu", "örnek": "ornek-e", "kayıtta yok": "yok-e", "senin": "senin-e"};
 const GENEL_YOL = [
-  {id: "sicak", ad: "Sıcak çevreden ilk iş ortağı", metin: "Tanıdığın ve yakınındaki işletmelerden başla. Robot listeyi çıkarır, ilk mesajı yazar; sen onaylarsın.", ders: "Strategic Marketing Bölüm 9", robot: "marketing"},
-  {id: "teklif", ad: "Önce teklifini kur", metin: "Tek alıcı, tek dert, tek sonuç; sonra fiyat. Teklif netleşince ilk mesajlar yazılır.", ders: "AI Automation Bölüm 3", robot: "automation"}
+  {id: "sicak", ad: "Sıcak çevreden ilk iş ortağı", metin: "Tanıdığın ve yakınındaki işletmelerden başla. Robot listeyi çıkarır, ilk mesajı yazar; sen onaylarsın.", ders: "Bölüm 9", robot: "marketing"},
+  {id: "teklif", ad: "Önce teklifini kur", metin: "Tek alıcı, tek dert, tek sonuç; sonra fiyat. Teklif netleşince ilk mesajlar yazılır.", ders: "Bölüm 3", robot: "automation"}
 ];
 const TOKEN_YOK = {id: "token", ad: "Token satışı", metin: "Önerilmiyor: kaynak izinde yok, ödeme ve hukuk içeren bir dış aksiyon.", ders: "kaynak izi yok · Recla kuralı: dış aksiyon açık onay ister", kapali: true};
 const IS_TOHUM = {
@@ -1298,7 +1298,7 @@ const IS_TOHUM = {
     sabah: ["Günaydın Yusuf. CryptoHighway kaydında ödeyen iş ortağı 0, recla.app/cryptohighway portalı açık: yapay zekâ görünürlüğü durumu (2 Eki ölçüldü). Satoshi's Keyboard projesinin sitesi de yok.", "Bugün tek iş: MONEY IN yolunu seç. Seçince ilk taslakları yazarım; sen onaylamadan hiçbir şey gitmez."],
     yollar: [
       {id: "isbirligi", ad: "Eğitim kanallarıyla iş birliği", metin: "Kripto ve borsa eğitimi yapan kanallara oyunu pratik aracı olarak öner: ortak turnuva, sponsorlu içerik.", ders: "örnek · kaynak izi yok · en yakın kaynak izi", robot: "marketing"},
-      {id: "lisans", ad: "Eğitim kurumlarına sınıf lisansı", metin: "Finans eğitimi verenlere gerçek fiyatlarla, sahte parayla pratik. Sınıf başına lisans.", ders: "örnek · kaynak izi yok · teklif iskeleti AI Automation Bölüm 3", robot: "automation"},
+      {id: "lisans", ad: "Eğitim kurumlarına sınıf lisansı", metin: "Finans eğitimi verenlere gerçek fiyatlarla, sahte parayla pratik. Sınıf başına lisans.", ders: "örnek · kaynak izi yok · teklif iskeleti Bölüm 3", robot: "automation"},
       {id: "iap", ad: "App Store'da premium mod", metin: "Uygulama içi satın alma: ek mod ya da reklamsız sürüm. Önce ürün değişikliği ister.", ders: "örnek · kaynak izi yok · kaynak izi kapsamıyor", robot: "business"},
       {id: "site", ad: "Satoshi's Keyboard sitesini aç", metin: "Proje: satoshiskeyboard.com alındı, site yok. Adres ölüyken MONEY IN 0; ilk iş site + bekleme listesi.", ders: "kayıt Alan adı kaydı · satır 34 · örnek · kaynak izi yok", robot: "automation"},
       TOKEN_YOK]},
@@ -3373,7 +3373,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
   const bBitir = f => {
     const id = "yeni" + Date.now(), t = Date.now();
     VERI[id] = isKur(id, {ad: f.kisaAd, harf: f.kisaAd[0], renk: "#1F7A3A", tur: f.ad, ozet: f.teklif, kaynak: "", durum: "yeni kuruldu · 1. gün", durumKaynak: "", odeyenKaynak: "", robot: f.robot,
-      sistemler: [{id: id + "-s", ad: f.sistem, ozet: f.kime}], yollar: [{id: "yeni-yol", ad: f.para, metin: f.teklif, ders: "örnek fikir · kaynak izi yok · ilk para 2-6 hafta (Business Mastery)", robot: f.robot}],
+      sistemler: [{id: id + "-s", ad: f.sistem, ozet: f.kime}], yollar: [{id: "yeni-yol", ad: f.para, metin: f.teklif, ders: "örnek fikir · kaynak izi yok · ilk para 2-6 hafta", robot: f.robot}],
       sabah: [`${f.ad} kuruldu. Teklif cümlen: “${f.teklif}”`, "Bugün 1. gün. İlk 3 mesaj taslağı Onay'da; sen bakmadan hiçbiri gitmez. İlk para çoğu işte 2-6 hafta sürer; 7 günün hedefi ilk görüşme."]});
     const is = VERI[id]; is.yol = "yeni-yol";
     is.db.musteri.push(...f.aday.map(([ad, tur], i) => ({id: "a" + t + i, ad: ad + " (örnek)", tur, ilce: f.yer + " · örnek aday", asama: 0, sicak: i === 0, yeni: true, sonraki: "İlk mesaj taslağı Onay'da", sohbet: "k0", not: `Neden bu aday: ${f.neden[i]} (örnek).`, kanal: i === 1 ? "wa" : "posta"})));

@@ -1248,7 +1248,10 @@ def son_donusum(s):
     s = s.replace('y.ders.includes("TÜRETİLDİ")', '/^örnek fikir · kaynak izi yok|örnek · kaynak izi yok/.test(y.ders)')
     s = s.replace('"[TÜRETİLDİ] örnek fikir · ', '"örnek fikir · kaynak izi yok · ')
     s = re.sub(r'(?<=["`])\[TÜRETİLDİ\]|(?<=· )\[TÜRETİLDİ\]', 'örnek · kaynak izi yok', s)
-    return re.sub(r'\[TÜRETİLDİ(?: · [^\]]+)?\]', '(örnek · kaynak izi yok)', s)
+    s = re.sub(r'\[TÜRETİLDİ(?: · [^\]]+)?\]', '(örnek · kaynak izi yok)', s)
+    # B63: kaynak etiketinde kampüs adı yok ("Strategic Marketing Bölüm 9" → "Bölüm 9"; tools/kur/kur_kampus.py)
+    from kur_kampus import kampus_sil
+    return kampus_sil(s)
 
 
 # ── A20 · görünür dürüstlük etiketi "örnek" ile: ekranda "prototip" kelimesi 0 ──

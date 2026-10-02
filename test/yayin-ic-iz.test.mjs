@@ -259,3 +259,51 @@ test('B61 · kırmızı: "ders" geçen görünür metin, nitelik ve sözlük yak
     'd.html': '<p>Kaynak İzi rRE438X3</p><span class="ders-not">x</span><script>var y={ders:1}</script>' };
   assert.deepEqual(dersSay(Object.keys(sahte), (r) => sahte[r]), ['a.html: ders 1', 'b.html: ders 1', 'c.html: ders 1']);
 });
+
+// B63 (hafıza kuralı: "kampüs/kurs adı da pazarlama cümlesine girmez"): görünür metinde kampüs adı 0. Kapsam: yayın HTML'inin betik/stil/yorum
+//   dışı metni + görünür nitelik (title · aria-label · alt · placeholder · content · data-tr · data-en · data-tr-title · data-en-title) +
+//   TR/EN sözlükleri + Kaynak İzi balonunun ad sözlüğü (RC_KIMLIK değerleri) + /app kaynak etiketi (ders: "…") + /app/runkeyboard adım adları.
+//   Kaynak İzi çipi "<kimlik> · <başlık>" biçiminde kalır. Ayrık dal: zincir/. Alıntı (span.m-ham · <q> · <blockquote>) sayılmaz.
+//   İstisna (açıkça listeli): ölçülmüş rakip listesindeki firma adı "AI Automation Agency" (vaka/recla-geo). Üretim katmanı tools/kur/kur_kampus.py.
+const KAMPUS_AYRI = /^zincir\//;
+const KAMPUS_DIS_AD = ['AI Automation Agency'];
+const KAMPUS = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:Strategic Marketing|AI Automation|Business Mastery|Profit Systems|Crypto Altcoins|Trading Campus|Self Improvement|Health (?:&amp;|&|and) Fitness|Social Media|Crypto Investing|AI Creative|Ecommerce)(?![A-Za-zÇĞİÖŞÜçğıöşü])/g;
+export function kampusSay(dosyalar = [...yayin().filter((r) => r.endsWith('.html') && !KAMPUS_AYRI.test(r)), 'app/runkeyboard/veri.json'], oku = (r) => readFileSync(path.join(KOK, r), 'utf8')) {
+  const out = [];
+  for (const r of dosyalar) {
+    let s = oku(r);
+    for (const d of KAMPUS_DIS_AD) s = s.split(d).join(' ');
+    let parca;
+    if (r.endsWith('.json')) {
+      const v = JSON.parse(s);
+      parca = (v.halkalar || []).flatMap((h) => [h.etiket, h.aciklama]).join('\n');
+    } else {
+      s = alintisiz(s);
+      const g = s.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, ' ');
+      const at = [...g.matchAll(/(?:title|aria-label|alt|placeholder|content|data-tr|data-en|data-tr-title|data-en-title)="([^"]*)"/g)].map((m) => m[1]);
+      const soz = [...s.matchAll(/var (?:TR|EN)=\{([\s\S]*?)\};/g)].map((m) => m[1]);
+      const rc = [...s.matchAll(/RC_KIMLIK\s*=\s*(\{[\s\S]*?\});/g)].flatMap((m) => { try { return Object.values(JSON.parse(m[1])); } catch { return [m[1]]; } });
+      const ders = [...s.matchAll(/\bders: "([^"]*)"/g)].map((m) => m[1]);
+      parca = [g.replace(/<[^>]+>/g, ' '), ...at, ...soz, ...rc, ...ders].join('\n');
+    }
+    const n = (parca.match(KAMPUS) || []).length;
+    if (n) out.push(`${r}: kampüs adı ${n}`);
+  }
+  return out;
+}
+test('B63 · yayında görünür kampüs adı 0 (çip "<kimlik> · <başlık>"; zincir ayrık; ölçülmüş firma adı istisna)', () => {
+  const b = kampusSay();
+  console.log(`görünür kampüs adı: ${b.length ? b.join(' · ') : 0}`);
+  assert.deepEqual(b, []);
+});
+test('B63 · kırmızı: metin, nitelik, sözlük, balon adı, /app etiketi ve adım adı yakalanır; firma adı, alıntı ve betik kodu sayılmaz', () => {
+  const sahte = {
+    'a.html': '<code class="k" data-tr="XJUqWH34 · AI Automation · Proof Stack">XJUqWH34 · AI Automation · Proof Stack</code>',
+    'b.html': '<p title="Kaynak İzi · Strategic Marketing · Pricing">x</p><script>var TR={"k1": "Business Mastery 98"};</script>',
+    'c.html': '<script>window.RC_KIMLIK = {"pJsSIo92": "Tao of Marketing · Strategic Marketing"};</script>',
+    'd.html': '<script>const y = {ders: "Strategic Marketing Bölüm 9"};</script>',
+    'e.html': '<td>AI Automation Agency New York</td><span class="m-ham">Profit Systems nedir</span><script>var MOT={ad:"Health & Fitness"};</script><p>XJUqWH34 · Proof Stack</p>',
+    'app/runkeyboard/veri.json': JSON.stringify({ halkalar: [{ etiket: 'Strategic Marketing', aciklama: 'x' }], kaynak_izi: [{ kampus: 'AI Automation' }] }),
+  };
+  assert.deepEqual(kampusSay(Object.keys(sahte), (r) => sahte[r]), ['a.html: kampüs adı 2', 'b.html: kampüs adı 2', 'c.html: kampüs adı 1', 'd.html: kampüs adı 1', 'app/runkeyboard/veri.json: kampüs adı 1']);
+});

@@ -37,8 +37,8 @@ ESLEME = {
 }
 # Görünen ad düzeltmeleri (03-ANAYASA S4/S15 + D9): "ders" tabiri yerine Kaynak İzi; iç unvan ("şef") yerine Recla.
 ADLAR = [
-    (("halkalar", 0, "etiket"), "Ders kararı", "Strategic Marketing"),
-    (("halkalar", 0, "aciklama"), "Strategic Marketing dersinin site için verdiği kararlar", "Kaynak İzi: Strategic Marketing'in site için verdiği kararlar"),
+    (("halkalar", 0, "etiket"), "Ders kararı", "Kaynak İzi kararı"),
+    (("halkalar", 0, "aciklama"), "Strategic Marketing dersinin site için verdiği kararlar", "Kaynak İzi: site için verilen kararlar"),
     (("halkalar", 1, "aciklama"), "işletmenin teklifi, derse göre", "işletmenin teklifi, Kaynak İzi'ne göre"),
     (("turler", 1, "ne"), "yeni iş alınmaz; açmak yalnız Mac'te", "yeni iş alınmaz; yeniden açmak yalnız bilgisayardan"),
     (("turler", 2, "ne"), "serbest metinli iş isteği, şefe gider", "serbest metinli iş isteği, Recla'ya gider"),

@@ -92,7 +92,7 @@ test('veri: sayım hücrelerle tutar, kanıt adresi yalnız depoda varsa, yasak 
   assert.ok(kanit > 0);
   const js = JSON.stringify(v);
   assert.doesNotMatch(js, /müşteri|—/i);
-  assert.equal(v.halkalar[0].etiket, 'Strategic Marketing');
+  assert.equal(v.halkalar[0].etiket, 'Kaynak İzi kararı');   // B63: adım adında kampüs adı yok
   const r = spawnSync('python3', [path.join(KOK, 'tools/kur/runkeyboard/kur_runkeyboard.py'), '--denetle'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
 });

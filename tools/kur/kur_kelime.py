@@ -18,6 +18,8 @@ görülürse sayfa BASILMAZ (tabloya eklenmeden geçmez). Dış ad (DIS_AD, ör.
   python3 tools/kur/kur_kelime.py --bas [dosya…]    # yayımlanan sayfalara uygular (varsayılan: /app ve /pb hariç bütün sayfalar + METIN_DOSYA)
 """
 import pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from kur_kampus import kampus_sil
 
 K = pathlib.Path(__file__).resolve().parents[2]
 KELIME = {"ortak": "iş ortağı", "alici": "alıcı", "aday": "aday"}
@@ -329,6 +331,7 @@ def donustur(metin, ad="sayfa"):
     for e, y in IC_IZ:
         metin = metin.replace(e, y)
     metin = ic_terim(metin)
+    metin = kampus_sil(metin)              # B63: ayırıcılı kampüs adı çıkar (tools/kur/kur_kampus.py)
     for i, d in enumerate(DIS_AD):
         metin = metin.replace("\x00D%d\x00" % i, d)
     for i, a_ in enumerate(alinti):

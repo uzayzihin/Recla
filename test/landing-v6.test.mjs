@@ -121,7 +121,8 @@ function denetle(h) {
   const serit = govde.match(/<div class="serit"><span><span data-i18n="k\d+">(\d+) kaynak kaydı</);
   if (!serit) s.push('sayaç şeridi okunamadı');
   else if (Number(serit[1]) !== biten) s.push(`sayaç şeridi ${serit[1]} kaynak kaydı, envanter ${biten}`);
-  const alt = TR.match(/(\d+) kaynak kaydı, iki alanın müfredatı: Strategic Marketing (\d+) · AI Automation (\d+) · (\d+) kart, okuma sürüyor: Business Mastery (\d+) · Profit Systems (\d+)/);
+  // B63: kampüs adı görünür metinde yok; sayılar alan sırasıyla (1-2 biten · 3-4 süren)
+  const alt = TR.match(/(\d+) kaynak kaydı, iki alanın müfredatı: (\d+) \+ (\d+) · (\d+) kart, okuma sürüyor: (\d+) \+ (\d+)/);
   const bek = [biten, al['strategic-marketing'], al['ai-automation'], suren, al['business-mastery'], al['profit-systems']];
   if (!alt) s.push('alt bilgi kaynak satırı okunamadı');
   else if (alt.slice(1).map(Number).join() !== bek.join()) s.push(`alt bilgi ${alt.slice(1).join('/')} ≠ envanter ${bek.join('/')}`);
@@ -180,7 +181,7 @@ const KIRMIZI = [
   ['izinsiz L2 (only, EN)', (h) => h.replace('My client result: none yet.', 'My only client result: none yet.'), 'L2 sözcüğü'],
   ['hero üst satırından ad düşer', (h) => h.replace("Recla'nın sorusu: Paran", 'Soru: Paran'), 'recla'],
   ['sayaç envanterden ayrışır', (h) => h.replace(/(<div class="serit"><span><span data-i18n="k\d+">)(\d+)/, (_m, a, n) => a + (Number(n) + 1)), 'sayaç şeridi'],
-  ['alt bilgi elle sayı', (h) => h.replace(/Strategic Marketing (\d+) · AI/, (_m, n) => `Strategic Marketing ${Number(n) + 1} · AI`), 'alt bilgi'],
+  ['alt bilgi elle sayı', (h) => h.replace(/müfredatı: (\d+) \+ /, (_m, n) => `müfredatı: ${Number(n) + 1} + `), 'alt bilgi'],   // B63: alan adı yok, sayılar sırayla
   ['asistan kurulmuş gibi', (h) => h.replace("Recla'nın asistanı henüz kurulmadı.", 'Yapay zekâyla konuşuyorsun.'), 'yapay zekâyla konuşuyorsun'],
   ['asistan penceresi açık başlar', (h) => h.replace(/(<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog"[^>]*) hidden>/, '$1>'), 'kapalı başlamıyor'],
   ['şeride müşteri sayısı (main fcdba21 hâli)', (h) => h.replace(/(<div class="serit">[\s\S]*?<span><span data-i18n="k\d+">)/, (_m, a) => a.replace(/<span><span data-i18n="(k\d+)">$/, '<span>1 müşteri işletmesi ölçüldü</span><span><span data-i18n="$1">')), 'kaynaksız müşteri sayısı'],
