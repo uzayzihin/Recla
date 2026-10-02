@@ -3,15 +3,21 @@
 //   Ölçülen: zemin · doğrudan metni olan öğenin yazısı · kenar (genişlik > 0) · gölge renkleri · svg şekillerinin dolgusu (boyalı: fill ≠ none, saydam değil,
 //   alanı > 0) ve çizgisi. Saydamlık (rgba) kaynak rengin saydamı sayılır (rgb kısmı kümede olmalı). /app 47 ekran × 375/1280 × açık/koyu.
 //   Siyah #000000 svg dolgusu ayrıca sayılır (C4: boyalı siyah dolgu jetona/currentColor'a bağlanır → 0).
-// Kırmızı örnek: TEK_KOK=<2580a33a> → #2B2A28 · #8E8E93 · #1C1C1E · #636366 · #555555 · #3B3B3B bulunmalı.
+// Kırmızı örnek: TEK_KOK=<2580a33a> → #2B2A28 · #8E8E93 · #1C1C1E · #636366 · #555555 · #3B3B3B bulunmalı (--kirmizi);
+//   C6: TEK_KOK=<9aacc462> → görünen siyah #000000 (ada · rgba(0,0,0,a) gölge/perde) > 0 bulunmalı (--kirmizi-siyah).
 import { chromium, sunucu, K } from './srv.mjs';
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 const hexler = t => [...t.matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)].map(m => { let h = m[1].toUpperCase(); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return h; });
 let rb; try { rb = execSync(`git -C "${K}" show eeab1bc3:beyin/index.html`, { maxBuffer: 1 << 26 }).toString(); } catch { rb = execSync('git -C "/Users/thereader/Documents/$/Recla-wt/tek-prototip" show eeab1bc3:beyin/index.html', { maxBuffer: 1 << 26 }).toString(); }
-const ci = readFileSync(K + '/tools/kur/pb2_katman.src.css', 'utf8');
+// C6 (A denetçisi 4. tur · şef [2480c3]): yalnız GÖRÜNEN renkler kaynak sayılır — <mask> · <clipPath> · <defs> · <symbol> içindeki renkler saydamlık/şekil
+//   bilgisidir (maskede siyah = saydam), izin kümesine girmez. Recla Beyni'nde #000 yalnız robot simgesinin mask dolgusunda.
+const gorunur = t => t.replace(/<(mask|clipPath|defs|symbol)\b[\s\S]*?<\/\1>/g, '');
+rb = gorunur(rb);
+const ci = gorunur(readFileSync(K + '/tools/kur/pb2_katman.src.css', 'utf8'));
 const IZIN = new Set([...hexler(rb), ...hexler(ci), 'F3F3F0', '111111', '6E6D68'].map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(',')));
 const KIRMIZI6 = ['2B2A28', '8E8E93', '1C1C1E', '636366', '555555', '3B3B3B'];
+if (process.argv.includes('--izin')) { console.log([...IZIN].map(k => '#' + k.split(',').map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase()).sort().join(' ')); process.exit(0); }
 const ser = readFileSync(K + '/prototip/serit.js', 'utf8');
 const ekran = [...new Set(['', ...[...ser.matchAll(/\["[^"]+","([abc](?:-[a-z0-9]+)*)"\]/g)].map(m => m[1])])];
 const OLC = IZIN_L => { const IZ = new Set(IZIN_L), dis = {}, siyah = [];
@@ -43,5 +49,6 @@ for (const [k, v] of Object.entries(top).sort((x, y) => y[1].say - x[1].say)) co
 console.log(`siyah svg dolgu (boyalı) ${siyah}${siyah ? ': ' + [...siyahOrnek].slice(0, 6).join(' | ') : ''}`);
 const kalan = Object.keys(top).length; console.log(`yükleme ${yuk} · izin dışı renk ${kalan} tür · kayıt ${Object.values(top).reduce((a, x) => a + x.say, 0)}`);
 // --kirmizi: kırmızı örnek sınaması — eski ağaçta (TEK_KOK) C4'ün altı tonunun HEPSİ bulunmalı (kapı kör değil)
+if (process.argv.includes('--kirmizi-siyah')) { const n = top['0,0,0'] ? top['0,0,0'].say : 0; console.log(`kırmızı örnek C6: görünen siyah ${n} kayıt`); process.exit(n > 0 ? 0 : 1); }
 if (process.argv.includes('--kirmizi')) { const bul = KIRMIZI6.filter(h => Object.keys(top).some(k => hex(k) === '#' + h)); console.log(`kırmızı örnek: C4 altı tonun ${bul.length}/6'sı bulundu (${bul.map(h => '#' + h).join(' ')})`); process.exit(bul.length === 6 ? 0 : 1); }
 process.exit(kalan || siyah ? 1 : 0);

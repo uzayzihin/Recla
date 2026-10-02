@@ -904,6 +904,16 @@ def kirmizisiz(s):
     # F3 05:3x düzeltme (şef [fc9292] · denetçi B7): iki kaynakta (Claude iPhone · Recla Beyni @eeab1bc3) olmayan doygun renk 0 → en yakın anlamlı jeton
     for x, y in RENK_ESLE:
         s = re.sub(re.escape(x), y, s, flags=re.I)
+    # C6 (A denetçisi 4. tur · şef [2480c3] 2 Eki: siyah toptan kabul edilmez): görünen siyah 0 — ada → Claude iPhone #0B0B0B (pb2_katman); gölge ve perdeler
+    #   aynı alfayla Recla Beyni koyu zemini #121110 (beyin/index.html @eeab1bc3) — tek jeton --golge-rgb, her kullanım ona bağlı
+    if s.count('--golge-rgb:') == 0:
+        a0 = ':root{\n  --bg:#F2F2F7;'
+        if s.count(a0) != 1: sys.exit('C6: taban :root başı bulunamadı')
+        s = s.replace(a0, ':root{\n  --golge-rgb:18,17,16;  /* C6: gölge/perde jetonu = Recla Beyni koyu zemin #121110 (@eeab1bc3) */\n  --bg:#F2F2F7;')
+    s = re.sub(r'rgba\(0,\s*0,\s*0,\s*', 'rgba(var(--golge-rgb),', s)
+    for x, y in [('border-radius:20px;background:#000;z-index:61', 'border-radius:20px;background:#0B0B0B;z-index:61'), ('97.5%,#000)', '97.5%,#121110)')]:
+        s = s.replace(x, y)
+    if re.search(r'rgba\(0,\s*0,\s*0,', s): sys.exit('C6: rgba(0,0,0,…) kaldı')
     # F3 05:3x: doygunluğu > 0,25 olan her renk iki kaynaktan birinde (KAYNAKLI); değilse basım durur
     def doygun(r_, g_, b_): mx, mn = max(r_, g_, b_), min(r_, g_, b_); return mx and (mx - mn) / mx > .25
     disari = set()
