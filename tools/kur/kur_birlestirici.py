@@ -202,6 +202,31 @@ def zincir_menu_blok():
     return blok
 
 
+# Onarım 2 (3 Eki · şef kararı: "zincir marka sayfaları kendi markalarının nötr tonlarını korur. pcssoft/marka'nın zemini #FFFFFF kalacak" ·
+#   denetçi 2. tur: "marka sayfalarında blok uygulanmayacak"): ortak blok sayfanın değişkenlerini !important ile ezer — pb2-css
+#   :root[data-zemin="duz"] (nötr 7) ve palet-site.css html:root[data-pp="ppb"] (vurgu · yazı ailesi · gölge …). Ölçüldü (d7498014):
+#   pcssoft/marka --zemin #FFFFFF→#F9F9F7 · uzayzihin/marka --vurgu #B01B38→#C85A3A · uzayzihin --serif → sans.
+#   Blok bayt bayt aynı kalır; arkasına sayfanın KENDİ :root kurallarından türetilen tek stil gelir: sayfanın tanımladığı her değişken,
+#   aynı seçici yapısıyla, daha yüksek özgüllükle (:root → html:root:root:root = 0,3,1; palet en çok 0,3,1, koyu kural +1) ve !important.
+#   Menünün kendi değişkenleri (--pb2-* · sayfanın tanımlamadığı ad) bloktan gelir; değişken tanımlamayan sayfaya stil basılmaz.
+RENK_RE = r'<style id="zincir-renk">.*?</style>'
+RENK_SECICI = 'html:root:root:root'
+
+
+def zincir_renk(s):
+    import re
+    t = re.sub(r'<!--rc-proto-->.*?<!--/rc-proto-->', '', s, flags=re.S)
+    t = re.sub(RENK_RE, '', t, flags=re.S)
+    css = ' '.join(re.findall(r'<style(?: id="[^"]*")?>(.*?)</style>', t, re.S))
+    kural = []
+    for m in re.finditer(r'(@media[^{]*\{)?\s*(:root[^{},]*)\{([^{}]*)\}', css):
+        tok = [(n, v.strip()) for n, v in re.findall(r'(--[\w-]+)\s*:\s*([^;}]+)', m.group(3))]
+        if not tok: continue
+        r = RENK_SECICI + m.group(2).strip()[len(':root'):] + '{' + ';'.join('%s:%s!important' % nv for nv in tok) + '}'
+        kural.append(m.group(1).strip() + r + '}' if m.group(1) else r)
+    return '<style id="zincir-renk">' + ''.join(kural) + '</style>' if kural else ''
+
+
 def zincir_menu_bas(s, blok=None):
     """Sayfaya menü bloğunu (</head> öncesi; varsa yenilenir) ve çubuğun yer tutucusunu (<body> hemen arkası) koyar. Tekrar koşturulabilir."""
     import re
@@ -218,6 +243,9 @@ def zincir_menu_bas(s, blok=None):
     if YALITIM not in s:
         if s.count(SON) != 1: sys.exit('DURDU · zincir menü: rc-proto sonu 1 değil')
         s = s.replace(SON, SON + YALITIM)
+    s = re.sub(RENK_RE, '', s, flags=re.S)
+    if s.count(SON + YALITIM) != 1: sys.exit('DURDU · zincir menü: yalıtım stili blok arkasında değil')
+    s = s.replace(SON + YALITIM, SON + YALITIM + zincir_renk(s))
     if BAS_YER not in s:
         m = re.search(r'<body[^>]*>', s)
         if not m or len(re.findall(r'<body[^>]*>', s)) != 1: sys.exit('DURDU · zincir menü: <body> 1 değil')

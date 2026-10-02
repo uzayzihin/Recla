@@ -235,3 +235,71 @@ test('mentor: eski "ayda 5.000 $" 0 · B56 cümlesi TR 4 + EN 2 (taban 9b576d77:
     ?? '<p class="cagri-not" data-tr="Aylık abonelik ayda 5.000 $." data-en="$5,000 a month">Aylık abonelik ayda 5.000 $.</p>';
   assert.ok(fiyat(eski).eski > 0, 'kırmızı örnek: tabanda eski fiyat vardı');
 });
+
+// ── Onarım 2 (3 Eki · şef kararı + denetçi 2. tur): zincir sayfaları kendi markalarının nötr tonlarını korur ──
+//   Ortak blok :root[data-zemin="duz"]{--zemin … !important} sayfanın tonunu eziyordu (pcssoft/marka zemin #FFFFFF → #F9F9F7).
+//   Ölçüldü: palet-site.css (html:root[data-pp="ppb"]) da ezer: uzayzihin/marka --vurgu #B01B38→#C85A3A · --serif → sans.
+//   Kapı tarayıcıda: sayfanın KENDİ <style>'ında tanımlı her değişken (denetçi ölçütü --zemin · --kart · --murekkep bunun içinde) + gövde
+//   zemini ve yazısı, menüsüz taban sayfayla açık ve koyu temada eşit. Taban: menüden önceki hâl (alt sayfalar e9deff83 · ana sayfalar 9b576d77). Kırmızı: d7498014 (renk geri
+//   yüklemesi yok) aynı kapıda düşer. Playwright ya da taban nesnesi yoksa test "atlandı" der (sessiz yeşil yok).
+const RENK_TABAN = { 'zincir/pcssoft/marka/index.html': 'e9deff83', 'zincir/cryptohighway/marka/index.html': 'e9deff83',
+  'zincir/uzayzihin/marka/index.html': 'e9deff83', 'zincir/uzayzihin/hikaye/index.html': 'e9deff83',
+  'zincir/pcssoft/index.html': '9b576d77', 'zincir/cryptohighway/index.html': '9b576d77', 'zincir/uzayzihin/index.html': '9b576d77' };
+const RENK_KIRMIZI = { sha: 'd7498014', sayfa: ['zincir/pcssoft/marka/index.html', 'zincir/uzayzihin/marka/index.html'] };
+const gitOku = (sha, r) => { try { return execFileSync('git', ['show', `${sha}:${r}`], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }); } catch { return null; } };
+const sayfaDegisken = (html) => [...new Set([...[...html.replace(/<!--rc-proto-->[\s\S]*?<!--\/rc-proto-->/, '').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
+  .map((m) => m[1]).join(' ').matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))];
+async function renkOlc(isler) {  // isler: [[anahtar, yol, html, değişkenler]] → { anahtar: { light, dark } }
+  let srvMod; try { srvMod = await import(path.join(KOK, 'tools/kur/tek_fark/srv.mjs')); } catch { return null; }
+  const { srv, U } = await srvMod.sunucu(); const b = await srvMod.chromium.launch({ headless: true }); const out = {};
+  try {
+    for (const [k, yol, html, adlar] of isler) for (const tema of ['light', 'dark']) {
+      const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, colorScheme: tema }); const p = await ctx.newPage();
+      await p.route(U + yol, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }));
+      await p.goto(U + yol, { waitUntil: 'load' }); await p.waitForTimeout(300);
+      (out[k] ??= {})[tema] = await p.evaluate((a) => { const r = getComputedStyle(document.documentElement), g = getComputedStyle(document.body);
+        return { ...Object.fromEntries(a.map((n) => [n, r.getPropertyValue(n).trim()])), govde: g.backgroundColor, yazi: g.color }; }, adlar);
+      await ctx.close();
+    }
+  } finally { await b.close(); srv.close(); }
+  return out;
+}
+const renkFark = (taban, simdi) => Object.keys(taban).flatMap((tema) => Object.keys(taban[tema])
+  .filter((a) => (taban[tema][a] !== '' || ['govde', 'yazi'].includes(a)) && taban[tema][a] !== simdi[tema][a]).map((a) => `${tema} ${a}: ${taban[tema][a]} → ${simdi[tema][a]}`));
+
+test('renk: menülü sayfalar kendi nötr tonunu korur (taban = menüden önce) · kırmızı d7498014 düşer', async (t) => {
+  const isler = [];
+  for (const [r, sha] of Object.entries(RENK_TABAN)) {
+    const tb = gitOku(sha, r); if (tb == null) { t.skip(`taban ${sha} nesnesi yok`); return; }
+    const yol = '/' + r.replace(/index\.html$/, '');
+    const adlar = sayfaDegisken(tb);
+    isler.push([r + '|taban', yol, tb, adlar], [r + '|simdi', yol, oku(r), adlar]);
+    if (RENK_KIRMIZI.sayfa.includes(r)) { const k = gitOku(RENK_KIRMIZI.sha, r); if (k == null) { t.skip('kırmızı nesne yok'); return; } isler.push([r + '|kirmizi', yol, k, adlar]); }
+  }
+  const o = await renkOlc(isler);
+  if (o == null) { t.skip('playwright / yerel sunucu yok'); return; }
+  for (const r of Object.keys(RENK_TABAN)) assert.deepEqual(renkFark(o[r + '|taban'], o[r + '|simdi']), [], r);
+  for (const r of RENK_KIRMIZI.sayfa) assert.notDeepEqual(renkFark(o[r + '|taban'], o[r + '|kirmizi']), [], r + ': kırmızı örnek kör');
+  assert.equal(o['zincir/pcssoft/marka/index.html|simdi'].light.govde, 'rgb(255, 255, 255)', 'pcssoft/marka zemini #FFFFFF (şef kararı)');
+  assert.equal(o['zincir/uzayzihin/marka/index.html|simdi'].light['--vurgu'], '#B01B38', 'uzayzihin/marka marka kırmızısı');
+  for (const a of ['--zemin', '--kart', '--murekkep']) assert.ok(a in o['zincir/pcssoft/marka/index.html|simdi'].light, 'denetçi ölçütü ' + a + ' kapıda');
+});
+
+test('renk stili üreticiden: her menülü sayfada blok + yalıtım arkasında tek stil · sayfanın her :root değişkenini taşır', () => {
+  const py = `import sys,json;sys.path.insert(0,'tools/kur');import kur_birlestirici as kb
+print(json.dumps({r:kb.zincir_renk(open(r).read()) for r in kb.ZINCIR_MENU}))`;
+  const g = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(g.status, 0, g.stderr);
+  for (const [r, stil] of Object.entries(JSON.parse(g.stdout))) {
+    const s = oku(r), ad = sayfaDegisken(s.replace(/<style id="zincir-renk">[\s\S]*?<\/style>/, ''));
+    assert.ok(s.includes(SON + '<style id="zincir-menu">header.ust-menu,#menu-panel{overflow-wrap:normal}</style>' + stil), r + ': renk stili blok arkasında değil');
+    assert.equal(s.split('<style id="zincir-renk">').length, ad.length ? 2 : 1, r);
+    for (const n of ad) assert.ok(stil.includes(n + ':'), r + ': ' + n + ' geri yazılmıyor');
+  }
+});
+
+test('mentor açıklaması: "Önizleme" 0 (og:description · JSON-LD · description) · d7498014 kırmızı', () => {
+  assert.equal((oku('zincir/cryptohighway/mentor/index.html').match(/Önizleme/g) || []).length, 0);
+  const eski = gitOku('d7498014', 'zincir/cryptohighway/mentor/index.html') ?? '<meta name="description" content="… Önizleme.">';
+  assert.ok((eski.match(/Önizleme/g) || []).length > 0, 'kırmızı örnek');
+});

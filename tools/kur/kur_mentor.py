@@ -481,7 +481,8 @@ def basilan():
                               "her adımda ne, neden, nasıl, kaçınılacak hata ve dayandığı Kaynak İzi. Önizleme.",
                               [("recla.app", "/"), ("mentor", "/mentor")], G1, IDS, STIL)
     t2, _, _ = bas_dosya("/zincir/cryptohighway/mentor", "CryptoHighway yolun neresinde · Mentor · Recla",
-                         "CryptoHighway'in Mentor yolundaki durumu: 12 adımın her biri için kayıtta ne var, sırada hangi adım var. Önizleme.",
+                         # Onarım 2 (3 Eki · denetçi 2. tur): açıklamada "Önizleme." 0 (A20; og:description + JSON-LD aynı metni taşır)
+                         "CryptoHighway'in Mentor yolundaki durumu: 12 adımın her biri için kayıtta ne var, sırada hangi adım var.",
                          [("recla.app", "/"), ("zincir", "/zincir"), ("cryptohighway", "/zincir/cryptohighway"), ("mentor", "/zincir/cryptohighway/mentor")],
                          G2, [], STIL)
     # Kaynak İzi okunur ad: sözlükteki her ad ALAN ile biter (çipin önündeki "Strategic Marketing ·" doğru olsun)
