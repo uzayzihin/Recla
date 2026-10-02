@@ -57,7 +57,7 @@ if(y==="/")t=null;
 function yap(k){var s=d.createElement("section");s.className="bb"+(k?" "+k:"");s.setAttribute("data-bb",t[0]);if(t[1])s.setAttribute("data-bb-id",t[1]);s.setAttribute("aria-label","Recla Beyni");
 s.innerHTML='<canvas class="bb-tuval" role="img" aria-label="Recla Beyni"></canvas><div class="bb-alt"><span class="bb-durum" role="status"><i aria-hidden="true"></i><span>veri okunuyor…</span></span><button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';return s}
 var ok=0,o;if(!pr)d.documentElement.style.setProperty("--rc-h","0px");function dene(son){if(pr&&!yer&&d.body){yer=d.createElement("div");yer.id="rc-serit-yer";yer.setAttribute("aria-hidden","true");d.body.insertBefore(yer,d.body.firstChild);var r=yer.getBoundingClientRect().top+scrollY;if(r>.5)yer.style.marginTop=-r+"px";d.documentElement.style.setProperty("--rc-h",yer.offsetHeight+"px")}if(!t){if(yer||!pr){ok=1;if(o)o.disconnect()}return}if(ok){if(o)o.disconnect();return}var h;
-if(t[0]==="app"){h=d.getElementById("kok");if(h){if(pr)h.parentNode.insertBefore(yap("bb-app"),h);d.body.appendChild(yap("bb-yan"));ok=1}}
+if(t[0]==="app"&&son&&!d.getElementById("kok"))t=["genel"];if(t[0]==="app"){h=d.getElementById("kok");if(h){if(pr)h.parentNode.insertBefore(yap("bb-app"),h);d.body.appendChild(yap("bb-yan"));ok=1}}
 else{h=d.querySelector("header.ust,header.rc-legal__top");if(h){h.parentNode.insertBefore(yap(),h.nextSibling);ok=1}
 else if(h=d.querySelector("main")){h.insertBefore(yap(),h.firstChild);ok=1}else if(son&&d.body){d.body.insertBefore(yap(),d.body.firstChild);ok=1}}
 if(ok&&o)o.disconnect()}

@@ -101,13 +101,22 @@
         b.addEventListener("click", function () {
           var l = b.getAttribute("data-pb2-dil"); if (b.getAttribute("aria-disabled") === "true") return;
           var o = d.querySelector('[data-dil="' + l + '"]'); if (o) { o.click(); return; }
-          d.querySelectorAll("[data-tr]").forEach(function (e) { e.textContent = e.getAttribute(l === "en" ? "data-en" : "data-tr"); });
-          k.lang = l; try { localStorage.setItem("rc-dil", l); } catch (e) {}
+          cevir(l); try { localStorage.setItem("rc-dil", l); } catch (e) {}
         });
       });
+      // B9: kendi dil düğmesi olmayan EN'li sayfa kayıtlı seçimi açılışta uygular (başka sayfada EN seçildiyse)
+      if (enVar && !d.querySelector("[data-dil]")) { var kd = ""; try { kd = localStorage.getItem("rc-dil") || ""; } catch (e) {} if (kd === "en") { if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", function () { cevir("en"); }); else cevir("en"); } }
     }
     // dil değişince (sayfanın kendi düğmesi de) menüye eklenen satırlar çevrilir, düğme durumu eşlenir
     // ONARIM 2 · S1/S15: EN sayfada (lang="en" baştan) de çevrilir: menü iki dilli kalmaz (Kadro · Recla Beyni · Vakalar · Yeni iş)
+    // B9 · TR · EN: [data-tr] öğelerinin metni, [data-en-<nitelik>] öğelerinin niteliği (kur_en.py basar)
+    function cevir(l) {
+      d.querySelectorAll("[data-tr]").forEach(function (e) { e.textContent = e.getAttribute(l === "en" ? "data-en" : "data-tr"); });
+      ["aria-label", "placeholder", "alt", "title"].forEach(function (n) {
+        d.querySelectorAll("[data-en-" + n + "]").forEach(function (e) { e.setAttribute(n, e.getAttribute((l === "en" ? "data-en-" : "data-tr-") + n)); });
+      });
+      k.lang = l;
+    }
     function dilUygula() {
       var l = (k.lang || "tr").slice(0, 2) === "en" ? "en" : "tr";
       d.querySelectorAll(".pb2-t").forEach(function (e) { var v = e.getAttribute(l === "en" ? "data-en" : "data-tr"); if (e.textContent !== v) e.textContent = v; });
