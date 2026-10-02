@@ -74,13 +74,31 @@ def main(sina=False):
         if sayfa in HARIC:
             print('  %-42s atlandı · %s' % (sayfa, HARIC[sayfa])); continue
         m = {N(k): v for k, v in m.items()}
+        # kelime katmanı (kur_kelime, zincirde bu adımdan önce) TR cümleyi değiştirebilir: anahtarın dönüşmüş hâli de aynı EN'e eşlenir;
+        #   bulunmayan sayılırken asıl ya da dönüşmüş hâlden biri yeter
+        es = {}
+        try:
+            import kur_kelime as _kk
+            if not getattr(_kk, "_toplandi", False): _kk.sorgu_topla(); _kk._toplandi = True
+            for k in list(m):
+                d = _kk.donustur(k, sayfa)[0]
+                for _f in ('prototip_cevir', 'ic_terim'):
+                    if hasattr(_kk, _f):
+                        try: d = getattr(_kk, _f)(d) if not isinstance(getattr(_kk, _f)(d), tuple) else getattr(_kk, _f)(d)[0]
+                        except TypeError: pass
+                d = N(d)
+                if d != k: es[d] = k; m.setdefault(d, m[k])
+        except Exception:
+            es = {}
         p = K / sayfa; s = p.read_text(encoding='utf-8')
         y, kul = uygula(s, m)
         mc = {N(html.unescape(x)) for x in re.findall(r'<meta\b[^>]*\scontent="([^"]*)"', s)}
         mc |= {N(html.unescape(x)) for x in re.findall(r'<title\b[^>]*>([^<]*)</title>', s)}
         mc |= {k for k in m if 'Son güncelleme' in k}
         meta = {k for k in m if k not in kul and k in mc}
-        eksik = sorted(set(m) - kul - meta)
+        bulunan = kul | meta | {es[d] for d in kul if d in es} | {d for d, k in es.items() if k in kul}
+        eksik = sorted(k for k in set(m) - bulunan if k not in es or es[k] not in bulunan)
+        eksik = [k for k in eksik if not any(es.get(d) == k and d in bulunan for d in es)]
         if re.search(r'data-tr="[^"]*"[^>]*>\s*<span data-tr=', y): hata.append('%s: çift sarma' % sayfa)
         if eksik: hata.append('%s: sayfada bulunmayan anahtar %d · %s' % (sayfa, len(eksik), eksik[:2]))
         toplam += len(kul)

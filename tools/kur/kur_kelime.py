@@ -23,6 +23,13 @@ K = pathlib.Path(__file__).resolve().parents[2]
 KELIME = {"ortak": "iş ortağı", "alici": "alıcı", "aday": "aday"}
 DIS_AD = ("Müşterimetre",)
 HARIC = {"app/index.html", "pb/index.html"}            # /app (A, madde 6) · /pb (kural 2)
+# Ayrık E dallarının sayfaları (e-zincir-menu · e-kucuk-sayfa) o dallar birleşene dek bu katmanın dışında: dosyaların sahibi o dallar;
+#   birleşince bu küme boşaltılır ve katman onlara da uygulanır (test/yayin-ic-iz AYRI_DAL listesiyle aynı).
+AYRI_DAL = {"zincir/index.html", "zincir/pcssoft/index.html", "zincir/pcssoft/marka/index.html", "zincir/cryptohighway/index.html",
+            "zincir/cryptohighway/marka/index.html", "zincir/cryptohighway/mentor/index.html", "zincir/uzayzihin/index.html",
+            "zincir/uzayzihin/marka/index.html", "zincir/uzayzihin/hikaye/index.html", "karsilastirma/index.html",
+            "teshis/takip/index.html", "satin-al/index.html", "satin-al/sirada/index.html"}
+HARIC = HARIC | AYRI_DAL
 YAYIN_DISI = ("tools/", "node_modules/", "docs/", "outputs/", "test/", ".git/")
 # Yayımlanan düz metin dosyaları: sayfalarla aynı kural ve aynı alıntı/ölçülmüş sorgu koruması. llms.txt'nin "## Cevaplar" bölümünü
 #   kur_cevap.py yazar; o da yazmadan önce bu katmandan geçirir (kur_cevap.kelime_katmani), sonradan koşması kelimeyi geri getirmez.
