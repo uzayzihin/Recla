@@ -124,6 +124,12 @@
     }
     new MutationObserver(dilUygula).observe(k, {attributes: true, attributeFilter: ["lang"]});
     var KISI = '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.2-3.4 4-5 7.2-5s6 1.6 7.2 5"/>';
+    // Üst çubuğun tek birincil çağrısı. Basılmadığı yerler:
+    //   ana sayfa: aynı çağrı zaten ilk ekranda ve kaydırınca sabit alt çubukta (ikinci kopya olmaz) ·
+    //   /yatirimci: o sayfaya yalnız menü eklenir · /p/*: hazırlanmış örnek sayfa, tek eylem kuralı ·
+    //   /teshis/*: form zaten gönderilmiş. /app ortak katmanı hiç almaz (kendi yan menüsü var).
+    var CAGRI = {yol: "/#teshis-formu", tr: "Teşhis al", en: "Get the diagnosis"};
+    function cagriYok() { return ana || y === "/yatirimci" || /^\/(p|teshis)(\/|$)/.test(y) || !!d.querySelector('[data-alt-cubuk] a[href$="#teshis-formu"]'); }
     function svg(ic, c) { return '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>'; }
     function bas() {
       if (!cubukKur()) return false;
@@ -137,6 +143,13 @@
         s.setAttribute("aria-label", gAd);
         s.innerHTML = svg(KISI, "");
         h.insertBefore(s, p);
+      }
+      // Tek birincil çağrı: üst çubukta "Teşhis al" → ana sayfadaki teşhis formu (CAGRI_YOK kuralı aşağıda; çubukta aynı bağ varsa basılmaz)
+      if (!cagriYok() && !h.querySelector('a[href="' + CAGRI.yol + '"],a[href="#teshis-formu"]')) {
+        var cg = d.createElement("a"); cg.className = "pb2-cagri"; cg.href = CAGRI.yol;
+        cg.innerHTML = '<span class="pb2-t" data-tr="' + esc(CAGRI.tr) + '" data-en="' + esc(CAGRI.en) + '">' + esc((k.lang || "tr").slice(0, 2) === "en" ? CAGRI.en : CAGRI.tr) + '</span>';
+        h.insertBefore(cg, h.querySelector(".pb2-sag") || p);
+        h.classList.add("pb2-cagrili");
       }
       // FARK 1 (tek prototip ADIM 4) · menü simgesi: Claude iPhone üç çizgi, boyları kısalır (referans 28-0647-k1 · 28-2235-1)
       var bs = b.querySelector("svg"); if (bs) bs.outerHTML = '<svg class="pb2-uc" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg>';
