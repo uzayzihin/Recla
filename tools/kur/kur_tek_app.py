@@ -1113,9 +1113,21 @@ def e_app_yamala(s):
     # madde 13 · konuşmanın sonunda platformda sıradaki değer
     a = '${!ilk && !liste.some(m => !m.gun)'
     y.r(a, '${!yaziyor && liste.some(m => m.kim === "r" && !m.kart) && h`<${E_Sonraki}/>`}\n        ' + a)
-    # kural 12: karşılamadaki durum noktası yalnız ölçülmüş etkinlikte yeşil (durum "aktif …"); başlanmadı · yeni kuruldu · ölçülmedi → içi boş gri, durgun
+    # kural 12: karşılamadaki durum noktası yalnız son hareket bugünse yeşil; değilse içi boş gri ve "akış durdu"
     y.r('<span className="canli-nokta" style=${{width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"}}></span>',
-        '<span className="canli-nokta" data-canli=${/^aktif/.test(is.durum || "") ? "1" : "0"} style=${/^aktif/.test(is.durum || "") ? {width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"} : {width: 7, height: 7, borderRadius: "50%", boxSizing: "border-box", background: "transparent", border: "1.5px solid var(--etiket2)"}}></span>')
+        '<span className="canli-nokta" data-canli=${bugunCanli(is) ? "1" : "0"} style=${bugunCanli(is) ? {width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"} : {width: 7, height: 7, borderRadius: "50%", boxSizing: "border-box", background: "transparent", border: "1.5px solid var(--etiket2)"}}></span>')
+    y.r('${is.durum || "yeni kuruldu"} · ${onay ? onay.length : "…"} taslak bekliyor</span>', '${is.durum || "yeni kuruldu"}${bugunCanli(is) ? "" : " · akış durdu"} · ${onay ? onay.length : "…"} taslak bekliyor</span>')
+    y.r('const DONUSUM = {', 'const bugunCanli = is => !!(is && is.son_hareket) && is.son_hareket === new Date().toLocaleDateString("sv-SE", {timeZone: "Europe/Istanbul"});\nconst DONUSUM = {')
+    # kaynaksız öğeler: seri kaydı yok (seri · XP kalkar) · sürüm denetimi yok (sahte "3.0.1" kalkar) · sabah özetine açılış saati basılmaz
+    y.r('\n        <span className="seri"><${Ik} ad="ates"/>${seri} gün seri</span>', '')
+    _n = len(re.findall(r'\n        <\$\{Satir\} ik="ates" renk="[^"]+" ad="Seri ve görevler"[^\n]*/>', y.s))
+    if _n != 1: sys.exit(f'EŞLEŞME {_n}≠1: Seri ve görevler satırı')
+    y.s = re.sub(r'\n        <\$\{Satir\} ik="ates" renk="[^"]+" ad="Seri ve görevler"[^\n]*/>', '', y.s)
+    y.r('\n  const xp = g ? Math.min(100, Math.round(((g.onay + 7) / 12) * 100)) : 0;', '')
+    y.r('const surum = async () => { setD(true); await bekle(900); setD(false); ui.bildir("Yeni sürüm hazır: 3.0.1", {eylemAd: "Yenile", eylem: () => ui.bildir("Güncellendi · Recla 3.0.1", {yesil: true})}); };',
+        'const surum = () => ui.bildir("Sürüm denetimi bağlı değil · sayfa her açılışta yayındaki sürümü yükler");')
+    y.r('saat: ACILIS_SAAT, okunmamis: 1}', 'saat: "", okunmamis: 1}')
+    y.r('{gun: "Bugün " + ACILIS_SAAT}', '{gun: "Bugün"}')
     return y.s
 
 

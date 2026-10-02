@@ -1,5 +1,5 @@
 // Recla Beyni görünüm kapısı (/ · /app × 375/1280): B1 /app karşılama başlığı sistem sans 700 (serif 0) · B2 /app 375'te görünür Recla Beyni sahnesi ·
-// B3 /app durum noktası yalnız ölçülmüş etkinlikte yeşil ("başlanmadı" yanında yeşil 0) · B4 ana sayfa "Çalışan sistemler" noktaları ışıksız (yeşil 0) ·
+// B3 /app durum noktası yalnız son hareket bugünse yeşil, değilse "akış durdu" ("başlanmadı" yanında yeşil 0) · B4 ana sayfa "Çalışan sistemler" noktaları ışıksız (yeşil 0) ·
 // B5 ana sayfa sahnesinde kayıt durumu yazısı ile robot kafası çakışması 0 (veri yok ve eski veri hâlleri). Kırmızı örnek: TEK_KOK=<eski ağaç>.
 //   node tools/kur/tek_fark/fb.mjs        (çıkış 1 = kötü > 0)
 import { chromium, sunucu, K } from './srv.mjs';
@@ -18,8 +18,9 @@ for (const w of [375, 1280]) {
     return { aile: hc && hc.fontFamily, kalin: hc && hc.fontWeight, tv, nk }; });
   sonuc(r.aile && !/serif|New York|Georgia/i.test(r.aile.replace(/sans-serif/g, '')) && +r.kalin >= 700, `B1 /app ${w} h1 sistem sans 700`, { aile: (r.aile || '').slice(0, 40), kalin: r.kalin });
   if (w === 375) sonuc(r.tv.some(([x, y]) => x >= 200 && y >= 120), 'B2 /app 375 görünür Recla Beyni sahnesi', r.tv);
-  const yanlis = r.nk.filter(n => yesil(n.bg) && !/^aktif/.test(n.metin));
-  sonuc(r.nk.length > 0 && !yanlis.length, `B3 /app ${w} durum noktası (yeşil yalnız "aktif")`, r.nk);
+  // yeşil yalnız son hareket bugünse; yeşil değilse "akış durdu" yazar; "başlanmadı"/"akış durdu" yanında yeşil 0
+  const yanlis = r.nk.filter(n => yesil(n.bg) ? /başlanmadı|akış durdu/.test(n.metin) : !/akış durdu/.test(n.metin));
+  sonuc(r.nk.length > 0 && !yanlis.length, `B3 /app ${w} durum noktası (yeşil yalnız bugünkü harekette, değilse "akış durdu")`, r.nk);
   await p.close();
 }
 // B5 için eski veri hâli: gerçek kayıt dosyasının kopyası (son yazım 60 dk'dan eski → "son kayıt N önce")

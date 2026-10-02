@@ -1302,8 +1302,8 @@ function isKur(id, t) {
   const sabah = t.sabah || [`${t.ad}: ${t.durum}.`, "Önce MONEY IN yolunu seçelim. Seçince ilk taslakları yazarım."];
   return {...t, id, odeyen: 0, yol: null, ciktilar: [], db: {
     onay: [], cevap: [], musteri: [],
-    sohbet: [{id: "k0", ad: "Sabah özeti", robot: true, onizleme: sabah[0], saat: ACILIS_SAAT, okunmamis: 1}],
-    mesaj: {k0: [{gun: "Bugün " + ACILIS_SAAT}, ...sabah.map(metin => ({kim: "r", metin})), {kim: "r", kart: {baslik: "MONEY IN yolu", alt: `${t.yollar.filter(y => !y.kapali).length} seçenek · 1 dakika`, dugmeler: [["Yolları gör", "para", 1]]}}]},
+    sohbet: [{id: "k0", ad: "Sabah özeti", robot: true, onizleme: sabah[0], saat: "", okunmamis: 1}],
+    mesaj: {k0: [{gun: "Bugün"}, ...sabah.map(metin => ({kim: "r", metin})), {kim: "r", kart: {baslik: "MONEY IN yolu", alt: `${t.yollar.filter(y => !y.kapali).length} seçenek · 1 dakika`, dugmeler: [["Yolları gör", "para", 1]]}}]},
     gun: {onay: 0, hedef: 2, seri: 0, cevaplanan: 0, kazanilan: 0},
     kurulum: [{id: "u1", ad: "MONEY IN yolunu seç", tamam: false, oto: true}, {id: "u2", ad: `recla.app/${id} portalını aç`, tamam: false}, {id: "u3", ad: "Gönderen e-posta adresini bağla", tamam: false}, {id: "u5", ad: "İlk taslağı onayla", tamam: false, oto: true}],
     gecmis: {}, yenilendi: true}};
@@ -1430,7 +1430,6 @@ function BugunKart() {
       <div className="bugun-metin">
         <b>${g.onay >= g.hedef ? "Bugünkü iş bitti" : `${g.hedef - g.onay} onay kaldı`}</b>
         <span>${g.onay >= g.hedef ? "Robotlar cevapları bekliyor." : "Her onay bir işletmeye mesaj demek."}</span>
-        <span className="seri"><${Ik} ad="ates"/>${seri} gün seri</span>
       </div>
     </div>
     <div className="gorevler">
@@ -2593,7 +2592,7 @@ function AnaEkran() {
     <div className="karsila">
       <img src=${ui.robot} alt="Recla"/>
       <h1>${ui.kisi ? ui.kisi + ", " : ""}${bos ? "hangi işle başlayalım?" : h`<button className="baslik-is" onClick=${() => ui.isSeciciAc()} aria-label=${is.ad + " · iş değiştir"}><em>${is.ad}</em><${Ik} ad="ok" s="asagi"/></button> için bugün ne yapalım?`}</h1>
-      ${!bos && h`<span className="durum-hap"><span className="canli-nokta" data-canli=${/^aktif/.test(is.durum || "") ? "1" : "0"} style=${/^aktif/.test(is.durum || "") ? {width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"} : {width: 7, height: 7, borderRadius: "50%", boxSizing: "border-box", background: "transparent", border: "1.5px solid var(--etiket2)"}}></span>${is.durum || "yeni kuruldu"} · ${onay ? onay.length : "…"} taslak bekliyor</span>`}
+      ${!bos && h`<span className="durum-hap"><span className="canli-nokta" data-canli=${bugunCanli(is) ? "1" : "0"} style=${bugunCanli(is) ? {width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"} : {width: 7, height: 7, borderRadius: "50%", boxSizing: "border-box", background: "transparent", border: "1.5px solid var(--etiket2)"}}></span>${is.durum || "yeni kuruldu"}${bugunCanli(is) ? "" : " · akış durdu"} · ${onay ? onay.length : "…"} taslak bekliyor</span>`}
       ${!bos && h`<${KarsilaToplu}/>`}
     </div>
     ${!bos && h`<div className="icerik kd-ust">
@@ -2627,6 +2626,7 @@ function AnaEkran() {
     </div>
   <//>`;
 }
+const bugunCanli = is => !!(is && is.son_hareket) && is.son_hareket === new Date().toLocaleDateString("sv-SE", {timeZone: "Europe/Istanbul"});
 const DONUSUM = {
   kisalt: t => t.split(/(?<=[.!?])\s+/)[0],
   satisci: t => t.replace(/[.?!]?\s*$/, ".") + " Bu hafta 15 dakikalık bir görüşme ayarlayalım mı?",
@@ -2653,8 +2653,7 @@ function DahaEkrani() {
   const ui = useUI(); const {data: kur} = useKurulum(); const {data: g} = useGun();
   const kalan = kur ? kur.filter(x => !x.tamam).length : 0;
   const [denetle, setD] = useState(false);
-  const surum = async () => { setD(true); await bekle(900); setD(false); ui.bildir("Yeni sürüm hazır: 3.0.1", {eylemAd: "Yenile", eylem: () => ui.bildir("Güncellendi · Recla 3.0.1", {yesil: true})}); };
-  const xp = g ? Math.min(100, Math.round(((g.onay + 7) / 12) * 100)) : 0;
+  const surum = () => ui.bildir("Sürüm denetimi bağlı değil · sayfa her açılışta yayındaki sürümü yükler");
   const Satir = ({ik, renk, ad, deger, sayac, onClick, sag}) => h`<button className="satir" onClick=${onClick}><span className="ikon-kutu" style=${{background: renk}}><${Ik} ad=${ik}/></span><span className="orta"><span>${ad}</span></span>
       ${sag || h`<span className="deger">${sayac ? h`<span className="sayac">${sayac}</span>` : deger}<${Ik} ad="ok" s="ok"/></span>`}</button>`;
   return h`<${Sayfa} baslik="Daha" sol=${h`<${MenuDugme}/>`}>
@@ -2665,7 +2664,6 @@ function DahaEkrani() {
         <${Ik} ad="ok" s="ok"/></button></div>
       <div className="liste" style=${{"--girinti": "58px"}}>
         <${Satir} ik="liste" renk="var(--kirmizi)" ad="Kurulum listesi" sayac=${kalan || null} deger=${kalan ? null : "Tamam"} onClick=${() => ui.push({tur: "kurulum"})}/>
-        <${Satir} ik="ates" renk="#8A5A00" ad="Seri ve görevler" deger=${g ? `${g.seri} gün` : ""} onClick=${() => ui.git("onay")}/>
       </div>
       <div className="grup"><div className="liste" style=${{"--girinti": "58px"}}>
         <${Satir} ik="kalkan" renk="#34C759" ad="Test modu" sag=${h`<span role="switch" className="anahtar" aria-checked=${ui.ayar.test} aria-label="Test modu" onClick=${e => { e.stopPropagation(); haptik(); ui.ayarDegis("test"); }}></span>`} onClick=${() => { haptik(); ui.ayarDegis("test"); }}/>
