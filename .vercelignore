@@ -43,3 +43,9 @@ tools/*
 !tools/kur
 tools/kur/*
 !tools/kur/kimlikler3.js
+
+# tek-son (2 Eki 19:2x, şef ara yayın; birleştiricide B16/B23 ile tutarlı): eski prototip ve palet karşılaştırma sayfaları yayına girmez
+# (#FF0033 taşırlar; "sanki onaylanmış ve canlıya almışız gibi" görünümde başka prototip yok).
+karsilastirma/
+palet/
+pb/

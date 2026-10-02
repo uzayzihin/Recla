@@ -181,7 +181,8 @@ test('yeşil: yönlendirme zinciri adım adım (adlı → 307 → adsız 200; so
   assert.equal(ozet(ADSIZ), `200 ${ADSIZ_DOSYA}`);
   // kıyas: sitenin öbür yönlendirmeleri bu öykünücüde canlıdaki gibi (25 Eyl 18:44: /teshis/ → 308 /teshis → 308 /)
   assert.equal(ozet('/teshis/'), '308 /teshis | 308 / | 200 index.html');
-  assert.equal(ozet('/satin-al').split(' | ')[0], '307 /#teshis-formu');
+  // B3 (birleştirici · parca/satin-al.json test_guncelle): /satin-al yönlendirmesi kalktı, sayfa rewrite'la açılır
+  assert.equal(ozet('/satin-al'), '200 satin-al/index.html');
 });
 
 test('kırmızı: origin/main hâli (yönlendirme yok, sitemap ve llms.txt adlı, sayfa index,follow) durur', () => {
