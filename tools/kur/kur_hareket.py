@@ -178,7 +178,7 @@ def is_metni(r):
 # commander · şef) sayfada gösterilirken maskelenir; canlı kaynağa yazılmaz. Sözcük başı + sözcük sonu (Türkçe harf duyarlı):
 # "-yordu" eki ve "şeffaf" eşleşmez. Eşleme sonrası kök kalırsa (bilinmeyen ek) özet hiç gösterilmez. Tek kaynak: JS'e de bu basılır.
 IC_SOZ = [("komutan ve asistan robotlardan oluşan bir ordu", "lider ve asistan robotlardan oluşan bir ekip"),
-          ("ordusu", "ekibi"), ("orduyu", "ekibi"), ("orduya", "ekibe"), ("ordunun", "ekibin"), ("orduda", "ekipte"),
+          ("ordusunun", "ekibinin"), ("orduları", "ekipleri"), ("ordular", "ekipler"), ("ordusu", "ekibi"), ("orduyu", "ekibi"), ("orduya", "ekibe"), ("ordunun", "ekibin"), ("orduda", "ekipte"),
           ("ordudan", "ekipten"), ("ordu", "ekip"), ("komutanlar", "liderler"), ("komutanı", "lideri"), ("komutan", "lider"),
           ("armies", "teams"), ("army", "team"), ("commanders", "leads"), ("commander", "lead"),
           ("şefi", "lider robotu"), ("şefin", "lider robotun"), ("şef", "lider robot")]
