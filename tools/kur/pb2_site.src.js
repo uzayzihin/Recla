@@ -183,6 +183,13 @@
       //   gerçek kayıt) görünür; ikinci bir bant (bb-ana: "akış durdu · veri alınamadı · ▶ tekrar") kurulmaz. ONARIM 1 · S5'in robotlar · sistemler ·
       //   araçlar bağlantıları sahnenin üst satırına taşınır (07:17 "robotlar sistemler toolar calisiyor"), çalışan adlar sahnenin altında.
       var bol = sahne.closest(".beyin-bolum"), bu = bol.querySelector(".beyin-ust");
+      // arka plan robotları (B · beyin_katman: "direkt sitenin arka planina ucarak otursunlar") sayfada bir .bb[data-bb] bandı ister; ana sayfada
+      //   bant görünmez (yerinde sahne), yalnız veri ve robot kaynağı olarak DOM'da kalır (hidden: kırık hâli görünmez, okuyucuya kapalı)
+      if (!d.querySelector(".bb-ana")) {
+        var gb = d.createElement("section"); gb.className = "bb bb-ana"; gb.setAttribute("data-bb", "robots"); gb.hidden = true; gb.setAttribute("aria-hidden", "true");
+        gb.innerHTML = '<canvas class="bb-tuval"></canvas><div class="bb-alt"><span class="bb-durum"><i></i><span></span></span><button type="button" disabled tabindex="-1"></button></div>';
+        bol.parentNode.insertBefore(gb, bol.nextSibling);
+      }
       if (bu && !bu.querySelector(".bb-uclu")) {
         var s = bol;
         bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots#sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots#araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');

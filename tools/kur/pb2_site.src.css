@@ -100,6 +100,7 @@ A .beyin-ust{font:500 13.5px/1.4 var(--mono);margin-bottom:8px;justify-content:s
 A .beyin-ust .bb-uclu{order:2}
 A .beyin-ust > a{order:3}
 @media (max-width:420px){A .beyin-ust a{font-size:12px;white-space:nowrap}A .beyin-ust .beyin-durum{flex-basis:100%}}
+A .bb.bb-ana[hidden]{display:none!important}
 /* ONARIM 1 · S5: robotlar · sistemler · araçlar bağlantıları */
 .bb-uclu{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
 .bb-uclu a{display:inline-flex;align-items:center;min-height:44px;color:var(--murekkep);text-underline-offset:3px}
