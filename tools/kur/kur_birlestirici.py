@@ -10,7 +10,8 @@ PARCA = K / 'tools/kur/parca'
 # birleştirmede gelen yeni Recla sayfaları (parca/asistan.json kapsam: /mentor, /satin-al, /sss, /ajan, /zincir önizleme);
 # /zincir/<site> sayfaları başka markanın önizlemesi (kendi rengi), Recla asistanı konmaz.
 YENI_RECLA = ('mentor/index.html', 'satin-al/index.html', 'satin-al/sirada/index.html', 'developers/index.html',
-              'zincir/index.html', 'teshis/takip/index.html', 'teshis/tesekkur/index.html', 'app/runkeyboard/index.html')
+              'zincir/index.html', 'teshis/takip/index.html', 'teshis/tesekkur/index.html')
+# /app/runkeyboard: parca/asistan.json kapsamında yok ve sayfanın kendi kapısı (test/runkeyboard) yerel olmayan bağlantıyı reddeder → konmaz
 
 
 def asistan(sina=False):
@@ -37,7 +38,9 @@ def asistan(sina=False):
     return 0 if not (sina and yazilan) else 1
 
 
-RC_SAYFA = ('app/runkeyboard/index.html', 'zincir/index.html', 'developers/index.html')   # B6: ortak katmanı olmayan Recla sayfaları (/zincir/<site> başka marka: konmaz)
+RC_SAYFA = ('zincir/index.html', 'developers/index.html')
+# /app/runkeyboard: kendi gizlilik kapısı (test/runkeyboard) localStorage · palet anahtarı · HTML yorumu taşıyan rc-proto bloğunu reddeder;
+#   robot katmanı (S5) için yalnız robot parçası gerekir → açık (birleştirici SONUC B6)   # B6: ortak katmanı olmayan Recla sayfaları (/zincir/<site> başka marka: konmaz)
 
 
 def rcproto(sina=False):
