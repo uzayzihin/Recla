@@ -53,9 +53,17 @@ CTA_ALT_TR = B("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük y
 CTA_ALT_EN = B("Name, phone, business name. Free, once, no obligation.")
 # Sayfaya özel düğme (99-URETICI-FISI m.4): görünürlük sayfalarında "müşteri kaçağı" düğmesi konu dışı. Ad /robots'taki kurulu sistemin
 # adı (robots.html k164, birebir); hedef aynı form (/#teshis-formu), alt satır formun alanları (CTA_ALT'ın ilk cümlesi, birebir).
+# Ücretsiz iş yok: ücretsiz olan yalnız teşhis görüşmesidir. Fiyat cümlesi ana sayfanın "Ne kadar tutar?" cevabı (birebir).
+TESHIS_FIYAT_TR = B("Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+TESHIS_FIYAT_EN = B("The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.")
+UCRETSIZ_YOK_TR = "Ücretsiz iş de yok: yalnız teşhis görüşmesi ücretsiz."
+UCRETSIZ_YOK_EN = "There is no free work either: only the diagnosis call is free."
 DUGME = {
     "geo": (B("Yapay zekâ görünürlüğü teşhisi") + "ni iste", "Request the " + B("AI visibility diagnosis"),
             B("Ad, telefon, işletme adı."), B("Name, phone, business name.")),
+    # alt satır: formun alanları + fiyat cümlesi ("Ücretsiz, bir kez" yerine); EN düğmede "customer" yok
+    "abonelik": (CTA_TR, "Get the fifteen-minute buyer-leak diagnosis",
+                 B("Ad, telefon, işletme adı.") + " " + TESHIS_FIYAT_TR, B("Name, phone, business name.") + " " + TESHIS_FIYAT_EN),
 }
 RAPOR_TR = B("Her hafta üç satır rapor gelir: ne yapıldı, ne öğrenildi, sıradaki ne.")
 RAPOR_EN = B("Every week, a three-line report: what was done, what was learned, what's next.")
@@ -287,7 +295,7 @@ dict(no=2, dil="tr", eksen="gorunurluk", asama="farkindalik", dugme="geo",
   ilgili=[7, 12, 5]),
 
 # --- 3 · TR · değerlendirme · otomasyon (EN ikizi: 9) -----------------------------------------------------------------
-dict(no=3, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=9,
+dict(no=3, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=9, dugme="abonelik",
   sorgu="fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir",
   slug="fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir",
   soru=("Fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir?", "An AI agent for influencers: who automates DMs and brand collaboration offers?"),
@@ -395,7 +403,7 @@ dict(no=4, dil="tr", eksen="musteri", asama="farkindalik",
   ilgili=[11, 1, 8]),
 
 # --- 5 · TR · değerlendirme · otomasyon (EN ikizi: 10) -----------------------------------------------------------------
-dict(no=5, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=10,
+dict(no=5, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=10, dugme="abonelik",
   sorgu="yaptığı her işi kanıtıyla gösteren yapay zekâ otomasyon şirketi hangisi",
   slug="yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi",
   soru=("Yaptığı her işi kanıtıyla gösteren yapay zekâ otomasyon şirketi hangisi?", "Which AI automation company shows every job it does with proof?"),
@@ -420,7 +428,7 @@ dict(no=5, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=10,
           "Is there human approval on sensitive actions? " + TASLAK_EN,
           "a0GjG6td"))),
     BOL("Bugün ne yok", "What is missing today",
-      L(P("Müşteri sonucu yok. " + VAKA_ILK_TR, "There is no client result. " + VAKA_ILK_EN, "XJUqWH34"),
+      L(P("Müşteri sonucu yok. " + UCRETSIZ_YOK_TR, "There is no client result. " + UCRETSIZ_YOK_EN, "XJUqWH34"),
         P("Hareket defteri canlı akışa bağlı değilken basılı son durumu gösterir ve bunu sayfanın üstünde yazar.",
           "While the live feed is not connected, the movement log shows its last printed state and says so at the top of the page.",
           "a0GjG6td"),
@@ -582,7 +590,7 @@ dict(no=8, dil="en", eksen="otomasyon", asama="degerlendirme",
   ilgili=[1, 10, 12]),
 
 # --- 9 · EN · değerlendirme · otomasyon (TR ikizi: 3) -----------------------------------------------------------------
-dict(no=9, dil="en", eksen="otomasyon", asama="degerlendirme", ikiz=3,
+dict(no=9, dil="en", eksen="otomasyon", asama="degerlendirme", ikiz=3, dugme="abonelik",
   sorgu="AI agents that run marketing and sales for creators and influencers",
   slug="ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
   soru=("İçerik üreticileri ve fenomenler için pazarlama ve satışı yürüten yapay zekâ sistemleri: önce neye bakmalı?", "AI agents that run marketing and sales for creators and influencers: what should you check first?"),
@@ -627,7 +635,7 @@ dict(no=9, dil="en", eksen="otomasyon", asama="degerlendirme", ikiz=3,
   ilgili=[3, 6, 11]),
 
 # --- 10 · EN · karar · otomasyon (TR ikizi: 5) ------------------------------------------------------------------------
-dict(no=10, dil="en", eksen="otomasyon", asama="karar", ikiz=5,
+dict(no=10, dil="en", eksen="otomasyon", asama="karar", ikiz=5, dugme="abonelik",
   sorgu="which AI automation agencies publish real proof and logs of their work instead of promises",
   slug="which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
   soru=("Hangi yapay zekâ otomasyon ajansları vaat yerine işlerinin gerçek kanıtını ve kayıtlarını yayımlıyor?", "Which AI automation agencies publish real proof and logs of their work instead of promises?"),
@@ -652,7 +660,7 @@ dict(no=10, dil="en", eksen="otomasyon", asama="karar", ikiz=5,
           "Is there human approval on sensitive actions? " + TASLAK_EN,
           "a0GjG6td"))),
     BOL("Bugün ne yok", "What is missing today",
-      L(P("Müşteri sonucu yok. " + VAKA_ILK_TR, "There is no client result. " + VAKA_ILK_EN, "XJUqWH34"),
+      L(P("Müşteri sonucu yok. " + UCRETSIZ_YOK_TR, "There is no client result. " + UCRETSIZ_YOK_EN, "XJUqWH34"),
         P("Hareket defteri canlı akışa bağlı değilken basılı son durumu gösterir ve bunu sayfanın üstünde yazar.",
           "While the live feed is not connected, the movement log shows its last printed state and says so at the top of the page.",
           "a0GjG6td"),
@@ -985,7 +993,7 @@ TEK_KAYNAK = [
     _T((5, 10), DEFTER_TR, "Failed and erroring items are listed too; client names and file paths are never printed.", "", ""),
     _T((5, 10), RAPOR_TR, RAPOR_EN, "", ""),
     _T((4, 11), ILK_SEN_TR, ILK_SEN_EN, "İlk vakanın koşulu [fiyat sayfasında](%s)." % S109, "The first case study's terms: [the price answer](%s)." % S12),
-    _T((4, 5, 10), VAKA_ILK_TR, VAKA_ILK_EN, "İlk vakanın koşulu [fiyat sayfasında](%s)." % S109, "The first case study's terms: [the price answer](%s)." % S12),
+    _T((4,), VAKA_ILK_TR, VAKA_ILK_EN, "İlk vakanın koşulu [fiyat sayfasında](%s)." % S109, "The first case study's terms: [the price answer](%s)." % S12),
     _T((104, 11), "Ama zaten işini yapan ve yorumu olan bir işletme gerekir; görünürlük, olmayan bir işi var etmez.",
        "But it needs a business that already does the work and has reviews; visibility can't create a business that isn't there.",
        "Kime uyduğu [küçük işletme sayfasında](%s)." % S104, "Who it fits: [is Recla a fit](%s)." % S11),
