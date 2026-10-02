@@ -128,6 +128,18 @@ for (const [yol, w] of [['/', 375], ['/', 1280], ['/app', 375], ['/app', 1280]])
   const ok10 = !r.appBant && !r.tekrar && !r.kirik && r.metin.every(t => /\((\d{3}|ağ hatası|network error)\)$/.test(t)) && r.satir.every(n => n <= 1) && !h.length;
   if (!ok10) kotu++; sonuc.push({ veriYok: yol, w, ...r, hata: h, ok: ok10 });
   console.log(ok10 ? '✓' : '✗', 'veri yok ·', yol, w, `/app bandı ${r.appBant ? 'GÖRÜNÜR' : 'yok'} · tekrar ${r.tekrar ? 'görünür' : 'yok'} · kırık metin ${r.kirik ? 'VAR' : '0'} ·`, JSON.stringify(r.metin), 'satır', r.satir.join('/'), h[0] || ''); await p.close(); }
+// (11) F3 DÜZELTME (fark listesi sonu · şef fc9292 2 Eki 05:3x): B'nin dört dosyasındaki her renk (saydamlık yok sayılır, taban RGB) iki kaynaktan birinde olmalı.
+//      Recla Beyni = `git show eeab1bc3:beyin/index.html` içindeki bütün renkler (25) · Claude iPhone = PPB `prototip/palet-site.css:2-5` (30) + F3 satırındaki ölçü
+//      (ikincil #6E6D68). #FF0033 · #E0002E her durumda yasak. Liste 2 Eki 05:4x'te bu kaynaklardan üretildi (kaynak değişirse yeniden üret).
+const RENK_RB = '000000 121110 1B1A17 1E1D1A 1F7A3A 1FA84A 232220 2E2C28 34C759 5B564F 6FC48A 8A5A00 A03F24 A9A69C B3261E C85A3A E07A57 E5484D E8B45A EFEDE7 F0A188 F28B82 F6F4EF FCFBF8 FFFFFF'.split(' '), RENK_PPB = '0B0B0B 111111 151515 1F7A3A 1F9D45 1FA84A 20201F 242423 262626 284E90 323232 34C759 363635 434343 6C6B66 6FC48A 7AA5E6 8A5A00 9C9A93 B3261E E6E6E6 E8B45A EDEDEC F0EFEC F28B82 F3F3F0 F9F9F7 F9F9F8 FAFAF9 FFFFFF'.split(' '), RENK_CI = ['6E6D68'], RENK_YASAK = ['FF0033', 'E0002E', 'E5484D'];  // E5484D kaynakta var ama F3 'iyi/kötü = --iyi/--kotu' → kötü sonuç rengi olarak yasak
+{ const izin = new Set([...RENK_RB, ...RENK_PPB, ...RENK_CI]), kotuR = [];
+  const taban = x => { if (x[0] === '#') { let h = x.slice(1); if (h.length === 3) h = [...h].map(c => c + c).join(''); return h.toUpperCase(); }
+    const m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(x); return m ? m.slice(1).map(v => (+v).toString(16).padStart(2, '0')).join('').toUpperCase() : null; };
+  for (const f of ['tools/kur/beyin_katman.src.js', 'tools/kur/beyin_katman.src.css', 'prototip/beyin-katman.js', 'beyin/beyin.js']) {
+    const metin = readFileSync(join(K, f), 'utf8'); for (const m of metin.matchAll(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/g)) {
+      const t = taban(m[0]); if (t && (!izin.has(t) || RENK_YASAK.includes(t))) kotuR.push(`${f}:${metin.slice(0, m.index).split('\n').length} ${m[0]}`); } }
+  const ok11 = !kotuR.length; if (!ok11) kotu++; sonuc.push({ renk: 'F3', kaynaksiz: kotuR, ok: ok11 });
+  console.log(ok11 ? '✓' : '✗', 'renk F3 · kaynaksız ya da yasak renk', kotuR.length, kotuR.slice(0, 6).join(' · ')); }
 for (const fx of ['yok', 'eski', 'taze']) { const { p } = await ac('/', 1280, 'light', fx); const r = await p.evaluate(OLC);
   const ok2 = fx === 'taze' ? (r.canli.length === 1 && r.canli[0] === 'akis') : r.canli.length === 0; if (!ok2) kotu++; sonuc.push({ fikstur: fx, canli: r.canli, ok: ok2 });
   console.log(ok2 ? '✓' : '✗', 'kural 12 ·', fx, '→ canlı:', r.canli.join(',') || '0'); await p.close(); }

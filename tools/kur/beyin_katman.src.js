@@ -66,7 +66,7 @@
   function rastgele(t) { return function () { t |= 0; t = t + 0x6D2B79F5 | 0; var x = Math.imul(t ^ t >>> 15, 1 | t); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
   if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
   var MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
-  var YAZI = "rgba(246,244,239,.92)", SOLUK = "#B9B6AC", NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#E8B45A" /* şef fc9292 2 Eki: kırmızı 0 → kötü sonuç Recla Beyni amberi (eeab1bc3:beyin/index.html --bekle) */, AMBER = "#E8B45A", KAPI = "#E8B45A" /* onarım 1 (şef fc9292, F3 kırmızı/turuncu 0): onay kapısı Recla Beyni amberi, eeab1bc3:beyin/index.html --bekle; açık zeminde #8A5A00 (boya) */;
+  var YAZI = "rgba(246,244,239,.92)", SOLUK = "#A9A69C" /* F3: soluk = Recla Beyni --soluk, eeab1bc3 koyu #A9A69C · açık #5B564F (boya); eski soluk B9B6AC iki kaynakta da yoktu */, NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#F28B82" /* F3 DÜZELTME (şef fc9292 2 Eki 05:3x): kötü sonuç = Recla Beyni --kotu, eeab1bc3:beyin/index.html koyu #F28B82 · açık #B3261E (boya) */, KOTU_SOLUK = "rgba(242,139,130,.75)", AMBER = "#E8B45A", KAPI = "#E8B45A" /* onarım 1 (şef fc9292, F3 kırmızı/turuncu 0): onay kapısı Recla Beyni amberi, eeab1bc3:beyin/index.html --bekle; açık zeminde #8A5A00 (boya) */;
   // PB v2 (fiş 20260928-2234): robotlar sayfa zemininde · düz zeminde ızgara 0 · mürekkep zemine göre (açık zeminde koyu), yeşil/turuncu ışık aynı
   function duzZemin() { return kok.getAttribute("data-zemin") === "duz" && kok.getAttribute("data-sahne") !== "beyin"; }
   function acikZemin() { if (!duzZemin()) return false; var t = kok.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
@@ -75,9 +75,9 @@
   //   Ödülsüz "MONEY IN · 0" açıkta soluk mürekkep (SOLUK), koyuda eskisi gibi soluk yeşil.
   function yesilYazi() { return acikZemin() ? "#1F7A3A" : YESIL; }
   function odulRenk(v) { return v ? yesilYazi() : (acikZemin() ? SOLUK : "rgba(52,199,89,.85)"); }
-  // PPB (29 Eyl): "1 nokta = 1 kayıt" bilgi taşır → 3:1 · nokta alfası açık .34→.44 (2,26→3,03) · koyu .24→.36 (2,09→3,14) · soluk #6C6B66 [TÜRETİLDİ, yalnız AA]
+  // PPB (29 Eyl): "1 nokta = 1 kayıt" bilgi taşır → 3:1 · nokta alfası açık .34→.44 (2,26→3,03) · koyu .24→.36 (2,09→3,14) · soluk #6C6B66 [TÜRETİLDİ, yalnız AA] → F3 DÜZELTME 2 Eki: soluk Recla Beyni --soluk #5B564F / #A9A69C
   // ONARIM 2 · S16: onay kapısı PPB'de Recla Beyni altını (/beyin ile aynı aile): açıkta #8A5A00 (5,62) · koyuda #E8B45A; palet jetonundan okunur
-  function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? (pp ? "#6C6B66" : "#6E6D68") : "#B9B6AC"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24));
+  function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? "#5B564F" : "#A9A69C"; KIRMIZI = a ? "#B3261E" : "#F28B82"; KOTU_SOLUK = a ? "rgba(179,38,30,.75)" : "rgba(242,139,130,.75)"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24));
     var kp = pp ? (getComputedStyle(kok).getPropertyValue("--pp-kapi") || "").trim() : ""; KAPI = kp || (a ? "#8A5A00" : "#E8B45A"); }
 
   // ── ortak veri ──
@@ -215,7 +215,7 @@
       var liste = []; for (var q = 0; q < n * 30 && liste.length < n; q++) { var x = r() * 2 - 1, y = r() * 2 - 1; if (x * x + y * y <= 1) liste.push([cx + x * rx, cy + y * ry]); }
       c.fillStyle = sonuk ? ink(.10) : NOKTA; liste.forEach(function (v) { c.fillRect(v[0] - px / 2, v[1] - px / 2, px, px); });
       if (p.g > .02 && !sonuk) { c.globalAlpha = Math.min(1, p.g); c.fillStyle = p.kotu ? KIRMIZI : YESIL; liste.forEach(function (v) { c.fillRect(v[0] - px / 2 - .4, v[1] - px / 2 - .4, px + .8, px + .8); }); c.globalAlpha = 1; }
-      b.yazi(k[2] + " " + sayi(n), cx, K.y2 + 9, {h: "center", p: L.dar ? 9 : 10, r: sonuk ? "rgba(185,182,172,.55)" : SOLUK, k: secili === k[0] ? "700" : "500"});
+      b.yazi(k[2] + " " + sayi(n), cx, K.y2 + 9, {h: "center", p: L.dar ? 9 : 10, r: sonuk ? (acikZemin() ? "rgba(91,86,79,.55)" : "rgba(169,166,156,.55)") : SOLUK, k: secili === k[0] ? "700" : "500"});
     });
   };
 
@@ -271,7 +271,7 @@
       var y = s.robot === "insan" ? cy : cy + Math.sin(x / 70) * amp * .18 + (j < 0 ? 0 : (j - 3.5) / 4) * amp * .72;
       var yan = b.nehirIsik != null && Math.abs(x - b.nehirIsik) < 18;
       if (s.robot === "insan") { c.beginPath(); c.arc(x, y, 5, 0, 7); c.strokeStyle = yan ? YESIL : KAPI; c.lineWidth = 2; c.stroke(); c.lineWidth = 1; }
-      else { c.fillStyle = yan ? (KOTU[s.sonuc] ? KIRMIZI : YESIL) : (KOTU[s.sonuc] ? "rgba(232,180,90,.75)" : s.sonuc === "bekliyor" ? "rgba(232,180,90,.8)" : ink(.55)); c.fillRect(x - 3, y - 3, 6, 6); }
+      else { c.fillStyle = yan ? (KOTU[s.sonuc] ? KIRMIZI : YESIL) : (KOTU[s.sonuc] ? KOTU_SOLUK : s.sonuc === "bekliyor" ? "rgba(232,180,90,.8)" : ink(.55)); c.fillRect(x - 3, y - 3, 6, 6); }
     });
     if (b.nehirIsik != null) { c.strokeStyle = "rgba(52,199,89,.5)"; c.beginPath(); c.moveTo(b.nehirIsik, y1); c.lineTo(b.nehirIsik, y2); c.stroke(); }
     this.yazi(saat(new Date(z0).toISOString()), xa, y2 + 12, {p: 9.5, r: SOLUK, k: "500"});
