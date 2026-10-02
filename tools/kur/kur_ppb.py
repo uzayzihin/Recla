@@ -186,7 +186,7 @@ def kur(sina=False, surum=None):
     yaz[K / 'prototip/serit.js'] = gom('tools/kur/serit.src.js', 'prototip/serit.js', surum)
     yaz[K / 'prototip/beyin-katman.js'] = gom('tools/kur/beyin_katman.src.js', 'prototip/beyin-katman.js')
     tablo = kp.aa()
-    yaz[K / 'palet/paletler.json'] = json.dumps({'sira': kp.SIRA, 'varsayilan': 'ppb', 'paletler': kp.P, 'aa': tablo}, ensure_ascii=False, indent=1) + '\n'
+    yaz[K / 'palet/paletler.json'] = json.dumps({'sira': kp.SIRA, 'varsayilan': 'ppb', 'paletler': kp.P, 'aa': tablo, 'kaynak': {'ppb': kp.PPB_KAYNAK}}, ensure_ascii=False, indent=1) + '\n'
     app = yaz.get(K / 'app/index.html') or (K / 'app/index.html').read_text()
     say, hata = basamak_kapisi(site, kp.css(True), app_taban_css(app))
     dusen = [x for x in tablo if not x['gecti']]
