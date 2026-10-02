@@ -57,8 +57,15 @@ OZEL = (("kısa bir müşteri yorumudur", "kısa bir iş ortağı yorumudur"),  
         ("Hedef müşteri (lead)", "Hedef aday (lead)"))
 # Alıntı: ölçülmüş sorgu kaydı birebir kalır (span.m-ham: "Sorulan 8 soru, birebir") · <q> · <blockquote>.
 ALINTI = re.compile(r'<span class="m-ham">[^<]*</span>|<q[\s>].*?</q>|<blockquote[\s>].*?</blockquote>', re.S)
+# Birleştirme (şef [2480c3] 2 Eki, test cevap-sayfalari: ölçülmüş sorgu tablo/başlık/bağlantıda değişmişti): tipografik tırnaklı alıntı
+#   (“…” · «…» · ‘…’) birebir kalır; KELIME_KORUMA=0 bu ve aşağıdaki ölçüm kaydı korumasını kapatır (yalnız kırmızı örnek için).
+import os as _os
+KORUMA = _os.environ.get("KELIME_KORUMA", "1") != "0"
+if KORUMA:
+    ALINTI = re.compile(ALINTI.pattern + r'|“[^”<]{1,300}”|«[^»<]{1,300}»|‘[^’<]{1,300}’', re.S)
 # Ölçülmüş sorgunun birebir metni başka hücrede de geçer (ör. /recla/musteri-ozet tablo satırı): bas() m-ham'lardan toplar, her yerde korunur.
 SORGU = set()
+SORGU_OLCUM = set()   # ölçüm kaydı sorguları: yalnız öğenin bütün metni (>…<) · JSON dizgesi ("…") · tırnak içinde korunur
 SOZ = re.compile(r"(?<![0-9A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû])([Mm]üşteri)([a-zçğıöşüâîû]*)")
 ADAY = re.compile(r"(?<![0-9A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû])([Mm])üşteri aday([a-zçğıöşü]*)")
 ETIKET = re.compile(r"<[^>]*>|&[a-z]+;|&#\d+;|\\[nrt\"/]")
@@ -109,6 +116,12 @@ def donustur(metin, ad="sayfa"):
         if q in metin:
             alinti.append(q)
             metin = metin.replace(q, "\x00A%d\x00" % (len(alinti) - 1))
+    for q in sorted(SORGU_OLCUM, key=len, reverse=True):
+        for sar in ((">", "<"), ('"', '"'), ("'", "'")):
+            k = sar[0] + q + sar[1]
+            if k in metin:
+                alinti.append(q)
+                metin = metin.replace(k, sar[0] + "\x00A%d\x00" % (len(alinti) - 1) + sar[1])
     for i, d in enumerate(DIS_AD):
         metin = metin.replace(d, "\x00D%d\x00" % i)
     for e, y in OZEL:
@@ -150,6 +163,9 @@ def kalan(metin):
     metin = ALINTI.sub("", metin)
     for q in SORGU:
         metin = metin.replace(q, "")
+    for q in SORGU_OLCUM:
+        for sar in ((">", "<"), ('"', '"'), ("'", "'")):
+            metin = metin.replace(sar[0] + q + sar[1], sar[0] + sar[1])
     for d in DIS_AD:
         metin = metin.replace(d, "")
     return len(re.findall(r"(?i)m[üu]şter[iı]", metin))
@@ -162,7 +178,35 @@ def sayfalar(secili=None):
             if not p.relative_to(K).as_posix().startswith(YAYIN_DISI) and p.relative_to(K).as_posix() not in HARIC]
 
 
+def sorgu_olcum():
+    """Ölçüm kayıtlarındaki sorgular (Robotlar/kurulum/kayit/*/sorgular.txt · */olcum.json soru/sorgu metinleri): sayfanın
+    neresinde geçerse geçsin (tablo · başlık · bağlantı) birebir kalır. Kayıt kökü RECLA_OLCUM_KOK ya da ~/Documents/$."""
+    import json
+    kok = pathlib.Path(_os.environ.get("RECLA_OLCUM_KOK") or pathlib.Path.home() / "Documents" / "$") / "Robotlar/kurulum/kayit"
+    if not kok.is_dir():
+        return 0
+    n = 0
+    def ekle(x):
+        nonlocal n
+        x = x.strip()
+        if 3 < len(x) < 200 and re.search(r"(?i)m[üu]şter", x) and x not in SORGU_OLCUM:
+            SORGU_OLCUM.add(x); n += 1
+    for f in sorted(kok.glob("*/sorgular.txt")):
+        for l in f.read_text(encoding="utf-8").splitlines():
+            ekle(l)
+    def gez(v):
+        if isinstance(v, str): ekle(v)
+        elif isinstance(v, dict): [gez(x) for k, x in v.items() if k not in ("cevap", "yanit", "metin", "ham", "govde")]
+        elif isinstance(v, list): [gez(x) for x in v]
+    for f in sorted(kok.glob("*/olcum.json")):
+        try: gez(json.loads(f.read_text(encoding="utf-8")))
+        except ValueError: pass
+    return n
+
+
 def sorgu_topla():
+    if KORUMA:
+        sorgu_olcum()
     for p in sayfalar():
         for m in re.finditer(r'<span class="m-ham">([^<]*)</span>', p.read_text(encoding="utf-8")):
             if re.search(r"(?i)m[üu]şter", m.group(1)):
@@ -215,6 +259,12 @@ def sina():
     ]
     SORGU.add("ile müşteri bulan şirket")
     yesil.append(("<td>ile müşteri bulan şirket</td>", "<td>ile müşteri bulan şirket</td>"))
+    if KORUMA:   # birleştirme (şef [2480c3]): ölçüm kaydı sorgusu tablo/bağlantı/JSON'da birebir, düz metinde dönüşür; tırnaklı alıntı birebir
+        SORGU_OLCUM.add("reklamdan sonra müşteri kaybı")
+        yesil += [('<a href="/cevap/x">reklamdan sonra müşteri kaybı</a>', '<a href="/cevap/x">reklamdan sonra müşteri kaybı</a>'),
+                  ('"q": "reklamdan sonra müşteri kaybı"', '"q": "reklamdan sonra müşteri kaybı"'),
+                  ("<p>reklamdan sonra müşteri kaybı olur</p>", "<p>reklamdan sonra alıcı kaybı olur</p>"),
+                  ("<p>kullanıcı: “müşterilerime yazdım” dedi</p>", "<p>kullanıcı: “müşterilerime yazdım” dedi</p>")]
     g = sum(donustur(a)[0] == b for a, b in yesil)
     for a, b in yesil:
         if donustur(a)[0] != b:
