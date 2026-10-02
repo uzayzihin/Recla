@@ -778,8 +778,8 @@ def geo_html(ana, robots, vaka):
                                        "çıkarılmış vakası yayında.")
     kaynak = _cumle(robots, "/robots", "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında "
                                        "işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.")
-    # E anasayfa onarım 1: /'un SSS cevabı aylık abonelik 5.000 $ (ilk vaka ücretsiz cümlesi çıktı; ücretsiz yalnız teşhis).
-    ucret = _cumle(ana, "/", "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam "
+    # /'un SSS fiyat cevabı (ücretsiz yalnız teşhis; abonelik kârdan pay, en az 5.000 $/ay).
+    ucret = _cumle(ana, "/", "Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam "
                              "yazıldıktan sonra görüşmede verilir.")
     secim = _cumle(ana, "/", "Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde "
                              "birlikte seçilir.")

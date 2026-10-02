@@ -1,10 +1,10 @@
 {
   "kod": "sss-ajan",
   "not": "SSS (10 soru) + görünür son güncelleme + ajan giriş sayfası (/developers) için TEK veri kaynağı. Üretici: tools/kur/kur_sss_ajan.py · kapı: tools/kur/sss_ajan_kapi.py. 'tut' = ana sayfadaki kabul edilmiş metin aynen (index.html TR/EN sözlüğünden okunur, S9: önceki içerik daraltılmaz); 'yeni' = bu işte yazılan metin. Tarih yalnız içerik gerçekten değişince değişir (K1480 scUvUjUp ASR:49); kapı bunu içerik özetiyle sınar.",
-  "tarih": "2026-10-02",
-  "tarih_tr": "2 Ekim 2026",
-  "tarih_en": "2 October 2026",
-  "icerik_ozeti": "563c8015bdfa99ce",
+  "tarih": "2026-10-03",
+  "tarih_tr": "3 Ekim 2026",
+  "tarih_en": "3 October 2026",
+  "icerik_ozeti": "65009b5cdcce96fb",
   "baslik": {
     "tut": "k129"
   },
@@ -16,8 +16,8 @@
       },
       "cevap": {
         "anahtar": "sssa1",
-        "tr": "Teşhis görüşmesi ücretsiz. Aylık abonelik 5.000 $, aydan aya ödenir. Bu tutarın sizin işinizdeki karşılığını teşhiste kendi rakamlarınızla hesaplarız.",
-        "en": "The diagnosis call is free. The monthly subscription is $5,000, paid month to month. In the diagnosis we work out what this amount means for your business, with your own numbers."
+        "tr": "Teşhis görüşmesi ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Bu tutarın sizin işinizdeki karşılığını teşhiste kendi rakamlarınızla hesaplarız.",
+        "en": "The diagnosis call is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. In the diagnosis we work out what this amount means for your business, with your own numbers."
       },
       "iz": [
         "biCkn4qo",

@@ -15,11 +15,11 @@
    "How much do a GEO service and an automation setup cost?"
   ],
   "baslik": "GEO hizmeti ve otomasyon kurulumu fiyatı ne kadar? · Recla",
-  "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar. Teşhis ücretsiz, abonelik ayda 5.000 $; GEO'yu müşteriye kuran robot henüz hazır değil.",
+  "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı kapsamdan çıkar. Teşhis ücretsiz, abonelik en az 5.000 $/ay; GEO'yu müşteriye kuran robot henüz hazır değil.",
   "kisa": {
    "tur": "p",
-   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi fiyatı ise sitesinde yazılı. [recla.app ana sayfasında](/) yazan model şu: Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Ücretsiz iş de yok: yalnız teşhis görüşmesi ücretsiz. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu müşteri sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
-   "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own price is written on its site. The model written on [the recla.app home page](/) is: The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written. There is no free work either: only the diagnosis call is free. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
+   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi fiyatı ise sitesinde yazılı. [recla.app ana sayfasında](/) yazan model şu: Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Ücretsiz iş de yok: yalnız teşhis görüşmesi ücretsiz. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu müşteri sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
+   "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own price is written on its site. The model written on [the recla.app home page](/) is: The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written. There is no free work either: only the diagnosis call is free. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
    "iz": [
     "y4NFj4Nv",
     "XJUqWH34"
@@ -62,8 +62,8 @@
          "Aylık abonelik",
          "Monthly subscription"
         ],
-        "tr": "Aylık abonelik ayda 5.000 $; ay-be-ay, yıllık kilit yok. Kazancın bu işi taşımıyorsa bu açıkça söylenir ve iş yapılmaz. İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
-        "en": "The monthly subscription is $5,000 a month; month to month, no annual lock-in. If your gain can't carry this work, that is said plainly and the work isn't done. Cancellation: written notice by email is enough; the subscription stays active until the end of the period.",
+        "tr": "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Ay-be-ay, yıllık kilit yok. Kazancın bu işi taşımıyorsa bu açıkça söylenir ve iş yapılmaz. İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
+        "en": "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. Month to month, no annual lock-in. If your gain can't carry this work, that is said plainly and the work isn't done. Cancellation: written notice by email is enough; the subscription stays active until the end of the period.",
         "iz": [
          "y4NFj4Nv"
         ]
@@ -107,8 +107,8 @@
        },
        {
         "tur": "p",
-        "tr": "Ücret saatle hesaplanmaz: Başlangıç'ın fiyatı kapsamdan çıkar, abonelik ayda 5.000 $.",
-        "en": "The fee isn't calculated by the hour: the Starter's price comes from the scope, and the subscription is $5,000 a month.",
+        "tr": "Ücret saatle hesaplanmaz: Başlangıç'ın fiyatı kapsamdan çıkar, abonelik ücreti tahmini yeni aylık kârın %10-20'si, en az 5.000 $/ay.",
+        "en": "The fee isn't calculated by the hour: the Starter's price comes from the scope, and the subscription fee is 10-20% of the estimated new monthly profit, at least $5,000 per month.",
         "iz": [
          "Bodmxk4H"
         ]
@@ -207,8 +207,8 @@
      "Yapay zekâ ajansı fiyat listesi var mı?",
      "Is there a price list for an AI agency?"
     ],
-    "tr": "Recla'da sabit fiyat listesi yok. Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
-    "en": "Recla has no fixed price list. The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written. The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
+    "tr": "Recla'da sabit fiyat listesi yok. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
+    "en": "Recla has no fixed price list. The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written. The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -262,8 +262,8 @@
      "Yapay zekâ pazarlama paketlerinin fiyatı ne?",
      "What do AI marketing packages cost?"
     ],
-    "tr": "Recla'nın üç kademesi var: ücretsiz teşhis, otuz günlük proje (fiyatı kapsamdan çıkar) ve ayda 5.000 $ aylık abonelik.",
-    "en": "Recla has three tiers: a free diagnosis, the thirty-day project (priced from the scope) and the $5,000-a-month subscription.",
+    "tr": "Recla'nın üç kademesi var: ücretsiz teşhis, otuz günlük proje (fiyatı kapsamdan çıkar) ve aylık abonelik (tahmini yeni aylık kârın %10-20'si, en az 5.000 $/ay).",
+    "en": "Recla has three tiers: a free diagnosis, the thirty-day project (priced from the scope) and the monthly subscription (10-20% of the estimated new monthly profit, at least $5,000 per month).",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -298,7 +298,7 @@
   ]
  },
  "birebir": [
-  "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
   "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
   "Reklam bütçesi Recla'nın ücretine dahil değildir; onu doğrudan sen ödersin.",
   "Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çevrim fatura günündeki kurdan olur.",

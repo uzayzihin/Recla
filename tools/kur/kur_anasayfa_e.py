@@ -44,10 +44,17 @@ VAKA_P = re.compile(r'<p><span data-i18n="(k\d+)">İlk vaka Başlangıç\'tan ay
 # SSS "Ne kadar tutar?" (şef EK 2 Eki, anayasa kural 6-7: varsayılan kullanıcının sözü). Kullanıcı 30 Eyl (birebir): "5.000 dolar aylık
 # recla calıştırmanın bedeli bu hem de her müşteri için" (hafıza fiyat-5000-referans). Kurucunun zamanı anlatılmaz; Başlangıç'ın tutarı
 # kullanıcı sözünde yok → uydurulmaz, görüşmede verilir. İkinci yol (fiyat sitede yazmaz) /karsilastirma #fiyat'ta.
+# Fiyat dili (Strategic Marketing: ücret tahmini yeni aylık kârın %10-20'si Bodmxk4H · taban 5.000 $/ay, gider x3 FKndB1AL ·
+# ölçülen yeni kârdan %10 performans payı vnigEOnG; saatlik ücret yok). Demetlerde [0] ilk eski, [1] "ayda 5.000 $" eski, [2] bugünkü dil;
+# eski hâller kırmızı örnek olarak kalır.
+FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı."
+FIYAT_EN = "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit."
 SSS_TR = ("Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-          "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+          "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+          "Teşhis ücretsiz. " + FIYAT_TR + " Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
 SSS_EN = ("The diagnosis is free. The first case is free, once for one firm. The price of the Starter and of the subscription is given in the call, after the scope is written.",
-          "The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.")
+          "The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.",
+          "The diagnosis is free. " + FIYAT_EN + " The Starter's price is given in the call, after the scope is written.")
 ALT_JS = ('h=document.querySelector("#hero .pill")', 'h=document.querySelector(".ilk-ekran .pill")')
 
 
@@ -55,30 +62,49 @@ ALT_JS = ('h=document.querySelector("#hero .pill")', 'h=document.querySelector("
 # zaman anlatılmaz). Teklif bölümü cümlesi (k117) ve JSON-LD Service Offer açıklamaları SSS (k131) ile aynı dile. "sonuç primi" ve
 # "ölçülen ek kârdan" çıkar; ikinci yol (fiyat sitede yazmaz) /karsilastirma #fiyat'ta (birleştirici B17). Sayfada seçim sorusu yok.
 K117 = ("Fiyat kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
-        "Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+        "Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+        FIYAT_TR + " Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
 K117_EN = ("The price is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.",
-           "The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.")
-K169 = ("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.", "Ad, telefon, işletme adı. " + SSS_TR[1])
-K169_EN = ("Name, phone, business name. Free, once, no obligation.", "Name, phone, business name. " + SSS_EN[1])
+           "The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.",
+           FIYAT_EN + " The Starter's price is given in the call, after the scope is written.")
+K169 = ("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.", "Ad, telefon, işletme adı. " + SSS_TR[1], "Ad, telefon, işletme adı. " + SSS_TR[2])
+K169_EN = ("Name, phone, business name. Free, once, no obligation.", "Name, phone, business name. " + SSS_EN[1], "Name, phone, business name. " + SSS_EN[2])
 # yeni k117 cümlesi SSS (k131) cümlesinin içinde de geçer: eşleme anahtarla (görünür span + TR/EN sözlük satırı)
 FIYAT = [
-    ("k117 görünür", 'data-i18n="k117">' + K117[0] + '<', 'data-i18n="k117">' + K117[1] + '<', 1),
-    ("k117 TR sözlük", '"k117": "' + K117[0] + '"', '"k117": "' + K117[1] + '"', 1),
-    ("k117 EN sözlük", '"k117": "' + K117_EN[0] + '"', '"k117": "' + K117_EN[1] + '"', 1),
+    ("k117 görünür", 'data-i18n="k117">' + K117[0] + '<', 'data-i18n="k117">' + K117[2] + '<', 1),
+    ("k117 TR sözlük", '"k117": "' + K117[0] + '"', '"k117": "' + K117[2] + '"', 1),
+    ("k117 EN sözlük", '"k117": "' + K117_EN[0] + '"', '"k117": "' + K117_EN[2] + '"', 1),
     ("JSON-LD Başlangıç", '"name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."',
      '"name":"Başlangıç","description":"Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Reklam bütçesi hariç."', 1),
     ("JSON-LD Profesyonel", '"name":"Profesyonel","description":"Aylık abonelik, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."',
      '"name":"Profesyonel","price":"5000","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"5000",'
-     '"priceCurrency":"USD","unitCode":"MON"},"description":"Aylık abonelik ayda 5.000 $. Ay-be-ay; reklam bütçesi hariç."', 1),
+     '"minPrice":"5000","priceCurrency":"USD","unitCode":"MON"},"description":"' + FIYAT_TR + ' Ay-be-ay; reklam bütçesi hariç."', 1),
     # teşhis formunun alt satırı (k169): ücretsiz olan yalnız teşhis; fiyat cümlesi SSS ile birebir
-    ("k169 görünür", 'data-i18n="k169">' + K169[0] + '<', 'data-i18n="k169">' + K169[1] + '<', 1),
-    ("k169 TR sözlük", '"k169": "' + K169[0] + '"', '"k169": "' + K169[1] + '"', 1),
-    ("k169 EN sözlük", '"k169": "' + K169_EN[0] + '"', '"k169": "' + K169_EN[1] + '"', 1),
+    ("k169 görünür", 'data-i18n="k169">' + K169[0] + '<', 'data-i18n="k169">' + K169[2] + '<', 1),
+    ("k169 TR sözlük", '"k169": "' + K169[0] + '"', '"k169": "' + K169[2] + '"', 1),
+    ("k169 EN sözlük", '"k169": "' + K169_EN[0] + '"', '"k169": "' + K169_EN[2] + '"', 1),
 ]
+# "ayda 5.000 $" dilinden bugünkü dile (eski hâl kırmızı örnek; FIYAT'ın eski kalıpları ayrı kalır)
+_PRO_5000 = ('"name":"Profesyonel","price":"5000","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"5000",'
+             '"priceCurrency":"USD","unitCode":"MON"},"description":"Aylık abonelik ayda 5.000 $. Ay-be-ay; reklam bütçesi hariç."')
+FIYAT_5000 = [
+    ("k117 görünür", 'data-i18n="k117">' + K117[1] + '<', 'data-i18n="k117">' + K117[2] + '<', 1),
+    ("k117 TR sözlük", '"k117": "' + K117[1] + '"', '"k117": "' + K117[2] + '"', 1),
+    ("k117 EN sözlük", '"k117": "' + K117_EN[1] + '"', '"k117": "' + K117_EN[2] + '"', 1),
+    ("JSON-LD Profesyonel", _PRO_5000, FIYAT[4][2], 1),
+    ("k169 görünür", 'data-i18n="k169">' + K169[1] + '<', 'data-i18n="k169">' + K169[2] + '<', 1),
+    ("k169 TR sözlük", '"k169": "' + K169[1] + '"', '"k169": "' + K169[2] + '"', 1),
+    ("k169 EN sözlük", '"k169": "' + K169_EN[1] + '"', '"k169": "' + K169_EN[2] + '"', 1),
+    ("SSS TR", SSS_TR[1], SSS_TR[2], 3),
+    ("SSS EN", SSS_EN[1], SSS_EN[2], 1),
+]
+ESKI_5000 = re.compile(r"ayda 5\.000 \$\.|\$5,000 a month\.")
 
 
 def fiyat(s):
     """Fiyat dili yaması; uygulanmışsa değişen 0. Kısmen uygulanmışsa DURUR."""
+    for ad, eski, yeni, n in FIYAT_5000:
+        if eski in s: s = s.replace(eski, yeni)
     for ad, eski, yeni, n in FIYAT:
         if s.count(yeni) == n and eski not in s: continue
         s = _bir(s, eski, yeni, n, "fiyat " + ad)
@@ -295,8 +321,10 @@ def sina(s):
     if hero and 'class="pill' in hero.group(0): b.append("hero'da ikinci çağrı (aynı ekranda iki çağrı)")
     if re.search(r'[İi]lk vaka[^.]*ücretsiz|first case is (separate from the Starter and )?free', s): b.append('"ilk vaka ücretsiz" cümlesi duruyor (29 Eyl kararı)')
     if 'querySelector(".ilk-ekran .pill")' not in s: b.append("alt çubuk ilk ekran çağrısını izlemiyor")
-    s_ = s.replace(K169[1], "").replace(K169_EN[1], "")   # k169 alt satırı fiyat cümlesini taşır; SSS sayımı onsuz
-    if s_.count(SSS_TR[1]) != 3 or s_.count(SSS_EN[1]) != 1: b.append("SSS fiyat cümlesi kullanıcı sözüyle (aylık 5.000 $) değil: TR %d/3 · EN %d/1" % (s_.count(SSS_TR[1]), s_.count(SSS_EN[1])))
+    s_ = s.replace(K169[2], "").replace(K169_EN[2], "")   # k169 alt satırı fiyat cümlesini taşır; SSS sayımı onsuz
+    if s_.count(SSS_TR[2]) != 3 or s_.count(SSS_EN[2]) != 1: b.append("SSS fiyat cümlesi ders fiyat kuralıyla değil: TR %d/3 · EN %d/1" % (s_.count(SSS_TR[2]), s_.count(SSS_EN[2])))
+    if ESKI_5000.search(s): b.append("fiyat dili: eski 'ayda 5.000 $' cümlesi duruyor")
+    if '"minPrice":"5000"' not in s: b.append("JSON-LD Offer: taban (minPrice 5000) yok")
     if 'querySelector("#hero .pill")' in s: b.append("alt çubuk hâlâ #hero .pill izliyor (öğe yok → çubuk hep gizli)")
     if '<a href="/developers">/developers</a>' not in gov or not re.search(r'<p class="aciklama sss-alt">Son güncelleme: \d{1,2} \S+ \d{4}</p>', gov): b.append("SSS altı: /developers bağı ya da Son güncelleme yok")
     if not re.search(r'"@type":"FAQPage","@id":"https://recla.app/#sss","dateModified":"\d{4}-\d\d-\d\d"', s): b.append("FAQPage dateModified yok")
@@ -338,7 +366,7 @@ def main(argv):
             "ilk ekran yok": s.replace('<div class="ilk-ekran">', '<div class="ilk-ekran-x">'),
             "hero'ya ikinci çağrı": s.replace('<div class="eylem" data-giris="4"><details', '<div class="eylem" data-giris="4"><a class="pill vurgu" href="#teshis-formu">x</a><details'),
             "ilk vaka ücretsiz geri gelir": s.replace("Teşhis ücretsiz. Aylık", "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Aylık", 1),
-            "fiyat cümlesi kullanıcı sözünden sapar": s.replace("Aylık abonelik ayda 5.000 $.", "Aylık abonelik ayda 4.000 $.", 1),
+            "fiyat cümlesi kullanıcı sözünden sapar": s.replace("en az 5.000 $/ay", "en az 4.000 $/ay", 1),
             "uzun başlık": s.replace(H1_TR + "</span></h1>", "Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.</span></h1>", 1),
             "ikinci h1": s.replace('<p class="giris-cumle" data-giris="2">', '<h1 data-giris="2">', 1),
             "alt çubuk eski izleyici": s.replace(ALT_JS[1], ALT_JS[0]),
@@ -351,6 +379,8 @@ def main(argv):
             "ortak blokta iş kodu yorumu": s.replace('<script id="pb2-site-js">', '<script id="pb2-site-js">/* C2 onarım 1 · Y4 */', 1),
             "yorumda gün-ay-saat": s.replace("</style>", "/* tip referansı (28 Eyl 04:55) */</style>", 1),
             "k117 eski cümle": s.replace(FIYAT[0][2], FIYAT[0][1], 1),
+            **{"%s 'ayda 5.000 $' geri gelir" % ad: s.replace(yeni, eski, 1) for ad, eski, yeni, n in FIYAT_5000},
+            "JSON-LD minPrice düşer": s.replace('"minPrice":"5000",', '', 1),
             "k117 EN eski cümle": s.replace(FIYAT[2][2], FIYAT[2][1], 1),
             "JSON-LD sonuç primi": s.replace(FIYAT[3][2], FIYAT[3][1], 1),
             "JSON-LD Profesyonel ek kâr": s.replace(FIYAT[4][2], FIYAT[4][1], 1),

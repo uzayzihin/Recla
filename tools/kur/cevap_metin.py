@@ -19,8 +19,8 @@ def B(s):
     return s
 
 # Fiyat ve teklif (index.html sözlüğü, TR k206 · k209 · k210 · k207 · k208 · k166 · k134 · k220 · k214 · k193 · k124 · k222 · k87)
-FIYAT_TR = B("Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
-FIYAT_EN = B("The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.")
+FIYAT_TR = B("Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+FIYAT_EN = B("The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written.")
 KAPSAM_TR = B("Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.")
 KAPSAM_EN = B("A price means nothing without scope; that's why the price comes after the scope.")
 SAAT_TR = B("Saatlik ücret yok. Ödediğin şey geçirilen zaman değil, ölçülen sonuç.")
@@ -55,8 +55,8 @@ CTA_ALT_EN = "Name, phone, business name. Free, once, no obligation."
 # Sayfaya özel düğme (99-URETICI-FISI m.4): görünürlük sayfalarında "müşteri kaçağı" düğmesi konu dışı. Ad /robots'taki kurulu sistemin
 # adı (robots.html k164, birebir); hedef aynı form (/#teshis-formu), alt satır formun alanları (CTA_ALT'ın ilk cümlesi, birebir).
 # Ücretsiz iş yok: ücretsiz olan yalnız teşhis görüşmesidir. Fiyat cümlesi ana sayfanın "Ne kadar tutar?" cevabı (birebir).
-TESHIS_FIYAT_TR = B("Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
-TESHIS_FIYAT_EN = B("The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.")
+TESHIS_FIYAT_TR = B("Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+TESHIS_FIYAT_EN = B("The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written.")
 UCRETSIZ_YOK_TR = "Ücretsiz iş de yok: yalnız teşhis görüşmesi ücretsiz."
 UCRETSIZ_YOK_EN = "There is no free work either: only the diagnosis call is free."
 DUGME = {
