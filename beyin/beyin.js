@@ -199,7 +199,7 @@
       c.fillStyle = "rgba(27,26,23,.30)";
       kume.liste.forEach(function(v){ var e = k2e(v[0],v[1]); c.fillRect(e.x-px/2, e.y-px/2, px, px); });
       if (p.g > 0.02){
-        c.globalAlpha = Math.min(1,p.g); c.fillStyle = p.kotu ? "#E5484D" : "#1FA84A";
+        c.globalAlpha = Math.min(1,p.g); c.fillStyle = p.kotu ? "#E8B45A" : "#1FA84A"; // kötü: Recla Beyni amberi (eeab1bc3 --bekle; şef fc9292 2 Eki kırmızı 0)
         kume.liste.forEach(function(v){ var e = k2e(v[0],v[1]); c.fillRect(e.x-px/2-0.4, e.y-px/2-0.4, px+0.8, px+0.8); });
         c.globalAlpha = 1;
       }
@@ -275,7 +275,7 @@
       yol = [girdi, merkez];
       if (s.tur === "yayin") yol.push(cikti); else if (s.tur === "birlesme") yol.push(kapi, cikti);
     } else yol = [girdi];
-    parcaciklar.push({yol:yol, i:0, t:0, x:girdi.x, y:girdi.y, renk: kotu ? "#E5484D" : "#34C759", s:s});
+    parcaciklar.push({yol:yol, i:0, t:0, x:girdi.x, y:girdi.y, renk: kotu ? "#E8B45A" : "#34C759", s:s});
   }
   function ilerle(dt){
     var degisti = false;

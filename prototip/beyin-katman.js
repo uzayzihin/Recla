@@ -66,7 +66,7 @@
   function rastgele(t) { return function () { t |= 0; t = t + 0x6D2B79F5 | 0; var x = Math.imul(t ^ t >>> 15, 1 | t); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
   if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
   var MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
-  var YAZI = "rgba(246,244,239,.92)", SOLUK = "#B9B6AC", NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#E5484D", AMBER = "#E8B45A", KAPI = "rgba(224,122,87,.95)";
+  var YAZI = "rgba(246,244,239,.92)", SOLUK = "#B9B6AC", NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#E8B45A" /* şef fc9292 2 Eki: kırmızı 0 → kötü sonuç Recla Beyni amberi (eeab1bc3:beyin/index.html --bekle) */, AMBER = "#E8B45A", KAPI = "rgba(224,122,87,.95)";
   // PB v2 (fiş 20260928-2234): robotlar sayfa zemininde · düz zeminde ızgara 0 · mürekkep zemine göre (açık zeminde koyu), yeşil/turuncu ışık aynı
   function duzZemin() { return kok.getAttribute("data-zemin") === "duz" && kok.getAttribute("data-sahne") !== "beyin"; }
   function acikZemin() { if (!duzZemin()) return false; var t = kok.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
@@ -271,7 +271,7 @@
       var y = s.robot === "insan" ? cy : cy + Math.sin(x / 70) * amp * .18 + (j < 0 ? 0 : (j - 3.5) / 4) * amp * .72;
       var yan = b.nehirIsik != null && Math.abs(x - b.nehirIsik) < 18;
       if (s.robot === "insan") { c.beginPath(); c.arc(x, y, 5, 0, 7); c.strokeStyle = yan ? YESIL : KAPI; c.lineWidth = 2; c.stroke(); c.lineWidth = 1; }
-      else { c.fillStyle = yan ? (KOTU[s.sonuc] ? KIRMIZI : YESIL) : (KOTU[s.sonuc] ? "rgba(229,72,77,.75)" : s.sonuc === "bekliyor" ? "rgba(232,180,90,.8)" : ink(.55)); c.fillRect(x - 3, y - 3, 6, 6); }
+      else { c.fillStyle = yan ? (KOTU[s.sonuc] ? KIRMIZI : YESIL) : (KOTU[s.sonuc] ? "rgba(232,180,90,.75)" : s.sonuc === "bekliyor" ? "rgba(232,180,90,.8)" : ink(.55)); c.fillRect(x - 3, y - 3, 6, 6); }
     });
     if (b.nehirIsik != null) { c.strokeStyle = "rgba(52,199,89,.5)"; c.beginPath(); c.moveTo(b.nehirIsik, y1); c.lineTo(b.nehirIsik, y2); c.stroke(); }
     this.yazi(saat(new Date(z0).toISOString()), xa, y2 + 12, {p: 9.5, r: SOLUK, k: "500"});
