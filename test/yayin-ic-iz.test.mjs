@@ -100,6 +100,10 @@ const IC_DESEN = [
   ['kullanıcı saati', /(?:[Kk]ullan[ıi]c[ıi]|KULLANICI)(?:n[ıi]n)?\s+(?:\d{1,2}\s+\p{L}+\s+)?\d{1,2}:\d/gu],
   ['iç kod', new RegExp(`(?<![\\p{L}\\p{N}_-])K\\d{2,3}[a-z]?(?![\\p{L}\\p{N}_-])`, 'gu')],
   ['PR numarası', new RegExp(`PR\\s*#\\d|(?<![\\p{L}\\p{N}_&#])#\\d{1,5}(?!${S})`, 'gu')],
+  ['şef sözcüğü', new RegExp(`(?<!${S})[Şş]ef(?:in|e|te|i|ten|le|ler)?(?!${S})`, 'gu')],
+  ['kullanıcı sözü', /[Kk]ullan[ıi]c[ıi] sözü/gu],
+  ['oturum numarası', new RegExp(`(?<!${S})oturum\\s+\\[?[0-9a-f]{8}(?![0-9A-Za-z])`, 'gu')],
+  ['müşteri', /[Mm]üşteri(?!metre)/gu],
 ];
 const coz = (s) => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 function hareketMetni(r, t) {
@@ -144,7 +148,24 @@ test('kırmızı · hareket kaydı: her desen yakalanır; temiz metin, betik iç
   assert.deepEqual(hareketIz(Object.keys(sahte), (r) => sahte[r]), [
     'robots/hareket/gun/20260928.json: oturum başlığı 1', 'robots/hareket/gun/20260928.json: fiş numarası 1', 'robots/hareket/gun/20260928.json: oturum kimliği 1',
     'robots/hareket/gun/20260928.json: kullanıcı saati 1', 'robots/hareket/gun/20260928.json: iç kod 1', 'robots/hareket/gun/20260928.json: PR numarası 1',
-    'robots/hareket/gun/20260928.json: PR alanı 1',
+    'robots/hareket/gun/20260928.json: şef sözcüğü 1', 'robots/hareket/gun/20260928.json: PR alanı 1',
+    'robots/hareket/gun/20260929.json: oturum numarası 1',
     'robots/hareket/index.html: oturum kimliği 2', 'robots/hareket/index.html: kullanıcı saati 1', 'robots/hareket/index.html: PR numarası 2',
+    'robots/hareket/index.html: şef sözcüğü 1',
+  ]);
+});
+
+test('kırmızı · hareket kaydı: şef · kullanıcı sözü · oturum numarası · görünür müşteri yakalanır; Recla, iş ortağı sözü, oturum, dış ad sayılmaz', () => {
+  const satir = (o) => ({ z: '10:00', k: 'oturum', s: 'H12', r: 'oturum', t: 'oturum açıldı', h: '', o: '', on: 'yok', kv: 0, sn: null, pr: null, ...o });
+  const sahte = {
+    'robots/hareket/gun/20260930.json': JSON.stringify({ satirlar: [satir({ r: 'oturum a367b2ab' }), satir({ h: 'yeni şefe devir' }),
+      satir({ o: 'hedef [kullanıcı sözü]' }), satir({ h: 'müşteri portalı' })] }),
+    'robots/hareket/gun/20261001.json': JSON.stringify({ satirlar: [satir({ h: "yeni Recla'ya devir", o: 'hedef [iş ortağı sözü] · Müşterimetre' })] }),
+    'robots/hareket/index.html': '<script>var x="şef";</script><select data-hh-alan="r"><option value="oturum ff583e60">oturum</option></select><ol><li>Şefin kararı · müşteri</li></ol>',
+  };
+  assert.deepEqual(hareketIz(Object.keys(sahte), (r) => sahte[r]), [
+    'robots/hareket/gun/20260930.json: şef sözcüğü 1', 'robots/hareket/gun/20260930.json: kullanıcı sözü 1',
+    'robots/hareket/gun/20260930.json: oturum numarası 1', 'robots/hareket/gun/20260930.json: müşteri 1',
+    'robots/hareket/index.html: şef sözcüğü 1', 'robots/hareket/index.html: oturum numarası 1', 'robots/hareket/index.html: müşteri 1',
   ]);
 });
