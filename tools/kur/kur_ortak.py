@@ -94,7 +94,9 @@ KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # 1 Eki 21:0x (şef Recla Move kararı, prototip/tek dalı): diskte 19 SKILL.md (ls Robotlar/*/skills/*/SKILL.md), BEKLEYEN_SKILL 2 → 17. Bugün yazılan/değişen:
 # kurulum/canli-sistem 18:42 · satis/teklif 18:45 · musteri-bulma/lead-makinesi 18:52 · site/prototip 18:53 · kurulum/geo 19:10 · satis/karar-gorusmesi 19:10 ·
 # musteri-bulma/outreach 20:42 (C makineleri). Main ayrı iş.
-KAYITLI_SKILL = 17
+# 2 Eki 03:2x (şef Recla Move [336795] kararı, prototip/tek): 18. `olcum/skills/site-denetim/SKILL.md` (2 Eki'de 11 site denetimi işçisi yazdı; bağımsız denetimden
+# 03:12'de ALIGNED geçti: plan-anlik/20261002-SITE-DENETIM-ELLE-1-DENETCI-HUKUM.md "3. tur") → 17'den 18'e. /robots kurulu satırı kur_r.py'de (prototip/tek-site dalı).
+KAYITLI_SKILL = 18
 # Diskte duran ama kurulu sayısına ŞEF KARARI olmadan girmeyen skill'ler. Ölçüm kökü elle ayıklanmaz (#45 denetimi 23 Eyl 06:19:
 # "sayfalar elle ayıklanmış bir kökten basıldı, tekrar üretilemiyor"); bekleyen skill burada adıyla ve sebebiyle durur, sayfa
 # gerçek kökten basılır. Kapı: listedeki yol diskte yoksa liste bayattır, sayfa BASILMAZ. Şef karar verince satır buradan
