@@ -42,7 +42,7 @@
            {"metin": "Başlangıç'ın ve aboneliğin kapsamı teşhis görüşmesinde birlikte yazılır.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}],
          "gorusmede": [
            {"metin": "Teşhis ücretsiz.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},
-           {"metin": "Fiyat kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}]},
+           {"metin": "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}]},
        "sonraki": ["odeme", "iptal", "musaitlik"]},
       {"id": "sure", "soru": "Ne kadar sürer?",
        "anahtar": ["ne kadar sur", "sure", "kac gun", "kac dakika", "kac saat", "ne zaman bit", "uzun sur", "ne kadar zaman"],
