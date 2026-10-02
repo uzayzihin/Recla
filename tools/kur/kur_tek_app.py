@@ -1116,6 +1116,24 @@ def e_app_yamala(s):
     return y.s
 
 
+def son_donusum(s):
+    """Basımın son adımı: görünür metindeki iç işaretler okunur karşılığa döner (gizlilik.kaynak_turu 'türetildi' geleneği)."""
+    # tek etiket kümesi: kullanılmayan ikinci seçenek dalı (ETIKET_DERS · ETIKET_KIP) kalkar
+    e0 = ('const ETIKET_SEN = {ad: "Senin adların", aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};\n'
+          'const ETIKET_DERS = {ad: "Ders türevi", aktif: "Şu an çalışılanlar", ciktilar: "Çıktılar", yeni: "Yeni sohbet"};\n'
+          'const ETIKET_KIP = "sen";\n'
+          'const ETIKET = ETIKET_KIP === "ders" ? ETIKET_DERS : ETIKET_SEN;\n')
+    if s.count(e0) != 1: sys.exit('son_donusum: ETIKET bloğu 1 değil')
+    s = s.replace(e0, 'const ETIKET = {aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};\n')
+    # motordaki bölüm adı (ai-automation §13 TEKNİK KATMAN)
+    s = s.replace('"Bölüm 13 Prototip / araç"', '"Bölüm 13 Teknik katman"')
+    # iç işaret [TÜRETİLDİ …] → "örnek · kaynak izi yok"; dizgi başında ya da "· " sonrası düz, metin içinde parantezli
+    s = s.replace('y.ders.includes("TÜRETİLDİ")', '/^örnek fikir · kaynak izi yok|örnek · kaynak izi yok/.test(y.ders)')
+    s = s.replace('"[TÜRETİLDİ] örnek fikir · ', '"örnek fikir · kaynak izi yok · ')
+    s = re.sub(r'(?<=["`])\[TÜRETİLDİ\]|(?<=· )\[TÜRETİLDİ\]', 'örnek · kaynak izi yok', s)
+    return re.sub(r'\[TÜRETİLDİ(?: · [^\]]+)?\]', '(örnek · kaynak izi yok)', s)
+
+
 def kur(kampus):
     simdi = (K / 'app/index.html').read_text()
     taban = git_dosya(TABAN, 'app/index.html')
@@ -1141,7 +1159,7 @@ def kur(kampus):
         bas_ = gizlilik.blok_gizle(bas_[:pb], html_yorum=False) + bas_[pb:pe] + gizlilik.blok_gizle(bas_[pe:], html_yorum=False)
     else:
         bas_ = gizlilik.blok_gizle(bas_, html_yorum=False)
-    tam = gizlilik.metin_gizle(bas_ + gizlilik.blok_gizle(tam[i:]))
+    tam = son_donusum(gizlilik.metin_gizle(bas_ + gizlilik.blok_gizle(tam[i:])))
     kalan = {k: v for k, v in gizlilik.tara(tam).items() if v}
     if kalan: sys.exit(f'GİZLİLİK: iz kaldı {kalan}')
     (K / 'app/index.html').write_text(tam)
@@ -1207,11 +1225,13 @@ def sina():
     def say(ad, kosul): bulgu.append((ad, bool(kosul)))
     ESKI_AD = 'Rea' + 'der Cla' + 'ude'  # isim göçü kapısı: araç eski adı birleşik yazmaz
     say('robotun eski adı 0', ESKI_AD not in s)
+    say('iç işaret 0: [TÜRETİLDİ] · "Ders türevi" · "Prototip / araç" (bölüm adı Teknik katman)',
+        all(x not in s for x in ('TÜRETİLDİ', 'Ders türevi', 'Prototip / araç')) and '"Bölüm 13 Teknik katman"' in s and '/^örnek fikir · kaynak izi yok|örnek · kaynak izi yok/.test(y.ders)' in s)
     # S8-1: harf duyarsız (eski sınama harf duyarlıydı, "Seçim senin" kaçtı) · iki uzayda: tr küçültme (ölçüt) + katla (CLAUDE.md §2)
     say('"seçim senin" 0 (harf duyarsız: tr küçük + katla)', 'seçim senin' not in tr_kucuk(s) and katla('seçim senin') not in katla(s))
     say('"bu prototipte kapalı" 0', 'bu prototipte kapalı' not in s)
     say('ayrı "sk" işi 0 (Satoshi\'s Keyboard CH içinde)', not re.search(r'^  sk: \{ad: "Satoshi', g, re.M))
-    say('varsayılan etiket: Aktif İşler · İşler · Yeni iş', 'const ETIKET_SEN = {ad: "Senin adların", aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};' in g)
+    say('varsayılan etiket: Aktif İşler · İşler · Yeni iş (tek küme)', 'const ETIKET = {aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};' in g)
     say('sabit "Sohbetler" metni 0 (yalnız ETIKET)', not re.search(r'[">]Sohbetler["<]', g))
     say('"Çıktılar" / "Şu an çalışılanlar" yalnız ETIKET_DERS satırında', all('const ETIKET_DERS' in ln for ln in g.splitlines() if 'Şu an çalışılanlar' in ln or 'Çıktılar' in ln))
     say('menü üstünde Recla + yatay üçgen, recla.app bağlantısı', 'className="cm-marka" href="/"' in g and UCGEN_YATAY.replace('fill="currentColor"', 'fill="#C85A3A"') + 'Recla</a>' in g)  # LOGO kendi rengi (2 Eki)
@@ -1233,7 +1253,7 @@ def sina():
     say('tek-app CSS bir kez', s.count('<style id="' + CSS_ID + '">') == 1)
     kar = g[g.index('const KARARLAR = ['):g.index('];', g.index('const KARARLAR = ['))]
     say('kararlar: yasak adlar 0 (Claude · Projects · Artifacts · Scheduled · Recents · Son Sohbet · model)', not any(w in kar for w in ('Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'model', 'Model')))
-    say('ders türevi seçimi /app\'te yok (ETIKET_KIP sabit)', 'const ETIKET_KIP = "sen";' in g and 'searchParams.get("etiket")' not in g)
+    say('ders türevi seçimi /app\'te yok (ETIKET_DERS · ETIKET_KIP dalı 0)', all(x not in g for x in ('ETIKET_DERS', 'ETIKET_KIP', 'ETIKET_SEN', 'searchParams.get("etiket")')))
     say('haptik dokunuş kapılı', 'u.hasBeenActive' in g)
     say('iş bandı: sayfa + tabaka + karşılama + giriş', g.count('<${IsBant}') >= 4)
     say('müşteri detayı: durum · Recla\'ya sor · Mesajlaşma', all(x in g for x in ('LEAD_DURUM', "Recla'ya sor (bu lead için)", 'Mesajlaşma')))

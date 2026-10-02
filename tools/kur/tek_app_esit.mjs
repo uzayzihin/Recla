@@ -1086,6 +1086,34 @@ function A_DONUSUM(c, p) {
   { const z = pk(x); if (z !== x) { neden.add('F5: "müşteri" yerine ders kelimesi (aday · iş ortağı · alıcı; AD-TABLOSU-SONUC, tools/kur/f5_kelime.json)'); x = z; } }
   return neden.size && x === String(p) ? 'A grubu (2 Eki): ' + [...neden].join(' · ') : undefined;
 }
+// Bilinçli metin katmanı (2 Eki): P'de görüntü metni kaynağından şu kurallarla değişti. Fark yalnız bu kurallarla kapanıyorsa gerekçelidir; her kural kaynağıyla.
+const KATMAN_KURAL = [
+  [/§(\d+)-§(\d+)/g, 'Bölüm $1-$2', 'gizlilik: § görüntüde "Bölüm N" (tools/kur/gizlilik.py METIN kuralı)'],
+  [/§(\d+)/g, 'Bölüm $1', 'gizlilik: § görüntüde "Bölüm N" (tools/kur/gizlilik.py METIN kuralı)'],
+  [/Prototip \/ araç/g, 'Teknik katman', 'bölüm adı motordan: ai-automation §13 TEKNİK KATMAN (kur_tek_app.son_donusum)'],
+  [/(^|[^\p{L}])(?:[Mm]üşt|[Aa]lıc|[Aa]day|[İi]ş ortağ)\p{L}*/gu, '$1◇', 'F5: "müşteri" yerine aday · alıcı · iş ortağı (tools/kur/f5_kelime.json · f5_kurallar.json)'],
+  [/(^|[^\p{L}])(?:MÜŞT|ALIC|ADAY|İŞ ORTAĞ)\p{Lu}*/gu, '$1◇', 'F5: "müşteri" yerine aday · alıcı · iş ortağı (tools/kur/f5_kelime.json · f5_kurallar.json)'],
+  [/◇ ◇/g, '◇', 'F5: "İlk müşteri adaylarını bul" → "İlk adayları bul" (f5_kelime.json ozel)'],
+  [/ Ödülü: [^"]*/g, '', 'madde 10 · K867 küçük iş + ödülü: her başlangıç adımında "Ödülü: …" (kur_tek_app e_menu)'],
+  [/ çalışıyor\. Ne sormak istersin\?/g, ' seçili. Ne sormak istersin?', 'bulgu 11: robot ipucu "çalışıyor" yerine "seçili" (2caf0f73)'],
+  [/"kutu":"dolu"/g, '"kutu":"boş"', 'bulgu 3 (bağımsız denetim 1 Eki): P yazma kutusunu boş açar, canlı ilk arama komutuyla doldurur'],
+  [/veritabanından kopya · [^§]*?görüntüde düz Türkçeye çevrildi/g, 'veritabanı', 'F5 Kurallar (d04d3da0): Kurallar görüntüsü kopya notu ve "kelimeler düz Türkçeye çevrildi" açıklaması taşır'],
+  [/(Taslak onaya düştü) \d+ taslak/g, '$1', 'bulgu 10 (2caf0f73): HIZ satırında taslak alt metni (N taslak)'],
+  [/,"1":"Yeni segment ara: [^"]*","2":"Görsel at: [^"]*"/g, '', 'B39 (d16637ca · test/app-canlilik-menu): kendiliğinden dönen ipucu zamanlayıcısı kalktı, P yalnız ilk ipucunu gösterir'],
+  [/RECLA BİTİNCE İŞLENİR/g, 'İŞ BİTİNCE “SIRADAKİNİ GÖNDER” İLE GİDER', 'bulgu 8 (2caf0f73): meşgulken Gönder kuyruğa atar, kuyruk sözü davranışla aynı'],
+];
+// "…" ile kesilmiş alanlar: uzayan metin kesmeyi öne çeker; kesik parçada kısa olan uzunun başıysa aynı sayılır
+const KESIK_ESIT = (a, b) => { const A = a.split('…'), B = b.split('…'); if (A.length !== B.length) return false;
+  return A.every((x, i) => { if (i === A.length - 1) return x === B[i]; const y = B[i]; return x.length <= y.length ? y.startsWith(x) : x.startsWith(y); }); };
+function KATMAN(c, p) {
+  const neden = new Set(), uygula = (t, kayit) => { let x = String(t); for (const [d, y, g] of KATMAN_KURAL) { const z = x.replace(d, y); if (z !== x) { if (kayit) neden.add(g); x = z; } } return x; };
+  const C = uygula(c, true).toLocaleUpperCase('tr'), P = uygula(p, true).toLocaleUpperCase('tr');
+  // ölçer uzun alanı sabit uzunlukta keser (ham iki değer aynı uzunlukta): kesilen alanda kısa olan uzunun başıysa aynı sayılır
+  const alanEsit = () => { try { const a = JSON.parse(c), b = JSON.parse(p); if (!a || !b || typeof a !== 'object' || Object.keys(a).join() !== Object.keys(b).join()) return false;
+    return Object.keys(a).every(k => { const x = uygula(a[k], true).toLocaleUpperCase('tr'), y = uygula(b[k], true).toLocaleUpperCase('tr'); if (x === y) return true;
+      if (typeof a[k] !== 'string' || a[k].length !== b[k].length) return false; return x.length <= y.length ? y.startsWith(x) : x.startsWith(y); }); } catch (e) { return false; } };
+  return neden.size && (C === P || KESIK_ESIT(C, P) || alanEsit()) ? 'Metin katmanı (2 Eki): ' + [...neden].join(' · ') : undefined;
+}
 const GEREKCE = {
   'E5.slash.enter:ekran': G_ENTER_EKRAN, 'E5.slash.ok:ekran': G_ENTER_EKRAN, 'E5.mention.enter:ekran': G_ENTER_EKRAN, 'E5.mention.ok:ekran': G_ENTER_EKRAN,
   'E5.slash.enter:ek': G_ENTER_EK, 'E5.slash.ok:ek': G_ENTER_EK, 'E5.mention.enter:ek': G_ENTER_EK, 'E5.mention.ok:ek': G_ENTER_EK,
@@ -1336,7 +1364,7 @@ for (const w of GEN) for (const adim of ADIMLAR) {
   const formVar = [c.form, p.form].some(x => x && x !== '(yok)' && x !== "P'de yok");  // form bir tarafta açıldıysa "form" alanı da karşılaştırılır
   const alanlar = (formVar && !adim.alanlar.includes('form') ? [...adim.alanlar, 'form'] : adim.alanlar).map(alan => {
     const cv = alanNorm(alan, c[alan]), pv = alanNorm(alan, p[alan]);
-    const esit = cv === pv; const G = GEREKCE[adim.id + ':' + alan]; const g = esit ? undefined : (typeof G === 'function' ? G(w, cv, pv) || (geri(pv) !== pv ? G(w, cv, geri(pv)) : undefined) || undefined : G) || A_DONUSUM(cv, pv);
+    const esit = cv === pv; const G = GEREKCE[adim.id + ':' + alan]; const g = esit ? undefined : (typeof G === 'function' ? G(w, cv, pv) || (geri(pv) !== pv ? G(w, cv, geri(pv)) : undefined) || undefined : G) || A_DONUSUM(cv, pv) || KATMAN(cv, pv);
     return { alan, canli: cv, p: pv, sonuc: c.kor || p.kor ? 'kör' : esit ? 'aynı' : g ? 'fark · gerekçeli' : 'fark · GEREKÇESİZ', gerekce: esit ? undefined : g };
   });
   const sat = { w, id: adim.id, ekran: adim.ekran, ad: adim.ad, alanlar, kor: c.kor || p.kor ? { canli: c.kor, p: p.kor } : undefined, canliDb: c.db, hata: [...(c.hata || []), ...(p.hata || [])] };
@@ -1480,6 +1508,10 @@ const ESLE = {
     [/data-copy-msg=/, 'E4.kopya'], [/data-reply-msg=/, 'E4.yanitla'], [/data-mark-won=/, 'E4.kupa'], [/data-recla-reply=/, 'E4.cevaponer'], [/data-tip-act=/, 'E4.tavsiye.aktar'], [/data-tip-refresh=/, 'E4.tavsiye.yenile'],
   ],
   p: [
+    // envanter (2 Eki): P'deki /app alt sayfa bağlantıları. Hedef ölçülür: dosya depoda var ve #/rota hedef sayfada tanımlı; değilse eşlenmez (ölçülmemiş)
+    [/^a «[^»]*» class=(?:cip|cm|e-sonraki) href=(\/app\/(?:moduller|mentor|runkeyboard))(?:#\/([a-z]+))?$/, m => { const f = join(K, m[1].slice(1), 'index.html');
+      if (!existsSync(f)) return null; if (m[2] && !readFileSync(f, 'utf8').includes('#/' + m[2])) return null;
+      return { g: `Alt sayfa bağlantısı (E app · 830e4afb): ${m[1]}${m[2] ? '#/' + m[2] : ''} ayrı sayfa; canlı /app'te karşılığı yok. Hedef ölçüldü: ${m[1].slice(1)}/index.html var${m[2] ? ', #/' + m[2] + ' rotası sayfada' : ''}.` }; }],
     ...[['Evet, başla', 'E2X.onay.evet,E2X.soru.evet'], ['Revize', 'E2X.onay.revize'], ['İptal', 'E2X.onay.iptal'], ['Sen Onayla: aç', 'E2X.lead.onay'], ['Müşterileri Gör', 'E2X.lead.musteri'], ['Hazır Niş Şablonları', 'E2X.nis.dg'], ['Gmail Bağla (Ayarlar)', 'E2X.gmail.dg'], ['Test Modunu Aç', 'E2X.test.dg'], ['API Kaynaklarım', 'E2X.api.dg'], ['Ayarları Aç', 'E2X.ayar.dg']]
       .map(([ad, ids]) => [new RegExp('^button «' + ad.replace(/[()]/g, '\\$&') + '» .*class=pk '), (m, e) => e.ekran === 'E2' ? ids : null]),
     [/data-soru=/, (m, e) => e.ekran === 'E2' ? 'E2X.soru.sec,E2X.soru.gonder,E2X.soru.geri' : null],
