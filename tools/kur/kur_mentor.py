@@ -408,8 +408,10 @@ def portal_sayfa(m, p):
         dur("portal sayımı adımlarla tutmuyor")
     s = p["sirada"]
     g = []
-    g.append('<section class="hero"><p class="serit-ornek" role="note"><b>Önizleme</b><span>Bir iş ortağının kendi Mentor sayfası böyle görünür. '
-             'Örnek iş CryptoHighway, PCS Yazılım\'ın kendi işi. Sayfa henüz yayında değil; durumlar karar kaydından okunur.</span></p>'
+    # Onarım 1 (3 Eki · A20 "sanki prototip tek onaylanmış ve canlıya almışız gibi" · test/e-zincir-menu /zincir'in tamamı): "Önizleme" etiketi ve
+    #   "henüz yayında değil" kalkar; sayfanın ne olduğunu söyleyen açıklama kalır (EN: parca/en-ceviri.json aynı anahtar).
+    g.append('<section class="hero"><p class="serit-ornek" role="note"><span>Bir iş ortağının kendi Mentor sayfası böyle görünür: '
+             'CryptoHighway, PCS Yazılım\'ın kendi işi. Durumlar karar kaydından okunur.</span></p>'
              '<h1>CryptoHighway yolun neresinde</h1>'
              '<p class="alt">Mentor\'un 12 adımının her biri için bugün kayıtta ne var. Kayıt yoksa adım «başlamadı» görünür.</p>'
              '<p class="ozet-cumle">CryptoHighway şu an %d. adımda: %s. %d adımın kararı yazıldı; biten adım %s.</p>'
@@ -479,7 +481,8 @@ def basilan():
                               "her adımda ne, neden, nasıl, kaçınılacak hata ve dayandığı Kaynak İzi. Önizleme.",
                               [("recla.app", "/"), ("mentor", "/mentor")], G1, IDS, STIL)
     t2, _, _ = bas_dosya("/zincir/cryptohighway/mentor", "CryptoHighway yolun neresinde · Mentor · Recla",
-                         "CryptoHighway'in Mentor yolundaki durumu: 12 adımın her biri için kayıtta ne var, sırada hangi adım var. Önizleme.",
+                         # Onarım 2 (3 Eki · denetçi 2. tur): açıklamada "Önizleme." 0 (A20; og:description + JSON-LD aynı metni taşır)
+                         "CryptoHighway'in Mentor yolundaki durumu: 12 adımın her biri için kayıtta ne var, sırada hangi adım var.",
                          [("recla.app", "/"), ("zincir", "/zincir"), ("cryptohighway", "/zincir/cryptohighway"), ("mentor", "/zincir/cryptohighway/mentor")],
                          G2, [], STIL)
     # Kaynak İzi okunur ad: sözlükteki her ad ALAN ile biter (çipin önündeki "Strategic Marketing ·" doğru olsun)
@@ -488,6 +491,27 @@ def basilan():
     if yanlis:
         dur("Kaynak İzi alanı %s değil: %s" % (ALAN, yanlis))
     return t1, t2, ek1, dus1
+
+
+def katman(yol, t):
+    """E zincir-menu (2 Eki · şef: "katman gerekiyorsa üreticinin içine al"): basım zincirinin bu sayfaya dokunan adımları, aynı
+    işlevlerle ve zincirdeki sırayla, yazmadan önce burada uygulanır → üretici tek başına son sayfayı basar; zincir sonradan koşunca
+    bu sayfada değişen 0 (test/e-zincir-menu). Sıra: asistan bağı (kur_birlestirici --asistan) ·
+    kelime katmanı (kur_kelime: "müşteri" · görünür "prototip") · EN metni (kur_en, kelime katmanından sonra) · iç bağ (--ic-bag, EN'den sonra)."""
+    import kur_birlestirici as kb, kur_kelime as kk, kur_en
+    t = kb.asistan_ekle(yol, t)
+    if not getattr(kk, "_toplandi", False): kk.sorgu_topla(); kk._toplandi = True
+    t = kk.prototip_html(kk.donustur(t, yol)[0])
+    if kk.kalan(t): dur("%s: kelime katmanından sonra 'müşteri' %d" % (yol, kk.kalan(t)))
+    m = kur_en.sozluk().get(yol)
+    if m:
+        t, _, _, _, hata, _ = kur_en.sayfa_uygula(yol, m, t)
+        if hata: dur("EN: " + " · ".join(hata))
+    for y_, eski, yeni in kb.IC_BAG:                # iç bağın eski parçası EN öznitelikli metindir → EN'den sonra
+        if y_ == yol:
+            t, durum = kb.ic_bag_uygula(t, eski, yeni)
+            if durum not in ("yerinde", "uygulandı"): dur("%s iç bağ: %s" % (yol, durum))
+    return t
 
 
 def main():
@@ -524,6 +548,7 @@ def main():
         n = len(kirmizi) + len(gizli)
         print("kırmızı %d/%d yakalandı" % (yakalanan, n))
         sys.exit(0 if yakalanan == n and not yesil else 1)
+    t1, t2 = katman("mentor/index.html", t1), katman("zincir/cryptohighway/mentor/index.html", t2)
     sorun = kapilar("mentor", G1, STIL, izin) + kapilar("portal", G2, STIL, izin) + gizli_kapi("mentor", t1) + gizli_kapi("portal", t2)
     if sorun:
         dur("\n  " + "\n  ".join(sorun))

@@ -16,6 +16,26 @@ YENI_RECLA = ('mentor/index.html', 'satin-al/index.html', 'satin-al/sirada/index
 # /app/runkeyboard: parca/asistan.json kapsamında yok ve sayfanın kendi kapısı (test/runkeyboard) yerel olmayan bağlantıyı reddeder → konmaz
 
 
+def asistan_kume():
+    e = json.loads((PARCA / 'asistan.json').read_text())['ekle']
+    return e, list(dict.fromkeys(list(e['sayfalar_olculen']) + [x for x in YENI_RECLA if (K / x).exists()]))
+
+
+def asistan_ekle(rel, s):
+    """Tek sayfa (dosyaya dokunmaz): sayfa asistan kapsamındaysa <link> + <script> eklenmiş metin; değilse aynı metin.
+    E zincir-menu (2 Eki): üretici (kur_mentor) kendi sayfasını basarken bunu çağırır; --asistan adımı sonra koşunca değişen 0."""
+    e, kume = asistan_kume()
+    if rel not in kume: return s
+    bas, son = e['head'], e['body_sonu']
+    if bas not in s:
+        if s.count('</head>') != 1: sys.exit('DURDU · %s: </head> %d kez' % (rel, s.count('</head>')))
+        s = s.replace('</head>', bas + '</head>')
+    if son not in s:
+        if s.count('</body>') != 1: sys.exit('DURDU · %s: </body> %d kez' % (rel, s.count('</body>')))
+        s = s.replace('</body>', son + '</body>')
+    return s
+
+
 def asistan(sina=False):
     e = json.loads((PARCA / 'asistan.json').read_text())['ekle']
     bas, son = e['head'], e['body_sonu']
@@ -149,7 +169,104 @@ def ic_bag(sina=False):
     return 1 if (sina and yazilan) else 0
 
 
+# E zincir-menu (2 Eki · şef Recla Move [87765c] · fiş 20261002-2332 · VAAT S6 "her yerden her yere"): /zincir/<site> sayfalarına
+#   / ve /app'teki ana menü (ortak Claude iPhone çubuğu + çekmece, pb2-site-js) aynı kaynaktan gelir: hakkimizda.html'in rc-proto bloğu
+#   bayt bayt alınır, yalnız iki parça çıkarılır: Recla Beyni baş bloğu (bb-css + gözlemci + beyin-katman.js; robotlar başka markanın
+#   sayfasında uçmaz, B6 kararı) ve prototip şeridi (serit.js). Çubuğun yeri sayfanın başında ortak yer tutucudur (kur_tek_onarim.BAS_YER):
+#   sayfanın kendi <header class="ust"> başlığı (uzayzihin) çubuğa dönüşmez, işletmenin başlığı olarak kalır.
+#   Üreticiler (kur_zincir_cryptohighway · kur_zincir_uzayzihin) basarken zincir_menu_bas()'ı çağırır; /zincir/pcssoft'un üreticisi yok →
+#   ortak katman değişince bu adım üçünü birden tazeler: python3 tools/kur/kur_birlestirici.py --zincir-menu [--sina]
+# Onarım 1 (3 Eki · denetçi hükmü E-ZINCIR-MENU-DENETCI-HUKUM "ana menü 4 sayfada yok"): marka sayfaları + uzayzihin/hikaye de
+#   aynı menüyü taşır. pcssoft/marka'nın üreticisi yok → yalnız bu adım basar; ötekiler kendi üreticisinde de basılır (tekrar koşturulabilir).
+ZINCIR_MENU = ('zincir/pcssoft/index.html', 'zincir/cryptohighway/index.html', 'zincir/uzayzihin/index.html',
+               'zincir/pcssoft/marka/index.html', 'zincir/cryptohighway/marka/index.html',
+               'zincir/uzayzihin/marka/index.html', 'zincir/uzayzihin/hikaye/index.html')
+BB_RE = r'<style id="bb-css">.*?</style><script>\(function\(\)\{try\{var d=document,y=location\.pathname.*?</script><script src="/prototip/beyin-katman\.js" defer></script>'
+SERIT_ETIKET = '<script src="/prototip/serit.js" defer></script>'
+# Sayfanın kendi gövde kuralı (pcssoft · uzayzihin: body{overflow-wrap:anywhere}) menüye miras kalıyordu: çekmecedeki "The Run Keyboard"
+#   alt satırı 375'te harf harf kırılıyordu (189 px ↔ /hakkimizda 78 px). Menü, sayfa CSS'inden bu tek kuralla ayrılır; ortak bileşen değişmez.
+#   Çekmece açılınca gövdeye taşındığı için (pb2_site.src.js) seçici başlık değil #menu-panel.
+YALITIM = '<style id="zincir-menu">header.ust-menu,#menu-panel{overflow-wrap:normal}</style>'
+
+
+def zincir_menu_blok():
+    import re
+    BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
+    k = (K / 'hakkimizda.html').read_text(encoding='utf-8')
+    blok = k[k.index(BAS):k.index(SON) + len(SON)]
+    if blok.count(SERIT_ETIKET) != 1: sys.exit('DURDU · zincir menü: hakkimizda bloğunda serit.js %d kez' % blok.count(SERIT_ETIKET))
+    if len(re.findall(BB_RE, blok, re.S)) != 1: sys.exit('DURDU · zincir menü: hakkimizda bloğunda Recla Beyni baş bloğu 1 değil')
+    blok = re.sub(BB_RE, '', blok.replace(SERIT_ETIKET, ''), flags=re.S)
+    for zorunlu in ('id="pb2-css"', 'id="pb2-site"', 'id="pb2-site-js"'):
+        if zorunlu not in blok: sys.exit('DURDU · zincir menü: blokta %s yok' % zorunlu)
+    return blok
+
+
+# Onarım 2 (3 Eki · şef kararı: "zincir marka sayfaları kendi markalarının nötr tonlarını korur. pcssoft/marka'nın zemini #FFFFFF kalacak" ·
+#   denetçi 2. tur: "marka sayfalarında blok uygulanmayacak"): ortak blok sayfanın değişkenlerini !important ile ezer — pb2-css
+#   :root[data-zemin="duz"] (nötr 7) ve palet-site.css html:root[data-pp="ppb"] (vurgu · yazı ailesi · gölge …). Ölçüldü (d7498014):
+#   pcssoft/marka --zemin #FFFFFF→#F9F9F7 · uzayzihin/marka --vurgu #B01B38→#C85A3A · uzayzihin --serif → sans.
+#   Blok bayt bayt aynı kalır; arkasına sayfanın KENDİ :root kurallarından türetilen tek stil gelir: sayfanın tanımladığı her değişken,
+#   aynı seçici yapısıyla, daha yüksek özgüllükle (:root → html:root:root:root = 0,3,1; palet en çok 0,3,1, koyu kural +1) ve !important.
+#   Menünün kendi değişkenleri (--pb2-* · sayfanın tanımlamadığı ad) bloktan gelir; değişken tanımlamayan sayfaya stil basılmaz.
+RENK_RE = r'<style id="zincir-renk">.*?</style>'
+RENK_SECICI = 'html:root:root:root'
+
+
+def zincir_renk(s):
+    import re
+    t = re.sub(r'<!--rc-proto-->.*?<!--/rc-proto-->', '', s, flags=re.S)
+    t = re.sub(RENK_RE, '', t, flags=re.S)
+    css = ' '.join(re.findall(r'<style(?: id="[^"]*")?>(.*?)</style>', t, re.S))
+    kural = []
+    for m in re.finditer(r'(@media[^{]*\{)?\s*(:root[^{},]*)\{([^{}]*)\}', css):
+        tok = [(n, v.strip()) for n, v in re.findall(r'(--[\w-]+)\s*:\s*([^;}]+)', m.group(3))]
+        if not tok: continue
+        r = RENK_SECICI + m.group(2).strip()[len(':root'):] + '{' + ';'.join('%s:%s!important' % nv for nv in tok) + '}'
+        kural.append(m.group(1).strip() + r + '}' if m.group(1) else r)
+    return '<style id="zincir-renk">' + ''.join(kural) + '</style>' if kural else ''
+
+
+def zincir_menu_bas(s, blok=None):
+    """Sayfaya menü bloğunu (</head> öncesi; varsa yenilenir) ve çubuğun yer tutucusunu (<body> hemen arkası) koyar. Tekrar koşturulabilir."""
+    import re
+    sys.path.insert(0, str(K / 'tools/kur'))
+    from kur_tek_onarim import BAS_YER
+    BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
+    blok = blok or zincir_menu_blok()
+    if s.count(BAS) > 1 or s.count(SON) != s.count(BAS): sys.exit('DURDU · zincir menü: rc-proto işareti bozuk')
+    if BAS in s:
+        s = s[:s.index(BAS)] + blok + s[s.index(SON) + len(SON):]
+    else:
+        if s.count('</head>') != 1: sys.exit('DURDU · zincir menü: </head> %d kez' % s.count('</head>'))
+        s = s.replace('</head>', blok + '</head>')
+    if YALITIM not in s:
+        if s.count(SON) != 1: sys.exit('DURDU · zincir menü: rc-proto sonu 1 değil')
+        s = s.replace(SON, SON + YALITIM)
+    s = re.sub(RENK_RE, '', s, flags=re.S)
+    if s.count(SON + YALITIM) != 1: sys.exit('DURDU · zincir menü: yalıtım stili blok arkasında değil')
+    s = s.replace(SON + YALITIM, SON + YALITIM + zincir_renk(s))
+    if BAS_YER not in s:
+        m = re.search(r'<body[^>]*>', s)
+        if not m or len(re.findall(r'<body[^>]*>', s)) != 1: sys.exit('DURDU · zincir menü: <body> 1 değil')
+        s = s[:m.end()] + BAS_YER + s[m.end():]
+    return s
+
+
+def zincir_menu(sina=False):
+    blok = zincir_menu_blok(); yaz = []
+    for rel in ZINCIR_MENU:
+        p = K / rel; s = p.read_text(encoding='utf-8'); y = zincir_menu_bas(s, blok)
+        if y != s:
+            yaz.append(rel)
+            if not sina: p.write_text(y, encoding='utf-8')
+    print('zincir menü: %d sayfa · %s %d · blok %d bayt' % (len(ZINCIR_MENU), 'yazılacak' if sina else 'yazıldı', len(yaz), len(blok)))
+    return 0 if not (sina and yaz) else 1
+
+
 if __name__ == '__main__':
+    if '--zincir-menu' in sys.argv[1:]:
+        sys.exit(zincir_menu('--sina' in sys.argv[1:]))
     if '--robot' in sys.argv[1:]:
         sys.exit(robot('--sina' in sys.argv[1:]))
     if '--rcproto' in sys.argv[1:]:

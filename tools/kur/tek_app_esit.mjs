@@ -1115,6 +1115,11 @@ function KATMAN(c, p) {
   return neden.size && (C === P || KESIK_ESIT(C, P) || alanEsit()) ? 'Metin katmanı (2 Eki): ' + [...neden].join(' · ') : undefined;
 }
 const GEREKCE = {
+  // B62 (şef 3 Eki, sahte canlılık kuralı): toplu onayın bildirimi. İkisi de kendi gerçek durumunu söyler: canlı onayı sunucuya yazar ve
+  //   gönderilen paket sayısını basar ("N mesaj kanala gitti"; ölçülen kayıtta 0). P test modunda (varsayılan açık; tools/kur/tek_app.src.js:620
+  //   "test modu açıkken 'test modunda gitmedi'", SSS "test modu açıkken onaylasan da gerçek alıcıya gitmez") gerçek alıcıya hiçbir şey göndermez
+  //   ve bunu söyler; "kanala gitti" demesi sahte canlılık olurdu. Test modu kapalıyken P de canlının sözünü basar (":642" ikinci dal).
+  'E1M.Y.toplu:bildirim': (w, c, p) => /^\d+ mesaj kanala gitti$/.test(String(c).trim()) && /\d+ taslak onaylandı · test modunda gitmedi/.test(String(p)) ? 'Toplu onay bildirimi: canlı gönderilen paket sayısını basar ("N mesaj kanala gitti"), P test modunda gerçek alıcıya göndermez ve bunu yazar ("N taslak onaylandı · test modunda gitmedi"; tools/kur/tek_app.src.js:620-642, SSS "test modu açıkken onaylasan da gerçek alıcıya gitmez"). Test modu kapalıyken P aynı sözü basar. Sahte canlılık kuralı: P "kanala gitti" diyemez.' : null,
   'E5.slash.enter:ekran': G_ENTER_EKRAN, 'E5.slash.ok:ekran': G_ENTER_EKRAN, 'E5.mention.enter:ekran': G_ENTER_EKRAN, 'E5.mention.ok:ekran': G_ENTER_EKRAN,
   'E5.slash.enter:ek': G_ENTER_EK, 'E5.slash.ok:ek': G_ENTER_EK, 'E5.mention.enter:ek': G_ENTER_EK, 'E5.mention.ok:ek': G_ENTER_EK,
   'E1.1:ek': 'Karşılama cümlesi: canlı "Yusuf, bugün ne yapalım?" (iş adı yok: main\'de .rc-welcome__hi{display:none} "Selam tek yerde", app/index.html:18110). P "Yusuf, CryptoHighway için bugün ne yapalım?": görevde korunacak karşılama bu cümle (SONUC S14 korunanlar) ve S14 (kullanıcı 28 Eyl 07:03, iş adı her ekranda). P geri alınmadı.',

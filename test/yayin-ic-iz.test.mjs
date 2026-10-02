@@ -204,7 +204,7 @@ test('kırmızı · B52: ekli ve büyük harfli iç terim yakalanır; afiş, fi�
 //   paketlerinin metin alanları. Kod adı ve varlık yolu (/prototip/asistan.css · kur_prototip.py · prototip.mjs · APP-PROTOTIP-4),
 //   ölçülmüş sorgu/alıntı (span.m-ham · <q> · <blockquote> · “…”) sayılmaz. /app ayrı işte kapanıyor: app/ bu taramada yok.
 //   Ayrı dallarda kapanan sayfalar (zincir · karsilastirma · teshis/takip) AYRI_DAL listesinde: o dallar kur_kelime --bas koşunca listeden çıkar.
-const AYRI_DAL = /^(app\/|zincir\/index\.html$|zincir\/(pcssoft|cryptohighway|uzayzihin)\/)/;   // e-kucuk-sayfa birleşti: karsilastirma · teshis/takip · satin-al taranır
+const AYRI_DAL = /^app\//;   // e-kucuk-sayfa ve e-zincir-menu birleşti: karsilastirma · teshis/takip · satin-al · zincir taranır
 const PROTO = /(?<![\p{L}\p{N}_/.\-])(?:Prototip|prototip|PROTOT[İI]P)\p{Ll}*(?![\p{L}\p{N}_/\-]|\.[A-Za-z])/gu;
 export function protoIz(dosyalar = yayin().filter((r) => !AYRI_DAL.test(r) && (r.endsWith('.html') || HAREKET.test(r))), oku = (r) => readFileSync(path.join(KOK, r), 'utf8')) {
   const s = [];
