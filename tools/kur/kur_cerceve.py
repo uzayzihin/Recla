@@ -207,8 +207,9 @@ IZ = ('<section class="rc-iz">'
   # kayıt sayısıdır (AI Automation pazarlama değil), dayanağı kart sayımı (KAYITLI_KART kapısı).
   '<p><b>Kaynak izi:</b> cümlenin yanındaki küçük kod, dayandığı yazılı talimatın kimliği. Recla iki alanın '
   'müfredatındaki %d kaydın hepsini okuyup karta döktü; izler o kartlara gider. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
-  '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '
-  'Bu yüzden ilk proje ücretsiz, yalnız ilk vaka için. '+cip("UlyZHxIs","oriy7qVC")+'</p>'
+  '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '+cip("UlyZHxIs","oriy7qVC")+' '
+  # ücretsiz iş yok: yalnız teşhis ücretsiz; fiyat cümlesi ana sayfanın "Ne kadar tutar?" cevabıyla birebir
+  'Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.</p>'
   '<p class="aciklama">%s Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % (__import__("kur_ortak").OLCUM["kart"],
                                                                         __import__("kur_ortak").IZ_NASIL_TR)
 
@@ -246,7 +247,7 @@ def iz_ekle(dosya="hakkimizda.html"):
 # cümleleri (önceki meta açıklaması + giriş paragrafı + h1). randevu.html'in <title>, meta, og ve WebPage düğümü bu ikisiyle aynı.
 RANDEVU_BASLIK = "On beş dakikalık müşteri kaçağı teşhisi · saat seç · Recla"
 RANDEVU_ACIKLAMA = ("On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. "
-                    "Ücretsiz, bir kez, yükümlülük yok. Kendine bir saat seç.")
+                    "Teşhis ücretsiz, yükümlülük yok. Kendine bir saat seç.")
 def randevu_yama():
     p = HEDEF/"randevu.html"
     if not p.exists(): return "dosya yok"
@@ -355,15 +356,17 @@ def randevu_jsonld():
 # birinci çoğul, çıktı (site kuralı KARAR-site-kullanici.md:38). Paragraf varsa TAZELENİR (önce "zaten var" deyip dokunmuyordu:
 # kaynak değişse sayfa eski sözü taşırdı).
 DURUST = ('<p class="durust">Açık söylemek gerekirse: Recla’nın müşteri sonucu henüz sıfır. '
-          'Bu yüzden ilk proje ücretsiz, yalnız ilk vaka için; bu görüşmenin sonunda da bir şey satın almak zorunda değilsin.</p>')
+          'Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin.</p>')
+GIRIS_ESKI, GIRIS_YENI = "Ücretsiz, bir kez, yükümlülük yok. Görüşmeden", "Teşhis ücretsiz, yükümlülük yok. Görüşmeden"
 def randevu_durustluk():
     p = HEDEF/"randevu.html"
     if not p.exists(): return "dosya yok"
-    s = p.read_text(encoding="utf-8")
+    s0 = p.read_text(encoding="utf-8")
+    s = s0.replace(GIRIS_ESKI, GIRIS_YENI)   # giriş paragrafı: ücretsiz olan yalnız teşhis
     if '<p class="durust">' in s:
         yeni_s, n = re.subn(r'<p class="durust">.*?</p>', lambda _: DURUST, s, count=1, flags=re.S)
         if n != 1: raise SystemExit("kur_cerceve: randevu dürüstlük paragrafı okunamadı. BASILMADI")
-        if yeni_s == s: return "güncel"
+        if yeni_s == s0: return "güncel"
         p.write_text(yeni_s, encoding="utf-8"); return "tazelendi"
     if "müşteri sonucu" in s: return "zaten var"
     yeni = 'açık kaynaklardan bakılır.</p>\n  ' + DURUST
@@ -1001,6 +1004,18 @@ def sahneli_bas(gercek=None, sessiz=False):
             for rel in kume:
                 if rel.endswith(".html") and rel not in _kk.HARIC and (sahne/rel).read_bytes() != (gercek/rel).read_bytes():
                     (sahne/rel).write_text(_kk.donustur((sahne/rel).read_text(encoding="utf-8"), rel)[0], encoding="utf-8")
+        # B9 EN katmanı (tools/kur/kur_en.py, zincirde kelimeden sonra): yasal sayfalar EN metnini data-tr/data-en ile taşır;
+        #   sahnede yeniden basılan sayfa da aynı katmandan geçer, yoksa basım EN niteliklerini siler (tarih sınaması yeşil adımı).
+        try:
+            import kur_en as _ke
+            _en_yol = pathlib.Path(__file__).resolve().parent / "parca/en-ceviri.json"; _en = json.loads(_en_yol.read_text(encoding="utf-8")) if _en_yol.exists() else {}
+        except ImportError:
+            _ke, _en = None, {}
+        if _ke is not None:
+            for rel in kume:
+                if rel in _en and rel not in _ke.HARIC and (sahne/rel).exists():
+                    m = {_ke.N(k): v for k, v in _en[rel].items()}
+                    (sahne/rel).write_text(_ke.uygula((sahne/rel).read_text(encoding="utf-8"), m)[0], encoding="utf-8")
         yeni = sorted(set(_sahne_dosyalari(sahne)) - set(kume))
         if yeni:
             raise SystemExit("kur_cerceve: sahnede beklenmeyen yeni dosya: %s. BASILMADI (yazılan dosya 0)" % yeni)

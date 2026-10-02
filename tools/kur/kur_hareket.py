@@ -501,9 +501,9 @@ JS = r"""
   var MS={tr:{g7:"7 günde ",son:" · son gün ",m1:"Sınıflar ayrı sayılır ve toplanmaz: bir araç çağrısı hem denenen hem okunan olabilir. Pencere ",m2:", son gün ",m3:". Sayılar canlı okuyucudan.",ok1:"Şu an okunamayan kaynak: ",ok2:"; bu kaynağın hareketi sayılara girmedi.",okn1:"Şu an okunamayan kaynaklar: ",okn2:"; bu kaynakların hareketi sayılara girmedi."},
           en:{g7:"7 days ",son:" · last day ",m1:"The classes are counted apart and not added up: one tool call can be both tried and read. Window ",m2:", last day ",m3:". The numbers come from the live reader.",ok1:"Source not readable right now: ",ok2:"; its activity is not in the counts.",okn1:"Sources not readable right now: ",okn2:"; their activity is not in the counts."}};
   var AY={tr:__AY__,en:__AY_EN__};
-  var M={tr:{canli:"Canlı · son güncelleme ",durdu:"Akış durdu · son güncelleme ",durdu2:". Liste o anki hâliyle duruyor; toplayıcı yeniden yazınca kendiliğinden güncellenir.",sayfa:"sayfa",degisiklik:" · değişiklik ",hareket:" hareket",takilan:" geçmedi ya da hata verdi",sinama:" sınama ya da eski sürüm",konusma:" konuşma kaydı",konusma1:"Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte ",konusma2:", 7 günde ",okunamadi:"Canlı akış okunamadı; aşağıdaki liste basılı son durumdur. 5 dakikada bir yeniden denenir."},
-         en:{canli:"Live · last update ",durdu:"Feed stopped · last update ",durdu2:". The list stays as it was; it refreshes on its own when the collector writes again.",sayfa:"page",degisiklik:" · change ",hareket:" actions",takilan:" did not pass or failed",sinama:" test or old-version runs",konusma:" conversation records",konusma1:"Conversation records are not in these numbers; they are counted separately: last 24 hours ",konusma2:", last 7 days ",okunamadi:"The live feed could not be read; the list below is the printed snapshot. Retried every 5 minutes."}};
-  var VERI=null, T0=0, HATA=false;
+  var M={tr:{canli:"Canlı · son güncelleme ",durdu:"Akış durdu · son güncelleme ",durdu2:". Liste o anki hâliyle duruyor; toplayıcı yeniden yazınca kendiliğinden güncellenir.",sayfa:"sayfa",degisiklik:" · değişiklik ",hareket:" hareket",takilan:" geçmedi ya da hata verdi",sinama:" sınama ya da eski sürüm",konusma:" konuşma kaydı",konusma1:"Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte ",konusma2:", 7 günde ",okunamadi:"Canlı akış okunamadı; aşağıdaki liste basılı son durumdur. 5 dakikada bir yeniden denenir.",sonh:"son hareket ",sonhOkunamadi:"son hareket okunamadı: canlı liste cevap vermedi",sonhBos:"son hareket yok: canlı listede satır yok",sonhSinama:"son hareket yok: canlı listede yalnız sınama satırı var"},
+         en:{canli:"Live · last update ",durdu:"Feed stopped · last update ",durdu2:". The list stays as it was; it refreshes on its own when the collector writes again.",sayfa:"page",degisiklik:" · change ",hareket:" actions",takilan:" did not pass or failed",sinama:" test or old-version runs",konusma:" conversation records",konusma1:"Conversation records are not in these numbers; they are counted separately: last 24 hours ",konusma2:", last 7 days ",okunamadi:"The live feed could not be read; the list below is the printed snapshot. Retried every 5 minutes.",sonh:"last activity ",sonhOkunamadi:"last activity unreadable: the live list did not respond",sonhBos:"no last activity: the live list has no rows",sonhSinama:"no last activity: the live list has only test rows"}};
+  var VERI=null, T0=0, HATA=false, BOS=false;
   function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
   function once(dk,l){
     if(dk<1) return l==="en"?"just now":"az önce";
@@ -547,14 +547,22 @@ JS = r"""
     return li;
   }
   function doldur(kap,satirlar,l,gunlu){ if(!kap) return; while(kap.firstChild) kap.removeChild(kap.firstChild); satirlar.forEach(function(r){ kap.appendChild(satir(r,l,gunlu)); }); }
+  /* Son hareket: en yeni sınama dışı satırın zamanı (aynı cevaptan, ikinci istek yok); okunamazsa saat değil neden yazılır. */
+  function sonHareket(v,l,neden){
+    if(!document.querySelectorAll) return;
+    var z=0; if(v) v.son.forEach(function(r){ var t=Date.parse(r.zaman); if(r.tur!==SINAMA&&t>z) z=t; });
+    var a=z?an(new Date(z).toISOString()):null, metin=a?M[l].sonh+gunKisa(a,l)+" "+a.s:M[l][neden||"sonhSinama"];
+    [].forEach.call(document.querySelectorAll("[data-son-hareket]"),function(e){ e.textContent=metin; if(a) e.setAttribute("data-zaman",new Date(z).toISOString()); else e.removeAttribute("data-zaman"); });
+  }
   function cizHata(){
+    sonHareket(null,dil(),"sonhOkunamadi");
     var kutu=K.querySelector("[data-hk-durum]"), yazi=K.querySelector("[data-hk-durum-metin]"); if(!kutu||!yazi) return;
     kutu.classList.remove("hk-canli"); kutu.classList.add("hk-durdu"); kutu.setAttribute("data-hk-hata","");
     yazi.removeAttribute("data-i18n"); yazi.textContent=M[dil()].okunamadi;
   }
   function ciz(){
-    if(!VERI){ if(HATA) cizHata(); return; }
-    var l=dil(), v=VERI, d=durum(v,Date.now()-T0);
+    if(!VERI){ if(HATA) cizHata(); else if(BOS) sonHareket(null,dil(),"sonhBos"); return; }
+    var l=dil(), v=VERI, d=durum(v,Date.now()-T0); sonHareket(v,l);
     var kutu=K.querySelector("[data-hk-durum]"), yazi=K.querySelector("[data-hk-durum-metin]");
     if(kutu&&yazi&&d.kip!=="basili"){
       kutu.removeAttribute("data-hk-hata");
@@ -613,8 +621,8 @@ JS = r"""
        Geçerli ama boş liste (D5) hata değildir: basılı son durum kalır, konsola yalnız not düşer. */
     function hata(neden){ HATA=true; if(window.console) console.error("canlı hareket okunamadı", neden); if(!VERI) cizHata(); }
     fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; })
-      .then(function(v){ if(gecerli(v)){ VERI=v; HATA=false; T0=Date.now(); ciz(); }
-        else if(v&&v.surum===1&&Array.isArray(v.son)&&!v.son.length){ if(window.console) console.info("canlı hareket: liste boş, basılı son durum kalıyor"); }
+      .then(function(v){ if(gecerli(v)){ VERI=v; HATA=false; BOS=false; T0=Date.now(); ciz(); }
+        else if(v&&v.surum===1&&Array.isArray(v.son)&&!v.son.length){ BOS=true; if(!VERI) sonHareket(null,dil(),"sonhBos"); if(window.console) console.info("canlı hareket: liste boş, basılı son durum kalıyor"); }
         else hata("cevap yok ya da geçersiz"); })
       .catch(function(e){ hata((e&&e.message)||"istek düştü"); });
   }

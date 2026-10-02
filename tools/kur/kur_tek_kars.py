@@ -6,7 +6,7 @@
 #   tools/kur/tek-kars.json.onceki-20261002-e (EN ESKİ renk ölçümü; eski ağaçlar değişmez) · prototip/palet-site.css (PPB jetonları).
 # Çıktı: karsilastirma/index.html. Betik 0, form öğesi 0, iframe 0: her şey HTML + CSS, görsele dokununca görsel tek başına açılır.
 # Kapılar (--sina): betik/seçici/palet anahtarı/ortak prototip bloğu 0 · görsel dosyası olmayan hücre ████ + sebep · gizlilik (iç yol, Mac,
-#   defter başlığı, commit, kullanıcı saati, iç unvan, iç kod) 0 · "müşteri" 0 · eski kırmızı (#FF0033 · #E0002E) yalnız eski renk örneğinde ·
+#   defter başlığı, commit, kullanıcı saati, iç unvan, iç kod) 0 · "müşteri" 0 · eski kırmızı (#FF0033 · #E0002E) 0 ·
 #   #fiyat ve üç zincir bloğu var · tek h1 · uzun tire 0.
 # python3 tools/kur/kur_tek_kars.py [--sina] [--surum SHA SAAT]   (--surum onarım zinciri uyumu içindir: sürüm kimliği sayfaya yazılmaz, gizlilik)
 import html, json, pathlib, re, sys
@@ -15,7 +15,7 @@ K = pathlib.Path(__file__).resolve().parents[2]
 CIKTI = K / 'karsilastirma/index.html'
 VERI = K / 'tools/kur/kars-duragan.json'
 ESKI_RENK = K / 'tools/kur/tek-kars.json.onceki-20261002-e'
-ESKI_KIRMIZI = ('#FF0033', '#E0002E')   # eski prototip /app rengi: yalnız "eski renk" örneğinde görünür
+ESKI_KIRMIZI = ('#FF0033', '#E0002E')   # eski prototip /app rengi: sayfada hiçbir yerde görünmez (örnek kutusu da kalktı)
 SURUM = [('eski', 'En eski'), ('mevcut', 'Mevcut · canlı'), ('guncel', 'Yeni tasarım')]
 YUZEY = [('site', 'recla.app ana sayfa', '/'), ('app', 'recla.app/app', '/app')]
 ESKI_TARIH = {'site': '22 Eylül 2026', 'app': '16 Mayıs 2026'}   # git: 899a7e2 · 0adbd21 tarihleri
@@ -128,8 +128,7 @@ def sayfa():
         '<h3>Yeni tasarımın paleti (PPB)</h3><div class="tablo"><table><thead><tr><th scope="col">Jeton</th><th scope="col">Açık</th><th scope="col">Koyu</th></tr></thead>'
         f'<tbody>{ppb}</tbody></table></div>'
         '<h3>Eski prototip rengi</h3>'
-        f'<p>Önceki prototipte /app için kullanılan kırmızı. Yeni tasarımda hiçbir yerde yok; burada yalnız karşılaştırma için durur.</p>'
-        f'<p class="eski-renk">{ornek(ESKI_KIRMIZI, eski=True)}</p></section>')
+        '<p>Eski kırmızı tema kaldırıldı; yeni tasarımda ve bu sayfada renk örneği yok.</p></section>')  # şef 2 Eki · A21-A23
     # ── 4 · fiyat: iki yol (varsayılan + ikinci yol), seçici yok ──
     fv, fvs = gorsel('d-fiyat-varsayilan', 375, g); fi, fis = gorsel('d-fiyat-ikinci', 375, g)
     parca.append(
@@ -231,8 +230,7 @@ def sina(h):
         m = rx.search(metin) or rx.search(re.sub(r'<style[\s\S]*?</style>', ' ', h))
         sonuc.append(('gizlilik · ' + ad, not m, m.group(0) if m else ''))
     sonuc.append(('"müşteri" 0', not re.search(r'[mM]üşteri', metin), ''))
-    disari = re.sub(r'<p class="eski-renk">.*?</p>', '', h, flags=re.S)
-    sonuc.append(('eski kırmızı yalnız eski örnekte', not any(x.lower() in disari.lower() for x in ESKI_KIRMIZI), ''))
+    sonuc.append(('eski kırmızı 0 (renk örneği dahil)', not any(x.lower() in h.lower() for x in ESKI_KIRMIZI), ''))
     eksik = [s for s in re.findall(r'src="(/karsilastirma/gorsel/[^"]+)"', h) if not (K / s.lstrip('/')).exists()]
     sonuc.append(('her görsel diskte', not eksik, ' '.join(eksik[:3])))
     sonuc.append(('#fiyat bloğu', 'id="fiyat"' in h, ''))

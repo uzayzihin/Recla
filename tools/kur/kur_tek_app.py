@@ -308,8 +308,34 @@ def govde_yamala(s, P, kampus):
     s82_yamala(y)
     esit7_yamala(y, P)
     uyum_yamala(y)
+    isler_yamala(y)
     return y.s
 
+
+# A senaryosunun iş listesi: kendi-işi kayıtlarından PCS Yazılım ve Uzay Zihin (Ödeme satırı: ödemeyen); zincir sayfaları ve örnek portal
+#   iş seçicide bağ satırı olur. Kullanılmayan ISLER_P3 sabit listesi çıkar (eski hâli tek_app_isler_p3.js.onceki-20261002-d).
+IS_EK = '''  pcssoft: {ad: "PCS Yazılım", harf: "P", renk: "#1B1A17", tur: "Yazılım şirketi", ozet: "Recla'nın sahibi şirket", kaynak: "PCS Yazılım kaydı · satır 4", bag: "/zincir/pcssoft",
+    durum: "başlanmadı", durumKaynak: "PCS Yazılım kaydı · satır 12", odeyenKaynak: "PCS Yazılım kaydı · satır 7", robot: "marketing",
+    sistemler: [{id: "pcs-web", ad: "pcssoft.org", ozet: "Şirket sitesi"}, {id: "pcs-zincir", ad: "recla.app/zincir/pcssoft", ozet: "Zincir sayfası"}], yollar: GENEL_YOL},
+  uzayzihin: {ad: "Uzay Zihin", harf: "U", renk: "#C85A3A", tur: "Kişisel marka · içerik", ozet: "uzayzihin.com · Instagram · YouTube", kaynak: "Uzay Zihin kaydı · satır 4", bag: "/zincir/uzayzihin",
+    durum: "başlanmadı", durumKaynak: "Uzay Zihin kaydı · satır 12", odeyenKaynak: "Uzay Zihin kaydı · satır 7", robot: "marketing",
+    sistemler: [{id: "uz-web", ad: "uzayzihin.com", ozet: "Kişisel site"}, {id: "uz-zincir", ad: "recla.app/zincir/uzayzihin", ozet: "Zincir sayfası"}], yollar: GENEL_YOL},
+'''
+IS_BOS_SATIR = '''      : h`<div className="sonra"><${Ik} ad="yardim"/><span>Henüz bir işin yok. Var olan işini bağla ya da yeni bir iş kur; ikisi de 3 adım.</span></div>`}
+'''
+IS_BAG_JSX = '''    ${ui.isler.some(id => VERI[id].bag) && h`<div className="liste">${ui.isler.filter(id => VERI[id].bag).map(id => h`<a className="is-satir" key=${"bag-" + id} href=${VERI[id].bag}><span className="karo karo-bos"><${Ik} ad="site"/></span><span className="orta"><b>${VERI[id].ad} · zincir sayfası</b><small>${VERI[id].bag}</small></span><${Ik} ad="ok" s="ok"/></a>`)}
+      <a className="is-satir" href="/p/sigma-center"><span className="karo karo-bos"><${Ik} ad="site"/></span><span className="orta"><b>Sigma Center · örnek portal</b><small>/p/sigma-center</small></span><${Ik} ad="ok" s="ok"/></a></div>`}
+'''
+
+
+def isler_yamala(y):
+    y.r('  bos: {ad: "İşletme yok", harf: "+",', IS_EK + '  bos: {ad: "İşletme yok", harf: "+",')
+    y.r('Recla, Bekirzade, SusuTown. İş seçici menüde', 'Recla, Bekirzade, SusuTown, PCS Yazılım, Uzay Zihin. İş seçici menüde')
+    y.r('isler: ["ch", "recla", "bekirzade", "susutown"], aktif: "ch"', 'isler: ["ch", "recla", "bekirzade", "susutown", "pcssoft", "uzayzihin"], aktif: "ch"')
+    assert y.s.count('const ISLER_P3 = [') == 1, 'ISLER_P3'
+    i = y.s.index('const ISLER_P3 = ['); j = y.s.index('\n', i) + 1
+    y.s = y.s[:i] + y.s[j:]
+    y.r(IS_BOS_SATIR, IS_BOS_SATIR + IS_BAG_JSX)
 
 # ── S14-2 · korunan 4 mevcut /app ekranının canlıyla işlev eşitliği (SONUC S14 · dogrula:app-kullanici:3[10]) ──
 # Canlı /app = origin/main abf058b app/index.html (sha256 293a927e, https://recla.app/app ile aynı). Ölçüm: tools/kur/tek_app_esit.mjs
@@ -1090,6 +1116,24 @@ def e_app_yamala(s):
     return y.s
 
 
+def son_donusum(s):
+    """Basımın son adımı: görünür metindeki iç işaretler okunur karşılığa döner (gizlilik.kaynak_turu 'türetildi' geleneği)."""
+    # tek etiket kümesi: kullanılmayan ikinci seçenek dalı (ETIKET_DERS · ETIKET_KIP) kalkar
+    e0 = ('const ETIKET_SEN = {ad: "Senin adların", aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};\n'
+          'const ETIKET_DERS = {ad: "Ders türevi", aktif: "Şu an çalışılanlar", ciktilar: "Çıktılar", yeni: "Yeni sohbet"};\n'
+          'const ETIKET_KIP = "sen";\n'
+          'const ETIKET = ETIKET_KIP === "ders" ? ETIKET_DERS : ETIKET_SEN;\n')
+    if s.count(e0) != 1: sys.exit('son_donusum: ETIKET bloğu 1 değil')
+    s = s.replace(e0, 'const ETIKET = {aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};\n')
+    # motordaki bölüm adı (ai-automation §13 TEKNİK KATMAN)
+    s = s.replace('"Bölüm 13 Prototip / araç"', '"Bölüm 13 Teknik katman"')
+    # iç işaret [TÜRETİLDİ …] → "örnek · kaynak izi yok"; dizgi başında ya da "· " sonrası düz, metin içinde parantezli
+    s = s.replace('y.ders.includes("TÜRETİLDİ")', '/^örnek fikir · kaynak izi yok|örnek · kaynak izi yok/.test(y.ders)')
+    s = s.replace('"[TÜRETİLDİ] örnek fikir · ', '"örnek fikir · kaynak izi yok · ')
+    s = re.sub(r'(?<=["`])\[TÜRETİLDİ\]|(?<=· )\[TÜRETİLDİ\]', 'örnek · kaynak izi yok', s)
+    return re.sub(r'\[TÜRETİLDİ(?: · [^\]]+)?\]', '(örnek · kaynak izi yok)', s)
+
+
 def kur(kampus):
     simdi = (K / 'app/index.html').read_text()
     taban = git_dosya(TABAN, 'app/index.html')
@@ -1115,7 +1159,7 @@ def kur(kampus):
         bas_ = gizlilik.blok_gizle(bas_[:pb], html_yorum=False) + bas_[pb:pe] + gizlilik.blok_gizle(bas_[pe:], html_yorum=False)
     else:
         bas_ = gizlilik.blok_gizle(bas_, html_yorum=False)
-    tam = gizlilik.metin_gizle(bas_ + gizlilik.blok_gizle(tam[i:]))
+    tam = son_donusum(gizlilik.metin_gizle(bas_ + gizlilik.blok_gizle(tam[i:])))
     kalan = {k: v for k, v in gizlilik.tara(tam).items() if v}
     if kalan: sys.exit(f'GİZLİLİK: iz kaldı {kalan}')
     (K / 'app/index.html').write_text(tam)
@@ -1123,7 +1167,7 @@ def kur(kampus):
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──
 APP_HARITA = [
-    ('A · İşi var: CryptoHighway (Satoshi\'s Keyboard içinde proje) · Recla · Bekirzade · SusuTown', None),
+    ('A · İşi var: CryptoHighway (Satoshi\'s Keyboard içinde proje) · Recla · Bekirzade · SusuTown · PCS Yazılım · Uzay Zihin', None),
     ('B · Hiçbir şeyi olmayan yeni üye', [('Giriş', 'b'), ('Karşılama · 3 adım', 'b-karsilama'), ('3 iş fikri', 'b-fikir'), ('İş kuruluyor', 'b-kuruluyor')]),
     ('C · Hazır işini bağlayan üye', [('Giriş', 'c'), ('İşini bağla', 'c-karsilama'), ('Tarama · gerçek/örnek', 'c-tarama'), ('İşini böyle anladım', 'c-anladim'), ('İlk 3 taslak', 'c-taslaklar')]),
 ]
@@ -1181,11 +1225,13 @@ def sina():
     def say(ad, kosul): bulgu.append((ad, bool(kosul)))
     ESKI_AD = 'Rea' + 'der Cla' + 'ude'  # isim göçü kapısı: araç eski adı birleşik yazmaz
     say('robotun eski adı 0', ESKI_AD not in s)
+    say('iç işaret 0: [TÜRETİLDİ] · "Ders türevi" · "Prototip / araç" (bölüm adı Teknik katman)',
+        all(x not in s for x in ('TÜRETİLDİ', 'Ders türevi', 'Prototip / araç')) and '"Bölüm 13 Teknik katman"' in s and '/^örnek fikir · kaynak izi yok|örnek · kaynak izi yok/.test(y.ders)' in s)
     # S8-1: harf duyarsız (eski sınama harf duyarlıydı, "Seçim senin" kaçtı) · iki uzayda: tr küçültme (ölçüt) + katla (CLAUDE.md §2)
     say('"seçim senin" 0 (harf duyarsız: tr küçük + katla)', 'seçim senin' not in tr_kucuk(s) and katla('seçim senin') not in katla(s))
     say('"bu prototipte kapalı" 0', 'bu prototipte kapalı' not in s)
     say('ayrı "sk" işi 0 (Satoshi\'s Keyboard CH içinde)', not re.search(r'^  sk: \{ad: "Satoshi', g, re.M))
-    say('varsayılan etiket: Aktif İşler · İşler · Yeni iş', 'const ETIKET_SEN = {ad: "Senin adların", aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};' in g)
+    say('varsayılan etiket: Aktif İşler · İşler · Yeni iş (tek küme)', 'const ETIKET = {aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};' in g)
     say('sabit "Sohbetler" metni 0 (yalnız ETIKET)', not re.search(r'[">]Sohbetler["<]', g))
     say('"Çıktılar" / "Şu an çalışılanlar" yalnız ETIKET_DERS satırında', all('const ETIKET_DERS' in ln for ln in g.splitlines() if 'Şu an çalışılanlar' in ln or 'Çıktılar' in ln))
     say('menü üstünde Recla + yatay üçgen, recla.app bağlantısı', 'className="cm-marka" href="/"' in g and UCGEN_YATAY.replace('fill="currentColor"', 'fill="#C85A3A"') + 'Recla</a>' in g)  # LOGO kendi rengi (2 Eki)
@@ -1207,7 +1253,7 @@ def sina():
     say('tek-app CSS bir kez', s.count('<style id="' + CSS_ID + '">') == 1)
     kar = g[g.index('const KARARLAR = ['):g.index('];', g.index('const KARARLAR = ['))]
     say('kararlar: yasak adlar 0 (Claude · Projects · Artifacts · Scheduled · Recents · Son Sohbet · model)', not any(w in kar for w in ('Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'model', 'Model')))
-    say('ders türevi seçimi /app\'te yok (ETIKET_KIP sabit)', 'const ETIKET_KIP = "sen";' in g and 'searchParams.get("etiket")' not in g)
+    say('ders türevi seçimi /app\'te yok (ETIKET_DERS · ETIKET_KIP dalı 0)', all(x not in g for x in ('ETIKET_DERS', 'ETIKET_KIP', 'ETIKET_SEN', 'searchParams.get("etiket")')))
     say('haptik dokunuş kapılı', 'u.hasBeenActive' in g)
     say('iş bandı: sayfa + tabaka + karşılama + giriş', g.count('<${IsBant}') >= 4)
     say('müşteri detayı: durum · Recla\'ya sor · Mesajlaşma', all(x in g for x in ('LEAD_DURUM', "Recla'ya sor (bu lead için)", 'Mesajlaşma')))
@@ -1277,6 +1323,9 @@ def sina():
     say('S8-2 sol panel: A/B/C düğmesi 0 · "seç" 0 · F1 renk anahtarı 0 · kırmızı tanım 0',
         '<div className="akis-dugmeler">' not in g and 'Akışı ve rengi seç' not in g
         and '<div className="palet-dugmeler">' not in g and 'RenkSerit' not in g and not any(k.lower() in g.lower() for k in KIRMIZI_YOK))
+    say('A iş listesi: PCS Yazılım + Uzay Zihin tohumda ve senaryoda · zincir bağları + örnek portal iş seçicide · ISLER_P3 0',
+        all(x in g for x in ('  pcssoft: {ad: "PCS Yazılım"', '  uzayzihin: {ad: "Uzay Zihin"', '"susutown", "pcssoft", "uzayzihin"]', 'bag: "/zincir/pcssoft"', 'bag: "/zincir/uzayzihin"', 'href="/p/sigma-center"', 'Sigma Center · örnek portal'))
+        and 'ISLER_P3' not in g)
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')

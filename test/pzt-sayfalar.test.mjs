@@ -131,7 +131,7 @@ test('kırmızı: robots meta · em dash · ölü iç bağlantı · askıdaki ad
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' — ek</h1>')).some((x) => x.endsWith('em dash')));
   // /cevaplar #96'dan sonra yayına girdi (cevaplar.html): ölü bağlantı örneği yayında olmayan bir adresle
   assert.ok(boz('geo/index.html', (h) => h.replace('</main>', '<a href="/olmayan-sayfa">x</a></main>')).some((x) => x.includes('/olmayan-sayfa → 404')));
-  assert.ok(boz('geo/index.html', (h) => h.replace('/#teshis-formu', '/#yok-boyle')).some((x) => x.includes('parçası yok')));
+  assert.ok(boz('geo/index.html', (h) => h.replace('href="/#teshis-formu"', 'href="/#yok-boyle"')).some((x) => x.includes('parçası yok')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</main>', '<a href="/vaka/supervise-geo">x</a></main>')).some((x) => x.includes('askıdaki adlı')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' Supervise</h1>')).some((x) => x.includes('müşteri adı')));
 });

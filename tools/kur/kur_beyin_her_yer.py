@@ -25,7 +25,7 @@ def kartlar(dosya=None):
     k = {}
     for x in d['kart']:
         y = KART_YOL.get(x['ad'], x['ad'])
-        k[y] = {'ad': y, **{a: x.get(a) for a in KART_ALAN}}
+        k[y] = {'ad': y, **{a: ('iş ortağı' if a == 'tur' and x.get(a) == 'müşteri' else x.get(a)) for a in KART_ALAN}}  # tür adı kur_kelime dilinde (kaynakta da 'müşteri' 0)
     return {'bugun': d.get('bugun'), 'kart': k}
 
 

@@ -209,9 +209,21 @@ def sayfa_tarihi(rel, metin):
             import kur_kelime as _kk
             if not getattr(_kk, "_toplandi", False):
                 _kk.sorgu_topla(); _kk._toplandi = True
-            g = ilk.get(tarih_maskele(_kk.donustur(metin, rel)[0]))
+            cevrik = _kk.donustur(metin, rel)[0]
+            g = ilk.get(tarih_maskele(cevrik))
         except Exception:
-            g = None
+            cevrik, g = metin, None
+        if g is None:
+            # B9 EN katmanı (kur_en, kelimeden sonra): depodaki sayfa data-tr/data-en taşır; aynı katmandan geçmiş hâli de aranır.
+            try:
+                import json as _json, kur_en as _ke
+                _yol = pathlib.Path(__file__).resolve().parent / "parca/en-ceviri.json"
+                _en = _json.loads(_yol.read_text(encoding="utf-8")) if _yol.exists() else {}
+                if rel in _en and rel not in _ke.HARIC:
+                    m = {_ke.N(k): v for k, v in _en[rel].items()}
+                    g = ilk.get(tarih_maskele(_ke.uygula(cevrik, m)[0]))
+            except Exception:
+                g = None
     return g or BUGUN or datetime.date.today()
     commitler = list(zip(log[0::2], log[1::2]))
     kontrol = _git("cat-file", "--batch-check", girdi=("\n".join("%s:%s" % (h, rel) for h, _ in commitler) + "\n").encode())
