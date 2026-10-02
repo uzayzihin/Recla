@@ -70,6 +70,7 @@ C_KURAL = {
     'S3-1': (r'\(p,li,dd,dt,td,blockquote\):not\(\[class\]\):not\(:is\([^)]*\) \*\)\{font-size:17px!important', ),
     'S12-1': (r'h2:not\(\[class\]\):not\(:is\([^)]*\) \*\)\{[^}]*font-size:clamp\(22px,5vw,27px\)!important[^}]*letter-spacing:-\.02em!important', ),
     'S3-2': (r':is\(code,pre,kbd,samp,tt\)\{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace!important', ),
+    'B8-wrap': (r' pre\{white-space:pre-wrap!important;overflow-wrap:anywhere!important\}', ),
 }
 
 
@@ -190,7 +191,7 @@ if __name__ == '__main__':
         c0 = css()
         kirmizi = [c_kapi(re.sub(rx, '', c0, count=1)) == [k] for k, (rx,) in C_KURAL.items()]
         assert all(kirmizi), 'C kapısı kırmızı örneği kaçırdı'
-        print('C kapısı: yeşil 3/3 · kırmızı %d/3 yakalandı' % sum(kirmizi))
+        print('C kapısı: yeşil %d/%d · kırmızı %d/%d yakalandı' % (len(C_KURAL), len(C_KURAL), sum(kirmizi), len(C_KURAL)))
         # kırmızı: önceki yasak listesindekiler + C2 · B4 izin listesi örnekleri (rgb · rgba · hsl · 8 haneli hex · adlı renk · JS ataması · liste dışı kiremit)
         KIRMIZI = [('x{color:%s}' % h, h) for h in ('#D67554', '#E0002E', '#FF0033', '#E5484D', '#0066CC', '#FF3B30', '#FF9500', '#5856D6', '#0A84FF')] + [
             ('x{color:rgb(255,0,51)}', 'rgb(255,0,51)'), ('x{color:red}', 'red'), ('x{background:rgba(255, 0, 51, .5)}', 'rgba(255,0,51,.5)'),
