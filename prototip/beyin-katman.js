@@ -1,8 +1,8 @@
 /* Recla Beyni her yerde (fiş 20260928-1825) · YALNIZ PROTOTİP
    Tasarım dili: robotlar nöron kümesi · gerçek hareket ışık · onay kapısı görünür · MONEY IN ödül ışığı yalnız gerçek para olayında.
    Kaynak: tools/kur/beyin_katman.src.js → kur_beyin_her_yer.py veriyi gömer → /prototip/beyin-katman.js
-   Veri: /robots/hareket.json (15 dk'da bir yazılır) · /<müşteri>/hareket.json (sahip akışı olan müşteri) · /beyin/odul.json ·
-   gömülü: müşteri kartlarının makine satırları · kaynak izi kimlikleri · envanter sayıları (basım anı yazılı).
+   Veri: /robots/hareket.json (15 dk'da bir yazılır) · /<iş ortağı>/hareket.json (sahip akışı olan iş ortağı) · /beyin/odul.json ·
+   gömülü: iş ortağı kartlarının makine satırları · kaynak izi kimlikleri · envanter sayıları (basım anı yazılı).
    Sahte canlılık yok: ışık yalnız gerçek satırdan; kayıt 60 dk'dan eskiyse ya da kaynak yoksa "akış durdu".
    Hareket: açılışta bant görünürse son satırlar BİR KEZ akar (en çok ~6 sn), sonra durağan; sonsuz döngü yok.
    prefers-reduced-motion: hareket 0 (kümeler durağan yanar). */
@@ -34,15 +34,15 @@
   var AZ = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var DURDU_DK = 60, YOKLAMA_MS = 60000, ADIM_MS = 520, EN_COK = 10;
   var KUME = [["organizasyon", "Organizasyon", "ORG", "Organization"], ["site", "Site", "SİTE", "Site"], ["satis", "Satış", "SATIŞ", "Sales"], ["kurulum", "Kurulum", "KURULUM", "Setup"],
-    ["musteri-bulma", "Müşteri bulma", "BULMA", "Customer finding"], ["birlestirme", "Birleştirme", "BİRLEŞ", "Merging"], ["yayin", "Yayın", "YAYIN", "Publishing"], ["akis", "Akış", "AKIŞ", "Flow"]];
+    ["musteri-bulma", "Aday bulma", "BULMA", "Customer finding"], ["birlestirme", "Birleştirme", "BİRLEŞ", "Merging"], ["yayin", "Yayın", "YAYIN", "Publishing"], ["akis", "Akış", "AKIŞ", "Flow"]];
   var KOTU = {hata: 1, kaldi: 1, sapti: 1, eksik: 1, yarim: 1};
   var S = {
     tr: {baslik: "RECLA BEYNİ", kapi: "ONAY KAPISI", kapiAlt: "sen onaylamadan gitmez", girdi: "GİRDİ", cikti: "ÇIKTI", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "boşta", yeni: "yeni hareket", durdu: "akış durdu", okunuyor: "veri okunuyor…", canli: "son yazım ", durduSon: "akış durdu · son güncelleme ",
       veriYok: "kayıt okunamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
       bekliyor: " bekliyor", tekrar: "▶ tekrar", nehir: "AKIŞ NEHRİ · son ", satir: " satır", kaynak: "KAYNAK İZİ", kimlik: " kaynak izi kimliği", dis: " dış bağlantı",
-      buCevap: "BU SAYFA", kart: "kart: ", kartYok: "müşteri kartı yok", akisYok: "bu müşteri için canlı akış yok", izler: " iz", cizildi: " çizildi",
-      sahipSatir: " satır bu müşterinin (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
+      buCevap: "BU SAYFA", kart: "kart: ", kartYok: "iş ortağı kartı yok", akisYok: "bu iş ortağı için canlı akış yok", izler: " iz", cizildi: " çizildi",
+      sahipSatir: " satır bu iş ortağının (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
       sinaps: "Recla Beyni: çalışan robot = ışık · onay kapısı = çizgi", robotYok: "bu robotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
     en: {baslik: "RECLA BRAIN", kapi: "APPROVAL GATE", kapiAlt: "nothing leaves without your yes", girdi: "INPUT", cikti: "OUTPUT", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "idle", yeni: "new movement", durdu: "feed stopped", okunuyor: "reading data…", canli: "last write ", durduSon: "feed stopped · last update ",
@@ -66,7 +66,7 @@
   function rastgele(t) { return function () { t |= 0; t = t + 0x6D2B79F5 | 0; var x = Math.imul(t ^ t >>> 15, 1 | t); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
   if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
   var MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
-  var YAZI = "rgba(246,244,239,.92)", SOLUK = "#B9B6AC", NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#E8B45A" /* şef fc9292 2 Eki: kırmızı 0 → kötü sonuç Recla Beyni amberi (eeab1bc3:beyin/index.html --bekle) */, AMBER = "#E8B45A", KAPI = "rgba(224,122,87,.95)";
+  var YAZI = "rgba(246,244,239,.92)", SOLUK = "#B9B6AC", NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#E8B45A" /* şef fc9292 2 Eki: kırmızı 0 → kötü sonuç Recla Beyni amberi (eeab1bc3:beyin/index.html --bekle) */, AMBER = "#E8B45A", KAPI = "#E8B45A" /* onarım 1 (şef fc9292, F3 kırmızı/turuncu 0): onay kapısı Recla Beyni amberi, eeab1bc3:beyin/index.html --bekle; açık zeminde #8A5A00 (boya) */;
   // PB v2 (fiş 20260928-2234): robotlar sayfa zemininde · düz zeminde ızgara 0 · mürekkep zemine göre (açık zeminde koyu), yeşil/turuncu ışık aynı
   function duzZemin() { return kok.getAttribute("data-zemin") === "duz" && kok.getAttribute("data-sahne") !== "beyin"; }
   function acikZemin() { if (!duzZemin()) return false; var t = kok.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
@@ -78,7 +78,7 @@
   // PPB (29 Eyl): "1 nokta = 1 kayıt" bilgi taşır → 3:1 · nokta alfası açık .34→.44 (2,26→3,03) · koyu .24→.36 (2,09→3,14) · soluk #6C6B66 [TÜRETİLDİ, yalnız AA]
   // ONARIM 2 · S16: onay kapısı PPB'de Recla Beyni altını (/beyin ile aynı aile): açıkta #8A5A00 (5,62) · koyuda #E8B45A; palet jetonundan okunur
   function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? (pp ? "#6C6B66" : "#6E6D68") : "#B9B6AC"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24));
-    var kp = pp ? (getComputedStyle(kok).getPropertyValue("--pp-kapi") || "").trim() : ""; KAPI = kp || (pp ? (a ? "#8A5A00" : "#E8B45A") : "rgba(224,122,87,.95)"); }
+    var kp = pp ? (getComputedStyle(kok).getPropertyValue("--pp-kapi") || "").trim() : ""; KAPI = kp || (a ? "#8A5A00" : "#E8B45A"); }
 
   // ── ortak veri ──
   var veri = null, veriHata = null, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;
@@ -91,7 +91,7 @@
   // ── bant ──
   function Bant(el) {
     this.el = el; this.tur = el.getAttribute("data-bb"); this.id = el.getAttribute("data-bb-id") || "";
-    // baş gözlemcisi ilk kesimi "?" bırakır (müşteri adı listesi sayfa kaynağına girmesin): müşteri mi genel mi burada çözülür
+    // baş gözlemcisi ilk kesimi "?" bırakır (iş ortağı adı listesi sayfa kaynağına girmesin): iş ortağı mı genel mi burada çözülür
     if (this.tur === "?") { if (/^\/vaka\//.test(location.pathname)) this.id = V.vaka[this.id] || this.id; this.tur = V.musteri.indexOf(this.id) >= 0 ? "musteri" : "genel"; if (this.tur === "genel") this.id = ""; el.setAttribute("data-bb", this.tur); if (this.id) el.setAttribute("data-bb-id", this.id); else el.removeAttribute("data-bb-id"); }
     this.tv = el.querySelector("canvas"); this.c = this.tv.getContext("2d");
     this.durumEl = el.querySelector(".bb-durum span"); this.dugme = el.querySelector("button");
@@ -312,7 +312,7 @@
     return (this._iz = {kim: kim, dis: Object.keys(dis).length});
   };
   Bant.prototype.ciz_musteri = function () {
-    // o müşterinin robot kümesi: kafa içinde iz noktaları (1 nokta = 1 iz, en çok 600 çizilir) · sahip akışı olan müşteride o müşterinin satırları yeşil
+    // o iş ortağının robot kümesi: kafa içinde iz noktaları (1 nokta = 1 iz, en çok 600 çizilir) · sahip akışı olan iş ortağında o iş ortağının satırları yeşil
     var c = this.c, L = this.L, t = T(), kart = V.kart[this.id] || null, v = this.akisi();
     this.basCiz(kart ? kart.ad : this.id, v); this.girdiCiz(); this.kapiCiz(); this.ciktiCiz(kart && kart.odeme === "ödeyen" && odul && odul.satir > 0, odul ? odul.satir : null);
     var A = L.alan, cx = (A.x1 + A.x2) / 2, cy = (A.y1 + A.y2) / 2, rx = (A.x2 - A.x1) / 2 - 8, ry = (A.y2 - A.y1) / 2 - 4;
@@ -554,10 +554,12 @@
     var hepsiDurdu = !veri || durdu(veri), e = oran == null ? 1 : oran, q = 1 - Math.pow(1 - e, 3);
     KUME.forEach(function (k, i) {
       var h = arka.yer[i]; if (!h) return;
-      // üst katmanda (/app) uçuş içeriğin üstünden geçerdi: robot kendi boş kutusunda belirir (soluk + küçükten), kutunun dışına çıkmaz
-      var o = arka.ust ? h : arka.eski && arka.eski[i] ? arka.eski[i] : {x: W / 2 - h.w / 2, y: -h.s - 20};
-      var x = o.x + (h.x - o.x) * q, y = o.y + (h.y - o.y) * q, s = h.s, ox = (h.w - h.s) / 2, u = s / 100, canli = !hepsiDurdu && robotCanli(veri, k[0]);
-      c.save(); if (arka.ust && e < 1) { var mx = h.x + h.w / 2, my = h.y + h.h / 2, sc = .6 + .4 * q; c.globalAlpha = q; c.translate(mx, my); c.scale(sc, sc); c.translate(-mx, -my); }
+      // üst katmanda (/app) robot yalnız boş hücrelerden geçen yolla uçar (arkaYol); yolu yoksa kendi kutusunda belirir (soluk + küçükten)
+      var yol = arka.ust && arka.yol ? arka.yol[i] : null, o = arka.ust ? h : arka.eski && arka.eski[i] ? arka.eski[i] : {x: W / 2 - h.w / 2, y: -h.s - 20}, x, y;
+      if (yol && e < 1) { var f = q * (yol.length - 1), j = Math.min(yol.length - 2, Math.floor(f)), t2 = f - j; x = yol[j][0] + (yol[j + 1][0] - yol[j][0]) * t2; y = yol[j][1] + (yol[j + 1][1] - yol[j][1]) * t2; }
+      else { x = o.x + (h.x - o.x) * q; y = o.y + (h.y - o.y) * q; }
+      var s = h.s, ox = (h.w - h.s) / 2, u = s / 100, canli = !hepsiDurdu && robotCanli(veri, k[0]);
+      c.save(); if (arka.ust && !yol && e < 1) { var mx = h.x + h.w / 2, my = h.y + h.h / 2, sc = .6 + .4 * q; c.globalAlpha = q; c.translate(mx, my); c.scale(sc, sc); c.translate(-mx, -my); }
       var lx = x + h.w / 2; x += ox; c.beginPath();
       for (var t = 0; t <= 40; t++) { var an = t / 40 * Math.PI * 2, cs = Math.cos(an), sn = Math.sin(an); var px = x + (50 + 46 * Math.sign(cs) * Math.pow(Math.abs(cs), .4)) * u, py = y + (50 + 46 * Math.sign(sn) * Math.pow(Math.abs(sn), .4)) * u; t ? c.lineTo(px, py) : c.moveTo(px, py); }
       c.closePath(); c.fillStyle = "#FFFFFF"; c.fill(); c.strokeStyle = a ? "rgba(11,11,11,.30)" : "rgba(246,244,239,.22)"; c.lineWidth = 1.2; c.stroke();
@@ -570,18 +572,44 @@
   }
   var arkaSure = null;
   // ölçüm kancası (tek_arka_olc): yerleşim + her robotun ışığı; yazma yok
-  window.__rcArka = function () { return arka ? {ucti: arka.ucti, ust: arka.ust, durdu: !veri || durdu(veri), yer: arka.yer.map(function (h, i) { return h && {k: KUME[i][0], x: h.x, y: h.y, w: h.w, h: h.h, canli: !!veri && !durdu(veri) && robotCanli(veri, KUME[i][0])}; })} : null; };
+  window.__rcArka = function () { return arka ? {ucti: arka.ucti, ust: arka.ust, ucuyor: !!(arka.yol && arka.yol.some(Boolean)), durdu: !veri || durdu(veri), yer: arka.yer.map(function (h, i) { return h && {k: KUME[i][0], x: h.x, y: h.y, w: h.w, h: h.h, canli: !!veri && !durdu(veri) && robotCanli(veri, KUME[i][0])}; })} : null; };
   window.__rcArkaHarita = function () { var W = innerWidth, G = W < 640 ? 4 : 8, o = doluluk(W, innerHeight, G); return {cw: o.cw, ch: o.ch, G: G, m: Array.prototype.join.call(o.m, "")}; };
+  // onarım 1 · B1 (şef fc9292 · kullanıcı 28 Eyl 22:32 "direkt sitenin arka planina ucarak otursunlar"): /app'te de uçuş, ama yalnız boş hücrelerden.
+  //   Hedef konumdan geriye 8 yönlü genişlik öncelikli arama; her ara konumda robot kutusu (2 px pay) doluluk haritasında boş. Başlangıç: eski yeri
+  //   erişilebilirse o, değilse ekran kenarına değen en yakın boş konum (kenarın dışından girer), o da yoksa erişilen en uzak konum. Tek konumsa yol yok.
+  function arkaYol(o, h, eski, W, H) {
+    var G = o.G, x0 = h.x % G, y0 = h.y % G, nx = Math.floor((W - h.w - x0) / G) + 1, ny = Math.floor((H - h.h - y0) / G) + 1;
+    if (nx < 1 || ny < 1) return null;
+    var n = nx * ny, ata = new Int32Array(n).fill(-2), kuyruk = new Int32Array(n), bas = 0, son = 0, D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    function px(i) { return [x0 + (i % nx) * G, y0 + Math.floor(i / nx) * G]; }
+    function bos(i) { var p = px(i); return !o.dolu(Math.floor((p[0] - 2) / G), Math.floor((p[1] - 2) / G), Math.floor((p[0] + h.w + 2) / G), Math.floor((p[1] + h.h + 2) / G)); }
+    var hedef = Math.round((h.y - y0) / G) * nx + Math.round((h.x - x0) / G); if (hedef < 0 || hedef >= n) return null;
+    var eskiI = eski ? Math.round((eski.y - y0) / G) * nx + Math.round((eski.x - x0) / G) : -1, kenar = -1, uzak = hedef, bulunan = -1;
+    ata[hedef] = -1; kuyruk[son++] = hedef;
+    while (bas < son) {
+      var i = kuyruk[bas++], cx = i % nx, cy = (i - cx) / nx; uzak = i;
+      if (i === eskiI) { bulunan = i; break; }
+      if (kenar < 0 && (cx === 0 || cy === 0 || cx === nx - 1 || cy === ny - 1)) { kenar = i; if (!eski) break; }
+      for (var k = 0; k < 8; k++) { var ax = cx + D[k][0], ay = cy + D[k][1]; if (ax < 0 || ay < 0 || ax >= nx || ay >= ny) continue; var a = ay * nx + ax; if (ata[a] !== -2 || !bos(a)) continue; ata[a] = i; kuyruk[son++] = a; }
+    }
+    var bas0 = bulunan >= 0 ? bulunan : kenar >= 0 ? kenar : uzak; if (bas0 === hedef) return null;
+    var yol = []; for (var z = bas0; z !== -1; z = ata[z]) yol.push(px(z));
+    if (bulunan < 0 && kenar >= 0) { var p0 = yol[0], dis = p0[0] <= x0 ? [-h.w - 12, p0[1]] : p0[1] <= y0 ? [p0[0], -h.h - 12] : p0[0] + h.w >= W - G ? [W + 12, p0[1]] : [p0[0], H + 12]; yol.unshift(dis); }
+    return yol;
+  }
   function arkaUc(ms, hazir) {
     if (!arka) return;
     var yeni = hazir || arkaYerlestir();
-    if (AZ) { arka.yer = yeni; arka.eski = null; arkaCiz(null); arka.ucti = true; return; }
-    arka.eski = arka.ucti ? arka.yer : null; arka.yer = yeni; arka.ucti = true;
-    var t0 = 0, sure = arka.ust ? 500 : ms || 900;
-    (function adim(t) { if (!t0) t0 = t; var o = Math.min(1, (t - t0) / sure); arkaCiz(o); if (o < 1) requestAnimationFrame(adim); else arka.eski = null; })(performance.now());
+    if (AZ) { arka.yer = yeni; arka.eski = null; arka.yol = null; arkaCiz(null); arka.ucti = true; return; }
+    arka.eski = arka.ucti ? arka.yer : null; arka.yer = yeni; arka.ucti = true; arka.yol = null;
+    var t0 = 0, sure = ms || 900;
+    if (arka.ust) { var W = innerWidth, H = innerHeight, o = doluluk(W, H, W < 640 ? 4 : 8), en = 0, eski = arka.eski;
+      arka.yol = yeni.map(function (h, i) { var y = h && arkaYol(o, h, eski && eski[i], W, H); if (y) en = Math.max(en, y.length * o.G); return y; });
+      sure = en ? Math.max(700, Math.min(1400, en / .5)) : 500; }
+    (function adim(t) { if (!t0) t0 = t; var o = Math.max(0, Math.min(1, (t - t0) / sure)); arkaCiz(o);  /* rAF damgası ilk performance.now()'dan önce olabilir: oran < 0 yolun dışına taşırdı */ if (o < 1) requestAnimationFrame(adim); else { arka.eski = null; arka.yol = null; } })(performance.now());
   }
   // anında yeniden otur (uçuşsuz, tek çizim): üst katmanda (/app) içerik robotun yerine gelince
-  function arkaYeniden() { arka.yer = arkaYerlestir(); arka.eski = null; arkaCiz(null); arka.cv.style.visibility = ""; }
+  function arkaYeniden() { arka.yer = arkaYerlestir(); arka.eski = null; arka.yol = null; arkaCiz(null); arka.cv.style.visibility = ""; }
   function arkaDeger(el) { if (!el || !el.getBoundingClientRect) return true; var r = el.getBoundingClientRect(); return arka.yer.some(function (h) { return h && r.left < h.x + h.w + 20 && h.x - 20 < r.right && r.top < h.y + h.h + 20 && h.y - 20 < r.bottom; }); }
   function arkaGozle() {
     var hedef = d.querySelector(".cihaz"); if (!hedef) return;

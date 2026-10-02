@@ -36,7 +36,7 @@
   var KUMELER = [
     ["organizasyon","Organizasyon","ORG","Organization","ORG"],["site","Site","SİTE","Site","SITE"],
     ["satis","Satış","SATIŞ","Sales","SALES"],["kurulum","Kurulum","KURULUM","Setup","SETUP"],
-    ["musteri-bulma","Müşteri bulma","BULMA","Customer finding","FIND"],["birlestirme","Birleştirme","BİRLEŞ","Merging","MERGE"],
+    ["musteri-bulma","Aday bulma","BULMA","Customer finding","FIND"],["birlestirme","Birleştirme","BİRLEŞ","Merging","MERGE"],
     ["yayin","Yayın","YAYIN","Publishing","PUBLISH"],["akis","Akış","AKIŞ","Flow","FLOW"]
   ];
   var KOTU = {hata:1,kaldi:1,sapti:1,eksik:1,yarim:1};
@@ -213,7 +213,7 @@
     });
 
     c.lineWidth = 4 + kapiIsik*4;
-    c.strokeStyle = kapiIsik > 0.02 ? (kapiRenk === "iyi" ? "#34C759" : "#E8B45A") : "rgba(224,122,87,.9)";
+    c.strokeStyle = kapiIsik > 0.02 ? (kapiRenk === "iyi" ? "#34C759" : "#E8B45A") : "#E8B45A"; // onarım 1 (şef fc9292 F3): boştaki kapı turuncu değil, Recla Beyni amberi (eeab1bc3 --bekle)
     c.beginPath();
     if (L.yatay){ c.moveTo(L.kapi.x, L.kapi.y1); c.lineTo(L.kapi.x, L.kapi.y2); } else { c.moveTo(L.kapi.x1, L.kapi.y); c.lineTo(L.kapi.x2, L.kapi.y); }
     c.stroke(); c.lineWidth = 1;

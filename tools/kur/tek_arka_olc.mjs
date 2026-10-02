@@ -45,9 +45,19 @@ async function ac(yol, w, t, fx, ornek) {
   await p.addInitScript(() => { let n = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => { n++; return o(f); }; window.__raf = () => n; });
   await p.goto(U + yol);
   // ornek: açılışta (perde kalkarken robotlar ilk kez oturur) 150 ms'de bir tuvalin kutu dışı boyalı pikseli
-  const acilis = []; if (ornek) { const t0 = Date.now(); while (Date.now() - t0 < 4200) { await p.waitForTimeout(150); acilis.push(await p.evaluate(OLC).then(o => o.disari || 0, () => 0)); } }
+  const acilis = []; if (ornek) { const t0 = Date.now(); while (Date.now() - t0 < 4200) { await p.waitForTimeout(150); acilis.push(await p.evaluate(UCUS).catch(() => ({ boyali: 0, dolu: 0, ucuyor: false }))); } }
   else await p.waitForTimeout(4200); return { p, h, ag, acilis };
 }
+// onarım 1 · B1: uçuş ölçümü (açılışta 150 ms'de bir): tuvalin boyalı pikseli doluluk haritasında DOLU hücreye düşerse 'dolu' (yazı/düğme/kart üstünden
+// geçiş) · robotların SON kutuları dışında boyalı piksel (uçuş yolda) · katman uçuyor mu. Uçuş var = uçarken son kutu dışında ≥ 50 boyalı piksel
+// (ağırlık merkezi ölçütü simetrik girişte kör kaldı: iki yandan gelen robotlar merkezi 4 px oynattı).
+const UCUS = () => { const cv = document.getElementById('rc-arka'), a = window.__rcArka && window.__rcArka(); if (!cv || !window.__rcArkaHarita) return { boyali: 0, dolu: 0, ucuyor: false };
+  const hr = window.__rcArkaHarita(), dpr = cv.width / Math.max(1, cv.clientWidth), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let boyali = 0, dolu = 0, sx = 0, sy = 0;
+  const yer = ((a && a.yer) || []).filter(Boolean); let yolda = 0;
+  for (let i = 3, j = 0; i < d.length; i += 4, j++) if (d[i] > 8) { const x = (j % cv.width) / dpr, y = Math.floor(j / cv.width) / dpr; boyali++; sx += x; sy += y;
+    if (hr.m[Math.floor(y / hr.G) * hr.cw + Math.floor(x / hr.G)] === '1') dolu++;
+    if (!yer.some(r => x >= r.x - 2 && x <= r.x + r.w + 2 && y >= r.y - 2 && y <= r.y + r.h + 2)) yolda++; }
+  return { boyali, dolu, yolda, ucuyor: !!(a && a.ucuyor) }; };
 const OLC = () => {
   const cv = document.getElementById('rc-arka'); if (!cv) return { var: false, oturan: 0, yer: [], dugme: [], canli: [] };
   const cs = getComputedStyle(cv), a = window.__rcArka ? window.__rcArka() : null, ek = document.querySelector('.cihaz .ekranlar');
@@ -95,17 +105,18 @@ const ADIM = [['kaydır', p => p.evaluate(() => { const k = document.querySelect
   ['sistem seç', p => p.evaluate(() => { const b = [...document.querySelectorAll('.ana-yazim button')].find(x => /Strategic|Sistem/.test(x.textContent)); if (b) b.click(); })],
   // başa dön: açılanı kapat, kutuyu boşalt, ekranı başa kaydır → ilk ekrandaki gibi yeniden oturan ≥ 1 (geri gelmeyen robot ✗)
   ['başa dön', async p => { await p.keyboard.press('Escape'); await p.evaluate(() => { const t = document.querySelector('.ana-yazim textarea'); if (t) { t.blur(); } const k = document.querySelector('.ana-ekran .kaydir'); if (k) k.scrollTop = 0; }); await p.mouse.click(5, 805); }]];
-for (const w of [375, 1280]) { const { p, h, acilis } = await ac('/app', w, 'light', 'eski', true); const izler = [{ ad: 'açılış', oturan: 0, gizli: false, kirli: [], gorunmez: [], dugme: [], belirmeDisari: acilis, ok: !acilis.some(Boolean) }];
+for (const w of [375, 1280]) { const { p, h, acilis } = await ac('/app', w, 'light', 'eski', true); const uc = acilis.filter(x => x.ucuyor && x.boyali), yolda = Math.max(0, ...uc.map(x => x.yolda || 0));
+  const izler = [{ ad: 'açılış', oturan: 0, gizli: false, kirli: [], gorunmez: [], dugme: [], belirmeDisari: acilis.map(x => x.dolu), ucus: { ornek: uc.length, yolda }, ok: !acilis.some(x => x.dolu) && yolda >= 50 }];
   for (const [ad, f] of ADIM) { await f(p); const ara = [], AN = [60, 120, 200, 300, 450];
-    // başa dön: robotlar yeniden belirirken (500 ms) beş anda tuval örneklenir; kutu dışı boyalı piksel 0 olmalı
-    if (ad === 'başa dön') for (let i = 0; i < AN.length; i++) { await p.waitForTimeout(AN[i] - (i ? AN[i - 1] : 0)); ara.push((await p.evaluate(OLC)).disari || 0); }
+    // başa dön: robotlar yeniden gelirken (uçuş, onarım 1 · B1) beş anda tuval örneklenir; DOLU hücre üstünde boyalı piksel 0 olmalı
+    if (ad === 'başa dön') for (let i = 0; i < AN.length; i++) { await p.waitForTimeout(AN[i] - (i ? AN[i - 1] : 0)); ara.push((await p.evaluate(UCUS)).dolu || 0); }
     await p.waitForTimeout(900); if (process.env.ARKA_KARE) await p.screenshot({ path: `${process.env.ARKA_KARE}/etk-${w}-${ad.replace(/ /g, '-')}.png` });
     const r = await p.evaluate(OLC), gizli = await p.evaluate(() => getComputedStyle(document.getElementById('rc-arka')).visibility === 'hidden');
     const px = !gizli && r.oturan ? await pikselOlc(p, w, r.yer) : { gorunmez: [], kirli: [] };
     const ok9 = !px.kirli.length && !px.gorunmez.length && !r.dugme.length && !r.disari && !ara.some(Boolean) && (ad !== 'başa dön' || (!gizli && r.oturan >= 1));
     izler.push({ ad, oturan: gizli ? 0 : r.oturan, gizli, ...px, dugme: r.dugme, disari: r.disari, belirmeDisari: ara, ok: ok9 }); }
   const ok9 = izler.every(x => x.ok) && !h.length; if (!ok9) kotu++; sonuc.push({ etkilesim: '/app', w, izler, hata: h, ok: ok9 });
-  console.log(ok9 ? '✓' : '✗', 'etkileşim /app', w, izler.map(x => `${x.ad}: oturan ${x.oturan}${x.gizli ? ' (gizli)' : ''}${x.belirmeDisari.length ? ' · belirmede kutu dışı ' + x.belirmeDisari.join('/') : ''} altı dolu ${x.kirli.length} düğme ${x.dugme.length}`).join(' · '), h[0] || '');
+  console.log(ok9 ? '✓' : '✗', 'etkileşim /app', w, izler.map(x => `${x.ad}: oturan ${x.oturan}${x.gizli ? ' (gizli)' : ''}${x.ucus ? ` · uçuş ${x.ucus.yolda >= 50 ? 'VAR' : 'YOK'} (uçarken örnek ${x.ucus.ornek}, yolda en çok ${x.ucus.yolda} px) · dolu üstü boyalı ${x.belirmeDisari.join('/')}` : x.belirmeDisari.length ? ' · gelirken dolu üstü ' + x.belirmeDisari.join('/') : ''} altı dolu ${x.kirli.length} düğme ${x.dugme.length}`).join(' · '), h[0] || '');
   await p.close(); }
 // (10) F2 (2 Eki şef fark listesi): veri yokken bant kırık değil: tek satır + ölçülen neden (HTTP kodu / ağ), '▶ tekrar' görünmez, 'akış durdu · veri alınamadı' 0
 //      · /app'te üst bant (.bb-app) görünmez (her genişlik). Bant CSS'i sayfalara basılı olduğundan bu satır basımdan sonra yeşerir (kur_tek_onarim.bant_css).
