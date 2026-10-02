@@ -556,8 +556,8 @@ def landing(takvim=""):
       '<p>' + S("GEO robotunun ölçümü bu işlerden biridir, teşhiste seçilebilir: GEO robotu ölçer ve listeler; düzeltme onayınla elle kurulur; aynı sorular yeniden sorulur. Haftalık üç satırlık rapor ve ayda bir tek sayfalık özet gelir. Ay-be-ay, yıllık kilit yok. Sıfırdan yeni bir proje tipi ayrı bir Başlangıç'tır.",
                 "The GEO robot's measurement is one of these jobs and can be picked in the diagnosis: the GEO robot measures and lists; fixes are set up by hand with your approval; the same questions are asked again. A weekly three-line report and a one-page monthly summary arrive. Month to month, no annual lock-in. A brand-new project type is a separate Starter.")
       + ' ' + k("01M2DHQV") + '</p></div></div>'
-      '<p class="duz" style="margin-top:14px">' + S("Fiyat kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
-                                                  "The price is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.") + ' ' + k("01M1A5A5") + '</p>'
+      '<p class="duz" style="margin-top:14px">' + S("Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+                                                  "The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.") + ' ' + k("01M1A5A5") + '</p>'
       '<p class="duz">' + S("Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.",
                             "Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.") + ' ' + k("vnigEOnG") + '</p>'
       '<p class="duz">' + S("İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",

@@ -51,6 +51,34 @@ SSS_EN = ("The diagnosis is free. The first case is free, once for one firm. The
 ALT_JS = ('h=document.querySelector("#hero .pill")', 'h=document.querySelector(".ilk-ekran .pill")')
 
 
+# Onarım 1 · fiyat dili tek (fiş madde 2): varsayılan kullanıcının sözü aylık abonelik 5.000 $ (hafıza fiyat-5000-referans; teklifte
+# zaman anlatılmaz). Teklif bölümü cümlesi (k117) ve JSON-LD Service Offer açıklamaları SSS (k131) ile aynı dile. "sonuç primi" ve
+# "ölçülen ek kârdan" çıkar; ikinci yol (fiyat sitede yazmaz) /karsilastirma #fiyat'ta (birleştirici B17). Sayfada seçim sorusu yok.
+K117 = ("Fiyat kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
+        "Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+K117_EN = ("The price is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.",
+           "The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.")
+# yeni k117 cümlesi SSS (k131) cümlesinin içinde de geçer: eşleme anahtarla (görünür span + TR/EN sözlük satırı)
+FIYAT = [
+    ("k117 görünür", 'data-i18n="k117">' + K117[0] + '<', 'data-i18n="k117">' + K117[1] + '<', 1),
+    ("k117 TR sözlük", '"k117": "' + K117[0] + '"', '"k117": "' + K117[1] + '"', 1),
+    ("k117 EN sözlük", '"k117": "' + K117_EN[0] + '"', '"k117": "' + K117_EN[1] + '"', 1),
+    ("JSON-LD Başlangıç", '"name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."',
+     '"name":"Başlangıç","description":"Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Reklam bütçesi hariç."', 1),
+    ("JSON-LD Profesyonel", '"name":"Profesyonel","description":"Aylık abonelik, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."',
+     '"name":"Profesyonel","price":"5000","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"5000",'
+     '"priceCurrency":"USD","unitCode":"MON"},"description":"Aylık abonelik ayda 5.000 $. Ay-be-ay; reklam bütçesi hariç."', 1),
+]
+
+
+def fiyat(s):
+    """Fiyat dili yaması; uygulanmışsa değişen 0. Kısmen uygulanmışsa DURUR."""
+    for ad, eski, yeni, n in FIYAT:
+        if s.count(yeni) == n and eski not in s: continue
+        s = _bir(s, eski, yeni, n, "fiyat " + ad)
+    return s
+
+
 class Durdu(Exception):
     pass
 
@@ -73,11 +101,15 @@ SIZINTI = [
 
 
 YORUM_IC = re.compile(r"kullanıcı|Kullanıcı|şef|Şef|\b\d{1,2} (?:Eyl|Eki)\b|\b\d{1,2}:\d[\dx]\b|[Oo]narım|ONARIM|denetçi|[Ff]iş\b|SONUC|PR #?\d|"
-                      r"Bilinc/|Robotlar/|/Users/|plan-anlik|fisler/|eylem-defteri|Mac'te|LOCAL ·|WORKTREE ·|DENETİM ·")
+                      r"Bilinc/|Robotlar/|/Users/|plan-anlik|fisler/|eylem-defteri|Mac'te|LOCAL ·|WORKTREE ·|DENETİM ·|"
+                      # Onarım 1 (denetçi incomplete): anayasa S-kodu ("S15-2"), iç iş kodu ("C2 onarım", "Y4 ·", "F1:") ve
+                      # "<gün> Eyl|Eki <saat>" kalıbı da iç nottur.
+                      r"\bS\d{1,2}\b|\b[A-Z]\d{1,2} (?:onarım|·)|\b[A-Z]\d{1,2}:(?!\d)|\b\d{1,2} (?:Eyl|Eki) \d{1,2}:\d")
 
 
 # Kimlikli bloklar (<style id="pb2-site"> · <script id="pb2-site-js"> · pb2-css · bb-css) ortak üreticilerin (kur_pb_v2_site · kur_ppb ·
-# kur_tek_sahne) bayt eşitlik kapılarına bağlı: burada süzülmez, içlerindeki iç not kaynağında (ör. pb2_site.src.js) temizlenmeli → ortak_ic_not().
+# kur_tek_sahne). Onarım 1: yayına giden bu sayfada onların iç notları da süzülür (kaynakta temizlik birleştiricinin B21'i); bu yüzden
+# kur_anasayfa_e.py son basımda EN SON koşar (parca/anasayfa.json istek 2). ortak_ic_not() kalanı raporlar (beklenen 0).
 ORTAK_BLOK = re.compile(r'\bid="(?:pb2-|bb-)')
 
 
@@ -145,13 +177,12 @@ def suz(s):
     say = [0]
 
     def stil(m):
-        if ORTAK_BLOK.search(m.group(1)): return m.group(0)
         ic = re.sub(r"/\*[\s\S]*?\*/", lambda x: (say.__setitem__(0, say[0] + 1), "")[1] if _ic_not(x.group(0)) else x.group(0), m.group(2))
         return m.group(1) + ic + m.group(3)
     s = re.sub(r"(<style\b[^>]*>)([\s\S]*?)(</style>)", stil, s)
 
     def betik(m):
-        if "ld+json" in m.group(1) or ORTAK_BLOK.search(m.group(1)) or not m.group(2).strip(): return m.group(0)
+        if "ld+json" in m.group(1) or not m.group(2).strip(): return m.group(0)
         ic = m.group(2)
         if "//" not in ic and "/*" not in ic: return m.group(0)
         y = _js_yorumsuz(ic)
@@ -184,6 +215,7 @@ def uygula(s):
     """Yama (uygulanmamışsa) + GİZLİLİK süzgeci (her koşuda). İkinci koşuda değişen 0."""
     if 'class="ilk-ekran"' not in s:
         s = yama(s)
+    s = fiyat(s)
     s, _ = suz(s)
     z = sizinti(s)
     if z:
@@ -241,6 +273,15 @@ def sina(s):
     if z: b.append("GİZLİLİK sızıntısı %d: %s" % (len(z), "; ".join("%s %r" % (a, c) for a, _, c in z[:3])))
     for st in re.findall(r"<style\b(?![^>]*\bid=\"(?:pb2-|bb-))[^>]*>([\s\S]*?)</style>", s):
         if any(_ic_not(c) for c in re.findall(r"/\*[\s\S]*?\*/", st)): b.append("<style> içinde iç not taşıyan yorum kaldı"); break
+    yorumlar = [c for st in re.findall(r"<style\b[^>]*>([\s\S]*?)</style>", s) for c in re.findall(r"/\*[\s\S]*?\*/", st)]
+    for at, js in re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", s):
+        if "ld+json" not in at: yorumlar += re.findall(r"(?<![:\"'\\/])//[^\n]*|/\*[\s\S]*?\*/", js)
+    yorumlar += re.findall(r"<!--[\s\S]*?-->", s)
+    ic = [c.strip()[:60] for c in yorumlar if _ic_not(c)]
+    if ic: b.append("yayında iç not taşıyan yorum %d (ortak bloklar dahil): %s" % (len(ic), ic[:3]))
+    for ad, eski, yeni, n in FIYAT:
+        if s.count(yeni) != n or eski in s: b.append("fiyat dili: %s SSS ile aynı değil" % ad)
+    if re.search(r"sonuç primi|ölçülen ek kâr|fiyat rakamı yok|no prices on this page", s): b.append("fiyat dili: eski fiyat sözü duruyor")
     if re.search(r'müşteri', re.sub(r'<script[\s>][\s\S]*?</script>|<style[\s>][\s\S]*?</style>', ' ', s), re.I): b.append('"müşteri" kelimesi')
     m = re.search(r'var TR=(\{.*?\}), EN=(\{.*?\});', s, flags=re.S)
     try:
@@ -274,10 +315,19 @@ def main(argv):
             "JS yorumunda iç yol": s.replace("<script>", "<script>// bkz Bilinc/orkestra/plan-anlik/x.md:12\n", 1),
             "görünür metinde commit": s.replace("Sık sorulanlar</span>", "Sık sorulanlar 7e51674d</span>", 1),
             "HTML yorumunda fiş başlığı": s.replace("<main", "<!-- LOCAL · tek prototip --><main", 1),
+            "ortak blokta S-kodu yorumu": s.replace('<script id="pb2-site-js">', '<script id="pb2-site-js">// S15-2: menü sırası\n', 1),
+            "sayfa betiğinde F1: yorumu": s.replace("<script>", "<script>// F1: zemin denemesi\n", 1),
+            "ortak blokta iş kodu yorumu": s.replace('<script id="pb2-site-js">', '<script id="pb2-site-js">/* C2 onarım 1 · Y4 */', 1),
+            "yorumda gün-ay-saat": s.replace("</style>", "/* tip referansı (28 Eyl 04:55) */</style>", 1),
+            "k117 eski cümle": s.replace(FIYAT[0][2], FIYAT[0][1], 1),
+            "k117 EN eski cümle": s.replace(FIYAT[2][2], FIYAT[2][1], 1),
+            "JSON-LD sonuç primi": s.replace(FIYAT[3][2], FIYAT[3][1], 1),
+            "JSON-LD Profesyonel ek kâr": s.replace(FIYAT[4][2], FIYAT[4][1], 1),
         }
         # süzgecin kendisi de sınanır: sızıntılı yorum süzgeçten geçince kalmamalı (görünür metindeki commit süzülmez, kapı yakalar)
-        for ad in ("CSS yorumunda kullanıcı saati", "JS yorumunda iç yol", "HTML yorumunda fiş başlığı"):
-            if sizinti(suz(kirmizi[ad])[0]): b.append("süzgeç kör: %s" % ad)
+        for ad in ("CSS yorumunda kullanıcı saati", "JS yorumunda iç yol", "HTML yorumunda fiş başlığı", "ortak blokta S-kodu yorumu",
+                   "sayfa betiğinde F1: yorumu", "ortak blokta iş kodu yorumu", "yorumda gün-ay-saat"):
+            if sizinti(suz(kirmizi[ad])[0]) or sina(suz(kirmizi[ad])[0]): b.append("süzgeç kör: %s" % ad)
         kor = [ad for ad, h in kirmizi.items() if h == s or not sina(h)]
         for bk, c in ortak_ic_not(s): print("ortak blok iç notu (kaynağında temizlenmeli, ana sayfa dokunmaz): %s · %s" % (bk, c))
         print("sına: %s · kırmızı %d/%d düştü%s" % ("GEÇTİ" if not b else "KALDI " + "; ".join(b), len(kirmizi) - len(kor), len(kirmizi),

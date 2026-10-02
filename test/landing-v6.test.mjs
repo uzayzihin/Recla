@@ -172,7 +172,7 @@ const KIRMIZI = [
   ['em dash', (h) => h.replace('Paran neden girmiyor?', 'Paran — neden girmiyor?'), 'tire'],
   ['birinci çoğul TR', (h) => h.replace('Onayın olmadan dışarı hiçbir mesaj gitmez.', 'Onayın olmadan bizden dışarı hiçbir mesaj gitmez.'), 'birinci çoğul (TR)'],
   ['birinci çoğul EN', (h) => h.replace('No message goes out without your yes.', 'We send no message without your yes.'), 'birinci çoğul (EN)'],
-  ['fiyat rakamı', (h) => h.replace('bu yüzden sayfada fiyat rakamı yok.', 'başlangıç 990 TL.'), 'fiyat rakamı'],
+  ['fiyat rakamı', (h) => h.replace('data-i18n="k117">Aylık abonelik ayda 5.000 $.', 'data-i18n="k117">Başlangıç 990 TL.'), 'fiyat rakamı'],
   ['"bakım"', (h) => h.replace('Ay-be-ay, yıllık kilit yok.', 'Ay-be-ay bakım, yıllık kilit yok.'), 'bakım'],
   ['izinsiz L2 (her)', (h) => h.replace('Müşteri sonucum henüz yok.', 'Her müşteri sonucum henüz yok.'), 'L2 sözcüğü'],
   ['izinsiz L2 (only, EN)', (h) => h.replace('My client result: none yet.', 'My only client result: none yet.'), 'L2 sözcüğü'],

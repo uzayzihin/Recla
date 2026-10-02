@@ -165,6 +165,13 @@ def app_taban_css(s):
     return s[j + 7:k]
 
 
+def _ana_suz(y):
+    """E anasayfa onarım 1: ana sayfa yayında iç not taşıyan yorumu ortak bloklarda da süzer (kur_anasayfa_e.suz). Kaynak
+    (pb2_bas.src.js · pb2_site.src.js) temizlenene dek (birleştirici B21) bu kıyas ve basım süzülmüş hâle göre yapılır."""
+    import kur_anasayfa_e as E
+    return E.suz(y)[0]
+
+
 def kur(sina=False, surum=None):
     yaz, degisen = {}, []
     b2 = kps.blok()
@@ -172,6 +179,7 @@ def kur(sina=False, surum=None):
         y = ILK.sub(lambda m: BAS + kb.anahtar(r in APP), s, count=1)
         if r not in kps.HARIC: y = kps.ESKI.sub('', y).replace(SON, b2 + SON)
         if r == 'app/index.html': y = app_palet(y)
+        if r == 'index.html': y = _ana_suz(y)
         if y != s: yaz[p] = y; degisen.append(r)
     site = kp.css(False).strip() + '\n'
     yaz[K / 'prototip/palet-site.css'] = site
