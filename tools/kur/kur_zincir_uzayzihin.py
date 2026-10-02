@@ -147,6 +147,66 @@ def hikaye(marka=False):
     return t
 
 
+# ── GİZLİLİK (PARALEL-E-DALGASI "GİZLİLİK", şef 18:1x): tek prototip adresi herkese açık. Yayına giden dosyada
+#   iç dosya yolu · "(Mac'te)" · iç defter/fiş başlığı · commit kısaltması · kişisel biyografi · kullanıcı saat damgası = 0.
+#   Kaynak İzi yalnız okunur adla ("Strategic Marketing · K1481"). Üretici süzer (suz) ve denetler (denetle); --sina kırmızı örnekler.
+BIYO_IM = ('Özyeğin', 'restoran', 'Tokyo', 'tokyo', 'Chrysalis', 'Mahmutbey', 'Endüstri', 'endüstri', 'Web Reader', 'şirketi 2021', 'Teknopark a')  # Web Reader: kullanıcı sözü, birebir
+YASAK_RX = [
+    (r'Bilinc/|Robotlar/|/Users/|plan-anlik|eylem-defteri|fisler/|kadro-hafiza', 'iç dosya yolu'),
+    (r"\(Mac'te\)|Mac'te açılır|yalnız bu Mac", '(Mac\'te)'),
+    (r'LOCAL ·|WORKTREE ·|DENETİM ·|ÜRETİM ·|ONARIM ·|TEK A\b|\bSONUC\b|HUKUM|HIKAYE-KAYNAK|\.md:\d|\.jsonl', 'iç defter/fiş başlığı'),
+    (r'(?<![#\w-])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![\w-])', 'commit kısaltması'),
+    (r'[Kk]ullanıcı,? \d{1,2}[:.]\d|\b\d{1,2}:\d{2}(?::\d{2})?\b', 'saat damgası'),
+    (r'(?<!Strategic Marketing · )(?<!AI Automation · )\(?\bK\d{1,4}\b\)?', 'okunur adsız Kaynak İzi / iç kod'),
+    (r'<!--', 'HTML yorumu'),
+    (r'|'.join(re.escape(x) for x in BIYO_IM), 'kişisel biyografi'),
+]
+
+
+def suz(t, sayfa):
+    """Yayına gidecek sayfadan iç izleri ve kişisel biyografiyi çıkarır (hepsi sayılı)."""
+    t = re.sub(r'<!--.*?-->', '', t, flags=re.S)
+    t = re.sub(r'\s*\(K\d\)', '', t)                                   # iç tuş kodları (K1 · K2 · K4)
+    t = t.replace('(2 Eki 03:59 okuması)', '(2 Ekim 2026 okuması)')     # ölçüm saati yerine gün
+    kutu = ('<span class="bos">████ yıllar ve hikâye: kişisel bilgi, Yusuf İslam Aydın yayına açık '
+            'dediğinde burada durur</span>')
+    if sayfa == 'ana':
+        t, n = re.subn(r'<section id="yol">.*?</section>',
+                       '<section id="yol"><span class="etiket">Yol</span><h2>Yıllar</h2>' + kutu + '</section>', t, flags=re.S)
+    else:
+        t, n = re.subn(r'<section><span class="etiket">Kurulum</span>.*?</section><section><span class="etiket">Çatışma</span>'
+                       r'.*?</section><section><span class="etiket">Çözüm</span>.*?</section>',
+                       '<section><span class="etiket">Yıllar</span>' + kutu + '</section>', t, flags=re.S)
+        t, m = re.subn(r'content="Yusuf İslam Aydın&#x27;ın kendi sözleriyle yılları:[^"]*"',
+                       'content="Yusuf İslam Aydın · The Reader · uzayzihin: kendi sözleriyle hikâye."', t)
+        if m != 3:
+            sys.exit(f'hikâye açıklaması {m}/3')
+    if n != 1:
+        sys.exit(f'{sayfa}: biyografi bölümü bulunamadı')
+    return t
+
+
+def denetle(t):
+    """Yasak iz listesi: [(neden, örnek)]; boş = temiz. <style> içi (renk/CSS) taranmaz."""
+    g = re.sub(r'<style>.*?</style>', '', t, flags=re.S)
+    return [(neden, m.group(0)) for rx, neden in YASAK_RX for m in [re.search(rx, g)] if m]
+
+
+def sina():
+    """Kırmızı örnek: temiz sayfaya her yasak izi tek tek ekle → denetle durdurmalı; temiz sayfa geçmeli."""
+    temiz = suz(ana(), 'ana')
+    if denetle(temiz):
+        print('KIRMIZI temiz sayfa durdu:', denetle(temiz)); return 1
+    ornek = ['Bilinc/orkestra/plan-anlik/x.md', '/Users/thereader/x', "yerel önizleme (Mac'te)", 'LOCAL · iş',
+             'DENETİM · tek', 'uç 7e51674d', 'kullanıcı 06:5x', 'Kaynak İzi K1481', '<!-- yapıcı -->',
+             'Özyeğin Üniversitesi', 'restoran kuruyor', 'eylem-defteri/20261002.jsonl:203', 'SONUC dosyası']
+    kalan = [o for o in ornek if not denetle(temiz.replace('</main>', '<p>' + o + '</p></main>'))]
+    yesil = 'Strategic Marketing · K1481'
+    yanlis = denetle(temiz.replace('</main>', '<p>' + yesil + '</p></main>'))
+    print(f'kırmızı {len(ornek) - len(kalan)}/{len(ornek)} durdu · kaçan {kalan} · okunur adlı Kaynak İzi yanlış alarm {len(yanlis)}')
+    return 0 if not kalan and not yanlis else 1
+
+
 def yaz(yol, icerik):
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     with open(yol, 'w', encoding='utf8') as f:
@@ -154,15 +214,28 @@ def yaz(yol, icerik):
 
 
 if __name__ == '__main__':
-    if '--marka' in sys.argv:  # ikinci seçenek: yalnız verilen klasöre, depoya değil
-        cik = sys.argv[sys.argv.index('--marka') + 1]
-        yaz(os.path.join(cik, 'index.html'), ana(True)); yaz(os.path.join(cik, 'hikaye', 'index.html'), hikaye(True))
-        print(f'ikinci seçenek yazıldı: {cik}'); sys.exit(0)
-    a, h = ana(), hikaye()
+    if '--sina' in sys.argv:
+        sys.exit(sina())
+    if '--denetle' in sys.argv:  # depodaki basılı sayfalar
+        hata = 0
+        for y in ('index.html', os.path.join('hikaye', 'index.html')):
+            d = denetle(open(os.path.join(HEDEF, y), encoding='utf8').read())
+            print(f'{YOL}/{y}: {"temiz" if not d else d}'); hata += len(d)
+        sys.exit(1 if hata else 0)
+    if '--marka' in sys.argv or '--hikaye-tam' in sys.argv:  # yalnız verilen klasöre, depoya değil (yayına gitmez)
+        bay = '--marka' if '--marka' in sys.argv else '--hikaye-tam'
+        cik = sys.argv[sys.argv.index(bay) + 1]
+        m = bay == '--marka'
+        yaz(os.path.join(cik, 'index.html'), suz(ana(m), 'ana') if m else ana())
+        yaz(os.path.join(cik, 'hikaye', 'index.html'), suz(hikaye(m), 'hikaye') if m else hikaye())
+        print(f'{bay} yazıldı: {cik}'); sys.exit(0)
+    a, h = suz(ana(), 'ana'), suz(hikaye(), 'hikaye')
     for ad, t in (('ana', a), ('hikaye', h)):
         for yasak in ('müşteri', '—', '#000000', '#000;', 'rgba(0,0,0', 'basılsın mı', 'olsun mu', 'onayı bekliyor', 'FF0033'):
             if yasak in t:
                 sys.exit(f'{ad}: yasak dizgi {yasak!r}')
+        if denetle(t):
+            sys.exit(f'{ad}: gizlilik {denetle(t)}')
     yaz(os.path.join(HEDEF, 'index.html'), a)
     yaz(os.path.join(HEDEF, 'hikaye', 'index.html'), h)
     shutil.copyfile(os.path.join(KAYNAK, 'og.png'), os.path.join(HEDEF, 'og.png'))
