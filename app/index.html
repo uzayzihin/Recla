@@ -1161,6 +1161,13 @@ html.rc-tabaka :is(#rc-serit,.bb-app,.renk-serit){filter:brightness(.55);pointer
 /* ── TEK UYUM F1 (2 Eki · şef fark listesi · kullanıcı 1 Eki 22:59 "prorottipin içinde farklı prototip aktifleşiyor / ben istemiyorum bunu" · 23:04 "sanki
    prototip tek onaylanmış ve canlıya almışız gibi"): /app tek sürüm. Renk anahtarı satırı ve 1280 sol prototip paneli (senaryo/renk/açıklama) yok. ── */
 html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}
+/* ── TEK UYUM F4 (2 Eki · şef fark listesi · Q2 ölçümü: Claude iPhone menü adı "Claude" serif ≈22 pt; alt sekme çubuğu yok) ──
+   Menü adı "Recla" sistemin serif ailesinde (iOS New York · ui-serif) 22 px 500; karşılama başlığı aynı ailede 500 [TÜRETİLDİ: referans ekranlarda karşılama yok,
+   Claude'un adı ve karşılaması aynı serifle yazılır]; gövde yazısı sistem sans (Q2 "aynı aile"). Sekme çubuğu ve onun alt payı yok. */
+#kok .cm-marka{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-size:22px;font-weight:500;letter-spacing:0}
+#kok .karsila h1{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-weight:500;letter-spacing:-.01em}
+#kok .sekme-cubugu{display:none!important}
+#kok .alt-bosluk{height:calc(24px + var(--ga))}
 /* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): geniş ekranda tek menü tuşu sitedeki yerinde (sol üst, 1160 px kapsayıcı:
    1280'de x=60-108 · 1440'ta x=140-188); cihaz çerçevesinin içindeki menü tuşu gizli, çekmece yine çerçevede açılır */
 .app-ust{display:none}
@@ -1563,6 +1570,7 @@ function OnayEkrani() {
   return h`<${Sayfa} baslik="Onay" sol=${h`<${MenuDugme}/>`} yenile=${yenile}>
     <div className="icerik">
       <${BugunKart}/>
+      <div className="liste"><button className="satir" onClick=${() => ui.git("cevap")}><span className="orta"><span>Cevaplar</span><span className="alt">Gelen cevaplar ve yanıt taslakları</span></span><${Ik} ad="ok" s="ok"/></button></div>
       ${ui.ayar.test && h`<div className="bant"><${Ik} ad="kalkan"/><span><b>Test modu açık.</b> Onayladıkların gerçek alıcıya gitmez. Daha › Test modu.</span></div>`}
       ${ui.aktifIs === "ch" && ui.sistem === "ch-sk" && h`<div className="bant"><${Ik} ad="kalkan"/><span>${SK_BANT}</span></div>`}
       <div className="grup">
@@ -2721,7 +2729,7 @@ function Cekmece({acik}) {
       ${(soh || []).map(k => h`<button key=${k.id} className="cm gecmis" onClick=${() => git({tur: "konusma", id: k.id})} tabIndex=${t}><${Ik} ad="sohbet" st=${{width: 20, height: 20, color: "var(--etiket2)"}}/><span style=${{flex: 1}}>${k.ad}</span>${k.okunmamis > 0 ? DURUM_IK.bekliyor : ""}</button>`)}
     </nav>
     <div className="cekmece-alt" style=${{borderTop: 0}}>
-      <button className="avatar" style=${{width: 44, height: 44, fontSize: 17, background: "linear-gradient(180deg,var(--avatar-ust),var(--kirmizi))", color: "#fff"}} tabIndex=${t} aria-label=${(ui.kisi || "Profil") + " · işletmeler"} onClick=${secici}>${(ui.kisi || "S")[0]}</button><span style=${{flex: 1}}></span>
+      <button className="avatar" style=${{width: 44, height: 44, fontSize: 17, background: "linear-gradient(180deg,var(--avatar-ust),var(--kirmizi))", color: "#fff"}} tabIndex=${t} aria-label=${(ui.kisi || "Profil") + " · ayarlar ve daha fazlası"} onClick=${() => { haptik(4); ui.cekmeceKapat(); ui.git("daha"); }}>${(ui.kisi || "S")[0]}</button><span style=${{flex: 1}}></span>
       <button className="dg birincil" style=${{flex: "none", borderRadius: 24, height: 48, padding: "0 20px"}} tabIndex=${t} onClick=${() => { ui.cekmeceKapat(); ui.yeniSohbet(""); }}><${Ik} ad="arti"/>${ETIKET.yeni}</button></div>
   </aside>`;
 }
@@ -2729,7 +2737,7 @@ const ISLER_P3 = [["Aday listesi · Kadıköy kuaförleri", "6 işletme · bugü
 function IslerSayfa() {
   const ui = useUI(); const ISLER = ui.is.ciktilar;
   return h`<${Sayfa} baslik=${ETIKET.ciktilar} sol=${h`<${GeriDugme} etiket="Geri"/>`}>
-    <div className="icerik"><div className="grup"><div className="grup-alt">Robotların ürettiği her şey: listeler, teklifler, raporlar.</div>
+    <div className="icerik"><div className="liste"><button className="satir" onClick=${() => ui.git("musteri")}><span className="orta"><span>Adaylar</span><span className="alt">Robotların bulduğu adaylar ve iş ortakları</span></span><${Ik} ad="ok" s="ok"/></button></div><div className="grup"><div className="grup-alt">Robotların ürettiği her şey: listeler, teklifler, raporlar.</div>
       ${!ISLER.length && h`<div className="bos"><img src=${ui.robot} alt=""/><b>Henüz çıktı yok</b><span>MONEY IN yolu seçilince listeler ve taslaklar burada birikir.</span></div>`}
       ${ISLER.length > 0 && h`<div className="liste" style=${{"--girinti": "58px"}}>${ISLER.map(([ad, alt, ik], i) => h`<button className="satir" key=${ad} onClick=${() => ui.push({tur: "cikti", i})}><span className="ikon-kutu" style=${{background: "var(--kirmizi)"}}><${Ik} ad=${ik}/></span><span className="orta"><span>${ad}</span><span className="alt">${alt}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>`}</div>
       <div className="ornek">${ui.is.ad} · robot çıktıları</div></div>
@@ -2750,7 +2758,7 @@ function AnaEkran() {
   const adimlar = [["İlk müşteri adaylarını bul", (db.musteri || []).length > 0, () => ui.yeniSohbet(icpKisa(is) ? `${icpKisa(is)} segmentinde 10 yeni lead ara` : "Yeni lead ara")], ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 lead'e email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];
   const gonder = () => { const t = yk.acik(yazi).trim(); if (!t) return; if (IS.mesgul) { kuyrugaAt(t); setYazi(""); yk.kapat(); return; } haptik(8); setYazi(""); ui.yeniSohbet(t); };
   return h`<${Sayfa} baslik=${h`<span className="nb-ad">Recla</span><small className="nb-alt">satış robotu</small>`} sinif="ana-ekran" sol=${h`<${MenuDugme}/>`} sag=${h`<${React.Fragment}><${KarsilaZil}/><button className="nav-dugme" aria-label=${ETIKET.yeni} onClick=${() => ui.yeniSohbet("")}><${Ik} ad="yaz"/></button><//>`} kucuk=${true}
-    altKisim=${h`<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}><${Kuyruk} duzenle=${doldur}/>${yk.palet}<div className="kutu">
+    altKisim=${h`<div className="ana-yazim" style=${{paddingBottom: "calc(12px + var(--ga))"}}><${Kuyruk} duzenle=${doldur}/>${yk.palet}<div className="kutu">
       <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" className=${yazi && yazi === ilkRef.current ? "ilk" : null} onFocus=${() => boyla(false)} onBlur=${() => { if (ta.current && yazi === ilkRef.current) ta.current.style.height = ""; }} placeholder=${ipuGoster(isD.mesgul, ipucu)}
         onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; yk.yazildi(e); ipuGirdi(e.target.value); }}
         onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(); } }}></textarea>${yazi && h`<button className="temizle" aria-label="Temizle" onClick=${() => { setYazi(""); if (ta.current) { ta.current.style.height = "auto"; ta.current.focus(); } }}><${Ik} ad="x"/></button>`}

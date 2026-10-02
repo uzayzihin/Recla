@@ -459,3 +459,10 @@ html.rc-tabaka :is(#rc-serit,.bb-app,.renk-serit){filter:brightness(.55);pointer
 /* ── TEK UYUM F1 (2 Eki · şef fark listesi · kullanıcı 1 Eki 22:59 "prorottipin içinde farklı prototip aktifleşiyor / ben istemiyorum bunu" · 23:04 "sanki
    prototip tek onaylanmış ve canlıya almışız gibi"): /app tek sürüm. Renk anahtarı satırı ve 1280 sol prototip paneli (senaryo/renk/açıklama) yok. ── */
 html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}
+/* ── TEK UYUM F4 (2 Eki · şef fark listesi · Q2 ölçümü: Claude iPhone menü adı "Claude" serif ≈22 pt; alt sekme çubuğu yok) ──
+   Menü adı "Recla" sistemin serif ailesinde (iOS New York · ui-serif) 22 px 500; karşılama başlığı aynı ailede 500 [TÜRETİLDİ: referans ekranlarda karşılama yok,
+   Claude'un adı ve karşılaması aynı serifle yazılır]; gövde yazısı sistem sans (Q2 "aynı aile"). Sekme çubuğu ve onun alt payı yok. */
+#kok .cm-marka{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-size:22px;font-weight:500;letter-spacing:0}
+#kok .karsila h1{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-weight:500;letter-spacing:-.01em}
+#kok .sekme-cubugu{display:none!important}
+#kok .alt-bosluk{height:calc(24px + var(--ga))}

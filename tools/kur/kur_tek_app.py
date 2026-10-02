@@ -729,6 +729,13 @@ UYUM_YAMA = [
      '    document.documentElement.classList.toggle("rc-tabaka", !!tabakaAcik);\n    const f = e => { if (e.key === "Escape" && !e.defaultPrevented) { if (tabakaAcik)'),
     # F1 (2 Eki · şef fark listesi): /app'te renk seçimi yok (palet/tema denemeleri /karsilastirma'da); Ayarlar › Görünüm'de yalnız tema (uygulama ayarı)
     ('\n        <${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>\n      <${GorunumYazi}/>', '</div>\n      <${GorunumYazi}/>'),
+    # F4 (2 Eki · şef fark listesi · Q2: Claude iPhone'da alt sekme çubuğu yok, gezinme sol menü): sekme çubuğu yok → Cevaplar Onay'dan, Adaylar (S14 korunan liste)
+    #   İşler'den (aday listesi robotun çıktısı), Daha menünün altındaki profil dairesinden (Claude: alttaki "R" hesap/ayarlar); ana yazma alanı sekme payını bırakmaz
+    ('      <${BugunKart}/>\n', '      <${BugunKart}/>\n      <div className="liste"><button className="satir" onClick=${() => ui.git("cevap")}><span className="orta"><span>Cevaplar</span><span className="alt">Gelen cevaplar ve yanıt taslakları</span></span><${Ik} ad="ok" s="ok"/></button></div>\n'),
+    ('<div className="icerik"><div className="grup"><div className="grup-alt">Robotların ürettiği her şey: listeler, teklifler, raporlar.</div>\n',
+     '<div className="icerik"><div className="liste"><button className="satir" onClick=${() => ui.git("musteri")}><span className="orta"><span>Adaylar</span><span className="alt">Robotların bulduğu adaylar ve iş ortakları</span></span><${Ik} ad="ok" s="ok"/></button></div><div className="grup"><div className="grup-alt">Robotların ürettiği her şey: listeler, teklifler, raporlar.</div>\n'),
+    ('aria-label=${(ui.kisi || "Profil") + " · işletmeler"} onClick=${secici}>', 'aria-label=${(ui.kisi || "Profil") + " · ayarlar ve daha fazlası"} onClick=${() => { haptik(4); ui.cekmeceKapat(); ui.git("daha"); }}>'),
+    ('<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}>', '<div className="ana-yazim" style=${{paddingBottom: "calc(12px + var(--ga))"}}>'),
 ]
 
 
