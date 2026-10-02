@@ -30,14 +30,14 @@
   var S = {
     tr: {baslik: "RECLA BEYNİ", kapi: "ONAY KAPISI", kapiAlt: "sen onaylamadan gitmez", girdi: "GİRDİ", cikti: "ÇIKTI", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "boşta", yeni: "yeni hareket", okunuyor: "veri okunuyor…", canli: "son yazım ", durduSon: "son kayıt ",
-      veriYok: "kayıt okunamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
+      veriYok: "kayıt okunamadı", cevrimdisi: "çevrimdışı · son okuma ", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
       bekliyor: " bekliyor", tekrar: "▶ tekrar", nehir: "AKIŞ NEHRİ · son ", satir: " satır", kaynak: "KAYNAK İZİ", kimlik: " kaynak izi kimliği", dis: " dış bağlantı",
       buCevap: "BU SAYFA", kart: "kart: ", turAday: "aday", turOrtak: "iş ortağı", turKendi: "kendi işi", kartYok: "iş ortağı kartı yok", akisYok: "bu iş ortağı için canlı akış yok", izler: " iz", cizildi: " çizildi",
       sahipSatir: " satır bu iş ortağının (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
       sinaps: "Recla Beyni: çalışan robot = ışık · onay kapısı = çizgi", robotYok: "bu robotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
     en: {baslik: "RECLA BRAIN", kapi: "APPROVAL GATE", kapiAlt: "nothing leaves without your yes", girdi: "INPUT", cikti: "OUTPUT", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "idle", yeni: "new movement", okunuyor: "reading data…", canli: "last write ", durduSon: "last record ",
-      veriYok: "records unavailable", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
+      veriYok: "records unavailable", cevrimdisi: "offline · last read ", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
       bekliyor: " waiting", tekrar: "▶ replay", nehir: "FLOW RIVER · last ", satir: " rows", kaynak: "SOURCE TRACE", kimlik: " source-trace ids", dis: " outside links",
       buCevap: "THIS PAGE", kart: "card: ", turAday: "prospect", turOrtak: "partner", turKendi: "own business", kartYok: "no partner card", akisYok: "no live feed for this partner", izler: " traces", cizildi: " drawn",
       sahipSatir: " rows are this partner's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named robots", calisan: " running", sistem: " systems", arac: " tools",
@@ -71,8 +71,13 @@
   var veri = null, veriHata = null, sahipHata = {}, sahipVeri = {}, odul = null, sonGorulen = null, yuklendi = false;
   //   (yazıcı 15 dk'da bir yazar, kayıt olmasa da tazelenir → kayıt 2 sa 10 dk eskiyken "canlı · son yazım 27 dk önce" yazıyordu).
   function sonKayit(v) { var z = 0; ((v && v.son) || []).forEach(function (r) { var t = Date.parse(r && r.zaman); if (t > z) z = t; }); return z ? new Date(z).toISOString() : null; }
-  function durdu(v) { var z = sonKayit(v); return !z || (Date.now() - new Date(z).getTime()) > DURDU_DK * 60000; }
-  function al(u) { return fetch(u, {cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  // Service worker ağ yokken önbellekteki son kopyayı X-Recla-Onbellek başlığıyla (önbelleğe yazılış anı) verir: o veri canlı sayılmaz,
+  //   durum satırı "çevrimdışı · son okuma <saat>" yazar, ışık sönük kalır.
+  function onbellek(v) { return (v && v.__onbellek) || null; }
+  function durdu(v) { if (onbellek(v)) return true; var z = sonKayit(v); return !z || (Date.now() - new Date(z).getTime()) > DURDU_DK * 60000; }
+  function al(u) { return fetch(u, {cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(r.status);
+    var ob = r.headers && r.headers.get ? r.headers.get("X-Recla-Onbellek") : null;
+    return r.json().then(function (j) { if (ob && !isNaN(Date.parse(ob)) && j && typeof j === "object") Object.defineProperty(j, "__onbellek", {value: ob}); return j; }); }); }
 
   // ── bant ──
   function Bant(el) {
@@ -180,7 +185,7 @@
   Bant.prototype.basCiz = function (alt, v) {
     var L = this.L, k = this.kafa(), t = T(), canli = v && !durdu(v), odulVar = odul && odul.satir > 0;
     this.robot(k.x, k.y, k.s, canli, odulVar);
-    var hal = !v ? t.veriYok + " (" + (veriHata || "████") + ")" : (durdu(v) ? t.durduSon + once(sonKayit(v) || v.son_yazim) : (this.halIsik > .02 ? t.yeni : t.bosta));
+    var hal = !v ? t.veriYok + " (" + (veriHata || "████") + ")" : onbellek(v) ? t.cevrimdisi + saat(onbellek(v)) : (durdu(v) ? t.durduSon + once(sonKayit(v) || v.son_yazim) : (this.halIsik > .02 ? t.yeni : t.bosta));
     var x = L.dar || L.dikey ? k.x + k.s + 10 : k.x, y1 = L.dar || L.dikey ? k.y + 10 : 16, y2 = L.dar || L.dikey ? k.y + 28 : k.y + k.s + 16;
     if (L.dar || L.dikey) { this.yazi(this.sigdir(t.baslik + (alt ? " · " + alt : ""), (L.dikey ? L.W - 8 : L.kapi.x - 10) - x, 11), x, y1, {p: 11}); this.yazi("● " + hal, x, y2, {r: canli ? yesilYazi() : SOLUK, k: "500"}); }
     else { this.yazi(t.baslik, 14, 14, {p: 11}); if (alt) this.yazi(alt, 14 + 96, 14, {r: SOLUK, k: "500"}); this.yazi("● " + hal, k.x, y2, {r: canli ? yesilYazi() : SOLUK, k: "500", p: 10}); }
@@ -328,6 +333,7 @@
     {
       if (durdu(v)) el.setAttribute("data-durdu", ""); else el.removeAttribute("data-durdu");
       parca.unshift((durdu(v) ? t.durduSon : t.canli) + once(sonKayit(v) || v.son_yazim));
+      if (onbellek(v)) parca.unshift(t.cevrimdisi + saat(onbellek(v)));
       var sy = v.sayac || {};
       if (this.tur === "cevap") { var iz = this.kaynakIzi(); parca.push(iz.kim.length + t.kimlik, iz.dis + t.dis); }
       else if (this.tur === "robot") {
@@ -529,7 +535,7 @@
     var W = innerWidth, H = innerHeight, G = W < 640 ? 4 : 8, o = doluluk(W, H, G);
     return arka.yer.some(function (h) { return h && o.dolu(Math.floor(h.x / G), Math.floor(h.y / G), Math.floor((h.x + h.w) / G), Math.floor((h.y + h.h) / G)) > 0; });
   }
-  function robotCanli(v, k) { if (!v || !v.son) return false; return v.son.some(function (s) { return s && s.robot === k && (Date.now() - Date.parse(s.zaman)) <= CANLI_DK * 60000; }); }
+  function robotCanli(v, k) { if (!v || !v.son || onbellek(v)) return false; return v.son.some(function (s) { return s && s.robot === k && (Date.now() - Date.parse(s.zaman)) <= CANLI_DK * 60000; }); }
   function arkaCiz(oran) {
     if (!arka) return;
     var cv = arka.cv, c = arka.c, W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
