@@ -1,0 +1,61 @@
+{
+  "kod": "app",
+  "sayfalar": [
+    {
+      "yol": "/app",
+      "baslik": "Recla /app",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false
+    },
+    {
+      "yol": "/app/moduller",
+      "baslik": "Beş modül (CRM · Randevu · Takvim · E-posta · Ödeme)",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false
+    },
+    {
+      "yol": "/app/hesaplar",
+      "baslik": "Hesaplar ve roller",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false
+    },
+    {
+      "yol": "/app/mentor",
+      "baslik": "Mentor · 12 adım",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false
+    }
+  ],
+  "rewrite": [
+    {
+      "source": "/app/moduller",
+      "destination": "/app/moduller/index.html"
+    },
+    {
+      "source": "/app/hesaplar",
+      "destination": "/app/hesaplar/index.html"
+    },
+    {
+      "source": "/app/mentor",
+      "destination": "/app/mentor/index.html"
+    }
+  ],
+  "rewrite_kaldir": [
+    {
+      "source": "/app/:yol",
+      "destination": "/app",
+      "neden": "sahte 200: /app/<her şey> /app'in kopyasını 200 ile veriyordu (BEKLEYEN-PROTOTIPLER-TEK-OLCUM.md ek bulgu 2). Kalkınca tanımsız /app/<yol> açık 404; gerçek alt sayfalar kendi dosyasından (yukarıdaki rewrite + /app/runkeyboard e-runkeyboard parçasından)."
+    }
+  ],
+  "rewrite_kalir": [
+    {
+      "source": "/app",
+      "destination": "/app/index.html"
+    }
+  ],
+  "not": "app_menu: /app yan menüsünü bu işçi (e-app) üretir; kur_tek_app.py e_menu() tools/kur/parca/*.json içindeki app_menu:true sayfaları yan menüye kendiliğinden bağlar — birleştirici parçaları koyduktan sonra `python3 tools/kur/kur_tek_app.py` yeniden basar. /app/runkeyboard bağı yan menüde sabit (sayfa e-runkeyboard'un). /app/* sitemap'e girmez (noindex başlığı vercel.json /app/:path* ile sürer; K1481). /app alt yolları SPA hash ekranlarıdır (#a-onay, #a-aktifisler …), gerçek yol değildir; /app/onay, /app/is gibi adresler rewrite kalkınca 404 olur ve hiçbir sayfa bunlara bağlanmıyor (bu dalda iç href taraması: 0). /app#/adim/N (ve /app/#/adim/N) /app/mentor#/adim/N'ye yönlenir (Ö7 Mentor /app yüzü; /mentor 'Bu adımı uygulamada aç' bağı). Gizlilik: kur_tek_app.py baş bloğu da süzer → son basımda kur_ppb/kur_pb_v2/kur_birlesik'ten SONRA koşmalı (onlar yorumlu blok basar)."
+}
