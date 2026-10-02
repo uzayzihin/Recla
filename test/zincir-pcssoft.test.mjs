@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAYFA = readFileSync(path.join(KOK, 'zincir/pcssoft/index.html'), 'utf8');
+const MARKA = readFileSync(path.join(KOK, 'zincir/pcssoft/marka/index.html'), 'utf8');
 
 const IC_IZ = [
   /Bilinc\//, /Robotlar\//, /\/Users\//, /eylem-defteri/, /plan-anlik/, /\(Mac'te\)/,
@@ -57,4 +58,18 @@ test('bulunabilirlik: 10 soru sayfada ve JSON-LD\'de eşit · görünür son gü
   assert.equal(sss(SAYFA), 10);
   assert.equal(jsonldSoru(SAYFA), 10);
   assert.match(SAYFA, /<time datetime="\d{4}-\d\d-\d\d"/);
+});
+
+test('marka sürümü (/zincir/pcssoft/marka/): aynı kapılar · renk yalnız marka jetonları + PPB · varsayılan PPB sayfası marka rengini taşımaz', () => {
+  assert.deepEqual(icIz(MARKA), []);
+  assert.equal(portalBagi(MARKA), false);
+  assert.equal(musteri(MARKA), false);
+  assert.equal(ff0033(MARKA), false);
+  assert.match(MARKA, /<meta name="robots" content="noindex,nofollow">/);
+  assert.equal(/zincir\/pcssoft\/marka/.test(readFileSync(path.join(KOK, 'sitemap.xml'), 'utf8')), false);
+  assert.equal(sss(MARKA), 10);
+  assert.equal(jsonldSoru(MARKA), 10);
+  assert.match(MARKA, /--pcs-buyuk:#C85A17/);
+  assert.equal(/C85A17|C3550E/i.test(SAYFA), false, 'varsayılan sayfada marka rengi');
+  assert.equal(/<select|data-palet|data-pp=/.test(MARKA), false, 'seçici');
 });

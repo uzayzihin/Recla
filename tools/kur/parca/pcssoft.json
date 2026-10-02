@@ -1,7 +1,20 @@
 {
   "kod": "pcssoft",
   "sayfalar": [
-    {"yol": "/zincir/pcssoft", "baslik": "PCSsoft · Her 7 günde canlı sistem, kurucuyla birebir", "ust_menu": true, "app_menu": false, "sitemap": false}
+    {
+      "yol": "/zincir/pcssoft",
+      "baslik": "PCSsoft · Her 7 günde canlı sistem, kurucuyla birebir",
+      "ust_menu": true,
+      "app_menu": false,
+      "sitemap": false
+    },
+    {
+      "yol": "/zincir/pcssoft/marka/",
+      "baslik": "PCSsoft · marka rengi sürümü (#C85A17)",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false
+    }
   ],
   "rewrite": [],
   "not": [
@@ -11,6 +24,14 @@
     "Bağ isteği (birleştirici): /zincir önizleme sayfası ile kardeş sayfalar (/zincir/cryptohighway, /zincir/uzayzihin) bu sayfaya bağlanır; bu sayfa onlara bağlanmadı çünkü bu worktree'de yoklar (çıkmaz 0 kuralı). Birleşince bu sayfanın alt gezin listesine (ul.zs-gezin) '/zincir' girdisi eklenmesi istenir.",
     "Ortak üst menü (pb2) eklenirse: sayfanın kendi şeridi div.zs-serit'tir (header.ust değil), çakışmaz; şeritte TR·EN (rc-dil ortak) ve aynı teşhis çağrısı (/#teshis-formu) var.",
     "Renk: PPB jetonları (prototip/palet-site.css PPB satırları). pcssoft kendi turuncusu #C85A17 (20261002-ZINCIR-RENK-KARARI-SONUC.md §3) UYGULANMADI: bağlam kuralı 'renk = PPB' + renk kararının kendi 'uygulama 0' satırı. İkinci seçenek olarak yazılı; sayfada seçici yok (A20 · V3).",
-    "/prototip/serit.js bu sayfaya eklenmedi: bağlam kuralı 'tek prototip işaretini birleştirici koyar' + sayfa içinde palet/tema/senaryo seçici açılmaz."
-  ]
+    "/prototip/serit.js bu sayfaya eklenmedi: bağlam kuralı 'tek prototip işaretini birleştirici koyar' + sayfa içinde palet/tema/senaryo seçici açılmaz.",
+    "Onarım 1 (şef): ikinci seçenek görünür sayfa /zincir/pcssoft/marka/ (noindex, sitemap dışı, şeritli, seçici yok). Varsayılan /zincir/pcssoft (PPB). Marka sürümünde izin dışı renk yalnız renk kararı §4 jetonları: #C85A17 #C3550E #09090B #FAFAFA. Karşılaştırma sayfasını birleştirici basar."
+  ],
+  "karsilastirma": {
+    "baslik": "pcssoft rengi · PPB ↔ marka",
+    "sol": "/zincir/pcssoft",
+    "sag": "/zincir/pcssoft/marka/",
+    "soz": "A24 birebir",
+    "ders": "K1832"
+  }
 }
