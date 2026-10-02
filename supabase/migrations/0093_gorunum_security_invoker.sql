@@ -17,16 +17,22 @@
 --   · YAZMA DA AÇIK (yerel PG16): wa_outbound_sessions tek tablodan basit seçim →
 --     otomatik güncellenebilir görünüm. Sahibinin haklarıyla çalıştığı için anon bu
 --     görünüm üzerinden wa_sessions satırını UPDATE 1 · DELETE 1 yapabiliyor (Supabase
---     varsayılan "grant all" izinleriyle). Canlıda yazma DENENMEDİ (ölçüm yazma ister).
+--     varsayılan "grant all" izinleriyle). Giriş yapmış işletme A da B'nin satırını UPDATE 1
+--     (kiracılar arası yazma). Canlıda yazma DENENMEDİ (ölçüm yazma ister).
 --
 -- BU MIGRATION:
 --   1) İki görünüme security_invoker = true (PG15+): okuyan kendi RLS'iyle okur.
 --   2) anon ve authenticated'dan BÜTÜN izinler geri alınır (select · insert · update ·
 --      delete · truncate · references · trigger; yalnız select yetmez, bkz. YAZMA DA AÇIK).
---      İkisini de okuyan uygulama kodu yok
---      (origin/main a1c525d2'de git grep: app/ ve supabase/functions/ içinde 0 kullanım;
---      yalnız n8n akış notları ve uygula.sh). n8n ve sunucu işlevleri servis rolüyle
---      ya da postgres bağlantısıyla okur; bu göç onları ETKİLEMEZ.
+--      İkisini de okuyan uygulama kodu yok (origin/main a1c525d2'de git grep: app/ ve
+--      supabase/functions/ içinde 0 kullanım).
+--      n8n OKUYUCULARI: "Recla - WhatsApp Inbound (Baileys webhook)" (2f2b5d56, düğüm
+--      match-lead: FROM wa_outbound_sessions, kimlik recla-postgres; yedek 20260928-020641
+--      :7 active:true, :42/:294) ve "Recla - WhatsApp Outbound (Baileys)" (3dbb8316).
+--      Canlıda 2 Eki 10:1x n8n.sh liste (GET): İKİSİ DE KAPALI. Açılırlarsa doğrudan
+--      Postgres bağlantısıyla okurlar: bağlantı oturum açabilen bir rolle kurulur;
+--      anon/authenticated PostgREST'in geçtiği rollerdir, bu göç yalnız onların iznini
+--      alır. postgres ve service_role ETKİLENMEZ (yerel: ikisi de 2 satır okur).
 --   3) Görünüm yoksa ya da görünüm değilse (canlı şema kayması) NOTICE bırakıp geçer.
 --
 -- GERİ ALMA (önerilmez, açığı geri getirir):
