@@ -336,7 +336,7 @@ def mentor_sayfa(v, dur_tab, basim):
              '<div class="ilk"><b>Birlikte başlamak istersen</b><p>Teşhis görüşmesi iste; görüşmede işinin bu yolun hangi adımında durduğunu ve sıradakini yazılı alırsın.</p>'
              '<a class="ikincil" href="#cagriBaslik">Görüşmeye git</a></div></section>')
     g.append('<section class="bolum" aria-labelledby="sisBaslik" id="sistemler"><h2 id="sisBaslik">Bu yolu yürüten sistemler</h2>'
-             '<p>Durumlar <a href="/robots">robotlar sayfasından</a> okunur; bu sayfa basılırken (%s) okundu. Robotlar sayfasında satırı olmayan sistem «henüz tanımlanmadı» görünür.</p>'
+             '<p>Durumlar <a href="/robots">robotlar sayfasından</a> okunur; robotlar sayfasının ölçüm anı: %s. Robotlar sayfasında satırı olmayan sistem «henüz tanımlanmadı» görünür.</p>'
              '<ul class="sistemler">%s</ul></section>'
              % (E(tarih(basim)), "".join("<li><span>%s</span>%s</li>" % (E(s), dz(s)) for s in sis)))
     g.append('<section class="bolum" aria-labelledby="yolBaslik"><h2 id="yolBaslik">12 adım</h2><p>Bir adıma dokun: ne, neden, nasıl ve kaçınılacak hata açılır.</p>'
@@ -465,7 +465,8 @@ def kapilar(ad, govde, stil, izin):
 def uret():
     v = json.loads((KUR / "mentor/mentor.json").read_text(encoding="utf-8"))
     p = json.loads((KUR / "mentor/portal-cryptohighway.json").read_text(encoding="utf-8"))
-    basim = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    # B33 (2 Eki): sayfada basım saati değil verinin kendi saati: durumların kaynağı robots.html, o da envanter-son.json ölçümünden basılır ("an")
+    basim = json.loads((KUR / "envanter-son.json").read_text(encoding="utf-8"))["an"].replace("T", " ")[:16]
     dt = durumlar()
     g1, ids = mentor_sayfa(v, dt, basim)
     g2 = portal_sayfa(v, p)
