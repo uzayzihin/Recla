@@ -15,6 +15,8 @@ K = pathlib.Path(__file__).resolve().parents[2]
 CIKTI = K / 'karsilastirma/index.html'
 VERI = K / 'tools/kur/kars-duragan.json'
 ESKI_RENK = K / 'tools/kur/tek-kars.json.onceki-20261002-e'
+FIYAT_B56 = ("Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. "
+             "Ölçülen yeni kârdan %10 performans payı.")   # B56 · /satin-al fiyat satırıyla birebir
 ESKI_KIRMIZI = ('#FF0033', '#E0002E')   # eski prototip /app rengi: sayfada hiçbir yerde görünmez (örnek kutusu da kalktı)
 SURUM = [('eski', 'En eski'), ('mevcut', 'Mevcut · canlı'), ('guncel', 'Yeni tasarım')]
 YUZEY = [('site', 'recla.app ana sayfa', '/'), ('app', 'recla.app/app', '/app')]
@@ -118,7 +120,7 @@ def sayfa():
                 if s == 'eski':
                     d, sb = gorsel(None, w, g, eski_ad=v['eski'][yz]); alt = f'{ESKI_TARIH[yz]} hâli'
                 else:
-                    d, sb = gorsel(f'd-{yz}-{s}', w, g); alt = ('canlı recla.app' if s == 'mevcut' else 'tek prototip') + f' · çekim {gun}'
+                    d, sb = gorsel(f'd-{yz}-{s}', w, g); alt = ('canlı recla.app' if s == 'mevcut' else 'taslak') + f' · çekim {gun}'   # A20: görünen "prototip" 0 (denetçi 2 Eki)
                 bolum.append(sekil(d, sb, sad, alt, w, OLCUM_NOTU if s in ('eski', 'mevcut') else None))
             bolum.append('</div>')
         bolum.append('</section>')
@@ -144,16 +146,16 @@ def sayfa():
         f'<tbody>{"".join(sat)}</tbody></table></div>'
         '<h3>Yeni tasarımın paleti (PPB)</h3><div class="tablo"><table><thead><tr><th scope="col">Jeton</th><th scope="col">Açık</th><th scope="col">Koyu</th></tr></thead>'
         f'<tbody>{ppb}</tbody></table></div>'
-        '<h3>Eski prototip rengi</h3>'
+        '<h3>Eski taslak rengi</h3>'
         '<p>Eski kırmızı tema kaldırıldı; yeni tasarımda ve bu sayfada renk örneği yok.</p></section>')  # şef 2 Eki · A21-A23
-    # ── 4 · fiyat: iki yol (varsayılan + ikinci yol), seçici yok ──
+    # ── 4 · fiyat: iki yol (varsayılan + ikinci yol), seçici yok · varsayılan cümle B56 (şef 2 Eki 23:5x, /satin-al fiyat satırıyla birebir) ──
     fv, fvs = gorsel('d-fiyat-varsayilan', 375, g); fi, fis = gorsel('d-fiyat-ikinci', 375, g)
     parca.append(
         '<section id="fiyat" aria-labelledby="fiyat-b"><h2 id="fiyat-b">Fiyat · iki yol</h2>'
-        '<p>Satın alma sayfasındaki fiyat kartı. Varsayılan yol sayfada görünen: aylık 5.000 $. İkinci yol yalnız burada durur: tutar sitede yazılmaz, '
+        '<p>Satın alma sayfasındaki fiyat kartı. Varsayılan yol sayfada görünen: ' + e(FIYAT_B56) + ' İkinci yol yalnız burada durur: tutar sitede yazılmaz, '
         'teklif görüşmesinde söylenir.</p>'
         '<p class="not">Kaynak İzi (ikinci yol): AI Automation · Deploy Your Subagents Army · K1533 · K1535</p>'
-        f'<div class="yan yan-375 yan-iki">{sekil(fv, fvs, "Varsayılan · aylık 5.000 $", "sayfada görünen", 375)}'
+        f'<div class="yan yan-375 yan-iki">{sekil(fv, fvs, "Varsayılan · " + FIYAT_B56, "sayfada görünen", 375)}'
         f'{sekil(fi, fis, "İkinci yol · fiyat sitede yazılmaz", "yalnız bu sayfada", 375)}</div></section>')
     # ── 5 · zincir: her sitenin PPB hâli ↔ kendi markası ──
     z = ['<section id="zincir" aria-labelledby="zincir-b"><h2 id="zincir-b">Zincir siteleri · PPB ↔ kendi rengi</h2>'

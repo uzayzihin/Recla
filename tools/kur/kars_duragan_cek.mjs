@@ -3,7 +3,7 @@
 //   yerel sunucu) + fiyat kartının iki yolu + üç zincir sitesinin PPB ↔ marka ilk ekranı. EN ESKİ görseller zaten var (eski çekim, arşiv ağaçları;
 //   değişmez) ve yeniden çekilmez. Her çekimde ekranın renkleri ölçülür (zemin · yazı · vurgu · ilk ekrandaki ana düğme).
 // Çıktı: karsilastirma/gorsel/d-<ad>.webp · tools/kur/kars-duragan.json (görsel listesi + renk + çekim günü). Sürüm kimliği sayfaya YAZILMAZ (gizlilik).
-//   node tools/kur/kars_duragan_cek.mjs [--yalniz guncel|mevcut|ek]
+//   node tools/kur/kars_duragan_cek.mjs [--yalniz guncel|mevcut|ek|fiyat]   (fiyat: yalnız fiyat kartının iki yolu · B56 onarımı 2 Eki)
 import { chromium, sunucu, K } from './tek_fark/srv.mjs';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -91,12 +91,12 @@ for (const w of [375, 1280]) {
     await cek('app-guncel', U + '/app', w, { proto: true, yuzey: 'app', surum: 'guncel' });
   }
 }
-if (!yalniz || yalniz === 'ek') {
+if (!yalniz || yalniz === 'ek' || yalniz === 'fiyat') {
   // Fiyat: aynı kart, iki yol (varsayılan · ikinci yol); ikinci yol sayfanın kendi gizli bloğu, burada yalnız görüntü için açılır.
   await cek('fiyat-varsayilan', U + '/satin-al', 375, { proto: true, oge: '.sa-kart', yuzey: 'fiyat', surum: 'varsayilan' });
   await cek('fiyat-ikinci', U + '/satin-al', 375, { proto: true, oge: '.sa-kart', yuzey: 'fiyat', surum: 'ikinci',
     hazirla: () => { document.querySelectorAll('[data-fiyat-yolu]').forEach(e => { e.hidden = e.getAttribute('data-fiyat-yolu') !== 'a'; }); } });
-  for (const z of ['pcssoft', 'cryptohighway', 'uzayzihin']) {
+  if (yalniz !== 'fiyat') for (const z of ['pcssoft', 'cryptohighway', 'uzayzihin']) {
     await cek(`zincir-${z}-ppb`, `${U}/zincir/${z}`, 375, { proto: true, yuzey: 'zincir-' + z, surum: 'ppb' });
     await cek(`zincir-${z}-marka`, `${U}/zincir/${z}/marka/`, 375, { proto: true, yuzey: 'zincir-' + z, surum: 'marka' });
   }
@@ -116,6 +116,7 @@ if (py.status) { console.error(py.stderr); process.exit(1); }
 
 const tut = (eski, y, anahtar) => [...eski.filter(x => !y.some(n => n.anahtar === x.anahtar)), ...y];
 const gun = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' });
-const cikti = { cekim: gun, eski: ESKI, gorsel: tut(kayit.gorsel || [], yeni.gorsel), renk: tut(kayit.renk || [], yeni.renk) };
+// --yalniz fiyat: sayfadaki 'çekim <gün>' yalnız site/app görsellerini adlandırır; onlar yeniden çekilmediği için gün korunur
+const cikti = { cekim: yalniz === 'fiyat' ? (kayit.cekim || gun) : gun, eski: ESKI, gorsel: tut(kayit.gorsel || [], yeni.gorsel), renk: tut(kayit.renk || [], yeni.renk) };
 writeFileSync(JSON_YOL, JSON.stringify(cikti, null, 1) + '\n');
 console.log('görsel', yeni.gorsel.filter(g => g.dosya).length, '· ████', yeni.gorsel.filter(g => !g.dosya).length, '· webp', py.stdout.trim(), '· renk', yeni.renk.length);
