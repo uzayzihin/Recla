@@ -359,11 +359,11 @@ Z .pb2-cekmece-bas b::before{width:17px;height:13px}
 
 /* B4 (birleştirici 2 Eki): ortak kabuk gölgeleri rgba(var(--golge-rgb),a) · koyu tema yuvarlak --cip2 / kenar --cizgi (PPB jetonu); #000 ve #303030/#3A3A39 0 */
 /* Erişim: satır içi bağlantı kaynak izi çipinin dokunma alanının üstünde · esnek satırlarda dokunma alanları üst üste binmez · odak sabit alt çubuğun altında kalmaz */
-Z p.kayit-bag{margin-top:16px}
+Z .kayit-bag{margin-top:16px}
 Z .pb2-adlar a,A .beyin-ust > a{margin-block:0!important}
 A .serit-robot .pb2-satir-bag{padding:0!important;margin:0!important}
 Z:has(.alt-cubuk){scroll-padding-bottom:120px}
 Z{scroll-padding-top:88px}
 Z code.k:focus-visible{outline:2px solid var(--murekkep)!important;outline-offset:2px}
 Z [data-kaydir]:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
-Z p.kayit-bag > a{margin-block:0!important}
+Z .kayit-bag a{margin-block:0!important}

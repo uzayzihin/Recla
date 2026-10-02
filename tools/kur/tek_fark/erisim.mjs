@@ -56,7 +56,8 @@ for (const w of [375, 1280]) {
           const k=h.closest('a[href],button,[tabindex]:not([tabindex="-1"]),input,select,textarea,summary');if(k&&k!==e&&!k.contains(e)&&!e.contains(k)){o.push(ad(e)+' ← '+ad(k));break;}}}
       window.scrollTo(0,0);return o;})()`);
     // X4: ana sayfa ad satırı · robot şeridi · Recla Beyni üst bağlantısı · X5: kayıt bağlantısı. Öteki satır içi çakışmalar (kaynak izi çipi ↔ komşu satır) bilgi olarak sayılır.
-    for (const t of ort) { const s = t.split(' ← ')[0]; if (/^a "(robotlar|sistemler|araçlar)"/.test(t) || /pb2-satir-bag|Recla Beyni/.test(t) || t.includes('a.hep') || /^a "[^"]*" ← a(\.hep)? "/.test(t) && y === '/') ekle('X4', `${y} ${w}: ${t}`);
+    const adlar = new Set(await p.evaluate(`(()=>{const ad=${adOf};return [...document.querySelectorAll('nav.pb2-adlar a')].map(ad);})()`));
+    for (const t of ort) { const s = t.split(' ← ')[0]; if (adlar.has(s) || /^a "(robotlar|sistemler|araçlar)"/.test(t) || /pb2-satir-bag|Recla Beyni|a\.hep/.test(t)) ekle('X4', `${y} ${w}: ${t}`);
       else if (/kayıt|kaydı|hareket|Günlüğü/i.test(s) && !s.startsWith('code.k')) ekle('X5', `${y} ${w}: ${t}`); else bilgi.push(`${y} ${w}: ${t}`); }
     // X9 · kayan bölge
     const kay = await p.evaluate(`(()=>{const ad=${adOf};return [...document.querySelectorAll('body *')].filter(e=>{const cs=getComputedStyle(e);return /auto|scroll/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&e.getClientRects().length&&cs.visibility!=='hidden'&&!e.closest('[aria-hidden="true"],.menu-panel:not(.acik)')})
