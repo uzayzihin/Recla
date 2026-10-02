@@ -58,6 +58,8 @@ K117 = ("Fiyat kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülme
         "Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
 K117_EN = ("The price is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.",
            "The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.")
+K169 = ("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.", "Ad, telefon, işletme adı. " + SSS_TR[1])
+K169_EN = ("Name, phone, business name. Free, once, no obligation.", "Name, phone, business name. " + SSS_EN[1])
 # yeni k117 cümlesi SSS (k131) cümlesinin içinde de geçer: eşleme anahtarla (görünür span + TR/EN sözlük satırı)
 FIYAT = [
     ("k117 görünür", 'data-i18n="k117">' + K117[0] + '<', 'data-i18n="k117">' + K117[1] + '<', 1),
@@ -68,6 +70,10 @@ FIYAT = [
     ("JSON-LD Profesyonel", '"name":"Profesyonel","description":"Aylık abonelik, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."',
      '"name":"Profesyonel","price":"5000","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"5000",'
      '"priceCurrency":"USD","unitCode":"MON"},"description":"Aylık abonelik ayda 5.000 $. Ay-be-ay; reklam bütçesi hariç."', 1),
+    # teşhis formunun alt satırı (k169): ücretsiz olan yalnız teşhis; fiyat cümlesi SSS ile birebir
+    ("k169 görünür", 'data-i18n="k169">' + K169[0] + '<', 'data-i18n="k169">' + K169[1] + '<', 1),
+    ("k169 TR sözlük", '"k169": "' + K169[0] + '"', '"k169": "' + K169[1] + '"', 1),
+    ("k169 EN sözlük", '"k169": "' + K169_EN[0] + '"', '"k169": "' + K169_EN[1] + '"', 1),
 ]
 
 
@@ -289,7 +295,8 @@ def sina(s):
     if hero and 'class="pill' in hero.group(0): b.append("hero'da ikinci çağrı (aynı ekranda iki çağrı)")
     if re.search(r'[İi]lk vaka[^.]*ücretsiz|first case is (separate from the Starter and )?free', s): b.append('"ilk vaka ücretsiz" cümlesi duruyor (29 Eyl kararı)')
     if 'querySelector(".ilk-ekran .pill")' not in s: b.append("alt çubuk ilk ekran çağrısını izlemiyor")
-    if s.count(SSS_TR[1]) != 3 or s.count(SSS_EN[1]) != 1: b.append("SSS fiyat cümlesi kullanıcı sözüyle (aylık 5.000 $) değil: TR %d/3 · EN %d/1" % (s.count(SSS_TR[1]), s.count(SSS_EN[1])))
+    s_ = s.replace(K169[1], "").replace(K169_EN[1], "")   # k169 alt satırı fiyat cümlesini taşır; SSS sayımı onsuz
+    if s_.count(SSS_TR[1]) != 3 or s_.count(SSS_EN[1]) != 1: b.append("SSS fiyat cümlesi kullanıcı sözüyle (aylık 5.000 $) değil: TR %d/3 · EN %d/1" % (s_.count(SSS_TR[1]), s_.count(SSS_EN[1])))
     if 'querySelector("#hero .pill")' in s: b.append("alt çubuk hâlâ #hero .pill izliyor (öğe yok → çubuk hep gizli)")
     if '<a href="/developers">/developers</a>' not in gov or not re.search(r'<p class="aciklama sss-alt">Son güncelleme: \d{1,2} \S+ \d{4}</p>', gov): b.append("SSS altı: /developers bağı ya da Son güncelleme yok")
     if not re.search(r'"@type":"FAQPage","@id":"https://recla.app/#sss","dateModified":"\d{4}-\d\d-\d\d"', s): b.append("FAQPage dateModified yok")
@@ -350,6 +357,8 @@ def main(argv):
             "SSS altında /developers yok": s.replace('<a href="/developers">/developers</a>', '', 1),
             "Son güncelleme ayrı time öğesi": re.sub(r'Son güncelleme: (\d{1,2} \S+ \d{4})', r'Son güncelleme: <time>\1</time>', s, count=1),
             "FAQPage dateModified yok": re.sub(r'("@id":"https://recla.app/#sss",)"dateModified":"[\d-]+",', r'\1', s, count=1),
+            "k169 'Ücretsiz, bir kez' geri gelir": s.replace(FIYAT[5][2], FIYAT[5][1], 1),
+            "k169 EN 'Free, once' geri gelir": s.replace(FIYAT[7][2], FIYAT[7][1], 1),
         }
         # süzgecin kendisi de sınanır: sızıntılı yorum süzgeçten geçince kalmamalı (görünür metindeki commit süzülmez, kapı yakalar)
         for ad in ("CSS yorumunda kullanıcı saati", "JS yorumunda iç yol", "HTML yorumunda fiş başlığı", "ortak blokta S-kodu yorumu",
