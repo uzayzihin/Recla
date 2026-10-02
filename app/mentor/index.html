@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Recla · Mentor (prototip)</title>
+<title>Recla · Mentor</title>
 <script src="/prototip/serit.js" defer></script>
 <style>
 
@@ -14,18 +14,18 @@
   --vurgu:#C85A3A; --vurgu-metin:#A03F24; --dugme:#A03F24; --dugme-yazi:#FFFFFF;
   --pil:#34C759; --kotu:#B3261E;
   
-  --bekle:#E8B45A;
+  --bekle:#8A5A00; --bar:rgba(249,249,247,.86); --cekmece:#F3F3F0;
   --yazi:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
   --es:ui-monospace,"SF Mono",Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --zemin:#151515; --kart:#20201F; --cip:#262626; --cip2:#323232; --murekkep:#F0EFEC; --soluk:#A9A69C; --cizgi:#363635;
-  --vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --kotu:#F28B82; color-scheme:dark;
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --kotu:#F28B82; --bekle:#E8B45A; --bar:rgba(21,21,21,.86); --cekmece:#111111; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --zemin:#151515; --kart:#20201F; --cip:#262626; --cip2:#323232; --murekkep:#F0EFEC; --soluk:#A9A69C; --cizgi:#363635;
-  --vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --kotu:#F28B82; color-scheme:dark;
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --kotu:#F28B82; --bekle:#E8B45A; --bar:rgba(21,21,21,.86); --cekmece:#111111; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -58,7 +58,7 @@ h3{font-size:17px;line-height:1.3;margin:0;font-weight:600}
 .olgu{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
 .olgu span{font-size:14px;background:var(--cip2);border-radius:10px;padding:6px 10px;color:var(--soluk)}
 .olgu b{color:var(--murekkep);font-weight:600}
-.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;padding:18px;min-width:0}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;padding:18px;min-width:0}
 .kart .ac{color:var(--soluk);font-size:15px;margin:0 0 12px}
 .dugme{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--dugme);color:var(--dugme-yazi);font-weight:600;cursor:pointer;font-size:17px;text-decoration:none}
 .dugme2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--cizgi);border-radius:22px;background:var(--kart);cursor:pointer;font-weight:600;text-decoration:none;color:var(--murekkep)}
@@ -66,7 +66,7 @@ h3{font-size:17px;line-height:1.3;margin:0;font-weight:600}
 .ornek{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;border:1px dashed var(--soluk);color:var(--soluk);vertical-align:middle}
 
 
-.cip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--cizgi);background:var(--cip2);font:600 13px/1 var(--es);color:var(--murekkep);cursor:pointer}
+.cip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--cizgi);background:var(--cip2);font:600 13px/1 var(--es);color:var(--murekkep);cursor:pointer}
 .cip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--vurgu)}
 .cip-kutu{position:absolute;z-index:30;max-width:min(320px,calc(100vw - 32px));background:var(--murekkep);color:var(--zemin);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(var(--golge-rgb),.18)}
 .cip-kutu[hidden]{display:none}
@@ -85,7 +85,7 @@ h3{font-size:17px;line-height:1.3;margin:0;font-weight:600}
 .beyin-ust{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--soluk);margin-bottom:8px}
 .beyin-dugum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 @media (min-width:1000px){.beyin-dugum{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.dugum{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border-radius:14px;background:var(--kart);border:1px solid var(--cizgi)}
+.dugum{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 14px;border-radius:22px;background:var(--kart);border:1px solid var(--cizgi)}
 .dugum svg{flex:none}
 .dugum div{min-width:0}
 .dugum b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}
@@ -98,7 +98,7 @@ h3{font-size:17px;line-height:1.3;margin:0;font-weight:600}
 footer{max-width:1240px;margin:0 auto;padding:8px 16px 32px;color:var(--soluk);font-size:13px;border-top:1px solid var(--cizgi)}
 footer p{margin:8px 0}
 @media (prefers-reduced-motion:reduce){.bildirim{transition:none}}
-.hata-kutu{padding:14px;border-radius:14px;background:var(--cip2);color:var(--kotu);font-weight:600}
+.hata-kutu{padding:14px;border-radius:22px;background:var(--cip2);color:var(--kotu);font-weight:600}
 
 
 .prototip-serit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;background:var(--cip2);border-bottom:1px solid var(--cizgi);font-size:14px;color:var(--murekkep)}
@@ -112,7 +112,7 @@ footer p{margin:8px 0}
 <style>
 body{display:block}
 .kabuk{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
-.yan{display:none;background:var(--cip2);border-right:1px solid var(--cizgi);padding:12px;flex-direction:column;gap:6px}
+.yan{display:none;background:var(--cekmece);border-right:1px solid var(--cizgi);padding:12px;flex-direction:column;gap:6px}
 .yan.acik{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:30;box-shadow:0 0 0 100vmax rgba(var(--golge-rgb),.35);overflow-y:auto}
 @media (min-width:1000px){.kabuk{grid-template-columns:268px minmax(0,1fr)}.yan{display:flex;position:sticky;top:0;height:100vh}.menu-dugme{display:none !important}}
 .yan-logo{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px;font-weight:700;font-size:19px}
@@ -129,7 +129,7 @@ body{display:block}
 .sistem-sec span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sistem-sec small{color:var(--soluk);font-size:12px;white-space:nowrap}
 main{max-width:980px}
-.bolum-kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.bolum-kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;padding:14px 16px;margin-bottom:12px}
 .bolum-bas{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .bolum-bas b{font-size:17px}
 .bolum-bas span{color:var(--soluk);font-size:14px}
@@ -142,7 +142,7 @@ a.mkart:first-of-type{margin-top:8px}
 .geri{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;color:var(--vurgu-metin);font-weight:600}
 .kutular{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0}
 @media (min-width:760px){.kutular{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kutu{border-radius:14px;background:var(--kart);border:1px solid var(--cizgi);padding:12px 14px}
+.kutu{border-radius:22px;background:var(--kart);border:1px solid var(--cizgi);padding:12px 14px}
 .kutu h4{margin:0 0 4px;font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:var(--soluk);font-weight:600}
 .kutu.hata h4{color:var(--kotu)}
 .kutu p{margin:0;font-size:15px}
@@ -150,7 +150,7 @@ a.mkart:first-of-type{margin-top:8px}
 .komut{font-family:var(--es);font-size:13px;background:var(--cip2);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;margin:6px 0 0}
 .calistir-alan{position:sticky;bottom:0;background:linear-gradient(transparent,var(--zemin) 30%);padding:18px 0 12px}
 .calistir-alan .dugme{width:100%}
-dialog{border:0;border-radius:20px;padding:0;background:var(--kart);color:var(--murekkep);width:min(440px,calc(100vw - 32px));box-shadow:0 24px 64px rgba(var(--golge-rgb),.3)}
+dialog{border:0;border-radius:22px;padding:0;background:var(--kart);color:var(--murekkep);width:min(440px,calc(100vw - 32px));box-shadow:0 24px 64px rgba(var(--golge-rgb),.3)}
 dialog::backdrop{background:rgba(var(--golge-rgb),.4)}
 .pencere{padding:18px;display:grid;gap:10px}
 .pencere .satir{display:flex;gap:8px}
@@ -160,19 +160,27 @@ ul.liste li{padding:12px 0;border-top:1px solid var(--cizgi);display:grid;gap:4p
 ul.liste li:first-child{border-top:0}
 ul.liste time{color:var(--soluk);font-size:13px}
 .uyari .ornek{align-self:flex-start;flex:none}
-.uyari{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:14px;background:var(--cip2);font-size:14px;color:var(--soluk);margin:10px 0}
+.uyari{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:22px;background:var(--cip2);font-size:14px;color:var(--soluk);margin:10px 0}
 .beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+@media (max-width:599px){.beyin-dugum{grid-template-columns:minmax(0,1fr)}}
 a.yan-logo{text-decoration:none;color:var(--murekkep)}
 .yan .grup{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin:14px 12px 0}
 @media (min-width:1000px){.yan{overflow-y:auto}}
 .is-secici svg,.sistem-sec svg{flex:none}
-.proto-bant{font-size:12.5px;line-height:1.4;padding:6px 16px;text-align:center;background:var(--cip);color:var(--soluk);border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
 @media (min-width:1000px){.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 .dugum .durum{overflow-wrap:normal}
+.cb{position:sticky;top:0;z-index:20;height:60px;padding:0 8px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--cizgi);border-bottom:0}
+.cb-sol{justify-self:start;display:flex}.cb-sag{justify-self:end;display:flex;gap:4px}
+.cb-yuv{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:var(--kart);border:1px solid var(--cizgi);box-shadow:0 1px 3px rgba(var(--golge-rgb),.06),0 4px 14px rgba(var(--golge-rgb),.05);color:var(--murekkep);cursor:pointer;text-decoration:none;flex:none}
+.cb-yuv svg{width:22px;height:22px}
+.cb-orta{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;min-width:0;max-width:240px;line-height:1.25;text-align:center;border:0;background:transparent;padding:0 4px;color:var(--murekkep);cursor:pointer;font:inherit}
+.cb-ad{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cb-alt{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:400;color:var(--soluk);white-space:nowrap;max-width:100%}
+.cb-alt span{overflow:hidden;text-overflow:ellipsis}
+@media (min-width:1000px){.cb #menuDugme{display:none !important}}
 </style>
 </head>
 <body>
-<div class="proto-bant" role="note">Prototip · örnek kayıtlar. Canlıda bu adreste açılacak; burada hiçbir şey kaydedilmez, hiçbir yere gönderilmez.</div>
 <div class="kabuk">
   <aside class="yan" id="yan" aria-label="Uygulama menüsü">
     <a class="yan-logo" href="/"><span id="robotLogo"></span>Recla</a>
@@ -193,15 +201,14 @@ a.yan-logo{text-decoration:none;color:var(--murekkep)}
       <a href="/app/runkeyboard">The Run Keyboard</a>
       <a href="/mentor">Mentor haritası</a>
     </nav>
-    <p class="not">Prototip · robota giden istek 0</p>
+    <p class="not">Bu ekrandan robota giden istek: 0</p>
   </aside>
   <div class="govde">
-    <header class="ust"><div class="ust-ic">
-      <button class="menu-dugme" id="menuDugme" type="button" aria-label="Menüyü aç" aria-controls="yan" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
-      <button class="sistem-sec" type="button" title="select system"><small>select system</small><span>Strategic Marketing</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
-      <div class="bosluk"></div>
-    </div></header>
-    <div class="prototip-serit" id="prototipSerit" role="note"><span class="ornek">prototip</span><span>Deneme ekranı: «Çalıştır» robota bir şey göndermez; İşler ve Onay'a düşen kayıtlar örnektir.</span></div>
+    <header class="ust cb">
+      <div class="cb-sol"><button class="cb-yuv" id="menuDugme" type="button" aria-label="Menüyü aç" aria-controls="yan" aria-expanded="false"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h14M4 11h10M4 15h12"/></svg></button></div>
+      <button class="cb-orta" type="button" title="select system" aria-label="Mentor · select system: Strategic Marketing"><span class="cb-ad">Mentor</span><span class="cb-alt"><span>Strategic Marketing</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></span></button>
+      <div class="cb-sag"><a class="cb-yuv" href="/app" aria-label="Recla /app'e dön"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="2"/><rect x="12.5" y="3.5" width="6" height="6" rx="2"/><rect x="3.5" y="12.5" width="6" height="6" rx="2"/><rect x="12.5" y="12.5" width="6" height="6" rx="2"/></svg></a></div>
+    </header>
     <main id="ekran"></main>
   </div>
 </div>
@@ -211,7 +218,7 @@ a.yan-logo{text-decoration:none;color:var(--murekkep)}
     <h3 id="pBaslik">Bu adımı çalıştır</h3>
     <p class="ac" id="pAc" style="margin:0;color:var(--soluk);font-size:15px"></p>
     <div class="komut" id="pKomut"></div>
-    <div class="uyari"><span class="ornek">örnek</span><span>Prototipte komut robota gitmez. Sonuç listeye örnek kayıt olarak düşer.</span></div>
+    <div class="uyari"><span>Köprü bağlı değil: komut bugün robota gitmez. Sonuç listeye örnek kayıt olarak düşer.</span></div>
     <div class="satir"><button class="dugme2" value="vazgec" type="submit">Vazgeç</button><button class="dugme" value="gonder" type="submit" id="pGonder">Gönder</button></div>
   </form>
 </dialog>
@@ -292,7 +299,7 @@ const R = {
       "<div><dt>CS B1-B12</dt><dd>Kaynak izi kodu: adımın dayandığı başvuru metnindeki yer; çipe dokununca açılır.</dd></div>" +
       "<div><dt>Recla Beyni</dt><dd>Robotların ve sistemlerin durumu; robotlar sayfasından okunur.</dd></div>" +
       "</dl>" +
-      '<section class="beyin" aria-label="Recla Beyni"><div class="beyin-ust"><b>Recla Beyni · bu motorun sistemleri ve durumları</b><span><span class="ornek">örnek</span> durumlar /robots ölçümünden, canlı değil</span>' + "</div>" +
+      '<section class="beyin" aria-label="Recla Beyni"><div class="beyin-ust"><b>Recla Beyni · bu motorun sistemleri ve durumları</b><span>Durumlar /robots ölçümünden; canlı değil.</span>' + "</div>" +
       '<div class="beyin-dugum">' + sis.map(([ad, d]) => '<div class="dugum">' + R.robot(26, d !== "açık", false) + "<div><b>" + R.e(ad) + '</b><span class="durum ' + R.durumSinif(d) + '"><i></i>' + R.e(R.durumYazi(d)) + "</span></div></div>").join("") + "</div></section>" +
       BOLUM.map(([k, ad]) => {
         const ad2 = v.adimlar.filter(a => a.motor === k);
