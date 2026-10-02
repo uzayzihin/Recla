@@ -1,0 +1,15 @@
+{
+  "_not": "CI'da koşmayan test dosyaları. Her satırda neden (ag · depo-disi-disk · tarayici · saat) ve ölçülmüş gerekçe. ARA LİSTE (2 Eki 22:5x): 62 dosyanın 47'si yerelde koştu, CI koşulu (dış ağ kapalı + RECLA_OLCUM_KOK boş) henüz koşulmadı; liste o koşudan sonra tamamlanır.",
+  "dosyalar": {
+    "k51-tek-anlam.test.mjs": { "neden": "depo-disi-disk", "gerekce": "bas.py/kur_cerceve.py → kur_ortak.olcum() Documents/$/Robotlar skill sayısını okur (yerel: diskte 19, kayıtlı 16 → 6 kırmızı)" },
+    "kucukler.test.mjs": { "neden": "depo-disi-disk", "gerekce": "kur_cerceve/kur_vaka basımı kur_ortak.olcum() ister (yerel 2 kırmızı, aynı sebep)" },
+    "portal-uretici.test.mjs": { "neden": "depo-disi-disk", "gerekce": "üretici sınaması + bayt eşitliği kur_ortak.olcum() ister (yerel 2 kırmızı)" },
+    "pzt-sayfalar.test.mjs": { "neden": "depo-disi-disk", "gerekce": "kur_vaka/vaka-geo/supervise basımı kur_ortak.olcum() ister (yerel 3 kırmızı)" },
+    "robot-kalici-sayfa.test.mjs": { "neden": "depo-disi-disk", "gerekce": "sayfa.py kur_log → kur_ortak içe aktarılırken olcum() koşar (yerel 4 ERROR)" },
+    "robots-tanim-sinif.test.mjs": { "neden": "depo-disi-disk", "gerekce": "envanter.py --sina kur_ortak.olcum() ister (yerel 1 kırmızı)" },
+    "sayfa-tarihi.test.mjs": { "neden": "depo-disi-disk", "gerekce": "kur_cerceve --tarih-denetle/--tarih-sina kur_ortak.olcum() ister (yerel 2 kırmızı)" },
+    "robot-hareket.test.mjs": { "neden": "depo-disi-disk", "gerekce": "sayfa üreticisi --sina kur_ortak.olcum() ister; ayrıca --sina tek başına 25+ dk (yük 170)" },
+    "robot-canli.test.mjs": { "neden": "saat", "gerekce": "canli_test.py C_Gozcu '1 sn içinde ikinci nabız yok' gerçek saatle; tik() makine durumu okurken 2,3 sn sürdü (yük 170) → kırmızı" },
+    "app-v2-tarayici.test.mjs": { "neden": "tarayici", "gerekce": "~/Library/Caches/ms-playwright chrome-headless-shell ister; yoksa 2 test atlanır (yerel: 2 atlandı)" }
+  }
+}
