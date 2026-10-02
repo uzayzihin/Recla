@@ -1,0 +1,29 @@
+{
+ "kod": "runkeyboard",
+ "sayfalar": [
+  {
+   "yol": "/app/runkeyboard",
+   "baslik": "Run Keyboard",
+   "ust_menu": true,
+   "app_menu": true,
+   "sitemap": false,
+   "dosya": "app/runkeyboard/index.html",
+   "veri": "app/runkeyboard/veri.json",
+   "grup": "/app altında (S15: menünün en üstünde /app girişi)"
+  }
+ ],
+ "rewrite": [
+  {
+   "source": "/app/runkeyboard",
+   "destination": "/app/runkeyboard/index.html",
+   "yer": "vercel.json rewrites içinde {\"source\": \"/app/:yol\", \"destination\": \"/app\"} satırından ÖNCE (yoksa /app/runkeyboard yine /app'in kopyası döner = sahte 200)"
+  }
+ ],
+ "birlestirmeden_sonra": [
+  "python3 tools/kur/kur_beyin_her_yer.py (+ kur_birlesik): sayfaları rglob('*.html') ile bulur, bu sayfanın <head>'ine Recla Beyni bandı + /prototip/beyin-katman.js (arka plan robotları, S5) ekler ve serit.js Gezin haritasına koyar. Bu işçi ortak üreticiyi koşturmadı (bütün sayfaları yeniden yazar); bugün sayfada robot 0.",
+  "python3 tools/kur/runkeyboard/kur_runkeyboard.py  → /zincir, /zincir/pcssoft, /zincir/cryptohighway, /zincir/uzayzihin(+/hikaye) sayfaları depoda varsa kanıt bağlantıları açılır (bugün 0/32 adresli; yoksa düz yazı, çıkmaz bağlantı yok)",
+  "node --test test/runkeyboard.test.mjs",
+  "node tools/kur/runkeyboard/sina.mjs  → 375+1280 açık/koyu ölçüm + renk kapısı (fr.mjs ile aynı izin kümesi)"
+ ],
+ "not": "Sayfa /app'in kopyası değil, ayrı dosya. app/index.html'e dokunulmadı; /app yan menüsündeki girdi (ad: Run Keyboard) e-app işçisinin/birleştiricinin işi. sitemap'e GİRMEZ (E-ADIMI madde 6, K1481). /app/:path* başlığı zaten noindex veriyor. Durum kartı yalnız 127.0.0.1'de (Mac'teki Ö5 köprü sunucusu) ölçer; canlıda istek atmaz, 'Köprü bağlı değil · son görülme: hiç' der. RK plan K14: canlıya çıkmadan önce giriş (yalnız sahibi) gerekir; bugün yok."
+}
