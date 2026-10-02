@@ -204,6 +204,33 @@ class C_Gozcu(unittest.TestCase):
             with self.assertRaises(GZ.NabizDurdu, msg="KIRMIZI: nabız kapısı %s geçirdi" % ad):
                 GZ.nabiz_kapisi(b, roller)
 
+    def test_tarama_kesilirse_cokmez(self):
+        # 1 Eki canlı çöküş: kosan.py:247 eylem-defteri scandir → InterruptedError (EINTR) → süreç öldü (launchd 300 sn)
+        asil = {ad: getattr(pathlib.Path, ad) for ad in ("glob", "rglob", "iterdir")}
+        for ad, hedef in (("eylem-defteri", self.kk.k.defter), ("döküm", self.kk.dokum)):
+            g = self.gozcu()
+            g.tik()
+
+            def bozuk(ad_, hedef=hedef):
+                def f(yol, *a, **k):
+                    if pathlib.Path(yol) == hedef or hedef in pathlib.Path(yol).parents:
+                        raise InterruptedError(4, "Interrupted system call", str(yol))
+                    return asil[ad_](yol, *a, **k)
+                return f
+            try:
+                for a_ in asil:
+                    setattr(pathlib.Path, a_, bozuk(a_))
+                for _ in range(3):
+                    g.son_bugun = g.son_kosan = g.son_nabiz = g.izle.son_dizin = 0
+                    try:
+                        nb = g.tik()
+                    except OSError as e:
+                        self.fail("KIRMIZI: %s taraması kesilince gözcü çöktü: %r" % (ad, e))
+                    self.assertIsNotNone(nb, "%s kesintisinde nabız yine gitmeli (eldeki son değerle)" % ad)
+            finally:
+                for a_, f in asil.items():
+                    setattr(pathlib.Path, a_, f)
+
 
 class D_Bugun(unittest.TestCase):
     def test_bugun_sayaclari(self):
