@@ -485,6 +485,25 @@ window.__pb2Hedef = hedefler;
     [["claude", "S3 · Claude iPhone (varsayılan)"], ["tip", "S12 · /robots tipi"]].forEach(([v, a]) => ih.append(el("figure", {}, el("iframe", {src: "/?baslik=" + v + "&onizle=1", title: a, loading: "lazy"}), el("figcaption", {text: a + " · /?baslik=" + v}))));
     b.append(ih);
   })();
+  // ── E satin-al ONARIM 1 · kural 6 + 9: fiyat çelişkisi anahtarla yan yana (soru yok) · varsayılan kullanıcının sözü birebir (kural 7-8) ──
+  //   kaçış (ü ş): söz birebir kalsın diye (kur_kelime.py görünen metni dönüştürür; burada alıntı). Kaynak İzi: E-ADIMI madde 16.
+  (() => {
+    const Kr = V.kararlar || (V.kararlar = {});
+    const F = Kr.fiyat = Kr.fiyat || {
+      soz: {saat: "30 Eyl 07:38", soz: "5.000 dolar aylık recla calıştırmanın bedeli bu hem de her m\u00fc\u015fteri için", kaynak: "kullanıcı mesajı 30 Eyl 07:38 TSİ, oturum 31cd394c dökümünde birebir · hafıza fiyat-5000-referans"},
+      ders: {ad: "ders türevi · E-ADIMI madde 16 (a)", hal: "fiyat sitede yazmaz, teklif görüşmesinde söylenir", iz: "K1533 01M0YYWE ASR:424 · K1535 01M0YYWE OCR:7289 · K797 vnigEOnG ASR:1312 (karşı yön: K1624 DruFs8PM OCR:374 · K761 rJ8kjd5C ASR:1052)"},
+      yorum: "30 Eyl 18:11 \"tum fiyatlari cikart … rakam soyleme\" sözü Supervise e-posta taslağı bağlamındaydı (23-VIZYON:2412). Başka bağlamdaki söz genel kural yapılmaz (anayasa yasakları); varsayılanı değiştirmez."
+    };
+    const s = el("section", {id: "fiyat", "aria-label": "Fiyat anahtarı"});
+    const b = d.getElementById("baslik"); b.parentNode.insertBefore(s, b.nextSibling);
+    s.append(el("h2", {text: "Fiyat · aylık 5.000 $ ↔ fiyat sitede yazılmaz"}),
+      el("div", {class: "karar-satir"}, el("b", {text: F.soz.saat + " · varsayılan"}), el("p", {class: "soz", text: "\"" + F.soz.soz + "\""}), el("p", {class: "not", text: "kaynak: " + F.soz.kaynak + " · uygulama: /satin-al fiyat kartı 5.000 $ / ay"})),
+      el("div", {class: "karar-satir"}, el("b", {text: "İkinci yol · " + F.ders.ad}), el("p", {text: F.ders.hal}), el("p", {class: "not", text: "Kaynak İzi: " + F.ders.iz + " · anahtar: /satin-al?fiyat=a yalnız bu çerçevede"})),
+      el("p", {class: "not", text: "yorum: " + F.yorum}));
+    const ih = el("div", {class: "iki-hal"});
+    [["", "Varsayılan · aylık 5.000 $"], ["fiyat=a&", "İkinci yol · fiyat sitede yazılmaz"]].forEach(([q, a]) => ih.append(el("figure", {}, el("iframe", {src: "/satin-al?" + q + "onizle=1#fiyat-baslik", title: a, loading: "lazy"}), el("figcaption", {text: a + " · /satin-al" + (q ? "?fiyat=a" : "")}))));
+    s.append(ih);
+  })();
   // ── ONARIM 2 · S12 kural 11: metin farkı AYRI LİSTE (canlı ↔ prototip, işaretli blok dışı) · kural 6: eski ve yeni metin yan yana ──
   (() => {
     const m = V.metin, k = d.getElementById("metin"); if (!m) { k.append(el("h2", {text: "Metin farkı"}), el("p", {class: "yok", text: "████ ölçülmedi (metin-farki.json yok)"})); return; }
