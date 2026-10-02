@@ -591,6 +591,21 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
   '<p class="sayac">' + m.s("@@OPTIMIZED-TR@@", "@@OPTIMIZED-EN@@") + "</p>"
   '' + __import__("kur_ortak").rol_kosu_satiri(m, "optimized") + ''
   '<div class="sistemler">' + grup("optimized") +
+  # 2 Eki (fiş 20261002-2128 · şef Recla Move kararı): iki kurulu becerinin satırı, metin kendi SKILL.md'sinden (uydurma 0).
+  # Teslimin ilk günü ← Robotlar/kurulum/skills/canli-sistem/SKILL.md "NE ZAMAN" (zincir sırası) · "ZİNCİR" (her adım hareket
+  # satırı; DENETLEYEN dogrula.py, GEÇTİ olmadan koşu bitmiş sayılmaz) · Buqhb2Ij :98-104 ödeme IBAN elle · adım 5-6 TENTATIVE/TASLAK ·
+  # "SINIRLAR" dış aksiyon 0 · "TAKVİM (hazırlık · yüklenmedi)" elle koşu 1 (örnek). İz: Buqhb2Ij · lX9YlG3M (z6R1RS6r /robots
+  # sözlüğünde yok).
+  sistem("Teslimin ilk günü", "Day one of delivery",
+         "Bir işletme evet dedikten sonra teslimin ilk günü her seferinde aynı sırayla yürür: proje planı, iş ortağı kaydı, teklif bağlantısı, ödeme, takvim, hoş geldin e-postası. Her adım kayda geçer ve ayrı bir denetleyici geçti demeden iş bitmiş sayılmaz. Ödeme şimdilik havaleyle ve elle alınır; takvim olayı ve e-posta taslak olarak hazırlanır, gönderilmez. Örnek bir girdiyle bir kez elle çalıştırıldı; takvime yüklenmedi.",
+         "Once a business says yes, the first day of delivery runs in the same order every time: project plan, partner record, offer link, payment, calendar, welcome email. Every step is logged, and the job does not count as done until a separate checker passes it. For now payment is taken by bank transfer, by hand; the calendar event and the email are prepared as drafts and not sent. It has been run once by hand with a sample input; it has not been put on a schedule.",
+         "kurulum/skills/canli-sistem", ("Buqhb2Ij", "lX9YlG3M")) +
+  # Site denetimi ← Robotlar/olcum/skills/site-denetim/SKILL.md description (canlı ölçüm alanları · kırıklar üste · önceki koşuyla
+  # karşılaştırma) · "TASLAK · elle 1 koşudan çıkarıldı · takvim YOK". Kaynak izi: lX9YlG3M OCR:6263 (SKILL.md'nin öteki izi scUvUjUp /robots sözlüğünde yok).
+  sistem("Site denetimi", "Site audit",
+         "İzlenen sitelerin ana sayfası canlı ölçülür: açılıyor mu, sertifikanın kaç günü kaldı, ilk yanıt ne kadar sürüyor, robots, site haritası ve llms dosyası, yapılandırılmış veri, telefon ve masaüstü genişliğinde görünür hata. Kırık olan en üste yazılır ve sonuç bir önceki ölçümle karşılaştırılır. Bir kez elle çalıştırılıp kurala yazıldı; takvime bağlı değil.",
+         "The home page of each watched site is measured live: does it open, how many days its certificate has left, how long the first response takes, its robots, sitemap and llms files, its structured data, and visible errors at phone and desktop width. Anything broken goes to the top, and the result is compared with the previous measurement. It was run once by hand and written down as a rule; it is not on a schedule.",
+         "olcum/skills/site-denetim", ("lX9YlG3M",)) +
   sistem("Prototip sayfası", "Prototype page",
          "Elinde anlatacak bir metin değil, gösterecek bir sayfa olur. İşletmen için tek sayfalık, tek düğmeli bir örnek. Dört sayfa üretildi, kapı kusur bulmadı.",
          "What you hold is not a description but a page to show. A one-page, one-button example for your business. Four pages were produced, and the gate found no defects.",

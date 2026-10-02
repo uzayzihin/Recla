@@ -106,6 +106,9 @@ BEKLEYEN_SKILL = {
     # 23 Eyl 07:2x ölçüldü (#45 3. tur): SKILL.md 07:21'de yazıldı, yayın bekçisi oturumu sürüyor (02-OTURUMLAR 06:5x
     # satırı), /robots'ta satırı yok. Üretici "diskte 17, kayıtlı 16" ile doğru olarak durdu. Şefte.
     "kurulum/skills/yayin-bekcisi": "23 Eyl: yayın bekçisi oturumu sürüyor; kurulu sayısı şef kararı bekliyor",
+    # 2 Eki 22:xx (şef Recla Move [87765c] kararı, robot/kayitli-skill; prototip/tek 6a9c5bdb ile aynı satır): SKILL.md 06:32'de
+    # yazıldı (taslak); bağımsız denetim aligned (Bilinc/orkestra/plan-anlik/20261002-V24-SUZGEC-DENETCI-HUKUM.md:83), kurulum/kayıt yok.
+    "moneyin/skills/money-in-suzgeci": "2 Eki: taslak, denetçi aligned (V24-SUZGEC-DENETCI-HUKUM:83); kurulum/kayıt yok, şef kararı BEKLEYEN",
 }
 def skill_envanteri():
     """Kurulu beceriler: diskteki SKILL.md klasörleri eksi BEKLEYEN_SKILL (envanter.py 'skill' satırları: durum 'kurulu')."""
@@ -394,6 +397,10 @@ def sayac(deger):
 ROL = (("organized", ("satis", "organizasyon"), "satis"),
        ("optimized", ("site", "kurulum"), "kurulum"),
        ("systemized", ("musteri-bulma",), "musteri-bulma"))
+# Robotu (KIMLIK.md · kayit/) olmayan dizinin becerisi hangi adımda sayılır (yalnız canli_kat beceri sayımı; günlük/koşu sayımına
+# girmez). 2 Eki: olcum/skills/site-denetim kurulu sayıldı, olcum hiçbir ROL'de yoktu → bas.py "rol skill toplamı 17 ≠ kurulu 18"
+# ile durdu. Site denetimi sayfayı ölçer: optimized ("Sayfayı, metni, reklamı, kurulumu dönüşüme ayarlar"); /robots satırı da orada.
+SKILL_ROL_EK = {"olcum": "optimized"}
 class KatDurdu(SystemExit):
     """Şemanın canlı katı ölçümle tutmuyor. Sayfa BASILMAZ."""
 
@@ -419,7 +426,8 @@ def canli_kat():
         # Koşu rolün BÜTÜN dizinlerinden sayılır (sistem sayısı gibi). Önce yalnız kadro robotu sayılıyordu:
         # "optimized · 6 sistem · 4 koşu" site dizininin 23 koşusunu dışarıda bırakıyordu (F7 öz-denetim 1. tur K3).
         # Bağlantı rolün /robots bölümüne: orada rolün iki günlüğü de ayrı ayrı sayısıyla duruyor.
-        kat[rol] = {"skill": sum(1 for s in OLCUM["skiller"] if s.split("/")[0] in dizinler),
+        kat[rol] = {"skill": sum(1 for s in OLCUM["skiller"]
+                                 if s.split("/")[0] in dizinler or SKILL_ROL_EK.get(s.split("/")[0]) == rol),
                     "kosu": sum(kayit_sayisi(d) for d in dizinler), "log": "/robots#%s" % rol,
                     "birim": toplam_birimi(dizinler)}
     # KAPI: rollerin skill toplamı diskteki kurulu sisteme eşit olmalı (bir skill iki role ya da hiçbir role düşmesin)

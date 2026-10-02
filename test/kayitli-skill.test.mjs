@@ -74,11 +74,34 @@ print(json.dumps({"skill": k.OLCUM["skill"], "kayitli": k.KAYITLI_SKILL, "skille
   for (const x of b) assert.ok(!o.skiller.includes(x), `BEKLEYEN_SKILL sayıya girdi: ${x}`);
 });
 
-test('bugünkü gerçek disk: üç yeni beceri kurulu sayıda (canli-sistem · site-denetim · money-in-suzgeci)', () => {
-  const p = spawnSync('python3', ['-c', 'import sys, json; sys.path.insert(0, "tools/kur"); import kur_ortak as k; print(json.dumps(sorted(k.OLCUM["skiller"])))'],
+test('bugünkü gerçek disk: canli-sistem ve site-denetim kurulu sayıda, money-in-suzgeci BEKLEYEN (şef kararı 2 Eki)', () => {
+  const p = spawnSync('python3', ['-c', 'import sys, json; sys.path.insert(0, "tools/kur"); import kur_ortak as k; print(json.dumps({"s": sorted(k.OLCUM["skiller"]), "kat": {r: v["skill"] for r, v in k.canli_kat().items()}, "n": k.OLCUM["skill"]}))'],
     { cwd: DEPO, encoding: 'utf8', env: { ...process.env, RECLA_OLCUM_KOK: OLCUM } });
   assert.equal(p.status, 0, p.stderr);
-  const s = JSON.parse(p.stdout);
-  for (const x of ['kurulum/skills/canli-sistem', 'olcum/skills/site-denetim', 'moneyin/skills/money-in-suzgeci']) assert.ok(s.includes(x), x);
-  assert.equal(s.length, beceriler(OLCUM).filter((x) => !bekleyen().has(x)).length);
+  const o = JSON.parse(p.stdout);
+  for (const x of ['kurulum/skills/canli-sistem', 'olcum/skills/site-denetim']) assert.ok(o.s.includes(x), x);
+  assert.ok(!o.s.includes('moneyin/skills/money-in-suzgeci'), 'money-in-suzgeci BEKLEYEN olmalı');
+  assert.ok(bekleyen().has('moneyin/skills/money-in-suzgeci'));
+  assert.equal(o.s.length, beceriler(OLCUM).filter((x) => !bekleyen().has(x)).length);
+  // canli_kat KAPISI: rollerin beceri toplamı = kurulu sayı (olcum robotsuz dizin → SKILL_ROL_EK optimized)
+  assert.equal(Object.values(o.kat).reduce((a, b) => a + b, 0), o.n);
+});
+
+test('basım geçer: bas.py (index · yatırımcı) ve kur_r.py (/robots) geçici hedefe yazar; iki yeni satır kurulu, kaynak izli', () => {
+  const hedef = fs.mkdtempSync(path.join(os.tmpdir(), 'recla-kayitli-basim-'));
+  const env = { ...process.env, RECLA_OLCUM_KOK: OLCUM, RECLA_HEDEF: hedef };
+  const b = spawnSync('python3', ['tools/kur/bas.py'], { cwd: DEPO, encoding: 'utf8', env });
+  assert.equal(b.status, 0, b.stdout + b.stderr);
+  // kur_r çıktı yolunu argümanla alır; RECLA_HEDEF verilirse kalici.json'u hedefte arar (depo kökünden okumalı)
+  const { RECLA_HEDEF: _, ...envR } = env;
+  const r = spawnSync('python3', ['tools/kur/kur_r.py', path.join(hedef, 'robots.html')], { cwd: DEPO, encoding: 'utf8', env: envR });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const h = fs.readFileSync(path.join(hedef, 'robots.html'), 'utf8');
+  const satirlar = h.split('<div class="sistem">').slice(1);
+  for (const [ad, ids] of [['Teslimin ilk günü', ['Buqhb2Ij', 'lX9YlG3M']], ['Site denetimi', ['lX9YlG3M']]]) {
+    const seg = satirlar.find((x) => x.startsWith('<div class="ad">') && x.slice(0, 300).includes(ad));
+    assert.ok(seg, ad + ' satırı yok');
+    assert.match(seg, /class="durum kurulu"/, ad);
+    for (const x of ids) assert.ok(seg.includes('<code class="k">' + x + '</code>'), `${ad}: iz ${x}`);
+  }
 });
