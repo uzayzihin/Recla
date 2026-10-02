@@ -95,7 +95,7 @@ KARARLAR_ONARIM = """const KARARLAR = [
   ["Recla Beyni işaretleri her palette", "Onay kapısı turuncu çizgi, MONEY IN kesik ödül yolu (gerçek para 0, ışık sönük), robot kartında nöron noktası, kaynaklar mono.", "S2 · S5 · pb_tema.src.css"],
   ["Alt menü yalnız ana ekrana eklenince (gerçek /app)", "R2 ölçümü: tarayıcıda alt menü yok, ana ekrana eklenince (standalone) görünür; tek \\"ana ekrana ekle\\" balonu. Prototip gezinme için sekme çubuğunu hep gösterir.", "R2 tip-app-css §3 · app-tip-r2 :5840 · :6426"],
   ["Satoshi's Keyboard: CryptoHighway'in projesi", "Sistemler'de Satoshi's Keyboard seçilince token dili süzgeci bandı görünür. Hukuk kapısı (SPK · kripto varlık) ölçülmedi ████.", "kullanıcı 28 Eyl 15:03 · [TÜRETİLDİ]"],
-  ["iPhone görünümü, seri ve seviye", "Kullanıcı isteği ve TRW uygulamasının ölçümü. Ders kapsamıyor (APP-DERS: mobil ayrıntılar ders dışı).", "[TÜRETİLDİ]"]
+  ["iPhone görünümü, seri ve seviye", "Kullanıcı isteği ve referans uygulamanın ölçümü. Ders kapsamıyor (APP-DERS: mobil ayrıntılar ders dışı).", "[TÜRETİLDİ]"]
 """
 # /app'te görünür metinde 0 olması gerekenler (yasak 4 · kural 7; araç ve ürün adları, ders türevi adlar, onay/seçim sözü)
 DERS_YAMA = [
@@ -862,8 +862,8 @@ def musterisiz(s, tam=True):
 
 
 F14_KELIME = [('Kaynak: Bilinc/orkestra/plan-anlik/20260928-APP-DERS.md, APP-TASARIM.md, 20260929-APP-ABC-SONUC.md ve 20260929-PROTOTIP-TALIMAT-ANALIZI/03-ANAYASA.md.',
-               'Kaynak: Recla\'nın tasarım kayıtları (28 Eyl kaynak izi kararları · uygulama tasarımı · 29 Eyl A·B·C sonucu · prototip anayasası).'),
-              ('(APP-DERS: mobil ayrıntılar kapsam dışı)', '(28 Eyl kaynak izi kararları: mobil ayrıntılar kapsam dışı)'),
+               'Kaynak: Recla\'nın tasarım kayıtları (Kaynak İzi kararları · uygulama tasarımı · prototip anayasası).'),
+              ('(APP-DERS: mobil ayrıntılar kapsam dışı)', '(Kaynak İzi kararları: mobil ayrıntılar kapsam dışı)'),
               ('4 derslik paket', '4 oturumluk paket'), ('4 derste', '4 oturumda'), ('ilk ders ücretsiz', 'ilk oturum ücretsiz'),
               ('bir deneme dersi', 'bir deneme oturumu')]
 
@@ -1265,6 +1265,17 @@ def sina():
     return k == len(bulgu)
 
 
+AY_UZUN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+
+
+def okunur_olcum(t):
+    """'2026-09-28 23:33' → 'Eylül 2026 sonu' (1-10 başı · 11-20 ortası · 21+ sonu); biçim dışıysa DURUR (uydurma tarih yok)."""
+    m = re.fullmatch(r'(\d{4})-(\d{2})-(\d{2})(?: \d{2}:\d{2})?', t.strip())
+    if not m: sys.exit(f'DURDU · KAMPUS.olcum biçimi okunamadı: {t!r}')
+    g = int(m.group(3))
+    return f"{AY_UZUN[int(m.group(2)) - 1]} {m.group(1)} {'başı' if g <= 10 else 'ortası' if g <= 20 else 'sonu'}"
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if '--sina' in a and len(a) == 1: sys.exit(0 if sina() else 1)
@@ -1280,6 +1291,10 @@ if __name__ == '__main__':
             if n != int(kayitli[x['klasor']]): sys.exit(f"DURDU · bitmiş külliyat {x['klasor']}: diskte {n}, kayıtlı {kayitli[x['klasor']]}")
             x['mufredat'] = n
         elif n: x['mufredat'], x['suruyor'] = n, True
+    # Onarım 2 (denetçi E-APP 2. tur (b)): KAMPUS.kaynak iç klasör anlatımıdır, sayfada kullanılmaz → yayına gömülmez;
+    #   ölçüm zamanı okunur ay + dönemle görünür, saat yok (pb2-kampus.json kaynakta aynen kalır).
+    kampus.pop('kaynak', None)
+    kampus['olcum'] = okunur_olcum(kampus['olcum'])
     kur(kampus)
     v = serit(surum)
     ok = sina()

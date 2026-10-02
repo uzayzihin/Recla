@@ -36,3 +36,22 @@ test('kırmızı: genişletilmiş desenler (onarım 1) sayfaya eklenince kapı d
   for (const d of ['tasarım kodu', 'anayasa kodu', 'kaynak kimliği', 'bölüm işareti', 'fiş numarası', 'karar dosyası', 'gün ay saat', 'ders altyazı satırı', 'dosya:satır', 'data-k kodu'])
     assert.match(r.stdout, new RegExp(`'${d}': [1-9]`), d);
 });
+
+// Onarım 2 (denetçi E-APP 2. tur): kampüs yolu · numaralı iç belge · iç referans adı · tarihli iç kayıt · ölçüm saati
+const YENI = ['kampüs yolu', 'iç belge adı', 'iç referans adı', 'tarihli iç kayıt', 'ölçüm saat damgası'];
+test('kırmızı: mentor sayfasına onarım 2 izleri eklenince kapı durur', () => {
+  const tmp = join(mkdtempSync(join(tmpdir(), 'gizlilik-')), 'kirmizi-mentor.html');
+  writeFileSync(tmp, readFileSync(join(K, 'app/mentor/index.html'), 'utf8') + '<p>kampüs/Live-Captions&Screens/<Ad> · 02-ALTYAZI.md · TRW uygulamasının ölçümü · (28 Eyl kaynak izi kararları) · ölçülmüş (28 Eyl) · 2026-09-28 23:33</p>');
+  const r = sina(tmp); assert.notStrictEqual(r.status, 0);
+  for (const d of YENI) assert.match(r.stdout, new RegExp(`'${d}': [1-9]`), d);
+});
+
+test('kırmızı: onarım 2 öncesi uç (130dbd7d) /app sayfası KALDI, yeni basım GEÇTİ', (t) => {
+  const g = spawnSync('git', ['show', '130dbd7d:app/index.html'], { cwd: K, encoding: 'utf8', maxBuffer: 64 << 20 });
+  if (g.status !== 0) { t.skip('git geçmişi yok (arşiv kopyası): eski uç okunamadı'); return; }
+  const tmp = join(mkdtempSync(join(tmpdir(), 'gizlilik-')), 'eski-uc.html');
+  writeFileSync(tmp, g.stdout);
+  const r = sina(tmp); assert.notStrictEqual(r.status, 0, 'eski uç geçmemeli');
+  for (const d of ['kampüs yolu', 'iç referans adı', 'tarihli iç kayıt', 'ölçüm saat damgası']) assert.match(r.stdout, new RegExp(`'${d}': [1-9]`), d);
+  const y = sina('app/index.html'); assert.strictEqual(y.status, 0, y.stdout);
+});

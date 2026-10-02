@@ -46,6 +46,12 @@ DESEN = {
     'ders altyazı satırı': r'vtt:\d',
     'data-k kodu': r'\sdata-k="',
     'iç dosya adı': r'\b\d{8}-[\w-]+\.(?:md|json|jsonl)\b',
+    # Onarım 2 (denetçi E-APP 2. tur (a)-(c)): kampüs klasör yolu · numaralı iç belge adı · iç referans adı · tarihli iç kayıt · ölçüm saati
+    'kampüs yolu': r'kampüs/|Live-Captions&Screens',
+    'iç belge adı': r'\b\d{2}-[A-Z][A-Z-]*\.md\b',
+    'iç referans adı': r'\bTRW\b',
+    'tarihli iç kayıt': r'\b\d{1,2} (?:Eyl|Eki) (?:kaynak izi kararları|A·B·C)|ölçülmüş \(\d{1,2} (?:Eyl|Eki)\)',
+    'ölçüm saat damgası': r'\b20\d\d-\d\d-\d\d \d\d:\d\d\b',
 }
 DESEN_RE = {k: re.compile(v) for k, v in DESEN.items()}
 
@@ -231,9 +237,14 @@ KIRMIZI = [
     ('gün ay saat', 'Önceki söz 28 Eyl 06:29'), ('kaynak kimliği', 'N6 gw3Zs3Zn'), ('ders altyazı satırı', 'BM How Long vtt:244-250'),
     ('data-k kodu', '<div data-k="K646 K647">'), ('kaynak kimliği', 'D-B7 fibPdlDw'), ('kaynak kimliği', 'adım XRBKfcUR'),
     ('iç dosya adı', 'yollar (20260929-APP-ABC-SONUC.md §3 · 4)'),
+    ('kampüs yolu', '"kaynak":"kampüs/Live-Captions&Screens/<Ad>"'), ('iç belge adı', 'ders = 02-ALTYAZI.md taşıyan klasör'),
+    ('iç belge adı', 'bkz. 03-ANAYASA.md'), ('iç referans adı', 'TRW uygulamasının ölçümü'),
+    ('tarihli iç kayıt', '(28 Eyl kaynak izi kararları · 29 Eyl A·B·C sonucu)'), ('tarihli iç kayıt', 'kaydında ölçülmüş (28 Eyl)'),
+    ('ölçüm saat damgası', '{"olcum":"2026-09-28 23:33"}'),
 ]
 # yanlış alarm olmamalı: Unicode kaçışı, değişken adı, istisna logo yazısı, düz Türkçe "Bölüm 3"
-YESIL = ['WhatsApp · SusuTown · ReactDOM · KaynakIz', '"\\u015eTER"', 'const useState2 = 1;', '>KPnYjr42</text>', 'Strategic Marketing Bölüm 3 · Kaynak İzi', 'çalışma 28 Eyl\'de başladı']
+YESIL = ['WhatsApp · SusuTown · ReactDOM · KaynakIz', '"\\u015eTER"', 'const useState2 = 1;', '>KPnYjr42</text>', 'Strategic Marketing Bölüm 3 · Kaynak İzi', 'çalışma 28 Eyl\'de başladı',
+         'Liste kampüs kayıtlarından ölçüldü (Eylül 2026 sonu)', '(Kaynak İzi kararları: mobil ayrıntılar kapsam dışı)', 'referans uygulamanın ölçümü']
 
 
 def kirmizi():

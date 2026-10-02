@@ -175,7 +175,7 @@ function KarsilamaC({bitir, kapat, bGec, adim0}) {
       <div className="c-bas"><${Rh} src=${ui.robot} sinif="kz-robot" hal=${tara < n ? "okuyor" : "bosta"}/><h1>${tara < n ? "İşini okuyorum" : h`<em>Okudum</em>`}</h1></div>
       <div className="tarama-cubuk" aria-hidden="true"><i style=${{width: Math.min(tara, n) / n * 100 + "%"}}></i></div>
       <div className="dusunme">${V.tarama.map(([b, s, e, k], i) => h`<div className="sat" key=${i}>${tara > i ? h`<${Ik} ad="tik"/>` : h`<span className="bekle"></span>`}<span className="c-sat"><b className="c-b">${b}</b>${tara > i ? h`<span className="c-s">${s}</span><span className="c-iz"><span className=${"kaynak-e " + ETK[e]}>${e}</span><span className="kaynak">${k}</span></span>` : h`<span className="c-s">Okunuyor…</span>`}</span></div>`)}</div>
-      <div className="ornek">“gerçek” = Recla kaydında ölçülmüş (28 Eyl) · “örnek” = gerçek sürümde robot okur · prototip hiçbir siteye bağlanmaz</div>
+      <div className="ornek">“gerçek” = Recla kaydında ölçülmüş (Eylül 2026 sonu) · “örnek” = gerçek sürümde robot okur · prototip hiçbir siteye bağlanmaz</div>
     </div>`}
     ${adim === 2 && h`<div className="kz-adim" key="2">
       <h1>İşini <em>böyle anladım</em></h1>
