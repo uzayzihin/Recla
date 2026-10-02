@@ -20,6 +20,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 import urllib.request
@@ -72,12 +73,15 @@ class Izleyici:
             return []
         out = []
         for desen in ("*/*.jsonl", "*/*/subagents/**/agent-*.jsonl"):
-            for y in self.kok.glob(desen):
-                try:
-                    if yas_sn is None or simdi - y.stat().st_mtime < yas_sn:
-                        out.append(y)
-                except OSError:
-                    continue
+            try:
+                for y in self.kok.glob(desen):
+                    try:
+                        if yas_sn is None or simdi - y.stat().st_mtime < yas_sn:
+                            out.append(y)
+                    except OSError:
+                        continue
+            except OSError:  # InterruptedError dahil: tarama yarım kalırsa eldekiyle devam
+                continue
         return out
 
     def dizin(self):
@@ -280,7 +284,8 @@ def nabiz_kapisi(nb, roller):
         raise NabizDurdu("sınıf sayımı sözlük dışı")
     ko = nb["kosan"]
     if ko is not None:
-        if set(ko) != {"olcum", "esik_sn", "sayim", "liste", "bosta", "surec", "oteki_hesap"} or ko["surec"] not in ("olculmedi", "proje_dizini"):
+        if set(ko) != {"olcum", "esik_sn", "tanim", "sayim", "liste", "bosta", "surec", "oteki_hesap"} \
+                or ko["surec"] not in ("olculmedi", "proje_dizini") or ko["tanim"] != KO.TANIM:
             raise NabizDurdu("koşan görüntüsü alanları sözlük dışı")
         if set(ko["sayim"]) != set(KO.TUR) or not all(sayi(v) for v in ko["sayim"].values()) or not sayi(ko["bosta"]):
             raise NabizDurdu("koşan sayımı bozuk")
@@ -293,7 +298,8 @@ def nabiz_kapisi(nb, roller):
                 raise NabizDurdu("koşan satırı sözlük dışı ya da eski (sahte canlılık)")
     bg = nb["bugun"]
     if bg is not None and (not set(bg["sayim"]) <= set(KO.BUGUN) or not all(sayi(v) for v in bg["sayim"].values())
-                           or not sayi(bg["olcum"]) or bg.get("dokum") not in ("okundu", "olculmedi")):
+                           or not sayi(bg["olcum"]) or bg.get("dokum") not in ("okundu", "olculmedi") or bg.get("tanim") != KO.TANIM
+                           or not re.fullmatch(r"\d{4}-\d\d-\d\d", str(bg.get("gun") or ""))):
         raise NabizDurdu("bugün sayaçları bozuk")
     g = nb["gecikme"]
     if not isinstance(g, dict) or set(g) != {"ornek", "p50", "p95"} or not all(sayi(v) for v in g.values()):
@@ -344,15 +350,24 @@ class Gozcu:
     def tik(self):
         simdi = self.saat()
         if simdi - self.izle.son_dizin >= DIZIN_MS:
-            self.izle.dizin()
+            try:
+                self.izle.dizin()
+            except OSError:
+                self.izle.son_dizin = simdi
         self.olay_al(self.kuyruk.oku() + self.izle.oku())
         if simdi - self.son_kosan >= KOSAN_MS:
-            self.kosan = KO.anlik(self.k, simdi, self.surec_olc(), self.fis_rol, KO.oteki_hesap())
+            try:
+                self.kosan = KO.anlik(self.k, simdi, self.surec_olc(), self.fis_rol, KO.oteki_hesap())
+            except OSError:
+                pass
             self.son_kosan = simdi
         if simdi - self.son_bugun >= BUGUN_MS:
-            self.bugun = KO.bugun(self.k)
-            self.arac_taban = self.bugun["sayim"]["arac_cagrisi"] + self.bugun["sayim"]["asistan_arac_cagrisi"]
-            self.arac_canli = 0
+            try:
+                self.bugun = KO.bugun(self.k)
+                self.arac_taban = self.bugun["sayim"]["arac_cagrisi"] + self.bugun["sayim"]["asistan_arac_cagrisi"]
+                self.arac_canli = 0
+            except OSError:
+                pass
             self.son_bugun = simdi
         if simdi - self.son_nabiz < self.butce.aralik_ms:
             return None

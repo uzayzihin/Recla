@@ -146,6 +146,11 @@ _IS_ILK = min(x["ilk"] for x in ENV["gorev_robotlari"] if x.get("ilk"))   # K59d
 _t = _KD._t(_IS_ILK)
 _IS_ILK_TR, _IS_ILK_EN = "%d %s %d" % (_t.day, _KD.AY_UZUN[_t.month], _t.year), "%s %d, %d" % (_KD.AY_UZUN_EN[_t.month], _t.day, _t.year)
 _ENV_ASISTAN = {s: _KD._toplam(v) for s, v in ENV["asistan"].items()}
+# Onarım O9 (denetim 30 Eyl): tepe kutusu '0 müşteri sonucu' elle yazılıydı; artık envanterin müşteri defteri ölçümünden
+# (envanter.py musteri_parcalari → Robotlar/motor/musteri_defteri.py, tek kaynak) ödeyen müşteri sayısı, envanterin anıyla.
+_ODEYEN = next((p["sayi"] for e in ENV.get("ek", []) if e.get("id") == "musteri" for p in e.get("parca", []) if p.get("id") == "odeyen"), None)
+if not isinstance(_ODEYEN, int):
+    raise SystemExit("kur_r: envanterde ödeyen müşteri ölçümü yok (ek.musteri.odeyen). BASILMADI")
 # Okuması süren alanlar AD AD basılır (23 Eyl, terim-kaynak-izi): sayaç "175 Business Mastery kartı" diyordu, oysa 175 =
 # Business Mastery 98 + Profit Systems 77 (disk, 23 Eyl 05:0x). Adı bilinmeyen yeni alan klasörü gelirse sayfa BASILMAZ.
 from kur_ortak import IZ_ALAN
@@ -480,12 +485,12 @@ P.append('<section class="hero">'
     '<div><b data-sayac>' + str(ENS["sistem"]) + '</b><span>' + m.s("sistem · @@KURULU@@’%s kurulu hizmet" % __import__("kur_ortak").sayi_iyelik(len(O["skiller"])), "systems · @@KURULU@@ installed services") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["arac_tam"]) + '</b><span>' + m.s("araç", "tools") + "</span></div>"
     '<div><b data-sayac>' + str(KART) + '</b><span>' + m.s("kaynak kaydı · iki alanın müfredatı", "source records · two fields' curriculum") + "</span></div>"
-    '<div><b>0</b><span>' + m.s("müşteri sonucu", "client results") + "</span></div>"
+    '<div><b data-sayac>' + str(_ODEYEN) + '</b><span>' + m.s("ödeyen müşteri", "paying clients") + "</span></div>"
     '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor", "cards, still being read") + "</span></div>"
   "</div>"
   '<p class="aciklama giris">' + m.s(
-     "Bu sayılar dosya ve koşu kayıtlarından iki ayrı anda sayıldı: kurulu hizmet, kaynak kaydı ve kart " + SAYIM_TR + " durumunu; robot, asistan robot ve sistem " + ENV_TR + " kadro envanterini gösterir. Robot sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Okuması süren " + ("alanların" if len(_SUREN) > 1 else "alanın") + " kartları ayrı sayılıyor; alan alan dağılım ve kaynak izlerinin sayısı sayfanın sonunda, kaynak alanları bölümünde. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
-     "These numbers were counted from the files and run records at two separate moments: installed services, source records and cards show " + SAYIM_EN + "; robots, assistant robots and systems show the crew inventory of " + ENV_EN + ". The robot printed the page from that same count. “Installed” means that system has a runnable file. The cards of the " + ("fields" if len(_SUREN) > 1 else "field") + " still being read are counted separately; the field-by-field breakdown and the Source Trail count are at the end of the page, in the source fields section. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
+     "Bu sayılar dosya ve koşu kayıtlarından iki ayrı anda sayıldı: kurulu hizmet, kaynak kaydı ve kart " + SAYIM_TR + " durumunu; robot, asistan robot, sistem ve ödeyen müşteri (müşteri defterinden) " + ENV_TR + " kadro envanterini gösterir. Robot sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Okuması süren " + ("alanların" if len(_SUREN) > 1 else "alanın") + " kartları ayrı sayılıyor; alan alan dağılım ve kaynak izlerinin sayısı sayfanın sonunda, kaynak alanları bölümünde. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
+     "These numbers were counted from the files and run records at two separate moments: installed services, source records and cards show " + SAYIM_EN + "; robots, assistant robots, systems and paying clients (from the client ledger) show the crew inventory of " + ENV_EN + ". The robot printed the page from that same count. “Installed” means that system has a runnable file. The cards of the " + ("fields" if len(_SUREN) > 1 else "field") + " still being read are counted separately; the field-by-field breakdown and the Source Trail count are at the end of the page, in the source fields section. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
   "</section>")
 
 # Kayıtlar · kadro · adlı robotlar (25 Eyl, robot/robots-envanter). Kullanıcı: "logs sayfasini da bulamiyorum" · "neyin ne oldugu
@@ -968,8 +973,11 @@ _KLISTE = _kkd(_KD.robot_listesi, ENV, _CIP, set(KIM)) + _kkd(_KD.arac_listesi_b
 _KD.kadro_kapisi(_khero + _KLISTE, list(km.tr.values()), list(km.en.values()))
 _KD.rozet_kapisi(_KLISTE, km.en)
 _kimza = ('<p class="imza">' + km.s(
-    "Listeler " + ENV_TR + " kadro envanterinden basıldı. Robotlar iş ekledikçe bu sayfa ve robotlar sayfası aynı sayımla birlikte yeniden basılır.",
-    "The lists were printed from the crew inventory of " + ENV_EN + ". As the robots add work, this page and the robots page are reprinted together from the same count.")
+    "Listeler " + ENV_TR + " kadro envanterinden basıldı; sayılar o anın ölçümüdür. Zamanlı basım işi kurulu değil: robotlar iş ekledikçe "
+    "sayılar değişir, bu sayfa ve robotlar sayfası elle koşulan bir sonraki basımda aynı sayımla birlikte yenilenir.",
+    "The lists were printed from the crew inventory of " + ENV_EN + "; the numbers are that moment's measurement. No scheduled print job "
+    "is installed: as the robots add work the numbers change, and this page and the robots page are refreshed together from the same "
+    "count at the next print run by hand.")
     + "<br>" + kunye() + "</p>")
 # Çip lejantı + ipucu cümlesi (ipucu kapısı: çipli sayfada ikisi birebir; kesme işaretine dokunulmaz, günlüklerle aynı cümle).
 _klejant = '<section class="bolum">' + __import__("kur_ortak").legend(km) + "</section>"

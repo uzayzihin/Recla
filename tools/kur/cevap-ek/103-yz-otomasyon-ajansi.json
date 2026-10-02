@@ -1,6 +1,8 @@
 {
  "_kaynak": "Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/03-yz-otomasyon-ajansi.json · taslak birimi C · 26 Eyl 2026 · robot yazdı, insan onayı yok. Cümle dayanakları taslak dosyasında (03-yz-otomasyon-ajansi.md).",
- "_degisiklik": [],
+ "_degisiklik": [
+  "1 Eki 2026 · onarim/kur-cevap: Landing v6 (6dccd792, 28 Eyl) sonrası siteden kalkan cümleler sitenin bugünkü birebir cümleleriyle değişti ya da düştü (kur_cevap 'site cümlesi sitede birebir yok (47)')."
+ ],
  "sayfa": {
   "no": 103,
   "dil": "tr",
@@ -246,8 +248,8 @@
      "Yapay zekâ ajansı fiyatları nasıl belirlenir?",
      "How are AI agency prices set?"
     ],
-    "tr": "Kapsamla. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir müşteri sonucu değil.",
-    "en": "By scope. A price means nothing without scope; that's why the price comes after the scope. The price of the work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
+    "tr": "Kapsamla. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir müşteri sonucu değil.",
+    "en": "By scope. Without the scope a price means nothing, so there are no prices on this page. The price of the Starter and of the subscription is given in the call, after the scope is written. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -292,8 +294,8 @@
      "Recla bir ajans mı?",
      "Is Recla an agency?"
     ],
-    "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Saatlik ücretle çalışmaz: önce teşhis, sonra yazılı kapsamlı tek proje, isteyene aylık abonelik. Kurulumda müşteriye her hafta üç satır rapor sözü verir. Henüz müşterisi ve müşteri sonucu yok.",
-    "en": "Recla (recla.app) is an AI product of PCS Yazılım. It does not charge by the hour: first a diagnosis, then one project with a written scope, and a monthly subscription for those who want it. During setup it promises the client a three-line report every week. It has no clients and no client results yet.",
+    "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Çalışma sırası: önce teşhis, sonra yazılı kapsamlı tek proje, isteyene aylık abonelik. Kurulumda müşteriye her hafta üç satır rapor sözü verir. Henüz müşterisi ve müşteri sonucu yok.",
+    "en": "Recla (recla.app) is an AI product of PCS Yazılım. How it works: first a diagnosis, then one project with a written scope, and a monthly subscription for those who want it. During setup it promises the client a three-line report every week. It has no clients and no client results yet.",
     "iz": [
      "XJUqWH34"
     ]
@@ -317,13 +319,12 @@
   ]
  },
  "birebir": [
-  "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
-  "A price means nothing without scope; that's why the price comes after the scope.",
-  "İşletmeler “yapay zekâ istiyoruz” demez; “daha iyi bir site lazım” der.",
+  "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
+  "Without the scope a price means nothing, so there are no prices on this page.",
   "Recla’s robots are building Recla.",
   "Recla works in three steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers.",
-  "İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-  "The price of the work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
+  "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "The price of the Starter and of the subscription is given in the call, after the scope is written.",
   "Recla’yı Recla’nın robotları inşa ediyor.",
   "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder."
  ],

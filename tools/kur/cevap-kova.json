@@ -34,12 +34,6 @@
   },
   {
    "sayfa": 101,
-   "bas": "Ya da hiç başlamadın",
-   "kova": "degil",
-   "neden": "tanım"
-  },
-  {
-   "sayfa": 101,
    "bas": "Reklamın ya da sayfanın getirdiği",
    "kova": "degil",
    "neden": "tanım"
@@ -47,6 +41,18 @@
   {
    "sayfa": 101,
    "bas": "Tek bir cevabı yok;",
+   "kova": "olcum",
+   "adres": "/"
+  },
+  {
+   "sayfa": 101,
+   "bas": "Para getiren iş = trafik + o trafiğin müşteriye dönmesi.",
+   "kova": "olcum",
+   "adres": "/"
+  },
+  {
+   "sayfa": 101,
+   "bas": "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur",
    "kova": "olcum",
    "adres": "/"
   },
@@ -382,7 +388,7 @@
   },
   {
    "sayfa": "*",
-   "bas": "Ad, telefon, işletme adı. Ücretsiz",
+   "bas": "Ad, telefon, işletme adı. On beş dakika",
    "kova": "olcum",
    "adres": "/"
   },
@@ -409,18 +415,6 @@
    "bas": "Ad, telefon, işletme adı.",
    "kova": "olcum",
    "adres": "/"
-  },
-  {
-   "sayfa": 101,
-   "bas": "Reklam verdin, tıklandı",
-   "kova": "degil",
-   "neden": "tanım"
-  },
-  {
-   "sayfa": 101,
-   "bas": "Ya da aradılar",
-   "kova": "degil",
-   "neden": "tanım"
   },
   {
    "sayfa": 106,

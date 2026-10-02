@@ -136,7 +136,7 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
     return '<div class="dip">Bu sayfa <b>giriş istemez</b>: Ticari İletişim Yönetmeliği m.9/4 gereği ' +
            'ret imkânı giriş şartına bağlanamaz.' +
            (gonderen ? '<br>Gönderen: <b>' + E(gonderen) + '</b>' : '') +
-           '<br>Sorun olursa: <b>' + 'iletisim' + '@recla.app</b></div>';
+           '<br>Sorun olursa: <b>' + 'hello' + '@recla.app</b></div>';   // tek kaynak: index.html JSON-LD email (test kilitler)
   }
 
   function hata(m){
@@ -171,6 +171,45 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
         '<div class="dip">Yasal süre <b>3 iş günü</b>; kaydın <b>anında</b> işlendi. ' +
         'Bu adrese bir daha ticari ileti gönderilmeyecek.' +
         (gonderen ? '<br>Gönderen: <b>' + E(gonderen) + '</b>' : '') + '</div>');
+  }
+
+  // C4 outreach bağlantısı: /ret?t=<jeton>&i=<ileti kimliği> (migration 0092).
+  // Bu alıcılar veritabanında adresle kayıtlı DEĞİL (kişi verisi en az): jetonun özeti yalnız
+  // outreach_jeton'da aranır (makinenin verdiği jeton), adres gösterilmez. i yoksa ya da biçimi bozuksa eski yol (0056).
+  var ileti = new URLSearchParams(location.search).get('i') || '';
+  var ILETI_RE = /^[a-z0-9][a-z0-9-]{0,95}$/;
+  if (ILETI_RE.test(ileti)) {
+    var GONDEREN_C4 = 'PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (Recla)';
+    sb.rpc('outreach_jeton_durum', { p_jetonlar: [jeton] }).then(function(rs){
+      if (rs.error) { yuklenemedi(); return; }
+      var dj = (rs.data && rs.data[0]) || null;
+      if (!dj) { hata('Bağlantı geçersiz ya da süresi dolmuş.'); return; }   // verilmemiş jeton
+      if (dj.ret_at) { bitti('Bu adres zaten listede değil.', GONDEREN_C4); return; }
+      ciz('<h1>İleti almayı bırakmak istiyor musun?</h1>' +
+          '<p>Bu iletiyi aldığın e-posta adresine ticari ileti gönderimi durdurulacak.</p>' +
+          '<button id="btn" type="button">Evet, listeden çıkar</button>' +
+          '<button class="geri" id="vaz" type="button">Vazgeç, iletileri almaya devam et</button>' +
+          dipnot(GONDEREN_C4));
+      document.getElementById('vaz').onclick = function(){
+        ciz('<h1>Bir şey değişmedi.</h1><p>Bu sekmeyi kapatabilirsin.</p>' + dipnot(GONDEREN_C4));
+      };
+      document.getElementById('btn').onclick = function(){
+        var b = this; b.disabled = true; b.textContent = 'Kaydediliyor…';
+        function kaydedilemedi(mesaj){
+          b.disabled = false; b.textContent = 'Evet, listeden çıkar';
+          var p = document.createElement('p');
+          p.style.cssText = 'color:var(--stop);font-size:13.5px;margin-top:10px';
+          p.textContent = mesaj || 'Kaydedilemedi, tekrar dene.';
+          b.parentNode.insertBefore(p, b.nextSibling);
+        }
+        sb.rpc('outreach_ret_al', { p_jeton: jeton, p_ileti: ileti }).then(function(ra){
+          var s = (ra.data && ra.data[0]) || null;
+          if (ra.error || !s || !s.ok) { kaydedilemedi(s && s.mesaj); return; }
+          bitti(s.mesaj, GONDEREN_C4);
+        }, function(){ kaydedilemedi(null); });
+      };
+    }, yuklenemedi);
+    return;
   }
 
   sb.rpc('ret_durum', { p_token: jeton }).then(function(r){
