@@ -2,10 +2,12 @@
 // Ölçüt: TEKD-IPHONE §3 (üst çubuk · 22 px kart · ≥44 dokunma · koyu çekmece #111111 · kod çipi PPB) + TEKD-BEYIN (sahte canlılık 0)
 // + tek prototip "sanki onaylanmış" (prototip şeridi/sözcüğü 0) · #FF0033 0 · "müşteri" 0 · iç iz 0.
 // Kırmızı örnek: aynı kurallar 7cd1a186 (taban) kopyasında her biri en az bir ihlal bulur; taban temiz olan iki kural için bozuk kopya yazılır.
+// Onarım 1: fark tools/kur/kur_tek_app_alt.py'de (e-hesap-modul katmanı); yeni üretici iki sayfayı bayt bayt basar, 7cd1a186 üreticisi kırmızı.
 //   node --test test/e-hesap-modul.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, cpSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,4 +70,29 @@ test('Kaynak İzi okunur adla (kod kimliği yerine)', () => {
   assert.equal((s.match(/class="kaynak"/g) || []).length, 12, 'moduller 12 Kaynak İzi etiketi');
   assert.match(s, /Kaynak İzi · AI Automation · Booking CRM Introduction/);
   assert.doesNotMatch(s, /kodun üstüne gelince/, 'gerçek olmayan "üstüne gelince kimlik" sözü kalktı');
+});
+
+// Üretici: geçici kopyada (depo dışı) yeni üretici koşar → iki sayfa depodakiyle bayt eşit; aynı kopyada 7cd1a186 üreticisi → kurallar kırmızı.
+const KAYNAK = ['/Users/thereader/Documents/$/Robotlar/site/cikti/20261002-app-moduller/site/index.html',
+  '/Users/thereader/Documents/$/Robotlar/site/cikti/20261002-app-kiraci-roller/prototip/index.html',
+  '/Users/thereader/Documents/$/Robotlar/site/cikti/20261002-mentor-prototip/site/app/index.html'];
+const kopyaKur = () => { const T = mkdtempSync(join(tmpdir(), 'e-hesap-modul-'));
+  mkdirSync(join(T, 'tools'), { recursive: true }); cpSync(join(K, 'tools/kur'), join(T, 'tools/kur'), { recursive: true });
+  for (const d of ['app/moduller', 'app/hesaplar', 'app/mentor']) cpSync(join(K, d), join(T, d), { recursive: true });
+  return T; };
+const bas = T => spawnSync('python3', ['tools/kur/kur_tek_app_alt.py'], { cwd: T, encoding: 'utf8' });
+
+test('üretici: yeni kur_tek_app_alt iki sayfayı bayt bayt basar · 7cd1a186 üreticisi kırmızı', t => {
+  if (KAYNAK.some(k => !existsSync(k))) { t.skip('üretici kaynakları bu makinede yok'); return; }
+  const T = kopyaKur(); const r = bas(T);
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  for (const f of DOSYA) assert.ok(readFileSync(join(T, f)).equals(readFileSync(join(K, f))), `yeni üretici ${f} bayt eşit değil`);
+  const eski = tabandan('tools/kur/kur_tek_app_alt.py');
+  if (eski == null) { t.skip('taban commit bu depoda yok'); return; }
+  writeFileSync(join(T, 'tools/kur/kur_tek_app_alt.py'), eski);
+  const r2 = bas(T); assert.equal(r2.status, 0, r2.stderr || r2.stdout);
+  for (const f of DOSYA) { const x = readFileSync(join(T, f), 'utf8');
+    assert.notEqual(x, oku(f), `kırmızı: eski üretici ${f} aynı bastı`);
+    const ihlal = Object.entries(KURALLAR).filter(([, fn]) => fn(x).length).map(([ad]) => ad);
+    assert.ok(ihlal.length >= 5, `kırmızı: eski üretici çıktısında ihlal ${ihlal.length} (${ihlal.join(' · ')})`); }
 });
