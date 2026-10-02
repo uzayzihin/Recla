@@ -13,6 +13,7 @@ const IC = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:(?:[Ff]iş(?:i|ler|in|e|te|t
 // kur_kelime deseni 'Fişteki' gibi ek zincirini kaçırır (kırmızı örnek 5/6): geniş gövde araması ayrıca sayılır, bağlamıyla elle okunur
 const GOVDE = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])[Ff]iş(?!ek|e?k[a-zçğıöşü])|(?<![A-Za-zÇĞİÖŞÜçğıöşü])FİŞ/g;
 const IC_SAYI = /(?<![0-9])(\d+) fiş(?![a-zçğıöşü])/g;
+const PROTO = /prototip/gi, UCRETSIZ = /ilk\s+(?:vaka|proje|iş)(?:si)?\s+ücretsiz|first (?:case|project) (?:is )?free/gi;
 const RK = /run\s+keyboard/gi, THE = /The Run Keyboard/g, ESKI_AD = /Koşu klavyesi/gi;
 const b = await chromium.launch(); const sonuc = { taban: B, sayfa: [] };
 const kuyruk = [...L];
@@ -31,7 +32,8 @@ async function isci() {
         const yanlis = rk.filter(m => t.slice(Math.max(0, m.index - 4), m.index) !== 'The ' || m[0] !== 'Run Keyboard').map(m => t.slice(Math.max(0, m.index - 25), m.index + 20).replace(/\s+/g, ' '));
         const ic = say(t, IC).map(m => t.slice(Math.max(0, m.index - 30), m.index + 25).replace(/\s+/g, ' '));
         const gv = say(t, GOVDE).map(m => t.slice(Math.max(0, m.index - 30), m.index + 25).replace(/\s+/g, ' '));
-        r[ad] = { govde: gv.length, gv: gv.slice(0, 5), runKeyboard: rk.length, the: th.length, yanlis, eskiAd: say(t, ESKI_AD).length, icTerim: ic.length + say(t, IC_SAYI).length, ic: ic.slice(0, 5) };
+        const pr = say(t, PROTO).map(m => t.slice(Math.max(0, m.index - 20), m.index + 30).replace(/\s+/g, ' '));
+        r[ad] = { proto: pr.length, pr: pr.slice(0, 3), ucretsiz: say(t, UCRETSIZ).length, govde: gv.length, gv: gv.slice(0, 5), runKeyboard: rk.length, the: th.length, yanlis, eskiAd: say(t, ESKI_AD).length, icTerim: ic.length + say(t, IC_SAYI).length, ic: ic.slice(0, 5) };
       }
       sonuc.sayfa.push(r);
     } catch (e) { sonuc.sayfa.push({ yol: y, hata: String(e).slice(0, 120) }); }
@@ -46,8 +48,9 @@ sonuc.toplam = { sayfa: sonuc.sayfa.length, hata: sonuc.sayfa.filter(r => r.hata
   runKeyboardGor: sonuc.sayfa.reduce((s, r) => s + (r.gor?.runKeyboard || 0), 0), runKeyboardDom: sonuc.sayfa.reduce((s, r) => s + (r.dom?.runKeyboard || 0), 0),
   yanlisGor: sonuc.sayfa.reduce((s, r) => s + (r.gor?.yanlis.length || 0), 0), yanlisDom: sonuc.sayfa.reduce((s, r) => s + (r.dom?.yanlis.length || 0), 0),
   eskiAdDom: sonuc.sayfa.reduce((s, r) => s + (r.dom?.eskiAd || 0), 0),
-  icGor: sonuc.sayfa.reduce((s, r) => s + (r.gor?.icTerim || 0), 0), icDom: sonuc.sayfa.reduce((s, r) => s + (r.dom?.icTerim || 0), 0), govdeDom: sonuc.sayfa.reduce((s, r) => s + (r.dom?.govde || 0), 0) };
+  icGor: sonuc.sayfa.reduce((s, r) => s + (r.gor?.icTerim || 0), 0), icDom: sonuc.sayfa.reduce((s, r) => s + (r.dom?.icTerim || 0), 0), govdeDom: sonuc.sayfa.reduce((s, r) => s + (r.dom?.govde || 0), 0),
+  protoGor: sonuc.sayfa.reduce((s, r) => s + (r.gor?.proto || 0), 0), ucretsizDom: sonuc.sayfa.reduce((s, r) => s + (r.dom?.ucretsiz || 0), 0) };
 writeFileSync(join(OUT, 'terim-olc.json'), JSON.stringify(sonuc, null, 1));
 console.log(JSON.stringify(sonuc.toplam));
-for (const r of sonuc.sayfa) if (r.hata || r.dom?.yanlis.length || r.dom?.icTerim || r.dom?.eskiAd || r.dom?.govde) console.log(r.yol, JSON.stringify(r.hata || { yanlis: r.dom.yanlis.slice(0, 3), ic: r.dom.ic.slice(0, 3), eskiAd: r.dom.eskiAd, govde: r.dom.gv.slice(0, 3), gorYanlis: r.gor.yanlis.length, gorIc: r.gor.icTerim }));
+for (const r of sonuc.sayfa) if (r.hata || r.dom?.yanlis.length || r.dom?.icTerim || r.dom?.eskiAd || r.dom?.govde || r.gor?.proto || r.dom?.ucretsiz) console.log(r.yol, JSON.stringify(r.hata || { yanlis: r.dom.yanlis.slice(0, 3), ic: r.dom.ic.slice(0, 3), eskiAd: r.dom.eskiAd, proto: r.gor.proto, pr: r.gor.pr, ucretsiz: r.dom.ucretsiz, govde: r.dom.gv.slice(0, 3), gorYanlis: r.gor.yanlis.length, gorIc: r.gor.icTerim }));
 await b.close();
