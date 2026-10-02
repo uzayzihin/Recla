@@ -322,7 +322,7 @@
   Bant.prototype.ciz_musteri = function () {
     // o iş ortağının robot kümesi: kafa içinde iz noktaları (1 nokta = 1 iz, en çok 600 çizilir) · sahip akışı olan iş ortağında o iş ortağının satırları yeşil
     var c = this.c, L = this.L, t = T(), kart = V.kart[this.id] || null, v = this.akisi();
-    this.basCiz(kart ? kart.ad : this.id, v); this.girdiCiz(); this.kapiCiz(); this.ciktiCiz(kart && kart.odeme === "ödeyen" && odul && odul.satir > 0, odul ? odul.satir : null);
+    this.basCiz(kart ? kart.ad : this.id, v); this.girdiCiz(); this.kapiCiz(); this.ciktiCiz(kart && kart.etk === "ortak" && odul && odul.satir > 0, odul ? odul.satir : null);
     var A = L.alan, cx = (A.x1 + A.x2) / 2, cy = (A.y1 + A.y2) / 2, rx = (A.x2 - A.x1) / 2 - 8, ry = (A.y2 - A.y1) / 2 - 4;
     c.strokeStyle = ink(.2); c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, 7); c.stroke();
     var n = kart ? Math.min(600, kart.iz) : 0, r = rastgele(tohum(this.id)), px = L.dar ? 1.6 : 2;
@@ -340,8 +340,8 @@
       var k = V.kart[this.id];
       // onarım 2 · Y2 (şef fc9292): veri alanı "tur":"müşteri" ekrana/title/aria'ya basılmaz; AD-TABLOSU (kur_kelime): ödemeyen → aday, ödeyen → iş ortağı
       //   Y2b (denetçi 3. tur): etiket tek düz söz, ham alan değeri (kendi-işi · ödemeyen · ücretsiz-başlangıç) yazılmaz: kendi işi (kullanıcının kendi işletmesi
-      //   aday değildir) → "kendi işi" · ödeyen → "iş ortağı" · gerisi → "aday"
-      var etk = k && (k.alt === "kendi-işi" ? t.turKendi : k.odeme === "ödeyen" ? t.turOrtak : t.turAday);
+      //   aday değildir) → "kendi işi" · ödeyen → "iş ortağı" · gerisi → "aday". Gömülü veride ham alanlar yok, yalnız bu sonuç (etk: kendi · ortak · aday)
+      var etk = k && (k.etk === "kendi" ? t.turKendi : k.etk === "ortak" ? t.turOrtak : t.turAday);
       parca.push(k ? t.kart + etk + " · " + t.sonHareket + gunYaz(k.son_hareket) : t.kartYok);
       if (!V.sahip[this.id]) { parca.unshift(t.akisYok); el.setAttribute("data-durdu", ""); this.durumBas(parca); this.dugme.disabled = true; this.dugme.style.display = "none"; return; }
       if (v && v.son) parca.push(v.son.filter(function (s) { return s.sahip === this.id; }, this).length + t.sahipSatir);
@@ -658,6 +658,17 @@
       bantlar.forEach(function (b) { io.observe(b.el); });
     } else bantlar.forEach(function (b) { b.gorunur = true; });
     arkaKur();
+    // /app dar ekran (sağ sütuna yer yok): yan sahne karşılamanın içine akışta girer; genişte sağ sütuna döner.
+    //   Gözlemci geri çağrısı boyamadan önce koşar: karşılama sahneyle birlikte ilk kez boyanır (yükleme kayması 0)
+    var yan = d.querySelector(".bb.bb-yan"), GENIS = window.matchMedia ? matchMedia("(min-width:1240px) and (min-height:700px)") : null;
+    function icYer() {
+      if (!yan) return;
+      var hedef = GENIS && !GENIS.matches ? d.querySelector(".cihaz .sayfa.ana-ekran .karsila") : null, b = yan.__bb;
+      if (hedef) { if (yan.parentNode === hedef) return; hedef.appendChild(yan); yan.classList.add("bb-ic"); }
+      else { if (yan.parentNode === d.body) return; d.body.appendChild(yan); yan.classList.remove("bb-ic"); }
+      if (b) { b.L = null; b.boyut(); b.ciz(); }
+    }
+    if (yan) { icYer(); new MutationObserver(icYer).observe(d.body, {childList: true, subtree: true}); if (GENIS && GENIS.addEventListener) GENIS.addEventListener("change", icYer); }
     function yenidenCiz() { bantlar.forEach(function (b) { b.ciz(); }); if (arka && arka.ucti) arkaCiz(null); }
     addEventListener("rc-pb2", yenidenCiz); if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", yenidenCiz);
     var rz; addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { bantlar.forEach(function (b) { b.L = null; b.boyut(); b.ciz(); }); if (arka && arka.ucti) arkaUc(400); }, 150); });

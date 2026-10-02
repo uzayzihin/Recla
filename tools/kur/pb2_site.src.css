@@ -309,7 +309,8 @@ Z .rozet--ok{background:var(--cip)!important;color:var(--murekkep)!important;box
 .pb2-adlar-bas{flex:0 0 auto;min-width:9.5em;color:var(--soluk)}
 @media (max-width:600px){.pb2-adlar-bas{flex-basis:100%;margin-top:6px}}
 .pb2-adlar a{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--murekkep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--cizgi)}
-.pb2-adlar a i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--iyi,#1F7A3A)}
+/* nokta durgun gri: adlar basım anında /robots durumundan (kurulu), canlı kayda bağlı değil → ışık yok (kural 12) */
+.pb2-adlar a i{flex:none;box-sizing:border-box;width:7px;height:7px;border-radius:50%;background:transparent;border:1.5px solid var(--soluk)}
 .pb2-adlar a.hep{color:var(--soluk)}
 .pb2-hedef{outline:2px solid var(--murekkep);outline-offset:4px;border-radius:12px}
 

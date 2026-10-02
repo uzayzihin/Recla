@@ -237,8 +237,9 @@
       c.fillText(t.noktaSatir(sayi(cizilen), sayi(kapiOlay), sayi(cizilen + kapiOlay), sayi(veri.sayac.g7)), 16, 34);
     }
     if (!veri || durdu()){
-      c.textAlign = "center"; c.textBaseline = "top"; c.font = "600 14px " + mono; c.fillStyle = ink(.9);
-      c.fillText(veri ? t.durdu + once(sonKayit() || veri.son_yazim) : t.veriYok + " (" + (veriHata || "████") + ")", L.W/2, L.yatay ? (L.W < 900 ? 56 : 16) : L.girdi.y + 34);
+      // yatay sahnede sağ üst köşe: kafanın (sol-orta) ve kapı etiketinin üstünde, çakışma yok
+      c.textAlign = L.yatay ? "right" : "center"; c.textBaseline = "top"; c.font = "600 14px " + mono; c.fillStyle = ink(.9);
+      c.fillText(veri ? t.durdu + once(sonKayit() || veri.son_yazim) : t.veriYok + " (" + (veriHata || "████") + ")", L.yatay ? L.W - 16 : L.W/2, L.yatay ? 16 : L.girdi.y + 34);
     }
     parcaciklar.forEach(function(p){ c.fillStyle = p.renk; c.fillRect(p.x-3, p.y-3, 6, 6); });
   }

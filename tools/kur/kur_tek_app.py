@@ -1113,6 +1113,9 @@ def e_app_yamala(s):
     # madde 13 · konuşmanın sonunda platformda sıradaki değer
     a = '${!ilk && !liste.some(m => !m.gun)'
     y.r(a, '${!yaziyor && liste.some(m => m.kim === "r" && !m.kart) && h`<${E_Sonraki}/>`}\n        ' + a)
+    # kural 12: karşılamadaki durum noktası yalnız ölçülmüş etkinlikte yeşil (durum "aktif …"); başlanmadı · yeni kuruldu · ölçülmedi → içi boş gri, durgun
+    y.r('<span className="canli-nokta" style=${{width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"}}></span>',
+        '<span className="canli-nokta" data-canli=${/^aktif/.test(is.durum || "") ? "1" : "0"} style=${/^aktif/.test(is.durum || "") ? {width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"} : {width: 7, height: 7, borderRadius: "50%", boxSizing: "border-box", background: "transparent", border: "1.5px solid var(--etiket2)"}}></span>')
     return y.s
 
 

@@ -463,7 +463,8 @@ html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}
    Menü adı "Recla" sistemin serif ailesinde (iOS New York · ui-serif) 22 px 500; karşılama başlığı aynı ailede 500 [TÜRETİLDİ: referans ekranlarda karşılama yok,
    Claude'un adı ve karşılaması aynı serifle yazılır]; gövde yazısı sistem sans (Q2 "aynı aile"). Sekme çubuğu ve onun alt payı yok. */
 #kok .cm-marka{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-size:22px;font-weight:500;letter-spacing:0}
-#kok .karsila h1{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-weight:500;letter-spacing:-.01em}
+/* karşılama başlığı Recla Beyni yazısında (beyin/index.html @eeab1bc3 h1: sistem sans 700 -.02em); menü adı serif kalır */
+#kok .karsila h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,"Helvetica Neue",Arial,sans-serif;font-weight:700;letter-spacing:-.02em}
 #kok .sekme-cubugu{display:none!important}
 #kok .alt-bosluk{height:calc(24px + var(--ga))}
 /* C4 (2 Eki): kaydırıcının zemini tarayıcı varsayılanı değil (koyu temada UA #3B3B3B kaynaksız) */
