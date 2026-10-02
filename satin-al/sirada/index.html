@@ -172,8 +172,9 @@ if (ana) k.setAttribute("data-pb2s", "ana");
 if (/^\/(gizlilik|hakkimizda|iletisim|kosullar|kvkk|ret|palet|isletme-test)$/.test(y)) k.classList.add("pb2-yasal");
 if (y === "/yatirimci") k.setAttribute("data-sayfa", "yatirimci");
 if (y === "/robots") k.setAttribute("data-sayfa", "robots");
-try { var q2 = new URLSearchParams(location.search), pv = q2.get("ppv"); if (pv === "beyin" || pv === "tur") localStorage.setItem("rc-ppv", pv); else pv = localStorage.getItem("rc-ppv"); if (pv === "beyin") k.setAttribute("data-ppv", "beyin"); } catch (e) {}
-if (ana) { try { var q1 = new URLSearchParams(location.search), al = q1.get("alt"); if (al === "ek" || al === "r1") localStorage.setItem("rc-alt", al); else al = localStorage.getItem("rc-alt"); if (al === "ek") k.setAttribute("data-alt", "ek"); } catch (e) {} }
+var kars = /^\/(karsilastirma|pb)(\/|$)/.test(location.pathname) || window.self !== window.top;
+if (kars) try { var q2 = new URLSearchParams(location.search), pv = q2.get("ppv"); if (pv === "beyin" || pv === "tur") localStorage.setItem("rc-ppv", pv); else pv = localStorage.getItem("rc-ppv"); if (pv === "beyin") k.setAttribute("data-ppv", "beyin"); } catch (e) {}
+if (ana && kars) { try { var q1 = new URLSearchParams(location.search), al = q1.get("alt"); if (al === "ek" || al === "r1") localStorage.setItem("rc-alt", al); else al = localStorage.getItem("rc-alt"); if (al === "ek") k.setAttribute("data-alt", "ek"); } catch (e) {} }
 if (y === "/randevu") k.setAttribute("data-sayfa", "randevu");
 if (y === "/timeturk") k.setAttribute("data-sayfa", "timeturk");
 var IK = {
