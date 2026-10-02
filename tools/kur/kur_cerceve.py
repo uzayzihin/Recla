@@ -4,6 +4,17 @@
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 kur_cerceve.py
 import os, pathlib, re, sys, json
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+# B15 (birleştirici 2 Eki): yayın kopyası ortak yorum süzgecinden geçer (zincirin son adımı). Bu üreticinin yazdığı .html/.css/.js de
+#   aynı süzgeçten geçer; yoksa depo kopyasıyla basım farklı çıkar (kur_cerceve --tarih-sina "yeşil" sınaması kalan 6).
+import kur_yorum_suz as _yorum_suz  # noqa: E402
+if not getattr(pathlib.Path.write_text, "_yorum_suz", False):
+    _asil_yaz = pathlib.Path.write_text
+    def _suzerek_yaz(self, data, *a, **k):
+        if isinstance(data, str) and self.suffix in (".html", ".css", ".js"):
+            data = _yorum_suz.suz(self.name, data)
+        return _asil_yaz(self, data, *a, **k)
+    _suzerek_yaz._yorum_suz = True
+    pathlib.Path.write_text = _suzerek_yaz
 # Künye TEK kaynaktan (F7b): kaşe OLGULAR.md'den kur_ortak.KASE'ye okunur; altbilgi, hukuk metinlerindeki şirket bloğu ve
 # JSON-LD kurum düğümü aynı dizgeyi basar (kETG9fgX NAP birebir).
 from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki, terim_kapisi, IzDurdu, k51_kapisi, K51Durdu

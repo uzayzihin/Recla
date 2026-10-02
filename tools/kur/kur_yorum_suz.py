@@ -126,6 +126,14 @@ def html_suz(s, betikler):
     return BLOK.sub(r, s), say[0]
 
 
+def suz(ad, metin):
+    """Tek dosya metnini uzantısına göre süzer (üreticiler yazarken çağırır: çıktıları depodaki süzülmüş yayın kopyasıyla bayt bayt aynı kalır)."""
+    if ad.endswith('.html'): return html_suz(metin, [])[0]
+    if ad.endswith('.css'): return css_suz(metin)[0]
+    if ad.endswith('.js'): return js_suz(metin)[0]
+    return metin
+
+
 def yayin_dosyalari():
     desen = [x.strip() for x in (K / '.vercelignore').read_text().splitlines() if x.strip() and not x.startswith('#')]
     def disari(p):
