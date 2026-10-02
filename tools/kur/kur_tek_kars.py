@@ -1,243 +1,268 @@
-# Tek prototip ADIM 4 · S10 karşılaştırma sayfası (şef 1495f1d1 · 29 Eyl) · YALNIZ PROTOTİP
-# Kullanıcı 28 Eyl 06:35 (birebir): "en eskisini de mevcutu da protopi de birlikte gorerek hem de tek tek gorerek degerlendirmek
-#   istiyorum / renkleri de tek tek yan yana gormek istriyorum"
-# Anayasa kural 9: tek sayfa · en eski · mevcut · güncel prototip · recla.app + /app · yan yana + tek tek + renkler yan yana ·
-#   telefondan açılır bağlantı (yalnız Mac'te dosya yok).
-# Girdi: tools/kur/tek-kars.json (tek_kars_cek.mjs çıktısı: görsel listesi + renk ölçümü + künye) · palet/paletler.json
-# Çıktı: /karsilastirma/index.html (tek_kars.src.html + gömülü veri) · /prototip/serit.js Gezin haritasının en üstünde bağlantı
-# Kapılar: görsel dosyası olmayan hücre ████ + ölçülmüş sebep (boş hücre 0) · soru/onay kalıbı 0 · yerel dosya yolu 0 · eski ad 0
-# python3 tools/kur/kur_tek_kars.py [--sina] [--teslim] [--galeri] [--harita] [--surum SHA "29 Eyl 08:10"]
-#   --galeri: karsilastirma/galeri.json yeniden ölçülür (git ls-remote 'prototip/*' + son commit + önizleme HTTP) · S10-4
-#   --teslim: --sina + künye ↔ şerit ↔ git (S10-1): künye sha = prototip/serit.js sürümü, künye ile HEAD arasında içerik farkı 0
-import json, pathlib, re, subprocess, sys, urllib.request, urllib.error, datetime
+# /karsilastirma · DURAĞAN karşılaştırma sayfası (E dalgası · e-karsilastirma · 2 Eki) · YALNIZ PROTOTİP
+# Kaynak: anayasa kural 9 (en eski · mevcut · güncel; recla.app + /app; yan yana ve tek tek; renkler yan yana; telefondan açılır) ·
+#   şef kararı B34 (ana deneyimde seçici ve başka prototip 0; karşılaştırma ayrı, durağan; canlı geçiş/seçici yok; menüde değil, alt bilgide küçük bağ).
+#   Eski üretici (seçicili, iframe'li, JS ile çizilen) tools/kur/kur_tek_kars.py.onceki-20261002-e olarak taşındı.
+# Girdi: tools/kur/kars-duragan.json (kars_duragan_cek.mjs: güncel + mevcut + fiyat + zincir çekimi ve renk ölçümü) ·
+#   tools/kur/tek-kars.json.onceki-20261002-e (EN ESKİ renk ölçümü; eski ağaçlar değişmez) · prototip/palet-site.css (PPB jetonları).
+# Çıktı: karsilastirma/index.html. Betik 0, form öğesi 0, iframe 0: her şey HTML + CSS, görsele dokununca görsel tek başına açılır.
+# Kapılar (--sina): betik/seçici/palet anahtarı/ortak prototip bloğu 0 · görsel dosyası olmayan hücre ████ + sebep · gizlilik (iç yol, Mac,
+#   defter başlığı, commit, kullanıcı saati, iç unvan, iç kod) 0 · "müşteri" 0 · eski kırmızı (#FF0033 · #E0002E) yalnız eski renk örneğinde ·
+#   #fiyat ve üç zincir bloğu var · tek h1 · uzun tire 0.
+# python3 tools/kur/kur_tek_kars.py [--sina] [--surum SHA SAAT]   (--surum onarım zinciri uyumu içindir: sürüm kimliği sayfaya yazılmaz, gizlilik)
+import html, json, pathlib, re, sys
 
 K = pathlib.Path(__file__).resolve().parents[2]
-VERI = re.compile(r'^  var V = (.+);$', re.M)
-SORU = re.compile(r'onay ver|onaylıyor musun|seçer misin|hangisi\?|bu mu\?|karar ver|A/B/C seçimi|renk seç', re.I)
-GALERI = K / 'karsilastirma/galeri.json'
-ESKI_GALERI = pathlib.Path('/Users/thereader/Documents/$/Bilinc/orkestra/plan-anlik/20260929-PROTOTIP-GALERISI/olcum')
-# S10-1: künye sha'sı ile dal ucu arasında yalnız bu yollar değişebilir (karşılaştırma sayfasının kendisi + çekim kaydı + şerit damgası)
-SERBEST = ('karsilastirma/', 'tools/kur/tek-kars.json', 'prototip/serit.js')
-KARS = ['Karşılaştırma · en eski · mevcut canlı · güncel prototip', 'En eski · mevcut · güncel · recla.app + /app', '/karsilastirma']
+CIKTI = K / 'karsilastirma/index.html'
+VERI = K / 'tools/kur/kars-duragan.json'
+ESKI_RENK = K / 'tools/kur/tek-kars.json.onceki-20261002-e'
+ESKI_KIRMIZI = ('#FF0033', '#E0002E')   # eski prototip /app rengi: yalnız "eski renk" örneğinde görünür
+SURUM = [('eski', 'En eski'), ('mevcut', 'Mevcut · canlı'), ('guncel', 'Yeni tasarım')]
+YUZEY = [('site', 'recla.app ana sayfa', '/'), ('app', 'recla.app/app', '/app')]
+ESKI_TARIH = {'site': '22 Eylül 2026', 'app': '16 Mayıs 2026'}   # git: 899a7e2 · 0adbd21 tarihleri
+ZINCIR = [('pcssoft', 'pcssoft', '#C85A17'), ('cryptohighway', 'CryptoHighway', '#2DD4A8'), ('uzayzihin', 'uzayzihin', '#B01B38 · #202452')]
+GIZLI = [
+    ('iç yol', re.compile(r'(Bilinc/|Robotlar/|Masters/|eylem-defteri|plan-anlik|/Users/|cikti/2026|\.md:\d+)')),
+    ('Mac', re.compile(r"\bMac'?te\b|bu Mac|ustareader|thereader", re.I)),
+    ('defter başlığı', re.compile(r'\b(LOCAL ·|WORKTREE ·|DENETİM ·|TEK A\b|ÜRETİM ·|ONARIM ·|fiş )')),
+    ('commit', re.compile(r'(?<![#\w])[0-9a-f]{7,12}(?![\w])')),
+    ('kullanıcı saati', re.compile(r'(kullanıcı|senin|sözün)[^<]{0,40}\b\d{1,2}[:.]\d{2}|\b\d{1,2}:\d{1,2}x\b', re.I)),
+    ('iç unvan', re.compile(r'Recla Move|Orkestra Şefi|Savaş Lordu|Lider robot|First Systemized|(^|[^\wçğıöşüÇĞİÖŞÜ])şef([^\wçğıöşüÇĞİÖŞÜ]|$)', re.I)),
+    ('iç kod', re.compile(r'(?<![\w#])(?:[ASVDB]\d{1,2}|kural \d{1,2})(?![\w])')),
+]
+YASAK_ETKILESIM = re.compile(r'<script|<button|<select|<input|<iframe|<form|rc-proto|serit\.js|palet=|[?&]alt=|[?&]tema=|fiyat=a|onclick', re.I)
 
 
-def harita(surum=None):
-    yapi = K / 'prototip/serit.js'
-    v = json.loads(VERI.search(yapi.read_text()).group(1))
-    v['harita']['kars'] = KARS
-    if surum: v['surum']['sha'], v['surum']['saat'] = surum
-    t = (K / 'tools/kur/serit.src.js').read_text(); assert t.count('__VERI__') == 1
-    yeni = t.replace('__VERI__', json.dumps(v, ensure_ascii=False, separators=(',', ':')))
-    if yapi.read_text() != yeni: yapi.write_text(yeni)
-    return v
+def e(s): return html.escape(str(s), quote=True)
 
 
-def git(*a):
-    r = subprocess.run(['git', *a], cwd=K, capture_output=True, text=True)
-    if r.returncode: raise RuntimeError('git ' + ' '.join(a) + ': ' + r.stderr.strip()[:200])
-    return r.stdout
+def veri():
+    v = json.loads(VERI.read_text())
+    g = {x['anahtar']: x for x in v['gorsel']}
+    r = {x['anahtar']: x for x in v['renk']}
+    eski = json.loads(ESKI_RENK.read_text())['renk'] if ESKI_RENK.exists() else []
+    er = {x['yuzey']: x for x in eski if x['surum'] == 'eski' and x['w'] == 375 and x['tema'] == 'acik'}
+    return v, g, r, er
 
 
-def eski_ad(t):
-    """isim göçü dalının açıklaması eski adı anıyor; sayfada eski ad 0 kapısı (sina) · ad parçalı yazılır (kendi kaynağı da taranır)"""
-    return re.sub(r'\\?"?' + 'Rea' + r'der\s+Cla' + r'ude\\?"?', 'eski ad', t)
+def gorsel(anahtar, w, g, eski_ad=None):
+    """(dosya yolu, sebep): eski görsel klasörde hazır; yeniler çekim kaydından."""
+    if eski_ad:
+        d = f'/karsilastirma/gorsel/{eski_ad}-{w}-acik.webp'
+        return (d, None) if (K / d.lstrip('/')).exists() else (None, 'en eski çekim dosyası bulunamadı')
+    x = g.get(f'{anahtar}-{w}')
+    if not x: return None, 'çekim kaydında yok'
+    if not x.get('dosya'): return None, x.get('sebep')   # sebep yoksa uydurulmaz: sekil() DURUR
+    return (x['dosya'], None) if (K / x['dosya'].lstrip('/')).exists() else (None, 'görsel dosyası diskte yok')
 
 
-def galeri_olc():
-    """S10-4 · uzaktaki her prototip/* dalı bir kart: son commit + açıklama (eski galeriden, yoksa son commit konusu) + önizleme HTTP."""
-    dallar = sorted((l.split('\t')[1][len('refs/heads/'):], l.split('\t')[0]) for l in git('ls-remote', '--heads', 'origin', 'prototip/*').splitlines() if l)
-    git('fetch', '-q', 'origin', *[f'+refs/heads/{d}:refs/remotes/origin/{d}' for d, _ in dallar])
-    ne, yol = {}, {}
-    if (ESKI_GALERI / 'kartlar.py').exists():
-        g = {}; exec((ESKI_GALERI / 'kartlar.py').read_text(), g)
-        ne = {k[1]: k[3] for k in g.get('KARTLAR', [])}
-    if (ESKI_GALERI / 'http.txt').exists():
-        for l in (ESKI_GALERI / 'http.txt').read_text().splitlines():
-            x = l.split('|')
-            if len(x) > 2 and x[1] not in yol: yol[x[1]] = x[2]
+OLCUM_NOTU = 'Eski/mevcut sayfanın kendi metni; yeni sürümde bu sözler yok.'   # onarım 1 · şef kararı (2): ölçülmüş kayıt kırpılmaz
+APP_EKRAN_NOTU = ('Ekranlar farklı: eski = karşılama · mevcut = giriş · yeni = ana ekran. Canlı /app girişsiz yalnız giriş ekranını açar; '
+                  'aynı ekranı çekmek oturum ister, sahte oturumla çekilmedi.')   # onarım 1 · şef kararı (3)
+
+
+def sekil(dosya, sebep, baslik, alt_yazi, w, not_=None):
+    if not dosya:
+        assert sebep, 'sebepsiz boş hücre: ' + baslik
+        return f'<figure class="bos"><div class="yok">████</div><figcaption><b>{e(baslik)}</b><span>{e(sebep)}</span></figcaption></figure>'
+    from PIL import Image
+    en, boy = Image.open(K / dosya.lstrip('/')).size   # gerçek boyut: yer ayrılır, kayma olmaz
+    return (f'<figure><a href="{e(dosya)}" title="Tek başına aç"><img src="{e(dosya)}" alt="{e(baslik)}" width="{en}" height="{boy}" loading="lazy" decoding="async"></a>'
+            f'<figcaption><b>{e(baslik)}</b><span>{e(alt_yazi)}</span>'
+            + (f'<small class="olcum-notu">{e(not_)}</small>' if not_ else '') + '</figcaption></figure>')
+
+
+def ornek(hexler, eski=False):
     out = []
-    for d, sha in dallar:
-        h, t, konu = git('log', '-1', '--format=%h%x09%cI%x09%s', sha).rstrip('\n').split('\t', 2)
-        slug = d.lower().replace('/', '-')
-        adres = f'https://recla-git-{slug}-uzayzihin.vercel.app' + yol.get(d, '/')
-        try:
-            with urllib.request.urlopen(urllib.request.Request(adres, headers={'User-Agent': 'Mozilla/5.0 recla-galeri'}), timeout=25) as r: st = r.status
-        except urllib.error.HTTPError as e: st = e.code
-        except Exception as e: st = 'hata: ' + type(e).__name__
-        out.append({'dal': d, 'sha': sha[:8], 'tarih': t[:16].replace('T', ' '), 'konu': eski_ad(konu[:160]), 'ne': eski_ad(ne.get(d) or ''),
-                    'ne_kaynak': 'eski galeri (29 Eyl)' if ne.get(d) else 'son commit konusu', 'adres': adres, 'http': st,
-                    'tek_link': 'https://recla-tek-prototip.vercel.app/app' if d == 'prototip/tek' else None})
-    v = {'olcum': datetime.datetime.now().strftime('%d.%m %H:%M'), 'kaynak': "git ls-remote --heads origin 'prototip/*'", 'dallar': out}
-    GALERI.write_text(json.dumps(v, ensure_ascii=False, indent=1) + '\n')
-    print('galeri:', len(out), 'dal ·', sum(1 for x in out if x['http'] == 200), 'önizleme 200')
-    return v
+    for h in [x for x in hexler if x]:
+        out.append(f'<span class="ornek{" ornek-eski" if eski else ""}"><i class="ornek-renk" style="background:{e(h)}"></i><code>{e(h)}</code></span>')
+    return ''.join(out) or '<span class="not">ölçülmedi</span>'
 
 
-def serit_surum():
-    return json.loads(VERI.search((K / 'prototip/serit.js').read_text()).group(1))['surum']
-
-
-def teslim(v):
-    """S10-1 · künye ↔ şerit ↔ git. Döner: [(ad, ok, ayrıntı)]"""
-    g, sr = v['kunye']['guncel'], serit_surum()
-    out = [('künye sha = şerit sha (prototip/serit.js)', g['sha'] == sr['sha'], f"künye {g['sha']} · şerit {sr['sha']}")]
-    try:
-        fark = [f for f in git('diff', '--name-only', g['sha'], 'HEAD').split() if not f.startswith(SERBEST)]
-        kirli = [l[3:] for l in git('status', '--porcelain').splitlines() if not l[3:].startswith(SERBEST)]
-        out.append(('künye → HEAD içerik farkı 0 (karsilastirma/ · tek-kars.json · serit.js dışında)', not fark and not kirli, ' '.join((fark + kirli)[:6]) or 'boş'))
-        if g.get('dal_ucu'):
-            f2 = [f for f in git('diff', '--name-only', g['sha'], g['dal_ucu']).split() if not f.startswith(SERBEST)]
-            out.append(('çekilen dal ucu ↔ künye farkı 0', not f2, g['dal_ucu'] + ' ' + (' '.join(f2[:6]) or 'boş')))
-    except RuntimeError as e:
-        out.append(('git ölçümü', False, str(e)))
-    return out
-
-
-def palet():
-    p = json.loads((K / 'palet/paletler.json').read_text())
-    out = []
-    for pid in p['sira']:
-        x = p['paletler'][pid]
-        tema = {}
-        for t in ('acik', 'koyu'):
-            y = x[t]
-            # ONARIM 1 (S10/S11): site CTA = sayfada gerçekte basılan ana düğme (mürekkep hap) · /app CTA anahtarı her palette aynı adla
-            #   (PPB /app sözlüğünde CTA 'kirmizi' adıyla duruyordu → kart "/app CTA ████" basıyordu)
-            ap = y.get('app') or {}
-            app = {'v': ap.get('v', y['v']), 'cta': ap.get('cta') or ap.get('kirmizi') or y['cta'], 'ctay': ap.get('ctay', y['ctay'])} if ap or pid != 'ppb' else None
-            tema[t] = {'zemin': y['z'], 'kart': y['kart'], 'metin': y['ink'], 'vurgu': y['v'], 'cta': y['ik'], 'ctay': y['iky'], 'app': app}
-        aa = [a for a in p['aa'] if a['palet'] == pid and 'CTA' in a['cift']]
-        out.append({'id': pid, 'ad': x['ad'], 'not': x.get('not', ''), 'tema': tema,
-                    'aa': [{'tema': a['tema'], 'yuzey': a['yuzey'], 'cift': a['cift'], 'oran': a['oran'], 'esik': a['esik'], 'gecti': a['gecti'], 'on': a['on'], 'arka': a['arka']} for a in aa]})
-    return out
+def ppb_jetonlari():
+    css = (K / 'prototip/palet-site.css').read_text()
+    acik = re.search(r'html:root\[data-pp="ppb"\]\{([^}]*)\}', css).group(1)
+    koyu = re.search(r'html:root\[data-pp="ppb"\]\[data-theme="dark"\]\{([^}]*)\}', css).group(1)
+    al = lambda b, k: (re.search(r'--' + k + r':(#[0-9A-Fa-f]{6})', b) or [None, None])[1]
+    adlar = [('zemin', 'Zemin'), ('kart', 'Kart'), ('murekkep', 'Yazı'), ('soluk', 'İkincil yazı'), ('vurgu', 'Vurgu'), ('iyi', 'Olumlu'), ('pil', 'Robot pili')]
+    return [(ad, al(acik, k), al(koyu, k)) for k, ad in adlar]
 
 
 def sayfa():
-    v = json.loads((K / 'tools/kur/tek-kars.json').read_text())
-    eksik = []
-    for g in v['gorsel']:
-        if g.get('dosya') and not (K / g['dosya'].lstrip('/')).exists(): eksik.append(g['dosya'])
-        if not g.get('dosya') and not g.get('sebep'): eksik.append('sebepsiz boş hücre: ' + g['anahtar'])
-    assert not eksik, eksik[:5]
-    v['palet'] = palet()
-    import kur_palet as kp
-    v['ff'] = {'ff': kp.kontrast('#FFFFFF', '#FF0033'), 'e0': kp.kontrast('#FFFFFF', '#E0002E')}  # ONARIM 1: karedeki oran hesaptan (elle 4,97 yazılmıştı; ölçüm 4,99)
-    v['kararlar'] = kararlar()
-    # ONARIM 2 · S12 kural 11: metin farkı ayrı liste (tek_metin_farki.py) · kural 6 iki hâl yan yana + S5 raporu
-    mf = K / 'tools/kur/metin-farki.json'
-    v['metin'] = json.loads(mf.read_text()) if mf.exists() else None
-    v['notlar'] = notlar(kp)
-    v['galeri'] = json.loads(GALERI.read_text()) if GALERI.exists() else None
-    t = (K / 'tools/kur/tek_kars.src.html').read_text(); assert t.count('__VERI__') == 1
-    html = t.replace('__VERI__', json.dumps(v, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
-    # ONARIM 1 (S1/S16): prototip katmanı (palet anahtarı · ortak çubuk + menü · şerit · Recla Beyni bandı) bu sayfada da; kaynak = tam katmanlı bir sayfa
-    ref = (K / 'vaka/recla-geo/index.html').read_text(); b = ref[ref.index('<!--rc-proto-->'):ref.index('<!--/rc-proto-->') + len('<!--/rc-proto-->')]
-    html = html.replace('<script src="/prototip/serit.js" defer></script>\n</body>', '</body>')
-    i = html.index('</head>'); html = html[:i] + b + html[i:]
-    return html
+    v, g, r, er = veri()
+    gun = v['cekim']
+    parca = []
+    # ── 1-2 · recla.app ana sayfa ve /app: üç zaman yan yana, iki genişlik ──
+    for yz, ad, yol in YUZEY:
+        bolum = [f'<section id="{yz}" aria-labelledby="{yz}-b"><h2 id="{yz}-b">{e(ad)}</h2>']
+        if yz == 'app': bolum.append(f'<p class="not ekran-notu">{e(APP_EKRAN_NOTU)}</p>')
+        for w, wad in ((375, 'Telefon · 375 px'), (1280, 'Masaüstü · 1280 px')):
+            bolum.append(f'<h3>{wad}</h3><div class="yan yan-{w}">')
+            for s, sad in SURUM:
+                if s == 'eski':
+                    d, sb = gorsel(None, w, g, eski_ad=v['eski'][yz]); alt = f'{ESKI_TARIH[yz]} hâli'
+                else:
+                    d, sb = gorsel(f'd-{yz}-{s}', w, g); alt = ('canlı recla.app' if s == 'mevcut' else 'tek prototip') + f' · çekim {gun}'
+                bolum.append(sekil(d, sb, sad, alt, w, OLCUM_NOTU if s in ('eski', 'mevcut') else None))
+            bolum.append('</div>')
+        bolum.append('</section>')
+        parca.append(''.join(bolum))
+    # ── 3 · renkler yan yana ──
+    sat = []
+    for yz, ad, _ in YUZEY:
+        kayit = {'eski': er.get(yz) or {}, 'mevcut': r.get(f'd-{yz}-mevcut-375') or {}, 'guncel': r.get(f'd-{yz}-guncel-375') or {}}
+        for k, kad in (('zemin', 'Zemin'), ('yazi', 'Yazı'), ('vurgu', 'Vurgu'), ('cta', 'Ana düğme')):
+            hucre = []
+            for s, _ in SURUM:
+                x = kayit[s]
+                if k == 'cta': deger = [(x.get('cta') or {}).get('bg') or (x.get('cta') or {}).get('zemin')]
+                elif k == 'yazi': deger = [x.get('yazi') or x.get('metin')]
+                else: deger = [x.get(k)]
+                hucre.append(f'<td>{ornek(deger)}</td>')
+            sat.append(f'<tr><th scope="row">{e(ad)} · {kad}</th>{"".join(hucre)}</tr>')
+    ppb = ''.join(f'<tr><th scope="row">{e(a)}</th><td>{ornek([x])}</td><td>{ornek([y])}</td></tr>' for a, x, y in ppb_jetonlari())
+    parca.append(
+        '<section id="renkler" aria-labelledby="renkler-b"><h2 id="renkler-b">Renkler yan yana</h2>'
+        f'<p>İlk ekranda ölçülen renkler (telefon, açık tema). En eski ve mevcut sütunu o sayfaların kendi rengi; yeni tasarım PPB: Recla Beyni × Claude iPhone.</p>'
+        '<div class="tablo"><table><thead><tr><th scope="col">Yer</th>' + ''.join(f'<th scope="col">{e(a)}</th>' for _, a in SURUM) + '</tr></thead>'
+        f'<tbody>{"".join(sat)}</tbody></table></div>'
+        '<h3>Yeni tasarımın paleti (PPB)</h3><div class="tablo"><table><thead><tr><th scope="col">Jeton</th><th scope="col">Açık</th><th scope="col">Koyu</th></tr></thead>'
+        f'<tbody>{ppb}</tbody></table></div>'
+        '<h3>Eski prototip rengi</h3>'
+        f'<p>Önceki prototipte /app için kullanılan kırmızı. Yeni tasarımda hiçbir yerde yok; burada yalnız karşılaştırma için durur.</p>'
+        f'<p class="eski-renk">{ornek(ESKI_KIRMIZI, eski=True)}</p></section>')
+    # ── 4 · fiyat: iki yol (varsayılan + ikinci yol), seçici yok ──
+    fv, fvs = gorsel('d-fiyat-varsayilan', 375, g); fi, fis = gorsel('d-fiyat-ikinci', 375, g)
+    parca.append(
+        '<section id="fiyat" aria-labelledby="fiyat-b"><h2 id="fiyat-b">Fiyat · iki yol</h2>'
+        '<p>Satın alma sayfasındaki fiyat kartı. Varsayılan yol sayfada görünen: aylık 5.000 $. İkinci yol yalnız burada durur: tutar sitede yazılmaz, '
+        'teklif görüşmesinde söylenir.</p>'
+        '<p class="not">Kaynak İzi (ikinci yol): AI Automation · Deploy Your Subagents Army · K1533 · K1535</p>'
+        f'<div class="yan yan-375 yan-iki">{sekil(fv, fvs, "Varsayılan · aylık 5.000 $", "sayfada görünen", 375)}'
+        f'{sekil(fi, fis, "İkinci yol · fiyat sitede yazılmaz", "yalnız bu sayfada", 375)}</div></section>')
+    # ── 5 · zincir: her sitenin PPB hâli ↔ kendi markası ──
+    z = ['<section id="zincir" aria-labelledby="zincir-b"><h2 id="zincir-b">Zincir siteleri · PPB ↔ kendi rengi</h2>'
+         '<p>Her zincir sitesi varsayılan olarak yeni tasarımın paletiyle (PPB) açılır; sitenin kendi markası ikinci seçenek olarak yanında durur.</p>'
+         '<p class="not">Kaynak İzi: AI Automation · Deploy Your Subagents Army · K1832 (çatı altına eklenen iş kendi markasını korur)</p>']
+    for k, ad, renk in ZINCIR:
+        a, asb = gorsel(f'd-zincir-{k}-ppb', 375, g); b, bsb = gorsel(f'd-zincir-{k}-marka', 375, g)
+        z.append(f'<h3 id="zincir-{k}">{e(ad)}</h3><div class="yan yan-375 yan-iki">'
+                 f'{sekil(a, asb, "Varsayılan · PPB", "/zincir/" + k, 375)}{sekil(b, bsb, "İkinci seçenek · kendi rengi " + renk, "/zincir/" + k + "/marka/", 375)}</div>')
+    z.append('</section>')
+    parca.append(''.join(z))
+    return SABLON.replace('__GOVDE__', '\n'.join(parca)).replace('__GUN__', e(gun))
 
 
-# ── ONARIM 2 · iki hâl yan yana (kural 6) + raporlar · oranlar hesaptan (kur_palet.kontrast) ──
-def notlar(kp):
-    k = kp.kontrast
-    return [
-        {'baslik': 'İkincil metin · S3 Claude iPhone ↔ PPB AA onarımı',
-         'kare': [['#6E6D68', 'S3 Claude iPhone (referans)', 'çipte ' + str(k('#6E6D68', '#EDEDEC')).replace('.', ',')],
-                  ['#6C6B66', 'PPB açık [TÜRETİLDİ, yalnız AA]', 'çipte ' + str(k('#6C6B66', '#EDEDEC')).replace('.', ',')],
-                  ['#97958D', 'S3 Claude iPhone koyu', 'çip2de ' + str(k('#97958D', '#323232')).replace('.', ',')],
-                  ['#9C9A93', 'PPB koyu [TÜRETİLDİ, yalnız AA]', 'çip2de ' + str(k('#9C9A93', '#323232')).replace('.', ',')]],
-         'not': 'Claude iPhone ikincil metni çip zemininde 4,5:1 altında kalıyor; PPB bu yüzden bir ton koyu (açık) / açık (koyu). İki hâl yan yana; PPB varsayılan, S3 değeri referans.'},
-        {'baslik': '/yatirimci koyu · S15 siyah ↔ S3/S16 Claude iPhone koyu',
-         'kare': [['#1B1A17', 'S15 zemin (canlıdaki siyah) · varsayılan'], ['#20201F', 'kart (S3/S16)'], ['#F0EFEC', 'metin (S3/S16)'], ['#151515', 'ikinci hâl zemin (PPB koyu)']],
-         'not': 'Kullanıcı 05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin": zemin #1B1A17. Kart ve metin Claude iPhone setinden. İkinci hâl: şeritte Aa › /yatirimci koyu zemini ya da ?yatirimci=claude.'},
-        {'baslik': 'Recla Beyni yeşil ışığı · açık zeminde grafik kontrastı (S5 raporu)',
-         'kare': [['#34C759', 'ışık · açık zemin #F9F9F7', str(k('#34C759', '#F9F9F7')).replace('.', ',') + ' (3:1 altında)'], ['#34C759', 'ışık · koyu zemin #151515', str(k('#34C759', '#151515')).replace('.', ',')]],
-         'not': 'Işık yalnız grafik; aynı bilgi bandın durum satırında metin olarak yazılı (son yazım, 7 gün kayıt sayısı). Marka yeşili değişmedi; AA tablosunda gerekçeli düşen çift (palet/paletler.json).'},
-        # S16-1 (1 Eki): tuval (fillText) yazıları AA tablosunda (yuzey "tuval"); kare = PPB açık/koyu, alt satır = bütün paletlerin en düşüğü
-        (lambda T: {'baslik': 'Recla Beyni tuval yazıları · AA ≥ 4,5 (S16-1; fillText DOM taramasına görünmez, ölçüm tek_tuval_aa.mjs)',
-         'kare': [[x['on'], ('açık · ' if x['tema'] == 'acik' else 'koyu · ') + x['cift'].split(' · ', 1)[1].split(' / ')[0], str(x['oran']).replace('.', ',')]
-                  for x in T if x['palet'] == 'ppb'],
-         'not': 'Açık zeminde yeşil yazı koyu yeşil #1F7A3A (PPB vurgu metni); #34C759 yalnız ışık, pil ve çizgide. Ödülsüz hâl soluk mürekkep. Altı palet × iki tema '
-                + str(len(T)) + ' satır, en düşük ' + str(min(x['oran'] for x in T)).replace('.', ',') + ':1 (palet/paletler.json "aa", yuzey tuval).'})(
-            [a for a in json.loads((K / 'palet/paletler.json').read_text())['aa'] if a['yuzey'] == 'tuval']),
-        {'baslik': 'PPB vurgu ve onay kapısı · Recla Beyni paletinden (S16)',
-         'kare': [['#1F9D45', 'işaret · açık', str(k('#1F9D45', '#F9F9F7')).replace('.', ',')], ['#34C759', 'işaret · koyu'], ['#8A5A00', 'onay kapısı · açık', str(k('#8A5A00', '#FFFFFF')).replace('.', ',')], ['#E8B45A', 'onay kapısı · koyu (/beyin altını)'], ['#C85A3A', 'P0 kiremit (ikinci hâl, palet anahtarında)']],
-         'not': 'beyin.js paleti: #34C759 · #E8B45A · #E5484D · #1FA84A. Açık zeminde parlak yeşil ve altın 3:1 altında; aynı ailenin koyu tonu [TÜRETİLDİ, yalnız AA]. Kiremit #C85A3A P0 paletinde.'},
-    ]
+SABLON = '''<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Karşılaştırma · Recla</title>
+<style>
+:root{--zemin:#F9F9F7;--kart:#FFFFFF;--murekkep:#0B0B0B;--soluk:#5B564F;--cizgi:#E6E6E6;--vurgu:#C85A3A;--cip:#EDEDEC;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--zemin:#151515;--kart:#20201F;--murekkep:#F0EFEC;--soluk:#A9A69C;--cizgi:#363635;--vurgu:#E07A57;--cip:#262626;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+.ust{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--zemin);border-bottom:1px solid var(--cizgi)}
+.ust a{color:var(--murekkep);text-decoration:none}
+.logo{display:inline-flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.logo svg{width:15px;height:12px;flex:none}
+.ust nav{display:flex;gap:16px;font-size:15px}
+.ust nav a{min-height:44px;display:inline-flex;align-items:center}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+h1{font:600 30px/1.2 ui-serif,Georgia,"Times New Roman",serif;margin:8px 0 12px}
+h2{font:600 22px/1.25 ui-serif,Georgia,"Times New Roman",serif;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--cizgi)}
+h3{font-size:15px;font-weight:600;color:var(--soluk);margin:20px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.not{color:var(--soluk);font-size:14px}
+.icindekiler{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.icindekiler a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--cip);color:var(--murekkep);text-decoration:none;font-size:15px}
+.yan{display:grid;grid-auto-flow:column;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.yan-375{grid-auto-columns:minmax(220px,1fr)}
+.yan-1280{grid-auto-columns:minmax(300px,1fr)}
+.yan-iki{grid-auto-columns:minmax(220px,360px)}
+@media (max-width:700px){.yan-375,.yan-iki{grid-auto-columns:72vw}.yan-1280{grid-auto-columns:86vw}}
+figure{margin:0;scroll-snap-align:start;background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;overflow:hidden}
+figure a{display:block}
+figure img{display:block;width:100%;height:auto;background:var(--cip)}
+figcaption{display:flex;flex-direction:column;gap:2px;padding:10px 12px;font-size:14px}
+figcaption span{color:var(--soluk)}
+.olcum-notu{color:var(--soluk);font-size:13px;margin-top:4px}
+section,h3[id]{scroll-margin-top:76px}
+.yok{display:grid;place-items:center;aspect-ratio:375/812;font-size:28px;color:var(--soluk);background:var(--cip)}
+.tablo{overflow-x:auto}
+table{border-collapse:collapse;min-width:520px;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--cizgi);vertical-align:middle}
+thead th{color:var(--soluk);font-weight:600}
+.ornek{display:inline-flex;align-items:center;gap:6px;margin-right:10px}
+.ornek-renk{display:inline-block;width:22px;height:22px;border-radius:6px;border:1px solid var(--cizgi)}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+.alt{max-width:1180px;margin:0 auto;padding:24px 16px 40px;border-top:1px solid var(--cizgi);font-size:14px;color:var(--soluk)}
+.alt a{color:var(--murekkep)}
+</style>
+</head>
+<body>
+<header class="ust">
+  <a class="logo" href="/" aria-label="Recla ana sayfa"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>Recla</a>
+  <nav aria-label="Gezinme"><a href="/">Ana sayfa</a><a href="/app">/app</a></nav>
+</header>
+<main>
+<h1>Karşılaştırma</h1>
+<p>recla.app ana sayfası ve /app, üç zamanda: en eski hâli, bugün canlıda olan ve yeni tasarım. Hepsi yan yana; bir görsele dokununca tek başına büyük açılır. Telefonda sütunlar yana kayar.</p>
+<p class="not">Bu sayfa durağandır: görüntüler çekimden alınmıştır, içinde seçici ya da canlı geçiş yoktur. Son çekim: __GUN__.</p>
+<ul class="icindekiler"><li><a href="#site">Ana sayfa</a></li><li><a href="#app">/app</a></li><li><a href="#renkler">Renkler</a></li><li><a href="#fiyat">Fiyat</a></li><li><a href="#zincir">Zincir</a></li></ul>
+__GOVDE__
+</main>
+<footer class="alt"><a href="/">Ana sayfa</a> · <a href="/app">/app</a></footer>
+</body>
+</html>
+'''
 
 
-# ── Kararlar (kural 8: kullanıcının sözü birebir; kural 7: ders türevi ikinci seçenek burada) · kaynak 01-SOZ-TABLOSU.md ──
-SOZ = pathlib.Path('/Users/thereader/Documents/$/Bilinc/orkestra/plan-anlik/20260929-PROTOTIP-TALIMAT-ANALIZI/01-SOZ-TABLOSU.md')
-KARAR_SOZ = [  # (saat, tablo satırından birebir parça, uygulama)
-    ('28 Eyl 06:47', 'Sol en üstte bizde (Claude) yerine Recla yazacak, / (Projects) yerine Sistemler yazacak / (Code) yerine Robot yazacak oraya girip Robot seçtiler se seçili robot yazacak',
-     '/app çekmecesi: Recla (recla.app bağlantısı) · Sistemler · seçili robotun adı · İşler · Onay'),
-    ('28 Eyl 06:47', '(Artifacts) yerine İşler gelecek / Sheduled yerine Onay konulur mu?', '/app çekmecesi: İşler · Onay'),
-    ('28 Eyl 06:50', 'Son Sohbet tabirini istemiyorum, onun yerine  Aktif İşler olabilir. dersler karar versin.',
-     '/app: Aktif İşler (varsayılan, her ekranda). Ders türevi ikinci seçenek yalnız bu sayfada: aşağıda.'),
-    ('28 Eyl 06:35', 'Systems / Sol tarafi acinca / Systems / Robots / Tools / Claude Iphone versiyonunda ki gibi / Strategic Marketing / AI Automation / Business Mastery',
-     '/app › Sistemler: Sistemler · Robotlar · Araçlar'),
-    ('28 Eyl 22:34', 'select model dediğimiz yerde select system olabilir Strategic Marketing AI Automation Business Mastery Profit Systems gibi',
-     '/app yazma kutusu: sistem hapı (Masters/ ölçümü)'),
-    ('28 Eyl 07:03', 'sol alttan ve sag alltan acilan yere en uste iş, manage ya da işletmenin adı falan olabilir bilmiyorum',
-     '/app: iş seçici çekmecede Recla\'nın altında ve sol alttaki profilde'),
-]
-DERS_TUREVI = {'ad': 'Ders türevi (ABC ders kararı §3) · ikinci seçenek, /app\'te kullanılmaz', 'aktif': 'Şu an çalışılanlar', 'ciktilar': 'Çıktılar', 'yeni': 'Yeni sohbet'}
+def sina(h):
+    """Kapılar: (ad, geçti mi, ayrıntı) listesi."""
+    gor = re.sub(r'<style[\s\S]*?</style>', ' ', h)
+    metin = re.sub(r'<[^>]+>', ' ', gor)
+    sonuc = [('etkileşim 0 (betik/seçici/palet anahtarı/ortak prototip bloğu)', not YASAK_ETKILESIM.search(h), (YASAK_ETKILESIM.search(h) or [''])[0])]
+    for ad, rx in GIZLI:
+        m = rx.search(metin) or rx.search(re.sub(r'<style[\s\S]*?</style>', ' ', h))
+        sonuc.append(('gizlilik · ' + ad, not m, m.group(0) if m else ''))
+    sonuc.append(('"müşteri" 0', not re.search(r'[mM]üşteri', metin), ''))
+    disari = re.sub(r'<p class="eski-renk">.*?</p>', '', h, flags=re.S)
+    sonuc.append(('eski kırmızı yalnız eski örnekte', not any(x.lower() in disari.lower() for x in ESKI_KIRMIZI), ''))
+    eksik = [s for s in re.findall(r'src="(/karsilastirma/gorsel/[^"]+)"', h) if not (K / s.lstrip('/')).exists()]
+    sonuc.append(('her görsel diskte', not eksik, ' '.join(eksik[:3])))
+    sonuc.append(('#fiyat bloğu', 'id="fiyat"' in h, ''))
+    sonuc.append(('zincir 3 blok', all(f'id="zincir-{k}"' in h for k, _, _ in ZINCIR), ''))
+    notlu = [f for f in re.findall(r'<figure>.*?</figure>', h, re.S) if re.search(r'<b>(En eski|Mevcut · canlı)</b>', f)]
+    sonuc.append(('eski/mevcut her görselin altında ölçüm notu', len(notlu) == 8 and all(OLCUM_NOTU in f for f in notlu), str(len(notlu))))
+    sonuc.append(('/app ekran notu', APP_EKRAN_NOTU in h, ''))
+    sonuc.append(('tek h1', len(re.findall(r'<h1[\s>]', h)) == 1, ''))
+    sonuc.append(('uzun tire 0', '—' not in h, ''))
+    sonuc.append(('boş hücre sebepli', all('<span>' in x for x in re.findall(r'<figure class="bos">.*?</figure>', h, re.S)), ''))
+    return sonuc
 
 
-def kararlar():
-    tablo = SOZ.read_text() if SOZ.exists() else ''
-    out = []
-    for saat, soz, uyg in KARAR_SOZ:
-        birebir = soz in tablo
-        if tablo and not birebir: sys.exit(f'DURDU · söz tabloda birebir yok (kural 8): {soz[:60]}')
-        out.append({'saat': saat, 'soz': soz, 'uyg': uyg, 'birebir': birebir})
-    return {'soz': out, 'ders': DERS_TUREVI, 'kaynak': '01-SOZ-TABLOSU.md (63 söz)'}
-
-
-def sina(html):
-    bulgu = []
-    def say(ad, ok): bulgu.append((ad, bool(ok)))
-    v = json.loads((K / 'tools/kur/tek-kars.json').read_text())
-    gor = v['gorsel']
-    say('3 sürüm × 2 yüzey', {g['surum'] for g in gor} == {'eski', 'mevcut', 'guncel'} and {g['yuzey'] for g in gor} == {'site', 'app'})
-    say('her hücre görsel ya da ████ + sebep (boş 0)', all(g.get('dosya') or g.get('sebep') for g in gor))
-    say('iki genişlik × iki tema', {(g['w'], g['tema']) for g in gor} == {(375, 'acik'), (375, 'koyu'), (1280, 'acik'), (1280, 'koyu')})
-    say('künye: en eski 899a7e2 + 0adbd21 · güncel dal ucu', '899a7e2' in html and '0adbd21' in html and v['kunye']['guncel']['sha'] in html)
-    say('kipler: yan yana · tek tek · renkler', all(x in html for x in ('data-kip="yan"', 'data-kip="tek"', 'data-kip="renk"')))
-    say('#FF0033 ve PPB kareleri', '#FF0033' in html and '"ppb"' in html)
-    say('soru/onay kalıbı 0', not SORU.search(re.sub(r'<script>.*?</script>', '', html, flags=re.S)) and not SORU.search(json.dumps(v, ensure_ascii=False)))
-    say('yerel dosya yolu 0', '/Users/' not in html and 'file://' not in html)
-    say('eski ad 0', ('Rea' + 'der Cla' + 'ude') not in html)
-    say('noindex', '<meta name="robots" content="noindex">' in html)
-    g = v['kunye']['guncel']
-    say('S10-1 künye: içerik (şerit) sha + dal ucu birlikte', bool(re.fullmatch(r'[0-9a-f]{7,40}', g.get('sha') or '')) and bool(re.fullmatch(r'[0-9a-f]{7,40}', g.get('dal_ucu') or '')))
-    # S10-2: /app mevcut + güncel kartlarında CTA hex + beyaz yazı oranı; ölçülen öğe doygun dolgulu düğme (mürekkep hap değil)
-    ra = [r for r in v['renk'] if r['yuzey'] == 'app' and r['surum'] in ('mevcut', 'guncel')]
-    say('S10-2 /app mevcut + güncel CTA kareleri (8 ölçüm, ████ 0)', len(ra) == 8 and all(r.get('cta') and re.fullmatch(r'#[0-9A-F]{6}', r['cta']['bg']) and r['cta']['yazi'] == '#FFFFFF' for r in ra))
-    # S10-3: renk kayıtları görünürlük sınamalı ölçümden ('elenen' alanı yeni ölçümde var) · CTA da aynı sınamayla ('gorunur')
-    say('S10-3 alan + CTA aynı görünürlük sınamasıyla ölçüldü', bool(v['renk']) and all('elenen' in r and (r['cta'] is None or 'gorunur' in r['cta']) for r in v['renk']))
-    gl = json.loads(GALERI.read_text()) if GALERI.exists() else {'dallar': []}
-    say('S10-4 dal listesi: her dalın kartı + önizleme bağlantısı, emekli 0', bool(gl['dallar']) and all(x['dal'] in html and x['adres'] in html for x in gl['dallar']) and 'emekli' not in json.dumps(gl, ensure_ascii=False).lower())
-    k = sum(1 for _, ok in bulgu if ok)
-    for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
-    print(f'sına: {k}/{len(bulgu)}')
-    return k == len(bulgu)
+def main(a):
+    h = sayfa()
+    if '--sina' in a:
+        mevcut = CIKTI.read_text() if CIKTI.exists() else ''
+        sonuc = sina(mevcut)
+        sonuc.append(('basılı sayfa üreticiyle eşit', mevcut == h, '' if mevcut == h else 'yeniden bas'))
+        for ad, ok, ay in sonuc: print(('✓ ' if ok else '✗ ') + ad + (' · ' + ay if ay and not ok else ''))
+        n = sum(1 for _, ok, _ in sonuc if ok)
+        print(f'{n}/{len(sonuc)}')
+        return 0 if n == len(sonuc) else 1
+    sonuc = sina(h)
+    kalan = [f'{ad} · {ay}' for ad, ok, ay in sonuc if not ok]
+    assert not kalan, 'kapı DURDU: ' + ' | '.join(kalan)
+    if not CIKTI.exists() or CIKTI.read_text() != h: CIKTI.write_text(h)
+    print('karsilastirma/index.html', len(h), 'bayt · görsel', h.count('<img'), '· boş hücre', h.count('class="bos"'), '· kapı', len(sonuc), '/', len(sonuc))
+    return 0
 
 
 if __name__ == '__main__':
-    a = sys.argv[1:]
-    sv = (a[a.index('--surum') + 1], a[a.index('--surum') + 2]) if '--surum' in a else None
-    if '--galeri' in a: galeri_olc()
-    if '--harita' in a:
-        harita(sv); print('tamam · harita: /karsilastirma en üstte'); sys.exit(0)
-    html = sayfa()
-    ok = sina(html)
-    if '--teslim' in a:
-        for ad, t, ay in teslim(json.loads((K / 'tools/kur/tek-kars.json').read_text())): print(('✓ ' if t else '✗ ') + ad + ' · ' + ay); ok = ok and t
-    if '--sina' in a or '--teslim' in a: sys.exit(0 if ok else 1)
-    if not ok: print('DURDU · yazılan dosya 0'); sys.exit(1)
-    (K / 'karsilastirma').mkdir(exist_ok=True)
-    y = K / 'karsilastirma/index.html'
-    if not y.exists() or y.read_text() != html: y.write_text(html)
-    harita(sv)
-    print('tamam · /karsilastirma', len(html), 'bayt')
+    sys.exit(main(sys.argv[1:]))
