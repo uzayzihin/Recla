@@ -56,11 +56,13 @@ test('Gezin haritasının en üstünde /karsilastirma', () => {
   assert.match(s, /ic\.push\(s0, s1/);
 });
 
+// E dalgası e-karsilastirma (2 Eki · B34): sayfa durağan üreticiyle basılır (kur_tek_kars.py yeniden yazıldı; eski seçicili üretici
+//   .onceki-20261002-e). Çekim kaydı tools/kur/kars-duragan.json; ayrıntılı kapılar test/kars-duragan.test.mjs.
 test('S10 karşılaştırma sayfası: üretici sınaması yeşil, her hücre görsel ya da ████ + sebep', () => {
   assert.ok(existsSync(path.join(KOK, 'karsilastirma/index.html')));
   const r = spawnSync('python3', ['tools/kur/kur_tek_kars.py', '--sina'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  const v = JSON.parse(oku('tools/kur/tek-kars.json'));
+  const v = JSON.parse(oku('tools/kur/kars-duragan.json'));
   const bos = v.gorsel.filter((g) => !g.dosya && !g.sebep);
   assert.equal(bos.length, 0);
   const kayip = v.gorsel.filter((g) => g.dosya && !existsSync(path.join(KOK, g.dosya)));
@@ -76,11 +78,11 @@ test('kırmızı: sebepsiz boş hücre üreticiyi DURDURUR', () => {
 import json, sys, pathlib
 sys.path.insert(0, 'tools/kur')
 import kur_tek_kars as t
-v = json.loads(pathlib.Path('tools/kur/tek-kars.json').read_text())
-g = next(x for x in v['gorsel'] if not x['dosya']); g.pop('sebep')
+v = json.loads(pathlib.Path('tools/kur/kars-duragan.json').read_text())
+g = v['gorsel'][0]; g['dosya'] = None; g.pop('sebep', None)
 orig = pathlib.Path.read_text
 def sahte(self, *a, **k):
-    if self.name == 'tek-kars.json': return json.dumps(v)
+    if self.name == 'kars-duragan.json': return json.dumps(v)
     return orig(self, *a, **k)
 pathlib.Path.read_text = sahte
 try:
