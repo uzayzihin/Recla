@@ -232,3 +232,30 @@ test('kırmızı · B57-2: ekli ve büyük harfli "prototip" yakalanır; yol, ko
   };
   assert.deepEqual(protoIz(Object.keys(sahte), (r) => sahte[r]), ['a.html: prototip 4', 'robots/hareket/gun/20260928.json: prototip 2']);
 });
+
+// B61 (kullanıcı 00:5x "ders mers yazmışsın … ders tabiri kaynak izi tabiri olarak dönüşmüştü"): yayın sayfalarının görünür metninde
+//   (betik/stil/yorum dışı + title/aria/alt/placeholder/content + TR/EN sözlükleri) "ders" sözcüğü ve ekleri 0. Ayrık dal sayfaları AYRI_DAL'da.
+//   Türkçe sözde \b YOK (CLAUDE.md §1): harf olmayan önce/sonra.
+const DERS = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])[Dd]ers(?:i|in|e|te|ten|ler|leri|lerin|lerinden|lerde|lerden|leriyle|iyle|inde|inden|lik)?(?![A-Za-zÇĞİÖŞÜçğıöşü])/g;
+export function dersSay(dosyalar = yayin().filter((r) => r.endsWith('.html') && !AYRI_DAL.test(r)), oku = (r) => readFileSync(path.join(KOK, r), 'utf8')) {
+  const out = [];
+  for (const r of dosyalar) {
+    const s = oku(r);
+    const g = s.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, ' ');
+    const at = [...g.matchAll(/(?:title|aria-label|alt|placeholder|content)="([^"]*)"/g)].map((m) => m[1]).join(' ');
+    const soz = [...s.matchAll(/var (?:TR|EN)=\{([\s\S]*?)\};/g)].map((m) => m[1]).join(' ');
+    const n = ((g.replace(/<[^>]+>/g, ' ') + ' ' + at).match(DERS) || []).length + (soz.match(DERS) || []).length;
+    if (n) out.push(`${r}: ders ${n}`);
+  }
+  return out;
+}
+test('B61 · yayında görünür "ders" sözcüğü 0', () => {
+  const b = dersSay();
+  console.log(`görünür ders: ${b.length ? b.join(' · ') : 0}`);
+  assert.deepEqual(b, []);
+});
+test('B61 · kırmızı: "ders" geçen görünür metin, nitelik ve sözlük yakalanır; Kaynak İzi ve kod adı sayılmaz', () => {
+  const sahte = { 'a.html': '<p>Strategic Marketing derslerinden</p>', 'b.html': '<p title="dersin adı">x</p>', 'c.html': '<script>var TR={"k1": "Ders"};</script>',
+    'd.html': '<p>Kaynak İzi rRE438X3</p><span class="ders-not">x</span><script>var y={ders:1}</script>' };
+  assert.deepEqual(dersSay(Object.keys(sahte), (r) => sahte[r]), ['a.html: ders 1', 'b.html: ders 1', 'c.html: ders 1']);
+});

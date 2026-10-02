@@ -1239,6 +1239,9 @@ def son_donusum(s):
           'const ETIKET = ETIKET_KIP === "ders" ? ETIKET_DERS : ETIKET_SEN;\n')
     if s.count(e0) != 1: sys.exit('son_donusum: ETIKET bloğu 1 değil')
     s = s.replace(e0, 'const ETIKET = {aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};\n')
+    # B61: görünür metinde "ders" sözü 0 (örnek işletmenin cümlesi: kurs)
+    if s.count('"Derslerde gerçek piyasa verisiyle pratik zor.') != 1: sys.exit('son_donusum: Derslerde cümlesi 1 değil')
+    s = s.replace('"Derslerde gerçek piyasa verisiyle pratik zor.', '"Kurslarda gerçek piyasa verisiyle pratik zor.')
     # motordaki bölüm adı (ai-automation §13 TEKNİK KATMAN)
     s = s.replace('"Bölüm 13 Prototip / araç"', '"Bölüm 13 Teknik katman"')
     # iç işaret [TÜRETİLDİ …] → "örnek · kaynak izi yok"; dizgi başında ya da "· " sonrası düz, metin içinde parantezli
