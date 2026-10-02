@@ -35,7 +35,7 @@ P = {
  #   koyu yeşil #1FA84A). Önceki #C85A3A P0'ın kiremitiydi, Recla Beyni'nden gelmiyordu. Açık zeminde parlak yeşil/altın 3:1'i geçmez
  #   (#34C759 2,11 · #E8B45A) → açık temada aynı ailenin koyu tonu [TÜRETİLDİ, yalnız AA]: işaret #1F9D45 (3,34) · vurgu metni #1F7A3A (5,10) ·
  #   kapı #8A5A00 (5,62, "bekle" jetonuyla aynı). Koyu temada paletin kendi tonu: #34C759 · #E8B45A. Kiremit #C85A3A P0'da (kural 6: ikisi de anahtarda).
- #   [TÜRETİLDİ] yalnız AA onarımı: soluk #6C6B66/#9C9A93 (Claude #6E6D68 çipte 4,43 · #97958D çip2'de 4,27) · /app kırmızı metin #C8002A/#FF5C75 · tuval noktası alfası .44/.36
+ #   [eski] soluk #6C6B66/#9C9A93 [TÜRETİLDİ] 2 Eki'de kalktı → Recla Beyni --soluk #5B564F/#A9A69C (Claude #6E6D68 çipte 4,43 · #97958D çip2'de 4,27) · /app kırmızı metin #C8002A/#FF5C75 · tuval noktası alfası .44/.36
  # TEK UYUM F3 (2 Eki · şef fark listesi · kullanıcı 29 Eyl 04:17 "rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde" ·
  #   1 Eki 23:06 "Recla Beyni ile ff0033 ün ne alakası var" · 2 Eki 03:2x "renkler recla beyni ve claude iphone gibi olacak, sadece recla beyni degil"):
  #   HER jeton iki kaynaktan birinden ölçülü (C = Claude iPhone ölçümü · B = Recla Beyni @eeab1bc3); kaynağı PPB_KAYNAK'ta, paletler.json'a da yazılır.
@@ -309,7 +309,7 @@ def _karis(rgb, a, arka):
 def _tuval(pid, t, c):
     z, acik = c['z'], t == 'acik'
     yesil = '#1F7A3A' if acik else '#34C759'
-    soluk_bant = ('#6C6B66' if pid == 'ppb' else '#6E6D68') if acik else '#B9B6AC'
+    soluk_bant = ('#5B564F' if pid == 'ppb' else '#6E6D68') if acik else '#A9A69C'  # C2 denetçisi (2 Eki): Recla Beyni --soluk / --sahne-soluk (@eeab1bc3); #6C6B66 · #B9B6AC kaynaksızdı
     ink = (11, 11, 11) if acik else (246, 244, 239)
     return [('tuval',) + x for x in [
         ('Recla Beyni tuval · "MONEY IN · N" / "ÖDÜL · MONEY IN · N" ödül var · "● canlı" / zemin', yesil, z, 4.5),

@@ -56,7 +56,7 @@
   //   Ödülsüz "MONEY IN · 0" açıkta soluk mürekkep (SOLUK), koyuda eskisi gibi soluk yeşil.
   function yesilYazi() { return acikZemin() ? "#1F7A3A" : YESIL; }
   function odulRenk(v) { return v ? yesilYazi() : (acikZemin() ? SOLUK : "rgba(52,199,89,.85)"); }
-  // PPB (29 Eyl): "1 nokta = 1 kayıt" bilgi taşır → 3:1 · nokta alfası açık .34→.44 (2,26→3,03) · koyu .24→.36 (2,09→3,14) · soluk #6C6B66 [TÜRETİLDİ, yalnız AA]
+  // PPB (29 Eyl): "1 nokta = 1 kayıt" bilgi taşır → 3:1 · nokta alfası açık .34→.44 (2,26→3,03) · koyu .24→.36 (2,09→3,14) · soluk Recla Beyni --soluk #5B564F (2 Eki; eski kaynaksız ton kalktı)
   // ONARIM 2 · S16: onay kapısı PPB'de Recla Beyni altını (/beyin ile aynı aile): açıkta #8A5A00 (5,62) · koyuda #E8B45A; palet jetonundan okunur
   function boya() { var a = acikZemin(), pp = duzZemin() && kok.getAttribute("data-pp") === "ppb"; YAZI = ink(.92); SOLUK = a ? "#5B564F" : "#A9A69C"; NOKTA = ink(a ? (pp ? .44 : .34) : (pp ? .36 : .24));
     var cs = getComputedStyle(kok), kp = a ? ((cs.getPropertyValue("--pp-kapi") || cs.getPropertyValue("--pb-kapi") || "").trim()) : ""; KAPI = kp || (a ? "#C85A3A" : "#E07A57"); }

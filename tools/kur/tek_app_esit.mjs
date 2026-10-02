@@ -1110,10 +1110,15 @@ GEREKCE['E4.kalici.sor:ekran'] = GEREKCE['E4.sor.email:ekran'];
 // tur 5 · başlangıç kartı: (1) kurallar kaynağı etiketi (E3 ile aynı: KAYNAK_ETIKET); (2) ipucu: canlıda tek kutu ilk arama komutuyla dolu (rcIlkAramayiKur) → ipucu görünmez
 //   ve dönüş durur (:15169 rotatePlaceholder kutu doluyken çıkar); P'de sohbetin kutusu ayrı ve boş, dönüş çalışır. Gerekçe yalnız kart metni (etiket dışı) aynı ve iki tarafta
 //   ilk arama komutu kutuda duruyorken (kutu: dolu) geçer.
-const G_BAS_IPUCU = (w, c, p) => { try { const C = JSON.parse(c), P = JSON.parse(p); if (C.kutu !== 'dolu' || P.kutu !== 'dolu' || KAYNAK_ETIKET(C.kart) !== KAYNAK_ETIKET(P.kart)) return null;
-  const ipFark = C.ipucu !== P.ipucu, etiket = C.kart !== P.kart;
-  return [etiket && KURAL_AYNI, ipFark && 'İpucu farkı görünmez: canlıda tek yazma kutusu ilk arama komutuyla dolu (rcIlkAramayiKur), ipucu yalnız kutu boşken görünür ve dönüş kutu doluyken durur (:15169); P\'de sohbetin kutusu ayrı ve boş açılır (komut ana ekran kutusunda), ipucusu döner. Kutudaki komut iki tarafta yerinde (kutu: dolu).'].filter(Boolean).join(' · ') || null; } catch (e) { return null; } };
-for (const id of ['E1B.kart', 'E1B.sec', 'E1B.sec.automation', 'E1B.sec.business', 'E1B.degis', 'E1B.kural', 'E1B.kural.gizle', 'E1B.hiz', 'E1B.hiz.cevap']) GEREKCE[id + ':ek'] = G_BAS_IPUCU;
+const G_BAS_IPUCU = (w, c, p) => { try { const C = JSON.parse(c), P = JSON.parse(p); if (C.kutu !== 'dolu' || !['dolu', 'boş'].includes(P.kutu) || KAYNAK_ETIKET(C.kart) !== KAYNAK_ETIKET(P.kart)) return null;
+  const ipFark = C.ipucu !== P.ipucu, etiket = C.kart !== P.kart, bos = P.kutu === 'boş';  // bos: denetim bulgu 3 (2 Eki) — P'de ilk arama komutu kutuya yazılmaz (G_BOS_KUTU)
+  return [etiket && KURAL_AYNI, bos && G_BOS_KUTU, ipFark && 'İpucu farkı görünmez: canlıda tek yazma kutusu ilk arama komutuyla dolu (rcIlkAramayiKur), ipucu yalnız kutu boşken görünür ve dönüş kutu doluyken durur (:15169); P\'de sohbetin kutusu ayrı ve boş açılır (komut ana ekran kutusunda), ipucusu döner. Kutudaki komut iki tarafta yerinde (kutu: dolu).'].filter(Boolean).join(' · ') || null; } catch (e) { return null; } };
+for (const id of ['E1B.kart', 'E1B.sec', 'E1B.sec.automation', 'E1B.sec.business', 'E1B.degis', 'E1B.kural', 'E1B.kural.gizle', 'E1B.hiz', 'E1B.hiz.cevap']) {
+  const robot = /automation/.test(id) ? 'automation' : /business/.test(id) ? 'business' : 'marketing';
+  // F5: kart metni (robot tanımı + açık kurallar) canlıda eşlenip karşılaştırılır (robot tanımı pk, kurallar karar tablosu)
+  GEREKCE[id + ':ek'] = (w, c, p) => G_BAS_IPUCU(w, c, p) || (() => { try { const C = JSON.parse(c); C.kart = kuralEsle(C.kart, robot); const P = JSON.parse(p); P.kart = KAYNAK_ETIKET(P.kart);
+    const g = G_BAS_IPUCU(w, JSON.stringify(C), JSON.stringify(P)); return g ? g + KURAL_F5 : null; } catch (e) { return null; } })();
+}
 // tur 5 · A 5. tur: canlı kusuru (veri kaybı), kopyalanmadı: istem kutunun üstüne yazılır, gönderilince/kuyruğa girince kutu boşalır; aynı kalıp recla-reply :7303 · recla-first :7362 ·
 //   ↩ Yanıtla :8510 · tavsiye aktar :7213 · robot kartı adımı :5545 · başlangıç kartı adımı :5380 · başlangıç adımları :12455/:12463. Gerekçe yalnız bu desende: canlı kutu boş, P'de yarım yazı aynen.
 // Bağımsız denetim 1 Eki bulgu 9 (2 Eki): @ listesinde canlı ham İngilizce durum (leads.status: discovered…) yerine Türkçe durum adı (LEAD_ETIKET);
@@ -1169,12 +1174,22 @@ const TOPLU_GOR_G = (w, c, p) => { const [cg, ct] = c.split(' · '), [pg, pt] = 
 GEREKCE['E1M.Y.toplu.gor:ek'] = TOPLU_GOR_G; GEREKCE['E1M.Y.toplu.iptal:ek'] = TOPLU_GOR_G;
 GEREKCE['E1M.Y.toplu:istek'] = (w, c, p) => c === 'POST /functions/v1/claude-proxy/approve-batch' && p === '(yok)' ? 'Canlı onayı sunucuya yazar ve gönderimi sunucu yapar (approve-batch, batch_id: all). P veritabanına ve kanala bağlı değil: onay sayfa kaydına işlenir (Onay listesi boşalır, müşteri detayında taslak "onaylandı"), dışarı istek çıkmaz.' : null;
 GEREKCE['E1M.sicak.zil:ekran'] = (w, c, p) => /^kart: ?Müşteriler$/.test(c) && p === 'sekme:Müşteriler' ? 'Açılan yer aynı: Müşteriler listesi, "cevap geldi" süzgeciyle (ek alanı aynı: süzgeçten geçen satır sayısı). Canlı listeyi alt kart (sheet) olarak açar (showCustomersSheet({initialStatusFilter: "replied"}), app/index.html:10703-10712), P Müşteriler sekmesine geçer ve bölümlüde "Cevap" seçilir (P4 gezinme dili, S3).' : null;
-const KAYNAK_ETIKET = x => String(x).replace(/canlı veritabanından kopya · \d+ \S+ \d\d:\d\d|canlı veritabanı/, '⟨kaynak⟩');
+const KAYNAK_ETIKET = x => String(x).replace(/canlı veritabanından kopya · \d+ \S+ \d\d:\d\d(?: · (?:kaynak metindeki kelimeler görüntüde düz Türkçeye çevrildi|görüntüde eşlendi \([^)]*\)))?|canlı veritabanı/, '⟨kaynak⟩');
+// F5 onarım 2: P Kurallar'ı görüntüde satır satır anlamına göre eşler (tools/kur/f5_kurallar.json). Canlı metin aynı tabloyla, robotun motorlarında, sırayla eşlenir;
+//   eşlenmiş canlı P ile birebir aynıysa fark yalnız kelime seçimidir. Tablo kapsamı tam (43/43, üretici kontrol eder).
+const KT = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'f5_kurallar.json'), 'utf8'));
+const KT_MOTOR = { marketing: ['marketing'], business: ['business'], automation: ['offer', 'list', 'outreach', 'call', 'legal', 'frame', 'prototype', 'swarm', 'meta', 'delivery', 'measure'] };
+const kuralEsle = (c, robot) => { const x0 = KAYNAK_ETIKET(c), i0 = x0.indexOf('⟨kaynak⟩'); if (i0 < 0) return pk(x0);
+  let x = x0.slice(i0), k = 0; for (const t of KT.satirlar) { if (!KT_MOTOR[robot].includes(t.motor)) continue; const j = x.indexOf(t.kaynak_kelime, k); if (j < 0) continue;
+    x = x.slice(0, j) + t.yeni_kelime + x.slice(j + t.kaynak_kelime.length); k = j + t.yeni_kelime.length; }
+  return pk(x0.slice(0, i0)) + x; };
+const KURAL_F5 = ' F5: kurallardaki "müşteri" görüntüde anlamına göre iş ortağı · aday · alıcı (karar tablosu tools/kur/f5_kurallar.json, plan-anlik/20261002-TEK-A-F5-KURAL-TABLOSU.md); eşlenmiş canlı metin P ile aynı.';
 const KURAL_BOSLUKSUZ = x => KAYNAK_ETIKET(x).replace(/\s+/g, '');
 const KURAL_AYNI = 'Satırlar, sıra ve kapı sayısı aynı (canlı motor_kurallari() ile P\'nin dosyası aynı: künye.kural). Tek fark kaynak etiketi: canlı "canlı veritabanı", P "canlı veritabanından kopya · <an>" (P veritabanına bağlı değil; dosya tools/kur/kur_motor_kurallari.py ile canlının kendi çağrısından, anon GET ile basıldı; --sina canlıyla aynı mı söyler).';
 const KURAL_MARKA = ' Ayrıca canlıda "Recla" kelimesinden sonra fazladan bir boşluk okunuyor: canlı sayfa bu kelimeyi her metinde bir span (class rc-gold) ile sarar (rcApplyBrandToTextNodes, app/index.html:10420-10446) ve kural özetinin biçimi (.rc-kr__mt span{display:-webkit-box}, :14274) sarmalayıcıyı da kutu yapar; kelime kendi satırına düşer. Harfler ve sıra aynı (boşluklar atılınca iki metin birebir); P\'de sarmalayıcı yok, satır kırılmaz.';
 const KURAL_G = (w, c, p) => c === p ? null : KAYNAK_ETIKET(c) === KAYNAK_ETIKET(p) ? KURAL_AYNI : KURAL_BOSLUKSUZ(c) === KURAL_BOSLUKSUZ(p) ? KURAL_AYNI + KURAL_MARKA : null;
-for (const k of ['E3.kural.satir', 'E3.kural.satir.automation', 'E3.kural.satir.business']) GEREKCE[k + ':ek'] = KURAL_G;
+const KURAL_GR = robot => (w, c, p) => KURAL_G(w, c, p) || (kuralEsle(c, robot) === KAYNAK_ETIKET(p) ? KURAL_AYNI + KURAL_F5 : kuralEsle(c, robot).replace(/\s+/g, '') === KURAL_BOSLUKSUZ(p) ? KURAL_AYNI + KURAL_MARKA + KURAL_F5 : null);
+for (const [k, robot] of [['E3.kural.satir', 'marketing'], ['E3.kural.satir.automation', 'automation'], ['E3.kural.satir.business', 'business']]) GEREKCE[k + ':ek'] = KURAL_GR(robot);
 const CYOK = 'canlıda yok';
 const JEST_KART = (w, c, p) => c === CYOK && (p === 'sayfa:Robot' || p === '(yok)') ? 'P robot kartı alt kart (S3 Claude iPhone): perdeye dokunmak ve tutamağı aşağı çekmek kartı kapatır; sonuç Bitti ile aynı (E3.kapat: "sayfa:Robot", giden yok; ölçüldü). Canlıda kart tam ekran, perdesi display:none, tutamak yok; kart × ile kapanır (E3.kapat).' : null;
 for (const k of ['E3.perde', 'E3.tutamak']) for (const a of ['ekran', 'giden']) GEREKCE[`${k}:${a}`] = JEST_KART;

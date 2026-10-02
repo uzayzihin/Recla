@@ -114,7 +114,7 @@ a.cm-marka:active{opacity:.6}
 .durum-cip:active,.sor-cip:active{transform:scale(.97);opacity:.8}
 /* S3/S16 AA (ONARIM 1 ölçümü, 24 ekran × 4 kip): durum etiketi yazısı birincil mürekkep (yeşil ton zeminde kalır) · gri avatar koyulaştı (beyaz 5,3) */
 .etiket-c{color:var(--etiket)!important}
-.avatar:not(.robot):not(.sicak){background:#6C6B66;color:#FFFFFF}
+.avatar:not(.robot):not(.sicak){background:#5B564F;color:#FFFFFF}  /* Recla Beyni --soluk (beyaz 7,0); eski kaynaksız ton kalktı (C2 denetçisi 2 Eki) */
 /* ── ONARIM 2 (29 Eyl) · ikinci doğrulama turu ── */
 /* S3 "görsel feedbackli" (06:29): basılan her öğe yanıt verir (Ekle · sistem hapı · Sesle yaz · Mesajı ilet · iş adı · yazma kutusu · bant bağlantısı) */
 #kok :is(a,button,summary,select,textarea,input:not([type=hidden]),[role=button],[role=switch],label):active{opacity:.62}
