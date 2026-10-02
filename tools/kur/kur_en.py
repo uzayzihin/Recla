@@ -67,42 +67,55 @@ def uygula(s, m):
     return ''.join(out), kullanilan
 
 
+def sozluk():
+    return json.loads((K / 'tools/kur/parca/en-ceviri.json').read_text(encoding='utf-8'))
+
+
+def sayfa_uygula(sayfa, m, s):
+    """Tek sayfa: (yeni metin, basılan anahtar sayısı, meta sayısı, eksik anahtarlar, hata listesi). Dosyaya dokunmaz.
+    E zincir-menu (2 Eki): main'den ayrıldı; üretici (kur_mentor) kendi sayfasını basarken aynı işlevi çağırır (katman üreticinin içinde)."""
+    hata = []
+    m = {N(k): v for k, v in m.items()}
+    # kelime katmanı (kur_kelime, zincirde bu adımdan önce) TR cümleyi değiştirebilir: anahtarın dönüşmüş hâli de aynı EN'e eşlenir;
+    #   bulunmayan sayılırken asıl ya da dönüşmüş hâlden biri yeter
+    es = {}
+    try:
+        import kur_kelime as _kk
+        if not getattr(_kk, "_toplandi", False): _kk.sorgu_topla(); _kk._toplandi = True
+        for k in list(m):
+            d = _kk.donustur(k, sayfa)[0]
+            for _f in ('prototip_cevir', 'ic_terim'):
+                if hasattr(_kk, _f):
+                    try: d = getattr(_kk, _f)(d) if not isinstance(getattr(_kk, _f)(d), tuple) else getattr(_kk, _f)(d)[0]
+                    except TypeError: pass
+            d = N(d)
+            if d != k: es[d] = k; m.setdefault(d, m[k])
+    except Exception:
+        es = {}
+    y, kul = uygula(s, m)
+    mc = {N(html.unescape(x)) for x in re.findall(r'<meta\b[^>]*\scontent="([^"]*)"', s)}
+    mc |= {N(html.unescape(x)) for x in re.findall(r'<title\b[^>]*>([^<]*)</title>', s)}
+    mc |= {k for k in m if 'Son güncelleme' in k}
+    meta = {k for k in m if k not in kul and k in mc}
+    bulunan = kul | meta | {es[d] for d in kul if d in es} | {d for d, k in es.items() if k in kul}
+    eksik = sorted(k for k in set(m) - bulunan if k not in es or es[k] not in bulunan)
+    eksik = [k for k in eksik if not any(es.get(d) == k and d in bulunan for d in es)]
+    if re.search(r'data-tr="[^"]*"[^>]*>\s*<span data-tr=', y): hata.append('%s: çift sarma' % sayfa)
+    if eksik: hata.append('%s: sayfada bulunmayan anahtar %d · %s' % (sayfa, len(eksik), eksik[:2]))
+    return y, kul, meta, eksik, hata, len(m)
+
+
 def main(sina=False):
-    d = json.loads((K / 'tools/kur/parca/en-ceviri.json').read_text(encoding='utf-8'))
+    d = sozluk()
     hata, toplam, yazilan = [], 0, 0
     for sayfa, m in d.items():
         if sayfa in HARIC:
             print('  %-42s atlandı · %s' % (sayfa, HARIC[sayfa])); continue
-        m = {N(k): v for k, v in m.items()}
-        # kelime katmanı (kur_kelime, zincirde bu adımdan önce) TR cümleyi değiştirebilir: anahtarın dönüşmüş hâli de aynı EN'e eşlenir;
-        #   bulunmayan sayılırken asıl ya da dönüşmüş hâlden biri yeter
-        es = {}
-        try:
-            import kur_kelime as _kk
-            if not getattr(_kk, "_toplandi", False): _kk.sorgu_topla(); _kk._toplandi = True
-            for k in list(m):
-                d = _kk.donustur(k, sayfa)[0]
-                for _f in ('prototip_cevir', 'ic_terim'):
-                    if hasattr(_kk, _f):
-                        try: d = getattr(_kk, _f)(d) if not isinstance(getattr(_kk, _f)(d), tuple) else getattr(_kk, _f)(d)[0]
-                        except TypeError: pass
-                d = N(d)
-                if d != k: es[d] = k; m.setdefault(d, m[k])
-        except Exception:
-            es = {}
         p = K / sayfa; s = p.read_text(encoding='utf-8')
-        y, kul = uygula(s, m)
-        mc = {N(html.unescape(x)) for x in re.findall(r'<meta\b[^>]*\scontent="([^"]*)"', s)}
-        mc |= {N(html.unescape(x)) for x in re.findall(r'<title\b[^>]*>([^<]*)</title>', s)}
-        mc |= {k for k in m if 'Son güncelleme' in k}
-        meta = {k for k in m if k not in kul and k in mc}
-        bulunan = kul | meta | {es[d] for d in kul if d in es} | {d for d, k in es.items() if k in kul}
-        eksik = sorted(k for k in set(m) - bulunan if k not in es or es[k] not in bulunan)
-        eksik = [k for k in eksik if not any(es.get(d) == k and d in bulunan for d in es)]
-        if re.search(r'data-tr="[^"]*"[^>]*>\s*<span data-tr=', y): hata.append('%s: çift sarma' % sayfa)
-        if eksik: hata.append('%s: sayfada bulunmayan anahtar %d · %s' % (sayfa, len(eksik), eksik[:2]))
+        y, kul, meta, eksik, h, n = sayfa_uygula(sayfa, m, s)
+        hata += h
         toplam += len(kul)
-        print('  %-42s anahtar %d · basılan %d · meta/başlık/tarih satırı (çevrilmez) %d · eksik %d' % (sayfa, len(m), len(kul), len(meta), len(eksik)))
+        print('  %-42s anahtar %d · basılan %d · meta/başlık/tarih satırı (çevrilmez) %d · eksik %d' % (sayfa, n, len(kul), len(meta), len(eksik)))
         if y != s:
             yazilan += 1
             if not sina: p.write_text(y, encoding='utf-8')

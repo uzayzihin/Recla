@@ -16,6 +16,26 @@ YENI_RECLA = ('mentor/index.html', 'satin-al/index.html', 'satin-al/sirada/index
 # /app/runkeyboard: parca/asistan.json kapsamında yok ve sayfanın kendi kapısı (test/runkeyboard) yerel olmayan bağlantıyı reddeder → konmaz
 
 
+def asistan_kume():
+    e = json.loads((PARCA / 'asistan.json').read_text())['ekle']
+    return e, list(dict.fromkeys(list(e['sayfalar_olculen']) + [x for x in YENI_RECLA if (K / x).exists()]))
+
+
+def asistan_ekle(rel, s):
+    """Tek sayfa (dosyaya dokunmaz): sayfa asistan kapsamındaysa <link> + <script> eklenmiş metin; değilse aynı metin.
+    E zincir-menu (2 Eki): üretici (kur_mentor) kendi sayfasını basarken bunu çağırır; --asistan adımı sonra koşunca değişen 0."""
+    e, kume = asistan_kume()
+    if rel not in kume: return s
+    bas, son = e['head'], e['body_sonu']
+    if bas not in s:
+        if s.count('</head>') != 1: sys.exit('DURDU · %s: </head> %d kez' % (rel, s.count('</head>')))
+        s = s.replace('</head>', bas + '</head>')
+    if son not in s:
+        if s.count('</body>') != 1: sys.exit('DURDU · %s: </body> %d kez' % (rel, s.count('</body>')))
+        s = s.replace('</body>', son + '</body>')
+    return s
+
+
 def asistan(sina=False):
     e = json.loads((PARCA / 'asistan.json').read_text())['ekle']
     bas, son = e['head'], e['body_sonu']

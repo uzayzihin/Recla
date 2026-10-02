@@ -490,6 +490,27 @@ def basilan():
     return t1, t2, ek1, dus1
 
 
+def katman(yol, t):
+    """E zincir-menu (2 Eki · şef: "katman gerekiyorsa üreticinin içine al"): basım zincirinin bu sayfaya dokunan adımları, aynı
+    işlevlerle ve zincirdeki sırayla, yazmadan önce burada uygulanır → üretici tek başına son sayfayı basar; zincir sonradan koşunca
+    bu sayfada değişen 0 (test/e-zincir-menu). Sıra: asistan bağı (kur_birlestirici --asistan) ·
+    kelime katmanı (kur_kelime: "müşteri" · görünür "prototip") · EN metni (kur_en, kelime katmanından sonra) · iç bağ (--ic-bag, EN'den sonra)."""
+    import kur_birlestirici as kb, kur_kelime as kk, kur_en
+    t = kb.asistan_ekle(yol, t)
+    if not getattr(kk, "_toplandi", False): kk.sorgu_topla(); kk._toplandi = True
+    t = kk.prototip_html(kk.donustur(t, yol)[0])
+    if kk.kalan(t): dur("%s: kelime katmanından sonra 'müşteri' %d" % (yol, kk.kalan(t)))
+    m = kur_en.sozluk().get(yol)
+    if m:
+        t, _, _, _, hata, _ = kur_en.sayfa_uygula(yol, m, t)
+        if hata: dur("EN: " + " · ".join(hata))
+    for y_, eski, yeni in kb.IC_BAG:                # iç bağın eski parçası EN öznitelikli metindir → EN'den sonra
+        if y_ == yol:
+            t, durum = kb.ic_bag_uygula(t, eski, yeni)
+            if durum not in ("yerinde", "uygulandı"): dur("%s iç bağ: %s" % (yol, durum))
+    return t
+
+
 def main():
     global G1, G2, IDS
     izin = izin_hex()
@@ -524,6 +545,7 @@ def main():
         n = len(kirmizi) + len(gizli)
         print("kırmızı %d/%d yakalandı" % (yakalanan, n))
         sys.exit(0 if yakalanan == n and not yesil else 1)
+    t1, t2 = katman("mentor/index.html", t1), katman("zincir/cryptohighway/mentor/index.html", t2)
     sorun = kapilar("mentor", G1, STIL, izin) + kapilar("portal", G2, STIL, izin) + gizli_kapi("mentor", t1) + gizli_kapi("portal", t2)
     if sorun:
         dur("\n  " + "\n  ".join(sorun))

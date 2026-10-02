@@ -363,6 +363,13 @@ for ad, v in VARYANT.items():
         sys.exit(f'GİZLİLİK: {ad} sayfasında {len(bul)} iz: {bul[:5]}')
     if v.get('menu'):
         sayfa = kb.zincir_menu_bas(sayfa)
+    # E zincir-menu (2 Eki · şef: katman üreticinin içinde): kelime katmanı (kur_kelime: "müşteri" · görünür "prototip") burada uygulanır;
+    #   zincirin kur_kelime --bas adımı sonra koşunca bu sayfada değişen 0 (test/e-zincir-menu).
+    import kur_kelime as kk
+    rel = (v['yol'] / 'index.html').relative_to(KOK).as_posix()
+    if not getattr(kk, '_toplandi', False): kk.sorgu_topla(); kk._toplandi = True
+    sayfa = kk.prototip_html(kk.donustur(sayfa, rel)[0])
+    if kk.kalan(sayfa): sys.exit(f'DURDU: {rel} kelime katmanından sonra müşteri {kk.kalan(sayfa)}')
     v['yol'].mkdir(parents=True, exist_ok=True)
     (v['yol'] / 'index.html').write_text(sayfa, encoding='utf-8')
     print('yazıldı', ad, v['yol'] / 'index.html', len(sayfa.encode()), 'bayt · gizlilik izi 0')

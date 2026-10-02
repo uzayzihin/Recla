@@ -224,6 +224,13 @@ def menusuz(t):
 
 
 def yaz(yol, icerik):
+    # E zincir-menu (2 Eki · şef: katman üreticinin içinde): kelime katmanı (kur_kelime: "müşteri" · görünür "prototip") yazmadan önce;
+    #   zincirin kur_kelime --bas adımı sonra koşunca değişen 0 (test/e-zincir-menu).
+    import kur_kelime as kk
+    rel = os.path.relpath(yol, KOK).replace(os.sep, '/')
+    if not getattr(kk, '_toplandi', False): kk.sorgu_topla(); kk._toplandi = True
+    icerik = kk.prototip_html(kk.donustur(icerik, rel)[0])
+    if kk.kalan(icerik): sys.exit(f'DURDU: {rel} kelime katmanından sonra müşteri {kk.kalan(icerik)}')
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     with open(yol, 'w', encoding='utf8') as f:
         f.write(icerik)
