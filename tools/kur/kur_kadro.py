@@ -15,6 +15,10 @@ sys.path.insert(0, str(KUR))
 import envanter as E
 
 SON = KUR/"envanter-son.json"
+# Son hareket basılı saat taşımaz: canlı hareket betiği (kur_hareket.JS · sonHareket) /robots/hareket.json'un en yeni satırından doldurur,
+# okunamazsa nedenini yazar. Betiksiz hâl yalnız "okunuyor" der.
+SON_HAREKET = ('<span data-son-hareket>son hareket: canlı listeden okunuyor</span>',
+               '<span data-son-hareket>last activity: reading the live list</span>')
 AY = {1: "Oca", 2: "Şub", 3: "Mar", 4: "Nis", 5: "May", 6: "Haz", 7: "Tem", 8: "Ağu", 9: "Eyl", 10: "Eki", 11: "Kas", 12: "Ara"}
 AY_EN = {1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun", 7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec"}
 AY_UZUN = {1: "Ocak", 2: "Şubat", 3: "Mart", 4: "Nisan", 5: "Mayıs", 6: "Haziran", 7: "Temmuz", 8: "Ağustos", 9: "Eylül", 10: "Ekim",
@@ -238,11 +242,11 @@ def kadro(m, v, k, kim):
     p.append('<div class="rol" data-tepe="2"><h3>' + m.s(TEPE_RECLA, "Recla · lead robot") + "</h3><p>" +
              m.s(*E.ROBOT_METIN["reader-claude"][2:]) + "</p>" + _iz(k, kim, sef["iz"] if sef else []) +
              '<p class="sayac">' + m.s(
-                "%d lider robot oturumu (%s tarihinden beri) · %d iş akışı · asistan robotları: %d rol, %d koşu · son hareket %s"
-                % (rr["sef_oturumu"], gun(rr["ilk"]), rr["is_akisi"], r_rol, r_kosu, tarih(rr["son"])),
-                "%s (since %s) · %s · assistant robots: %s, %s · last activity %s"
+                "%d lider robot oturumu (%s tarihinden beri) · %d iş akışı · asistan robotları: %d rol, %d koşu · %s"
+                % (rr["sef_oturumu"], gun(rr["ilk"]), rr["is_akisi"], r_rol, r_kosu, SON_HAREKET[0]),
+                "%s (since %s) · %s · assistant robots: %s, %s · %s"
                 % (_say_en(rr["sef_oturumu"], "lead robot sessions"), gun(rr["ilk"], True), _say_en(rr["is_akisi"], "workflows"),
-                   _say_en(r_rol, "roles"), _say_en(r_kosu, "runs"), tarih(rr["son"], True))) + "</p>" +
+                   _say_en(r_rol, "roles"), _say_en(r_kosu, "runs"), SON_HAREKET[1])) + "</p>" +
              '<p class="sayac">' + m.s(
                 "Recla'nın açtığı işçi oturumu: %d; onların asistan robotları: %d rol, %d koşu." % (s["isci_oturumu"], i_rol, i_kosu),
                 "Worker sessions Recla opened: %d; their assistant robots: %s, %s." % (s["isci_oturumu"], _say_en(i_rol, "roles"), _say_en(i_kosu, "runs"))) + "</p></div>")
