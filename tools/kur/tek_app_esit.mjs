@@ -1049,6 +1049,25 @@ const G_ENTER_EK = (w, c, p) => { try { const C = JSON.parse(c), P = JSON.parse(
 // başka bir değer gelirse fark gerekçesiz sayılır (gerekçe tablosu farkı örtmesin diye).
 const js = v => { try { return JSON.parse(v); } catch { return null; } };
 const dz = v => Object.values(js(v) || {});  // alanNorm dizileri {"0": …} nesnesine çevirir
+// A grubu (2 Eki · ara denetim + bağımsız denetim bulgu 8 · 11): P'nin canlıdan bilerek ayrıldığı sözler. Canlı değer bu dönüşümlerle çevrilince P'ye
+// BİREBİR eşitse gerekçeli; başka her fark yine gerekçesiz (desen kapılı). Kural 12: sahte canlılık yok · bulgu 8: kuyruk sözü davranışla aynı.
+const A_KURAL = [
+  [/RECLA BİTİNCE İŞLENİR/g, 'İŞ BİTİNCE “SIRADAKİNİ GÖNDER” İLE GİDER', 'bulgu 8: canlı kuyruk "Recla bitince işlenir" der ama kendiliğinden göndermez; P sözü davranışla aynı'],
+  [/Recla bitince işlenir/g, 'iş bitince “Sıradakini gönder” ile gider', 'bulgu 8: kuyruk sözü davranışla aynı'],
+  [/⟨evre⟩…/g, 'Düşünüyor…', 'bulgu 11 (kural 12): canlı evre adı olay olmadan 4 sn\'de bir sabit listeden döner; P\'de evre yalnız olayla değişir ("Düşünüyor…" · araç adı)'],
+  [/ · N token/g, '', 'bulgu 11 (kural 12): canlı token sayısı metin uzunluğundan türetilir; P gerçek sayaç olmadan token yazmaz'],
+  [/Plan hazır/g, 'Tamamlandı', 'bulgu 11: canlı her işte "Plan hazır" der (aday aramada da); P işin adını uydurmaz'],
+  [/Çevrimiçi/g, 'Boşta', 'bulgu 11 (kural 12): canlı başlık hep "Çevrimiçi"; P iş yokken "Boşta"'],
+  [/Şu an bu robot çalışıyor/g, 'Seçili robot', 'bulgu 11: canlı seçili robota hep "çalışıyor" der; P iş yokken "seçili"'],
+  [/ çalışıyor\. Ne sormak istersin\?/g, ' seçili. Ne sormak istersin?', 'bulgu 11: robot ipucu "çalışıyor" yerine "seçili"'],
+];
+function A_DONUSUM(c, p) {
+  let x = String(c), neden = new Set();
+  for (const [d, y, g] of A_KURAL) { const z = x.replace(d, y); if (z !== x) { neden.add(g); x = z; } }
+  // bulgu 8: iş sürerken kutuda yazı varken Gönder açık (canlıda kapalı, yazı yalnız Enter ile kuyruğa giriyordu)
+  try { const P = JSON.parse(p), C = JSON.parse(x); if (P && C && P.gonder === 'açık' && C.gonder === 'kapalı' && P.yazi) { C.gonder = 'açık'; x = JSON.stringify(C); neden.add('bulgu 8: iş sürerken yazı varken Gönder açık, dokununca kuyruğa atar (canlıda kapalı, yalnız Enter)'); } } catch (e) {}
+  return neden.size && x === String(p) ? 'A grubu (2 Eki): ' + [...neden].join(' · ') : undefined;
+}
 const GEREKCE = {
   'E5.slash.enter:ekran': G_ENTER_EKRAN, 'E5.slash.ok:ekran': G_ENTER_EKRAN, 'E5.mention.enter:ekran': G_ENTER_EKRAN, 'E5.mention.ok:ekran': G_ENTER_EKRAN,
   'E5.slash.enter:ek': G_ENTER_EK, 'E5.slash.ok:ek': G_ENTER_EK, 'E5.mention.enter:ek': G_ENTER_EK, 'E5.mention.ok:ek': G_ENTER_EK,
@@ -1277,7 +1296,7 @@ for (const w of GEN) for (const adim of ADIMLAR) {
   const formVar = [c.form, p.form].some(x => x && x !== '(yok)' && x !== "P'de yok");  // form bir tarafta açıldıysa "form" alanı da karşılaştırılır
   const alanlar = (formVar && !adim.alanlar.includes('form') ? [...adim.alanlar, 'form'] : adim.alanlar).map(alan => {
     const cv = alanNorm(alan, c[alan]), pv = alanNorm(alan, p[alan]);
-    const esit = cv === pv; const G = GEREKCE[adim.id + ':' + alan]; const g = esit ? undefined : typeof G === 'function' ? G(w, cv, pv) || undefined : G;
+    const esit = cv === pv; const G = GEREKCE[adim.id + ':' + alan]; const g = esit ? undefined : (typeof G === 'function' ? G(w, cv, pv) || undefined : G) || A_DONUSUM(cv, pv);
     return { alan, canli: cv, p: pv, sonuc: c.kor || p.kor ? 'kör' : esit ? 'aynı' : g ? 'fark · gerekçeli' : 'fark · GEREKÇESİZ', gerekce: esit ? undefined : g };
   });
   const sat = { w, id: adim.id, ekran: adim.ekran, ad: adim.ad, alanlar, kor: c.kor || p.kor ? { canli: c.kor, p: p.kor } : undefined, canliDb: c.db, hata: [...(c.hata || []), ...(p.hata || [])] };

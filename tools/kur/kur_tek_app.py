@@ -713,7 +713,7 @@ UYUM_YAMA = [
     ('<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}><${Ik} ad="yukari"/></button></div>\n      </form></div></div>`}>',
      '<div className="alt-sat"><button type="button" className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle")}><${Ik} ad="arti"/></button><${SistemHap}/>'
      '<button type="button" className="yuvarlak" aria-label="Sesle yaz" onClick=${() => ui.tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz")}><${Ik} ad="mikrofon"/></button>'
-     '<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${!yazi.trim()}><${Ik} ad="yukari"/></button></div></div>\n      </form>'
+     '<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul && !yazi.trim()}><${Ik} ad="yukari"/></button></div></div>\n      </form>'
      '<div className="kutu-alt"><span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div></div></div>`}>'),
     # fark 4 · yazma kutusu iki satır (Claude: metin + [＋ · model hapı · mikrofon · gönder]); kilit notu ve kaynak izi kutunun altında tek açıklama satırı
     ('<${SistemHap}/>\n        <span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span>\n        <button className="yuvarlak" aria-label="Sesle yaz"',

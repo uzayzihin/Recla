@@ -54,6 +54,23 @@ def anahtarlar(yollar=None):
     return n, d
 
 
+def palet(sina=False):
+    # 2 Eki şef kararı (PPB = Recla Beyni renkleri): /app palet bloğu + prototip/palet-site.css + palet/paletler.json; kur_ppb'nin kapıları aynen
+    #   (AA gerekçesiz düşen 0 · basamak kapısı). 84 sayfanın rc-proto/pb2-site bloklarına dokunmaz (onlar son basımda, kur_ppb).
+    import json, kur_palet as kp, kur_ppb as kpp
+    a = K / 'app/index.html'; s = a.read_text(); y = kpp.app_palet(s)
+    site = kp.css(False).strip() + '\n'; tablo = kp.aa()
+    say, hata = kpp.basamak_kapisi(site, kp.css(True), kpp.app_taban_css(y))
+    dusen = [x for x in tablo if not x['gecti']]; gerekcesiz = [x for x in dusen if not x['gerekce']]
+    print(f'AA {len(tablo) - len(dusen)}/{len(tablo)} · düşen {len(dusen)} (gerekçesiz {len(gerekcesiz)}) · basamak {say} · kaybeden {len(hata)}')
+    for x in gerekcesiz: print(f'  GEREKÇESİZ {x["palet"]} {x["tema"]} {x["yuzey"]} · {x["cift"]} {x["on"]}/{x["arka"]} {x["oran"]}')
+    for h in hata[:8]: print('  ', h)
+    if gerekcesiz or hata or sina: return 1 if (gerekcesiz or hata) else 0
+    a.write_text(y); (K / 'prototip/palet-site.css').write_text(site)
+    (K / 'palet/paletler.json').write_text(json.dumps({'sira': kp.SIRA, 'varsayilan': 'ppb', 'paletler': kp.P, 'aa': tablo}, ensure_ascii=False, indent=1) + '\n')
+    print('yazıldı: app/index.html · prototip/palet-site.css · palet/paletler.json'); return 0
+
+
 def sina():
     ok = []
     t = (K / 'index.html').read_text()
@@ -67,6 +84,7 @@ def sina():
 
 
 if __name__ == '__main__':
+    if '--palet' in sys.argv: sys.exit(palet('--sina' in sys.argv))
     if '--anahtar' in sys.argv:  # yalnız seçici sıfırlama betiği: --anahtar [yol …] (yol yoksa bütün sayfalar)
         a = sys.argv[sys.argv.index('--anahtar') + 1:]; print('anahtar betiği: %d sayfa · %d yenilendi' % anahtarlar(set(a) or None)); sys.exit(0)
     if '--sina' not in sys.argv:
