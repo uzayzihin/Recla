@@ -301,11 +301,24 @@
     var b1 = 0, b2 = 0, o = new MutationObserver(function () { if (!b1) b1 = bas(); if (!b2) b2 = anaSayfa(); if (b1 && b2) o.disconnect(); });
     o.observe(k, {childList: true, subtree: true});
     // ONARIM 1 · S12 (tip tek): alt bilgisi olmayan sayfaya aynı sade alt satır (sayfanın en altında; ilk ekranda kayma 0)
+    var ALT_EK = __ALT_EK__;  // B34 · parca alt_bilgi: her sayfanın alt bilgisinde küçük bağ
+    function altEk(k) {
+      if (!k) return;
+      ALT_EK.forEach(function (a) {
+        if (k.querySelector('a[href="' + a.yol + '"]')) return;
+        var e = d.createElement("a"); e.href = a.yol; e.className = "pb2-alt-ek";
+        e.innerHTML = '<span class="pb2-t" data-tr="' + a.tr + '" data-en="' + a.en + '">' + a.tr + '</span>';
+        k.appendChild(e);
+      });
+    }
     function altBilgi() {
-      if (y === "/yatirimci" || d.querySelector("footer,.alt-bilgi,.dip,.pb2-dip") || !d.body) return;  // ONARIM 2 · S15: /yatirimci'ye yalnız menü
+      if (y === "/yatirimci" || !d.body) return;  // ONARIM 2 · S15: /yatirimci'ye yalnız menü
+      var v = d.querySelector("footer,.alt-bilgi,.dip,.pb2-dip");
+      if (v) { altEk(v.querySelector(".pb2-dip-ic,nav,.dip-ic") || v); return; }
       var f = d.createElement("footer"); f.className = "pb2-dip";
       f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span></p>';
       d.body.appendChild(f);
+      altEk(f.querySelector(".pb2-dip-ic"));
     }
     d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); altBilgi(); o.disconnect(); yerelBag(); tipBirle(); satirAdresi(); dilUygula(); hedefler(); });
     addEventListener("load", function () { yerelBag(); hedefler(); setTimeout(function () { yerelBag(); hedefler(); }, 800); });

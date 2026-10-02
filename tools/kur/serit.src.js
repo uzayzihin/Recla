@@ -26,7 +26,7 @@
     "#rc-serit{position:sticky;top:0;z-index:2147483000;align-self:flex-start;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;box-sizing:border-box;width:100%;min-height:48px;padding:2px 12px;background:#111113;color:#F5F5F7;font:500 12.5px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;border-bottom:1px solid #2C2C2E}",
     "#rc-serit *{box-sizing:border-box;font:inherit;letter-spacing:0}",
     "#rc-serit .rc-e{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-    "#rc-serit .rc-e b{font-weight:700;background:#A03F24;color:#fff;border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:.04em}", // beyaz 11 px: #FF0033 3,96 → #E0002E 4,99
+    "#rc-serit .rc-e b{font-weight:700;background:#A03F24;color:#fff;border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:.04em}", // beyaz 11 px: AA 6,50 (#A03F24)
     "#rc-serit .rc-beyin{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0;margin:-13px 0;text-decoration:none}", // ONARIM 2 · S3: dokunma alanı 44 px (88×17 idi); rozet iç span'da, şerit yüksekliği aynı
     "#rc-serit .rc-beyin span{font-weight:700;font-size:11px;letter-spacing:.04em;color:#0B0B0A;background:#34C759;border-radius:4px;padding:2px 6px}",
     "#rc-serit code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#fff}",
@@ -126,22 +126,22 @@
   }
 
   // PPB = Recla Beyni × Claude iPhone (kullanıcı adı aynen) · Taban = palet yok (PB v2 site · /app P4 v2 kendi paleti)
-  var PALETLER = [["ppb", "PPB"], ["p0", "P0 mevcut"], ["p1", "P1 kurbağa"], ["p2", "P2 güven"], ["p3", "P3 enerji"], ["p4", "P4 #FF0033"], ["taban", "Taban"]];
+  var PALETLER = [["ppb", "PPB"], ["p0", "P0 mevcut"], ["p1", "P1 kurbağa"], ["p2", "P2 güven"], ["p3", "P3 enerji"], ["p4", "P4 kızıl"], ["taban", "Taban"]];
   // ONARIM 2 · S3: dar ekranda seçici yazısı kesilmez: seçenek adı kısa, uzun ad title/aria'da (Zemin: düz → Düz · Tema: cihaz → Cihaz · A · İşi var → A iş var)
   var DAR = matchMedia("(max-width:520px)").matches;
   if (DAR) PALETLER = PALETLER.map(function (x) { return [x[0], x[1].split(" ")[0]]; });
   // nokta = sayfanın o anki vurgu jetonu (site: başlık üçgeni rengi · /app: nokta rengi); tahmin değil, hesaplanan stil
   function paletKutu(s) {
     var k = el("label", {"class": "rc-pal", title: "Palet: PPB = Recla Beyni × Claude iPhone"}, [el("i", {"aria-hidden": "true"}), s]);
-    function renk() { var cs = getComputedStyle(kok), v = (cs.getPropertyValue(app ? "--vurgu" : "--pp-isaret") || "").trim(); k.style.setProperty("--rc-pal-renk", v || (app ? "#FF0033" : "#C85A3A")); }
+    function renk() { var cs = getComputedStyle(kok), v = (cs.getPropertyValue(app ? "--vurgu" : "--pp-isaret") || "").trim(); k.style.setProperty("--rc-pal-renk", v || "#C85A3A"); }
     renk(); addEventListener("load", renk);
     try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renk); } catch (e) {}
     return k;
   }
 
-  // ONARIM 2 · kural 6 "tek tıkla" (S11 · 06:29 "rengimiz de buydu"): tek dokunuşla #FF0033 (P4); ikinci dokunuş önceki palete döner
+  // ONARIM 2 · kural 6 "tek tıkla" (S11 · 06:29 "rengimiz de buydu"): tek dokunuşla P4 (B16: tek-son çevirisi #C85A3A/#A03F24); ikinci dokunuş önceki palete döner
   function ffDugme() {
-    var acik = pal === "p4", b = el("button", {type: "button", "class": "rc-ff", "aria-pressed": String(acik), "aria-label": "#FF0033 anahtarı: tek dokunuşla P4, bir daha dokununca önceki palet", title: "#FF0033 (P4) ↔ önceki palet"}, [el("i", {"aria-hidden": "true"}), el("span", {"class": "rc-ff-t", text: "FF0033"})]);
+    var acik = pal === "p4", b = el("button", {type: "button", "class": "rc-ff", "aria-pressed": String(acik), "aria-label": "P4 anahtarı: tek dokunuşla P4, bir daha dokununca önceki palet", title: "P4 ↔ önceki palet"}, [el("i", {"aria-hidden": "true"}), el("span", {"class": "rc-ff-t", text: "P4"})]);
     b.addEventListener("click", function () {
       var x = oku(), once = x.onceki && x.onceki !== "p4" ? x.onceki : "ppb", yeni = acik ? once : "p4";
       var u = new URL(location.href); u.searchParams.set("palet", yeni); u.searchParams.set("tema", tem);

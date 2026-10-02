@@ -259,6 +259,7 @@ Z :is(a.cta,a.pb2-cta){display:inline-flex;align-items:center;justify-content:ce
 /* S12: ortak sade alt satır (alt bilgisi olmayan sayfalar; öteki sayfaların alt bilgi dili: soluk, sola hizalı, ince çizgi) */
 Z .pb2-dip{margin:48px calc(50% - min(580px, 50vw - 16px)) 0;padding:18px 0 calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--cizgi);font:400 15px/1.4 var(--yazi);color:var(--soluk);text-align:left}
 Z .pb2-dip-ic{display:flex;flex-wrap:wrap;gap:0 16px}
+Z .pb2-alt-ek{font-size:.85em;opacity:.85}Z :not(.pb2-dip-ic)>.pb2-alt-ek{display:inline-block;margin:0 0 0 12px}
 Z .pb2-dip a{display:inline-flex;align-items:center;min-height:44px;color:var(--murekkep);text-decoration:none}
 Z .pb2-dip-imza{margin:6px 0 0;font-size:13px;color:var(--soluk)}
 

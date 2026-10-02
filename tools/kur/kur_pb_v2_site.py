@@ -83,8 +83,27 @@ def menu_ek():
     return out
 
 
+ALT_EN = {"/karsilastirma": "Comparison"}
+
+
+def alt_ek():
+    """B34 · parca/*.json "alt_bilgi" {metin, href} → her sayfanın alt bilgisine küçük bağ (üst menü ve /app menüsü 0)."""
+    import json
+    import glob
+    out = []
+    for f in sorted(glob.glob(str(K / 'tools/kur/parca/*.json'))):
+        if pathlib.Path(f).name.count('.') > 1: continue
+        a = json.loads(pathlib.Path(f).read_text()).get('alt_bilgi')
+        if isinstance(a, dict) and a.get('href'):
+            out.append({"yol": a['href'], "tr": a['metin'], "en": ALT_EN.get(a['href'], a['metin'])})
+    return out
+
+
 def js():
     s = (K / 'tools/kur/pb2_site.src.js').read_text()
+    import json
+    assert s.count('__ALT_EK__') == 1
+    s = s.replace('__ALT_EK__', json.dumps(alt_ek(), ensure_ascii=False, separators=(',', ':')))
     import json
     assert s.count('__ADLAR__') == 1
     s = s.replace('__ADLAR__', json.dumps(adlar(), ensure_ascii=False, separators=(',', ':')))

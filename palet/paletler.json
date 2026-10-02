@@ -156,8 +156,8 @@
    }
   },
   "p4": {
-   "ad": "P4 · #FF0033",
-   "not": "kullanıcı: \"#FF0033 rengimiz de buydu cani ver\" · nokta #FF0033, CTA aynı ton koyulaştırılmış (beyaz yazı AA)",
+   "ad": "P4 · kızıl",
+   "not": "B16 (şef 2 Eki · kullanıcı 2 Eki 03:1x \"prototip tek in rengi niye ff0033 asiri sacma\"): eski #FF0033/#E0002E → tek-son çevirisi nokta #C85A3A, CTA #A03F24 (beyaz yazı AA 6,50)",
    "acik": {
     "z": "#F7F6F4",
     "kart": "#FFFFFF",
@@ -168,8 +168,8 @@
     "ik": "#161618",
     "iky": "#F7F6F4",
     "ikm": "#161618",
-    "v": "#FF0033",
-    "cta": "#E0002E",
+    "v": "#C85A3A",
+    "cta": "#A03F24",
     "ctay": "#FFFFFF",
     "iyi": "#1F7A3A"
    },
@@ -183,8 +183,8 @@
     "ik": "#3A3A3C",
     "iky": "#F5F5F7",
     "ikm": "#F5F5F7",
-    "v": "#FF0033",
-    "cta": "#E0002E",
+    "v": "#C85A3A",
+    "cta": "#A03F24",
     "ctay": "#FFFFFF",
     "iyi": "#6FC48A"
    }
@@ -3696,9 +3696,9 @@
    "tema": "acik",
    "yuzey": "site",
    "cift": "nokta (10) / zemin · işaret",
-   "on": "#FF0033",
+   "on": "#C85A3A",
    "arka": "#F7F6F4",
-   "oran": 3.67,
+   "oran": 3.9,
    "esik": 3.0,
    "gecti": true,
    "gerekce": null
@@ -3745,8 +3745,8 @@
    "yuzey": "app",
    "cift": "/app CTA yazısı / CTA · rakamlı rozet",
    "on": "#FFFFFF",
-   "arka": "#E0002E",
-   "oran": 4.99,
+   "arka": "#A03F24",
+   "oran": 6.5,
    "esik": 4.5,
    "gecti": true,
    "gerekce": null
@@ -3912,9 +3912,9 @@
    "tema": "koyu",
    "yuzey": "site",
    "cift": "nokta (10) / zemin · işaret",
-   "on": "#FF0033",
+   "on": "#C85A3A",
    "arka": "#111113",
-   "oran": 4.76,
+   "oran": 4.47,
    "esik": 3.0,
    "gecti": true,
    "gerekce": null
@@ -3961,8 +3961,8 @@
    "yuzey": "app",
    "cift": "/app CTA yazısı / CTA · rakamlı rozet",
    "on": "#FFFFFF",
-   "arka": "#E0002E",
-   "oran": 4.99,
+   "arka": "#A03F24",
+   "oran": 6.5,
    "esik": 4.5,
    "gecti": true,
    "gerekce": null
