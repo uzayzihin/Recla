@@ -458,10 +458,11 @@ var gr = p.querySelector('a[href="/app"]');
 MENU_EK.forEach(function (g) {
 if (p.querySelector('a[href="' + g.yol + '"]')) return;
 var alt = (g.alt || []).filter(function (x) { return !p.querySelector('a[href="' + x.yol + '"]'); });
-var ht = (g.ust === "/app" ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
+var sr = g.sonra ? p.querySelector('a[href="' + g.sonra + '"]') : null;
+var ht = (g.ust === "/app" && !sr ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
 + '<a href="' + g.yol + '">' + iki(g) + '</a>'
 + (alt.length ? '<p class="pb2-menu-alt">' + alt.map(function (x) { return '<a href="' + x.yol + '">' + iki(x) + '</a>'; }).join(" · ") + '</p>' : '') + '</div>';
-if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
+if (sr) sr.insertAdjacentHTML("afterend", ht); else if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
 });
 }
 if (ara) p.appendChild(ara);
@@ -554,7 +555,7 @@ if (w < 44) { var e4 = Math.ceil((44 - w) * 32) / 64; a.style.minWidth = (w + 2 
 });
 }
 var ADLAR = {"sistem":[["Randevu kaydı","Booking record"],["Aday zenginleştirme","Lead enrichment"],["Instagram gelen mesaj","Instagram incoming message"]],"arac":[["Claude API · Anthropic","Claude API · Anthropic"],["ChatGPT · OpenAI","ChatGPT · OpenAI"],["Perplexity · Perplexity AI","Perplexity · Perplexity AI"]]};
-var MENU_EK = [{"yol":"/app/runkeyboard","tr":"The Run Keyboard","en":"The Run Keyboard","ust":"/app"},{"yol":"/zincir","tr":"Zincir","en":"Chain","alt":[{"yol":"/zincir/pcssoft","tr":"PCSsoft","en":"PCSsoft"},{"yol":"/zincir/cryptohighway","tr":"CryptoHighway","en":"CryptoHighway"},{"yol":"/zincir/uzayzihin","tr":"uzayzihin","en":"uzayzihin"}]},{"yol":"/mentor","tr":"Mentor","en":"Mentor","alt":[{"yol":"/zincir/cryptohighway/mentor","tr":"CryptoHighway yolun neresinde","en":"Where CryptoHighway stands"}]},{"yol":"/satin-al","tr":"Satın al","en":"Buy"},{"yol":"/teshis/takip","tr":"Formdan sonra ne olur","en":"After the form"}];
+var MENU_EK = [{"yol":"/app/runkeyboard","tr":"The Run Keyboard","en":"The Run Keyboard","ust":"/app","sonra":"/geo"},{"yol":"/zincir","tr":"Zincir","en":"Chain","alt":[{"yol":"/zincir/pcssoft","tr":"PCSsoft","en":"PCSsoft"},{"yol":"/zincir/cryptohighway","tr":"CryptoHighway","en":"CryptoHighway"},{"yol":"/zincir/uzayzihin","tr":"uzayzihin","en":"uzayzihin"}]},{"yol":"/mentor","tr":"Mentor","en":"Mentor","alt":[{"yol":"/zincir/cryptohighway/mentor","tr":"CryptoHighway yolun neresinde","en":"Where CryptoHighway stands"}]},{"yol":"/satin-al","tr":"Satın al","en":"Buy"},{"yol":"/teshis/takip","tr":"Formdan sonra ne olur","en":"After the form"}];
 function slug(t) { return String(t).toLocaleLowerCase("tr").replace(/[çğıöşü]/g, function (c) { return {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u"}[c]; }).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
 function satirAdresi() {
 if (y !== "/robots") return;

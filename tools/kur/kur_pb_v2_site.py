@@ -72,7 +72,8 @@ def menu_ek():
     kisa = lambda y: MENU_TR.get(y) or _kisa(y)
     ogd = lambda y: {"yol": y, "tr": kisa(y), "en": MENU_EN.get(y, kisa(y))}
     out, kullanilan = [], set()
-    if '/app/runkeyboard' in sayfa: out.append(dict(ogd('/app/runkeyboard'), ust="/app")); kullanilan.add('/app/runkeyboard')
+    # S15 (2 Eki): menüde Giriş'in altında 2. sırada GEO robotu, sonra The Run Keyboard → bağlantı /geo'dan sonra girer
+    if '/app/runkeyboard' in sayfa: out.append(dict(ogd('/app/runkeyboard'), ust="/app", sonra="/geo")); kullanilan.add('/app/runkeyboard')
     if '/zincir' in sayfa:
         alt = [y.rstrip('/') for y in sayfa['/zincir'].get('menu_alti', []) if y.rstrip('/') in sayfa]
         out.append(dict(ogd('/zincir'), alt=[ogd(y) for y in alt])); kullanilan |= {'/zincir', *alt}
