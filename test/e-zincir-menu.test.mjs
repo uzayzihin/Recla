@@ -210,7 +210,7 @@ test('üretici: yeniden basım bayt eşit (/zincir 7 menülü sayfa + hub + iki 
 
 test(`üretici: kırmızı örnek · taban ${URETICI_TABAN} üreticileri aynı sayfaları farklı basar (menü 0 · eski fiyat)`, (t) => {
   const r = agac((w) => {
-    const dosya = ['tools/kur/kur_zincir_cryptohighway.py', 'tools/kur/kur_zincir_uzayzihin.py', 'tools/kur/kur_mentor.py', 'tools/kur/kur_birlestirici.py', 'tools/kur/kur_en.py', 'tools/kur/parca/en-ceviri.json'];
+    const dosya = ['tools/kur/kur_zincir_cryptohighway.py', 'tools/kur/kur_zincir_uzayzihin.py', 'tools/kur/kur_mentor.py', 'tools/kur/kur_birlestirici.py', 'tools/kur/kur_en.py', 'tools/kur/parca/en-ceviri.json', 'tools/kur/kimlikler3.js'];   // B63: taban kur_mentor ad sözlüğünde kampüs eki bekler
     if (spawnSync('git', ['-C', w, 'checkout', URETICI_TABAN, '--', ...dosya]).status !== 0) return null;
     for (const u of URETICILER.slice(0, 3)) kos(w, u);
     return { degisen: degisen(w), sayfa: Object.fromEntries(SAYFALAR.map((r_) => [r_, denetim(readFileSync(path.join(w, r_), 'utf8'))])),
