@@ -9,6 +9,9 @@
   var V = __VERI__;
   if (window.__rcSerit) return; window.__rcSerit = 1;
   var d = document, kok = d.documentElement, burada = norm(location.pathname), app = burada === "/app" || burada === "/pb", pb = burada === "/pb" || burada.indexOf("/pb/") === 0;
+  // TEK UYUM F1 (2 Eki · şef fark listesi): tek sürüm, seçim yok. Şerit · rozetler · sürüm · Gezin · Aa · senaryo · palet · tema yalnız karşılaştırma
+  //   sayfalarında (/karsilastirma · /pb kopyası); öteki sayfalarda bu betik yalnız yerleşim sınıfını (rc-var · rc-app) ve kuralını verir.
+  var PROTO = pb || burada === "/karsilastirma" || burada.indexOf("/karsilastirma/") === 0;
 
   function norm(y) { y = (y || "/").replace(/\.html$/, "").replace(/\/index$/, ""); if (y.length > 1) y = y.replace(/\/$/, ""); return y || "/"; }
   function el(t, a, c) { var e = d.createElement(t); for (var k in a || {}) { if (k === "text") e.textContent = a[k]; else e.setAttribute(k, a[k]); } (c || []).forEach(function (x) { if (x) e.appendChild(x); }); return e; }
@@ -262,6 +265,7 @@
     if (d.getElementById("rc-serit")) return;
     d.head.appendChild(el("style", {id: "rc-serit-css", text: css}));
     kok.classList.add("rc-var"); if (app) kok.classList.add("rc-app");
+    if (!PROTO) { var y0 = d.getElementById("rc-serit-yer"); if (y0) y0.parentNode.removeChild(y0); kok.style.setProperty("--rc-h", "0px"); return; }
     var dg = el("button", {type: "button", "aria-expanded": "false", "aria-controls": "rc-harita", "data-rc-gezin": "", text: "Gezin"});
     var P2 = pb2(), zs = el("select", {"aria-label": "Zemin", id: "rc-zemin"});
     [["duz", DAR ? "Düz" : "Zemin: düz"], ["kareli", DAR ? "Kareli" : "Zemin: kareli"]].forEach(function (x) { var o = el("option", {value: x[0], text: x[1]}); if (P2 && P2.hal().zemin === x[0]) o.selected = true; zs.appendChild(o); });

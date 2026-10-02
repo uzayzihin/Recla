@@ -54,6 +54,20 @@ def anahtarlar(yollar=None):
     return n, d
 
 
+def bbler():
+    # Recla Beyni baş bloğu (bb-css + baş gözlemcisi + beyin-katman.js) = kur_beyin_her_yer.bas_blok(); sayfadaki eski blok tam 1 kez olmalı
+    import kur_beyin_her_yer as bh
+    yeni = bh.bas_blok(); RE = re.compile(r'<style id="bb-css">.*?</style><script>\(function\(\)\{try\{var d=document,y=location\.pathname.*?</script><script src="/prototip/beyin-katman\.js" defer></script>', re.S)
+    n = d = 0
+    for p in sayfalar():
+        s = p.read_text(); m = RE.findall(s)
+        if not m: continue
+        if len(m) != 1: sys.exit(f'DURDU · {p.relative_to(K)}: Recla Beyni baş bloğu {len(m)} kez')
+        n += 1
+        if m[0] != yeni: p.write_text(s.replace(m[0], yeni)); d += 1
+    return n, d
+
+
 def palet(sina=False):
     # 2 Eki şef kararı (PPB = Recla Beyni renkleri): /app palet bloğu + prototip/palet-site.css + palet/paletler.json; kur_ppb'nin kapıları aynen
     #   (AA gerekçesiz düşen 0 · basamak kapısı). 84 sayfanın rc-proto/pb2-site bloklarına dokunmaz (onlar son basımda, kur_ppb).
@@ -84,6 +98,7 @@ def sina():
 
 
 if __name__ == '__main__':
+    if '--bb' in sys.argv: print('Recla Beyni baş bloğu: %d sayfa · %d yenilendi' % bbler()); sys.exit(0)
     if '--palet' in sys.argv: sys.exit(palet('--sina' in sys.argv))
     if '--anahtar' in sys.argv:  # yalnız seçici sıfırlama betiği: --anahtar [yol …] (yol yoksa bütün sayfalar)
         a = sys.argv[sys.argv.index('--anahtar') + 1:]; print('anahtar betiği: %d sayfa · %d yenilendi' % anahtarlar(set(a) or None)); sys.exit(0)

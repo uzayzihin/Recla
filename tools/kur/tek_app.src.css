@@ -198,7 +198,7 @@ a.cm-marka:active{opacity:.6}
   .rc-app .cihaz .ana-ekran .kaydir{padding-top:var(--gu)}
   .rc-app .cihaz .ana-ekran .kaydir>.is-bant{min-height:44px;box-sizing:border-box;align-content:center;padding-right:60px}
   .rc-app .cihaz .ana-ekran:has(.kd-zil) .kaydir>.is-bant{padding-right:108px}}
-@media (min-width:640px) and (max-width:959px) and (min-height:700px){.rc-app #kok .cihaz{height:min(852px,max(530px,calc(100vh - 48px - var(--rc-h,40px) - 94px - 72px - 45px)))!important}}
+@media (min-width:640px) and (max-width:959px) and (min-height:700px){.rc-app #kok .cihaz{height:min(852px,max(530px,calc(100vh - 72px - 32px)))!important}}
 /* S14-2 · korunan 4 ekranın canlıyla işlev eşitliği (tek_app_esit.mjs): Temizle · işaretli geri bildirim · Kurallar paneli (canlı rc-kr) · durum ve satış satırı */
 .ana-yazim .kutu{position:relative}
 .ana-yazim .kutu:has(.temizle) textarea{padding-right:44px}
@@ -456,3 +456,6 @@ a.cm-marka:active{opacity:.6}
 @media (max-width:959px){html.rc-app .renk-serit{display:none!important}}
 /* Y11: alt sayfa (Sistem seç · Bağlam ekle …) açıkken uygulamanın dışındaki prototip katmanları (şerit · bant · renk satırı) da kararır ve dokunma almaz */
 html.rc-tabaka :is(#rc-serit,.bb-app,.renk-serit){filter:brightness(.55);pointer-events:none;transition:filter .2s}
+/* ── TEK UYUM F1 (2 Eki · şef fark listesi · kullanıcı 1 Eki 22:59 "prorottipin içinde farklı prototip aktifleşiyor / ben istemiyorum bunu" · 23:04 "sanki
+   prototip tek onaylanmış ve canlıya almışız gibi"): /app tek sürüm. Renk anahtarı satırı ve 1280 sol prototip paneli (senaryo/renk/açıklama) yok. ── */
+html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}

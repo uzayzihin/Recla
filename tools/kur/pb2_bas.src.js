@@ -4,8 +4,10 @@
    Prototip şeridi (#rc-serit, #rc-harita, #rc-gorunum) ölçeklenmez: yüksekliği sabit (41/64 px), kayma 0. */
 (function () {
   try {
-    var d = document, k = d.documentElement, OLCEK = [1, 1.125, 1.25], A = "rc-pb2", L = {}, q = new URLSearchParams(location.search), yaz = 0;
+    var d = document, k = d.documentElement, OLCEK = [1, 1.125, 1.25], A = "rc-pb2", L = {}, yaz = 0;
+    var pr = /^\/(karsilastirma|pb)(\/|$)/.test(location.pathname) || window.self !== window.top, q = new URLSearchParams(pr ? location.search : "");  // F1 (2 Eki): URL anahtarları yalnız karşılaştırmada
     try { L = JSON.parse(localStorage.getItem(A) || "{}") || {}; } catch (e) {}
+    if (!pr) { delete L.zemin; delete L.sahne; }  // F1: zemin/sahne prototip denemesi; tek sürümde varsayılan (yazı boyu ve kaydırma uygulama ayarı, kalır)
     function al(ad, izin) { if (q.has(ad) && izin.indexOf(q.get(ad)) >= 0) { L[ad] = q.get(ad); yaz = 1; } return izin.indexOf(String(L[ad])) >= 0 ? String(L[ad]) : izin[0]; }
     var z = al("zemin", ["duz", "kareli"]), o = +al("olcek", ["0", "1", "2"]), w = al("wrap", ["acik", "kapali"]), sh = al("sahne", ["beyin", "duz"]);
     if (yaz) { try { localStorage.setItem(A, JSON.stringify({zemin: z, olcek: o, wrap: w, sahne: sh})); } catch (e) {} }

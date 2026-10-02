@@ -45,11 +45,13 @@ def anahtar(app):
     # TEK UYUM (2 Eki · ara denetim K1/K5/Y5 "üstteki ayar düğmeleri sayfayı başka renge/prototipe çeviriyor ve seçim kalıcı kalıyor"): seçiciler kalır
     #   (kural 9-10) ama seçim yalnız o sekmede yaşar: sekmenin ilk açılışında prototip seçimleri (rc-proto · rc-ppv · rc-alt · rc-yz · rc-pb2 zemin/sahne)
     #   silinir; yeni açılış hep varsayılan (PPB · cihaz teması · Claude başlığı · R1 alt · düz zemin · Recla Beyni sahnesi). Yazı boyu/kaydırma kalıcı (Ayarlar).
+    # TEK UYUM F1 (2 Eki · şef fark listesi): ?palet= · ?tema= · ?baslik= ve kayıtlı prototip seçimi YALNIZ karşılaştırma bağlamında okunur (/karsilastirma ·
+    #   /pb · iframe içi); doğrudan açılan her sayfa tek sürüm: PPB, cihaz teması, Claude başlığı. Palet/tema denemeleri /karsilastirma'da (fark listesi F1, F3).
     js = ('(function(){try{if(!sessionStorage.getItem("rc-oturum")){["rc-proto","rc-ppv","rc-alt","rc-yz"].forEach(function(k){localStorage.removeItem(k)});'
           'var B=JSON.parse(localStorage.getItem("rc-pb2")||"{}")||{};if(B.zemin||B.sahne){delete B.zemin;delete B.sahne;localStorage.setItem("rc-pb2",JSON.stringify(B))}'
           'sessionStorage.setItem("rc-oturum","1")}}catch(e){}'
-          'try{var q=new URLSearchParams(location.search),L={},d=document.documentElement;'
-          'try{L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};'
+          'try{var pr=/^\\/(karsilastirma|pb)(\\/|$)/.test(location.pathname)||window.self!==window.top,q=new URLSearchParams(pr?location.search:""),L={},d=document.documentElement;'
+          'try{if(pr)L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};'
           'var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();'
           'if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";'
           'var bs=(q.has("baslik")?q.get("baslik"):L.baslik||"").toLowerCase();if(bs!=="tip")bs="claude";d.setAttribute("data-baslik",bs);'
@@ -58,8 +60,8 @@ def anahtar(app):
           'if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}'
           'else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}'
           'else if(th){d.setAttribute("data-theme",th);}')
-    if app:  # /app iç paleti: P0 → mevcut · P1-P4 ve PPB → ff (#FF0033) · taban → /app'in kendi varsayılanı
-        js += ('var pp=d.getAttribute("data-pp");if(pp){var h=location.hash.slice(1).split("-").filter(function(x){return x&&x!=="mevcut"&&x!=="ff"});'
+    if app:  # /app iç paleti: P0 → mevcut · P1-P4 ve PPB → ff · taban → /app'in kendi varsayılanı. F1 (2 Eki): adrese #…-ff yalnız karşılaştırma bağlamında yazılır
+        js += ('var pp=d.getAttribute("data-pp");if(pp&&pr){var h=location.hash.slice(1).split("-").filter(function(x){return x&&x!=="mevcut"&&x!=="ff"});'
                'if(!h.length)h.push("a");h.push(pp==="p0"?"mevcut":"ff");history.replaceState(null,"",location.pathname+location.search+"#"+h.join("-"));}')
     return '<script>' + js + '}catch(e){}})();</script>'
 

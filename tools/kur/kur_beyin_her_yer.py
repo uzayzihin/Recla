@@ -43,8 +43,11 @@ def envanter():
             'sistem': d['sayilar']['sistem'], 'arac': d['sayilar']['arac_tam']}  # ONARIM 1 · S5: /robots'un söylediği sistem ve araç sayıları (aynı envanter)
 
 
+# TEK UYUM F1 (2 Eki · şef fark listesi · kullanıcı 1 Eki 22:54-23:04 "sanki prototip tek onaylanmış ve canlıya almışız gibi"): prototip şeridinin yer tutucusu
+#   (#rc-serit-yer) yalnız karşılaştırma sayfalarında (/karsilastirma · /pb); öteki sayfalarda şerit yok, --rc-h 0. /app'in üst Recla Beyni bandı (bb-app) da şeridin
+#   parçasıydı (F2) → yalnız /pb kopyasında; 1280'deki sağ sütun (bb-yan) kalır.
 BAS_JS = r'''(function(){try{var d=document,y=location.pathname.replace(/\.html$/,"").replace(/\/index$/,"");if(y.length>1)y=y.replace(/\/$/,"");y=y||"/";
-var t,m,yer=0;
+var t,m,yer=0,pr=y==="/karsilastirma"||y.indexOf("/karsilastirma/")===0||y==="/pb"||y.indexOf("/pb/")===0;
 if(y==="/app"||y.indexOf("/app/")===0||y==="/pb")t=["app"];else if(y==="/robots/hareket")t=["hareket"];
 else if(m=y.match(/^\/robots\/([a-z-]+)\/log$/))t=["robot",m[1]];else if(y==="/robots"||y==="/robots/kadro"||y==="/yatirimci")t=["robots"];
 else if(/^\/cevap\//.test(y)||y==="/cevaplar"||y==="/geo"||y==="/vaka")t=["cevap"];
@@ -53,8 +56,8 @@ else if(m=y.match(/^\/p\/([a-z0-9-]+)/))t=["musteri",m[1]];else if(m=y.match(/^\
 if(y==="/")t=null;
 function yap(k){var s=d.createElement("section");s.className="bb"+(k?" "+k:"");s.setAttribute("data-bb",t[0]);if(t[1])s.setAttribute("data-bb-id",t[1]);s.setAttribute("aria-label","Recla Beyni");
 s.innerHTML='<canvas class="bb-tuval" role="img" aria-label="Recla Beyni"></canvas><div class="bb-alt"><span class="bb-durum" role="status"><i aria-hidden="true"></i><span>veri okunuyor…</span></span><button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';return s}
-var ok=0,o;function dene(son){if(!yer&&d.body){yer=d.createElement("div");yer.id="rc-serit-yer";yer.setAttribute("aria-hidden","true");d.body.insertBefore(yer,d.body.firstChild);var r=yer.getBoundingClientRect().top+scrollY;if(r>.5)yer.style.marginTop=-r+"px";d.documentElement.style.setProperty("--rc-h",yer.offsetHeight+"px")}if(!t){if(yer){ok=1;if(o)o.disconnect()}return}if(ok){if(o)o.disconnect();return}var h;
-if(t[0]==="app"){h=d.getElementById("kok");if(h){h.parentNode.insertBefore(yap("bb-app"),h);d.body.appendChild(yap("bb-yan"));ok=1}}
+var ok=0,o;if(!pr)d.documentElement.style.setProperty("--rc-h","0px");function dene(son){if(pr&&!yer&&d.body){yer=d.createElement("div");yer.id="rc-serit-yer";yer.setAttribute("aria-hidden","true");d.body.insertBefore(yer,d.body.firstChild);var r=yer.getBoundingClientRect().top+scrollY;if(r>.5)yer.style.marginTop=-r+"px";d.documentElement.style.setProperty("--rc-h",yer.offsetHeight+"px")}if(!t){if(yer||!pr){ok=1;if(o)o.disconnect()}return}if(ok){if(o)o.disconnect();return}var h;
+if(t[0]==="app"){h=d.getElementById("kok");if(h){if(pr)h.parentNode.insertBefore(yap("bb-app"),h);d.body.appendChild(yap("bb-yan"));ok=1}}
 else{h=d.querySelector("header.ust,header.rc-legal__top");if(h){h.parentNode.insertBefore(yap(),h.nextSibling);ok=1}
 else if(h=d.querySelector("main")){h.insertBefore(yap(),h.firstChild);ok=1}else if(son&&d.body){d.body.insertBefore(yap(),d.body.firstChild);ok=1}}
 if(ok&&o)o.disconnect()}

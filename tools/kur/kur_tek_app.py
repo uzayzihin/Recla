@@ -131,7 +131,8 @@ APP_UST_CSS = '''/* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var
   .app-ust .orta b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#FF0033);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
   .app-ust .orta small{font-size:15px;font-weight:400;line-height:1.3;color:var(--etiket2)}
   .cihaz .nav-dugme[aria-label="Menüyü aç"]{visibility:hidden}
-  .rc-app .cihaz{height:min(852px,max(530px,calc(100vh - 48px - var(--rc-h,40px) - 94px - 72px)))!important}
+  /* F1 (2 Eki): şerit ve üst bant yok → yalnız üst çubuk (72) + sahne payı (2 × 12) + gövde kenarı (8) */
+  .rc-app .cihaz{height:min(852px,max(530px,calc(100vh - 72px - 32px)))!important}
   /* bulgu 1: 812 px'ten kısa pencerede telefon ekranı 530 px'in altına basılmaz (sahne 530 + 2 × 12) (karşılama yazma kutusunun üstünde kalır); sayfa çerçeve kadar kayar */
   html body{overflow-y:auto}
   /* bağımsız denetim 1 Eki bulgu 1: sahnenin 24 px dikey payı 12'ye iner, telefon ekranı 14 px uzar (12 px çerçeve kenarı 1280×812'de pencerenin içinde kalır) */
@@ -726,6 +727,8 @@ UYUM_YAMA = [
     # Y11: alt sayfa açıkken kökte rc-tabaka sınıfı (uygulama dışı prototip katmanlarını karartır, tek_app.src.css)
     ('    const f = e => { if (e.key === "Escape" && !e.defaultPrevented) { if (tabakaAcik)',
      '    document.documentElement.classList.toggle("rc-tabaka", !!tabakaAcik);\n    const f = e => { if (e.key === "Escape" && !e.defaultPrevented) { if (tabakaAcik)'),
+    # F1 (2 Eki · şef fark listesi): /app'te renk seçimi yok (palet/tema denemeleri /karsilastirma'da); Ayarlar › Görünüm'de yalnız tema (uygulama ayarı)
+    ('\n        <${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>\n      <${GorunumYazi}/>', '</div>\n      <${GorunumYazi}/>'),
 ]
 
 
