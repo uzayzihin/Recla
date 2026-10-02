@@ -1208,6 +1208,55 @@ def son_donusum(s):
     return re.sub(r'\[TÜRETİLDİ(?: · [^\]]+)?\]', '(örnek · kaynak izi yok)', s)
 
 
+# ── görünür dürüstlük etiketi "örnek" ile: ekranda "prototip" kelimesi 0 ──
+# Her etiket aynı anlamı "Örnek" ile söyler (örnek veri, hesap açılmaz, dosya yüklenmez …). Sayım kapılı: eşleşme tutmazsa DURUR.
+# Kapsam dışı (ekranda görünmez ya da yalnız karşılaştırma çerçevesinde): /prototip/ dosya yolları, motor kimliği "tip-prototip",
+# gezinme anahtarı "prototip" ve çerçeveye bağlı "Prototip: akış ve renk" satırı, PALET bloğunun CSS yorumu.
+ORNEK_ETIKET = [
+    ('>Prototip · örnek veri, gerçek kurum değil<', '>Örnek veri · gerçek kurum değil<', 1),
+    ('>Prototip · örnek veri<', '>Örnek veri<', 1),
+    ('>Prototip · adaylar örnek, gerçek kişi ya da kurum değil<', '>Örnek adaylar · gerçek kişi ya da kurum değil<', 1),
+    ('Prototipte bu cevap örnek: gerçek sürümde robotun motoru yazar.', 'Bu cevap örnek: gerçek sürümde robotun motoru yazar.', 1),
+    ('alt: "Prototip · gerçek kurum değil"', 'alt: "Örnek · gerçek kurum değil"', 1),
+    ('Prototip: gerçek kurum değil.`', 'Örnek: gerçek kurum değil.`', 1),
+    ('"bağlandı"} · prototip`', '"bağlandı"} · örnek`', 1),
+    ('>Prototip · gerçek bağlantı yapılmaz<', '>Örnek · gerçek bağlantı yapılmaz<', 1),
+    (': "Prototip"}</div>', ': "Örnek"}</div>', 1),
+    ('ui.bildir("Prototip: istek gönderilmedi")', 'ui.bildir("Örnek: istek gönderilmedi")', 1),
+    ('prototip anayasası', 'uygulama anayasası', 8),
+    ('Prototip gezinme için sekme çubuğunu hep gösterir.', 'Bu örnekte gezinme için sekme çubuğu hep görünür.', 1),
+    ('Sayfa okunur: ne sattığın, fiyat, yorumlar. Prototip gerçek tarama yapmaz.', 'Sayfa okunur: ne sattığın, fiyat, yorumlar. Örnek: gerçek tarama yapılmaz.', 1),
+    ('████ · prototip tarama yapmaz; gerçek sürümde', '████ · örnek: tarama yapılmaz; gerçek sürümde', 1),
+    ('· prototip hiçbir siteye bağlanmaz</div>', '· bu örnek hiçbir siteye bağlanmaz</div>', 1),
+    ('>Prototip: dosya yüklenmez, yalnız adı mesaja eklenir<', '>Örnek: dosya yüklenmez, yalnız adı mesaja eklenir<', 1),
+    ('Prototip: cevap üretilmez; derinlik yalnız arayüz.', 'Örnek: cevap üretilmez; derinlik yalnız arayüz.', 1),
+    ('ui.bildir("Prototip: kamera açılmaz")', 'ui.bildir("Örnek: kamera açılmaz")', 1),
+    ('<small>prototipte okunmaz</small>', '<small>örnekte okunmaz</small>', 1),
+    ('>Prototip: dosya yüklenmez, kamera açılmaz; yalnız arayüz.<', '>Örnek: dosya yüklenmez, kamera açılmaz; yalnız arayüz.<', 1),
+    ('>Prototip: hesap bilgisi gösterilmez.<', '>Örnek: hesap bilgisi gösterilmez.<', 1),
+    ('<span>Prototip: bağlantı gönderilmedi. Gerçek uygulamada', '<span>Örnek: bağlantı gönderilmedi. Gerçek uygulamada', 1),
+    ('>Prototip · hesap açılmaz, giriş yapılmaz<', '>Örnek · hesap açılmaz, giriş yapılmaz<', 1),
+    ('"prototip: gerçek tarama yok · örnek"', '"örnek: gerçek tarama yok"', 1),
+    ("<span>Tek prototip · /app'in kendisi. Telefonda tam ekran.</span>", '<span>Örnek veriyle çalışır. Telefonda tam ekran.</span>', 1),
+    ('`prototip veritabanına bağlı değil (motor-kurallari.json', '`örnek: veritabanına bağlı değil (motor-kurallari.json', 1),
+]
+PROTOTIP_MUAF = re.compile(r'/prototip/|tip-prototip|prototip: \{sk: "daha"\}|d === "prototip"|Prototip: akış ve renk|PALET PROTOTİPİ|#a-prototip')
+
+
+def ornek_etiket(s):
+    for eski, yeni, n in ORNEK_ETIKET:
+        c = s.count(eski)
+        if c != n: sys.exit(f'DURDU · örnek etiketi: {eski[:60]!r} {c} (beklenen {n})')
+        s = s.replace(eski, yeni)
+    return s
+
+
+def prototip_gorunur(s):
+    """Basılı sayfada muaf olmayan "prototip" geçişleri (harf duyarsız); boş liste = tutar."""
+    t = PROTOTIP_MUAF.sub(' ', s)
+    return [t[max(0, m.start() - 40):m.end() + 40] for m in re.finditer(r'(?i)prototip|PROTOT[İI]P', t)]
+
+
 def kur(kampus):
     simdi = (K / 'app/index.html').read_text()
     taban = git_dosya(TABAN, 'app/index.html')
@@ -1233,7 +1282,7 @@ def kur(kampus):
         bas_ = gizlilik.blok_gizle(bas_[:pb], html_yorum=False) + bas_[pb:pe] + gizlilik.blok_gizle(bas_[pe:], html_yorum=False)
     else:
         bas_ = gizlilik.blok_gizle(bas_, html_yorum=False)
-    tam = son_donusum(gizlilik.metin_gizle(bas_ + gizlilik.blok_gizle(tam[i:])))
+    tam = ornek_etiket(son_donusum(gizlilik.metin_gizle(bas_ + gizlilik.blok_gizle(tam[i:]))))
     kalan = {k: v for k, v in gizlilik.tara(tam).items() if v}
     if kalan: sys.exit(f'GİZLİLİK: iz kaldı {kalan}')
     (K / 'app/index.html').write_text(tam)
@@ -1304,6 +1353,10 @@ def sina():
     # S8-1: harf duyarsız (eski sınama harf duyarlıydı, "Seçim senin" kaçtı) · iki uzayda: tr küçültme (ölçüt) + katla (CLAUDE.md §2)
     say('"seçim senin" 0 (harf duyarsız: tr küçük + katla)', 'seçim senin' not in tr_kucuk(s) and katla('seçim senin') not in katla(s))
     say('"bu prototipte kapalı" 0', 'bu prototipte kapalı' not in s)
+    say('görünür "prototip" 0 (dürüstlük etiketi "örnek" ile)', not prototip_gorunur(s) and all(s.count(y) >= 1 for _, y, _ in ORNEK_ETIKET))
+    kirmizi = [s.replace('>Örnek veri<', '>Prototip · örnek veri<', 1), s.replace('"Örnek: kamera açılmaz"', '"prototipte kamera açılmaz"', 1),
+               s.replace('<small>örnekte okunmaz</small>', '<small>PROTOTİP</small>', 1)]
+    say('kırmızı örnek: geri gelen "prototip" etiketi düşer (3/3)', all(k != s and prototip_gorunur(k) for k in kirmizi))
     say('ayrı "sk" işi 0 (Satoshi\'s Keyboard CH içinde)', not re.search(r'^  sk: \{ad: "Satoshi', g, re.M))
     say('varsayılan etiket: Aktif İşler · İşler · Yeni iş (tek küme)', 'const ETIKET = {aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};' in g)
     say('sabit "Sohbetler" metni 0 (yalnız ETIKET)', not re.search(r'[">]Sohbetler["<]', g))

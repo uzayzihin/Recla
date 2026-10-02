@@ -28,7 +28,7 @@
        "anahtar": ["recla nedir", "recla ne", "ne yapar", "ne yapiyor", "ne is yap", "hizmet", "ne sunu", "nasil calis", "ne ise yarar"],
        "giris": "Sitede Recla kendini böyle anlatıyor:",
        "parcalar": [
-         {"metin": "Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.", "alinti": true, "kaynak": {"ad": "Ana sayfa", "yol": "/#hero"}, "dosya": "index.html", "tur": "site"},
+         {"metin": "Recla, işletmene yeni para getiren işi Strategic Marketing derslerinden bilen ve AI Automation motoruyla her gün yapan robottur; ücretini getirdiği yeni kârdan alır.", "alinti": true, "kaynak": {"ad": "Ana sayfa", "yol": "/#hero"}, "dosya": "index.html", "tur": "site"},
          {"metin": "Sitesi olan ve alıcısı beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık ücretsiz alıcı kaçağı teşhisi.", "kaynak": {"ad": "Ana sayfa", "yol": "/#hero"}, "dosya": "index.html", "tur": "site"},
          {"metin": "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.", "kaynak": {"ad": "Ana sayfa · misyon", "yol": "/#misyon"}, "dosya": "index.html", "tur": "site"}],
        "baglar": [{"ad": "Teşhis formuna git", "yol": "/#teshis-formu"}],
