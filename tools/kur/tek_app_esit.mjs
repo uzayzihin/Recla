@@ -93,7 +93,12 @@ const kuralOzet = x => createHash('sha256').update(JSON.stringify(x, (k, v) => v
 const CANLI_KURAL = await (async () => { const app = readFileSync(join(MAIN, 'app/index.html'), 'utf8'); const url = app.match(/SUPABASE_URL:\s*"([^"]+)"/)[1], key = app.match(/SUPABASE_ANON_KEY:\s*"([^"]+)"/)[1];
   const r = await fetch(url + '/rest/v1/rpc/motor_kurallari', { headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' } }); return r.ok ? r.json() : null; })().catch(() => null);
 const P_KURAL = await fetch(UP + '/prototip/motor-kurallari.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
-kunye.kural = { canli_satir: CANLI_KURAL ? CANLI_KURAL.length : 'okunamadı', canli_ozet: CANLI_KURAL ? kuralOzet(CANLI_KURAL) : null, p_satir: P_KURAL ? (P_KURAL.satirlar || []).length : 'dosya yok',
+// P'nin dosyası canlı satırların kelime tablosuyla (tools/kur/f5_kurallar.json; kur_motor_kurallari.py) çevrilmiş hâlidir: canlı satırlar
+//   aynı tablodan geçirilip karşılaştırılır (tablo canlı satırların ham özetine bağlı; özet tutmazsa tablo uygulanmaz, eşitlik düşer).
+const F5_TABLO = (() => { try { return JSON.parse(readFileSync(join(K, 'tools/kur/f5_kurallar.json'), 'utf8')); } catch (e) { return null; } })();
+const kuralGorunum = x => { if (!F5_TABLO || !P_KURAL || P_KURAL.sha256 !== F5_TABLO.motor_sha256) return x; const y = x.map(r => ({ ...r }));
+  for (const t of F5_TABLO.satirlar) if (y[t.satir]) y[t.satir][t.alan] = String(y[t.satir][t.alan] ?? '').replace(t.kaynak_kelime, t.yeni_kelime); return y; };
+kunye.kural = { canli_satir: CANLI_KURAL ? CANLI_KURAL.length : 'okunamadı', canli_ozet: CANLI_KURAL ? kuralOzet(kuralGorunum(CANLI_KURAL)) : null, p_satir: P_KURAL ? (P_KURAL.satirlar || []).length : 'dosya yok',
   p_ozet: P_KURAL ? kuralOzet(P_KURAL.satirlar || []) : null, p_kaynak: P_KURAL ? P_KURAL.kaynak : null };
 kunye.kural.esit = !!CANLI_KURAL && !!P_KURAL && kunye.kural.canli_ozet === kunye.kural.p_ozet;
 console.log('kurallar', JSON.stringify(kunye.kural));

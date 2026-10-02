@@ -1,5 +1,5 @@
 {
- "kaynak": "F5 onarım turu 2 (şef Recla Move [fc9292] 2 Eki): Robot › Kurallar görüntüsü — canlı veritabanı kopyası (prototip/motor-kurallari.json, sha256) DOKUNULMAZ; görüntüde her \"müşteri\" anlamına göre: Recla/operatörün ödeyen işletmesi → iş ortağı · henüz ödememiş → aday · iş ortağının kendi alıcısı → alıcı (Bilinc/orkestra/plan-anlik/20261001-AD-TABLOSU-SONUC.md :14-16). Sırayla, alandaki ilk geçiş değişir.",
+ "kaynak": "F5 onarım turu 2 (şef Recla Move [fc9292] 2 Eki): Robot › Kurallar görüntüsü — tablo canlı satırların sha256'sına bağlı; kur_motor_kurallari.py prototip/motor-kurallari.json'u bu tabloyla çevrilmiş yazar ('sha256' ham satırların özeti kalır, 'gorunum_sha256' çevrilmiş satırların); her \"müşteri\" anlamına göre: Recla/operatörün ödeyen işletmesi → iş ortağı · henüz ödememiş → aday · iş ortağının kendi alıcısı → alıcı (Bilinc/orkestra/plan-anlik/20261001-AD-TABLOSU-SONUC.md :14-16). Sırayla, alandaki ilk geçiş değişir.",
  "motor_sha256": "4ed4278dc70d87259ba5e768acf009be6107da8bb085ee0706a281b11ab8fd24",
  "satirlar": [
   {

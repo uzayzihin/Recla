@@ -1380,7 +1380,9 @@ def site_metni(hedef):
 
 def site_kapisi(hedef, birebir):
     corpus = site_metni(hedef)
-    yok = [b for b in dict.fromkeys(birebir) if re.sub(r"\s+", " ", b) not in corpus]
+    # Site metni kelime katmanından (kur_kelime) geçmiş durur: cümle ya birebir ya da aynı katmandan geçmiş hâliyle aranır.
+    yok = [b for b in dict.fromkeys(birebir)
+           if re.sub(r"\s+", " ", b) not in corpus and re.sub(r"\s+", " ", kelime_katmani(b, "site cümlesi", kapi=False)) not in corpus]
     if yok:
         dur("site cümlesi sitede birebir yok (%d): %s" % (len(yok), " | ".join(y[:70] for y in yok[:3])))
     return len(set(birebir))
@@ -1891,6 +1893,22 @@ def sitemap_yaz(xml, girdiler):
             dur("sitemap: %s bir kez değil" % loc)
     return xml
 
+def kelime_katmani(metin, ad, kapi=True):
+    """Yayımlanan metnin son kelime adımı (tools/kur/kur_kelime.py, aynı kural ve aynı alıntı/ölçülmüş sorgu koruması). kapi=True:
+    tanınmayan ek ya da dönüşümden sonra kalan söz basımı durdurur."""
+    import kur_kelime as KK
+    if not getattr(KK, "_toplandi", False):
+        KK.sorgu_topla(); KK._toplandi = True
+    try:
+        y, _ = KK.donustur(metin, ad)
+    except KK.KelimeDurdu as e:
+        if kapi:
+            dur(str(e))
+        return metin
+    if kapi and KK.kalan(y):
+        dur("%s: kelime katmanından sonra %d söz kaldı" % (ad, KK.kalan(y)))
+    return y
+
 def llms_yaz(t, cevaplar_satir, vaka_satir):
     bas = "## Cevaplar\n\n"
     bolum = bas + "\n".join(cevaplar_satir) + "\n\n"
@@ -1984,7 +2002,7 @@ def uret(hedef=None, sessiz=False):
     for s in tum():
         satir.append("- [%s](%s): %s" % (s["soru"][0] if s["dil"] == "tr" else s["soru"][1], sayfa_url(s), s["aciklama"]))
     vaka_satir = "- [%s](%s): %s" % (CM.VAKA["baslik"].replace(" · Recla", ""), SITE + "/vaka/recla-geo", CM.VAKA["aciklama"])
-    llms = llms_yaz(lt.read_text(encoding="utf-8"), satir, vaka_satir)
+    llms = kelime_katmani(llms_yaz(lt.read_text(encoding="utf-8"), satir, vaka_satir), "llms.txt")
     if "\u2014" in llms or "\u2014" in xml:
         dur("site haritası ya da llms.txt em dash taşıyor")
     yasak_ad_kapisi("llms.txt cevap satırları", "\n".join(satir + [vaka_satir]))
