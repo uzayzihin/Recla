@@ -58,8 +58,8 @@ K117 = ("Fiyat kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülme
         "Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
 K117_EN = ("The price is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.",
            "The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.")
-K169 = ("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.", "Ad, telefon, işletme adı. " + SSS_TR[1])
-K169_EN = ("Name, phone, business name. Free, once, no obligation.", "Name, phone, business name. " + SSS_EN[1])
+K169 = ("Ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.", "Ad, telefon, işletme adı. " + SSS_TR[1])
+K169_EN = ("Name, phone, business name. The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.", "Name, phone, business name. " + SSS_EN[1])
 # yeni k117 cümlesi SSS (k131) cümlesinin içinde de geçer: eşleme anahtarla (görünür span + TR/EN sözlük satırı)
 FIYAT = [
     ("k117 görünür", 'data-i18n="k117">' + K117[0] + '<', 'data-i18n="k117">' + K117[1] + '<', 1),

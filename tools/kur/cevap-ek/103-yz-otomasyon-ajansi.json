@@ -246,8 +246,8 @@
      "Yapay zekâ ajansı fiyatları nasıl belirlenir?",
      "How are AI agency prices set?"
     ],
-    "tr": "Kapsamla. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Recla'da teşhis ücretsizdir. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi).",
-    "en": "By scope. A price means nothing without scope; that's why the price comes after the scope. At Recla the diagnosis is free. The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The first case study is the first measured client example Recla will publish; in return for the first project, you allow the result to be published with its before and after, plus a short client comment (a testimonial).",
+    "tr": "Kapsamla. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Recla'da teşhis ücretsizdir. Aylık abonelik ayda 5.000 $. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi).",
+    "en": "By scope. A price means nothing without scope; that's why the price comes after the scope. At Recla the diagnosis is free. The monthly subscription is $5,000 a month. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The Starter's price is given in the call, after the scope is written.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -322,8 +322,8 @@
   "İşletmeler “yapay zekâ istiyoruz” demez; “daha iyi bir site lazım” der.",
   "Recla’s robots are building Recla.",
   "Recla works in three steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers.",
-  "İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-  "The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
+  "Aylık abonelik ayda 5.000 $. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+  "The monthly subscription is $5,000 a month. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
   "Recla’yı Recla’nın robotları inşa ediyor.",
   "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder."
  ],
