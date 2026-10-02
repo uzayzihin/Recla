@@ -224,7 +224,9 @@ def _es_bag(t):
 
 
 def _sayilar(t):
-    return set(re.findall(r"\d+(?:[.,/]\d+)?", duz(t)))
+    # binlik ayracı dile göre değişir (TR 5.000 · EN 5,000): üç haneli gruplu sayı ayraçsız karşılaştırılır
+    t = re.sub(r"(?<![\d.,])\d{1,3}(?:[.,]\d{3})+(?![\d.,]*\d)", lambda m: re.sub(r"[.,]", "", m.group(0)), duz(t))
+    return set(re.findall(r"\d+(?:[.,/]\d+)?", t))
 
 
 def birim_esligi(ad, doc, ekle):
