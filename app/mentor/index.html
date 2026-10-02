@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Recla · Mentor (prototip)</title>
+<script src="/prototip/serit.js" defer></script>
+<style>
+
+:root{
+  --golge-rgb:18,17,16;
+  --zemin:#F9F9F7; --kart:#FFFFFF; --cip:#EDEDEC; --cip2:#F0EFEC; --murekkep:#0B0B0B; --soluk:#5B564F; --cizgi:#E6E6E6;
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --dugme:#A03F24; --dugme-yazi:#FFFFFF;
+  --pil:#34C759; --kotu:#B3261E;
+  
+  --bekle:#E8B45A;
+  --yazi:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --es:ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --zemin:#151515; --kart:#20201F; --cip:#262626; --cip2:#323232; --murekkep:#F0EFEC; --soluk:#A9A69C; --cizgi:#363635;
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --kotu:#F28B82; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --zemin:#151515; --kart:#20201F; --cip:#262626; --cip2:#323232; --murekkep:#F0EFEC; --soluk:#A9A69C; --cizgi:#363635;
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --kotu:#F28B82; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font:17px/1.45 var(--yazi);overflow-x:hidden}
+a{color:var(--vurgu-metin)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+.gizli{position:absolute;left:-9999px}
+
+
+.ust{position:sticky;top:0;z-index:20;background:var(--zemin);border-bottom:1px solid var(--cizgi)}
+.ust-ic{max-width:1240px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;min-height:60px}
+.logo{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;text-decoration:none;color:var(--murekkep);min-height:44px}
+.logo svg{flex:none}
+.logo b{font-size:17px;font-weight:600;white-space:nowrap}
+.logo span{font-size:13px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bosluk{flex:1}
+.menu{display:flex;gap:4px}
+.menu a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:22px;text-decoration:none;color:var(--murekkep);font-size:15px}
+.menu a[aria-current="page"]{background:var(--cip)}
+.tema{width:44px;height:44px;border-radius:22px;border:0;background:var(--cip);cursor:pointer;display:grid;place-items:center;flex:none}
+.tema svg{width:20px;height:20px}
+@media (max-width:640px){.logo span{display:none}.menu a.genis{display:none}}
+
+main{max-width:1240px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:30px;line-height:1.15;margin:12px 0 8px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.25;margin:0 0 6px;font-weight:600}
+h3{font-size:17px;line-height:1.3;margin:0;font-weight:600}
+.alt{color:var(--soluk);margin:0 0 8px;max-width:780px}
+.olgu{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.olgu span{font-size:14px;background:var(--cip2);border-radius:10px;padding:6px 10px;color:var(--soluk)}
+.olgu b{color:var(--murekkep);font-weight:600}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;padding:18px;min-width:0}
+.kart .ac{color:var(--soluk);font-size:15px;margin:0 0 12px}
+.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--dugme);color:var(--dugme-yazi);font-weight:600;cursor:pointer;font-size:17px;text-decoration:none}
+.dugme2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--cizgi);border-radius:22px;background:var(--kart);cursor:pointer;font-weight:600;text-decoration:none;color:var(--murekkep)}
+.ek{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--cip);color:var(--soluk);vertical-align:middle}
+.ornek{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;border:1px dashed var(--soluk);color:var(--soluk);vertical-align:middle}
+
+
+.cip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--cizgi);background:var(--cip2);font:600 13px/1 var(--es);color:var(--murekkep);cursor:pointer}
+.cip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--vurgu)}
+.cip-kutu{position:absolute;z-index:30;max-width:min(320px,calc(100vw - 32px));background:var(--murekkep);color:var(--zemin);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(var(--golge-rgb),.18)}
+.cip-kutu[hidden]{display:none}
+.cip-kutu b{display:block;margin-bottom:4px}
+
+
+.durum{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.durum i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;align-self:flex-start;margin-top:4px}
+.d-acik i{background:var(--murekkep)} .d-acik{color:var(--murekkep)}
+.d-insa i{background:var(--bekle)} .d-insa{color:var(--murekkep)}
+.d-yok i{background:transparent;border:2px solid var(--soluk)} .d-yok{color:var(--soluk)}
+.d-kotu i{background:transparent;border:2px solid var(--kotu)} .d-kotu{color:var(--kotu)}
+
+
+.beyin{position:relative;margin:4px 0 20px;padding:14px 0 6px;border-top:1px solid var(--cizgi);border-bottom:1px solid var(--cizgi)}
+.beyin-ust{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--soluk);margin-bottom:8px}
+.beyin-dugum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media (min-width:1000px){.beyin-dugum{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dugum{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border-radius:14px;background:var(--kart);border:1px solid var(--cizgi)}
+.dugum svg{flex:none}
+.dugum div{min-width:0}
+.dugum b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.robot-bas{fill:var(--kart);stroke:var(--murekkep);stroke-width:1.6}
+.robot-goz{fill:var(--murekkep)}
+.robot-dur .robot-goz{fill:var(--soluk)}
+
+.bildirim{position:fixed;top:72px;right:16px;max-width:min(360px,calc(100vw - 32px));background:var(--murekkep);color:var(--zemin);padding:12px 16px;border-radius:14px;font-size:15px;box-shadow:0 8px 24px rgba(var(--golge-rgb),.18);z-index:40;opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.bildirim.acik{opacity:1;transform:none}
+footer{max-width:1240px;margin:0 auto;padding:8px 16px 32px;color:var(--soluk);font-size:13px;border-top:1px solid var(--cizgi)}
+footer p{margin:8px 0}
+@media (prefers-reduced-motion:reduce){.bildirim{transition:none}}
+.hata-kutu{padding:14px;border-radius:14px;background:var(--cip2);color:var(--kotu);font-weight:600}
+
+
+.prototip-serit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;background:var(--cip2);border-bottom:1px solid var(--cizgi);font-size:14px;color:var(--murekkep)}
+.prototip-serit .ornek{flex:none}
+.sozluk{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0 0 20px;font-size:14px;max-width:980px}
+.sozluk div{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.sozluk dt{font-weight:600}
+.sozluk dd{margin:0;color:var(--soluk)}
+@media (min-width:800px){.sozluk{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}}
+</style>
+<style>
+body{display:block}
+.kabuk{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.yan{display:none;background:var(--cip2);border-right:1px solid var(--cizgi);padding:12px;flex-direction:column;gap:6px}
+.yan.acik{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:30;box-shadow:0 0 0 100vmax rgba(var(--golge-rgb),.35);overflow-y:auto}
+@media (min-width:1000px){.kabuk{grid-template-columns:268px minmax(0,1fr)}.yan{display:flex;position:sticky;top:0;height:100vh}.menu-dugme{display:none !important}}
+.yan-logo{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px;font-weight:700;font-size:19px}
+.is-secici{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);font-weight:600;cursor:pointer;width:100%;text-align:left}
+.yan nav{display:grid;gap:2px;margin-top:8px}
+.yan nav a{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;color:var(--murekkep)}
+.yan nav a[aria-current="page"]{background:var(--kart);font-weight:600}
+.sayac{font-size:12px;font-weight:700;min-width:22px;height:22px;border-radius:11px;background:var(--cip);display:inline-grid;place-items:center;padding:0 6px}
+.yan .not{margin-top:auto;font-size:12px;color:var(--soluk);padding:6px}
+.govde{min-width:0}
+.ust-ic{max-width:980px}
+.menu-dugme{width:44px;height:44px;border-radius:22px;border:0;background:var(--cip);display:grid;place-items:center;cursor:pointer;flex:none}
+.sistem-sec{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--cizgi);background:var(--kart);font-size:15px;cursor:pointer;min-width:0;max-width:100%}
+.sistem-sec span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sistem-sec small{color:var(--soluk);font-size:12px;white-space:nowrap}
+main{max-width:980px}
+.bolum-kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.bolum-bas{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bolum-bas b{font-size:17px}
+.bolum-bas span{color:var(--soluk);font-size:14px}
+.bos{color:var(--soluk);font-size:14px;margin:6px 0 0}
+a.mkart{display:grid;grid-template-columns:40px minmax(0,1fr) 20px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cizgi);text-decoration:none;color:var(--murekkep);min-height:56px}
+a.mkart:first-of-type{margin-top:8px}
+.mno{width:40px;height:40px;border-radius:20px;background:var(--cip);display:grid;place-items:center;font-weight:700}
+.mkart small{display:block;color:var(--soluk);font-size:13px}
+.etiket{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:8px;background:var(--cip);color:var(--soluk);margin-left:6px;vertical-align:1px}
+.geri{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;color:var(--vurgu-metin);font-weight:600}
+.kutular{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0}
+@media (min-width:760px){.kutular{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kutu{border-radius:14px;background:var(--kart);border:1px solid var(--cizgi);padding:12px 14px}
+.kutu h4{margin:0 0 4px;font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:var(--soluk);font-weight:600}
+.kutu.hata h4{color:var(--kotu)}
+.kutu p{margin:0;font-size:15px}
+.izler{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.komut{font-family:var(--es);font-size:13px;background:var(--cip2);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;margin:6px 0 0}
+.calistir-alan{position:sticky;bottom:0;background:linear-gradient(transparent,var(--zemin) 30%);padding:18px 0 12px}
+.calistir-alan .dugme{width:100%}
+dialog{border:0;border-radius:20px;padding:0;background:var(--kart);color:var(--murekkep);width:min(440px,calc(100vw - 32px));box-shadow:0 24px 64px rgba(var(--golge-rgb),.3)}
+dialog::backdrop{background:rgba(var(--golge-rgb),.4)}
+.pencere{padding:18px;display:grid;gap:10px}
+.pencere .satir{display:flex;gap:8px}
+.pencere .satir button{flex:1}
+ul.liste{list-style:none;margin:0;padding:0}
+ul.liste li{padding:12px 0;border-top:1px solid var(--cizgi);display:grid;gap:4px}
+ul.liste li:first-child{border-top:0}
+ul.liste time{color:var(--soluk);font-size:13px}
+.uyari .ornek{align-self:flex-start;flex:none}
+.uyari{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:14px;background:var(--cip2);font-size:14px;color:var(--soluk);margin:10px 0}
+.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+a.yan-logo{text-decoration:none;color:var(--murekkep)}
+.yan .grup{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin:14px 12px 0}
+@media (min-width:1000px){.yan{overflow-y:auto}}
+.is-secici svg,.sistem-sec svg{flex:none}
+.proto-bant{font-size:12.5px;line-height:1.4;padding:6px 16px;text-align:center;background:var(--cip);color:var(--soluk);border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="proto-bant" role="note">Prototip · örnek kayıtlar. Canlıda bu adreste açılacak; burada hiçbir şey kaydedilmez, hiçbir yere gönderilmez.</div>
+<div class="kabuk">
+  <aside class="yan" id="yan" aria-label="Uygulama menüsü">
+    <a class="yan-logo" href="/"><span id="robotLogo"></span>Recla</a>
+    <button class="is-secici" type="button" aria-haspopup="listbox" title="İş seçici">CryptoHighway <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+    <nav>
+      <a href="#/sistemler" data-yol="sistemler">Sistemler</a>
+      <a href="#/robot" data-yol="robot">Robot</a>
+      <a href="#/isler" data-yol="isler">İşler <span class="sayac" id="sIsler">0</span></a>
+      <a href="#/onay" data-yol="onay">Onay <span class="sayac" id="sOnay">0</span></a>
+      <a href="#/aktif" data-yol="aktif">Aktif İşler</a>
+      <a href="#/" data-yol="">Yeni iş</a>
+    </nav>
+    <p class="grup">Recla /app</p>
+    <nav aria-label="Recla /app sayfaları">
+      <a href="/app">Recla /app</a>
+      <a href="/app/moduller">Sistemler</a>
+      <a href="/app/hesaplar">Hesaplar ve roller</a>
+      <a href="/app/runkeyboard">The Run Keyboard</a>
+      <a href="/mentor">Mentor haritası</a>
+    </nav>
+    <p class="not">Prototip · robota giden istek 0</p>
+  </aside>
+  <div class="govde">
+    <header class="ust"><div class="ust-ic">
+      <button class="menu-dugme" id="menuDugme" type="button" aria-label="Menüyü aç" aria-controls="yan" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+      <button class="sistem-sec" type="button" title="select system"><small>select system</small><span>Strategic Marketing</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+      <div class="bosluk"></div>
+    </div></header>
+    <div class="prototip-serit" id="prototipSerit" role="note"><span class="ornek">prototip</span><span>Deneme ekranı: «Çalıştır» robota bir şey göndermez; İşler ve Onay'a düşen kayıtlar örnektir.</span></div>
+    <main id="ekran"></main>
+  </div>
+</div>
+
+<dialog id="pencere" aria-labelledby="pBaslik">
+  <form method="dialog" class="pencere">
+    <h3 id="pBaslik">Bu adımı çalıştır</h3>
+    <p class="ac" id="pAc" style="margin:0;color:var(--soluk);font-size:15px"></p>
+    <div class="komut" id="pKomut"></div>
+    <div class="uyari"><span class="ornek">örnek</span><span>Prototipte komut robota gitmez. Sonuç listeye örnek kayıt olarak düşer.</span></div>
+    <div class="satir"><button class="dugme2" value="vazgec" type="submit">Vazgeç</button><button class="dugme" value="gonder" type="submit" id="pGonder">Gönder</button></div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const VERI = {"mentor.json":{"adimlar":[{"no":1,"bolum":1,"ad":"Pazarlamanın temeli","motor":"§2","sistem":["Pazar yürüyüşü"],"arac":[],"cikti":"Hedef pazar cümlesi","onay":false,"ne":"İşletme, bir şey isteyen insanlarla konuşur; pazarlama bu konuşmanın kendisidir. Hedef pazar, kabaca aynı şeyi isteyen insanların oluşturduğu gruptur.","neden":"Kime yazdığını bilmeyen işletme komşusunu taklit eder ve sesi kaybolur. Kişiyi ne kadar iyi tanırsan pazardan o kadar büyük pay alırsın.","nasil":"Belirli bir şey isteyen grubu bul. Neyi değerli saydıklarını çıkar. Teklifini o isteğe göre kur. Onların kafasında zaten dönen dille anlat.","hata":"Reklama ve gönderiye kim sorusunu cevaplamadan başlamak. Rakip ne yapıyorsa aynısını yapmak.","iz":{"cs":"CS B1","satir":[55,101],"kimlik":["HmSdY9kP"]}},{"no":2,"bolum":1,"ad":"Alıcı derdini nasıl düşünür","motor":"§2","sistem":["Pazar yürüyüşü"],"arac":[],"cikti":"Beş kutu","onay":false,"ne":"Yaş ve cinsiyet yüzeydir. Kararı belirleyen, kişinin derdini ve isteğini nasıl düşündüğüdür. Beş kutu: şu anki hâl, istenen hâl, engeller, çözüm yolları, ürünler.","neden":"Kafasındaki konuşmaya denk gelen metin kişiye kendini anlaşılmış hissettirir. Rakiplerin çoğu yaş ve semtte durduğu için bu açık bir üstünlüktür.","nasil":"Şu anki hâlde neyden yorulduğunu ve neden korktuğunu yaz. İstenen hâlde ne olmak, neye sahip olmak istediğini yaz. Aradaki engelleri, bu engelleri aşan yolları ve her yolun içindeki somut teklifleri sırala.","hata":"Hedefi bir yaş aralığı ve semt diye bırakmak. İstenen hâli kendi kelimelerinle yazmak; aranan, alıcının kendi sözüdür.","iz":{"cs":"CS B2","satir":[103,153],"kimlik":["xRT3dMnj"]}},{"no":3,"bolum":1,"ad":"Pazar araştırması","motor":"§3","sistem":["Araştırma turu","Önde giden rakip analizi"],"arac":["web araması","site denetimi","haritada işletme arama"],"cikti":"Araştırma dosyası","onay":false,"ne":"İki hat: çevrim içi araştırma (yorumlar, önce ve sonra hikâyeleri, pazarın kendi dili) ve rakip haritası (yakındaki rakipler ile en rekabetçi şehirlerde önde gidenler).","neden":"Önde gidenler neyin işe yaradığını parasıyla denemiş. İki hat birlikte, bölgede kimsenin kullanmadığı açığı gösterir.","nasil":"Bütün yorumları oku, tekrar eden kelimeleri ve duyguları topla. Olumsuz yorumlarda eksik kalanı ara. Yakın rakiplerin ne söylediğini listele. Büyük şehirde önde gideni parça parça çöz ve yerele uyarla.","hata":"Yerel rakibi kopyalamak; o da büyük ihtimalle zayıf. Olumsuz yorumu şikâyet sayıp atlamak; açık tam orada durur.","iz":{"cs":"CS B3","satir":[157,209],"kimlik":["I8Lbr9v6"]}},{"no":4,"bolum":1,"ad":"İçeriden görüşme","motor":"§4","sistem":["İçeriden görüşme formu"],"arac":["taslak ve toplu gönderim"],"cikti":"Görüşme notu","onay":true,"ne":"İnternetteki araştırma resmin yalnız bir parçası. Hedef pazardan gerçek bir kişiyle konuşmak, çevrim içinde bulunmayan dili ve kaygıları verir.","neden":"Kişiyi doğru anda doğru kelimeyle yakalamak bu bilgiyle olur. Bu konuşma yoksa yazılan her şey tahmindir.","nasil":"İşletmeden, ondan almış biriyle tanıştırmasını iste; olmazsa çevrende hedefe uyan birini bul. Hazırlıklı gel. Görüşmeyi işletmeye yardım için fikir almak diye aç. Nasıl bulduğunu, neden aldığını ve öncesinde nasıl yaşadığını anlattır. Eleştiriye teşekkür et. Sonunda iki fikri gösterip hangisini neden seçtiğini sor.","hata":"Hazırlıksız gitmek. Eleştiri gelince yüz ifadeni bozmak; ondan sonra dürüst cevap gelmez.","iz":{"cs":"CS B4","satir":[213,267],"kimlik":["XRBKfcUR"]}},{"no":5,"bolum":2,"ad":"Yazma süreci: beş soru","motor":"§5","sistem":["Yazma süreci"],"arac":[],"cikti":"Beş sorunun cevabı","onay":false,"ne":"Sırayla sorulan beş soru: Kimi hedefliyorum? Şu an neredeler? Hangi tek eylemi istiyorum? O eylemden önce akıllarından adım adım ne geçmeli? Her adımı ne tetikler?","neden":"Toplanan bilgiyi gerçek pazarlamaya çeviren yer burası. Aynı beş soru hem bütün yol için hem tek bir reklam, sayfa bölümü ya da e-posta için sorulur.","nasil":"Birinci soruyu önceki adımların çıktısıyla cevapla. İkinciyi altıncı adımla, beşinciyi sekizinci adımla doldur. Üçüncüde tek ve belirli bir eylem seç.","hata":"Soruları sırasız cevaplamak; her cevap bir sonrakini daraltır. Zaten biliyorum deyip ikinci soruyu atlamak.","iz":{"cs":"CS B5","satir":[279,337],"kimlik":["Fmh06z0L","iCZ8pxly"]}},{"no":6,"bolum":2,"ad":"Alıcı şu an nerede","motor":"§5","sistem":["Huni seçimi"],"arac":[],"cikti":"Huni seçimi","onay":false,"ne":"İki boyut: farkındalık (sorundan habersiz, sorundan haberli, çözümden haberli, üründen haberli) ve dikkat türü (pasif: akışta geziniyor; aktif: arıyor).","neden":"Kişiyi doğru anda yakalayamayan en iyi teklif bile boşa gider. İki boyut belli olunca kanal ve sıra kendiliğinden çıkar.","nasil":"Farkındalığı belirle ve kişinin bildiği yerden başla. Sorundan haberliyse önce çözümü, sonra ürünü göster; habersizse önce istenen hâli. Pasif ve sorundan haberli kişiye akışta araya giren içerik; aktif ve çözümden haberli kişiye arama; habersiz ve pasif kişiye yeni ya da şaşırtıcı bir şey.","hata":"Kitleyi olduğundan bilinçli sanmak; çoğu daha aşağıdadır. Boyutların gösterdiği kanal yerine alıştığın kanalı seçmek.","iz":{"cs":"CS B6","satir":[341,403],"kimlik":["RKa68Y2a","c222SgTu","zwJyUuIr"]}},{"no":7,"bolum":2,"ad":"Üç eşik","motor":"§5","sistem":["Pazar yürüyüşü"],"arac":[],"cikti":"Her eşik için mevcut ve gereken iki sayı","onay":false,"ne":"Almadan önce üç eşik geçilir: değer (bedeline değer mi), kesinlik (işe yarar mı), güven (bu işletmeye güvenir miyim). Birinde hayır çıkarsa satış olmaz.","neden":"İstenen eylem büyüdükçe üç eşik de yükselir. İndirim çoğu zaman yanlış çaredir; engel nadiren fiyattır.","nasil":"Değer için derdi ve isteği somut sahnelerle büyüt, sonuçların zincirini göster, eylemi kişinin olmak istediği kimliğe bağla. Kesinlik için mantık, sosyal kanıt ve benzer kişilerin sonucu. Güven için tanıdıklık, yorumlar, belgeler. Eşiğin yüksekliğini istediğin eylemin boyuna göre ayarla.","hata":"İlk iş indirime koşmak. Metni üç eşiğe eşit bölmek; en büyük açık en çok yeri alır.","iz":{"cs":"CS B7","satir":[405,465],"kimlik":["RKa68Y2a","O77lZXzD"]}},{"no":8,"bolum":2,"ad":"Tetikleyici ve bayrak devri","motor":"§6","sistem":["Yazma süreci"],"arac":[],"cikti":"Adım ve tetikleyici zinciri","onay":false,"ne":"Her parça (başlık, görsel, video, yorum, düğme) tek bir zihin adımını tetiklemek için vardır. Her parça bayrağı bir sonrakine verir: reklam, sayfa, teklif.","neden":"Kişinin aklını yönetemezsin ama doğru parçayla doğru düşünceyi uyandırabilirsin. Parçalar arasında kopukluk olursa kişi çıkar gider.","nasil":"Beş sorunun dördüncüsündeki adımları al. Her adıma bir tetikleyici tasarla: akışı durduran görsel, derdini adıyla söyleyen başlık, kendi dilinde bir yorum, kendine benzeyen bir önce ve sonra, risksiz deneme. Reklamın son vuruşunu sayfanın ilk vuruşuna bağla. Yolu baştan sona sesli oku.","hata":"Özellik saymak. Duyguyla açılan reklamdan sonra sayfayı fiyat ve saatle açmak. Parçaları tek tek incelemek; kopukluk ancak baştan sona okununca görünür.","iz":{"cs":"CS B8","satir":[467,535],"kimlik":["XVPYRwHE"]}},{"no":9,"bolum":3,"ad":"Taslak","motor":"§6","sistem":["Yazma süreci"],"arac":["taslak ve toplu gönderim"],"cikti":"İki üç taslak","onay":true,"ne":"Taslak hacim işidir, hız esastır. Hedef kişi karşında oturuyormuş gibi konuşarak yazılır. Her parça için en az iki üç ayrı açı.","neden":"Akış başlayınca iyi fikirler gelir. İlk seferde kusursuz olmaya çalışınca hiçbir şey çıkmaz; eleştiri bir sonraki adıma kalır.","nasil":"Zihin adımlarını ve tetikleyicileri önüne koy. Hedef kişiyi gözünün önüne getir. Yaz ya da sesle anlat. Bu sırada düzeltme yapma. Dikkat dağıtan her şeyi kapat.","hata":"Yazarken düzeltmek. Bütün yolu tek oturuşta yazmaya çalışmak; her seferinde tek parça.","iz":{"cs":"CS B9","satir":[545,595],"kimlik":["fKqscbp8"]}},{"no":10,"bolum":3,"ad":"Üç tarama","motor":"§7","sistem":["Denetçi"],"arac":[],"cikti":"Tarama karnesi","onay":false,"ne":"Her taslak sırayla üç taramadan geçer: sıkılmış ve dikkati dağınık bir yabancı gibi okuma, satırdan satıra kopukluk taraması, üç eşik taraması. Ardından kelime kesinliği ve yazım, bağlantı, görsel kontrolü.","neden":"Metni heyecanla yazarsın; okur onu yorgun ve yargılayarak okur. Bu taramadan geçemeyen metin dışarıda da tutunamaz.","nasil":"İncelemeden önce ara ver. Sıkıcı ya da zor yeri sadeleştir. Her satırın bir sonrakine bağlandığına bak. Üç eşiğin istenen eylemin boyuna yettiğini sına. Görüşme notlarındaki kelimeleri kullan. Satışa itmeyen satırı sil.","hata":"Yazar yazmaz incelemek. Yapı sağlam olmadan üslupla uğraşmak.","iz":{"cs":"CS B10","satir":[597,655],"kimlik":["fKqscbp8"]}},{"no":11,"bolum":3,"ad":"İçeriden inceleme","motor":"§7","sistem":["İçeriden görüşme formu"],"arac":[],"cikti":"Seçim ve nedeni","onay":true,"ne":"İçerideki kişi yalnız araştırmada değil, yayından önceki son sınamada da işe yarar. İşini rakiplerle yan yana gösterir, seçimini izlersin.","neden":"Tek başına gösterilen işe nazik davranır; rakiplerin yanında gerçek tercihi ortaya çıkar. Başkaları parayı yayına harcayıp öğrenir, sen yayından önce öğrenirsin.","nasil":"Senin işini ve iki üç rakip sürümünü yan yana koy. Mümkünse yüz yüze ya da görüntülü yap, duraksadığı yeri not et. Tereddüt edince hangi eşiğin zayıf olduğunu sor: değer mi, kesinlik mi, güven mi. Eleştiriye teşekkür et, düzelt, yeniden göster; kişi seninkini seçene kadar.","hata":"Taslağı tek başına göstermek; o zaman yalnız görüş toplarsın. Eleştiri gelince işi savunmak.","iz":{"cs":"CS B11","satir":[659,709],"kimlik":["fKqscbp8"]}},{"no":12,"bolum":3,"ad":"Yineleme döngüsü","motor":"§8","sistem":["Haftalık yineleme"],"arac":["sayılar"],"cikti":"Sıradaki tek değişiklik","onay":false,"ne":"Döngü: taslak, inceleme, düzeltme, yeniden inceleme. Üç tarama temiz çıkana kadar sürer; sonra içeriden incelemeye, en son yayına gider.","neden":"İlk taslak bir varsayımdır; her tur işe yarayacak sürüme bir adım yaklaştırır. Amaç kendi zevkinle değil, pazarın kendisiyle sınanmış metinle yayına çıkmak.","nasil":"Üç taramayı koş, düzelt, yeniden tara. Temizse içerideki kişiye karşılaştırmalı göster, geri bildirime göre düzelt ve yeniden göster. Kişi seninkini seçince yayına al. Yayından sonra sayılara bakıp sıradaki tek değişikliği seç.","hata":"Döngüde sonsuza dek kalmak; turlar yaklaşmıyorsa sorun metinde değil plandadır. Kendi taraman temizlenmeden içerideki kişiyi yormak.","iz":{"cs":"CS B12","satir":[711,761],"kimlik":["fKqscbp8"]}}],"sistemler":{"Pazar yürüyüşü":"inşa ediliyor","Araştırma turu":"inşa ediliyor","Önde giden rakip analizi":"inşa ediliyor","İçeriden görüşme formu":"açık","Yazma süreci":"inşa ediliyor","Huni seçimi":"satırı yok","Denetçi":"satırı yok","Haftalık yineleme":"satırı yok"}}};
+const R = {
+  e(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
+  async veri(ad) {
+    if (!Object.prototype.hasOwnProperty.call(VERI, ad)) throw new Error(ad);
+    return JSON.parse(JSON.stringify(VERI[ad]));
+  },
+  hata(kap, ad) {
+    kap.innerHTML = '<p class="hata-kutu" role="alert">Veri dosyası okunamadı (' + R.e(ad) + '). Sayfa hiçbir sayıyı ya da durumu tahminle doldurmaz.</p>';
+  },
+  robot(boy, durdu, pil) {
+    const g = durdu ? ' class="robot-dur"' : "";
+    const p = pil ? '<rect x="7" y="21" width="10" height="3" rx="1.5" fill="var(--pil)"/>' : "";
+    return '<svg' + g + ' width="' + boy + '" height="' + boy + '" viewBox="0 0 24 26" aria-hidden="true"><rect class="robot-bas" x="2.5" y="3" width="19" height="16" rx="6"/>' +
+      '<circle class="robot-goz" cx="9" cy="11" r="2"/><circle class="robot-goz" cx="15" cy="11" r="2"/>' + p + "</svg>";
+  },
+  durumSinif(d) { return { "açık": "d-acik", "inşa ediliyor": "d-insa", "kapalı": "d-kotu" }[d] || "d-yok"; },
+  durumYazi(d) { return { "açık": "açık", "inşa ediliyor": "yapım aşamasında, henüz çalışmıyor", "kapalı": "kapalı" }[d] || "henüz tanımlanmadı"; },
+  bildir(metin) {
+    let b = document.getElementById("bildirim");
+    if (!b) { b = document.createElement("div"); b.id = "bildirim"; b.className = "bildirim"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+    b.textContent = metin; b.classList.add("acik");
+    clearTimeout(R._b); R._b = setTimeout(() => b.classList.remove("acik"), 4200);
+  },
+  cipBaslat() {
+    const kutu = document.createElement("div");
+    kutu.className = "cip-kutu"; kutu.hidden = true; kutu.setAttribute("role", "dialog"); kutu.id = "cipKutu";
+    document.body.appendChild(kutu);
+    document.addEventListener("click", ev => {
+      const c = ev.target.closest(".cip");
+      if (!c) { if (!ev.target.closest(".cip-kutu")) kutu.hidden = true; return; }
+      const r = c.getBoundingClientRect();
+      kutu.innerHTML = "<b>" + R.e(c.dataset.ad) + "</b>" + R.e(c.dataset.ac || "");
+      kutu.hidden = false;
+      const w = kutu.offsetWidth;
+      kutu.style.left = Math.max(16, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 16)) + "px";
+      kutu.style.top = (window.scrollY + r.bottom + 6) + "px";
+      c.setAttribute("aria-expanded", "true");
+    });
+    document.addEventListener("keydown", ev => { if (ev.key === "Escape") kutu.hidden = true; });
+  },
+  cipler(a) {
+    const cs = '<button type="button" class="cip" data-ad="' + R.e(a.iz.cs + " · " + a.ad) + '" data-ac="' +
+      R.e("Strategic Marketing başvuru modülü, " + a.no + ". adım. Kaynak metnin " + a.iz.satir[0] + "-" + a.iz.satir[1] + ". satırları. Sayfadaki dört kutu Recla'nın kendi cümleleridir.") +
+      '" aria-haspopup="dialog">' + R.e(a.iz.cs) + "</button>";
+    return cs + a.iz.kimlik.map(k => '<button type="button" class="cip" data-ad="' + R.e(k) + '" data-ac="' +
+      R.e("Strategic Marketing ham kaydı. Bu adımın kararına dayanak.") + '" aria-haspopup="dialog">' + R.e(k) + "</button>").join("");
+  },
+  KUTU: [["ne", "Ne"], ["neden", "Neden"], ["nasil", "Nasıl"], ["hata", "Kaçınılacak hata"]],
+};
+</script>
+<script>
+(async () => {
+  R.cipBaslat();
+  document.getElementById("robotLogo").innerHTML = R.robot(30, false, true);
+  const ekran = document.getElementById("ekran");
+  let v;
+  try { v = await R.veri("mentor.json"); } catch (e) { R.hata(ekran, "mentor.json"); return; }
+  const BOLUM = [["§0", "Taban sayılar"], ["§1", "Teşhis"], ["§2", "Kişi"], ["§3", "Araştırma"], ["§4", "Görüşme"],
+    ["§5", "Plan"], ["§6", "Metin yaz"], ["§7", "İncele"], ["§8", "Sonuçları oku"], ["§9", "Alıcı bul"]];
+  const kayit = { isler: [], onay: [] };
+  const yan = document.getElementById("yan"), md = document.getElementById("menuDugme");
+  md.addEventListener("click", () => { const a = !yan.classList.contains("acik"); yan.classList.toggle("acik", a); md.setAttribute("aria-expanded", a); });
+  yan.addEventListener("click", ev => { if (ev.target.closest("a")) { yan.classList.remove("acik"); md.setAttribute("aria-expanded", "false"); } });
+  const komut = a => "strategic-marketing motorunu çalıştır, " + a.motor + " bölümünde Mentor " + a.no + ". adımını (" + a.iz.cs + " · " + a.ad +
+    ") uygula. Çıktı: " + a.cikti + "." + (a.onay ? " Dışarıya gidecek her şeyi önce onaya koy." : "");
+  const saat = () => new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  function ana() {
+    const sis = Object.entries(v.sistemler);
+    return "<h1>Strategic Marketing</h1><p class=\"alt\">Mentor adımları motorun bölümlerine yerleşik. Adıma dokun, dört kutuyu oku, çalıştır.</p>" +
+      '<dl class="sozluk" aria-label="Bu ekrandaki adlar"><div><dt>§0-§9</dt><dd>Strategic Marketing motorunun bölüm numarası.</dd></div>' +
+      "<div><dt>CS B1-B12</dt><dd>Kaynak izi kodu: adımın dayandığı başvuru metnindeki yer; çipe dokununca açılır.</dd></div>" +
+      "<div><dt>Recla Beyni</dt><dd>Robotların ve sistemlerin durumu; robotlar sayfasından okunur.</dd></div>" +
+      "<div><dt>Sekiz harfli kodlar</dt><dd>Adımın dayandığı kayıtlı kaynağın kimliği.</dd></div></dl>" +
+      '<section class="beyin" aria-label="Recla Beyni"><div class="beyin-ust"><b>Recla Beyni · bu motorun sistemleri ve durumları</b><span><span class="ornek">örnek</span> durumlar /robots ölçümünden, canlı değil</span>' + "</div>" +
+      '<div class="beyin-dugum">' + sis.map(([ad, d]) => '<div class="dugum">' + R.robot(26, d !== "açık", false) + "<div><b>" + R.e(ad) + '</b><span class="durum ' + R.durumSinif(d) + '"><i></i>' + R.e(R.durumYazi(d)) + "</span></div></div>").join("") + "</div></section>" +
+      BOLUM.map(([k, ad]) => {
+        const ad2 = v.adimlar.filter(a => a.motor === k);
+        return '<section class="bolum-kart"><div class="bolum-bas"><b>' + k + " " + R.e(ad) + "</b><span>" + (ad2.length ? ad2.length + " Mentor adımı" : "") + "</span></div>" +
+          (ad2.length ? ad2.map(a => '<a class="mkart" href="#/adim/' + a.no + '"><span class="mno">' + a.no + "</span><span>" + R.e(a.ad) +
+            (a.onay ? '<span class="etiket">onay ister</span>' : "") + "<small>" + R.e(a.iz.cs) + " · çıktı: " + R.e(a.cikti) + '</small></span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a>').join("")
+            : '<p class="bos">Bu bölümde Mentor adımı yok; komut yazma kutusunda kalır.</p>') + "</section>";
+      }).join("");
+  }
+  function adim(no) {
+    const a = v.adimlar.find(x => x.no === no);
+    if (!a) return '<p class="hata-kutu">Böyle bir adım yok.</p>';
+    return '<a class="geri" href="#/">‹ Strategic Marketing</a><h1>' + a.no + ". " + R.e(a.ad) + "</h1>" +
+      '<p class="alt">Strategic Marketing ' + R.e(a.motor) + " · sistem: " + R.e(a.sistem.join(", ")) + " · araç: " + R.e(a.arac.join(", ") || "yok") +
+      " · " + (a.onay ? "dışarıya gitmeden önce onay ister" : "onay gerekmez") + "</p>" +
+      '<div class="izler">' + R.cipler(a) + "</div>" +
+      '<div class="kutular">' + R.KUTU.map(([k, ad]) => '<div class="kutu ' + (k === "hata" ? "hata" : "") + '"><h4>' + ad + "</h4><p>" + R.e(a[k]) + "</p></div>").join("") + "</div>" +
+      "<h3>Robota gidecek komut</h3><div class=\"komut\">" + R.e(komut(a)) + "</div>" +
+      '<div class="calistir-alan"><button class="dugme" type="button" id="calistir" data-no="' + a.no + '">Çalıştır</button></div>';
+  }
+  function liste(tur) {
+    const l = kayit[tur], baslik = tur === "onay" ? "Onay" : "İşler";
+    return "<h1>" + baslik + "</h1>" +
+      (l.length ? '<ul class="liste">' + l.map(x => "<li><span><b>" + R.e(x.ad) + '</b> <span class="ornek">örnek</span></span><time>' + R.e(x.saat) + "</time><span>" +
+        R.e(tur === "onay" ? "Senin onayını bekliyor. Onaylanmadan dışarıya bir şey gitmez." : "Sırada. Robot işi bitirince sonuç burada görünür.") + "</span></li>").join("") + "</ul>"
+        : '<p class="bos">Henüz kayıt yok. Bir Mentor adımını çalıştırınca ' + (tur === "onay" ? "onay isteyen adımlar" : "onay istemeyen adımlar") + " buraya düşer.</p>");
+  }
+  function sayac() { document.getElementById("sIsler").textContent = kayit.isler.length; document.getElementById("sOnay").textContent = kayit.onay.length; }
+  function ciz() {
+    const h = location.hash.replace(/^#\/?/, "");
+    let yol = h.split("/")[0];
+    if (yol === "adim") ekran.innerHTML = adim(+h.split("/")[1]);
+    else if (yol === "isler" || yol === "onay") ekran.innerHTML = liste(yol);
+    else if (["sistemler", "robot", "aktif"].includes(yol)) ekran.innerHTML = '<h1>' + { sistemler: "Sistemler", robot: "Robot", aktif: "Aktif İşler" }[yol] + '</h1><p class="bos">Bu ekranın yeri Recla /app. Bu sayfa yalnız Strategic Marketing adımlarını, İşler ve Onay listesini gösterir.</p><a class="dugme2" href="' + { sistemler: "/app/moduller", robot: "/app#a-robotlar", aktif: "/app#a-aktifisler" }[yol] + '">' + { sistemler: "Sistemler", robot: "Robot", aktif: "Aktif İşler" }[yol] + ' ekranını aç</a>';
+    else { ekran.innerHTML = ana(); yol = ""; }
+    document.querySelectorAll(".yan nav a").forEach(x => { if (yol && x.dataset.yol === yol) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
+    window.scrollTo(0, 0);
+  }
+  const pen = document.getElementById("pencere");
+  let secili = null;
+  ekran.addEventListener("click", ev => {
+    const d = ev.target.closest("#calistir");
+    if (!d) return;
+    secili = v.adimlar.find(x => x.no === +d.dataset.no);
+    document.getElementById("pAc").textContent = secili.no + ". adım · " + secili.ad + " · sonuç " + (secili.onay ? "Onay" : "İşler") + " listesine düşer.";
+    document.getElementById("pKomut").textContent = komut(secili);
+    pen.showModal();
+  });
+  pen.addEventListener("close", () => {
+    if (pen.returnValue !== "gonder" || !secili) return;
+    const tur = secili.onay ? "onay" : "isler";
+    kayit[tur].unshift({ ad: secili.no + ". " + secili.ad, saat: saat() });
+    sayac();
+    R.bildir("Örnek: " + (tur === "onay" ? "Onay" : "İşler") + " listesine eklendi. Robota giden istek 0.");
+    location.hash = "#/" + tur;
+  });
+  window.addEventListener("hashchange", ciz);
+  ciz();
+})();
+</script>
+</body>
+</html>

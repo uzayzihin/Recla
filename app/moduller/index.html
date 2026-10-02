@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recla · Sistemler (prototip)</title>
+<script src="/prototip/serit.js" defer></script>
+<style>
+
+:root{
+  color-scheme:light dark;
+  --golge-rgb:18,17,16; 
+  --zemin:#F9F9F7; --kart:#FFFFFF; --cip:#EDEDEC; --cizgi:#E6E6E6; --murekkep:#0B0B0B;
+  --ik:#0B0B0B; --iky:#FFFFFF;
+  --soluk:#5B564F; --vurgu:#C85A3A; --vurgu-metin:#A03F24; --iyi:#1F7A3A; --kotu:#B3261E; --bekle:#8A5A00; --pil:#34C759;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --zemin:#151515; --kart:#20201F; --cip:#262626; --cizgi:#363635; --murekkep:#F0EFEC;
+    --ik:#F0EFEC; --iky:#111111;
+    --soluk:#A9A69C; --vurgu:#E07A57; --vurgu-metin:#F0A188; --iyi:#6FC48A; --kotu:#F28B82; --bekle:#E8B45A;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+
+
+.kabuk{display:grid;min-height:100vh}
+@media (min-width:960px){.kabuk{grid-template-columns:260px minmax(0,1fr)}}
+.yan{background:var(--kart);border-right:1px solid var(--cizgi);padding:16px 12px;display:none;flex-direction:column;gap:4px}
+@media (min-width:960px){.yan{display:flex;position:sticky;top:0;height:100vh;overflow:auto}}
+.yan.acik{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:30;overflow:auto;box-shadow:0 0 0 100vmax rgba(var(--golge-rgb),.32)}
+.marka{display:flex;align-items:center;gap:10px;padding:6px 8px 12px;font-weight:700;font-size:18px}
+.marka svg{width:28px;height:22px}
+a.marka{text-decoration:none;color:inherit}
+.proto-bant{font-size:12.5px;line-height:1.4;padding:6px 16px;text-align:center;background:var(--cip);color:var(--soluk);border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
+.secici{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--cip);border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px;font-weight:600;font-size:15px;margin-bottom:8px;cursor:default}
+.yan a{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:10px;text-decoration:none;font-size:15px}
+.yan a:hover{background:var(--cip)}
+.yan a[aria-current="page"]{background:var(--cip);font-weight:600}
+.yan .alt{padding-left:26px;font-size:14.5px}
+.yan .grup{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);padding:12px 10px 4px}
+.yan .pasif{color:var(--soluk)}
+.yan .dip{margin-top:auto;padding:12px 10px 4px;font-size:12.5px;color:var(--soluk)}
+
+.ust{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--cizgi);background:var(--zemin);position:sticky;top:0;z-index:10}
+@media (min-width:960px){.ust{padding:14px 32px}}
+.ust .sol{display:flex;align-items:center;gap:10px;min-width:0}
+.menu-dugme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer}
+@media (min-width:960px){.menu-dugme{display:none}}
+.ust h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zil{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer}
+.zil i{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--vurgu)}
+
+main{padding:20px 16px 64px;min-width:0}
+@media (min-width:960px){main{padding:28px 32px 80px}}
+.icerik{max-width:1040px;margin:0 auto}
+
+.serit{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+@media (min-width:960px){.serit{display:none}}
+.serit a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);text-decoration:none;font-size:14.5px}
+.serit a[aria-current="page"]{background:var(--ik);color:var(--iky);border-color:var(--ik)}
+
+h2{font-size:clamp(24px,5.4vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px;letter-spacing:-.01em}
+.alt-baslik{color:var(--soluk);margin:0 0 16px;max-width:62ch}
+.rozetler{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.rozet{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--cip);border:1px solid var(--cizgi)}
+.rozet.ornek{color:var(--bekle)}
+.rozet.kapali{color:var(--soluk)}
+code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(--cizgi);border-radius:7px;padding:1px 6px;white-space:nowrap;cursor:help}
+
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:18px}
+.izgara{display:grid;gap:12px}
+@media (min-width:720px){.izgara.iki{grid-template-columns:repeat(2,minmax(0,1fr))}.izgara.uc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sayi{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.etiket{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.not{font-size:14px;color:var(--soluk);margin:8px 0 0}
+
+.suzgec{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+.cip-d{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;font-size:14px}
+.cip-d[aria-pressed="true"]{background:var(--ik);color:var(--iky);border-color:var(--ik)}
+.ara{flex:1 1 180px;min-width:0;min-height:36px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);padding:0 12px;font:inherit;font-size:15px}
+
+.liste{display:grid;gap:8px}
+.satir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px;cursor:pointer;text-decoration:none}
+.satir:hover{border-color:var(--soluk)}
+.satir .ad{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.satir .ek{grid-column:1/-1;font-size:13.5px;color:var(--soluk);overflow-wrap:anywhere}
+.durum{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.d-bekliyor{color:var(--bekle)} .d-onaylandi{color:var(--iyi)} .d-iptal{color:var(--kotu)} .d-tamam{color:var(--soluk)}
+.d-odendi{color:var(--iyi)} .d-odenmedi{color:var(--bekle)}
+
+.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;font-weight:600;font-size:15px}
+.dugme.koyu{background:var(--ik);color:var(--iky);border-color:var(--ik)}
+.dugme[disabled]{cursor:not-allowed;color:var(--soluk)}
+.dugmeler{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+
+.hafta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.gun{display:grid;gap:6px;align-content:start}
+.gun-ad{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);text-align:center;padding:4px 0}
+.saat{min-height:44px;border-radius:10px;border:1px dashed var(--cizgi);background:transparent;font-size:12.5px;cursor:pointer;padding:4px 2px}
+.saat.dolu{border-style:solid;background:var(--cip);font-weight:600}
+.saat.cakisma{border-color:var(--kotu);color:var(--kotu)}
+
+
+.akis{display:grid;gap:8px;align-items:stretch}
+@media (min-width:720px){.akis{grid-template-columns:1fr auto 1fr auto 1fr}}
+.akis .ok{align-self:center;justify-self:center;color:var(--soluk);font-size:20px}
+@media (max-width:719px){.akis .ok{transform:rotate(90deg)}}
+.akis .kart{padding:14px}
+
+
+.yol{display:grid;gap:10px}
+@media (min-width:720px){.yol{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.yol .kart[aria-pressed="true"]{border-color:var(--vurgu)}
+.yer{font-family:var(--mono);letter-spacing:.04em}
+
+
+.perde{position:fixed;inset:0;background:rgba(var(--golge-rgb),.4);display:none;align-items:flex-end;justify-content:center;z-index:40;padding:0}
+@media (min-width:720px){.perde{align-items:center;padding:24px}}
+.perde.acik{display:flex}
+.pencere{background:var(--kart);border:1px solid var(--cizgi);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
+@media (min-width:720px){.pencere{border-radius:20px}}
+.pencere dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:10px 0 0;font-size:15px}
+.pencere dt{color:var(--soluk)} .pencere dd{margin:0;overflow-wrap:anywhere}
+.bildirim{position:fixed;top:12px;right:12px;left:auto;max-width:min(360px,calc(100vw - 24px));background:var(--ik);color:var(--iky);padding:12px 14px;border-radius:14px;font-size:14.5px;z-index:50;display:none}
+.bildirim.acik{display:block}
+.gizli{display:none !important}
+.geri{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;color:var(--vurgu-metin);font-weight:600;text-decoration:none;margin-bottom:12px}
+.dip-satir{margin-top:40px;font-size:13px;color:var(--soluk);border-top:1px solid var(--cizgi);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="proto-bant" role="note">Prototip · örnek kayıtlar. Canlıda bu adreste açılacak; burada hiçbir şey kaydedilmez, hiçbir yere gönderilmez.</div>
+<div class="kabuk">
+  <nav class="yan" id="yan" aria-label="Recla menüsü">
+    <a class="marka" href="/"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>Recla</a>
+    <div class="secici" title="İş seçici · prototipte tek iş">CryptoHighway <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></div>
+    <span class="grup">Sistemler</span>
+    <a href="#/" data-yol="genel">Genel bakış</a>
+    <a class="alt" href="#/crm" data-yol="crm">CRM</a>
+    <a class="alt" href="#/randevu" data-yol="randevu">Randevu</a>
+    <a class="alt" href="#/takvim" data-yol="takvim">Takvim</a>
+    <a class="alt" href="#/eposta" data-yol="eposta">E-posta</a>
+    <a class="alt" href="#/odeme" data-yol="odeme">Ödeme</a>
+    <span class="grup">Recla /app</span>
+    <a href="/app#a-robotlar">Robot</a>
+    <a href="/app#a-isler">İşler</a>
+    <a href="/app#a-onay">Onay</a>
+    <a href="/app#a-aktifisler">Aktif İşler</a>
+    <a href="/app#a-konusma">Yeni iş</a>
+    <a href="/app#a-sistemsec">select system</a>
+    <span class="grup">Sayfalar</span>
+    <a href="/app">Recla /app</a>
+    <a href="/app/moduller">Sistemler</a>
+    <a href="/app/hesaplar">Hesaplar ve roller</a>
+    <a href="/app/runkeyboard">The Run Keyboard</a>
+    <div class="dip">Prototip · veriler örnek · canlı bağlantı 0</div>
+  </nav>
+
+  <div>
+    <header class="ust">
+      <div class="sol">
+        <button class="menu-dugme" id="menuDugme" aria-label="Menüyü aç" aria-controls="yan" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <h1 id="ustBaslik">Sistemler</h1>
+      </div>
+      <button class="zil" id="zil" aria-label="Bildirimler"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></button>
+    </header>
+
+    <main>
+      <div class="icerik">
+        <nav class="serit" aria-label="Modüller">
+          <a href="#/" data-yol="genel">Genel</a>
+          <a href="#/crm" data-yol="crm">CRM</a>
+          <a href="#/randevu" data-yol="randevu">Randevu</a>
+          <a href="#/takvim" data-yol="takvim">Takvim</a>
+          <a href="#/eposta" data-yol="eposta">E-posta</a>
+          <a href="#/odeme" data-yol="odeme">Ödeme</a>
+        </nav>
+
+        
+        <section data-modul="genel">
+          <h2>İşletmenin beş sistemi tek yerde</h2>
+          <p class="alt-baslik">Kişiler, randevular, takvim, e-postalar ve ödemeler. Bu sayfa bir deneme sürümüdür: tıklayabilirsin ama hiçbir şey kaydedilmez, hiçbir yere gönderilmez.</p>
+          <div class="rozetler"><span class="rozet ornek">Veriler örnek</span><span class="rozet kapali">Canlı bağlantı 0</span><code class="k" title="Wxi5vXCh · Buqhb2Ij">K1</code></div>
+          <div class="izgara uc">
+            <a class="kart satir" href="#/crm"><span class="ad">CRM</span><span class="durum d-tamam">5 kişi</span><span class="ek">Adaylar ve iş ortakları, rolleriyle tek listede.</span></a>
+            <a class="kart satir" href="#/randevu"><span class="ad">Randevu</span><span class="durum d-bekliyor" id="genelBekleyen">2 bekliyor</span><span class="ek">Gelen randevular: onayla, beklet ya da iptal et.</span></a>
+            <a class="kart satir" href="#/takvim"><span class="ad">Takvim</span><span class="durum d-tamam" id="genelHafta">bu hafta</span><span class="ek">Boş ve dolu saatler; çakışma uyarısı.</span></a>
+            <a class="kart satir" href="#/eposta"><span class="ad">E-posta</span><span class="durum d-tamam">3 şablon</span><span class="ek">Form gelince giden e-postalar. Gönderim kapalı.</span></a>
+            <a class="kart satir" href="#/odeme"><span class="ad">Ödeme</span><span class="durum d-tamam">şu an havale</span><span class="ek">Kim ödedi, kim ödemedi. Çevrim içi ödeme sonra.</span></a>
+          </div>
+          <p class="not">Sıralama Kaynak İzi’ndeki gibi: önce kişiler ve randevular, ödeme sonra. Kod yazılmadan önce bu prototip senin onayını bekler.</p>
+        </section>
+
+        
+        <section data-modul="crm" class="gizli">
+          <div data-gorunum="liste">
+            <h2>CRM · kişiler</h2>
+            <p class="alt-baslik">Bu işletmeyle ilişkisi olan herkes: adaylar ve iş ortakları. Satıra dokununca kişinin kendi sayfası açılır.</p>
+            <div class="rozetler"><span class="rozet ornek">Örnek kişiler</span><code class="k" title="N2A9nwor">K2</code><code class="k" title="Buqhb2Ij">K3</code></div>
+            <div class="suzgec">
+              <input class="ara" id="crmAra" type="search" placeholder="Ad ara" aria-label="Ad ara">
+              <button class="cip-d" data-rol="hepsi" aria-pressed="true">Hepsi</button>
+              <button class="cip-d" data-rol="Aday" aria-pressed="false">Aday</button>
+              <button class="cip-d" data-rol="İş ortağı" aria-pressed="false">İş ortağı</button>
+            </div>
+            <div class="liste" id="crmListe"></div>
+          </div>
+          <div data-gorunum="ayrinti" class="gizli">
+            <a class="geri" href="#/crm">‹ Kişiler</a>
+            <h2 id="kisiAd">Kişi</h2>
+            <div class="rozetler"><span class="rozet ornek">Örnek kişi</span><code class="k" title="N2A9nwor · Buqhb2Ij">K4</code></div>
+            <div class="izgara iki">
+              <div class="kart"><span class="etiket">Bilgiler</span><dl class="pencere" style="padding:0;border:0;max-height:none" id="kisiBilgi"></dl></div>
+              <div class="kart"><span class="etiket">Randevuları</span><div class="liste" id="kisiRandevu" style="margin-top:10px"></div></div>
+            </div>
+            <div class="dugmeler">
+              <button class="dugme" data-pencere="duzenle">Düzenle</button>
+              <button class="dugme" data-pencere="sil">Sil</button>
+            </div>
+          </div>
+        </section>
+
+        
+        <section data-modul="randevu" class="gizli">
+          <h2>Randevu</h2>
+          <p class="alt-baslik">Gelen randevular. Birine dokun: onayla, beklet ya da iptal et. Değişiklik bu sayfada görünür, hiçbir yere kaydedilmez.</p>
+          <div class="rozetler"><span class="rozet ornek">Örnek randevular</span><code class="k" title="tvJ6e4rc">K5</code><code class="k" title="Buqhb2Ij">K6</code></div>
+          <div class="suzgec" id="randevuDurum">
+            <button class="cip-d" data-durum="hepsi" aria-pressed="true">Hepsi</button>
+            <button class="cip-d" data-durum="Bekliyor" aria-pressed="false">Bekliyor</button>
+            <button class="cip-d" data-durum="Onaylandı" aria-pressed="false">Onaylandı</button>
+            <button class="cip-d" data-durum="İptal" aria-pressed="false">İptal</button>
+            <button class="cip-d" data-durum="Tamamlandı" aria-pressed="false">Tamamlandı</button>
+          </div>
+          <div class="suzgec" id="randevuTarih">
+            <button class="cip-d" data-tarih="hepsi" aria-pressed="true">Tüm günler</button>
+            <button class="cip-d" data-tarih="bugun" aria-pressed="false">Bugün</button>
+            <button class="cip-d" data-tarih="hafta" aria-pressed="false">Bu hafta</button>
+          </div>
+          <div class="liste" id="randevuListe"></div>
+          <p class="not">Ödeme yerinde ya da havaleyle alınır; randevu ekranında kartla ödeme yok.</p>
+        </section>
+
+        
+        <section data-modul="takvim" class="gizli">
+          <h2>Takvim</h2>
+          <p class="alt-baslik">Örnek bir haftanın boş ve dolu saatleri. Boş saate dokununca ayırma penceresi açılır; aynı saatte iki randevu varsa uyarı çıkar.</p>
+          <div class="rozetler"><span class="rozet ornek">Örnek hafta</span><span class="rozet kapali">Takvim bağlantısı 0</span><code class="k" title="lME5lBE2 · OA3FLuSc">K7</code><code class="k" title="A7xKdtVS · thsqO2n9">K8</code></div>
+          <div class="suzgec">
+            <button class="cip-d" data-takvim="izgara" aria-pressed="true">Takvim</button>
+            <button class="cip-d" data-takvim="liste" aria-pressed="false">Liste</button>
+          </div>
+          <div class="hafta" id="takvimIzgara"></div>
+          <div class="liste gizli" id="takvimListe"></div>
+          <p class="not">Sonra bir takvim uygulamasına bağlanabilir (ör. Cal.com); hangisinin uygun olduğu işletmeye göre seçilir.</p>
+        </section>
+
+        
+        <section data-modul="eposta" class="gizli">
+          <h2>E-posta</h2>
+          <p class="alt-baslik">Sitedeki form doldurulunca bilgi önce Recla'ya gelir, sonra hazır şablonla e-posta gider. Bu prototipte gönderim kapalı.</p>
+          <div class="rozetler"><span class="rozet ornek">Örnek şablonlar</span><span class="rozet kapali">Gönderim 0</span><code class="k" title="Moik1rgW">K9</code><code class="k" title="zjS7ZUmA · GTlPX3W1">K10</code></div>
+          <div class="akis">
+            <div class="kart"><span class="etiket">1 · Form</span><p class="not" style="margin-top:6px">Aday sitede formu doldurur.</p></div>
+            <span class="ok" aria-hidden="true">→</span>
+            <div class="kart"><span class="etiket">2 · Kayıt</span><p class="not" style="margin-top:6px">Bilgi tabloya yazılır, CRM'de görünür.</p></div>
+            <span class="ok" aria-hidden="true">→</span>
+            <div class="kart"><span class="etiket">3 · E-posta</span><p class="not" style="margin-top:6px">Şablon e-postası işletmenin kendi alan adından gider.</p></div>
+          </div>
+          <h3 style="margin-top:22px">Şablonlar</h3>
+          <div class="liste" id="epostaListe"></div>
+          <p class="not">Gönderen adres işletmenin alan adında olmalı; Gmail adresiyle bu iş yapılmaz. Haftalık e-postalar ayrı bir akışta durur.</p>
+        </section>
+
+        
+        <section data-modul="odeme" class="gizli">
+          <h2>Ödeme</h2>
+          <p class="alt-baslik">Şu an ödeme banka havalesiyle alınır. Bu ekran kimin ödediğini gösterir; durumu yalnız yönetici değiştirir.</p>
+          <div class="rozetler"><span class="rozet ornek">Örnek kayıtlar</span><span class="rozet kapali">Ödeme sağlayıcı bağlantısı 0</span><code class="k" title="Buqhb2Ij">K11</code><code class="k" title="jUr8cr0P · OA3FLuSc">K12</code></div>
+          <div class="suzgec">
+            <button class="cip-d" data-odeme-gorunum="yonetici" aria-pressed="true">Yönetici görünümü</button>
+            <button class="cip-d" data-odeme-gorunum="sahip" aria-pressed="false">İş sahibi görünümü</button>
+          </div>
+          <div id="odemeYonetici">
+            <div class="liste" id="odemeListe"></div>
+          </div>
+          <div id="odemeSahip" class="gizli">
+            <div class="kart">
+              <span class="etiket">Sonraki aşama</span>
+              <p style="margin:6px 0 0">Çevrim içi ödeme açıldığında iş sahibi buraya girip kendi ödemelerini görür. Şu an bu görünüm kapalı.</p>
+              <div class="liste" id="odemeSahipListe" style="margin-top:12px"></div>
+            </div>
+          </div>
+          <h3 style="margin-top:24px">Ödeme yolu</h3>
+          <p class="alt-baslik" style="margin-bottom:12px">Hangi sağlayıcı kullanılacağı senin kararın. İkisi de şimdilik boş yer tutucu.</p>
+          <div class="yol">
+            <div class="kart" aria-pressed="true"><span class="etiket">Şu an</span><h3 style="margin-top:6px">Banka havalesi</h3><p class="not">IBAN <span class="yer">████</span> · teklifle birlikte gelir, bu sayfaya yazılmaz.</p></div>
+            <button class="kart" style="text-align:left;cursor:pointer" data-saglayici="iyzico" aria-pressed="false"><span class="etiket">Seçenek</span><h3 style="margin-top:6px">iyzico</h3><p class="not">Bağlantı <span class="yer">████</span> · Kaynak İzi’nde iyzico yok.</p></button>
+            <button class="kart" style="text-align:left;cursor:pointer" data-saglayici="Stripe" aria-pressed="false"><span class="etiket">Seçenek</span><h3 style="margin-top:6px">Stripe</h3><p class="not">Bağlantı <span class="yer">████</span> · Türkiye'deki şirkete uygun olup olmadığı yeniden ölçülmedi.</p></button>
+          </div>
+          <p class="not">Çevrim içi ödeme açılınca: sağlayıcı ülkeye göre seçilir, ödeme sağlayıcının kendi sayfasında alınır, gizli anahtar tarayıcıya gitmez.</p>
+        </section>
+
+        
+        <section data-modul="kapali" class="gizli">
+          <h2>Bu ekran bu prototipte yok</h2>
+          <p class="alt-baslik">Menü adları /app'teki gibi duruyor; bu deneme yalnız beş modülü gösteriyor.</p>
+          <a class="dugme koyu" href="#/">Genel bakışa dön</a>
+        </section>
+
+        <p class="dip-satir">Recla · PCS Yazılım ürünü · deneme sürümü, veriler örnek. Küçük kodlar (K1, K2 …) bu ekranın Kaynak İzi’ni gösterir; kodun üstüne gelince kimliği görünür.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="perde" id="perde" role="dialog" aria-modal="true" aria-labelledby="pBaslik">
+  <div class="pencere">
+    <h3 id="pBaslik">Pencere</h3>
+    <div id="pGovde"></div>
+    <div class="dugmeler" id="pDugmeler"></div>
+  </div>
+</div>
+<div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
+
+<script>
+const kisiler = [
+  {id:'ornek-aday-1', ad:'Örnek Aday 1', rol:'Aday', kaynak:'Site formu', not:'Teşhis görüşmesi istedi'},
+  {id:'ornek-aday-2', ad:'Örnek Aday 2', rol:'Aday', kaynak:'Telefon', not:'Fiyat sordu'},
+  {id:'ornek-aday-3', ad:'Örnek Aday 3', rol:'Aday', kaynak:'Site formu', not:'Henüz dönülmedi'},
+  {id:'ornek-ortak-a', ad:'Örnek İş Ortağı A', rol:'İş ortağı', kaynak:'Tavsiye', not:'Aylık abonelikte'},
+  {id:'ornek-ortak-b', ad:'Örnek İş Ortağı B', rol:'İş ortağı', kaynak:'Site formu', not:'Aylık abonelikte'}
+];
+const randevular = [
+  {id:1, kisi:'ornek-aday-1', tur:'Teşhis görüşmesi', gun:'Pzt', saat:'10:00', durum:'Bekliyor', bugun:true},
+  {id:2, kisi:'ornek-aday-2', tur:'Teşhis görüşmesi', gun:'Sal', saat:'14:00', durum:'Onaylandı', bugun:false},
+  {id:3, kisi:'ornek-ortak-a', tur:'Aylık değerlendirme', gun:'Çar', saat:'11:00', durum:'Onaylandı', bugun:false},
+  {id:4, kisi:'ornek-aday-3', tur:'Teşhis görüşmesi', gun:'Per', saat:'16:00', durum:'Bekliyor', bugun:false},
+  {id:5, kisi:'ornek-ortak-b', tur:'Aylık değerlendirme', gun:'Cum', saat:'10:00', durum:'İptal', bugun:false, iptalNedeni:'Saat uymadı'},
+  {id:6, kisi:'ornek-ortak-a', tur:'Teklif görüşmesi', gun:'Önceki hafta', saat:'15:00', durum:'Tamamlandı', bugun:false, gecmis:true}
+];
+const sablonlar = [
+  {ad:'Form alındı', ne:'Form gelince adaya hemen gider', govde:'Merhaba, formunu aldık. Teşhis görüşmesi için sana uygun saati soracağız.'},
+  {ad:'Randevu onayı', ne:'Randevu onaylanınca gider', govde:'Randevun onaylandı. Gün ve saat aşağıda yazıyor.'},
+  {ad:'Haftalık özet', ne:'Ayrı akış, haftada bir', govde:'Bu hafta yapılanlar ve gelecek hafta planlananlar.'}
+];
+const odemeler = [
+  {kisi:'ornek-ortak-a', ay:'Örnek ay 1', durum:'Ödendi'},
+  {kisi:'ornek-ortak-b', ay:'Örnek ay 1', durum:'Ödenmedi'}
+];
+const durumSinif = {'Bekliyor':'d-bekliyor','Onaylandı':'d-onaylandi','İptal':'d-iptal','Tamamlandı':'d-tamam','Ödendi':'d-odendi','Ödenmedi':'d-odenmedi'};
+const kisiAdi = id => (kisiler.find(k => k.id === id) || {}).ad || '';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const el = (etiket, ozellik, ...cocuk) => { const e = document.createElement(etiket); Object.assign(e, ozellik || {}); cocuk.forEach(c => e.append(c)); return e; };
+const durumRozet = d => el('span', {className: 'durum ' + (durumSinif[d] || ''), textContent: d});
+function bildir(metin) {
+  const b = $('#bildirim'); b.textContent = metin; b.classList.add('acik');
+  clearTimeout(bildir.z); bildir.z = setTimeout(() => b.classList.remove('acik'), 2600);
+}
+function pencere(baslik, govde, dugmeler) {
+  $('#pBaslik').textContent = baslik;
+  const g = $('#pGovde'); g.replaceChildren(...[].concat(govde));
+  const d = $('#pDugmeler'); d.replaceChildren();
+  (dugmeler || []).concat([{ad:'Kapat', is:kapat}]).forEach(x => d.append(el('button', {className: 'dugme' + (x.koyu ? ' koyu' : ''), textContent: x.ad, onclick: x.is, disabled: !!x.kapali})));
+  $('#perde').classList.add('acik'); d.lastChild.focus();
+}
+function kapat() { $('#perde').classList.remove('acik'); }
+$('#perde').addEventListener('click', e => { if (e.target.id === 'perde') kapat(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { kapat(); menu(false); } });
+function dl(ciftler) { const d = el('dl'); ciftler.forEach(([a, b]) => d.append(el('dt', {textContent: a}), el('dd', {textContent: b}))); return d; }
+let crmRol = 'hepsi';
+function crmCiz() {
+  const q = $('#crmAra').value.trim().toLocaleLowerCase('tr');
+  $('#crmListe').replaceChildren(...kisiler.filter(k => (crmRol === 'hepsi' || k.rol === crmRol) && k.ad.toLocaleLowerCase('tr').includes(q)).map(k =>
+    el('a', {className: 'satir', href: '#/crm/' + k.id}, el('span', {className: 'ad', textContent: k.ad}), el('span', {className: 'durum d-tamam', textContent: k.rol}), el('span', {className: 'ek', textContent: k.kaynak + ' · ' + k.not}))));
+}
+$('#crmAra').addEventListener('input', crmCiz);
+$$('[data-rol]').forEach(b => b.onclick = () => { crmRol = b.dataset.rol; $$('[data-rol]').forEach(x => x.setAttribute('aria-pressed', x === b)); crmCiz(); });
+function kisiCiz(id) {
+  const k = kisiler.find(x => x.id === id); if (!k) return false;
+  $('#kisiAd').textContent = k.ad;
+  $('#kisiBilgi').replaceChildren(...dl([['Rol', k.rol], ['Nereden geldi', k.kaynak], ['Not', k.not], ['E-posta', '████ örnek']]).childNodes);
+  const r = randevular.filter(x => x.kisi === id);
+  $('#kisiRandevu').replaceChildren(...(r.length ? r.map(x => el('div', {className: 'satir', style: 'cursor:default'}, el('span', {className: 'ad', textContent: x.tur}), durumRozet(x.durum), el('span', {className: 'ek', textContent: x.gun + ' ' + x.saat})) ) : [el('p', {className: 'not', textContent: 'Randevu yok.'})]));
+  return true;
+}
+$$('[data-pencere]').forEach(b => b.onclick = () => b.dataset.pencere === 'sil'
+  ? pencere('Kişiyi sil', el('p', {textContent: 'Gerçek sürümde önce sorulur, sonra silinir. Bu prototipte silme kapalı.'}), [{ad: 'Sil', kapali: true}])
+  : pencere('Düzenle', el('p', {textContent: 'Küçük düzenlemeler bu pencerede yapılır. Prototipte kaydetme kapalı.'}), [{ad: 'Kaydet', kapali: true}]));
+let rDurum = 'hepsi', rTarih = 'hepsi';
+function randevuCiz() {
+  const l = randevular.filter(r => (rDurum === 'hepsi' || r.durum === rDurum) && (rTarih === 'hepsi' || (rTarih === 'bugun' ? r.bugun : !r.gecmis)));
+  $('#randevuListe').replaceChildren(...(l.length ? l.map(r => el('button', {className: 'satir', onclick: () => randevuPencere(r)}, el('span', {className: 'ad', textContent: kisiAdi(r.kisi) + ' · ' + r.tur}), durumRozet(r.durum), el('span', {className: 'ek', textContent: r.gun + ' ' + r.saat + (r.iptalNedeni ? ' · iptal nedeni: ' + r.iptalNedeni : '')}))) : [el('p', {className: 'not', textContent: 'Bu süzgeçte randevu yok.'})]));
+  const bek = randevular.filter(r => r.durum === 'Bekliyor').length; $('#genelBekleyen').textContent = bek + ' bekliyor';
+  $('#genelHafta').textContent = 'bu hafta ' + randevular.filter(r => !r.gecmis && r.durum !== 'İptal').length;
+}
+function randevuPencere(r) {
+  const yap = d => () => { r.durum = d; if (d === 'İptal') r.iptalNedeni = 'örnek neden'; else delete r.iptalNedeni; kapat(); randevuCiz(); takvimCiz(); bildir('Durum: ' + d + ' · örnek, kayıt 0'); };
+  pencere(kisiAdi(r.kisi), dl([['Tür', r.tur], ['Gün', r.gun + ' ' + r.saat], ['Durum', r.durum], ['Ödeme', 'yerinde ya da havale']]),
+    [{ad: 'Onayla', koyu: true, is: yap('Onaylandı')}, {ad: 'Beklet', is: yap('Bekliyor')}, {ad: 'İptal et', is: yap('İptal')}]);
+}
+$$('[data-durum]').forEach(b => b.onclick = () => { rDurum = b.dataset.durum; $$('[data-durum]').forEach(x => x.setAttribute('aria-pressed', x === b)); randevuCiz(); });
+$$('[data-tarih]').forEach(b => b.onclick = () => { rTarih = b.dataset.tarih; $$('[data-tarih]').forEach(x => x.setAttribute('aria-pressed', x === b)); randevuCiz(); });
+const gunler = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum'], saatler = ['10:00', '11:00', '14:00', '16:00'];
+const cakisma = {gun: 'Çar', saat: '11:00'};
+function takvimCiz() {
+  $('#takvimIzgara').replaceChildren(...gunler.map(g => el('div', {className: 'gun'}, el('div', {className: 'gun-ad', textContent: g}), ...saatler.map(s => {
+    const r = randevular.find(x => x.gun === g && x.saat === s && x.durum !== 'İptal');
+    const b = el('button', {className: 'saat' + (r ? ' dolu' : ''), textContent: s});
+    b.setAttribute('aria-label', g + ' ' + s + (r ? ' dolu' : ' boş'));
+    b.onclick = () => r ? randevuPencere(r) : saatPencere(g, s);
+    return b;
+  }))));
+  $('#takvimListe').replaceChildren(...randevular.filter(r => !r.gecmis && r.durum !== 'İptal').map(r => el('button', {className: 'satir', onclick: () => randevuPencere(r)}, el('span', {className: 'ad', textContent: r.gun + ' ' + r.saat}), durumRozet(r.durum), el('span', {className: 'ek', textContent: kisiAdi(r.kisi) + ' · ' + r.tur}))));
+}
+function saatPencere(g, s) {
+  pencere(g + ' ' + s + ' · boş saat', el('p', {textContent: 'Bu saat boş. Gerçek sürümde buradan randevu ayrılır.'}), [{ad: 'Ayır', koyu: true, is: () => {
+    kapat();
+    pencere('Çakışma var', el('p', {textContent: 'Bu örnekte ' + cakisma.gun + ' ' + cakisma.saat + ' saatinde her hafta tekrar eden bir randevu var. Önerilen: iptal et ve saati değiştir.'}), [{ad: 'İptal et ve ayarla', koyu: true, is: () => { kapat(); bildir('Örnek: saat değiştirme ekranı · kayıt 0'); }}]);
+  }}]);
+}
+$$('[data-takvim]').forEach(b => b.onclick = () => { $$('[data-takvim]').forEach(x => x.setAttribute('aria-pressed', x === b)); const l = b.dataset.takvim === 'liste'; $('#takvimIzgara').classList.toggle('gizli', l); $('#takvimListe').classList.toggle('gizli', !l); });
+$('#epostaListe').replaceChildren(...sablonlar.map(s => el('button', {className: 'satir', onclick: () => pencere(s.ad, [el('p', {className: 'not', textContent: s.ne}), el('div', {className: 'kart', style: 'margin-top:10px', textContent: s.govde})], [{ad: 'Gönder', kapali: true}])}, el('span', {className: 'ad', textContent: s.ad}), el('span', {className: 'durum d-tamam', textContent: 'taslak'}), el('span', {className: 'ek', textContent: s.ne}))));
+function odemeCiz() {
+  $('#odemeListe').replaceChildren(...odemeler.map(o => el('button', {className: 'satir', onclick: () => pencere(kisiAdi(o.kisi), dl([['Dönem', o.ay], ['Yol', 'Banka havalesi'], ['Durum', o.durum]]), [
+    {ad: 'Ödendi olarak işaretle', koyu: true, is: () => { o.durum = 'Ödendi'; kapat(); odemeCiz(); bildir('Örnek: ödendi · kayıt 0'); }},
+    {ad: 'Ödenmedi', is: () => { o.durum = 'Ödenmedi'; kapat(); odemeCiz(); bildir('Örnek: ödenmedi · kayıt 0'); }}])},
+    el('span', {className: 'ad', textContent: kisiAdi(o.kisi)}), durumRozet(o.durum), el('span', {className: 'ek', textContent: o.ay + ' · banka havalesi'}))));
+  $('#odemeSahipListe').replaceChildren(...odemeler.filter(o => o.kisi === 'ornek-ortak-a').map(o => el('div', {className: 'satir', style: 'cursor:default'}, el('span', {className: 'ad', textContent: o.ay}), durumRozet(o.durum), el('span', {className: 'ek', textContent: 'Örnek İş Ortağı A kendi kaydını görür'}))));
+}
+$$('[data-odeme-gorunum]').forEach(b => b.onclick = () => { $$('[data-odeme-gorunum]').forEach(x => x.setAttribute('aria-pressed', x === b)); const s = b.dataset.odemeGorunum === 'sahip'; $('#odemeYonetici').classList.toggle('gizli', s); $('#odemeSahip').classList.toggle('gizli', !s); });
+$$('[data-saglayici]').forEach(b => b.onclick = () => { $$('[data-saglayici]').forEach(x => x.setAttribute('aria-pressed', x === b)); bildir(b.dataset.saglayici + ' seçildi · yalnız bu sayfada; karar senin'); });
+$('#zil').onclick = () => pencere('Bildirimler', [el('div', {className: 'liste'},
+  ...randevular.filter(r => r.durum === 'Bekliyor').map(r => el('div', {className: 'satir', style: 'cursor:default'}, el('span', {className: 'ad', textContent: 'Randevu bekliyor'}), durumRozet('Bekliyor'), el('span', {className: 'ek', textContent: kisiAdi(r.kisi) + ' · ' + r.gun + ' ' + r.saat}))))]);
+function menu(ac) { $('#yan').classList.toggle('acik', ac); $('#menuDugme').setAttribute('aria-expanded', ac); }
+$('#menuDugme').onclick = () => menu(!$('#yan').classList.contains('acik'));
+$$('#yan a').forEach(a => a.addEventListener('click', () => menu(false)));
+const basliklar = {genel: 'Sistemler', crm: 'CRM', randevu: 'Randevu', takvim: 'Takvim', eposta: 'E-posta', odeme: 'Ödeme', kapali: 'Prototipte kapalı'};
+function yonlen() {
+  const p = location.hash.replace(/^#\/?/, '').split('/');
+  let m = p[0] || 'genel'; if (!basliklar[m]) m = 'genel';
+  $$('[data-modul]').forEach(s => s.classList.toggle('gizli', s.dataset.modul !== m));
+  $$('[data-yol]').forEach(a => a.dataset.yol === m ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('#ustBaslik').textContent = basliklar[m];
+  if (m === 'crm') { const ay = p[1] && kisiCiz(p[1]); $('[data-gorunum="liste"]').classList.toggle('gizli', !!ay); $('[data-gorunum="ayrinti"]').classList.toggle('gizli', !ay); }
+  kapat(); window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', yonlen);
+crmCiz(); randevuCiz(); takvimCiz(); odemeCiz(); yonlen();
+</script>
+</body>
+</html>

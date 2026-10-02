@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const K = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,9 +23,8 @@ test('kırmızı: her desen yakalanır ve süzgeç kodu bozmadan yalnız yorumu 
 });
 
 test('kırmızı: sayfaya iz eklenince kapı durur', () => {
-  const tmp = join(K, 'test', '.gizlilik-kirmizi.tmp.html');
-  const s = readFileSync(join(K, SAYFA[0]), 'utf8').replace('</body>', '<!-- x --><p>kaynak Bilinc/orkestra/plan-anlik/a.md:3 · kullanıcı 28 Eyl 06:47 · uç 9aacc462</p></body>');
-  execFileSync('python3', ['-c', `import sys;open(sys.argv[1],'w').write(sys.stdin.read())`, tmp], { input: s });
-  try { const r = sina(tmp); assert.notStrictEqual(r.status, 0); assert.match(r.stdout, /iç yol': [1-9]/); }
-  finally { execFileSync('python3', ['-c', `import os,sys,time;os.rename(sys.argv[1], sys.argv[1]+'.onceki-'+str(int(time.time())))`, tmp]); }
+  // geçici kopya depo DIŞINDA (paralel koşan testlerin git status ölçümünü bozmasın; silme yok, işletim sisteminin geçici klasörü)
+  const tmp = join(mkdtempSync(join(tmpdir(), 'gizlilik-')), 'kirmizi.html');
+  writeFileSync(tmp, readFileSync(join(K, SAYFA[0]), 'utf8') + '<p>kaynak Bilinc/orkestra/plan-anlik/a.md:3 · kullanıcı 28 Eyl 06:47 · uç 9aacc462</p>');
+  const r = sina(tmp); assert.notStrictEqual(r.status, 0); assert.match(r.stdout, /iç yol': [1-9]/);
 });

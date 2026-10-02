@@ -1088,7 +1088,14 @@ def kur(kampus):
     import gizlilik
     i = tam.index('<style id="' + CSS_ID + '">')
     # baş blok da süzülür (şef 18:3x "baş bloktaki // iç yorumlar yayında 0"): <!--rc-proto--> ve PALET işareti kalır (başka üreticiler bloklarını onlarla bulur)
-    tam = gizlilik.metin_gizle(gizlilik.blok_gizle(tam[:i], html_yorum=False) + gizlilik.blok_gizle(tam[i:]))
+    #   PALET bloğu (işaretten </style>'a) kur_ppb'nindir, bayt bayt onun basımı kalır (test/ppb-palet: "basılı hâl üreticiyle aynı"); öncesi ve sonrası süzülür
+    bas_ = tam[:i]; pb = bas_.find('\n/* ── PALET PROTOTİPİ')
+    if pb >= 0:
+        pe = bas_.index('</style>', pb)
+        bas_ = gizlilik.blok_gizle(bas_[:pb], html_yorum=False) + bas_[pb:pe] + gizlilik.blok_gizle(bas_[pe:], html_yorum=False)
+    else:
+        bas_ = gizlilik.blok_gizle(bas_, html_yorum=False)
+    tam = gizlilik.metin_gizle(bas_ + gizlilik.blok_gizle(tam[i:]))
     kalan = {k: v for k, v in gizlilik.tara(tam).items() if v}
     if kalan: sys.exit(f'GİZLİLİK: iz kaldı {kalan}')
     (K / 'app/index.html').write_text(tam)
