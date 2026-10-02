@@ -8,6 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -48,11 +49,14 @@ function bolum(s, id) {
   return g.slice(i, j < 0 ? g.length : j);
 }
 
+// Basılı sayfa basımın sonunda kelime katmanından (kur_kelime IC_TERIM: iç terim → sade Türkçe) geçer; beklenen cümle de aynı tablodan.
+const _KT = JSON.parse(execFileSync('python3', ['-c', 'import sys,json;sys.path.insert(0,"tools/kur");import kur_kelime as k;print(json.dumps([k.IC_TERIM,k.IC_TERIM_SAYI.pattern]))'], { cwd: KOK, encoding: 'utf8' }));
+const katman = (m) => _KT[0].reduce((t, [e, y]) => t.split(e).join(y), m).replace(new RegExp(_KT[1], 'g'), '$1 yazılı görev');
 function denetle(s, v, a = KADRO) {
   const sorun = [];
   const S = v.sayilar;
   const d = duz(s);
-  const var_ = (metin, ne) => { if (!d.includes(metin)) sorun.push(`${ne}: "${metin}" sayfada yok`); };
+  const var_ = (metin, ne) => { metin = katman(metin); if (!d.includes(metin)) sorun.push(`${ne}: "${metin}" sayfada yok`); };
   // 1 · hero sayaçları (görünür <b data-sayac>N</b><span …>etiket</span>)
   for (const [n, etiket] of [[S.robot, 'robot'], [S.asistan_rol, 'asistan robot rolü'], [S.asistan_kosu, 'asistan robot koşusu'], [S.arac_tam, 'araç']]) {
     if (!new RegExp(`<b data-sayac>${n}</b><span><span data-i18n="k\\d+">${etiket}</span>`).test(s)) sorun.push(`hero sayacı: ${n} ${etiket} yok`);

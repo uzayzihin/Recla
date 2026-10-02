@@ -823,7 +823,7 @@ def geo_html(ana, robots, vaka):
                '<p>%s %s</p>'
                '<p class="vk-cta"><a class="pill" href="/#teshis-formu">%s</a></p>'
                '<p class="not">Bütün vakalar: <a href="/vaka">vakalar</a>. Robotların bugünkü durumu: <a href="/robots">robotlar</a>.</p></section>'
-               % (esc(ucret), k("01M1W064", "Bodmxk4H", "CS Sales L11", "01M2DHQV"), esc(secim), k("ahzoaYx8", "VD3XtFoP"), esc(TESHIS_CTA)))
+               % (esc(ucret), k("01M1W064", "Bodmxk4H", "01M2DHQV"), esc(secim), k("ahzoaYx8", "VD3XtFoP"), esc(TESHIS_CTA)))
     sayfa_d = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc, "inLanguage": "tr",
                "isPartOf": {"@id": SITE + "/#site"}, "publisher": {"@id": SITE + "/#kurum"}, "breadcrumb": {"@id": url + "#iz"},
                "primaryImageOfPage": KURUM["gorsel"], "about": {"@id": url + "#hizmet"}}

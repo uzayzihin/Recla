@@ -29,6 +29,7 @@ import json, pathlib, re
 from kur_ortak import *
 from kur_ortak import _OLCUM_KOK, _AY, OlcumDurdu, _iki
 import kur_k
+import denetci_sayi
 from kur_k import FORM_CSS, FORM_JS, teshis_formu
 # E dalgası · anasayfa (2 Eki, E-ADIMI 1 · 3 · 4 · 17): ilk ekran metni ve CSS'i tek kaynaktan; basılı sayfaya cerrahi yama aynı sabitleri kullanır.
 from kur_anasayfa_e import H1_TR, H1_EN, NE_TR, NE_EN, CSS as ILK_CSS, SSS_TR, SSS_EN
@@ -440,8 +441,7 @@ def landing(takvim=""):
                  "Recla is built and run by Recla's own robots: the site robot's %d runs are in the open log." % site_kosu) + ' ' + k("XJUqWH34") + kayit_bag(m, "site") + '</li>'
       '<li>' + S("Müşteri sonucum henüz yok.", "My client result: none yet.") + ' ' + k("UlyZHxIs") + '</li>'
       '<li>' + S("Onayın olmadan dışarı hiçbir mesaj gitmez.", "No message goes out without your yes.") + ' ' + k("ormd8kWA") + kayit_bag(m, "satis") + '</li>'
-      '<li>' + S("Robotların işini ayrı bir denetçi kontrol eder. Kaydı, geçmeyenler dahil: %d hükümden %d'%s geçti (%s), %d saptı, %d eksik." % (kv["toplam"], d["aligned"], sayi_iyelik(d["aligned"]), kv["an_tr"], d["drifted"], d["incomplete"]),
-                 "A separate auditor checks the robots' work. Its log, failures included: %d of %d verdicts passed (%s), %d drifted, %d incomplete." % (d["aligned"], kv["toplam"], kv["an_en"], d["drifted"], d["incomplete"]))
+      '<li>' + S(*denetci_sayi.metin(denetci_sayi.kaynak())["giris"])
       + ' ' + k("SJ9l98kf") + kayit_bag(m, "organizasyon") + '</li>'
       '<li>' + S("Ölçülmeyen şey vaka dosyamda boş durur, tahminle doldurulmaz.", "What isn't measured stays blank in my case file. No guesses.") + ' ' + k("NYO8E9eD") + '</li>'
       '<li>' + S("Tek tuş, tek eylem: robotların koşuları açık kayda basılır.", "One key, one action: the robots' runs are printed to an open log.") + '</li>'
@@ -452,7 +452,7 @@ def landing(takvim=""):
           "On %d %s, %s named Recla %d times in %d questions that didn't include its name. Asked by name, %s of the %s engines found it."
           % (g["gun"], geo_ay_en, motor_en, g["anilma"], g["soru"], sayi_yazi(g["adiyla_bulan"], True), sayi_yazi(n_motor, True)))
       + ' ' + k("NYO8E9eD") + ' <a href="/vaka/recla-geo">' + S("Recla'nın kendi ölçümü →", "Recla's own measurement →") + '</a></p>'
-      '<p class="bag-satiri">' + S("Koşu klavyesi:", "The run keyboard:") + ' '
+      '<p class="bag-satiri">' + S("The Run Keyboard:", "The Run Keyboard:") + ' '
       + ' · '.join('<a href="%s">%s</a>' % (h, S(tr, en)) for h, tr, en in (
           ("/robots/hareket", "hareket akışı", "activity feed"), (kayit_yolu("site"), "site", "site"),
           (kayit_yolu("satis"), "satış", "sales"), (kayit_yolu("organizasyon"), "denetçi", "auditor"),
