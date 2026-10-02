@@ -1,10 +1,28 @@
 {
   "kod": "uzayzihin",
   "sayfalar": [
-    {"yol": "/zincir/uzayzihin", "baslik": "uzayzihin · Yusuf İslam Aydın · The Reader", "ust_menu": true, "app_menu": true, "sitemap": false, "menu_grubu": "Zincir"},
-    {"yol": "/zincir/uzayzihin/hikaye", "baslik": "uzayzihin · Hikâyem", "ust_menu": false, "app_menu": false, "sitemap": false, "menu_grubu": "Zincir"}
+    {
+      "yol": "/zincir/uzayzihin",
+      "baslik": "uzayzihin · Yusuf İslam Aydın · The Reader",
+      "ust_menu": true,
+      "app_menu": true,
+      "sitemap": false,
+      "menu_grubu": "Zincir"
+    },
+    {
+      "yol": "/zincir/uzayzihin/hikaye",
+      "baslik": "uzayzihin · Hikâyem",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false,
+      "menu_grubu": "Zincir"
+    }
   ],
   "rewrite": [],
-  "bagimli_yollar": ["/zincir", "/zincir/pcssoft", "/zincir/cryptohighway"],
-  "not": "Klasör + index.html: vercel cleanUrls ile /zincir/uzayzihin ve /zincir/uzayzihin/hikaye rewrite istemez. Sayfa noindex,nofollow; sitemap'e girmez (E-ADIMI madde 6 · K1481). Mevcut /uzayzihin (Recla görünürlük sayfası) değişmedi; ad çakışması yok (madde 9). Şeritteki /zincir · /zincir/pcssoft · /zincir/cryptohighway bağları e-zincir-onizleme · e-pcssoft · e-cryptohighway dallarından gelir; bu dalda yerelde 404 (birleştirmeden sonra ölçülmeli). Renk PPB (S16 · A24); uzayzihin marka rengi (#B01B38 + #202452, ZINCIR-RENK-KARARI) ikinci seçenek: sayfada seçici yok, yalnız `python3 tools/kur/kur_zincir_uzayzihin.py --marka <klasör>` ile ayrı basılır. Üst menü: Recla menüsünde 'Zincir' grubu altında (E9 kabul d)."
+  "bagimli_yollar": [
+    "/zincir",
+    "/zincir/pcssoft",
+    "/zincir/cryptohighway"
+  ],
+  "not": "Klasör + index.html: vercel cleanUrls ile /zincir/uzayzihin ve /zincir/uzayzihin/hikaye rewrite istemez. Sayfa noindex,nofollow; sitemap'e girmez (E-ADIMI madde 6 · K1481). Mevcut /uzayzihin (Recla görünürlük sayfası) değişmedi; ad çakışması yok (madde 9). Şeritteki /zincir · /zincir/pcssoft · /zincir/cryptohighway bağları e-zincir-onizleme · e-pcssoft · e-cryptohighway dallarından gelir; bu dalda yerelde 404 (birleştirmeden sonra ölçülmeli). Renk PPB (S16 · A24); uzayzihin marka rengi (#B01B38 + #202452, ZINCIR-RENK-KARARI) ikinci seçenek: sayfada seçici yok, yalnız `python3 tools/kur/kur_zincir_uzayzihin.py --marka <klasör>` ile ayrı basılır. Üst menü: Recla menüsünde 'Zincir' grubu altında (E9 kabul d). Gizlilik: yayına giden iki sayfada kişisel hikâye (yıllar) ████ kutusu; tam hâli yalnız `--hikaye-tam <klasör>` ile yerelde. Kapı: test/zincir-uzayzihin-gizlilik.test.mjs (kırmızı 13/13)."
 }
