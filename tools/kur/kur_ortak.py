@@ -591,6 +591,12 @@ class KutuDurdu(SystemExit):
 # bu çiftler çevrilir, model yargısına dokunulmaz. Ağsız eşdeğerlik ölçüldü (23 Eyl 05:1x): kayıttaki model yargısı yeni
 # dogrula.js'ten geçince çıktı yalnız bu metinde ayrışıyor (liman-dis `proje.kabul_sarti.metin`, öteki ikisi 0 fark).
 # KAPI: yeni metin dogrula.js'te yoksa ya da eskisi hâlâ oradaysa örnek BASILMAZ (tablo ile eşleme ayrışmasın).
+# Şef kararı 2 Eki (Ö1 · "ücretsiz ilk iş yok"): kayıtlı örnek teşhis paketindeki "ilk vaka ücretsiz" sözü yayında nötr cümleye döner;
+#   canlı akışın düzeltmesi ayrı iş. Değer hem düz hem &quot;-kaçışlı JSON içinde aynı kalır (tırnak içermez).
+ORNEK_PAKET_NOTR = (("ücretsiz, yalnız ilk vaka için; karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi",
+                     "örnek · teşhis ücretsiz; iş aylık abonelikle, ayda 5.000 $"),
+                    ("Sonrası ücretli; fiyat kapsam yazıldıktan sonra görüşmede verilir.",
+                     "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."))
 ORNEK_TABLO_TAZE = (("eşik dersin kendi vakasında", "eşik kaynağın kendi vakasında"),
                     ("eşik dersin vakasında", "eşik kaynağın vakasında"))
 def _tablo_tazele(metin):
@@ -598,6 +604,8 @@ def _tablo_tazele(metin):
     for eski, yeni in ORNEK_TABLO_TAZE:
         if yeni not in kaynak or eski in kaynak:
             raise KutuDurdu("örnek tablo eşlemesi dogrula.js ile tutmuyor: %r → %r" % (eski, yeni))
+        metin = metin.replace(eski, yeni)
+    for eski, yeni in ORNEK_PAKET_NOTR:  # dogrula.js'e bağlı değil: kayıtlı çıktının yayın görünümü (ücretsiz ilk iş yok)
         metin = metin.replace(eski, yeni)
     return metin
 def ornek_teshisler():

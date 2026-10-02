@@ -1113,7 +1113,14 @@ def e_app_yamala(s):
     # madde 13 · konuşmanın sonunda platformda sıradaki değer
     a = '${!ilk && !liste.some(m => !m.gun)'
     y.r(a, '${!yaziyor && liste.some(m => m.kim === "r" && !m.kart) && h`<${E_Sonraki}/>`}\n        ' + a)
-    return y.s
+    # alt ekranlar Claude iPhone gezinme çubuğuyla: ortada 17 px başlık, bulanık çubuk; sola dayalı büyük başlık ve iş bandı yok
+    y.r('function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {\n  const ui = useUI();',
+        'function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {\n  const altEkran = !kucuk; kucuk = true;\n  const ui = useUI();')
+    y.r('${ui && ui.is && h`<${IsBant} ', '${!altEkran && ui && ui.is && h`<${IsBant} ')
+    # İşletmeler sayfası: tasarım notu kullanıcıya görünmez
+    s, n = re.subn(r'\n    <div className="ders-not">Yer: sol menünün en üstü · [^\n]*?</div>(?=\n  </div>`;\n\}\nfunction YonetSayfa)', '', y.s)
+    if n != 1: sys.exit(f'e_app_yamala: İşletmeler notu {n} (1 beklenir)')
+    return s
 
 
 def son_donusum(s):
