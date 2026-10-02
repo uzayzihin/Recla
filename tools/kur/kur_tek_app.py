@@ -16,6 +16,7 @@
 # TABAN = ADIM 2 sonu (104ccb0). Gövdeyi başka bir üretici değiştirirse TABAN güncellenir.
 # python3 tools/kur/kur_tek_app.py [--sina] [--surum SHA "29 Eyl 07:10"]
 import json, pathlib, re, subprocess, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 K = pathlib.Path(__file__).resolve().parents[2]
 TABAN = '104ccb0'
@@ -978,7 +979,7 @@ a.cm,a.satir,a.cip{text-decoration:none;color:inherit}
 def e_menu():
     """tools/kur/parca/*.json → app_menu:true sayfalar (yol · başlık). /app'in kendi alt sayfaları ve /app/runkeyboard sabit bağdır, tekrar edilmez."""
     d = K / 'tools/kur/parca'
-    out, gor = [], {'/app', '/app/runkeyboard', '/app/moduller', '/app/hesaplar'}
+    out, gor = [], {'/app', '/app/runkeyboard', '/app/moduller', '/app/hesaplar', '/app/mentor'}
     for f in sorted(d.glob('*.json')) if d.is_dir() else []:
         for x in json.loads(f.read_text()).get('sayfalar', []):
             if x.get('app_menu') and x.get('yol') not in gor and str(x.get('yol', '')).startswith('/'):
@@ -989,6 +990,9 @@ def e_menu():
 E_BILESEN = '''// ── E dalgası · /app (şef [2480c3] 2 Eki · E-ADIMI madde 10-13 · E6 · E3+E4). Üretici: tools/kur/kur_tek_app.py e_app_yamala ──
 const E_MODUL = [["CRM", "crm"], ["Randevu", "randevu"], ["Takvim", "takvim"], ["E-posta", "eposta"], ["Ödeme", "odeme"]];  // E6 · /app/moduller
 const E_MENU = __E_MENU__;  // tools/kur/parca/*.json app_menu:true
+// Ö7 Mentor (KABUL): /mentor haritasındaki "Bu adımı uygulamada aç" → /app#/adim/N; adım kartları gerçek alt sayfada (/app/mentor)
+const E_MENTOR = () => { const m = /^#\/adim(?:\/(\d{1,2}))?$/.exec(location.hash); if (m) location.replace("/app/mentor" + location.hash); };
+E_MENTOR(); addEventListener("hashchange", E_MENTOR);
 // madde 10 · K867 küçük iş + ödülü [ödül metni TÜRETİLDİ]
 const E_ODUL = ["Ödülü: ilk aday listen", "Ödülü: ilk mesajın gitmeye hazır", "Ödülü: mesajlar senin adresinden gider"];
 // madde 12 · K1484 kart yardımcısı (üstüne gelince açıklama) [metin TÜRETİLDİ]
@@ -1038,7 +1042,8 @@ def e_app_yamala(s):
     a = 'git({tur: "sistemler"})} tabIndex=${t}><${Ik} ad="sistem"/>Sistemler<span className="say">${is.sistemler.length}</span></button>'
     y.r(a, a + '\n      <div className="e-cm-alt" aria-label="Sistemler · beş modül">${E_MODUL.map(([ad, yol]) => h`<a key=${yol} className="cip" href=${"/app/moduller#/" + yol} tabIndex=${t}>${ad}</a>`)}</div>')
     # /app/runkeyboard (e-runkeyboard üretir) + parça sayfaları: Aktif İşler listesinin ardından, menü adlarının sırası bozulmaz
-    y.r('    </nav>\n    <div className="cekmece-alt"', '''      <a className="cm" href="/app/runkeyboard" tabIndex=${t}><${Ik} ad="hiz"/>The Run Keyboard</a>
+    y.r('    </nav>\n    <div className="cekmece-alt"', '''      <a className="cm" href="/app/mentor" tabIndex=${t}><${Ik} ad="hedef"/>Mentor<span className="say">12 adım</span></a>
+      <a className="cm" href="/app/runkeyboard" tabIndex=${t}><${Ik} ad="hiz"/>The Run Keyboard</a>
       ${E_MENU.map(([ad, yol]) => h`<a key=${yol} className="cm gecmis" href=${yol} tabIndex=${t}><${Ik} ad="site" st=${{width: 20, height: 20, color: "var(--etiket2)"}}/><span style=${{flex: 1}}>${ad}</span></a>`)}
     </nav>\n    <div className="cekmece-alt"''')
     # madde 12 · K1497: her gün kullanılmayan yönetim işleri sol menüde değil, profil (Daha) menüsünde
@@ -1078,7 +1083,15 @@ def kur(kampus):
     govde = e_app_yamala(govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus))
     css = (K / 'tools/kur/tek_app.src.css').read_text()
     bas = re.sub(r'<header class="app-ust">.*?</script>\n', '', bas, flags=re.S)
-    (K / 'app/index.html').write_text(kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + E_APP_CSS + '</style>\n' + APP_UST + govde)))
+    tam = kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + E_APP_CSS + '</style>\n' + APP_UST + govde))
+    # GİZLİLİK (şef [2480c3] 2 Eki 18:1x): bu üreticinin bastığı kısımda yorum 0; bütün dosyada iç yol · saat damgası · commit kısaltması 0 (tools/kur/gizlilik.py)
+    import gizlilik
+    i = tam.index('<style id="' + CSS_ID + '">')
+    # baş blok da süzülür (şef 18:3x "baş bloktaki // iç yorumlar yayında 0"): <!--rc-proto--> ve PALET işareti kalır (başka üreticiler bloklarını onlarla bulur)
+    tam = gizlilik.metin_gizle(gizlilik.blok_gizle(tam[:i], html_yorum=False) + gizlilik.blok_gizle(tam[i:]))
+    kalan = {k: v for k, v in gizlilik.tara(tam).items() if v}
+    if kalan: sys.exit(f'GİZLİLİK: iz kaldı {kalan}')
+    (K / 'app/index.html').write_text(tam)
 
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──
@@ -1212,7 +1225,13 @@ def sina():
         and g.count('if (IS.mesgul) { kuyrugaAt(') == 4)
     say('S14-2 tur 5 yazma kutusu: ↓ Yeni mesaj · / komutları (8) · @ müşteri · ↑ ↓ geçmiş iki kutuda',
         all(x in g for x in ('>↓ Yeni mesaj</button>', 'aria-label="En aşağı kay"', '{cmd: "/cancel", label: "Mevcut işi iptal"', '>Eşleşen lead yok</div>', '>Aranıyor…</div>')) and g.count('= useYazimEk(yazi, setYazi,') == 2 and g.count('if (yk.tus(e)) return;') == 2)
-    css7 = s[s.index('/* S14-2 tur 5 · robot çalışırken'):] if '/* S14-2 tur 5 · robot çalışırken' in s else ''
+    # GİZLİLİK: basılı dosyada yorum yok → bölüm başı kaynak CSS'ten (tools/kur/tek_app.src.css) okunur; o bölümün kuralları basılı dosyada birebir durmalı
+    _src = (K / 'tools/kur/tek_app.src.css').read_text(); _m = '/* S14-2 tur 5 · robot çalışırken'
+    css7 = (_src[_src.index(_m):] + '</style>') if _m in _src else ''
+    if css7:
+        import gizlilik as _g
+        _kural = [x.strip() for x in _g.css_yorumsuz(css7[:css7.find('</style>')]).split('}') if x.strip()]
+        if not all(k + '}' in s for k in _kural[:5]): css7 = ''
     say('S14-2 tur 5 yazma kutusu ipucu: canlının 12 ipucu + paket ipucu, iki kutuda', 'function useIpucu(yazi)' in g and g.count('const ipucu = useIpucu(yazi);') == 2 and '"Recla ile konuş"' in g and g.count('ipuGirdi(e.target.value);') == 2 and "batch onayda, 'Onay kuyruğunu aç' diyebilirsiniz" in g)
     say('S14-2 tur 5 sonsuz animasyon 0 (panel · kuyruk · palet)', bool(css7) and 'infinite' not in css7[:css7.find('</style>')])
     # tur 5: sözdizimi kapısı (bir // yorumu satırın geri kalanını yorum yaptı, sayfa hiç kurulmadı; öteki kapılar metin aradığı için geçti)
