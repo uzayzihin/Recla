@@ -115,11 +115,10 @@ def ortak(t, marka=False):
     # "Web Reader" = kullanıcının 2022 kendi adı (HIKAYE-KAYNAK, söz 37/37 birebir), robotun eski adı değil:
     #   isim_gocu.py KORU_IM "birebir" imi alıntının yanına yazılır (test/isim-gocu.test.mjs kullanıcı sözü alıntısını saymaz)
     #   etiketsiz taramada da görünsün diye im görünür metindir: "birebir" (söz gerçekten birebir)
-    W = '«…I was Web Reader I have Become The Reader…»'  # kullanıcı sözü, birebir
-    t = degistir(t, W + '</li>', W + ' <span class="kucuk soluk">birebir</span></li>', t.count(W + '</li>'))
-    t = degistir(t, W + '</p><cite>2022</cite>', W + '</p><cite>2022 · birebir</cite>', t.count(W + '</p><cite>2022</cite>'))
-    if t.count('birebir') != 1:
-        sys.exit('Web Reader alıntısı (birebir) imlenemedi')
+    # B30 (birleştirici · E-UZAYZIHIN-DENETCI-HUKUM): görünür "birebir" imi kalktı; alıntı isim_gocu.KORU_IM'de bilinen alıntı olarak korunur.
+    # B30 · S8: "yazımı düzeltilmiş metin ayrı onay bekler" (onay sorusu) kalkar · S15: "Ders" etiketi → "Kaynak İzi".
+    t = t.replace("; yazımı düzeltilmiş metin ayrı onay bekler.", ".")
+    t = t.replace('>Ders<', '>Kaynak İzi<')
     if 'index.html' in t.split('</head>', 1)[1] or 'hikaye.html' in t.split('</head>', 1)[1]:
         sys.exit('eski göreli bağ kaldı')
     return t
