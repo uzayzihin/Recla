@@ -1036,6 +1036,8 @@ function E_Sonraki() {
 
 def e_app_yamala(s):
     y = Yama(s)
+    # Onarım 1 (denetçi madde 3 · hafıza abonelik-dili): "bakım" yok, aylık abonelik
+    y.r('para: "Kurulum 5.000 ₺ + aylık bakım 500 ₺"', 'para: "Kurulum 5.000 ₺ + aylık abonelik 500 ₺"')
     # bileşenler Cekmece'nin önüne
     y.r('function Cekmece({acik}) {', E_BILESEN.replace('__E_MENU__', json.dumps(e_menu(), ensure_ascii=False)) + 'function Cekmece({acik}) {')
     # madde 12 + E6: yan menüde Sistemler'in altında beş modül (kullanıcının adı "Sistemler" değişmez; E6 SONUC §3 "Beş modül Sistemler altında")

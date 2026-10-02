@@ -5,21 +5,54 @@
 #   bilen küçük ayrıştırıcı; kod değişmez, yalnız yorum gider) (2) görünen/dizgi metindeki kalan izleri okunur karşılığına çevirir
 #   (METIN_ESLE) (3) tara(): kalan izi sayar. Kırmızı örnek: python3 tools/kur/gizlilik.py --kirmizi (her desen yakalanmalı).
 # Kullanım: python3 tools/kur/gizlilik.py --sina app/index.html app/moduller/index.html app/hesaplar/index.html
-import re, sys
+import json, re, sys
 
+# 8 harfli ders kaynak kimliği (büyük + küçük harf + rakam, ör. gw3Zs3Zn); \u015e gibi kaçışlar ve kimlik/yol parçaları sayılmaz
+#   Rakamsız kimlikler (fibPdlDw · XRBKfcUR; haritada 6328'in 1770'i) biçimden ayrılamaz (WhatsApp · SusuTown · ReactDOM aynı biçim):
+#   ders haritasındaki gerçek kimlik listesinden eklenir. Harita yoksa (depo tek başına) yalnız biçim kuralı.
+import pathlib
+_HARITA = next((u / 'Bilinc/orkestra/ders-haritasi' for u in pathlib.Path(__file__).resolve().parents
+                if (u / 'Bilinc/orkestra/ders-haritasi').is_dir()), pathlib.Path('/yok'))  # ana depo ve worktree derinliği farklı
+def _rakamsiz_kimlik():
+    k = set()
+    for f in sorted(_HARITA.glob('*.jsonl')) if _HARITA.is_dir() else []:
+        for l in f.read_text(encoding='utf-8').splitlines():
+            try: x = json.loads(l).get('kimlik', '')
+            except ValueError: continue
+            if len(x) == 8 and x.isalnum() and x.isascii() and not any(c.isdigit() for c in x): k.add(x)
+    return sorted(k)
+_SINIR_ON, _SINIR_SON = r'(?<![\w$#/.\\-])', r'(?![\w$-])'
+KIMLIK = (_SINIR_ON + r'(?:(?=[A-Za-z0-9]{8}(?![\w$-]))(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{8}'
+          + ''.join('|' + x for x in _rakamsiz_kimlik()) + r')' + _SINIR_SON)
+# Gerekçeli istisna (tara saymaz, şefe yazıldı): (1) /app iş ortağı robotunun logosundaki "kaynak kodu" yazısı (S13 marka çizimi,
+#   değiştirilmez) · (2) PALET bloğu başlık yorumu: ortak üretici kur_palet.py'nin, kur_ppb --sina bloğu bayt bayt ister (sahibi birleştirici)
+MUAF = ('>KPnYjr42</text>', '(fiş 20260928-0738 + PPB tek prototip 29 Eyl)')
 DESEN = {
     'iç yol': r'(?:Bilinc/|Robotlar/|/Users/|eylem-defteri|plan-anlik/|fisler/|orkestra/|Masters/|tools/kur/|\bcikti/)',
-    'dosya:satır': r'\b[\w.-]+\.(?:md|py|mjs|jsonl|sql|tsv|csv):\d',
+    'dosya:satır': r'\b[\w.-]+\.(?:md|py|mjs|jsonl|sql|tsv|csv|html|css|js|json|vtt|txt):\d',
     "(Mac'te)": r"\(Mac'te\)",
     'iç başlık': r'(?:LOCAL ·|WORKTREE ·|DENETİM ·|ÜRETİM ·|ONARIM ·|ÖLÇÜM ·|TEK A\b|Fişi uygula)',
     'kullanıcı saati': r'(?:kullanıcı|kullanıcının|Kullanıcı)[^<\n"]{0,24}?\b\d{1,2}:\d[0-9x]',
     'commit kısaltması': r'(?<![#\w-])(?=[0-9a-f]{7,8}\b)(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,8}\b',
     'şef oturum kimliği': r'şef [0-9a-f]{6,8}\b|\[[0-9a-f]{6}\]',
+    # Onarım 1 (denetçi E-APP-DENETCI-HUKUM · şef 18:5x): genişletilmiş desenler
+    'fiş numarası': r'fiş \d{8}',
+    'karar dosyası': r'KARAR-',
+    'bölüm işareti': r'§\d',
+    'tasarım kodu': r'\bD-[A-G]\d',
+    'anayasa kodu': r'(?<![\w-])S\d{1,2}(?![\w])|\bkural \d',
+    'gün ay saat': r'\b\d{1,2} (?:Eyl|Eki) \d{1,2}:\d[0-9x]',
+    'kaynak kimliği': KIMLIK,
+    'ders altyazı satırı': r'vtt:\d',
+    'data-k kodu': r'\sdata-k="',
+    'iç dosya adı': r'\b\d{8}-[\w-]+\.(?:md|json|jsonl)\b',
 }
 DESEN_RE = {k: re.compile(v) for k, v in DESEN.items()}
 
 
 def tara(s):
+    for m in MUAF:
+        s = s.replace(m, '')
     return {k: len(r.findall(s)) for k, r in DESEN_RE.items()}
 
 
@@ -102,7 +135,52 @@ def css_yorumsuz(css):
 
 # Yorum dışında, dizgi/görünen metinde kalan iz → okunur karşılık (sıra önemli)
 AD = {'recla': 'Recla', 'bekirzade': 'Bekirzade', 'susutown': 'SusuTown', 'cryptohighway': 'CryptoHighway', 'ALAN-ADI-KURULUM': 'Alan adı'}
+KIMLIK_RE = re.compile(KIMLIK)
+_DIZGI = r'"(?:[^"\\]|\\.)*"'
+
+
+def kaynak_turu(t):
+    """KARARLAR üçüncü sütununun tek parçası → okunur Türkçe tür."""
+    if 'kullanıcı' in t or 'Kullanıcı' in t: return 'kullanıcının sözü'
+    if '[TÜRETİLDİ]' in t: return 'türetildi'
+    if re.fullmatch(r'(?:S\d{1,2}(?:-\d+)?|kural \d+)', t.strip()): return 'prototip anayasası'
+    if re.search(r'\.(?:html|css)\b|KARAR-|tip-app-css|\bR2\b', t): return 'tasarım kaydı'
+    return 'Kaynak İzi'
+
+
+def kararlar_suz(s):
+    """const KARARLAR = [[başlık, açıklama, kaynak], …]: kaynak sütunundaki iç kodlar (D-A2 · S14 · K3 · kimlik · dosya:satır)
+    okunur türe çevrilir; başlık ve açıklama metni değişmez (açıklamadaki saat/kod genel kurallarla süzülür)."""
+    i = s.find('const KARARLAR = [')
+    if i < 0: return s
+    j = s.index('\n];', i)
+    def satir(m):
+        d = json.loads(m.group(3))
+        turler = list(dict.fromkeys(kaynak_turu(t) for t in d.split(' · ') if t.strip()))
+        return m.group(1) + m.group(2) + json.dumps(' · '.join(turler), ensure_ascii=False) + m.group(4)
+    govde = re.sub(r'(\n  \[)(' + _DIZGI + r', ' + _DIZGI + r', )(' + _DIZGI + r')(\],?)', satir, s[i:j])
+    return s[:i] + govde + s[j:]
+
+
+_KOD = r'(?:D-[A-G]\d+|N\d+|K\d+|' + KIMLIK + r')'   # görünür kod kutusunda yalnız kod varsa okunur ada döner
+SAAT = r'\d{1,2} (?:Eyl|Eki) \d{1,2}:\d[0-9x]'
 METIN_ESLE = [
+    # Onarım 1 · özel → genel (sıra önemli)
+    (re.compile(r'\s+data-k="[^"]*"'), ''),
+    (re.compile(r'<code>' + _KOD + r'(?:\s*·?\s*' + _KOD + r')*</code>'), '<code>Kaynak İzi</code>'),
+    (re.compile(r'\bF\d+ \(\d{1,2} (?:Eyl|Eki)[^)]*\):\s*'), ''),
+    (re.compile(r'\s*\(' + SAAT + r'(?:\s*·\s*\d{1,2}:\d[0-9x])*\)'), ''),
+    (re.compile(r"(\d{1,2} (?:Eyl|Eki)) \d{1,2}:\d[0-9x]'(de|da|te|ta)"), r"\1'\2"),
+    (re.compile(r'\s*\b' + SAAT + r'(?=:)'), ''),
+    (re.compile(r';\s*' + SAAT + r'\s+'), '; '),
+    (re.compile(r'BM (?:How Long )?vtt:\d+(?:-\d+)?'), 'Business Mastery'),
+    (re.compile(r'(?:\s*·)?\s*\bN\d+ ' + KIMLIK), ''),
+    (re.compile(r'title="' + KIMLIK + r'(?: · ' + KIMLIK + r')*"'), 'title="Kaynak İzi"'),
+    (re.compile(r'"kimlik":\[[^\]]*\]'), '"kimlik":[]'),
+    (re.compile(r'\s*\(plan §\d+\)'), ''),
+    (re.compile(r'\s*\(\d{8}-[\w-]+\.(?:md|json|jsonl)[^()"<\n]*\)'), ''),
+    (re.compile(r'§(\d+)-§(\d+)'), r'Bölüm \1-\2'),
+    (re.compile(r'§(\d+)'), r'Bölüm \1'),
     (re.compile(r'<code>Masters/\$\{k\.klasor\}</code> · '), ''),
     (re.compile(r'Masters/<klasör>/'), 'kampüs/'),
     (re.compile(r'\s*\(Masters/\)'), ''),
@@ -134,6 +212,7 @@ def blok_gizle(html, html_yorum=True):
 
 
 def metin_gizle(s):
+    s = kararlar_suz(s)
     for r, y in METIN_ESLE:
         s = r.sub(y, s)
     return s
@@ -147,7 +226,14 @@ KIRMIZI = [
     ('iç yol', 'kaynak: Bilinc/orkestra/plan-anlik/x.md'), ('iç yol', '/Users/thereader/a'), ('iç yol', 'Robotlar/site/cikti/a'),
     ('dosya:satır', 'bkz. 03-ANAYASA.md:14'), ("(Mac'te)", "yalnız (Mac'te) açılır"), ('iç başlık', 'LOCAL · Fişi uygula: x'),
     ('kullanıcı saati', 'kullanıcı 28 Eyl 06:47 dedi'), ('commit kısaltması', 'uç 9aacc462 birleşti'), ('şef oturum kimliği', 'şef 1495f1d1'),
+    ('dosya:satır', 'R2 app/index.html:2540-2550'), ('fiş numarası', 'PALET (fiş 20260928-0738)'), ('karar dosyası', 'KARAR-logo-pil:104'),
+    ('bölüm işareti', 'Strategic Marketing §9'), ('tasarım kodu', 'D-A2 · D-C5'), ('anayasa kodu', 'kullanıcı · S14'), ('anayasa kodu', 'kural 8'),
+    ('gün ay saat', 'Önceki söz 28 Eyl 06:29'), ('kaynak kimliği', 'N6 gw3Zs3Zn'), ('ders altyazı satırı', 'BM How Long vtt:244-250'),
+    ('data-k kodu', '<div data-k="K646 K647">'), ('kaynak kimliği', 'D-B7 fibPdlDw'), ('kaynak kimliği', 'adım XRBKfcUR'),
+    ('iç dosya adı', 'yollar (20260929-APP-ABC-SONUC.md §3 · 4)'),
 ]
+# yanlış alarm olmamalı: Unicode kaçışı, değişken adı, istisna logo yazısı, düz Türkçe "Bölüm 3"
+YESIL = ['WhatsApp · SusuTown · ReactDOM · KaynakIz', '"\\u015eTER"', 'const useState2 = 1;', '>KPnYjr42</text>', 'Strategic Marketing Bölüm 3 · Kaynak İzi', 'çalışma 28 Eyl\'de başladı']
 
 
 def kirmizi():
@@ -158,7 +244,16 @@ def kirmizi():
     js = 'const a = "http://x//y"; // Bilinc/a.md:3 kullanıcı 06:47\nconst r = /a\\/\\/b/g; /* 9aacc462 */ const t = `x ${"//"} //y`;'
     y = js_yorumsuz(js); temiz = sum(tara(y).values()) == 0 and '"http://x//y"' in y and '/a\\/\\/b/g' in y and '`x ${"//"} //y`' in y
     print(('✓' if temiz else '✗') + ' süzgeç: yorum gitti, dizgi/düzenli ifade/şablon aynı · ' + repr(y))
-    return ok == len(KIRMIZI) and temiz
+    yesil = all(sum(tara(t).values()) == 0 for t in YESIL)
+    print(('✓' if yesil else '✗ KAÇTI') + ' yanlış alarm 0: ' + ' | '.join(t for t in YESIL if sum(tara(t).values())))
+    # süzgeç çevirisi: KARARLAR kaynak sütunu okunur türe döner, metin_gizle sonrası iz 0
+    k = 'const KARARLAR = [\n  ["Başlık", "Senin adların birebir (28 Eyl 06:47 · 06:50). Önceki söz 28 Eyl 06:29: \\"x\\"; 1 Eki 23:06 eski ilgisiz.", "D-A2 · N6 gw3Zs3Zn · kullanıcı · S14 · R2 app/index.html:2540 · [TÜRETİLDİ]"]\n];'
+    kk = metin_gizle('<code>N2 lA9VGaNT</code> "x" · <code>D-B7 fibPdlDw</code>')
+    print(('✓' if kk == '<code>Kaynak İzi</code> "x" · <code>Kaynak İzi</code>' else '✗ KAÇTI') + ' kod kutusu: ' + repr(kk))
+    c = metin_gizle(k)
+    cev = sum(tara(c).values()) == 0 and '"Kaynak İzi · kullanıcının sözü · prototip anayasası · tasarım kaydı · türetildi"' in c and 'Senin adların birebir.' in c and 'Önceki söz: ' in c
+    print(('✓' if cev else '✗ KAÇTI') + ' KARARLAR çevirisi: ' + repr(c))
+    return ok == len(KIRMIZI) and temiz and yesil and cev and kk == '<code>Kaynak İzi</code> "x" · <code>Kaynak İzi</code>'
 
 
 if __name__ == '__main__':

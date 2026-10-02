@@ -239,7 +239,9 @@ def mentor(s):
     js = yama_re(js, r'  temaBaslat\(\) \{[\s\S]*?\n  \},\n', '', 1, 'M temaBaslat işlevi')
     js = yama(js, 'R.temaBaslat();', '', 1, 'M temaBaslat çağrısı')
     # yalnız sayfanın okuduğu alanlar gömülür (adimlar · sistemler); ölçüm saati ve iç kaynak yolları gömülmez
-    gomulu = {'mentor.json': {'adimlar': veri['adimlar'], 'sistemler': veri['sistemler']}}
+    # Onarım 1 (gizlilik · 8 harfli kaynak kimliği yayında 0): adımın ham kimlikleri gömülmez; kaynak izi CS çipiyle kalır
+    adimlar = [{**a, 'iz': {**a['iz'], 'kimlik': []}} for a in veri['adimlar']]
+    gomulu = {'mentor.json': {'adimlar': adimlar, 'sistemler': veri['sistemler']}}
     vj = json.dumps(gomulu, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     js = yama(js, '"use strict";\n', '"use strict";\nconst VERI = ' + vj + ';\n', 1, 'M VERI sabiti')
 
@@ -250,7 +252,9 @@ def mentor(s):
               '.yan .grup{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin:14px 12px 0}\n'
               '@media (min-width:1000px){.yan{overflow-y:auto}}\n'
               '.is-secici svg,.sistem-sec svg{flex:none}\n'
-              + SERIT_CSS + '\n')
+              + SERIT_CSS + '\n'
+              # Onarım 1: durum yazısı uzadı ("yapım aşamasında, henüz çalışmıyor"); 1280'de 140 px düğüm kelimeyi ortadan kırıyordu
+              + '@media (min-width:1000px){.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}\n.dugum .durum{overflow-wrap:normal}\n')
     s = yama(s, '.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}\n</style>',
              '.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}\n' + css_ek + '</style>', 1, 'M css ek')
     s = yama(s, '<body>\n', '<body>\n' + SERIT_HTML + '\n', 1, 'M şerit')
@@ -262,6 +266,9 @@ def mentor(s):
              '    </nav>\n    <p class="grup">Recla /app</p>\n    <nav aria-label="Recla /app sayfaları">\n'
              + ''.join(f'      <a href="{h}">{t}</a>\n' for h, t in MENTOR_GRUP) +
              '    </nav>\n    <p class="not">Prototip · robota giden istek 0</p>', 1, 'M Recla /app grubu')
+    # Onarım 1: kimlik gömülmediği için "Sekiz harfli kodlar" sözlük satırı düşer; bölüm adı "Bölüm N" olunca komut "Bölüm N içinde" okunur
+    s = yama(s, '"<div><dt>Sekiz harfli kodlar</dt><dd>Adımın dayandığı kayıtlı kaynağın kimliği.</dd></div></dl>" +', '"</dl>" +', 1, 'M sözlük kimlik satırı')
+    s = yama(s, '" bölümünde Mentor "', '" içinde Mentor "', 1, 'M komut bölüm sözü')
     # Recla Beyni şeridi: ölçüm saati yerine "örnek" etiketi (şef ek kural 6: sabit saat yok)
     s = yama(s, '<span>/robots ölçümü \' + R.e(v.robots_olcum.slice(11)) + "</span>',
              '<span><span class="ornek">örnek</span> durumlar /robots ölçümünden, canlı değil</span>\' + "', 1, 'M beyin saati')
