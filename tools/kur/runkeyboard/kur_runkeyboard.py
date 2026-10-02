@@ -53,7 +53,8 @@ KARAR_NOTR = {
     "K1481": ("Üzerinde çalışılan prototip sayfası hazır değilse site haritasına konmaz; yalnız bulunmasını istediğin çalışan sayfalar.",
               "Üzerinde çalışılan sayfa hazır değilse site haritasına konmaz; yalnız bulunmasını istediğin çalışan sayfalar."),
 }
-NOTR_KAPI = re.compile(r"(?i)prototip")
+# Onarım 2: K numarası (kararlar.csv satırı) iç izdir, yayına girmez; kart okunur Türkçe kararla kalır (kampüs · kaynağın adı · karar)
+NOTR_KAPI = re.compile(r"(?i)prototip|(?<![\w])K\d+")
 
 
 def adlari_duzelt(v):
@@ -105,7 +106,7 @@ def kaynak_izi():
             if karar != eski:
                 raise SystemExit("KARAR BEKLENMEDİK K%d: %r" % (k, karar))
             karar = yeni
-        cikis.append({"kampus": KAMPUS[r["kampus"]], "k": "K%d" % k, "ad": r["ders"], "karar": karar})
+        cikis.append({"kampus": KAMPUS[r["kampus"]], "ad": r["ders"], "karar": karar})
     return cikis
 
 
@@ -168,7 +169,7 @@ def main():
     if b:
         raise SystemExit("YAYIN KAPISI KALDI: " + " · ".join(sorted(set(b))))
     if NOTR_KAPI.search(metin):
-        raise SystemExit("NÖTR KAPI KALDI: 'prototip' %d kez" % len(NOTR_KAPI.findall(metin)))
+        raise SystemExit("NÖTR KAPI KALDI: %s" % " · ".join(sorted(set(NOTR_KAPI.findall(metin)))[:6]))
     print("kanıt: %d bağlantılı · %d yalnız ad · Kaynak İzi %d karar · soru %d" % (sayac["adresli"], sayac["adsiz"], len(c["kaynak_izi"]), len(c["tuslar"]["sorular"])))
     if g.denetle:
         return

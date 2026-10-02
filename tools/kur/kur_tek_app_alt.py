@@ -254,7 +254,7 @@ def mentor(s):
     vj = json.dumps(gomulu, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     js = yama(js, '"use strict";\n', '"use strict";\nconst VERI = ' + vj + ';\n', 1, 'M VERI sabiti')
 
-    s = yama(s, '<title>Recla · Mentor adımları</title>', '<title>Recla · Mentor</title>\n' + SERIT_JS, 1, 'M title')
+    s = yama(s, '<title>Recla · Mentor adımları</title>', '<title>Recla · Mentor</title>', 1, 'M title')
     yama(s, '<meta name="robots" content="noindex">', '<meta name="robots" content="noindex">', 1, 'M noindex var')
     s = yama_re(s, r'rgba\(0,0,0,', 'rgba(var(--golge-rgb),', 3, 'M rgba siyah')
     css_ek = ('a.yan-logo{text-decoration:none;color:var(--murekkep)}\n'
@@ -343,7 +343,8 @@ def mentor_claude(s):
              '.beyin-dugum{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}\n@media (max-width:599px){.beyin-dugum{grid-template-columns:minmax(0,1fr)}}', 'tek sütun'),
             ('.yan{display:none;background:var(--cip2);', '.yan{display:none;background:var(--cekmece);', 'çekmece zemini')]:
         s = yama(s, eski, yeni, 1, 'MC ' + ad)
-    # şerit kalıntıları: sayfa içi deneme şeridi · pencere uyarısı (köprü durumu düz söylenir)
+    # şerit kalıntıları: sayfa içi deneme şeridi + ölü CSS'i · pencere uyarısı (köprü durumu düz söylenir)
+    s = yama_re(s, r'\.prototip-serit\{[^}]*\}\n\.prototip-serit \.ornek\{[^}]*\}\n', '', 1, 'MC ölü şerit css')
     s = yama(s, '    <div class="prototip-serit" id="prototipSerit" role="note"><span class="ornek">prototip</span><span>Deneme ekranı: «Çalıştır» robota bir şey göndermez; İşler ve Onay\'a düşen kayıtlar örnektir.</span></div>\n', '', 1, 'MC deneme şeridi')
     s = yama(s, '<div class="uyari"><span class="ornek">örnek</span><span>Prototipte komut robota gitmez. Sonuç listeye örnek kayıt olarak düşer.</span></div>',
              '<div class="uyari"><span>Köprü bağlı değil: komut bugün robota gitmez. Sonuç listeye örnek kayıt olarak düşer.</span></div>', 1, 'MC pencere uyarısı')

@@ -131,11 +131,10 @@ ol.sorular .tt{display:inline-block;font-size:12px;font-weight:600;padding:1px 7
 .mac-not{font-size:14px;color:var(--soluk);margin:0 0 12px;overflow-wrap:anywhere}
 /* iz */
 ul.iz{list-style:none;margin:0;padding:0}
-ul.iz li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--cizgi);font-size:15px}
+ul.iz li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--cizgi);font-size:15px}
 ul.iz li:first-child{border-top:0}
 ul.iz time{font-variant-numeric:tabular-nums;color:var(--soluk);font-size:14px}
 ul.iz .tt{font-size:12px;color:var(--soluk)}
-ul.iz .kno{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 /* durum */
 .du-ust{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .du-ust .ac{margin:0;flex:1;min-width:160px}
@@ -253,7 +252,7 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
 
       <section class="kart" aria-labelledby="i-baslik">
         <h2 id="i-baslik">Kaynak İzi</h2>
-        <p class="ac">Bu sayfanın düzeni şu kararlara dayanır. Her satır: kampüs · karar numarası · kaynağın adı.</p>
+        <p class="ac">Bu sayfanın düzeni şu kararlara dayanır. Her satır: kampüs · kaynağın adı · karar.</p>
         <ul class="iz" id="iz"></ul>
       </section>
     </div>
@@ -389,10 +388,10 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
       kap.appendChild(det);
     });
 
-    // Kaynak İzi: bu sayfanın düzenini veren kararlar (kampüs · K numarası · kaynağın adı · karar)
+    // Kaynak İzi: bu sayfanın düzenini veren kararlar (kampüs · kaynağın adı · karar)
     var iz = document.getElementById("iz");
     v.kaynak_izi.forEach(function(r){
-      var li = el("li"); li.appendChild(el("b", "kno", r.k));
+      var li = el("li");
       var g = el("div"); g.appendChild(el("div", "tt", r.kampus + " · " + r.ad)); g.appendChild(el("div", null, r.karar));
       li.appendChild(g); iz.appendChild(li);
     });

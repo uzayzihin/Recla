@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { execSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,6 +20,11 @@ const kurallar = (css, secici) => [...css.matchAll(new RegExp('(?:^|[}\\n])' + s
 const deger = (govdeler, ozellik) => { let v = null; for (const g of govdeler) for (const m of g.matchAll(new RegExp('(?:^|;)\\s*' + ozellik + ':([^;]*)', 'g'))) v = m[1].trim(); return v; };
 const kural = (css, secici) => { const g = kurallar(css, secici); return g.length ? g.join(';') : null; };
 // Görünür metin: stil, betik içi dizgeler hariç değil (betik metni sayfaya basılıyor), yorumlar hariç.
+// Taban nesnesi yoksa (başka makine, sığ klon) kırmızı örnek atlanmaz: tabanın sınanan özelliklerini taşıyan gömülü örnek kullanılır.
+const GOMULU = {
+  mentor: '<style>:root{--bekle:#E8B45A}.kart{border-radius:20px}.cip{min-height:32px}</style><div class="proto-bant">Prototip · örnek kayıtlar.</div>',
+  runkeyboard: '<style>:root{--amber:#E8B45A}.kart{border-radius:20px}body::before{background-image:linear-gradient(red,red)}</style><div class="serit"><b>PROTOTİP</b></div><span>veri okunuyor…</span><script>/* E-ADIMI madde 5 */</script>',
+};
 const metin = (html) => html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 
 export function denetle(html, ad) {
@@ -54,6 +59,9 @@ export function denetle(html, ad) {
   const m = metin(html);
   if (/müşteri|musteri/i.test(m)) b.push('müşteri');
   if (/Bilinc\/|Robotlar\/|\/Users\/|fisler\/|E-ADIMI|(?<!\p{L})madde \d|Ö5|(?<!\p{L})şef(?!\p{L})/u.test(html)) b.push('iç iz');
+  // onarım 2: K numarası iç izdir (sayfada basılmaz) · prototip katmanı (serit.js · ölü .prototip-serit CSS) yok
+  if (/(?<![\w])K\d+/.test(metin(html).replace(/<script\b[^>]*src=[^>]*><\/script>/g, '')) || /el\("b", "kno", r\.k\)/.test(html)) b.push('K kodu');
+  if (/\/prototip\/serit\.js|\.prototip-serit\{/.test(html)) b.push('prototip katmanı');
   return b;
 }
 
@@ -61,9 +69,8 @@ for (const [ad, yol] of Object.entries(SAYFALAR)) {
   test(`${ad}: Claude iPhone dili · şerit/kareli/boş kutu 0 · 22 px · ≥44 · PPB · iç iz 0`, () => {
     assert.deepEqual(denetle(oku(yol), ad), []);
   });
-  test(`${ad}: kırmızı örnek · taban ${TABAN} aynı denetleyicide düşer`, (t) => {
-    const eski = taban(yol);
-    if (!eski) { t.skip(`${TABAN} nesnesi bu depoda yok`); return; }
+  test(`${ad}: kırmızı örnek · taban ${TABAN} (yoksa gömülü örnek) aynı denetleyicide düşer`, () => {
+    const eski = taban(yol) ?? GOMULU[ad];
     const b = denetle(eski, ad);
     for (const x of ['Claude çubuğu yok', 'yuvarlak düğme 0', 'açık tema bekleme rengi PPB değil']) assert.ok(b.includes(x), `taban ${ad}: '${x}' yakalanmadı → ${b.join(' | ')}`);
     assert.ok(b.some((x) => x.startsWith('kart köşesi 22 değil')), 'kart köşesi kırmızısı yok');
@@ -127,8 +134,8 @@ test('runkeyboard: sayfada görünür "prototip" 0 · Recla Beyni katmanı kur_b
   const b = oku('tools/kur/kur_birlestirici.py');
   const m = b.match(/^ROBOT_SAYFA = (.*)$/m);
   assert.ok(m && !/runkeyboard/.test(m[1]), 'ROBOT_SAYFA: ' + (m && m[1]));
-  const eski = taban('tools/kur/kur_birlestirici.py');
-  if (eski) assert.match(eski.match(/^ROBOT_SAYFA = (.*)$/m)[1], /runkeyboard/, 'kırmızı örnek: tabanda listedeydi');
+  const eski = taban('tools/kur/kur_birlestirici.py') ?? "ROBOT_SAYFA = ('app/runkeyboard/index.html',)";
+  assert.match(eski.match(/^ROBOT_SAYFA = (.*)$/m)[1], /runkeyboard/, 'kırmızı örnek: tabanda listedeydi');
 });
 
 export function cekmeceDenetle(html) {
@@ -141,6 +148,41 @@ export function cekmeceDenetle(html) {
 }
 test('mentor: çekmece /app gibi (84 % · ana içerik 28 px köşeli kart olarak itilir · karartma yok); tabanda kırmızı', () => {
   assert.deepEqual(cekmeceDenetle(oku(SAYFALAR.mentor)), []);
-  const eski = taban(SAYFALAR.mentor);
-  if (eski) for (const x of ['ana içerik itilmiyor', 'çekmece 84 % değil ya da karartmalı', 'çekmece betiği /app gibi değil']) assert.ok(cekmeceDenetle(eski).includes(x), x);
+  const eski = taban(SAYFALAR.mentor) ?? '<style>.yan.acik{box-shadow:0 0 0 100vmax rgba(18,17,16,.35)}</style>';
+  for (const x of ['ana içerik itilmiyor', 'çekmece 84 % değil ya da karartmalı', 'çekmece betiği /app gibi değil']) assert.ok(cekmeceDenetle(eski).includes(x), x);
+});
+
+// ── Onarım 2 · K kodu yayında 0 · Mentor prototip katmanı 0 · ortak sayfa listesi (kur_birlesik.HARIC) iki sayfayı gezmez
+test('runkeyboard: veri.json K kodu 0 (üretici NÖTR KAPI); taban veri.json 15 K kodu taşıyordu (kırmızı)', () => {
+  const v = oku('app/runkeyboard/veri.json');
+  assert.doesNotMatch(v, /(?<![\w])K\d+/);
+  assert.ok(JSON.parse(v).kaynak_izi.every((r) => !('k' in r) && r.ad && r.karar));
+  const eski = taban('app/runkeyboard/veri.json') ?? '{"kaynak_izi":[{"kampus":"Strategic Marketing","k":"K749","ad":"x","karar":"y"}]}';
+  assert.match(eski, /"k": ?"K\d+"/, 'kırmızı örnek: taban/gömülü veride K kodu olmalı');
+  const k = spawnSync('python3', [path.join(KOK, 'tools/kur/runkeyboard/kur_runkeyboard.py'), '--kapi', path.join(KOK, 'app/runkeyboard/veri.json')], { encoding: 'utf8' });
+  assert.equal(k.status, 0, k.stdout + k.stderr);
+});
+
+test('mentor: serit.js yüklemesi ve ölü .prototip-serit CSS 0; 5be0c235/taban hâlinde denetleyici "prototip katmanı" der', () => {
+  assert.ok(!denetle(oku(SAYFALAR.mentor), 'mentor').includes('prototip katmanı'));
+  const eski = taban(SAYFALAR.mentor) ?? '<script src="/prototip/serit.js" defer></script><style>.prototip-serit{display:flex}</style>';
+  assert.ok(denetle(eski, 'mentor').includes('prototip katmanı'));
+});
+
+// kur_beyin_her_yer / kur_pb_v2 yolu: kb.HARIC + ('tools/',) ile kb.sayfalar() → bu iki sayfa listede OLMAMALI.
+function ortakListe(haricPy) {
+  const py = `import sys\nsys.path.insert(0, ${JSON.stringify(path.join(KOK, 'tools/kur'))})\nimport kur_birlesik as kb\n` +
+    (haricPy ? `kb.HARIC = ${haricPy}\n` : '') +
+    `kb.HARIC = kb.HARIC + ('tools/',)\nfor p in kb.sayfalar():\n    r = p.relative_to(kb.K).as_posix()\n    if r.startswith('app/'): print(r)\n`;
+  return execSync('python3 -', { input: py, cwd: KOK, maxBuffer: 1 << 24 }).toString().split('\n').filter(Boolean);
+}
+const ESKI_HARIC_GOMULU = "('test/', 'outputs/', 'docs/', 'node_modules/', '.claude/', 'design_handoff', 'n8n', 'geo/system-builder/', 'public/')";
+test('ortak üretici yolu (kur_beyin_her_yer · kur_pb_v2): iki sayfa kb.sayfalar() dışında; eski HARIC ile ikisi de basılırdı (kırmızı)', () => {
+  const yeni = ortakListe(null);
+  for (const y of Object.values(SAYFALAR)) assert.ok(!yeni.includes(y), 'listede: ' + y);
+  assert.ok(yeni.includes('app/index.html'), '/app ortak listede kalır');
+  const tb = taban('tools/kur/kur_birlesik.py');
+  const eskiHaric = (tb && (tb.match(/^HARIC = (\([^)]*\))/m) || [])[1]) || ESKI_HARIC_GOMULU;
+  const eski = ortakListe(eskiHaric);
+  for (const y of Object.values(SAYFALAR)) assert.ok(eski.includes(y), 'kırmızı örnek: eski HARIC ile listede olmalıydı: ' + y);
 });

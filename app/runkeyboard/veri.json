@@ -560,91 +560,76 @@
  "kaynak_izi": [
   {
    "kampus": "Strategic Marketing",
-   "k": "K749",
    "ad": "LIVE BEGINNER LESSON #15 - GET THEM TO TAKE ACTION NOW",
    "karar": "Reklam, web sayfası ya da satış sayfasında genelde tek CTA olur; birden fazla seçenek kararsızlık yaratır, dönüşüm düşer."
   },
   {
    "kampus": "Strategic Marketing",
-   "k": "K751",
    "ad": "LIVE BEGINNER LESSON #15 - GET THEM TO TAKE ACTION NOW",
    "karar": "Aynı CTA sayfa boyunca birkaç kez tekrarlanır: üstte hemen ikna olan için, aşağıda daha çok ikna isteyen için."
   },
   {
    "kampus": "AI Automation",
-   "k": "K1574",
    "ad": "Speed To Lead",
    "karar": "Sitede çağrı (CTA) hem üst menüde hem ilk ekranda var; hangisine basılırsa aynı forma gelinir."
   },
   {
    "kampus": "AI Automation",
-   "k": "K1150",
    "ad": "v0 implementation",
    "karar": "Kurulan iskelet: başlıklı ilk ekran ve birincil çağrı, aynı çağrıyı taşıyan menü, güven bölümü, başarı hikâyesi, ardından ikinci çağrı."
   },
   {
    "kampus": "Strategic Marketing",
-   "k": "K180",
    "ad": "FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)",
    "karar": "Düğmeye basınca tam olarak ne olacağı söylenir (elden tutarak kapanış)."
   },
   {
    "kampus": "AI Automation",
-   "k": "K1598",
    "ad": "AI Inspector That Roasts Any Page",
    "karar": "'Submit' gibi edilgen düğme metni tıklatmaz; 'Ücretsiz site denetimini şimdi al' gibi bedava değer vaat eden düğme hemen tıklatır."
   },
   {
    "kampus": "AI Automation",
-   "k": "K1199",
    "ad": "Proof Stack or Proof Proxy",
    "karar": "Örnek kurulum yalan söylemez: \"bu kurulu\" değil, \"sizin için kuracağım bu, işte böyle görünür\" denir."
   },
   {
    "kampus": "AI Automation",
-   "k": "K1196",
    "ad": "Proof Stack or Proof Proxy",
    "karar": "Sahte vaka çalışması önerilmez; kurulmamış bir şey kurulmuş gibi gösterilmez."
   },
   {
    "kampus": "AI Automation",
-   "k": "K1537",
    "ad": "Deploy Your Subagents Army",
    "karar": "Uydurma istatistik, yorum, ödül, ortak ya da alıcı markası gösterilmez."
   },
   {
    "kampus": "AI Automation",
-   "k": "K1814",
    "ad": "Voice to Invoice Creator",
    "karar": "Yapay zekânın eklediği demo etiketleri kaldırılır; sahaya satmaya gidilecekse MVP gerçek bir ürün gibi görünmeli ve hissettirmelidir."
   },
   {
    "kampus": "AI Automation",
-   "k": "K1481",
    "ad": "Robots & Sitemap",
    "karar": "Üzerinde çalışılan sayfa hazır değilse site haritasına konmaz; yalnız bulunmasını istediğin çalışan sayfalar."
   },
   {
    "kampus": "Strategic Marketing",
-   "k": "K102",
    "ad": "Drafting and Review",
    "karar": "Yayından önce yazım hatalarını, bütün bağlantıların çalıştığını ve görselleri denetle."
   },
   {
    "kampus": "AI Automation",
-   "k": "K1222",
    "ad": "The Offer",
    "karar": "Alıcılar baştan kurmak değil yükseltme ister; ekleme gibi hissedilince korku düşer."
   },
   {
    "kampus": "Strategic Marketing",
-   "k": "K96",
    "ad": "Drafting and Review",
    "karar": "Metni sıkılmış, dikkati dağınık bir yabancı gibi oku; 17 kelimelik başlık fazladır, yediye indir; sıkıcı, kafa karıştırıcı, zor olanı sadeleştir."
   },
   {
    "kampus": "Strategic Marketing",
-   "k": "K484",
    "ad": "LIVE BEGINNER CALL #14 - INSPIRE BELIEF",
    "karar": "Çoğu zaman inanç için 1-2 satırlık, 10 yaşındakinin anlayacağı basit bir açıklama yeter; karmaşık veriden daha çok inandırır."
   }

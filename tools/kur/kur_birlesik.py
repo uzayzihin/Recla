@@ -9,7 +9,9 @@ sys.path.insert(0, str(K / 'tools/kur'))
 import kur_palet  # noqa: E402  (palet dalı 461745d: P, css(), AA)
 
 BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
-HARIC = ('test/', 'outputs/', 'docs/', 'node_modules/', '.claude/', 'design_handoff', 'n8n', 'geo/system-builder/', 'public/')
+HARIC = ('test/', 'outputs/', 'docs/', 'node_modules/', '.claude/', 'design_handoff', 'n8n', 'geo/system-builder/', 'public/',
+         # E mentor-rk onarım 2: /app'in Claude iPhone dilindeki iki sayfa katmansız; ortak üreticiler (kur_beyin_her_yer · kur_pb_v2) basmaz
+         'app/mentor/', 'app/runkeyboard/')
 KAYNAK = {'site': 'R4 8821458', 'app': 'P4 v2 da5930c1', 'palet': 'palet 461745d'}
 
 
