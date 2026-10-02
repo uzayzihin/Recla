@@ -1117,7 +1117,9 @@ for (const id of ['E1B.kart', 'E1B.sec', 'E1B.sec.automation', 'E1B.sec.business
   const robot = /automation/.test(id) ? 'automation' : /business/.test(id) ? 'business' : 'marketing';
   // F5: kart metni (robot tanımı + açık kurallar) canlıda eşlenip karşılaştırılır (robot tanımı pk, kurallar karar tablosu)
   GEREKCE[id + ':ek'] = (w, c, p) => G_BAS_IPUCU(w, c, p) || (() => { try { const C = JSON.parse(c); C.kart = kuralEsle(C.kart, robot); const P = JSON.parse(p); P.kart = KAYNAK_ETIKET(P.kart);
-    const g = G_BAS_IPUCU(w, JSON.stringify(C), JSON.stringify(P)); return g ? g + KURAL_F5 : null; } catch (e) { return null; } })();
+    // bulgu 10 (A grubu, 2 Eki): HIZ çizelgesinde "Taslak onaya düştü" satırı paketteki taslak sayısını kayıttan yazar ("N taslak")
+    const hiz = /Taslak onaya düştü \d+ taslak/.test(P.kart); P.kart = P.kart.replace(/(Taslak onaya düştü) \d+ taslak/g, '$1');
+    const g = G_BAS_IPUCU(w, JSON.stringify(C), JSON.stringify(P)); return g ? g + KURAL_F5 + (hiz ? ' Bulgu 10 (A grubu): HIZ\'da taslak satırı paketin taslak sayısını kayıttan yazar.' : '') : null; } catch (e) { return null; } })();
 }
 // tur 5 · A 5. tur: canlı kusuru (veri kaybı), kopyalanmadı: istem kutunun üstüne yazılır, gönderilince/kuyruğa girince kutu boşalır; aynı kalıp recla-reply :7303 · recla-first :7362 ·
 //   ↩ Yanıtla :8510 · tavsiye aktar :7213 · robot kartı adımı :5545 · başlangıç kartı adımı :5380 · başlangıç adımları :12455/:12463. Gerekçe yalnız bu desende: canlı kutu boş, P'de yarım yazı aynen.
@@ -1182,7 +1184,7 @@ const KT_MOTOR = { marketing: ['marketing'], business: ['business'], automation:
 const kuralEsle = (c, robot) => { const x0 = KAYNAK_ETIKET(c), i0 = x0.indexOf('⟨kaynak⟩'); if (i0 < 0) return pk(x0);
   let x = x0.slice(i0), k = 0; for (const t of KT.satirlar) { if (!KT_MOTOR[robot].includes(t.motor)) continue; const j = x.indexOf(t.kaynak_kelime, k); if (j < 0) continue;
     x = x.slice(0, j) + t.yeni_kelime + x.slice(j + t.kaynak_kelime.length); k = j + t.yeni_kelime.length; }
-  return pk(x0.slice(0, i0)) + x; };
+  return pk(x0.slice(0, i0)) + pk(x); };  // kurallardan sonra gelen adım listesi (ör. "§4 Müşteri görüşmesi") F5 kelime haritasıyla
 const KURAL_F5 = ' F5: kurallardaki "müşteri" görüntüde anlamına göre iş ortağı · aday · alıcı (karar tablosu tools/kur/f5_kurallar.json, plan-anlik/20261002-TEK-A-F5-KURAL-TABLOSU.md); eşlenmiş canlı metin P ile aynı.';
 const KURAL_BOSLUKSUZ = x => KAYNAK_ETIKET(x).replace(/\s+/g, '');
 const KURAL_AYNI = 'Satırlar, sıra ve kapı sayısı aynı (canlı motor_kurallari() ile P\'nin dosyası aynı: künye.kural). Tek fark kaynak etiketi: canlı "canlı veritabanı", P "canlı veritabanından kopya · <an>" (P veritabanına bağlı değil; dosya tools/kur/kur_motor_kurallari.py ile canlının kendi çağrısından, anon GET ile basıldı; --sina canlıyla aynı mı söyler).';
@@ -1196,6 +1198,11 @@ for (const k of ['E3.perde', 'E3.tutamak']) for (const a of ['ekran', 'giden']) 
 GEREKCE['E4.kaydir:ekran'] = (w, c, p) => c === CYOK && p === 'sekme:Müşteriler' ? 'P müşteri detayı itilen sayfa (P4, iOS gezinmesi): soldan kenardan kaydırmak geri götürür; sonuç Geri ile aynı (Müşteriler listesi; Geri E4.kalici.* ile ölçüldü). Canlıda detay alt kart; kaydırma hareketi yok, ← Geri düğmesi var.' : null;
 const CEK_G = 'P sayfalarının kaydırma alanında (.kaydir) aşağı çekip yenileme dinleyicisi var; yenileme yalnız liste sayfalarında verilir (Sayfa: yenile yoksa çekme hiçbir şey yapmaz). Bu ekranda yenileme yok: çekince ekran ve yazma kutusu değişmedi (ölçüldü). Canlıda aşağı çekip yenileme yok.';
 GEREKCE['E4.kaydir.asagi:ekran'] = (w, c, p) => c === CYOK && p === 'sayfa:' + lead.business_name ? CEK_G : null;
+// envanter (2 Eki): hâl A karşılamasında "3 aday Adaylar'a eklendi" bildirimi "Geri al" taşır — P4 bildirimi; ölçülür
+yalnizP('E1M.A.geri', 'E1', 'P · "3 aday Adaylar\'a eklendi" bildirimi › Geri al', pKarsilaA, s => tikla(s.p, s.p.locator('.bildirim button', { hasText: 'Geri al' }).first(), 1600), ['bildirim', 'ekran']);
+const G_GERIAL = 'P4 bildirimi son işlemi geri alır: aramadan eklenen 3 aday silinir (api.musteriSil), ardından "Geri alındı" bildirimi; ekran değişmez (ölçüldü). Canlıda aynı eklemenin bildiriminde geri alma yok.';
+GEREKCE['E1M.A.geri:bildirim'] = (w, c, p) => c === CYOK && /Geri alındı/.test(p) ? G_GERIAL : null;
+GEREKCE['E1M.A.geri:ekran'] = (w, c, p) => c === CYOK && p === 'ana ekran' ? G_GERIAL : null;
 GEREKCE['E1.kaydir:ekran'] = (w, c, p) => c === CYOK && p === 'ana ekran' ? CEK_G : null;
 GEREKCE['E1.kaydir:yazi'] = (w, c, p) => c === CYOK ? CEK_G : null;  // F4 sonrası kutu açılışta boş (çekme kutuyu değiştirmez; boş da ölçülmüş değerdir)
 
@@ -1503,7 +1510,8 @@ const ESLE = {
     // deneme 4
     [/class=nav-dugme kd-zil/, 'E1M.sicak.zil.sayi,E1M.sicak.zil'], [/kd-toplu/, 'E1M.Y.toplu.gor,E1M.Y.toplu.iptal,E1M.Y.toplu'],
     [/^button «(Strategic Marketing|AI Automation|Business Mastery) Robot» class=cm|class=cm gecmis/, { g: G_MENU_P }],
-    [/^button «[^»]* çalışıyor» class=cip/, { g: G_ROBOTCIP_P }], [/^button «Taslaklara bak»/, { g: G_PARA_P }],
+    [/^button «[^»]* (çalışıyor|seçili)» class=cip/, { g: G_ROBOTCIP_P }],  // bulgu 11 (2 Eki): iş yokken "seçili"
+    [/^button «Geri al»/, (m, e) => e.ekran === 'E1' ? 'E1M.A.geri' : null], [/^button «Taslaklara bak»/, { g: G_PARA_P }],
     [/^button «[^»]*» class=satir$/, (m, e) => e.ekran === 'E1' ? { g: G_AKTIF_P } : null], [/class=bildirim[^ ]* tepki=/, { g: G_BILDIRIM_P }],
     [/kd-kapi-dg/, (m, e) => `E1M.${e.hal[0]}.kapi.dg`], [/class=kd-bekleyen/, 'E1M.Y.bekleyen'], [/class=kd-batch/, 'E1M.A.batch'], [/class=kd-takip/, 'E1M.takip.dg'], [/class=kd-sicak-satir/, 'E1M.sicak.ac'],
     [/aria-label=Kapat\b/, (m, e) => e.ekran === 'E4' ? 'E4.kapat' : null], [/rc-not-aktar/, 'E4.tavsiye.aktar'], [/rc-not-yenile/, 'E4.tavsiye.yenile'],
