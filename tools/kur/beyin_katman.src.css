@@ -30,8 +30,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bb-app .bb-durum span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bb-app .bb-tuval{height:64px}
 .bb-app .bb-alt{min-height:44px;padding:0 12px}
-@media (max-width:559px){.bb-app .bb-tuval{height:56px}.bb-app button{display:none}}
-@media (min-width:640px) and (min-height:700px){.rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px))!important}}
+/* F2 (2 Eki · şef fark listesi · kullanıcı 28 Eyl 18:42 "tum site recla beyni gibi olsun ama her yer"): /app'in üstündeki siyah bant Recla Beyni değil,
+   prototip katmanının parçası → yok (her genişlikte). Recla Beyni /app'te arka plan robotları (beyin_katman.src.js arka) + geniş ekranda yan sahne (.bb-yan). */
+.bb-app{display:none!important}
+@media (min-width:640px) and (min-height:700px){.rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px)))!important}}
 @media (min-width:640px) and (min-height:700px) and (max-height:860px){.bb-yan .bb-tuval{height:340px}}
 .bb-yan{position:fixed;right:24px;top:calc(50% + 70px);transform:translateY(-50%);width:min(300px,calc((100vw - 733px)/2 - 48px));z-index:5;margin:0;display:none}
 .bb-yan .bb-tuval{height:400px}

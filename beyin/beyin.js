@@ -1,13 +1,34 @@
 /* Recla Beyni · tek kaynak: /beyin ve / (landing) aynı dosyayı yükler.
    Veri: /robots/hareket.json (15 dk'da bir yazılır) + /beyin/odul.json (gelir defterindeki kanıtlı satır SAYISI).
-   Sahte canlılık yok: ışık yalnız gerçek satırdan; kayıt 60 dk'dan eskiyse "akış durdu".
+   Sahte canlılık yok: ışık yalnız gerçek satırdan; kayıt 60 dk'dan eskiyse ışık sönük + "son kayıt N önce", kaynak yoksa tek satır neden (2 Eki F2: "akış durdu" yazılmaz).
    Öğeler data-b="…" ile bulunur; sayfada olmayan öğe atlanır. Sınıf eklenmez (üreticinin CSS ayıklayıcısı
    dış betiği okumaz), hâller data- özelliğiyle yazılır. Dil: <html lang> (landing TR/EN anahtarı değiştirir). */
 (function(){
   "use strict";
+  // bulgu 15 (1 Eki bağımsız denetim): aynı sayfada /robots/hareket.json'u üç betik ayrı ayrı, aynı anda istiyordu (beyin.js · bu katman · sayfanın
+  //   kendi canlı şeridi). Tek istek paylaşılır: yoldaki ya da 15 sn içinde bitmiş cevap her okuyucuya kopyasıyla verilir. Yalnız bu yolun GET'i;
+  //   öteki her istek dokunulmadan geçer. beyin.js aynı parçayı taşır (hangisi önce koşarsa o kurar, ikinci kurmaz).
+  (function () {
+    var w = window, asil = w.fetch, YOL = "/robots/hareket.json", TAZE_MS = 15000, son = null;
+    if (!asil || asil.__rcOrtak) return;
+    function bizim(u, o) {
+      try { var m = (o && o.method) || (u && typeof u === "object" && u.method) || "GET"; if (String(m).toUpperCase() !== "GET") return false;
+        var a = new URL(typeof u === "string" ? u : (u && u.url) || String(u), location.href); return a.origin === location.origin && a.pathname === YOL && !a.search; } catch (e) { return false; }
+    }
+    function yeni(u, o) {
+      if (!bizim(u, o)) return asil.apply(this, arguments);
+      if (!son || (son.bitti && Date.now() - son.t > TAZE_MS)) {
+        var k = son = {t: Date.now(), bitti: false};
+        k.p = asil.call(w, YOL, {cache: "no-store", headers: {Accept: "application/json"}}).then(function (r) { k.bitti = true; k.t = Date.now(); if (!r.ok && son === k) son = null; return r; },
+          function (e) { if (son === k) son = null; throw e; });
+      }
+      return son.p.then(function (r) { return r.clone(); });
+    }
+    yeni.__rcOrtak = true; w.fetch = yeni;
+  })();
   var tuval = document.querySelector('[data-b="tuval"]');
   if (!tuval || !tuval.getContext) return;
-  var KAYNAK = "/robots/hareket.json", ODUL = "/beyin/odul.json";
+  var KAYNAK = "/robots/hareket.json", ODUL = "/beyin/odul.json", veriHata = null;  // veriHata: ölçülen neden (HTTP kodu / ağ), "kayıt okunamadı (…)"
   var DURDU_DK = 60, YOKLAMA_MS = 60000, ADIM_MS = 1400;
   var AZ_HAREKET = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -15,27 +36,27 @@
   var KUMELER = [
     ["organizasyon","Organizasyon","ORG","Organization","ORG"],["site","Site","SİTE","Site","SITE"],
     ["satis","Satış","SATIŞ","Sales","SALES"],["kurulum","Kurulum","KURULUM","Setup","SETUP"],
-    ["musteri-bulma","Müşteri bulma","BULMA","Customer finding","FIND"],["birlestirme","Birleştirme","BİRLEŞ","Merging","MERGE"],
+    ["musteri-bulma","Aday bulma","BULMA","Prospect finding","FIND"],["birlestirme","Birleştirme","BİRLEŞ","Merging","MERGE"],
     ["yayin","Yayın","YAYIN","Publishing","PUBLISH"],["akis","Akış","AKIŞ","Flow","FLOW"]
   ];
   var KOTU = {hata:1,kaldi:1,sapti:1,eksik:1,yarim:1};
   var SOZ = {
     tr: {insan:"İnsan", insanKapi:"İnsan (kapı)", girdi:"GİRDİ", kapi:"ONAY KAPISI", kapiAlt:"sen onaylamadan gitmez", cikti:"ÇIKTI",
-      odul:"ÖDÜL · MONEY IN · ", durdu:"akış durdu", veriYok:"veri yok · akış durdu", baslik:"RECLA BEYNİ",
+      odul:"ÖDÜL · MONEY IN · ", durdu:"son kayıt ", veriYok:"kayıt okunamadı", baslik:"RECLA BEYNİ",
       noktaSatir:function(a,b,c,d){ return a+" nokta + "+b+" kapı olayı = "+c+" / "+d+" gerçek kayıt · 7 gün"; },
-      canli:"son yazım ", durduSon:"akış durdu · son güncelleme ", durduVeri:"akış durdu · veri alınamadı",
+      canli:"son yazım ", durduSon:"son kayıt ", durduVeri:"kayıt okunamadı",
       dk:" dk önce", sa:" sa önce", gun:" gün önce", tekrar:"tekrar ", tekrarBitti:"tekrar bitti · yeni satır gelince gerçek zamanında yanar",
-      az:"hareket azaltma açık · son 30 satır durağan gösteriliyor", durduDugme:"akış durdu · tekrar oynatma düğmeyle",
+      az:"hareket azaltma açık · son 30 satır durağan gösteriliyor", durduDugme:"son 30 kayıt düğmeyle oynatılabilir",
       dugme:"▶ son 30 kaydı tekrar oynat", kapiInsan:"insan", kapiRobot:"denetçi · insan sözü eylem defterinde; bu akışa taşınmıyor", kapiIc:"içeride",
       satirYok:"satır yok", veriAlinmadi:"████ veri alınamadı: /robots/hareket.json cevap vermedi",
       odulYok:"████ ödül kaynağı okunamadı.", odulSifir:function(z){ return "Gelir defterinde kanıtlı satır yok (ölçüm "+z+"). Robotun ağzındaki kod MONEY IN'in kaynak izi."; },
       sonuc:{basarili:"başarılı",gecti:"geçti",kaydedildi:"kaydedildi",bekliyor:"bekliyor",hata:"hata",kaldi:"kaldı",sapti:"saptı",eksik:"eksik",yarim:"yarım"}},
     en: {insan:"Human", insanKapi:"Human (gate)", girdi:"INPUT", kapi:"APPROVAL GATE", kapiAlt:"nothing leaves without your yes", cikti:"OUTPUT",
-      odul:"REWARD · MONEY IN · ", durdu:"feed stopped", veriYok:"no data · feed stopped", baslik:"RECLA BRAIN",
+      odul:"REWARD · MONEY IN · ", durdu:"last record ", veriYok:"records unavailable", baslik:"RECLA BRAIN",
       noktaSatir:function(a,b,c,d){ return a+" dots + "+b+" gate events = "+c+" / "+d+" real records · 7 days"; },
-      canli:"last write ", durduSon:"feed stopped · last update ", durduVeri:"feed stopped · no data",
+      canli:"last write ", durduSon:"last record ", durduVeri:"records unavailable",
       dk:" min ago", sa:" h ago", gun:" days ago", tekrar:"replay ", tekrarBitti:"replay done · a new row lights up in real time",
-      az:"reduced motion on · last 30 rows shown still", durduDugme:"feed stopped · replay with the button",
+      az:"reduced motion on · last 30 rows shown still", durduDugme:"the last 30 rows can be replayed with the button",
       dugme:"▶ replay the last 30 records", kapiInsan:"human", kapiRobot:"auditor · human word is in the action ledger; not carried into this feed", kapiIc:"inside",
       satirYok:"no rows", veriAlinmadi:"████ no data: /robots/hareket.json did not answer",
       odulYok:"████ reward source unreadable.", odulSifir:function(z){ return "No evidenced row in the income ledger (measured "+z+"). The code in the robot's mouth is MONEY IN's source trace."; },
@@ -178,7 +199,7 @@
       c.fillStyle = "rgba(27,26,23,.30)";
       kume.liste.forEach(function(v){ var e = k2e(v[0],v[1]); c.fillRect(e.x-px/2, e.y-px/2, px, px); });
       if (p.g > 0.02){
-        c.globalAlpha = Math.min(1,p.g); c.fillStyle = p.kotu ? "#E5484D" : "#1FA84A";
+        c.globalAlpha = Math.min(1,p.g); c.fillStyle = p.kotu ? "#F28B82" : "#1FA84A"; // kötü: Recla Beyni --kotu (eeab1bc3 koyu #F28B82; sahne hep koyu) · F3 DÜZELTME şef fc9292 05:3x
         kume.liste.forEach(function(v){ var e = k2e(v[0],v[1]); c.fillRect(e.x-px/2-0.4, e.y-px/2-0.4, px+0.8, px+0.8); });
         c.globalAlpha = 1;
       }
@@ -192,7 +213,7 @@
     });
 
     c.lineWidth = 4 + kapiIsik*4;
-    c.strokeStyle = kapiIsik > 0.02 ? (kapiRenk === "iyi" ? "#34C759" : "#E8B45A") : "rgba(224,122,87,.9)";
+    c.strokeStyle = kapiIsik > 0.02 ? (kapiRenk === "iyi" ? "#34C759" : "#E8B45A") : "#E8B45A"; // onarım 1 (şef fc9292 F3): boştaki kapı turuncu değil, Recla Beyni amberi (eeab1bc3 --bekle)
     c.beginPath();
     if (L.yatay){ c.moveTo(L.kapi.x, L.kapi.y1); c.lineTo(L.kapi.x, L.kapi.y2); } else { c.moveTo(L.kapi.x1, L.kapi.y); c.lineTo(L.kapi.x2, L.kapi.y); }
     c.stroke(); c.lineWidth = 1;
@@ -225,7 +246,7 @@
     }
     if (!veri || durdu()){
       c.textAlign = "center"; c.textBaseline = "top"; c.font = "600 14px " + mono; c.fillStyle = ink(.9);
-      c.fillText(veri ? t.durdu : t.veriYok, L.W/2, L.yatay ? (L.W < 900 ? 56 : 16) : L.girdi.y + 34);
+      c.fillText(veri ? t.durdu + once(sonKayit() || veri.son_yazim) : t.veriYok + " (" + (veriHata || "████") + ")", L.W/2, L.yatay ? (L.W < 900 ? 56 : 16) : L.girdi.y + 34);
     }
     parcaciklar.forEach(function(p){ c.fillStyle = p.renk; c.fillRect(p.x-3, p.y-3, 6, 6); });
   }
@@ -254,7 +275,7 @@
       yol = [girdi, merkez];
       if (s.tur === "yayin") yol.push(cikti); else if (s.tur === "birlesme") yol.push(kapi, cikti);
     } else yol = [girdi];
-    parcaciklar.push({yol:yol, i:0, t:0, x:girdi.x, y:girdi.y, renk: kotu ? "#E5484D" : "#34C759", s:s});
+    parcaciklar.push({yol:yol, i:0, t:0, x:girdi.x, y:girdi.y, renk: kotu ? "#F28B82" : "#34C759", s:s});
   }
   function ilerle(dt){
     var degisti = false;
@@ -317,7 +338,7 @@
     var dg = $("oynat"); if (dg) dg.textContent = t.dugme;
     if (!veri){
       if (d) d.setAttribute("data-durdu", "1");
-      yaz("durum-yazi", t.durduVeri);
+      yaz("durum-yazi", t.durduVeri + " (" + (veriHata || "████") + ")");
       ["n-gelen","n-beyin","n-kapi","n-cikti","n-deneme","n-gercek"].forEach(function(b){ yaz(b, "████"); });
       var tb0 = $("kayit"); if (tb0){ tb0.textContent = ""; var r0 = tb0.insertRow(), h0 = r0.insertCell(); h0.colSpan = 5; h0.textContent = t.veriAlinmadi; }
       dugmeAc(false); return;
@@ -363,7 +384,7 @@
   function oku(ilk){
     return fetch(KAYNAK, {cache:"no-store"}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(d){
-        var eski = sonGorulen; veri = d;
+        var eski = sonGorulen; veri = d; veriHata = null;
         var enYeni = d.son && d.son[0] ? d.son[0].zaman : null;
         if (ilk) noktalarKur();
         else if (eski && enYeni && enYeni > eski){
@@ -374,7 +395,7 @@
         sonGorulen = enYeni || eski;
         yazilariDoldur(); ciz();
       })
-      .catch(function(){ if (ilk){ veri = null; yazilariDoldur(); ciz(); } });
+      .catch(function(e){ veriHata = /^\d{3}$/.test(e && e.message) ? e.message : (dil() === "en" ? "network error" : "ağ hatası"); if (ilk){ veri = null; yazilariDoldur(); ciz(); } });
   }
 
   var dg = $("oynat"); if (dg) dg.addEventListener("click", tekrarOynat);
