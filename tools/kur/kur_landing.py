@@ -32,7 +32,7 @@ import kur_k
 import denetci_sayi
 from kur_k import FORM_CSS, FORM_JS, teshis_formu
 # E dalgası · anasayfa (2 Eki, E-ADIMI 1 · 3 · 4 · 17): ilk ekran metni ve CSS'i tek kaynaktan; basılı sayfaya cerrahi yama aynı sabitleri kullanır.
-from kur_anasayfa_e import H1_TR, H1_EN, NE_TR, NE_EN, CSS as ILK_CSS, SSS_TR, SSS_EN, TANIM_TR, TANIM_EN
+from kur_anasayfa_e import H1_TR, H1_EN, NE_TR, NE_EN, CSS as ILK_CSS, SSS_TR, SSS_EN
 
 KUR = pathlib.Path(__file__).resolve().parent
 ENVANTER = KUR / "envanter-son.json"
@@ -415,8 +415,8 @@ def landing(takvim=""):
     # 2.3 · HERO
     b.append('<section class="hero hero-v6" id="hero">'
       '<p class="ust-satir" data-giris="1">' + S("Recla'nın sorusu: Paran neden girmiyor?", "Recla's question: Why isn't your money coming in?") + '</p>'
-      # tanım satırı (B58): Recla nedir sorusunun tek cümlelik cevabı; "işi bilen" hedef dilidir, kanıt diye sunulmaz
-      '<p class="giris-cumle" data-giris="2">' + S(TANIM_TR, TANIM_EN)
+      '<p class="giris-cumle" data-giris="2">' + S("Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.",
+                               "To get your name into AI answers, I measure what's missing and, with your approval, set it up in order.")
       + '</p>'
       '<p class="alt" data-giris="3">' + S("Sitesi olan ve müşterisi beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisi.",
                                         "For businesses with a website whose customers aren't coming in as expected. The first step is a free fifteen-minute buyer-leak diagnosis.")
