@@ -415,7 +415,7 @@ def landing(takvim=""):
     # 2.3 · HERO
     b.append('<section class="hero hero-v6" id="hero">'
       '<p class="ust-satir" data-giris="1">' + S("Recla'nın sorusu: Paran neden girmiyor?", "Recla's question: Why isn't your money coming in?") + '</p>'
-      # tanım satırı (B58): Recla nedir sorusunun tek cümlelik cevabı; "işi bilen" hedef dilidir, kanıt diye sunulmaz
+      # tanım satırı: Recla nedir sorusunun tek cümlelik cevabı; "işi bilen" hedef dilidir, kanıt diye sunulmaz
       '<p class="giris-cumle" data-giris="2">' + S(TANIM_TR, TANIM_EN)
       + '</p>'
       '<p class="alt" data-giris="3">' + S("Sitesi olan ve müşterisi beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisi.",
