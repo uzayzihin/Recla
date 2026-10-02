@@ -49,8 +49,9 @@ GORUSME_TR = B("Görüşmeyi insan yapar; robot önce hazırlar, bitince yedi bl
 GORUSME_EN = B("A person makes the call; the robot prepares it first and, when it ends, scores it in seven blocks.")
 CTA_TR = B("On beş dakikalık müşteri kaçağı teşhisini al")
 CTA_EN = B("Get the fifteen-minute customer-leak diagnosis")
-CTA_ALT_TR = B("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.")
-CTA_ALT_EN = B("Name, phone, business name. Free, once, no obligation.")
+# Eski alt satır: yalnız basılı sayfada aranır ve DUGME["abonelik"] alt satırına çevrilir (kur_cevap --ikiz-en); yeni basımda yok.
+CTA_ALT_TR = "Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok."
+CTA_ALT_EN = "Name, phone, business name. Free, once, no obligation."
 # Sayfaya özel düğme (99-URETICI-FISI m.4): görünürlük sayfalarında "müşteri kaçağı" düğmesi konu dışı. Ad /robots'taki kurulu sistemin
 # adı (robots.html k164, birebir); hedef aynı form (/#teshis-formu), alt satır formun alanları (CTA_ALT'ın ilk cümlesi, birebir).
 # Ücretsiz iş yok: ücretsiz olan yalnız teşhis görüşmesidir. Fiyat cümlesi ana sayfanın "Ne kadar tutar?" cevabı (birebir).

@@ -37,7 +37,7 @@ JSON-LD: sayfanın konusu (about) Teknik robotunun Brand düğümü (kur_ortak.M
 python3 tools/kur/kur_cevap.py              # basar (hedef: RECLA_HEDEF ya da depo kökü)
 python3 tools/kur/kur_cevap.py --dayanak    # kaynak izi alıntılarını ham ders dosyalarında arar (yan etkisiz)
 python3 tools/kur/kur_cevap.py --sina       # kırmızı/yeşil (geçici dizinde; depoya yazmaz)
-python3 tools/kur/kur_cevap.py --ikiz-en    # yalnız "abonelik" düğmeli sayfalar, basılı sayfaya: fiyat cümlesi + TR ikizin EN sözlüğü
+python3 tools/kur/kur_cevap.py --ikiz-en    # basılı sayfaya: alt satır fiyat cümlesi (varsayılan + "abonelik" düğmeli) + TR ikizin EN sözlüğü
 python3 tools/kur/kur_cevap.py --ikiz-en-sina   # kırmızı/yeşil (geçici dizinde; depoya yazmaz)
 """
 import os, sys, re, json, html, copy, pathlib, tempfile, shutil, datetime
@@ -691,6 +691,7 @@ def sozluk_js(d):
 # İkiz sayfa öbür dili ikiz adreste sunar; EN sözlüğü cevap-ikiz-en.json'da olan TR ikiz ise EN'yi aynı sayfada da taşır
 # (sitenin ortak TR · EN düğmesi sayfanın kendi data-dil düğmesine basar). Kapı: anahtarlar TR ile birebir, her anahtarda
 # bağlantılar TR ile aynı sırada, boş değer yok, "customer"/"müşteri" yok, ücretsiz iş sözü yok (yalnız teşhis ücretsiz).
+CTA_ESKI = re.compile(r"Ücretsiz, bir kez|Free, once|Get the fifteen-minute customer-leak diagnosis")   # varsayılan düğmeli sayfada kalmamalı
 UCRETSIZ_IS = re.compile(r"Ücretsiz, bir kez|Free, once|ilk vaka çalışması ücretsiz|first case study is free|ilk proje ücretsiz|"
                          r"first project is free|free project|ücretsiz proje", re.I)
 EN_YASAK = re.compile(r"customer|müşteri", re.I)
@@ -731,7 +732,8 @@ def _sozluk_yeri(h, rel):
     return tr, en, j + len(", EN="), k
 
 def ikiz_en_yerinde(hedef=None, yaz=True, metinler=None):
-    """Basılı sayfaya uygular ('abonelik' düğmeli sayfalar; tam basım gerekmez): ücretsiz iş sözü teşhis + fiyat cümlesine,
+    """Basılı sayfaya uygular (varsayılan ve 'abonelik' düğmeli sayfalar; tam basım gerekmez). Varsayılan düğmede yalnız alt satır
+    ("Ücretsiz, bir kez") fiyat cümlesine, EN düğme 'buyer-leak'e döner. 'abonelik' düğmesinde ayrıca: ücretsiz iş sözü teşhis + fiyat cümlesine,
     EN düğmedeki 'customer-leak' 'buyer-leak'e döner; EN sözlüğü olan TR ikiz EN sözlüğünü ve iki dil düğmesini alır.
     Bütün sayfalar kapıdan geçmeden hiçbir dosya yazılmaz; ikinci koşu 0 değişiklik. Dönüş: {rel: değişti mi}."""
     hedef = pathlib.Path(hedef or HEDEF)
@@ -741,7 +743,8 @@ def ikiz_en_yerinde(hedef=None, yaz=True, metinler=None):
     sozluk = ikiz_en_oku() if metinler is None else metinler
     cikti = {}
     for s in tum():
-        if s.get("dugme") != "abonelik":
+        tur = s.get("dugme")
+        if tur not in (None, "abonelik"):
             continue
         rel = sayfa_rel(s)
         yol = hedef/rel
@@ -749,8 +752,14 @@ def ikiz_en_yerinde(hedef=None, yaz=True, metinler=None):
             dur(rel + ": basılı sayfa yok")
         h0 = yol.read_text(encoding="utf-8")
         h = h0
-        for eski, yeni in degis:
+        for eski, yeni in (degis if tur == "abonelik" else degis[:3]):
             h = h.replace(eski, yeni)
+        if tur is None:                             # varsayılan düğme: yalnız alt satır ve EN düğme
+            kalan = CTA_ESKI.findall(h)
+            if kalan:
+                dur("%s: eski alt satır/düğme kaldı (%s)" % (rel, kalan[0]))
+            cikti[rel] = (yol, h0, h)
+            continue
         if s["dil"] == "tr" and rel in sozluk:
             tr, _, a, b = _sozluk_yeri(h, rel)
             h = h[:a] + sozluk_js(ikiz_en_kapisi(rel, tr, sozluk[rel])) + h[b:]
@@ -776,7 +785,8 @@ def ikiz_en_yerinde(hedef=None, yaz=True, metinler=None):
 
 def ikiz_en_sina():
     """Kırmızı: kapı DURMALI ve yazılan dosya 0. Yeşil: dört sayfa yazılır, ikinci koşu 0 değişiklik. Depoya yazmaz."""
-    sayfalar = [sayfa_rel(s) for s in tum() if s.get("dugme") == "abonelik"]
+    sayfalar = [sayfa_rel(s) for s in tum() if s.get("dugme") in (None, "abonelik")]
+    varsayilan = [sayfa_rel(s) for s in tum() if s.get("dugme") is None]
     temel = ikiz_en_oku()
     def kopya():
         d = pathlib.Path(tempfile.mkdtemp(prefix="kur_cevap_ikiz_en_"))
@@ -803,6 +813,8 @@ def ikiz_en_sina():
         ("sözlükte basılı olmayan sayfa", m(lambda x: x.__setitem__("cevap/yok-boyle.html", {})), None),
         ("sayfada başka ücretsiz iş sözü", None, sayfa_boz(Y, "<h2>", "<h2>İlk proje ücretsiz. ")),
         ("dil düğmesi yok", None, sayfa_boz(F, '<div class="dil" role="group" aria-label="Dil / Language">', '<div class="dil-yok">')),
+        ("varsayılan sayfada başka 'Free, once'", None, sayfa_boz(varsayilan[0], "<h2>", "<h2>Free, once. ")),
+        ("varsayılan sayfada başka 'Ücretsiz, bir kez'", None, sayfa_boz(varsayilan[-1], "<h2>", "<h2>Ücretsiz, bir kez. ")),
     ]
     hata = 0
     for ad, metin, boz in kirmizi:
@@ -823,7 +835,9 @@ def ikiz_en_sina():
     ikinci = ikiz_en_yerinde(d)
     n1, n2 = sum(ilk.values()), sum(ikinci.values())
     ok = n2 == 0 and set(ilk) == set(sayfalar)
-    print("  %s yeşil: %d sayfa, ilk koşu %d değişti, ikinci koşu %d" % ("✓" if ok else "✗", len(ilk), n1, n2))
+    eski = [r for r in sayfalar if CTA_ESKI.search((d/r).read_text(encoding="utf-8"))]
+    ok = ok and not eski
+    print("  %s yeşil: %d sayfa, ilk koşu %d değişti, ikinci koşu %d, eski alt satır kalan %d" % ("✓" if ok else "✗", len(ilk), n1, n2, len(eski)))
     hata += 0 if ok else 1
     shutil.rmtree(d, ignore_errors=True)
     print("ikiz-en sınaması: kırmızı %d · yeşil 1 · hata %d" % (len(kirmizi), hata))
@@ -967,8 +981,8 @@ def son_bolum(S, alt=True, tur=None):
     """alt=False: 12 sorunun yazdığı kamusal sayfalar (vaka, dizin). Alt satır ("Ücretsiz, bir kez…") fiyat sözcüğü taşır; koordinatör
     25 Eyl: o sayfalarda fiyat sözcüğü geçmez (kamusal_kapisi). tur: sayfanın düğmesi (CM.DUGME anahtarı; 99-URETICI-FISI m.4:
     müşteri kaçağı düğmesi görünürlük sayfalarında konu dışı). Hedef her sayfada aynı: /#teshis-formu (tek eylem)."""
-    if tur is None:
-        d_tr, d_en, a_tr, a_en = CM.CTA_TR, CM.CTA_EN, CM.CTA_ALT_TR, CM.CTA_ALT_EN
+    if tur is None:                                    # varsayılan: teşhis + fiyat cümlesi (ücretsiz iş yok)
+        d_tr, d_en, a_tr, a_en = CM.DUGME["abonelik"]
     elif tur in CM.DUGME:
         d_tr, d_en, a_tr, a_en = CM.DUGME[tur]
     else:

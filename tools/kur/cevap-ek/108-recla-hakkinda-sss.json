@@ -264,8 +264,8 @@
      "Recla'nın teşhisi gerçekten ücretsiz mi?",
      "Is Recla's diagnosis really free?"
     ],
-    "tr": "Evet. Fiyat: 0. Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok. Hariç olanlar: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dâhil değil.",
-    "en": "Yes. Price: 0. Name, phone, business name. Free, once, no obligation. Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
+    "tr": "Evet. Fiyat: 0. Ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Hariç olanlar: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dâhil değil.",
+    "en": "Yes. Price: 0. Name, phone, business name. The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written. Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -343,7 +343,8 @@
  },
  "birebir": [
   "Teşhisi ve taslağı robot yapar. Son metni sen onaylarsın.",
-  "Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.",
+  "Ad, telefon, işletme adı.",
+  "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
   "Her hafta üç satır rapor gelir: ne yapıldı, ne öğrenildi, sıradaki ne.",
   "Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır.",
   "On beş dakika. Müşterin kim, para nerede kaçıyor.",
