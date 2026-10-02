@@ -1611,7 +1611,7 @@ TERIM_KIRMIZI = [
     ("okunamayan RC_KIMLIK sözlüğü (taranamayan = geçmez)", '<script>window.RC_KIMLIK = {bozuk: 1};</script>'),
     ("betikte setAttribute('aria-label','Lesson 3')", "<script>el.setAttribute('aria-label','Lesson 3');</script>"),
     ("fiil listesinde olmayan 'derse' (isim, yönelme hâli)", "<p>Bu derse göre fiyat yükselir.</p>"),
-    # Baloncuk ipucu (kullanıcı kararı 23 Eyl 09:2x). Eski ipucu geri konursa sayfa DURUR; tabir kapısı "ders/lesson/profesör"
+    # Baloncuk ipucu. Eski ipucu geri konursa sayfa DURUR; tabir kapısı "ders/lesson/profesör"
     # içermeyen eski ipucuları ("izin götürdüğü talimat", "the rule the trail leads to") görmüyordu.
     ("eski ipucu TR 'izin götürdüğü talimat' (kimlikler3.js 09:2x öncesi)",
      _SINA_BALON.replace("@EN", "tap again: Source Trail").replace("@TR", "bir daha dokun: izin götürdüğü talimat")),
