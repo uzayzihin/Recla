@@ -179,6 +179,14 @@ CDN = ['https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production
        'https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js', 'https://cdn.jsdelivr.net/npm/@tanstack/react-query@4.36.1/build/umd/index.production.js']
 
 
+ERISIM_JS = '<script id="app-erisim-js">'
+
+
+def erisim_tekle(bas):
+    """Baş bloktaki eski app-erisim-js kopyalarını kaldırır; basımda APP_UST tek kopyayı ekler (yineleme güvenli: tam 1)."""
+    return re.sub(r'<script id="app-erisim-js">.*?</script>\n?', '', bas, flags=re.S)
+
+
 def ilk_ekran(g):
     """İskelet + dış betikler defer + uygulama betiği belge ayrıştırılınca (defer betiklerden sonra) çalışır."""
     assert g.count(KOK_DIV) == 1
@@ -1216,7 +1224,7 @@ def kur(kampus):
     govde = ilk_ekran(e_app_yamala(govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)))
     css = (K / 'tools/kur/tek_app.src.css').read_text()
     bas = re.sub(r'<header class="app-ust">.*?</script>\n', '', bas, flags=re.S)
-    bas = re.sub(r'<script id="app-erisim-js">.*?</script>\n?', '', bas, flags=re.S)
+    bas = erisim_tekle(bas)
     assert bas.count('<meta charset="utf-8">') == 1
     bas = bas.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + ILK_BAS)
     tam = ic_izsiz(kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + E_APP_CSS + ILK_CSS + '</style>\n' + APP_UST + govde)))   # birleştirici: ic_izsiz (Bilinc/ · Masters/) e-app gizlilik hattıyla tek yolda
@@ -1297,6 +1305,13 @@ def sina():
     def say(ad, kosul): bulgu.append((ad, bool(kosul)))
     ESKI_AD = 'Rea' + 'der Cla' + 'ude'  # isim göçü kapısı: araç eski adı birleşik yazmaz
     say('robotun eski adı 0', ESKI_AD not in s)
+    # yineleme güvenliği: app-erisim-js tam 1; kırmızı örnek: iki fazla kopyalı baş blok ölçütü düşürür, temizleyiciden sonra yine tam 1 olur
+    fazla = s.replace(ERISIM_JS, ERISIM_JS.replace('>', '>/**/') + '</script>\n' + ERISIM_JS, 1).replace(ERISIM_JS, ERISIM_JS.replace('>', '>/**/') + '</script>\n' + ERISIM_JS, 1)
+    say('app-erisim-js tam 1 · kırmızı örnek (3 kopya) yakalanır · temizleyici + basım 1 kopya bırakır',
+        s.count(ERISIM_JS) == 1 and fazla.count(ERISIM_JS) == 3 and (erisim_tekle(fazla[:fazla.index('<header class="app-ust">')]) + APP_UST).count(ERISIM_JS) == 1)
+    say('ilk boyama: app-ilk-css <head> başında · iskelet 1 · dört dış betik defer · uygulama DOMContentLoaded',
+        s.startswith('<!doctype html><html lang="tr"><head><meta charset="utf-8">' + ILK_BAS) and s.count('<i hidden data-ilk-son></i>') == 1
+        and all(s.count(f'<script src="{u}" defer></script>') == 1 for u in CDN) and s.count('<script>\naddEventListener("DOMContentLoaded", () => {') == 1)
     say('iç işaret 0: [TÜRETİLDİ] · "Ders türevi" · "Prototip / araç" (bölüm adı Teknik katman)',
         all(x not in s for x in ('TÜRETİLDİ', 'Ders türevi', 'Prototip / araç')) and '"Bölüm 13 Teknik katman"' in s and '/^örnek fikir · kaynak izi yok|örnek · kaynak izi yok/.test(y.ders)' in s)
     # S8-1: harf duyarsız (eski sınama harf duyarlıydı, "Seçim senin" kaçtı) · iki uzayda: tr küçültme (ölçüt) + katla (CLAUDE.md §2)
