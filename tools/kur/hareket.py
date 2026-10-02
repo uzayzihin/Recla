@@ -3364,8 +3364,8 @@ GUN_PENCERE = 7                                     # en çok bu kadar günün s
 _GUN_EK_IZ = re.compile(r"[\w.-]+/[\w./-]+"                                   # eğik çizgili tanımlayıcı: dal · göreli yol
                         r"|(?<![\w-])[a-z]+-(?=[a-z0-9]*\d)[a-z0-9]{5,}(?![\w-])"          # rakamlı kimlik: dağıtım · önizleme
                         r"|(?<![\w.])[\w-]+\.(?:vtt|srt|pdf|png|jpe?g|svg|webp|zip|docx|xlsx|pptx|log|tsx?|toml|env|db)(?!\w)", re.I)
-GUN_SOZ_YER = "[kullanıcı sözü]"
-_GUN_SOZ = re.compile(r"((?:[Kk]ullan[ıi]c[ıi]|KULLANICI|[Yy]usuf)[^'\"“”‘’]{0,40}?)(['\"“‘][^'\"“”‘’]{1,600}['\"”’]|['\"“‘][^'\"“”‘’]{1,600}$)")
+GUN_SOZ_YER = "[iş ortağı sözü]"
+_GUN_SOZ = re.compile(r"((?:[Kk]ullan[ıi]c[ıi]|KULLANICI|[Yy]usuf|[İi]ş ortağı)[^'\"“”‘’]{0,40}?)(['\"“‘][^'\"“”‘’]{1,600}['\"”’]|['\"“‘][^'\"“”‘’]{1,600}$)")
 _GUN_EPOSTA = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 _GUN_SOZCUK = re.compile(r"[A-Za-zÇĞİÖŞÜÂÎÛçğıöşüâîû][\wçğıöşüâîûÇĞİÖŞÜÂÎÛ]*")
 _GUN_TUR = re.compile(r"^[a-zçğıöşü][a-zçğıöşü -]{0,23}$")
@@ -3403,7 +3403,11 @@ _GUN_IC_KIRP = (
     (re.compile(r"(?<!\w)şef\s+[0-9a-f]{6,8}(?!\w)"), "Recla"),
     (re.compile(r"\bRecla\s+(?=[0-9]*[a-f])[0-9a-f]{6,8}(?!\w)"), "Recla"),
     (re.compile(r"(?<!\w)\[[0-9a-f]{6}\]"), ""),
-    (re.compile(r"((?:[Kk]ullan[ıi]c[ıi]|KULLANICI)(?:n[ıi]n)?)\s+(?:\d{1,2}\s+(?:Eyl|Eki|Ağu|Kas)\w*\s+)?\d{1,2}:\d[0-9x]"), r"\1"),
+    (re.compile(r"(?:[Kk]ullan[ıi]c[ıi]|KULLANICI)(n[ıi]n)?\s+(?:\d{1,2}\s+(?:Eyl|Eki|Ağu|Kas)\w*\s+)?\d{1,2}:\d[0-9x]"),
+     lambda m: "iş ortağının" if m.group(1) else "iş ortağı"),
+    (re.compile(r"\[(?:[Kk]ullan[ıi]c[ıi]) sözü\]|(?<!\w)[Kk]ullan[ıi]c[ıi] sözü"), lambda m: "[iş ortağı sözü]" if m.group(0)[0] == "[" else "iş ortağı sözü"),
+    (re.compile(r"(?<!\w)(oturum)\s+\[?[0-9a-f]{8}\]?(?!\w)"), r"\1"),
+    (re.compile(r"(?<!\w)[Şş]ef(in|e|te|i|ten|le|ler)?(?!\w)"), lambda m: "Recla" + _SEF_EK[m.group(1) or ""]),
     (re.compile(r"\s*\(\s*K\d{2,3}[a-z]?\s*\)"), ""),
     (re.compile(r"(?<![\w-])K\d{2,3}[a-z]?(?![\w-])\s*"), ""),
     (re.compile(r"\s*\(\s*(?:PR\s*)?#\d{1,5}\s*\)"), ""),
@@ -3417,7 +3421,23 @@ _GUN_IC_UC = ((re.compile(r"^\s*[+,;·:]\s*"), ""), (re.compile(r"\s*·\s*$"), "
 _GUN_IC_IZ = re.compile(r"(?:ÖZ-DENETİM|DENETİM|ÜRETİM|ONARIM|LOCAL|WORKTREE)\s*·|(?<![\w-])(?:LOCAL|WORKTREE)(?![\w-])|fiş\s+20\d{6}"
                         r"|(?<!\w)şef\s+\[?[0-9a-f]{6,8}\b|\bRecla\s+(?=[0-9]*[a-f])[0-9a-f]{6,8}(?!\w)|(?<!\w)\[[0-9a-f]{6}\]"
                         r"|(?:[Kk]ullan[ıi]c[ıi]|KULLANICI)(?:n[ıi]n)?\s+(?:\d{1,2}\s+\w+\s+)?\d{1,2}:\d"
-                        r"|(?<![\w-])K\d{2,3}[a-z]?(?![\w-])|\bPR\s*#\d|(?<![\w&#])#\d{1,5}(?!\w)")
+                        r"|(?<![\w-])K\d{2,3}[a-z]?(?![\w-])|\bPR\s*#\d|(?<![\w&#])#\d{1,5}(?!\w)"
+                        r"|(?<!\w)[Şş]ef(?:in|e|te|i|ten|le|ler)?(?!\w)|(?<!\w)oturum\s+\[?[0-9a-f]{8}(?!\w)|[Kk]ullan[ıi]c[ıi] sözü"
+                        r"|[Mm]üşteri(?!metre)")
+
+
+_SEF_EK = {"": "", "in": "'nın", "e": "'ya", "te": "'da", "i": "'yı", "ten": "'dan", "le": " ile", "ler": " oturumları"}
+
+
+def _kelime_katmani(s):
+    """Görünür "müşteri" sitenin kelime katmanıyla çevrilir (iş ortağı · alıcı · aday); tanınmayan ek kapıda durur."""
+    if "üşteri" not in s:
+        return s
+    import kur_kelime
+    try:
+        return kur_kelime.donustur(s, "hareket")[0]
+    except kur_kelime.KelimeDurdu:
+        return s
 
 
 def gun_ic_iz_kirp(s, uc=True):
@@ -3427,6 +3447,7 @@ def gun_ic_iz_kirp(s, uc=True):
         return s
     for rx, y in _GUN_IC_KIRP + _GUN_IC_TOPARLA + (_GUN_IC_UC if uc else ()):
         s = rx.sub(y, s)
+    s = _kelime_katmani(s)
     return s.strip() if uc else s
 
 
@@ -3529,10 +3550,10 @@ def gun_suz(metin, sozluk=None, sozcukler=frozenset(), igne=frozenset(), ifadele
     if not isinstance(metin, str):
         return None, "bicim"
     o = re.sub(r"[\x00-\x1f\x7f-\x9f]+", " ", metin).replace("—", "·").replace("–", "-").strip()
-    o = gun_ic_iz_kirp(o)
     # Kullanıcının birebir sözü yalnız onay alanında değil, hedef/sonuç metninde de alıntılanıyor (ölçüm 28 Eyl: "kullanıcı 02:0x '…'"):
     # tırnak içi söz yayınlanmaz, yerine "[kullanıcı sözü]" yazılır (sözün VARLIĞI görünür, içeriği değil).
     o = _GUN_SOZ.sub(lambda m: m.group(1) + GUN_SOZ_YER, o)
+    o = gun_ic_iz_kirp(o)
     if _OZ_SIR.search(o):
         return None, "sir"
     if _GUN_EPOSTA.search(o):
@@ -3687,14 +3708,13 @@ def oturum_satirlari(gunler, simdi, kok=None, say=None):
         if ilk is None:
             say["okunamadi"] = say.get("okunamadi", 0) + 1
             continue
-        kk = kisa_kimlik(yol.stem)
         gi = gun_of(ilk)
         if gi in out:
-            out[gi].append(_gun_satir(ilk, "oturum", "H12", "oturum " + kk, "oturum açıldı", sn="acildi"))
+            out[gi].append(_gun_satir(ilk, "oturum", "H12", "oturum", "oturum açıldı", sn="acildi"))
         if son and son != ilk and (simdi - son) > dt.timedelta(minutes=SESSIZ_DK):
             gs = gun_of(son)
             if gs in out:
-                out[gs].append(_gun_satir(son, "oturum", "H14", "oturum " + kk, "oturum sustu", sn="sustu"))
+                out[gs].append(_gun_satir(son, "oturum", "H14", "oturum", "oturum sustu", sn="sustu"))
         say["dosya"] = say.get("dosya", 0) + 1
     return out
 
@@ -3855,8 +3875,6 @@ def gun_kapisi(p, sozluk=None, igne=frozenset(), ifadeler=frozenset()):
                 continue                                # null = alan süzgeçte gizlendi (sayfada "ayrıntı gizli")
             if not isinstance(v, str) or len(v) > GUN_UST + 2:
                 dur("metin alanı biçimi")
-            if a == "r" and re.match(r"^oturum [0-9a-f]{6,8}$", v):
-                continue                                # oturum kısa kimliği (kisa_kimlik): sha değil, sınıf paketinde de yayında
             if gun_iz(v, sozluk, ifadeler):
                 dur("'%s' alanında iz" % a)
             kv = katla(v)
@@ -3893,6 +3911,8 @@ def gun_ic_iz_yeniden(dizin):
         for s in p["satirlar"]:
             for a in ("r", "t", "h", "o"):
                 y = gun_ic_iz_kirp(s[a])
+                if isinstance(y, str) and len(y) > GUN_UST:
+                    y = y[:GUN_UST].rsplit(" ", 1)[0] + " …"
                 if y != s[a]:
                     s[a] = y; n += 1
             if s["pr"] is not None:
@@ -3914,8 +3934,9 @@ def sina_gun_ic_iz():
     kirmizi = [("LOCAL · Kayıt robotu: onarım", "Kayıt robotu: onarım"), ("WORKTREE · liste", "liste"),
                ("DENETİM · kadro", "Denetim · kadro"), ("PB v2 SONUC (fiş 20260928-2234)", "PB v2 SONUC"),
                ("fiş 20260928-1902 GEÇER", "fiş GEÇER"), ("şef 06ca9f03", "Recla"), ("şef [87765c] kararı", "Recla kararı"),
-               ("Recla 1495f1d1 ölçtü", "Recla ölçtü"), ("eşik (kullanıcı 03:17)", "eşik (kullanıcı)"),
-               ("kullanıcı 29 Eyl 01:14 onayı", "kullanıcı onayı"), ("robot arşivlendi (K38)", "robot arşivlendi"),
+               ("Recla 1495f1d1 ölçtü", "Recla ölçtü"), ("eşik (kullanıcı 03:17)", "eşik (iş ortağı)"),
+               ("kullanıcı 29 Eyl 01:14 onayı", "iş ortağı onayı"), ("oturum 72ebc5ec", "oturum"), ("yeni şefe devir", "yeni Recla'ya devir"),
+               ("şefin kararı [kullanıcı sözü]", "Recla'nın kararı [iş ortağı sözü]"), ("müşteri portalı", "iş ortağı portalı"), ("robot arşivlendi (K38)", "robot arşivlendi"),
                ("K59 robotuna iletildi", "robotuna iletildi"), ("PR #114 kapı", "PR kapı"), ("#96 denetçi", "PR denetçi"),
                ("çakışma (∩ #75/#77)", "çakışma (∩ PR)"), ("açık PR 1 (#44)", "açık PR 1")]
     ok = 0
@@ -3923,7 +3944,7 @@ def sina_gun_ic_iz():
         y = gun_ic_iz_kirp(g)
         assert y == b and not gun_ic_iz_var(y) and gun_ic_iz_var(g), ("iç iz süzgeci", g, y)
         ok += 1
-    for temiz in ("tip prototipi ölçüldü, taşma 0", "renk #[gizli] ve #151515", "oturum 72ebc5ec", "H11 çip · 12 satır", "0K228JT kimliği"):
+    for temiz in ("tip prototipi ölçüldü, taşma 0", "renk #[gizli] ve #151515", "oturum açıldı", "H11 çip · 12 satır", "0K228JT kimliği"):
         assert gun_ic_iz_kirp(temiz) == temiz and not gun_ic_iz_var(temiz), ("yeşil bozuldu", temiz)
         ok += 1
     assert gun_aktor("06ca9f03") == "Recla"

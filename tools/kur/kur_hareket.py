@@ -1290,7 +1290,7 @@ def sina_ic_iz_yerinde():
                  .replace(" · olcum<br>", " · olcum · PR #114 · kanıt kayıtlı<br>")
     y, n = hh_ic_iz_yerinde(kirli)
     assert n >= 4 and not H.gun_ic_iz_var(html.unescape(y)) and y.count('value="Recla"') == 1, ("kırmızı kaçtı", y)
-    assert "· olcum · kanıt kayıtlı<br>ölçüm · PR (kullanıcı)</li>" in y, y
+    assert "· olcum · kanıt kayıtlı<br>ölçüm · PR (iş ortağı)</li>" in y, y
     try:
         hh_ic_iz_yerinde(temiz.replace("</ol>", "</ol>").replace("<select data-hh-alan=\"t\">", "<select data-hh-alan=\"x\">"))
         raise AssertionError("bölge sayısı kapısı kaçtı")
