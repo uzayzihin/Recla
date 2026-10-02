@@ -1093,7 +1093,7 @@ TEPE_ROBOT = {"run-keyboard": "the-reader", "reader-robot": "reader-claude", "on
 # İnsan olan yalnız The Reader (6. Robot ve 1-5. Robot, kullanıcı 25 Eyl 23:0x: "bunlar insan degil").
 INSAN_METIN = {
   "the-reader": ("The Reader · The Run Keyboard", "The Reader · The Run Keyboard",
-      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Recla ile iç içedir. The Run Keyboard'un kendi işi: The Reader'ın yazıp Enter'a bastığı her mesajı Recla'ya iletir. Tuşun arkasındaki robot hareketi kayda geçer; bugünkü Enter sayısı aşağıda.",
+      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, The Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Recla ile iç içedir. The Run Keyboard'un kendi işi: The Reader'ın yazıp Enter'a bastığı her mesajı Recla'ya iletir. Tuşun arkasındaki robot hareketi kayda geçer; bugünkü Enter sayısı aşağıda.",
       "The two together are one robot; neither is a robot on its own. The Reader is the person at the Run Keyboard and the system's root key: they open the accounts and give the “yes”; the robots do the rest. The Run Keyboard is interlocked with Recla. What The Run Keyboard itself does: it carries every message The Reader types and sends with Enter to Recla. The robot activity behind the key goes on the record; today's Enter count is below."),
 }
 TEPE_METIN = {

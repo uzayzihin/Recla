@@ -55,7 +55,7 @@ def adlar():
 
 # B8 · E9 (birleştirici 2 Eki): parca/*.json sayfalarından üst menü girdileri (ust_menu: true). Gruplar: /zincir (alt: menu_alti) ·
 #   /mentor (alt: /zincir/<site>/mentor) · /satin-al · /teshis/takip · /app/runkeyboard Giriş'in altında. Kısa ad = başlığın ilk parçası.
-MENU_EN = {"/zincir": "Chain", "/mentor": "Mentor", "/satin-al": "Buy", "/teshis/takip": "After the form", "/app/runkeyboard": "Run Keyboard",
+MENU_EN = {"/zincir": "Chain", "/mentor": "Mentor", "/satin-al": "Buy", "/teshis/takip": "After the form", "/app/runkeyboard": "The Run Keyboard",
            "/zincir/pcssoft": "PCSsoft", "/zincir/cryptohighway": "CryptoHighway", "/zincir/uzayzihin": "uzayzihin",
            "/zincir/cryptohighway/mentor": "Where CryptoHighway stands"}
 def menu_ek():
@@ -67,6 +67,9 @@ def menu_ek():
         for x in json.loads(pathlib.Path(f).read_text()).get('sayfalar', []) or []:
             if x.get('ust_menu'): sayfa[x['yol'].rstrip('/') or '/'] = x
     kisa = lambda y: (sayfa[y].get('menu_adi') or sayfa[y]['baslik'].split(' · ')[0]).strip()
+    MENU_TR = {'/app/runkeyboard': 'The Run Keyboard'}  # şef kararı 2 Eki: özel ad çevrilmez (S4)
+    _kisa = kisa
+    kisa = lambda y: MENU_TR.get(y) or _kisa(y)
     ogd = lambda y: {"yol": y, "tr": kisa(y), "en": MENU_EN.get(y, kisa(y))}
     out, kullanilan = [], set()
     if '/app/runkeyboard' in sayfa: out.append(dict(ogd('/app/runkeyboard'), ust="/app")); kullanilan.add('/app/runkeyboard')
