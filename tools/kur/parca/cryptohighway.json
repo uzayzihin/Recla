@@ -1,0 +1,48 @@
+{
+  "kod": "cryptohighway",
+  "sayfalar": [
+    {
+      "yol": "/zincir/cryptohighway",
+      "baslik": "CryptoHighway",
+      "ust_menu": true,
+      "app_menu": true,
+      "sitemap": false,
+      "grup": "zincir",
+      "dosya": "zincir/cryptohighway/index.html"
+    },
+    {
+      "yol": "/zincir/cryptohighway/marka",
+      "baslik": "CryptoHighway · kendi renkleri",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false,
+      "grup": "zincir",
+      "dosya": "zincir/cryptohighway/marka/index.html"
+    }
+  ],
+  "dosyalar": [
+    "zincir/cryptohighway/index.html",
+    "zincir/cryptohighway/marka/index.html",
+    "zincir/cryptohighway/llms.txt",
+    "tools/kur/kur_zincir_cryptohighway.py",
+    "tools/kur/zincir_cryptohighway_olc.mjs"
+  ],
+  "rewrite": [],
+  "bagimli_baglar": [
+    "/zincir",
+    "/zincir/pcssoft",
+    "/zincir/uzayzihin"
+  ],
+  "dokunulmayan": [
+    "/cryptohighway (Recla görünürlük sayfası)",
+    "/satoshiskeyboard"
+  ],
+  "not": "vercel.json cleanUrls:true → /zincir/cryptohighway rewrite istemez. Menü: recla.app üst menüde ve /app yan menüde 'zincir' grubunun altında 'CryptoHighway' (S14/A7: CryptoHighway tek iş; Satoshi's Keyboard ayrı menü girdisi DEĞİL, bu işin içindeki proje). sitemap'e GİRMEZ (E madde 6, K1481); sayfa noindex,nofollow, canonical https://cryptohighway.app/. Sayfa üç bağı zincir-onizleme, pcssoft ve uzayzihin işçilerinin yollarına veriyor; kendi ağacımda 404, birleştirmeden sonra 200 ölçülmeli. Varsayılan /zincir/cryptohighway PPB (A24); CH marka rengi (#2DD4A8, K1832) ikinci seçenek /zincir/cryptohighway/marka (menüde yok, sayfalar arası seçici/bağ yok; karşılaştırma girdisi yukarıda). Gizlilik: üretici yazmadan önce süzer (python3 tools/kur/kur_zincir_cryptohighway.py --kirmizi = 16/16). Ölçüm: node tools/kur/zincir_cryptohighway_olc.mjs <KANIT> (+ --kirmizi).",
+  "karsilastirma": {
+    "baslik": "CryptoHighway rengi · PPB ↔ marka",
+    "sol": "/zincir/cryptohighway",
+    "sag": "/zincir/cryptohighway/marka/",
+    "soz": "A24 birebir",
+    "ders": "K1832"
+  }
+}
