@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#F6F4EF"><link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>:root{color-scheme:light dark;
   --zemin:#F6F4EF; --kart:#FCFBF8; --murekkep:#1E1D1A; --soluk:#5B564F; --cizgi:rgba(30,29,26,.12);
-  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --pill:#1C1B18; --pill-yazi:#F6F4EF;
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --pill:#1C1B18; --pill-yazi:#F6F4EF; --golge-buyuk:0 6px 20px rgba(0,0,0,.14);
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --zemin:#1B1A17; --kart:#232220; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.14);
-  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --pill:#F6F4EF; --pill-yazi:#1B1A17}}
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --pill:#F6F4EF; --pill-yazi:#1B1A17; --golge-buyuk:0 6px 20px rgba(0,0,0,.5)}}
 :root[data-theme="dark"]{
   --zemin:#1B1A17; --kart:#232220; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.14);
-  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --pill:#F6F4EF; --pill-yazi:#1B1A17}
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --pill:#F6F4EF; --pill-yazi:#1B1A17; --golge-buyuk:0 6px 20px rgba(0,0,0,.5)}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
@@ -36,8 +36,11 @@ ul,ol{padding-left:22px;margin:12px 0 0}
 li{margin-top:10px}
 .cevap{background:var(--vurgu-acik);border-radius:14px;padding:18px 16px;margin-top:40px}
 .cevap h2{margin-top:0}
-.cta{display:block;text-align:center;margin-top:16px;padding:14px 18px;min-height:48px;border-radius:999px;background:var(--pill);color:var(--pill-yazi);font-weight:700;text-decoration:none}
-.cta:focus-visible{outline:3px solid var(--vurgu);outline-offset:3px}
+/* S12-2: tek düğme /robots ve /yatirimci ile aynı mürekkep hap (.pill, yatirimci.html ile birebir); ayrı .cta tipi yok */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pill);color:var(--pill-yazi);border:0;border-radius:99px;padding:15px 24px;font:600 16px/1 var(--sans);cursor:pointer;box-shadow:var(--golge-buyuk);text-decoration:none;min-height:48px}
+.eylem{margin-top:16px}
+.eylem .pill{width:100%}
+.pill:focus-visible{outline:3px solid var(--vurgu);outline-offset:3px}
 footer{margin-top:40px;color:var(--soluk);font-size:14px}</style>
 <!--rc-proto--><script>(function(){try{if(!sessionStorage.getItem("rc-oturum")){["rc-proto","rc-ppv","rc-alt","rc-yz"].forEach(function(k){localStorage.removeItem(k)});var B=JSON.parse(localStorage.getItem("rc-pb2")||"{}")||{};if(B.zemin||B.sahne){delete B.zemin;delete B.sahne;localStorage.setItem("rc-pb2",JSON.stringify(B))}sessionStorage.setItem("rc-oturum","1")}}catch(e){}try{var pr=/^\/(karsilastirma|pb)(\/|$)/.test(location.pathname)||window.self!==window.top,q=new URLSearchParams(pr?location.search:""),L={},d=document.documentElement;try{if(pr)L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";var bs=(q.has("baslik")?q.get("baslik"):L.baslik||"").toLowerCase();if(bs!=="tip")bs="claude";d.setAttribute("data-baslik",bs);if((q.has("palet")||q.has("tema")||q.has("baslik"))&&!q.has("onizle")){try{var Y={};for(var k in L)Y[k]=L[k];Y.v=2;Y.palet=p;Y.tema=t;Y.baslik=bs;localStorage.setItem("rc-proto",JSON.stringify(Y))}catch(e){}}var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\/pb\/?$/.test(location.pathname);if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}else if(th){d.setAttribute("data-theme",th);}}catch(e){}})();</script><link rel="stylesheet" href="/prototip/palet-site.css"><link rel="stylesheet" href="/prototip/cerceve.css"><script src="/prototip/serit.js" defer></script><script>(function () {
 try {
@@ -366,7 +369,7 @@ window.__pb2Hedef = hedefler;
 <section class="cevap" id="cevap">
 <h2>Üç cevap ve görüşme saati</h2>
 <p>Düğme, üç soruyu ve görüşme satırını hazır yazılmış bir e-posta açar. Her soruda seçeneklerden birini bırakıp görüşme satırına size uyan gün ve saati yazmanız yeter. Timeturk alan adlı kurumsal adresinizden gönderirseniz sayfanın devamı da o adrese gelir. Aynı cevapları WhatsApp'tan da yazabilirsiniz.</p>
-<a class="cta" href="mailto:hello@recla.app?subject=Timeturk%3A%20%C3%BC%C3%A7%20cevap%20ve%20g%C3%B6r%C3%BC%C5%9Fme%20saati&amp;body=1%29%20Esas%20site%20adresi%3A%20timeturk.com%20/%20timeturk.com.tr%0A2%29%20T%C3%BCrk%C3%A7e%20Vikipedi%27de%20benimle%20ayn%C4%B1%20ad%C4%B1%20ta%C5%9F%C4%B1yan%20ki%C5%9Fi%20maddesi%3A%20beni%20anlat%C4%B1yor%20/%20ad%20benzerli%C4%9Fi%0A3%29%20%22Ba%C4%9F%C4%B1ms%C4%B1z%22%20ve%20%22%C4%B0stanbul%20merkezli%22%20diye%20tan%C4%B1tmak%2C%20beni%20kurucu%20olarak%20yazmak%3A%20do%C4%9Fru%20/%20do%C4%9Fru%20de%C4%9Fil%0A%0A15-20%20dakikal%C4%B1k%20g%C3%B6r%C3%BC%C5%9Fme%20i%C3%A7in%20size%20uyan%20g%C3%BCn%20ve%20saat%3A%20%0A">Cevapları e-postayla gönderin</a>
+<p class="eylem"><a class="pill" href="mailto:hello@recla.app?subject=Timeturk%3A%20%C3%BC%C3%A7%20cevap%20ve%20g%C3%B6r%C3%BC%C5%9Fme%20saati&amp;body=1%29%20Esas%20site%20adresi%3A%20timeturk.com%20/%20timeturk.com.tr%0A2%29%20T%C3%BCrk%C3%A7e%20Vikipedi%27de%20benimle%20ayn%C4%B1%20ad%C4%B1%20ta%C5%9F%C4%B1yan%20ki%C5%9Fi%20maddesi%3A%20beni%20anlat%C4%B1yor%20/%20ad%20benzerli%C4%9Fi%0A3%29%20%22Ba%C4%9F%C4%B1ms%C4%B1z%22%20ve%20%22%C4%B0stanbul%20merkezli%22%20diye%20tan%C4%B1tmak%2C%20beni%20kurucu%20olarak%20yazmak%3A%20do%C4%9Fru%20/%20do%C4%9Fru%20de%C4%9Fil%0A%0A15-20%20dakikal%C4%B1k%20g%C3%B6r%C3%BC%C5%9Fme%20i%C3%A7in%20size%20uyan%20g%C3%BCn%20ve%20saat%3A%20%0A">Cevapları e-postayla gönderin</a></p>
 </section>
 </main>
 <footer>Bu sayfa yalnız size gönderildi; arama motorlarına kapalıdır ve başka bir sayfadan bağlantı verilmez.</footer>

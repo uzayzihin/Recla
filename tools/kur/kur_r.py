@@ -944,6 +944,17 @@ _khero = _kkd(lambda mm: '<section class="hero"><h1>' + mm.s("Robotlar ve araçl
     '<p class="kayit-bag"><a href="/robots">' + mm.s("Robotlar sayfasına dön: kadro, sistemler ve sayılar", "Back to the robots page: crew, systems and numbers") +
     "</a></p></section>")
 _KLISTE = _kkd(_KD.robot_listesi, ENV, _CIP, set(KIM)) + _kkd(_KD.arac_listesi_bolumu, ENV, _CIP, set(KIM))
+# S9-3 · K59b (kullanıcı 29 Eyl 02:43 "Müşteri sayfasından çıksın"): görev adı ders başlığından türeyen satırlarda iç dil
+# ("Deploy/Command Your Subagents Army" → "… Subagents Army robotu") kapalı <details> açılınca görünüyordu. Ad listesinde
+# "Subagents Army" → "Subagents"; kalan iç dil kur_hareket.ic_maske ile (tek sözlük); çevrilemeyen kalırsa BASILMAZ.
+# Ders başlığının kendisi (RC_KIMLIK baloncuk sözlüğü: kaynak adı) değişmez.
+def _k59b_hucre(m_):
+    t_ = re.sub(r"(?i)(?<![A-Za-z])(subagents)\s+army(?![A-Za-z])", r"\1", m_.group(1))
+    y_ = _HK.ic_maske(t_)
+    if y_ is None:
+        sys.exit("K59b: kadro satırında çevrilemeyen iç dil (%s…). /robots/kadro BASILMADI" % t_[:24])
+    return "<td>" + y_ + "</td>"
+_KLISTE = re.sub(r"<td>([^<]*)</td>", _k59b_hucre, _KLISTE)
 _KD.kadro_kapisi(_khero + _KLISTE, list(km.tr.values()), list(km.en.values()))
 _KD.rozet_kapisi(_KLISTE, km.en)
 _kimza = ('<p class="imza">' + km.s(

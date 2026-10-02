@@ -93,7 +93,7 @@ function sorunlar({ cfg, dosyalar, metin }) {
   if ((h.match(/<h1[\s>]/g) || []).length !== 1) s.push('h1 sayısı');
   const govde = h.split('</head>')[1] || '';
   const hrefler = [...govde.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
-  const cta = [...govde.matchAll(/class="cta"/g)].length;
+  const cta = [...govde.matchAll(/class="pill"/g)].length - [...govde.matchAll(/class="cta"/g)].length; // S12-2: tek düğme ortak .pill, .cta 0
   if (cta !== 1 || hrefler.length !== 1 || !hrefler[0].startsWith('mailto:hello@recla.app?')) s.push(`tek CTA (cta ${cta}, bağlantı ${hrefler.length})`);
   const g = katla(gorunen(govde) + ' ' + decodeURIComponent(hrefler.join(' ')));
   if (FIYAT.test(g)) s.push(`fiyat sözü: ${g.match(FIYAT)[0]}`);
