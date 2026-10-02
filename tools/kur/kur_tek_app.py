@@ -755,6 +755,23 @@ def uyum_yamala(y):
         y.s = y.s.replace(a, b)
 
 
+# F5 (2 Eki · şef fark listesi · T18 "musteri demicez"): /app'in bütün metninde "müşteri" 0. Kelime tools/kur/f5_kelime.json'dan
+#   (kaynak: AD-TABLOSU-SONUC client → iş ortağı · prospect → aday · client'ın alıcısı → alıcı/gelenler [TÜRETİLDİ]); önce özel ifadeler, kalan
+#   her biçim aday'a ekiyle çevrilir; bilinmeyen ek basımı durdurur.
+def musterisiz(s):
+    j = json.loads((K / 'tools/kur/f5_kelime.json').read_text())
+    for a, b in j['ozel']:
+        if a not in s: sys.exit(f'F5 EŞLEŞME 0: {a!r}')
+        s = s.replace(a, b)
+    def cevir(m):
+        ek = m.group(2)
+        if ek not in j['ek']: sys.exit(f'F5 bilinmeyen ek: {m.group(0)!r}')
+        return ('A' if m.group(1) == 'M' else 'a') + 'day' + j['ek'][ek]
+    s = re.sub(r'([Mm])üşteri(\w*)', cevir, s)
+    assert 'üşteri' not in s
+    return s
+
+
 def s82_yamala(y):
     for a, b in S82_YAMA + S82_APP_YAMA: y.r(a, b)
 
@@ -770,7 +787,7 @@ def kur(kampus):
     govde = govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)
     css = (K / 'tools/kur/tek_app.src.css').read_text()
     bas = re.sub(r'<header class="app-ust">.*?</script>\n', '', bas, flags=re.S)
-    (K / 'app/index.html').write_text(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + '</style>\n' + APP_UST + govde)
+    (K / 'app/index.html').write_text(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + '</style>\n' + APP_UST + govde))
 
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──
@@ -864,7 +881,7 @@ def sina():
     say('müşteri detayı: durum · Recla\'ya sor · Mesajlaşma', all(x in g for x in ('LEAD_DURUM', "Recla'ya sor (bu lead için)", 'Mesajlaşma')))
     say('"Gönder" etiketi 0', 'aria-label="Gönder"' not in g)
     # S14-2: korunan 4 ekran canlıdaki işlevle (ölçüm: tek_app_esit.mjs); burada yalnız yapı kapısı
-    say('S14-2 karşılama: canlının 3 başlangıç adımı', all(x in g for x in ('["İlk müşteri adaylarını bul"', '["İlk taslağı hazırla ve onayla"', '["Göndermek için Gmail\'i bağla"')))
+    say('S14-2 karşılama: canlının 3 başlangıç adımı', all(x in g for x in ('["İlk adayları bul"', '["İlk taslağı hazırla ve onayla"', '["Göndermek için Gmail\'i bağla"')))
     say('S14-2 geri bildirim: kopyala + yönerge kullanıcı balonu + Yeniden sorusu', all(x in g for x in ('aria-label="Kopyala"', 'const YENIDEN_SORU', 'if (yon) { gecmisEkle(yon); ekle({kim: "s", metin: yon}); }')))
     say('S14-2 robot kartı: canlı adım komutu gider, uydurma kural 0', 'const CANLI_ROBOT = {' in g and 'ui.yeniSohbet(a[2]' in g and 'Bu üç satır örnek' not in g)
     say('S14-2 müşteri: durum bildirimi + kazanıldı tutarı + canlı istem', all(x in g for x in ('`Durum: ${LEAD_ETIKET[k]}', 'kazanıldı. Satış tutarı (TL)?', 'SOR_ISTEM[k](leadBaglam(m), dur)')))

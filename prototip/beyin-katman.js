@@ -13,22 +13,22 @@
   var AZ = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var DURDU_DK = 60, YOKLAMA_MS = 60000, ADIM_MS = 520, EN_COK = 10;
   var KUME = [["organizasyon", "Organizasyon", "ORG", "Organization"], ["site", "Site", "SİTE", "Site"], ["satis", "Satış", "SATIŞ", "Sales"], ["kurulum", "Kurulum", "KURULUM", "Setup"],
-    ["musteri-bulma", "Müşteri bulma", "BULMA", "Customer finding"], ["birlestirme", "Birleştirme", "BİRLEŞ", "Merging"], ["yayin", "Yayın", "YAYIN", "Publishing"], ["akis", "Akış", "AKIŞ", "Flow"]];
+    ["musteri-bulma", "Aday bulma", "BULMA", "Prospect finding"], ["birlestirme", "Birleştirme", "BİRLEŞ", "Merging"], ["yayin", "Yayın", "YAYIN", "Publishing"], ["akis", "Akış", "AKIŞ", "Flow"]];
   var KOTU = {hata: 1, kaldi: 1, sapti: 1, eksik: 1, yarim: 1};
   var S = {
     tr: {baslik: "RECLA BEYNİ", kapi: "ONAY KAPISI", kapiAlt: "sen onaylamadan gitmez", girdi: "GİRDİ", cikti: "ÇIKTI", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "boşta", yeni: "yeni hareket", durdu: "akış durdu", okunuyor: "veri okunuyor…", canli: "son yazım ", durduSon: "akış durdu · son güncelleme ",
       veriYok: "akış durdu · veri alınamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
       bekliyor: " bekliyor", tekrar: "▶ tekrar", nehir: "AKIŞ NEHRİ · son ", satir: " satır", kaynak: "KAYNAK İZİ", kimlik: " kaynak izi kimliği", dis: " dış bağlantı",
-      buCevap: "BU SAYFA", kart: "kart: ", kartYok: "müşteri kartı yok", akisYok: "bu müşteri için canlı akış yok", izler: " iz", cizildi: " çizildi",
-      sahipSatir: " satır bu müşterinin (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
+      buCevap: "BU SAYFA", kart: "kart: ", kartYok: "iş ortağı kartı yok", akisYok: "bu iş ortağı için canlı akış yok", izler: " iz", cizildi: " çizildi",
+      sahipSatir: " satır bu iş ortağının (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
       sinaps: "Recla Beyni: çalışan robot = ışık · onay kapısı = çizgi", robotYok: "bu robotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
     en: {baslik: "RECLA BRAIN", kapi: "APPROVAL GATE", kapiAlt: "nothing leaves without your yes", girdi: "INPUT", cikti: "OUTPUT", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "idle", yeni: "new movement", durdu: "feed stopped", okunuyor: "reading data…", canli: "last write ", durduSon: "feed stopped · last update ",
       veriYok: "feed stopped · no data", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
       bekliyor: " waiting", tekrar: "▶ replay", nehir: "FLOW RIVER · last ", satir: " rows", kaynak: "SOURCE TRACE", kimlik: " source-trace ids", dis: " outside links",
-      buCevap: "THIS PAGE", kart: "card: ", kartYok: "no customer card", akisYok: "no live feed for this customer", izler: " traces", cizildi: " drawn",
-      sahipSatir: " rows are this customer's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named robots", calisan: " running", sistem: " systems", arac: " tools",
+      buCevap: "THIS PAGE", kart: "card: ", kartYok: "no client card", akisYok: "no live feed for this client", izler: " traces", cizildi: " drawn",
+      sahipSatir: " rows are this client's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named robots", calisan: " running", sistem: " systems", arac: " tools",
       sinaps: "Recla Brain: running robot = light · approval gate = line", robotYok: "no row for this robot in the last 30", robotSon: "last row ", nokta: "1 dot = 1 record"}
   };
   function dil() { return (kok.lang || "tr").slice(0, 2) === "en" ? "en" : "tr"; }
@@ -309,7 +309,7 @@
     var t = T(), v = this.akisi(), parca = [], el = this.el;
     if (this.tur === "musteri") {
       var k = V.kart[this.id];
-      parca.push(k ? t.kart + [k.tur, k.alt, k.odeme].filter(Boolean).join(" · ") + " · " + t.sonHareket + gunYaz(k.son_hareket) : t.kartYok);
+      parca.push(k ? t.kart + [k.tur === "müşteri" ? (t === S.tr ? "iş ortağı" : "client") : k.tur, k.alt, k.odeme].filter(Boolean).join(" · ") + " · " + t.sonHareket + gunYaz(k.son_hareket) : t.kartYok);
       if (!V.sahip[this.id]) { parca.unshift(t.akisYok + " → " + t.durdu); el.setAttribute("data-durdu", ""); this.durumBas(parca); this.dugme.disabled = true; return; }
       if (v && v.son) parca.push(v.son.filter(function (s) { return s.sahip === this.id; }, this).length + t.sahipSatir);
     }

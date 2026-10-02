@@ -39,6 +39,9 @@ import { join, dirname, extname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
+// F5 (2 Eki): P'de "müşteri" 0; P tarafındaki metin seçicileri ve karşılaştırma aynı kelime haritasından (tools/kur/f5_kelime.json, üretici musterisiz ile aynı)
+const F5 = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'f5_kelime.json'), 'utf8'));
+const pk = m => { let x = String(m); for (const [a, b] of F5.ozel) x = x.split(a).join(b); return x.replace(/([Mm])üşteri([\p{L}]*)/gu, (z, h, e) => e in F5.ek ? (h === 'M' ? 'A' : 'a') + 'day' + F5.ek[e] : z); };
 const require = createRequire('/Users/thereader/.robot/node_modules/');
 const { chromium } = require('playwright');
 const K = process.env.TEK_KOK || join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -254,9 +257,9 @@ const canliMusteri = async (s, ad) => {
 };
 const pMusteri = async s => { await acP(s, 'a-musteridetay'); };
 // deneme 4 · P hâlleri: Y = #a-musteridetay (MONEY IN yolu seçili: 2 örnek aday + 2 taslak, 1 paket) · A = İlk müşteri adaylarını bul → Müşterilere ekle (3 aday, taslak yok)
-const sekmeTik = (s, ad) => tikla(s.p, s.p.locator('button.sekme', { hasText: ad }), 1400);
+const sekmeTik = (s, ad) => s.p.evaluate(a => { const b = [...document.querySelectorAll('button.sekme')].find(x => x.textContent.includes(a)); if (!b) throw new Error('sekme yok: ' + a); b.click(); }, pk(ad)).then(() => s.p.waitForTimeout(1400));  // F4: sekme çubuğu görünmez (Q2), düğme DOM'da; ulaşılabilirlik F4 kapısında
 const pKarsilaY = async s => { await acP(s, 'a-musteridetay'); await sekmeTik(s, 'Sohbet'); };
-const pAraEkle = async s => { await acP(s, 'a'); await tikla(s.p, s.p.locator('.gorev', { hasText: 'İlk müşteri adaylarını bul' }), 3600); await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) button', { hasText: 'Müşterilere ekle' }).last(), 1600); };
+const pAraEkle = async s => { await acP(s, 'a'); await tikla(s.p, s.p.locator('.gorev', { hasText: pk('İlk müşteri adaylarını bul') }), 3600); await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) button', { hasText: pk('Müşterilere ekle') }).last(), 1600); };
 const pKarsilaA = async s => { await pAraEkle(s); await tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .nav .geri'), 1200); };
 const pMusteriA = async s => { await pKarsilaA(s); await sekmeTik(s, 'Müşteriler'); await tikla(s.p, s.p.locator('.sekme-kok:not([hidden]) button.satir', { hasText: leadA.business_name }), 1400); };
 const canliMusteriA = s => canliMusteri(s, leadA.business_name);
@@ -455,7 +458,7 @@ const bos = async () => {};
 A('E1.1', 'E1', 'açılış · karşılama cümlesi', { ch: acCanli, ce: bos, ph: s => acP(s, 'a'), pe: bos }, ['ekran', 'ek'], { ek: 'selam', leadSayi: 0 });
 A('E1.2', 'E1', 'açılış · Başlangıç adımları', { ch: acCanli, ce: bos, ph: s => acP(s, 'a'), pe: bos }, ['ek'], { ek: 'baslangic', leadSayi: 0 });
 // hedef kitle (icp): canlıda boşken ana ekran açılmaz ("Üç satır, sonra arıyorum" formu, ölçüldü) → canlı kopyada dolu; P'deki CryptoHighway kaydında yok
-A('E1.3', 'E1', 'İlk müşteri adaylarını bul', { ch: acCanli, ce: s => tikla(s.p, s.p.locator('[data-step="lead"]'), 2600), ph: s => acP(s, 'a'), pe: s => tikla(s.p, s.p.locator('.gorev', { hasText: 'İlk müşteri adaylarını bul' }), 3200) }, ['ekran', 'giden', 'cevap'], { leadSayi: 0 });
+A('E1.3', 'E1', 'İlk müşteri adaylarını bul', { ch: acCanli, ce: s => tikla(s.p, s.p.locator('[data-step="lead"]'), 2600), ph: s => acP(s, 'a'), pe: s => tikla(s.p, s.p.locator('.gorev', { hasText: pk('İlk müşteri adaylarını bul') }), 3200) }, ['ekran', 'giden', 'cevap'], { leadSayi: 0 });
 A('E1.4', 'E1', 'İlk taslağı hazırla ve onayla', { ch: acCanli, ce: s => tikla(s.p, s.p.locator('[data-step="batch"]'), 2600), ph: s => acP(s, 'a'), pe: s => tikla(s.p, s.p.locator('.gorev', { hasText: 'İlk taslağı hazırla ve onayla' }), 3200) }, ['ekran', 'giden', 'cevap'], { leadSayi: 0 });
 A('E1.5', 'E1', "Göndermek için Gmail'i bağla", { ch: acCanli, ce: s => tikla(s.p, s.p.locator('[data-step="email"]'), 2600), ph: s => acP(s, 'a'), pe: s => tikla(s.p, s.p.locator('.gorev', { hasText: "Göndermek için Gmail'i bağla" }), 1800) }, ['ekran', 'dis'], { leadSayi: 0 });
 A('E1.6', 'E1', 'yaz "Merhaba" + gönder', { ch: acCanli, ce: async s => { await s.p.fill('#composerInput', 'Merhaba'); await tikla(s.p, s.p.locator('#composerSend'), 2600); }, ph: s => acP(s, 'a'), pe: async s => { await s.p.fill('.ana-yazim textarea', 'Merhaba'); await tikla(s.p, s.p.locator('.ana-yazim [aria-label="Mesajı ilet"]'), 3200); } }, ['ekran', 'giden', 'cevap'], { leadSayi: 0 });
@@ -473,15 +476,15 @@ A('E1.0', 'E1', 'açılış · yazma kutusundaki ilk arama komutu (gönderilmez)
 A('E1.0.kural', 'E1', 'ilk arama komutu: canlının kendi fonksiyonu P kaydının verisiyle', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'ilkKural', leadSayi: 0 });
 A('E1.s', 'E1', 'hiçbir şey yazmadan Gönder', { ...E1A, ce: s => tikla(s.p, s.p.locator('#composerSend'), 2600), pe: async s => { const g = s.p.locator('.ana-yazim [aria-label="Mesajı ilet"]'); if (await g.isDisabled()) await s.p.waitForTimeout(3200); else await tikla(s.p, g, 3200); } }, ['ekran', 'giden', 'cevap'], { leadSayi: 0 });
 A('E1.6b', 'E1', 'yaz "Merhaba" + Enter', { ...E1A, ce: async s => { await s.p.fill('#composerInput', 'Merhaba'); await s.p.press('#composerInput', 'Enter'); await s.p.waitForTimeout(2600); }, pe: async s => { await s.p.fill('.ana-yazim textarea', 'Merhaba'); await s.p.press('.ana-yazim textarea', 'Enter'); await s.p.waitForTimeout(3200); } }, ['ekran', 'giden', 'cevap'], { leadSayi: 0 });
-A('E1.3.kural', 'E1', 'İlk müşteri adaylarını bul · canlıda hedef kitlenin kısa adı boş (P kaydındaki gibi)', { ...E1A, ce: s => tikla(s.p, s.p.locator('[data-step="lead"]'), 2600), pe: s => tikla(s.p, s.p.locator('.gorev', { hasText: 'İlk müşteri adaylarını bul' }), 3200) }, ['ekran', 'giden', 'cevap'], { leadSayi: 0, icp: '·' });
+A('E1.3.kural', 'E1', 'İlk müşteri adaylarını bul · canlıda hedef kitlenin kısa adı boş (P kaydındaki gibi)', { ...E1A, ce: s => tikla(s.p, s.p.locator('[data-step="lead"]'), 2600), pe: s => tikla(s.p, s.p.locator('.gorev', { hasText: pk('İlk müşteri adaylarını bul') }), 3200) }, ['ekran', 'giden', 'cevap'], { leadSayi: 0, icp: '·' });
 A('E1.bant', 'E1', 'açılış · test modu bandı', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'testBant', leadSayi: 0 });
 A('E1.durum', 'E1', 'açılış · Durum çipleri', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'durumCip', leadSayi: 0 });
 for (const ad of ['Mail', 'Test'])
-  A('E1.durum.' + ad, 'E1', 'Durum › ' + ad, { ...E1A, ce: s => tikla(s.p, s.p.locator('.rc-welcome__core-chip', { hasText: ad }), 1400), pe: s => tikla(s.p, s.p.locator('.kd-durum .cip', { hasText: ad }), 1400) }, ['ekran', 'giden'], { leadSayi: 0 });
+  A('E1.durum.' + ad, 'E1', 'Durum › ' + ad, { ...E1A, ce: s => tikla(s.p, s.p.locator('.rc-welcome__core-chip', { hasText: ad }), 1400), pe: s => tikla(s.p, s.p.locator('.kd-durum .cip', { hasText: pk(ad) }), 1400) }, ['ekran', 'giden'], { leadSayi: 0 });
 A('E1.dene', 'E1', 'açılış · Şunu dene çipleri', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'deneCip', leadSayi: 0 });
 for (const [i, ad] of ['Bekleyenleri göster', 'Yeni müşteri adayı ara', 'Bugünün özeti', 'En sıcak 3 adaya e-posta taslağı'].entries())
-  A('E1.dene.' + (i + 1), 'E1', 'Şunu dene › ' + ad, { ...E1A, ce: s => tikla(s.p, s.p.locator('.rc-welcome__chips .rc-welcome__chip', { hasText: ad }), 900), pe: s => tikla(s.p, s.p.locator('.kd-dene .cip', { hasText: ad }), 900) }, ['ekran', 'yazi', 'giden'], { leadSayi: 0 });
-A('E1.dene.2.kural', 'E1', 'Şunu dene › Yeni müşteri adayı ara · canlıda hedef kitlenin kısa adı boş (P kaydındaki gibi)', { ...E1A, ce: s => tikla(s.p, s.p.locator('.rc-welcome__chips .rc-welcome__chip', { hasText: 'Yeni müşteri adayı ara' }), 900), pe: s => tikla(s.p, s.p.locator('.kd-dene .cip', { hasText: 'Yeni müşteri adayı ara' }), 900) }, ['yazi'], { leadSayi: 0, icp: '·' });
+  A('E1.dene.' + (i + 1), 'E1', 'Şunu dene › ' + ad, { ...E1A, ce: s => tikla(s.p, s.p.locator('.rc-welcome__chips .rc-welcome__chip', { hasText: ad }), 900), pe: s => tikla(s.p, s.p.locator('.kd-dene .cip', { hasText: pk(ad) }), 900) }, ['ekran', 'yazi', 'giden'], { leadSayi: 0 });
+A('E1.dene.2.kural', 'E1', 'Şunu dene › Yeni müşteri adayı ara · canlıda hedef kitlenin kısa adı boş (P kaydındaki gibi)', { ...E1A, ce: s => tikla(s.p, s.p.locator('.rc-welcome__chips .rc-welcome__chip', { hasText: 'Yeni müşteri adayı ara' }), 900), pe: s => tikla(s.p, s.p.locator('.kd-dene .cip', { hasText: pk('Yeni müşteri adayı ara') }), 900) }, ['yazi'], { leadSayi: 0, icp: '·' });
 A('E1.gor.selam', 'E1', 'açılış · karşılama cümlesi görünür mü', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'gorSelam', leadSayi: 0 });
 A('E1.gor.baslangic', 'E1', 'açılış · Başlangıç adımları görünür mü', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'gorBaslangic', leadSayi: 0 });
 A('E1.gor.durum', 'E1', 'açılış · Durum çipleri görünür mü', { ...E1A, ce: bos, pe: bos }, ['ek'], { ek: 'gorDurum', leadSayi: 0 });
@@ -494,7 +497,7 @@ for (const h of ['Y', 'A']) {
   A(`E1M.${h}.kapi`, 'E1', `hâl ${h} · Gmail kapısı (müşteri var, Gmail bağlı değil)`, { ...K_, ce: bos, pe: bos }, ['ek'], { ...o, ek: 'mailKapi' });
   A(`E1M.${h}.kapi.dg`, 'E1', `hâl ${h} · Gmail ile bağla (5 saniye)`, { ...K_, ce: s => tikla(s.p, s.p.locator('#rc-mailgate-btn'), 2600), pe: s => tikla(s.p, s.p.locator('.kd-kapi-dg'), 1800) }, ['ekran', 'dis'], o);
   A(`E1M.${h}.baslangic`, 'E1', `hâl ${h} · Başlangıç adımları`, { ...K_, ce: bos, pe: bos }, ['ek'], { ...o, ek: 'baslangic' });
-  A(`E1M.${h}.adim1`, 'E1', `hâl ${h} · tamamlanmış adıma dokun (İlk müşteri adaylarını bul ✓)`, { ...K_, ce: s => tikla(s.p, s.p.locator('[data-step="lead"]'), 1400), pe: s => s.p.locator('.gorev', { hasText: 'İlk müşteri adaylarını bul' }).first().click({ force: true, timeout: 6000 }).then(() => s.p.waitForTimeout(1400)) }, ['ekran', 'giden'], o);
+  A(`E1M.${h}.adim1`, 'E1', `hâl ${h} · tamamlanmış adıma dokun (İlk müşteri adaylarını bul ✓)`, { ...K_, ce: s => tikla(s.p, s.p.locator('[data-step="lead"]'), 1400), pe: s => s.p.locator('.gorev', { hasText: pk('İlk müşteri adaylarını bul') }).first().click({ force: true, timeout: 6000 }).then(() => s.p.waitForTimeout(1400)) }, ['ekran', 'giden'], o);
   A(`E1M.${h}.durum`, 'E1', `hâl ${h} · Durum çipleri`, { ...K_, ce: bos, pe: bos }, ['ek'], { ...o, ek: 'durumCip' });
   A(`E1M.${h}.ozet`, 'E1', `hâl ${h} · karşılama: son 24 saat · son 7 gün · huni · sıcak müşteri / boş durum`, { ...K_, ce: bos, pe: bos }, ['ek'], { ...o, ek: 'karsilaOzet' });
   A(`E1M.${h}.gor`, 'E1', `hâl ${h} · açılış · Gmail ile bağla görünür mü`, { ...K_, ce: bos, pe: bos }, ['ek'], { ...o, ek: 'gorKapi' });
@@ -614,7 +617,7 @@ const PRO = { onay: 'Planı netleştirdim. İlk mesajı hangi kanaldan atalım?'
   soru: 'Planı netleştirmek için üç soru:\n1. Hedef müşterin hangi şehirde?\n2. Aylık bütçen ne kadar?\n3. İlk mesajı hangi kanaldan atalım?' };
 const proC = T => async s => { await acCanli(s); await s.p.fill('#composerInput', 'Merhaba'); await tikla(s.p, s.p.locator('#composerSend'), 2600); };
 const proP = T => async s => { await acP(s, 'a-konusma'); await s.p.evaluate(x => { window.__olcumCevap = x; }, T); await s.p.fill('.itilen:not(.cikiyor) .yazim textarea', 'Merhaba'); await s.p.press('.itilen:not(.cikiyor) .yazim textarea', 'Enter'); await s.p.waitForTimeout(3200); };
-const pkTik = ad => s => s.taraf === 'canli' ? tikla(s.p, s.p.locator('#rc-stream .rc-bub__action-card button', { hasText: ad }).last(), 2600) : tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .pk-kart .pk', { hasText: ad }).last(), 3200);
+const pkTik = ad => s => s.taraf === 'canli' ? tikla(s.p, s.p.locator('#rc-stream .rc-bub__action-card button', { hasText: ad }).last(), 2600) : tikla(s.p, s.p.locator('.itilen:not(.cikiyor) .pk-kart .pk', { hasText: pk(ad) }).last(), 3200);
 const soruTik = i => s => s.taraf === 'canli' ? tikla(s.p, s.p.locator(`#rc-stream .rc-tasklist [data-task-idx="${i}"]`).last(), 500) : tikla(s.p, s.p.locator(`.itilen:not(.cikiyor) .soru-liste .soru[data-soru="${i}"]`).last(), 500);
 const yazGonder = metin => async s => { if (s.taraf === 'canli') { await s.p.fill('#composerInput', metin); await tikla(s.p, s.p.locator('#composerSend'), 2600); } else { await s.p.fill('.itilen:not(.cikiyor) .yazim textarea', metin); await s.p.press('.itilen:not(.cikiyor) .yazim textarea', 'Enter'); await s.p.waitForTimeout(3200); } };
 const PX = (k, ce, alanlar, ek = 'robotEk') => ({ f: { ch: proC(PRO[k]), ph: proP(PRO[k]), ce, pe: ce }, alanlar, o: { cevapMetin: PRO[k], ek } });
@@ -1066,6 +1069,7 @@ function A_DONUSUM(c, p) {
   for (const [d, y, g] of A_KURAL) { const z = x.replace(d, y); if (z !== x) { neden.add(g); x = z; } }
   // bulgu 8: iş sürerken kutuda yazı varken Gönder açık (canlıda kapalı, yazı yalnız Enter ile kuyruğa giriyordu)
   try { const P = JSON.parse(p), C = JSON.parse(x); if (P && C && P.gonder === 'açık' && C.gonder === 'kapalı' && P.yazi) { C.gonder = 'açık'; x = JSON.stringify(C); neden.add('bulgu 8: iş sürerken yazı varken Gönder açık, dokununca kuyruğa atar (canlıda kapalı, yalnız Enter)'); } } catch (e) {}
+  { const z = pk(x); if (z !== x) { neden.add('F5: "müşteri" yerine ders kelimesi (aday · iş ortağı · alıcı; AD-TABLOSU-SONUC, tools/kur/f5_kelime.json)'); x = z; } }
   return neden.size && x === String(p) ? 'A grubu (2 Eki): ' + [...neden].join(' · ') : undefined;
 }
 const GEREKCE = {

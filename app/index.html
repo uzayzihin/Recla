@@ -403,7 +403,7 @@ button.satir:active,.satir.bas:active{background:var(--basili)}
 .acilis .simge{width:92px;height:92px;border-radius:22px;background:var(--kirmizi);display:grid;place-items:center;box-shadow:0 16px 40px -10px var(--kirmizi-golge);animation:acil .7s var(--zipla)}
 @keyframes acil{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 
-/* müşteri detay */
+/* aday detay */
 .kisi-bas{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px 4px;text-align:center}
 .kisi-bas h2{margin:6px 0 0;font-size:26px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
 .kisi-bas span{color:var(--etiket2);font-size:15px}
@@ -518,7 +518,7 @@ button.satir:active,.satir.bas:active{background:var(--basili)}
 .not-kart .bas img{width:22px;height:22px}
 .not-kart p{margin:0;font-size:16px;line-height:1.4}
 .not-kart .gb{margin:0}
-/* ── Prototip 4: iş seçici · MONEY IN · karşılama akışları · müşteri notu ── */
+/* ── Prototip 4: iş seçici · MONEY IN · karşılama akışları · aday notu ── */
 .is-dugme{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:52px;padding:4px 8px;margin-left:-8px;border-radius:14px;text-align:left;transition:background .15s}
 .is-dugme:active{background:var(--basili)}
 .is-dugme .ad{display:flex;flex-direction:column;min-width:0;flex:1}
@@ -856,7 +856,7 @@ a.cm-marka:active{opacity:.6}
 /* ── S5-1 (29 Eyl) · kural 12 "sonsuz animasyon yok": /app alt ekranları ve iş sürerken hâlleri de sonlu (ilk ekran kuralı yukarıda) ──
    Taban P4 kuralları sonsuzdu; aynı seçiciyle sonra gelen kural tur sayısını verir. Tur sayısı ekranda kaldığı gerçek süreyi kapsar, sonra durağan. */
 .bos img,.kz-robot{animation-iteration-count:2}  /* süzülme: boş durum robotu (#a-onay) + karşılama robotu (#b) · ilk ekrandaki gibi iki tur */
-.cz.simdi .n{animation-iteration-count:2}  /* müşteri aşama çizgisi, şimdiki basamak (#a-musteridetay): iki nabız, halka durağan kalır */
+.cz.simdi .n{animation-iteration-count:2}  /* aday aşama çizgisi, şimdiki basamak (#a-musteridetay): iki nabız, halka durağan kalır */
 .donen.aktif{animation-iteration-count:2}  /* çalışıyor simgesi (#a-robotlar) + çekip yenile (yenile 0,7 sn) · 2 × 0,8 sn */
 .iskelet i{animation-iteration-count:2}  /* yükleme iskeleti (en çok 0,52 sn) · 2 × 1,2 sn */
 .yaziyor-b i{animation-iteration-count:2}  /* Recla yazıyor (dusun en çok 1,4 sn) · 2 × 1,1 sn */
@@ -930,7 +930,7 @@ a.cm-marka:active{opacity:.6}
 .kd-takipuyari .i{color:var(--kirmizi-metin)}
 .kd-ok .i{color:var(--yesil-metin,#1F7A3A)}
 .ana-yazim textarea.ilk:not(:focus){white-space:pre;overflow:hidden;-webkit-mask-image:linear-gradient(to left,transparent 44px,#000 76px);mask-image:linear-gradient(to left,transparent 44px,#000 76px)}  /* dokunulmamış ilk arama komutu tek satır (sağı kesik), dokununca satır kırar ve büyür */
-/* S14-2 deneme 3 · müşteri detayındaki öteki canlı işlevler (canlı renderLeadDetail :7020-7118): skor ✎ · Harita · Recla ilk mesajı atsın · Bu lead'i sil · Not */
+/* S14-2 deneme 3 · aday detayındaki öteki canlı işlevler (canlı renderLeadDetail :7020-7118): skor ✎ · Harita · Recla ilk mesajı atsın · Bu lead'i sil · Not */
 .kisi-bas .skor-duzenle{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 6px;color:var(--kirmizi-metin);font-size:15px;vertical-align:middle}  /* 44 px dokunma alanı satırı büyütmez: Durum çipleri açılışta yerinde kalır */
 .hizli.dort{grid-template-columns:repeat(4,1fr)}
 .hizli a{background:var(--kart);border-radius:12px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--kirmizi-metin);font-size:13px;font-weight:500;text-decoration:none;transition:transform .15s var(--yay)}
@@ -941,7 +941,7 @@ a.cm-marka:active{opacity:.6}
 .lead-not-yaz{display:block;width:100%;box-sizing:border-box;min-height:88px;border-radius:12px;background:var(--kart);border:1px solid var(--ayrac);padding:10px 12px;font:inherit;font-size:17px;line-height:1.35;color:var(--etiket);resize:vertical}
 .lead-not .dg{margin-top:8px}
 .lead-not .dg:disabled{opacity:.6}
-/* S14-2 deneme 4 · müşterisi olan kullanıcıda karşılama (Gmail kapısı · son 24 saat · son 7 gün · huni · sıcak müşteriler) + müşteri mesajları · Mesaj ekle · Recla notu eylemleri */
+/* S14-2 deneme 4 · adayı olan kullanıcıda karşılama (Gmail kapısı · son 24 saat · son 7 gün · huni · sıcak adaylar) + aday mesajları · Mesaj ekle · Recla notu eylemleri */
 .kd-kapi{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:14px;background:var(--kart);border:1px solid var(--ayrac)}
 .kd-kapi>b{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
 .kd-kapi>span{font-size:15px;line-height:1.45;color:var(--etiket2)}
@@ -1020,7 +1020,7 @@ a.cm-marka:active{opacity:.6}
 .balon.md .rc-md-code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em;background:var(--kart2);padding:1px 5px;border-radius:5px}
 .balon.md .rc-md-ul,.balon.md .rc-md-ol{margin:4px 0;padding-left:22px}
 .balon.md .rc-md-img img{max-width:100%;border-radius:10px;display:block;margin-top:6px}
-/* S14-2 tur 5 · robot çalışırken (ESIT7; canlı appendProgressPanel · renderQueue · kuyruk notu · ↓ Yeni mesaj · / komutları · @ müşteri). Sonsuz animasyon yok (kural 12 · S5-1). */
+/* S14-2 tur 5 · robot çalışırken (ESIT7; canlı appendProgressPanel · renderQueue · kuyruk notu · ↓ Yeni mesaj · / komutları · @ aday). Sonsuz animasyon yok (kural 12 · S5-1). */
 .is-panel{align-self:stretch;margin:6px 0 6px 36px;padding:12px 14px 11px;border-radius:16px;background:var(--kart);border:1px solid var(--ayrac);display:flex;flex-direction:column;gap:8px;font-size:15px;transition:opacity .35s ease,transform .35s ease}
 .is-panel.kapaniyor{opacity:0;transform:translateY(-4px)}
 .is-panel-ust{display:flex;align-items:center;gap:8px;line-height:1.3;min-width:0}
@@ -1294,7 +1294,7 @@ const Rh = ({src, hal, sinif, alt = ""}) => h`<span className=${"rh" + (sinif ? 
 // C taramasındaki satır etiketleri: gerçek = Recla kaydında ölçülmüş · örnek = gerçek sürümde robot okur · kayıtta yok = ████
 const ETK = {"gerçek": "olcu", "örnek": "ornek-e", "kayıtta yok": "yok-e", "senin": "senin-e"};
 const GENEL_YOL = [
-  {id: "sicak", ad: "Sıcak çevreden ilk müşteri", metin: "Tanıdığın ve yakınındaki işletmelerden başla. Robot listeyi çıkarır, ilk mesajı yazar; sen onaylarsın.", ders: "Strategic Marketing §9 · N6 gw3Zs3Zn", robot: "marketing"},
+  {id: "sicak", ad: "Sıcak çevreden ilk iş ortağı", metin: "Tanıdığın ve yakınındaki işletmelerden başla. Robot listeyi çıkarır, ilk mesajı yazar; sen onaylarsın.", ders: "Strategic Marketing §9 · N6 gw3Zs3Zn", robot: "marketing"},
   {id: "teklif", ad: "Önce teklifini kur", metin: "Tek alıcı, tek dert, tek sonuç; sonra fiyat. Teklif netleşince ilk mesajlar yazılır.", ders: "AI Automation §3", robot: "automation"}
 ];
 const TOKEN_YOK = {id: "token", ad: "Token satışı", metin: "Önerilmiyor: kaynak izinde yok, ödeme ve hukuk içeren bir dış aksiyon.", ders: "kaynak izi yok · Recla kuralı: dış aksiyon açık onay ister", kapali: true};
@@ -1303,7 +1303,7 @@ const IS_TOHUM = {
   ch: {ad: "CryptoHighway", harf: "C", renk: "#0066CC", tur: "Oyun + Satoshi's Keyboard", teklif: "App Store strateji oyunu", teklifKaynak: "CryptoHighway kaydı · satır 4 (C akışı · Ne satıyorsun)", ozet: "Real prices. Fake money. Real discipline.", kaynak: "CryptoHighway kaydı · satır 4",
     durum: "başlanmadı (portal açık, ölçüm 0)", durumKaynak: "CryptoHighway kaydı · satır 12", odeyenKaynak: "CryptoHighway kaydı · satır 7", robot: "marketing",
     sistemler: [{id: "ch-app", ad: "App Store", ozet: "CryptoHighway Strategy Game"}, {id: "ch-web", ad: "cryptohighway.app", ozet: "Web sürümü · açılıyor (200)"}, {id: "ch-w3", ad: "ch1.online", ozet: "Web3 sürümü"}, {id: "ch-sk", ad: "Satoshi's Keyboard", ozet: "Proje · solana web3 real token app · site yok"}],
-    sabah: ["Günaydın Yusuf. CryptoHighway kaydında ödeyen müşteri 0, recla.app/cryptohighway portalı açık: yapay zekâ görünürlüğü durumu (2 Eki ölçüldü). Satoshi's Keyboard projesinin sitesi de yok.", "Bugün tek iş: MONEY IN yolunu seç. Seçince ilk taslakları yazarım; sen onaylamadan hiçbir şey gitmez."],
+    sabah: ["Günaydın Yusuf. CryptoHighway kaydında ödeyen iş ortağı 0, recla.app/cryptohighway portalı açık: yapay zekâ görünürlüğü durumu (2 Eki ölçüldü). Satoshi's Keyboard projesinin sitesi de yok.", "Bugün tek iş: MONEY IN yolunu seç. Seçince ilk taslakları yazarım; sen onaylamadan hiçbir şey gitmez."],
     yollar: [
       {id: "isbirligi", ad: "Eğitim kanallarıyla iş birliği", metin: "Kripto ve borsa eğitimi yapan kanallara oyunu pratik aracı olarak öner: ortak turnuva, sponsorlu içerik.", ders: "[TÜRETİLDİ] · en yakın kaynak izi N7 q9vfbmEK", robot: "marketing"},
       {id: "lisans", ad: "Eğitim kurumlarına sınıf lisansı", metin: "Finans eğitimi verenlere gerçek fiyatlarla, sahte parayla pratik. Sınıf başına lisans.", ders: "[TÜRETİLDİ] · teklif iskeleti AI Automation §3", robot: "automation"},
@@ -1346,7 +1346,7 @@ const ORNEK_ADAY = {
   oyuncu: [["CryptoHighway oyuncusu", "ch1.online ziyaretçisi", "site", "İki iş ch1.online'ı paylaşıyor. Oyun sayfasına tek satırlık yönlendirme koy."]]
 };
 function yolUygula(is, yol) {
-  const adaylar = ORNEK_ADAY[yol.id] || [["İlk aday", "Yakınındaki işletme", "posta", `${is.ad} için ilk müşteri: kısa bir tanışma mesajıyla başla.`]];
+  const adaylar = ORNEK_ADAY[yol.id] || [["İlk aday", "Yakınındaki işletme", "posta", `${is.ad} için ilk iş ortağı: kısa bir tanışma mesajıyla başla.`]];
   const t = Date.now();
   const musteri = adaylar.map(([ad, tur, kanal, not], i) => ({id: "a" + t + i, ad: ad + " (örnek)", tur, ilce: "örnek aday", asama: 0, sicak: i === 0, sonraki: "İlk mesaj taslağı Onay'da", sohbet: "k1", not, kanal, yeni: true, olusma: t}));
   const metin = {
@@ -1398,7 +1398,7 @@ const useKurulum = () => useQuery({queryKey: ["kurulum"], queryFn: api.kurulum})
 // ── arayüz bağlamı: gezinme yığını · alt tabaka · bildirim · kutlama ──
 const UI = createContext(null);
 const useUI = () => useContext(UI);
-const SEKMELER = [["sohbet", "Sohbet", "sohbet"], ["onay", "Onay", "onay"], ["cevap", "Cevaplar", "cevap"], ["musteri", "Müşteriler", "musteri"], ["daha", "Daha", "daha"]];
+const SEKMELER = [["sohbet", "Sohbet", "sohbet"], ["onay", "Onay", "onay"], ["cevap", "Cevaplar", "cevap"], ["musteri", "Adaylar", "musteri"], ["daha", "Daha", "daha"]];
 const sekmeAdi = t => (SEKMELER.find(s => s[0] === t) || [])[1] || "";
 
 // büyük başlıklı sayfa (kaydırınca başlık çubuğa küçülür) + aşağı çekip yenile
@@ -1463,7 +1463,7 @@ function BugunKart() {
       ${[[`${g.hedef} taslağı onayla`, g.onay, g.hedef], ["Gelen cevapları oku", g.cevaplanan, 2]].map(([ad, n, t]) => h`
         <div className=${"gorev" + (n >= t ? " tamam" : "")} key=${ad}><span className="cember"><${Ik} ad="tik"/></span><span>${ad}</span><span className="say">${Math.min(n, t)}/${t}</span></div>`)}
     </div>
-    <div className="kpi"><span>Bu ay müşteriye dönen</span><b>${g.kazanilan}</b></div>
+    <div className="kpi"><span>Bu ay iş ortağına dönen</span><b>${g.kazanilan}</b></div>
   </section>`;
 }
 
@@ -1581,7 +1581,7 @@ function OnayEkrani() {
           : ui.is.yol ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Hepsi temiz</b><span>Yeni taslak gelince burada göreceksin. Şimdi Recla'ya yeni bir iş ver.</span><button className="hap dolu-hap" onClick=${() => ui.git("sohbet")}>Sohbete git</button></div>`
           : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Önce MONEY IN yolu</b><span>${ui.is.ad} için ilk paranın nereden geleceğini seç; taslakları ben yazarım.</span><button className="hap dolu-hap" onClick=${() => ui.paraAc()}>Yolları gör</button></div>`}
       </div>
-      <div className="ornek">Prototip · örnek veri, gerçek müşteri değil</div>
+      <div className="ornek">Prototip · örnek veri, gerçek kurum değil</div>
     </div>
   <//>`;
 }
@@ -1655,9 +1655,9 @@ function MusteriEkrani() {
   const gruplar = [4, 3, 2, 1, 0].map(a => [a, liste.filter(m => m.asama === a)]).filter(([, l]) => l.length);
   const say = d => ({hepsi: d.length, sicak: d.filter(m => m.sicak).length, takip: d.filter(m => m.asama > 0 && m.asama < 4).length, cevap: d.filter(m => P_DURUM(m) === "cevap").length});
   const s = say(data || []);
-  return h`<${Sayfa} baslik="Müşteriler" sol=${h`<${MenuDugme}/>`} yenile=${() => q.invalidateQueries({queryKey: ["musteri"]})} sag=${h`<button className="nav-dugme" aria-label="Recla'dan aday iste" onClick=${() => ui.git("sohbet")}><${Ik} ad="yaz"/></button>`}>
+  return h`<${Sayfa} baslik="Adaylar" sol=${h`<${MenuDugme}/>`} yenile=${() => q.invalidateQueries({queryKey: ["musteri"]})} sag=${h`<button className="nav-dugme" aria-label="Recla'dan aday iste" onClick=${() => ui.git("sohbet")}><${Ik} ad="yaz"/></button>`}>
     <div className="icerik" style=${{gap: 16}}>
-      <div className="arama"><label><${Ik} ad="ara"/><input type="search" placeholder="Ara" value=${ara} onInput=${e => setAra(e.target.value)} onFocus=${() => setO(true)} aria-label="Müşteri ara"/></label>${(odak || ara) && h`<button className="vazgec" onClick=${e => { setAra(""); setO(false); e.currentTarget.blur(); }}>Vazgeç</button>`}</div>
+      <div className="arama"><label><${Ik} ad="ara"/><input type="search" placeholder="Ara" value=${ara} onInput=${e => setAra(e.target.value)} onFocus=${() => setO(true)} aria-label="Aday ara"/></label>${(odak || ara) && h`<button className="vazgec" onClick=${e => { setAra(""); setO(false); e.currentTarget.blur(); }}>Vazgeç</button>`}</div>
       <${Bolumlu} secenekler=${[["hepsi", "Hepsi", s.hepsi], ["sicak", "Sıcak", s.sicak], ["takip", "Takipte", s.takip], ...(s.cevap || f === "cevap" ? [["cevap", "Cevap", s.cevap]] : [])]} deger=${f} degis=${setF}/>
       ${isLoading ? h`<div className="iskelet"><i></i><i style=${{width: "60%"}}></i><i></i></div>` : gruplar.length ? gruplar.map(([a, l]) => h`<div className="grup" key=${a}>
         <div className="grup-bas"><span>${ASAMA[a]}</span><span>${l.length}</span></div>
@@ -1667,7 +1667,7 @@ function MusteriEkrani() {
             <span className="mini-asama" aria-label=${`${m.asama + 1}/5 aşama`}>${ASAMA.map((_, i) => h`<i key=${i} className=${i <= m.asama ? "d" : ""}></i>`)}</span></span>
           <${Ik} ad="ok" s="ok"/>
         </button>`)}</div></div>`)
-        : data && !data.length ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Henüz aday yok</b><span>${ui.is.ad} kaydında müşteri yok. MONEY IN yolunu seç; adayları robot çıkarsın.</span><button className="hap dolu-hap" onClick=${() => ui.paraAc()}>Yolları gör</button></div>`
+        : data && !data.length ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Henüz aday yok</b><span>${ui.is.ad} kaydında aday yok. MONEY IN yolunu seç; adayları robot çıkarsın.</span><button className="hap dolu-hap" onClick=${() => ui.paraAc()}>Yolları gör</button></div>`
         : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Sonuç yok</b><span>Aramayı değiştir ya da Recla'dan yeni aday iste.</span></div>`}
       <div className="ornek">Prototip · adaylar örnek, gerçek kişi ya da kurum değil</div>
     </div>
@@ -1682,7 +1682,7 @@ function MusteriDetay({id}) {
   const setDur = k => kaydet({durum: k, asama: DURUM_ASAMA[k] == null ? m.asama : DURUM_ASAMA[k]}), setSatis = n => kaydet({satis: n});
   const skorDuzenle = () => { const v = window.prompt("Skor (0-100):", m.skor != null ? String(m.skor) : ""); if (v === null) return; const n = skorOku(v); if (n == null) { ui.bildir("Sayı değil."); return; } kaydet({skor: n}); ui.bildir(`Skor: ${n}`, {yesil: true}); };
   const tutarDuzenle = () => { const v = window.prompt("Yeni satış tutarı (TL, boş geç → kaldır):", satis != null ? String(satis) : ""); if (v === null) return; const n = tlOku(v); setSatis(n); ui.bildir(n ? `Tutar: ${n.toLocaleString("tr-TR")} TL` : "Tutar kaldırıldı", {yesil: true}); };
-  return h`<${Sayfa} baslik=${m.ad} kucuk=${true} sol=${h`<${GeriDugme} etiket="Müşteriler"/>`} sag=${h`<button className="nav-dugme" aria-label="Kapat" onClick=${() => ui.anaEkran()}><${Ik} ad="x"/></button>`}>
+  return h`<${Sayfa} baslik=${m.ad} kucuk=${true} sol=${h`<${GeriDugme} etiket="Adaylar"/>`} sag=${h`<button className="nav-dugme" aria-label="Kapat" onClick=${() => ui.anaEkran()}><${Ik} ad="x"/></button>`}>
     <div className="icerik" style=${{paddingTop: 10}}>
       <div className="kisi-bas"><div className=${"avatar buyuk-av" + (m.sicak ? " sicak" : "")}>${m.ad[0]}</div><h2>${m.ad}</h2><span className="lead-meta">${LEAD_ETIKET[d]} · ${m.tur} · ${m.ilce}${m.sicak ? " · sıcak aday" : ""} · <button className="skor-duzenle" title="Skoru düzenle" onClick=${skorDuzenle}>score ${m.skor != null ? m.skor : 0} ✎</button></span>${d === "kazanildi" && satis ? h`<span className="satis-satir">Satış: <b>${satis.toLocaleString("tr-TR")} TL</b> <button className="satis-duzenle" onClick=${tutarDuzenle}>düzenle</button></span>` : null}</div>
       <${MusteriCanli} m=${m} dur=${d} setDur=${setDur} setSatis=${setSatis} kaydet=${kaydet}/>
@@ -1760,11 +1760,11 @@ function Konusma({id, ilk}) {
     if (/^Lead: "/.test(metin) || t.includes("motorunu calistir")) { await dusun(900, "calisiyor"); ekle({kim: "r", metin: "Aldım, çalıştırıyorum. Taslak çıkarsa Onay'a koyarım; sen bakmadan hiçbir şey gitmez. Prototipte bu cevap örnek: gerçek sürümde robotun motoru yazar."}); return; }
     if (t.includes("money") || t.includes("para") || t.includes("yol")) {
       await dusun(700); const is = ui.is; const yol = is.yol && is.yollar.find(y => y.id === is.yol);
-      ekle({kim: "r", metin: yol ? `${is.ad} için seçili yol: ${yol.ad}. Ödeyen müşteri şu an ${is.odeyen}.` : `${is.ad} için ${is.yollar.filter(y => !y.kapali).length} yol hazırladım. Token satışı önermiyorum: kaynak izinde yok, hukuk ve ödeme içeriyor.`});
+      ekle({kim: "r", metin: yol ? `${is.ad} için seçili yol: ${yol.ad}. Ödeyen iş ortağı şu an ${is.odeyen}.` : `${is.ad} için ${is.yollar.filter(y => !y.kapali).length} yol hazırladım. Token satışı önermiyorum: kaynak izinde yok, hukuk ve ödeme içeriyor.`});
       ekle({kim: "r", kart: {baslik: "MONEY IN yolu", alt: yol ? yol.ad : `${is.yollar.filter(y => !y.kapali).length} seçenek · 1 dakika`, dugmeler: [["Yolları gör", "para", 1]]}});
     } else if (t.includes("bul") || t.includes("ara") || t.includes("listele")) {
       await dusun(700); ekle({kim: "r", metin: "Haritada ve yorumlarda arıyorum. Adres, çalışma saati ve yorumlardaki dertleri topluyorum."});
-      await dusun(1300, "ariyor", "recla_search_leads"); ekle({kim: "r", kart: {baslik: "3 örnek aday", alt: "Prototip · gerçek kurum değil", dugmeler: [["Müşterilere ekle", "ekle-aday", 1], ["İlk mesajları yaz", "yaz"]]}});
+      await dusun(1300, "ariyor", "recla_search_leads"); ekle({kim: "r", kart: {baslik: "3 örnek aday", alt: "Prototip · gerçek kurum değil", dugmeler: [["Adaylara ekle", "ekle-aday", 1], ["İlk mesajları yaz", "yaz"]]}});
     } else if (t.includes("onay") || t.includes("taslak")) {
       await dusun(700); const n = (q.getQueryData(["onay"]) || []).length;
       ekle({kim: "r", metin: n ? `Onay'da ${n} taslak var. Her birinde neden o mesajı yazdığımı da not ettim.` : "Onay'da bekleyen taslak yok. Yeni aday bulayım mı?"});
@@ -1775,7 +1775,7 @@ function Konusma({id, ilk}) {
       if (n) ekle({kim: "r", kart: {baslik: "Cevaplar", alt: "Önerdiğim adımlarla", dugmeler: [["Cevapları aç", "git:cevap", 1]]}});
     } else if (t.includes("takip") || t.includes("kimi")) {
       await dusun(800); const m0 = db.musteri[0];
-      ekle({kim: "r", metin: m0 ? `${m0.ad} için kısa bir takip yazayım mı?` : "Takip edilecek müşteri yok. Önce MONEY IN yolunu seçelim."});
+      ekle({kim: "r", metin: m0 ? `${m0.ad} için kısa bir takip yazayım mı?` : "Takip edilecek aday yok. Önce MONEY IN yolunu seçelim."});
       ekle({kim: "r", kart: m0 ? {baslik: "Takip önerisi", alt: `${m0.ad} · 2. mesaj`, dugmeler: [["Takip yaz", "yaz", 1]]} : {baslik: "MONEY IN yolu", alt: `${ui.is.yollar.filter(y => !y.kapali).length} seçenek · 1 dakika`, dugmeler: [["Yolları gör", "para", 1]]}});
     } else {
       await dusun(900); ekle({kim: "r", metin: "Anladım, bunu bir iş olarak aldım. İlk adımı taslak olarak Onay'a koyacağım; sen bakmadan hiçbir şey gitmez."});
@@ -1804,7 +1804,7 @@ function Konusma({id, ilk}) {
       const ids = ["y1", "y2", "y3"].map(x => x + Date.now());
       await api.musteriEkle([1, 2, 3].map((n, i) => ({id: ids[i], ad: `Örnek aday ${n} (örnek)`, tur: ui.is.tur || "Aday", ilce: "örnek aday", asama: 0, sicak: false, yeni: true, sonraki: "İlk mesajı yazmamı iste", sohbet: id, not: `${ui.is.ad} için aramada çıktı. Prototip: gerçek kurum değil.`, olusma: Date.now()})));
       q.invalidateQueries({queryKey: ["musteri"]});
-      ui.bildir("3 aday Müşteriler'e eklendi", {yesil: true, geriAl: async () => { await api.musteriSil(ids); q.invalidateQueries({queryKey: ["musteri"]}); }});
+      ui.bildir("3 aday Adaylar'a eklendi", {yesil: true, geriAl: async () => { await api.musteriSil(ids); q.invalidateQueries({queryKey: ["musteri"]}); }});
     } else if (ey === "takvim") ui.bildir("Perşembe 14:00 takvime eklendi", {yesil: true});
   };
   const liste = data ? (db.mesaj[id] || []) : [];  // tur 5: akış kayıttan (sohbet yeniden açılınca mesaj, akan metin, panel ve kuyruk notu yerinde)
@@ -1836,17 +1836,17 @@ function Konusma({id, ilk}) {
 // ── ROBOTLAR (mevcut /app RC_ROBOTLAR'dan: ad · motor · özet · adımlar; app/index.html:4773) ──
 const ROBOTLAR = {
   marketing: {ad: "Strategic Marketing", kisa: "SM", renk: "var(--kirmizi)", motor: "strategic-marketing", ozet: "Kime, hangi sözle sesleneceğini söyler. Teşhisten lansman okumasına.",
-    adimlar: [["§0 Taban metrikler", "Teşhisten önce sayı. Kaç satış geliyor, kaç lazım, kaç kişi görüyor."], ["§1 Teşhis", "Asıl problem erişim mi, teklif mi, kanal mı, mesaj mı? Dört dal sırayla elenir."], ["§2 Avatar", "Tek gerçek kişiye in. Demografik değil psikografik."], ["§3 Araştırma", "Pazarın kendi kelimeleri. Altı kutu + söylenmeyeni de ara."], ["§4 Müşteri görüşmesi", "CIA yöntemi: karar anının dilini çıkarmak."], ["§5 Plan", "Huni, farkındalık seviyesi, sofistikasyon, üç eşik."], ["§6 Metin yaz", "Kanca ailesi seç, adım-tetikleyici zincirini kur."], ["§7 İncele", "Yazdığım metni motorun denetimlerinden geçir."], ["§8 Sonuçları oku", "Yayına aldım, sayılar şöyle. Ne anlama geliyor?"], ["§9 Müşteri bul", "Sıcak & yerel erişim, erişim hunisi, günlük tavan."]]},
+    adimlar: [["§0 Taban metrikler", "Teşhisten önce sayı. Kaç satış geliyor, kaç lazım, kaç kişi görüyor."], ["§1 Teşhis", "Asıl problem erişim mi, teklif mi, kanal mı, mesaj mı? Dört dal sırayla elenir."], ["§2 Avatar", "Tek gerçek kişiye in. Demografik değil psikografik."], ["§3 Araştırma", "Pazarın kendi kelimeleri. Altı kutu + söylenmeyeni de ara."], ["§4 Alıcı görüşmesi", "CIA yöntemi: karar anının dilini çıkarmak."], ["§5 Plan", "Huni, farkındalık seviyesi, sofistikasyon, üç eşik."], ["§6 Metin yaz", "Kanca ailesi seç, adım-tetikleyici zincirini kur."], ["§7 İncele", "Yazdığım metni motorun denetimlerinden geçir."], ["§8 Sonuçları oku", "Yayına aldım, sayılar şöyle. Ne anlama geliyor?"], ["§9 Aday bul", "Sıcak & yerel erişim, erişim hunisi, günlük tavan."]]},
   automation: {ad: "AI Automation", kisa: "AI", renk: "#1C1C1E", motor: "ai-automation-core", ozet: "Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.",
     adimlar: [["§3 Teklifimi kur", "Sekiz adım: tek alıcı → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15 sn kapısı."], ["§4 Hedef liste", "Kaynak sırası, uydurma satır yasağı, DNS ve bounce taraması."], ["§5 Outreach dizisi", "Sabit iskelet ve kişiye özel gözlem; her takip bir öncekinden kısa."], ["§6 Karar görüşmesi", "13 aşama, üç kabul edilebilir sonuç, sahte ilerleme sinyalleri."], ["§8 Ölç ve düzelt", "Hangi sinyal hangi bölüme gider."], ["§13 Prototip / araç", "Ne inşa edeceğim, hangi araçla, nasıl yayına alırım."]]},
-  business: {ad: "Business Mastery", kisa: "BM", renk: "#636366", motor: "business-mastery-core", ozet: "Satışın mekaniği: görüşme, itiraz, kapanış. Satış görüşmesinden zor müşteriye.",
-    adimlar: [["Satış görüşmesi", "Frame, qualifying, milestone, kapanış, high-ticket."], ["İtiraz geldi", "Genel yöntem + çok pahalı · düşüneyim · bilgi gönder."], ["Mesajımı denetle", "Gönderim öncesi kontrol listesi + bar testi."], ["Teklifi karşı konulmaz yap", "Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi."], ["Sınırsız müşteri", "Beş bölümlük sistem + aç pazar bulma + takip."], ["Zor müşteri / sunum", "Çatışma yönetimi, müşteri davranışı, topluluk önünde konuşma."]]}
+  business: {ad: "Business Mastery", kisa: "BM", renk: "#636366", motor: "business-mastery-core", ozet: "Satışın mekaniği: görüşme, itiraz, kapanış. Satış görüşmesinden zor alıcıya.",
+    adimlar: [["Satış görüşmesi", "Frame, qualifying, milestone, kapanış, high-ticket."], ["İtiraz geldi", "Genel yöntem + çok pahalı · düşüneyim · bilgi gönder."], ["Mesajımı denetle", "Gönderim öncesi kontrol listesi + bar testi."], ["Teklifi karşı konulmaz yap", "Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi."], ["Sınırsız iş ortağı", "Beş bölümlük sistem + aç pazar bulma + takip."], ["Zor alıcı / sunum", "Çatışma yönetimi, alıcı davranışı, topluluk önünde konuşma."]]}
 };
 const ROBOT_SIRA = ["marketing", "automation", "business"];
 // ── S14-2 · korunan 4 mevcut /app ekranının canlıyla işlev eşitliği (şef 99c107ce · 29 Eyl · SONUC S14 · dogrula:app-kullanici:3[10]) ──
 // Canlı /app = origin/main abf058b app/index.html (sha256 293a927e…, https://recla.app/app ile aynı; ölçüm tools/kur/tek_app_esit.mjs).
 // Robot kartı: ad · motor · özet · adımlar [ad, alt, komut] canlı RC_ROBOTLAR'ın kendisi (app/index.html:4765-4828, node ile okundu, elle kopya yok).
-const CANLI_ROBOT = {"marketing": {"ad": "Strategic Marketing", "motor": "strategic-marketing", "ozet": "Kime, hangi sözle sesleneceğini söyler. Teşhisten lansman okumasına.", "adimlar": [["§0 Taban metrikler", "Teşhisten önce sayı. Kaç satış geliyor, kaç lazım, kaç kişi görüyor.", "strategic-marketing motorunu çalıştır, §0 TABAN METRİKLER bölümünden başla. Sırayla sor: dönem başına kaç satış, kaç tanesine ihtiyacım var, müşteri başı değer, kaç kişi görüyor, kaç kişi aksiyona geçiyor. Cevabım yoksa [ARAŞTIRILMADI] yaz ve nasıl ölçeceğimi söyle."], ["§1 Teşhis", "Asıl problem erişim mi, teklif mi, kanal mı, mesaj mı? Dört dal sırayla elenir.", "strategic-marketing motorunu çalıştır, §1 TEŞHİS bölümünü uygula. Önce DAL 0 (kısıt gerçekten pazarlama mı), sonra DAL A erişim → B teklif → C kanal → D mesaj. Her dalın kanıtını iste, atlama. Çıkışta tek cümlelik asıl problem ver."], ["§2 Avatar", "Tek gerçek kişiye in. Demografik değil psikografik.", "strategic-marketing motorunu çalıştır, §2 AVATAR bölümünü uygula. En iyi müşterimi sor, satın almadan önceki hâlini sor, cümleleri birebir al. Müşterim yoksa soğuk başlangıç dört yolunu kullan ve çıktıyı [HİPOTEZ + TEST] etiketle."], ["§3 Araştırma", "Pazarın kendi kelimeleri. Altı kutu + söylenmeyeni de ara.", "strategic-marketing motorunu çalıştır, §3 ARAŞTIRMA bölümünü uygula. Altı kutuyu doldur. Her kutuda \"beklediğim ama bulamadığım ne\" sorusunu da sor. Etiketsiz cümle yazma."], ["§4 Müşteri görüşmesi", "CIA yöntemi: karar anının dilini çıkarmak.", "strategic-marketing motorunu çalıştır, §4 GÖRÜŞME (CIA Method) bölümünü uygula. Dönüşmüş müşteri ve dönüşmemiş aday için ayrı soru setleri hazırla. Yanlı kaynak uyarısını ve \"kararı ne belirledi\" sorusunu atlama."], ["§5 Plan", "Huni, farkındalık seviyesi, sofistikasyon, üç eşik.", "strategic-marketing motorunu çalıştır, §5 PLAN bölümünü uygula. İş hedefi → huni parçası → beş soru sırasını izle. Farkındalık ve sofistikasyonu ayrı belirle, üç eşiği mevcut/gereken olarak iki sayıyla ver."], ["§6 Metin yaz", "Kanca ailesi seç, adım-tetikleyici zincirini kur.", "strategic-marketing motorunu çalıştır, §6 YAZIM bölümünü uygula. Önce §5 planını iste; yoksa hangi girdinin eksik olduğunu söyle. Kanca kalıbı seçme. Önce aileyi seç ve nedenini yaz."], ["§7 İncele", "Yazdığım metni motorun denetimlerinden geçir.", "strategic-marketing motorunu çalıştır, §7 İNCELEME bölümünü uygula. Metnimi vereceğim. Dört mekanik taramayı ve iç tutarlılık taramasını uygula."], ["§8 Sonuçları oku", "Yayına aldım, sayılar şöyle. Ne anlama geliyor?", "strategic-marketing motorunu çalıştır, §8 LANSMAN VE OKUMA bölümünü uygula. Sayılarımı vereceğim. Sinyal eşiğini hesapla, tek değişken kuralını kontrol et."], ["§9 Müşteri bul", "Sıcak & yerel erişim, erişim hunisi, günlük tavan.", "strategic-marketing motorunu çalıştır, §9 MÜŞTERİ BULMA bölümünü uygula. Erişim hunisinin yedi sütununu kur, günlük mesaj tavanını ve üç temas kuralını uygula. Her satıra tarih koy."]]}, "automation": {"ad": "AI Automation", "motor": "ai-automation-core", "ozet": "Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.", "adimlar": [["§3 Teklifimi kur", "Sekiz adım: tek alıcı → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15sn kapısı.", "ai-automation-core motorunu çalıştır, §3 TEKLİF MOTORU bölümünü uygula. Sekiz adımı sırayla sor, her adımın kabul kriterini kontrol et. Mekanizma TAM ÜÇ ADIM olacak. Fiyat tabanı işletme maliyeti × 3. Sonunda 15 saniye kapısını uygula."], ["§4 Hedef liste", "Kaynak sırası, uydurma satır yasağı, DNS ve bounce taraması.", "ai-automation-core motorunu çalıştır, §4 HEDEF LİSTE MOTORU bölümünü uygula. Kaynak sırasını izle, her kayda kaynak URL yaz, uydurma e-posta üretme. Kapsama raporu ver."], ["§5 Outreach dizisi", "Email X / Variable Y, cadence, her takip bir öncekinden kısa.", "ai-automation-core motorunu çalıştır, §5 OUTREACH MOTORU bölümünü uygula. Sabit iskeleti ve kişiye özel gözlemi ayır. Doğrulanmamış gözlemle lead atla. İlk mesaj satış istemez."], ["§6 Karar görüşmesi", "13 aşama, üç kabul edilebilir sonuç, sahte ilerleme sinyalleri.", "ai-automation-core motorunu çalıştır, §6 KARAR GÖRÜŞMESİ MOTORU bölümünü uygula. 13 aşamayı sırala, teşhis bitmeden değer çerçevesine geçme. Altı sahte ilerleme sinyalini kontrol et."], ["§8 Ölç ve düzelt", "Hangi sinyal hangi bölüme gider.", "ai-automation-core motorunu çalıştır, §8 ÖLÇÜM ve DÜZELTME bölümünü uygula. Sayılarımı vereceğim. Kaynak sayı vermiyorsa eşik uydurma."], ["§13 Prototip / araç", "Ne inşa edeceğim, hangi araçla, nasıl yayına alırım.", "ai-automation-core motorunu çalıştır, §13 TEKNİK KATMAN bölümünü uygula. Fırsat çerçevesi, araç seçimi ve ajan yönetişimini sırayla değerlendir."]]}, "business": {"ad": "Business Mastery", "motor": "business-mastery-core", "ozet": "Satışın mekaniği: görüşme, itiraz, kapanış. Satış görüşmesinden zor müşteriye.", "adimlar": [["Satış görüşmesi", "Frame, qualifying, milestone, kapanış, high-ticket.", "business-mastery-core motorunu çalıştır, 01-satis-motoru bölümünü uygula. Görüşmem var. Frame kurulumunu, niteleme sorularını ve kapanış adımlarını sırayla ver. Nitelemeden sunuma geçme."], ["İtiraz geldi", "Genel yöntem + çok pahalı · düşüneyim · bilgi gönder.", "business-mastery-core motorunu çalıştır, 01-satis-motoru §11 İTİRAZLAR bölümünü uygula. İtirazı söyleyeceğim. Önce tiplendir, sonra karşılığı ver."], ["Mesajımı denetle", "Gönderim öncesi kontrol listesi + bar testi.", "business-mastery-core motorunu çalıştır, 02-outreach-motoru bölümünün gönderim öncesi kontrol listesini uygula. Mesajımı vereceğim. Maddeleri tek tek işaretle, bar testini uygula."], ["Teklifi karşı konulmaz yap", "Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi.", "business-mastery-core motorunu çalıştır, 03-pazarlama-motoru bölümünü uygula. Teklifimi vereceğim. Karşı konulmaz teklif ölçütlerini uygula ve ölçülebilir hâle getir."], ["Sınırsız müşteri", "Beş bölümlük sistem + aç pazar bulma + takip.", "business-mastery-core motorunu çalıştır, 04-isletme-motoru bölümünün SINIRSIZ MÜŞTERİ ve AÇ PAZAR kısımlarını uygula. Sektörümü söyleyeceğim."], ["Zor müşteri / sunum", "Çatışma yönetimi, müşteri davranışı, topluluk önünde konuşma.", "business-mastery-core motorunu çalıştır, 05-iletisim-motoru bölümünü uygula. Durumu anlatacağım. Çatışmayı büyütmeden yönet."]]}};
+const CANLI_ROBOT = {"marketing": {"ad": "Strategic Marketing", "motor": "strategic-marketing", "ozet": "Kime, hangi sözle sesleneceğini söyler. Teşhisten lansman okumasına.", "adimlar": [["§0 Taban metrikler", "Teşhisten önce sayı. Kaç satış geliyor, kaç lazım, kaç kişi görüyor.", "strategic-marketing motorunu çalıştır, §0 TABAN METRİKLER bölümünden başla. Sırayla sor: dönem başına kaç satış, kaç tanesine ihtiyacım var, alıcı başı değer, kaç kişi görüyor, kaç kişi aksiyona geçiyor. Cevabım yoksa [ARAŞTIRILMADI] yaz ve nasıl ölçeceğimi söyle."], ["§1 Teşhis", "Asıl problem erişim mi, teklif mi, kanal mı, mesaj mı? Dört dal sırayla elenir.", "strategic-marketing motorunu çalıştır, §1 TEŞHİS bölümünü uygula. Önce DAL 0 (kısıt gerçekten pazarlama mı), sonra DAL A erişim → B teklif → C kanal → D mesaj. Her dalın kanıtını iste, atlama. Çıkışta tek cümlelik asıl problem ver."], ["§2 Avatar", "Tek gerçek kişiye in. Demografik değil psikografik.", "strategic-marketing motorunu çalıştır, §2 AVATAR bölümünü uygula. En iyi alıcımı sor, satın almadan önceki hâlini sor, cümleleri birebir al. Alıcım yoksa soğuk başlangıç dört yolunu kullan ve çıktıyı [HİPOTEZ + TEST] etiketle."], ["§3 Araştırma", "Pazarın kendi kelimeleri. Altı kutu + söylenmeyeni de ara.", "strategic-marketing motorunu çalıştır, §3 ARAŞTIRMA bölümünü uygula. Altı kutuyu doldur. Her kutuda \"beklediğim ama bulamadığım ne\" sorusunu da sor. Etiketsiz cümle yazma."], ["§4 Alıcı görüşmesi", "CIA yöntemi: karar anının dilini çıkarmak.", "strategic-marketing motorunu çalıştır, §4 GÖRÜŞME (CIA Method) bölümünü uygula. Dönüşmüş alıcı ve dönüşmemiş aday için ayrı soru setleri hazırla. Yanlı kaynak uyarısını ve \"kararı ne belirledi\" sorusunu atlama."], ["§5 Plan", "Huni, farkındalık seviyesi, sofistikasyon, üç eşik.", "strategic-marketing motorunu çalıştır, §5 PLAN bölümünü uygula. İş hedefi → huni parçası → beş soru sırasını izle. Farkındalık ve sofistikasyonu ayrı belirle, üç eşiği mevcut/gereken olarak iki sayıyla ver."], ["§6 Metin yaz", "Kanca ailesi seç, adım-tetikleyici zincirini kur.", "strategic-marketing motorunu çalıştır, §6 YAZIM bölümünü uygula. Önce §5 planını iste; yoksa hangi girdinin eksik olduğunu söyle. Kanca kalıbı seçme. Önce aileyi seç ve nedenini yaz."], ["§7 İncele", "Yazdığım metni motorun denetimlerinden geçir.", "strategic-marketing motorunu çalıştır, §7 İNCELEME bölümünü uygula. Metnimi vereceğim. Dört mekanik taramayı ve iç tutarlılık taramasını uygula."], ["§8 Sonuçları oku", "Yayına aldım, sayılar şöyle. Ne anlama geliyor?", "strategic-marketing motorunu çalıştır, §8 LANSMAN VE OKUMA bölümünü uygula. Sayılarımı vereceğim. Sinyal eşiğini hesapla, tek değişken kuralını kontrol et."], ["§9 Aday bul", "Sıcak & yerel erişim, erişim hunisi, günlük tavan.", "strategic-marketing motorunu çalıştır, §9 MÜŞTERİ BULMA bölümünü uygula. Erişim hunisinin yedi sütununu kur, günlük mesaj tavanını ve üç temas kuralını uygula. Her satıra tarih koy."]]}, "automation": {"ad": "AI Automation", "motor": "ai-automation-core", "ozet": "Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.", "adimlar": [["§3 Teklifimi kur", "Sekiz adım: tek alıcı → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15sn kapısı.", "ai-automation-core motorunu çalıştır, §3 TEKLİF MOTORU bölümünü uygula. Sekiz adımı sırayla sor, her adımın kabul kriterini kontrol et. Mekanizma TAM ÜÇ ADIM olacak. Fiyat tabanı işletme maliyeti × 3. Sonunda 15 saniye kapısını uygula."], ["§4 Hedef liste", "Kaynak sırası, uydurma satır yasağı, DNS ve bounce taraması.", "ai-automation-core motorunu çalıştır, §4 HEDEF LİSTE MOTORU bölümünü uygula. Kaynak sırasını izle, her kayda kaynak URL yaz, uydurma e-posta üretme. Kapsama raporu ver."], ["§5 Outreach dizisi", "Email X / Variable Y, cadence, her takip bir öncekinden kısa.", "ai-automation-core motorunu çalıştır, §5 OUTREACH MOTORU bölümünü uygula. Sabit iskeleti ve kişiye özel gözlemi ayır. Doğrulanmamış gözlemle lead atla. İlk mesaj satış istemez."], ["§6 Karar görüşmesi", "13 aşama, üç kabul edilebilir sonuç, sahte ilerleme sinyalleri.", "ai-automation-core motorunu çalıştır, §6 KARAR GÖRÜŞMESİ MOTORU bölümünü uygula. 13 aşamayı sırala, teşhis bitmeden değer çerçevesine geçme. Altı sahte ilerleme sinyalini kontrol et."], ["§8 Ölç ve düzelt", "Hangi sinyal hangi bölüme gider.", "ai-automation-core motorunu çalıştır, §8 ÖLÇÜM ve DÜZELTME bölümünü uygula. Sayılarımı vereceğim. Kaynak sayı vermiyorsa eşik uydurma."], ["§13 Prototip / araç", "Ne inşa edeceğim, hangi araçla, nasıl yayına alırım.", "ai-automation-core motorunu çalıştır, §13 TEKNİK KATMAN bölümünü uygula. Fırsat çerçevesi, araç seçimi ve ajan yönetişimini sırayla değerlendir."]]}, "business": {"ad": "Business Mastery", "motor": "business-mastery-core", "ozet": "Satışın mekaniği: görüşme, itiraz, kapanış. Satış görüşmesinden zor alıcıya.", "adimlar": [["Satış görüşmesi", "Frame, qualifying, milestone, kapanış, high-ticket.", "business-mastery-core motorunu çalıştır, 01-satis-motoru bölümünü uygula. Görüşmem var. Frame kurulumunu, niteleme sorularını ve kapanış adımlarını sırayla ver. Nitelemeden sunuma geçme."], ["İtiraz geldi", "Genel yöntem + çok pahalı · düşüneyim · bilgi gönder.", "business-mastery-core motorunu çalıştır, 01-satis-motoru §11 İTİRAZLAR bölümünü uygula. İtirazı söyleyeceğim. Önce tiplendir, sonra karşılığı ver."], ["Mesajımı denetle", "Gönderim öncesi kontrol listesi + bar testi.", "business-mastery-core motorunu çalıştır, 02-outreach-motoru bölümünün gönderim öncesi kontrol listesini uygula. Mesajımı vereceğim. Maddeleri tek tek işaretle, bar testini uygula."], ["Teklifi karşı konulmaz yap", "Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi.", "business-mastery-core motorunu çalıştır, 03-pazarlama-motoru bölümünü uygula. Teklifimi vereceğim. Karşı konulmaz teklif ölçütlerini uygula ve ölçülebilir hâle getir."], ["Sınırsız iş ortağı", "Beş bölümlük sistem + aç pazar bulma + takip.", "business-mastery-core motorunu çalıştır, 04-isletme-motoru bölümünün SINIRSIZ MÜŞTERİ ve AÇ PAZAR kısımlarını uygula. Sektörümü söyleyeceğim."], ["Zor alıcı / sunum", "Çatışma yönetimi, alıcı davranışı, topluluk önünde konuşma.", "business-mastery-core motorunu çalıştır, 05-iletisim-motoru bölümünü uygula. Durumu anlatacağım. Çatışmayı büyütmeden yönet."]]}};
 ROBOT_SIRA.forEach(k => Object.assign(ROBOTLAR[k], CANLI_ROBOT[k]));
 YOL.kopya = '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V5.8A2.3 2.3 0 0 0 13.2 3.5H5.8A2.3 2.3 0 0 0 3.5 5.8v7.4a2.3 2.3 0 0 0 2.3 2.3h2.7"/>';
 // mesaj geri bildirimi: canlı remix yönergeleri (app/index.html:15318-15330), metin birebir; gönderilen yönerge kullanıcı balonu olur
@@ -1890,9 +1890,9 @@ function KuralPanel({s}) {
 // (c) "Durum" çipleri (.rc-welcome__core :12753-12767, tıklama :12843): Mail ✓/⚠ · kendi Gemini anahtarı bağlıysa AI · test modu açıksa Test;
 //     hangisine dokunulursa Ayarlar açılır. P'de Gmail ve Gemini Araçlar kaydından (ARACLAR), test modu Ayarlar'dan; Ayarlar'daki Mail satırı Araçlar'a götürür.
 // (d) "Şunu dene" dört çip (:12818-12832): dokununca yazma kutusu dolar, gönderilmez. Hedef kitlenin kısa adı canlıdaki gibi "·"dan önceki kısım (:12695 · :12430).
-// (e) müşteri durumu kaydedilir (canlı :7141-7171 leads.status PATCH; liste :6506 ve yeniden açılan detay aynı kayıttan okur): P'de işin kaydına
+// (e) aday durumu kaydedilir (canlı :7141-7171 leads.status PATCH; liste :6506 ve yeniden açılan detay aynı kayıttan okur): P'de işin kaydına
 //     (db.musteri) yazılır; liste satırındaki durum, detaydaki seçili çip · üst satır · öne çıkan "Recla'ya sor" aynı kayıttan. P veritabanına bağlı
-//     değil: sayfa yeniden yüklenince P'nin bütün kaydı (onay · sohbet · müşteri) örnek hâline döner.
+//     değil: sayfa yeniden yüklenince P'nin bütün kaydı (onay · sohbet · aday) örnek hâline döner.
 //     Aşama çizgisi (P4) durumla birlikte ilerler (yeni/kuyruk → Bulundu … kazanıldı → Kazanıldı; kayıp aşamayı değiştirmez).
 const icpKisa = is => String((is && is.icp) || "").split("·")[0].trim();
 const ilkArama = is => {
@@ -1901,7 +1901,7 @@ const ilkArama = is => {
   return kim && nerede ? `${nerede} bölgesindeki ${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.`
     : kim ? `${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.` : `${ne}. Bu işi alabilecek 20 yeni lead ara.`;
 };
-const SUNU_DENE = is => [["Bekleyenleri göster", "Bekleyen lead'leri göster"], ["Yeni müşteri adayı ara", icpKisa(is) ? `${icpKisa(is).replace(/"/g, "'")} segmentinde 10 yeni lead ara` : "Yeni lead ara"],
+const SUNU_DENE = is => [["Bekleyenleri göster", "Bekleyen lead'leri göster"], ["Yeni aday ara", icpKisa(is) ? `${icpKisa(is).replace(/"/g, "'")} segmentinde 10 yeni lead ara` : "Yeni lead ara"],
   ["Bugünün özeti", "Bugün ne oldu? Sayıları ve bekleyen işleri özetle."], ["En sıcak 3 adaya e-posta taslağı", "En sıcak 3 lead'e email taslağı çıkar, onaya bırak."]];
 const aracBagli = ad => !!(ARACLAR.find(a => a[1] === ad) || [])[3];
 const DURUM_ASAMA = {yeni: 0, kuyruk: 0, ulasildi: 1, cevap: 2, gorusuyor: 3, randevu: 3, kazanildi: 4};
@@ -1919,7 +1919,7 @@ function SunuDene({doldur}) {
   return h`<div className="kd-dene"><div className="grup-bas"><span>Şunu dene</span></div>
     <div className="cipler kd-cipler">${SUNU_DENE(ui.is).map(([ad, t]) => h`<button key=${ad} className="cip" onClick=${() => { haptik(4); doldur(t); }}>${ad}</button>`)}</div></div>`;
 }
-// ── S14-2 deneme 3 (şef 99c107ce · 30 Eyl · kurtarma) · müşteri detayındaki öteki canlı işlevler P'ye (S14 "mevcuttakileri de koru", 28 Eyl 06:35) ──
+// ── S14-2 deneme 3 (şef 99c107ce · 30 Eyl · kurtarma) · aday detayındaki öteki canlı işlevler P'ye (S14 "mevcuttakileri de koru", 28 Eyl 06:35) ──
 // Canlı = origin/main abf058b app/index.html renderLeadDetail (sha256 293a927e = https://recla.app/app). Ölçüm: tools/kur/tek_app_esit.mjs E4.skor · E4.harita ·
 // E4.ilkmesaj · E4.sil · E4.not (envanter kapısı E0.E4 her canlı düğmeyi ya bir adıma ya bir gerekçeye bağlar).
 // (a) skor ✎ (:7023 · :7227-7237): "score N ✎"; N = kayıttaki skor, yoksa 0 (canlı `lead.score ?? 0`, aynı kural). Dokununca "Skor (0-100):" sorulur,
@@ -1928,7 +1928,7 @@ function SunuDene({doldur}) {
 // (c) "Recla ilk mesajı atsın (onayla & gönder akışı)" (:7085 · :7358-7370): istem birebir, sohbete gider. Canlıda yalnız giden mesaj kaydı yokken çıkar;
 //     deneme 4: P'de de öyle (giden = Onay'daki ya da onaylanan taslak + elle eklenen giden mesaj, leadMesaj). Gelen mesaj varken "Recla cevap önersin"
 //     (canlı :7080-7082 · :7297-7310, istem birebir).
-// (d) "Bu lead'i sil" (:7087 · :7251-7263): onay sorusu birebir; evet → kayıttan çıkar, "<ad> silindi." bildirimi, müşteri listesine döner. Hayır → hiçbir şey.
+// (d) "Bu lead'i sil" (:7087 · :7251-7263): onay sorusu birebir; evet → kayıttan çıkar, "<ad> silindi." bildirimi, aday listesine döner. Hayır → hiçbir şey.
 // (e) Not (:7102-7106 · :7374-7411): yer tutucu birebir; yazınca "● Kaydetmek için bekleniyor…", 2,5 sn sessizlikte ya da odaktan çıkınca sessiz kaydeder;
 //     "Notu kaydet" → "Kaydediliyor…" → "✓ Kaydedildi" + "Not kaydedildi." (2 sn sonra düğme eski adına döner). Kayıt işin kaydında (db.musteri, sayfa belleği).
 //     Kaydetme P'nin öteki kayıt işleri gibi kısa bekler (api: bekle): canlıda kayıt sürerken düğme kapalıdır.
@@ -1943,7 +1943,7 @@ function LeadEylem({m, msj}) {
     const n = m.ad || "bu lead";
     if (!window.confirm(`"${n}" silinsin mi? Mesajlaşma geçmişi de kalkar, geri alınamaz.`)) return;
     haptik(12); db.musteri = (db.musteri || []).filter(y => y.id !== m.id); ui.pop();
-    db.onay = (db.onay || []).filter(o => !taslakAit(o, m)); q.invalidateQueries({queryKey: ["onay"]});  // deneme 4: canlı önce müşterinin mesajlarını siler (:7255)
+    db.onay = (db.onay || []).filter(o => !taslakAit(o, m)); q.invalidateQueries({queryKey: ["onay"]});  // deneme 4: canlı önce adayın mesajlarını siler (:7255)
     setTimeout(() => q.setQueryData(["musteri"], o => (o || []).filter(y => y.id !== m.id)), 360); ui.bildir(`${n} silindi.`, {yesil: true});
   };
   return h`<div className="lead-eylem">
@@ -1953,16 +1953,16 @@ function LeadEylem({m, msj}) {
 }
 // ── S14-2 deneme 4 (şef 99c107ce · 30 Eyl · tur 1/2) · kurtarma doğrulayıcılarının bulguları (dogrula:S14-2:k:1 · k:2) ──
 // Canlı = origin/main app/index.html (sha256 293a927e = https://recla.app/app). Ölçüm: tools/kur/tek_app_esit.mjs (E1M · E4 · E3.kural · E0 envanter).
-// (a) müşterisi olan kullanıcıda karşılama (canlı :12324-12380 · :12533-12735, sıra canlıdaki gibi): Gmail kapısı (müşteri var + Gmail bağlı değil;
+// (a) adayı olan kullanıcıda karşılama (canlı :12324-12380 · :12533-12735, sıra canlıdaki gibi): Gmail kapısı (aday var + Gmail bağlı değil;
 //     test bandından sonra, Başlangıç adımlarından önce) · "Son 24 saatte Recla" satırı (+ "N onay bekliyor →" Onay'ı açar) · Son 7 gün · 4 aşamalı huni
-//     (≥ 3 müşteri) · en sıcak 3 müşteri (cevap geldi · görüşüyor · randevu, skora göre) ya da boş durum ("İlk batch'i hazırla" / "Takip mesajı yazdır",
-//     istemler birebir; sıcak müşteri satırı canlıdaki gibi Müşteriler listesini açar, :12967-12973). Sayılar P'nin kaydından: müşteri · Onay taslakları (paket = bir onay) · elle eklenen mesajlar. P kaydı bu oturumda doğar (zamanı
+//     (≥ 3 aday) · en sıcak 3 aday (cevap geldi · görüşüyor · randevu, skora göre) ya da boş durum ("İlk batch'i hazırla" / "Takip mesajı yazdır",
+//     istemler birebir; sıcak aday satırı canlıdaki gibi Adaylar listesini açar, :12967-12973). Sayılar P'nin kaydından: aday · Onay taslakları (paket = bir onay) · elle eklenen mesajlar. P kaydı bu oturumda doğar (zamanı
 //     olmayan kayıt bugünün). P'de gönderim yok (test modu, hesap/kanal yok): "mesaj gönderildi" sayısı 0 kalır.
 //     "Gmail ile bağla": canlıda Google izin akışı; prototipte hesap/izin yok → Araçlar (E1.5 ile aynı).
-// (b) müşteri detayında Mesajlaşma = o müşterinin mesajları (canlı renderLeadDetail :6978-7010): Onay'daki taslak "→ Recla · kanal · saat" satırı,
-//     onaylanan taslak, elle eklenen mesajlar (gelen "← müşteri"); gün başlığı ve boş durum metni canlıdaki gibi.
+// (b) aday detayında Mesajlaşma = o adayın mesajları (canlı renderLeadDetail :6978-7010): Onay'daki taslak "→ Recla · kanal · saat" satırı,
+//     onaylanan taslak, elle eklenen mesajlar (gelen "← aday"); gün başlığı ve boş durum metni canlıdaki gibi.
 // (c) "Mesaj ekle (elle)" (canlı :7108-7120 · :7412-7465): yön · kanal (bağlı kanal yok → yalnız "Otomatik") · metin · Kaydet; boşsa "Boş mesaj kaydedilmez.";
-//     gelen → durum cevap geldi, giden + yeni → ulaşıldı; kayıttan sonra yön "Müşteri cevap verdi"ye döner (canlı detayı yeniden kurar).
+//     gelen → durum cevap geldi, giden + yeni → ulaşıldı; kayıttan sonra yön "Aday cevap verdi"ye döner (canlı detayı yeniden kurar).
 // (d) Recla notu = canlı "Recla'nın tavsiyesi" (lead.reader_claud_tip, :7027): "Aktar" canlının istemiyle sohbete gönderir (:7214-7226), yenile düğmesi
 //     "Recla düşünüyor…" sonra notu yeniden okur (canlı sunucuda yapay zekâya yeniden yazdırır; P'de yapay zekâ yok, not kayıttan).
 // (e) × (canlı data-close): detayı kapatır, ana ekran açılır.
@@ -2021,13 +2021,13 @@ function LeadThread({m, dur, kaydet, msj}) {
   if (!msj.length) return h`<div className="bos" style=${{padding: "14px 16px"}}><b>Henüz mesajlaşma yok</b><span>${m.eposta ? "Aşağıdan direkt yaz, ya da 'Recla ilk mesajı atsın' tuşu ile onay kuyruğu üzerinden hazırlat." : "Lead'in email/telefonu yok. Manuel iletişim için bilgiyi gir veya 'Recla ilk mesajı atsın'."}</span></div>`;
   return h`<div className="ld-thread">${msj.map(x => { const g = gunYaz(x.zaman), bas = g !== gun ? h`<div className="ld-gun">${g}</div>` : null; gun = g; const kap = !!m.kapanis && x.id === m.kapanis;
     return h`<${React.Fragment} key=${x.id}>${bas}<div className=${"ld-msg " + (x.yon === "in" ? "gelen" : "giden") + (kap ? " kapanis" : "")}>
-      <div className="ld-msg-ust"><span>${x.yon === "in" ? "← müşteri" : "→ Recla"} · ${x.kanal || "kanal"} · ${saatYaz(x.zaman)}${x.yon === "out" && x.durum === "sent" ? h` · <b className="ld-durum"><${Ik} ad="tik"/>gönderildi</b>` : null}${kap ? h` · <b className="ld-kapanis">Kapanış</b>` : null}</span>
+      <div className="ld-msg-ust"><span>${x.yon === "in" ? "← aday" : "→ Recla"} · ${x.kanal || "kanal"} · ${saatYaz(x.zaman)}${x.yon === "out" && x.durum === "sent" ? h` · <b className="ld-durum"><${Ik} ad="tik"/>gönderildi</b>` : null}${kap ? h` · <b className="ld-kapanis">Kapanış</b>` : null}</span>
         <span className="ld-msg-eylem">${x.yon === "in" ? h`<button className="ld-yanitla" title="Recla bu mesaja yanıt önersin" onClick=${() => yanitla(x)}>↩ Yanıtla</button>` : null}${x.yon === "out" && dur === "kazanildi" && !kap ? h`<button className="ld-kupa" title="Bu mesaj kapanıştı işaretle" aria-label="Bu mesaj kapanıştı işaretle" onClick=${() => kapanis(x)}><${Ik} ad="hedef"/></button>` : null}<button className="ld-kopya" title="İçeriği kopyala" aria-label="İçeriği kopyala" onClick=${() => kopya(x)}><${Ik} ad="kopya"/></button></span></div>
       <div className="ld-msg-govde">${x.metin}</div></div><//>`; })}</div>`;
 }
 function LeadMesajEkle({m, dur, kaydet}) {
   const [yon, setYon] = useState("in"), [v, setV] = useState(""), [hata, setHata] = useState(null);
-  const yer = yon === "in" ? "Müşteri ne yazdı? (Email/WA/IG'den kopyalayabilirsiniz)" : "Ben ne yazdım? (Kendi attığım mesajı log'lamak için)";
+  const yer = yon === "in" ? "Aday ne yazdı? (Email/WA/IG'den kopyalayabilirsiniz)" : "Ben ne yazdım? (Kendi attığım mesajı log'lamak için)";
   const kaydetM = () => {
     setHata(null); const t = v.trim(); if (!t) { setHata("Boş mesaj kaydedilmez."); return; }
     const x = {id: "e" + Date.now(), yon, kanal: null, metin: t, zaman: Date.now(), durum: yon === "in" ? "delivered" : "sent"};
@@ -2036,15 +2036,15 @@ function LeadMesajEkle({m, dur, kaydet}) {
     haptik(6); kaydet(alan); setV(""); setYon("in");
   };
   return h`<div className="grup lead-mesaj-ekle"><div className="grup-bas"><span>Mesaj ekle (elle)</span></div>
-    <div className="lead-yon" role="group" aria-label="Yön">${[["in", "← Müşteri cevap verdi"], ["out", "→ Ben mesaj attım"]].map(([k, a]) => h`<button key=${k} data-yon=${k} aria-pressed=${yon === k} className=${yon === k ? "secik" : ""} onClick=${() => setYon(k)}>${a}</button>`)}</div>
+    <div className="lead-yon" role="group" aria-label="Yön">${[["in", "← Aday cevap verdi"], ["out", "→ Ben mesaj attım"]].map(([k, a]) => h`<button key=${k} data-yon=${k} aria-pressed=${yon === k} className=${yon === k ? "secik" : ""} onClick=${() => setYon(k)}>${a}</button>`)}</div>
     <select className="lead-kanal" aria-label="Kanal"><option value="">Kanal: Otomatik (son kullanılan)</option></select>
     <textarea className="lead-mesaj-yaz" rows="3" value=${v} onInput=${e => setV(e.target.value)} placeholder=${yer} aria-label="Eklenecek mesaj"></textarea>
     <button className="dg sade tam lead-mesaj-kaydet" onClick=${kaydetM}>Kaydet</button>
     ${hata && h`<div className="lead-hata" role="alert">${hata}</div>`}</div>`;
 }
-// Recla notu (canlı tavsiye yuvası :7027 · Aktar :7214-7226 · yenile :7174-7212): not = müşterinin kayıttaki tavsiyesi; P4 geri bildirim çubuğu yerinde kalır
+// Recla notu (canlı tavsiye yuvası :7027 · Aktar :7214-7226 · yenile :7174-7212): not = adayın kayıttaki tavsiyesi; P4 geri bildirim çubuğu yerinde kalır
 function MusteriNot({m}) {
-  const ui = useUI(); const [not, setNot] = useState(m.not || "Bu müşteri için henüz not yok. Sohbette sorarsan yazarım."); const [yz, setYz] = useState(false), [dus, setDus] = useState(false);
+  const ui = useUI(); const [not, setNot] = useState(m.not || "Bu aday için henüz not yok. Sohbette sorarsan yazarım."); const [yz, setYz] = useState(false), [dus, setDus] = useState(false);
   const yeni = async mod => { haptik(6); setYz(true); await bekle(750); setNot(t => DONUSUM[mod](t)); setYz(false); };
   const ad = String(m.ad || "lead").replace(/"/g, "'");
   const aktar = () => { const t = String(not || "").trim(); if (!t) return; haptik(6); ui.yeniSohbetEv(`"${ad}" (id ${m.id}) için Recla tavsiyesi: "${t}". Bu tavsiyeyi uygula: gerekli tool çağrısını yap (mesaj draft, lead update, vs). Kullanıcıya sonucu bildir.`); };
@@ -2056,14 +2056,14 @@ function MusteriNot({m}) {
     <${GeriBildirim} metin=${not} onYeni=${yeni}/>
   </section>`;
 }
-// (g) deneme 4b · envanter kapısının müşterili hâllerde bulduğu üç canlı öğe (E0.E1.Y · E0.E1.sicak; ölçüm E1M.Y.toplu · E1M.sicak.zil · E1M.Y.zil):
+// (g) deneme 4b · envanter kapısının adaylı hâllerde bulduğu üç canlı öğe (E0.E1.Y · E0.E1.sicak; ölçüm E1M.Y.toplu · E1M.sicak.zil · E1M.Y.zil):
 //     · "Onayla & gönder (N)" (canlı #rc-approve :13378-13473): onay bekleyen paket varken; canlıda yazma kutusunun üstünde yüzer (yazının üstüne biner), P'de karşılama cümlesinin altında, akışta (korunan cümleyi örtmesin); soru "N batch onaylansın ve
 //       kanal üstünden gönderilsin mi?" (birebir), evet → bekleyenlerin hepsi onaylanır. Canlı sunucuda kanala gönderir (approve-batch); P'de kanal yok,
 //       test modu açıkken "test modunda gitmedi" (tek taslak onayıyla aynı söz, useIsle). N canlıdaki gibi paket sayısı.
-//     · üst çubuk zili (canlı #rcBellIcon :10674-10713): durumu "cevap geldi" olan müşteri sayısı; dokununca Müşteriler "cevap geldi" süzgeciyle açılır
-//       (canlı showCustomersSheet({initialStatusFilter: "replied"})). Süzgeç P listesinde bölümlünün dördüncü seçeneği, yalnız böyle müşteri varken.
+//     · üst çubuk zili (canlı #rcBellIcon :10674-10713): durumu "cevap geldi" olan aday sayısı; dokununca Adaylar "cevap geldi" süzgeciyle açılır
+//       (canlı showCustomersSheet({initialStatusFilter: "replied"})). Süzgeç P listesinde bölümlünün dördüncü seçeneği, yalnız böyle aday varken.
 //     · "N mesaj paketi onayını bekliyor ›" bandı (canlı #rc-bell) P'ye taşınmadı: aynı iş alt sekme çubuğundaki Onay (rozetli, S4 "Onay"); gerekçe ölçüm aracında.
-const MUSTERI_SUZ = {k: null};  // zil → Müşteriler: bir kez uygulanacak süzgeç (MusteriEkrani okur ve siler)
+const MUSTERI_SUZ = {k: null};  // zil → Adaylar: bir kez uygulanacak süzgeç (MusteriEkrani okur ve siler)
 function KarsilaZil() {
   const ui = useUI(); const {data: mus} = useMusteriler();
   const n = (mus || []).filter(x => P_DURUM(x) === "cevap").length;
@@ -2093,10 +2093,10 @@ function KarsilaToplu() {
 //     (yaz · çıkar · hazırla · gönder · at). İlk alan şart (en az 8 harf), üçü isteğe bağlı. Kaydedince tutulan mesajla devam edilir; kapatılırsa mesaj gitmez.
 //     Kayıt işin kendi kaydına yazılır (is.satisBilgi); P'de sunucu yok. Canlı formun son cümlesi ("Sonra Ayarlar'dan … değiştirebilirsin") taşınmadı: canlı Ayarlar'da
 //     bu dört alanı değiştiren yer yok (kaynakta sales_profile yalnız bu formda yazılıyor; ölçüldü), P doğru olmayan cümleyi taşımaz.
-// (b) Takip uyarısı (canlı :12652-12655 · :12851-12880): durumu ulaşıldı/kuyruk olan ve 3+ gündür güncellenmemiş müşteri varken, sıcak müşteri / boş durum
+// (b) Takip uyarısı (canlı :12652-12655 · :12851-12880): durumu ulaşıldı/kuyruk olan ve 3+ gündür güncellenmemiş aday varken, sıcak aday / boş durum
 //     satırından sonra, "Şunu dene"den önce. Canlı düğme sohbete gitmeden sunucuya yazdırır (owner/followup-now) ve "N takip taslağı onay kuyruğunda." der;
-//     P'de sunucu ve yapay zekâ yok: aynı müşterilere örnek takip taslağı (Konusma "Takip yaz" metni) Onay'a konur, bildirim aynı. Aynı müşteriye bekleyen
-//     takip taslağı varken yenisi yazılmaz ("0 taslak", canlının drafts_created === 0 dalı). Müşterinin son güncellenme zamanı: kayıtta `guncel`
+//     P'de sunucu ve yapay zekâ yok: aynı adaylara örnek takip taslağı (Konusma "Takip yaz" metni) Onay'a konur, bildirim aynı. Aynı adaya bekleyen
+//     takip taslağı varken yenisi yazılmaz ("0 taslak", canlının drafts_created === 0 dalı). Adayın son güncellenme zamanı: kayıtta `guncel`
 //     (her kayıt değişiminde; canlı leads.updated_at), yoksa oluşma zamanı.
 const trKatla = m => String(m == null ? "" : m).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").toLowerCase();
 const TR_YUMUSAMA = {k: "[kg]", p: "[pb]", t: "[dt]"};
@@ -2108,7 +2108,7 @@ const yazmaNiyeti = metin => { const t = trKatla(metin); if (!t) return false; i
 const satisDnaBos = is => !(is && is.satisBilgi && String(is.satisBilgi.usp || "").trim().length >= 8);
 const DNA_BASLIK = "Mesajı senin ağzından yazacağım";
 const DNA_ALAN = [["usp", ["Rakipten farkın ne? ", "Tek cümle."], "Örn: 48 saatte teslim, memnun kalmazsan ücret yok", true], ["fiyat", ["Fiyat aralığın"], "Örn: Aylık 4.500₺ / Tek seferlik 25.000₺"],
-  ["kanit", ["Bir müşteri başarın: ", "somut, sayılı"], "Örn: Bir müşterimiz 3 ayda 30 yeni müşteri aldı"], ["itiraz", ["En sık duyduğun “ama…”"], "Örn: fiyat yüksek / zamanım yok"]];
+  ["kanit", ["Bir iş ortağı başarın: ", "somut, sayılı"], "Örn: Bir iş ortağımız 3 ayda 30 yeni alıcı kazandı"], ["itiraz", ["En sık duyduğun “ama…”"], "Örn: fiyat yüksek / zamanım yok"]];
 function SatisDnaTabaka({is, devam}) {
   const ui = useUI(); const [v, setV] = useState({usp: "", fiyat: "", kanit: "", itiraz: ""}), [kayit, setKayit] = useState(false);
   const ilk = useRef();
@@ -2146,7 +2146,7 @@ function KarsilaTakip() {
 // Canlı = origin/main app/index.html (sha256 293a927e = https://recla.app/app): rcInjectProactiveChips :3573-3682 (her robot cevabı bitince :16723,
 //   eski sohbet açılınca :3430) · soru listesi extractQuestionsFromText · updateTasklistForBubble :15404 · renderTasklistInner :15433 ·
 //   bindTasklistClicks :15450 · advanceLatestTasklist :15473 (kullanıcı gönderince :16530). Desenler ve sıra BİREBİR; düğme yazıları canlınınki
-//   (emoji yok: P'de simge dili, S3). Eylem: fill → aynı istem sohbete gider · approvals → Onay sekmesi · customers → Müşteriler sekmesi ·
+//   (emoji yok: P'de simge dili, S3). Eylem: fill → aynı istem sohbete gider · approvals → Onay sekmesi · customers → Adaylar sekmesi ·
 //   settings / settings-demo → Ayarlar · systems → Sistemler (P'de alt kart değil itilen sayfa/sekme, P4 gezinme dili).
 // Bilerek fark: canlıda seçili sorunun kutusu sonsuz nabız atar (.rc-task.is-current .rc-task__box animation:rcTaskPulse infinite) → P'de durağan
 //   vurgu (anayasa kural 12 "sahte canlılık, sonsuz animasyon yok" · S5-1).
@@ -2159,7 +2159,7 @@ function proaktifEylem(raw0) {
   const foundLeads = /\b\d+\s*lead\b|\blead\s+(buldu[mn]?|hazır|bulundu)|draft\s+(hazır|oluşturdum|yazdım)/i.test(raw);
   const queueReady = /onay\s*kuyruğ|kuyru[ğg]un|bekleyen\s+(batch|mail|draft|taslak)|taslak(lar)?\s+hazır|kuyrukta hazır/i.test(raw);
   if ((foundLeads || queueReady) && !a.some(x => x.sheet === "approvals")) a.push({ad: "Sen Onayla: aç", tur: "ana", sheet: "approvals"});
-  if (foundLeads && !a.some(x => x.sheet === "customers")) a.push({ad: "Müşterileri Gör", tur: "ikinci", sheet: "customers"});
+  if (foundLeads && !a.some(x => x.sheet === "customers")) a.push({ad: "Adayları Gör", tur: "ikinci", sheet: "customers"});
   if (/sistemler menüsü|sistemler ekranı|hazır şablon|hazır niş|niş şablon|preset|fizyoterapist|diş klinik|mali müşavir|emlakçı|düğün organizatör|tavukçu kasap|niş seç/i.test(raw) && !a.some(x => x.sheet === "systems")) a.push({ad: "Hazır Niş Şablonları", tur: "ikinci", sheet: "systems"});
   if (/gmail\s+(bağla|kur|yok)|mail\s+kanal[ıi]\s+(yok|kur|bağla|bağlı değil)|kanal\s+bağl|mail kanal[ıi] eks/i.test(raw)) a.push({ad: "Gmail Bağla (Ayarlar)", tur: "ana", sheet: "settings"});
   if (/sandbox|test\s+modu\s*(aç|başlat|kur)?/i.test(raw)) a.push({ad: "Test Modunu Aç", tur: "ikinci", sheet: "settings-demo"});
@@ -2287,7 +2287,7 @@ async function mdKodKopyala(e) { const b = e.target.closest && e.target.closest(
 //   meşgulken yazma kutusu açık, ipucu "Recla çalışıyor… mesaj yaz, sıraya girer", gönder düğmesi kapalı (Enter kuyruğa atar) :16518-16521 · :16541-16542 ·
 //   cevap metni parça parça akar (SSE text :16641-16661): balon açılırken en alta iner (appendBubble :15359), sonraki parçalarda kullanıcı yukarıdaysa
 //   (alttan > 80 px) inmez, "↓ Yeni mesaj" çıkar; dokununca en alta iner, alta inince kaybolur (:15187-15218) ·
-//   / komutları SLASH_COMMANDS :16851-16901 · @ müşteri seçici :16903-16958 (200 ms bekleme · "Aranıyor…" · en çok 8 · ad içerir, harf duyarsız · son güncellenen önce) ·
+//   / komutları SLASH_COMMANDS :16851-16901 · @ aday seçici :16903-16958 (200 ms bekleme · "Aranıyor…" · en çok 8 · ad içerir, harf duyarsız · son güncellenen önce) ·
 //   ↑ ↓ geçmiş :16821-16849 · :16996-17011 (en çok 50; boş kutuda ya da imleç başta ↑).
 // Bilerek fark (gerekçe SONUC S14-2): canlıda ✻ dönme, çubuk parıltısı ve canlı satır nabzı sonsuz animasyon → P'de durağan (anayasa kural 12 · S5-1);
 //   evre/süre/çubuk canlıdaki gibi zamanla değişir (200 ms sayaç, 4 sn evre). Geçmiş ve kuyruk P'de oturum içinde (P'de kalıcı kayıt yok).
@@ -2434,7 +2434,7 @@ const SLASH = [  // canlı SLASH_COMMANDS :16851-16860 birebir (emoji yok)
   {cmd: "/team", label: "Agentic team kur", prompt: "Bu iş için Agentic Team kur. 4-6 lazer focus tag (TEK KELIME, MAX 10 KARAKTER), her tag için 1 cümle ne araştıracak. Otomatik mod, düzeltmek istersem söylerim."},
   {cmd: "/cancel", label: "Mevcut işi iptal", prompt: "Şu an çalıştığın işi iptal et, yeni komuta hazırla."}];
 const P2C_DURUM = {yeni: "discovered", kuyruk: "queued", ulasildi: "reached", cevap: "replied", gorusuyor: "in_conversation", randevu: "booked", kazanildi: "won", kayip: "lost"};  // canlı leads.status değeri (seçicide ham yazılır)
-// iki yazma kutusunun ortak eki: / komutları · @ müşteri · ↑ ↓ geçmiş. tus(e) true dönerse olay tüketildi.
+// iki yazma kutusunun ortak eki: / komutları · @ aday · ↑ ↓ geçmiş. tus(e) true dönerse olay tüketildi.
 // Bağımsız denetim 1 Eki bulgu 9: @ seçimi kutuya iç kimliği basıyordu ('"Ad" (id y2179…)'); kutuda yalnız @Ad görünür, gönderilen metin canlıdaki gibi
 //   '"Ad" (id …)' (acik(): robot kaydı kimlikle bulur). Esc açık menüyü (eşleşme yokken de) kapatır ve olayı tüketir; genel Esc sohbetten çıkarmaz.
 const ANIS = new Map();
@@ -2496,7 +2496,7 @@ function BaslangicKarti({gonder}) {
     <p className="bas-not">Adıma dokun, robot çalışır. Ya da aşağıya kendi cümleni yaz.</p>
     <div className="bas-gz alt">HIZ</div><${Cizelge}/></div>`;
 }
-// HIZ çizelgesi (tur 5 · doğrulayıcı B 7. tur): canlı zaman_cizelgesi (supabase 0069/0070) P'nin kendi kaydından: her müşteri (leads.created_at) saat başına
+// HIZ çizelgesi (tur 5 · doğrulayıcı B 7. tur): canlı zaman_cizelgesi (supabase 0069/0070) P'nin kendi kaydından: her aday (leads.created_at) saat başına
 //   "Liste çıktı" (ayrıntı ilçe ya da segment), her Onay paketi (batches awaiting_approval, paketin ilk taslağının anı) "Taslak onaya düştü"; Avrupa/İstanbul saati,
 //   Bugün · Dün · "GG Ay"; en yeni önce, en çok 60. Ret (channel_suppressions) P'de yok: o satır doğmaz. Görünüm canlı rcCizelgeGoster :5701-5760 ·
 //   rcCizelgeSatiri :5689-5699 · son_hareket ("Bugün hareket yok. Son hareket: …"). Satır yoksa canlının boş hâli; kurgu satır yok.
@@ -2510,7 +2510,7 @@ function cizelgeSatir(test) {
   const ekle = (an, tur, baslik, ayr) => { const k = an + "|" + tur; const x = ham.get(k) || {an, tur, baslik, adet: 0, ayr: new Set()}; x.adet++; if (ayr) x.ayr.add(ayr); ham.set(k, x); };
   for (const m of db.musteri || []) ekle(sb(m.olusma || simdi), "lead", "Liste çıktı", m.ilce || m.tur);
   // 8. tur (A + B): onaylanan paket de sayılır (batches 'sent'; test modunda sunucu onayı mesajları 'sent' yapar, index.ts :5956-5984) ve her onaylanan taslak
-  //   "Mesaj gitti" olur (messages out sent, anı taslağın anı); müşteri detayında elle kaydedilen gelen mesaj "Cevap geldi" (in), giden "Mesaj gitti" (out sent :7447-7455).
+  //   "Mesaj gitti" olur (messages out sent, anı taslağın anı); aday detayında elle kaydedilen gelen mesaj "Cevap geldi" (in), giden "Mesaj gitti" (out sent :7447-7455).
   const onaylanan = Object.values(db.gecmis || {}).filter(g => g.tur === "onay").map(g => g.o);
   const pk = new Map(); for (const o of [...(db.onay || []), ...onaylanan]) { const p = o.paket || "p0", t = o.olusma || simdi; pk.set(p, Math.min(pk.has(p) ? pk.get(p) : t, t)); }
   // bağımsız denetim 1 Eki bulgu 10: taslak satırının alt metni boştu → paketteki taslak sayısı; test modunda onaylanan taslak "Mesaj gitti" değil, onay bildirimiyle
@@ -2597,7 +2597,7 @@ function RobotlarSayfa() {
 }
 // ── TEK · ONARIM 1 (şef 1495f1d1 · 29 Eyl) · anayasa S4 · S6 · S14 ──
 // S14 (kullanıcı 28 Eyl 07:03 "projemle MONEY IN yapmak istiyorum"): her ekranda iş adı + MONEY IN hedefi (tek satır, iş değişince değişir)
-const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen müşteri"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen müşteri") + " · şimdi " + (is.odeyen == null ? YOK : is.odeyen) + " ödeyen"; };
+const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen iş ortağı"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen iş ortağı") + " · şimdi " + (is.odeyen == null ? YOK : is.odeyen) + " ödeyen"; };
 const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b><span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span></div>`;
 // S11-2 (SONUC S11 · dogrula:dil-her-yer:3[2] · kural 6 "ikisi de gösterilir"): /app iç renk anahtarı sol panel görünmezken (telefon 375 ·
 //   dar ya da kısa pencere) sahnenin üstünde. Sol paneldeki iki düğmeyle aynı adlar, aynı işlev (paletDegis); prototip denetimi, şeritle aynı dil.
@@ -2642,7 +2642,7 @@ function SistemlerSayfa() {
     </div>
   <//>`;
 }
-// S14 "mevcuttakileri de koru" (06:35): canlı /app müşteri detayının durum çipleri · "Recla'ya sor (bu lead için)" · Mesajlaşma (main app/index.html:7033-7080)
+// S14 "mevcuttakileri de koru" (06:35): canlı /app aday detayının durum çipleri · "Recla'ya sor (bu lead için)" · Mesajlaşma (main app/index.html:7033-7080)
 // S14-2 (SONUC S14 · dogrula:app-kullanici:3[10]): işlev canlıyla aynı (origin/main abf058b app/index.html · ölçüm tools/kur/tek_app_esit.mjs):
 //   durum çipi (:7141-7171): aynı durum → değişiklik yok · başka durum → "Durum: <etiket>" bildirimi, çip seçili, üstteki durum ve öne çıkan
 //   "Recla'ya sor" çipi değişir · kazanıldı → satış tutarı sorusu (boş geçilebilir; tutarla "Satış: N TL · düzenle", :7239-7249)
@@ -2654,7 +2654,7 @@ const tlOku = v => { const c = String(v).trim().replace(/[^\d.,]/g, "").replace(
 const leadBaglam = m => `Lead: "${(m.ad || "lead").replace(/"/g, "'")}" (id ${m.id}, segment ${m.tur || "-"}, ${m.ilce || "-"}, ${m.site ? "site " + m.site : "site yok"}, ${m.tel ? "tel " + m.tel : ""}${m.eposta ? ", " + m.eposta : ""}).`;
 // canlı quickPrompts (app/index.html:7268-7279), metin birebir
 const SOR_ISTEM = {
-  research: c => `${c} Bu lead için derinlemesine araştırma yap: web_search + web_fetch ile websitesini, sosyal medyasını, müşteri yorumlarını incele. Ürün/menü/fiyat seviyesi, müşteri profili, güçlü/zayıf noktalar. Sonuçları kısa rapor halinde özetle.`,
+  research: c => `${c} Bu lead için derinlemesine araştırma yap: web_search + web_fetch ile websitesini, sosyal medyasını, alıcı yorumlarını incele. Ürün/menü/fiyat seviyesi, alıcı profili, güçlü/zayıf noktalar. Sonuçları kısa rapor halinde özetle.`,
   angle: c => `${c} Bu lead için EN GÜÇLÜ satış açısını bul. Hangi acı noktasına dokunursak satarız? Recla'nın hangi özelliği bu lead için decisive olur? Tek paragrafla net açı + 1 cümlede neden işe yarayacağı.`,
   email: c => `${c} Bu lead için kişiselleştirilmiş ilk mail taslığı hazırla: tanışma değil, doğrudan satışa götüren bir mail. Onay kuyruğuna bırak.`,
   followup: c => `${c} Bu lead'e bir önceki mesaj atıldı ama cevap gelmedi. Yeni açıyla kısa takip mesajı yaz (örnek: önceki mesajda eksik kalan fiyat/özellik/zaman, ya da yeni bir sebep ekle). Onay kuyruğuna bırak.`,
@@ -2755,7 +2755,7 @@ function AnaEkran() {
   const doldur = t => { setYazi(t); boyla(true); };
   useEffect(() => { if (ui.komut) { setYazi(ui.komut); ui.komutTemizle(); setTimeout(() => { if (ta.current) { ta.current.focus(); ta.current.style.height = "auto"; ta.current.style.height = Math.min(120, ta.current.scrollHeight) + "px"; } }, 350); } }, [ui.komut]);
   const r = ui.aktifRobot && ROBOTLAR[ui.aktifRobot]; const is = ui.is; const bos = !ui.isler.length;
-  const adimlar = [["İlk müşteri adaylarını bul", (db.musteri || []).length > 0, () => ui.yeniSohbet(icpKisa(is) ? `${icpKisa(is)} segmentinde 10 yeni lead ara` : "Yeni lead ara")], ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 lead'e email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];
+  const adimlar = [["İlk adayları bul", (db.musteri || []).length > 0, () => ui.yeniSohbet(icpKisa(is) ? `${icpKisa(is)} segmentinde 10 yeni lead ara` : "Yeni lead ara")], ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 lead'e email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];
   const gonder = () => { const t = yk.acik(yazi).trim(); if (!t) return; if (IS.mesgul) { kuyrugaAt(t); setYazi(""); yk.kapat(); return; } haptik(8); setYazi(""); ui.yeniSohbet(t); };
   return h`<${Sayfa} baslik=${h`<span className="nb-ad">Recla</span><small className="nb-alt">satış robotu</small>`} sinif="ana-ekran" sol=${h`<${MenuDugme}/>`} sag=${h`<${React.Fragment}><${KarsilaZil}/><button className="nav-dugme" aria-label=${ETIKET.yeni} onClick=${() => ui.yeniSohbet("")}><${Ik} ad="yaz"/></button><//>`} kucuk=${true}
     altKisim=${h`<div className="ana-yazim" style=${{paddingBottom: "calc(12px + var(--ga))"}}><${Kuyruk} duzenle=${doldur}/>${yk.palet}<div className="kutu">
@@ -2896,10 +2896,10 @@ const KARARLAR = [
   ["Tek canlı renk: Recla Beyni yeşili #34C759", "F3 (2 Eki şef fark listesi): kullanıcı 29 Eyl 04:17 PPB paleti (Recla Beyni renkleri, sohbet uygulaması zemini); 1 Eki 23:06 #FF0033 ilgisiz. Önceki söz 28 Eyl 06:29: \"rengimiz de buydu cani ver\". Eylem rengi tek; zemin nötr, kırmızı yalnız eylemde ve ilerlemede (60·30·10).", "D-A2 · D-A5 · D-C5 · D-F1 · K3"],
   ["Sen onaylamadan hiçbir şey gitmez", "Her taslak onay kartında durur; onaydan sonra ne olacağı kartın altında yazar.", "D-E1 · D-E2 · D-E4 · D-E11 · K4"],
   ["Evet demek tek hareket", "Sağa kaydır onaylar, sola kaydır atlar; düğmeler de yanında.", "D-C2 · D-C6 · D-C4"],
-  ["Dört iş ekranı + Daha", "Sohbet · Onay · Cevaplar · Müşteriler; kampüs adlı ekran yok.", "D-A7 · D-A1 · K1"],
-  ["Bugün kartı: tek ölçü ve ilerleme halkası", "Tepede özet, tek ana ölçü (müşteriye dönen), neredeyse bitti hissi veren halka.", "D-D1 · D-D3 · D-D5"],
+  ["Dört iş ekranı + Daha", "Sohbet · Onay · Cevaplar · Adaylar; kampüs adlı ekran yok.", "D-A7 · D-A1 · K1"],
+  ["Bugün kartı: tek ölçü ve ilerleme halkası", "Tepede özet, tek ana ölçü (iş ortağına dönen), neredeyse bitti hissi veren halka.", "D-D1 · D-D3 · D-D5"],
   ["Her ekranda iş adı ve MONEY IN hedefi", "Üstteki ince satır: seçili işin adı ve MONEY IN hedefi. B ve C akışında kurulan işin adı.", "kullanıcı 28 Eyl 07:03 · S14"],
-  ["Müşterinin aşama çizgisi", "Bulundu → Kazanıldı, beş basamak, her birinin tek hedefi. Mevcut /app'ten: 8 durum, Recla'ya sor (bu lead için), Mesajlaşma.", "D-D2 · D-D6 · kullanıcı 28 Eyl 06:35"],
+  ["Adayın aşama çizgisi", "Bulundu → Kazanıldı, beş basamak, her birinin tek hedefi. Mevcut /app'ten: 8 durum, Recla'ya sor (bu lead için), Mesajlaşma.", "D-D2 · D-D6 · kullanıcı 28 Eyl 06:35"],
   ["Boş durum robotla konuşur", "Boş ekran ne yapacağını söyler; yükleme iskeletle gelir.", "D-B5 · D-B6 · K5"],
   ["Hareket hafif, azaltma açıksa yok", "Animasyonlar kısa; sistemde hareket azaltma açıksa kapanır. Titreşim yalnız dokununca.", "D-F4 · D-F2 · K6"],
   ["Telefon önce, kurulabilir uygulama", "Her ekran 375 pt'de; gerçek sürüm PWA olarak ana ekrana kurulur.", "D-G1 · D-G2 · D-G4 · K7"],
@@ -2907,14 +2907,14 @@ const KARARLAR = [
   ["Yapay zekâ motorunun adı ve kaynaksız sayı yok", "Arayüzde motor adı yazmaz; sayılar örnek olarak etiketli.", "K11 · K13"],
   ["Sol menü: Recla · Sistemler · Robot · İşler · Onay · Aktif İşler", "Senin adların birebir (28 Eyl 06:47 · 06:50). Robot satırında seçili robotun adı yazar; Üç İlke robotu ve Recla Move da seçilir. Sözün tamamı ve referans ekran: karşılaştırma sayfası › Kararlar.", "kullanıcı · kural 8"],
   ["Sistemler: Sistemler · Robotlar · Araçlar", "Strategic Marketing · AI Automation · Business Mastery · Profit Systems (Masters/ ölçümü) + işin kendi sistemleri.", "kullanıcı 28 Eyl 06:35 · 22:34"],
-  ["Mevcut /app'ten korunanlar", "Bugün ne yapalım karşılaması, sistem değiştirme, çalışan robot, robot kartı (Adımlar/Kurallar), mesaj geri bildirimi (Yeniden · Kısalt · Daha agresif · Somutlaştır), müşteri detayında durum ve Mesajlaşma.", "kullanıcı 28 Eyl 06:35 · app/index.html"],
-  ["İş seçici menüde Recla'nın altında", "Seçili işin robotu, onayı, müşterisi ve MONEY IN'i o işe göre değişir. Sol alttaki profil aynı listeyi açar (kullanıcı 28 Eyl 07:03: \"sol alttan ve sag alltan acilan yere en uste\").", "N2 lA9VGaNT \"Workspace at the top.\" · N1 01M080C5 · kısmen"],
+  ["Mevcut /app'ten korunanlar", "Bugün ne yapalım karşılaması, sistem değiştirme, çalışan robot, robot kartı (Adımlar/Kurallar), mesaj geri bildirimi (Yeniden · Kısalt · Daha agresif · Somutlaştır), aday detayında durum ve Mesajlaşma.", "kullanıcı 28 Eyl 06:35 · app/index.html"],
+  ["İş seçici menüde Recla'nın altında", "Seçili işin robotu, onayı, adayları ve MONEY IN'i o işe göre değişir. Sol alttaki profil aynı listeyi açar (kullanıcı 28 Eyl 07:03: \"sol alttan ve sag alltan acilan yere en uste\").", "N2 lA9VGaNT \"Workspace at the top.\" · N1 01M080C5 · kısmen"],
   ["CryptoHighway tek iş, Satoshi's Keyboard içinde proje", "Kullanıcı 28 Eyl 15:03: \"CryptoHighway\". Satoshi's Keyboard Sistemler'de CryptoHighway'in projesi; MONEY IN yollarında \"sitesini aç\" satırı.", "kullanıcı kararı"],
   ["Seçicinin adı işletmenin adı", "\"CryptoHighway ▾\"; iş yoksa \"İşletme ekle\". \"İş\", \"Yönet\" etiket olarak kullanılmadı; Yönet listenin içinde bir satır.", "[TÜRETİLDİ] · D-B1 \"can someone understand this in 3 seconds?\""],
   ["Aktif İşler · senin adın", "Senin adın her ekranda. Kaynak izinden türetilen adlar yalnız karşılaştırma sayfasında ikinci seçenek; türetme senin kararını ezmez.", "kullanıcı 28 Eyl 06:50 · kural 7"],
   ["Yeni üyeye 3 adım", "Beklenti önce, sonra beceri → 3 fikir → ilk robot. Her fikirde ilk 7 gün ve MONEY IN.", "N6 gw3Zs3Zn \"three things\" · D-B4 \"It's all about setting the expectation.\" · D-B7 · D-C7"],
-  ["Oyun ve Web3 için MONEY IN", "Kaynak izi yok (\"tokenomics\" 0, \"presale\" 0). En az riskli yol: ilk müşteri ve hizmet satışı. Token satışı önerilmez.", "[TÜRETİLDİ] · N6 · N7 q9vfbmEK · Recla kuralı: dış aksiyon açık onay ister"],
-  ["Müşteri detayında robot notu", "Recla notu + beğen/beğenme + Yeniden · Kısalt · Daha agresif · Somutlaştır (mevcut /app robot notu).", "kullanıcı sözü 5 · app/index.html"],
+  ["Oyun ve Web3 için MONEY IN", "Kaynak izi yok (\"tokenomics\" 0, \"presale\" 0). En az riskli yol: ilk iş ortağı ve hizmet satışı. Token satışı önerilmez.", "[TÜRETİLDİ] · N6 · N7 q9vfbmEK · Recla kuralı: dış aksiyon açık onay ister"],
+  ["Aday detayında robot notu", "Recla notu + beğen/beğenme + Yeniden · Kısalt · Daha agresif · Somutlaştır (mevcut /app robot notu).", "kullanıcı sözü 5 · app/index.html"],
   ["Renk: PPB paleti, denemeler /karsilastirma'da", "Kullanıcı 28 Eyl 06:29: \"rengimiz de buydu\". Mevcut /app paleti anahtarda ikinci seçenek (kural 6).", "kullanıcı · kural 6"],
   ["Sistem seç", "Yazma kutusunda sistem hapı: Strategic Marketing · AI Automation · Business Mastery · Profit Systems + diğerleri; liste Masters/ klasöründen ölçülür. Altında kaynak izi alanı.", "kullanıcı 28 Eyl 22:34 · 17:14 \"Kaynak İzi diyecek ders tabiri yerine\""],
   ["B: 7 fikirlik havuz, beceriye göre 3 fikir", "Her fikirde teklif, kime, MONEY IN ve ilk 7 gün. İlk para çoğu işte 2-6 hafta; 7 günün hedefi ilk görüşme. Fikirler ve fiyatlar örnek.", "BM How Long vtt:244-250 · D-B7 fibPdlDw · S3-4"],
@@ -2956,13 +2956,13 @@ function YonetSayfa() {
   const ui = useUI();
   return h`<${Sayfa} baslik="İşlerin" sol=${h`<${GeriDugme} etiket="Geri"/>`}>
     <div className="icerik">
-      <div className="grup-alt">Her işin kendi robotu, onayı ve müşterisi var. Birine dokun, o işe geç.</div>
+      <div className="grup-alt">Her işin kendi robotu, onayı ve adayları var. Birine dokun, o işe geç.</div>
       ${ui.isler.map(id => { const x = VERI[id]; const d = x.db; return h`<div className="grup" key=${id}>
         <button className="liste" style=${{textAlign: "left", width: "100%"}} onClick=${() => { ui.pop(); setTimeout(() => ui.isSec(id), 340); }}>
           <div className="is-satir"><${Karo} is=${x}/><span className="orta"><b>${x.ad}${id === ui.aktifIs ? " · açık" : ""}</b><small>${x.tur}</small></span><${Ik} ad="ok" s="ok"/></div>
           <div className="satir" style=${{fontSize: 15}}><span className="orta"><span>Durum: ${x.durum || "yeni"}</span>${x.durumKaynak && h`<span className="kaynak">${x.durumKaynak}</span>`}</span></div>
           <div className="satir" style=${{fontSize: 15}}><span className="orta"><span>MONEY IN: ödeyen ${x.odeyen} · ${x.yol ? (x.yollar.find(y => y.id === x.yol) || {}).ad : "yol seçilmedi"}</span>${x.odeyenKaynak && h`<span className="kaynak">${x.odeyenKaynak}</span>`}</span></div>
-          <div className="satir" style=${{fontSize: 15}}><span className="orta"><span>Onay bekleyen ${d.onay.length} · müşteri ${d.musteri.length} · robot ${ROBOTLAR[x.robot].ad}</span></span></div>
+          <div className="satir" style=${{fontSize: 15}}><span className="orta"><span>Onay bekleyen ${d.onay.length} · aday ${d.musteri.length} · robot ${ROBOTLAR[x.robot].ad}</span></span></div>
         </button></div>`; })}
       <div className="ornek">Sayılar kayıttan · kayıtta olmayan ████</div>
     </div>
@@ -2974,7 +2974,7 @@ function ParaKart() {
   const ui = useUI(); const is = ui.is; const yol = is.yol && is.yollar.find(y => y.id === is.yol);
   return h`<section className="para" aria-label="MONEY IN">
     <div className="para-ust"><${Ik} ad="para" st=${{color: "var(--kirmizi-metin)"}}/><span className="et">MONEY IN</span>${is.odeyenKaynak && h`<span className="kaynak">${is.odeyenKaynak}</span>`}</div>
-    <div className="para-sayi"><b>${is.odeyen}</b><span>ödeyen müşteri · ${is.ad}</span></div>
+    <div className="para-sayi"><b>${is.odeyen}</b><span>ödeyen iş ortağı · ${is.ad}</span></div>
     ${yol ? h`<div className="yol"><${Ik} ad="hedef" st=${{width: 18, height: 18}}/><span>Yol: <b>${yol.ad}</b></span></div>
              <button className="dg sade tam" onClick=${() => ui.git("onay")}>Taslaklara bak</button>`
           : h`<div className="yol"><span>Henüz yol seçilmedi. Seçince ilk taslakları robot yazar.</span></div>
@@ -2987,12 +2987,12 @@ function ParaTabaka() {
     <p style=${{margin: 0, color: "var(--etiket2)", fontSize: 15, lineHeight: 1.4}}>${is.ad} için ilk para nereden gelir? Birini seç; robot adayları çıkarır ve ilk mesajları yazar. Sen onaylamadan hiçbir şey gitmez.</p>
     ${is.yollar.map(y => h`<button key=${y.id} className=${"yol-kart" + (sec === y.id ? " secik" : "") + (y.kapali ? " kapali" : "")} aria-pressed=${sec === y.id} aria-disabled=${!!y.kapali} onClick=${() => { if (y.kapali) { ui.bildir(y.metin); return; } haptik(6); setSec(y.id); }}>
       <b>${y.ad}</b><span>${y.metin}</span><span className=${"etiket-t" + (y.ders.includes("TÜRETİLDİ") || y.kapali ? "" : " ders")}>${y.ders}</span></button>`)}
-    <div className="ders-not">Oyun, Web3 ve token için kaynak izi yok (arama: "web3" 1 yan söz, "tokenomics" 0, "presale" 0). En az riskli yol: ilk müşteri ve hizmet satışı · <code>N6 gw3Zs3Zn</code> "Most of my students get their first client between 24 and 48 hours after finishing that training."</div>
+    <div className="ders-not">Oyun, Web3 ve token için kaynak izi yok (arama: "web3" 1 yan söz, "tokenomics" 0, "presale" 0). En az riskli yol: ilk iş ortağı ve hizmet satışı · <code>N6 gw3Zs3Zn</code> "Most of my students get their first client between 24 and 48 hours after finishing that training."</div>
     <button className="dg birincil tam" disabled=${!sec || sec === is.yol} style=${!sec || sec === is.yol ? {opacity: .45} : null} onClick=${() => { ui.tabakaKapat(); setTimeout(() => ui.yolSec(sec), 300); }}><${Ik} ad="tik"/>${sec && sec === is.yol ? "Bu yol seçili" : "Bu yolla başla"}</button>
   </div>`;
 }
 
-// ── müşteri detayı: Recla notu + geri bildirim (kullanıcı sözü 5 · mevcut /app reader_claud_tip) ──
+// ── aday detayı: Recla notu + geri bildirim (kullanıcı sözü 5 · mevcut /app reader_claud_tip) ──
 
 // ── karşılama: ortak kabuk (ders: N6 "three things" · D-C7 adım adım · D-B4 beklenti) ──
 function KzKabuk({adim, toplam, geri, kapat, children, alt, cikiyor, bant}) {
@@ -3009,7 +3009,7 @@ function KzKabuk({adim, toplam, geri, kapat, children, alt, cikiyor, bant}) {
 }
 // ── TEK · B akışı (ABC 20260929-APP-ABC/abc-veri.js:140-160 → P4 kabuğu): beceri · vakit · bütçe → 7 fikirlik havuzdan 3 fikir → iş kurulur → 3 taslak Onay'da
 // Ders: BM "How Long Till You'll Make Money" vtt:244-250 "anywhere between two and six" "weeks of work" (ilk para 2-6 hafta) · D-B7 fibPdlDw
-// "seven days for a fast setup or a quick win" (7 gün = kurulum + ilk görüşme) · S3-4 ilk 1-2 müşteri. Fikirler, fiyatlar ve adaylar ÖRNEK; teklif değil.
+// "seven days for a fast setup or a quick win" (7 gün = kurulum + ilk görüşme) · S3-4 ilk 1-2 iş ortağı. Fikirler, fiyatlar ve adaylar ÖRNEK; teklif değil.
 const BECERI = [["konusma", "Konuşmayı severim", "mesaj"], ["yazi", "Yazı yazarım", "kitap"], ["instagram", "Instagram'ı iyi bilirim", "insta"], ["tasarim", "Tasarım", "kalem"], ["yemek", "Yemek yaparım", "ates"], ["ingilizce", "İngilizce", "yardim"], ["satis", "Satış yaptım", "hedef"], ["kod", "Bilgisayar ve kod", "arac"], ["temizlik", "Temizlik ve düzen", "kalkan"]];
 const FIKIRLER = [
   {id: "f1", ad: "Esnafa Google yorum cevaplama", kisaAd: "Yorum Cevaplama", beceri: ["yazi", "satis", "konusma"], robot: "marketing", kime: "Yorumu çok, cevabı az kafe, kuaför ve klinikler", para: "Aylık paket · işletme başına 1.500 ₺", teklif: "Google yorumlarınıza 24 saatte, sizin adınıza cevap yazarım; siz onaylamadan yayınlanmaz.", sistem: "Kadıköy kafe ve kuaförleri", yer: "Kadıköy", konu: "Google yorumlarınız",
@@ -3027,11 +3027,11 @@ const FIKIRLER = [
   {id: "f5", ad: "İş görüşmesi için İngilizce prova", kisaAd: "İngilizce Prova", beceri: ["ingilizce", "konusma"], robot: "marketing", kime: "Yabancı şirket mülakatına hazırlanan yeni mezunlar", para: "4 derslik paket · 2.400 ₺", teklif: "4 derste gerçek mülakat soruları, kayıtlı prova, yazılı geri bildirim.", sistem: "Kariyer toplulukları", yer: "Online", konu: "Mülakat provası",
     taslak: "Merhaba,\nTopluluğunuzdaki yeni mezunlar için İngilizce mülakat provası yapıyorum: gerçek sorular, kayıtlı prova, yazılı geri bildirim. Üyelerinize ilk ders ücretsiz.\nDuyuru için kısa bir metin göndereyim mi?",
     aday: [["Kariyer Kulübü", "Öğrenci kulübü"], ["Yeni Mezun Ağı", "Topluluk"], ["Staj Günlüğü", "Instagram sayfası"]], neden: ["mülakat haftası duyurusu", "üyeler İngilizce soru soruyor", "staj ilanı paylaşıyor"]},
-  {id: "f6", ad: "Salon ve ofislere haftalık temizlik", kisaAd: "Haftalık Temizlik", beceri: ["temizlik"], robot: "marketing", kime: "Kapalı günü olan kuaför, klinik ve küçük ofisler", para: "Haftalık temizlik · aylık paket", teklif: "Kapalı gününüzde 3 saatte derin temizlik; müşteriniz bizi görmez.", sistem: "Temizlik · Kadıköy", yer: "Kadıköy", konu: "Salonunuzun haftalık temizliği",
-    taslak: "Merhaba,\nMüşterileriniz yorumlarda salonun ferahlığını övüyor; bunu korumanıza yardım edebilirim. Kapalı olduğunuz gün 3 saatte derin temizlik yapıyorum.\nBu hafta 15 dakikalık bir görüşme uygun olur mu?",
+  {id: "f6", ad: "Salon ve ofislere haftalık temizlik", kisaAd: "Haftalık Temizlik", beceri: ["temizlik"], robot: "marketing", kime: "Kapalı günü olan kuaför, klinik ve küçük ofisler", para: "Haftalık temizlik · aylık paket", teklif: "Kapalı gününüzde 3 saatte derin temizlik; gelenleriniz bizi görmez.", sistem: "Temizlik · Kadıköy", yer: "Kadıköy", konu: "Salonunuzun haftalık temizliği",
+    taslak: "Merhaba,\nGelenleriniz yorumlarda salonun ferahlığını övüyor; bunu korumanıza yardım edebilirim. Kapalı olduğunuz gün 3 saatte derin temizlik yapıyorum.\nBu hafta 15 dakikalık bir görüşme uygun olur mu?",
     aday: [["Moda Kuaför Atölyesi", "Kuaför"], ["Yeldeğirmeni Berber", "Berber"], ["Acıbadem Diş Kliniği", "Diş kliniği"]], neden: ["yorumlarda \"temiz\" sözü sık", "pazartesi kapalı", "mesai 19:00'da bitiyor"]},
   {id: "f7", ad: "Randevu hatırlatma kurulumu", kisaAd: "Randevu Hatırlatma", beceri: ["satis", "kod", "konusma"], robot: "automation", kime: "Randevusu boş geçen berber, diyetisyen ve fizyoterapistler", para: "Kurulum 3.000 ₺ + aylık 750 ₺", teklif: "Randevudan 1 gün önce WhatsApp hatırlatması; boş geçen saat azalır.", sistem: "Randevulu işletmeler", yer: "Kadıköy", konu: "Boş geçen randevular",
-    taslak: "Merhaba,\nRandevusuna gelmeyen müşteri boş geçen bir saat demek. Randevudan 1 gün önce müşterinize otomatik WhatsApp hatırlatması kuruyorum; mesajı siz onaylarsınız.\n15 dakikada nasıl çalıştığını göstereyim mi?",
+    taslak: "Merhaba,\nRandevusuna gelmeyen kişi boş geçen bir saat demek. Randevudan 1 gün önce randevulu kişiye otomatik WhatsApp hatırlatması kuruyorum; mesajı siz onaylarsınız.\n15 dakikada nasıl çalıştığını göstereyim mi?",
     aday: [["Keskin Berber", "Berber"], ["Denge Beslenme", "Diyetisyen"], ["Hareket Fizyo", "Fizyoterapi"]], neden: ["yorumda \"randevum unutuldu\"", "randevuyu telefonla alıyor", "haftada 40 randevu"]}
 ];
 const fikirGunleri = f => [["1. gün", "Teklif cümlesi ve ilk 3 mesaj. Recla yazar, sen onaylarsın."], ["2. gün", "Aday listesi: " + f.kime.charAt(0).toLocaleLowerCase("tr-TR") + f.kime.slice(1)], ["3. gün", "Yeni mesajlar onayına gelir"], ["4. gün", "Cevapları birlikte okuruz, sorulara taslak"], ["5. gün", "Cevap vermeyenlere kısa takip"], ["6. gün", "İlk görüşme ya da ücretsiz deneme"], ["7. gün", "İlk teklif: " + f.para.split(" · ")[0]]];
@@ -3058,11 +3058,11 @@ function KarsilamaB({bitir, kapat, cGec, adim0}) {
     dus < 3 ? null : h`<button className="dg birincil tam" disabled=${!f} style=${f ? null : {opacity: .45}} onClick=${() => setAdim(3)}>${f ? `“${f.kisaAd}” ile başla` : "Bir fikir seç"}</button>`,
     h`<button className="dg birincil tam" disabled=${kur < 6} style=${kur < 6 ? {opacity: .45} : null} onClick=${bitti}><${Ik} ad="onay"/>Onay'a git · 3 taslak</button>`
   ];
-  const KURULUM = f ? [`İş açıldı: ${f.ad}`, "Teklif cümlesi yazıldı", `İlk müşteri tipi: ${f.kime}`, `Robot atandı: ${ROBOTLAR[f.robot].ad}`, "Örnek adaylar çıkarıldı · 3'ü ilk sırada", "İlk 3 mesaj taslağı Onay'da"] : [];
+  const KURULUM = f ? [`İş açıldı: ${f.ad}`, "Teklif cümlesi yazıldı", `İlk aday tipi: ${f.kime}`, `Robot atandı: ${ROBOTLAR[f.robot].ad}`, "Örnek adaylar çıkarıldı · 3'ü ilk sırada", "İlk 3 mesaj taslağı Onay'da"] : [];
   return h`<${KzKabuk} adim=${adim} toplam=${4} geri=${adim > 0 && adim < 3 ? () => setAdim(a => a - 1) : null} kapat=${kapat} alt=${ALT[adim]} cikiyor=${cik} bant=${h`<${IsBant} ad=${f ? f.kisaAd : "Yeni iş · henüz yok"} hedef=${f ? f.para : "ilk ödeme, çoğu işte 2-6 hafta"}/>`}>
     ${adim === 0 && h`<div className="kz-adim" key="0">
       <${Rh} src=${ui.robot} sinif="kz-robot" alt="Recla"/>
-      <h1>Recla sana <em>müşteri bulur</em>, mesajı yazar. Sen onaylarsın.</h1>
+      <h1>Recla sana <em>aday bulur</em>, mesajı yazar. Sen onaylarsın.</h1>
       <p className="alt">Hiçbir işin yoksa da olur. Önce birlikte bir iş seçeriz.</p>
       <div className="adim3">
         <div><span className="n">1</span><span><b>Kendini anlat</b><span>Neyi iyi yaparsın, ne kadar vaktin var. Bir dakika.</span></span></div>
@@ -3112,12 +3112,12 @@ const C_CH = {
     ["App Store", "CryptoHighway Strategy Game bulundu. Puan ve yorumlar gerçek sürümde okunur.", "örnek", "gerçek sürümde"],
     ["Bağlantılı adres: ch1.online", "Aynı oyunun Web3 sürümü (sayfa başlığında “Web3 Trading Game”)", "gerçek", "CryptoHighway kaydı · satır 4"],
     ["Proje: Satoshi's Keyboard", "satoshiskeyboard.com alındı; site yok (park sayfası)", "gerçek", "satoshiskeyboard.md:4 · :13"],
-    ["Recla kaydı", "Ödeyen müşteri 0 · recla.app/cryptohighway portalı yok (404)", "gerçek", "CryptoHighway kaydı · satır 7 · :11"],
-    ["Kitle ve benzerleri", "Yorumlardan ve benzer oyunlardan müşteri tipi çıkarılır.", "örnek", "gerçek sürümde"]],
+    ["Recla kaydı", "Ödeyen iş ortağı 0 · recla.app/cryptohighway portalı yok (404)", "gerçek", "CryptoHighway kaydı · satır 7 · :11"],
+    ["Kitle ve benzerleri", "Yorumlardan ve benzer oyunlardan aday tipi çıkarılır.", "örnek", "gerçek sürümde"]],
   ozet: [["Ne satıyorsun", "App Store strateji oyunu: gerçek kripto fiyatlarıyla, sahte parayla disiplin. Web3 sürümü ch1.online; Satoshi's Keyboard bu işin projesi.", "gerçek", "CryptoHighway kaydı · satır 4"],
     ["Kime", "████ · kayıtta yok. Kaleme dokun, sen yaz.", "kayıtta yok", "cryptohighway.md"],
-    ["MONEY IN", "Ödeyen müşteri 0. Yollar: eğitim kanallarıyla iş birliği · sınıf lisansı · premium mod · Satoshi's Keyboard sitesi. Token satışı önerilmez.", "örnek", "CryptoHighway kaydı · satır 7 · [TÜRETİLDİ]"],
-    ["İlk hedef", "İlk ödeyen müşteri. Önce MONEY IN yolu seçilir, sonra ilk mesajlar yazılır.", "örnek", "[TÜRETİLDİ]"]],
+    ["MONEY IN", "Ödeyen iş ortağı 0. Yollar: eğitim kanallarıyla iş birliği · sınıf lisansı · premium mod · Satoshi's Keyboard sitesi. Token satışı önerilmez.", "örnek", "CryptoHighway kaydı · satır 7 · [TÜRETİLDİ]"],
+    ["İlk hedef", "İlk ödeyen iş ortağı. Önce MONEY IN yolu seçilir, sonra ilk mesajlar yazılır.", "örnek", "[TÜRETİLDİ]"]],
   taslak: [["cryptohighway.app", "site", "Ana sayfa alt başlığı", "Real prices. Fake money. Real discipline.\nGerçek fiyatlarla, sahte parayla strateji. Disiplinini riske atmadan dene."],
     ["App Store sayfası", "magaza", "Açıklamanın ilk satırı", "CryptoHighway Strategy Game: gerçek kripto fiyatları, sahte para, gerçek disiplin."],
     ["satoshiskeyboard.com", "site", "Bekleme listesi · proje", "Satoshi's Keyboard yakında açılıyor. Haber almak için e-postanı bırak."]]
@@ -3127,8 +3127,8 @@ function cGenel(g) {
   const ad = ham.charAt(0).toLocaleUpperCase("tr-TR") + ham.slice(1);
   return {ad, bilinen: false,
     tarama: [...[[g.site, "Site"], [g.magaza, "App Store"], [g.insta, "Instagram"], [g.google, "Google işletme"]].filter(x => x[0] && x[0].trim()).map(([v, k]) => [k + " · " + v.trim(), "Sayfa okunur: ne sattığın, fiyat, yorumlar. Prototip gerçek tarama yapmaz.", "örnek", "gerçek sürümde"]),
-      ["Kitle ve benzerleri", "Yorumlardan ve benzer işlerden müşteri tipi çıkarılır.", "örnek", "gerçek sürümde"]],
-    ozet: [["Ne satıyorsun", "████ · prototip tarama yapmaz; gerçek sürümde bağladığın sayfadan okunur.", "kayıtta yok", "ölçülmedi"], ["Kime", "████ · yorumlardan ve benzer işlerden çıkarılır.", "kayıtta yok", "ölçülmedi"], ["MONEY IN", "████ · özet onaylanınca ilk müşteri tipi seçilir.", "kayıtta yok", "ölçülmedi"], ["İlk hedef", "İlk ödeyen müşteri.", "örnek", "[TÜRETİLDİ]"]],
+      ["Kitle ve benzerleri", "Yorumlardan ve benzer işlerden aday tipi çıkarılır.", "örnek", "gerçek sürümde"]],
+    ozet: [["Ne satıyorsun", "████ · prototip tarama yapmaz; gerçek sürümde bağladığın sayfadan okunur.", "kayıtta yok", "ölçülmedi"], ["Kime", "████ · yorumlardan ve benzer işlerden çıkarılır.", "kayıtta yok", "ölçülmedi"], ["MONEY IN", "████ · özet onaylanınca ilk aday tipi seçilir.", "kayıtta yok", "ölçülmedi"], ["İlk hedef", "İlk ödeyen iş ortağı.", "örnek", "[TÜRETİLDİ]"]],
     taslak: [1, 2, 3].map(n => [`Aday ${n} (örnek)`, "posta", `${ad} ile tanışma`, `Merhaba,\n${ad} olarak size kısa bir önerimiz var. Gerçek sürümde bu cümleyi sitenden okuduğum teklifle yazarım.\n15 dakikalık bir görüşme uygun mu?`])};
 }
 function KarsilamaC({bitir, kapat, bGec, adim0}) {
@@ -3155,7 +3155,7 @@ function KarsilamaC({bitir, kapat, bGec, adim0}) {
     h`<button className="dg birincil tam" disabled=${yaz < 3} style=${yaz < 3 ? {opacity: .45} : null} onClick=${bitti}><${Ik} ad="onay"/>Onay'a koy ve başla</button>`
   ];
   const duzelt = (i, metin) => { const y = oz.map(r => [...r]); y[i][1] = metin; y[i][2] = "senin"; y[i][3] = "sen yazdın"; setOzet(y); };
-  return h`<${KzKabuk} adim=${adim} toplam=${4} geri=${adim > 0 ? () => setAdim(a => a - 1) : null} kapat=${kapat} alt=${ALT[adim]} cikiyor=${cik} bant=${h`<${IsBant} ad=${V.ad || "İşin"} hedef=${"ilk ödeyen müşteri"}/>`}>
+  return h`<${KzKabuk} adim=${adim} toplam=${4} geri=${adim > 0 ? () => setAdim(a => a - 1) : null} kapat=${kapat} alt=${ALT[adim]} cikiyor=${cik} bant=${h`<${IsBant} ad=${V.ad || "İşin"} hedef=${"ilk ödeyen iş ortağı"}/>`}>
     ${adim === 0 && h`<div className="kz-adim" key="0">
       <h1>İşini bağla, <em>gerisini ben okurum.</em></h1>
       <p className="alt">En az bir tane yeter. Şifre istemem; herkese açık sayfaları okurum.</p>
@@ -3204,19 +3204,19 @@ const satiraKaydir = ad => setTimeout(() => { const e = [...document.querySelect
   const r = e.getBoundingClientRect(), kr = k.getBoundingClientRect(); k.scrollTop += r.top - kr.top - (kr.height - r.height) / 2; }, 120);
 
 // ── Prototip 4 · eksiksiz gezinme (şef iletisi 15:2x: "çoklu gezinmeli eksiksiz prototip", ölü bağlantı 0) ──
-const EKRAN_KISAYOL = [["Onay", "onay", "git:onay"], ["Cevaplar", "cevap", "git:cevap"], ["Müşteriler", "musteri", "git:musteri"], [ETIKET.aktif, "sohbet", "sohbetler"], ["Sistemler", "sistem", "sistemler"], ["Robot", "robot", "robotlar"], [ETIKET.ciktilar, "kitap", "isler"], ["Kurulum listesi", "liste", "kurulum"], ["Araçlar", "arac", "araclar"], ["Ayarlar", "zil", "ayarlar"], ["Yardım", "yardim", "yardim"], ["Tasarım kararları", "kitap", "kararlar"]];
+const EKRAN_KISAYOL = [["Onay", "onay", "git:onay"], ["Cevaplar", "cevap", "git:cevap"], ["Adaylar", "musteri", "git:musteri"], [ETIKET.aktif, "sohbet", "sohbetler"], ["Sistemler", "sistem", "sistemler"], ["Robot", "robot", "robotlar"], [ETIKET.ciktilar, "kitap", "isler"], ["Kurulum listesi", "liste", "kurulum"], ["Araçlar", "arac", "araclar"], ["Ayarlar", "zil", "ayarlar"], ["Yardım", "yardim", "yardim"], ["Tasarım kararları", "kitap", "kararlar"]];
 function AramaSayfa() {
   const ui = useUI(); const [q, setQ] = useState(""); const k = katla(q.trim());
   const git = hedef => hedef.startsWith("git:") ? ui.git(hedef.slice(4)) : ui.push({tur: hedef});
   const gruplar = !k ? [] : [
     [ETIKET.aktif, db.sohbet.filter(x => katla(x.ad + " " + x.onizleme).includes(k)).map(x => [x.ad, x.onizleme, "sohbet", () => ui.push({tur: "konusma", id: x.id})])],
-    ["Müşteriler", db.musteri.filter(x => katla(x.ad + " " + x.tur).includes(k)).map(x => [x.ad, x.tur, "musteri", () => ui.push({tur: "musteri", id: x.id})])],
+    ["Adaylar", db.musteri.filter(x => katla(x.ad + " " + x.tur).includes(k)).map(x => [x.ad, x.tur, "musteri", () => ui.push({tur: "musteri", id: x.id})])],
     ["Sistemler", ui.is.sistemler.filter(x => katla(x.ad + " " + x.ozet).includes(k)).map(x => [x.ad, x.ozet, "sistem", () => { ui.sistemSec(x.id); ui.push({tur: "sistemler"}); }])],
     ["Ekranlar", EKRAN_KISAYOL.filter(x => katla(x[0]).includes(k)).map(([ad, ik, hedef]) => [ad, "Ekran", ik, () => git(hedef)])]
   ].filter(([, l]) => l.length);
   return h`<${Sayfa} baslik="Ara" kucuk=${true} sol=${h`<${GeriDugme} etiket="Geri"/>`}>
     <div className="icerik" style=${{paddingTop: 12, gap: 16}}>
-      <div className="arama"><label><${Ik} ad="ara"/><input id="ara-girdi" type="search" placeholder="Sohbet, müşteri, sistem, ekran" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Ara" autoFocus/></label></div>
+      <div className="arama"><label><${Ik} ad="ara"/><input id="ara-girdi" type="search" placeholder="Sohbet, aday, sistem, ekran" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Ara" autoFocus/></label></div>
       ${!k ? h`<div className="grup"><div className="grup-bas"><span>Kısayollar</span></div><div className="liste" style=${{"--girinti": "58px"}}>${EKRAN_KISAYOL.map(([ad, ik, hedef]) => h`<button className="satir" key=${ad} onClick=${() => git(hedef)}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad=${ik}/></span><span className="orta"><span>${ad}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div></div>`
         : gruplar.length ? gruplar.map(([bas, l]) => h`<div className="grup" key=${bas}><div className="grup-bas"><span>${bas}</span><span>${l.length}</span></div><div className="liste" style=${{"--girinti": "58px"}}>${l.map(([ad, alt, ik, f], i) => h`<button className="satir" key=${i} onClick=${f}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad=${ik}/></span><span className="orta"><span>${ad}</span><span className="alt">${alt}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div></div>`)
         : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Sonuç yok</b><span>"${q}" için ${ui.is.ad} içinde bir şey bulamadım. Recla'ya sorabilirsin.</span><button className="hap dolu-hap" onClick=${() => ui.yeniSohbet(q)}>Recla'ya sor</button></div>`}
@@ -3266,7 +3266,7 @@ function CiktiDetay({i}) {
       ${yol && h`<div className="rc-not"><div className="rc-not-bas"><img src=${ui.robot} alt=""/><b>${yol.ad}</b></div><p>${yol.metin}</p></div>`}
       <div className="liste" style=${{"--girinti": "58px"}}>
         <button className="satir" onClick=${() => ui.git("onay")}><span className="ikon-kutu" style=${{background: "var(--kirmizi)"}}><${Ik} ad="onay"/></span><span className="orta"><span>Taslaklar</span><span className="alt">${db.onay.length} onay bekliyor</span></span><${Ik} ad="ok" s="ok"/></button>
-        <button className="satir" onClick=${() => ui.git("musteri")}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad="musteri"/></span><span className="orta"><span>Adaylar</span><span className="alt">${db.musteri.length} müşteri</span></span><${Ik} ad="ok" s="ok"/></button>
+        <button className="satir" onClick=${() => ui.git("musteri")}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad="musteri"/></span><span className="orta"><span>Adaylar</span><span className="alt">${db.musteri.length} aday</span></span><${Ik} ad="ok" s="ok"/></button>
         <button className="satir" onClick=${() => ui.paraAc()}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad="hedef"/></span><span className="orta"><span>MONEY IN yolu</span><span className="alt">${yol ? yol.ad : "seçilmedi"}</span></span><${Ik} ad="ok" s="ok"/></button>
       </div>
     </div>
@@ -3387,7 +3387,7 @@ function AyarlarSayfa({geri}) {
     </div>
   <//>`;
 }
-const SSS = [["Mesajlar ne zaman gider?", "Sen onayladığında. Her taslak Onay'da durur; test modu açıkken onaylasan da gerçek alıcıya gitmez."], ["İş seçici ne işe yarar?", "Birden çok işin varsa sol menünün en üstünden işler arasında geçersin. Robot, onay, müşteri ve MONEY IN seçili işe göre değişir."], ["MONEY IN ne demek?", "İşine giren para. Recla'nın tek ölçüsü: ödeyen müşteri."], ["Robotları nasıl durdururum?", "Daha › Robotları durdurmayı iste. İstek kurucuya gider."]];
+const SSS = [["Mesajlar ne zaman gider?", "Sen onayladığında. Her taslak Onay'da durur; test modu açıkken onaylasan da gerçek alıcıya gitmez."], ["İş seçici ne işe yarar?", "Birden çok işin varsa sol menünün en üstünden işler arasında geçersin. Robot, onay, aday ve MONEY IN seçili işe göre değişir."], ["MONEY IN ne demek?", "İşine giren para. Recla'nın tek ölçüsü: ödeyen iş ortağı."], ["Robotları nasıl durdururum?", "Daha › Robotları durdurmayı iste. İstek kurucuya gider."]];
 function YardimSayfa() {
   const ui = useUI(); const [acik, setAcik] = useState(null);
   const kopyala = async () => { try { await navigator.clipboard.writeText("destek@recla.app"); ui.bildir("Adres kopyalandı", {yesil: true}); } catch (e) { ui.bildir("Kopyalanamadı · adres: destek@recla.app"); } };
@@ -3410,8 +3410,8 @@ function GirisEkrani({gir}) {
   return h`<div className=${"kz" + (cik ? " cikiyor" : "")} role="dialog" aria-modal="true" aria-label="Giriş" style=${{zIndex: 45}}>
     <div className="kz-sahne" style=${{justifyContent: "center"}}><div className="kz-adim" style=${{alignItems: "center", textAlign: "center"}}>
       <img className="kz-robot" src=${ui.robot} alt="Recla"/>
-      <${IsBant} ad=${ui.akis === "b" ? "Yeni iş · henüz yok" : ui.akis === "c" ? "İşini bağla" : ui.is.ad} hedef=${ui.akis === "b" ? "ilk ödeme, çoğu işte 2-6 hafta" : ui.akis === "c" ? "ilk ödeyen müşteri" : paraHedef(ui.is)}/>
-      <h1>Müşterini bulur, mesajını yazar, <em>sen onaylarsın.</em></h1>
+      <${IsBant} ad=${ui.akis === "b" ? "Yeni iş · henüz yok" : ui.akis === "c" ? "İşini bağla" : ui.is.ad} hedef=${ui.akis === "b" ? "ilk ödeme, çoğu işte 2-6 hafta" : ui.akis === "c" ? "ilk ödeyen iş ortağı" : paraHedef(ui.is)}/>
+      <h1>Adayını bulur, mesajını yazar, <em>sen onaylarsın.</em></h1>
       <p className="alt">Recla'ya giriş. Google ile girersin: yalnız kimlik. Göndermek için Gmail'i sonra bağlarsın.</p>
       ${eposta && !gitti && h`<div className="kz-girdi" style=${{width: "100%", boxSizing: "border-box"}}><${Ik} ad="posta"/><label><small>E-posta</small><input id="giris-eposta" type="email" value=${adres} onInput=${e => setAdres(e.target.value)} placeholder="ornek@ornek.test"/></label></div>`}
       ${gitti && h`<div className="sonra" style=${{textAlign: "left"}}><${Ik} ad="tik"/><span>Prototip: bağlantı gönderilmedi. Gerçek uygulamada e-postana giriş bağlantısı gelir.</span></div>`}
@@ -3551,7 +3551,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
     db = VERI[id].db; qc.clear();
     setAktifIs(id); setAktifRobot(null); setSistem((VERI[id].sistemler[0] || {}).id);
     setYigin({sohbet: [], onay: [], cevap: [], musteri: [], daha: []}); setSekme("sohbet"); setCekmece(false); setGecis(g => g + 1); haptik(12);
-    if (!sessiz) bildir(`${VERI[id].ad} açıldı · robot, onay ve müşteriler bu işin`, {yesil: true});
+    if (!sessiz) bildir(`${VERI[id].ad} açıldı · robot, onay ve adaylar bu işin`, {yesil: true});
   };
   const isSeciciAc = () => tabakaAc(h`<${IsSeciciTabaka}/>`, "İşletmeler");
   const paraAc = () => tabakaAc(h`<${ParaTabaka}/>`, "MONEY IN · " + VERI[aktifIs].ad);
@@ -3563,7 +3563,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {
     musteri.forEach(m => { m.sohbet = kid; });
     db.musteri.unshift(...musteri); db.onay.unshift(...onay); const u1 = db.kurulum.find(u => u.id === "u1"); if (u1) u1.tamam = true;
     db.sohbet.unshift({id: kid, ad: "MONEY IN · " + yol.ad, onizleme: `${onay.length} taslak Onay'da`, saat: "şimdi", okunmamis: 1});
-    db.mesaj[kid] = [{gun: "Şimdi"}, {kim: "s", metin: `MONEY IN yolu: ${yol.ad}`}, {kim: "r", metin: `Seçildi. ${musteri.length} örnek aday çıkardım, her birine neden uygun olduğunu not ettim. İlk mesajları yazdım.`}, {kim: "r", kart: {baslik: `${onay.length} taslak Onay'da`, alt: "Sen onaylamadan hiçbir şey gitmez", dugmeler: [["Onay'ı aç", "git:onay", 1], ["Müşterileri aç", "git:musteri"]]}}];
+    db.mesaj[kid] = [{gun: "Şimdi"}, {kim: "s", metin: `MONEY IN yolu: ${yol.ad}`}, {kim: "r", metin: `Seçildi. ${musteri.length} örnek aday çıkardım, her birine neden uygun olduğunu not ettim. İlk mesajları yazdım.`}, {kim: "r", kart: {baslik: `${onay.length} taslak Onay'da`, alt: "Sen onaylamadan hiçbir şey gitmez", dugmeler: [["Onay'ı aç", "git:onay", 1], ["Adayları aç", "git:musteri"]]}}];
     is.ciktilar.unshift([`MONEY IN yolu · ${yol.ad}`, yol.ders, "hedef"]);
     if (yol.robot) setAktifRobot(yol.robot);
     qc.invalidateQueries(); setSurum(v => v + 1); haptik(14);
