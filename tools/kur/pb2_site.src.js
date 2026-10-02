@@ -273,7 +273,7 @@
     o.observe(k, {childList: true, subtree: true});
     // ONARIM 1 · S12 (tip tek): alt bilgisi olmayan sayfaya aynı sade alt satır (sayfanın en altında; ilk ekranda kayma 0)
     function altBilgi() {
-      if (y === "/yatirimci" || d.querySelector("footer,.alt-bilgi,.rc-legal__foot,.dip,.pb2-dip") || !d.body) return;  // ONARIM 2 · S15: /yatirimci'ye yalnız menü
+      if (y === "/yatirimci" || d.querySelector("footer,.alt-bilgi,.dip,.pb2-dip") || !d.body) return;  // ONARIM 2 · S15: /yatirimci'ye yalnız menü
       var f = d.createElement("footer"); f.className = "pb2-dip";
       f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span></p>';
       d.body.appendChild(f);

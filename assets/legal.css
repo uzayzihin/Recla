@@ -193,7 +193,7 @@ footer.rc-legal__foot {
 }
 
 /* --- Ortak çerçeve: marka işareti + wordmark. Landing ile aynı işaret ve alt metin. --- */
-.rc-mark { width: 16px; height: 23px; flex: none; color: var(--gold); }
+.rc-mark { width: 16px; height: 23px; flex: none; color: var(--ink); }
 .rc-legal__brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
 .rc-legal__brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .rc-legal__brand-text b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }

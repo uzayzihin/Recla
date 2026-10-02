@@ -229,7 +229,7 @@ Z .menu-panel .dil-min .ayir{color:var(--soluk);opacity:.6}
 Z{--bg:var(--zemin)!important;--surface:var(--kart)!important;--ink:var(--murekkep)!important;--muted:var(--soluk)!important;--hairline:var(--cizgi)!important;--hairline-2:var(--cizgi)!important}
 Z.pb2-yasal{--z:var(--zemin)!important;--k:var(--kart)!important;--m:var(--murekkep)!important;--s:var(--soluk)!important;--c:var(--cizgi)!important;--kagit:var(--zemin)!important}
 Z.pb2-yasal,Z.pb2-yasal body{background:var(--zemin)!important;color:var(--murekkep)!important}
-Z.pb2-yasal body{font-size:17px!important;line-height:1.6!important}
+Z.pb2-yasal body{font-size:17px!important;line-height:1.55!important}
 Z.pb2-yasal code.k{color:var(--murekkep)!important}
 /* S3 "görsel feedbackli": her dokunulabilir öğe basılınca yanıt verir (Claude iPhone gibi hafif solma) */
 Z :is(a,button,summary,select,[role=button],label.kutu,.pill):active{opacity:.62}
@@ -238,7 +238,7 @@ Z :is(.menu-dugme,.pb2-sag,.pb2-ara,.pill,button):active{transform:scale(.97)}
 Z :is(button,select,summary,input:not([type=checkbox]):not([type=radio]):not([type=hidden])):not(#rc-serit *,#rc-harita *,#rc-gorunum *,.pb2-kart){min-height:44px;min-width:44px}
 Z summary:not(#rc-serit *){min-height:45px}
 :where(Z ) :where(p,li,td,dd,small,span,h1,h2,h3,h4,figcaption,label,.alt-bilgi .grup) > :where(a){padding-block:calc(22px - .55em)}
-:where(Z ) :where(footer,.rc-legal__foot,.rc-legal__foot-links,.alt-bilgi,.dip) :where(a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding-block:0}
+:where(Z ) :where(footer,.alt-bilgi,.dip) :where(a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding-block:0}
 Z code.k[role=button]{position:relative;isolation:isolate;display:inline-block;padding-block:calc(22px - .55em)!important;margin-block:calc(.55em - 22px)!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 Z code.k[role=button]::before{content:"";position:absolute;z-index:-1;inset:calc(22px - .55em) 0;background:var(--pb2-kod-zemin);border:1px solid var(--cizgi);border-radius:7px;pointer-events:none}
 A .teshis .kutu input{box-sizing:border-box;height:44px!important;padding-block:6.5px!important;background-clip:content-box!important}
@@ -274,7 +274,7 @@ Z body h1{font-size:clamp(30px,7.6vw,40px)!important;line-height:1.14!important;
 /* S3 "düzenli": satır içi bağlantı dokunma dolgusu eşit eksi kenar boşluğuyla (satır içi blok bağlantıda dizilim aynı; kırıntı yolu kaymaz) */
 :where(Z ) :where(p,li,td,dd,small,span,h1,h2,h3,h4,figcaption,label,.alt-bilgi .grup) > :where(a){margin-block:calc(.55em - 22px)}
 :where(Z ) :where(nav.iz) :where(ol){align-items:center}
-:where(Z ) :where(footer,.rc-legal__foot,.alt-bilgi,.dip) :where(a){margin-block:0}
+:where(Z ) :where(footer,.alt-bilgi,.dip) :where(a){margin-block:0}
 /* S3 "düzenli": yasal sayfaların bağlantı alt çizgisi dolgunun altına inmez (kenar çizgisi yerine metin alt çizgisi, aynı renk) */
 Z.pb2-yasal main a{border-bottom:0!important;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold-metin) 30%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
 Z.pb2-yasal main a:hover{text-decoration-color:var(--gold-metin)}
