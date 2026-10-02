@@ -90,8 +90,16 @@ table.tablo{width:100%;border-collapse:collapse;font-size:15px}
 .pencere .dugmeler{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .secenek{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--cizgi);border-radius:14px;margin:6px 0;cursor:pointer;min-height:48px;width:100%;background:none;text-align:left}
 .secenek[aria-pressed="true"]{border-color:var(--murekkep)}
-.giris{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
-.giris .kutu{width:min(420px,100%)}
+.giris{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:calc(32px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.giris .kutu{width:min(400px,100%);display:flex;flex-direction:column;align-items:center;text-align:center}
+.giris a.marka{flex-direction:column;gap:10px;padding:0 0 20px;font-size:22px}
+.giris a.marka svg{width:56px;height:47px}
+.giris .buyuk{font-size:30px;margin:0 0 8px;text-align:center}
+.giris .alt{font-size:17px;margin:0 0 20px;max-width:340px}
+.giris .alan{min-height:52px;margin:0 0 10px;font-size:17px;text-align:left}
+.giris .alan,.giris .ayrac,.giris .liste{width:100%}
+.giris .liste .satir{text-align:left}
+.giris .gezinme{justify-content:center}
 .alan{width:100%;padding:12px 14px;border:1px solid var(--cizgi);border-radius:14px;background:var(--kart);margin:6px 0;min-height:46px}
 .robot{width:44px;height:44px;flex:none}
 .bant{font-size:13px;color:var(--soluk);text-align:center;padding:8px 16px}
@@ -176,8 +184,8 @@ function giris(){
     ['askida','Askıdaki hesap olarak gir','Yönetici askıya almış']
   ];
   return el('div',{class:'giris'},el('div',{class:'kutu'},
-    el('a',{class:'marka',href:'/',style:'padding:0 0 18px'},logo(),'Recla'),
-    el('div',{class:'buyuk'},'Giriş'),
+    el('a',{class:'marka',href:'/'},logo(),el('span',{},'Recla')),
+    el('h1',{class:'buyuk'},'Giriş'),
     el('p',{class:'alt'},'Örnek hesaplar: giriş yapılmaz, parola istenmez. Aşağıdan bir hesap seç.'),
     el('input',{class:'alan',placeholder:'E-posta',disabled:true,'aria-label':'E-posta (bu sayfada kapalı)'}),
     el('input',{class:'alan',placeholder:'Parola',disabled:true,type:'password','aria-label':'Parola (bu sayfada kapalı)'}),
