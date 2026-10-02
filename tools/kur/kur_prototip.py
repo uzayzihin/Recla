@@ -4,7 +4,7 @@
 Kullanıcı (27 Eyl 00:5x, birebir): "ozellikle /supervise/pilot/prototip diye normalde baslasaydik ne uretecektik gormelerini sagla
 bizim sayfada gozuksunler" · "adamlarin githuba merge atmayacaksin bizim /supervise/pilot/prototip buraya atacaksin".
 İlke: kurulmamış kurulmuş gösterilmez (XJUqWH34:15 "I don't recommend any of you pretend that something is implemented when it
-isn't."). Her sayfa ilk ekranda "PROTOTİP · pilot başlasaydı üretilecekler · canlı sitenizde değil" der.
+isn't."). Her sayfa ilk ekranda "ÖRNEK · pilot başlasaydı üretilecekler · canlı sitenizde değil" der.
 
 NE BASAR (yalnız bunlar; başka dosyaya yazmaz)
   supervise/pilot/prototip/index.html          → /supervise/pilot/prototip          (ilk teslimin özeti: önce/sonra · llms.txt ·
@@ -44,7 +44,7 @@ URL = "https://recla.app/supervise/pilot/prototip"
 SITE = "https://www.supervise.com.tr"
 KAYIT = _OLCUM_KOK / "Robotlar" / "kurulum" / "kayit" / "20260922-2206-geo-supervise"
 MUSTERI_KAYDI = _OLCUM_KOK / "Bilinc" / "recla" / "musteriler" / "supervise.md"
-BAND = "PROTOTİP · pilot başlasaydı üretilecekler · canlı sitenizde değil"
+BAND = "ÖRNEK · pilot başlasaydı üretilecekler · canlı sitenizde değil"
 ROBOTS = "noindex,follow"
 
 
@@ -673,9 +673,10 @@ def uret(hedef=None, kayit=KAYIT, musteri=MUSTERI_KAYDI, sessiz=False):
         dur("pilot: dizin sayfası prototip bandı taşıyor (dizin prototip değil)")
     klasor = hedef / CIKTI
     klasor.mkdir(parents=True, exist_ok=True)
+    import kur_kelime                                  # görünür "prototip" → örnek (yol · kod adı · alıntı birebir)
     for ad, doc in temiz.items():
-        (klasor / ad).write_text(doc, encoding="utf-8")
-    (hedef / PILOT_CIKTI).write_text(pilot, encoding="utf-8")
+        (klasor / ad).write_text(kur_kelime.prototip_html(doc), encoding="utf-8")
+    (hedef / PILOT_CIKTI).write_text(kur_kelime.prototip_html(pilot), encoding="utf-8")
     if not sessiz:
         print("kur_prototip: %d sayfa → %s (%s) + %s" % (len(temiz), CIKTI, ", ".join(sorted(temiz)), PILOT_CIKTI))
     return temiz

@@ -147,6 +147,82 @@ def _fis_gorev(m):
     return y.replace("i", "İ").upper() if kok == "FİŞ" else (y[:1].upper() + y[1:] if kok == "Fiş" else y)
 
 
+# "prototip" görünür metinde yok: dürüstlük notunda "örnek" etiketi, kayıt metninde işin adı (deneme dalı · örnek sayfa robotu).
+#   Kod adı ve varlık yolu (/prototip/asistan.css · kur_prototip.py · prototip.mjs) ve ölçülmüş sorgu/alıntı dokunulmaz.
+PROTOTIP_KALIP = (("prototip dalına", "deneme dalına"), ("prototip dalları", "deneme dalları"), ("prototip dalı", "deneme dalı"),
+                  ("Prototip dalı", "Deneme dalı"), ("prototip robotu", "örnek sayfa robotu"), ("tek prototip", "tek örnek site"))
+_PROTO_EK = {"": "örnek", "i": "örneği", "e": "örneğe", "in": "örneğin", "ini": "örneğini", "ine": "örneğine", "inde": "örneğinde",
+             "iyle": "örneğiyle", "imiz": "örneğimiz", "te": "örnekte", "ten": "örnekten", "teki": "örnekteki", "ler": "örnekler",
+             "leri": "örnekleri", "lerini": "örneklerini", "lerin": "örneklerin", "lere": "örneklere", "lerde": "örneklerde", "lerle": "örneklerle",
+             "li": "örnekli", "dir": "örnektir", "tir": "örnektir"}
+PROTOTIP = re.compile(r"(?<![\w/.\-])(Prototip|prototip|PROTOT[İI]P)([a-zçğıöşü]*)(?![\w/\-]|\.[A-Za-z])")
+
+
+def _proto(m):
+    kok, ek = m.group(1), m.group(2)
+    if ek not in _PROTO_EK:
+        return m.group(0)
+    y = _PROTO_EK[ek]
+    return y.replace("i", "İ").upper() if kok.isupper() else (y[:1].upper() + y[1:] if kok[0] == "P" else y)
+
+
+def prototip_cevir(metin):
+    """Düz metin: kalıp ifadeler, sonra ekli 'prototip' → 'örnek'. Kod adı/varlık yolu dokunulmaz."""
+    if not isinstance(metin, str) or "rototip" not in metin and "ROTOT" not in metin:
+        return metin
+    for e, y in PROTOTIP_KALIP:
+        metin = metin.replace(e, y)
+    return PROTOTIP.sub(_proto, metin)
+
+
+_TIRNAK = re.compile(r"“[^”<]*”")
+_BETIK = re.compile(r"(<script\b[^>]*>)(.*?)(</script>)|(<style\b[^>]*>.*?</style>)", re.S)
+_JS_DIZGE = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+_ETIKET = re.compile(r"(<[^>]+>)")
+_OZNITELIK = re.compile(r'(\s(?:title|aria-label|alt|content|placeholder|data-tr)=")([^"]*)(")')
+
+
+def prototip_html(doc):
+    """Sayfa: <script>/<style> dışı metin düğümü + görünür öznitelik (title · aria-label · alt · content · placeholder · data-tr) +
+    betikteki boşluklu dizge (sözlük cümlesi; tek sözcüklü anahtar/kimlik dokunulmaz). Alıntı (ALINTI · “…”) birebir."""
+    sakli = []
+
+    def sakla(m):
+        sakli.append(m.group(0))
+        return "\x00P%d\x00" % (len(sakli) - 1)
+    doc = ALINTI.sub(sakla, doc)
+
+    def duz(parca):
+        out = []
+        for x in _ETIKET.split(parca):
+            if x.startswith("<"):
+                out.append(_OZNITELIK.sub(lambda a: a.group(1) + prototip_cevir(_TIRNAK.sub(sakla, a.group(2))) + a.group(3), x))
+            else:
+                out.append(prototip_cevir(_TIRNAK.sub(sakla, x)))
+        return "".join(out)
+
+    out, i = [], 0
+    for m in _BETIK.finditer(doc):
+        out.append(duz(doc[i:m.start()]))
+        if m.group(4):
+            out.append(m.group(4))
+        else:
+            out.append(m.group(1) + _JS_DIZGE.sub(lambda d: '"' + (prototip_cevir(_TIRNAK.sub(sakla, d.group(1))) if " " in d.group(1) else d.group(1)) + '"', m.group(2)) + m.group(3))
+        i = m.end()
+    out.append(duz(doc[i:]))
+    doc = "".join(out)
+    for _ in range(3):                                   # iç içe saklama (alıntı içinde tırnak) açılır
+        doc = re.sub("\x00P(\\d+)\x00", lambda m: sakli[int(m.group(1))], doc)
+    return doc
+
+
+def prototip_kalan(doc):
+    """Görünür metinde kalan 'prototip' sayısı (alıntı ve “…” hariç; betik/stil hariç; kod adı/varlık yolu hariç)."""
+    t = _TIRNAK.sub("", ALINTI.sub("", doc))
+    t = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", " ", t, flags=re.S)
+    return len(PROTOTIP.findall(re.sub(r"<[^>]+>", " ", t)))
+
+
 def ic_terim(metin):
     """Yapım düzeninin iç terimleri → sade Türkçe (kalıp ifadeler · sayılı fiş · kalan fiş/başsız). Alıntı korumasını çağıran yapar."""
     for e, y in IC_TERIM:
@@ -336,6 +412,8 @@ def bas(secili=None):
         r = p.relative_to(K).as_posix()
         s = p.read_text(encoding="utf-8")
         y, say = donustur(s, r)
+        if r.endswith(".html"):
+            y = prototip_html(y)                   # görünür "prototip" → örnek (kod adı · varlık yolu · alıntı birebir)
         if kalan(y):
             raise KelimeDurdu("%s: dönüşümden sonra %d 'müşteri' kaldı. BASILMADI" % (r, kalan(y)))
         if y != s:
@@ -407,8 +485,14 @@ def sina():
     kirmizi += kalan("işin fişleriyse burada") == 1   # tanınmayan ekli iç terim dönmez, sayaç yakalar
     kirmizi += kalan("örnek fiş · başsız koşu · eylem defteri") == 3 and kalan(donustur("örnek fiş · başsız koşu · eylem defteri")[0]) == 0
     kirmizi += kalan("Koltuk bir afişte, fişek") == 0   # başka sözcük sayılmaz
-    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/10" % (g, len(yesil), kirmizi))
-    return g == len(yesil) and kirmizi == 10
+    ph = ('<p title="Bu prototip">Bu bir prototip. Bu prototipte kayıt yok.</p><link href="/prototip/asistan.css"><td>kur_prototip.py</td>'
+          '<q>prototip</q><span>kullanıcı: “prototipler istiyorum.”</span><script>var T={"k1":"Bu bir prototip","k":"prototip"};var prototip=1;</script>')
+    py = prototip_html(ph)
+    kirmizi += prototip_kalan(ph) == 2 and prototip_kalan(py) == 0                       # kırmızı: görünür 2 → 0
+    kirmizi += py == ph.replace("Bu prototip\"", "Bu örnek\"").replace("Bu bir prototip. Bu prototipte", "Bu bir örnek. Bu örnekte").replace('"Bu bir prototip"', '"Bu bir örnek"')  # yol · kod adı · alıntı · anahtar birebir
+    kirmizi += prototip_cevir("prototip dalına işlendi · prototip robotu · prototiplerimizdeki") == "deneme dalına işlendi · örnek sayfa robotu · prototiplerimizdeki"   # tanınmayan ek dönmez
+    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/13" % (g, len(yesil), kirmizi))
+    return g == len(yesil) and kirmizi == 13
 
 
 if __name__ == "__main__":
