@@ -174,7 +174,10 @@ for (const yol of ['/', '/beyin', '/robots', '/yatirimci', '/cevaplar', '/app', 
   const r = await p.evaluate(() => { const gor = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none';
     const bant = [...document.querySelectorAll('.bb')], metin = bant.map(b => [b.innerText, ...[...b.querySelectorAll('[title],[aria-label]')].map(e => (e.getAttribute('title') || '') + ' ' + (e.getAttribute('aria-label') || ''))].join(' ')).join(' | ');
     return { metin, tuval: [...(window.__tuvalYazi || [])].join(' | '), tekrar: bant.some(b => [...b.querySelectorAll('button')].some(x => gor(x) && /tekrar|replay/.test(x.textContent))),
-      sonKayit: bant.filter(gor).map(b => (b.querySelector('.bb-durum span') || {}).textContent || '') }; });  // boş durum da sayılır (f4297ce5 boş satırı süzüp kaçırmıştı)
+      sonKayit: bant.filter(gor).map(b => (b.querySelector('.bb-durum span') || {}).textContent || ''),
+      // birleştirme (C2 F2): ana sayfada bant gizli, yerinde sayfanın Recla Beyni sahnesi; durumu sahnenin kendi satırı (beyin.js data-b="durum-yazi")
+      sahne: [...document.querySelectorAll('.beyin-bolum [data-b="durum-yazi"]')].filter(gor).map(e => e.textContent || '') }; });
+  if (yol === '/' && !r.sonKayit.length) { r.sonKayit = r.sahne; r.metin += ' | ' + r.sahne.join(' | '); }  // boş durum da sayılır (f4297ce5 boş satırı süzüp kaçırmıştı)
   const durdu = ((r.metin + ' ' + r.tuval).match(/akış durdu|feed stopped/gi) || []).length, sk = (r.sonKayit.length > 0 || yol === '/app') && r.sonKayit.every(t =>  /* /app'te bant yok (F2), öteki sayfalarda görünür bant + dolu durum şart */ /son kayıt|last record|iş ortağı için canlı akış yok|kayıt okunamadı \((\d{3}|ağ hatası)\)/.test(t));
   const ok14 = !durdu && !r.tekrar && sk && !h.length; if (!ok14) kotu++; sonuc.push({ eskiKayit: yol, durdu, tekrar: r.tekrar, durum: r.sonKayit, ok: ok14 });
   console.log(ok14 ? '✓' : '✗', 'eski kayıt ·', yol, `"akış durdu" ${durdu} · tekrar ${r.tekrar ? 'GÖRÜNÜR' : 'yok'} · durum ${JSON.stringify(r.sonKayit).slice(0, 70)}`, h[0] || ''); await p.close(); }
