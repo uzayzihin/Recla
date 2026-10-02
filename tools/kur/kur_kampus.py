@@ -29,6 +29,10 @@ _DEGER = re.compile(r'(:\s*)("(?:[^"\\\n]|\\.)*")')
 
 # Ayırıcısız geçiş: birebir karşılık (sayfa · beklenen en az 1). Kampüs adı çıkar, cümle en kısa nötr biçimde kalır; yeni tanım/teklif yok.
 OZEL = (
+    # /zincir bağımsız kontrol satırı (e-zincir-menu birleşimi sonrası)
+    ("form Strategic Marketing Kaynak İzi'ne göre kalktı", "form Kaynak İzi'ne göre kalktı"),
+    ("form Strategic Marketing Kaynak İzi&#x27;ne göre kalktı", "form Kaynak İzi&#x27;ne göre kalktı"),
+    ("per the Strategic Marketing Source Trace", "per the Source Trace"),
     # ana sayfa + /yatirimci + sözlük: alan sayıları adsız
     ("iki alanın müfredatı: Strategic Marketing 191 · AI Automation 320 · 175 kart, okuma sürüyor: Business Mastery 98 · Profit Systems 77",
      "iki alanın müfredatı: 191 + 320 · 175 kart, okuma sürüyor: 98 + 77"),
