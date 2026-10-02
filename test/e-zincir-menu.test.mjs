@@ -114,3 +114,59 @@ print('ok')`;
   const g = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
   assert.equal(g.status, 0, g.stdout + g.stderr);
 });
+
+// ── Şef kuralı (2 Eki): katmanlar üreticinin içinde · yeniden basım bayt eşit · eski üretici kırmızı ──
+// Commit'lenmiş hâlden geçici git çalışma ağacı açılır (kur_mentor git geçmişi okur), üreticiler orada koşar; depo dosyalarına yazılmaz.
+//   Yeşil: yeni üreticiler + zincir adımları sonrası değişen 0. Kırmızı: taban (URETICI_TABAN) üreticileri aynı sayfaları farklı basar.
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+const URETICI_TABAN = process.env.URETICI_TABAN || '9b576d77';
+const URETICILER = [['tools/kur/kur_zincir_cryptohighway.py'], ['tools/kur/kur_zincir_uzayzihin.py'], ['tools/kur/kur_mentor.py'], ['tools/kur/kur_birlestirici.py', '--zincir-menu']];
+const ZINCIR_ADIM = [['tools/kur/kur_birlestirici.py', '--asistan'], ['tools/kur/kur_birlestirici.py', '--ic-bag'], ['tools/kur/kur_en.py']];
+const HEDEF = ['zincir', 'mentor/index.html'];
+function agac(fn) {
+  const w = path.join(mkdtempSync(path.join(tmpdir(), 'e-zincir-menu-')), 'agac');
+  const a = spawnSync('git', ['-C', KOK, 'worktree', 'add', '--detach', w, 'HEAD'], { encoding: 'utf8' });
+  if (a.status !== 0) return null;
+  try { return fn(w); } finally { spawnSync('git', ['-C', KOK, 'worktree', 'remove', '--force', w]); }
+}
+const kos = (w, arg) => spawnSync('python3', arg, { cwd: w, encoding: 'utf8', maxBuffer: 1 << 26 });
+const degisen = (w) => spawnSync('git', ['-C', w, 'status', '--porcelain', '--', ...HEDEF], { encoding: 'utf8' }).stdout.trim();
+
+test('üretici: yeniden basım bayt eşit (zincir 3 sayfa + marka/hikâye + mentor) · zincir adımları sonra değişen 0', (t) => {
+  const r = agac((w) => {
+    for (const u of URETICILER) { const k = kos(w, u); if (k.status !== 0) return 'DURDU ' + u.join(' ') + ': ' + (k.stdout + k.stderr).slice(-400); }
+    const z = ['zincir/index.html', ...execFileSync('git', ['-C', w, 'ls-files', 'zincir'], { encoding: 'utf8' }).split('\n').filter((x) => x.endsWith('.html')), 'mentor/index.html'];
+    const k1 = kos(w, ['tools/kur/kur_kelime.py', '--bas', ...new Set(z)]); if (k1.status !== 0) return 'kur_kelime: ' + k1.stderr.slice(-300);
+    for (const u of ZINCIR_ADIM) { const k = kos(w, u); if (k.status !== 0) return 'DURDU ' + u.join(' ') + ': ' + k.stdout.slice(-300); }
+    return degisen(w);
+  });
+  if (r == null) { t.skip('geçici çalışma ağacı açılamadı'); return; }
+  assert.equal(r, '', 'yeniden basımda değişen dosya:\n' + r);
+});
+
+test(`üretici: kırmızı örnek · taban ${URETICI_TABAN} üreticileri aynı sayfaları farklı basar (menü 0 · eski fiyat)`, (t) => {
+  const r = agac((w) => {
+    const dosya = ['tools/kur/kur_zincir_cryptohighway.py', 'tools/kur/kur_zincir_uzayzihin.py', 'tools/kur/kur_mentor.py', 'tools/kur/kur_birlestirici.py', 'tools/kur/kur_en.py', 'tools/kur/parca/en-ceviri.json'];
+    if (spawnSync('git', ['-C', w, 'checkout', URETICI_TABAN, '--', ...dosya]).status !== 0) return null;
+    for (const u of URETICILER.slice(0, 3)) kos(w, u);
+    return { degisen: degisen(w), sayfa: Object.fromEntries(SAYFALAR.map((r_) => [r_, denetim(readFileSync(path.join(w, r_), 'utf8'))])),
+             mentor: readFileSync(path.join(w, 'zincir/cryptohighway/mentor/index.html'), 'utf8') };
+  });
+  if (r == null) { t.skip('geçici çalışma ağacı ya da taban üretici yok'); return; }
+  assert.notEqual(r.degisen, '', 'taban üreticisi aynı baytları bastı (kırmızı örnek kör)');
+  // /zincir/pcssoft'un üreticisi yok (menüyü --zincir-menu adımı basar; o adım tabanda yok → üstteki sayfa kırmızısı)
+  for (const r_ of ['zincir/cryptohighway/index.html', 'zincir/uzayzihin/index.html']) assert.equal(r.sayfa[r_].menuBlok, false, r_ + ': taban üreticisinde menü bloğu olmamalı');
+  assert.equal(fiyat(r.mentor).enB56, 0, 'taban mentor üreticisi EN katmanını içinde taşımaz: B56 EN 0 olmalı');
+});
+
+// /zincir/cryptohighway/mentor: eski fiyat dili 0 · B56 cümlesi TR (görünür + data-tr) ve EN (şef ek: "6 yerde")
+const fiyat = (s) => ({ eski: (s.match(/ayda 5\.000 \$|\$5,000 a month/g) || []).length,
+  tr: (s.match(/tahmini yeni aylık kârın %10-20(?:'|&#x27;)si; en az 5\.000 \$\/ay\. Ölçülen yeni kârdan %10 performans payı\./g) || []).length,
+  enB56: (s.match(/10-20% of the estimated new monthly profit/g) || []).length });
+test('mentor: eski "ayda 5.000 $" 0 · B56 cümlesi TR 4 + EN 2 (taban 9b576d77: eski 6 · kırmızı)', () => {
+  assert.deepEqual(fiyat(oku('zincir/cryptohighway/mentor/index.html')), { eski: 0, tr: 4, enB56: 2 });
+  const eski = (() => { try { return execFileSync('git', ['show', '9b576d77:zincir/cryptohighway/mentor/index.html'], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; } })()
+    ?? '<p class="cagri-not" data-tr="Aylık abonelik ayda 5.000 $." data-en="$5,000 a month">Aylık abonelik ayda 5.000 $.</p>';
+  assert.ok(fiyat(eski).eski > 0, 'kırmızı örnek: tabanda eski fiyat vardı');
+});
