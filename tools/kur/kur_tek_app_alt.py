@@ -451,8 +451,16 @@ table.tablo{width:100%;border-collapse:collapse;font-size:15px}
 .pencere .dugmeler{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .secenek{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--cizgi);border-radius:14px;margin:6px 0;cursor:pointer;min-height:48px;width:100%;background:none;text-align:left}
 .secenek[aria-pressed="true"]{border-color:var(--murekkep)}
-.giris{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
-.giris .kutu{width:min(420px,100%)}
+.giris{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:calc(32px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.giris .kutu{width:min(400px,100%);display:flex;flex-direction:column;align-items:center;text-align:center}
+.giris a.marka{flex-direction:column;gap:10px;padding:0 0 20px;font-size:22px}
+.giris a.marka svg{width:56px;height:47px}
+.giris .buyuk{font-size:30px;margin:0 0 8px;text-align:center}
+.giris .alt{font-size:17px;margin:0 0 20px;max-width:340px}
+.giris .alan{min-height:52px;margin:0 0 10px;font-size:17px;text-align:left}
+.giris .alan,.giris .ayrac,.giris .liste{width:100%}
+.giris .liste .satir{text-align:left}
+.giris .gezinme{justify-content:center}
 .alan{width:100%;padding:12px 14px;border:1px solid var(--cizgi);border-radius:14px;background:var(--kart);margin:6px 0;min-height:46px}
 .robot{width:44px;height:44px;flex:none}
 .bant{font-size:13px;color:var(--soluk);text-align:center;padding:8px 16px}
@@ -604,6 +612,8 @@ HM_HESAPLAR = [
      "kok.replaceChildren(el('div',{class:'bos-sayfa'}),el('p',{class:'bant'},el('a',{href:'#/app/hesap',class:'geri','aria-label':'Hesaba dön'},'‹ Hesap')));", 1),
     ("  const ust=el('header',{class:'ust'},\n    el('button',{class:'menu-dugme','aria-label':'Menüyü aç',on:{click:()=>$('#yan').classList.toggle('acik')}},ikon(IK.menu)),\n    el('h1',{},baslik),\n    el('button',{class:'rol-hap',on:{click:()=>{OTURUM=null;git('#/giris')}},title:'Başka hesapla gir'},(k.rol==='yonetici'?'Yönetici':'İşletme sahibi')+' · '+k.ad));\n  const icerik=el('main',{class:'icerik'},...govde.filter(Boolean),el('p',{class:'bant'},'Örnek kayıtlar · canlı veri okunmaz'));\n  kok.replaceChildren(el('div',{class:'kabuk'},yanMenu(yol),el('div',{class:'ana'},ust,icerik)));",
      "  const ust=el('header',{class:'ust'},\n    el('div',{class:'sol'},el('button',{class:'menu-dugme yuvarlak','aria-label':'Menüyü aç','aria-controls':'yan','aria-expanded':'false',on:{click:e=>{e.stopPropagation();menu()}}},ikon(IK.menu))),\n    el('h1',{},el('span',{},baslik),el('small',{},(k.rol==='yonetici'?'Yönetici':'İşletme sahibi')+' · '+k.ad)),\n    el('div',{class:'sag'},el('button',{class:'yuvarlak','aria-label':'Başka hesapla gir',title:'Başka hesapla gir',on:{click:()=>{OTURUM=null;git('#/giris')}}},ikon(IK.kisi))));\n  const icerik=el('main',{class:'icerik'},...govde.filter(Boolean),el('p',{class:'bant'},'Örnek kayıtlar · canlı veri okunmaz'));\n  const ana=el('div',{class:'ana'},ust,icerik);\n  ana.addEventListener('click',e=>{if($('.kabuk.acik')){e.preventDefault();e.stopPropagation();menu(false)}},true);\n  kok.replaceChildren(el('div',{class:'kabuk'},yanMenu(yol),ana));", 1),
+    ("el('a',{class:'marka',href:'/',style:'padding:0 0 18px'},logo(),'Recla'),\n    el('div',{class:'buyuk'},'Giriş'),",
+     "el('a',{class:'marka',href:'/'},logo(),el('span',{},'Recla')),\n    el('h1',{class:'buyuk'},'Giriş'),", 1),
     ("function pencereKapa(){$('#perde').classList.remove('acik')}",
      "function pencereKapa(){$('#perde').classList.remove('acik')}\nfunction menu(ac){const k=$('.kabuk');if(!k)return;ac=ac==null?!k.classList.contains('acik'):ac;k.classList.toggle('acik',ac);const d=$('.menu-dugme');d&&d.setAttribute('aria-expanded',String(ac))}", 1),
     ("document.addEventListener('keydown',e=>{if(e.key==='Escape')pencereKapa()});",
