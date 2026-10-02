@@ -182,7 +182,11 @@ IC_SOZ = [("komutan ve asistan robotlardan oluşan bir ordu", "lider ve asistan 
           ("ordudan", "ekipten"), ("ordu", "ekip"), ("komutanlar", "liderler"), ("komutanı", "lideri"), ("komutan", "lider"),
           ("armies", "teams"), ("army", "team"), ("commanders", "leads"), ("commander", "lead"),
           ("şefi", "lider robotu"), ("şefin", "lider robotun"), ("şef", "lider robot")]
-IC_KOK = r"(?:ordu|komutan|arm(?:y|ies)|commander|şef(?!f))"
+# F5 (2 Eki): canlı satırda "müşteri" de maskelenir; biçimler kur_kelime.ORTAK_EK'ten (tek kaynak; canlı kayıtlar Recla'nın ödeyen tarafını anlatır).
+import kur_kelime as _KW  # noqa: E402
+IC_SOZ = ([("müşterilerinki", _KW.KELIME["ortak"].replace("ortağı", "ortaklarınınki"))]
+          + sorted((("müşteri" + e, y) for e, y in _KW.ORTAK_EK.items()), key=lambda x: -len(x[0])) + IC_SOZ)
+IC_KOK = r"(?:ordu|komutan|arm(?:y|ies)|commander|şef(?!f)|müşter)"
 _HARF = "a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ"
 
 
@@ -192,7 +196,7 @@ def ic_maske(s):
         return s
     for a, b in IC_SOZ:
         s = re.sub(r"(?<![%s])%s(?![%s])" % (_HARF, re.escape(a), _HARF),
-                   lambda m, b=b: (b[0].upper() + b[1:]) if m.group(0)[0].isupper() else b, s, flags=re.I)
+                   lambda m, b=b: (("İ" if b[0] == "i" else b[0].upper()) + b[1:]) if m.group(0)[0].isupper() else b, s, flags=re.I)
     return None if re.search(r"(?<![%s])%s" % (_HARF, IC_KOK), s, re.I) else s
 
 
@@ -630,8 +634,8 @@ def js(tam=False):
               .replace("__GECMEYEN__", json.dumps(list(GECMEYEN)))
               .replace("__KANIT_AD__", json.dumps({y: kanit_adi(y) for y in H.KANIT}, ensure_ascii=False))
               .replace("__SINAMA__", json.dumps(H.SINAMA_TUR)).replace("__KONUSMA__", json.dumps(H.KONUSMA_TUR))
-              .replace("__IC_SOZ__", json.dumps([[re.escape(a_), b_] for a_, b_ in IC_SOZ], ensure_ascii=False))
-              .replace("__HARF__", _HARF).replace("__IC_KOK__", IC_KOK.replace("\\", "\\\\"))
+              .replace("__IC_SOZ__", json.dumps([[re.escape(a_), b_] for a_, b_ in IC_SOZ]))   # \u kaçışlı: kur_kelime basılı sözlüğe dokunmaz
+              .replace("__HARF__", _HARF).replace("__IC_KOK__", json.dumps(IC_KOK)[1:-1])
               .replace("__SINIF__", json.dumps([x[0] for x in SINIF_AD]))
               .replace("__SKAYNAK__", json.dumps(KAYNAK_AD, ensure_ascii=False))
               .replace("__DURDU__", str(DURDU_DK)).replace("__GORUNUR__", str(OZET_GORUNUR))
