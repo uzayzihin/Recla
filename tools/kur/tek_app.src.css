@@ -469,3 +469,15 @@ html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}
 /* C4 (2 Eki): kaydırıcının zemini tarayıcı varsayılanı değil (koyu temada UA #3B3B3B kaynaksız) */
 #kok input[type="range"]{background:transparent}
 #kok a.is-satir{color:inherit;text-decoration:none}
+/* Claude iPhone ölçüleri: kart köşesi 22 px · açık anahtar #34C759 · kod çipi mürekkep rengi, açık gri zemin · koyu çekmece #111111 · yazma kutusu 28 px köşe ve gölge */
+#kok{--t-kod-zemin:#EDEDEC;--t-cekmece:#F3F3F0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #kok{--t-kod-zemin:#262626;--t-cekmece:#111111}}
+:root[data-theme="dark"] #kok{--t-kod-zemin:#262626;--t-cekmece:#111111}
+#kok .liste,#kok .tabaka .liste,#kok .baslangic,#kok .bugun,#kok .e-rapor{border-radius:22px}
+#kok .anahtar[aria-checked="true"]{background:#34C759}
+#kok .ders-not code,#kok .pb2-iz code{color:var(--etiket);background:var(--t-kod-zemin);padding:1px 5px;border-radius:5px}
+#kok .cekmece{background:var(--t-cekmece)}
+#kok .ana-yazim .kutu,#kok .yazim .alan{border-radius:28px;box-shadow:0 4px 18px -6px rgba(var(--golge-rgb),.16)}
+/* İşletmeler: listeler kısalıp satır kesmez, bağlantı satırı kart genişliğini aşmaz */
+#kok .tabaka-ic>.liste{flex:none}
+#kok a.is-satir{box-sizing:border-box}
