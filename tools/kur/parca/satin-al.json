@@ -42,7 +42,7 @@
       "satir": 184,
       "bugun": "ozet('/satin-al') = '307 /#teshis-formu'",
       "yeni": "200 /satin-al (yönlendirme kalkınca)",
-      "not": "vaka-askida.test.mjs:185 ozet('/satin-al') gerçek vercel.json'dan (depo().cfg); yönlendirme kalkınca bu satır kırılır, birleştirici beklentiyi '200 satin-al/index.html' yapar"
+      "not": "vaka-askida.test.mjs:184 ozet('/satin-al') gerçek vercel.json'dan (depo().cfg); yönlendirme kalkınca bu satır kırılır, birleştirici beklentiyi '200 satin-al/index.html' yapar"
     },
     {
       "dosya": "test/vercel-ret-bolge.test.mjs",
