@@ -3,13 +3,26 @@
 #   kırpar, dizge/regex içine dokunmaz; üreticiler tek tek değil"). Zincirin EN SON adımı: üreticiler yorumlu basar, bu geçiş yayına gidecek
 #   kopyadan yorumu kırpar (kaynak dosyalardaki yorum kalır).
 #   kapsam: git'teki .html · .js · .css; .vercelignore dışı (yayına giden) ve api/ hariç (sunucu kodu, sayfa olarak sunulmaz)
-#   HTML <!-- … --> (yapısal işaret <!--ad--> · <!--/ad--> kalır: üreticiler bloğu onunla bulur) · CSS /* … */ · JS /* … */ ve // …
+#   iç iz taşıyan HTML <!-- … --> · CSS /* … */ · JS /* … */ ve // … (yapısal işaret ve çapa her durumda kalır)
 #   dizge '…' "…" `…` (şablon ${…} içi kod olarak taranır), regex /…/ (karakter kümesi dahil) ve <script type="…json"> içine dokunulmaz.
 #   Güvenlik: değişen her betik parçası node --check'ten geçmeli (aslı geçiyorsa); geçmeyen dosya YAZILMAZ ve kapı durur.
 #   python3 tools/kur/kur_yorum_suz.py [--sina] [dosya …]
 import fnmatch, hashlib, os, pathlib, re, subprocess, sys, tempfile
 
 K = pathlib.Path(__file__).resolve().parents[2]
+# Kırpılan yalnız İÇ İZ taşıyan yorumdur (şef 2 Eki: "kalan iç yorumlar için tek ortak süzgeç"): tarih/saat damgası · fiş/şef/kullanıcı/oturum/
+#   denetçi/onarım sözü · iç kod (S9-2 · K59b · F7 · B21) · PR/commit · iç yol (Bilinc/ Masters/ Robotlar/ .py) · eski/iç ad. Davranış tarifi ve
+#   üretici çapası olan temiz yorum KALIR: üreticiler bazı yorumları "zaten var" işareti olarak kullanır (ör. "recla-palet-v1"); hepsini kırpmak
+#   sonraki basımda bloğu ikinci kez ekletiyordu (birleştirici 2 Eki, kur_cerceve --tarih-sina yeşil sınaması).
+IC_IZ = re.compile(r'''(?ix)
+  \b\d{1,2}\s?(?:eyl|eki|ekim|eylül|eylul|ağu|kas)\b      # gün ay
+| \b\d{1,2}:\d{1,2}x?\b | \b\d{2}:\dx\b                  # saat damgası
+| \b(?:fiş|fis|şef|sef|kullanıcı|oturum|denetçi|denetci|öz-denetim|onarım|onarim|devir|çip|worktree|local\s·)\b
+| (?<![\w-])(?:[SKFBACVEDOY]\d{1,4}(?:-\d+)?[a-z]?)(?![\w-])  # S9-2 · K59b · F7 · B21 kodları
+| \bPR\s?\#?\d+ | \#\d{2,4}\b
+| (?<![\w#])[0-9a-f]{7,8}(?![\w])                        # commit
+| Bilinc/|Masters/|Robotlar/|\.py\b|Recla\sMove|\bReader\b|\btur\b|\bdalı?\b|\bcommit\b|\bmain\b
+''')
 Y = '\x00'                                       # kırpılan yorumun yer işareti (toparla siler)
 ISARET = re.compile(r'<!--/?[a-z0-9-]+-->')
 # üreticilerin blok çapası olan yorumlar kalır: /*BILGI*/ · /*BILGI-SON*/ (kur_asistan) · /*@@TESTLER*/ … /*TESTLER@@*/ (kur_insider) ·
@@ -29,10 +42,11 @@ def js_suz(s):
         c = s[i]
         if c == '/' and s.startswith('//', i):
             j = s.find('\n', i); j = n if j < 0 else j
+            if not IC_IZ.search(s[i:j]): out.append(s[i:j]); i = j; continue
             say += 1; out.append(Y); i = j; continue
         if c == '/' and s.startswith('/*', i):
             j = s.find('*/', i + 2); j = n if j < 0 else j + 2
-            if CAPA.fullmatch(s[i:j]): out.append(s[i:j]); i = j; continue
+            if CAPA.fullmatch(s[i:j]) or not IC_IZ.search(s[i:j]): out.append(s[i:j]); i = j; continue
             say += 1; out.append(Y + '\n' + Y if '\n' in s[i:j] else Y + ' '); i = j; continue
         if c in '\'"':
             j = i + 1
@@ -83,7 +97,7 @@ def css_suz(s):
         c = s[i]
         if c == '/' and s.startswith('/*', i):
             j = s.find('*/', i + 2); j = n if j < 0 else j + 2
-            if CAPA.fullmatch(s[i:j]): out.append(s[i:j]); i = j; continue
+            if CAPA.fullmatch(s[i:j]) or not IC_IZ.search(s[i:j]): out.append(s[i:j]); i = j; continue
             say += 1; out.append(Y + '\n' + Y if '\n' in s[i:j] else Y); i = j; continue
         if c in '\'"':
             j = i + 1
@@ -121,9 +135,17 @@ def html_suz(s, betikler):
         if m.group(5):
             y, k = css_suz(m.group(6)); say[0] += k
             return m.group(5) + y + m.group(7)
-        if ISARET.fullmatch(m.group(0)): return m.group(0)
+        if ISARET.fullmatch(m.group(0)) or not IC_IZ.search(m.group(0)): return m.group(0)
         say[0] += 1; return ''
     return BLOK.sub(r, s), say[0]
+
+
+def suz(ad, metin):
+    """Tek dosya metnini uzantısına göre süzer (üreticiler yazarken çağırır: çıktıları depodaki süzülmüş yayın kopyasıyla bayt bayt aynı kalır)."""
+    if ad.endswith('.html'): return html_suz(metin, [])[0]
+    if ad.endswith('.css'): return css_suz(metin)[0]
+    if ad.endswith('.js'): return js_suz(metin)[0]
+    return metin
 
 
 def yayin_dosyalari():

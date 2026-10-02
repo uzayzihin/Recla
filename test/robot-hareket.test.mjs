@@ -355,7 +355,7 @@ test('3 · JS yorumları: iç dosya adı · okuyucu/yazıcı işlev adı · migr
     });
     // B15 (birleştirici 2 Eki · şef kararı): yayına giden kopyada yorumlar ortak süzgeçle kırpılır (tools/kur/kur_yorum_suz.py); açıklama yorumu
     //   artık beklenmez, betiğin kendisi beklenir. Kalan yorum varsa (üretici çapası) yasak ad taşımaz.
-    assert.ok(s.includes('/robots/hareket.json'), `${f}: canlı hareket betiği bulunamadı`);
+    assert.ok(/\/robots\/hareket(-tam)?\.json/.test(s), `${f}: canlı hareket betiği bulunamadı`);
     for (const y of yorumlar) assert.ok(!YASAK.test(y), `${f}: JS yorumu iç ad ya da yasak ad taşıyor: ${y.slice(0, 140).replace(/\s+/g, ' ')}`);
   }
 });

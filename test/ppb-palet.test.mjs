@@ -67,15 +67,21 @@ test('anahtar · ?palet=taban ve eski ?palet= (boş) → palet yok (PB v2 site a
   }
 });
 
-// S11-1 (1 Eki): şeridin #FF0033 anahtarı rc-proto'ya "onceki" yazıp ?palet=p4 ile yeniden yükler; baş betiği kaydı birleştirerek yazmalı,
-// yoksa 2. dokunuş önceki palete değil PPB'ye düşer (P0→P4→PPB · P2→P4→PPB · P3→P4→PPB, dogrula:renk-palet:3[1]).
-test('anahtar · ?palet= yüklemesi rc-proto\'daki bilinmeyen alanları korur (onceki) · site, /app', () => {
-  for (const [dosya, yol, once] of [['index.html', '/', 'p0'], ['app/index.html', '/app', 'p2'], ['robots.html', '/robots', 'p3'], ['index.html', '/', 'ppb']]) {
-    const r = kos(anahtar(dosya), { yol, arama: '?palet=p4&tema=', kayit: JSON.stringify({ v: 2, palet: 'p4', tema: '', baslik: 'claude', onceki: once }) });
-    const k = JSON.parse(r.depo);
-    assert.equal(k.onceki, once, `${dosya}: onceki silindi (${r.depo})`);
-    assert.equal(k.palet, 'p4'); assert.equal(k.v, 2);
-  }
+// Şerit seçici 0: yayına giden prototip/serit.js (ve kaynağı) palet seçicisi, P4 anahtarı, senaryo seçicisi taşımaz; Gezin haritasında
+// "Müşteri kaçağı" girdisi yok. /app iç ekran listesi (harita.app) harita verisi olarak kalır: renk kapıları (tek_ff_olc · tek_fark/fr) onu okur.
+const SECICI = [['PALETLER', /\bPALETLER\b/], ['palet seçicisi', /rc-palet|rc-pal\b|paletKutu|"aria-label": "Palet"/], ['P4 anahtarı', /rc-ff\b|ffDugme|P4 anahtarı|\bonceki\b/],
+  ['senaryo seçicisi', /rc-senaryo|"aria-label": "Senaryo"|Senaryo:/], ['Müşteri kaçağı', /Müşteri kaçağı/]];
+const seciciIzi = (js) => SECICI.filter(([, r]) => r.test(js)).map(([ad]) => ad);
+test('şerit · seçici 0: PALETLER · palet seçicisi · P4 anahtarı · senaryo seçicisi · "Müşteri kaçağı" yok; /app ekran listesi dolu', () => {
+  for (const d of ['prototip/serit.js', 'tools/kur/serit.src.js']) assert.deepEqual(seciciIzi(oku(d)), [], d);
+  const ser = oku('prototip/serit.js');
+  const ekran = new Set([...ser.matchAll(/\["[^"]+","(a(?:-[a-z0-9]+)*)"\]/g)].map((m) => m[1]));
+  assert.ok(ekran.size >= 30, '/app iç ekran listesi ' + ekran.size + ' (kapılar kör kalır)');
+  // kırmızı örnek: seçici geri gelirse yakalanır
+  const geri = ser.replace('function temaSecici', 'var PALETLER = [["ppb", "PPB"], ["p4", "P4 kızıl"]]; function temaSecici');
+  assert.deepEqual(seciciIzi(geri), ['PALETLER']);
+  assert.deepEqual(seciciIzi(ser + 'el("button", {"class": "rc-ff"}); el("select", {id: "rc-senaryo"});'), ['P4 anahtarı', 'senaryo seçicisi']);
+  assert.deepEqual(seciciIzi(ser.replace('Alıcı kaçağı teşhisi"', 'Müşteri kaçağı teşhisi"')), ['Müşteri kaçağı']);
 });
 
 test('anahtar · sürümsüz eski kayıt (ör. {palet:"p4"}) okunmaz → PPB; v2 kayıt okunur', () => {

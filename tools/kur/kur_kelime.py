@@ -15,7 +15,7 @@ görülürse sayfa BASILMAZ (tabloya eklenmeden geçmez). Dış ad (DIS_AD, ör.
 
   python3 tools/kur/kur_kelime.py --sina            # kırmızı/yeşil örnekler, yazmaz
   python3 tools/kur/kur_kelime.py --say [dosya…]    # kalan "müşteri" (dış ad hariç), yazmaz
-  python3 tools/kur/kur_kelime.py --bas [dosya…]    # yayımlanan sayfalara uygular (varsayılan: /app ve /pb hariç bütün sayfalar)
+  python3 tools/kur/kur_kelime.py --bas [dosya…]    # yayımlanan sayfalara uygular (varsayılan: /app ve /pb hariç bütün sayfalar + METIN_DOSYA)
 """
 import pathlib, re, sys
 
@@ -24,6 +24,9 @@ KELIME = {"ortak": "iş ortağı", "alici": "alıcı", "aday": "aday"}
 DIS_AD = ("Müşterimetre",)
 HARIC = {"app/index.html", "pb/index.html"}            # /app (A, madde 6) · /pb (kural 2)
 YAYIN_DISI = ("tools/", "node_modules/", "docs/", "outputs/", "test/", ".git/")
+# Yayımlanan düz metin dosyaları: sayfalarla aynı kural ve aynı alıntı/ölçülmüş sorgu koruması. llms.txt'nin "## Cevaplar" bölümünü
+#   kur_cevap.py yazar; o da yazmadan önce bu katmandan geçirir (kur_cevap.kelime_katmani), sonradan koşması kelimeyi geri getirmez.
+METIN_DOSYA = ("llms.txt",)
 
 # "iş ortağı" bileşik ad: ek tablosu açık (müşteri + ek → iş ortağı biçimi). Tabloda olmayan ek → DURUR.
 ORTAK_EK = {
@@ -208,7 +211,8 @@ def sayfalar(secili=None):
     if secili:
         return [K / s for s in secili]
     return [p for p in sorted(K.rglob("*.html"))
-            if not p.relative_to(K).as_posix().startswith(YAYIN_DISI) and p.relative_to(K).as_posix() not in HARIC]
+            if not p.relative_to(K).as_posix().startswith(YAYIN_DISI) and p.relative_to(K).as_posix() not in HARIC] \
+        + [K / m for m in METIN_DOSYA if (K / m).is_file()]
 
 
 def sorgu_olcum():
@@ -310,6 +314,8 @@ def sina():
         ("Hedef müşteri (lead) aranır", "Hedef aday (lead) aranır"),
         ("Yapay zekâ asistanı müşterilerimi arayıp randevu verebilir mi", "Yapay zekâ asistanı alıcılarımı arayıp randevu verebilir mi"),
         ("üye işletmelerinize müşteri getirmek için", "üye işletmelerinize alıcı getirmek için"),
+        ("- [Müşteri bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Müşteri bulma robotunun koşuları.",
+         "- [Aday bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Aday bulma robotunun koşuları."),
     ]
     SORGU.add("ile müşteri bulan şirket")
     yesil.append(("<td>ile müşteri bulan şirket</td>", "<td>ile müşteri bulan şirket</td>"))
@@ -332,8 +338,10 @@ def sina():
     kirmizi += kalan("Müşterimetre") == 0          # dış ad sayılmaz
     kirmizi += kalan('<span class="m-ham">müşteri</span> ve müşteri') == 1   # alıntı sayılmaz, dışarıdaki sayılır
     kirmizi += "İş ortağı bulma" not in donustur("Müşteri bulma robotu")[0]   # C2 · B5: önceki uç (6ebffb0c) bunu basıyordu
-    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/5" % (g, len(yesil), kirmizi))
-    return g == len(yesil) and kirmizi == 5
+    kirmizi += kalan("- [Kayıt](https://recla.app/x): Müşteri adı basılmaz.") == 1   # düz metin (llms.txt satırı) de sayılır
+    kirmizi += all(any(p == K / m for p in sayfalar()) for m in METIN_DOSYA if (K / m).is_file())   # llms.txt varsayılan kapsamda
+    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/7" % (g, len(yesil), kirmizi))
+    return g == len(yesil) and kirmizi == 7
 
 
 if __name__ == "__main__":
@@ -341,6 +349,7 @@ if __name__ == "__main__":
     if "--sina" in sys.argv:
         sys.exit(0 if sina() else 1)
     if "--say" in sys.argv:
+        sorgu_topla()
         n = {p.relative_to(K).as_posix(): kalan(p.read_text(encoding="utf-8")) for p in sayfalar(a)}
         print("kalan 'müşteri': %d · sayfa %d" % (sum(n.values()), sum(1 for v in n.values() if v)))
         sys.exit(0)

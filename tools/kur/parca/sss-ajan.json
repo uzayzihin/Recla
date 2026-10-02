@@ -51,5 +51,10 @@
   "uretici": "python3 tools/kur/kur_sss_ajan.py   (içerik değişince: --tazele)",
   "kapi": "python3 tools/kur/sss_ajan_kapi.py   ·   kırmızı örnek: --kirmizi (14/14)",
   "kanit": "python3 tools/kur/kur_sss_ajan.py --onizle <EK> && TEK_EK=<EK> node tools/kur/sss_ajan_ekran.mjs",
-  "not": "Ortak dosyaya yazılmadı (index.html · vercel.json · sitemap.xml · llms.txt · menü). /developers üst menüye girmez (K652 az seçenek); ana sayfadan SSS altındaki bağlantıyla ve llms.txt ile bulunur. Uç eklenince /developers aynı değişiklikte yeniden üretilir; kapı K4 senkronu sınar."
+  "not": "Ortak dosyaya yazılmadı (index.html · vercel.json · sitemap.xml · llms.txt · menü). /developers üst menüye girmez (K652 az seçenek); ana sayfadan SSS altındaki bağlantıyla ve llms.txt ile bulunur. Uç eklenince /developers aynı değişiklikte yeniden üretilir; kapı K4 senkronu sınar.",
+  "alt_bilgi": {
+    "metin": "Ajanlar için",
+    "href": "/developers",
+    "yer": "her sayfanın alt bilgisi, küçük bağ (şef 2 Eki: /developers'a iç bağ 0 → alt bilgi)"
+  }
 }

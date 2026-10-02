@@ -1,5 +1,7 @@
 (function(){
   "use strict";
+  //   kendi canlı şeridi). Tek istek paylaşılır: yoldaki ya da 15 sn içinde bitmiş cevap her okuyucuya kopyasıyla verilir. Yalnız bu yolun GET'i;
+  //   öteki her istek dokunulmadan geçer. beyin.js aynı parçayı taşır (hangisi önce koşarsa o kurar, ikinci kurmaz).
   (function () {
     var w = window, asil = w.fetch, YOL = "/robots/hareket.json", TAZE_MS = 15000, son = null;
     if (!asil || asil.__rcOrtak) return;
@@ -20,10 +22,11 @@
   })();
   var tuval = document.querySelector('[data-b="tuval"]');
   if (!tuval || !tuval.getContext) return;
-  var KAYNAK = "/robots/hareket.json", ODUL = "/beyin/odul.json", veriHata = null;
+  var KAYNAK = "/robots/hareket.json", ODUL = "/beyin/odul.json", veriHata = null;  // veriHata: ölçülen neden (HTTP kodu / ağ), "kayıt okunamadı (…)"
   var DURDU_DK = 60, YOKLAMA_MS = 60000, ADIM_MS = 1400;
   var AZ_HAREKET = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ROBOT-HALLERI.md "Robotlar" tablosundaki adlar. İnsan küme değil, kapının kendisi.
   var KUMELER = [
     ["organizasyon","Organizasyon","ORG","Organization","ORG"],["site","Site","SİTE","Site","SITE"],
     ["satis","Satış","SATIŞ","Sales","SALES"],["kurulum","Kurulum","KURULUM","Setup","SETUP"],
@@ -69,7 +72,9 @@
   function duzZemin(){ var k = document.documentElement; return k.getAttribute("data-zemin") === "duz" && k.getAttribute("data-sahne") !== "beyin"; }
   function acikZemin(){ if (!duzZemin()) return false; var t = document.documentElement.getAttribute("data-theme"); if (t === "dark") return false; if (t === "light") return true; return !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
   function ink(a){ return "rgba(" + (acikZemin() ? "11,11,11" : "246,244,239") + "," + a + ")"; }
+  //   (#1F7A3A = PPB "vurgu metni", paletler.json); #34C759 yalnız ışık, pil ve çizgide (grafik). Ödülsüz hâl soluk mürekkep.
   function yesilYazi(){ return acikZemin() ? "#1F7A3A" : "#34C759"; }
+  // koyuda ödülsüz .7 → .8: #1B1A17 üstünde 4,38 → ≥ 4,5
   function odulYazi_(var_){ return var_ ? yesilYazi() : (acikZemin() ? ink(.66) : "rgba(52,199,89,.8)"); }
   function zamanYaz(iso){
     return new Intl.DateTimeFormat(dil()==="en"?"en-GB":"tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(iso));
@@ -81,8 +86,10 @@
     var sa = Math.round(dk/60); return sa < 48 ? sa + T().sa : Math.round(sa/24) + T().gun;
   }
 
+  // Deterministik rastgele: aynı veri → aynı beyin.
   function tohum(s){ var h = 2166136261; for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h,16777619); } return h>>>0; }
   function rastgele(t){ return function(){ t |= 0; t = t + 0x6D2B79F5 | 0; var x = Math.imul(t ^ t>>>15, 1|t); x = x + Math.imul(x ^ x>>>7, 61|x) ^ x; return ((x ^ x>>>14)>>>0)/4294967296; }; }
+  // Logo kafası: süperelips n=5, merkezden 40,23 birim (marka/logo-ana/recla-logo-ana.svg).
   function se(x,y){ return Math.pow(Math.abs(x-50)/40.23,5) + Math.pow(Math.abs(y-50)/40.23,5); }
 
   function duzenKur(){
@@ -103,6 +110,7 @@
   }
   function k2e(x,y){ return {x: duzen.ox + x*duzen.u, y: duzen.oy + y*duzen.u}; }
 
+  // Kümeler: alın bandında 4, çene bandında 4 (gözler ve ağız logodaki yerinde). Etiketler kafanın geniş yerinde: gözün üstü, ağzın altı.
   function kumeKutusu(i){
     var sira = i < 4 ? 0 : 1, j = i % 4;
     return {x1: 13 + j*19, x2: 13 + j*19 + 17, y1: sira ? 73 : 13, y2: sira ? 87 : 27.2};
@@ -149,7 +157,7 @@
   function ciz(){
     if (!duzen) return;
     var L = duzen, t = T(), mono = renk("--mono"), sahne = getComputedStyle(tuval.parentNode).backgroundColor || "#1B1A17";
-    if (!sahne || sahne === "transparent" || /rgba\(0, 0, 0, 0\)/.test(sahne)) sahne = acikZemin() ? "rgba(11,11,11,.82)" : (getComputedStyle(document.body).backgroundColor || "#151515");
+    if (!sahne || sahne === "transparent" || /rgba\(0, 0, 0, 0\)/.test(sahne)) sahne = acikZemin() ? "rgba(11,11,11,.82)" : (getComputedStyle(document.body).backgroundColor || "#151515");  // açık zeminde oyuk yazı beyaz kafada görünmez → mürekkep
     var canli = veri && !durdu(), odulVar = odul && odul.satir > 0;
     c.clearRect(0,0,L.W,L.H);
     if (!duzZemin()){
@@ -164,6 +172,7 @@
     if (L.yatay){ c.moveTo(L.girdi.x+14,L.girdi.y); c.lineTo(sol.x,sol.y); c.moveTo(sag.x,sag.y); c.lineTo(L.cikti.x-14,L.cikti.y); }
     else { c.moveTo(L.girdi.x,L.girdi.y+22); c.lineTo(ust.x,ust.y); c.moveTo(alt.x,alt.y); c.lineTo(L.cikti.x,L.cikti.y-14); }
     c.stroke();
+    // ödül yolu: çıktıdan ağıza (MONEY IN); para girişi yoksa sönük kesik çizgi
     c.setLineDash([4,6]); c.strokeStyle = odulVar ? "#34C759" : "rgba(52,199,89,.35)";
     c.beginPath();
     if (L.yatay){ c.moveTo(L.cikti.x, L.cikti.y+14); c.bezierCurveTo(L.cikti.x, L.H*0.97, agiz.x, L.H*0.99, agiz.x, alt.y+2); }
@@ -240,6 +249,7 @@
       yaz("simdi", simdiOnEk + zamanYaz(s.zaman) + " · " + ad(s.robot) + " · " + ((dil()==="en" ? s.en : s.tr) || s.etiket) + " · " + (t.sonuc[s.sonuc] || s.sonuc));
     } else if (altYazi){ yaz("simdi", T()[altYazi]); }
   }
+  // Bir satırı oynat: girdi → küme → (dışa dönükse) kapı → çıktı.
   function satirOynat(s){
     var L = duzen, merkez = kumeMerkezi(s.robot), kotu = !!KOTU[s.sonuc];
     var girdi = {x:L.girdi.x, y:L.girdi.y};
@@ -301,6 +311,7 @@
   function tekrarOynat(){
     if (!veri || !veri.son || !veri.son.length) return;
     if (AZ_HAREKET){
+      // Hareket azaltma: kümeler son 30 satırın sayısına göre durağan yanar, parçacık yok.
       var say = {}; veri.son.forEach(function(s){ say[s.robot] = (say[s.robot]||0) + 1; });
       Object.keys(say).forEach(function(r){ if (kumeMerkezi(r)) parlak[r] = {g: Math.min(1, 0.25 + say[r]/10), kotu:false}; });
       if (say.insan){ kapiIsik = 1; kapiRenk = "iyi"; }
@@ -370,6 +381,7 @@
         var enYeni = d.son && d.son[0] ? d.son[0].zaman : null;
         if (ilk) noktalarKur();
         else if (eski && enYeni && enYeni > eski){
+          // Canlı: yalnız yeni satırlar, gerçek sırasıyla.
           d.son.filter(function(s){ return s.zaman > eski; }).reverse().forEach(function(s){ kuyruk.push(s); });
           noktalarKur(); if (AZ_HAREKET){ while (kuyruk.length) satirOynat(kuyruk.shift()); } else baslat();
         }
@@ -383,6 +395,7 @@
   var rz; window.addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(function(){ duzenKur(); ciz(); }, 120); });
   if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ciz);
   window.addEventListener("rc-pb2", ciz);
+  // Dil anahtarı <html lang>'ı değiştirir: yazılar ve tuval yeniden basılır.
   new MutationObserver(function(){ yazilariDoldur(); odulYaz(); simdiYaz(); ciz(); }).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
   duzenKur();
   Promise.all([
@@ -390,6 +403,7 @@
     fetch(ODUL, {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(o){ odul = o; odulYaz(); })
   ]).then(function(){
     ciz();
+    // Açılışta yalnız akış canlıysa son 30 satır bir kez oynar (etiketli, hızlandırılmış). Durduysa yalnız düğmeyle.
     if (veri && !durdu()) tekrarOynat();
     else { altYazi = veri ? "durduDugme" : "veriYok"; simdiYaz(); }
     setInterval(function(){ if (!document.hidden) oku(false); }, YOKLAMA_MS);

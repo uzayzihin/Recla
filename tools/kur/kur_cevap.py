@@ -37,6 +37,8 @@ JSON-LD: sayfanın konusu (about) Teknik robotunun Brand düğümü (kur_ortak.M
 python3 tools/kur/kur_cevap.py              # basar (hedef: RECLA_HEDEF ya da depo kökü)
 python3 tools/kur/kur_cevap.py --dayanak    # kaynak izi alıntılarını ham ders dosyalarında arar (yan etkisiz)
 python3 tools/kur/kur_cevap.py --sina       # kırmızı/yeşil (geçici dizinde; depoya yazmaz)
+python3 tools/kur/kur_cevap.py --ikiz-en    # yalnız "abonelik" düğmeli sayfalar, basılı sayfaya: fiyat cümlesi + TR ikizin EN sözlüğü
+python3 tools/kur/kur_cevap.py --ikiz-en-sina   # kırmızı/yeşil (geçici dizinde; depoya yazmaz)
 """
 import os, sys, re, json, html, copy, pathlib, tempfile, shutil, datetime
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -53,6 +55,7 @@ KAYIT = _OLCUM_KOK/"Robotlar"/"kurulum"/"kayit"
 MASTERS = _OLCUM_KOK/"Masters"
 SITE = "https://recla.app"
 DAYANAK = BASE/"cevap-dayanak.json"
+IKIZ_EN = BASE/"cevap-ikiz-en.json"   # TR ikiz sayfanın EN sözlüğü (basılı TR metninin çevirisi; anahtar = data-i18n)
 OLCUM_DIZIN = {"o1": "20260922-2206-geo-recla", "o2": "20260922-2349-geo-recla", "o3": "20260924-0515-geo-recla-12sorgu",
                "o4": "20260925-2019-olcum-robotu-recla-4motor"}   # o4: Ölçüm robotunun Gemini + Google tabanı (bu sayfalardan önceki site)
 OTORITE_DIZIN = "20260923-1439-g9-varlik-recla"
@@ -684,6 +687,149 @@ TOGGLE_CEVAP = """(function(){
 def sozluk_js(d):
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
+# --- TR ikiz sayfanın EN sözlüğü ---------------------------------------------------------------------------------------
+# İkiz sayfa öbür dili ikiz adreste sunar; EN sözlüğü cevap-ikiz-en.json'da olan TR ikiz ise EN'yi aynı sayfada da taşır
+# (sitenin ortak TR · EN düğmesi sayfanın kendi data-dil düğmesine basar). Kapı: anahtarlar TR ile birebir, her anahtarda
+# bağlantılar TR ile aynı sırada, boş değer yok, "customer"/"müşteri" yok, ücretsiz iş sözü yok (yalnız teşhis ücretsiz).
+UCRETSIZ_IS = re.compile(r"Ücretsiz, bir kez|Free, once|ilk vaka çalışması ücretsiz|first case study is free|ilk proje ücretsiz|"
+                         r"first project is free|free project|ücretsiz proje", re.I)
+EN_YASAK = re.compile(r"customer|müşteri", re.I)
+HREF = re.compile(r'href="([^"]*)"')
+
+def ikiz_en_oku():
+    return json.loads(IKIZ_EN.read_text(encoding="utf-8")) if IKIZ_EN.exists() else {}
+
+def ikiz_en_kapisi(rel, tr, en):
+    sorun = []
+    eksik, fazla = [k for k in tr if k not in en], [k for k in en if k not in tr]
+    if eksik: sorun.append("EN anahtarı eksik: " + ", ".join(eksik))
+    if fazla: sorun.append("sayfada olmayan anahtar: " + ", ".join(fazla))
+    for k, v in en.items():
+        if k not in tr:
+            continue
+        if not str(v).strip(): sorun.append(k + " boş")
+        if HREF.findall(v) != HREF.findall(tr[k]): sorun.append(k + " bağlantı TR'den farklı")
+        if EN_YASAK.search(v): sorun.append(k + " 'customer/müşteri'")
+        if UCRETSIZ_IS.search(v): sorun.append(k + " ücretsiz iş sözü")
+    if sorun:
+        dur("%s EN sözlüğü: %s" % (rel, " · ".join(sorun[:6])))
+    return {k: en[k] for k in tr}
+
+DIL_DIV = re.compile(r'<div class="dil" role="group" aria-label="Dil / Language">.*?</div>')
+SOZLUK_BAS = "var TR="
+
+def _sozluk_yeri(h, rel):
+    """Basılı sayfadaki `var TR={…}, EN={…};`: iki sözlük ve EN'nin yeri (başı, sonu)."""
+    i = h.find(SOZLUK_BAS)
+    if i < 0:
+        dur(rel + ": TR/EN sözlüğü yok")
+    dec = json.JSONDecoder()
+    tr, j = dec.raw_decode(h, i + len(SOZLUK_BAS))
+    if not h.startswith(", EN=", j):
+        dur(rel + ": EN sözlüğü TR'nin ardında değil")
+    en, k = dec.raw_decode(h, j + len(", EN="))
+    return tr, en, j + len(", EN="), k
+
+def ikiz_en_yerinde(hedef=None, yaz=True, metinler=None):
+    """Basılı sayfaya uygular ('abonelik' düğmeli sayfalar; tam basım gerekmez): ücretsiz iş sözü teşhis + fiyat cümlesine,
+    EN düğmedeki 'customer-leak' 'buyer-leak'e döner; EN sözlüğü olan TR ikiz EN sözlüğünü ve iki dil düğmesini alır.
+    Bütün sayfalar kapıdan geçmeden hiçbir dosya yazılmaz; ikinci koşu 0 değişiklik. Dönüş: {rel: değişti mi}."""
+    hedef = pathlib.Path(hedef or HEDEF)
+    _, d_en, a_tr, a_en = CM.DUGME["abonelik"]
+    degis = [(CM.CTA_ALT_TR, a_tr), (CM.CTA_ALT_EN, a_en), (CM.CTA_EN, d_en),
+             (CM.VAKA_ILK_TR, CM.UCRETSIZ_YOK_TR), (CM.VAKA_ILK_EN, CM.UCRETSIZ_YOK_EN)]
+    sozluk = ikiz_en_oku() if metinler is None else metinler
+    cikti = {}
+    for s in tum():
+        if s.get("dugme") != "abonelik":
+            continue
+        rel = sayfa_rel(s)
+        yol = hedef/rel
+        if not yol.exists():
+            dur(rel + ": basılı sayfa yok")
+        h0 = yol.read_text(encoding="utf-8")
+        h = h0
+        for eski, yeni in degis:
+            h = h.replace(eski, yeni)
+        if s["dil"] == "tr" and rel in sozluk:
+            tr, _, a, b = _sozluk_yeri(h, rel)
+            h = h[:a] + sozluk_js(ikiz_en_kapisi(rel, tr, sozluk[rel])) + h[b:]
+            if len(DIL_DIV.findall(h)) != 1:
+                dur(rel + ": dil düğmesi bulunamadı")
+            h = DIL_DIV.sub(lambda _m: dil_dugmesi("tr"), h, count=1)
+            if IZ_NASIL_EN not in h:
+                dur(rel + ": EN açıklama cümlesi (ipucu) sözlükte yok")
+        kalan = UCRETSIZ_IS.findall(h)
+        if kalan:
+            dur("%s: ücretsiz iş sözü kaldı (%s)" % (rel, kalan[0]))
+        if EN_YASAK.search(h.replace('"contactType":"customer support"', "")):
+            dur(rel + ": 'customer/müşteri' kaldı")
+        cikti[rel] = (yol, h0, h)
+    yok = [r for r in sozluk if r not in cikti]
+    if yok:
+        dur("EN sözlüğündeki sayfa 'abonelik' düğmeli basılı sayfa değil: " + ", ".join(yok))
+    if yaz:
+        for yol, h0, h in cikti.values():
+            if h != h0:
+                yol.write_text(h, encoding="utf-8")
+    return {rel: h != h0 for rel, (_, h0, h) in cikti.items()}
+
+def ikiz_en_sina():
+    """Kırmızı: kapı DURMALI ve yazılan dosya 0. Yeşil: dört sayfa yazılır, ikinci koşu 0 değişiklik. Depoya yazmaz."""
+    sayfalar = [sayfa_rel(s) for s in tum() if s.get("dugme") == "abonelik"]
+    temel = ikiz_en_oku()
+    def kopya():
+        d = pathlib.Path(tempfile.mkdtemp(prefix="kur_cevap_ikiz_en_"))
+        for r in sayfalar:
+            (d/r).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(HEDEF/r, d/r)
+        return d
+    def anlik(d):
+        return {r: (d/r).read_bytes() for r in sayfalar}
+    F, Y = sorted(temel)
+    def m(f):
+        x = copy.deepcopy(temel); f(x); return x
+    def sayfa_boz(rel, eski, yeni):
+        def f(d):
+            p = d/rel; t = p.read_text(encoding="utf-8")
+            assert eski in t, eski
+            p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
+        return f
+    kirmizi = [
+        ("eksik EN anahtarı", m(lambda x: x[F].pop("c7")), None),
+        ("sayfada olmayan anahtar", m(lambda x: x[Y].__setitem__("c999", "Not on the page.")), None),
+        ("bağlantı TR'den farklı", m(lambda x: x[Y].__setitem__("c12", x[Y]["c12"].replace('href="/robots/organizasyon/log"', 'href="/robots"'))), None),
+        ("EN'de customer", m(lambda x: x[Y].__setitem__("c45", "Get the fifteen-minute customer-leak diagnosis")), None),
+        ("EN'de ücretsiz iş", m(lambda x: x[F].__setitem__("c37", "Name, phone, business name. Free, once, no obligation.")), None),
+        ("sözlükte basılı olmayan sayfa", m(lambda x: x.__setitem__("cevap/yok-boyle.html", {})), None),
+        ("sayfada başka ücretsiz iş sözü", None, sayfa_boz(Y, "<h2>", "<h2>İlk proje ücretsiz. ")),
+        ("dil düğmesi yok", None, sayfa_boz(F, '<div class="dil" role="group" aria-label="Dil / Language">', '<div class="dil-yok">')),
+    ]
+    hata = 0
+    for ad, metin, boz in kirmizi:
+        d = kopya()
+        if boz:
+            boz(d)
+        once = anlik(d)
+        try:
+            ikiz_en_yerinde(d, metinler=metin)
+            print("  ✗ kırmızı geçti:", ad); hata += 1
+        except CevapDurdu as e:
+            ayni = anlik(d) == once
+            print("  %s kırmızı: %s → DURDU, yazılan dosya %d" % ("✓" if ayni else "✗", ad, 0 if ayni else 1))
+            hata += 0 if ayni else 1
+        shutil.rmtree(d, ignore_errors=True)
+    d = kopya()
+    ilk = ikiz_en_yerinde(d)
+    ikinci = ikiz_en_yerinde(d)
+    n1, n2 = sum(ilk.values()), sum(ikinci.values())
+    ok = n2 == 0 and set(ilk) == set(sayfalar)
+    print("  %s yeşil: %d sayfa, ilk koşu %d değişti, ikinci koşu %d" % ("✓" if ok else "✗", len(ilk), n1, n2))
+    hata += 0 if ok else 1
+    shutil.rmtree(d, ignore_errors=True)
+    print("ikiz-en sınaması: kırmızı %d · yeşil 1 · hata %d" % (len(kirmizi), hata))
+    if hata:
+        raise SystemExit(1)
+
 def kim_kirp(ids):
     """Baloncuk sözlüğü (kimlikler3.js RC_KIMLIK + RC_SOZ) yalnız sayfanın çiplerine kırpılır (öz-denetim 26 Eyl 171725
     E1 + bulgu 1: tam sözlük her sayfada 159 ad + 113 cümle taşıyordu, 134/93'ü kullanılmıyor, biri yasaklı bir kaynak adı).
@@ -704,6 +850,8 @@ def kuyruk(S):
     tr_, en_ = S.tr, S.en
     if getattr(S, "ikiz_url", None):
         tr_, en_ = (S.tr, {}) if S.dil == "tr" else ({}, S.en)
+        if getattr(S, "ikiz_en", None):             # EN sözlüğü olan TR ikiz: EN aynı sayfada da okunur (dil düğmesi iki düğme)
+            en_ = ikiz_en_kapisi(S.rel, S.tr, S.ikiz_en)
     from kur_ortak import ortak_alt, MENU_JS   # R4: ortak alt bilgi + menü (dil sayfanın dili)
     return (ortak_alt(dil=S.dil) + "<script>\n" + MENU_JS + "\n</script>\n<script>\n" + kim_kirp(S.idler) + "\n</script>\n<script>\n"
             + TOGGLE_CEVAP.replace("__TR__", sozluk_js(tr_)).replace("__EN__", sozluk_js(en_)).replace("__V__", S.dil)
@@ -1044,7 +1192,10 @@ def cevap_sayfasi(s, Y, hedef=None):
     adimlar = [("/", "recla.app", "recla.app"), ("/cevaplar", "Cevaplar", "Answers"), (None, son[0], son[1])]
     S.ilk_sss = (S.v(*s["soru"]), S.v(s["kisa"]["tr"], s["kisa"]["en"]))
     S.ikiz_url = ("/cevap/" + ikiz["slug"]) if ikiz else None
-    parca = [JS_ISARET, '<main class="sayfa">', ust(None, dil=s["dil"]), dil_dugmesi(s["dil"], S.ikiz_url), yol_izi(S, adimlar),
+    S.rel = sayfa_rel(s)
+    S.ikiz_en = ikiz_en_oku().get(S.rel) if (ikiz and s["dil"] == "tr") else None
+    parca = [JS_ISARET, '<main class="sayfa">', ust(None, dil=s["dil"]), dil_dugmesi(s["dil"], None if S.ikiz_en else S.ikiz_url),
+             yol_izi(S, adimlar),
              '<section class="hero">',
              '<p class="eksen"%s>%s · %s</p>' % (giris(1), S.s(eks[0], eks[1]), S.s(asm[0], asm[1])),
              "<h1%s>%s</h1>" % (giris(2), S.s(*s["soru"])),
@@ -1380,7 +1531,9 @@ def site_metni(hedef):
 
 def site_kapisi(hedef, birebir):
     corpus = site_metni(hedef)
-    yok = [b for b in dict.fromkeys(birebir) if re.sub(r"\s+", " ", b) not in corpus]
+    # Site metni kelime katmanından (kur_kelime) geçmiş durur: cümle ya birebir ya da aynı katmandan geçmiş hâliyle aranır.
+    yok = [b for b in dict.fromkeys(birebir)
+           if re.sub(r"\s+", " ", b) not in corpus and re.sub(r"\s+", " ", kelime_katmani(b, "site cümlesi", kapi=False)) not in corpus]
     if yok:
         dur("site cümlesi sitede birebir yok (%d): %s" % (len(yok), " | ".join(y[:70] for y in yok[:3])))
     return len(set(birebir))
@@ -1891,6 +2044,22 @@ def sitemap_yaz(xml, girdiler):
             dur("sitemap: %s bir kez değil" % loc)
     return xml
 
+def kelime_katmani(metin, ad, kapi=True):
+    """Yayımlanan metnin son kelime adımı (tools/kur/kur_kelime.py, aynı kural ve aynı alıntı/ölçülmüş sorgu koruması). kapi=True:
+    tanınmayan ek ya da dönüşümden sonra kalan söz basımı durdurur."""
+    import kur_kelime as KK
+    if not getattr(KK, "_toplandi", False):
+        KK.sorgu_topla(); KK._toplandi = True
+    try:
+        y, _ = KK.donustur(metin, ad)
+    except KK.KelimeDurdu as e:
+        if kapi:
+            dur(str(e))
+        return metin
+    if kapi and KK.kalan(y):
+        dur("%s: kelime katmanından sonra %d söz kaldı" % (ad, KK.kalan(y)))
+    return y
+
 def llms_yaz(t, cevaplar_satir, vaka_satir):
     bas = "## Cevaplar\n\n"
     bolum = bas + "\n".join(cevaplar_satir) + "\n\n"
@@ -1984,7 +2153,7 @@ def uret(hedef=None, sessiz=False):
     for s in tum():
         satir.append("- [%s](%s): %s" % (s["soru"][0] if s["dil"] == "tr" else s["soru"][1], sayfa_url(s), s["aciklama"]))
     vaka_satir = "- [%s](%s): %s" % (CM.VAKA["baslik"].replace(" · Recla", ""), SITE + "/vaka/recla-geo", CM.VAKA["aciklama"])
-    llms = llms_yaz(lt.read_text(encoding="utf-8"), satir, vaka_satir)
+    llms = kelime_katmani(llms_yaz(lt.read_text(encoding="utf-8"), satir, vaka_satir), "llms.txt")
     if "\u2014" in llms or "\u2014" in xml:
         dur("site haritası ya da llms.txt em dash taşıyor")
     yasak_ad_kapisi("llms.txt cevap satırları", "\n".join(satir + [vaka_satir]))
@@ -2267,7 +2436,12 @@ def sina():
 
 
 if __name__ == "__main__":
-    if "--sina" in sys.argv:
+    if "--ikiz-en-sina" in sys.argv:
+        ikiz_en_sina()
+    elif "--ikiz-en" in sys.argv:                  # basılı sayfaya uygular (tam basım gerekmez)
+        _d = ikiz_en_yerinde()
+        print("kur_cevap --ikiz-en: %d sayfa, değişen %d" % (len(_d), sum(_d.values())))
+    elif "--sina" in sys.argv:
         sina()
     elif "--dayanak" in sys.argv:
         dayanak_dogrula()
