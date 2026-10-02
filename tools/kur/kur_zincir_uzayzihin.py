@@ -140,6 +140,9 @@ def ana(marka=False):
     t = degistir(t, '<div class="dugmeler" style="margin:0 0 20px"><a class="dugme cerceve" href="https://cryptohighway.app">',
                  f'<div class="dugmeler" style="margin:0 0 20px"><a class="dugme" href="{YOL}#bulten">Bültene katıl</a>'
                  '<a class="dugme cerceve" href="https://cryptohighway.app">', 1)
+    # Şef kararı (3 Eki · kullanıcı 00:5x "sana ders yazmican diye defalarca dedim … ders tabiri kaynak izi tabiri"): ana ve marka sayfasında
+    #   "yazılar ve dersler sayfası" → "yazılar sayfası"; görünür "ders" 0 (test/e-zincir-menu).
+    t = degistir(t, '████ yazılar ve dersler sayfası', '████ yazılar sayfası', 1)
     if not marka:
         # E zincir-menu (2 Eki · fiş 20261002-2332 · A20 "sanki prototip tek onaylanmış ve canlıya almışız gibi" · S6 · D9 · G4):
         #   ÖRNEK şeridi kalkar (Recla gezinmesi ortak ana menüde: kur_birlestirici.zincir_menu_bas) · görünür "prototip" ve "ders" 0 ·
@@ -147,9 +150,6 @@ def ana(marka=False):
         t = degistir(t, SERIT, '', 1)
         t = degistir(t, 'Bu prototipte kayıt tutulmaz. ████ liste aracı ve izin metni yok.',
                      'Kayıt henüz tutulmuyor: ████ liste aracı ve izin metni yok.', 1)
-        # "dersler" → "eğitimler" [TÜRETİLDİ]: kullanıcının ad kuralı (ad-karari-dersten) "ders" yerine bir Türkçe söz vermedi;
-        #   uzayzihin = True Mind Education (kullanıcı sözü, sayfadaki alıntı) → içeriğin Türkçe karşılığı "eğitim".
-        t = degistir(t, '████ yazılar ve dersler sayfası', '████ yazılar ve eğitimler sayfası', 1)
         t = degistir(t, 'href="https://recla.app"', 'href="/"', 2)
     return t
 

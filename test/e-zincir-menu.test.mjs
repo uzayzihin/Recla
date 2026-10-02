@@ -94,6 +94,12 @@ for (const r of SAYFALAR) {
   });
 }
 
+test('uzayzihin marka sayfası: görünür "ders" 0 (kullanıcı 3 Eki 00:5x) · tabanda vardı (kırmızı)', () => {
+  assert.equal(denetim(oku('zincir/uzayzihin/marka/index.html')).ders, true);
+  const eski = tabanOku('zincir/uzayzihin/marka/index.html') ?? '<p><span>████ yazılar ve dersler sayfası</span></p>';
+  assert.equal(denetim(eski).ders, false);
+});
+
 test('ortak bloktan menü parçaları: Claude iPhone çubuğu + çekmece (pb2-css · pb2-site · pb2-site-js) var, Recla Beyni ve şerit yok', () => {
   for (const id of ['id="pb2-css"', 'id="pb2-site"', 'id="pb2-site-js"']) assert.ok(MENU_BLOK.includes(id), id);
   assert.ok(ORTAK.includes(SERIT) && BB.test(ORTAK), 'hakkimizda bloğu beklenen parçaları taşımıyor (çıkarma kör kalır)');
