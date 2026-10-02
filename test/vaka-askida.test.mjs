@@ -93,7 +93,8 @@ function coz(cfg, dosyalar, yol) {
 }
 
 // Yayına giden metin dosyaları (.vercelignore'un dışarıda bıraktıkları hariç: tools · test · docs · supabase …)
-const YAYIN_DIZIN = ['app', 'api', 'assets', 'p', 'public', 'recla', 'robots', 'supervise', 'vaka'];
+// birleştirici (2 Eki): E dalgasının yeni yayın klasörleri eklendi (satin-al · teshis · zincir · developers · mentor)
+const YAYIN_DIZIN = ['app', 'api', 'assets', 'p', 'public', 'recla', 'robots', 'supervise', 'vaka', 'satin-al', 'teshis', 'zincir', 'developers', 'mentor'];
 const METIN = /\.(html|txt|xml|json|webmanifest|js|css|md)$/;
 function yayinDosyalari() {
   const out = new Map();
