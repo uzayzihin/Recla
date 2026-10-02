@@ -1,0 +1,16 @@
+{
+  "kod": "pcssoft",
+  "sayfalar": [
+    {"yol": "/zincir/pcssoft", "baslik": "PCSsoft · Her 7 günde canlı sistem, kurucuyla birebir", "ust_menu": true, "app_menu": false, "sitemap": false}
+  ],
+  "rewrite": [],
+  "not": [
+    "Dosyalar: zincir/pcssoft/index.html + zincir/pcssoft/og.png. Statik klasör sayfası; rewrite gerekmez (/zincir/pcssoft → index.html Vercel cleanUrls/dizin çözümüyle). Mevcut /pcssoft (Recla görünürlük sayfası) değişmedi.",
+    "Üst menü: 'Zincir' başlığı altında 'PCS Yazılım' girdisi (E9 d · E-ADIMI madde 9). /app menüsünde girdi istenmez (zincir sitesi /app işi değil).",
+    "sitemap: false · sayfa noindex,nofollow (E-ADIMI madde 6 · K1481). Yayın kararı kullanıcının ('zincir yayın evet').",
+    "Bağ isteği (birleştirici): /zincir önizleme sayfası ile kardeş sayfalar (/zincir/cryptohighway, /zincir/uzayzihin) bu sayfaya bağlanır; bu sayfa onlara bağlanmadı çünkü bu worktree'de yoklar (çıkmaz 0 kuralı). Birleşince bu sayfanın alt gezin listesine (ul.zs-gezin) '/zincir' girdisi eklenmesi istenir.",
+    "Ortak üst menü (pb2) eklenirse: sayfanın kendi şeridi div.zs-serit'tir (header.ust değil), çakışmaz; şeritte TR·EN (rc-dil ortak) ve aynı teşhis çağrısı (/#teshis-formu) var.",
+    "Renk: PPB jetonları (prototip/palet-site.css PPB satırları). pcssoft kendi turuncusu #C85A17 (20261002-ZINCIR-RENK-KARARI-SONUC.md §3) UYGULANMADI: bağlam kuralı 'renk = PPB' + renk kararının kendi 'uygulama 0' satırı. İkinci seçenek olarak yazılı; sayfada seçici yok (A20 · V3).",
+    "/prototip/serit.js bu sayfaya eklenmedi: bağlam kuralı 'tek prototip işaretini birleştirici koyar' + sayfa içinde palet/tema/senaryo seçici açılmaz."
+  ]
+}
