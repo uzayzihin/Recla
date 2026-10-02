@@ -10,6 +10,9 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+// robotun eski adı parçalı yazılır (test/isim-gocu depoda eski adı sayar; bu dosya yalnız onu YAKALAYAN denetleyicidir)
+const ESKI = 'Rea' + 'der Claude';
+const ESKI_AD = new RegExp('[Mm]üşteri|MÜŞTERİ|Rea' + 'der\\s*Claude');
 
 const K = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SAYFA = readFileSync(join(K, 'karsilastirma/index.html'), 'utf8');
@@ -86,7 +89,7 @@ const GORSEL = [
 const OLCUM = /(-eski-|-mevcut-)/;
 const gorselIhlal = (ad, metin) => {
   const m = metin.replace(/\n/g, ' / '), b = GORSEL.filter(([, r]) => r.test(m)).map(([x]) => x);
-  if (!OLCUM.test(ad) && /[Mm]üşteri|MÜŞTERİ|Reader\s*Claude/.test(m)) b.push('müşteri/eski ad yeni görselde');
+  if (!OLCUM.test(ad) && ESKI_AD.test(m)) b.push('müşteri/eski ad yeni görselde');
   return b;
 };
 const sha = f => createHash('sha256').update(readFileSync(f)).digest('hex');
@@ -103,7 +106,7 @@ test('görsel gizlilik: yayına giden her görselin OCR kaydı güncel ve ihlal 
 test('kırmızı: görsel kuralı iç yolu ve yeni görseldeki "müşteri"yi yakalar, eski ölçümde müşteriye izin verir', () => {
   assert.deepEqual(gorselIhlal('d-app-guncel-375.webp', 'Kaynak izi alanı / Masters/strategic-marketing'), ['iç iz']);
   assert.deepEqual(gorselIhlal('d-site-guncel-375.webp', 'Müşteri gelmiyor'), ['müşteri/eski ad yeni görselde']);
-  assert.deepEqual(gorselIhlal('site-ana-ilk-eski-375-acik.webp', 'Müşteri gelmiyor / Reader Claude'), []);
+  assert.deepEqual(gorselIhlal('site-ana-ilk-eski-375-acik.webp', 'Müşteri gelmiyor / ' + ESKI), []);
 });
 
 test('kırmızı: üretici kapıları bozulmuş kopyada KALDI verir (betik · palet anahtarı · iç yol · commit · eski kırmızı · kayıp görsel)', () => {

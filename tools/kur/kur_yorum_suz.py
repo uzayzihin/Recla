@@ -13,8 +13,9 @@ K = pathlib.Path(__file__).resolve().parents[2]
 Y = '\x00'                                       # kırpılan yorumun yer işareti (toparla siler)
 ISARET = re.compile(r'<!--/?[a-z0-9-]+-->')
 # üreticilerin blok çapası olan yorumlar kalır: /*BILGI*/ · /*BILGI-SON*/ (kur_asistan) · /*@@TESTLER*/ … /*TESTLER@@*/ (kur_insider) ·
-#   "/* ── PALET PROTOTİPİ …" (kur_ppb.PALET_BAS; B42 ile iç not taşımaz)
-CAPA = re.compile(r'/\*[A-Z0-9@_-]+\*/|/\* ── PALET PROTOTİPİ[^*]*\*/')
+#   "/* ── PALET PROTOTİPİ …" (kur_ppb.PALET_BAS; B42 ile iç not taşımaz) · "/* Kaynak izi (Source Trail) → …" (kimlikler3.js başlığı:
+#   kur_cerceve ve kimlik üreticileri gömülü baloncuk betiğini bununla bulur; içerik davranış tarifi, iç iz yok)
+CAPA = re.compile(r'/\*[A-Z0-9@_-]+\*/|/\* ── PALET PROTOTİPİ[^*]*\*/|/\* (?:Ders kimliği|Kaynak izi \(Source Trail\)) → [^*]*\*/')
 ANAHTAR = {'return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'new', 'else', 'do', 'yield', 'await', 'instanceof'}
 ONCE_REGEX = set('(,=:[!&|?{};+-*%<>~^')
 

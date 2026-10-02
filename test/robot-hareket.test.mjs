@@ -353,7 +353,9 @@ test('3 · JS yorumları: iç dosya adı · okuyucu/yazıcı işlev adı · migr
       const dizgesiz = m[0].replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
       return [...dizgesiz.matchAll(/\/\*[\s\S]*?\*\//g)].map((y) => y[0]);
     });
-    assert.ok(yorumlar.some((y) => y.includes('Canlı hareket')), `${f}: canlı hareket betiğinin açıklama yorumu bulunamadı`);
+    // B15 (birleştirici 2 Eki · şef kararı): yayına giden kopyada yorumlar ortak süzgeçle kırpılır (tools/kur/kur_yorum_suz.py); açıklama yorumu
+    //   artık beklenmez, betiğin kendisi beklenir. Kalan yorum varsa (üretici çapası) yasak ad taşımaz.
+    assert.ok(s.includes('/robots/hareket.json'), `${f}: canlı hareket betiği bulunamadı`);
     for (const y of yorumlar) assert.ok(!YASAK.test(y), `${f}: JS yorumu iç ad ya da yasak ad taşıyor: ${y.slice(0, 140).replace(/\s+/g, ' ')}`);
   }
 });
