@@ -138,10 +138,17 @@ def moduller(s):
                  '    <a href="/app#a-konusma">Yeni iş</a>\n'
                  '    <a href="/app#a-sistemsec">select system</a>\n'
                  '    <span class="grup">Sayfalar</span>\n'
-                 + ''.join(f'    <a href="{h}">{t}</a>\n' for h, t in SAYFALAR) +
+                 # B40 (S6): bu sayfanın kendisi "Sistemler" grubunun başında; Sayfalar'da ikinci "Sistemler" basılmaz
+                 + ''.join(f'    <a href="{h}">{t}</a>\n' for h, t in SAYFALAR if h != '/app/moduller') +
                  '    <div class="dip">Prototip · veriler örnek · canlı bağlantı 0</div>\n')
     s = yama(s, eski_grup, yeni_grup, 1, 'E6 Recla /app grubu')
     s = yama(s, 'aria-expanded="false">☰</button>', 'aria-expanded="false">' + SVG_MENU + '</button>', 1, 'E6 menü simge')
+    # B40 (S6 menü kalitesi): 375'te açık menü dışarı tıklayınca ve Esc ile kapanır (kaynakta yalnız düğme ve bağ kapatıyordu)
+    s = yama(s, "$$('#yan a').forEach(a => a.addEventListener('click', () => menu(false)));",
+             "$$('#yan a').forEach(a => a.addEventListener('click', () => menu(false)));\n"
+             "document.addEventListener('click', e => { if ($('#yan').classList.contains('acik') && !$('#yan').contains(e.target) && !$('#menuDugme').contains(e.target)) menu(false); });\n"
+             "document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#yan').classList.contains('acik')) menu(false); });",
+             1, 'E6 dışarı tık kapanır')
     s = yama(s, '<span aria-hidden="true">🔔</span>', SVG_ZIL, 1, 'E6 zil simge')
     # şef ek kural 1 (anayasa S15): görünür "ders" → "Kaynak İzi"
     s = yama(s, 'Sıralama dersteki gibi:', 'Sıralama Kaynak İzi’ndeki gibi:', 1, 'E6 ders 1')
@@ -188,7 +195,9 @@ def hesaplar(s):
              "    gezinme(),\n    el('p',{class:'bant'},'Prototip · örnek kayıtlar · canlı veri okunmaz')))\n}", 1, 'E34 giriş gezinme')
     # yan menü: "Recla /app" grubu (kullanıcının adları)
     s = yama(s, "  ogeler.push(el('div',{style:'flex:1'}),a('#/app/hesap','Hesap'),",
-             "  ogeler.push(el('div',{class:'baslik'},'Recla /app'),...SAYFALAR.map(([h,t])=>el('a',{class:'oge',href:h,'aria-current':burada===h?'page':false},t)));\n"
+             # B40 (S6): sahip menüsünde Sistemler zaten var → grup aynı adresi ikinci kez basmaz
+             "  const menudeki=new Set(ogeler.map(o=>o.getAttribute&&o.getAttribute('href')).filter(Boolean));\n"
+             "  ogeler.push(el('div',{class:'baslik'},'Recla /app'),...SAYFALAR.filter(([h])=>!menudeki.has(h)).map(([h,t])=>el('a',{class:'oge',href:h,'aria-current':burada===h?'page':false},t)));\n"
              "  ogeler.push(el('div',{style:'flex:1'}),a('#/app/hesap','Hesap'),", 1, 'E34 menü grubu')
     # işletme sahibi: Sistemler gerçek /app/moduller
     s = yama(s, "a('#/app/sistemler','Sistemler')", "el('a',{class:'oge',href:'/app/moduller'},'Sistemler')", 1, 'E34 sahip Sistemler')

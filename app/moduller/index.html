@@ -161,7 +161,6 @@ code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(
     <a href="/app#a-sistemsec">select system</a>
     <span class="grup">Sayfalar</span>
     <a href="/app">Recla /app</a>
-    <a href="/app/moduller">Sistemler</a>
     <a href="/app/hesaplar">Hesaplar ve roller</a>
     <a href="/app/runkeyboard">The Run Keyboard</a>
     <div class="dip">Prototip · veriler örnek · canlı bağlantı 0</div>
@@ -447,6 +446,8 @@ $('#zil').onclick = () => pencere('Bildirimler', [el('div', {className: 'liste'}
 function menu(ac) { $('#yan').classList.toggle('acik', ac); $('#menuDugme').setAttribute('aria-expanded', ac); }
 $('#menuDugme').onclick = () => menu(!$('#yan').classList.contains('acik'));
 $$('#yan a').forEach(a => a.addEventListener('click', () => menu(false)));
+document.addEventListener('click', e => { if ($('#yan').classList.contains('acik') && !$('#yan').contains(e.target) && !$('#menuDugme').contains(e.target)) menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#yan').classList.contains('acik')) menu(false); });
 const basliklar = {genel: 'Sistemler', crm: 'CRM', randevu: 'Randevu', takvim: 'Takvim', eposta: 'E-posta', odeme: 'Ödeme', kapali: 'Prototipte kapalı'};
 function yonlen() {
   const p = location.hash.replace(/^#\/?/, '').split('/');

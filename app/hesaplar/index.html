@@ -208,7 +208,8 @@ function yanMenu(yol){
       el('div',{class:'baslik'},''),el('a',{class:'oge',href:'/app/moduller'},'Sistemler'),a('#/app/robot','Robot'),a('#/app/isler','İşler'),
       a('#/app/onay','Onay'),a('#/app/aktif','Aktif İşler'),a('#/app/yeni','Yeni iş'));
   }
-  ogeler.push(el('div',{class:'baslik'},'Recla /app'),...SAYFALAR.map(([h,t])=>el('a',{class:'oge',href:h,'aria-current':burada===h?'page':false},t)));
+  const menudeki=new Set(ogeler.map(o=>o.getAttribute&&o.getAttribute('href')).filter(Boolean));
+  ogeler.push(el('div',{class:'baslik'},'Recla /app'),...SAYFALAR.filter(([h])=>!menudeki.has(h)).map(([h,t])=>el('a',{class:'oge',href:h,'aria-current':burada===h?'page':false},t)));
   ogeler.push(el('div',{style:'flex:1'}),a('#/app/hesap','Hesap'),
     el('button',{class:'oge',on:{click:()=>{OTURUM=null;git('#/giris')}}},'Çıkış'));
   return el('nav',{class:'yan',id:'yan','aria-label':'Ana menü'},el('a',{class:'marka',href:'/'},logo(),'Recla'),...ogeler);

@@ -972,12 +972,12 @@ const IPU = {metin: IPUCU_ILK, idx: -1, zaman: null, deger: "", basladi: false, 
 const ipuGoster = () => IPU.metin;
 const ipuSec = () => { const paket = new Set((db.onay || []).map(o => o.paket || "p0")).size; if (paket > 0) return `${paket} batch onayda, 'Onay kuyruğunu aç' diyebilirsiniz`; IPU.idx = (IPU.idx + 1) % IPUCU.length; return IPUCU[IPU.idx]; };
 const ipuDondur = sifirla => { if (IS.mesgul || IPU.deger) return; if (sifirla) IPU.idx = -1; IPU.metin = ipuSec(); isYay(); };
-const ipuBaslat = () => { clearInterval(IPU.zaman); ipuDondur(true); IPU.zaman = setInterval(() => ipuDondur(false), 7000); };
+const ipuBaslat = () => { clearInterval(IPU.zaman); IPU.zaman = null; ipuDondur(true); };  // B39 (kural 12): kendiliğinden dönen ipucu yok; yalnız kullanıcı olayıyla değişir
 const ipuGirdi = v => { IPU.deger = v; if (v && IPU.zaman) { clearInterval(IPU.zaman); IPU.zaman = null; } else if (!v && !IPU.zaman) ipuBaslat(); };  // yalnız kullanıcının yazması (onInput)
 function useIpucu(yazi) {
   const is = useIs(), ui = useUI();
   useEffect(() => { IPU.deger = yazi; }, [yazi]);
-  useEffect(() => { if (IPU.basladi) return; IPU.basladi = true; setTimeout(ipuBaslat, 1500); }, []);
+  useEffect(() => { IPU.basladi = true; }, []);
   const m = useRef(is.mesgul); useEffect(() => { if (m.current && !is.mesgul) ipuDondur(true); m.current = is.mesgul; });
   const r = useRef(ui.aktifRobot); useEffect(() => { if (r.current !== ui.aktifRobot) { IPU.metin = ui.aktifRobot ? ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?" : "Recla'ya yaz..."; isYay(); } r.current = ui.aktifRobot; });
   return IPU.metin;
