@@ -145,6 +145,20 @@
       }
       var kp = p.querySelector("[data-menu-kapat]"); if (kp) kp.insertAdjacentHTML("beforeend", svg('<path d="M6 6l12 12M18 6L6 18"/>', ""));
       p.querySelectorAll("a[href]").forEach(function (a) { var ic = IK[a.getAttribute("href")]; if (ic) a.insertAdjacentHTML("afterbegin", svg(ic, "pb2-ik")); });
+      // B8 · E9 (birleştirici): E dalgası sayfaları menüde; Giriş'in altında Run Keyboard (S15 "en ustunde recla.app/app girisi"),
+      //   sonra gruplar (ad + alt satır). Var olan bağlantı tekrarlanmaz; menü sözü TR/EN data-tr/data-en (sayfanın TOGGLE'ı çevirir).
+      if (!p.querySelector("[data-menu-ek]")) {
+        var iki = function (x) { return '<span data-tr="' + esc(x.tr) + '" data-en="' + esc(x.en) + '">' + esc((d.documentElement.lang || "tr").slice(0, 2) === "en" ? x.en : x.tr) + '</span>'; };
+        var gr = p.querySelector('a[href="/app"]');
+        MENU_EK.forEach(function (g) {
+          if (p.querySelector('a[href="' + g.yol + '"]')) return;
+          var alt = (g.alt || []).filter(function (x) { return !p.querySelector('a[href="' + x.yol + '"]'); });
+          var ht = (g.ust === "/app" ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
+            + '<a href="' + g.yol + '">' + iki(g) + '</a>'
+            + (alt.length ? '<p class="pb2-menu-alt">' + alt.map(function (x) { return '<a href="' + x.yol + '">' + iki(x) + '</a>'; }).join(" · ") + '</p>' : '') + '</div>';
+          if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
+        });
+      }
       if (ara) p.appendChild(ara);  // S15-2: bağlantılardan sonra, hesap/Yeni iş satırından önce
       // FARK 3 · alt: solda yuvarlak hesap (Claude "R" = hesap → Giriş) · sağda dar koyu hap "+ Yeni iş" (Claude "+ New session")
       // [TÜRETİLDİ] "Yeni iş": kullanıcı 28 Eyl 07:03 "yeni iş ve ya proje üretilecekmiş gibi" · /app B akışı (hiçbir şeyi olmayan üye)
@@ -257,6 +271,8 @@
       });
     }
     var ADLAR = __ADLAR__;
+    // B8 · E9 (birleştirici 2 Eki): parca/*.json 'ust_menu' girdileri; üretici (kur_pb_v2_site.menu_ek) basımda gömer
+    var MENU_EK = __MENU_EK__;
     function slug(t) { return String(t).toLocaleLowerCase("tr").replace(/[çğıöşü]/g, function (c) { return {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u"}[c]; }).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
     // ONARIM 2 · S5/S6: /robots'ta her sistem ve araç satırı kendi adresini taşır (ana sayfadaki adlar doğrudan satıra gider; kapalı döküm açılır)
     function satirAdresi() {

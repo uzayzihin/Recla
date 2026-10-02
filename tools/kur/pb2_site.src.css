@@ -340,3 +340,8 @@ Z .pb2-cekmece-bas b::before{width:17px;height:13px}
    Tuval baştan aynı oranda yer ayırır; beyin.js'in yazdığı yükseklik bununla eşit, kayma yok. Renk yok. */
 .beyin-bolum .beyin-sahne canvas{aspect-ratio:10/13}
 @media (min-width:672px){.beyin-bolum .beyin-sahne canvas{aspect-ratio:2/1}}  /* tuval = görünüm − 32 px (en çok 688; ölçüldü 375/660/672/700/1280) → tuval ≥ 640 ⇔ görünüm ≥ 672 */
+/* B8 · E9 (birleştirici 2 Eki): menüye eklenen E dalgası girdileri; alt satır küçük, renk yalnız jeton (--soluk · --murekkep) */
+.menu-panel .pb2-menu-ek{display:block}
+.menu-panel .pb2-menu-alt{margin:0 0 6px;font-size:13px;line-height:1.5;color:var(--soluk)}
+.menu-panel .pb2-menu-alt a{display:inline;min-height:0;font-size:13px;color:var(--soluk);text-underline-offset:3px}
+.menu-panel .pb2-menu-giris>a{font-size:13px;color:var(--soluk)}
