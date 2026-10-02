@@ -1239,6 +1239,9 @@ def son_donusum(s):
           'const ETIKET = ETIKET_KIP === "ders" ? ETIKET_DERS : ETIKET_SEN;\n')
     if s.count(e0) != 1: sys.exit('son_donusum: ETIKET bloğu 1 değil')
     s = s.replace(e0, 'const ETIKET = {aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};\n')
+    # B61: görünür metinde "ders" sözü 0 (örnek işletmenin cümlesi: kurs)
+    if s.count('"Derslerde gerçek piyasa verisiyle pratik zor.') != 1: sys.exit('son_donusum: Derslerde cümlesi 1 değil')
+    s = s.replace('"Derslerde gerçek piyasa verisiyle pratik zor.', '"Kurslarda gerçek piyasa verisiyle pratik zor.')
     # motordaki bölüm adı (ai-automation §13 TEKNİK KATMAN)
     s = s.replace('"Bölüm 13 Prototip / araç"', '"Bölüm 13 Teknik katman"')
     # iç işaret [TÜRETİLDİ …] → "örnek · kaynak izi yok"; dizgi başında ya da "· " sonrası düz, metin içinde parantezli
@@ -1248,7 +1251,7 @@ def son_donusum(s):
     return re.sub(r'\[TÜRETİLDİ(?: · [^\]]+)?\]', '(örnek · kaynak izi yok)', s)
 
 
-# ── görünür dürüstlük etiketi "örnek" ile: ekranda "prototip" kelimesi 0 ──
+# ── A20 · görünür dürüstlük etiketi "örnek" ile: ekranda "prototip" kelimesi 0 ──
 # Her etiket aynı anlamı "Örnek" ile söyler (örnek veri, hesap açılmaz, dosya yüklenmez …). Sayım kapılı: eşleşme tutmazsa DURUR.
 # Kapsam dışı (ekranda görünmez ya da yalnız karşılaştırma çerçevesinde): /prototip/ dosya yolları, motor kimliği "tip-prototip",
 # gezinme anahtarı "prototip" ve çerçeveye bağlı "Prototip: akış ve renk" satırı, PALET bloğunun CSS yorumu.
@@ -1286,13 +1289,13 @@ PROTOTIP_MUAF = re.compile(r'/prototip/|tip-prototip|prototip: \{sk: "daha"\}|d 
 def ornek_etiket(s):
     for eski, yeni, n in ORNEK_ETIKET:
         c = s.count(eski)
-        if c != n: sys.exit(f'DURDU · örnek etiketi: {eski[:60]!r} {c} (beklenen {n})')
+        if c != n: sys.exit(f'DURDU · A20 örnek etiketi: {eski[:60]!r} {c} (beklenen {n})')
         s = s.replace(eski, yeni)
     return s
 
 
 def prototip_gorunur(s):
-    """Basılı sayfada muaf olmayan "prototip" geçişleri (harf duyarsız); boş liste = tutar."""
+    """Basılı sayfada muaf olmayan "prototip" geçişleri (harf duyarsız); boş liste = A20 tutar."""
     t = PROTOTIP_MUAF.sub(' ', s)
     return [t[max(0, m.start() - 40):m.end() + 40] for m in re.finditer(r'(?i)prototip|PROTOT[İI]P', t)]
 
@@ -1404,10 +1407,10 @@ def sina():
     # S8-1: harf duyarsız (eski sınama harf duyarlıydı, "Seçim senin" kaçtı) · iki uzayda: tr küçültme (ölçüt) + katla (CLAUDE.md §2)
     say('"seçim senin" 0 (harf duyarsız: tr küçük + katla)', 'seçim senin' not in tr_kucuk(s) and katla('seçim senin') not in katla(s))
     say('"bu prototipte kapalı" 0', 'bu prototipte kapalı' not in s)
-    say('görünür "prototip" 0 (dürüstlük etiketi "örnek" ile)', not prototip_gorunur(s) and all(s.count(y) >= 1 for _, y, _ in ORNEK_ETIKET))
+    say('A20 görünür "prototip" 0 (dürüstlük etiketi "örnek" ile)', not prototip_gorunur(s) and all(s.count(y) >= 1 for _, y, _ in ORNEK_ETIKET))
     kirmizi = [s.replace('>Örnek veri<', '>Prototip · örnek veri<', 1), s.replace('"Örnek: kamera açılmaz"', '"prototipte kamera açılmaz"', 1),
                s.replace('<small>örnekte okunmaz</small>', '<small>PROTOTİP</small>', 1)]
-    say('kırmızı örnek: geri gelen "prototip" etiketi düşer (3/3)', all(k != s and prototip_gorunur(k) for k in kirmizi))
+    say('A20 kırmızı örnek: geri gelen "prototip" etiketi düşer (3/3)', all(k != s and prototip_gorunur(k) for k in kirmizi))
     say('ayrı "sk" işi 0 (Satoshi\'s Keyboard CH içinde)', not re.search(r'^  sk: \{ad: "Satoshi', g, re.M))
     say('varsayılan etiket: Aktif İşler · İşler · Yeni iş (tek küme)', 'const ETIKET = {aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};' in g)
     say('sabit "Sohbetler" metni 0 (yalnız ETIKET)', not re.search(r'[">]Sohbetler["<]', g))

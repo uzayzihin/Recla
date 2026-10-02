@@ -56,11 +56,9 @@ function denetle(src, js, css, parcaJson) {
     const f = sayfaDosyasi(b.yol); if (!f) { hata.push(`çıkmaz bağ ${b.yol}`); continue; }
     const h = b.yol.split('#')[1]; if (h && !readFileSync(join(K, f), 'utf8').includes(`id="${h}"`)) hata.push(`çapa yok ${b.yol}`);
   }
-  // tek istisna: tanım satırı kullanıcının sözü birebir ("Strategic Marketing derslerinden"); ana sayfanın tanım satırıyla aynı
-  const TANIM_SATIRI = 'Recla, işletmene yeni para getiren işi Strategic Marketing derslerinden bilen ve AI Automation motoruyla her gün yapan robottur; ücretini getirdiği yeni kârdan alır.';
   // 3 · kelime: "müşteri" 0 (D9) · iç unvan 0 (D9) · "ders" yerine Kaynak İzi (S15)
   for (const [ad, t] of [['asistan.js', js], ['asistan.src.js', src], ['asistan.css', css], ['parca/asistan.json', parcaJson]]) if (/[mM]üşteri|MÜŞTERİ/.test(t)) hata.push(`"müşteri" geçiyor: ${ad}`);
-  for (const s of gorunur(B)) { if (/Recla Move|Orkestra|Savaş Lordu|Lider robot|First Systemized|\bşef\b/i.test(s)) hata.push(`iç unvan: «${s}»`); if (/(^|\s)[Dd]ers/.test(s) && s !== TANIM_SATIRI) hata.push(`"ders" tabiri: «${s}»`); }
+  for (const s of gorunur(B)) { if (/Recla Move|Orkestra|Savaş Lordu|Lider robot|First Systemized|\bşef\b/i.test(s)) hata.push(`iç unvan: «${s}»`); if (/(^|\s)[Dd]ers/.test(s)) hata.push(`"ders" tabiri: «${s}»`); }
   // 4 · renk: yalnız PPB (Recla Beyni @eeab1bc3 ∪ Claude iPhone); #FF0033 yok; maske içi renk sayılmaz (fr.mjs ile aynı kural)
   const hex = t => [...t.matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])/g)].map(m => { let h = m[1].toUpperCase(); return h.length === 3 ? h.split('').map(c => c + c).join('') : h; });
   const gor = t => t.replace(/<(mask|clipPath|defs|symbol)\b[\s\S]*?<\/\1>/g, '').replace(/\\u003c/g, '<');

@@ -35,8 +35,6 @@ const IZINLI = {
   'optional every email has a one click unsubscribe': 'canlı form İYS kutusu EN',
   'your name phone and business name are processed only for this diagnosis call nothing is sold to third parties': 'canlı form KVKK notu EN',
   'her adim dugumu kurulu sistem ve kayit sayisini tasir kadro sayfasindaki bolumune baglanir': 'ortak şema (kur_ortak.sema): üç düğümün üçü sayı taşır, sayi-esligi testi ölçer',
-  'recla isletmene yeni para getiren isi strategic marketing derslerinden bilen ve ai automation motoruyla her gun yapan robottur ucretini getirdigi yeni kardan alir': 'tanım satırı (kullanıcının cümlesi, birebir: "her gün")',
-  'recla is a robot that knows from strategic marketing lessons the work that brings new money into your business and does it every day with the ai automation engine its fee comes from the new profit it brings': 'tanım satırı EN ("every day")',
 };
 
 const sozluk = (h) => {
@@ -165,7 +163,7 @@ const KIRMIZI = [
   ['menü barı yok (main e5029fc hâli: <nav> 0)', (h) => h.replace(/<nav\b[\s\S]*?<\/nav>/, ''), 'başlıkta <nav'],
   ['RUN KEYBOARD hedefi sabitten sapar', (h) => h.replace(`<a href="${RUN_KEYBOARD_HEDEF}"><span`, '<a href="/app"><span'), 'menü bağlantıları'],
   ['Kapat düğmesi düşer', (h) => h.replace(/<button type="button" class="menu-kapat" data-menu-kapat>[\s\S]*?<\/button>/, ''), 'Kapat düğmesi'],
-  ['hero\'ya kaynak izi kodu', (h) => h.replace('yeni kârdan alır.</span></p>', 'yeni kârdan alır.</span> <code class="k">XJUqWH34</code></p>'), 'kaynak izi kodu'],
+  ['hero\'ya kaynak izi kodu', (h) => h.replace('sırasıyla kurarım.</span></p>', 'sırasıyla kurarım.</span> <code class="k">XJUqWH34</code></p>'), 'kaynak izi kodu'],
   ['ilk ekran başlığına kaynak izi kodu', (h) => h.replace('cevaplarında var mı?</span></h1>', 'cevaplarında var mı?</span> <code class="k">XJUqWH34</code></h1>'), 'ilk ekranda kaynak izi kodu'],
   ['izinli fiyat cümlesinden sapan fiyat', (h) => h.replaceAll('Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.', 'Aylık abonelik ayda 4.000 $.'), 'fiyat rakamı'],
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],
