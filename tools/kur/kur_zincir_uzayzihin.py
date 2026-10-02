@@ -143,22 +143,26 @@ def ana(marka=False):
     # Şef kararı (3 Eki · kullanıcı 00:5x "sana ders yazmican diye defalarca dedim … ders tabiri kaynak izi tabiri"): ana ve marka sayfasında
     #   "yazılar ve dersler sayfası" → "yazılar sayfası"; görünür "ders" 0 (test/e-zincir-menu).
     t = degistir(t, '████ yazılar ve dersler sayfası', '████ yazılar sayfası', 1)
-    if not marka:
-        # E zincir-menu (2 Eki · fiş 20261002-2332 · A20 "sanki prototip tek onaylanmış ve canlıya almışız gibi" · S6 · D9 · G4):
-        #   ÖRNEK şeridi kalkar (Recla gezinmesi ortak ana menüde: kur_birlestirici.zincir_menu_bas) · görünür "prototip" ve "ders" 0 ·
-        #   Recla bağı prototipin içinde kalır (göreli "/"). İkinci seçenek (marka) sayfası karşılaştırma için olduğu gibi kalır.
-        t = degistir(t, SERIT, '', 1)
-        t = degistir(t, 'Bu prototipte kayıt tutulmaz. ████ liste aracı ve izin metni yok.',
-                     'Kayıt henüz tutulmuyor: ████ liste aracı ve izin metni yok.', 1)
-        t = degistir(t, 'href="https://recla.app"', 'href="/"', 2)
+    # E zincir-menu (2 Eki · fiş 20261002-2332 · A20 "sanki prototip tek onaylanmış ve canlıya almışız gibi" · S6 · D9 · G4):
+    #   ÖRNEK şeridi kalkar (Recla gezinmesi ortak ana menüde: kur_birlestirici.zincir_menu_bas) · görünür "prototip" ve "ders" 0 ·
+    #   Recla bağı prototipin içinde kalır (göreli "/"). Onarım 1 (3 Eki · denetçi hükmü): marka ve hikâye sayfası da aynı yoldan geçer.
+    t = serit_kaldir(t, marka)
+    t = degistir(t, 'Bu prototipte kayıt tutulmaz. ████ liste aracı ve izin metni yok.',
+                 'Kayıt henüz tutulmuyor: ████ liste aracı ve izin metni yok.', 1)
     return t
+
+
+def serit_kaldir(t, marka=False):
+    """ÖRNEK şeridi (marka sayfasında İKİNCİ SEÇENEK notuyla birlikte) 0 · mutlak recla.app bağı göreli (canonical/og/JSON-LD bağ değil, kalır)."""
+    t = degistir(t, SERIT.replace('</p><nav', '</p>' + SERIT_MARKA + '<nav', 1) if marka else SERIT, '', 1)
+    return degistir(t, 'href="https://recla.app"', 'href="/"', 2)
 
 
 def hikaye(marka=False):
     t = ortak(oku('hikaye.html'), marka)
     t = degistir(t, '<span class="bos">████ «…I am The Reader of True Mind Education.…» basılsın mı? (K5)</span>',
                  '<blockquote><p>«…I am The Reader of True Mind Education.…»</p><cite>27 Eylül 2026</cite></blockquote>', 1)
-    return t
+    return serit_kaldir(t, marka)
 
 
 # ── GİZLİLİK (PARALEL-E-DALGASI "GİZLİLİK", şef 18:1x): tek prototip adresi herkese açık. Yayına giden dosyada
@@ -253,8 +257,8 @@ if __name__ == '__main__':
         if denetle(t):
             sys.exit(f'{ad}: gizlilik {denetle(t)}')
     yaz(os.path.join(HEDEF, 'index.html'), kb.zincir_menu_bas(a))   # ortak ana menü, sayfa denetiminden sonra (blok bütün sayfalarda aynı)
-    yaz(os.path.join(HEDEF, 'hikaye', 'index.html'), h)
-    yaz(os.path.join(HEDEF, 'marka', 'index.html'), mk)
+    yaz(os.path.join(HEDEF, 'hikaye', 'index.html'), kb.zincir_menu_bas(h))   # Onarım 1: hikâye ve marka da ana menüyle
+    yaz(os.path.join(HEDEF, 'marka', 'index.html'), kb.zincir_menu_bas(mk))
     shutil.copyfile(os.path.join(KAYNAK, 'og.png'), os.path.join(HEDEF, 'og.png'))
     if hashlib.sha256(open(os.path.join(HEDEF, 'og.png'), 'rb').read()).hexdigest() != SHA['og.png']:
         sys.exit('og.png kopyası farklı')

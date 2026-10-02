@@ -408,8 +408,10 @@ def portal_sayfa(m, p):
         dur("portal sayımı adımlarla tutmuyor")
     s = p["sirada"]
     g = []
-    g.append('<section class="hero"><p class="serit-ornek" role="note"><b>Önizleme</b><span>Bir iş ortağının kendi Mentor sayfası böyle görünür. '
-             'Örnek iş CryptoHighway, PCS Yazılım\'ın kendi işi. Sayfa henüz yayında değil; durumlar karar kaydından okunur.</span></p>'
+    # Onarım 1 (3 Eki · A20 "sanki prototip tek onaylanmış ve canlıya almışız gibi" · test/e-zincir-menu /zincir'in tamamı): "Önizleme" etiketi ve
+    #   "henüz yayında değil" kalkar; sayfanın ne olduğunu söyleyen açıklama kalır (EN: parca/en-ceviri.json aynı anahtar).
+    g.append('<section class="hero"><p class="serit-ornek" role="note"><span>Bir iş ortağının kendi Mentor sayfası böyle görünür: '
+             'CryptoHighway, PCS Yazılım\'ın kendi işi. Durumlar karar kaydından okunur.</span></p>'
              '<h1>CryptoHighway yolun neresinde</h1>'
              '<p class="alt">Mentor\'un 12 adımının her biri için bugün kayıtta ne var. Kayıt yoksa adım «başlamadı» görünür.</p>'
              '<p class="ozet-cumle">CryptoHighway şu an %d. adımda: %s. %d adımın kararı yazıldı; biten adım %s.</p>'

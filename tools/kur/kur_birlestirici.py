@@ -176,7 +176,11 @@ def ic_bag(sina=False):
 #   sayfanın kendi <header class="ust"> başlığı (uzayzihin) çubuğa dönüşmez, işletmenin başlığı olarak kalır.
 #   Üreticiler (kur_zincir_cryptohighway · kur_zincir_uzayzihin) basarken zincir_menu_bas()'ı çağırır; /zincir/pcssoft'un üreticisi yok →
 #   ortak katman değişince bu adım üçünü birden tazeler: python3 tools/kur/kur_birlestirici.py --zincir-menu [--sina]
-ZINCIR_MENU = ('zincir/pcssoft/index.html', 'zincir/cryptohighway/index.html', 'zincir/uzayzihin/index.html')
+# Onarım 1 (3 Eki · denetçi hükmü E-ZINCIR-MENU-DENETCI-HUKUM "ana menü 4 sayfada yok"): marka sayfaları + uzayzihin/hikaye de
+#   aynı menüyü taşır. pcssoft/marka'nın üreticisi yok → yalnız bu adım basar; ötekiler kendi üreticisinde de basılır (tekrar koşturulabilir).
+ZINCIR_MENU = ('zincir/pcssoft/index.html', 'zincir/cryptohighway/index.html', 'zincir/uzayzihin/index.html',
+               'zincir/pcssoft/marka/index.html', 'zincir/cryptohighway/marka/index.html',
+               'zincir/uzayzihin/marka/index.html', 'zincir/uzayzihin/hikaye/index.html')
 BB_RE = r'<style id="bb-css">.*?</style><script>\(function\(\)\{try\{var d=document,y=location\.pathname.*?</script><script src="/prototip/beyin-katman\.js" defer></script>'
 SERIT_ETIKET = '<script src="/prototip/serit.js" defer></script>'
 # Sayfanın kendi gövde kuralı (pcssoft · uzayzihin: body{overflow-wrap:anywhere}) menüye miras kalıyordu: çekmecedeki "The Run Keyboard"
