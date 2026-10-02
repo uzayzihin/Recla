@@ -767,7 +767,7 @@ UYUM_YAMA = [
     ('function isKur(id, t) {\n', '// F10: sabah özeti sayfa açılınca kayıttan yazılır; saati o an (sabit saat yok)\nconst ACILIS_SAAT = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});\nfunction isKur(id, t) {\n'),
     # F12 (2 Eki · hafıza: iç unvanlar müşteri sayfasında yok): /app'te "Lider robot" 0; Recla Move adı kalır (kullanıcı 28 Eyl 06:47 "Recla Move robotuna girmek")
     ('const OPERASYON = [["Recla Move", "Lider robot · seni bekliyor", "bekliyor"]', 'const OPERASYON = [["Recla Move", "Robotları ve planı canlandırır · seni bekliyor", "bekliyor"]'),
-    # LOGO (şef [fc9292] 2 Eki): menüdeki Recla üçgeni logo, kendi rengini taşır (#C85A3A · Bilinc/recla/marka/recla-ucgen-1024.svg); palet vurgusu değil
+    # LOGO (şef [fc9292] 2 Eki · kullanıcı 24 Eyl 02:15 "o da turuncu ucgen logo olacak", soz_topla e0036ab6): menüdeki Recla üçgeni logo, kendi rengini taşır (#C85A3A · Bilinc/recla/marka/recla-ucgen-1024.svg); palet vurgusu değil
     ('aria-label="Recla · recla.app ana sayfa" tabIndex=${t}><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>',
      'aria-label="Recla · recla.app ana sayfa" tabIndex=${t}><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'),
     # F10: sistem robotlarının durumu canlı akıştan okunmuyor → dönen "çalışıyor" simgesi 0 (sahte canlılık yok); dipnot yeşil noktayı (F3) söyler

@@ -109,7 +109,7 @@ def site_css(pid, t, c):
                 + kok + '[data-theme="dark"]{' + _site_jeton(pid, t, c) + '}')
     return (kok if t == 'acik' else kok + '[data-theme="dark"]') + '{' + _site_jeton(pid, t, c) + '}'
 
-# LOGO (şef [fc9292] 2 Eki · kullanıcı 25 Eyl KESİN SON "logo kendi rengini taşır" · 28 Eyl 00:04 "Recla nın logosu bizim üçgen"): üçgen işaret palete
+# LOGO (şef [fc9292] 2 Eki · kullanıcı 24 Eyl 02:15 "o da turuncu ucgen logo olacak" (soz_topla, e0036ab6) · 25 Eyl KESİN SON "logo kendi rengini taşır" · 28 Eyl 00:04 "Recla nın logosu bizim üçgen"): üçgen işaret palete
 #   boyanmaz, #C85A3A kalır (kaynak Bilinc/recla/marka/recla-ucgen-1024.svg · hafıza recla-ana-logo). Eski kural `polygon[fill="#C85A3A"]{fill:var(--vurgu)}` kalktı.
 # ana sayfa: --vurgu-metin/--vurgu-acik ikincile ve yüzeye döner → vurgu yalnız doğrudan var(--vurgu) kullanan küçük işaretlerde kalır
 # ONARIM 1 (S11): ana düğme her palette mürekkep hap (en eski tip, büyük vurgu dolgusu 0); palet yalnız rengi değiştirir, yanan yer kümesi aynı

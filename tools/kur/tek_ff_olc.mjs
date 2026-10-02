@@ -5,7 +5,7 @@
 //   (1) data-pp = ppb · (2) sayfa zemini Claude iPhone ölçümü: açık #F9F9F7 · koyu #151515
 //   (3) görünür hiçbir öğenin zemini, yazısı, kenarı ya da SVG dolgusu kaynaksız kırmızı/turuncu değil (#FF0033 · #E0002E · #D67554 · #C85A3A · #E07A57) → RET
 //   İSTİSNA (şef [fc9292] 2 Eki): LOGO üçgeni (polygon points="2,1 2,4 5,4") kendi rengini taşır, #C85A3A — palet değil, marka işareti
-//   (kullanıcı 25 Eyl KESİN SON "logo kendi rengini taşır" · 28 Eyl 00:04 · kaynak Bilinc/recla/marka/recla-ucgen-1024.svg · hafıza recla-ana-logo).
+//   (kullanıcı 24 Eyl 02:15 "o da turuncu ucgen logo olacak" (soz_topla, e0036ab6) · 25 Eyl KESİN SON "logo kendi rengini taşır" · 28 Eyl 00:04 · kaynak Bilinc/recla/marka/recla-ucgen-1024.svg · hafıza recla-ana-logo).
 //   Logo dışında #C85A3A (vurgu, düğme, çizgi) RET; görünür logo varsa rengi #C85A3A olmalı (palete boyanırsa RET).
 //   (4) /app gönder #34C759 (Recla Beyni yeşili), ikon koyu · (5) palet/paletler.json: PPB'nin her rengi kur_palet.PPB_KAYNAK'ta kaynaklı (kaynaksız 0)
 // Kırmızı örnek: TEK_KOK=<e6f6ef3e ağacı> ile koşunca (3)(4)(5) DURMALI. Çıkış 1: herhangi biri tutmazsa ya da ölçüm kör kalırsa.
