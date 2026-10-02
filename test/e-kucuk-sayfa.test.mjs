@@ -77,7 +77,7 @@ test('üç sayfa: bütün kurallar geçer', () => {
   for (const [f, kk] of Object.entries(KURALLAR)) { const s = oku(f);
     for (const [ad, fn] of Object.entries({ ...kk, ...ORTAK })) assert.deepEqual(fn(s), [], `${f} · ${ad}`); }
   const s = oku(SA); const adli = [...govde(s).matchAll(/<code class="k"[^>]*>([^<]*)<\/code>/g)].map(m => m[1]);
-  assert.equal(adli.length, 27, '/satin-al kimlik çipi 27 (26 + B56 fiyat satırında Pricing ve GET PAID NOW, GEO 101 çipi o satırdan çıktı)');
+  assert.equal(adli.length, 29, '/satin-al kimlik çipi 29 (27 + teklif dört parça: beş parçalı bloğun 6 çipi yerine sonuç · mekanizma · sınır · fiyat parçalarında 8 çip)');
   assert.ok(adli.every(t => /^[A-Za-z0-9]{8} · (AI Automation|Strategic Marketing|Business Mastery) · \S/.test(t)), adli.find(t => !/ · /.test(t)));
 });
 

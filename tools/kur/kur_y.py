@@ -1,5 +1,6 @@
 # Yatırımcı sayfası — metin v3 (SUNUM-yatirimci-v3.md) + kurulum robotu D9 (tel:) + iki dil
 from kur_ortak import *
+import kur_teklif as TK   # teklif dört parça (sonuç · mekanizma · sınır · fiyat), tek kaynak
 MAIL="hello@recla.app"; TEL_GORUNEN="0535 207 26 06"; TEL_HREF="tel:+905352072606"
 def secim(kon): return 'mailto:'+MAIL+'?subject='+kon.replace(" ","%20")
 # Envanterdeki iki koşu kaydının satır sayısı DOSYADAN (önce elle "808 · 132" yazılıydı; ölçüldü 22 Eyl 22:2x: ikisi de tuttu).
@@ -23,11 +24,11 @@ def yatirimci():
     # yalnız ortak menü (TR·EN menünün içinde) ve ortak alt bilgi eklenir. Kullanıcı 05:4x: "simdiki yatirimci sayfasi siyah oyle kalsin".
     b=[JS_ISARET,dil_ui(),'<main class="sayfa">',ust(m, kendi="/yatirimci")]
     b.append('<section class="hero hero-y"><div class="hero-sol"><h1 data-giris="1">'+S("Teknopark ve üye işletmelere alıcı getiren %s adım."%AD[0],"%s steps that bring buyers to technopark businesses."%AD[1].capitalize())+' '+kad("e5bkcnDJ","SJ9l98kf","rRE438X3","UIW8S9SA")+'</h1>'
-      '<div class="onbes" data-giris="2">'
-      '<div class="p"><span>'+S("Sonuç","Outcome")+'</span><p>'+S("Firmalarınıza, reklam bütçesini büyütmeden, ölçülebilir müşteri kazandırıyoruz.","We bring your companies measurable customers, without growing their ad budgets.")+' '+k("X6bW5BcZ","jmTJB6AG")+'</p></div>'
-      '<div class="p"><span>'+S("Mekanizma","Mechanism")+'</span><p>'+S(*adim_cumlesi())+' '+k("y7Od6Ha0","qSMgFypg","uhgWRc4g")+'</p></div>'
-      '<div class="p"><span>'+S("Neden işe yarıyor","Why it works")+'</span><p>'+S("Çünkü robotların yazdığı satırlar tahmine değil yazılı talimata dayanır; talimatın kimliği, yani kaynak izi, satırın yanında görünür.","Because the lines the robots write rest on written rules, not guesses; the rule's ID, its Source Trail, sits next to the line.")+' '+k("SJ9l98kf","HK7J3lxd","X6bW5BcZ")+'</p></div>'
-      '<div class="p"><span>'+S("Sonraki adım","Next step")+'</span><p>'+S("Firmalarınızdan üçüne on beş dakikalık teşhis.","A fifteen-minute diagnosis for three of your companies.")+' '+k("UXM1QkBn","X6bW5BcZ")+'</p></div></div>'
+      '<div class="onbes" data-giris="2" data-teklif-dort>'
+      '<div class="p" data-parca="sonuc"><span>'+S(*TK.AD["sonuc"])+'</span><p>'+S(*TK.SONUC["o"])+' '+k("fibPdlDw","rRE438X3","jmTJB6AG")+'</p></div>'
+      '<div class="p" data-parca="mekanizma"><span>'+S("Mekanizma","Mechanism")+'</span><p>'+S(*adim_cumlesi())+' '+k("y7Od6Ha0","qSMgFypg","uhgWRc4g")+'</p></div>'
+      '<div class="p" data-parca="sinir"><span>'+S(*TK.AD["sinir"])+'</span><p>'+S(*TK.SINIR["o"])+' '+k("y4NFj4Nv")+'</p></div>'
+      '<div class="p" data-parca="fiyat"><span>'+S(*TK.AD["fiyat"])+'</span><p>'+S(*TK.Y_YENI["k9"])+' '+k("Bodmxk4H","hdeDjMxG")+'</p></div></div>'
       '<p class="gundem" data-giris="3">'+S("Bu sayfa iki buçuk dakika. Sonunda @@SECENEK_K@@ seçenekten birini seçeceksiniz ve bir isim vereceksiniz.","This page takes two and a half minutes. At the end you'll pick one of @@SECENEK_EN@@ options and give one name.")+' '+k("RPM72U4M","ev343gwu")+'</p>'+legend(m)+'</div>'
       '<div class="hero-sag" data-giris="4">'+sema(m)+kosu_seridi(m,bolum=False)[0]+'</div>'
       '</section>')

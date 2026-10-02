@@ -264,11 +264,19 @@ def sss_alt(s):
     from kur_ortak import sayfa_tarihi, tarih_yaz
     return tarih_yaz(s, sayfa_tarihi("index.html", s))[0]
 
+def teklif_dort(s):
+    """Teklif bölümü dört parça (sonuç · mekanizma · sınır · fiyat); tek kaynak kur_teklif.py."""
+    sys.path.insert(0, str(K / "tools/kur"))
+    import kur_teklif
+    return kur_teklif.anasayfa(s)
+
+
 def uygula(s):
     """Yama (uygulanmamışsa) + GİZLİLİK süzgeci (her koşuda). İkinci koşuda değişen 0."""
     if 'class="ilk-ekran"' not in s:
         s = yama(s)
     s = fiyat(s)
+    s = teklif_dort(s)
     s = sss_alt(s)
     s, _ = suz(s)
     z = sizinti(s)
@@ -328,6 +336,9 @@ def sina(s):
     if 'querySelector("#hero .pill")' in s: b.append("alt çubuk hâlâ #hero .pill izliyor (öğe yok → çubuk hep gizli)")
     if '<a href="/developers">/developers</a>' not in gov or not re.search(r'<p class="aciklama sss-alt">Son güncelleme: \d{1,2} \S+ \d{4}</p>', gov): b.append("SSS altı: /developers bağı ya da Son güncelleme yok")
     if not re.search(r'"@type":"FAQPage","@id":"https://recla.app/#sss","dateModified":"\d{4}-\d\d-\d\d"', s): b.append("FAQPage dateModified yok")
+    sys.path.insert(0, str(K / "tools/kur"))
+    import kur_teklif
+    b += ["teklif: " + x for x in kur_teklif.kapi(s, "anasayfa")]
     z = sizinti(s)
     if z: b.append("GİZLİLİK sızıntısı %d: %s" % (len(z), "; ".join("%s %r" % (a, c) for a, _, c in z[:3])))
     for st in re.findall(r"<style\b(?![^>]*\bid=\"(?:pb2-|bb-))[^>]*>([\s\S]*?)</style>", s):
@@ -390,6 +401,8 @@ def main(argv):
             "k169 'Ücretsiz, bir kez' geri gelir": s.replace(FIYAT[5][2], FIYAT[5][1], 1),
             "k169 EN 'Free, once' geri gelir": s.replace(FIYAT[7][2], FIYAT[7][1], 1),
         }
+        import kur_teklif
+        kirmizi.update({"teklif · " + ad: h for ad, h in kur_teklif.kirmizilar(s, "anasayfa").items()})
         # süzgecin kendisi de sınanır: sızıntılı yorum süzgeçten geçince kalmamalı (görünür metindeki commit süzülmez, kapı yakalar)
         for ad in ("CSS yorumunda kullanıcı saati", "JS yorumunda iç yol", "HTML yorumunda fiş başlığı", "ortak blokta S-kodu yorumu",
                    "sayfa betiğinde F1: yorumu", "ortak blokta iş kodu yorumu", "yorumda gün-ay-saat"):
