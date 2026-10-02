@@ -31,7 +31,7 @@
 .pb2-bos{flex:1;width:auto;border-style:dashed;color:var(--etiket2);text-align:center;padding:8px}
 .pb2-bos small{font-size:12px}
 /* (3) Recla Beyni işaretleri: her palette (renk jetonu paletten) */
-.taslak,.eylem-kart{box-shadow:inset 3px 0 0 var(--pb-kapi,#E07A57)}
+.taslak,.eylem-kart{box-shadow:inset 3px 0 0 var(--pb-kapi,#8A5A00)}
 .para{outline:1.5px dashed color-mix(in srgb,var(--yesil) 55%,transparent);outline-offset:-1.5px}
 .robot-kart{background-image:radial-gradient(color-mix(in srgb,var(--etiket) 16%,transparent) 1px,transparent 1.2px);background-size:8px 8px}
 .kaynak,.etiket-t,.rb-motor,.para-sayi b,.kaynak-e{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;letter-spacing:0}

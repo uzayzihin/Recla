@@ -67,8 +67,8 @@ try { dispatchEvent(new Event("rc-pb2")); } catch (e) {}
 :root{
   --bg:#F2F2F7; --kart:#FFFFFF; --kart2:#F2F2F7; --etiket:#000000; --etiket2:rgba(60,60,67,.62); --etiket3:rgba(60,60,67,.32);
   --ayrac:rgba(60,60,67,.18); --dolgu:rgba(120,120,128,.12); --dolgu2:rgba(120,120,128,.2); --bar:rgba(249,249,249,.8);
-  --basili:rgba(0,0,0,.07); --kirmizi:#FF0033; --vurgu:#FF0033; --avatar-ust:#FF4D6D; --kirmizi-metin:#E0002E; --kirmizi-ton:rgba(255,0,51,.1);
-  --kirmizi-golge:rgba(255,0,51,.38); --yesil:#34C759; --turuncu:#C76A00; --turuncu-ton:rgba(255,149,0,.15);
+  --basili:rgba(0,0,0,.07); --kirmizi:#34C759; --vurgu:#34C759; --avatar-ust:#5B564F; --kirmizi-metin:#1F7A3A; --kirmizi-ton:rgba(52,199,89,.12);
+  --kirmizi-golge:rgba(52,199,89,.38); --yesil:#34C759; --turuncu:#C76A00; --turuncu-ton:rgba(255,149,0,.15);
   --gri:#8E8E93; --balon:#E9E9EB; --perde:rgba(0,0,0,.32); --sahne:#E3E3E8; --cerceve:#161618;
   --yay:cubic-bezier(.32,.72,0,1); --zipla:cubic-bezier(.34,1.56,.64,1);
   --gu:0px; --ga:0px;
@@ -78,7 +78,7 @@ try { dispatchEvent(new Event("rc-pb2")); } catch (e) {}
   color-scheme:dark;
   --bg:#000000; --kart:#1C1C1E; --kart2:#2C2C2E; --etiket:#FFFFFF; --etiket2:rgba(235,235,245,.62); --etiket3:rgba(235,235,245,.32);
   --ayrac:rgba(84,84,88,.6); --dolgu:rgba(120,120,128,.24); --dolgu2:rgba(120,120,128,.34); --bar:rgba(24,24,26,.8);
-  --basili:rgba(255,255,255,.09); --kirmizi-metin:#FF3D63; --kirmizi-ton:rgba(255,0,51,.22); --kirmizi-golge:rgba(255,0,51,.5);
+  --basili:rgba(255,255,255,.09); --kirmizi-metin:#6FC48A; --kirmizi-ton:rgba(52,199,89,.22); --kirmizi-golge:rgba(52,199,89,.5);
   --yesil:#30D158; --turuncu:#FFB340; --turuncu-ton:rgba(255,159,10,.2); --balon:#2A292E; --perde:rgba(0,0,0,.55);
   --sahne:#0A0A0B; --cerceve:#2C2C2E;
 }}
@@ -86,26 +86,9 @@ try { dispatchEvent(new Event("rc-pb2")); } catch (e) {}
   color-scheme:dark;
   --bg:#000000; --kart:#1C1C1E; --kart2:#2C2C2E; --etiket:#FFFFFF; --etiket2:rgba(235,235,245,.62); --etiket3:rgba(235,235,245,.32);
   --ayrac:rgba(84,84,88,.6); --dolgu:rgba(120,120,128,.24); --dolgu2:rgba(120,120,128,.34); --bar:rgba(24,24,26,.8);
-  --basili:rgba(255,255,255,.09); --kirmizi-metin:#FF3D63; --kirmizi-ton:rgba(255,0,51,.22); --kirmizi-golge:rgba(255,0,51,.5);
+  --basili:rgba(255,255,255,.09); --kirmizi-metin:#6FC48A; --kirmizi-ton:rgba(52,199,89,.22); --kirmizi-golge:rgba(52,199,89,.5);
   --yesil:#30D158; --turuncu:#FFB340; --turuncu-ton:rgba(255,159,10,.2); --balon:#2A292E; --perde:rgba(0,0,0,.55);
   --sahne:#0A0A0B; --cerceve:#2C2C2E;
-}
-/* ── palet: mevcut /app (origin/main app/index.html :357-360 vurgu · :17876-17879 v2 kabuk). Seçim kullanıcının. ── */
-:root[data-palet="mevcut"]{
-  --bg:#F6F4EF; --kart:#FFFFFF; --kart2:#EFECE5; --etiket:#1B1A17; --etiket2:rgba(27,26,23,.64); --etiket3:rgba(27,26,23,.36);
-  --ayrac:rgba(27,26,23,.14); --dolgu:rgba(27,26,23,.06); --dolgu2:rgba(27,26,23,.1); --bar:rgba(246,244,239,.84); --basili:rgba(27,26,23,.07);
-  --kirmizi:#AE1B39; --vurgu:#E93957; --avatar-ust:#E93957; --kirmizi-metin:#AE1B39; --kirmizi-ton:#FFE2E3; --kirmizi-golge:rgba(174,27,57,.32);
-  --yesil:#1F7A3A; --gri:#8A887F; --balon:#ECEAE3; --sahne:#E4E0D7; --cerceve:#1B1A17;
-}
-@media (prefers-color-scheme:dark){:root[data-palet="mevcut"]:not([data-theme="light"]){
-  --bg:#1E1E1E; --kart:#2A2A2A; --kart2:#363636; --etiket:#E8E6E3; --etiket2:rgba(232,230,227,.62); --etiket3:rgba(232,230,227,.34);
-  --ayrac:rgba(232,230,227,.14); --bar:rgba(30,30,30,.84); --kirmizi:#DA3250; --vurgu:#E93957; --kirmizi-metin:#FC7A83; --kirmizi-ton:#4B1D21;
-  --yesil:#86EFAC; --balon:#363636; --sahne:#111111; --cerceve:#363636;
-}}
-:root[data-palet="mevcut"][data-theme="dark"]{
-  --bg:#1E1E1E; --kart:#2A2A2A; --kart2:#363636; --etiket:#E8E6E3; --etiket2:rgba(232,230,227,.62); --etiket3:rgba(232,230,227,.34);
-  --ayrac:rgba(232,230,227,.14); --bar:rgba(30,30,30,.84); --kirmizi:#DA3250; --vurgu:#E93957; --kirmizi-metin:#FC7A83; --kirmizi-ton:#4B1D21;
-  --yesil:#86EFAC; --balon:#363636; --sahne:#111111; --cerceve:#363636;
 }
 html,body{height:100%}
 body{background:var(--bg);color:var(--etiket);font-family:var(--yazi);font-size:17px;line-height:1.3;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow:hidden;letter-spacing:-.01em}
@@ -663,21 +646,21 @@ button.satir:active,.satir.bas:active{background:var(--basili)}
 
 /* ── PALET PROTOTİPİ (fiş 20260928-0738 + PPB tek prototip 29 Eyl) · data-pp ile etkin (varsayılan ppb, ?palet=taban = palet yok) · YALNIZ PROTOTİP ── */
 html:root[data-pp="ppb"]{--bg:#F9F9F7!important;--kart:#FFFFFF!important;--kart2:#F0EFEC!important;--balon:#F0EFEC!important;--etiket:#0B0B0B!important;--etiket2:#5B564F!important;--etiket3:rgba(11,11,11,.42)!important;--ayrac:#E6E6E6!important;--dolgu:#F0EFEC!important;--dolgu2:#EDEDEC!important;--bar:rgba(249,249,247,.86)!important;--basili:rgba(11,11,11,.06)!important;--sahne:#EDEDEC!important;--cerceve:#0B0B0B!important;--kirmizi:#34C759!important;--cta-yazi:#1B1A17!important;--vurgu:#34C759!important;--avatar-ust:#0B0B0B!important;--kirmizi-metin:#1F7A3A!important;--kirmizi-ton:rgba(52,199,89,.14)!important;--kirmizi-golge:rgba(52,199,89,.35)!important;--ikincil:#0B0B0B!important;--ikincil-yazi:#FFFFFF!important;--ikincil-metin:#0B0B0B!important;--yesil:#1F7A3A!important;--pb-kapi:#8A5A00!important;color-scheme:light}
-html:root[data-pp="ppb"][data-palet="mevcut"]{--kirmizi:#AE1B39!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important;--kirmizi-metin:#AE1B39!important;--kirmizi-ton:#FFE2E3!important;--kirmizi-golge:rgba(174,27,57,.32)!important}
+
 @media (prefers-color-scheme:dark){html:root[data-pp="ppb"]:not([data-theme="light"]){--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#A9A69C!important;--etiket3:rgba(240,239,236,.40)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#363635!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#111111!important;--cerceve:#323232!important;--kirmizi:#34C759!important;--cta-yazi:#1B1A17!important;--vurgu:#34C759!important;--avatar-ust:#F0EFEC!important;--kirmizi-metin:#6FC48A!important;--kirmizi-ton:rgba(52,199,89,.20)!important;--kirmizi-golge:rgba(52,199,89,.40)!important;--ikincil:#F0EFEC!important;--ikincil-yazi:#151515!important;--ikincil-metin:#F0EFEC!important;--yesil:#34C759!important;--pb-kapi:#E8B45A!important;color-scheme:dark}}
 html:root[data-pp="ppb"][data-theme="dark"]{--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#A9A69C!important;--etiket3:rgba(240,239,236,.40)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#363635!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#111111!important;--cerceve:#323232!important;--kirmizi:#34C759!important;--cta-yazi:#1B1A17!important;--vurgu:#34C759!important;--avatar-ust:#F0EFEC!important;--kirmizi-metin:#6FC48A!important;--kirmizi-ton:rgba(52,199,89,.20)!important;--kirmizi-golge:rgba(52,199,89,.40)!important;--ikincil:#F0EFEC!important;--ikincil-yazi:#151515!important;--ikincil-metin:#F0EFEC!important;--yesil:#34C759!important;--pb-kapi:#E8B45A!important;color-scheme:dark}
-@media (prefers-color-scheme:dark){html:root[data-pp="ppb"][data-palet="mevcut"]:not([data-theme="light"]){--kirmizi:#DA3250!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important;--kirmizi-metin:#FC7A83!important;--kirmizi-ton:#4B1D21!important;--kirmizi-golge:rgba(174,27,57,.32)!important}}
-html:root[data-pp="ppb"][data-palet="mevcut"][data-theme="dark"]{--kirmizi:#DA3250!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important;--kirmizi-metin:#FC7A83!important;--kirmizi-ton:#4B1D21!important;--kirmizi-golge:rgba(174,27,57,.32)!important}
-html:root[data-pp="p0"]{--kirmizi:#AE1B39!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important;--avatar-ust:#1C1B18!important;--kirmizi-metin:#1C1B18!important;--kirmizi-ton:rgba(30,29,26,.08)!important;--ikincil:#1C1B18!important;--ikincil-yazi:#F6F4EF!important;--ikincil-metin:#1C1B18!important}
-html:root[data-pp="p0"][data-theme="dark"]{--kirmizi:#DA3250!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important;--avatar-ust:#3A3833!important;--kirmizi-metin:#F6F4EF!important;--kirmizi-ton:rgba(246,244,239,.08)!important;--ikincil:#3A3833!important;--ikincil-yazi:#F6F4EF!important;--ikincil-metin:#F6F4EF!important}
-html:root[data-pp="p1"]{--bg:#F3F5F4!important;--kart:#FFFFFF!important;--kart2:#E6EAE8!important;--balon:#DFE4E1!important;--etiket:#16191B!important;--etiket2:rgba(22,25,27,.64)!important;--etiket3:rgba(22,25,27,.36)!important;--ayrac:rgba(22,25,27,.14)!important;--dolgu:rgba(22,25,27,.06)!important;--dolgu2:rgba(22,25,27,.10)!important;--bar:rgba(243,245,244,.84)!important;--basili:rgba(22,25,27,.07)!important;--sahne:#DFE4E1!important;--cerceve:#16181A!important;--kirmizi:#34C759!important;--cta-yazi:#0A1F10!important;--vurgu:#1F9D45!important;--avatar-ust:#25292C!important;--kirmizi-metin:#25292C!important;--kirmizi-ton:rgba(22,25,27,.08)!important;--kirmizi-golge:rgba(52,199,89,.30)!important;--ikincil:#25292C!important;--ikincil-yazi:#F3F5F4!important;--ikincil-metin:#25292C!important;--yesil:#1F7A3A!important}
-html:root[data-pp="p1"][data-theme="dark"]{--bg:#16181A!important;--kart:#202326!important;--kart2:#2A2E31!important;--balon:#30353A!important;--etiket:#EEF1EF!important;--etiket2:rgba(238,241,239,.64)!important;--etiket3:rgba(238,241,239,.36)!important;--ayrac:rgba(238,241,239,.14)!important;--dolgu:rgba(238,241,239,.10)!important;--dolgu2:rgba(238,241,239,.16)!important;--bar:rgba(22,24,26,.84)!important;--basili:rgba(238,241,239,.07)!important;--sahne:#08090A!important;--cerceve:#2A2E31!important;--kirmizi:#30D158!important;--cta-yazi:#06170B!important;--vurgu:#30D158!important;--avatar-ust:#353B40!important;--kirmizi-metin:#EEF1EF!important;--kirmizi-ton:rgba(238,241,239,.08)!important;--kirmizi-golge:rgba(48,209,88,.30)!important;--ikincil:#353B40!important;--ikincil-yazi:#EEF1EF!important;--ikincil-metin:#EEF1EF!important;--yesil:#6FC48A!important}
-html:root[data-pp="p2"]{--bg:#F4F7FB!important;--kart:#FFFFFF!important;--kart2:#E7EDF5!important;--balon:#DFE7F1!important;--etiket:#0B1B34!important;--etiket2:rgba(11,27,52,.64)!important;--etiket3:rgba(11,27,52,.36)!important;--ayrac:rgba(11,27,52,.14)!important;--dolgu:rgba(11,27,52,.06)!important;--dolgu2:rgba(11,27,52,.10)!important;--bar:rgba(244,247,251,.84)!important;--basili:rgba(11,27,52,.07)!important;--sahne:#DFE7F1!important;--cerceve:#16181A!important;--kirmizi:#14B8C4!important;--cta-yazi:#0B1B34!important;--vurgu:#0B929E!important;--avatar-ust:#1A1C20!important;--kirmizi-metin:#0B1B34!important;--kirmizi-ton:rgba(11,27,52,.08)!important;--kirmizi-golge:rgba(20,184,196,.30)!important;--ikincil:#1A1C20!important;--ikincil-yazi:#F4F7FB!important;--ikincil-metin:#0B1B34!important;--yesil:#1F7A3A!important}
-html:root[data-pp="p2"][data-theme="dark"]{--bg:#0A1426!important;--kart:#11203A!important;--kart2:#172A48!important;--balon:#1C3150!important;--etiket:#EAF1FA!important;--etiket2:rgba(234,241,250,.64)!important;--etiket3:rgba(234,241,250,.36)!important;--ayrac:rgba(234,241,250,.14)!important;--dolgu:rgba(234,241,250,.10)!important;--dolgu2:rgba(234,241,250,.16)!important;--bar:rgba(10,20,38,.84)!important;--basili:rgba(234,241,250,.07)!important;--sahne:#08090A!important;--cerceve:#172A48!important;--kirmizi:#2DE0D0!important;--cta-yazi:#0A1426!important;--vurgu:#2DE0D0!important;--avatar-ust:#2C3035!important;--kirmizi-metin:#EAF1FA!important;--kirmizi-ton:rgba(234,241,250,.08)!important;--kirmizi-golge:rgba(45,224,208,.30)!important;--ikincil:#2C3035!important;--ikincil-yazi:#EAF1FA!important;--ikincil-metin:#EAF1FA!important;--yesil:#6FC48A!important}
-html:root[data-pp="p3"]{--bg:#EEF0F2!important;--kart:#FFFFFF!important;--kart2:#E1E5EA!important;--balon:#D8DDE3!important;--etiket:#15181C!important;--etiket2:rgba(21,24,28,.64)!important;--etiket3:rgba(21,24,28,.36)!important;--ayrac:rgba(21,24,28,.14)!important;--dolgu:rgba(21,24,28,.06)!important;--dolgu2:rgba(21,24,28,.10)!important;--bar:rgba(238,240,242,.84)!important;--basili:rgba(21,24,28,.07)!important;--sahne:#D8DDE3!important;--cerceve:#16181A!important;--kirmizi:#F5B800!important;--cta-yazi:#15181C!important;--vurgu:#AD7F00!important;--avatar-ust:#1F2226!important;--kirmizi-metin:#1A4FE0!important;--kirmizi-ton:rgba(21,24,28,.08)!important;--kirmizi-golge:rgba(245,184,0,.30)!important;--ikincil:#1F2226!important;--ikincil-yazi:#FFFFFF!important;--ikincil-metin:#1A4FE0!important;--yesil:#1F7A3A!important}
-html:root[data-pp="p3"][data-theme="dark"]{--bg:#1A1D21!important;--kart:#24282D!important;--kart2:#2E3339!important;--balon:#353B42!important;--etiket:#EDEFF2!important;--etiket2:rgba(237,239,242,.64)!important;--etiket3:rgba(237,239,242,.36)!important;--ayrac:rgba(237,239,242,.14)!important;--dolgu:rgba(237,239,242,.10)!important;--dolgu2:rgba(237,239,242,.16)!important;--bar:rgba(26,29,33,.84)!important;--basili:rgba(237,239,242,.07)!important;--sahne:#08090A!important;--cerceve:#2E3339!important;--kirmizi:#FFC61A!important;--cta-yazi:#15181C!important;--vurgu:#FFC61A!important;--avatar-ust:#33373C!important;--kirmizi-metin:#8FB0FF!important;--kirmizi-ton:rgba(237,239,242,.08)!important;--kirmizi-golge:rgba(255,198,26,.30)!important;--ikincil:#33373C!important;--ikincil-yazi:#FFFFFF!important;--ikincil-metin:#8FB0FF!important;--yesil:#6FC48A!important}
-html:root[data-pp="p4"]{--bg:#F7F6F4!important;--kart:#FFFFFF!important;--kart2:#EEECEA!important;--balon:#E7E5E2!important;--etiket:#161618!important;--etiket2:rgba(22,22,24,.64)!important;--etiket3:rgba(22,22,24,.36)!important;--ayrac:rgba(22,22,24,.14)!important;--dolgu:rgba(22,22,24,.06)!important;--dolgu2:rgba(22,22,24,.10)!important;--bar:rgba(247,246,244,.84)!important;--basili:rgba(22,22,24,.07)!important;--sahne:#E7E5E2!important;--cerceve:#16181A!important;--kirmizi:#E0002E!important;--cta-yazi:#FFFFFF!important;--vurgu:#FF0033!important;--avatar-ust:#161618!important;--kirmizi-metin:#161618!important;--kirmizi-ton:rgba(22,22,24,.08)!important;--kirmizi-golge:rgba(224,0,46,.30)!important;--ikincil:#161618!important;--ikincil-yazi:#F7F6F4!important;--ikincil-metin:#161618!important;--yesil:#1F7A3A!important}
-html:root[data-pp="p4"][data-theme="dark"]{--bg:#111113!important;--kart:#1C1C1E!important;--kart2:#2C2C2E!important;--balon:#333336!important;--etiket:#F5F5F7!important;--etiket2:rgba(245,245,247,.64)!important;--etiket3:rgba(245,245,247,.36)!important;--ayrac:rgba(245,245,247,.14)!important;--dolgu:rgba(245,245,247,.10)!important;--dolgu2:rgba(245,245,247,.16)!important;--bar:rgba(17,17,19,.84)!important;--basili:rgba(245,245,247,.07)!important;--sahne:#08090A!important;--cerceve:#2C2C2E!important;--kirmizi:#E0002E!important;--cta-yazi:#FFFFFF!important;--vurgu:#FF0033!important;--avatar-ust:#3A3A3C!important;--kirmizi-metin:#F5F5F7!important;--kirmizi-ton:rgba(245,245,247,.08)!important;--kirmizi-golge:rgba(224,0,46,.30)!important;--ikincil:#3A3A3C!important;--ikincil-yazi:#F5F5F7!important;--ikincil-metin:#F5F5F7!important;--yesil:#6FC48A!important}
+
+
+
+
+
+
+
+
+
+
+
+
 :root[data-pp] .gorev.tamam .cember,:root[data-pp] .kay-arka.onay,:root[data-pp] .m.s .balon,:root[data-pp] .hap.dolu-hap,:root[data-pp] .gonder,:root[data-pp] .gonder2,:root[data-pp] .bildirim .ik,:root[data-pp] .acilis .simge,:root[data-pp] .cz.gecti .n,:root[data-pp] .cz.simdi .n,:root[data-pp] .cip.secili,:root[data-pp] .fikir.secik .fikir-bas .secim,:root[data-pp] .secim-ciple button[aria-pressed="true"],:root[data-pp] .akis-kart .harf{background:var(--ikincil);border-color:var(--ikincil);color:var(--ikincil-yazi);box-shadow:none}
 :root[data-pp] .yol-kart.secik,:root[data-pp] .fikir.secik,:root[data-pp] .akis-kart.secik,:root[data-pp] .yan-not .akis-dugmeler button[aria-pressed="true"],:root[data-pp] .yan-not .palet-dugmeler button[aria-pressed="true"]{border-color:var(--ikincil);box-shadow:none}
 :root[data-pp] .xp i,:root[data-pp] .kz-ilerleme i::after,:root[data-pp] .tarama-cubuk i,:root[data-pp] .cz.gecti::before{background:var(--ikincil-metin)}
@@ -733,7 +716,7 @@ html body{display:flex;flex-direction:column}
 .pb2-bos{flex:1;width:auto;border-style:dashed;color:var(--etiket2);text-align:center;padding:8px}
 .pb2-bos small{font-size:12px}
 /* (3) Recla Beyni işaretleri: her palette (renk jetonu paletten) */
-.taslak,.eylem-kart{box-shadow:inset 3px 0 0 var(--pb-kapi,#E07A57)}
+.taslak,.eylem-kart{box-shadow:inset 3px 0 0 var(--pb-kapi,#8A5A00)}
 .para{outline:1.5px dashed color-mix(in srgb,var(--yesil) 55%,transparent);outline-offset:-1.5px}
 .robot-kart{background-image:radial-gradient(color-mix(in srgb,var(--etiket) 16%,transparent) 1px,transparent 1.2px);background-size:8px 8px}
 .kaynak,.etiket-t,.rb-motor,.para-sayi b,.kaynak-e{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;letter-spacing:0}
@@ -869,7 +852,7 @@ a.cm-marka:active{opacity:.6}
    yine ortada durur. 1280×900 · 1440×900'de de panel 4 px taşıyordu: şimdi 16 px aşağıda başlar, içinde ~33 px kayar. 4 px iç boşluk + eksi dış boşluk: odak halkası kesilmez, genişlik 300 px kalır. */
 .yan-not{box-sizing:border-box;max-width:308px;max-height:calc(100% + 8px);padding:4px;margin:-4px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .yan-not>*{flex-shrink:0}
-/* ── S11-2 (29 Eyl) · kural 6 "ikisi de gösterilir": /app iç renk anahtarı (#FF0033 ↔ Mevcut /app) sol panel görünmezken de ekranda ──
+/* ── S11-2 (29 Eyl) · kural 6 "ikisi de gösterilir": /app iç renk anahtarı (eski kırmızı ↔ Mevcut /app) sol panel görünmezken de ekranda ──
    SONUC S11 · dogrula:dil-her-yer:3[2]: sol panel yalnız ≥960 px genişlik ve ≥700 px yükseklikte görünür; telefonda (375) anahtar hiç yoktu.
    Renk şeridi sahnenin üstünde; #kok esnek sütun, sahne kalan yüksekliği alır (ilk boyamada birlikte gelir, kayma yok). Prototip şeridiyle
    aynı dil (#111113 · 44 px dokunma · basınca yanıt #kok kuralından), iki temada aynı. Sol panel görünürken gizli (tek anahtar, iki kopya değil). */
@@ -1153,7 +1136,7 @@ a.cm-marka:active{opacity:.6}
 #kok .kaydir .is-panel:not(.kapaniyor){position:sticky;top:calc(var(--gu) + 48px);z-index:6;background:var(--kart);box-shadow:0 6px 18px -10px rgba(0,0,0,.25)}
 /* bağımsız denetim 1 Eki bulgu 14: bildirim çentikten iniyordu (top gu+6) ve 5 sn boyunca başlık çubuğundaki Geri düğmesini örtüyordu; çubuğun hemen altında açılır */
 #kok .bildirim-alan{top:calc(var(--gu) + 52px)}
-/* ara denetim 2 Eki: telefonda ekranın üst %28'i (227 px) prototip katmanıydı: şerit 71 + Recla Beyni bandı 111 + renk anahtarı 45. Renk anahtarı (#FF0033 ↔
+/* ara denetim 2 Eki: telefonda ekranın üst %28'i (227 px) prototip katmanıydı: şerit 71 + Recla Beyni bandı 111 + renk anahtarı 45. Renk anahtarı (eski kırmızı ↔
    Mevcut /app, kural 6) telefonda Ayarlar › Görünüm'de (aynı iki seçenek, aynı kayıt); üstteki satır 960 px altında gizli → 182 px (%22). Şerit ve bant ayrı iş. */
 @media (max-width:959px){html.rc-app .renk-serit{display:none!important}}
 /* Y11: alt sayfa (Sistem seç · Bağlam ekle …) açıkken uygulamanın dışındaki prototip katmanları (şerit · bant · renk satırı) da kararır ve dokunma almaz */
@@ -2609,13 +2592,10 @@ const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen iş ortağ�
 const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b><span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span></div>`;
 // S11-2 (SONUC S11 · dogrula:dil-her-yer:3[2] · kural 6 "ikisi de gösterilir"): /app iç renk anahtarı sol panel görünmezken (telefon 375 ·
 //   dar ya da kısa pencere) sahnenin üstünde. Sol paneldeki iki düğmeyle aynı adlar, aynı işlev (paletDegis); prototip denetimi, şeritle aynı dil.
-const RenkSerit = ({palet, degis}) => h`<div className="renk-serit" role="group" aria-label="Renk"><span>Renk</span>
-  <button aria-pressed=${palet === "ff"} onClick=${() => degis("ff")}><i style=${{background: "#FF0033"}}></i>#FF0033</button>
-  <button aria-pressed=${palet === "mevcut"} onClick=${() => degis("mevcut")}><i style=${{background: "#AE1B39"}}></i>Mevcut /app</button></div>`;
 // S4 (28 Eyl 06:47, Üç İlke robotu ya da Recla Move robotuna girmek): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
 const SISTEM_ROBOT = {
   reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Lider robot · seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
-  ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "var(--kirmizi)", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN. Renk: kullanıcının 28 Eyl 06:29'da verdiği #FF0033 (beyaz yazı için #E0002E).", adimlar: []},
+  ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "var(--kirmizi)", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN.", adimlar: []},
   tip: {ad: "Tip prototipi robotu", kisa: "TP", renk: "#242423", motor: "tip-prototip", ozet: "Ana sayfa · /app", adimlar: []},
   portfoy: {ad: "Portföy portal robotu", kisa: "PP", renk: "#242423", motor: "portal", ozet: "Seni bekliyor · portal kartı", adimlar: []},
   denetci: {ad: "Bağımsız denetçi", kisa: "BD", renk: "#242423", motor: "denetci", ozet: "PR denetimi", adimlar: []}
@@ -2901,7 +2881,7 @@ function Kurulum() {
   <//>`;
 }
 const KARARLAR = [
-  ["Tek canlı renk: Recla Beyni yeşili #34C759", "F3 (2 Eki fark listesi): kullanıcı 29 Eyl 04:17 PPB paleti (Recla Beyni renkleri, sohbet uygulaması zemini); 1 Eki 23:06 #FF0033 ilgisiz. Önceki söz 28 Eyl 06:29: \"rengimiz de buydu cani ver\". Eylem rengi tek; zemin nötr, kırmızı yalnız eylemde ve ilerlemede (60·30·10).", "D-A2 · D-A5 · D-C5 · D-F1 · K3"],
+  ["Tek canlı renk: Recla Beyni yeşili #34C759", "F3 (2 Eki fark listesi): kullanıcı 29 Eyl 04:17 PPB paleti (Recla Beyni renkleri, sohbet uygulaması zemini); 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: \"rengimiz de buydu cani ver\". Eylem rengi tek; zemin nötr, kırmızı yalnız eylemde ve ilerlemede (60·30·10).", "D-A2 · D-A5 · D-C5 · D-F1 · K3"],
   ["Sen onaylamadan hiçbir şey gitmez", "Her taslak onay kartında durur; onaydan sonra ne olacağı kartın altında yazar.", "D-E1 · D-E2 · D-E4 · D-E11 · K4"],
   ["Evet demek tek hareket", "Sağa kaydır onaylar, sola kaydır atlar; düğmeler de yanında.", "D-C2 · D-C6 · D-C4"],
   ["Dört iş ekranı + Daha", "Sohbet · Onay · Cevaplar · Adaylar; kampüs adlı ekran yok.", "D-A7 · D-A1 · K1"],
@@ -3203,8 +3183,8 @@ const AKIS = {
 };
 // S8-2 (SONUC S8 · dogrula:gezinme:3[3] · dogrula:dil-her-yer:3[8] · anayasa yasak 1): "Prototip · akış ve renk" tabakası (A/B/C kartları + renk
 //   bölümlüsü + başlat düğmesi) kullanıcıdan seçim istiyordu; adreste akış yokken açılışta kendiliğinden de çıkıyordu (akisSor, 900 ms). Tabaka yok.
-//   Akış/renk geçişi yalnız şerit anahtarında (Gezin · Senaryo · #FF0033 · palet) ya da derin bağlantıda (#a · #b · #c) (kural 6); sol panelde A/B/C
-//   düğmesi yok (deneme 2). /app'in #FF0033 ↔ Mevcut /app anahtarı (renk şeridi · sol panel) S11-2'nin ölçütü, seçim istemez.
+//   Akış/renk geçişi yalnız şerit anahtarında (Gezin · Senaryo · eski kırmızı · palet) ya da derin bağlantıda (#a · #b · #c) (kural 6); sol panelde A/B/C
+//   düğmesi yok (deneme 2). /app'in eski kırmızı ↔ Mevcut /app anahtarı (renk şeridi · sol panel) S11-2'nin ölçütü, seçim istemez.
 //   Daha › "Prototip: akış ve renk" şeridin Gezin haritasını açar (A · B · C ekranları); #a-prototip Daha'ya iner. Ölçüm: tools/kur/tek_app_akis.mjs
 const gezinAc = () => { const g = document.querySelector("[data-rc-gezin]"); if (!g) return false; if (g.getAttribute("aria-expanded") !== "true") g.click(); return true; };
 // #a-prototip → Daha: satır ekranın ortasına (yalnız o ekranın .kaydir kutusu kayar; gövde ve cihaz overflow:hidden, kaymaz)
@@ -3652,14 +3632,10 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
   const Kz = karsilama === "b" ? KarsilamaB : karsilama === "c" ? KarsilamaC : null;
 
   window.__rcApp = ui; return h`<${UI.Provider} value=${ui}>
-    <${RenkSerit} palet=${palet} degis=${paletDegis}/>
     <div className="sahne">
       <aside className="yan-not">
         <b><span style=${{width: 34, height: 34, borderRadius: 9, background: "var(--kirmizi)", display: "grid", placeItems: "center"}} dangerouslySetInnerHTML=${{__html: UCGEN.replace("<svg", '<svg width="22" height="22"')}}></span>Recla</b>
-        <span>Tek prototip · /app'in kendisi. Senaryo (A · B · C) üst şeritte; #FF0033 ile mevcut /app rengi aşağıdaki anahtarda yan yana. Telefonda tam ekran.</span>
-        <div className="palet-dugmeler">
-          <button aria-pressed=${palet === "ff"} onClick=${() => paletDegis("ff")}><i style=${{background: "#FF0033"}}></i>#FF0033</button>
-          <button aria-pressed=${palet === "mevcut"} onClick=${() => paletDegis("mevcut")}><i style=${{background: "#AE1B39"}}></i>Mevcut /app</button></div>
+        <span>Tek prototip · /app'in kendisi. Telefonda tam ekran.</span>
         <ul>
           <li>Sol üstteki ≡ → en üstte Recla, altında iş seçici. Sol alttaki profil de aynı listeyi açar.</li>
           <li>Onay kartını sağa kaydır: onayla. Sola: atla.</li>

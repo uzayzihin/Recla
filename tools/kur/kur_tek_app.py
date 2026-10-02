@@ -772,6 +772,10 @@ UYUM_YAMA = [
      '["Üç İlke robotu", "Log · recla.app · MONEY IN", "bosta"], ["Tip prototipi robotu", "Ana sayfa · /app", "bosta"]'),
     ('Dokun: robot seçilir, çekmecede adı yazar. Dönen simge: çalışıyor · kırmızı nokta: seni bekliyor · boş halka: boşta. Prototipte örnek.',
      'Dokun: robot seçilir, çekmecede adı yazar. Yeşil nokta: seni bekliyor · boş halka: boşta. Çalışma durumu bu ekranda canlı akıştan okunmuyor; dönen simge yalnız gerçek iş sürerken.'),
+    # F1 + F3 (şef [fc9292] 2 Eki: "kullanılmayan palet tanımları kalksın"): renk anahtarı (#FF0033 ↔ Mevcut /app) /app kaynağından çıkar
+    ('    <${RenkSerit} palet=${palet} degis=${paletDegis}/>\n', ''),
+    ('        <span>Tek prototip · /app\'in kendisi. Senaryo (A · B · C) üst şeritte; #FF0033 ile mevcut /app rengi aşağıdaki anahtarda yan yana. Telefonda tam ekran.</span>\n        <div className="palet-dugmeler">\n          <button aria-pressed=${palet === "ff"} onClick=${() => paletDegis("ff")}><i style=${{background: "#FF0033"}}></i>#FF0033</button>\n          <button aria-pressed=${palet === "mevcut"} onClick=${() => paletDegis("mevcut")}><i style=${{background: "#AE1B39"}}></i>Mevcut /app</button></div>\n',
+     '        <span>Tek prototip · /app\'in kendisi. Telefonda tam ekran.</span>\n'),
     # F13 (2 Eki · kullanıcı 1 Eki 22:59 "prorottipin içinde farklı prototip aktifleşiyor / ben istemiyorum bunu"): /app'te senaryo seçici 0 (Daha satırı
     #   yalnız /karsilastirma çerçevesinde); iki yol gerçek: işi olan Yusuf · işi olmayan yeni üye. Karşılama kayıttan: iş yoksa kendiliğinden gelir.
     #   Yeni üyeye giden yol üründe: Çıkış → giriş → e-posta ile yeni hesap (işi yok) → karşılama (B: 3 iş fikri · ilk 7 gün; oradan "işini bağla" C).
@@ -794,8 +798,7 @@ UYUM_YAMA = [
 UYUM_TOPLU = [('cryptohighway.md:', 'CryptoHighway kaydı · satır '), ('CLAUDE.md kural 4', 'Recla kuralı: dış aksiyon açık onay ister'),
     # F3 (2 Eki · şef fark listesi): kaynaksız kırmızı görünür yüzeyde 0 (PPB vurgusu Recla Beyni yeşili, kaynak kur_palet.PPB_KAYNAK)
     ('m.content = palet === "mevcut" ? "#F6F4EF" : "#FF0033";', 'm.content = palet === "mevcut" ? "#F6F4EF" : "#F9F9F7";'),
-    ('renk: "#E0002E", motor: "uc-ilke"', 'renk: "var(--kirmizi)", motor: "uc-ilke"'),
-    ('["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: ', '["Tek canlı renk: Recla Beyni yeşili #34C759", "F3 (2 Eki fark listesi): kullanıcı 29 Eyl 04:17 PPB paleti (Recla Beyni renkleri, sohbet uygulaması zemini); 1 Eki 23:06 #FF0033 ilgisiz. Önceki söz 28 Eyl 06:29: '),
+    ('["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: ', '["Tek canlı renk: Recla Beyni yeşili #34C759", "F3 (2 Eki fark listesi): kullanıcı 29 Eyl 04:17 PPB paleti (Recla Beyni renkleri, sohbet uygulaması zemini); 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: '),
     ('["Renk: #FF0033 varsayılan, mevcut /app yan yana"', '["Renk: PPB paleti, denemeler /karsilastirma\'da"')]
 
 
@@ -836,6 +839,34 @@ F14_KELIME = [('Kaynak: Bilinc/orkestra/plan-anlik/20260928-APP-DERS.md, APP-TAS
               ('bir deneme dersi', 'bir deneme oturumu')]
 
 
+# F1 + F3 (şef [fc9292] 2 Eki): /app kaynağında kırmızı tanım 0 — kullanılmayan P0-P4 ve 'mevcut' palet blokları, taban :root kırmızıları
+#   (PPB jetonları onları zaten eziyor; taban PPB değerine çekilir), RenkSerit bileşeni; yorumlardaki eski renk adı "eski kırmızı" olur.
+KIRMIZI_YOK = ('#FF0033', '#E0002E', '#AE1B39', '#FF4D6D', '#E93957', '#DA3250', '#FF3D63', '255,0,51', '#E07A57', '#C85A3A', '#D67554')
+def kirmizisiz(s):
+    s, n = re.subn(r'(?:@media[^{]*\{)?html:root\[data-pp="(?:p[0-4])"\][^{]*\{[^{}]*\}\}?|(?:@media[^{]*\{)?html:root\[data-pp="ppb"\]\[data-palet="mevcut"\][^{]*\{[^{}]*\}\}?', '', s)
+    # taban 'mevcut' iç paleti (canlı /app vurgusu #AE1B39) — /app'te seçilemez
+    s, m = re.subn(r'/\* ── palet: mevcut /app [^*]*\*/\n', '', s)
+    s, m2 = re.subn(r'(?:@media \(prefers-color-scheme:dark\)\{)?:root\[data-palet="mevcut"\][^{]*\{[^{}]*\}\}?\n?', '', s)
+    # (baş bölümü bir önceki basımdan okunur: ikinci basımda blok zaten yoktur; kalan kırmızı aşağıdaki sayımla durur)
+    # koyu taban: kırmızı metin/ton/gölge → PPB koyu (Recla Beyni --iyi koyu #6FC48A, yeşil ton)
+    s = s.replace('--kirmizi-metin:#FF3D63;', '--kirmizi-metin:#6FC48A;')
+    s = re.sub(r'rgba\(255,0,51,', 'rgba(52,199,89,', s)
+    for a, b in [('--kirmizi:#FF0033; --vurgu:#FF0033; --avatar-ust:#FF4D6D; --kirmizi-metin:#E0002E; --kirmizi-ton:rgba(52,199,89,.1);',
+                  '--kirmizi:#34C759; --vurgu:#34C759; --avatar-ust:#5B564F; --kirmizi-metin:#1F7A3A; --kirmizi-ton:rgba(52,199,89,.12);'),
+                 ]:
+        if a not in s and b not in s: sys.exit(f'KIRMIZI EŞLEŞME 0: {a!r}')
+        s = s.replace(a, b)
+    i = s.find('const RenkSerit = ('); j = s.find('</div>`;\n', i)
+    if i >= 0: s = s[:i] + s[j + len('</div>`;\n'):]
+    s = s.replace('#FF0033', 'eski kırmızı')
+    kalan = [k for k in KIRMIZI_YOK if k.lower() in s.lower()]
+    if kalan:
+        for k in kalan:
+            x = s.lower().find(k.lower()); print('KIRMIZI KALDI', k, repr(s[max(0, x - 120):x + 40]))
+        sys.exit(1)
+    return s
+
+
 def s82_yamala(y):
     for a, b in S82_YAMA + S82_APP_YAMA: y.r(a, b)
 
@@ -851,7 +882,7 @@ def kur(kampus):
     govde = govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)
     css = (K / 'tools/kur/tek_app.src.css').read_text()
     bas = re.sub(r'<header class="app-ust">.*?</script>\n', '', bas, flags=re.S)
-    (K / 'app/index.html').write_text(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + '</style>\n' + APP_UST + govde))
+    (K / 'app/index.html').write_text(kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + '</style>\n' + APP_UST + govde)))
 
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──
@@ -934,9 +965,9 @@ def sina():
     # S3-3: sol panel (.yan-not) sahneden taşmaz → ortalama onu Recla Beyni bandının durum satırına bindirmez (ölçüm: tek_app_durum.mjs)
     say('sol panel sahnenin içinde, sığmazsa kendi içinde kayar (S3-3)', re.search(r'\.yan-not\{[^}]*max-height:calc\(100% \+ 8px\)[^}]*overflow-y:auto', s) is not None)
     # S11-2 (kural 6): sol panel görünmezken renk anahtarı sahnenin üstünde; sol panel görünürken gizli (ölçüm: tek_app_renk.mjs)
-    say('renk anahtarı (#FF0033 ↔ Mevcut /app) sahnenin üstünde, sol panel görünmezken (S11-2)',
-        'const RenkSerit' in g and '<${RenkSerit} palet=${palet} degis=${paletDegis}/>\n    <div className="sahne">' in g
-        and '@media (min-width:960px) and (min-height:700px){.renk-serit{display:none}}' in s and '#kok{display:flex;flex-direction:column}' in s)
+    # F1 + F3 (2 Eki şef [fc9292]): S11-2 renk anahtarı kalktı (seçim yalnız /karsilastirma'da)
+    say('renk anahtarı (#FF0033 ↔ Mevcut /app) /app\'te 0 (F1 · F3)',
+        'RenkSerit' not in g and '<div className="sahne">' in g and '#kok{display:flex;flex-direction:column}' in s)
     say('tek-app CSS bir kez', s.count('<style id="' + CSS_ID + '">') == 1)
     kar = g[g.index('const KARARLAR = ['):g.index('];', g.index('const KARARLAR = ['))]
     say('kararlar: yasak adlar 0 (Claude · Projects · Artifacts · Scheduled · Recents · Son Sohbet · model)', not any(w in kar for w in ('Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'model', 'Model')))
@@ -1000,9 +1031,10 @@ def sina():
         all(x not in g for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc', 'className=${"akis-kart"'))
         and all(x in g for x in ('const gezinAc = () =>', 'const akisAc = () => gezinAc();', 'prototip: {sk: "daha"}', 'if (d === "prototip") satiraKaydir(')))
     # S8-2 deneme 2: sol panelde A/B/C düğme kümesi 0 · panel cümlesi seçim istemez · S11-2 renk anahtarı yerinde (iki düğme)
-    say('S8-2 sol panel: A/B/C düğmesi 0 · "seç" 0 · S11-2 renk anahtarı yerinde',
-        '<div className="akis-dugmeler">' not in g and 'Akışı ve rengi seç' not in g and S82_APP_YAMA[0][1] in g
-        and g.count('<div className="palet-dugmeler">') == 1)
+    # F1 + F3 (2 Eki): renk anahtarı da /app'ten kalktı (palet karşılaştırması /karsilastirma'da)
+    say('S8-2 sol panel: A/B/C düğmesi 0 · "seç" 0 · F1 renk anahtarı 0 · kırmızı tanım 0',
+        '<div className="akis-dugmeler">' not in g and 'Akışı ve rengi seç' not in g
+        and '<div className="palet-dugmeler">' not in g and 'RenkSerit' not in g and not any(k.lower() in g.lower() for k in KIRMIZI_YOK))
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')

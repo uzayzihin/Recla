@@ -255,7 +255,7 @@ const RenkSerit = ({palet, degis}) => h`<div className="renk-serit" role="group"
 // S4 (28 Eyl 06:47, Üç İlke robotu ya da Recla Move robotuna girmek): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
 const SISTEM_ROBOT = {
   reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Lider robot · seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
-  ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "#E0002E", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN. Renk: kullanıcının 28 Eyl 06:29'da verdiği #FF0033 (beyaz yazı için #E0002E).", adimlar: []},
+  ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "var(--kirmizi)", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN.", adimlar: []},
   tip: {ad: "Tip prototipi robotu", kisa: "TP", renk: "#242423", motor: "tip-prototip", ozet: "Ana sayfa · /app", adimlar: []},
   portfoy: {ad: "Portföy portal robotu", kisa: "PP", renk: "#242423", motor: "portal", ozet: "Seni bekliyor · portal kartı", adimlar: []},
   denetci: {ad: "Bağımsız denetçi", kisa: "BD", renk: "#242423", motor: "denetci", ozet: "PR denetimi", adimlar: []}

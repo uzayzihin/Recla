@@ -155,18 +155,14 @@ test('basılı CSS · PPB site + /app blokları var, site kuralları html:root +
   assert.equal((src.replace(/\/\*[\s\S]*?\*\//g, '').match(/:#C85A3A[;}]/g) || []).length, 0, 'pb2_site: sabit #C85A3A kalmadı (--pp-* geri dönüşü hariç)');
 });
 
-// S11-2 (SONUC S11 · dogrula:dil-her-yer:3[2] · kural 6): PPB'de /app iç anahtarı "Mevcut /app" CTA'yı gerçekten değiştirir.
-// Eski hâl: PPB jetonları (html:root + !important) taban :root[data-palet="mevcut"] kurallarını eziyordu → düğme basılı, CTA #E0002E kalıyordu.
-test('basılı CSS · PPB × "Mevcut /app" (S11-2): mevcut kırmızı ailesi PPB jetonunu özgüllükle geçer; PPB hâli #34C759 (F3)', () => {
+// F1 + F3 (şef 2 Eki [fc9292]: "kullanılmayan palet tanımları kalksın"): /app'te palet seçimi yok → S11-2 "Mevcut /app" anahtarı, iç 'mevcut'
+// paleti ve P0-P4 blokları /app kaynağında 0; kırmızı tanım (#FF0033 · #E0002E · #AE1B39 · rgba(255,0,51)) 0; PPB hâli #34C759.
+test('basılı CSS · /app yalnız PPB: P0-P4 ve "Mevcut /app" blokları 0, kırmızı tanım 0, PPB #34C759 (F1 · F3)', () => {
   const app = oku('app/index.html');
-  assert.match(app, /html:root\[data-pp="ppb"\]\[data-palet="mevcut"\]\{--kirmizi:#AE1B39!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important/);
-  assert.match(app, /@media \(prefers-color-scheme:dark\)\{html:root\[data-pp="ppb"\]\[data-palet="mevcut"\]:not\(\[data-theme="light"\]\)\{--kirmizi:#DA3250!important/);
-  assert.match(app, /html:root\[data-pp="ppb"\]\[data-palet="mevcut"\]\[data-theme="dark"\]\{--kirmizi:#DA3250!important/);
+  assert.doesNotMatch(app, /data-pp="p[0-4]"\]/);
+  assert.doesNotMatch(app, /data-palet="mevcut"\]/);
+  for (const k of ['#FF0033', '#E0002E', '#AE1B39', '#E93957', '#DA3250', '255,0,51', 'RenkSerit']) assert.ok(!app.toUpperCase().includes(k.toUpperCase()), `/app'te ${k}`);
   assert.match(app, /html:root\[data-pp="ppb"\]\{[^}]*--kirmizi:#34C759!important/);
-  assert.ok(oran('#FFFFFF', '#AE1B39') >= 4.5 && oran('#FFFFFF', '#DA3250') >= 4.5, 'mevcut CTA + beyaz');
-  // anahtar sol panel görünmezken de (telefon 375) sahnenin üstünde
-  assert.match(app, /<\$\{RenkSerit\} palet=\$\{palet\} degis=\$\{paletDegis\}\/>\n    <div className="sahne">/);
-  assert.match(app, /@media \(min-width:960px\) and \(min-height:700px\)\{\.renk-serit\{display:none\}\}/);
 });
 
 test('üretici · --sina: basılı hâl üreticiyle aynı (değişecek sayfa 0), kapılar yeşil', () => {
