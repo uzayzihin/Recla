@@ -141,7 +141,9 @@ test('/geo ücret cümlesi canlı / ile birebir aynı; durum sözü / ve /robots
   const ana = gorunen(oku('index.html'));
   const rob = gorunen(oku('robots.html'));
   // Landing v6 (28 Eyl): /'un "Ne kadar tutar?" cevabı değişti; /geo onu birebir alıntılar (kur_vaka.geo_html).
-  const ucret = "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
+  // E anasayfa onarım 1: SSS cevabı aylık abonelik 5.000 $; "ilk vaka ücretsiz" yok, ücretsiz yalnız teşhis.
+  const ucret = "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
+  assert.doesNotMatch(geo + ana, /[İi]lk vaka[^.]*ücretsiz/, 'ilk vaka ücretsiz cümlesi geri geldi');
   assert.ok(geo.includes(ucret) && ana.includes(ucret), 'ücret cümlesi');
   assert.equal((geo.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, (ucret.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, '/geo ücret cümlesi dışında fiyat sözü taşıyor');
   assert.ok(ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil') && geo.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil'));
