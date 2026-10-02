@@ -53,6 +53,29 @@ for k, (tr, en) in YENI.items():
     assert k not in TR, k
     TR[k], EN[k] = tr, en
 
+# Onarım 1 (denetçi E-CRYPTOHIGHWAY: kural 12 + şef kararı): koltuk sayacı ilk ekran şeridinden çıkar, gövdede kaynaklı ölçüm
+# cümlesi olarak kalır. Şeritteki sayı da sözlüğe girer ki EN'de EN biçimiyle görünsün.
+EK = {
+    'k53': ("cryptohighway.app ana sayfasında 2 Eki 03:59'da okunan: 3 / 10.000",
+            'Read on the cryptohighway.app home page on 2 Oct at 03:59: 3 / 10,000'),
+    'n1': ('3.000', '3,000'),
+}
+for k, (tr, en) in EK.items():
+    assert k not in TR, k
+    TR[k], EN[k] = tr, en
+
+
+def en_sayi(s):
+    """TR sayı biçimi → EN (1.799,99 → 1,799.99 · 29,99 → 29.99 · 10.000 → 10,000). EN'de zaten EN olan 3,000 değişmez."""
+    s = re.sub(r'(?<![\d.,])(\d{1,3}(?:\.\d{3})+)(?:,(\d+))?(?!\d)',
+               lambda m: m.group(1).replace('.', ',') + ('.' + m.group(2) if m.group(2) else ''), s)
+    return re.sub(r'(?<![\d.,])(\d+),(\d{1,2})(?!\d)', r'\1.\2', s)
+
+
+EN = {k: en_sayi(v) for k, v in EN.items()}
+TR_BICIM = re.compile(r'\d\.\d{3}(?!\d)|\d,\d{1,2}(?!\d)')
+assert not [k for k, v in EN.items() if TR_BICIM.search(v)], 'EN sözlükte TR sayı biçimi kaldı'
+
 SSS = [('k28', 'k29'), ('k30', 'k31'), ('k32', 'k33'), ('k34', 'k35'), ('k36', 'k37'), ('k38', 'k39'),
        ('k44', 'k45'), ('k46', 'k47'), ('k48', 'k49'), ('k51', 'k52')]
 
@@ -181,6 +204,7 @@ p{margin:0}
 .sss details[open] summary::before{content:"\2013"}
 .sss .cevap{padding:0 0 14px 28px;font-size:16px;line-height:1.6}
 .son{padding-block:30px;border-top:1px solid var(--ch-cizgi)}
+.son .olcum{margin-top:10px;font-size:14px;color:var(--ch-soluk)}
 .altbilgi{max-width:680px;margin:0 auto;padding:22px 20px 30px;border-top:1px solid var(--ch-cizgi);color:var(--ch-soluk);font-size:14px;line-height:1.5}
 .altbilgi p{margin:4px 0}
 .altbilgi a{color:var(--ch-yazi);display:inline-flex;align-items:center;min-height:44px}
@@ -199,7 +223,7 @@ GOVDE = f"""<header class="rc" aria-label="Recla">
 <main class="ch" lang="tr">
 <div class="ch-ust"><div class="ch-marka">{HALKA}<div><div class="ch-ad">CryptoHighway</div><div class="ch-alt">{t('k1')}</div></div></div><div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div></div>
 <section class="hero"><h1>{t('k3')}</h1><p class="ch-giris">{t('k4')}</p>
-<div class="serit"><span><b>3 / 10.000</b> {t('k5')}</span><span><b>3.000 Gold</b> {t('k6')}</span><span><b>18+</b> {t('k7')}</span></div>
+<div class="serit"><span><b>{t('n1')} Gold</b> {t('k6')}</span><span><b>18+</b> {t('k7')}</span></div>
 <p class="serit-kaynak">{t('k8')}</p>
 {cagri()}</section>
 <section class="bolum"><span class="gozetim">{t('k10')}</span><p class="gorunen">{t('k11')}</p><p class="duz" style="margin-top:12px">{t('k12')}</p></section>
@@ -211,7 +235,7 @@ GOVDE = f"""<header class="rc" aria-label="Recla">
 </div></section>
 <div class="eylem ara"><a class="pill" href="{IOS}" rel="noopener" data-cta data-cta-hedef="app-store">{t('k2')}</a></div>
 <section class="bolum sss"><h2 class="gozetim">{t('k27')}</h2>{sss_html}</section>
-<section class="son" id="indir"><h2>{t('k43')}</h2>{cagri()}</section>
+<section class="son" id="indir"><h2>{t('k43')}</h2><p class="olcum">{t('k53')}</p>{cagri()}</section>
 </main>
 <footer class="altbilgi" lang="tr"><p>CryptoHighway · PCS Yazılım, İstanbul</p><p><time datetime="2026-10-02">{t('k50')}</time></p><p>PCS Yazılım Organizasyon Ltd. Şti. · Destek: support@cryptohighway.app</p><p>Yapımcı: PCS Yazılım · <a href="https://pcssoft.org/" rel="noopener">pcssoft.org</a> · Aynı şirketten: Recla · <a href="https://recla.app/" rel="noopener">recla.app</a></p></footer>
 <nav class="rc rc-alt" aria-label="Recla zincir gezinmesi"><div class="rc-ic"><h2>Zincirin halkaları</h2><ul><li><a href="/zincir">Zincir önizlemesi</a></li><li><a href="/zincir/pcssoft">PCS Yazılım</a></li><li><a href="/zincir/uzayzihin">uzayzihin</a></li><li><a href="/">recla.app</a></li><li><a href="/app">/app</a></li><li><a href="/zincir/cryptohighway/llms.txt">llms.txt (ajanlar için)</a></li></ul><p>CryptoHighway tek iş; Satoshi's Keyboard bu işin içindeki oyun projesi.</p><p>Bu sayfa prototiptir: arama motorlarına kapalı, site haritasında yok.</p></div></nav>"""
@@ -230,7 +254,6 @@ BETIK = ("(function(){var TR=%s,EN=%s;\n"
 SAYFA = f"""<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="recla-uretici" content="kur_zincir_cryptohighway">
 <title>{BASLIK}</title>
 <meta name="description" content="{ACIKLAMA}">
 <link rel="canonical" href="https://cryptohighway.app/">
@@ -260,22 +283,51 @@ SAYFA = f"""<!doctype html><html lang="tr"><head><meta charset="utf-8">
 # GİZLİLİK (şef 18:1x): yayına giden dosyada iç yol, iç başlık, commit kısaltması, kullanıcı saat damgası = 0
 GIZLI = [r'Bilinc/', r'Robotlar/', r'/Users/', r'eylem-defteri', r'fisler/', r'plan-anlik', r"Mac'te", r'LOCAL ·', r'DENETİM ·',
          r'TEK A[ ·]', r'kullanıcı \d{1,2}:\d', r'Recla Move', r'Orkestra Şefi', r'Savaş Lordu', r'[Ll]ider robot',
-         r'(?<![0-9A-Za-z])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9A-Za-z])']
+         r'(?<![0-9A-Za-z])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9A-Za-z])',
+         # Onarım 1 (denetçi E-CRYPTOHIGHWAY): yorum ve meta izleri. Karar dosyası adı · anayasa/anlaşma kodları · iç dosya ve
+         # üretici adları · bölüm işareti · iç kod adları. Anayasa kodu (A/V/D) yalnız bağlamda: başka kodla '·' ya da ',' ile
+         # yan yana, ardından tırnak, ya da önünde anayasa/kural/vaat/anlaşma (ürün adındaki tek başına 'A15' gibi şeyler serbest).
+         r'ZINCIR-RENK', r'\bS1[0-6]\b', r'\b[AVD]\d{1,2}\s*[·,/]\s*(?:S1[0-6]|[AVD]\d{1,2})\b',
+         r'(?:\bS1[0-6]|\b[AVD]\d{1,2})\s*[·,/]\s*[AVD]\d{1,2}\b', r'\b[AVD]\d{1,2}\s*[«"“]',
+         r'(?i)(?:anayasa|kural|vaat|anla[şs]ma)[^<\n]{0,20}\b[SAVD]\d{1,2}\b',
+         r'palet-site', r'\bkur_', r'recla-uretici', r'(?i)#FF0033', r'tools/', r'\.py\b', r'\.mjs\b', r'§\s?\d',
+         r'\bPPB\b', r'\bC3 ?v2\b', r'Ö6', r'[Dd]enetçi', r'\bSONUC\b', r'ANAYASA', r'data-pp']
 
 
 def gizlilik(metin):
     return [(k, m.group(0)) for k in GIZLI for m in re.finditer(k, metin)]
 
 
+def yorumsuz(css):
+    """Yayına giden CSS'te yorum 0: karar adları, anayasa kodları ve iç dosya yolları yorumda kalır, sayfaya gitmez."""
+    return re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+
+
 if '--kirmizi' in sys.argv:
     ornek = ['Bilinc/orkestra/x.md', 'Robotlar/site', '/Users/thereader', 'eylem-defteri/20261002.jsonl:12', 'fisler/uretilen/a.md',
              'plan-anlik/X.md', "yalnız Mac'te açılır", 'LOCAL · iş', 'DENETİM · tek', 'TEK A denetçisi', 'kullanıcı 06:5x', 'Recla Move',
-             'Orkestra Şefi', 'Savaş Lordu', 'Lider robot', 'uç 7e51674d']
+             'Orkestra Şefi', 'Savaş Lordu', 'Lider robot', 'uç 7e51674d',
+             # Onarım 1: denetçinin bulduğu üç iz birebir + aynı ailenin kardeşleri
+             '/* CryptoHighway · kendi markası (ZINCIR-RENK-KARARI §3-4: logo SVG) */', '(S16 · A13 · A24; jetonlar)',
+             'prototip/palet-site.css data-pp="ppb"', '<meta name="recla-uretici" content="kur_zincir_cryptohighway">',
+             '#FF0033 yok', 'Gövde · S16 değerleri', 'A24 "hayir renkler"', 'anayasa A7 gereği', 'D9 · V3', 'tools/kur/x.js',
+             'uret.py', 'olc.mjs', 'karar §3', 'PPB jetonları', 'C3 v2 metni', 'Ö6 paketi', 'denetçi bulgusu', 'SONUC dosyası', '03-ANAYASA']
     kacan = [o for o in ornek if not gizlilik(o)]
-    temiz = ['CryptoHighway · 2 Eki 2026', 'Strategic Marketing · K1481', '%232DD4A8', 'id6758083635', '03:59 okuması']
+    temiz = ['CryptoHighway · 2 Eki 2026', 'Strategic Marketing · K1481', '%232DD4A8', 'id6758083635', '03:59 okuması',
+             'Highway Pass - Premium (Season 3) ₺249,99', 'App Store yaş sınırı 18+', 'iPhone 15 · A16 çipi', 'FIRE_MASTER, KEYBOARD',
+             "cryptohighway.app ana sayfasında 2 Eki 03:59'da okunan: 3 / 10.000", 'Ultimate ₺1,799.99', 'support@cryptohighway.app']
     yanlis = [o for o in temiz if gizlilik(o)]
-    print(f'kırmızı örnek: {len(ornek) - len(kacan)}/{len(ornek)} yakalandı · temizde yanlış alarm {len(yanlis)}', kacan, yanlis)
+    print(f'kırmızı örnek: {len(ornek) - len(kacan)}/{len(ornek)} yakalandı · temizde yanlış alarm {len(yanlis)}/{len(temiz)}', kacan, yanlis)
     sys.exit(0 if not kacan and not yanlis else 1)
+
+if '--tara' in sys.argv:
+    # yayın dosyalarını (ya da '-' ile stdin) yeni desenle tara: iz varsa çıkış 1
+    toplam = 0
+    for y in sys.argv[sys.argv.index('--tara') + 1:]:
+        bul = gizlilik(sys.stdin.read() if y == '-' else Path(y).read_text(encoding='utf-8'))
+        toplam += len(bul)
+        print(f'{y}: iz {len(bul)}', sorted({b for _, b in bul})[:12])
+    sys.exit(1 if toplam else 0)
 
 VARYANT = {
     # varsayılan: PPB (A24 birebir "hayir renkler recla beyni ve claude iphone gibi olacak") · ikinci seçenek: CH markası (K1832)
@@ -288,7 +340,7 @@ VARYANT = {
 }
 for ad, v in VARYANT.items():
     sayfa = SAYFA.replace('@@SERIT@@', html.escape(v['serit'], quote=False)).replace('@@TEMA@@', v['tema']).replace('@@CSS_EK@@', '')
-    sayfa = sayfa.replace('</style>', v['css'] + '</style>', 1)
+    sayfa = sayfa.replace(CSS, yorumsuz(CSS), 1).replace('</style>', yorumsuz(v['css']) + '</style>', 1)
     bul = gizlilik(sayfa)
     if bul:
         sys.exit(f'GİZLİLİK: {ad} sayfasında {len(bul)} iz: {bul[:5]}')
