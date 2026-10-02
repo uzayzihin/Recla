@@ -4,147 +4,139 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Recla · Sistemler (prototip)</title>
-<script src="/prototip/serit.js" defer></script>
+<title>Recla · Sistemler</title>
 <style>
-
 :root{
   color-scheme:light dark;
-  --golge-rgb:18,17,16; 
-  --zemin:#F9F9F7; --kart:#FFFFFF; --cip:#EDEDEC; --cizgi:#E6E6E6; --murekkep:#0B0B0B;
-  --ik:#0B0B0B; --iky:#FFFFFF;
+  --golge-rgb:18,17,16;
+  --zemin:#F9F9F7; --kart:#FFFFFF; --cip:#EDEDEC; --cip2:#F0EFEC; --cizgi:#E6E6E6; --murekkep:#0B0B0B;
+  --ik:#0B0B0B; --iky:#FFFFFF; --bar:rgba(249,249,247,.86); --cekmece:#F3F3F0;
+  --kod:#0B0B0B; --kod-zemin:#EDEDEC;
   --soluk:#5B564F; --vurgu:#C85A3A; --vurgu-metin:#A03F24; --iyi:#1F7A3A; --kotu:#B3261E; --bekle:#8A5A00; --pil:#34C759;
+  --golge-kart:0 1px 3px rgba(var(--golge-rgb),.06),0 4px 14px rgba(var(--golge-rgb),.05); --cw:min(300px,84vw);
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --zemin:#151515; --kart:#20201F; --cip:#262626; --cizgi:#363635; --murekkep:#F0EFEC;
-    --ik:#F0EFEC; --iky:#111111;
+    --zemin:#151515; --kart:#20201F; --cip:#262626; --cip2:#323232; --cizgi:#363635; --murekkep:#F0EFEC;
+    --ik:#F0EFEC; --iky:#111111; --bar:rgba(21,21,21,.86); --cekmece:#111111;
+    --kod:#F0EFEC; --kod-zemin:#262626;
     --soluk:#A9A69C; --vurgu:#E07A57; --vurgu-metin:#F0A188; --iyi:#6FC48A; --kotu:#F28B82; --bekle:#E8B45A;
   }
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
 
-
-.kabuk{display:grid;min-height:100vh}
-@media (min-width:960px){.kabuk{grid-template-columns:260px minmax(0,1fr)}}
-.yan{background:var(--kart);border-right:1px solid var(--cizgi);padding:16px 12px;display:none;flex-direction:column;gap:4px}
-@media (min-width:960px){.yan{display:flex;position:sticky;top:0;height:100vh;overflow:auto}}
-.yan.acik{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:30;overflow:auto;box-shadow:0 0 0 100vmax rgba(var(--golge-rgb),.32)}
-.marka{display:flex;align-items:center;gap:10px;padding:6px 8px 12px;font-weight:700;font-size:18px}
+.kabuk{min-height:100vh;overflow-x:clip}
+.yan{position:fixed;top:0;bottom:0;left:0;width:var(--cw);z-index:30;background:var(--cekmece);padding:calc(16px + env(safe-area-inset-top)) 12px 16px;display:flex;flex-direction:column;gap:2px;overflow:auto;transform:translateX(-100%);visibility:hidden;transition:transform .28s ease,visibility .28s}
+.kabuk.acik .yan{transform:none;visibility:visible}
+.ana{min-width:0;min-height:100vh;background:var(--zemin);transition:transform .28s ease,border-radius .28s ease}
+.kabuk.acik .ana{transform:translateX(var(--cw));border-radius:22px;overflow:hidden;height:100vh;box-shadow:0 0 0 .5px var(--cizgi),0 10px 40px rgba(var(--golge-rgb),.18)}
+.marka{display:flex;align-items:center;gap:10px;padding:6px 10px 12px;font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-weight:500;font-size:22px}
 .marka svg{width:28px;height:22px}
 a.marka{text-decoration:none;color:inherit}
-.proto-bant{font-size:12.5px;line-height:1.4;padding:6px 16px;text-align:center;background:var(--cip);color:var(--soluk);border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
-.secici{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--cip);border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px;font-weight:600;font-size:15px;margin-bottom:8px;cursor:default}
-.yan a{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:10px;text-decoration:none;font-size:15px}
-.yan a:hover{background:var(--cip)}
-.yan a[aria-current="page"]{background:var(--cip);font-weight:600}
-.yan .alt{padding-left:26px;font-size:14.5px}
-.yan .grup{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);padding:12px 10px 4px}
-.yan .pasif{color:var(--soluk)}
-.yan .dip{margin-top:auto;padding:12px 10px 4px;font-size:12.5px;color:var(--soluk)}
+.secici{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px;font-weight:600;font-size:17px;margin-bottom:8px;min-height:44px;cursor:default}
+.yan a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;font-size:17px}
+.yan a:hover{background:var(--cip2)}
+.yan a[aria-current="page"]{background:var(--cip2);font-weight:600}
+.yan .alt{padding-left:28px;font-size:16px}
+.yan .grup{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);padding:14px 12px 4px}
+.yan .dip{margin-top:auto;padding:12px 12px 4px;font-size:13px;color:var(--soluk)}
 
-.ust{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--cizgi);background:var(--zemin);position:sticky;top:0;z-index:10}
-@media (min-width:960px){.ust{padding:14px 32px}}
-.ust .sol{display:flex;align-items:center;gap:10px;min-width:0}
-.menu-dugme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer}
-@media (min-width:960px){.menu-dugme{display:none}}
-.ust h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zil{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer}
-.zil i{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--vurgu)}
+.ust{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px;min-height:60px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--cizgi)}
+.ust .sol{justify-self:start}.ust .sag{justify-self:end}
+.ust h1{font-size:17px;line-height:1.25;font-weight:600;margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;min-width:0;max-width:min(240px,56vw)}
+.ust h1 span,.ust h1 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ust h1 small{font-size:15px;font-weight:400;color:var(--soluk)}
+.yuvarlak{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--kart);color:var(--murekkep);border:1px solid var(--cizgi);box-shadow:var(--golge-kart);cursor:pointer;padding:0;position:relative;flex:none}
+.zil i{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--vurgu)}
 
 main{padding:20px 16px 64px;min-width:0}
 @media (min-width:960px){main{padding:28px 32px 80px}}
-.icerik{max-width:1040px;margin:0 auto}
+.icerik{max-width:820px;margin:0 auto}
 
-.serit{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
-@media (min-width:960px){.serit{display:none}}
-.serit a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);text-decoration:none;font-size:14.5px}
-.serit a[aria-current="page"]{background:var(--ik);color:var(--iky);border-color:var(--ik)}
+.modul-cip{display:flex;gap:8px;margin:0 -16px 18px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.modul-cip::-webkit-scrollbar{display:none}
+.modul-cip a{display:inline-flex;align-items:center;flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);text-decoration:none;font-size:15px}
+.modul-cip a[aria-current="page"]{background:var(--ik);color:var(--iky);border-color:var(--ik)}
 
-h2{font-size:clamp(24px,5.4vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
 h3{font-size:17px;margin:0 0 6px;letter-spacing:-.01em}
-.alt-baslik{color:var(--soluk);margin:0 0 16px;max-width:62ch}
+.alt-baslik{color:var(--soluk);margin:0 0 16px;max-width:62ch;font-size:15px}
 .rozetler{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
-.rozet{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--cip);border:1px solid var(--cizgi)}
+.rozet{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--cip);border:1px solid var(--cizgi)}
 .rozet.ornek{color:var(--bekle)}
 .rozet.kapali{color:var(--soluk)}
-code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(--cizgi);border-radius:7px;padding:1px 6px;white-space:nowrap;cursor:help}
+.kaynak{display:inline-flex;align-items:center;font:500 12px/1.4 var(--mono);color:var(--kod);background:var(--kod-zemin);border-radius:8px;padding:3px 8px;overflow-wrap:anywhere}
 
-.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:18px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;padding:18px}
 .izgara{display:grid;gap:12px}
 @media (min-width:720px){.izgara.iki{grid-template-columns:repeat(2,minmax(0,1fr))}.izgara.uc{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.sayi{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.etiket{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
-.not{font-size:14px;color:var(--soluk);margin:8px 0 0}
+.etiket{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk)}
+.not{font-size:15px;color:var(--soluk);margin:8px 0 0}
 
 .suzgec{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
-.cip-d{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;font-size:14px}
+.cip-d{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;font-size:15px}
 .cip-d[aria-pressed="true"]{background:var(--ik);color:var(--iky);border-color:var(--ik)}
-.ara{flex:1 1 180px;min-width:0;min-height:36px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);padding:0 12px;font:inherit;font-size:15px}
+.ara{flex:1 1 180px;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);padding:0 14px;font:inherit;font-size:17px}
 
 .liste{display:grid;gap:8px}
-.satir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px;cursor:pointer;text-decoration:none}
+.satir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;min-height:56px;text-align:left;background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;padding:14px 18px;cursor:pointer;text-decoration:none}
 .satir:hover{border-color:var(--soluk)}
 .satir .ad{font-weight:600;min-width:0;overflow-wrap:anywhere}
-.satir .ek{grid-column:1/-1;font-size:13.5px;color:var(--soluk);overflow-wrap:anywhere}
-.durum{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.satir .ek{grid-column:1/-1;font-size:15px;color:var(--soluk);overflow-wrap:anywhere}
+.durum{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
 .d-bekliyor{color:var(--bekle)} .d-onaylandi{color:var(--iyi)} .d-iptal{color:var(--kotu)} .d-tamam{color:var(--soluk)}
 .d-odendi{color:var(--iyi)} .d-odenmedi{color:var(--bekle)}
 
-.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;font-weight:600;font-size:15px}
+.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--cizgi);background:var(--cip2);cursor:pointer;font-weight:600;font-size:15px;text-decoration:none}
 .dugme.koyu{background:var(--ik);color:var(--iky);border-color:var(--ik)}
 .dugme[disabled]{cursor:not-allowed;color:var(--soluk)}
 .dugmeler{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 
-
 .hafta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .gun{display:grid;gap:6px;align-content:start}
-.gun-ad{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);text-align:center;padding:4px 0}
-.saat{min-height:44px;border-radius:10px;border:1px dashed var(--cizgi);background:transparent;font-size:12.5px;cursor:pointer;padding:4px 2px}
+.gun-ad{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);text-align:center;padding:4px 0}
+.saat{min-height:44px;border-radius:12px;border:1px dashed var(--cizgi);background:transparent;font-size:13px;cursor:pointer;padding:4px 2px}
 .saat.dolu{border-style:solid;background:var(--cip);font-weight:600}
 .saat.cakisma{border-color:var(--kotu);color:var(--kotu)}
-
 
 .akis{display:grid;gap:8px;align-items:stretch}
 @media (min-width:720px){.akis{grid-template-columns:1fr auto 1fr auto 1fr}}
 .akis .ok{align-self:center;justify-self:center;color:var(--soluk);font-size:20px}
 @media (max-width:719px){.akis .ok{transform:rotate(90deg)}}
-.akis .kart{padding:14px}
-
+.akis .kart{padding:16px}
 
 .yol{display:grid;gap:10px}
 @media (min-width:720px){.yol{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .yol .kart[aria-pressed="true"]{border-color:var(--vurgu)}
 .yer{font-family:var(--mono);letter-spacing:.04em}
 
-
 .perde{position:fixed;inset:0;background:rgba(var(--golge-rgb),.4);display:none;align-items:flex-end;justify-content:center;z-index:40;padding:0}
 @media (min-width:720px){.perde{align-items:center;padding:24px}}
 .perde.acik{display:flex}
-.pencere{background:var(--kart);border:1px solid var(--cizgi);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
-@media (min-width:720px){.pencere{border-radius:20px}}
+.pencere{background:var(--kart);border:1px solid var(--cizgi);border-radius:22px 22px 0 0;padding:20px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
+@media (min-width:720px){.pencere{border-radius:22px}}
 .pencere dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:10px 0 0;font-size:15px}
 .pencere dt{color:var(--soluk)} .pencere dd{margin:0;overflow-wrap:anywhere}
-.bildirim{position:fixed;top:12px;right:12px;left:auto;max-width:min(360px,calc(100vw - 24px));background:var(--ik);color:var(--iky);padding:12px 14px;border-radius:14px;font-size:14.5px;z-index:50;display:none}
+.bildirim{position:fixed;top:12px;right:12px;left:auto;max-width:min(360px,calc(100vw - 24px));background:var(--ik);color:var(--iky);padding:12px 14px;border-radius:16px;font-size:15px;z-index:50;display:none}
 .bildirim.acik{display:block}
 .gizli{display:none !important}
-.geri{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;color:var(--vurgu-metin);font-weight:600;text-decoration:none;margin-bottom:12px}
+.geri{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--vurgu-metin);font-weight:600;text-decoration:none;margin-bottom:8px}
 .dip-satir{margin-top:40px;font-size:13px;color:var(--soluk);border-top:1px solid var(--cizgi);padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="proto-bant" role="note">Prototip · örnek kayıtlar. Canlıda bu adreste açılacak; burada hiçbir şey kaydedilmez, hiçbir yere gönderilmez.</div>
 <div class="kabuk">
   <nav class="yan" id="yan" aria-label="Recla menüsü">
-    <a class="marka" href="/"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>Recla</a>
-    <div class="secici" title="İş seçici · prototipte tek iş">CryptoHighway <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></div>
+    <a class="marka" href="/"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 2 L22 10 L2 18 Z" fill="var(--vurgu)"/></svg>Recla</a>
+    <div class="secici" title="İş seçici · tek iş">CryptoHighway <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></div>
     <span class="grup">Sistemler</span>
     <a href="#/" data-yol="genel">Genel bakış</a>
     <a class="alt" href="#/crm" data-yol="crm">CRM</a>
@@ -163,21 +155,19 @@ code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(
     <a href="/app">Recla /app</a>
     <a href="/app/hesaplar">Hesaplar ve roller</a>
     <a href="/app/runkeyboard">The Run Keyboard</a>
-    <div class="dip">Prototip · veriler örnek · canlı bağlantı 0</div>
+    <div class="dip">Veriler örnek · canlı bağlantı 0</div>
   </nav>
 
-  <div>
+  <div class="ana" id="ana">
     <header class="ust">
-      <div class="sol">
-        <button class="menu-dugme" id="menuDugme" aria-label="Menüyü aç" aria-controls="yan" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-        <h1 id="ustBaslik">Sistemler</h1>
-      </div>
-      <button class="zil" id="zil" aria-label="Bildirimler"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></button>
+      <div class="sol"><button class="menu-dugme yuvarlak" id="menuDugme" aria-label="Menüyü aç" aria-controls="yan" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h7"/></svg></button></div>
+      <h1><span id="ustBaslik">Sistemler</span><small>CryptoHighway</small></h1>
+      <div class="sag"><button class="zil yuvarlak" id="zil" aria-label="Bildirimler"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="zilNokta" hidden></i></button></div>
     </header>
 
     <main>
       <div class="icerik">
-        <nav class="serit" aria-label="Modüller">
+        <nav class="modul-cip" aria-label="Sistemler">
           <a href="#/" data-yol="genel">Genel</a>
           <a href="#/crm" data-yol="crm">CRM</a>
           <a href="#/randevu" data-yol="randevu">Randevu</a>
@@ -189,16 +179,16 @@ code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(
         
         <section data-modul="genel">
           <h2>İşletmenin beş sistemi tek yerde</h2>
-          <p class="alt-baslik">Kişiler, randevular, takvim, e-postalar ve ödemeler. Bu sayfa bir deneme sürümüdür: tıklayabilirsin ama hiçbir şey kaydedilmez, hiçbir yere gönderilmez.</p>
-          <div class="rozetler"><span class="rozet ornek">Veriler örnek</span><span class="rozet kapali">Canlı bağlantı 0</span><code class="k" title="Kaynak İzi">K1</code></div>
+          <p class="alt-baslik">Kişiler, randevular, takvim, e-postalar ve ödemeler. Veriler örnek: tıklayabilirsin, hiçbir şey kaydedilmez, hiçbir yere gönderilmez.</p>
+          <div class="rozetler"><span class="rozet ornek">Veriler örnek</span><span class="rozet kapali">Canlı bağlantı 0</span><span class="kaynak">Kaynak İzi · AI Automation · Booking CRM Introduction · Booking CRM Planning</span></div>
           <div class="izgara uc">
-            <a class="kart satir" href="#/crm"><span class="ad">CRM</span><span class="durum d-tamam">5 kişi</span><span class="ek">Adaylar ve iş ortakları, rolleriyle tek listede.</span></a>
+            <a class="kart satir" href="#/crm"><span class="ad">CRM</span><span class="durum d-tamam" id="genelKisi">kişi</span><span class="ek">Adaylar ve iş ortakları, rolleriyle tek listede.</span></a>
             <a class="kart satir" href="#/randevu"><span class="ad">Randevu</span><span class="durum d-bekliyor" id="genelBekleyen">2 bekliyor</span><span class="ek">Gelen randevular: onayla, beklet ya da iptal et.</span></a>
             <a class="kart satir" href="#/takvim"><span class="ad">Takvim</span><span class="durum d-tamam" id="genelHafta">bu hafta</span><span class="ek">Boş ve dolu saatler; çakışma uyarısı.</span></a>
-            <a class="kart satir" href="#/eposta"><span class="ad">E-posta</span><span class="durum d-tamam">3 şablon</span><span class="ek">Form gelince giden e-postalar. Gönderim kapalı.</span></a>
+            <a class="kart satir" href="#/eposta"><span class="ad">E-posta</span><span class="durum d-tamam" id="genelSablon">şablon</span><span class="ek">Form gelince giden e-postalar. Gönderim kapalı.</span></a>
             <a class="kart satir" href="#/odeme"><span class="ad">Ödeme</span><span class="durum d-tamam">şu an havale</span><span class="ek">Kim ödedi, kim ödemedi. Çevrim içi ödeme sonra.</span></a>
           </div>
-          <p class="not">Sıralama Kaynak İzi’ndeki gibi: önce kişiler ve randevular, ödeme sonra. Kod yazılmadan önce bu prototip senin onayını bekler.</p>
+          <p class="not">Sıralama Kaynak İzi’ndeki gibi: önce kişiler ve randevular, ödeme sonra.</p>
         </section>
 
         
@@ -206,7 +196,7 @@ code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(
           <div data-gorunum="liste">
             <h2>CRM · kişiler</h2>
             <p class="alt-baslik">Bu işletmeyle ilişkisi olan herkes: adaylar ve iş ortakları. Satıra dokununca kişinin kendi sayfası açılır.</p>
-            <div class="rozetler"><span class="rozet ornek">Örnek kişiler</span><code class="k" title="Kaynak İzi">K2</code><code class="k" title="Kaynak İzi">K3</code></div>
+            <div class="rozetler"><span class="rozet ornek">Örnek kişiler</span><span class="kaynak">Kaynak İzi · AI Automation · Admin - Clients</span><span class="kaynak">Kaynak İzi · AI Automation · Booking CRM Planning</span></div>
             <div class="suzgec">
               <input class="ara" id="crmAra" type="search" placeholder="Ad ara" aria-label="Ad ara">
               <button class="cip-d" data-rol="hepsi" aria-pressed="true">Hepsi</button>
@@ -218,7 +208,7 @@ code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(
           <div data-gorunum="ayrinti" class="gizli">
             <a class="geri" href="#/crm">‹ Kişiler</a>
             <h2 id="kisiAd">Kişi</h2>
-            <div class="rozetler"><span class="rozet ornek">Örnek kişi</span><code class="k" title="Kaynak İzi">K4</code></div>
+            <div class="rozetler"><span class="rozet ornek">Örnek kişi</span><span class="kaynak">Kaynak İzi · AI Automation · Admin - Clients · Booking CRM Planning</span></div>
             <div class="izgara iki">
               <div class="kart"><span class="etiket">Bilgiler</span><dl class="pencere" style="padding:0;border:0;max-height:none" id="kisiBilgi"></dl></div>
               <div class="kart"><span class="etiket">Randevuları</span><div class="liste" id="kisiRandevu" style="margin-top:10px"></div></div>
@@ -234,7 +224,7 @@ code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(
         <section data-modul="randevu" class="gizli">
           <h2>Randevu</h2>
           <p class="alt-baslik">Gelen randevular. Birine dokun: onayla, beklet ya da iptal et. Değişiklik bu sayfada görünür, hiçbir yere kaydedilmez.</p>
-          <div class="rozetler"><span class="rozet ornek">Örnek randevular</span><code class="k" title="Kaynak İzi">K5</code><code class="k" title="Kaynak İzi">K6</code></div>
+          <div class="rozetler"><span class="rozet ornek">Örnek randevular</span><span class="kaynak">Kaynak İzi · AI Automation · Admin - Bookins</span><span class="kaynak">Kaynak İzi · AI Automation · Booking CRM Planning</span></div>
           <div class="suzgec" id="randevuDurum">
             <button class="cip-d" data-durum="hepsi" aria-pressed="true">Hepsi</button>
             <button class="cip-d" data-durum="Bekliyor" aria-pressed="false">Bekliyor</button>
@@ -255,7 +245,7 @@ code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(
         <section data-modul="takvim" class="gizli">
           <h2>Takvim</h2>
           <p class="alt-baslik">Örnek bir haftanın boş ve dolu saatleri. Boş saate dokununca ayırma penceresi açılır; aynı saatte iki randevu varsa uyarı çıkar.</p>
-          <div class="rozetler"><span class="rozet ornek">Örnek hafta</span><span class="rozet kapali">Takvim bağlantısı 0</span><code class="k" title="Kaynak İzi">K7</code><code class="k" title="Kaynak İzi">K8</code></div>
+          <div class="rozetler"><span class="rozet ornek">Örnek hafta</span><span class="rozet kapali">Takvim bağlantısı 0</span><span class="kaynak">Kaynak İzi · AI Automation · Admin - Review · User Dashboard</span><span class="kaynak">Kaynak İzi · AI Automation · CAL Overview · An Introduction To Calendly</span></div>
           <div class="suzgec">
             <button class="cip-d" data-takvim="izgara" aria-pressed="true">Takvim</button>
             <button class="cip-d" data-takvim="liste" aria-pressed="false">Liste</button>
@@ -268,8 +258,8 @@ code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(
         
         <section data-modul="eposta" class="gizli">
           <h2>E-posta</h2>
-          <p class="alt-baslik">Sitedeki form doldurulunca bilgi önce Recla'ya gelir, sonra hazır şablonla e-posta gider. Bu prototipte gönderim kapalı.</p>
-          <div class="rozetler"><span class="rozet ornek">Örnek şablonlar</span><span class="rozet kapali">Gönderim 0</span><code class="k" title="Kaynak İzi">K9</code><code class="k" title="Kaynak İzi">K10</code></div>
+          <p class="alt-baslik">Sitedeki form doldurulunca bilgi önce Recla'ya gelir, sonra hazır şablonla e-posta gider. Bu sayfada gönderim kapalı.</p>
+          <div class="rozetler"><span class="rozet ornek">Örnek şablonlar</span><span class="rozet kapali">Gönderim 0</span><span class="kaynak">Kaynak İzi · AI Automation · An Introduction To Webhook</span><span class="kaynak">Kaynak İzi · AI Automation · MailerLite Setup · Workflow Options</span></div>
           <div class="akis">
             <div class="kart"><span class="etiket">1 · Form</span><p class="not" style="margin-top:6px">Aday sitede formu doldurur.</p></div>
             <span class="ok" aria-hidden="true">→</span>
@@ -286,7 +276,7 @@ code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(
         <section data-modul="odeme" class="gizli">
           <h2>Ödeme</h2>
           <p class="alt-baslik">Şu an ödeme banka havalesiyle alınır. Bu ekran kimin ödediğini gösterir; durumu yalnız yönetici değiştirir.</p>
-          <div class="rozetler"><span class="rozet ornek">Örnek kayıtlar</span><span class="rozet kapali">Ödeme sağlayıcı bağlantısı 0</span><code class="k" title="Kaynak İzi">K11</code><code class="k" title="Kaynak İzi">K12</code></div>
+          <div class="rozetler"><span class="rozet ornek">Örnek kayıtlar</span><span class="rozet kapali">Ödeme sağlayıcı bağlantısı 0</span><span class="kaynak">Kaynak İzi · AI Automation · Booking CRM Planning</span><span class="kaynak">Kaynak İzi · AI Automation · Stripe Plan · User Dashboard</span></div>
           <div class="suzgec">
             <button class="cip-d" data-odeme-gorunum="yonetici" aria-pressed="true">Yönetici görünümü</button>
             <button class="cip-d" data-odeme-gorunum="sahip" aria-pressed="false">İş sahibi görünümü</button>
@@ -313,12 +303,12 @@ code.k{font:500 12px/1.5 var(--mono);background:var(--cip);border:1px solid var(
 
         
         <section data-modul="kapali" class="gizli">
-          <h2>Bu ekran bu prototipte yok</h2>
-          <p class="alt-baslik">Menü adları /app'teki gibi duruyor; bu deneme yalnız beş modülü gösteriyor.</p>
+          <h2>Bu ekran burada yok</h2>
+          <p class="alt-baslik">Menü adları /app'teki gibi duruyor; bu sayfa beş sistemi gösteriyor.</p>
           <a class="dugme koyu" href="#/">Genel bakışa dön</a>
         </section>
 
-        <p class="dip-satir">Recla · PCS Yazılım ürünü · deneme sürümü, veriler örnek. Küçük kodlar (K1, K2 …) bu ekranın Kaynak İzi’ni gösterir; kodun üstüne gelince kimliği görünür.</p>
+        <p class="dip-satir">Recla · PCS Yazılım ürünü · veriler örnek. Kaynak İzi etiketleri bu ekranın neye dayandığını adıyla gösterir.</p>
       </div>
     </main>
   </div>
@@ -396,13 +386,13 @@ function kisiCiz(id) {
   return true;
 }
 $$('[data-pencere]').forEach(b => b.onclick = () => b.dataset.pencere === 'sil'
-  ? pencere('Kişiyi sil', el('p', {textContent: 'Gerçek sürümde önce sorulur, sonra silinir. Bu prototipte silme kapalı.'}), [{ad: 'Sil', kapali: true}])
-  : pencere('Düzenle', el('p', {textContent: 'Küçük düzenlemeler bu pencerede yapılır. Prototipte kaydetme kapalı.'}), [{ad: 'Kaydet', kapali: true}]));
+  ? pencere('Kişiyi sil', el('p', {textContent: 'Silmeden önce sorulur. Bu sayfada silme kapalı.'}), [{ad: 'Sil', kapali: true}])
+  : pencere('Düzenle', el('p', {textContent: 'Küçük düzenlemeler bu pencerede yapılır. Bu sayfada kaydetme kapalı.'}), [{ad: 'Kaydet', kapali: true}]));
 let rDurum = 'hepsi', rTarih = 'hepsi';
 function randevuCiz() {
   const l = randevular.filter(r => (rDurum === 'hepsi' || r.durum === rDurum) && (rTarih === 'hepsi' || (rTarih === 'bugun' ? r.bugun : !r.gecmis)));
   $('#randevuListe').replaceChildren(...(l.length ? l.map(r => el('button', {className: 'satir', onclick: () => randevuPencere(r)}, el('span', {className: 'ad', textContent: kisiAdi(r.kisi) + ' · ' + r.tur}), durumRozet(r.durum), el('span', {className: 'ek', textContent: r.gun + ' ' + r.saat + (r.iptalNedeni ? ' · iptal nedeni: ' + r.iptalNedeni : '')}))) : [el('p', {className: 'not', textContent: 'Bu süzgeçte randevu yok.'})]));
-  const bek = randevular.filter(r => r.durum === 'Bekliyor').length; $('#genelBekleyen').textContent = bek + ' bekliyor';
+  const bek = randevular.filter(r => r.durum === 'Bekliyor').length; $('#genelBekleyen').textContent = bek + ' bekliyor'; $('#zilNokta').hidden = bek === 0;
   $('#genelHafta').textContent = 'bu hafta ' + randevular.filter(r => !r.gecmis && r.durum !== 'İptal').length;
 }
 function randevuPencere(r) {
@@ -425,7 +415,7 @@ function takvimCiz() {
   $('#takvimListe').replaceChildren(...randevular.filter(r => !r.gecmis && r.durum !== 'İptal').map(r => el('button', {className: 'satir', onclick: () => randevuPencere(r)}, el('span', {className: 'ad', textContent: r.gun + ' ' + r.saat}), durumRozet(r.durum), el('span', {className: 'ek', textContent: kisiAdi(r.kisi) + ' · ' + r.tur}))));
 }
 function saatPencere(g, s) {
-  pencere(g + ' ' + s + ' · boş saat', el('p', {textContent: 'Bu saat boş. Gerçek sürümde buradan randevu ayrılır.'}), [{ad: 'Ayır', koyu: true, is: () => {
+  pencere(g + ' ' + s + ' · boş saat', el('p', {textContent: 'Bu saat boş. Randevu buradan ayrılır.'}), [{ad: 'Ayır', koyu: true, is: () => {
     kapat();
     pencere('Çakışma var', el('p', {textContent: 'Bu örnekte ' + cakisma.gun + ' ' + cakisma.saat + ' saatinde her hafta tekrar eden bir randevu var. Önerilen: iptal et ve saati değiştir.'}), [{ad: 'İptal et ve ayarla', koyu: true, is: () => { kapat(); bildir('Örnek: saat değiştirme ekranı · kayıt 0'); }}]);
   }}]);
@@ -443,12 +433,13 @@ $$('[data-odeme-gorunum]').forEach(b => b.onclick = () => { $$('[data-odeme-goru
 $$('[data-saglayici]').forEach(b => b.onclick = () => { $$('[data-saglayici]').forEach(x => x.setAttribute('aria-pressed', x === b)); bildir(b.dataset.saglayici + ' seçildi · yalnız bu sayfada; karar senin'); });
 $('#zil').onclick = () => pencere('Bildirimler', [el('div', {className: 'liste'},
   ...randevular.filter(r => r.durum === 'Bekliyor').map(r => el('div', {className: 'satir', style: 'cursor:default'}, el('span', {className: 'ad', textContent: 'Randevu bekliyor'}), durumRozet('Bekliyor'), el('span', {className: 'ek', textContent: kisiAdi(r.kisi) + ' · ' + r.gun + ' ' + r.saat}))))]);
-function menu(ac) { $('#yan').classList.toggle('acik', ac); $('#menuDugme').setAttribute('aria-expanded', ac); }
-$('#menuDugme').onclick = () => menu(!$('#yan').classList.contains('acik'));
+function menu(ac) { $('.kabuk').classList.toggle('acik', ac); $('#yan').classList.toggle('acik', ac); $('#menuDugme').setAttribute('aria-expanded', ac); }
+$('#menuDugme').onclick = e => { e.stopPropagation(); menu(!$('.kabuk').classList.contains('acik')); };
+$('#ana').addEventListener('click', e => { if ($('.kabuk').classList.contains('acik')) { e.preventDefault(); e.stopPropagation(); menu(false); } }, true);
 $$('#yan a').forEach(a => a.addEventListener('click', () => menu(false)));
 document.addEventListener('click', e => { if ($('#yan').classList.contains('acik') && !$('#yan').contains(e.target) && !$('#menuDugme').contains(e.target)) menu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#yan').classList.contains('acik')) menu(false); });
-const basliklar = {genel: 'Sistemler', crm: 'CRM', randevu: 'Randevu', takvim: 'Takvim', eposta: 'E-posta', odeme: 'Ödeme', kapali: 'Prototipte kapalı'};
+const basliklar = {genel: 'Sistemler', crm: 'CRM', randevu: 'Randevu', takvim: 'Takvim', eposta: 'E-posta', odeme: 'Ödeme', kapali: 'Kapalı'};
 function yonlen() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   let m = p[0] || 'genel'; if (!basliklar[m]) m = 'genel';
@@ -459,6 +450,7 @@ function yonlen() {
   kapat(); window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', yonlen);
+$('#genelKisi').textContent = kisiler.length + ' kişi'; $('#genelSablon').textContent = sablonlar.length + ' şablon';
 crmCiz(); randevuCiz(); takvimCiz(); odemeCiz(); yonlen();
 </script>
 </body>
