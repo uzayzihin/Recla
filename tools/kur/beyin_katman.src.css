@@ -39,3 +39,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bb-yan .bb-tuval{height:400px}
 .bb-yan .bb-alt{display:none}
 @media (min-width:1240px) and (min-height:700px){.bb-yan{display:block}}
+/* dar ekranda yan sahne karşılamanın içinde, akışta (beyin_katman.src.js icYer) */
+.bb-yan.bb-ic{display:block;position:relative;right:auto;top:auto;transform:none;width:100%;align-self:stretch;margin:6px 0 0;z-index:auto;border-radius:14px}
+.bb-yan.bb-ic .bb-tuval{height:220px}
+/* sahne gelene kadar aynı yükseklikte yer tutulur (sahne + üst boşluk): yükleme kayması 0 */
+@media not all and (min-width:1240px) and (min-height:700px){.cihaz .sayfa.ana-ekran .karsila:not(:has(> .bb-ic))::after{content:"";display:block;align-self:stretch;height:226px;flex:none}}

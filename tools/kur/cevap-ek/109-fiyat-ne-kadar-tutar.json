@@ -262,8 +262,8 @@
      "Yapay zekâ pazarlama paketlerinin fiyatı ne?",
      "What do AI marketing packages cost?"
     ],
-    "tr": "Recla'nın üç kademesi var: teşhis, otuz günlük proje ve aylık abonelik. Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-    "en": "Recla has three tiers: the diagnosis, the thirty-day project and the monthly subscription. The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.",
+    "tr": "Recla'nın üç kademesi var: ücretsiz teşhis, otuz günlük proje (fiyatı kapsamdan çıkar) ve ayda 5.000 $ aylık abonelik.",
+    "en": "Recla has three tiers: a free diagnosis, the thirty-day project (priced from the scope) and the $5,000-a-month subscription.",
     "iz": [
      "y4NFj4Nv"
     ]

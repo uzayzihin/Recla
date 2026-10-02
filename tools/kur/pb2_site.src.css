@@ -309,7 +309,8 @@ Z .rozet--ok{background:var(--cip)!important;color:var(--murekkep)!important;box
 .pb2-adlar-bas{flex:0 0 auto;min-width:9.5em;color:var(--soluk)}
 @media (max-width:600px){.pb2-adlar-bas{flex-basis:100%;margin-top:6px}}
 .pb2-adlar a{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--murekkep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--cizgi)}
-.pb2-adlar a i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--iyi,#1F7A3A)}
+/* nokta durgun gri: adlar basım anında /robots durumundan (kurulu), canlı kayda bağlı değil → ışık yok (kural 12) */
+.pb2-adlar a i{flex:none;box-sizing:border-box;width:7px;height:7px;border-radius:50%;background:transparent;border:1.5px solid var(--soluk)}
 .pb2-adlar a.hep{color:var(--soluk)}
 .pb2-hedef{outline:2px solid var(--murekkep);outline-offset:4px;border-radius:12px}
 
@@ -358,3 +359,12 @@ Z .pb2-cekmece-bas b::before{width:17px;height:13px}
 .menu-panel .pb2-menu-giris>a{font-size:13px;color:var(--soluk)}
 
 /* B4 (birleştirici 2 Eki): ortak kabuk gölgeleri rgba(var(--golge-rgb),a) · koyu tema yuvarlak --cip2 / kenar --cizgi (PPB jetonu); #000 ve #303030/#3A3A39 0 */
+/* Erişim: satır içi bağlantı kaynak izi çipinin dokunma alanının üstünde · esnek satırlarda dokunma alanları üst üste binmez · odak sabit alt çubuğun altında kalmaz */
+Z .kayit-bag{margin-top:16px}
+Z .pb2-adlar a,A .beyin-ust > a{margin-block:0!important}
+A .serit-robot .pb2-satir-bag{padding:0!important;margin:0!important}
+Z:has(.alt-cubuk){scroll-padding-bottom:120px}
+Z{scroll-padding-top:88px}
+Z code.k:focus-visible{outline:2px solid var(--murekkep)!important;outline-offset:2px}
+Z [data-kaydir]:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
+Z .kayit-bag a{margin-block:0!important}

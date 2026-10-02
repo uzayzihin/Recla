@@ -149,7 +149,20 @@ APP_UST = ('<header class="app-ust"><button type="button" class="yuv" aria-label
            '<a class="orta" href="/" aria-label="Recla · recla.app ana sayfa"><b>Recla</b><small>satış robotu</small></a>'
            '<button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>\n'
            '<script id="app-ust-js">(function(){try{var d=document;d.querySelectorAll("[data-app-ust]").forEach(function(b){b.addEventListener("click",function(){var a=window.__rcApp;if(!a)return;'
-           'if(b.getAttribute("data-app-ust")==="menu"){if(a.cekmeceAc)a.cekmeceAc();}else if(a.yeniSohbet)a.yeniSohbet("");});});}catch(e){}})();</script>\n')
+           'if(b.getAttribute("data-app-ust")==="menu"){if(a.cekmeceAc)a.cekmeceAc();}else if(a.yeniSohbet)a.yeniSohbet("");});});}catch(e){}})();</script>\n'
+           '<script id="app-erisim-js">(function(){var d=document,acan=null,son=null,kul=0;'
+           'function od(a){return [].slice.call(a.querySelectorAll("a[href],button:not([disabled]),input,select,textarea,[tabindex]")).filter(function(e){return e.getAttribute("tabindex")!=="-1"&&e.getClientRects().length;});}'
+           'function esle(){var a=d.querySelector("aside.cekmece");if(!a)return;var g=a.getAttribute("aria-hidden")==="true";if(g===son)return;son=g;'
+           'if(g){a.setAttribute("inert","");if(Date.now()-kul<2000&&acan&&acan.isConnected&&(d.activeElement===d.body||!d.activeElement))acan.focus({preventScroll:true});}'
+           'else{a.removeAttribute("inert");if(Date.now()-kul>=2000)return;setTimeout(function(){var l=[].slice.call(a.querySelectorAll("a[href],button:not([disabled]),input,select,textarea"));l=l.filter(function(e){return e.getClientRects().length;});if(l[0])l[0].focus({preventScroll:true});},60);}}'
+           'd.addEventListener("pointerdown",function(e){kul=Date.now();var b=e.target.closest&&e.target.closest("button,a");if(b&&!b.closest("aside.cekmece"))acan=b;},true);'
+           'd.addEventListener("keydown",function(e){kul=Date.now();var a=d.querySelector("aside.cekmece");if(!a)return;var acik=a.getAttribute("aria-hidden")!=="true";'
+           'if(!acik){if((e.key==="Enter"||e.key===" ")&&d.activeElement&&d.activeElement.closest&&!d.activeElement.closest("aside.cekmece"))acan=d.activeElement;return;}'
+           'var tam=a.getBoundingClientRect().width>=innerWidth*0.6;'
+           'if(e.key==="Escape"){var r=window.__rcApp;if(r&&r.cekmeceKapat){e.preventDefault();r.cekmeceKapat();}}'
+           'else if(e.key==="Tab"&&tam){var l=[].slice.call(a.querySelectorAll("a[href],button:not([disabled]),input,select,textarea")).filter(function(x){return x.getClientRects().length;});if(!l.length)return;'
+           'var i=l.indexOf(d.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();l[l.length-1].focus();}else if(!e.shiftKey&&(i<0||i===l.length-1)){e.preventDefault();l[0].focus();}}},true);'
+           'new MutationObserver(esle).observe(d.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["aria-hidden"]});esle();})();</script>\n')
 YASAK_APP = ['Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'seçim senin', 'Rea' + 'der Cla' + 'ude']
 
 
@@ -1120,7 +1133,23 @@ def e_app_yamala(s):
     # İşletmeler sayfası: tasarım notu kullanıcıya görünmez
     s, n = re.subn(r'\n    <div className="ders-not">Yer: sol menünün en üstü · [^\n]*?</div>(?=\n  </div>`;\n\}\nfunction YonetSayfa)', '', y.s)
     if n != 1: sys.exit(f'e_app_yamala: İşletmeler notu {n} (1 beklenir)')
-    return s
+    y.s = s
+    # kural 12: karşılamadaki durum noktası yalnız son hareket bugünse yeşil; değilse içi boş gri ve "akış durdu"
+    y.r('<span className="canli-nokta" style=${{width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"}}></span>',
+        '<span className="canli-nokta" data-canli=${bugunCanli(is) ? "1" : "0"} style=${bugunCanli(is) ? {width: 7, height: 7, borderRadius: "50%", background: "var(--yesil)"} : {width: 7, height: 7, borderRadius: "50%", boxSizing: "border-box", background: "transparent", border: "1.5px solid var(--etiket2)"}}></span>')
+    y.r('${is.durum || "yeni kuruldu"} · ${onay ? onay.length : "…"} taslak bekliyor</span>', '${is.durum || "yeni kuruldu"}${bugunCanli(is) ? "" : " · akış durdu"} · ${onay ? onay.length : "…"} taslak bekliyor</span>')
+    y.r('const DONUSUM = {', 'const bugunCanli = is => !!(is && is.son_hareket) && is.son_hareket === new Date().toLocaleDateString("sv-SE", {timeZone: "Europe/Istanbul"});\nconst DONUSUM = {')
+    # kaynaksız öğeler: seri kaydı yok (seri · XP kalkar) · sürüm denetimi yok (sahte "3.0.1" kalkar) · sabah özetine açılış saati basılmaz
+    y.r('\n        <span className="seri"><${Ik} ad="ates"/>${seri} gün seri</span>', '')
+    _n = len(re.findall(r'\n        <\$\{Satir\} ik="ates" renk="[^"]+" ad="Seri ve görevler"[^\n]*/>', y.s))
+    if _n != 1: sys.exit(f'EŞLEŞME {_n}≠1: Seri ve görevler satırı')
+    y.s = re.sub(r'\n        <\$\{Satir\} ik="ates" renk="[^"]+" ad="Seri ve görevler"[^\n]*/>', '', y.s)
+    y.r('\n  const xp = g ? Math.min(100, Math.round(((g.onay + 7) / 12) * 100)) : 0;', '')
+    y.r('const surum = async () => { setD(true); await bekle(900); setD(false); ui.bildir("Yeni sürüm hazır: 3.0.1", {eylemAd: "Yenile", eylem: () => ui.bildir("Güncellendi · Recla 3.0.1", {yesil: true})}); };',
+        'const surum = () => ui.bildir("Sürüm denetimi bağlı değil · sayfa her açılışta yayındaki sürümü yükler");')
+    y.r('saat: ACILIS_SAAT, okunmamis: 1}', 'saat: "", okunmamis: 1}')
+    y.r('{gun: "Bugün " + ACILIS_SAAT}', '{gun: "Bugün"}')
+    return y.s
 
 
 def son_donusum(s):

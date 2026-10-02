@@ -42,7 +42,19 @@ ADLAR = [
     (("halkalar", 1, "aciklama"), "işletmenin teklifi, derse göre", "işletmenin teklifi, Kaynak İzi'ne göre"),
     (("turler", 1, "ne"), "yeni iş alınmaz; açmak yalnız Mac'te", "yeni iş alınmaz; yeniden açmak yalnız bilgisayardan"),
     (("turler", 2, "ne"), "serbest metinli iş isteği, şefe gider", "serbest metinli iş isteği, Recla'ya gider"),
+    # E mentor-rk: zincirin 3. adımı "Prototip" değil, adımın kendi açıklamasındaki ad ("yeni site, yalnız bu bilgisayarda")
+    (("halkalar", 2, "etiket"), "Prototip", "Yeni site"),
 ]
+# E mentor-rk: zincir özeti ve Kaynak İzi kararlarında "prototip" sözü nötr ada döner (anlam aynı; birebir eşleşme, yoksa DURUR)
+OZET_NOTR = {"tek prototip sürüyor; site sayfaları denetimde": "yeni site sürüyor; site sayfaları denetimde"}
+KARAR_NOTR = {
+    "K1199": ('Prototip yalan söylemez: "bu kurulu" değil, "sizin için kuracağım bu, işte böyle görünür" denir.',
+              'Örnek kurulum yalan söylemez: "bu kurulu" değil, "sizin için kuracağım bu, işte böyle görünür" denir.'),
+    "K1481": ("Üzerinde çalışılan prototip sayfası hazır değilse site haritasına konmaz; yalnız bulunmasını istediğin çalışan sayfalar.",
+              "Üzerinde çalışılan sayfa hazır değilse site haritasına konmaz; yalnız bulunmasını istediğin çalışan sayfalar."),
+}
+# Onarım 2: K numarası (kararlar.csv satırı) iç izdir, yayına girmez; kart okunur Türkçe kararla kalır (kampüs · kaynağın adı · karar)
+NOTR_KAPI = re.compile(r"(?i)prototip|(?<![\w])K\d+")
 
 
 def adlari_duzelt(v):
@@ -88,7 +100,13 @@ def kaynak_izi():
         r = dict(zip(baslik, next(csv.reader([satir[k - 1]]))))
         if not r.get("karar") or r.get("kampus") not in KAMPUS:
             raise SystemExit("K%d okunamadı" % k)
-        cikis.append({"kampus": KAMPUS[r["kampus"]], "k": "K%d" % k, "ad": r["ders"], "karar": r["karar"]})
+        karar = r["karar"]
+        if "K%d" % k in KARAR_NOTR:
+            eski, yeni = KARAR_NOTR["K%d" % k]
+            if karar != eski:
+                raise SystemExit("KARAR BEKLENMEDİK K%d: %r" % (k, karar))
+            karar = yeni
+        cikis.append({"kampus": KAMPUS[r["kampus"]], "ad": r["ders"], "karar": karar})
     return cikis
 
 
@@ -104,7 +122,9 @@ def uret(v):
                 a = coz(k["yol"])
                 kn.append({"ad": k["ad"], "adres": a})
                 sayac["adresli" if a else "adsiz"] += 1
-            zincir[site][h] = {"durum": c["durum"], "ozet": temiz(c["ozet"]), "kanit": kn,
+            oz = temiz(c["ozet"])
+            oz = OZET_NOTR.get(oz, oz)
+            zincir[site][h] = {"durum": c["durum"], "ozet": oz, "kanit": kn,
                                "son": {"saat": c["son"]["saat"], "tur": TUR_AD.get(c["son"]["tur"], c["son"]["tur"])}}
     t = v["tuslar"]
     cikis = {
@@ -148,6 +168,8 @@ def main():
     b = kapi(metin)
     if b:
         raise SystemExit("YAYIN KAPISI KALDI: " + " · ".join(sorted(set(b))))
+    if NOTR_KAPI.search(metin):
+        raise SystemExit("NÖTR KAPI KALDI: %s" % " · ".join(sorted(set(NOTR_KAPI.findall(metin)))[:6]))
     print("kanıt: %d bağlantılı · %d yalnız ad · Kaynak İzi %d karar · soru %d" % (sayac["adresli"], sayac["adsiz"], len(c["kaynak_izi"]), len(c["tuslar"]["sorular"])))
     if g.denetle:
         return
