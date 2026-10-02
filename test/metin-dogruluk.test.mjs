@@ -66,11 +66,12 @@ function htmlListe(d = '', out = []) {
   return out;
 }
 const ESKI_AD = /Koşu klavyesi|koşu klavyesi|The run keyboard/;
-test('yeşil: yayımlanan sayfalarda eski çeviri ad 0, menü adı "The Run Keyboard"', () => {
+// Şef kararı 2 Eki: menüde "The Run Keyboard" yalnız /app/runkeyboard'un adı; /robots/hareket "Robot hareketleri" (EN "Robot activity").
+test('yeşil: yayımlanan sayfalarda eski çeviri ad 0, /robots/hareket menü adı "Robot hareketleri"', () => {
   const kalan = htmlListe().filter((f) => ESKI_AD.test(oku(f)));
   assert.deepEqual(kalan, []);
-  assert.match(oku('index.html'), /<a href="\/robots\/hareket"><span data-i18n="k\d+">The Run Keyboard<\/span>/);
-  assert.match(oku('tools/kur/kur_ortak.py'), /\("\/robots\/hareket", "The Run Keyboard", "The Run Keyboard", "menu"\)/);
+  assert.match(oku('index.html'), /<a href="\/robots\/hareket"><span data-i18n="k\d+">Robot hareketleri<\/span>/);
+  assert.match(oku('tools/kur/kur_ortak.py'), /\("\/robots\/hareket", "Robot hareketleri", "Robot activity", "menu"\)/);
 });
 test('kırmızı: çevrilmiş ad geri gelirse yakalanır', () => {
   assert.ok(ESKI_AD.test('<span data-tr="Koşu klavyesi" data-en="The run keyboard">Koşu klavyesi</span>'));

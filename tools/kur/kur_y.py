@@ -23,7 +23,7 @@ def yatirimci():
     # Şef hükmü 28 Eyl 16:xx (yalnız prototip; ders nLpkaA3M ASR:329 "move header navbar and footer into layout"): tasarım aynı,
     # yalnız ortak menü (TR·EN menünün içinde) ve ortak alt bilgi eklenir. Kullanıcı 05:4x: "simdiki yatirimci sayfasi siyah oyle kalsin".
     b=[JS_ISARET,dil_ui(),'<main class="sayfa">',ust(m, kendi="/yatirimci")]
-    b.append('<section class="hero hero-y"><div class="hero-sol"><h1 data-giris="1">'+S("Teknopark ve üye işletmelere alıcı getiren %s adım."%AD[0],"%s steps that bring buyers to technopark businesses."%AD[1].capitalize())+' '+kad("e5bkcnDJ","SJ9l98kf","rRE438X3","UIW8S9SA")+'</h1>'
+    b.append('<section class="hero hero-y"><div class="hero-sol"><h1 data-giris="1">'+S("Teknopark ve üye işletmelere alıcı getiren %s adım."%AD[0],"%s steps that bring buyers to technopark businesses."%AD[1].capitalize())+'</h1><p class="h1-iz">'+kad("e5bkcnDJ","SJ9l98kf","rRE438X3","UIW8S9SA")+'</p>'  # B60: kaynak izi h1'in dışında (h1 ≤ 12 kelime)
       '<div class="onbes" data-giris="2">'
       # tanım satırı: kullanıcının cümlesi birebir, kaynak izi kodu yok (cümle bir dersin değil kullanıcının); "işi bilen" hedef dilidir
       '<div class="p"><span>'+S("Recla nedir?","What is Recla?")+'</span><p>'+S(TANIM_TR,TANIM_EN)+'</p></div>'
