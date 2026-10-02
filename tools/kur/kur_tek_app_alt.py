@@ -19,6 +19,7 @@ import re
 import sys
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import gizlilik
+from kur_kampus import kampus_sil
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
@@ -683,7 +684,7 @@ def mentor(s):
     s = yama(s, '<link rel="stylesheet" href="/ortak.css">', '<style>\n' + css + '</style>', 1, 'M ortak.css göm')
     s = yama(s, '<script src="/ortak.js"></script>', '<script>\n' + js + '</script>', 1, 'M ortak.js göm')
     # E mentor-rk: /app'in Claude iPhone dili, gizlilik süzgecinden SONRA (süzgeç idempotent; bas() yine süzer)
-    return mentor_claude(gizlilik.gizle(s))
+    return kampus_sil(mentor_claude(gizlilik.gizle(s)))   # B63
 
 
 # ─────────── E mentor-rk · /app/mentor'u /app'in Claude iPhone diline taşır (TEKD-IPHONE #25) ───────────
@@ -772,7 +773,7 @@ def bas(kaynak, isle, hedef):
     ham = kaynak.read_bytes()
     s = isle(ham.decode('utf-8'))
     # GİZLİLİK (şef [2480c3] 2 Eki 18:1x): yayına giden sayfada yorum 0 · iç yol · saat damgası · commit kısaltması 0 (tools/kur/gizlilik.py)
-    s = gizlilik.gizle(s)
+    s = kampus_sil(gizlilik.gizle(s))   # B63: görünür kampüs adı 0 (tools/kur/kur_kampus.py)
     iz = {k: v for k, v in gizlilik.tara(s).items() if v}
     if iz:
         dur(f'GİZLİLİK iz kaldı {hedef}: {iz}')

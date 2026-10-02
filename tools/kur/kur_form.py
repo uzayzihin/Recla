@@ -178,7 +178,9 @@ def takip():
 {IZ_TAKIP}
 </main>
 {ONIZ_JS}"""
-    return g
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from kur_kampus import kampus_sil   # B63: Kaynak İzi çipinde kampüs adı yok
+    return kampus_sil(g)
 
 
 def bas():

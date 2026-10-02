@@ -65,11 +65,11 @@ const KURALLAR = {
     // B56 fiyat dili (şef eki · dayanak SM F1 madde 4): fiyat satırı birebir, EN aynı anlam, Kaynak İzi Pricing + GET PAID NOW aynı paragrafta
     'fiyat satırı (B56) TR + EN + iki Kaynak İzi': s => { const p = (s.match(/<p class="sa-fiyat-not"><span data-tr="Aylık abonelik ücreti[\s\S]*?<\/p>/) || [''])[0];
       const h = []; if (!p.includes(`>${FIYAT_TR}</span>`)) h.push('TR cümle yok'); if (!p.includes(`data-en="${FIYAT_EN}"`)) h.push('EN yok');
-      if (!/>Bodmxk4H · Strategic Marketing · Pricing</.test(p) || !/>vnigEOnG · Strategic Marketing · GET PAID NOW</.test(p)) h.push('Kaynak İzi çipi');
+      if (!/>Bodmxk4H · Pricing</.test(p) || !/>vnigEOnG · GET PAID NOW</.test(p)) h.push('Kaynak İzi çipi');   // B63: çip kimlik · başlık
       if (!/<div class="sa-fiyat"><small data-tr="en az"[^>]*>en az<\/small> 5\.000 \$/.test(s)) h.push('büyük rakamda "en az" yok'); return h; },
   },
 };
-// iki sayfada ortak: görünür kod çipinde kimlik varsa yanında okunur ad (kimlik · Kampüs · Başlık)
+// iki sayfada ortak: görünür kod çipinde kimlik varsa yanında okunur ad (kimlik · Başlık; B63 kampüs adı yok)
 const ADSIZ = s => [...govde(s).matchAll(/<code\b[^>]*>([^<]*)<\/code>/g)].map(m => m[1]).filter(t => /^[A-Za-z0-9]{8}$/.test(t.trim()));
 const ORTAK = { '#FF0033 · #E0002E 0': s => [...(s.match(/#FF0033|#E0002E/gi) || [])], '"müşteri" 0': s => [...(metin(s).match(/[Mm]üşteri|MÜŞTERİ/g) || [])], 'adsız kimlik çipi 0': ADSIZ };
 
@@ -78,7 +78,7 @@ test('üç sayfa: bütün kurallar geçer', () => {
     for (const [ad, fn] of Object.entries({ ...kk, ...ORTAK })) assert.deepEqual(fn(s), [], `${f} · ${ad}`); }
   const s = oku(SA); const adli = [...govde(s).matchAll(/<code class="k"[^>]*>([^<]*)<\/code>/g)].map(m => m[1]);
   assert.equal(adli.length, 27, '/satin-al kimlik çipi 27 (26 + B56 fiyat satırında Pricing ve GET PAID NOW, GEO 101 çipi o satırdan çıktı)');
-  assert.ok(adli.every(t => /^[A-Za-z0-9]{8} · (AI Automation|Strategic Marketing|Business Mastery) · \S/.test(t)), adli.find(t => !/ · /.test(t)));
+  assert.ok(adli.every(t => /^[A-Za-z0-9]{8} · \S/.test(t) && !/AI Automation|Strategic Marketing|Business Mastery/.test(t)), adli.find(t => !/ · /.test(t)));   // B63: kimlik · başlık
 });
 
 test('kırmızı örnek: taban f484e6bd sayfalarında her kural ihlal bulur', t => {
@@ -104,8 +104,8 @@ test('kırmızı örnek (onarım 1): e4eee6f1 meta + /karsilastirma Fiyat kurall
 test('üreticiler: /karsilastirma kapıları + bayt eşit · kur_form takip notsuz · EN katmanı tutarlı · ortak blok aynı', () => {
   const r = py(['tools/kur/kur_tek_kars.py', '--sina']); assert.equal(r.status, 0, r.stdout);
   assert.match(r.stdout, /✓ basılı sayfa üreticiyle eşit/);
-  const f = py(['-c', "import sys; sys.path.insert(0,'tools/kur'); import kur_form as k; t=k.takip(); s=k.tesekkur(); print(int('data-prototip-notu' in t), int('data-prototip-notu' in s), int('jmTJB6AG · Strategic Marketing' in t))"]);
-  assert.equal(f.stdout.trim(), '0 1 1', 'kur_form: takip notsuz + adlı, teşekkür kapsam dışı (değişmedi)');
+  const f = py(['-c', "import sys; sys.path.insert(0,'tools/kur'); import kur_form as k; t=k.takip(); s=k.tesekkur(); print(int('data-prototip-notu' in t), int('data-prototip-notu' in s), int('jmTJB6AG · FULL GOOGLE SEARCH ADS' in t and 'Strategic Marketing' not in t))"]);
+  assert.equal(f.stdout.trim(), '0 1 1', 'kur_form: takip notsuz + adlı (B63: kimlik · başlık, kampüs adı yok), teşekkür kapsam dışı (değişmedi)');
   const e = py(['tools/kur/kur_en.py', '--sina']); assert.equal(e.status, 0, e.stdout.slice(-400));
   const sa = py(['tools/kur/kur_satin_al.py', '--sina']); assert.equal(sa.status, 0, sa.stdout + sa.stderr);
 });

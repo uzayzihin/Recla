@@ -68,7 +68,8 @@ test('kırmızı örnek: taban 7cd1a186 kopyasında her kural ihlal bulur', t =>
 test('Kaynak İzi okunur adla (kod kimliği yerine)', () => {
   const s = oku('app/moduller/index.html');
   assert.equal((s.match(/class="kaynak"/g) || []).length, 12, 'moduller 12 Kaynak İzi etiketi');
-  assert.match(s, /Kaynak İzi · AI Automation · Booking CRM Introduction/);
+  assert.match(s, /Kaynak İzi · Booking CRM Introduction/);   // B63: kampüs adı çipte yok
+  assert.doesNotMatch(s, /Kaynak İzi · AI Automation/);
   assert.doesNotMatch(s, /kodun üstüne gelince/, 'gerçek olmayan "üstüne gelince kimlik" sözü kalktı');
 });
 
