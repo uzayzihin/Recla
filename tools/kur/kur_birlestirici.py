@@ -37,7 +37,7 @@ def asistan(sina=False):
     return 0 if not (sina and yazilan) else 1
 
 
-RC_SAYFA = ('app/runkeyboard/index.html', 'zincir/index.html')   # B6: ortak katmanı olmayan Recla sayfaları (/zincir/<site> başka marka: konmaz)
+RC_SAYFA = ('app/runkeyboard/index.html', 'zincir/index.html', 'developers/index.html')   # B6: ortak katmanı olmayan Recla sayfaları (/zincir/<site> başka marka: konmaz)
 
 
 def rcproto(sina=False):
