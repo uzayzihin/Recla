@@ -3397,8 +3397,8 @@ _GUN_ONEK = {"ÖZ-DENETİM": "Öz denetim · ", "DENETİM": "Denetim · ", "ÜRE
 _GUN_IC_KIRP = (
     (re.compile(r"(?<![\w-])(ÖZ-DENETİM|DENETİM|ÜRETİM|ONARIM|LOCAL|WORKTREE)\s*·\s*"), lambda m: _GUN_ONEK[m.group(1)]),
     (re.compile(r"\(\s*(?:LOCAL|WORKTREE)\s*\)|(?<![\w-])(?:LOCAL|WORKTREE)(?![\w-])"), ""),
-    (re.compile(r"\s*\(\s*fiş\s+20\d{6}(?:-\d{4,6})?\s*\)"), ""),
-    (re.compile(r"(fiş)\s+20\d{6}(?:-\d{4,6})?"), r"\1"),
+    (re.compile(r"\s*\(\s*[Ff]iş\s+20\d{6}(?:-\d{4,6})?\s*\)"), ""),
+    (re.compile(r"([Ff]iş(?:i|leri?)?)\s+20\d{6}(?:-\d{4,6})?(?:\s*×\d)?"), r"\1"),
     (re.compile(r"(?<!\w)(?:şef|Recla)\s+\[[0-9a-f]{6,8}\]"), "Recla"),
     (re.compile(r"(?<!\w)şef\s+[0-9a-f]{6,8}(?!\w)"), "Recla"),
     (re.compile(r"\bRecla\s+(?=[0-9]*[a-f])[0-9a-f]{6,8}(?!\w)"), "Recla"),
@@ -3418,12 +3418,13 @@ _GUN_IC_TOPARLA = ((re.compile(r"\(\s*[,;·+]?\s*\)"), ""), (re.compile(r"\(\s*[
                    (re.compile(r"(?:\s*·\s*){2,}"), " · "), (re.compile(r"\s{2,}"), " "))
 _GUN_IC_UC = ((re.compile(r"^\s*[+,;·:]\s*"), ""), (re.compile(r"\s*·\s*$"), ""))
 # Kapı ve sınama aynı deseni kullanır: kırpmadan sonra tek eşleşme kalırsa paket yazılmaz.
-_GUN_IC_IZ = re.compile(r"(?:ÖZ-DENETİM|DENETİM|ÜRETİM|ONARIM|LOCAL|WORKTREE)\s*·|(?<![\w-])(?:LOCAL|WORKTREE)(?![\w-])|fiş\s+20\d{6}"
+_GUN_IC_IZ = re.compile(r"(?:ÖZ-DENETİM|DENETİM|ÜRETİM|ONARIM|LOCAL|WORKTREE)\s*·|(?<![\w-])(?:LOCAL|WORKTREE)(?![\w-])|[Ff]iş\w*\s+20\d{6}"
                         r"|(?<!\w)şef\s+\[?[0-9a-f]{6,8}\b|\bRecla\s+(?=[0-9]*[a-f])[0-9a-f]{6,8}(?!\w)|(?<!\w)\[[0-9a-f]{6}\]"
                         r"|(?:[Kk]ullan[ıi]c[ıi]|KULLANICI)(?:n[ıi]n)?\s+(?:\d{1,2}\s+\w+\s+)?\d{1,2}:\d"
                         r"|(?<![\w-])K\d{2,3}[a-z]?(?![\w-])|\bPR\s*#\d|(?<![\w&#])#\d{1,5}(?!\w)"
                         r"|(?<!\w)[Şş]ef(?:in|e|te|i|ten|le|ler)?(?!\w)|(?<!\w)oturum\s+\[?[0-9a-f]{8}(?!\w)|[Kk]ullan[ıi]c[ıi] sözü"
-                        r"|[Mm]üşteri(?!metre)")
+                        r"|[Mm]üşteri(?!metre)"
+                        r"|(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:[Ff]iş|FİŞ|[Bb]aşsız)(?!ek|e?k[a-zçğıöşü])|[İi]şçi oturum|[Ee]ylem defter")
 
 
 _SEF_EK = {"": "", "in": "'nın", "e": "'ya", "te": "'da", "i": "'yı", "ten": "'dan", "le": " ile", "ler": " oturumları"}
@@ -3448,11 +3449,14 @@ def gun_ic_iz_kirp(s, uc=True):
     for rx, y in _GUN_IC_KIRP + _GUN_IC_TOPARLA + (_GUN_IC_UC if uc else ()):
         s = rx.sub(y, s)
     s = _kelime_katmani(s)
+    import kur_kelime
+    s = kur_kelime.prototip_cevir(kur_kelime.ic_terim(s))   # iç terim (fiş · başsız · eylem defteri) ve "prototip" → sade Türkçe; kalanı kapı yakalar
     return s.strip() if uc else s
 
 
 def gun_ic_iz_var(s):
-    return bool(isinstance(s, str) and _GUN_IC_IZ.search(s))
+    import kur_kelime
+    return bool(isinstance(s, str) and (_GUN_IC_IZ.search(s) or kur_kelime.PROTOTIP.search(s)))
 
 
 _ONAY_VAR =re.compile(r"^\s*(kullanici|evet|birlestir\s*#)|\bkullanici\s*(\d|:|'|\")")
@@ -3933,7 +3937,7 @@ def sina_gun_ic_iz():
     import copy
     kirmizi = [("LOCAL · Kayıt robotu: onarım", "Kayıt robotu: onarım"), ("WORKTREE · liste", "liste"),
                ("DENETİM · kadro", "Denetim · kadro"), ("PB v2 SONUC (fiş 20260928-2234)", "PB v2 SONUC"),
-               ("fiş 20260928-1902 GEÇER", "fiş GEÇER"), ("şef 06ca9f03", "Recla"), ("şef [87765c] kararı", "Recla kararı"),
+               ("fiş 20260928-1902 GEÇER", "görev GEÇER"), ("fişler 20260928-1856 ×2 GEÇER", "görevler GEÇER"), ("başsız oturum", "kendi başına koşu"), ("Recla’nın fişi mi", "Recla’nın görevi mi"), ("eylem defteri 21 satır", "iş kaydı 21 satır"), ("FİŞ · SATIŞ", "GÖREV · SATIŞ"), ("prototip dalına işlendi", "deneme dalına işlendi"), ("prototip robotu", "örnek sayfa robotu"), ("Prototip talimatları analizi", "Örnek talimatları analizi"), ("tip prototipi ölçüldü, taşma 0", "tip örneği ölçüldü, taşma 0"), ("şef 06ca9f03", "Recla"), ("şef [87765c] kararı", "Recla kararı"),
                ("Recla 1495f1d1 ölçtü", "Recla ölçtü"), ("eşik (kullanıcı 03:17)", "eşik (iş ortağı)"),
                ("kullanıcı 29 Eyl 01:14 onayı", "iş ortağı onayı"), ("oturum 72ebc5ec", "oturum"), ("yeni şefe devir", "yeni Recla'ya devir"),
                ("şefin kararı [kullanıcı sözü]", "Recla'nın kararı [iş ortağı sözü]"), ("müşteri portalı", "iş ortağı portalı"), ("robot arşivlendi (K38)", "robot arşivlendi"),
@@ -3944,7 +3948,7 @@ def sina_gun_ic_iz():
         y = gun_ic_iz_kirp(g)
         assert y == b and not gun_ic_iz_var(y) and gun_ic_iz_var(g), ("iç iz süzgeci", g, y)
         ok += 1
-    for temiz in ("tip prototipi ölçüldü, taşma 0", "renk #[gizli] ve #151515", "oturum açıldı", "H11 çip · 12 satır", "0K228JT kimliği"):
+    for temiz in ("tip örneği ölçüldü, taşma 0", "/prototip/asistan.css yolu", "renk #[gizli] ve #151515", "oturum açıldı", "H11 çip · 12 satır", "0K228JT kimliği", "fişek kutusu"):
         assert gun_ic_iz_kirp(temiz) == temiz and not gun_ic_iz_var(temiz), ("yeşil bozuldu", temiz)
         ok += 1
     assert gun_aktor("06ca9f03") == "Recla"
@@ -3956,13 +3960,13 @@ def sina_gun_ic_iz():
     assert gun_kapisi(paket)
     ok += 1
     for alan, deger in (("r", "şef 06ca9f03"), ("h", "LOCAL · iş"), ("o", "fiş 20260928-2234"), ("h", "kullanıcı 06:5x"), ("o", "K59 robotu"),
-                        ("h", "PR #114"), ("pr", 114)):
+                        ("h", "PR #114"), ("pr", 114), ("h", "örnek fiş reCAPTCHA")):
         kotu = copy.deepcopy(paket); kotu["satirlar"][0][alan] = deger
         try:
             gun_kapisi(kotu); raise AssertionError("kapı kaçırdı: %s" % deger)
         except HareketDurdu:
             ok += 1
-    print("sina-gun-ic-iz: %d/%d geçti (kırmızı %d · yeşil 5 · aktör · kapı yeşil · kapı kırmızı 7)" % (ok, ok, len(kirmizi)))
+    print("sina-gun-ic-iz: %d/%d geçti (kırmızı %d · yeşil 7 · aktör · kapı yeşil · kapı kırmızı 8)" % (ok, ok, len(kirmizi)))
     return ok
 
 
@@ -4039,8 +4043,8 @@ def sina_gun():
     ok += 1
     assert onay_turu("kullanıcı 18:5x: 'bunu yap'") == "var" and onay_turu("iç") == "yok" and onay_turu("") == "yok"
     ok += 1
-    temiz = "tip prototipi sayfası ölçüldü, taşma 0"
-    assert gun_suz(temiz, sozluk, frozenset({"tip", "prototipi", "sayfasi", "olculdu", "tasma"}))[0] == temiz
+    temiz = "tip örneği sayfası ölçüldü, taşma 0"
+    assert gun_suz(temiz, sozluk, frozenset({"tip", "ornegi", "sayfasi", "olculdu", "tasma"}))[0] == temiz
     ok += 1
     with tempfile.TemporaryDirectory() as d:
         kok = pathlib.Path(d)

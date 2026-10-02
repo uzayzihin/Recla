@@ -375,7 +375,8 @@ def mentor_sayfa(v, dur_tab, basim):
              '<li>Dışarı giden her mesaj (davet, taslak, karşılaştırma) senin onayınla gider.</li></ul></section>')
     g.append('<section class="bolum" aria-labelledby="sozBaslik"><h2 id="sozBaslik">Bu sayfadaki adlar</h2><dl class="sozluk">'
              '<div><dt>Uygulamada</dt><dd>recla.app/app\'te select system\'den Strategic Marketing seçilince bu 12 adım tuş olur. Tuşa basınca iş Aktif İşler\'e, '
-             'onay isteyen iş Onay\'a düşer. Bu bölüm yapım aşamasında. <a class="ikincil" href="/app">Uygulamayı aç</a></dd></div>'
+             'onay isteyen iş Onay\'a düşer. Bu bölüm yapım aşamasında. <a class="ikincil" href="/app">Uygulamayı aç</a> '
+             '<a class="ikincil" href="/app/mentor">Mentoru uygulamada aç</a></dd></div>'
              '<div><dt>Motor · §</dt><dd>Strategic Marketing motorunun bölüm numarası; adım uygulamada bu bölümün altında durur.</dd></div>'
              '<div><dt>Onay</dt><dd>Dışarı gidecek her iş önce senin önüne gelir; sen onaylamadan gitmez.</dd></div>'
              '<div><dt>Kaynak İzi</dt><dd>Adımın altındaki kısa kod, adımın dayandığı kayıtlı kaynağın kimliği. %s</dd></div>'
@@ -384,7 +385,7 @@ def mentor_sayfa(v, dur_tab, basim):
              "Teşhis görüşmesinde işinin nereden alıcı kaçırdığına birlikte bakarız.").replace("<h2>", '<h2 id="cagriBaslik">', 1) + "</section>")
     g.append(gezin([("Ana sayfa", "/"), ("Uygulama", "/app"), ("Robotlar", "/robots"), ("Zincir", "/zincir"),
                     ("CryptoHighway yolun neresinde", "/zincir/cryptohighway/mentor"), ("CryptoHighway sitesi", "/zincir/cryptohighway"),
-                    ("Run Keyboard", "/app/runkeyboard"), ("Vakalar", "/vaka")]))
+                    ("The Run Keyboard", "/app/runkeyboard"), ("Vakalar", "/vaka")]))
     g.append('<p class="guncel">Son güncelleme: %s</p>' % E(tarih(v["uretildi"])))
     return "".join(g), ids
 

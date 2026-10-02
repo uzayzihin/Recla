@@ -418,12 +418,12 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
       ac.textContent = "Ölçüldü " + saat + " · " + v.yon + ". Komut yönü bağlı değil.";
       document.getElementById("kopruYazi").textContent = "Durum: bu Mac " + saat.slice(0, 5);
       var d = v.defter;
-      if (!d || d.durum !== "okundu") govde.appendChild(okunamadi("Eylem defteri", d));
+      if (!d || d.durum !== "okundu") govde.appendChild(okunamadi("İş kaydı", d));
       else {
         var yas = d.son_yas_dk == null ? "saati okunamadı" : (d.son_yas_dk < 1 ? "az önce" : d.son_yas_dk + " dk önce");
         var tur = Object.keys(d.turler).map(function(t){ return d.turler[t] + " " + t; }).join(" · ");
         var li = d.son.map(function(r){ var x = el("li"); x.appendChild(el("time", null, r.saat)); x.appendChild(document.createTextNode(r.tur + " · " + r.hedef)); return x; });
-        govde.appendChild(kaynak("Eylem defteri · bugün " + d.satir + " hareket", d, d.son_yas_dk != null && d.son_yas_dk <= 60 ? "iyi" : "amber",
+        govde.appendChild(kaynak("İş kaydı · bugün " + d.satir + " hareket", d, d.son_yas_dk != null && d.son_yas_dk <= 60 ? "iyi" : "amber",
           "Son hareket " + d.son_saat + " (" + yas + "). En çok: " + tur + "." + (d.atlanan ? " Yasak söz ya da gizli bilgi taşıyan " + d.atlanan + " satır gösterilmedi." : ""), li));
       }
       var o = v.oturumlar;

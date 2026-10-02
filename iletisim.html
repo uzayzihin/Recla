@@ -404,10 +404,11 @@ var gr = p.querySelector('a[href="/app"]');
 MENU_EK.forEach(function (g) {
 if (p.querySelector('a[href="' + g.yol + '"]')) return;
 var alt = (g.alt || []).filter(function (x) { return !p.querySelector('a[href="' + x.yol + '"]'); });
-var ht = (g.ust === "/app" ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
+var sr = g.sonra ? p.querySelector('a[href="' + g.sonra + '"]') : null;
+var ht = (g.ust === "/app" && !sr ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
 + '<a href="' + g.yol + '">' + iki(g) + '</a>'
 + (alt.length ? '<p class="pb2-menu-alt">' + alt.map(function (x) { return '<a href="' + x.yol + '">' + iki(x) + '</a>'; }).join(" · ") + '</p>' : '') + '</div>';
-if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
+if (sr) sr.insertAdjacentHTML("afterend", ht); else if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
 });
 }
 if (ara) p.appendChild(ara);
@@ -500,7 +501,7 @@ if (w < 44) { var e4 = Math.ceil((44 - w) * 32) / 64; a.style.minWidth = (w + 2 
 });
 }
 var ADLAR = {"sistem":[["Randevu kaydı","Booking record"],["Aday zenginleştirme","Lead enrichment"],["Instagram gelen mesaj","Instagram incoming message"]],"arac":[["Claude API · Anthropic","Claude API · Anthropic"],["ChatGPT · OpenAI","ChatGPT · OpenAI"],["Perplexity · Perplexity AI","Perplexity · Perplexity AI"]]};
-var MENU_EK = [{"yol":"/app/runkeyboard","tr":"The Run Keyboard","en":"The Run Keyboard","ust":"/app"},{"yol":"/zincir","tr":"Zincir","en":"Chain","alt":[{"yol":"/zincir/pcssoft","tr":"PCSsoft","en":"PCSsoft"},{"yol":"/zincir/cryptohighway","tr":"CryptoHighway","en":"CryptoHighway"},{"yol":"/zincir/uzayzihin","tr":"uzayzihin","en":"uzayzihin"}]},{"yol":"/mentor","tr":"Mentor","en":"Mentor","alt":[{"yol":"/zincir/cryptohighway/mentor","tr":"CryptoHighway yolun neresinde","en":"Where CryptoHighway stands"}]},{"yol":"/satin-al","tr":"Satın al","en":"Buy"},{"yol":"/teshis/takip","tr":"Formdan sonra ne olur","en":"After the form"}];
+var MENU_EK = [{"yol":"/app/runkeyboard","tr":"The Run Keyboard","en":"The Run Keyboard","ust":"/app","sonra":"/geo"},{"yol":"/zincir","tr":"Zincir","en":"Chain","alt":[{"yol":"/zincir/pcssoft","tr":"PCSsoft","en":"PCSsoft"},{"yol":"/zincir/cryptohighway","tr":"CryptoHighway","en":"CryptoHighway"},{"yol":"/zincir/uzayzihin","tr":"uzayzihin","en":"uzayzihin"}]},{"yol":"/mentor","tr":"Mentor","en":"Mentor","alt":[{"yol":"/zincir/cryptohighway/mentor","tr":"CryptoHighway yolun neresinde","en":"Where CryptoHighway stands"}]},{"yol":"/satin-al","tr":"Satın al","en":"Buy"},{"yol":"/teshis/takip","tr":"Formdan sonra ne olur","en":"After the form"}];
 function slug(t) { return String(t).toLocaleLowerCase("tr").replace(/[çğıöşü]/g, function (c) { return {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u"}[c]; }).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
 function satirAdresi() {
 if (y !== "/robots") return;
@@ -626,7 +627,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList
     </thead>
     <tbody>
       <tr><td data-tr="Genel sorular, demo isteği" data-en="General questions, demo request">Genel sorular, demo isteği</td><td><a href="mailto:hello@recla.app" data-tr="hello@recla.app" data-en="hello@recla.app">hello@recla.app</a></td><td data-tr="1 iş günü" data-en="1 business day">1 iş günü</td></tr>
-      <tr><td data-tr="Alıcı kaçağı teşhisi" data-en="Buyer-leak diagnosis">Alıcı kaçağı teşhisi</td><td><a href="/#teshis-formu" data-tr="recla.app/teshis" data-en="recla.app/teshis">recla.app/teshis</a></td><td data-tr="5 dakika içinde telefon" data-en="A phone call within 5 minutes">5 dakika içinde telefon</td></tr>
+      <tr><td data-tr="Alıcı kaçağı teşhisi" data-en="Buyer-leak diagnosis">Alıcı kaçağı teşhisi</td><td><a href="/#teshis-formu" data-tr="recla.app/teshis" data-en="recla.app/teshis">recla.app/teshis</a></td><td><a href="/teshis/tesekkur" data-tr="5 dakika içinde telefon" data-en="A phone call within 5 minutes">5 dakika içinde telefon</a></td></tr>
       <tr><td data-tr="Teknik destek (mevcut kullanıcı)" data-en="Technical support (existing user)">Teknik destek (mevcut kullanıcı)</td><td><a href="mailto:destek@recla.app" data-tr="destek@recla.app" data-en="destek@recla.app">destek@recla.app</a></td><td data-tr="4 saat (mesai saatleri)" data-en="4 hours (business hours)">4 saat (mesai saatleri)</td></tr>
       <tr><td data-tr="Satış + büyük iş ortağı" data-en="Sales + large partners">Satış + büyük iş ortağı</td><td><a href="mailto:satis@recla.app" data-tr="satis@recla.app" data-en="satis@recla.app">satis@recla.app</a></td><td data-tr="2 iş günü" data-en="2 business days">2 iş günü</td></tr>
       <tr><td data-tr="Basın + medya" data-en="Press + media">Basın + medya</td><td><a href="mailto:basin@recla.app" data-tr="basin@recla.app" data-en="basin@recla.app">basin@recla.app</a></td><td data-tr="1 hafta" data-en="1 week">1 hafta</td></tr>

@@ -23,6 +23,13 @@ K = pathlib.Path(__file__).resolve().parents[2]
 KELIME = {"ortak": "iş ortağı", "alici": "alıcı", "aday": "aday"}
 DIS_AD = ("Müşterimetre",)
 HARIC = {"app/index.html", "pb/index.html"}            # /app (A, madde 6) · /pb (kural 2)
+# Ayrık E dallarının sayfaları (e-zincir-menu · e-kucuk-sayfa) o dallar birleşene dek bu katmanın dışında: dosyaların sahibi o dallar;
+#   birleşince bu küme boşaltılır ve katman onlara da uygulanır (test/yayin-ic-iz AYRI_DAL listesiyle aynı).
+AYRI_DAL = {"zincir/index.html", "zincir/pcssoft/index.html", "zincir/pcssoft/marka/index.html", "zincir/cryptohighway/index.html",
+            "zincir/cryptohighway/marka/index.html", "zincir/cryptohighway/mentor/index.html", "zincir/uzayzihin/index.html",
+            "zincir/uzayzihin/marka/index.html", "zincir/uzayzihin/hikaye/index.html", "karsilastirma/index.html",
+            "teshis/takip/index.html", "satin-al/index.html", "satin-al/sirada/index.html"}
+HARIC = HARIC | AYRI_DAL
 YAYIN_DISI = ("tools/", "node_modules/", "docs/", "outputs/", "test/", ".git/")
 # Yayımlanan düz metin dosyaları: sayfalarla aynı kural ve aynı alıntı/ölçülmüş sorgu koruması. llms.txt'nin "## Cevaplar" bölümünü
 #   kur_cevap.py yazar; o da yazmadan önce bu katmandan geçirir (kur_cevap.kelime_katmani), sonradan koşması kelimeyi geri getirmez.
@@ -105,7 +112,7 @@ IC_TERIM = (
     ("Kapıdaki robot birleşmelerinde insan sözü eylem defterinde; bu akışa taşınmıyor.",
      "İnsanın verdiği onaylar ayrı bir kayıtta tutulur; bu akışa taşınmıyor."),
     ("sözü eylem defterinin onay alanında", "sözü ayrı onay kaydında"),
-    ("eylem defterindeki", "iş kaydındaki"), ("eylem defterinde", "iş kaydında"), ("eylem defteri", "iş kaydı"),
+    ("eylem defterindeki", "iş kaydındaki"), ("eylem defterinde", "iş kaydında"), ("eylem defteri", "iş kaydı"), ("Eylem defteri", "İş kaydı"),
     ("Çıkan işi fişiyle ve kurallarıyla karşılaştırır, hükmünü yazar", "Çıkan işi verilen görevle ve kurallarıyla karşılaştırır, sonucunu yazar"),
     ("her değişikliği fişiyle karşılaştırıp hükmünü yazar", "her değişikliği verilen görevle karşılaştırıp sonucunu yazar"),
     ("çıkan işi fişiyle karşılaştırdı. Her işin fişi ve denetçi hükmü", "çıkan işi verilen görevle karşılaştırdı. Her işin görevi ve denetçi sonucu"),
@@ -119,9 +126,119 @@ IC_TERIM = (
     ("Başsız tarayıcı", "Ekransız tarayıcı"), ("başsız tarayıcı", "ekransız tarayıcı"),
     ("Başsız koşu", "Kendi başına koşu"), ("başsız koşu", "kendi başına koşu"),
     ("başsız robot", "kendi başına çalışan robot"), ("Başsız robot", "Kendi başına çalışan robot"),
+    ("Recla’nın fişi mi, iş akışı mı", "Recla’nın iş emri mi, iş akışı mı"), ("Recla'nın fişi mi, iş akışı mı", "Recla'nın iş emri mi, iş akışı mı"),
+    ("denetçisi fişiyle karşılaştırır ve hükmünü yazar", "denetçisi verilen görevle karşılaştırır ve sonucunu yazar"),
+    ("GÖREV FİŞİ", "GÖREV TANIMI"), ("Fiş dosyası", "Görev dosyası"),
+    ("kuralı fişte", "kuralı iş emrinde"), ("yasağı fişte", "yasağı iş emrinde"),
+    ("Başsız oturumu", "Kendi başına koşusu"), ("başsız oturumu", "kendi başına koşusu"),
+    ("Başsız oturum", "Kendi başına koşu"), ("başsız oturum", "kendi başına koşu"),
 )
 IC_TERIM_SAYI = re.compile(r"(?<![0-9])(\d+) fiş(?![a-zçğıöşü])")      # "182 fiş" → "182 yazılı görev"
-IC_TERIM_KALAN = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:(?:[Ff]iş(?:i|ler|in|e|te|ten|iyle|leri|lerini|ini)?|[Bb]aşsız)(?![a-zçğıöşü])|[İi]şçi oturum|[Ee]ylem defter)")
+# Kalıp ifadelerden sonra kalan "fiş" sözcüğü ekiyle birlikte "görev"e döner (fişte → görevde · FİŞİ → GÖREVİ); "fişek" gibi başka
+# sözcükler ve tanınmayan ek dokunulmaz (IC_TERIM_KALAN kapısı yakalar). Kalan "başsız" → "kendi başına".
+_FIS_EK = {"": "", "i": "i", "e": "e", "te": "de", "ten": "den", "teki": "deki", "in": "in", "ini": "ini", "ine": "ine", "inde": "inde",
+           "iyle": "iyle", "ler": "ler", "leri": "leri", "lerle": "lerle", "lerin": "lerin", "lerini": "lerini", "lere": "lere", "'e": "e", "'i": "i"}
+IC_TERIM_FIS = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])(Fiş|fiş|FİŞ)((?:'[a-zçğıöşü]+|[a-zçğıöşüİI]+)?)(?![A-Za-zÇĞİÖŞÜçğıöşü])")
+# Sayaç ekten bağımsız gövdeyi arar ("fişleriyse" gibi tabloda olmayan ek zinciri de sayılır); "afiş" · "fişek" sayılmaz.
+IC_TERIM_GOVDE = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:[Ff]iş(?!ek|e?k[a-zçğıöşü])|FİŞ|[Bb]aşsız)|[İi]şçi oturum|[Ee]ylem defter")
+IC_TERIM_NO = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])([Ff]iş|FİŞ)\s+20\d{6}(?:-\d{4,6})?")     # "fiş 20260928-0738" → "fiş" (iç numara)
+IC_TERIM_BASSIZ = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])([Bb])aşsız(?![a-zçğıöşü])")
+
+
+def _fis_gorev(m):
+    kok, ek = m.group(1), m.group(2)
+    ek_k = ek.replace("İ", "i").replace("I", "ı").lower() if kok == "FİŞ" else ek
+    if ek_k not in _FIS_EK:
+        return m.group(0)
+    y = "görev" + _FIS_EK[ek_k]
+    return y.replace("i", "İ").upper() if kok == "FİŞ" else (y[:1].upper() + y[1:] if kok == "Fiş" else y)
+
+
+# "prototip" görünür metinde yok: dürüstlük notunda "örnek" etiketi, kayıt metninde işin adı (deneme dalı · örnek sayfa robotu).
+#   Kod adı ve varlık yolu (/prototip/asistan.css · kur_prototip.py · prototip.mjs) ve ölçülmüş sorgu/alıntı dokunulmaz.
+PROTOTIP_KALIP = (("prototip dalına", "deneme dalına"), ("prototip dalları", "deneme dalları"), ("prototip dalı", "deneme dalı"),
+                  ("Prototip dalı", "Deneme dalı"), ("prototip robotu", "örnek sayfa robotu"), ("tek prototip", "tek örnek site"))
+_PROTO_EK = {"": "örnek", "i": "örneği", "e": "örneğe", "in": "örneğin", "ini": "örneğini", "ine": "örneğine", "inde": "örneğinde",
+             "iyle": "örneğiyle", "imiz": "örneğimiz", "te": "örnekte", "ten": "örnekten", "teki": "örnekteki", "ler": "örnekler",
+             "leri": "örnekleri", "lerini": "örneklerini", "lerin": "örneklerin", "lere": "örneklere", "lerde": "örneklerde", "lerle": "örneklerle",
+             "li": "örnekli", "dir": "örnektir", "tir": "örnektir"}
+PROTOTIP = re.compile(r"(?<![\w/.\-])(Prototip|prototip|PROTOT[İI]P)([a-zçğıöşü]*)(?![\w/\-]|\.[A-Za-z])")
+
+
+def _proto(m):
+    kok, ek = m.group(1), m.group(2)
+    if ek not in _PROTO_EK:
+        return m.group(0)
+    y = _PROTO_EK[ek]
+    return y.replace("i", "İ").upper() if kok.isupper() else (y[:1].upper() + y[1:] if kok[0] == "P" else y)
+
+
+def prototip_cevir(metin):
+    """Düz metin: kalıp ifadeler, sonra ekli 'prototip' → 'örnek'. Kod adı/varlık yolu dokunulmaz."""
+    if not isinstance(metin, str) or "rototip" not in metin and "ROTOT" not in metin:
+        return metin
+    for e, y in PROTOTIP_KALIP:
+        metin = metin.replace(e, y)
+    return PROTOTIP.sub(_proto, metin)
+
+
+_TIRNAK = re.compile(r"“[^”<]*”")
+_BETIK = re.compile(r"(<script\b[^>]*>)(.*?)(</script>)|(<style\b[^>]*>.*?</style>)", re.S)
+_JS_DIZGE = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+_ETIKET = re.compile(r"(<[^>]+>)")
+_OZNITELIK = re.compile(r'(\s(?:title|aria-label|alt|content|placeholder|data-tr)=")([^"]*)(")')
+
+
+def prototip_html(doc):
+    """Sayfa: <script>/<style> dışı metin düğümü + görünür öznitelik (title · aria-label · alt · content · placeholder · data-tr) +
+    betikteki boşluklu dizge (sözlük cümlesi; tek sözcüklü anahtar/kimlik dokunulmaz). Alıntı (ALINTI · “…”) birebir."""
+    sakli = []
+
+    def sakla(m):
+        sakli.append(m.group(0))
+        return "\x00P%d\x00" % (len(sakli) - 1)
+    doc = ALINTI.sub(sakla, doc)
+
+    def duz(parca):
+        out = []
+        for x in _ETIKET.split(parca):
+            if x.startswith("<"):
+                out.append(_OZNITELIK.sub(lambda a: a.group(1) + prototip_cevir(_TIRNAK.sub(sakla, a.group(2))) + a.group(3), x))
+            else:
+                out.append(prototip_cevir(_TIRNAK.sub(sakla, x)))
+        return "".join(out)
+
+    out, i = [], 0
+    for m in _BETIK.finditer(doc):
+        out.append(duz(doc[i:m.start()]))
+        if m.group(4):
+            out.append(m.group(4))
+        else:
+            out.append(m.group(1) + _JS_DIZGE.sub(lambda d: '"' + (prototip_cevir(_TIRNAK.sub(sakla, d.group(1))) if " " in d.group(1) else d.group(1)) + '"', m.group(2)) + m.group(3))
+        i = m.end()
+    out.append(duz(doc[i:]))
+    doc = "".join(out)
+    for _ in range(3):                                   # iç içe saklama (alıntı içinde tırnak) açılır
+        doc = re.sub("\x00P(\\d+)\x00", lambda m: sakli[int(m.group(1))], doc)
+    return doc
+
+
+def prototip_kalan(doc):
+    """Görünür metinde kalan 'prototip' sayısı (alıntı ve “…” hariç; betik/stil hariç; kod adı/varlık yolu hariç)."""
+    t = _TIRNAK.sub("", ALINTI.sub("", doc))
+    t = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", " ", t, flags=re.S)
+    return len(PROTOTIP.findall(re.sub(r"<[^>]+>", " ", t)))
+
+
+def ic_terim(metin):
+    """Yapım düzeninin iç terimleri → sade Türkçe (kalıp ifadeler · sayılı fiş · kalan fiş/başsız). Alıntı korumasını çağıran yapar."""
+    for e, y in IC_TERIM:
+        metin = metin.replace(e, y)
+    metin = IC_TERIM_SAYI.sub(r"\1 yazılı görev", metin)
+    metin = IC_TERIM_NO.sub(r"\1", metin)
+    metin = IC_TERIM_FIS.sub(_fis_gorev, metin)
+    return IC_TERIM_BASSIZ.sub(lambda m: ("K" if m.group(1) == "B" else "k") + "endi başına", metin)
+IC_TERIM_KALAN = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:(?:[Ff]iş(?:i|ler|in|e|te|ten|iyle|leri|lerini|ini)?|[Bb]aşsız)(?![a-zçğıöşü])|[İi]şçi oturum|[Ee]ylem defter|FİŞ)")
 
 
 class KelimeDurdu(Exception):
@@ -211,9 +328,7 @@ def donustur(metin, ad="sayfa"):
         metin = metin.replace(e, y)
     for e, y in IC_IZ:
         metin = metin.replace(e, y)
-    for e, y in IC_TERIM:
-        metin = metin.replace(e, y)
-    metin = IC_TERIM_SAYI.sub(r"\1 yazılı görev", metin)
+    metin = ic_terim(metin)
     for i, d in enumerate(DIS_AD):
         metin = metin.replace("\x00D%d\x00" % i, d)
     for i, a_ in enumerate(alinti):
@@ -230,7 +345,7 @@ def kalan(metin):
             metin = metin.replace(sar[0] + q + sar[1], sar[0] + sar[1])
     for d in DIS_AD:
         metin = metin.replace(d, "")
-    return len(re.findall(r"(?i)m[üu]şter[iı]", metin)) + len(re.findall(r"(?i)lider robot|lead robot", metin))
+    return len(re.findall(r"(?i)m[üu]şter[iı]", metin)) + len(re.findall(r"(?i)lider robot|lead robot", metin)) + len(IC_TERIM_GOVDE.findall(metin))
 
 
 def sayfalar(secili=None):
@@ -304,6 +419,8 @@ def bas(secili=None):
         r = p.relative_to(K).as_posix()
         s = p.read_text(encoding="utf-8")
         y, say = donustur(s, r)
+        if r.endswith(".html"):
+            y = prototip_html(y)                   # görünür "prototip" → örnek (kod adı · varlık yolu · alıntı birebir)
         if kalan(y):
             raise KelimeDurdu("%s: dönüşümden sonra %d 'müşteri' kaldı. BASILMADI" % (r, kalan(y)))
         if y != s:
@@ -351,6 +468,12 @@ def sina():
                   ('"q": "reklamdan sonra müşteri kaybı"', '"q": "reklamdan sonra müşteri kaybı"'),
                   ("<p>reklamdan sonra müşteri kaybı olur</p>", "<p>reklamdan sonra alıcı kaybı olur</p>"),
                   ("<p>kullanıcı: “müşterilerime yazdım” dedi</p>", "<p>kullanıcı: “müşterilerime yazdım” dedi</p>")]
+    yesil += [("Satırda tuş (Recla’nın fişi mi, iş akışı mı)", "Satırda tuş (Recla’nın iş emri mi, iş akışı mı)"),
+              ("<td>GÖREV FİŞİ · satış robotu</td><td>FİŞ · KURULUM robotu</td>", "<td>GÖREV TANIMI · satış robotu</td><td>GÖREV · KURULUM robotu</td>"),
+              ("Başsız oturumu olup (başsız oturum sayısıyla)", "Kendi başına koşusu olup (kendi başına koşu sayısıyla)"),
+              ("sır diske yazılmaz kuralı fişte", "sır diske yazılmaz kuralı iş emrinde"), ("PR #59 fişini kapat", "PR #59 görevini kapat"), ("YALNIZ PROTOTİP · fiş 20260928-0738 · kullanıcı", "YALNIZ PROTOTİP · görev · kullanıcı"), ("Eylem defteri · bugün", "İş kaydı · bugün"),
+              ("Koltuk bir afişte değil, fişek değil", "Koltuk bir afişte değil, fişek değil"),
+              ("<p>kullanıcı: “fişi uygula” dedi</p>", "<p>kullanıcı: “fişi uygula” dedi</p>")]
     g = sum(donustur(a)[0] == b for a, b in yesil)
     for a, b in yesil:
         if donustur(a)[0] != b:
@@ -366,8 +489,17 @@ def sina():
     kirmizi += "İş ortağı bulma" not in donustur("Müşteri bulma robotu")[0]   # C2 · B5: önceki uç (6ebffb0c) bunu basıyordu
     kirmizi += kalan("- [Kayıt](https://recla.app/x): Müşteri adı basılmaz.") == 1   # düz metin (llms.txt satırı) de sayılır
     kirmizi += all(any(p == K / m for p in sayfalar()) for m in METIN_DOSYA if (K / m).is_file())   # llms.txt varsayılan kapsamda
-    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/7" % (g, len(yesil), kirmizi))
-    return g == len(yesil) and kirmizi == 7
+    kirmizi += kalan("işin fişleriyse burada") == 1   # tanınmayan ekli iç terim dönmez, sayaç yakalar
+    kirmizi += kalan("örnek fiş · başsız koşu · eylem defteri") == 3 and kalan(donustur("örnek fiş · başsız koşu · eylem defteri")[0]) == 0
+    kirmizi += kalan("Koltuk bir afişte, fişek") == 0   # başka sözcük sayılmaz
+    ph = ('<p title="Bu prototip">Bu bir prototip. Bu prototipte kayıt yok.</p><link href="/prototip/asistan.css"><td>kur_prototip.py</td>'
+          '<q>prototip</q><span>kullanıcı: “prototipler istiyorum.”</span><script>var T={"k1":"Bu bir prototip","k":"prototip"};var prototip=1;</script>')
+    py = prototip_html(ph)
+    kirmizi += prototip_kalan(ph) == 2 and prototip_kalan(py) == 0                       # kırmızı: görünür 2 → 0
+    kirmizi += py == ph.replace("Bu prototip\"", "Bu örnek\"").replace("Bu bir prototip. Bu prototipte", "Bu bir örnek. Bu örnekte").replace('"Bu bir prototip"', '"Bu bir örnek"')  # yol · kod adı · alıntı · anahtar birebir
+    kirmizi += prototip_cevir("prototip dalına işlendi · prototip robotu · prototiplerimizdeki") == "deneme dalına işlendi · örnek sayfa robotu · prototiplerimizdeki"   # tanınmayan ek dönmez
+    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/13" % (g, len(yesil), kirmizi))
+    return g == len(yesil) and kirmizi == 13
 
 
 if __name__ == "__main__":

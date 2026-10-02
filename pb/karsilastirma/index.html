@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Altı kuşak, aynı altı ekran · Recla</title>
 <style>
-/* PB v2 sütunu (fiş 20260928-2234) · PB karşılaştırması (28 Eyl 19:4x) · YALNIZ PROTOTİP · taban: P4 karşılaştırması (artifact J3ZfDK6FAx3bgCkWZjHhvA, plan-anlik/20260928-APP-PROTOTIP-4/index.html) + PB sütunu */
+/* PB v2 sütunu (görev) · PB karşılaştırması (28 Eyl 19:4x) · YALNIZ PROTOTİP · taban: P4 karşılaştırması (artifact J3ZfDK6FAx3bgCkWZjHhvA, plan-anlik/20260928-APP-PROTOTIP-4/index.html) + PB sütunu */
 :root{--zemin:#F6F4EF;--yuzey:#FFFFFF;--murekkep:#1B1A17;--murekkep2:#56544E;--cizgi:rgba(27,26,23,.14);--mono:ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--zemin:#121110;--yuzey:#1B1A17;--murekkep:#F6F4EF;--murekkep2:#B9B6AC;--cizgi:rgba(246,244,239,.14);color-scheme:dark}}
 :root[data-theme="dark"]{--zemin:#121110;--yuzey:#1B1A17;--murekkep:#F6F4EF;--murekkep2:#B9B6AC;--cizgi:rgba(246,244,239,.14);color-scheme:dark}
@@ -246,10 +246,11 @@ var gr = p.querySelector('a[href="/app"]');
 MENU_EK.forEach(function (g) {
 if (p.querySelector('a[href="' + g.yol + '"]')) return;
 var alt = (g.alt || []).filter(function (x) { return !p.querySelector('a[href="' + x.yol + '"]'); });
-var ht = (g.ust === "/app" ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
+var sr = g.sonra ? p.querySelector('a[href="' + g.sonra + '"]') : null;
+var ht = (g.ust === "/app" && !sr ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
 + '<a href="' + g.yol + '">' + iki(g) + '</a>'
 + (alt.length ? '<p class="pb2-menu-alt">' + alt.map(function (x) { return '<a href="' + x.yol + '">' + iki(x) + '</a>'; }).join(" · ") + '</p>' : '') + '</div>';
-if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
+if (sr) sr.insertAdjacentHTML("afterend", ht); else if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
 });
 }
 if (ara) p.appendChild(ara);
@@ -342,7 +343,7 @@ if (w < 44) { var e4 = Math.ceil((44 - w) * 32) / 64; a.style.minWidth = (w + 2 
 });
 }
 var ADLAR = {"sistem":[["Randevu kaydı","Booking record"],["Aday zenginleştirme","Lead enrichment"],["Instagram gelen mesaj","Instagram incoming message"]],"arac":[["Claude API · Anthropic","Claude API · Anthropic"],["ChatGPT · OpenAI","ChatGPT · OpenAI"],["Perplexity · Perplexity AI","Perplexity · Perplexity AI"]]};
-var MENU_EK = [{"yol":"/app/runkeyboard","tr":"The Run Keyboard","en":"The Run Keyboard","ust":"/app"},{"yol":"/zincir","tr":"Zincir","en":"Chain","alt":[{"yol":"/zincir/pcssoft","tr":"PCSsoft","en":"PCSsoft"},{"yol":"/zincir/cryptohighway","tr":"CryptoHighway","en":"CryptoHighway"},{"yol":"/zincir/uzayzihin","tr":"uzayzihin","en":"uzayzihin"}]},{"yol":"/mentor","tr":"Mentor","en":"Mentor","alt":[{"yol":"/zincir/cryptohighway/mentor","tr":"CryptoHighway yolun neresinde","en":"Where CryptoHighway stands"}]},{"yol":"/satin-al","tr":"Satın al","en":"Buy"},{"yol":"/teshis/takip","tr":"Formdan sonra ne olur","en":"After the form"}];
+var MENU_EK = [{"yol":"/app/runkeyboard","tr":"The Run Keyboard","en":"The Run Keyboard","ust":"/app","sonra":"/geo"},{"yol":"/zincir","tr":"Zincir","en":"Chain","alt":[{"yol":"/zincir/pcssoft","tr":"PCSsoft","en":"PCSsoft"},{"yol":"/zincir/cryptohighway","tr":"CryptoHighway","en":"CryptoHighway"},{"yol":"/zincir/uzayzihin","tr":"uzayzihin","en":"uzayzihin"}]},{"yol":"/mentor","tr":"Mentor","en":"Mentor","alt":[{"yol":"/zincir/cryptohighway/mentor","tr":"CryptoHighway yolun neresinde","en":"Where CryptoHighway stands"}]},{"yol":"/satin-al","tr":"Satın al","en":"Buy"},{"yol":"/teshis/takip","tr":"Formdan sonra ne olur","en":"After the form"}];
 function slug(t) { return String(t).toLocaleLowerCase("tr").replace(/[çğıöşü]/g, function (c) { return {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u"}[c]; }).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
 function satirAdresi() {
 if (y !== "/robots") return;
@@ -415,12 +416,12 @@ addEventListener("load", function () { yerelBag(); hedefler(); erisim(); setTime
 window.__pb2Hedef = hedefler;
 } catch (e) { if (window.console) console.error("pb2-site", e); }
 })();</script><!--/rc-proto--><!--rc-canli-css--><style id="rc-canli-css">#rc-serit,#rc-harita,#rc-gorunum,#rc-serit-yer{display:none!important}html.rc-app .yan-not,html.rc-app .renk-serit{display:none!important}html.rc-app body{margin:0}html.rc-app .bb-app{margin:0}@media (min-width:640px) and (min-height:700px){html.rc-app:root{--gu:0px;--ga:0px}html.rc-app body{background:var(--bg)}html.rc-app #kok .sahne{padding:0!important;gap:0!important}html.rc-app #kok .cihaz{width:min(733px,100%)!important;height:100%!important;border-radius:0!important;box-shadow:none!important}html.rc-app .durum-cubugu,html.rc-app .ada,html.rc-app .ev-cizgisi{display:none!important}}</style><!--/rc-canli-css--></head>
-<body><div id="rc-kopya" role="note"><b>Karşılaştırma kopyası</b><span>PB v2 · 28 Eyl 23:33 (0b87db8) · prototipin yerine geçmez</span><a href="/pb/karsilastirma">PB v2 karşılaştırması</a><a href="/app">güncel /app →</a></div>
+<body><div id="rc-kopya" role="note"><b>Karşılaştırma kopyası</b><span>PB v2 · 28 Eyl 23:33 (0b87db8) · örneğin yerine geçmez</span><a href="/pb/karsilastirma">PB v2 karşılaştırması</a><a href="/app">güncel /app →</a></div>
 <main><header class="ust ust-menu pb2-yer" aria-label="Recla"></header>
   <div class="ust">
     <h1>Altı kuşak, aynı altı ekran</h1>
-    <p>En eski /app · mevcut /app · Prototip 3 · Prototip 4 · <b>PB</b> (Prototip 4'ün akışları, Recla Beyni tasarım diliyle) · <b>PB v2</b> (aynı akışlar; Claude iPhone zemini ve yazısı, robotlar zeminde, sistem seçici). 375 pt, aynı altı ekran; yan yana ya da tek tek.</p>
-    <p>PB'yi gez: <a href="/pb#a">/pb#a</a> (işi olan) · <a href="/pb#b">/pb#b</a> (yeni üye) · <a href="/pb#c">/pb#c</a> (işini bağlayan) · her ekran derin bağlantıyla: <code>/pb#a-&lt;ekran&gt;</code>. PB v2 yeni ekranlar: <a href="/pb#a-sistemsec">/pb#a-sistemsec</a> (sistem seç) · <a href="/pb#a-baglam">/pb#a-baglam</a> (bağlam ekle). Zemin anahtarı şeritte: düz ↔ kareli. Hiçbir prototip onaylı değil.</p>
+    <p>En eski /app · mevcut /app · Örnek 3 · Örnek 4 · <b>PB</b> (Örnek 4'ün akışları, Recla Beyni tasarım diliyle) · <b>PB v2</b> (aynı akışlar; Claude iPhone zemini ve yazısı, robotlar zeminde, sistem seçici). 375 pt, aynı altı ekran; yan yana ya da tek tek.</p>
+    <p>PB'yi gez: <a href="/pb#a">/pb#a</a> (işi olan) · <a href="/pb#b">/pb#b</a> (yeni üye) · <a href="/pb#c">/pb#c</a> (işini bağlayan) · her ekran derin bağlantıyla: <code>/pb#a-&lt;ekran&gt;</code>. PB v2 yeni ekranlar: <a href="/pb#a-sistemsec">/pb#a-sistemsec</a> (sistem seç) · <a href="/pb#a-baglam">/pb#a-baglam</a> (bağlam ekle). Zemin anahtarı şeritte: düz ↔ kareli. Hiçbir örnek onaylı değil.</p>
     <p class="et">Görseller: en eski · mevcut · P3 · P4 = P4 karşılaştırmasının çekimleri (plan-anlik/20260928-APP-PROTOTIP-4/gorsel, 28 Eyl) · PB = bu dalın /pb çekimi (pb-cek.mjs, 375×812).</p>
   </div>
   <div class="kip" role="group" aria-label="Görünüm"><button type="button" id="kip-yan" aria-pressed="true">Yan yana</button><button type="button" id="kip-tek" aria-pressed="false">Tek tek</button></div>
@@ -430,10 +431,10 @@ window.__pb2Hedef = hedefler;
 </main>
 <script>
 (() => {
-  const KUSAK = [["eski", "En eski", "16 May · 0adbd21"], ["mevcut", "Mevcut /app", "origin/main 1efd2b6"], ["p3", "Prototip 3", "#FF0033"], ["p4", "Prototip 4", "#FF0033"], ["pb", "PB", "Recla Beyni"], ["pb2", "PB v2", "Claude iPhone zemini"]];
+  const KUSAK = [["eski", "En eski", "16 May · 0adbd21"], ["mevcut", "Mevcut /app", "origin/main 1efd2b6"], ["p3", "Örnek 3", "#FF0033"], ["p4", "Örnek 4", "#FF0033"], ["pb", "PB", "Recla Beyni"], ["pb2", "PB v2", "Claude iPhone zemini"]];
   const EKSIK_ESKI = "En eski sürümde 4 ekran var: kurulum, sohbet, katalog, ayarlar (index.html:702).";
   const EKRAN = [
-    ["Girişsiz", "ilk açılış", {eski: ["eski-onboarding", "Kurulum 1/4"], mevcut: ["mevcut-girissiz", "Giriş kapısı"], p3: [null, "Prototip 3'te girişsiz ekran yok"], p4: ["giris", "Giriş"], pb: ["pb-giris", "Giriş"], pb2: ["pb2-giris", "Giriş"]}],
+    ["Girişsiz", "ilk açılış", {eski: ["eski-onboarding", "Kurulum 1/4"], mevcut: ["mevcut-girissiz", "Giriş kapısı"], p3: [null, "Örnek 3'te girişsiz ekran yok"], p4: ["giris", "Giriş"], pb: ["pb-giris", "Giriş"], pb2: ["pb2-giris", "Giriş"]}],
     ["Girişli ana", "bugün ne yapalım", {eski: ["eski-home", "Sohbet"], mevcut: ["mevcut-girisli", "Ana"], p3: ["p3-girisli", "Ana"], p4: ["p4ff-girisli", "A · CryptoHighway"], pb: ["pb-girisli", "A · CryptoHighway"], pb2: ["pb2-girisli", "A · sistem hapı"]}],
     ["Sol menü", "≡", {eski: ["eski-catalog", "≡ Katalog'u açar"], mevcut: ["mevcut-menu", "Yan menü"], p3: ["p3-menu", "Çekmece"], p4: ["p4ff-menu", "En üstte iş seçici"], pb: ["pb-menu", "En üstte iş seçici"], pb2: ["pb2-menu", "En üstte iş seçici"]}],
     ["Robot kartı", "Adımlar · Kurallar", {eski: [null, EKSIK_ESKI], mevcut: ["mevcut-robot-kart", "Strategic Marketing"], p3: ["p3-robot-kart", "Strategic Marketing"], p4: ["p4ff-robot-kart", "Strategic Marketing"], pb: ["pb-robot-kart", "Strategic Marketing"], pb2: ["pb2-robot-kart", "Strategic Marketing"]}],

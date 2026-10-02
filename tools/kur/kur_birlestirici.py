@@ -3,6 +3,8 @@
 # E dalgası parçalarının (tools/kur/parca/*.json) sayfalara dokunan ortak işleri; her adım tekrar koşturulabilir (yerinde, sayım kapılı).
 #   B19 · asistan: parca/asistan.json "ekle" → kapsamdaki her sayfaya <link> (</head> öncesi) + <script defer> (</body> öncesi)
 #   python3 tools/kur/kur_birlestirici.py --asistan [--sina]
+#   ic-bag: tek sayfadan bağ alan sayfalara kendi bağlamındaki ikinci bir sayfadan statik bağ (IC_BAG; sayfa üreticilerinden sonra koşar)
+#   python3 tools/kur/kur_birlestirici.py --ic-bag [--sina]
 import json, pathlib, sys
 
 K = pathlib.Path(__file__).resolve().parents[2]
@@ -90,12 +92,71 @@ def robot(sina=False):
     return 0 if not (sina and yaz) else 1
 
 
+# İç bağ listesi · (bağ veren sayfa, eski parça, yeni parça). Yeni parça sayfada bir kez varsa geçer; yoksa eski parça tam bir kez bulunup değişir; başka sayı = DURUR.
+IC_BAG = [
+    ('mentor/index.html',  # /app/mentor
+     '<a class="ikincil" href="/app" data-tr="Uygulamayı aç" data-en="Open the app">Uygulamayı aç</a>',
+     '<a class="ikincil" href="/app" data-tr="Uygulamayı aç" data-en="Open the app">Uygulamayı aç</a>'
+     ' <a class="ikincil" href="/app/mentor" data-tr="Mentoru uygulamada aç" data-en="Open the mentor in the app">Mentoru uygulamada aç</a>'),
+    ('robots/hareket/index.html',  # /robots/kadro
+     '<p class="hk-baslik"><span data-i18n="k103">',
+     '<p class="hh-kisa"><a href="/robots/kadro" data-tr="Bu işleri yapan kadro, ad ad →" data-en="The team doing this work, by name →">'
+     'Bu işleri yapan kadro, ad ad →</a></p><p class="hk-baslik"><span data-i18n="k103">'),
+    ('vaka/recla-geo/index.html',  # /vaka/oncesi-sonrasi
+     '</section><section class="son">',
+     '<p><a href="/vaka/oncesi-sonrasi" data-tr="Öncesi ve sonrası: ölçülmüş işler →" data-en="Before and after: measured work →">'
+     'Öncesi ve sonrası: ölçülmüş işler →</a></p></section><section class="son">'),
+    ('iletisim.html',  # /teshis/tesekkur: "5 dakika içinde telefon" satırı, formdan sonra sırada ne olduğunu anlatan sayfaya
+     '<td data-tr="5 dakika içinde telefon" data-en="A phone call within 5 minutes">5 dakika içinde telefon</td>',
+     '<td><a href="/teshis/tesekkur" data-tr="5 dakika içinde telefon" data-en="A phone call within 5 minutes">5 dakika içinde telefon</a></td>'),
+]
+
+
+def ic_bag_uygula(metin, eski, yeni):
+    """(yeni metin, durum) · durum: 'yerinde' | 'uygulandı' | hata dizgesi."""
+    if metin.count(yeni) == 1:
+        return metin, 'yerinde'
+    if metin.count(yeni) > 1:
+        return metin, 'yeni parça %d kez' % metin.count(yeni)
+    if metin.count(eski) != 1:
+        return metin, 'eski parça %d kez (1 beklenir)' % metin.count(eski)
+    return metin.replace(eski, yeni, 1), 'uygulandı'
+
+
+def ic_bag(sina=False):
+    hata, yazilan = [], []
+    for yol, eski, yeni in IC_BAG:
+        f = K / yol
+        if not f.exists():
+            hata.append('%s yok' % yol); continue
+        s = f.read_text(encoding='utf-8')
+        t, durum = ic_bag_uygula(s, eski, yeni)
+        if durum not in ('yerinde', 'uygulandı'):
+            hata.append('%s: %s' % (yol, durum)); continue
+        if durum == 'uygulandı':
+            yazilan.append(yol)
+            if not sina: f.write_text(t, encoding='utf-8')
+    if sina:
+        kirmizi = 0
+        ornekler = [('<p>z</p>', 'hata'), ('<i>a</i><i>a</i>', 'hata'), ('<b>a</b><b>a</b>', 'hata'), ('<i>a</i>', 'uygulandı'), ('<b>a</b>', 'yerinde')]
+        for metin, beklenen in ornekler:
+            _, d = ic_bag_uygula(metin, '<i>a</i>', '<b>a</b>')
+            kirmizi += (d if d in ('uygulandı', 'yerinde') else 'hata') == beklenen
+        print('ic-bag kırmızı sınama %d/%d' % (kirmizi, len(ornekler)))
+        if kirmizi != len(ornekler): hata.append('kırmızı sınama %d/%d' % (kirmizi, len(ornekler)))
+    if hata: sys.exit('DURDU · ic-bag: ' + ' · '.join(hata))
+    print('ic-bag: %d bağ · %s %d %s' % (len(IC_BAG), 'uygulanacak' if sina else 'uygulandı', len(yazilan), yazilan))
+    return 1 if (sina and yazilan) else 0
+
+
 if __name__ == '__main__':
     if '--robot' in sys.argv[1:]:
         sys.exit(robot('--sina' in sys.argv[1:]))
     if '--rcproto' in sys.argv[1:]:
         sys.exit(rcproto('--sina' in sys.argv[1:]))
     a = sys.argv[1:]
+    if '--ic-bag' in a:
+        sys.exit(ic_bag('--sina' in a))
     if '--asistan' in a:
         sys.exit(asistan('--sina' in a))
     sys.exit(__doc__ or 'kullanım: --asistan [--sina]')

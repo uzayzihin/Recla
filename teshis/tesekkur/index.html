@@ -404,10 +404,11 @@ var gr = p.querySelector('a[href="/app"]');
 MENU_EK.forEach(function (g) {
 if (p.querySelector('a[href="' + g.yol + '"]')) return;
 var alt = (g.alt || []).filter(function (x) { return !p.querySelector('a[href="' + x.yol + '"]'); });
-var ht = (g.ust === "/app" ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
+var sr = g.sonra ? p.querySelector('a[href="' + g.sonra + '"]') : null;
+var ht = (g.ust === "/app" && !sr ? '<div class="pb2-menu-alt pb2-menu-giris" data-menu-ek>' : '<div class="pb2-menu-ek" data-menu-ek>')
 + '<a href="' + g.yol + '">' + iki(g) + '</a>'
 + (alt.length ? '<p class="pb2-menu-alt">' + alt.map(function (x) { return '<a href="' + x.yol + '">' + iki(x) + '</a>'; }).join(" · ") + '</p>' : '') + '</div>';
-if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
+if (sr) sr.insertAdjacentHTML("afterend", ht); else if (g.ust === "/app" && gr) gr.insertAdjacentHTML("afterend", ht); else if (ara && ara.parentNode === p) ara.insertAdjacentHTML("beforebegin", ht); else p.insertAdjacentHTML("beforeend", ht);
 });
 }
 if (ara) p.appendChild(ara);
@@ -500,7 +501,7 @@ if (w < 44) { var e4 = Math.ceil((44 - w) * 32) / 64; a.style.minWidth = (w + 2 
 });
 }
 var ADLAR = {"sistem":[["Randevu kaydı","Booking record"],["Aday zenginleştirme","Lead enrichment"],["Instagram gelen mesaj","Instagram incoming message"]],"arac":[["Claude API · Anthropic","Claude API · Anthropic"],["ChatGPT · OpenAI","ChatGPT · OpenAI"],["Perplexity · Perplexity AI","Perplexity · Perplexity AI"]]};
-var MENU_EK = [{"yol":"/app/runkeyboard","tr":"The Run Keyboard","en":"The Run Keyboard","ust":"/app"},{"yol":"/zincir","tr":"Zincir","en":"Chain","alt":[{"yol":"/zincir/pcssoft","tr":"PCSsoft","en":"PCSsoft"},{"yol":"/zincir/cryptohighway","tr":"CryptoHighway","en":"CryptoHighway"},{"yol":"/zincir/uzayzihin","tr":"uzayzihin","en":"uzayzihin"}]},{"yol":"/mentor","tr":"Mentor","en":"Mentor","alt":[{"yol":"/zincir/cryptohighway/mentor","tr":"CryptoHighway yolun neresinde","en":"Where CryptoHighway stands"}]},{"yol":"/satin-al","tr":"Satın al","en":"Buy"},{"yol":"/teshis/takip","tr":"Formdan sonra ne olur","en":"After the form"}];
+var MENU_EK = [{"yol":"/app/runkeyboard","tr":"The Run Keyboard","en":"The Run Keyboard","ust":"/app","sonra":"/geo"},{"yol":"/zincir","tr":"Zincir","en":"Chain","alt":[{"yol":"/zincir/pcssoft","tr":"PCSsoft","en":"PCSsoft"},{"yol":"/zincir/cryptohighway","tr":"CryptoHighway","en":"CryptoHighway"},{"yol":"/zincir/uzayzihin","tr":"uzayzihin","en":"uzayzihin"}]},{"yol":"/mentor","tr":"Mentor","en":"Mentor","alt":[{"yol":"/zincir/cryptohighway/mentor","tr":"CryptoHighway yolun neresinde","en":"Where CryptoHighway stands"}]},{"yol":"/satin-al","tr":"Satın al","en":"Buy"},{"yol":"/teshis/takip","tr":"Formdan sonra ne olur","en":"After the form"}];
 function slug(t) { return String(t).toLocaleLowerCase("tr").replace(/[çğıöşü]/g, function (c) { return {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u"}[c]; }).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
 function satirAdresi() {
 if (y !== "/robots") return;
@@ -660,7 +661,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList
 <section class="tf-ust" aria-labelledby="tf-baslik"><span class="tf-tik" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
 <h1 id="tf-baslik" data-tf="ad" data-tf-dolu="Alındı, {ad}." data-tr="Teşhis isteğin alındı." data-en="Your diagnosis request was received.">Teşhis isteğin alındı.</h1>
 <p class="rc-legal__sub" data-tf="is" data-tf-dolu="&lt;b&gt;{is}&lt;/b&gt; için teşhis sırasına girdin." data-tr="İşletmen teşhis sırasına girdi." data-en="Your business is in the diagnosis queue.">İşletmen teşhis sırasına girdi.</p>
-<p class="tf-not" data-prototip-notu><b data-tr="Prototip." data-en="Prototype.">Prototip.</b> <span data-tr="Bu ekranda form hiçbir yere gönderilmez: arama ve e-posta gelmez. Canlıda aynı ekran formdan sonra açılır." data-en="On this screen the form is not sent anywhere: no call and no email will come. In live use the same screen opens after the form.">Bu ekranda form hiçbir yere gönderilmez: arama ve e-posta gelmez. Canlıda aynı ekran formdan sonra açılır.</span></p>
+<p class="tf-not" data-prototip-notu><b data-tr="Örnek." data-en="Prototype.">Örnek.</b> <span data-tr="Bu ekranda form hiçbir yere gönderilmez: arama ve e-posta gelmez. Canlıda aynı ekran formdan sonra açılır." data-en="On this screen the form is not sent anywhere: no call and no email will come. In live use the same screen opens after the form.">Bu ekranda form hiçbir yere gönderilmez: arama ve e-posta gelmez. Canlıda aynı ekran formdan sonra açılır.</span></p>
 </section>
 <section aria-labelledby="tf-sira"><h2 id="tf-sira" data-tr="Sırada ne var" data-en="What&#x27;s next">Sırada ne var</h2>
 <ol class="tf-adim">
