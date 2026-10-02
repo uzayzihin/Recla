@@ -149,7 +149,20 @@ APP_UST = ('<header class="app-ust"><button type="button" class="yuv" aria-label
            '<a class="orta" href="/" aria-label="Recla · recla.app ana sayfa"><b>Recla</b><small>satış robotu</small></a>'
            '<button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>\n'
            '<script id="app-ust-js">(function(){try{var d=document;d.querySelectorAll("[data-app-ust]").forEach(function(b){b.addEventListener("click",function(){var a=window.__rcApp;if(!a)return;'
-           'if(b.getAttribute("data-app-ust")==="menu"){if(a.cekmeceAc)a.cekmeceAc();}else if(a.yeniSohbet)a.yeniSohbet("");});});}catch(e){}})();</script>\n')
+           'if(b.getAttribute("data-app-ust")==="menu"){if(a.cekmeceAc)a.cekmeceAc();}else if(a.yeniSohbet)a.yeniSohbet("");});});}catch(e){}})();</script>\n'
+           '<script id="app-erisim-js">(function(){var d=document,acan=null,son=null,kul=0;'
+           'function od(a){return [].slice.call(a.querySelectorAll("a[href],button:not([disabled]),input,select,textarea,[tabindex]")).filter(function(e){return e.getAttribute("tabindex")!=="-1"&&e.getClientRects().length;});}'
+           'function esle(){var a=d.querySelector("aside.cekmece");if(!a)return;var g=a.getAttribute("aria-hidden")==="true";if(g===son)return;son=g;'
+           'if(g){a.setAttribute("inert","");if(Date.now()-kul<2000&&acan&&acan.isConnected&&(d.activeElement===d.body||!d.activeElement))acan.focus({preventScroll:true});}'
+           'else{a.removeAttribute("inert");if(Date.now()-kul>=2000)return;setTimeout(function(){var l=[].slice.call(a.querySelectorAll("a[href],button:not([disabled]),input,select,textarea"));l=l.filter(function(e){return e.getClientRects().length;});if(l[0])l[0].focus({preventScroll:true});},60);}}'
+           'd.addEventListener("pointerdown",function(e){kul=Date.now();var b=e.target.closest&&e.target.closest("button,a");if(b&&!b.closest("aside.cekmece"))acan=b;},true);'
+           'd.addEventListener("keydown",function(e){kul=Date.now();var a=d.querySelector("aside.cekmece");if(!a)return;var acik=a.getAttribute("aria-hidden")!=="true";'
+           'if(!acik){if((e.key==="Enter"||e.key===" ")&&d.activeElement&&d.activeElement.closest&&!d.activeElement.closest("aside.cekmece"))acan=d.activeElement;return;}'
+           'var tam=a.getBoundingClientRect().width>=innerWidth*0.6;'
+           'if(e.key==="Escape"){var r=window.__rcApp;if(r&&r.cekmeceKapat){e.preventDefault();r.cekmeceKapat();}}'
+           'else if(e.key==="Tab"&&tam){var l=[].slice.call(a.querySelectorAll("a[href],button:not([disabled]),input,select,textarea")).filter(function(x){return x.getClientRects().length;});if(!l.length)return;'
+           'var i=l.indexOf(d.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();l[l.length-1].focus();}else if(!e.shiftKey&&(i<0||i===l.length-1)){e.preventDefault();l[0].focus();}}},true);'
+           'new MutationObserver(esle).observe(d.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["aria-hidden"]});esle();})();</script>\n')
 YASAK_APP = ['Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'Sohbetler', 'Şu an çalışılanlar', 'Çıktılar', 'seçim senin', 'Rea' + 'der Cla' + 'ude']
 
 

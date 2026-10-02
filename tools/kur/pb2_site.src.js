@@ -342,8 +342,36 @@
       d.body.appendChild(f);
       altEk(f.querySelector(".pb2-dip-ic"));
     }
-    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); altBilgi(); o.disconnect(); yerelBag(); tipBirle(); satirAdresi(); dilUygula(); hedefler(); });
-    addEventListener("load", function () { yerelBag(); hedefler(); setTimeout(function () { yerelBag(); hedefler(); }, 800); });
+    // Erişim: üst çubukta Tab sırası ekrandaki sırayla aynı · yatay kayan bölge klavyeyle erişilir · odak sabit alt çubuğun altında kalmaz
+    function erisim() {
+      d.querySelectorAll("header.ust-menu").forEach(function (h) {
+        var u = h.querySelector(":scope > .ucu"), m = h.querySelector(":scope > .marka-bag, :scope > .rc-legal__brand");
+        if (u && m && (m.compareDocumentPosition(u) & 4) && u.getBoundingClientRect().left < m.getBoundingClientRect().left) h.insertBefore(u, h.firstChild);
+      });
+      d.querySelectorAll("main *, .sayfa *, section *").forEach(function (e) {
+        if (e.hasAttribute("data-kaydir") || !e.clientWidth) return;
+        var cs = getComputedStyle(e); if (!/auto|scroll/.test(cs.overflowX) || e.scrollWidth <= e.clientWidth + 2) return;
+        if (!e.hasAttribute("tabindex")) e.setAttribute("tabindex", "0");
+        if (!e.hasAttribute("role")) e.setAttribute("role", "region");
+        if (!e.hasAttribute("aria-label") && !e.hasAttribute("aria-labelledby")) {
+          var t = e.querySelector("caption"), b = e.previousElementSibling;
+          while (b && !/^H[2-4]$/.test(b.tagName)) b = b.previousElementSibling;
+          e.setAttribute("aria-label", ((t || b) ? (t || b).textContent.trim().slice(0, 60) + " · " : "") + "yatay kaydırılır");
+        }
+        e.setAttribute("data-kaydir", "");
+      });
+    }
+    d.addEventListener("focusin", function (ev) {
+      var e = ev.target; if (!e || !e.getBoundingClientRect) return;
+      var r = e.getBoundingClientRect(), alt = innerHeight;
+      d.querySelectorAll(".alt-cubuk,[data-alt-cubuk]").forEach(function (c) {
+        if (c.contains(e)) return; var cs = getComputedStyle(c); if (cs.position !== "fixed" || cs.visibility === "hidden" || cs.display === "none") return;
+        var q = c.getBoundingClientRect(); if (q.height && q.top < alt) alt = q.top;
+      });
+      if (r.bottom > alt - 8) window.scrollBy(0, r.bottom - alt + 16);
+    });
+    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); altBilgi(); o.disconnect(); yerelBag(); tipBirle(); satirAdresi(); dilUygula(); hedefler(); erisim(); });
+    addEventListener("load", function () { yerelBag(); hedefler(); erisim(); setTimeout(function () { yerelBag(); hedefler(); erisim(); }, 800); });
     window.__pb2Hedef = hedefler;
   } catch (e) { if (window.console) console.error("pb2-site", e); }
 })();
