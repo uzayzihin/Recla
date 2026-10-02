@@ -338,12 +338,41 @@ VARYANT = {
               'serit': "Prototip, CryptoHighway'in kendi renkleriyle: Recla'nın, PCS Yazılım'ın oyunu için hazırladığı yeni sayfa.",
               'tema': '<meta name="theme-color" content="#031822">'},
 }
+# E zincir-menu (2 Eki · fiş 20261002-2332 · A20 "sanki prototip tek onaylanmış ve canlıya almışız gibi" · S6 · G4): varsayılan sayfada
+#   ÖRNEK/Prototip şeridi ve sayfa yolu kalkar; Recla gezinmesi / ve /app'teki ortak ana menüden gelir (kur_birlestirici.zincir_menu_bas,
+#   gizlilik denetiminden sonra: blok bütün Recla sayfalarında aynı). Görünür "prototip/önizleme" 0, Recla bağı göreli ("/").
+#   İkinci seçenek (marka) sayfası Onarım 1'e dek olduğu gibi kalıyordu (aşağı bak).
+RC_UST = re.compile(r'<header class="rc" aria-label="Recla">.*?</header>\n', re.S)
+MENU_DEGIS = [("<li><a href=\"/zincir\">Zincir önizlemesi</a></li>", "<li><a href=\"/zincir\">Zincir</a></li>", 1),
+              ("<p>Bu sayfa prototiptir: arama motorlarına kapalı, site haritasında yok.</p>", "<p>Bu sayfa arama motorlarına kapalı, site haritasında yok.</p>", 1),
+              ('<a href="https://recla.app/" rel="noopener">recla.app</a>', '<a href="/">recla.app</a>', 1)]
+VARYANT['ppb']['menu'] = True
+# Onarım 1 (3 Eki · denetçi hükmü: marka sayfasında ana menü yok + mutlak recla.app bağı): marka da aynı yoldan geçer (ÖRNEK şeridi 0 ·
+#   ortak ana menü · Recla bağı göreli). Marka sayfası varsayılandan yalnız renkle ayrılır (pcssoft/marka ile aynı).
+VARYANT['marka']['menu'] = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kur_birlestirici as kb  # noqa: E402
 for ad, v in VARYANT.items():
     sayfa = SAYFA.replace('@@SERIT@@', html.escape(v['serit'], quote=False)).replace('@@TEMA@@', v['tema']).replace('@@CSS_EK@@', '')
     sayfa = sayfa.replace(CSS, yorumsuz(CSS), 1).replace('</style>', yorumsuz(v['css']) + '</style>', 1)
+    if v.get('menu'):
+        sayfa, n = RC_UST.subn('', sayfa)
+        if n != 1: sys.exit(f'DURDU: Recla şeridi {n} kez')
+        for e, y, say in MENU_DEGIS:
+            if sayfa.count(e) != say: sys.exit(f'DURDU: {e[:40]!r} {sayfa.count(e)} kez (beklenen {say})')
+            sayfa = sayfa.replace(e, y)
     bul = gizlilik(sayfa)
     if bul:
         sys.exit(f'GİZLİLİK: {ad} sayfasında {len(bul)} iz: {bul[:5]}')
+    if v.get('menu'):
+        sayfa = kb.zincir_menu_bas(sayfa)
+    # E zincir-menu (2 Eki · şef: katman üreticinin içinde): kelime katmanı (kur_kelime: "müşteri" · görünür "prototip") burada uygulanır;
+    #   zincirin kur_kelime --bas adımı sonra koşunca bu sayfada değişen 0 (test/e-zincir-menu).
+    import kur_kelime as kk
+    rel = (v['yol'] / 'index.html').relative_to(KOK).as_posix()
+    if not getattr(kk, '_toplandi', False): kk.sorgu_topla(); kk._toplandi = True
+    sayfa = kk.prototip_html(kk.donustur(sayfa, rel)[0])
+    if kk.kalan(sayfa): sys.exit(f'DURDU: {rel} kelime katmanından sonra müşteri {kk.kalan(sayfa)}')
     v['yol'].mkdir(parents=True, exist_ok=True)
     (v['yol'] / 'index.html').write_text(sayfa, encoding='utf-8')
     print('yazıldı', ad, v['yol'] / 'index.html', len(sayfa.encode()), 'bayt · gizlilik izi 0')
