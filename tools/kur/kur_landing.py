@@ -628,7 +628,7 @@ def landing(takvim=""):
     # 2.12 · SON (form burada; bütün düğmeler buraya iner)
     b.append('<section class="bolum son-v6" id="son"><h2 class="bas">' + S("Adın cevapta var mı? Öğrenmenin yolu on beş dakika.", "Is your name in the answer? Finding out takes fifteen minutes.") + '</h2>'
       + teshis_formu(m, S, CTA_TR, CTA_EN, takvim)
-      + '<p class="aciklama" style="margin-top:12px">' + S("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.", "Name, phone, business name. Free, once, no obligation.") + '</p></section>')
+      + '<p class="aciklama" style="margin-top:12px">' + S("Ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.", "Name, phone, business name. The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.") + '</p></section>')
 
     # 2.13 · ALT BİLGİ
     loglar = (("site", "site", "site"), ("satis", "satış", "sales"), ("organizasyon", "denetçi", "auditor"),
