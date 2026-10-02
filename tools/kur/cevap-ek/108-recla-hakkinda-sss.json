@@ -251,7 +251,7 @@
    {
     "q": [
      "Recla'nın müşteri kaçağı teşhisi nedir?",
-     "What is Recla's customer-leak diagnosis?"
+     "What is Recla's buyer-leak diagnosis?"
     ],
     "tr": "On beş dakikalık bir görüşme. Recla'nın çıkış varsayımı şu: Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. Dâhil olanlar: on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi. Sayımın yöntemi sitede ayrıntılı yazmıyor. Formu [ana sayfada](/#teshis-formu).",
     "en": "A fifteen-minute call. Recla's starting assumption is: If your ad gets clicks but nobody calls, the leak isn't in the ad; it's in what comes after. Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation. The counting method isn't described in detail on the site. The form is [on the home page](/#teshis-formu).",
@@ -286,8 +286,8 @@
      "Recla'nın vaka çalışmaları var mı?",
      "Does Recla have case studies?"
     ],
-    "tr": "Müşteri sonucu olan vaka yok. Ücretsiz proje tek bir işletmeye yapılır: Recla'nın ilk vaka çalışması olacak işletmeye. Karşılığında işletme, işin adıyla yayımlanmasına izin verir, sonuç önce ve sonra ölçülür ve işletme kısa bir görüş cümlesi yazar. Vaka çıktıktan sonra ücretsiz proje yapılmaz. Yayında iki kayıt var: adı çıkarılmış bir [görünürlük teşhisi](/vaka/danismanlik-gorunurluk) (önce ölçüldü, sonrası ölçülmedi) ve Recla'nın kendi sitesi üzerindeki [yapay zekâ görünürlüğü vakası](/vaka/recla-geo).",
-    "en": "There is no case with a client result. The free project is done for one business only: the one that becomes Recla's first case study. In return the business allows the work to be published under its name, the result is measured before and after, and the business writes a short testimonial. Once the case study is out, no more free projects are done. Two records are published: an anonymised [visibility diagnosis](/vaka/danismanlik-gorunurluk) (measured before, after not yet measured) and Recla's own [AI visibility case](/vaka/recla-geo) on its own site.",
+    "tr": "Müşteri sonucu olan vaka yok. Ücretsiz iş yok: yalnız teşhis görüşmesi ücretsiz. Yayında iki kayıt var: adı çıkarılmış bir [görünürlük teşhisi](/vaka/danismanlik-gorunurluk) (önce ölçüldü, sonrası ölçülmedi) ve Recla'nın kendi sitesi üzerindeki [yapay zekâ görünürlüğü vakası](/vaka/recla-geo).",
+    "en": "There is no case with a client result. There is no free work: only the diagnosis call is free. Two records are published: an anonymised [visibility diagnosis](/vaka/danismanlik-gorunurluk) (measured before, after not yet measured) and Recla's own [AI visibility case](/vaka/recla-geo) on its own site.",
     "iz": [
      "XJUqWH34",
      "UlyZHxIs"

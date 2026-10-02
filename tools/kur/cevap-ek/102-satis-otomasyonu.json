@@ -226,8 +226,8 @@
      "Satış otomasyonu ne kadar tutar?",
      "How much does sales automation cost?"
     ],
-    "tr": "Tutarı kapsam belirler: kaç adım, kaç kanal, hangi araç. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Recla'da teşhis ücretsizdir. İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi).",
-    "en": "The scope sets the cost: how many steps, how many channels, which tools. A price means nothing without scope; that's why the price comes after the scope. At Recla the diagnosis is free. The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The first case study is the first measured client example Recla will publish; in return for the first project, you allow the result to be published with its before and after, plus a short client comment (a testimonial).",
+    "tr": "Tutarı kapsam belirler: kaç adım, kaç kanal, hangi araç. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Recla'da teşhis ücretsizdir. Aylık abonelik ayda 5.000 $. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi).",
+    "en": "The scope sets the cost: how many steps, how many channels, which tools. A price means nothing without scope; that's why the price comes after the scope. At Recla the diagnosis is free. The monthly subscription is $5,000 a month. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The Starter's price is given in the call, after the scope is written.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -293,7 +293,7 @@
      "Will Recla set this up for me?"
     ],
     "tr": "Bu sayfadaki satış parçaları bugün Recla'nın kendi satışında çalışıyor. İşletmelere sunulan teklif ise şu: önce on beş dakikalık ücretsiz müşteri kaçağı teşhisi, sonra parayı getiren tek proje. Ücretsiz teşhis bir kezdir. İlk projeden sonra isteyen aylık aboneliğe geçer: ay-be-ay, yıllık kilit yok, fiyatı görüşmede ölçülen ek kârdan hesaplanır; abonelikte teşhis, kurulum ve müşteri bulma her ay sürer. Müşteri sonucu henüz sıfır.",
-    "en": "The sales parts on this page run on Recla's own sales today. The offer to businesses is this: first a free fifteen-minute customer-leak diagnosis, then the one project that brings in money. The free diagnosis happens once. After the first project, you can move to a monthly subscription: month to month, no yearly lock-in, priced in a conversation from the measured extra profit; with it, diagnosis, setup and customer finding continue every month. Client results are still zero.",
+    "en": "The sales parts on this page run on Recla's own sales today. The offer to businesses is this: first a free fifteen-minute buyer-leak diagnosis, then the one project that brings in money. The free diagnosis happens once. After the Starter, you can move to the monthly subscription: month to month, no yearly lock-in, $5,000 a month; with it, diagnosis, setup and buyer finding continue every month. Client results are still zero.",
     "iz": [
      "y7Od6Ha0",
      "XJUqWH34"
@@ -318,8 +318,8 @@
   "Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
   "Teşhis, kurulum ve müşteri bulma her ay sürer.",
   "13 hizmet satırından 2’si kurulu",
-  "İlk proje ücretsiz, yalnız ilk vaka için. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-  "The first project is free, only for the first case study. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
+  "Aylık abonelik ayda 5.000 $. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
+  "The monthly subscription is $5,000 a month. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
   "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
   "telefonla arama ve sitedeki konuşma düğmesi henüz açık değil",
   "phone calling and the talk button on the site are not open yet"

@@ -37,7 +37,7 @@ KUR = pathlib.Path(__file__).resolve().parent
 ENVANTER = KUR / "envanter-son.json"
 VAKALAR = _OLCUM_KOK / "Bilinc" / "recla" / "vakalar"
 GEO_OZET = _OLCUM_KOK / "Robotlar" / "kurulum" / "kayit" / "20260924-0515-geo-recla-12sorgu" / "ozet.md"
-CTA_TR, CTA_EN = "On beş dakikalık müşteri kaçağı teşhisini al", "Get the fifteen-minute customer-leak diagnosis"
+CTA_TR, CTA_EN = "On beş dakikalık müşteri kaçağı teşhisini al", "Get the fifteen-minute buyer-leak diagnosis"
 HEDEF = "#teshis-formu"
 # Ay adının bulunma eki (sayfada tek biçim: "24 Eylül'de").
 _AY_DE = {"Ocak": "ta", "Şubat": "ta", "Mart": "ta", "Nisan": "da", "Mayıs": "ta", "Haziran": "da", "Temmuz": "da",
@@ -418,7 +418,7 @@ def landing(takvim=""):
                                "To get your name into AI answers, I measure what's missing and, with your approval, set it up in order.")
       + '</p>'
       '<p class="alt" data-giris="3">' + S("Sitesi olan ve müşterisi beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisi.",
-                                        "For businesses with a website whose customers aren't coming in as expected. The first step is a free fifteen-minute customer-leak diagnosis.")
+                                        "For businesses with a website whose customers aren't coming in as expected. The first step is a free fifteen-minute buyer-leak diagnosis.")
       + '</p>'
       '<div class="eylem" data-giris="4">'   # E: çağrı ilk ekranda (aynı ekranda ikinci çağrı yok)
       + '<details class="pencere"><summary>' + S("Ölçümü gör →", "See the measurement →") + '</summary><div class="ic"><p>'
@@ -539,9 +539,9 @@ def landing(takvim=""):
     # 2.9 · TEKLİF
     b.append('<section class="bolum" id="teklif"><h2 class="bas">' + S("Nasıl başlanır", "How it starts") + '</h2>'
       '<div class="kartlar">'
-      '<div class="kart"><div class="no">' + S("adım 1 · ücretsiz", "step 1 · free") + '</div><h3>' + S("Müşteri Kaçağı Teşhisi", "Customer-Leak Diagnosis") + '</h3><p>'
+      '<div class="kart"><div class="no">' + S("adım 1 · ücretsiz", "step 1 · free") + '</div><h3>' + S("Müşteri Kaçağı Teşhisi", "Buyer-Leak Diagnosis") + '</h3><p>'
       + S("Müşteri kaçağı teşhisi: on beş dakikalık görüşme. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Ücretsiz; bir firma için bir kez; yükümlülük yok.",
-          "Customer-leak diagnosis: a fifteen-minute call. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. Free; once for one firm; no obligation.")
+          "Buyer-leak diagnosis: a fifteen-minute call. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. Free; once for one firm; no obligation.")
       + ' ' + k("Bodmxk4H") + '</p></div>'
       '<p class="duz">' + S("Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
                             "After the diagnosis there are two paths: the Starter or the Monthly Subscription. Which one fits you is picked together in the diagnosis.") + ' ' + k("ahzoaYx8", "VD3XtFoP") + '</p>'
@@ -667,7 +667,7 @@ def landing(takvim=""):
       '<p>' + S("Recla'nın asistanı henüz kurulmadı. Kurulunca Recla hakkındaki sorularını onaylı sayfa metninden ve ölçülmüş olgulardan cevaplayacak; bilmediğini uydurmayacak.",
                 "Recla's assistant isn't built yet. Once it is, it will answer your questions about Recla from the approved page text and measured facts, and it won't make up what it doesn't know.") + '</p>'
       '<p>' + S("Şimdilik sorunu teşhis görüşmesinde sorabilirsin.", "For now, you can ask your question in the diagnosis call.") + '</p>'
-      '<a class="pill" href="%s">' % HEDEF + S("Müşteri kaçağı teşhisi formunu aç", "Open the customer-leak diagnosis form") + '</a></div>')
+      '<a class="pill" href="%s">' % HEDEF + S("Müşteri kaçağı teşhisi formunu aç", "Open the buyer-leak diagnosis form") + '</a></div>')
     # R2: sohbet düğmesinin ölçüleri ve çıkış anı tek yerde (SOHBET); menüdeki giriş bağlantısı yeni anahtarlarla en sonda.
 
     # R3 · yapışkan alt çubuk (eski tip, cedacdb kur_k.py:247): YENİ METİN YOK, hero düğmesinin anahtarı yeniden kullanılır.
