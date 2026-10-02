@@ -759,7 +759,7 @@ def geo_olcumleri(vaka_doc):
     """Adsız vaka sayfasından (tek kaynak) ölçüm sayıları; biçim tutmazsa DURUR."""
     g = _gorunen(vaka_doc)
     tb = re.search(r"Taban: (\d+)/(\d+)\.", g)
-    ks = re.search(r"aramalarda (\d+) farklı kaynak sayfa döndü; bunların (\d+) tanesi müşterinin sayfasıydı", g)
+    ks = re.search(r"aramalarda (\d+) farklı kaynak sayfa döndü; bunların (\d+) tanesi (?:müşterinin|iş ortağının) sayfasıydı", g)  # F5 kelime haritası (kur_kelime): müşteri → iş ortağı
     et = re.search(r"Makine okur etiket katmanı (\d+)/(\d+) sayfada yok", g)
     if not (tb and ks and et):
         dizin_dur("vaka sayfasında taban · kaynak · etiket satırı beklenen biçimde değil")
@@ -772,7 +772,7 @@ def geo_html(ana, robots, vaka):
     O_ = geo_olcumleri(vaka["doc"])
     # Landing v6 (28 Eyl): / metni değişti; alıntılar /'un yeni cümleleri (kural aynı: canlı / ne diyorsa o).
     #   durum ← / #itiraz paragraf 2 · ücret ← / SSS "Ne kadar tutar?" cevabı · seçim ← / #teklif adım 2.
-    durum = _cumle(ana, "/", "Müşterinin sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.")
+    durum = _cumle(ana, "/", "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.")
     teshis = _cumle(robots, "/robots", "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını "
                                        "yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı "
                                        "çıkarılmış vakası yayında.")

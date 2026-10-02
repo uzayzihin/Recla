@@ -54,7 +54,8 @@ ADAY_EK = {"": "aday", "ler": "adaylar"}
 ALICI_IYELIK = re.compile(r"^(işletmenin|firmanın|markanın|salonun|kliniğin)$", re.I)   # "işletmenin müşterisi" = alıcı ("Recla'nın kendi müşterisi" = iş ortağı)
 # Gözle denetlenen özel ifadeler (önce uygulanır; birebir).
 OZEL = (("kısa bir müşteri yorumudur", "kısa bir iş ortağı yorumudur"),     # ilk projenin referans sözü: iş ortağından
-        ("Hedef müşteri (lead)", "Hedef aday (lead)"))
+        ("Hedef müşteri (lead)", "Hedef aday (lead)"),
+        ("müşterinin soracağı soruları", "alıcının soracağı soruları"))   # işletmenin kendi alıcısı (birleştirme: "iş ortağının" seçilmişti, anlam alıcı)
 # Alıntı: ölçülmüş sorgu kaydı birebir kalır (span.m-ham: "Sorulan 8 soru, birebir") · <q> · <blockquote>.
 ALINTI = re.compile(r'<span class="m-ham">[^<]*</span>|<q[\s>].*?</q>|<blockquote[\s>].*?</blockquote>', re.S)
 # Birleştirme (şef [2480c3] 2 Eki, test cevap-sayfalari: ölçülmüş sorgu tablo/başlık/bağlantıda değişmişti): tipografik tırnaklı alıntı
@@ -204,9 +205,27 @@ def sorgu_olcum():
     return n
 
 
+def sorgu_k51():
+    """K51 'ajan' muafiyet listesindeki (tools/kur/cevap-k51-muaf.json: soru · olcum · alinti) hem 'ajan' hem 'müşteri' geçen metinler
+    birebir kalır: çevrilirse muafiyet eşleşmez ve K51 'ajan'ı yasak sayar (birleştirme 2 Eki: üç cevap sayfası DURDU). Yalnız 'ajan'lılar:
+    'Müşteri kaçağı teşhisi' gibi ad olan muaf sorgu F5 adıyla (alıcı) çevrilmeye devam eder."""
+    import json
+    y = K / "tools/kur/cevap-k51-muaf.json"
+    if not y.exists():
+        return 0
+    d, n = json.loads(y.read_text(encoding="utf-8")), 0
+    for tur in ("soru", "olcum", "alinti"):
+        for x in d.get(tur, []):
+            m = x.get("metin", "") if isinstance(x, dict) else x
+            if isinstance(m, str) and re.search(r"(?i)m[üu]şter", m) and re.search(r"(?i)(?<![a-zçğıöşü])ajan(?!s|da)", m) and m not in SORGU:
+                SORGU.add(m); n += 1
+    return n
+
+
 def sorgu_topla():
     if KORUMA:
         sorgu_olcum()
+        sorgu_k51()
     for p in sayfalar():
         for m in re.finditer(r'<span class="m-ham">([^<]*)</span>', p.read_text(encoding="utf-8")):
             if re.search(r"(?i)m[üu]şter", m.group(1)):
