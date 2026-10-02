@@ -62,7 +62,7 @@ RECLA_HEDEF=/bir/yol python3 tools/kur/bas.py
 | Kapı | Nerede | Kural |
 |---|---|---|
 | Bitmiş külliyat | `kur_ortak.olcum()` | kart sayısı kayıtla tutmalı (`KAYITLI_KART`: Strategic Marketing 191 · AI Automation 320). Tutmazsa `OlcumDurdu` |
-| Kurulu sistem | `kur_ortak.olcum()` | `SKILL.md` sayısı (eksi `BEKLEYEN_SKILL`) `KAYITLI_SKILL` (16; şef kararları: 13→14 vaka, 14→15 geo, 15→16 sesli ajan) ile tutmalı. Yeni skill eklendiyse sabit güncellenir (karar insanın); karar gelene kadar skill `BEKLEYEN_SKILL`'e adı ve sebebiyle yazılır, ölçüm kökü elle ayıklanmaz. Listedeki yol diskte yoksa liste bayattır, `OlcumDurdu` |
+| Kurulu sistem | `kur_ortak.olcum()` · `kur_r` KAPI 1 | Sayı ELLE YAZILMAZ (2 Eki): `KAYITLI_SKILL = len(skill_envanteri())` = `Robotlar/*/skills/*/SKILL.md` eksi `BEKLEYEN_SKILL` (envanter.py 'skill' kuralı). Elle 16'da kalan sabit 2 Eki'de diskte 19 olunca bütün basımı durdurmuştu. Şef kararı iki yerde: beceri sayıya girmesin → `BEKLEYEN_SKILL`'e adı ve sebebiyle; sayıya giren her beceri `/robots`'ta satır ister (kur_r KAPI 1, yoksa `/robots` BASILMAZ). Listedeki yol diskte yoksa liste bayattır, `OlcumDurdu`; kurulu beceri 0 ise `OlcumDurdu` |
 | Geçersiz CSS | `kur_ortak.css_kapisi()` | `<style>` içinde `#` + boşluk ile başlayan satır **0**. Python yorumu CSS'e sızarsa ayrıştırıcı ardındaki kuralı da düşürür |
 | Ölü çip | `kur_ortak.cip_kapisi()` (her sayfa; `/robots` kendi sözlüğüyle) | sayfada anılan her ders kimliği sözlükte olmalı |
 | Karne sızıntısı | `kur_karne.kapi()` + `kur_ortak.karne_sayfa_kapisi()` | karne kaynağındaki işletme/kişi adı ve dizin slug'ı sayfada 0 |
@@ -97,7 +97,7 @@ Sayfadaki **hiçbir sayı elle yazılmaz**. Hepsi `kur_ortak.olcum()`'dan:
 | ders kartı (511) | `Bilinc/kartlar/{strategic-marketing,ai-automation}/*.md` sayımı |
 | içerikli (508) | `kart − kaldirilmis` (türetilir) |
 | kaldırılmış (3) | **sabit** `KAYITLI_KALDIRILMIS`; diskten türetilemiyor, kaynağı `01-DURUM` |
-| kurulu sistem (16) | `Robotlar/*/skills/*/SKILL.md` sayımı, `BEKLEYEN_SKILL` hariç |
+| kurulu sistem (türetilir) | `kur_ortak.skill_envanteri()`: `Robotlar/*/skills/*/SKILL.md` sayımı, `BEKLEYEN_SKILL` hariç (2 Eki: 19) |
 | robot · `/yatirimci` kanıt bölümü · `/robots` | **`olcum()`'dan değil**: kadro envanteri `envanter-son.json` → `sayilar.robot`, `kur_ortak.kadro_sayimi()` (`kur_kadro.oku()`, envanter kapısı; geçmezse sayfa BASILMAZ). Sayfa sayıyı envanterin günüyle basar ("robot (26 Eyl)", "26 Eyl envanteri"): kesitin anından ayrı ölçüm. 26 Eyl'e dek / ve /yatirimci `KADRO`'daki `KIMLIK.md` sayımından "3 robot" diyordu; `olcum()["robot"]` ve `["ust_rol"]` kalktı. Kapı: `test/sayi-esligi.test.mjs` 7 (rakamla her robot sayısı = envanter; yazıyla "üç robot" DUR) · K51 (27 Eyl): / robot sayısı basmaz (sayaç "3 adım"), /yatirimci yalnız kanıt bölümünde (kadro + sayım kuralı + koşu), başlığı "üç adım" |
 | adım (3) | `len(ROL)` yazıyla (`kur_ortak.adim_sayisi()`): şemanın düğümleri organized · optimized · systemized adımdır, robot değil ("Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra …", `adim_cumlesi()`; K51 kalıbı birebir). 26 Eyl'e dek "üç robot", #78'de "üç hizmet hattı" idi |
 | kayıtlı koşu | `Robotlar/*/kayit/<zaman damgası>` benzersiz sayımı (denetçide yalnız `hukum.json` yazmış dizin) |

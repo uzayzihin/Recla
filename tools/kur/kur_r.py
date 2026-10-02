@@ -860,9 +860,11 @@ kuyruk = (jsonld() + "<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_as
           "<script>\n" + __import__("kur_ortak").HAREKET + "\n</script>\n")
 
 YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",
-           11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı"}
+           11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı",17:"on yedi",18:"on sekiz",
+           19:"on dokuz",20:"yirmi"}   # 2 Eki: kurulu sayısı türetiliyor (kur_ortak.skill_envanteri); 16'da biten sözlük KeyError verirdi
 YAZI_EN = {1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",
-           11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen"}
+           11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen",17:"seventeen",18:"eighteen",
+           19:"nineteen",20:"twenty"}
 SAY = {"kurulu": sum(1 for g, a, sk, k in SISTEMLER if k), "toplam": len(SISTEMLER)}
 for g in ("organized", "optimized", "systemized"):
     satirlar = [x for x in SISTEMLER if x[0] == g]
