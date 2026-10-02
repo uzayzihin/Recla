@@ -41,14 +41,14 @@
       bosta: "boşta", yeni: "yeni hareket", durdu: "akış durdu", okunuyor: "veri okunuyor…", canli: "son yazım ", durduSon: "akış durdu · son güncelleme ",
       veriYok: "kayıt okunamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
       bekliyor: " bekliyor", tekrar: "▶ tekrar", nehir: "AKIŞ NEHRİ · son ", satir: " satır", kaynak: "KAYNAK İZİ", kimlik: " kaynak izi kimliği", dis: " dış bağlantı",
-      buCevap: "BU SAYFA", kart: "kart: ", kartYok: "iş ortağı kartı yok", akisYok: "bu iş ortağı için canlı akış yok", izler: " iz", cizildi: " çizildi",
+      buCevap: "BU SAYFA", kart: "kart: ", turAday: "aday", turOrtak: "iş ortağı", kartYok: "iş ortağı kartı yok", akisYok: "bu iş ortağı için canlı akış yok", izler: " iz", cizildi: " çizildi",
       sahipSatir: " satır bu iş ortağının (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
       sinaps: "Recla Beyni: çalışan robot = ışık · onay kapısı = çizgi", robotYok: "bu robotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
     en: {baslik: "RECLA BRAIN", kapi: "APPROVAL GATE", kapiAlt: "nothing leaves without your yes", girdi: "INPUT", cikti: "OUTPUT", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "idle", yeni: "new movement", durdu: "feed stopped", okunuyor: "reading data…", canli: "last write ", durduSon: "feed stopped · last update ",
       veriYok: "records unavailable", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
       bekliyor: " waiting", tekrar: "▶ replay", nehir: "FLOW RIVER · last ", satir: " rows", kaynak: "SOURCE TRACE", kimlik: " source-trace ids", dis: " outside links",
-      buCevap: "THIS PAGE", kart: "card: ", kartYok: "no customer card", akisYok: "no live feed for this customer", izler: " traces", cizildi: " drawn",
+      buCevap: "THIS PAGE", kart: "card: ", turAday: "prospect", turOrtak: "partner", kartYok: "no customer card", akisYok: "no live feed for this customer", izler: " traces", cizildi: " drawn",
       sahipSatir: " rows are this customer's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named robots", calisan: " running", sistem: " systems", arac: " tools",
       sinaps: "Recla Brain: running robot = light · approval gate = line", robotYok: "no row for this robot in the last 30", robotSon: "last row ", nokta: "1 dot = 1 record"}
   };
@@ -330,7 +330,9 @@
     var t = T(), v = this.akisi(), parca = [], el = this.el;
     if (this.tur === "musteri") {
       var k = V.kart[this.id];
-      parca.push(k ? t.kart + [k.tur, k.alt, k.odeme].filter(Boolean).join(" · ") + " · " + t.sonHareket + gunYaz(k.son_hareket) : t.kartYok);
+      // onarım 2 · Y2 (şef fc9292): veri alanı "tur":"müşteri" ekrana/title/aria'ya basılmaz; AD-TABLOSU (kur_kelime): ödemeyen → aday, ödeyen → iş ortağı
+      var tur = k && k.tur === "müşteri" ? (k.odeme === "ödeyen" ? t.turOrtak : t.turAday) : k && k.tur;
+      parca.push(k ? t.kart + [tur, k.alt, k.odeme].filter(function (x, j, d) { return x && d.indexOf(x) === j; }).join(" · ") + " · " + t.sonHareket + gunYaz(k.son_hareket) : t.kartYok);
       if (!V.sahip[this.id]) { parca.unshift(t.akisYok + " → " + t.durdu); el.setAttribute("data-durdu", ""); this.durumBas(parca); this.dugme.disabled = true; return; }
       if (v && v.son) parca.push(v.son.filter(function (s) { return s.sahip === this.id; }, this).length + t.sahipSatir);
     }
@@ -555,11 +557,12 @@
     KUME.forEach(function (k, i) {
       var h = arka.yer[i]; if (!h) return;
       // üst katmanda (/app) robot yalnız boş hücrelerden geçen yolla uçar (arkaYol); yolu yoksa kendi kutusunda belirir (soluk + küçükten)
-      var yol = arka.ust && arka.yol ? arka.yol[i] : null, o = arka.ust ? h : arka.eski && arka.eski[i] ? arka.eski[i] : {x: W / 2 - h.w / 2, y: -h.s - 20}, x, y;
+      // onarım 2 · Y1: sitede de (z -1) yol yalnız boş hücrelerden; robot yazının arkasından görünür geçmez. Yolu yoksa yerinde belirir.
+      var yol = arka.yol ? arka.yol[i] : null, o = h, x, y;
       if (yol && e < 1) { var f = q * (yol.length - 1), j = Math.min(yol.length - 2, Math.floor(f)), t2 = f - j; x = yol[j][0] + (yol[j + 1][0] - yol[j][0]) * t2; y = yol[j][1] + (yol[j + 1][1] - yol[j][1]) * t2; }
       else { x = o.x + (h.x - o.x) * q; y = o.y + (h.y - o.y) * q; }
       var s = h.s, ox = (h.w - h.s) / 2, u = s / 100, canli = !hepsiDurdu && robotCanli(veri, k[0]);
-      c.save(); if (arka.ust && !yol && e < 1) { var mx = h.x + h.w / 2, my = h.y + h.h / 2, sc = .6 + .4 * q; c.globalAlpha = q; c.translate(mx, my); c.scale(sc, sc); c.translate(-mx, -my); }
+      c.save(); if (!yol && e < 1) { var mx = h.x + h.w / 2, my = h.y + h.h / 2, sc = .6 + .4 * q; c.globalAlpha = q; c.translate(mx, my); c.scale(sc, sc); c.translate(-mx, -my); }
       var lx = x + h.w / 2; x += ox; c.beginPath();
       for (var t = 0; t <= 40; t++) { var an = t / 40 * Math.PI * 2, cs = Math.cos(an), sn = Math.sin(an); var px = x + (50 + 46 * Math.sign(cs) * Math.pow(Math.abs(cs), .4)) * u, py = y + (50 + 46 * Math.sign(sn) * Math.pow(Math.abs(sn), .4)) * u; t ? c.lineTo(px, py) : c.moveTo(px, py); }
       c.closePath(); c.fillStyle = "#FFFFFF"; c.fill(); c.strokeStyle = a ? "rgba(11,11,11,.30)" : "rgba(246,244,239,.22)"; c.lineWidth = 1.2; c.stroke();
@@ -603,7 +606,7 @@
     if (AZ) { arka.yer = yeni; arka.eski = null; arka.yol = null; arkaCiz(null); arka.ucti = true; return; }
     arka.eski = arka.ucti ? arka.yer : null; arka.yer = yeni; arka.ucti = true; arka.yol = null;
     var t0 = 0, sure = ms || 900;
-    if (arka.ust) { var W = innerWidth, H = innerHeight, o = doluluk(W, H, W < 640 ? 4 : 8), en = 0, eski = arka.eski;
+    { var W = innerWidth, H = innerHeight, o = doluluk(W, H, W < 640 ? 4 : 8), en = 0, eski = arka.eski;
       arka.yol = yeni.map(function (h, i) { var y = h && arkaYol(o, h, eski && eski[i], W, H); if (y) en = Math.max(en, y.length * o.G); return y; });
       sure = en ? Math.max(700, Math.min(1400, en / .5)) : 500; }
     (function adim(t) { if (!t0) t0 = t; var o = Math.max(0, Math.min(1, (t - t0) / sure)); arkaCiz(o);  /* rAF damgası ilk performance.now()'dan önce olabilir: oran < 0 yolun dışına taşırdı */ if (o < 1) requestAnimationFrame(adim); else { arka.eski = null; arka.yol = null; } })(performance.now());

@@ -38,14 +38,14 @@ function tekRenk(px) { const say = new Map(); for (let i = 0; i < px.length; i +
 function fark(a, c) { let f = 0; for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - c[i]), Math.abs(a[i + 1] - c[i + 1]), Math.abs(a[i + 2] - c[i + 2])) > 12) f++; return f; }
 const kirp = (r, W) => { const x = Math.max(0, Math.floor(r.x)), y = Math.max(0, Math.floor(r.y)); return { x, y, width: Math.min(W, Math.ceil(r.x + r.w)) - x, height: Math.min(812, Math.ceil(r.y + r.h)) - y }; };
 const tuvalGizle = (p, g) => p.evaluate(g => { const c = document.getElementById('rc-arka'); if (c) c.style.visibility = g ? 'hidden' : ''; }, g);
-async function ac(yol, w, t, fx, ornek) {
+async function ac(yol, w, t, fx, ornek, aralik = 150) {
   const p = await b.newPage({ viewport: { width: w, height: 812 }, colorScheme: t }); const h = [], ag = { istek: 0, dusen: 0 }; p.on('pageerror', e => h.push(e.message));
   p.on('requestfailed', r => { if (r.url().includes('/robots/hareket.json')) ag.dusen++; });
   await p.route('**/robots/hareket.json', r => { ag.istek++; return FIKSTUR[fx] ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FIKSTUR[fx]) }) : r.fulfill({ status: 404, body: '' }); });
   await p.addInitScript(() => { let n = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => { n++; return o(f); }; window.__raf = () => n; });
   await p.goto(U + yol);
   // ornek: açılışta (perde kalkarken robotlar ilk kez oturur) 150 ms'de bir tuvalin kutu dışı boyalı pikseli
-  const acilis = []; if (ornek) { const t0 = Date.now(); while (Date.now() - t0 < 4200) { await p.waitForTimeout(150); acilis.push(await p.evaluate(UCUS).catch(() => ({ boyali: 0, dolu: 0, ucuyor: false }))); } }
+  const acilis = []; if (ornek) { const t0 = Date.now(); while (Date.now() - t0 < 4200) { await p.waitForTimeout(aralik); acilis.push(await p.evaluate(UCUS).catch(() => ({ boyali: 0, dolu: 0, ucuyor: false }))); } }
   else await p.waitForTimeout(4200); return { p, h, ag, acilis };
 }
 // onarım 1 · B1: uçuş ölçümü (açılışta 150 ms'de bir): tuvalin boyalı pikseli doluluk haritasında DOLU hücreye düşerse 'dolu' (yazı/düğme/kart üstünden
@@ -140,6 +140,18 @@ const RENK_RB = '000000 121110 1B1A17 1E1D1A 1F7A3A 1FA84A 232220 2E2C28 34C759 
       const t = taban(m[0]); if (t && (!izin.has(t) || RENK_YASAK.includes(t))) kotuR.push(`${f}:${metin.slice(0, m.index).split('\n').length} ${m[0]}`); } }
   const ok11 = !kotuR.length; if (!ok11) kotu++; sonuc.push({ renk: 'F3', kaynaksiz: kotuR, ok: ok11 });
   console.log(ok11 ? '✓' : '✗', 'renk F3 · kaynaksız ya da yasak renk', kotuR.length, kotuR.slice(0, 6).join(' · ')); }
+// (12) onarım 2 · Y1 (şef fc9292): sitede (z -1) de uçuş yalnız boş hücrelerden: açılışta 40 ms'de bir tuval örneklenir, DOLU hücre üstünde (yazı, düğme,
+//      kart arkası) boyalı piksel 0. Uçuş görüldü mü bilgi olarak yazılır (yolu olmayan robot yerinde belirir).
+for (const yol of ['/', '/beyin', '/robots', '/yatirimci', '/cevaplar']) for (const w of [375, 1280]) {
+  const { p, h, acilis } = await ac(yol, w, 'light', 'eski', true, 40); const dolu = Math.max(0, ...acilis.map(x => x.dolu || 0)), yolda = Math.max(0, ...acilis.map(x => x.yolda || 0));
+  const ok12 = dolu === 0 && acilis.length >= 20 && !h.length; if (!ok12) kotu++; sonuc.push({ siteUcus: yol, w, ornek: acilis.length, dolu, yolda, hata: h, ok: ok12 });
+  console.log(ok12 ? '✓' : '✗', 'site uçuşu ·', yol, w, `örnek ${acilis.length} · dolu üstü en çok ${dolu} px · yolda en çok ${yolda} px (uçuş ${yolda >= 50 ? 'var' : 'yok'})`, h[0] || ''); await p.close(); }
+// (13) onarım 2 · Y2: iş ortağı sayfalarında bandın görünen metni + title + aria-label'da "müşteri" 0 (veri alanı "tur":"müşteri" ekrana basılmaz)
+for (const yol of ['/recla', '/supervise', '/timeturk', '/gaggiamilano', '/bekirzade', '/cryptohighway', '/pcssoft', '/satoshiskeyboard', '/susutown', '/uzayzihin', '/milyarderoluyoruz']) {
+  const { p, h } = await ac(yol, 375, 'light', 'eski');
+  const r = await p.evaluate(() => [...document.querySelectorAll('.bb')].map(b => [b.innerText, ...[...b.querySelectorAll('[title],[aria-label]')].map(e => (e.getAttribute('title') || '') + ' ' + (e.getAttribute('aria-label') || ''))].join(' ')).join(' | '));
+  const bul = (r.match(/[Mm]üşteri\S*/g) || []), ok13 = r.length > 0 && !bul.length && !h.length; if (!ok13) kotu++; sonuc.push({ kelime: yol, bulunan: bul, ok: ok13 });
+  console.log(ok13 ? '✓' : '✗', 'müşteri 0 ·', yol, bul.length ? bul.slice(0, 3).join(',') : (r.length ? '0' : 'bant yok'), h[0] || ''); await p.close(); }
 for (const fx of ['yok', 'eski', 'taze']) { const { p } = await ac('/', 1280, 'light', fx); const r = await p.evaluate(OLC);
   const ok2 = fx === 'taze' ? (r.canli.length === 1 && r.canli[0] === 'akis') : r.canli.length === 0; if (!ok2) kotu++; sonuc.push({ fikstur: fx, canli: r.canli, ok: ok2 });
   console.log(ok2 ? '✓' : '✗', 'kural 12 ·', fx, '→ canlı:', r.canli.join(',') || '0'); await p.close(); }
