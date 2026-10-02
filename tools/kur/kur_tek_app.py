@@ -736,6 +736,57 @@ UYUM_YAMA = [
      '<div className="icerik"><div className="liste"><button className="satir" onClick=${() => ui.git("musteri")}><span className="orta"><span>Adaylar</span><span className="alt">Robotların bulduğu adaylar ve iş ortakları</span></span><${Ik} ad="ok" s="ok"/></button></div><div className="grup"><div className="grup-alt">Robotların ürettiği her şey: listeler, teklifler, raporlar.</div>\n'),
     ('aria-label=${(ui.kisi || "Profil") + " · işletmeler"} onClick=${secici}>', 'aria-label=${(ui.kisi || "Profil") + " · ayarlar ve daha fazlası"} onClick=${() => { haptik(4); ui.cekmeceKapat(); ui.git("daha"); }}>'),
     ('<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}>', '<div className="ana-yazim" style=${{paddingBottom: "calc(12px + var(--ga))"}}>'),
+    # F10 (2 Eki · anayasa K12 "gerçek veri; sahte canlılık yok"): Bugün kartında hedef kayıttaki taslak kadar (taslak yoksa halka yok, alan boş + tek
+    #   satır neden); cevap satırı gelen cevap kadar; kutlama bildirimindeki sabit "seri 4 gün" kayıttan. Sabah özetinin saati açılış saati (sabit 08:30 yok).
+    ("""  const {data: g} = useGun(); const ui = useUI(); const once = useRef(null);
+  useEffect(() => {
+    if (!g) return;
+    if (once.current != null && once.current < g.hedef && g.onay >= g.hedef) { ui.kutla(); ui.bildir("Günlük hedef tamam · seri 4 gün oldu", {yesil: true}); }
+    once.current = g.onay;
+  }, [g && g.onay]);
+  if (!g) return h`<div className="iskelet"><i style=${{width: "40%"}}></i><i></i><i style=${{width: "70%"}}></i></div>`;
+  const oran = Math.min(1, g.onay / g.hedef), cevre = 2 * Math.PI * 34, seri = g.onay >= g.hedef ? g.seri + 1 : g.seri;""",
+     """  const {data: g0} = useGun(); const {data: bekleyen} = useOnaylar(), {data: cev} = useCevaplar(); const ui = useUI(); const once = useRef(null);
+  // F10: hedef kayıttaki taslak kadar (bugün onaylanan + bekleyen, en çok günlük hedef); taslak yoksa hedef yok
+  const g = g0 && bekleyen && cev ? {...g0, hedef: Math.min(g0.hedef, g0.onay + bekleyen.length)} : null;
+  useEffect(() => {
+    if (!g) return;
+    if (once.current != null && g.hedef && once.current < g.hedef && g.onay >= g.hedef) { ui.kutla(); ui.bildir(`Günlük hedef tamam · seri ${g.seri + 1} gün`, {yesil: true}); }
+    once.current = g.onay;
+  }, [g && g.onay]);
+  if (!g) return h`<div className="iskelet"><i style=${{width: "40%"}}></i><i></i><i style=${{width: "70%"}}></i></div>`;
+  if (!g.hedef) return h`<section className="bugun bugun-bos" aria-label="Bugün">
+    <div className="bugun-metin"><b>Bugün onay bekleyen taslak yok</b><span>${ui.is.yol ? "Robot yeni taslak yazınca burada sayılır." : "MONEY IN yolunu seçince robot ilk taslakları yazar."}</span></div>
+    <div className="kpi"><span>Bu ay iş ortağına dönen</span><b>${g.kazanilan}</b></div>
+  </section>`;
+  const oran = Math.min(1, g.onay / g.hedef), cevre = 2 * Math.PI * 34, seri = g.onay >= g.hedef ? g.seri + 1 : g.seri;"""),
+    ('${[[`${g.hedef} taslağı onayla`, g.onay, g.hedef], ["Gelen cevapları oku", g.cevaplanan, 2]].map(',
+     '${[[`${g.hedef} taslağı onayla`, g.onay, g.hedef], ...(cev.length ? [["Gelen cevapları oku", g.cevaplanan, cev.length]] : [])].map('),
+    ('    sohbet: [{id: "k0", ad: "Sabah özeti", robot: true, onizleme: sabah[0], saat: "08:30", okunmamis: 1}],\n    mesaj: {k0: [{gun: "Bugün 08:30"},',
+     '    sohbet: [{id: "k0", ad: "Sabah özeti", robot: true, onizleme: sabah[0], saat: ACILIS_SAAT, okunmamis: 1}],\n    mesaj: {k0: [{gun: "Bugün " + ACILIS_SAAT},'),
+    ('function isKur(id, t) {\n', '// F10: sabah özeti sayfa açılınca kayıttan yazılır; saati o an (sabit saat yok)\nconst ACILIS_SAAT = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});\nfunction isKur(id, t) {\n'),
+    # F12 (2 Eki · hafıza: iç unvanlar müşteri sayfasında yok): /app'te "Lider robot" 0; Recla Move adı kalır (kullanıcı 28 Eyl 06:47 "Recla Move robotuna girmek")
+    ('const OPERASYON = [["Recla Move", "Lider robot · seni bekliyor", "bekliyor"]', 'const OPERASYON = [["Recla Move", "Robotları ve planı canlandırır · seni bekliyor", "bekliyor"]'),
+    # F10: sistem robotlarının durumu canlı akıştan okunmuyor → dönen "çalışıyor" simgesi 0 (sahte canlılık yok); dipnot yeşil noktayı (F3) söyler
+    ('["Üç İlke robotu", "Log · recla.app · MONEY IN", "calisiyor"], ["Tip prototipi robotu", "Ana sayfa · /app", "calisiyor"]',
+     '["Üç İlke robotu", "Log · recla.app · MONEY IN", "bosta"], ["Tip prototipi robotu", "Ana sayfa · /app", "bosta"]'),
+    ('Dokun: robot seçilir, çekmecede adı yazar. Dönen simge: çalışıyor · kırmızı nokta: seni bekliyor · boş halka: boşta. Prototipte örnek.',
+     'Dokun: robot seçilir, çekmecede adı yazar. Yeşil nokta: seni bekliyor · boş halka: boşta. Çalışma durumu bu ekranda canlı akıştan okunmuyor; dönen simge yalnız gerçek iş sürerken.'),
+    # F13 (2 Eki · kullanıcı 1 Eki 22:59 "prorottipin içinde farklı prototip aktifleşiyor / ben istemiyorum bunu"): /app'te senaryo seçici 0 (Daha satırı
+    #   yalnız /karsilastirma çerçevesinde); iki yol gerçek: işi olan Yusuf · işi olmayan yeni üye. Karşılama kayıttan: iş yoksa kendiliğinden gelir.
+    #   Yeni üyeye giden yol üründe: Çıkış → giriş → e-posta ile yeni hesap (işi yok) → karşılama (B: 3 iş fikri · ilk 7 gün; oradan "işini bağla" C).
+    ('        <${Satir} ik="hedef" renk="var(--kirmizi)" ad="Prototip: akış ve renk" deger=${ui.akis.toUpperCase() + " · " + (ui.palet === "mevcut" ? "mevcut" : "#FF0033")} onClick=${() => ui.akisAc()}/>',
+     '        ${CERCEVE && h`<${Satir} ik="hedef" renk="var(--kirmizi)" ad="Prototip: akış ve renk" deger=${ui.akis.toUpperCase()} onClick=${() => ui.akisAc()}/>`}'),
+    ('  const [karsilama, setKarsilama] = useState(A.karsilama), [gecis, setGecis] = useState(0), [, setSurum] = useState(0), [giris, setGiris] = useState(!!A.karsilama), [kzAdim, setKzAdim] = useState(0);',
+     '  const [karsilama, setKarsilama] = useState(A.isler.length ? null : A.karsilama || "b"), [gecis, setGecis] = useState(0), [, setSurum] = useState(0), [giris, setGiris] = useState(!A.isler.length && !girisli), [kzAdim, setKzAdim] = useState(0);'),
+    ('        ${giris && h`<${GirisEkrani} gir=${() => setGiris(false)}/>`}', '        ${giris && h`<${GirisEkrani} gir=${adres => adres && A.isler.length ? baslat("b", null, true) : setGiris(false)}/>`}'),
+    ('  const bitir = () => { setCik(true); setTimeout(gir, azHareket ? 0 : 420); };', '  const bitir = x => { setCik(true); setTimeout(() => gir(x), azHareket ? 0 : 420); };'),
+    ('onClick=${bitir}>Google ile devam et</button>', 'onClick=${() => bitir()}>Google ile devam et</button>'),
+    ('        : h`<button className="dg birincil tam" onClick=${bitir}>Bağlantıya tıkladım, devam</button>`}', '        : h`<button className="dg birincil tam" onClick=${() => bitir(adres)}>Bağlantıya tıkladım, devam</button>`}'),
+    ('  const baslat = (a, p) => { veriSifirla(); qc.clear(); if (p) setPalet(p); setAkis(a); setTur(x => x + 1); };',
+     '  const [girisli, setGirisli] = useState(false);\n  const baslat = (a, p, gl) => { veriSifirla(); qc.clear(); if (p) setPalet(p); setGirisli(!!gl); setAkis(a); setTur(x => x + 1); };'),
+    ('akisSor=${tur === 0 && !ilk.akis}/>`;', 'akisSor=${tur === 0 && !ilk.akis} girisli=${girisli}/>`;'),
+    ('function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {', '// F13: /karsilastirma çerçevesinde (prototip gezinmesi) mi; /app sayfasının kendisinde senaryo seçici yok\nconst CERCEVE = /^\\/(karsilastirma|pb)(\\/|$)/.test(location.pathname) || window.self !== window.top;\nfunction Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli}) {'),
 ]
 
 
@@ -744,7 +795,7 @@ UYUM_TOPLU = [('cryptohighway.md:', 'CryptoHighway kaydı · satır '), ('CLAUDE
     # F3 (2 Eki · şef fark listesi): kaynaksız kırmızı görünür yüzeyde 0 (PPB vurgusu Recla Beyni yeşili, kaynak kur_palet.PPB_KAYNAK)
     ('m.content = palet === "mevcut" ? "#F6F4EF" : "#FF0033";', 'm.content = palet === "mevcut" ? "#F6F4EF" : "#F9F9F7";'),
     ('renk: "#E0002E", motor: "uc-ilke"', 'renk: "var(--kirmizi)", motor: "uc-ilke"'),
-    ('["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: ', '["Tek canlı renk: Recla Beyni yeşili #34C759", "F3 (2 Eki şef fark listesi): kullanıcı 29 Eyl 04:17 PPB paleti (Recla Beyni renkleri, sohbet uygulaması zemini); 1 Eki 23:06 #FF0033 ilgisiz. Önceki söz 28 Eyl 06:29: '),
+    ('["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: ', '["Tek canlı renk: Recla Beyni yeşili #34C759", "F3 (2 Eki fark listesi): kullanıcı 29 Eyl 04:17 PPB paleti (Recla Beyni renkleri, sohbet uygulaması zemini); 1 Eki 23:06 #FF0033 ilgisiz. Önceki söz 28 Eyl 06:29: '),
     ('["Renk: #FF0033 varsayılan, mevcut /app yan yana"', '["Renk: PPB paleti, denemeler /karsilastirma\'da"')]
 
 
@@ -769,7 +820,19 @@ def musterisiz(s):
         return ('A' if m.group(1) == 'M' else 'a') + 'day' + j['ek'][ek]
     s = re.sub(r'([Mm])üşteri(\w*)', cevir, s)
     assert 'üşteri' not in s
+    # F14 (2 Eki · kullanıcı 28 Eyl 17:14 "Kaynak İzi diyecek ders tabiri yerine"): /app'in görünen metninde "ders" 0. Örnek işlerdeki kurs
+    #   anlamı (özel ders işi) da "oturum" olur; kaynak anlamı DERS_YAMA'da Kaynak izi oldu.
+    for a, b in F14_KELIME:
+        if a not in s: sys.exit(f'F14 EŞLEŞME 0: {a!r}')
+        s = s.replace(a, b)
     return s
+
+
+F14_KELIME = [('Kaynak: Bilinc/orkestra/plan-anlik/20260928-APP-DERS.md, APP-TASARIM.md, 20260929-APP-ABC-SONUC.md ve 20260929-PROTOTIP-TALIMAT-ANALIZI/03-ANAYASA.md.',
+               'Kaynak: Recla\'nın tasarım kayıtları (28 Eyl kaynak izi kararları · uygulama tasarımı · 29 Eyl A·B·C sonucu · prototip anayasası).'),
+              ('(APP-DERS: mobil ayrıntılar kapsam dışı)', '(28 Eyl kaynak izi kararları: mobil ayrıntılar kapsam dışı)'),
+              ('4 derslik paket', '4 oturumluk paket'), ('4 derste', '4 oturumda'), ('ilk ders ücretsiz', 'ilk oturum ücretsiz'),
+              ('bir deneme dersi', 'bir deneme oturumu')]
 
 
 def s82_yamala(y):
