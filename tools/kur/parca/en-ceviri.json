@@ -1212,7 +1212,6 @@
   "cümlenin yanındaki küçük kod, dayandığı yazılı talimatın kimliği. Recla iki alanın müfredatındaki 511 kaydın hepsini okuyup karta döktü; izler o kartlara gider.": "the small code next to a sentence is the ID of the written rule it relies on. Recla read all 511 records in the curriculum of two fields and turned them into cards; the traces lead to those cards.",
   "SJ9l98kf": "SJ9l98kf",
   "XJUqWH34": "XJUqWH34",
-  "İş ortağı sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. Bu yüzden ilk proje ücretsiz, yalnız ilk vaka için.": "Partner results are still zero and that is not hidden: a rising star is not a beginner, just early. That is why the first project is free, only for the first case.",
   "UlyZHxIs": "UlyZHxIs",
   "oriy7qVC": "oriy7qVC",
   "Üstüne gel ya da dokun, kaydın adını gör. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır. Uydurma yok.": "Hover or tap to see the record's name. If the bubble shows “tap again: Source Trace”, tap again and the source's own sentence opens. Nothing is made up.",
@@ -1222,7 +1221,9 @@
   "Vakalar": "Cases",
   "Cevaplar": "Answers",
   "Koşullar ve iade": "Terms and refunds",
-  "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·": "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·"
+  "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·": "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·",
+  "İş ortağı sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken.": "Partner results are still zero and that is not hidden: a rising star is not a beginner, just early.",
+  "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.": "The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written."
  },
  "iletisim.html": {
   "İletişim · adres, e-posta, destek ve sosyal · Recla": "Contact · address, email, support and social · Recla",
@@ -1565,13 +1566,10 @@
  },
  "randevu.html": {
   "On beş dakikalık alıcı kaçağı teşhisi · saat seç · Recla": "Fifteen-minute buyer-leak diagnosis · pick a time · Recla",
-  "On beş dakika. İşletmende alıcının nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok. Kendine bir saat seç.": "Fifteen minutes. We talk about where buyers slip away in your business and recommend the single project that brings in money. Free, once, no obligation. Pick a time for yourself.",
   "Recla": "Recla",
   "satış robotu": "sales robot",
   "Kendine bir saat seç": "Pick a time for yourself",
   "On beş dakika.": "Fifteen minutes.",
-  "İşletmende alıcının nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ücretsiz, bir kez, yükümlülük yok. Görüşmeden önce işletmen adına açık kaynaklardan bakılır.": "We talk about where buyers slip away in your business and recommend the single project that brings in money. Free, once, no obligation. Before the call, we look at your business in public sources.",
-  "Açık söylemek gerekirse: Recla’nın iş ortağı sonucu henüz sıfır. Bu yüzden ilk proje ücretsiz, yalnız ilk vaka için; bu görüşmenin sonunda da bir şey satın almak zorunda değilsin.": "To be frank: Recla’s partner results are still zero. That is why the first project is free, only for the first case; and you don't have to buy anything at the end of this call either.",
   "Takvim yükleniyor…": "Loading calendar…",
   "Takvim açılmadı.": "The calendar did not open.",
   "Bu sayfa yerine doğrudan arayabilirsin; aynı görüşme.": "Instead of this page you can call directly; it is the same call.",
@@ -1581,7 +1579,9 @@
   "PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001": "PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001",
   "Ana sayfa": "Home",
   "KVKK": "KVKK",
-  "İletişim": "Contact"
+  "İletişim": "Contact",
+  "İşletmende alıcının nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Teşhis ücretsiz, yükümlülük yok. Görüşmeden önce işletmen adına açık kaynaklardan bakılır.": "We talk about where buyers slip away in your business and recommend the single project that brings in money. The diagnosis is free, no obligation. Before the call, we look at your business in public sources.",
+  "Açık söylemek gerekirse: Recla’nın iş ortağı sonucu henüz sıfır. Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin.": "To be frank: Recla’s partner results are still zero. The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written. You don't have to buy anything at the end of this call."
  },
  "vaka/oncesi-sonrasi/index.html": {
   "Öncesi ve sonrası: ölçülmüş işler · Recla vakaları": "Before and after: measured work · Recla cases",

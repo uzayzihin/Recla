@@ -117,7 +117,8 @@ test('kırmızı: üretici kapıları bozulmuş kopyada KALDI verir (betik · pa
     ['etkileşim 0', SAYFA.replace('href="/app"', 'href="/app?palet=p0"')],
     ['gizlilik · iç yol', SAYFA.replace('</main>', '<p>Bilinc/orkestra</p></main>')],
     ['gizlilik · commit', SAYFA.replace('</main>', '<p>uç b9356672</p></main>')],
-    ['eski kırmızı yalnız eski örnekte', SAYFA.replace('--vurgu:#C85A3A', '--vurgu:#FF0033')],
+    ['eski kırmızı 0 (renk örneği dahil)', SAYFA.replace('--vurgu:#C85A3A', '--vurgu:#FF0033')],
+    ['eski kırmızı 0 (renk örneği dahil)', SAYFA.replace('</section>', '<i class="ornek-renk" style="background:#E0002E"></i></section>')],
     // onarım 1 (şef kararı 2-3): ölçülmüş eski/mevcut görselin notu ve /app ekran farkı notu düşerse KALDI
     ['eski/mevcut her görselin altında ölçüm notu', SAYFA.replace('<small class="olcum-notu">Eski/mevcut sayfanın kendi metni; yeni sürümde bu sözler yok.</small>', '')],
     ['/app ekran notu', SAYFA.replace('Ekranlar farklı: eski = karşılama', 'Ekranlar: eski = karşılama')],
