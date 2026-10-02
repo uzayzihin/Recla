@@ -11,7 +11,8 @@
     { "source": "/vaka/supervise-geo/:yol*", "destination": "/vaka/danismanlik-gorunurluk", "permanent": false },
     { "source": "/pb", "destination": "/app", "permanent": false },
     { "source": "/pb/:yol*", "destination": "/app", "permanent": false },
-    { "source": "/palet", "destination": "/karsilastirma", "permanent": false }
+    { "source": "/palet", "destination": "/karsilastirma", "permanent": false },
+    { "source": "/sss", "destination": "/#sss", "permanent": false }
   ],
   "rewrites": [
     { "source": "/randevu", "destination": "/randevu.html" },
