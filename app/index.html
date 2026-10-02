@@ -70,14 +70,14 @@ try { dispatchEvent(new Event("rc-pb2")); } catch (e) {}
   --ayrac:rgba(60,60,67,.18); --dolgu:rgba(120,120,128,.12); --dolgu2:rgba(120,120,128,.2); --bar:rgba(249,249,249,.8);
   --basili:rgba(0,0,0,.07); --kirmizi:#34C759; --vurgu:#34C759; --avatar-ust:#5B564F; --kirmizi-metin:#1F7A3A; --kirmizi-ton:rgba(52,199,89,.12);
   --kirmizi-golge:rgba(52,199,89,.38); --yesil:#34C759; --turuncu:#8A5A00; --turuncu-ton:rgba(138,90,0,.15);
-  --gri:#8E8E93; --balon:#E9E9EB; --perde:rgba(0,0,0,.32); --sahne:#E3E3E8; --cerceve:#161618;
+  --gri:#5B564F; --balon:#E9E9EB; --perde:rgba(0,0,0,.32); --sahne:#E3E3E8; --cerceve:#161618;
   --yay:cubic-bezier(.32,.72,0,1); --zipla:cubic-bezier(.34,1.56,.64,1);
   --gu:0px; --ga:0px;
   --yazi:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   color-scheme:dark;
-  --bg:#000000; --kart:#1C1C1E; --kart2:#2C2C2E; --etiket:#FFFFFF; --etiket2:rgba(235,235,245,.62); --etiket3:rgba(235,235,245,.32);
+  --bg:#000000; --kart:#20201F; --kart2:#2C2C2E; --etiket:#FFFFFF; --etiket2:rgba(235,235,245,.62); --etiket3:rgba(235,235,245,.32);
   --ayrac:rgba(84,84,88,.6); --dolgu:rgba(120,120,128,.24); --dolgu2:rgba(120,120,128,.34); --bar:rgba(24,24,26,.8);
   --basili:rgba(255,255,255,.09); --kirmizi-metin:#6FC48A; --kirmizi-ton:rgba(52,199,89,.22); --kirmizi-golge:rgba(52,199,89,.5);
   --yesil:#34C759; --turuncu:#E8B45A; --turuncu-ton:rgba(232,180,90,.2); --balon:#2A292E; --perde:rgba(0,0,0,.55);
@@ -85,7 +85,7 @@ try { dispatchEvent(new Event("rc-pb2")); } catch (e) {}
 }}
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#000000; --kart:#1C1C1E; --kart2:#2C2C2E; --etiket:#FFFFFF; --etiket2:rgba(235,235,245,.62); --etiket3:rgba(235,235,245,.32);
+  --bg:#000000; --kart:#20201F; --kart2:#2C2C2E; --etiket:#FFFFFF; --etiket2:rgba(235,235,245,.62); --etiket3:rgba(235,235,245,.32);
   --ayrac:rgba(84,84,88,.6); --dolgu:rgba(120,120,128,.24); --dolgu2:rgba(120,120,128,.34); --bar:rgba(24,24,26,.8);
   --basili:rgba(255,255,255,.09); --kirmizi-metin:#6FC48A; --kirmizi-ton:rgba(52,199,89,.22); --kirmizi-golge:rgba(52,199,89,.5);
   --yesil:#34C759; --turuncu:#E8B45A; --turuncu-ton:rgba(232,180,90,.2); --balon:#2A292E; --perde:rgba(0,0,0,.55);
@@ -107,7 +107,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
   :root{--gu:50px;--ga:26px}
   body{background:var(--sahne)}
   .sahne{padding-block:24px;padding-inline:24px;box-sizing:border-box}
-  .cihaz{width:393px;height:min(852px,calc(100vh - 48px));border-radius:56px;box-shadow:0 0 0 11px var(--cerceve),0 0 0 12px #555,0 30px 80px rgba(0,0,0,.35);flex:none}
+  .cihaz{width:393px;height:min(852px,calc(100vh - 48px));border-radius:56px;box-shadow:0 0 0 11px var(--cerceve),0 0 0 12px #363635,0 30px 80px rgba(0,0,0,.35);flex:none}
   .durum-cubugu{display:flex;position:absolute;top:0;left:0;right:0;height:50px;z-index:60;align-items:center;justify-content:space-between;padding:6px 34px 0 42px;box-sizing:border-box;font-size:16px;font-weight:600;pointer-events:none}
   .durum-cubugu .sag{display:flex;gap:6px;align-items:center}
   .ada{display:block;position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000;z-index:61;pointer-events:none;transition:width .45s var(--zipla),height .45s var(--zipla)}
@@ -861,7 +861,7 @@ a.cm-marka:active{opacity:.6}
 #kok>.sahne{flex:1 1 auto;min-height:0}
 .renk-serit{flex:none;display:flex;align-items:center;gap:6px;box-sizing:border-box;height:45px;padding:0 10px;background:#111113;color:#F5F5F7;border-bottom:1px solid #2C2C2E;font:500 12.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
 .renk-serit>span{color:#A1A1A8;margin-right:auto}
-.renk-serit button{min-height:44px;border-radius:10px;border:1px solid #3A3A3C;background:#1C1C1E;color:#F5F5F7;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.renk-serit button{min-height:44px;border-radius:10px;border:1px solid #3A3A3C;background:#20201F;color:#F5F5F7;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .renk-serit button[aria-pressed="true"]{background:#F5F5F7;color:#111113;border-color:#F5F5F7}
 .renk-serit i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(245,245,247,.55)}
 #kok .renk-serit button:focus-visible{outline:2px solid #34C759;outline-offset:2px}
@@ -1130,7 +1130,7 @@ a.cm-marka:active{opacity:.6}
    "+ Yeni iş" Claude'un "New session" hapı gibi mürekkep (açıkta siyah, koyuda beyaz), profil dairesi koyu gri, "Tümü" soluk (Claude "View all"). Adlar aynı. */
 #kok .cekmece{background:color-mix(in srgb,var(--bg) 97.5%,#000)}
 #kok .cekmece-alt .dg.birincil{background:var(--etiket)!important;color:var(--bg)!important;border-color:transparent!important;box-shadow:0 4px 16px -6px rgba(0,0,0,.35)}
-#kok .cekmece-alt .avatar{background:#2B2A28!important;color:#fff!important}
+#kok .cekmece-alt .avatar{background:#5B564F!important;color:#fff!important}
 #kok .cekmece .cm-bas>span:last-child{color:var(--etiket2)!important}
 /* ara denetim 2 Eki Y4 (madde 13 KALDI): 1280 çerçevesinde sohbetin kaydırma alanı 270 px; liste en alta kayınca iş paneli (İptal) başlık çubuğunun
    arkasına çıkıyordu (9 ölçümün 7'si). Panel iş sürerken kaydırma alanının tepesine yapışır (başlığın hemen altı); bitince akıştaki yerine döner. */
@@ -1152,6 +1152,8 @@ html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}
 #kok .karsila h1{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-weight:500;letter-spacing:-.01em}
 #kok .sekme-cubugu{display:none!important}
 #kok .alt-bosluk{height:calc(24px + var(--ga))}
+/* C4 (2 Eki): kaydırıcının zemini tarayıcı varsayılanı değil (koyu temada UA #3B3B3B kaynaksız) */
+#kok input[type="range"]{background:transparent}
 /* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): geniş ekranda tek menü tuşu sitedeki yerinde (sol üst, 1160 px kapsayıcı:
    1280'de x=60-108 · 1440'ta x=140-188); cihaz çerçevesinin içindeki menü tuşu gizli, çekmece yine çerçevede açılır */
 .app-ust{display:none}
@@ -1193,7 +1195,7 @@ const {QueryClient, QueryClientProvider, useQuery, useMutation, useQueryClient} 
 
 // ── marka: pil gözlü robot (Bilinc/recla/marka/logo-ana/recla-logo-ana.svg) + dik üçgen ──
 const ROBOT_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" role=\"img\" aria-label=\"Recla\"><style>.kafa{fill:#FFFFFF}.s{fill:#1B1A17}.kr{fill:#34C759}</style><defs><mask id=\"mgkare0\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"><rect width=\"100\" height=\"100\" fill=\"#fff\"/><polygon points=\"34.69,31.81 29.90,39.25 33.23,39.25 32.46,44.52 37.42,37.09 34.09,37.09\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1.65\" stroke-linejoin=\"round\"/></mask><mask id=\"mgkare1\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"><rect width=\"100\" height=\"100\" fill=\"#fff\"/><polygon points=\"69.88,31.81 65.09,39.25 68.43,39.25 67.66,44.52 72.62,37.09 69.28,37.09\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1.65\" stroke-linejoin=\"round\"/></mask><mask id=\"mgkarekafa\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"100\" height=\"100\"><rect width=\"100\" height=\"100\" fill=\"#fff\"/><text x=\"50.05\" y=\"66.57\" text-anchor=\"middle\" font-family=\"ui-monospace, SF Mono, SFMono-Regular, Menlo, monospace\" font-weight=\"600\" font-size=\"9.85\" letter-spacing=\"0.2\" fill=\"#000\">KPnYjr42</text><polygon points=\"34.69,31.81 29.90,39.25 33.23,39.25 32.46,44.52 37.42,37.09 34.09,37.09\" fill=\"#000\"/><polygon points=\"69.88,31.81 65.09,39.25 68.43,39.25 67.66,44.52 72.62,37.09 69.28,37.09\" fill=\"#000\"/></mask></defs><g class=\"kafa\" mask=\"url(#mgkarekafa)\"><path d=\"M90.23,50.00 L90.23,59.37 L90.21,62.36 L90.19,64.54 L90.15,66.30 L90.10,67.82 L90.04,69.16 L89.96,70.36 L89.88,71.47 L89.79,72.48 L89.68,73.43 L89.56,74.32 L89.44,75.15 L89.30,75.94 L89.14,76.69 L88.98,77.40 L88.81,78.08 L88.62,78.72 L88.42,79.34 L88.21,79.93 L87.99,80.49 L87.75,81.03 L87.50,81.55 L87.24,82.05 L86.96,82.53 L86.68,82.99 L86.38,83.43 L86.06,83.85 L85.73,84.26 L85.39,84.65 L85.03,85.03 L84.65,85.39 L84.26,85.73 L83.85,86.06 L83.43,86.38 L82.99,86.68 L82.53,86.96 L82.05,87.24 L81.55,87.50 L81.03,87.75 L80.49,87.99 L79.93,88.21 L79.34,88.42 L78.72,88.62 L78.08,88.81 L77.40,88.98 L76.69,89.14 L75.94,89.30 L75.15,89.44 L74.32,89.56 L73.43,89.68 L72.48,89.79 L71.47,89.88 L70.36,89.96 L69.16,90.04 L67.82,90.10 L66.30,90.15 L64.54,90.19 L62.36,90.21 L59.37,90.23 L50.00,90.23 L40.63,90.23 L37.64,90.21 L35.46,90.19 L33.70,90.15 L32.18,90.10 L30.84,90.04 L29.64,89.96 L28.53,89.88 L27.52,89.79 L26.57,89.68 L25.68,89.56 L24.85,89.44 L24.06,89.30 L23.31,89.14 L22.60,88.98 L21.92,88.81 L21.28,88.62 L20.66,88.42 L20.07,88.21 L19.51,87.99 L18.97,87.75 L18.45,87.50 L17.95,87.24 L17.47,86.96 L17.01,86.68 L16.57,86.38 L16.15,86.06 L15.74,85.73 L15.35,85.39 L14.97,85.03 L14.61,84.65 L14.27,84.26 L13.94,83.85 L13.62,83.43 L13.32,82.99 L13.04,82.53 L12.76,82.05 L12.50,81.55 L12.25,81.03 L12.01,80.49 L11.79,79.93 L11.58,79.34 L11.38,78.72 L11.19,78.08 L11.02,77.40 L10.86,76.69 L10.70,75.94 L10.56,75.15 L10.44,74.32 L10.32,73.43 L10.21,72.48 L10.12,71.47 L10.04,70.36 L9.96,69.16 L9.90,67.82 L9.85,66.30 L9.81,64.54 L9.79,62.36 L9.77,59.37 L9.77,50.00 L9.77,40.63 L9.79,37.64 L9.81,35.46 L9.85,33.70 L9.90,32.18 L9.96,30.84 L10.04,29.64 L10.12,28.53 L10.21,27.52 L10.32,26.57 L10.44,25.68 L10.56,24.85 L10.70,24.06 L10.86,23.31 L11.02,22.60 L11.19,21.92 L11.38,21.28 L11.58,20.66 L11.79,20.07 L12.01,19.51 L12.25,18.97 L12.50,18.45 L12.76,17.95 L13.04,17.47 L13.32,17.01 L13.62,16.57 L13.94,16.15 L14.27,15.74 L14.61,15.35 L14.97,14.97 L15.35,14.61 L15.74,14.27 L16.15,13.94 L16.57,13.62 L17.01,13.32 L17.47,13.04 L17.95,12.76 L18.45,12.50 L18.97,12.25 L19.51,12.01 L20.07,11.79 L20.66,11.58 L21.28,11.38 L21.92,11.19 L22.60,11.02 L23.31,10.86 L24.06,10.70 L24.85,10.56 L25.68,10.44 L26.57,10.32 L27.52,10.21 L28.53,10.12 L29.64,10.04 L30.84,9.96 L32.18,9.90 L33.70,9.85 L35.46,9.81 L37.64,9.79 L40.63,9.77 L50.00,9.77 L59.37,9.77 L62.36,9.79 L64.54,9.81 L66.30,9.85 L67.82,9.90 L69.16,9.96 L70.36,10.04 L71.47,10.12 L72.48,10.21 L73.43,10.32 L74.32,10.44 L75.15,10.56 L75.94,10.70 L76.69,10.86 L77.40,11.02 L78.08,11.19 L78.72,11.38 L79.34,11.58 L79.93,11.79 L80.49,12.01 L81.03,12.25 L81.55,12.50 L82.05,12.76 L82.53,13.04 L82.99,13.32 L83.43,13.62 L83.85,13.94 L84.26,14.27 L84.65,14.61 L85.03,14.97 L85.39,15.35 L85.73,15.74 L86.06,16.15 L86.38,16.57 L86.68,17.01 L86.96,17.47 L87.24,17.95 L87.50,18.45 L87.75,18.97 L87.99,19.51 L88.21,20.07 L88.42,20.66 L88.62,21.28 L88.81,21.92 L88.98,22.60 L89.14,23.31 L89.30,24.06 L89.44,24.85 L89.56,25.68 L89.68,26.57 L89.79,27.52 L89.88,28.53 L89.96,29.64 L90.04,30.84 L90.10,32.18 L90.15,33.70 L90.19,35.46 L90.21,37.64 L90.23,40.63 Z\"/></g><g mask=\"url(#mgkare0)\" class=\"kr\"><rect x=\"21.08\" y=\"31.81\" width=\"25.16\" height=\"12.71\" rx=\"3.68\"/><rect x=\"18.67\" y=\"36.51\" width=\"1.52\" height=\"3.30\" rx=\"0.76\"/></g><g mask=\"url(#mgkare1)\" class=\"kr\"><rect x=\"56.28\" y=\"31.81\" width=\"25.16\" height=\"12.71\" rx=\"3.68\"/><rect x=\"53.86\" y=\"36.51\" width=\"1.52\" height=\"3.30\" rx=\"0.76\"/></g></svg>";
-const robotUri = koyu => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ROBOT_SVG.replace(".kafa{fill:#FFFFFF}", `.kafa{fill:${koyu ? "#FFFFFF" : "#1C1C1E"}}`));
+const robotUri = koyu => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ROBOT_SVG.replace(".kafa{fill:#FFFFFF}", `.kafa{fill:${koyu ? "#FFFFFF" : "#20201F"}}`));
 const ROBOT_ACIK = robotUri(false), ROBOT_KOYU = robotUri(true);
 const UCGEN = '<svg viewBox="0 0 100 100"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1" fill="#fff"/></svg>';
 
@@ -1299,7 +1301,7 @@ const IS_TOHUM = {
       {id: "iap", ad: "App Store'da premium mod", metin: "Uygulama içi satın alma: ek mod ya da reklamsız sürüm. Önce ürün değişikliği ister.", ders: "[TÜRETİLDİ] · kaynak izi kapsamıyor", robot: "business"},
       {id: "site", ad: "Satoshi's Keyboard sitesini aç", metin: "Proje: satoshiskeyboard.com alındı, site yok. Adres ölüyken MONEY IN 0; ilk iş site + bekleme listesi.", ders: "kayıt ALAN-ADI-KURULUM.md:34 · [TÜRETİLDİ]", robot: "automation"},
       TOKEN_YOK]},
-  recla: {ad: "Recla", harf: "R", renk: "#1C1C1E", tur: "Yazılım ürünü", ozet: "PCS Yazılım'ın ürünü", kaynak: "recla.md:4",
+  recla: {ad: "Recla", harf: "R", renk: "#20201F", tur: "Yazılım ürünü", ozet: "PCS Yazılım'ın ürünü", kaynak: "recla.md:4",
     durum: "aktif (iç): 7 günde 696 hareket", durumKaynak: "recla.md:11", odeyenKaynak: "recla.md:7", robot: "automation",
     sistemler: [{id: "r-app", ad: "recla.app", ozet: "/recla açılıyor (200)"}], yollar: GENEL_YOL},
   bekirzade: {ad: "Bekirzade", harf: "B", renk: "#8A5A00", tur: "Dönerci ve yemekhane", ozet: "Dönerci Bekirzade", kaynak: "bekirzade.md:4",
@@ -1308,7 +1310,7 @@ const IS_TOHUM = {
   susutown: {ad: "SusuTown", harf: "S", renk: "#34C759", tur: "Tekstil", ozet: "tekstil üretim ve ticareti", kaynak: "susutown.md:9",
     durum: "başlanmadı", durumKaynak: "susutown.md:12", odeyenKaynak: "susutown.md:7", robot: "marketing",
     sistemler: [{id: "su-web", ad: "susutown.com.tr", ozet: "https kapalı"}], yollar: GENEL_YOL},
-  bos: {ad: "İşletme yok", harf: "+", renk: "#8E8E93", tur: "", ozet: "", kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Merhaba. Önce bir iş kuralım ya da var olan işini bağlayalım."]}
+  bos: {ad: "İşletme yok", harf: "+", renk: "#5B564F", tur: "", ozet: "", kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Merhaba. Önce bir iş kuralım ya da var olan işini bağlayalım."]}
 };
 // F10: sabah özeti sayfa açılınca kayıttan yazılır; saati o an (sabit saat yok)
 const ACILIS_SAAT = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
@@ -1834,9 +1836,9 @@ function Konusma({id, ilk}) {
 const ROBOTLAR = {
   marketing: {ad: "Strategic Marketing", kisa: "SM", renk: "var(--kirmizi)", motor: "strategic-marketing", ozet: "Kime, hangi sözle sesleneceğini söyler. Teşhisten lansman okumasına.",
     adimlar: [["§0 Taban metrikler", "Teşhisten önce sayı. Kaç satış geliyor, kaç lazım, kaç kişi görüyor."], ["§1 Teşhis", "Asıl problem erişim mi, teklif mi, kanal mı, mesaj mı? Dört dal sırayla elenir."], ["§2 Avatar", "Tek gerçek kişiye in. Demografik değil psikografik."], ["§3 Araştırma", "Pazarın kendi kelimeleri. Altı kutu + söylenmeyeni de ara."], ["§4 Alıcı görüşmesi", "CIA yöntemi: karar anının dilini çıkarmak."], ["§5 Plan", "Huni, farkındalık seviyesi, sofistikasyon, üç eşik."], ["§6 Metin yaz", "Kanca ailesi seç, adım-tetikleyici zincirini kur."], ["§7 İncele", "Yazdığım metni motorun denetimlerinden geçir."], ["§8 Sonuçları oku", "Yayına aldım, sayılar şöyle. Ne anlama geliyor?"], ["§9 Aday bul", "Sıcak & yerel erişim, erişim hunisi, günlük tavan."]]},
-  automation: {ad: "AI Automation", kisa: "AI", renk: "#1C1C1E", motor: "ai-automation-core", ozet: "Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.",
+  automation: {ad: "AI Automation", kisa: "AI", renk: "#20201F", motor: "ai-automation-core", ozet: "Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.",
     adimlar: [["§3 Teklifimi kur", "Sekiz adım: tek alıcı → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15 sn kapısı."], ["§4 Hedef liste", "Kaynak sırası, uydurma satır yasağı, DNS ve bounce taraması."], ["§5 Outreach dizisi", "Sabit iskelet ve kişiye özel gözlem; her takip bir öncekinden kısa."], ["§6 Karar görüşmesi", "13 aşama, üç kabul edilebilir sonuç, sahte ilerleme sinyalleri."], ["§8 Ölç ve düzelt", "Hangi sinyal hangi bölüme gider."], ["§13 Prototip / araç", "Ne inşa edeceğim, hangi araçla, nasıl yayına alırım."]]},
-  business: {ad: "Business Mastery", kisa: "BM", renk: "#636366", motor: "business-mastery-core", ozet: "Satışın mekaniği: görüşme, itiraz, kapanış. Satış görüşmesinden zor alıcıya.",
+  business: {ad: "Business Mastery", kisa: "BM", renk: "#5B564F", motor: "business-mastery-core", ozet: "Satışın mekaniği: görüşme, itiraz, kapanış. Satış görüşmesinden zor alıcıya.",
     adimlar: [["Satış görüşmesi", "Frame, qualifying, milestone, kapanış, high-ticket."], ["İtiraz geldi", "Genel yöntem + çok pahalı · düşüneyim · bilgi gönder."], ["Mesajımı denetle", "Gönderim öncesi kontrol listesi + bar testi."], ["Teklifi karşı konulmaz yap", "Keskin mesaj, kitleyi tanımak, iki adımlı lead üretimi."], ["Sınırsız iş ortağı", "Beş bölümlük sistem + aç pazar bulma + takip."], ["Zor alıcı / sunum", "Çatışma yönetimi, alıcı davranışı, topluluk önünde konuşma."]]}
 };
 const ROBOT_SIRA = ["marketing", "automation", "business"];
@@ -2856,8 +2858,8 @@ function DahaEkrani() {
         <${Satir} ik="sistem" renk="#1B1A17" ad="İşletmeler" deger=${ui.isler.length + " iş"} onClick=${() => ui.isSeciciAc()}/>
         ${CERCEVE && h`<${Satir} ik="hedef" renk="var(--kirmizi)" ad="Prototip: akış ve renk" deger=${ui.akis.toUpperCase()} onClick=${() => ui.akisAc()}/>`}
         ${CERCEVE && h`<${Satir} ik="kitap" renk="#5B564F" ad="Tasarım kararları" deger="Kaynak izi kimlikleri" onClick=${() => ui.push({tur: "kararlar"})}/>`}
-        <${Satir} ik="zil" renk="#8E8E93" ad="Ayarlar" deger="Görünüm · hesap" onClick=${() => ui.push({tur: "ayarlar"})}/>
-        <${Satir} ik="yardim" renk="#8E8E93" ad="Yardım ve canlı destek" onClick=${() => ui.push({tur: "yardim"})}/>
+        <${Satir} ik="zil" renk="#5B564F" ad="Ayarlar" deger="Görünüm · hesap" onClick=${() => ui.push({tur: "ayarlar"})}/>
+        <${Satir} ik="yardim" renk="#5B564F" ad="Yardım ve canlı destek" onClick=${() => ui.push({tur: "yardim"})}/>
       </div>
       <div className="liste"><button className="satir kirmizi-yazi" onClick=${() => ui.tabakaAc(h`<${DurdurTabaka}/>`, "Robotları durdur")}>Robotları durdurmayı iste</button></div>
       <div className="grup-alt" style=${{textAlign: "center", display: "flex", flexDirection: "column", gap: 8, alignItems: "center"}}>
@@ -2934,7 +2936,7 @@ function Kararlar() {
 
 // ── Prototip 4 · iş seçici (ders: sol menünün en üstü · ad = işletmenin adı) ──
 const Karo = ({is, kucuk}) => h`<span className=${"karo" + (kucuk ? " kucuk" : "") + (is.id === "bos" ? " karo-bos" : "")} style=${is.id === "bos" ? null : {background: is.renk, color: harfRengi(is.renk)}} aria-hidden="true">${is.harf}</span>`;
-const harfRengi = r => { const m = /^#([0-9a-f]{6})$/i.exec(r || ""); if (!m) return "#FFFFFF"; const c = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .18 ? "#1C1C1E" : "#FFFFFF"; };
+const harfRengi = r => { const m = /^#([0-9a-f]{6})$/i.exec(r || ""); if (!m) return "#FFFFFF"; const c = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .18 ? "#20201F" : "#FFFFFF"; };
 function IsSeciciTabaka() {
   const ui = useUI();
   const sonra = f => { ui.tabakaKapat(); setTimeout(f, 280); };

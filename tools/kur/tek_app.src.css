@@ -466,3 +466,5 @@ html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}
 #kok .karsila h1{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-weight:500;letter-spacing:-.01em}
 #kok .sekme-cubugu{display:none!important}
 #kok .alt-bosluk{height:calc(24px + var(--ga))}
+/* C4 (2 Eki): kaydırıcının zemini tarayıcı varsayılanı değil (koyu temada UA #3B3B3B kaynaksız) */
+#kok input[type="range"]{background:transparent}

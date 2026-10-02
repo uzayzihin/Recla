@@ -876,8 +876,12 @@ RENK_ESLE = [('#FF9500', '#8A5A00'), ('#C76A00', '#8A5A00'), ('#FFB340', '#E8B45
               ('#FF3B30', '#B3261E'),                                                     # iOS kırmızısı (Bildirimler) → Recla Beyni --kotu
               ('#0066CC', '#A03F24'),                                                     # CryptoHighway karosu → Recla Beyni --vurgu-metin (beyaz harf 6,50)
               ('#0A84FF', '#5B564F'),                                                     # iOS mavisi (simgeler) → Recla Beyni --soluk
-              ('#5856D6', '#1B1A17')]                                                     # iOS moru (İşletmeler) → Recla Beyni --sahne
-KIRMIZI_YOK = ('#FF0033', '#E0002E', '#AE1B39', '#FF4D6D', '#E93957', '#DA3250', '#FF3D63', '255,0,51', '#D67554', '#E5484D')
+              ('#5856D6', '#1B1A17'),                                                     # iOS moru (İşletmeler) → Recla Beyni --sahne
+              # C4 (şef [d03005] 2 Eki · A denetçisi 3. tur): kaynaksız nötr tonlar (iOS sistem grileri; #8E8E93/#1C1C1E'nin tek izi eski test kaydı, kaynak sayılmaz)
+              ('#2B2A28', '#5B564F'), ('#8E8E93', '#5B564F'), ('#636366', '#5B564F'),     # kişi dairesi · gri simge kutuları · BM robot simgesi → Recla Beyni --soluk (beyaz 7,0)
+              ('#1C1C1E', '#20201F'),                                                     # koyu karo → Claude iPhone koyu kart (pb2_katman)
+              ('0 0 0 12px #555,', '0 0 0 12px #363635,')]                                # 1280 telefon çerçevesi halkası → Claude iPhone koyu ayırıcı
+KIRMIZI_YOK = ('#FF0033', '#E0002E', '#AE1B39', '#FF4D6D', '#E93957', '#DA3250', '#FF3D63', '255,0,51', '#D67554', '#E5484D', '#2B2A28', '#8E8E93', '#636366', '#1C1C1E', '12px #555,')
 # F3 05:3x (şef [fc9292]): izinli doygun renkler = Recla Beyni @eeab1bc3 :root ∪ Claude iPhone ölçümü (doygun olan yok); kaynak kur_palet.PPB_KAYNAK
 KAYNAKLI = {'#C85A3A', '#A03F24', '#E07A57', '#F0A188', '#34C759', '#1F7A3A', '#6FC48A', '#B3261E', '#F28B82', '#8A5A00', '#E8B45A'}
 def kirmizisiz(s):
