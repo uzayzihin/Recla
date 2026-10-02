@@ -80,7 +80,8 @@ def izin_kumesi():
     global _IZIN
     if _IZIN is None:
         import subprocess
-        r = subprocess.run(['node', str(K / 'tools/kur/tek_fark/fr.mjs'), '--izin'], capture_output=True, text=True, cwd=K)
+        ana = pathlib.Path(__file__).resolve().parent  # kopya kökte (kırmızı örnek) değil, üreticinin kendi ağacında
+        r = subprocess.run(['node', str(ana / 'tek_fark/fr.mjs'), '--izin'], capture_output=True, text=True, cwd=ana.parents[1])
         _IZIN = {x.upper() for x in r.stdout.split()}
         if not _IZIN: sys.exit('DURDU · PPB izin kümesi okunamadı (fr.mjs --izin)')
     return _IZIN
