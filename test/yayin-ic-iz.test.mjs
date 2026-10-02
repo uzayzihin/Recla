@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KOK = process.env.TEK_KOK || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DISARI = /^(tools|test|docs|n8n|n8n-workflows|supabase|infra|outputs|wa-worker|geo\/system-builder|\.github|\.git|node_modules|karsilastirma|palet|pb)(\/|$)/;   // B31: api/ dağıtılıyor, taranır · karsilastirma/ palet/ pb/ .vercelignore'da (tek-son)
+const DISARI = /^(tools|test|docs|n8n|n8n-workflows|supabase|infra|outputs|wa-worker|geo\/system-builder|\.github|\.git|node_modules|palet|pb)(\/|$)/;   // B31: api/ dağıtılıyor, taranır · B34: /karsilastirma yayında, taranır · palet/ pb/ .vercelignore'da (tek-son)
 const UZANTI = /\.(html|js|css|json|xml|txt|webmanifest)$/;
 
 function yayin() {
