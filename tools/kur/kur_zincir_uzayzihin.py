@@ -140,6 +140,17 @@ def ana(marka=False):
     t = degistir(t, '<div class="dugmeler" style="margin:0 0 20px"><a class="dugme cerceve" href="https://cryptohighway.app">',
                  f'<div class="dugmeler" style="margin:0 0 20px"><a class="dugme" href="{YOL}#bulten">Bültene katıl</a>'
                  '<a class="dugme cerceve" href="https://cryptohighway.app">', 1)
+    if not marka:
+        # E zincir-menu (2 Eki · fiş 20261002-2332 · A20 "sanki prototip tek onaylanmış ve canlıya almışız gibi" · S6 · D9 · G4):
+        #   ÖRNEK şeridi kalkar (Recla gezinmesi ortak ana menüde: kur_birlestirici.zincir_menu_bas) · görünür "prototip" ve "ders" 0 ·
+        #   Recla bağı prototipin içinde kalır (göreli "/"). İkinci seçenek (marka) sayfası karşılaştırma için olduğu gibi kalır.
+        t = degistir(t, SERIT, '', 1)
+        t = degistir(t, 'Bu prototipte kayıt tutulmaz. ████ liste aracı ve izin metni yok.',
+                     'Kayıt henüz tutulmuyor: ████ liste aracı ve izin metni yok.', 1)
+        # "dersler" → "eğitimler" [TÜRETİLDİ]: kullanıcının ad kuralı (ad-karari-dersten) "ders" yerine bir Türkçe söz vermedi;
+        #   uzayzihin = True Mind Education (kullanıcı sözü, sayfadaki alıntı) → içeriğin Türkçe karşılığı "eğitim".
+        t = degistir(t, '████ yazılar ve dersler sayfası', '████ yazılar ve eğitimler sayfası', 1)
+        t = degistir(t, 'href="https://recla.app"', 'href="/"', 2)
     return t
 
 
@@ -200,6 +211,18 @@ def sina():
     return 0 if not kalan and not yanlis else 1
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kur_birlestirici as kb  # noqa: E402  (ortak ana menü: zincir_menu_bas)
+
+
+def menusuz(t):
+    """Basılı sayfadan ortak ana menüyü (rc-proto bloğu + çubuk yer tutucusu) çıkarır: sayfanın kendi denetimi yalnız kendi metnine bakar."""
+    from kur_tek_onarim import BAS_YER
+    if '<!--rc-proto-->' in t:
+        t = t[:t.index('<!--rc-proto-->')] + t[t.index('<!--/rc-proto-->') + len('<!--/rc-proto-->'):]
+    return t.replace(BAS_YER, '', 1)
+
+
 def yaz(yol, icerik):
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     with open(yol, 'w', encoding='utf8') as f:
@@ -212,7 +235,7 @@ if __name__ == '__main__':
     if '--denetle' in sys.argv:  # depodaki basılı sayfalar
         hata = 0
         for y in ('index.html', os.path.join('hikaye', 'index.html'), os.path.join('marka', 'index.html')):
-            d = denetle(open(os.path.join(HEDEF, y), encoding='utf8').read())
+            d = denetle(menusuz(open(os.path.join(HEDEF, y), encoding='utf8').read()))
             print(f'{YOL}/{y}: {"temiz" if not d else d}'); hata += len(d)
         sys.exit(1 if hata else 0)
     a, h, mk = suz(ana(), 'ana'), suz(hikaye(), 'hikaye'), suz(ana(True), 'ana')
@@ -222,7 +245,7 @@ if __name__ == '__main__':
                 sys.exit(f'{ad}: yasak dizgi {yasak!r}')
         if denetle(t):
             sys.exit(f'{ad}: gizlilik {denetle(t)}')
-    yaz(os.path.join(HEDEF, 'index.html'), a)
+    yaz(os.path.join(HEDEF, 'index.html'), kb.zincir_menu_bas(a))   # ortak ana menü, sayfa denetiminden sonra (blok bütün sayfalarda aynı)
     yaz(os.path.join(HEDEF, 'hikaye', 'index.html'), h)
     yaz(os.path.join(HEDEF, 'marka', 'index.html'), mk)
     shutil.copyfile(os.path.join(KAYNAK, 'og.png'), os.path.join(HEDEF, 'og.png'))

@@ -149,7 +149,72 @@ def ic_bag(sina=False):
     return 1 if (sina and yazilan) else 0
 
 
+# E zincir-menu (2 Eki · şef Recla Move [87765c] · fiş 20261002-2332 · VAAT S6 "her yerden her yere"): /zincir/<site> sayfalarına
+#   / ve /app'teki ana menü (ortak Claude iPhone çubuğu + çekmece, pb2-site-js) aynı kaynaktan gelir: hakkimizda.html'in rc-proto bloğu
+#   bayt bayt alınır, yalnız iki parça çıkarılır: Recla Beyni baş bloğu (bb-css + gözlemci + beyin-katman.js; robotlar başka markanın
+#   sayfasında uçmaz, B6 kararı) ve prototip şeridi (serit.js). Çubuğun yeri sayfanın başında ortak yer tutucudur (kur_tek_onarim.BAS_YER):
+#   sayfanın kendi <header class="ust"> başlığı (uzayzihin) çubuğa dönüşmez, işletmenin başlığı olarak kalır.
+#   Üreticiler (kur_zincir_cryptohighway · kur_zincir_uzayzihin) basarken zincir_menu_bas()'ı çağırır; /zincir/pcssoft'un üreticisi yok →
+#   ortak katman değişince bu adım üçünü birden tazeler: python3 tools/kur/kur_birlestirici.py --zincir-menu [--sina]
+ZINCIR_MENU = ('zincir/pcssoft/index.html', 'zincir/cryptohighway/index.html', 'zincir/uzayzihin/index.html')
+BB_RE = r'<style id="bb-css">.*?</style><script>\(function\(\)\{try\{var d=document,y=location\.pathname.*?</script><script src="/prototip/beyin-katman\.js" defer></script>'
+SERIT_ETIKET = '<script src="/prototip/serit.js" defer></script>'
+# Sayfanın kendi gövde kuralı (pcssoft · uzayzihin: body{overflow-wrap:anywhere}) menüye miras kalıyordu: çekmecedeki "The Run Keyboard"
+#   alt satırı 375'te harf harf kırılıyordu (189 px ↔ /hakkimizda 78 px). Menü, sayfa CSS'inden bu tek kuralla ayrılır; ortak bileşen değişmez.
+#   Çekmece açılınca gövdeye taşındığı için (pb2_site.src.js) seçici başlık değil #menu-panel.
+YALITIM = '<style id="zincir-menu">header.ust-menu,#menu-panel{overflow-wrap:normal}</style>'
+
+
+def zincir_menu_blok():
+    import re
+    BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
+    k = (K / 'hakkimizda.html').read_text(encoding='utf-8')
+    blok = k[k.index(BAS):k.index(SON) + len(SON)]
+    if blok.count(SERIT_ETIKET) != 1: sys.exit('DURDU · zincir menü: hakkimizda bloğunda serit.js %d kez' % blok.count(SERIT_ETIKET))
+    if len(re.findall(BB_RE, blok, re.S)) != 1: sys.exit('DURDU · zincir menü: hakkimizda bloğunda Recla Beyni baş bloğu 1 değil')
+    blok = re.sub(BB_RE, '', blok.replace(SERIT_ETIKET, ''), flags=re.S)
+    for zorunlu in ('id="pb2-css"', 'id="pb2-site"', 'id="pb2-site-js"'):
+        if zorunlu not in blok: sys.exit('DURDU · zincir menü: blokta %s yok' % zorunlu)
+    return blok
+
+
+def zincir_menu_bas(s, blok=None):
+    """Sayfaya menü bloğunu (</head> öncesi; varsa yenilenir) ve çubuğun yer tutucusunu (<body> hemen arkası) koyar. Tekrar koşturulabilir."""
+    import re
+    sys.path.insert(0, str(K / 'tools/kur'))
+    from kur_tek_onarim import BAS_YER
+    BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
+    blok = blok or zincir_menu_blok()
+    if s.count(BAS) > 1 or s.count(SON) != s.count(BAS): sys.exit('DURDU · zincir menü: rc-proto işareti bozuk')
+    if BAS in s:
+        s = s[:s.index(BAS)] + blok + s[s.index(SON) + len(SON):]
+    else:
+        if s.count('</head>') != 1: sys.exit('DURDU · zincir menü: </head> %d kez' % s.count('</head>'))
+        s = s.replace('</head>', blok + '</head>')
+    if YALITIM not in s:
+        if s.count(SON) != 1: sys.exit('DURDU · zincir menü: rc-proto sonu 1 değil')
+        s = s.replace(SON, SON + YALITIM)
+    if BAS_YER not in s:
+        m = re.search(r'<body[^>]*>', s)
+        if not m or len(re.findall(r'<body[^>]*>', s)) != 1: sys.exit('DURDU · zincir menü: <body> 1 değil')
+        s = s[:m.end()] + BAS_YER + s[m.end():]
+    return s
+
+
+def zincir_menu(sina=False):
+    blok = zincir_menu_blok(); yaz = []
+    for rel in ZINCIR_MENU:
+        p = K / rel; s = p.read_text(encoding='utf-8'); y = zincir_menu_bas(s, blok)
+        if y != s:
+            yaz.append(rel)
+            if not sina: p.write_text(y, encoding='utf-8')
+    print('zincir menü: %d sayfa · %s %d · blok %d bayt' % (len(ZINCIR_MENU), 'yazılacak' if sina else 'yazıldı', len(yaz), len(blok)))
+    return 0 if not (sina and yaz) else 1
+
+
 if __name__ == '__main__':
+    if '--zincir-menu' in sys.argv[1:]:
+        sys.exit(zincir_menu('--sina' in sys.argv[1:]))
     if '--robot' in sys.argv[1:]:
         sys.exit(robot('--sina' in sys.argv[1:]))
     if '--rcproto' in sys.argv[1:]:
