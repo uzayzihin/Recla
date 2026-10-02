@@ -4,9 +4,9 @@
 <!--rc-proto--><script>(function(){try{if(!sessionStorage.getItem("rc-oturum")){["rc-proto","rc-ppv","rc-alt","rc-yz"].forEach(function(k){localStorage.removeItem(k)});var B=JSON.parse(localStorage.getItem("rc-pb2")||"{}")||{};if(B.zemin||B.sahne){delete B.zemin;delete B.sahne;localStorage.setItem("rc-pb2",JSON.stringify(B))}sessionStorage.setItem("rc-oturum","1")}}catch(e){}try{var pr=/^\/(karsilastirma|pb)(\/|$)/.test(location.pathname)||window.self!==window.top,q=new URLSearchParams(pr?location.search:""),L={},d=document.documentElement;try{if(pr)L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";var bs=(q.has("baslik")?q.get("baslik"):L.baslik||"").toLowerCase();if(bs!=="tip")bs="claude";d.setAttribute("data-baslik",bs);if((q.has("palet")||q.has("tema")||q.has("baslik"))&&!q.has("onizle")){try{var Y={};for(var k in L)Y[k]=L[k];Y.v=2;Y.palet=p;Y.tema=t;Y.baslik=bs;localStorage.setItem("rc-proto",JSON.stringify(Y))}catch(e){}}var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\/pb\/?$/.test(location.pathname);if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}else if(th){d.setAttribute("data-theme",th);}var pp=d.getAttribute("data-pp");if(pp&&pr){var h=location.hash.slice(1).split("-").filter(function(x){return x&&x!=="mevcut"&&x!=="ff"});if(!h.length)h.push("a");h.push(pp==="p0"?"mevcut":"ff");history.replaceState(null,"",location.pathname+location.search+"#"+h.join("-"));}}catch(e){}})();</script><script src="/prototip/serit.js" defer></script><script>(function () {
 try {
 var d = document, k = d.documentElement, OLCEK = [1, 1.125, 1.25], A = "rc-pb2", L = {}, yaz = 0;
-var pr = /^\/(karsilastirma|pb)(\/|$)/.test(location.pathname) || window.self !== window.top, q = new URLSearchParams(pr ? location.search : "");  // F1 (2 Eki): URL anahtarları yalnız karşılaştırmada
+var pr = /^\/(karsilastirma|pb)(\/|$)/.test(location.pathname) || window.self !== window.top, q = new URLSearchParams(pr ? location.search : "");
 try { L = JSON.parse(localStorage.getItem(A) || "{}") || {}; } catch (e) {}
-if (!pr) { delete L.zemin; delete L.sahne; }  // F1: zemin/sahne prototip denemesi; tek sürümde varsayılan (yazı boyu ve kaydırma uygulama ayarı, kalır)
+if (!pr) { delete L.zemin; delete L.sahne; }
 function al(ad, izin) { if (q.has(ad) && izin.indexOf(q.get(ad)) >= 0) { L[ad] = q.get(ad); yaz = 1; } return izin.indexOf(String(L[ad])) >= 0 ? String(L[ad]) : izin[0]; }
 var z = al("zemin", ["duz", "kareli"]), o = +al("olcek", ["0", "1", "2"]), w = al("wrap", ["acik", "kapali"]), sh = al("sahne", ["beyin", "duz"]);
 if (yaz) { try { localStorage.setItem(A, JSON.stringify({zemin: z, olcek: o, wrap: w, sahne: sh})); } catch (e) {} }
@@ -29,7 +29,7 @@ var s = d.styleSheets;
 for (var i = 0; i < s.length; i++) {
 var sh = s[i], on = sh.ownerNode; if (islendi && islendi.has(sh)) continue;
 if (on && on.id && ATLA.test(on.id)) { if (islendi) islendi.add(sh); continue; }
-var r; try { r = sh.cssRules; } catch (e) { continue; } // yüklenmemiş dış sayfa: load'da yeniden
+var r; try { r = sh.cssRules; } catch (e) { continue; }
 if (!r) continue; kurallar(r); if (islendi) islendi.add(sh);
 }
 }
