@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KOK = process.env.TEK_KOK || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DISARI = /^(tools|test|docs|n8n|n8n-workflows|supabase|infra|outputs|wa-worker|geo\/system-builder|\.github|\.git|node_modules)(\/|$)/;   // B31: api/ dağıtılıyor, taranır
+const DISARI = /^(tools|test|docs|n8n|n8n-workflows|supabase|infra|outputs|wa-worker|geo\/system-builder|\.github|\.git|node_modules|karsilastirma|palet|pb)(\/|$)/;   // B31: api/ dağıtılıyor, taranır · karsilastirma/ palet/ pb/ .vercelignore'da (tek-son)
 const UZANTI = /\.(html|js|css|json|xml|txt|webmanifest)$/;
 
 function yayin() {
@@ -47,6 +47,10 @@ export function iz(dosyalar = yayin(), oku = (r) => readFileSync(path.join(KOK, 
     if (n2) s.push(`${r}: Recla Move ${n2}`);
     if (n3) s.push(`${r}: aylık bakım ${n3}`);
     if (n4) s.push(`${r}: lider robot ${n4}`);
+    // B32 (ara yayın K3 · K5): oturum/fiş başlığı önekleri ve kampüs klasör yolu yayında 0 (ham günlük JSON ölçüm verisi, yukarıda hariç)
+    const n5 = say(/LOCAL ·|WORKTREE ·|DENETİM ·|ÜRETİM ·|ONARIM ·/g), n6 = say(/Masters\//g);
+    if (n5) s.push(`${r}: oturum başlığı ${n5}`);
+    if (n6) s.push(`${r}: Masters/ ${n6}`);
   }
   return s;
 }
@@ -80,8 +84,8 @@ test('kırmızı · B21: satır sonu yorumlu blok yakalanır, dizgedeki // sayı
 test('kırmızı: her desen tek dosyada yakalanır, ölçüm verisi ve alıntı sayılmaz', () => {
   const sahte = {
     'a.html': '<!-- kaynak: Bilinc/recla/x.md -->', 'b.js': '// şef Recla Move\nconst ad = "Recla Move";', 'f.html': '<p>“Recla Move” yazılınca açılır</p>', 'c.html': '<p>Kurulum + aylık bakım 500 ₺</p>',
-    'd.html': '<p>Lider robota ara bildirim</p>', 'e.html': '<span class="m-ham">lider robot nedir</span>',
+    'd.html': '<p>Lider robota ara bildirim</p>', 'g.html': '<td>DENETİM · kadro</td><code>Masters/x</code>', 'e.html': '<span class="m-ham">lider robot nedir</span>',
     'robots/hareket/gun/20260928.json': '{"x":"Recla Move"}', 'karsilastirma/index.html': '{"terim":"Recla Move","canli":0}',
   };
-  assert.deepEqual(iz(Object.keys(sahte), (r) => sahte[r]), ['a.html: Bilinc/ 1', 'b.js: Recla Move 1', 'f.html: Recla Move 1', 'c.html: aylık bakım 1', 'd.html: lider robot 1']);
+  assert.deepEqual(iz(Object.keys(sahte), (r) => sahte[r]), ['a.html: Bilinc/ 1', 'b.js: Recla Move 1', 'f.html: Recla Move 1', 'c.html: aylık bakım 1', 'd.html: lider robot 1', 'g.html: oturum başlığı 1', 'g.html: Masters/ 1']);
 });

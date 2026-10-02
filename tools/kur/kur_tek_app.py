@@ -889,6 +889,14 @@ def ic_izsiz(s):
     TABAN gövdesinin (104ccb0) yorumları Bilinc/… yolu taşıyor; her basımda geri gelmesin diye son geçişte kısaltılır (anlam aynı)."""
     s = s.replace("(Bilinc/recla/marka/logo-ana/recla-logo-ana.svg)", "(marka: recla-logo-ana.svg)").replace("Bilinc/recla/musteriler/kendi-isi/*.md", "Recla iç kayıtları")
     s = re.sub(r"\$?/?Bilinc/(orkestra/plan-anlik/|recla/)", "", s)
+    # B32 · K5 (ara yayın; şef 19:2x): /app'te kampüs klasör YOLU (Masters/…) görünmez; ders adı + K kodu kalır, anlam aynı
+    for e, y in (("Liste Masters/ klasöründen ölçüldü", "Liste kampüs kayıtlarından ölçüldü"), ("(Masters/ ölçümü)", "(kampüs ölçümü)"),
+                 ("liste Masters/ klasöründen ölçülür", "liste kampüs kayıtlarından ölçülür"), ("Sistem = Masters/ altındaki kampüs", "Sistem = kampüs"),
+                 ("· <code>Masters/${k.klasor}</code> ", ""), ("ham kaynak kayıtlarından (Masters/)", "ham kaynak kayıtlarından"),
+                 ('"kaynak":"Masters/<klasör>/Live-Captions&Screens/<Ad>', '"kaynak":"kampüs kaydı')):
+        s = s.replace(e, y)
+    if "Masters/" in s:
+        raise SystemExit("DURDU · /app kaynağında kampüs klasör yolu (Masters/) kaldı. BASILMADI")
     if "Bilinc/" in s:
         raise SystemExit("DURDU · /app kaynağında iç klasör yolu (Bilinc/) kaldı. BASILMADI")
     return s
