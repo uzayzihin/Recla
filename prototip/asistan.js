@@ -21,7 +21,7 @@
     BILGI.girisler.forEach(function (g) { var p = 0; g.anahtar.forEach(function (k) { if (n.indexOf(" " + k) >= 0) p += k.length; }); if (p > ep) { ep = p; en = g; } });
     return en; }
 
-  var dugme = d.querySelector("[data-sohbet]"), kendi = !dugme, panel, akis, cipler, kutu, baslik;
+  var dugme = d.querySelector("[data-sohbet]"), kendi = !dugme, panel, akis, cipler, kutu, baslik, insanAlt;
   function kur() {
     if (!d.querySelector('link[href*="asistan.css"]')) { var src = betik && betik.getAttribute("src"); d.head.appendChild(el("link", { rel: "stylesheet", href: src ? src.replace(/asistan\.js.*$/, "asistan.css") : "/prototip/asistan.css" })); }
     var eski = d.getElementById("sohbet-penceresi"); if (eski) { eski.hidden = true; eski.setAttribute("data-ra-devralindi", ""); }
@@ -53,13 +53,14 @@
     form.addEventListener("submit", function (e) { e.preventDefault(); var s = kutu.value.trim(); if (!s) { kutu.focus(); return; } kutu.value = ""; sorSor(s); });
     var not = el("p", { cls: "ra-not" }, ["Yazdığın bu sayfadan çıkmaz."]);
     var I = BILGI.insan, alt = el("div", { cls: "ra-insan" }, [el("p", { cls: "ra-insan-soru" }, [I.soru]), baglar(I.baglar, "ra-insan-bag")]);
-    panel.appendChild(ust); panel.appendChild(ibare); panel.appendChild(akis); panel.appendChild(cipler); panel.appendChild(form); panel.appendChild(not); panel.appendChild(alt);
+    insanAlt = alt;
+    panel.appendChild(ust); panel.appendChild(ibare); panel.appendChild(akis); panel.appendChild(cipler); panel.appendChild(form); panel.appendChild(not);
     d.body.appendChild(panel);
     mesaj("bot", [el("p", {}, [BILGI.karsilama])]);
     cipKur(BILGI.acilis);
   }
 
-  function ac(x) { panel.hidden = !x; dugme.setAttribute("aria-expanded", x ? "true" : "false"); kok.classList.toggle("ra-acik", !!x); if (x) baslik.focus({ preventScroll: true }); }
+  function ac(x) { if (x && insanAlt && !insanAlt.parentNode) panel.appendChild(insanAlt); panel.hidden = !x; dugme.setAttribute("aria-expanded", x ? "true" : "false"); kok.classList.toggle("ra-acik", !!x); if (x) baslik.focus({ preventScroll: true }); }
   function baglar(liste, cls) { var k = el("div", { cls: cls || "ra-baglar" }); (liste || []).forEach(function (b) { k.appendChild(el("a", { href: b.yol, cls: "ra-bag" }, [b.ad])); }); return k; }
   function cipKur(idler) { cipler.textContent = ""; idler.forEach(function (id) { var g = GIRIS[id]; if (!g) return; var c = el("button", { type: "button", cls: "ra-cip" }, [g.soru]); c.addEventListener("click", function () { sorSor(g.soru, g); }); cipler.appendChild(c); }); }
   function mesaj(kim, cocuklar) { var m = el("div", { cls: "ra-mesaj ra-" + kim }, cocuklar); akis.appendChild(m); akis.scrollTop = akis.scrollHeight; return m; }
