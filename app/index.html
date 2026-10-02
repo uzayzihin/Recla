@@ -1385,6 +1385,7 @@ const useUI = () => useContext(UI);
 const SEKMELER = [["sohbet", "Sohbet", "sohbet"], ["onay", "Onay", "onay"], ["cevap", "Cevaplar", "cevap"], ["musteri", "Adaylar", "musteri"], ["daha", "Daha", "daha"]];
 const sekmeAdi = t => (SEKMELER.find(s => s[0] === t) || [])[1] || "";
 function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {
+  const altEkran = !kucuk; kucuk = true;
   const ui = useUI(); const [dolu, setDolu] = useState(false);
   const [cek, setCek] = useState(0), [yeniliyor, setY] = useState(false), [surukle, setS] = useState(false);
   const bas = useRef(null), kref = useRef(null), esik = useRef(false);
@@ -1409,7 +1410,7 @@ function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {
       onPointerDown=${e => e.pointerType === "mouse" && basla(e.clientY)} onPointerMove=${e => e.pointerType === "mouse" && e.buttons && hareket(e.clientY)} onPointerUp=${e => e.pointerType === "mouse" && bit()}>
       ${yenile && h`<div className=${"cekme" + (surukle ? " surukle" : "")} style=${{height: cek}} aria-hidden="true">
         <svg className=${"i donen" + (yeniliyor ? " aktif" : "")} viewBox="0 0 24 24" style=${{transform: yeniliyor ? undefined : `rotate(${cek * 4}deg)`, opacity: Math.min(1, cek / 56)}} dangerouslySetInnerHTML=${{__html: YOL.yenile}}></svg></div>`}
-      ${ui && ui.is && h`<${IsBant} ad=${ui.is.ad} hedef=${paraHedef(ui.is)}/>`}
+      ${!altEkran && ui && ui.is && h`<${IsBant} ad=${ui.is.ad} hedef=${paraHedef(ui.is)}/>`}
       ${!kucuk && h`<h1 className="buyuk">${baslik}</h1>`}
       ${children}
       ${altKisim !== false && h`<div className="alt-bosluk"></div>`}
