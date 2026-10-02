@@ -13,9 +13,12 @@
     if (y === "/yatirimci") k.setAttribute("data-sayfa", "yatirimci");
     if (y === "/robots") k.setAttribute("data-sayfa", "robots");   // C2 onarım 1 · Y4: tip referansı /robots + /yatirimci (28 Eyl 04:55)
     // S16-3 (1 Eki) · kural 7: PPB vurgusunun ikinci hâli (beyin.js renkleri) ?ppv=beyin · rc-ppv; varsayılan türetilmiş koyu ton [TÜRETİLDİ]
-    try { var q2 = new URLSearchParams(location.search), pv = q2.get("ppv"); if (pv === "beyin" || pv === "tur") localStorage.setItem("rc-ppv", pv); else pv = localStorage.getItem("rc-ppv"); if (pv === "beyin") k.setAttribute("data-ppv", "beyin"); } catch (e) {}
+    // B23 · V11 (birleştirici 2 Eki): "linkin sonuna bir şey eklense bile başka bir sürüm açılmayacak" → ?ppv · ?alt ve kayıtlı seçimleri
+    //   yalnız karşılaştırma bağlamında (/karsilastirma · /pb · iframe; baş betiğindeki pr kuralıyla aynı) okunur; öteki sayfada varsayılan hâl.
+    var kars = /^\/(karsilastirma|pb)(\/|$)/.test(location.pathname) || window.self !== window.top;
+    if (kars) try { var q2 = new URLSearchParams(location.search), pv = q2.get("ppv"); if (pv === "beyin" || pv === "tur") localStorage.setItem("rc-ppv", pv); else pv = localStorage.getItem("rc-ppv"); if (pv === "beyin") k.setAttribute("data-ppv", "beyin"); } catch (e) {}
     // S15-1 (1 Eki) · kural 6-7: ana sayfa alt kısmı varsayılan R1 birebir; ikinci hâl ?alt=ek (R4 ek bağlantılı) · seçim rc-alt'ta saklanır
-    if (ana) { try { var q1 = new URLSearchParams(location.search), al = q1.get("alt"); if (al === "ek" || al === "r1") localStorage.setItem("rc-alt", al); else al = localStorage.getItem("rc-alt"); if (al === "ek") k.setAttribute("data-alt", "ek"); } catch (e) {} }
+    if (ana && kars) { try { var q1 = new URLSearchParams(location.search), al = q1.get("alt"); if (al === "ek" || al === "r1") localStorage.setItem("rc-alt", al); else al = localStorage.getItem("rc-alt"); if (al === "ek") k.setAttribute("data-alt", "ek"); } catch (e) {} }
     // F9 (2 Eki): /yatirimci tek dilde; ayrı koyu zemin ve ?yatirimci= anahtarı (rc-yz) kalktı
     // ONARIM 2 · K59a: /randevu'nun eski logo bağlantısı ortak çubukla ikinci logo olmasın (ilk boyamadan önce, kayma 0)
     if (y === "/randevu") k.setAttribute("data-sayfa", "randevu");
