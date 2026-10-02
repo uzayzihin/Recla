@@ -18,7 +18,7 @@ H1_TR, H1_EN = "Adın yapay zekâ cevaplarında var mı?", "Is your name in AI a
 NE_TR = "Forma inersin: ad, telefon, işletme adı. Bir kez aranırsın. Ücretsiz, yükümlülük yok."
 NE_EN = "You go to a form: name, phone, business name. You get one call. Free, no obligation."
 CTA_ANAHTAR, CTA_TR = "k13", "On beş dakikalık alıcı kaçağı teşhisini al"
-# Tanım satırı: hero giriş cümlesi "Recla nedir?" sorusunun cevabı, kullanıcının cümlesi birebir.
+# Tanım satırı (B58 · kullanıcı 3 Eki "Recla? nedir? ne robotu bu?"): hero giriş cümlesi kullanıcının tanım cümlesi, birebir.
 # "İşi bilen" hedef dilidir: ilk ödeme gelene kadar kanıt sözüyle ("kanıtlandı" · "kanıtlı" · "proven") aynı cümlede durmaz.
 TANIM_TR = ("Recla, işletmene yeni para getiren işi Strategic Marketing derslerinden bilen ve AI Automation motoruyla her gün yapan robottur; "
             "ücretini getirdiği yeni kârdan alır.")
@@ -369,7 +369,7 @@ def sina(s):
         if s.count(yeni) != n or eski in s: b.append("fiyat dili: %s SSS ile aynı değil" % ad)
     if re.search(r"sonuç primi|ölçülen ek kâr|fiyat rakamı yok|no prices on this page", s): b.append("fiyat dili: eski fiyat sözü duruyor")
     hero_ = re.search(r'<p class="giris-cumle" data-giris="2"><span data-i18n="(k\d+)">([^<]+)</span></p>', gov)
-    if not hero_ or hero_.group(2) != TANIM_TR: b.append("tanım satırı kullanıcının cümlesi değil")
+    if not hero_ or hero_.group(2) != TANIM_TR: b.append("tanım satırı kullanıcının cümlesi değil (B58)")
     if s.count(TANIM_TR) != 2 or s.count(TANIM_EN) != 1: b.append("tanım satırı TR %d/2 · EN %d/1 (görünür + iki sözlük)" % (s.count(TANIM_TR), s.count(TANIM_EN)))
     if any(x in s for x in TANIM_ESKI): b.append("eski tanım cümlesi duruyor")
     if re.search(r"[^.;]*(?:kanıtlandı|kanıtlı|proven)[^.;]*\bbil(?:en|ir)\b|\bbil(?:en|ir)\b[^.;]*(?:kanıtlandı|kanıtlı|proven)", s): b.append('"işi bilen" kanıt sözüyle aynı cümlede')

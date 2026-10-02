@@ -35,8 +35,8 @@ const IZINLI = {
   'optional every email has a one click unsubscribe': 'canlı form İYS kutusu EN',
   'your name phone and business name are processed only for this diagnosis call nothing is sold to third parties': 'canlı form KVKK notu EN',
   'her adim dugumu kurulu sistem ve kayit sayisini tasir kadro sayfasindaki bolumune baglanir': 'ortak şema (kur_ortak.sema): üç düğümün üçü sayı taşır, sayi-esligi testi ölçer',
-  'recla isletmene yeni para getiren isi strategic marketing derslerinden bilen ve ai automation motoruyla her gun yapan robottur ucretini getirdigi yeni kardan alir': 'tanım satırı (kullanıcının cümlesi, birebir: "her gün")',
-  'recla is a robot that knows from strategic marketing lessons the work that brings new money into your business and does it every day with the ai automation engine its fee comes from the new profit it brings': 'tanım satırı EN ("every day")',
+  'recla isletmene yeni para getiren isi strategic marketing derslerinden bilen ve ai automation motoruyla her gun yapan robottur ucretini getirdigi yeni kardan alir': 'B58 tanım satırı (kullanıcının cümlesi, birebir: "her gün")',
+  'recla is a robot that knows from strategic marketing lessons the work that brings new money into your business and does it every day with the ai automation engine its fee comes from the new profit it brings': 'B58 tanım satırı EN ("every day")',
 };
 
 const sozluk = (h) => {
