@@ -109,9 +109,13 @@ def ortak(t, marka=False):
     t = t.replace('href="index.html"', f'href="{YOL}"')
     t = t.replace('href="hikaye.html"', f'href="{YOL}/hikaye"')
     # "Web Reader" = kullanıcının 2022 kendi adı (HIKAYE-KAYNAK, söz 37/37 birebir), robotun eski adı değil:
-    #   isim_gocu.py KORU_IM "birebir" imi alıntının öğesine yazılır (test/isim-gocu.test.mjs kullanıcı sözü alıntısını saymaz)
-    t = degistir(t, '<li><span class="yil">2022</span>«…I was Web Reader', '<li data-alinti="birebir"><span class="yil">2022</span>«…I was Web Reader', t.count('<li><span class="yil">2022</span>«…I was Web Reader'))
-    t = degistir(t, '<blockquote><p>«…I was Web Reader', '<blockquote data-alinti="birebir"><p>«…I was Web Reader', t.count('<blockquote><p>«…I was Web Reader'))
+    #   isim_gocu.py KORU_IM "birebir" imi alıntının yanına yazılır (test/isim-gocu.test.mjs kullanıcı sözü alıntısını saymaz)
+    #   etiketsiz taramada da görünsün diye im görünür metindir: "birebir" (söz gerçekten birebir)
+    W = '«…I was Web Reader I have Become The Reader…»'
+    t = degistir(t, W + '</li>', W + ' <span class="kucuk soluk">birebir</span></li>', t.count(W + '</li>'))
+    t = degistir(t, W + '</p><cite>2022</cite>', W + '</p><cite>2022 · birebir</cite>', t.count(W + '</p><cite>2022</cite>'))
+    if t.count('birebir') != 1:
+        sys.exit('Web Reader alıntısı imlenemedi')
     if 'index.html' in t.split('</head>', 1)[1] or 'hikaye.html' in t.split('</head>', 1)[1]:
         sys.exit('eski göreli bağ kaldı')
     return t
