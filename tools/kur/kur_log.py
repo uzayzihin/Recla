@@ -14,7 +14,7 @@ serbest metin (görev, rapor, kanıt, recap, lead) sayfaya ASLA girmez. Kaynak o
      (iç bağlantılar hariç) · sha · dal adı · model/araç adı · dizin adı · slug kelimesi · işletme/kişi adı · em dash.
 Ders: SJ9l98kf (paper trail) · XJUqWH34 (proof/proxy, yalan yok) · ormd8kWA (denetçi) · RPM72U4M (karne) ·
 UlyZHxIs (erken, acemi değil) · DruFs8PM (kayıt = proof of work) · GsM5Mjkk (ekranda sızan iz = arıza)."""
-import json, re, pathlib, sys, os, html, copy, urllib.parse
+import json, re, pathlib, sys, os, html, copy, urllib.parse, hashlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_ortak as O
@@ -215,20 +215,45 @@ def kamu_kelimeleri(depo=None):
     return set(kamu_metni(depo).split())
 
 class KelimeIgne(str):
-    """Yalnız :_ortak_gizli'nin slug TEK kelimesi (aday işletme adının parçası). Şef kararı 3 (2 Eki 11:5x, PR #126): bu sınıf
-    KELİME SINIRIYLA eşlenir; ad parçası başka bir kamu kelimesinin İÇİNDE geçerse sızıntı değildir (ölçüldü: 4 harfli bir ad
-    parçası satış günlüğünün EN sözlüğünde 8 harfli sıradan bir kelimenin başındaydı, tam kelime 0). Sınır katla()'dan sonra
-    harf/rakam dışıdır: Türkçe harfler önce ASCII'ye katlanır, kesme işaretli ek ("<ad>'nin") ayrı kelime olur ve yakalanır.
-    Öteki BÜTÜN iğneler (tam ad, URL-kodlu ad, 2+ kelimelik parça, dal, sha, karne/girdi adları) düz str kalır: alt dize eşlemesi."""
+    """Yalnız _ortak_gizli'nin slug TEK kelimesi (aday işletme adının parçası). Şef kararı 4 (2 Eki, PR #126; karar 3'ün kelime
+    sınırı ad korumasını zayıflatıyordu: kesme işaretsiz ek "Adlar", rakama bitişik "ad34", bitişik yazım "AdKafe"/"adkafe.com"
+    main'de duruyordu, karar 3'te geçti): eşleme main'deki gibi ALT DİZE. Tek fark: iğneyi İÇİNDE taşıyan tam kelime elle gözden
+    geçirilmiş IGNE_ISTISNA listesindeyse o geçiş sayılmaz. İğnenin kendisi tam kelime olarak geçerse liste bakılmadan DURUR.
+    Öteki BÜTÜN iğneler (tam ad, URL-kodlu ad, 2+ kelimelik parça, dal, sha, karne/girdi adları) düz str: alt dize, istisnasız."""
     __slots__ = ()
 
 
-def _igne_var(g, samanlik):
-    """samanlik = " " + katla(metin) + " ". KelimeIgne kelime sınırıyla, öteki iğneler alt dizeyle."""
+# İSTİSNA LİSTESİ · ELLE. İçinde bir slug tek-kelime iğnesi geçen TAM kamu kelimeleri. Kelimenin kendisi yazılmaz (iğnenin türevi:
+# gizli değer türev maskesi); anahtar = katla(kelime)'nin sha256'sının ilk 16 hanesi. Satır = (gerekçe, kaynak dosya:satır).
+# Yeni satır yalnız elle: önce kapının durduğu iğne maskeli ölçülür (kaynak alan, sayfadaki bağlam), kelime sitenin sabit metni ise
+# eklenir. sina_igne() her satırın kaynak satırında o kelimenin tam kelime olarak durduğunu ölçer (bayat satır = sınama düşer).
+IGNE_ISTISNA = {
+    "821119d79af8b9fc": ("satış günlüğü EN sözlüğünün iki sabit cümlesi (kaynak izi tabiri + baloncuk ipucu). 2 Eki teklif toplu koşusundaki "
+           "bir aday işletme adının 4 harfli parçası bu sıradan kelimenin başında; tam kelime 0 (ölçüm: PR #126 SONUC 'Şef kararı 2').",
+           ("tools/kur/kur_ortak.py:737", "tools/kur/ipucu.py:47")),
+}
+
+
+def _kelime_ozu(w):
+    return hashlib.sha256(katla(w).encode()).hexdigest()[:16]
+
+
+def _igne_var(g, samanlik, istisna=None):
+    """samanlik = " " + katla(metin) + " ". Düz iğne: alt dize. KelimeIgne: alt dize; her geçişte iğneyi içeren tam kelime
+    bulunur, kelime iğnenin kendisiyse ya da listede değilse DURUR, listedeyse o geçiş atlanır."""
     kg = katla(g)
     if not kg:
         return False
-    return (" %s " % kg in samanlik) if isinstance(g, KelimeIgne) else (kg in samanlik)
+    if not isinstance(g, KelimeIgne):
+        return kg in samanlik
+    liste = IGNE_ISTISNA if istisna is None else istisna
+    i = samanlik.find(kg)
+    while i != -1:
+        tam = samanlik[samanlik.rfind(" ", 0, i) + 1: samanlik.find(" ", i + len(kg))]
+        if tam == kg or _kelime_ozu(tam) not in liste:
+            return True
+        i = samanlik.find(kg, i + 1)
+    return False
 
 
 def _ekle(gizli, diger):
@@ -260,7 +285,7 @@ def _ortak_gizli(kok, dizinler, kamu=None):
             g |= {p for p in (" ".join(k[i:j]) for i in range(len(k)) for j in range(i + 2, len(k) + 1))
                   if p not in kamu}                                   # 2+ kelimelik ardışık parça (kapıyla aynı alt dize ölçüsü)
             tek |= slug_kelimeleri(d.name) - kelime                   # ayırt edici tek kelime (kamu metninde yok)
-    return g | {KelimeIgne(w) for w in tek if w not in g}             # kelime sınırıyla eşlenir (şef kararı 3); çakışmada düz kalır
+    return g | {KelimeIgne(w) for w in tek if w not in g}             # alt dize + IGNE_ISTISNA (şef kararı 4); çakışmada düz kalır
 
 
 def sina_igne():
@@ -274,15 +299,22 @@ def sina_igne():
     sirali = ["sayfa", "kaynak", "dosya", "robot"]
     ayirt = "qzvarnokel"                                              # hiçbir sayfada olmayan uydurma kelime
     ad = "20990101-0000-%s-%s" % (ayirt, "-".join(sirali))            # slug: 5 kelime
+    tr_ad = "şiğdörnek"                                              # Türkçe harfli uydurma ad kelimesi (Ş8)
     with tempfile.TemporaryDirectory() as t:
         d = pathlib.Path(t) / ad
         d.mkdir()
-        g = _ortak_gizli(pathlib.Path(t), [d], kamu)
+        d2 = pathlib.Path(t) / ("20990101-0001-%s" % tr_ad)
+        d2.mkdir()
+        g = _ortak_gizli(pathlib.Path(t), [d, d2], kamu)
     jeton = "zq7vkx"                                                 # düz (alt dize) sınıfı temsilcisi: sha/dal/jeton türü
     g = _ekle(g, {jeton})
-    def yakalar(metin, igneler=None):
+    # Sentetik istisna listesi (gerçek liste sınamada kullanılmaz; gerçek kelime basılmaz). İçinde ad kelimesi geçen bir "kamu" kelimesi.
+    liste_kelime = "superqzvarnokeller"
+    SENTETIK = {_kelime_ozu(liste_kelime): ("sentetik", ("-",))}
+    def yakalar(metin, igneler=None, istisna=None):
         samanlik = " " + katla(metin) + " "
-        return any(_igne_var(x, samanlik) for x in (g if igneler is None else igneler))
+        return any(_igne_var(x, samanlik, SENTETIK if istisna is None else istisna)
+                   for x in (g if igneler is None else igneler))
     kelime = set(kamu.split())
     onkosul = [("sıradan kelimeler kamu metninde ölçüldü", all(w in kelime for w in sirali)),
                ("uydurma kelime kamu metninde yok", ayirt not in kamu),
@@ -294,15 +326,33 @@ def sina_igne():
                 ("4 kelime parça", "sayfa-kaynak-dosya-robot", True), ("ayırt edici tek kelime", "Qzvarnokel geçti", True),
                 ("sıradan tek kelime", "bu sayfada bir kaynak var", False),
                 ("sıradan kelimeler ayrık", "robot bu sayfada kaynak gösterdi, dosya ayrı", False),
-                # Şef kararı 3 (2 Eki): slug tek kelimesi kelime sınırıyla, öteki iğneler alt dizeyle.
+                # Şef kararı 4 (2 Eki): slug tek kelimesi ALT DİZE + elle istisna listesi; öteki iğneler alt dize, istisnasız.
                 ("Ş1 ad kelimesi tek başına", "teklif Qzvarnokel için hazır", True),
-                ("Ş2 ad kelimesi başka kelimenin içinde", "süperqzvarnokeller dizisi", False),
                 ("Ş3 jeton türü iğne başka kelimenin içinde", "aazq7vkxbb", True),
-                ("Ş4 ad kelimesi Türkçe ekle", "Qzvarnokel'nin teklifi", True)]
+                ("Ş4 ad kelimesi kesme işaretli Türkçe ekle", "Qzvarnokel'nin teklifi", True),
+                ("Ş5a kesme işaretsiz ek (-s)", "Qzvarnokels teklifi", True),
+                ("Ş5b kesme işaretsiz ek (-lar)", "Qzvarnokellar geldi", True),
+                ("Ş5c kesme işaretsiz ek (-de)", "Qzvarnokelde görüşüldü", True),
+                ("Ş6 rakama bitişik", "kod qzvarnokel34 kayıtta", True),
+                ("Ş7a bitişik yazım", "QzvarnokelKafe açıldı", True),
+                ("Ş7b alan adı", "https://qzvarnokelkafe.com", True),
+                ("Ş8 Türkçe harfli ad, büyük harf (İ/Ş/Ğ/Ö)", "ŞİĞDÖRNEK ile görüşme", True),
+                ("Ş9 listedeki kamu kelimesinin içinde", "süperqzvarnokeller dizisi", False),
+                ("Ş10 listede olmayan kelimenin içinde", "megaqzvarnokelix dizisi", True),
+                ("Ş9+Ş1 aynı metinde liste kelimesi + ad tek başına", "süperqzvarnokeller ve Qzvarnokel", True)]
     # Çakışma: aynı değer hem slug tek kelimesi hem düz iğne → düz (alt dize) kazanır.
     cakisma = _ekle(g, {ayirt})
     onkosul += [("ad kelimesi KelimeIgne sınıfında", any(isinstance(x, KelimeIgne) and x == ayirt for x in g)),
-                ("çakışmada düz iğne kazanır (içeride de DURUR)", yakalar("süperqzvarnokeller", cakisma))]
+                ("Türkçe harfli ad katlanıp KelimeIgne oldu", any(isinstance(x, KelimeIgne) and x == katla(tr_ad) for x in g)),
+                ("çakışmada düz iğne kazanır (liste kelimesinin içinde de DURUR)", yakalar("süperqzvarnokeller", cakisma)),
+                ("sentetik liste kelimesi kamu metninde yok", liste_kelime not in kamu)]
+    # Gerçek IGNE_ISTISNA bayat olmasın: her satırın kaynak dosya:satırında o kelime TAM kelime olarak durur (kelime basılmaz).
+    for oz, (gerekce, kaynaklar) in IGNE_ISTISNA.items():
+        for ks in kaynaklar:
+            f, n = ks.rsplit(":", 1)
+            satirlar = (pathlib.Path(O.DEPO) / f).read_text(encoding="utf-8").splitlines()
+            var = int(n) <= len(satirlar) and any(_kelime_ozu(w) == oz for w in katla(satirlar[int(n) - 1]).split())
+            onkosul.append(("istisna %s… kaynağında tam kelime: %s" % (oz[:6], ks), var))
     hata = 0
     for adi, ok in onkosul:
         hata += not ok
