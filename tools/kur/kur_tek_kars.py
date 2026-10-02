@@ -15,6 +15,8 @@ K = pathlib.Path(__file__).resolve().parents[2]
 CIKTI = K / 'karsilastirma/index.html'
 VERI = K / 'tools/kur/kars-duragan.json'
 ESKI_RENK = K / 'tools/kur/tek-kars.json.onceki-20261002-e'
+FIYAT_B56 = ("Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. "
+             "Ölçülen yeni kârdan %10 performans payı.")   # B56 · /satin-al fiyat satırıyla birebir
 ESKI_KIRMIZI = ('#FF0033', '#E0002E')   # eski prototip /app rengi: sayfada hiçbir yerde görünmez (örnek kutusu da kalktı)
 SURUM = [('eski', 'En eski'), ('mevcut', 'Mevcut · canlı'), ('guncel', 'Yeni tasarım')]
 YUZEY = [('site', 'recla.app ana sayfa', '/'), ('app', 'recla.app/app', '/app')]
@@ -118,7 +120,7 @@ def sayfa():
                 if s == 'eski':
                     d, sb = gorsel(None, w, g, eski_ad=v['eski'][yz]); alt = f'{ESKI_TARIH[yz]} hâli'
                 else:
-                    d, sb = gorsel(f'd-{yz}-{s}', w, g); alt = ('canlı recla.app' if s == 'mevcut' else 'tek prototip') + f' · çekim {gun}'
+                    d, sb = gorsel(f'd-{yz}-{s}', w, g); alt = ('canlı recla.app' if s == 'mevcut' else 'taslak') + f' · çekim {gun}'   # A20: görünen "prototip" 0 (denetçi 2 Eki)
                 bolum.append(sekil(d, sb, sad, alt, w, OLCUM_NOTU if s in ('eski', 'mevcut') else None))
             bolum.append('</div>')
         bolum.append('</section>')
@@ -144,16 +146,16 @@ def sayfa():
         f'<tbody>{"".join(sat)}</tbody></table></div>'
         '<h3>Yeni tasarımın paleti (PPB)</h3><div class="tablo"><table><thead><tr><th scope="col">Jeton</th><th scope="col">Açık</th><th scope="col">Koyu</th></tr></thead>'
         f'<tbody>{ppb}</tbody></table></div>'
-        '<h3>Eski prototip rengi</h3>'
+        '<h3>Eski taslak rengi</h3>'
         '<p>Eski kırmızı tema kaldırıldı; yeni tasarımda ve bu sayfada renk örneği yok.</p></section>')  # şef 2 Eki · A21-A23
-    # ── 4 · fiyat: iki yol (varsayılan + ikinci yol), seçici yok ──
+    # ── 4 · fiyat: iki yol (varsayılan + ikinci yol), seçici yok · varsayılan cümle B56 (şef 2 Eki 23:5x, /satin-al fiyat satırıyla birebir) ──
     fv, fvs = gorsel('d-fiyat-varsayilan', 375, g); fi, fis = gorsel('d-fiyat-ikinci', 375, g)
     parca.append(
         '<section id="fiyat" aria-labelledby="fiyat-b"><h2 id="fiyat-b">Fiyat · iki yol</h2>'
-        '<p>Satın alma sayfasındaki fiyat kartı. Varsayılan yol sayfada görünen: aylık 5.000 $. İkinci yol yalnız burada durur: tutar sitede yazılmaz, '
+        '<p>Satın alma sayfasındaki fiyat kartı. Varsayılan yol sayfada görünen: ' + e(FIYAT_B56) + ' İkinci yol yalnız burada durur: tutar sitede yazılmaz, '
         'teklif görüşmesinde söylenir.</p>'
         '<p class="not">Kaynak İzi (ikinci yol): AI Automation · Deploy Your Subagents Army · K1533 · K1535</p>'
-        f'<div class="yan yan-375 yan-iki">{sekil(fv, fvs, "Varsayılan · aylık 5.000 $", "sayfada görünen", 375)}'
+        f'<div class="yan yan-375 yan-iki">{sekil(fv, fvs, "Varsayılan · " + FIYAT_B56, "sayfada görünen", 375)}'
         f'{sekil(fi, fis, "İkinci yol · fiyat sitede yazılmaz", "yalnız bu sayfada", 375)}</div></section>')
     # ── 5 · zincir: her sitenin PPB hâli ↔ kendi markası ──
     z = ['<section id="zincir" aria-labelledby="zincir-b"><h2 id="zincir-b">Zincir siteleri · PPB ↔ kendi rengi</h2>'
@@ -165,7 +167,47 @@ def sayfa():
                  f'{sekil(a, asb, "Varsayılan · PPB", "/zincir/" + k, 375)}{sekil(b, bsb, "İkinci seçenek · kendi rengi " + renk, "/zincir/" + k + "/marka/", 375)}</div>')
     z.append('</section>')
     parca.append(''.join(z))
-    return SABLON.replace('__GOVDE__', '\n'.join(parca)).replace('__GUN__', e(gun))
+    return SABLON.replace('__GOVDE__', '\n'.join(parca)).replace('__GUN__', e(gun)).replace('__UST__', menu_html())
+
+
+# E dalı e-kucuk-sayfa (fiş 20261002-2333 · VAAT S6 "her yerde her yeri gezebilmeliyim"): / ile aynı ana menü, BETİKSİZ.
+#   Kaynak (yalnız okunur): tools/kur/pb2_site.src.js MENU satırları + kur_pb_v2_site.menu_ek() (parca/*.json ust_menu) · sıra pb2_site.src.js
+#   menuDuzelt + bas() ile aynı: MENU sırası, Giriş'in hemen altında ust="/app" girdisi, sonra gruplar (ad + alt satır), en altta hesap + Yeni iş.
+#   Sayfa durağan kalır (B34 · kapı "etkileşim 0"): açılıp kapanma <details>/<summary> ile, TR · EN düğmesi yok (sayfa yalnız TR, kur_en HARIC).
+UST_IKON = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg>'
+KISI_IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.2-3.4 4-5 7.2-5s6 1.6 7.2 5"/></svg>'
+
+
+def menu_kaynak():
+    js = (K / 'tools/kur/pb2_site.src.js').read_text(encoding='utf-8')
+    m = re.search(r'var MENU = (\[\[.*?\]\]);', js, re.S)
+    assert m, 'kapı DURDU: pb2_site.src.js MENU bulunamadı'
+    sys.path.insert(0, str(K / 'tools/kur'))
+    import kur_pb_v2_site
+    return json.loads(m.group(1)), kur_pb_v2_site.menu_ek()
+
+
+def menu_html():
+    satirlar, ek = menu_kaynak()
+    def bag(yol, ad, sinif='', alt=''):
+        return ('<a href="' + e(yol) + '"' + (' class="' + e(sinif) + '"' if sinif else '') + '>' + e(ad)
+                + ('<small>' + e(alt) + '</small>' if alt else '') + '</a>')
+    grup = lambda g, sinif: (f'<div class="{sinif}">' + bag(g['yol'], g['tr'])
+                             + (('<p class="menu-alt">' + ' · '.join(bag(x['yol'], x['tr']) for x in g['alt']) + '</p>') if g.get('alt') else '') + '</div>')
+    p = []
+    for m in satirlar:
+        p.append(bag(m[0], m[1], m[4] if len(m) > 4 and m[4] else '', m[3] if len(m) > 3 and m[3] else ''))
+        if m[0] == '/app':
+            p += [grup(g, 'menu-alt-giris') for g in ek if g.get('ust') == '/app']
+    p += [grup(g, 'menu-ek') for g in ek if g.get('ust') != '/app']
+    giris = next(m[1] for m in satirlar if m[0] == '/app')
+    p.append(f'<div class="menu-dip"><a class="yuvarlak" href="/app" aria-label="{e(giris)}">{KISI_IKON}</a><a class="yeni" href="/app#b">Yeni iş</a></div>')
+    return ('<header class="ust">\n'
+            f'  <details class="menu"><summary class="yuvarlak" aria-label="Menü">{UST_IKON}</summary>'
+            '<nav class="menu-panel" aria-label="Menü"><p class="menu-bas">Recla</p>' + ''.join(p) + '</nav></details>\n'
+            '  <a class="logo" href="/" aria-label="Recla ana sayfa"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>Recla</a>\n'
+            f'  <a class="yuvarlak sag" href="/app" aria-label="{e(giris)}">{KISI_IKON}</a>\n'
+            '</header>')
 
 
 SABLON = '''<!doctype html>
@@ -177,17 +219,33 @@ SABLON = '''<!doctype html>
 <meta name="color-scheme" content="light dark">
 <title>Karşılaştırma · Recla</title>
 <style>
-:root{--zemin:#F9F9F7;--kart:#FFFFFF;--murekkep:#0B0B0B;--soluk:#5B564F;--cizgi:#E6E6E6;--vurgu:#C85A3A;--cip:#EDEDEC;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--zemin:#151515;--kart:#20201F;--murekkep:#F0EFEC;--soluk:#A9A69C;--cizgi:#363635;--vurgu:#E07A57;--cip:#262626;color-scheme:dark}}
+:root{--zemin:#F9F9F7;--kart:#FFFFFF;--murekkep:#0B0B0B;--soluk:#5B564F;--cizgi:#E6E6E6;--vurgu:#C85A3A;--cip:#EDEDEC;--cip2:#F0EFEC;--cekmece:#F3F3F0;--bar:rgba(249,249,247,.86);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--zemin:#151515;--kart:#20201F;--murekkep:#F0EFEC;--soluk:#A9A69C;--cizgi:#363635;--vurgu:#E07A57;--cip:#262626;--cip2:#323232;--cekmece:#111111;--bar:rgba(21,21,21,.86);color-scheme:dark}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--zemin);color:var(--murekkep);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
-.ust{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--zemin);border-bottom:1px solid var(--cizgi)}
+.ust{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px;min-height:60px;box-shadow:0 .5px 0 var(--cizgi);isolation:isolate}
+/* bulanık zemin ayrı katmanda: backdrop-filter sabit konumlu çekmeceyi çubuğun içine hapsetmesin */
+.ust::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .ust a{color:var(--murekkep);text-decoration:none}
-.logo{display:inline-flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.logo{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:17px;min-height:44px}
 .logo svg{width:15px;height:12px;flex:none}
-.ust nav{display:flex;gap:16px;font-size:15px}
-.ust nav a{min-height:44px;display:inline-flex;align-items:center}
+.yuvarlak{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--kart);color:var(--murekkep);border:1px solid var(--cizgi);box-shadow:0 1px 3px rgba(18,17,16,.06),0 4px 14px rgba(18,17,16,.05);cursor:pointer;list-style:none;flex:none}
+.yuvarlak svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ust .sag{justify-self:end}
+.menu{justify-self:start}
+.menu>summary::-webkit-details-marker{display:none}
+.menu-panel{position:fixed;top:60px;left:0;bottom:0;width:min(300px,84vw);overflow-y:auto;background:var(--cekmece);padding:12px 12px 20px;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 40px rgba(18,17,16,.18)}
+.menu-panel a{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:0 12px;border-radius:12px;font-size:17px}
+.menu-panel a:hover{background:var(--cip2)}
+.menu-panel small{font-size:13px;color:var(--soluk)}
+.menu-panel a.silik{color:var(--soluk)}
+.menu-bas{font:500 22px/1.2 ui-serif,"New York",Georgia,serif;margin:4px 12px 10px}
+.menu-alt{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;margin:0 0 4px 12px;font-size:15px;color:var(--soluk);max-width:none}
+.menu-alt a{display:inline-flex;font-size:15px;padding:0 8px}
+.menu-dip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding:16px 4px 0}
+.menu-dip .yuvarlak{display:grid;padding:0;min-height:44px}
+.menu-dip .yeni{flex-direction:row;align-items:center;background:var(--murekkep);color:var(--zemin);border-radius:999px;padding:0 18px;font-weight:600}
 main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
 h1{font:600 30px/1.2 ui-serif,Georgia,"Times New Roman",serif;margin:8px 0 12px}
 h2{font:600 22px/1.25 ui-serif,Georgia,"Times New Roman",serif;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--cizgi)}
@@ -221,10 +279,7 @@ code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
 </style>
 </head>
 <body>
-<header class="ust">
-  <a class="logo" href="/" aria-label="Recla ana sayfa"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>Recla</a>
-  <nav aria-label="Gezinme"><a href="/">Ana sayfa</a><a href="/app">/app</a></nav>
-</header>
+__UST__
 <main>
 <h1>Karşılaştırma</h1>
 <p>recla.app ana sayfası ve /app, üç zamanda: en eski hâli, bugün canlıda olan ve yeni tasarım. Hepsi yan yana; bir görsele dokununca tek başına büyük açılır. Telefonda sütunlar yana kayar.</p>

@@ -100,6 +100,9 @@ def sayfa(kalip, yol, baslik, aciklama, tur, govde):
 
 
 IZ = '<p class="tf-iz">Kaynak İzi: <code>jmTJB6AG</code> <code>qfuuvKcC</code></p>'
+# E dalı e-kucuk-sayfa (fiş 20261002-2333 · A20 "sanki onaylanmış" · D9/S15): /teshis/takip'te prototip notu yok, Kaynak İzi kodun yanında
+#   okunur adla (ders haritası başlığı). /teshis/tesekkur bu işin kapsamı dışında, IZ ve NOT orada aynı kalır.
+IZ_TAKIP = '<p class="tf-iz">Kaynak İzi: <code>jmTJB6AG · Strategic Marketing · FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)</code> <code>qfuuvKcC · AI Automation · Speed To Lead</code></p>'
 NOT = ('<p class="tf-not" data-prototip-notu><b>Prototip.</b> Bu ekranda form hiçbir yere gönderilmez: arama ve e-posta gelmez. '
        'Canlıda aynı ekran formdan sonra açılır.</p>')
 ULAS = (f'<section aria-labelledby="tf-ulas"><h2 id="tf-ulas">Bize ulaş</h2>'
@@ -141,7 +144,6 @@ def takip():
 <section class="tf-ust" aria-labelledby="tf-baslik">
 <h1 id="tf-baslik">Formdan sonra ne olur?</h1>
 <p class="rc-legal__sub">Teşhis formunu gönderince olanlar, sırayla. Fazlası yok.</p>
-{NOT}
 </section>
 <section aria-labelledby="tf-sira"><h2 id="tf-sira">Sırayla</h2>
 <ol class="tf-adim tf-zaman">
@@ -173,7 +175,7 @@ def takip():
 <a class="tf-cagri" href="/#teshis-formu">On beş dakikalık alıcı kaçağı teşhisini al</a></section>
 {ULAS}
 <nav class="tf-sonraki" aria-label="Buradan sonra"><a href="/teshis/tesekkur">Teşekkür ekranı →</a><a href="/">Ana sayfa</a><a href="/app">Giriş</a></nav>
-{IZ}
+{IZ_TAKIP}
 </main>
 {ONIZ_JS}"""
     return g

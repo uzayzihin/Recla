@@ -594,7 +594,7 @@ class KutuDurdu(SystemExit):
 # Şef kararı 2 Eki (Ö1 · "ücretsiz ilk iş yok"): kayıtlı örnek teşhis paketindeki "ilk vaka ücretsiz" sözü yayında nötr cümleye döner;
 #   canlı akışın düzeltmesi ayrı iş. Değer hem düz hem &quot;-kaçışlı JSON içinde aynı kalır (tırnak içermez).
 ORNEK_PAKET_NOTR = (("ücretsiz, yalnız ilk vaka için; karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi",
-                     "örnek · teşhis ücretsiz; iş aylık abonelikle, ayda 5.000 $"),
+                     "örnek · teşhis ücretsiz; iş aylık abonelikle, en az 5.000 $/ay"),
                     ("Sonrası ücretli; fiyat kapsam yazıldıktan sonra görüşmede verilir.",
                      "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."))
 ORNEK_TABLO_TAZE = (("eşik dersin kendi vakasında", "eşik kaynağın kendi vakasında"),
@@ -721,7 +721,7 @@ def ust_eski(m): return '<header class="ust giris">'+ISARET+'<div><div class="ma
 SITE_HARITA = (   # (yol, TR, EN, grup) · grup: menu · site · sirket · yasal
     ("/app", "Giriş", "Sign in", "menu"),
     ("/geo", "GEO robotu", "The GEO robot", "menu"),
-    ("/robots/hareket", "The Run Keyboard", "The Run Keyboard", "menu"),
+    ("/robots/hareket", "Robot hareketleri", "Robot activity", "menu"),
     ("/hakkimizda", "Hakkımızda", "About", "menu"),
     ("/iletisim", "İletişim", "Contact", "menu"),
     ("/", "Ana sayfa", "Home", "site"),
@@ -737,7 +737,7 @@ def _iki(tr, en, dil=None):
     if dil == "en": return '<span data-tr="%s" data-en="%s">%s</span>' % (tr, en, en)
     return '<span data-tr="%s" data-en="%s">%s</span>' % (tr, en, tr)
 def ust(m, menu=True, dil=None, kendi=None, tr_en=True):
-    """Ortak başlık: logo = ana sayfaya dönüş; menü (Giriş · GEO robotu · The Run Keyboard · Hakkımızda · İletişim · yatırım · TR·EN).
+    """Ortak başlık: logo = ana sayfaya dönüş; menü (Giriş · GEO robotu · Robot hareketleri · Hakkımızda · İletişim · yatırım · TR·EN).
     m None ise sayfanın sözlüğü yok (cevap · portal): TR/EN anahtarı basılmaz, dil= sayfanın dili."""
     logo = ('<a class="marka-bag" href="/" aria-label="Recla · ana sayfa">' + ISARET
             + '<div><div class="marka">Recla</div><div class="alt">' + LOGO_ALT + '</div></div></a>')
@@ -786,7 +786,7 @@ ALT_CSS = """
 # hedef /robots/hareket, değişmez; /app menü hedefi olmaz (ayrı sessiz "Giriş" bağlantısı /app yeniden inşa edilince).
 RUN_KEYBOARD_HEDEF = "/robots/hareket"
 MENU = (("/geo", "GEO robotu", "THE GEO ROBOT", None),
-        (RUN_KEYBOARD_HEDEF, "The Run Keyboard", "THE RUN KEYBOARD",
+        (RUN_KEYBOARD_HEDEF, "Robot hareketleri", "ROBOT ACTIVITY",  # şef kararı 2 Eki: The Run Keyboard adı yalnız /app/runkeyboard
          ("Robotların hareketleri saatiyle açık kayıtta.", "The robots' moves, with their times, in the open log.")),
         ("/hakkimizda", "Hakkımızda", "ABOUT", None),
         ("/iletisim", "İletişim", "CONTACT", None))
