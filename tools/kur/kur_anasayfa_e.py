@@ -18,6 +18,22 @@ H1_TR, H1_EN = "Adın yapay zekâ cevaplarında var mı?", "Is your name in AI a
 NE_TR = "Forma inersin: ad, telefon, işletme adı. Bir kez aranırsın. Ücretsiz, yükümlülük yok."
 NE_EN = "You go to a form: name, phone, business name. You get one call. Free, no obligation."
 CTA_ANAHTAR, CTA_TR = "k13", "On beş dakikalık alıcı kaçağı teşhisini al"
+# Tanım satırı (B58 · kullanıcı 3 Eki "Recla? nedir? ne robotu bu?"): hero giriş cümlesi kullanıcının tanım cümlesi, birebir.
+# "İşi bilen" hedef dilidir: ilk ödeme gelene kadar kanıt sözüyle ("kanıtlandı" · "kanıtlı" · "proven") aynı cümlede durmaz.
+TANIM_TR = ("Recla, işletmene yeni para getiren işi Strategic Marketing derslerinden bilen ve AI Automation motoruyla her gün yapan robottur; "
+            "ücretini getirdiği yeni kârdan alır.")
+TANIM_EN = ("Recla is a robot that knows, from Strategic Marketing lessons, the work that brings new money into your business, and does it "
+            "every day with the AI Automation engine; its fee comes from the new profit it brings.")
+TANIM_ESKI = ("Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.",
+              "To get your name into AI answers, I measure what's missing and, with your approval, set it up in order.")
+# Teklif örneği tek alıcı, tek sonuç (Kaynak İzi rRE438X3 · The Offer): Başlangıç kartı üç seçenek saymaz, tek proje söyler.
+TEKLIF_ESKI = ("Parayı getiren tek proje kurulur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam, ya da bekleyen alıcıyı randevuya "
+               "çeviren sayfa, ya da harita aramasında görünürlük. Hangisinin kurulacağı teşhiste önerilir.",
+               "The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings "
+               "them, or a page that turns a waiting customer into a booking, or visibility in map search. Which one gets built is "
+               "recommended in the diagnosis.")
+TEKLIF_YENI = ("Parayı getiren tek proje kurulur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam.",
+               "The one project that brings in money is built: a page that receives the buyer who's searching, plus the ad that brings them.")
 
 CSS = ("\n.ilk-ekran{max-width:680px;margin:20px auto 0;text-align:center}\n"
        ".ilk-ekran h1{max-width:none;margin:0 auto}\n"
@@ -84,6 +100,16 @@ def fiyat(s):
         s = _bir(s, eski, yeni, n, "fiyat " + ad)
     return s
 
+
+
+def tanim(s):
+    """Tanım satırı (k11) + Başlangıç teklifi tek sonuç; uygulanmışsa değişen 0, kısmen uygulanmışsa DURUR."""
+    for ad, eski, yeni in (("tanım TR", TANIM_ESKI[0], TANIM_TR), ("tanım EN", TANIM_ESKI[1], TANIM_EN),
+                           ("teklif TR", TEKLIF_ESKI[0], TEKLIF_YENI[0]), ("teklif EN", TEKLIF_ESKI[1], TEKLIF_YENI[1])):
+        n = 2 if ad == "tanım TR" or ad == "teklif TR" else 1   # TR: görünür span + TR sözlük · EN: EN sözlük
+        if s.count(yeni) == n and eski not in s: continue
+        s = _bir(s, eski, yeni, n, ad)
+    return s
 
 class Durdu(Exception):
     pass
@@ -243,6 +269,7 @@ def uygula(s):
     if 'class="ilk-ekran"' not in s:
         s = yama(s)
     s = fiyat(s)
+    s = tanim(s)
     s = sss_alt(s)
     s, _ = suz(s)
     z = sizinti(s)
@@ -313,6 +340,12 @@ def sina(s):
     for ad, eski, yeni, n in FIYAT:
         if s.count(yeni) != n or eski in s: b.append("fiyat dili: %s SSS ile aynı değil" % ad)
     if re.search(r"sonuç primi|ölçülen ek kâr|fiyat rakamı yok|no prices on this page", s): b.append("fiyat dili: eski fiyat sözü duruyor")
+    hero_ = re.search(r'<p class="giris-cumle" data-giris="2"><span data-i18n="(k\d+)">([^<]+)</span></p>', gov)
+    if not hero_ or hero_.group(2) != TANIM_TR: b.append("tanım satırı kullanıcının cümlesi değil (B58)")
+    if s.count(TANIM_TR) != 2 or s.count(TANIM_EN) != 1: b.append("tanım satırı TR %d/2 · EN %d/1 (görünür + iki sözlük)" % (s.count(TANIM_TR), s.count(TANIM_EN)))
+    if any(x in s for x in TANIM_ESKI): b.append("eski tanım cümlesi duruyor")
+    if re.search(r"[^.;]*(?:kanıtlandı|kanıtlı|proven)[^.;]*\bbil(?:en|ir)\b|\bbil(?:en|ir)\b[^.;]*(?:kanıtlandı|kanıtlı|proven)", s): b.append('"işi bilen" kanıt sözüyle aynı cümlede')
+    if re.search(r"ya da harita aramasında görünürlük|or visibility in map search|Hangisinin kurulacağı teşhiste önerilir", s): b.append("Başlangıç teklifi birden çok sonuç sayıyor (rRE438X3)")
     if re.search(r'müşteri', re.sub(r'<script[\s>][\s\S]*?</script>|<style[\s>][\s\S]*?</style>', ' ', s), re.I): b.append('"müşteri" kelimesi')
     m = re.search(r'var TR=(\{.*?\}), EN=(\{.*?\});', s, flags=re.S)
     try:
@@ -359,6 +392,11 @@ def main(argv):
             "FAQPage dateModified yok": re.sub(r'("@id":"https://recla.app/#sss",)"dateModified":"[\d-]+",', r'\1', s, count=1),
             "k169 'Ücretsiz, bir kez' geri gelir": s.replace(FIYAT[5][2], FIYAT[5][1], 1),
             "k169 EN 'Free, once' geri gelir": s.replace(FIYAT[7][2], FIYAT[7][1], 1),
+            "tanım satırı eski cümleye döner": s.replace(TANIM_TR, TANIM_ESKI[0], 1),
+            "tanım EN eski cümleye döner": s.replace(TANIM_EN, TANIM_ESKI[1], 1),
+            "tanım cümlesi kısalır": s.replace(TANIM_TR, TANIM_TR.replace("; ücretini getirdiği yeni kârdan alır", ""), 1),
+            "işi bilen kanıtlandı diye sunulur": s.replace(TANIM_TR, TANIM_TR.replace("derslerinden bilen", "derslerinden kanıtlandığı gibi bilen"), 1),
+            "teklif üç sonuç sayar": s.replace(TEKLIF_YENI[0], TEKLIF_ESKI[0], 1),
         }
         # süzgecin kendisi de sınanır: sızıntılı yorum süzgeçten geçince kalmamalı (görünür metindeki commit süzülmez, kapı yakalar)
         for ad in ("CSS yorumunda kullanıcı saati", "JS yorumunda iç yol", "HTML yorumunda fiş başlığı", "ortak blokta S-kodu yorumu",
