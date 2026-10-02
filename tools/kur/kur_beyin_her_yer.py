@@ -12,7 +12,14 @@ sys.path.insert(0, str(K / 'tools/kur'))
 import kur_birlesik as kb  # noqa: E402
 
 DOLAR = pathlib.Path('/Users/thereader/Documents/$')
-KART_ALAN = ('tur', 'alt', 'odeme', 'iz', 'son_hareket')  # kişisel veri yok: durum/sıradaki/sahip/takma basılmaz
+KART_ALAN = ('iz', 'son_hareket')  # kişisel veri yok: durum/sıradaki/sahip/takma basılmaz; tür · alt · ödeme ham hâliyle gömülmez
+
+
+def kart_suz(x):
+    """Katmanın kullandığı alanlar: ad · iz · son_hareket + etk (bantta görünen tek etiket: kendi · ortak · aday). Ham tür/alt/ödeme yayına girmez."""
+    if 'etk' in x and 'odeme' not in x and 'alt' not in x: return {a: x[a] for a in ('ad', 'etk', 'iz', 'son_hareket') if a in x}
+    etk = 'kendi' if x.get('alt') == 'kendi-işi' else 'ortak' if x.get('odeme') == 'ödeyen' else 'aday'
+    return {'ad': x.get('ad'), 'etk': etk, **{a: x.get(a) for a in KART_ALAN}}
 KART_YOL = {'gaccia-milano': 'gaggiamilano'}
 SAHIP = {'recla': '/recla/hareket.json', 'supervise': '/supervise/hareket.json'}  # vercel.json'daki sahip akışları
 
@@ -25,7 +32,7 @@ def kartlar(dosya=None):
     k = {}
     for x in d['kart']:
         y = KART_YOL.get(x['ad'], x['ad'])
-        k[y] = {'ad': y, **{a: ('iş ortağı' if a == 'tur' and x.get(a) == 'müşteri' else x.get(a)) for a in KART_ALAN}}  # tür adı kur_kelime dilinde (kaynakta da 'müşteri' 0)
+        k[y] = kart_suz({**x, 'ad': y})
     return {'bugun': d.get('bugun'), 'kart': k}
 
 
