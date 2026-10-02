@@ -391,7 +391,7 @@ a.cm-marka:active{opacity:.6}
 .cz-ek{font-size:13px;color:var(--etiket2)}
 /* tur 5 görsel kontrol: uzun ipucu (robot cümlesi · "Recla çalışıyor…") dar kutuda iki satıra kayıp kesilmesin; yalnız kutu boşken */
 .yazim textarea:placeholder-shown,.ana-yazim textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* ── TEK UYUM (2 Eki · şef Recla Move · kullanıcı 1 Eki 23:5x "recla.app/app claude iphone gibi bile degil") · referans: 28 Eyl 22:33-22:35
+/* ── TEK UYUM (2 Eki · kullanıcı 1 Eki 23:5x "recla.app/app claude iphone gibi bile degil") · referans: 28 Eyl 22:33-22:35
    ekran görüntüleri (plan-anlik/20261001-TEK-UYUM-KARSILASTIRMA fark 2): Claude iPhone'da robotun cevabı balonsuz, zeminin üstünde tam genişlik düz yazı;
    senin mesajın sağda açık balonda. Robot simgesi yalnız "yazıyor" göstergesinde (Claude'un çalışırken dönen işareti gibi). ── */
 #kok .m.r:not(.kuyruk-not) .balon{background:transparent;padding:2px 2px;max-width:100%;border-radius:0;box-shadow:none}

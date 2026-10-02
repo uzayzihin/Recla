@@ -73,6 +73,25 @@ ETIKET = re.compile(r"<[^>]*>|&[a-z]+;|&#\d+;|\\[nrt\"/]")
 SOZCUK = re.compile(r"[0-9A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+")
 
 
+# İç unvan katmanı (birleştirme onarım 1 · şef Recla Move [87765c] 2 Eki ad kararı; dayanak ANLAŞMA-VAAT D9 + PARALEL-E-DALGASI ⛔ BAĞLAM
+#   "İç unvan yok (… "Lider robot", Recla Move) iş ortağının gördüğü sayfada" + S4 kullanıcının adları): şef çevirisi "lider robot" → "Recla";
+#   rol unvanla değil eylemle ("bir lider robot işi böler" → "Recla işi böler"; "GEO Robotu · lider robot" → "GEO Robotu"); yeni unvan yok.
+#   "Recla Move" (iç açılış sözü) → "açılış". Sıra önemli: kalıp ifadeler genel biçimlerden önce. Alıntı/ölçülmüş sorgu içinde birebir kalır.
+UNVAN = (
+    ("Recla’nın lider robotu", "Recla"), ("Recla'nın lider robotu", "Recla"), ("Recla · lider robot", "Recla"), ("Recla lider robot", "Recla"),
+    ("GEO Robotu · lider robot", "GEO Robotu"), ("Lider robot GEO Robotu", "GEO Robotu"), ("bir lider robot işi böler", "Recla işi böler"),
+    ("lider robot Recla", "Recla"), ("dağıtan lider robotu", "dağıtan robotu"),
+    ("Lider robotun", "Recla’nın"), ("lider robotun", "Recla’nın"), ("Lider robota", "Recla’ya"), ("lider robota", "Recla’ya"),
+    ("Lider robottan", "Recla’dan"), ("lider robottan", "Recla’dan"), ("lider robotla", "Recla ile"), ("lider robotu", "Recla’yı"),
+    ("Lider robot", "Recla"), ("lider robot", "Recla"),
+    ("Recla’s lead robot", "Recla"), ("Recla's lead robot", "Recla"), ("Recla · lead robot", "Recla"), ("Recla lead robot", "Recla"),
+    ("GEO Robot · lead robot", "GEO Robot"), ("Lead robot GEO Robot", "GEO Robot"), ("a lead robot splits", "Recla splits"),
+    ("The lead robot", "Recla"), ("the lead robot", "Recla"), ("a lead robot", "a Recla"), ("Lead robot", "Recla"), ("lead robot", "Recla"),
+    # "Recla Move" görünür adı kullanıcının sözü (S4 28 Eyl 06:47 "Recla Move robotuna girmek"; F12 kur_tek_app.py:771): şef kararı bekleniyor, dokunulmaz
+)
+UNVAN_KALAN = re.compile(r"(?i)lider robot|lead robot|Recla Move")
+
+
 class KelimeDurdu(Exception):
     pass
 
@@ -112,6 +131,9 @@ def donustur(metin, ad="sayfa"):
     def sakla(m):
         alinti.append(m.group(0))
         return "\x00A%d\x00" % (len(alinti) - 1)
+    for e, y in UNVAN:                     # tırnaklı iç söz (“Recla Move”) alıntı korumasından önce: dış söz değil, iç açılış sözü
+        if "“" in e:
+            metin = metin.replace(e, y)
     metin = ALINTI.sub(sakla, metin)
     for q in sorted(SORGU, key=len, reverse=True):
         if q in metin:
@@ -153,6 +175,8 @@ def donustur(metin, ad="sayfa"):
     metin = re.sub(r"\x01(\s+)de(?![a-zçğıöşü])", r"\1da", metin)
     metin = re.sub(r"\x01(\s+)mi([a-zçğıöşü]*)", lambda m: m.group(1) + "mı" + m.group(2).translate(str.maketrans("ie", "ıa")), metin)
     metin = metin.replace("\x01", "")
+    for e, y in UNVAN:
+        metin = metin.replace(e, y)
     for i, d in enumerate(DIS_AD):
         metin = metin.replace("\x00D%d\x00" % i, d)
     for i, a_ in enumerate(alinti):
@@ -169,7 +193,7 @@ def kalan(metin):
             metin = metin.replace(sar[0] + q + sar[1], sar[0] + sar[1])
     for d in DIS_AD:
         metin = metin.replace(d, "")
-    return len(re.findall(r"(?i)m[üu]şter[iı]", metin))
+    return len(re.findall(r"(?i)m[üu]şter[iı]", metin)) + len(re.findall(r"(?i)lider robot|lead robot", metin))
 
 
 def sayfalar(secili=None):

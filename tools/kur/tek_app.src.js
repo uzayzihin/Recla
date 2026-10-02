@@ -1,6 +1,6 @@
 //@@ BAS
 // ── TEK prototip · ADIM 3 (şef 1495f1d1 · 29 Eyl) · /app'in kendisi; /pb yalnız karşılaştırma (anayasa kural 2)
-// Anayasa: Bilinc/orkestra/plan-anlik/20260929-PROTOTIP-TALIMAT-ANALIZI/03-ANAYASA.md (S1-S16). Üretici: tools/kur/kur_tek_app.py
+// Anayasa: 20260929-PROTOTIP-TALIMAT-ANALIZI/03-ANAYASA.md (S1-S16). Üretici: tools/kur/kur_tek_app.py
 // Menü adları kullanıcınınki birebir (28 Eyl 06:47 · 06:50): Recla · Sistemler · Robot (+ seçili robot) · İşler · Onay · Aktif İşler.
 // Ders türevi adlar ikinci seçenek olarak YALNIZ karşılaştırma sayfasında durur (/karsilastirma › Kararlar; kural 7). ONARIM 1: /app hiçbir
 // ekranda senin adlarını değiştirmez (yasak 4: senin verdiğin adlar başka adla değişmez).
@@ -30,7 +30,7 @@ const FIKIRLER = [
   {id: "f3", ad: "Ofislere ev yapımı öğle menüsü", kisaAd: "Öğle Menüsü", beceri: ["yemek"], robot: "marketing", kime: "Yemekhanesi olmayan 20-50 kişilik ofisler", para: "Kişi başı günlük menü · haftalık fatura", teklif: "Sabah 11:00'e kadar sipariş, 12:30'da kapınızda ev yemeği.", sistem: "Ataşehir ofisleri", yer: "Ataşehir", konu: "Ekibiniz için öğle yemeği",
     taslak: "Merhaba,\nEkibiniz için her gün ev yapımı öğle menüsü hazırlıyorum: sabah 11:00'e kadar sipariş, 12:30'da kapınızda. Menüyü haftalık gönderiyorum.\nBu hafta bir gün deneme menüsü getireyim mi?",
     aday: [["Mavi Yazılım", "Yazılım ofisi"], ["Kuzey Mimarlık", "Mimarlık ofisi"], ["Parlak Reklam", "Ajans"]], neden: ["binada yemekhane yok", "ilanında \"yemek kartı\" yok", "30 kişilik ekip, yakında restoran az"]},
-  {id: "f4", ad: "Sitesi olmayan esnafa tek sayfa site", kisaAd: "Tek Sayfa Site", beceri: ["kod", "tasarim"], robot: "automation", kime: "Google'da görünmeyen, sitesi olmayan esnaf", para: "Kurulum 5.000 ₺ + aylık bakım 500 ₺", teklif: "3 günde, tek dokunuşla arayan tek sayfa site.", sistem: "Sitesiz esnaf", yer: "Üsküdar", konu: "İşletmeniz için tek sayfa site",
+  {id: "f4", ad: "Sitesi olmayan esnafa tek sayfa site", kisaAd: "Tek Sayfa Site", beceri: ["kod", "tasarim"], robot: "automation", kime: "Google'da görünmeyen, sitesi olmayan esnaf", para: "Kurulum 5.000 ₺ + aylık abonelik 500 ₺", teklif: "3 günde, tek dokunuşla arayan tek sayfa site.", sistem: "Sitesiz esnaf", yer: "Üsküdar", konu: "İşletmeniz için tek sayfa site",
     taslak: "Merhaba,\nGoogle'da sizi aradım, sitenizi bulamadım. 3 günde tek sayfalık bir site kuruyorum: adres, saatler, tek dokunuşla arama. Beğenmezseniz ödemezsiniz.\nÖrnek sayfanızı hazırlayıp göndereyim mi?",
     aday: [["Çınar Nalbur", "Nalbur"], ["Usta Terzi", "Terzi"], ["Kuzguncuk Çiçekçi", "Çiçekçi"]], neden: ["Google'da sitesi yok", "harita kaydında telefon eksik", "yorumlarda \"adresi bulamadım\""]},
   {id: "f5", ad: "İş görüşmesi için İngilizce prova", kisaAd: "İngilizce Prova", beceri: ["ingilizce", "konusma"], robot: "marketing", kime: "Yabancı şirket mülakatına hazırlanan yeni mezunlar", para: "4 derslik paket · 2.400 ₺", teklif: "4 derste gerçek mülakat soruları, kayıtlı prova, yazılı geri bildirim.", sistem: "Kariyer toplulukları", yer: "Online", konu: "Mülakat provası",
@@ -252,7 +252,7 @@ const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b classN
 const RenkSerit = ({palet, degis}) => h`<div className="renk-serit" role="group" aria-label="Renk"><span>Renk</span>
   <button aria-pressed=${palet === "ff"} onClick=${() => degis("ff")}><i style=${{background: "#FF0033"}}></i>#FF0033</button>
   <button aria-pressed=${palet === "mevcut"} onClick=${() => degis("mevcut")}><i style=${{background: "#AE1B39"}}></i>Mevcut /app</button></div>`;
-// S4 (28 Eyl 06:47, Üç İlke robotu ya da Recla Move robotuna girmek): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
+// S4 (28 Eyl 06:47 kullanıcı sözü, 03-ANAYASA S4): sistem robotları da seçilir; seçilenin adı çekmecede "Robot" yerine yazar
 const SISTEM_ROBOT = {
   reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Seni bekliyor. Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
   ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "var(--kirmizi)", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN.", adimlar: []},

@@ -455,7 +455,7 @@
   }
 
 
-  // ── TEK UYUM (2 Eki · şef Recla Move · S5 28 Eyl 22:32 "direkt sitenin arka planina ucarak otursunlar sitede yasasinlar" · S1 recla.app + /app her yer) ──
+  // ── TEK UYUM (2 Eki · S5 28 Eyl 22:32 "direkt sitenin arka planina ucarak otursunlar sitede yasasinlar" · S1 recla.app + /app her yer) ──
   // Arka plan robotları: sayfanın arkasında sabit tam ekran tuval (z-index -1, tıklama almaz). Her küme (KUME) markanın pil gözlü robotu olarak bir yere
   // "uçup oturur": uçuş yükleniş başına BİR kez (900 ms), hareket azaltmada hiç; sonra kare çizimi durur (sonsuz animasyon 0). Kural 12: göz yalnız o
   // robotun son DURDU_DK dakikada gerçek kaydı varsa dolu (yeşil), yoksa dolgusuz çerçeve; veri yoksa hepsi sönük. Boyut 7 günlük kayıt
