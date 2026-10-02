@@ -27,6 +27,13 @@ const srv = sunucu(K); await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const P = (process.env.TEK_URL || `http://127.0.0.1:${srv.address().port}`).replace(/\/$/, '');
 // R1: depodaki 9684132 ağacı yerelde (git archive). Dal önizlemesi 1 Eki 06:3x'te "Vercel Security Checkpoint" (403) döndü; R1_URL ile yine verilebilir.
 const R1_KOK = join(OUT, 'r1-agac'); if (!process.env.R1_URL && !existsSync(join(R1_KOK, 'index.html'))) { mkdirSync(R1_KOK, { recursive: true }); execFileSync("sh", ["-c", `git -C "${join(dirname(fileURLToPath(import.meta.url)), "..", "..")}" archive 9684132 | tar -x -C "${R1_KOK}"`]); }
+// C2 · B7 (denetçi 2 Eki): F5 kelime katmanı (kur_kelime, basımın SON metin adımı) P'de "müşteri bulma"yı "aday bulma" yapar; R1'de söz eski kalınca
+//   kapı tek satırlık kelime farkıyla 0/4 düşüyordu (375 %0,27 · 1280 %0,67). R1 ağacına da AYNI katman uygulanır (yerleşim R1, kelime kullanıcının
+//   kuralı); katman yoksa (kur_kelime.py yok) R1 olduğu gibi kalır. Kapatmak: R1_KELIME=0.
+if (!process.env.R1_URL && process.env.R1_KELIME !== '0' && existsSync(join(dirname(fileURLToPath(import.meta.url)), 'kur_kelime.py'))) {
+  const kk = join(dirname(fileURLToPath(import.meta.url))), r1i = join(R1_KOK, 'index.html');
+  execFileSync('python3', ['-c', 'import sys,pathlib; sys.path.insert(0, sys.argv[1]); import kur_kelime as k; k.sorgu_topla(); p = pathlib.Path(sys.argv[2]); y, _ = k.donustur(p.read_text(encoding="utf-8"), "R1"); assert not k.kalan(y), "R1 kelime kalan"; p.write_text(y, encoding="utf-8")', kk, r1i]);
+}
 const srvR = sunucu(R1_KOK); await new Promise(r => srvR.listen(0, '127.0.0.1', r));
 const R1 = (process.env.R1_URL || `http://127.0.0.1:${srvR.address().port}`).replace(/\/$/, '');
 const b = await chromium.launch();

@@ -27,7 +27,7 @@ function anahtar(dosya) {
 }
 
 // sahte tarayıcı: location + localStorage + matchMedia + history → <html> öznitelikleri
-function kos(js, { yol = '/', arama = '', hash = '', kayit = null, koyu = false } = {}) {
+function kos(js, { yol = '/', arama = '', hash = '', kayit = null, koyu = false, cerceve = false } = {}) {  // cerceve: karşılaştırma iframe'i (F1: URL/kayıt yalnız orada)
   const oz = {}; const depo = new Map(); if (kayit !== null) depo.set('rc-proto', kayit);
   let adres = yol + arama + hash;
   const ctx = {
@@ -37,7 +37,9 @@ function kos(js, { yol = '/', arama = '', hash = '', kayit = null, koyu = false 
     history: { replaceState: (_a, _b, u) => { adres = u; } },
     document: { documentElement: { setAttribute: (k, v) => { oz[k] = v; }, getAttribute: (k) => (k in oz ? oz[k] : null) } },
     URLSearchParams,
+    sessionStorage: { getItem: () => '1', setItem: () => {} },
   };
+  ctx.window = cerceve ? { self: 1, top: 2 } : (() => { const w = {}; w.self = w; w.top = w; return w; })();
   vm.runInNewContext(js, ctx);
   return { oz, depo: depo.get('rc-proto') ?? null, adres };
 }
@@ -49,9 +51,17 @@ test('anahtar · parametresiz ve kayıtsız açılış = PPB, tema yazılmaz (ci
   assert.equal(r.depo, null, 'parametre yokken kayıt yazılmaz');
 });
 
+test('F1 · doğrudan açılış tek sürüm: ?palet= ?tema= ve kayıtlı seçim yok sayılır (yalnız karşılaştırma bağlamında okunur)', () => {
+  for (const [dosya, yol] of [['index.html', '/'], ['app/index.html', '/app'], ['robots.html', '/robots']]) {
+    const r = kos(anahtar(dosya), { yol, arama: '?palet=p4&tema=koyu', kayit: '{"v":2,"palet":"p0","tema":"koyu"}' });
+    assert.equal(r.oz['data-pp'], 'ppb', dosya); assert.equal(r.oz['data-theme'], undefined, dosya);
+  }
+  assert.equal(kos(anahtar('index.html'), { yol: '/karsilastirma', arama: '?palet=p4' }).oz['data-pp'], 'p4', '/karsilastirma URL anahtarını okur');
+});
+
 test('anahtar · ?palet=taban ve eski ?palet= (boş) → palet yok (PB v2 site aynen)', () => {
   for (const arama of ['?palet=taban', '?palet=']) {
-    const r = kos(anahtar('index.html'), { arama });
+    const r = kos(anahtar('index.html'), { cerceve: true, arama });
     assert.equal(r.oz['data-pp'], undefined, arama);
     assert.deepEqual(JSON.parse(r.depo), { v: 2, palet: 'taban', tema: '', baslik: 'claude' }, arama);  // ONARIM 1: S3 ↔ S12 başlık anahtarı da saklanır
   }
@@ -69,23 +79,24 @@ test('anahtar · ?palet= yüklemesi rc-proto\'daki bilinmeyen alanları korur (o
 });
 
 test('anahtar · sürümsüz eski kayıt (ör. {palet:"p4"}) okunmaz → PPB; v2 kayıt okunur', () => {
-  assert.equal(kos(anahtar('index.html'), { kayit: '{"palet":"p4","tema":""}' }).oz['data-pp'], 'ppb');
-  const r = kos(anahtar('index.html'), { kayit: '{"v":2,"palet":"p4","tema":"koyu"}' });
+  assert.equal(kos(anahtar('index.html'), { cerceve: true, kayit: '{"palet":"p4","tema":""}' }).oz['data-pp'], 'ppb');
+  const r = kos(anahtar('index.html'), { cerceve: true, kayit: '{"v":2,"palet":"p4","tema":"koyu"}' });
   assert.equal(r.oz['data-pp'], 'p4'); assert.equal(r.oz['data-theme'], 'dark');
 });
 
 test('anahtar · P0-P4 temayı her zaman yazar (cihazdan bir kez); bilinmeyen değer → PPB', () => {
-  assert.equal(kos(anahtar('index.html'), { arama: '?palet=p2', koyu: true }).oz['data-theme'], 'dark');
-  assert.equal(kos(anahtar('index.html'), { arama: '?palet=p2' }).oz['data-theme'], 'light');
-  assert.equal(kos(anahtar('index.html'), { arama: '?palet=p9' }).oz['data-pp'], 'ppb');
-  assert.equal(kos(anahtar('index.html'), { arama: '?palet=ppb&tema=dark' }).oz['data-theme'], 'dark');
+  assert.equal(kos(anahtar('index.html'), { cerceve: true, arama: '?palet=p2', koyu: true }).oz['data-theme'], 'dark');
+  assert.equal(kos(anahtar('index.html'), { cerceve: true, arama: '?palet=p2' }).oz['data-theme'], 'light');
+  assert.equal(kos(anahtar('index.html'), { cerceve: true, arama: '?palet=p9' }).oz['data-pp'], 'ppb');
+  assert.equal(kos(anahtar('index.html'), { cerceve: true, arama: '?palet=ppb&tema=dark' }).oz['data-theme'], 'dark');
 });
 
 test('anahtar · /app: PPB ve P1-P4 → iç palet ff (#FF0033), P0 → mevcut, taban → /app varsayılanı', () => {
   const js = anahtar('app/index.html');
-  assert.equal(kos(js, { yol: '/app', hash: '#a-onay' }).adres, '/app#a-onay-ff');
-  assert.equal(kos(js, { yol: '/app', arama: '?palet=p0' }).adres, '/app?palet=p0#a-mevcut');
-  assert.equal(kos(js, { yol: '/app', arama: '?palet=taban', hash: '#a' }).adres, '/app?palet=taban#a');
+  assert.equal(kos(js, { cerceve: true, yol: '/app', hash: '#a-onay' }).adres, '/app#a-onay-ff');
+  assert.equal(kos(js, { yol: '/app', hash: '#a-onay' }).adres, '/app#a-onay', 'F1: doğrudan açılışta adrese -ff yazılmaz');
+  assert.equal(kos(js, { cerceve: true, yol: '/app', arama: '?palet=p0' }).adres, '/app?palet=p0#a-mevcut');
+  assert.equal(kos(js, { cerceve: true, yol: '/app', arama: '?palet=taban', hash: '#a' }).adres, '/app?palet=taban#a');
 });
 
 test('anahtar · /pb karşılaştırma kopyası: PPB basılmaz (PB kendi paletiyle kalır)', () => {
@@ -121,16 +132,18 @@ test('AA · paletler.json: her oran yeniden hesaplanır; düşen çift gerekçes
     if (k < x.esik) { if (/ikinci hâl \(beyin\.js\)/.test(x.cift)) ikinci++; else dusen++; assert.ok(x.gerekce && x.gerekce.length > 20, `gerekçesiz düşen: ${x.palet} ${x.tema} ${x.cift} ${k.toFixed(2)}`); }
   }
   assert.ok(j.aa.filter((x) => x.palet === 'ppb').length >= 90, 'PPB çiftleri eksik');
+  // F3 05:3x düzeltme (şef [fc9292] 2 Eki): vurgu Recla Beyni --vurgu #C85A3A/#E07A57; yeşil yalnız pil/durum (grafik, 3:1 altı gerekçeli). Cırcır 3 (ölçüldü).
+  //   S16-3 yeşil "ikinci hâl" (kaynaksız #1FA84A) kalktı.
   assert.ok(dusen <= 3, 'düşen çift arttı: ' + dusen);
-  assert.equal(ikinci, 4, 'S16-3 ikinci hâlin düşen satırı 4 olmalı (işaret · vurgu metni ×2 · CTA yazısı), hepsi gerekçeli');
+  assert.equal(ikinci, 0, 'S16-3 ikinci hâl kalktı');
 });
 
-test('AA · PPB ana çiftleri (kullanıcı #FF0033 /app · site #C85A3A eski yerlerinde)', () => {
-  assert.ok(oran('#FFFFFF', '#E0002E') >= 4.5, '/app CTA + beyaz');
-  assert.ok(oran('#FFFFFF', '#FF0033') < 4.5, '#FF0033 üstüne beyaz rakam yazılmaz (3,96)');
-  assert.ok(oran('#FF0033', '#F9F9F7') >= 3, '/app nokta açık zemin');
-  assert.ok(oran('#6C6B66', '#EDEDEC') >= 4.5 && oran('#6E6D68', '#EDEDEC') < 4.5, 'soluk onarımı çipte');
-  assert.ok(oran('#9C9A93', '#323232') >= 4.5 && oran('#97958D', '#323232') < 4.5, 'koyu soluk onarımı çip2de');
+test('AA · PPB ana çiftleri (F3 05:3x: Claude iPhone yüzeyi + Recla Beyni vurgusu)', () => {
+  assert.ok(oran('#FFFFFF', '#A03F24') >= 4.5, '/app açık CTA: beyaz yazı Recla Beyni --vurgu-metin üstünde (6,50)');
+  assert.ok(oran('#FFFFFF', '#C85A3A') < 4.5, 'beyaz yazı --vurgu #C85A3A üstünde AA altı (4,22) → yazılı düğme dolgusu #A03F24');
+  assert.ok(oran('#1B1A17', '#E07A57') >= 4.5, '/app koyu CTA: #1B1A17 yazı --vurgu koyu üstünde (5,88)');
+  assert.ok(oran('#5B564F', '#EDEDEC') >= 4.5 && oran('#6E6D68', '#EDEDEC') < 4.5, 'ikincil yazı Recla Beyni --soluk (Claude ikincili çipte AA altı)');
+  assert.ok(oran('#A9A69C', '#323232') >= 4.5 && oran('#97958D', '#323232') < 4.5, 'koyu ikincil Recla Beyni --soluk');
 });
 
 test('basılı CSS · PPB site + /app blokları var, site kuralları html:root + !important', () => {
@@ -139,23 +152,19 @@ test('basılı CSS · PPB site + /app blokları var, site kuralları html:root +
   assert.match(site, /@media \(prefers-color-scheme:dark\)\{html:root\[data-pp="ppb"\]:not\(\[data-theme="light"\]\)\{--zemin:#151515!important/);
   assert.match(site, /html:root\[data-pp="p4"\]\{[^}]*--pp-isaret:#FF0033!important/);
   const app = oku('app/index.html');
-  assert.match(app, /html:root\[data-pp="ppb"\]\{--bg:#F9F9F7!important[^}]*--kirmizi:#E0002E!important[^}]*--vurgu:#FF0033!important/);
+  assert.match(app, /html:root\[data-pp="ppb"\]\{--bg:#F9F9F7!important[^}]*--kirmizi:#A03F24!important[^}]*--vurgu:#C85A3A!important/);  // F3 05:3x
   const src = oku('tools/kur/pb2_site.src.css');
   assert.equal((src.replace(/\/\*[\s\S]*?\*\//g, '').match(/:#C85A3A[;}]/g) || []).length, 0, 'pb2_site: sabit #C85A3A kalmadı (--pp-* geri dönüşü hariç)');
 });
 
-// S11-2 (SONUC S11 · dogrula:dil-her-yer:3[2] · kural 6): PPB'de /app iç anahtarı "Mevcut /app" CTA'yı gerçekten değiştirir.
-// Eski hâl: PPB jetonları (html:root + !important) taban :root[data-palet="mevcut"] kurallarını eziyordu → düğme basılı, CTA #E0002E kalıyordu.
-test('basılı CSS · PPB × "Mevcut /app" (S11-2): mevcut kırmızı ailesi PPB jetonunu özgüllükle geçer; #FF0033 hâli #E0002E', () => {
+// F1 + F3 (şef 2 Eki [fc9292]: "kullanılmayan palet tanımları kalksın"): /app'te palet seçimi yok → S11-2 "Mevcut /app" anahtarı, iç 'mevcut'
+// paleti ve P0-P4 blokları /app kaynağında 0; kırmızı tanım (#FF0033 · #E0002E · #AE1B39 · rgba(255,0,51)) 0; PPB hâli #34C759.
+test('basılı CSS · /app yalnız PPB: P0-P4 ve "Mevcut /app" blokları 0, kırmızı tanım 0, PPB CTA #A03F24 (F1 · F3 05:3x)', () => {
   const app = oku('app/index.html');
-  assert.match(app, /html:root\[data-pp="ppb"\]\[data-palet="mevcut"\]\{--kirmizi:#AE1B39!important;--cta-yazi:#FFFFFF!important;--vurgu:#E93957!important/);
-  assert.match(app, /@media \(prefers-color-scheme:dark\)\{html:root\[data-pp="ppb"\]\[data-palet="mevcut"\]:not\(\[data-theme="light"\]\)\{--kirmizi:#DA3250!important/);
-  assert.match(app, /html:root\[data-pp="ppb"\]\[data-palet="mevcut"\]\[data-theme="dark"\]\{--kirmizi:#DA3250!important/);
-  assert.match(app, /html:root\[data-pp="ppb"\]\{[^}]*--kirmizi:#E0002E!important/);
-  assert.ok(oran('#FFFFFF', '#AE1B39') >= 4.5 && oran('#FFFFFF', '#DA3250') >= 4.5, 'mevcut CTA + beyaz');
-  // anahtar sol panel görünmezken de (telefon 375) sahnenin üstünde
-  assert.match(app, /<\$\{RenkSerit\} palet=\$\{palet\} degis=\$\{paletDegis\}\/>\n    <div className="sahne">/);
-  assert.match(app, /@media \(min-width:960px\) and \(min-height:700px\)\{\.renk-serit\{display:none\}\}/);
+  assert.doesNotMatch(app, /data-pp="p[0-4]"\]/);
+  assert.doesNotMatch(app, /data-palet="mevcut"\]/);
+  for (const k of ['#FF0033', '#E0002E', '#AE1B39', '#E93957', '#DA3250', '255,0,51', 'RenkSerit']) assert.ok(!app.toUpperCase().includes(k.toUpperCase()), `/app'te ${k}`);
+  assert.match(app, /html:root\[data-pp="ppb"\]\{[^}]*--kirmizi:#A03F24!important/);
 });
 
 test('üretici · --sina: basılı hâl üreticiyle aynı (değişecek sayfa 0), kapılar yeşil', () => {

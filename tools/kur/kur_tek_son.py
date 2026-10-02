@@ -23,7 +23,7 @@ K = pathlib.Path(__file__).resolve().parents[2]
 HARIC = ('tools/', 'test/', 'node_modules/', 'outputs/', 'docs/')
 BAS, SON = '<!--rc-canli-->', '<!--/rc-canli-->'
 CBAS, CSON = '<!--rc-canli-css-->', '<!--/rc-canli-css-->'
-SURUM = 'prototip/tek e6f6ef3e (81013716) · tek-son: kabuk gizli, seçimler açılış varsayılanında'
+SURUM = 'prototip/tek 5f9dbd4a · tek-son: kabuk gizli, seçimler açılış varsayılanında'
 
 # Hash belirteçleri (app/index.html isaretOku · AKIS · DERIN.kz): senaryo b/c, 'mevcut' rengi, B/C karşılama ekranları,
 # Tasarım kararları ekranı ve #prototip (Daha'daki 'Prototip: akış ve renk' satırına iner)
@@ -54,6 +54,18 @@ CSS = ('<style id="rc-canli-css">'
        '}</style>')
 
 BLOK = BAS + '<meta name="rc-surum" content="' + SURUM + '">' + JS + SON
+
+# 3 · Kırmızı jeton çevirisi (2 Eki 19:1x şef fişi · bağlam: #FF0033 hiçbir yerde yok; F3 vurgu = Recla Beyni --vurgu).
+#     Bu iki dosya her sayfada yüklenir (serit.js gizli kabuk · palet-site.css P4 paleti, tek-son'da seçilemez);
+#     yine de yayına giden metinde kırmızı kalmasın: #FF0033 → #C85A3A (Recla Beyni --vurgu) · #E0002E → #A03F24 (--vurgu-metin).
+KIRMIZI_DOSYA = ('prototip/serit.js', 'prototip/palet-site.css')
+KIRMIZI = ((re.compile('#FF0033', re.I), '#C85A3A'), (re.compile('#E0002E', re.I), '#A03F24'))
+
+
+def kirmizi_cevir(s):
+    for k, y in KIRMIZI:
+        s = k.sub(y, s)
+    return s
 CBLOK = CBAS + CSS + CSON
 # sekme başlığı: /app ve /app'in Recla Beyni bandından açılan /beyin (ikisi de / ve /app'ten tıklanır)
 BASLIK = [('<title>Recla · tek prototip</title>', '<title>Recla · satış robotu</title>'),
@@ -72,6 +84,7 @@ APP_SATIR = [
 ]
 APP_METIN = [
     ('Prototip · örnek veri, gerçek müşteri değil', 'Önizleme · örnek veri, gerçek müşteri değil'),
+    ('Prototip · örnek veri, gerçek kurum değil', 'Önizleme · örnek veri, gerçek kurum değil'),
     ('>Prototip · örnek veri<', '>Önizleme · örnek veri<'),
     ('Prototip · adaylar örnek, gerçek kişi ya da kurum değil', 'Önizleme · adaylar örnek, gerçek kişi ya da kurum değil'),
     ('Prototipte bu cevap örnek:', 'Önizlemede bu cevap örnek:'),
@@ -100,12 +113,15 @@ APP_METIN = [
 
 
 def bas_app(s):
+    # 2 Eki: taban metni değişebilir (ör. 'gerçek müşteri değil' → 'gerçek kurum değil'). Tabanda OLMAYAN kaynak cümle
+    # hata değildir, atlanır; tabanda OLAN her cümlenin karşılığı basılmış olmalı (eksik) ve kaynağı kalmamalı (kalan).
+    var = [(a, b) for a, b in APP_METIN if a in s]
     for x in APP_SATIR:
         s = s.replace(x, '')
-    for a, b in APP_METIN:
+    for a, b in var:
         s = s.replace(a, b)
-    kalan = [x[:50] for x in APP_SATIR if x in s] + [a for a, _ in APP_METIN if a in s]
-    eksik = [b for _, b in APP_METIN if b not in s]
+    kalan = [x[:50] for x in APP_SATIR if x in s] + [a for a, _ in var if a in s]
+    eksik = [b for _, b in var if b not in s]
     if kalan or eksik:
         raise SystemExit(f'kur_tek_son: app/index.html kalan {kalan} · eksik {eksik}')
     return s
@@ -140,6 +156,17 @@ def main():
         t = bas(s)
         if y == 'app/index.html':
             t = bas_app(t)
+        if t != s:
+            eski += 1
+            if sina:
+                print('ESKİ', y)
+            else:
+                f.write_text(t, encoding='utf-8'); yazilan += 1
+    for y in KIRMIZI_DOSYA:
+        f = K / y
+        if not f.exists():
+            continue
+        s = f.read_text(encoding='utf-8'); t = kirmizi_cevir(s)
         if t != s:
             eski += 1
             if sina:

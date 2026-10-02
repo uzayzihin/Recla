@@ -94,7 +94,9 @@ KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # 1 Eki 21:0x (şef Recla Move kararı, prototip/tek dalı): diskte 19 SKILL.md (ls Robotlar/*/skills/*/SKILL.md), BEKLEYEN_SKILL 2 → 17. Bugün yazılan/değişen:
 # kurulum/canli-sistem 18:42 · satis/teklif 18:45 · musteri-bulma/lead-makinesi 18:52 · site/prototip 18:53 · kurulum/geo 19:10 · satis/karar-gorusmesi 19:10 ·
 # musteri-bulma/outreach 20:42 (C makineleri). Main ayrı iş.
-KAYITLI_SKILL = 17
+# 2 Eki 03:2x (şef Recla Move [336795] kararı, prototip/tek): 18. `olcum/skills/site-denetim/SKILL.md` (2 Eki'de 11 site denetimi işçisi yazdı; bağımsız denetimden
+# 03:12'de ALIGNED geçti: plan-anlik/20261002-SITE-DENETIM-ELLE-1-DENETCI-HUKUM.md "3. tur") → 17'den 18'e. /robots kurulu satırı kur_r.py'de (prototip/tek-site dalı).
+KAYITLI_SKILL = 18
 # Diskte duran ama kurulu sayısına ŞEF KARARI olmadan girmeyen skill'ler. Ölçüm kökü elle ayıklanmaz (#45 denetimi 23 Eyl 06:19:
 # "sayfalar elle ayıklanmış bir kökten basıldı, tekrar üretilemiyor"); bekleyen skill burada adıyla ve sebebiyle durur, sayfa
 # gerçek kökten basılır. Kapı: listedeki yol diskte yoksa liste bayattır, sayfa BASILMAZ. Şef karar verince satır buradan
@@ -105,6 +107,10 @@ BEKLEYEN_SKILL = {
     # 23 Eyl 07:2x ölçüldü (#45 3. tur): SKILL.md 07:21'de yazıldı, yayın bekçisi oturumu sürüyor (02-OTURUMLAR 06:5x
     # satırı), /robots'ta satırı yok. Üretici "diskte 17, kayıtlı 16" ile doğru olarak durdu. Şefte.
     "kurulum/skills/yayin-bekcisi": "23 Eyl: yayın bekçisi oturumu sürüyor; kurulu sayısı şef kararı bekliyor",
+    # 2 Eki 07:xx (şef Recla Move [fc9292] kararı, prototip/tek): SKILL.md 06:32'de yazıldı (taslak); bağımsız denetim aligned
+    # (Bilinc/orkestra/plan-anlik/20261002-V24-SUZGEC-DENETCI-HUKUM.md:83 "Hüküm: aligned."), ama kurulumu/kaydı yapılmadı (fiş "kurulum yok").
+    # KAYITLI_SKILL 18 kalır; /robots'ta kurulu satırı yok.
+    "moneyin/skills/money-in-suzgeci": "2 Eki: taslak, denetçi aligned (V24-SUZGEC-DENETCI-HUKUM:83); kurulum/kayıt yok, şef kararı BEKLEYEN",
 }
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
@@ -194,7 +200,19 @@ def _ilk_gorunus(rel):
     return _ILK_GORUNUS[rel]
 def sayfa_tarihi(rel, metin):
     """rel: depo köküne göre sayfa yolu ('kvkk.html', 'robots/site/log/index.html'); metin: BASILACAK içerik. Dönüş date."""
-    return _ilk_gorunus(rel).get(tarih_maskele(metin)) or BUGUN or datetime.date.today()
+    ilk = _ilk_gorunus(rel)
+    g = ilk.get(tarih_maskele(metin))
+    if g is None and metin:
+        # F5 kelime katmanı (kur_kelime) EN SON metin adımıdır: depoda çevrilmiş metin durur, üretici çevrilmemiş metni sorar.
+        #   Çevrilmiş hâli de aranır; yoksa içerik değişmediği hâlde sayfa "bugün değişti" sayılır (birleştirme 2 Eki, tarih-sina).
+        try:
+            import kur_kelime as _kk
+            if not getattr(_kk, "_toplandi", False):
+                _kk.sorgu_topla(); _kk._toplandi = True
+            g = ilk.get(tarih_maskele(_kk.donustur(metin, rel)[0]))
+        except Exception:
+            g = None
+    return g or BUGUN or datetime.date.today()
     commitler = list(zip(log[0::2], log[1::2]))
     kontrol = _git("cat-file", "--batch-check", girdi=("\n".join("%s:%s" % (h, rel) for h, _ in commitler) + "\n").encode())
     satir = kontrol.split(b"\n")[:len(commitler)]

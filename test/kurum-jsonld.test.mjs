@@ -26,9 +26,10 @@ const SAYFALAR = ['index.html', 'yatirimci.html', 'robots.html', 'hakkimizda.htm
 const ISTISNA = {};
 // knowsAbout → [sayfa, sitede görünen cümle]. Değer yalnız cümlesi görünür metinde varsa geçer.
 const KAYNAK = {
-  'Müşteri kaçağı teşhisi': ['index.html', 'On beş dakikalık müşteri kaçağı teşhisini al'],
+  // F5 kelime haritası (tools/kur/kur_kelime.py:5-9, AD-TABLOSU-SONUC): müşteri → alıcı/aday; anahtar ve cümle kur_kelime.donustur ile çevrildi
+  'Alıcı kaçağı teşhisi': ['index.html', 'On beş dakikalık alıcı kaçağı teşhisini al'],
   'Tek proje kurulumu': ['index.html', 'Parayı getiren tek proje kurulur'],
-  'Müşteri bulma': ['index.html', 'Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer.'],
+  'Aday bulma': ['index.html', 'Abonelikte teşhis, kurulum ve aday bulma ay ay sürer.'],
   'Lead makinesi: doğrulanmış karar verici listesi': ['robots.html', 'Lead makinesi kurulu Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir.'],
   'Yapay zekâ görünürlüğü teşhisi': ['robots.html', 'Yapay zekâ görünürlüğü teşhisi kurulu İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer'],
 };

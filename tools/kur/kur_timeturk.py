@@ -142,14 +142,14 @@ def topla():
 # ——— sayfa ———————————————————————————————————————————————————————————————————————————————————————
 CSS = """:root{color-scheme:light dark;
   --zemin:#F6F4EF; --kart:#FCFBF8; --murekkep:#1E1D1A; --soluk:#5B564F; --cizgi:rgba(30,29,26,.12);
-  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --pill:#1C1B18; --pill-yazi:#F6F4EF;
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --pill:#1C1B18; --pill-yazi:#F6F4EF; --golge-buyuk:0 6px 20px rgba(0,0,0,.14);
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --zemin:#1B1A17; --kart:#232220; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.14);
-  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --pill:#F6F4EF; --pill-yazi:#1B1A17}}
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --pill:#F6F4EF; --pill-yazi:#1B1A17; --golge-buyuk:0 6px 20px rgba(0,0,0,.5)}}
 :root[data-theme="dark"]{
   --zemin:#1B1A17; --kart:#232220; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.14);
-  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --pill:#F6F4EF; --pill-yazi:#1B1A17}
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --pill:#F6F4EF; --pill-yazi:#1B1A17; --golge-buyuk:0 6px 20px rgba(0,0,0,.5)}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
@@ -172,8 +172,11 @@ ul,ol{padding-left:22px;margin:12px 0 0}
 li{margin-top:10px}
 .cevap{background:var(--vurgu-acik);border-radius:14px;padding:18px 16px;margin-top:40px}
 .cevap h2{margin-top:0}
-.cta{display:block;text-align:center;margin-top:16px;padding:14px 18px;min-height:48px;border-radius:999px;background:var(--pill);color:var(--pill-yazi);font-weight:700;text-decoration:none}
-.cta:focus-visible{outline:3px solid var(--vurgu);outline-offset:3px}
+/* S12-2: tek düğme /robots ve /yatirimci ile aynı mürekkep hap (.pill, yatirimci.html ile birebir); ayrı .cta tipi yok */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pill);color:var(--pill-yazi);border:0;border-radius:99px;padding:15px 24px;font:600 16px/1 var(--sans);cursor:pointer;box-shadow:var(--golge-buyuk);text-decoration:none;min-height:48px}
+.eylem{margin-top:16px}
+.eylem .pill{width:100%}
+.pill:focus-visible{outline:3px solid var(--vurgu);outline-offset:3px}
 footer{margin-top:40px;color:var(--soluk);font-size:14px}"""
 
 
@@ -249,7 +252,7 @@ def uret(v):
         "<p>Düğme, üç soruyu ve görüşme satırını hazır yazılmış bir e-posta açar. Her soruda seçeneklerden birini bırakıp görüşme "
         "satırına size uyan gün ve saati yazmanız yeter. Timeturk alan "
         "adlı kurumsal adresinizden gönderirseniz sayfanın devamı da o adrese gelir. Aynı cevapları WhatsApp'tan da yazabilirsiniz.</p>",
-        '<a class="cta" href="%s">Cevapları e-postayla gönderin</a>' % e(mailto),
+        '<p class="eylem"><a class="pill" href="%s">Cevapları e-postayla gönderin</a></p>' % e(mailto),
         "</section>",
         "</main>",
         "<footer>Bu sayfa yalnız size gönderildi; arama motorlarına kapalıdır ve başka bir sayfadan bağlantı verilmez.</footer>",
@@ -297,7 +300,7 @@ def kapi(doc, N, v):
     if len(re.findall(r"<h1[\s>]", doc)) != 1:
         h.append("h1 sayısı 1 değil")
     hr = re.findall(r'href="([^"]*)"', govde)
-    if len(re.findall(r'class="cta"', govde)) != 1 or len(hr) != 1 or not html.unescape(hr[0]).startswith("mailto:%s?" % v["eposta"]):
+    if len(re.findall(r'class="pill"', govde)) != 1 or re.search(r'class="cta"', govde) or len(hr) != 1 or not html.unescape(hr[0]).startswith("mailto:%s?" % v["eposta"]):
         h.append("tek CTA değil (bağlantı %d)" % len(hr))
     if re.search(r"[—–‒―⸺]|&mdash;|&#8212;|&ndash;|&#8211;", doc):
         h.append("em dash / uzun tire")

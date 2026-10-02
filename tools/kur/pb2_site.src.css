@@ -1,8 +1,8 @@
 /* PB v2 site tipi (fiş 20260929-0057) · Claude iPhone dili · YALNIZ PROTOTİP
    Z = :root[data-zemin="duz"] (varsayılan). Kareli zeminde eski tip birebir kalır (karşılaştırma).
    A = Z + ana sayfa (data-pb2s="ana"). Renkler referans/1-13'ten damla.py ile ölçüldü.
-   Tek prototip ADIM 2 (29 Eyl): sabit #C85A3A yerleri (başlık üçgeni · gönder yuvarlağı · ok) --pp-* jetonuna bağlı; jeton yalnız palet
-   seçiliyken basılır (kur_palet.site_css), yoksa geri dönüş aynı sabit → ?palet=taban bugünkü PB v2 site ile aynı. */
+   Tek prototip ADIM 2 (29 Eyl): eski sabit terracotta yerleri (başlık üçgeni · gönder yuvarlağı · ok) --pp-* jetonuna bağlı; jeton yoksa geri dönüş
+   mürekkep (F3, 2 Eki: kaynağı olmayan renk 0; her rengin kaynağı kur_pb_v2_site.RENK_KAYNAK). */
 
 /* ── tokenlar ── */
 Z{--pb2-bar:rgba(249,249,247,.86);--pb2-yuvarlak:#FFFFFF;--pb2-yuvarlak-kenar:#E6E6E6;--pb2-golge:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);--pb2-cekmece:#F3F3F0;--pb2-hap:#242423;--pb2-hap-yazi:#FFFFFF;--pb2-kutu-yaz:#FAFAF9;--pb2-hap2:#F0EFEC;--pb2-kod:#284E90;--pb2-kod-zemin:#EDEDEC;--pb2-perde:rgba(0,0,0,.18);--pb2-anahtar-acik:#34C759;--pb2-secili:#E7E6E1;--pb2-cw:min(77vw,380px)}
@@ -17,7 +17,12 @@ Z header.ust-menu > .marka-bag,Z header.ust-menu > .rc-legal__brand{grid-column:
 Z header.ust-menu > .marka-bag > svg,Z header.ust-menu > .rc-legal__brand > svg{display:none}
 Z header.ust-menu > .marka-bag > div,Z header.ust-menu > .rc-legal__brand > span{display:flex;flex-direction:column;align-items:center;min-width:0}
 Z header.ust-menu .marka,Z header.ust-menu .rc-legal__brand b{display:flex;align-items:center;gap:6px;font:600 17px/1.25 var(--yazi)!important;letter-spacing:-.01em!important;color:var(--murekkep)}
-Z header.ust-menu .marka::before,Z header.ust-menu .rc-legal__brand b::before,Z .pb2-cekmece-bas b::before,Z .pb2-isaret{content:"";display:inline-block;width:15px;height:12px;flex:none;background:var(--pp-isaret,#C85A3A);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+Z .pb2-cekmece-bas b::before,Z .pb2-isaret{content:"";display:inline-block;width:15px;height:12px;flex:none;background:var(--pp-isaret,var(--murekkep));clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+/* C2 ek (şef 2 Eki): logo = sayfanın svg üçgeni (fill #C85A3A, Recla Beyni --vurgu; kullanıcı 24 Eyl 02:15 "o da turuncu ucgen logo olacak"), adın solunda,
+   çekmece başında aynı renk. Logo dışındaki işaret (.pb2-isaret) paletten. */
+Z header.ust-menu .marka > svg.pb2-logo,Z header.ust-menu .rc-legal__brand b > svg.pb2-logo{display:block;width:15px;height:12px;flex:none}
+Z header.ust-menu svg.pb2-logo polygon{fill:var(--pp-logo,#C85A3A)}
+Z .pb2-cekmece-bas b::before{background:var(--pp-logo,#C85A3A)}
 Z header.ust-menu .alt,Z header.ust-menu .rc-legal__brand small{font:400 15px/1.3 var(--yazi)!important;color:var(--soluk)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 Z .menu-dugme.simge,Z .pb2-sag,Z .menu-panel .menu-kapat{width:48px!important;height:48px;min-height:48px;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;background:var(--pb2-yuvarlak)!important;border:1px solid var(--pb2-yuvarlak-kenar)!important;box-shadow:var(--pb2-golge);color:var(--murekkep)!important;cursor:pointer;text-decoration:none}
 Z .menu-dugme.simge svg{width:22px;height:22px}
@@ -28,7 +33,7 @@ Z :is(.menu-dugme.simge,.pb2-sag,.menu-kapat):focus-visible{outline:2px solid va
 /* ── ortak menü: Claude iPhone çekmecesi (soldan · ikonlu satırlar · altta hesap yuvarlağı + dar koyu hap) ──
    Tek prototip ADIM 4: 5 fark kapandı. Referans 28-0647-k1 (açık) · 28-2233-k3 (koyu): çekmece köşesiz ve gölgesiz, sayfa sağda
    yuvarlak kart olarak durur (karartma yok) · başlık serif · sağda arama yuvarlağı (X yok) · ilk satır seçili zeminli (#E7E6E1, damla) ·
-   altta solda hesap yuvarlağı, sağda dar koyu hap. Seçili satır koyu tonu #262625 [TÜRETİLDİ]: koyu referansta seçili satır yok. */
+   altta solda hesap yuvarlağı, sağda dar koyu hap. Seçili satır koyu tonu #262625: referans 9-yazma-kutusu ve 5-menu-acik'ta piksel olarak var (F3 kaynak tablosu). */
 Z .menu-dugme.simge svg.pb2-uc{width:22px;height:22px}
 Z .menu-dugme.simge svg.pb2-uc path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;transform:none!important;opacity:1!important}
 Z .menu-panel{flex-basis:auto}
@@ -88,14 +93,15 @@ A code,A code.k{font:500 .82em/1.5 var(--mono)!important;color:var(--pb2-kod)!im
 /* bağlantı: Claude mavisi değil, mürekkep + ince alt çizgi (vurgu değişmez) */
 A main section a:not(.pill){color:var(--murekkep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 
-/* robotlar zeminde: kutulu sahne kalkar, sinaps şeridi sayfa zemininde */
-A .beyin-bolum{width:auto!important;margin:0 0 8px!important;padding:0}
-A .beyin-sahne{display:none!important}
-A .beyin-ust{font:500 13.5px/1.4 var(--mono);margin-bottom:0;justify-content:flex-end}
-A .beyin-ust .beyin-durum{display:none}
-@media (max-width:420px){A .beyin-ust a{font-size:12px;white-space:nowrap}}
-/* ONARIM 1 · S5: ana sayfa bandı = öteki sayfaların küme bandı (beyin_katman.src.css .bb; 1160 × 200) · robotlar · sistemler · araçlar bağlantıları */
-A .bb.bb-ana{margin-top:0}
+/* C2 · F2 (2 Eki; 28 Eyl 17:11 "bu mevcutu landing page de kullanalim direkt en ustte"): en üstte Recla Beyni sahnesi (/beyin ile aynı betik,
+   gerçek kayıt) görünür; üst satır = durum (tek satır: son yazım ya da okunamama nedeni) · robotlar · sistemler · araçlar · Recla Beyni → */
+A .beyin-bolum{width:auto!important;margin:0 0 20px!important;padding:0}
+A .beyin-ust{font:500 13.5px/1.4 var(--mono);margin-bottom:8px;justify-content:space-between}
+A .beyin-ust .bb-uclu{order:2}
+A .beyin-ust > a{order:3}
+@media (max-width:420px){A .beyin-ust a{font-size:12px;white-space:nowrap}A .beyin-ust .beyin-durum{flex-basis:100%}}
+A .bb.bb-ana[hidden]{display:none!important}
+/* ONARIM 1 · S5: robotlar · sistemler · araçlar bağlantıları */
 .bb-uclu{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
 .bb-uclu a{display:inline-flex;align-items:center;min-height:44px;color:var(--murekkep);text-underline-offset:3px}
 A .serit-robot{position:relative}
@@ -201,8 +207,8 @@ A .teshis small{display:block;margin-top:12px;font-size:14px;color:var(--soluk)}
 /* ONARIM 2 · S15 (05:49 "en alt kismi protipteki gibi istiyorum"): alt bilgi ve şirket damgası R1 (9684132) tipinde kalır (ortalı, 13 px,
    kendi grup başlıkları); PB v2'nin türettiği sola hizalı 15 px yeniden biçimleme kalktı (kural 7: türetme kullanıcının açık sözünü ezmez).
    Renkler palet jetonundan (PPB/P0); P0'da R1 ile piksel karşılaştırması /karsilastirma notunda. Genişlik de R1'deki gibi okuma sütunu (720). */
-A footer.alt-bilgi{margin-inline:0!important;width:auto!important}
-@media (min-width:1100px){A footer.alt-bilgi{margin-inline:-20px!important}}
+A footer.alt-bilgi{margin-inline:4px!important;width:auto!important}
+@media (min-width:1100px){A footer.alt-bilgi{margin-inline:-16px!important}}
 /* S15-1 (1 Eki) · S15 05:49 "en alt kismi protipteki gibi" ↔ R4 07:17 gezinme (kural 6-7): Site haritası satırındaki R4 ek bağlantıları
    (Giriş · GEO robotu · Vakalar · Cevaplar) varsayılanda gizli → alt kısım R1 (9684132) birebir; ikinci hâl ?alt=ek (data-alt="ek"), şerit Aa › Alt kısım. */
 html:not([data-alt="ek"]) footer .r4-ek{display:none}
@@ -238,16 +244,14 @@ Z :is(.menu-dugme,.pb2-sag,.pb2-ara,.pill,button):active{transform:scale(.97)}
 Z :is(button,select,summary,input:not([type=checkbox]):not([type=radio]):not([type=hidden])):not(#rc-serit *,#rc-harita *,#rc-gorunum *,.pb2-kart){min-height:44px;min-width:44px}
 Z summary:not(#rc-serit *){min-height:45px}
 :where(Z ) :where(p,li,td,dd,small,span,h1,h2,h3,h4,figcaption,label,.alt-bilgi .grup) > :where(a){padding-block:calc(22px - .55em)}
-:where(Z ) :where(footer,.rc-legal__foot,.rc-legal__foot-links,.alt-bilgi,.dip) :where(a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding-block:0}
+:where(Z ) :where(footer,.alt-bilgi,.dip) :where(a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding-block:0}
 Z code.k[role=button]{position:relative;isolation:isolate;display:inline-block;padding-block:calc(22px - .55em)!important;margin-block:calc(.55em - 22px)!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 Z code.k[role=button]::before{content:"";position:absolute;z-index:-1;inset:calc(22px - .55em) 0;background:var(--pb2-kod-zemin);border:1px solid var(--cizgi);border-radius:7px;pointer-events:none}
 A .teshis .kutu input{box-sizing:border-box;height:44px!important;padding-block:6.5px!important;background-clip:content-box!important}
 A .teshis .kutu input::before{top:8.5px!important}
-/* S15 (05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin"): /yatirimci koyu zemini canlıdaki değerlerle (#1B1A17), varsayılan PPB'de de */
-/* ONARIM 2: S15 yalnız zemini istiyor (#1B1A17); kart ve metin S3/S16 Claude iPhone koyu setinden (#20201F · #F0EFEC · ikincil #9C9A93).
-   Kural 6: ikinci hâl ?yatirimci=claude (data-yz) → PPB koyu aynen (#151515); anahtar şeritte Aa › /yatirimci zemini. */
-@media (prefers-color-scheme:dark){Z[data-pp="ppb"][data-sayfa="yatirimci"]:not([data-yz="claude"]):not([data-theme="light"]){--zemin:#1B1A17!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#9C9A93!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}}
-Z[data-pp="ppb"][data-sayfa="yatirimci"]:not([data-yz="claude"])[data-theme="dark"]{--zemin:#1B1A17!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#9C9A93!important;--pb2-bar:rgba(27,26,23,.86)!important;--pb2-cekmece:#161513!important}
+/* F9 (fark listesi 2 Eki · şef): 28 Eyl 05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin" ESKİ; 28 Eyl 18:42 "tum site recla beyni
+   gibi olsun ama her yer" + 22:32 "sitenin arka plani claude iphone gibi" YENİ → /yatirimci tek dilde (zemin ve renk jetonları öteki sayfalarla
+   aynı), tipi (yerleşim, başlık, düğme) korunur (28 Eyl 04:55 "vibe i ve tipini koru"). Ayrı koyu zemin (#1B1A17) ve ?yatirimci= anahtarı kalktı. */
 /* S12: /timeturk'ün ayrı düğme sınıfı (a.cta) ortak tipte: mürekkep hap */
 /* ONARIM 2 · S12: /timeturk bölüm başlıkları /yatirimci tipindeki h2 ölçüsünde (25 px idi; /robots-/yatirimci-/cevap: 27 px/700) */
 Z[data-sayfa="timeturk"] main h2{font-size:clamp(22px,5vw,27px);line-height:1.25}
@@ -274,7 +278,7 @@ Z body h1{font-size:clamp(30px,7.6vw,40px)!important;line-height:1.14!important;
 /* S3 "düzenli": satır içi bağlantı dokunma dolgusu eşit eksi kenar boşluğuyla (satır içi blok bağlantıda dizilim aynı; kırıntı yolu kaymaz) */
 :where(Z ) :where(p,li,td,dd,small,span,h1,h2,h3,h4,figcaption,label,.alt-bilgi .grup) > :where(a){margin-block:calc(.55em - 22px)}
 :where(Z ) :where(nav.iz) :where(ol){align-items:center}
-:where(Z ) :where(footer,.rc-legal__foot,.alt-bilgi,.dip) :where(a){margin-block:0}
+:where(Z ) :where(footer,.alt-bilgi,.dip) :where(a){margin-block:0}
 /* S3 "düzenli": yasal sayfaların bağlantı alt çizgisi dolgunun altına inmez (kenar çizgisi yerine metin alt çizgisi, aynı renk) */
 Z.pb2-yasal main a{border-bottom:0!important;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold-metin) 30%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
 Z.pb2-yasal main a:hover{text-decoration-color:var(--gold-metin)}
@@ -285,7 +289,7 @@ Z.pb2-yasal{--gold-soft:var(--pp-kutu,var(--cip2))!important;--gold:var(--vurgu)
 /* S16 AA: /robots/hareket sınama satırları saydamlıkla solmaz (canlıdan devralınan .62: saat 2,52); ayrım satırın "sınama" etiketiyle */
 Z .hk-sinama{opacity:1!important}
 /* S16 AA: /ret "BAĞLANTI GEÇERSİZ" rozeti palete bağlı (koyu temada 2,44 idi) · kırmızı yalnız sol çizgide */
-Z .rozet--stop{background:var(--cip)!important;color:var(--murekkep)!important;box-shadow:inset 3px 0 0 var(--kotu,#E5484D)}
+Z .rozet--stop{background:var(--cip)!important;color:var(--murekkep)!important;box-shadow:inset 3px 0 0 var(--bekle,#E8B45A)}
 Z .rozet--ok{background:var(--cip)!important;color:var(--murekkep)!important;box-shadow:inset 3px 0 0 var(--iyi,#1F7A3A)}
 /* S5: ilk ekranlarda çalışan sistem ve araçların adları (bandın altında) */
 .pb2-adlar{margin:-8px 0 20px;font:400 15px/1.35 var(--yazi,system-ui);color:var(--soluk)}
@@ -297,3 +301,42 @@ Z .rozet--ok{background:var(--cip)!important;color:var(--murekkep)!important;box
 .pb2-adlar a i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--iyi,#1F7A3A)}
 .pb2-adlar a.hep{color:var(--soluk)}
 .pb2-hedef{outline:2px solid var(--murekkep);outline-offset:4px;border-radius:12px}
+
+/* ── C · site sayfaları (2 Eki · prototip/tek-site · şef Recla Move onayı: yalnız ortak katman) ──
+   S3-1 (S3 "Claude iPhone", 28 Eyl 22:32): asıl okunan metin her sayfada 17 px. Aa (17 → 19,125 → 21,25) bu kuralları da betikle ölçekler.
+   Kapsam: sınıfsız gövde öğeleri + sayfaların asıl metin sınıfları. Dışı: başlık · kod/kayıt (mono) · ikincil etiket (small · figcaption ·
+   footer · nav · header · label · düğme · summary · menü · time · rozet · çip · th) · prototip şeridi. Satır içi sınıfsız çocuk ebeveynini izler.
+   C2 · B9 (denetçi 2 Eki; kullanıcı 28 Eyl 04:55 "renkleri degistirirken vibe i ve tipini koru", tip referansı /robots + /yatirimci): /yatirimci
+   kendi tipinde kalır (asıl metin 15 px · 1,55; taban 872de128 ölçümü %55), 17 px ve ×1,6 kuralları ona uygulanmaz.
+   C2 onarım 1 · Y4 (denetçi): aynı söz /robots'u da sayar («recla.app/robots … vibe i ve tipini koru») → /robots da taban tipinde (14,5 px · 1,5). */
+Z:not([data-sayfa="yatirimci"]):not([data-sayfa="robots"]) :is(main,article,.sayfa) :is(p,li,dd,dt,td,blockquote):not([class]):not(:is(small,figcaption,footer,nav,header,label,button,summary,.menu-panel,.alt-bilgi,.imza,time,.rozet,.cip,th,h1,h2,h3,h4,h5,h6,code,pre,#rc-serit,#rc-harita,#rc-gorunum,[data-proto]) *){font-size:17px!important;line-height:1.6}
+/* asıl metin sınıfları (ölçülen, 2 Eki): /robots açıklama · ad · sayaç · düz paragraf · cevap · /robots/hareket satırı · /randevu giriş ve dürüstlük
+   paragrafı · /isletme-test bandı · /vaka kartı. İkincil etiketler (kaynak satırı · lejant · alt satır · kanıt çipi · durum rozeti) kendi ölçüsünde kalır. */
+Z:not([data-sayfa="yatirimci"]):not([data-sayfa="robots"]) :is(main,article,.sayfa) :is(div.not,div.ad,p.duz,p.sayac,div.cevap,span.hk-is,p.giris,p.durust,div.bant,a.vk-kart){font-size:17px!important;line-height:1.6!important}
+Z :is(p,li,dd,dt,td,blockquote,div.not,div.ad,p.duz,p.sayac,div.cevap,span.hk-is,p.giris,p.durust,div.bant,a.vk-kart):not([class*=" "]) > :is(span,q,b,strong,em,i,a,cite,mark,u,s):not([class]){font-size:inherit!important}
+/* S12-1: sınıfsız bölüm başlığı (h2) her sayfada /robots-/yatirimci tipinde: 22 px (375) → 27 px (1280) · 700 · -.02em · 1.25 (yatirimci.html h2) */
+Z h2:not([class]):not(:is(#rc-serit,#rc-harita,#rc-gorunum,[data-proto]) *){font-family:var(--yazi)!important;font-weight:700!important;font-size:clamp(22px,5vw,27px)!important;line-height:1.25!important;letter-spacing:-.02em!important;text-transform:none!important}
+/* S3-2: kod ve kayıt yazısı genel "monospace" değil, Claude kod yığını (ui-monospace · SF Mono · SFMono-Regular · Menlo …) */
+Z :is(code,pre,kbd,samp,tt){font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace!important}
+/* C2 · B8b (kullanıcı 28 Eyl 22:32 "claude iphone gibi yazi karakteri ve olceklendirmesi istiyorum. / ustune wrap ozelligi"; referans
+   1-ayarlar-yazi-boyutu-font-wrap.png › Code appearance › "Wrap long lines"): sitede uzun kod/kayıt satırı sarılır, yatay kaydırma yok.
+   Aç/kapa anahtarı Claude'da Ayarlar ekranında → /app Ayarlar (A, F4); sitede seçici yok (F1). */
+Z pre{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+Z :is(code,kbd,samp,tt){overflow-wrap:anywhere!important}
+/* F3: logo işareti her sayfada mürekkep (/robots ile aynı); /ret'in kendi stilindeki eski terracotta (--gold) görünmez */
+Z .rc-mark{color:var(--murekkep)!important}
+/* F16 (28 Eyl 22:32 "claude iphone gibi … yazi karakteri ve olceklendirmesi"): ölçek Claude iPhone referansından (20260928-PB-CLAUDE-IPHONE/referans,
+   1260×2736 = iPhone Air 420×912 nokta, 3 px = 1 nokta; CSS 1 px = 1 nokta). Ölçülen: gövde 17 nokta · satır aralığı 27,3 nokta (×1,6) ·
+   metnin yan boşluğu 16,7 nokta · çekmece satırları 50 nokta arayla · çekmece başlığı serif ≈22 nokta (mürekkep yüksekliği 16,3 nokta). */
+Z:not([data-sayfa="yatirimci"]):not([data-sayfa="robots"]) body{line-height:1.6}
+Z .sayfa{padding-inline:16px!important}
+Z.pb2-yasal body{padding-inline:16px!important}
+Z .menu-panel a{min-height:50px}
+Z .pb2-cekmece-bas b{font-size:22px!important}
+Z .pb2-cekmece-bas b::before{width:17px;height:13px}
+/* F15 ↔ F16: ana sayfanın alt kısmı (28 Eyl 05:49 "en alt kismi protipteki gibi") R1 genişliğinde kalır: sayfa boşluğu 20 → 16 olunca
+   yukarıdaki A footer.alt-bilgi kenar boşluğu 0 → 4 px (telefon) ve -20 → -16 px (≥1100) oldu. */
+/* Birleştirme (A F1 kapısı · C F2): / 375'te sahne tuvali yüksekliğini beyin.js sonradan veriyordu (H = W·1,3 · W ≥ 640'ta W·0,5) → CLS 0,17.
+   Tuval baştan aynı oranda yer ayırır; beyin.js'in yazdığı yükseklik bununla eşit, kayma yok. Renk yok. */
+.beyin-bolum .beyin-sahne canvas{aspect-ratio:10/13}
+@media (min-width:672px){.beyin-bolum .beyin-sahne canvas{aspect-ratio:2/1}}  /* tuval = görünüm − 32 px (en çok 688; ölçüldü 375/660/672/700/1280) → tuval ≥ 640 ⇔ görünüm ≥ 672 */

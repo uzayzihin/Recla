@@ -9,6 +9,9 @@
   var V = __VERI__;
   if (window.__rcSerit) return; window.__rcSerit = 1;
   var d = document, kok = d.documentElement, burada = norm(location.pathname), app = burada === "/app" || burada === "/pb", pb = burada === "/pb" || burada.indexOf("/pb/") === 0;
+  // TEK UYUM F1 (2 Eki · şef fark listesi): tek sürüm, seçim yok. Şerit · rozetler · sürüm · Gezin · Aa · senaryo · palet · tema yalnız karşılaştırma
+  //   sayfalarında (/karsilastirma · /pb kopyası); öteki sayfalarda bu betik yalnız yerleşim sınıfını (rc-var · rc-app) ve kuralını verir.
+  var PROTO = pb || burada === "/karsilastirma" || burada.indexOf("/karsilastirma/") === 0;
 
   function norm(y) { y = (y || "/").replace(/\.html$/, "").replace(/\/index$/, ""); if (y.length > 1) y = y.replace(/\/$/, ""); return y || "/"; }
   function el(t, a, c) { var e = d.createElement(t); for (var k in a || {}) { if (k === "text") e.textContent = a[k]; else e.setAttribute(k, a[k]); } (c || []).forEach(function (x) { if (x) e.appendChild(x); }); return e; }
@@ -68,8 +71,8 @@
     "#rc-harita .rc-yolda{color:#56565C;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px}",
     "#rc-harita .rc-yolda span{white-space:nowrap}",
     // ONARIM 2 · S3: harita prototipin tema anahtarını izler (data-theme; boşsa cihaz) · koyu zemin S3 setinden (#151515 · kart #20201F · metin #F0EFEC)
-    "@media (prefers-color-scheme:dark){html:not([data-theme=light]) #rc-harita{background:#151515;color:#F0EFEC}html:not([data-theme=light]) #rc-harita .rc-bas{border-color:rgba(255,255,255,.12)}html:not([data-theme=light]) #rc-harita input{border-color:rgba(255,255,255,.2)}html:not([data-theme=light]) #rc-harita .rc-kapat{background:#F0EFEC;color:#151515}html:not([data-theme=light]) #rc-harita :is(.rc-kaynak,h3,.rc-yolda){color:#9C9A93}html:not([data-theme=light]) #rc-harita li a:hover{background:#20201F}html:not([data-theme=light]) #rc-harita li a[aria-current]{background:#F0EFEC;color:#151515}}",
-    "html[data-theme=dark] #rc-harita{background:#151515;color:#F0EFEC}html[data-theme=dark] #rc-harita .rc-bas{border-color:rgba(255,255,255,.12)}html[data-theme=dark] #rc-harita input{border-color:rgba(255,255,255,.2)}html[data-theme=dark] #rc-harita .rc-kapat{background:#F0EFEC;color:#151515}html[data-theme=dark] #rc-harita :is(.rc-kaynak,h3,.rc-yolda){color:#9C9A93}html[data-theme=dark] #rc-harita li a:hover{background:#20201F}html[data-theme=dark] #rc-harita li a[aria-current]{background:#F0EFEC;color:#151515}",
+    "@media (prefers-color-scheme:dark){html:not([data-theme=light]) #rc-harita{background:#151515;color:#F0EFEC}html:not([data-theme=light]) #rc-harita .rc-bas{border-color:rgba(255,255,255,.12)}html:not([data-theme=light]) #rc-harita input{border-color:rgba(255,255,255,.2)}html:not([data-theme=light]) #rc-harita .rc-kapat{background:#F0EFEC;color:#151515}html:not([data-theme=light]) #rc-harita :is(.rc-kaynak,h3,.rc-yolda){color:#A9A69C}html:not([data-theme=light]) #rc-harita li a:hover{background:#20201F}html:not([data-theme=light]) #rc-harita li a[aria-current]{background:#F0EFEC;color:#151515}}",
+    "html[data-theme=dark] #rc-harita{background:#151515;color:#F0EFEC}html[data-theme=dark] #rc-harita .rc-bas{border-color:rgba(255,255,255,.12)}html[data-theme=dark] #rc-harita input{border-color:rgba(255,255,255,.2)}html[data-theme=dark] #rc-harita .rc-kapat{background:#F0EFEC;color:#151515}html[data-theme=dark] #rc-harita :is(.rc-kaynak,h3,.rc-yolda){color:#A9A69C}html[data-theme=dark] #rc-harita li a:hover{background:#20201F}html[data-theme=dark] #rc-harita li a[aria-current]{background:#F0EFEC;color:#151515}",
     "html.rc-var .dil{top:calc(10px + var(--rc-h,40px) + env(safe-area-inset-top,0px))}",
     "html.rc-app body{display:flex;flex-direction:column}html.rc-app #kok{flex:1 1 auto;min-height:0;height:auto}html.rc-app #rc-serit{position:relative}",
     "@media (min-width:640px) and (min-height:700px){html.rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px)))}}",
@@ -199,6 +202,10 @@
       + '<p class="rc-g-bolum">Zemin</p><div class="rc-g-kart" role="radiogroup" aria-label="Zemin">'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-z="duz"><span>Düz · robotlar zeminde<small>Sahne kutusu ve ızgara yok; robotlar sayfanın zemininde</small></span>' + TIK + '</button>'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-z="kareli"><span>Kareli sahne · bugünkü<small>Koyu sahne kutusu ve kareli ızgara (0494972)</small></span>' + TIK + '</button></div>'
+      // TEK UYUM (2 Eki · kural 6-7): Recla Beyni sahnesi iki hâl; varsayılan son söz (1 Eki 23:5x "renkleri Recla Brain gibi degil")
+      + '<p class="rc-g-bolum">Recla Beyni sahnesi</p><div class="rc-g-kart" role="radiogroup" aria-label="Recla Beyni sahnesi">'
+      + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-sh="beyin"><span>Recla Beyni renkleri<small>varsayılan · koyu sahne, beyaz robot, yeşil ışık, amber kapı (1 Eki 23:5x)</small></span>' + TIK + '</button>'
+      + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-sh="duz"><span>Zeminde · saydam<small>robotlar sayfanın zemininde (28 Eyl 22:32)</small></span>' + TIK + '</button></div>'
       // ONARIM 1 · S3 ↔ S12 (kural 6: çelişki anahtarla, soru yok): varsayılan Claude iPhone çubuğu; ikinci hâl /robots tipi
       + (app ? '' : '<p class="rc-g-bolum">Başlık</p><div class="rc-g-kart" role="radiogroup" aria-label="Başlık">'
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-b="claude"><span>Claude iPhone · ad ortada<small>S3 · varsayılan · menü solda, giriş sağda</small></span>' + TIK + '</button>'
@@ -217,7 +224,7 @@
       + '<button type="button" role="radio" class="rc-g-satir rc-g-sec" data-alt="ek"><span>Ek bağlantılı<small>R4 gezinme · + Giriş · GEO robotu · Vakalar · Cevaplar</small></span>' + TIK + '</button></div>' : '')
       + '<p class="rc-g-not">Tercih bu tarayıcıda saklanır. Prototip: yalnız görünüm değişir, metin aynı.</p></div>';
     var ol = p.querySelector("#rc-g-olcek"), wr = p.querySelector("#rc-g-wrap"), AD = ["küçük", "orta", "büyük"];
-    function goster() { var x = P ? P.hal() : h; ol.value = x.olcek; ol.setAttribute("aria-valuetext", AD[x.olcek]); wr.checked = x.wrap === "acik"; p.querySelectorAll("[data-z]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-z") === x.zemin)); }); if (zs) zs.value = x.zemin;
+    function goster() { var x = P ? P.hal() : h; ol.value = x.olcek; ol.setAttribute("aria-valuetext", AD[x.olcek]); wr.checked = x.wrap === "acik"; p.querySelectorAll("[data-z]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-z") === x.zemin)); }); p.querySelectorAll("[data-sh]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-sh") === (x.sahne || "beyin"))); }); if (zs) zs.value = x.zemin;
       var bs = kok.getAttribute("data-baslik") || "claude"; p.querySelectorAll("[data-b]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-b") === bs)); });
       var yz = kok.getAttribute("data-yz") === "claude" ? "claude" : "siyah"; p.querySelectorAll("[data-yz]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-yz") === yz)); });
       var pv = kok.getAttribute("data-ppv") === "beyin" ? "beyin" : "tur"; p.querySelectorAll("[data-ppv]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-ppv") === pv)); });
@@ -245,6 +252,7 @@
     ol.addEventListener("input", function () { if (P) P.kur("olcek", ol.value); goster(); });
     wr.addEventListener("change", function () { if (P) P.kur("wrap", wr.checked ? "acik" : "kapali"); goster(); });
     p.querySelectorAll("[data-z]").forEach(function (b) { b.addEventListener("click", function () { if (P) P.kur("zemin", b.getAttribute("data-z")); goster(); }); });
+    p.querySelectorAll("[data-sh]").forEach(function (b) { b.addEventListener("click", function () { if (P) P.kur("sahne", b.getAttribute("data-sh")); try { dispatchEvent(new Event("resize")); } catch (e) {} goster(); }); });
     p.addEventListener("click", function (e) { if (e.target === p || e.target.closest("[data-rc-g-kapat]")) p.ac(false); });
     var once = null;
     p.ac = function (x) { if (x) { goster(); once = d.activeElement; p.removeAttribute("hidden"); ol.focus({preventScroll: true}); } else { p.setAttribute("hidden", ""); if (once) once.focus(); } };
@@ -257,6 +265,7 @@
     if (d.getElementById("rc-serit")) return;
     d.head.appendChild(el("style", {id: "rc-serit-css", text: css}));
     kok.classList.add("rc-var"); if (app) kok.classList.add("rc-app");
+    if (!PROTO) { var y0 = d.getElementById("rc-serit-yer"); if (y0) y0.parentNode.removeChild(y0); kok.style.setProperty("--rc-h", "0px"); return; }
     var dg = el("button", {type: "button", "aria-expanded": "false", "aria-controls": "rc-harita", "data-rc-gezin": "", text: "Gezin"});
     var P2 = pb2(), zs = el("select", {"aria-label": "Zemin", id: "rc-zemin"});
     [["duz", DAR ? "Düz" : "Zemin: düz"], ["kareli", DAR ? "Kareli" : "Zemin: kareli"]].forEach(function (x) { var o = el("option", {value: x[0], text: x[1]}); if (P2 && P2.hal().zemin === x[0]) o.selected = true; zs.appendChild(o); });

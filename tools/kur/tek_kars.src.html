@@ -94,6 +94,14 @@ dialog img{width:100%;height:auto;border-radius:14px;display:block}
 dialog::backdrop{background:rgba(0,0,0,.72)}
 .dkare{width:min(80vw,420px);aspect-ratio:1;border-radius:28px;display:flex;align-items:flex-end;padding:18px;font:600 22px/1.2 var(--mono)}
 .not{font-size:13px;color:var(--soluk)}
+/* S10-4 · bütün prototip dalları */
+.dal-liste{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.dal{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:12px 14px;font-size:15px;min-width:0}
+.dal b{display:block;font:600 15px/1.3 var(--mono);overflow-wrap:anywhere}
+.dal p{margin:6px 0}
+.dal small{display:block;color:var(--soluk);font-size:13px;overflow-wrap:anywhere}
+.dal .ac{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:6px}
+.dal .ac a{min-height:44px;display:inline-flex;align-items:center}
 .mf{border-top:1px solid var(--cizgi,#E6E6E6);padding:6px 0}.mf summary{min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;cursor:pointer}.mf-iki{display:grid;grid-template-columns:1fr;gap:12px}@media (min-width:900px){.mf-iki{grid-template-columns:1fr 1fr}}.mf-yan ul{margin:6px 0 0;padding-left:18px;font-size:15px;line-height:1.45}.mf-yan li{margin-top:4px;overflow-wrap:anywhere}
 </style>
 </head>
@@ -117,6 +125,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <section id="yan" aria-label="Yan yana"></section>
   <section id="tek" aria-label="Tek tek" hidden></section>
   <section id="renk" aria-label="Renkler" hidden></section>
+  <section id="dallar" aria-label="Bütün prototip dalları"></section>
   <dialog id="buyut"><div id="buyut-ic"></div></dialog>
 </main>
 <script>
@@ -128,7 +137,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   const el = (t, a = {}, ...c) => { const e = d.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); } c.forEach(x => x != null && e.append(x)); return e; };
   const kisa = {eski: {site: K.eski.site.sha + " · " + K.eski.site.tarih, app: K.eski.app.sha + " · " + K.eski.app.tarih},
     mevcut: {site: "canlı · sha256 " + K.mevcut.canli_bas["/"], app: "canlı · sha256 " + K.mevcut.canli_bas["/app"]},
-    guncel: {site: "prototip/tek " + K.guncel.sha, app: "prototip/tek " + K.guncel.sha}};
+    guncel: {site: K.guncel.dal + " " + K.guncel.sha, app: K.guncel.dal + " " + K.guncel.sha}};
 
   // ── künye ──
   const P = K.guncel.adres;
@@ -138,9 +147,25 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       el("small", {text: "sha256 / " + K.mevcut.canli_bas["/"] + " · /app " + K.mevcut.canli_bas["/app"] + " · /yatirimci " + K.mevcut.canli_bas["/yatirimci"] + " · /robots " + K.mevcut.canli_bas["/robots"] + (K.mevcut.degismedi ? " · çekim boyunca değişmedi" : " · çekim sırasında DEĞİŞTİ")}),
       el("small", {text: "/app girişli ekranlar: main kopyası, sahte oturum (sha256 " + K.mevcut.main_app + (K.mevcut.main_app_esit ? " = canlı" : " ≠ canlı") + "); müşteri satırları örnek"}),
       el("div", {class: "ac"}, el("a", {href: "https://recla.app/", text: "recla.app"}), el("a", {href: "https://recla.app/app", text: "recla.app/app"}))),
-    el("div", {}, el("b", {text: "Güncel prototip"}), el("span", {text: "prototip/tek · görüntüler " + K.guncel.sha + " · " + K.guncel.saat}), el("small", {id: "surum-simdi", text: "bu sayfanın sürümü: şeritten okunuyor"}), el("small", {text: P}),
+    // S10-1 (2 Eki): künye = şeritteki içerik sürümü (görüntülerin çekildiği içerik) + önizlemenin kurulduğu dal ucu; arada yalnız bu sayfa,
+    //   çekim kaydı ve şerit damgası değişebilir (kur_tek_kars.py --teslim git diff ile sınar)
+    el("div", {}, el("b", {text: "Güncel prototip"}), el("span", {text: K.guncel.dal + " · içerik (şerit) " + K.guncel.sha + " · " + K.guncel.saat}),
+      el("small", {text: "çekilen önizleme: dal ucu " + (K.guncel.dal_ucu || "████") + " · arada yalnız karsilastirma/, tek-kars.json, prototip/serit.js (içerik farkı 0, git ile ölçüldü)"}),
+      el("small", {id: "surum-simdi", text: "bu sayfanın sürümü: şeritten okunuyor"}), el("small", {text: K.guncel.adres + " · çekim " + K.cekim}),
       el("div", {class: "ac"}, el("a", {href: "/", text: "recla.app"}), el("a", {href: "/app", text: "/app"}), el("a", {href: "/?palet=p4", text: "?palet=p4"}), el("a", {href: "/palet", text: "/palet"}))));
   d.getElementById("yorum-eski").textContent = "yorum: \"en eski recla.app\" iki türlü okunur. 0adbd21 (16 May) döneminde recla.app/ adresinde PWA'nın kendisi duruyordu; ana sayfanın ilk hâli 899a7e2 (22 Eyl). Bu sayfada recla.app sütunu 899a7e2'yi, /app sütunu 0adbd21'i gösterir.";
+
+  // ── S10-4 (2 Eki) · bütün prototip dalları: git ls-remote 'prototip/*' (kur_tek_kars.py --galeri) · her dal bir kart + önizleme bağlantısı ──
+  (() => {
+    const G = V.galeri, k = d.getElementById("dallar"); if (!G) return;
+    k.append(el("h2", {text: "Bütün prototip dalları · " + G.dallar.length}),
+      el("p", {class: "not", text: "Ölçüm " + G.olcum + " · kaynak: " + G.kaynak + ". Her dalın son commit'i ve önizlemesi; HTTP durum kodu ölçüldü. Dallar silinmez."}));
+    const l = el("div", {class: "dal-liste"});
+    for (const x of G.dallar) l.append(el("div", {class: "dal"}, el("b", {text: x.dal}), el("p", {text: x.ne || x.konu}),
+      el("small", {text: x.sha + " · " + x.tarih + (x.ne ? " · " + x.konu : "")}), el("small", {text: "açıklama: " + x.ne_kaynak}),
+      el("div", {class: "ac"}, el("a", {href: x.adres, text: "önizlemeyi aç"}), el("span", {class: "not", text: "HTTP " + x.http}), x.tek_link ? el("a", {href: x.tek_link, text: "tek prototip bağlantısı"}) : null)));
+    k.append(l);
+  })();
 
   // ── ONARIM 1 · Kararlar: kullanıcının sözü birebir (kural 8) · ders türevi adlar ikinci seçenek olarak yalnız burada (kural 7) ──
   (() => {
@@ -265,10 +290,13 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     const ra = t === "koyu" ? V.renk.find(x => x.yuzey === y && x.surum === s && x.w === 1280 && x.tema === "acik") : null;
     if (ra && ra.zemin === r.zemin && ra.metin === r.metin) k.append(el("p", {class: "not", text: "Bu sürümün koyu teması yok: cihaz koyu tercihteyken de zemin " + r.zemin + ", metin " + r.metin + " ölçüldü (açık kartla aynı)."}));
     const ks = el("div", {class: "kareler"}, kare(r.zemin, "zemin"), kare(r.kart, "kart"), kare(r.metin, "metin"), kare(r.vurgu, "vurgu"), kare(r.isaret, "işaret", null, y === "app" ? "ilk ekranda işaret öğesi yok (üçgen çekmecenin içinde, çekmece kapalı) · ölçüldü" : "ilk ekranda başlık üçgeni yok · ölçüldü"));
-    if (r.cta) ks.append(kare(r.cta.bg, "CTA", r.cta.metin), kare(r.cta.yazi, "CTA yazısı"));
+    // S10-2 (2 Eki): CTA karesi = ölçülen düğmenin dolgusu + beyaz yazı oranı; görünür değilse yeri yazılır · yazılı (metinli) CTA ayrıca
+    const yer_ = x => x.gorunur ? "ilk ekranda" : "ilk ekranda değil (y=" + x.kutu[1] + ")";
+    if (r.cta) ks.append(kare(r.cta.bg, "CTA", "\"" + r.cta.metin + "\" · " + yer_(r.cta) + " · yazı " + String(r.cta.oran).replace(".", ",")), kare(r.cta.yazi, "CTA yazısı"));
+    if (r.yazili) ks.append(kare(r.yazili.bg, "yazılı CTA", "\"" + r.yazili.metin + "\" · " + yer_(r.yazili) + " · yazı " + String(r.yazili.oran).replace(".", ",")));
     if (r.gonder) ks.append(kare(r.gonder, "gönder yuvarlağı"));
-    const aa = x => x ? el("span", {class: x.oran >= 4.5 ? "iyi" : "kotu", text: x.oran + (x.oran >= 4.5 ? " (AA geçer)" : " (AA altında)")}) : el("span", {text: "████ ilk ekranda yazılı, zeminden ayrılan ve görünür düğme yok (ölçüldü)"});
-    const yer = el("div", {class: "olcu"}, el("p", {}, el("b", {text: "Renklerin yandığı yer (1280): "}), el("span", {text: r.alan.toLocaleString("tr-TR") + " px² · " + r.n + " öğe · büyük dolgu (40×20 ve üstü) " + r.buyuk})),
+    const aa = x => x ? el("span", {class: x.oran >= 4.5 ? "iyi" : "kotu", text: String(x.oran).replace(".", ",") + " " + x.bg + (x.oran >= 4.5 ? " (AA geçer)" : " (AA altında)") + (x.gorunur ? "" : " · ilk ekranda değil")}) : el("span", {text: "████ zeminden ayrılan düğme yok (ölçüldü)"});
+    const yer = el("div", {class: "olcu"}, el("p", {}, el("b", {text: "Renklerin yandığı yer (1280, yalnız görünür öğe): "}), el("span", {text: r.alan.toLocaleString("tr-TR") + " px² · " + r.n + " öğe · büyük dolgu (40×20 ve üstü) " + r.buyuk + " · elenen " + r.elenen + " (örtülü ya da ilk ekranın dışında)"})),
       el("div", {class: "kareler"}, ...r.renkler.map(([h, a]) => kare(h, a.toLocaleString("tr-TR") + " px²"))),
       el("p", {class: "not", text: r.ornek.join(" · ") || "doygun dolgu 0"}),
       el("p", {}, el("b", {text: "CTA yazı kontrastı: "}), aa(r.cta), el("span", {text: " (1280)"}), r375 ? el("span", {}, el("span", {text: " · 375: "}), aa(r375.cta)) : null));
@@ -277,7 +305,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   }
   function renk() {
     const kok = d.getElementById("renk"); kok.replaceChildren();
-    kok.append(el("p", {class: "not", text: "Kareler yan yana; bir kareye dokununca tek başına büyür. Ölçüm tarayıcıdan (hesaplanan stil): zemin = gövde arka planı · vurgu = sayfanın vurgu jetonu · CTA = ilk ekranda zeminden ayrılan en büyük düğme · renklerin yandığı yer = doygun arka planlı görünür öğelerin toplam alanı (prototip şeridi hariç)."}));
+    kok.append(el("p", {class: "not", text: "Kareler yan yana; bir kareye dokununca tek başına büyür. Ölçüm tarayıcıdan (hesaplanan stil): zemin = gövde arka planı · vurgu = sayfanın vurgu jetonu · görünür öğe = ilk ekranda (kaydırmadan) ve ortası başka öğeyle örtülmeyen öğe · CTA = görünür, yazılı (metin ya da erişilebilir ad), zeminden ayrılan düğme; /app'te yalnız doygun renkli düğme (mürekkep hap sayılmaz) · renklerin yandığı yer = doygun arka planlı görünür öğelerin toplam alanı (prototip şeridi hariç)."}));
     for (const y of ["site", "app"]) {
       kok.append(el("h2", {text: YUZ[y]}));
       for (const s of SURUM.map(x => x[0])) kok.append(el("div", {class: "renk-tablo iki", style: "margin-bottom:14px"}, surumKart(y, s, "acik"), surumKart(y, s, "koyu")));

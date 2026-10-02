@@ -454,7 +454,7 @@ test('7 · E2: /robots/hareket meta açıklaması ≤160 ve güven cümlesi baş
   const og = s.match(/<meta property="og:description" content="([^"]*)">/)[1];
   const title = s.match(/<title>([^<]*)<\/title>/)[1];
   assert.ok(desc.length <= 160, `description ${desc.length} > 160`);
-  assert.ok(desc.startsWith('Müşteri adı ve dosya yolu basılmaz.'), 'güven cümlesi başta değil');
+  assert.ok(desc.startsWith('İş ortağı adı ve dosya yolu basılmaz.')  /* F5 kelime haritası, kur_kelime.donustur */, 'güven cümlesi başta değil');
   assert.equal(og, desc);
   assert.ok(title.length <= 60, `title ${title.length} > 60`);
   assert.match(s, /<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">/);
@@ -532,10 +532,10 @@ test('8 · H2 working-robots: "0 sürüyor" yok · son hareket kutusu gizli baş
   const bolum = (s) => gorunur(oku(`${s}/working-robots.html`)).split('data-hk-portal')[1].split('</section>')[0];
   assert.match(bolum('recla'), /bütün hareketi gösterir: Recla'nın kendi işi/);
   // K59b (29 Eyl 02:44 "Müşteri sayfasından çıksın"): "şef" iç unvanı müşteri portalında "lider robot" (tek prototip ONARIM 2)
-  assert.match(bolum('recla'), /lider robotun konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve müşteriler için yapılan iş/);
-  assert.match(bolum('recla'), /yazılı ad izni kayıtlı değilse yazmaz; o satırda "müşteri için" yazar/);
+  assert.match(bolum('recla'), /lider robotun konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve iş ortakları için yapılan iş/);
+  assert.match(bolum('recla'), /yazılı ad izni kayıtlı değilse yazmaz; o satırda "iş ortağı için" yazar/);
   assert.match(bolum('supervise'), /bu işe ait hareketi ve Recla'nın kendi işini gösterir/);
-  assert.match(bolum('supervise'), /Başka bir müşteriye ait hareket burada yok\./);
+  assert.match(bolum('supervise'), /Başka bir iş ortağına ait hareket burada yok\./);
   for (const s of ['recla', 'supervise']) {
     assert.match(bolum(s), /<div class="kosu m-akis" data-hk-ajan hidden>/, `${s}: ajan listesi basılı hâlde gizli değil`);
     assert.match(bolum(s), /<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşularının kaydı ve her birinin adım adım logu: <a href="\/robots\/hareket#ajanlar">robotların hareket defteri<\/a>\. <code class="k">XJUqWH34<\/code><\/p>/);
@@ -609,8 +609,8 @@ test('8 · H2 portal sözlükleri = toplayıcı kümeleri (robot · sonuç · ka
 test('8 · 0083 portal mantığı: sahip etiketi görünürlük kuralıyla · ajan satırı doğrulaması', () => {
   const C = portalYukle('recla/working-robots.html');
   // /recla: müşterinin satırı adsız "müşteri için"; ad izni kayıtlıysa adıyla · müşteri portalı: Recla'nın satırı "Recla'nın işi"
-  assert.equal(C.etiket({ sahip: 'musteri' }, { sahip: 'recla' }), ' · müşteri için');
-  assert.equal(C.etiket({ sahip: 'supervise' }, { sahip: 'recla', musteri_adlari: {} }), ' · müşteri için');
+  assert.equal(C.etiket({ sahip: 'musteri' }, { sahip: 'recla' }), ' · iş ortağı için');  // F5 kelime haritası
+  assert.equal(C.etiket({ sahip: 'supervise' }, { sahip: 'recla', musteri_adlari: {} }), ' · iş ortağı için');
   assert.equal(C.etiket({ sahip: 'supervise' }, { sahip: 'recla', musteri_adlari: { supervise: 'Supervise' } }), ' · Supervise için');
   assert.equal(C.etiket({ sahip: 'recla' }, { sahip: 'recla' }), '');
   assert.equal(C.etiket({ sahip: 'recla' }, { sahip: 'supervise' }), " · Recla'nın işi");

@@ -6,12 +6,18 @@
 # Girdi: tools/kur/tek-kars.json (tek_kars_cek.mjs çıktısı: görsel listesi + renk ölçümü + künye) · palet/paletler.json
 # Çıktı: /karsilastirma/index.html (tek_kars.src.html + gömülü veri) · /prototip/serit.js Gezin haritasının en üstünde bağlantı
 # Kapılar: görsel dosyası olmayan hücre ████ + ölçülmüş sebep (boş hücre 0) · soru/onay kalıbı 0 · yerel dosya yolu 0 · eski ad 0
-# python3 tools/kur/kur_tek_kars.py [--sina] [--harita] [--surum SHA "29 Eyl 08:10"]
-import json, pathlib, re, sys
+# python3 tools/kur/kur_tek_kars.py [--sina] [--teslim] [--galeri] [--harita] [--surum SHA "29 Eyl 08:10"]
+#   --galeri: karsilastirma/galeri.json yeniden ölçülür (git ls-remote 'prototip/*' + son commit + önizleme HTTP) · S10-4
+#   --teslim: --sina + künye ↔ şerit ↔ git (S10-1): künye sha = prototip/serit.js sürümü, künye ile HEAD arasında içerik farkı 0
+import json, pathlib, re, subprocess, sys, urllib.request, urllib.error, datetime
 
 K = pathlib.Path(__file__).resolve().parents[2]
 VERI = re.compile(r'^  var V = (.+);$', re.M)
 SORU = re.compile(r'onay ver|onaylıyor musun|seçer misin|hangisi\?|bu mu\?|karar ver|A/B/C seçimi|renk seç', re.I)
+GALERI = K / 'karsilastirma/galeri.json'
+ESKI_GALERI = pathlib.Path('/Users/thereader/Documents/$/Bilinc/orkestra/plan-anlik/20260929-PROTOTIP-GALERISI/olcum')
+# S10-1: künye sha'sı ile dal ucu arasında yalnız bu yollar değişebilir (karşılaştırma sayfasının kendisi + çekim kaydı + şerit damgası)
+SERBEST = ('karsilastirma/', 'tools/kur/tek-kars.json', 'prototip/serit.js')
 KARS = ['Karşılaştırma · en eski · mevcut canlı · güncel prototip', 'En eski · mevcut · güncel · recla.app + /app', '/karsilastirma']
 
 
@@ -24,6 +30,67 @@ def harita(surum=None):
     yeni = t.replace('__VERI__', json.dumps(v, ensure_ascii=False, separators=(',', ':')))
     if yapi.read_text() != yeni: yapi.write_text(yeni)
     return v
+
+
+def git(*a):
+    r = subprocess.run(['git', *a], cwd=K, capture_output=True, text=True)
+    if r.returncode: raise RuntimeError('git ' + ' '.join(a) + ': ' + r.stderr.strip()[:200])
+    return r.stdout
+
+
+def eski_ad(t):
+    """isim göçü dalının açıklaması eski adı anıyor; sayfada eski ad 0 kapısı (sina) · ad parçalı yazılır (kendi kaynağı da taranır)"""
+    return re.sub(r'\\?"?' + 'Rea' + r'der\s+Cla' + r'ude\\?"?', 'eski ad', t)
+
+
+def galeri_olc():
+    """S10-4 · uzaktaki her prototip/* dalı bir kart: son commit + açıklama (eski galeriden, yoksa son commit konusu) + önizleme HTTP."""
+    dallar = sorted((l.split('\t')[1][len('refs/heads/'):], l.split('\t')[0]) for l in git('ls-remote', '--heads', 'origin', 'prototip/*').splitlines() if l)
+    git('fetch', '-q', 'origin', *[f'+refs/heads/{d}:refs/remotes/origin/{d}' for d, _ in dallar])
+    ne, yol = {}, {}
+    if (ESKI_GALERI / 'kartlar.py').exists():
+        g = {}; exec((ESKI_GALERI / 'kartlar.py').read_text(), g)
+        ne = {k[1]: k[3] for k in g.get('KARTLAR', [])}
+    if (ESKI_GALERI / 'http.txt').exists():
+        for l in (ESKI_GALERI / 'http.txt').read_text().splitlines():
+            x = l.split('|')
+            if len(x) > 2 and x[1] not in yol: yol[x[1]] = x[2]
+    out = []
+    for d, sha in dallar:
+        h, t, konu = git('log', '-1', '--format=%h%x09%cI%x09%s', sha).rstrip('\n').split('\t', 2)
+        slug = d.lower().replace('/', '-')
+        adres = f'https://recla-git-{slug}-uzayzihin.vercel.app' + yol.get(d, '/')
+        try:
+            with urllib.request.urlopen(urllib.request.Request(adres, headers={'User-Agent': 'Mozilla/5.0 recla-galeri'}), timeout=25) as r: st = r.status
+        except urllib.error.HTTPError as e: st = e.code
+        except Exception as e: st = 'hata: ' + type(e).__name__
+        out.append({'dal': d, 'sha': sha[:8], 'tarih': t[:16].replace('T', ' '), 'konu': eski_ad(konu[:160]), 'ne': eski_ad(ne.get(d) or ''),
+                    'ne_kaynak': 'eski galeri (29 Eyl)' if ne.get(d) else 'son commit konusu', 'adres': adres, 'http': st,
+                    'tek_link': 'https://recla-tek-prototip.vercel.app/app' if d == 'prototip/tek' else None})
+    v = {'olcum': datetime.datetime.now().strftime('%d.%m %H:%M'), 'kaynak': "git ls-remote --heads origin 'prototip/*'", 'dallar': out}
+    GALERI.write_text(json.dumps(v, ensure_ascii=False, indent=1) + '\n')
+    print('galeri:', len(out), 'dal ·', sum(1 for x in out if x['http'] == 200), 'önizleme 200')
+    return v
+
+
+def serit_surum():
+    return json.loads(VERI.search((K / 'prototip/serit.js').read_text()).group(1))['surum']
+
+
+def teslim(v):
+    """S10-1 · künye ↔ şerit ↔ git. Döner: [(ad, ok, ayrıntı)]"""
+    g, sr = v['kunye']['guncel'], serit_surum()
+    out = [('künye sha = şerit sha (prototip/serit.js)', g['sha'] == sr['sha'], f"künye {g['sha']} · şerit {sr['sha']}")]
+    try:
+        fark = [f for f in git('diff', '--name-only', g['sha'], 'HEAD').split() if not f.startswith(SERBEST)]
+        kirli = [l[3:] for l in git('status', '--porcelain').splitlines() if not l[3:].startswith(SERBEST)]
+        out.append(('künye → HEAD içerik farkı 0 (karsilastirma/ · tek-kars.json · serit.js dışında)', not fark and not kirli, ' '.join((fark + kirli)[:6]) or 'boş'))
+        if g.get('dal_ucu'):
+            f2 = [f for f in git('diff', '--name-only', g['sha'], g['dal_ucu']).split() if not f.startswith(SERBEST)]
+            out.append(('çekilen dal ucu ↔ künye farkı 0', not f2, g['dal_ucu'] + ' ' + (' '.join(f2[:6]) or 'boş')))
+    except RuntimeError as e:
+        out.append(('git ölçümü', False, str(e)))
+    return out
 
 
 def palet():
@@ -60,6 +127,7 @@ def sayfa():
     mf = K / 'tools/kur/metin-farki.json'
     v['metin'] = json.loads(mf.read_text()) if mf.exists() else None
     v['notlar'] = notlar(kp)
+    v['galeri'] = json.loads(GALERI.read_text()) if GALERI.exists() else None
     t = (K / 'tools/kur/tek_kars.src.html').read_text(); assert t.count('__VERI__') == 1
     html = t.replace('__VERI__', json.dumps(v, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     # ONARIM 1 (S1/S16): prototip katmanı (palet anahtarı · ortak çubuk + menü · şerit · Recla Beyni bandı) bu sayfada da; kaynak = tam katmanlı bir sayfa
@@ -141,6 +209,15 @@ def sina(html):
     say('yerel dosya yolu 0', '/Users/' not in html and 'file://' not in html)
     say('eski ad 0', ('Rea' + 'der Cla' + 'ude') not in html)
     say('noindex', '<meta name="robots" content="noindex">' in html)
+    g = v['kunye']['guncel']
+    say('S10-1 künye: içerik (şerit) sha + dal ucu birlikte', bool(re.fullmatch(r'[0-9a-f]{7,40}', g.get('sha') or '')) and bool(re.fullmatch(r'[0-9a-f]{7,40}', g.get('dal_ucu') or '')))
+    # S10-2: /app mevcut + güncel kartlarında CTA hex + beyaz yazı oranı; ölçülen öğe doygun dolgulu düğme (mürekkep hap değil)
+    ra = [r for r in v['renk'] if r['yuzey'] == 'app' and r['surum'] in ('mevcut', 'guncel')]
+    say('S10-2 /app mevcut + güncel CTA kareleri (8 ölçüm, ████ 0)', len(ra) == 8 and all(r.get('cta') and re.fullmatch(r'#[0-9A-F]{6}', r['cta']['bg']) and r['cta']['yazi'] == '#FFFFFF' for r in ra))
+    # S10-3: renk kayıtları görünürlük sınamalı ölçümden ('elenen' alanı yeni ölçümde var) · CTA da aynı sınamayla ('gorunur')
+    say('S10-3 alan + CTA aynı görünürlük sınamasıyla ölçüldü', bool(v['renk']) and all('elenen' in r and (r['cta'] is None or 'gorunur' in r['cta']) for r in v['renk']))
+    gl = json.loads(GALERI.read_text()) if GALERI.exists() else {'dallar': []}
+    say('S10-4 dal listesi: her dalın kartı + önizleme bağlantısı, emekli 0', bool(gl['dallar']) and all(x['dal'] in html and x['adres'] in html for x in gl['dallar']) and 'emekli' not in json.dumps(gl, ensure_ascii=False).lower())
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')
@@ -150,11 +227,14 @@ def sina(html):
 if __name__ == '__main__':
     a = sys.argv[1:]
     sv = (a[a.index('--surum') + 1], a[a.index('--surum') + 2]) if '--surum' in a else None
+    if '--galeri' in a: galeri_olc()
     if '--harita' in a:
         harita(sv); print('tamam · harita: /karsilastirma en üstte'); sys.exit(0)
     html = sayfa()
     ok = sina(html)
-    if '--sina' in a: sys.exit(0 if ok else 1)
+    if '--teslim' in a:
+        for ad, t, ay in teslim(json.loads((K / 'tools/kur/tek-kars.json').read_text())): print(('✓ ' if t else '✗ ') + ad + ' · ' + ay); ok = ok and t
+    if '--sina' in a or '--teslim' in a: sys.exit(0 if ok else 1)
     if not ok: print('DURDU · yazılan dosya 0'); sys.exit(1)
     (K / 'karsilastirma').mkdir(exist_ok=True)
     y = K / 'karsilastirma/index.html'

@@ -30,15 +30,19 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const A = process.env.TEK_URL || `http://127.0.0.1:${srv.address().port}/app`;
 const b = await chromium.launch();
 const bekle = ms => new Promise(r => setTimeout(r, ms));
-const HEX = { ff: 'rgb(224, 0, 46)', mevcut_acik: 'rgb(174, 27, 57)', mevcut_koyu: 'rgb(218, 50, 80)' };  // #E0002E · #AE1B39 · #DA3250
+// Telefonda (< 960 px) üstteki renk satırı gizli (ekranın %28'i prototip katmanıydı); aynı anahtar Ayarlar › Görünüm'de → ölçüm o ekranda.
+// 2 Eki 03:1x şef durdurma: /app CTA #FF0033 değişikliği geri alındı (kullanıcı itirazı, kaynak ölçülüyor) → PPB CTA #E0002E.
+// F1 + F3 (2 Eki · şef fark listesi): /app tek sürüm, iç renk anahtarı GÖRÜNMEZ (denemeler /karsilastirma'da); CTA PPB vurgusu = Recla Beyni yeşili #34C759.
+// F3 05:3x düzeltme (şef [fc9292]): CTA = Recla Beyni vurgusu — açık --vurgu-metin #A03F24 (beyaz yazı 6,50) · koyu --vurgu #E07A57
+const HEX = { ff: 'rgb(160, 63, 36)', ff_koyu: 'rgb(224, 122, 87)', mevcut_acik: 'rgb(174, 27, 57)', mevcut_koyu: 'rgb(218, 50, 80)' };
 
 // sayfanın içinde: anahtar düğmeleri (görünür + üstte) · CTA'lar · kök öznitelikleri · yerleşim
 const OLC = () => {
   const gor = e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return null;
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return null;
     const u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return (u && (u === e || e.contains(u))) ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) } : null; };
-  const dug = t => [...document.querySelectorAll('button')].filter(e => e.innerText.trim() === t).map(e => ({ k: gor(e), bas: e.getAttribute('aria-pressed'), yer: e.closest('.renk-serit') ? 'renk-serit' : e.closest('.yan-not') ? 'yan-not' : 'diğer' })).filter(x => x.k);
-  const cta = [...document.querySelectorAll('.dg.birincil')].filter(e => /^(Yeni iş|MONEY IN yolunu seç)$/.test(e.innerText.trim())).map(e => ({ t: e.innerText.trim(), bg: getComputedStyle(e).backgroundColor, renk: getComputedStyle(e).color }));
+  const dug = t => [...document.querySelectorAll('button')].filter(e => e.innerText.trim() === t).map(e => ({ k: gor(e), bas: e.getAttribute('aria-pressed'), yer: e.closest('.renk-serit') ? 'renk-serit' : e.closest('.yan-not') ? 'yan-not' : e.closest('.bolumlu') ? 'ayarlar' : 'diğer' })).filter(x => x.k);
+  const cta = [...document.querySelectorAll('.dg.birincil')].filter(e => /^MONEY IN yolunu seç$/.test(e.innerText.trim()))  /* 2 Eki fark 6: menüdeki "Yeni iş" Claude "New session" gibi mürekkep hap, kırmızı CTA değil */.map(e => ({ t: e.innerText.trim(), bg: getComputedStyle(e).backgroundColor, renk: getComputedStyle(e).color }));
   const d = document.documentElement, rs = document.querySelector('.renk-serit'), ci = document.querySelector('.cihaz');
   const rk = rs && rs.getBoundingClientRect(), ck = ci && ci.getBoundingClientRect();
   return { ff: dug('#FF0033'), mevcut: dug('Mevcut /app'), cta, pp: d.getAttribute('data-pp'), palet: d.getAttribute('data-palet'), tema: d.getAttribute('data-theme'),
@@ -59,13 +63,14 @@ for (const [w, hgt] of [...OLCUT, ...EK]) for (const tema of ['light', 'dark']) 
   const o0 = await p.evaluate(OLC);
   kayit.adim.push({ ad: 'açılış', ...o0 });
   if (o0.pp !== 'ppb' || o0.arama) bul(`parametresiz açılış PPB değil (data-pp=${o0.pp}, arama="${o0.arama}")`);
-  if (!o0.ff.length || !o0.mevcut.length) { bul(`anahtar görünmüyor (#FF0033 ${o0.ff.length} · Mevcut /app ${o0.mevcut.length})`); kor++; }
+  if (o0.ff.length || o0.mevcut.length) bul(`F1: renk anahtarı görünür (#FF0033 ${o0.ff.length} · Mevcut /app ${o0.mevcut.length})`);
+  const beklenen = tema === "dark" ? HEX.ff_koyu : HEX.ff; for (const c of o0.cta) if (c.bg !== beklenen) bul(`F3: CTA "${c.t}" ${c.bg} ≠ ${beklenen}`);
   if (!o0.cta.length) { bul('CTA bulunamadı (kör)'); kor++; }
   if (o0.yatayTasma) bul(`yatay taşma ${o0.yatayTasma} px`);
   if (o0.seritCihaz) bul(`renk şeridi cihaza ${o0.seritCihaz} px biniyor`);
   if (o0.cihazAlt > 0 && w >= 640 && hgt >= 700) bul(`cihaz pencereden ${o0.cihazAlt} px taşıyor`);
   const koyu = tema === 'dark';
-  for (const [dugme, bek, anahtar] of [['Mevcut /app', koyu ? HEX.mevcut_koyu : HEX.mevcut_acik, 'mevcut'], ['#FF0033', HEX.ff, 'ff']]) {
+  for (const [dugme, bek, anahtar] of []) {  // F1: tıklanacak anahtar yok
     const o = await p.evaluate(OLC); const hedef = (anahtar === 'mevcut' ? o.mevcut : o.ff)[0];
     if (!hedef) { kayit.adim.push({ ad: dugme + ' (yok)' }); continue; }
     await p.mouse.click(hedef.k.x, hedef.k.y); await bekle(400);

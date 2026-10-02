@@ -13,19 +13,22 @@
 @media (prefers-color-scheme:dark){:root[data-zemin="duz"]:not([data-theme="light"]){--zemin:#151515!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#97958D!important;--cizgi:#363635!important;--pb2-kutu:#323232;--pb2-anahtar:#5C5C5F;color-scheme:dark}}
 :root[data-zemin="duz"][data-theme="dark"]{--zemin:#151515!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#97958D!important;--cizgi:#363635!important;--pb2-kutu:#323232;--pb2-anahtar:#5C5C5F;color-scheme:dark}
 
-/* ── robotlar zeminde: ızgara 0, koyu sahne kutusu yok, tuval saydam ── */
+/* ── robotlar zeminde: ızgara 0, koyu sahne kutusu yok, tuval saydam ──
+   TEK UYUM (2 Eki · kullanıcı 1 Eki 23:5x "renkleri Recla Brain gibi degil"): sahne anahtarı data-sahne="beyin|duz" (varsayılan beyin). beyin = sayfa
+   zemini düz (Claude iPhone, S3 22:32) ama Recla Beyni sahnesi kendi renginde (koyu sahne #1B1A17 · kâğıt beyazı noktalar · yeşil ışık · beyaz robot ·
+   amber kapı; beyin/index.html @eeab1bc3). duz = bu bloktaki saydam sahne (28 Eyl 22:32 "direkt sitenin arka planina ucarak otursunlar"). Kural 6: ikisi de. */
 :root[data-zemin="duz"] body::before{display:none!important}
-:root[data-zemin="duz"] .bb{background:transparent!important;color:var(--murekkep,var(--etiket))}
-:root[data-zemin="duz"] .bb-alt{border-top-color:var(--cizgi,var(--ayrac))!important;color:var(--soluk,var(--etiket2))!important}
+:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb{background:transparent!important;color:var(--murekkep,var(--etiket))}
+:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb-alt{border-top-color:var(--cizgi,var(--ayrac))!important;color:var(--soluk,var(--etiket2))!important}
 /* /app ve /pb şeridi uygulamanın sahne zemininde: durum yazısı birincil mürekkep (ikincil 4,05 ölçüldü, AA altı) */
-:root[data-zemin="duz"] :is(.bb-app,.bb-yan) .bb-alt{color:var(--etiket,var(--murekkep))!important}
-:root[data-zemin="duz"] .bb-alt a,:root[data-zemin="duz"] .bb-alt button{color:var(--murekkep,var(--etiket))!important}
-:root[data-zemin="duz"] .bb-alt button{border-color:var(--cizgi,var(--ayrac))!important}
-:root[data-zemin="duz"] .bb[data-durdu] .bb-durum i{border-color:var(--soluk,var(--etiket2))!important}
-:root[data-zemin="duz"] .beyin-sahne,:root[data-zemin="duz"] .sahne{background:transparent!important;color:var(--murekkep)!important}
-:root[data-zemin="duz"] .beyin-alt,:root[data-zemin="duz"] .sahne-alt{border-top-color:var(--cizgi)!important;color:var(--soluk)!important}
-:root[data-zemin="duz"] .beyin-simdi,:root[data-zemin="duz"] .sahne-alt .simdi{color:var(--murekkep)!important}
-:root[data-zemin="duz"] .beyin-dugme,:root[data-zemin="duz"] .sahne-alt .dugme{border-color:var(--cizgi)!important;color:var(--murekkep)!important}
+:root[data-zemin="duz"]:not([data-sahne="beyin"]) :is(.bb-app,.bb-yan) .bb-alt{color:var(--etiket,var(--murekkep))!important}
+:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb-alt a,:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb-alt button{color:var(--murekkep,var(--etiket))!important}
+:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb-alt button{border-color:var(--cizgi,var(--ayrac))!important}
+:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb[data-durdu] .bb-durum i{border-color:var(--soluk,var(--etiket2))!important}
+:root[data-zemin="duz"]:not([data-sahne="beyin"]) .beyin-sahne,:root[data-zemin="duz"]:not([data-sahne="beyin"]) .sahne{background:transparent!important;color:var(--murekkep)!important}
+:root[data-zemin="duz"]:not([data-sahne="beyin"]) .beyin-alt,:root[data-zemin="duz"]:not([data-sahne="beyin"]) .sahne-alt{border-top-color:var(--cizgi)!important;color:var(--soluk)!important}
+:root[data-zemin="duz"]:not([data-sahne="beyin"]) .beyin-simdi,:root[data-zemin="duz"]:not([data-sahne="beyin"]) .sahne-alt .simdi{color:var(--murekkep)!important}
+:root[data-zemin="duz"]:not([data-sahne="beyin"]) .beyin-dugme,:root[data-zemin="duz"]:not([data-sahne="beyin"]) .sahne-alt .dugme{border-color:var(--cizgi)!important;color:var(--murekkep)!important}
 
 /* ── uzun satırları kaydır (kayıt/kod blokları; bant durum satırı değil: yüksekliği sabit, kayma 0): açık = satır kırılır · kapalı = yatay kaydırma; sayfa taşması 0 ── */
 :root[data-wrap] :is(.beyin-simdi,.sahne-alt .simdi,.hk-is,.serit-son,pre){max-width:100%;min-width:0}

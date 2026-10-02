@@ -131,7 +131,7 @@ function denetle(h) {
   }
   for (const c of h.matchAll(/<div class="cevap"><p><span data-i18n="(k\d+)">([0-9]+)\./g)) s.push(`SSS cevabı çıplak sayıyla başlıyor: ${c[2]}.`);
   // 7 · v6 10b: üç kartın adları iki dilde
-  for (const ad of ['Müşteri Kaçağı Teşhisi', 'Otuz Günlük İlk Proje', 'Aylık Abonelik', 'başlangıç', 'profesyonel']) if (!TR.includes(ad)) s.push(`kart adı yok (TR): ${ad}`);
+  for (const ad of ['Alıcı Kaçağı Teşhisi', 'Otuz Günlük İlk Proje', 'Aylık Abonelik', 'başlangıç', 'profesyonel']) if (!TR.includes(ad)) s.push(`kart adı yok (TR): ${ad}`);
   for (const ad of ['Customer-Leak Diagnosis', 'Thirty-Day First Project', 'Monthly Subscription', 'starter', 'professional']) if (!EN.includes(ad)) s.push(`kart adı yok (EN): ${ad}`);
   return s;
 }
@@ -152,6 +152,7 @@ test('yeşil: izin listesindeki her cümle sayfada gerçekten var (bayat izin yo
 });
 
 // Kırmızı: her mutasyon kendi kapısında DURMALI. Önce e5029fc (main, 27 Eyl) hâli: <nav> yoktu.
+// F5 kelime haritası (tools/kur/kur_kelime.py:5-9): çapa cümleleri kur_kelime.donustur ile çevrildi (amaç aynı: L2 sözcüğü · çıplak sayı)
 const KIRMIZI = [
   ['menü barı yok (main e5029fc hâli: <nav> 0)', (h) => h.replace(/<nav\b[\s\S]*?<\/nav>/, ''), 'başlıkta <nav'],
   ['RUN KEYBOARD hedefi sabitten sapar', (h) => h.replace(`<a href="${RUN_KEYBOARD_HEDEF}"><span`, '<a href="/app"><span'), 'menü bağlantıları'],
@@ -167,7 +168,7 @@ const KIRMIZI = [
   ['birinci çoğul EN', (h) => h.replace('No message goes out without your yes.', 'We send no message without your yes.'), 'birinci çoğul (EN)'],
   ['fiyat rakamı', (h) => h.replace('bu yüzden sayfada fiyat rakamı yok.', 'başlangıç 990 TL.'), 'fiyat rakamı'],
   ['"bakım"', (h) => h.replace('Ay-be-ay, yıllık kilit yok.', 'Ay-be-ay bakım, yıllık kilit yok.'), 'bakım'],
-  ['izinsiz L2 (her)', (h) => h.replace('Müşteri sonucum henüz yok.', 'Her müşteri sonucum henüz yok.'), 'L2 sözcüğü'],
+  ['izinsiz L2 (her)', (h) => h.replace('İş ortağı sonucum henüz yok.', 'Her iş ortağı sonucum henüz yok.'), 'L2 sözcüğü'],
   ['izinsiz L2 (only, EN)', (h) => h.replace('My client result: none yet.', 'My only client result: none yet.'), 'L2 sözcüğü'],
   ['hero üst satırından ad düşer', (h) => h.replace("Recla'nın sorusu: Paran", 'Soru: Paran'), 'recla'],
   ['sayaç envanterden ayrışır', (h) => h.replace(/(<div class="serit"><span><span data-i18n="k\d+">)(\d+)/, (_m, a, n) => a + (Number(n) + 1)), 'sayaç şeridi'],
@@ -175,7 +176,7 @@ const KIRMIZI = [
   ['asistan kurulmuş gibi', (h) => h.replace("Recla'nın asistanı henüz kurulmadı.", 'Yapay zekâyla konuşuyorsun.'), 'yapay zekâyla konuşuyorsun'],
   ['asistan penceresi açık başlar', (h) => h.replace(/(<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog"[^>]*) hidden>/, '$1>'), 'kapalı başlamıyor'],
   ['şeride müşteri sayısı (main fcdba21 hâli)', (h) => h.replace(/(<div class="serit">[\s\S]*?<span><span data-i18n="k\d+">)/, (_m, a) => a.replace(/<span><span data-i18n="(k\d+)">$/, '<span>1 müşteri işletmesi ölçüldü</span><span><span data-i18n="$1">')), 'kaynaksız müşteri sayısı'],
-  ['SSS cevabı çıplak sayı', (h) => h.replace(/(<summary><span data-i18n="k\d+">Ölçülmüş bir müşteri örneği var mı\?<\/span><\/summary><div class="cevap"><p><span data-i18n="k\d+">)/, '$11. '), 'çıplak sayıyla'],
+  ['SSS cevabı çıplak sayı', (h) => h.replace(/(<summary><span data-i18n="k\d+">Ölçülmüş bir iş ortağı örneği var mı\?<\/span><\/summary><div class="cevap"><p><span data-i18n="k\d+">)/, '$11. '), 'çıplak sayıyla'],
   ['kart adı düşer', (h) => h.replaceAll('Otuz Günlük İlk Proje', 'İlk Proje'), 'kart adı yok (TR)'],
 ];
 for (const [ad, mut, bek] of KIRMIZI) {

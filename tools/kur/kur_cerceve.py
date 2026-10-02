@@ -57,7 +57,56 @@ def ust(kendi, nav=True):
       '<nav id="menu-panel" class="menu-panel" aria-label="Ana menü"><button type="button" class="menu-kapat" data-menu-kapat>Kapat <span aria-hidden="true">×</span></button>'
       +bag+'</nav><script>'+_MJS+'</script></header>')
 
+# S12-3 (2 Eki · prototip/tek-site · şef izni: yalnız çerçeve işlevleri, tarih işlevleri madde 6'nın): beş yasal sayfa /robots
+# tipinde. Alt kısım /robots'un ortak alt bilgi tipi (kur_ortak.ALT_CSS · footer.alt-bilgi.site-alt), METNİ ve satır düzeni aynı
+# (kural 11: görünür metin değişmez); legal.css ayrı dosya olarak yüklenmez, içeriği sayfanın <style id="rc-legal">'ına gömülür
+# (rc-legal__foot kuralları atılır); işaret /robots'taki gibi mürekkep. /ret işlemsel sayfa: eski alt kısmı kalır (kapsam dışı).
+YASAL_C = ("hakkimizda.html", "iletisim.html", "kvkk.html", "kosullar.html", "gizlilik.html")
+_YASAL_YOL = {SAYFALAR[d][0] for d in YASAL_C}
+YASAL_ALT_CSS = (_ko.ALT_CSS.replace("var(--cizgi)", "var(--cizgi,var(--hairline))").replace("var(--soluk)", "var(--soluk,var(--muted))")
+                 .replace("var(--murekkep)", "var(--murekkep,var(--ink))").replace("var(--vurgu-metin)", "var(--vurgu-metin,var(--gold-metin))") + """
+.alt-bilgi a{text-decoration:underline}
+.alt-bilgi .yasal-marka{display:flex;align-items:center;justify-content:center;gap:10px}
+.alt-bilgi .yasal-marka > span{display:flex;flex-direction:column;line-height:1.2;font-weight:700;color:var(--murekkep,var(--ink))}
+.alt-bilgi .yasal-marka small{font-weight:400;font-size:12px;color:var(--soluk,var(--muted))}
+.alt-bilgi .yasal-bag{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px}
+.rc-mark{color:var(--murekkep,var(--ink))}
+""")
+LEGAL_BAG = '<link rel="stylesheet" href="/assets/legal.css">'
+LEGAL_GOMULU = re.compile(r'<style id="rc-legal">.*?</style>', re.S)
+
+
+def legal_css_gomulu():
+    """assets/legal.css (tek kaynak) yorumsuz, rc-legal__foot kuralları atılmış + /robots alt bilgi tipi."""
+    css = re.sub(r"/\*.*?\*/", "", (HEDEF / "assets/legal.css").read_text(encoding="utf-8"), flags=re.S)
+    css = re.sub(r"[^{}]*rc-legal__foot[^{}]*\{[^{}]*\}\s*", "", css)
+    css = re.sub(r"@media[^{]*\{\s*\}\s*", "", css)
+    css = re.sub(r"\s*\n\s*", "\n", css).strip()
+    assert "rc-legal__foot" not in css and "</" not in css, "legal.css gömme kapısı"
+    return '<style id="rc-legal">' + css + "\n" + YASAL_ALT_CSS.strip() + "</style>"
+
+
+def legal_gom(dosya):
+    """S12-3: sayfa legal.css'i ayrı dosya olarak yüklemez; bağlantı (ya da önceki gömülü blok) gömülü blokla değişir."""
+    p = HEDEF / dosya
+    s = p.read_text(encoding="utf-8")
+    n = s.count(LEGAL_BAG) + len(LEGAL_GOMULU.findall(s))
+    if n != 1:
+        raise SystemExit("%s: legal.css bağlantısı/gömülü blok %d (1 beklenir). BASILMADI" % (dosya, n))
+    blok = legal_css_gomulu()
+    s = LEGAL_GOMULU.sub(lambda m: blok, s.replace(LEGAL_BAG, blok))
+    p.write_text(s, encoding="utf-8")
+    return s.count("assets/legal.css"), s.count('class="rc-legal__foot')
+
+
 def alt(kendi):
+    if kendi in _YASAL_YOL:
+        return ('<footer class="alt-bilgi site-alt">'
+          '<div class="grup yasal-marka">'+ISARET+'<span>Recla<small>'+KASE["unvan"]+'</small></span></div>'
+          '<div class="grup yasal-bag">'+"".join(
+            '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in ALT_BAG)+'</div>'
+          '<div class="grup">© 2026 '+kunye()+' · '
+          '<a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>')
     return ('<footer class="rc-legal__foot">'
       '<div class="rc-legal__foot-brand">'+ISARET+'<span>Recla<small>'+KASE["unvan"]+'</small></span></div>'
       '<div class="rc-legal__foot-links">'+"".join(
@@ -66,34 +115,36 @@ def alt(kendi):
       '<a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>')
 
 # --- Palet: landing ile birebir, karanlık mod dahil (legal.css'in değişken ADLARI korunur) ---
+# C2 (2 Eki · F3 düzeltme 05:3x, şef fc9292): vurgu = Recla Beyni --vurgu/--vurgu-metin (eeab1bc3 :17 · :24); --gold-soft Claude iPhone hap
+#   (#F0EFEC · #262626); çizgi = RB mürekkep #1E1D1A saydamı (eeab1bc3 rgba(30,29,26,.10)). Önceki "vurgu = yeşil" türetmesi geri alındı.
 PALET = """/* recla-palet-v1 · landing ile birebir, karanlık mod dahil */
 :root {
   --gold: #C85A3A;
   --gold-metin: #A03F24;
-  --gold-dark: #A8482C;
-  --gold-soft: #F3DCD3;
+  --gold-dark: #A03F24;
+  --gold-soft: #F0EFEC;
   --bg: #F6F4EF;
   --surface: #FCFBF8;
   --ink: #1E1D1A;
   --muted: #5B564F;
-  --hairline: rgba(30,23,20,0.10);
-  --hairline-2: rgba(30,23,20,0.06);
+  --hairline: rgba(30,29,26,0.10);
+  --hairline-2: rgba(30,29,26,0.06);
   --green: #1F7A3A;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #262626;
   --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
   --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 } }
 :root[data-theme="dark"] {
-  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #262626;
   --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
   --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 }"""
 
 CERCEVE_CSS = """
 /* --- Ortak çerçeve: marka işareti + wordmark. Landing ile aynı işaret ve alt metin. --- */
-.rc-mark { width: 16px; height: 23px; flex: none; color: var(--gold); }
+.rc-mark { width: 16px; height: 23px; flex: none; color: var(--ink); }
 .rc-legal__brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
 .rc-legal__brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .rc-legal__brand-text b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
@@ -890,6 +941,8 @@ body{flex-direction:column}
     for d in SAYFALAR:
         h,f = yama(d)
         print("  %-16s başlık %s · altbilgi %s" % (d, "değişti" if h else "EKLENDİ", "değişti" if f else "EKLENDİ"))
+    for d in YASAL_C:
+        print("  %-16s S12-3 legal.css bağlantısı %d · rc-legal__foot %d" % ((d,) + legal_gom(d)))
     print("  hakkimizda kanıt izi:", iz_ekle())
     print("  randevu.html:", randevu_yama())
     print("  randevu JSON-LD:", randevu_jsonld())
@@ -924,6 +977,19 @@ def sahneli_bas(gercek=None, sessiz=False):
                 adimlar()
         finally:
             HEDEF = gercek
+        # F5 kelime katmanı (tools/kur/kur_kelime.py) EN SON metin adımıdır: sahnede yeniden basılıp değişen sayfa da aynı katmandan
+        #   geçer; yoksa çerçeve basımı yasal sayfalardaki çevrilmiş kelimeyi üreticinin eski kelimesine geri yazar (birleştirme 2 Eki:
+        #   tarih sınamasının yeşil adımı temiz depoda 6 sayfa yazıyordu).
+        try:
+            import kur_kelime as _kk
+        except ImportError:
+            _kk = None
+        if _kk is not None:
+            if not getattr(_kk, "_toplandi", False):
+                _kk.sorgu_topla(); _kk._toplandi = True
+            for rel in kume:
+                if rel.endswith(".html") and rel not in _kk.HARIC and (sahne/rel).read_bytes() != (gercek/rel).read_bytes():
+                    (sahne/rel).write_text(_kk.donustur((sahne/rel).read_text(encoding="utf-8"), rel)[0], encoding="utf-8")
         yeni = sorted(set(_sahne_dosyalari(sahne)) - set(kume))
         if yeni:
             raise SystemExit("kur_cerceve: sahnede beklenmeyen yeni dosya: %s. BASILMADI (yazılan dosya 0)" % yeni)
@@ -1140,7 +1206,49 @@ def tarih_sina():
     print("kur_cerceve tarih sınaması: kırmızı %d · yeşil 2 · kalan %d" % (len(ORNEK), kalan))
     return kalan
 
+def yasal_sina():
+    """S12-3 çerçeve sınaması (yan etkisiz, geçici kopyada). Yeşil: beş sayfanın alt kısmı /robots tipi, gömülü blokta rc-legal__foot 0,
+    /ret eski alt kısmında kalır, gömme tekrar koşunca aynı. Kırmızı: bağlantısız sayfa · iki bağlantılı sayfa → BASILMAZ."""
+    import tempfile, shutil
+    global HEDEF
+    eski_h, k = HEDEF, 0
+    with tempfile.TemporaryDirectory() as t:
+        T = pathlib.Path(t); (T / "assets").mkdir()
+        shutil.copy(eski_h / "assets/legal.css", T / "assets/legal.css")
+        HEDEF = T
+        try:
+            g = legal_css_gomulu(); a1 = alt("/kvkk"); a2 = alt("/ret")
+            import kur_pb_v2_site as _pv
+            yesil = ["rc-legal__foot" not in g and ".alt-bilgi{" in g and not _pv.renk_kapi(g), 'class="alt-bilgi site-alt"' in a1 and "rc-legal__foot" not in a1,
+                     'class="rc-legal__foot"' in a2]
+            (T / "y.html").write_text("<head>" + LEGAL_BAG + "</head><body></body>", encoding="utf-8")
+            legal_gom("y.html"); ilk = (T / "y.html").read_text(encoding="utf-8"); legal_gom("y.html")
+            yesil.append(ilk == (T / "y.html").read_text(encoding="utf-8") and "assets/legal.css" not in ilk)
+            for ad, html_ in (("bağlantısız", "<head></head>"), ("iki bağlantı", "<head>" + LEGAL_BAG * 2 + "</head>")):
+                (T / "k.html").write_text(html_, encoding="utf-8")
+                try:
+                    legal_gom("k.html")
+                except SystemExit:
+                    k += 1
+        finally:
+            HEDEF = eski_h
+    print("kur_cerceve yasal sınaması (S12-3): yeşil %d/4 · kırmızı %d/2 durdu" % (sum(yesil), k))
+    return sum(yesil) == 4 and k == 2
+
+
 if __name__ == "__main__":
+    if "--yasal-sina" in sys.argv:
+        sys.exit(0 if yasal_sina() else 1)
+    if "--yasal-bas" in sys.argv:
+        # S12-3 son basım (C en son, A→B→D birleştikten sonra): YALNIZ beş yasal sayfanın çerçevesi (başlık · alt kısım · gömülü legal.css).
+        # Tarih adımları (sayfa_tarihi · sitemap) bu yolda koşmaz: madde 6 basımdan sonra tarih kapısını tazeler.
+        if not yasal_sina():
+            sys.exit("yasal sınama kaldı. BASILMADI")
+        for d in YASAL_C:
+            h, f = yama(d); n_bag, n_alt = legal_gom(d)
+            terim_kapisi((HEDEF / d).read_text(encoding="utf-8"), d)
+            print("  %-16s çerçeve basıldı · legal.css bağlantısı %d · rc-legal__foot %d · terim kapısı geçti" % (d, n_bag, n_alt))
+        sys.exit(0)
     if "--terim-sina" in sys.argv:
         sys.exit(1 if terim_sina() else 0)
     if "--sitemap-ek-sina" in sys.argv:

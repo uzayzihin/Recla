@@ -174,9 +174,35 @@ def is_metni(r):
     return tr, en
 
 
+# S9-2 · K59b (kullanıcı 29 Eyl 02:43 "Müşteri sayfasından çıksın"): canlı satırın metnindeki iç dil (ordu · komutan · army ·
+# commander · şef) sayfada gösterilirken maskelenir; canlı kaynağa yazılmaz. Sözcük başı + sözcük sonu (Türkçe harf duyarlı):
+# "-yordu" eki ve "şeffaf" eşleşmez. Eşleme sonrası kök kalırsa (bilinmeyen ek) özet hiç gösterilmez. Tek kaynak: JS'e de bu basılır.
+IC_SOZ = [("komutan ve asistan robotlardan oluşan bir ordu", "lider ve asistan robotlardan oluşan bir ekip"),
+          ("ordusunun", "ekibinin"), ("orduları", "ekipleri"), ("ordular", "ekipler"), ("ordusu", "ekibi"), ("orduyu", "ekibi"), ("orduya", "ekibe"), ("ordunun", "ekibin"), ("orduda", "ekipte"),
+          ("ordudan", "ekipten"), ("ordu", "ekip"), ("komutanlar", "liderler"), ("komutanı", "lideri"), ("komutan", "lider"),
+          ("armies", "teams"), ("army", "team"), ("commanders", "leads"), ("commander", "lead"),
+          ("şefi", "lider robotu"), ("şefin", "lider robotun"), ("şef", "lider robot")]
+# F5 (2 Eki): canlı satırda "müşteri" de maskelenir; biçimler kur_kelime.ORTAK_EK'ten (tek kaynak; canlı kayıtlar Recla'nın ödeyen tarafını anlatır).
+import kur_kelime as _KW  # noqa: E402
+IC_SOZ = ([("müşterilerinki", _KW.KELIME["ortak"].replace("ortağı", "ortaklarınınki"))]
+          + sorted((("müşteri" + e, y) for e, y in _KW.ORTAK_EK.items()), key=lambda x: -len(x[0])) + IC_SOZ)
+IC_KOK = r"(?:ordu|komutan|arm(?:y|ies)|commander|şef(?!f)|müşter)"
+_HARF = "a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ"
+
+
+def ic_maske(s):
+    """Görünen metinde iç dili ortak dile çevirir; çevrilemeyen kalırsa None (özet gösterilmez)."""
+    if not s:
+        return s
+    for a, b in IC_SOZ:
+        s = re.sub(r"(?<![%s])%s(?![%s])" % (_HARF, re.escape(a), _HARF),
+                   lambda m, b=b: (("İ" if b[0] == "i" else b[0].upper()) + b[1:]) if m.group(0)[0].isupper() else b, s, flags=re.I)
+    return None if re.search(r"(?<![%s])%s" % (_HARF, IC_KOK), s, re.I) else s
+
+
 def ozet_html(r):
     """H1: konuşma satırının özeti. Türkçe tek cümle; İngilizce görünümde de aynen kalır (lang="tr"), sözlüğe girmez."""
-    o = r.get("ozet")
+    o = ic_maske(r.get("ozet"))
     return (': <span lang="tr">%s</span>' % html.escape(o, quote=False)) if o else ""
 
 
@@ -465,6 +491,11 @@ JS = r"""
   var TAM=K.getAttribute("data-hk-kip")==="tam", URL=K.getAttribute("data-hk-kaynak");
   var ROBOT=__ROBOT__, SONUC=__SONUC__, KANIT=__KANIT__, GECMEYEN=__GECMEYEN__, DURDU=__DURDU__, GORUNUR=__GORUNUR__;
   var KANIT_AD=__KANIT_AD__, SINAMA=__SINAMA__, KONUSMA=__KONUSMA__;
+  /* S9-2 · K59b: canlı satırdaki iç dil gösterilirken maskelenir (kaynağa yazılmaz); sözlük kur_hareket.IC_SOZ'den basılır. */
+  var IC_SOZ=__IC_SOZ__, HARF="__HARF__", IC_KOK=new RegExp("(^|[^"+HARF+"])__IC_KOK__","i");
+  function icMaske(s){ if(!s) return s;
+    IC_SOZ.forEach(function(p){ s=s.replace(new RegExp("(^|[^"+HARF+"])("+p[0]+")(?![" +HARF+"])","gi"),function(m,on,w){ var b=p[1]; return on+(w.charAt(0)!==w.charAt(0).toLocaleLowerCase("tr")?b.charAt(0).toLocaleUpperCase("tr")+b.slice(1):b); }); });
+    return IC_KOK.test(s)?null:s; }
   /* Her şey hareket (0088 sinif): yalnız sayı yazılır; anahtar H1-H26, değer negatif olmayan tamsayı, yoksa basılı hâl kalır. */
   var SINIF=__SINIF__, SKAYNAK=__SKAYNAK__;
   var MS={tr:{g7:"7 günde ",son:" · son gün ",m1:"Sınıflar ayrı sayılır ve toplanmaz: bir araç çağrısı hem denenen hem okunan olabilir. Pencere ",m2:", son gün ",m3:". Sayılar canlı okuyucudan.",ok1:"Şu an okunamayan kaynak: ",ok2:"; bu kaynağın hareketi sayılara girmedi.",okn1:"Şu an okunamayan kaynaklar: ",okn2:"; bu kaynakların hareketi sayılara girmedi."},
@@ -508,8 +539,8 @@ JS = r"""
     if(gunlu) t.appendChild(el("span","hk-gun",gunKisa(a,l)));
     t.appendChild(document.createTextNode(a.s)); li.appendChild(t);
     var is=el("span","hk-is"); is.appendChild(el("span","hk-r",ROBOT[r.robot][l==="en"?1:0]));
-    is.appendChild(document.createTextNode(" "+(l==="en"?r.en:r.tr)+(r.pr?M[l].degisiklik+r.pr:"")));
-    if(r.ozet){ is.appendChild(document.createTextNode(": ")); var oz=el("span",null,r.ozet); oz.setAttribute("lang","tr"); is.appendChild(oz); }
+    is.appendChild(document.createTextNode(" "+(icMaske(l==="en"?r.en:r.tr)||"")+(r.pr?M[l].degisiklik+r.pr:"")));
+    var ozm=icMaske(r.ozet); if(ozm){ is.appendChild(document.createTextNode(": ")); var oz=el("span",null,ozm); oz.setAttribute("lang","tr"); is.appendChild(oz); }
     if(r.kanit_yolu){ var ka=KANIT_AD[r.kanit_yolu], k=el("a","hk-kanit",ka?ka[l==="en"?1:0]:M[l].sayfa); k.href=r.kanit_yolu; is.appendChild(document.createTextNode(" ")); is.appendChild(k); }
     li.appendChild(is);
     var s=SONUC[r.sonuc]; li.appendChild(el("span","hk-sonuc "+s[2],s[l==="en"?1:0]));
@@ -603,6 +634,8 @@ def js(tam=False):
               .replace("__GECMEYEN__", json.dumps(list(GECMEYEN)))
               .replace("__KANIT_AD__", json.dumps({y: kanit_adi(y) for y in H.KANIT}, ensure_ascii=False))
               .replace("__SINAMA__", json.dumps(H.SINAMA_TUR)).replace("__KONUSMA__", json.dumps(H.KONUSMA_TUR))
+              .replace("__IC_SOZ__", json.dumps([[re.escape(a_), b_] for a_, b_ in IC_SOZ]))   # \u kaçışlı: kur_kelime basılı sözlüğe dokunmaz
+              .replace("__HARF__", _HARF).replace("__IC_KOK__", json.dumps(IC_KOK)[1:-1])
               .replace("__SINIF__", json.dumps([x[0] for x in SINIF_AD]))
               .replace("__SKAYNAK__", json.dumps(KAYNAK_AD, ensure_ascii=False))
               .replace("__DURDU__", str(DURDU_DK)).replace("__GORUNUR__", str(OZET_GORUNUR))
@@ -1229,6 +1262,14 @@ def sina():
         yesil = sayfa(anlik_oku(p))
     assert ('<span lang="tr">%s</span>' % temiz) in yesil and "Recla · lider robot" in yesil, "H1 yeşil: özet basılmadı"  # K59b: "şef" → "lider robot"
     assert "Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte 1, 7 günde 1." in yesil
+    # S9-2 · K59b: iç dil maskesi. Kırmızı: canlıdaki 25 Eyl özeti (komutan · ordu) basılı satırda 0, yerine ortak dil;
+    # "-yordu" eki ve "şeffaf" dokunulmaz; çevrilemeyen kök kalırsa özet hiç basılmaz.
+    ic = "Yapay zekâ görünürlüğü için komutan ve asistan robotlardan oluşan bir ordu kuruldu."
+    with tempfile.TemporaryDirectory() as d:
+        p = pathlib.Path(d) / "a.json"; p.write_text(json.dumps(v2(ic), ensure_ascii=False), encoding="utf-8")
+        ic_doc = sayfa(anlik_oku(p))
+    assert "lider ve asistan robotlardan oluşan bir ekip kuruldu." in ic_doc and ic not in ic_doc, "K59b maske basılı satırda yok"
+    assert ic_maske("Sayfa üç robot yazıyordu, şeffaf.") == "Sayfa üç robot yazıyordu, şeffaf." and ic_maske("şefliği") is None
     # E2: 217 karakterlik eski açıklama · güven cümlesi sonda · 61 karakterlik title → üçü de durmalı
     eski = ("Recla robotlarının ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, "
             "sonuç. Geçmeyen ve hata veren de listede. Sabit sözlükten basılır; müşteri adı ve dosya yolu basılmaz.")

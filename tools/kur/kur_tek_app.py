@@ -128,11 +128,19 @@ APP_UST_CSS = '''/* S6 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var
   .app-ust .yuv:active{opacity:.62;transform:scale(.97)}
   .app-ust .orta{justify-self:center;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;text-decoration:none;color:var(--etiket);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
   .app-ust .orta b{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600;line-height:1.25}
-  .app-ust .orta b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#FF0033);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+  .app-ust .orta b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#34C759);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
   .app-ust .orta small{font-size:15px;font-weight:400;line-height:1.3;color:var(--etiket2)}
   .cihaz .nav-dugme[aria-label="Menüyü aç"]{visibility:hidden}
-  .rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px) - 108px - 72px))!important}
+  /* F1 (2 Eki): şerit ve üst bant yok → yalnız üst çubuk (72) + sahne payı (2 × 12) + gövde kenarı (8) */
+  .rc-app .cihaz{height:min(852px,max(530px,calc(100vh - 72px - 32px)))!important}
+  /* bulgu 1: 812 px'ten kısa pencerede telefon ekranı 530 px'in altına basılmaz (sahne 530 + 2 × 12) (karşılama yazma kutusunun üstünde kalır); sayfa çerçeve kadar kayar */
+  html body{overflow-y:auto}
+  /* bağımsız denetim 1 Eki bulgu 1: sahnenin 24 px dikey payı 12'ye iner, telefon ekranı 14 px uzar (12 px çerçeve kenarı 1280×812'de pencerenin içinde kalır) */
+  .rc-app #kok>.sahne{padding-block:12px;min-height:554px}
 }
+
+/* F1 onarım 1 (şef [fc9292] 2 Eki · denetçi B5): geniş ekrandaki telefon çerçevesinde sahte durum çubuğu (saat · sinyal · pil) yok — sahte canlılık 0; çerçeve şimdilik kalır */
+.rc-app .cihaz .durum-cubugu{display:none!important}
 '''
 # S1-1 (1 Eki · tek_hucre.mjs): orta bağlantı 1280'de 79×41 ölçüldü → min-height 44 (S3 dokunma hedefi; satırdaki yuvarlaklar 44+, yerleşim değişmez)
 # ONARIM 2 · S6/S1: geniş ekranda sayfa üst çubuğu (site çubuğuyla aynı yer ve dil); statik (ilk boyamada var, kayma 0), telefonda gizli
@@ -181,7 +189,9 @@ def onarim_yamala(y, P):
     y.r('      ${!kucuk && h`<h1 className="buyuk">${baslik}</h1>`}\n',
         '      ${ui && ui.is && h`<${IsBant} ad=${ui.is.ad} hedef=${paraHedef(ui.is)}/>`}\n      ${!kucuk && h`<h1 className="buyuk">${baslik}</h1>`}\n')  # akışta: sığmazsa satır kırılır, kesik "…" 0
     y.r('<div className="tabaka-bas"><span></span><b>${tabaka.baslik}</b><span style=${{justifySelf: "end"}}><button className="nav-dugme" onClick=${tabakaKapat}>Bitti</button></span></div>',
-        '<div className="tabaka-bas"><span></span><b>${tabaka.baslik}</b><span style=${{justifySelf: "end"}}><button className="nav-dugme" onClick=${tabakaKapat}>Bitti</button></span></div>\n          <${IsBant} ad=${VERI[aktifIs].ad} hedef=${paraHedef(VERI[aktifIs])}/>')
+        '<div className="tabaka-bas"><span><button type="button" className="tb-kapat" aria-label="Kapat" onClick=${tabakaKapat}><${Ik} ad="x"/></button></span><b>${tabaka.baslik}</b><span></span></div>')
+    # TEK UYUM fark 7 (2 Eki): Claude iPhone alt sayfası (Select model · Add context, 28 Eyl 22:35): solda yuvarlak ✕, ortada başlık; canlı /app de × ile kapanır
+    #   (tek_app_esit E1D.kapat · E3.kapat "canlı ×"). Önceki P: sağda kırmızı "Bitti" + iş bandı (Claude'da yok, söz tablosunda birebir söz yok).
     y.r('function KzKabuk({adim, toplam, geri, kapat, children, alt, cikiyor}) {', 'function KzKabuk({adim, toplam, geri, kapat, children, alt, cikiyor, bant}) {')
     y.r('    <div className="kz-sahne">${children}</div>\n', '    ${bant}\n    <div className="kz-sahne">${children}</div>\n')
     y.r('      <img className="kz-robot" src=${ui.robot} alt="Recla"/>\n',
@@ -285,7 +295,7 @@ def govde_yamala(s, P, kampus):
         '<span>Tek prototip · /app\'in kendisi. Senaryo (A · B · C) ve renk burada ve üst şeritte; telefonda tam ekran.</span>')
     y.r('<li>Sol üstteki ≡ → en üstte iş seçici. Sol alttaki profil de aynı listeyi açar.</li>',
         '<li>Sol üstteki ≡ → en üstte Recla, altında iş seçici. Sol alttaki profil de aynı listeyi açar.</li>')
-    y.r('<span>Recla · Prototip 4 · olgular kayıttan, adaylar örnek</span>', '<span>Recla · tek prototip · olgular kayıttan, adaylar örnek</span>')
+    y.r('<span>Recla · Prototip 4 · olgular kayıttan, adaylar örnek</span>', '<span>Olgular Recla kayıtlarından; adaylar örnek</span>')  # F1 onarım 2 (denetçi N1): "tek prototip" sözü 0
     onarim_yamala(y, P)
     # ONARIM 2 · 17:14 "Kaynak İzi diyecek ders tabiri yerine": /app'in görünen metninde "ders" terimi Kaynak izi olur (örnek müşteri
     #   metinlerindeki "deneme dersi · 4 derslik paket" kurs anlamında, dokunulmaz; kullanıcının sözünün alıntısı birebir kalır)
@@ -296,6 +306,7 @@ def govde_yamala(s, P, kampus):
     esit_yamala(y, P)
     s82_yamala(y)
     esit7_yamala(y, P)
+    uyum_yamala(y)
     return y.s
 
 
@@ -358,10 +369,13 @@ def esit2_yamala(y):
     #     Dokunulmamış komut kutuda tek satır (satır kırmadan, sağı kesik) durur; dokununca satır kırar ve büyür. Sebep: P'de üstte prototip şeridi +
     #     Recla Beyni bandı + renk anahtarı (375'te 227 px) var; komutla iki satıra büyüyen kutu karşılama cümlesinin son satırını örtüyordu
     #     (375×812, ölçüldü). Şunu dene çipi kutuyu doldurunca büyür ve odaklar (canlı :12829).
+    #     Bağımsız denetim 1 Eki bulgu 3: kutu dolu açılınca komut ipucu sanılıyor, ortasına dokunup yazınca "App Store strateji oyKadıköy'deki…" gibi
+    #     karışık mesaj gidiyordu. Kutu BOŞ açılır (yer tutucu ipucu, gerçek metin değil); ilk arama komutu kutuya yazılmaz. Canlı rcIlkAramayiKur kutuyu
+    #     doldurur: fark tek_app_esit E1.0 / E1.s gerekçesinde (canlı kusuru).
     y.r('  const [yazi, setYazi] = useState(""); const ta = useRef();\n',
         '  const [yazi, setYazi] = useState(""); const ta = useRef(); const ilkRef = useRef("");\n'
         '  const boyla = odak => setTimeout(() => { const e = ta.current; if (!e) return; e.style.height = "auto"; e.style.height = Math.min(120, e.scrollHeight) + "px"; if (odak) { try { e.focus({preventScroll: true}); e.setSelectionRange(e.value.length, e.value.length); } catch (x) {} } }, 0);\n'
-        '  useEffect(() => { if (ui.komut) return; const t = ilkArama(ui.is); setYazi(v => !v.trim() || v === ilkRef.current ? t : v); ilkRef.current = t; if (ta.current) ta.current.style.height = ""; }, [ui.aktifIs]);\n'
+        '  useEffect(() => { if (ui.komut) return; setYazi(v => v === ilkRef.current ? "" : v); ilkRef.current = ""; if (ta.current) ta.current.style.height = ""; }, [ui.aktifIs]);\n'
         '  const doldur = t => { setYazi(t); boyla(true); };\n')
     y.r('      <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" ',
         '      <textarea ref=${ta} rows="1" value=${yazi} aria-label="Mesaj" className=${yazi && yazi === ilkRef.current ? "ilk" : null} onFocus=${() => boyla(false)} onBlur=${() => { if (ta.current && yazi === ilkRef.current) ta.current.style.height = ""; }} ')
@@ -646,6 +660,288 @@ S82_APP_YAMA = [
 ]
 
 
+# TEK UYUM (2 Eki · şef Recla Move · kullanıcı 1 Eki 23:5x "recla.app/app claude iphone gibi bile degil"): Claude iPhone referanslarıyla fark kapatma
+#   (plan-anlik/20261001-TEK-UYUM-KARSILASTIRMA, fark listesi). Görünen metin ve textContent aynı kalır (tek_app_esit ekran imzası nav-baslik'i okur).
+UYUM_YAMA = [
+    # ara denetim 2 Eki Y2: aynı ekranda "portalı açık" ↔ "başlanmadı (portal 0, ölçüm 0)". Portal 2 Eki ölçüldü: 200, sayfada "ölçüm henüz yok · Durum Başlanmadı".
+    ('durum: "başlanmadı (portal 0, ölçüm 0)"', 'durum: "başlanmadı (portal açık, ölçüm 0)"'),
+    # bulgu 8: iş sürerken Gönder kapalıydı (yalnız Enter kuyruğa atıyordu); yazı varken Gönder kuyruğa atar (iki kutu). Kuyruk başlığı davranışla aynı söz.
+    ('<button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim() || isD.mesgul} onClick=${gonder}>', '<button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim()} onClick=${gonder}>'),
+    # bulgu 11 (kural 12): durum hep "Çevrimiçi", seçili robot hep "çalışıyor" yazıyordu; iş yokken "Boşta" / "seçili"
+    ('bosta: "Çevrimiçi",', 'bosta: "Boşta",'),
+    ('${aktif ? h`<${Ik} ad="tik"/>Şu an bu robot çalışıyor` : "Bu robotla çalış"}', '${aktif ? h`<${Ik} ad="tik"/>Seçili robot` : "Bu robotla çalış"}'),
+    ('<b>${r.ad}</b><span className="etiket-c olumlu">çalışıyor</span>', '<b>${r.ad}</b><span className="etiket-c olumlu">seçili</span>'),
+    ('<span className="yesil-nokta"></span>${r.ad} çalışıyor</button>', '<span className="yesil-nokta"></span>${r.ad} · seçili</button>'),
+    ('bildir(`${ROBOTLAR[k].ad} çalışıyor · yeni sohbet onunla başlar`', 'bildir(`${ROBOTLAR[k].ad} seçildi · yeni sohbet onunla başlar`'),
+    ('ROBOTLAR[ui.aktifRobot].ad + " çalışıyor. Ne sormak istersin?"', 'ROBOTLAR[ui.aktifRobot].ad + " seçili. Ne sormak istersin?"'),
+    # bulgu 9: genel Esc (çekmece/tabaka/geri) tüketilmiş olayı görmezden gelir: "/" ve "@" menüsünü kapatan Esc sohbetten çıkarmaz
+    ('const f = e => { if (e.key === "Escape") { if (tabakaAcik)', 'const f = e => { if (e.key === "Escape" && !e.defaultPrevented) { if (tabakaAcik)'),
+    # bulgu 9: kutuda @Ad, gönderilen metin '"Ad" (id …)' (iki kutu)
+    ('const gonder = () => { const t = yazi.trim(); if (!t) return; if (IS.mesgul) {', 'const gonder = () => { const t = yk.acik(yazi).trim(); if (!t) return; if (IS.mesgul) {'),
+    ('const gonder = metin => { if (!metin.trim()) return; if (IS.mesgul) { kuyrugaAt(metin);', 'const gonder = metin0 => { const metin = yk.acik(metin0); if (!metin.trim()) return; if (IS.mesgul) { kuyrugaAt(metin);'),
+    # Bağımsız denetim 1 Eki bulgu 5: sabah özeti "recla.app/cryptohighway portalı henüz yok" diyordu; adres 2 Eki 01:5x ölçüldü: canlı ve önizleme 200,
+    #   başlık "CryptoHighway · yapay zekâ görünürlüğü durumu · Recla" (kayıt cryptohighway.md:10 "404 · 28 Sep" bayat). Satoshi's Keyboard cümlesi kayıttan, aynı.
+    ('recla.app/cryptohighway portalı henüz yok. Satoshi', 'recla.app/cryptohighway portalı açık: yapay zekâ görünürlüğü durumu (2 Eki ölçüldü). Satoshi'),
+    # bulgu 6: aynı ada iki sayı (/app 1.203 · 308 ↔ recla.app 191 · 320). İkisi de ölçülü, paydaları farklı: kayıt = kampüste 02-ALTYAZI.md taşıyan klasör
+    #   (Power Up çağrıları, arşiv dahil · pb2_kampus.olc) · müfredat = okunan kart sayısı (kur_ortak.OLCUM kart_biten/kart_suren, recla.app ile aynı tek kaynak).
+    #   /app ikisini de adıyla yazar; müfredat önce (recla.app'teki sayı).
+    ('const kampusAlt = k => `${k.ders.toLocaleString("tr-TR")} kaynak izi${k.ust.length ? " · " + k.ust.join(" · ") : ""}`;',
+     'const kampusSayi = k => (k.mufredat != null ? `müfredat ${k.mufredat.toLocaleString("tr-TR")}${k.suruyor ? " (okuma sürüyor)" : ""} · ` : "") + `${k.ders.toLocaleString("tr-TR")} kayıt`;\n'
+     'const kampusAlt = k => `${kampusSayi(k)}${k.ust.length ? " · " + k.ust.join(" · ") : ""}`;'),
+    ('<code>Masters/${k.klasor}</code> · ${k.ders.toLocaleString("tr-TR")} kaynak izi</p>`;', '<code>Masters/${k.klasor}</code> · ${kampusSayi(k)}</p>`;'),
+    # bulgu 12: Sistemler'de iç süreç notu ("Kullanıcı 28 Eyl 22:34: select system.") görünür metindeydi; yerine paydanın açıklaması
+    ('<span className="alt">${k.ders.toLocaleString("tr-TR")} kaynak izi</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>\n        <div className="grup-alt">Kullanıcı 28 Eyl 22:34: select system. Liste Masters/ klasöründen ölçüldü (${KAMPUS.olcum}).</div></div>',
+     '<span className="alt">${kampusSayi(k)}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>\n        <div className="grup-alt">Müfredat: okunan kaynak izi kartı (recla.app\'teki sayı). Kayıt: altyazılı eğitim videosu ve çağrı kaydı. Liste Masters/ klasöründen ölçüldü (${KAMPUS.olcum}).</div></div>'),
+    # fark 8 · Ayarlar'da yazı boyu · yazı karakteri · kod yazı karakteri · uzun satırları kaydır (Claude Code › Appearance, 28 Eyl 22:33 k1;
+    #   kullanıcı 22:32 "claude iphone gibi yazi karakteri ve olceklendirmesi istiyorum. / ustune wrap ozelligi"). Şeritteki Aa ile aynı kayıt (rc-pb2 · __rcPb2.kur).
+    ('function AyarlarSayfa({geri}) {\n',
+     'function GorunumYazi() {\n'
+     '  const [, yen] = useState(0);\n'
+     '  useEffect(() => { const f = () => yen(x => x + 1); addEventListener("rc-pb2", f); return () => removeEventListener("rc-pb2", f); }, []);\n'
+     '  const P = window.__rcPb2, hal = P ? P.hal() : {olcek: 0, wrap: "acik"};\n'
+     '  const kur = (ad, v) => { haptik(4); if (P) P.kur(ad, v); yen(x => x + 1); };\n'
+     '  return h`<div className="grup"><div className="grup-bas"><span>Yazı</span></div><div className="liste" style=${{"--girinti": "16px"}}>\n'
+     '    <div className="satir gy-boyut"><span className="orta"><span>Yazı boyutu</span><span className="gy-kaydir"><small aria-hidden="true">A</small><input type="range" min="0" max="2" step="1" value=${hal.olcek} aria-label="Yazı boyutu" onInput=${e => kur("olcek", e.target.value)}/><b aria-hidden="true">A</b></span></span></div>\n'
+     '    <div className="satir"><span className="orta"><span>Yazı karakteri</span></span><span className="deger">Sistem</span></div>\n'
+     '    <div className="satir"><span className="orta"><span>Kod yazı karakteri</span></span><span className="deger">SF Mono</span></div>\n'
+     '    <button className="satir" role="switch" aria-checked=${hal.wrap === "acik"} onClick=${() => kur("wrap", hal.wrap === "acik" ? "kapali" : "acik")}><span className="orta"><span>Uzun satırları kaydır</span></span><span className="anahtar" aria-hidden="true" aria-checked=${hal.wrap === "acik"}></span></button>\n'
+     '  </div><div className="grup-alt">Üst şeritteki Aa ile aynı ayar; biri değişince öteki de değişir.</div></div>`;\n'
+     '}\n'
+     'function AyarlarSayfa({geri}) {\n'),
+    ('<${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>\n      <div className="grup"><div className="liste" style=${{"--girinti": "16px"}}>\n        <div className="satir"><span className="orta"><span>Dil</span>',
+     '<${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>\n      <${GorunumYazi}/>\n      <div className="grup"><div className="liste" style=${{"--girinti": "16px"}}>\n        <div className="satir"><span className="orta"><span>Dil</span>'),
+    # fark 4 (sohbet) · sohbetin yazma kutusu ana ekranınkiyle aynı iki satır: [＋ · sistem hapı · mikrofon · gönder]; kaynak izi + kilit kutunun altında.
+    #   Hap form içinde olduğu için type="button" (yoksa basınca mesaj gönderirdi).
+    ('return h`<button className="pb2-hap" aria-label=${"Sistem seç · şu an " + k.ad}', 'return h`<button type="button" className="pb2-hap" aria-label=${"Sistem seç · şu an " + k.ad}'),
+    ('<${KaynakIz}/>\n      <div className="oneriler">', '<div className="oneriler">'),
+    ('<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}><${Ik} ad="yukari"/></button></div>\n      </form></div></div>`}>',
+     '<div className="alt-sat"><button type="button" className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle")}><${Ik} ad="arti"/></button><${SistemHap}/>'
+     '<button type="button" className="yuvarlak" aria-label="Sesle yaz" onClick=${() => ui.tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz")}><${Ik} ad="mikrofon"/></button>'
+     '<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul && !yazi.trim()}><${Ik} ad="yukari"/></button></div></div>\n      </form>'
+     '<div className="kutu-alt"><span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div></div></div>`}>'),
+    # fark 4 · yazma kutusu iki satır (Claude: metin + [＋ · model hapı · mikrofon · gönder]); kilit notu ve kaynak izi kutunun altında tek açıklama satırı
+    ('<${SistemHap}/>\n        <span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span>\n        <button className="yuvarlak" aria-label="Sesle yaz"',
+     '<${SistemHap}/>\n        <button className="yuvarlak" aria-label="Sesle yaz"'),
+    ('<${Ik} ad="yukari"/></button></div><${KaynakIz}/>\n    </div></div>`}>',
+     '<${Ik} ad="yukari"/></button></div>\n    </div><div className="kutu-alt"><span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div></div>`}>'),
+    # fark 3 · sohbet üst çubuğu: ortada kalın ad, altında durum (Claude: "Recla Move / Remote control"); ayraç yalnız metinde
+    ('const bas = h`<div className=${"robot-bas hal-" + hal}><img src=${ui.robot} alt=""/><small className=${hal !== "bosta" ? "canli" : ""}>${k ? k.ad : "Recla"} · ${HAL_YAZI[hal]}</small></div>`;',
+     'const bas = h`<div className=${"robot-bas uyum hal-" + hal}><img src=${ui.robot} alt=""/><b>${k ? k.ad : "Recla"}</b><span className="uyum-ayrac"> · </span><small className=${hal !== "bosta" ? "canli" : ""}>${HAL_YAZI[hal]}</small></div>`;'),
+    # Y11: alt sayfa açıkken kökte rc-tabaka sınıfı (uygulama dışı prototip katmanlarını karartır, tek_app.src.css)
+    ('    const f = e => { if (e.key === "Escape" && !e.defaultPrevented) { if (tabakaAcik)',
+     '    document.documentElement.classList.toggle("rc-tabaka", !!tabakaAcik);\n    const f = e => { if (e.key === "Escape" && !e.defaultPrevented) { if (tabakaAcik)'),
+    # F1 (2 Eki · şef fark listesi): /app'te renk seçimi yok (palet/tema denemeleri /karsilastirma'da); Ayarlar › Görünüm'de yalnız tema (uygulama ayarı)
+    ('\n        <${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>\n      <${GorunumYazi}/>', '</div>\n      <${GorunumYazi}/>'),
+    # F4 (2 Eki · şef fark listesi · Q2: Claude iPhone'da alt sekme çubuğu yok, gezinme sol menü): sekme çubuğu yok → Cevaplar Onay'dan, Adaylar (S14 korunan liste)
+    #   İşler'den (aday listesi robotun çıktısı), Daha menünün altındaki profil dairesinden (Claude: alttaki "R" hesap/ayarlar); ana yazma alanı sekme payını bırakmaz
+    ('      <${BugunKart}/>\n', '      <${BugunKart}/>\n      <div className="liste"><button className="satir" onClick=${() => ui.git("cevap")}><span className="orta"><span>Cevaplar</span><span className="alt">Gelen cevaplar ve yanıt taslakları</span></span><${Ik} ad="ok" s="ok"/></button></div>\n'),
+    ('<div className="icerik"><div className="grup"><div className="grup-alt">Robotların ürettiği her şey: listeler, teklifler, raporlar.</div>\n',
+     '<div className="icerik"><div className="liste"><button className="satir" onClick=${() => ui.git("musteri")}><span className="orta"><span>Adaylar</span><span className="alt">Robotların bulduğu adaylar ve iş ortakları</span></span><${Ik} ad="ok" s="ok"/></button></div><div className="grup"><div className="grup-alt">Robotların ürettiği her şey: listeler, teklifler, raporlar.</div>\n'),
+    ('aria-label=${(ui.kisi || "Profil") + " · işletmeler"} onClick=${secici}>', 'aria-label=${(ui.kisi || "Profil") + " · ayarlar ve daha fazlası"} onClick=${() => { haptik(4); ui.cekmeceKapat(); ui.git("daha"); }}>'),
+    ('<div className="ana-yazim" style=${{paddingBottom: "calc(58px + var(--ga))"}}>', '<div className="ana-yazim" style=${{paddingBottom: "calc(12px + var(--ga))"}}>'),
+    # F10 (2 Eki · anayasa K12 "gerçek veri; sahte canlılık yok"): Bugün kartında hedef kayıttaki taslak kadar (taslak yoksa halka yok, alan boş + tek
+    #   satır neden); cevap satırı gelen cevap kadar; kutlama bildirimindeki sabit "seri 4 gün" kayıttan. Sabah özetinin saati açılış saati (sabit 08:30 yok).
+    ("""  const {data: g} = useGun(); const ui = useUI(); const once = useRef(null);
+  useEffect(() => {
+    if (!g) return;
+    if (once.current != null && once.current < g.hedef && g.onay >= g.hedef) { ui.kutla(); ui.bildir("Günlük hedef tamam · seri 4 gün oldu", {yesil: true}); }
+    once.current = g.onay;
+  }, [g && g.onay]);
+  if (!g) return h`<div className="iskelet"><i style=${{width: "40%"}}></i><i></i><i style=${{width: "70%"}}></i></div>`;
+  const oran = Math.min(1, g.onay / g.hedef), cevre = 2 * Math.PI * 34, seri = g.onay >= g.hedef ? g.seri + 1 : g.seri;""",
+     """  const {data: g0} = useGun(); const {data: bekleyen} = useOnaylar(), {data: cev} = useCevaplar(); const ui = useUI(); const once = useRef(null);
+  // F10: hedef kayıttaki taslak kadar (bugün onaylanan + bekleyen, en çok günlük hedef); taslak yoksa hedef yok
+  const g = g0 && bekleyen && cev ? {...g0, hedef: Math.min(g0.hedef, g0.onay + bekleyen.length)} : null;
+  useEffect(() => {
+    if (!g) return;
+    if (once.current != null && g.hedef && once.current < g.hedef && g.onay >= g.hedef) { ui.kutla(); ui.bildir(`Günlük hedef tamam · seri ${g.seri + 1} gün`, {yesil: true}); }
+    once.current = g.onay;
+  }, [g && g.onay]);
+  if (!g) return h`<div className="iskelet"><i style=${{width: "40%"}}></i><i></i><i style=${{width: "70%"}}></i></div>`;
+  if (!g.hedef) return h`<section className="bugun bugun-bos" aria-label="Bugün">
+    <div className="bugun-metin"><b>Bugün onay bekleyen taslak yok</b><span>${ui.is.yol ? "Robot yeni taslak yazınca burada sayılır." : "MONEY IN yolunu seçince robot ilk taslakları yazar."}</span></div>
+    <div className="kpi"><span>Bu ay iş ortağına dönen</span><b>${g.kazanilan}</b></div>
+  </section>`;
+  const oran = Math.min(1, g.onay / g.hedef), cevre = 2 * Math.PI * 34, seri = g.onay >= g.hedef ? g.seri + 1 : g.seri;"""),
+    ('${[[`${g.hedef} taslağı onayla`, g.onay, g.hedef], ["Gelen cevapları oku", g.cevaplanan, 2]].map(',
+     '${[[`${g.hedef} taslağı onayla`, g.onay, g.hedef], ...(cev.length ? [["Gelen cevapları oku", g.cevaplanan, cev.length]] : [])].map('),
+    ('    sohbet: [{id: "k0", ad: "Sabah özeti", robot: true, onizleme: sabah[0], saat: "08:30", okunmamis: 1}],\n    mesaj: {k0: [{gun: "Bugün 08:30"},',
+     '    sohbet: [{id: "k0", ad: "Sabah özeti", robot: true, onizleme: sabah[0], saat: ACILIS_SAAT, okunmamis: 1}],\n    mesaj: {k0: [{gun: "Bugün " + ACILIS_SAAT},'),
+    ('function isKur(id, t) {\n', '// F10: sabah özeti sayfa açılınca kayıttan yazılır; saati o an (sabit saat yok)\nconst ACILIS_SAAT = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});\nfunction isKur(id, t) {\n'),
+    # F12 (2 Eki · hafıza: iç unvanlar müşteri sayfasında yok): /app'te "Lider robot" 0; Recla Move adı kalır (kullanıcı 28 Eyl 06:47 "Recla Move robotuna girmek")
+    ('const OPERASYON = [["Recla Move", "Lider robot · seni bekliyor", "bekliyor"]', 'const OPERASYON = [["Recla Move", "Robotları ve planı canlandırır · seni bekliyor", "bekliyor"]'),
+    # LOGO (şef [fc9292] 2 Eki · kullanıcı 24 Eyl 02:15 "o da turuncu ucgen logo olacak", soz_topla e0036ab6): menüdeki Recla üçgeni logo, kendi rengini taşır (#C85A3A · Bilinc/recla/marka/recla-ucgen-1024.svg); palet vurgusu değil
+    ('aria-label="Recla · recla.app ana sayfa" tabIndex=${t}><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>',
+     'aria-label="Recla · recla.app ana sayfa" tabIndex=${t}><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'),
+    # F10: sistem robotlarının durumu canlı akıştan okunmuyor → dönen "çalışıyor" simgesi 0 (sahte canlılık yok); dipnot yeşil noktayı (F3) söyler
+    ('["Üç İlke robotu", "Log · recla.app · MONEY IN", "calisiyor"], ["Tip prototipi robotu", "Ana sayfa · /app", "calisiyor"]',
+     '["Üç İlke robotu", "Log · recla.app · MONEY IN", "bosta"], ["Tip prototipi robotu", "Ana sayfa · /app", "bosta"]'),
+    ('Dokun: robot seçilir, çekmecede adı yazar. Dönen simge: çalışıyor · kırmızı nokta: seni bekliyor · boş halka: boşta. Prototipte örnek.',
+     'Dokun: robot seçilir, çekmecede adı yazar. Yeşil nokta: seni bekliyor · boş halka: boşta. Çalışma durumu bu ekranda canlı akıştan okunmuyor; dönen simge yalnız gerçek iş sürerken.'),
+    # F1 + F3 (şef [fc9292] 2 Eki: "kullanılmayan palet tanımları kalksın"): renk anahtarı (#FF0033 ↔ Mevcut /app) /app kaynağından çıkar
+    ('    <${RenkSerit} palet=${palet} degis=${paletDegis}/>\n', ''),
+    ('        <span>Tek prototip · /app\'in kendisi. Senaryo (A · B · C) üst şeritte; #FF0033 ile mevcut /app rengi aşağıdaki anahtarda yan yana. Telefonda tam ekran.</span>\n        <div className="palet-dugmeler">\n          <button aria-pressed=${palet === "ff"} onClick=${() => paletDegis("ff")}><i style=${{background: "#FF0033"}}></i>#FF0033</button>\n          <button aria-pressed=${palet === "mevcut"} onClick=${() => paletDegis("mevcut")}><i style=${{background: "#AE1B39"}}></i>Mevcut /app</button></div>\n',
+     '        <span>Tek prototip · /app\'in kendisi. Telefonda tam ekran.</span>\n'),
+    # F13 (2 Eki · kullanıcı 1 Eki 22:59 "prorottipin içinde farklı prototip aktifleşiyor / ben istemiyorum bunu"): /app'te senaryo seçici 0 (Daha satırı
+    #   yalnız /karsilastirma çerçevesinde); iki yol gerçek: işi olan Yusuf · işi olmayan yeni üye. Karşılama kayıttan: iş yoksa kendiliğinden gelir.
+    #   Yeni üyeye giden yol üründe: Çıkış → giriş → e-posta ile yeni hesap (işi yok) → karşılama (B: 3 iş fikri · ilk 7 gün; oradan "işini bağla" C).
+    ('        <${Satir} ik="hedef" renk="var(--kirmizi)" ad="Prototip: akış ve renk" deger=${ui.akis.toUpperCase() + " · " + (ui.palet === "mevcut" ? "mevcut" : "#FF0033")} onClick=${() => ui.akisAc()}/>',
+     '        ${CERCEVE && h`<${Satir} ik="hedef" renk="var(--kirmizi)" ad="Prototip: akış ve renk" deger=${ui.akis.toUpperCase()} onClick=${() => ui.akisAc()}/>`}'),
+    ('  const [karsilama, setKarsilama] = useState(A.karsilama), [gecis, setGecis] = useState(0), [, setSurum] = useState(0), [giris, setGiris] = useState(!!A.karsilama), [kzAdim, setKzAdim] = useState(0);',
+     '  const [karsilama, setKarsilama] = useState(A.isler.length ? null : A.karsilama || "b"), [gecis, setGecis] = useState(0), [, setSurum] = useState(0), [giris, setGiris] = useState(!A.isler.length && !girisli), [kzAdim, setKzAdim] = useState(0);'),
+    ('        ${giris && h`<${GirisEkrani} gir=${() => setGiris(false)}/>`}', '        ${giris && h`<${GirisEkrani} gir=${adres => adres && A.isler.length ? baslat("b", null, true) : setGiris(false)}/>`}'),
+    ('  const bitir = () => { setCik(true); setTimeout(gir, azHareket ? 0 : 420); };', '  const bitir = x => { setCik(true); setTimeout(() => gir(x), azHareket ? 0 : 420); };'),
+    ('onClick=${bitir}>Google ile devam et</button>', 'onClick=${() => bitir()}>Google ile devam et</button>'),
+    ('        : h`<button className="dg birincil tam" onClick=${bitir}>Bağlantıya tıkladım, devam</button>`}', '        : h`<button className="dg birincil tam" onClick=${() => bitir(adres)}>Bağlantıya tıkladım, devam</button>`}'),
+    ('  const baslat = (a, p) => { veriSifirla(); qc.clear(); if (p) setPalet(p); setAkis(a); setTur(x => x + 1); };',
+     '  const [girisli, setGirisli] = useState(false);\n  const baslat = (a, p, gl) => { veriSifirla(); qc.clear(); if (p) setPalet(p); setGirisli(!!gl); setAkis(a); setTur(x => x + 1); };'),
+    ('akisSor=${tur === 0 && !ilk.akis}/>`;', 'akisSor=${tur === 0 && !ilk.akis} girisli=${girisli}/>`;'),
+    ('function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor}) {', 'function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli}) {'),
+    ('const YOK = "████";', 'const YOK = "████";\n// F13 · F1: /karsilastirma çerçevesinde (prototip gezinmesi) mi; /app sayfasının kendisinde senaryo seçici ve prototip kayıtları (Tasarım kararları) yok\nconst CERCEVE = /^\\/(karsilastirma|pb)(\\/|$)/.test(location.pathname) || window.self !== window.top;'),
+    # F1 onarım 1 (şef [fc9292] · denetçi B4): Tasarım kararları (kaynak kodları D-A2 · K3 · kural 6 · P0-P4) prototip kaydı → yalnız çerçevede; /app'te giriş 0
+    ('        <${Satir} ik="kitap" renk="#0A84FF" ad="Tasarım kararları" deger="Kaynak izi kimlikleri" onClick=${() => ui.push({tur: "kararlar"})}/>\n',
+     '        ${CERCEVE && h`<${Satir} ik="kitap" renk="#0A84FF" ad="Tasarım kararları" deger="Kaynak izi kimlikleri" onClick=${() => ui.push({tur: "kararlar"})}/>`}\n'),
+    (', ["Yardım", "yardim", "yardim"], ["Tasarım kararları", "kitap", "kararlar"]];', ', ["Yardım", "yardim", "yardim"], ...(CERCEVE ? [["Tasarım kararları", "kitap", "kararlar"]] : [])];'),
+    ('        <button className="satir" onClick=${() => ui.push({tur: "kararlar"})}><span className="ikon-kutu" style=${{background: "#0A84FF"}}><${Ik} ad="kitap"/></span><span className="orta"><span>Tasarım kararları</span></span><${Ik} ad="ok" s="ok"/></button>\n',
+     '        ${CERCEVE && h`<button className="satir" onClick=${() => ui.push({tur: "kararlar"})}><span className="ikon-kutu" style=${{background: "#0A84FF"}}><${Ik} ad="kitap"/></span><span className="orta"><span>Tasarım kararları</span></span><${Ik} ad="ok" s="ok"/></button>`}\n'),
+    ('kararlar: {sk: "daha", v: {tur: "kararlar"}},', '...(CERCEVE ? {kararlar: {sk: "daha", v: {tur: "kararlar"}}} : {}),'),
+]
+
+
+# ara denetim Y7: görünür metinde iç dosya adı ve iç kural numarası (kaynak izi kalır, adı okunur olur)
+UYUM_TOPLU = [('cryptohighway.md:', 'CryptoHighway kaydı · satır '), ('CLAUDE.md kural 4', 'Recla kuralı: dış aksiyon açık onay ister'),
+    # F3 (2 Eki · şef fark listesi): kaynaksız kırmızı görünür yüzeyde 0 (PPB vurgusu Recla Beyni yeşili, kaynak kur_palet.PPB_KAYNAK)
+    ('m.content = palet === "mevcut" ? "#F6F4EF" : "#FF0033";', 'm.content = palet === "mevcut" ? "#F6F4EF" : "#F9F9F7";'),
+    ('["Tek canlı kırmızı: #FF0033", "Kullanıcı 28 Eyl 06:29: ', '["Renk: sohbet uygulaması yüzeyi × Recla Beyni vurgusu", "F3 (2 Eki fark listesi, 05:3x düzeltme): kullanıcı 29 Eyl 04:17 \\"rekla beyni calismasindaki renk paletini istiyorum ama claude iphone ile birlesmis halde\\"; zemin, kart ve yazı referans sohbet uygulamasının ölçümü, vurgu Recla Beyni turuncusu #C85A3A, durum ışığı yeşil #34C759; 1 Eki 23:06 eski kırmızı ilgisiz. Önceki söz 28 Eyl 06:29: '),
+    (' Eylem rengi tek; zemin nötr, kırmızı yalnız eylemde ve ilerlemede (60·30·10).', ' Eylem rengi tek; zemin nötr, vurgu yalnız eylemde ve ilerlemede (60·30·10).'),
+    ('Mevcut /app paleti anahtarda ikinci seçenek (kural 6).', 'Palet denemeleri yalnız /karsilastirma\'da; /app tek sürüm.'),
+    ('["Renk: #FF0033 varsayılan, mevcut /app yan yana"', '["Renk: PPB paleti, denemeler /karsilastirma\'da"')]
+
+
+def uyum_yamala(y):
+    for a, b in UYUM_YAMA: y.r(a, b)
+    for a, b in UYUM_TOPLU:
+        if y.s.count(a) < 1: sys.exit(f'EŞLEŞME 0: {a!r}')
+        y.s = y.s.replace(a, b)
+
+
+# F5 (2 Eki · şef fark listesi · T18 "musteri demicez"): /app'in bütün metninde "müşteri" 0. Kelime tools/kur/f5_kelime.json'dan
+#   (kaynak: AD-TABLOSU-SONUC client → iş ortağı · prospect → aday · client'ın alıcısı → alıcı/gelenler [TÜRETİLDİ]); önce özel ifadeler, kalan
+#   her biçim aday'a ekiyle çevrilir; bilinmeyen ek basımı durdurur.
+def musterisiz(s, tam=True):
+    j = json.loads((K / 'tools/kur/f5_kelime.json').read_text())
+    if tam:  # onarım turu 2: Kurallar görüntüsü satır satır anlam tablosundan (tools/kur/f5_kurallar.json); tablo motor kopyasının sha'sına bağlı
+        kt = json.loads((K / 'tools/kur/f5_kurallar.json').read_text()); mk = json.loads((K / 'prototip/motor-kurallari.json').read_text())
+        if kt['motor_sha256'] != mk.get('sha256'): sys.exit('F5: motor-kurallari.json değişmiş, f5_kurallar.json yeniden karar ister')
+        t = {}
+        for x in kt['satirlar']: t.setdefault(str(x['satir']), []).append([x['alan'], x['kaynak_kelime'], x['yeni_kelime']])
+        if s.count('__F5_KURAL__') != 1: sys.exit('F5: __F5_KURAL__ yer tutucusu 1 değil')
+        s = s.replace('__F5_KURAL__', json.dumps({'sha': kt['motor_sha256'], 't': t}, ensure_ascii=True, separators=(',', ':')))
+    for a, b in j['ozel']:
+        if a not in s and tam: sys.exit(f'F5 EŞLEŞME 0: {a!r}')
+        s = s.replace(a, b)
+    def cevir(m):
+        ek = m.group(2)
+        if ek not in j['ek']: sys.exit(f'F5 bilinmeyen ek: {m.group(0)!r}')
+        return ('A' if m.group(1) == 'M' else 'a') + 'day' + j['ek'][ek]
+    s = re.sub(r'([Mm])üşteri(\w*)', cevir, s)
+    def buyuk(m):  # büyük harf (denetçi B12: "§9 MÜŞTERİ BULMA"): ADAY + ekin büyüğü
+        ek = m.group(1).replace('İ', 'i').replace('I', 'ı').lower()
+        if ek not in j['ek']: sys.exit(f'F5 bilinmeyen büyük ek: {m.group(0)!r}')
+        return 'ADAY' + j['ek'][ek].replace('ı', 'I').upper()
+    s = re.sub(r'MÜŞTERİ(\w*)', buyuk, s)
+    assert 'üşteri' not in s and 'ÜŞTERİ' not in s and not re.search(r'(?i)m[üu]şt(?![a-zçğıöşü])', s)  # kesik kök de (C3)
+    if not tam: return s
+    # F14 (2 Eki · kullanıcı 28 Eyl 17:14 "Kaynak İzi diyecek ders tabiri yerine"): /app'in görünen metninde "ders" 0. Örnek işlerdeki kurs
+    #   anlamı (özel ders işi) da "oturum" olur; kaynak anlamı DERS_YAMA'da Kaynak izi oldu.
+    for a, b in F14_KELIME:
+        if a not in s: sys.exit(f'F14 EŞLEŞME 0: {a!r}')
+        s = s.replace(a, b)
+    return s
+
+
+F14_KELIME = [('Kaynak: Bilinc/orkestra/plan-anlik/20260928-APP-DERS.md, APP-TASARIM.md, 20260929-APP-ABC-SONUC.md ve 20260929-PROTOTIP-TALIMAT-ANALIZI/03-ANAYASA.md.',
+               'Kaynak: Recla\'nın tasarım kayıtları (28 Eyl kaynak izi kararları · uygulama tasarımı · 29 Eyl A·B·C sonucu · prototip anayasası).'),
+              ('(APP-DERS: mobil ayrıntılar kapsam dışı)', '(28 Eyl kaynak izi kararları: mobil ayrıntılar kapsam dışı)'),
+              ('4 derslik paket', '4 oturumluk paket'), ('4 derste', '4 oturumda'), ('ilk ders ücretsiz', 'ilk oturum ücretsiz'),
+              ('bir deneme dersi', 'bir deneme oturumu')]
+
+
+# F1 + F3 (şef [fc9292] 2 Eki): /app kaynağında kırmızı tanım 0 — kullanılmayan P0-P4 ve 'mevcut' palet blokları, taban :root kırmızıları
+#   (PPB jetonları onları zaten eziyor; taban PPB değerine çekilir), RenkSerit bileşeni; yorumlardaki eski renk adı "eski kırmızı" olur.
+RENK_ESLE = [('#FF9500', '#8A5A00'), ('#C76A00', '#8A5A00'), ('#FFB340', '#E8B45A'),   # iOS turuncusu · Test modu → Recla Beyni --bekle
+              ('rgba(255,149,0,', 'rgba(138,90,0,'), ('rgba(255,159,10,', 'rgba(232,180,90,'),
+              ('#30D158', '#34C759'),                                                     # iOS koyu yeşil → Recla Beyni --pil
+              ('#1E8E3E', '#1F7A3A'), ('#248A3D', '#1F7A3A'),                             # yeşil metinler → Recla Beyni --iyi
+              ('#FF3B30', '#B3261E'),                                                     # iOS kırmızısı (Bildirimler) → Recla Beyni --kotu
+              ('#0066CC', '#A03F24'),                                                     # CryptoHighway karosu → Recla Beyni --vurgu-metin (beyaz harf 6,50)
+              ('#0A84FF', '#5B564F'),                                                     # iOS mavisi (simgeler) → Recla Beyni --soluk
+              ('#5856D6', '#1B1A17'),                                                     # iOS moru (İşletmeler) → Recla Beyni --sahne
+              # C4 (şef [d03005] 2 Eki · A denetçisi 3. tur): kaynaksız nötr tonlar (iOS sistem grileri; #8E8E93/#1C1C1E'nin tek izi eski test kaydı, kaynak sayılmaz)
+              ('#2B2A28', '#5B564F'), ('#8E8E93', '#5B564F'), ('#636366', '#5B564F'),     # kişi dairesi · gri simge kutuları · BM robot simgesi → Recla Beyni --soluk (beyaz 7,0)
+              ('#1C1C1E', '#20201F'),                                                     # koyu karo → Claude iPhone koyu kart (pb2_katman)
+              ('0 0 0 12px #555,', '0 0 0 12px #363635,')]                                # 1280 telefon çerçevesi halkası → Claude iPhone koyu ayırıcı
+KIRMIZI_YOK = ('#FF0033', '#E0002E', '#AE1B39', '#FF4D6D', '#E93957', '#DA3250', '#FF3D63', '255,0,51', '#D67554', '#E5484D', '#2B2A28', '#8E8E93', '#636366', '#1C1C1E', '12px #555,')
+# F3 05:3x (şef [fc9292]): izinli doygun renkler = Recla Beyni @eeab1bc3 :root ∪ Claude iPhone ölçümü (doygun olan yok); kaynak kur_palet.PPB_KAYNAK
+KAYNAKLI = {'#C85A3A', '#A03F24', '#E07A57', '#F0A188', '#34C759', '#1F7A3A', '#6FC48A', '#B3261E', '#F28B82', '#8A5A00', '#E8B45A'}
+def ic_izsiz(s):
+    """Birleştirme onarım 1 (şef [87765c] · denetçi TEK-BIRLESTIRME-DENETCI-HUKUM §2): yayımlanan sayfanın kaynağında iç klasör yolu 0.
+    TABAN gövdesinin (104ccb0) yorumları Bilinc/… yolu taşıyor; her basımda geri gelmesin diye son geçişte kısaltılır (anlam aynı)."""
+    s = s.replace("(Bilinc/recla/marka/logo-ana/recla-logo-ana.svg)", "(marka: recla-logo-ana.svg)").replace("Bilinc/recla/musteriler/kendi-isi/*.md", "Recla iç kayıtları")
+    s = re.sub(r"\$?/?Bilinc/(orkestra/plan-anlik/|recla/)", "", s)
+    if "Bilinc/" in s:
+        raise SystemExit("DURDU · /app kaynağında iç klasör yolu (Bilinc/) kaldı. BASILMADI")
+    return s
+
+
+def kirmizisiz(s):
+    s, n = re.subn(r'(?:@media[^{]*\{)?html:root\[data-pp="(?:p[0-4])"\][^{]*\{[^{}]*\}\}?|(?:@media[^{]*\{)?html:root\[data-pp="ppb"\]\[data-palet="mevcut"\][^{]*\{[^{}]*\}\}?', '', s)
+    # taban 'mevcut' iç paleti (canlı /app vurgusu #AE1B39) — /app'te seçilemez
+    s, m = re.subn(r'/\* ── palet: mevcut /app [^*]*\*/\n', '', s)
+    s, m2 = re.subn(r'(?:@media \(prefers-color-scheme:dark\)\{)?:root\[data-palet="mevcut"\][^{]*\{[^{}]*\}\}?\n?', '', s)
+    # (baş bölümü bir önceki basımdan okunur: ikinci basımda blok zaten yoktur; kalan kırmızı aşağıdaki sayımla durur)
+    # koyu taban: kırmızı metin/ton/gölge → PPB koyu (Recla Beyni --iyi koyu #6FC48A, yeşil ton)
+    s = s.replace('--kirmizi-metin:#FF3D63;', '--kirmizi-metin:#6FC48A;')
+    s = re.sub(r'rgba\(255,0,51,', 'rgba(52,199,89,', s)
+    for a, b in [('--kirmizi:#FF0033; --vurgu:#FF0033; --avatar-ust:#FF4D6D; --kirmizi-metin:#E0002E; --kirmizi-ton:rgba(52,199,89,.1);',
+                  '--kirmizi:#34C759; --vurgu:#34C759; --avatar-ust:#5B564F; --kirmizi-metin:#1F7A3A; --kirmizi-ton:rgba(52,199,89,.12);'),
+                 ]:
+        if a not in s and b not in s: sys.exit(f'KIRMIZI EŞLEŞME 0: {a!r}')
+        s = s.replace(a, b)
+    i = s.find('const RenkSerit = ('); j = s.find('</div>`;\n', i)
+    if i >= 0: s = s[:i] + s[j + len('</div>`;\n'):]
+    s = s.replace('#FF0033', 'eski kırmızı')
+    # F3 05:3x düzeltme (şef [fc9292] · denetçi B7): iki kaynakta (Claude iPhone · Recla Beyni @eeab1bc3) olmayan doygun renk 0 → en yakın anlamlı jeton
+    for x, y in RENK_ESLE:
+        s = re.sub(re.escape(x), y, s, flags=re.I)
+    # C6 (A denetçisi 4. tur · şef [2480c3] 2 Eki: siyah toptan kabul edilmez): görünen siyah 0 — ada → Claude iPhone #0B0B0B (pb2_katman); gölge ve perdeler
+    #   aynı alfayla Recla Beyni koyu zemini #121110 (beyin/index.html @eeab1bc3) — tek jeton --golge-rgb, her kullanım ona bağlı
+    if s.count('--golge-rgb:') == 0:
+        a0 = ':root{\n  --bg:#F2F2F7;'
+        if s.count(a0) != 1: sys.exit('C6: taban :root başı bulunamadı')
+        s = s.replace(a0, ':root{\n  --golge-rgb:18,17,16;  /* C6: gölge/perde jetonu = Recla Beyni koyu zemin #121110 (@eeab1bc3) */\n  --bg:#F2F2F7;')
+    s = re.sub(r'rgba\(0,\s*0,\s*0,\s*', 'rgba(var(--golge-rgb),', s)
+    for x, y in [('border-radius:20px;background:#000;z-index:61', 'border-radius:20px;background:#0B0B0B;z-index:61'), ('97.5%,#000)', '97.5%,#121110)')]:
+        s = s.replace(x, y)
+    if re.search(r'rgba\(0,\s*0,\s*0,', s): sys.exit('C6: rgba(0,0,0,…) kaldı')
+    # F3 05:3x: doygunluğu > 0,25 olan her renk iki kaynaktan birinde (KAYNAKLI); değilse basım durur
+    def doygun(r_, g_, b_): mx, mn = max(r_, g_, b_), min(r_, g_, b_); return mx and (mx - mn) / mx > .25
+    disari = set()
+    for m in re.finditer(r'#([0-9A-Fa-f]{6})\b', s):
+        h = m.group(1).upper(); rgb_ = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+        if doygun(*rgb_) and '#' + h not in KAYNAKLI: disari.add('#' + h)
+    for m in re.finditer(r'rgba?\((\d+),\s*(\d+),\s*(\d+)', s):
+        rgb_ = tuple(int(x) for x in m.groups())
+        if doygun(*rgb_) and '#%02X%02X%02X' % rgb_ not in KAYNAKLI: disari.add('rgb(%d,%d,%d)' % rgb_)
+    if disari: print('KAYNAKSIZ DOYGUN RENK', sorted(disari)); sys.exit(1)
+    kalan = [k for k in KIRMIZI_YOK if k.lower() in s.lower()]
+    if kalan:
+        for k in kalan:
+            x = s.lower().find(k.lower()); print('KIRMIZI KALDI', k, repr(s[max(0, x - 120):x + 40]))
+        sys.exit(1)
+    return s
+
+
 def s82_yamala(y):
     for a, b in S82_YAMA + S82_APP_YAMA: y.r(a, b)
 
@@ -656,12 +952,14 @@ def kur(kampus):
     assert simdi.count(KOK_DIV) == 1 and taban.count(KOK_DIV) == 1
     bas = simdi[:simdi.index(KOK_DIV)]
     bas = re.sub(r'<style id="' + CSS_ID + r'">.*?</style>\n?', '', bas, flags=re.S)
-    bas = bas.replace('<title>Recla Prototip 4</title>', '<title>Recla · tek prototip</title>')
-    assert bas.count('<title>Recla · tek prototip</title>') == 1
+    bas = bas.replace('<title>Recla Prototip 4</title>', '<title>Recla · satış robotu</title>').replace('<meta name="theme-color" content="#FF0033">', '<meta name="theme-color" content="#F9F9F7">').replace('<meta name="theme-color" content="#F9F9F7">\n', '<meta name="theme-color" content="#F9F9F7">\n<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151515">\n') if '#151515">' not in bas else bas
+    # onarım turu 1 (denetçi B11): açık meta yalnız açık temada; koyuda #151515 (ilk eşleşen meta kazanır)
+    bas = bas.replace('<meta name="theme-color" content="#F9F9F7">', '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F9F7">')
+    assert bas.count('<title>Recla · satış robotu</title>') == 1
     govde = govde_yamala(taban[taban.index(KOK_DIV):], parcalar(), kampus)
     css = (K / 'tools/kur/tek_app.src.css').read_text()
     bas = re.sub(r'<header class="app-ust">.*?</script>\n', '', bas, flags=re.S)
-    (K / 'app/index.html').write_text(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + '</style>\n' + APP_UST + govde)
+    (K / 'app/index.html').write_text(ic_izsiz(kirmizisiz(musterisiz(bas + '<style id="' + CSS_ID + '">\n' + css + APP_UST_CSS + '</style>\n' + APP_UST + govde))))
 
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──
@@ -677,6 +975,7 @@ def serit(surum=None):
     v = json.loads(VERI.search(yapi.read_text()).group(1))
     a = [list(x) for x in v['harita']['app'][0][1]]
     a = [x for x in a if x[1] != 'a-sohbetler']
+    for x in a: x[0] = musterisiz(x[0], False) if 'üşteri' in x[0] else x[0]  # F5: Gezin haritasında da "müşteri" 0 (Müşteriler → Adaylar)
     i = next(j for j, x in enumerate(a) if x[1] == 'a-konusma')
     if not any(x[1] == 'a-aktifisler' for x in a): a.insert(i + 1, ['Aktif İşler', 'a-aktifisler'])
     if not any(x[1] == 'a-sistemsec' for x in a):
@@ -730,12 +1029,12 @@ def sina():
     say('varsayılan etiket: Aktif İşler · İşler · Yeni iş', 'const ETIKET_SEN = {ad: "Senin adların", aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};' in g)
     say('sabit "Sohbetler" metni 0 (yalnız ETIKET)', not re.search(r'[">]Sohbetler["<]', g))
     say('"Çıktılar" / "Şu an çalışılanlar" yalnız ETIKET_DERS satırında', all('const ETIKET_DERS' in ln for ln in g.splitlines() if 'Şu an çalışılanlar' in ln or 'Çıktılar' in ln))
-    say('menü üstünde Recla + yatay üçgen, recla.app bağlantısı', 'className="cm-marka" href="/"' in g and UCGEN_YATAY + 'Recla</a>' in g)
+    say('menü üstünde Recla + yatay üçgen, recla.app bağlantısı', 'className="cm-marka" href="/"' in g and UCGEN_YATAY.replace('fill="currentColor"', 'fill="#C85A3A"') + 'Recla</a>' in g)  # LOGO kendi rengi (2 Eki)
     say('sistem hapı + kaynak izi + bağlam ekle', all(x in g for x in ('<${SistemHap}/>', '<${KaynakIz}/>', 'function BaglamTabaka')))
     say('"Daha agresif" 1 düğme', g.count('/>Daha agresif</button>') == 1)
     say('B: 7 fikir + 2-6 hafta', g.count('{id: "f') == 7 and '2-6 hafta' in g)
     say('C: gerçek/örnek etiketi', '"gerçek": "olcu"' in g and '"örnek": "ornek-e"' in g)
-    say('#FF0033 vurgu var', '#FF0033' in s)
+    say('F3: PPB vurgusu Recla Beyni yeşili (#34C759), görünür #FF0033 0', '#34C759' in s and '["Tek canlı kırmızı: #FF0033"' not in g)
     say('ilk ekran süzülme sonlu', '.karsila img{animation-iteration-count:2}' in s)
     # S5-1 (kural 12): yalnız ilk ekran değil, /app'teki HER sonsuz animasyon kuralı, sonra gelen aynı seçicili kuralla sonlu tur alır
     acik = sonsuz_acik(s)
@@ -743,9 +1042,9 @@ def sina():
     # S3-3: sol panel (.yan-not) sahneden taşmaz → ortalama onu Recla Beyni bandının durum satırına bindirmez (ölçüm: tek_app_durum.mjs)
     say('sol panel sahnenin içinde, sığmazsa kendi içinde kayar (S3-3)', re.search(r'\.yan-not\{[^}]*max-height:calc\(100% \+ 8px\)[^}]*overflow-y:auto', s) is not None)
     # S11-2 (kural 6): sol panel görünmezken renk anahtarı sahnenin üstünde; sol panel görünürken gizli (ölçüm: tek_app_renk.mjs)
-    say('renk anahtarı (#FF0033 ↔ Mevcut /app) sahnenin üstünde, sol panel görünmezken (S11-2)',
-        'const RenkSerit' in g and '<${RenkSerit} palet=${palet} degis=${paletDegis}/>\n    <div className="sahne">' in g
-        and '@media (min-width:960px) and (min-height:700px){.renk-serit{display:none}}' in s and '#kok{display:flex;flex-direction:column}' in s)
+    # F1 + F3 (2 Eki şef [fc9292]): S11-2 renk anahtarı kalktı (seçim yalnız /karsilastirma'da)
+    say('renk anahtarı (#FF0033 ↔ Mevcut /app) /app\'te 0 (F1 · F3)',
+        'RenkSerit' not in g and '<div className="sahne">' in g and '#kok{display:flex;flex-direction:column}' in s)
     say('tek-app CSS bir kez', s.count('<style id="' + CSS_ID + '">') == 1)
     kar = g[g.index('const KARARLAR = ['):g.index('];', g.index('const KARARLAR = ['))]
     say('kararlar: yasak adlar 0 (Claude · Projects · Artifacts · Scheduled · Recents · Son Sohbet · model)', not any(w in kar for w in ('Claude', 'Projects', 'Artifacts', 'Scheduled', 'Recents', 'Son Sohbet', 'model', 'Model')))
@@ -755,12 +1054,12 @@ def sina():
     say('müşteri detayı: durum · Recla\'ya sor · Mesajlaşma', all(x in g for x in ('LEAD_DURUM', "Recla'ya sor (bu lead için)", 'Mesajlaşma')))
     say('"Gönder" etiketi 0', 'aria-label="Gönder"' not in g)
     # S14-2: korunan 4 ekran canlıdaki işlevle (ölçüm: tek_app_esit.mjs); burada yalnız yapı kapısı
-    say('S14-2 karşılama: canlının 3 başlangıç adımı', all(x in g for x in ('["İlk müşteri adaylarını bul"', '["İlk taslağı hazırla ve onayla"', '["Göndermek için Gmail\'i bağla"')))
+    say('S14-2 karşılama: canlının 3 başlangıç adımı', all(x in g for x in ('["İlk adayları bul"', '["İlk taslağı hazırla ve onayla"', '["Göndermek için Gmail\'i bağla"')))
     say('S14-2 geri bildirim: kopyala + yönerge kullanıcı balonu + Yeniden sorusu', all(x in g for x in ('aria-label="Kopyala"', 'const YENIDEN_SORU', 'if (yon) { gecmisEkle(yon); ekle({kim: "s", metin: yon}); }')))
     say('S14-2 robot kartı: canlı adım komutu gider, uydurma kural 0', 'const CANLI_ROBOT = {' in g and 'ui.yeniSohbet(a[2]' in g and 'Bu üç satır örnek' not in g)
     say('S14-2 müşteri: durum bildirimi + kazanıldı tutarı + canlı istem', all(x in g for x in ('`Durum: ${LEAD_ETIKET[k]}', 'kazanıldı. Satış tutarı (TL)?', 'SOR_ISTEM[k](leadBaglam(m), dur)')))
     # S14-2 deneme 2: karşılamanın canlı işlevleri + müşteri durumunun kaydı (ölçüm: tek_app_esit.mjs E1.0-E1.dene · E4.kalici)
-    say('S14-2 ilk arama komutu: canlı üç kalıp, gönderilmez', all(x in g for x in ('bölgesindeki ${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.', '${ne}. Bu işi alabilecek 20 yeni lead ara.', 'const t = ilkArama(ui.is); setYazi(')))
+    say('denetim bulgu 3: yazma kutusu boş açılır (ilk arama komutu kutuya yazılmaz; ilkArama kuralı canlıyla aynı kalır)', all(x in g for x in ('bölgesindeki ${kim} için 20 yeni lead ara. Onlara ${ne} satıyorum.', '${ne}. Bu işi alabilecek 20 yeni lead ara.', 'setYazi(v => v === ilkRef.current ? "" : v); ilkRef.current = "";')) and 'const t = ilkArama(ui.is); setYazi(' not in g)
     say('S14-2 karşılama sırası: test bandı → Başlangıç → Durum → Şunu dene, MONEY IN kartından önce', 0 < g.index('<div className="icerik kd-ust">') < g.index('<div className="baslangic">') < g.index('<${KarsilaDurum}/>') < g.index('<${SunuDene} doldur=${doldur}/>') < g.index('<${ParaKart}/>'))
     say('S14-2 Şunu dene 4 çip + hedef kitle kısa adı (split ·)', g.count('["Bekleyenleri göster", ') == 1 and 'split("·")[0].trim()' in g and 'icpKisa(is) ? `${icpKisa(is)} segmentinde 10 yeni lead ara`' in g)
     say('S14-2 müşteri durumu kayıtta (sayfa durumu 0), listede durum', 'const [durS, setDur]' not in g and 'const d = m.durum || ilkDurum(m)' in g and '${LEAD_ETIKET[m.durum || ilkDurum(m)]} · ${m.tur}' in g)
@@ -788,9 +1087,9 @@ def sina():
     # S8-2 (yasak 1 · kural 6): seçim isteyen akış tabakası 0, kendiliğinden açılış 0, #a-prototip Daha'ya, Daha satırı Gezin'i açar (ölçüm: tek_app_akis.mjs)
     # S14-2 tur 5: robot çalışırken (ESIT7) · canlı metinleri birebir; sonsuz animasyon yok
     say('S14-2 tur 5 çalışırken: ilerleme paneli + İptal + canlı iptal cümlesi + araç etiketi',
-        all(x in g for x in ('function IsPaneli({p})', 'aria-label="İptal et"', '"İptal edildi. İstenirse yeniden başlatılabilir."', '"İptal ediliyor…"', '"Plan hazır"', 'recla_search_leads: "Lead aranıyor (Google Places)"')) and g.count('isCalis(id, ui.aktifIs,') == 3)
+        all(x in g for x in ('function IsPaneli({p})', 'aria-label="İptal et"', '"İptal edildi. İstenirse yeniden başlatılabilir."', '"İptal ediliyor…"', '"Tamamlandı"', 'recla_search_leads: "Lead aranıyor (Google Places)"')) and g.count('isCalis(id, ui.aktifIs,') == 3)
     say('S14-2 tur 5 kuyruk: meşgulken gönderim kuyruğa, başlık · ↺ · düzenle · × · bitiş notu (kendiliğinden gönderim 0)',
-        'if (t && IS.mesgul) { kuyrugaAt(t);' in g and all(x in g for x in ('Sırada ${is.kuyruk.length} mesaj · Recla bitince işlenir', '↺ Şimdiki işi iptal et', 'title="Düzenle (composer\'a alır)"', '⏳ ${m.n} mesajın kuyrukta bekliyor.', '>Sıradakini gönder</button>', '>Hepsini sil</button>', '"Recla çalışıyor… mesaj yaz, sıraya girer"', 'ipuGoster(is7.mesgul, ipucu)', 'ipuGoster(isD.mesgul, ipucu)'))
+        'if (t && IS.mesgul) { kuyrugaAt(t);' in g and all(x in g for x in ('Sırada ${is.kuyruk.length} mesaj · iş bitince “Sıradakini gönder” ile gider', '↺ Şimdiki işi iptal et', 'title="Düzenle (composer\'a alır)"', '⏳ ${m.n} mesajın kuyrukta bekliyor.', '>Sıradakini gönder</button>', '>Hepsini sil</button>', '"Recla çalışıyor… mesaj yaz, sıraya girer"', 'ipuGoster(is7.mesgul, ipucu)', 'ipuGoster(isD.mesgul, ipucu)'))
         and g.count('if (IS.mesgul) { kuyrugaAt(') == 4)
     say('S14-2 tur 5 yazma kutusu: ↓ Yeni mesaj · / komutları (8) · @ müşteri · ↑ ↓ geçmiş iki kutuda',
         all(x in g for x in ('>↓ Yeni mesaj</button>', 'aria-label="En aşağı kay"', '{cmd: "/cancel", label: "Mevcut işi iptal"', '>Eşleşen lead yok</div>', '>Aranıyor…</div>')) and g.count('= useYazimEk(yazi, setYazi,') == 2 and g.count('if (yk.tus(e)) return;') == 2)
@@ -809,9 +1108,10 @@ def sina():
         all(x not in g for x in ('AkisTabaka', 'Bu akışı başlat', 'if (akisSor)', 'prototip: akisAc', 'className=${"akis-kart"'))
         and all(x in g for x in ('const gezinAc = () =>', 'const akisAc = () => gezinAc();', 'prototip: {sk: "daha"}', 'if (d === "prototip") satiraKaydir(')))
     # S8-2 deneme 2: sol panelde A/B/C düğme kümesi 0 · panel cümlesi seçim istemez · S11-2 renk anahtarı yerinde (iki düğme)
-    say('S8-2 sol panel: A/B/C düğmesi 0 · "seç" 0 · S11-2 renk anahtarı yerinde',
-        '<div className="akis-dugmeler">' not in g and 'Akışı ve rengi seç' not in g and S82_APP_YAMA[0][1] in g
-        and g.count('<div className="palet-dugmeler">') == 1)
+    # F1 + F3 (2 Eki): renk anahtarı da /app'ten kalktı (palet karşılaştırması /karsilastirma'da)
+    say('S8-2 sol panel: A/B/C düğmesi 0 · "seç" 0 · F1 renk anahtarı 0 · kırmızı tanım 0',
+        '<div className="akis-dugmeler">' not in g and 'Akışı ve rengi seç' not in g
+        and '<div className="palet-dugmeler">' not in g and 'RenkSerit' not in g and not any(k.lower() in g.lower() for k in KIRMIZI_YOK))
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')
@@ -823,6 +1123,16 @@ if __name__ == '__main__':
     if '--sina' in a and len(a) == 1: sys.exit(0 if sina() else 1)
     surum = (a[a.index('--surum') + 1], a[a.index('--surum') + 2]) if '--surum' in a else None
     kampus = json.loads((K / 'tools/kur/pb2-kampus.json').read_text())
+    # bulgu 6: müfredat sayısı recla.app ile aynı formülden (kur_ortak.olcum: Bilinc/kartlar/<alan>/*.md; bitmiş külliyat KAYITLI_KART ile tutmalı).
+    #   kur_ortak içe aktarılmaz: modül yüklenirken skill kapısı (KAYITLI_SKILL, şef kararı) bu üreticiyle ilgisiz bir sayıda durdurabiliyor (2 Eki: disk 18 ↔ 17).
+    kartlar = K.parents[1] / 'Bilinc' / 'kartlar'
+    kayitli = dict(re.findall(r'"([a-z-]+)": (\d+)', re.search(r'^KAYITLI_KART\s*=\s*\{(.*?)\}', (K / 'tools/kur/kur_ortak.py').read_text(), re.M).group(1)))
+    for x in kampus['kampus']:
+        n = sum(1 for _ in (kartlar / x['klasor']).glob('*.md')) if (kartlar / x['klasor']).is_dir() else 0
+        if x['klasor'] in kayitli:
+            if n != int(kayitli[x['klasor']]): sys.exit(f"DURDU · bitmiş külliyat {x['klasor']}: diskte {n}, kayıtlı {kayitli[x['klasor']]}")
+            x['mufredat'] = n
+        elif n: x['mufredat'], x['suruyor'] = n, True
     kur(kampus)
     v = serit(surum)
     ok = sina()

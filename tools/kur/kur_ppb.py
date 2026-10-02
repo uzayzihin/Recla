@@ -33,9 +33,17 @@ def sayfalar():
         if s.count(BAS) == 1 and s.count(SON) == 1: yield p, r, s
 
 
+YALNIZ_PPB = re.compile(r'(?:@media[^{]*\{)?html:root\[data-pp="(?:p[0-4])"\][^{]*\{[^{}]*\}\}?|(?:@media[^{]*\{)?html:root\[data-pp="ppb"\]\[data-palet="mevcut"\][^{]*\{[^{}]*\}\}?')
+
+
+def yalniz_ppb(css):
+    """F1 + F3 (şef 2 Eki): /app'te palet seçimi yok → P0-P4 ve 'mevcut' iç paleti (#FF0033 · #E0002E · #AE1B39) /app'e yazılmaz; karşılaştırma /karsilastirma'da."""
+    return YALNIZ_PPB.sub('', css)
+
+
 def app_palet(s):
     i = s.index(PALET_BAS); j = s.index('</style>', i)
-    return s[:i] + kp.css(True) + s[j:]
+    return s[:i] + yalniz_ppb(kp.css(True)) + s[j:]
 
 
 def gom(src, yapi, surum=None):
