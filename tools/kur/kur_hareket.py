@@ -3,6 +3,7 @@
 
   python3 tools/kur/kur_hareket.py          robots/hareket/index.html basar (RECLA_HEDEF, varsayılan depo kökü)
   python3 tools/kur/kur_hareket.py --sina   kırmızı (anlık dosyaya iz enjekte → basım DURUR) + yeşil
+  python3 tools/kur/kur_hareket.py --ic-terim-yerinde   canlı betiğe iç terim süzgeci (icTerim) basılı iki sayfaya yerinde
 
 VERİ: iki katman, aynı biçim (0078 robot_hareket_oku() cevabı):
   basılı  tools/kur/hareket-son.json · `python3 tools/kur/hareket.py --anlik tools/kur/hareket-son.json` yazar.
@@ -198,6 +199,70 @@ def ic_maske(s):
         s = re.sub(r"(?<![%s])%s(?![%s])" % (_HARF, re.escape(a), _HARF),
                    lambda m, b=b: (("İ" if b[0] == "i" else b[0].upper()) + b[1:]) if m.group(0)[0].isupper() else b, s, flags=re.I)
     return None if re.search(r"(?<![%s])%s" % (_HARF, IC_KOK), s, re.I) else s
+
+
+# B52b: canlı satırın görünen metninde yapım düzeninin iç terimi (fiş · başsız · eylem defteri) ve "prototip" yok. Tarayıcı aynı
+#   dönüşümü yapar: tablolar ve desenler kur_kelime'den basılır (ic_terim · prototip_cevir; tek kaynak), sözcük karşılıkları Python
+#   işlevinin kendi çıktısıdır. Geriye bakış "(^|[^…])" ön yakalamasına çevrilir (eski tarayıcıda da derlenir); Python'un \w'si \p{L}\p{N}_.
+#   Dizgelerde Türkçe harf ve ünlüler \u kaçışlı (hiçbir sözcük düz yazılmaz): sayfa katmanı (kur_kelime --bas) betikteki sözlüğe dokunmaz. Ham veri değişmez, yalnız gösterilen metin.
+def _js_desen(rx):
+    m = re.match(r"\(\?<!\[(.*?)\]\)", rx.pattern)
+    assert m, ("baştaki geriye bakış bekleniyordu", rx.pattern)
+    w = lambda x: x.replace("\\w", "\\p{L}\\p{N}_")
+    assert "(?<" not in rx.pattern[m.end():], rx.pattern
+    return "(^|[^" + w(m.group(1)) + "])" + w(rx.pattern[m.end():])
+
+
+def _js_kac(o):
+    return re.sub(r"\\u[0-9a-fA-F]{4}|\\.|[aeiouAEIOU]", lambda m: m.group(0) if m.group(0)[0] == "\\" else "\\u%04x" % ord(m.group(0)),
+                  json.dumps(o, ensure_ascii=True))
+
+
+def ic_terim_tablo():
+    sayi = _KW.ic_terim("7 fiş")
+    t = {"kalip": [list(p) for p in _KW.IC_TERIM], "sayi": _js_desen(_KW.IC_TERIM_SAYI), "sayiY": sayi[1:],
+         "no": _js_desen(_KW.IC_TERIM_NO), "fis": _js_desen(_KW.IC_TERIM_FIS),
+         "fisSoz": {e: _KW.ic_terim("fiş" + e) for e in _KW._FIS_EK},
+         "bas": _js_desen(_KW.IC_TERIM_BASSIZ), "basSoz": _KW.ic_terim("başsız"),
+         "pkalip": [list(p) for p in _KW.PROTOTIP_KALIP], "proto": _js_desen(_KW.PROTOTIP),
+         "protoSoz": {e: _KW.prototip_cevir("prototip" + e) for e in _KW._PROTO_EK}}
+    assert sayi.startswith("7 ") and t["basSoz"] and not any(_KW.IC_TERIM_GOVDE.search(y) or _KW.PROTOTIP.search(y)
+                                                            for y in list(t["fisSoz"].values()) + list(t["protoSoz"].values()) + [t["basSoz"]])
+    return t
+
+
+IC_TERIM_JS = ('  var IC_TR=__IC_TR__; function icTerim(s){ if(typeof s!=="string"||!s) return s; var T=IC_TR, R; '
+               'try{ R=[new RegExp(T.sayi,"gu"),new RegExp(T.no,"gu"),new RegExp(T.fis,"gu"),new RegExp(T.bas,"gu"),new RegExp(T.proto,"gu")]; }catch(e){ return s; } '
+               'var has=function(o,k){ return Object.prototype.hasOwnProperty.call(o,k); }, ust=function(y){ return y.replace(/i/g,"\\u0130").toUpperCase(); }, '
+               'bas1=function(y){ return y.charAt(0).toUpperCase()+y.slice(1); }; '
+               'T.kalip.forEach(function(p){ s=s.split(p[0]).join(p[1]); }); '
+               's=s.replace(R[0],function(m,on,n){ return on+n+T.sayiY; }).replace(R[1],function(m,on,k){ return on+k; }); '
+               's=s.replace(R[2],function(m,on,k,ek){ var u=k===k.toUpperCase(), e=u?ek.replace(/\\u0130/g,"i").replace(/I/g,"\\u0131").toLowerCase():ek; '
+               'if(!has(T.fisSoz,e)) return m; var y=T.fisSoz[e]; return on+(u?ust(y):(k.charAt(0)!==k.charAt(0).toLowerCase()?bas1(y):y)); }); '
+               's=s.replace(R[3],function(m,on,b){ return on+(b!==b.toLowerCase()?bas1(T.basSoz):T.basSoz); }); '
+               'T.pkalip.forEach(function(p){ s=s.split(p[0]).join(p[1]); }); '
+               'return s.replace(R[4],function(m,on,k,ek){ if(!has(T.protoSoz,ek)) return m; var y=T.protoSoz[ek]; '
+               'return on+(k===k.toUpperCase()?ust(y):(k.charAt(0)!==k.charAt(0).toLowerCase()?bas1(y):y)); }); }\n')
+# Çağrı noktaları: betiğin gösterdiği canlı metin (satır metni · konuşma özeti · ajan özeti · log adımı) icTerim'den geçer.
+IC_TERIM_CAGRI = (('icMaske(l==="en"?r.en:r.tr)', 'icTerim(icMaske(l==="en"?r.en:r.tr))'),
+                  ("var ozm=icMaske(r.ozet);", "var ozm=icTerim(icMaske(r.ozet));"),
+                  ('el("li","ha-adim",k.ozet)', 'el("li","ha-adim",icTerim(k.ozet))'),
+                  ('(a[2]?" · "+a[2]:"")', '(a[2]?" · "+icTerim(a[2]):"")'))
+IC_TERIM_CAPA = ("return IC_KOK.test(s)?null:s; }\n", 'var K=document.querySelector("[data-ha]"); if(!K) return;\n')
+
+
+def ic_terim_kat(doc):
+    """(yeni metin, eklenen tanım sayısı). Betiğe icTerim tanımını çapadan sonra ekler (varsa yeniler), çağrı noktalarını sarar.
+    Yinelenince aynı sonucu verir."""
+    doc = re.sub(r"(?m)^  var IC_TR=.*\n", "", doc)
+    for e, y in IC_TERIM_CAGRI:
+        doc = doc.replace(y, e).replace(e, y)
+    sn = IC_TERIM_JS.replace("__IC_TR__", _js_kac(ic_terim_tablo()))
+    n = 0
+    for c in IC_TERIM_CAPA:
+        n += doc.count(c)
+        doc = doc.replace(c, c + sn)
+    return doc, n
 
 
 def ozet_html(r):
@@ -639,6 +704,12 @@ JS = r"""
 
 
 def js(tam=False):
+    j, n = ic_terim_kat(_js_ham(tam))
+    assert n == 1 and j.count("icTerim(icMaske(") == 2, n
+    return j
+
+
+def _js_ham(tam):
     return (JS.replace("__KAYNAK__", KAYNAK_TAM if tam else KAYNAK_OZET)
               .replace("__ROBOT__", json.dumps(ROBOT_AD, ensure_ascii=False))
               .replace("__SONUC__", json.dumps(SONUC_AD, ensure_ascii=False))
@@ -830,6 +901,12 @@ JS_AJAN = r"""
 
 
 def js_ajan():
+    j, n = ic_terim_kat(_js_ajan_ham())
+    assert n == 1 and j.count("icTerim(") == 3, n
+    return j
+
+
+def _js_ajan_ham():
     return (JS_AJAN.replace("__ROL__", json.dumps({k: list(v) for k, v in H.ROL_AD.items()}, ensure_ascii=False))
             .replace("__TUS__", json.dumps({k: list(v) for k, v in H.TUS_AD.items()}, ensure_ascii=False))
             .replace("__SONUC__", json.dumps({k: list(v) for k, v in AJAN_SONUC_AD.items()}, ensure_ascii=False))
@@ -1304,6 +1381,25 @@ def sina_ic_iz_yerinde():
     return True
 
 
+# Canlı betikteki iç terim süzgeci, tam basım koşmadan basılı sayfalara yerinde: /robots/hareket (liste + ajan betiği) ve /robots
+#   (canlı hareket kutusu). Sayfanın öteki katmanları korunur; yalnız betiğe icTerim tanımı eklenir ve çağrı noktaları sarılır.
+IC_TERIM_SAYFA = (("robots/hareket/index.html", 2), ("robots.html", 1))
+
+
+def ic_terim_yerinde_bas():
+    hedef = pathlib.Path(os.environ.get("RECLA_HEDEF", str(KUR.parent.parent)))
+    for ad, beklenen in IC_TERIM_SAYFA:
+        yol = hedef / ad
+        doc = yol.read_text(encoding="utf-8")
+        yeni, n = ic_terim_kat(doc)
+        sarili = sum(yeni.count(y) for _, y in IC_TERIM_CAGRI)
+        if n != beklenen or sarili != 2 * beklenen or "icMaske(r.ozet);" in yeni.replace("icTerim(icMaske(r.ozet));", ""):
+            raise HareketSayfaDurdu("%s: çapa %d (beklenen %d) · sarılı çağrı %d. BASILMADI" % (ad, n, beklenen, sarili))
+        if yeni != doc:
+            yol.write_text(yeni, encoding="utf-8")
+        print("%s · iç terim süzgeci yerinde: tanım %d · sarılı çağrı %d · %d → %d bayt" % (ad, n, sarili, len(doc), len(yeni)))
+
+
 def sina():
     """Kırmızı: anlık dosyaya (a) serbest metin etiket (b) müşteri adı taşıyan tr (c) dış kanıt yolu (d) fazla alan
     (e) e-posta → basım DURMALI, yazılan dosya 0. Yeşil: gerçek anlık dosya basılır."""
@@ -1446,6 +1542,8 @@ def sina():
 if __name__ == "__main__":
     if "--sina-ic-iz" in sys.argv:
         sina_ic_iz_yerinde()
+    elif "--ic-terim-yerinde" in sys.argv:
+        ic_terim_yerinde_bas()
     elif "--ic-iz-yerinde" in sys.argv:
         sina_ic_iz_yerinde()
         ic_iz_yerinde_bas()
