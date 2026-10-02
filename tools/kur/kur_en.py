@@ -35,6 +35,8 @@ def uygula(s, m):
                 out.append(t); continue                                    # yorum ve betik/stil bloğu: içine dokunulmaz
             kap, a = ad(t)
             if a == 'body' and not kap: govde = True
+            if a == 'title' and not kap and 'data-tr=' in t:
+                t = re.sub(r'\s+data-(?:tr|en)="[^"]*"', '', t)               # önceki basımın <title> nitelikleri kalkar
             if a and not kap:
                 for n in NITELIK:
                     v = re.search(r'\s%s="([^"]*)"' % n, t)
@@ -54,8 +56,8 @@ def uygula(s, m):
         tek = a and not kap and a not in BOS and ad(sonraki) == (True, a)
         if tek and 'data-tr=' in onceki:
             kullanilan.add(k); out.append(t); continue                     # zaten basılı (tekrar koşu)
-        if not govde and a != 'title':
-            out.append(t); continue                                        # <head> içinde yalnız <title>
+        if not govde or a == 'title' or 'Son güncelleme' in k:
+            out.append(t); continue                                        # <head> ve <title> çevrilmez (başlık kapısı düz <title> ister) · "Son güncelleme" satırı tarih kapısının biçimidir
         kullanilan.add(k)
         if tek:
             out[-1] = nitelik_ekle(onceki, ' data-tr="%s" data-en="%s"' % (A(k), A(m[k]))); out.append(t)
@@ -75,12 +77,14 @@ def main(sina=False):
         p = K / sayfa; s = p.read_text(encoding='utf-8')
         y, kul = uygula(s, m)
         mc = {N(html.unescape(x)) for x in re.findall(r'<meta\b[^>]*\scontent="([^"]*)"', s)}
+        mc |= {N(html.unescape(x)) for x in re.findall(r'<title\b[^>]*>([^<]*)</title>', s)}
+        mc |= {k for k in m if 'Son güncelleme' in k}
         meta = {k for k in m if k not in kul and k in mc}
         eksik = sorted(set(m) - kul - meta)
         if re.search(r'data-tr="[^"]*"[^>]*>\s*<span data-tr=', y): hata.append('%s: çift sarma' % sayfa)
         if eksik: hata.append('%s: sayfada bulunmayan anahtar %d · %s' % (sayfa, len(eksik), eksik[:2]))
         toplam += len(kul)
-        print('  %-42s anahtar %d · basılan %d · meta (çevrilmez) %d · eksik %d' % (sayfa, len(m), len(kul), len(meta), len(eksik)))
+        print('  %-42s anahtar %d · basılan %d · meta/başlık/tarih satırı (çevrilmez) %d · eksik %d' % (sayfa, len(m), len(kul), len(meta), len(eksik)))
         if y != s:
             yazilan += 1
             if not sina: p.write_text(y, encoding='utf-8')
