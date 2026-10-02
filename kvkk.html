@@ -75,6 +75,12 @@
   <h3>1.4. Ödeme Verileri</h3>
   <p>Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.</p>
 
+  <!-- kur_hukuk:teshis -->
+  <h3 id="teshis">1.5. Teşhis Formu ve Teşhis Kutusu</h3>
+  <p>Ana sayfadaki teşhis formuna yazdığınız ad, telefon, işletme adı, e-posta (isteğe bağlı), e-postayla haber alma tercihi (isteğe bağlı) şu yoldan işlenir: Vercel (Frankfurt) → Amazon Web Services (AWS Frankfurt) → Supabase (Frankfurt) → Resend (İrlanda).</p>
+  <p>Teşhis kutusuna yazdığınız işletme adı, şehir ile IP adresinizin anahtarlı özeti (günlük kullanım sınırı için) şu yoldan işlenir: Vercel (Frankfurt) → Amazon Web Services (AWS Frankfurt) → Google Gemini (████).</p>
+  <!-- /kur_hukuk:teshis -->
+
   <h2>2. Verilerin İşlenme Amacı</h2>
   <p>Kişisel verileriniz aşağıdaki amaçlarla işlenir:</p>
   <ul>
@@ -95,13 +101,19 @@
       <tr><th>Hizmet</th><th>Amaç</th><th>Lokasyon</th></tr>
     </thead>
     <tbody>
-      <tr><td>Supabase (PostgreSQL)</td><td>Veri saklama, kimlik doğrulama</td><td>AWS eu-central-1 · Frankfurt / Almanya</td></tr>
-      <tr><td>Amazon Web Services (AWS EC2)</td><td>İş orkestrasyonu sunucusu (n8n)</td><td>Frankfurt / Almanya</td></tr>
+      <!-- kur_hukuk:isleyenler -->
+      <tr><td>Supabase (PostgreSQL)</td><td>Veri saklama, kimlik doğrulama, teşhis formu kayıtları</td><td>AWS eu-central-1 · Frankfurt / Almanya</td></tr>
+      <tr><td>Amazon Web Services (AWS EC2)</td><td>İş orkestrasyonu sunucusu (n8n)</td><td>AWS eu-central-1 · Frankfurt / Almanya</td></tr>
       <tr><td>Vercel</td><td>Web sayfaları ve form verisini işleyen fonksiyonlar</td><td>Global CDN · formlar Frankfurt / Almanya</td></tr>
-      <tr><td>Anthropic</td><td>Recla (Claude API) için AI işlemleri</td><td>AWS</td></tr>
+      <tr><td>Google (Gemini API)</td><td>Yapay zekâ metin üretimi: teşhis kutusu cevabı ve Recla asistanı</td><td>████</td></tr>
+      <tr><td>Anthropic</td><td>Recla (Claude API) için yedek yapay zekâ işlemleri</td><td>████</td></tr>
       <tr><td>Resend</td><td>E-posta gönderim altyapısı</td><td>eu-west-1 / İrlanda</td></tr>
-      <tr><td>Meta (WhatsApp/Instagram)</td><td>Kullanıcı kendi bağladıysa mesaj kanalı</td><td>Global</td></tr>
-      <tr><td>Google (Places API)</td><td>Kullanıcı kendi key'iyle lead arama</td><td>Global</td></tr>
+      <tr><td>Meta (WhatsApp/Instagram)</td><td>Kullanıcı kendi bağladıysa mesaj kanalı</td><td>████</td></tr>
+      <tr><td>Google (Places API)</td><td>Kullanıcı kendi anahtarıyla lead arama</td><td>████</td></tr>
+      <tr><td>Hunter.io</td><td>Kullanıcı kendi anahtarıyla e-posta zenginleştirme</td><td>████</td></tr>
+      <tr><td>Vapi</td><td>Sesli görüşme (robotla konuş sayfası) ve arama özeti</td><td>████</td></tr>
+      <tr><td>Cal.com</td><td>Randevu kaydı</td><td>████</td></tr>
+      <!-- /kur_hukuk:isleyenler -->
     </tbody>
   </table>
 
