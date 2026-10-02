@@ -1955,7 +1955,7 @@ EK_METIN = {
   "talimat": ("Talimatlar", "Instructions"), "referans": ("Referanslar", "References"), "karar": ("Kararlar", "Decisions"),
   "kanit": ("Kanıtlar", "Evidence"), "tablo": ("Veritabanı tabloları", "Database tables"), "sayfa": ("Yayındaki sayfalar", "Published pages"),
   "uc": ("Uçlar", "Endpoints"), "hesap": ("Hesaplar (yalnız ad)", "Accounts (names only)"), "sir": ("Sırlar (yalnız sayı)", "Secrets (count only)"),
-  "oturum": ("Oturumlar", "Sessions"), "musteri": ("Müşteriler ve portallar (yalnız sayı)", "Clients and portals (count only)"),
+  "oturum": ("Oturumlar", "Sessions"), "musteri": ("Müşteriler ve portallar (yalnız sayı)", "Business partners and portals (count only)"),
   "tuzak": ("Tuzaklar", "Pitfalls"),
 }
 # Kartın büyük sayısı parçaların toplamıdır; birimleri ayrı olan kartta o kartın ana parçası (müşteri kartında "8" müşteri sanılıyordu:
@@ -1969,10 +1969,10 @@ EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "tablo": ("tablo", "tables"), "sitemap": ("site haritasındaki adres", "addresses in the sitemap"), "rewrite": ("yönlendirme", "rewrites"),
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
   "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("Recla oturumu", "Recla sessions"), "isci": ("işçi oturumu", "worker sessions"),
-  "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "client records", "client record"),
+  "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "business partner records", "business partner record"),
 
-  "portal": ("müşteri portalı", "client portals", "client portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
-  "odeyen": ("ödeyen müşteri", "paying clients", "paying client"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
+  "portal": ("müşteri portalı", "business partner portals", "business partner portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
+  "odeyen": ("ödeyen müşteri", "paying business partners", "paying business partner"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
   "hafiza_tuzak": ("hafızadaki tuzak maddesi", "pitfall items in memory"),
 }
 
