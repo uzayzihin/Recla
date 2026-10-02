@@ -1,0 +1,65 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="theme-color" content="#F9F9F7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><style>
+/* renk: PPB · Recla Beyni × Claude iPhone (S16 · A24) · prototip/palet-site.css:2-4 */
+:root{--kagit:#F9F9F7;--murekkep:#0B0B0B;--soluk:#5B564F;--cizgi:#E6E6E6;--kart:#FFFFFF;--dugme:#0B0B0B;--dugme-yazi:#FFFFFF;--vurgu:#C85A3A;--vurgu-metin:#A03F24;--ikincil:#C85A3A;--serit:#F3F3F0;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",Arial,sans-serif;--serif:ui-serif,"New York",Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--kagit:#151515;--murekkep:#F0EFEC;--soluk:#A9A69C;--cizgi:#363635;--kart:#20201F;--dugme:#F0EFEC;--dugme-yazi:#151515;--vurgu:#E07A57;--vurgu-metin:#F0A188;--ikincil:#E07A57;--serit:#111111}}
+:root[data-theme=dark]{--kagit:#151515;--murekkep:#F0EFEC;--soluk:#A9A69C;--cizgi:#363635;--kart:#20201F;--dugme:#F0EFEC;--dugme-yazi:#151515;--vurgu:#E07A57;--vurgu-metin:#F0A188;--ikincil:#E07A57;--serit:#111111}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--kagit);color:var(--murekkep);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+a{color:inherit}.kap{max-width:760px;margin:0 auto;padding:0 20px}
+.ust{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--cizgi)}
+.logo{font-weight:700;letter-spacing:.02em;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+details.menu{position:relative}details.menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--cizgi);border-radius:99px;font-weight:600}
+details.menu summary::-webkit-details-marker{display:none}
+.menu ol{position:absolute;right:0;top:52px;margin:0;padding:8px;list-style:none;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;min-width:220px;z-index:5}
+.menu li a,.menu li span{display:flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none}
+.menu li span{color:var(--soluk)}
+section{padding:44px 0;border-bottom:1px solid var(--cizgi)}
+.etiket{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soluk);margin-bottom:10px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.1;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:clamp(22px,5vw,30px);line-height:1.2;margin:0 0 12px}
+p{margin:0 0 12px}.soluk{color:var(--soluk)}.kucuk{font-size:14px}
+blockquote{margin:0 0 14px;padding:14px 16px;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px}
+blockquote p{margin:0}blockquote cite{display:block;margin-top:6px;font-style:normal;font-size:13px;color:var(--soluk)}
+.bos{display:block;padding:14px 16px;border:1px dashed var(--soluk);border-radius:14px;color:var(--soluk);margin:0 0 14px}
+.dugmeler{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:99px;background:var(--dugme);color:var(--dugme-yazi);font-weight:600;text-decoration:none;border:0;font:600 16px/1 var(--sans);cursor:pointer}
+.dugme.cerceve{background:transparent;color:var(--murekkep);border:1px solid var(--murekkep)}
+.sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.sayi{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px}.sayi b{display:block;font-size:22px}
+.sayi span{font-size:14px;color:var(--soluk)}
+ol.yol{list-style:none;margin:0;padding:0;border-left:2px solid var(--cizgi)}
+ol.yol li{padding:0 0 16px 18px;position:relative}ol.yol li::before{content:"";position:absolute;left:-7px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--murekkep)}
+ol.yol .yil{font-weight:700;display:block}
+form label{display:block;font-size:14px;color:var(--soluk);margin:10px 0 6px}
+form input{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--cizgi);border-radius:12px;background:var(--kart);color:var(--murekkep);font:16px var(--sans)}
+footer{padding:36px 0 48px}footer ul{list-style:none;margin:0 0 16px;padding:0}
+footer li a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 4px;text-decoration:none}
+.kaynak{font-size:13px;color:var(--soluk)}
+
+/* Claude iPhone yazı ve ölçek (S3 · pb2_katman.src.css --yazi · 17 px gövde · 32 px serif başlık · wrap) */
+body{font:17px/1.5 var(--sans);overflow-wrap:anywhere}h1{font-family:var(--serif);font-weight:500}
+/* vurgu yerleri: logo · bölüm etiketi · yıl noktası · alıntı kenarı */
+.logo{color:var(--vurgu-metin)}.etiket{color:var(--vurgu-metin)}ol.yol li::before{background:var(--vurgu)}
+blockquote{border-left:3px solid var(--ikincil)}
+.dugme:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+/* örnek şeridi */
+.zs{background:var(--serit);border-bottom:1px solid var(--cizgi);font-size:14px;line-height:1.45}
+.zs .kap{padding-top:8px;padding-bottom:8px}
+.zs p{margin:0 0 4px}.zs b{letter-spacing:.08em;font-size:12px}
+.zs nav{display:flex;flex-wrap:wrap;gap:0 4px}
+.zs nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+.zs nav a:first-child{padding-left:0}
+</style><!-- yapıcı: uzayzihin · profil profil.json · bu bir <head> parçasıdır -->
+<title>Hikâyem · Yusuf İslam Aydın · uzayzihin</title>
+<meta name="description" content="Yusuf İslam Aydın&#x27;ın kendi sözleriyle yılları: 2017 restoranlar, 2021 şirket, 2022 The Reader, 2023 Tokyo, 2025 Teknopark."/>
+<link rel="canonical" href="https://uzayzihin.com/hikaye"/>
+<meta property="og:title" content="Hikâyem · Yusuf İslam Aydın · uzayzihin"/>
+<meta property="og:description" content="Yusuf İslam Aydın&#x27;ın kendi sözleriyle yılları: 2017 restoranlar, 2021 şirket, 2022 The Reader, 2023 Tokyo, 2025 Teknopark."/>
+<meta property="og:url" content="https://uzayzihin.com/hikaye"/>
+<meta property="og:image" content="https://uzayzihin.com/og.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Hikâyem · Yusuf İslam Aydın · uzayzihin"/>
+<meta name="twitter:description" content="Yusuf İslam Aydın&#x27;ın kendi sözleriyle yılları: 2017 restoranlar, 2021 şirket, 2022 The Reader, 2023 Tokyo, 2025 Teknopark."/>
+<meta name="twitter:image" content="https://uzayzihin.com/og.png"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://uzayzihin.com/#kisi","name":"Yusuf İslam Aydın","alternateName":"The Reader","url":"https://uzayzihin.com/","worksFor":{"@id":"https://pcssoft.org/#organization"},"sameAs":["https://www.youtube.com/@uzayzihin","https://www.instagram.com/uzayzihin/","https://x.com/1ntentionalW"]},{"@type":"Organization","@id":"https://pcssoft.org/#organization","name":"PCS Yazılım","url":"https://pcssoft.org","logo":{"@type":"ImageObject","url":"https://uzayzihin.com/pcs-yazilim-logo-150.jpg"}},{"@type":["MobileApplication","VideoGame"],"@id":"https://cryptohighway.app/#app","name":"CryptoHighway","url":"https://cryptohighway.app/","creator":{"@id":"https://pcssoft.org/#organization"}},{"@type":"SoftwareApplication","@id":"https://recla.app/#uygulama","name":"Recla","url":"https://recla.app/","creator":{"@id":"https://pcssoft.org/#organization"},"publisher":{"@id":"https://pcssoft.org/#organization"}},{"@type":"WebSite","@id":"https://uzayzihin.com/#website","url":"https://uzayzihin.com","name":"uzayzihin","publisher":{"@id":"https://uzayzihin.com/#kisi"},"inLanguage":"tr-TR"},{"@type":"WebPage","@id":"https://uzayzihin.com/hikaye#webpage","url":"https://uzayzihin.com/hikaye","name":"Hikâyem · Yusuf İslam Aydın · uzayzihin","isPartOf":{"@id":"https://uzayzihin.com/#website"},"about":{"@id":"https://uzayzihin.com/#kisi"},"inLanguage":"tr-TR"}]}</script>
+</head><body><div class="zs" role="note" aria-label="Örnek sayfa"><div class="kap"><p><b>ÖRNEK</b> · Bu sayfa uzayzihin.com için hazırlandı, henüz orada yayında değil. ████ kutularını Yusuf İslam Aydın dolduracak. Recla bunu senin işin için de kurar.</p><nav aria-label="Recla"><a href="/">Recla ana sayfa</a><a href="/app">Recla /app</a><a href="/zincir">Zincir</a><a href="/zincir/pcssoft">pcssoft</a><a href="/zincir/cryptohighway">CryptoHighway</a><a href="/#teshis-formu">Teşhis iste</a></nav></div></div><header class="kap ust"><a class="logo" href="/zincir/uzayzihin">uzayzihin</a><details class="menu"><summary aria-label="Menü">Menü</summary><ol><li><a href="https://cryptohighway.app">CryptoHighway</a></li><li><a href="https://recla.app">Recla</a></li><li><a href="/zincir/uzayzihin#icerik">Yazılar</a></li><li><a href="/zincir/uzayzihin/hikaye">Hakkımda</a></li><li><span>İletişim ████</span></li></ol></details></header><main class="kap"><section><span class="etiket">Hakkımda</span><h1>Hikâyem</h1><p class="kucuk soluk">Sözler Yusuf İslam Aydın'ın yazdığı gibidir; yazımı düzeltilmiş metin ayrı onay bekler.</p></section><section><span class="etiket">Kurulum</span><blockquote><p>«adım Yusuf İslam Aydın»</p><cite>Yusuf İslam Aydın</cite></blockquote><blockquote><p>«Özyeğin Üniversitesi Endüstri mÜhendisliği okudum…»</p><cite>████ yıl (K1)</cite></blockquote><blockquote><p>«…endüstri mühendisi olarak 2017 yılından beri  akitf olarak restoran kuruyor işletiyor ve satıyorum.…»</p><cite>2017</cite></blockquote><blockquote><p>«kurduğum restoranlardan 1 tanesini satmadım kendime ayırdım.»</p><cite>████ yıl (K1)</cite></blockquote></section><section><span class="etiket">Çatışma</span><span class="bos">████ seni en çok zorlayan an (K1)</span><blockquote><p>«…bu sürecte edindiğim ekonomik ve zihinsel kazanımlar ile yazılım sektörüne girecek gücü buldum.»</p><cite>en yakın söz</cite></blockquote></section><section><span class="etiket">Çözüm</span><blockquote><p>«ben şirketi 2021 de kurdum.»</p><cite>2021</cite></blockquote><blockquote><p>«…I was Web Reader I have Become The Reader…»</p><cite>2022</cite></blockquote><blockquote><p>«…2023 yilinda fiziksel olarak tokyo da aldim egitimi.»</p><cite>2023</cite></blockquote><blockquote><p>«…proje başvurularımla resmi hakem onaylı Teknopark a taşımaya hak kazandım.»</p><cite>2025</cite></blockquote></section><section><span class="etiket">Şimdi</span><blockquote><p>«…3 yıldır her gün video atıyorum.»</p><cite>31 Temmuz 2026</cite></blockquote><blockquote><p>«ben de robot oldum klavyenin basinda kamp kurdum.»</p><cite>Yusuf İslam Aydın</cite></blockquote></section><section><span class="etiket">Ders</span><span class="bos">████ «…I am The Reader of True Mind Education.…» basılsın mı? (K5)</span><blockquote><p>«Authenticity is True Power.»</p><cite>Yusuf İslam Aydın</cite></blockquote><blockquote><p>«Yusuf İslam Aydın - The Reader - uzayzihin»</p><cite>Yusuf İslam Aydın</cite></blockquote></section><section><div class="dugmeler"><a class="dugme" href="/zincir/uzayzihin#bulten">Bültene katıl</a></div></section></main><footer class="kap"><span class="etiket">Programlar</span><ul><li><a href="https://cryptohighway.app">CryptoHighway</a></li><li><a href="https://recla.app">Recla</a></li><li><a href="https://pcssoft.org">PCS Yazılım</a></li></ul><p class="kucuk soluk">PCS Yazılım Organizasyon Ltd. Şti. · kurucusu Yusuf İslam Aydın · kuruluş 2021 · proje başvurusu resmî hakem onayından geçerek 2025'te Zaim Teknopark'a kabul edildi.</p><p class="kucuk soluk">Yusuf İslam Aydın · The Reader · uzayzihin</p><p class="kucuk soluk">Son güncelleme: 2 Ekim 2026</p></footer></body></html>
