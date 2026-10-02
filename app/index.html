@@ -1290,6 +1290,12 @@ const IS_TOHUM = {
   susutown: {ad: "SusuTown", harf: "S", renk: "#34C759", tur: "Tekstil", ozet: "tekstil üretim ve ticareti", kaynak: "SusuTown kaydı · satır 9",
     durum: "başlanmadı", durumKaynak: "SusuTown kaydı · satır 12", odeyenKaynak: "SusuTown kaydı · satır 7", robot: "marketing",
     sistemler: [{id: "su-web", ad: "susutown.com.tr", ozet: "https kapalı"}], yollar: GENEL_YOL},
+  pcssoft: {ad: "PCS Yazılım", harf: "P", renk: "#1B1A17", tur: "Yazılım şirketi", ozet: "Recla'nın sahibi şirket", kaynak: "PCS Yazılım kaydı · satır 4", bag: "/zincir/pcssoft",
+    durum: "başlanmadı", durumKaynak: "PCS Yazılım kaydı · satır 12", odeyenKaynak: "PCS Yazılım kaydı · satır 7", robot: "marketing",
+    sistemler: [{id: "pcs-web", ad: "pcssoft.org", ozet: "Şirket sitesi"}, {id: "pcs-zincir", ad: "recla.app/zincir/pcssoft", ozet: "Zincir sayfası"}], yollar: GENEL_YOL},
+  uzayzihin: {ad: "Uzay Zihin", harf: "U", renk: "#C85A3A", tur: "Kişisel marka · içerik", ozet: "uzayzihin.com · Instagram · YouTube", kaynak: "Uzay Zihin kaydı · satır 4", bag: "/zincir/uzayzihin",
+    durum: "başlanmadı", durumKaynak: "Uzay Zihin kaydı · satır 12", odeyenKaynak: "Uzay Zihin kaydı · satır 7", robot: "marketing",
+    sistemler: [{id: "uz-web", ad: "uzayzihin.com", ozet: "Kişisel site"}, {id: "uz-zincir", ad: "recla.app/zincir/uzayzihin", ozet: "Zincir sayfası"}], yollar: GENEL_YOL},
   bos: {ad: "İşletme yok", harf: "+", renk: "#5B564F", tur: "", ozet: "", kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Merhaba. Önce bir iş kuralım ya da var olan işini bağlayalım."]}
 };
 const ACILIS_SAAT = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
@@ -2555,7 +2561,6 @@ function Cekmece({acik}) {
       <button className="dg birincil" style=${{flex: "none", borderRadius: 24, height: 48, padding: "0 20px"}} tabIndex=${t} onClick=${() => { ui.cekmeceKapat(); ui.yeniSohbet(""); }}><${Ik} ad="arti"/>${ETIKET.yeni}</button></div>
   </aside>`;
 }
-const ISLER_P3 = [["Aday listesi · Kadıköy kuaförleri", "6 işletme · bugün", "liste"], ["Teklif taslağı · Bağdat Caddesi", "PDF · dün", "kitap"], ["Haftalık rapor", "2 mesaj · 1 cevap · 1 görüşme", "grafik"], ["Görüşme notu · Fenerbahçe Pilates", "Perşembe 14:00", "takvim"]];
 function IslerSayfa() {
   const ui = useUI(); const ISLER = ui.is.ciktilar;
   return h`<${Sayfa} baslik=${ETIKET.ciktilar} sol=${h`<${GeriDugme} etiket="Geri"/>`}>
@@ -2758,6 +2763,8 @@ function IsSeciciTabaka() {
     ${ui.isler.length ? h`<div className="liste">${ui.isler.map(id => { const x = VERI[id]; return h`<button className=${"is-satir" + (id === ui.aktifIs ? " secik" : "")} key=${id} aria-current=${id === ui.aktifIs ? "true" : undefined} onClick=${() => sonra(() => ui.isSec(id))}>
         <${Karo} is=${x}/><span className="orta"><b>${x.ad}</b><small>${x.ozet}</small><small>Ödeyen ${x.odeyen} · ${x.yol ? "yol seçildi" : "MONEY IN yolu seçilmedi"}</small></span>${id === ui.aktifIs && h`<${Ik} ad="tik" s="tik"/>`}</button>`; })}</div>`
       : h`<div className="sonra"><${Ik} ad="yardim"/><span>Henüz bir işin yok. Var olan işini bağla ya da yeni bir iş kur; ikisi de 3 adım.</span></div>`}
+    ${ui.isler.some(id => VERI[id].bag) && h`<div className="liste">${ui.isler.filter(id => VERI[id].bag).map(id => h`<a className="is-satir" key=${"bag-" + id} href=${VERI[id].bag}><span className="karo karo-bos"><${Ik} ad="site"/></span><span className="orta"><b>${VERI[id].ad} · zincir sayfası</b><small>${VERI[id].bag}</small></span><${Ik} ad="ok" s="ok"/></a>`)}
+      <a className="is-satir" href="/p/sigma-center"><span className="karo karo-bos"><${Ik} ad="site"/></span><span className="orta"><b>Sigma Center · örnek portal</b><small>/p/sigma-center</small></span><${Ik} ad="ok" s="ok"/></a></div>`}
     <div className="liste">
       <button className="is-satir" onClick=${() => sonra(() => ui.karsilamaAc("c"))}><span className="karo karo-bos"><${Ik} ad="site"/></span><span className="orta"><b>Var olan işini bağla</b><small>Site, App Store, Instagram, Google işletme</small></span><${Ik} ad="ok" s="ok"/></button>
       <button className="is-satir" onClick=${() => sonra(() => ui.karsilamaAc("b"))}><span className="karo karo-bos"><${Ik} ad="arti"/></span><span className="orta"><b>Yeni iş kur</b><small>Ne yapabildiğini söyle, 3 fikir çıkarayım</small></span><${Ik} ad="ok" s="ok"/></button>
@@ -2990,7 +2997,7 @@ function KarsilamaC({bitir, kapat, bGec, adim0}) {
   <//>`;
 }
 const AKIS = {
-  a: {harf: "A", ad: "İşi olan · çoklu iş", alt: "Yusuf: CryptoHighway (içinde Satoshi's Keyboard projesi), Recla, Bekirzade, SusuTown. İş seçici menüde Recla'nın hemen altında.", kisi: "Yusuf", isler: ["ch", "recla", "bekirzade", "susutown"], aktif: "ch", karsilama: null},
+  a: {harf: "A", ad: "İşi olan · çoklu iş", alt: "Yusuf: CryptoHighway (içinde Satoshi's Keyboard projesi), Recla, Bekirzade, SusuTown, PCS Yazılım, Uzay Zihin. İş seçici menüde Recla'nın hemen altında.", kisi: "Yusuf", isler: ["ch", "recla", "bekirzade", "susutown", "pcssoft", "uzayzihin"], aktif: "ch", karsilama: null},
   b: {harf: "B", ad: "Hiçbir şeyi olmayan yeni üye", alt: "Bu ne, ne yapacağım? Üç adım: beceri → 3 iş fikri → ilk robot.", kisi: null, isler: [], aktif: "bos", karsilama: "b"},
   c: {harf: "C", ad: "Hazır işini bağlayan üye", alt: "Site, App Store, Instagram → robot tarar → özet → ilk taslaklar.", kisi: "Yusuf", isler: [], aktif: "bos", karsilama: "c"}
 };

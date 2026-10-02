@@ -211,11 +211,33 @@ def _bir(s, eski, yeni, n=1, ad=""):
     return s.replace(eski, yeni)
 
 
+# SSS altı: yapay zekâ ajanlarına /developers bağı + "Son güncelleme" (tarih kur_ortak.sayfa_tarihi kuralıyla; metin parçasında bitişik,
+#   ayrı <time> öğesi yok) · FAQPage düğümüne aynı günün dateModified'ı. Tekrar koşturulabilir: blok varsa yalnız tarih tazelenir.
+SSS_SON = '</section><section class="bolum" id="hakkimizda">'
+DEV_TR, DEV_EN = "Yapay zekâ ajanları için rehber: ", "Guide for AI agents: "
+SSS_ALT = ('<p class="aciklama sss-alt" style="margin-top:10px"><span data-i18n="ke3">%s</span><a href="/developers">/developers</a></p>'
+           '<p class="aciklama sss-alt">Son güncelleme: @@TARIH@@</p>') % DEV_TR
+FAQ_ID = '"@type":"FAQPage","@id":"https://recla.app/#sss",'
+
+
+def sss_alt(s):
+    if 'class="aciklama sss-alt"' not in s:
+        s = _bir(s, SSS_SON, SSS_ALT + SSS_SON, 1, "SSS altı")
+        s = _bir(s, 'var TR={', 'var TR={"ke3": %s, ' % json.dumps(DEV_TR, ensure_ascii=False), 1, "TR sözlüğü ke3")
+        s = _bir(s, ', EN={', ', EN={"ke3": %s, ' % json.dumps(DEV_EN, ensure_ascii=False), 1, "EN sözlüğü ke3")
+    if FAQ_ID + '"dateModified"' not in s:
+        s = _bir(s, FAQ_ID, FAQ_ID + '"dateModified":"2000-01-01",', 1, "FAQPage dateModified")
+    s = s.replace("Son güncelleme: @@TARIH@@", "Son güncelleme: 1 Ocak 2000")
+    sys.path.insert(0, str(K / "tools/kur"))
+    from kur_ortak import sayfa_tarihi, tarih_yaz
+    return tarih_yaz(s, sayfa_tarihi("index.html", s))[0]
+
 def uygula(s):
     """Yama (uygulanmamışsa) + GİZLİLİK süzgeci (her koşuda). İkinci koşuda değişen 0."""
     if 'class="ilk-ekran"' not in s:
         s = yama(s)
     s = fiyat(s)
+    s = sss_alt(s)
     s, _ = suz(s)
     z = sizinti(s)
     if z:
@@ -269,6 +291,8 @@ def sina(s):
     if 'querySelector(".ilk-ekran .pill")' not in s: b.append("alt çubuk ilk ekran çağrısını izlemiyor")
     if s.count(SSS_TR[1]) != 3 or s.count(SSS_EN[1]) != 1: b.append("SSS fiyat cümlesi kullanıcı sözüyle (aylık 5.000 $) değil: TR %d/3 · EN %d/1" % (s.count(SSS_TR[1]), s.count(SSS_EN[1])))
     if 'querySelector("#hero .pill")' in s: b.append("alt çubuk hâlâ #hero .pill izliyor (öğe yok → çubuk hep gizli)")
+    if '<a href="/developers">/developers</a>' not in gov or not re.search(r'<p class="aciklama sss-alt">Son güncelleme: \d{1,2} \S+ \d{4}</p>', gov): b.append("SSS altı: /developers bağı ya da Son güncelleme yok")
+    if not re.search(r'"@type":"FAQPage","@id":"https://recla.app/#sss","dateModified":"\d{4}-\d\d-\d\d"', s): b.append("FAQPage dateModified yok")
     z = sizinti(s)
     if z: b.append("GİZLİLİK sızıntısı %d: %s" % (len(z), "; ".join("%s %r" % (a, c) for a, _, c in z[:3])))
     for st in re.findall(r"<style\b(?![^>]*\bid=\"(?:pb2-|bb-))[^>]*>([\s\S]*?)</style>", s):
@@ -323,6 +347,9 @@ def main(argv):
             "k117 EN eski cümle": s.replace(FIYAT[2][2], FIYAT[2][1], 1),
             "JSON-LD sonuç primi": s.replace(FIYAT[3][2], FIYAT[3][1], 1),
             "JSON-LD Profesyonel ek kâr": s.replace(FIYAT[4][2], FIYAT[4][1], 1),
+            "SSS altında /developers yok": s.replace('<a href="/developers">/developers</a>', '', 1),
+            "Son güncelleme ayrı time öğesi": re.sub(r'Son güncelleme: (\d{1,2} \S+ \d{4})', r'Son güncelleme: <time>\1</time>', s, count=1),
+            "FAQPage dateModified yok": re.sub(r'("@id":"https://recla.app/#sss",)"dateModified":"[\d-]+",', r'\1', s, count=1),
         }
         # süzgecin kendisi de sınanır: sızıntılı yorum süzgeçten geçince kalmamalı (görünür metindeki commit süzülmez, kapı yakalar)
         for ad in ("CSS yorumunda kullanıcı saati", "JS yorumunda iç yol", "HTML yorumunda fiş başlığı", "ortak blokta S-kodu yorumu",

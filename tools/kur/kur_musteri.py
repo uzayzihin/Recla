@@ -10934,8 +10934,8 @@ def sayfa_index_kendi(S, v):
     a_h, n_h = NS("n-soru", "n-site-son", giris="6")
     adim = [("Teşhis", "bitti", "bitti"), ("Düzeltmeler", "%s/%s karşılandı" % (N(len(kars)), N(len(D))), "simdi"), ("Yeniden ölçüm", "yapılmadı", "")]
     g.append('<section class="m-hero bolum"%s><span class="gozetim" data-giris="1">%s · yapay zekâ görünürlüğü</span>' % (a_h, c["ad"])
-             + '<h1 data-giris="2">Yapay zekâya %s\'nın işiyle ilgili %s soru soruldu: %s motorun %s cevabının hiçbirinde %s yok.</h1>'
-             % (c["ad"], N(n), N.soz(len(M)), N(n * len(M)), c["ad"])
+             + '<h1 data-giris="2">İşiyle ilgili %s soruya %s motorun verdiği %s cevabın hiçbirinde %s yok.</h1>'
+             % (N(n), N.soz(len(M)), N(n * len(M)), c["ad"])
              + '<p class="alt" data-giris="3">%s sorunun %s\'%s ürün seçimi, %s\'%s öğrenme sorusu. Claude\'dan hizmeti veren firmaları adıyla sayması istendi: '
                '%s cevabın %s\'%s firma saydı; %s hiçbirinde yoktu. ChatGPT\'ye ve Perplexity\'ye soru olduğu gibi soruldu. %s</p>'
              % (N(n), N(sh["urun"]), ek(sh["urun"]), N(sh["ogrenme"]), ek(sh["ogrenme"]), N(n), N(v["claude"]["firma_sayan"]),
