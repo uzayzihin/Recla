@@ -325,26 +325,19 @@ def govde_yamala(s, P, kampus):
     return y.s
 
 
-# A senaryosunun iş listesi: kendi-işi kayıtlarından PCS Yazılım ve Uzay Zihin (Ödeme satırı: ödemeyen); zincir sayfaları ve örnek portal
-#   iş seçicide bağ satırı olur. Kullanılmayan ISLER_P3 sabit listesi çıkar (eski hâli tek_app_isler_p3.js.onceki-20261002-d).
-IS_EK = '''  pcssoft: {ad: "PCS Yazılım", harf: "P", renk: "#1B1A17", tur: "Yazılım şirketi", ozet: "Recla'nın sahibi şirket", kaynak: "PCS Yazılım kaydı · satır 4", bag: "/zincir/pcssoft",
-    durum: "başlanmadı", durumKaynak: "PCS Yazılım kaydı · satır 12", odeyenKaynak: "PCS Yazılım kaydı · satır 7", robot: "marketing",
-    sistemler: [{id: "pcs-web", ad: "pcssoft.org", ozet: "Şirket sitesi"}, {id: "pcs-zincir", ad: "recla.app/zincir/pcssoft", ozet: "Zincir sayfası"}], yollar: GENEL_YOL},
-  uzayzihin: {ad: "Uzay Zihin", harf: "U", renk: "#C85A3A", tur: "Kişisel marka · içerik", ozet: "uzayzihin.com · Instagram · YouTube", kaynak: "Uzay Zihin kaydı · satır 4", bag: "/zincir/uzayzihin",
-    durum: "başlanmadı", durumKaynak: "Uzay Zihin kaydı · satır 12", odeyenKaynak: "Uzay Zihin kaydı · satır 7", robot: "marketing",
-    sistemler: [{id: "uz-web", ad: "uzayzihin.com", ozet: "Kişisel site"}, {id: "uz-zincir", ad: "recla.app/zincir/uzayzihin", ozet: "Zincir sayfası"}], yollar: GENEL_YOL},
-'''
+# A senaryosunun iş seçicisi: yalnız CryptoHighway (kullanıcı 28 Eyl "CryptoHighway tek iş"). Öteki işletme tohumları (recla · bekirzade · susutown)
+#   seçiciye girmez; zincir bağ satırı yalnız CryptoHighway'in kendi zincir sayfası. Kullanılmayan ISLER_P3 sabit listesi çıkar.
 IS_BOS_SATIR = '''      : h`<div className="sonra"><${Ik} ad="yardim"/><span>Henüz bir işin yok. Var olan işini bağla ya da yeni bir iş kur; ikisi de 3 adım.</span></div>`}
 '''
-IS_BAG_JSX = '''    ${ui.isler.some(id => VERI[id].bag) && h`<div className="liste">${ui.isler.filter(id => VERI[id].bag).map(id => h`<a className="is-satir" key=${"bag-" + id} href=${VERI[id].bag}><span className="karo karo-bos"><${Ik} ad="site"/></span><span className="orta"><b>${VERI[id].ad} · zincir sayfası</b><small>${VERI[id].bag}</small></span><${Ik} ad="ok" s="ok"/></a>`)}
-      <a className="is-satir" href="/p/sigma-center"><span className="karo karo-bos"><${Ik} ad="site"/></span><span className="orta"><b>Sigma Center · örnek portal</b><small>/p/sigma-center</small></span><${Ik} ad="ok" s="ok"/></a></div>`}
+IS_BAG_JSX = '''    ${ui.isler.some(id => VERI[id].bag) && h`<div className="liste">${ui.isler.filter(id => VERI[id].bag).map(id => h`<a className="is-satir" key=${"bag-" + id} href=${VERI[id].bag}><span className="karo karo-bos"><${Ik} ad="site"/></span><span className="orta"><b>${VERI[id].ad} · zincir sayfası</b><small>${VERI[id].bag}</small></span><${Ik} ad="ok" s="ok"/></a>`)}</div>`}
 '''
 
 
 def isler_yamala(y):
-    y.r('  bos: {ad: "İşletme yok", harf: "+",', IS_EK + '  bos: {ad: "İşletme yok", harf: "+",')
-    y.r('Recla, Bekirzade, SusuTown. İş seçici menüde', 'Recla, Bekirzade, SusuTown, PCS Yazılım, Uzay Zihin. İş seçici menüde')
-    y.r('isler: ["ch", "recla", "bekirzade", "susutown"], aktif: "ch"', 'isler: ["ch", "recla", "bekirzade", "susutown", "pcssoft", "uzayzihin"], aktif: "ch"')
+    y.r('ch: {ad: "CryptoHighway", harf: "C",', 'ch: {ad: "CryptoHighway", harf: "C", bag: "/zincir/cryptohighway",')
+    y.r("Yusuf: CryptoHighway (içinde Satoshi's Keyboard projesi), Recla, Bekirzade, SusuTown. İş seçici menüde Recla'nın hemen altında.",
+        "Yusuf: CryptoHighway (içinde Satoshi's Keyboard projesi). İş seçici menüde Recla'nın hemen altında.")
+    y.r('isler: ["ch", "recla", "bekirzade", "susutown"], aktif: "ch"', 'isler: ["ch"], aktif: "ch"')
     assert y.s.count('const ISLER_P3 = [') == 1, 'ISLER_P3'
     i = y.s.index('const ISLER_P3 = ['); j = y.s.index('\n', i) + 1
     y.s = y.s[:i] + y.s[j:]
@@ -1203,7 +1196,7 @@ def kur(kampus):
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──
 APP_HARITA = [
-    ('A · İşi var: CryptoHighway (Satoshi\'s Keyboard içinde proje) · Recla · Bekirzade · SusuTown · PCS Yazılım · Uzay Zihin', None),
+    ('A · İşi var: CryptoHighway (Satoshi\'s Keyboard içinde proje)', None),
     ('B · Hiçbir şeyi olmayan yeni üye', [('Giriş', 'b'), ('Karşılama · 3 adım', 'b-karsilama'), ('3 iş fikri', 'b-fikir'), ('İş kuruluyor', 'b-kuruluyor')]),
     ('C · Hazır işini bağlayan üye', [('Giriş', 'c'), ('İşini bağla', 'c-karsilama'), ('Tarama · gerçek/örnek', 'c-tarama'), ('İşini böyle anladım', 'c-anladim'), ('İlk 3 taslak', 'c-taslaklar')]),
 ]
@@ -1359,9 +1352,9 @@ def sina():
     say('S8-2 sol panel: A/B/C düğmesi 0 · "seç" 0 · F1 renk anahtarı 0 · kırmızı tanım 0',
         '<div className="akis-dugmeler">' not in g and 'Akışı ve rengi seç' not in g
         and '<div className="palet-dugmeler">' not in g and 'RenkSerit' not in g and not any(k.lower() in g.lower() for k in KIRMIZI_YOK))
-    say('A iş listesi: PCS Yazılım + Uzay Zihin tohumda ve senaryoda · zincir bağları + örnek portal iş seçicide · ISLER_P3 0',
-        all(x in g for x in ('  pcssoft: {ad: "PCS Yazılım"', '  uzayzihin: {ad: "Uzay Zihin"', '"susutown", "pcssoft", "uzayzihin"]', 'bag: "/zincir/pcssoft"', 'bag: "/zincir/uzayzihin"', 'href="/p/sigma-center"', 'Sigma Center · örnek portal'))
-        and 'ISLER_P3' not in g)
+    say('A iş seçici yalnız CryptoHighway (28 Eyl "CryptoHighway tek iş"): senaryo isler ["ch"] · öteki iş adı seçici/senaryo metninde 0 · zincir bağı yalnız CH · ISLER_P3 0',
+        'isler: ["ch"], aktif: "ch"' in g and 'bag: "/zincir/cryptohighway"' in g and not re.search(r'isler: \[[^\]]*"(recla|bekirzade|susutown|pcssoft|uzayzihin)"', g)
+        and all(x not in g for x in ('Recla, Bekirzade, SusuTown', 'bag: "/zincir/pcssoft"', 'bag: "/zincir/uzayzihin"', 'href="/p/sigma-center"')) and 'ISLER_P3' not in g)
     k = sum(1 for _, ok in bulgu if ok)
     for ad, ok in bulgu: print(('✓ ' if ok else '✗ ') + ad)
     print(f'sına: {k}/{len(bulgu)}')
