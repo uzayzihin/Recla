@@ -71,10 +71,27 @@ def sekil(dosya, sebep, baslik, alt_yazi, w, not_=None):
             + (f'<small class="olcum-notu">{e(not_)}</small>' if not_ else '') + '</figcaption></figure>')
 
 
+_IZIN = None
+
+
+def izin_kumesi():
+    """PPB izin kümesi (fr.mjs --izin: Recla Beyni @eeab1bc3 ∪ Claude iPhone ölçümü). B48 (şef 2 Eki · kullanıcı 22:0x "renk hala kirmizi"):
+    renk örneği kutusu yalnız bu kümedeki renge çizilir; eski/izin dışı renk yalnız kod metniyle anılır (kırmızı zemin 0)."""
+    global _IZIN
+    if _IZIN is None:
+        import subprocess
+        ana = pathlib.Path(__file__).resolve().parent  # kopya kökte (kırmızı örnek) değil, üreticinin kendi ağacında
+        r = subprocess.run(['node', str(ana / 'tek_fark/fr.mjs'), '--izin'], capture_output=True, text=True, cwd=ana.parents[1])
+        _IZIN = {x.upper() for x in r.stdout.split()}
+        if not _IZIN: sys.exit('DURDU · PPB izin kümesi okunamadı (fr.mjs --izin)')
+    return _IZIN
+
+
 def ornek(hexler, eski=False):
     out = []
     for h in [x for x in hexler if x]:
-        out.append(f'<span class="ornek{" ornek-eski" if eski else ""}"><i class="ornek-renk" style="background:{e(h)}"></i><code>{e(h)}</code></span>')
+        kutu = f'<i class="ornek-renk" style="background:{e(h)}"></i>' if h.upper() in izin_kumesi() else ''
+        out.append(f'<span class="ornek{" ornek-eski" if eski else ""}">{kutu}<code>{e(h)}</code></span>')
     return ''.join(out) or '<span class="not">ölçülmedi</span>'
 
 
@@ -231,6 +248,8 @@ def sina(h):
         sonuc.append(('gizlilik · ' + ad, not m, m.group(0) if m else ''))
     sonuc.append(('"müşteri" 0', not re.search(r'[mM]üşteri', metin), ''))
     sonuc.append(('eski kırmızı 0 (renk örneği dahil)', not any(x.lower() in h.lower() for x in ESKI_KIRMIZI), ''))
+    dis = sorted({x.upper() for x in re.findall(r'ornek-renk" style="background:(#[0-9A-Fa-f]{6})', h)} - izin_kumesi())
+    sonuc.append(('renk örneği kutusu yalnız PPB izin kümesinde', not dis, ' '.join(dis)))
     eksik = [s for s in re.findall(r'src="(/karsilastirma/gorsel/[^"]+)"', h) if not (K / s.lstrip('/')).exists()]
     sonuc.append(('her görsel diskte', not eksik, ' '.join(eksik[:3])))
     sonuc.append(('#fiyat bloğu', 'id="fiyat"' in h, ''))

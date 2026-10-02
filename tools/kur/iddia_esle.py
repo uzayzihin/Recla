@@ -605,7 +605,7 @@ def sina():
         ("/robots'ta inşa edilen işe 'hazır değil' diyen", _sahte(["Görünürlüğü müşteri sitesine kuran robot henüz hazır değil."],
                                                                    ["The robot that installs visibility on client sites isn't ready yet."])),
         ("harita görünürlüğüne 'kurulu' diyen", _sahte(["Harita aramasında görünürlük kurulu bir hizmet."], ["Visibility in map search is installed."])),
-        ("doğru hedefe giden fiyat bağlantısı", _sahte(["Fiyatın ve ilk vakanın koşulları [fiyat sayfasında](/cevap/fiyat) yazılı."],
+        ("doğru hedefe giden fiyat bağlantısı", _sahte(["Fiyatın ayrıntısı [fiyat sayfasında](/cevap/fiyat) yazılı."],
                                                        ["What the free first case asks in return is in [the pricing answer](/cevap/fiyat)."])),
         ("otomasyon adlı bağlantı otomasyon başlıklı sayfaya", _sahte(["Fiyatlar [GEO ve otomasyon fiyat sayfasında](/cevap/fiyat)."],
                                                                       ["For prices, read [the answer on what GEO and automation cost](/cevap/fiyat)."])),

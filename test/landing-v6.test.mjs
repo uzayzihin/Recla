@@ -137,7 +137,7 @@ function denetle(h) {
   for (const c of h.matchAll(/<div class="cevap"><p><span data-i18n="(k\d+)">([0-9]+)\./g)) s.push(`SSS cevabı çıplak sayıyla başlıyor: ${c[2]}.`);
   // 7 · v6 10b: üç kartın adları iki dilde
   for (const ad of ['Alıcı Kaçağı Teşhisi', 'Otuz Günlük İlk Proje', 'Aylık Abonelik', 'başlangıç', 'profesyonel']) if (!TR.includes(ad)) s.push(`kart adı yok (TR): ${ad}`);
-  for (const ad of ['Customer-Leak Diagnosis', 'Thirty-Day First Project', 'Monthly Subscription', 'starter', 'professional']) if (!EN.includes(ad)) s.push(`kart adı yok (EN): ${ad}`);
+  for (const ad of ['Buyer-Leak Diagnosis', 'Thirty-Day First Project', 'Monthly Subscription', 'starter', 'professional']) if (!EN.includes(ad)) s.push(`kart adı yok (EN): ${ad}`);
   return s;
 }
 
