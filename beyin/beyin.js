@@ -159,6 +159,17 @@
     c.drawImage(g, L.ox, L.oy, L.S, L.S); c.restore();
   }
 
+  // Ödül yolu (çıktıdan ağıza, MONEY IN): kübik Bézier [başlangıç, k1, k2, bitiş]; çizim ve etiket yerleşimi aynı eğriyi kullanır.
+  function odulEgri(L){
+    var agiz = k2e(50,64), alt = k2e(50,90.23), sag = k2e(90.23,50);
+    return L.yatay ? [{x:L.cikti.x, y:L.cikti.y+14}, {x:L.cikti.x, y:L.H*0.97}, {x:agiz.x, y:L.H*0.99}, {x:agiz.x, y:alt.y+2}]
+                   : [{x:L.cikti.x+16, y:L.cikti.y}, {x:L.W*0.97, y:L.cikti.y}, {x:L.W*0.97, y:agiz.y}, {x:sag.x+2, y:agiz.y}];
+  }
+  function bezNokta(e, t){
+    var a = (1-t)*(1-t)*(1-t), b = 3*(1-t)*(1-t)*t, d = 3*(1-t)*t*t, f = t*t*t;
+    return {x: a*e[0].x + b*e[1].x + d*e[2].x + f*e[3].x, y: a*e[0].y + b*e[1].y + d*e[2].y + f*e[3].y};
+  }
+
   // Etiket yerleri: her küme etiketi kendi kümesinin hizasında, robot kutusunun dışında (alın kümeleri üst bantta, çene kümeleri alt bantta).
   //   Bantın ortası (kx ± 8 px) boş kalır: GİRDİ/ÇIKTI ve ödül çizgileri robota oradan girer. Sol çift sağa, sağ çift sola dayanmaz; aralarında 10 px.
   function etiketYerleri(L, mono){
@@ -171,9 +182,17 @@
         return {t:t, w:c.measureText(t).width, m:k2e((b.x1+b.x2)/2, 0).x, alt:sira === 1};
       });
       if (g.some(function(e){ return !e; })) return;
-      g[1].x = Math.min(g[1].m + g[1].w/2, L.kx - 8) - g[1].w;
+      // ödül eğrisi bandı robotun yakınında kesiyorsa o çift eğrinin ötesine (8 px) itilir
+      var y1 = sira ? L.oy + L.S + 6 : L.oy - 6 - L.lf, y2 = y1 + L.lf, solSinir = L.kx - 8, sagSinir = L.kx + 8, e = odulEgri(L);
+      for (var n = 0; n <= 400; n++){
+        var p = bezNokta(e, n/400);
+        if (p.y < y1 - 3 || p.y > y2 + 3) continue;
+        if (p.x >= L.kx && p.x <= L.kx + L.S/2) sagSinir = Math.max(sagSinir, p.x + 8);
+        if (p.x < L.kx && p.x >= L.kx - L.S/2) solSinir = Math.min(solSinir, p.x - 8);
+      }
+      g[1].x = Math.min(g[1].m + g[1].w/2, solSinir) - g[1].w;
       g[0].x = Math.min(g[0].m + g[0].w/2, g[1].x - 10) - g[0].w;
-      g[2].x = Math.max(g[2].m - g[2].w/2, L.kx + 8);
+      g[2].x = Math.max(g[2].m - g[2].w/2, sagSinir);
       g[3].x = Math.max(g[3].m - g[3].w/2, g[2].x + g[2].w + 10);
       liste = liste.concat(g);
     });
@@ -200,9 +219,8 @@
     c.stroke();
     // ödül yolu: çıktıdan ağıza (MONEY IN); para girişi yoksa sönük kesik çizgi
     c.setLineDash([4,6]); c.strokeStyle = odulVar ? "#34C759" : "rgba(52,199,89,.35)";
-    c.beginPath();
-    if (L.yatay){ c.moveTo(L.cikti.x, L.cikti.y+14); c.bezierCurveTo(L.cikti.x, L.H*0.97, agiz.x, L.H*0.99, agiz.x, alt.y+2); }
-    else { c.moveTo(L.cikti.x+16, L.cikti.y); c.bezierCurveTo(L.W*0.97, L.cikti.y, L.W*0.97, agiz.y, sag.x+2, agiz.y); }
+    var oe = odulEgri(L);
+    c.beginPath(); c.moveTo(oe[0].x, oe[0].y); c.bezierCurveTo(oe[1].x, oe[1].y, oe[2].x, oe[2].y, oe[3].x, oe[3].y);
     c.stroke(); c.setLineDash([]);
 
     logoCiz(canli, odulVar);
