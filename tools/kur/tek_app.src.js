@@ -767,13 +767,13 @@ function RobotEk({m, gonder, akan}) {
     const codeBlocks = [];
     src = src.replace(/```(\w+)?\n?([\s\S]*?)```/g, (_, lang, code) => {
       codeBlocks.push(`<pre class="rc-md-pre"><button class="rc-md-pre-copy" data-copy-code type="button">⧉ Kopyala</button><code>${escHtml(code)}</code></pre>`);
-      return ` CB${codeBlocks.length - 1} `;
+      return `CB${codeBlocks.length - 1}`;
     });
     // Inline code (`...`) — aynı koruma
     const inlineCodes = [];
     src = src.replace(/`([^`\n]+)`/g, (_, code) => {
       inlineCodes.push(`<code class="rc-md-code">${escHtml(code)}</code>`);
-      return ` IC${inlineCodes.length - 1} `;
+      return `IC${inlineCodes.length - 1}`;
     });
     // Şimdi ana metin escape
     let out = escHtml(src);
@@ -826,8 +826,8 @@ function RobotEk({m, gonder, akan}) {
     if (inOL) result.push('</ol>');
     out = result.join('\n');
     // Code block & inline code'ları geri yerleştir
-    out = out.replace(/ CB(\d+) /g, (_, i) => codeBlocks[+i]);
-    out = out.replace(/ IC(\d+) /g, (_, i) => inlineCodes[+i]);
+    out = out.replace(/CB(\d+)/g, (_, i) => codeBlocks[+i]);
+    out = out.replace(/IC(\d+)/g, (_, i) => inlineCodes[+i]);
     // Çift newline → paragraf değil, sadece <br> bırak (chat bubble compact)
     out = out.replace(/\n\n+/g, '<br><br>').replace(/\n/g, '<br>');
     // Marka kelimelerini gold ile sar (escape edilmiş HTML üzerine son adım).

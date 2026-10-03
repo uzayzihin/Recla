@@ -10,18 +10,18 @@
 :root{
   --zemin:#F9F9F7; --kart:#FFFFFF; --cip:#EDEDEC; --cip2:#F0EFEC; --murekkep:#0B0B0B; --soluk:#5B564F; --cizgi:#E6E6E6;
   --vurgu:#C85A3A; --vurgu-metin:#A03F24; --dugme:#A03F24; --dugme-yazi:#FFFFFF;
-  --iyi:#1F7A3A; --kotu:#B3261E; --amber:#8A5A00; --golge-rgb:18,17,16; --bar:rgba(249,249,247,.86);
+  --iyi:#1F7A3A; --kotu:#B3261E; --amber:#8A5A00; --golge-rgb:18,17,16; --bar:rgba(249,249,247,.86); --cekmece:#F3F3F0; --yay:cubic-bezier(.32,.72,0,1);
   --yazi:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
   --es:ui-monospace,"SF Mono",Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --zemin:#151515; --kart:#20201F; --cip:#262626; --cip2:#323232; --murekkep:#F0EFEC; --soluk:#A9A69C; --cizgi:#363635;
-  --vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --iyi:#6FC48A; --kotu:#F28B82; --amber:#E8B45A; --bar:rgba(21,21,21,.86); color-scheme:dark;
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --iyi:#6FC48A; --kotu:#F28B82; --amber:#E8B45A; --bar:rgba(21,21,21,.86); --cekmece:#111111; --yay:cubic-bezier(.32,.72,0,1); color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --zemin:#151515; --kart:#20201F; --cip:#262626; --cip2:#323232; --murekkep:#F0EFEC; --soluk:#A9A69C; --cizgi:#363635;
-  --vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --iyi:#6FC48A; --kotu:#F28B82; --amber:#E8B45A; --bar:rgba(21,21,21,.86); color-scheme:dark;
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --dugme:#E07A57; --dugme-yazi:#151515; --iyi:#6FC48A; --kotu:#F28B82; --amber:#E8B45A; --bar:rgba(21,21,21,.86); --cekmece:#111111; --yay:cubic-bezier(.32,.72,0,1); color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -168,14 +168,69 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
 .cb-ad{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cb-alt{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:400;color:var(--soluk);white-space:nowrap;max-width:100%}
 .cb-alt span{overflow:hidden;text-overflow:ellipsis}
+.kabuk{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.yan{display:none;background:var(--cekmece);border-right:1px solid var(--cizgi);padding:12px;flex-direction:column;gap:6px}
+@media (min-width:1000px){.kabuk{grid-template-columns:268px minmax(0,1fr)}.yan{display:flex;position:sticky;top:0;height:100vh;overflow-y:auto}.cb #menuDugme{display:none !important}}
+.yan-logo{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px;font-weight:700;font-size:19px;text-decoration:none;color:var(--murekkep)}
+.yan nav{display:grid;gap:2px;margin-top:8px}
+.yan nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;color:var(--murekkep)}
+.yan nav a.alt-bag{padding-left:28px;font-size:15px;color:var(--soluk)}
+.yan nav a[aria-current="page"]{background:var(--kart);font-weight:600}
+.yan .grup{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin:14px 12px 0}
+.govde{min-width:0}
+.cb-sol{gap:4px}
+@media (max-width:999px){
+.yan,.yan.acik{display:flex;position:fixed;inset:0 auto 0 0;width:84vw;z-index:1;box-shadow:none;overflow-y:auto}
+.yan{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .45s}
+.yan.acik{opacity:1;visibility:visible;transition:opacity .3s}
+.govde{position:relative;z-index:2;background:var(--zemin);min-height:100vh;transition:transform .45s var(--yay),border-radius .45s var(--yay),box-shadow .45s}
+body.cekik{overflow:hidden}
+body.cekik .govde{transform:translateX(84vw);border-radius:28px;box-shadow:-12px 0 40px rgba(var(--golge-rgb),.18);height:100vh;overflow:hidden}
+.cekik-perde{position:absolute;inset:0;z-index:40;background:transparent}
+}
+.cekik-perde[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.govde,.yan{transition:none}}
 </style>
 </head>
 <body>
+<div class="kabuk">
+  <aside class="yan menu-panel" id="yan" aria-label="Menü">
+    <a class="yan-logo" href="/"><svg viewBox="0 0 5 4" width="22" height="18" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>Recla</a>
+    <p class="grup">Recla /app</p>
+    <nav aria-label="Recla /app sayfaları">
+      <a href="/app">Recla /app</a>
+      <a href="/app/moduller">Sistemler</a>
+      <a href="/app/hesaplar">Hesaplar ve roller</a>
+      <a href="/app/runkeyboard" aria-current="page">The Run Keyboard</a>
+      <a href="/app/mentor">Mentor</a>
+    </nav>
+    <p class="grup">Recla</p>
+    <nav aria-label="Ana menü">
+      <a href="/geo">GEO robotu</a>
+      <a href="/robots/hareket">Robot hareketleri</a>
+      <a href="/robots">Kadro</a>
+      <a href="/beyin">Recla Beyni</a>
+      <a href="/vaka">Vakalar</a>
+      <a href="/hakkimizda">Hakkımızda</a>
+      <a href="/iletisim">İletişim</a>
+      <a href="/yatirimci">Recla'ya yatırım</a>
+      <a href="/zincir">Zincir</a>
+      <a href="/zincir/pcssoft" class="alt-bag">PCSsoft</a>
+      <a href="/zincir/cryptohighway" class="alt-bag">CryptoHighway</a>
+      <a href="/zincir/uzayzihin" class="alt-bag">uzayzihin</a>
+      <a href="/mentor">Mentor</a>
+      <a href="/zincir/cryptohighway/mentor" class="alt-bag">CryptoHighway yolun neresinde</a>
+      <a href="/satin-al">Satın al</a>
+      <a href="/teshis/takip">Formdan sonra ne olur</a>
+    </nav>
+  </aside>
+<div class="govde">
 <header class="ust cb">
-  <div class="cb-sol"><a class="cb-yuv" href="/app" aria-label="Uygulamaya dön"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4.5 7 11l6.5 6.5"/></svg></a></div>
+  <div class="cb-sol"><button class="cb-yuv" id="menuDugme" type="button" aria-label="Menüyü aç" aria-controls="yan" aria-expanded="false"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h14M4 11h10M4 15h12"/></svg></button><a class="cb-yuv" href="/app" aria-label="Uygulamaya dön"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4.5 7 11l6.5 6.5"/></svg></a></div>
   <button class="cb-orta" id="kopruPil" type="button" aria-describedby="kopruAc"><span class="cb-ad">The Run Keyboard</span><span class="cb-alt"><i class="nokta" id="kopruNokta"></i><span id="kopruYazi">Köprü bağlı değil</span></span></button>
   <div class="cb-sag"><a class="ust-cagri" href="/#teshis-formu">Teşhisini al</a></div>
 </header>
+<div class="cekik-perde" id="cekikPerde" hidden></div>
 <nav class="yol" aria-label="Bulunduğun yer"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/app">Uygulama</a></li><li aria-current="page">The Run Keyboard</li></ol></nav>
 
 <main>
@@ -266,6 +321,8 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
   <nav aria-label="Sayfa sonu"><a href="/">Ana sayfa</a><a href="/app">Uygulama</a></nav>
   <p id="alt">Bu sayfa hiçbir yere yazmaz.</p>
 </footer>
+</div>
+</div>
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
 
 <script>
@@ -453,6 +510,20 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
     yenile.addEventListener("click", olc);
     olc();
   })();
+})();
+</script>
+<script>
+(function(){
+  var yan = document.getElementById("yan"), md = document.getElementById("menuDugme"), perde = document.getElementById("cekikPerde");
+  var dar = window.matchMedia("(max-width:999px)");
+  var cek = function(a, odak){ yan.classList.toggle("acik", a); document.body.classList.toggle("cekik", a); md.setAttribute("aria-expanded", a); perde.hidden = !a;
+    yan.inert = dar.matches && !a; if (a) { var ilk = yan.querySelector("a"); if (ilk) ilk.focus(); } else if (odak) md.focus(); };
+  cek(false);
+  md.addEventListener("click", function(){ cek(!yan.classList.contains("acik")); });
+  yan.addEventListener("click", function(ev){ if (ev.target.closest("a") && dar.matches) cek(false); });
+  perde.addEventListener("click", function(){ cek(false, true); });
+  document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && yan.classList.contains("acik")) cek(false, true); });
+  dar.addEventListener("change", function(){ cek(false); });
 })();
 </script>
 </body>

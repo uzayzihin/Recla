@@ -483,8 +483,6 @@ html.rc-app .renk-serit,html.rc-app .yan-not{display:none!important}
 #kok .tabaka-ic>.liste{flex:none}
 #kok a.is-satir{box-sizing:border-box}
 
-/* Erişim: küçük çiplerde dokunma alanı 44 px (görünüş aynı; alan ::after ile) · kapalı çekmece odak almaz */
-#kok .cip{position:relative}
-#kok .cip::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%);min-width:44px}
-#kok :is(.e-araclar,.cekmece) .cip{margin-block:6px}
+/* Erişim X3: çipin kendi kutusu en az 44×44 (ölçülen kutu; ::after alanı sayılmaz) · .e-araclar 32 · .e-cm-alt 30 · .cip 34 yüksekliklerini min-height ezer · kapalı çekmece odak almaz */
+#kok .cip{min-height:44px;min-width:44px;box-sizing:border-box}
 #kok .grup-bas > button{min-width:44px}
