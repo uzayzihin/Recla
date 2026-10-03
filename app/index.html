@@ -18168,6 +18168,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
                 robot_hareket_musteri: 'müşteri portalı eşlemesi', robot_hareket_nabiz: 'robot defteri nabzı',
                 robot_hareket_sayac: 'Recla toplam sayacı', robot_hareket_sayac_kaynak: 'toplam sayaç (kaynak kırılımı)',
                 robot_hareket_sayac_nabiz: 'sayaç ölçüm zamanı', robot_hareket_sinif: 'hareket sınıfı sayımı',
+                robot_canli_nabiz: 'canlı pano nabzı', outreach_jeton: 'ret bağlantısı kaydı',
+                outreach_ret_sayac: 'ret deneme sayacı', outreach_ret_tuz: 'ret sayacı gizli anahtarı',
                 'auth.users': 'giriş hesabı' };
   // 0090 §8 sunucu.yazim · §3 is.durum: NEREDEN yazımın geldiği yoldan (kapalı küme); KİM DEĞİL (yol kimin başlattığını söylemez:
   // sahibin onayı da zamanlı iş de aynı yoldan gelir). Doğrudan bağlantının n8n mi, zamanlı iş mi, yönetici mi olduğu ayrılmaz:
@@ -18436,11 +18438,12 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         + ' (göç 0090 uygulanınca izlenir). "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
     }
     h += '<div class="rc-cz__durum" data-ki-kim-aciklama>' + KIM_ACIKLAMA + '</div>';   // sabit metin (kullanıcı verisi yok)
-    // Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaç/durum yazımları): kayıtta, listede varsayılan olarak yok; sayısı yazar,
-    // istenince listelenir (satırları 100'lük pencereyi doldurup "işletme bilgin değişti" diye okunuyordu).
+    // Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaç/durum yazımları · canlı pano nabzı): kayıtta, listede varsayılan olarak
+    // yok; sayısı yazar, istenince listelenir (satırları 100'lük pencereyi doldurup "işletme bilgin değişti" diye okunuyordu; nabız
+    // saniyede 1'e kadar yazar, Recla hesabının 50 satırının 47'sini tutuyordu: denetçi 3 Eki E2′).
     var a = d.ayrinti;
     if (d.goc === true && a && tamSayi(a.sayi_24sa) && a.sayi_24sa > 0) {
-      h += '<div class="rc-cz__durum">Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaçları): son 24 saatte ' + sayi(a.sayi_24sa)
+      h += '<div class="rc-cz__durum">Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaçları · canlı pano nabzı): son 24 saatte ' + sayi(a.sayi_24sa)
         + (a.son && isFinite(Date.parse(a.son)) ? ' · son ' + yasSpan(a.son, '', simdi) : '')
         + ' · <button type="button" data-ki-ayrinti>' + (a.listede === true ? 'listeden çıkar' : 'listede göster') + '</button></div>';
     }
