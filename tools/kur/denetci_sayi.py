@@ -32,9 +32,9 @@ _AN_TR = r"\d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]{2} \d\d:\d\d"
 _AN_EN = r"[A-Z][a-z]{2} \d{1,2}, \d\d:\d\d"
 def kurallar(k):
     t = metin(k)
-    giris_tr = r"Robotların işini ayrı bir denetçi kontrol eder(?:\. Kaydı, geçmeyenler dahil: \d+ hükümden \d+'\w+ geçti \([^)]*\), \d+ saptı, \d+ eksik\.|; geçmeyen işler de kayıtta kalır\. %s sayımı: \d+ kontrol\.)" % _AN_TR
-    giris_en = r"A separate auditor checks the robots' work(?:\. Its log, failures included: \d+ of \d+ verdicts passed \([^)]*\), \d+ drifted, \d+ incomplete\.|; failed work stays in the log too\. Count of %s: \d+ checks\.)" % _AN_EN
-    kayit_tr = r"Denetçinin kaydı (?:\((?:tamamı|\d+ Eyl \d\d:\d\d kesiti|%s sayımı)\)): \d+ (?:hüküm|kontrol)" % _AN_TR
+    giris_tr = r"Robotların işini ayrı bir denetçi kontrol eder(?:\. Kaydı, geçmeyenler dahil: \d+ hükümden \d+'\w+ geçti(?: \([^)]*\))?, \d+ saptı, \d+ eksik\.|; geçmeyen işler de kayıtta kalır\. %s sayımı: \d+ kontrol\.)" % _AN_TR
+    giris_en = r"A separate auditor checks the robots' work(?:\. Its log, failures included: \d+ of \d+ verdicts passed(?: \([^)]*\))?, \d+ drifted, \d+ incomplete\.|; failed work stays in the log too\. Count of %s: \d+ checks\.)" % _AN_EN
+    kayit_tr = r"Denetçinin kaydı (?:\((?:tamamı|%s kesiti|%s sayımı)\)): \d+ (?:hüküm|kontrol)" % (_AN_TR, _AN_TR)
     kayit_en = r"The auditor[’']s record (?:\((?:all of it|[A-Z][a-z]{2} \d+, \d\d:\d\d snapshot|%s count)\)): \d+ (?:verdicts|checks)" % _AN_EN
     rozet_tr = r"(?:\d+ hükümden \d+'\w+ geçti \(\d+ Eyl \d\d:\d\d\)|%s sayımı: \d+ kontrol)" % _AN_TR
     rozet_en = r"(?:\d+ of \d+ verdicts passed \([A-Z][a-z]{2} \d+, \d\d:\d\d\)|Count of %s: \d+ checks)" % _AN_EN
@@ -50,6 +50,10 @@ def kurallar(k):
                       (r"\d+ auditor (?:verdicts|checks)", "%d auditor checks" % k["n"], 1)],
     }
 
+# Tek tam (3 Eki): canlı (main) sayfalar denetçi satırını günlükten basar ("182 hükümden … geçti", "Denetçinin kaydı (tamamı)", "… kesiti");
+#   o satırların günlükle eşliğini test/sayi-esligi.test.mjs denetler. Bu araç yalnız envanter biçimli ("… sayımı: N kontrol") satırları yönetir.
+GUNLUK = re.compile(r"hüküm|hükm|verdict|tamamı|all of it|kesiti|snapshot|saptı|drifted")
+
 def isle(kok=KOK, k=None, yaz=True):
     k = k or kaynak()
     sapan, degisen = [], []
@@ -60,9 +64,10 @@ def isle(kok=KOK, k=None, yaz=True):
             if len(bul) != beklenen:
                 sapan.append("%s: %r kalıbı %d kez (beklenen %d)" % (ad, desen[:50], len(bul), beklenen)); continue
             for m in bul:
+                if GUNLUK.search(m.group(0)): continue   # canlı günlük biçimi: eşliği test/sayi-esligi denetler
                 h = hedef(m) if callable(hedef) else hedef
                 if m.group(0) != h: sapan.append("%s: %r ≠ %r" % (ad, m.group(0)[:70], h[:70]))
-            yeni = re.sub(desen, hedef if callable(hedef) else hedef.replace("\\", "\\\\"), yeni)
+            yeni = re.sub(desen, lambda m: m.group(0) if GUNLUK.search(m.group(0)) else (hedef(m) if callable(hedef) else hedef), yeni)
         if yaz and yeni != s: p.write_text(yeni, encoding="utf-8"); degisen.append(ad)
     return sapan, degisen
 

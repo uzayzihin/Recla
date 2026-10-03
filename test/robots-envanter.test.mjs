@@ -127,7 +127,7 @@ function denetle(s, v, a = KADRO) {
   var_(`${S.sistem} sistem, ${(v.sistem_tam || []).length} sınıf:`, 'sistem sınıfları cümlesi');
   // The Run Keyboard beş madde · büyük söz gizli
   const rkb = v.run_keyboard || { tetik: {}, bugun: {} };
-  var_(`Enter sayımı, bugün: ${rkb.bugun.tus} tuş → ${rkb.bugun.arac_cagrisi} araç çağrısı.`, 'Enter sayımı');
+  var_(`Enter sayımı, ${gun(v.an)} 00:00–${v.an.slice(11, 16)} arası (envanterin ölçüm anına dek): ${rkb.bugun.tus} tuş → ${rkb.bugun.arac_cagrisi} araç çağrısı.`, 'Enter sayımı');   // canlı (kur_kadro Onarım O10) biçimi
   var_(`Tetik etiketi (son 7 gün): kullanıcı isteği ${rkb.tetik.kullanici} · Recla fişi ${rkb.tetik.sef_fisi} · zamanlayıcı ${rkb.tetik.zamanlayici} ·`, 'tetik etiketi');
   if (/empire|imparatorluk/.test(katla(duz(s)))) sorun.push('büyük söz (empire) sayfada');
   for (const x of v.numarali || []) if (x.katki) var_(`İlk katkısı (${tarih(x.katki)} kaydı):`, `numaralı ${x.id}`);
