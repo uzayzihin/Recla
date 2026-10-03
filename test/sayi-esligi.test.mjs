@@ -281,7 +281,7 @@ test('kırmızı: eski hâl (802ccd6: "3 robot", "üç robot", "üç robotluk ka
   const R = ENV.sayilar.robot, d = kopya();
   // K51 sonrası hâl (landing v6, 27 Eyl): sayaç şeridine "3 robot" girer; misyonun sistem cümlesine eski "3 robotu
   // çalıştırıyorum" geri konur (görünür + TR sözlük). Önceki iğne eski sayfanın sayacına (<b data-sayac>3</b> adım) batıyordu.
-  d['index.html'] = d['index.html'].replace(/(<span><span data-i18n="k\d+">)(müşteri sonucu henüz yok)/, '$13 robot · $2')
+  d['index.html'] = d['index.html'].replace(/(<span><span data-i18n="k\d+">)(iş ortağı sonucu henüz yok)/, '$13 robot · $2')
     .replaceAll(/(\d+) sistem Recla'nın kendi içinde kurulu\./g, "$1 sistem Recla'nın kendi içinde kurulu, 3 robotu çalıştırıyorum.");
   d['yatirimci.html'] = d['yatirimci.html'].replaceAll('Yatırımcı sayfası · üç adım', 'Yatırımcı sayfası · üç robot')
     .replaceAll('Recla works in three steps', 'Three robots work in sequence');

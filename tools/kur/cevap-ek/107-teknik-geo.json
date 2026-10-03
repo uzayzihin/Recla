@@ -58,8 +58,8 @@
      },
      {
       "tur": "p",
-      "tr": "robots.txt taramayı yönetir, bir sayfayı dizinden çıkarmayı kesinleştirmez; özel sayfa robots.txt ile değil girişle korunur. Recla'nın [robots.txt'i](/robots.txt) bütün tarayıcılara izin veriyor (Allow: /); yalnız abonelikten çıkma bağlantısını ve form arka ucunu kapatıyor. 25 Eylül'de bu robotlardan 8'inin adıyla 4 sayfaya gönderilen 32 deneme isteğinin 32'sinde sayfa sorunsuz açıldı (HTTP 200); bunlar robotların adıyla gönderilen denemelerdi, robotların kendi sunucularından gelen istekler ölçülmedi.",
-      "en": "robots.txt manages crawling; it does not make removal from the index certain, and a private page is protected by a login, not by robots.txt. Recla's [robots.txt](/robots.txt) allows all crawlers (Allow: /); it only blocks the unsubscribe link and the form backend. On 25 September, all 32 test requests sent to 4 pages under the names of 8 of these robots opened the page without a problem (HTTP 200); these were tests sent under the robots' names, and requests from the robots' own servers were not measured.",
+      "tr": "robots.txt taramayı yönetir, bir sayfayı dizinden çıkarmayı kesinleştirmez; özel sayfa robots.txt ile değil girişle korunur. Recla'nın [robots.txt'i](/robots.txt) bütün tarayıcılara izin veriyor (Allow: /); yalnız abonelikten çıkma bağlantısını, form arka ucunu ve giriş isteyen paneli kapatıyor. 25 Eylül'de bu robotlardan 8'inin adıyla 4 sayfaya gönderilen 32 deneme isteğinin 32'sinde sayfa sorunsuz açıldı (HTTP 200); bunlar robotların adıyla gönderilen denemelerdi, robotların kendi sunucularından gelen istekler ölçülmedi.",
+      "en": "robots.txt manages crawling; it does not make removal from the index certain, and a private page is protected by a login, not by robots.txt. Recla's [robots.txt](/robots.txt) allows all crawlers (Allow: /); it only blocks the unsubscribe link, the form backend and the panels that need a login. On 25 September, all 32 test requests sent to 4 pages under the names of 8 of these robots opened the page without a problem (HTTP 200); these were tests sent under the robots' names, and requests from the robots' own servers were not measured.",
       "iz": [
        "scUvUjUp"
       ],
@@ -80,7 +80,7 @@
       "kaynak": "robots.txt",
       "satir": [
        7,
-       17
+       22
       ]
      }
     ]

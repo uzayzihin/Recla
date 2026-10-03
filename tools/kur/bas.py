@@ -19,7 +19,7 @@ SAYFA = {
    # Aşama 1 (3 Eki, 1.5): title = H1 = hedef sorgu (kETG9fgX SM-A.md:364 "you want the title to equal the keyword that you're
    # going after"). Başlık ve açıklama COPY-SM A3'ün kendi cümleleri (02-TASLAKLAR.md:20-21), kendi cümle 0.
    url="https://recla.app/", robots="index,follow",
-   title=H1_TR.rstrip(".") + " · ücretsiz teşhis · Recla",
+   title=H1_TR.rstrip(".") + " · on beş dakika · Recla",          # eski kalıp "… On beş dakika · Recla" (50-60 karakter)
    desc=ALT_TR,
    ogt=H1_TR.rstrip(".") + " · Recla"),
  "yatirimci.html": dict(

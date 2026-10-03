@@ -22,14 +22,18 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KURUM = 'https://recla.app/#kurum';
 const MARKA = 'https://recla.app/#marka';
 const SAYFALAR = ['index.html', 'yatirimci.html', 'robots.html', 'hakkimizda.html', 'iletisim.html', 'kosullar.html',
-  'gizlilik.html', 'kvkk.html', 'randevu.html', 'vaka/danismanlik-gorunurluk/index.html', 'robots/kadro/index.html', 'robots/hareket/index.html',
+  'gizlilik.html', 'kvkk.html', 'randevu.html', 'developers.html', 'unsubscribe.html', 'vaka/danismanlik-gorunurluk/index.html', 'robots/kadro/index.html', 'robots/hareket/index.html',
   ...['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'].map((a) => `robots/${a}/log/index.html`)];
 const ISTISNA = {};
 // knowsAbout → [sayfa, sitede görünen cümle]. Değer yalnız cümlesi görünür metinde varsa geçer.
 const KAYNAK = {
-  'Müşteri kaçağı teşhisi': ['index.html', 'On beş dakikalık müşteri kaçağı teşhisini al'],
+  // Aşama 1 (3 Eki): ana sayfa "müşteri" demiyor (KNOWS_ABOUT_ANA); öteki sayfalar eski adları taşımayı sürdürür, kaynakları
+  // o adların bugün görünür olduğu sayfalardan.
+  'Alıcı kaçağı teşhisi': ['index.html', 'Alıcı kaçağı teşhisi: on beş dakikalık görüşme.'],
+  'Alıcı bulma': ['index.html', 'Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer.'],
+  'Müşteri kaçağı teşhisi': ['cevap/musteri-kacagi-teshisi.html', 'Müşteri kaçağı teşhisi nedir, reklamdan sonra kaçan müşteri nasıl bulunur?'],
   'Tek proje kurulumu': ['index.html', 'Parayı getiren tek proje kurulur'],
-  'Müşteri bulma': ['index.html', 'Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer.'],
+  'Müşteri bulma': ['robots.html', 'Müşteri bulma robotu'],
   'Lead makinesi: doğrulanmış karar verici listesi': ['robots.html', 'Lead makinesi kurulu Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir.'],
   'Yapay zekâ görünürlüğü teşhisi': ['robots.html', 'Yapay zekâ görünürlüğü teşhisi kurulu İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer'],
 };
@@ -99,7 +103,8 @@ export function sorunlar(ad, html, gorunen = {}) {
 }
 
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
-const GORUNEN = { 'index.html': gorunur(oku('index.html')), 'robots.html': gorunur(oku('robots.html')) };
+const GORUNEN = { 'index.html': gorunur(oku('index.html')), 'robots.html': gorunur(oku('robots.html')),
+  'cevap/musteri-kacagi-teshisi.html': gorunur(oku('cevap/musteri-kacagi-teshisi.html')) };
 
 test('her sayfada #kurum = PCS Yazılım (Organization), içinde #marka = Recla (Brand); başvurular çözülür', () => {
   const eksik = SAYFALAR.filter((f) => !existsSync(path.join(KOK, f)));
