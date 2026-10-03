@@ -122,6 +122,12 @@ PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_ajan_
 echo "▸ robot hareketi sınıf sayaçları sınaması (0078 + 0082 + 0083 + 0088: sürüm 4 yazıcı, ekle-yalnız sayaç, kırmızı paketler, okuyucuda oturum kimliği 0; yalıtılmış DB + yığın ROLLBACK)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_sinif_sinama.py" "$DB" | tail -60
 [ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
+echo "▸ robot hareketi sayaç sınaması (0078 + 0082 + 0083 + 0088 + 0089: sürüm 5 yazıcı, asla azalmayan toplam, küçülen paket REDDİ, anlık + dakika, okuyucuda yol 0; yalıtılmış DB + yığın ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_sayac_sinama.py" "$DB" | tail -80
+[ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
+echo "── robot canlı nabız (0091): tek satır · anon yalnız okur · biçim dışı nabız reddi ──"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_canli_nabiz_sinama.py" "$DB" | tail -40
+[ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
 
 echo
 echo "▸ uyum ve motor davranış testleri"

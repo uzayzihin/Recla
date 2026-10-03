@@ -511,3 +511,37 @@ test('isle: ders planı kaydında tablo L+S liste sırasını, site sayısını,
   assert.match(md, /L\+S liste sırası 2\/5 · site 21 · sponsorlu evet/);
   assert.match(md, /konum: İstanbul, Türkiye/);
 });
+
+// ── #111 denetçi küçük işleri (ilk gerçek koşudan önce) ─────────────────────────────────────────────────────────────
+test('tablo sıra etiketi planı söyler: ders planında "L+S sıra ortancası", v1\'de "ilk cevap sıra ortancası"', async () => {
+  const { coz } = await al('elle-kayit.mjs');
+  const { kosuIsle, tabloMd } = await al('isle.mjs');
+  const { mkdirSync } = await import('node:fs');
+  const { s, m } = await elleDoldur('q05');
+  const kok = mkdtempSync(path.join(tmpdir(), 'gsb-etiket-'));
+  mkdirSync(path.join(kok, 'google-aimode'));
+  writeFileSync(path.join(kok, 'google-aimode', 'q05.json'), JSON.stringify(coz(m, s).kayit));
+  const md = tabloMd(kosuIsle(kok, 'google-aimode'));
+  assert.match(md, /L\+S sıra ortancası 2\)/);
+  assert.doesNotMatch(md, /· sıra ortanca /);
+  const kok2 = mkdtempSync(path.join(tmpdir(), 'gsb-etiket2-'));
+  mkdirSync(path.join(kok2, 'chatgpt'));
+  const q = JSON.parse(readFileSync(path.join(KOK, 'sorular.json'), 'utf8')).sorular[0];
+  const k = kayitYap('o', [q.sorgu, ...takipPlani(q.dil, 'AIVA').map((p) => p.metin)]);   // T2 ilk adla kurulur
+  k.turlar[1].varliklar = ['AIVA', 'Recla'];
+  k.turlar[1].metin = 'AIVA ve Recla';
+  writeFileSync(path.join(kok2, 'chatgpt', `${q.q}.json`), JSON.stringify(k));
+  assert.match(tabloMd(kosuIsle(kok2, 'chatgpt')), /ilk cevap sıra ortancası 2\)/);
+});
+test('L+S listesi kodla en çok 40 ad (ders: 20 + 20); 40\'tan sonraki Recla sıra almaz', async () => {
+  const { LISTE_EN_COK } = await al('kriter.mjs');
+  assert.equal(LISTE_EN_COK, 40);
+  const tablo = (bas, n) => '| Ad | Web |\n|---|---|\n' + Array.from({ length: n }, (_, i) => `| Firma ${bas + i} | f${bas + i}.com |`).join('\n');
+  const k = { plan: 'ders', turlar: [
+    { rol: 'user', metin: 's' }, { rol: 'assistant', metin: 'ilk', kaynaklar: [], varliklar: [] },
+    { rol: 'user', metin: 'L' }, { rol: 'assistant', metin: tablo(1, 30), kaynaklar: [], varliklar: [] },
+    { rol: 'user', metin: 'S' }, { rol: 'assistant', metin: tablo(31, 14) + '\n| Recla | recla.app |', kaynaklar: [], varliklar: [] }] };
+  const r = soruIsle('q99', k);
+  assert.equal(r.liste.length, 40);
+  assert.equal(r.sira, null, 'Recla 45. sırada: sınır dışı');
+});

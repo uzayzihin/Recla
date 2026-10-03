@@ -2,7 +2,8 @@
  "_kaynak": "Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/10-istanbul-yapay-zeka-ajansi.json · taslak birimi D · 26 Eyl 2026 · robot yazdı, insan onayı yok. Cümle dayanakları taslak dosyasında (10-istanbul-yapay-zeka-ajansi.md).",
  "_degisiklik": [
   "no None → 110 (şef: 101-110 · 112)",
-  "öz-denetim S01b (26 Eyl): görünürlük satırı (k193, yüklemsiz etiket) akan metinde alıntı çerçevesiyle ('Recla'nın iş listesinde bu satır şöyle: \"…\"'); birebir cümle değişmedi"
+  "öz-denetim S01b (26 Eyl): görünürlük satırı (k193, yüklemsiz etiket) akan metinde alıntı çerçevesiyle ('Recla'nın ana sayfası bunu şöyle yazıyor: \"…\"'); birebir cümle değişmedi",
+  "1 Eki 2026 · onarim/kur-cevap: Landing v6 (6dccd792, 28 Eyl) sonrası siteden kalkan cümleler sitenin bugünkü birebir cümleleriyle değişti ya da düştü (kur_cevap 'site cümlesi sitede birebir yok (47)')."
  ],
  "sayfa": {
   "no": 110,
@@ -16,7 +17,7 @@
    "An AI agency in Istanbul: who is there, and what should you check?"
   ],
   "baslik": "İstanbul yapay zekâ ajansı: kim var, neye bakmalı · Recla",
-  "aciklama": "İstanbul'a hizmet veren dört yapay zekâ ve GEO ajansı, kendi sitelerinde yazanla yan yana. Recla da listede: adresi Küçükçekmece, müşteri sonucu sıfır.",
+  "aciklama": "İstanbul'a hizmet veren dört yapay zekâ ve GEO ajansı, kendi sitelerinde yazanla yan yana. Recla da listede: adresi Küçükçekmece, iş ortağı sonucu sıfır.",
   "kisa": {
    "tur": "p",
    "tr": "İstanbul'da yapay zekâ ajansı ararken dört şeye bak: sattığı iş bugün kurulu mu, sonuç iddiasını kim ölçmüş, ChatGPT gibi yapay zekâ asistanlarının cevabında anılmayı vaat ediyor mu ve İstanbul'da ofisi mi var yoksa uzaktan mı çalışıyor. Recla, kendi sitesinde İstanbul sayfası olan dört ajansa 26 Eylül'de baktı: ARGEO, The Rank Collective, Tasaahil ve Remova Tech. Aşağıda her birinin kendi sitesinde yazdığı, yanında Recla'nın durumu.",
@@ -97,7 +98,7 @@
        },
        {
         "tur": "p",
-        "tr": "[The Rank Collective](https://therankcollective.com/locations/istanbul): İstanbul'daki kurumlara uzaktan GEO hizmeti. Sayfası yerel ofis, yerel çalışan ya da yerel müşteri geçmişi iddia etmediğini ve yapay zekâ cevabında yer garanti edilmediğini açıkça yazıyor.",
+        "tr": "[The Rank Collective](https://therankcollective.com/locations/istanbul): İstanbul'daki kurumlara uzaktan GEO hizmeti. Sayfası yerel ofis, yerel çalışan ya da yerel iş ortağı geçmişi iddia etmediğini ve yapay zekâ cevabında yer garanti edilmediğini açıkça yazıyor.",
         "en": "[The Rank Collective](https://therankcollective.com/locations/istanbul): remote GEO services for organizations in Istanbul. Its page says plainly that it does not claim a local office, local staff or local client history, and that no AI placement is guaranteed.",
         "iz": []
        },
@@ -115,7 +116,7 @@
        },
        {
         "tur": "p",
-        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra müşterinin nerede kaçtığını bulan on beş dakikalık ücretsiz bir görüşme (teşhis) ve ardından tek bir kurulum; bu kurulum ya arayan müşteriyi karşılayan sayfa ile reklam, ya bekleyen müşteriyi randevuya çeviren sayfa, ya da harita aramasında görünürlük. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Recla bugüne kadar hiçbir müşteriye sonuç üretmedi. Fiyat: Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra alıcının nerede kaçtığını bulan on beş dakikalık ücretsiz bir görüşme (teşhis) ve ardından tek bir kurulum; bu kurulum ya arayan alıcıyı karşılayan sayfa ile reklam, ya bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Recla bugüne kadar hiçbir iş ortağına sonuç üretmedi. Fiyat: Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
         "en": "Recla (recla.app) is an AI product of PCS Yazılım. What it offers: a free fifteen-minute call (a diagnosis) that finds where customers are lost after the ad, followed by a single build; that build is either a page that receives the calling customer plus the ad, a page that turns a waiting customer into a booking, or visibility in map search. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\" Location: the address in its imprint is Küçükçekmece, Istanbul. Results: Recla has produced results for no client yet. Price: The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written.",
         "iz": [
          "XJUqWH34",
@@ -155,8 +156,8 @@
      "İstanbul'da GEO ajansı var mı?",
      "Is there a GEO agency in Istanbul?"
     ],
-    "tr": "GEO (üretken motor optimizasyonu), işletmenin yapay zekâ asistanlarının cevabında anılması için yapılan iş. İstanbul sayfası olan en az iki GEO ajansı var: ARGEO ve The Rank Collective. İkisinin İstanbul sayfası da İstanbul'da bir ofis adresi göstermiyor (kendi sitelerinde yazanlar; doğrulanmadı). Recla'nın adresi İstanbul'da. Recla'nın iş listesinde bu satır şöyle: \"Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\"",
-    "en": "GEO (generative engine optimization) is the work of getting a business named in AI assistants' answers. There are at least two GEO agencies with an Istanbul page: ARGEO and The Rank Collective. Neither Istanbul page shows an office address in Istanbul (from their own sites; not verified). Recla's address is in Istanbul. In Recla's list of work, the line reads: \"Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.\"",
+    "tr": "GEO (üretken motor optimizasyonu), işletmenin yapay zekâ asistanlarının cevabında anılması için yapılan iş. İstanbul sayfası olan en az iki GEO ajansı var: ARGEO ve The Rank Collective. İkisinin İstanbul sayfası da İstanbul'da bir ofis adresi göstermiyor (kendi sitelerinde yazanlar; doğrulanmadı). Recla'nın adresi İstanbul'da. Recla'nın ana sayfası bunu şöyle yazıyor: \"İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.\"",
+    "en": "GEO (generative engine optimization) is the work of getting a business named in AI assistants' answers. There are at least two GEO agencies with an Istanbul page: ARGEO and The Rank Collective. Neither Istanbul page shows an office address in Istanbul (from their own sites; not verified). Recla's address is in Istanbul. Recla's home page puts it this way: \"The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.\"",
     "iz": [
      "XJUqWH34"
     ]
@@ -206,7 +207,7 @@
      "İstanbul'da süreç otomasyonu ya da n8n kuran bir şirket arıyorum; Recla kurar mı?",
      "I'm looking for a company in Istanbul that builds process automation or n8n workflows; does Recla?"
     ],
-    "tr": "Recla'nın yazılı teklifi tek bir projeyle sınırlı: arayan müşteriyi karşılayan sayfa ile reklam, bekleyen müşteriyi randevuya çeviren sayfa ya da harita aramasında görünürlük. Genel süreç otomasyonu ya da n8n kurulumu bu teklifte yazmıyor.",
+    "tr": "Recla'nın yazılı teklifi tek bir projeyle sınırlı: arayan alıcıyı karşılayan sayfa ile reklam, bekleyen alıcıyı randevuya çeviren sayfa ya da harita aramasında görünürlük. Genel süreç otomasyonu ya da n8n kurulumu bu teklifte yazmıyor.",
     "en": "Recla's written offer is limited to a single project: a page that receives the calling customer plus the ad, a page that turns a waiting customer into a booking, or visibility in map search. General process automation or n8n setup is not in that offer.",
     "iz": [
      "XJUqWH34"
@@ -217,8 +218,8 @@
      "Recla İstanbul'da nerede, görüşme nasıl olur?",
      "Where is Recla in Istanbul, and how does the call work?"
     ],
-    "tr": "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL. Görüşme telefonla başlar. Sitedeki formu (ad, telefon, işletme adı) doldurduktan sonra: Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
-    "en": "Address: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL. The call starts on the phone. After you fill in the form on the site (name, phone, business name): You get one call within five minutes; if there's no answer, one reminder the same day, then it stops.",
+    "tr": "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL. Görüşme telefonla başlar. Sitedeki formu (ad, telefon, işletme adı) doldurduktan sonra: Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
+    "en": "Address: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL. The call starts on the phone. After you fill in the form on the site (name, phone, business name): You get one call; if there's no answer, one reminder the same day, then it stops.",
     "iz": [
      "JyW8M2wX"
     ]
@@ -250,7 +251,7 @@
      "Recla'nın bu işte sonucu var mı?",
      "Does Recla have results in this?"
     ],
-    "tr": "Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. Yani Recla'nın robotları şimdiye kadar yalnız Recla'nın kendi işinde çalıştı; ne yaptıkları [robotların hareket defterinde](/robots/hareket) açık.",
+    "tr": "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. Yani Recla'nın robotları şimdiye kadar yalnız Recla'nın kendi işinde çalıştı; ne yaptıkları [robotların hareket defterinde](/robots/hareket) açık.",
     "en": "Client results are still zero; the robot records on the site are proxy evidence. In other words, Recla's robots have so far worked only on Recla's own business; what they did is open in [the robots' movement log](/robots/hareket).",
     "iz": [
      "XJUqWH34"
@@ -266,13 +267,13 @@
  "birebir": [
   "Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
   "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
-  "Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
-  "Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.",
-  "Bugüne kadar hiçbir müşteriye sonuç üretmedik.",
-  "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder.",
+  "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
+  "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
+  "Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
+  "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen alıcıyı takip eder.",
   "Tüzel ad: PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021)",
   "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL",
-  "Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter."
+  "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter."
  ],
  "sayi_kaynak": {
   "26": "tarih: rakip/araç sayfalarının okunduğu gün (26 Eyl 2026, curl) · bu taslak",

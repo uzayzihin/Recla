@@ -256,6 +256,36 @@ export const PG_ESLEME = {
     ["JSON.stringify({ workflow: 'teshis-formu', email: $json.email, notify: $json.notify, mail_hazir: $json.mail_hazir, mail_sebep: $json.mail_sebep })", "fn:log_event.p_payload"],
     ["$json.severity", "fn:log_event.p_severity"],
   ],
+  // vapi-ozet / vapi-web (sesli ajan, Robotlar/satis/skills/sesli-ajan/akislar.py üretir): 29 Eyl denetimi, satır satır
+  // okundu ve yerel PG16'da gerçek satırla koşuldu. Dördü de executeQuery + $N::tür + queryReplacement dizisi, sorguda
+  // {{ }} yok; webhook'lar Header Auth. İstekten türeyen değerler: vapi-ozet'te Vapi raporundan kurulan payload ($1,
+  // JSON.stringify) · vapi-web'de ip_hash ($2; "Kapı: istek" boşlukları siler, 64 karakter). İkisi de bağlı. Dikkat: $N'ler SQL yorum satırında da geçiyor; n8n'in biçimleyicisi yorumdakini de değiştirir, ham
+  // satır sonu taşıyan değer yorumdan kaçar (yerelde kanıtlandı). Bugün kaçamaz: değerler JSON.stringify · metin() ·
+  // sabit · DB çıktısı. Kapı'daki boşluk temizliği bu yüzden yük taşır.
+  "vapi-ozet.json :: events: arama.ozet": [
+    ["JSON.stringify($json.payload)", "fn:log_event.p_payload"],
+    ["$json.severity", "fn:log_event.p_severity"],
+  ],
+  "vapi-ozet.json :: Bildirim düştüyse iz": [
+    ["$json.notify_sent === true", "kosul"],
+    ["$json.owner_id || ''", "fn:log_event.p_owner_id"],
+    ["$json.uyari", "fn:log_event.p_payload"],
+  ],
+  // kar:?.ip · kar:?.toplam = CTE sütunu (r.ip = payload->>'ip_ozet' text · s.toplam, s.ip = count int); analizci CTE'yi
+  // şemaya çözemez (PG_BILINEN_KUSUR'da). $1 "ifade" = işlem kilidi hashtext('recla:vapi-web:' || $1): kilit satırı
+  // silinirse bu hedef düşer ve test kırmızı olur (kilitsiz 5 eşzamanlı istekte 5/5 ayrıldı, kilitliyken 2/5).
+  "vapi-web.json :: Defter: yer ayır": [
+    ["$json.kanal", "ifade · json:kanal · kar:events.payload->>kanal · ~fn:log_event.p_payload"],
+    ["$json.ip_ozet", "json:ip_ozet · kar:?.ip · ~fn:log_event.p_payload"],
+    ["$json.gun_basi_iso", "kar:events.created_at"],
+    ["30", "kar:?.toplam"],
+    ["2", "kar:?.ip"],
+  ],
+  "vapi-web.json :: Defter: boşa düştü": [
+    ["$json.rez_id || ''", "json:rez · ~fn:log_event.p_payload"],
+    ["$('Kapı: istek').first().json.kanal", "json:kanal · ~fn:log_event.p_payload"],
+    ["String($json.vapi_kod || '')", "json:vapi_kod · ~fn:log_event.p_payload"],
+  ],
   // wa-command-panel.json EMEKLİ (n8n-workflows/_eski/, 24 Eyl; $/Bilinc/recla/kararlar-24eyl/WA-PANEL-KARAR.md): kilit
   // test canlı akış dizinini tarar, arşiv buraya girmez. Üç sorgunun kilidi n8n-yapi.test.mjs '_eski/wa-command-panel.json: Kapı'.
   "wa-inbound.json :: Ret (opt-out) tespiti": [
@@ -304,13 +334,23 @@ export const PG_ESLEME = {
 };
 
 // Kapsam dışı, BİLİNEN kusurlar: analizcinin bulduğu hata listesi burada AYNEN kilitli (düzelirse test
-// kırmızı olur, satır silinir). Şu an BOŞ.
+// kırmızı olur, satır silinir). Şu an 1 düğüm; akış kusuru DEĞİL, analizcinin sınırı:
+//   vapi-web "Defter: yer ayır" (29 Eyl): $2 · $4 · $5 CTE sütunlarıyla karşılaştırılıyor (r.ip · s.toplam · s.ip);
+//   test/sql-esleme.mjs yalnız şema tablolarını çözer, CTE'yi çözmez. Türler yerel PG16'da ölçüldü: r.ip text (= $2
+//   metin), s.toplam / s.ip int (= $4::int / $5::int); n8n SQL denetimi PREPARE 59/59 hatasız. Analizci CTE'yi
+//   çözmeyi öğrenince bu üç satır "artık yok" diye kırmızı olur, silinir.
 //   Kapanan (24 Eyl): enrich-lead.json "Lead güncelle (email + contact)" şemada olmayan 5 sütuna yazıyordu
 //   (contact_first_name · contact_last_name · contact_position · enrich_confidence · enriched_at). Canlıda
 //   ölçüldü: beşi de yok (PostgREST 42703; kontrol leads.email 200). Migration YAZILMADI: kişi adı / soyadı /
 //   pozisyonu ürünün KVKK kuralına aykırı (uyum.js kvkkFiltresi · claude-proxy "contact_name YAZILMAZ"); akış
 //   mevcut sütunlara (email · source_url) indi, test/enrich-lead.test.mjs.
-export const PG_BILINEN_KUSUR = {};
+export const PG_BILINEN_KUSUR = {
+  "vapi-web.json :: Defter: yer ayır": [
+    "$2: 'ip' hiçbir tabloya çözülemedi",
+    "$4: 's.toplam' hiçbir tabloya çözülemedi",
+    "$5: 's.ip' hiçbir tabloya çözülemedi",
+  ],
+};
 
 // ── IF / Switch düğümleri: koşul (parametrelerin tamamı) + sürüm + dallar (çıkış sırasıyla hedef düğümler) ──
 export const KOSUL_DUGUMLERI = {
@@ -404,6 +444,27 @@ export const KOSUL_DUGUMLERI = {
   "teshis-formu.json :: E-posta verildi mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.has_email }}","value2":true}]}},
     dallar: [["messages.out (notice, queued)"],["Operatöre bildirim (Resend)"]] },
+  // vapi-* (29 Eyl denetimi): altısı da "=== true" katı koşul; ok / yaz yalnız Kapı doğrulayınca true (başlık · rapor
+  // türü · araç adı + alanlar · defterde yer · Vapi 2xx + webCallUrl · boş saat). Yanlış dal 401 / 429 / 502 ya da
+  // araç sonucu ile biter, yazmaz. Yerelde gerçek Code düğümleriyle eşleşen + eşleşMEyen girdiyle koşuldu.
+  "vapi-ozet.json :: Rapor mu?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok === true }}","value2":true}]}},
+    dallar: [["events: arama.ozet"],["Respond: yok say"]] },
+  "vapi-randevu.json :: Cal.com'a sor?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok === true }}","value2":true}]}},
+    dallar: [["Cal.com: boş saatler"],["Respond: araç sonucu"]] },
+  "vapi-randevu.json :: Yazılacak mı?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.yaz === true }}","value2":true}]}},
+    dallar: [["Cal.com: randevu yaz"],["Respond: araç sonucu"]] },
+  "vapi-web.json :: İstek geçerli mi?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok === true }}","value2":true}]}},
+    dallar: [["Defter: yer ayır"],["Respond: sonuç"]] },
+  "vapi-web.json :: Geçti mi?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok === true }}","value2":true}]}},
+    dallar: [["JWT: kısa ömürlü public jeton"],["Respond: sonuç"]] },
+  "vapi-web.json :: Açıldı mı?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok === true }}","value2":true}]}},
+    dallar: [["Respond: sonuç"],["Defter: boşa düştü"]] },
   // wa-command-panel.json EMEKLİ (_eski/, 24 Eyl): 6 IF satırı kaldırıldı — arşiv kilit dizininde değil.
   "wa-inbound.json :: Ret beyani var mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $('Ret (opt-out) tespiti').item.json.is_optout }}","value2":true}]}},

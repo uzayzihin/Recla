@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Anlık hareket gönderici (K24 · olay tetikli) · /robots/anlik.json + /robots/sayac.json, en çok 60 sn gecikmeyle (M4 Max runner).
+  DEPODA HAZIR, YÜKLENMEDİ. Yükleme kullanıcının adımı ve 0089 canlıya çıktıktan SONRA (önce çıkarsa her değişimde "sayaç GÖNDERİLMEDİ").
+  launchd ~ ve $HOME açmaz: __DEPO__ ve __HOME__ kurulumda sed ile doldurulur (tools/kur/README.md "Anlık gönderim · kurulum").
+  Sürekli süreç (KeepAlive): düşerse launchd en erken 300 sn sonra yeniden başlatır. 900 sn toplayıcısı (app.recla.hareket) ayrı ve AYNEN.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>app.recla.hareket-anlik</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__DEPO__/tools/launchd/hareket-anlik.sh</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>300</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>LANG</key>
+    <string>en_US.UTF-8</string>
+    <key>LC_ALL</key>
+    <string>en_US.UTF-8</string>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/recla-hareket-anlik.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/recla-hareket-anlik.log</string>
+  <key>Nice</key>
+  <integer>10</integer>
+  <key>LowPriorityIO</key>
+  <true/>
+</dict>
+</plist>

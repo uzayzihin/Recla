@@ -35,6 +35,7 @@ const IZINLI = {
   'optional every email has a one click unsubscribe': 'canlı form İYS kutusu EN',
   'your name phone and business name are processed only for this diagnosis call nothing is sold to third parties': 'canlı form KVKK notu EN',
   'her adim dugumu kurulu sistem ve kayit sayisini tasir kadro sayfasindaki bolumune baglanir': 'ortak şema (kur_ortak.sema): üç düğümün üçü sayı taşır, sayi-esligi testi ölçer',
+  'recla isletmene gelen talebin nerede kayboldugunu bulur kapatir ve her talebe geri doner': 'Aşama 1 ilk ekran: COPY-SM taslağı A3 birebir (plan-anlik/20261003-COPY-SM/02-TASLAKLAR.md:21; soğuk okur 5/5)',
 };
 
 const sozluk = (h) => {

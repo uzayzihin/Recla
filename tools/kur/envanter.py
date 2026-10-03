@@ -413,7 +413,7 @@ ROBOT_METIN = {
   "kurulum": ("Kurulum robotu", "Setup robot",
       "Satışı kapanmış işi çalışan sisteme çevirir: sayfa, akış, ölçüm ve yayın kurulumu.",
       "Turns a closed sale into a working system: page, flow, measurement and launch setup."),
-  "musteri-bulma": ("Müşteri bulma robotu", "Customer-finding robot",
+  "musteri-bulma": ("Alıcı bulma robotu", "Customer-finding robot",
       "Niş ve şehirden işletmeye, oradan karar vericiye ve doğrulanmış adrese giden listeyi çıkarır.",
       "Goes from a niche and a city to businesses, then to decision makers with verified addresses."),
   "satis": ("Satış robotu", "Sales robot",
@@ -472,7 +472,9 @@ ROBOT_METIN_YOK = ("Tanım dosyası var; ne yaptığı bu sözlükte henüz yaz�
 # Durum (sabit): çalışıyor = son 7 günde saatli koşu kaydı ya da canlı listede açık akış · kurulu = tanım + çalıştırılabilir parça var,
 # son 7 günde saatli koşu yok ya da koşu kaydı okunamıyor · kısmen = bir parçası açık, gerekli kanalı bağlı değil · kurulmadı =
 # çalışacak parçası yok (XJUqWH34:15: kurulmamış olan 0 değil "kurulmadı" yazar).
-DURUM = {"calisiyor": ("çalışıyor", "running"), "kurulu": ("kurulu", "installed"), "kismen": ("kısmen", "partly"),
+# İ09 (fiş 20260929-1836): durum envanterin ÖLÇÜM ANINDA hesaplanır ve basılı kalır; şimdiki kip ("çalışıyor") yalnız ölçülene
+# (hafıza abonelik-dili: "7/24 şimdiki kip yalnız ölçülene"). Etiket geçmiş kipte ve penceresiyle: "son 7 günde çalıştı".
+DURUM = {"calisiyor": ("son 7 günde çalıştı", "ran in the last 7 days"), "kurulu": ("kurulu", "installed"), "kismen": ("kısmen", "partly"),
          "kurulmadi": ("kurulmadı", "not installed")}
 YOK = ("kayıtta yok", "not in the record")
 SERBEST = ("kayıtta var; serbest metin olduğu için buraya basılmaz", "in the record; free text, so it is not printed here")
@@ -875,7 +877,7 @@ URETICI = {   # dosya → (TR, EN, basılan): hepsi tools/kur altında; dosya yo
   "kur_log.py": ("Günlük sayfaları üreticisi", "Log page generator", "/robots/<robot>/log"),
   "kur_hareket.py": ("Canlı hareket sayfası üreticisi", "Live activity page generator", "/robots/hareket"),
   "kur_vaka.py": ("Vaka sayfası üreticisi", "Case page generator", "/vaka/<vaka>"),
-  "kur_musteri.py": ("Müşteri portalı üreticisi", "Client portal generator", "/<müşteri>"),
+  "kur_musteri.py": ("İş ortağı portalı üreticisi", "Client portal generator", "/<iş ortağı>"),
   "kur_insider.py": ("İçeriden görüşme sayfası üreticisi", "Insider interview page generator", "/insider-test"),
   "kur_cerceve.py": ("Ortak çerçeve ve hukuk sayfaları üreticisi", "Shared frame and legal page generator", "hukuk ve bilgi sayfaları"),
   "envanter.py": ("Kadro envanteri (bu sayfanın sayıları)", "Crew inventory (this page's numbers)", "/robots sayıları"),
@@ -1026,7 +1028,7 @@ ARAC = [
    [("DEPO/wa-worker/package.json", r"(?i)baileys")], "kod"),
   ("fly", "Fly.io", "Fly.io", "WhatsApp bağlantı sürecinin barındırması (yapılandırmada)", "hosting for the WhatsApp connection process (configured only)",
    [("DEPO/wa-worker/fly.toml", r"(?i)app\s*=")], "kod"),
-  ("stripe", "Stripe", "Stripe", "müşteri hesabı olaylarını dinleyen uç (kodda; anahtarı yok)", "an endpoint for customer account events (in code; no key)",
+  ("stripe", "Stripe", "Stripe", "iş ortağı hesabı olaylarını dinleyen uç (kodda; anahtarı yok)", "an endpoint for customer account events (in code; no key)",
    [("DEPO/supabase/functions/claude-proxy/index.ts", r"(?i)stripe")], "kod"),
   ("brave", "Brave Search API", "Brave", "uygulama içi web araması (kodda; anahtarı yok)", "in-app web search (in code; no key)",
    [("DEPO/supabase/functions/claude-proxy/index.ts", r"(?i)brave")], "kod"),
@@ -1229,6 +1231,9 @@ _YOL = re.compile(r"^[~$.]*/|/[^/\s]*\.[A-Za-z0-9]{1,6}(?::\d+)?$|(?:^|/)(?:Bili
                   r"n8n-workflows|test|robots|scratchpad|worktrees|projects|memory|orkestra|kartlar|skills|motor)/")
 _DOSYA_ADI = re.compile(r"[\w.-]+\.(?:md|py|js|mjs|cjs|sh|json|jsonl|txt|html|css|ts|sql|ya?ml|command|plist|csv|log|toml|vtt)(?![\w])", re.I)
 _SITE_YOLU = re.compile(r"^/[a-z0-9._-]+(?:/(?:[a-z0-9._-]+|…))*/?$")   # "…" = yönlendirmenin yol parametresi (K22)
+# Aksanlı yazılmış iç yol ("Bilinç/devir") _YOL'dan kaçıyordu (30 Eyl envanteri: görev adı yayına çıktı, robots-envanter kırmızı):
+# aynı kalıp katlanmış sözcükte büyük-küçük harf duyarsız da aranır.
+_YOL_KATLI = re.compile(_YOL.pattern, re.I)
 _DESEN = {}
 # Uzantısız iç dosya adı (öz-denetim 12 2. koşu, Robotlar/site/kayit/20260926-183336 HATA 3: "12-MAGICIAN-STANDARDI §2 satır 12"
 # yayındaydı; _DOSYA_ADI uzantı ister). Gövde listesi diskten: Bilinc ve Robotlar altındaki dosyaların (kayıt klasörü hariç) tireli
@@ -1373,7 +1378,7 @@ def suz(ad, musteri=frozenset(), tanitici=False, govde=None):
     for m in re.finditer(r"\S+", s):
         a, b, w = m.start(), m.end(), m.group(0)
         ws = w.strip(".,;:()[]\"'’")
-        yol = "/" in ws and w != GIZLI and bool(_YOL.search(ws)) and not _SITE_YOLU.match(ws)
+        yol = "/" in ws and w != GIZLI and bool(_YOL.search(ws) or _YOL_KATLI.search(katla(ws))) and not _SITE_YOLU.match(ws)
         kw = katla(w)
         if len(k) != len(s):                              # katlama boyu değiştirdiyse sözcük sözcük
             yol = yol or bool(YASAK_YENI.search(kw)) or any(re.search(r"(?<![a-z0-9])" + re.escape(c), kw) for c in musteri)
@@ -1915,7 +1920,7 @@ def musteri_defteri(kok=KOK):
     """Defterin --json çıktısındaki kartlar. Çıkış 0 (kayıp yok) ya da 3 (⚠ uyarı) okunur; öteki DURUR."""
     arac = kok/MUSTERI_DEFTER
     if not arac.is_file():
-        raise EnvanterDurdu("müşteri defteri yok: %s. YAZILMADI" % MUSTERI_DEFTER)
+        raise EnvanterDurdu("iş ortağı defteri yok: %s. YAZILMADI" % MUSTERI_DEFTER)
     try:
         r = subprocess.run([sys.executable, str(arac), "--json"], capture_output=True, text=True, timeout=300,
                            env=dict(os.environ, MUSTERI_KOK=str(kok)), cwd=str(kok))
@@ -1923,7 +1928,7 @@ def musteri_defteri(kok=KOK):
     except (OSError, ValueError, subprocess.SubprocessError):
         v = None
     if not isinstance(v, dict) or not isinstance(v.get("kart"), list):
-        raise EnvanterDurdu("müşteri defteri okunamadı (çıkış %s). YAZILMADI" % getattr(locals().get("r"), "returncode", "?"))
+        raise EnvanterDurdu("iş ortağı defteri okunamadı (çıkış %s). YAZILMADI" % getattr(locals().get("r"), "returncode", "?"))
     for k in v["kart"]:
         if k.get("tur") not in DEFTER_TUR or k.get("odeme") not in DEFTER_ODEME or not isinstance(k.get("ad"), str):
             raise EnvanterDurdu("müşteri kartının türü ya da ödemesi okunamadı ya da küme dışı (%s · %s): %s. YAZILMADI"
@@ -1955,7 +1960,7 @@ EK_METIN = {
   "talimat": ("Talimatlar", "Instructions"), "referans": ("Referanslar", "References"), "karar": ("Kararlar", "Decisions"),
   "kanit": ("Kanıtlar", "Evidence"), "tablo": ("Veritabanı tabloları", "Database tables"), "sayfa": ("Yayındaki sayfalar", "Published pages"),
   "uc": ("Uçlar", "Endpoints"), "hesap": ("Hesaplar (yalnız ad)", "Accounts (names only)"), "sir": ("Sırlar (yalnız sayı)", "Secrets (count only)"),
-  "oturum": ("Oturumlar", "Sessions"), "musteri": ("Müşteriler ve portallar (yalnız sayı)", "Business partners and portals (count only)"),
+  "oturum": ("Oturumlar", "Sessions"), "musteri": ("İş ortakları ve portallar (yalnız sayı)", "Business partners and portals (count only)"),
   "tuzak": ("Tuzaklar", "Pitfalls"),
 }
 # Kartın büyük sayısı parçaların toplamıdır; birimleri ayrı olan kartta o kartın ana parçası (müşteri kartında "8" müşteri sanılıyordu:
@@ -1969,10 +1974,10 @@ EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "tablo": ("tablo", "tables"), "sitemap": ("site haritasındaki adres", "addresses in the sitemap"), "rewrite": ("yönlendirme", "rewrites"),
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
   "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("Recla oturumu", "Recla sessions"), "isci": ("işçi oturumu", "worker sessions"),
-  "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "business partner records", "business partner record"),
+  "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("iş ortağı kaydı", "business partner records", "business partner record"),
 
-  "portal": ("müşteri portalı", "business partner portals", "business partner portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
-  "odeyen": ("ödeyen müşteri", "paying business partners", "paying business partner"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
+  "portal": ("iş ortağı portalı", "business partner portals", "business partner portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
+  "odeyen": ("ödeyen iş ortağı", "paying business partners", "paying business partner"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
   "hafiza_tuzak": ("hafızadaki tuzak maddesi", "pitfall items in memory"),
 }
 
@@ -2209,7 +2214,7 @@ def ad_kapisi(veri, musteri=None):
                 raise EnvanterDurdu("ad kapısı: zaman biçimi dışı. YAZILMADI")
         for a in [x] + list(x.get("alt") or []):
             if "ad" in a and suz(a["ad"], musteri)[0] != a["ad"]:
-                raise EnvanterDurdu("ad kapısı: yayındaki ad süzülmemiş (yol · sır · e-posta · müşteri adı · yasak sözcük): %r. YAZILMADI" % a["ad"][:40])
+                raise EnvanterDurdu("ad kapısı: yayındaki ad süzülmemiş (yol · sır · e-posta · iş ortağı adı · yasak sözcük): %r. YAZILMADI" % a["ad"][:40])
         if "ad" in x:
             ka = katla(x["ad"])
             if ka in gor:

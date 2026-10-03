@@ -149,7 +149,12 @@ test('sayfalar: sekme/ana ekran simgesi üçgen, JSON-LD logo icon.svg, head\'de
       const h = m[2].slice(1, -1);
       if (h.startsWith('data:') ? !h.includes('polygon') || /circle|path|34C759/i.test(h) : !['/icon.svg', '/apple-touch-icon.png'].includes(h)) hata.push(r + ' ' + m[1] + ' ' + h.slice(0, 40));
     }
-    for (const [, lg] of s.matchAll(/"logo"\s*:\s*"([^"]*)"/g)) if (lg.startsWith('http') && lg !== 'https://recla.app/icon.svg') hata.push(r + ' logo ' + lg);
+    // C6 (1 Eki): şirket düğümü (#kurum) şirketin kendi logosunu taşır; muafiyet yalnız orada (kur_logo.sirket_logosu ile aynı kural).
+    for (const m of s.matchAll(/"logo"\s*:\s*"([^"]*)"/g)) {
+      const lg = m[1], on = s.slice(Math.max(0, m.index - 200), m.index);
+      const sirket = lg === 'https://recla.app/public/pcs-yazilim-logo-150.jpg' && /"@id"\s*:\s*"https:\/\/recla\.app\/#kurum"/.test(on) && !on.includes('#marka');
+      if (lg.startsWith('http') && lg !== 'https://recla.app/icon.svg' && !sirket) hata.push(r + ' logo ' + lg);
+    }
     if (ROBOT_IZI.test(head)) hata.push(r + ' head robot izi');
     if (s.includes('points="2,1 2,4 5,4"')) isaretli++;
   }
@@ -157,12 +162,12 @@ test('sayfalar: sekme/ana ekran simgesi üçgen, JSON-LD logo icon.svg, head\'de
   assert.ok(isaretli >= 60, 'başlıkta üçgen işaretli sayfa ' + isaretli);
 });
 
-test('üretici: --denetle GEÇER, --sina kırmızı 9 · yeşil 1 doğru 10/10, depoya yazmaz', () => {
+test('üretici: --denetle GEÇER, --sina kırmızı 10 · yeşil 1 doğru 11/11, depoya yazmaz', () => {
   const once = sha(oku('public/og-cover.png')) + sha(oku('favicon.ico'));
   const d = spawnSync('python3', ['tools/kur/kur_logo.py', '--denetle'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(d.status, 0, d.stdout + d.stderr);
   const s = spawnSync('python3', ['tools/kur/kur_logo.py', '--sina'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(s.status, 0, s.stdout + s.stderr);
-  assert.match(s.stdout, /kırmızı 9 · yeşil 1 · doğru 10\/10/);
+  assert.match(s.stdout, /kırmızı 10 · yeşil 1 · doğru 11\/11/);
   assert.equal(sha(oku('public/og-cover.png')) + sha(oku('favicon.ico')), once);
 });

@@ -3,7 +3,8 @@
  "_degisiklik": [
   "KIME cümlesinden avukat çıkarıldı; ikinci cümle site cümlesi olarak kalır (98 madde 2)",
   "kurucu adı ve eğitimi görünen metinden çıkarıldı; ad yalnız JSON-LD kurum düğümünde (founder), cevap /hakkimizda'ya bağlanır (99 m.8, K1/K6)",
-  "başlık 'kim kurdu' → 'kurucusu kim': hedef sorgunun 'kurucusu' çekirdeği başlıkta yoktu (geo/kontrol.py kuralı)"
+  "başlık 'kim kurdu' → 'kurucusu kim': hedef sorgunun 'kurucusu' çekirdeği başlıkta yoktu (geo/kontrol.py kuralı)",
+  "1 Eki 2026 · onarim/kur-cevap: Landing v6 (6dccd792, 28 Eyl) sonrası siteden kalkan cümleler sitenin bugünkü birebir cümleleriyle değişti ya da düştü (kur_cevap 'site cümlesi sitede birebir yok (47)'); teşhisin dâhil/hariç listesi sitede yok."
  ],
  "sayfa": {
   "no": 108,
@@ -17,11 +18,11 @@
    "What is Recla, who founded it, and how does it work?"
   ],
   "baslik": "Recla nedir, kurucusu kim, nasıl çalışır? Kısa cevap · Recla",
-  "aciklama": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: müşteri kaçağını ücretsiz teşhis eder, tek projeyi kurar. Kurucusu, adresi, nasıl çalıştığı ve sınırları.",
+  "aciklama": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: alıcı kaçağını görüşmede teşhis eder, tek projeyi kurar. Kurucusu, adresi, nasıl çalıştığı ve sınırları.",
   "kisa": {
    "tur": "p",
-   "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: reklamdan sonra müşteri kaçıran işletmeler için on beş dakikalık ücretsiz bir teşhisle başlar, sonra başlanacak tek projeyi seçip kurar. Recla'yı sunan şirket PCS Yazılım Organizasyon Ltd. Şti.; {kurulus}'de kuruldu, İstanbul Küçükçekmece'de, Zaim Teknoparkta. Kurucusu ve ekibi [Hakkımızda](/hakkimizda) sayfasında yazılı. İşi yazılım robotları yapar; görüşmeyi insan yapar, dışarı giden her metni sen onaylarsın. Müşteri sonucu henüz sıfır.",
-   "en": "Recla (recla.app), an AI product of PCS Yazılım: it starts with a free fifteen-minute diagnosis for businesses that lose customers after their ads, then picks and builds the one project to start with. The company behind Recla is PCS Yazılım Organizasyon Ltd. Şti.; founded in {kurulus}, based at Zaim Teknopark in Küçükçekmece, Istanbul. Its founder and team are listed on the [About](/hakkimizda) page. Software robots do the work; a person runs the calls, and you approve every text that goes out. Client results are still zero.",
+   "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: reklamdan sonra alıcı kaçıran işletmeler için on beş dakikalık bir teşhisle başlar, sonra başlanacak tek projeyi seçip kurar. Recla'yı sunan şirket PCS Yazılım Organizasyon Ltd. Şti.; {kurulus}'de kuruldu, İstanbul Küçükçekmece'de, Zaim Teknoparkta. Kurucusu ve ekibi [Hakkımızda](/hakkimizda) sayfasında yazılı. İşi yazılım robotları yapar; görüşmeyi insan yapar, dışarı giden her metni sen onaylarsın. İş ortağı sonucu henüz sıfır.",
+   "en": "Recla (recla.app), an AI product of PCS Yazılım: it starts with a fifteen-minute diagnosis for businesses that lose customers after their ads, then picks and builds the one project to start with. The company behind Recla is PCS Yazılım Organizasyon Ltd. Şti.; founded in {kurulus}, based at Zaim Teknopark in Küçükçekmece, Istanbul. Its founder and team are listed on the [About](/hakkimizda) page. Software robots do the work; a person runs the calls, and you approve every text that goes out. Client results are still zero.",
    "iz": [
     "XJUqWH34"
    ]
@@ -90,8 +91,8 @@
          "Teşhis",
          "Diagnosis"
         ],
-        "tr": "On beş dakika. Müşterin kim, para nerede kaçıyor; tek proje seçilir, sana gösterilir, sen onaylarsın.",
-        "en": "Fifteen minutes. Who your customer is, where the money leaks; one project is chosen, shown to you, and you approve it.",
+        "tr": "Alıcı kaçağı teşhisi: on beş dakikalık görüşme. Hangisinin kurulacağı teşhiste önerilir.",
+        "en": "Customer-leak diagnosis: a fifteen-minute call. Which one gets built is recommended in the diagnosis.",
         "iz": [
          "y7Od6Ha0",
          "X6bW5BcZ"
@@ -113,7 +114,7 @@
          "Takip",
          "Follow-up"
         ],
-        "tr": "Gelen müşteriye dönülür ve takip edilir; her hafta ne yapıldığı, ne öğrenildiği ve sırada ne olduğu yazılır.",
+        "tr": "Gelen alıcıya dönülür ve takip edilir; her hafta ne yapıldığı, ne öğrenildiği ve sırada ne olduğu yazılır.",
         "en": "Incoming customers are answered and followed up; each week you get what was done, what was learned and what's next.",
         "iz": [
          "IcFneFCE"
@@ -131,8 +132,8 @@
      },
      {
       "tur": "p",
-      "tr": "Görüşmeyi insan yapar; robot görüşmeye önce hazırlık yapar. Teşhisi ve taslağı robot yapar. Son metni sen onaylarsın.",
-      "en": "A person runs the call; the robot prepares for it beforehand. The robot does the diagnosis and the draft. You approve the final copy.",
+      "tr": "Teşhisi robot hazırlar, görüşmeyi insan yapar. Onayın olmadan dışarı hiçbir mesaj gitmez.",
+      "en": "The robot prepares the diagnosis; a human runs the call. No message goes out without your yes.",
       "iz": [
        "a0GjG6td"
       ]
@@ -150,7 +151,7 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "Müşteri sonucu yok. Sitede robotların yaptığı işin kayıtları (hangi robot ne zaman ne yaptı, işi kontrol eden ayrı denetçi ne dedi) herkesin okuyabileceği biçimde duruyor; bunlar müşteri sonucu değil, Recla'nın kendi işinin kaydı.",
+        "tr": "İş ortağı sonucu yok. Sitede robotların yaptığı işin kayıtları (hangi robot ne zaman ne yaptı, işi kontrol eden ayrı denetçi ne dedi) herkesin okuyabileceği biçimde duruyor; bunlar iş ortağı sonucu değil, Recla'nın kendi işinin kaydı.",
         "en": "No client results. The site keeps records of the robots' work that anyone can read (which robot did what and when, and what the separate auditor checking the work said); these are not client results, they are the record of Recla's own work.",
         "iz": [
          "XJUqWH34"
@@ -158,7 +159,7 @@
        },
        {
         "tur": "p",
-        "tr": "Yapay zekâ aramalarında görünürlük: Recla bunu önce kendi sitesinde hazırladı (yapay zekânın okuyacağı özet dosyası ve etiketler); aşağıdaki ölçümde henüz sonuç vermedi. Müşteri sitesine kuran robot hazır değil. Recla'nın robotu bugün bir işletmenin yapay zekâ cevaplarında adıyla anılmasını sağlayamıyor; Recla'nın [robot listesi](/robots) de bunu böyle yazıyor.",
+        "tr": "Yapay zekâ aramalarında görünürlük: Recla bunu önce kendi sitesinde hazırladı (yapay zekânın okuyacağı özet dosyası ve etiketler); aşağıdaki ölçümde henüz sonuç vermedi. İş ortağı sitesine kuran robot hazır değil. Recla'nın robotu bugün bir işletmenin yapay zekâ cevaplarında adıyla anılmasını sağlayamıyor; Recla'nın [robot listesi](/robots) de bunu böyle yazıyor.",
         "en": "Visibility in AI search: Recla prepared this on its own site first (a summary file and tags for AI to read); in the measurement below it hasn't produced a result yet. The robot that installs it on client sites isn't ready. Recla's robot can't make a business get named in AI answers today; Recla's [list of robots](/robots) says so too.",
         "iz": [
          "biCkn4qo"
@@ -250,19 +251,19 @@
    },
    {
     "q": [
-     "Recla'nın müşteri kaçağı teşhisi nedir?",
+     "Recla'nın alıcı kaçağı teşhisi nedir?",
      "What is Recla's buyer-leak diagnosis?"
     ],
-    "tr": "On beş dakikalık bir görüşme. Recla'nın çıkış varsayımı şu: Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. Dâhil olanlar: on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi. Sayımın yöntemi sitede ayrıntılı yazmıyor. Formu [ana sayfada](/#teshis-formu).",
-    "en": "A fifteen-minute call. Recla's starting assumption is: If your ad gets clicks but nobody calls, the leak isn't in the ad; it's in what comes after. Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation. The counting method isn't described in detail on the site. The form is [on the home page](/#teshis-formu).",
+    "tr": "On beş dakikalık bir görüşme. Recla'nın çıkış varsayımı şu: Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Formu [ana sayfada](/#teshis-formu).",
+    "en": "A fifteen-minute call. Recla's starting assumption is: If your ad gets clicks but nobody calls, the leak isn't in the ad; it's in what comes after. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. The form is [on the home page](/#teshis-formu).",
     "iz": [
      "y7Od6Ha0"
     ]
    },
    {
     "q": [
-     "Recla'nın teşhisi gerçekten ücretsiz mi?",
-     "Is Recla's diagnosis really free?"
+     "Recla'nın teşhisinde ne var, ne yok?",
+     "What is in Recla's diagnosis, and what isn't?"
     ],
     "tr": "Evet. Fiyat: 0. Ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Hariç olanlar: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dâhil değil.",
     "en": "Yes. Price: 0. Name, phone, business name. The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written. Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
@@ -275,8 +276,8 @@
      "Recla'nın aylık abonelik fiyatı ne kadar?",
      "How much is Recla's monthly subscription?"
     ],
-    "tr": "Sabit bir abonelik fiyatı sitede yazmıyor; aylık aboneliğin ölçülen ek kârdan nasıl hesaplandığı [fiyat sayfasında](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar) yazılı.",
-    "en": "There is no fixed subscription price on the site; how the monthly subscription is set from your measured added profit is explained on [the price page](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar).",
+    "tr": "Sabit bir abonelik fiyatı sitede yazmıyor; fiyatın nasıl verildiği [fiyat sayfasında](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar) yazılı.",
+    "en": "There is no fixed subscription price on the site; how the price is given is explained on [the price page](/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar).",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -286,7 +287,7 @@
      "Recla'nın vaka çalışmaları var mı?",
      "Does Recla have case studies?"
     ],
-    "tr": "Müşteri sonucu olan vaka yok. Ücretsiz iş yok: yalnız teşhis görüşmesi ücretsiz. Yayında iki kayıt var: adı çıkarılmış bir [görünürlük teşhisi](/vaka/danismanlik-gorunurluk) (önce ölçüldü, sonrası ölçülmedi) ve Recla'nın kendi sitesi üzerindeki [yapay zekâ görünürlüğü vakası](/vaka/recla-geo).",
+    "tr": "İş ortağı sonucu olan vaka yok. Ücretsiz iş yok: yalnız teşhis görüşmesi ücretsiz. Yayında iki kayıt var: adı çıkarılmış bir [görünürlük teşhisi](/vaka/danismanlik-gorunurluk) (önce ölçüldü, sonrası ölçülmedi) ve Recla'nın kendi sitesi üzerindeki [yapay zekâ görünürlüğü vakası](/vaka/recla-geo).",
     "en": "There is no case with a client result. There is no free work: only the diagnosis call is free. Two records are published: an anonymised [visibility diagnosis](/vaka/danismanlik-gorunurluk) (measured before, after not yet measured) and Recla's own [AI visibility case](/vaka/recla-geo) on its own site.",
     "iz": [
      "XJUqWH34",
@@ -328,7 +329,7 @@
      "Recla hangi alanda çalışıyor?",
      "What field is Recla in?"
     ],
-    "tr": "Yazılım. Recla (recla.app), İstanbul Küçükçekmece'de {kurulus}'den beri çalışan bir yazılım şirketi olan PCS Yazılım Organizasyon Ltd. Şti.'nin yapay zekâ ürünü. İşi, reklamdan sonra müşteri kaçıran işletmelerde kaçağın yerini teşhis etmek ve başlanacak tek projeyi seçip kurmak.",
+    "tr": "Yazılım. Recla (recla.app), İstanbul Küçükçekmece'de {kurulus}'den beri çalışan bir yazılım şirketi olan PCS Yazılım Organizasyon Ltd. Şti.'nin yapay zekâ ürünü. İşi, reklamdan sonra alıcı kaçıran işletmelerde kaçağın yerini teşhis etmek ve başlanacak tek projeyi seçip kurmak.",
     "en": "Software. Recla (recla.app) is an AI product of PCS Yazılım Organizasyon Ltd. Şti., a software company in Küçükçekmece, Istanbul since {kurulus}. Its work is to diagnose where a business loses customers after its ads, then pick and build the one project to start with.",
     "iz": [
      "a0GjG6td"
@@ -347,20 +348,23 @@
   "Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
   "Her hafta üç satır rapor gelir: ne yapıldı, ne öğrenildi, sıradaki ne.",
   "Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır.",
-  "On beş dakika. Müşterin kim, para nerede kaçıyor.",
-  "Tek proje seçilir, sana gösterilir, sen onaylarsın.",
-  "Otuz gün. Tek proje, sayıyla rapor.",
-  "Fiyat: 0.",
-  "on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi.",
-  "kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dahil değil.",
-  "Aylık abonelik, ay-be-ay, yıllık kilit yok. Fiyat görüşmede, ölçülen ek kârından hesaplanır.",
-  "Fiyat, ölçülen ek aylık kârının yüzde 10 ile 20'si aralığında konuşulur. Kazancın bu işi taşımıyorsa bu açıkça söylenir ve iş yapılmaz. Hesap birlikte yapılır, tahminle değil ölçümle.",
+  "Alıcı kaçağı teşhisi: on beş dakikalık görüşme.",
+  "Hangisinin kurulacağı teşhiste önerilir.",
+  "Başlangıç: Otuz Günlük İlk Proje.",
+  "Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır.",
+  "Ay-be-ay, yıllık kilit yok.",
   "İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
   "PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021)",
   "Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL",
   "MERSİS: 0723082209700001",
   "KVKK veri sorumlusu: PCS Yazılım Organizasyon Limited Şirketi",
-  "Telefonla arama ve sitedeki konuşma düğmesi henüz açık değil."
+  "Telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
+  "Customer-leak diagnosis: a fifteen-minute call.",
+  "Which one gets built is recommended in the diagnosis.",
+  "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
+  "The robot prepares the diagnosis; a human runs the call.",
+  "No message goes out without your yes.",
+  "In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too."
  ],
  "sayi_kaynak": {
   "20": "ana sayfa k171 'yüzde 10 ile 20'si' (aylık abonelik fiyat aralığı; EN metinde ve kısa cevapta rakamla)"

@@ -13,6 +13,7 @@ import collections, datetime, html, json, pathlib, re, sys
 KUR = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(KUR))
 import envanter as E
+import isim_gocu as _ig
 
 SON = KUR/"envanter-son.json"
 # Son hareket basılı saat taşımaz: canlı hareket betiği (kur_hareket.JS · sonHareket) /robots/hareket.json'un en yeni satırından doldurur,
@@ -157,9 +158,9 @@ def kayitlar(m, kayit_bag, robotlar_, kesit_tr, kesit_en, saat):
             _bag(m, "/robots/hareket", "Canlı hareket: tam liste, günlere göre", "Live activity: the full list, by day") +
             "".join(kayit_bag(m, r) for r in robotlar_) +
             '<p class="aciklama">' + m.s(
-                "Günlükler %s saat %s kesitinden basıldı ve o anda dondu; ondan yeni iş canlı hareket listesinde. Yukarıdaki kadro sayıları ayrı ve daha yeni bir ölçümden."
+                "Günlükler %s saat %s kesitinden basıldı ve o anda dondu; ondan yeni iş canlı hareket listesinde. Yukarıdaki kadro sayıları ayrı bir ölçümden; ölçüm anı kendi bölümünde yazar."
                 % (kesit_tr, saat),
-                "The logs were printed from the %s, %s snapshot and froze at that moment; newer work is in the live activity list. The crew numbers above come from a separate, newer measurement."
+                "The logs were printed from the %s, %s snapshot and froze at that moment; newer work is in the live activity list. The crew numbers above come from a separate measurement; its time is written in its own section."
                 % (kesit_en, saat)) + "</p></section>")
 
 
@@ -216,7 +217,7 @@ def kadro(m, v, k, kim):
             "%d robots (%d at the top · %d named · %d in the GEO team · %d named by their task · %d numbered; a robot that stands both at the top and among the named robots is counted once%s) · %d runs in %d assistant robot roles (Recla's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a worker with a recorded definition or task name; a run is one of its jobs."
             % (s["robot"], s["tepe_robot"], s["adli_robot"], s["ordu_robot"], s["gorev_robot"], s["numarali_robot"], kur_en, s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_tam"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
          '<p class="aciklama">' + m.s(
-            "Ölçüm: %s. Robotların tanım dosyaları, kayıt klasörleri, oturum dökümleri ve ajan kayıtları diskten sayıldı; ajanın açıklaması, görev metni, kişi ve müşteri adı buraya basılmaz, yalnız rolü ve sayısı. Kurulmamış olan 0 diye değil “kurulmadı” diye yazar. ████ işareti iki yerde durur: kayıtta henüz olmayan bir bilginin yeri (tahminle doldurulmaz) ya da kayıtta olup yayına çıkmayan bir parça (yol, sır, iç dosya adı, müşteri adı)."
+            "Ölçüm: %s. Robotların tanım dosyaları, kayıt klasörleri, oturum dökümleri ve ajan kayıtları diskten sayıldı; ajanın açıklaması, görev metni, kişi ve iş ortağı adı buraya basılmaz, yalnız rolü ve sayısı. Kurulmamış olan 0 diye değil “kurulmadı” diye yazar. ████ işareti iki yerde durur: kayıtta henüz olmayan bir bilginin yeri (tahminle doldurulmaz) ya da kayıtta olup yayına çıkmayan bir parça (yol, sır, iç dosya adı, iş ortağı adı)."
             % uzun(v["an"]),
             "Measured: %s. The robots' definition files, record folders, session transcripts and agent records were counted from disk; an agent's description, task text and any person or client name are not printed here, only its role and count. Anything not installed says “not installed”, not 0. The ████ mark stands for information not yet in the record; it is never filled with a guess."
             % uzun(v["an"], True)) + " " + _iz(k, kim, ["XJUqWH34"]) + "</p>"]
@@ -291,10 +292,10 @@ def robotlar(m, v, k, kim):
     d_say = {d: sum(1 for r in rb if r["durum"] == d) for d in DURUM_SINIF}
     p = ['<section class="bolum" id="robotlar"><h2 class="gozetim">' + m.s("Adlı robotlar", "Named robots") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d adlı robot: %d çalışıyor · %d kurulu · %d kısmen%s. “Çalışıyor”: son %d günde saatli kaydı ya da canlı listede açık akışı var. “Kurulu”: tanım ve çalıştırılabilir parçası var, son %d günde kaydı yok ya da kaydı okunmadı. “Kısmen”: bir parçası açık, gerekli kanalı bağlı değil."
+            "%d adlı robot: %d son 7 günde çalıştı · %d kurulu · %d kısmen%s. “Son 7 günde çalıştı”: envanterin ölçüm anından önceki %d günde saatli kaydı ya da canlı listede açık akışı var. “Kurulu”: tanım ve çalıştırılabilir parçası var, son %d günde kaydı yok ya da kaydı okunmadı. “Kısmen”: bir parçası açık, gerekli kanalı bağlı değil."
             % (s["adli_robot"], d_say["calisiyor"], d_say["kurulu"], d_say["kismen"],
                (" · %d kurulmadı" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; kurulmamış adlı robot yok", E.CALISIYOR_GUN, E.CALISIYOR_GUN),
-            "%d named robots: running (%d) · installed (%d) · partly (%d)%s. “Running”: it has a timed record in the last %d days or a switched-on flow in the live list. “Installed”: it has a definition and a runnable part, but no record in the last %d days or its record was not read. “Partly”: one part is on, a required channel is not connected."
+            "%d named robots: ran in the last 7 days (%d) · installed (%d) · partly (%d)%s. “Ran in the last 7 days”: it has a timed record in the %d days before the inventory was measured or a switched-on flow in the live list. “Installed”: it has a definition and a runnable part, but no record in the last %d days or its record was not read. “Partly”: one part is on, a required channel is not connected."
             % (s["adli_robot"], d_say["calisiyor"], d_say["kurulu"], d_say["kismen"],
                (" · not installed (%d)" % s["robot_kurulmadi"]) if s["robot_kurulmadi"] else "; no named robot is uninstalled", E.CALISIYOR_GUN, E.CALISIYOR_GUN)) + "</p>"
          '<div class="sistemler">']
@@ -315,8 +316,9 @@ def robotlar(m, v, k, kim):
                            "Assistant robots: %s, %s (%s)" % (_say_en(n_rol, "roles"), _say_en(n_kosu, "runs"), " · ".join("%s %d" % (E.ROL[x["rol"]][1], x["kosu"]) for x in own))))
         if r["log"] and r["log"].endswith("/log"):
             # Öz-denetim 5 (Robotlar/site/kayit/20260926-004806): satırdaki sayı günlükten yeni; bağlantı bunu söyler.
-            bag = _bag(m, r["log"], "Günlüğü: basıldığı anda donmuş kayıt (satırdaki sayı daha yeni ölçüm)",
-                       "Its log: the record frozen when it was printed (the count on this row is a newer measurement)")
+            # İ09 (29 Eyl): "daha yeni" sözü ölçüme bağlı değildi (envanter 27 Eyl, günlük kesiti 29 Eyl: satırdaki sayı DAHA ESKİ idi).
+            bag = _bag(m, r["log"], "Günlüğü: basıldığı anda donmuş kayıt (satırdaki sayı ayrı ölçüm: kadro envanteri)",
+                       "Its log: the record frozen when it was printed (the count on this row is a separate measurement: the crew inventory)")
         elif r["log"]:
             bag = _bag(m, r["log"], "Hareketleri canlı listede", "Its actions in the live list")
         else:
@@ -578,6 +580,10 @@ def gorunen_ad(ad):
     ad = re.sub(r"(?:\s*·\s*)+$", "", ad).strip(" ,;:")
     ad = re.sub(r"^[\s·.,;:]+", "", ad)
     ad = re.sub(r"\s+([,.;:])(?=\s|$)", r"\1", ad)
+    # İsim göçü (fiş 20260928-1805): kayıttaki eski robot adı ("Recla Core …") görünen adda Recla olur; kayıt değişmez.
+    ad = _ig.donustur(ad)
+    # İ07 (fiş 20260929-1836): kayıttaki çıplak "şef" görünen adda "lider robot" olur (K59 EN karşılığı "lead robot"); kayıt değişmez.
+    ad = _SEF_AD.sub("lider robot", ad)
     return ad, kuyruk
 
 def _robot_ad(ad):
@@ -597,6 +603,11 @@ def _robot_ad(ad):
         return govde + (" (…)" if kesik else "") + son
     return govde + (" (…)" if kesik else "") + " robotu" + son
 
+def _odeyen(v):
+    """Envanterin müşteri defteri ölçümünden ödeyen müşteri sayısı; ölçülmediyse ████ (0 yazılmaz)."""
+    n = next((p["sayi"] for e in v.get("ek", []) if e.get("id") == "musteri" for p in e.get("parca", []) if p.get("id") == "odeyen"), None)
+    return str(n) if isinstance(n, int) else E.GIZLI
+
 RK_ISTEK = "the run keyboard önemli bir detay the run keyboard u netleştirmeliyiz"   # 23-VIZYON-VE-TALEPLER.md:138, birebir
 def run_keyboard(m, v, k, kim):
     """The Run Keyboard, beş madde (21-IS-LISTESI-24eyl.md:66): tetik etiketi · canlı günlük · tek açıklama · Enter sayımı · büyük söz gizli."""
@@ -614,12 +625,16 @@ def run_keyboard(m, v, k, kim):
                          "Live log: the activity behind the key is in the live list; the robot logs are records frozen when they were printed.") +
             ' <a href="/robots/hareket">' + m.s("canlı hareket", "live activity") + "</a></li>"
             "<li>" + m.s("Tek açıklama: " + E.RK_ACIKLAMA[0] + " " + soz[0], "One description: " + E.RK_ACIKLAMA[1] + " " + soz[1]) + "</li>"
-            "<li>" + m.s("Enter sayımı, bugün: %d tuş → %d araç çağrısı. Tuş = The Reader'ın mesajı (alt sınır); içerik sayılmaz."
-                         % (b.get("tus", 0), b.get("arac_cagrisi", 0)),
-                         "Enter count, today: %d keys → %d tool calls. A key = one of The Reader's messages (a lower bound); content is not counted."
-                         % (b.get("tus", 0), b.get("arac_cagrisi", 0))) + "</li>"
-            "<li>" + m.s("Büyük söz: ölçülmüş müşteri sonucu gelene dek gizli. Müşteri sonucu: 0.",
-                         "The big claim: hidden until a measured client result exists. Client results: 0.") + "</li></ol>" +
+            # Onarım O10 (denetim 30 Eyl): "ölçüm günü" tam gün değil, günün başından envanterin ölçüm anına kadar; aralık yazılır.
+            "<li>" + m.s("Enter sayımı, %s 00:00–%s arası (envanterin ölçüm anına dek): %d tuş → %d araç çağrısı. Tuş = The Reader'ın mesajı (alt sınır); içerik sayılmaz. Canlı sayı yukarıdaki panoda."
+                         % (gun(v["an"]), _t(v["an"]).strftime("%H:%M"), b.get("tus", 0), b.get("arac_cagrisi", 0)),
+                         "Enter count, %s 00:00–%s (up to the inventory's measurement): %d keys → %d tool calls. A key = one of The Reader's messages (a lower bound); content is not counted. The live count is on the board above."
+                         % (gun(v["an"], True), _t(v["an"]).strftime("%H:%M"), b.get("tus", 0), b.get("arac_cagrisi", 0))) + "</li>"
+            # Onarım O9 (denetim 30 Eyl): "Müşteri sonucu: 0." elle yazılıydı; sayı artık müşteri defterinin ölçümü (envanter, kendi anıyla).
+            "<li>" + m.s("Büyük söz: ölçülmüş iş ortağı sonucu gelene dek gizli. Ödeyen iş ortağı: %s (iş ortağı defteri, %s envanteri)."
+                         % (_odeyen(v), gun(v["an"])),
+                         "The big claim: hidden until a measured client result exists. Paying clients: %s (client ledger, %s inventory)."
+                         % (_odeyen(v), gun(v["an"], True))) + "</li></ol>" +
             '<p class="sayac">' + m.s("Beş madde The Reader'ın isteğinden: “%s”." % RK_ISTEK, "The five points come from The Reader's request: “%s”." % RK_ISTEK) +
             " " + _iz(k, kim, ["dkgzCY1z", "XJUqWH34", "a0GjG6td"]) + "</p>")
 
@@ -659,7 +674,7 @@ def robot_listesi(m, v, k, kim, bag=None):
             "</p>" + _iz(k, kim, ["a0GjG6td", "XJUqWH34"])]
     else:
         p = [bas_ + '<p class="duz">' + m.s(
-            "%d robot görev adıyla: her ayrı iş bir robottur (“görev adı + robotu”); aynı işin tekrarları tek robot sayılır, %d görev adından (kural aşağıda). Aynı işin paralel ya da sıralı koşuları o robotun koşusudur, ayrı asistan sayılmaz; asistan yalnız bir ajanın açtığı ajandır, açanın asistanıdır (%d koşu, satırında ↳). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları; sıralama ilk koşuya göre, geçmişten bugüne. Adda yol, iç dosya adı, sır, e-posta, müşteri adı ya da yayına çıkmayan sözcük varsa o parça ████ olur (%d adda); başsız koşu görevlerinde parantez içi ayrıntı, tarih, sha ve PR numarası düşer. Görünen addan ajana verilmiş çalışma talimatı (salt okuma, dosya listesi, adımlar gibi) ve eşsiz tırnak atılır; kayıt aynen kalır. Adın sonundaki “sıra/toplam” (ör. · 2/7), süzgeçten sonra aynı görünen ayrı görevleri ayırır; adın içindeki #63 gibi numara görevi yazanın kendi yazımıdır. Görev silinmez."
+            "%d robot görev adıyla: her ayrı iş bir robottur (“görev adı + robotu”); aynı işin tekrarları tek robot sayılır, %d görev adından (kural aşağıda). Aynı işin paralel ya da sıralı koşuları o robotun koşusudur, ayrı asistan sayılmaz; asistan yalnız bir ajanın açtığı ajandır, açanın asistanıdır (%d koşu, satırında ↳). Toplam %d koşu; adı olmayan %d iş akışı adımı robot sayılmaz. Kaynak: alt ajan kayıtları, iş akışı etiketleri ve başsız koşuların görev dosyaları; sıralama ilk koşuya göre, geçmişten bugüne. Adda yol, iç dosya adı, sır, e-posta, iş ortağı adı ya da yayına çıkmayan sözcük varsa o parça ████ olur (%d adda); başsız koşu görevlerinde parantez içi ayrıntı, tarih, sha ve PR numarası düşer. Görünen addan ajana verilmiş çalışma talimatı (salt okuma, dosya listesi, adımlar gibi) ve eşsiz tırnak atılır; kayıt aynen kalır. Adın sonundaki “sıra/toplam” (ör. · 2/7), süzgeçten sonra aynı görünen ayrı görevleri ayırır; adın içindeki #63 gibi numara görevi yazanın kendi yazımıdır. Görev silinmez."
             % (s["gorev_robot"], s.get("gorev_ad", s["gorev_robot"]), s["ic_ice_asistan"], s["gorev_kosu"], s["adsiz_kosu"], s["gorev_gizli_ad"]),
             "%d robots named by their task: every separate job is a robot (“task name + robot”); repeats of the same job count as one robot, from %d task names (rule below). Parallel or sequential runs of the same job are that robot's runs and are not counted as separate assistants; an assistant is only an agent opened by another agent, the opener's assistant (%s, marked ↳ on its row). %s in total; %d workflow steps without a name are not counted as robots. Sources: subagent records, workflow labels and the task files of headless runs; ordered by first run, from the past to today. Where a name holds a path, internal file name, secret, email, client name or a word that is not published, that part becomes ████ (in %d names); in headless run tasks the bracketed detail, dates, commit hashes and pull request numbers are dropped. Working instructions given to the agent (read-only notes, file lists, steps and the like) and unmatched quotation marks are removed from the shown name; the record stays as it is. The “number/total” at the end of a name (e.g. · 2/7) tells apart separate tasks that look the same after filtering; a number such as #63 inside a name was written by whoever wrote the task. The task is not deleted."
             % (s["gorev_robot"], s.get("gorev_ad", s["gorev_robot"]), _say_en(s["ic_ice_asistan"], "runs"), _say_en(s["gorev_kosu"], "runs"), s["adsiz_kosu"], s["gorev_gizli_ad"])) +
@@ -809,7 +824,7 @@ def arac_listesi_bolumu(m, v, k, kim):
 def ek_kategoriler(m, v, k, kim):
     ek = v.get("ek") or []
     p = ['<section class="bolum" id="ek"><h2 class="gozetim">' + m.s("Ek kategoriler: kadronun izi", "More categories: the crew's trail") + "</h2>"
-         '<p class="duz">' + m.s("Robot, sistem ve araç dışında sayılan her şey: talimat, referans, karar, kanıt ve ötekiler. Hesaplarda yalnız ad, sırlarda ve müşterilerde yalnız sayı yazar.",
+         '<p class="duz">' + m.s("Robot, sistem ve araç dışında sayılan her şey: talimat, referans, karar, kanıt ve ötekiler. Hesaplarda yalnız ad, sırlarda ve iş ortaklarında yalnız sayı yazar.",
                                 "Everything counted beyond robots, systems and tools: instructions, references, decisions, evidence and more. Accounts show names only; secrets and clients show counts only.") + " " + _iz(k, kim, ["a0GjG6td", "XJUqWH34"]) + "</p>"
          '<div class="ek-izgara">']
     for x in ek:
@@ -967,7 +982,7 @@ def kadro_kapisi(parca_html, m_tr, m_en):
     if re.search(r"geo robotu.{0,4}na hizmet", E.katla(metin)):
         raise KadroDurdu("kadro: \"Her şey GEO Robotu'na hizmet ediyor\" amaç cümlesi sayfaya yazılmaz (kullanıcı 25 Eyl 23:0x). BASILMADI")
     if re.search(r"empire|imparatorluk", E.katla(metin)):
-        raise KadroDurdu("kadro: büyük söz (empire) ölçülmüş müşteri sonucu gelene dek gizli (21-IS-LISTESI-24eyl.md:66 madde 5). BASILMADI")
+        raise KadroDurdu("kadro: büyük söz (empire) ölçülmüş iş ortağı sonucu gelene dek gizli (21-IS-LISTESI-24eyl.md:66 madde 5). BASILMADI")
     y = YASAK_YENI.search(E.katla(metin))
     if y:
         raise KadroDurdu("kadro: yeni bölümde yasak sözcük: %r. BASILMADI" % y.group(0))

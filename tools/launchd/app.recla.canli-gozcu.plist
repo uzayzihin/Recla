@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Canlı nabız gözcüsü (fiş 20260929-1836 Aşama 2) · /robots tepe panosu 1 sn'de bir (robot_canli_yaz, 0091).
+  DEPODA HAZIR, YÜKLENMEDİ. Yükleme kullanıcının adımı ve 0091 canlıya çıktıktan SONRA; kasaya supabase-canli sırrı gerekir.
+  launchd ~ ve $HOME açmaz: __DEPO__ ve __HOME__ kurulumda sed ile doldurulur (tools/robot/README.md "Aşama 2 · kurulum").
+  Sürekli süreç (KeepAlive): düşerse launchd en erken 300 sn sonra yeniden başlatır. Hareket toplayıcıları (app.recla.hareket*) AYNEN.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>app.recla.canli-gozcu</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__DEPO__/tools/launchd/canli-gozcu.sh</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>300</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>LANG</key>
+    <string>en_US.UTF-8</string>
+    <key>LC_ALL</key>
+    <string>en_US.UTF-8</string>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/recla-canli-gozcu.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/recla-canli-gozcu.log</string>
+  <key>Nice</key>
+  <integer>10</integer>
+  <key>LowPriorityIO</key>
+  <true/>
+</dict>
+</plist>

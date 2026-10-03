@@ -414,7 +414,7 @@ test('yeşil: K44 tek değer: bu dosyanın K44_TAVAN\'ı n8n Kapı sabitleriyle 
 test('yeşil: sayfa her 429\'da dürüst yedeği gösterir, kalan hak sayısı göstermez (K44: sahte sayaç yok)', () => {
   const kutu = fs.readFileSync(path.join(KOK, 'tools', 'kur', 'kutu.js'), 'utf8');
   assert.match(kutu, /yogun: "Bugünlük teşhis hakkın doldu, yarın yine dene\. Aşağıda örnek duruyor\."/);
-  assert.match(kutu, /if \(x\.kod === 429\) \{ durum\.textContent = l\.yogun; ornekGoster\(\); return; \}/);
+  assert.match(kutu, /if \(x\.kod === 429\) \{ durum\.textContent = x\.j && x\.j\.reason === "rate_sel" \? l\.sel : l\.yogun; ornekGoster\(\); return; \}/);
   // api yanıtı kalan hak ya da sayaç taşımaz
   assert.ok(!/kalan|remaining/i.test(KAYNAK.split('function handler')[1] || ''), 'yanıtta kalan hak alanı yok');
 });

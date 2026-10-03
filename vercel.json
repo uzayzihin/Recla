@@ -21,6 +21,9 @@
     { "source": "/p/:slug", "destination": "/p/:slug/index.html" },
     { "source": "/robots/hareket.json", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE&n=30" },
     { "source": "/robots/hareket-tam.json", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_konusmali_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE&n=500" },
+    { "source": "/robots/sayac.json", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_sayac_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE" },
+    { "source": "/robots/anlik.json", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_anlik_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE" },
+    { "source": "/robots/canli.json", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_canli_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE" },
     { "source": "/recla/hareket.json", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_sahip_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE&p_sahip=recla&n=30" },
     { "source": "/supervise/hareket.json", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_sahip_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE&p_sahip=supervise&n=30" },
     { "source": "/robots/hareket-ajan/:sayfa(\\d{1,5})", "destination": "https://ksbxeauuxzcwsccfjgpc.supabase.co/rest/v1/rpc/robot_hareket_ajan_oku?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE&n=50&sayfa=:sayfa" },
@@ -30,7 +33,10 @@
     { "source": "/robots/kadro", "destination": "/robots/kadro/index.html" },
     { "source": "/robots/:ad/log", "destination": "/robots/:ad/log/index.html" },
     { "source": "/vaka/:slug", "destination": "/vaka/:slug/index.html" },
+    { "source": "/supervise/:kod(p-[A-Za-z0-9_-]{24,64})", "destination": "/api/supervise-panel?kod=:kod" },
     { "source": "/app", "destination": "/app/index.html" },
+    { "source": "/app/uygulama", "destination": "/app/uygulama/index.html" },
+    { "source": "/app/uygulama/:yol*", "destination": "/app/uygulama/index.html" },
     { "source": "/teshis/tesekkur", "destination": "/teshis/tesekkur/index.html" },
     { "source": "/teshis/takip", "destination": "/teshis/takip/index.html" },
     { "source": "/satin-al", "destination": "/satin-al/index.html" },
@@ -39,7 +45,8 @@
     { "source": "/app/runkeyboard", "destination": "/app/runkeyboard/index.html" },
     { "source": "/app/moduller", "destination": "/app/moduller/index.html" },
     { "source": "/app/hesaplar", "destination": "/app/hesaplar/index.html" },
-    { "source": "/app/mentor", "destination": "/app/mentor/index.html" }
+    { "source": "/app/mentor", "destination": "/app/mentor/index.html" },
+    { "source": "/app/:yol*", "destination": "/app/uygulama/index.html" }
   ],
   "headers": [
     {
@@ -56,6 +63,14 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "Content-Security-Policy", "value": "object-src 'none'; base-uri 'self'; frame-ancestors 'self'" }
+      ]
+    },
+    {
+      "source": "/supervise/:kod(p-[A-Za-z0-9_-]{24,64})",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Cache-Control", "value": "private, no-store" }
       ]
     },
     {
@@ -101,7 +116,26 @@
       ]
     },
     {
-      "source": "/robots/:dosya(hareket|hareket-tam).json",
+      "source": "/robots/canli.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, s-maxage=1, stale-while-revalidate=1" },
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    },
+    {
+      "source": "/robots/:dosya(kalici|pano).json",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    },
+    {
+      "source": "/robots/:rol/kosular.json",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    },
+    {
+      "source": "/robots/:dosya(hareket|hareket-tam|sayac|anlik).json",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, s-maxage=60, stale-while-revalidate=300" },
         { "key": "X-Robots-Tag", "value": "noindex" }

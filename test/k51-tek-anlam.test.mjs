@@ -142,14 +142,22 @@ test('basılı müşteri sayfaları + llms.txt + /robots + /robots/kadro: K51 ka
 const katla = (x) => x.replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘ʼ]/g, "'");
 const duz = (s) => katla(s.replace(/<style[\s>][\s\S]*?<\/style>/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
   .replace(/\\"/g, '"').replace(/<[^>]+>/g, ' ').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '));
+// duz()'un harf koruyan eşi: yalnız büyük/küçük harf katlanır (Türkçe İ/I), aksan silinmez.
+const duzHarfli = (s) => s.replace(/<style[\s>][\s\S]*?<\/style>/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
+  .replace(/\\"/g, '"').replace(/<[^>]+>/g, ' ').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')
+  .replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().normalize('NFC');
 const oku = (f) => fs.readFileSync(path.join(KOK, f), 'utf8');
 const izli = spawnSync('git', ['ls-files', '*.html', 'llms.txt'], { cwd: KOK, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
 const MUSTERI = ['index.html', 'yatirimci.html', 'hakkimizda.html', 'llms.txt', ...izli.filter((f) => /^cevap\/[^/]+\.html$/.test(f))];
 
 test('sitede niteleyicisiz "üç robot" / "three robots" (yazıyla) 0: depodaki bütün sayfalar + llms.txt', () => {
-  const YAZI = /(?<![\p{L}\p{N}])(uc|three)[\s-]+robot/gu;
+  // Harfler korunarak aranır: katla() "uç" (arka uç = back end) ile "üç"ü aynı "uc" yapıyordu; 30 Eyl envanterindeki "K46 teşhis lead arka
+  // uç robotu" görev adı yanlış alarm verdi (fiş 20260930-0804). ASCII yazılmış "uc robot" yine yakalanır; "uç robot" (ç'li, ü'süz) sayı değil.
+  const YAZI = /(?<![\p{L}\p{N}])(üç|üc|uc|three)[\s-]+robot/gu;
+  const harfli = (x) => duzHarfli(x);
   const kalan = [];
-  for (const f of izli) for (const m of duz(oku(f)).matchAll(YAZI)) kalan.push(`${f}: "${m[0]}"`);
+  for (const f of izli) for (const m of harfli(oku(f)).matchAll(YAZI)) kalan.push(`${f}: "${m[0]}"`);
+  assert.equal([...harfli('<p>Üç robot</p> <p>UC ROBOT</p> <p>arka uç robotu</p>').matchAll(YAZI)].length, 2, 'kalıp üç/uc yakalar, uç değil');
   assert.deepEqual(kalan, []);
 });
 

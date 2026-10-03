@@ -23,6 +23,8 @@ CLAUDE.md
 
 # 23 Eyl 2026 ölçümü: https://recla.app/CNAME → 200 (GitHub Pages alan adı dosyası, Vercel kullanmaz).
 CNAME
+# Yalnız test betikleri (npm test); api/*.js CommonJS kalsın diye derlemeye girmez.
+package.json
 
 .github/
 n8n/

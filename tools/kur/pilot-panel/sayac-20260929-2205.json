@@ -1,0 +1,872 @@
+{
+ "olcum_ani": "2026-09-29T22:05:37+03:00",
+ "tanim": "tools/kur/pilot_panel_sayac.py (docstring)",
+ "bugun": {
+  "kosu": {
+   "deger": 33,
+   "kirilim": {
+    "kurulum": 1,
+    "satis": 6,
+    "site": 26
+   },
+   "sonucsuz": [
+    "site/kayit/20260923-005325",
+    "site/kayit/20260923-012428",
+    "site/kayit/20260927-013209"
+   ]
+  },
+  "arac": {
+   "deger": 2355,
+   "kirilim": {
+    "kurulum": 60,
+    "satis": 361,
+    "site": 1934
+   },
+   "dagilim": {
+    "komut satırı": 1360,
+    "okuma": 366,
+    "yazma": 325,
+    "dosya arama": 252,
+    "düzenleme": 48,
+    "web araması": 2,
+    "araç arama": 1,
+    "alt ajan": 1
+   }
+  },
+  "dakika": {
+   "deger": 574.3,
+   "kirilim": {
+    "kurulum": 14.9,
+    "satis": 93.9,
+    "site": 465.5
+   }
+  },
+  "hukum": {
+   "deger": 15,
+   "kirilim": {
+    "incomplete": 7,
+    "aligned": 8
+   },
+   "veren": {
+    "GitHub robotunun denetçisi": 12,
+    "lider robotun denetçisi": 3
+   },
+   "liste": [
+    {
+     "kayit": "organizasyon/kayit/20260923-051622-pr40",
+     "pr": 40,
+     "hukum": "incomplete",
+     "zaman": "2026-09-23T05:19:45+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260923-052213-pr40",
+     "pr": 40,
+     "hukum": "incomplete",
+     "zaman": "2026-09-23T05:25:19+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260923-052934-pr43",
+     "pr": 43,
+     "hukum": "incomplete",
+     "zaman": "2026-09-23T05:34:40+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260923-054354-pr43",
+     "pr": 43,
+     "hukum": "incomplete",
+     "zaman": "2026-09-23T05:47:44+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260923-055930-pr43",
+     "pr": 43,
+     "hukum": "aligned",
+     "zaman": "2026-09-23T06:04:31+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260923-061221-pr36",
+     "pr": 36,
+     "hukum": "incomplete",
+     "zaman": "2026-09-23T06:16:04+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260923-095236-pr36",
+     "pr": 36,
+     "hukum": "incomplete",
+     "zaman": "2026-09-23T09:58:04+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit-pr-disi/20260923-111529-…-mail",
+     "pr": null,
+     "hukum": "aligned",
+     "zaman": "2026-09-23T11:19:17+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260923-172319-pr36",
+     "pr": 36,
+     "hukum": "aligned",
+     "zaman": "2026-09-23T17:29:45+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260924-212833-pr55",
+     "pr": 55,
+     "hukum": "incomplete",
+     "zaman": "2026-09-24T21:33:01+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260924-213457-pr55",
+     "pr": 55,
+     "hukum": "aligned",
+     "zaman": "2026-09-24T21:40:56+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260927-012630-pr80",
+     "pr": 80,
+     "hukum": "aligned",
+     "zaman": "2026-09-27T01:28:12+03:00",
+     "veren": "GitHub robotunun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260927-sef-denetci-pr81",
+     "pr": 81,
+     "hukum": "aligned",
+     "zaman": "2026-09-27T18:57:00+03:00",
+     "veren": "lider robotun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260928-sef-denetci-pr102",
+     "pr": 102,
+     "hukum": "aligned",
+     "zaman": "2026-09-28T01:29:00+03:00",
+     "veren": "lider robotun denetçisi"
+    },
+    {
+     "kayit": "organizasyon/kayit/20260928-sef-denetci-pr105",
+     "pr": 105,
+     "hukum": "aligned",
+     "zaman": "2026-09-28T02:20:48+03:00",
+     "veren": "lider robotun denetçisi"
+    }
+   ]
+  },
+  "red": {
+   "deger": 25,
+   "site_kaldi": 18,
+   "denetci_eksik": 7,
+   "site_hukum": {
+    "KALDI": 18,
+    "yok": 3,
+    "GEÇTİ": 5
+   },
+   "yeniden_denetlenen": 24,
+   "liste": [
+    {
+     "zaman": "2026-09-22T23:40:43+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260922-234043",
+     "sonraki": {
+      "zaman": "2026-09-23T01:25:03+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-012503"
+     }
+    },
+    {
+     "zaman": "2026-09-23T01:25:03+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-012503",
+     "sonraki": {
+      "zaman": "2026-09-23T01:53:48+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-015348"
+     }
+    },
+    {
+     "zaman": "2026-09-23T01:53:48+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-015348",
+     "sonraki": {
+      "zaman": "2026-09-23T02:27:58+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-022758"
+     }
+    },
+    {
+     "zaman": "2026-09-23T02:27:58+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-022758",
+     "sonraki": {
+      "zaman": "2026-09-23T02:48:50+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-024850"
+     }
+    },
+    {
+     "zaman": "2026-09-23T02:48:50+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-024850",
+     "sonraki": {
+      "zaman": "2026-09-23T03:19:02+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-031902"
+     }
+    },
+    {
+     "zaman": "2026-09-23T03:19:02+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-031902",
+     "sonraki": {
+      "zaman": "2026-09-23T04:22:25+03:00",
+      "hukum": "GEÇTİ",
+      "kayit": "site/kayit/20260923-042225-supervise-denetim-8"
+     }
+    },
+    {
+     "zaman": "2026-09-23T05:19:45+03:00",
+     "is": "40",
+     "hukum": "incomplete",
+     "kayit": "organizasyon/kayit/20260923-051622-pr40",
+     "sonraki": {
+      "zaman": "2026-09-23T05:25:19+03:00",
+      "hukum": "incomplete",
+      "kayit": "organizasyon/kayit/20260923-052213-pr40"
+     }
+    },
+    {
+     "zaman": "2026-09-23T05:22:28+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-052228",
+     "sonraki": {
+      "zaman": "2026-09-23T05:59:09+03:00",
+      "hukum": "GEÇTİ",
+      "kayit": "site/kayit/20260923-055909"
+     }
+    },
+    {
+     "zaman": "2026-09-23T05:25:19+03:00",
+     "is": "40",
+     "hukum": "incomplete",
+     "kayit": "organizasyon/kayit/20260923-052213-pr40",
+     "sonraki": null
+    },
+    {
+     "zaman": "2026-09-23T05:34:40+03:00",
+     "is": "43",
+     "hukum": "incomplete",
+     "kayit": "organizasyon/kayit/20260923-052934-pr43",
+     "sonraki": {
+      "zaman": "2026-09-23T05:47:44+03:00",
+      "hukum": "incomplete",
+      "kayit": "organizasyon/kayit/20260923-054354-pr43"
+     }
+    },
+    {
+     "zaman": "2026-09-23T05:47:44+03:00",
+     "is": "43",
+     "hukum": "incomplete",
+     "kayit": "organizasyon/kayit/20260923-054354-pr43",
+     "sonraki": {
+      "zaman": "2026-09-23T06:04:31+03:00",
+      "hukum": "aligned",
+      "kayit": "organizasyon/kayit/20260923-055930-pr43"
+     }
+    },
+    {
+     "zaman": "2026-09-23T06:16:04+03:00",
+     "is": "36",
+     "hukum": "incomplete",
+     "kayit": "organizasyon/kayit/20260923-061221-pr36",
+     "sonraki": {
+      "zaman": "2026-09-23T06:56:14+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-065614"
+     }
+    },
+    {
+     "zaman": "2026-09-23T06:56:14+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-065614",
+     "sonraki": {
+      "zaman": "2026-09-23T07:31:38+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-073138"
+     }
+    },
+    {
+     "zaman": "2026-09-23T07:31:38+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-073138",
+     "sonraki": {
+      "zaman": "2026-09-23T08:15:34+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-081534"
+     }
+    },
+    {
+     "zaman": "2026-09-23T08:15:34+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-081534",
+     "sonraki": {
+      "zaman": "2026-09-23T08:40:45+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-084045"
+     }
+    },
+    {
+     "zaman": "2026-09-23T08:40:45+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-084045",
+     "sonraki": {
+      "zaman": "2026-09-23T09:30:24+03:00",
+      "hukum": "GEÇTİ",
+      "kayit": "site/kayit/20260923-093024"
+     }
+    },
+    {
+     "zaman": "2026-09-23T09:58:04+03:00",
+     "is": "36",
+     "hukum": "incomplete",
+     "kayit": "organizasyon/kayit/20260923-095236-pr36",
+     "sonraki": {
+      "zaman": "2026-09-23T09:59:15+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-095915"
+     }
+    },
+    {
+     "zaman": "2026-09-23T09:59:15+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-095915",
+     "sonraki": {
+      "zaman": "2026-09-23T12:43:22+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-124322"
+     }
+    },
+    {
+     "zaman": "2026-09-23T12:43:22+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-124322",
+     "sonraki": {
+      "zaman": "2026-09-23T14:42:55+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260923-144255"
+     }
+    },
+    {
+     "zaman": "2026-09-23T14:42:55+03:00",
+     "is": "36",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260923-144255",
+     "sonraki": {
+      "zaman": "2026-09-23T17:29:45+03:00",
+      "hukum": "aligned",
+      "kayit": "organizasyon/kayit/20260923-172319-pr36"
+     }
+    },
+    {
+     "zaman": "2026-09-24T11:08:16+03:00",
+     "is": "55",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260924-110816",
+     "sonraki": {
+      "zaman": "2026-09-24T12:03:11+03:00",
+      "hukum": "KALDI",
+      "kayit": "site/kayit/20260924-120311"
+     }
+    },
+    {
+     "zaman": "2026-09-24T12:03:11+03:00",
+     "is": "55",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260924-120311",
+     "sonraki": {
+      "zaman": "2026-09-24T19:49:59+03:00",
+      "hukum": "GEÇTİ",
+      "kayit": "site/kayit/20260924-194959"
+     }
+    },
+    {
+     "zaman": "2026-09-24T21:33:01+03:00",
+     "is": "55",
+     "hukum": "incomplete",
+     "kayit": "organizasyon/kayit/20260924-212833-pr55",
+     "sonraki": {
+      "zaman": "2026-09-24T21:40:56+03:00",
+      "hukum": "aligned",
+      "kayit": "organizasyon/kayit/20260924-213457-pr55"
+     }
+    },
+    {
+     "zaman": "2026-09-26T17:12:48+03:00",
+     "is": "71",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260926-171248",
+     "sonraki": {
+      "zaman": "2026-09-26T17:37:52+03:00",
+      "hukum": "GEÇTİ",
+      "kayit": "site/kayit/20260926-173752"
+     }
+    },
+    {
+     "zaman": "2026-09-27T01:17:31+03:00",
+     "is": "81",
+     "hukum": "KALDI",
+     "kayit": "site/kayit/20260927-011731",
+     "sonraki": {
+      "zaman": "2026-09-27T18:57:00+03:00",
+      "hukum": "aligned",
+      "kayit": "organizasyon/kayit/20260927-sef-denetci-pr81"
+     }
+    }
+   ]
+  },
+  "kosular": [
+   {
+    "kayit": "site/kayit/20260922-234043",
+    "robot": "site",
+    "zaman": "2026-09-22T23:40:43+03:00",
+    "arac": 58,
+    "dk": 9.5,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-005325",
+    "robot": "site",
+    "zaman": "2026-09-23T00:53:25+03:00",
+    "arac": 34,
+    "dk": 0.0,
+    "hukum": "yok",
+    "is": "36",
+    "sonucsuz": true
+   },
+   {
+    "kayit": "site/kayit/20260923-012428",
+    "robot": "site",
+    "zaman": "2026-09-23T01:24:28+03:00",
+    "arac": 0,
+    "dk": 0.0,
+    "hukum": "yok",
+    "is": "36",
+    "sonucsuz": true
+   },
+   {
+    "kayit": "site/kayit/20260923-012503",
+    "robot": "site",
+    "zaman": "2026-09-23T01:25:03+03:00",
+    "arac": 84,
+    "dk": 17.9,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-015348",
+    "robot": "site",
+    "zaman": "2026-09-23T01:53:48+03:00",
+    "arac": 93,
+    "dk": 19.0,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-022758",
+    "robot": "site",
+    "zaman": "2026-09-23T02:27:58+03:00",
+    "arac": 67,
+    "dk": 14.1,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-024850",
+    "robot": "site",
+    "zaman": "2026-09-23T02:48:50+03:00",
+    "arac": 78,
+    "dk": 19.4,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-031902",
+    "robot": "site",
+    "zaman": "2026-09-23T03:19:02+03:00",
+    "arac": 72,
+    "dk": 17.2,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-042225-supervise-denetim-8",
+    "robot": "site",
+    "zaman": "2026-09-23T04:22:25+03:00",
+    "arac": 78,
+    "dk": 21.5,
+    "hukum": "GEÇTİ",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-052228",
+    "robot": "site",
+    "zaman": "2026-09-23T05:22:28+03:00",
+    "arac": 119,
+    "dk": 19.9,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-055909",
+    "robot": "site",
+    "zaman": "2026-09-23T05:59:09+03:00",
+    "arac": 69,
+    "dk": 10.9,
+    "hukum": "GEÇTİ",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-065614",
+    "robot": "site",
+    "zaman": "2026-09-23T06:56:14+03:00",
+    "arac": 90,
+    "dk": 19.4,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-073138",
+    "robot": "site",
+    "zaman": "2026-09-23T07:31:38+03:00",
+    "arac": 90,
+    "dk": 13.5,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-081534",
+    "robot": "site",
+    "zaman": "2026-09-23T08:15:34+03:00",
+    "arac": 88,
+    "dk": 17.0,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-084045",
+    "robot": "site",
+    "zaman": "2026-09-23T08:40:45+03:00",
+    "arac": 114,
+    "dk": 43.3,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-093024",
+    "robot": "site",
+    "zaman": "2026-09-23T09:30:24+03:00",
+    "arac": 88,
+    "dk": 16.0,
+    "hukum": "GEÇTİ",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-095915",
+    "robot": "site",
+    "zaman": "2026-09-23T09:59:15+03:00",
+    "arac": 120,
+    "dk": 23.9,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "satis/kayit/20260923-101118",
+    "robot": "satis",
+    "zaman": "2026-09-23T10:11:18+03:00",
+    "arac": 48,
+    "dk": 10.8,
+    "hukum": null,
+    "is": null,
+    "sonucsuz": false
+   },
+   {
+    "kayit": "satis/kayit/20260923-105446",
+    "robot": "satis",
+    "zaman": "2026-09-23T10:54:46+03:00",
+    "arac": 84,
+    "dk": 12.9,
+    "hukum": null,
+    "is": null,
+    "sonucsuz": false
+   },
+   {
+    "kayit": "satis/kayit/20260923-110836",
+    "robot": "satis",
+    "zaman": "2026-09-23T11:08:36+03:00",
+    "arac": 28,
+    "dk": 6.2,
+    "hukum": null,
+    "is": null,
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-124322",
+    "robot": "site",
+    "zaman": "2026-09-23T12:43:22+03:00",
+    "arac": 104,
+    "dk": 41.9,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260923-144255",
+    "robot": "site",
+    "zaman": "2026-09-23T14:42:55+03:00",
+    "arac": 144,
+    "dk": 46.1,
+    "hukum": "KALDI",
+    "is": "36",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "satis/kayit/20260923-165155",
+    "robot": "satis",
+    "zaman": "2026-09-23T16:51:55+03:00",
+    "arac": 53,
+    "dk": 16.8,
+    "hukum": null,
+    "is": null,
+    "sonucsuz": false
+   },
+   {
+    "kayit": "kurulum/kayit/20260923-165238",
+    "robot": "kurulum",
+    "zaman": "2026-09-23T16:52:38+03:00",
+    "arac": 60,
+    "dk": 14.9,
+    "hukum": null,
+    "is": null,
+    "sonucsuz": false
+   },
+   {
+    "kayit": "satis/kayit/20260923-172241",
+    "robot": "satis",
+    "zaman": "2026-09-23T17:22:41+03:00",
+    "arac": 88,
+    "dk": 27.5,
+    "hukum": null,
+    "is": null,
+    "sonucsuz": false
+   },
+   {
+    "kayit": "satis/kayit/20260923-182002",
+    "robot": "satis",
+    "zaman": "2026-09-23T18:20:02+03:00",
+    "arac": 60,
+    "dk": 19.7,
+    "hukum": null,
+    "is": null,
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260924-110816",
+    "robot": "site",
+    "zaman": "2026-09-24T11:08:16+03:00",
+    "arac": 74,
+    "dk": 16.9,
+    "hukum": "KALDI",
+    "is": "55",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260924-120311",
+    "robot": "site",
+    "zaman": "2026-09-24T12:03:11+03:00",
+    "arac": 78,
+    "dk": 14.8,
+    "hukum": "KALDI",
+    "is": "55",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260924-194959",
+    "robot": "site",
+    "zaman": "2026-09-24T19:49:59+03:00",
+    "arac": 70,
+    "dk": 17.6,
+    "hukum": "GEÇTİ",
+    "is": "55",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260926-171248",
+    "robot": "site",
+    "zaman": "2026-09-26T17:12:48+03:00",
+    "arac": 68,
+    "dk": 23.9,
+    "hukum": "KALDI",
+    "is": "71",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260926-173752",
+    "robot": "site",
+    "zaman": "2026-09-26T17:37:52+03:00",
+    "arac": 27,
+    "dk": 12.1,
+    "hukum": "GEÇTİ",
+    "is": "71",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260927-011731",
+    "robot": "site",
+    "zaman": "2026-09-27T01:17:31+03:00",
+    "arac": 27,
+    "dk": 9.6,
+    "hukum": "KALDI",
+    "is": "81",
+    "sonucsuz": false
+   },
+   {
+    "kayit": "site/kayit/20260927-013209",
+    "robot": "site",
+    "zaman": "2026-09-27T01:32:09+03:00",
+    "arac": 0,
+    "dk": 0.0,
+    "hukum": "yok",
+    "is": "81",
+    "sonucsuz": true
+   }
+  ],
+  "son_kayit": "2026-09-28T02:20:48+03:00"
+ },
+ "taban_24eyl": {
+  "kosu": 28,
+  "arac": 2163,
+  "dakika": 511.0,
+  "hukum": 9,
+  "red": 22
+ },
+ "pr": [
+  {
+   "pr": 36,
+   "durum": "MERGED",
+   "baslik": "Supervise müşteri sayfaları",
+   "acildi": "2026-09-22T20:34:18Z",
+   "birlesti": "2026-09-23T14:30:10Z"
+  },
+  {
+   "pr": 40,
+   "durum": "MERGED",
+   "baslik": "Vaka: Supervise adlı sürüm (kayıtlı sözlü onayla)",
+   "acildi": "2026-09-23T02:11:08Z",
+   "birlesti": "2026-09-23T02:22:30Z"
+  },
+  {
+   "pr": 43,
+   "durum": "MERGED",
+   "baslik": "Vaka: kapı satırı kapsamını söylüyor (#40 devamı)",
+   "acildi": "2026-09-23T02:28:41Z",
+   "birlesti": "2026-09-23T03:04:54Z"
+  },
+  {
+   "pr": 55,
+   "durum": "MERGED",
+   "baslik": "Supervise portalı: tek pilot (ilk vaka), iki çalışma biçimi kalktı",
+   "acildi": "2026-09-24T07:51:10Z",
+   "birlesti": "2026-09-24T18:43:14Z"
+  },
+  {
+   "pr": 72,
+   "durum": "MERGED",
+   "baslik": "Vaka: Supervise adlı sayfa onaya kadar adsız ikize yönlenir",
+   "acildi": "2026-09-25T16:23:55Z",
+   "birlesti": "2026-09-25T16:33:38Z"
+  },
+  {
+   "pr": 76,
+   "durum": "MERGED",
+   "baslik": "Supervise girdi kilidi: izin kaydının 19:35 hâli (main'deki GİRDİ KİLİDİ KIRMIZI'yı kapatır)",
+   "acildi": "2026-09-25T20:01:19Z",
+   "birlesti": "2026-09-25T20:09:17Z"
+  },
+  {
+   "pr": 80,
+   "durum": "MERGED",
+   "baslik": "supervise-girdi:176 kararsız test: sina_basim_ani ön koşulu ölçülü kurulur, geçersiz örnek işaretli",
+   "acildi": "2026-09-26T22:22:49Z",
+   "birlesti": "2026-09-26T22:30:35Z"
+  },
+  {
+   "pr": 81,
+   "durum": "MERGED",
+   "baslik": "Supervise pilot prototipi: /supervise/pilot/prototip (pilot başlasaydı ilk teslim, noindex)",
+   "acildi": "2026-09-26T22:41:23Z",
+   "birlesti": "2026-09-27T16:00:26Z"
+  },
+  {
+   "pr": 96,
+   "durum": "MERGED",
+   "baslik": "Pazartesi sayfaları: /supervise/pilot · /geo · /vaka (404 → basılı) + prototip v7 hizası",
+   "acildi": "2026-09-27T20:16:11Z",
+   "birlesti": "2026-09-27T20:51:17Z"
+  },
+  {
+   "pr": 102,
+   "durum": "MERGED",
+   "baslik": "/supervise: v7 ile üç çelişki 0 (süre · Bing · sonraki görüşme)",
+   "acildi": "2026-09-27T21:53:11Z",
+   "birlesti": "2026-09-27T22:31:08Z"
+  },
+  {
+   "pr": 105,
+   "durum": "MERGED",
+   "baslik": "/supervise: öz-denetim onarımı (onay cümlesi · okunur · v7 ek süre)",
+   "acildi": "2026-09-27T22:47:03Z",
+   "birlesti": "2026-09-28T00:35:02Z"
+  }
+ ],
+ "canli_sayac": {
+  "url": "https://recla.app/robots/sayac.json",
+  "olcum_zamani": "2026-09-29T19:05:20+00:00",
+  "kosu": 3348,
+  "cagri": 166730
+ }
+}

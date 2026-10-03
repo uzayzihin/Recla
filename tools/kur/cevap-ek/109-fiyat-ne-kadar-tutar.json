@@ -1,7 +1,8 @@
 {
  "_kaynak": "Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/09-fiyat-ne-kadar-tutar.json · taslak birimi B · 26 Eyl 2026 · robot yazdı, insan onayı yok. Cümle dayanakları taslak dosyasında (09-fiyat-ne-kadar-tutar.md).",
  "_degisiklik": [
-  "başlık 'ne kadar tutar?' → 'fiyatı ne kadar?': hedef sorgunun 'fiyat' çekirdeği başlıkta yoktu (geo/kontrol.py kuralı)"
+  "başlık 'ne kadar tutar?' → 'fiyatı ne kadar?': hedef sorgunun 'fiyat' çekirdeği başlıkta yoktu (geo/kontrol.py kuralı)",
+  "1 Eki 2026 · onarim/kur-cevap: Landing v6 (6dccd792, 28 Eyl) sonrası siteden kalkan cümleler sitenin bugünkü birebir cümleleriyle değişti ya da düştü (kur_cevap 'site cümlesi sitede birebir yok (47)'); taban + sonuç primi, ek kârın %10-20'si, dolar/TL, reklam bütçesi ve teşhis hariç listesi sitede yok, sayfadan düştü (fiyat rakamı yazılmaz)."
  ],
  "sayfa": {
   "no": 109,
@@ -18,7 +19,7 @@
   "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı kapsamdan çıkar. Teşhis ücretsiz, abonelik en az 5.000 $/ay; GEO'yu müşteriye kuran robot henüz hazır değil.",
   "kisa": {
    "tur": "p",
-   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi fiyatı ise sitesinde yazılı. [recla.app ana sayfasında](/) yazan model şu: Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Ücretsiz iş de yok: yalnız teşhis görüşmesi ücretsiz. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu müşteri sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
+   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi fiyatı ise sitesinde yazılı. [recla.app ana sayfasında](/) yazan model şu: Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Ücretsiz iş de yok: yalnız teşhis görüşmesi ücretsiz. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu iş ortağı sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
    "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own price is written on its site. The model written on [the recla.app home page](/) is: The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written. There is no free work either: only the diagnosis call is free. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
    "iz": [
     "y4NFj4Nv",
@@ -40,8 +41,8 @@
          "Teşhis",
          "Diagnosis"
         ],
-        "tr": "Fiyat: 0. İşletmende para nereden kaçıyor. Tek görüşme, bir kez, sonrasında yükümlülük yok. Hariç: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dâhil değil.",
-        "en": "Price: 0. Where money leaks out of your business. One call, once, no obligation afterwards. Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
+        "tr": "Alıcı kaçağı teşhisi: on beş dakikalık görüşme. Bir firma için bir kez; yükümlülük yok. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
+        "en": "Customer-leak diagnosis: a fifteen-minute call. Once for one firm; no obligation. The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
         "iz": [
          "y7Od6Ha0"
         ]
@@ -72,8 +73,8 @@
      },
      {
       "tur": "p",
-      "tr": "Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.",
-      "en": "You don't have to pick one now. It is chosen together in the diagnosis call.",
+      "tr": "Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
+      "en": "Which one fits you is picked together in the diagnosis.",
       "iz": [
        "y7Od6Ha0"
       ]
@@ -91,8 +92,8 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
-        "en": "A price means nothing without scope; that's why the price comes after the scope.",
+        "tr": "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
+        "en": "Without the scope a price means nothing, so there are no prices on this page.",
         "iz": [
          "y4NFj4Nv"
         ]
@@ -110,22 +111,13 @@
         "tr": "Ücret saatle hesaplanmaz: Başlangıç'ın fiyatı kapsamdan çıkar, abonelik ücreti tahmini yeni aylık kârın %10-20'si, en az 5.000 $/ay.",
         "en": "The fee isn't calculated by the hour: the Starter's price comes from the scope, and the subscription fee is 10-20% of the estimated new monthly profit, at least $5,000 per month.",
         "iz": [
-         "Bodmxk4H"
-        ]
-       },
-       {
-        "tur": "p",
-        "tr": "Hariç tutulanlar: reklam bütçesi, ikinci bir proje tipi, logo ve marka işi, ürün fotoğrafı, hukuk ve muhasebe.",
-        "en": "Excluded: the ad budget, a second project type, logo and branding, product photography, legal and accounting.",
-        "iz": [
-         "aLuvVaV9",
          "y4NFj4Nv"
         ]
        },
        {
         "tur": "p",
-        "tr": "Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çevrim fatura günündeki kurdan olur. Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır.",
-        "en": "Prices are written in dollars; you pay in Turkish lira, converted at the rate on the invoice date. Recla doesn't take online payments today; payment is by e-invoice and bank transfer.",
+        "tr": "Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.",
+        "en": "Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.",
         "iz": [
          "y4NFj4Nv"
         ]
@@ -185,8 +177,8 @@
      "GEO hizmeti ne kadar?",
      "How much does a GEO service cost?"
     ],
-    "tr": "Recla'da GEO kurulumu bugün satılmıyor: Recla bunu önce kendi sitesinde hazırladı, ama hazırlığın sonucu ölçümde henüz görünmedi; müşteri sitesine kuran robotu da hazır değil. Satılabilen yalnız teşhisi: işletmenin yapay zekâ cevaplarında anılıp anılmadığı ölçülür ve sitesinin buna hazırlığı denetlenir. Teşhis ücretsiz; ilk teşhisin adı çıkarılmış kaydı [burada](/vaka/danismanlik-gorunurluk).",
-    "en": "Recla doesn't sell GEO setup today: Recla prepared this on its own site first, but no result has shown up in the measurement yet, and its robot that installs it on client sites isn't ready either. What can be sold is the diagnosis: whether the business is named in AI answers is measured and its site's readiness is checked. The diagnosis is free; the anonymised record of the first one is [here](/vaka/danismanlik-gorunurluk).",
+    "tr": "Recla'da GEO kurulumu bugün satılmıyor: Recla bunu önce kendi sitesinde hazırladı, ama hazırlığın sonucu ölçümde henüz görünmedi; iş ortağı sitesine kuran robotu da hazır değil. Satılabilen yalnız teşhisi: işletmenin yapay zekâ cevaplarında anılıp anılmadığı ölçülür ve sitesinin buna hazırlığı denetlenir. İlk teşhisin adı çıkarılmış kaydı [burada](/vaka/danismanlik-gorunurluk).",
+    "en": "Recla doesn't sell GEO setup today: Recla prepared this on its own site first, but no result has shown up in the measurement yet, and its robot that installs it on client sites isn't ready either. What can be sold is the diagnosis: whether the business is named in AI answers is measured and its site's readiness is checked. The anonymised record of the first diagnosis is [here](/vaka/danismanlik-gorunurluk).",
     "iz": [
      "XJUqWH34"
     ]
@@ -229,8 +221,8 @@
      "Yapay zekâ danışmanlık ücreti saatlik mi?",
      "Is AI consulting billed by the hour?"
     ],
-    "tr": "Recla'da değil: ücret saatle değil kapsamla hesaplanır. İlk görüşme olan teşhis ücretsiz.",
-    "en": "Not at Recla: the fee is based on scope, not hours. The first conversation, the diagnosis, is free.",
+    "tr": "Recla'da değil: ücret saatle değil kapsamla hesaplanır. İlk görüşme teşhistir.",
+    "en": "Not at Recla: the fee is based on scope, not hours. The first conversation is the diagnosis.",
     "iz": [
      "Bodmxk4H"
     ]
@@ -273,21 +265,10 @@
      "2026'da en iyi generative engine optimization hizmeti hangisi?",
      "What is the best generative engine optimization service in 2026?"
     ],
-    "tr": "Ölçülmüş bir \"en iyi\" yok ve Recla bunu iddia etmiyor: müşteri sonucu sıfır ve GEO'yu müşteri sitesine kuran robotu henüz hazır değil. Ayrıntılı cevap [burada](/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost).",
+    "tr": "Ölçülmüş bir \"en iyi\" yok ve Recla bunu iddia etmiyor: iş ortağı sonucu sıfır ve GEO'yu iş ortağı sitesine kuran robotu henüz hazır değil. Ayrıntılı cevap [burada](/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost).",
     "en": "There is no measured \"best\", and Recla doesn't claim to be it: its client results are zero and its robot that installs GEO on client sites isn't ready yet. A detailed answer is [here](/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost).",
     "iz": [
      "XJUqWH34"
-    ]
-   },
-   {
-    "q": [
-     "Reklam bütçesi fiyata dâhil mi?",
-     "Is the ad budget included in the price?"
-    ],
-    "tr": "Reklam bütçesi Recla'nın ücretine dâhil değildir; onu doğrudan sen ödersin.",
-    "en": "The ad budget isn't part of Recla's fee; you pay it directly.",
-    "iz": [
-     "aLuvVaV9"
     ]
    }
   ],
@@ -303,21 +284,28 @@
   "Reklam bütçesi Recla'nın ücretine dahil değildir; onu doğrudan sen ödersin.",
   "Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çevrim fatura günündeki kurdan olur.",
   "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
-  "Fiyat: 0.",
-  "İşletmende para nereden kaçıyor. Tek görüşme, bir kez, sonrasında yükümlülük yok.",
-  "kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dahil değil.",
-  "Fiyat kapsam yazıldıktan sonra görüşmede verilir: taban ve hedef tutarsa sonuç primi.",
-  "Prim hedef tutmazsa ödemezsin. Hedefin sayısı teşhiste sabitlenir, sonradan değişmez.",
+  "Bir firma için bir kez; yükümlülük yok.",
+  "Fiyat kapsam yazıldıktan sonra görüşmede verilir.",
   "tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
-  "reklam bütçesi (onu doğrudan sen ödersin), ikinci bir proje tipi, logo ve marka işi, ürün fotoğrafı, hukuk ve muhasebe.",
-  "Aylık abonelik, ay-be-ay, yıllık kilit yok. Fiyat görüşmede, ölçülen ek kârından hesaplanır.",
-  "Fiyat, ölçülen ek aylık kârının yüzde 10 ile 20'si aralığında konuşulur. Kazancın bu işi taşımıyorsa bu açıkça söylenir ve iş yapılmaz. Hesap birlikte yapılır, tahminle değil ölçümle.",
-  "Vaka çıktıktan sonra her proje ücretlidir; fiyat, kapsam yazıldıktan sonra görüşmede verilir.",
+  "Sıfırdan yeni bir proje tipi ayrı bir Başlangıç'tır.",
+  "Ay-be-ay, yıllık kilit yok.",
+  "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
   "İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
-  "Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir."
+  "Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
+  "Alıcı kaçağı teşhisi: on beş dakikalık görüşme.",
+  "Customer-leak diagnosis: a fifteen-minute call.",
+  "Once for one firm; no obligation.",
+  "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
+  "A brand-new project type is a separate Starter.",
+  "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer.",
+  "In the subscription, diagnosis, setup and customer finding continue month by month.",
+  "Month to month, no annual lock-in.",
+  "Which one fits you is picked together in the diagnosis.",
+  "Without the scope a price means nothing, so there are no prices on this page.",
+  "Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.",
+  "The price of the Starter and of the subscription is given in the call, after the scope is written."
  ],
  "sayi_kaynak": {
-  "20": "ana sayfa k171 'yüzde 10 ile 20'si' (aylık abonelik fiyat aralığı; EN metinde ve kısa cevapta rakamla)",
   "2023": "GEO makalesinin yılı (arxiv.org/abs/2311.09735: arXiv kimliği 2311 = Kasım 2023)"
  }
 }

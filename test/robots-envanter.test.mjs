@@ -153,10 +153,12 @@ function denetle(s, v, a = KADRO) {
   const satir = (rb.match(/<div class="sistem">/g) || []).length;
   if (satir !== v.robotlar.length) sorun.push(`robot satırı ${satir}, envanterde ${v.robotlar.length}`);
   const dSay = (d) => v.robotlar.filter((r) => r.durum === d).length;
-  var_(`${S.adli_robot} adlı robot: ${dSay('calisiyor')} çalışıyor · ${dSay('kurulu')} kurulu · ${dSay('kismen')} kısmen${S.robot_kurulmadi ? ` · ${S.robot_kurulmadi} kurulmadı` : '; kurulmamış adlı robot yok'}.`, 'robot sayısı cümlesi');
+  var_(`${S.adli_robot} adlı robot: ${dSay('calisiyor')} son 7 günde çalıştı · ${dSay('kurulu')} kurulu · ${dSay('kismen')} kısmen${S.robot_kurulmadi ? ` · ${S.robot_kurulmadi} kurulmadı` : '; kurulmamış adlı robot yok'}.`, 'robot sayısı cümlesi');
   if (dSay('calisiyor') + dSay('kurulu') + dSay('kismen') !== S.adli_robot) sorun.push('adlı robot durumlarının toplamı sayıdan sapıyor');
   for (const r of v.robotlar) {
-    const k = r.kosu === null ? 'koşu sayısı kayıtta yok' : `${r.kosu} ${r.birim[0]}`;
+    // İ07 (fiş 20260929-1836): basılı envanterdeki eski birim adı görünen adda yeni adıyla (kur_kadro._BIRIM_TR)
+    const BIRIM_TR = { 'şef oturumu': 'lider robot oturumu' };
+    const k = r.kosu === null ? 'koşu sayısı kayıtta yok' : `${r.kosu} ${BIRIM_TR[r.birim[0]] || r.birim[0]}`;
     var_(`Son kayıt: ${tarih(r.son)} · ${k}`, `robot ${r.id}`);
     if (r.log && !rb.includes(`href="${r.log}"`)) sorun.push(`robot ${r.id}: ${r.log} bağlantısı yok`);
   }

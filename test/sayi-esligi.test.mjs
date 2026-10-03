@@ -132,9 +132,14 @@ function denetle(d) {
   const gr = G.organizasyon.rozet && G.organizasyon.rozet.match(HUKUM);
   if (!gr) sorun.push('organizasyon: günlük rozeti okunamadı');
   else for (const f of ['index.html', 'yatirimci.html']) {
-    const hs = [...coz(d[f]).matchAll(new RegExp(HUKUM.source, 'g'))];
+    // / (canlı doğruluk İ05, 29 Eyl): #kanit bloğunda tek damga var, özet damgasız basılır; sayılar yine rozetle birebir.
+    const kalip = f === 'index.html' ? /(\d+) hükümden (\d+)'\S+ geçti/ : HUKUM;
+    const hs = [...coz(d[f]).matchAll(new RegExp(kalip.source, 'g'))];
     if (!hs.length) sorun.push(`${f}: denetçi özeti bulunamadı; kalıp okunamadı`);
-    for (const m of hs) if (m[0] !== gr[0]) sorun.push(`${f}: denetçi özeti "${m[0]}", günlük "${gr[0]}"`);
+    for (const m of hs) {
+      const ayni = f === 'index.html' ? m[1] === gr[1] && m[2] === gr[2] : m[0] === gr[0];
+      if (!ayni) sorun.push(`${f}: denetçi özeti "${m[0]}", günlük "${gr[0]}"`);
+    }
   }
 
   // 6 · /robots damgası: üst ve alt cümle aynı günü yazar; alt cümlenin saati her günlüğün en yeni satırından eski değil
