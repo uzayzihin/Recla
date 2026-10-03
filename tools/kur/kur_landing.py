@@ -685,7 +685,7 @@ def landing(takvim=""):
           ("/kosullar", "Koşullar ve iade", "Terms and refunds"), ("/gizlilik", "Gizlilik", "Privacy"), ("/kvkk", "KVKK", "KVKK"))) + '</div>'
       '<div class="grup"><b>' + S("Sosyal", "Social") + '</b><a href="%s" rel="me noopener">Instagram @recla.app</a> · <a href="%s" rel="me noopener">X @ReclaStrategic</a> · <a href="%s" rel="noopener">LinkedIn: PCS Yazılım</a></div>' % (SOSYAL[0], SOSYAL_X, SOSYAL[1])
       + '<div class="grup"><a class="silik" href="/yatirimci">' + S("Recla'ya yatırım", "Invest Recla") + '</a></div>'
-      '<p class="imza">Recla · hello@recla.app<br>' + kunye() + '</p>'
+      '<p class="imza">Recla · hello@recla.app<br>' + pcs_bag(S) + '<br>' + kunye() + '</p>'
       '</footer></main>')
 
     # 2.14 · READER ASİSTANI (sağ alt turuncu üçgen). Yazışma kurulu değil: pencere bunu söyler, tek eylemi verir.

@@ -895,7 +895,17 @@ SOSYAL_X="https://x.com/ReclaStrategic"
 # "PCS Yazılım kurumsal: LinkedIn" · "Recla’nın ayrı bir LinkedIn sayfası henüz yok". Marka hesabı Brand düğümüne, şirket
 # hesabı Organization düğümüne yazılır; ikisi karışırsa yapay zekâ Recla'yı şirket, PCS Yazılım'ı ürün sanar.
 SOSYAL_MARKA=[SOSYAL[0],SOSYAL_X]
-SOSYAL_KURUM=[SOSYAL[1]]
+# 28 Eyl (zincir bağları, şef fişi 20260928-2120 · KARAR 2 plan-anlik/20260928-ders-kararlari-moneyin-oncesi.md): recla.app → pcssoft.org.
+# Şirketin kendi sitesi ölçüldü 28 Eyl 21:2x: pcssoft.org 307 → www.pcssoft.org/tr 200, canonical "https://pcssoft.org/tr", sayfa
+# "Şirketin ürünü: Recla" diyor. Şirket düzeyi olduğu için #kurum sameAs'ına yazılır, marka düğümüne DEĞİL (D6 ayrımı). Görünür satır
+# pcs_bag(): "Recla, PCS Yazılım'ın ürünü". Ders: bwbpBZiR vtt:6129 "this is the lowest part in this value ladder." (değer merdiveni:
+# ürün kapısı ↔ şirket kapısı) · 01KYKP0G2DG2M3GR8YGQ5XM41D vtt:181 "send traffic" (trafik devri).
+PCS_SITE="https://pcssoft.org/"
+SOSYAL_KURUM=[SOSYAL[1], PCS_SITE]
+def pcs_bag(S):
+    """Görünür zincir bağı (alt bilgi): Recla ürün, PCS Yazılım şirket; bağlantı şirketin sitesine."""
+    a = '<a href="%s" rel="noopener">PCS Yazılım</a>' % PCS_SITE
+    return S("Recla, %s'ın ürünü" % a, "Recla is a product of %s" % a)
 
 # ——— KAŞE KÜNYESİ (F7b) · tek kaynak `Bilinc/recla/OLGULAR.md` (şefin dosyası; kullanıcı 23 Eyl 00:2x kaşeden verdi) ———
 # Şirket olgusu yalnız oradan basılır (12-MAGICIAN §3, 15:56). Önce adres burada elle yazılıydı ve kaşeyle birebir
