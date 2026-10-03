@@ -194,8 +194,16 @@ export const PG_ESLEME = {
   "mail-inbound.json :: leads.status = replied": [
     ["$('To header parse (alias+lead_id)').item.json.lead_id", "kar:leads.id"],
   ],
-  "mail-outbound.json :: Mesaj + owner + alias": [
+  // B13 (3 Eki): $2 bugün 'ifade' — onay_tuket(uuid, jsonb) göçü (0084 tasarımı → yeni numara 0095+) bu dalda yok.
+  // Göç main'e girince çözümleyici 'fn:onay_tuket.p_id' der ve bu satır KIRMIZI olur: o zaman güncelle (imza ölçülmüş olur).
+  "mail-outbound.json :: Onay tuket (onay_tuket · B13)": [
     ["$json.body.message_id", "kar:messages.id"],
+    ["$json.body.onay_id", "ifade"],
+    ["$('Webhook POST /send-mail').first().json.body.subject || ''", "as:icerik · json:konu"],
+    ["$json.body.content_sha", "kosul"],
+  ],
+  "mail-outbound.json :: Mesaj + owner + alias": [
+    ["$('Kapi: kimlik basligi + message_id').first().json.body.message_id", "kar:messages.id"],
     ["{{ $items().length }}", "yorum-ici"],
   ],
   "mail-outbound.json :: messages.status = sent": [
@@ -428,7 +436,10 @@ export const KOSUL_DUGUMLERI = {
     dallar: [["RET: suppression + lead + IYS"],["Lead bilgisi oku"]] },
   "mail-outbound.json :: Kimlik gecerli mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
-    dallar: [["Mesaj + owner + alias"],["Respond: yetkisiz"]] },
+    dallar: [["Onay tuket (onay_tuket · B13)"],["Respond: yetkisiz"]] },
+  "mail-outbound.json :: Onay gecerli mi?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.onay_izin }}","value2":true}]}},
+    dallar: [["Mesaj + owner + alias"],["Respond: onaysiz"]] },
   "mail-outbound.json :: Gonderilebilir mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.can_send }}","value2":true}]}},
     dallar: [["Provider sec (BYO oncelikli)"],["messages.status = blocked/suppressed"]] },

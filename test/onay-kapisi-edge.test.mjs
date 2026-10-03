@@ -16,7 +16,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripTypeScriptTypes } from 'node:module';
-import { ONAYLI_PARTI_DURUMLARI, partiOnayliMi } from '../supabase/functions/claude-proxy/onay-kapisi.js';
+import {
+  ONAYLI_PARTI_DURUMLARI, PARTI_ONAY_SOZLESMESI, partiOnayKaydiVarMi, partiOnayliMi, platformGonderimAcikMi,
+} from '../supabase/functions/claude-proxy/onay-kapisi.js';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EDGE = fs.readFileSync(path.join(KOK, 'supabase/functions/claude-proxy/index.ts'), 'utf8');
@@ -33,7 +35,8 @@ function isleyici() {
   const js = stripTypeScriptTypes(`async function __dal() {\n${dalKes()}\n}`);
   // eslint-disable-next-line no-new-func
   return new Function('path', 'segments', 'req', 'Deno', 'createClient', 'SUPABASE_URL', 'SERVICE_KEY', 'json', 'err',
-    'dispatchEmailBatch', 'partiOnayliMi', 'ONAYLI_PARTI_DURUMLARI',
+    'dispatchEmailBatch', 'partiOnayliMi', 'ONAYLI_PARTI_DURUMLARI', 'PARTI_ONAY_SOZLESMESI', 'partiOnayKaydiVarMi',
+    'platformGonderimAcikMi',
     `${js}\nreturn __dal().then((r) => r ?? { yanit: 'dal-disi' });`);
 }
 
@@ -64,7 +67,8 @@ function sahteDb(tablolar) {
   return { from, yazilan };
 }
 
-async function kos(partiDurumu) {
+const ONAY_SATIRI = { kind: 'message_batch', subject_type: 'batches', subject_id: 'b1', status: 'approved' };
+async function kos(partiDurumu, { onaylar = [ONAY_SATIRI], bayrak = { key: 'send_enabled', value: true } } = {}) {
   const simdi = new Date().toISOString();
   const tablolar = {
     messages: [
@@ -74,6 +78,8 @@ async function kos(partiDurumu) {
     batches: [{ id: 'b1', owner_id: 'o1', channel_id: 'c1', status: partiDurumu, system_id: null }],
     channels: [{ id: 'c1', type: 'email', identifier: 'kutu@ornek.test', credentials: {}, active: true, status: 'connected', created_at: simdi }],
     owners: [{ id: 'o1', business_name: 'X', product_photo_url: null }],
+    approvals: onaylar,
+    platform_flags: bayrak ? [bayrak] : [],
   };
   const db = sahteDb(tablolar);
   const gonderim = [];
@@ -81,7 +87,8 @@ async function kos(partiDurumu) {
   const req = { headers: { get: (k) => (k === 'x-cron-secret' ? 'sir' : null) } };
   const Deno = { env: { get: (k) => (k === 'CRON_SECRET' ? 'sir' : null) } };
   const r = await isleyici()('scheduled', ['scheduled', 'queued-retry'], req, Deno, () => db, 'u', 'k',
-    (x) => x, (m, c) => ({ hata: m, kod: c }), dispatchEmailBatch, partiOnayliMi, ONAYLI_PARTI_DURUMLARI);
+    (x) => x, (m, c) => ({ hata: m, kod: c }), dispatchEmailBatch, partiOnayliMi, ONAYLI_PARTI_DURUMLARI,
+    PARTI_ONAY_SOZLESMESI, partiOnayKaydiVarMi, platformGonderimAcikMi);
   return { r, gonderim, tablolar, yazilan: db.yazilan };
 }
 
@@ -104,6 +111,45 @@ test('yeşil: onaylı parti (approved · sending · sent) yeniden denenir', asyn
     assert.equal(r.retried_batches, 1, d);
     assert.ok(tablolar.messages.every((m) => m.status === 'drafted'), `${d}: dispatcher için drafted'a çevrilmeli`);
   }
+});
+
+test('B4 kırmızı: onaylı partide approvals onay kaydı yoksa / başka partinin / bekleyen / reddedilmiş → gönderim 0', async (t) => {
+  const vakalar = [
+    ['kayıt yok', []],
+    ['başka partinin onayı', [{ ...ONAY_SATIRI, subject_id: 'b2' }]],
+    ['onay bekliyor', [{ ...ONAY_SATIRI, status: 'pending' }]],
+    ['reddedildi', [{ ...ONAY_SATIRI, status: 'rejected' }]],
+    ['süresi doldu', [{ ...ONAY_SATIRI, status: 'expired' }]],
+    ['başka tür (offer_lock)', [{ ...ONAY_SATIRI, kind: 'offer_lock' }]],
+    ['dış eylem satırı (parti değil)', [{ ...ONAY_SATIRI, subject_type: 'dis_eylem:mail' }]],
+  ];
+  for (const [ad, onaylar] of vakalar) {
+    const { r, gonderim, tablolar } = await kos('approved', { onaylar });
+    assert.deepEqual(gonderim, [], ad);
+    assert.ok(tablolar.messages.every((m) => m.status === 'queued'), `${ad}: ileti durumu değişti`);
+    assert.match(r.errors.join(' '), /onay kaydı yok/, ad);
+  }
+  t.diagnostic(`B4: ${vakalar.length} kayıtsız/yanlış kayıt · gönderim 0`);
+});
+
+test('B9 kırmızı: kill switch kapalı / satır yok / metin "true" → onaylı parti + onay kaydı olsa da gönderim 0, durum değişmez', async () => {
+  for (const bayrak of [{ key: 'send_enabled', value: false }, null, { key: 'send_enabled', value: 'true' }, { key: 'send_enabled', value: 1 }]) {
+    const { r, gonderim, tablolar } = await kos('approved', { bayrak });
+    assert.deepEqual(gonderim, [], JSON.stringify(bayrak));
+    assert.equal(r.durdu, 'platform_send_disabled', JSON.stringify(bayrak));
+    assert.ok(tablolar.messages.every((m) => m.status === 'queued'), JSON.stringify(bayrak));
+  }
+});
+
+test('partiOnayKaydiVarMi · platformGonderimAcikMi: izin listesi, varsayılan RET', () => {
+  assert.equal(partiOnayKaydiVarMi([ONAY_SATIRI], 'b1'), true);
+  for (const [s, id] of [[[], 'b1'], [null, 'b1'], [[ONAY_SATIRI], 'b2'], [[ONAY_SATIRI], ''], [[ONAY_SATIRI], null],
+    [[{ ...ONAY_SATIRI, status: 'APPROVED' }], 'b1'], [[null], 'b1']]) {
+    assert.equal(partiOnayKaydiVarMi(s, id), false, JSON.stringify([s, id]));
+  }
+  assert.equal(platformGonderimAcikMi({ value: true }), true);
+  for (const b of [{ value: false }, { value: 'true' }, { value: 1 }, {}, null, undefined]) assert.equal(platformGonderimAcikMi(b), false, JSON.stringify(b));
+  assert.ok(Object.isFrozen(PARTI_ONAY_SOZLESMESI));
 });
 
 test('partiOnayliMi: izin listesi, varsayılan RET', () => {
@@ -131,5 +177,13 @@ test('onay denetimi drafted\'a çevirmeden ve dispatchEmailBatch\'ten ÖNCE', ()
   assert.ok(kapi > 0, 'queued-retry dalında partiOnayliMi denetimi yok');
   assert.ok(kapi < dal.indexOf('.update({ status: "drafted"'), 'denetim drafted yazımından sonra');
   assert.ok(kapi < dal.indexOf('dispatchEmailBatch('), 'denetim gönderimden sonra');
-  assert.match(EDGE, /import \{ ONAYLI_PARTI_DURUMLARI, partiOnayliMi \} from "\.\/onay-kapisi\.js";/);
+  const kayit = dal.indexOf('if (!partiOnayKaydiVarMi(onayKayitlari, batchId))');
+  assert.ok(kayit > kapi && kayit < dal.indexOf('.update({ status: "drafted"'), 'B4 onay kaydı denetimi drafted yazımından önce değil');
+  const bayrak = dal.indexOf('if (!platformGonderimAcikMi(gonderimBayragi))');
+  assert.ok(bayrak > 0 && bayrak < dal.indexOf('for (const [batchId, _msgs]'), 'B9 kill switch döngüden önce değil');
+  const imp = EDGE.match(/import \{([^}]*)\} from "\.\/onay-kapisi\.js";/);
+  assert.ok(imp, 'onay-kapisi.js içe aktarılmıyor');
+  for (const ad of ['ONAYLI_PARTI_DURUMLARI', 'PARTI_ONAY_SOZLESMESI', 'partiOnayKaydiVarMi', 'partiOnayliMi', 'platformGonderimAcikMi']) {
+    assert.ok(imp[1].split(',').map((x) => x.trim()).includes(ad), `${ad} içe aktarılmıyor`);
+  }
 });
