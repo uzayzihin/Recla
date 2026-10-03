@@ -38,6 +38,7 @@ const IG_DESENI = /(?<![\w@.])@[A-Za-z0-9_](?:[A-Za-z0-9_.]{0,28}[A-Za-z0-9_])?/
 // 10-13 rakamlı telefon (boşluk, nokta, tire, parantez ayırıcı serbest); tarih biçimleri hariç.
 const TELEFON_DESENI = /(?<![\w+])\+?\(?\d[\d\s().-]{7,20}\d(?![\w])/g;
 const TARIH_BICIMI = /^\d{4}-\d{2}-\d{2}|^\d{1,2}[./]\d{1,2}[./]\d{4}/;
+const UUID_DESENI = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
 function kacis(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -86,6 +87,9 @@ export function maskeKur() {
     }
     if (s.length < 3) return;
     ekle(s, new RegExp(kacis(s), "g"));
+    // Gövdede JSON.stringify(lead) olarak geçer: satır sonu/tırnak kaçışlı biçimi de kaydet.
+    const jsonda = JSON.stringify(s).slice(1, -1);
+    if (jsonda !== s) ekle(jsonda, new RegExp(kacis(jsonda), "g"));
     // Site metinde şemasız da geçer ("ornek.com.tr"): yalın alan adını da kaydet.
     if (tur === "SITE") {
       const alan = s.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/+$/, "");
@@ -140,9 +144,12 @@ export function maskeKur() {
       return yerTutucu("SITE", govde) + kuyruk;
     });
     m = m.replace(IG_DESENI, (v) => yerTutucu("IG", v));
-    m = m.replace(TELEFON_DESENI, (v) => {
+    // Kayıt kimlikleri (UUID) telefon sayılmaz: rakam dizisi kimliğin içindeyse dokunma.
+    const kimlikler = [...m.matchAll(UUID_DESENI)].map((x) => [x.index, x.index + x[0].length]);
+    m = m.replace(TELEFON_DESENI, (v, yer) => {
       const rakam = v.replace(/\D/g, "").length;
       if (rakam < 10 || rakam > 13 || TARIH_BICIMI.test(v.replace(/^\(/, ""))) return v;
+      if (kimlikler.some(([a, b]) => yer < b && yer + v.length > a)) return v;
       return yerTutucu("TEL", v);
     });
     return m;
