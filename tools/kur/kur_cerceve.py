@@ -421,7 +421,9 @@ def hakkimizda_metin():
 # XJUqWH34 02-ALTYAZI-ASR-SES.txt:79 "Proxies are acceptable." · :80 "Lying is never allowed."
 HAK_BASLIK = "Hakkımızda · Recla'yı kim kurdu, ne satıyor · Recla"
 HAK_ACIKLAMA = ("Recla'yı PCS Yazılım kurdu; şirketin kurucusu %s. Şirket 2025'te hakem onayıyla Zaim Teknopark'a kabul edildi. "
-                "Ölçülmüş müşteri sonucu henüz yok." % KASE["kurucu"])
+                "İş ortağı sonucu henüz yok." % KASE["kurucu"])
+# Aşama 1b (3 Eki): "müşteri" → "iş ortağı" açıklamayı 162 karaktere çıkardı (test/baslik-uzunlugu 150-160); yeni cümle yazılmadan
+# "Ölçülmüş" sözcüğü düştü (155). Gövdedeki "Ölçülmüş iş ortağı sonucu henüz yok." cümlesi aynen kalır.
 def hak_govde():
     import kur_ortak as _ko
     return ('<p class="rc-legal__sub">Bir kurucu, bir şirket ve işi yapan robotlar. Bu sayfayı robotlar yazdı. ' + cip("oriy7qVC", "XJUqWH34") + '</p>\n\n'
@@ -937,6 +939,37 @@ def yama(dosya):
 # baytı değişen dosyalar kopyalanır. Sınama: `python3 tools/kur/kur_cerceve.py --terim-sina`.
 TERIM_SAYFA = tuple(SAYFALAR) + ("randevu.html",)   # çerçevenin bastığı sayfalar
 ELLE_SAYFA = ("isletme-test.html",)                 # üreticisi yok, elle yazılır: çerçeve basımı her koşuda onu da tarar
+# Aşama 1b (3 Eki): baloncuk kayıt adı yerine "Kaynak İzi · <kimlik>" (tools/kur/iz_ad.py; kurs/kampüs adı ziyaretçiye 0).
+# Bütün üreticilerden SONRA koşar: hangi üretici basmış olursa olsun site sayfasının gömülü sözlüğü burada dönüşür; ortak
+# kimlikler3.js ve kilitli supervise çıktısı değişmez. Dönüşümden sonra adı kalan sözlük varsa DURUR.
+def iz_ad_adimi():
+    import iz_ad
+    d = []
+    for p in iz_ad.site_dosyalari(HEDEF):
+        s = p.read_text(encoding="utf-8"); y, n = iz_ad.site_sozluk(s)
+        if iz_ad.kalan(y):
+            raise SystemExit("kur_cerceve: %s baloncuk sözlüğünde kayıt adı kaldı. BASILMADI" % p.name)
+        if n:
+            rel = p.relative_to(HEDEF).as_posix()
+            y, _ = tarih_yaz(y, sayfa_tarihi(rel, y))     # içerik değişti: dateModified + "Son güncelleme" içeriğin gününe
+            p.write_text(y, encoding="utf-8"); d.append("%s %d" % (rel, n))
+    return "%d sayfa değişti%s" % (len(d), (": " + " · ".join(d[:4]) + (" …" if len(d) > 4 else "")) if d else "")
+# Aşama 1b (3 Eki): görünür "müşteri" 0 (kullanıcı 1 Eki 00:4x; tools/kur/musteri_metin.py tablosu: alıcı · iş ortağı). Üreticilerin
+# kendi dizgeleri tablodan geçti; kayıtlardan gelen metin (robot ve görev adları, vaka kayıtları) burada, son adımda çevrilir.
+# Kayıtların kendisi değişmez (ayrıştırıcılar onların birebir metnini okur). KORUNAN dışı kalan varsa DURUR.
+def musteri_adimi():
+    import iz_ad, musteri_metin
+    d = []
+    for p in iz_ad.site_dosyalari(HEDEF):
+        rel = p.relative_to(HEDEF).as_posix()
+        s = p.read_text(encoding="utf-8"); y, n = musteri_metin.cevir(s, rel)
+        if n:
+            y, _ = tarih_yaz(y, sayfa_tarihi(rel, y))
+            p.write_text(y, encoding="utf-8"); d.append("%s %d" % (rel, n))
+        k = musteri_metin.gorunur_kalan(y, rel)[0]
+        if k and rel not in musteri_metin.ISTISNA_DOSYA:
+            raise SystemExit("kur_cerceve: %s içinde tablo dışı 'müşteri' kaldı (%s). BASILMADI" % (rel, sorted(set(k))[:4]))
+    return "%d sayfa değişti%s" % (len(d), (": " + " · ".join(d[:4]) + (" …" if len(d) > 4 else "")) if d else "")
 def _sahne_dosyalari(kok):
     """Sahneye kopyalanan küme: kökteki bütün HTML + assets/*.css + sitemap.xml. Kümeyi dar tutmak ('dokunulan liste')
     sessiz kayıp doğurur: listede olmayan sayfanın adımı sahnede 'dosya yok' der ve geçer."""
@@ -1006,6 +1039,8 @@ body{flex-direction:column}
     print("  satin-al:", satin_al_temizle())
     print("  AA karşıtlık:", aa_karsitlik())
     print("  kaşe künyesi:", kunye_hizala())
+    print("  kaynak izi adı:", iz_ad_adimi())
+    print("  müşteri kelimesi:", musteri_adimi())
     # Tarih adımları EN SONDA: içeriği değiştiren bütün adımlardan sonra ölçülür (sayfa_tarihi basılacak içeriğe bakar).
     print("  son güncelleme:", son_guncelleme())
     print("  sitemap ek:", sitemap_ek())

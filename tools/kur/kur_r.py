@@ -147,7 +147,7 @@ _ENV_ASISTAN = {s: _KD._toplam(v) for s, v in ENV["asistan"].items()}
 # (envanter.py musteri_parcalari → Robotlar/motor/musteri_defteri.py, tek kaynak) ödeyen müşteri sayısı, envanterin anıyla.
 _ODEYEN = next((p["sayi"] for e in ENV.get("ek", []) if e.get("id") == "musteri" for p in e.get("parca", []) if p.get("id") == "odeyen"), None)
 if not isinstance(_ODEYEN, int):
-    raise SystemExit("kur_r: envanterde ödeyen müşteri ölçümü yok (ek.musteri.odeyen). BASILMADI")
+    raise SystemExit("kur_r: envanterde ödeyen iş ortağı ölçümü yok (ek.musteri.odeyen). BASILMADI")
 # Okuması süren alanlar AD AD basılır (23 Eyl, terim-kaynak-izi): sayaç "175 Business Mastery kartı" diyordu, oysa 175 =
 # Business Mastery 98 + Profit Systems 77 (disk, 23 Eyl 05:0x). Adı bilinmeyen yeni alan klasörü gelirse sayfa BASILMAZ.
 from kur_ortak import IZ_ALAN
@@ -322,7 +322,7 @@ EK_SATIRLAR = {
    "When you say “too expensive”, it is first handed back as a question, followed by silence. Then it is agreed with, then isolated: apart from this, is there anything else stopping you.",
    None, ["aX80eBu0", "kzmbhxdm"]),
   ("Aramaya çıkma sınavı", "The exam before calling",
-   "Telefonu eline almadan önce üç parça istenir: kimi arayacağın, iyi müşteriyi neyden tanıyacağın (en az beş şey) ve otuz saniyelik tanıtımın. Kaydı bir insan dinler ve hükmü o verir.",
+   "Telefonu eline almadan önce üç parça istenir: kimi arayacağın, iyi iş ortağını neyden tanıyacağın (en az beş şey) ve otuz saniyelik tanıtımın. Kaydı bir insan dinler ve hükmü o verir.",
    "Before picking up the phone, three pieces are required: who you will call, how you will recognise a good client (at least five signs), and your thirty-second introduction. A human listens to the recording and gives the verdict.",
    None, ["lmoh62rA", "ormd8kWA"]),
   ("Tek görüşmede biter mi", "Does it close in one call",
@@ -437,7 +437,7 @@ EK_SATIRLAR = {
    "Bir alan seçilir ve o alandaki hesaplar sayısal ölçülerle elenir: takipçi aralığı, ne sıklıkla paylaştığı, etkileşimi, hesabın yaşı. Kalanlar sıfırla yüz arasında puanlanır ve sıcak olanlar ayrı bir sekmede durur. Hesap girişini sen kendi elinle yaparsın; hiçbir şifre koda girmez.",
    "A field is chosen and the accounts in it are screened by numeric measures: follower range, how often they post, engagement, the age of the account. The rest are scored from zero to a hundred, and the warm ones sit in a separate tab. You log in to the account with your own hands; no password ever goes into the code.",
    None, ["01KYKP0G226AXYM7Z35Q804YRN", "HodNXn88"]),
-  ("İlk müşteri merdiveni", "The first-client ladder",
+  ("İlk iş ortağı merdiveni", "The first-client ladder",
    "Sıra deneyimsizden deneyimliye kurulur: önce tanıdık çevre, sonra şehrindeki işletmeler, online’a ancak bir üç referansla geçilir.",
    "The order runs from inexperienced to experienced: first people you know, then businesses in your city; you move online only with one to three referrals.",
    None, ["01KYKP0G1B7BG3643KVPC13X56", "reNTvFS0"]),
@@ -447,7 +447,7 @@ def ek_satirlar(grup_adi):
     """Yerleşim satırlarını o bölümün sonuna basar; sistem() her satırı SISTEMLER'e kaydeder (kapılar sayar)."""
     return "".join(sistem(*s) for s in EK_SATIRLAR[grup_adi])
 # 13. kurulu satır (F5, `site/skills/isletme-tanisi/SKILL.md` 22 Eyl 16:17'de yazıldı); kurulu satırlar listede önce gelir.
-KURULU_ISLETME = ["“İşletmeni yaz” canlı teşhisi", "“Type your business” live diagnosis", "İşletmenin adı ve şehrinden on beş saniyede kaynak izli bir teşhis çıkar: müşterin nerede, üç gösterge, ilk proje, on beş saniyelik teklif, ilk paket. Sayıları ve kaynak izlerini model değil sunucu basar; üç kurgusal işletmede canlıda ölçüldü. Kutusu ana sayfada, ilk ekranda.", "From your business name and city, a diagnosis with a Source Trail comes out in fifteen seconds: where your customer is, three gauges, the first project, the fifteen-second offer, the first package. The numbers and Source Trails are printed by the server, not the model; measured live on three fictional businesses. Its box is on the home page, in the first screen.", "site/skills/isletme-tanisi"] + [["X6bW5BcZ", "y7Od6Ha0", "O77lZXzD", "SJ9l98kf"]]
+KURULU_ISLETME = ["“İşletmeni yaz” canlı teşhisi", "“Type your business” live diagnosis", "İşletmenin adı ve şehrinden on beş saniyede kaynak izli bir teşhis çıkar: alıcın nerede, üç gösterge, ilk proje, on beş saniyelik teklif, ilk paket. Sayıları ve kaynak izlerini model değil sunucu basar; üç kurgusal işletmede canlıda ölçüldü. Kutusu ana sayfada, ilk ekranda.", "From your business name and city, a diagnosis with a Source Trail comes out in fifteen seconds: where your customer is, three gauges, the first project, the fifteen-second offer, the first package. The numbers and Source Trails are printed by the server, not the model; measured live on three fictional businesses. Its box is on the home page, in the first screen.", "site/skills/isletme-tanisi"] + [["X6bW5BcZ", "y7Od6Ha0", "O77lZXzD", "SJ9l98kf"]]
 
 # ————— içerik —————
 P = []
@@ -482,11 +482,11 @@ P.append('<section class="hero">'
     '<div><b data-sayac>' + str(ENS["sistem"]) + '</b><span>' + m.s("sistem · @@KURULU@@’%s kurulu hizmet" % __import__("kur_ortak").sayi_iyelik(len(O["skiller"])), "systems · @@KURULU@@ installed services") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["arac_tam"]) + '</b><span>' + m.s("araç", "tools") + "</span></div>"
     '<div><b data-sayac>' + str(KART) + '</b><span>' + m.s("kaynak kaydı · iki alanın müfredatı", "source records · two fields' curriculum") + "</span></div>"
-    '<div><b data-sayac>' + str(_ODEYEN) + '</b><span>' + m.s("ödeyen müşteri", "paying clients") + "</span></div>"
+    '<div><b data-sayac>' + str(_ODEYEN) + '</b><span>' + m.s("ödeyen iş ortağı", "paying clients") + "</span></div>"
     '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor", "cards, still being read") + "</span></div>"
   "</div>"
   '<p class="aciklama giris">' + m.s(
-     "Bu sayılar dosya ve koşu kayıtlarından iki ayrı anda sayıldı: kurulu hizmet, kaynak kaydı ve kart " + SAYIM_TR + " durumunu; robot, asistan robot, sistem ve ödeyen müşteri (müşteri defterinden) " + ENV_TR + " kadro envanterini gösterir. Robot sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Okuması süren " + ("alanların" if len(_SUREN) > 1 else "alanın") + " kartları ayrı sayılıyor; alan alan dağılım ve kaynak izlerinin sayısı sayfanın sonunda, kaynak alanları bölümünde. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
+     "Bu sayılar dosya ve koşu kayıtlarından iki ayrı anda sayıldı: kurulu hizmet, kaynak kaydı ve kart " + SAYIM_TR + " durumunu; robot, asistan robot, sistem ve ödeyen iş ortağı (iş ortağı defterinden) " + ENV_TR + " kadro envanterini gösterir. Robot sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Okuması süren " + ("alanların" if len(_SUREN) > 1 else "alanın") + " kartları ayrı sayılıyor; alan alan dağılım ve kaynak izlerinin sayısı sayfanın sonunda, kaynak alanları bölümünde. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
      "These numbers were counted from the files and run records at two separate moments: installed services, source records and cards show " + SAYIM_EN + "; robots, assistant robots, systems and paying clients (from the client ledger) show the crew inventory of " + ENV_EN + ". The robot printed the page from that same count. “Installed” means that system has a runnable file. The cards of the " + ("fields" if len(_SUREN) > 1 else "field") + " still being read are counted separately; the field-by-field breakdown and the Source Trail count are at the end of the page, in the source fields section. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
   "</section>")
 
@@ -567,7 +567,7 @@ P.append('<section class="bolum" id="organized"><div class="robot-bas"><h2 class
          "When a job ends, a before, process and after table comes out of the robots’ own records. If the result hasn’t been measured, the after section stays empty; without your written or recorded verbal consent your name isn’t printed.",
          "organizasyon/skills/vaka", ("hdeDjMxG", "XJUqWH34", "VD3XtFoP")) +
   sistem("Pazar yürüyüşü", "Market walk",
-         "İki hatta beş kutu ve üç eşik var. Müşterinin farkındalığı pazarın olgunluğuyla karşılaştırılır. Henüz robotun elinde değil.",
+         "İki hatta beş kutu ve üç eşik var. Alıcının farkındalığı pazarın olgunluğuyla karşılaştırılır. Henüz robotun elinde değil.",
          "Two lanes hold five boxes and three thresholds. The customer’s awareness is set against the market’s sophistication. Not yet in the robot’s hands.",
          None, ("I8Lbr9v6", "HShFAwmk", "c222SgTu", "zwJyUuIr", "RKa68Y2a", "O77lZXzD")) +
   sistem("Önde giden rakip analizi", "Top player analysis",
@@ -575,7 +575,7 @@ P.append('<section class="bolum" id="organized"><div class="robot-bas"><h2 class
          "A competitor paying for ads is proof that something works; the top three on the map get read and the principle is translated to the business.",
          None, ("zfp9ySbk", "n69uvLa0", "dO3z1G5V")) +
   sistem("Para getiren iş süzgeci", "MONEY IN filter",
-         "Bir iş ancak trafik ya da dönüşüm getiriyorsa alınır. İyi bir ilk müşteri yedi soruyla ayıklanır.",
+         "Bir iş ancak trafik ya da dönüşüm getiriyorsa alınır. İyi bir ilk iş ortağı yedi soruyla ayıklanır.",
          "A job is taken only if it brings traffic or conversion. A good first client is filtered out with seven questions.",
          None, ("e5bkcnDJ", "TK8v52Wh")) +
   sistem("İçeriden görüşme", "Insider interview",
@@ -613,7 +613,7 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
          "First the search volume in your city is measured. Below the threshold, this channel is not recommended to you. Above it, your budget comes out of click cost and the first ninety days buy data.",
          "kurulum/skills/google-ads", ("jmTJB6AG",)) +
   sistem("İşletme profili ve harita sıralaması", "Business profile and map ranking",
-         "Hedefin, “hizmet + şehir” aramasında harita listesinin ilk üçü. Yerine müşteri gelen işletmelerde işe yarar, elemeyi geçen sıraya girer.",
+         "Hedefin, “hizmet + şehir” aramasında harita listesinin ilk üçü. Yerine alıcı gelen işletmelerde işe yarar, elemeyi geçen sıraya girer.",
          "Your target is the top three of the map listing for a “service + city” search. It works for businesses customers come to, and whoever passes the screening goes in the queue.",
          "kurulum/skills/gmb-seo", ("kETG9fgX",)) +
   sistem("Yapay zekâ görünürlüğü teşhisi", "AI visibility diagnosis",
@@ -642,7 +642,7 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
 
 # run systemized
 P.append('<section class="bolum" id="systemized"><div class="robot-bas"><h2 class="robot-ad">run systemized</h2></div>'
-  '<p class="robot-is">' + m.s("Gelen müşteriyi takip eder, tekrar ettirir; Recla’nın kendi müşterisini de bulur, ulaşır, kapatır.", "Follows up with incoming customers and brings them back; for Recla’s own sales it also finds, reaches and closes customers.") + "</p>" + k("uhgWRc4g", "qSMgFypg", "HodNXn88") +  # özne kuralı: şef 23 Eyl 01:1x · Karar 5 §2 satır 2
+  '<p class="robot-is">' + m.s("Gelen alıcıyı takip eder, tekrar ettirir; Recla’nın kendi iş ortağını da bulur, ulaşır, kapatır.", "Follows up with incoming customers and brings them back; for Recla’s own sales it also finds, reaches and closes customers.") + "</p>" + k("uhgWRc4g", "qSMgFypg", "HodNXn88") +  # özne kuralı: şef 23 Eyl 01:1x · Karar 5 §2 satır 2
   '<p class="sayac">' + m.s("@@SYSTEMIZED-TR@@", "@@SYSTEMIZED-EN@@") + "</p>"
   '' + __import__("kur_ortak").rol_kosu_satiri(m, "systemized") + ''
   '<div class="sistemler">' + grup("systemized") +
@@ -666,7 +666,7 @@ P.append('<section class="bolum" id="systemized"><div class="robot-bas"><h2 clas
          "Dönüş beş dakika içinde yapılır. Özet aynı gün yazılır ve taahhüt küçük basamaklarla büyür.",
          "The callback happens within five minutes. The recap goes out the same day, and commitment grows in small steps.",
          None, ("waxH48FI", "UXM1QkBn", "kzmbhxdm")) +
-  sistem("Müşteriyi tutma ve büyütme", "Keeping and growing the client",
+  sistem("Alıcıyı tutma ve büyütme", "Keeping and growing the client",
          "İlk iş bittikten sonrası baştan bellidir: ilişki ya beslenir ya kapanışa gider.",
          "What comes after the first job is settled up front: the relationship is either nurtured or taken to a close.",
          None, ("vnigEOnG", "jnEoe8Hn", "xStRR0oy")) +
@@ -681,7 +681,7 @@ RAF = [
  ("Site hızı izleme", "Site speed monitoring", "QVxNjMuR"),
  ("Sayfa denetleyici", "Page inspector", "YctmS3iZ"),
  ("İlan platformu", "Listing platform", "K4guyxQH"),
- ("Müşteri profilleme", "Customer profiling", "I85R6hkK"),
+ ("Alıcı profilleme", "Customer profiling", "I85R6hkK"),
  ("E-ticaret kurulumu", "E-commerce build", "M6IkHr49"),
  ("Lojistik panosu ve sürücü uygulaması", "Logistics dashboard and driver app", "sfPMDbIt"),
  ("Sözleşme tuzağı denetimi", "Contract trap review", "01KZRKNR8F"),
@@ -698,7 +698,7 @@ P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Rafın geri kalan�
   '<div class="raf-bas"><h3 class="robot-ad">' + m.s("Robotların sırasındaki ürünler", "Products queued for the robots") + '</h3>'
   '<span class="durum yok">' + m.s("başlanmadı", "not started") + '</span></div>'
   '<p class="duz" style="margin-top:8px">' + m.s(
-     "Kaynakta anlatılan on dört satılabilir ürün daha var. Hiçbiri canlı müşteri sonucu olmadan “vaka” diye anlatılmaz; hepsi kaynak izli sistem tarifi olarak durur.",
+     "Kaynakta anlatılan on dört satılabilir ürün daha var. Hiçbiri canlı iş ortağı sonucu olmadan “vaka” diye anlatılmaz; hepsi kaynak izli sistem tarifi olarak durur.",
      "The source describes fourteen more sellable products. None of them is presented as a “case” without a live client result; they stand as system outlines with a Source Trail.") + "</p>" + k("XJUqWH34") +
   '<details class="tik"><summary>' + m.s("On dört ürün", "The fourteen products") +
   '<span class="rozet">' + m.s("hiçbiri başlamadı", "none started") + "</span></summary>"
@@ -719,7 +719,7 @@ _KD.rozet_kapisi(_KADRO_HTML, m.en)
 # dürüstlük
 P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz şey yok", "Nothing left unsaid") + "</h2>"
   '<div class="durustluk">'
-  "<p>" + m.s("Bugüne kadar hiçbir müşteriye sonuç üretmedik. Kurulu @@KURULU-YAZI-TR@@ hizmetin kanıtı, Recla’nın kendi işinde çalışmış olmaları; bu bir vekil kanıttır, müşteri sonucu değildir.",
+  "<p>" + m.s("Bugüne kadar hiçbir iş ortağına sonuç üretmedik. Kurulu @@KURULU-YAZI-TR@@ hizmetin kanıtı, Recla’nın kendi işinde çalışmış olmaları; bu bir vekil kanıttır, iş ortağı sonucu değildir.",
               "We have produced results for no client yet. The proof for the @@KURULU-YAZI-EN@@ installed services is that they ran on Recla’s own work; that is a proxy, not a client result.") + "</p>"
   "<p>" + m.s("Recla acemi değil, erken. Aradaki farkı sayfanın kendisi gösteriyor: yukarıdaki her hizmet satırının yanında kaynak izi duruyor, her sayı diskten ve kayıttan sayıldı.",
               "Recla is not a beginner, it is early. The page itself shows the difference: every service row above carries its Source Trail, and every number was counted from disk and records.") + "</p>"
@@ -743,8 +743,8 @@ SSS = [
   "O sistemin çalıştırılabilir bir dosyası var demek. Sayfadaki sayıları robot diskten sayar; kurulu satır sayısı diskteki dosya sayısına eşit değilse sayfa basılmaz, üretici durur.",
   "It means that system has a runnable file. The robot counts the numbers on this page from disk; if the number of installed rows does not equal the number of files on disk, the page is not printed and the generator stops.",
   ("lX9YlG3M",)),
- ("Müşteri sonucu neden sıfır?", "Why are client results zero?",
-  "Çünkü bu sistemler henüz hiçbir müşteriye teslim edilmedi. Elimizdeki kanıt vekil kanıt: sistemler Recla’nın kendi işinde çalıştı. Vekil kanıt kabul edilir, yalan hiçbir koşulda edilmez.",
+ ("İş ortağı sonucu neden sıfır?", "Why are client results zero?",
+  "Çünkü bu sistemler henüz hiçbir iş ortağına teslim edilmedi. Elimizdeki kanıt vekil kanıt: sistemler Recla’nın kendi işinde çalıştı. Vekil kanıt kabul edilir, yalan hiçbir koşulda edilmez.",
   "Because these systems have not been delivered to any client yet. What we have is proxy evidence: the systems ran on Recla’s own work. A proxy is acceptable; a lie is not.",
   ("XJUqWH34", "UlyZHxIs")),
  ("Beni robot mu arayacak?", "Will a robot call me?",
@@ -800,7 +800,7 @@ BASLIK = "Recla’nın kadrosu: robotlar, sistemler ve kayıtları"
 # 27 Eyl (#74 birleşmesi): 151 karakter, D4 aralığı 150-160 da tutuyor; iki kapı birlikte.
 # 27 Eyl (K51): "kuran robotlar" → "inşa eden robotlar" (kurdu yalnız PCS Yazılım); 151 → 155 karakter.
 DESC = ("Recla’yı inşa eden robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı. "
-        "Her hizmet satırı kaynak izini taşıyor. Müşteri sonucu henüz yok.")
+        "Her hizmet satırı kaynak izini taşıyor. İş ortağı sonucu henüz yok.")
 if not len(DESC) < 160 or not len(BASLIK + " · Recla") < 60:
     raise SystemExit("kur_r: başlık %d / açıklama %d karakter; magician 13: başlık <60, açıklama <160. BASILMADI"
                      % (len(BASLIK + " · Recla"), len(DESC)))
@@ -835,8 +835,8 @@ def jsonld():
     # D6: hizmeti PCS Yazılım verir (provider), Recla markasıyla (brand, kurum düğümünün içindeki #marka). serviceType
     # görünür metne dayanır: "Pazarlama teşhisi" sitenin görünür metninde yok; "müşteri kaçağı teşhisi" / ve /randevu'da var.
     hizmet = {"@context": "https://schema.org", "@type": "Service",
-              "name": "On beş dakikalık müşteri kaçağı teşhisi",
-              "serviceType": "Müşteri kaçağı teşhisi", "provider": {"@id": "https://recla.app/#kurum"},
+              "name": "On beş dakikalık alıcı kaçağı teşhisi",
+              "serviceType": "Alıcı kaçağı teşhisi", "provider": {"@id": "https://recla.app/#kurum"},
               "brand": {"@id": "https://recla.app/#marka"},
               "areaServed": "TR", "url": "https://recla.app/#teshis-formu",
               # Kullanıcı 29 Eyl 19:1x "ucretsiz yok artik" (hafıza ucretsiz-ilk-is-yok; #120 ile aynı dil): fiyat/ücretsiz iddiası yok.

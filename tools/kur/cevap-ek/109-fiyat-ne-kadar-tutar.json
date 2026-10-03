@@ -16,10 +16,10 @@
    "How much do a GEO service and an automation setup cost?"
   ],
   "baslik": "GEO hizmeti ve otomasyon kurulumu fiyatı ne kadar? · Recla",
-  "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu müşteri sitesine kuran robot henüz hazır değil.",
+  "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu iş ortağı sitesine kuran robot henüz hazır değil.",
   "kisa": {
    "tur": "p",
-   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi sitesinde bir tutar da yazmıyor. [recla.app ana sayfasında](/) yazan model şu: ilk adım on beş dakikalık teşhis; fiyat, kapsam yazıldıktan sonra görüşmede verilir. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu müşteri sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
+   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi sitesinde bir tutar da yazmıyor. [recla.app ana sayfasında](/) yazan model şu: ilk adım on beş dakikalık teşhis; fiyat, kapsam yazıldıktan sonra görüşmede verilir. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu iş ortağı sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
    "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own site shows no amount. The model written on [the recla.app home page](/) is: the first step is a fifteen-minute diagnosis; the price follows in the call, once the scope is written. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
    "iz": [
     "y4NFj4Nv",
@@ -41,7 +41,7 @@
          "Teşhis",
          "Diagnosis"
         ],
-        "tr": "Müşteri kaçağı teşhisi: on beş dakikalık görüşme. Bir firma için bir kez; yükümlülük yok. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
+        "tr": "Alıcı kaçağı teşhisi: on beş dakikalık görüşme. Bir firma için bir kez; yükümlülük yok. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
         "en": "Customer-leak diagnosis: a fifteen-minute call. Once for one firm; no obligation. The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
         "iz": [
          "y7Od6Ha0"
@@ -63,7 +63,7 @@
          "Aylık abonelik",
          "Monthly subscription"
         ],
-        "tr": "Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer. Ay-be-ay, yıllık kilit yok. İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
+        "tr": "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer. Ay-be-ay, yıllık kilit yok. İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
         "en": "In the subscription, diagnosis, setup and customer finding continue month by month. Month to month, no annual lock-in. Cancellation: written notice by email is enough; the subscription stays active until the end of the period.",
         "iz": [
          "y4NFj4Nv"
@@ -177,7 +177,7 @@
      "GEO hizmeti ne kadar?",
      "How much does a GEO service cost?"
     ],
-    "tr": "Recla'da GEO kurulumu bugün satılmıyor: Recla bunu önce kendi sitesinde hazırladı, ama hazırlığın sonucu ölçümde henüz görünmedi; müşteri sitesine kuran robotu da hazır değil. Satılabilen yalnız teşhisi: işletmenin yapay zekâ cevaplarında anılıp anılmadığı ölçülür ve sitesinin buna hazırlığı denetlenir. İlk teşhisin adı çıkarılmış kaydı [burada](/vaka/danismanlik-gorunurluk).",
+    "tr": "Recla'da GEO kurulumu bugün satılmıyor: Recla bunu önce kendi sitesinde hazırladı, ama hazırlığın sonucu ölçümde henüz görünmedi; iş ortağı sitesine kuran robotu da hazır değil. Satılabilen yalnız teşhisi: işletmenin yapay zekâ cevaplarında anılıp anılmadığı ölçülür ve sitesinin buna hazırlığı denetlenir. İlk teşhisin adı çıkarılmış kaydı [burada](/vaka/danismanlik-gorunurluk).",
     "en": "Recla doesn't sell GEO setup today: Recla prepared this on its own site first, but no result has shown up in the measurement yet, and its robot that installs it on client sites isn't ready either. What can be sold is the diagnosis: whether the business is named in AI answers is measured and its site's readiness is checked. The anonymised record of the first diagnosis is [here](/vaka/danismanlik-gorunurluk).",
     "iz": [
      "XJUqWH34"
@@ -265,7 +265,7 @@
      "2026'da en iyi generative engine optimization hizmeti hangisi?",
      "What is the best generative engine optimization service in 2026?"
     ],
-    "tr": "Ölçülmüş bir \"en iyi\" yok ve Recla bunu iddia etmiyor: müşteri sonucu sıfır ve GEO'yu müşteri sitesine kuran robotu henüz hazır değil. Ayrıntılı cevap [burada](/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost).",
+    "tr": "Ölçülmüş bir \"en iyi\" yok ve Recla bunu iddia etmiyor: iş ortağı sonucu sıfır ve GEO'yu iş ortağı sitesine kuran robotu henüz hazır değil. Ayrıntılı cevap [burada](/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost).",
     "en": "There is no measured \"best\", and Recla doesn't claim to be it: its client results are zero and its robot that installs GEO on client sites isn't ready yet. A detailed answer is [here](/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost).",
     "iz": [
      "XJUqWH34"
@@ -291,12 +291,12 @@
   "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
   "İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
   "Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
-  "Müşteri kaçağı teşhisi: on beş dakikalık görüşme.",
+  "Alıcı kaçağı teşhisi: on beş dakikalık görüşme.",
   "Customer-leak diagnosis: a fifteen-minute call.",
   "Once for one firm; no obligation.",
   "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
   "A brand-new project type is a separate Starter.",
-  "Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer.",
+  "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer.",
   "In the subscription, diagnosis, setup and customer finding continue month by month.",
   "Month to month, no annual lock-in.",
   "Which one fits you is picked together in the diagnosis.",

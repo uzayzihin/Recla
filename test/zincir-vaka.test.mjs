@@ -129,7 +129,7 @@ test('3 · /vaka/zincir: dört site, önce/sonra tablosu, boş hücre ███�
   const tablolar = (h.match(/<tbody>[\s\S]*?<\/tbody>/g) || []).join(' ');
   assert.equal((tablolar.match(/████/g) || []).length, bos.length, 'tabloda nedeni olmayan ████');
   for (const a of ['/robots/hareket', '/robots/site/log', '/robots/kurulum/log', '/vaka/recla-geo']) assert.ok(h.includes(`href="${a}"`), `kayıt bağlantısı yok: ${a}`);
-  assert.ok(g.includes('müşteri sonucu değil'), 'kendi işi olduğu yazmıyor');
+  assert.ok(g.includes('iş ortağı sonucu değil'), 'kendi işi olduğu yazmıyor');
   assert.ok(!/ücretsiz|\bfree\b/i.test(g), 'vakada ücretsiz sözü');
 });
 

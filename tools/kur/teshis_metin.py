@@ -53,14 +53,14 @@ TABLO = [
     ("sonunda bir sayfalık teşhis yazılır ve başlanacak tek proje önerilir.", "sonunda başlanacak tek proje önerilir."),
     ("at the end a one-page diagnosis is written and the one project to start with is recommended.",
      "at the end the one project to start with is recommended."),
-    ("kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi.", "kaçan müşteri sayısının ölçümü, tek proje önerisi."),
+    ("kaçan alıcı sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi.", "kaçan alıcı sayısının ölçümü, tek proje önerisi."),
     ("a count of leaked customers, a one-page diagnosis, one project recommendation.", "a count of leaked customers, one project recommendation."),
     ("a count of leaked customers, a one-page diagnosis and one project recommendation.", "a count of leaked customers and one project recommendation."),
     ("numaran geldikten sonra bir kez aranırsın; teşhis, görüşmeden sonraki iş günü gelir.",
      "numaran geldikten sonra bir kez aranırsın; teşhis o görüşmede yapılır."),
     ("once your number arrives you get one call; the diagnosis comes the business day after the call.",
      "once your number arrives you get one call; the diagnosis happens in that call."),
-    ("kaçan müşteri sayısının ölçümü ve bir sayfalık teşhis var.", "kaçan müşteri sayısının ölçümü ve tek proje önerisi var."),
+    ("kaçan alıcı sayısının ölçümü ve bir sayfalık teşhis var.", "kaçan alıcı sayısının ölçümü ve tek proje önerisi var."),
     ("includes a count of leaked customers and a one-page diagnosis.", "includes a count of leaked customers and one project recommendation."),
 ]
 # Kalmaması gereken ölçülmemiş yazılı çıktı sözleri (YAZILI_GONDERIM = 0 iken).

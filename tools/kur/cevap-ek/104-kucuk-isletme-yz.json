@@ -18,10 +18,10 @@
    "AI for small businesses: where do you start?"
   ],
   "baslik": "Küçük işletmeler için yapay zekâ: nereden başlanır · Recla",
-  "aciklama": "Küçük işletme yapay zekâya araçtan değil kaçaktan başlar: müşterinin nerede kaybolduğunu bul, yalnız o tek işi kur, sonucu ölç. Esnaf ve klinikler için.",
+  "aciklama": "Küçük işletme yapay zekâya araçtan değil kaçaktan başlar: alıcının nerede kaybolduğunu bul, yalnız o tek işi kur, sonucu ölç. Esnaf ve klinikler için.",
   "kisa": {
    "tur": "p",
-   "tr": "Küçük işletme yapay zekâya araçtan değil, müşterinin kaybolduğu yerden başlamalı: reklam tıklanıyor ama kimse aramıyor mu, arayana geç mi dönülüyor, harita aramasında mı görünmüyorsun? Kaçağı bul, yalnız o tek işi kur, sonra veriyi bekle ve ölç. Aynı anda birkaç araç kurarsan hangisinin işe yaradığını ayıramazsın. Recla'nın bu soruya karşılığı şu: on beş dakikalık müşteri kaçağı teşhisi, ardından parayı getiren tek projenin kurulumu.",
+   "tr": "Küçük işletme yapay zekâya araçtan değil, alıcının kaybolduğu yerden başlamalı: reklam tıklanıyor ama kimse aramıyor mu, arayana geç mi dönülüyor, harita aramasında mı görünmüyorsun? Kaçağı bul, yalnız o tek işi kur, sonra veriyi bekle ve ölç. Aynı anda birkaç araç kurarsan hangisinin işe yaradığını ayıramazsın. Recla'nın bu soruya karşılığı şu: on beş dakikalık alıcı kaçağı teşhisi, ardından parayı getiren tek projenin kurulumu.",
    "en": "A small business should start with AI not from a tool but from the place where customers get lost: are your ads clicked but nobody calls, do you get back to callers too late, are you invisible in map search? Find the leak, build only that one thing, then wait for the data and measure. If you set up several tools at once, you can't tell which one worked. Recla's answer to this question: a fifteen-minute customer-leak diagnosis, followed by building the one project that brings in money.",
    "iz": [
     "y7Od6Ha0",
@@ -40,7 +40,7 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "Para getiren iş = trafik + o trafiğin müşteriye dönmesi.",
+        "tr": "Para getiren iş = trafik + o trafiğin alıcıya dönmesi.",
         "en": "Money in = traffic + a way for that traffic to convert.",
         "iz": [
          "y7Od6Ha0"
@@ -48,7 +48,7 @@
        },
        {
         "tur": "p",
-        "tr": "Ya da müşteri seni harita aramasında bulamıyor.",
+        "tr": "Ya da alıcı seni harita aramasında bulamıyor.",
         "en": "Or customers can't find you in map search.",
         "iz": [
          "kETG9fgX"
@@ -58,7 +58,7 @@
      },
      {
       "tur": "p",
-      "tr": "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen müşteri takip edilir. Aynı anda tek proje kurulur ki sonucu hangi değişikliğin getirdiği bilinsin.",
+      "tr": "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir. Aynı anda tek proje kurulur ki sonucu hangi değişikliğin getirdiği bilinsin.",
       "en": "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up. One project is built at a time so it's clear which change brought the result.",
       "iz": [
        "y7Od6Ha0"
@@ -77,7 +77,7 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "Gelen müşteriye hızlı dönüş. Harvard Business Review'daki bir araştırma, şirketlerin çoğunun çevrim içi gelen adaya yeterince hızlı dönmediğini yazıyor ([HBR](https://hbr.org/2011/03/the-short-life-of-online-sales-leads)).",
+        "tr": "Gelen alıcıya hızlı dönüş. Harvard Business Review'daki bir araştırma, şirketlerin çoğunun çevrim içi gelen adaya yeterince hızlı dönmediğini yazıyor ([HBR](https://hbr.org/2011/03/the-short-life-of-online-sales-leads)).",
         "en": "Fast replies to incoming customers. Research in Harvard Business Review reports that most companies do not respond to online leads nearly fast enough ([HBR](https://hbr.org/2011/03/the-short-life-of-online-sales-leads)).",
         "iz": [
          "JyW8M2wX"
@@ -103,7 +103,7 @@
      },
      {
       "tur": "p",
-      "tr": "Müşterinle sohbet eden ya da konuşan bir asistan, yapay zekâ olduğunu söylemeden çalıştırılmamalı. Müşterinin adı ve telefonu kişisel veridir; [KVKK](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law) geçerlidir.",
+      "tr": "Alıcınla sohbet eden ya da konuşan bir asistan, yapay zekâ olduğunu söylemeden çalıştırılmamalı. Alıcının adı ve telefonu kişisel veridir; [KVKK](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law) geçerlidir.",
       "en": "An assistant that chats or talks with your customers shouldn't run without saying it is an AI. Your customer's name and phone number are personal data; the [KVKK](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law) applies.",
       "iz": [
        "01M02GSQ"
@@ -127,7 +127,7 @@
      },
      {
       "tur": "p",
-      "tr": "Teşhisten sonra şu üç proje tipinden biri kurulur: arayan müşteriyi karşılayan sayfa ve onu getiren reklam; ilgilenip henüz randevu almamış müşteriyi randevuya çeviren sayfa ve onu getiren reklam; ya da harita aramasında görünürlük.",
+      "tr": "Teşhisten sonra şu üç proje tipinden biri kurulur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam; ilgilenip henüz randevu almamış alıcıyı randevuya çeviren sayfa ve onu getiren reklam; ya da harita aramasında görünürlük.",
       "en": "After the diagnosis, one of three project types is built: a page that receives the customer who's searching plus the ad that brings them; a page that turns an interested customer who hasn't booked yet into a booking plus the ad that brings them; or visibility in map search.",
       "iz": [
        "XWobK9US"
@@ -135,7 +135,7 @@
      },
      {
       "tur": "p",
-      "tr": "Henüz kurulu olmayanlar: randevu takvimi, hatırlatma ve ödeme bağlantısı inşa ediliyor; yani randevuya çeviren sayfa kurulabiliyor, ama randevuyu yöneten takvim sistemi henüz hazır değil. Sesli asistanın telefonla araması ve sitedeki konuşma düğmesi henüz açık değil. Recla yapay zekâ aramalarında görünürlüğü kendi sitesine kurdu, ama ölçümde henüz hiçbir motorda anılmıyor ve bunu müşteri sitesine kuracak robot hazır değil.",
+      "tr": "Henüz kurulu olmayanlar: randevu takvimi, hatırlatma ve ödeme bağlantısı inşa ediliyor; yani randevuya çeviren sayfa kurulabiliyor, ama randevuyu yöneten takvim sistemi henüz hazır değil. Sesli asistanın telefonla araması ve sitedeki konuşma düğmesi henüz açık değil. Recla yapay zekâ aramalarında görünürlüğü kendi sitesine kurdu, ama ölçümde henüz hiçbir motorda anılmıyor ve bunu iş ortağı sitesine kuracak robot hazır değil.",
       "en": "Not installed yet: the booking calendar, reminders and payment link are being built; so the page that turns customers into bookings can be built, but the calendar system that manages the bookings isn't ready. The voice assistant's phone calling and the talk button on the site are not open yet. Recla set up AI search visibility on its own site, but in measurement no engine mentions it yet, and the robot that would install this on a client's site isn't ready.",
       "iz": [
        "XJUqWH34"
@@ -158,7 +158,7 @@
      "Esnaf için yapay zekâ işe yarar mı?",
      "Is AI useful for tradespeople?"
     ],
-    "tr": "Yararı, işin zaten müşteri almasına bağlı: yapay zekâ, işini yapan ve yorumu olan bir işletmenin kaçağını kapatabilir; olmayan bir işi var edemez.",
+    "tr": "Yararı, işin zaten alıcı almasına bağlı: yapay zekâ, işini yapan ve yorumu olan bir işletmenin kaçağını kapatabilir; olmayan bir işi var edemez.",
     "en": "It depends on whether the business already gets customers: AI can close the leak in a business that does the work and has reviews; it can't create a business that isn't there.",
     "iz": [
      "kETG9fgX"
@@ -180,7 +180,7 @@
      "Küçük işletme için dijital pazarlama otomasyonu ne kadar tutar?",
      "How much does digital marketing automation cost for a small business?"
     ],
-    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir müşteri sonucu değil.",
+    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir iş ortağı sonucu değil.",
     "en": "The price of the Starter and of the subscription is given in the call, after the scope is written. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
     "iz": [
      "y4NFj4Nv"
@@ -191,7 +191,7 @@
      "Google İşletme Profili nasıl optimize edilir?",
      "How do you optimise a Google Business Profile?"
     ],
-    "tr": "Google yerel sonuçları alaka düzeyi, mesafe ve belirginliğe göre sıralıyor; profilin eksiksiz ve doğru olması aramayla eşleşmeyi, işletmenin ne kadar bilindiği ise belirginliği etkiler ([Google İşletme Profili Yardım](https://support.google.com/business/answer/7091?hl=tr)). Recla'nın kurulum robotunda işletme profili ve harita sıralaması sistemi kurulu (çalıştırılabilir), ama henüz hiçbir müşteride çalışmadı; hedefi, \"hizmet + şehir\" aramasında harita listesinin ilk üçüne girmek. Bu bir hedeftir, söz değildir; bu işte ölçülmüş müşteri sonucu yok.",
+    "tr": "Google yerel sonuçları alaka düzeyi, mesafe ve belirginliğe göre sıralıyor; profilin eksiksiz ve doğru olması aramayla eşleşmeyi, işletmenin ne kadar bilindiği ise belirginliği etkiler ([Google İşletme Profili Yardım](https://support.google.com/business/answer/7091?hl=tr)). Recla'nın kurulum robotunda işletme profili ve harita sıralaması sistemi kurulu (çalıştırılabilir), ama henüz hiçbir iş ortağında çalışmadı; hedefi, \"hizmet + şehir\" aramasında harita listesinin ilk üçüne girmek. Bu bir hedeftir, söz değildir; bu işte ölçülmüş iş ortağı sonucu yok.",
     "en": "Google ranks local results by relevance, distance and prominence; a complete, accurate profile affects how well it matches a search, and how well known the business is affects prominence ([Google Business Profile Help](https://support.google.com/business/answer/7091?hl=tr)). Recla's setup robot has an installed (runnable) business profile and map ranking system, but it hasn't run for any client yet; its target is the top three of the map listing for a \"service + city\" search. That's a target, not a promise; there are no measured client results for it.",
     "iz": [
      "kETG9fgX"
@@ -210,7 +210,7 @@
    },
    {
     "q": [
-     "Yapay zekâ asistanı müşterilerimi arayıp randevu verebilir mi?",
+     "Yapay zekâ asistanı alıcılarımı arayıp randevu verebilir mi?",
      "Can an AI assistant call my customers and book appointments?"
     ],
     "tr": "Recla'da bugün hayır: sesli asistanın telefonla araması ve sitedeki konuşma düğmesi henüz açık değil, randevu takvimi ve hatırlatma sistemi de inşa ediliyor.",
@@ -236,7 +236,7 @@
      "Öğrenci ya da içerik üreticisiysem?",
      "What if I'm a student or a content creator?"
     ],
-    "tr": "Bu sayfa işletmeler için. Öğrenciysen: [ilk müşteriyi bulmak](/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum). İçerik üreticisiysen: [otomasyonun tutarı ve seçimi](/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun). Recla'nın içerik üreticileri için ayrı bir ürünü yok.",
+    "tr": "Bu sayfa işletmeler için. Öğrenciysen: [ilk iş ortağını bulmak](/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum). İçerik üreticisiysen: [otomasyonun tutarı ve seçimi](/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun). Recla'nın içerik üreticileri için ayrı bir ürünü yok.",
     "en": "This page is for businesses. If you're a student: [finding your first client](/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum). If you're a content creator: [what automation costs and how to choose](/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun). Recla has no separate product for content creators.",
     "iz": [
      "XJUqWH34"
@@ -247,7 +247,7 @@
      "Recla bu soruda yapay zekâ cevaplarında çıkıyor mu?",
      "Does Recla show up in AI answers for this question?"
     ],
-    "tr": "Henüz hayır. Recla, müşterilerin yapay zekâya soracağı soruları altı cevap motoruna (Claude, ChatGPT, Perplexity, Gemini, Google'ın yapay zekâ modu ve özeti) sordu ve cevapları kaydetti. Recla adını içermeyen {o3_marka_disi_n} sorunun hiçbirinde hiçbir motor Recla'yı anmadı (Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}, Gemini {o4_md_gemini}, Google'ın yapay zekâ modu {o4_md_aimode}, özeti {o4_md_aio}; 24 ve 25 Eylül). Recla adını içeren soruda bile {karisan_n_tr} motor Recla'yı benzer adlı başka bir ürünle karıştırdı. Bu sayfa o tabloyu değiştirmek için yazıldı; etkisi aynı sorularla yeniden ölçülecek. Yöntem: [Recla önce Recla için](/vaka/recla-geo).",
+    "tr": "Henüz hayır. Recla, alıcıların yapay zekâya soracağı soruları altı cevap motoruna (Claude, ChatGPT, Perplexity, Gemini, Google'ın yapay zekâ modu ve özeti) sordu ve cevapları kaydetti. Recla adını içermeyen {o3_marka_disi_n} sorunun hiçbirinde hiçbir motor Recla'yı anmadı (Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}, Gemini {o4_md_gemini}, Google'ın yapay zekâ modu {o4_md_aimode}, özeti {o4_md_aio}; 24 ve 25 Eylül). Recla adını içeren soruda bile {karisan_n_tr} motor Recla'yı benzer adlı başka bir ürünle karıştırdı. Bu sayfa o tabloyu değiştirmek için yazıldı; etkisi aynı sorularla yeniden ölçülecek. Yöntem: [Recla önce Recla için](/vaka/recla-geo).",
     "en": "Not yet. Recla asked the questions customers would put to AI to six answer engines (Claude, ChatGPT, Perplexity, Gemini, Google's AI Mode and AI Overviews) and recorded the answers. In none of the {o3_marka_disi_n} questions that do not contain the name Recla did any engine mention Recla (Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}, Gemini {o4_md_gemini}, Google's AI Mode {o4_md_aimode}, AI Overviews {o4_md_aio}; 24 and 25 September). Even in the question that contains the name, {karisan_n_en} engines confused Recla with another product with a similar name. This page was written to change that; its effect will be measured again with the same questions. Method: [Recla first, for Recla](/vaka/recla-geo).",
     "iz": [
      "XJUqWH34"
@@ -262,7 +262,7 @@
  },
  "birebir": [
   "Onayın olmadan dışarı hiçbir mesaj gitmez.",
-  "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen müşteri takip edilir.",
+  "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.",
   "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
   "Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın.",
   "No passwords. You grant access in your own account and take it back whenever you like.",
@@ -270,7 +270,7 @@
   "The price of the Starter and of the subscription is given in the call, after the scope is written.",
   "telefonla arama ve sitedeki konuşma düğmesi henüz açık değil",
   "phone calling and the talk button on the site are not open yet",
-  "Para getiren iş = trafik + o trafiğin müşteriye dönmesi.",
+  "Para getiren iş = trafik + o trafiğin alıcıya dönmesi.",
   "Money in = traffic + a way for that traffic to convert."
  ],
  "sayi_kaynak": {

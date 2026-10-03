@@ -109,21 +109,21 @@ test('robots.html: örnek portal müşteri portalı sayılmaz (data-demo="1" ayr
     try { return /data-demo="1"/.test(oku(`p/${d}/index.html`)); } catch { return false; }
   }).length;
   assert.ok(demo > 0, 'örnek portal yok: sınama boş geçer');
-  const sat = (s.match(/\d+ müşteri kaydı · [^<]*/) || [''])[0];
+  const sat = (s.match(/\d+ iş ortağı kaydı · [^<]*/) || [''])[0];
   // Kullanıcı 28 Eyl 01:2x "hepsi musteri bu arada · sonsuza kadar herkesi musteri olarak yap.": sayı Müşteri defterinden (her
   // "müşteri" kartı, kendi-işi dahil; örnek-demo değil), ödeyen ayrı. Basılı sayılar = sayfanın kaynağı (envanter-son.json musteri bloğu).
-  const tur = sat.match(/^(\d+) müşteri kaydı · (\d+) müşteri portalı · (\d+) örnek portal · (\d+) vaka sayfası · (\d+) ödeyen müşteri$/);
+  const tur = sat.match(/^(\d+) iş ortağı kaydı · (\d+) iş ortağı portalı · (\d+) örnek portal · (\d+) vaka sayfası · (\d+) ödeyen iş ortağı$/);
   assert.ok(tur, `defter biçimi değil: ${sat}`);
   const blok = JSON.parse(oku('tools/kur/envanter-son.json')).ek.find((e) => e.id === 'musteri');
   assert.deepEqual(tur.slice(1).map(Number), blok.parca.map((q) => q.sayi), 'basılı müşteri sayıları kaynaktan sapıyor');
   assert.deepEqual(blok.parca.map((q) => q.id), ['musteri_kaydi', 'portal', 'ornek_portal', 'vaka', 'odeyen']);
   assert.ok(sat.includes(`${demo} örnek portal`), `örnek portal ayrı sayılmıyor: ${sat}`);
-  const portal = Number((sat.match(/(\d+) müşteri portalı/) || [])[1]);
+  const portal = Number((sat.match(/(\d+) iş ortağı portalı/) || [])[1]);
   const pDizin = readdirSync(path.join(KOK, 'p')).filter((d) => existsSync(path.join(KOK, 'p', d, 'index.html'))).length;
   assert.ok(Number.isInteger(portal) && portal !== pDizin, `müşteri portalı p/ dizin sayısı (${pDizin}): örnekler sayılıyor`);
-  assert.match(sat, /(\d+|████) ödeyen müşteri/, `ödeyen müşteri sayısı yok: ${sat}`);
+  assert.match(sat, /(\d+|████) ödeyen iş ortağı/, `ödeyen iş ortağı sayısı yok: ${sat}`);
   // Kartın büyük sayısı müşteri kaydıdır, parçaların toplamı değil ("8" müşteri sanılıyordu)
-  const kart = (s.match(/<b>(\d+)<\/b><span><span data-i18n="k\d+">Müşteriler ve portallar/) || [])[1];
+  const kart = (s.match(/<b>(\d+)<\/b><span><span data-i18n="k\d+">İş ortakları ve portallar/) || [])[1];
   assert.equal(Number(kart), Number(tur[1]), 'müşteri kartının büyük sayısı müşteri kaydı değil');
   assert.ok(!/\b1 (client portals|sample portals|case pages|paying clients|client records)\b/.test(oku('robots.html')), 'İngilizcede "1 … s"');
 });
