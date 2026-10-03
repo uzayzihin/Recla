@@ -21,6 +21,8 @@ from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayri
 # Sayfa tarihi TEK kaynaktan (öz-denetim 7. tur engel 1-2): sitemap lastmod · "Son güncelleme" · dateModified.
 from kur_ortak import sayfa_tarihi, tarih_yaz, tarih_beyanlari, tarih_uzun, TarihDurdu
 import kur_ortak as _ko
+# Teşhis görüşmesinin ücret cümlesi TEK KAYNAK (teshis_metin.py; 29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24).
+from teshis_metin import TESHIS_TR, DERS as TESHIS_DERS
 
 # Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
@@ -351,6 +353,8 @@ def randevu_jsonld():
     return "eklendi"
 
 # --- /randevu · dürüstlük satırı (öz-denetim bulgusu: diğer 3 sayfada var, burada yoktu).
+# Canlı doğruluk İ03 (29 Eyl): "ilk proje ücretsiz, yalnız ilk vaka için" → "ilk vaka bir firma için bir kez ücretsiz" (ana sayfa
+# kur_landing :396 tek kaynak; "ilk proje" orada ücretli Başlangıç'ın adı · ders Bodmxk4H video1:284-285 "first project for free").
 # Doğrudan randevu bağlantısıyla gelen ziyaretçi "müşteri sonucu 0"ı hiç görmüyordu.
 # Fiyat yeniden yazımı (FIYAT-YENIDEN §4 3.32, 24 Eyl): ilk proje "yalnız ilk vaka için" niteleyicisini alır; "Açık olalım"
 # birinci çoğul, çıktı (site kuralı KARAR-site-kullanici.md:38). Paragraf varsa TAZELENİR (önce "zaten var" deyip dokunmuyordu:
@@ -376,6 +380,17 @@ def randevu_durustluk():
         s = s.replace("</style>", ".durust{font-size:14.5px;color:var(--soluk);margin-top:10px}\n</style>", 1)
     p.write_text(s, encoding="utf-8")
     return "eklendi"
+
+# --- /randevu · zincir vaka (29 Eyl 19:11, kullanıcı "ucretsiz yok artik"): giriş paragrafındaki "Ücretsiz," sıfatı çıkar; teşhis için
+# ücretli/ücretsiz iddiası yazılmaz. Tekrar koşturulabilir (ikinci koşuda "güncel").
+RANDEVU_UCRET = [("önerilir. Ücretsiz, bir kez, yükümlülük yok. Görüşmeden önce", "önerilir. Bir kez, yükümlülük yok. Görüşmeden önce")]
+def randevu_ucret():
+    p = HEDEF/"randevu.html"
+    if not p.exists(): return "dosya yok"
+    s = eski = p.read_text(encoding="utf-8")
+    for a, b in RANDEVU_UCRET: s = s.replace(a, b)
+    if s == eski: return "güncel"
+    p.write_text(s, encoding="utf-8"); return "yazıldı"
 
 # --- /hakkimizda · öz-denetim bulguları: 15 em dash · araç adı jargonu · dayanaksız cümleler ·
 # sayfaya sızmış iç not. Sayfa elle yazılmış; düzeltme burada tutulur ki yeniden basımda kaybolmasın.
@@ -474,6 +489,106 @@ def hakkimizda_metin():
     p.write_text(s, encoding="utf-8")
     kalan = s.split("<body",1)[1].count("—") if "<body" in s else s.count("—")
     return "%d değişiklik · kalan em dash %d" % (d, kalan)
+
+# --- /hakkimizda gövdesi · canlı doğruluk İ04 (29 Eyl). Eski gövde başka bir ürünü anlatıyordu (SaaS, WhatsApp/Instagram gönderimi,
+# "Onay Kuyruğu", CryptoHighway); HAK_DEGIS yamaları o gövdenin üstüne yazıyordu. Gövde artık TEK kaynaktan basılır: A21'in A' metni
+# (Bilinc/orkestra/plan-anlik/20260928-A21-kanit/varyantA2.txt) bugünkü kurallarla sınanmış hâli (A'', 20260929-CANLI-DOGRULUK-SONUC.md
+# §3.3). Üç soru: kimiz, ne satıyoruz, neden (Aw9VHaLk 00-ALTYAZI-en.vtt:98-99 "Who are we, what are we selling / and why are we selling
+# it?"). "Ne satıyor" ana sayfanın kendi cümleleri (kur_landing :227 · :355 · :361 · :396; RANDEVU_ACIKLAMA), yeni vaat yok. Olgular
+# künyeden (KASE) ve OLGULAR.md satırlarından (eğitim, tecrübe, Code Chrysalis kişisel beyan, Teknopark 2025, portföy yalnız pcssoft.org).
+# Kalkan bölümler: "Recla nedir?" · "Kim yapıyor?" · "Kısaca" · "Felsefe" · "Recla yapılandırması" · "Ekip" (içeriği "Kim kurdu" ve
+# "Neden var"da). "Altyapı" kalır (test/hukuk-altyapi: /hakkimizda Supabase · n8n · Vercel yerini söyler, #95 ölçümü), yalnız bağlı
+# olmayan WhatsApp ve Instagram DM satırları çıkar (HUKUK-DOGRULAMA-26eyl §4.2: WhatsApp bağlı değil; o satırlar başka ürünü anlatıyordu).
+# XJUqWH34 02-ALTYAZI-ASR-SES.txt:79 "Proxies are acceptable." · :80 "Lying is never allowed."
+HAK_BASLIK = "Hakkımızda · Recla'yı kim kurdu, ne satıyor · Recla"
+HAK_ACIKLAMA = ("Recla'yı PCS Yazılım kurdu; şirketin kurucusu %s. Şirket 2025'te hakem onayıyla Zaim Teknopark'a kabul edildi. "
+                "Ölçülmüş müşteri sonucu henüz yok." % KASE["kurucu"])
+def hak_govde():
+    import kur_ortak as _ko
+    return ('<p class="rc-legal__sub">Bir kurucu, bir şirket ve işi yapan robotlar. Bu sayfayı robotlar yazdı. ' + cip("oriy7qVC", "XJUqWH34") + '</p>\n\n'
+      '  <h2>Kim kurdu</h2>\n'
+      '  <p>Recla\'yı PCS Yazılım kurdu. Şirketin kurucusu ' + KASE["kurucu"] + '; Recla\'nın mimarı ve geliştiricisi. Özyeğin Üniversitesi\'nde '
+      'Endüstri Mühendisliği okudu ve on yıldır işletme kuruyor, yönetiyor. ' + cip("biCkn4qo") + _kurucu_foto() + '</p>\n'
+      '  <p>2023\'te Tokyo\'da Code Chrysalis\'te yüz yüze JavaScript ve yapay zekâ (LLM) eğitimi aldı. Bu satır kurucunun kendi beyanı, '
+      'belge bağlantısı henüz yok. ' + cip("XJUqWH34") + '</p>\n\n'
+      '  <h2>Arkasındaki şirket</h2>\n'
+      '  <p>Recla\'nın çatı şirketi PCS Yazılım Organizasyon Ltd. Şti., ' + KASE["kurulus"] + '\'de kuruldu. Şirket 2025\'te Zaim Teknopark\'a kabul '
+      'edildi. Kabul, proje başvurusunun resmî hakem onayıyla geldi. Ofis orada ve müşteri yüz yüze de kabul edilir. Şirketin öteki işleri '
+      '<a href="https://pcssoft.org">pcssoft.org</a>\'da. ' + cip("O77lZXzD") + '</p>\n\n'
+      '  <h2>Ne satıyor</h2>\n'
+      '  <p>İlk adım on beş dakikalık müşteri kaçağı teşhisi: işletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek '
+      'proje önerilir. Teşhisten sonra iki yol var: Başlangıç\'ta otuz günde parayı getiren tek proje kurulur; Aylık Abonelik\'te seçilen '
+      'işler kurulur ve kurulunca çalışmayı sürdürür. Ayrıntısı <a href="/#teklif">ana sayfada</a>. ' + cip("uhgWRc4g") + '</p>\n'
+      '  <p>' + TESHIS_TR + ' Başlangıç\'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. ' + cip("Bodmxk4H", *TESHIS_DERS) + '</p>\n'
+      '  <p>Recla\'nın vakası kendi zinciri: PCS Yazılım\'ın ve kurucusunun dört sitesi. Ölçülen öncesi ve sonrası, adım adım '
+      'kaydıyla <a href="/vaka/zincir">vaka sayfasında</a>. ' + cip("vnigEOnG") + '</p>\n'
+      '  <p>Taslağı robot yazar, son metni sen onaylarsın. ' + cip("a0GjG6td") + '</p>\n\n'
+      '  <h2>Neden var</h2>\n'
+      '  <p>İşletme sahibinin her talebi kovalayacak vakti yok.</p>\n\n'
+      '  <h2>Henüz erken</h2>\n'
+      '  <p>Ölçülmüş müşteri sonucu henüz yok. Bugünkü kanıt bu sitenin kendisi ve robotların <a href="/robots">/robots</a> sayfasındaki '
+      'kayıtları. Acemi değil, erken: ilk müşteri sonucu ölçüldüğünde bu satır değişir; o güne kadar bu sayfada müşteri vakası yok. ' + cip("UlyZHxIs", "XJUqWH34") + '</p>\n'
+      '  <p>Bugün Recla\'nın kendi içinde %d sistem kurulu; hangisinin kurulu, hangisinin yapımda olduğu /robots sayfasında tek tek yazılı. '
+      % _ko.OLCUM["skill"] + cip("XJUqWH34") + '</p>\n\n'
+      '  <h2>Altyapı</h2>\n'
+      '  <p>Recla, kendi sunucusu olmayan dağıtık bir sistem:</p>\n'
+      '  <ul>\n'
+      '    <li><b>Web sayfaları ve formlar:</b> Vercel (sayfalar global CDN\'de; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>\n'
+      '    <li><b>Sunucu:</b> Amazon Web Services (AWS EC2 · Frankfurt / Almanya; n8n self-host)</li>\n'
+      '    <li><b>Veritabanı:</b> Supabase Postgres (AWS eu-central-1 · Frankfurt / Almanya)</li>\n'
+      '    <li><b>AI:</b> Anthropic Claude API (Recla’nın beyni)</li>\n'
+      '    <li><b>E-posta:</b> Resend altyapı</li>\n'
+      '  </ul>\n\n'
+      '  <p>Altyapı trafiği hiçbir kişisel hesabın üzerinden geçmez. Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.</p>\n\n'
+      '  <p><a href="/#teshis-formu">On beş dakikalık müşteri kaçağı teşhisini al</a></p>\n\n')
+_HAK_GOVDE_RE = re.compile(r'(<h1>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2>İletişim</h2>)', re.S)
+def hakkimizda_govde():
+    p = HEDEF/"hakkimizda.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8")
+    yeni, n = _HAK_GOVDE_RE.subn(lambda m_: m_.group(1) + hak_govde(), s, count=1)
+    if n != 1: raise SystemExit("kur_cerceve: /hakkimizda gövdesi (h1 → İletişim) bulunamadı. BASILMADI")
+    yeni, n1 = re.subn(r"<title>[^<]*</title>", lambda _: "<title>%s</title>" % HAK_BASLIK, yeni, count=1)
+    yeni, n2 = re.subn(r'(<meta (?:name="description"|property="og:description") content=")[^"]*(")',
+                       lambda m_: m_.group(1) + HAK_ACIKLAMA.replace('"', "&quot;") + m_.group(2), yeni)
+    if n1 != 1 or n2 != 2: raise SystemExit("kur_cerceve: /hakkimizda başlık %d · açıklama %d (beklenen 1 · 2). BASILMADI" % (n1, n2))
+    if yeni == s: return "güncel"
+    p.write_text(yeni, encoding="utf-8"); return "basıldı"
+
+# --- /kosullar · canlı doğruluk İ04 (29 Eyl): §1 başka bir ürünü (SaaS satış otomasyonu, WhatsApp/Instagram DM gönderimi) anlatıyordu,
+# §6 yalnız /app kodunda olan "Onay Kuyruğu"nu (üye 0). §1 ana sayfanın ürün tanımına (JSON-LD #hizmet, teklif kartları kur_landing
+# :352-364) ve CERCEVE-SOZLESME-v3 §2'ye ("Recla, PCS'nin ürünüdür") iner. §2-§5 ve §7-§12 hukukçu işaretli (Bilinc/recla/kararlar-25eyl/
+# HUKUK-DOGRULAMA-26eyl.md §4.2), burada yazılmaz. Sayfa elle yazılmış; düzeltme burada tutulur ki yeniden basımda kaybolmasın.
+# Zincir vaka (29 Eyl 19:11, kullanıcı "ucretsiz yok artik"): §1'deki "ücretsiz" teşhis sıfatı ve "İlk vaka, bir firma için bir kez
+# ücretsizdir." maddesi kalktı (#117'de 19:08-birleşme arası canlıydı; hukukçu notu SONUC 20260929-ZINCIR-VAKA-SONUC.md). §2-§12 dokunulmadı.
+KOS_1 = ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım on beş dakikalık müşteri kaçağı teşhisidir: '
+  'işletmenizde müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
+  '(otuz günlük ilk proje) ya da Aylık Abonelik. Kapsam ve fiyat, teşhis görüşmesinde '
+  'yazılı olarak belirlenir. İşi Recla\'nın yazılım robotları yapar; dışarı giden her metin onayınızdan sonra gider.</p>\n')
+KOS_117 = ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisidir: '
+  'işletmenizde müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
+  '(otuz günlük ilk proje) ya da Aylık Abonelik. İlk vaka, bir firma için bir kez ücretsizdir. Kapsam ve fiyat, teşhis görüşmesinde '
+  'yazılı olarak belirlenir. İşi Recla\'nın yazılım robotları yapar; dışarı giden her metin onayınızdan sonra gider.</p>\n')
+KOS_DEGIS = [
+ ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi tarafından sunulan bir SaaS satış otomasyonu hizmetidir. Hizmetin içinde ürünle aynı adı taşıyan Recla robotu (Anthropic Claude tabanlı AI asistan) çalışır. Recla.app aracılığıyla:</p>\n'
+  '  <ul>\n    <li>Hedef müşteri (lead) aranır</li>\n    <li>İletişim bilgisi zenginleştirilir</li>\n'
+  '    <li>Kişiselleştirilmiş mesaj draftları oluşturulur</li>\n    <li>Onayınız sonrası mesajlar gönderilir (mail, WhatsApp, Instagram DM)</li>\n'
+  '    <li>Cevaplar takip edilir, raporlar üretilir</li>\n  </ul>\n',
+  KOS_1),
+ ('<li>AI yanıtları her zaman onayınıza tabidir: Onay Kuyruğu sistemi şeffaflık sağlar</li>',
+  '<li>Yapay zekânın yazdığı her taslak onayınıza tabidir; onayınız olmadan dışarı gönderilmez</li>'),
+ (KOS_117, KOS_1),
+]
+def kosullar_metin():
+    p = HEDEF/"kosullar.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8"); d = 0
+    for a, b in KOS_DEGIS:
+        if a in s: s = s.replace(a, b, 1); d += 1
+    for kalmamali in ("SaaS", "Onay Kuyruğu", "WhatsApp"):
+        if kalmamali in s: raise SystemExit("kur_cerceve: /kosullar'da '%s' kaldı (KOS_DEGIS eski metni bulamadı). BASILMADI" % kalmamali)
+    if d: p.write_text(s, encoding="utf-8")
+    return "%d değişiklik" % d
 
 # --- Em dash yasağı tüm statik sayfalarda (KARAR-satis-fiyat.md kural satırı: "em dash yok").
 # Öz-denetim yalnız 4 sayfayı ölçtü; kalan sayfalarda da vardı. Bağlamına göre ":" ya da "," olur.
@@ -675,7 +790,10 @@ def sitemap_lastmod():
 # 28 Eyl (plan-anlik/20260928-DENETCI-98-SONUC.md): 04de497 yalnız meta'ya bakıp "meta yok = index" saydı, /app'i ekledi;
 # oysa vercel.json /app/:path* → X-Robots-Tag: noindex, canlı /app yanıtı da öyle. Şef kararı (ders-kararlari-12 K56):
 # /app üye paneli, noindex KALIR → sitemap'ten çıkar. vercel.json okunamazsa DURUR ("başlık yok = index" sayılmaz).
-SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"),)
+# Aşama 1 (3 Eki): /developers (1.18, 01M2JG0G AA-C.md:395 tek iniş noktası) ve /unsubscribe (1.23, eYc0AuQE AA-B.md:875);
+# üreticisi tools/kur/kur_kucuk.py, satırı sitemap'e buradan girer (canonical + noindex ölçüsüyle).
+SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"), ("/developers", "developers.html", "monthly", "0.5"),
+              ("/unsubscribe", "unsubscribe.html", "yearly", "0.2"))
 def _robots_meta(metin):
     return [c for m in re.findall(r"<meta\b[^>]*>", metin, re.I) if re.search(r"""name=["']robots["']""", m, re.I)
             for c in re.findall(r"""content=["']([^"']*)["']""", m, re.I)]
@@ -963,7 +1081,10 @@ body{flex-direction:column}
     print("  randevu başlık ve açıklama:", randevu_meta())
     print("  ret tek marka:", ret_tek_marka())
     print("  randevu dürüstlük:", randevu_durustluk())
+    print("  randevu ücret sözü:", randevu_ucret())
     print("  hakkimizda metin:", hakkimizda_metin())
+    print("  hakkimizda gövde:", hakkimizda_govde())
+    print("  kosullar metin:", kosullar_metin())
     print("  em dash:", em_dash_temizle())
     print("  satin-al:", satin_al_temizle())
     print("  AA karşıtlık:", aa_karsitlik())

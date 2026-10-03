@@ -1,6 +1,8 @@
 {
  "_kaynak": "Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/03-yz-otomasyon-ajansi.json · taslak birimi C · 26 Eyl 2026 · robot yazdı, insan onayı yok. Cümle dayanakları taslak dosyasında (03-yz-otomasyon-ajansi.md).",
- "_degisiklik": [],
+ "_degisiklik": [
+  "1 Eki 2026 · onarim/kur-cevap: Landing v6 (6dccd792, 28 Eyl) sonrası siteden kalkan cümleler sitenin bugünkü birebir cümleleriyle değişti ya da düştü (kur_cevap 'site cümlesi sitede birebir yok (47)')."
+ ],
  "sayfa": {
   "no": 103,
   "dil": "tr",
@@ -172,7 +174,7 @@
     "bloklar": [
      {
       "tur": "p",
-      "tr": "Recla’yı Recla’nın robotları inşa ediyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Satış görüşmesini insan yapar; dışarı çıkan işte son onay insanındır.",
+      "tr": "Recla’yı Recla’nın robotları inşa ediyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen alıcıyı takip eder. Satış görüşmesini insan yapar; dışarı çıkan işte son onay insanındır.",
       "en": "Recla’s robots are building Recla. Recla works in three steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers. A person runs the sales call; the final approval on anything that goes out is a person's.",
       "iz": [
        "SJ9l98kf",
@@ -292,8 +294,8 @@
      "Recla bir ajans mı?",
      "Is Recla an agency?"
     ],
-    "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Saatlik ücretle çalışmaz: önce ücretsiz teşhis, sonra yazılı kapsamlı tek proje, isteyene aylık abonelik. Kurulumda müşteriye her hafta üç satır rapor sözü verir. Henüz müşterisi ve müşteri sonucu yok.",
-    "en": "Recla (recla.app) is an AI product of PCS Yazılım. It does not charge by the hour: first a free diagnosis, then one project with a written scope, and a monthly subscription for those who want it. During setup it promises the client a three-line report every week. It has no clients and no client results yet.",
+    "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Çalışma sırası: önce teşhis, sonra yazılı kapsamlı tek proje, isteyene aylık abonelik. Kurulumda müşteriye her hafta üç satır rapor sözü verir. Henüz müşterisi ve müşteri sonucu yok.",
+    "en": "Recla (recla.app) is an AI product of PCS Yazılım. How it works: first a diagnosis, then one project with a written scope, and a monthly subscription for those who want it. During setup it promises the client a three-line report every week. It has no clients and no client results yet.",
     "iz": [
      "XJUqWH34"
     ]
@@ -317,15 +319,14 @@
   ]
  },
  "birebir": [
-  "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
-  "A price means nothing without scope; that's why the price comes after the scope.",
-  "İşletmeler “yapay zekâ istiyoruz” demez; “daha iyi bir site lazım” der.",
+  "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
+  "Without the scope a price means nothing, so there are no prices on this page.",
   "Recla’s robots are building Recla.",
   "Recla works in three steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers.",
   "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
   "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
   "Recla’yı Recla’nın robotları inşa ediyor.",
-  "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder."
+  "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen alıcıyı takip eder."
  ],
  "sayi_kaynak": {},
  "k51_alinti": [

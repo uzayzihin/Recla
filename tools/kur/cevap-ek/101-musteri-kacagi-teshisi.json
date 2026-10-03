@@ -1,6 +1,8 @@
 {
  "_kaynak": "Bilinc/recla/kararlar-25eyl/geo-ordu-2/taslak/01-musteri-kacagi-teshisi.json · taslak birimi B · 26 Eyl 2026 · robot yazdı, insan onayı yok. Cümle dayanakları taslak dosyasında (01-musteri-kacagi-teshisi.md).",
- "_degisiklik": [],
+ "_degisiklik": [
+  "1 Eki 2026 · onarim/kur-cevap: Landing v6 (6dccd792, 28 Eyl) sonrası siteden kalkan cümleler sitenin bugünkü birebir cümleleriyle değişti ya da düştü (kur_cevap 'site cümlesi sitede birebir yok (47)'); 'üç durum' listesi, teşhis kapsamı (dâhil/hariç), 'saniyeler içinde dönülür' ve 'Meta reklamı' satırları sitede yok."
+ ],
  "sayfa": {
   "no": 101,
   "dil": "tr",
@@ -13,7 +15,7 @@
    "Why am I losing customers after my ads, and how does a diagnosis find where they drop off?"
   ],
   "baslik": "Müşteri kaçağı teşhisi: reklam sonrası kaçan müşteri · Recla",
-  "aciklama": "Reklam tıklanıyor ama kimse aramıyorsa kaçak reklamdan sonradır. Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla'da ücretsiz, sonucu henüz sıfır.",
+  "aciklama": "Reklam tıklanıyor ama kimse aramıyorsa kaçak reklamdan sonradır. Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla'da müşteri sonucu henüz sıfır.",
   "kisa": {
    "tur": "p",
    "tr": "Müşteri kaçağı, reklamın getirdiği ilginin müşteriye dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Müşteri kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda bir sayfalık teşhis yazılır ve başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi ücretsiz yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir müşteri sonucu yok.",
@@ -31,8 +33,8 @@
     "bloklar": [
      {
       "tur": "p",
-      "tr": "Recla'nın çıkış varsayımı şu: Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. Sitesi kaçağı üç durumla anlatır:",
-      "en": "Recla's starting assumption is: If your ad gets clicks but nobody calls, the leak isn't in the ad; it's in what comes after. Its site describes the leak in three situations:",
+      "tr": "Recla'nın çıkış varsayımı şu: Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. Sitesi kaçağı ve işi şöyle yazar:",
+      "en": "Recla's starting assumption is: If your ad gets clicks but nobody calls, the leak isn't in the ad; it's in what comes after. Its site describes the leak and the work like this:",
       "iz": []
      },
      {
@@ -40,20 +42,14 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "Reklam verdin, tıklandı, kimse aramadı.",
-        "en": "You ran the ad, people clicked, nobody called.",
+        "tr": "Para getiren iş = trafik + o trafiğin müşteriye dönmesi.",
+        "en": "Money in = traffic + a way for that traffic to convert.",
         "iz": []
        },
        {
         "tur": "p",
-        "tr": "Ya da aradılar, sen geç döndün.",
-        "en": "Or they called, and you got back too late.",
-        "iz": []
-       },
-       {
-        "tur": "p",
-        "tr": "Ya da hiç başlamadın, çünkü kime güveneceğini bilmiyorsun.",
-        "en": "Or you never started, because you don't know who to trust.",
+        "tr": "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen müşteri takip edilir.",
+        "en": "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
         "iz": []
        }
       ]
@@ -82,8 +78,8 @@
          "Teşhis",
          "Diagnosis"
         ],
-        "tr": "On beş dakika. Müşterin kim, para nerede kaçıyor. Sitede kapsam \"kaçan müşteri sayısının ölçümü\" diye yazılı; ölçümün yöntemi sitede ayrıntılı yazmıyor.",
-        "en": "Fifteen minutes. Who your customer is, where the money leaks. The site lists the scope as \"a count of leaked customers\"; it doesn't describe the counting method in detail.",
+        "tr": "Müşteri kaçağı teşhisi: on beş dakikalık görüşme. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır.",
+        "en": "Customer-leak diagnosis: a fifteen-minute call. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too.",
         "iz": [
          "y7Od6Ha0"
         ]
@@ -93,8 +89,8 @@
          "Karar",
          "Decision"
         ],
-        "tr": "Tek proje seçilir, sana gösterilir, sen onaylarsın. Kırık yer bulunur, tek şey düzeltilir, sonra veri beklenir.",
-        "en": "One project is chosen, shown to you, and you approve it. Find the broken spot, fix one thing, then wait for the data.",
+        "tr": "Hangisinin kurulacağı teşhiste önerilir. Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
+        "en": "Which one gets built is recommended in the diagnosis. Which one fits you is picked together in the diagnosis.",
         "iz": [
          "X6bW5BcZ"
         ]
@@ -104,8 +100,8 @@
          "Kurulum",
          "Setup"
         ],
-        "tr": "Otuz gün. Tek proje, sayıyla rapor. Bu sitede yazılı plan; henüz bir müşteride uygulanmadı. Kurulacak proje üç türden biri olur: arayan müşteriyi karşılayan sayfa ve onu getiren reklam, bekleyen müşteriyi randevuya çeviren sayfa ya da harita aramasında görünürlük.",
-        "en": "Thirty days. One project, reported in numbers. This is the plan written on the site; it hasn't been carried out at a client yet. The project is one of three kinds: a page that receives the customer who's searching plus the ad that brings them, a page that turns a waiting customer into a booking, or visibility in map search.",
+        "tr": "Başlangıç: Otuz Günlük İlk Proje. Bu sitede yazılı plan; henüz bir müşteride uygulanmadı. Kurulacak proje üç türden biri olur: arayan müşteriyi karşılayan sayfa ve onu getiren reklam, bekleyen müşteriyi randevuya çeviren sayfa ya da harita aramasında görünürlük.",
+        "en": "Starter: Thirty-Day First Project. This is the plan written on the site; it hasn't been carried out at a client yet. The project is one of three kinds: a page that receives the customer who's searching plus the ad that brings them, a page that turns a waiting customer into a booking, or visibility in map search.",
         "iz": [
          "y4NFj4Nv"
         ]
@@ -114,8 +110,8 @@
      },
      {
       "tur": "p",
-      "tr": "Teşhisin kapsamı yazılıdır:",
-      "en": "The diagnosis has a written scope:",
+      "tr": "Teşhis hakkında sitede yazanlar:",
+      "en": "What the site says about the diagnosis:",
       "iz": [
        "y4NFj4Nv"
       ]
@@ -125,32 +121,24 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "Dâhil: on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi.",
-        "en": "Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation.",
+        "tr": "Bir firma için bir kez; yükümlülük yok.",
+        "en": "Once for one firm; no obligation.",
         "iz": [
          "y4NFj4Nv"
         ]
        },
        {
         "tur": "p",
-        "tr": "Hariç: kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dâhil değil.",
-        "en": "Excluded: setup, copywriting, running ads, opening accounts. None of it is part of the diagnosis.",
+        "tr": "Senden gereken: Ad, telefon, işletme adı.",
+        "en": "Needed from you: Name, phone, business name.",
         "iz": [
          "y4NFj4Nv"
         ]
        },
        {
         "tur": "p",
-        "tr": "Senden gereken: işletmenin adı ve şehri, bir telefon numarası, varsa sayfanın adresi.",
-        "en": "Needed from you: your business name and city, a phone number, your page address if you have one.",
-        "iz": [
-         "y4NFj4Nv"
-        ]
-       },
-       {
-        "tur": "p",
-        "tr": "Takvim: numaran geldikten sonra bir kez aranırsın; teşhis, görüşmeden sonraki iş günü gelir.",
-        "en": "Timeline: once your number arrives you get one call; the diagnosis comes the business day after the call.",
+        "tr": "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
+        "en": "You're called once. If there's no answer, one reminder, then it stops.",
         "iz": [
          "y4NFj4Nv"
         ]
@@ -191,8 +179,8 @@
      "Müşteri kaçağı nedir?",
      "What is a customer leak?"
     ],
-    "tr": "Reklamın ya da sayfanın getirdiği ilginin müşteriye dönüşmeden kaybolmasıdır. Reklam verdin, tıklandı, kimse aramadı. Ya da aradılar, sen geç döndün.",
-    "en": "It's interest from your ad or page that disappears before it turns into a customer. You ran the ad, people clicked, nobody called. Or they called, and you got back too late.",
+    "tr": "Reklamın ya da sayfanın getirdiği ilginin müşteriye dönüşmeden kaybolmasıdır. Recla'nın sitesi bunu şöyle yazar: Para getiren iş = trafik + o trafiğin müşteriye dönmesi.",
+    "en": "It's interest from your ad or page that disappears before it turns into a customer. Recla's site puts it this way: Money in = traffic + a way for that traffic to convert.",
     "iz": []
    },
    {
@@ -211,8 +199,8 @@
      "Reklamdan sonra neden müşteri kaybediyorum?",
      "Why am I losing customers after advertising?"
     ],
-    "tr": "Tek bir cevabı yok; Recla'nın sitesinin ilk baktığı iki yer geç dönüş ve müşterinin derdini söylemeyen sayfa. Recla'nın sitesi kurulumun hedefini şöyle yazar: Formu dolduran müşteriye saniyeler içinde dönülür; ki soğumasın, rakibe gitmesin. Sayfan ilk üç saniyede senin değil müşterinin derdini söyler; ki tıklayan kalsın. Bunlar Recla'nın hedefi; bir Recla müşterisinde henüz ölçülmedi.",
-    "en": "There's no single answer; the two places Recla's site looks at first are late replies and a page that doesn't speak to the customer's problem. Recla's site describes the goal of its setup like this: A customer who fills in the form hears back within seconds; so they don't cool off or go to a competitor. In the first three seconds your page speaks to the customer's problem, not about you; so the visitor stays. These are Recla's goals; they have not been measured at a Recla client yet.",
+    "tr": "Tek bir cevabı yok; kayıp tahminle değil, her adımda kaç kişinin kaldığı sayılarak bulunur. Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen müşteri takip edilir.",
+    "en": "There's no single answer; the loss is found by counting how many people are left at each step, not by guessing. Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
     "iz": []
    },
    {
@@ -231,8 +219,8 @@
      "Satış hunisinde kayıp nasıl bulunur?",
      "How do you find where you're losing customers in your sales funnel?"
     ],
-    "tr": "Her adımda kaç kişinin kaldığını sayarak: kaç kişi tıkladı, kaç kişi aradı ya da formu doldurdu, kaçına dönüldü. Reklam tarafında bu sayım [dönüşüm ölçümüyle](https://support.google.com/google-ads/answer/1722022?hl=tr) kurulur. Recla'nın teşhisinin kapsamında kaçan müşteri sayısının ölçümü ve bir sayfalık teşhis var.",
-    "en": "By counting how many people are left at each step: how many clicked, how many called or filled in the form, how many got a reply. On the ad side this count is set up with [conversion measurement](https://support.google.com/google-ads/answer/1722022?hl=tr). The scope of Recla's diagnosis includes a count of leaked customers and a one-page diagnosis.",
+    "tr": "Her adımda kaç kişinin kaldığını sayarak: kaç kişi tıkladı, kaç kişi aradı ya da formu doldurdu, kaçına dönüldü. Reklam tarafında bu sayım [dönüşüm ölçümüyle](https://support.google.com/google-ads/answer/1722022?hl=tr) kurulur. Hangisinin kurulacağı teşhiste önerilir.",
+    "en": "By counting how many people are left at each step: how many clicked, how many called or filled in the form, how many got a reply. On the ad side this count is set up with [conversion measurement](https://support.google.com/google-ads/answer/1722022?hl=tr). Which one gets built is recommended in the diagnosis.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -264,8 +252,8 @@
      "Randevu kaçırma sorunu nasıl çözülür?",
      "How do you fix missed appointments?"
     ],
-    "tr": "Recla'nın sitesinde robotun kurabildiği işler arasında şu satır var: Meta reklamı ve bekleyen müşteriyi randevuya çeviren sayfa. Senin işinde doğru proje bu mu, teşhiste seçilir. Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.",
-    "en": "Among the jobs the robot can build, Recla's site lists: Meta ads and a page that turns a waiting customer into a booking. Whether it's the right project for your business is decided in the diagnosis. You don't have to pick one now. It is chosen together in the diagnosis call.",
+    "tr": "Recla'nın sitesinde kurulabilecek tek proje türleri şöyle yazılı: Parayı getiren tek proje kurulur: arayan müşteriyi karşılayan sayfa ve onu getiren reklam, ya da bekleyen müşteriyi randevuya çeviren sayfa, ya da harita aramasında görünürlük. Senin işinde doğru proje bu mu, teşhiste seçilir. Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
+    "en": "Recla's site lists the kinds of one project it builds: The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search. Whether it's the right project for your business is decided in the diagnosis. Which one fits you is picked together in the diagnosis.",
     "iz": [
      "y7Od6Ha0"
     ]
@@ -275,8 +263,8 @@
      "Müşteri kaçağı teşhisi ücretli mi?",
      "Does the buyer-leak diagnosis cost anything?"
     ],
-    "tr": "Hayır, Recla'da teşhis ücretsiz: tek görüşme, bir kez, sonrasında yükümlülük yok. Kurulum ayrı fiyatlanır; fiyat kapsam yazıldıktan sonra verilir.",
-    "en": "No, at Recla the diagnosis is free: one call, once, no obligation afterwards. Setup is priced separately; the price comes after the scope is written.",
+    "tr": "Hayır. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Kurulum ayrı fiyatlanır; fiyat kapsam yazıldıktan sonra verilir.",
+    "en": "No. The diagnosis call is free; charges begin when the Starter or the monthly subscription is started. Setup is priced separately; the price comes after the scope is written.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -301,21 +289,29 @@
  },
  "birebir": [
   "Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır.",
-  "Reklam verdin, tıklandı, kimse aramadı.",
-  "Ya da aradılar, sen geç döndün.",
-  "Ya da hiç başlamadın, çünkü kime güveneceğini bilmiyorsun.",
-  "Kırık yer bulunur, tek şey düzeltilir, sonra veri beklenir.",
-  "Formu dolduran müşteriye saniyeler içinde dönülür; ki soğumasın, rakibe gitmesin.",
-  "Sayfan ilk üç saniyede senin değil müşterinin derdini söyler; ki tıklayan kalsın.",
-  "On beş dakika. Müşterin kim, para nerede kaçıyor.",
-  "Tek proje seçilir, sana gösterilir, sen onaylarsın.",
-  "Otuz gün. Tek proje, sayıyla rapor.",
-  "on beş dakikalık görüşme, kaçan müşteri sayısının ölçümü, bir sayfalık teşhis, tek proje önerisi.",
-  "kurulum, metin yazımı, reklam yayını, hesap açma. Hiçbiri teşhise dahil değil.",
-  "işletmenin adı ve şehri, bir telefon numarası, varsa sayfanın adresi.",
-  "numaran geldikten sonra bir kez aranırsın; teşhis, görüşmeden sonraki iş günü gelir.",
-  "Hangisi olduğunu şimdi seçmek zorunda değilsin. Teşhis görüşmesinde birlikte seçilir.",
-  "Meta reklamı ve bekleyen müşteriyi randevuya çeviren sayfa."
+  "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen müşteri takip edilir.",
+  "Müşteri kaçağı teşhisi: on beş dakikalık görüşme.",
+  "Hangisinin kurulacağı teşhiste önerilir.",
+  "Başlangıç: Otuz Günlük İlk Proje.",
+  "Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır.",
+  "Ad, telefon, işletme adı.",
+  "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
+  "Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
+  "Parayı getiren tek proje kurulur: arayan müşteriyi karşılayan sayfa ve onu getiren reklam, ya da bekleyen müşteriyi randevuya çeviren sayfa, ya da harita aramasında görünürlük.",
+  "Para getiren iş = trafik + o trafiğin müşteriye dönmesi.",
+  "Money in = traffic + a way for that traffic to convert.",
+  "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
+  "Customer-leak diagnosis: a fifteen-minute call.",
+  "Which one gets built is recommended in the diagnosis.",
+  "Which one fits you is picked together in the diagnosis.",
+  "Starter: Thirty-Day First Project.",
+  "In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too.",
+  "Bir firma için bir kez; yükümlülük yok.",
+  "Once for one firm; no obligation.",
+  "Name, phone, business name.",
+  "You're called once.",
+  "If there's no answer, one reminder, then it stops.",
+  "The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search."
  ],
  "sayi_kaynak": {
   "20": "ana sayfa k171 'yüzde 10 ile 20'si' (aylık abonelik fiyat aralığı; EN metinde ve kısa cevapta rakamla)",

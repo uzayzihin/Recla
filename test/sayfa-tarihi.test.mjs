@@ -39,7 +39,7 @@ function urller(xml) {
 function beyanlar(s) {
   const out = [];
   for (const m of s.matchAll(/"dateModified"\s*:\s*"([^"]*)"/g)) out.push(['dateModified', /^\d{4}-\d\d-\d\d$/.test(m[1]) ? m[1] : null]);
-  for (const m of s.matchAll(/Son güncelleme:\s*([^<\n]*)/g)) {
+  for (const m of s.matchAll(/Son güncelleme:\s*([^<\n"]*)/g)) {   // tırnak: ana sayfanın TR sözlüğündeki JSON kopyası (kur_ortak.tarih_beyanlari ile aynı)
     const t = m[1].trim().match(/^(\d{1,2}) (\S+) (\d{4})$/);
     out.push(['Son güncelleme', t && AY[t[2]] ? `${t[3]}-${iki(AY[t[2]])}-${iki(t[1])}` : null]);
   }

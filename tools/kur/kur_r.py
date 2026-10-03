@@ -71,7 +71,10 @@ KIMLIK_EK = {
  "zuZSOozp": "The Power Of Showing Up · The Future Is Now! · AI Automation",
  # 25 Eyl (robots-envanter): kadro katmanı 0'da "6. Robot" (dış göz) çipi; kaynak marka/KARAR-logo-pil.md "OULS5Fpu:60-63".
  # Ad kimlikler3.js RC_KIMLIK ile ve kartın ilk satırıyla (strategic-marketing/OULS5Fpu.md) aynı.
- "OULS5Fpu": "Design Mini Course · Strategic Marketing"
+ "OULS5Fpu": "Design Mini Course · Strategic Marketing",
+ # 1 Eki (C6, canli-sistem satırı): adlar kimlik_ekle.py'nin karttan kimlikler3.js'e yazdığıyla birebir (elle ad yok).
+ "z6R1RS6r": "What Are You Installing? · What Is Installing The Current AI Awareness Cycle? · AI Automation",
+ "Wxi5vXCh": "Booking CRM Introduction · CRM = Customer Relationship Manager · AI Automation"
 }
 KIM = json.loads(KIMLIK_JSON)
 for _i, _a in KIMLIK_EK.items():
@@ -131,12 +134,23 @@ KART_SUREN = O["kart_suren"]
 # kart, günlük sayıları) kesit/olcum() tanımında kalır: iki ölçümün saati sayfada ayrı ayrı yazar.
 import kur_kadro as _KD
 ENV = _KD.oku()
+# Kalıcı robotlar (fiş 20260929-1836 Aşama 2; kullanıcı 29 Eyl 17:58 "live olmaliyiz her salise guncellenmeli"): tepe pano + 18 kalıcı
+# robot kartı + canlı nabız, kadro tepesinin HEMEN ALTINDA (sıra kapısı: tepe dörtlüsünün önünde robot adı 0). Veri robots/kalici.json +
+# robots/pano.json (tools/robot/kalici.py · pano.py; kendi ölçüm anlarıyla, kesitten bağımsız). Kapı tools/robot/sayfa.py bolum_kapisi.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "robot"))
+import sayfa as _KS
+KALICI = _KS.veri()
 ENS = ENV["sayilar"]
 ENV_TR, ENV_EN = _KD.uzun(ENV["an"]), _KD.uzun(ENV["an"], True)
 _IS_ILK = min(x["ilk"] for x in ENV["gorev_robotlari"] if x.get("ilk"))   # K59d: işlerin başlangıcı (envanter)
 _t = _KD._t(_IS_ILK)
 _IS_ILK_TR, _IS_ILK_EN = "%d %s %d" % (_t.day, _KD.AY_UZUN[_t.month], _t.year), "%s %d, %d" % (_KD.AY_UZUN_EN[_t.month], _t.day, _t.year)
 _ENV_ASISTAN = {s: _KD._toplam(v) for s, v in ENV["asistan"].items()}
+# Onarım O9 (denetim 30 Eyl): tepe kutusu '0 müşteri sonucu' elle yazılıydı; artık envanterin müşteri defteri ölçümünden
+# (envanter.py musteri_parcalari → Robotlar/motor/musteri_defteri.py, tek kaynak) ödeyen müşteri sayısı, envanterin anıyla.
+_ODEYEN = next((p["sayi"] for e in ENV.get("ek", []) if e.get("id") == "musteri" for p in e.get("parca", []) if p.get("id") == "odeyen"), None)
+if not isinstance(_ODEYEN, int):
+    raise SystemExit("kur_r: envanterde ödeyen müşteri ölçümü yok (ek.musteri.odeyen). BASILMADI")
 # Okuması süren alanlar AD AD basılır (23 Eyl, terim-kaynak-izi): sayaç "175 Business Mastery kartı" diyordu, oysa 175 =
 # Business Mastery 98 + Profit Systems 77 (disk, 23 Eyl 05:0x). Adı bilinmeyen yeni alan klasörü gelirse sayfa BASILMAZ.
 from kur_ortak import IZ_ALAN
@@ -469,12 +483,12 @@ P.append('<section class="hero">'
     '<div><b data-sayac>' + str(ENS["sistem"]) + '</b><span>' + m.s("sistem · @@KURULU@@’%s kurulu hizmet" % __import__("kur_ortak").sayi_iyelik(len(O["skiller"])), "systems · @@KURULU@@ installed services") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["arac_tam"]) + '</b><span>' + m.s("araç", "tools") + "</span></div>"
     '<div><b data-sayac>' + str(KART) + '</b><span>' + m.s("kaynak kaydı · iki alanın müfredatı", "source records · two fields' curriculum") + "</span></div>"
-    '<div><b>0</b><span>' + m.s("müşteri sonucu", "client results") + "</span></div>"
+    '<div><b data-sayac>' + str(_ODEYEN) + '</b><span>' + m.s("ödeyen müşteri", "paying clients") + "</span></div>"
     '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor", "cards, still being read") + "</span></div>"
   "</div>"
   '<p class="aciklama giris">' + m.s(
-     "Bu sayılar dosya ve koşu kayıtlarından iki ayrı anda sayıldı: kurulu hizmet, kaynak kaydı ve kart " + SAYIM_TR + " durumunu; robot, asistan robot ve sistem " + ENV_TR + " kadro envanterini gösterir. Robot sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Okuması süren " + ("alanların" if len(_SUREN) > 1 else "alanın") + " kartları ayrı sayılıyor; alan alan dağılım ve kaynak izlerinin sayısı sayfanın sonunda, kaynak alanları bölümünde. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
-     "These numbers were counted from the files and run records at two separate moments: installed services, source records and cards show " + SAYIM_EN + "; robots, assistant robots and systems show the crew inventory of " + ENV_EN + ". The robot printed the page from that same count. “Installed” means that system has a runnable file. The cards of the " + ("fields" if len(_SUREN) > 1 else "field") + " still being read are counted separately; the field-by-field breakdown and the Source Trail count are at the end of the page, in the source fields section. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
+     "Bu sayılar dosya ve koşu kayıtlarından iki ayrı anda sayıldı: kurulu hizmet, kaynak kaydı ve kart " + SAYIM_TR + " durumunu; robot, asistan robot, sistem ve ödeyen müşteri (müşteri defterinden) " + ENV_TR + " kadro envanterini gösterir. Robot sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Okuması süren " + ("alanların" if len(_SUREN) > 1 else "alanın") + " kartları ayrı sayılıyor; alan alan dağılım ve kaynak izlerinin sayısı sayfanın sonunda, kaynak alanları bölümünde. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
+     "These numbers were counted from the files and run records at two separate moments: installed services, source records and cards show " + SAYIM_EN + "; robots, assistant robots, systems and paying clients (from the client ledger) show the crew inventory of " + ENV_EN + ". The robot printed the page from that same count. “Installed” means that system has a runnable file. The cards of the " + ("fields" if len(_SUREN) > 1 else "field") + " still being read are counted separately; the field-by-field breakdown and the Source Trail count are at the end of the page, in the source fields section. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
   "</section>")
 
 # Kayıtlar · kadro · adlı robotlar (25 Eyl, robot/robots-envanter). Kullanıcı: "logs sayfasini da bulamiyorum" · "neyin ne oldugu
@@ -496,7 +510,7 @@ for _kk in ("k%d" % i for i in range(_HERO_BAS + 1, m.n + 1)):
     _iz_en = __import__("kur_ortak").IZ_NASIL_EN
     _on, _ip, _son = m.en[_kk].partition(_iz_en)
     m.tr[_kk], m.en[_kk] = _KD.kesme(m.tr[_kk]), _KD.kesme(_on) + _ip + _KD.kesme(_son)
-_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM), _KD.KADRO_YOL) +
+_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KS.bolum, KALICI, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM), _KD.KADRO_YOL) +
                _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
                _kd(_KD.kayitlar, kayit_bag, ("organizasyon", "site", "satis", "kurulum", "musteri-bulma"), SAYIM_TR, SAYIM_EN, SAAT))
 P.append(_KADRO_HTML)
@@ -608,6 +622,14 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
          "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı çıkarılmış <a href=\"/vaka/danismanlik-gorunurluk\">vakası</a> yayında. Recla’nın kendi ölçümü de açık: <a href=\"/vaka/recla-geo\">Recla önce Recla için</a>.",
          "It measures whether the business is mentioned in AI search, checks the site's readiness against written thresholds, and produces a diagnosis and a plan. It does not write to the site; the first diagnosis is published as an <a href=\"/vaka/danismanlik-gorunurluk\">anonymised case</a>. Recla’s own measurement is public too: <a href=\"/vaka/recla-geo\">Recla first, for Recla</a>.",
          "kurulum/skills/geo", ("biCkn4qo", "tgbi10vb", "nbjnnQSi", "hdeDjMxG")) +
+  # 17. kurulu satır: `kurulum/skills/canli-sistem` (C5, 1 Eki 18:42; şef kararı 1 Eki 20:4x, KAYITLI_SKILL 16 → 17). Cümleler C5'in
+  # ölçülmüş sonucundan (Bilinc/orkestra/plan-anlik/20261001-C5-CANLI-SISTEM-SONUC.md: elle 1 örnek koşu, Verifier 35/35, gönderim 0,
+  # takvimde değil; denetçi C5 GEÇTİ 28/28). Sahte canlılık yok: "takvimde değil" yazılır. Ders izi z6R1RS6r vtt :57-105 ·
+  # Buqhb2Ij ASR :98 "We are not handling payments online at this point." (ödeme havaleyle) · Wxi5vXCh ASR :26-27.
+  sistem("Canlı sistem kurulumu", "Live system setup",
+         "Aday iş ortağı olunca sıradaki adımlar tek zincirde hazırlanır: kayıt kartı, teklif bağlantısı, havaleyle ödeme ve gelir defteri, takvim taslağı, hoş geldin e-postası taslağı. Sen onaylamadan hiçbir şey gönderilmez. Bir örnek kayıtla elle bir kez koştu ve ayrı denetçi 35 ölçünün hepsini geçti; henüz takvimde değil.",
+         "When a prospect becomes a partner, the next steps are prepared in one chain: a record card, an offer link, bank-transfer payment and an income ledger, a calendar draft, a welcome email draft. Nothing is sent without your approval. It ran once by hand with a sample record, and a separate auditor passed all 35 checks; it is not on a schedule yet.",
+         "kurulum/skills/canli-sistem", ("z6R1RS6r", "Buqhb2Ij", "Wxi5vXCh")) +
   sistem("Yapay zekâya kaynak olmak", "Becoming a source for AI",
          "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.",
          "Being discoverable and being answer-ready are different jobs; the third is an AI naming the business in its answer. The robot cannot do the third one yet.",
@@ -827,8 +849,8 @@ def jsonld():
               "serviceType": "Müşteri kaçağı teşhisi", "provider": {"@id": "https://recla.app/#kurum"},
               "brand": {"@id": "https://recla.app/#marka"},
               "areaServed": "TR", "url": "https://recla.app/#teshis-formu",
-              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD",
-                         "description": "Teşhis ücretsizdir; kurulum ayrı fiyatlanır."}}
+              # Kullanıcı 29 Eyl 19:1x "ucretsiz yok artik" (hafıza ucretsiz-ilk-is-yok; #120 ile aynı dil): fiyat/ücretsiz iddiası yok.
+              "offers": {"@type": "Offer", "description": "On beş dakika, tek görüşme; kurulum ayrı fiyatlanır."}}
     return "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + "</script>\n"
                    for x in (org, sayfa, sss, hizmet))
 
@@ -844,12 +866,15 @@ kuyruk = (__import__("kur_ortak").ortak_alt(kendi="/robots") + jsonld() + "<scri
           "window.RC_SOZ = " + json.dumps(SOZ, ensure_ascii=False).replace("\u2014", "\\u2014") + ";\n" + DAVRANIS + "\n</script>\n"
           "<script>\n" + TOGGLE.replace("__TR__", json.dumps(m.tr, ensure_ascii=False)).replace("__EN__", json.dumps(m.en, ensure_ascii=False)) + "\n</script>\n" +
           "<script>\n" + _HK.js() + "\n</script>\n" +
+          "<script>\n" + _KS.js(KALICI) + "\n</script>\n" +
           "<script>\n" + __import__("kur_ortak").HAREKET + "\n</script>\n")
 
 YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",
-           11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı"}
+           11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı",
+           17:"on yedi",18:"on sekiz",19:"on dokuz",20:"yirmi"}   # 17-20: 1 Eki (KAYITLI_SKILL 17, C6) basım KeyError: 17
 YAZI_EN = {1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",
-           11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen"}
+           11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen",
+           17:"seventeen",18:"eighteen",19:"nineteen",20:"twenty"}
 SAY = {"kurulu": sum(1 for g, a, sk, k in SISTEMLER if k), "toplam": len(SISTEMLER)}
 for g in ("organized", "optimized", "systemized"):
     satirlar = [x for x in SISTEMLER if x[0] == g]
@@ -958,8 +983,11 @@ _KLISTE = re.sub(r"<td>([^<]*)</td>", _k59b_hucre, _KLISTE)
 _KD.kadro_kapisi(_khero + _KLISTE, list(km.tr.values()), list(km.en.values()))
 _KD.rozet_kapisi(_KLISTE, km.en)
 _kimza = ('<p class="imza">' + km.s(
-    "Listeler " + ENV_TR + " kadro envanterinden basıldı. Robotlar iş ekledikçe bu sayfa ve robotlar sayfası aynı sayımla birlikte yeniden basılır.",
-    "The lists were printed from the crew inventory of " + ENV_EN + ". As the robots add work, this page and the robots page are reprinted together from the same count.")
+    "Listeler " + ENV_TR + " kadro envanterinden basıldı; sayılar o anın ölçümüdür. Zamanlı basım işi kurulu değil: robotlar iş ekledikçe "
+    "sayılar değişir, bu sayfa ve robotlar sayfası elle koşulan bir sonraki basımda aynı sayımla birlikte yenilenir.",
+    "The lists were printed from the crew inventory of " + ENV_EN + "; the numbers are that moment's measurement. No scheduled print job "
+    "is installed: as the robots add work the numbers change, and this page and the robots page are refreshed together from the same "
+    "count at the next print run by hand.")
     + "<br>" + kunye() + "</p>")
 # Çip lejantı + ipucu cümlesi (ipucu kapısı: çipli sayfada ikisi birebir; kesme işaretine dokunulmaz, günlüklerle aynı cümle).
 _klejant = '<section class="bolum">' + __import__("kur_ortak").legend(km) + "</section>"

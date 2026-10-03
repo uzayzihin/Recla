@@ -19,6 +19,8 @@
 #   · Recla asistanı: canlı yazışma kurulu değil. Pencere "Yapay zekâyla konuşuyorsun" DEMEZ; kurulmadığını söyler ve tek
 #     eylemi (teşhis formu) verir (XJUqWH34 "I don't recommend any of you pretend that something is implemented when it isn't.").
 #   · "Son basım: {tarih}" → "Sayıların ölçüm günü": basım günü her basımda değişir, sayılar kesitin anına aittir.
+#     Canlı doğruluk İ05 (29 Eyl): damga yalnız beceri/kart dosyalarının mtime'ıydı (27 Eyl), bloktaki sayılar ise kayıt dizinlerinden
+#     ve son hükümden (29 Eyl). Kesitin anı artık SAYILAN her kaynağın en yeni anı (kanit_ani()); blokta tek damga. XJUqWH34 :79-80.
 #   · Soğuk okur (28 Eyl, markayı bilmeyen işletme sahibi gözüyle): satır 4 (iz sayısı) çıktı; robot adları "Bu adımları yapan
 #     robotların adları:" ile açıklandı; itirazdaki "vekil kanıt" → "kanıt müşteride değil, Recla'da ölçüldü"; denetçi satırı
 #     "geçmeyenler dahil" der (6 saptı · 34 eksik neden yazılıyor, okura söylenir).
@@ -46,6 +48,11 @@ _AY_DE = {"Ocak": "ta", "Şubat": "ta", "Mart": "ta", "Nisan": "da", "Mayıs": "
 _AY_NO = {v: k_ for k_, v in _AY.items()}
 _AY_EN = {1: "January", 2: "February", 3: "March", 4: "April", 5: "May", 6: "June", 7: "July", 8: "August",
           9: "September", 10: "October", 11: "November", 12: "December"}
+
+
+def tr_bas(s):
+    """Türkçe baş harf büyütme: Python "iki".capitalize() → "Iki" basıyordu (anatomik bulgu 1, 3 Eki: "Iki motorun cevabı")."""
+    return ("İ" + s[1:]) if s[:1] == "i" else s[:1].upper() + s[1:]
 
 
 def _ara(desen, metin, ad):
@@ -367,6 +374,26 @@ var eski=window.RC_CANLI_YENILE;window.RC_CANLI_YENILE=function(){if(eski)eski()
 UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
 
 
+def kanit_ani(robotlar=("site", "satis")):
+    """#kanit bloğunun TEK damgası: bloktaki sayıların kaynaklarının en yeni anı. Kaynaklar: beceri ve kart dosyaları (OLCUM, mtime),
+    denetçi hükümleri (hukum.json "zaman"), sayılan robotların saatli koşu dizinleri (ad damgası YYYYMMDD-HHMM; robotlar=None: kayıt
+    dizini olan bütün robotlar, OLCUM["kosu"] toplamının kaynağı, /yatirimci kanıt satırı). Saatsiz dizin
+    ve `_` arşivi damga vermez. Disk aynıysa sonuç aynı (basım anı değil): ikinci basım dosya yazmaz."""
+    import datetime, kur_kosu
+    adaylar = [datetime.datetime(int(OLCUM["tarih_tr_uzun"].split()[2]), _AY_NO[OLCUM["tarih_tr_uzun"].split()[1]],
+                                 int(OLCUM["tarih_tr_uzun"].split()[0]), *map(int, OLCUM["saat"].split(":")))]
+    adaylar += [datetime.datetime.fromisoformat(x["zaman"][:16]) for x in kur_kosu.oku()]
+    if robotlar is None:
+        robotlar = [d.name for d in ROBOTLAR.iterdir() if (d/"kayit").is_dir()]
+    for robot in robotlar:
+        for d in (ROBOTLAR/robot/"kayit").iterdir():
+            z = re.match(r"(\d{8})-(\d{2})(\d{2})(?=\d{0,2}(?:-|$))", d.name)
+            if d.is_dir() and not d.name.startswith("_") and z:
+                adaylar.append(datetime.datetime.strptime(z.group(1) + z.group(2) + z.group(3), "%Y%m%d%H%M"))
+    an = max(adaylar)
+    return ("%d %s %d saat %s" % (an.day, _AY[an.month], an.year, an.strftime("%H:%M")),
+            "%s %d, %d, %s" % (_AY_EN[an.month], an.day, an.year, an.strftime("%H:%M")))
+
 def landing(takvim=""):
     m = Metin(); S = m.s
     env = envanter_kaynak(); v = vaka_tabani(); g = geo_olcumu()
@@ -384,7 +411,7 @@ def landing(takvim=""):
     yil_de = sayi_ayrilma_eki(v["yil"])[:-1]            # 2026'da (bulunma eki = ayrılma ekinin n'siz hâli)
 
     def dugme():
-        return ('<a class="pill vurgu" href="%s">' % HEDEF + S(CTA_TR, CTA_EN) + ' <span class="tus" aria-hidden="true">⏎</span></a>')
+        return ('<a class="pill vurgu" href="%s">' % HEDEF + S(CTA_TR, CTA_EN) + '</a>')
 
     def taban_tablo(ek_sinif=""):
         satir = (("Firma adı geçmeyen soru", "Questions without the firm's name", str(v["soru"])),
@@ -392,7 +419,7 @@ def landing(takvim=""):
                  ("Cevap hazırlanırken dönen kaynak sayfa", "Source pages returned while answering", str(v["kaynak"])),
                  ("Bunlardan firmanın sayfası", "Of these, the firm's own pages", str(v["musteri"])),
                  ("Adıyla aramada sitenin sırası", "Site's rank when searched by name", "%d." % v["sira"]))
-        return ('<div class="taban%s"><p class="etiket">' % ek_sinif + S("Adı gizli bir müşteri · önce", "A client, name withheld · before") + '</p><table>'
+        return ('<div class="taban%s"><p class="etiket">' % ek_sinif + S("Adı gizli bir iş ortağı · önce", "A client, name withheld · before") + '</p><table>'
                 + "".join('<tr><td>%s</td><td>%s</td></tr>' % (S(a, b_), c) for a, b_, c in satir)
                 + '</table><p class="sonra">' + S("Sonrası henüz ölçülmedi.", "After: not measured yet.") + '</p></div>')
 
@@ -439,7 +466,7 @@ def landing(takvim=""):
       '<ul class="kayit">'
       '<li>' + S("Recla'yı Recla'nın robotları inşa ediyor ve çalıştırıyor: site robotunun %d koşusu açık kayıtta." % site_kosu,
                  "Recla is built and run by Recla's own robots: the site robot's %d runs are in the open log." % site_kosu) + ' ' + k("XJUqWH34") + kayit_bag(m, "site") + '</li>'
-      '<li>' + S("Müşteri sonucum henüz yok.", "My client result: none yet.") + ' ' + k("UlyZHxIs") + '</li>'
+      '<li>' + S("İş ortağı sonucum henüz yok.", "My client result: none yet.") + ' ' + k("UlyZHxIs") + '</li>'
       '<li>' + S("Onayın olmadan dışarı hiçbir mesaj gitmez.", "No message goes out without your yes.") + ' ' + k("ormd8kWA") + kayit_bag(m, "satis") + '</li>'
       '<li>' + S(*denetci_sayi.metin(denetci_sayi.kaynak())["giris"])
       + ' ' + k("SJ9l98kf") + kayit_bag(m, "organizasyon") + '</li>'
@@ -456,10 +483,10 @@ def landing(takvim=""):
       + ' · '.join('<a href="%s">%s</a>' % (h, S(tr, en)) for h, tr, en in (
           ("/robots/hareket", "hareket akışı", "activity feed"), (kayit_yolu("site"), "site", "site"),
           (kayit_yolu("satis"), "satış", "sales"), (kayit_yolu("organizasyon"), "denetçi", "auditor"),
-          (kayit_yolu("kurulum"), "kurulum", "build"), (kayit_yolu("musteri-bulma"), "müşteri bulma kayıtları →", "lead-finding logs →")))
+          (kayit_yolu("kurulum"), "kurulum", "build"), (kayit_yolu("musteri-bulma"), "alıcı bulma kayıtları →", "lead-finding logs →")))
       + '</p>'
       '<div class="eylem" style="margin-top:18px">' + dugme() + '</div>'
-      '<div class="iceride"><h3>' + S("Müşterinin içeride gördüğü", "What a client sees inside") + '</h3>'
+      '<div class="iceride"><h3>' + S("İş ortağının içeride gördüğü", "What a client sees inside") + '</h3>'
       '<div class="kart"><p>' + S("Danışmanlık firması: yapay zekâ aramasında taban %d/%d, %d %s %d'%s ölçüldü. Sonrası henüz ölçülmedi."
                                  % (v["anilma"], v["soru"], v["gun"], v["ay"], v["yil"], yil_de),
                                  "Consulting firm: AI-search baseline %d/%d, measured %d %s %d. After: not measured yet."
@@ -471,9 +498,9 @@ def landing(takvim=""):
       '<div class="serit"><span>' + S("%d kaynak kaydı" % env["biten"], "%d source records" % env["biten"]) + '</span>'
       # Sayı İddiası Kapısı (28 Eyl): önce "N müşteri işletmesi ölçüldü" (N = adsız vaka dosyası sayısı). Ölçülen dış müşteri
       # işletmesi 2'ydi (Supervise 22 Eyl · Timeturk 27 Eyl); ölçülmüş müşteri sayısının kaynağı yok → yalnız ölçülen söylenir.
-      '<span>' + S("adı gizli bir müşterinin tabanı ölçüldü: %d/%d, sonrası henüz yok" % (v["anilma"], v["soru"]),
+      '<span>' + S("adı gizli bir iş ortağının tabanı ölçüldü: %d/%d, sonrası henüz yok" % (v["anilma"], v["soru"]),
                    "a client's baseline, name withheld: %d/%d; after: not yet" % (v["anilma"], v["soru"])) + '</span>'
-      '<span>' + S("müşteri sonucu henüz yok", "client result: none yet") + '</span></div>'
+      '<span>' + S("iş ortağı sonucu henüz yok", "client result: none yet") + '</span></div>'
       '</section>')
 
     # 2.5 · PROBLEM
@@ -494,7 +521,7 @@ def landing(takvim=""):
       '<p class="duz" style="margin-top:10px">' + S("Yapay zekâ seni anmıyorsa, GEO robotu önce nerede durduğunu ölçer, sonra neyin düzelmesi gerektiğini sırasıyla listeler.",
                                                   "If AI doesn't name your business, the GEO robot first measures where you stand, then lists what to fix, in order.") + ' ' + k("HK7J3lxd", "tgbi10vb") + '</p>'
       '<p class="duz">' + S("%s yapay zekâ motorunda, motorun gösterdiği kadarına bakar: cevapta adın geçiyor mu, motor kaynak gösteriyorsa siten orada mı, motorun okuduğu arama sonuçlarında siten var mı. %s motorun cevabı tarayıcıda tek tek yakalanır."
-                             % (sayi_yazi(n_motor).capitalize(), sayi_yazi(g["tarayici"]).capitalize()),
+                             % (tr_bas(sayi_yazi(n_motor)), tr_bas(sayi_yazi(g["tarayici"]))),
                              "In %s AI engines, it checks as much as each engine shows: is your name in the answer, is your site among the sources if the engine lists any, is your site in the search results the engine reads. For %s engines, the answers are captured one by one in a browser."
                              % (sayi_yazi(n_motor, True), sayi_yazi(g["tarayici"], True))) + ' ' + k("QaqyxM6Q") + '</p>'
       '<p class="duz">' + S("Düzeltmeyi senin sitene robot kendisi taşımaz; o kısım senin onayınla elle kurulur.",
@@ -523,14 +550,16 @@ def landing(takvim=""):
     b.append('<section class="bolum" id="misyon"><h2 class="bas">' + S("Recla'nın misyonu", "Recla's mission") + '</h2>'
       '<p class="gorunen" style="margin-top:12px">' + S("Recla, bir işletmeye yapay zekânın onun hakkında neyi okuduğunu ve neyi okumadığını göstermek için var.",
                                                       "Recla exists to show a business what AI reads about it, and what it doesn't.") + ' ' + k("oAsDFGO7") + '</p>'
-      '<p class="duz" style="margin-top:12px">' + S("%s adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen müşteri takip edilir." % AD[0].capitalize(),
+      '<p class="duz" style="margin-top:12px">' + S("%s adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir." % tr_bas(AD[0]),
                                                   "%s steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up." % AD[1].capitalize()) + '</p>'
       '<p class="duz">' + S("Bu adımları yapan robotların adları: run organized teşhis eder · run optimized kurar · run systemized kurulunca takip eder.",
                             "The robots doing these steps are named: run organized diagnoses · run optimized builds · run systemized follows up once built.") + '</p>'
       + sema(m)
       + '<p class="duz">' + S("Neyi yöneteceğim, teşhis görüşmesinde birlikte seçilir.", "What I'll manage is picked together, in the diagnosis.") + '</p>'
-      '<p class="duz">' + S("%d sistem Recla'nın kendi içinde kurulu." % OLCUM["skill"], "%d systems running inside Recla itself." % OLCUM["skill"]) + '</p>'
-      + legend(m)
+      '<p class="duz">' + S("%d sistem Recla'nın kendi içinde kurulu. Şemadaki sistem, kayıt ve koşu sayıları da Recla'nın kendi işinden; iş ortağı sonucu değil." % OLCUM["skill"],
+                                "%d systems running inside Recla itself. The system, log and run counts in the diagram are also from Recla's own work, not client results." % OLCUM["skill"]) + ' ' + k("XJUqWH34") + '</p>'
+      + legend(m, ("Cümlelerin yanındaki küçük işaret o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği.",
+                      "The small mark beside a sentence is its Source Trail: the ID of the written rule behind it."))
       + '<p class="duz">' + S("Yaptığımın kaynağını gösteririm; kontrol edebilesin diye.", "I show the source of what I do, so you can check it.") + '</p>'
       '<p class="duz">' + S("En iyi yanı: “yapay zekâ beni anmıyor”dan “yapay zekâ beni anıyor”a geçersin. Bu yönü gösterir; sonuç için önceden söz vermem.",
                             "The best part: you move from “AI doesn't name me” to “AI names me”. That shows the direction; I don't promise the result in advance.") + ' ' + k("NYO8E9eD") + '</p>'
@@ -546,11 +575,11 @@ def landing(takvim=""):
       '<p class="duz">' + S("Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
                             "After the diagnosis there are two paths: the Starter or the Monthly Subscription. Which one fits you is picked together in the diagnosis.") + ' ' + k("ahzoaYx8", "VD3XtFoP") + '</p>'
       '<div class="kart yol"><div class="no">' + S("başlangıç", "starter") + '</div><h3>' + S("Otuz Günlük İlk Proje", "Thirty-Day First Project") + '</h3>'
-      '<p>' + S("Başlangıç: Otuz Günlük İlk Proje. Parayı getiren tek proje kurulur: arayan müşteriyi karşılayan sayfa ve onu getiren reklam, ya da bekleyen müşteriyi randevuya çeviren sayfa, ya da harita aramasında görünürlük. Hangisinin kurulacağı teşhiste önerilir. Dahil: tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
+      '<p>' + S("Başlangıç: Otuz Günlük İlk Proje. Parayı getiren tek proje kurulur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam, ya da bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük. Hangisinin kurulacağı teşhiste önerilir. Dahil: tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
                 "Starter: Thirty-Day First Project. The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search. Which one gets built is recommended in the diagnosis. Included: the setup of the one project, the measurement setup, a weekly three-line report, seven days of fixes after launch.")
       + ' ' + k("y4NFj4Nv", "IcFneFCE") + '</p></div>'   # "ilk vaka ücretsiz" çıktı: kullanıcı 29 Eyl "ucretsiz yok artik" (hafıza ucretsiz-ilk-is-yok)
       '<div class="kart yol onerilen"><span class="rozet-one">' + S("Sürekli ürün", "Ongoing product") + '</span><div class="no">' + S("profesyonel", "professional") + '</div><h3>' + S("Aylık Abonelik", "Monthly Subscription") + '</h3>'
-      '<p>' + S("Profesyonel: Aylık Abonelik. Sonuç: seçilen işler kurulur ve kurulunca çalışmayı sürdürür; GEO seçildiyse önce ve sonra yan yana durur. Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer. Kurulunca robotlar ve sistemler ayın otuz günü, günün yirmi dört saati çalışır, müfredattaki talimatları uygular ve gelişir.",
+      '<p>' + S("Profesyonel: Aylık Abonelik. Sonuç: seçilen işler kurulur ve kurulunca çalışmayı sürdürür; GEO seçildiyse önce ve sonra yan yana durur. Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer. Kurulunca robotlar ve sistemler ayın otuz günü, günün yirmi dört saati çalışır, müfredattaki talimatları uygular ve gelişir.",
                 "Professional: Monthly Subscription. Outcome: the chosen work gets built and, once built, keeps running; if GEO is picked, before and after sit side by side. In the subscription, diagnosis, setup and customer finding continue month by month. Once built, the robots and systems run all thirty days of the month, around the clock, and keep applying the curriculum's instructions and improving.")
       + ' ' + k("y7Od6Ha0") + '</p>'
       '<p>' + S("GEO robotunun ölçümü bu işlerden biridir, teşhiste seçilebilir: GEO robotu ölçer ve listeler; düzeltme onayınla elle kurulur; aynı sorular yeniden sorulur. Haftalık üç satırlık rapor ve ayda bir tek sayfalık özet gelir. Ay-be-ay, yıllık kilit yok. Sıfırdan yeni bir proje tipi ayrı bir Başlangıç'tır.",
@@ -569,7 +598,7 @@ def landing(takvim=""):
     b.append('<section class="bolum" id="itiraz"><h2 class="bas">' + S("Söylenmemiş şey yok", "Nothing left unsaid") + '</h2>'
       '<p class="duz" style="margin-top:12px">' + S("Henüz hiçbir müşteriye sonuç üretilmedi. Kurulu %d sistemin kanıtı, Recla'nın kendi işinde çalışmış olmaları: kanıt müşteride değil, Recla'da ölçüldü." % OLCUM["skill"],
                                                   "No client result has been produced yet. The proof for the %d installed systems is that they've worked in Recla's own business: it was measured at Recla, not at a client." % OLCUM["skill"]) + ' ' + k("UlyZHxIs", "XJUqWH34") + '</p>'
-      '<p class="duz">' + S("Müşterinin sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
+      '<p class="duz">' + S("İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
                             "The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.") + ' ' + k("XJUqWH34") + '</p>'
       '<div class="kim"><p class="duz"><b>' + S("Kim için:", "Who it's for:") + '</b> ' + S("sitesi olan, işini zaten yapan ve adının yapay zekâ cevaplarında geçip geçmediğini bilmek isteyen işletme.",
                                                                                         "a business with a site, already doing its work, that wants to know whether its name comes up in AI answers.") + '</p>'
@@ -587,11 +616,11 @@ def landing(takvim=""):
       + sss("Ne kadar tutar?", "How much does it cost?",
             SSS_TR[2], SSS_EN[2], ("01M1A5A5",))   # fiyat cümlesi: kur_anasayfa_e.SSS_TR notu (Strategic Marketing fiyat kuralı)
       + sss("Ne kadar sürer?", "How long does it take?",
-            "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir müşteri için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.",
+            "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.",
             "The diagnosis takes fifteen minutes. How long a three-engine first measurement takes for a client hasn't been measured yet; its scope is written in the diagnosis.")
       # v6 "Kaç müşteri ölçüldü? ‹1›" → ölçülene indi (sayının kaynağı yok; Sayı İddiası Kapısı 28 Eyl).
-      + sss("Ölçülmüş bir müşteri örneği var mı?", "Is there a measured client example?",
-            "Evet: adı gizli bir danışmanlık firması, taban %d/%d (%d %s %d); sonrası henüz ölçülmedi. Müşteri sonucu henüz yok."
+      + sss("Ölçülmüş bir iş ortağı örneği var mı?", "Is there a measured client example?",
+            "Evet: adı gizli bir danışmanlık firması, taban %d/%d (%d %s %d); sonrası henüz ölçülmedi. İş ortağı sonucu henüz yok."
             % (v["anilma"], v["soru"], v["gun"], v["ay"], v["yil"]),
             "Yes: a consulting firm, name withheld, baseline %d/%d (%d %s %d); the after isn't measured yet. No client result yet."
             % (v["anilma"], v["soru"], v["gun"], ay_en, v["yil"]), ("UlyZHxIs",),
@@ -606,11 +635,11 @@ def landing(takvim=""):
       + sss("Aboneliği nasıl iptal ederim?", "How do I cancel?",
             "E-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.", "A written notice by email is enough; the subscription stays active until the end of the period.")
       + sss("Beni arayıp sıkıştırır mısınız?", "Will you chase me with calls?",
-            "Bir kez aranırsın. Cevap yoksa bir hatırlatma, sonra biter.", "You're called once. If there's no answer, one reminder, then it stops.", ("JyW8M2wX", "xStRR0oy"))
+            "Bir kez aranırsın. Cevap yoksa aynı gün bir hatırlatma, sonra biter.", "You're called once. If there's no answer, one reminder the same day, then it stops.", ("JyW8M2wX", "xStRR0oy"))
       # 10. soru main #75'ten (D5: FAQPage 10 soru = görünen akordeon; test/cevap-sayfalari). "vekil kanıt" soğuk okurda takıldı:
       # cevap aynı olguyu düz söyler. #75'in "Recla yapay zekâ ile müşteri bulur mu?" sorusu v6 listesinde yok, girmedi (PR gövdesi).
       + sss("Yaptığınız işin kanıtı nerede?", "Where is the proof of your work?",
-            "Müşteri sonucu henüz sıfır. Robotların yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla hareket defterinde duruyor; geçmeyenler de listede.",
+            "İş ortağı sonucu henüz sıfır. Robotların yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla hareket defterinde duruyor; geçmeyenler de listede.",
             "Client results are still zero. The jobs the robots do sit in the movement log with the time, the robot, the type of job and the result; failed ones are listed too.",
             ("XJUqWH34", "a0GjG6td"), ("/robots/hareket", "Robotların hareket defteri", "The robots' movement log"))
       + '<p class="aciklama" style="margin-top:14px">' + S("Yapay zekâ, otomasyon ve görünürlük üzerine %s soru daha, kanıtıyla: " % _cevap_n()[0],
@@ -632,13 +661,13 @@ def landing(takvim=""):
 
     # 2.13 · ALT BİLGİ
     loglar = (("site", "site", "site"), ("satis", "satış", "sales"), ("organizasyon", "denetçi", "auditor"),
-              ("kurulum", "kurulum", "build"), ("musteri-bulma", "müşteri bulma", "lead finding"))
+              ("kurulum", "kurulum", "build"), ("musteri-bulma", "alıcı bulma", "lead finding"))
     b.append('<footer class="alt-bilgi">'
       '<div class="grup"><b>' + S("Okumadan çıkanlar", "What the reading produced") + '</b>'
-      + S("%d kaynak kaydı, iki alanın müfredatı: Strategic Marketing %d · AI Automation %d · %d kart, okuma sürüyor: Business Mastery %d · Profit Systems %d"
-          % (env["biten"], env["sm"], env["ai"], env["suren"], env["bm"], env["ps"]),
-          "%d source records, two fields' curriculum: Strategic Marketing %d · AI Automation %d · %d cards, reading in progress: Business Mastery %d · Profit Systems %d"
-          % (env["biten"], env["sm"], env["ai"], env["suren"], env["bm"], env["ps"])) + ' <a href="/robots">/robots</a></div>'
+      # Aşama 1 (3 Eki): kampüs/kurs adları görünür metinden çıktı (hafıza sayfada-ders-yok-copy-wwp "Kampüs/kurs adı da pazarlama
+      # cümlesine girmez"; anatomik bulgu 8 "Strategic Marketing 191 · AI Automation 320"). Sayılar yine envanterden; alan adları /robots'ta.
+      + S("%d kaynak kaydı, iki alanın müfredatı · %d kart, okuma sürüyor" % (env["biten"], env["suren"]),
+          "%d source records, two fields' curriculum · %d cards, reading in progress" % (env["biten"], env["suren"])) + ' <a href="/robots">/robots</a></div>'
       '<div class="grup"><b>' + S("Robotlar", "The robots") + '</b>' + S("run organized · run optimized (GEO işiyle) · run systemized", "run organized · run optimized (with its GEO work) · run systemized") + '</div>'
       '<div class="grup"><b>' + S("Klavyenin hikâyeleri: robotların koşu kayıtları", "Tales of the keyboard: the robots' run logs") + '</b>'
       + ' · '.join(['<a href="/robots/hareket">' + S("hareket akışı", "activity feed") + '</a>'] + ['<a href="%s">%s</a>' % (kayit_yolu(r), S(tr, en)) for r, tr, en in loglar]) + '</div>'

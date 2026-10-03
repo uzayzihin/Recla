@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Canlı nabız · yerel ölçüm</title>
+<style>
+  :root { --zemin: #fff; --metin: #111; --ikincil: #666; --cizgi: #ddd; --vurgu: #2E7D32; --uyari: #C85A3A; }
+  @media (prefers-color-scheme: dark) { :root { --zemin: #0b0b0b; --metin: #eee; --ikincil: #999; --cizgi: #333; } }
+  body { margin: 0; padding: 16px; background: var(--zemin); color: var(--metin); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  .ust { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; border-bottom: 1px solid var(--cizgi); padding-bottom: 8px; }
+  [data-canli="durum"] { font-weight: 600; }
+  [data-canli-durum="canli"] [data-canli="durum"] { color: var(--vurgu); }
+  [data-canli-durum="baglanti_yok"] [data-canli="durum"] { color: var(--uyari); }
+  .ikincil { color: var(--ikincil); font-size: 13px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+  dt { color: var(--ikincil); }
+  ul { padding-left: 18px; }
+</style>
+</head>
+<body>
+<main id="canli" data-canli-durum="bekleniyor">
+  <div class="ust">
+    <span data-canli="durum">bağlanıyor</span>
+    <span class="ikincil">son hareket <span data-canli="son-hareket">████</span></span>
+    <span class="ikincil" data-canli="cozunurluk">████</span>
+    <span class="ikincil">gecikme <span data-canli="gecikme">████</span></span>
+    <span class="ikincil">ölçüm <span data-canli="olcum">████</span></span>
+  </div>
+  <h2>Şu an koşan <span class="ikincil">(ölçüm <span data-canli="kosan-olcum">████</span>)</span></h2>
+  <dl>
+    <dt>lider robot</dt><dd data-canli="sayim-lider">████</dd>
+    <dt>iş fişi robotu</dt><dd data-canli="sayim-cip">████</dd>
+    <dt>iş akışı ajanı</dt><dd data-canli="sayim-is_akisi">████</dd>
+    <dt>asistan robotu</dt><dd data-canli="sayim-alt_ajan">████</dd>
+    <dt>onayını bekliyor</dt><dd data-canli="sayim-onay">████</dd>
+    <dt>boşta</dt><dd data-canli="bosta">████</dd>
+    <dt>öteki hesap (döküm okunamaz)</dt><dd data-canli="oteki-hesap">████</dd>
+  </dl>
+  <ul data-canli="kosan"></ul>
+  <h2>Bugün <span class="ikincil">(ölçüm <span data-canli="bugun-olcum">████</span>)</span></h2>
+  <dl>
+    <dt>araç çağrısı (canlı)</dt><dd data-canli="arac-bugun">████</dd>
+    <dt>yazılan mesaj</dt><dd data-canli="bugun-yazilan_mesaj">████</dd>
+    <dt>çip tıklaması</dt><dd data-canli="bugun-cip_tiklama">████</dd>
+    <dt>fiş denetimi · ret</dt><dd><span data-canli="bugun-fis_denetimi">████</span> · <span data-canli="bugun-fis_ret">████</span></dd>
+    <dt>kısıt kapısı · ret</dt><dd><span data-canli="bugun-kisit_kapisi">████</span> · <span data-canli="bugun-kisit_ret">████</span></dd>
+    <dt>kullanıcı onayı (defter)</dt><dd data-canli="bugun-defter_kullanici_onayi">████</dd>
+  </dl>
+</main>
+<script src="/canli.js"></script>
+<script>
+  var c = ReclaCanli.bagla({ kok: document.getElementById('canli'), sse: '/akis', hepAcik: /[?&]olcum=1/.test(location.search) });
+  // Ölçüm: sayfanın gördüğü gecikme sunucuya bırakılır (yalnız yerel ölçüm sayfasında).
+  setInterval(function () {
+    var g = ReclaCanli.gorunum(c.durum, Date.now());
+    fetch('/olcum', { method: 'POST', body: JSON.stringify({ durum: g.durum, gecikme: g.gecikme, ornekler: c.durum.ornek.slice(-200), red: g.red }) });
+  }, 2000);
+</script>
+</body>
+</html>

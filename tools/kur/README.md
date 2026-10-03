@@ -9,7 +9,8 @@ Sayfayı elle düzenlemek yanlıştır; bir sonraki basımda kaybolur. Metni ya 
 python3 tools/kur/bas.py                      # index.html + yatirimci.html
 python3 tools/kur/kur_r.py robots.html        # robots.html
 python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçevesi + AA renkleri
-python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü)
+python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü; site · satis'e kalıcı koşular bölümü)
+python3 tools/robot/kalici.py && python3 tools/robot/pano.py && python3 tools/robot/sayfa.py --log   # kalıcı robotlar: veri + 16 günlük (ÖNCE bunlar; kur_log ve kur_r okur)
 python3 tools/kur/kur_vaka.py                 # vaka/<slug>/index.html (anonim; adlı sürüm yalnız izin dosyasıyla)
 python3 tools/kur/kur_cevap.py                # cevap/<slug>.html × 12 + cevaplar.html + vaka/recla-geo (GEO cevap sayfaları; --sina · --dayanak)
 python3 tools/kur/kur_logo.py --bas            # site simgeleri = üçgen (icon.svg): favicon.ico + og-cover.png işareti + logo-ucgen.sha256 (--denetle · --sina)
@@ -267,3 +268,62 @@ PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_har
 **Sıra (şef):** (1) `0082` ve `0083` canlıya, BİRLEŞMEDEN ÖNCE (geri uyumlu) · (2) birleştir · (3) toplayıcı döngüsü bu kodun olduğu
 çalışma kopyasına geçer; okuyucu `"yazici": 3` dediğinde toplayıcı ajan paketlerini gönderir (ilk turda bütün koşular, sonra yalnız
 yeni ya da değişen). Basılı son durum (`hareket-son.json`) tazelenmedi (robots.html'e dokunulmadı): ajan bölümü basılı hâlde dürüst boş.
+
+## Asla azalmayan sayaç · `/robots/sayac.json` + `/robots/anlik.json` (29 Eyl, S22 · 0089)
+
+Kullanıcı (birebir; döküm 1495f1d1, 29 Eyl 05:26-05:27, `soz_topla.py bul`): *"LOG EVERYTHING - EVERY ACTION AUDITABLE"* ·
+*"dalga mi geciyorsun son gunlerde milyonlarca hareket oldu bir sey degismiyor robots sayfasinda"* · *"25- CANLI PLANINDA MILYARLARCA
+CIKIYORDU O 4 GUN ONCEKI PLAN SU AN 10 MILYARLARCA CIKMASI LAZIM"*. Plan (söz alıntısı değil): K22 · K23, sayaç asla eksilmez, altındaki
+log zamanla arşivlenir (`25-CANLI-PLAN.md` Context :427; oradaki 26 Eyl "birebir" sözünün döküm karşılığı yok, 538 döküm: 0). Ölçüm (29 Eyl 05:3x): canlı `/robots/hareket.json`
+7 günde 734 satır; aynı 7 günde dökümlerde 88.759 tekil araç çağrısı ve 18,45 milyar tekil jeton. `sayac.json` / `anlik.json` 404'tü.
+
+| Parça | Dosya | İş |
+|---|---|---|
+| Toplayıcı | `hareket_sayac.py` | bütün kaynaklar ARTIMLI (dosya başına ofset): `~/.claude/projects` (üst döküm · alt ajan · iş akışı) · masaüstü ajan oturumları (gizli `.claude` iç dökümü dahil) · `Robotlar/**/akis.jsonl` · eylem defteri · bütün ortak git dizinleri · otomasyon sunucusu yürütmeleri (anahtar kasadan) · Masters (dizin mtime'ı) |
+| Defter | `~/.recla/hareket-defter.sqlite` (`RECLA_SAYAC_DEFTER`, izin 600) | imleç · yanıt (message.id, alan başına MAX) · çağrı (tool_use_id) · oturum · commit (hash) · eylem · yürütme · arşiv · çapa. Satır SİLİNMEZ (tetik), yüksek su DÜŞMEZ (tetik + `.yuksek-su.json` aynası, sürüm 2: değer + zaman) |
+| İkinci ayna | `$/_arsiv/sayac/hareket-yuksek-su.json` (`RECLA_SAYAC_AYNA2`, "" = kapalı; izin 600) | defterden BAŞKA dizinde aynı yüksek su: `~/.recla` bütünüyle kaybolsa da (defter + ayna) sayaç düşmez, yeni hareket aynı turda eklenir (`--sina` T8; kırmızı örnek: ikinci ayna da yoksa düşer). Yalnız küme anahtarı ve sayı taşır. Yazılamazsa tur durmaz, özet satırı "yazilamadi" der |
+| Kopya döküm | `imlec.kopya` | kökün içinde başka yola kopyalanan ya da taşınan döküm (aynı kaynakta ilk 4 KB özeti aynı, en az 256 bayt) yeni döküm/koşu sayılmaz; gerçekten yeni döküm sayılır. Yalnız YENİ satırda karar: eski satırlar yeniden sınıflanmaz (sayı düşmez, yüksek suyun altında donmaz). 29 Eyl gerçek defterde 1 örnek: aynı robot koşusunun 3 kopya `akis.jsonl`'i (eski satır, sayıda kalır) |
+| Yayın değeri | `sayac_nesnesi()` · `yuksek_su()` | MAX(SUM, yüksek su, çapa terimi): döküm arşivlense ya da silinse de sayı düşmez. Hiç okunmamış kaynağın birimi yazılmaz (0 değil); bir kez yayınlanan anahtar (kaynak kırılımı dahil) bu turda ölçülmese de kalır |
+| Defter kaybı | `yuksek_su()` · `capa` tablosu | dış yüksek su: ayna · basılı `sayac-son.json` · `--yaz` hedefi · yayındaki okuyucu. Defterin kendi yüksek suyunu aşan ve defterin W zamanına kadar açıklayamadığı dış değer P ÇAPA olur: yayın = P + W'den sonra doğan hareket. Kayıptan sonra yeni hareket aynı turda eklenir (donma yok), yeniden okunan eski döküm çift sayılmaz (29 Eyl doğrulayıcısı T5 · T6 · T7) |
+| Arşiv | `hareket_arsiv.py` | 30 günden eski, defterin SONUNA KADAR okuduğu dökümü `$/_arsiv/log/<kaynak>/…gz`'ye sıkıştırır, açıp SHA-256 ile doğrular; yalnız `--uygula` ile kaynağı kaldırır (taşır). Varsayılan kuru. İzin: `.gz` 600, arşiv klasörleri 700 (kaynak dökümler gibi; iki kullanıcılı Mac) |
+| Yazma | `robot_hareket_yaz()` sürüm 5 (0089) | sayaç + kaynak kırılımı + durum + anlık + dakika özeti (H1-H4 × rol). **Toplamı küçülten paket REDDEDİLİR** (hepsi ya da hiç); sürüm 1-4 aynen 0088'e (`robot_hareket_yaz4`) |
+| Okuma | `vercel.json` · 0089 | `/robots/sayac.json` → `robot_hareket_sayac_oku` · `/robots/anlik.json` → `robot_hareket_anlik_oku` (anon, STABLE, "yazici": 5). 0088 okuyucuları DEĞİŞMEDİ ("yazici": 4) |
+| Basılı son durum | `sayac-son.json` (`hareket_sayac.py --yaz`) | sayfa bundan basılır; kapıdan geçmezse basım DURUR. `--yaz` hedefteki basılı sayıdan küçük ya da eksik anahtarlı sayacı YAZMAZ (küçülme kapısı, çıkış ≠ 0) |
+| Sayfa | `kur_hareket.py` `toplam_html` + betik | /robots ve /robots/hareket'te "Asla azalmayan sayaç": jeton · araç çağrısı · model yanıtı · kod satırı · robot koşusu · arşiv dosyası. Yalnız mevcut sınıflar (yeni CSS 0); sayının `<b>`'si içinde eleman yok (`.hk-sayac span` kuralı onu 13,5 px soluk basardı), çeviri anahtarı `<b>`'nin kendisinde. Canlı değer basılıdan küçükse YAZILMAZ |
+| 7/24 | `tools/launchd/hareket-topla.sh` | hareket gönderiminin ardından `hareket_sayac.py --gonder`; 0089 uygulanmadıysa "sayaç GÖNDERİLMEDİ" yazar, 0 döner |
+| Anlık gönderim (K24) | `hareket_sayac.py --izle` · `tools/launchd/hareket-anlik.sh` · `app.recla.hareket-anlik.plist` (depoda, YÜKLENMEDİ) | **Karar (şef, 29 Eyl 17:1x):** stat imzalı en çok 60 sn'lik yoklama, planın "olay tetikli POST"unun VEKİLİDİR (XJUqWH34 ASR:79 "Proxies are acceptable."); kanca yok. En çok 55 sn'de bir döküm köklerinin ve defterin imzası (yalnız stat, ~0,9 sn) + sınıf sınıf koşan ve son 60 sn; değiştiyse hafif tur (git · akış · arşiv YOK; durumları son tam turdan taşınır) + sürüm 5 paketi. Değişim yoksa tur da gönderim de yok. **Kilit:** 900 sn turu defteri tutarken `--izle` en çok ARALIK kadar bekler (120 değil), sonra o yoklamayı atlar ve bir sonrakinde dener (`--sina`: tutucu 6 sn · sınır 1,5 → 1,5 sn bekleyip atladı; tutucu 4 sn · aralık 1 → 3 yoklama atlandı, bırakınca 0,0 sn'de paket). 900 sn toplayıcısı AYNEN |
+| Koşan (K25) | `canli_olc` · `ps_olc` · `kosan_hesapla` · `kosan_kapisi` | **Plan (25-CANLI-PLAN:453, :514) ve şef kararı (29 Eyl 17:1x):** koşan = o an canlı her şey, SINIF SINIF: `surec` (ps: model CLI + uygulama + onların altındaki node; 3 macOS hesabı) · `ust_oturum` · `alt_ajan` · `is_akisi` · `masaustu` · `robot` (son 5 dk'da yazılan döküm, yalnız bu hesap) · `denetci` (denetle.py süreci ya da son 5 dk'da yazılan denetçi kayıt dizini) · `akis_aktif` (otomasyon sunucusu, salt okur GET, kasa `n8n-api`) · `zamanli` (launchctl, etiketinde "recla") · `saglik` (5 servis ucundan HTTP 200 veren) · `sekme` (ölçülmedi: tarayıcı otomasyon izni ister). **ps ALT SINIRDIR:** koşan < ps → kapı DURUR. Ölçülemeyen sınıf 0 yazılmaz: `olculemedi` listesinde, toplama girmez. Sınıflar ayrı katman: aynı iş iki sınıfta görünebilir, toplam "o an canlı nesne" sayısıdır. Yayına yalnız sınıf kodu + sayı (hesap adı · yol · kimlik → DUR); hesap başına kırılım yalnız yerel özette ("bu hesap" / "öteki hesap N") |
+
+```bash
+python3 tools/kur/hareket_sayac.py --kuru                       # bir tur + özet (yalnız yerel defter yazılır; ilk tur ~2 dk, sonra ~1-3 sn)
+python3 tools/kur/hareket_sayac.py --kuru --json                # sayac.json + anlik.json biçimi + sürüm 5 paketi
+kasa.sh n8n-api -- python3 tools/kur/hareket_sayac.py --yaz tools/kur/sayac-son.json   # basılı son durum (yürütmeler dahil)
+python3 tools/kur/hareket_sayac.py --sina                       # kırmızı/yeşil 75 (sahte kökler + sahte ps/ağ/launchctl; T5-T8, kopya döküm, K24 izle + kilit, K25 sınıf sınıf)
+python3 tools/kur/hareket_sayac.py --izle --kuru --tur 3 --aralik 20   # anlık gönderici, ağ yok: her değişimde gidecek paketin özeti
+kasa.sh n8n-api,robot-hareket -- python3 tools/kur/hareket_sayac.py --izle --aralik 55   # anlık gönderici (launchd bunu koşar; 0089 şart)
+kasa.sh n8n-api -- python3 tools/kur/hareket_sayac.py --kuru     # sınıf sınıf koşan dahil (aktif akış salt okur GET)
+python3 tools/kur/hareket_arsiv.py [--gun 30] [--kopyala|--uygula]   # varsayılan kuru; --sina 9
+PGHOST_ARG="-h 127.0.0.1 -p <port> -U postgres" python3 supabase/tests/robot_hareket_sayac_sinama.py <db>   # 0089: 64
+```
+
+**Tanım (25-CANLI-PLAN K21):** jeton = her model yanıtı BİR KEZ (message.id), alan başına en büyük değer; usage'daki `iterations` kopyası
+sayılmaz. 26 Eyl'in 59,47 milyarı satır satır regex'ti: döküm bir yanıtın usage'ını ortalama 2,02 satıra yazar, `iterations` aynı dört
+alanı bir kez daha taşır (29 Eyl: iterations taşıyan 98.975 tekil yanıtın 98.966'sında tek öğe, toplamı üst usage'a eşit; 9'unda boş).
+Aynı kesit (`~/.claude/projects`, 26 Eyl 03:30 öncesi) 29 Eyl'de yeniden: regex 59.483.830.046 (157.871 satır; 26 Eyl'deki 59.470.548.968 ·
+157.953 ile örtüşür), tekil 17.346.028.875 (78.279 yanıt), 3,43 kat; dosyalardan bağımsız geçiş ile defter aynı sayıyı verdi. (Önceki
+sürümdeki "18,25 milyar" bu kesitte tutmadı.) O anın bütün kaynaklı tekil toplamı 27.426.242.214; basılı sayı 34.594.841.362
+(29 Eyl 07:59): 3 günde +7,16 milyar, kayıp yok. Sayfa bu yöntem notunu sayaç kartının alt satırında söyler. İş akışı durum dosyaları
+(`*/workflows/wf_*.json`) ayrı kaynak değil, ajan dökümlerinin özeti: 133 koşunun 133'ünün dökümü `subagents/workflows` altında okunuyor.
+**Kurulum sırası (şef):** PR birleşir → 0089 canlıya (AYRI "evet") → `git -C ~/.recla/hareket-toplayici pull --ff-only origin main` →
+sonraki 15 dk turunda sayaç gider. **Kararlar kullanıcıda:** S22 ölçütü "sayac.json jeton ≥ 59,47 milyar" tekil sayımla karşılanamaz
+(yalnız çift sayımla aşılır; ölçütün tekil karşılığı 17,34 milyar oturum · 27,42 milyar bütün kaynak) · sayfadaki yöntem notu (59,47 → 17,34)
+kalsın mı · sayaç kartının kendisi (mevcut sınıflarla yeni kart; "sayılar mevcut öğelere" tanımına harfiyen uymuyor) ·
+öteki iki macOS hesabının dökümleri (okunur durumda; içerik okunmadı) ·
+`cleanupPeriodDays` (ayar değişikliği bu işin dışında) · 60 sn anlık kadansı (bugün 15 dk; 60 sn'yi otomasyon sunucusu üzerinden göndermek
+günde 1.440 yürütme ekler, doğrudan yazma yolu ayrı karar).
+**Anlık gönderim · kurulum (kullanıcı adımı, 0089 canlıya çıktıktan SONRA):** `--izle` yalnız değişim olan dakikada gönderir; sürekli
+hareketli bir günde en çok 1.440 yürütme (dakikada 1), sessiz saatlerde 0. Günlük satırı değişim başına bir (29 Eyl ölçümü ≈ 0,6 KB;
+en çok ≈ 0,9 MB/gün).
+`sed -e "s#__DEPO__#$HOME/.recla/hareket-toplayici#g" -e "s#__HOME__#$HOME#g" tools/launchd/app.recla.hareket-anlik.plist > ~/Library/LaunchAgents/app.recla.hareket-anlik.plist`
+→ `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/app.recla.hareket-anlik.plist` → `tail -f ~/Library/Logs/recla-hareket-anlik.log`
+(beklenen: "ilk yoklama … gönderildi → 200"). Geri alma: `launchctl bootout gui/$(id -u)/app.recla.hareket-anlik`.
