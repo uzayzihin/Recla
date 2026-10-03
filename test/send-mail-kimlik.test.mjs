@@ -32,6 +32,9 @@ const BASLIK = 'x-recla-send-mail-key';
 const SIR = crypto.randomBytes(32).toString('hex');           // yalnız bu koşuda, hiçbir yere yazılmaz
 const KASA = { [YER_TUTUCU]: { name: BASLIK, value: SIR } };   // n8n credential deposu taklidi
 const UUID = 'cccccccc-0000-4000-8000-000000000001';
+// B13: geçerli istek onay_id + content_sha taşır (biçim burada; içerik eşleşmesi ve tüketim veritabanında,
+// supabase/tests/onay_kapisi_sinama.py). Onaysız gövde 403 'onay_gerekli' ile veritabanına inmeden durur.
+const ONAY = { onay_id: 'eeeeeeee-0000-4000-8000-000000000001', content_sha: 'a'.repeat(64) };
 const kopya = (x) => JSON.parse(JSON.stringify(x));
 // Code düğümü vm'de koşar; dönen nesne başka realm'in prototipini taşır → karşılaştırmadan önce düz JSON.
 const kos = async (js, ctx) => kopya(await kodKos(js, ctx));
@@ -147,9 +150,26 @@ test('yeşil: doğru anahtar + geçerli message_id veritabanına iner; bozuk mes
     }
     assert.equal((await s.post({ [BASLIK]: SIR }, 'bozuk json')).kod, 400);
     assert.equal(s.kayit.veritabani, 0, 'bozuk message_id veritabanına indi');
-    const r = await s.post({ [BASLIK.toUpperCase()]: SIR }, { message_id: UUID.toUpperCase(), subject: 'Konu' });
+    const r = await s.post({ [BASLIK.toUpperCase()]: SIR }, { message_id: UUID.toUpperCase(), subject: 'Konu', ...ONAY });
     assert.equal(r.kod, 200, r.metin);
     assert.equal(s.kayit.veritabani, 1);
+    // B13 kırmızı: onaysız / bozuk onay gövdesi veritabanına İNMEZ (onay harcanmaz, mesaj okunmaz)
+    const onaysiz = [
+      ['onay_id yok', { content_sha: ONAY.content_sha }, 403, 'onay_gerekli'],
+      ['content_sha yok', { onay_id: ONAY.onay_id }, 403, 'onay_gerekli'],
+      ['ikisi de yok (bugünkü çağıran gövdesi)', {}, 403, 'onay_gerekli'],
+      ['onay_id boş', { ...ONAY, onay_id: '  ' }, 403, 'onay_gerekli'],
+      ['onay_id bozuk', { ...ONAY, onay_id: 'abc' }, 400, 'onay_id_invalid'],
+      ['content_sha kısa', { ...ONAY, content_sha: 'a'.repeat(63) }, 400, 'content_sha_invalid'],
+      ['content_sha büyük harf', { ...ONAY, content_sha: 'A'.repeat(64) }, 400, 'content_sha_invalid'],
+      ['content_sha hex dışı', { ...ONAY, content_sha: 'g'.repeat(64) }, 400, 'content_sha_invalid'],
+    ];
+    for (const [ad, ek, kod, sebep] of onaysiz) {
+      const y = await s.post({ [BASLIK]: SIR }, { message_id: UUID, ...ek });
+      assert.equal(y.kod, kod, `${ad}: ${y.kod} ${y.metin}`);
+      assert.deepEqual(JSON.parse(y.metin), { ok: false, reason: sebep }, ad);
+    }
+    assert.equal(s.kayit.veritabani, 1, 'onaysız istek veritabanına indi');
   } finally { await s.kapat(); }
 });
 
@@ -157,7 +177,7 @@ test('credential bağlanmadıysa (kurulmadı / import eşlemesi eksik) istek 500
   for (const kasa of [{}, { [YER_TUTUCU]: { name: BASLIK, value: '' } }, { [YER_TUTUCU]: { name: '', value: SIR } }]) {
     const s = await sunucu(oku(MO), kasa);
     try {
-      const r = await s.post({ [BASLIK]: SIR }, { message_id: UUID });
+      const r = await s.post({ [BASLIK]: SIR }, { message_id: UUID, ...ONAY });
       assert.equal(r.kod, 500);
       assert.equal(s.kayit.veritabani, 0);
     } finally { await s.kapat(); }
@@ -208,9 +228,16 @@ test('mail-outbound.json: webhook Header Auth (teşhis deseni) + Kapı veritaban
   assert.notEqual(teshisWh.credentials.httpHeaderAuth.id, wh.credentials.httpHeaderAuth.id);
   // webhook → Kapı → IF → (sorgu | yetkisiz); veritabanına giden tek yol Kapı'dan geçer
   assert.deepEqual(d.connections['Webhook POST /send-mail'].main.map((x) => x[0].node), ['Kapi: kimlik basligi + message_id']);
-  assert.deepEqual(d.connections['Kimlik gecerli mi?'].main.map((x) => x[0].node), ['Mesaj + owner + alias', 'Respond: yetkisiz']);
+  // B13 · D2: veritabanına inen İLK düğüm onay_tuket; mesaj sorgusuna yalnız onaylı yol gider
+  assert.deepEqual(d.connections['Kimlik gecerli mi?'].main.map((x) => x[0].node), ['Onay tuket (onay_tuket · B13)', 'Respond: yetkisiz']);
+  assert.deepEqual(d.connections['Onay tuket (onay_tuket · B13)'].main.map((x) => x[0].node), ['Onay gecerli mi?']);
+  assert.deepEqual(d.connections['Onay gecerli mi?'].main.map((x) => x[0].node), ['Mesaj + owner + alias', 'Respond: onaysiz']);
   const kaynaklar = Object.entries(d.connections).filter(([, v]) => (v.main || []).some((dal) => dal.some((c) => c.node === 'Mesaj + owner + alias'))).map(([k]) => k);
-  assert.deepEqual(kaynaklar, ['Kimlik gecerli mi?']);
+  assert.deepEqual(kaynaklar, ['Onay gecerli mi?']);
+  const onayKaynak = Object.entries(d.connections).filter(([, v]) => (v.main || []).some((dal) => dal.some((c) => c.node === 'Onay tuket (onay_tuket · B13)'))).map(([k]) => k);
+  assert.deepEqual(onayKaynak, ['Kimlik gecerli mi?']);
+  assert.deepEqual(by['Onay gecerli mi?'].parameters, { conditions: { boolean: [{ value1: '={{ $json.onay_izin }}', value2: true }] } });
+  assert.equal(by['Respond: onaysiz'].parameters.responseCode, 403);
   const kapi = by['Kapi: kimlik basligi + message_id'].parameters.jsCode;
   assert.ok(kapi.includes(`headers['${BASLIK}']`), 'ikinci hat aynı başlığı arar');
   assert.ok(kapi.includes("red('unauthorized', 401)"));
@@ -223,8 +250,8 @@ test('mail-outbound.json: webhook Header Auth (teşhis deseni) + Kapı veritaban
 
 test('Kapı çıktısı anahtar değerini taşımaz; gövde (subject) aynen geçer', async () => {
   const kapi = oku(MO).nodes.find((n) => n.name === 'Kapi: kimlik basligi + message_id').parameters.jsCode;
-  const r = (await kos(kapi, { $json: { headers: { [BASLIK]: SIR }, body: { message_id: ` ${UUID} `, subject: 'Konu' } } }))[0].json;
-  assert.deepEqual(r, { ok: true, reason: null, code: 200, body: { message_id: UUID, subject: 'Konu' } });
+  const r = (await kos(kapi, { $json: { headers: { [BASLIK]: SIR }, body: { message_id: ` ${UUID} `, subject: 'Konu', onay_id: ` ${ONAY.onay_id} `, content_sha: ONAY.content_sha } } }))[0].json;
+  assert.deepEqual(r, { ok: true, reason: null, code: 200, body: { message_id: UUID, subject: 'Konu', ...ONAY } });
   assert.ok(!JSON.stringify(r).includes(SIR));
 });
 
@@ -264,14 +291,19 @@ test('her /webhook/send-mail çağıranı (tüm akış dosyaları) aynı Header 
   try {
     for (const { n } of cag) {
       assert.equal(n.parameters.method, 'POST');
-      const r = await s.post(cagiranBasliklari(n), { message_id: UUID });
+      const r = await s.post(cagiranBasliklari(n), { message_id: UUID, ...ONAY });
       assert.equal(r.kod, 200, `${n.name}: ${r.kod} ${r.metin}`);
+      // BİLİNEN EKSİK (B13 çağıran tarafı, 3 Eki): bugünkü çağıran gövdesi onay taşımıyor → 403, gönderim 0.
+      // Çağıran onay_id + content_sha göndermeye başlayınca bu iki satır güncellenir.
+      assert.doesNotMatch(n.parameters.jsonBody, /onay_id|content_sha/, `${n.name}: artık onay taşıyor → testi güncelle`);
+      const bugun = await s.post(cagiranBasliklari(n), { message_id: UUID });
+      assert.deepEqual([bugun.kod, JSON.parse(bugun.metin).reason], [403, 'onay_gerekli'], n.name);
     }
     assert.equal(s.kayit.veritabani, cag.length);
     // kırmızı: kimliği kaldırılmış çağıran reddedilir ve denetçi onu adıyla yakalar
     const bozuk = kopya(cag[0].n);
     delete bozuk.parameters.authentication; delete bozuk.parameters.genericAuthType; delete bozuk.credentials;
-    assert.equal((await s.post(cagiranBasliklari(bozuk), { message_id: UUID })).kod, 403);
+    assert.equal((await s.post(cagiranBasliklari(bozuk), { message_id: UUID, ...ONAY })).kod, 403);
     assert.match(cagiranSorunu({ f: cag[0].f, n: bozuk }), /kimliksiz/);
   } finally { await s.kapat(); }
   // Teşhis çağrısı 403/429'da akışı düşürmez (neverError); Cron Retry sonraki mesaja geçer
@@ -308,6 +340,8 @@ const TEMEL = {
   gate_allowed: true, gate_reason: null, checks_run: [], checks_skipped: [],
   email_status: 'good', email_status_adres: 'sukru@ornek.com.tr', email_dogrulama: null,
   bugun_temas: 0, gunluk_temas_tavani: 1,
+  // 9. adım (onay kapısı) burada AÇIK: onaylı partideki queued ileti. Kendi vakaları aşağıda (§5).
+  batch_id: 'dddddddd-0000-4000-8000-000000000001', batch_status: 'approved',
 };
 const kapi = async (ek) => (await kos(KAPI(), { $json: { ...TEMEL, ...ek } }))[0].json;
 
@@ -405,4 +439,99 @@ test('cron-retry.json: lead başına tek mesaj (aynı koşuda ikinci temas yarı
   assert.match(q, /select distinct on \(m\.lead_id\)/);
   // Kutu başına 30/gün süzgeci (B8AaLbl6) dış katmanda; lead başına tek mesaj katmanı aynen içeride
   assert.match(q, /order by m\.lead_id, m\.created_at asc\s+\) lead_basina_ilk\s+\) kutu\s+where kutu_bugun \+ kutu_sira <= 30\s+order by created_at asc\s+limit 500;/);
+});
+
+// ── 5 · ONAY KAPISI · ikinci hat (Kapı kararı 9. adım) ──────────────────────
+// Site sözü: "Onayın olmadan dışarı hiçbir mesaj gitmez." (recla.app /) · "Her taslak onayınıza tabi" (/kosullar).
+// Bulgu (3 Eki 2026, $/Bilinc/orkestra/plan-anlik/20261003-MAIL-KAPISI-SONUC.md): canlı Kapı 1. adımda yalnız
+// sent/delivered/read/suppressed/blocked durduruyordu; 'drafted' iletiyi canlı düğümün birebir kopyası GEÇİRDİ.
+// Asıl kapı artık "Onay tuket (onay_tuket · B13)" (veritabanında, onay_kapisi_sinama.py). Bu adım ikinci hat:
+// durum yalnız queued | drafted (onaylanan taslak); partili ileti onaylı partide (approved · sending · sent =
+// cron-retry.json süzgeci); alan yoksa RET.
+const ONAY_VAKA = [
+  // [ad, satır farkı, beklenen block_reason (null = gider)]
+  ['drafted (onay_tuket geçtiyse onaylanan taslak) gider', { message_status: 'drafted' }, null],
+  ['drafted · onay bekleyen parti — KIRMIZI ÖRNEK', { message_status: 'drafted', batch_status: 'awaiting_approval' }, 'batch_not_approved'],
+  ['failed (sahip kuyrukta atladı)', { message_status: 'failed' }, 'not_approved_status_failed'],
+  ['received (GELEN ileti)', { message_status: 'received' }, 'not_approved_status_received'],
+  ['bounced', { message_status: 'bounced' }, 'not_approved_status_bounced'],
+  ['durum NULL', { message_status: null }, 'not_approved_status_null'],
+  ['durum büyük harf QUEUED (enum dışı)', { message_status: 'QUEUED' }, 'not_approved_status_QUEUED'],
+  ['parti onay bekliyor', { batch_status: 'awaiting_approval' }, 'batch_not_approved'],
+  ['parti taslak', { batch_status: 'draft' }, 'batch_not_approved'],
+  ['parti iptal', { batch_status: 'cancelled' }, 'batch_not_approved'],
+  ['parti satırı yok (left join NULL)', { batch_status: null }, 'batch_not_approved'],
+  ['parti durumu büyük harf APPROVED', { batch_status: 'APPROVED' }, 'batch_not_approved'],
+  ['partisiz outreach (onay approvals\'ta)', { batch_id: null, batch_status: null }, null],
+  ['eski sorgu (batch_id alanı yok)', { batch_id: undefined, batch_status: undefined, _sil: ['batch_id', 'batch_status'] }, 'approval_unknown'],
+  ['eski sorgu (yalnız batch_status yok)', { _sil: ['batch_status'] }, 'approval_unknown'],
+  ['onaylı parti · queued', {}, null],
+  ['parti sending · queued', { batch_status: 'sending' }, null],
+  ['parti sent · queued (kısmi gönderim sonrası kalan)', { batch_status: 'sent' }, null],
+  ['partisiz notice (teşhis formu onayı, alıcı istedi)', { batch_id: null, batch_status: null, kind: 'notice' }, null],
+];
+const onayKapi = async (ek) => {
+  const satir = { ...TEMEL, ...ek };
+  for (const a of ek._sil || []) delete satir[a];
+  delete satir._sil;
+  return (await kos(KAPI(), { $json: satir }))[0].json;
+};
+
+test('onay kapısı ikinci hat: onaysız parti / failed / received GEÇMEZ · izin listesi varsayılan RET', async (t) => {
+  const yanlis = [];
+  for (const [ad, ek, bek] of ONAY_VAKA) {
+    const r = await onayKapi(ek);
+    const gercek = r.can_send ? null : r.block_reason;
+    if (gercek !== bek) yanlis.push(`${ad}: ${gercek} (beklenen ${bek})`);
+  }
+  const k = ONAY_VAKA.filter((x) => x[2] !== null).length;
+  t.diagnostic(`onay: ${k} kırmızı + ${ONAY_VAKA.length - k} yeşil · yanlış ${yanlis.length}`);
+  assert.deepEqual(yanlis, []);
+});
+
+test('onay kapısı: GERÇEK sorgu satırlarıyla (supabase/tests/onay_kapisi_sinama.py --satir-yaz)', async (t) => {
+  const F = JSON.parse(fs.readFileSync(path.join(KOK, 'test', 'onay-kapisi-satirlar.json'), 'utf8'));
+  const BEK = {
+    partisiz_outreach: null, partisiz_notice: null,
+    onayli_queued: null, sending_queued: null, sent_queued: null,
+    bekleyen_queued: 'batch_not_approved', taslak_parti_queued: 'batch_not_approved', iptal_queued: 'batch_not_approved',
+    bekleyen_drafted: 'batch_not_approved', onayli_drafted: null,
+    onayli_failed: 'not_approved_status_failed',
+  };
+  assert.deepEqual(Object.keys(F.satirlar).sort(), Object.keys(BEK).sort());
+  for (const [ad, satir] of Object.entries(F.satirlar)) {
+    // Gerçek satır TEMEL'in onay alanlarını EZER (batch_id null dahil); öteki kapılar açık kalır.
+    const r = await kapi(satir);
+    assert.equal(r.can_send ? null : r.block_reason, BEK[ad], `${ad}: ${JSON.stringify(satir)}`);
+  }
+  t.diagnostic('gerçek satır: 11 vaka · failed + onaysız parti durur · onaylı parti, onaylı taslak ve partisiz ileti (onay approvals\'ta) gider');
+});
+
+test('onay kapısı: kalıcı engeller önce (durum yazımı değişmez) · onaysızda durum DEĞİŞMEZ · 422 · THROW yok', async () => {
+  const d = oku(MO);
+  const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
+  // Öncelik: ret/İYS/künye/temas önce yakalanır; onaysız partideki taslak bastırılmış alıcıdaysa sebep 'suppressed' kalır.
+  const bekleyen = { message_status: 'drafted', batch_status: 'awaiting_approval' };
+  assert.equal((await onayKapi({ ...bekleyen, suppressed: true })).block_reason, 'suppressed');
+  assert.equal((await onayKapi({ ...bekleyen, mersis_no: null })).block_reason, 'legal_identity_incomplete');
+  assert.equal((await onayKapi({ ...bekleyen, bugun_temas: 1 })).block_reason, 'daily_touch_cap');
+  // Onaysız partideki taslak onay kuyruğunda KALIR: block_status = mesajın kendi durumu.
+  const g = await onayKapi(bekleyen);
+  assert.equal(g.block_reason, 'batch_not_approved');
+  assert.equal(g.block_status, 'drafted');
+  const { dizi } = pgArgumanlar(d, 'messages.status = blocked/suppressed', null, { $json: g });
+  assert.deepEqual(kopya(dizi.slice(0, 3)), [UUID, 'drafted', 'batch_not_approved']);
+  assert.equal((await onayKapi({ batch_status: 'awaiting_approval' })).block_status, 'queued');
+  const yanit = (sebep) => ifadeCoz(by['Respond: engellendi'].parameters.responseCode,
+    { $: () => ({ first: () => ({ json: { block_reason: sebep } }) }) }, 'Respond: engellendi');
+  for (const s of ['not_approved_status_failed', 'batch_not_approved', 'approval_unknown']) {
+    assert.equal(yanit(s), 422, s);
+  }
+  const at = by['Uyum ihlali -> THROW'].parameters.jsCode;
+  const r = (await kos(at, { $: () => ({ first: () => ({ json: g }) }) }))[0].json;
+  assert.deepEqual(r, { ok: false, reason: 'batch_not_approved', thrown: false });
+  // Sorgu onayı GERÇEKTEN taşır: parti + durumu, left join (partisiz ileti satır kaybetmez).
+  const q = by['Mesaj + owner + alias'].parameters.query;
+  assert.match(q, /\bm\.batch_id,\s*\n\s*b\.status::text\s+as batch_status,/);
+  assert.match(q, /left join batches b on b\.id = m\.batch_id\n/);
 });

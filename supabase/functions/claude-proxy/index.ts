@@ -32,6 +32,14 @@ import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 // K41: ücretli Anthropic düşüş kilidi — tüm Anthropic çağrıları bu kapıdan.
 import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicKapisiKur } from "./anthropic-kapi.ts";
 import { INBOUND_SIR_BASLIK, inboundSirKontrol } from "./inbound-kapi.ts";
+// Onay kapısı — partisi onaylanmamış ileti hiçbir yeniden deneme yolundan çıkmaz (3 Eki 2026).
+import {
+  ONAYLI_PARTI_DURUMLARI,
+  PARTI_ONAY_SOZLESMESI,
+  partiOnayKaydiVarMi,
+  partiOnayliMi,
+  platformGonderimAcikMi,
+} from "./onay-kapisi.js";
 // Denetim çekirdeği — lead sitesi denetimi + draft kapısı (implementation_audit_tool.md).
 import {
   AUDIT_MAX_AGE_DAYS,
@@ -6858,6 +6866,14 @@ Deno.serve(async (req) => {
         byBatch[m.batch_id].push(m);
       }
 
+      // ⛔ B9 KILL SWITCH — platform_flags.send_enabled kapalıysa onay olsa da gönderim 0. Mesajlar queued kalır.
+      const { data: gonderimBayragi } = await admin.from("platform_flags")
+        .select("value").eq("key", "send_enabled").maybeSingle();
+      if (!platformGonderimAcikMi(gonderimBayragi)) {
+        return json({ ok: true, retried_batches: 0, total_sent: 0, old_abandoned: oldQueued.length,
+          durdu: "platform_send_disabled", errors: [] });
+      }
+
       let retriedBatches = 0;
       let totalSent = 0;
       const errors: string[] = [];
@@ -6867,6 +6883,23 @@ Deno.serve(async (req) => {
           .select("id, owner_id, channel_id, status, system_id")
           .eq("id", batchId).maybeSingle();
         if (!batch || !batch.channel_id) continue;
+        // ⛔ ONAY KAPISI — durum OKUNUYORDU ama denetlenmiyordu: onay bekleyen ya da iptal edilmiş
+        // partideki queued ileti burada drafted'a çevrilip dispatchEmailBatch'ten onaysız çıkardı.
+        // İzin listesi (cron-retry.json ile aynı), varsayılan RET; ileti queued kalır, 7 gün sonra failed.
+        if (!partiOnayliMi(batch)) {
+          errors.push(`batch ${batchId}: onaysız parti (${batch.status ?? "durum yok"}) — gönderilmedi, izinli: ${ONAYLI_PARTI_DURUMLARI.join("/")}`);
+          continue;
+        }
+        // ⛔ B4 ONAY KAYDI — parti durumu tek başına kanıt değil; approvals'ta bu partinin onaylanmış satırı yoksa RET.
+        const { data: onayKayitlari } = await admin.from("approvals")
+          .select("kind, subject_type, subject_id, status")
+          .eq("kind", PARTI_ONAY_SOZLESMESI.kind).eq("subject_type", PARTI_ONAY_SOZLESMESI.subject_type)
+          .eq("subject_id", batchId).eq("status", PARTI_ONAY_SOZLESMESI.status)
+          .limit(1);
+        if (!partiOnayKaydiVarMi(onayKayitlari, batchId)) {
+          errors.push(`batch ${batchId}: approvals'ta onay kaydı yok — gönderilmedi`);
+          continue;
+        }
 
         const { data: channel } = await admin.from("channels")
           .select("id, type, identifier, credentials, active, status, created_at")
