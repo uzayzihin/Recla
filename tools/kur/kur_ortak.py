@@ -157,7 +157,7 @@ def tarih_beyanlari(metin):
     """Sayfanın kendi tarih beyanları: [(alan, date)]. Biçimi tanınmayan 'Son güncelleme' None taşır."""
     b = [("dateModified", datetime.date.fromisoformat(m.group(2))) for m in _TARIH_JSONLD.finditer(metin)]
     b += [("Son güncelleme", tarih_coz(m.group(1)))
-          for m in re.finditer(r"Son güncelleme:\s*([^<\n]*)", metin)]
+          for m in re.finditer(r"Son güncelleme:\s*([^<\n\"]*)", metin)]   # tırnak: ana sayfanın TR sözlüğündeki JSON kopyası (Aşama 1)
     return b
 def tarih_yaz(metin, g):
     """Sayfanın bütün tarih beyanlarını g yapar. Dönüş (yeni metin, yazılan alan sayısı)."""
@@ -414,7 +414,9 @@ def adim_sayisi():
 def adim_cumlesi():
     """Mekanizma cümlesi (TR, EN), K51 ana sayfa kalıbı birebir: şema altı · / hizmet listesi · /yatirimci Mekanizma buradan basar."""
     tr, en = adim_sayisi()
-    return ("Recla %s adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder." % tr,
+    # Aşama 1 (3 Eki): "müşteri" → "alıcı" (COPY-SM 02-TASLAKLAR.md:10-11; hafıza musteri-kelimesi-yok). Cümle tek tanım: basılı
+    # cevap sayfaları ve llms.txt aynı commit'te birebir eşitlendi (cevap-ek 103 · 110 dahil).
+    return ("Recla %s adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen alıcıyı takip eder." % tr,
             "Recla works in %s steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers." % en)
 def canli_kat():
     kat = {}
@@ -481,7 +483,8 @@ def sema(m):
             hat(5, "M%d %d H320 V%d H%d%s" % (KUTU_X + KUTU_G, orta(2), orta(1), KUTU_X + KUTU_G + 4, OK_SOLA))]
     # Düğüm adımdır, robot değil (K51); bağlantı /robots#<rol> hizmet bölümüne gider (canli_kat "log").
     htr, hen = adim_sayisi()
-    baslik_tr = ("Recla'nın akışı: işletme gelir, %s adım sırayla işler, müşteri geri döner. İki çizgi organized'a geri döner: ölçüm ve tekrar. "
+    # Aşama 1 (3 Eki): "müşteri" → "alıcı"; Türkçe cümlede yalnız "organized" (anatomik bulgu 5) → robotun tam özel adı "run organized".
+    baslik_tr = ("Recla'nın akışı: işletme gelir, %s adım sırayla işler, alıcı geri döner. İki çizgi run organized'a geri döner: ölçüm ve tekrar. "
                  "Her adım düğümü kurulu sistem ve kayıt sayısını taşır, kadro sayfasındaki bölümüne bağlanır." % htr)
     baslik_en = ("Recla's flow: a business arrives, %s steps run in sequence, a customer comes back. Two lines return to organized: the measurement and the repeat. "
                  "Each step node carries its installed systems and record count, and links to its section on the crew page." % hen)
@@ -494,7 +497,7 @@ def sema(m):
       + robot(1, "organized", "teşhis eder", "diagnoses")
       + robot(2, "optimized", "kurar", "builds")
       + robot(3, "systemized", "takip eder", "follows up")      # ders kararı 5 (Bilinc/recla/kararlar-22eyl/5-uc-adim-cumlesi.md §4)
-      + yazi(4, "Müşteri", "Customer", "geri döner", "comes back")
+      + yazi(4, "Alıcı", "Customer", "geri döner", "comes back")
       + "</svg>"
       + '<p class="sema-alt">' + m.s(
           adim_cumlesi()[0] + " Soldaki çizgi tekrarı, sağdaki ölçümü geri götürür.",
@@ -736,7 +739,10 @@ import ipucu as _ipucu
 LEJANT_TR = "Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği."
 LEJANT_EN = "The small code beside a sentence is its Source Trail: the ID of the written rule behind it."
 IZ_NASIL_TR, IZ_NASIL_EN = _ipucu.IZ_NASIL_TR, _ipucu.IZ_NASIL_EN     # cümle ipucu.py'de (kapının 4. kuralı birebir arar)
-def legend(m): return '<p class="aciklama">'+m.s(LEJANT_TR+" "+IZ_NASIL_TR,LEJANT_EN+" "+IZ_NASIL_EN)+" "+k("SJ9l98kf")+"</p>"
+def legend(m, lejant=None):
+    # lejant: (tr, en) — kodu görünür metinden çıkan sayfa (ana sayfa, Aşama 1) "küçük kod" yerine "küçük işaret" der.
+    tr, en = lejant or (LEJANT_TR, LEJANT_EN)
+    return '<p class="aciklama">'+m.s(tr+" "+IZ_NASIL_TR,en+" "+IZ_NASIL_EN)+" "+k("SJ9l98kf")+"</p>"
 def canli_alan(m,ph_is,ph_sehir,metin_tr,metin_en,buton_tr,buton_en,kaynaklar):
     p1=m.ph(ph_is[0],ph_is[1]); p2=m.ph(ph_sehir[0],ph_sehir[1])
     return ('<div class="canli" data-isletmeni-yaz><div class="baslik"><i></i> '+m.s("İşletmeni yaz","Type your business")+'</div>'
@@ -891,6 +897,10 @@ def _jsonyaz(veri):
 #                                            olduğu için girdi). "Yapay zekâya kaynak olmak" satırı inşa ediliyor: GİRMEZ.
 KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Tek proje kurulumu", "Müşteri bulma",
                "Lead makinesi: doğrulanmış karar verici listesi", "Yapay zekâ görünürlüğü teşhisi"]
+# Aşama 1 (3 Eki): ana sayfa "müşteri" demiyor (hafıza musteri-kelimesi-yok; COPY-SM 02-TASLAKLAR.md:10-11 "alıcı"); ana sayfanın
+# kurum düğümü kendi görünür adlarını taşır. Kaynak cümleler (ana sayfa): "Alıcı kaçağı teşhisi: on beş dakikalık görüşme." ·
+# "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer." Öteki sayfalar KNOWS_ABOUT'u basmayı sürdürür (adları orada görünür).
+KNOWS_ABOUT_ANA = ["Alıcı kaçağı teşhisi", "Tek proje kurulumu", "Alıcı bulma"] + KNOWS_ABOUT[3:]
 # D6 · PCS Yazılım ↔ Recla (kullanıcı 25 Eyl: şirket PCS Yazılım Organizasyon Limited Şirketi; Recla onun ürünü ve markası).
 # Kurum düğümü (#kurum) ŞİRKETİ anlatır: tüzel ad, posta adresi, VKN, kuruluş, kurucu, şirket hesabı. Recla bir Brand düğümüdür
 # (#marka): ad, web adresi, logo, marka hesabı. Brand kurum düğümünün İÇİNDE durur, böylece #kurum'u basan her üretici (bas.py ·
@@ -916,7 +926,7 @@ MARKA_ID = "https://recla.app/#marka"
 def ld_marka():
     return {"@type":"Brand","@id":MARKA_ID,"name":KURUM["ad"],"url":KURUM["site"],"logo":KURUM["logo"],
       "image":KURUM["gorsel"],"sameAs":SOSYAL_MARKA}
-def ld_kurum():
+def ld_kurum(knows=None):
     uni, bolum = [x.strip() for x in KASE["egitim"].split(",", 1)]
     uni = re.sub(r"^İstanbul ", "", uni)                               # kurumun adı "Özyeğin Üniversitesi"; şehir adın parçası değil
     return {"@type":"Organization","@id":"https://recla.app/#kurum","name":KURUM_AD,"legalName":KURUM["yasal"],
@@ -928,7 +938,7 @@ def ld_kurum():
       "founder":{"@type":"Person","name":KASE["kurucu"],"alumniOf":{"@type":"CollegeOrUniversity","name":uni,
         "department":{"@type":"Organization","name":bolum}}},
       "brand":ld_marka(),
-      "knowsAbout":KNOWS_ABOUT,"areaServed":{"@type":"Country","name":"Türkiye"},
+      "knowsAbout":knows or KNOWS_ABOUT,"areaServed":{"@type":"Country","name":"Türkiye"},
       "contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":KURUM["mail"],
         "telephone":KURUM["tel"],"availableLanguage":["tr","en"]}]}
 def ld_sss(m):
@@ -939,10 +949,11 @@ def ld_sss(m):
 def ld_hizmet():
     # Zincir vaka (29 Eyl 19:11, kullanıcı "ucretsiz yok artik"): teşhis için ücretli/ücretsiz iddiası yok, Offer fiyat alanı taşımaz.
     # Hizmeti PCS Yazılım verir (provider), Recla markasıyla (brand). serviceType görünür metne dayanır (bkz. KNOWS_ABOUT notu).
-    return {"@type":"Service","@id":"https://recla.app/#hizmet","name":"Müşteri kaçağı teşhisi ve tek proje kurulumu",
-      "serviceType":"Müşteri kaçağı teşhisi","provider":{"@id":"https://recla.app/#kurum"},"brand":{"@id":MARKA_ID},
+    # Aşama 1 (3 Eki): yalnız ana sayfada basılır; ad ve tür ana sayfanın görünür adıyla ("Alıcı kaçağı teşhisi").
+    return {"@type":"Service","@id":"https://recla.app/#hizmet","name":"Alıcı kaçağı teşhisi ve tek proje kurulumu",
+      "serviceType":"Alıcı kaçağı teşhisi","provider":{"@id":"https://recla.app/#kurum"},"brand":{"@id":MARKA_ID},
       "areaServed":{"@type":"Country","name":"Türkiye"},"availableLanguage":["tr","en"],
-      "description":"On beş dakikalık teşhisle işletmenin müşteri kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.",
+      "description":"On beş dakikalık teşhisle işletmenin alıcı kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.",
       "offers":[
         {"@type":"Offer","name":"Teşhis","description":"On beş dakikalık görüşme, yükümlülük yok."},
         {"@type":"Offer","name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."},
@@ -952,9 +963,9 @@ def ld_site():
     # "isPartOf": #site diyordu ama o sayfalarda WebSite düğümü yoktu (25 Eyl, test/kurum-jsonld.test.mjs yakaladı).
     return {"@type":"WebSite","@id":"https://recla.app/#site","url":KURUM["site"],"name":KURUM["ad"],
       "publisher":{"@id":"https://recla.app/#kurum"},"inLanguage":["tr","en"]}
-def ld(m=None,sayfa=None,ekstra=None):
+def ld(m=None,sayfa=None,ekstra=None,knows=None):
     """Tek @graph bloğu: Organization + WebSite + (varsa) FAQPage + Service + sayfa düğümü."""
-    g=[ld_kurum(),ld_site()]
+    g=[ld_kurum(knows),ld_site()]
     if m is not None:
         f=ld_sss(m)
         if f: g.append(f)

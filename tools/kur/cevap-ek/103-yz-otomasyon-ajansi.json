@@ -174,7 +174,7 @@
     "bloklar": [
      {
       "tur": "p",
-      "tr": "Recla’yı Recla’nın robotları inşa ediyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Satış görüşmesini insan yapar; dışarı çıkan işte son onay insanındır.",
+      "tr": "Recla’yı Recla’nın robotları inşa ediyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen alıcıyı takip eder. Satış görüşmesini insan yapar; dışarı çıkan işte son onay insanındır.",
       "en": "Recla’s robots are building Recla. Recla works in three steps: first it diagnoses the leak, then it builds the system that closes it, then it follows up with incoming customers. A person runs the sales call; the final approval on anything that goes out is a person's.",
       "iz": [
        "SJ9l98kf",
@@ -326,7 +326,7 @@
   "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
   "The price of the Starter and of the subscription is given in the call, after the scope is written.",
   "Recla’yı Recla’nın robotları inşa ediyor.",
-  "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder."
+  "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen alıcıyı takip eder."
  ],
  "sayi_kaynak": {},
  "k51_alinti": [
