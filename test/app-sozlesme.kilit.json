@@ -1,11 +1,13 @@
 {
   "tablo": [
+    "approvals",
     "batch_leads",
     "batches",
     "channels",
     "chat_messages",
     "chat_sessions",
     "daily_counters",
+    "events",
     "leads",
     "messages",
     "offers",
@@ -13,6 +15,8 @@
     "upgrade_requests"
   ],
   "rpc": [
+    "app_robot_hareket_oku",
+    "kaynak_izi_oku",
     "motor_kurallari",
     "son_hareket",
     "uyum_durumu",
@@ -64,6 +68,7 @@
     "recla-convos-panel",
     "recla-inbound-",
     "recla-inflight-",
+    "recla-kaynak-izi",
     "recla-msgs"
   ]
 }
