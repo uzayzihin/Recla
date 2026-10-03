@@ -28,6 +28,7 @@
   ],
   "proxy": [
     "admin/",
+    "admin/ben",
     "approve-batch",
     "chat",
     "draft",

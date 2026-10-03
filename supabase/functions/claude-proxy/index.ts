@@ -5704,6 +5704,10 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
     });
   }
 
+  // /app yönetici butonunun görünürlüğü buradan: istemcide liste yok (3 Eki KVKK §3.1).
+  // Kapıyı geçen her çağrı yöneticidir; cevap yalnız true/false taşır, adres taşımaz.
+  if (resource === "ben" && req.method === "GET") return json({ admin: true });
+
   return err(`unknown admin resource: ${resource}`, 404);
 }
 

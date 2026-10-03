@@ -8974,19 +8974,29 @@ function showHelpSheet(){
 // ─── Platform admin (PCS) sheet ─────────────────────────────────────────
 // PCS olarak, kullanıcıların upgrade
 // taleplerini ve genel platform durumunu görür.
-const RECLA_SUPER_ADMINS = new Set([
-  'thereader@uzayzihin.com',
-  'intentionalreader@gmail.com', // legacy, decoupling sonrası kaldırılacak
-]);
+// Yönetici kararı SUNUCUDA verilir (claude-proxy handleAdmin kapısı): istemcide
+// yönetici listesi YOK; buton görünürlüğü yalnız sunucunun cevabından gelir.
+// 3 Eki KVKK ölçümü (20261003-KVKK-ROBOTS-SONUC §3.1): eski istemci listesi
+// kişisel posta adresini sayfa kaynağında herkese gösteriyordu.
 async function _reclaUpdateAdminVisibility(){
   const btn = document.getElementById('rc-d-admin-btn');
   if (!btn) return;
+  btn.hidden = true;
   const sb = window.RECLA?.supabase;
-  if (!sb) { btn.hidden = true; return; }
+  if (!sb) return;
   try {
-    const { data: { user } } = await sb.auth.getUser();
-    const email = (user?.email || '').toLowerCase();
-    btn.hidden = !RECLA_SUPER_ADMINS.has(email);
+    const { data: { session } } = await sb.auth.getSession();
+    const supaUrl = localStorage.getItem('recla.supabase_url');
+    const supaKey = localStorage.getItem('recla.supabase_anon_key');
+    if (!session?.access_token || !supaUrl || !supaKey) return;
+    const resp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/admin/ben`, {
+      headers: { 'Authorization': `Bearer ${session.access_token}`, 'apikey': supaKey },
+    });
+    const data = await resp.json().catch(() => ({}));
+    // Yeni proxy: 200 {admin:true}. Yayındaki eski proxy 'ben'i tanımaz ama bu
+    // 404'e YALNIZ yönetici kapısını geçen ulaşır (401/403 kapıda döner).
+    btn.hidden = !((resp.ok && data.admin === true) ||
+      (resp.status === 404 && /^unknown admin resource/.test(data.error || '')));
   } catch (_) { btn.hidden = true; }
 }
 window._reclaUpdateAdminVisibility = _reclaUpdateAdminVisibility;
@@ -11481,7 +11491,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
     <button class="rc-email-toggle" id="rc-email-toggle" type="button">✉ Email ile devam</button>
     <div class="rc-email-form" id="rc-email-form" hidden>
       <label>Email</label>
-      <input id="rc-email-addr" type="email" placeholder="thereader@uzayzihin.com" autocomplete="email" />
+      <input id="rc-email-addr" type="email" placeholder="ornek@isletmen.com" autocomplete="email" />
       <label>Şifre</label>
       <input id="rc-email-pw" type="password" placeholder="••••••••" autocomplete="current-password" />
       <div class="rc-row">
