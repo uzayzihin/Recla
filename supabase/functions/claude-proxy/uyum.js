@@ -1309,6 +1309,27 @@ export function bolgeAdresKapisi(email, bolge, ops = {}) {
   return sonuc(false, `${k.ad} · ${TUR_ADI[tur]}: ${HUCRE_ANLAMI[hucre]}${kvkk}`, k.dayanak);
 }
 
+/**
+ * Lead kaydı üstünden kapı — elle yazılan, CSV'den gelen ya da önceden kayıtlı
+ * `lead.email` için (Hunter dışı yollar, gönderim anı). Bölge kayıttan okunur;
+ * `ops.bolge` yalnız kullanıcının bu çağrıda yazdığı ülkedir.
+ * Dönüş adresi İÇERMEZ: ret yanıtı modele/kullanıcıya adres sızdırmasın.
+ * @param {object} lead
+ * @param {string} [email] verilmezse lead.email
+ * @param {{bolge?: string, bicim?: string, alanAdi?: string|null}} [ops]
+ */
+export function leadAdresKapisi(lead, email, ops = {}) {
+  const e = email ?? lead?.email;
+  // Gelen iletiyle açılan lead (source "inbound_*"): adresi karşı taraf bize
+  // yazarak verdi; ona cevap soğuk gönderim değildir (SKILL §2 kapısı
+  // outreach içindir; denetçi #132 O2 :5414). Yalnız kayıtlı adresin kendisi.
+  if (String(lead?.source ?? "").startsWith("inbound_") && e && e === lead?.email) {
+    return { kabul: true, tur: adresTuru(e), bolge: leadBolgesi(lead), sebep: "kişi bize kendisi yazdı (gelen ileti) — soğuk gönderim değil", dayanak: "SKILL §2" };
+  }
+  const bolge = String(ops.bolge ?? "").trim().toUpperCase() || leadBolgesi(lead);
+  return bolgeAdresKapisi(e, bolge, { bicim: ops.bicim, alanAdi: ops.alanAdi || undefined });
+}
+
 /** Taslak istemindeki "kural 10" — bölgeye göre. Ders cümlesi (karar vericiye
  *  yaz, rol kutusuna yazma: THAiMzs3 vtt:101-121) yalnız kişi adlı kurumsal
  *  adresin İZİNLİ olduğu bölgede kalır; Türkiye'de yasal küme rol kutusudur. */

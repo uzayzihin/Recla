@@ -148,10 +148,157 @@ test("index.ts: kural 10 bölgeye bağlı, iki Hunter yolu bölge kapısından g
   assert.equal(bolgeOku.length, 2, "Hunter yollarından biri bölgeyi lead kaydından okumuyor");
   assert.ok(!/kvkkFiltresi\(e\.value\)/.test(INDEX), "bölgesiz kvkkFiltresi çağrısı kaldı");
   // recla_enrich_emails bölgeyi okuyabilmek için raw seçer; auto-enrich place_id ile eşler.
-  assert.match(INDEX, /\.select\("id, business_name, website, email, raw"\)/);
+  assert.match(INDEX, /\.select\("id, business_name, website, email, raw, source"\)/);
   assert.match(INDEX, /bolgeByPlace\.get\(lead\.place_id\)/);
   // Elenen adres sonuçta dönmez: ret yalnız tür + sebep (+ dayanak).
-  assert.ok(!/ret = kapi[^;]*email: x\.e/.test(INDEX), "ret listesi adresi taşıyor");
+  // (denetçi #132: eski dar regex 'adres: x.e.value' mutantını kaçırıyordu) — map gövdesi x.e'ye hiç dokunmaz.
+  const retMap = [...INDEX.matchAll(/const ret = kapi\.filter\(\(x\) => !x\.k\.kabul\)\.map\(\(x\) => \(\{([^}]*)\}\)\)/g)].map((m) => m[1]);
+  assert.equal(retMap.length, 2, "iki Hunter yolunun ret listesi bulunamadı");
+  for (const govde of retMap) {
+    assert.ok(!/x\.e\b/.test(govde), `ret listesi adres nesnesine dokunuyor: ${govde}`);
+    const anahtar = govde.split(",").map((p) => p.split(":")[0].trim()).filter(Boolean);
+    assert.ok(anahtar.every((k) => ["tur", "sebep", "dayanak"].includes(k)), `ret listesinde fazla alan: ${anahtar}`);
+  }
   // Sohbet istemindeki araç tarifi artık karar verici adresini Türkiye'de istemiyor.
   assert.ok(!INDEX.includes("Sadece karar vericilerin (Owner, Founder, Head of Sales, Operations Manager) doğrulanmış maillerine odaklanılmalı"));
+});
+
+// ── Onarım 2 (denetçi #132): bütün hücreler · lead yolu · update/add_lead gövdesi ──
+
+// §3.1'den BAĞIMSIZ kopya: otomatik yolda kabul eden hücreler (geri kalan her hücre ret).
+const KABUL = new Set([
+  "TR|rol|", "US|rol|", "US|kisi|", "US|kisisel|", "FR|rol|", "FR|kisi|", "ES|kisi|",
+  "SG|rol|", "SG|kisi|", "SG|kisisel|", "GB|rol|tuzel", "GB|kisi|tuzel", "SE|rol|tuzel", "SE|kisi|tuzel",
+  // tüzel biçim, biçimsiz izinli hücreyi kapatmaz
+  "TR|rol|tuzel", "US|rol|tuzel", "US|kisi|tuzel", "US|kisisel|tuzel", "FR|rol|tuzel", "FR|kisi|tuzel",
+  "ES|kisi|tuzel", "SG|rol|tuzel", "SG|kisi|tuzel", "SG|kisisel|tuzel",
+]);
+const BOLGELER = ["TR", "US", "GB", "FR", "NL", "IE", "SE", "DE", "ES", "IT", "CA", "JP", "AU", "NZ", "BR", "AR", "SG", "AE"];
+const TUR_ORNEK = { rol: "info@ornek.example", kisi: "ayse.kaya@ornek.example", kisisel: "ornek@gmail.com" };
+
+test("bolgeAdresKapisi: 18 bölge × 3 tür × 2 biçim — her hücre §3.1'e uyar", () => {
+  assert.deepEqual(Object.keys(U.BOLGE_ADRES_KURALI).sort(), [...BOLGELER].sort(), "bölge anahtarları 18 değil");
+  let say = 0;
+  for (const b of BOLGELER) for (const [tur, email] of Object.entries(TUR_ORNEK)) for (const bicim of ["", "tuzel"]) {
+    const r = U.bolgeAdresKapisi(email, b, bicim ? { bicim } : {});
+    assert.equal(r.tur, tur, `${b} ${email} tür`);
+    assert.equal(r.kabul, KABUL.has(`${b}|${tur}|${bicim}`), `${b} · ${tur} · ${bicim || "biçimsiz"}: ${r.sebep}`);
+    assert.ok(!JSON.stringify(r).includes(email), `${b} ${tur}: sonuç adresi taşıyor`);
+    say++;
+  }
+  assert.equal(say, 108);
+});
+
+test("leadAdresKapisi: kayıtlı adres bölgesine göre; gelen ileti istisnası yalnız kendi adresi", () => {
+  assert.equal(typeof U.leadAdresKapisi, "function");
+  const trLead = { email: "ayse.kaya@ornekfirma.com.tr", raw: { country: "TR" }, source: "manual" };
+  const r1 = U.leadAdresKapisi(trLead);
+  assert.equal(r1.kabul, false); assert.match(r1.sebep, /KVKK/);
+  assert.ok(!JSON.stringify(r1).includes("ayse.kaya"), "ret sonucu adresi taşıyor");
+  assert.equal(U.leadAdresKapisi({ ...trLead, email: "info@ornekfirma.com.tr" }).kabul, true);
+  assert.equal(U.leadAdresKapisi({ email: "info@ornekfirma.com.tr", raw: null }).kabul, false, "bölgesiz kayıtlı adres geçti");
+  assert.equal(U.leadAdresKapisi({ raw: {} }, "jane.doe@acme.example", { bolge: "us" }).kabul, true, "kullanıcının yazdığı bölge okunmadı");
+  // Gelen ileti: karşı taraf bize yazdı → kendi adresine cevap kapıdan geçer; başka adres geçmez.
+  const gelen = { email: "ornek.kisi@gmail.com", raw: null, source: "inbound_email" };
+  assert.equal(U.leadAdresKapisi(gelen).kabul, true);
+  assert.equal(U.leadAdresKapisi(gelen, "baska.kisi@gmail.com").kabul, false);
+  assert.equal(U.leadAdresKapisi({ ...gelen, source: "manual" }).kabul, false);
+});
+
+// update/add_lead işleyici gövdesini index.ts'ten çıkarıp sahte veritabanıyla koştur (Deno yok).
+import { stripTypeScriptTypes } from "node:module";
+function isleyici(ad) {
+  const bas = INDEX.indexOf(`case "${ad}": {`);
+  assert.ok(bas > 0, `${ad} bulunamadı`);
+  const gIlk = INDEX.indexOf("{", bas) + 1;
+  let d = 1, i = gIlk;
+  for (; d > 0 && i < INDEX.length; i++) { if (INDEX[i] === "{") d++; else if (INDEX[i] === "}") d--; }
+  const govde = INDEX.slice(gIlk, i - 1);
+  const js = stripTypeScriptTypes(`async function f(input: any, ctx: any, leadAdresKapisi: any, extractRealCorporateDomain: any) {${govde}}`);
+  return new Function(`${js}; return f;`)();
+}
+function sahteDb(mevcut) {
+  const yazilan = [];
+  const kur = () => {
+    const q = { _islem: "select", _veri: null };
+    for (const m of ["select", "eq", "in", "neq"]) q[m] = () => q;
+    q.update = (v) => { q._islem = "update"; q._veri = v; return q; };
+    q.insert = (v) => { q._islem = "insert"; q._veri = v; return q; };
+    q.maybeSingle = async () => {
+      if (q._islem === "select") return { data: mevcut, error: null };
+      yazilan.push({ islem: q._islem, veri: q._veri });
+      return { data: { id: "L1", ...(mevcut ?? {}), ...q._veri }, error: null };
+    };
+    return q;
+  };
+  return { yazilan, ctx: { admin: { from: () => kur() }, owner: { id: "O1", meta: {} } } };
+}
+const alanAdi = (w) => (w ? String(w).replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0] : null);
+
+test("recla_update_lead / recla_add_lead: kapıdan geçmeyen e-posta kayda geçmez, yanıtta adres yok", async () => {
+  const upd = isleyici("recla_update_lead");
+  const add = isleyici("recla_add_lead");
+  const K = U.leadAdresKapisi;
+
+  // update · TR kişi adlı → email yazılmaz (yalnız adres verildi → hata), yanıtta adres yok
+  let db = sahteDb({ id: "L1", website: "https://ornekfirma.com.tr", raw: { country: "TR" } });
+  let r = await upd({ lead_id: "L1", email: "ayse.kaya@ornekfirma.com.tr" }, db.ctx, K, alanAdi);
+  assert.equal(db.yazilan.length, 0, "TR kişi adlı adres yazıldı");
+  assert.ok(!r.content.includes("ayse.kaya"), "yanıt adresi taşıyor");
+  assert.match(r.content, /E-posta yazılmadı/);
+
+  // update · TR kişi adlı + not → not yazılır, email yazılmaz
+  db = sahteDb({ id: "L1", website: "https://ornekfirma.com.tr", raw: { country: "TR" } });
+  r = await upd({ lead_id: "L1", email: "ayse.kaya@ornekfirma.com.tr", notes: "ara" }, db.ctx, K, alanAdi);
+  assert.equal(db.yazilan.length, 1); assert.equal(db.yazilan[0].veri.email, undefined); assert.equal(db.yazilan[0].veri.notes, "ara");
+  assert.match(r.content, /E-posta yazılmadı/); assert.ok(!r.content.includes("ayse.kaya"), "kısmi güncelleme yanıtı adresi taşıyor");
+
+  // update · TR rol kutusu → yazılır
+  db = sahteDb({ id: "L1", website: "https://ornekfirma.com.tr", raw: { country: "TR" } });
+  await upd({ lead_id: "L1", email: "info@ornekfirma.com.tr" }, db.ctx, K, alanAdi);
+  assert.equal(db.yazilan[0]?.veri.email, "info@ornekfirma.com.tr");
+
+  // update · bölgesiz kayıt → yazılmaz; kullanıcı bolge yazarsa raw.country'ye işlenir ve kapı onu okur
+  db = sahteDb({ id: "L1", website: null, raw: null });
+  await upd({ lead_id: "L1", email: "jane.doe@acme.example" }, db.ctx, K, alanAdi);
+  assert.equal(db.yazilan.length, 0, "bölgesiz lead'e adres yazıldı");
+  db = sahteDb({ id: "L1", website: null, raw: { rating: 4 } });
+  await upd({ lead_id: "L1", email: "jane.doe@acme.example", bolge: "us" }, db.ctx, K, alanAdi);
+  assert.equal(db.yazilan[0]?.veri.email, "jane.doe@acme.example");
+  assert.deepEqual(db.yazilan[0]?.veri.raw, { rating: 4, country: "US" });
+
+  // add · bölgesiz → lead eklenir, email eklenmez; TR + gmail → eklenmez; TR + info@ → eklenir
+  db = sahteDb(null);
+  r = await add({ business_name: "Örnek", email: "info@ornekfirma.com.tr" }, db.ctx, K, alanAdi);
+  assert.equal(db.yazilan[0].veri.email, undefined, "bölgesiz manuel lead'e adres yazıldı");
+  assert.ok(!r.content.includes("info@ornekfirma"), "yanıt reddedilen adresi taşıyor");
+  db = sahteDb(null);
+  await add({ business_name: "Örnek", email: "ornekfirma@gmail.com", bolge: "TR" }, db.ctx, K, alanAdi);
+  assert.equal(db.yazilan[0].veri.email, undefined);
+  db = sahteDb(null);
+  await add({ business_name: "Örnek", email: "info@ornekfirma.com.tr", bolge: "TR" }, db.ctx, K, alanAdi);
+  assert.equal(db.yazilan[0].veri.email, "info@ornekfirma.com.tr");
+  assert.deepEqual(db.yazilan[0].veri.raw, { country: "TR" });
+});
+
+test("index.ts: gönderim ve taslak yolları kayıtlı adresi yeniden sınar", () => {
+  const blok = (bas, son) => { const i = INDEX.indexOf(bas); assert.ok(i > 0, bas); return INDEX.slice(i, INDEX.indexOf(son, i)); };
+  const yollar = {
+    "recla_send_email": blok('case "recla_send_email": {', "gmail/v1/users/me/messages/send"),
+    "dispatchEmailBatch": blok("async function dispatchEmailBatch(", "gmail/v1/users/me/messages/send"),
+    "taslak (send_batch)": blok('const draftSysFor = (l: any)', "const auditBlock = buildDraftAuditBlock(auditByLead.get(leadId)"),
+    "enrich kayıtlı adres": blok('case "recla_enrich_emails": {', "const domain = extractRealCorporateDomain(lead.website);"),
+  };
+  for (const [ad, metin] of Object.entries(yollar)) {
+    const m = metin.match(/const (\w+) = leadAdresKapisi\(lead, lead\.email/);
+    assert.ok(m, `${ad}: kayıtlı adres kapıdan geçmiyor`);
+    assert.ok(new RegExp(`!${m[1]}\\.kabul|${m[1]}\\.kabul\\s*\\?`).test(metin), `${ad}: kapı sonucu kullanılmıyor`);
+    // ret mesajında adres yok
+    for (const satir of metin.split("\n").filter((s) => /hukuk kapısından geçme|Mail gönderilmedi — \$\{adresKapi/.test(s))) {
+      assert.ok(!/lead\.email/.test(satir), `${ad}: ret iletisi adresi taşıyor: ${satir.trim()}`);
+    }
+  }
+  // Gönderim selektleri bölge + istisna alanlarını okur.
+  assert.match(yollar["recla_send_email"], /select\("id, email, business_name, contact_name, website, raw, source"\)/);
+  assert.match(yollar["dispatchEmailBatch"], /select\("id, email, business_name, website, raw, source"\)/);
 });
