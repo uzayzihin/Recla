@@ -455,7 +455,9 @@ def hak_govde():
       '    <li><b>Web sayfaları ve formlar:</b> Vercel (sayfalar global CDN\'de; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>\n'
       '    <li><b>Sunucu:</b> Amazon Web Services (AWS EC2 · Frankfurt / Almanya; n8n self-host)</li>\n'
       '    <li><b>Veritabanı:</b> Supabase Postgres (AWS eu-central-1 · Frankfurt / Almanya)</li>\n'
-      '    <li><b>AI:</b> Anthropic Claude API (Recla’nın beyni)</li>\n'
+      # Şef K2 (3 Eki 23:4x): canlıda uygulamanın yapay zekâsı yalnız Gemini ücretsiz kota (ANTHROPIC_FALLBACK_ENABLED yok); siteyi ve
+      # kodu yazan robotlar Claude (IDDIA-KANIT #4: 30/30 commit Claude ortak yazarlı). Söz 20261003-COPY-IKI-SOZ SM çıktısından türedi.
+      '    <li><b>Yapay zekâ:</b> Google Gemini (Recla uygulaması, bugün ücretsiz kota) · Anthropic Claude (siteyi ve kodu yazan robotlar)</li>\n'
       '    <li><b>E-posta:</b> Resend altyapı</li>\n'
       '  </ul>\n\n'
       # İddia #5 çürüdü (plan-anlik/20261003-IDDIA-KANIT-SONUC.md:40): kod kişisel GitHub hesabında (type=User), Vercel takımı
@@ -510,6 +512,29 @@ KOS_DEGIS = [
   'gönderilen içerik Google\'ın ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir; Google bu kotaya '
   'gizli ya da kişisel bilgi gönderilmemesini ister.</li>'),
 ]
+# --- /gizlilik · şef K3 (3 Eki 23:4x): "no training" sözü kullanıcının 23:2x kararının aynı sözü. Aydınlatma metninde veri işleyen
+# ölçülen olguyla birebir: uygulamanın yapay zekâsı Gemini ücretsiz kota (claude-proxy index.ts:913, :3327), ücretli Anthropic düşüşü
+# canlıda kapalı (ANTHROPIC_FALLBACK_ENABLED yok, K41). Google koşulu birebir: 20261003-COPY-IKI-SOZ/ham/gemini-terms.txt. Sayfa elle
+# yazılmış; düzeltme burada tutulur ki yeniden basımda kaybolmasın. Hukuki taahhüt eklenmez.
+GIZ_DEGIS = [
+ ('<li><b>Recla beyni eğitmek:</b> HAYIR. Verileriniz Anthropic Claude\'a giderek model eğitiminde kullanılmaz. Anthropic API "no training" modunda çağrılır</li>',
+  '<li><b>Yapay zekâ:</b> Recla uygulamasındaki yapay zekâ bugün Google Gemini\'nin ücretsiz kotasıyla çalışır. Google\'ın koşullarına göre '
+  'bu kotada gönderilen içerik Google\'ın ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir; '
+  'Google bu kotaya gizli ya da kişisel bilgi gönderilmemesini ister.</li>'),
+ ('<li><b>Anthropic</b> (Recla AI, "no training" modu)</li>',
+  '<li><b>Google</b> (Gemini: Recla uygulamasının yapay zekâsı, ücretsiz kota)</li>\n'
+  '    <li><b>Anthropic</b> (Claude: uygulamada yalnız yedek yol, bugün kapalı)</li>'),
+]
+def gizlilik_metin():
+    p = HEDEF/"gizlilik.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8"); d = 0
+    for a, b in GIZ_DEGIS:
+        if a in s: s = s.replace(a, b, 1); d += 1
+    if "no training" in s: raise SystemExit("kur_cerceve: /gizlilik'te 'no training' kaldı (GIZ_DEGIS eski metni bulamadı). BASILMADI")
+    if d: p.write_text(s, encoding="utf-8")
+    return "%d değişiklik" % d
+
 def kosullar_metin():
     p = HEDEF/"kosullar.html"
     if not p.exists(): return "dosya yok"
@@ -1011,6 +1036,7 @@ body{flex-direction:column}
     print("  hakkimizda metin:", hakkimizda_metin())
     print("  hakkimizda gövde:", hakkimizda_govde())
     print("  kosullar metin:", kosullar_metin())
+    print("  gizlilik metin:", gizlilik_metin())
     print("  em dash:", em_dash_temizle())
     print("  satin-al:", satin_al_temizle())
     print("  AA karşıtlık:", aa_karsitlik())
