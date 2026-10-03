@@ -510,6 +510,12 @@ KOS_DEGIS = [
  # Gemini ücretsiz anahtarını kullanır (claude-proxy index.ts:111-119, :913, :3327) ve canlıda ANTHROPIC_FALLBACK_ENABLED yok (K41 kapalı).
  # Gemini API koşulları ücretsiz kotada içeriği ürün geliştirmede kullanır, insan inceleyici okur, gizli/kişisel bilgi istemez
  # (20261003-COPY-IKI-SOZ/ham/gemini-terms.txt). Madde yalnız bugünkü olguyu söyler; hukuki taahhüt eklemez.
+ # Şef K4 (4 Eki 00:0x): §6 ve §7 sağlayıcı satırları aynı olgu (uygulamada Gemini; Anthropic yalnız kapalı yedek yol).
+ # §7'deki "yedek planlarımız var" sözüne DOKUNULMADI (şef kararı; iddia #14 çürüdü, ayrı iş: IDDIA-KANIT-SONUC.md:49).
+ ('<li>Recla, Anthropic\'in Claude API\'sini kullanır</li>',
+  '<li>Recla uygulamasındaki yapay zekâ bugün Google Gemini\'yle çalışır; Anthropic Claude uygulamada yalnız yedek yoldur ve bugün kapalıdır</li>'),
+ ('<li>3. taraf servis kesintilerinden (Anthropic, Resend, Meta) sorumlu değiliz, ama yedek planlarımız var</li>',
+  '<li>3. taraf servis kesintilerinden (Google, Anthropic, Resend, Meta) sorumlu değiliz, ama yedek planlarımız var</li>'),
  ('<li>Recla\'nın AI eğitimi için verileriniz kullanılmaz (Anthropic "no training" modunda)</li>',
   '<li>Recla uygulamasındaki yapay zekâ bugün Google Gemini\'nin ücretsiz kotasıyla çalışır. Google\'ın koşullarına göre bu kotada '
   'gönderilen içerik Google\'ın ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir; Google bu kotaya '
@@ -535,6 +541,26 @@ def gizlilik_metin():
     for a, b in GIZ_DEGIS:
         if a in s: s = s.replace(a, b, 1); d += 1
     if "no training" in s: raise SystemExit("kur_cerceve: /gizlilik'te 'no training' kaldı (GIZ_DEGIS eski metni bulamadı). BASILMADI")
+    if d: p.write_text(s, encoding="utf-8")
+    return "%d değişiklik" % d
+
+# --- /kvkk · şef K4 (4 Eki 00:0x): aydınlatma metninin veri işleyen tablosunda Google Gemini satırı yoktu, Anthropic "Recla (Claude API)
+# için AI işlemleri" diyordu; ölçülen olgu: uygulamanın yapay zekâsı Gemini ücretsiz kota, Anthropic yalnız kapalı yedek yol (K41).
+# Gemini yer olgusu Google koşulundan birebir (ham/gemini-terms.txt): "may be stored transiently or cached in any country in which
+# Google or its agents maintain facilities". Sayfa elle yazılmış; düzeltme burada tutulur. Hukuki taahhüt eklenmez.
+KVKK_DEGIS = [
+ ('<tr><td>Anthropic</td><td>Recla (Claude API) için AI işlemleri</td><td>AWS</td></tr>',
+  '<tr><td>Google (Gemini API)</td><td>Recla uygulamasının yapay zekâsı (ücretsiz kota: Google\'ın koşullarına göre içerik Google\'ın ürünlerini '
+  'geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir)</td><td>Global · Google\'ın tesis bulundurduğu ülkeler</td></tr>\n'
+  '      <tr><td>Anthropic</td><td>Claude: uygulamada yalnız yedek yol, bugün kapalı</td><td>AWS</td></tr>'),
+]
+def kvkk_metin():
+    p = HEDEF/"kvkk.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8"); d = 0
+    for a, b in KVKK_DEGIS:
+        if a in s: s = s.replace(a, b, 1); d += 1
+    if "Google (Gemini API)" not in s: raise SystemExit("kur_cerceve: /kvkk işleyen tablosunda Gemini satırı yok (KVKK_DEGIS eski metni bulamadı). BASILMADI")
     if d: p.write_text(s, encoding="utf-8")
     return "%d değişiklik" % d
 
@@ -1040,6 +1066,7 @@ body{flex-direction:column}
     print("  hakkimizda gövde:", hakkimizda_govde())
     print("  kosullar metin:", kosullar_metin())
     print("  gizlilik metin:", gizlilik_metin())
+    print("  kvkk metin:", kvkk_metin())
     print("  em dash:", em_dash_temizle())
     print("  satin-al:", satin_al_temizle())
     print("  AA karşıtlık:", aa_karsitlik())
