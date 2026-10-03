@@ -40,7 +40,8 @@ test('menüde ders adları yok, dört iş var', () => {
   const side = APP.slice(APP.indexOf('<div id="rc-side"'), APP.indexOf('<div id="rc-main">'));
   for (const eski of ['Strategic-Marketing', 'AI-Automation', 'Business-Mastery', 'Onay-Komuta', 'Çıktılar', 'Projeler'])
     assert.ok(!side.includes(eski), `yan menüde "${eski}"`);
-  for (const yeni of ['Sohbet', 'Onay bekleyenler', 'Gelen cevaplar', 'Müşteriler', 'Ayarlar', 'Yardım'])
+  // 0095: "Onay bekleyenler" → "Onay" (03-ANAYASA S4: "Sheduled yerine Onay")
+  for (const yeni of ['Sohbet', '</svg>Onay<span', 'Gelen cevaplar', 'Müşteriler', 'Ayarlar', 'Yardım'])
     assert.ok(side.includes(yeni), `yan menüde "${yeni}" yok`);
   for (const ekran of ['dz-projects', 'dz-code', 'dz-artifacts', 'dz-dispatch', 'dz-cowork'])
     assert.ok(!APP.includes(`data-screen="${ekran}"`), `ölü ekran ${ekran}`);

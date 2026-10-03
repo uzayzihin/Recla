@@ -34,6 +34,7 @@
     { "source": "/robots/:ad/log", "destination": "/robots/:ad/log/index.html" },
     { "source": "/vaka/:slug", "destination": "/vaka/:slug/index.html" },
     { "source": "/supervise/:kod(p-[A-Za-z0-9_-]{24,64})", "destination": "/api/supervise-panel?kod=:kod" },
+    { "source": "/app/onay/:id", "destination": "/app/uygulama" },
     { "source": "/app", "destination": "/app/index.html" },
     { "source": "/app/uygulama", "destination": "/app/uygulama/index.html" },
     { "source": "/app/uygulama/:yol*", "destination": "/app/uygulama" },
