@@ -18,7 +18,7 @@ import { stripTypeScriptTypes } from 'node:module';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
-const APP = oku('app/index.html');
+const APP = oku('app/uygulama/index.html');
 const GOC_AD = 'supabase/migrations/0090_app_kaynak_izi.sql';
 const GOC = oku(GOC_AD);
 const GOCLER = readdirSync(path.join(KOK, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort();
@@ -34,7 +34,7 @@ function blok(metin, id) {
   return metin.slice(metin.indexOf('>', i) + 1, metin.indexOf('</script>', i));
 }
 const MODUL = blok(APP, 'v2-kaynak-izi-js');
-const CSS_BAS = APP.indexOf('/* ── AKTİF İŞLER + KAYNAK İZİ (29 Eyl)');
+const CSS_BAS = APP.indexOf('#dz-side-sessions p{margin:0;padding:6px 12px');   // tek tam: yorum süzgeci tarihli CSS yorumunu kırptı; bölümün ilk kuralı
 const CSS = APP.slice(CSS_BAS, APP.indexOf('</style>', CSS_BAS));
 
 // Modülü DOM'suz yükler: zamanlayıcı yok (window.setInterval verilmez), yalnız saf parçalar (window.rcKI).

@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const APP = readFileSync(path.join(KOK, 'app/index.html'), 'utf8');
+const APP = readFileSync(path.join(KOK, 'app/uygulama/index.html'), 'utf8');
 
 const IZINLI = ['Google AI Studio Free →', 'Hunter Free 50/ay →', 'Brave Free 2000/ay →'];
 function iddialar(html) {

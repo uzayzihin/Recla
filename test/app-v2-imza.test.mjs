@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const APP = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
+const APP = readFileSync(new URL('../app/uygulama/index.html', import.meta.url), 'utf8');
 const UYUM = readFileSync(new URL('../supabase/functions/claude-proxy/uyum.js', import.meta.url), 'utf8');
 const gecici = join(mkdtempSync(join(tmpdir(), 'imza-')), 'uyum.mjs');
 writeFileSync(gecici, UYUM);

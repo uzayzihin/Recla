@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
-const APP = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
+const APP = readFileSync(new URL('../app/uygulama/index.html', import.meta.url), 'utf8');
 const VERCEL = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
 
 function blok(id) {
@@ -130,7 +130,7 @@ test('yönlendirici /app altında: rota önekten bağımsız', () => {
   assert.ok(/const p = rcRota\(\);\s*\n\s*\/\/ body\[data-route\]/.test(APP));
   assert.ok(!/location\.pathname (===|!==) (path|'\/')/.test(APP), 'çıplak pathname karşılaştırması kaldı');
   const yeniden = VERCEL.rewrites.find(r => r.source.startsWith('/app/:yol'));
-  assert.ok(yeniden && ['/app', '/app/index.html'].includes(yeniden.destination), 'alt rota yenilemede 404 vermesin');
+  assert.ok(yeniden && ['/app', '/app/index.html', '/app/uygulama'].includes(yeniden.destination), 'alt rota yenilemede 404 vermesin');
   assert.equal(yeniden.source, '/app/:yol', 'tek segmentli her alt rota');
 });
 

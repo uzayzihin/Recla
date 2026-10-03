@@ -46,7 +46,7 @@
     { "source": "/app/moduller", "destination": "/app/moduller/index.html" },
     { "source": "/app/hesaplar", "destination": "/app/hesaplar/index.html" },
     { "source": "/app/mentor", "destination": "/app/mentor/index.html" },
-    { "source": "/app/:yol*", "destination": "/app/uygulama" }
+    { "source": "/app/:yol", "destination": "/app/uygulama" }
   ],
   "headers": [
     {

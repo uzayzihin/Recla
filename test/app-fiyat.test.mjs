@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const APP = 'app/index.html';
+const APP = 'app/uygulama/index.html';
 const KOK_SAYFA = 'index.html';
 // "$0" · "$19" · "$79" ve boşluklu biçimi. Ardından rakam ya da ondalık/binlik ayracı + rakam gelmez ("~$0.04" WhatsApp
 // mesaj maliyeti, "$10.000" müşteri eşiği, "$190" ayrı sayı, "$19,99" başka tutar); cümle sonu noktası engel değil

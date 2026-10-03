@@ -265,7 +265,7 @@ test('B61 · kırmızı: "ders" geçen görünür metin, nitelik ve sözlük yak
 //   TR/EN sözlükleri + Kaynak İzi balonunun ad sözlüğü (RC_KIMLIK değerleri) + /app kaynak etiketi (ders: "…") + /app/runkeyboard adım adları.
 //   Kaynak İzi çipi "<kimlik> · <başlık>" biçiminde kalır. Ayrık dal: zincir/. Alıntı (span.m-ham · <q> · <blockquote>) sayılmaz.
 //   İstisna (açıkça listeli): ölçülmüş rakip listesindeki firma adı "AI Automation Agency" (vaka/recla-geo). Üretim katmanı tools/kur/kur_kampus.py.
-const KAMPUS_AYRI = /^$/;   // e-zincir-menu birleşti: zincir de taranır
+const KAMPUS_AYRI = /^app\/uygulama\//;   // e-zincir-menu birleşti: zincir de taranır · tek tam: canlı uygulama kopyası, S4 'select system' alan adları (03-ANAYASA.md:12)
 const KAMPUS_DIS_AD = ['AI Automation Agency'];
 const KAMPUS = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:Strategic Marketing|AI Automation|Business Mastery|Profit Systems|Crypto Altcoins|Trading Campus|Self Improvement|Health (?:&amp;|&|and) Fitness|Social Media|Crypto Investing|AI Creative|Ecommerce)(?![A-Za-zÇĞİÖŞÜçğıöşü])/g;
 export function kampusSay(dosyalar = [...yayin().filter((r) => r.endsWith('.html') && !KAMPUS_AYRI.test(r)), 'app/runkeyboard/veri.json'], oku = (r) => readFileSync(path.join(KOK, r), 'utf8')) {

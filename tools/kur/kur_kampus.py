@@ -50,6 +50,8 @@ OZEL = (
     ("21’i Profit Systems’ten, 12’si Business Mastery’den.", "21’i 4. alandan, 12’si 3. alandan."),
     ("21 from Profit Systems, 12 from Business Mastery.", "21 from field 4, 12 from field 3."),
     # /robots/kadro: maskeli robot adının önündeki alan adı
+    ("Bağımsız çürütme: Profit Systems kararları robotu", "Bağımsız çürütme: 4. alan kararları robotu"),   # tek tam: canlı kadro (30 Eyl)
+    ("████ tarama: Business Mastery robotu", "████ tarama: 3. alan robotu"), ("████ tarama: Strategic Marketing robotu", "████ tarama: 1. alan robotu"),
     ("<td>SM ████: görsel katman kuralları robotu</td>", "<td>████: görsel katman kuralları robotu</td>"),
     ("<td>AI Automation ████: görsel katman robotu</td>", "<td>████: görsel katman robotu</td>"),
     ("<td>AI Creative ████: hareket/hook robotu</td>", "<td>████: hareket/hook robotu</td>"),

@@ -42,7 +42,7 @@ test("trKatla: her çiftin iki tarafı aynı uzaya iner", () => {
 });
 
 test("trKatla, app/index.html rcTrKatla ile aynı sonucu verir (kopya kaymasın)", () => {
-  const app = readFileSync(new URL("../app/index.html", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../app/uygulama/index.html", import.meta.url), "utf8");
   const govde = app.match(/function rcTrKatla\(metin\)\{[\s\S]*?\n\}/);
   assert.ok(govde, "app/index.html içinde rcTrKatla bulunamadı");
   const rcTrKatla = new Function(`${govde[0]}; return rcTrKatla;`)();
