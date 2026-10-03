@@ -96,7 +96,9 @@ KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # musteri-bulma/outreach 20:42 (C makineleri). Main ayrı iş.
 # 2 Eki 03:2x (şef Recla Move [336795] kararı, prototip/tek): 18. `olcum/skills/site-denetim/SKILL.md` (2 Eki'de 11 site denetimi işçisi yazdı; bağımsız denetimden
 # 03:12'de ALIGNED geçti: plan-anlik/20261002-SITE-DENETIM-ELLE-1-DENETCI-HUKUM.md "3. tur") → 17'den 18'e. /robots kurulu satırı kur_r.py'de (prototip/tek-site dalı).
-KAYITLI_SKILL = 18
+KAYITLI_SKILL = 17
+# TEK TAM (3 Eki): canlı (main) sayısı korunur; prototip hattındaki 17 → 18 kararı (4e6f2e01) /robots kurulu satırı main'de olmadan
+# sayfaya girmez (aşağıdaki kural). Canlı sayfalar 17 diyor; karar şefte.
 # Diskte duran ama kurulu sayısına ŞEF KARARI olmadan girmeyen skill'ler. Ölçüm kökü elle ayıklanmaz (#45 denetimi 23 Eyl 06:19:
 # "sayfalar elle ayıklanmış bir kökten basıldı, tekrar üretilemiyor"); bekleyen skill burada adıyla ve sebebiyle durur, sayfa
 # gerçek kökten basılır. Kapı: listedeki yol diskte yoksa liste bayattır, sayfa BASILMAZ. Şef karar verince satır buradan
@@ -107,10 +109,11 @@ BEKLEYEN_SKILL = {
     # 23 Eyl 07:2x ölçüldü (#45 3. tur): SKILL.md 07:21'de yazıldı, yayın bekçisi oturumu sürüyor (02-OTURUMLAR 06:5x
     # satırı), /robots'ta satırı yok. Üretici "diskte 17, kayıtlı 16" ile doğru olarak durdu. Şefte.
     "kurulum/skills/yayin-bekcisi": "23 Eyl: yayın bekçisi oturumu sürüyor; kurulu sayısı şef kararı bekliyor",
-    # 2 Eki 07:xx (şef Recla Move [fc9292] kararı, prototip/tek): SKILL.md 06:32'de yazıldı (taslak); bağımsız denetim aligned
-    # (Bilinc/orkestra/plan-anlik/20261002-V24-SUZGEC-DENETCI-HUKUM.md:83 "Hüküm: aligned."), ama kurulumu/kaydı yapılmadı (fiş "kurulum yok").
-    # KAYITLI_SKILL 18 kalır; /robots'ta kurulu satırı yok.
-    "moneyin/skills/money-in-suzgeci": "2 Eki: taslak, denetçi aligned (V24-SUZGEC-DENETCI-HUKUM:83); kurulum/kayıt yok, şef kararı BEKLEYEN",
+    # 2 Eki 11:2x ölçüldü (PR #126 onarımı, GEO/SEO robotu; `stat -f %SB`): iki SKILL.md bugün oluştu, /robots'ta satırları yok.
+    # Disk 21 − bekleyen 4 = 17 = KAYITLI_SKILL. Kurulu sayılmaları ve /robots satırları şef kararı (satır cümlesi ölçülmüş
+    # sonuçtan yazılır; robot uydurmaz).
+    "olcum/skills/site-denetim": "2 Eki 03:10: SKILL.md kendi açıklamasında 'TASLAK · takvim YOK'; kurulu sayısı şef kararı bekliyor",
+    "moneyin/skills/money-in-suzgeci": "2 Eki 06:32: /robots satırı yok; kurulu sayısı şef kararı bekliyor",
 }
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
