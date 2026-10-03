@@ -1365,7 +1365,7 @@ def her_hareket_html(m, k, idx=None, p=None):
         + '<p class="hk-alt" data-hh-durum aria-live="polite">' + S("İlk %d satır gösteriliyor · %d sayfa" % (len(ilk), sayfa_n),
                                                                      "Showing the first %d rows · %d pages" % (len(ilk), sayfa_n)) + "</p>"
         + '<ol class="hk-liste hh-liste" data-hh-liste>' + "".join(hh_satir_html(s) for s in ilk) + "</ol>"
-        + '<nav class="hh-sayfa" data-hh-sayfa aria-label="' + S("Sayfalar", "Pages") + '"><a href="/robots/hareket/gun/%s.json">' % esc(p["gun"].replace("-", ""))
+        + '<nav class="hh-sayfa" data-hh-sayfa aria-label="' + "Sayfalar" + '"><a href="/robots/hareket/gun/%s.json">' % esc(p["gun"].replace("-", ""))
         + S("bu günün bütün satırları (dosya)", "all rows of this day (file)") + "</a></nav>"
         + '<p class="hk-alt">' + S(
             "Gizlilik: sır, e-posta, telefon, kişi adı ya da müşteri adı geçen alan bütünüyle gizlenir (bugün %d alan); dosya yolu, dal ve sürüm kimliği, adres, araç adı, fiyat ve olası özel ad yalnız o parçada [gizli] olur (bugün %d alan). Kullanıcının sözü yayınlanmaz: yalnız onayın var olup olmadığı yazılır."
