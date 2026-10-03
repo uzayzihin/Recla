@@ -64,8 +64,10 @@ def lit(v):
 
 S = [r"\set ON_ERROR_STOP on", r"\pset pager off", "begin;", f"prepare q_mo as {Q};",
      "create temp table _ok (ad text, satir json);",
-     "create temp table _o as with o as (insert into owners (business_name, city, plan) "
-     "values ('__ONAY__', 'İstanbul', 'free') returning id) select id from o;",
+     # 0095 onarımı (denetçi #135 R1-R3): karar yalnız sahibin oturumuyla → sınama sahibine giriş kimliği verir.
+     "insert into auth.users (id, email) values ('00000000-0000-4000-8000-00000000a133', '__onay133@recla.invalid');",
+     "create temp table _o as with o as (insert into owners (business_name, city, plan, auth_user_id) "
+     "values ('__ONAY__', 'İstanbul', 'free', '00000000-0000-4000-8000-00000000a133') returning id) select id from o;",
      "create temp table _l as with l as (insert into leads (owner_id, business_name, email, segment, status) "
      "select id, '__ONAY__ lead', 'alici@ornek.test', 'catering', 'reached' from _o returning id) select id from l;"]
 for ad, (durum, kind, parti) in VAKALAR.items():
@@ -91,6 +93,7 @@ if ONAY_GOCU:
     S.append(open(ONAY_GOCU, encoding="utf-8").read())
     S.append(f"prepare q_onay(text, text, text, text) as {QO};")
     S.append("create temp table _on (ad text, izin boolean, sebep text, tuketildi boolean);")
+    S.append("create temp table _karar (ad text, sonuc text);")
     S.append("update platform_flags set value = 'true'::jsonb where key = 'send_enabled';")
 
     def icerik(msg_tablo, konu="Konu A"):
@@ -103,7 +106,16 @@ if ONAY_GOCU:
         S.append(f"create temp table a_{ad} as select * from onay_iste((select id from _o), 'mail', 'sınama {ad}', "
                  f"{icerik(msg_tablo, konu)}, {sure});")
         if durum == "approved":
-            S.append(f"update approvals set status='approved', decided_at=now() where id=(select id from a_{ad});")
+            onayla(ad)
+
+    def onayla(ad):
+        # Sahibin /app oturumu gibi: JWT rolü authenticated + sub = sahibin auth.uid() → onay_karar (ekrandaki mühürle).
+        S.append("select set_config('request.jwt.claim.role', 'authenticated', true), "
+                 "set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000a133', true) \\gset _")
+        # Karar sessizce düşerse (giris_yok · muhur_uyusmuyor …) yalnız yeşil vakalar bozulurdu; dönüş ayrıca denetlenir.
+        S.append(f"insert into _karar select {lit(ad)}, onay_karar((select id from a_{ad}), 'approved', (select content_hash from a_{ad}));")
+        S.append("select set_config('request.jwt.claim.role', 'service_role', true), "
+                 "set_config('request.jwt.claim.sub', '', true) \\gset _")
 
     def cagir(ad, msg_tablo, onay_sql, sha_sql, konu="Konu A"):
         S.append(f"select (select id from {msg_tablo})::text as m, ({onay_sql})::text as o, ({sha_sql})::text as h \\gset")
@@ -155,11 +167,11 @@ if ONAY_GOCU:
     # expires_at mühürlüdür (tetikleyici değiştirmeyi yasaklar) ve now() işlem içinde sabittir → süresi geçmiş
     # satır doğrudan eklenir (mühür onay_iste'ninkiyle aynı hesap: sha256(icerik::text)).
     mesaj("sure")
-    S.append("create temp table a_sure as with i as (select " + icerik("om_sure") + " as p), ins as ("
-             "insert into approvals (owner_id, kind, subject_type, subject_id, summary, payload, content_hash, "
-             "expires_at, status, decided_at) select (select id from _o), 'message_batch', 'dis_eylem:mail', "
-             "gen_random_uuid(), 'sınama sure', i.p, encode(sha256(convert_to(i.p::text,'UTF8')),'hex'), "
-             "now() - interval '1 second', 'approved', now() from i returning id, content_hash) select * from ins;")
+    # 0095 onarımı: onaylı satır doğrudan eklenemez → onay_iste + sahibin onayı, sonra yalnız sınamada geri tarihle.
+    onay_ac("sure", "om_sure")
+    S.append("alter table approvals disable trigger approvals_dis_eylem_koru_trg;")
+    S.append("update approvals set expires_at = now() - interval '1 second' where id = (select id from a_sure);")
+    S.append("alter table approvals enable trigger approvals_dis_eylem_koru_trg;")
     cagir("suresi_doldu", "om_sure", "(select id from a_sure)", "(select content_hash from a_sure)")
     ONAY_VAKA.append(("suresi_doldu", False, "suresi_doldu", False))
     # 9 · GELEN ileti (received) → içerik yok
@@ -178,6 +190,7 @@ if ONAY_GOCU:
     cagir("baska_mesajin_onayi", "om_yesil", "(select id from a_baska)", "(select content_hash from a_baska)")
     ONAY_VAKA.append(("baska_mesajin_onayi", False, "muhur_uyusmuyor", False))
     S.append("select 'ONAY|' || json_agg(json_build_array(ad, izin, sebep, tuketildi))::text from _on;")
+    S.append("select 'KARAR|' || coalesce(json_agg(json_build_array(ad, sonuc)), '[]')::text from _karar;")
 S.append("rollback;")
 
 p = subprocess.run(["psql", *HOST, "-d", DB, "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1"],
@@ -192,6 +205,7 @@ onay_veri = {}
 if ONAY_GOCU:
     for ad, izin, sebep, tuk in json.loads(next(l for l in p.stdout.splitlines() if l.startswith("ONAY|"))[len("ONAY|"):]):
         onay_veri[ad] = (izin, sebep, tuk)
+    karar_veri = json.loads(next(l for l in p.stdout.splitlines() if l.startswith("KARAR|"))[len("KARAR|"):])
 print("=" * 78)
 print(f"ONAY KAPISI SINAMASI — {len(VAKALAR)} vaka · şema: {DB} · SQL akış dosyasından birebir")
 print("=" * 78)
@@ -218,6 +232,13 @@ if ONAY_GOCU:
         print(f" {'✅' if ok else '❌'} {ad:34s} izin={izin!s:5s} sebep={sebep:22s} tüketildi={tuk}"
               + ("" if ok else f"\n      → gerçek: {g}"))
     toplam += len(ONAY_VAKA)
+    # Sahibin onayı (onay_karar, sahip JWT'siyle) her onaylı vakada 'onaylandi' dönmeli.
+    kotu = [k for k in karar_veri if k[1] != "onaylandi"]
+    ok = bool(karar_veri) and not kotu
+    kirmizi += 0 if ok else 1
+    toplam += 1
+    print(f" {'✅' if ok else '❌'} sahip onayı (onay_karar)         {len(karar_veri)} karar · 'onaylandi' dışı {len(kotu)}"
+          + ("" if ok else f"\n      → {kotu}"))
 else:
     print("B13 · Onay tuket düğümü: ATLANDI (--onay-gocu verilmedi; onay_tuket göçü depoda yok) — yeşil SAYILMAZ")
 print("─" * 78)
