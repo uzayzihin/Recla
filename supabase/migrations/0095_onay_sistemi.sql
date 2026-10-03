@@ -68,9 +68,16 @@ comment on table approvals is
 --    ve auth.uid() satırın owners.auth_user_id'si. service_role anahtarının JWT'sinde rol service_role'dür,
 --    sub yoktur → bu geçişi yapamaz. Tek yol onay_karar() (kiracının approvals'a tablo yazma yetkisi yok).
 --  · her karar AFTER tetikleyicisiyle events'e 'approval.decided' yazar (karar yolundan bağımsız).
--- Sınır (bilerek yazılı): veritabanına sahip/süper kullanıcı olarak doğrudan bağlanan (postgres parolası)
--- JWT iddialarını taklit edebilir, tetikleyiciyi kapatabilir; bu kapı PostgREST/service_role anahtarı yolu
--- içindir. Sahip parolası yalnız kasada (kasa.sh supabase-db), robot akışlarında değil.
+-- Onarım 2 (denetçi #135 2. tur, 4 Eki): request.jwt.claims her doğrudan SQL oturumunda serbestçe konur;
+-- postgres (S1) ve süper kullanıcı OLMAYAN SQL rolü (S2, n8n Postgres düğümü gibi) sahibin JWT'sini taklit edip
+-- onaylayabiliyordu. Karar artık yalnız PostgREST oturumundan: session_user = 'authenticator' (API isteği bu
+-- rolle bağlanır, sonra JWT rolüne geçer; doğrudan SQL bağlantısının session_user'ı kendi rolüdür ve
+-- değiştirilemez — set session authorization yalnız süper kullanıcıya açık). Karar alanları (decided_by ·
+-- decided_at · decision_note) karar anından sonra değişmez (Y21).
+-- Kalan sınır (bilerek yazılı): authenticator parolasıyla doğrudan SQL (yalnız PostgREST'te), süper kullanıcının
+-- set session authorization ile authenticator'a geçmesi ya da tetikleyiciyi kapatması (DDL, görünür).
+-- Tüketim ≠ karar: onay_tuket kararı vermez, yalnız sahibin verdiği kararı bir kez harcar; doğrudan SQL
+-- kullanan robot (n8n) onay_tuket'i çağırabilir ama onay üretemez.
 create or replace function approvals_dis_eylem_koru() returns trigger
 language plpgsql
 set search_path = public, pg_catalog
@@ -116,8 +123,14 @@ begin
   if new.tuketildi_at is not null and old.tuketildi_at is null and old.status <> 'approved' then
     raise exception '0095: onaylanmamış satır tüketilemez' using errcode = 'raise_exception';
   end if;
+  if (new.decided_by is distinct from old.decided_by or new.decided_at is distinct from old.decided_at
+      or new.decision_note is distinct from old.decision_note)
+     and not (old.status = 'pending' and new.status in ('approved', 'rejected')) then
+    raise exception '0095: karar alanları karar anından sonra değiştirilemez' using errcode = 'raise_exception';
+  end if;
   if old.status = 'pending' and new.status in ('approved', 'rejected') and (
-       coalesce(auth.role(), '') <> 'authenticated'
+       session_user <> 'authenticator'
+    or coalesce(auth.role(), '') <> 'authenticated'
     or auth.uid() is null
     or new.decided_by is distinct from auth.uid()
     or new.decided_at is null
