@@ -458,7 +458,11 @@ def hak_govde():
       '    <li><b>AI:</b> Anthropic Claude API (Recla’nın beyni)</li>\n'
       '    <li><b>E-posta:</b> Resend altyapı</li>\n'
       '  </ul>\n\n'
-      '  <p>Altyapı trafiği hiçbir kişisel hesabın üzerinden geçmez. Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.</p>\n\n'
+      # İddia #5 çürüdü (plan-anlik/20261003-IDDIA-KANIT-SONUC.md:40): kod kişisel GitHub hesabında (type=User), Vercel takımı
+      # kullanıcı adlı, Gemini anahtarı kodda "kişisel hesap" (claude-proxy index.ts:116); yalnız Supabase kuruluşu şirket adlı.
+      # Yeni söz yalnız ölçüleni söyler (20261003-COPY-IKI-SOZ/01-PAZAR-WWP-TASLAK.md §0 O1-O4 · XJUqWH34 :80 "Lying is never allowed.").
+      '  <p>Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır. Bugün yalnız veritabanı şirketin hesabında (Supabase); '
+      'sitenin kodu (GitHub), sitenin yayını (Vercel) ve yapay zekâ hizmeti (Google Gemini) kurucunun kişisel hesaplarında.</p>\n\n'
       '  <p><a href="/#teshis-formu">On beş dakikalık müşteri kaçağı teşhisini al</a></p>\n\n')
 _HAK_GOVDE_RE = re.compile(r'(<h1>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2>İletişim</h2>)', re.S)
 def hakkimizda_govde():
@@ -497,6 +501,14 @@ KOS_DEGIS = [
  ('<li>AI yanıtları her zaman onayınıza tabidir: Onay Kuyruğu sistemi şeffaflık sağlar</li>',
   '<li>Yapay zekânın yazdığı her taslak onayınıza tabidir; onayınız olmadan dışarı gönderilmez</li>'),
  (KOS_117, KOS_1),
+ # İddia #15 çürüdü (plan-anlik/20261003-IDDIA-KANIT-SONUC.md:50): "no training modu" diye bir Anthropic kipi yok; uygulama önce
+ # Gemini ücretsiz anahtarını kullanır (claude-proxy index.ts:111-119, :913, :3327) ve canlıda ANTHROPIC_FALLBACK_ENABLED yok (K41 kapalı).
+ # Gemini API koşulları ücretsiz kotada içeriği ürün geliştirmede kullanır, insan inceleyici okur, gizli/kişisel bilgi istemez
+ # (20261003-COPY-IKI-SOZ/ham/gemini-terms.txt). Madde yalnız bugünkü olguyu söyler; hukuki taahhüt eklemez.
+ ('<li>Recla\'nın AI eğitimi için verileriniz kullanılmaz (Anthropic "no training" modunda)</li>',
+  '<li>Recla uygulamasındaki yapay zekâ bugün Google Gemini\'nin ücretsiz kotasıyla çalışır. Google\'ın koşullarına göre bu kotada '
+  'gönderilen içerik Google\'ın ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir; Google bu kotaya '
+  'gizli ya da kişisel bilgi gönderilmemesini ister.</li>'),
 ]
 def kosullar_metin():
     p = HEDEF/"kosullar.html"
