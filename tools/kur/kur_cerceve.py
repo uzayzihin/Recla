@@ -467,7 +467,7 @@ def hak_govde():
       # Soğuk okur 2. tur (3/5): "yalnız" AWS ve Resend hesaplarını da kişisel ima ediyordu; o ikisinin sahipliği ölçülmedi (████) →
       # yalnız ölçülen dört hesap yazılır.
       '  <p>Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır. Hesapların bugünkü durumu: veritabanı şirketin hesabında; '
-      'sitenin kodu (GitHub), sitenin yayını ve yapay zekâ hizmeti kurucunun kişisel hesaplarında.</p>\n\n'
+      'sitenin kodu (GitHub), sitenin yayını ve uygulamanın yapay zekâ hizmeti (Google Gemini) kurucunun kişisel hesaplarında.</p>\n\n'
       '  <p><a href="/#teshis-formu">On beş dakikalık müşteri kaçağı teşhisini al</a></p>\n\n')
 _HAK_GOVDE_RE = re.compile(r'(<h1>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2>İletişim</h2>)', re.S)
 def hakkimizda_govde():
