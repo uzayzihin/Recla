@@ -4,7 +4,7 @@
 
 Recla bir ürün ve markadır; şirketi PCS Yazılım Organizasyon Limited Şirketidir (Zaim Teknopark, İstanbul). Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.
 
-Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen alıcıyı takip eder. Üst rollerde Recla kaynak kayıtlarını okuyup sistemleri yazar; lider robot işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.
+Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen alıcıyı takip eder. Üst rollerde Recla kaynak kayıtlarını okuyup sistemleri yazar; Recla işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.
 
 Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı yazılı talimatın kimliği. Koda dokununca kaydın adı açılır; talimatın metni sayfada olan izlerde ikinci dokunuş talimatın kendisini açar.
 
@@ -49,7 +49,7 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 
 - [Recla'nın kadrosu: robotlar, sistemler ve kayıtları](https://recla.app/robots): Recla'yı inşa eden robotlar, asistan robotları ve sistemleri: hepsi diskten ve kayıttan sayıldı. Her hizmet satırı kaynak izini taşıyor; hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı. İş ortağı sonucu henüz yok.
 - [Robotların hareket defteri](https://recla.app/robots/hareket): Robotların ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, sonuç. Geçmeyen ve hata veren de listede; iş ortağı adı ve dosya yolu basılmaz.
-- [Denetçinin kaydı](https://recla.app/robots/organizasyon/log): Üst rol. Lider robotun denetçisinin hükümlerinin tamamı, en yenisi üstte. Geçmeyenler de listede.
+- [Denetçinin kaydı](https://recla.app/robots/organizasyon/log): Üst rol. Recla’nın denetçisinin hükümlerinin tamamı, en yenisi üstte. Geçmeyenler de listede.
 - [Sitenin yapım kaydı](https://recla.app/robots/site/log): Üst rol. Bu sitenin yapım koşularının tamamı, en yenisi üstte.
 - [Satış robotunun kaydı](https://recla.app/robots/satis/log): Satış robotunun koşuları ve karnelerin blok puanları. İşletme ve kişi adı basılmaz.
 - [Kurulum robotunun kaydı](https://recla.app/robots/kurulum/log): Kurulum robotunun koşuları. İş ortağı adı basılmaz.

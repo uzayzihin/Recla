@@ -25,6 +25,7 @@ K = pathlib.Path(__file__).resolve().parents[2]
 KELIME = {"ortak": "iş ortağı", "alici": "alıcı", "aday": "aday"}
 DIS_AD = ("Müşterimetre",)
 HARIC = {"app/index.html", "pb/index.html"}            # /app (A, madde 6) · /pb (kural 2)
+HARIC |= {"app/uygulama/index.html"}            # tek tam (3 Eki): canlı uygulama kopyası, /app gibi katman dışı (uygulama kodu dizgeleri)
 # Ayrık E dallarının sayfaları (e-zincir-menu · e-kucuk-sayfa) o dallar birleşene dek bu katmanın dışında: dosyaların sahibi o dallar;
 #   birleşince bu küme boşaltılır ve katman onlara da uygulanır (test/yayin-ic-iz AYRI_DAL listesiyle aynı).
 # e-zincir-menu (2 Eki · şef ek): /zincir sayfaları da listeden çıktı (e-kucuk-sayfa ile birlikte küme boş); katman hepsine uygulanır.
@@ -109,6 +110,7 @@ UNVAN_KALAN = re.compile(r"(?i)lider robot|lead robot|Recla Move")
 # Yapım düzeninin iç terimleri (fiş · başsız · işçi oturumu · eylem defteri) görünür metinde sade Türkçe.
 #   Kalıp ifadeler genel biçimlerden önce; alıntı ve ölçülmüş sorgu içinde birebir kalır. Ham günlük verisi (gun/*.json) dokunulmaz.
 IC_TERIM = (
+    ("Her koşu bir iş fişidir;", "Her koşu yazılı bir görevdir;"),   # tek tam (3 Eki): canlıdaki 18 robot günlüğü başlığı
     ("Kapıdaki robot birleşmelerinde insan sözü eylem defterinde; bu akışa taşınmıyor.",
      "İnsanın verdiği onaylar ayrı bir kayıtta tutulur; bu akışa taşınmıyor."),
     ("sözü eylem defterinin onay alanında", "sözü ayrı onay kaydında"),
@@ -241,6 +243,9 @@ def ic_terim(metin):
 IC_TERIM_KALAN = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:(?:[Ff]iş(?:i|ler|in|e|te|ten|iyle|leri|lerini|ini)?|[Bb]aşsız)(?![a-zçğıöşü])|[İi]şçi oturum|[Ee]ylem defter|FİŞ)")
 
 
+MUSTERI_YOK_JS = re.compile(r"function musteriYok\(s\)\{[^\n]*")   # tools/kur/musteri_metin.js_cevirici (tek satır)
+
+
 class KelimeDurdu(Exception):
     pass
 
@@ -283,6 +288,7 @@ def donustur(metin, ad="sayfa"):
     for e, y in UNVAN:                     # tırnaklı iç söz (“Recla Move”) alıntı korumasından önce: dış söz değil, iç açılış sözü
         if "“" in e:
             metin = metin.replace(e, y)
+    metin = MUSTERI_YOK_JS.sub(sakla, metin)   # #130 tarayıcı çeviricisinin eşleme tablosu (anahtarlar bilerek "müşteri…")
     metin = ALINTI.sub(sakla, metin)
     for q in sorted(SORGU, key=len, reverse=True):
         if q in metin:
@@ -338,6 +344,7 @@ def donustur(metin, ad="sayfa"):
 
 
 def kalan(metin):
+    metin = MUSTERI_YOK_JS.sub("", metin)
     metin = ALINTI.sub("", metin)
     for q in SORGU:
         metin = metin.replace(q, "")
