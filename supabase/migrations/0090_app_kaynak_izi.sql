@@ -134,6 +134,9 @@
 -- ROLLBACK (sıra önemli; yazılmış events satırları KALIR, ekle-yalnız)
 --   drop function if exists app_robot_hareket_oku(integer); drop function if exists kaynak_izi_oku(bigint, integer, boolean);
 --   drop policy if exists events_recla_sahipsiz_select on events;
+--   drop policy if exists events_owner_select on events; create policy events_owner_select on events for select using (owner_id = current_owner_id());
+--   drop index if exists events_iz_liste_idx; drop index if exists events_iz_ayrinti_idx;
+--   drop index if exists events_iz_sahipsiz_idx; drop index if exists events_iz_sahipsiz_ayrinti_idx;
 --   drop event trigger if exists sunucu_yazim_izi_yeni_tablo_trg; drop function if exists sunucu_yazim_izi_yeni_tablo();
 --   drop trigger if exists giris_hesabi_izi_trg on auth.users; drop function if exists giris_hesabi_izi();
 --   do $$ declare t regclass; begin for t in select tgrelid::regclass from pg_trigger where tgname = 'sunucu_yazim_izi_trg' loop
@@ -686,6 +689,23 @@ grant execute on function recla_hesabi_mi() to authenticated, service_role;
 -- "işletme bilgin değişti" diye okunuyordu, doğrulayıcı 29 Eyl): sayısı (son 24 sa) ve son anı 'ayrinti' alanında döner.
 -- 'kapsam' KATALOGDAN ÖLÇÜLÜR: izlenen/izlenmeyen tablo sayısı (§8) · giriş hesabı tetiği (§8b) · yeni tablo olay tetiği (§8c).
 -- İzlenmeyen tabloların ADI yalnız Recla hesabında döner (şema adı müşteriye gösterilmez).
+-- E5 · okuyucunun dalları için kısmi indeksler (ayrıntı satırı ayrı indekste: liste indeksi nabızla büyümez). Sahipsiz satırlar ayrı
+-- indekste: 'owner_id is null' sıralama için eşitlik sayılmaz (planlayıcı (owner_id, id) indeksinin sırasını kullanamıyordu, 1 M
+-- satırda sıralı tarama).
+--   events_iz_liste_idx          : senin izin, ayrıntı dışı, en yeniden (id)
+--   events_iz_ayrinti_idx        : senin ayrıntın ('listede göster' · son 24 saatin sayısı), zamana göre
+--   events_iz_sahipsiz_idx       : Recla hesabında sahipsiz sunucu izi, ayrıntı dışı
+--   events_iz_sahipsiz_ayrinti_idx: Recla hesabında sahipsiz sunucu izinin ayrıntısı (nabız · ret sayacı), zamana göre
+-- Canlıda events küçükken kurulur (create index kısa süre yazımı bekletir; ████ canlı satır sayısı ölçülmedi).
+create index if not exists events_iz_liste_idx on events (owner_id, id desc)
+  where owner_id is not null and severity <> 'debug';
+create index if not exists events_iz_ayrinti_idx on events (owner_id, created_at desc, id desc)
+  where owner_id is not null and severity = 'debug';
+create index if not exists events_iz_sahipsiz_idx on events (id desc)
+  where owner_id is null and type = 'sunucu.yazim' and severity <> 'debug';
+create index if not exists events_iz_sahipsiz_ayrinti_idx on events (created_at desc, id desc)
+  where owner_id is null and type = 'sunucu.yazim' and severity = 'debug';
+
 drop function if exists kaynak_izi_oku(bigint, integer);
 create or replace function kaynak_izi_oku(p_once bigint default null, p_n integer default 50, p_ayrinti boolean default false)
 returns jsonb
@@ -695,7 +715,29 @@ security invoker
 set search_path = public, pg_catalog
 as $$
   with ayar as (select least(greatest(coalesce(p_n, 50), 1), 200) as n, now() as simdi, current_owner_id() as sahip,
-                       recla_hesabi_mi() as recla, coalesce(p_ayrinti, false) as ayrinti),
+                       recla_hesabi_mi() as recla, coalesce(p_ayrinti, false) as ayrinti,
+                       coalesce(p_once, 9223372036854775807) as once),
+  -- E5 (denetçi 3 Eki 4. tur): seçim dört İNDEKSLİ dalda, her dal en çok n satır. Okuma süresi ayrıntı satırı sayısından bağımsız
+  -- (nabız ≈ 6.300/gün [TÜRETİLDİ]; eski tek sorgu 200 bin satırda 10-12 sn). Dallar: senin izin · Recla hesabında sahipsiz sunucu
+  -- izi · ve 'listede göster' açıksa ikisinin ayrıntısı. Hesap dalı dışı satır seçilmez; RLS (aşağıda) ayrıca uygulanır.
+  aday as (
+    select y.id from (
+      (select e.id from events e
+        where e.owner_id = (select sahip from ayar) and e.severity <> 'debug' and e.id < (select once from ayar)
+        order by e.id desc limit (select n from ayar))
+      union all
+      (select e.id from events e
+        where (select recla from ayar) and e.owner_id is null and e.type = 'sunucu.yazim' and e.severity <> 'debug' and e.id < (select once from ayar)
+        order by e.id desc limit (select n from ayar))
+      union all
+      (select e.id from events e
+        where (select ayrinti from ayar) and e.owner_id = (select sahip from ayar) and e.severity = 'debug' and e.id < (select once from ayar)
+        order by e.created_at desc, e.id desc limit (select n from ayar))
+      union all
+      (select e.id from events e
+        where (select ayrinti from ayar) and (select recla from ayar) and e.owner_id is null and e.type = 'sunucu.yazim' and e.severity = 'debug' and e.id < (select once from ayar)
+        order by e.created_at desc, e.id desc limit (select n from ayar))) y
+    order by y.id desc limit (select n from ayar)),
   sec as (
     select e.id, e.created_at, e.type, e.actor, e.severity, e.ref_id,
            coalesce(array_length(e.checks_skipped, 1), 0) as atlanan,
@@ -721,12 +763,8 @@ as $$
                   'oturum', case when e.payload->'oturum' = 'true'::jsonb then true end,
                   'kanit', case when e.type = 'is.durum' and e.payload->>'kanit' = 'onay_alani' then 'onay_alani' end))
                 else '{}'::jsonb end as kapali
-      from events e, ayar a
-     where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))
-       and (a.ayrinti or e.severity is distinct from 'debug')
-       and (p_once is null or e.id < p_once)
-     order by e.id desc
-     limit (select n from ayar)),
+      from events e
+     where e.id in (select id from aday)),
   kap as (
     select c.relname::text as tablo,
            exists (select 1 from pg_trigger g where g.tgrelid = c.oid and g.tgname = 'sunucu_yazim_izi_trg' and g.tgenabled <> 'D')
@@ -738,13 +776,21 @@ as $$
   select jsonb_build_object(
     'surum', 3,
     'simdi', (select simdi from ayar),
-    'son_hareket', (select max(e.created_at) from events e, ayar a
-                     where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))
-                       and e.severity is distinct from 'debug'),
-    'ayrinti', (select jsonb_build_object('sayi_24sa', count(*), 'son', max(e.created_at), 'listede', (select ayrinti from ayar))
-                  from events e, ayar a
-                 where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))
-                   and e.severity = 'debug' and e.created_at > a.simdi - interval '24 hours'),
+    -- son hareket: iki dalın en yeni (en büyük id) ayrıntı olmayan satırının zamanı.
+    'son_hareket', (select max(z.t) from (
+                     (select e.created_at as t from events e
+                       where e.owner_id = (select sahip from ayar) and e.severity <> 'debug' order by e.id desc limit 1)
+                     union all
+                     (select e.created_at from events e
+                       where (select recla from ayar) and e.owner_id is null and e.type = 'sunucu.yazim' and e.severity <> 'debug'
+                       order by e.id desc limit 1)) z),
+    'ayrinti', (select jsonb_build_object('sayi_24sa', coalesce(sum(z.c), 0), 'son', max(z.s), 'listede', (select ayrinti from ayar))
+                  from (select count(*) as c, max(e.created_at) as s from events e
+                         where e.owner_id = (select sahip from ayar) and e.severity = 'debug' and e.created_at > (select simdi from ayar) - interval '24 hours'
+                        union all
+                        select count(*), max(e.created_at) from events e
+                         where (select recla from ayar) and e.owner_id is null and e.type = 'sunucu.yazim' and e.severity = 'debug'
+                           and e.created_at > (select simdi from ayar) - interval '24 hours') z),
     'kapsam', (select jsonb_build_object(
                   'izli', count(*) filter (where k.izli), 'izsiz', count(*) filter (where not k.izli),
                   'giris_izi', exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('auth.users')
@@ -831,6 +877,9 @@ grant execute on function app_robot_hareket_oku(integer) to authenticated, servi
 -- robot_canli_nabiz (0091, canlıda): /robots panosunun tek satırlık nabzı, gözcü saniyede 1'e kadar UPSERT eder (Ekim'de 17.550 nabız
 -- ≈ 6.100/gün [TÜRETİLDİ], denetçi 3 Eki E2′). 'info' sayılınca Recla hesabının 50 satırlık listesinin 47'si nabızdı; sahibin ve
 -- Recla'nın gerçek işi listeden düşüyordu. Her nabız yine kayda düşer (silinmez, sayısı ve son anı sayfada), yalnız ayrıntıdır.
+-- outreach_ret_sayac · outreach_ret_tuz (0092, canlıda değil): girişsiz ret fonksiyonunun (outreach_ret_al, anon) her başarısız
+-- denemesi sayaca yazar, saatlik temizlik satırları siler. 'info' ve silme 'warn' sayılınca 60 girişsiz deneme Recla listesinin
+-- 50/50'sini dolduruyordu (denetçi 3 Eki 4. tur E4). Bu iki tabloda silme dahil her yazım ayrıntı (c_gecici, silme kuralından önce).
 -- İz yazılamazsa yazım DURUR (izsiz yazım olmaz; §0 ön denetimi bunun canlıda kısıt yüzünden olmayacağını göç anında sınar).
 create or replace function sunucu_yazim_izi()
 returns trigger
@@ -843,6 +892,9 @@ declare
   c_durum constant text[] := array['robot_hareket_adim', 'robot_hareket_nabiz', 'robot_hareket_sayac', 'robot_hareket_sayac_kaynak',
                                    'robot_hareket_sayac_nabiz', 'robot_hareket_anlik', 'robot_hareket_dakika', 'robot_hareket_sinif',
                                    'robot_canli_nabiz'];
+  -- Kendini temizleyen geçici sayaç/tuz (0092): girişsiz (anon) ret denemesi her başarısız denemede yazar, saatlik/günlük kendini
+  -- siler. Ekleme · değiştirme · SİLME ayrıntıdır (silme 'uyarı' sayılmaz): internetten gelen deneme Recla listesini dolduramaz.
+  c_gecici constant text[] := array['outreach_ret_sayac', 'outreach_ret_tuz'];
   v_satir jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
   v_eski  jsonb := case when tg_op = 'UPDATE' then to_jsonb(old) end;
   v_bit   integer := case tg_op when 'INSERT' then 4 when 'DELETE' then 8 else 16 end;
@@ -948,7 +1000,8 @@ begin
                        'islem', case tg_op when 'INSERT' then 'ekle' when 'UPDATE' then 'degistir' else 'sil' end)
       || (v_k->'ek') || v_ek,
     v_k->>'aktor',
-    case when tg_op = 'DELETE' then 'warn'
+    case when tg_table_name = any(c_gecici) then 'debug'
+         when tg_op = 'DELETE' then 'warn'
          when tg_table_name = any(c_durum) then 'debug'
          when tg_op = 'UPDATE' and v_alan <@ array['last_active_at']::text[] then 'debug'
          else 'info' end);
@@ -1106,10 +1159,17 @@ exception when others then
 end $$;
 
 -- Sahipsiz sunucu izi yalnız Recla'nın kendi hesabında (ayar satırı 'recla'); öteki kiracı görmez.
+-- E5 (denetçi 3 Eki 4. tur): işlev çağrısı (select …) içinde: sorgu başına BİR kez değerlendirilir (initplan). Eskisi her satırda
+-- recla_hesabi_mi() (security definer, satır içine açılamaz) ve current_owner_id() çağırıyordu: 200 bin satırda 10-12 sn, RLS'siz
+-- 64 ms. Görünürlük aynı: koşul değişmedi, yalnız değerlendirme sayısı.
 drop policy if exists events_recla_sahipsiz_select on events;
 create policy events_recla_sahipsiz_select on events
   for select to authenticated
-  using (owner_id is null and type = 'sunucu.yazim' and recla_hesabi_mi());
+  using (owner_id is null and type = 'sunucu.yazim' and (select recla_hesabi_mi()));
+-- 0001:231 events_owner_select aynı koşulla yeniden: current_owner_id() satır başına değil sorgu başına (görünürlük değişmez).
+drop policy if exists events_owner_select on events;
+create policy events_owner_select on events
+  for select using (owner_id = (select current_owner_id()));
 
 
 do $$ begin raise notice '0090 ✅ /app kaynak izi: ön denetim · komut → events (içeriksiz) · /app tablo yazımları (değersiz) · oturum silme · iş durumu · her tablonun yazımı ve boşaltması (değersiz) · aktör ölçülen ya da bildirilen (system tahmini yok) · giriş hesabı (kurulabildiyse) · yeni tablo olay tetiği · events boşaltma yasağı · ayar satırı · Realtime · iki okuyucu'; end $$;
