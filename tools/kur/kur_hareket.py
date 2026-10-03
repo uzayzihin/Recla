@@ -1558,7 +1558,7 @@ def sayfa(v, sinif=_SINIF_CANLI, hh=None):
                  "Everything done by the robots building Recla and the automation flows running on it, newest first, by day. What was done and what got stuck sit in the same list: failed audits, unfinished tasks and flows that errored are written down without filtering.")
              + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + hh_kisayol(m, hh) + baslik_html(m, v, k) + konusma_html(m, v, k)
              + durum_html(m, v, k) + sayac_html(m, v, k, robots=False)
-             + sinif_html(m, k, sinif_oku() if sinif is _SINIF_CANLI else sinif) + dokum + ajan_bolumu(m, k)
+             + sinif_html(m, k, sinif_oku() if sinif is _SINIF_CANLI else sinif) + toplam_html(m, k, sayac_son_oku()) + dokum + ajan_bolumu(m, k)
              + her_hareket_html(m, k, *(hh_oku() if hh is None else hh))
              + '<div class="hk-gunler" data-hk-gunler>' + gun_html + "</div>"
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu liste neyi kanıtlar, neyi kanıtlamaz", "What this list proves and what it does not") + "</h2>"

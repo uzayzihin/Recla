@@ -292,7 +292,7 @@ print(json.dumps({r:kb.zincir_renk(open(r).read()) for r in kb.ZINCIR_MENU}))`;
   const g = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
   assert.equal(g.status, 0, g.stderr);
   for (const [r, stil] of Object.entries(JSON.parse(g.stdout))) {
-    const s = oku(r), ad = sayfaDegisken(s.replace(/<style id="zincir-renk">[\s\S]*?<\/style>/, ''));
+    const s = oku(r), ad = sayfaDegisken(s.replace(/<style id="zincir-renk">[\s\S]*?<\/style>/, '').replace(/<!--rc-canli-css-->[\s\S]*?<!--\/rc-canli-css-->/g, ''));   // tek tam: tek-son katmanı sayfanın :root'u değil
     assert.ok(s.includes(SON + '<style id="zincir-menu">header.ust-menu,#menu-panel{overflow-wrap:normal}</style>' + stil), r + ': renk stili blok arkasında değil');
     assert.equal(s.split('<style id="zincir-renk">').length, ad.length ? 2 : 1, r);
     for (const n of ad) assert.ok(stil.includes(n + ':'), r + ': ' + n + ' geri yazılmıyor');

@@ -92,7 +92,13 @@ def sayfa_uygula(sayfa, m, s):
             if d != k: es[d] = k; m.setdefault(d, m[k])
     except Exception:
         es = {}
-    y, kul = uygula(s, m)
+    # tek tam (3 Eki): kur_hukuk işaretli yasal bölgeler veri dosyasıyla bayt eşit kalır (test/hukuk-isleyenler): EN katmanı dokunmaz
+    korunan = []
+    def _sakla(mm):
+        korunan.append(mm.group(0)); return '\x00HK%d\x00' % (len(korunan) - 1)
+    s_ = re.sub(r'<!-- kur_hukuk:(\w+) -->.*?<!-- /kur_hukuk:\1 -->', _sakla, s, flags=re.S)
+    y, kul = uygula(s_, m)
+    y = re.sub(r'\x00HK(\d+)\x00', lambda mm: korunan[int(mm.group(1))], y)
     mc = {N(html.unescape(x)) for x in re.findall(r'<meta\b[^>]*\scontent="([^"]*)"', s)}
     mc |= {N(html.unescape(x)) for x in re.findall(r'<title\b[^>]*>([^<]*)</title>', s)}
     mc |= {k for k in m if 'Son güncelleme' in k}

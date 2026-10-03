@@ -657,13 +657,19 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList
   <h2 data-tr="Verilerin Paylaşımı" data-en="Data Sharing">Verilerin Paylaşımı</h2>
   <p><span data-tr="Verilerinizi" data-en="We">Verilerinizi</span> <b data-tr="ASLA satmıyoruz, kiralamıyoruz, pazarlama 3. taraflarına vermiyoruz." data-en="NEVER sell or rent your data, or give it to third-party marketers.">ASLA satmıyoruz, kiralamıyoruz, pazarlama 3. taraflarına vermiyoruz.</b> <span data-tr="Sadece hizmet sunabilmek için aşağıdaki" data-en="It is passed only to the following">Sadece hizmet sunabilmek için aşağıdaki</span> <b data-tr="veri işleyenlere" data-en="data processors">veri işleyenlere</b> <span data-tr="aktarılır:" data-en="so that we can provide the service:">aktarılır:</span></p>
   <ul>
-    <li><b data-tr="Supabase" data-en="Supabase">Supabase</b> <span data-tr="(veri saklama, AWS eu-central-1 · Frankfurt / Almanya)" data-en="(data storage, AWS eu-central-1 · Frankfurt / Germany)">(veri saklama, AWS eu-central-1 · Frankfurt / Almanya)</span></li>
-    <li><b data-tr="Amazon Web Services" data-en="Amazon Web Services">Amazon Web Services</b> <span data-tr="(iş orkestrasyonu sunucusu n8n, AWS EC2 · Frankfurt / Almanya)" data-en="(workflow orchestration server n8n, AWS EC2 · Frankfurt / Germany)">(iş orkestrasyonu sunucusu n8n, AWS EC2 · Frankfurt / Almanya)</span></li>
-    <li><b data-tr="Vercel" data-en="Vercel">Vercel</b> <span data-tr="(web hosting, global CDN; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)" data-en="(web hosting, global CDN; the server functions that process form data run in Frankfurt / Germany)">(web hosting, global CDN; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</span></li>
-    <li><b data-tr="Anthropic" data-en="Anthropic">Anthropic</b> <span data-tr="(Recla AI, &quot;no training&quot; modu)" data-en="(Recla AI, &quot;no training&quot; mode)">(Recla AI, "no training" modu)</span></li>
-    <li><b data-tr="Resend" data-en="Resend">Resend</b> <span data-tr="(e-posta gönderim altyapısı, eu-west-1 / İrlanda)" data-en="(email sending infrastructure, eu-west-1 / Ireland)">(e-posta gönderim altyapısı, eu-west-1 / İrlanda)</span></li>
-    <li><b data-tr="Meta" data-en="Meta">Meta</b> <span data-tr="(WhatsApp/Instagram: kullanıcı kendi bağladıysa)" data-en="(WhatsApp/Instagram: only if the user connected it)">(WhatsApp/Instagram: kullanıcı kendi bağladıysa)</span></li>
-    <li><b data-tr="Google" data-en="Google">Google</b> <span data-tr="(Places API: kullanıcı kendi API key&#x27;iyle)" data-en="(Places API: with the user&#x27;s own API key)">(Places API: kullanıcı kendi API key'iyle)</span></li>
+    <!-- kur_hukuk:gizlilik -->
+    <li><b>Supabase</b> (veri saklama, kimlik doğrulama, teşhis formu kayıtları, AWS eu-central-1 · Frankfurt / Almanya)</li>
+    <li><b>Amazon Web Services</b> (iş orkestrasyonu sunucusu (n8n), AWS eu-central-1 · Frankfurt / Almanya)</li>
+    <li><b>Vercel</b> (web sayfaları ve form verisini işleyen fonksiyonlar, Global CDN · formlar Frankfurt / Almanya)</li>
+    <li><b>Google Gemini</b> (yapay zekâ metin üretimi: teşhis kutusu cevabı ve Recla asistanı, ████)</li>
+    <li><b>Anthropic</b> (recla (Claude API) için yedek yapay zekâ işlemleri, ████)</li>
+    <li><b>Resend</b> (e-posta gönderim altyapısı, eu-west-1 / İrlanda)</li>
+    <li><b>Meta</b> (kullanıcı kendi bağladıysa mesaj kanalı, ████)</li>
+    <li><b>Google Places</b> (kullanıcı kendi anahtarıyla lead arama, ████)</li>
+    <li><b>Hunter.io</b> (kullanıcı kendi anahtarıyla e-posta zenginleştirme, ████)</li>
+    <li><b>Vapi</b> (sesli görüşme (robotla konuş sayfası) ve arama özeti, ████)</li>
+    <li><b>Cal.com</b> (randevu kaydı, ████)</li>
+    <!-- /kur_hukuk:gizlilik -->
   </ul>
 
   <p data-tr="Yasal zorunluluk halinde (mahkeme kararı, vb.) yetkili makamlara veri sunabiliriz. Bu durumda mümkünse sizi bilgilendiriz." data-en="Where required by law (a court order, etc.) we may provide data to the competent authorities. In that case we will inform you where possible.">Yasal zorunluluk halinde (mahkeme kararı, vb.) yetkili makamlara veri sunabiliriz. Bu durumda mümkünse sizi bilgilendiriz.</p>
