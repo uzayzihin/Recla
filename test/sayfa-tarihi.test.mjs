@@ -121,10 +121,16 @@ test('üretici: kur_cerceve --tarih-denetle (lastmod = sayfa_tarihi, içeriğin 
   assert.match(r.stdout, /sayfa tarihi denetimi: sorun 0/);
 });
 
-test('üretici: kur_cerceve --tarih-sina kırmızı 9 · yeşil 2 · kalan 0 (depoya yazmaz)', () => {
+// PR #130 denetçi ✗1 (3 Eki, sahte tazelik; scUvUjUp AA-B.md:1114 "Avoid also fake freshness"): gün yalnız GÖRÜNÜR gövde
+// metni değişince ilerler. İki kırmızı eski kuralda (bütün dosya) KALDI verir: yalnız <head> değişen kvkk + gizlilik ve yalnız
+// <script> + öznitelik değişen hakkımızda gününü korumalı. Görünür metni değişen kvkk/hakkımızda sınama gününü almaya devam eder.
+test('üretici: kur_cerceve --tarih-sina kırmızı 12 · yeşil 2 · kalan 0 (depoya yazmaz)', () => {
   const r = spawnSync('python3', [CERCEVE, '--tarih-sina'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /kur_cerceve tarih sınaması: kırmızı 9 · yeşil 2 · kalan 0/);
-  assert.equal((r.stdout.match(/^(DÜZELDİ|DURDU ) \(kırmızı\)/gm) || []).length, 9, r.stdout);
+  assert.match(r.stdout, /kur_cerceve tarih sınaması: kırmızı 12 · yeşil 2 · kalan 0/);
+  assert.equal((r.stdout.match(/^(DÜZELDİ|DURDU ) \(kırmızı\)/gm) || []).length, 12, r.stdout);
+  assert.match(r.stdout, /^DÜZELDİ \(kırmızı\) yalnız <head> değişti/m, r.stdout);
+  assert.match(r.stdout, /^DÜZELDİ \(kırmızı\) yalnız <script> içi ve öznitelik değişti/m, r.stdout);
+  assert.match(r.stdout, /^DÜZELDİ \(kırmızı\) kvkk metni değişti: yalnız kvkk sınama gününü alır/m, r.stdout);
   assert.equal((r.stdout.match(/^GEÇTİ {3}\(yeşil\)/gm) || []).length, 2, r.stdout);
 });

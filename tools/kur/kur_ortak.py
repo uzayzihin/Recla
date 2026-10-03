@@ -135,7 +135,7 @@ _AY_KISA_EN = {1:"Jan",2:"Feb",3:"Mar",4:"Apr",5:"May",6:"Jun",7:"Jul",8:"Aug",9
 # "Son güncelleme" satırı (kur_cerceve) ve /robots'un JSON-LD dateModified'ı (kur_r). Önce üç ayrı kaynaktı ve ayrıştı:
 # sitemap_lastmod() yalnız EKSİK lastmod ekliyordu (var olan hiç güncellenmedi: /robots 23 Eyl kaldı), hukuk satırı elle
 # yazılmıştı ("26 Mayıs 2026"; metin 22-24 Eyl değişti), dateModified basım günüydü (24 Eyl). Şimdi üçü de sayfa_tarihi()'nden.
-# KURAL: sayfanın basılacak içeriği (tarih alanları maskeli) git tarihçesinde İLK hangi commit'te görünüyorsa o commit'in günü
+# KURAL: sayfanın basılacak GÖRÜNÜR metni (tarih_anahtari; tarih alanları maskeli) git tarihçesinde İLK hangi commit'te görünüyorsa o commit'in günü
 # (commit'leyenin yerel günü, %cs); hiçbir commit'te yoksa BUGÜN (basım günü: içerik yeni yazıldı). "Son commit" değil
 # "ilk görünüş": dalda değişip geri alınan sayfa (PR #51'de dört günlük: f311f84 değiştirdi, 0296a23 geri aldı, içerik main'le
 # bayt eşit) main'deki gününü korur; aynı içeriği başka gün yeniden basmak sahte bir değişiklik günü üretmez. Tarih alanları
@@ -148,6 +148,18 @@ class TarihDurdu(SystemExit):
     """Sayfa tarihi ölçülemedi ya da bir sayfanın iki tarih beyanı ayrıştı. Sayfa BASILMAZ."""
 def tarih_maskele(metin):
     return _TARIH_SON.sub(r"\1", _TARIH_JSONLD.sub(r"\1\3", metin))
+# GÖRÜNÜR METİN (3 Eki, PR #130 denetçi DRIFTED ✗1): karşılaştırma bütün dosyaya bakıyordu; kurum JSON-LD'sinin knowsAbout'u
+# değişince kvkk ve gizlilik "Son güncelleme: 3 Ekim 2026" bastı, okunan metinde tarih satırından başka fark 0 (sahte tazelik;
+# scUvUjUp AA-B.md:1114 "Avoid also fake freshness"). iz_ad adımı yalnız <script> içindeki baloncuk sözlüğünü değiştirip 50
+# sayfanın lastmod'unu ilerletmişti. Şimdi gün yalnız ziyaretçinin okuduğu gövde metni değişince ilerler: <head>, <script>,
+# <style>, HTML yorumu ve etiketler (öznitelik, data-k kod işareti dahil) sayılmaz; varlıklar çözülür, boşluk tekleşir.
+_GORUNMEZ = re.compile(r"<!--.*?-->|<head\b.*?</head\s*>|<script\b.*?</script\s*>|<style\b.*?</style\s*>", re.S | re.I)
+def gorunur_metin(metin):
+    import html
+    return " ".join(html.unescape(re.sub(r"<[^>]*>", " ", _GORUNMEZ.sub(" ", metin))).split())
+def tarih_anahtari(metin):
+    """sayfa_tarihi'nin karşılaştırdığı içerik: görünür metin, tarih alanları maskeli."""
+    return tarih_maskele(gorunur_metin(metin))
 def tarih_uzun(g):
     return "%d %s %d" % (g.day, _AY[g.month], g.year)
 def tarih_coz(uzun):
@@ -198,13 +210,14 @@ def _ilk_gorunus(rel):
             icerik = _bloblar(sorted({b for b in blob if b}))
             for (h, gun), b in zip(commitler, blob):            # en eskiden yeniye: ilk yazılan kalır
                 if b:
-                    ilk.setdefault(tarih_maskele(icerik[b].decode("utf-8", "replace")), datetime.date.fromisoformat(gun))
+                    ilk.setdefault(tarih_anahtari(icerik[b].decode("utf-8", "replace")), datetime.date.fromisoformat(gun))
         _ILK_GORUNUS[rel] = ilk
     return _ILK_GORUNUS[rel]
 def sayfa_tarihi(rel, metin):
     """rel: depo köküne göre sayfa yolu ('kvkk.html', 'robots/site/log/index.html'); metin: BASILACAK içerik. Dönüş date."""
     ilk = _ilk_gorunus(rel)
-    g = ilk.get(tarih_maskele(metin))
+    # tek tam: #130 dffe987f görünür metin anahtarı (tarih_anahtari) + prototip katman araması (kelime · EN)
+    g = ilk.get(tarih_anahtari(metin))
     if g is None and metin:
         # F5 kelime katmanı (kur_kelime) EN SON metin adımıdır: depoda çevrilmiş metin durur, üretici çevrilmemiş metni sorar.
         #   Çevrilmiş hâli de aranır; yoksa içerik değişmediği hâlde sayfa "bugün değişti" sayılır (birleştirme 2 Eki, tarih-sina).
@@ -213,7 +226,7 @@ def sayfa_tarihi(rel, metin):
             if not getattr(_kk, "_toplandi", False):
                 _kk.sorgu_topla(); _kk._toplandi = True
             cevrik = _kk.donustur(metin, rel)[0]
-            g = ilk.get(tarih_maskele(cevrik))
+            g = ilk.get(tarih_anahtari(cevrik))
         except Exception:
             cevrik, g = metin, None
         if g is None:
@@ -224,7 +237,7 @@ def sayfa_tarihi(rel, metin):
                 _en = _json.loads(_yol.read_text(encoding="utf-8")) if _yol.exists() else {}
                 if rel in _en and rel not in _ke.HARIC:
                     m = {_ke.N(k): v for k, v in _en[rel].items()}
-                    g = ilk.get(tarih_maskele(_ke.uygula(cevrik, m)[0]))
+                    g = ilk.get(tarih_anahtari(_ke.uygula(cevrik, m)[0]))
             except Exception:
                 g = None
     return g or BUGUN or datetime.date.today()
