@@ -11,6 +11,8 @@ Ne değişir: (1) "ilk vaka bir firma için bir kez ücretsiz" ve ücretsiz proj
 kendi zinciri (PCS Yazılım'ın ve kurucusunun dört sitesi, /vaka/zincir). (2) Teşhis için ücretli/ücretsiz iddiası yazılmaz
 (fiş İŞ 2): "Teşhis sıfır", "Fiyat: 0", "teşhis ücretsiz", "free diagnosis" kalkar; teşhisin ne olduğu kalır (on beş dakikalık
 görüşme, bir kez, yükümlülük yok).
+  29 Eyl 21:40 (Kaynak İzi hükmü, kullanıcı 21:24 "derslerın talimatlari karar versin"): (2) güncellendi, teşhis GÖRÜŞMESİ
+  ücretsizdir; cümlenin TEK kaynağı teshis_metin.py (TESHIS_TR/EN). Aşağıdaki YASAK kalıpları o cümleyi taşımaz, geçerli kalır.
 Kalan "ücretsiz/free" sözleri Recla'nın teklifi değil: üçüncü tarafların ücretsiz denemesi (GEO araçları karşılaştırması), n8n'in
 ücretsiz sürümü, öğrenciye/ajans kurana verilen "ilk işi ücretsiz yap" dersi (hdeDjMxG · UlyZHxIs). Kapı: test/zincir-vaka.test.mjs.
 

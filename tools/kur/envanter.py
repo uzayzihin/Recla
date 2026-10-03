@@ -120,7 +120,7 @@ ROL = {
       "Ayrı ajanların bulgularını tek dosyada birleştirir ve sistemleri robotlara yerleştirir.",
       "Merges the findings of separate agents into one file and places systems onto robots.", ()),
   "konusma_okuyucu": ("Konuşma okuyucu", "Conversation reader",
-      "Şefin konuşma kayıtlarını okur; kararları, istekleri ve açık kalanları çıkarır.",
+      "Lider robotun konuşma kayıtlarını okur; kararları, istekleri ve açık kalanları çıkarır.",
       "Reads the lead robot's conversation records and extracts decisions, requests and what is still open.", ()),
   "yazar": ("Yazım ajanı", "Writing agent",
       "Taslak, değişiklik gövdesi, tablo ya da belge yazar; gönderim yapmaz.",
@@ -401,7 +401,7 @@ def rol_ozeti(kosular):
 # Metin sözlüğü: (TR ad, EN ad, TR ne yapar, EN ne yapar). Cümle tanım dosyasının kendi tanımından (dosya:satır `tanim` alanında);
 # sözlükte olmayan yeni robot basılır ama "ne yaptığı bu sözlükte henüz yazılı değil" der (uydurma cümle yok).
 ROBOT_METIN = {
-  "reader-claude": ("Recla · şef", "Recla · lead robot",
+  "reader-claude": ("Recla · lider robot", "Recla · lead robot",
       "Recla’nın lider robotu; PCS Yazılım’ın ve Recla.app’in yönetici asistan robotu: işi tek sonuçlu görevlere böler, asistan robotlarını koşturur, çıkan işi ayrı bir denetçiye kontrol ettirir.",
       "Recla’s lead robot; PCS Yazılım’s and Recla.app’s executive assistant robot: it splits work into single-outcome tasks, runs its assistant robots and has a separate auditor check the result."),
   "organizasyon": ("Organizasyon robotu · denetçi", "Organisation robot · auditor",
@@ -472,7 +472,9 @@ ROBOT_METIN_YOK = ("Tanım dosyası var; ne yaptığı bu sözlükte henüz yaz�
 # Durum (sabit): çalışıyor = son 7 günde saatli koşu kaydı ya da canlı listede açık akış · kurulu = tanım + çalıştırılabilir parça var,
 # son 7 günde saatli koşu yok ya da koşu kaydı okunamıyor · kısmen = bir parçası açık, gerekli kanalı bağlı değil · kurulmadı =
 # çalışacak parçası yok (XJUqWH34:15: kurulmamış olan 0 değil "kurulmadı" yazar).
-DURUM = {"calisiyor": ("çalışıyor", "running"), "kurulu": ("kurulu", "installed"), "kismen": ("kısmen", "partly"),
+# İ09 (fiş 20260929-1836): durum envanterin ÖLÇÜM ANINDA hesaplanır ve basılı kalır; şimdiki kip ("çalışıyor") yalnız ölçülene
+# (hafıza abonelik-dili: "7/24 şimdiki kip yalnız ölçülene"). Etiket geçmiş kipte ve penceresiyle: "son 7 günde çalıştı".
+DURUM = {"calisiyor": ("son 7 günde çalıştı", "ran in the last 7 days"), "kurulu": ("kurulu", "installed"), "kismen": ("kısmen", "partly"),
          "kurulmadi": ("kurulmadı", "not installed")}
 YOK = ("kayıtta yok", "not in the record")
 SERBEST = ("kayıtta var; serbest metin olduğu için buraya basılmaz", "in the record; free text, so it is not printed here")
@@ -697,7 +699,7 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
     son_sef = max((o["son"] for o in sef if o["son"]), default=None)
     son24 = sum(1 for a in ajan_listesi if a["sahip"] == "reader" and a["zaman"] and (an - a["zaman"]).total_seconds() < 86400)
     ekle("reader-claude", kok/"Bilinc/orkestra/00-SEF.md", r"Orkestra Şefi", "calisiyor" if yakin(son_sef) else "kurulu",
-         kosu=len(sef), birim=("şef oturumu", "lead robot sessions"), son=son_sef,
+         kosu=len(sef), birim=("lider robot oturumu", "lead robot sessions"), son=son_sef,
          olctu=("son 24 saatte %d asistan robot koşusu başlattı" % son24, "started %d assistant robot runs in the last 24 hours" % son24),
          ogrendi=SERBEST, sonraki=SERBEST)
 
@@ -886,7 +888,7 @@ SISTEM_METIN = {   # akış ve üretici dışındaki sistemler: kimlik (ya da ö
   "veritabani:goc": ("Veritabanı", "Database", "Uygulamanın ve robotların verisi; göçlerle kurulur.", "The app's and the robots' data, built through migrations."),
   "launchd:app.recla.hareket": ("Hareket toplayıcısının zamanlayıcısı", "The activity collector's schedule",
                                 "Toplayıcıyı on beş dakikada bir çalıştırır.", "Runs the collector every fifteen minutes."),
-  "kanca:sessionstart:gundogumu": ("Gündoğumu kancası", "Sunrise hook", "Şef oturumu açılınca durumu ve kuralları oturuma basar.",
+  "kanca:sessionstart:gundogumu": ("Gündoğumu kancası", "Sunrise hook", "Lider robot oturumu açılınca durumu ve kuralları oturuma basar.",
                                    "When a lead robot session opens, it prints the state and the rules into it."),
   "kanca:userpromptsubmit:reader-move": ("Recla Move kancası", "Recla Move hook", "“Recla Move” yazılınca, hangi klasörde olursa olsun, gündoğumunu basar.",
                                          "When “Recla Move” is typed, it prints the sunrise briefing in any folder."),
@@ -901,7 +903,7 @@ SISTEM_GRUP = {"n8n": ("Otomasyon akışları", "Automation flows"), "veritabani
                "uretici": ("Site üreticileri", "Site generators"), "zamanli": ("Zamanlı işler ve kancalar", "Scheduled jobs and hooks"),
                "skill": ("Hizmet dosyaları", "Service files")}
 SISTEM_DURUM = {"acik": ("açık", "on"), "kapali": ("kapalı", "off"), "depoda": ("yalnız depoda, canlı listede yok", "in the repository only, not in the live list"),
-                "kurulu": ("kurulu", "installed"), "onay": ("kurulu, sayıya girmesi şef onayı bekliyor", "installed; counting it awaits the lead robot's approval"),
+                "kurulu": ("kurulu", "installed"), "onay": ("kurulu, sayıya girmesi lider robot onayı bekliyor", "installed; counting it awaits the lead robot's approval"),
                 "yuklu": ("zamanlanmış, yüklü", "scheduled and loaded"), "yuklenmedi": ("depoda, yüklenmedi", "in the repository, not loaded"),
                 "zamanlayici_kapali": ("kurulu, zamanlayıcısı kapalı", "installed, its schedule is off"),
                 "emekli": ("emekli", "retired"), "eski": ("eski sürüm, canlıda yok", "old version, not live")}
@@ -1229,6 +1231,9 @@ _YOL = re.compile(r"^[~$.]*/|/[^/\s]*\.[A-Za-z0-9]{1,6}(?::\d+)?$|(?:^|/)(?:Bili
                   r"n8n-workflows|test|robots|scratchpad|worktrees|projects|memory|orkestra|kartlar|skills|motor)/")
 _DOSYA_ADI = re.compile(r"[\w.-]+\.(?:md|py|js|mjs|cjs|sh|json|jsonl|txt|html|css|ts|sql|ya?ml|command|plist|csv|log|toml|vtt)(?![\w])", re.I)
 _SITE_YOLU = re.compile(r"^/[a-z0-9._-]+(?:/(?:[a-z0-9._-]+|…))*/?$")   # "…" = yönlendirmenin yol parametresi (K22)
+# Aksanlı yazılmış iç yol ("Bilinç/devir") _YOL'dan kaçıyordu (30 Eyl envanteri: görev adı yayına çıktı, robots-envanter kırmızı):
+# aynı kalıp katlanmış sözcükte büyük-küçük harf duyarsız da aranır.
+_YOL_KATLI = re.compile(_YOL.pattern, re.I)
 _DESEN = {}
 # Uzantısız iç dosya adı (öz-denetim 12 2. koşu, Robotlar/site/kayit/20260926-183336 HATA 3: "12-MAGICIAN-STANDARDI §2 satır 12"
 # yayındaydı; _DOSYA_ADI uzantı ister). Gövde listesi diskten: Bilinc ve Robotlar altındaki dosyaların (kayıt klasörü hariç) tireli
@@ -1373,7 +1378,7 @@ def suz(ad, musteri=frozenset(), tanitici=False, govde=None):
     for m in re.finditer(r"\S+", s):
         a, b, w = m.start(), m.end(), m.group(0)
         ws = w.strip(".,;:()[]\"'’")
-        yol = "/" in ws and w != GIZLI and bool(_YOL.search(ws)) and not _SITE_YOLU.match(ws)
+        yol = "/" in ws and w != GIZLI and bool(_YOL.search(ws) or _YOL_KATLI.search(katla(ws))) and not _SITE_YOLU.match(ws)
         kw = katla(w)
         if len(k) != len(s):                              # katlama boyu değiştirdiyse sözcük sözcük
             yol = yol or bool(YASAK_YENI.search(kw)) or any(re.search(r"(?<![a-z0-9])" + re.escape(c), kw) for c in musteri)
@@ -1968,7 +1973,7 @@ EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "kayit": ("robot kayıt klasörü", "robot record folders"), "rapor": ("rapor", "reports"), "hukum": ("denetçi hükmü", "auditor verdicts"),
   "tablo": ("tablo", "tables"), "sitemap": ("site haritasındaki adres", "addresses in the sitemap"), "rewrite": ("yönlendirme", "rewrites"),
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
-  "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("şef oturumu", "lead robot sessions"), "isci": ("işçi oturumu", "worker sessions"),
+  "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("lider robot oturumu", "lead robot sessions"), "isci": ("işçi oturumu", "worker sessions"),
   "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "client records", "client record"),
 
   "portal": ("müşteri portalı", "client portals", "client portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),

@@ -979,10 +979,21 @@ def tek_kaynak_kapisi():
 TEKRAR_ESIK = 12
 KISALTMA_DIL_OZNE = True                                 # öz-denetim 6: sayfa içi kısaltma dil- ve özne-duyarlı (--sina eski kuralı dener)
 SAYFA_ICI_ESIK = 7                                       # aynı sayfada (sss cevabı dahil) 7+ sözcüklük cümle ve işaret bir kez basılır
+# Teşhis ücret cümlesinin (teshis_metin.TESHIS_TR/EN) birebir durması gereken cevap sayfaları: teshis_metin.CEVAPLAR (101 · 108)
+# + fiyat sayfası 109 (teşhis adımı). Muafiyet yalnız bu sayfalarda, sayfa başına bir kez (denetçi d29667, 1 Eki: sınırsız muafiyet
+# 8 sayfada geçiyordu).
+TESHIS_SAYFA = (101, 108, 109)
 def tekrar_kapisi(belgeler):
     """Öz-denetim 2 (27 Eyl): TR ve EN ayrı; her birimin varsayılan dildeki görünür metni ve öbür dildeki sözlük değeri taranır.
     Sayfalar arası ya da aynı sayfada iki ayrı birimde ≥TEKRAR_ESIK sözcüklük aynı cümle = DUR. Şablon satırları (künye, yazan,
-    lejant, not, konu etiketi), gezinme ve ölçüm izi dışarıda; bilinçli ortak blok yalnız K51 adım cümlesi."""
+    lejant, not, konu etiketi), gezinme ve ölçüm izi dışarıda; bilinçli ortak blok K51 adım cümlesi; teşhis ücret cümlesi yalnız
+    TESHIS_SAYFA'larda, sayfa başına bir kez."""
+    # 1 Eki (onarim/kur-cevap): teşhis ücret cümlesinin tek tanımı teshis_metin.TESHIS_TR/EN; test/teshis-metni teşhis sayfalarında
+    # BİREBİR ister. Sayfalar arası tekrar sayılmaz ANCAK bütün geçişler TESHIS_SAYFA'da ve her sayfada bir kez ise; aynı sayfa
+    # içinde, başka sayfada ya da değişmiş kopyası DURUR.
+    import teshis_metin as TM
+    teshis = {katla(TM.TESHIS_TR), katla(TM.TESHIS_EN)}
+    teshis_ad = {sayfa_rel(x) for x in tum() if x["no"] in TESHIS_SAYFA}
     ortak = {katla(x) for x in O.adim_cumlesi()}
     ortak_parca = ortak | {katla(p) for x in O.adim_cumlesi() for p in re.split(r"(?<=[.!?:;])\s+", x)}
     yer, orj, ic_yer = {}, {}, {}
@@ -1007,7 +1018,10 @@ def tekrar_kapisi(belgeler):
                     k = katla(c.strip())
                     if len([w for w in c.split() if re.search(r"\w", w)]) >= TEKRAR_ESIK and k not in ortak_parca:
                         ic_yer.setdefault((ad, dil, k), set()).add(n); orj[("ic", dil, k)] = c.strip()
-    cok = sorted(((k, v) for k, v in yer.items() if len(v) > 1), key=lambda x: -len(x[1]))
+    def teshis_izinli(k, v):
+        adlar = [a for a, _ in v]
+        return k[1] in teshis and set(adlar) <= teshis_ad and len(adlar) == len(set(adlar))
+    cok = sorted(((k, v) for k, v in yer.items() if len(v) > 1 and not teshis_izinli(k, v)), key=lambda x: -len(x[1]))
     ic = [(k, v) for k, v in ic_yer.items() if len(v) > 1]
     if ic:
         dur("birebir tekrar aynı sayfada %d parçada (≥%d sözcük, iki nokta/noktalı virgülden sonrası dahil): %s" % (len(ic), TEKRAR_ESIK,
@@ -2021,7 +2035,8 @@ def sina():
     kok = pathlib.Path(tempfile.mkdtemp(prefix="kur_cevap_sina_", dir=os.environ.get("RECLA_SINA_KOK") or None))
     kaynak = [*SITE_KAYNAK, "sitemap.xml", "vaka/danismanlik-gorunurluk/index.html", "kvkk.html", "iletisim.html",
               "robots/organizasyon/log/index.html", "robots/site/log/index.html", "robots/kurulum/log/index.html",
-              "robots.txt", "hakkimizda.html", "kosullar.html"]         # ek sayfaların iç bağlantıları ve kod bloğu kaynağı
+              "robots.txt", "hakkimizda.html", "kosullar.html",
+              "vaka/zincir/index.html"]                                 # ek sayfaların iç bağlantıları ve kod bloğu kaynağı (zincir: #120)
     def hazirla():
         d = pathlib.Path(tempfile.mkdtemp(dir=kok))
         for rel in kaynak:
@@ -2063,7 +2078,7 @@ def sina():
         ("kova: çipsiz ders iddiası (kısa cevabın çipi düştü)", lambda: s(5)["kisa"].update(iz=[])),
         # öz-denetim 2 C6 (27 Eyl): kısa çipsiz madde de kovaya girer (eskiden kısa birim atlanıyordu: 101 "Reklam verdin, tıklandı…")
         # öz-denetim 2 (27 Eyl): TEK_KAYNAK işareti boşsa SSS cevabı bir dilde boş kalıyordu (109 "Reklam bütçesi fiyata dâhil mi?" EN)
-        ("TEK_KAYNAK: boş işaret bir dilde cevabı boşaltır", lambda: next(e for e in CM.TEK_KAYNAK if e.get("en") == CM.REKLAM_EN).update(yerine_en=""),
+        ("TEK_KAYNAK: boş işaret bir dilde cevabı boşaltır", lambda: next(e for e in CM.TEK_KAYNAK if e.get("en") == CM.FIYAT_EN).update(yerine_en=""),
             "tek dilde boş"),
         # iddia eşleme (S75b, 27 Eyl): 4f840b6'da basılan iki cümle geri gelirse basım durur
         ("iddia eşleme: hedefte olmayan 'ilk vakanın karşılığı' vaadi", lambda: next(e for e in CM.TEK_KAYNAK if isinstance(e.get("yerine_en"), dict)
@@ -2088,6 +2103,9 @@ def sina():
         ("tekrar: aynı sayfada iki birimde iki noktadan sonra aynı cümle", lambda: [q.update(tr=q["tr"] + " " + g + " Bu cümle aynı sayfada iki ayrı cevapta kelimesi kelimesine aynı duruyor ve kapıyı sınıyor.")
             for q, g in zip(s(101)["sss"][:2], ("Ölçüt şu:", "Hedef şu:"))], "birebir tekrar"),
         ("tekrar: aynı uzun cümle iki sayfada", lambda: [s(n)["kisa"].update(tr=s(n)["kisa"]["tr"] + " Bu cümle iki ayrı sayfada kelimesi kelimesine aynı duruyor ve tekrar kapısını sınamak için eklendi.") for n in (1, 2)]),
+        # 1 Eki (onarim/kur-cevap): teşhis cümlesinin muafiyeti yalnız tam cümle; bir sözcüğü değişmiş kopya iki sayfada DURUR
+        ("tekrar: teşhis cümlesi teşhis sayfası dışında (sayfa 1)", lambda: s(1)["kisa"].update(en=s(1)["kisa"]["en"] + " " + __import__("teshis_metin").TESHIS_EN), "birebir tekrar"),
+        ("tekrar: teşhis cümlesinin değişmiş kopyası iki sayfada", lambda: [s(n)["kisa"].update(en=s(n)["kisa"]["en"] + " " + __import__("teshis_metin").TESHIS_EN.replace("is free", "costs nothing")) for n in (1, 2)], "birebir tekrar"),
         ("kova: izsiz sayı ('iddia değil' tanıma rakam)", lambda: next(q for q in s(101)["sss"] if q["tr"].startswith("Reklamın ya da sayfanın"))
             .update(tr=next(q for q in s(101)["sss"] if q["tr"].startswith("Reklamın ya da sayfanın"))["tr"] + " Her 3 tıklamadan biri kaybolur.")),
         # K51 (şef kararı (i), 27 Eyl): Recla özneli "ajan" muafiyetle bile basılmaz; muaf türü olmayan "ajan" da basılmaz
@@ -2274,7 +2292,7 @@ if __name__ == "__main__":
         _d = pathlib.Path(tempfile.mkdtemp(prefix="kur_cevap_kova_"))
         for _rel in [*SITE_KAYNAK, "sitemap.xml", "vaka/danismanlik-gorunurluk/index.html", "kvkk.html", "iletisim.html", "robots.txt",
                      "robots/organizasyon/log/index.html", "robots/site/log/index.html", "robots/kurulum/log/index.html", "hakkimizda.html",
-                     "kosullar.html"]:
+                     "kosullar.html", "vaka/zincir/index.html"]:
             (_d/_rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(HEDEF/_rel, _d/_rel)
         uret(_d, sessiz=True)
         print("sayfa\tkova\tçip · iz · gerekçe\tparagraf")

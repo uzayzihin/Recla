@@ -18,17 +18,14 @@ def B(s):
     BIREBIR.append(s)
     return s
 
-# Fiyat ve teklif (index.html sözlüğü, TR k206 · k209 · k210 · k207 · k208 · k166 · k134 · k220 · k214 · k193 · k124 · k222 · k87)
-FIYAT_TR = B("İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.")
-FIYAT_EN = B("The price of the work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.")
-KAPSAM_TR = B("Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.")
-KAPSAM_EN = B("A price means nothing without scope; that's why the price comes after the scope.")
-SAAT_TR = B("Saatlik ücret yok. Ödediğin şey geçirilen zaman değil, ölçülen sonuç.")
-SAAT_EN = B("No hourly rates. What you pay for is the measured result, not the time spent.")
-REKLAM_TR = "Reklam bütçesi Recla'nın ücretine dâhil değildir; onu doğrudan sen ödersin."
-REKLAM_EN = B("The ad budget isn't part of Recla's fee; you pay it directly.")
-DOLAR_TR = B("Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çevrim fatura günündeki kurdan olur.")
-DOLAR_EN = B("Prices are written in dollars; you pay in Turkish lira, converted at the rate on the invoice date.")
+# Fiyat ve teklif (index.html; Landing v6 sonrası metin, 1 Eki 2026 main 0a0a5e63: "Ne kadar tutar?" SSS + fiyat bölümü + ödeme satırı)
+FIYAT_TR = B("Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+FIYAT_EN = B("The price of the Starter and of the subscription is given in the call, after the scope is written.")
+KAPSAM_TR = B("Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.")
+KAPSAM_EN = B("Without the scope a price means nothing, so there are no prices on this page.")
+# Saatlik ücret, reklam bütçesi ve dolar/TL cümleleri Landing v6 (6dccd792, 28 Eyl) ile siteden kalktı; cevaplardan da düştü (1 Eki).
+ODEME_TR = B("Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.")
+ODEME_EN = B("Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.")
 VAKA_ILK_TR = "Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi."
 VAKA_ILK_EN = "Recla's first case is its own chain: the four sites of PCS Yazılım and its founder."
 ILK_SEN_TR = "Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi."
@@ -38,15 +35,15 @@ ILK_SEN_EN = "Recla's first case is its own chain: the four sites of PCS Yazıl�
 # yazılır (sitenin cümlesinin alt kümesi, yeni kitle eklenmez); ikinci cümle sitede birebir kalır. kur_cevap.BASILMAZ kapısı.
 KIME_TR = "Yerel hizmet işi, klinik ve esnaf için kurulur. Ama zaten işini yapan ve yorumu olan bir işletme gerekir; görünürlük, olmayan bir işi var etmez."
 KIME_EN = "It's built for local service businesses, clinics and tradespeople. But it needs a business that already does the work and has reviews; visibility can't create a business that isn't there."
-TASLAK_TR = B("Teşhisi ve taslağı robot yapar. Son metni sen onaylarsın.")
-TASLAK_EN = B("The robot does the diagnosis and the draft. You approve the final copy.")
-GORUNURLUK_TR = B("Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.")
-GORUNURLUK_EN = B("Visibility in AI search. Recla built this on its own site; the robot that installs it for customers isn't ready yet.")
-# Görünürlük satırı ana sayfada bir iş listesinin öğesi (k193): ilk parçası yüklemsiz etiket. Akan metne yapıştırılınca cümle olmuyordu
-# (öz-denetim 171725, "AI üretimi gibi mi" (c)); paragrafta alıntı olarak, kaynağıyla basılır. Liste öğesinde (L) olduğu gibi kalır.
-LISTE_TR, LISTE_EN = 'Recla\'nın iş listesinde bu satır şöyle: "%s"', 'In Recla\'s list of work, the line reads: "%s"'
-GORUSME_TR = B("Görüşmeyi insan yapar; robot önce hazırlar, bitince yedi blokta puanlar.")
-GORUSME_EN = B("A person makes the call; the robot prepares it first and, when it ends, scores it in seven blocks.")
+TASLAK_TR = B("Onayın olmadan dışarı hiçbir mesaj gitmez.")
+TASLAK_EN = B("No message goes out without your yes.")
+GORUNURLUK_TR = B("Müşterinin sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.")
+GORUNURLUK_EN = B("The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.")
+# Görünürlük cümlesi Landing v6'dan beri ana sayfanın "Söylenmemiş şey yok" bölümünde (eski iş listesi satırı k193 kalktı);
+# paragrafta alıntı olarak, kaynağıyla basılır.
+LISTE_TR, LISTE_EN = 'Recla\'nın ana sayfası bunu şöyle yazıyor: "%s"', 'Recla\'s home page puts it this way: "%s"'
+GORUSME_TR = B("Teşhisi robot hazırlar, görüşmeyi insan yapar.")
+GORUSME_EN = B("The robot prepares the diagnosis; a human runs the call.")
 CTA_TR = B("On beş dakikalık müşteri kaçağı teşhisini al")
 CTA_EN = B("Get the fifteen-minute customer-leak diagnosis")
 CTA_ALT_TR = B("Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.")
@@ -57,8 +54,10 @@ DUGME = {
     "geo": (B("Yapay zekâ görünürlüğü teşhisi") + "ni iste", "Request the " + B("AI visibility diagnosis"),
             B("Ad, telefon, işletme adı."), B("Name, phone, business name.")),
 }
-RAPOR_TR = B("Her hafta üç satır rapor gelir: ne yapıldı, ne öğrenildi, sıradaki ne.")
-RAPOR_EN = B("Every week, a three-line report: what was done, what was learned, what's next.")
+UC_ADIM_TR = B("Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen müşteri takip edilir.")
+UC_ADIM_EN = B("Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.")
+RAPOR_TR = B("Robotların ne yaptığı, ne öğrendiği ve sırada ne olduğu üç satırlık raporla gelir.")
+RAPOR_EN = B("What the robots did, what they learned and what comes next arrives as a three-line report.")
 # robots.html sözlüğü (SISTEMLER satırları; #73 bu satırlara dokunmuyor, 25 Eyl ölçüldü)
 LEAD_TR = B("Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir. Gönderme işi başka sistemde.")
 LEAD_EN = B("You name a niche and a city, and back comes a list of decision makers with verified addresses. Sending is a different system’s job.")
@@ -280,8 +279,8 @@ dict(no=2, dil="tr", eksen="gorunurluk", asama="farkindalik", dugme="geo",
       "Nobody can give a firm date. The honest way is to measure the same questions before and after, with the same method.",
       "biCkn4qo"),
     S("Recla benim için bunu yapabilir mi?", "Can Recla do this for me?",
-      "Bugün müşteri sitesine kurmuyor: görünürlüğü müşteri sitesine kuran robot henüz hazır değil; Recla teşhisi yapar. Fiyat: " + FIYAT_TR,
-      "Not on client sites today: the robot that installs visibility on client sites isn't ready yet; Recla does the diagnosis. Price: " + FIYAT_EN,
+      "Bugün müşteri sitesine kurmuyor: görünürlüğü müşteri sitesine kuran robot henüz hazır değil; Recla teşhisi yapar. " + FIYAT_TR,
+      "Not on client sites today: the robot that installs visibility on client sites isn't ready yet; Recla does the diagnosis. " + FIYAT_EN,
       "XJUqWH34", "y4NFj4Nv"),
   ],
   ilgili=[7, 12, 5]),
@@ -459,8 +458,8 @@ dict(no=6, dil="tr", eksen="otomasyon", asama="karar",
   soru=("İçerik üreticisi için yapay zekâ otomasyonu ne kadar tutar, hangisi en uygun?", "How much does AI automation cost for a content creator, and which option fits best?"),
   baslik="İçerik üreticisi için yapay zekâ otomasyonu ne tutar · Recla",
   aciklama="Recla içerik üreticilerine paket satmıyor, sana fiyat söyleyemez. İşletmeler için fiyatı kapsamdan sonra verir. Uygun olanı kapsamı yazılı teklif gösterir.",
-  kisa=P("Recla içerik üreticilerine ayrı bir paket satmıyor, bu yüzden sana bir fiyat söyleyemez. Recla'nın işletmeler için yazdığı fiyat şöyle: " + FIYAT_TR + " Hangisinin uygun olduğunu tutar değil, kapsamı yazılı teklif gösterir: neyin dâhil olduğu, neyin hariç olduğu, senden ne gerektiği ve takvim yazılı değilse karşılaştıracak bir şey yok.",
-         "Recla doesn't sell a separate package for content creators, so it can't quote you a price. The price Recla writes for businesses is this: " + FIYAT_EN + " What fits you is shown by an offer with a written scope, not by an amount: if what's included, what's excluded, what's needed from you and the timeline aren't written, there is nothing to compare.",
+  kisa=P("Recla içerik üreticilerine ayrı bir paket satmıyor, bu yüzden sana bir fiyat söyleyemez. Recla'nın işletmeler için yazdığı kural şöyle: " + FIYAT_TR + " Hangisinin uygun olduğunu tutar değil, kapsamı yazılı teklif gösterir: neyin dâhil olduğu, neyin hariç olduğu, senden ne gerektiği ve takvim yazılı değilse karşılaştıracak bir şey yok.",
+         "Recla doesn't sell a separate package for content creators, so it can't quote you a price. The rule Recla writes for businesses is this: " + FIYAT_EN + " What fits you is shown by an offer with a written scope, not by an amount: if what's included, what's excluded, what's needed from you and the timeline aren't written, there is nothing to compare.",
          "y4NFj4Nv"),
   govde=[
     BOL("Uygun olanı nasıl seçersin", "How to choose what fits",
@@ -478,9 +477,11 @@ dict(no=6, dil="tr", eksen="otomasyon", asama="karar",
       "Hayır. Recla'nın bugünkü teklifi işletmeler için yazılı.",
       "No. Recla's offer today is written for businesses.", "XJUqWH34"),
     S("Fiyat neden sitede rakamla yazmıyor?", "Why isn't the price written as a number on the site?",
-      KAPSAM_TR + " " + DOLAR_TR, KAPSAM_EN + " " + DOLAR_EN, "y4NFj4Nv"),
-    S("Saatlik ücret var mı?", "Is there an hourly rate?", SAAT_TR, "No hourly rates: you pay for the measured result, not for the time spent.", "Bodmxk4H"),
-    S("Reklam bütçesi fiyata dâhil mi?", "Is the ad budget included in the price?", REKLAM_TR, REKLAM_EN, "aLuvVaV9"),
+      KAPSAM_TR + " " + ODEME_TR, KAPSAM_EN + " " + ODEME_EN, "y4NFj4Nv"),
+    # 1 Eki (onarim/kur-cevap): saatlik ücret ve reklam bütçesi soruları siteden kalktı; yerine ana sayfa SSS'inin iki cevabı, birebir
+    S("Ödeme nasıl yapılır?", "How do I pay?", B("E-fatura ve banka havalesiyle; kart bilgisi alınmaz."),
+      B("By e-invoice and bank transfer; no card details are taken."), "y4NFj4Nv"),
+    S("Yıllık sözleşme var mı?", "Is there an annual contract?", B("Ay-be-ay, yıllık kilit yok."), B("Month to month, no annual lock-in."), "y4NFj4Nv"),
   ],
   ilgili=[12, 3, 9]),
 
@@ -570,14 +571,14 @@ dict(no=8, dil="en", eksen="otomasyon", asama="degerlendirme",
       "O sistemin henüz çalıştırılabilir bir dosyası yok demek. Recla'nın kadro sayfasında her hizmet satırı ya kurulu ya inşa ediliyor diye yazılır; arası yok.",
       "It means that system does not have a runnable file yet. On Recla's crew page every service row is written as either installed or being built; there is nothing in between.",
       "XJUqWH34"),
-    S("Ne kadar tutar?", "How much does it cost?", FIYAT_TR + " " + REKLAM_TR, FIYAT_EN + " " + REKLAM_EN, "y4NFj4Nv"),
+    S("Ne kadar tutar?", "How much does it cost?", FIYAT_TR, FIYAT_EN, "y4NFj4Nv"),
     S("Önce bir sonuç görebilir miyim?", "Can I see a result first?",
       "Henüz müşteri sonucu yok. " + VAKA_ILK_TR + " Recla'nın kendi sitesindeki ölçüm [burada](/vaka/recla-geo).",
       "There is no client result yet. " + VAKA_ILK_EN + " The measurement on Recla's own site is [here](/vaka/recla-geo).",
       "XJUqWH34"),
     S("Recla Türkiye dışında çalışıyor mu?", "Does Recla work outside Turkey?",
-      "Recla'nın bugünkü teklifi Türkiye'deki işletmeler için yazılı: " + DOLAR_TR + " Başka pazarlar sitede anlatılmıyor.",
-      "Recla's offer today is written for businesses in Turkey: " + DOLAR_EN + " Other markets are not described on the site.", "y4NFj4Nv"),
+      "Recla'nın sitesi ödemeyi şöyle yazıyor: " + ODEME_TR + " Başka pazarlar sitede anlatılmıyor.",
+      "Recla's site describes payment like this: " + ODEME_EN + " Other markets are not described on the site.", "y4NFj4Nv"),
   ],
   ilgili=[1, 10, 12]),
 
@@ -732,8 +733,8 @@ dict(no=12, dil="en", eksen="gorunurluk", asama="karar", dugme="geo",
   soru=("2026'da küçük işletmeler için en iyi üretken motor optimizasyonu (GEO) hizmeti hangisi ve ne kadar tutar?", "What is the best generative engine optimization service for small businesses in 2026, and how much does it cost?"),
   baslik="Best generative engine optimization service and cost · Recla",
   aciklama="No one can show a measured best GEO service yet. Recla's client installer is still being built; its prices come after a written scope and a short call.",
-  kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü müşteri sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Fiyat: " + FIYAT_TR + " Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
-         "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. Price: " + FIYAT_EN + " Recla is doing GEO on its own site first and publishing the measurements.",
+  kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü müşteri sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Sitede fiyat rakamı yok; fiyatın nasıl verildiği aşağıda. Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
+         "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. The site shows no price figures; how the price is given is below. Recla is doing GEO on its own site first and publishing the measurements.",
          "biCkn4qo", "XJUqWH34"),
   govde=[
     BOL("Bir GEO hizmeti ne yapmalı", "What a GEO service should do",
@@ -979,8 +980,7 @@ TEK_KAYNAK = [
     _T((2,), LISTE_TR % GORUNURLUK_TR, LISTE_EN % GORUNURLUK_EN,
        "Recla'nın görünürlük satırı ve durumu [ChatGPT cevabında](%s)." % S2, "Recla's AI-visibility line and status: [the ChatGPT answer](%s)." % S2),
     _T((8, 2), GORUNURLUK_TR, GORUNURLUK_EN, "Görünürlük kurulumunun durumu [ChatGPT cevabında](%s)." % S2, "AI-visibility setup status: [the best-agency answer](%s)." % S8),
-    _T((109, 12), "İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-       "The price of the work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
+    _T((109, 12), FIYAT_TR, FIYAT_EN,
        "Sonraki işlerin fiyatının nasıl verildiği [fiyat sayfasında](%s)." % S109, "How later work is priced: [the price answer](%s)." % S12),
     _T((5, 10), DEFTER_TR, "Failed and erroring items are listed too; client names and file paths are never printed.", "", ""),
     _T((5, 10), RAPOR_TR, RAPOR_EN, "", ""),
@@ -989,7 +989,7 @@ TEK_KAYNAK = [
     _T((104, 11), "Ama zaten işini yapan ve yorumu olan bir işletme gerekir; görünürlük, olmayan bir işi var etmez.",
        "But it needs a business that already does the work and has reviews; visibility can't create a business that isn't there.",
        "Kime uyduğu [küçük işletme sayfasında](%s)." % S104, "Who it fits: [is Recla a fit](%s)." % S11),
-    _T((109, 8), DOLAR_TR, DOLAR_EN, "", ""),
+    _T((109, 8), ODEME_TR, ODEME_EN, "", ""),
     _T((105,), "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor.",
        "Recla (recla.app) is an AI product of PCS Yazılım, and it measures the method on this page on its own site first.",
        "Recla bu yöntemi önce kendi sitesinde ölçüyor.", "Recla measures this method on its own site first."),
@@ -1025,8 +1025,6 @@ TEK_KAYNAK = [
        "Result: in the {o3_marka_disi_n} questions that do not contain its name, Recla was not named in any assistant's answer: on 24 September Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}; on 25 September Gemini {o4_md_gemini}, Google's AI Mode {o4_md_aimode}, AI Overviews {o4_md_aio}; that is, in none of the 11 questions.",
        "", ""),
     # Zincir vaka (29 Eyl 19:11): 108'in eski iki kaydı (ilk vakanın kendisi ve karşılığı) kalktı; cümleleri sayfada yok (zincir_metin).
-    _T((109,), "Ek kârın nasıl ölçüleceği sitede ayrıntılı yazmıyor; sitede yazan, başlangıç sayısının teşhiste ölçüldüğü.",
-       "How the added profit is measured isn't described in detail on the site; what the site says is that the starting number is measured in the diagnosis.", "", ""),
     _T((109,), "Recla'nın robotu bugün bir işletmenin yapay zekâ cevaplarında adıyla anılmasını sağlayamıyor; Recla'nın [robot listesi](/robots) de bunu böyle yazıyor.",
        "Recla's robot can't make a business get named in AI answers today; Recla's [list of robots](/robots) says so too.", "", ""),
     _T((10, 5), "[Recla'nın kadrosu](/robots): hizmet satırlarının her biri ya kurulu ya inşa ediliyor der ve kaynak izini taşır.",
@@ -1068,12 +1066,13 @@ _FIYAT_ISARET = ("Fiyatın nasıl verildiği [fiyat sayfasında](%s) yazılı." 
 def _duzelt(tr_bas, **kw):
     e = next(x for x in TEK_KAYNAK if x.get("tr") and x["tr"].startswith(tr_bas))
     e.update(kw)
-_duzelt("İşin fiyatı", ev_tr={109}, ev_en={12}, yerine_tr=_FIYAT_ISARET[0], yerine_en=_FIYAT_ISARET[1])
+_duzelt(FIYAT_TR[:20], ev_tr={109}, ev_en={12}, yerine_tr=_FIYAT_ISARET[0], yerine_en=_FIYAT_ISARET[1])
+_duzelt(VAKA_ILK_TR, ev_en={11})                          # 1 Eki: EN cümlesi 10 ve 11'de birden duruyordu (tekrar kapısı)
 _duzelt("Ama zaten işini yapan", ev_tr={104}, ev_en={11},
         yerine_tr="Kime uyduğu [küçük işletme sayfasında](%s) yazılı." % S104, yerine_en="Who it fits: [whether Recla is a fit](%s)." % S11)
 _duzelt(GORUNURLUK_TR[:30], yerine_tr="Yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot henüz yok; [robot listesinde](/robots) inşa ediliyor diye duruyor.",
         yerine_en="No robot yet that installs AI search visibility on client sites; [the list of robots](/robots) shows it as being built.")
-_duzelt("Recla'nın iş listesinde", yerine_tr={110: "Recla'nın [robot listesine](/robots) göre site, reklam ve harita işleri kurulu; randevu, takvim ve ödeme kısmı ile yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot ise henüz hazır değil.",
+_duzelt("Recla'nın ana sayfası bunu", yerine_tr={110: "Recla'nın [robot listesine](/robots) göre site, reklam ve harita işleri kurulu; randevu, takvim ve ödeme kısmı ile yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot ise henüz hazır değil.",
                                           "*": "Recla'nın [robot listesine](/robots) göre teşhis kurulu; yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot ise henüz hazır değil."},
         yerine_en={110: "On [Recla's list of robots](/robots), the site, ad and map search jobs are installed; the booking, calendar and payments part and the robot for client sites that installs AI search visibility aren't ready yet.",
                    "*": "According to [Recla's list of robots](/robots), the diagnosis is installed; the robot for client sites that installs AI search visibility isn't ready yet."})
@@ -1093,15 +1092,12 @@ def _T1(ev, tr, en, ytr="", yen="", **kw):
 TEK_KAYNAK += [
     # yalnız EN'de ≥12 sözcük olan site cümleleri: TR hâli kısa, olduğu gibi kalır; EN'nin evi tek sayfa
     _T1((12,), None, KAPSAM_EN, "", "Without a scope a price means little, so it comes after."),
-    _T1((8,), None, REKLAM_EN, "", "The ad budget is not included; you pay it directly."),
     _T1((11,), None, "What you get and where your price came from sit on the same page.", "", "What you get and the price sit on one page."),
     _T1((1,), None, "Client results are still zero; the robot records on the site are proxy evidence.", "", "Client results are zero so far; the robot records are proxy evidence."),
     _T1((12,), None, "The honest way is to measure the same questions before and after, with the same method.", "", "Honest measurement: same questions, same method, before and after."),
-    _T1((101,), None, "Find the broken spot, fix one thing, then wait for the data.", "", "Find the break, fix one thing, then wait for data."),
-    _T1((101,), None, "Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation.",
-        # öz-denetim 6 (27 Eyl): recla-nedir (108) TR listeyi taşıyor; EN de taşır ("The counting method" öncülsüz kalıyordu)
-        "", {108: "What the diagnosis includes: a fifteen-minute call, a count of leaked customers, a one-page diagnosis and one project recommendation.",
-             "*": "What the diagnosis includes is on [the customer-leak page](%s)." % S101}),
+    _T1((101,), UC_ADIM_TR, UC_ADIM_EN, "Üç adım: teşhis, kurulum, takip.", "Three steps: diagnose, build, follow up."),
+    # 1 Eki (onarim/kur-cevap): Landing v6 cümleleri; EN ≥12 sözcük, evi tek sayfa
+    _T1((101,), "Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır.", "In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too.", "Teşhisin kapsamı [müşteri kaçağı sayfasında](%s) yazılı." % S101, "What the diagnosis covers is on [the customer-leak page](%s)." % S101),
     # bileşik: stratejik satış (1) ev; "Recla iyi mi?" (11) sayfasında işaret
     _T1((1,), "Karar verici listesi: " + LEAD_TR, "Decision-maker list: " + LEAD_EN,
         # öz-denetim 3 (27 Eyl): 11'de iki madde aynı işaretle bitiyordu; her madde kendi işini söyler, bağlantı bir kez
@@ -1121,15 +1117,13 @@ TEK_KAYNAK += [
 def _evde(tr_ya_da_en, **kw):
     e = next(x for x in TEK_KAYNAK if tr_ya_da_en in (x.get("tr"), x.get("en")))
     e.update(kw)
-_evde("İşin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-      evde_tr="İşin fiyatı, kapsam yazılıp kazancın ölçülmesinden sonra görüşmede verilir: iki ya da üç seçenek, hepsi yazılı.",
-      evde_en="Later work is priced in a conversation once the scope is written and your gain is measured, with two or three options, all in writing.")
-_evde(DOLAR_TR, evde_tr="Fiyat dolar cinsinden yazılır; ödeme, fatura günündeki kurla Türk lirası olarak yapılır.",
-      evde_en="Prices are in dollars; you pay in Turkish lira at the rate of the invoice date.")
+_evde(FIYAT_TR, evde_tr="Başlangıç'ın ve aboneliğin fiyatı görüşmede, kapsam yazıldıktan sonra verilir.",
+      evde_en="The Starter and the subscription are priced in the call, once the scope is written.")
+_evde(ODEME_TR, evde_tr="Ödeme e-fatura ve banka havalesiyle yapılır; Recla bugün çevrim içi ödeme ve kart bilgisi almıyor.",
+      evde_en="Payment is by e-invoice and bank transfer; Recla takes no online payments or card details today.")
 _evde(KAPSAM_EN, evde_en="Without the scope a price means nothing, so the price follows the scope.")
-_evde(REKLAM_EN, evde_en="You pay the ad budget directly; it is not part of Recla's fee.")
 _evde("Client results are still zero; the robot records on the site are proxy evidence.",
       evde_en="Recla has no client results yet; the robot records on the site are proxy evidence.")
 # öz-denetim 3 (27 Eyl): TR evi 104 / 109 olan cümle o sayfanın EN'inde de aynı anlamla (ayna); EN evi 11 / 12'deki cümleyle birebir değil
 _duzelt("Ama zaten işini yapan", ayna_tr="Ama işini zaten yapan ve yorumu olan bir işletme gerekir: görünürlük var olan işe yarar, olmayan bir işi yaratamaz.", ayna_en="But it needs a business that already does the work and has reviews; visibility helps a business that exists but can't create one.")
-_duzelt("İşin fiyatı", ayna_tr="Sonraki bir işin fiyatı, kapsam yazılıp kazanç ölçüldükten sonra görüşmede, iki ya da üç yazılı seçenekle verilir.", ayna_en="Any later work is priced in a conversation after the scope is written and your gain is measured, with two or three written options.")
+_duzelt(FIYAT_TR[:20], ayna_tr="Başlangıç ve abonelik, kapsam yazıldıktan sonra görüşmede fiyatlanır.", ayna_en="The Starter and the subscription get their price in a call after the scope is written.")

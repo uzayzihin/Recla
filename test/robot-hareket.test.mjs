@@ -368,9 +368,18 @@ test('4 · /robots bölümü: anlık dosyanın sayıları · 10 + 20 satır · "
   const gec = ['kaldi', 'sapti', 'hata', 'eksik', 'yarim'].reduce((t, x) => t + (sy.sonuc[x] || 0), 0);
   assert.deepEqual([say('s24'), say('g7'), say('gecmeyen7'), say('birlesme7'), say('sinama24'), say('sinama7')],
     [sy.s24, sy.g7, gec, sy.tur.birlesme || 0, sy.sinama24, sy.sinama7]);
-  // D1 başlığı (kullanıcı 24 Eyl 20:3x): "Recla 7/24 çalışıyor · son 24 saatte N hareket", N = gerçek iş
+  // D1 başlığı (kullanıcı 24 Eyl 20:3x "Recla 7/24 çalışıyor") + 29 Eyl 20:4x: "son 24 saatte 81 hareket yaziyor yanlis ... Tamamlanmis canli
+  // isler birer hareket çeşidi evet ama tek hareket çeşidi değil": 24 saatin hareketi BİRİM BİRİM (jeton · araç çağrısı · model yanıtı ·
+  // tamamlanan iş kaydı); iş kaydı sayısı gerçek iş (D1), tek başına "hareket" diye yazılmaz.
   const duz = b.replace(/<[^>]+>/g, '');
-  assert.ok(duz.includes(`Recla 7/24 çalışıyor · son 24 saatte ${sy.s24} hareket`), 'başlık yok ya da sayı gerçek iş değil');
+  assert.ok(duz.includes('Recla 7/24 çalışıyor · son 24 saatte '), 'başlık yok');
+  assert.ok(duz.includes(`${sy.s24} tamamlanan iş kaydı`), 'iş kaydı sayısı gerçek iş değil');
+  assert.ok(!duz.includes(`son 24 saatte ${sy.s24} hareket`), 'eski tek birimli başlık döndü (kullanıcı 29 Eyl 20:4x)');
+  // Onarım O6 (fiş 20260930-0804): basılı üç birim kendi ölçüm anıyla bir cümlede, canlı listeden gelen iş kaydı ayrı cümlede kendi
+  // yazım anıyla (eskiden 11 saatlik basılı sayı ile canlı sayı aynı cümlede yan yana okunuyordu).
+  assert.match(duz, /son 24 saatte (?:\(\d+ \S+ \d\d:\d\d ölçümü\))?: (?:[\d,]+ (?:milyar|milyon)|[\d.]+|████) jeton işlendi · (?:[\d.]+|████) araç çağrısı · (?:[\d.]+|████) model yanıtı/);
+  assert.ok(!/model yanıtı · [\d.]+ tamamlanan iş kaydı/.test(duz), 'basılı birimler ile canlı iş kaydı aynı cümlede (O6)');
+  assert.match(b, /<b data-hk-sayac="s24">\d+<\/b> <span data-i18n="k\d+">tamamlanan iş kaydı<\/span> <span data-hk-sayac-an="[^"]+">/, 'iş kaydının kendi damgası yok (O6)');
   const liste = b.split('data-hk-liste>')[1].split('</ol>')[0];
   const devam = b.split('data-hk-devam>')[1].split('</ol>')[0];
   const robotsSon = ANLIK.son.filter((r) => r.kaynak !== 'konusma');     // H1: /robots bölümünde konuşma satırı yok
@@ -750,24 +759,54 @@ test('K51 · /robots/hareket: "kuran/kuruyor/kurdu" ailesi 0 (öznesi PCS Yazıl
 
 // /robots "Canlı hareket" ve /robots/hareket ortak betiği: istek düşerse hata sessiz yutulmaz (şef kararı, #88; eski boş
 // .catch(function(){})). Konsola iz + veri hiç gelmediyse durum satırında okunur hata; önceki veri korunur; boş liste (D5) hata değil.
-function hareketCanli(dosya, fetchSahte, lang = 'tr') {
+function hareketCanli(dosya, fetchSahte, lang = 'tr', bozucu = null) {
   const s = oku(dosya);
-  const js = [...s.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g)].map((m) => m[1]).find((x) => x.includes('RC_HAREKET'));
+  let js = [...s.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g)].map((m) => m[1]).find((x) => x.includes('RC_HAREKET'));
   assert.ok(js, `${dosya}: canlı hareket betiği yok`);
+  if (bozucu) js = bozucu(js);
   const sinif = () => { const k = new Set(); return { add: (...a) => a.forEach((x) => k.add(x)), remove: (...a) => a.forEach((x) => k.delete(x)), has: (x) => k.has(x) }; };
   const nit = (o) => Object.assign(o, { nit: {}, removeAttribute(a) { delete this.nit[a]; }, setAttribute(a, v) { this.nit[a] = v; } });
   const kutu = nit({ classList: sinif() }), yazi = nit({ textContent: 'Basılı son durum: …' });
+  const damga = nit({ textContent: '(basılı damga)' });        // "tamamlanan iş kaydı"nın kendi damgası (O6)
   yazi.nit['data-i18n'] = '';
   const K = { getAttribute: (a) => (a === 'data-hk-kip' ? 'ozet' : '/robots/hareket.json'),
-    querySelector: (q) => (q === '[data-hk-durum]' ? kutu : q === '[data-hk-durum-metin]' ? yazi : null), querySelectorAll: () => [] };
+    querySelector: (q) => (q === '[data-hk-durum]' ? kutu : q === '[data-hk-durum-metin]' ? yazi : q === '[data-hk-sayac-an]' ? damga : null),
+    querySelectorAll: () => [] };
   const hatalar = [], notlar = [], araliklar = [];
   const console = { error: (...a) => hatalar.push(a.join(' ')), info: (...a) => notlar.push(a.join(' ')) };
   const window = { fetch: fetchSahte, console };
   const ctx = { window, fetch: fetchSahte, console, document: { querySelector: (q) => (q === '[data-hk]' ? K : null), documentElement: { lang }, hidden: false, addEventListener() {} },
     setInterval: (f, ms) => araliklar.push([f, ms]), Intl, Date, Math, JSON, isNaN, String, Array, Object };
   vm.runInNewContext(js, ctx);
-  return { kutu, yazi, hatalar, notlar, yenile: () => araliklar.find((x) => x[1] === 300000)[0]() };
+  return { kutu, yazi, damga, hatalar, notlar, yenile: () => araliklar.find((x) => x[1] === 300000)[0]() };
 }
+
+// Onarım 2. tur K2 (denetçi 30 Eyl 17:35): canlı veri gelince "tamamlanan iş kaydı" damgası Türkçe sayfada İngilizce yazılıyordu
+// ("Son 24 saatte 48 tamamlanan iş kaydı (live list, last written 6 dk önce)"). Bu betikte dil() "tr"/"en" dizgesi döndürür; eski
+// koşul dizgeyi doğruluk değeri sayıyordu, iki dilde de doğruydu. 4. test yalnız basılı özniteliğe bakar; damga METNİ burada canlı
+// cevapla, iki dilde ölçülür.
+test('5 · canlı damga (O6): "tamamlanan iş kaydı" damgası canlı veriyle Türkçe sayfada Türkçe, İngilizce sayfada İngilizce', async () => {
+  const simdi = new Date(), yazim = new Date(simdi.getTime() - 6 * 60000).toISOString();
+  const v = { surum: 1, simdi: simdi.toISOString(), son_yazim: yazim, sayac: { s24: 48, g7: 60, sonuc: {}, tur: {} },
+    son: [{ zaman: yazim, robot: SOZ.robot[0], sonuc: SOZ.sonuc[0], tur: 'kosu', tr: 'bir görevi koştu', en: 'ran a task', kanit_yolu: null, pr: null }] };
+  const cevap = () => Promise.resolve({ ok: true, json: () => Promise.resolve(v) });
+  const TR = '(canlı listenin son yazımı 6 dk önce)', EN = '(live list, last written 6 min ago)';
+  for (const dosya of ['robots.html', 'robots/hareket/index.html']) {
+    const tr = hareketCanli(dosya, cevap, 'tr'); await bekle(); await bekle();
+    assert.equal(tr.damga.textContent, TR, `${dosya}: Türkçe sayfada canlı damga`);
+    assert.equal(tr.damga.nit['data-hk-sayac-an'], yazim, `${dosya}: damga, değerle aynı cevabın yazım anını taşımıyor`);
+    const en = hareketCanli(dosya, cevap, 'en'); await bekle(); await bekle();
+    assert.equal(en.damga.textContent, EN, `${dosya}: İngilizce sayfada canlı damga`);
+    // kırmızı: eski koşul geri gelirse Türkçe sayfa denetçinin ölçtüğü karışık damgayı yazar; yukarıdaki eşitlik bunu yakalar
+    const eski = hareketCanli(dosya, cevap, 'tr', (js) => {
+      const b = js.replace('l==="en"?"(live list', 'l?"(live list');
+      assert.notEqual(b, js, `${dosya}: bozucu uygulanmadı (damga satırı değişmiş)`);
+      return b;
+    });
+    await bekle(); await bekle();
+    assert.equal(eski.damga.textContent, '(live list, last written 6 dk önce)', `${dosya}: kırmızı örnek eski hatayı üretmedi`);
+  }
+});
 
 test('5 · canlı hareket okunamazsa: durum satırında okunur hata + konsola iz (sessiz catch yok) · veri gelirse canlı · boş liste hata değil', async () => {
   const simdi = new Date().toISOString();

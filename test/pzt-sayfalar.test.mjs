@@ -141,8 +141,10 @@ test('/geo ücret cümlesi canlı / ile birebir aynı; durum sözü / ve /robots
   const ana = gorunen(oku('index.html'));
   const rob = gorunen(oku('robots.html'));
   // Landing v6 (28 Eyl): /'un "Ne kadar tutar?" cevabı değişti; /geo onu birebir alıntılar (kur_vaka.geo_html).
-  // Zincir vaka (29 Eyl 19:11, "ucretsiz yok artik"): teşhis için ücret iddiası yok, ücretsiz ilk vaka yok.
-  const ucret = "Teşhis on beş dakikalık bir görüşme; sonunda bir şey almak zorunda değilsin. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
+  // Zincir vaka (29 Eyl 19:11, "ucretsiz yok artik"): ücretsiz ilk vaka yok. Teşhis metni (29 Eyl 21:40 Kaynak İzi hükmü):
+  // cevap teşhis görüşmesinin ücret cümlesiyle başlar (TEK KAYNAK tools/kur/teshis_metin.py).
+  const teshis = oku('tools/kur/teshis_metin.py').match(/^TESHIS_TR = "(.*)"$/m)[1];
+  const ucret = teshis + " Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
   assert.ok(geo.includes(ucret) && ana.includes(ucret), 'ücret cümlesi');
   assert.equal((geo.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, (ucret.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, '/geo ücret cümlesi dışında fiyat sözü taşıyor');
   assert.ok(ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil') && geo.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil'));
@@ -160,12 +162,15 @@ test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının heps
     assert.ok(h.includes(`href="${adres}"`), `prototip bağlantısı yok: ${adres}`);
   }
   assert.equal(/[\w.+-]+@[\w-]+\.[\w.]+/.test(g), false, 'e-posta');
-  // v7'den birebir iki cümle (§4 ücret, §5 şart) <q class="an"> içinde; onların dışında fiyat sözü 0
+  // v8'den birebir tek cümle (§5 şart) <q class="an"> içinde; onun dışında fiyat sözü 0. v7 §4 "Pilot ücretsizdir" alıntısı kalktı
+  // (29 Eyl şef kararı: pilot ücretsiz değil; v8 §4 tutarı boş → yalnız madde atfı, rakam yok)
   const an = [...h.matchAll(/<q class="an">([\s\S]*?)<\/q>/g)].map((m) => gorunen(m[1]).trim());
-  const v7 = path.join(OLCUM_KOK, 'Bilinc', 'recla', 'kararlar-24eyl', 'supervise-paket', 'PILOT-ANLASMASI-v7.md');
-  assert.equal(an.length, 2, 'v7 alıntısı iki cümle');
-  if (existsSync(v7)) for (const c of an) assert.ok(readFileSync(v7, 'utf8').replace(/\*\*/g, '').includes(c), `v7'de birebir yok: ${c}`);
-  assert.equal(/₺|\bTL\b|fiyat|ücret/i.test(gorunen(h.replace(/<q class="an">[\s\S]*?<\/q>/g, ' '))), false, 'fiyat sözü (v7 alıntısı dışında)');
+  const v8 = path.join(OLCUM_KOK, 'Bilinc', 'recla', 'kararlar-24eyl', 'supervise-paket', 'PILOT-ANLASMASI-v8.md');
+  assert.equal(an.length, 1, 'v8 alıntısı tek cümle (şart)');
+  if (existsSync(v8)) for (const c of an) assert.ok(readFileSync(v8, 'utf8').replace(/\*\*/g, '').includes(c), `v8'de birebir yok: ${c}`);
+  assert.equal(/₺|\bTL\b|fiyat|ücret|hediye/i.test(gorunen(h.replace(/<q class="an">[\s\S]*?<\/q>/g, ' '))), false, 'fiyat sözü (v8 alıntısı dışında)');
+  assert.equal(/ücretsiz|hediye|bedava/i.test(g), false, 'ücretsiz sözü (şef 29 Eyl: pilot ücretsiz değil)');
+  assert.ok(g.includes('sürüm 8') && !g.includes('sürüm 7') && !g.includes('28 Eylül'), 'anlaşma sürümü ve görüşme günü');
   assert.ok(g.includes('düğmesine yalnız teknik kişiniz basar') && !g.includes('yalnız siz basarsınız'), 'Merge sözü v7 §6 ile');
   assert.equal(/(Hoca|Hanım|Bey)\b/.test(g), false, 'hitapla kişi adı');
 });

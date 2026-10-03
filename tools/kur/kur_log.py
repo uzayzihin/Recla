@@ -562,7 +562,7 @@ def _metin_kapisi(ad, doc, m, gizli):
         if kg and kg in samanlik:
             raise LogDurdu("%s: kayıttan gizli bir değer (dizin/slug/dal/sha/ad) basılacaktı: %s" % (ad, maske(kg)))
     govde = doc.split('<main class="sayfa">', 1)[-1].split("</main>", 1)[0]
-    dis = [h for h in re.findall(r'href="([^"]*)"', govde) if h not in IC_BAG]
+    dis = [h for h in re.findall(r'href="([^"]*)"', govde) if h not in IC_BAG | _kalici_bag(ad)]
     if dis:
         raise LogDurdu("%s: iç bağlantı listesinde olmayan href: %s" % (ad, maske(dis[0])))
     return True
@@ -645,7 +645,7 @@ def _sayilar(ad, m, v):
     if ad == "organizasyon":
         d = sy["dagilim"]
         _kadroda(ad)
-        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil şefin ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi de kadroda adlı robot olarak sayılır; üst rol olarak şefe bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
+        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil lider robotun ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi de kadroda adlı robot olarak sayılır; üst rol olarak lider robota bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
                "At Recla, every change a robot makes is checked against its brief by the lead robot's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is counted in the crew as a named robot too; it is a role above and reports to the lead robot. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
         sayi = (rozet(m, "%d hükümden %d'%s geçti%s" % (n, d["aligned"], ek(d["aligned"]), an_tr),
                       "%d of %d verdicts passed%s" % (d["aligned"], n, an_en), olcum=True)
@@ -655,7 +655,7 @@ def _sayilar(ad, m, v):
                    ("The verdicts that did not pass are here too; none were filtered out. " + vekil[1]), ("XJUqWH34", "UlyZHxIs", "DruFs8PM")),
                   ("Kayıttaki dal adları, dosya yolları, kanıt metinleri ve kullanılan araç adı bu sayfaya basılmaz; yalnız saat, değişiklik numarası ve hüküm basılır.",
                    "Branch names, file paths, evidence text and the tool used are in the record but are not printed here; only the time, the change number and the verdict are.", ("GsM5Mjkk",))]
-        desc = ("Recla şefinin ayrı denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. İşi yapan robot hüküm yazmaz; geçmeyenler de listede." % n)
+        desc = ("Lider robotun ayrı denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. İşi yapan robot hüküm yazmaz; geçmeyenler de listede." % n)
     elif ad == "site":
         hk, t = sy["hukum"], sy["tur"]
         _kadroda(ad)
@@ -718,6 +718,36 @@ def _sayilar(ad, m, v):
     return h1, ne, sayi, notlar, desc
 
 
+# Kalıcı robotlar (fiş 20260929-1836 Aşama 2): kadro rolü bu günlükle aynı adı taşıyorsa (site · satis) rolün kalıcı koşu kaydı
+# bu sayfaya ayrı bölüm olarak girer (tools/robot/sayfa.py log_bolumu; öteki roller /robots/<rol>/log'da kendi sayfasında).
+# Veri robots/kalici.json + robots/<rol>/kosular.json (kalici.py maskesinden geçmiş; ölçüm kökünün kesitinden bağımsız, kendi ölçüm anı).
+def _kalici_robot(ad):
+    if os.environ.get("RECLA_KALICI_YOK"):
+        return None
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "robot"))
+    import sayfa as KS
+    v = KS.veri(HEDEF)
+    rob = next((r for r in v["kalici"]["robotlar"] if r["yol"] == ad), None)
+    return (KS, v, rob) if rob else None
+
+
+def _kalici_bolum(m, ad, gizli):
+    x = _kalici_robot(ad)
+    if not x:
+        return ""
+    KS, v, rob = x
+    return KS.log_bolumu(m, KS.kosular(v["depo"], ad), rob, gizli, gomulu=True)   # iğneler başlıkta da ████; saatler <time> dışı
+
+
+def _kalici_css(ad):
+    x = _kalici_robot(ad)
+    return x[0].LOG_EK_CSS if x else ""
+
+
+def _kalici_bag(ad):
+    return {"/robots/%s/kosular.json" % ad} if _kalici_robot(ad) else set()
+
+
 def sayfa(ad, v):
     """Tek sayfa: yapı kapısı → HTML → css · hareket · çip · metin kapıları. Biri düşerse istisna, dosya yok."""
     _yapi_kapisi(ad, v)
@@ -739,6 +769,7 @@ def sayfa(ad, v):
              '<p class="duz">' + ne + "</p>"
              '<div class="log-sayi">' + sayi + "</div></section>"
              + _liste(m, v["satirlar"], ad)
+             + _kalici_bolum(m, ad, v["gizli"])
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu kayıt neyi kanıtlar, neyi kanıtlamaz", "What this record proves and what it does not") + "</h2>"
              + "".join('<p class="duz">' + S(tr, en) + " " + k(*ids) + "</p>" for tr, en, ids in notlar)
              # Kaynak izi lejantı (PR #47 2. tur, öz-denetim 20260923-103148 bulgu 2): günlüklerin çipleri de "bir daha dokun:
@@ -754,7 +785,7 @@ def sayfa(ad, v):
         {"@type": "ListItem", "position": 1, "name": "Recla", "item": SITE_KOK + "/"},
         {"@type": "ListItem", "position": 2, "name": "Robotlar", "item": SITE_KOK + "/robots"},
         {"@type": "ListItem", "position": 3, "name": h1[0].split(" · ")[0], "item": url}]}
-    doc = (meta(url, "index,follow", esc(title), esc(desc), esc(title)) + kafa(esc(title), esc(desc), LOG_CSS)
+    doc = (meta(url, "index,follow", esc(title), esc(desc), esc(title)) + kafa(esc(title), esc(desc), LOG_CSS + _kalici_css(ad))
            + ld(sayfa=sayfa_dugumu, ekstra=[iz_ld]) + "</head><body>" + JS_ISARET + dil_ui()
            + '<main class="sayfa">' + ust(m) + iz + govde + "</main>"
            + kuyruk(m, "", canli=False, kutu=False) + "</body></html>")

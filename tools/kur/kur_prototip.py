@@ -464,13 +464,13 @@ def ozet_sayfasi(M):
 # ——— Pilot dizini · /supervise/pilot (Pazartesi sayfaları robotu · 27 Eyl 2026) ————————————————————————————————————
 # Sözü verilen adres: kullanıcı müşteriye 25 Eyl 13:59 "her adımda prototip çıkartıp www.recla.app/supervise/pilot linkine
 # koyacak" (müşteri kaydı, "Söz verilen sayfa" satırı). Sayfa pilotun DİZİNİDİR: üç adım, on kalem, her adımın prototip
-# bağlantısı ve durumu. Kalemler pilot anlaşması taslağının §2 tablosundan (sürüm 7, 27 Eyl 2026; müşteri paketi, depo dışı);
+# bağlantısı ve durumu. Kalemler pilot anlaşması taslağının §2 tablosundan (sürüm 8, 29 Eyl 2026; §2 sürüm 7 ile birebir; müşteri paketi, depo dışı);
 # yalnız kalem 8'in "ücretsiz paneline" sözü fiyat kapısı yüzünden "web yöneticisi paneline" diye yazıldı. Durum sözü /supervise
 # (kur_musteri: "Pilot onayınızı bekliyor") ve /robots ("Yapay zekâya kaynak olmak · inşa ediliyor: robot üçüncüsünü henüz
 # yapamıyor") ile aynı yönde: hiçbir adım başlamadı, adla anılma garanti değil. Kişi adı, e-posta, telefon, fiyat 0 (aynı kapılar).
 PILOT_CIKTI = pathlib.Path("supervise") / "pilot" / "index.html"
 PILOT_URL = "https://recla.app/supervise/pilot"
-ANLASMA = "27 Eylül 2026 tarihli pilot anlaşması taslağı (sürüm 7)"
+ANLASMA = "29 Eylül 2026 tarihli pilot anlaşması taslağı (sürüm 8)"
 ADIMLAR = [
     {"no": 1, "ad": "Site düzeni", "kalem": [
         (1, "Tek adres: www'lu adres www'suz adrese yönlenir (ayarı teknik kişiniz Recla ile yapar; Recla barındırma paneline girmez); her sayfa kendi asıl adresini söyler; site haritası ve tarama dosyası düzelir."),
@@ -486,9 +486,10 @@ ADIMLAR = [
         (9, "14. gün aynı altı soru 22 Eylül yöntemiyle bir kez yeniden sorulur; öncesi ve sonrası tablosu; cevaplar size olduğu gibi gönderilir."),
         (10, "Sekiz maddelik özet ve 15 dakikalık karar görüşmesi.")]},
 ]
-# v7 birebir cümleler (§4 satır 37 · §5 satır 45). Fiyat kapısı yalnız bu iki TAM cümleyi muaf tutar (<q class="an">), başka ücret sözü durur.
-V7_UCRET = "Pilot ücretsizdir; fatura yok, onayınızla hiçbir ödeme doğmaz. Ölçüm ve yapay zekâ maliyeti Recla'dadır."
-V7_SART = ("Şart: 14. gün ölçümünde ChatGPT'de ve Claude'da, ayrı ayrı, altı sorunun en az üçünde Supervise'ın adı cevabın metninde "
+# v8 birebir cümle (§5 satır 45). Fiyat kapısı yalnız bu TAM cümleyi muaf tutar (<q class="an">), başka ücret sözü durur.
+# v7 §4 "Pilot ücretsizdir" alıntısı kalktı (29 Eyl 22:4x şef kararı: pilot ücretsiz değil, kullanıcı 19:11 "ucretsiz yok artik");
+# v8 §4 tutarı boş ("______ $"): sayfada rakam yok, yalnız anlaşmanın 4. maddesine atıf.
+SART = ("Şart: 14. gün ölçümünde ChatGPT'de ve Claude'da, ayrı ayrı, altı sorunun en az üçünde Supervise'ın adı cevabın metninde "
            "geçer. Yalnız kaynak listesinde görünmesi sayılmaz. Perplexity ölçülür, şarta girmez.")
 KAPSAM_DISI = ("reklam ve reklam bütçesi", "yeniden tasarım", "var olan sekiz yazının yeniden yazılması",
                "rehber siteler ve parayla kayıt", "Google Haritalar profili", "alan adı ve e-posta ayarları", "sonuç garantisi")
@@ -547,9 +548,10 @@ def pilot_sayfasi(M):
                'teknik kişiniz basar.%s</p>' % k("XJUqWH34", "UXM1QkBn")
              + '<section class="bolum"><h2>Adımlar</h2><p class="pp-alt">%d iş kalemi %s tablosundan; görüşmede değişen olursa '
                'bu sayfa yeniden basılır.</p>%s</section>' % (kalem_n, esc(ANLASMA), adimlar)
-             + '<section class="bolum"><h2>Maliyet ve devam şartı</h2><p class="pp-alt">Anlaşma taslağından birebir:</p>'
-               '<p><q class="an">%s</q></p><p><q class="an">%s</q>%s</p></section>' % (esc(V7_UCRET), esc(V7_SART), k("XJUqWH34"))
-             + '<section class="bolum"><h2>Onay ve kapsam dışı</h2><p class="pp-alt">Onay: 28 Eylül görüşmesinden sonra gelen özet '
+             + '<section class="bolum"><h2>Koşullar ve devam şartı</h2><p class="pp-alt">Pilot koşulları: pilot anlaşması taslağı '
+               '(sürüm 8), madde 4; 30 Eylül görüşmesinde birlikte okunur.</p><p class="pp-alt">Anlaşma taslağından birebir:</p>'
+               '<p><q class="an">%s</q>%s</p></section>' % (esc(SART), k("XJUqWH34"))
+             + '<section class="bolum"><h2>Onay ve kapsam dışı</h2><p class="pp-alt">Onay: 30 Eylül görüşmesinden sonra gelen özet '
                'e-postasına "Onaylıyorum" cevabı; pilot bu cevapla başlar. Her adım için ayrıca bir onay e-postası gelir '
                '(önce ve sonra hâliyle).%s</p><p class="pp-alt">Pilotta olmayanlar: %s. Tabloda sayılmayan iş '
                'pilotta yoktur.</p></section>' % (k("UXM1QkBn"), esc(" · ".join(KAPSAM_DISI)))
@@ -574,7 +576,7 @@ def gorunen(doc):
 
 def recla_metni(doc):
     """Supervise alıntıları (<q class="sv">) ve kod önizlemeleri (<pre>) çıkınca kalan görünen metin."""
-    an = "|".join(re.escape('<q class="an">%s</q>' % esc(c)) for c in (V7_UCRET, V7_SART))
+    an = "|".join(re.escape('<q class="an">%s</q>' % esc(c)) for c in (SART,))
     return gorunen(re.sub(r'<q class="sv">.*?</q>|<pre\b.*?</pre>|' + an, " ", doc, flags=re.S))
 
 

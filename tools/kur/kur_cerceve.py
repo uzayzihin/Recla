@@ -10,6 +10,8 @@ from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayri
 # Sayfa tarihi TEK kaynaktan (öz-denetim 7. tur engel 1-2): sitemap lastmod · "Son güncelleme" · dateModified.
 from kur_ortak import sayfa_tarihi, tarih_yaz, tarih_beyanlari, tarih_uzun, TarihDurdu
 import kur_ortak as _ko
+# Teşhis görüşmesinin ücret cümlesi TEK KAYNAK (teshis_metin.py; 29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24).
+from teshis_metin import TESHIS_TR, DERS as TESHIS_DERS
 
 # Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
@@ -279,7 +281,7 @@ def randevu_jsonld():
 # kaynak değişse sayfa eski sözü taşırdı).
 DURUST = ('<p class="durust">Açık söylemek gerekirse: Recla’nın müşteri sonucu henüz sıfır. '
           'Recla’nın vakası kendi zinciri: PCS Yazılım’ın ve kurucusunun dört sitesi, ölçülen öncesi ve sonrasıyla '
-          '<a href="/vaka/zincir">vaka sayfasında</a>. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin.</p>')
+          '<a href="/vaka/zincir">vaka sayfasında</a>. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. ' + TESHIS_TR + '</p>')
 def randevu_durustluk():
     p = HEDEF/"randevu.html"
     if not p.exists(): return "dosya yok"
@@ -436,7 +438,7 @@ def hak_govde():
       '  <p>İlk adım on beş dakikalık müşteri kaçağı teşhisi: işletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek '
       'proje önerilir. Teşhisten sonra iki yol var: Başlangıç\'ta otuz günde parayı getiren tek proje kurulur; Aylık Abonelik\'te seçilen '
       'işler kurulur ve kurulunca çalışmayı sürdürür. Ayrıntısı <a href="/#teklif">ana sayfada</a>. ' + cip("uhgWRc4g") + '</p>\n'
-      '  <p>Başlangıç\'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. ' + cip("Bodmxk4H") + '</p>\n'
+      '  <p>' + TESHIS_TR + ' Başlangıç\'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. ' + cip("Bodmxk4H", *TESHIS_DERS) + '</p>\n'
       '  <p>Recla\'nın vakası kendi zinciri: PCS Yazılım\'ın ve kurucusunun dört sitesi. Ölçülen öncesi ve sonrası, adım adım '
       'kaydıyla <a href="/vaka/zincir">vaka sayfasında</a>. ' + cip("vnigEOnG") + '</p>\n'
       '  <p>Taslağı robot yazar, son metni sen onaylarsın. ' + cip("a0GjG6td") + '</p>\n\n'
