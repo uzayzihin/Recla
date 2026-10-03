@@ -22,7 +22,11 @@ const APP = oku('app/index.html');
 const GOC_AD = 'supabase/migrations/0090_app_kaynak_izi.sql';
 const GOC = oku(GOC_AD);
 const GOCLER = readdirSync(path.join(KOK, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort();
-const TABAN_GOC = GOCLER.filter((f) => f < path.basename(GOC_AD));
+// Canlıda 0090'dan SONRA numaralı ama ondan ÖNCE uygulanmış göçler (denetçi 3 Eki raporu :7 "0091 canlıda, 0093 canlıda, 0092
+// canlıda değil"). Taban canlının BUGÜNKÜ hâli: 0090'dan önceki hepsi + bunlar. Canlıda olmayan sonrakiler (0092) 0090'dan sonra koşar.
+const CANLI_SONRA = ['0091_robot_canli_nabiz.sql', '0093_gorunum_security_invoker.sql'];
+const TABAN_GOC = GOCLER.filter((f) => f < path.basename(GOC_AD) || CANLI_SONRA.includes(f));
+const SONRA_GOC = GOCLER.filter((f) => f > path.basename(GOC_AD) && !CANLI_SONRA.includes(f));
 
 function blok(metin, id) {
   const i = metin.indexOf(`<script id="${id}">`);
@@ -626,7 +630,7 @@ test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve g
   assert.ok(g.includes('Recla robotları: toplayıcı ~15-30 dk\'da bir yazar · 2 çalışıyor · son yazım 20 dk önce'), g);
   assert.ok(!g.includes('Silinen sohbetin izi kalmaz'));
   assert.ok(g.includes(`İzlenen (ölçüldü): /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si · veritabanındaki 49 tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 106 yazım yeri, akışlar ve robot defteri dahil) · giriş hesabı değişiklikleri (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme) · ${AKTOR_SINIRI}. "Her hareket" iddiası bu liste 0 olana dek yok.`), g);
-  assert.ok(g.includes('Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaçları): son 24 saatte 1.234 · son 1 dk önce · listede göster'), g);
+  assert.ok(g.includes('Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaçları · canlı pano nabzı): son 24 saatte 1.234 · son 1 dk önce · listede göster'), g);
   // Ölçülen eksik kapsam yazılır: izlenmeyen tablo (adı yalnız gelirse), giriş tetiği ve yeni tablo tetiği yoksa.
   const e = duz(KI.cozunurlukHtml({ goc: true, kapsam: { izli: 49, izsiz: 1, giris_izi: false, olay_tetigi: false, izsiz_adlar: ['robot_canli_nabiz', 'x<b>'] } }, SIMDI));
   assert.ok(e.includes('İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme) · ' + AKTOR_SINIRI + ' · giriş hesabı değişiklikleri (████ giriş sistemine tetik kurulamadı) · 1 tablo (robot_canli_nabiz) · bundan sonra açılacak tablolar (████ yeni tablo tetiği kurulamadı).'), e);
@@ -1537,7 +1541,7 @@ function pgKurIc() {
   psql('aki_taban', `alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;`, true);
-  // Taban: 0090'dan ÖNCE gelen göçlerin HEPSİ, dosya adı sırasıyla (origin/main'den gelen 0089 dahil). Sonrakiler (0091…) tabana girmez.
+  // Taban: 0090'dan ÖNCE gelen göçlerin HEPSİ + canlıda önceden uygulanmış sonrakiler (CANLI_SONRA), dosya adı sırasıyla.
   PG.taban = TABAN_GOC;
   for (const f of PG.taban) psql('aki_taban', oku('supabase/migrations/' + f), true, f);
   psql('aki_taban', 'create publication supabase_realtime;', true);
@@ -1575,7 +1579,7 @@ after(() => {
 });
 const pgAtla = () => (pgKur(), PG.sebep || false);
 
-test('K2 · K5 · E3 AKTÖR · göç 0090 yerelde (shim + canlı auth.uid() + 0001…0089 + 0090): T01-T66 yeşil', { skip: pgAtla() }, () => {
+test('K2 · K5 · E3 AKTÖR · göç 0090 yerelde (shim + canlı auth.uid() + 0001…0089 + 0091 + 0093 + 0090): T01-T66 yeşil', { skip: pgAtla() }, () => {
   const s = sina(GOC);
   const eksik = Object.keys(T_AD).filter((t) => !s[t]);
   assert.deepEqual(eksik, [], 'sonucu okunmayan denetim');
@@ -1590,9 +1594,13 @@ test('K2 · K5 · E3 AKTÖR · göç 0090 yerelde (shim + canlı auth.uid() + 00
 test('E1 · sıra: 0090 origin/main\'in 0089 dahil bütün göçlerinden SONRA tek başına temiz koşar · numara tek · taban canlının bugünkü hâli', { skip: pgAtla() }, () => {
   assert.deepEqual(GOCLER.filter((f) => f.startsWith('0090')), [path.basename(GOC_AD)], '0090 numarası tek değil');
   assert.ok(PG.taban.includes('0089_robot_hareket_sayac.sql'), '0089 (main f497735, canlıda) tabanda yok');
-  assert.deepEqual(PG.taban, GOCLER.filter((f) => f < path.basename(GOC_AD)), 'taban 0090\'dan önceki göçlerin tamamı değil');
+  assert.deepEqual(PG.taban.filter((f) => f < path.basename(GOC_AD)), GOCLER.filter((f) => f < path.basename(GOC_AD)), 'taban 0090\'dan önceki göçlerin tamamı değil');
   assert.ok(PG.taban.every((f, i) => i === 0 || PG.taban[i - 1] < f), 'taban sırasız');
-  // Taban = canlının 29 Eyl hâli: 0089'un nesneleri var, 0090'ınkiler yok.
+  // Canlıda önceden uygulanmış sonrakiler (0091 · 0093) tabanda; canlıda olmayan (0092) tabanda YOK (denetçi 3 Eki: taban 0091'i dışlıyordu).
+  assert.deepEqual(CANLI_SONRA.filter((f) => GOCLER.includes(f)), CANLI_SONRA, 'CANLI_SONRA göçlerinden biri diskte yok');
+  assert.deepEqual(PG.taban.filter((f) => f > path.basename(GOC_AD)), CANLI_SONRA, 'taban canlıda uygulanmış 0091/0093\'ü içermiyor');
+  assert.equal(sorgu('aki_taban', "select (to_regclass('public.robot_canli_nabiz') is not null)::text || ' ' || (to_regclass('public.outreach_jeton') is null)::text"), 'true true');
+  // Taban = canlının 3 Eki hâli: 0089'un ve 0091'in nesneleri var, 0090'ınkiler yok.
   assert.equal(sorgu('aki_taban', "select (to_regclass('public.robot_hareket_sayac') is not null)::text || ' ' || (to_regclass('public.app_robot_eslesme') is null)::text || ' ' || (to_regprocedure('public.kaynak_izi_oku(bigint,integer,boolean)') is null)::text"), 'true true true');
   // 0090 tek dosya olarak, hata durdurmalı, iki kez: temiz.
   assert.equal(psql('postgres', 'create database aki_e1 template aki_taban;').status, 0);
@@ -1605,6 +1613,74 @@ test('E1 · sıra: 0090 origin/main\'in 0089 dahil bütün göçlerinden SONRA t
   const k = psql('aki_e1k', GOC, false);
   assert.match(k.stderr, /robot_hareket_sayac_oku/, '0089 yokken 0090 hatasız koştu');
   psql('postgres', 'drop database aki_e1k;');
+});
+
+// ── E2′ nabız seli (denetçi 3 Eki): 0091 robot_canli_nabiz gözcünün saniyede 1'e kadar UPSERT ettiği tek satır (canlıda ≈ 6.100/gün
+// [TÜRETİLDİ]). 'info' sayılınca Recla hesabının varsayılan 50 satırının 47'si nabızdı; sahibin ve Recla'nın işi listeden düşüyordu.
+// Ölçüt: 60 nabızdan sonra varsayılan listede nabız 0, sahibin ve Recla'nın satırları görünür; nabız SİLİNMEZ (kayıtta 60, ayrıntı
+// sayısında ≥ 60, 'listede göster' ile listede). Nabız robots/pano.json'daki gerçek basılı nabızdır (0091 sınamasıyla aynı kaynak).
+const PANO_NABIZ = JSON.parse(oku('robots/pano.json')).nabiz;
+function nabizSeli(goc) {
+  pgKur();
+  psql('postgres', 'drop database if exists aki_nabiz;', true);
+  psql('postgres', 'create database aki_nabiz template aki_taban;', true);
+  psql('aki_nabiz', goc, true, '0090');
+  const A = "'10000000-0000-0000-0000-00000000000a'", UA = '00000000-0000-0000-0000-00000000000a';
+  const nabiz = "'" + JSON.stringify(PANO_NABIZ).replace(/'/g, "''") + "'::jsonb";
+  psql('aki_nabiz', `
+insert into auth.users (id, email) values ('${UA}', 'a@x');
+insert into owners (id, auth_user_id, business_name) values (${A}, '${UA}', 'Recla');
+insert into app_robot_eslesme (owner_id, sahip) values (${A}, 'recla');
+insert into chat_sessions (id, owner_id) values ('20000000-0000-0000-0000-00000000000a', ${A});
+insert into leads (id, owner_id, business_name) values ('51000000-0000-0000-0000-000000000001', ${A}, 'GIZLINABIZ');
+-- sahibin işi (oturumlu): komut + kayıt değişikliği
+begin; set local role authenticated; select set_config('request.jwt.claims', '{"role":"authenticated","sub":"${UA}"}', true);
+insert into chat_messages (owner_id, session_id, role, content) values (${A}, '20000000-0000-0000-0000-00000000000a', 'user', 'komut');
+update owners set business_name = 'Recla Yazılım' where id = ${A}; commit;
+-- Recla'nın kendiliğinden işi (zamanlı)
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-recla-uc":"scheduled/followup-scan","x-recla-aktor":"cron"}', true);
+update leads set score = 7 where id = '51000000-0000-0000-0000-000000000001'; commit;
+-- 60 nabız (gözcü yolu: service_role → robot_canli_yaz; her biri ayrı işlemde)
+${Array.from({ length: 60 }, (_, i) => `begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true); select robot_canli_yaz(jsonb_set(${nabiz}, '{n}', '${i + 1}')); commit;`).join('\n')}
+`, true, 'nabız düzeneği');
+  const oku50 = (ayrinti) => JSON.parse(sorgu('aki_nabiz', `begin; set local role authenticated; select set_config('request.jwt.claims', '{"role":"authenticated","sub":"${UA}"}', true) is null; select kaynak_izi_oku(null, 50, ${ayrinti})::text; commit;`).split('\n').filter((l) => l.startsWith('{'))[0]);
+  const v = oku50(false), va = oku50(true);
+  const kayit = Number(sorgu('aki_nabiz', "select count(*) from events where type = 'sunucu.yazim' and payload->>'tablo' = 'robot_canli_nabiz'"));
+  psql('postgres', 'drop database aki_nabiz;');
+  const nab = (j) => j.satirlar.filter((x) => x.tablo === 'robot_canli_nabiz').length;
+  return { satir: v.satirlar.length, nabiz: nab(v), sahip: v.satirlar.filter((x) => x.aktor === 'owner').length,
+           recla: v.satirlar.filter((x) => x.aktor === 'cron').length, ayrinti: v.ayrinti && v.ayrinti.sayi_24sa,
+           listedeNabiz: nab(va), kayit, son: v.son_hareket };
+}
+test('E2′ nabız seli: 60 canlı pano nabzından sonra Recla hesabının 50 satırında nabız 0, sahibin ve Recla\'nın işi görünür; nabız kayıtta (silinmez)', { skip: pgAtla() }, (t) => {
+  const y = nabizSeli(GOC);
+  assert.equal(y.kayit, 60, 'her nabız kayda düşmeli (silme yok): ' + JSON.stringify(y));
+  assert.equal(y.nabiz, 0, 'varsayılan listede nabız: ' + JSON.stringify(y));
+  assert.ok(y.sahip >= 2 && y.recla >= 1, 'sahibin/Recla\'nın işi listede yok: ' + JSON.stringify(y));
+  assert.ok(y.ayrinti >= 60, 'ayrıntı sayısı nabızları saymıyor: ' + JSON.stringify(y));
+  assert.ok(y.listedeNabiz >= 40, '"listede göster" nabızları göstermiyor: ' + JSON.stringify(y));
+  // Kırmızı: nabız ayrıntı sınıfında değilse (3 Eki öncesi 0090) 50 satırın ≥ 40'ı nabız, sahibin işi listeden düşer.
+  const eski = GOC.replace(",\n                                   'robot_canli_nabiz'];", '];');
+  assert.notEqual(eski, GOC);
+  const k = nabizSeli(eski);
+  assert.ok(k.nabiz >= 40 && k.sahip === 0, 'kırmızı tutmadı (eski sürümde nabız seli görünmedi): ' + JSON.stringify(k));
+  t.diagnostic('yeni ' + JSON.stringify(y) + ' · eski ' + JSON.stringify(k));
+});
+
+// 0092 (outreach_*) canlıda YOK: 0090'dan SONRA uygulanınca §8c olay tetiği üç tablosunu da izler, ret yolu çalışır ve iz bırakır.
+test('E1′ sıra: canlıda olmayan sonraki göçler (0092) 0090\'dan sonra temiz koşar, yeni tabloları izlenir, okuyucu izsiz 0 der', { skip: pgAtla() }, () => {
+  assert.ok(SONRA_GOC.includes('0092_outreach_ret.sql'), '0092 sonraki göçlerde yok');
+  psql('postgres', 'drop database if exists aki_sonra;', true);
+  psql('postgres', 'create database aki_sonra template aki_taban;', true);
+  psql('aki_sonra', GOC, true, '0090');
+  for (const f of SONRA_GOC) psql('aki_sonra', oku('supabase/migrations/' + f), true, f);
+  const izsiz = sorgu('aki_sonra', `select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition and c.relname not in ('events', 'app_robot_eslesme')
+       and not exists (select 1 from pg_trigger g where g.tgrelid = c.oid and g.tgname = 'sunucu_yazim_izi_trg')`);
+  const outreach = sorgu('aki_sonra', "select count(*) from pg_trigger g join pg_class c on c.oid = g.tgrelid where c.relname like 'outreach\\_%' and g.tgname in ('sunucu_yazim_izi_trg', 'sunucu_bosaltma_izi_trg')");
+  psql('postgres', 'drop database aki_sonra;');
+  assert.equal(izsiz, '0', 'izsiz tablo kaldı');
+  assert.equal(outreach, '6', '0092\'nin 3 tablosuna 2\'şer iz tetiği kurulmadı');
 });
 
 // ── §0 ön denetim: canlıda events kısıtı bu göçün iz satırını reddederse 0090 HİÇBİR ŞEY değiştirmeden durur ──

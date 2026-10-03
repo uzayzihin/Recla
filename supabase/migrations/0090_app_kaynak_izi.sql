@@ -13,6 +13,8 @@
 --   1 · "birleştir #118" → 2 · "0090 evet" → yalnız bu dosya canlıya (supabase.sh tek; uygula.sh --canli TABAN'sız KOŞULMAZ) →
 --   3 · ayar satırı (§5b, Recla'nın kendi hesabı; kimlik göçte YOK) → 4 · aşağıdaki salt okuma doğrulaması.
 --   Yerel: shim + origin/main'in 0001…0089 göçlerinin HEPSİ sırayla + bu dosya (iki kez) temiz koşar (test/app-kaynak-izi.test.mjs).
+--   3 Eki (main e4ec8c80 birleşti, denetçi 3 Eki raporu :7): canlıda 0091 (robot_canli_nabiz) ve 0093 VAR, 0092 (outreach_*) YOK.
+--   Test tabanı canlının bugünkü hâli: 0001…0089 + 0091 + 0093 → bu dosya; 0092 sonra (§8c olay tetiği 3 tablosunu izler).
 --
 -- Neden (kullanıcı 29 Eyl 18:0x, birebir): "the run keyboard u recla.app/app in icine tasiyoruz e o zaman orada bu isleri
 --   nasil yurutucem auditable yapmamassin" · "LOG everything - every action auditable."
@@ -91,7 +93,8 @@
 --       bağımsız (Postgres tetiği): claude-proxy (106 yazım) · n8n (robot defteri dahil) · wa-worker · /app · elle SQL. Değer, içerik,
 --       kişisel veri yok; satır kimliği uuid (ref_id) ya da tamsayı (satir). Sahipli satırın izi sahibinin /app'inde; sahipsiz
 --       satırın izi yalnız ayar satırı 'recla' olan hesapta (politika events_recla_sahipsiz_select). Oturumlu (JWT) yazımı §1b
---       izlemiyorsa burada 'app.yazim' olur. Robot sayaç/durum tabloları ve etkinlik yoklaması 'debug' (ayrıntı).
+--       izlemiyorsa burada 'app.yazim' olur. Robot sayaç/durum tabloları, canlı pano nabzı (0091) ve etkinlik yoklaması 'debug'
+--       (ayrıntı: kayıtta, varsayılan listede yok; sayısı ve son anı sayfada).
 --   8b · giris_hesabi_izi(): auth.users (Supabase giriş sistemi) ekle · değiştir (sütun adı) · sil → 'sunucu.yazim' tablo 'auth.users';
 --       kurulabilirse (yetki ████ canlıda ölçülmedi). AÇIK-HATA: iz yazılamazsa giriş durmaz.
 --   8c · olay tetiği: sonradan açılan public tablo kendiliğinden izlenir (kurulabilirse; okuyucu ölçer).
@@ -825,6 +828,9 @@ grant execute on function app_robot_hareket_oku(integer) to authenticated, servi
 -- (pg_trigger_depth() > 1) ve FK kaskadı ayrıca yazılmaz (§1b ile aynı kural).
 -- AYRINTI (debug): etkinlik yoklaması (yalnız last_active_at) ve robot defterinin üzerine yazılan durum/sayaç tabloları. Kayda düşer;
 -- okuyucu onları varsayılan listede göstermez, sayısını ve son anını verir, istenince (p_ayrinti) listeler (§6).
+-- robot_canli_nabiz (0091, canlıda): /robots panosunun tek satırlık nabzı, gözcü saniyede 1'e kadar UPSERT eder (Ekim'de 17.550 nabız
+-- ≈ 6.100/gün [TÜRETİLDİ], denetçi 3 Eki E2′). 'info' sayılınca Recla hesabının 50 satırlık listesinin 47'si nabızdı; sahibin ve
+-- Recla'nın gerçek işi listeden düşüyordu. Her nabız yine kayda düşer (silinmez, sayısı ve son anı sayfada), yalnız ayrıntıdır.
 -- İz yazılamazsa yazım DURUR (izsiz yazım olmaz; §0 ön denetimi bunun canlıda kısıt yüzünden olmayacağını göç anında sınar).
 create or replace function sunucu_yazim_izi()
 returns trigger
@@ -835,7 +841,8 @@ as $$
 declare
   c_uuid  constant text := '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
   c_durum constant text[] := array['robot_hareket_adim', 'robot_hareket_nabiz', 'robot_hareket_sayac', 'robot_hareket_sayac_kaynak',
-                                   'robot_hareket_sayac_nabiz', 'robot_hareket_anlik', 'robot_hareket_dakika', 'robot_hareket_sinif'];
+                                   'robot_hareket_sayac_nabiz', 'robot_hareket_anlik', 'robot_hareket_dakika', 'robot_hareket_sinif',
+                                   'robot_canli_nabiz'];
   v_satir jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
   v_eski  jsonb := case when tg_op = 'UPDATE' then to_jsonb(old) end;
   v_bit   integer := case tg_op when 'INSERT' then 4 when 'DELETE' then 8 else 16 end;
