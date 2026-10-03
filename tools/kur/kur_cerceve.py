@@ -457,15 +457,17 @@ def hak_govde():
       '    <li><b>Veritabanı:</b> Supabase Postgres (AWS eu-central-1 · Frankfurt / Almanya)</li>\n'
       # Şef K2 (3 Eki 23:4x): canlıda uygulamanın yapay zekâsı yalnız Gemini ücretsiz kota (ANTHROPIC_FALLBACK_ENABLED yok); siteyi ve
       # kodu yazan robotlar Claude (IDDIA-KANIT #4: 30/30 commit Claude ortak yazarlı). Söz 20261003-COPY-IKI-SOZ SM çıktısından türedi.
-      '    <li><b>Yapay zekâ:</b> Google Gemini (Recla uygulaması, bugün ücretsiz kota) · Anthropic Claude (siteyi ve kodu yazan robotlar)</li>\n'
+      '    <li><b>Yapay zekâ:</b> Google Gemini (Recla uygulaması, bugün ücretsiz kota) · Anthropic Claude (siteyi ve kodu yazan robotlar; uygulamada yalnız yedek yol, bugün kapalı). Ayrıntısı <a href="/gizlilik">gizlilik metninde</a>.</li>\n'
       '    <li><b>E-posta:</b> Resend altyapı</li>\n'
       '  </ul>\n\n'
       # İddia #5 çürüdü (plan-anlik/20261003-IDDIA-KANIT-SONUC.md:40): kod kişisel GitHub hesabında (type=User), Vercel takımı
       # kullanıcı adlı, Gemini anahtarı kodda "kişisel hesap" (claude-proxy index.ts:116); yalnız Supabase kuruluşu şirket adlı.
       # Yeni söz yalnız ölçüleni söyler (20261003-COPY-IKI-SOZ/01-PAZAR-WWP-TASLAK.md §0 O1-O4 · XJUqWH34 :80 "Lying is never allowed.").
       # Sağlayıcı adı bu paragrafta yok: üstteki liste adlandırır; Supabase/Vercel anan blok yer ister (test/hukuk-altyapi OLGU).
-      '  <p>Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır. Bugün yalnız veritabanı şirketin hesabında; '
-      'sitenin kodu, sitenin yayını ve yapay zekâ hizmeti kurucunun kişisel hesaplarında.</p>\n\n'
+      # Soğuk okur 2. tur (3/5): "yalnız" AWS ve Resend hesaplarını da kişisel ima ediyordu; o ikisinin sahipliği ölçülmedi (████) →
+      # yalnız ölçülen dört hesap yazılır.
+      '  <p>Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır. Hesapların bugünkü durumu: veritabanı şirketin hesabında; '
+      'sitenin kodu (GitHub), sitenin yayını ve yapay zekâ hizmeti kurucunun kişisel hesaplarında.</p>\n\n'
       '  <p><a href="/#teshis-formu">On beş dakikalık müşteri kaçağı teşhisini al</a></p>\n\n')
 _HAK_GOVDE_RE = re.compile(r'(<h1>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2>İletişim</h2>)', re.S)
 def hakkimizda_govde():
