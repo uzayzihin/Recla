@@ -34,7 +34,10 @@ function isleyici() {
   // Dal tek başına üst düzey `return` içerir: tip soyucuya bir fonksiyon gövdesi olarak verilir.
   const js = stripTypeScriptTypes(`async function __dal() {\n${dalKes()}\n}`);
   // eslint-disable-next-line no-new-func
-  return new Function('path', 'segments', 'req', 'Deno', 'createClient', 'SUPABASE_URL', 'SERVICE_KEY', 'json', 'err',
+  // İstemci kurucu iki biçimde taklit edilir: main'deki createClient(URL, KEY) ve PR #118'in yoneticiIstemci(uç, aktör)
+  // (iz başlığı taşıyan service_role istemcisi). Hangisi koşarsa koşsun aynı sahte DB döner → davranış aynı,
+  // test #118'le birleşik ağaçta da koşar (#118 ⊕ #133: taklitsiz 4/8 ReferenceError, 4 Eki ölçüldü).
+  return new Function('path', 'segments', 'req', 'Deno', 'createClient', 'yoneticiIstemci', 'SUPABASE_URL', 'SERVICE_KEY', 'json', 'err',
     'dispatchEmailBatch', 'partiOnayliMi', 'ONAYLI_PARTI_DURUMLARI', 'PARTI_ONAY_SOZLESMESI', 'partiOnayKaydiVarMi',
     'platformGonderimAcikMi',
     `${js}\nreturn __dal().then((r) => r ?? { yanit: 'dal-disi' });`);
@@ -86,7 +89,8 @@ async function kos(partiDurumu, { onaylar = [ONAY_SATIRI], bayrak = { key: 'send
   const dispatchEmailBatch = async (_a, batch) => { gonderim.push(batch.id); return { sent: 2, errors: [] }; };
   const req = { headers: { get: (k) => (k === 'x-cron-secret' ? 'sir' : null) } };
   const Deno = { env: { get: (k) => (k === 'CRON_SECRET' ? 'sir' : null) } };
-  const r = await isleyici()('scheduled', ['scheduled', 'queued-retry'], req, Deno, () => db, 'u', 'k',
+  const yoneticiIstemci = () => db;
+  const r = await isleyici()('scheduled', ['scheduled', 'queued-retry'], req, Deno, () => db, yoneticiIstemci, 'u', 'k',
     (x) => x, (m, c) => ({ hata: m, kod: c }), dispatchEmailBatch, partiOnayliMi, ONAYLI_PARTI_DURUMLARI,
     PARTI_ONAY_SOZLESMESI, partiOnayKaydiVarMi, platformGonderimAcikMi);
   return { r, gonderim, tablolar, yazilan: db.yazilan };
