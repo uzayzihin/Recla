@@ -220,8 +220,14 @@ async function geminiGenerate(opts: {
       return null;
     }
     const data = await resp.json();
-    const text = maske.geriKoy(data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
-    return { text, usage: data?.usageMetadata ?? null };
+    // Tek kapı: yer tutucu geri konur; model birini bozduysa ya da uydurduysa cevap reddedilir (Gemini
+    // hatası gibi): tahminle değer konmaz, bozuk taslak sahibin onayına da gitmez.
+    const kapi = maske.kapi(data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
+    if (kapi.bozuk > 0) {
+      console.error(`[gemini] ${model} cevabında çözülemeyen yer tutucu ${kapi.bozuk} → cevap reddedildi (KVKK maskesi)`);
+      return null;
+    }
+    return { text: kapi.metin, usage: data?.usageMetadata ?? null };
   } catch (e) {
     console.error(`[gemini] exception: ${String((e as Error).message ?? e)}`);
     return null;

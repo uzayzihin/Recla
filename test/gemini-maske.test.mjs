@@ -7,6 +7,8 @@
 //      prompt ifadesi kaynaktan çıkarılır, sahte veriyle (gerçek değer yok) koşulur, sahte fetch gövdeyi
 //      yakalar → kişisel değer sayısı 0. Kırmızı: aynı ölçüm maskesiz main'de (e4ec8c80) her yolda ≥1.
 //   3. draft_reply · send_batch modele lead satırının tamamını değil, yalnız taslak alanlarını verir.
+//   4. (denetçi 4 Eki, #136 1. tur) ad hangi harf biçimiyle yazılırsa yazılsın gitmez; model yer tutucuyu
+//      bozarsa ya da uydurursa tek kapı cevabı reddeder (sohbette işaretler). Kırmızı: eski uç ad77206a.
 // Sahte veri yalnız ".test" alan adı, 555 000 numaraları ve uydurma adlardır.
 
 import { test, after } from 'node:test';
@@ -24,6 +26,8 @@ const MASKE_URL = pathToFileURL(path.join(PROXY, 'maske.js')).href;
 const { maskeKur, leadTaslakAlanlari, leadYanitAlanlari, MASKE_TURLERI } = await import(MASKE_URL);
 // Maskesiz son main (maskeden önce): kırmızı sınama bu kaynakla koşar.
 const MASKESIZ_MAIN = 'e4ec8c8053a169b3356bad327f11fc126de68cce';
+// Harf duyarlı ad maskesi + kapısız geri koyma (#136 ilk uç): harf biçimi ve bozuk yer tutucu kırmızısı.
+const ESKI_UC = 'ad77206aaa96a67b26076aa8e4c7ceb2bd708615';
 
 const GECICI = mkdtempSync(path.join(tmpdir(), 'gemini-maske-'));
 after(() => rmSync(GECICI, { recursive: true, force: true }));
@@ -92,12 +96,12 @@ function degerlendir(ifade, kapsam) {
 
 /** index.ts kaynağından gönderim işlevlerini çıkarıp yüklenebilir modül kurar. */
 let modulSayac = 0;
-async function gonderimYukle(kaynak) {
+async function gonderimYukle(kaynak, maskeUrl = MASKE_URL) {
   const parca = ['async function geminiGenerate(', 'async function* geminiChatStream(', 'function anthropicHistoryToGemini(']
     .map((imza) => stripTypeScriptTypes(islevKaynagi(kaynak, imza)));
   const dosya = path.join(GECICI, `gonderim-${++modulSayac}.mjs`);
   writeFileSync(dosya, [
-    `import { maskeKur } from ${JSON.stringify(MASKE_URL)};`,
+    `import { maskeKur } from ${JSON.stringify(maskeUrl)};`,
     `const GEMINI_API_KEY = "sahte-anahtar"; const GEMINI_MODEL_FAST = "sahte-hizli"; const GEMINI_MODEL_PRO = "sahte-pro";`,
     ...parca,
     'export { geminiGenerate, geminiChatStream, anthropicHistoryToGemini };',
@@ -109,22 +113,30 @@ async function gonderimYukle(kaynak) {
 const YER_TUTUCU = new RegExp(`\\[(?:${MASKE_TURLERI.join('|')})_\\d+\\]`, 'g');
 let yakalanan = [];
 let akisParcalari = null;
+// Modelin cevabı: null = gövdedeki yer tutucuları aynen geri yollar · 'bozuk' = biçimi bozulmuş ve uydurulmuş
+// yer tutucu · 'esnek' = aynı yer tutucu küçük harf, Türkçe harf ve baştaki sıfırla ([kişi_01]).
+let cevapKipi = null;
+function cevapUret(yerler) {
+  if (cevapKipi === 'bozuk') return 'Merhaba KISI 1, numaranız TEL 2 · [KISI_99] · {E-POSTA 1}';
+  if (cevapKipi === 'esnek') return yerler.map((y) => y.replace(/\[([A-Z]+)_(\d+)\]/, (_, t, n) => `[${t === 'KISI' ? 'kişi' : t.toLowerCase()}_0${n}]`)).join(' ');
+  return yerler.join(' ');
+}
 globalThis.fetch = async (url, init) => {
   const govde = JSON.parse(init.body);
   yakalanan.push({ url: String(url), govde });
   const yerler = [...new Set(JSON.stringify(govde).match(YER_TUTUCU) ?? [])];
   if (String(url).includes(':streamGenerateContent')) {
-    const parcalar = akisParcalari ?? [{ text: `Yanıt: ${yerler.join(' ')}` }];
+    const parcalar = akisParcalari ?? [{ text: `Yanıt: ${cevapUret(yerler)}` }];
     const sse = parcalar.map((p) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [p] } }] })}\n\n`).join('')
       + `data: ${JSON.stringify({ candidates: [{ content: { parts: [] }, finishReason: 'STOP' }] })}\n\n`;
     return new Response(sse, { status: 200 });
   }
-  return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: `Taslak: ${yerler.join(' ')}` }] } }] }), { status: 200 });
+  return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: `Taslak: ${cevapUret(yerler)}` }] } }] }), { status: 200 });
 };
 
 // ── sahte veri (gerçek değer yok) ────────────────────────────────────────────
 const LEAD = {
-  id: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d', business_name: 'Sahte Fırın Ltd', contact_name: 'Deneme Kişioğlu',
+  id: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d', business_name: 'Sahte Fırın Ltd', contact_name: 'Nurgül Kişioğlu',
   phone: '+90 555 000 11 22', whatsapp: '905550001122', ig_handle: '@sahte.firin', instagram: 'sahte.firin',
   instagram_id: '17841400000000000', email: 'deneme.kisi@sahte-firin.test', website: 'https://sahte-firin.test/',
   district: 'Kadıköy', segment: 'premium', score: 72, status: 'reached', score_reasoning: 'Puanı yüksek, sitesi var.',
@@ -139,10 +151,17 @@ const LEAD = {
 // getOwnerAndLead'in 13 sütunu (draft · score · reply)
 const LEAD13 = Object.fromEntries(['id', 'business_name', 'contact_name', 'phone', 'whatsapp', 'ig_handle', 'email', 'website',
   'district', 'segment', 'raw', 'score', 'status'].map((k) => [k, LEAD[k]]));
-const LEAD_MESAJI = 'Merhaba, ben Deneme Kişioğlu. Fiyatı deneme.kisi@sahte-firin.test adresine atar mısınız? Tel: 0555 000 11 22';
+// Alıcının mesajı. HARF_MESAJI: aynı ad küçük, BÜYÜK ve Türkçe harfsiz (alıcı telefondan böyle yazar).
+const HARF_MESAJI = 'merhaba ben nurgül kişioğlu. NURGÜL KİŞİOĞLU olarak yazıyorum, nurgul kisioglu da olur. Tel: 0555 000 11 22';
+let MESAJ;
+const LEAD_MESAJI = 'Merhaba, ben Nurgül Kişioğlu. Fiyatı deneme.kisi@sahte-firin.test adresine atar mısınız? Tel: 0555 000 11 22';
 const ORTAK_ILETISIM = 'Telefonum 0555 000 77 88, e-postam ortak@sahte-ortak.test';
 const SISTEM = `SİSTEM: kısa yaz.\n\nİşletme: Sahte Ortak Fırıncılık · ürün: ekmek · iletişim ${ORTAK_ILETISIM}`;
 
+/** Türkçe katlama (rcTrKatla uzayı): sayaç adı hangi harf biçimiyle geçerse geçsin bulur. */
+function katlaMetin(t) {
+  return t.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' })[c]);
+}
 /** Gövdedeki kişisel değer sayısı (yalnız sayı ve tür; değer basılmaz). */
 function kisiselSay(govde) {
   const dizgeler = [];
@@ -157,7 +176,7 @@ function kisiselSay(govde) {
   const telefon = (kimliksiz.match(/\+?\d[\d\s().-]{7,20}\d/g) ?? [])
     .filter((v) => { const n = v.replace(/\D/g, '').length; return n >= 10 && n <= 13 && !/^\d{4}-\d{2}-\d{2}/.test(v); }).length;
   const ayrinti = {
-    ad: say(/Deneme|Kişioğlu/g),
+    ad: (katlaMetin(metin).match(/nurgul|kisioglu/g) ?? []).length,
     telefon,
     eposta: say(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g),
     ig: say(/sahte\.firin/g),
@@ -173,7 +192,7 @@ function kisiselSay(govde) {
 // isaret: çağrıdan önce gelen, kaynakta tek geçen metin · kapsam: prompt ifadesinin okuduğu adlar (sahte)
 // onceki: user ifadesinin dayandığı yerel sabitler (sırayla değerlendirilir)
 const YOLLAR = [
-  { no: 1, ad: 'recla_draft_reply', isaret: 'case "recla_draft_reply"', kapsam: () => ({ lead: { ...LEAD }, lastIn: { content: LEAD_MESAJI } }) },
+  { no: 1, ad: 'recla_draft_reply', isaret: 'case "recla_draft_reply"', kapsam: () => ({ lead: { ...LEAD }, lastIn: { content: MESAJ } }) },
   { no: 2, ad: 'recla_send_batch', isaret: 'case "recla_send_batch"', onceki: ['temelPrompt'],
     kapsam: () => ({ lead: { ...LEAD }, auditBlock: 'SİTE DENETİMİ: tek bulgu', ctx: { owner: { tone: 'samimi' } }, channelLabel: 'email', duzeltmeTalimati: '' }) },
   { no: 4, ad: 'handleOnboard', isaret: 'İş tanımım: ${business}',
@@ -182,19 +201,19 @@ const YOLLAR = [
     kapsam: () => ({ history: [{ role: 'user', content: ORTAK_ILETISIM }], text: 'Raporu ortak@sahte-ortak.test adresine at' }) },
   { no: 6, ad: 'lead cevabı (handleInbound)', isaret: 'Müşteri cevabı (az önce): "${String(text)',
     kapsam: () => ({ leadRow: pick(LEAD, 'id business_name segment district contact_name email phone whatsapp'),
-      ownerRow: { business_name: 'Sahte Ortak', product_name: 'ekmek' }, lastOutSnip: 'Merhaba Sahte Fırın Ltd', text: LEAD_MESAJI }) },
+      ownerRow: { business_name: 'Sahte Ortak', product_name: 'ekmek' }, lastOutSnip: 'Merhaba Sahte Fırın Ltd', text: MESAJ }) },
   { no: 7, ad: 'owner/followup-now', isaret: '"followup-now"',
     kapsam: () => ({ l: pick(LEAD, 'id business_name segment district email phone'), o: { business_name: 'Sahte Ortak', product_name: 'ekmek', tone: 'samimi' } }) },
   { no: 8, ad: 'scheduled/followup-scan', isaret: '"followup-scan"',
     kapsam: () => ({ l: pick(LEAD, 'id business_name segment district email phone'), o: { business_name: 'Sahte Ortak', product_name: 'ekmek', tone: 'samimi' } }) },
   { no: 9, ad: 'scheduled/gmail-poll', isaret: 'content.slice(0, 600)',
     kapsam: () => ({ leadRow: pick(LEAD, 'business_name segment district contact_name email phone whatsapp'),
-      ownerRow: { business_name: 'Sahte Ortak', product_name: 'ekmek' }, lastOutSnip: '', content: LEAD_MESAJI }) },
+      ownerRow: { business_name: 'Sahte Ortak', product_name: 'ekmek' }, lastOutSnip: '', content: MESAJ }) },
   { no: 10, ad: 'lead-tip', isaret: 'const leadCtx =', kapsam: () => ({ lead: { ...LEAD } }) },
   { no: 11, ad: 'draft', isaret: 'if (path === "draft")', kapsam: () => ({ lead: { ...LEAD13 }, auditBlock: 'SİTE DENETİMİ: tek bulgu', useTone: 'samimi' }) },
   { no: 12, ad: 'score', isaret: 'if (path === "score")', kapsam: () => ({ lead: { ...LEAD13 } }) },
   { no: 13, ad: 'reply', isaret: 'if (path === "reply")',
-    kapsam: () => ({ lead: { ...LEAD13 }, transcript: `Sen: Merhaba\nLead: ${LEAD_MESAJI}`, incoming_text: LEAD_MESAJI }) },
+    kapsam: () => ({ lead: { ...LEAD13 }, transcript: `Sen: Merhaba\nLead: ${MESAJ}`, incoming_text: MESAJ }) },
 ];
 function pick(o, alanlar) {
   return Object.fromEntries(alanlar.split(' ').map((k) => [k, o[k]]));
@@ -203,14 +222,15 @@ const SOHBET_GECMISI = () => [
   { role: 'user', content: 'Kadıköy fırınlarından birinin ayrıntısını getir' },
   { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'recla_get_lead_detail', input: { lead_id: LEAD.id } }] },
   { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', _tool_name: 'recla_get_lead_detail',
-    content: JSON.stringify({ lead: LEAD, recent_messages: [{ direction: 'in', content: LEAD_MESAJI }] }) }] },
-  { role: 'assistant', content: 'Deneme Kişioğlu fiyat istemiş, e-postası deneme.kisi@sahte-firin.test.' },
-  { role: 'user', content: "Deneme Kişioğlu'na kısa bir cevap taslağı yaz" },
+    content: JSON.stringify({ lead: LEAD, recent_messages: [{ direction: 'in', content: MESAJ }] }) }] },
+  { role: 'assistant', content: 'Nurgül Kişioğlu fiyat istemiş, e-postası deneme.kisi@sahte-firin.test.' },
+  { role: 'user', content: "Nurgül Kişioğlu'na kısa bir cevap taslağı yaz" },
 ];
 
 /** Bir kaynakta 13 yolu koşar: her yol için gövdedeki kişisel sayı + modelden dönen metin. */
-async function yollariOlc(kaynak) {
-  const g = await gonderimYukle(kaynak);
+async function yollariOlc(kaynak, { maskeUrl = MASKE_URL, mesaj = LEAD_MESAJI } = {}) {
+  MESAJ = mesaj;
+  const g = await gonderimYukle(kaynak, maskeUrl);
   const sonuc = [];
   for (const y of YOLLAR) {
     const c = cagriBul(kaynak, y.isaret);
@@ -222,7 +242,7 @@ async function yollariOlc(kaynak) {
     // callClaude yolu: callClaude Gemini'yi system + ownerBlock ve aynı kisisel ile çağırır.
     const cevap = await g.geminiGenerate({ system: SISTEM, user, kisisel });
     assert.equal(yakalanan.length, 1, `${y.no}: tek gönderim`);
-    sonuc.push({ no: y.no, ad: y.ad, cagri: c.tur, user, sayi: kisiselSay(yakalanan[0].govde), cevap: cevap?.text ?? '' });
+    sonuc.push({ no: y.no, ad: y.ad, cagri: c.tur, user, sayi: kisiselSay(yakalanan[0].govde), cevap: cevap?.text ?? '', reddedildi: cevap === null });
   }
   // 3 · sohbet: geçmiş + araç sonucu (lead ayrıntısı) geminiChatStream ile
   yakalanan = [];
@@ -231,7 +251,7 @@ async function yollariOlc(kaynak) {
   for await (const e of g.geminiChatStream({ model: 'sahte-pro', systemInstruction: SISTEM, contents, tools: [] })) {
     if (e.type === 'text') metin += e.delta;
   }
-  sonuc.push({ no: 3, ad: 'sohbet (handleChat · geminiChatStream)', cagri: 'geminiChatStream', sayi: kisiselSay(yakalanan[0].govde), cevap: metin });
+  sonuc.push({ no: 3, ad: 'sohbet (handleChat · geminiChatStream)', cagri: 'geminiChatStream', sayi: kisiselSay(yakalanan[0].govde), cevap: metin, reddedildi: false });
   return sonuc.sort((a, b) => a.no - b.no);
 }
 
@@ -260,44 +280,44 @@ test('maske: iş bilgisi ve karşı örnekler maskelenmez (işletme adı, ilçe,
 
 test('maske: iki kişi çakışmaz, her biri kendi değerine döner; aynı değer hep aynı yer tutucu', () => {
   const m = maskeKur();
-  m.kaydet({ contact_name: 'Deneme Kişioğlu', phone: '0555 000 11 22' });
+  m.kaydet({ contact_name: 'Nurgül Kişioğlu', phone: '0555 000 11 22' });
   m.kaydet({ contact_name: 'Örnek Yalancıoğlu', phone: '0555 000 33 44' });
-  const g = m.metin('Deneme Kişioğlu (0555 000 11 22) ve Örnek Yalancıoğlu (0555 000 33 44); yine Deneme Kişioğlu.');
+  const g = m.metin('Nurgül Kişioğlu (0555 000 11 22) ve Örnek Yalancıoğlu (0555 000 33 44); yine Nurgül Kişioğlu.');
   const ad = g.match(/\[KISI_\d+\]/g);
   assert.equal(ad.length, 3);
   assert.equal(ad[0], ad[2]);
   assert.notEqual(ad[0], ad[1]);
   assert.equal(new Set(g.match(/\[TEL_\d+\]/g)).size, 2);
-  assert.equal(m.geriKoy(`${ad[1]} ile ${ad[0]} görüştü`), 'Örnek Yalancıoğlu ile Deneme Kişioğlu görüştü');
+  assert.equal(m.geriKoy(`${ad[1]} ile ${ad[0]} görüştü`), 'Örnek Yalancıoğlu ile Nurgül Kişioğlu görüştü');
 });
 
-test('maske: ad sınırı Türkçe harf duyarlı (CLAUDE.md §1): "Can" "Canan"ı yutmaz, "Deneme\'ye" maskelenir', () => {
+test('maske: ad sınırı Türkçe harf duyarlı (CLAUDE.md §1): "Can" "Canan"ı yutmaz, "Nurgül\'ye" maskelenir', () => {
   const m = maskeKur();
   m.kaydet({ contact_name: 'Can Örnekoğlu' });
   assert.equal(m.metin('Canan Hanım geldi'), 'Canan Hanım geldi');
   assert.match(m.metin("Can'a ve Örnekoğlu'na yaz"), /^\[KISI_\d+\]'a ve \[KISI_\d+\]'na yaz$/);
   const n = maskeKur();
-  n.kaydet({ contact_name: 'Deneme Kişioğlu' });
-  assert.match(n.metin("Deneme'ye sor"), /^\[KISI_\d+\]'ye sor$/);
+  n.kaydet({ contact_name: 'Nurgül Kişioğlu' });
+  assert.match(n.metin("Nurgül'ye sor"), /^\[KISI_\d+\]'ye sor$/);
 });
 
 test('maske: geri koyma — köşeli parantezsiz ve küçük harfli yer tutucu döner, bilinmeyen olduğu gibi kalır', () => {
   const m = maskeKur();
-  m.kaydet({ contact_name: 'Deneme Kişioğlu' });
-  const y = m.metin('Deneme Kişioğlu');
+  m.kaydet({ contact_name: 'Nurgül Kişioğlu' });
+  const y = m.metin('Nurgül Kişioğlu');
   const no = y.match(/\d+/)[0];
-  assert.equal(m.geriKoy(`Merhaba ${y}, KISI_${no} ve [kisi_${no}] · [KISI_99]`), 'Merhaba Deneme Kişioğlu, Deneme Kişioğlu ve Deneme Kişioğlu · [KISI_99]');
+  assert.equal(m.geriKoy(`Merhaba ${y}, KISI_${no} ve [kisi_${no}] · [KISI_99]`), 'Merhaba Nurgül Kişioğlu, Nurgül Kişioğlu ve Nurgül Kişioğlu · [KISI_99]');
 });
 
 test('maske: akışta bölünen yer tutucu birleşip geri konur (sohbet parça parça gelir)', () => {
   const m = maskeKur();
-  m.kaydet({ contact_name: 'Deneme Kişioğlu', phone: '0555 000 11 22' });
-  m.metin('Deneme Kişioğlu 0555 000 11 22');
+  m.kaydet({ contact_name: 'Nurgül Kişioğlu', phone: '0555 000 11 22' });
+  m.metin('Nurgül Kişioğlu 0555 000 11 22');
   const a = m.akis();
   let o = '';
   for (const p of ['Merhaba [KI', 'SI_', '1] Bey, numara [TEL', '_1', '] ve KIS', 'I_1', ' tamam']) o += a.ekle(p);
   o += a.bitir();
-  assert.equal(o, 'Merhaba Deneme Kişioğlu Bey, numara 0555 000 11 22 ve Deneme Kişioğlu tamam');
+  assert.equal(o, 'Merhaba Nurgül Kişioğlu Bey, numara 0555 000 11 22 ve Nurgül Kişioğlu tamam');
 });
 
 test('en az veri: draft_reply ve send_batch alan listesi (notlar, satış tutarı, ret jetonu, iletişim, ham veri yok)', () => {
@@ -317,7 +337,7 @@ test('tek nokta: Gemini\'ye giden üç fetch var (üretim · akış · sabit pin
     const k = islevKaynagi(YENI, imza);
     assert.match(k, /maskeKur\(\)/, `${imza} maskesiz`);
     assert.match(k, /maske\.(metin|derin)\(/);
-    assert.match(k, /maske\.(geriKoy|derinGeriKoy)\(|akis\.ekle\(/);
+    assert.match(k, /maske\.kapi\(|akis\.ekle\(/, `${imza}: cevap tek kapıdan geçmiyor`);
   }
   const ping = YENI.slice(YENI.indexOf('segments[1] === "gemini-ping"'));
   assert.match(ping.slice(0, 3000), /const prompt = "Merhaba! Recla\.app içinden test ediyorum/);
@@ -352,7 +372,7 @@ test('13 yol: Gemini gövdesinde kişisel değer 0 · modelin cevabındaki yer t
   }
   // Geri koyma: lead'i taşıyan yollarda modelin "yazdığı" yer tutucu gerçek değere döndü.
   for (const no of [1, 6, 9, 11, 13, 3]) {
-    assert.match(sonuc.find((r) => r.no === no).cevap, /Deneme Kişioğlu|Deneme|Kişioğlu/, `${no}: ad geri gelmedi`);
+    assert.match(sonuc.find((r) => r.no === no).cevap, /Nurgül Kişioğlu|Nurgül|Kişioğlu/, `${no}: ad geri gelmedi`);
   }
   console.log(`ℹ yeşil ${tablo.join(' · ')}`);
 });
@@ -393,7 +413,88 @@ test('sohbet: araç argümanındaki yer tutucu araca gerçek değerle gider; bö
     for await (const e of g.geminiChatStream({ model: 'sahte-pro', systemInstruction: SISTEM, contents, tools: [] })) olaylar.push(e);
   } finally { akisParcalari = null; }
   const metin = olaylar.filter((e) => e.type === 'text').map((e) => e.delta).join('');
-  assert.equal(metin, 'Taslak: Merhaba Deneme Kişioğlu, ');
-  assert.deepEqual(olaylar.find((e) => e.type === 'function_call').args, { ad: 'Deneme Kişioğlu', not: 'x' });
+  assert.equal(metin, 'Taslak: Merhaba Nurgül Kişioğlu, ');
+  assert.deepEqual(olaylar.find((e) => e.type === 'function_call').args, { ad: 'Nurgül Kişioğlu', not: 'x' });
   assert.equal(olaylar.at(-1).type, 'done');
+});
+
+// ── 4 · denetçi 1. tur onarımı: harf biçimi · bozuk yer tutucu (kırmızı = eski uç ad77206a) ──────────
+const gitGoster = (sha, yol) => {
+  const r = spawnSync('git', ['show', `${sha}:${yol}`], { cwd: KOK, encoding: 'utf8', maxBuffer: 64 << 20 });
+  return r.status === 0 ? r.stdout : null;
+};
+const ESKI_UC_INDEX = gitGoster(ESKI_UC, 'supabase/functions/claude-proxy/index.ts');
+const ESKI_UC_MASKE = (() => {
+  const k = gitGoster(ESKI_UC, 'supabase/functions/claude-proxy/maske.js');
+  if (!k) return null;
+  const d = path.join(GECICI, 'maske-eski-uc.js');
+  writeFileSync(d, k);
+  return pathToFileURL(d).href;
+})();
+const ESKI_UC_VAR = ESKI_UC_INDEX && ESKI_UC_MASKE ? false : 'git geçmişi yok';
+const KALINTI = /KISI 1|TEL 2|KISI_99|E-POSTA 1/;
+
+async function kipte(kip, fn) {
+  cevapKipi = kip;
+  try { return await fn(); } finally { cevapKipi = null; }
+}
+
+test('harf biçimi: alıcı adını küçük · BÜYÜK · Türkçe harfsiz yazınca da 13 yolda Gemini gövdesinde ad 0', async () => {
+  const sonuc = await yollariOlc(YENI, { mesaj: HARF_MESAJI });
+  for (const r of sonuc) assert.equal(r.sayi.toplam, 0, `${r.no} ${r.ad}: ${JSON.stringify(r.sayi.ayrinti)}`);
+});
+
+test('harf biçimi kırmızı: eski uçta (ad77206a) tam 5 yolda ad Gemini\'ye gidiyordu (1 · 3 · 6 · 9 · 13)', { skip: ESKI_UC_VAR }, async () => {
+  const sonuc = await yollariOlc(ESKI_UC_INDEX, { maskeUrl: ESKI_UC_MASKE, mesaj: HARF_MESAJI });
+  const sizan = sonuc.filter((r) => r.sayi.ayrinti.ad > 0).map((r) => r.no);
+  assert.deepEqual(sizan, [1, 3, 6, 9, 13]);
+  console.log(`ℹ harf kırmızı ${sonuc.map((r) => `${r.no}: ad ${r.sayi.ayrinti.ad}`).join(' · ')}`);
+});
+
+test('tek kapı: bozuk/uydurma yer tutucu 13 yolda geçmez — üretim cevabı reddedilir, sohbet ████ ile işaretler', async () => {
+  const sonuc = await kipte('bozuk', () => yollariOlc(YENI));
+  for (const r of sonuc) {
+    if (r.no === 3) {
+      assert.match(r.cevap, /████/);
+      assert.doesNotMatch(r.cevap, KALINTI);
+    } else {
+      assert.equal(r.reddedildi, true, `${r.no} ${r.ad}: bozuk cevap reddedilmedi → ${r.cevap}`);
+    }
+  }
+});
+
+test('tek kapı kırmızı: eski uçta bozuk yer tutucu 13 yolda cevaba olduğu gibi geçiyordu', { skip: ESKI_UC_VAR }, async () => {
+  const sonuc = await kipte('bozuk', () => yollariOlc(ESKI_UC_INDEX, { maskeUrl: ESKI_UC_MASKE }));
+  const gecen = sonuc.filter((r) => !r.reddedildi && KALINTI.test(r.cevap)).map((r) => r.no);
+  assert.equal(gecen.length, 13, `geçen: ${gecen}`);
+});
+
+test('tek kapı: tanınan biçim ([kişi_01] · [tel_01] …) doğru değere döner, 13 yolda red 0, kalıntı 0', async () => {
+  const sonuc = await kipte('esnek', () => yollariOlc(YENI));
+  for (const r of sonuc) {
+    assert.equal(r.reddedildi, false, `${r.no}`);
+    assert.doesNotMatch(r.cevap, /\[[^\]]*_\d+\]/, `${r.no}: ${r.cevap}`);
+  }
+  for (const no of [1, 3, 6, 9, 11, 13]) assert.match(sonuc.find((r) => r.no === no).cevap, /Nurgül Kişioğlu/, `${no}`);
+});
+
+test('tek kapı: yanlış kişiye gitme 0 — [kişi_02] ikinci kişiye döner, bilinmeyen numara ve çıplak "KISI 1" bozuk sayılır', () => {
+  const m = maskeKur();
+  m.kaydet({ contact_name: 'Nurgül Kişioğlu' });
+  m.kaydet({ contact_name: 'Örnek Yalancıoğlu' });
+  const a = m.metin('Nurgül Kişioğlu');
+  const b = m.metin('Örnek Yalancıoğlu');
+  const n = (y) => Number(y.match(/\d+/)[0]);
+  assert.deepEqual(m.kapi(`[Kişi_0${n(b)}] ve [KİŞİ ${n(a)}]`), { metin: 'Örnek Yalancıoğlu ve Nurgül Kişioğlu', bozuk: 0 });
+  for (const t of ['KISI 1', '[KISI_99]', '{TEL 2}', '(E-POSTA 1)']) assert.ok(m.kapi(`Merhaba ${t}`).bozuk >= 1, t);
+  for (const t of ['TEL 0555 000 11 22', 'Not 1 kez', 'Perşembe 11:00', 'IG hesabınız']) assert.equal(m.kapi(t).bozuk, 0, t);
+});
+
+test('harf biçimi: ad parçaları ve iyelik eki her yazılışta, karşı örnekler korunur', () => {
+  const m = maskeKur();
+  m.kaydet({ contact_name: 'Ayşe Kişioğlu' });
+  for (const t of ["ayşe'nin", "AYŞE’NİN", 'ayse', 'KİŞİOĞLU', 'kisioglu', 'Ayşe Kişioğlu', 'ayşe  kişioğlu']) {
+    assert.match(m.metin(t), /^\[KISI_\d+\]/, t);
+  }
+  for (const t of ['Ayşegül', 'kişioğlunun', 'Kayşe']) assert.equal(m.metin(t), t, t);
 });
