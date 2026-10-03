@@ -319,11 +319,11 @@ def kadro_sayimi():
 # Rozet metni de tek kaynaktan: "SM 191 · AI 320" elle yazılmaz.
 def mufredat_metni(en=False):
     b = OLCUM["kart_biten"]
-    ad = {"strategic-marketing": "Strategic Marketing", "ai-automation": "AI Automation"}
-    parca = " · ".join("%s %d" % (ad[k], b[k]) for k in ("strategic-marketing", "ai-automation"))
+    # Aşama 1b (3 Eki): alan adları da basılmaz (hafıza sayfada-ders-yok-copy-wwp: kampüs/kurs adı pazarlama cümlesine girmez;
+    # görünür karşılık yalnız "Kaynak İzi"). Önceki kural "alan adları serbest" idi. Sayılar kalır: 191 + 320 = 511.
+    parca = " + ".join("%d" % b[k] for k in ("strategic-marketing", "ai-automation"))
     # NOT: şefin önerdiği "iki kampüsün müfredatı" ifadesi YASAKLI ad içeriyor ("kampüs",
-    # kullanıcı kuralı: kaynağın özel adları dış yüzeyde geçmez). Aynı anlam, yasaksız:
-    # alan adları ("Strategic Marketing", "AI Automation") serbest.
+    # kullanıcı kuralı: kaynağın özel adları dış yüzeyde geçmez).
     return ("two fields' curriculum: " if en else "iki alanın müfredatı: ") + parca
 
 
@@ -539,7 +539,7 @@ def kosu_seridi(m, bolum=True):
           "%d drifted · %d incomplete · the latest six are below" % (d["drifted"], d["incomplete"]))
       + '</span></div><ul class="kosu-liste">' + ilk + kalan + '</ul>'
       + '<p class="aciklama">' + S(
-        "Bu satırlar Recla'nın kendi denetçisinin hükümleri; işi yapan robot değil, ayrı bir denetçi yazdı. Geçmeyenler de burada duruyor. Müşteri sonucu hâlâ sıfır, bu kayıtlar vekil kanıttır.",
+        "Bu satırlar Recla'nın kendi denetçisinin hükümleri; işi yapan robot değil, ayrı bir denetçi yazdı. Geçmeyenler de burada duruyor. İş ortağı sonucu hâlâ sıfır, bu kayıtlar vekil kanıttır.",
         "These lines are the verdicts of Recla's own auditor; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
       + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p>"
       # b5 · şerit yapım günlüğüne bağlanır: görünen 6 satır kapatılmamış boşluk, kalanı tık (fsOHWDD4)
@@ -606,7 +606,7 @@ def isletme_kutusu(m, yem=("", "")):
     return ('<div class="canli" data-isletme-kutusu data-ornek="' + ornek + '">'
       '<div class="baslik"><i></i> ' + S("İşletmeni yaz", "Type your business") + "</div>"
       '<p class="duz">' + S(
-        "İşletmenin adını ve şehrini yaz. On beş saniyede müşterinin nerede olduğunu, hangi projeyle başlanacağını ve satırların kaynak izini gör.",
+        "İşletmenin adını ve şehrini yaz. On beş saniyede alıcının nerede olduğunu, hangi projeyle başlanacağını ve satırların kaynak izini gör.",
         "Type your business name and city. In fifteen seconds, see where your customer is, which project to start with, and the Source Trail beside the lines.")
       + " " + k("X6bW5BcZ", "dwFJ4cP7", "O77lZXzD") + "</p>"
       '<div class="form" style="margin-top:12px">'
@@ -895,7 +895,7 @@ def _jsonyaz(veri):
 #   Yapay zekâ görünürlüğü teşhisi ......... /robots "Yapay zekâ görünürlüğü teşhisi · kurulu · İşletmenin yapay zekâ
 #                                            aramalarında anılıp anılmadığını ölçer" (skill: kurulum/skills/geo; satır kurulu
 #                                            olduğu için girdi). "Yapay zekâya kaynak olmak" satırı inşa ediliyor: GİRMEZ.
-KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Tek proje kurulumu", "Müşteri bulma",
+KNOWS_ABOUT = ["Alıcı kaçağı teşhisi", "Tek proje kurulumu", "Alıcı bulma",
                "Lead makinesi: doğrulanmış karar verici listesi", "Yapay zekâ görünürlüğü teşhisi"]
 # Aşama 1 (3 Eki): ana sayfa "müşteri" demiyor (hafıza musteri-kelimesi-yok; COPY-SM 02-TASLAKLAR.md:10-11 "alıcı"); ana sayfanın
 # kurum düğümü kendi görünür adlarını taşır. Kaynak cümleler (ana sayfa): "Alıcı kaçağı teşhisi: on beş dakikalık görüşme." ·
@@ -1409,14 +1409,14 @@ def sayfa_ayikla(doc, ad="sayfa"):
 # aynı toplamı dökümüyle göstermeli, yoksa ziyaretçi "28" diyen düğümden "4" diyen bölüme düşer.
 KAYIT_AD = {"satis": ("satış robotu", "sales robot", False), "organizasyon": ("Lider robot · denetçi", "Lead robot · auditor", True),
             "kurulum": ("kurulum robotu", "setup robot", False), "site": ("Recla · site", "Recla · site", True),
-            "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot", False)}
+            "musteri-bulma": ("alıcı bulma robotu", "customer-finding robot", False)}
 # Kayıt sayfasının BAŞLIĞI da tek kaynakta (öz-denetim 4. tur Y7/C1): günlük h1'i, /robots ve / bağlantıları buradan.
 KAYIT_BASLIK = {
   "organizasyon":  ("Denetçinin kaydı", "The auditor's record"),
   "site":          ("Sitenin yapım kaydı", "The site's build record"),
   "satis":         ("Satış robotunun kaydı", "The sales robot's record"),
   "kurulum":       ("Kurulum robotunun kaydı", "The setup robot's record"),
-  "musteri-bulma": ("Müşteri bulma robotunun kaydı", "The customer-finding robot's record"),
+  "musteri-bulma": ("Alıcı bulma robotunun kaydı", "The customer-finding robot's record"),
 }
 # Robot kümesi: diskteki KIMLIK.md dizinleri. Aşağıdaki sözlükler bu kümeyle karşılaştırılır (öz-denetim 5. tur K5).
 def robot_kumesi():

@@ -122,11 +122,11 @@ GERCEK_KARNE = ("gerçek görüşme karnesi; puanları yayın onayı bekliyor", 
 # kurulum
 GEO = ("yapay zekâ aramalarında görünürlük teşhisi", "visibility check in AI search")
 GEO_KENDI = ("Recla'nın kendi sitesi", "Recla's own site")
-GEO_MUSTERI = ("bir danışmanlık müşterisi · anonim vaka", "a consultancy client · anonymised case (page in Turkish)")   # C5: İngilizceden Türkçe sayfaya uyarısız düşülmesin
-GEO_VAKASIZ = ("bir müşteri · vaka sayfası yok", "a client · no case page")   # müşteri görünürlük koşusu: satır sayılır, bağlantı yok
+GEO_MUSTERI = ("bir danışmanlık iş ortağı · anonim vaka", "a consultancy client · anonymised case (page in Turkish)")   # C5: İngilizceden Türkçe sayfaya uyarısız düşülmesin
+GEO_VAKASIZ = ("bir iş ortağı · vaka sayfası yok", "a client · no case page")   # müşteri görünürlük koşusu: satır sayılır, bağlantı yok
 
 # musteri-bulma
-MB_TUR = ("müşteri adayı arama koşusu", "prospect search run")
+MB_TUR = ("iş ortağı adayı arama koşusu", "prospect search run")
 SAAT_YOK = ("saat yok", "no time")
 
 IZINLI_TUR = {
@@ -809,7 +809,7 @@ def _sayilar(ad, m, v):
     # Başlığın birimi tek kaynaktan (kur_ortak.KAYIT_BIRIM; 9. tur c1: beş dalda ayrı ayrı gömülüydü)
     h1 = ("%s · %d %s" % (AD[ad][2], n, O.kayit_birimi(ad)[0]),
           "%s · %d %s" % (AD[ad][3], n, O.kayit_birimi(ad)[1][:-1] if n == 1 else O.kayit_birimi(ad)[1]))   # EN tekil (11. tur)
-    vekil = ("Müşteri sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+    vekil = ("İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
              "Client results are still zero: these records are proxy evidence from robots working on Recla's own work.")
     if ad == "organizasyon":
         d = sy["dagilim"]
@@ -860,21 +860,21 @@ def _sayilar(ad, m, v):
                    "Business and person names, call summaries, proposal text and record folder names are not printed here; only the time, the job type and the scorecard's block scores are.", ("GsM5Mjkk", "RPM72U4M"))]
         desc = ("Recla'nın satış robotunun %d koşusunun tamamı, en yenisi üstte: saat, iş türü ve karnelerin blok puanları. İşletme ve kişi adı basılmaz; ayıklama yapılmaz." % n)
     elif ad == "kurulum":
-        ne = S("Kurulum robotu Recla'nın ve müşterinin sistemlerini kurar, sonra ölçer. Bu sayfa koşuların tamamı, en yenisi üstte.",
+        ne = S("Kurulum robotu Recla'nın ve iş ortağının sistemlerini kurar, sonra ölçer. Bu sayfa koşuların tamamı, en yenisi üstte.",
                "The setup robot sets up Recla's and the client's systems, then measures them. This page lists every run, newest first.") + " " + k("SJ9l98kf")
         sayi = (rozet(m, "%d koşu%s" % (n, an_tr), "%d runs%s" % (n, an_en), olcum=True)
                 + "<span>" + S("%d %s · %d %s" % (sy["geo"], GEO[0], n - sy["geo"], "diğer koşu"),
                                "%d %s · %d %s" % (sy["geo"], GEO[1], n - sy["geo"], "other runs")) + "</span>"
-                + "<span>" + S("görünürlük teşhisi yapılan müşteri: %d · vaka sayfası olan: %d" % (sy["musteri"], sy["vakali"]),
+                + "<span>" + S("görünürlük teşhisi yapılan iş ortağı: %d · vaka sayfası olan: %d" % (sy["musteri"], sy["vakali"]),
                                "clients given a visibility check: %d · with a case page: %d" % (sy["musteri"], sy["vakali"])) + "</span>" + k("SJ9l98kf"))
-        notlar = [("Müşterilerin adı, sitesi ve iletişim bilgisi bu sayfaya basılmaz. Vakası yazılmış teşhisin adı çıkarılmış hâli vaka sayfasında; vaka sayfası olmayan müşteri koşusu yalnız satır olarak sayılır, bağlantısı yoktur. Teşhis bir ölçümdür, sonuç değildir: ölçülmüş müşteri sonucu hâlâ sıfır.",
+        notlar = [("İş ortaklarının adı, sitesi ve iletişim bilgisi bu sayfaya basılmaz. Vakası yazılmış teşhisin adı çıkarılmış hâli vaka sayfasında; vaka sayfası olmayan iş ortağı koşusu yalnız satır olarak sayılır, bağlantısı yoktur. Teşhis bir ölçümdür, sonuç değildir: ölçülmüş iş ortağı sonucu hâlâ sıfır.",
                    "Clients' names, sites and contact details are not printed here. Where a case has been written, the anonymised version of the check is on the case page; a client run with no case page is only counted as a row and has no link. A check is a measurement, not a result: measured client results are still zero.", ("XJUqWH34", "UlyZHxIs")),
                   ("Aynı dakikada açılan kayıtlar tek koşu sayılır ve hedefleri satırın altında yazılır.",
                    "Records opened in the same minute count as one run, and their targets are listed under the row.", ("SJ9l98kf",))]
         # #74 × #78 (27 Eyl): #78'in "vakası yazılmış" eki açıklamayı 172 karaktere çıkarıyordu; #74 uzunluk kapısı 150-160.
-        desc = ("Recla'nın kurulum robotunun %d koşusunun tamamı, en yenisi üstte: saat ve iş türü. Müşteri adı basılmaz; vakası yazılan teşhis anonim vakasına bağlanır." % n)
+        desc = ("Recla'nın kurulum robotunun %d koşusunun tamamı, en yenisi üstte: saat ve iş türü. İş ortağı adı basılmaz; vakası yazılan teşhis anonim vakasına bağlanır." % n)
     else:
-        ne = S("Müşteri bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
+        ne = S("Alıcı bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
                "The customer-finding robot searches for businesses that fit the target description and checks their contact details. This page lists every run.") + " " + k("SJ9l98kf")
         sayi = (rozet(m, "%d koşu" % n, "%d runs" % n, olcum=True)
                 + "<span>" + S("%d koşunun tarihi kayıtta" % sy["zamanli"] if sy["zamanli"] else "koşuların tarihi kayıtta yok",
@@ -883,7 +883,7 @@ def _sayilar(ad, m, v):
                    "This robot's records have no date field; the date is not guessed from file times, \"date not in the record\" is written instead. " + vekil[1], ("XJUqWH34", "UlyZHxIs")),
                   ("Bulunan adayların adı, iletişim bilgisi ve listesi bu sayfaya basılmaz; yalnız koşu sayısı basılır.",
                    "The names, contact details and list of prospects found are not printed here; only the number of runs is.", ("GsM5Mjkk",))]
-        desc = ("Recla'nın müşteri bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular; %d koşusu burada. Adayların adı basılmaz; tarih alanı yok." % n)
+        desc = ("Recla'nın alıcı bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular; %d koşusu burada. Adayların adı basılmaz; tarih alanı yok." % n)
     return h1, ne, sayi, notlar, desc
 
 

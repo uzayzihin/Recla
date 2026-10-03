@@ -22,7 +22,7 @@ const ESKI = {
 
 function kesitler(h) {
   const a = h.indexOf('<p class="nabiz">'), b = h.indexOf('<ul class="kosan-liste" data-canli="kosan">', a);
-  const tepe = (h.match(/<div><b[^>]*>[^<]*<\/b><span><span data-i18n="k\d+">(?:müşteri sonucu|ödeyen müşteri)<\/span><\/span><\/div>/) || [''])[0];
+  const tepe = (h.match(/<div><b[^>]*>[^<]*<\/b><span><span data-i18n="k\d+">(?:iş ortağı sonucu|ödeyen iş ortağı)<\/span><\/span><\/div>/) || [''])[0];
   return { pano: a >= 0 && b > a ? h.slice(a, b) : '', tepe,
     kartlar: [...h.matchAll(/<dt data-alan="sonraki_adim">[\s\S]*?<\/dd>/g)].map((x) => x[0]).join(''),
     rk: [...h.matchAll(/<li><span data-i18n="k\d+">(?:Enter sayımı|Büyük söz)[^<]*<\/span><\/li>/g)].map((x) => x[0]).join(''),
@@ -87,10 +87,10 @@ test('YEŞİL: yeni basımda aynı ölçü 0 (YANLIŞ 0 · KAYNAKSIZ 0 · TANIMS
 test("YEŞİL: yeni basımın kesitleri gerçekten var (ölçü boş kesitle 0 vermesin)", () => {
   const k = kesitler(readFileSync(path.join(KOK, 'robots.html'), 'utf8'));
   assert.ok(k.pano.includes('<div class="pt"') && (k.pano.match(/<div class="pt"/g) || []).length === 11, 'pano 11 kutu');
-  assert.ok(/ödeyen müşteri/.test(k.tepe), 'tepe kutusu ölçümden (ödeyen müşteri)');
+  assert.ok(/ödeyen iş ortağı/.test(k.tepe), 'tepe kutusu ölçümden (ödeyen iş ortağı)');
   assert.equal((k.kartlar.match(/\(adı geçmiş:\d+ satırında\)/g) || []).length, (k.kartlar.match(/kaynak: sonuç raporu:\d+/g) || []).length);
   assert.ok((k.kartlar.match(/kaynak: sonuç raporu:\d+/g) || []).length >= 1);
-  assert.ok(/00:00–\d\d:\d\d arası/.test(k.rk) && /Ödeyen müşteri: \d+ \(müşteri defteri/.test(k.rk), k.rk.slice(0, 200));
+  assert.ok(/00:00–\d\d:\d\d arası/.test(k.rk) && /Ödeyen iş ortağı: \d+ \(iş ortağı defteri/.test(k.rk), k.rk.slice(0, 200));
   assert.ok(/ölçüm anı ve kaynağı/.test(k.sayac));
 });
 

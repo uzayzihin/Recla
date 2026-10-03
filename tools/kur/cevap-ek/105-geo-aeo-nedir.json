@@ -79,7 +79,7 @@
        },
        {
         "tur": "p",
-        "tr": "Recla'nın kendi hizmet listesinde bu üçüncü iş, yani yapay zekâ cevabında adıyla anılmak, \"inşa ediliyor\" diye yazılı: Recla bunu müşterileri için henüz yapamıyor.",
+        "tr": "Recla'nın kendi hizmet listesinde bu üçüncü iş, yani yapay zekâ cevabında adıyla anılmak, \"inşa ediliyor\" diye yazılı: Recla bunu iş ortakları için henüz yapamıyor.",
         "en": "In Recla's own service list this third job, being named in an AI answer, is marked \"being built\": Recla cannot yet do it for its clients.",
         "iz": [
          "biCkn4qo",
@@ -212,7 +212,7 @@
      },
      {
       "tur": "p",
-      "tr": "Bu sayfa o açığı kapatmak için yazılan cevap sayfalarından biri; etkisi ancak aynı sorular aynı yöntemle yeniden sorulunca bilinir ve kimse kesin tarih veremez. Recla bu işi şimdilik yalnız kendi sitesinde yapıyor; müşteri sitesine kuracak robotu henüz hazır değil. Recla'nın henüz müşteri sonucu yok.",
+      "tr": "Bu sayfa o açığı kapatmak için yazılan cevap sayfalarından biri; etkisi ancak aynı sorular aynı yöntemle yeniden sorulunca bilinir ve kimse kesin tarih veremez. Recla bu işi şimdilik yalnız kendi sitesinde yapıyor; iş ortağı sitesine kuracak robotu henüz hazır değil. Recla'nın henüz iş ortağı sonucu yok.",
       "en": "This page is one of the answer pages written to close that gap; its effect will only be known when the same questions are asked again with the same method, and nobody can give a firm date. Recla does this only on its own site for now; the robot that would install it on client sites isn't ready yet. Recla has no client results yet.",
       "iz": [
        "biCkn4qo",
@@ -220,8 +220,8 @@
       ],
       "_dayanak": [
        "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"Anılmamanın bu açıklarla açıklandığı **[HİPOTEZ]**: öncesi/sonrası karşılaştırması … bunu sınar\" (sonrası ölçülmedi) · iz biCkn4qo (cevap-dayanak.json) \"You can't really set firm deadlines\" · \"measure it on the back\"",
-       "2. recla.app ana sayfa k193 \"Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" (sadeleştirildi; B() değil)",
-       "3. recla.app/llms.txt \"Müşteri sonucu henüz sıfır\" · ana sayfa k134 \"Müşteri sonucum henüz yok.\""
+       "2. recla.app ana sayfa k193 \"Recla bunu kendi sitesinde kurdu; iş ortağı kurulumunu yapan robot henüz hazır değil.\" (sadeleştirildi; B() değil)",
+       "3. recla.app/llms.txt \"İş ortağı sonucu henüz sıfır\" · ana sayfa k134 \"İş ortağı sonucum henüz yok.\""
       ]
      }
     ]
@@ -237,7 +237,7 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "Kendin ölç: müşterinin yapay zekâya soracağı 10 soruyu onun cümleleriyle yaz, her motora sor ve adının geçip geçmediğini, kaynak gösterilip gösterilmediğini not et.",
+        "tr": "Kendin ölç: alıcının yapay zekâya soracağı 10 soruyu onun cümleleriyle yaz, her motora sor ve adının geçip geçmediğini, kaynak gösterilip gösterilmediğini not et.",
         "en": "Measure it yourself: write the 10 questions your customers would ask AI, in their words, ask every engine, and note whether your name appears and whether you are cited as a source.",
         "iz": [
          "biCkn4qo",
@@ -371,7 +371,7 @@
      "GEO nasıl yapılır?",
      "How is GEO done?"
     ],
-    "tr": "Bu sayfanın önerdiği beş iş: müşterinin sorularını bul, her önemli soruya ilk paragrafı cevap olan bir sayfa yaz, sitenin arama robotlarına açık ve makinenin okuyabileceği biçimde olduğunu doğrula, başka sitelerde gerçek anılma kazan, aynı sorularla yeniden ölç. Teknik kısmı [teknik GEO sayfasında](/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo).",
+    "tr": "Bu sayfanın önerdiği beş iş: alıcının sorularını bul, her önemli soruya ilk paragrafı cevap olan bir sayfa yaz, sitenin arama robotlarına açık ve makinenin okuyabileceği biçimde olduğunu doğrula, başka sitelerde gerçek anılma kazan, aynı sorularla yeniden ölç. Teknik kısmı [teknik GEO sayfasında](/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo).",
     "en": "The five jobs this page suggests: find your customers' questions, write a page for each important question whose first paragraph is the answer, confirm the site is open to crawlers and machine-readable, earn real mentions on other sites, and measure again with the same questions. The technical part is on [the technical GEO page](/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo).",
     "iz": [
      "biCkn4qo",
@@ -434,7 +434,7 @@
      "GEO hizmeti ne iş yapar?",
      "What does a GEO service do?"
     ],
-    "tr": "Bu sayfadaki beş iş, bir GEO hizmetine sorabileceğin işlerdir: soruları bulmak, cevap sayfası yazmak, teknik düzeni kurmak, site dışında anılma için çalışmak ve düzenli ölçmek. Google, üçüncü taraf GEO önerilerini [kendi rehberine](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) göre sınamayı ve iç sıralama verisine eriştiğini söyleyen araçlara temkinli yaklaşmayı öneriyor. Recla'da bugün hazır olan teşhis; müşteri sitesine kurulum yapacak robot henüz yapım aşamasında.",
+    "tr": "Bu sayfadaki beş iş, bir GEO hizmetine sorabileceğin işlerdir: soruları bulmak, cevap sayfası yazmak, teknik düzeni kurmak, site dışında anılma için çalışmak ve düzenli ölçmek. Google, üçüncü taraf GEO önerilerini [kendi rehberine](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) göre sınamayı ve iç sıralama verisine eriştiğini söyleyen araçlara temkinli yaklaşmayı öneriyor. Recla'da bugün hazır olan teşhis; iş ortağı sitesine kurulum yapacak robot henüz yapım aşamasında.",
     "en": "The five jobs on this page are what you can ask a GEO service about: finding the questions, writing answer pages, building the technical setup, working on mentions off the site, and measuring regularly. Google recommends checking third-party GEO advice against its own guidance and being wary of tools that claim to use internal ranking data. At Recla the diagnosis is installed today; the robot that installs on client sites is being built.",
     "iz": [
      "biCkn4qo",

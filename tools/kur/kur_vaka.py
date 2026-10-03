@@ -443,7 +443,7 @@ def sayfa_html(v, slug, adli, c):
         if x not in c.T:
             c.eksik.append(x)
         c.kimlik.append(x)
-    rozet = "anonim sürüm, ad ve alan adı maskeli" if not adli else "adlı sürüm, müşterinin onayıyla"
+    rozet = "anonim sürüm, ad ve alan adı maskeli" if not adli else "adlı sürüm, iş ortağının onayıyla"
     iso = tarih_iso(v["tarih"])
     zaman = ('<time datetime="%s">Ölçüm tarihi: %s</time>' % (iso, esc(v["tarih"])) if iso
              else "<span>Ölçüm tarihi: %s</span>" % esc(v["tarih"]))
@@ -634,7 +634,7 @@ def calistir(vaka_kok=None, robotlar=None, hedef=None, istek=None, sessiz=False)
 # Müşteri adı herkese açık bu iki sayfada 0 (izin askıda; test/vaka-askida.test.mjs). Araç adı yazılmaz, araç sınıfı yazılır.
 DIZIN_CIKTI = pathlib.Path("vaka") / "index.html"
 GEO_CIKTI = pathlib.Path("geo") / "index.html"
-TESHIS_CTA = "On beş dakikalık müşteri kaçağı teşhisini al"
+TESHIS_CTA = "On beş dakikalık alıcı kaçağı teşhisini al"
 DIZIN_CSS = """
 .vk-liste{display:grid;gap:12px;margin-top:16px}
 .vk-kart{display:block;padding:16px;border-radius:18px;background:var(--kart);box-shadow:var(--golge);text-decoration:none;color:inherit}
@@ -715,7 +715,7 @@ def dizin_html(vakalar):
     url = SITE + "/vaka"
     title = "Vakalar · Recla robotlarının önce ölçtüğü işler · Recla"
     desc = ("Recla robotlarının işletmelerde yaptığı ölçümlerin vakaları: her vakada önce ölçüm, sonrası ölçülmeden sonuç "
-            "yazılmaz. Adı yalnız müşterinin onayıyla.")
+            "yazılmaz. Adı yalnız iş ortağının onayıyla.")
     kartlar = []
     for v in vakalar:
         durum = []
@@ -730,7 +730,7 @@ def dizin_html(vakalar):
              + "<h1%s>Vakalar: önce ölçülen işler</h1>" % giris(1)
              + '<p class="alt"%s>Her vaka önce ölçülür; sonrası ölçülmeden sonuç yazılmaz, ölçülemeyen şey "ölçülemedi" diye '
                'durur. %s</p>' % (giris(2), k("XJUqWH34"))
-             + '<p class="alt"%s>Müşterinin adı yalnız onayıyla görünür; onay yoksa ad ve alan adı çıkarılır. %s</p>'
+             + '<p class="alt"%s>İş ortağının adı yalnız onayıyla görünür; onay yoksa ad ve alan adı çıkarılır. %s</p>'
                % (giris(3), k("VD3XtFoP"))
              + '<p class="vaka-lejant">%s %s</p>' % (esc(LEJANT_TR + " " + IZ_NASIL_TR), k("SJ9l98kf"))
              + "</section>"
@@ -771,7 +771,7 @@ def geo_html(ana, robots, vaka):
     O_ = geo_olcumleri(vaka["doc"])
     # Landing v6 (28 Eyl): / metni değişti; alıntılar /'un yeni cümleleri (kural aynı: canlı / ne diyorsa o).
     #   durum ← / #itiraz paragraf 2 · ücret ← / SSS "Ne kadar tutar?" cevabı · seçim ← / #teklif adım 2.
-    durum = _cumle(ana, "/", "Müşterinin sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.")
+    durum = _cumle(ana, "/", "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.")
     teshis = _cumle(robots, "/robots", "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını "
                                        "yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı "
                                        "çıkarılmış vakası yayında.")
@@ -789,7 +789,7 @@ def geo_html(ana, robots, vaka):
     # "/: görünürlük satırının rozeti 'inşa ediliyor'" kapısı kalktı (landing v6: / rozetsiz; durum cümlenin kendisinde,
     # "henüz hazır değil"). /robots'un "inşa ediliyor" rozeti yukarıda ölçülmeye devam ediyor.
     title = "Yapay zekâ aramalarında görünürlük (GEO) · Recla robotları"
-    desc = ("Yapay zekâ aramalarında görünürlük: işletme cevapta adıyla anılıyor mu, önce ölçülür. Teşhis kurulu, müşteri "
+    desc = ("Yapay zekâ aramalarında görünürlük: işletme cevapta adıyla anılıyor mu, önce ölçülür. Teşhis kurulu, iş ortağı "
             "kurulumunu yapan robot hâlâ inşa ediliyor.")
     rozet = lambda t: '<span class="rozetli" role="note">%s</span>' % esc(t)
     govde = (_nav("yapay zekâ görünürlüğü") + '<section class="hero">'
