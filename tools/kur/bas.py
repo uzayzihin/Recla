@@ -49,7 +49,8 @@ def sayfa_dugumu(a):
 # Aşama 1 (3 Eki) · anatomik bulgu 2: ana sayfada cümle sonundaki 8 karakterli kaynak izi kodu ziyaretçiye düz metin olarak
 # görünüyordu (54 adet). Kod data-k özniteliğine taşınır, görünen yalnız küçük üçgen işaret (kur_landing LANDING_CSS .k[data-k]);
 # baloncuk aynı (kimlikler3.js kimliği önce data-k'den okur). Kapılar (çip sözlüğü dahil) DÖNÜŞÜMDEN ÖNCE koşar, sonra yeniden.
-KOD_IZ = re.compile(r'<code class="k">([^<]+)</code>')
+# tek tam (3 Eki): JS dizgesindeki birleştirme (' + esc(k) + ") kimlik değildir; #130 8375a750'de /yatirimci ders() betiğini kırıyordu
+KOD_IZ = re.compile(r'<code class="k">([^<\'"+]+)</code>')
 def kod_isaret(d):
     return KOD_IZ.sub(lambda m: '<code class="k" data-k="%s" title="Kaynak İzi"></code>' % m.group(1), d)
 
