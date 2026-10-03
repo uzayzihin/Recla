@@ -7,7 +7,8 @@
 -- geçersiz · süresi dolmuş onay geçersiz · kill switch açıkken gönderim 0 · başka kullanıcının
 -- onayı 0 · onaysız dış aksiyon 0. Ek: reddedilen 0 · ikinci tüketim 0 · mühür değişmez · silinmez ·
 -- anon/authenticated robot RPC'sini çağıramaz · push ucu yalnız bilinen servis · B, A'nın ucunu görmez.
--- Roller gerçekten değiştirilir (set local role); auth.uid() shim'i request.jwt.claim.sub okur.
+-- Roller gerçekten değiştirilir (set local role) ve PostgREST gibi JWT iddiası da konur (request.jwt.claim.role/sub);
+-- auth.uid()/auth.role() shim'i bunları okur. 49-56: robot (service_role) kapıyı atlatamaz (denetçi R1-R3, 4 Eki).
 -- Yetki durumu göçten sonra olduğu gibi sınanır (göç public/anon/authenticated'dan açıkça geri alır;
 -- Supabase'in yeni fonksiyonlara verdiği varsayılan EXECUTE de bu revoke'larla düşer).
 -- ============================================================================
@@ -29,7 +30,7 @@ insert into platform_flags (key, value, reason) values
   on conflict (key) do update set value = 'true';
 
 -- ── Robot (service_role) onay açar: id1 (onaylanacak), id2 (süresi dolacak), id3 (reddedilecek), id4 (onay sonrası süre dolacak)
-set local role service_role;
+set local role service_role; set local request.jwt.claim.role = 'service_role'; set local request.jwt.claim.sub = '';
 insert into _d select 'id' || n, (select id::text from onay_iste('00000000-0000-4000-8000-00000000a0a0', 'mail', 'Supervise maili',
   jsonb_build_object('alici', jsonb_build_array('ozgur@ornek.invalid'), 'konu', 'Pilot', 'metin', 'Merhaba ' || n,
                      'ekler', jsonb_build_array(jsonb_build_object('ad', 'teklif.pdf', 'sha256', repeat('a', 64), 'boyut', 1024)))))
@@ -50,13 +51,13 @@ insert into _b values (1, 'mühür = sha256(içerik::text), veritabanında',
   pg_temp.d('h1') = encode(sha256(convert_to(pg_temp.icerik(1)::text, 'UTF8')), 'hex'), pg_temp.d('h1'));
 
 -- ── KIRMIZI: onaysız dış aksiyon 0
-set local role service_role;
+set local role service_role; set local request.jwt.claim.role = 'service_role'; set local request.jwt.claim.sub = '';
 insert into _b select 2, 'onaysız (pending) tüketim 0', not t.izin and t.sebep = 'onaylanmadi_pending', t.sebep
   from onay_tuket(pg_temp.d('id1')::uuid, pg_temp.icerik(1)) t;
 reset role;
 
 -- ── KIRMIZI: başka kullanıcının onayı 0 (B, A'nın satırına karar veremez, göremez)
-set local role authenticated;
+set local role authenticated; set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000b1';
 insert into _b select 3, 'B, A''nın onayına karar veremez', r = 'bulunamadi', r
   from onay_karar(pg_temp.d('id1')::uuid, 'approved', pg_temp.d('h1')) r;
@@ -65,7 +66,7 @@ insert into _b select 4, 'B, A''nın onay satırını göremez (RLS)', count(*) 
 reset role;
 
 -- ── KIRMIZI: anon karar veremez; authenticated robot RPC'lerini çağıramaz
-set local role anon;
+set local role anon; set local request.jwt.claim.role = 'anon'; set local request.jwt.claim.sub = '';
 do $$ begin
   perform onay_karar(pg_temp.d('id1')::uuid, 'approved', pg_temp.d('h1'));
   insert into _b values (5, 'anon onay_karar çağıramaz', false, 'çağrı geçti');
@@ -73,7 +74,7 @@ exception when insufficient_privilege then
   insert into _b values (5, 'anon onay_karar çağıramaz', true, sqlerrm);
 end $$;
 reset role;
-set local role authenticated;
+set local role authenticated; set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000a1';
 do $$ begin
   perform * from onay_tuket(pg_temp.d('id1')::uuid, pg_temp.icerik(1));
@@ -114,12 +115,12 @@ update approvals set expires_at = now() - interval '1 minute'
 alter table approvals enable trigger approvals_dis_eylem_koru_trg;
 
 -- ── KIRMIZI: süresi dolmuş onay geçersiz (karar da tüketim de)
-set local role authenticated;
+set local role authenticated; set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000a1';
 insert into _b select 14, 'süresi dolmuş satıra karar verilmez', r = 'suresi_doldu', r
   from onay_karar(pg_temp.d('id2')::uuid, 'approved', pg_temp.d('h2')) r;
 reset role;
-set local role service_role;
+set local role service_role; set local request.jwt.claim.role = 'service_role'; set local request.jwt.claim.sub = '';
 insert into _b select 15, 'onaylı ama süresi dolmuş tüketim 0', not t.izin and t.sebep = 'suresi_doldu', t.sebep
   from onay_tuket(pg_temp.d('id4')::uuid, pg_temp.icerik(4)) t;
 insert into _b select 16, 'süresi dolan satır expired olur', status = 'expired', status
@@ -140,14 +141,14 @@ reset role;
 
 -- ── KIRMIZI: kill switch açıkken (send_enabled=false) gönderim 0 — onay olsa bile
 select * from recla_kill_switch(false, 'sınama 0095') \g /dev/null
-set local role service_role;
+set local role service_role; set local request.jwt.claim.role = 'service_role'; set local request.jwt.claim.sub = '';
 insert into _b select 21, 'kill switch kapalıyken tüketim 0', not t.izin and t.sebep = 'platform_send_disabled', t.sebep
   from onay_tuket(pg_temp.d('id1')::uuid, pg_temp.icerik(1)) t;
 reset role;
 select * from recla_kill_switch(true, 'sınama 0095 geri') \g /dev/null
 
 -- ── Geçerli yol: 1 kez true, ikinci 0
-set local role service_role;
+set local role service_role; set local request.jwt.claim.role = 'service_role'; set local request.jwt.claim.sub = '';
 insert into _b select 22, 'onaylı + aynı içerik + süre içinde + switch açık: izin', t.izin and t.sebep = 'onaylandi', t.sebep
   from onay_tuket(pg_temp.d('id1')::uuid, pg_temp.icerik(1)) t;
 insert into _b select 23, 'ikinci tüketim 0', not t.izin and t.sebep = 'zaten_kullanildi', t.sebep
@@ -182,7 +183,7 @@ end $$;
 reset role;
 
 -- ── Push abonelikleri
-set local role authenticated;
+set local role authenticated; set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000a1';
 insert into _d select 'abA', push_abone_ol('https://web.push.apple.com/QGuQyavXutnMH3bP-test', repeat('B', 87), repeat('a', 22), 'iPhone')::text;
 do $$ begin
@@ -201,7 +202,7 @@ set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000b1';
 insert into _b select 32, 'B, A''nın ucunu görmez', count(*) = 0, count(*)::text from push_abonelik;
 insert into _b select 33, 'B, A''nın ucunu iptal edemez', push_abone_sil('https://web.push.apple.com/QGuQyavXutnMH3bP-test') = 0, 'satır';
 reset role;
-set local role service_role;
+set local role service_role; set local request.jwt.claim.role = 'service_role'; set local request.jwt.claim.sub = '';
 insert into _b select 34, 'robot A''nın açık uçlarını alır', count(*) = 1, count(*)::text
   from push_uclari('00000000-0000-4000-8000-00000000a0a0');
 select push_sonuc(pg_temp.d('abA')::uuid, pg_temp.d('id1')::uuid, 410);
@@ -219,7 +220,7 @@ insert into _b select 36, 'events: istek 4 · karar ≥3 · tüketim 1 · ret �
   from events where owner_id = '00000000-0000-4000-8000-00000000a0a0';
 
 -- ── Tek onay ayarı (I5 · B2 · B19)
-set local role authenticated;
+set local role authenticated; set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000a1';
 insert into _b select 37, 'kayıt yokken kip her_eylem (varsayılan sor)', k = 'her_eylem', k from onay_ayari_oku() k;
 insert into _d select 'kipA', onay_ayari_yaz('kural');
@@ -246,14 +247,14 @@ insert into _b select 42, 'B, A''nın ayarını görmez; B''nin kipi kendi varsa
   (select count(*) from onay_ayari) = 0 and onay_ayari_oku() = 'her_eylem', (select count(*) from onay_ayari)::text;
 insert into _b select 43, 'B kritik yazınca A''nınki değişmez', k = 'kritik', k from onay_ayari_yaz('kritik') k;
 reset role;
-set local role anon;
+set local role anon; set local request.jwt.claim.role = 'anon'; set local request.jwt.claim.sub = '';
 do $$ begin
   perform onay_ayari_yaz('kural');
   insert into _b values (44, 'anon onay_ayari_yaz çağıramaz', false, 'çağrı geçti');
 exception when insufficient_privilege then insert into _b values (44, 'anon onay_ayari_yaz çağıramaz', true, sqlerrm);
 end $$;
 reset role;
-set local role service_role;
+set local role service_role; set local request.jwt.claim.role = 'service_role'; set local request.jwt.claim.sub = '';
 -- KIRMIZI: kip "kural" iken bile dış aksiyon sorulur ve onaysız tüketim 0
 insert into _b select 45, 'kural kipinde dış aksiyon yine sorulur', onay_gerekli_mi('00000000-0000-4000-8000-00000000a0a0', true),
   (select kip from onay_ayari where owner_id = '00000000-0000-4000-8000-00000000a0a0');
@@ -272,6 +273,63 @@ insert into _b select 48, 'events: ayar değişikliği 2 satır (A kural · B kr
   count(*) = 2, string_agg(payload::text, ' ')
   from events where type = 'onay_ayari.degisti';
 
+-- ── KIRMIZI: robot (service_role anahtarı) kapıyı kendi kendine açamaz (denetçi #135 R1-R3, 4 Eki)
+set local role service_role; set local request.jwt.claim.role = 'service_role'; set local request.jwt.claim.sub = '';
+insert into _d select 'id6', (select id::text from onay_iste('00000000-0000-4000-8000-00000000a0a0', 'mail', 'R1 sınaması', pg_temp.icerik(6)));
+do $$ begin  -- R1: tek UPDATE ile 'approved'
+  update approvals set status = 'approved', decided_at = now() where id = pg_temp.d('id6')::uuid;
+  insert into _b values (49, 'R1 robot tek UPDATE ile onaylayamaz', false, 'update geçti');
+exception when raise_exception then insert into _b values (49, 'R1 robot tek UPDATE ile onaylayamaz', true, sqlerrm);
+end $$;
+do $$ begin  -- R1b: sahibin kimliğini decided_by'a yazsa da (JWT rolü service_role)
+  update approvals set status = 'approved', decided_at = now(), decided_by = '00000000-0000-4000-8000-0000000000a1'
+   where id = pg_temp.d('id6')::uuid;
+  insert into _b values (50, 'R1b robot sahibin kimliğini yazarak onaylayamaz', false, 'update geçti');
+exception when raise_exception then insert into _b values (50, 'R1b robot sahibin kimliğini yazarak onaylayamaz', true, sqlerrm);
+end $$;
+do $$ begin  -- R2: doğrudan INSERT approved, 30 gün
+  insert into approvals (owner_id, kind, subject_type, subject_id, summary, payload, content_hash, status, decided_at, expires_at)
+  values ('00000000-0000-4000-8000-00000000a0a0', 'message_batch', 'dis_eylem:mail', gen_random_uuid(), 'R2', pg_temp.icerik(7),
+          encode(sha256(convert_to(pg_temp.icerik(7)::text, 'UTF8')), 'hex'), 'approved', now(), now() + interval '30 days');
+  insert into _b values (51, 'R2 robot onaylı satırı doğrudan ekleyemez', false, 'insert geçti');
+exception when raise_exception then insert into _b values (51, 'R2 robot onaylı satırı doğrudan ekleyemez', true, sqlerrm);
+end $$;
+do $$ begin  -- R2b: pending ama mühür içerikle uyuşmuyor
+  insert into approvals (owner_id, kind, subject_type, subject_id, summary, payload, content_hash, expires_at)
+  values ('00000000-0000-4000-8000-00000000a0a0', 'message_batch', 'dis_eylem:mail', gen_random_uuid(), 'R2b', pg_temp.icerik(7),
+          repeat('0', 64), now() + interval '1 day');
+  insert into _b values (52, 'R2b mührü içerikle uyuşmayan satır doğmaz', false, 'insert geçti');
+exception when raise_exception then insert into _b values (52, 'R2b mührü içerikle uyuşmayan satır doğmaz', true, sqlerrm);
+end $$;
+with i as (insert into approvals (owner_id, kind, subject_type, subject_id, summary, payload, content_hash)
+  values ('00000000-0000-4000-8000-00000000a0a0', 'message_batch', 'batches', gen_random_uuid(), 'parti', pg_temp.icerik(8), 'x')
+  returning id)
+insert into _d select 'id8', id::text from i;
+do $$ begin  -- R3: batch satırını dış eyleme çevirip onaylı yapma
+  update approvals set subject_type = 'dis_eylem:mail', status = 'approved', decided_at = now(),
+         payload = pg_temp.icerik(8), content_hash = encode(sha256(convert_to(pg_temp.icerik(8)::text, 'UTF8')), 'hex'),
+         expires_at = now() + interval '1 day'
+   where id = pg_temp.d('id8')::uuid;
+  insert into _b values (53, 'R3 batch satırı dış eyleme çevrilemez', false, 'update geçti');
+exception when raise_exception then insert into _b values (53, 'R3 batch satırı dış eyleme çevrilemez', true, sqlerrm);
+end $$;
+insert into _b select 54, 'R1-R3 sonrası robotun tüketimi 0 (id6 bekliyor)', not t.izin and t.sebep = 'onaylanmadi_pending', t.sebep
+  from onay_tuket(pg_temp.d('id6')::uuid, pg_temp.icerik(6)) t;
+reset role;
+-- Push ucu ele geçirilemez: B, A'nın uç adresiyle abone olursa satır A'da kalır
+set local role authenticated; set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000a1';
+insert into _d select 'abA2', push_abone_ol('https://web.push.apple.com/A-ikinci-uc', repeat('B', 87), repeat('a', 22), 'iPhone A')::text;
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000b1';
+do $$ begin
+  perform push_abone_ol('https://web.push.apple.com/A-ikinci-uc', repeat('C', 87), repeat('c', 22), 'iPhone B');
+  insert into _b values (55, 'B, A''nın push ucunu kendine çekemez', false, 'çağrı geçti');
+exception when unique_violation then insert into _b values (55, 'B, A''nın push ucunu kendine çekemez', true, sqlerrm);
+end $$;
+reset role;
+insert into _b select 56, 'uç A''da kaldı, anahtarı değişmedi', owner_id = '00000000-0000-4000-8000-00000000a0a0' and p256dh = repeat('B', 87),
+  owner_id::text from push_abonelik where endpoint = 'https://web.push.apple.com/A-ikinci-uc';
+
 -- ── Sonuç
 \echo
 select format('  %s %2s · %s%s', case when gecti then '✅' else '❌' end, no, ad,
@@ -281,9 +339,9 @@ do $$
 declare v_top int; v_kir int;
 begin
   select count(*), count(*) filter (where not gecti) into v_top, v_kir from _b;
-  if v_kir > 0 or v_top < 48 then
+  if v_kir > 0 or v_top < 56 then
     raise exception '0095 ❌ onay sistemi sınaması: % / % kırmızı', v_kir, v_top;
   end if;
-  raise notice '0095 ✅ onay sistemi sınaması % / % (onaysız 0 · başka kullanıcı 0 · süre dolmuş 0 · içerik değişti 0 · ikinci tüketim 0 · kill switch 0 · kural kipinde dış aksiyon sorulur)', v_top - v_kir, v_top;
+  raise notice '0095 ✅ onay sistemi sınaması % / % (onaysız 0 · başka kullanıcı 0 · süre dolmuş 0 · içerik değişti 0 · ikinci tüketim 0 · kill switch 0 · kural kipinde dış aksiyon sorulur · robot kendi onaylayamaz)', v_top - v_kir, v_top;
 end $$;
 rollback;

@@ -56,13 +56,41 @@ comment on table approvals is
   '0048 onay kuyruğu. 0095: dis_eylem:* satırları Bildirim Robotu kapısıdır — kiracı onay_karar() ile '
   'karar verir (mühür veritabanında karşılaştırılır), robot onay_tuket() true dönmeden göndermez.';
 
--- ── 2 · Değişmezlik: mühürlü içerik ve geçiş kuralları ──────────────────────
+-- ── 2 · Değişmezlik: mühürlü içerik, doğuş ve karar kuralları ───────────────
+-- Denetçi #135 (4 Eki, INCOMPLETE): ilk sürüm yalnız UPDATE'te ve yalnız eski satır dis_eylem iken koşuyordu;
+-- service_role anahtarıyla robot (R1) tek UPDATE ile 'approved' yapabiliyor, (R2) onaylı satırı doğrudan
+-- ekleyebiliyor, (R3) parti satırını dış eyleme çevirebiliyordu → onay_tuket true, events'te karar satırı 0.
+-- Kapanış (D2 "robot sordum demekle geçemez"):
+--  · dis_eylem satırı YALNIZ bekliyor doğar: status pending, karar/tüketim boş, mühür = sha256(payload),
+--    0 < süre ≤ 7 gün (onay_iste bunu sağlar; doğrudan INSERT de aynı kurala tabi).
+--  · dış eylem olmayan satır dış eyleme çevrilemez (ve tersi: subject_type değişmez).
+--  · pending → approved/rejected yalnız sahibin oturumuyla: JWT rolü authenticated, decided_by = auth.uid()
+--    ve auth.uid() satırın owners.auth_user_id'si. service_role anahtarının JWT'sinde rol service_role'dür,
+--    sub yoktur → bu geçişi yapamaz. Tek yol onay_karar() (kiracının approvals'a tablo yazma yetkisi yok).
+--  · her karar AFTER tetikleyicisiyle events'e 'approval.decided' yazar (karar yolundan bağımsız).
+-- Sınır (bilerek yazılı): veritabanına sahip/süper kullanıcı olarak doğrudan bağlanan (postgres parolası)
+-- JWT iddialarını taklit edebilir, tetikleyiciyi kapatabilir; bu kapı PostgREST/service_role anahtarı yolu
+-- içindir. Sahip parolası yalnız kasada (kasa.sh supabase-db), robot akışlarında değil.
 create or replace function approvals_dis_eylem_koru() returns trigger
 language plpgsql
 set search_path = public, pg_catalog
 as $$
 begin
+  if tg_op = 'INSERT' then
+    if new.subject_type like 'dis_eylem:%' and (
+         new.status <> 'pending' or new.tuketildi_at is not null
+      or new.decided_at is not null or new.decided_by is not null
+      or new.content_hash is distinct from encode(sha256(convert_to(new.payload::text, 'UTF8')), 'hex')
+      or new.expires_at is null or new.expires_at <= now() or new.expires_at > now() + interval '7 days') then
+      raise exception '0095: dış eylem onayı yalnız bekliyor, mühürlü ve en çok 7 günlük doğar (onay_iste)'
+        using errcode = 'raise_exception';
+    end if;
+    return new;
+  end if;
   if old.subject_type not like 'dis_eylem:%' then
+    if new.subject_type like 'dis_eylem:%' then
+      raise exception '0095: kayıt dış eylem onayına çevrilemez; onay_iste ile yeni onay aç' using errcode = 'raise_exception';
+    end if;
     return new;
   end if;
   if new.payload is distinct from old.payload
@@ -88,13 +116,42 @@ begin
   if new.tuketildi_at is not null and old.tuketildi_at is null and old.status <> 'approved' then
     raise exception '0095: onaylanmamış satır tüketilemez' using errcode = 'raise_exception';
   end if;
+  if old.status = 'pending' and new.status in ('approved', 'rejected') and (
+       coalesce(auth.role(), '') <> 'authenticated'
+    or auth.uid() is null
+    or new.decided_by is distinct from auth.uid()
+    or new.decided_at is null
+    or not exists (select 1 from owners o where o.id = old.owner_id and o.auth_user_id = auth.uid())) then
+    raise exception '0095: karar yalnız sahibin oturumuyla verilir (onay_karar); robot onaylayamaz'
+      using errcode = 'raise_exception';
+  end if;
   return new;
 end $$;
 
 drop trigger if exists approvals_dis_eylem_koru_trg on approvals;
 create trigger approvals_dis_eylem_koru_trg
-  before update on approvals
+  before insert or update on approvals
   for each row execute function approvals_dis_eylem_koru();
+
+-- Her karar defterde: yol ne olursa olsun pending → approved/rejected bir 'approval.decided' satırı yazar.
+create or replace function approvals_dis_eylem_karar_izi() returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  if old.subject_type like 'dis_eylem:%' and old.status = 'pending' and new.status in ('approved', 'rejected') then
+    perform log_event(new.owner_id, 'approval.decided', new.id,
+      jsonb_build_object('karar', new.status, 'content_hash', new.content_hash, 'tur', new.subject_type,
+                         'decided_by', new.decided_by), 'owner');
+  end if;
+  return null;
+end $$;
+
+drop trigger if exists approvals_dis_eylem_karar_izi_trg on approvals;
+create trigger approvals_dis_eylem_karar_izi_trg
+  after update of status on approvals
+  for each row execute function approvals_dis_eylem_karar_izi();
 
 create or replace function approvals_dis_eylem_silinmez() returns trigger
 language plpgsql
@@ -158,10 +215,15 @@ begin
   insert into push_abonelik (owner_id, auth_user_id, endpoint, p256dh, auth, cihaz)
   values (v_owner, auth.uid(), p_endpoint, p_p256dh, p_auth, left(p_cihaz, 200))
   on conflict (endpoint) do update
-     set owner_id = excluded.owner_id, auth_user_id = excluded.auth_user_id,
+     set auth_user_id = excluded.auth_user_id,
          p256dh = excluded.p256dh, auth = excluded.auth, cihaz = excluded.cihaz,
          iptal_at = null
+   where push_abonelik.owner_id = excluded.owner_id
   returning id into v_id;
+  -- Denetçi #135 ◐: uç adresi başka hesaba kayıtlıysa sahip DEĞİŞMEZ (bildirim başka hesaba çekilemez).
+  if v_id is null then
+    raise exception '0095: bu cihaz başka bir hesaba bağlı; önce o hesaptan bildirimi kapat' using errcode = 'unique_violation';
+  end if;
   perform log_event(v_owner, 'push.abone', v_id, jsonb_build_object('cihaz', left(p_cihaz, 200)), 'owner');
   return v_id;
 end $$;
@@ -216,8 +278,7 @@ begin
      set status = p_karar, decided_by = auth.uid(), decided_at = now(),
          decision_note = nullif(btrim(coalesce(p_not, '')), '')
    where id = r.id;
-  perform log_event(v_owner, 'approval.decided', r.id,
-    jsonb_build_object('karar', p_karar, 'content_hash', r.content_hash, 'tur', r.subject_type), 'owner');
+  -- 'approval.decided' satırını approvals_dis_eylem_karar_izi tetikleyicisi yazar.
   return case p_karar when 'approved' then 'onaylandi' else 'reddedildi' end;
 end $$;
 
@@ -349,6 +410,7 @@ revoke all on function push_uclari(uuid)                            from public,
 revoke all on function push_sonuc(uuid, uuid, integer)              from public, anon, authenticated;
 revoke all on function approvals_dis_eylem_koru()                   from public, anon, authenticated;
 revoke all on function approvals_dis_eylem_silinmez()               from public, anon, authenticated;
+revoke all on function approvals_dis_eylem_karar_izi()              from public, anon, authenticated;
 grant execute on function onay_iste(uuid, text, text, jsonb, interval) to service_role;
 grant execute on function onay_tuket(uuid, jsonb)                      to service_role;
 grant execute on function push_uclari(uuid)                            to service_role;
@@ -454,7 +516,9 @@ begin
   if not has_function_privilege('service_role', 'onay_tuket(uuid, jsonb)', 'execute') then v_eksik := v_eksik || 'service_role onay_tuket yok'::text; end if;
   if has_table_privilege('authenticated', 'push_abonelik', 'insert') then v_eksik := v_eksik || 'authenticated push_abonelik insert'::text; end if;
   if has_table_privilege('authenticated', 'approvals', 'update') then v_eksik := v_eksik || 'authenticated approvals update'::text; end if;
-  if not exists (select 1 from pg_trigger where tgname = 'approvals_dis_eylem_koru_trg' and not tgisinternal) then v_eksik := v_eksik || 'koru trigger'::text; end if;
+  if not exists (select 1 from pg_trigger where tgname = 'approvals_dis_eylem_koru_trg' and not tgisinternal
+                 and (tgtype & 4) <> 0 and (tgtype & 16) <> 0) then v_eksik := v_eksik || 'koru trigger (insert+update)'::text; end if;
+  if not exists (select 1 from pg_trigger where tgname = 'approvals_dis_eylem_karar_izi_trg' and not tgisinternal) then v_eksik := v_eksik || 'karar izi trigger'::text; end if;
   if not exists (select 1 from pg_trigger where tgname = 'approvals_dis_eylem_silinmez_trg' and not tgisinternal) then v_eksik := v_eksik || 'silinmez trigger'::text; end if;
   if not (select relrowsecurity from pg_class where oid = 'push_abonelik'::regclass) then v_eksik := v_eksik || 'push_abonelik RLS'::text; end if;
   if has_function_privilege('authenticated', 'onay_gerekli_mi(uuid, boolean, boolean)', 'execute') then v_eksik := v_eksik || 'authenticated onay_gerekli_mi'::text; end if;
