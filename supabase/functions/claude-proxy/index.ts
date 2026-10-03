@@ -53,7 +53,11 @@ import {
   govdeyeImzaEkle,
   iysKapisi,
   konuyaOnekEkle,
-  kvkkFiltresi,
+  bolgeAdresKapisi,
+  istemAdresKurali,
+  leadAdresKapisi,
+  leadBolgeKaynagi,
+  leadBolgesi,
   ozKanitEkle,
   leadRakamiSizdiMi,
   markaTekrariKapisi,
@@ -984,7 +988,9 @@ async function callClaude(opts: {
   return text;
 }
 
-const draftSystem = `Sen Recla'sın — kullanıcının (işletmenin) satış asistanısın (Recla ile her işletme büyür, "küçük" diye konumlama yok). Bir lead'e ilk açılış WhatsApp/Email mesajı yazıyorsun.
+// Kural 10 alıcının bölgesine bağlı (uyum.js istemAdresKurali): Türkiye'de
+// "rol kutusuna yazma" ders cümlesi yasal kümenin tamamını eliyordu (3 Eki).
+const draftSystemFor = (bolge: string) => `Sen Recla'sın — kullanıcının (işletmenin) satış asistanısın (Recla ile her işletme büyür, "küçük" diye konumlama yok). Bir lead'e ilk açılış WhatsApp/Email mesajı yazıyorsun.
 
 PRENSİP — TEK MAİLDE SATIŞ (kafanda satış zaten kapanmış olmalı): Sen bu mesajı draft'larken zihninde satış zaten oldu. Lead bunu okuyup ya alıyor ya kibarca reddediyor — cevabından karar net anlaşılır. Yazdığın her mesaj ve e-posta mutlaka **Sorun → Çözüm → Net açıklama** yapısına dayanmalıdır. Metinde reklam kokan, abartılı veya yapay ilgi (hype) yaratmaya çalışan kelimeler ("fırsat", "kaçırma", "indirim!") KESİNLİKLE yasaktır. Açık değer önerisi + spesifik sonraki adım (tek gün + tek saat + 15 dakika). Boş "müsait olduğunuz zaman görüşelim" yetmez; "Perşembe 11:00 uygun mu?" gibi karar verdirici dil. ⛔ Soğuk ilk temasta FİYAT/ARALIK YAZMA — aşağıdaki fiyat yasağıyla çelişmesin; teklif görüşmede açılır. Sadece tanışma/tanıtım YASAK — Recla satar, tanıştırmaz.
 
@@ -1000,7 +1006,7 @@ KURALLAR (sıkı uy):
 7. İMZA YOK: Sonuna "[Kullanıcının adı]" gibi imza ATMA. Kullanıcı ekleyecekse kendisi ekler.
 8. TÜRKÇE: Doğal akıcı, satış jargonu yok. "AI tarzı" sıfır.
 9. SPAM YASAĞI: "%50 İNDİRİM", "ÖZEL TEKLİF", CAPS LOCK, "ACELE EDİN" — KESİNLİKLE YOK.
-10. REPLY RATE OPTIMIZATION & GATEKEEPER ENGELİ: Mesajı asla info@, support@, admin@, receptionist@ gibi kapı bekçisi (gatekeeper) adreslerine gidecek şekilde yazma. Mesaj doğrudan karar vericiye (Owner, Founder, Head of Sales, Operations Manager) hitaben, onların dilinden yazılmalıdır.
+${istemAdresKurali(bolge)}
 11. Lead'in segment'i veya verilerine UYDUR — "sitesi yok" diyorsan, "müşteri sizi Google'da bulamıyor" gibi somut sonuca bağla.
 
 TON KILAVUZU (owner.tone ne ise):
@@ -1299,7 +1305,7 @@ CEPHANELİĞİN:
 - recla_update_lead (v394): Mevcut lead'in field'ini guncelle — email/business_name/phone/whatsapp/segment/district/notes. Sadece status disi field editi icin (status icin recla_mark_lead). "X lead'in emailini Y yap" → bu tool.
 - recla_add_lead (v394): Manuel yeni lead ekle (Google Places disi). business_name zorunlu. "Su isletmeyi manuel ekle" → bu tool. source='manual' olarak isaretlenir.
 - (NOT: tek lead detayı tool'u kaldırıldı — recla_search_leads + recla_get_leads sonuçları zaten lead detay döner)
-- recla_enrich_emails: **HUNTER.IO İLE TOPLU MAİL ZENGİNLEŞTİRME**. lead_ids: ["uuid1", "uuid2", ...] verirsen PARALEL Hunter call yapar — sequential değil. Her lead için website→domain→Hunter /domain-search→en yüksek confidence email→leads.email'e yazar. KULLAN: lead arama sonrası mail eksik olan lead'leri (website var, email null) bu tool'a topluca ver. KURAL: info@, support@, admin@, receptionist@ gibi jenerik/gatekeeper mailleri elenmeli veya en düşük skorlu sayılmalıdır. Sadece karar vericilerin (Owner, Founder, Head of Sales, Operations Manager) doğrulanmış maillerine odaklanılmalı ve e-postalar bu kişilere göre tasarlanmalıdır (Reply Rate Optimization). Hunter quota: her lead 1 query (Free 50/ay - Free Email Aikido prensibince ücretsiz kotayı sonuna kadar zorla).
+- recla_enrich_emails: **HUNTER.IO İLE TOPLU MAİL ZENGİNLEŞTİRME**. lead_ids: ["uuid1", "uuid2", ...] verirsen PARALEL Hunter call yapar — sequential değil. Her lead için website→domain→Hunter /domain-search→bölge × adres türü kapısından geçen en yüksek confidence email→leads.email'e yazar. KULLAN: lead arama sonrası mail eksik olan lead'leri (website var, email null) bu tool'a topluca ver. KURAL (yerel hukuk her şeyi ezer; kodda uygulanır, sen atlatamazsın): adres alıcının bölgesine göre süzülür. Türkiye'de yalnız kurumsal rol kutusu (info@, bilgi@, iletisim@, satis@…) yazılır; kişi adlı (ad.soyad@) ve kişisel posta (gmail vb.) KVKK gereği yazılmaz. Bölgesi bilinmeyen lead'e adres yazılmaz. Karar verici adresi yalnız hukukun izin verdiği bölgelerde seçilebilir (ABD, Singapur, Fransa, İspanya dar, BK/İsveç tüzel kişi). Elenen adresin kendisi sonuçta yoktur; yalnız türü ve sebebi döner. Hunter quota: her lead 1 query (Free 50/ay - Free Email Aikido prensibince ücretsiz kotayı sonuna kadar zorla).
 - recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
 - recla_send_batch: Çok lead'e DRAFT mesaj üret + onay kuyruğuna düşür. **GÖNDERMEZ** — kullanıcı UI'daki yeşil "Onayla & Gönder"e basana ya da chat'te "onayla" deyene kadar bekler. Çağırmak için ÖNDEN ONAY SORMA — draft zaten reversible (atlama/silme UI'da var). Lead bulundu mu → DOĞRUDAN çağır.
 - recla_send_reply: Tek lead'e custom metin gönder
@@ -1594,6 +1600,7 @@ const reclaTools: any[] = [
         segment:        { type: "string", description: "Yeni segment (opsiyonel)" },
         district:       { type: "string", description: "Yeni ilçe (opsiyonel)" },
         notes:          { type: "string", description: "Yeni notlar (opsiyonel; mevcutın üzerine yazar)" },
+        bolge:          { type: "string", description: "Alıcının ülkesi, ISO iki harf (TR · US · DE …). E-posta yazılacaksa ve kayıtta ülke yoksa ZORUNLU: ülke bilinmeden e-posta kayda geçmez (hukuk kapısı)." },
       },
       required: ["lead_id"],
     },
@@ -1611,6 +1618,7 @@ const reclaTools: any[] = [
         segment:       { type: "string", description: "Sektör/işletme türü (opsiyonel)" },
         district:      { type: "string", description: "İlçe/bölge (opsiyonel)" },
         notes:         { type: "string", description: "Notlar (opsiyonel)" },
+        bolge:         { type: "string", description: "Alıcının ülkesi, ISO iki harf (TR · US · DE …). E-posta yazılacaksa ve kayıtta ülke yoksa ZORUNLU: ülke bilinmeden e-posta kayda geçmez (hukuk kapısı)." },
       },
       required: ["business_name"],
     },
@@ -1686,7 +1694,7 @@ const reclaTools: any[] = [
   {
     name: "recla_enrich_emails",
     description:
-      "BİR VEYA ÇOK LEAD'in email adreslerini Hunter.io ile zenginleştirir. PARALEL çalışır — birden çok lead_id verirsen tek tool call'da hepsini bitirir, sequential değil. Her lead'in leads.website'inden domain çıkarır, Hunter /domain-search çağırır, en yüksek confidence mail'i seçer, leads.email'e yazar. Owner.meta.api_keys.hunter set edilmiş olmalı. Hunter quota harcamamak için: önce hangi lead'ler mail eksik recla_get_leads ile bul, sonra sadece eksik olanları bu tool'a ver.",
+      "BİR VEYA ÇOK LEAD'in email adreslerini Hunter.io ile zenginleştirir. PARALEL çalışır — birden çok lead_id verirsen tek tool call'da hepsini bitirir, sequential değil. Her lead'in leads.website'inden domain çıkarır, Hunter /domain-search çağırır, alıcının bölgesine göre hukuk kapısından (Türkiye: yalnız kurumsal rol kutusu, KVKK) geçen en yüksek confidence mail'i seçer, leads.email'e yazar; bölgesi bilinmeyen lead'e yazmaz. Owner.meta.api_keys.hunter set edilmiş olmalı. Hunter quota harcamamak için: önce hangi lead'ler mail eksik recla_get_leads ile bul, sonra sadece eksik olanları bu tool'a ver.",
     input_schema: {
       type: "object",
       properties: {
@@ -1992,7 +2000,7 @@ async function executeReclaTool(
         const { data: upserted, error: upsertErr } = await ctx.admin
           .from("leads")
           .upsert(filteredRows, { onConflict: "owner_id,place_id" })
-          .select("id, business_name, score, sales_score, district, phone, website, email");
+          .select("id, business_name, score, sales_score, district, phone, website, email, place_id");
         if (upsertErr) return { content: `leads upsert failed: ${upsertErr.message}`, isError: true };
 
         // v388: min_sales_score altındakileri DB'ye yazdık (analytics için) ama
@@ -2012,6 +2020,8 @@ async function executeReclaTool(
             enrichSummary = "\n\n⚠️ auto_enrich_emails=true istendi ama Hunter API key bağlı değil — Ayarlar → API Kaynaklarım → Hunter.io.";
           } else {
             const candidates = sorted.filter((l: any) => l.website && !l.email);
+            // Alıcı bölgesi Places addressComponents'ten (raw upsert dönüşünde yok).
+            const bolgeByPlace = new Map(filteredRows.map((r: any) => [r.place_id, leadBolgesi(r)]));
             const enrichResults = await Promise.all(candidates.map(async (lead: any) => {
               const domain = extractRealCorporateDomain(lead.website);
               if (!domain) return { lead_id: lead.id, business_name: lead.business_name, skipped: "sosyal medya/no corporate domain" };
@@ -2022,13 +2032,16 @@ async function executeReclaTool(
                 const data = await resp.json();
                 const emails: any[] = data?.data?.emails ?? [];
                 if (emails.length === 0) return { lead_id: lead.id, business_name: lead.business_name, found: false };
-                // ⛔ KVKK FİLTRESİ — kişisel adres listeye GİRMEZ. Karar verici
-                // kutusu daha "değerli" olsa bile alınmaz: gerçek kişiye ait
-                // adres ayrı hukuki rejimdir (açık rıza ister). Yalnız kurumsal
-                // rol kutuları (info@, satis@, iletisim@…) kabul edilir.
-                const kurumsal = emails.filter((e: any) => kvkkFiltresi(e.value).kabul);
+                // ⛔ BÖLGE × ADRES TÜRÜ KAPISI (uyum.js bolgeAdresKapisi) —
+                // Türkiye'de kvkkFiltresi kuralı: yalnız kurumsal rol kutusu;
+                // kişi adlı/kişisel adres ayrı hukuki rejimdir (açık rıza ister).
+                // Bölgesi bilinmeyen lead'e adres yazılmaz (en sıkı kural).
+                const bolge = bolgeByPlace.get(lead.place_id) || leadBolgesi(lead);
+                const kapi = emails.map((e: any) => ({ e, k: bolgeAdresKapisi(e.value, bolge, { alanAdi: domain }) }));
+                const kurumsal = kapi.filter((x) => x.k.kabul).map((x) => x.e);
+                const ret = kapi.filter((x) => !x.k.kabul).map((x) => ({ tur: x.k.tur, sebep: x.k.sebep }));
                 if (kurumsal.length === 0) {
-                  return { lead_id: lead.id, business_name: lead.business_name, found: false, kvkk_elendi: emails.length };
+                  return { lead_id: lead.id, business_name: lead.business_name, found: false, bolge: bolge || null, kvkk_elendi: emails.length, ret };
                 }
                 const scored = kurumsal.map((e: any) => ({ ...e, _score: e.confidence ?? 0 }))
                   .sort((a: any, b: any) => b._score - a._score);
@@ -2036,7 +2049,7 @@ async function executeReclaTool(
                 // contact_name YAZILMAZ: kişi adı da kişisel veridir.
                 await ctx.admin.from("leads").update({ email: best.value })
                   .eq("id", lead.id).eq("owner_id", ctx.owner.id);
-                return { lead_id: lead.id, business_name: lead.business_name, found: true, email: best.value, confidence: best.confidence, kvkk_elendi: emails.length - kurumsal.length };
+                return { lead_id: lead.id, business_name: lead.business_name, found: true, email: best.value, confidence: best.confidence, bolge: bolge || null, kvkk_elendi: emails.length - kurumsal.length, ret };
               } catch (e) {
                 return { lead_id: lead.id, business_name: lead.business_name, error: String((e as Error).message ?? e) };
               }
@@ -2158,13 +2171,50 @@ async function executeReclaTool(
         for (const k of ["business_name", "email", "phone", "whatsapp", "segment", "district", "notes"]) {
           if (typeof input[k] === "string" && input[k].trim().length > 0) patch[k] = input[k].trim();
         }
-        if (Object.keys(patch).length === 0) return { content: "En az bir field (email/business_name/phone/wa/segment/district/notes) gerekli", isError: true };
+        // ⛔ HUKUK KAPISI — elle yazılan e-posta da alıcının bölgesine göre
+        // süzülür (uyum.js leadAdresKapisi). Ret → adres yazılmaz, yanıtta
+        // adres yok; yalnız tür + sebep. Kullanıcının yazdığı ülke BEYANDIR:
+        // kayıtlı (Places) ya da önceki ülkeyi ezmez; yalnız ülke boşsa
+        // raw.country'ye "beyan" kaynağıyla yazılır; çelişki → en sıkı kural.
+        let emailRet: { tur: string; sebep: string } | null = null;
+        let bolgeNot = "";
+        const yeniBolge = typeof input.bolge === "string" ? input.bolge.trim().toUpperCase() : "";
+        if (patch.email || yeniBolge) {
+          const { data: mevcut } = await ctx.admin.from("leads").select("id, website, raw")
+            .eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
+          if (!mevcut) return { content: `Lead ${input.lead_id} bulunamadi veya bu kullaniciya ait degil.`, isError: true };
+          const kk = leadBolgeKaynagi(mevcut);
+          if (/^[A-Z]{2}$/.test(yeniBolge)) {
+            if (!kk.ulkeler.length) {
+              patch.raw = { ...((mevcut as any).raw ?? {}), country: yeniBolge, country_kaynak: "beyan" };
+            } else if (kk.celiski || kk.bolge !== yeniBolge) {
+              bolgeNot = `ülke beyanı (${yeniBolge}) yazılmadı — kayıtlı ülke ${kk.ulkeler.join(" / ")} ezilemez`;
+            }
+          }
+          if (patch.email) {
+            const k = leadAdresKapisi({ ...mevcut, raw: patch.raw ?? (mevcut as any).raw }, patch.email,
+              { alanAdi: extractRealCorporateDomain((mevcut as any).website), bolge: yeniBolge || undefined });
+            if (!k.kabul) { emailRet = { tur: k.tur, sebep: k.sebep }; delete patch.email; }
+          }
+        }
+        const retNotu = [
+          emailRet ? `⛔ E-posta yazılmadı — ${emailRet.sebep} (tür: ${emailRet.tur}).` : "",
+          bolgeNot ? `⛔ ${bolgeNot}.` : "",
+        ].filter(Boolean).join("\n");
+        if (Object.keys(patch).length === 0) {
+          return retNotu
+            ? { content: retNotu, isError: true }
+            : { content: "En az bir field (email/business_name/phone/wa/segment/district/notes) gerekli", isError: true };
+        }
         const { data, error } = await ctx.admin.from("leads")
           .update(patch).eq("id", input.lead_id).eq("owner_id", ctx.owner.id)
           .select("id, business_name, email, phone, whatsapp, segment, district, notes").maybeSingle();
         if (error) return { content: `Update failed: ${error.message}`, isError: true };
         if (!data) return { content: `Lead ${input.lead_id} bulunamadi veya bu kullaniciya ait degil.`, isError: true };
-        return { content: `Lead guncellendi: ${JSON.stringify(data)}`, isError: false };
+        return {
+          content: `Lead guncellendi: ${JSON.stringify(data)}` + (retNotu ? `\n${retNotu}` : ""),
+          isError: false,
+        };
       }
       case "recla_add_lead": {
         // v394: manuel lead ekleme (Google Places disi kaynak).
@@ -2182,10 +2232,23 @@ async function executeReclaTool(
         for (const k of ["email", "phone", "whatsapp", "segment", "district", "notes"]) {
           if (typeof input[k] === "string" && input[k].trim().length > 0) row[k] = input[k].trim();
         }
+        // ⛔ HUKUK KAPISI — manuel lead'in ülkesi yalnız kullanıcının yazdığı
+        // bolge'den (raw.country); ülke yoksa e-posta kayda geçmez.
+        const ekBolge = typeof input.bolge === "string" ? input.bolge.trim().toUpperCase() : "";
+        if (/^[A-Z]{2}$/.test(ekBolge)) row.raw = { country: ekBolge, country_kaynak: "beyan" };
+        let ekRet: { tur: string; sebep: string } | null = null;
+        if (row.email) {
+          const k = leadAdresKapisi(row, row.email);
+          if (!k.kabul) { ekRet = { tur: k.tur, sebep: k.sebep }; delete row.email; }
+        }
         const { data, error } = await ctx.admin.from("leads")
           .insert(row).select("id, business_name, email, phone, segment, district, status").maybeSingle();
         if (error) return { content: `Insert failed: ${error.message}`, isError: true };
-        return { content: `Lead eklendi: ${JSON.stringify(data)}`, isError: false };
+        return {
+          content: `Lead eklendi: ${JSON.stringify(data)}` +
+            (ekRet ? `\n⛔ E-posta yazılmadı — ${ekRet.sebep} (tür: ${ekRet.tur}).` : ""),
+          isError: false,
+        };
       }
       case "recla_get_lead_detail": {
         const { data: lead } = await ctx.admin
@@ -2281,7 +2344,7 @@ async function executeReclaTool(
           return { content: `Email kanalı bu planda kapalı (plan: ${ctx.owner?.plan ?? "free"}).`, isError: true };
         }
         const { data: lead } = await ctx.admin
-          .from("leads").select("id, email, business_name, contact_name")
+          .from("leads").select("id, email, business_name, contact_name, website, raw, source")
           .eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
         if (!lead) return { content: "Lead bulunamadı.", isError: true };
         if (!lead.email) {
@@ -2289,6 +2352,12 @@ async function executeReclaTool(
             content: `${lead.business_name ?? "Lead"} için email adresi yok (leads.email boş). Önce lead'e email ekleyin veya başka kanal seçin.`,
             isError: true,
           };
+        }
+        // ⛔ HUKUK KAPISI — kayıtlı adres (eski kural, elle, CSV) gönderim
+        // anında bölgesine göre yeniden sınanır (uyum.js leadAdresKapisi).
+        const adresKapi = leadAdresKapisi(lead, lead.email, { alanAdi: extractRealCorporateDomain(lead.website) });
+        if (!adresKapi.kabul) {
+          return { content: `⛔ Mail gönderilmedi — ${adresKapi.sebep} (tür: ${adresKapi.tur}).`, isError: true };
         }
 
         // ⛔ İYS KAPISI (m.6/6) — onay gelmeden tek ileti çıkmaz, owner başına.
@@ -2688,7 +2757,7 @@ Kullanıcı mesajında "SİTE DENETİMİ" bloğu varsa: (1) paragraf 1'deki spes
 
 ━━ ŞİMDİ ━━
 owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı ör (⛔ proof YALNIZ sales_profile.social_proof doluysa; ⛔ fiyat soğuk temasta HİÇ), yukarıdaki YAPI (Subject → P1 → P2 → P3, PS YOK) ile mail yaz. Sadece mail metnini döndür (Subject: ile başlat). Açıklama, başlık, yorum YOK.`;
-        const draftSys = channelType === "email" ? emailDraftSystem : draftSystem;
+        const draftSysFor = (l: any) => channelType === "email" ? emailDraftSystem : draftSystemFor(leadBolgesi(l));
         const channelLabel = channelType === "email" ? "email"
           : channelType === "instagram" ? "Instagram DM" : "WhatsApp";
 
@@ -2712,6 +2781,11 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
             skipped.push(`${lead.business_name ?? leadId}: email yok`);
             continue;
           }
+          if (channelType === "email") {
+            // ⛔ HUKUK KAPISI — kayıtlı adres bölgesine göre; geçmezse taslak yazılmaz.
+            const k = leadAdresKapisi(lead, lead.email, { alanAdi: extractRealCorporateDomain(lead.website) });
+            if (!k.kabul) { skipped.push(`${lead.business_name ?? leadId}: e-posta hukuk kapısından geçmedi — ${k.sebep}`); continue; }
+          }
           // v-audit: draft, denetim bloğu OLMADAN yazılamaz — kapının ikinci
           // yarısı. Blok, doğrulanabilir arıza + gömülü güç alıntılarını taşır.
           const auditBlock = buildDraftAuditBlock(auditByLead.get(leadId) ?? null);
@@ -2725,6 +2799,7 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
           // Denetim bulguları: hem prompt bloğu hem kapı zinciri kullanır.
           const draftFindings = ((auditByLead.get(leadId)?.findings ?? []) as any[]);
           const temelPrompt = `Lead bilgisi: ${JSON.stringify(lead)}\n\n${auditBlock}\n\nTon: ${ctx.owner.tone ?? "samimi"}\nGörev: ${channelLabel} açılış mesajı yaz.`;
+          const draftSys = draftSysFor(lead); // kural 10 bu lead'in bölgesine göre
 
           // ⭐ GERİ BİLDİRİMLİ YENİDEN DENEME (kullanıcı onayı, 20 Ağu).
           // Kapı reddettiğinde lead'i sessizce atlamak yerine, kapının KENDİ
@@ -2936,7 +3011,7 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
         if (leadIds.length === 0) return { content: "lead_ids boş.", isError: true };
         const { data: leads } = await ctx.admin
           .from("leads")
-          .select("id, business_name, website, email")
+          .select("id, business_name, website, email, raw, source")
           .eq("owner_id", ctx.owner.id)
           .in("id", leadIds);
         if (!leads || leads.length === 0) {
@@ -2944,7 +3019,14 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
         }
         // PARALEL Hunter call'ları — Promise.all ile aynı anda.
         const results = await Promise.all((leads as any[]).map(async (lead) => {
-          if (lead.email) return { lead_id: lead.id, business_name: lead.business_name, skipped: "already has email", email: lead.email };
+          if (lead.email) {
+            // Kayıtlı adres de bölge kapısından geçer; geçmeyen döndürülmez,
+            // üzerine yazılmaz (silme yok), gönderim yollarında da durdurulur.
+            const k = leadAdresKapisi(lead, lead.email, { alanAdi: extractRealCorporateDomain(lead.website) });
+            return k.kabul
+              ? { lead_id: lead.id, business_name: lead.business_name, skipped: "already has email", email: lead.email }
+              : { lead_id: lead.id, business_name: lead.business_name, skipped: "kayıtlı e-posta hukuk kapısından geçmiyor — gönderilmez", ret: { tur: k.tur, sebep: k.sebep } };
+          }
           const domain = extractRealCorporateDomain(lead.website);
           if (!domain) return { lead_id: lead.id, business_name: lead.business_name, skipped: "kurumsal domain yok (sosyal medya/marketplace)" };
           try {
@@ -2961,16 +3043,21 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
             if (emails.length === 0) {
               return { lead_id: lead.id, business_name: lead.business_name, domain, found: false };
             }
-            // ⛔ KVKK FİLTRESİ — yalnız kurumsal rol kutuları. Kişiye ait
-            // adres (ad.soyad@, sbolat@) ve kişi adı ALINMAZ; "karar verici"
-            // önceliği bilinçli olarak kaldırıldı — o öncelik tam da kişisel
-            // adresi seçtiriyordu (20 Ağu kararı).
-            const kurumsalE = emails.filter((e: any) => kvkkFiltresi(e.value).kabul);
+            // ⛔ BÖLGE × ADRES TÜRÜ KAPISI (uyum.js bolgeAdresKapisi). Türkiye'de
+            // yalnız kurumsal rol kutuları: kişiye ait adres (ad.soyad@, sbolat@)
+            // ve kişi adı ALINMAZ; "karar verici" önceliği bilinçli olarak
+            // kaldırıldı — o öncelik tam da kişisel adresi seçtiriyordu (20 Ağu
+            // kararı). Bölgesi bilinmeyen lead'e adres yazılmaz (en sıkı kural).
+            // Ret sebebi sonuçta döner; elenen adresin kendisi dönmez.
+            const bolge = leadBolgesi(lead);
+            const kapi = emails.map((e: any) => ({ e, k: bolgeAdresKapisi(e.value, bolge, { alanAdi: domain }) }));
+            const kurumsalE = kapi.filter((x) => x.k.kabul).map((x) => x.e);
+            const ret = kapi.filter((x) => !x.k.kabul).map((x) => ({ tur: x.k.tur, sebep: x.k.sebep, dayanak: x.k.dayanak }));
             if (kurumsalE.length === 0) {
               return {
                 lead_id: lead.id, business_name: lead.business_name, domain,
-                found: false, kvkk_elendi: emails.length,
-                not: "Hunter adres buldu ama hepsi kişisel — KVKK gereği alınmadı",
+                found: false, bolge: bolge || null, kvkk_elendi: emails.length, ret,
+                not: "Hunter adres buldu ama hiçbiri bu bölgenin hukuk kapısından geçmedi — yazılmadı",
               };
             }
             const scored = kurumsalE.map((e: any) => ({ ...e, _score: e.confidence ?? 0 }))
@@ -2985,7 +3072,9 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
               found: true,
               email: best.value,
               confidence: best.confidence,
+              bolge: bolge || null,
               kvkk_elendi: emails.length - kurumsalE.length,
+              ret,
             };
           } catch (e) {
             return { lead_id: lead.id, business_name: lead.business_name, error: String((e as Error).message ?? e) };
@@ -4601,10 +4690,13 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
       continue;
     }
     const { data: lead } = await admin.from("leads")
-      .select("id, email, business_name")
+      .select("id, email, business_name, website, raw, source")
       .eq("id", link.lead_id).maybeSingle();
     if (!lead) { errors.push(`lead ${link.lead_id}: bulunamadı`); continue; }
     if (!lead.email) { errors.push(`${lead.business_name ?? "lead"}: email yok`); continue; }
+    // ⛔ HUKUK KAPISI — onaylı kuyrukta da adres bölgesine göre yeniden sınanır.
+    const adresKapi = leadAdresKapisi(lead, lead.email, { alanAdi: extractRealCorporateDomain(lead.website) });
+    if (!adresKapi.kabul) { errors.push(`${lead.business_name ?? "lead"}: e-posta hukuk kapısından geçmedi — ${adresKapi.sebep}`); continue; }
     // ⛔ RET KONTROLÜ — kuyruğa girdikten sonra ret vermiş olabilir; kontrol
     // draft anında değil GÖNDERİM anında yapılır.
     if (await retVerdiMi(admin, lead.email, owner.id)) {
@@ -7225,7 +7317,7 @@ Deno.serve(async (req) => {
         `Görev: bu lead'e WhatsApp'tan ilk açılış mesajını yaz.`;
       const content = await callClaude({
         model: MODEL_LIGHT,
-        system: draftSystem,
+        system: draftSystemFor(leadBolgesi(lead)),
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
         geminiKey: ownerGeminiKey(owner),
