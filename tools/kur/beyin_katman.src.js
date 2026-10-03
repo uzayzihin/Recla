@@ -32,6 +32,12 @@
   var V = __VERI__;
   var d = document, kok = d.documentElement;
   var AZ = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // onaylı logo (Bilinc/recla/marka/logo-ana/recla-logo-ana.svg bayt eşi): bant robotu ve arka robotlar aynı görüntüyü çizer; yüklenince bantlar yeniden çizilir
+  var LOGO = "/prototip/recla-logo-ana.svg", logo = null, logoHazir = false;
+  function logoAl() {
+    if (!logo) { logo = new Image(); logo.decoding = "async"; logo.onload = function () { logoHazir = true; bantlar.forEach(function (b) { if (b.L) b.ciz(); }); }; logo.src = LOGO; }
+    return logoHazir ? logo : null;
+  }
   var DURDU_DK = 60, YOKLAMA_MS = 60000, ADIM_MS = 520, EN_COK = 10;
   var KUME = [["organizasyon", "Organizasyon", "ORG", "Organization"], ["site", "Site", "SİTE", "Site"], ["satis", "Satış", "SATIŞ", "Sales"], ["kurulum", "Kurulum", "KURULUM", "Setup"],
     ["musteri-bulma", "Aday bulma", "BULMA", "Prospect finding"], ["birlestirme", "Birleştirme", "BİRLEŞ", "Merging"], ["yayin", "Yayın", "YAYIN", "Publishing"], ["akis", "Akış", "AKIŞ", "Flow"]];
@@ -64,7 +70,6 @@
   }
   function tohum(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rastgele(t) { return function () { t |= 0; t = t + 0x6D2B79F5 | 0; var x = Math.imul(t ^ t >>> 15, 1 | t); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
-  if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
   var MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
   var YAZI = "rgba(246,244,239,.92)", SOLUK = "#A9A69C" /* F3: soluk = Recla Beyni --soluk, eeab1bc3 koyu #A9A69C · açık #5B564F (boya); eski soluk B9B6AC iki kaynakta da yoktu */, NOKTA = "rgba(246,244,239,.24)", YESIL = "#34C759", KIRMIZI = "#F28B82" /* F3 DÜZELTME (şef fc9292 2 Eki 05:3x): kötü sonuç = Recla Beyni --kotu, eeab1bc3:beyin/index.html koyu #F28B82 · açık #B3261E (boya) */, KOTU_SOLUK = "rgba(242,139,130,.75)", AMBER = "#E8B45A", KAPI = "#E8B45A" /* onarım 1 (şef fc9292, F3 kırmızı/turuncu 0): onay kapısı Recla Beyni amberi, eeab1bc3:beyin/index.html --bekle; açık zeminde #8A5A00 (boya) */;
   // PB v2 (fiş 20260928-2234): robotlar sayfa zemininde · düz zeminde ızgara 0 · mürekkep zemine göre (açık zeminde koyu), yeşil/turuncu ışık aynı
@@ -160,20 +165,15 @@
     var c = this.c; o = o || {}; c.font = (o.k || "600") + " " + (o.p || 11) + "px " + MONO; c.fillStyle = o.r || YAZI;
     c.textAlign = o.h || "left"; c.textBaseline = o.v || "middle"; c.fillText(t, x, y);
   };
-  // yeşil pilli robot (logo kafası süperelips + iki pil). canlı: dolu pil · akış durdu: dolgusuz çerçeve · yeni hareket: bir kez nabız
+  // robot = onaylı logo dosyasının kendisi (3 Eki fiş 20261003-0313 · kullanıcı 03:1x "direkt secilen logoyu kullanmalisin her yerde malzeme olarak"):
+  //   drawImage ile küçültülerek, elle kafa/göz/ağız çizimi 0, logo değiştirilmez. canlı değilse sönük (.5); yeni hareket nabzı ve MONEY IN ödülü
+  //   logonun çevresinde yeşil ışık (gölge) olarak, bir kez söner.
   Bant.prototype.robot = function (x, y, s, canli, odulVar) {
-    var c = this.c, u = s / 100;
-    function p(a, b) { return {x: x + a * u, y: y + b * u}; }
-    c.beginPath();
-    for (var t = 0; t <= 48; t++) { var a = t / 48 * Math.PI * 2, cs = Math.cos(a), sn = Math.sin(a), q = p(50 + 46 * Math.sign(cs) * Math.pow(Math.abs(cs), .4), 50 + 46 * Math.sign(sn) * Math.pow(Math.abs(sn), .4)); t ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); }
-    c.closePath(); c.fillStyle = "#FFFFFF"; c.fill(); if (acikZemin()) { c.strokeStyle = ink(.4); c.lineWidth = 1.5; c.stroke(); }
-    if (this.halIsik > .02) { c.strokeStyle = "rgba(52,199,89," + this.halIsik + ")"; c.lineWidth = 2 + 4 * this.halIsik; c.stroke(); }
-    [22, 55].forEach(function (x0) {
-      var a = p(x0, 30), b = p(x0 - 2.6, 35);
-      c.beginPath(); c.roundRect(a.x, a.y, 24 * u, 13 * u, 3.6 * u); c.roundRect(b.x, b.y, 1.6 * u, 3.4 * u, .8 * u);
-      if (canli) { c.fillStyle = YESIL; c.fill(); } else { c.strokeStyle = YESIL; c.lineWidth = Math.max(1.4, u * 1.4); c.stroke(); }
-    });
-    var m = p(50, 70); c.fillStyle = odulVar ? YESIL : "#1B1A17"; c.fillRect(m.x - 14 * u, m.y - 2.5 * u, 28 * u, 5 * u);
+    var c = this.c, img = logoAl(); if (!img) return;
+    var isik = Math.max(this.halIsik || 0, odulVar ? .35 : 0);
+    c.save(); c.globalAlpha = canli ? 1 : .5;
+    if (isik > .02) { c.shadowColor = "rgba(52,199,89," + Math.min(1, .4 + .6 * isik) + ")"; c.shadowBlur = 4 + 10 * isik; }
+    c.drawImage(img, x, y, s, s); c.restore();
   };
   Bant.prototype.kapiCiz = function (etiket) {
     var c = this.c, L = this.L, t = T();
@@ -451,7 +451,7 @@
     ]).then(function (r) {
       var v = r[0], eski = sonGorulen, enYeni = v && v.son && v.son[0] ? v.son[0].zaman : null;
       veri = v; yuklendi = true; sonGorulen = enYeni || eski;
-      hepsiniYaz(); if (ilk) arkaUc(); else arkaCiz(null);
+      hepsiniYaz();
       if (ilk) { if (v && !durdu(v)) bantlar.forEach(function (b) { if (b.gorunur && !b.oynadi) { b.oynadi = true; b.tekrar(); } }); }
       else if (eski && enYeni && enYeni > eski) {
         // yeni satır: robot "yeni hareket" nabzı bir kez + yalnız yeni satırlar gerçek sırasıyla
@@ -463,28 +463,33 @@
   }
 
 
-  // ── TEK UYUM (2 Eki · S5 28 Eyl 22:32 "direkt sitenin arka planina ucarak otursunlar sitede yasasinlar" · S1 recla.app + /app her yer) ──
-  // Arka plan robotları: sayfanın arkasında sabit tam ekran tuval (z-index -1, tıklama almaz). Her küme (KUME) markanın pil gözlü robotu olarak bir yere
-  // "uçup oturur": uçuş yükleniş başına BİR kez (900 ms), hareket azaltmada hiç; sonra kare çizimi durur (sonsuz animasyon 0). Kural 12: göz yalnız o
-  // robotun son DURDU_DK dakikada gerçek kaydı varsa dolu (yeşil), yoksa dolgusuz çerçeve; veri yoksa hepsi sönük. Boyut 7 günlük kayıt
-  // sayısından (log).
-  // B grubu (2 Eki · ara denetim S3: 375'te ilk ekranda robot 0, /app'te hiç yok · /yatirimci 1280 robot 0): boş yer artık öğe kutusundan değil, ekranda
-  //   gerçekten çizilenden ölçülür: yazı SATIRI kutuları (Range), denetim/ortam öğeleri, zemini · kenarı · gölgesi görünen kutular, şerit + bant + pencere.
-  //   Eski kural yazı öğesinin bütün kutusunu ve her header/nav/footer'ı dolu sayıyordu: 375'te ana sayfanın kahraman bölümü (<header>) tümüyle doluydu.
-  //   /app: ekranların zemini opak (#F9F9F7), z -1 tuval onun altında görünmez kalıyordu. Burada tuval ekranlardan bir kat üstte (z = .ekranlar + 1,
-  //   perde/bildirim/açılış katmanlarının altında) ama yalnız boş hücreye çizer; içerik değişince (DOM), ekran içinde kayınca ya da robota değen bir
-  //   geçiş başlayınca robotlar gizlenir/yeniden oturur, yazının üstünde kalmaz.
-  var arka = null, CANLI_DK = DURDU_DK;
+  // ── ARKA ROBOTLAR · yalnız hareket anında (3 Eki fiş 20261003-0313 · kullanıcı 03:1x "sayfalar ekranlar o sirada kaydirilmiyorsa yok olmalilar
+  //   direkt hic hissedilmemeliler / sadece kayaerken ya da sayfa yuklenirken degistirirken hissedilsinler") ──
+  // Durum makinesi: BOŞTA (tuval opacity 0 + visibility hidden, çizim ve rAF yok) → tetik → GÖRÜNÜR (robotlar boş yere uçar; kaydırma sürdükçe
+  //   içerikle birlikte kayar ve 450 ms'de bir yeni boş yere uçar) → tetik bitti (son kaydırmadan 300 ms, yükleme/geçişte 900 ms sonra) → SOLUYOR
+  //   (250 ms opaklık) → BOŞTA (tuval silinir, kare çizimi durur). Tetikler: pencere ya da iç ekran kaydırması · sayfa yüklenişi · bağlantı tıklaması,
+  //   beforeunload/pagehide · geri/ileri (popstate, pageshow) · /app ekran geçişi (.ekranlar sınıfı, ekran ekle/çıkar/gizle). Veri gelişi tetik değil.
+  //   Hareket azaltmada hiç görünmez.
+  // Görünüm (kullanıcı 03:1x "direkt secilen logoyu kullanmalisin her yerde malzeme olarak"): her robot onaylı logo dosyasının kendisi
+  //   (/prototip/recla-logo-ana.svg = Bilinc/recla/marka/logo-ana/recla-logo-ana.svg bayt eşi) drawImage ile küçültülerek; elle ağız/göz/kafa çizimi 0.
+  //   Logo değiştirilmez; kural 12 (son 60 dk gerçek kaydı olmayan robot sönük) yalnız saydamlıkla: canlı 1, değilse .5. Etiket altında.
+  // Yerleşim: boş yer ekranda çizilenden ölçülür (yazı satırı kutuları, denetim/ortam öğeleri, zemini · kenarı · gölgesi görünen kutular, şerit + bant +
+  //   pencere). /app: tuval ekranlardan bir kat üstte (z = .ekranlar + 1) ama yalnız boş hücreye; robot kaydırıcısının kutusundan ya da sabit/yapışkan
+  //   bir öğenin altına taşarsa o karede çizilmez.
+  var arka = null, CANLI_DK = DURDU_DK, YUKLEME_MS = 900, KAYDIRMA_MS = 300, SOLMA_MS = 250, YER_MS = 450;
   function zeminBul() { var s = d.querySelector(".cihaz .sayfa.ana-ekran"); return s && s.getClientRects().length ? s : null; }
   function arkaKur() {
     if (arka || !d.body) return;
     var cv = d.createElement("canvas"); cv.id = "rc-arka"; cv.setAttribute("aria-hidden", "true");
     var ek = d.querySelector(".cihaz .ekranlar"), z = -1;
     if (ek) { var ez = parseInt(getComputedStyle(ek).zIndex, 10); z = (isFinite(ez) ? ez : 0) + 1; }
-    cv.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:" + z + ";pointer-events:none";
+    cv.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:" + z + ";pointer-events:none;opacity:0;visibility:hidden";
     d.body.insertBefore(cv, d.body.firstChild);
-    arka = {cv: cv, c: cv.getContext("2d"), yer: [], eski: null, ucti: false, ust: z > 0};
-    if (arka.ust) arkaGozle();
+    arka = {cv: cv, c: cv.getContext("2d"), yer: [], ucus: null, ortu: [], cizilen: [], hal: "bosta", tetik: null, ust: z > 0,
+      bitis: 0, sonYer: 0, raf: 0, bitT: null, solT: null, kare: 0};
+    logoAl();
+    arkaDinle();
+    tetik("yukleme", YUKLEME_MS);
   }
   var KAPALI = "#rc-serit,#rc-harita,#rc-gorunum,.bb,[role=dialog]", DENETIM = "a,button,input,select,textarea,img,svg,video,canvas,iframe,label,summary,[role=button],[tabindex]:not([tabindex='-1'])";
   function gorunur(e) {
@@ -494,7 +499,7 @@
   }
   // doluluk haritası (1 = dolu): ekran G px hücrelere bölünür; tuval kendisi sayılmaz
   function doluluk(W, H, G) {
-    var cw = Math.ceil(W / G), ch = Math.ceil(H / G), m = new Uint8Array(cw * ch), zm = null, Z = [], zr = null, gor = new WeakMap();
+    var cw = Math.ceil(W / G), ch = Math.ceil(H / G), m = new Uint8Array(cw * ch), ortu = [], zm = null, Z = [], zr = null, gor = new WeakMap();
     if (arka && arka.ust) { var ze = zeminBul(); if (ze) { zr = ze.getBoundingClientRect(); for (var a = ze; a && a !== d.body; a = a.parentElement) { Z.push(a); if (a.classList.contains("cihaz")) break; } zm = new Uint8Array(cw * ch); } }
     function bas(r, pay, hd) {
       if (!r || r.width <= 0 || r.height <= 0 || r.right + pay < 0 || r.bottom + pay < 0 || r.left - pay > W || r.top - pay > H) return;
@@ -522,6 +527,7 @@
       var sz = ["::before", "::after"].some(function (k) { var ps = getComputedStyle(e, k); if (ps.content === "none" || ps.display === "none") return false; var pb = ps.backgroundColor, pa = /rgba?\(([^)]*)\)/.exec(pb), pt = pa ? pa[1].split(",") : null; return (pb !== "transparent" && !(pt && pt.length === 4 && +pt[3] <= .03)) || ps.backgroundImage !== "none" || ps.boxShadow !== "none" || ps.backdropFilter && ps.backdropFilter !== "none"; });
       var yapiskan = (cs.position === "fixed" || cs.position === "sticky") && r.width * r.height < W * H * .6;
       if (!(opak || cs.backgroundImage !== "none" || kenar || cs.boxShadow !== "none" || sz || yapiskan || (cs.backdropFilter && cs.backdropFilter !== "none")) || !gG(e)) return;
+      if (yapiskan) ortu.push(r);
       bas(r, cs.boxShadow !== "none" ? 24 : 0, zm && Z.indexOf(e) >= 0 ? zm : m);
     });
     if (zm) for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++) { var cx = x * G + G / 2, cy = y * G + G / 2; if (zm[y * cw + x] && !(cx > zr.left && cx < zr.right && cy > zr.top && cy < zr.bottom)) m[y * cw + x] = 1; }
@@ -530,14 +536,14 @@
     for (var yy = 0; yy < ch; yy++) for (var xx = 0; xx < cw; xx++) I[(yy + 1) * (cw + 1) + xx + 1] = m[yy * cw + xx] + I[yy * (cw + 1) + xx + 1] + I[(yy + 1) * (cw + 1) + xx] - I[yy * (cw + 1) + xx];
     function dolu(x0, y0, x1, y1) { x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(cw - 1, x1); y1 = Math.min(ch - 1, y1); if (x1 < x0 || y1 < y0) return 0;
       return I[(y1 + 1) * (cw + 1) + x1 + 1] - I[y0 * (cw + 1) + x1 + 1] - I[(y1 + 1) * (cw + 1) + x0] + I[y0 * (cw + 1) + x0]; }
-    return {m: m, cw: cw, ch: ch, G: G, dolu: dolu};
+    return {m: m, cw: cw, ch: ch, G: G, dolu: dolu, ortu: ortu};
   }
   var ETIKET = "500 10px ui-monospace,SFMono-Regular,Menlo,monospace";
   function etiket(i) { var say = (veri && veri.sayac && veri.sayac.robot) || {}; return KUME[i][2] + " " + sayi(say[KUME[i][0]] || 0); }
   function boyu(i) { var say = (veri && veri.sayac && veri.sayac.robot) || {}, b = Math.round(26 + Math.min(18, Math.log(1 + (say[KUME[i][0]] || 0)) * 3.6)); return innerWidth < 640 ? Math.round(b * .72) : b; }
   // robot + etiketi (etiket genişliği ölçülür) çevresinde P px boşlukla yalnız tamamen boş dikdörtgene oturur; her robot kendi tohum noktasına en yakın boş yere
-  function arkaYerlestir() {
-    var W = innerWidth, H = innerHeight, G = W < 640 ? 4 : 8, P = W < 640 ? 6 : 14, o = doluluk(W, H, G), cw = o.cw, ch = o.ch, tutulan = [], yer = [], c = arka.c;
+  function arkaYerlestir(o) {
+    var W = innerWidth, H = innerHeight, G = o.G, P = W < 640 ? 6 : 14, tutulan = [], yer = [], c = arka.c;
     c.font = ETIKET;
     function serbest(x, y, w, h) { if (x - P < 0 || y - P < 0 || x + w + P > W || y + h + P > H) return false;
       return !o.dolu(Math.floor((x - P) / G), Math.floor((y - P) / G), Math.floor((x + w + P) / G), Math.floor((y + h + P) / G)); }
@@ -549,45 +555,69 @@
         if (!serbest(x, y, w, h)) continue;
         en = {x: x, y: y, s: s, w: w, h: h}; enD = dd;
       }
-      if (en) tutulan.push(en); yer.push(en);
+      if (en) { tutulan.push(en); en.kap = kapBul(en.x + en.w / 2, en.y + en.h / 2); }
+      yer.push(en);
     });
     return yer;
   }
-  // oturan robotlardan biri artık dolu hücreye mi düştü (DOM değişti, ekran kaydı)
-  function arkaCakisti() {
-    var W = innerWidth, H = innerHeight, G = W < 640 ? 4 : 8, o = doluluk(W, H, G);
-    return arka.yer.some(function (h) { return h && o.dolu(Math.floor(h.x / G), Math.floor(h.y / G), Math.floor((h.x + h.w) / G), Math.floor((h.y + h.h) / G)) > 0; });
+  // robotun altındaki kaydırıcı zinciri: robot bütün kaydırıcı atalarının (ve sabit bir ata yoksa pencerenin) kaymasıyla içerikle birlikte kayar
+  //   (boş hücresinde kalır); en içteki kaydırıcının kutusu görünür alandır
+  function kapBul(x, y) {
+    var z = {el: null, ic: [], pencere: true};
+    for (var e = d.elementFromPoint(x, y); e && e !== d.body && e !== kok; e = e.parentElement) {
+      var cs = getComputedStyle(e);
+      if (/auto|scroll/.test(cs.overflowY + " " + cs.overflowX) && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1)) { z.ic.push({e: e, x0: e.scrollLeft, y0: e.scrollTop}); if (!z.el) z.el = e; }
+      if (cs.position === "fixed") { z.pencere = false; break; }
+    }
+    if (z.pencere) { z.x0 = scrollX; z.y0 = scrollY; }
+    return z;
+  }
+  function kayma(k) {
+    var dx = 0, dy = 0; if (!k) return [0, 0];
+    k.ic.forEach(function (a) { dx += a.e.scrollLeft - a.x0; dy += a.e.scrollTop - a.y0; });
+    if (k.pencere) { dx += scrollX - k.x0; dy += scrollY - k.y0; }
+    return [dx, dy];
   }
   function robotCanli(v, k) { if (!v || !v.son || onbellek(v)) return false; return v.son.some(function (s) { return s && s.robot === k && (Date.now() - Date.parse(s.zaman)) <= CANLI_DK * 60000; }); }
-  function arkaCiz(oran) {
-    if (!arka) return;
+  // bir kare: her robot = logo dosyası (drawImage), uçuşta yol üzerinde, sonra yerinde; konum kaydırıcısının kayması kadar ötelenir
+  function arkaCiz(simdi, o) {
     var cv = arka.cv, c = arka.c, W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); arka.cizilen = []; arka.kare++;
+    var img = logoAl(); if (!img) return;
     var a = kok.getAttribute("data-theme") === "light" || (kok.getAttribute("data-theme") !== "dark" && !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
-    var hepsiDurdu = !veri || durdu(veri), e = oran == null ? 1 : oran, q = 1 - Math.pow(1 - e, 3);
+    var hepsiDurdu = !veri || durdu(veri), kutu = new Map();
+    function kapKutu(el) { var r = kutu.get(el); if (!r) { r = el.getBoundingClientRect(); kutu.set(el, r); } return r; }
     KUME.forEach(function (k, i) {
       var h = arka.yer[i]; if (!h) return;
-      // üst katmanda (/app) robot yalnız boş hücrelerden geçen yolla uçar (arkaYol); yolu yoksa kendi kutusunda belirir (soluk + küçükten)
-      // onarım 2 · Y1: sitede de (z -1) yol yalnız boş hücrelerden; robot yazının arkasından görünür geçmez. Yolu yoksa yerinde belirir.
-      var yol = arka.yol ? arka.yol[i] : null, o = h, x, y;
-      if (yol && e < 1) { var f = q * (yol.length - 1), j = Math.min(yol.length - 2, Math.floor(f)), t2 = f - j; x = yol[j][0] + (yol[j + 1][0] - yol[j][0]) * t2; y = yol[j][1] + (yol[j + 1][1] - yol[j][1]) * t2; }
-      else { x = o.x + (h.x - o.x) * q; y = o.y + (h.y - o.y) * q; }
-      var s = h.s, ox = (h.w - h.s) / 2, u = s / 100, canli = !hepsiDurdu && robotCanli(veri, k[0]);
-      c.save(); if (!yol && e < 1) { var mx = h.x + h.w / 2, my = h.y + h.h / 2, sc = .6 + .4 * q; c.globalAlpha = q; c.translate(mx, my); c.scale(sc, sc); c.translate(-mx, -my); }
-      var lx = x + h.w / 2; x += ox; c.beginPath();
-      for (var t = 0; t <= 40; t++) { var an = t / 40 * Math.PI * 2, cs = Math.cos(an), sn = Math.sin(an); var px = x + (50 + 46 * Math.sign(cs) * Math.pow(Math.abs(cs), .4)) * u, py = y + (50 + 46 * Math.sign(sn) * Math.pow(Math.abs(sn), .4)) * u; t ? c.lineTo(px, py) : c.moveTo(px, py); }
-      c.closePath(); c.fillStyle = "#FFFFFF"; c.fill(); c.strokeStyle = a ? "rgba(11,11,11,.30)" : "rgba(246,244,239,.22)"; c.lineWidth = 1.2; c.stroke();
-      [22, 55].forEach(function (x0) { c.beginPath(); c.roundRect(x + x0 * u, y + 30 * u, 24 * u, 13 * u, 3.6 * u); if (canli) { c.fillStyle = YESIL; c.fill(); } else { c.strokeStyle = YESIL; c.lineWidth = Math.max(1.2, u * 1.6); c.stroke(); } });
-      c.fillStyle = "#1B1A17"; c.fillRect(x + 36 * u, y + 67.5 * u, 28 * u, 5 * u);
-      if (e >= 1) { c.font = ETIKET; c.fillStyle = a ? "rgba(11,11,11,.70)" : "rgba(246,244,239,.72)"; c.textAlign = "center";
-        c.fillText(etiket(i), lx, y + s + 11); }
-      c.restore();
+      var u = arka.ucus && arka.ucus[i], x = h.x, y = h.y, q = 1, yolda = false;
+      if (u) {
+        var e = Math.max(0, Math.min(1, (simdi - u.t0) / u.sure)); q = 1 - Math.pow(1 - e, 3);
+        if (e >= 1) arka.ucus[i] = null;
+        else if (u.yol) { var f = q * (u.yol.length - 1), j = Math.min(u.yol.length - 2, Math.floor(f)), t2 = f - j; x = u.yol[j][0] + (u.yol[j + 1][0] - u.yol[j][0]) * t2; y = u.yol[j][1] + (u.yol[j + 1][1] - u.yol[j][1]) * t2; yolda = true; }
+      }
+      var dk = kayma(h.kap); x -= dk[0]; y -= dk[1];
+      if (x + h.w < 0 || y + h.h < 0 || x > W || y > H) return;
+      if (h.kap && h.kap.el) { var r = kapKutu(h.kap.el); if (x < r.left || y < r.top || x + h.w > r.right || y + h.h > r.bottom) return; }
+      if (arka.ortu.some(function (r) { return x < r.right && r.left < x + h.w && y < r.bottom && r.top < y + h.h; })) return;
+      // bu karede ekranda çizilene (yazı, düğme, kart, kayan ekran) değiyorsa çizilmez: robot içeriğin üstünde ya da arkasında görünmez
+      if (o && o.dolu(Math.floor(x / o.G), Math.floor(y / o.G), Math.floor((x + h.w) / o.G), Math.floor((y + h.h) / o.G)) > 0) return;
+      var canli = !hepsiDurdu && robotCanli(veri, k[0]), s = h.s, al = (canli ? 1 : .5) * (u && !u.yol ? q : 1), sc = u && !u.yol ? .6 + .4 * q : 1;
+      var ss = s * sc, lx = x + h.w / 2;
+      c.globalAlpha = al; c.drawImage(img, lx - ss / 2, y + (s - ss) / 2, ss, ss);
+      if (!yolda && sc === 1 && yuklendi && veri) { c.globalAlpha = 1; c.font = ETIKET; c.fillStyle = a ? "rgba(11,11,11,.70)" : "rgba(246,244,239,.72)"; c.textAlign = "center"; c.fillText(etiket(i), lx, y + s + 11); }
+      c.globalAlpha = 1;
+      arka.cizilen.push({k: k[0], x: x, y: y, w: h.w, h: h.h});
     });
   }
-  var arkaSure = null;
-  // ölçüm kancası (tek_arka_olc): yerleşim + her robotun ışığı; yazma yok
-  window.__rcArka = function () { return arka ? {ucti: arka.ucti, ust: arka.ust, ucuyor: !!(arka.yol && arka.yol.some(Boolean)), durdu: !veri || durdu(veri), yer: arka.yer.map(function (h, i) { return h && {k: KUME[i][0], x: h.x, y: h.y, w: h.w, h: h.h, canli: !!veri && !durdu(veri) && robotCanli(veri, KUME[i][0])}; })} : null; };
+  // ölçüm kancası (tek_arka_olc): durum + son karede çizilen robotlar + yerleşim ve ışık; yazma yok
+  window.__rcArka = function () {
+    if (!arka) return null; var cs = getComputedStyle(arka.cv);
+    return {hal: arka.hal, tetik: arka.tetik, gorunur: arka.hal !== "bosta" && cs.visibility !== "hidden" && +cs.opacity > 0, opaklik: +cs.opacity, ust: arka.ust, az: !!AZ,
+      logo: logo ? logo.currentSrc || logo.src : null, logoHazir: logoHazir, kare: arka.kare, ucuyor: !!(arka.ucus && arka.ucus.some(Boolean)), durdu: !veri || durdu(veri),
+      cizilen: arka.hal === "bosta" ? [] : arka.cizilen.slice(),
+      yer: arka.yer.map(function (h, i) { return h && {k: KUME[i][0], x: h.x, y: h.y, w: h.w, h: h.h, canli: !!veri && !durdu(veri) && robotCanli(veri, KUME[i][0])}; })};
+  };
   window.__rcArkaHarita = function () { var W = innerWidth, G = W < 640 ? 4 : 8, o = doluluk(W, innerHeight, G); return {cw: o.cw, ch: o.ch, G: G, m: Array.prototype.join.call(o.m, "")}; };
   // onarım 1 · B1 (şef fc9292 · kullanıcı 28 Eyl 22:32 "direkt sitenin arka planina ucarak otursunlar"): /app'te de uçuş, ama yalnız boş hücrelerden.
   //   Hedef konumdan geriye 8 yönlü genişlik öncelikli arama; her ara konumda robot kutusu (2 px pay) doluluk haritasında boş. Başlangıç: eski yeri
@@ -612,41 +642,79 @@
     if (bulunan < 0 && kenar >= 0) { var p0 = yol[0], dis = p0[0] <= x0 ? [-h.w - 12, p0[1]] : p0[1] <= y0 ? [p0[0], -h.h - 12] : p0[0] + h.w >= W - G ? [W + 12, p0[1]] : [p0[0], H + 12]; yol.unshift(dis); }
     return yol;
   }
-  function arkaUc(ms, hazir) {
-    if (!arka) return;
-    var yeni = hazir || arkaYerlestir();
-    if (AZ) { arka.yer = yeni; arka.eski = null; arka.yol = null; arkaCiz(null); arka.ucti = true; return; }
-    arka.eski = arka.ucti ? arka.yer : null; arka.yer = yeni; arka.ucti = true; arka.yol = null;
-    var t0 = 0, sure = ms || 900;
-    { var W = innerWidth, H = innerHeight, o = doluluk(W, H, W < 640 ? 4 : 8), en = 0, eski = arka.eski;
-      arka.yol = yeni.map(function (h, i) { var y = h && arkaYol(o, h, eski && eski[i], W, H); if (y) en = Math.max(en, y.length * o.G); return y; });
-      sure = en ? Math.max(700, Math.min(1400, en / .5)) : 500; }
-    (function adim(t) { if (!t0) t0 = t; var o = Math.max(0, Math.min(1, (t - t0) / sure)); arkaCiz(o);  /* rAF damgası ilk performance.now()'dan önce olabilir: oran < 0 yolun dışına taşırdı */ if (o < 1) requestAnimationFrame(adim); else { arka.eski = null; arka.yol = null; } })(performance.now());
+  // yeni yerleşim + uçuş: robot şu an çizildiği yerden (yoksa ekran kenarından) yeni boş yerine boş hücrelerden geçerek uçar
+  function yerlestirUc(simdi, o) {
+    var W = innerWidth, H = innerHeight, yeni = arkaYerlestir(o), eski = {};
+    arka.cizilen.forEach(function (r) { eski[r.k] = r; });
+    var ilk = arka.hal === "bosta";
+    arka.ortu = o.ortu; arka.sonYer = simdi;
+    arka.ucus = yeni.map(function (h, i) {
+      if (!h) return null;
+      var e = ilk ? null : eski[KUME[i][0]], yol = arkaYol(o, h, e, W, H);
+      if (!yol && e && Math.abs(e.x - h.x) < 1 && Math.abs(e.y - h.y) < 1) return null;
+      var uz = 0; if (yol) for (var j = 1; j < yol.length; j++) uz += Math.hypot(yol[j][0] - yol[j - 1][0], yol[j][1] - yol[j - 1][1]);
+      return {t0: simdi, yol: yol, sure: yol ? Math.max(ilk ? 600 : 300, Math.min(ilk ? 900 : 700, uz / (ilk ? .5 : .8))) : 260};
+    });
+    arka.yer = yeni;
   }
-  // anında yeniden otur (uçuşsuz, tek çizim): üst katmanda (/app) içerik robotun yerine gelince
-  function arkaYeniden() { arka.yer = arkaYerlestir(); arka.eski = null; arka.yol = null; arkaCiz(null); arka.cv.style.visibility = ""; }
-  function arkaDeger(el) { if (!el || !el.getBoundingClientRect) return true; var r = el.getBoundingClientRect(); return arka.yer.some(function (h) { return h && r.left < h.x + h.w + 20 && h.x - 20 < r.right && r.top < h.y + h.h + 20 && h.y - 20 < r.bottom; }); }
-  function arkaGozle() {
-    var hedef = d.querySelector(".cihaz"); if (!hedef) return;
-    var gizliSure = null, son = 0, bekle = null;
-    function gizleSonra(ms) { arka.cv.style.visibility = "hidden"; clearTimeout(gizliSure); gizliSure = setTimeout(function () { if (arka.ucti) arkaYeniden(); }, ms); }
-    function sayi_(y) { return y.filter(Boolean).length; }
-    function bak() {
-      bekle = null; son = Date.now(); if (!arka.ucti || arka.cv.style.visibility === "hidden") return;
-      if (arkaCakisti()) { arkaYeniden(); return; }
-      // açılış perdesi (/app ~2 sn opak) kalkınca ya da yer açılınca: eksik robot varsa yeniden dene; yeni oturan bir kez uçarak gelir
-      if (arka.yer.some(function (h) { return !h; })) { var y = arkaYerlestir(); if (sayi_(y) > sayi_(arka.yer)) arkaUc(900, y); }
-    }
-    // DOM değişimi: gözlemci geri çağrısı boyamadan önce koşar → robot yazının üstünde hiç boyanmaz
-    if (window.MutationObserver) new MutationObserver(function () { if (!arka.ucti) return; if (Date.now() - son > 120) bak(); else if (!bekle) bekle = setTimeout(bak, 140); })
-      .observe(hedef, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "style", "hidden", "open", "aria-expanded"]});
-    hedef.addEventListener("transitionstart", function (ev) { if (arka.ucti && arkaDeger(ev.target)) gizleSonra(900); }, true);
-    hedef.addEventListener("transitionend", function () { if (arka.cv.style.visibility === "hidden") gizleSonra(120); else if (!bekle) bekle = setTimeout(bak, 140); }, true);
-    // ekran içi kaydırma (.kaydir): tuval içeriğin üstünde olduğundan kayarken gizli, durunca yeniden oturur
-    d.addEventListener("scroll", function (ev) { if (arka.ucti && ev.target !== d && hedef.contains(ev.target)) gizleSonra(220); }, {capture: true, passive: true});
+  function kareDongu() {
+    arka.raf = 0; if (arka.hal === "bosta") return;
+    var simdi = performance.now(), o = doluluk(innerWidth, innerHeight, innerWidth < 640 ? 4 : 8);
+    if (arka.hal === "gorunur" && simdi - arka.sonYer >= YER_MS) yerlestirUc(simdi, o);
+    arkaCiz(simdi, o);
+    arka.raf = requestAnimationFrame(kareDongu);
   }
-  // kaydırma bitince robotlar yeni boş yere bir kez süzülür (400 ms); kaydırma yoksa çizim yok
-  addEventListener("scroll", function () { if (!arka || !arka.ucti) return; clearTimeout(arkaSure); arkaSure = setTimeout(function () { arkaUc(400); }, 220); }, {passive: true});
+  function sol() {
+    if (!arka || arka.hal !== "gorunur") return;
+    arka.hal = "soluyor"; arka.cv.style.transition = "opacity " + SOLMA_MS + "ms linear"; arka.cv.style.opacity = "0";
+    clearTimeout(arka.solT); arka.solT = setTimeout(bitir, SOLMA_MS + 20);
+  }
+  function bitir() {
+    if (!arka || arka.hal === "gorunur") return;
+    arka.hal = "bosta"; arka.cv.style.visibility = "hidden"; arka.cv.style.opacity = "0";
+    if (arka.raf) cancelAnimationFrame(arka.raf); arka.raf = 0; arka.ucus = null; arka.cizilen = [];
+    arka.c.setTransform(1, 0, 0, 1, 0, 0); arka.c.clearRect(0, 0, arka.cv.width, arka.cv.height);
+  }
+  // tetik: görünür kıl (ya da görünürlüğü uzat); bitiş zamanı en geç tetikten ms sonra
+  function tetik(neden, ms) {
+    if (!arka || AZ || d.hidden) return;
+    var simdi = performance.now();
+    arka.tetik = neden; arka.bitis = Math.max(arka.hal === "gorunur" ? arka.bitis : 0, simdi + ms);
+    clearTimeout(arka.bitT); arka.bitT = setTimeout(sol, arka.bitis - simdi);
+    if (arka.hal === "gorunur") return;
+    clearTimeout(arka.solT);
+    if (arka.hal === "bosta") yerlestirUc(simdi, doluluk(innerWidth, innerHeight, innerWidth < 640 ? 4 : 8));
+    arka.hal = "gorunur"; arka.cv.style.transition = "opacity 120ms linear"; arka.cv.style.visibility = "visible"; arka.cv.style.opacity = "1";
+    if (!arka.raf) arka.raf = requestAnimationFrame(kareDongu);
+  }
+  function arkaDinle() {
+    // kaydırma: pencere ve her iç ekran (yakalama evresi); bant içi kaydırma sayılmaz
+    addEventListener("scroll", function (ev) { var t = ev.target; if (t && t.closest && t.closest(".bb")) return; tetik("kaydirma", KAYDIRMA_MS); }, {capture: true, passive: true});
+    // sayfadan sayfaya: aynı kökenli bağlantı tıklaması, ayrılış, geri/ileri
+    d.addEventListener("click", function (ev) {
+      if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      var a = ev.target && ev.target.closest && ev.target.closest("a[href]"); if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      var u; try { u = new URL(a.href, location.href); } catch (e) { return; }
+      if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search && u.hash)) return;
+      tetik("gecis", YUKLEME_MS);
+    }, true);
+    addEventListener("beforeunload", function () { tetik("gecis", YUKLEME_MS); });
+    addEventListener("pagehide", function () { tetik("gecis", YUKLEME_MS); });
+    addEventListener("pageshow", function (ev) { if (ev.persisted) tetik("yukleme", YUKLEME_MS); });
+    addEventListener("popstate", function () { tetik("gecis", YUKLEME_MS); });
+    addEventListener("hashchange", function () { tetik("gecis", YUKLEME_MS); });
+    // /app: ekrandan ekrana (.ekranlar sınıfı arkada · çekik · geçiş; ekran ekle/çıkar/gizle)
+    var cihaz = d.querySelector(".cihaz");
+    if (cihaz && window.MutationObserver) new MutationObserver(function (ms) {
+      if (ms.some(function (m) {
+        var t = m.target;
+        if (m.type === "attributes") return m.attributeName === "class" ? t.classList.contains("ekranlar") && (m.oldValue || "") !== t.className : t.classList && (t.classList.contains("sayfa") || t.classList.contains("sekme-kok"));
+        return [].some.call(m.addedNodes, ekran) || [].some.call(m.removedNodes, ekran);
+      })) tetik("gecis", YUKLEME_MS);
+    }).observe(cihaz, {subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ["class", "hidden"]});
+    function ekran(n) { return n.nodeType === 1 && (n.classList.contains("sayfa") || n.classList.contains("sekme-kok") || n.classList.contains("ekranlar")); }
+    if (window.matchMedia) { var mq = matchMedia("(prefers-reduced-motion: reduce)"); if (mq.addEventListener) mq.addEventListener("change", function () { AZ = mq.matches; if (AZ) { clearTimeout(arka.bitT); arka.hal = "soluyor"; bitir(); } }); }
+  }
   function kur() {
     d.querySelectorAll(".bb[data-bb]").forEach(function (el) { if (!el.__bb) { el.__bb = new Bant(el); bantlar.push(el.__bb); } });
     if (!bantlar.length) return;
@@ -669,9 +737,9 @@
       if (b) { b.L = null; b.boyut(); b.ciz(); }
     }
     if (yan) { icYer(); new MutationObserver(icYer).observe(d.body, {childList: true, subtree: true}); if (GENIS && GENIS.addEventListener) GENIS.addEventListener("change", icYer); }
-    function yenidenCiz() { bantlar.forEach(function (b) { b.ciz(); }); if (arka && arka.ucti) arkaCiz(null); }
+    function yenidenCiz() { bantlar.forEach(function (b) { b.ciz(); }); }
     addEventListener("rc-pb2", yenidenCiz); if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", yenidenCiz);
-    var rz; addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { bantlar.forEach(function (b) { b.L = null; b.boyut(); b.ciz(); }); if (arka && arka.ucti) arkaUc(400); }, 150); });
+    var rz; addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { bantlar.forEach(function (b) { b.L = null; b.boyut(); b.ciz(); }); if (arka && arka.hal === "gorunur") yerlestirUc(performance.now(), doluluk(innerWidth, innerHeight, innerWidth < 640 ? 4 : 8)); }, 150); });
     new MutationObserver(hepsiniYaz).observe(kok, {attributes: true, attributeFilter: ["lang"]});
     // veri: sayfa yüklendikten sonra boşta (ilk boyama ve LCP'yi beklemez)
     function basla() { oku(true).then(function () { setInterval(function () { if (!d.hidden && bantlar.some(function (b) { return b.gorunur; })) oku(false); }, YOKLAMA_MS); }); }
