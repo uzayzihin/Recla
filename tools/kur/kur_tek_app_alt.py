@@ -651,6 +651,17 @@ def mentor(s):
     vj = json.dumps(gomulu, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     js = yama(js, '"use strict";\n', '"use strict";\nconst VERI = ' + vj + ';\n', 1, 'M VERI sabiti')
 
+    # D12 · logo her yerde (kullanıcı 3 Eki: "nft gibi dusun Recla bir ve tek tane her zaman her yerde ayni sey"; 16:5x "onayli logo recla beyni
+    #   icinde farkli kalmis, duzelt recla beynini de, baska nerede duzeltebiliriz"): elle çizilmiş robot (kafa rect + iki göz circle) → onaylı logo
+    #   dosyasının kendisi (/prototip/recla-logo-ana.svg = Bilinc/recla/marka/logo-ana/recla-logo-ana.svg bayt eşi). Durgun robot .5 saydam.
+    js = yama_re(js, r'  robot\(boy, durdu, pil\) \{[\s\S]*?"</svg>";\n  \},\n',
+                 '  robot(boy, durdu, pil) {\n'
+                 '    const g = durdu ? " robot-dur" : "";\n'
+                 '    return \'<img class="robot-logo\' + g + \'" src="/prototip/recla-logo-ana.svg" width="\' + boy + \'" height="\' + boy + \'" alt="" aria-hidden="true" decoding="async">\';\n'
+                 '  },\n', 1, 'M robot = onaylı logo')
+    css = yama_re(css, r'\.robot-bas\{[^}]*\}\n\.robot-goz\{[^}]*\}\n\.robot-dur \.robot-goz\{[^}]*\}',
+                  '.robot-logo{display:inline-block;vertical-align:middle;flex:none}\n.robot-dur{opacity:.5}', 1, 'M robot css = logo')
+
     s = yama(s, '<title>Recla · Mentor adımları</title>', '<title>Recla · Mentor</title>', 1, 'M title')
     yama(s, '<meta name="robots" content="noindex">', '<meta name="robots" content="noindex">', 1, 'M noindex var')
     s = yama_re(s, r'rgba\(0,0,0,', 'rgba(var(--golge-rgb),', 3, 'M rgba siyah')

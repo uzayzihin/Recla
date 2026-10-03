@@ -135,23 +135,24 @@
     var b = kumeKutusu(i); return k2e((b.x1+b.x2)/2, (b.y1+b.y2)/2);
   }
 
-  function kafaYolu(){
-    c.beginPath();
-    for (var t=0;t<=64;t++){
-      var a = t/64*Math.PI*2, cs = Math.cos(a), sn = Math.sin(a);
-      var p = k2e(50 + 40.23*Math.sign(cs)*Math.pow(Math.abs(cs),0.4), 50 + 40.23*Math.sign(sn)*Math.pow(Math.abs(sn),0.4));
-      t ? c.lineTo(p.x,p.y) : c.moveTo(p.x,p.y);
-    }
-    c.closePath();
-  }
-  function pil(x0, canli){
-    var u = duzen.u, p = k2e(x0,31.81), q = k2e(x0-2.41,36.51);
-    c.beginPath(); c.roundRect(p.x, p.y, 25.16*u, 12.71*u, 3.68*u); c.roundRect(q.x, q.y, 1.52*u, 3.30*u, 0.76*u);
-    if (canli){ c.fillStyle = "#34C759"; c.fill(); }
-    else { c.strokeStyle = "#34C759"; c.lineWidth = Math.max(1.5, u*0.9); c.stroke(); }
-    var s = [[34.69,31.81],[29.90,39.25],[33.23,39.25],[32.46,44.52],[37.42,37.09],[34.09,37.09]];
-    c.beginPath(); s.forEach(function(v,i){ var r = k2e(v[0] + (x0-21.08), v[1]); i ? c.lineTo(r.x,r.y) : c.moveTo(r.x,r.y); });
-    c.closePath(); c.fillStyle = canli ? "#FFFFFF" : "rgba(52,199,89,.55)"; c.fill();
+  // Robot görüntüsü = onaylı logo dosyasının kendisi (/prototip/recla-logo-ana.svg = Bilinc/recla/marka/logo-ana/recla-logo-ana.svg bayt eşi;
+  //   kullanıcı 3 Eki: "Recla bir ve tek tane her zaman her yerde ayni sey"). Elle kafa/pil/ağız çizimi 0. Logonun 0-100 kutusu sahnenin k2e kutusuyla
+  //   aynı; kümeler ve çizgiler logodaki yerine oturur. Açık zeminde yalnız kafa rengi zemine göre (/app ROBOT_ACIK ile aynı kural).
+  //   Durgun veri: logo .5 saydam; MONEY IN ödülü: logonun çevresinde yeşil ışık (arka katmanla aynı dil).
+  var LOGO = "/prototip/recla-logo-ana.svg", logolar = {koyu:null, acik:null};
+  (function logoYukle(){
+    function img(u){ var i = new Image(); i.decoding = "async"; i.onload = function(){ ciz(); }; i.src = u; return i; }
+    fetch(LOGO).then(function(r){ return r.text(); }).then(function(svg){
+      logolar.koyu = img("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+      logolar.acik = img("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(".kafa{fill:#FFFFFF}", ".kafa{fill:#20201F}")));
+    }).catch(function(){ logolar.koyu = logolar.acik = img(LOGO); });
+  })();
+  function logoCiz(canli, odulVar){
+    var g = acikZemin() ? logolar.acik : logolar.koyu, L = duzen;
+    if (!g || !g.complete || !g.naturalWidth) return;
+    c.save(); c.globalAlpha = canli ? 1 : .5;
+    if (odulVar){ c.shadowColor = "#34C759"; c.shadowBlur = Math.max(8, L.u*6); }
+    c.drawImage(g, L.ox, L.oy, L.S, L.S); c.restore();
   }
 
   function ciz(){
@@ -179,10 +180,7 @@
     else { c.moveTo(L.cikti.x+16, L.cikti.y); c.bezierCurveTo(L.W*0.97, L.cikti.y, L.W*0.97, agiz.y, sag.x+2, agiz.y); }
     c.stroke(); c.setLineDash([]);
 
-    kafaYolu(); c.fillStyle = "#FFFFFF"; c.fill(); if (acikZemin()){ c.strokeStyle = ink(.4); c.lineWidth = 1.5; c.stroke(); }
-    pil(21.08, canli); pil(56.28, canli);
-    c.font = "600 " + (9.85*L.u) + "px " + mono; c.textAlign = "center"; c.textBaseline = "alphabetic";
-    c.fillStyle = odulVar ? "#34C759" : sahne; c.fillText("KPnYjr42", agiz.x, k2e(50,66.57).y);
+    logoCiz(canli, odulVar);
 
     var px = Math.max(1.6, L.u*0.62);
     KUMELER.forEach(function(k){
