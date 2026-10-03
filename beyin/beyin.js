@@ -102,7 +102,7 @@
     L.lf = yatay ? 11 : 10; var bant = L.lf + 6;
     if (yatay){
       L.kx = W*0.40; L.ky = H*0.5;
-      L.S = Math.min(W*0.44, H - 2*(52 + bant));  // üstte başlık + sayı satırı 16-46 px
+      L.S = Math.min(W*0.44, H - 2*(58 + bant));  // üstte başlık + sayı satırı 16-46 px, altında 12 px boşluk
       L.girdi = {x:W*0.05, y:H*0.5}; L.kapi = {x:W*0.75, y1:H*0.26, y2:H*0.74}; L.cikti = {x:W*0.93, y:H*0.5};
     } else {
       L.kx = W*0.5; L.ky = H*0.37;
@@ -159,11 +159,15 @@
     c.drawImage(g, L.ox, L.oy, L.S, L.S); c.restore();
   }
 
-  // Ödül yolu (çıktıdan ağıza, MONEY IN): kübik Bézier [başlangıç, k1, k2, bitiş]; çizim ve etiket yerleşimi aynı eğriyi kullanır.
+  // Ödül yolu (çıktıdan ağıza, MONEY IN): kübik Bézier [başlangıç, k1, k2, bitiş] + yatayda bitişten ağzın altına dikey çizgi
+  //   (alt etiket bandını yalnız kx'te, boş ortadan keser; k2 ile bitiş aynı x'te → eğri çizgiye kırılmadan bağlanır). Çizim ve etiket yerleşimi aynı yolu kullanır.
   function odulEgri(L){
     var agiz = k2e(50,64), alt = k2e(50,90.23), sag = k2e(90.23,50);
-    return L.yatay ? [{x:L.cikti.x, y:L.cikti.y+14}, {x:L.cikti.x, y:L.H*0.97}, {x:agiz.x, y:L.H*0.99}, {x:agiz.x, y:alt.y+2}]
-                   : [{x:L.cikti.x+16, y:L.cikti.y}, {x:L.W*0.97, y:L.cikti.y}, {x:L.W*0.97, y:agiz.y}, {x:sag.x+2, y:agiz.y}];
+    if (L.yatay){
+      var e = [{x:L.cikti.x, y:L.cikti.y+14}, {x:L.cikti.x, y:L.H*0.97}, {x:agiz.x, y:L.H*0.99}, {x:agiz.x, y:Math.min(L.oy + L.S + L.lf + 18, L.H*0.95)}];
+      e.son = {x:agiz.x, y:alt.y+2}; return e;
+    }
+    return [{x:L.cikti.x+16, y:L.cikti.y}, {x:L.W*0.97, y:L.cikti.y}, {x:L.W*0.97, y:agiz.y}, {x:sag.x+2, y:agiz.y}];
   }
   function bezNokta(e, t){
     var a = (1-t)*(1-t)*(1-t), b = 3*(1-t)*(1-t)*t, d = 3*(1-t)*t*t, f = t*t*t;
@@ -184,8 +188,8 @@
       if (g.some(function(e){ return !e; })) return;
       // ödül eğrisi bandı robotun yakınında kesiyorsa o çift eğrinin ötesine (8 px) itilir
       var y1 = sira ? L.oy + L.S + 6 : L.oy - 6 - L.lf, y2 = y1 + L.lf, solSinir = L.kx - 8, sagSinir = L.kx + 8, e = odulEgri(L);
-      for (var n = 0; n <= 400; n++){
-        var p = bezNokta(e, n/400);
+      for (var n = 0; n <= 440; n++){
+        var p = n <= 400 ? bezNokta(e, n/400) : (e.son ? {x:e[3].x + (e.son.x - e[3].x)*(n-400)/40, y:e[3].y + (e.son.y - e[3].y)*(n-400)/40} : e[3]);
         if (p.y < y1 - 3 || p.y > y2 + 3) continue;
         if (p.x >= L.kx && p.x <= L.kx + L.S/2) sagSinir = Math.max(sagSinir, p.x + 8);
         if (p.x < L.kx && p.x >= L.kx - L.S/2) solSinir = Math.min(solSinir, p.x - 8);
@@ -221,6 +225,7 @@
     c.setLineDash([4,6]); c.strokeStyle = odulVar ? "#34C759" : "rgba(52,199,89,.35)";
     var oe = odulEgri(L);
     c.beginPath(); c.moveTo(oe[0].x, oe[0].y); c.bezierCurveTo(oe[1].x, oe[1].y, oe[2].x, oe[2].y, oe[3].x, oe[3].y);
+    if (oe.son) c.lineTo(oe.son.x, oe.son.y);
     c.stroke(); c.setLineDash([]);
 
     logoCiz(canli, odulVar);
