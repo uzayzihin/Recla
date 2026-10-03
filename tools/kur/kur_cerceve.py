@@ -463,8 +463,9 @@ def hak_govde():
       # İddia #5 çürüdü (plan-anlik/20261003-IDDIA-KANIT-SONUC.md:40): kod kişisel GitHub hesabında (type=User), Vercel takımı
       # kullanıcı adlı, Gemini anahtarı kodda "kişisel hesap" (claude-proxy index.ts:116); yalnız Supabase kuruluşu şirket adlı.
       # Yeni söz yalnız ölçüleni söyler (20261003-COPY-IKI-SOZ/01-PAZAR-WWP-TASLAK.md §0 O1-O4 · XJUqWH34 :80 "Lying is never allowed.").
-      '  <p>Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır. Bugün yalnız veritabanı şirketin hesabında (Supabase); '
-      'sitenin kodu (GitHub), sitenin yayını (Vercel) ve yapay zekâ hizmeti (Google Gemini) kurucunun kişisel hesaplarında.</p>\n\n'
+      # Sağlayıcı adı bu paragrafta yok: üstteki liste adlandırır; Supabase/Vercel anan blok yer ister (test/hukuk-altyapi OLGU).
+      '  <p>Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır. Bugün yalnız veritabanı şirketin hesabında; '
+      'sitenin kodu, sitenin yayını ve yapay zekâ hizmeti kurucunun kişisel hesaplarında.</p>\n\n'
       '  <p><a href="/#teshis-formu">On beş dakikalık müşteri kaçağı teşhisini al</a></p>\n\n')
 _HAK_GOVDE_RE = re.compile(r'(<h1>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2>İletişim</h2>)', re.S)
 def hakkimizda_govde():
