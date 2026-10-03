@@ -1143,6 +1143,7 @@ JS_AJAN = r"""
   function adimSatiri(bas,a,l){ var li=el("li",a[3]?"ha-adim ha-gizli":"ha-adim"); li.appendChild(el("time",null,an(bas+a[0]*1000).sn));
     li.appendChild(document.createTextNode(ADIM[a[1]][l==="en"?1:0]+(a[3]?" · "+M[l].gizli:(a[2]?" · "+a[2]:"")))); return li; }
   function kosuSatiri(k,l){
+    k.ozet=musteriYok(k.ozet);   // #130 müşteri çevirisi önce (ic_terim_kat çapası k.ozet ister)
     var bas=Date.parse(k.zaman), a=an(bas), li=el("li","hk-s ha-s"), t=el("time"), so=SONUC[k.sonuc];
     t.setAttribute("datetime",k.zaman); t.appendChild(el("span","hk-gun",a.g+" "+AY[l][a.a].slice(0,3))); t.appendChild(document.createTextNode(a.s)); li.appendChild(t);
     var is=el("span","hk-is"); is.appendChild(el("span","hk-r",buyuk(ROL[k.rol][l==="en"?2:0],l)));
@@ -1152,7 +1153,7 @@ JS_AJAN = r"""
       +(k.jeton===null?M[l].olculemedi:sayi(k.jeton,l))+(k.gizli?" · "+sayi(k.gizli,l)+M[l].gizliAdim:"")));
     var d=el("details","ha-log"), ol=el("ol","ha-adimlar"), daha=el("button","ha-daha",M[l].daha), yuklenen=0;
     d.appendChild(el("summary",null,M[l].log+" · "+sayi(k.arac,l)+M[l].adim)); daha.type="button"; daha.hidden=true;
-    var oz=el("li","ha-adim",musteriYok(k.ozet)); oz.setAttribute("lang","tr"); ol.appendChild(oz);
+    var oz=el("li","ha-adim",k.ozet); oz.setAttribute("lang","tr"); ol.appendChild(oz);
     d.appendChild(ol); d.appendChild(daha);
     function logYukle(n){ al(LOG+k.kosu+"/"+n).then(function(v){
         if(!logGecerli(v)){ ol.appendChild(el("li","ha-adim",M[l].logYok)); return; }
