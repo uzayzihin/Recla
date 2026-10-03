@@ -14,9 +14,8 @@ Disallow: /ret/
 # Sunucu uçları (form arka kapısı): sayfa değil.
 Disallow: /api/
 
-# Giriş isteyen yollar: üye paneli ve kişiye özel kodlu panel. Koruma girişle; burada yalnız tarama kapanır.
+# Giriş isteyen yol: üye paneli. Koruma girişle; burada yalnız tarama kapanır.
 Disallow: /app$
 Disallow: /app/
-Disallow: /supervise/p-
 
 Sitemap: https://recla.app/sitemap.xml

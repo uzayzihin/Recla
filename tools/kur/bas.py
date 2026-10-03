@@ -59,6 +59,12 @@ def son_isle(d, ad="index.html"):
     (kur_ortak.sayfa_tarihi: içeriğin git'te ilk göründüğü gün; içerik yeniyse bugün) SON içerikten hesaplanır; tarih maskelendiği
     için yazmak içeriği değiştirmez. Sahte tazelik yok (AA-B.md:1114): içerik değişmedikçe tarih değişmez."""
     d = kod_isaret(d)
+    # Baloncuk betiği (kimlikler3.js) ortak dosyadır ve kilitli çıktılara (supervise) gömülüdür: ortak dosya değişmez, kimliği
+    # data-k'den okuyan satır yalnız bu sayfanın gömülü kopyasına yazılır (Aşama 1; supervise --kilit bayt eşitliği korunur).
+    eski = 'var id=(el.textContent||"").trim(); if(!bul(M,id)) return;'
+    if d.count(eski) != 1:
+        raise SystemExit("%s: baloncuk betiğinde kimlik satırı %d (1 bekleniyor). BASILMADI" % (ad, d.count(eski)))
+    d = d.replace(eski, 'var id=(el.getAttribute("data-k")||el.textContent||"").trim(); if(!bul(M,id)) return;')
     g = sayfa_tarihi(ad, d)
     d, n = tarih_yaz(d, g)
     if n < 3:                                   # görünür TR · TR sözlüğü · JSON-LD dateModified
