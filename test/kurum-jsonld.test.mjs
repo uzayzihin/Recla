@@ -82,6 +82,10 @@ export function sorunlar(ad, html, gorunen = {}) {
   if (ig(o.sameAs)) s.push(`${ad}: Recla'nın Instagram hesabı şirkete yazılmış`);
   if (!li(o.sameAs)) s.push(`${ad}: şirketin LinkedIn hesabı #kurum'da yok`);
   if (b && (li(b.sameAs) || !ig(b.sameAs))) s.push(`${ad}: marka hesabı yanlış (Instagram markanın, LinkedIn şirketin)`);
+  // 29 Eyl (Bağlantı robotu): X @ReclaStrategic markanın hesabıdır; şirkete yazılmaz, markada eksik olmaz.
+  const xh = (x) => (x || []).some((u) => /x\.com\/ReclaStrategic/.test(u));
+  if (xh(o.sameAs)) s.push(`${ad}: Recla'nın X hesabı şirkete yazılmış`);
+  if (b && !xh(b.sameAs)) s.push(`${ad}: markanın X hesabı (@ReclaStrategic) #marka sameAs'te yok`);
   if (dugum.some((n) => n['@type'] === 'Organization' && n.name === 'Recla')) s.push(`${ad}: "Recla" adlı Organization düğümü var`);
   for (const k of o.knowsAbout || []) {
     const kaynak = KAYNAK[k];
@@ -152,6 +156,14 @@ test('kırmızı: eski birleşik düğüm ("name": "Recla", markasız, logolu, i
 test('kırmızı: #kurum logosuz durur (C6 · nbjnnQSi :11 "name, URL, and logo")', () => {
   const ld = temiz(); delete kurumu(ld).logo;
   assert.deepEqual(sorunlar('logosuz', sar(ld), GORUNEN), ['logosuz: #kurum logo yok (şirketin kendi logosu https://recla.app/public/pcs-yazilim-logo-150.jpg olmalı)']);
+});
+
+test('kırmızı: X hesabı markadan düşer ya da şirkete yazılırsa durur', () => {
+  const ld = temiz(); const o = kurumu(ld);
+  o.brand.sameAs = o.brand.sameAs.filter((u) => !u.includes('x.com'));
+  o.sameAs = [...o.sameAs, 'https://x.com/ReclaStrategic'];
+  const s = sorunlar('x', sar(ld), GORUNEN).join(' | ');
+  for (const beklenen of ['X hesabı şirkete', '#marka sameAs\'te yok']) assert.ok(s.includes(beklenen), `"${beklenen}" yakalanmadı: ${s}`);
 });
 
 test('kırmızı: görünür kaynağı olmayan knowsAbout ("Pazarlama teşhisi ve dijital pazarlama kurulumu") durur', () => {
