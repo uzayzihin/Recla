@@ -35,6 +35,8 @@
     { "source": "/vaka/:slug", "destination": "/vaka/:slug/index.html" },
     { "source": "/supervise/:kod(p-[A-Za-z0-9_-]{24,64})", "destination": "/api/supervise-panel?kod=:kod" },
     { "source": "/app", "destination": "/app/index.html" },
+    { "source": "/app/uygulama", "destination": "/app/uygulama/index.html" },
+    { "source": "/app/uygulama/:yol*", "destination": "/app/uygulama/index.html" },
     { "source": "/teshis/tesekkur", "destination": "/teshis/tesekkur/index.html" },
     { "source": "/teshis/takip", "destination": "/teshis/takip/index.html" },
     { "source": "/satin-al", "destination": "/satin-al/index.html" },
@@ -43,7 +45,8 @@
     { "source": "/app/runkeyboard", "destination": "/app/runkeyboard/index.html" },
     { "source": "/app/moduller", "destination": "/app/moduller/index.html" },
     { "source": "/app/hesaplar", "destination": "/app/hesaplar/index.html" },
-    { "source": "/app/mentor", "destination": "/app/mentor/index.html" }
+    { "source": "/app/mentor", "destination": "/app/mentor/index.html" },
+    { "source": "/app/:yol*", "destination": "/app/uygulama/index.html" }
   ],
   "headers": [
     {

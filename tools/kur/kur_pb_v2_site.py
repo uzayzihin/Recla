@@ -74,6 +74,8 @@ def menu_ek():
     out, kullanilan = [], set()
     # S15 (2 Eki): menüde Giriş'in altında 2. sırada GEO robotu, sonra The Run Keyboard → bağlantı /geo'dan sonra girer
     if '/app/runkeyboard' in sayfa: out.append(dict(ogd('/app/runkeyboard'), ust="/app", sonra="/geo")); kullanilan.add('/app/runkeyboard')
+    # Tek tam (3 Eki): canlı + #118 gerçek uygulama /app/uygulama'da (prototip /app arka uca bağlı değil); menüde The Run Keyboard'dan sonra
+    if (K / 'app/uygulama/index.html').is_file(): out.append({"yol": "/app/uygulama", "tr": "Canlı uygulama", "en": "Live app", "ust": "/app", "sonra": "/app/runkeyboard"})
     if '/zincir' in sayfa:
         alt = [y.rstrip('/') for y in sayfa['/zincir'].get('menu_alti', []) if y.rstrip('/') in sayfa]
         out.append(dict(ogd('/zincir'), alt=[ogd(y) for y in alt])); kullanilan |= {'/zincir', *alt}
