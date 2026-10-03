@@ -414,6 +414,12 @@ def sorgu_topla():
     if KORUMA:
         sorgu_olcum()
         sorgu_k51()
+    try:   # tek tam (3 Eki): #130 musteri_metin'in korunan ölçülmüş sorguları/alıntıları (ör. hedef sorgu = sayfa başlığı) burada da korunur
+        import musteri_metin
+        for kor in getattr(musteri_metin, "KORUNAN", ()):
+            if re.search(r"(?i)m[üu]şter", kor[0]): SORGU.add(kor[0])
+    except ImportError:
+        pass
     for p in sayfalar():
         for m in re.finditer(r'<span class="m-ham">([^<]*)</span>', p.read_text(encoding="utf-8")):
             if re.search(r"(?i)m[üu]şter", m.group(1)):

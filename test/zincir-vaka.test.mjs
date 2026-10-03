@@ -34,6 +34,7 @@ export const IZIN = [
   [/ilk işi[^.?]{0,70}ücretsiz|işi ücretsiz yapmak|first job for free|ücretsiz pazarlama yardımı|free marketing help/i,
     "öğrenciye/ajans kurana ders (hdeDjMxG · UlyZHxIs); Recla'nın teklifi değil", []],
   [/'free consultation' is not a name/i, 'ders alıntısı (BqtrxpjV), kaynak izi sözlüğü', []],
+  [/free help with their marketing/i, 'ders alıntısı (AbonXM16), kaynak izi sözlüğü RC_SOZ (tek prototip: kaynağın kendi cümlesi)', []],
   [/ücretsiz katman|brand-free/i, 'Cal.com gömme betiğinin yorumu (A7xKdtVS · vi8KIeQK)', ['randevu.html']],
   [/ücretsiz muayene/i, 'kurgusal örnek işletmenin kendi teklifi (teşhis örneği)', ['yatirimci.html']],
   [/recla ücretsiz teşhis|"ücretsiz teşhis" hizmeti|yapay zeka ücretsiz hangisi|programları ücretsiz/i,

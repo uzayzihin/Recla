@@ -18,21 +18,18 @@ def B(s):
     BIREBIR.append(s)
     return s
 
-# Fiyat ve teklif (index.html sözlüğü, TR k206 · k209 · k210 · k207 · k208 · k166 · k134 · k220 · k214 · k193 · k124 · k222 · k87)
-FIYAT_TR = B("Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
-FIYAT_EN = B("The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written.")
-KAPSAM_TR = B("Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.")
-KAPSAM_EN = B("A price means nothing without scope; that's why the price comes after the scope.")
-SAAT_TR = B("Saatlik ücret yok. Ödediğin şey geçirilen zaman değil, ölçülen sonuç.")
-SAAT_EN = B("No hourly rates. What you pay for is the measured result, not the time spent.")
-REKLAM_TR = "Reklam bütçesi Recla'nın ücretine dâhil değildir; onu doğrudan sen ödersin."
-REKLAM_EN = B("The ad budget isn't part of Recla's fee; you pay it directly.")
-DOLAR_TR = B("Fiyat dolarla yazılır, ödemeyi Türk lirasıyla yaparsın; çevrim fatura günündeki kurdan olur.")
-DOLAR_EN = B("Prices are written in dollars; you pay in Turkish lira, converted at the rate on the invoice date.")
-VAKA_ILK_TR = "Ücretsiz iş yok: yalnız teşhis görüşmesi ücretsiz."
-VAKA_ILK_EN = "There is no free work: only the diagnosis call is free."
-ILK_SEN_TR = "İlk vaka çalışması sen olabilirsin; teşhis ücretsiz."
-ILK_SEN_EN = "The first case study could be yours; the diagnosis is free."
+# Fiyat ve teklif (index.html; Landing v6 sonrası metin, 1 Eki 2026 main 0a0a5e63: "Ne kadar tutar?" SSS + fiyat bölümü + ödeme satırı)
+FIYAT_TR = B("Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+FIYAT_EN = B("The price of the Starter and of the subscription is given in the call, after the scope is written.")
+KAPSAM_TR = B("Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.")
+KAPSAM_EN = B("Without the scope a price means nothing, so there are no prices on this page.")
+# Saatlik ücret, reklam bütçesi ve dolar/TL cümleleri Landing v6 (6dccd792, 28 Eyl) ile siteden kalktı; cevaplardan da düştü (1 Eki).
+ODEME_TR = B("Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.")
+ODEME_EN = B("Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.")
+VAKA_ILK_TR = "Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi."
+VAKA_ILK_EN = "Recla's first case is its own chain: the four sites of PCS Yazılım and its founder."
+ILK_SEN_TR = "Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi."
+ILK_SEN_EN = "Recla's first case is its own chain: the four sites of PCS Yazılım and its founder."
 # KIME: sitenin cümlesi "…kliniği, esnafı ve avukatı için kurulur." Şefin fişi 98-SITE-METNI-FISI m.2 (26 Eyl): avukat örneği ÇIKAR
 # (Avukatlık Kanunu m.55 + TBB Reklam Yasağı Yönetmeliği; ders Türk hukukunu kapsamıyor, ihtiyatlı yol). İlk cümle avukatsız
 # yazılır (sitenin cümlesinin alt kümesi, yeni kitle eklenmez); ikinci cümle sitede birebir kalır. kur_cevap.BASILMAZ kapısı.
@@ -49,22 +46,13 @@ GORUSME_TR = B("Teşhisi robot hazırlar, görüşmeyi insan yapar.")
 GORUSME_EN = B("The robot prepares the diagnosis; a human runs the call.")
 CTA_TR = B("On beş dakikalık alıcı kaçağı teşhisini al")
 CTA_EN = B("Get the fifteen-minute customer-leak diagnosis")
-# Eski alt satır: yalnız basılı sayfada aranır ve DUGME["abonelik"] alt satırına çevrilir (kur_cevap --ikiz-en); yeni basımda yok.
-CTA_ALT_TR = "Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok."
-CTA_ALT_EN = "Name, phone, business name. Free, once, no obligation."
+CTA_ALT_TR = B("Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.")
+CTA_ALT_EN = B("Name, phone, business name. Fifteen minutes, once, no obligation.")
 # Sayfaya özel düğme (99-URETICI-FISI m.4): görünürlük sayfalarında "müşteri kaçağı" düğmesi konu dışı. Ad /robots'taki kurulu sistemin
 # adı (robots.html k164, birebir); hedef aynı form (/#teshis-formu), alt satır formun alanları (CTA_ALT'ın ilk cümlesi, birebir).
-# Ücretsiz iş yok: ücretsiz olan yalnız teşhis görüşmesidir. Fiyat cümlesi ana sayfanın "Ne kadar tutar?" cevabı (birebir).
-TESHIS_FIYAT_TR = B("Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
-TESHIS_FIYAT_EN = B("The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written.")
-UCRETSIZ_YOK_TR = "Ücretsiz iş de yok: yalnız teşhis görüşmesi ücretsiz."
-UCRETSIZ_YOK_EN = "There is no free work either: only the diagnosis call is free."
 DUGME = {
     "geo": (B("Yapay zekâ görünürlüğü teşhisi") + "ni iste", "Request the " + B("AI visibility diagnosis"),
             B("Ad, telefon, işletme adı."), B("Name, phone, business name.")),
-    # alt satır: formun alanları + fiyat cümlesi ("Ücretsiz, bir kez" yerine); EN düğmede "customer" yok
-    "abonelik": (CTA_TR, "Get the fifteen-minute buyer-leak diagnosis",
-                 B("Ad, telefon, işletme adı.") + " " + TESHIS_FIYAT_TR, B("Name, phone, business name.") + " " + TESHIS_FIYAT_EN),
 }
 UC_ADIM_TR = B("Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.")
 UC_ADIM_EN = B("Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.")
@@ -188,7 +176,7 @@ dict(no=1, dil="tr", eksen="otomasyon", asama="farkindalik",
     BOL("Dört adımlık sıra", "The order, in four steps",
       A(("Teşhis", "Diagnosis",
          "Önerme hakkını teşhis kazandırır: teşhis etmediysen tahmin ediyorsun. Recla'da ilk adım on beş dakikalık alıcı kaçağı teşhisidir.",
-         "Diagnosis earns the right to propose: if you haven't diagnosed, you're guessing. At Recla the first step is the fifteen-minute buyer-leak diagnosis.",
+         "Diagnosis earns the right to propose: if you haven't diagnosed, you're guessing. At Recla the first step is the fifteen-minute customer-leak diagnosis.",
          "y7Od6Ha0"),
         ("Kısa teklif", "A short offer",
          "Uzun teklif sonradan kazanılır; kapıyı kısa teklif açar. Tek dert, tek teklif.",
@@ -221,8 +209,8 @@ dict(no=1, dil="tr", eksen="otomasyon", asama="farkindalik",
       "Not at Recla: the robot does the preparation, the diagnosis and the draft; a person runs the call; you approve the final text before anything goes out.",
       "a0GjG6td"),
     S("İlk adım ne?", "What is the first step?",
-      "Teşhis. Recla'da on beş dakikalık müşteri kaçağı teşhisi ücretsizdir; tek görüşme, bir kez, sonrasında yükümlülük yok.",
-      "Diagnosis. At Recla the fifteen-minute buyer-leak diagnosis is free: one call, once, no obligation afterwards.",
+      "Teşhis. Recla'da ilk adım on beş dakikalık alıcı kaçağı teşhisidir; tek görüşme, bir kez, sonrasında yükümlülük yok.",
+      "Diagnosis. At Recla the first step is the fifteen-minute customer-leak diagnosis: one call, once, no obligation afterwards.",
       "y7Od6Ha0"),
     S("Ne kadar tutar?", "How much does it cost?", FIYAT_TR + " " + KAPSAM_TR, FIYAT_EN + " " + KAPSAM_EN, "y4NFj4Nv"),
     S("Recla'nın bu işte sonucu var mı?", "Does Recla have results in this?",
@@ -298,7 +286,7 @@ dict(no=2, dil="tr", eksen="gorunurluk", asama="farkindalik", dugme="geo",
   ilgili=[7, 12, 5]),
 
 # --- 3 · TR · değerlendirme · otomasyon (EN ikizi: 9) -----------------------------------------------------------------
-dict(no=3, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=9, dugme="abonelik",
+dict(no=3, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=9,
   sorgu="fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir",
   slug="fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir",
   soru=("Fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir?", "An AI agent for influencers: who automates DMs and brand collaboration offers?"),
@@ -347,7 +335,7 @@ dict(no=4, dil="tr", eksen="musteri", asama="farkindalik",
   sorgu="öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum",
   slug="ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum",
   soru=("Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?", "I'm a student. How do I find my first client with AI agents?"),
-  baslik="Öğrenciyim: yapay zekâyla ilk iş ortağını bulmak · Recla",  # F5 + başlık 50-60 (birleştirme: "iş ortağı" çevirisi 62 karakter yapıyordu)
+  baslik="Öğrenciyim: yapay zekâ ile ilk müşteri nasıl bulunur · Recla",
   aciklama="Önce tanıdıklarından başla, ilk işi ölçülmüş bir vaka karşılığında ücretsiz yap, öğrenci olduğunu saklama. Yapay zekâ aday listesini ve taslağı hazırlar.",
   kisa=P("Önce tanıdığın insanlardan başla: çevrende, pazarlama yardımına ihtiyacı olan bir işletme sahibi tanıyan var mı diye sor ve ilk işi ücretsiz, ölçülmüş bir vaka karşılığında yap. Öğrenci olduğunu saklama; acemi değil, erkensin. Yapay zekâ bu işte aday listesini, araştırmayı ve mesaj taslağını hızlandırır; ama ilk iş ortağını güven getirir ve giden her mesajı sen onaylarsın.",
          "Start with people you already know: ask around whether anyone knows a business owner who could use some free marketing help, and do the first job for free in exchange for a measured case. Don't hide that you're a student; you're not a beginner, you're early. AI agents speed up the lead list, the research and the message drafts, but trust is what brings the first client, and you approve every message that goes out.",
@@ -406,7 +394,7 @@ dict(no=4, dil="tr", eksen="musteri", asama="farkindalik",
   ilgili=[11, 1, 8]),
 
 # --- 5 · TR · değerlendirme · otomasyon (EN ikizi: 10) -----------------------------------------------------------------
-dict(no=5, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=10, dugme="abonelik",
+dict(no=5, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=10,
   sorgu="yaptığı her işi kanıtıyla gösteren yapay zekâ otomasyon şirketi hangisi",
   slug="yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi",
   soru=("Yaptığı her işi kanıtıyla gösteren yapay zekâ otomasyon şirketi hangisi?", "Which AI automation company shows every job it does with proof?"),
@@ -431,7 +419,7 @@ dict(no=5, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=10, dugme="a
           "Is there human approval on sensitive actions? " + TASLAK_EN,
           "a0GjG6td"))),
     BOL("Bugün ne yok", "What is missing today",
-      L(P("İş ortağı sonucu yok. " + UCRETSIZ_YOK_TR, "There is no client result. " + UCRETSIZ_YOK_EN, "XJUqWH34"),
+      L(P("İş ortağı sonucu yok. " + VAKA_ILK_TR, "There is no client result. " + VAKA_ILK_EN, "XJUqWH34"),
         P("Hareket defteri canlı akışa bağlı değilken basılı son durumu gösterir ve bunu sayfanın üstünde yazar.",
           "While the live feed is not connected, the movement log shows its last printed state and says so at the top of the page.",
           "a0GjG6td"),
@@ -595,7 +583,7 @@ dict(no=8, dil="en", eksen="otomasyon", asama="degerlendirme",
   ilgili=[1, 10, 12]),
 
 # --- 9 · EN · değerlendirme · otomasyon (TR ikizi: 3) -----------------------------------------------------------------
-dict(no=9, dil="en", eksen="otomasyon", asama="degerlendirme", ikiz=3, dugme="abonelik",
+dict(no=9, dil="en", eksen="otomasyon", asama="degerlendirme", ikiz=3,
   sorgu="AI agents that run marketing and sales for creators and influencers",
   slug="ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
   soru=("İçerik üreticileri ve fenomenler için pazarlama ve satışı yürüten yapay zekâ sistemleri: önce neye bakmalı?", "AI agents that run marketing and sales for creators and influencers: what should you check first?"),
@@ -640,7 +628,7 @@ dict(no=9, dil="en", eksen="otomasyon", asama="degerlendirme", ikiz=3, dugme="ab
   ilgili=[3, 6, 11]),
 
 # --- 10 · EN · karar · otomasyon (TR ikizi: 5) ------------------------------------------------------------------------
-dict(no=10, dil="en", eksen="otomasyon", asama="karar", ikiz=5, dugme="abonelik",
+dict(no=10, dil="en", eksen="otomasyon", asama="karar", ikiz=5,
   sorgu="which AI automation agencies publish real proof and logs of their work instead of promises",
   slug="which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
   soru=("Hangi yapay zekâ otomasyon ajansları vaat yerine işlerinin gerçek kanıtını ve kayıtlarını yayımlıyor?", "Which AI automation agencies publish real proof and logs of their work instead of promises?"),
@@ -665,7 +653,7 @@ dict(no=10, dil="en", eksen="otomasyon", asama="karar", ikiz=5, dugme="abonelik"
           "Is there human approval on sensitive actions? " + TASLAK_EN,
           "a0GjG6td"))),
     BOL("Bugün ne yok", "What is missing today",
-      L(P("İş ortağı sonucu yok. " + UCRETSIZ_YOK_TR, "There is no client result. " + UCRETSIZ_YOK_EN, "XJUqWH34"),
+      L(P("İş ortağı sonucu yok. " + VAKA_ILK_TR, "There is no client result. " + VAKA_ILK_EN, "XJUqWH34"),
         P("Hareket defteri canlı akışa bağlı değilken basılı son durumu gösterir ve bunu sayfanın üstünde yazar.",
           "While the live feed is not connected, the movement log shows its last printed state and says so at the top of the page.",
           "a0GjG6td"),
@@ -837,24 +825,24 @@ VAKA = dict(
   karisiklik=P("Marka sorusu, Recla'nın adını taşıyan tek soru. Tablo, motorların bu soruya verdiği cevapta Recla'nın yerine ya da yanında öne sürdüğü adları cevaptan birebir alıntıyla gösterir. Başka markalar hakkında bir yargı değildir, yalnız ölçülen olgudur: {karisan_n_tr} motor adı karıştırdı, karıştırmayan tek motor ChatGPT.",
                "The brand question is the only question that carries Recla's name. The table shows the names the engines put forward instead of, or next to, Recla in their answer to it, with a verbatim quote from the answer. It is not a judgment about other brands, only the measured fact: {karisan_n_en} engines mixed the name up, and ChatGPT was the only one that did not.",
                "XJUqWH34"),
-  ordu_giris=P("Bu iş bir robot ekibiyle yapılıyor; ekip burada aynı işi paylaşan robotların düzeni demek: bir lider robot işi böler, asistan robotlar parçalarını yapar. Lider robot GEO Robotu; asistanları ölçer, cevap yazar, teknik düzeltir, otoriteyi hazırlar. Her satırın durumu gerçek hâliyle yazılı; kurulmamış olan kurulmadı der.",
-               "This work is done by a robot team; the team here means the set of robots that share this job: a lead robot splits the work and assistant robots do the parts. The lead robot is the GEO Robot; its assistants measure, write answers, fix the technical side and prepare authority. Each row states its real status; what isn't built says not built.",
+  ordu_giris=P("Bu iş bir robot ordusuyla yapılıyor; ordu burada aynı işi paylaşan robotların düzeni demek: bir komutan robot işi böler, asistan robotlar parçalarını yapar. Komutan GEO Robotu; asistanları ölçer, cevap yazar, teknik düzeltir, otoriteyi hazırlar. Her satırın durumu gerçek hâliyle yazılı; kurulmamış olan kurulmadı der.",
+               "This work is done by a robot army; the army here means the set of robots that share this job: a commander robot splits the work and assistant robots do the parts. The commander is the GEO Robot; its assistants measure, write answers, fix the technical side and prepare authority. Each row states its real status; what isn't built says not built.",
                "XJUqWH34", "ormd8kWA"),
   # (rol_tr, rol_en, gorev_tr, gorev_en, durum_tr, durum_en, kanit_tr, kanit_en, iz)
   ordu=[
-    ("GEO Robotu · lider robot", "GEO Robot · lead robot",
+    ("GEO Robotu · komutan", "GEO Robot · commander",
      "Hedef soruları seçer, işi asistan robotlarına dağıtır, sonucu ölçümle kapatır.",
      "Picks the target questions, hands the work to its assistant robots and closes each job with a measurement.",
-     "Kurulu: kurulum robotunun yapay zekâ görünürlüğü yeteneği. Ekip düzeni 25 Eylül'de kuruldu; asistanlarını bugün işleri dağıtan lider robot Recla görevlendiriyor.",
-     "Installed: the setup robot's AI visibility skill. The team structure was set up on 25 September; today its assistants are assigned by Recla, the lead robot that hands out the work.",
+     "Kurulu: kurulum robotunun yapay zekâ görünürlüğü yeteneği. Ordu düzeni 25 Eylül'de kuruldu; asistanlarını bugün şef, yani işleri dağıtan lider robot Recla görevlendiriyor.",
+     "Installed: the setup robot's AI visibility skill. The army structure was set up on 25 September; today its assistants are assigned by Recla, the lead robot that hands out the work.",
      "[Recla'nın kadrosu](/robots) · [kurulum robotunun kaydı](/robots/kurulum/log)",
      "[Recla's crew page](/robots) · [the setup robot's log](/robots/kurulum/log)",
      ("biCkn4qo", "ormd8kWA")),
     ("Ölçüm robotu", "Measurement robot",
      "Aynı soruları aynı motorlara sorar; cevapta adı, gösterilen kaynakta ve arama havuzunda adresi sayar.",
      "Asks the same questions to the same engines; counts the name in the answer and the address in the shown sources and the search pool.",
-     "Kurulu: 25 Eylül ölçümünü o yaptı: Gemini'yi girişsiz web üzerinden, Google'ın yapay zekâ modunu ve özetini girişsiz aramayla ölçtü, Claude'u aynı gün yeniden ölçtü. Önceki ölçümler ekip kurulmadan, GEO Robotu'nun aynı yöntemiyle yapıldı. Gemini API anahtarının projesi hâlâ erişim reddi veriyor.",
-     "Installed: it ran the 25 September measurement: Gemini through the web without login, Google's AI Mode and AI Overviews through search without login, and Claude again on the same day. The earlier measurements were made before the team existed, with the GEO Robot's same method. The Gemini API key's project still returns an access denial.",
+     "Kurulu: 25 Eylül ölçümünü o yaptı: Gemini'yi girişsiz web üzerinden, Google'ın yapay zekâ modunu ve özetini girişsiz aramayla ölçtü, Claude'u aynı gün yeniden ölçtü. Önceki ölçümler ordu kurulmadan, GEO Robotu'nun aynı yöntemiyle yapıldı. Gemini API anahtarının projesi hâlâ erişim reddi veriyor.",
+     "Installed: it ran the 25 September measurement: Gemini through the web without login, Google's AI Mode and AI Overviews through search without login, and Claude again on the same day. The earlier measurements were made before the army existed, with the GEO Robot's same method. The Gemini API key's project still returns an access denial.",
      "Bu sayfadaki ölçüm tabloları", "The measurement tables on this page",
      ("biCkn4qo", "XJUqWH34")),
     ("Cevap robotu", "Answer robot",
@@ -867,8 +855,8 @@ VAKA = dict(
     ("Teknik robotu", "Technical robot",
      "Kurum etiketi (PCS Yazılım ile Recla ayrımı), sayfa başlıkları ve açıklamaları, llms.txt ve yapay zekâ tarayıcı erişimi.",
      "The organization tag (PCS Yazılım versus Recla), page titles and descriptions, llms.txt and AI crawler access.",
-     "Ekipten önce yapılan: llms.txt yayında (22 Eylül ölçümünde yoktu, 404; 24 Eylül'de açılıyordu, 200) ve 23 Eylül tarama ölçümünde robots.txt yapay zekâ tarayıcılarına özel bir engel taşımıyordu. Kendi işi (kurum etiketi, başlıklar ve açıklamalar) ayrı bir değişiklikte yapıldı ve 27 Eylül'de birleşti; markayı şirketten ayrı tanıtan JSON-LD düğümü (#marka) canlı sitede.",
-     "Done before the team: llms.txt is live (it did not exist in the 22 September measurement, 404, and opened on 24 September, 200), and in the 23 September crawl check robots.txt had no rule blocking AI crawlers by name. Its own work (the organization tag, titles and descriptions) was done in a separate change and merged on 27 September; the JSON-LD node that describes the brand separately from the company (#marka) is on the live site.",
+     "Ordudan önce yapılan: llms.txt yayında (22 Eylül ölçümünde yoktu, 404; 24 Eylül'de açılıyordu, 200) ve 23 Eylül tarama ölçümünde robots.txt yapay zekâ tarayıcılarına özel bir engel taşımıyordu. Kendi işi (kurum etiketi, başlıklar ve açıklamalar) ayrı bir değişiklikte yapıldı ve 27 Eylül'de birleşti; markayı şirketten ayrı tanıtan JSON-LD düğümü (#marka) canlı sitede.",
+     "Done before the army: llms.txt is live (it did not exist in the 22 September measurement, 404, and opened on 24 September, 200), and in the 23 September crawl check robots.txt had no rule blocking AI crawlers by name. Its own work (the organization tag, titles and descriptions) was done in a separate change and merged on 27 September; the JSON-LD node that describes the brand separately from the company (#marka) is on the live site.",
      "[llms.txt](/llms.txt)", "[llms.txt](/llms.txt)",
      ("TBhS34km", "tgbi10vb")),
     ("Otorite robotu", "Authority robot",
@@ -996,8 +984,8 @@ TEK_KAYNAK = [
        "Sonraki işlerin fiyatının nasıl verildiği [fiyat sayfasında](%s)." % S109, "How later work is priced: [the price answer](%s)." % S12),
     _T((5, 10), DEFTER_TR, "Failed and erroring items are listed too; client names and file paths are never printed.", "", ""),
     _T((5, 10), RAPOR_TR, RAPOR_EN, "", ""),
-    _T((4, 11), ILK_SEN_TR, ILK_SEN_EN, "Fiyatın ayrıntısı [fiyat sayfasında](%s)." % S109, "The price in detail: [the price answer](%s)." % S12),
-    _T((4,), VAKA_ILK_TR, VAKA_ILK_EN, "Fiyatın ayrıntısı [fiyat sayfasında](%s)." % S109, "The price in detail: [the price answer](%s)." % S12),
+    # Zincir vaka (29 Eyl 19:11): ILK_SEN ve VAKA_ILK aynı cümle oldu (ücretsiz ilk vaka kalktı); işaret vaka sayfasına.
+    _T((4, 5, 10, 11), VAKA_ILK_TR, VAKA_ILK_EN, "Recla'nın ilk vakası [vaka sayfasında](/vaka/zincir).", "Recla's first case: [the case page](/vaka/zincir)."),
     _T((104, 11), "Ama zaten işini yapan ve yorumu olan bir işletme gerekir; görünürlük, olmayan bir işi var etmez.",
        "But it needs a business that already does the work and has reviews; visibility can't create a business that isn't there.",
        "Kime uyduğu [küçük işletme sayfasında](%s)." % S104, "Who it fits: [is Recla a fit](%s)." % S11),
@@ -1011,9 +999,9 @@ TEK_KAYNAK = [
     _T((105,), "Recla'da bugün hazır olan hizmet teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçen ve sitesinin hazırlığını denetleyen bir rapor.",
        "What Recla has ready today is a diagnosis: a report that measures whether a business is named in AI answers and checks how ready its site is.",
        "Recla'da bugün hazır olan: [görünürlük teşhisi](%s)." % S105, "What Recla has ready today: [the visibility diagnosis](%s)." % S105),
-    _T((104,), "İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi).",
-       "The Starter's price is given in the call, after the scope is written.",
-       "İlk projenin karşılığı [fiyat sayfasında](%s)." % S109, "What the first project asks in return: [the price answer](%s)." % S12),
+    _T((104,), "Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir iş ortağı sonucu değil.",
+       "Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
+       "Recla'nın ilk vakası [vaka sayfasında](/vaka/zincir).", "Recla's first case: [the case page](/vaka/zincir)."),
     _T((104,), "Recla, alıcıların yapay zekâya soracağı soruları altı cevap motoruna (Claude, ChatGPT, Perplexity, Gemini, Google'ın yapay zekâ modu ve özeti) sordu ve cevapları kaydetti.",
        "Recla asked the questions customers would put to AI to six answer engines (Claude, ChatGPT, Perplexity, Gemini, Google's AI Mode and AI Overviews) and recorded the answers.",
        "Recla'nın ölçümünde soruda adı geçmediğinde hiçbir motor Recla'yı anmadı.", "In Recla's measurement no engine named Recla unprompted."),
@@ -1036,16 +1024,7 @@ TEK_KAYNAK = [
     _T((112,), "Sonuç: marka adı geçmeyen {o3_marka_disi_n} soruda Recla hiçbir asistanın cevabında anılmadı: 24 Eylül'de Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}; 25 Eylül'de Gemini {o4_md_gemini}, Google'ın yapay zekâ modu {o4_md_aimode}, özeti {o4_md_aio}; yani 11 sorunun hiçbirinde.",
        "Result: in the {o3_marka_disi_n} questions that do not contain its name, Recla was not named in any assistant's answer: on 24 September Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}; on 25 September Gemini {o4_md_gemini}, Google's AI Mode {o4_md_aimode}, AI Overviews {o4_md_aio}; that is, in none of the 11 questions.",
        "", ""),
-    _T((108,), "Ücretsiz iş yok: yalnız teşhis görüşmesi ücretsiz.",
-       "There is no free work: only the diagnosis call is free.",
-       "Recla'nın nasıl çalıştığı [Recla nedir sayfasında](%s)." % S108, "How Recla works: [what Recla is](%s)." % S108),
-    _T((108,), "Karşılığında işletme, işin adıyla yayımlanmasına izin verir, sonuç önce ve sonra ölçülür ve işletme kısa bir görüş cümlesi yazar.",
-       "In return the business allows the work to be published under its name, the result is measured before and after, and the business writes a short testimonial.",
-       # iddia eşleme (S75b, 27 Eyl): 11 sayfa "Fiyatın ayrıntısı fiyat sayfasında" diyor; fiyat sayfası (109) karşılığı da söyler
-       {109: "İlk vakanın karşılığında işletme adıyla yayımlanmaya izin verir; öncesi ve sonrası ölçülür, kısa bir görüş cümlesi yazar.", "*": ""},
-       {109: "In return for the first case, the business lets the work be published under its name; the before and after are measured, and it writes a short testimonial.", "*": ""}),
-    _T((109,), "Ek kârın nasıl ölçüleceği sitede ayrıntılı yazmıyor; sitede yazan, başlangıç sayısının teşhiste ölçüldüğü.",
-       "How the added profit is measured isn't described in detail on the site; what the site says is that the starting number is measured in the diagnosis.", "", ""),
+    # Zincir vaka (29 Eyl 19:11): 108'in eski iki kaydı (ilk vakanın kendisi ve karşılığı) kalktı; cümleleri sayfada yok (zincir_metin).
     _T((109,), "Recla'nın robotu bugün bir işletmenin yapay zekâ cevaplarında adıyla anılmasını sağlayamıyor; Recla'nın [robot listesi](/robots) de bunu böyle yazıyor.",
        "Recla's robot can't make a business get named in AI answers today; Recla's [list of robots](/robots) says so too.", "", ""),
     _T((10, 5), "[Recla'nın kadrosu](/robots): hizmet satırlarının her biri ya kurulu ya inşa ediliyor der ve kaynak izini taşır.",
@@ -1071,7 +1050,7 @@ TEK_KAYNAK = [
 # --- öz-denetim 2 (27 Eyl): TEK KAYNAK dile göre (TR ve EN ayrı ev), işaretler tam cümle ------------------------------
 # Aynı TR cümlesinin evi TR sayfası, EN'sinin evi EN sayfası olabilir: iki ayrı sayfada aynı dilde tam hâli kalmaz.
 S1 = _C + "stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir"
-_FIYAT_ISARET = ("Fiyatın ayrıntısı [fiyat sayfasında](%s) yazılı." % S109, {
+_FIYAT_ISARET = ("Fiyatın nasıl verildiği [fiyat sayfasında](%s) yazılı." % S109, {
     # öz-denetim 3 (27 Eyl): "…: the price answer." kalıbı yerine her sayfada kendi cümlesi
     1: "For Recla's prices, read [the answer on what GEO and automation cost](%s)." % S109,
     2: "For what the diagnosis and later work cost, see [the pricing answer](%s)." % S12,
@@ -1104,10 +1083,6 @@ _duzelt("Recla'nın [robots.txt'i]", yerine_tr="Recla'nın robots.txt kuralları
 _duzelt("Yöntem: her soru", yerine_tr="Yöntem ve sorular [Recla'nın ölçüm sayfasında](/vaka/recla-geo) yazılı.", yerine_en="The method and the questions are on [Recla's measurement page](/vaka/recla-geo).")
 _duzelt("Recla kendi adını ölçüyor", yerine_tr="Recla kendi adını da ölçüyor; sonuç [Recla önce Recla için](/vaka/recla-geo) sayfasında.",
         yerine_en="Recla measures its own name too; the result is on [Recla first, for Recla](/vaka/recla-geo).")
-_duzelt("Ücretsiz iş yok: yalnız teşhis", yerine_tr={109: "Ücretsiz iş yok: yalnız teşhis görüşmesi ücretsiz.",
-                                           "*": "Recla'nın nasıl çalıştığı [Recla nedir sayfasında](%s) yazılı." % S108},
-        yerine_en={109: "There is no free work: only the diagnosis call is free.",
-                   "*": "How Recla works is on [the Recla overview page](%s)." % S108})
 _duzelt("[Recla'nın kadrosu](/robots)", yerine_tr="Kanıt ve kayıtlar [kanıt cevabında](%s) sıralı." % S5, yerine_en="Proof and logs are listed in [the proof answer](%s)." % S10)
 _duzelt("Recla'nın çıkış varsayımı şu", yerine_tr="Alıcı kaçağının tanımı [kendi sayfasında](%s) yazılı." % S101, yerine_en="What a customer leak is, is explained on [its own page](%s)." % S101)
 _duzelt("Recla (recla.app), İstanbul Küçükçekmece", yerine_tr="Recla'yı sunan şirket [Recla nedir sayfasında](%s) anlatılıyor." % S108,
@@ -1120,12 +1095,9 @@ TEK_KAYNAK += [
     _T1((11,), None, "What you get and where your price came from sit on the same page.", "", "What you get and the price sit on one page."),
     _T1((1,), None, "Client results are still zero; the robot records on the site are proxy evidence.", "", "Client results are zero so far; the robot records are proxy evidence."),
     _T1((12,), None, "The honest way is to measure the same questions before and after, with the same method.", "", "Honest measurement: same questions, same method, before and after."),
-    _T1((101,), None, "Find the broken spot, fix one thing, then wait for the data.", "", "Find the break, fix one thing, then wait for data."),
-    _T1((101,), None, "Included: a fifteen-minute call, a count of leaked customers, a one-page diagnosis, one project recommendation.",
-        # öz-denetim 6 (27 Eyl): recla-nedir (108) TR listeyi taşıyor; EN de taşır ("The counting method" öncülsüz kalıyordu)
-        "", {108: "What the diagnosis includes: a fifteen-minute call, a count of leaked customers, a one-page diagnosis and one project recommendation.",
-             "*": "What the diagnosis includes is on [the buyer-leak page](%s)." % S101}),
-    _T1((108,), None, "There is no free work: only the diagnosis call is free.", "", "There is no free work: only the diagnosis call is free."),
+    _T1((101,), UC_ADIM_TR, UC_ADIM_EN, "Üç adım: teşhis, kurulum, takip.", "Three steps: diagnose, build, follow up."),
+    # 1 Eki (onarim/kur-cevap): Landing v6 cümleleri; EN ≥12 sözcük, evi tek sayfa
+    _T1((101,), "Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır.", "In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too.", "Teşhisin kapsamı [alıcı kaçağı sayfasında](%s) yazılı." % S101, "What the diagnosis covers is on [the customer-leak page](%s)." % S101),
     # bileşik: stratejik satış (1) ev; "Recla iyi mi?" (11) sayfasında işaret
     _T1((1,), "Karar verici listesi: " + LEAD_TR, "Decision-maker list: " + LEAD_EN,
         # öz-denetim 3 (27 Eyl): 11'de iki madde aynı işaretle bitiyordu; her madde kendi işini söyler, bağlantı bir kez

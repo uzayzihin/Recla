@@ -80,11 +80,11 @@ test('kur_cevap.py kapıyı yazmadan önce çağırır (kaynak)', () => {
 
 // öz-denetim 6: sayfa içi kısaltma dil- ve özne-duyarlı; tek dilde düşen üç cümle basılı EN'de duruyor
 // 1 Eki (onarim/kur-cevap): musteri-kacagi ve recla-nedir'in eski cümleleri Landing v6 ile siteden kalktı; aynı SSS birimlerinin bugünkü EN cümlesi
-test('kısaltma kuralı: istanbul EN c20 · musteri-kacagi EN c32 · recla-nedir EN c43 cümlelerini taşıyor', () => {
+test('kısaltma kuralı: istanbul EN c20 · musteri-kacagi EN c30 · recla-nedir EN c43 cümlelerini taşıyor', () => {
   const r = py(['-c', `
 import sys; sys.path.insert(0, "tools/kur"); import iddia_esle as IE
 for f, k, cumle in [("cevap/istanbul-yapay-zeka-ajansi.html", "c20", "It gives no result figures and no price."),
-                    ("cevap/musteri-kacagi-teshisi.html", "c32", "Or they called, and you got back too late."),   # tek tam: sayfa prototip metni (P testiyle aynı)
+                    ("cevap/musteri-kacagi-teshisi.html", "c30", "Money in = traffic + a way for that traffic to convert."),
                     ("cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "c43", "What a customer leak is, is explained on")]:
     TR, EN = IE.sozluk(open(f, encoding="utf-8").read())
     print(f, k, cumle in IE.md(EN[k]))

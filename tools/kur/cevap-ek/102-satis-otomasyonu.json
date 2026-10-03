@@ -227,8 +227,8 @@
      "Satış otomasyonu ne kadar tutar?",
      "How much does sales automation cost?"
     ],
-    "tr": "Tutarı kapsam belirler: kaç adım, kaç kanal, hangi araç. Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir. Recla'da teşhis ücretsizdir. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı. İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi).",
-    "en": "The scope sets the cost: how many steps, how many channels, which tools. A price means nothing without scope; that's why the price comes after the scope. At Recla the diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing. The Starter's price is given in the call, after the scope is written.",
+    "tr": "Tutarı kapsam belirler: kaç adım, kaç kanal, hangi araç. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir iş ortağı sonucu değil.",
+    "en": "The scope sets the cost: how many steps, how many channels, which tools. Without the scope a price means nothing, so there are no prices on this page. The price of the Starter and of the subscription is given in the call, after the scope is written. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -293,8 +293,8 @@
      "Recla bunu benim için kurar mı?",
      "Will Recla set this up for me?"
     ],
-    "tr": "Bu sayfadaki satış parçaları bugün Recla'nın kendi satışında çalışıyor. İşletmelere sunulan teklif ise şu: önce on beş dakikalık ücretsiz müşteri kaçağı teşhisi, sonra parayı getiren tek proje. Ücretsiz teşhis bir kezdir. İlk projeden sonra isteyen aylık aboneliğe geçer: ay-be-ay, yıllık kilit yok, fiyatı görüşmede ölçülen ek kârdan hesaplanır; abonelikte teşhis, kurulum ve müşteri bulma her ay sürer. İş ortağı sonucu henüz sıfır.",
-    "en": "The sales parts on this page run on Recla's own sales today. The offer to businesses is this: first a free fifteen-minute buyer-leak diagnosis, then the one project that brings in money. The free diagnosis happens once. After the Starter, you can move to the monthly subscription: month to month, no yearly lock-in, at least $5,000 per month; with it, diagnosis, setup and buyer finding continue every month. Client results are still zero.",
+    "tr": "Bu sayfadaki satış parçaları bugün Recla'nın kendi satışında çalışıyor. İşletmelere sunulan teklif ise şu: önce on beş dakikalık alıcı kaçağı teşhisi, sonra parayı getiren tek proje. Teşhis bir kezdir. İlk projeden sonra isteyen aylık aboneliğe geçer: ay-be-ay, yıllık kilit yok, fiyatı kapsam yazıldıktan sonra görüşmede verilir; abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer. İş ortağı sonucu henüz sıfır.",
+    "en": "The sales parts on this page run on Recla's own sales today. The offer to businesses is this: first a fifteen-minute customer-leak diagnosis, then the one project that brings in money. The diagnosis happens once. After the first project, you can move to a monthly subscription: month to month, no yearly lock-in, priced in the call after the scope is written; with it, diagnosis, setup and customer finding continue every month. Client results are still zero.",
     "iz": [
      "y7Od6Ha0",
      "XJUqWH34"
@@ -319,9 +319,8 @@
   "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
   "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer.",
   "13 hizmet satırından 2’si kurulu",
-  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
-  "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",
-  "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
+  "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "The price of the Starter and of the subscription is given in the call, after the scope is written.",
   "telefonla arama ve sitedeki konuşma düğmesi henüz açık değil",
   "phone calling and the talk button on the site are not open yet"
  ],

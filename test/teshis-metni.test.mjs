@@ -150,7 +150,7 @@ test('2 · kırmızı örnekler: yasak söz, eksik cümle, eski paket geri gelir
   const index = oku('index.html');
   assert.deepEqual(cumleSorunlari('index.html', index, 2, true), []);
   assert.equal(cumleSorunlari('index.html', index.replaceAll(TR, TR.replace('Başlangıç ya da ', '')), 2, true).length, 1);
-  assert.equal(cumleSorunlari('randevu.html', oku('randevu.html').replace(TR, ''), 1, false).length, 1);
+  assert.equal(cumleSorunlari('randevu.html', oku('randevu.html').replaceAll(TR, ''), 1, false).length, 1);   // tek tam: EN katmanı cümleyi data-tr niteliğinde de taşır
   // zincir-vaka kapısı eski paketi artık istisna saymıyor (#120 SONUC K1 satırı kalktı)
   assert.equal(ucretsizSorunlari('yatirimci.html', '{"paket": {"ad": "Pilot", "ucret": "ücretsiz, yalnız ilk vaka için; karşılığı vaka izni"}}').length, 1);
   assert.equal(ucretsizSorunlari('randevu.html', `<p>${TR}</p>`).length, 0);
