@@ -662,6 +662,12 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList
   <h3 data-tr="1.4. Ödeme Verileri" data-en="1.4. Payment Data">1.4. Ödeme Verileri</h3>
   <p data-tr="Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz." data-en="Recla doesn&#x27;t take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.">Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.</p>
 
+  <!-- kur_hukuk:teshis -->
+  <h3 id="teshis">1.5. Teşhis Formu ve Teşhis Kutusu</h3>
+  <p>Ana sayfadaki teşhis formuna yazdığınız ad, telefon, işletme adı, e-posta (isteğe bağlı), e-postayla haber alma tercihi (isteğe bağlı) şu yoldan işlenir: Vercel (Frankfurt) → Amazon Web Services (AWS Frankfurt) → Supabase (Frankfurt) → Resend (İrlanda).</p>
+  <p>Teşhis kutusuna yazdığınız işletme adı, şehir ile IP adresinizin anahtarlı özeti (günlük kullanım sınırı için) şu yoldan işlenir: Vercel (Frankfurt) → Amazon Web Services (AWS Frankfurt) → Google Gemini (████).</p>
+  <!-- /kur_hukuk:teshis -->
+
   <h2 data-tr="2. Verilerin İşlenme Amacı" data-en="2. Purpose of Processing">2. Verilerin İşlenme Amacı</h2>
   <p data-tr="Kişisel verileriniz aşağıdaki amaçlarla işlenir:" data-en="Your personal data is processed for the following purposes:">Kişisel verileriniz aşağıdaki amaçlarla işlenir:</p>
   <ul>
@@ -682,13 +688,17 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList
       <tr><th data-tr="Hizmet" data-en="Service">Hizmet</th><th data-tr="Amaç" data-en="Purpose">Amaç</th><th data-tr="Lokasyon" data-en="Location">Lokasyon</th></tr>
     </thead>
     <tbody>
-      <tr><td data-tr="Supabase (PostgreSQL)" data-en="Supabase (PostgreSQL)">Supabase (PostgreSQL)</td><td data-tr="Veri saklama, kimlik doğrulama" data-en="Data storage, authentication">Veri saklama, kimlik doğrulama, teşhis formu kayıtları</td><td data-tr="AWS eu-central-1 · Frankfurt / Almanya" data-en="AWS eu-central-1 · Frankfurt / Germany">AWS eu-central-1 · Frankfurt / Almanya</td></tr>
+      <tr><td data-tr="Supabase (PostgreSQL)" data-en="Supabase (PostgreSQL)">Supabase (PostgreSQL)</td><td data-tr="Veri saklama, kimlik doğrulama, teşhis formu kayıtları" data-en="Data storage, authentication, diagnosis form records">Veri saklama, kimlik doğrulama, teşhis formu kayıtları</td><td data-tr="AWS eu-central-1 · Frankfurt / Almanya" data-en="AWS eu-central-1 · Frankfurt / Germany">AWS eu-central-1 · Frankfurt / Almanya</td></tr>
       <tr><td data-tr="Amazon Web Services (AWS EC2)" data-en="Amazon Web Services (AWS EC2)">Amazon Web Services (AWS EC2)</td><td data-tr="İş orkestrasyonu sunucusu (n8n)" data-en="Workflow orchestration server (n8n)">İş orkestrasyonu sunucusu (n8n)</td><td data-tr="Frankfurt / Almanya" data-en="Frankfurt / Germany">Frankfurt / Almanya</td></tr>
       <tr><td data-tr="Vercel" data-en="Vercel">Vercel</td><td data-tr="Web sayfaları ve form verisini işleyen fonksiyonlar" data-en="Functions that process web pages and form data">Web sayfaları ve form verisini işleyen fonksiyonlar</td><td data-tr="Global CDN · formlar Frankfurt / Almanya" data-en="Global CDN · forms in Frankfurt / Germany">Global CDN · formlar Frankfurt / Almanya</td></tr>
-      <tr><td data-tr="Anthropic" data-en="Anthropic">Anthropic</td><td data-tr="Recla (Claude API) için AI işlemleri" data-en="AI processing for Recla (Claude API)">Recla (Claude API) için yedek yapay zekâ işlemleri</td><td data-tr="AWS" data-en="AWS">AWS</td></tr>
+      <tr><td data-tr="Google (Gemini API)" data-en="Google (Gemini API)">Google (Gemini API)</td><td data-tr="Yapay zekâ metin üretimi: teşhis kutusu cevabı ve Recla asistanı" data-en="AI text generation: the diagnosis box answer and the Recla assistant">Yapay zekâ metin üretimi: teşhis kutusu cevabı ve Recla asistanı</td><td data-tr="████" data-en="████">████</td></tr>
+      <tr><td data-tr="Anthropic" data-en="Anthropic">Anthropic</td><td data-tr="Recla (Claude API) için yedek yapay zekâ işlemleri" data-en="Backup AI processing for Recla (Claude API)">Recla (Claude API) için yedek yapay zekâ işlemleri</td><td data-tr="AWS" data-en="AWS">AWS</td></tr>
       <tr><td data-tr="Resend" data-en="Resend">Resend</td><td data-tr="E-posta gönderim altyapısı" data-en="Email sending infrastructure">E-posta gönderim altyapısı</td><td data-tr="eu-west-1 / İrlanda" data-en="eu-west-1 / Ireland">eu-west-1 / İrlanda</td></tr>
       <tr><td data-tr="Meta (WhatsApp/Instagram)" data-en="Meta (WhatsApp/Instagram)">Meta (WhatsApp/Instagram)</td><td data-tr="Kullanıcı kendi bağladıysa mesaj kanalı" data-en="Messaging channel, if the user connected it">Kullanıcı kendi bağladıysa mesaj kanalı</td><td data-tr="Global" data-en="Global">Global</td></tr>
-      <tr><td data-tr="Google (Places API)" data-en="Google (Places API)">Google (Places API)</td><td data-tr="Kullanıcı kendi key&#x27;iyle lead arama" data-en="Lead search with the user&#x27;s own key">Kullanıcı kendi anahtarıyla lead arama</td><td data-tr="Global" data-en="Global">Global</td></tr>
+      <tr><td data-tr="Google (Places API)" data-en="Google (Places API)">Google (Places API)</td><td data-tr="Kullanıcı kendi anahtarıyla lead arama" data-en="Lead search with the user&#x27;s own key">Kullanıcı kendi anahtarıyla lead arama</td><td data-tr="Global" data-en="Global">Global</td></tr>
+      <tr><td data-tr="Hunter.io" data-en="Hunter.io">Hunter.io</td><td data-tr="Kullanıcı kendi anahtarıyla e-posta zenginleştirme" data-en="Email enrichment with the user&#x27;s own key">Kullanıcı kendi anahtarıyla e-posta zenginleştirme</td><td data-tr="████" data-en="████">████</td></tr>
+      <tr><td data-tr="Vapi" data-en="Vapi">Vapi</td><td data-tr="Sesli görüşme (robotla konuş sayfası) ve arama özeti" data-en="Voice call (talk-to-the-robot page) and call summary">Sesli görüşme (robotla konuş sayfası) ve arama özeti</td><td data-tr="████" data-en="████">████</td></tr>
+      <tr><td data-tr="Cal.com" data-en="Cal.com">Cal.com</td><td data-tr="Randevu kaydı" data-en="Appointment booking">Randevu kaydı</td><td data-tr="████" data-en="████">████</td></tr>
     </tbody>
   </table>
 

@@ -115,6 +115,7 @@ K59B_OZEL = [  # önce özel kalıplar (anlam korunur), sonra genel ek çekimler
     ('Recla şefin konuşmasından', "lider robot Recla'nın konuşmasından"),
     ('Recla şefinin', "Recla'nın"),  # /robots/organizasyon/log açıklaması 150-160 harf sınırında kalır
     ('adlı 22 · ordu 5 ·', 'adlı 22 · GEO ekibi 5 ·'),
+    ('içerik ordusu', 'içerik ekibi'), ('İçerik ordusu', 'İçerik ekibi'),  # tek tam (3 Eki): canlının /robots + içerik günlüğü
     ('Robot ordusunun bedeni', 'Robot ekibinin bedeni'),
     ('GEO ordusunun', 'GEO ekibinin'), ('GEO ordusu', 'GEO ekibi'),
     ('Ordu: GEO Robotu ve asistan robotları', 'Ekip: GEO Robotu ve asistan robotları'),
@@ -136,7 +137,7 @@ K59B_GENEL = [(r'(?<![%s])şefinin(?![%s])' % (_H, _H), 'lider robotunun'), (r'(
               (r'(?<![%s])Şefin(?![%s])' % (_H, _H), 'Lider robotun'), (r'(?<![%s])şef(?![%s])' % (_H, _H), 'lider robot'),
               (r'(?<![%s])Şef(?![%s])' % (_H, _H), 'Lider robot')]
 K59B_KALAN = [r'(?<![%s"\-])[Oo]rdu(?:su|sunun|suyla|dan|nun)?(?![%s"])' % (_H, _H), r'[Kk]omutan', r'\b[Cc]ommander', r'\b[Cc]hief\b',
-              r'(?<![%s])[Şş]ef(?:in|inin|i|e)?(?![%s])' % (_H, _H), r'\b[Aa]rmy\b(?<!Subagents Army)']
+              r'(?<![%s])[Şş]ef(?:in|inin|i|e)?(?![%s])' % (_H, _H), r'\b[Aa]rmy\b(?<!Subagents Army)(?!\.mjs)']  # army.mjs = araç dosya adı (kadro araç listesi)
 
 
 def k59b():
