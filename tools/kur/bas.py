@@ -49,9 +49,36 @@ def sayfa_dugumu(a):
 # Aşama 1 (3 Eki) · anatomik bulgu 2: ana sayfada cümle sonundaki 8 karakterli kaynak izi kodu ziyaretçiye düz metin olarak
 # görünüyordu (54 adet). Kod data-k özniteliğine taşınır, görünen yalnız küçük üçgen işaret (kur_landing LANDING_CSS .k[data-k]);
 # baloncuk aynı (kimlikler3.js kimliği önce data-k'den okur). Kapılar (çip sözlüğü dahil) DÖNÜŞÜMDEN ÖNCE koşar, sonra yeniden.
-KOD_IZ = re.compile(r'<code class="k">([^<]+)</code>')
+# PR #130 onarım (4 Eki, TEK-TAM-SONUC §4/§8 m.1): desen /yatirimci ders() betiğindeki JS birleştirmesini (' <code class="k">' +
+# esc(k) + "</code>") kimlik sandı, data-k="' + esc(k) + "" yazdı → satır içi betik SyntaxError, ders() hiç koşmadı. Şimdi iki yol:
+# betik DIŞINDA kimlik düz metindir (tırnak/artı içeremez, öznitelik kaçışlı); betik İÇİNDE yalnız birleştirme biçimi dönüşür ve
+# eklenen metin çevreleyen JS dizgesinin tırnağına göre kaçışlanır (JSON.stringify eşdeğeri). Betikte dönüşmeyen kod kalırsa DURUR.
+KOD_IZ = re.compile(r'<code class="k">([^<\'"+]+)</code>')
+KOD_IZ_JS = re.compile(r'''<code class="k">(['"])\s*\+\s*([^'"+<>]+?)\s*\+\s*(['"])</code>''')
+_BETIK = re.compile(r"(<script\b[^>]*>)(.*?)(</script\s*>)", re.S | re.I)
+def _js_dizge_ici(metin, tirnak):
+    """metni tirnak ile sınırlı bir JS dizgesinin İÇİNE yazılacak biçime kaçışlar."""
+    return metin.replace("\\", "\\\\").replace(tirnak, "\\" + tirnak)
+def _isaret_js(m):
+    q1, ifade, q2 = m.groups()
+    return ('<code class="k" data-k="'.replace(q1, "\\" + q1) + q1 + " + " + ifade.strip() + " + " + q2
+            + _js_dizge_ici('" title="Kaynak İzi"></code>', q2))
 def kod_isaret(d):
-    return KOD_IZ.sub(lambda m: '<code class="k" data-k="%s" title="Kaynak İzi"></code>' % m.group(1), d)
+    import html as _h
+    def html_kesit(x):
+        return KOD_IZ.sub(lambda m: '<code class="k" data-k="%s" title="Kaynak İzi"></code>'
+                          % _h.escape(_h.unescape(m.group(1)), quote=True), x)
+    def betik(m):
+        ic = KOD_IZ_JS.sub(_isaret_js, m.group(2))
+        if '<code class="k">' in ic:
+            raise SystemExit("bas.py: satır içi betikte dönüşmeyen kaynak izi kodu kaldı (%r). BASILMADI"
+                             % ic[ic.index('<code class="k">'):][:80])
+        return m.group(1) + ic + m.group(3)
+    out, i = [], 0
+    for m in _BETIK.finditer(d):
+        out.append(html_kesit(d[i:m.start()])); out.append(betik(m)); i = m.end()
+    out.append(html_kesit(d[i:]))
+    return "".join(out)
 
 _AY_EN = {1:"January",2:"February",3:"March",4:"April",5:"May",6:"June",7:"July",8:"August",9:"September",10:"October",11:"November",12:"December"}
 def son_isle(d, ad="index.html"):
