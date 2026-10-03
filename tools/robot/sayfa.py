@@ -681,6 +681,7 @@ def _log_metin_kapisi(ad, doc, m):
     if "—" in metin:
         raise SayfaDurdu("kalici günlük %s: em dash. BASILMADI" % ad)
     govde = doc.split('<main class="sayfa">', 1)[-1].split("</main>", 1)[0]
+    govde = re.sub(r"<header\b.*?</header>", "", govde, flags=re.S)   # tek tam: ortak site menüsü (R2 · GEO · The Run Keyboard) sayfa metni değil
     izinli = {"/", "/app", "/robots", "/kvkk", "/iletisim", "/robots/%s/kosular.json" % ad, "/robots#robot-%s" % ad}   # /app: R2 menü girişi (kur_ortak giris)
     dis = [h for h in re.findall(r'href="([^"]*)"', govde) if h not in izinli]
     if dis:

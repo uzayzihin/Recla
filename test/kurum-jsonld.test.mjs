@@ -28,9 +28,10 @@ const ISTISNA = {};
 // knowsAbout → [sayfa, sitede görünen cümle]. Değer yalnız cümlesi görünür metinde varsa geçer.
 const KAYNAK = {
   // F5 kelime haritası (tools/kur/kur_kelime.py:5-9, AD-TABLOSU-SONUC): müşteri → alıcı/aday; anahtar ve cümle kur_kelime.donustur ile çevrildi
-  'Alıcı kaçağı teşhisi': ['index.html', 'On beş dakikalık alıcı kaçağı teşhisini al'],
+  'Alıcı kaçağı teşhisi': ['index.html', 'Alıcı kaçağı teşhisi: on beş dakikalık görüşme.'],   // tek tam: CTA #130 'ücretsiz teşhisi al' oldu; aynı hizmetin görünür cümlesi
   'Tek proje kurulumu': ['index.html', 'Parayı getiren tek proje kurulur'],
   'Aday bulma': ['index.html', 'Abonelikte teşhis, kurulum ve aday bulma ay ay sürer.'],
+  'Alıcı bulma': ['robots.html', 'Alıcı bulma robotu'],   // tek tam: kur_ortak.KNOWS_ABOUT 'Alıcı bulma' (canlı tabanlı /robots kartı)
   'Lead makinesi: doğrulanmış karar verici listesi': ['robots.html', 'Lead makinesi kurulu Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir.'],
   'Yapay zekâ görünürlüğü teşhisi': ['robots.html', 'Yapay zekâ görünürlüğü teşhisi kurulu İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer'],
 };
