@@ -1162,6 +1162,175 @@ export function kvkkFiltreleListe(emailler) {
 }
 
 
+// ------------------------------------------------- Bölge × adres türü kapısı
+
+// ⚠️ BULUNUŞ (3 Eki 2026, düzeltme turu §3.1): kvkkFiltresi Türkiye kuralıdır
+// ve her bölgede aynı uygulanıyordu; taslak istemi (index.ts kural 10) ise
+// "info@, support@ … adreslerine yazma" diyerek Türkiye'de yasal kümenin
+// TAMAMINI eliyordu → Türkiye alıcısında yazılabilir adres 0. Kural kaynağı:
+// ai-automation SKILL §0 "H (yerel hukuk) — her şeyi ezer"; Türkiye §2.1-§2.3,
+// öteki ülkeler references/10-outreach-hukuk-haritasi.md (9 Eyl fotoğrafı:
+// gönderimden önce güncel teyit şart, SKILL §2.4).
+//
+// Hücre değerleri: "İ" izinli · "Y" yasak · "B" boşluk (ders kural vermiyor —
+// serbest DEĞİL) · "Ş" şartlı (şart kodda ölçülemiyor: rıza, belgelenmiş
+// dengeleme testi, istisna kaydı). Otomatik yol yalnız "İ"de adres yazar.
+// Eşleme [TÜRETİLDİ]: rol kutusu ve kişi adlı kurumsal = tüzel kişi alıcı,
+// kişisel posta = birey / tek kişilik işletme.
+
+/** Kişisel posta sağlayıcıları — adres bir firmanın kendi kutusu değildir. */
+export const KISISEL_POSTA_ALANLARI = [
+  "gmail.com", "googlemail.com", "hotmail.com", "hotmail.com.tr", "outlook.com",
+  "outlook.com.tr", "live.com", "msn.com", "windowslive.com", "yahoo.com",
+  "yahoo.com.tr", "ymail.com", "icloud.com", "me.com", "mac.com", "aol.com",
+  "yandex.com", "yandex.com.tr", "yandex.ru", "mail.ru", "gmx.com", "gmx.net",
+  "gmx.de", "web.de", "proton.me", "protonmail.com", "mynet.com", "superonline.com",
+  "ttmail.com",
+];
+
+export const BOLGE_ADRES_KURALI = {
+  TR: { rol: "İ", kisi: "Y", kisisel: "Y", ad: "Türkiye (tacir/esnaf)",
+        dayanak: "SKILL §2.1-§2.3 · :279-281 · Yön. m.6/3, m.6/6",
+        sart: "İYS kaydı + ret kontrolü + m.8/2 alt bilgi + altı adım" },
+  US: { rol: "İ", kisi: "İ", kisisel: "İ", ad: "ABD", dayanak: "H:83 · :151 · :343-345",
+        sart: "doğru başlık · kimlik · fiziksel adres · çalışan opt-out" },
+  GB: { rol: "Ş", kisi: "Ş", kisisel: "Y", ad: "Birleşik Krallık", dayanak: "H:82 · :146 · :352-353",
+        tuzel: { rol: "İ", kisi: "İ" }, sart: "Ltd/LLP ise opt-out; sole trader birey gibi (rıza)" },
+  FR: { rol: "İ", kisi: "İ", kisisel: "Y", ad: "Fransa", dayanak: "H:75 · :106 · :360",
+        sart: "opt-out · alıcının mesleki rolüne uygun içerik · kimlik · kolay itiraz" },
+  NL: { rol: "B", kisi: "B", kisisel: "Y", ad: "Hollanda", dayanak: "H:76 · :361" },
+  IE: { rol: "B", kisi: "Y", kisisel: "Y", ad: "İrlanda", dayanak: "H:77 · :117 · :362" },
+  SE: { rol: "Ş", kisi: "Ş", kisisel: "Y", ad: "İsveç", dayanak: "H:78 · :121-122 · :363",
+        tuzel: { rol: "İ", kisi: "İ" }, sart: "yalnız tüzel kişi alıcı" },
+  DE: { rol: "Y", kisi: "Y", kisisel: "Y", ad: "Almanya", dayanak: "H:79 · :128 · :364" },
+  ES: { rol: "B", kisi: "İ", kisisel: "Y", ad: "İspanya", dayanak: "H:80 · :134 · :365",
+        sart: "yalnız alıcının mesleki faaliyeti hakkında" },
+  IT: { rol: "Y", kisi: "Y", kisisel: "Y", ad: "İtalya", dayanak: "H:81 · :140-141 · :368" },
+  CA: { rol: "Ş", kisi: "Ş", kisisel: "Y", ad: "Kanada", dayanak: "H:84 · :157 · :159 · :371" },
+  JP: { rol: "Ş", kisi: "Ş", kisisel: "Y", ad: "Japonya", dayanak: "H:88 · :184 · :377-378" },
+  AU: { rol: "Y", kisi: "Y", kisisel: "Y", ad: "Avustralya", dayanak: "H:89 · :190 · :383-384" },
+  NZ: { rol: "Ş", kisi: "Ş", kisisel: "B", ad: "Yeni Zelanda", dayanak: "H:90 · :197-198 · :388-390" },
+  BR: { rol: "Ş", kisi: "Ş", kisisel: "B", ad: "Brezilya", dayanak: "H:85 · :164 · :394-395" },
+  AR: { rol: "B", kisi: "B", kisisel: "B", ad: "Arjantin", dayanak: "H:86 · :402" },
+  SG: { rol: "İ", kisi: "İ", kisisel: "İ", ad: "Singapur", dayanak: "H:87 · :178 · :405",
+        sart: "<ADV> etiketi + çıkış yolu" },
+  AE: { rol: "Ş", kisi: "Ş", kisisel: "Ş", ad: "BAE/Dubai", dayanak: "H:91 · :204 · :410" },
+};
+
+const HUCRE_ANLAMI = {
+  Y: "yasak",
+  B: "boşluk — kural yok, serbest değil",
+  "Ş": "şartlı — şart (rıza / belgelenmiş test / istisna) otomatik ölçülemiyor",
+};
+const TUR_ADI = { rol: "rol kutusu", kisi: "kişi adlı kurumsal", kisisel: "kişisel posta" };
+
+/** Alan adının kök kısmı (www. ve .com.tr gibi iki parçalı uzantı dikkate alınır). */
+function kokAlan(alan) {
+  const p = trKatla(String(alan ?? "")).replace(/^www\./, "").split(":")[0].split(".").filter(Boolean);
+  if (p.length >= 3 && ["com", "org", "net", "gen", "biz", "info", "web", "av", "bel", "edu", "co", "ac", "gov"].includes(p[p.length - 2])) {
+    return p.slice(-3).join(".");
+  }
+  return p.slice(-2).join(".");
+}
+
+/**
+ * Adres türü: "rol" (kurumsal rol kutusu) · "kisi" (kişi adlı kurumsal) ·
+ * "kisisel" (kişisel posta sağlayıcısı) · "baska_alan" (firmanın sitesinden
+ * başka alan adı: ajans imzası vb.) · "gecersiz".
+ * @param {string} email
+ * @param {string} [alanAdi] firmanın sitesi/alan adı — verilirse karşılaştırılır
+ */
+export function adresTuru(email, alanAdi) {
+  const e = trKatla(String(email ?? "").trim());
+  const at = e.lastIndexOf("@");
+  if (at < 1 || at === e.length - 1) return "gecersiz";
+  const alan = e.slice(at + 1);
+  if (KISISEL_POSTA_ALANLARI.includes(alan)) return "kisisel";
+  if (alanAdi) {
+    const site = kokAlan(String(alanAdi).replace(/^[a-z]+:\/\//i, "").split("/")[0]);
+    if (site && kokAlan(alan) !== site) return "baska_alan";
+  }
+  return kvkkFiltresi(e).kabul ? "rol" : "kisi";
+}
+
+/**
+ * Lead'in alıcı bölgesi (ISO-3166 iki harf) — yalnız kayıtta YAZILI olandan:
+ * lead.bolge / lead.country / raw.country / Google Places addressComponents
+ * ("country" türü). Telefon öneki, alan adı uzantısı, arama dili TAHMİN
+ * sayılır, kullanılmaz. Bulunamazsa "" (bilinmiyor → en sıkı kural).
+ */
+export function leadBolgesi(lead) {
+  const iki = (v) => {
+    const s = String(v ?? "").trim().toUpperCase();
+    return /^[A-Z]{2}$/.test(s) ? s : "";
+  };
+  if (!lead || typeof lead !== "object") return "";
+  const dogrudan = iki(lead.bolge) || iki(lead.country) || iki(lead.raw?.country);
+  if (dogrudan) return dogrudan;
+  const parcalar = lead.raw?.addressComponents ?? lead.raw?.address_components ?? [];
+  for (const p of Array.isArray(parcalar) ? parcalar : []) {
+    if (Array.isArray(p?.types) && p.types.includes("country")) {
+      return iki(p.shortText ?? p.short_name);
+    }
+  }
+  return "";
+}
+
+/**
+ * ⛔ BÖLGE × ADRES TÜRÜ KAPISI — adres yazılmadan/önerilmeden önce.
+ * Bölge bilinmiyorsa en sıkı kural: adres yazılmaz (SKILL §2.4 kök soru:
+ * "alıcı nerede oturuyor ve hukuki biçimi ne?" — cevap gelmeden kanal yok).
+ * @param {string} email
+ * @param {string} bolge ISO iki harf ("" = bilinmiyor)
+ * @param {{bicim?: "tuzel"|"tuketici", alanAdi?: string}} [ops]
+ * @returns {{kabul:boolean, tur:string, bolge:string, sebep:string, dayanak:string}}
+ */
+export function bolgeAdresKapisi(email, bolge, ops = {}) {
+  const b = String(bolge ?? "").trim().toUpperCase();
+  const tur = adresTuru(email, ops.alanAdi);
+  const sonuc = (kabul, sebep, dayanak = "") => ({ kabul, tur, bolge: b, sebep, dayanak });
+  if (tur === "gecersiz") return sonuc(false, "geçersiz adres");
+  if (tur === "baska_alan") return sonuc(false, "adres firmanın alan adında değil (ajans/üçüncü kişi)");
+  if (!b) {
+    return sonuc(false, "alıcının bölgesi bilinmiyor — en sıkı kural: adres yazılmaz", "SKILL §2.4");
+  }
+  const k = BOLGE_ADRES_KURALI[b];
+  if (!k) {
+    return sonuc(false, `${b} hukuk haritasında yok — komşu ülkeden kural taşınmaz, adres yazılmaz`, "H:55 · :418-421");
+  }
+  if (b === "TR" && ops.bicim === "tuketici") {
+    return sonuc(false, "Türkiye · tüketici alıcı: soğuk gönderim yasak", "SKILL §2.1 (:136-139)");
+  }
+  const hucre = (ops.bicim === "tuzel" && k.tuzel?.[tur]) || k[tur];
+  if (hucre === "İ") {
+    return sonuc(true, `${k.ad} · ${TUR_ADI[tur]}: izinli${k.sart ? ` (şart: ${k.sart})` : ""}`, k.dayanak);
+  }
+  const kvkk = b === "TR" ? " — KVKK" : "";
+  return sonuc(false, `${k.ad} · ${TUR_ADI[tur]}: ${HUCRE_ANLAMI[hucre]}${kvkk}`, k.dayanak);
+}
+
+/** Taslak istemindeki "kural 10" — bölgeye göre. Ders cümlesi (karar vericiye
+ *  yaz, rol kutusuna yazma: THAiMzs3 vtt:101-121) yalnız kişi adlı kurumsal
+ *  adresin İZİNLİ olduğu bölgede kalır; Türkiye'de yasal küme rol kutusudur. */
+export const DERS_ADRES_KURALI =
+  "10. REPLY RATE OPTIMIZATION & GATEKEEPER ENGELİ: Mesajı asla info@, support@, admin@, receptionist@ gibi kapı bekçisi (gatekeeper) adreslerine gidecek şekilde yazma. Mesaj doğrudan karar vericiye (Owner, Founder, Head of Sales, Operations Manager) hitaben, onların dilinden yazılmalıdır.";
+
+export function istemAdresKurali(bolge, ops = {}) {
+  const b = String(bolge ?? "").trim().toUpperCase();
+  const k = BOLGE_ADRES_KURALI[b];
+  const izin = (tur) => !!k && ((ops.bicim === "tuzel" && k.tuzel?.[tur]) || k[tur]) === "İ"
+    && !(b === "TR" && ops.bicim === "tuketici");
+  if (izin("kisi")) {
+    return DERS_ADRES_KURALI + (k.sart ? ` (${k.ad} şartı: ${k.sart}.)` : "");
+  }
+  if (b === "TR" && izin("rol")) {
+    return "10. ADRES KURALI · TÜRKİYE (KVKK + İYS; yerel hukuk öncelikli): Bu alıcıya yazılabilecek tek adres kümesi kurumsal rol kutusudur (info@, bilgi@, iletisim@, satis@ gibi). Kişi adlı (ad.soyad@) ya da kişisel posta (gmail vb.) adrese yazma, böyle adres önerme. Etki uyarısı: rol kutusunda yanıt oranı düşüktür; mesajı kutuyu okuyan kişinin karar vericiye (sahip, kurucu, satış/operasyon müdürü) iletebileceği netlikte, karar vericinin dilinden yaz.";
+  }
+  const yer = !b ? "bu kayıtta alıcının bölgesi yok" : k ? `${k.ad} için otomatik soğuk e-postada izinli adres kümesi yok` : `${b} hukuk haritasında yok`;
+  return `10. ADRES KURALI (yerel hukuk öncelikli): ${yer}. Mesajda alıcının adresine dair hüküm kurma, adres önerme; taslak gönderilmeden önce alıcının ülkesi ve hukuki biçimi teyit edilir. Mesajı karar vericinin (sahip, kurucu, satış/operasyon müdürü) dilinden yaz.`;
+}
+
+
 // ═══════════════════════════════════════════════════════════════════════════
 // DRAFT KAPI ZİNCİRİ — tek giriş noktası
 // ═══════════════════════════════════════════════════════════════════════════
