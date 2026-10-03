@@ -1254,26 +1254,36 @@ export function adresTuru(email, alanAdi) {
 }
 
 /**
- * Lead'in alıcı bölgesi (ISO-3166 iki harf) — yalnız kayıtta YAZILI olandan:
- * lead.bolge / lead.country / raw.country / Google Places addressComponents
- * ("country" türü). Telefon öneki, alan adı uzantısı, arama dili TAHMİN
- * sayılır, kullanılmaz. Bulunamazsa "" (bilinmiyor → en sıkı kural).
+ * Lead'in alıcı bölgesi ve KAYNAĞI. İki kaynak sınıfı:
+ *   kayitli — Google Places addressComponents ("country" türü): doğrulanmış kaynak.
+ *   beyan   — lead.bolge / lead.country / raw.country / bu çağrıda yazılan `beyanEk`
+ *             (kullanıcı ya da model yazdı).
+ * Beyan kayıtlı ülkeyi EZEMEZ: kaynaklar arasında iki farklı ülke varsa `celiski`
+ * ve bölge "" (bilinmiyor → en sıkı kural). Denetçi #132 2. tur E1: TR kaydına
+ * bolge "US" yazarak kişi adlı adres kapıdan geçiyordu.
+ * Telefon öneki, alan adı uzantısı, arama dili TAHMİN sayılır, kullanılmaz.
+ * @returns {{bolge:string, kayitli:string, beyan:string, celiski:boolean, ulkeler:string[]}}
  */
-export function leadBolgesi(lead) {
+export function leadBolgeKaynagi(lead, beyanEk) {
   const iki = (v) => {
     const s = String(v ?? "").trim().toUpperCase();
     return /^[A-Z]{2}$/.test(s) ? s : "";
   };
-  if (!lead || typeof lead !== "object") return "";
-  const dogrudan = iki(lead.bolge) || iki(lead.country) || iki(lead.raw?.country);
-  if (dogrudan) return dogrudan;
-  const parcalar = lead.raw?.addressComponents ?? lead.raw?.address_components ?? [];
+  const l = lead && typeof lead === "object" ? lead : {};
+  let kayitli = "";
+  const parcalar = l.raw?.addressComponents ?? l.raw?.address_components ?? [];
   for (const p of Array.isArray(parcalar) ? parcalar : []) {
-    if (Array.isArray(p?.types) && p.types.includes("country")) {
-      return iki(p.shortText ?? p.short_name);
-    }
+    if (Array.isArray(p?.types) && p.types.includes("country")) { kayitli = iki(p.shortText ?? p.short_name); break; }
   }
-  return "";
+  const beyanlar = [l.bolge, l.country, l.raw?.country, beyanEk].map(iki).filter(Boolean);
+  const ulkeler = [...new Set([kayitli, ...beyanlar].filter(Boolean))];
+  const celiski = ulkeler.length > 1;
+  return { bolge: celiski ? "" : (ulkeler[0] ?? ""), kayitli, beyan: beyanlar[0] ?? "", celiski, ulkeler };
+}
+
+/** Lead'in alıcı bölgesi (ISO iki harf); bilinmiyor ya da kaynaklar çelişiyorsa "". */
+export function leadBolgesi(lead) {
+  return leadBolgeKaynagi(lead).bolge;
 }
 
 /**
@@ -1326,8 +1336,13 @@ export function leadAdresKapisi(lead, email, ops = {}) {
   if (String(lead?.source ?? "").startsWith("inbound_") && e && e === lead?.email) {
     return { kabul: true, tur: adresTuru(e), bolge: leadBolgesi(lead), sebep: "kişi bize kendisi yazdı (gelen ileti) — soğuk gönderim değil", dayanak: "SKILL §2" };
   }
-  const bolge = String(ops.bolge ?? "").trim().toUpperCase() || leadBolgesi(lead);
-  return bolgeAdresKapisi(e, bolge, { bicim: ops.bicim, alanAdi: ops.alanAdi || undefined });
+  // ops.bolge = bu çağrıda beyan edilen ülke: kayıtlı ülkeyi ezmez, çelişirse en sıkı kural.
+  const kk = leadBolgeKaynagi(lead, ops.bolge);
+  if (kk.celiski) {
+    return { kabul: false, tur: adresTuru(e, ops.alanAdi || undefined), bolge: "",
+      sebep: `ülke kaynakları çelişiyor (${kk.ulkeler.join(" ≠ ")}) — en sıkı kural: adres yazılmaz`, dayanak: "SKILL §2.4" };
+  }
+  return bolgeAdresKapisi(e, kk.bolge, { bicim: ops.bicim, alanAdi: ops.alanAdi || undefined });
 }
 
 /** Taslak istemindeki "kural 10" — bölgeye göre. Ders cümlesi (karar vericiye

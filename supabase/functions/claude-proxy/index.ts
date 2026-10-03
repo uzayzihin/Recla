@@ -56,6 +56,7 @@ import {
   bolgeAdresKapisi,
   istemAdresKurali,
   leadAdresKapisi,
+  leadBolgeKaynagi,
   leadBolgesi,
   ozKanitEkle,
   leadRakamiSizdiMi,
@@ -2140,23 +2141,37 @@ async function executeReclaTool(
         }
         // ⛔ HUKUK KAPISI — elle yazılan e-posta da alıcının bölgesine göre
         // süzülür (uyum.js leadAdresKapisi). Ret → adres yazılmaz, yanıtta
-        // adres yok; yalnız tür + sebep. Kullanıcının yazdığı ülke raw.country'ye.
+        // adres yok; yalnız tür + sebep. Kullanıcının yazdığı ülke BEYANDIR:
+        // kayıtlı (Places) ya da önceki ülkeyi ezmez; yalnız ülke boşsa
+        // raw.country'ye "beyan" kaynağıyla yazılır; çelişki → en sıkı kural.
         let emailRet: { tur: string; sebep: string } | null = null;
+        let bolgeNot = "";
         const yeniBolge = typeof input.bolge === "string" ? input.bolge.trim().toUpperCase() : "";
         if (patch.email || yeniBolge) {
           const { data: mevcut } = await ctx.admin.from("leads").select("id, website, raw")
             .eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
           if (!mevcut) return { content: `Lead ${input.lead_id} bulunamadi veya bu kullaniciya ait degil.`, isError: true };
-          if (/^[A-Z]{2}$/.test(yeniBolge)) patch.raw = { ...((mevcut as any).raw ?? {}), country: yeniBolge };
+          const kk = leadBolgeKaynagi(mevcut);
+          if (/^[A-Z]{2}$/.test(yeniBolge)) {
+            if (!kk.ulkeler.length) {
+              patch.raw = { ...((mevcut as any).raw ?? {}), country: yeniBolge, country_kaynak: "beyan" };
+            } else if (kk.celiski || kk.bolge !== yeniBolge) {
+              bolgeNot = `ülke beyanı (${yeniBolge}) yazılmadı — kayıtlı ülke ${kk.ulkeler.join(" / ")} ezilemez`;
+            }
+          }
           if (patch.email) {
             const k = leadAdresKapisi({ ...mevcut, raw: patch.raw ?? (mevcut as any).raw }, patch.email,
-              { alanAdi: extractRealCorporateDomain((mevcut as any).website) });
+              { alanAdi: extractRealCorporateDomain((mevcut as any).website), bolge: yeniBolge || undefined });
             if (!k.kabul) { emailRet = { tur: k.tur, sebep: k.sebep }; delete patch.email; }
           }
         }
+        const retNotu = [
+          emailRet ? `⛔ E-posta yazılmadı — ${emailRet.sebep} (tür: ${emailRet.tur}).` : "",
+          bolgeNot ? `⛔ ${bolgeNot}.` : "",
+        ].filter(Boolean).join("\n");
         if (Object.keys(patch).length === 0) {
-          return emailRet
-            ? { content: `⛔ E-posta yazılmadı — ${emailRet.sebep} (tür: ${emailRet.tur}).`, isError: true }
+          return retNotu
+            ? { content: retNotu, isError: true }
             : { content: "En az bir field (email/business_name/phone/wa/segment/district/notes) gerekli", isError: true };
         }
         const { data, error } = await ctx.admin.from("leads")
@@ -2165,8 +2180,7 @@ async function executeReclaTool(
         if (error) return { content: `Update failed: ${error.message}`, isError: true };
         if (!data) return { content: `Lead ${input.lead_id} bulunamadi veya bu kullaniciya ait degil.`, isError: true };
         return {
-          content: `Lead guncellendi: ${JSON.stringify(data)}` +
-            (emailRet ? `\n⛔ E-posta yazılmadı — ${emailRet.sebep} (tür: ${emailRet.tur}).` : ""),
+          content: `Lead guncellendi: ${JSON.stringify(data)}` + (retNotu ? `\n${retNotu}` : ""),
           isError: false,
         };
       }
@@ -2189,7 +2203,7 @@ async function executeReclaTool(
         // ⛔ HUKUK KAPISI — manuel lead'in ülkesi yalnız kullanıcının yazdığı
         // bolge'den (raw.country); ülke yoksa e-posta kayda geçmez.
         const ekBolge = typeof input.bolge === "string" ? input.bolge.trim().toUpperCase() : "";
-        if (/^[A-Z]{2}$/.test(ekBolge)) row.raw = { country: ekBolge };
+        if (/^[A-Z]{2}$/.test(ekBolge)) row.raw = { country: ekBolge, country_kaynak: "beyan" };
         let ekRet: { tur: string; sebep: string } | null = null;
         if (row.email) {
           const k = leadAdresKapisi(row, row.email);
