@@ -564,10 +564,31 @@ def robot_sayisi_maske(metin):
     return metin, len(aralik)
 
 
+# İş ortağı/işletme SAYISI da günlükte yalnız kaynaklı basılır (sayi_iddia_kapisi: "<sayı> müşteri|işletme|client|customer|business"
+# kaynaksızsa RET). Fiş başlığı kaynak değildir: "11 müşterinin her biri…" (28-OLAY O96, 2 Eki) /robots/moneyin/log'da RET 1 verdi.
+# Sayı + niteleyici + ad birlikte ████ olur (cümle sayısız kalır; "müşteri" sözcüğü de gider: hafıza musteri-kelimesi-yok).
+_ORTAK_SAYI = re.compile(r"(?<![\w.,/:#§-])(?:\d{1,3}(?:[.,]\d{3})+|\d+|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|two|three|four|five|"
+                         r"six|seven|eight|nine|ten)[ \t\xa0]+(?:(?:dis|aktif|odeyen|gercek|yeni|farkli|is)[ \t\xa0]+)?"
+                         r"(?:musteri|isletme|ortag|client|customer|business)\w*")
+
+
+def ortak_sayisi_maske(metin):
+    """Başlıktaki rakamlı ya da yazıyla iş ortağı/işletme sayısı ("11 müşterinin", "iki müşteri", "9 iş ortağı") → ████.
+    Katlanmış metinde aranır (E.katla uzunluk korur), konumlar özgün metne uygulanır. "Business Mastery" gibi ad sayısız: dokunulmaz."""
+    if not metin:
+        return metin, 0
+    aralik = [x.span() for x in _ORTAK_SAYI.finditer(_hizali(metin))]
+    for a, b in sorted(aralik, reverse=True):
+        metin = metin[:a] + GIZLI + metin[b:]
+    return metin, len(aralik)
+
+
 def kosu_html(m, x, sebep_say, igneler=(), gomulu=False):
     baslik, n = yayin(x["baslik"]) if x.get("baslik") else (None, 0)
     baslik, n2 = igne_maske(baslik, igneler)
     baslik, n3 = robot_sayisi_maske(baslik)
+    baslik, n4 = ortak_sayisi_maske(baslik)
+    sebep_say["ortak_sayisi"] = sebep_say.get("ortak_sayisi", 0) + n4
     sebep_say["robot_sayisi"] = sebep_say.get("robot_sayisi", 0) + n3
     sebep_say["yayin"] = sebep_say.get("yayin", 0) + n
     sebep_say["igne"] = sebep_say.get("igne", 0) + n2
