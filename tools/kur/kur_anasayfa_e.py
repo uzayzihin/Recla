@@ -368,7 +368,7 @@ def main(argv):
             "ilk vaka ücretsiz geri gelir": s.replace("Teşhis ücretsiz. Aylık", "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Aylık", 1),
             "fiyat cümlesi kullanıcı sözünden sapar": s.replace("en az 5.000 $/ay", "en az 4.000 $/ay", 1),
             "uzun başlık": s.replace(H1_TR + "</span></h1>", "Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.</span></h1>", 1),
-            "ikinci h1": s.replace('<p class="giris-cumle" data-giris="2">', '<h1 data-giris="2">', 1),
+            "ikinci h1": s.replace('<h2 class="giris-cumle" data-giris="2">', '<h1 data-giris="2">', 1),   # tek tam: giriş cümlesi h2 (#130 metni)
             "alt çubuk eski izleyici": s.replace(ALT_JS[1], ALT_JS[0]),
             "CSS yorumunda kullanıcı saati": s.replace("</style>", "/* kullanıcı 06:5x istedi */</style>", 1),
             "JS yorumunda iç yol": s.replace("<script>", "<script>// bkz Bilinc/orkestra/plan-anlik/x.md:12\n", 1),

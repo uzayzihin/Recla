@@ -228,7 +228,7 @@ test('canlı satır: iş akışı koşarken "yok" demez; taze ölçüm "şu an",
       : /^Şu an koşan \(ölçüm 40 sn önce\): 3 oturum ve asistan robotu \(tek tanım, \/robots panosu, ölçüm \d+ sn önce\) · 15 açık otomasyon akışı · 2 zamanlı iş · 5 sağlıklı servis ucu · 54 süreç/, f);
     assert.ok(!/\d+ oturum · \d+ iş akışı ajanı/.test(taze), `${f}: KIRMIZI: ikinci 'koşan' tanımı (anlik.json oturum sayısı) geri geldi`);
     assert.ok(!/yok/.test(taze.split(' · ölçülen 0')[0]), `${f}: KIRMIZI: koşan varken "yok" dendi`);
-    assert.match(taze, /ölçülen 0: masaüstü oturumu, başsız robot, denetçi · ölçülemedi \(████\): açık sekme/);
+    assert.match(taze, /ölçülen 0: masaüstü oturumu, kendi başına çalışan robot, denetçi · ölçülemedi \(████\): açık sekme/);
     assert.match(taze, /ondan önceki 60 sn: 14 araç çağrısı, 11 model yanıtı, 1,44 milyon jeton\./);
     const bayat = await anlikSatiri(f, anlik(1800));
     assert.match(bayat, /^Koşanların son ölçümü \(30 dk önce\)/, `${f}: KIRMIZI: 30 dk eski ölçüm "şu an" dendi`);

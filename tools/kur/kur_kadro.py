@@ -124,6 +124,9 @@ def _bas(s, tr=True):
 # K59 şef eki (29 Eyl): envanter kesiti (envanter-son.json, 27 Eyl) şef birimini eski EN adıyla taşıyor; sayı aynı kalır, yalnız ad
 # envanter.py'nin bugünkü sözlüğündeki karşılığıyla basılır ("conductor" müşteri sayfasında 0, test/k59-ic-unvan.test.mjs).
 _BIRIM_EN = {"conductor sessions": "lead robot sessions"}
+# İ07 (29 Eyl): envanterin basılı son ölçümü (27 Eyl) birimi eski adıyla taşıyor; görünen ad kaynaktaki yeni adla (envanter.py:700).
+_BIRIM_TR = {"şef oturumu": "lider robot oturumu"}
+_SEF_AD = re.compile(r"(?<![\wçğıöşüÇĞİÖŞÜ])[Şş]ef(?![\wçğıöşüÇĞİÖŞÜ])")
 
 def _say_en(n, cogul):
     """EN sayı + ad uyumu: 1'de tekil ("1 run", "1 migration record"), öteki sayılarda verilen çoğul. Öz-denetim 9

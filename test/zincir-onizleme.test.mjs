@@ -81,7 +81,7 @@ test('gezinme: ana sayfa · /app · üç zincir sitesi bağlı, görseller var, 
   assert.ok(baglar.has('/zincir/uzayzihin/hikaye'));
   for (const g of gorseller) assert.ok(existsSync(join(K, g)), g);
   assert.ok(/<meta name="robots" content="noindex">/.test(SAYFA));
-  assert.ok(!/\/zincir/.test(readFileSync(join(K, 'sitemap.xml'), 'utf8')));
+  assert.ok(!/<loc>https:\/\/recla\.app\/zincir[\/<]/.test(readFileSync(join(K, 'sitemap.xml'), 'utf8')));   // /vaka/zincir canlı vaka sayfası, /zincir önizlemesi değil
 });
 
 // GÖRSEL GİZLİLİK (onarım 1 · denetçi: HTML temizdi, görseller değildi): yayına giden her görselin metni macOS Vision ile okunur

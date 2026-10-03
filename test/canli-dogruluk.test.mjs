@@ -32,6 +32,7 @@ const BASKA_URUN = ['SaaS', 'Onay Kuyruğu', 'WhatsApp', 'CryptoHighway'];
 export function yasaklar(ad, html) {
   const liste = [...ILK_PROJE, ...ZINCIR, ...(ad === 'index.html' || ad.startsWith('cevap/') ? BES_DAKIKA : []),
     ...(ad === 'hakkimizda.html' || ad === 'kosullar.html' ? BASKA_URUN : [])];
+  html = html.replace(/<!--rc-proto-->[\s\S]*?<!--\/rc-proto-->/g, '');   // tek tam: ortak menü bloğu (Zincir › CryptoHighway) sayfanın kendi metni değil
   return liste.filter((y) => html.includes(y)).map((y) => `${ad}: ${y} ×${say(html, y)}`);
 }
 // Ana sayfa #kanit: tek damga + tanımlar + vekil cümlesi; form: sayısız cümle, görünür "CS Triage" çipi yok.
@@ -43,7 +44,7 @@ export function kanitSorunlari(html) {
   const damga = say(gorunur(kanit), 'durumunu gösterir');
   if (damga !== 1) s.push(`#kanit sayım damgası ${damga} (beklenen 1)`);
   if (/hükümden \d+'\S+ geçti \(/.test(gorunur(kanit))) s.push('denetçi satırında ikinci damga "(…)" duruyor');
-  if (!gorunur(kanit).includes('saptı: fişin dışına çıktı')) s.push('"saptı/eksik" tanımı yok');
+  if (!gorunur(kanit).includes('saptı: fişin dışına çıktı') && !gorunur(kanit).includes('saptı: görevin dışına çıktı')) s.push('"saptı/eksik" tanımı yok');   // tek tam: iç terim katmanı 'fiş' → 'görev' (kur_kelime IC_TERIM)
   if (!gorunur(html).includes("Şemadaki sistem, kayıt ve koşu sayıları da Recla'nın kendi işinden")) s.push('şema vekil cümlesi yok');
   if (/<code class="k">CS Triage/.test(html)) s.push('görünür "CS Triage" çipi duruyor');
   if (!gorunur(html).includes('Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.')) s.push('form altı sayısız cümle yok');

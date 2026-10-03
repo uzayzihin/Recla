@@ -224,6 +224,7 @@ def menusuz(t):
     from kur_tek_onarim import BAS_YER
     if '<!--rc-proto-->' in t:
         t = t[:t.index('<!--rc-proto-->')] + t[t.index('<!--/rc-proto-->') + len('<!--/rc-proto-->'):]
+    t = re.sub(r'<!--rc-canli(-css)?-->.*?<!--/rc-canli(-css)?-->', '', t, flags=re.S)   # tek-son katmanı (kur_tek_son), sayfanın metni değil
     return t.replace(BAS_YER, '', 1)
 
 

@@ -40,6 +40,8 @@ def bas(s: str) -> str:
         raise SystemExit("DURDU: <html lang=\"tr\"> bulunamadı")
     if s.count("</head>") != 1:
         raise SystemExit("DURDU: </head> sayısı %d" % s.count("</head>"))
+    if "<!--rc-canli-css-->" in s:   # tek-son katmanı varsa onun önüne (kur_tek_son CBLOK </head> önünde)
+        return s.replace("<!--rc-canli-css-->", JS + CSS + "<!--rc-canli-css-->", 1)
     return s.replace("</head>", JS + CSS + "</head>", 1)
 
 

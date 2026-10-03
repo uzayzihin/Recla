@@ -3,7 +3,7 @@
 import os, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi, terim_kapisi, adim_sayisi, k51_kapisi
-from kur_landing import landing, H1_TR, ALT_TR
+from kur_landing import landing
 from kur_ortak import KNOWS_ABOUT_ANA, sayfa_tarihi, tarih_yaz, uzunluk_kapisi, _AY
 from kur_y import yatirimci
 

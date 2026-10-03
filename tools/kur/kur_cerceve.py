@@ -543,7 +543,7 @@ def hak_govde():
       '  </ul>\n\n'
       '  <p>Altyapı trafiği hiçbir kişisel hesabın üzerinden geçmez. Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.</p>\n\n'
       '  <p><a href="/#teshis-formu">On beş dakikalık müşteri kaçağı teşhisini al</a></p>\n\n')
-_HAK_GOVDE_RE = re.compile(r'(<h1>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2>İletişim</h2>)', re.S)
+_HAK_GOVDE_RE = re.compile(r'(<h1[^>]*>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2[^>]*>İletişim</h2>)', re.S)  # tek tam: EN katmanlı başlık (data-tr) da
 def hakkimizda_govde():
     p = HEDEF/"hakkimizda.html"
     if not p.exists(): return "dosya yok"

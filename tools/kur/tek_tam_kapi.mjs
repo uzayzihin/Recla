@@ -2,7 +2,7 @@
 // Kaynak (REF: canlı ya da canlı + PR ağacı) ↔ aday (ADAY: tek prototip) sayfa başına:
 //   HTTP 200 · başlık (h1-h3) kümesi ⊇ · iç bağlantı kümesi ⊇ · bölüm kimliği kümesi ⊇ · görünür satır sayısı ≥ ·
 //   <head>: manifest · apple-touch-icon · icon · canonical · og:* · JSON-LD @type kümesi · service worker kaydı ⊇ (şef notu 3 Eki).
-// Kelime kuralları (izinli fark) iki tarafta aynı normalleşir: müşteri/alıcı/iş ortağı/aday → §k · ders/Kaynak İzi → §d · Reader (Claude) → Recla ·
+// Kelime kuralları (izinli fark) iki tarafta aynı normalleşir: müşteri/alıcı/iş ortağı/aday → §k · ders/Kaynak İzi → §d · robotun eski adı → Recla ·
 //   kurs adı silinir · rakam → # (veri anlık görüntüsü). Ek izinli fark: izinli.json (her satır kural + dosya:satır kaynağı).
 // REF_URL=… ADAY_URL=… node tools/kur/tek_tam_kapi.mjs <url-listesi> <çıktı klasörü> [izinli.json]
 //   url-listesi satırı: "<ref yolu> [aday yolu] [tam|bas]"  (aday yolu yoksa aynı; bas = yalnız <head> ölçütü)

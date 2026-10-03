@@ -26,7 +26,6 @@ const RUN_KEYBOARD_HEDEF = readFileSync(path.join(KOK, 'tools/kur/kur_ortak.py')
 const MENU = ['/#geo', RUN_KEYBOARD_HEDEF, '/hakkimizda', '/iletisim', '/yatirimci'];
 // v6 2.16 İ1-İ8'in sayfada kalanları + canlı formdan/ortak şemadan gelen dört cümle. Katlanmış, birebir.
 const IZINLI = {
-  'the run keyboard': 'v6 İ1 menü öğesi (S2 "hayır": klavye metaforu kullanıcının)',
   'one key one action the robots runs are printed to an open log': 'v6 İ2 (KEY = tek eylem tuşu)',
   'tales of the keyboard the robots run logs': 'v6 İ4 alt bilgi (IMG_4029 "TALES OF [KEYBOARD]")',
   'recla bugun cevrim ici odeme almiyor odeme e fatura ve banka havalesiyle yapilir kart bilgisi alinmaz ve saklanmaz': 'v6 İ5 onaylı tek ödeme cümlesi',
@@ -165,7 +164,7 @@ const KIRMIZI = [
   ['menü barı yok (main e5029fc hâli: <nav> 0)', (h) => h.replace(/<nav\b[\s\S]*?<\/nav>/, ''), 'başlıkta <nav'],
   ['RUN KEYBOARD hedefi sabitten sapar', (h) => h.replace(`<a href="${RUN_KEYBOARD_HEDEF}"><span`, '<a href="/app"><span'), 'menü bağlantıları'],
   ['Kapat düğmesi düşer', (h) => h.replace(/<button type="button" class="menu-kapat" data-menu-kapat>[\s\S]*?<\/button>/, ''), 'Kapat düğmesi'],
-  ['hero\'ya kaynak izi kodu', (h) => h.replace('sırasıyla kurarım.</span></p>', 'sırasıyla kurarım.</span> <code class="k">XJUqWH34</code></p>'), 'kaynak izi kodu'],
+  ['hero\'ya kaynak izi kodu', (h) => h.replace('daha çok alıcı.</span></h2>', 'daha çok alıcı.</span> <code class="k">XJUqWH34</code></h2>'), 'kaynak izi kodu'],
   ['ilk ekran başlığına kaynak izi kodu', (h) => h.replace('cevaplarında var mı?</span></h1>', 'cevaplarında var mı?</span> <code class="k">XJUqWH34</code></h1>'), 'ilk ekranda kaynak izi kodu'],
   ['izinli fiyat cümlesinden sapan fiyat', (h) => h.replaceAll('Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.', 'Aylık abonelik ayda 4.000 $.'), 'fiyat rakamı'],
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],

@@ -11,9 +11,9 @@ const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // E zincir-menu (2 Eki): sayfada / ve /app'in ortak ana menü bloğu var (rc-proto işaretli; kur_tek_sahne işareti zorunlu tutar).
 //   Sayfanın kendi denetimi bloğu çıkarıp yapılır; çıkarılan parça test/e-zincir-menu.test.mjs'de ortak blokla bayt bayt eşit sınanır.
 const BASILI = readFileSync(path.join(KOK, 'zincir/pcssoft/index.html'), 'utf8');
-const SAYFA = BASILI.replace(/<!--rc-proto-->[\s\S]*?<!--\/rc-proto-->/, '');
+const SAYFA = BASILI.replace(/<!--rc-proto-->[\s\S]*?<!--\/rc-proto-->/, '').replace(/<!--rc-canli(-css)?-->[\s\S]*?<!--\/rc-canli(-css)?-->/g, '');
 // Onarım 1 (3 Eki): marka sürümü de ana menüyü taşır → aynı şekilde blok çıkarılıp taranır.
-const MARKA = readFileSync(path.join(KOK, 'zincir/pcssoft/marka/index.html'), 'utf8').replace(/<!--rc-proto-->[\s\S]*?<!--\/rc-proto-->/, '');
+const MARKA = readFileSync(path.join(KOK, 'zincir/pcssoft/marka/index.html'), 'utf8').replace(/<!--rc-proto-->[\s\S]*?<!--\/rc-proto-->/, '').replace(/<!--rc-canli(-css)?-->[\s\S]*?<!--\/rc-canli(-css)?-->/g, '');
 
 const IC_IZ = [
   /Bilinc\//, /Robotlar\//, /\/Users\//, /eylem-defteri/, /plan-anlik/, /\(Mac'te\)/,

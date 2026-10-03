@@ -216,6 +216,7 @@ RENK_SECICI = 'html:root:root:root'
 def zincir_renk(s):
     import re
     t = re.sub(r'<!--rc-proto-->.*?<!--/rc-proto-->', '', s, flags=re.S)
+    t = re.sub(r'<!--rc-canli-css-->.*?<!--/rc-canli-css-->', '', t, flags=re.S)  # tek-son katmanı (kur_tek_son) sayfanın :root'u değil
     t = re.sub(RENK_RE, '', t, flags=re.S)
     css = ' '.join(re.findall(r'<style(?: id="[^"]*")?>(.*?)</style>', t, re.S))
     kural = []
