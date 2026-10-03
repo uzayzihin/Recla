@@ -51,10 +51,11 @@ FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık
 FIYAT_EN = "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit."
 SSS_TR = ("Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
           "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-          "Teşhis ücretsiz. " + FIYAT_TR + " Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+          # tek tam (şef kararı A, 3 Eki 22:5x): "ücretsiz" yalnız teşhis görüşmesi cümlesinde (tools/kur/teshis_metin.py TESHIS_TR)
+          "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. " + FIYAT_TR + " Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
 SSS_EN = ("The diagnosis is free. The first case is free, once for one firm. The price of the Starter and of the subscription is given in the call, after the scope is written.",
           "The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.",
-          "The diagnosis is free. " + FIYAT_EN + " The Starter's price is given in the call, after the scope is written.")
+          "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started. " + FIYAT_EN + " The Starter's price is given in the call, after the scope is written.")
 ALT_JS = ('h=document.querySelector("#hero .pill")', 'h=document.querySelector(".ilk-ekran .pill")')
 
 
@@ -365,7 +366,7 @@ def main(argv):
         kirmizi = {
             "ilk ekran yok": s.replace('<div class="ilk-ekran">', '<div class="ilk-ekran-x">'),
             "hero'ya ikinci çağrı": s.replace('<div class="eylem" data-giris="4"><details', '<div class="eylem" data-giris="4"><a class="pill vurgu" href="#teshis-formu">x</a><details'),
-            "ilk vaka ücretsiz geri gelir": s.replace("Teşhis ücretsiz. Aylık", "Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Aylık", 1),
+            "ilk vaka ücretsiz geri gelir": s.replace("başlatıldığında başlar. Aylık", "başlatıldığında başlar. İlk vaka bir firma için bir kez ücretsiz. Aylık", 1),   # tek tam: karar A cümlesi
             "fiyat cümlesi kullanıcı sözünden sapar": s.replace("en az 5.000 $/ay", "en az 4.000 $/ay", 1),
             "uzun başlık": s.replace(H1_TR + "</span></h1>", "Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.</span></h1>", 1),
             "ikinci h1": s.replace('<h2 class="giris-cumle" data-giris="2">', '<h1 data-giris="2">', 1),   # tek tam: giriş cümlesi h2 (#130 metni)
