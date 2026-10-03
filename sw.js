@@ -10,10 +10,7 @@
 // ve tema rengi site zeminine (#F6F4EF) eşitlendi. Sürüm atlanmazsa önbellekten
 // (cache-first) eski ikon sunulmaya devam eder.
 // atlanmazsa önbellekten (cache-first) eski renkli simge sunulur.
-// v400: Onay sistemi (0095): push + notificationclick işleyicileri eklendi (dosya sonu) ve /api/
 // istekleri önbellek dışı (push-anahtar yanıtı cache-first'te donmasın). Sürüm atlanmazsa eski SW push'u işlemez.
-// v401 (tek tam, 4 Eki): prototip hattının v400'ü (canlı veri .json ağ-önce) ile #135'in v400'ü (onay push) ayrı içerikti; ikisini
-// birleştiren sürüm yeni ad ister, yoksa v400'ü önbelleğe almış istemci birleşik SW'yi yüklemez.
 const CACHE = 'recla-shell-v401';
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 // Canlı veri (aynı kökenden .json: /robots/hareket.json, /robots/hareket-tam.json, /beyin/odul.json,
@@ -158,9 +155,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// ── Onay sistemi (0095) · v400 ────────────────────────────────────────────
 // Robot dış eylemden önce onay ister; telefona Web Push gelir. Push içeriği bilerek küçük:
-// {id, baslik, govde}; alıcı/metin burada yok, /app/onay/<id> girişten sonra okur (tasarım D12).
 // iOS: her push'ta bildirim GÖSTERİLİR (userVisibleOnly); göstermeyen SW'nin aboneliği iptal edilir
 // (WebKit "Meet Web Push"). Çözülemeyen içerikte bile genel bir bildirim basılır.
 const ONAY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

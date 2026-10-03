@@ -18591,21 +18591,6 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 #rc-ki [data-ki-ayrinti]{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 </style>
 <script id="rc-onay-js">
-/* Onay sistemi (0095) · /app'ten yönetilen onay.
-   Kullanıcı (birebir): "recla.app/app uygualamasindan yonetilecek onay falan konustuk ya bunlari kontrol et
-   eksik istemiyorum" (3 Eki 23:2x) · "telefonda mobil siteyi ana ekrana eklicem ordan bildirim gelsin bana
-   onaylım." (27 Eyl) · "claude iostaki gibi istiyorum ben de musteri de" (17 Eyl).
-   Gereksinim: Bilinc/orkestra/plan-anlik/20261003-ONAY-GEREKSINIM.md (B1-B20) · tasarım:
-   Bilinc/recla/kararlar-27eyl/bildirim-robotu/01-TASARIM.md (D1-D19).
-   · Onay ekranı iki bölüm (ONAY-GEREKSINIM §C Çelişki 2, şef kararı; "çelişki ikisi de gösterilir"):
-     (1) Recla'nın dış aksiyon onayları (approvals, dis_eylem:*) (2) mesaj partileri (batches, eski ekran aynen).
-   · /app/onay/<id>: approvals satırını OLDUĞU GİBİ gösterir (alıcı, konu, metnin tamamı, ek sha256); karar
-     onay_karar() RPC'sine ekranda gösterilen mühürle gider; mühür veritabanındakiyle aynı değilse karar düşer (B6).
-   · Tek onay ayarı (I5): onay_ayari_oku/onay_ayari_yaz. Dış aksiyon her kipte sorulur (B2, B19).
-   · Bildirim izni yalnız ana ekrandan açılmış uygulamada ve yalnız düğmeye dokununca istenir (iOS 16.4+,
-     WebKit "Web Push for Web Apps on iOS and iPadOS").
-   · Göç 0095 canlıda yoksa sunucu "sütun/işlev yok" der: ekran bunu "onay kapısı sunucuda henüz kurulmadı"
-     diye yazar, örnek veri göstermez. */
 (function () {
   const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
   const ONAY_YOLU = /^\/app\/onay\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
@@ -18862,7 +18847,6 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
   window.addEventListener('popstate', () => { if (window.RECLA?.owner) yolaBak(); });
   window.addEventListener('DOMContentLoaded', () => {
     if (!ONAY_YOLU.test(location.pathname || '')) return;
-    // Oturum yoksa hydrate olayı gelmez: giriş kapısını göster (Google dönüşü aynı adrese gelir).
     setTimeout(() => { if (!acildi && !window.RECLA?.owner) { acildi = true; rcGirisKapisi('onay'); } }, 2500);
   });
 })();
