@@ -15,6 +15,8 @@ import {
   anthropicAcik,
   anthropicKapisiKur,
 } from "./anthropic-kapi.ts";
+// geminiGenerate gövdeyi KVKK maskesinden geçirir (maske.js); gerçek kod onunla koşar.
+import { maskeKur } from "./maske.js";
 
 const INDEX = new URL("./index.ts", import.meta.url);
 const kaynak = readFileSync(INDEX, "utf8");
@@ -100,13 +102,13 @@ function callClaudeKur(env: Record<string, string | undefined>) {
   );
   const fab = new Function(
     "fetch", "GEMINI_API_KEY", "GEMINI_MODEL_FAST", "SANDBOX_MOCK_REPLY",
-    "anthropicKapi", "AnthropicKapaliHatasi", "console",
+    "anthropicKapi", "AnthropicKapaliHatasi", "console", "maskeKur",
     `${js}\nreturn callClaude;`,
   );
   const sessiz = { log() {}, error() {}, warn() {} };
   const callClaude = fab(
     sahteFetch, "sahte-gemini", "gemini-2.5-flash-lite", "SANDBOX",
-    anthropicKapi, AnthropicKapaliHatasi, sessiz,
+    anthropicKapi, AnthropicKapaliHatasi, sessiz, maskeKur,
   );
   return { callClaude, sayac };
 }
