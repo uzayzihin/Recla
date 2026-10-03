@@ -350,17 +350,13 @@
   --dz-sh-card:0 1px 3px rgba(0,0,0,.05);    /* kart */
   --dz-sh-comp:0 2px 14px rgba(0,0,0,.08);   /* composer */
   --dz-sh-pill:0 8px 24px rgba(0,0,0,.25);   /* siyah pill */
-  --dz-sh-push:0 0 60px rgba(0,0,0,.18);     /* itilen main */
-  /* MARKA: uzayzihin kırmızısı (25 Eyl 2026 kararı). Değerler ve ölçülmüş kontrast:
-     Bilinc/recla/marka/PALET-uzayzihin.md. Adlar sitedekiyle AYNI (--vurgu, --vurgu-metin,
-     --vurgu-acik): ortak kaynağa bağlanınca tek yerden değişir. Eski marka altını #B8893A ve
-     terracotta #C85A3A marka rolünden çıktı; altın yalnız işlevsel ölçeklerde (--altin) kaldı. */
+  --dz-sh-push:0 0 60px rgba(0,0,0,.18);
   --vurgu:#E93957;        /* işaret, ikon, çizgi, dolgu grafiği (zeminde 3,68); küçük yazı ve düğme zemini DEĞİL */
   --vurgu-metin:#AE1B39;  /* küçük vurgu yazısı, yazılı çerçeve (#F6F4EF 6,34 · #FCFBF8 6,73 · #F4F2ED 6,22) */
-  --vurgu-acik:#FFE2E3;   /* çip ve zemin tonu (üstünde #AE1B39 5,72) */
+  --vurgu-acik:#FFE2E3;
   --vurgu-dugme:#AE1B39;  /* TEK CTA rengi: bütün eylem düğmeleri, beyaz yazı 6,96 */
   --altin:#B8893A;        /* İŞLEVSEL altın, marka değil: tempo/ROI "iyi", bekliyor, erişim kademesi ve ölçeği */
-  --hata:#C92B0C;         /* İŞLEVSEL hata/tehlike: eski #C0392B ile aynı parlaklık, markadan ayrık ton (ΔE00 11,3 → 15,6) */
+  --hata:#C92B0C;
   /* Geometry: rounder, softer — matches Claude iOS app */
   --radius-msg:22px;
   --radius-card:20px;
@@ -877,9 +873,6 @@ input{outline:none}
 .ch__list{flex:1;overflow-y:auto;padding:6px 16px 120px;display:flex;flex-direction:column}
 .ch__list::-webkit-scrollbar{width:0}
 .ch__empty{padding:32px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
-/* Bos durum — urunun en yuksek kaldiracli ogretim ani. Kullanici tam
-   orada, dikkati tam, ekran bos (rekabet yok). "Sohbet yok" bir hata
-   mesajidir; asil is ona YAZACAK CUMLE vermektir. */
 .ch__bos{padding:36px 4px 24px;display:flex;flex-direction:column;gap:14px;text-align:left}
 .ch__bos-bas{font-family:var(--v2-baslik);font-size:19px;font-weight:600;color:var(--ink);letter-spacing:-.01em;line-height:1.25}
 .ch__bos-gz{font:600 11px/1 var(--v2-yazi);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -1068,10 +1061,6 @@ input{outline:none}
 .hidden{display:none !important}
 
 /* ---------- Claude-driven home (rc-*) ---------- */
-/* body.rc-page-active: ikincil sayfa açık. Ana sohbet (hero + stream + composer
-   + bell + jump) gizlenir ki overlap sorunu yaşanmasın, kullanıcı sadece
-   açtığı sayfayı görür. iOS swipe-back ile geri dönünce class kalkar.
-   display:none — visibility:hidden iPhone safe-area çakışmasını çözmüyor. */
 body.rc-page-active .rc-home,
 body.rc-page-active .screen[data-screen="home"]{display:none !important}
 /* Composer yalnız "/" rotasında. Sheet/page açıkken composer DOM'dan
@@ -1201,8 +1190,6 @@ html.rc-standalone body{background:var(--bg)}
 .rc-onbintro__shortcut-btn { background: var(--vurgu-dugme); color: #fff; border: 0; font: 700 12px/1 var(--v2-yazi); font-family: inherit; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
 .rc-onbintro__shortcut-btn:hover { background: color-mix(in srgb, var(--vurgu-dugme) 80%, #000); }
 .rc-welcome__hi { font-size: 14px; line-height: 1.4; color: var(--ink); margin-bottom: 12px; }
-/* v371: Recla Core durum widget — kullanıcı setup'ın hangi parçası
-   eksik anında görsün. Tek satır pill chip'ler + tıklayınca Ayarlar. */
 .rc-welcome__core { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 9px; background: color-mix(in srgb, var(--vurgu) 5%, var(--surface)); border: 1px solid color-mix(in srgb, var(--vurgu) 22%, transparent); border-radius: 9px; margin-bottom: 12px; align-items: center; }
 .rc-welcome__core-title { font: 700 10.5px/1.2 var(--v2-yazi); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 3px; }
 .rc-welcome__core-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--hairline-2); background: var(--bg); font: 600 11px/1.2 var(--v2-yazi); color: var(--ink); cursor: pointer; font-family: inherit; transition: border-color .15s; }
@@ -1299,8 +1286,6 @@ html.rc-standalone body{background:var(--bg)}
 .rc-onb-intro__chip:hover { border-color: var(--vurgu); background: color-mix(in srgb,var(--vurgu) 8%,var(--surface)); }
 .rc-onb-intro__chip:active { transform: scale(.97); }
 
-/* Onboarding checklist — empty-home progress kartı. 3 adım tamamlanınca
-   kart kaybolur, kullanıcı Recla akışına geçer. */
 .rc-stream .rc-checklist{align-self:stretch;background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;animation:rcBubIn .2s ease both}
 .rc-stream .rc-checklist__head{display:flex;justify-content:space-between;align-items:baseline}
 .rc-stream .rc-checklist__title{font:600 13.5px/1.3 var(--v2-yazi);color:var(--ink)}
@@ -1362,7 +1347,6 @@ html.rc-standalone body{background:var(--bg)}
 .rc-hero-sub{font-family:var(--v2-yazi);font-size:13px;color:var(--ink);opacity:.7;font-weight:500;letter-spacing:.01em;transition:font-size .3s ease}
 .rc-hero.is-collapsed .rc-hero-sub{display:none}
 .rc-hero-meta{font-size:11px;color:var(--muted);font-weight:500;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
-/* v381: Hero canlı status pill — mode'a göre rengi + nefes alan nokta */
 .rc-hero-status{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,#1f7a3a 8%,var(--surface));border:1px solid color-mix(in srgb,#1f7a3a 30%,transparent);font:600 11.5px/1 var(--v2-yazi);color:#1f7a3a;letter-spacing:.02em;transition:all .3s ease;margin-top:2px}
 .rc-hero-status__dot{width:7px;height:7px;border-radius:50%;background:#1f7a3a;animation:rcHeroDotBreath 1.6s ease-in-out infinite}
 @keyframes rcHeroDotBreath{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.45);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,#1f7a3a 28%,transparent)}}
@@ -1376,13 +1360,9 @@ html.rc-standalone body{background:var(--bg)}
 .rc-hero-status[data-mode="stress"] .rc-hero-status__dot{background:#C82304;animation-duration:.5s}
 .rc-hero.is-collapsed .rc-hero-status{display:none}
 
-/* v382: Bot bubble proaktif action chip card — alt kısım slide-up */
 @keyframes rcBubChipsIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
 .rc-bub__action-card button:hover { filter: brightness(1.08); transform: translateY(-1px); transition: all .15s ease; }
 .rc-bub__action-card button:active { transform: translateY(0); }
-/* v381 (artık kullanılmıyor): quick-action toolbar — composer altında. Yusuf
-   feedback: sabit toolbar yerine mesaj-bazlı dinamik chip. v382'de kaldırıldı,
-   CSS sahipsiz kalabilir ama temizlik için tutuyoruz. */
 .rc-quickbar{display:flex;gap:7px;padding:8px 12px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:linear-gradient(to bottom,transparent,var(--bg) 30%);position:relative;z-index:5}
 .rc-quickbar::-webkit-scrollbar{display:none}
 .rc-quickbar__chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;border:1px solid var(--hairline-2);background:var(--surface);color:var(--ink);font:600 12.5px/1 var(--v2-yazi);font-family:inherit;cursor:pointer;transition:all .15s ease;position:relative;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.04)}
@@ -1403,8 +1383,6 @@ html.rc-standalone body{background:var(--bg)}
 .rc-hero.is-collapsed .rc-hero-meta{display:none}
 .rc-stream{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
 .rc-stream:empty{padding:0}
-/* Onay kuyruğu bildirim çubuğu — composer'ın hemen üstünde. Realtime-bound,
-   bekleyen batch geldikçe görünür, kullanıcı tek tıkla sheet'i açar. */
 .rc-jump{position:absolute;bottom:110px;right:18px;z-index:5;background:var(--ink);color:var(--bg);border:0;padding:8px 14px;border-radius:99px;font:600 12.5px/1 var(--v2-yazi);font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(15,12,8,.22),0 0 0 2px var(--surface);animation:rcBubIn .2s ease both}
 .rc-jump[hidden]{display:none}
 .rc-jump:hover{filter:brightness(1.1)}
@@ -1507,7 +1485,6 @@ html.rc-standalone body{background:var(--bg)}
    compaction view, not a scrolling tool feed. */
 .rc-stream .rc-progress{align-self:stretch;max-width:100%;padding:14px 16px 13px;background:linear-gradient(135deg, color-mix(in srgb, var(--vurgu) 6%, var(--surface)), color-mix(in srgb, var(--vurgu) 3%, var(--bg)));border:1px solid color-mix(in srgb, var(--vurgu) 35%, transparent);border-radius:12px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12.5px;color:var(--ink);display:flex;flex-direction:column;gap:9px;animation:rcBubIn .25s ease both;box-shadow:0 2px 12px color-mix(in srgb,var(--vurgu) 8%,transparent)}
 .rc-progress__top{display:flex;align-items:center;gap:8px;line-height:1.3}
-/* v383: Star rotating animasyonu — Recla düşünüyor sinyali */
 .rc-progress__star{color:var(--vurgu);font-weight:700;font-size:15px;opacity:1;animation:rcProgStar 1.8s linear infinite;display:inline-block}
 @keyframes rcProgStar{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .rc-progress__phase{color:var(--ink);font-weight:600;letter-spacing:.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1516,7 +1493,6 @@ html.rc-standalone body{background:var(--bg)}
 .rc-progress__cancel:hover{color:var(--ink);border-color:var(--ink)}
 .rc-progress__cancel:active{transform:scale(.96)}
 .rc-progress__bar{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--vurgu) 8%,rgba(0,0,0,.05));overflow:hidden}
-/* v383: Bar fill — gold + üstünde sürekli kayan shimmer parıltı */
 .rc-progress__bar-fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(90deg,var(--vurgu),color-mix(in srgb,var(--vurgu) 60%,#ffd089));border-radius:99px;transition:width .6s ease;overflow:hidden}
 .rc-progress__bar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);animation:rcProgShimmer 1.5s ease-in-out infinite;border-radius:99px}
 @keyframes rcProgShimmer{0%{transform:translateX(-100%)}100%{transform:translateX(120%)}}
@@ -1526,7 +1502,6 @@ html.rc-standalone body{background:var(--bg)}
 .rc-progress__task-mark{display:inline-block;width:13px;text-align:center;color:var(--vurgu-metin);opacity:.45;font-weight:700;flex-shrink:0;font-size:12px;transition:opacity .25s ease}
 .rc-progress__task.is-done .rc-progress__task-mark{opacity:.85;color:#1f7a3a}
 .rc-progress__task.is-err .rc-progress__task-mark{color:var(--hata);opacity:1}
-/* v383: Live task — mark pulse animasyonu + label shimmer */
 .rc-progress__task.is-live .rc-progress__task-mark{opacity:1;color:var(--vurgu-metin);animation:rcProgTaskPulse 1.1s ease-in-out infinite}
 @keyframes rcProgTaskPulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.35);opacity:1;text-shadow:0 0 8px color-mix(in srgb,var(--vurgu) 50%,transparent)}}
 .rc-progress__task.is-live .rc-progress__task-label{background:linear-gradient(90deg,var(--ink),var(--vurgu-metin),var(--ink));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rcProgLabelShimmer 2s linear infinite;font-weight:600}
@@ -1667,7 +1642,6 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-sys__btn{background:none;border:1px solid var(--hairline-2);color:var(--muted);font:600 11.5px/1 var(--v2-yazi);font-family:inherit;padding:6px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
 #rc-drawer-sheet .rc-sys__btn:hover{border-color:var(--ink);color:var(--ink)}
 #rc-drawer-sheet .rc-sys__btn--add{border-color:var(--vurgu-metin);color:var(--vurgu-metin)}
-/* v372: Niş preset galerisi — 3 pazar × niş kartı, tek tıkla sistem kur */
 #rc-drawer-sheet .rc-sys__market-title{font:700 12px/1.2 var(--v2-yazi);color:var(--vurgu-metin);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px}
 #rc-drawer-sheet .rc-sys__preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin-bottom:10px}
 #rc-drawer-sheet .rc-sys__preset-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 11px;background:var(--bg);border:1px solid var(--hairline-2);border-radius:10px;cursor:pointer;font-family:inherit;text-align:left;transition:all .15s}
@@ -1855,10 +1829,6 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__cost-chip{display:inline-block;background:color-mix(in srgb,var(--hata) 12%,transparent);color:var(--hata);border:1px solid var(--hata);font:700 10.5px/1 var(--v2-yazi);padding:2px 7px;border-radius:99px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 #rc-drawer-sheet .rc-aq__cost-chip--free{background:color-mix(in srgb,#1d6b3a 12%,transparent);color:#1d6b3a;border-color:#1d6b3a}
 #rc-drawer-sheet .rc-aq__photo-chip{display:inline-block;background:color-mix(in srgb,var(--vurgu) 14%,transparent);color:var(--ink);border:1px solid var(--vurgu);font:600 10.5px/1 var(--v2-yazi);padding:2px 7px;border-radius:99px;letter-spacing:.02em}
-/* v390: sales_score badge — batch header (Ø) + lead-level (🎯). Renk = kalite:
-   hot 80+ yeşil (satışa hazır), warm 60-79 amber (marjinal), dim <60 soluk
-   (Recla'ya tekrar ettirmeye değer). Migration henüz uygulanmadıysa
-   sales_score NULL → chip render edilmez, graceful degrade. */
 #rc-drawer-sheet .rc-aq__score{display:inline-block;font:700 10.5px/1 var(--v2-yazi);padding:2px 7px;border-radius:99px;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin-left:6px;vertical-align:middle}
 #rc-drawer-sheet .rc-aq__score--hot{background:color-mix(in srgb,#1d6b3a 14%,transparent);color:#1d6b3a;border:1px solid #1d6b3a}
 #rc-drawer-sheet .rc-aq__score--warm{background:color-mix(in srgb,#b8893a 14%,transparent);color:#8a6420;border:1px solid #b8893a}
@@ -1890,9 +1860,6 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__reject:hover{color:var(--ink);border-color:var(--ink)}
 #rc-drawer-sheet .rc-aq__approve{background:var(--vurgu-dugme);color:#fff;border:0;padding:8px 14px;border-radius:9px;font:600 12.5px var(--v2-yazi);cursor:pointer;font-family:inherit}
 #rc-drawer-sheet .rc-aq__approve:disabled{opacity:.6;cursor:default}
-/* ── YASAL UYUM KAPISI ─────────────────────────────────────────────────────
-   Kilitli düğme "soluk" değil, GÖRÜNÜR ŞEKİLDE KİLİTLİ olmalı — kullanıcı
-   neden basamadığını düğmeye bakarak anlasın. */
 #rc-drawer-sheet .rc-aq__kilitli{opacity:.35;cursor:not-allowed;pointer-events:none;filter:grayscale(1)}
 #rc-drawer-sheet .rc-uyum{border-radius:12px;padding:14px 16px;margin:0 0 14px}
 #rc-drawer-sheet .rc-uyum--kilit{background:rgba(194,55,25,.07);border:1px solid rgba(194,55,25,.35)}
@@ -2417,9 +2384,6 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 .rc-send svg{width:14px;height:14px;stroke:var(--bg);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rc-send[disabled]{opacity:.4;cursor:default}
 
-/* === Tutorial Overlay (Recla Tur) — yeni kullanıcı interaktif rehber ===
-   Sayfa karanlık + active element spotlight + yan tooltip + adım sayacı.
-   localStorage 'rc_tour_v1_done' ile bir kez gösterilir. */
 .rc-tour{position:fixed;inset:0;z-index:9999;font-family:var(--v2-yazi)}
 .rc-tour[hidden]{display:none}
 .rc-tour__overlay{position:absolute;inset:0;background:rgba(0,0,0,.62);transition:opacity .25s ease}
@@ -2463,72 +2427,7 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 #rc-drawer-sheet .rc-aq__batch.is-focused{outline:2px solid var(--vurgu);outline-offset:4px;border-radius:10px;scroll-margin-top:80px}
 /* Sandbox badge — mesajda meta.sandbox=true ise (lead detayda, raporlarda) */
 .rc-sandbox-badge{display:inline-block;padding:2px 7px;background:color-mix(in srgb,#f4a93d 18%,var(--bg));border:1px solid color-mix(in srgb,#f4a93d 50%,transparent);border-radius:99px;font:700 10px/1.4 var(--v2-yazi);color:#b86a07;letter-spacing:.04em;margin-left:6px;vertical-align:middle}
-
-/* === Kaynak izi çipi (code.k) ===
-   Sözlük ve davranış tek kaynaktan: /tools/kur/kimlikler3.js (sitenin öbür sayfalarına gömülen betiğin
-   kendisi; aşağıda <!--rc-proto--><script>(function(){try{if(!sessionStorage.getItem("rc-oturum")){["rc-proto","rc-ppv","rc-alt","rc-yz"].forEach(function(k){localStorage.removeItem(k)});var B=JSON.parse(localStorage.getItem("rc-pb2")||"{}")||{};if(B.zemin||B.sahne){delete B.zemin;delete B.sahne;localStorage.setItem("rc-pb2",JSON.stringify(B))}sessionStorage.setItem("rc-oturum","1")}}catch(e){}try{var pr=/^\/(karsilastirma|pb)(\/|$)/.test(location.pathname)||window.self!==window.top,q=new URLSearchParams(pr?location.search:""),L={},d=document.documentElement;try{if(pr)L=JSON.parse(localStorage.getItem("rc-proto")||"{}")||{}}catch(e){}if(L.v!==2)L={};var p=(q.has("palet")?q.get("palet"):L.palet||"").toLowerCase(),t=(q.has("tema")?q.get("tema"):L.tema||"").toLowerCase();if(!p)p=q.has("palet")?"taban":"ppb";if(!/^(ppb|p[0-4]|taban)$/.test(p))p="ppb";t=t==="dark"?"koyu":t==="light"?"acik":t;if(t!=="acik"&&t!=="koyu")t="";var bs=(q.has("baslik")?q.get("baslik"):L.baslik||"").toLowerCase();if(bs!=="tip")bs="claude";d.setAttribute("data-baslik",bs);if((q.has("palet")||q.has("tema")||q.has("baslik"))&&!q.has("onizle")){try{var Y={};for(var k in L)Y[k]=L[k];Y.v=2;Y.palet=p;Y.tema=t;Y.baslik=bs;localStorage.setItem("rc-proto",JSON.stringify(Y))}catch(e){}}var th=t==="koyu"?"dark":t==="acik"?"light":"",kopya=/^\/pb\/?$/.test(location.pathname);if(p==="ppb"&&!kopya){d.setAttribute("data-pp","ppb");if(th)d.setAttribute("data-theme",th);}else if(/^p[0-4]$/.test(p)){d.setAttribute("data-pp",p);d.setAttribute("data-theme",th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}else if(th){d.setAttribute("data-theme",th);}var pp=d.getAttribute("data-pp");if(pp&&pr){var h=location.hash.slice(1).split("-").filter(function(x){return x&&x!=="mevcut"&&x!=="ff"});if(!h.length)h.push("a");h.push(pp==="p0"?"mevcut":"ff");history.replaceState(null,"",location.pathname+location.search+"#"+h.join("-"));}}catch(e){}})();</script><script src="/prototip/serit.js" defer></script><script>(function () {
-try {
-var d = document, k = d.documentElement, OLCEK = [1, 1.125, 1.25], A = "rc-pb2", L = {}, yaz = 0;
-var pr = /^\/(karsilastirma|pb)(\/|$)/.test(location.pathname) || window.self !== window.top, q = new URLSearchParams(pr ? location.search : "");
-try { L = JSON.parse(localStorage.getItem(A) || "{}") || {}; } catch (e) {}
-if (!pr) { delete L.zemin; delete L.sahne; }
-function al(ad, izin) { if (q.has(ad) && izin.indexOf(q.get(ad)) >= 0) { L[ad] = q.get(ad); yaz = 1; } return izin.indexOf(String(L[ad])) >= 0 ? String(L[ad]) : izin[0]; }
-var z = al("zemin", ["duz", "kareli"]), o = +al("olcek", ["0", "1", "2"]), w = al("wrap", ["acik", "kapali"]), sh = al("sahne", ["beyin", "duz"]);
-if (yaz) { try { localStorage.setItem(A, JSON.stringify({zemin: z, olcek: o, wrap: w, sahne: sh})); } catch (e) {} }
-k.setAttribute("data-zemin", z); k.setAttribute("data-wrap", w); k.setAttribute("data-sahne", sh); k.style.setProperty("--rc-olcek", OLCEK[o]);
-var ATLA = /^(rc-serit-css|rc-gorunum-css)$/, GORELI = /^(inherit|initial|unset|revert|revert-layer|normal|smaller|larger|(xx?-)?(small|large)|medium|-?[\d.]+(em|%|rem|ex|ch|lh)?)$/i;
-var islendi = typeof WeakSet === "function" ? new WeakSet() : null, n = 0;
-var BOY = /(^|\s)(-?[\d.]+(?:px|vw|vh|vmin|vmax))(?=[\s\/])/;
-function sar(st) {
-var f = st.getPropertyValue("font");
-if (f && f.indexOf("var(") >= 0 && f.indexOf("--rc-olcek") < 0 && BOY.test(f)) { st.setProperty("font", f.replace(BOY, "$1calc($2 * var(--rc-olcek, 1))"), st.getPropertyPriority("font")); n++; }
-["font-size", "line-height"].forEach(function (p) {
-var v = st.getPropertyValue(p); if (!v) return; v = v.trim();
-if (GORELI.test(v) || v.indexOf("--rc-olcek") >= 0) return;
-st.setProperty(p, "calc((" + v + ") * var(--rc-olcek, 1))", st.getPropertyPriority(p)); n++;
-});
-}
-function kurallar(r) { for (var i = 0; i < r.length; i++) { var x = r[i]; if (x.style && x.selectorText !== undefined) sar(x.style); if (x.cssRules) kurallar(x.cssRules); } }
-function tara() {
-var s = d.styleSheets;
-for (var i = 0; i < s.length; i++) {
-var sh = s[i], on = sh.ownerNode; if (islendi && islendi.has(sh)) continue;
-if (on && on.id && ATLA.test(on.id)) { if (islendi) islendi.add(sh); continue; }
-var r; try { r = sh.cssRules; } catch (e) { continue; }
-if (!r) continue; kurallar(r); if (islendi) islendi.add(sh);
-}
-}
-var SEC = '[style*="font-size"],[style*="line-height"]';
-function satirIci(root) {
-if (!root || !root.querySelectorAll || (root.closest && root.closest("#rc-serit,#rc-harita,#rc-gorunum"))) return;
-if (root.matches && root.matches(SEC)) sar(root.style);
-var l = root.querySelectorAll(SEC);
-for (var i = 0; i < l.length; i++) sar(l[i].style);
-}
-tara();
-var mo = new MutationObserver(function (m) {
-var yeni = 0;
-for (var i = 0; i < m.length; i++) {
-var t = m[i].target;
-if (m[i].type === "attributes") { if (t.nodeType === 1 && !t.closest("#rc-serit,#rc-harita,#rc-gorunum")) sar(t.style); continue; }
-for (var j = 0; j < m[i].addedNodes.length; j++) { var a = m[i].addedNodes[j]; if (a.nodeType !== 1) continue; if (a.tagName === "STYLE" || a.tagName === "LINK") yeni = 1; else satirIci(a); }
-}
-if (yeni || d.readyState === "loading") tara();
-});
-mo.observe(k, {childList: true, subtree: true, attributes: true, attributeFilter: ["style"]});
-d.addEventListener("DOMContentLoaded", function () { tara(); satirIci(d.body); });
-addEventListener("load", tara);
-window.__rcPb2 = {
-OLCEK: OLCEK, hal: function () { return {zemin: k.getAttribute("data-zemin"), olcek: o, wrap: k.getAttribute("data-wrap"), sahne: k.getAttribute("data-sahne")}; }, sayi: function () { return n; },
-kur: function (ad, v) {
-if (ad === "zemin") k.setAttribute("data-zemin", v); else if (ad === "sahne") k.setAttribute("data-sahne", v); else if (ad === "wrap") k.setAttribute("data-wrap", v); else if (ad === "olcek") { o = +v; k.style.setProperty("--rc-olcek", OLCEK[o]); }
-var h = this.hal(); try { localStorage.setItem(A, JSON.stringify(h)); } catch (e) {}
-var u = new URL(location.href); if (u.searchParams.has(ad)) { u.searchParams.delete(ad); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
-try { dispatchEvent(new Event("rc-pb2")); } catch (e) {}
-}
-};
-} catch (e) {}
-})();</script><style id="pb2-css">:root{--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif!important;--serif:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif!important;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace!important;--yazi:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",Arial,sans-serif!important}:root[data-zemin="duz"]{--zemin:#F9F9F7!important;--kart:#FFFFFF!important;--cip:#EDEDEC!important;--cip2:#F0EFEC!important;--murekkep:#0B0B0B!important;--soluk:#6E6D68!important;--cizgi:#E6E6E6!important;--pb2-kutu:#FFFFFF;--pb2-anahtar:#C5C5C7;color-scheme:light}@media (prefers-color-scheme:dark){:root[data-zemin="duz"]:not([data-theme="light"]){--zemin:#151515!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#97958D!important;--cizgi:#363635!important;--pb2-kutu:#323232;--pb2-anahtar:#5C5C5F;color-scheme:dark}}:root[data-zemin="duz"][data-theme="dark"]{--zemin:#151515!important;--kart:#20201F!important;--cip:#262626!important;--cip2:#323232!important;--murekkep:#F0EFEC!important;--soluk:#97958D!important;--cizgi:#363635!important;--pb2-kutu:#323232;--pb2-anahtar:#5C5C5F;color-scheme:dark}:root[data-zemin="duz"] body::before{display:none!important}:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb{background:transparent!important;color:var(--murekkep,var(--etiket))}:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb-alt{border-top-color:var(--cizgi,var(--ayrac))!important;color:var(--soluk,var(--etiket2))!important}:root[data-zemin="duz"]:not([data-sahne="beyin"]) :is(.bb-app,.bb-yan) .bb-alt{color:var(--etiket,var(--murekkep))!important}:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb-alt a,:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb-alt button{color:var(--murekkep,var(--etiket))!important}:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb-alt button{border-color:var(--cizgi,var(--ayrac))!important}:root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb[data-durdu] .bb-durum i{border-color:var(--soluk,var(--etiket2))!important}:root[data-zemin="duz"]:not([data-sahne="beyin"]) .beyin-sahne,:root[data-zemin="duz"]:not([data-sahne="beyin"]) .sahne{background:transparent!important;color:var(--murekkep)!important}:root[data-zemin="duz"]:not([data-sahne="beyin"]) .beyin-alt,:root[data-zemin="duz"]:not([data-sahne="beyin"]) .sahne-alt{border-top-color:var(--cizgi)!important;color:var(--soluk)!important}:root[data-zemin="duz"]:not([data-sahne="beyin"]) .beyin-simdi,:root[data-zemin="duz"]:not([data-sahne="beyin"]) .sahne-alt .simdi{color:var(--murekkep)!important}:root[data-zemin="duz"]:not([data-sahne="beyin"]) .beyin-dugme,:root[data-zemin="duz"]:not([data-sahne="beyin"]) .sahne-alt .dugme{border-color:var(--cizgi)!important;color:var(--murekkep)!important}:root[data-wrap] :is(.beyin-simdi,.sahne-alt .simdi,.hk-is,.serit-son,pre){max-width:100%;min-width:0}:root[data-wrap="acik"] :is(.beyin-simdi,.sahne-alt .simdi,.hk-is,.serit-son,pre){white-space:pre-wrap!important;overflow-wrap:anywhere!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow:visible!important}:root[data-wrap="kapali"] :is(.beyin-simdi,.sahne-alt .simdi,.hk-is,.serit-son,pre){display:block!important;white-space:pre!important;overflow-wrap:normal!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch}@media (prefers-reduced-motion:reduce){:root[data-zemin] .bb *,:root[data-zemin] .beyin-bolum *{animation:none!important;transition:none!important}}</style><style id="bb-css">#rc-serit-yer{display:block;height:49px;flex:none}@media (max-width:520px){#rc-serit-yer{height:72px}}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(27,26,23,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(27,26,23,.035) 1px,transparent 1px);background-size:24px 24px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{background-image:linear-gradient(rgba(246,244,239,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(246,244,239,.04) 1px,transparent 1px)}}:root[data-theme="dark"] body::before{background-image:linear-gradient(rgba(246,244,239,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(246,244,239,.04) 1px,transparent 1px)}.bb{display:block;box-sizing:border-box;margin:12px 0 20px;background:#1B1A17;color:#F6F4EF;border-radius:16px;overflow:hidden;font:500 13px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0;text-align:left;contain:layout paint}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bb{background:#121110}}:root[data-theme="dark"] .bb{background:#121110}.bb *{box-sizing:border-box;letter-spacing:0}.bb-tuval{display:block;width:100%;height:220px}.bb-alt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:52px;padding:4px 14px 6px;border-top:1px solid rgba(246,244,239,.10);color:#A9A69C}.bb-durum{flex:1 1 240px;display:flex;align-items:center;gap:8px;min-width:0}.bb-durum i{flex:none;width:10px;height:10px;border-radius:50%;background:#34C759}.bb[data-durdu] .bb-durum i{background:transparent;border:2px solid #A9A69C}.bb-durum span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}@media (max-width:639px){.bb-durum{height:54px;align-items:flex-start}.bb-durum i{margin-top:4px}.bb-durum span{-webkit-line-clamp:3;line-clamp:3}}.bb-alt a{white-space:nowrap;flex:none}.bb-alt a,.bb-alt button{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#F6F4EF;font:inherit;text-underline-offset:3px}.bb-alt button{padding:0 12px;border-radius:10px;border:1px solid rgba(246,244,239,.28);background:transparent;cursor:pointer}.bb-alt button[disabled]{opacity:.5;cursor:default}.bb :focus-visible{outline:2px solid #34C759;outline-offset:2px}.bb :is(a,button):active{opacity:.62}@media (min-width:640px){.bb-tuval{height:200px}}@media (min-width:1100px){.bb:not(.bb-app):not(.bb-yan){margin-inline:calc(50% - min(580px, 50vw - 32px))}}.bb-app{margin:0 -8px;border-radius:0;flex:none}.bb-app .bb-alt{flex-wrap:nowrap}.bb-app .bb-durum span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bb-app .bb-tuval{height:64px}.bb-app .bb-alt{min-height:44px;padding:0 12px}.bb-app{display:none!important}@media (min-width:640px) and (min-height:700px){.rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px)))!important}}@media (min-width:640px) and (min-height:700px) and (max-height:860px){.bb-yan .bb-tuval{height:340px}}.bb-yan{position:fixed;right:24px;top:calc(50% + 70px);transform:translateY(-50%);width:min(300px,calc((100vw - 733px)/2 - 48px));z-index:5;margin:0;display:none}.bb-yan .bb-tuval{height:400px}.bb-yan .bb-alt{display:none}@media (min-width:1240px) and (min-height:700px){.bb-yan{display:block}}.bb-yan.bb-ic{display:block;position:relative;right:auto;top:auto;transform:none;width:100%;align-self:stretch;margin:6px 0 0;z-index:auto;border-radius:14px}.bb-yan.bb-ic .bb-tuval{height:220px}@media not all and (min-width:1240px) and (min-height:700px){.cihaz .sayfa.ana-ekran .karsila:not(:has(> .bb-ic))::after{content:"";display:block;align-self:stretch;height:226px;flex:none}}</style><script>(function(){try{var d=document,y=location.pathname.replace(/\.html$/,"").replace(/\/index$/,"");if(y.length>1)y=y.replace(/\/$/,"");y=y||"/";var t,m,yer=0,pr=y==="/karsilastirma"||y.indexOf("/karsilastirma/")===0||y==="/pb"||y.indexOf("/pb/")===0;if(y==="/app"||y.indexOf("/app/")===0||y==="/pb")t=["app"];else if(y==="/robots/hareket")t=["hareket"];else if(m=y.match(/^\/robots\/([a-z-]+)\/log$/))t=["robot",m[1]];else if(y==="/robots"||y==="/robots/kadro"||y==="/yatirimci")t=["robots"];else if(/^\/cevap\//.test(y)||y==="/cevaplar"||y==="/geo"||y==="/vaka")t=["cevap"];else if(m=y.match(/^\/vaka\/([a-z0-9-]+)/))t=["?",m[1]];else if(m=y.match(/^\/p\/([a-z0-9-]+)/))t=["ortak",m[1]];else if(m=y.match(/^\/([a-z0-9-]+)/))t=["?",m[1]];else t=["genel"];if(y==="/")t=null;function yap(k){var s=d.createElement("section");s.className="bb"+(k?" "+k:"");s.setAttribute("data-bb",t[0]);if(t[1])s.setAttribute("data-bb-id",t[1]);s.setAttribute("aria-label","Recla Beyni");s.innerHTML='<canvas class="bb-tuval" role="img" aria-label="Recla Beyni"></canvas><div class="bb-alt"><span class="bb-durum" role="status"><i aria-hidden="true"></i><span>veri okunuyor…</span></span><button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';return s}var ok=0,o;if(!pr)d.documentElement.style.setProperty("--rc-h","0px");function dene(son){if(pr&&!yer&&d.body){yer=d.createElement("div");yer.id="rc-serit-yer";yer.setAttribute("aria-hidden","true");d.body.insertBefore(yer,d.body.firstChild);var r=yer.getBoundingClientRect().top+scrollY;if(r>.5)yer.style.marginTop=-r+"px";d.documentElement.style.setProperty("--rc-h",yer.offsetHeight+"px")}if(!t){if(yer||!pr){ok=1;if(o)o.disconnect()}return}if(ok){if(o)o.disconnect();return}var h;if(t[0]==="app"&&son&&!d.getElementById("kok"))t=["genel"];if(t[0]==="app"){h=d.getElementById("kok");if(h){if(pr)h.parentNode.insertBefore(yap("bb-app"),h);d.body.appendChild(yap("bb-yan"));ok=1}}else{h=d.querySelector("header.ust,header.rc-legal__top");if(h){h.parentNode.insertBefore(yap(),h.nextSibling);ok=1}else if(h=d.querySelector("main")){h.insertBefore(yap(),h.firstChild);ok=1}else if(son&&d.body){d.body.insertBefore(yap(),d.body.firstChild);ok=1}}if(ok&&o)o.disconnect()}o=new MutationObserver(function(){dene(0)});o.observe(d.documentElement,{childList:true,subtree:true});d.addEventListener("DOMContentLoaded",function(){dene(1);o.disconnect()})}catch(e){}})();</script><script src="/prototip/beyin-katman.js" defer></script><!--/rc-proto--></head> önünde src ile). Buradaki yalnız görünüş: tools/kur/ortak.css'teki .k kurallarının
+</style><style id="bb-css">#rc-serit-yer{display:block;height:49px;flex:none}@media (max-width:520px){#rc-serit-yer{height:72px}}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(27,26,23,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(27,26,23,.035) 1px,transparent 1px);background-size:24px 24px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{background-image:linear-gradient(rgba(246,244,239,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(246,244,239,.04) 1px,transparent 1px)}}:root[data-theme="dark"] body::before{background-image:linear-gradient(rgba(246,244,239,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(246,244,239,.04) 1px,transparent 1px)}.bb{display:block;box-sizing:border-box;margin:12px 0 20px;background:#1B1A17;color:#F6F4EF;border-radius:16px;overflow:hidden;font:500 13px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0;text-align:left;contain:layout paint}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bb{background:#121110}}:root[data-theme="dark"] .bb{background:#121110}.bb *{box-sizing:border-box;letter-spacing:0}.bb-tuval{display:block;width:100%;height:220px}.bb-alt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:52px;padding:4px 14px 6px;border-top:1px solid rgba(246,244,239,.10);color:#A9A69C}.bb-durum{flex:1 1 240px;display:flex;align-items:center;gap:8px;min-width:0}.bb-durum i{flex:none;width:10px;height:10px;border-radius:50%;background:#34C759}.bb[data-durdu] .bb-durum i{background:transparent;border:2px solid #A9A69C}.bb-durum span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}@media (max-width:639px){.bb-durum{height:54px;align-items:flex-start}.bb-durum i{margin-top:4px}.bb-durum span{-webkit-line-clamp:3;line-clamp:3}}.bb-alt a{white-space:nowrap;flex:none}.bb-alt a,.bb-alt button{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#F6F4EF;font:inherit;text-underline-offset:3px}.bb-alt button{padding:0 12px;border-radius:10px;border:1px solid rgba(246,244,239,.28);background:transparent;cursor:pointer}.bb-alt button[disabled]{opacity:.5;cursor:default}.bb :focus-visible{outline:2px solid #34C759;outline-offset:2px}.bb :is(a,button):active{opacity:.62}@media (min-width:640px){.bb-tuval{height:200px}}@media (min-width:1100px){.bb:not(.bb-app):not(.bb-yan){margin-inline:calc(50% - min(580px, 50vw - 32px))}}.bb-app{margin:0 -8px;border-radius:0;flex:none}.bb-app .bb-alt{flex-wrap:nowrap}.bb-app .bb-durum span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bb-app .bb-tuval{height:64px}.bb-app .bb-alt{min-height:44px;padding:0 12px}.bb-app{display:none!important}@media (min-width:640px) and (min-height:700px){.rc-app .cihaz{height:min(852px,calc(100vh - 48px - var(--rc-h,40px)))!important}}@media (min-width:640px) and (min-height:700px) and (max-height:860px){.bb-yan .bb-tuval{height:340px}}.bb-yan{position:fixed;right:24px;top:calc(50% + 70px);transform:translateY(-50%);width:min(300px,calc((100vw - 733px)/2 - 48px));z-index:5;margin:0;display:none}.bb-yan .bb-tuval{height:400px}.bb-yan .bb-alt{display:none}@media (min-width:1240px) and (min-height:700px){.bb-yan{display:block}}.bb-yan.bb-ic{display:block;position:relative;right:auto;top:auto;transform:none;width:100%;align-self:stretch;margin:6px 0 0;z-index:auto;border-radius:14px}.bb-yan.bb-ic .bb-tuval{height:220px}@media not all and (min-width:1240px) and (min-height:700px){.cihaz .sayfa.ana-ekran .karsila:not(:has(> .bb-ic))::after{content:"";display:block;align-self:stretch;height:226px;flex:none}}</style><script>(function(){try{var d=document,y=location.pathname.replace(/\.html$/,"").replace(/\/index$/,"");if(y.length>1)y=y.replace(/\/$/,"");y=y||"/";var t,m,yer=0,pr=y==="/karsilastirma"||y.indexOf("/karsilastirma/")===0||y==="/pb"||y.indexOf("/pb/")===0;if(y==="/app"||y.indexOf("/app/")===0||y==="/pb")t=["app"];else if(y==="/robots/hareket")t=["hareket"];else if(m=y.match(/^\/robots\/([a-z-]+)\/log$/))t=["robot",m[1]];else if(y==="/robots"||y==="/robots/kadro"||y==="/yatirimci")t=["robots"];else if(/^\/cevap\//.test(y)||y==="/cevaplar"||y==="/geo"||y==="/vaka")t=["cevap"];else if(m=y.match(/^\/vaka\/([a-z0-9-]+)/))t=["?",m[1]];else if(m=y.match(/^\/p\/([a-z0-9-]+)/))t=["ortak",m[1]];else if(m=y.match(/^\/([a-z0-9-]+)/))t=["?",m[1]];else t=["genel"];if(y==="/")t=null;function yap(k){var s=d.createElement("section");s.className="bb"+(k?" "+k:"");s.setAttribute("data-bb",t[0]);if(t[1])s.setAttribute("data-bb-id",t[1]);s.setAttribute("aria-label","Recla Beyni");s.innerHTML='<canvas class="bb-tuval" role="img" aria-label="Recla Beyni"></canvas><div class="bb-alt"><span class="bb-durum" role="status"><i aria-hidden="true"></i><span>veri okunuyor…</span></span><button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';return s}var ok=0,o;if(!pr)d.documentElement.style.setProperty("--rc-h","0px");function dene(son){if(pr&&!yer&&d.body){yer=d.createElement("div");yer.id="rc-serit-yer";yer.setAttribute("aria-hidden","true");d.body.insertBefore(yer,d.body.firstChild);var r=yer.getBoundingClientRect().top+scrollY;if(r>.5)yer.style.marginTop=-r+"px";d.documentElement.style.setProperty("--rc-h",yer.offsetHeight+"px")}if(!t){if(yer||!pr){ok=1;if(o)o.disconnect()}return}if(ok){if(o)o.disconnect();return}var h;if(t[0]==="app"&&son&&!d.getElementById("kok"))t=["genel"];if(t[0]==="app"){h=d.getElementById("kok");if(h){if(pr)h.parentNode.insertBefore(yap("bb-app"),h);d.body.appendChild(yap("bb-yan"));ok=1}}else{h=d.querySelector("header.ust,header.rc-legal__top");if(h){h.parentNode.insertBefore(yap(),h.nextSibling);ok=1}else if(h=d.querySelector("main")){h.insertBefore(yap(),h.firstChild);ok=1}else if(son&&d.body){d.body.insertBefore(yap(),d.body.firstChild);ok=1}}if(ok&&o)o.disconnect()}o=new MutationObserver(function(){dene(0)});o.observe(d.documentElement,{childList:true,subtree:true});d.addEventListener("DOMContentLoaded",function(){dene(1);o.disconnect()})}catch(e){}})();</script><script src="/prototip/beyin-katman.js" defer></script><!--/rc-proto--></head> önünde src ile). Buradaki yalnız görünüş: tools/kur/ortak.css'teki .k kurallarının
    /app jetonlarıyla karşılığı. ortak.css sayfa geneli (body, h1 …), /app'e bağlanırsa kabuğu ezer.
    Karşıtlık: çip 4,7:1 (--dz-ink2 / --dz-chip) · balon ipucu satırı 8,6:1 (.72, --dz-black-ink / --dz-black). */
 .k{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;font-style:normal;font-weight:400;letter-spacing:.02em;color:var(--dz-ink2);background:var(--dz-chip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
@@ -2551,23 +2450,9 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
   /* Apply terminal-mode class before first paint to prevent flash. */
   try{ if(localStorage.getItem('recla.terminal')==='1') document.documentElement.classList.add('rc-terminal'); }catch(e){}
 </script>
-<!-- Kaynak izi: RC_KIMLIK · RC_SOZ sözlüğü ve çip davranışı. Tek kaynak tools/kur/kimlikler3.js; /app kopya taşımaz.
-     Betik sonradan basılan code.k çiplerini de bağlar (MutationObserver), sheet'ler açıldıkça çip kendiliğinden açılır. -->
+
 <script src="/tools/kur/kimlikler3.js" defer></script>
 <script id="v2-robot-js">
-/* ══ R·M ROBOTU · müşteriyle konuşan yüz ═══════════════════════════════
-   Kaynak: Bilinc/recla/marka/KARAR-logo-pil.md:158 "ANA LOGO KESİN SON
-   (25 Sep 2026 19:39)": kare kafa (süperelips n=5), iki pil göz #34C759,
-   şimşekler özgün yönde ve oyuk, ağızda kaynak izi kodu KPnYjr42 oyuk.
-   Geometri logo-ana/recla-logo-ana.svg'den birebir; kafa eğrisi aynı
-   formülle (merkez 50,50 · yarıçap 40.23 · n=5) burada üretiliyor.
-   Açık zeminde kafa mürekkep rengi, koyu zeminde beyaz (logo-dongu-ic.html
-   .kafaacik / .kafakoyu). Uygulamanın markası üçgendir; bu robot yalnız
-   konuşan yüzdür (kullanıcı kararı 28 Eyl 00:0x).
-   Hâller YALNIZ gerçek veriyle değişir (ROBOT-HALLERI.md "Tetikleyen gerçek
-   veri"): sohbet akışının olayları setReclaGlyphMode üzerinden gelir, onay
-   nabzı onay bekleyen parti sayısı ARTINCA bir kez atar. Hareket azaltma
-   açıksa hiçbir parça oynamaz; hâl yazıyla söylenir. */
 (function(){
   var KAFA = (function(){
     var p = [], n = 5, a = 40.23, k = 160;
@@ -2668,9 +2553,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
 
     <main id="app">
 
-    <!-- ══ v2 YAN MENÜ (28 Eyl): dört iş, iş diliyle. Eski beş bölüm
-         (Strategic-Marketing · AI-Automation · Business-Mastery · Projeler ·
-         Çıktılar) ders adlarıydı; küçük işletme sahibine bir şey söylemiyordu. -->
+    
     <div id="rc-side" class="rc3dz" aria-hidden="true">
       <div class="v2-side__marka"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><span class="v2-side__ad">Recla</span></div>
       <button type="button" class="v2-side__yeni" id="dz-side-new"><span aria-hidden="true">+</span> Yeni sohbet</button>
@@ -2717,13 +2600,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
       </section>
 
       <!-- Home -->
-      <!-- =========================================================
-           HOME — Claude-driven minimal layout.
-           Hero collapses to a slim top strip once the conversation starts.
-           Composer streams text + tool events from /functions/v1/claude-proxy/chat.
-           IDs preserved for backward-compat (goCatalog → drawer, goSettings → settings,
-           composerInput / composerSend → new chat send handler).
-           ========================================================= -->
+      
       <!-- Chats (Recla) — Claude.ai iPhone Chats pattern -->
       <section class="screen" data-screen="chats">
         <div class="ch">
@@ -2772,7 +2649,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
             </div>
             <div class="rc-hero-name" id="rc-hero-name">Recla</div>
             <div class="rc-hero-sub" hidden></div>
-            <!-- v381: Canlı status pill — mascot mode'una bağlı dinamik metin -->
+            
             <div class="rc-hero-status" id="rc-hero-status" data-mode="idle">
               <span class="rc-hero-status__dot" aria-hidden="true"></span>
               <span class="rc-hero-status__text" id="rc-hero-status-text" data-v2-robot-yazi>Hazır</span>
@@ -2931,18 +2808,12 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
       </nav>
 
 
-    </div><!-- /#rc-main -->
+    </div>
     </main>
   </div>
 </div>
 
 <script>
-/* =========================================================
-   Recla — single-file prototype v3
-   - 4 screens: onboarding / home / catalog / settings
-   - white-label via window.CONFIG
-   - vanilla, no framework
-   ========================================================= */
 
 // Production / dev mode toggle. Devbar + floating CTAs only show when
 // localStorage.recla.dev === "1" — toggle in DevTools console:
@@ -3011,7 +2882,6 @@ const i18n = {
       objectionPh:"Örn: 'AI mi yazıyor', 'fiyat yüksek', 'zamanım yok'",
       // C — kanal adımı SİLİNDİ. Topladığı toggle'lar hiçbir yere yazılmıyordu:
       // S.channels'a düşüyor, hydrate() bir sonraki açılışta channels
-      // tablosundan üzerine yazıyordu. Kullanıcı bir karar verdiğini
       // sanıyordu, kararı kaydedilmiyordu. Gerçek kanal kararı zaten
       // bağlama anında var ("Lead'lerin hazır — göndermek için Gmail'i bağla").
       cta:["Aramaya başla"],
@@ -3236,11 +3106,8 @@ function currentSystem(){
 function applySystem(id){
   const sys = RECLA_SYSTEMS.find(s => s.id === id) || RECLA_SYSTEMS[0];
   try { localStorage.setItem("recla:system", sys.id); } catch {}
-  // v1: hero top line is always "Recla" (Sistemler locked, system suffix won't show).
-  // v1.5+ will dynamically inject sys.suffix per active system.
   const heroName = document.getElementById("rc-hero-name");
   if (heroName) heroName.textContent = "Recla";
-  // Drawer pill — v1 shows lock; v1.5+ will surface sys.suffix.
   const pill = document.getElementById("rc-d-system-pill");
   if (pill) pill.textContent = "🔒";
   // Expose for the rest of the app
@@ -3326,12 +3193,6 @@ async function reclaApi(path, opts = {}){
   return resp.json();
 }
 
-/* ═══ BOS DURUM — "Sohbet yok" yerine yazacak cumle ═══════════════════════
-   Eski metin ("Sohbet yok. Asagidan + Yeni sohbet ile basla.") URUNUN
-   DURUMUNU anlatiyordu: sohbet yok, dugme asagida. Kullaniciya NE
-   KAZANACAGINI soylemiyordu — sifir WIIFM. Kullanici ne yazacagini
-   bilmiyor; ona CUMLE vermek dugme gostermekten cok daha fazla is gorur.
-   Uc ornek, urunun uc adimini yansitir: bulur → yazar → olcer.        */
 const RC_BOS_ORNEKLER = [
   "Kadıköy'deki kuaförlere temizlik hizmeti sat",
   "Bu hafta sıcak olan 5 müşteriye mail at",
@@ -3351,12 +3212,6 @@ function rcBosDurumHtml(){
     + '<p class="ch__bos-not">Yazdığın an aramaya başlarım.</p>'
     + '</div>';
 }
-/* Tiklayinca composer'a YAZILIR, GONDERILMEZ — kullanici metni gorsun ve
-   degistirebilsin. Onaysiz aksiyon bu urunun butun mantigina aykiri
-   (rcBaslangicKarti'ndaki data-rc-bas ile ayni kural).
-   Composer 'home' ekraninda yasiyor, bos durum 'chats' ekraninda; bu
-   yuzden yazdiktan sonra home'a geciyoruz, yoksa kullanici yazdigi
-   cumleyi goremez. */
 function rcBosDurumBagla(kok){
   if (!kok) return;
   kok.querySelectorAll('[data-rc-ornek]').forEach((btn) => {
@@ -3487,7 +3342,6 @@ async function loadSessionIntoHome(sessionId){
         });
         b.appendChild(cb);
         stream.appendChild(b);
-        // v382: History loader'daki tüm bot bubble'ları proaktif chip
         // injector'a verelim — refresh sonrası da geniş pattern setiyle
         // bağlamsal chip'ler tekrar belirir.
         try {
@@ -3498,7 +3352,7 @@ async function loadSessionIntoHome(sessionId){
         // Eski dar history pattern (backward fallback için duruyor)
         try {
           const rawText = (b.dataset.raw || cw.textContent || '').trim();
-          const isApprovalAsk = false; // v382: helper yukarıda zaten injection yaptı
+          const isApprovalAsk = false;
           if (isApprovalAsk && !cw.querySelector('.rc-bub__action-card')) {
             const card = document.createElement('div');
             card.className = 'rc-bub__action-card';
@@ -3567,7 +3421,6 @@ async function loadSessionIntoHome(sessionId){
         }
       }
     }
-    // Eski session yüklemesinde en üste scroll — kullanıcı kendi mesajıyla
     // başlasın, uzun Recla cevabı altında kendi mesajını kaybetmesin.
     stream.scrollTop = 0;
   } catch (e) {
@@ -3598,7 +3451,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* ---------- Recla glyph mood controller ---------- */
 const RECLA_GLYPH_MODES = ["idle", "thinking", "search", "tool", "stress", "error", "sleep"];
-// v381: mode'a göre hero status pill metni
 const RECLA_STATUS_LABEL = {
   idle: "Hazır",
   thinking: "Düşünüyor",
@@ -3614,12 +3466,10 @@ function setReclaGlyphMode(mode, opts){
   // Also tag the wrapper so the text-character mode indicator (✱/●/◌) renders
   // via .rc-mark::after — Claude Code terminal pattern, not graphic spin.
   document.querySelectorAll(".rc-mark").forEach(el => { el.dataset.mode = mode; });
-  // v381: Hero status pill mode + metin
   const statusEl = document.getElementById("rc-hero-status");
   const statusText = document.getElementById("rc-hero-status-text");
   if (statusEl) statusEl.dataset.mode = mode;
   if (statusText) statusText.textContent = RECLA_STATUS_LABEL[mode] || RECLA_STATUS_LABEL.idle;
-  // v2: konuşan yüz robot aynı olayla hâl değiştirir (boştaki yazısı son_hareket'ten)
   try { window.v2Robot && window.v2Robot.mod(mode); } catch (_) {}
   // Auto-clear transient modes after a duration
   const transient = { tool: 1200, search: 2200 };
@@ -3630,7 +3480,6 @@ function setReclaGlyphMode(mode, opts){
 }
 window.setReclaGlyphMode = setReclaGlyphMode;
 
-// v382: Proaktif action chip injector — Recla her cevap verdiğinde
 // cevabın bağlamına göre alta tek-tık butonlar ekler. Sabit toolbar yerine,
 // 'lead buldum / Sistemler menüsü / Gmail bağla / Onay Kuyruğunda / atayım mı'
 // gibi her cümleye özel chip. Yusuf'un eski Recla UX'i — proaktif, dinamik.
@@ -3868,7 +3717,6 @@ async function finishOnboarding(){
   S.city = S.onb.city;
   S.onboarded = true;
   saveState();
-  // v388: owners.sales_profile + city + icp DB'ye yaz. Recla bunu mail
   // draft'larında inject edecek. Hata olursa sessizce devam (offline mode).
   try {
     const sb = (typeof getSb === "function") ? getSb() : null;
@@ -3880,7 +3728,6 @@ async function finishOnboarding(){
       // gösterirdi; mini-formun tetiği de bozulurdu.
       const update = {};
       // Üç alan da kullanıcının bu ekranda onayladığı hâliyle yazılır.
-      // Ayrıştırıcı yanılmış ve kullanıcı düzeltmişse doğru olan budur,
       // bu yüzden "boşsa doldur" değil, düz yazım.
       if (S.onb.audience) update.icp = S.onb.audience.trim();
       if (S.onb.city) update.city = S.onb.city.trim();
@@ -3893,9 +3740,7 @@ async function finishOnboarding(){
   } catch (_) { /* offline veya RLS hatası — sessizce geç, state localStorage'da kayıtlı */ }
   // Intro splash kaldırıldı — landing doğrudan hero. Direkt home'a geç.
   showScreen("home");
-  // İŞ 2 — kullanıcı ana sayfada işini yazıp girdiyse, girişten sonra
   // gördüğü ilk şey boş bir kutu OLMAMALI: aramayı kendimiz kuruyoruz.
-  // GÖNDERMİYORUZ — komut kutuda hazır bekler, kullanıcı görür ve onaylar.
   // Bu ürünün tamamı "sen onaylamadan hiçbir şey olmaz" üzerine kurulu;
   // ilk saniyede bu kuralı bozmak, kurduğumuz güveni aynı anda yıkar.
   try { rcIlkAramayiKur(); } catch (_) {}
@@ -3907,7 +3752,7 @@ async function finishOnboarding(){
 function rcIlkAramayiKur(){
   const inp = document.getElementById("composerInput");
   if (!inp) return;
-  if ((inp.value || "").trim()) return; // kullanıcı bir şey yazmışsa dokunma
+  if ((inp.value || "").trim()) return;
   const o = window.RECLA?.owner;
   const ne     = (S.onb.offer    || o?.package_summary || "").trim();
   const kim    = (S.onb.audience || o?.icp  || "").trim();
@@ -3948,8 +3793,6 @@ function renderHome(){
   // C — Onboarding kapısı artık SATIŞ DNA'sına değil, ARAMA İÇİN GEREKEN
   // ÜÇ ALANA bakıyor.
   //
-  // v395'te kapı `sales_profile.usp` boşsa açılıyordu. Doğru sorunu çözüyordu
-  // (DNA'sız generic mail) ama yanlış anda: kullanıcı tek lead görmeden dört
   // soruya cevap vermek zorunda kalıyordu. DNA yazma anına taşındı
   // (rcSatisDnaMiniForm) — kapı orada, burada değil.
   //
@@ -3967,7 +3810,6 @@ function renderHome(){
   // line up front. Composer placeholder + hero sub-line shift to guide that.
   const needsOnboarding = !!(owner && (!owner.icp || String(owner.icp).trim() === ''));
 
-  // İŞ 2 — onboarding'i geçmiş kullanıcı (sales_profile dolu) da ana sayfada
   // bir cümle yazıp girmiş olabilir; o zaman finishOnboarding hiç çalışmaz.
   // Komutu burada kuruyoruz. rcIlkAramayiKur kendi içinde tek-sefer ve
   // "kutu boşsa" korumalı, iki yerden çağrılması güvenli.
@@ -3990,7 +3832,6 @@ function renderHome(){
       const chanChips = activeChans.length
         ? activeChans.map(t => `<span class="rc-hero-chan">${chanIcon[t] || '•'}</span>`).join('')
         : '<span class="rc-hero-chan rc-hero-chan--off">kanal yok</span>';
-      // Aktif sistem (v1.5) — varsa görsel teyit
       let sysChip = '';
       try {
         const sysList = owner?.meta?.recla_systems;
@@ -4573,7 +4414,6 @@ const KIND_TO_PATH = {
   auth: "/auth",
   "kaynak-izi": "/kaynak-izi",
 };
-// v2 (28 Eyl): uygulama /app altında yaşıyor. Rota önekten bağımsız ("/", "/onay"),
 // adres çubuğu önekli ("/app", "/app/onay"). Eskiden rota "/app" okunuyordu:
 // "/" rotasına bağlı yazma kutusu canlıda hiç görünmüyordu, "/onay" gibi
 // kök adresler yenilemede 404 veriyordu.
@@ -4667,7 +4507,6 @@ function _reclaOpenSheet(title, contentHtml, opts){
   wrap.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", close));
   // ESC handler — pasif self-cleanup. Sheet DOM'dan kaldırıldıktan sonra
   // bir sonraki tuş tetiklendiğinde handler kendini siler. 'close'u reassign
-  // ETMİYORUZ (v347 bug'ı: const close → TypeError readonly, sheet açılamıyordu).
   const escHandler = (e) => {
     if (!wrap.isConnected) {
       document.removeEventListener("keydown", escHandler);
@@ -4811,7 +4650,6 @@ function rcGirisKapisi(anahtar){
 // MOTORUN KURALI (strategic-marketing · iki kaldıraç):
 //   "Bir metin haftalarca ARZUYU YÜKSELTMEYE çalışabilir, oysa MALİYET
 //    EŞİĞİNİ bir cümleyle düşürmek aynı işi yapar."
-//   Boş bir sohbet kutusu = kullanıcı işi kendisi icat etsin demek.
 //   Bu, çaba maliyetinin en yüksek hâli. Eşiği düşürmenin yolu: işi
 //   icat ettirmek yerine ÜÇ SOMUT BAŞLANGIÇ koymak — tek dokunuş.
 //
@@ -4893,14 +4731,6 @@ const RC_ROBOTLAR = {
   },
 };
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   ROBOT SEÇİMİ — Recla'yı çalıştırmanın ilk adımı
-   ---------------------------------------------------------------------------
-   Recla üç motora sahip ve üçü de veritabanında yüklü. Ama "üç motoru birden"
-   çalıştırmak diye bir şey yok: hangi soruyu sorduğun hangi motorun sürücü
-   olacağını belirler. O yüzden sohbet, motor seçilmeden başlamaz.
-   Seçim oturum boyunca sürer, tek dokunuşla değişir.
-   ═══════════════════════════════════════════════════════════════════════════ */
 function rcAktifRobot(){
   try {
     const v = localStorage.getItem('recla.aktif_robot');
@@ -4940,15 +4770,6 @@ function rcRobotSecimHtml(){
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   İLK İŞ — ana sayfada yazılan tek cümlenin girişten sonra taşınması
-   ---------------------------------------------------------------------------
-   Ziyaretçi ana sayfada "Kadıköy'de kuaförüm" yazıp Google'a gidiyor.
-   OAuth tarayıcıyı accounts.google.com'a götürüp geri getiriyor; bu tur
-   boyunca metnin yaşaması gerekiyor. Aynı sebeple `recla.binding` de
-   localStorage kullanıyor — onun izinden gidiyoruz.
-   TTL var: üç gün önce yazılmış bir cümle bugün arama başlatmasın.
-   ═══════════════════════════════════════════════════════════════════════════ */
-/* ═══════════════════════════════════════════════════════════════════════════
    TÜRKÇE METİN EŞLEŞTİRME — ortak yardımcılar
    ---------------------------------------------------------------------------
    Kural (CLAUDE.md §1): Türkçe sözcük ararken \b KULLANILMAZ.
@@ -4976,27 +4797,6 @@ function rcTrKucuk(metin){
   return String(metin ?? '').toLocaleLowerCase('tr');
 }
 
-/* KATLAMA — karşılaştırma/arama için tek doğru normalleştirme.
-   ---------------------------------------------------------------------------
-   Ne toLowerCase() ne de toLocaleLowerCase('tr') tek başına yeterli; ikisi de
-   ters yönde kırılıyor:
-
-     "İŞLETME".toLowerCase()              → "i̇şletme"  ✗ "işletme" ile eşleşmez
-     "EMAIL".toLocaleLowerCase('tr')      → "emaıl"    ✗ "email" ile eşleşmez
-
-   Yani Türkçe yerel Türkçe metni düzeltirken ASCII metni bozuyor. Aynı
-   listede hem "işletme" hem "email" arayan bir eşleştirici (CSV başlıkları)
-   hangisini seçerse seçsin yarısını kaybediyor.
-
-   Çözüm: iki tarafı da AYNI katlanmış uzaya indir. Aksan ve Türkçe'ye özgü
-   harf ayrımı silinir; İ · I · i · ı hepsi "i" olur, ş→s, ğ→g, ç→c, ö→o, ü→u.
-
-     "İŞLETME" · "işletme" · "Işletme"  → hepsi "isletme"
-     "EMAIL"   · "email"                → hepsi "email"
-     "Sağlık"  · "saglik"               → hepsi "saglik"
-
-   Aksan silinmesi arama için ÖZELLİK: kullanıcı "saglik" yazıp "Sağlık"ı
-   bulur. Görüntülenecek metni katlama — orada rcTrKucuk var. */
 function rcTrKatla(metin){
   return String(metin ?? '')
     .normalize('NFD')                       // İ→I+nokta, ş→s+çengel, ğ→g+kısaltma…
@@ -5075,20 +4875,6 @@ function rcIlkIsOku(){
 function rcIlkIsTemizle(){ try { localStorage.removeItem(RC_ILKIS_KEY); } catch (_) {} }
 window.rcIlkIsYaz = rcIlkIsYaz; window.rcIlkIsOku = rcIlkIsOku; window.rcIlkIsTemizle = rcIlkIsTemizle;
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   İŞ CÜMLESİ AYRIŞTIRICI — tek cümleyi üç kutuya böler
-   ---------------------------------------------------------------------------
-   "Kadıköy'deki kuaförlere temizlik hizmeti sat"
-       → ne = "temizlik hizmeti" · kim = "kuaförler" · nerede = "Kadıköy"
-
-   Bu bir SEZGİSEL ayrıştırıcı, dil bilgisi çözümleyicisi değil. Bu yüzden
-   çıktısı KULLANICIYA GÖSTERİLİR ve düzeltilebilir; sessizce veritabanına
-   yazılmaz. Yanlış ayrıştırma, boş kutudan daha kötüdür — çünkü kullanıcı
-   doğru sanıp geçer.
-
-   Ayrıştıramazsa cümlenin tamamını "ne" kutusuna koyar: hiçbir şeyi
-   kaybetmez, sadece bölemediğini kabul eder.
-   ═══════════════════════════════════════════════════════════════════════════ */
 function rcIsCumlesiniAyristir(ham){
   const bos = { ne:'', kim:'', nerede:'', guven:'yok' };
   let m = String(ham || '').trim();
@@ -5133,35 +4919,10 @@ function rcIsCumlesiniAyristir(ham){
 }
 window.rcIsCumlesiniAyristir = rcIsCumlesiniAyristir;
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   SATIŞ DNA — artık aramadan önce değil, YAZMADAN önce
-   ---------------------------------------------------------------------------
-   USP · fiyat · sosyal kanıt · sık itiraz: dördü de MESAJ YAZMAK için gerekli.
-   Aramak için hiçbiri gerekmiyor. Onboarding'de sorulduğunda kullanıcı bedeli
-   (dört soru) karşılığından (kişiselleşmiş mesaj) önce ödüyordu.
-
-   Yeni tetik: kullanıcı ilk kez taslak/mesaj istediğinde. O anda soru
-   retorik değil — "bu mesajı senin ağzından yazacağım, ağzın nasıl?"
-   ═══════════════════════════════════════════════════════════════════════════ */
 function rcSatisDnaBos(){
   const usp = window.RECLA?.owner?.sales_profile?.usp;
   return !usp || String(usp).trim().length < 8;
 }
-/* Yazma niyeti — arama niyetinden ayırt edilir. "lead ara" DNA istemez,
-   "mail at" ister.
-
-   Eşleştirme rcTrNiyet'e devredildi (CLAUDE.md §1): Türkçe gövdeler
-   \b ile değil ÖN EK olarak aranır ve ünsüz yumuşaması otomatiktir.
-   Burada artık yalnızca SÖZLÜK duruyor — kalıp mantığı yardımcıda.
-
-   Bu fonksiyon iki kez kırıldı, ikisi de sessizdi:
-     · "taslak" arıyordu, kullanıcı "taslağı" yazıyordu (k→ğ)
-     · /\bçıkar\b/ hiç eşleşmiyordu (\b Türkçe harfte sınır kurmaz)
-   Sonuç: satış DNA formu açılmıyor, mail DNA'sız yazılıyordu — kapının
-   önlemek için var olduğu şey tam olarak oluyordu.
-
-   Şüphede kalırsak SORMUYORUZ: yanlış yere konan bir kapı, hiç konmamış
-   kapıdan daha çok zarar verir. */
 const RC_YAZMA_SOZLUK = {
   // Tek başına yeterli — bunlardan biri geçiyorsa niyet yazmaktır.
   // NOT: RegExp'ler KATLANMIŞ metinle eşleşir — Türkçe harf yazma
@@ -5260,16 +5021,6 @@ async function rcHuniDamga(alan){
 }
 window.rcHuniDamga = rcHuniDamga;
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   AKIŞ SAATİ — "üç satır → lead listesi" kaç saniye sürüyor
-   ---------------------------------------------------------------------------
-   Hız bir vaatse ölçülebilir olmalı. Saat onboarding ekranı basıldığında
-   başlar, ilk lead listesi görüldüğünde durur ve saniye olarak
-   owners.meta.funnel.ilk_lead_saniye alanına yazılır.
-
-   Tahmin değil, gerçek kullanıcı süresi: yazma süresi de, ağ süresi de,
-   Recla'nın düşünme süresi de içinde. Tek bir sayı, tek bir vaat.
-   ═══════════════════════════════════════════════════════════════════════════ */
 const RC_AKIS_T0 = 'recla.akis_t0';
 function rcAkisSaatiBaslat(){
   try { if (!sessionStorage.getItem(RC_AKIS_T0)) sessionStorage.setItem(RC_AKIS_T0, String(Date.now())); } catch (_) {}
@@ -5312,11 +5063,8 @@ function rcBaslangicKarti(){
   const girisli = !!(window.RECLA && window.RECLA.live && window.RECLA.owner);
   const damga = girisli ? '1' : '0';
 
-  // Oturum asenkron oturuyor (hydrate): kart girişsiz halde basılıyor, giriş
   // sonradan geliyordu ve aşağıdaki [800,2000,4000] tazeleme denemeleri
   // "zatenVar → return" yüzünden hiçbir şey yapmıyordu. Sonuç: giriş yapmış
-  // kullanıcı "Google ile devam et" ekranında kalıyor, ürünü hiç göremiyordu
-  // (canlıda 19 Ağu doğrulandı — 3 ayda 4 kayıt, 0 sohbet). Artık kartın
   // hangi giriş durumuyla basıldığı damgalanıyor; durum değişmişse tazeleniyor.
   if (zatenVar) {
     if (zatenVar.dataset.girisli === damga) return;
@@ -5363,7 +5111,6 @@ function rcBaslangicKarti(){
     if (ilkKutu) {
       const eski = rcIlkIsOku();
       if (eski) ilkKutu.value = eski;
-      // Her tusta sakla — kullanici Google'a giderken yazdigi kaybolmasin.
       ilkKutu.addEventListener('input', () => rcIlkIsYaz(ilkKutu.value));
       // Enter = girise devam. Kutuyu doldurup Enter'a basmak dogal refleks.
       ilkKutu.addEventListener('keydown', (e) => {
@@ -5478,30 +5225,12 @@ function rcBaslangicKarti(){
       inp.value = b.ms;
       inp.dispatchEvent(new Event('input', { bubbles: true }));
       inp.focus();
-      // Otomatik GÖNDERMİYORUZ — kullanıcı metni görsün, değiştirebilsin.
       // Onaysız aksiyon, bu ürünün bütün mantığına aykırı.
       try { window._reclaHaptic?.(10); } catch (_) {}
     });
   });
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   SOHBET HENÜZ BAŞLAMADI MI
-   ---------------------------------------------------------------------------
-   Ana ekranın karşılama bölgesi (selam · huni çubukları · Durum şeridi ·
-   onboarding checklist · Gmail bannerı · hızlı senaryolar · sandbox bandı —
-   toplam ~800 satır) `#rc-stream` BOŞ olma şartına bağlıydı:
-
-       if (stream && stream.children.length === 0 && composer) { ... }
-
-   Ama hemen üstünde rcBaslangicKarti() çalışıyor ve akışa `.rc-bas` kartını
-   EKLİYOR. Yani şart hiçbir zaman sağlanmıyordu; bölge canlıda HİÇ
-   basılmadı. Üstelik aşağıdaki MutationObserver akış her değiştiğinde kartı
-   geri koyuyor, dolayısıyla "önce temizle" tarzı bir çözüm de tutmazdı.
-
-   Doğru soru "akış boş mu" değil, "KULLANICI HENÜZ KONUŞMADI MI". Başlangıç
-   kartı bir sohbet mesajı değil, bir karşılama öğesi — sayılmamalı.
-   ═══════════════════════════════════════════════════════════════════════════ */
 const RC_KARSILAMA_SINIFLARI = ['rc-bas', 'rc-welcome', 'rc-onbintro', 'rc-onb-intro',
                                 'rc-draft-chip', 'rc-checklist', 'rc-mailgate', 'rc-sandbox-banner'];
 function rcSohbetBaslamadiMi(akis){
@@ -5702,8 +5431,6 @@ async function rcKurallariGoster(anahtar, kap){
 // ═══════════════════════════════════════════════════════════════════════════
 // ZAMAN ÇİZELGESİ — prototipteki "HIZ" bölümünün üründeki karşılığı
 // ---------------------------------------------------------------------------
-// Prototipte bir pazartesinin saat saat ne olduğu gösteriliyordu: 09:00
-// kurulum, 09:12 ilk liste, 09:40 12 taslak, 09:55 9 mesaj, Salı cevaplar.
 // Orada bunlar KURGU. Burada olamaz.
 //
 // Bu ekran satırlarını `zaman_cizelgesi()` (0068) fonksiyonundan alır —
@@ -5711,7 +5438,6 @@ async function rcKurallariGoster(anahtar, kap){
 //
 // ⚠️ HAREKET YOKSA SATIR UYDURULMAZ. Boş gün "bugün hareket yok" der.
 //    Prototipin kurgu sayıları (40 firma, 12 taslak, 9 mesaj) buraya
-//    KOPYALANMADI — kullanıcı kendi sayısını görür ya da hiçbir şey görmez.
 // ═══════════════════════════════════════════════════════════════════════════
 const RC_CZ_TUR = {
   lead:     { im: '◇', ad: 'liste'   },
@@ -5822,7 +5548,6 @@ async function rcCizelgeGoster(kap, gun){
 // gönderim hattının açık olması gerekiyor; hat ise tam da bu form
 // doldurulmadığı için kapalı. Kapalı döngü.
 //
-// Canlı ölçüm (3 Ağu 2026): `select count(*) from owner_compliance` → 0.
 // Yani hiç kimse bu formu bulup dolduramamış. Form kötü değildi, YERİ kötüydü.
 //
 // Bu şerit ana ekranda durur ve tek şey söyler: kapı kapalı, sebebi bu,
@@ -6505,11 +6230,9 @@ async function showCustomersSheet(opts){
     const statusLabel = { discovered:"yeni", qualified:"sıcak", queued:"kuyruk", reached:"ulaşıldı", replied:"cevap geldi", in_conversation:"görüşüyor", booked:"randevu", won:"kazanıldı", lost:"kayıp" };
 
     // Aktif sistem'e ait + legacy (system_id NULL) lead'ler birlikte gösterilir.
-    // İleride kullanıcı 'sadece bu sistem' diye ek toggle istiyorsa eklenir.
     const activeSysId = window.RECLA?.owner?.meta?.active_system_id || null;
     // Apply current filter + search to a copy before rendering.
     // CLAUDE.md §1: arama iki tarafı da KATLANMIŞ uzayda karşılaştırır.
-    // Eskiden .toLowerCase() idi: "istanbul" yazan kullanıcı "İstanbul Diş
     // Kliniği"ni BULAMIYORDU ("İ".toLowerCase() → birleşen noktalı i).
     const q = rcTrKatla((filterQuery || '').trim());
     const filtered = (leads || []).filter(l => {
@@ -6795,7 +6518,6 @@ async function showCustomersSheet(opts){
     const errBox = body.querySelector('[data-err]');
     addBtn.addEventListener('click', () => { form.hidden = false; addBtn.hidden = true; body.querySelector('[data-f="business_name"]').focus(); });
 
-    // CSV import — kullanıcı Excel/Google Sheet'i export edip yükler.
     // Beklenen sütun adları (esnek, case-insensitive): business_name|name,
     // email, phone, whatsapp, segment, district, website, notes.
     const csvInput = body.querySelector('[data-csv-upload]');
@@ -6898,7 +6620,6 @@ async function showCustomersSheet(opts){
 
       // Duplicate check: aynı owner_id + business_name (case-insensitive)
       // VEYA aynı phone/email zaten varsa kullanıcıyı uyar, yine de eklemek isterse
-      // izin ver. Manual add'de Recla devre dışı, kullanıcı net karar verir.
       try {
         let query = sb.from('leads').select('id, business_name, phone, email, status').eq('owner_id', owner.id);
         const orParts = [`business_name.ilike.${business_name}`];
@@ -7218,7 +6939,6 @@ async function showCustomersSheet(opts){
             const n = parseFloat(cleaned);
             if (Number.isFinite(n) && n > 0) update.sold_amount_tl = Math.round(n * 100) / 100;
           }
-          // Son outbound mesajı kapanış olarak attribute et (kullanıcı sonra değiştirebilir).
           try {
             const { data: lastOut } = await sb.from('messages')
               .select('id').eq('lead_id', leadId).eq('owner_id', owner.id).eq('direction', 'out')
@@ -7236,7 +6956,6 @@ async function showCustomersSheet(opts){
       });
     });
     // Recla tavsiyesi — backend /lead-tip cache'li çağrı
-    // Audit fix: fetchTip in-flight guard (kullanıcı 'Yenile'ye 10 kez basarsa
     // 10 paralel API call — API spam + Anthropic burn). Tek concurrent call.
     let _tipInFlight = false;
     async function fetchTip(force) {
@@ -7434,7 +7153,6 @@ async function showCustomersSheet(opts){
         setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 120);
       }
     });
-    // Notes — manual save + auto-save (blur/debounce). Kullanıcı 'Kaydet'
     // tuşu unutursa bile not kaybolmasın.
     const notesTa = body.querySelector('[data-notes]');
     const notesBtn = body.querySelector('[data-save-notes]');
@@ -7535,9 +7253,7 @@ async function showCustomersSheet(opts){
 
 // ─── Onay Kuyruğu sheet ─────────────────────────────────────────────────
 // Robot recla_send_batch çalıştırınca batches.status='awaiting_approval'
-// olur — burada kullanıcı her batch'i tek tek inceleyip "Onayla & gönder"
 // veya "İptal" yapar. handleApproveBatch backend dispatcher'ı kanala göre
-// (Gmail / 360dialog) sevkeder. Şeffaflık prensibi: kullanıcı her mesajı
 // görmeden hiçbir şey lead'e gitmez.
 
 
@@ -8215,7 +7931,6 @@ async function showApprovalsSheet(){
     const activeSysIdAQ = window.RECLA?.owner?.meta?.active_system_id || null;
     let batches = (batchesRaw || []).filter(b => !activeSysIdAQ || !b.system_id || b.system_id === activeSysIdAQ);
 
-    // v387: 0-mesaj batch filtresi — Bug A görsel kalıntı temizliği.
     // Backend send_batch artık 0-mail durumunda batch insert etmiyor,
     // ama eski boş batch'ler DB'de duruyor. UI'da bunları gizleyelim
     // (cleanup migration 0042 toplu olarak cancelled'a çekecek).
@@ -8268,9 +7983,7 @@ async function showApprovalsSheet(){
       }
     } catch (_) {}
 
-    // Each batch → fetch its messages (all, kullanıcı her birini düzenleyebilir).
     const _rcRelTime = window._rcRelTime;
-    // v390: sales_score chip helper — 80+ yeşil, 60-79 amber, <60 soluk.
     // Skor yoksa (migration henüz uygulanmadıysa veya lead eski) chip'i hiç
     // gösterme; graceful degrade.
     const scoreChip = (s) => {
@@ -8278,7 +7991,6 @@ async function showApprovalsSheet(){
       const cls = s >= 80 ? 'rc-aq__score--hot' : s >= 60 ? 'rc-aq__score--warm' : 'rc-aq__score--dim';
       return `<span class="rc-aq__score ${cls}" title="Satış skoru (0-100): rating + reviews + sitesi yok + telefon + email sinyalleri">🎯 ${s}</span>`;
     };
-    // v390: batch avg score - {html, avgScore} listesi topla, sonra Ø yüksekten alta sırala.
     const batchData = await Promise.all(batches.map(async (b) => {
       const { data: msgs } = await sb.from("messages")
         .select("id, content, direction, created_at, leads!lead_id(id, business_name, segment, district, phone, email, score, sales_score, status, updated_at)")
@@ -8288,7 +8000,6 @@ async function showApprovalsSheet(){
       const total = msgs?.length || 0;
       const channelName = b.channels?.identifier || b.channels?.type || "kanal";
       const channelType = b.channels?.type || '';
-      // v390: batch içindeki lead'lerin ortalama sales_score'u. Skor NULL
       // olan lead'ler ortalamaya girmez (biased average olmasın).
       const scoreVals = (msgs || []).map(m => m.leads?.sales_score).filter(v => typeof v === 'number');
       const avgScore = scoreVals.length > 0 ? Math.round(scoreVals.reduce((a,b) => a+b, 0) / scoreVals.length) : null;
@@ -8323,7 +8034,6 @@ async function showApprovalsSheet(){
           </div>
         `;
       }
-      // v390: Ø skor chip - batch başında görülür, sıralama için de.
       const avgChip = avgScore !== null
         ? `<span class="rc-aq__score rc-aq__score--avg ${avgScore >= 80 ? 'rc-aq__score--hot' : avgScore >= 60 ? 'rc-aq__score--warm' : 'rc-aq__score--dim'}" title="Batch içindeki lead'lerin ortalama satış skoru">Ø ${avgScore}</span>`
         : '';
@@ -8345,7 +8055,6 @@ async function showApprovalsSheet(){
               const ctxBits = [];
               if (l.segment) ctxBits.push(esc(l.segment));
               if (l.district) ctxBits.push(esc(l.district));
-              // v390: legacy score chip'i kaldırıldı — sales_score msg-to satırında
               // 🎯 chip olarak zaten görünüyor, ctx meta'da tekrar etmesin.
               const contactBits = [];
               if (l.phone) contactBits.push('📞 ' + esc(l.phone));
@@ -8359,7 +8068,6 @@ async function showApprovalsSheet(){
                   ${l.id ? `<button class="rc-aq__lead-open" data-open-lead="${esc(l.id)}" type="button">Lead detayı →</button>` : ''}
                 </div>
               `;
-              // v390: sales_score chip lead ismi yanında — kalite gözle takip.
               const leadScoreChip = scoreChip(l.sales_score);
               return `
               <div class="rc-aq__msg" data-msg-id="${esc(m.id)}">
@@ -8386,7 +8094,6 @@ async function showApprovalsSheet(){
       `;
       return { html, avgScore };
     }));
-    // v390: Ø skor yüksek olan batch'ler üstte — kullanıcı önce satışa hazır
     // olanları görsün, dip alt-optimal batch'ler aşağı düşsün. Skor NULL olan
     // batch'ler (henüz migration edilmemiş lead'ler) sona.
     const sortedBatchHtml = batchData
@@ -8395,7 +8102,6 @@ async function showApprovalsSheet(){
       .map(x => x.html);
     const uyum = rcUyumDurumu(owner);
     // send_allowed() İKİ şey ister: uyum alanları VE kilitli teklif (§3.9).
-    // Arayüz ikisini de sorar ki kullanıcı "neden gönderemiyorum" demesin.
     const teklif = await rcKilitliTeklifVarMi(sb, owner);
     body.innerHTML = `
       ${rcUyumKartHtml(uyum)}
@@ -8582,7 +8288,6 @@ async function showApprovalsSheet(){
         }
       });
     });
-    // Thread mesajı kopyala — Gmail/WA için kullanıcı içeriği panoya alır.
     body.querySelectorAll('[data-copy-msg]').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -8608,7 +8313,6 @@ async function showApprovalsSheet(){
         setTimeout(() => { try { window.RECLA?._openThread?.(leadId); } catch (_) {} }, 250);
       });
     });
-    // ↺ Recla yeniden yaz — kullanıcı neden istediğini sorup,
     // lead context'iyle composer'a prompt yazar. Mesaj msgId backend'e
     // gönderilir ki Recla orijinal mesajı görsün + revize edip
     // aynı row'u update etsin (recla_update_draft tool önerilir).
@@ -8624,7 +8328,6 @@ async function showApprovalsSheet(){
         triggerRewrite(msgId, leadName, guidance.trim());
       });
     });
-    // v379: Quick-fix preset chip'leri — prompt çıkmadan direkt revize
     const quickGuidances = {
       shorten: 'Mesajı 2-3 cümleye indir, içerik aynı kalsın ama gereksiz tüm kelime/cümle yok. Açılış + tek soru + somut net adım.',
       soften: 'Tonu yumuşat: satışa zorlamayan, baskısız, "müsait misin?" tonunda. Kişisel hitap eklemeden ama daha sıcak. Sales jargon yok.',
@@ -8657,7 +8360,6 @@ async function showApprovalsSheet(){
     // === Klavye kısayolları — Onay Kuyruğunda hızlı navigasyon ===
     // J/↓: next, K/↑: prev, A/Enter: approve focused, X: reject focused.
     // Sheet kapanınca handler otomatik kaldırılır. Input/textarea içinde
-    // yazarken devre dışı (kullanıcı mesaj düzenliyor olabilir).
     let focusedIdx = -1;
     const batchEls = Array.from(body.querySelectorAll('.rc-aq__batch'));
     const setFocus = (i) => {
@@ -8691,10 +8393,8 @@ async function showApprovalsSheet(){
 }
 // ─── Yardım sheet ─────────────────────────────────────────────────────
 // Kısa SSS: Recla nedir, Recla nedir, akış adımları, sorular.
-// ─── Sistemler sheet (v1.5) ────────────────────────────────────────────
 // Bir owner birden çok Recla sistemi işletebilir: Consultant (default),
 // Reels, SEO, Web, Reklam. Her sistem ayrı bir 'iş' — ayrı plan, ayrı
-// kanal, ayrı mesaj template. v1.5 başlangıcı: switcher UI + data
 // modeli. Gerçek sistem-spesifik plan akışı sonraki turlarda.
 async function showSystemsSheet(){
   const sb = window.RECLA?.supabase;
@@ -8729,7 +8429,6 @@ async function showSystemsSheet(){
     { kind: 'ads', emoji: '📣', name: 'Reklam', desc: 'Meta + Google Ads ops, bütçe yönetimi.' },
   ];
 
-  // v372: Ders 2 (Generalist vs. Specialist) — 3 pazar × niş preset'leri.
   // Tıklanınca sistem + plan tek seferde oluşur, KOBİ Recla'ya niş
   // bilgisi yazmaya gerek duymaz. Her preset bir niş şablonu.
   const nichePresets = [
@@ -8870,7 +8569,6 @@ async function showSystemsSheet(){
       }
     });
   });
-  // v372: Niş preset tıklama — sistem + plan tek seferde oluştur
   body.querySelectorAll('[data-niche-preset]').forEach(b => {
     b.addEventListener('click', async () => {
       const presetId = b.dataset.nichePreset;
@@ -8896,7 +8594,6 @@ async function showSystemsSheet(){
       };
       const newSystems = [...(meta.recla_systems || []), newSystem];
       const newMeta = { ...meta, recla_systems: newSystems, active_system_id: newSysId };
-      // v377: Owner-level alanları da set et — welcome bubble onboarding intro
       // card göstermeye devam etmesin. (owner.icp boş kalırsa intro inatla görünür.)
       const ownerUpdate = { meta: newMeta };
       if (!owner.icp) ownerUpdate.icp = preset.segment;
@@ -8914,7 +8611,6 @@ async function showSystemsSheet(){
       showSystemsSheet();
     });
   });
-  // İlk-açılış CTA: home'a yönlendir, composer focus (kullanıcı iş tanımı yazsın).
   body.querySelectorAll('[data-go-onboard]').forEach(b => {
     b.addEventListener('click', () => {
       sheet.remove();
@@ -9023,7 +8719,6 @@ async function showWaLinkSheet(){
     // O hâlde ekranda üç adımlık bir sihirbaz gösteriliyordu ve İKİNCİ ADIM
     // ÖLÜYDÜ: yapıştırılacak numara "+90XXXXXXXXX", "WhatsApp'ta aç" düğmesi
     // de wa.me/90 adresine gidiyordu (rakam olmayanlar silinince "90" kalıyor).
-    // Kullanıcı kodu kopyalıyor, gönderecek yer bulamıyor, kod 10 dakika
     // boşuna sayıyor.
     // Numara sunucu tarafında; buradan dolduramayız. Yapabileceğimiz tek
     // dürüst şey: çalışmayan bir akışı çalışıyormuş gibi göstermemek.
@@ -9503,7 +9198,6 @@ function _reclaParseCsv(text) {
 }
 
 // ─── Ayarlar sheet ──────────────────────────────────────────────────────
-// Kullanıcı işletme bilgilerini, planını, ürün fotoğrafını yönetir.
 // Mascot tone, otomatik onay cap, gibi runtime ayarlar burada.
 async function showSettingsSheet(){
   const sb = window.RECLA?.supabase;
@@ -9518,7 +9212,6 @@ async function showSettingsSheet(){
     sb.from('owners').select('id, business_name, plan, icp, tone, product_photo_url, settings, meta')
       .eq('id', owner.id).maybeSingle(),
     (() => {
-      // v1.5 channels per-system — aktif sistemin kanallarını + legacy NULL'ı göster.
       const activeSysId = owner?.meta?.active_system_id || null;
       const q = sb.from('channels').select('id, type, status, identifier, active, credentials, system_id').eq('owner_id', owner.id);
       return activeSysId ? q.or(`system_id.is.null,system_id.eq.${activeSysId}`) : q;
@@ -10096,7 +9789,6 @@ async function showSettingsSheet(){
       btn.disabled = true; const original = btn.textContent; btn.textContent = 'Test...';
       try {
         let ok = false, info = '';
-        // google_places dalı kaldırıldı — o alan artık arayüzde yok.
         if (which === 'hunter') {
           const resp = await fetch(`https://api.hunter.io/v2/account?api_key=${encodeURIComponent(value)}`);
           ok = resp.ok;
@@ -10237,11 +9929,9 @@ async function showSettingsSheet(){
     location.reload();
   });
 
-  // v370: Tek tıkla demo sahnesi — sandbox aç + 5 lead seed + Recla
   // batch draft tetikle. KOBİ yanında 5dk'da Recla'yı uçtan uca görür.
   body.querySelector('[data-demo-start]')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
-    // v370 fix: Gmail bağlı değilse Recla send_batch'te takılır.
     // Önce kontrol et — yoksa kullanıcıyı doğrudan kanal kurulumuna yönlendir.
     const { data: chRows } = await sb.from('channels')
       .select('type, status, active').eq('owner_id', owner.id);
@@ -10473,7 +10163,6 @@ async function showSettingsSheet(){
 function rcBrandHtml(input) {
   if (!input) return '';
   let s = String(input);
-  // "Recla" geçişleri (28 Eyl ad değişikliği: robotun eski adının "Re|Cla" boyaması kalktı, ad artık Recla)
   s = s.replace(/(^|[^A-Za-zÇçĞğİıÖöŞşÜü])Recla(?![A-Za-zÇçĞğİıÖöŞşÜü])/g,
     (_m, pre) => `${pre}<span class="rc-gold">Recla</span>`);
   return s;
@@ -10641,7 +10330,6 @@ async function _reclaUpdateApprovalsPill(){
   const bell = document.getElementById('rc-bell');
   const bellCount = document.getElementById('rc-bell-count');
   if (!sb || !owner) return;
-  // v387: 0-mesaj batch'leri sayma — eskiden boş batch'ler de bell badge'i
   // tetikliyordu (Bug A). Şimdi awaiting_approval + en az 1 out-message
   // olan batch'leri count'la.
   const { data: rawBatches } = await sb.from('batches')
@@ -10707,7 +10395,6 @@ async function _reclaUpdateApprovalsPill(){
       bell.classList.remove('rc-bell--shake');
     }
   }
-  // v381: Quick-bar Onay chip badge senkronu — bell aynı sayıyla.
   const qbBadge = document.getElementById('rc-quickbar-approvals-badge');
   if (qbBadge) {
     if (curCount > 0) {
@@ -10732,7 +10419,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Inbound bell — top bar ikonu, cevap bekleyen lead sayısını gösterir
-// (status='replied'). Kullanıcı ikona dokunduğunda Müşteriler sheet replied
 // filter'lı açılır. Realtime: messages direction=in insert → refresh.
 async function _reclaUpdateInboundBell(){
   const sb = window.RECLA?.supabase;
@@ -10790,7 +10476,6 @@ async function showRobotsSheet(){
   const planLabelMap = { free: 'Classic', pro: 'Pro', business: 'Business' };
 
   // Recla'nın "beyin" arayüzü: aktif yapılandırma + durum + son aktivite
-  // + geçmiş plan oturumları. Kullanıcı burada Recla'yı doğrudan değil,
   // beynini (Recla'yı) yönetiyor.
   const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
   const [{ data: sessions }, { data: channels }, { count: pendingBatches }, { count: weeklyOut }, { data: recentTools }, { data: wonMsgs }, { data: ownerMeta }] = await Promise.all([
@@ -11213,7 +10898,6 @@ function showSetupGuide(groupKey) {
 
 async function startInstagramBinding(sb, owner){
   // Meta Graph API OAuth uzun süreç (App review + Page review).
-  // v1: Paste-in token akışı — kullanıcı kendi Meta Business Suite'inden
   // page access token + IG business ID kopyalar buraya yapıştırır.
   // İleride OAuth app onaylanırsa otomatik akış eklenir.
   const existing = document.getElementById('rc-ig-bind');
@@ -11301,7 +10985,6 @@ async function startInstagramBinding(sb, owner){
 }
 
 async function startWhatsAppOutboundBinding(sb, owner) {
-  // Baileys worker (Fly.io recla-wa-worker) ile QR akışı. Kullanıcı kendi
   // telefonundan WA → Ayarlar → Bağlı Cihazlar → QR Tara → bağlı.
   // Worker connection.update event'lerini wa_sessions tablosuna senkron
   // ediyor — biz 2sn aralıkla poll ederiz.
@@ -11418,19 +11101,6 @@ async function startWhatsAppOutboundBinding(sb, owner) {
   }
 }
 
-/* ---------- Composer ----------
-   ⚠️ 2026-08-03 — BU HANDLER SAHTEYDİ.
-   Eski hâli kullanıcının mesajını ekrana basıyor, 800 ms bekliyor ve
-   HER SEFERİNDE aynı sabit cümleyi yazıyordu:
-     "Anladım — bunu da plana ekliyorum, sonuçları rapor ederim."
-   Hiçbir yere istek gitmiyordu. Motor (1.129 parça · 205 kapı) sunucuda
-   yüklüydü, `/functions/v1/claude-proxy/chat` çalışıyordu, sistem prompt'unda
-   kurallar duruyordu — ama uygulama o uca HİÇ bağlanmamıştı.
-   Yani "robot" yazı yazıyordu, düşünmüyordu. Ürünün tek cümlesi
-   ("robot senin kurallarınla çalışır") ekranda bir yalandı.
-   Aşağısı gerçek bağlantı: SSE ile canlı akış, araç olayları görünür,
-   oturum kaydediliyor.
-------------------------------------------------------------------------- */
 // Seçili motoru sunucuya bildiren yönerge. Sunucu tarafı `robot` alanını
 // okuyana kadar bu satır tek başına yeterli: sistem prompt'unda üç motor da
 // yüklü, yönerge hangisinin sürücü olduğunu söyler.
@@ -11450,11 +11120,9 @@ async function rcRobotaGonder(metin, opts){
   if (!metin || !String(metin).trim()) return;
   metin = String(metin).trim();
 
-  // ⛔ v-fix (19 Ağu, canlıda doğrulandı): aşağıdaki gövde `chat` değişkenine
   // yazıyor, ama o `document.getElementById("chat")` ve bu eleman DOM'dan
   // kalkmış (index.html'de id="chat" yok). Her çağrı ilk appendChild'da
   // "Cannot read properties of null" ile ölüyordu — üstelik async olduğu için
-  // konsola bile düşmeden. Kullanıcı yazıyor, kutu temizleniyor, ekranda
   // hiçbir şey olmuyor, sunucuya istek GİTMİYOR. Sohbet kutusu ve tüm
   // hızlı-başlangıç butonları bu yüzden sessizce ölüydü (3 ayda 4 kayıt,
   // 0 sohbet). Çalışan akış motoruna (rc-stream) delege ediyoruz.
@@ -11510,7 +11178,6 @@ async function rcRobotaGonder(metin, opts){
         "Content-Type": "application/json",
       },
       // Seçili robot sunucuya bildirilir. Kullanıcının gördüğü balonda bu
-      // yönerge YOKTUR — ekranda kendi cümlesi durur, motorun hangi dalı
       // çalışacağı arka planda söylenir.
       body: JSON.stringify({
         content: rcMotorYonergesi() + metin,
@@ -11583,7 +11250,6 @@ document.getElementById("composerInput").addEventListener("keydown", e => {
     document.getElementById("composerSend").click();
   }
 });
-// Composer textarea auto-grow — kullanıcı uzun yazınca büyür, max 160px (CSS),
 // sonra scroll. Reset on send (.value = '' fires input event implicitly).
 (function setupComposerAutoGrow(){
   const ta = document.getElementById('composerInput');
@@ -12001,7 +11667,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       });
 
       // Catch channel-binding OAuth returns (e.g., Email → gmail.send). The
-      // main script sets `recla.binding` before redirecting; when we sign back
       // in we look at this flag and save the resulting provider tokens to the
       // owner's channel row. Plain sign-ins (no flag) just fall through.
       sb.auth.onAuthStateChange(async (event, sess) => {
@@ -12046,7 +11711,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       if (ownerErr) { console.warn('[recla] owner fetch', ownerErr.message); return; }
 
       if (!owner) {
-        // YENİ KULLANICI SEED — boş bırak, Recla onboarding wizard'ı
         // ICP'yi soracak. Eskiden hardcoded "Recla + İstanbul tavukçuları"
         // ile geliyordu → yeni KOBİ default Recla profile görüyor, güven
         // kaybı yaşıyordu (audit 2026-06-04).
@@ -12075,7 +11739,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       }
 
       // İŞ 2 — geç gelen taşıma: hesap daha önce açılmış ama package_summary
-      // boşsa (eski kullanıcı, ya da seed sırasında kutu henüz doldurulmamışsa)
       // ana sayfadaki cümleyi şimdi işle. Dolu alanın üstüne YAZMIYORUZ.
       try {
         const ilkIsGec = (typeof rcIlkIsOku === 'function') ? rcIlkIsOku() : '';
@@ -12125,12 +11788,10 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
           window.addEventListener('storage', (e) => {
             if (e.key === 'recla.last_owner_id' && e.newValue && e.newValue !== owner.id) {
               // Başka tab'da farklı owner login oldu → bu tab güvenli olsun.
-              // SW yenilemesiyle aynı koruma (25 Eyl 0b): aynı owner kimliği için
               // en fazla 1 otomatik yenileme (sessionStorage 'recla.owner_reload_v');
               // ikinci kez ya da depo yazılamıyorsa yenileme yok, bant gösterilir.
               // Bant kimliği AYRI (rc-owner-band): SW dinleyicisinin "çift göstermesin" erken
               // dönüşü bu bandı kendi bandı sanmasın; yoksa owner bandı ekrandayken gerçek
-              // yeni-sürüm mesajı sessizce kaybolur (denetçi 25 Eyl 03:02, PR #65 incomplete).
               const OWNER_RELOAD_KEY = 'recla.owner_reload_v';
               let yenilenebilir = false;
               try {
@@ -12163,7 +11824,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       window.RECLA.live = true;
       document.body.classList.add('v2-girisli');
       // Giriş oturdu — başlangıç kartını hemen tazele. Zamanlayıcı denemelerini
-      // beklemeden: kullanıcı girişten sonra ürünü SANİYESİNDE görsün.
       try { rcBaslangicKarti(); } catch (_) {}
       // Queue persist owner ID'ye bağlı — owner set olunca eski 'anon'
       // queue'sunu bu hesaba taşı + render et.
@@ -12181,10 +11841,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       }
 
       // Plan-session ilişkisi: plan kart sadece KENDİ chat session'ında
-      // render olur. Home boşken kullanıcı "Son taslak: <business> →" chip'i
       // görür ve tıklayınca o session'a navigate eder. draft_plan auto-
-      // render'ı kaldırıldı — kullanıcı her planın hangi konuşmada oluştuğunu
-      // ayırt edebilsin (kullanıcı spec: "planlar hangi chatte planlandıysa
       // o chatte gözükmeli").
       try {
         const meta = owner.meta || {};
@@ -12281,11 +11938,8 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 .subscribe();
             }
           } else {
-            // Kullanıcı ilk kez: setup yapılmamış, in-flight yok, draft_plan yok.
-            // Hero altında "ben Recla, sen kullanıcı" karşılama göster.
             const stream2 = document.getElementById('rc-stream');
             if (stream2 && rcSohbetBaslamadiMi(stream2)) {
-              // İŞ 2/4 — kullanıcı ana sayfada işini zaten yazdıysa AYNI ŞEY
               // İKİNCİ KEZ SORULMAZ. Cevabı elimizde: karşılama, soru yerine
               // teyit olur ve komut composer'da hazır bekler.
               const tasinanIs = String(owner.package_summary || '').trim();
@@ -12310,7 +11964,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   if (!composer) return;
                   composer.value = btn.dataset.prefill;
                   composer.focus();
-                  // Composer'a düşür ama otomatik submit etme — kullanıcı kendi yazısıyla
                   // değiştirebilsin, hazır olunca Enter'a bassın.
                 });
               });
@@ -12320,7 +11973,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         if (owner.icp && !meta.draft_plan) {
           // Onboarding tamamlandı, draft yok, ekran boş — Recla
           // proaktif karşılama + suggestion chips göster. Tıklayınca chip
-          // composer'ı doldurur, kullanıcı Enter'a basana kadar model çağrısı yok.
           const stream = document.getElementById('rc-stream');
           const composer = document.getElementById('composerInput');
           if (stream && rcSohbetBaslamadiMi(stream) && composer) {
@@ -12369,7 +12021,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                   composer.dispatchEvent(new Event('input', { bubbles: true }));
                 });
               });
-              // v377: Hazır şablon shortcut → Sistemler sheet aç
               intro.querySelector('[data-onb-presets]')?.addEventListener('click', () => {
                 if (typeof showSystemsSheet === 'function') showSystemsSheet();
               });
@@ -12394,7 +12045,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             //
             // İŞ 2 — artık LEAD ŞARTI VAR. Eskiden bu banner sıfır lead'i olan
             // kullanıcıya da çıkıyordu: ürünün en yüksek eşikli isteği (Gmail
-            // erişimi), kullanıcı tek bir sonuç görmeden önce isteniyordu.
             // Arzu kurulmadan eşik kapatılmaz. Lead listesi ekranda değilse
             // banner basılmaz — istek, gönderilecek bir şey olduğunda gelir.
             try {
@@ -12445,7 +12095,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               }
             } catch (_) { /* sessiz */ }
 
-            // Onboarding checklist — kullanıcı plan onayladıktan sonra
             // "sıradaki adım ne" karışmasın diye küçük progress kartı.
             //
             // İŞ 2 — SIRA TERSİNE ÇEVRİLDİ.
@@ -12453,7 +12102,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             // Yeni: ilk lead'i ara → ilk taslağı hazırla → Gmail'i bağla.
             // Eskisi en yüksek eşikli isteği (Gmail erişimi) BİRİNCİ sıraya
             // koyuyordu. Arama Gmail'e ihtiyaç duymuyor, sadece gönderim
-            // duyuyor; bu ayrım artık arayüzde. Kullanıcı önce 20 lead'ini
             // görür, sonra göndermek isteyip istemediğine karar verir.
             try {
               const sb2 = window.RECLA?.supabase;
@@ -12538,8 +12186,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
 
               // === Hızlı senaryolar (ICP-aware quick prompts) ===
               // ICP set'liyse checklist altına 4 chip render et. Her chip
-              // composer'a hazır komut yazar + focus. Kullanıcı düzenleyip
-              // gönderir veya direkt enter'lar. Yeni kullanıcı için
               // "ne yazacağımı bilmiyorum" tıkanıklığını çözer.
               if (owner.icp) {
                 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12720,7 +12366,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 followupAlert = `<button class="rc-welcome__alert" data-followup-now data-count="${count}" type="button">🔁 <b>${count}</b> lead 3+ gündür cevapsız, Recla şimdi takip taslakları yazsın →</button>`;
               }
               // Son 24 saatte Recla ne yaptı — arka plan ops görünürlüğü.
-              // Kullanıcı uygulamayı açar açmaz "yokken Recla ne yaptı"yı görür.
               try {
                 const [{ count: newLeads24 }, { count: drafts24 }, { count: sent24 }, { count: inbound24 }, { count: pendingBat }] = await Promise.all([
                   sysW(sb3.from('leads').select('id', { count: 'exact', head: true }).eq('owner_id', owner.id).gte('created_at', dayAgo)),
@@ -12802,9 +12447,7 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
               }
             } catch (_) {}
 
-            // v371: Recla Core durum widget — kanal + key + tier + sandbox.
             // Setup'ın hangi parçası eksik tek bakışta görünür. Chip tıklanınca
-            // Ayarlar açılır → kullanıcı doğrudan oraya gider.
             let coreStatusHtml = '';
             try {
               const { data: channelRows } = await sb.from('channels')
@@ -12905,7 +12548,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 else if (act === 'settings' && typeof showSettingsSheet === 'function') showSettingsSheet();
               });
             });
-            // v371: Core durum chip'leri — hangisine tıklarsa Ayarlar
             welcome.querySelectorAll('[data-core-act]').forEach(b => {
               b.addEventListener('click', () => {
                 if (typeof showSettingsSheet === 'function') showSettingsSheet();
@@ -12913,7 +12555,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
             });
             // Takip alert → /owner/followup-now direkt backend call. Recla
             // Claud chat'inden geçmez; arka planda draft batch oluşturur,
-            // kullanıcı onay kuyruğunda görür.
             welcome.querySelector('[data-followup-now]')?.addEventListener('click', async (e) => {
               const btn = e.currentTarget;
               const orig = btn.innerHTML;
@@ -12994,7 +12635,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
                 reachGrp?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }, 350);
             });
-            // Empty hot states CTA — kullanıcı aksiyona zorlanır.
             welcome.querySelector('[data-followup-empty]')?.addEventListener('click', () => {
               const composer = document.getElementById('composerInput');
               const formEl = document.getElementById('rc-comp');
@@ -13187,7 +12827,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       user_email: session.user?.email || null,
       granted_at: new Date().toISOString(),
     };
-    // v1.5 channels per-system: aktif sistem varsa, o sisteme bağla.
     // İlk kez bağlanıyorsa upsert (legacy NULL satırı varsa korunur,
     // aktif sisteme yeni satır eklenir veya güncellenir).
     const activeSysId = owner?.meta?.active_system_id || null;
@@ -13236,7 +12875,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   // yeni kabuğu tam alsın diye BİR kez yenilenir. Bayrak GERÇEK: sessionStorage
   // 'recla.sw_reload_v' = yenilemeyi tetikleyen önbellek adı (sw.js CACHE).
   // Aynı sürüm için ikinci mesaj yenilemez, bant gösterir → döngü olmaz.
-  // (25 Eyl 0b: Safari'de /app kendiliğinden yenileniyordu; sw.js artık ilk
   // kurulumda mesaj yollamıyor, sayfa da sürüm başına en fazla 1 yenileme yapar.)
   const SW_RELOAD_KEY = 'recla.sw_reload_v';
   function rcSwYenilemeYapildi(surum) {
@@ -13248,7 +12886,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   if ('serviceWorker' in navigator) {
     // Yeni SW aktif olunca: composer'da yazı yoksa OTOMATIK reload (sürüm
     // başına 1). Yazı varsa ya da bu sürüm için zaten yenilendiyse banner —
-    // kullanıcı yarım yazıyı kaybetmesin, sayfa titremesin. Browser + PWA
     // standalone, her ikisinde de çalışır (Yusuf Safari Browser'da
     // takılırsa hard reload bilmesi gerekmesin).
     navigator.serviceWorker.addEventListener('message', (e) => {
@@ -13260,11 +12897,9 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
       // Bayrak yazılamıyorsa (özel pencere, depo kapalı) otomatik yenileme yok:
       // yenileme sayısı sınırlanamıyorsa bant gösterilir, döngü riski alınmaz.
       if (!hasDraft && !rcSwYenilemeYapildi(surum) && rcSwYenilemeIsaretle(surum)) {
-        // Otomatik reload — sessiz, kullanıcı bir şey kaybetmez
         location.reload();
         return;
       }
-      // Yarım yazı var ya da bu sürüm için yenileme yapıldı → banner, kullanıcı seçsin
       const banner = document.createElement('div');
       banner.id = 'rc-sw-update';
       banner.innerHTML = `
@@ -14205,30 +13840,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
   .rc-ds__body a{ display:inline-block; padding:12px 2px; }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   PROTOTİP TEMASI — recla.app'ın görünüşü prototiple aynı dile getirilir
-   ---------------------------------------------------------------------------
-   BULUNUŞ: Kullanıcının onayladığı prototip KOYU, editoryal, turuncu vurgulu.
-   Canlı uygulama ise krem/açık temaydı. İkisi aynı ürün gibi durmuyordu.
-   "böyle bir tutarsızlık olamaz" — kullanıcı, 2026-08-02.
-
-   PROTOTİPTEN ALINAN DİL:
-     · neredeyse siyah zemin, ondan bir ton açık kart
-     · tek vurgu rengi: terracotta/turuncu — yalnız eylem ve başlık vurgusunda
-     · bölüm etiketleri: MONO, BÜYÜK HARF, geniş harf aralığı ("MEKANİZMA")
-     · başlıklar iri ve sıkı satır aralıklı; gövde soluk gri
-     · kartlar 1px saç teli çerçeve, geniş iç boşluk, yumuşak köşe
-     · yeşil = geçti/açık · kırmızı = kapalı/engel  (rozet dili)
-
-   Bu blok stil dosyasının EN SONUNDA durur: kaynak sırasında son gelen kazanır,
-   böylece mevcut kuralları söküp atmadan üstüne yazar.
-   ═══════════════════════════════════════════════════════════════════════════ */
-/* ── TEMA KATMANI TAŞINDI (Claude-anatomisi el-teslimi, 25 Ağu 2026) ──
-   Burada duran koyu palet override'ı KALDIRILDI: yeni handoff
-   (design_handoff_recla_claude_anatomisi/README.md) açık paleti final
-   ilan ediyor ve token'lar artık dosyanın başındaki :root'ta yaşıyor.
-   Aşağıdaki bileşen kuralları değişkenlerle çalıştığı için aynen
-   kaldı — yalnız koyu zemine gömülü sabit renkler düzeltildi. */
 :root, html, body{
   --danger:#BC3114;        /* kapalı / engel — tasarımın kırmızısı */
   --live:#1f7a3a;          /* geçti / açık — tasarımın yeşili */
@@ -14342,19 +13953,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   ONAY KUYRUĞU — prototipteki taslak kartı
-   ---------------------------------------------------------------------------
-   Prototipteki kart şu sırayı kuruyor ve sıra tesadüf değil:
-     firma adı → mesajın TAM METNİ → yasal alt bilgi → eylem → kanıt satırı
-   Kullanıcı önce KİME, sonra NE yazıldığını, sonra bunun yasal olarak nasıl
-   göründüğünü görüyor; ancak ondan sonra "Onayla" düğmesine ulaşıyor.
-   Düğmeyi metnin üstüne koymak, okumadan onaylamayı kolaylaştırır.
-
-   Burada YAPI değişmiyor — mevcut rc-aq__* iskeleti zaten doğru sırada.
-   Değişen tek şey DİL: koyu yüzey, saç teli çerçeve, mesajın girintili
-   kutuda durması, onayın yeşil olması.
-   ═══════════════════════════════════════════════════════════════════════════ */
 .rc-aq__batch{background:var(--surface,#171310);border:1px solid var(--hairline);
   border-radius:14px;padding:16px 16px 14px;margin-bottom:14px}
 .rc-aq__head{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
@@ -14991,7 +14589,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     } catch {}
 
     // Drawer Müşteriler badge — top bar bell ile aynı metrik: cevap
-    // bekleyen lead sayısı (status='replied'). Kullanıcı iki yerde farklı
     // sayı görüp şaşırmasın. Sistem-scope filter aktif sistemde + legacy.
     try {
       const activeSysId = R.owner?.meta?.active_system_id || null;
@@ -15066,7 +14663,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         const searchInput = recentsList.querySelector('[data-d-search]');
         if (searchInput) {
           searchInput.addEventListener('input', () => {
-            // CLAUDE.md §1 — "izmir" yazan kullanıcı "İzmir kuaför planı"nı
             // bulamıyordu. İki taraf da katlanmış uzayda.
             const q = rcTrKatla(searchInput.value.trim());
             recentsList.querySelectorAll('.rc-d-sess-row').forEach(row => {
@@ -15186,13 +14782,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 })();
 </script>
 
-<!-- =========================================================
-     Recla chat — POST /functions/v1/claude-proxy/chat (SSE)
-     - Streams text + thinking + tool indicators into #rc-stream
-     - Persists history server-side (chat_messages table)
-     - Collapses hero on first user message
-     - Mock mode: friendly prompt to /#/connect
-     ========================================================= -->
+
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -15204,7 +14794,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   const jumpBtn = $('rc-jump');
   if (!form || !input || !stream) return;
 
-  // Dinamik placeholder rotation — kullanıcı ne yapması gerektiğini ipuçlar.
   // Composer boş + idle iken ~7s'de bir döner. Aktif batch varsa state-based
   // bir öneri ilk göründür (onay kuyruğu); yoksa rastgele hint listesinden.
   const IDLE_HINTS = [
@@ -15245,7 +14834,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   }
   window._reclaRotatePlaceholder = rotatePlaceholder;
   window._reclaStartPlaceholderRotation = startPlaceholderRotation;
-  // Kullanıcı yazmaya başlarsa rotation durdurma yerine input event'e bağlı:
   input.addEventListener('input', () => {
     if (input.value && _hintTimer) { clearInterval(_hintTimer); _hintTimer = null; }
     else if (!input.value && !_hintTimer) startPlaceholderRotation();
@@ -15253,7 +14841,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   // İlk yüklemede başlat (1.5s gecikme — owner load için)
   setTimeout(() => { try { startPlaceholderRotation(); } catch (_) {} }, 1500);
 
-  // Stream scroll yönetimi — kullanıcı yukarı kaydırırsa otomatik takip
   // duraklatılır, dibe gel butonu görünür. Tekrar dibe inince kaybolur.
   function isStreamNearBottom() {
     return (stream.scrollHeight - stream.scrollTop - stream.clientHeight) < 80;
@@ -15295,7 +14882,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     div.dataset.ts = tsRaw.toISOString();
     div.title = tsRaw.toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
     // Assistant bubbles: markdown render. User bubbles: plain text
-    // (kullanıcı ne yazarsa öyle, accident XSS yok).
     if (role === 'assistant') {
       div.dataset.role = 'assistant';
       div.dataset.raw = text || '';
@@ -15313,7 +14899,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       content.innerHTML = rcRenderMarkdown(text || '');
       div.appendChild(content);
       // Soru-checklist: discovery + plan refinement turlarında Recla
-      // Claud çok sayıda soru sorar; kullanıcı her cevap verdiğinde ilki
       // tikle, sıradakine ışık tut.
       updateTasklistForBubble(div);
 
@@ -15446,7 +15031,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   }
   // Free-pick model: state per question instead of sequential count.
   // tasklistState datasetinde JSON array tutulur: ['pending'|'done', ...].
-  // Kullanıcı herhangi bir satıra tıklayabilir → o satır current olur (gold pulse).
   // Done satıra tıklayınca undo (pending'e döner).
   function getTasklistState(div, qsCount) {
     try {
@@ -15574,13 +15158,13 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     const codeBlocks = [];
     src = src.replace(/```(\w+)?\n?([\s\S]*?)```/g, (_, lang, code) => {
       codeBlocks.push(`<pre class="rc-md-pre"><button class="rc-md-pre-copy" data-copy-code type="button">⧉ Kopyala</button><code>${escHtml(code)}</code></pre>`);
-      return ` CB${codeBlocks.length - 1} `;
+      return `CB${codeBlocks.length - 1}`;
     });
     // Inline code (`...`) — aynı koruma
     const inlineCodes = [];
     src = src.replace(/`([^`\n]+)`/g, (_, code) => {
       inlineCodes.push(`<code class="rc-md-code">${escHtml(code)}</code>`);
-      return ` IC${inlineCodes.length - 1} `;
+      return `IC${inlineCodes.length - 1}`;
     });
     // Şimdi ana metin escape
     let out = escHtml(src);
@@ -15633,8 +15217,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     if (inOL) result.push('</ol>');
     out = result.join('\n');
     // Code block & inline code'ları geri yerleştir
-    out = out.replace(/ CB(\d+) /g, (_, i) => codeBlocks[+i]);
-    out = out.replace(/ IC(\d+) /g, (_, i) => inlineCodes[+i]);
+    out = out.replace(/CB(\d+)/g, (_, i) => codeBlocks[+i]);
+    out = out.replace(/IC(\d+)/g, (_, i) => inlineCodes[+i]);
     // Çift newline → paragraf değil, sadece <br> bırak (chat bubble compact)
     out = out.replace(/\n\n+/g, '<br><br>').replace(/\n/g, '<br>');
     // Marka kelimelerini gold ile sar (escape edilmiş HTML üzerine son adım).
@@ -15754,7 +15338,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   // Recla'nın plan oluştururken kullanıcıya gösterdiği görsel deneyim. Compact
   // tek panel: üstte rotating action label + elapsed, ortada progress bar,
   // altında task list. Plan_ready geldiğinde fade out olur. Owner spec.
-  // v383: Emoji + dinamik etiket. Yusuf 'düşünüp araştırırken bişiler
   // hareket etsin' feedback'i — emoji + label + CSS shimmer'la birlikte.
   const RC_TOOL_TASK = {
     web_search:              '🌐 Pazar taranıyor',
@@ -15922,7 +15505,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         const elapsed = (Date.now() - startedAt) / 1000;
         metaEl.textContent = `(${_rcFmtElapsed(elapsed)} · tamam)`;
       }
-      // Soft fade after a beat so kullanıcı sees the "done" state briefly.
       setTimeout(() => {
         div.classList.add('is-collapsing');
         setTimeout(() => div.remove(), 350);
@@ -15955,7 +15537,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 
   // Inline action chip emitter — Recla bir tool çalıştırdıktan
   // sonra (lead arama, batch hazırlama, mesaj gönderme), chat akışına
-  // küçük bir tıklanabilir kart ekler. Kullanıcı sonucu görmek için
   // başka bir yere geçmek zorunda kalmasın.
   function _reclaInlineActionForTool(toolName, content) {
     const text = String(content || '');
@@ -16407,7 +15988,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   }
 
   let busy = false;
-  // Recla sarsılmaz — çalışırken bile kullanıcı mesaj yazabilir.
   // Busy iken submit → queue'ya eklenir. Cevap biter bitmez en eski
   // queue mesajı otomatik gönderilir. Chip tıklanırsa composer'a geri
   // alınır (edit modu); × ile silinebilir.
@@ -16549,9 +16129,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       // "hiç yazmadı" ile "yazdı ama lead çıkmadı" ayrımı. İkisi tek sayıya
       // düşerse (a) oranındaki tıkanmanın nerede olduğu teşhis edilemez.
       try { rcHuniDamga('first_message_at'); } catch (_) {}
-      // C — SATIŞ DNA KAPISI. Onboarding'den buraya taşındı: kullanıcı ilk
       // kez MESAJ istediğinde soruluyor, aramadan önce değil. Mesaj tutulur,
-      // mini-form kapanınca aynı mesajla devam edilir — kullanıcı yazdığını
       // tekrar yazmaz.
       if (typeof rcYazmaNiyeti === 'function' && rcYazmaNiyeti(text)
           && typeof rcSatisDnaBos === 'function' && rcSatisDnaBos()) {
@@ -16605,7 +16183,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     }
     window._reclaStreamActive = true;
 
-    // Send butonunu disable et — kullanıcı görsel feedback alsın
     const sendBtnEl = document.getElementById('composerSend');
     if (sendBtnEl) { sendBtnEl.disabled = true; sendBtnEl.style.opacity = '0.5'; }
 
@@ -16633,7 +16210,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 
       const currentSessionId = (typeof reclaSessionId === 'function') ? reclaSessionId() : null;
       // /onboard'a da session_id geçir — multi-turn discovery (Recla
-      // önce soruyor, kullanıcı cevap veriyor, plan sonra çıkıyor).
       const reqBody = needsOnboarding
         ? { business: text, session_id: currentSessionId }
         : { content: text, n8n_base: n8nBase, session_id: currentSessionId };
@@ -16654,7 +16230,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       if (echoSession && typeof setReclaSessionId === 'function') setReclaSessionId(echoSession);
       if (!resp.ok) {
         const errText = await resp.text();
-        // 429 + daily_cap_hit → JSON cap payload. Kullanıcı dostu banner göster.
         if (resp.status === 429) {
           try {
             const j = JSON.parse(errText);
@@ -16722,7 +16297,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
                 currentAssistantBub.textContent = next;
               }
               if (activeProgressPanel && activeProgressPanel._addTokens) activeProgressPanel._addTokens(Math.ceil((data.delta || '').length / 4));
-              // Streaming delta: kullanıcı yukarı scroll ettiyse yapışkan yapma —
               // pill göster, dibe gel butonu sun.
               if (typeof rcSoftScrollDown === 'function') rcSoftScrollDown();
               else stream.scrollTop = stream.scrollHeight;
@@ -16781,7 +16355,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
               break;
             case 'done':
               dropProgressPanel(true);
-              // v382: Proaktif action chip card — Recla her cevap
               // verdiğinde cevabın bağlamına göre tek-tık butonlar inject
               // edilir. 'atayım mı?' tek pattern değil — 'lead buldum',
               // 'Sistemler menüsünden', 'Gmail bağla', 'Onay Kuyruğunda',
@@ -16796,7 +16369,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
               // ama Recla yine yarıda kalıyor → döngü → 67 dakika
               // boyunca para yanmasına sebep oldu. Yarıda kalma problemi
               // backend (system prompt + tool registry) tarafında çözülecek.
-              // Kullanıcı şu an "devam et" manuel yazıyor — daha güvenli.
               currentAssistantBub = null;
               window.setReclaGlyphMode?.('idle');
               break;
@@ -16852,7 +16424,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       // Yusuf Recla cevap vermeden 4 mesaj yazınca, eskiden buradan
       // arka arkaya otomatik tetikleniyordu → 4× $3-4 = $15.
       // Şimdi: queue'daki mesajları manuel onay olmadan göndermez.
-      // Kullanıcı queue içindekileri açıkça tıkladığında gönderir.
       if (messageQueue.length > 0) {
         renderQueue();
         // Manuel onay banner'ı
@@ -17107,7 +16678,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   // Microphone — Web Speech API native dictation.
   // - Continuous + interim: uzun cümle/paragraf yazdırabilirsin
   // - Mevcut composer text korunur, yeni diktasyon append edilir
-  // - Tekrar tıklayınca durur; auto-stop yok (kullanıcı kontrolü)
   // - Permission denied / no-speech / network error toast'lara yansır
   // - Listening sırasında mic kırmızı pulse animasyonu
   const mic = $('rc-mic');
@@ -17268,7 +16838,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     e.target.value = '';
     await ingestFiles(files);
   });
-  // Clipboard paste — kullanıcı Ctrl+V / Cmd+V ile screenshot atarsa
   // veya kopyalanmış görseli yapıştırırsa otomatik attach.
   const composerInput = document.getElementById('composerInput');
   composerInput?.addEventListener('paste', (e) => {
@@ -17400,7 +16969,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       if (isIOS) {
         banner.classList.add('rc-install--ios');
         // iOS detailed bottom sheet — Apple beforeinstallprompt göstermez,
-        // kullanıcı Safari paylaş ikonunu nereden bulacağını bilmeyebilir.
         // Görsel adım adım yönerge.
         banner.innerHTML = `
           <div class="rc-i-title">📱 <em>Recla</em>'yı ana ekrana ekle</div>
@@ -17436,11 +17004,9 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     }
 
     // Wait so banner doesn't flash before the app paints. iOS daha geç
-    // (kullanıcı uygulamayı bir süre görsün, sonra "ekle" davetini al).
     setTimeout(show, isIOS ? 4000 : 1200);
   })();
 
-  // ===== Tutorial Tur — yeni kullanıcı interaktif rehber =====
   // owner.icp boş + tour daha önce tamamlanmadıysa → /sayfa açıldığında
   // başlat. 4 adım: composer, mail bağla, lead ara, onay kuyruğu çan.
   // Atla butonu localStorage flag set eder, bir daha gösterilmez.
@@ -17582,7 +17148,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         renderStep();
       });
       tourEl.querySelector('.rc-tour__overlay').addEventListener('click', (e) => {
-        // Overlay tıklama: tooltip dışında, klik = pasif, kullanıcı bilerek next/skip kullansın
         e.stopPropagation();
       });
       window.addEventListener('resize', onResize);
@@ -17593,7 +17158,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     // Owner load + checklist render eden async path için 1.6s tampon.
     function maybeStart(){
       if (localStorage.getItem(TOUR_KEY) === '1') return;
-      // Anonim ziyaret (oturum yok) ise tour'u gösterme
       const isAuthed = !!document.querySelector('[data-composer], #rc-composer');
       if (!isAuthed) return;
       buildTour();
@@ -17612,7 +17176,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   // ===== Service worker =====
   // Register + periodic update check: yeni sürüm deploy edilince
   // sayfa kendisi reload eder (composer'da yazı yoksa otomatik, varsa
-  // banner). Kullanıcı hard reload bilmesin / yapmasın.
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('/sw.js').then(reg => {
       // Sayfa açılır açılmaz yeni SW var mı bak
@@ -17658,9 +17221,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
         <div class="dz-theme"><div class="dz-theme__card dz-theme__card--koyu"></div><span>Koyu</span></div>
         <div class="dz-theme"><div class="dz-theme__card dz-theme__card--sistem"></div><span>Yakında</span></div>
       </div>
-      <!-- K56 (ders-kararlari-12, 28 Eyl): acil durdurma düğmesi kurucuda (Recla) durur
-           (AGE:5429-5431 · SUB:3058-3060); müşteri durdurmayı İSTER. İstek müşterinin kendi
-           e-postasından, sitede yayımlı destek adresine gider. -->
+      
       <div class="dz-lbl">Acil durdurma</div>
       <div class="dz-group">
         <a class="dz-row" id="dz-set-durdur" href="mailto:destek@recla.app?subject=Robotlar%C4%B1%20durdurma%20iste%C4%9Fi">
@@ -17692,9 +17253,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 </div>
 
 <script id="dz-shell-js">
-/* ══ CLAUDE-ANATOMİSİ KABUK — davranış ══════════════════════════════════
-   Sidebar push aç/kapa · nav yönlendirme · gerçek oturum listesi ·
-   eski açıcıların devri. Mevcut fonksiyonlara DOKUNMAZ, onları çağırır. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const shield = $('dz-shield');
@@ -17771,7 +17329,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     setTimeout(() => $('composerInput')?.focus({ preventScroll:true }), 300);
   });
 
-  // Avatar baş harfi + AKTİF İŞLER (29 Eyl; eski adı "Son sohbetler"): hydrate oturumu geç kurar, aralıklı dene.
   // Liste artık yalnız başlık değil, ölçülmüş durum da gösterir (Recla çalışıyor · seni bekliyor · kuyrukta ·
   // son hareket X önce). Veri ve çizim v2-kaynak-izi-js'te (window.rcAktifIsler); burada yalnız bağlanır.
   let deneme = 0;
@@ -17869,36 +17426,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 })();
 </script>
 <script id="v2-kaynak-izi-js">
-/* ══ RECLA /app · AKTİF İŞLER + KAYNAK İZİ (29 Eyl 2026) ════════════════════
-   Kullanıcı (29 Eyl 18:0x, birebir): "the run keyboard u recla.app/app in icine tasiyoruz e o zaman orada bu isleri
-   nasil yurutucem auditable yapmamassin" · "LOG everything - every action auditable."
-   Ders: a0GjG6td kareler-ocr.jsonl:7568 "Log everything - every action auditable" ·
-         XJUqWH34 ASR:78-80 "Proof is best." / "Proxies are acceptable." / "Lying is never allowed."
-
-   AKTİF İŞLER (yan menü, eski "Son sohbetler"): her satır bir iş + ÖLÇÜLMÜŞ durum.
-     Recla çalışıyor = chat_messages asistan satırında plan_pending var, plan_ready/plan_timeout yok, 10 dk'dan genç
-                       (hydrate'teki inFlight deseni). Parti: batches.status = 'sending' VE onayı/oluşması 10 dk'dan genç →
-                       "Recla gönderiyor"; eskisi "gönderim bitmedi · ilerleme ████ ölçülmüyor" (updated_at canlıda yok).
-     Seni bekliyor   = batches.status = 'awaiting_approval' · approvals.status = 'pending'.
-     Kuyrukta        = bu tarayıcının localStorage kuyruğu (recla.msg_queue.<owner>): sunucuya GİTMEDİ, öyle yazılır.
-     Öteki satırlar  = "son hareket X önce". Kurgu satır yok. Bir kaynak okunamazsa "████ okunamadı: <kaynak>" yazılır ve
-                       "Açık işin yok" DENMEZ (eksik liste boş liste gibi gösterilmez).
-   KAYNAK İZİ (/app/kaynak-izi): SS:DD:ss · KİM · NEREDEN · NE · SONUÇ · KAYNAK↗. Kaynağı olmayan satır BASILMAZ.
-     KİM üç değeri ayırır: "sen" (oturumu doğrulanmış hesap sahibi) · "Recla" (kendiliğinden) · "████ bilinmiyor" (yazan kendini
-     bildirmedi). Yol (Recla sunucusu, doğrudan bağlantı) KİM değildir, NEREDEN'dir: sahibin onayı da zamanlı iş de aynı yoldan gelir.
-     Kaynaklar (hepsi RLS'li, sahibine ait): chat_messages · zaman_cizelgesi (0070) · events (yalnız
-     id,type,actor,severity,created_at; payload İSTENMEZ) · göç 0090 varsa kaynak_izi_oku + app_robot_hareket_oku.
-     /robots/*.json ÇEKİLMEZ: sw.js cache-first, ilk cevap donar.
-     Kaynak bağlantısı: sohbet → /app?oturum=<id>&an=<zaman> (yeni sekmede de açılır, o mesaja kayar) · events kaydı →
-     /app/kaynak-izi#olay-<id> (satırın kalıcı adresi; events ekle-yalnız) · sayfa → /app/onay … · robot → /robots defteri.
-   CANLILIK: senin kayıtların sekme görünürken YOKLAMA_MS'de bir yeniden okunur (sayfadaki metin bu sabitten basılır);
-     sohbete yeni satır düşünce ve menü açılınca ayrıca okunur. Realtime YALNIZ sunucu aboneliği onaylarsa (system ok)
-     "bağlı" yazar: 29 Eyl ölçümü, canlıda bu tablolar yayında değil (system error), kanal "joined" kalsa bile olay gelmez.
-     "X önce" saniyede bir yeniden hesaplanır: bu yaş hesabıdır, veri değildir. Sonsuz animasyon ve nabız süsü yok.
-   GİZLİLİK: ekrana giden her serbest metin maske()'den geçer; kurallar ADLI ve tek tek sınanır (KURALLAR): kabuk komutu ·
-     anahtar=değer · şifre/parola · URL · alan adı · e-posta · jeton/anahtar · yol (mutlak, göreli, ~, \) · dosya adı
-     (Türkçe harfli dahil) · IP · IBAN · telefon · büyük harfle başlayan ad (müşteri/kişi/firma; genel sözcük ve il adı
-     hariç) → ████. Robot satırında serbest alan yok (ozet basılmaz). */
 (function(){
   var W = window, D = document;
   var DK = 60000;
@@ -18048,7 +17575,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   }
 
   // ── Realtime: yalnız sunucu aboneliği onaylarsa (system ok) "bağlı" ───────
-  // realtime-js 2.117.1 sunucunun "Unable to subscribe" system hatasında kanalı 'joined' bırakıyor (denetçi 29 Eyl ölçümü):
   // kanal durumu tek başına kanıt değil. Sayfanın eski approvals kanalı (W._reclaApprSub) buraya SAYILMAZ.
   function kanalBagli(d){
     return !!(d && d.kanal && d.kanalDurum === 'SUBSCRIBED' && d.rtOnay === true && !d.rtHata);
@@ -18168,7 +17694,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     ot.forEach(function(o){
       if (!calisan[o.id]) satir.push({ tur: 'diger', baslik: kisa(o.title || 'Sohbet', 60), oturum: o.id, zaman: o.updated_at, on: 'son hareket ' });
     });
-    // Son hareket: oturum güncellemesi (tam an) ile son_hareket (0070, SAATLİK dilim) içinden yenisi.
     // Saatlik dilimden geliyorsa gerçek an o saatin içindedir: "en çok X önce" yazılır.
     var son = null, oz = enYeni(ot, 'updated_at'), sh = v.son && v.son.an;
     if (oz && (!sh || Date.parse(oz) >= Date.parse(sh))) son = { zaman: oz, on: '' };
@@ -18283,10 +17808,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     if (tur === 'ayar.robot_defteri') return (soz(DEFTER_SAHIP, e.sahip) || G) + ' robot defteri bu hesaba ' + (soz(DEFTER_ISLEM, e.islem) || G);
     return soz(OLAY, tur) ? OLAY[tur] + (/^app\.(komut|cevap)$/.test(tur) ? ' (metin bu listede yok)' : '') : G + ' sözlük dışı olay';
   }
-  // KİM üç değeri ayırır (E3 AKTÖR, 30 Eyl): 'sen' = oturumu doğrulanmış hesap sahibi · 'Recla' = Recla kendiliğinden (sunucusu,
   // zamanlı işi, modeli; kendini cron/engine diye bildiren akışı) · '████ bilinmiyor' = yazan kimin yaptığını bildirmedi (aktörü boş,
   // sözlük dışı ya da genel 'system' etiketi: n8n akışları abonelikten çıkışı, teşhis formunun gelişini, teslim olaylarını da 'system'
-  // yazıyor; etiket Recla'yı da adayı da ziyaretçiyi de kapsar, sınayıcı 30 Eyl). Dördüncü ölçülmüş değer 'müşteri adayı' (actor
   // 'lead'). "sistem" etiketi yok.
   var BILINMIYOR = G + ' bilinmiyor';
   var AKTOR = { owner: 'sen', model: 'Recla', engine: 'Recla', cron: 'Recla', lead: 'müşteri adayı' };
@@ -18458,7 +17981,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
                  tablolar: ['batch_leads', 'batches', 'channels', 'chat_messages', 'chat_sessions', 'leads', 'messages', 'offers',
                             'owners', 'upgrade_requests'],
                  sunucu: { yer: 106 } };
-  // KİM'in üç değeri ve AKTÖR SINIRI (E3 AKTÖR, 30 Eyl): sayfa kimin yaptığını yalnız ölçülenden ya da yazanın bildirdiğinden yazar.
   // Sınır açıkça yazılır: sunucu üstünden yapılan işlemde "sen" veritabanının kendi ölçümü değil, Recla sunucusunun bildirimidir.
   var KIM_ACIKLAMA = 'Kim: "sen" = oturumu doğrulanmış hesap sahibi (/app\'te kendi yazdığın kayıt ya da bastığın düğmeyle Recla sunucusunun yaptığı yazım) · '
     + '"Recla" = Recla kendiliğinden (sunucusu, zamanlı işi, sohbette kendi seçtiği araç) · "' + BILINMIYOR
@@ -18500,10 +18022,9 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       h += '<div class="rc-cz__durum">İzlenmeyen: ' + yer + ' (göç 0090 uygulanınca izlenir) · ' + sunucu
         + ' (göç 0090 uygulanınca izlenir). "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
     }
-    h += '<div class="rc-cz__durum" data-ki-kim-aciklama>' + KIM_ACIKLAMA + '</div>';   // sabit metin (kullanıcı verisi yok)
+    h += '<div class="rc-cz__durum" data-ki-kim-aciklama>' + KIM_ACIKLAMA + '</div>';
     // Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaç/durum yazımları · canlı pano nabzı): kayıtta, listede varsayılan olarak
     // yok; sayısı yazar, istenince listelenir (satırları 100'lük pencereyi doldurup "işletme bilgin değişti" diye okunuyordu; nabız
-    // saniyede 1'e kadar yazar, Recla hesabının 50 satırının 47'sini tutuyordu: denetçi 3 Eki E2′).
     var a = d.ayrinti;
     if (d.goc === true && a && tamSayi(a.sayi_24sa) && a.sayi_24sa > 0) {
       h += '<div class="rc-cz__durum">Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaçları · canlı pano nabzı): son 24 saatte ' + sayi(a.sayi_24sa)
@@ -18564,7 +18085,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       yakala(sb.from('chat_sessions').select('id,title,updated_at').eq('owner_id', oid).order('updated_at', { ascending: false }).limit(8)),
       yakala(sb.from('chat_messages').select('id,session_id,created_at,pp:tool_results->plan_pending,pr:tool_results->plan_ready,pt:tool_results->plan_timeout')
         .eq('owner_id', oid).eq('role', 'assistant').gte('created_at', on10).order('created_at', { ascending: false }).limit(20)),
-      // Canlı batches'te updated_at YOK (29 Eyl anon sütun yoklaması: 42703; 0001'deki tanımla şema kayması): created_at · approved_at.
       yakala(sb.from('batches').select('id,status,created_at,approved_at').eq('owner_id', oid).in('status', ['awaiting_approval', 'sending']).limit(50)),
       yakala(sb.from('approvals').select('id,created_at').eq('owner_id', oid).eq('status', 'pending').limit(50)),
       yakala(sb.rpc('son_hareket', { p_owner: oid })),
@@ -18622,7 +18142,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     });
   }
 
-  // Giriş durumu: istemci varsa oturum hemen sorulur (girişsiz ekranda 10 sn "okunuyor" beklenmez).
   async function girisYok(){
     var R0 = W.RECLA;
     if (!R0 || !R0.supabase || !R0.supabase.auth || typeof R0.supabase.auth.getSession !== 'function') return false;
@@ -18724,7 +18243,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
     basla: function(o){ if (o && o.kapat) kapatici = o.kapat; if (!basladi) { basladi = true; akisIzle(); yenile(); } },
     yenile: yenile
   };
-  // Adres: /app?oturum=<id>&an=<zaman> (Kaynak İzi bağlantısı, yeni sekmede de) → o sohbet açılır, o mesaja kayılır.
   (function adresOturumu(){
     var q; try { q = new URLSearchParams(W.location.search || ''); } catch (e) { return; }
     var sid = q.get('oturum'); if (!sid || !UUID.test(sid)) return;
@@ -18751,10 +18269,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 })();
 </script>
 <script id="v2-kabuk-js">
-/* ══ RECLA /app v2 · KABUK davranışı ══════════════════════════════════════
-   Mevcut akışlara DOKUNMAZ; yalnız robotu bağlar, giriş sınıfını ve
-   menü seçimini günceller. Yeni uç yok: son_hareket (0070) zaten
-   uygulamanın çağırdığı işlev. */
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   window.v2Robot && window.v2Robot.bagla();
@@ -18795,14 +18309,6 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
 </script>
 
 <style id="v2-kabuk-css">
-/* ══ RECLA /app v2 · KABUK (28 Eyl 2026) ══════════════════════════════════
-   Kaynak sırasında EN SON stil bloğu. Eski "Claude anatomisi" kabuğunun
-   (dz-shell-css) yerini aldı; iç ekranların sınıfları ve JS kancaları
-   (dz-nav · data-dz-go · data-dz-sheet · rc-comp · rc-stream) aynı kaldı.
-   Tasarım belgesi: Bilinc/orkestra/plan-anlik/20260928-APP-TASARIM.md
-   Marka: işaret = yatay dik üçgen (recla-ucgen-1024.svg · canli-ucgen-deneme.html),
-   konuşan yüz = pil gözlü robot (KARAR-logo-pil.md:158). Tek eylem rengi
-   --vurgu-dugme (#70); robotun yeşili yalnız robotun gözünde. */
 :root{
   --bg:#F6F4EF; --surface:#FFFFFF; --surface-2:#EFECE5; --ink:#1B1A17;
   --muted:#6B675E; --faint:#8A867D; --hairline:rgba(27,26,23,.08); --hairline-2:rgba(27,26,23,.14);
@@ -19039,7 +18545,6 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
   body.v2-girisli #rc-drawer-sheet{left:var(--v2-side) !important}
 }
 
-/* ── Öz-denetim 1. tur (soğuk okur) ───────────────────────────────── */
 /* Selam tek yerde: robotun altındaki soru. Akıştaki eski selam satırı çekilir. */
 .rc-welcome__hi{display:none}
 .v2-giris__etiket{margin:-6px 0 0;text-align:center;font:600 12px/1 var(--v2-yazi);letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
@@ -19064,7 +18569,6 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 .rc-checklist__progress,.rc-welcome__core-title,.rc-welcome__core-chip,.rc-welcome__group-title,
 .rc-welcome__chip,.onb__eyebrow,.onb__hint{font-size:13px !important}
 .v2-rozet{line-height:22px}
-/* ── AKTİF İŞLER + KAYNAK İZİ (29 Eyl) · yeni renk, yazı tipi, sınıf yok: mevcut belirteçler ve rc-cz__ kalıbı ── */
 #dz-side-sessions p{margin:0;padding:6px 12px;font:400 13px/1.4 var(--v2-yazi);color:var(--faint)}
 #dz-side-sessions .dz-recent small{display:block;font-size:13px;line-height:1.3;color:var(--faint);overflow:hidden;text-overflow:ellipsis}
 #rc-ki .rc-cz__saat{flex-basis:66px}

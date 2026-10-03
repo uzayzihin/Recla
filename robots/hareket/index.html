@@ -581,8 +581,6 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
     b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''));
     yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
   function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
-  /* Sonradan basılan çipler de bağlanır (23 Eyl, terim-kaynak-izi): teşhis kutusu çıktısını bu betikten SONRA basıyor;
-     tarayıcıda ölçüldü, kutudaki 9 çipe dokununca hiçbir şey açılmıyordu. Bağlanmamış çip = kırık kaynak izi. */
   function bagla(kok){ if(!kok||!kok.querySelectorAll) return;
     var liste=[].slice.call(kok.querySelectorAll("code.k:not([data-id])")); if(kok.matches&&kok.matches("code.k:not([data-id])")) liste.push(kok);
     liste.forEach(tek); }
@@ -629,10 +627,6 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
 </script>
 <script>
 
-/* Canlı hareket. Veri aynı kökenden (/robots/hareket-tam.json; sunucu tarafında yeniden yazılır, dış köken yok).
-   Cevap yoksa ya da biçimi tanınmazsa basılı son durum olduğu gibi kalır. Metin yalnız textContent ile yazılır.
-   Ölü CSS ayıklaması betiğin sınıflarını buradan okur: class="hk-s hk-sinama hk-gun hk-is hk-r hk-kanit hk-sonuc s-iyi s-kotu s-orta s-notr hk-canli hk-durdu bolum gozetim hk-liste"
-   D1 sınama satırı soluk ve sayılara girmez · D4 bağlantı adı günlüğün son satırı · D5 hareket listesi boşsa "canlı" denmez. */
 (function(){
   var K=document.querySelector("[data-hk]"); if(!K) return;
   var TAM=K.getAttribute("data-hk-kip")==="tam", URL=K.getAttribute("data-hk-kaynak");
@@ -654,7 +648,7 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
     var g=Math.floor(s/24); return l==="en"?g+" days ago":g+" gün önce";
   }
   function gecerli(v){
-    if(!v||v.surum!==1||!Array.isArray(v.son)||!v.son.length||!v.sayac||!v.son_yazim||!v.simdi) return false;   /* D5: boş liste = cevap yok */
+    if(!v||v.surum!==1||!Array.isArray(v.son)||!v.son.length||!v.sayac||!v.son_yazim||!v.simdi) return false;
     if(isNaN(Date.parse(v.son_yazim))||isNaN(Date.parse(v.simdi))) return false;
     for(var i=0;i<v.son.length;i++){ var r=v.son[i];
       if(!r||!ROBOT[r.robot]||!SONUC[r.sonuc]||typeof r.tr!=="string"||typeof r.en!=="string"||isNaN(Date.parse(r.zaman))) return false;
@@ -708,7 +702,6 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
     var sy=v.sayac, gec=0; GECMEYEN.forEach(function(x){ gec+=(sy.sonuc&&sy.sonuc[x])||0; });
     var deger={s24:sy.s24,g7:sy.g7,gecmeyen7:gec,birlesme7:(sy.tur&&sy.tur.birlesme)||0,sinama24:sy.sinama24,sinama7:sy.sinama7};
     [].forEach.call(K.querySelectorAll("[data-hk-sayac]"),function(b){ var x=deger[b.getAttribute("data-hk-sayac")]; if(typeof x==="number") b.textContent=String(x); });
-    /* Onarım O6: canlı yazılan "tamamlanan iş kaydı" kendi damgasıyla (değer ile damga birlikte) */
     var sa=K.querySelector("[data-hk-sayac-an]");
     if(sa&&v.son_yazim){ sa.setAttribute("data-hk-sayac-an",v.son_yazim); sa.textContent=l==="en"?"(live list, last written "+once(d.dk,l)+")":"(canlı listenin son yazımı "+once(d.dk,l)+")"; }
     cizSinif(v,l);
@@ -755,8 +748,6 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
   }
   function yenile(){
     if(document.hidden||!window.fetch) return;
-    /* Hata sessiz yutulmaz: konsola iz + veri hiç gelmediyse durum satırında okunur hata. Önceki veri varsa o kalır.
-       Geçerli ama boş liste (D5) hata değildir: basılı son durum kalır, konsola yalnız not düşer. */
     function hata(neden){ HATA=true; if(window.console) console.error("canlı hareket okunamadı", neden); if(!VERI) cizHata(); }
     fetch(URL,{cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){ return r.ok?r.json():null; })
       .then(function(v){ if(gecerli(v)){ VERI=v; HATA=false; T0=Date.now(); ciz(); }
@@ -798,7 +789,6 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
       var bas=z.getAttribute("data-hk-toplam-an"); if(bas&&Date.parse(yeni)<Date.parse(bas)) yeni=bas;
       var yazi=an(yeni,l); if(yazi){ z.setAttribute("data-hk-toplam-an",yeni); z.textContent=M[l].olcum+yazi+"."; }
     }
-    /* Onarım O5: /robots panosunun "toplam hareket" kutusu aynı uçtan; değer ile damgası birlikte, asla azalmaz. */
     [].forEach.call(document.querySelectorAll("[data-sayac-kutu]"),function(b){
       var x=b.getAttribute("data-sayac-kutu"), n=v.birim[x], eski=+b.getAttribute("data-sayac-kutu-deger"), iso=v.olcum_zamani;
       if(!tamsayi(n)||n<eski||typeof iso!=="string"||isNaN(Date.parse(iso))) return;
@@ -859,7 +849,6 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
     var bas=yas<=120?(l?"Running now (measured "+once(yas,l)+"): ":"Şu an koşan (ölçüm "+once(yas,l)+"): ")
            :yas<=TAZE_SN?(l?"Running at the last measurement ("+once(yas,l)+"): ":"Son ölçümde koşan ("+once(yas,l)+"): ")
            :(l?"Last measurement of what was running ("+once(yas,l)+"): ":"Koşanların son ölçümü ("+once(yas,l)+"): ");
-    /* Oturum ve asistan robotu tek tanımla panodan (onarım O3): /robots'ta kutuya işaret, /robots/hareket'te aynı uçtan sayı */
     var pano=document.querySelector('[data-canli="kosan-toplam"]'), ot;
     if(pano) ot=l?"sessions and assistant robots: the 'running jobs' box above (one definition)":"oturum ve asistan robotu: üstteki 'koşan iş' kutusu (tek tanım)";
     else if(KC) ot=bic(KC.n,l)+(l?" sessions and assistant robots (one definition, /robots panel, measured "+once(Math.max(0,Math.round((Date.now()-KC.olcum)/1000)),l)+")":" oturum ve asistan robotu (tek tanım, /robots panosu, ölçüm "+once(Math.max(0,Math.round((Date.now()-KC.olcum)/1000)),l)+")");
@@ -957,7 +946,7 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
     if(!kp||!km) return;
     var dk=(v.son_yazim&&v.simdi)?Math.max(0,Math.round((Date.parse(v.simdi)-Date.parse(v.son_yazim)+(Date.now()-T0))/60000)):NaN;
     if(window.RC_ANLIK_VAR) return;                                  /* dakikalık sınıf sınıf ölçüm bu satırı yazıyor */
-    if(typeof v.kosan==="number"&&v.kosan>0&&!isNaN(dk)&&dk<=TAZE){  /* 0 "yok" demek değil: 15 dk'lık tur iş akışlarını kaçırabilir */
+    if(typeof v.kosan==="number"&&v.kosan>0&&!isNaN(dk)&&dk<=TAZE){
       km.textContent=M[l].kosan+sayi(v.kosan,l)+M[l].tur+once(dk,l)+".";
       kp.classList.remove("ha-yok"); kp.hidden=false;
     } else kp.hidden=true;

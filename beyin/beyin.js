@@ -139,8 +139,6 @@
     var b = kumeKutusu(i); return k2e((b.x1+b.x2)/2, (b.y1+b.y2)/2);
   }
 
-  // Robot görüntüsü = onaylı logo dosyasının kendisi (/prototip/recla-logo-ana.svg = Bilinc/recla/marka/logo-ana/recla-logo-ana.svg bayt eşi;
-  //   kullanıcı 3 Eki: "Recla bir ve tek tane her zaman her yerde ayni sey"). Elle kafa/pil/ağız çizimi 0. Logonun 0-100 kutusu sahnenin k2e kutusuyla
   //   aynı; kümeler ve çizgiler logodaki yerine oturur. Açık zeminde yalnız kafa rengi zemine göre (/app ROBOT_ACIK ile aynı kural).
   //   Durgun veri: logo .5 saydam; MONEY IN ödülü: logonun çevresinde yeşil ışık (arka katmanla aynı dil).
   var LOGO = "/prototip/recla-logo-ana.svg", logolar = {koyu:null, acik:null};
@@ -159,8 +157,6 @@
     c.drawImage(g, L.ox, L.oy, L.S, L.S); c.restore();
   }
 
-  // Ödül yolu (çıktıdan ağıza, MONEY IN): kübik Bézier [başlangıç, k1, k2, bitiş] + yatayda bitişten ağzın altına dikey çizgi
-  //   (alt etiket bandını yalnız kx'te, boş ortadan keser; k2 ile bitiş aynı x'te → eğri çizgiye kırılmadan bağlanır). Çizim ve etiket yerleşimi aynı yolu kullanır.
   function odulEgri(L){
     var agiz = k2e(50,64), alt = k2e(50,90.23), sag = k2e(90.23,50);
     if (L.yatay){

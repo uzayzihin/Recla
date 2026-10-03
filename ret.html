@@ -529,7 +529,6 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
         (gonderen ? '<br>Gönderen: <b>' + E(gonderen) + '</b>' : '') + '</div>');
   }
 
-  // C4 outreach bağlantısı: /ret?t=<jeton>&i=<ileti kimliği> (migration 0092).
   // Bu alıcılar veritabanında adresle kayıtlı DEĞİL (kişi verisi en az): jetonun özeti yalnız
   // outreach_jeton'da aranır (makinenin verdiği jeton), adres gösterilmez. i yoksa ya da biçimi bozuksa eski yol (0056).
   var ileti = new URLSearchParams(location.search).get('i') || '';
