@@ -870,6 +870,99 @@ def _akis_sonucu(akis):
     return ("hata" if sonuc.get("is_error") else "basarili"), sure
 
 
+def _akis_sayaci(akis):
+    """O50 (28-OLAY-DEFTERI): başsız koşunun araç çağrısı (tool_use) ve hata (is_error'lı tool_result) sayısı → (arac, hata).
+    Yalnız SAYI; komut, yol, metin tutulmaz. Sayılar yerel nota (notlar["kayit"]) yazılır, pakete girmez: 0083 yapı kapısı ve
+    yazıcı "arac" alanını yalnız ajan satırında kabul eder (kayıt satırına eklemek göç ister). Ölçüm 2 Eki: 186 koşunun 186'sının
+    dökümü ~/.claude/projects'te, yani bu çağrılar sınıf sayacına (oku_oturum, kaynak "oturum") zaten giriyor; burada koşu başına
+    kırılım tutulur. Okunamazsa (0, 0)."""
+    arac = hata = 0
+    try:
+        with akis.open(encoding="utf-8", errors="replace") as f:
+            for l in f:
+                if '"tool_use"' not in l and '"tool_result"' not in l:
+                    continue
+                try:
+                    d = json.loads(l)
+                except ValueError:
+                    continue
+                m = d.get("message") if isinstance(d, dict) else None
+                icerik = m.get("content") if isinstance(m, dict) else None
+                for c in icerik if isinstance(icerik, list) else []:
+                    if isinstance(c, dict) and c.get("type") == "tool_use":
+                        arac += 1
+                    elif isinstance(c, dict) and c.get("type") == "tool_result" and c.get("is_error") is True:
+                        hata += 1
+    except OSError:
+        return 0, 0
+    return arac, hata
+
+
+YAYIN_CANLI = re.compile(r"^Canlı ölçüm:\s*\*\*(YEŞİL|KIRMIZI)\*\*", re.M)
+YAYIN_BEKLE = re.compile(r"^##\s*Bekle\s*·", re.M)
+YAYIN_HAZIR = re.compile(r"·\s*READY/PROMOTED\s*$", re.M)
+
+
+def _yayin_olcum(kid, an, metin, say):
+    """O72 (28-OLAY-DEFTERI): yayın bekçisinin Sonuç satırı olmayan çıktısı düşmez. "Canlı ölçüm: **YEŞİL|KIRMIZI**" → canlı site
+    ölçümü (geçti | kaldı); "## Bekle ·" → dağıtım bekleme (READY/PROMOTED ise başarılı, değilse bekliyor). Etiketler 0078
+    sözlüğünde VAR (site_olcum · yayin_bekliyor): yeni etiket yazıcının FK'sine takılır, bütün paketi düşürürdü (göç 0).
+    Tanınmayan çıktı yine satır vermez ama SAYILIR (yayin_tanimsiz), sessiz kayıp yok. Ölçüm 2 Eki: 49 dizinin 7'si Sonuç'suz
+    (6 Canlı ölçüm: 5 YEŞİL · 1 KIRMIZI; 1 Bekle)."""
+    m = YAYIN_CANLI.search(metin)
+    if m:
+        return satir("kayit", kid, an, "yayin", "yayin", "gecti" if m.group(1) == "YEŞİL" else "kaldi", "site_olcum")
+    if YAYIN_BEKLE.search(metin):
+        return satir("kayit", kid, an, "yayin", "yayin", "basarili" if YAYIN_HAZIR.search(metin) else "bekliyor", "yayin_bekliyor")
+    say["yayin_tanimsiz"] = say.get("yayin_tanimsiz", 0) + 1
+    return None
+
+
+def sina_v17(kok):
+    """V17 · O72 + O50 kırmızı/yeşil (sahte kayıt kökü; gerçek dosya OKUNMAZ, ağ 0, yazma yalnız kok). Eski kodda (e4ec8c80) KALDI:
+    O72'de Sonuç'suz 3 yayın çıktısı satır vermiyordu; O50'de koşunun araç/hata sayısı hiçbir yerde yoktu."""
+    simdi = dt.datetime(2026, 10, 2, 21, 0, tzinfo=TR_SAAT)
+    R = kok / "Robotlar-v17"
+    yk = R / "kurulum" / "kayit"
+    for ad, metin in (("20261002-070517-yayin-recla", "## Canlı ölçüm · https://recla.app · 07:05:17\n\n| Kontrol | Sonuç |\n"
+                                                         "|---|---|\n| Temel | YEŞİL |\n\nCanlı ölçüm: **YEŞİL**\n"),
+                      ("20261002-080000-yayin-recla", "## Canlı ölçüm · https://recla.app · 08:00:00\n\n"
+                                                      "Canlı ölçüm: **KIRMIZI** (bozulma 3)\n"),
+                      ("20261002-090000-yayin-recla", "## Bekle · recla · son üretim dağıtımı · en çok 30 sn\n\n"
+                                                      "     1 sn · `abeeee0` · READY/PROMOTED\n"),
+                      ("20261002-093000-yayin-recla", "beklenmeyen çıktı\n"),
+                      ("20261002-100000-yayin-recla", "| Canlıdaki | `abeeee0` |\n| Sonuç | **0 · eşit** |\n")):
+        d = yk / ad; d.mkdir(parents=True)
+        (d / "cikti.txt").write_text(metin, encoding="utf-8")
+    sk = R / "site" / "kayit" / "20261002-110000-is"; sk.mkdir(parents=True)
+    akis = [{"type": "system", "subtype": "init"},
+            {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "a"}, {"type": "tool_use", "id": "b"}]}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "a", "is_error": True},
+                                                     {"type": "tool_result", "tool_use_id": "b", "is_error": False}]}},
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": "tool_use kelimesi metinde"},
+                                                          {"type": "tool_use", "id": "c"}]}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "c", "is_error": True}]}},
+            {"type": "result", "is_error": False, "duration_ms": 5000}]
+    (sk / "akis.jsonl").write_text("".join(json.dumps(x) + "\n" for x in akis) + "bozuk {\n", encoding="utf-8")
+    sk2 = R / "site" / "kayit" / "20261002-110000-is-2"; sk2.mkdir(parents=True)   # aynı damga: aynı grup, ikinci koşu da sayılır
+    (sk2 / "akis.jsonl").write_text(json.dumps(akis[1]) + "\n" + json.dumps(akis[-1]) + "\n", encoding="utf-8")
+    satirlar, _, say = oku_kayit(R, simdi)
+    yayin = sorted((s["zaman"][11:16], s["sonuc"], s["etiket"]) for s in satirlar if s["robot"] == "yayin")
+    beklenen = [("07:05", "gecti", "site_olcum"), ("08:00", "kaldi", "site_olcum"), ("09:00", "basarili", "yayin_bekliyor"),
+                ("10:00", "basarili", "yayin_esit")]
+    if yayin != beklenen:
+        raise AssertionError("V17 O72 KALDI: yayın satırları %r, beklenen %r" % (yayin, beklenen))
+    if say.get("yayin_tanimsiz") != 1:
+        raise AssertionError("V17 O72 KALDI: tanınmayan çıktı sayılmadı (%r)" % say.get("yayin_tanimsiz"))
+    if (say.get("kosu_akis"), say.get("kosu_arac"), say.get("kosu_hata")) != (2, 5, 2):
+        raise AssertionError("V17 O50 KALDI: koşu sayacı %r" % ({k: say.get(k) for k in ("kosu_akis", "kosu_arac", "kosu_hata")}))
+    yapi_kapisi(satirlar)                           # yeni satırlar 0083 yapı kapısından geçer (alan kümesi · etiket sözlüğü)
+    print("hareket V17 sınaması: O72 Sonuç'suz yayın 3/3 satır (YEŞİL→geçti · KIRMIZI→kaldı · Bekle READY→başarılı) + tanınmayan 1 "
+          "sayıldı · eski Sonuç'lu satır değişmedi · O50 aynı gruptaki 2 koşu · araç 5 · hata 2 (metindeki 'tool_use' ve bozuk "
+          "satır sayılmadı) · "
+          "yapı kapısı geçti")
+
+
 def _rapor_hukmu(rapor):
     try:
         metin = rapor.read_text(encoding="utf-8", errors="replace")
@@ -990,6 +1083,12 @@ def _kayit_satiri(robot, anahtar, dizinler, simdi, say):
         return satir("kayit", "musteri-bulma/" + ad0, an, robot, "kosu", "kaydedildi", "aday_arama", kanit_yolu=kanit)
     damga, an = anahtar
     kid = "%s/%s" % (robot, damga)
+    for n in dizinler:                              # O50: gruptaki HER koşunun (denetçi dahil) araç/hata sayısı yerel nota
+        if (n / "akis.jsonl").is_file():
+            arac, hata = _akis_sayaci(n / "akis.jsonl")
+            say["kosu_akis"] = say.get("kosu_akis", 0) + 1
+            say["kosu_arac"] = say.get("kosu_arac", 0) + arac
+            say["kosu_hata"] = say.get("kosu_hata", 0) + hata
     hukum = [d / "hukum.json" for d in dizinler if (d / "hukum.json").is_file()]
     if hukum:                                       # denetçi (organizasyon)
         h = json.loads(hukum[0].read_text(encoding="utf-8"))   # bozuk JSON → ValueError → çağıran sayar
@@ -1019,7 +1118,7 @@ def _kayit_satiri(robot, anahtar, dizinler, simdi, say):
         metin = cikti.read_text(encoding="utf-8", errors="replace") if cikti else ""
         m = re.search(r"^\|\s*Sonuç\s*\|\s*\*\*(\d+)\s*·", metin, re.M)
         if not m:
-            return None
+            return _yayin_olcum(kid, an, metin, say)
         esit = m.group(1) == "0"
         return satir("kayit", kid, an, "yayin", "yayin", "basarili" if esit else "bekliyor",
                      "yayin_esit" if esit else "yayin_bekliyor")
@@ -2579,6 +2678,7 @@ def sina():
         sina_konusma(kok)
         sina_ajan(kok)
         sina_sinif(kok)
+        sina_v17(kok)
         # YEŞİL: gerçek kaynaklar (n8n anahtarı varsa o da). Kayıt kökü olmayan makinede (CI) atlanır ve bu SÖYLENİR.
         if not ROBOTLAR.is_dir():
             print("hareket sınama: KIRMIZI 1 çıktıda sır 0/%d · KIRMIZI 2 kapı %d/%d durdu · YEŞİL atlandı: kayıt kökü yok"
