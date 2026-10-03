@@ -9,6 +9,8 @@
 //   3. draft_reply · send_batch modele lead satırının tamamını değil, yalnız taslak alanlarını verir.
 //   4. (denetçi 4 Eki, #136 1. tur) ad hangi harf biçimiyle yazılırsa yazılsın gitmez; model yer tutucuyu
 //      bozarsa ya da uydurursa tek kapı cevabı reddeder (sohbette işaretler). Kırmızı: eski uç ad77206a.
+//   5. (denetçi 2. tur, #136 @41e1edf2) kesme işaretsiz ek ("Nurgülün") · NFD · JS "i̇" yazılışı da gitmez; meşru
+//      cümle kapıdan geçer (24'lük küme); geri koyma harf biçimini korur (10'luk küme); Places adresi maskelenir.
 // Sahte veri yalnız ".test" alan adı, 555 000 numaraları ve uydurma adlardır.
 
 import { test, after } from 'node:test';
@@ -28,6 +30,8 @@ const { maskeKur, leadTaslakAlanlari, leadYanitAlanlari, MASKE_TURLERI } = await
 const MASKESIZ_MAIN = 'e4ec8c8053a169b3356bad327f11fc126de68cce';
 // Harf duyarlı ad maskesi + kapısız geri koyma (#136 ilk uç): harf biçimi ve bozuk yer tutucu kırmızısı.
 const ESKI_UC = 'ad77206aaa96a67b26076aa8e4c7ceb2bd708615';
+// Kesmesiz ek · NFD · meşru cümle reddi · harf biçimi bozan geri koyma (#136 2. uç): 2. tur kırmızısı.
+const ESKI_UC2 = '41e1edf2c5084c45fa20a0a5674c4272d6c291bb';
 
 const GECICI = mkdtempSync(path.join(tmpdir(), 'gemini-maske-'));
 after(() => rmSync(GECICI, { recursive: true, force: true }));
@@ -117,7 +121,7 @@ let akisParcalari = null;
 // yer tutucu · 'esnek' = aynı yer tutucu küçük harf, Türkçe harf ve baştaki sıfırla ([kişi_01]).
 let cevapKipi = null;
 function cevapUret(yerler) {
-  if (cevapKipi === 'bozuk') return 'Merhaba KISI 1, numaranız TEL 2 · [KISI_99] · {E-POSTA 1}';
+  if (cevapKipi === 'bozuk') return 'Merhaba KISI 1, numaranız [TEL_9] · [KISI_99] · {EPOSTA_7}';
   if (cevapKipi === 'esnek') return yerler.map((y) => y.replace(/\[([A-Z]+)_(\d+)\]/, (_, t, n) => `[${t === 'KISI' ? 'kişi' : t.toLowerCase()}_0${n}]`)).join(' ');
   return yerler.join(' ');
 }
@@ -145,7 +149,9 @@ const LEAD = {
   raw: {
     rating: 4.6, userRatingCount: 87, types: ['bakery', 'store'], displayName: { text: 'Sahte Fırın Ltd' },
     nationalPhoneNumber: '0555 000 11 22', internationalPhoneNumber: '+90 555 000 11 22', websiteUri: 'https://sahte-firin.test/',
-    googleMapsUri: 'https://maps.google.test/?cid=1', formattedAddress: 'Sahte Sk. No:1, Kadıköy',
+    googleMapsUri: 'https://maps.google.test/?cid=1', formattedAddress: 'Sahte Sk. No:17, Kadıköy',
+    addressComponents: [{ longText: 'Sahte Sokak', shortText: 'Sahte Sk.', types: ['route'] },
+      { longText: '17', shortText: '17', types: ['street_number'] }, { longText: 'Kadıköy', shortText: 'Kadıköy', types: ['sublocality'] }],
   },
 };
 // getOwnerAndLead'in 13 sütunu (draft · score · reply)
@@ -160,7 +166,7 @@ const SISTEM = `SİSTEM: kısa yaz.\n\nİşletme: Sahte Ortak Fırıncılık · 
 
 /** Türkçe katlama (rcTrKatla uzayı): sayaç adı hangi harf biçimiyle geçerse geçsin bulur. */
 function katlaMetin(t) {
-  return t.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' })[c]);
+  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' })[c]);
 }
 /** Gövdedeki kişisel değer sayısı (yalnız sayı ve tür; değer basılmaz). */
 function kisiselSay(govde) {
@@ -184,6 +190,7 @@ function kisiselSay(govde) {
     not: say(/Eşi ile görüşecek|Cuma tekrar ara/g),
     tutar: say(/(?<![\d.,])12500(?!\d)/g),
     jeton: say(/sahteJeton/g),
+    adres: say(/Sahte S(?:okak|k\.)|No:17/g),
   };
   return { toplam: Object.values(ayrinti).reduce((a, b) => a + b, 0), ayrinti };
 }
@@ -432,7 +439,7 @@ const ESKI_UC_MASKE = (() => {
   return pathToFileURL(d).href;
 })();
 const ESKI_UC_VAR = ESKI_UC_INDEX && ESKI_UC_MASKE ? false : 'git geçmişi yok';
-const KALINTI = /KISI 1|TEL 2|KISI_99|E-POSTA 1/;
+const KALINTI = /KISI 1|TEL_9|KISI_99|EPOSTA_7/;
 
 async function kipte(kip, fn) {
   cevapKipi = kip;
@@ -485,16 +492,121 @@ test('tek kapı: yanlış kişiye gitme 0 — [kişi_02] ikinci kişiye döner, 
   const a = m.metin('Nurgül Kişioğlu');
   const b = m.metin('Örnek Yalancıoğlu');
   const n = (y) => Number(y.match(/\d+/)[0]);
-  assert.deepEqual(m.kapi(`[Kişi_0${n(b)}] ve [KİŞİ ${n(a)}]`), { metin: 'Örnek Yalancıoğlu ve Nurgül Kişioğlu', bozuk: 0 });
-  for (const t of ['KISI 1', '[KISI_99]', '{TEL 2}', '(E-POSTA 1)']) assert.ok(m.kapi(`Merhaba ${t}`).bozuk >= 1, t);
+  assert.deepEqual(m.kapi(`[Kişi_0${n(b)}] ve [KISI ${n(a)}]`), { metin: 'Örnek Yalancıoğlu ve Nurgül Kişioğlu', bozuk: 0 });
+  for (const t of ['KISI 1', '[KISI_99]', '{TEL_2}', '(EPOSTA_1)', 'kisi_7', '[KİŞİ_8]']) assert.ok(m.kapi(`Merhaba ${t}`).bozuk >= 1, t);
   for (const t of ['TEL 0555 000 11 22', 'Not 1 kez', 'Perşembe 11:00', 'IG hesabınız']) assert.equal(m.kapi(t).bozuk, 0, t);
 });
 
 test('harf biçimi: ad parçaları ve iyelik eki her yazılışta, karşı örnekler korunur', () => {
   const m = maskeKur();
   m.kaydet({ contact_name: 'Ayşe Kişioğlu' });
-  for (const t of ["ayşe'nin", "AYŞE’NİN", 'ayse', 'KİŞİOĞLU', 'kisioglu', 'Ayşe Kişioğlu', 'ayşe  kişioğlu']) {
+  for (const t of ["ayşe'nin", "AYŞE’NİN", 'ayse', 'KİŞİOĞLU', 'kisioglu', 'Ayşe Kişioğlu', 'ayşe  kişioğlu', 'Ayşenin', 'AYŞENİN', 'kişioğlunun', 'Kişioğlularından']) {
     assert.match(m.metin(t), /^\[KISI_\d+\]/, t);
   }
-  for (const t of ['Ayşegül', 'kişioğlunun', 'Kayşe']) assert.equal(m.metin(t), t, t);
+  assert.match(m.metin('kişioğlunun'), /^\[KISI_\d+\]nun$/, 'yalnız kök maskelenir, ek kalır');
+  // Ek listesi kapalı: başka ad ve kelimeler ek sayılmaz.
+  for (const t of ['Ayşegül', 'Ayşenur', 'Kayşe', 'Kişioğlucan']) assert.equal(m.metin(t), t, t);
+});
+
+// ── 5 · denetçi 2. tur onarımı (kırmızı = #136 2. uç 41e1edf2) ────────────────────────────────────
+async function eskiUcYukle(sha) {
+  const kaynak = gitGoster(sha, 'supabase/functions/claude-proxy/index.ts');
+  const maske = gitGoster(sha, 'supabase/functions/claude-proxy/maske.js');
+  if (!kaynak || !maske) return null;
+  const d = path.join(GECICI, `maske-${sha.slice(0, 8)}.js`);
+  writeFileSync(d, maske);
+  return { kaynak, maskeUrl: pathToFileURL(d).href };
+}
+const ESKI2 = await eskiUcYukle(ESKI_UC2);
+const ESKI2_VAR = ESKI2 ? false : 'git geçmişi yok';
+// Denetçinin yazılış kümesi (Robotlar/organizasyon/kayit/20261004-sef-denetci-pr136, 2. tur sonda) — ad bu sınamada Nurgül Kişioğlu.
+const YAZILIS = {
+  kucuk: 'merhaba ben nurgül kişioğlu, fiyat?',
+  BUYUK: 'MERHABA BEN NURGÜL KİŞİOĞLU, FİYAT?',
+  harfsiz: 'merhaba ben nurgul kisioglu fiyat?',
+  HARFSIZ_BUYUK: 'BEN NURGUL KISIOGLU',
+  kesme: "Nurgül'ün siparişi, Kişioğlu'na yazın; nurgul'e de",
+  kesmesiz_ek: 'Nurgülün siparişi Kişioğluna yazın',
+  karisik: 'ben nUrGüL kİşİoĞlU',
+  tek_parca: 'ben nurgül, soyadım sonra',
+  nfd: 'ben Nurgül Kişioğlu'.normalize('NFD'),
+  js_lower_I: 'ben ' + 'NURGÜL KİŞİOĞLU'.toLowerCase(),
+};
+// Denetçinin 24 meşru cümlesi (2. tur yp.mjs) — kapı bunları reddetmemeli.
+const MESRU = [
+  'Perşembe 11:00 uygun mu?', 'TEL 0555 000 11 22 numarasından arayın', 'NOT 1: fiyatlar KDV dahil', '(not 2) teslim cuma',
+  'Kampanya (tutar 1) geçerli', 'IG 2 gönderi paylaştık', 'SİTE 3 sayfa', '[Site 1] ana sayfa güncellendi', 'Madde (tel 1) için',
+  'Tel-1 hattı meşgul', 'JETON 5 adet', '<not 3>', 'Kişi 2 bekliyor', 'KİŞİ 2 KİŞİLİK MASA', 'Kişi başı 2 adet', '2 kişi', 'Tel: 0212 555 11 22',
+  'not 1 tane', 'Not 2026 yılı', 'TUTAR 100 TL', 'IG-2024 kampanyası', 'Site-2 şubesi', '(Kişi 1 ve Kişi 2)', 'e-posta 1 kez',
+];
+// Denetçinin 10 cümlelik geri koyma kümesi: giden → geri konan özgün metne eşit olmalı (harf biçimi dahil).
+const GERI_KUMESI = [
+  ['Ayşegül siparişi', 'a'], ['Perşembe 11:00 uygun', 'a'], ['kayak yapalım, kayalık yol', 'a'], ['Kaya Pastanesi Kadıköy', 'a'],
+  ['TEL 0555 000 11 22', 'a'], ['Saat 11:00, 14.30, 2026-10-04', 'a'], ['Fiyat 1.250 TL, 12500 TL', 'a'], ['Ayşe-Kaya ortaklığı', 'a'],
+  ['canım sıkıldı, umut ediyorum, deniz kenarı', 'b'], ['Canan ile Umutcan ve Denizli', 'b'],
+];
+function geriKumesiOlc(kur) {
+  const a = kur(); a.kaydet({ contact_name: 'Ayşe Kaya', business_name: 'Kaya Pastanesi', phone: '+90 555 000 11 22', email: 'ayse@kaya-pasta.test', notes: 'Perşembe ara' });
+  const b = kur(); b.kaydet({ contact_name: 'Can Umut Deniz' });
+  return GERI_KUMESI.filter(([t, k]) => { const m = k === 'a' ? a : b; return m.geriKoy(m.metin(t)) === t; }).length;
+}
+function mesruRed(kur) {
+  // (i) yalnız kayıt · (ii) gerçek gövde maskelendikten sonra (KISI · TEL · EPOSTA · SITE · NOT · TUTAR · JETON · ADRES üretilmiş)
+  const i = kur(); i.kaydet(LEAD);
+  const ii = kur(); ii.kaydet(LEAD); ii.metin(`Lead: ${JSON.stringify(LEAD)}\n${LEAD_MESAJI}`);
+  return [i, ii].map((m) => MESRU.filter((t) => m.kapi(t).bozuk > 0).length);
+}
+
+test('sayaç kırmızı: NFD ve JS "i̇" yazılışı sayılır (sayaç körse yeşil anlamsız olurdu)', () => {
+  assert.equal(kisiselSay({ a: YAZILIS.nfd }).ayrinti.ad, 2);
+  assert.equal(kisiselSay({ a: YAZILIS.js_lower_I }).ayrinti.ad, 2);
+  assert.equal(kisiselSay({ a: YAZILIS.kesmesiz_ek }).ayrinti.ad, 2);
+});
+
+test('10 yazılış × 13 yol: Gemini gövdesinde ad 0 (kesmesiz ek · NFD · JS i̇ dahil) · Places adresi 0', async () => {
+  for (const [ad, mesaj] of Object.entries(YAZILIS)) {
+    const sonuc = await yollariOlc(YENI, { mesaj });
+    for (const r of sonuc) assert.equal(r.sayi.toplam, 0, `${ad} · ${r.no} ${r.ad}: ${JSON.stringify(r.sayi.ayrinti)}`);
+  }
+});
+
+test('2. tur kırmızı: 41e1edf2\'de kesmesiz ek · NFD · JS i̇ tam 5 yolda (1 · 3 · 6 · 9 · 13) sızıyordu; adres 4 yolda', { skip: ESKI2_VAR }, async () => {
+  const satir = [];
+  for (const ad of ['kesmesiz_ek', 'nfd', 'js_lower_I']) {
+    const sonuc = await yollariOlc(ESKI2.kaynak, { maskeUrl: ESKI2.maskeUrl, mesaj: YAZILIS[ad] });
+    const sizan = sonuc.filter((r) => r.sayi.ayrinti.ad > 0).map((r) => r.no);
+    assert.deepEqual(sizan, [1, 3, 6, 9, 13], ad);
+    satir.push(`${ad}: ${sonuc.filter((r) => r.sayi.ayrinti.ad > 0).map((r) => `${r.no}·${r.sayi.ayrinti.ad}`).join(' ')}`);
+  }
+  const adres = (await yollariOlc(ESKI2.kaynak, { maskeUrl: ESKI2.maskeUrl })).filter((r) => r.sayi.ayrinti.adres > 0).map((r) => r.no);
+  assert.deepEqual(adres, [3, 11, 12, 13]);
+  console.log(`ℹ 2. tur kırmızı ${satir.join(' | ')} | adres ${adres.join('·')}`);
+});
+
+test('kapı: denetçinin 24 meşru cümlesinde red 0 (kayıtlı ve gövde maskelenmiş iki hâlde) · 41e1edf2\'de red vardı', async () => {
+  assert.deepEqual(mesruRed(maskeKur), [0, 0]);
+  if (ESKI2) {
+    const { maskeKur: eskiKur } = await import(ESKI2.maskeUrl);
+    const [i, ii] = mesruRed(eskiKur);
+    assert.ok(i >= 1 && ii >= 1, `eski uç red ${i}/${ii}`);
+    console.log(`ℹ meşru red yeni 0/24 · 0/24 ↔ 41e1edf2 ${i}/24 · ${ii}/24`);
+  }
+});
+
+test('geri koyma: denetçinin 10 cümlesinde özgün metin (harf biçimi dahil) 10/10 · 41e1edf2\'de eksikti', async () => {
+  assert.equal(geriKumesiOlc(maskeKur), 10);
+  if (ESKI2) {
+    const { maskeKur: eskiKur } = await import(ESKI2.maskeUrl);
+    const eski = geriKumesiOlc(eskiKur);
+    assert.ok(eski < 10, `eski uç ${eski}/10`);
+    console.log(`ℹ geri koyma yeni 10/10 ↔ 41e1edf2 ${eski}/10`);
+  }
+});
+
+test('Places adresi: açık adres ve sokak/kapı parçaları maskelenir, ilçe kalır', () => {
+  const m = maskeKur();
+  m.kaydet(LEAD);
+  const g = m.metin(`Adres: ${LEAD.raw.formattedAddress} · sokak: Sahte Sokak · ilçe: Kadıköy`);
+  assert.match(g, /^Adres: \[ADRES_\d+\] · sokak: \[ADRES_\d+\] · ilçe: Kadıköy$/);
+  assert.equal(m.geriKoy(g), `Adres: ${LEAD.raw.formattedAddress} · sokak: Sahte Sokak · ilçe: Kadıköy`);
 });
