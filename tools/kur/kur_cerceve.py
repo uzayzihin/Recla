@@ -538,10 +538,19 @@ def hak_govde():
       '    <li><b>Web sayfaları ve formlar:</b> Vercel (sayfalar global CDN\'de; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>\n'
       '    <li><b>Sunucu:</b> Amazon Web Services (AWS EC2 · Frankfurt / Almanya; n8n self-host)</li>\n'
       '    <li><b>Veritabanı:</b> Supabase Postgres (AWS eu-central-1 · Frankfurt / Almanya)</li>\n'
-      '    <li><b>AI:</b> Anthropic Claude API (Recla’nın beyni)</li>\n'
+      # Şef K2 (3 Eki 23:4x): canlıda uygulamanın yapay zekâsı yalnız Gemini ücretsiz kota (ANTHROPIC_FALLBACK_ENABLED yok); siteyi ve
+      # kodu yazan robotlar Claude (IDDIA-KANIT #4: 30/30 commit Claude ortak yazarlı). Söz 20261003-COPY-IKI-SOZ SM çıktısından türedi.
+      '    <li><b>Yapay zekâ:</b> Google Gemini (Recla uygulaması, bugün ücretsiz kota) · Anthropic Claude (siteyi ve kodu yazan robotlar; uygulamada yalnız yedek yol, bugün kapalı). Ayrıntısı <a href="/gizlilik">gizlilik metninde</a>.</li>\n'
       '    <li><b>E-posta:</b> Resend altyapı</li>\n'
       '  </ul>\n\n'
-      '  <p>Altyapı trafiği hiçbir kişisel hesabın üzerinden geçmez. Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.</p>\n\n'
+      # İddia #5 çürüdü (plan-anlik/20261003-IDDIA-KANIT-SONUC.md:40): kod kişisel GitHub hesabında (type=User), Vercel takımı
+      # kullanıcı adlı, Gemini anahtarı kodda "kişisel hesap" (claude-proxy index.ts:116); yalnız Supabase kuruluşu şirket adlı.
+      # Yeni söz yalnız ölçüleni söyler (20261003-COPY-IKI-SOZ/01-PAZAR-WWP-TASLAK.md §0 O1-O4 · XJUqWH34 :80 "Lying is never allowed.").
+      # Sağlayıcı adı bu paragrafta yok: üstteki liste adlandırır; Supabase/Vercel anan blok yer ister (test/hukuk-altyapi OLGU).
+      # Soğuk okur 2. tur (3/5): "yalnız" AWS ve Resend hesaplarını da kişisel ima ediyordu; o ikisinin sahipliği ölçülmedi (████) →
+      # yalnız ölçülen dört hesap yazılır.
+      '  <p>Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır. Hesapların bugünkü durumu: veritabanı şirketin hesabında; '
+      'sitenin kodu (GitHub), sitenin yayını ve uygulamanın yapay zekâ hizmeti (Google Gemini) kurucunun kişisel hesaplarında.</p>\n\n'
       '  <p><a href="/#teshis-formu">On beş dakikalık müşteri kaçağı teşhisini al</a></p>\n\n')
 _HAK_GOVDE_RE = re.compile(r'(<h1[^>]*>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2[^>]*>İletişim</h2>)', re.S)  # tek tam: EN katmanlı başlık (data-tr) da
 def hakkimizda_govde():
@@ -580,7 +589,64 @@ KOS_DEGIS = [
  ('<li>AI yanıtları her zaman onayınıza tabidir: Onay Kuyruğu sistemi şeffaflık sağlar</li>',
   '<li>Yapay zekânın yazdığı her taslak onayınıza tabidir; onayınız olmadan dışarı gönderilmez</li>'),
  (KOS_117, KOS_1),
+ # İddia #15 çürüdü (plan-anlik/20261003-IDDIA-KANIT-SONUC.md:50): "no training modu" diye bir Anthropic kipi yok; uygulama önce
+ # Gemini ücretsiz anahtarını kullanır (claude-proxy index.ts:111-119, :913, :3327) ve canlıda ANTHROPIC_FALLBACK_ENABLED yok (K41 kapalı).
+ # Gemini API koşulları ücretsiz kotada içeriği ürün geliştirmede kullanır, insan inceleyici okur, gizli/kişisel bilgi istemez
+ # (20261003-COPY-IKI-SOZ/ham/gemini-terms.txt). Madde yalnız bugünkü olguyu söyler; hukuki taahhüt eklemez.
+ # Şef K4 (4 Eki 00:0x): §6 ve §7 sağlayıcı satırları aynı olgu (uygulamada Gemini; Anthropic yalnız kapalı yedek yol).
+ # §7'deki "yedek planlarımız var" sözüne DOKUNULMADI (şef kararı; iddia #14 çürüdü, ayrı iş: IDDIA-KANIT-SONUC.md:49).
+ ('<li>Recla, Anthropic\'in Claude API\'sini kullanır</li>',
+  '<li>Recla uygulamasındaki yapay zekâ bugün Google Gemini\'yle çalışır; Anthropic Claude uygulamada yalnız yedek yoldur ve bugün kapalıdır</li>'),
+ ('<li>3. taraf servis kesintilerinden (Anthropic, Resend, Meta) sorumlu değiliz, ama yedek planlarımız var</li>',
+  '<li>3. taraf servis kesintilerinden (Google, Anthropic, Resend, Meta) sorumlu değiliz, ama yedek planlarımız var</li>'),
+ ('<li>Recla\'nın AI eğitimi için verileriniz kullanılmaz (Anthropic "no training" modunda)</li>',
+  '<li>Recla uygulamasındaki yapay zekâ bugün Google Gemini\'nin ücretsiz kotasıyla çalışır. Google\'ın koşullarına göre bu kotada '
+  'gönderilen içerik Google\'ın ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir; Google bu kotaya '
+  'gizli ya da kişisel bilgi gönderilmemesini ister.</li>'),
 ]
+# --- /gizlilik · şef K3 (3 Eki 23:4x): "no training" sözü kullanıcının 23:2x kararının aynı sözü. Aydınlatma metninde veri işleyen
+# ölçülen olguyla birebir: uygulamanın yapay zekâsı Gemini ücretsiz kota (claude-proxy index.ts:913, :3327), ücretli Anthropic düşüşü
+# canlıda kapalı (ANTHROPIC_FALLBACK_ENABLED yok, K41). Google koşulu birebir: 20261003-COPY-IKI-SOZ/ham/gemini-terms.txt. Sayfa elle
+# yazılmış; düzeltme burada tutulur ki yeniden basımda kaybolmasın. Hukuki taahhüt eklenmez.
+GIZ_DEGIS = [
+ ('<li><b>Recla beyni eğitmek:</b> HAYIR. Verileriniz Anthropic Claude\'a giderek model eğitiminde kullanılmaz. Anthropic API "no training" modunda çağrılır</li>',
+  '<li><b>Yapay zekâ:</b> Recla uygulamasındaki yapay zekâ bugün Google Gemini\'nin ücretsiz kotasıyla çalışır. Google\'ın koşullarına göre '
+  'bu kotada gönderilen içerik Google\'ın ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir; '
+  'Google bu kotaya gizli ya da kişisel bilgi gönderilmemesini ister.</li>'),
+ ('<li><b>Anthropic</b> (Recla AI, "no training" modu)</li>',
+  '<li><b>Google</b> (Gemini: Recla uygulamasının yapay zekâsı, ücretsiz kota)</li>\n'
+  '    <li><b>Anthropic</b> (Claude: uygulamada yalnız yedek yol, bugün kapalı)</li>'),
+]
+def gizlilik_metin():
+    p = HEDEF/"gizlilik.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8"); d = 0
+    for a, b in GIZ_DEGIS:
+        if a in s: s = s.replace(a, b, 1); d += 1
+    if "no training" in s: raise SystemExit("kur_cerceve: /gizlilik'te 'no training' kaldı (GIZ_DEGIS eski metni bulamadı). BASILMADI")
+    if d: p.write_text(s, encoding="utf-8")
+    return "%d değişiklik" % d
+
+# --- /kvkk · şef K4 (4 Eki 00:0x): aydınlatma metninin veri işleyen tablosunda Google Gemini satırı yoktu, Anthropic "Recla (Claude API)
+# için AI işlemleri" diyordu; ölçülen olgu: uygulamanın yapay zekâsı Gemini ücretsiz kota, Anthropic yalnız kapalı yedek yol (K41).
+# Gemini yer olgusu Google koşulundan birebir (ham/gemini-terms.txt): "may be stored transiently or cached in any country in which
+# Google or its agents maintain facilities". Sayfa elle yazılmış; düzeltme burada tutulur. Hukuki taahhüt eklenmez.
+KVKK_DEGIS = [
+ ('<tr><td>Anthropic</td><td>Recla (Claude API) için AI işlemleri</td><td>AWS</td></tr>',
+  '<tr><td>Google (Gemini API)</td><td>Recla uygulamasının yapay zekâsı (ücretsiz kota: Google\'ın koşullarına göre içerik Google\'ın ürünlerini '
+  'geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir)</td><td>Global · Google\'ın tesis bulundurduğu ülkeler</td></tr>\n'
+  '      <tr><td>Anthropic</td><td>Claude: uygulamada yalnız yedek yol, bugün kapalı</td><td>AWS</td></tr>'),
+]
+def kvkk_metin():
+    p = HEDEF/"kvkk.html"
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8"); d = 0
+    for a, b in KVKK_DEGIS:
+        if a in s: s = s.replace(a, b, 1); d += 1
+    if "Google (Gemini API)" not in s: raise SystemExit("kur_cerceve: /kvkk işleyen tablosunda Gemini satırı yok (KVKK_DEGIS eski metni bulamadı). BASILMADI")
+    if d: p.write_text(s, encoding="utf-8")
+    return "%d değişiklik" % d
+
 def kosullar_metin():
     p = HEDEF/"kosullar.html"
     if not p.exists(): return "dosya yok"
@@ -1118,6 +1184,8 @@ body{flex-direction:column}
     print("  hakkimizda metin:", hakkimizda_metin())
     print("  hakkimizda gövde:", hakkimizda_govde())
     print("  kosullar metin:", kosullar_metin())
+    print("  gizlilik metin:", gizlilik_metin())
+    print("  kvkk metin:", kvkk_metin())
     print("  em dash:", em_dash_temizle())
     print("  satin-al:", satin_al_temizle())
     print("  AA karşıtlık:", aa_karsitlik())

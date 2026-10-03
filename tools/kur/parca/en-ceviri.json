@@ -1019,8 +1019,6 @@
   "Verilerin Kullanımı": "How Data Is Used",
   "Hizmet sunmak:": "Providing the service:",
   "Lead arama, mesaj gönderim, cevap takip, raporlama": "Lead search, message sending, reply tracking, reporting",
-  "Recla beyni eğitmek:": "Training the Recla brain:",
-  "HAYIR. Verileriniz Anthropic Claude'a giderek model eğitiminde kullanılmaz. Anthropic API \"no training\" modunda çağrılır": "NO. Your data does not go to Anthropic Claude to be used in model training. The Anthropic API is called in \"no training\" mode",
   "Yasal yükümlülükler:": "Legal obligations:",
   "Türk mali mevzuatı, KVKK uyumu": "Turkish financial regulations, KVKK compliance",
   "İletişim:": "Communication:",
@@ -1087,7 +1085,9 @@
   "KVKK": "KVKK",
   "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·": "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·",
   "hello@recla.app": "hello@recla.app",
-  "Robot hareketleri": "Robot activity"
+  "Robot hareketleri": "Robot activity",
+  "Yapay zekâ:": "AI:",
+  "Recla uygulamasındaki yapay zekâ bugün Google Gemini'nin ücretsiz kotasıyla çalışır. Google'ın koşullarına göre bu kotada gönderilen içerik Google'ın ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir; Google bu kotaya gizli ya da kişisel bilgi gönderilmemesini ister.": "The AI in the Recla app runs today on Google Gemini's free tier. Under Google's terms, content sent on this tier may be used to improve Google's products and may be read by human reviewers; Google asks that no confidential or personal information be sent on this tier."
  },
  "hakkimizda.html": {
   "Hakkımızda · Recla'yı kim kurdu, nasıl çalışır · Recla": "About · who built Recla and how it works · Recla",
@@ -1110,10 +1110,8 @@
   "Amazon Web Services (AWS EC2 · Frankfurt / Almanya; n8n self-host)": "Amazon Web Services (AWS EC2 · Frankfurt / Germany; self-hosted n8n)",
   "Veritabanı:": "Database:",
   "Supabase Postgres (AWS eu-central-1 · Frankfurt / Almanya)": "Supabase Postgres (AWS eu-central-1 · Frankfurt / Germany)",
-  "AI:": "AI:",
   "E-posta:": "Email:",
   "Resend altyapı": "Resend infrastructure",
-  "Altyapı trafiği hiçbir kişisel hesabın üzerinden geçmez. Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.": "Infrastructure traffic never passes through any personal account. Recla.app operates under the legal entity of PCS Yazılım Organizasyon Ltd. Şti.",
   "hello@recla.app": "hello@recla.app",
   "Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL": "Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL",
   "Posta kodu: 34303": "Postal code: 34303",
@@ -1138,7 +1136,11 @@
   "Koşullar ve iade": "Terms and refunds",
   "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·": "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·",
   "Recla'nın kendine ait fiziksel sunucusu yok; sayfalar, veri ve otomasyonlar şu kiralık bulut hizmetlerinde çalışır:": "Recla has no physical server of its own; the pages, data and automations run on these rented cloud services:",
-  "Robot hareketleri": "Robot activity"
+  "Robot hareketleri": "Robot activity",
+  "Yapay zekâ:": "AI:",
+  "Google Gemini (Recla uygulaması, bugün ücretsiz kota) · Anthropic Claude (siteyi ve kodu yazan robotlar; uygulamada yalnız yedek yol, bugün kapalı). Ayrıntısı": "Google Gemini (the Recla app, free tier today) · Anthropic Claude (the robots that write the site and the code; in the app only a fallback path, switched off today). Details in the",
+  "gizlilik metninde": "privacy notice",
+  "Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır. Hesapların bugünkü durumu: veritabanı şirketin hesabında; sitenin kodu (GitHub), sitenin yayını ve uygulamanın yapay zekâ hizmeti (Google Gemini) kurucunun kişisel hesaplarında.": "Recla.app operates under the legal entity of PCS Yazılım Organizasyon Ltd. Şti. Accounts today: the database is in the company's account; the site's code (GitHub), the site's hosting and the app's AI service (Google Gemini) are in the founder's personal accounts."
  },
  "iletisim.html": {
   "İletişim · adres, e-posta, destek ve sosyal · Recla": "Contact · address, email, support and social · Recla",
@@ -1277,7 +1279,6 @@
   "Türk Tüketici Kanunu (TKHK) uyarınca. İlk 14 gün içinde tam iade. Sonrası dönem sonu iptal": "under the Turkish Consumer Protection Law (Tüketicinin Korunması Hakkında Kanun, TKHK). Full refund within the first 14 days. After that, cancellation at the end of the period",
   "KDV: Türkiye'de bireysel kullanıcı için %20 KDV dahil, kurumsal kullanıcı için VKN ile reverse charge": "VAT (KDV): for individual users in Turkey, 20% VAT included; for corporate users, reverse charge with a tax ID (VKN)",
   "6. Recla (AI) Kullanımı": "6. Use of Recla (AI)",
-  "Recla, Anthropic'in Claude API'sini kullanır": "Recla uses Anthropic's Claude API",
   "Recla'nın önerileri \"öneri\"dir, hukuki/finansal tavsiye değildir": "Recla's suggestions are \"suggestions\", not legal/financial advice",
   "AI üretilen içerikten sorumluluk:": "Responsibility for AI-generated content:",
   "Kullanıcının": "The user's",
@@ -1286,14 +1287,12 @@
   "7. Hizmet Kesintileri": "7. Service Interruptions",
   "%99 uptime hedefi, ama garanti edilmez": "99% uptime target, but not guaranteed",
   "Planlı kesintiler önceden bildirilir": "Planned outages are announced in advance",
-  "3. taraf servis kesintilerinden (Anthropic, Resend, Meta) sorumlu değiliz, ama yedek planlarımız var": "We are not responsible for third-party service outages (Anthropic, Resend, Meta), but we have backup plans",
   "Kesinti tazminatı: aylık plan ücretinin oransal kısmı": "Outage compensation: a proportional share of the monthly plan fee",
   "8. Fikri Mülkiyet": "8. Intellectual Property",
   "Recla.app yazılımı, marka, logo PCS Yazılım'a aittir": "The Recla.app software, brand and logo belong to PCS Yazılım",
   "Sizin oluşturduğunuz içerik (mesajlar, sistem tanımları, vb.)": "Content you create (messages, system definitions, etc.)",
   "size aittir": "belongs to you",
   "Recla'yı kullanırken oluşturduğunuz hiçbir veri Recla'nın mülkü olmaz": "No data you create while using Recla becomes Recla's property",
-  "Recla'nın AI eğitimi için verileriniz kullanılmaz (Anthropic \"no training\" modunda)": "Your data is not used for Recla's AI training (Anthropic in \"no training\" mode)",
   "9. Sorumluluk Sınırı": "9. Limitation of Liability",
   "Recla \"olduğu gibi\" sunulur. Yasal olarak izin verilen azami ölçüde:": "Recla is provided \"as is\". To the maximum extent permitted by law:",
   "Recla'nın belirli bir amaç için uygunluğu garanti edilmez": "Recla's fitness for a particular purpose is not guaranteed",
@@ -1331,7 +1330,10 @@
   "KVKK": "KVKK",
   "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·": "© 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 ·",
   "hello@recla.app": "hello@recla.app",
-  "Robot hareketleri": "Robot activity"
+  "Robot hareketleri": "Robot activity",
+  "Recla uygulamasındaki yapay zekâ bugün Google Gemini'yle çalışır; Anthropic Claude uygulamada yalnız yedek yoldur ve bugün kapalıdır": "The AI in the Recla app runs today on Google Gemini; in the app, Anthropic Claude is only a fallback path and is switched off today",
+  "3. taraf servis kesintilerinden (Google, Anthropic, Resend, Meta) sorumlu değiliz, ama yedek planlarımız var": "We are not responsible for third-party service outages (Google, Anthropic, Resend, Meta), but we have backup plans",
+  "Recla uygulamasındaki yapay zekâ bugün Google Gemini'nin ücretsiz kotasıyla çalışır. Google'ın koşullarına göre bu kotada gönderilen içerik Google'ın ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir; Google bu kotaya gizli ya da kişisel bilgi gönderilmemesini ister.": "The AI in the Recla app runs today on Google Gemini's free tier. Under Google's terms, content sent on this tier may be used to improve Google's products and may be read by human reviewers; Google asks that no confidential or personal information be sent on this tier."
  },
  "kvkk.html": {
   "KVKK aydınlatma metni · veri sorumlusu PCS Yazılım": "KVKK privacy notice · data controller PCS Yazılım",

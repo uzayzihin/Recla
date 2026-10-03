@@ -36,6 +36,8 @@ export const IZIN = [
   [/'free consultation' is not a name/i, 'ders alıntısı (BqtrxpjV), kaynak izi sözlüğü', []],
   [/free help with their marketing/i, 'ders alıntısı (AbonXM16), kaynak izi sözlüğü RC_SOZ (tek prototip: kaynağın kendi cümlesi)', []],
   [/ücretsiz katman|brand-free/i, 'Cal.com gömme betiğinin yorumu (A7xKdtVS · vi8KIeQK)', ['randevu.html']],
+  // tek tam (4 Eki): açık PR #134 (copy/iki-soz-duzelt a8ddae46, kur_cerceve HAK/KOS/GIZ): Google Gemini API'nin ücretsiz kotası üçüncü taraf koşulu, Recla teklifi değil
+  [/ücretsiz kota|free tier/i, "Google Gemini API'nin ücretsiz kotası (üçüncü taraf hizmet koşulu; PR #134)", ['hakkimizda.html', 'gizlilik.html', 'kosullar.html']],
   [/ücretsiz muayene/i, 'kurgusal örnek işletmenin kendi teklifi (teşhis örneği)', ['yatirimci.html']],
   [/recla ücretsiz teşhis|"ücretsiz teşhis" hizmeti|yapay zeka ücretsiz hangisi|programları ücretsiz/i,
     'ölçülmüş sorgu ve cevap kaydı (24-25 Eyl, Recla\'nın kendi GEO vakası)', ['vaka/recla-geo/index.html']],

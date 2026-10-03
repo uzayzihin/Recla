@@ -71,7 +71,8 @@ test('İ04: /hakkimizda üç soruya cevap verir, /kosullar §1 Recla\'yı PCS ü
   // Teşhis metni (29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24): tek izinli "ücretsiz" teşhis görüşmesinin cümlesi (teshis_metin.py).
   const teshis = oku('tools/kur/teshis_metin.py').match(/^TESHIS_TR = "(.*)"$/m)[1];
   assert.ok(h.includes(teshis), '/hakkimizda teşhis cümlesini taşımıyor');
-  assert.ok(!/ücretsiz/i.test(h.split(teshis).join(' ')), '/hakkimizda görünür metinde teşhis cümlesi dışında ücretsiz sözü var');
+  // tek tam (4 Eki): PR #134 'Google Gemini (… bugün ücretsiz kota)' üçüncü tarafın kotası, teklif değil
+  assert.ok(!/ücretsiz(?! kota)/i.test(h.split(teshis).join(' ')), '/hakkimizda görünür metinde teşhis cümlesi dışında ücretsiz sözü var');
   const k = gorunur(oku('kosullar.html'));
   assert.ok(k.includes("Recla , PCS Yazılım Organizasyon Limited Şirketi'nin ürünüdür.") || k.includes("Recla, PCS Yazılım Organizasyon Limited Şirketi'nin ürünüdür."),
     '/kosullar §1 ürün tanımı yok');
