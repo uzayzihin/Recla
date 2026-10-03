@@ -1667,6 +1667,119 @@ test('E2′ nabız seli: 60 canlı pano nabzından sonra Recla hesabının 50 sa
   t.diagnostic('yeni ' + JSON.stringify(y) + ' · eski ' + JSON.stringify(k));
 });
 
+// ── E4 (denetçi 3 Eki 4. tur): 0092'nin ret fonksiyonu GİRİŞSİZ (anon) çağrılır; her başarısız deneme ret sayacına yazar, saatlik
+// temizlik sayaç satırlarını, gün dönümü eski tuzu siler. 'info' + silme 'warn' iken 60 deneme Recla listesinin 50/50'sini
+// dolduruyordu. Ölçüt: 130 + 31 girişsiz deneme ve temizlikten sonra Recla listesinde ret sayacı/tuz satırı ≤ 1 (beklenen 0),
+// temizlik uyarısı 0, sahibin ve Recla'nın işi görünür; her yazım yine kayıtta (silinmez).
+const RECLA_DUZENEK = (A, UA) => `
+insert into auth.users (id, email) values ('${UA}', 'a@x');
+insert into owners (id, auth_user_id, business_name) values (${A}, '${UA}', 'Recla');
+insert into app_robot_eslesme (owner_id, sahip) values (${A}, 'recla');
+insert into chat_sessions (id, owner_id) values ('20000000-0000-0000-0000-00000000000a', ${A});
+insert into leads (id, owner_id, business_name) values ('51000000-0000-0000-0000-000000000001', ${A}, 'GIZLINABIZ');
+begin; set local role authenticated; select set_config('request.jwt.claims', '{"role":"authenticated","sub":"${UA}"}', true);
+insert into chat_messages (owner_id, session_id, role, content) values (${A}, '20000000-0000-0000-0000-00000000000a', 'user', 'komut');
+update owners set business_name = 'Recla Yazılım' where id = ${A}; commit;
+begin; set local role service_role; select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.headers', '{"x-recla-uc":"scheduled/followup-scan","x-recla-aktor":"cron"}', true);
+update leads set score = 7 where id = '51000000-0000-0000-0000-000000000001'; commit;
+`;
+function retSeli(goc) {
+  pgKur();
+  psql('postgres', 'drop database if exists aki_ret;', true);
+  psql('postgres', 'create database aki_ret template aki_taban;', true);
+  psql('aki_ret', goc, true, '0090');
+  for (const f of SONRA_GOC) psql('aki_ret', oku('supabase/migrations/' + f), true, f);
+  const A = "'10000000-0000-0000-0000-00000000000a'", UA = '00000000-0000-0000-0000-00000000000a';
+  const dene = (ip, adet, bas) => Array.from({ length: adet }, (_, i) => `begin; set local role anon; select set_config('request.jwt.claims', '{"role":"anon"}', true), set_config('request.headers', '{"cf-connecting-ip":"${ip}"}', true); select * from outreach_ret_al('${(bas + i).toString(16).padStart(64, 'f')}'); commit;`).join('\n');
+  psql('aki_ret', RECLA_DUZENEK(A, UA) + `
+create temp table _r0 as select coalesce(max(id), 0) as m from events;
+${dene('203.0.113.7', 130, 1000)}
+${dene('198.51.100.9', 31, 5000)}
+-- temizlik: sayaç satırları 2 saat, tuz 1 gün geri (yönetici; yazımı da izde) → bir sonraki girişsiz deneme siler
+update outreach_ret_sayac set dakika = dakika - interval '2 hours';
+update outreach_ret_tuz set gun = current_date - 1;
+${dene('203.0.113.7', 1, 9000)}
+`, true, 'ret düzeneği');
+  const ok = JSON.parse(sorgu('aki_ret', `begin; set local role authenticated; select set_config('request.jwt.claims', '{"role":"authenticated","sub":"${UA}"}', true) is null; select kaynak_izi_oku(null, 50, false)::text; commit;`).split('\n').filter((l) => l.startsWith('{'))[0]);
+  const say = (q) => Number(sorgu('aki_ret', q));
+  const T = "payload->>'tablo' in ('outreach_ret_sayac', 'outreach_ret_tuz')";
+  const r = { liste: ok.satirlar.filter((x) => /^outreach_ret_/.test(x.tablo || '')).length,
+              sahip: ok.satirlar.filter((x) => x.aktor === 'owner').length, recla: ok.satirlar.filter((x) => x.aktor === 'cron').length,
+              kayit: say(`select count(*) from events where type = 'sunucu.yazim' and ${T}`),
+              silme: say(`select count(*) from events where type = 'sunucu.yazim' and ${T} and payload->>'islem' = 'sil'`),
+              uyari: say(`select count(*) from events where type = 'sunucu.yazim' and ${T} and severity = 'warn'`),
+              sayac: say('select coalesce(sum(deneme), 0) from outreach_ret_sayac') };
+  psql('postgres', 'drop database aki_ret;');
+  return r;
+}
+test('E4 ret seli: 162 girişsiz geçersiz ret denemesi + temizlik → Recla listesinde ret sayacı/tuz satırı 0, temizlik uyarısı 0, iş görünür; kayıt silinmez', { skip: pgAtla() }, (t) => {
+  const y = retSeli(GOC);
+  t.diagnostic('yeni ' + JSON.stringify(y));
+  assert.ok(y.liste <= 1, 'Recla listesinde ret sayacı/tuz: ' + JSON.stringify(y));
+  assert.equal(y.uyari, 0, 'temizlik uyarı sayıldı: ' + JSON.stringify(y));
+  assert.ok(y.silme >= 2, 'temizlik izi yok (sayaç + tuz silmesi kayda düşmeli): ' + JSON.stringify(y));
+  assert.ok(y.kayit >= 162, 'her deneme kayıtta olmalı: ' + JSON.stringify(y));
+  assert.ok(y.sahip >= 2 && y.recla >= 1, 'sahibin/Recla\'nın işi listede yok: ' + JSON.stringify(y));
+  // Kırmızı: geçici sayaç/tuz kuralı yoksa (b1d49c3'ün 0090'ı) liste 50/50 ret sayacı, temizlik uyarı.
+  const eski = GOC.replace("    case when tg_table_name = any(c_gecici) then 'debug'\n         when tg_op = 'DELETE' then 'warn'", "    case when tg_op = 'DELETE' then 'warn'");
+  assert.notEqual(eski, GOC);
+  const k = retSeli(eski);
+  t.diagnostic('eski ' + JSON.stringify(k));
+  assert.ok(k.liste >= 40 && k.uyari >= 2 && k.sahip === 0, 'kırmızı tutmadı: ' + JSON.stringify(k));
+});
+
+// ── E5 (denetçi 3 Eki 4. tur): Kaynak İzi okuması ayrıntı satırı sayısıyla büyümemeli. Eski okuyucu + satır başına işlev çağıran
+// politika 200 bin sahipsiz ayrıntı satırında 10-12 sn (RLS'siz 64 ms). Ölçüt: RLS AÇIK, authenticated rolüyle, Recla hesabı ve
+// başka hesap, 'listede göster' kapalı/açık: ≤ 500 ms; başka hesap Recla'nın ve sahipsiz satırı GÖRMEZ.
+function okumaSuresi(goc, adet) {
+  pgKur();
+  psql('postgres', 'drop database if exists aki_hiz;', true);
+  psql('postgres', 'create database aki_hiz template aki_taban;', true);
+  psql('aki_hiz', goc, true, '0090');
+  const A = '10000000-0000-0000-0000-00000000000a', B = '10000000-0000-0000-0000-00000000000b';
+  psql('aki_hiz', `
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a','a@x'),('00000000-0000-0000-0000-00000000000b','b@x');
+insert into owners (id, auth_user_id, business_name) values ('${A}','00000000-0000-0000-0000-00000000000a','Recla'),('${B}','00000000-0000-0000-0000-00000000000b','Recla');
+insert into app_robot_eslesme (owner_id, sahip) values ('${A}', 'recla');
+insert into events (owner_id, type, payload, actor, severity, created_at)
+  select o, 'sunucu.yazim', '{"tablo":"leads","islem":"degistir","alan":["score"],"yol":"api","kim":"service_role"}', 'cron', 'info', now() - interval '12 days'
+    from unnest(array['${A}','${B}']::uuid[]) o, generate_series(1, 60);
+insert into events (owner_id, type, payload, severity, created_at)
+  select null, 'sunucu.yazim', '{"tablo":"platform_flags","islem":"degistir","alan":["active"],"yol":"dogrudan","kim":"postgres"}', 'info', now() - interval '12 days' from generate_series(1, 60);
+insert into events (owner_id, type, payload, severity, created_at)
+  select null, 'sunucu.yazim', '{"tablo":"robot_canli_nabiz","islem":"degistir","alan":["nabiz","yazildi"],"yol":"api","kim":"service_role"}', 'debug',
+         now() - ((${adet} - g) * interval '1 second') from generate_series(1, ${adet}) g;
+analyze events;`, true, 'hız düzeneği');
+  const olc = (uid, ayrinti) => {
+    const r = psql('aki_hiz', `begin; set local role authenticated; select set_config('request.jwt.claims', '{"role":"authenticated","sub":"${uid}"}', true);
+do $$ declare t0 timestamptz; j jsonb; m numeric := 1e9; i int; begin
+  for i in 1..3 loop t0 := clock_timestamp(); j := kaynak_izi_oku(null, 50, ${ayrinti}); m := least(m, extract(epoch from clock_timestamp() - t0) * 1000); end loop;
+  raise notice 'OLCUM %|%|%|%', round(m), jsonb_array_length(j->'satirlar'),
+    (select count(*) from jsonb_array_elements(j->'satirlar') x where x->>'tablo' = 'platform_flags'), coalesce(j->'ayrinti'->>'sayi_24sa', '0');
+end $$; commit;`, true, 'okuma');
+    const m = r.stderr.match(/OLCUM (\d+)\|(\d+)\|(\d+)\|(\d+)/);
+    return { ms: Number(m[1]), satir: Number(m[2]), sahipsiz: Number(m[3]), ayrinti: Number(m[4]) };
+  };
+  const v = { a: olc('00000000-0000-0000-0000-00000000000a', false), aAy: olc('00000000-0000-0000-0000-00000000000a', true),
+              b: olc('00000000-0000-0000-0000-00000000000b', false), bAy: olc('00000000-0000-0000-0000-00000000000b', true) };
+  psql('postgres', 'drop database aki_hiz;');
+  return v;
+}
+test('E5 okuma süresi: 200 bin sahipsiz ayrıntı satırında Kaynak İzi okuması RLS açıkken ≤ 500 ms (Recla ve başka hesap, ayrıntı kapalı/açık) · başka hesap sahipsiz satır görmez', { skip: pgAtla() }, (t) => {
+  const y = okumaSuresi(GOC, 200000);
+  t.diagnostic('yeni ' + JSON.stringify(y));
+  for (const [ad, o] of Object.entries(y)) assert.ok(o.ms <= 500 && o.satir === 50, `${ad} yavaş ya da eksik: ` + JSON.stringify(o));
+  assert.ok(y.a.sahipsiz > 0 && y.aAy.ayrinti >= 86000, 'Recla hesabı sahipsiz izini/ayrıntı sayısını görmüyor: ' + JSON.stringify(y));
+  assert.ok(y.b.sahipsiz === 0 && y.bAy.sahipsiz === 0 && y.bAy.ayrinti === 0, 'başka hesap sahipsiz satır gördü: ' + JSON.stringify(y));
+  // Kırmızı: politika işlevleri yine satır başına (b1d49c3'ün politikası) → Recla hesabının okuması saniyeler.
+  const eski = GOC.replace("using (owner_id is null and type = 'sunucu.yazim' and (select recla_hesabi_mi()));", "using (owner_id is null and type = 'sunucu.yazim' and recla_hesabi_mi());")
+    .replace('for select using (owner_id = (select current_owner_id()));', 'for select using (owner_id = current_owner_id());');
+  assert.notEqual(eski, GOC);
+  const k = okumaSuresi(eski, 200000);
+  t.diagnostic('eski politika ' + JSON.stringify(k));
+  assert.ok(k.a.ms > 1000, 'kırmızı tutmadı (satır başına politika yavaşlatmadı): ' + JSON.stringify(k));
+});
+
 // 0092 (outreach_*) canlıda YOK: 0090'dan SONRA uygulanınca §8c olay tetiği üç tablosunu da izler, ret yolu çalışır ve iz bırakır.
 test('E1′ sıra: canlıda olmayan sonraki göçler (0092) 0090\'dan sonra temiz koşar, yeni tabloları izlenir, okuyucu izsiz 0 der', { skip: pgAtla() }, () => {
   assert.ok(SONRA_GOC.includes('0092_outreach_ret.sql'), '0092 sonraki göçlerde yok');
@@ -1728,7 +1841,7 @@ test('§4 Realtime: events önceden payload\'la yayındaysa 0090 sütun listesin
 const MUTASYON = [
   ['K2 · definer + süzgeçsiz kaynak_izi_oku: B, A\'nın izini görür', ['T07'], (g) => g
     .replace(/(create or replace function kaynak_izi_oku[\s\S]*?)security invoker/, '$1security definer')
-    .replace("where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))\n       and (a.ayrinti", 'where (a.ayrinti')],
+    .replace("where e.owner_id = (select sahip from ayar) and e.severity <> 'debug' and e.id < (select once from ayar)", "where e.owner_id is not null and e.severity <> 'debug' and e.id < (select once from ayar)")],
   ['K2 · süzgeçsiz robot okuyucusu: eşlemesiz hesap Recla defterini görür', ['T18'], (g) => g
     .replace('from app_robot_eslesme e where e.owner_id = current_owner_id()', "from app_robot_eslesme e where e.sahip = 'recla'")],
   ['K3 · robot okuyucusu tüm cevabı taşır: ozet · pr · sahip sızar', ['T19'], (g) => g
@@ -1775,7 +1888,8 @@ const MUTASYON = [
   ['E4 · kırmızı: iz_oturum JWT metnini hata yakalamadan çevirir', ['T42'], (g) => g
     .replace("    exception when others then\n      v_bozuk := true;                                     -- bozuk JWT metni: yazım durmaz\n    end;", '    end;')],
   ['E4 · kırmızı: okuyucu ayrıntıyı (debug) süzmez: yoklama satırları pencereyi doldurur', ['T50', 'T51'], (g) => g
-    .replace("       and (a.ayrinti or e.severity is distinct from 'debug')\n", '\n')],
+    .replace("where e.owner_id = (select sahip from ayar) and e.severity <> 'debug' and e.id < (select once from ayar)", "where e.owner_id = (select sahip from ayar) and e.id < (select once from ayar)")
+    .replace("and e.owner_id is null and e.type = 'sunucu.yazim' and e.severity <> 'debug' and e.id < (select once from ayar)", "and e.owner_id is null and e.type = 'sunucu.yazim' and e.id < (select once from ayar)")],
   ['E4 · kırmızı: robot sayaç/durum yazımları ayrıntı değil', ['T50'], (g) => g
     .replace("         when tg_table_name = any(c_durum) then 'debug'\n", '')],
   ['E4 · kırmızı: boşaltma (TRUNCATE) izsiz', ['T52', 'T46'], (g) => g
@@ -1793,8 +1907,8 @@ const MUTASYON = [
   ['E4 · kırmızı: izlenmeyen tablonun adı her kiracıya döner', ['T55'], (g) => g
     .replace("          || case when (select recla from ayar)\n", "          || case when true\n")],
   ['E3 · kırmızı: başka hesabın izi görünür (sahipsiz iz herkese)', ['T40'], (g) => g
-    .replace("using (owner_id is null and type = 'sunucu.yazim' and recla_hesabi_mi());", "using (owner_id is null and type = 'sunucu.yazim');")
-    .replace("where (e.owner_id = a.sahip or (a.recla and e.owner_id is null and e.type = 'sunucu.yazim'))", "where (e.owner_id = a.sahip or (e.owner_id is null and e.type = 'sunucu.yazim'))")],
+    .replace("using (owner_id is null and type = 'sunucu.yazim' and (select recla_hesabi_mi()));", "using (owner_id is null and type = 'sunucu.yazim');")
+    .replace("where (select recla from ayar) and e.owner_id is null and e.type = 'sunucu.yazim' and e.severity <> 'debug'", "where e.owner_id is null and e.type = 'sunucu.yazim' and e.severity <> 'debug'")],
   ['E3 · kırmızı: maskesiz alan (satırın değeri ize kopyalanır)', ['T37'], (g) => g
     .replace("      || (v_k->'ek') || v_ek,", "      || (v_k->'ek') || v_ek || jsonb_build_object('deger', v_satir),")],
   ['E3 · kırmızı: okuyucu sunucu izinin ham payload\'ını döner', ['T47'], (g) => g
@@ -1870,7 +1984,7 @@ for (const [ad, beklenen, mut] of MUTASYON) {
 test('K5 · göç metni: içerik kopyası 0 · SECURITY INVOKER okuyucu · anon/TRUNCATE kapanır · eşleme satırı yazılmaz · uygulanmadı notu', () => {
   assert.ok(/TASLAK · UYGULANMADI/.test(GOC));
   assert.ok(!/new\.content\s*[,)]/.test(GOC.replace(/char_length\(new\.content\)/g, '')), 'komut metni kopyalanıyor');
-  assert.ok(/create or replace function kaynak_izi_oku[\s\S]*?security invoker[\s\S]*?where \(e\.owner_id = a\.sahip/.test(GOC));
+  assert.ok(/create or replace function kaynak_izi_oku[\s\S]*?security invoker[\s\S]*?where e\.owner_id = \(select sahip from ayar\)/.test(GOC));
   assert.ok(!/'payload'/.test(GOC.slice(GOC.indexOf('create or replace function kaynak_izi_oku'))), 'okuyucu payload döndürüyor');
   assert.ok(GOC.includes('revoke all on table events from anon;'));
   assert.ok(GOC.includes('revoke insert, update, delete, truncate, references, trigger on table events from authenticated;'));
