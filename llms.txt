@@ -1,10 +1,10 @@
 # Recla
 
-> Müşteri kaçağı teşhisi · 15 dakika. Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. On beş dakikalık teşhis; parayı getiren tek proje seçilip kurulur.
+> Reklamı büyütmeden daha çok alıcı. Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.
 
 Recla bir ürün ve markadır; şirketi PCS Yazılım Organizasyon Limited Şirketidir (Zaim Teknopark, İstanbul). Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.
 
-Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Üst rollerde Recla kaynak kayıtlarını okuyup sistemleri yazar; lider robot işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi.
+Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen alıcıyı takip eder. Üst rollerde Recla kaynak kayıtlarını okuyup sistemleri yazar; lider robot işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi.
 
 Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı yazılı talimatın kimliği. Koda dokununca kaydın adı açılır; talimatın metni sayfada olan izlerde ikinci dokunuş talimatın kendisini açar.
 
@@ -12,7 +12,11 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 
 ## Teşhis
 
-- [Müşteri kaçağı teşhisi](https://recla.app/): Teklif ve teşhis formu. Reklamdan sonra kaçan müşteri ölçülür, parayı getiren tek proje seçilir ve kurulur.
+- [Alıcı kaçağı teşhisi](https://recla.app/): Teklif ve teşhis formu. Reklamdan sonra kaçan alıcı ölçülür, parayı getiren tek proje seçilir ve kurulur.
+
+## Geliştiriciler ve yapay zekâ ajanları
+
+- [Geliştiriciler](https://recla.app/developers): Geliştirici ve yapay zekâ ajanı için tek iniş noktası: makinenin okuduğu dosyalar, yapılandırılmış veri, açık kayıt uçları ve tek eylem (teşhis formu).
 
 ## Cevaplar
 

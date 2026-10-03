@@ -17,7 +17,8 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
     var liste=[].slice.call(kok.querySelectorAll("code.k:not([data-id])")); if(kok.matches&&kok.matches("code.k:not([data-id])")) liste.push(kok);
     liste.forEach(tek); }
   function tek(el){
-    var id=(el.textContent||"").trim(); if(!bul(M,id)) return;
+    /* Aşama 1 (3 Eki): ana sayfada kod düz metinde görünmez, data-k özniteliğinde durur; öbür sayfalar metinden okur. */
+    var id=(el.getAttribute("data-k")||el.textContent||"").trim(); if(!bul(M,id)) return;
     el.setAttribute("data-id",id); el.setAttribute("tabindex","0"); el.setAttribute("role","button"); el.setAttribute("aria-label",bul(M,id)); el.setAttribute("aria-haspopup","true");
     el.addEventListener("mouseenter",function(){ if(!el.getAttribute("data-kilit")) goster(el,1); });
     el.addEventListener("mouseleave",function(){ if(!el.getAttribute("data-kilit")) kapat(el); });

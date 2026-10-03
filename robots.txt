@@ -3,6 +3,10 @@
 # robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.
 # İndekslenmeyecek sayfa noindex taşır (sayfada meta ya da X-Robots-Tag başlığı)
 # ve burada kapatılmaz: kapatılırsa tarayıcı noindex'i hiç göremez.
+# İSTİSNA (3 Eki 2026, Aşama 1 · 1.12): giriş isteyen yollar burada kapatılır. scUvUjUp (AA-B.md:1105) "We disallow a certain
+# type of pages, for example, the admin pages or pages that will require any type of login." Koruma robots değil yetkidir
+# (AA-B.md:1109 "private pages need authorization, not robots"): /app girişi ve /supervise/p-… kodu yetkiyle korunur;
+# noindex başlıkları (vercel.json) yerinde kalır.
 
 User-agent: *
 Allow: /
@@ -13,5 +17,11 @@ Disallow: /ret/
 
 # Sunucu uçları (form arka kapısı): sayfa değil.
 Disallow: /api/
+
+# Giriş isteyen yollar: üye paneli ve kişiye özel kodlu panel. "/app" önek olarak /apple-touch-icon.png'yi de
+# kapatırdı: tam adres $ ile biter.
+Disallow: /app$
+Disallow: /app/
+Disallow: /supervise/p-
 
 Sitemap: https://recla.app/sitemap.xml
