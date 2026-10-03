@@ -185,7 +185,8 @@ import { tmpdir } from 'node:os';
 const URETICI_TABAN = process.env.URETICI_TABAN || '9b576d77';
 const URETICILER = [['tools/kur/kur_zincir_cryptohighway.py'], ['tools/kur/kur_zincir_uzayzihin.py'], ['tools/kur/kur_mentor.py'], ['tools/kur/kur_birlestirici.py', '--zincir-menu']];
 // B63 (3 Eki): görünür kampüs adı ortak kelime katmanında (kur_kelime --bas → kur_kampus); birleşik zincirde EN'den önce koşar
-const ZINCIR_ADIM = [['tools/kur/kur_birlestirici.py', '--asistan'], ['tools/kur/kur_birlestirici.py', '--ic-bag'], ['tools/kur/kur_kelime.py', '--bas'], ['tools/kur/kur_en.py']];
+// tek tam (3 Eki): tek-son dalında zincirin son katmanı kur_tek_son (rc-canli bloğu + rc-canli-css); kaynak hattında yok
+const ZINCIR_ADIM = [['tools/kur/kur_birlestirici.py', '--asistan'], ['tools/kur/kur_birlestirici.py', '--ic-bag'], ['tools/kur/kur_kelime.py', '--bas'], ['tools/kur/kur_en.py'], ['tools/kur/kur_tek_son.py']];
 const HEDEF = ['zincir', 'mentor/index.html'];
 function agac(fn) {
   const w = path.join(mkdtempSync(path.join(tmpdir(), 'e-zincir-menu-')), 'agac');
