@@ -98,19 +98,23 @@
     tuval.width = Math.round(W*d); tuval.height = Math.round(H*d); tuval.style.height = H + "px";
     c.setTransform(d,0,0,d,0,0);
     var L = {W:W,H:H,yatay:yatay};
+    // Küme etiketleri robotun (logo kutusu S×S) dışında, üstünde ve altında birer bantta: bant = yazı + 6 px boşluk. Robot bu iki bandın arasına sığacak kadar.
+    L.lf = yatay ? 11 : 10; var bant = L.lf + 6;
     if (yatay){
-      L.S = Math.min(H*0.86, W*0.44); L.kx = W*0.40; L.ky = H*0.5;
+      L.kx = W*0.40; L.ky = H*0.5;
+      L.S = Math.min(W*0.44, H - 2*(58 + bant));  // üstte başlık + sayı satırı 16-46 px, altında 12 px boşluk
       L.girdi = {x:W*0.05, y:H*0.5}; L.kapi = {x:W*0.75, y1:H*0.26, y2:H*0.74}; L.cikti = {x:W*0.93, y:H*0.5};
     } else {
-      L.S = Math.min(W*0.84, H*0.5); L.kx = W*0.5; L.ky = H*0.37;
+      L.kx = W*0.5; L.ky = H*0.37;
       L.girdi = {x:W*0.5, y:H*0.04}; L.kapi = {y:H*0.73, x1:W*0.2, x2:W*0.8}; L.cikti = {x:W*0.5, y:H*0.92};
+      L.S = Math.min(W*0.84, H*0.5, 2*(L.ky - (L.girdi.y + 14 + bant)), 2*((L.kapi.y - 24 - bant) - L.ky));  // GİRDİ yazısının altı, kapı yazısının üstü
     }
     L.u = L.S/100; L.ox = L.kx - 50*L.u; L.oy = L.ky - 50*L.u;
     duzen = L; noktalarKur();
   }
   function k2e(x,y){ return {x: duzen.ox + x*duzen.u, y: duzen.oy + y*duzen.u}; }
 
-  // Kümeler: alın bandında 4, çene bandında 4 (gözler ve ağız logodaki yerinde). Etiketler kafanın geniş yerinde: gözün üstü, ağzın altı.
+  // Kümeler: alın bandında 4, çene bandında 4 (gözler ve ağız logodaki yerinde). Etiketler robotun dışında: alın kümeleri üstte, çene kümeleri altta (etiketYerleri).
   function kumeKutusu(i){
     var sira = i < 4 ? 0 : 1, j = i % 4;
     return {x1: 13 + j*19, x2: 13 + j*19 + 17, y1: sira ? 73 : 13, y2: sira ? 87 : 27.2};
@@ -155,6 +159,50 @@
     c.drawImage(g, L.ox, L.oy, L.S, L.S); c.restore();
   }
 
+  // Ödül yolu (çıktıdan ağıza, MONEY IN): kübik Bézier [başlangıç, k1, k2, bitiş] + yatayda bitişten ağzın altına dikey çizgi
+  //   (alt etiket bandını yalnız kx'te, boş ortadan keser; k2 ile bitiş aynı x'te → eğri çizgiye kırılmadan bağlanır). Çizim ve etiket yerleşimi aynı yolu kullanır.
+  function odulEgri(L){
+    var agiz = k2e(50,64), alt = k2e(50,90.23), sag = k2e(90.23,50);
+    if (L.yatay){
+      var e = [{x:L.cikti.x, y:L.cikti.y+14}, {x:L.cikti.x, y:L.H*0.97}, {x:agiz.x, y:L.H*0.99}, {x:agiz.x, y:Math.min(L.oy + L.S + L.lf + 18, L.H*0.95)}];
+      e.son = {x:agiz.x, y:alt.y+2}; return e;
+    }
+    return [{x:L.cikti.x+16, y:L.cikti.y}, {x:L.W*0.97, y:L.cikti.y}, {x:L.W*0.97, y:agiz.y}, {x:sag.x+2, y:agiz.y}];
+  }
+  function bezNokta(e, t){
+    var a = (1-t)*(1-t)*(1-t), b = 3*(1-t)*(1-t)*t, d = 3*(1-t)*t*t, f = t*t*t;
+    return {x: a*e[0].x + b*e[1].x + d*e[2].x + f*e[3].x, y: a*e[0].y + b*e[1].y + d*e[2].y + f*e[3].y};
+  }
+
+  // Etiket yerleri: her küme etiketi kendi kümesinin hizasında, robot kutusunun dışında (alın kümeleri üst bantta, çene kümeleri alt bantta).
+  //   Bantın ortası (kx ± 8 px) boş kalır: GİRDİ/ÇIKTI ve ödül çizgileri robota oradan girer. Sol çift sağa, sağ çift sola dayanmaz; aralarında 10 px.
+  function etiketYerleri(L, mono){
+    var liste = [];
+    c.font = "600 " + L.lf + "px " + mono;
+    [0,1].forEach(function(sira){
+      var g = [0,1,2,3].map(function(j){
+        var k = KUMELER[sira*4 + j], kume = noktalar[k[0]]; if (!kume) return null;
+        var b = kume.kutu, t = kisa(k) + " " + kume.n;
+        return {t:t, w:c.measureText(t).width, m:k2e((b.x1+b.x2)/2, 0).x, alt:sira === 1};
+      });
+      if (g.some(function(e){ return !e; })) return;
+      // ödül eğrisi bandı robotun yakınında kesiyorsa o çift eğrinin ötesine (8 px) itilir
+      var y1 = sira ? L.oy + L.S + 6 : L.oy - 6 - L.lf, y2 = y1 + L.lf, solSinir = L.kx - 8, sagSinir = L.kx + 8, e = odulEgri(L);
+      for (var n = 0; n <= 440; n++){
+        var p = n <= 400 ? bezNokta(e, n/400) : (e.son ? {x:e[3].x + (e.son.x - e[3].x)*(n-400)/40, y:e[3].y + (e.son.y - e[3].y)*(n-400)/40} : e[3]);
+        if (p.y < y1 - 3 || p.y > y2 + 3) continue;
+        if (p.x >= L.kx && p.x <= L.kx + L.S/2) sagSinir = Math.max(sagSinir, p.x + 8);
+        if (p.x < L.kx && p.x >= L.kx - L.S/2) solSinir = Math.min(solSinir, p.x - 8);
+      }
+      g[1].x = Math.min(g[1].m + g[1].w/2, solSinir) - g[1].w;
+      g[0].x = Math.min(g[0].m + g[0].w/2, g[1].x - 10) - g[0].w;
+      g[2].x = Math.max(g[2].m - g[2].w/2, sagSinir);
+      g[3].x = Math.max(g[3].m - g[3].w/2, g[2].x + g[2].w + 10);
+      liste = liste.concat(g);
+    });
+    return liste;
+  }
+
   function ciz(){
     if (!duzen) return;
     var L = duzen, t = T(), mono = renk("--mono"), sahne = getComputedStyle(tuval.parentNode).backgroundColor || "#1B1A17";
@@ -175,9 +223,9 @@
     c.stroke();
     // ödül yolu: çıktıdan ağıza (MONEY IN); para girişi yoksa sönük kesik çizgi
     c.setLineDash([4,6]); c.strokeStyle = odulVar ? "#34C759" : "rgba(52,199,89,.35)";
-    c.beginPath();
-    if (L.yatay){ c.moveTo(L.cikti.x, L.cikti.y+14); c.bezierCurveTo(L.cikti.x, L.H*0.97, agiz.x, L.H*0.99, agiz.x, alt.y+2); }
-    else { c.moveTo(L.cikti.x+16, L.cikti.y); c.bezierCurveTo(L.W*0.97, L.cikti.y, L.W*0.97, agiz.y, sag.x+2, agiz.y); }
+    var oe = odulEgri(L);
+    c.beginPath(); c.moveTo(oe[0].x, oe[0].y); c.bezierCurveTo(oe[1].x, oe[1].y, oe[2].x, oe[2].y, oe[3].x, oe[3].y);
+    if (oe.son) c.lineTo(oe.son.x, oe.son.y);
     c.stroke(); c.setLineDash([]);
 
     logoCiz(canli, odulVar);
@@ -193,13 +241,10 @@
         kume.liste.forEach(function(v){ var e = k2e(v[0],v[1]); c.fillRect(e.x-px/2-0.4, e.y-px/2-0.4, px+0.8, px+0.8); });
         c.globalAlpha = 1;
       }
-      if (L.S >= 300){
-        var b = kume.kutu, j = kume.i % 4;
-        var lx = j === 0 ? b.x1 - 1 : (j === 3 ? b.x2 + 1 : (b.x1+b.x2)/2), lp = k2e(lx, b.y1 < 50 ? 31.2 : 69.2);
-        c.font = "600 " + Math.max(9, L.u*2.3) + "px " + mono; c.fillStyle = "rgba(27,26,23,.72)";
-        c.textBaseline = b.y1 < 50 ? "bottom" : "top"; c.textAlign = j === 0 ? "left" : (j === 3 ? "right" : "center");
-        c.fillText(kisa(k) + " " + kume.n, lp.x, lp.y);
-      }
+    });
+    etiketYerleri(L, mono).forEach(function(e){
+      c.font = "600 " + L.lf + "px " + mono; c.fillStyle = ink(.72); c.textAlign = "left";
+      c.textBaseline = e.alt ? "top" : "bottom"; c.fillText(e.t, e.x, e.alt ? L.oy + L.S + 6 : L.oy - 6);
     });
 
     c.lineWidth = 4 + kapiIsik*4;
