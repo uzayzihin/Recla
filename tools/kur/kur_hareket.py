@@ -40,6 +40,7 @@ import datetime as dt, html, json, os, pathlib, re, sys
 KUR = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(KUR))
 import hareket as H
+import musteri_metin as MM      # Aşama 1b: canlı özet çevirici (js_cevirici)
 
 ANLIK = pathlib.Path(os.environ.get("RECLA_HAREKET_ANLIK", str(KUR / "hareket-son.json")))
 KAYNAK_OZET = "/robots/hareket.json"
@@ -685,6 +686,7 @@ JS = r"""
     return {y:t.getUTCFullYear(),a:t.getUTCMonth()+1,g:t.getUTCDate(),s:p2(t.getUTCHours())+":"+p2(t.getUTCMinutes())}; }
   function gunKisa(a,l){ return l==="en"?AY.en[a.a].slice(0,3)+" "+a.g:a.g+" "+AY.tr[a.a].slice(0,3); }
   function gunUzun(a,l){ return l==="en"?a.g+" "+AY.en[a.a]+" "+a.y:a.g+" "+AY.tr[a.a]+" "+a.y; }
+  __MUSTERI_YOK__
   function el(ad,sinif,metin){ var e=document.createElement(ad); if(sinif) e.className=sinif; if(metin!=null) e.textContent=metin; return e; }
   function satir(r,l,gunlu){
     var a=an(r.zaman), li=el("li",r.tur===SINAMA?"hk-s hk-sinama":"hk-s"), t=el("time");
@@ -693,7 +695,7 @@ JS = r"""
     t.appendChild(document.createTextNode(a.s)); li.appendChild(t);
     var is=el("span","hk-is"); is.appendChild(el("span","hk-r",ROBOT[r.robot][l==="en"?1:0]));
     is.appendChild(document.createTextNode(" "+(l==="en"?r.en:r.tr)+(r.pr?M[l].degisiklik+r.pr:"")));
-    if(r.ozet){ is.appendChild(document.createTextNode(": ")); var oz=el("span",null,r.ozet); oz.setAttribute("lang","tr"); is.appendChild(oz); }
+    if(r.ozet){ is.appendChild(document.createTextNode(": ")); var oz=el("span",null,musteriYok(r.ozet)); oz.setAttribute("lang","tr"); is.appendChild(oz); }
     if(r.kanit_yolu){ var ka=KANIT_AD[r.kanit_yolu], k=el("a","hk-kanit",ka?ka[l==="en"?1:0]:M[l].sayfa); k.href=r.kanit_yolu; is.appendChild(document.createTextNode(" ")); is.appendChild(k); }
     li.appendChild(is);
     var s=SONUC[r.sonuc]; li.appendChild(el("span","hk-sonuc "+s[2],s[l==="en"?1:0]));
@@ -905,7 +907,8 @@ JS_ANLIK = r"""
 
 
 def js(tam=False):
-    return (JS.replace("__KAYNAK__", KAYNAK_TAM if tam else KAYNAK_OZET)
+    # Aşama 1b (3 Eki): canlı kayıt özetinde "müşteri" → iş ortağı / alıcı (tools/kur/musteri_metin.js_cevirici; kayıt değişmez).
+    return (JS.replace("__KAYNAK__", KAYNAK_TAM if tam else KAYNAK_OZET).replace("__MUSTERI_YOK__", MM.js_cevirici())
               .replace("__ROBOT__", json.dumps(ROBOT_AD, ensure_ascii=False))
               .replace("__SONUC__", json.dumps(SONUC_AD, ensure_ascii=False))
               .replace("__KANIT__", json.dumps(list(H.KANIT)))
@@ -999,6 +1002,7 @@ JS_AJAN = r"""
          en:{rol:" roles",kosu:" runs",s24:"last 24 hours ",g7:"last 7 days ",roller:"By role: ",sayfa:"Page ",sayfaBasi:"per page ",tus:"trigger: ",adim:" tool steps",jeton:"units processed ",olculemedi:"not measured",gizliAdim:" steps with hidden detail",log:"log",daha:"more steps",logYok:"the log could not be read",gizli:"step · detail hidden (privacy)",sonDurum:"final status: ",sure:"duration ",sureYok:"duration not measured",reader:"Recla's assistant robot",belirsiz:"assistant robot, parent unknown",musteri:"for a client",icin:"",kosan:"Agents running now: ",tur:" · collector's last round ",durum:"live · last update ",okunamadi:"Agent runs could not be read from the live feed; retried every 5 minutes."}};
   var VERI=null, T0=0, MUSTERI={}, HATA=false;
   function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
+  __MUSTERI_YOK__
   function el(ad,sinif,metin){ var e=document.createElement(ad); if(sinif) e.className=sinif; if(metin!=null) e.textContent=metin; return e; }
   var PARCA=null; try{ PARCA=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}); }catch(e){}
   function an(ms){ var d=new Date(ms), o={};
@@ -1032,7 +1036,7 @@ JS_AJAN = r"""
       +(k.jeton===null?M[l].olculemedi:sayi(k.jeton,l))+(k.gizli?" · "+sayi(k.gizli,l)+M[l].gizliAdim:"")));
     var d=el("details","ha-log"), ol=el("ol","ha-adimlar"), daha=el("button","ha-daha",M[l].daha), yuklenen=0;
     d.appendChild(el("summary",null,M[l].log+" · "+sayi(k.arac,l)+M[l].adim)); daha.type="button"; daha.hidden=true;
-    var oz=el("li","ha-adim",k.ozet); oz.setAttribute("lang","tr"); ol.appendChild(oz);
+    var oz=el("li","ha-adim",musteriYok(k.ozet)); oz.setAttribute("lang","tr"); ol.appendChild(oz);
     d.appendChild(ol); d.appendChild(daha);
     function logYukle(n){ al(LOG+k.kosu+"/"+n).then(function(v){
         if(!logGecerli(v)){ ol.appendChild(el("li","ha-adim",M[l].logYok)); return; }
@@ -1103,7 +1107,7 @@ JS_AJAN = r"""
 
 
 def js_ajan():
-    return (JS_AJAN.replace("__ROL__", json.dumps({k: list(v) for k, v in H.ROL_AD.items()}, ensure_ascii=False))
+    return (JS_AJAN.replace("__MUSTERI_YOK__", MM.js_cevirici()).replace("__ROL__", json.dumps({k: list(v) for k, v in H.ROL_AD.items()}, ensure_ascii=False))
             .replace("__TUS__", json.dumps({k: list(v) for k, v in H.TUS_AD.items()}, ensure_ascii=False))
             .replace("__SONUC__", json.dumps({k: list(v) for k, v in AJAN_SONUC_AD.items()}, ensure_ascii=False))
             .replace("__ADIM__", json.dumps({k: list(v) for k, v in H.ADIM_AD.items()}, ensure_ascii=False))

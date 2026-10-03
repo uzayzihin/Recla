@@ -41,6 +41,17 @@ BICIM = {
     "müşterin":      ("alıcın",      "iş ortağın"),
     "müşterinle":    ("alıcınla",    "iş ortağınla"),
     "müşterimi":     ("alıcımı",     "iş ortağımı"),
+    # canlı kayıt metni için (js_cevirici) olası biçimler
+    "müşterilere":    ("alıcılara",    "iş ortaklarına"),
+    "müşterilerden":  ("alıcılardan",  "iş ortaklarından"),
+    "müşterilerle":   ("alıcılarla",   "iş ortaklarıyla"),
+    "müşterilerinki": ("alıcılarınki", "iş ortaklarınınki"),
+    "müşterilerimiz": ("alıcılarımız", "iş ortaklarımız"),
+    "müşteriyle":     ("alıcıyla",     "iş ortağıyla"),
+    "müşterisinin":   ("alıcısının",   "iş ortağının"),
+    "müşterimiz":     ("alıcımız",     "iş ortağımız"),
+    "müşteriniz":     ("alıcınız",     "iş ortağınız"),
+    "müşterinizin":   ("alıcınızın",   "iş ortağınızın"),
 }
 _KELIME = re.compile(r"(?<![A-Za-zçğıöşüÇĞİÖŞÜ])([Mm]üşteri[a-zçğıöşü]*)")
 
@@ -140,6 +151,25 @@ KORUNAN = [
 # dogrula.js ile eşit tutar. "müşteri" orada dogrula.js düzelince kalkar (ayrı iş; canlı araç da aynı sözü basıyor).
 ISTISNA_DOSYA = {"yatirimci.html"}
 
+# ---- canlı kayıt metni (tarayıcıda) ----
+# /robots/hareket satırlarının özeti (r.ozet · k.ozet) basımdan sonra canlı uçtan gelir (Supabase kaydı; kayıt değişmez). Sayfanın
+# betiği metni yazmadan önce aynı karşılıkla çevirir: kayıtlar Recla'nın kendi işidir, "müşteri" orada Recla'nın müşterisidir (O);
+# yalnız işletmenin alıcısını anlatan kalıplar (kaçan/gelen/arayan/bekleyen müşteri · müşteri kaçağı/kaçıran/bulma) A olur.
+# Kaynak BICIM tablosu: biçim listesi tek yerde. Tanınmayan biçim (tabloda olmayan ek) "iş ortağı" + ekin kendisi değil, OLDUĞU GİBİ
+# kalır ve ölçümde görünür (sessiz yanlış ek yazılmaz).
+def js_cevirici():
+    """Tarayıcı işlevi `musteriYok(s)`: tek satır JS (kur_hareket betiklerine __MUSTERI_YOK__ yerine basılır)."""
+    A = {k: v[0] for k, v in BICIM.items()}; O = {k: v[1] for k, v in BICIM.items()}
+    return ("function musteriYok(s){ if(typeof s!==\"string\"||!/[Mm]üşteri/.test(s)) return s; var A=%s, O=%s;"
+            " function b(w){ return w.charAt(0)===\"i\"?\"İ\"+w.slice(1):w.charAt(0).toUpperCase()+w.slice(1); }"
+            " function c(w,t){ var k=\"m\"+w.slice(1); if(!t[k]) return w; return w.charAt(0)===\"M\"?b(t[k]):t[k]; }"
+            " var H=\"A-Za-zçğıöşüÇĞİÖŞÜ\";"
+            " s=s.replace(new RegExp(\"(^|[^\"+H+\"])((?:kaçan|gelen|arayan|bekleyen|Kaçan|Gelen|Arayan|Bekleyen) )([Mm]üşteri[a-zçğıöşü]*)\",\"g\"),function(x,o,y,w){ return o+y+c(w,A); });"
+            " s=s.replace(new RegExp(\"(^|[^\"+H+\"])([Mm]üşteri[a-zçğıöşü]*)( (?:kaçağ|kaçır|bulma))\",\"g\"),function(x,o,w,y){ return o+c(w,A)+y; });"
+            " return s.replace(new RegExp(\"(^|[^\"+H+\"])([Mm]üşteri[a-zçğıöşü]*)( (?:de|mi)(?=[\\\\s,.;:?!]|$))?\",\"g\"),"
+            "function(x,o,w,e){ var y=c(w,O); return o+y+(e&&y!==w?(e===\" de\"?\" da\":\" mı\"):(e||\"\")); }); }"
+            % (json.dumps(A, ensure_ascii=False), json.dumps(O, ensure_ascii=False)))
+
 # ---- dosya kümeleri ----
 def basili(kok=KOK):
     sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -189,6 +219,7 @@ def cevir(s, rel=None):
 
 def gorunur_kalan(s, rel=None):
     """Dosyanın bütün metni (görünür + TR sözlüğü + öznitelik/meta/JSON-LD): (KORUNAN dışı kalan biçimler, korunan sayısı)."""
+    s = s.replace(js_cevirici(), "")          # canlı çevirici kendi biçim tablosunu taşır (metin değil, betik)
     t, sakli = _korunan_maske(html.unescape(s), rel)
     kalan = _KELIME.findall(t)
     return kalan, sum(t.count("\x00K%d\x00" % i) for i in range(len(KORUNAN))) + sum(len(_KELIME.findall(x)) for x in sakli)
