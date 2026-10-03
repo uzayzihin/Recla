@@ -465,7 +465,7 @@ test('7 · E2: /robots/hareket meta açıklaması ≤160 ve güven cümlesi baş
   const og = s.match(/<meta property="og:description" content="([^"]*)">/)[1];
   const title = s.match(/<title>([^<]*)<\/title>/)[1];
   assert.ok(desc.length <= 160, `description ${desc.length} > 160`);
-  assert.ok(desc.startsWith('İş ortağı adı ve dosya yolu basılmaz.')  /* F5 kelime haritası, kur_kelime.donustur */, 'güven cümlesi başta değil');
+  assert.ok(desc.startsWith('İş ortağı adı ve dosya yolu basılmaz.'), 'güven cümlesi başta değil');
   assert.equal(og, desc);
   assert.ok(title.length <= 60, `title ${title.length} > 60`);
   assert.match(s, /<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">/);

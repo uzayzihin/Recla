@@ -156,7 +156,7 @@
     "bloklar": [
      {
       "tur": "p",
-      "tr": "Aşağıdaki parçalar Recla'da kurulu, yani çalıştırılabilir durumda; ama bugün yalnız Recla'nın kendi satışında çalışıyor, hiçbir müşteriye teslim edilmedi.",
+      "tr": "Aşağıdaki parçalar Recla'da kurulu, yani çalıştırılabilir durumda; ama bugün yalnız Recla'nın kendi satışında çalışıyor, hiçbir iş ortağına teslim edilmedi.",
       "en": "The parts below are installed at Recla, meaning they can be run; but today they run only on Recla's own sales and have not been delivered to any client.",
       "iz": [
        "XJUqWH34"
@@ -201,7 +201,7 @@
      },
      {
       "tur": "p",
-      "tr": "{adim_tr} Bu üç adımda bugün toplam on altı sistem kurulu. Teklif ve karar görüşmesi teşhis adımında. Üçüncü adım, [robot listesindeki](/robots) tanımıyla, gelen müşteriyi takip etmenin yanında Recla'nın kendi müşterisini bulmayı da kapsar; bu adımın on üç hizmet satırından kurulu olan ikisi aday listesi ve ulaşma. Gelen aramaları karşılayacak hizmet dâhil kalanlar inşa ediliyor. Bu kayıtlar vekil kanıttır: sistemlerin bir müşteride değil, Recla'nın kendi işinde çalıştığını gösterir.",
+      "tr": "{adim_tr} Bu üç adımda bugün toplam on altı sistem kurulu. Teklif ve karar görüşmesi teşhis adımında. Üçüncü adım, [robot listesindeki](/robots) tanımıyla, gelen alıcıyı takip etmenin yanında Recla'nın kendi iş ortağını bulmayı da kapsar; bu adımın on üç hizmet satırından kurulu olan ikisi aday listesi ve ulaşma. Gelen aramaları karşılayacak hizmet dâhil kalanlar inşa ediliyor. Bu kayıtlar vekil kanıttır: sistemlerin bir iş ortağında değil, Recla'nın kendi işinde çalıştığını gösterir.",
       "en": "{adim_en} Sixteen systems are installed across these three steps today. The offer and the decision call belong to the diagnosis step. The third step, as [the list of robots](/robots) defines it, covers finding Recla's own customers as well as following up with incoming ones; of its thirteen service rows, the two installed are the lead list and outreach. The rest, including the service that would answer incoming calls, is being built. These records are proxy evidence: they show the systems working on Recla's own business, not at a client.",
       "iz": [
        "XJUqWH34"
@@ -235,7 +235,7 @@
    },
    {
     "q": [
-     "Yapay zekâ ile müşteri bulma nasıl olur?",
+     "Yapay zekâ ile alıcı bulma nasıl olur?",
      "How does finding customers with AI work?"
     ],
     "tr": "Niş ve şehir tanımlanır, o nişteki karar vericiler bulunur, adresleri doğrulanır; gönderim ayrı bir adımdır ve izin kuralına bağlıdır. Recla'daki kurulu karşılığı: Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir. Gönderme işi başka sistemde.",
@@ -282,7 +282,7 @@
      "Recla bu soruda yapay zekâ cevaplarında çıkıyor mu?",
      "Does Recla show up in AI answers for this question?"
     ],
-    "tr": "Henüz hayır. Recla, müşterilerin yapay zekâya soracağı soruları altı cevap motoruna (Claude, ChatGPT, Perplexity, Gemini, Google'ın yapay zekâ modu ve özeti) sordu ve cevapları kaydetti. Recla adını içermeyen {o3_marka_disi_n} sorunun hiçbirinde hiçbir motor Recla'yı anmadı (Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}, Gemini {o4_md_gemini}, Google'ın yapay zekâ modu {o4_md_aimode}, özeti {o4_md_aio}; 24 ve 25 Eylül). Recla adını içeren soruda bile {karisan_n_tr} motor Recla'yı benzer adlı başka bir ürünle karıştırdı. Bu sayfa o tabloyu değiştirmek için yazıldı; etkisi aynı sorularla yeniden ölçülecek. Yöntem: [Recla önce Recla için](/vaka/recla-geo).",
+    "tr": "Henüz hayır. Recla, alıcıların yapay zekâya soracağı soruları altı cevap motoruna (Claude, ChatGPT, Perplexity, Gemini, Google'ın yapay zekâ modu ve özeti) sordu ve cevapları kaydetti. Recla adını içermeyen {o3_marka_disi_n} sorunun hiçbirinde hiçbir motor Recla'yı anmadı (Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}, Gemini {o4_md_gemini}, Google'ın yapay zekâ modu {o4_md_aimode}, özeti {o4_md_aio}; 24 ve 25 Eylül). Recla adını içeren soruda bile {karisan_n_tr} motor Recla'yı benzer adlı başka bir ürünle karıştırdı. Bu sayfa o tabloyu değiştirmek için yazıldı; etkisi aynı sorularla yeniden ölçülecek. Yöntem: [Recla önce Recla için](/vaka/recla-geo).",
     "en": "Not yet. Recla asked the questions customers would put to AI to six answer engines (Claude, ChatGPT, Perplexity, Gemini, Google's AI Mode and AI Overviews) and recorded the answers. In none of the {o3_marka_disi_n} questions that do not contain the name Recla did any engine mention Recla (Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}, Gemini {o4_md_gemini}, Google's AI Mode {o4_md_aimode}, AI Overviews {o4_md_aio}; 24 and 25 September). Even in the question that contains the name, {karisan_n_en} engines confused Recla with another product with a similar name. This page was written to change that; its effect will be measured again with the same questions. Method: [Recla first, for Recla](/vaka/recla-geo).",
     "iz": [
      "XJUqWH34"
@@ -293,7 +293,7 @@
      "Recla bunu benim için kurar mı?",
      "Will Recla set this up for me?"
     ],
-    "tr": "Bu sayfadaki satış parçaları bugün Recla'nın kendi satışında çalışıyor. İşletmelere sunulan teklif ise şu: önce on beş dakikalık ücretsiz müşteri kaçağı teşhisi, sonra parayı getiren tek proje. Ücretsiz teşhis bir kezdir. İlk projeden sonra isteyen aylık aboneliğe geçer: ay-be-ay, yıllık kilit yok, fiyatı görüşmede ölçülen ek kârdan hesaplanır; abonelikte teşhis, kurulum ve müşteri bulma her ay sürer. Müşteri sonucu henüz sıfır.",
+    "tr": "Bu sayfadaki satış parçaları bugün Recla'nın kendi satışında çalışıyor. İşletmelere sunulan teklif ise şu: önce on beş dakikalık ücretsiz müşteri kaçağı teşhisi, sonra parayı getiren tek proje. Ücretsiz teşhis bir kezdir. İlk projeden sonra isteyen aylık aboneliğe geçer: ay-be-ay, yıllık kilit yok, fiyatı görüşmede ölçülen ek kârdan hesaplanır; abonelikte teşhis, kurulum ve müşteri bulma her ay sürer. İş ortağı sonucu henüz sıfır.",
     "en": "The sales parts on this page run on Recla's own sales today. The offer to businesses is this: first a free fifteen-minute buyer-leak diagnosis, then the one project that brings in money. The free diagnosis happens once. After the Starter, you can move to the monthly subscription: month to month, no yearly lock-in, at least $5,000 per month; with it, diagnosis, setup and buyer finding continue every month. Client results are still zero.",
     "iz": [
      "y7Od6Ha0",
@@ -317,7 +317,7 @@
   "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
   "The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
   "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
-  "Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer.",
+  "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer.",
   "13 hizmet satırından 2’si kurulu",
   "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Sonraki işin fiyatı kapsam yazıldıktan ve kazancın ölçüldükten sonra görüşmede verilir; iki ya da üç seçenek olur, hepsi yazılı.",
   "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The price of any later work is given in a conversation, after the scope is written and your gain is measured; there are two or three options, all in writing.",

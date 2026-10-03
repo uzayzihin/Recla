@@ -75,6 +75,33 @@ def son_isle(d, ad="index.html"):
         raise SystemExit("%s: tarih yer tutucusu kaldı %s. BASILMADI" % (ad, kalan))
     return d
 
+# Aşama 2 (3 Eki) · /yatirimci anatomik 3-4, 12: H1'de 4 kod, görünür metinde 155 kod ve iç kaynak referansı ("CS Triage §2", "CS Sales
+# L10") düz metin olarak görünüyordu. Ana sayfanın dönüşümü aynen: kod data-k'ye, görünen küçük üçgen işaret, baloncuk "Kaynak İzi ·
+# <kimlik>" (Aşama 1b, iz_ad). İşaretin biçimi ana sayfanın kuralı (kur_landing LANDING_CSS .k[data-k]); /yatirimci'nin kendi CSS'ine eklenir.
+IZ_ISARET_CSS = ('.k[data-k]{padding:2px 6px}\n.k[data-k]::before{content:"";display:inline-block;width:7px;height:9px;background:currentColor;'
+                 'clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}\n')
+# Anatomik 9: puan kartı blok adları İngilizce. Türkçe ad YALNIZ sitede zaten kullanılan adla (fiş: uydurma çeviri 0):
+# "Önce teşhis" (/cevap/stratejik-satis-nedir… c21 "Önce teşhis, sonra kısa teklif") · "İtiraz karşılığı" (/robots k1161).
+# CALL CONTROL ve EXIT RULES'un sitede Türkçe adı yok: copy işine kaldı (20261003-ASAMA2-YATIRIMCI-SONUC.md).
+KARNE_AD_TR = (("DIAGNOSIS FIRST", "Önce teşhis"), ("OBJECTION HANDLING", "İtiraz karşılığı"))
+def son_isle_yatirimci(d, ad="yatirimci.html"):
+    d = kod_isaret(d)
+    eski = 'var id=(el.textContent||"").trim(); if(!bul(M,id)) return;'
+    if d.count(eski) != 1:
+        raise SystemExit("%s: baloncuk betiğinde kimlik satırı %d (1 bekleniyor). BASILMADI" % (ad, d.count(eski)))
+    d = d.replace(eski, 'var id=(el.getAttribute("data-k")||el.textContent||"").trim(); if(!bul(M,id)) return;')
+    if d.count("</style>") < 1:
+        raise SystemExit("%s: stil bloğu yok. BASILMADI" % ad)
+    d = d.replace("</style>", IZ_ISARET_CSS + "</style>", 1)
+    for en, tr in KARNE_AD_TR:
+        n = d.count('<div class="karne-ad">%s ' % en)
+        if n != 1:
+            raise SystemExit("%s: puan kartı bloğu %r %d kez (1 bekleniyor). BASILMADI" % (ad, en, n))
+        d = d.replace('<div class="karne-ad">%s ' % en, '<div class="karne-ad" lang="tr">%s ' % tr)
+    if '<code class="k">' in d:
+        raise SystemExit("%s: düz metin kod kaldı. BASILMADI" % ad)
+    return d
+
 def bas_index():
     # Landing v6 (27 Eyl): metin 02-METIN-v6.md, üretici kur_landing.py; menü ortak başlıkta (kur_ortak.ortak_baslik).
     import kur_k, kur_ortak
@@ -108,6 +135,8 @@ def bas(uretenler=None, hedef=None):
         d, olu_once = sayfa_ayikla(uret(), ad); css_kapisi(d, ad); hareket_kapisi(d, ad); cip_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad); terim_kapisi(d, ad); k51_kapisi(d, ad)
         if ad == "index.html":
             d = son_isle(d, ad); css_kapisi(d, ad); hareket_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad); terim_kapisi(d, ad); k51_kapisi(d, ad)
+        elif ad == "yatirimci.html":
+            d = son_isle_yatirimci(d, ad); css_kapisi(d, ad); hareket_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad); terim_kapisi(d, ad); k51_kapisi(d, ad)
         basim.append((ad, d, olu_once))
     for ad, d, olu_once in basim:
         (hedef/ad).write_text(d,encoding="utf-8")

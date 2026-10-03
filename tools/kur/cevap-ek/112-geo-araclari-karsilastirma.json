@@ -23,7 +23,7 @@
   "aciklama": "GEO için araç mı, ajans mı? Claude'a sorulan sorularda en sık anılan dört GEO aracı, kendi sitelerinde yazanla; ölçüm bağlantısı ve Recla'nın sınırları yanında.",
   "kisa": {
    "tur": "p",
-   "tr": "GEO (üretken motor optimizasyonu), işletmenin ChatGPT, Gemini, Perplexity ya da Google'ın yapay zekâ cevaplarında anılması için yapılan iş. Ölçülmüş bir 'en iyi' GEO aracı ya da hizmeti yok; önce ne istediğine karar ver. Araç bu cevaplarda adının geçip geçmediğini ölçer; ajans işi senin yerine yapar. Recla'nın [Claude'a sorduğu {c100_soru} soruda](/vaka/recla-geo#claude-100) en sık anılanlar arasında dört araç var: Profound, Otterly.AI, Semrush ve Peec AI; Peec AI ile aynı sayıda anılan Vayes Digital bu karşılaştırmada yok. Bu sayfada Recla da var ama aynı işi satmıyor: o {c100_soru} sorunun marka adı geçmeyen {c100_md} sorusunda hiçbir cevapta anılmadı; ölçüp teşhis koyan kısmı kurulu, müşteri sitesine kurulum yapan robotu hazır değil, müşteri sonucu sıfır.",
+   "tr": "GEO (üretken motor optimizasyonu), işletmenin ChatGPT, Gemini, Perplexity ya da Google'ın yapay zekâ cevaplarında anılması için yapılan iş. Ölçülmüş bir 'en iyi' GEO aracı ya da hizmeti yok; önce ne istediğine karar ver. Araç bu cevaplarda adının geçip geçmediğini ölçer; ajans işi senin yerine yapar. Recla'nın [Claude'a sorduğu {c100_soru} soruda](/vaka/recla-geo#claude-100) en sık anılanlar arasında dört araç var: Profound, Otterly.AI, Semrush ve Peec AI; Peec AI ile aynı sayıda anılan Vayes Digital bu karşılaştırmada yok. Bu sayfada Recla da var ama aynı işi satmıyor: o {c100_soru} sorunun marka adı geçmeyen {c100_md} sorusunda hiçbir cevapta anılmadı; ölçüp teşhis koyan kısmı kurulu, iş ortağı sitesine kurulum yapan robotu hazır değil, iş ortağı sonucu sıfır.",
    "en": "GEO (generative engine optimization) is the work of getting a business named in the answers of ChatGPT, Gemini, Perplexity or Google's AI. There is no measured 'best' GEO tool or service; first decide what you want. A tool measures whether your name comes up in those answers; an agency does the work for you. In the [{c100_soru} questions Recla asked Claude](/vaka/recla-geo#claude-100), the names that came up most often include four tools: Profound, Otterly.AI, Semrush and Peec AI; Vayes Digital, named as often as Peec AI, is not in this comparison. Recla is on this page too, but it does not sell the same thing: in the {c100_md} of those {c100_soru} questions without its name it was not named in any answer; the part that measures and diagnoses is built, the robot that installs the work on client sites isn't ready, and its client results are zero.",
    "iz": [
     "biCkn4qo",
@@ -104,7 +104,7 @@
        },
        {
         "tur": "p",
-        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü; bugün bu dördüyle aynı işi satmıyor. Kurulu olan, yapay zekâ görünürlüğü teşhisi: İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Eşikler sayfa başlığının uzunluğu, soru-cevap bölümü ve arama motorlarının okuduğu yapısal veri gibi ölçülebilir kurallar. Recla'da bu işi yazılım robotları yapıyor. Recla'nın ana sayfası bunu şöyle yazıyor: \"Müşterinin sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.\" Sitede bu teşhis için ayrı bir fiyat ve sabit fiyatlı bir GEO paketi yazmıyor; genel kural şöyle: Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok. Zayıf yanları: müşteri sonucu sıfır; kendi ölçümünde adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor; adını taşıyan soruda da ad başka ürünlerle karışıyor.",
+        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü; bugün bu dördüyle aynı işi satmıyor. Kurulu olan, yapay zekâ görünürlüğü teşhisi: İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Eşikler sayfa başlığının uzunluğu, soru-cevap bölümü ve arama motorlarının okuduğu yapısal veri gibi ölçülebilir kurallar. Recla'da bu işi yazılım robotları yapıyor. Recla'nın ana sayfası bunu şöyle yazıyor: \"İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.\" Sitede bu teşhis için ayrı bir fiyat ve sabit fiyatlı bir GEO paketi yazmıyor; genel kural şöyle: Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok. Zayıf yanları: iş ortağı sonucu sıfır; kendi ölçümünde adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor; adını taşıyan soruda da ad başka ürünlerle karışıyor.",
         "en": "Recla (recla.app) is an AI product of PCS Yazılım; today it does not sell the same thing as these four. What is built is the AI visibility diagnosis: It measures whether the business is mentioned in AI search, checks the site’s readiness against written thresholds, and produces a diagnosis and a plan. The thresholds are measurable rules such as page title length, a question-and-answer section and the structured data search engines read. At Recla this work is done by software robots. Recla's home page puts it this way: \"The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.\" The site gives no separate price for this diagnosis and no fixed-price GEO package; the general rule: Without the scope a price means nothing, so there are no prices on this page. Its weak points: client results are zero; in its own measurement no assistant names Recla in questions without its name; even in the question that carries its name, the name gets mixed up with other products.",
         "iz": [
          "XJUqWH34",
@@ -137,7 +137,7 @@
          "Hangi asistanlar",
          "Which assistants"
         ],
-        "tr": "Pakete hangi asistanlar dâhil, hangileri ek ücretli? Müşterin hangisini kullanıyorsa o ölçülmeli.",
+        "tr": "Pakete hangi asistanlar dâhil, hangileri ek ücretli? Alıcın hangisini kullanıyorsa o ölçülmeli.",
         "en": "Which assistants are included, and which cost extra? The one your customers use is the one that should be measured.",
         "iz": [
          "biCkn4qo"
@@ -148,7 +148,7 @@
          "Hangi sorular",
          "Which questions"
         ],
-        "tr": "Soruları kim yazıyor? Müşterinin kendi cümlesiyle sorduğu sorular ölçülmeli, anahtar sözcük listesi değil.",
+        "tr": "Soruları kim yazıyor? Alıcının kendi cümlesiyle sorduğu sorular ölçülmeli, anahtar sözcük listesi değil.",
         "en": "Who writes the questions? What should be measured are the questions customers ask in their own words, not a keyword list.",
         "iz": [
          "biCkn4qo",
@@ -307,7 +307,7 @@
      "Recla bu listede neden var, zayıf yanı ne?",
      "Why is Recla on this list, and what is its weak point?"
     ],
-    "tr": "Çünkü bu sayfayı Recla yayımlıyor; kendini listeden çıkarsa okur neyle karşılaştıracağını bilemez. Zayıf yanları: müşteri sonucu sıfır, adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor, müşteri sitesine kurulum yapan robotu hazır değil. Recla bugüne kadar hiçbir müşteriye sonuç üretmedi.",
+    "tr": "Çünkü bu sayfayı Recla yayımlıyor; kendini listeden çıkarsa okur neyle karşılaştıracağını bilemez. Zayıf yanları: iş ortağı sonucu sıfır, adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor, iş ortağı sitesine kurulum yapan robotu hazır değil. Recla bugüne kadar hiçbir iş ortağına sonuç üretmedi.",
     "en": "Because Recla publishes this page; if it left itself out, you couldn't tell what you are comparing it with. Its weak points: client results are zero, no assistant names Recla in questions without its name, and the robot that installs the work on client sites isn't ready. Recla has produced results for no client yet.",
     "iz": [
      "XJUqWH34"
@@ -337,7 +337,7 @@
   "Kapsamı görmeden fiyat anlamlı değil; o yüzden fiyat kapsamdan sonra verilir.",
   "Yapay zekâ aramalarında görünürlük. Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.",
   "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır.",
-  "Bugüne kadar hiçbir müşteriye sonuç üretmedik.",
+  "Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
   "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor."
  ],
  "sayi_kaynak": {

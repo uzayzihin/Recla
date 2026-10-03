@@ -121,10 +121,10 @@ test('robots.html: örnek portal müşteri portalı sayılmaz (data-demo="1" ayr
   assert.ok(sat.includes(`${demo} örnek portal`), `örnek portal ayrı sayılmıyor: ${sat}`);
   const portal = Number((sat.match(/(\d+) iş ortağı portalı/) || [])[1]);
   const pDizin = readdirSync(path.join(KOK, 'p')).filter((d) => existsSync(path.join(KOK, 'p', d, 'index.html'))).length;
-  assert.ok(Number.isInteger(portal) && portal !== pDizin, `iş ortağı portalı p/ dizin sayısı (${pDizin}): örnekler sayılıyor`);
+  assert.ok(Number.isInteger(portal) && portal !== pDizin, `müşteri portalı p/ dizin sayısı (${pDizin}): örnekler sayılıyor`);
   assert.match(sat, /(\d+|████) ödeyen iş ortağı/, `ödeyen iş ortağı sayısı yok: ${sat}`);
   // Kartın büyük sayısı müşteri kaydıdır, parçaların toplamı değil ("8" müşteri sanılıyordu)
   const kart = (s.match(/<b>(\d+)<\/b><span><span data-i18n="k\d+">İş ortakları ve portallar/) || [])[1];
-  assert.equal(Number(kart), Number(tur[1]), 'müşteri kartının büyük sayısı iş ortağı kaydı değil');
-  assert.ok(!/\b1 (business partner portals|sample portals|case pages|paying business partners|business partner records)\b/.test(oku('robots.html')), 'İngilizcede "1 … s"');
+  assert.equal(Number(kart), Number(tur[1]), 'müşteri kartının büyük sayısı müşteri kaydı değil');
+  assert.ok(!/\b1 (client portals|sample portals|case pages|paying clients|client records)\b/.test(oku('robots.html')), 'İngilizcede "1 … s"');
 });

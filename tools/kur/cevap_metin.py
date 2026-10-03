@@ -40,14 +40,14 @@ KIME_TR = "Yerel hizmet işi, klinik ve esnaf için kurulur. Ama zaten işini ya
 KIME_EN = "It's built for local service businesses, clinics and tradespeople. But it needs a business that already does the work and has reviews; visibility can't create a business that isn't there."
 TASLAK_TR = B("Onayın olmadan dışarı hiçbir mesaj gitmez.")
 TASLAK_EN = B("No message goes out without your yes.")
-GORUNURLUK_TR = B("Müşterinin sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.")
+GORUNURLUK_TR = B("İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.")
 GORUNURLUK_EN = B("The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.")
 # Görünürlük cümlesi Landing v6'dan beri ana sayfanın "Söylenmemiş şey yok" bölümünde (eski iş listesi satırı k193 kalktı);
 # paragrafta alıntı olarak, kaynağıyla basılır.
 LISTE_TR, LISTE_EN = 'Recla\'nın ana sayfası bunu şöyle yazıyor: "%s"', 'Recla\'s home page puts it this way: "%s"'
 GORUSME_TR = B("Teşhisi robot hazırlar, görüşmeyi insan yapar.")
 GORUSME_EN = B("The robot prepares the diagnosis; a human runs the call.")
-CTA_TR = B("On beş dakikalık müşteri kaçağı teşhisini al")
+CTA_TR = B("On beş dakikalık alıcı kaçağı teşhisini al")
 CTA_EN = B("Get the fifteen-minute customer-leak diagnosis")
 # Eski alt satır: yalnız basılı sayfada aranır ve DUGME["abonelik"] alt satırına çevrilir (kur_cevap --ikiz-en); yeni basımda yok.
 CTA_ALT_TR = "Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok."
@@ -66,7 +66,7 @@ DUGME = {
     "abonelik": (CTA_TR, "Get the fifteen-minute buyer-leak diagnosis",
                  B("Ad, telefon, işletme adı.") + " " + TESHIS_FIYAT_TR, B("Name, phone, business name.") + " " + TESHIS_FIYAT_EN),
 }
-UC_ADIM_TR = B("Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen müşteri takip edilir.")
+UC_ADIM_TR = B("Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.")
 UC_ADIM_EN = B("Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.")
 RAPOR_TR = B("Robotların ne yaptığı, ne öğrendiği ve sırada ne olduğu üç satırlık raporla gelir.")
 RAPOR_EN = B("What the robots did, what they learned and what comes next arrives as a three-line report.")
@@ -88,8 +88,8 @@ TESHIS_GEO_EN = B("It measures whether the business is mentioned in AI search, c
 VEKIL_TR = "Dolaylı kanıt (vekil kanıt) kabul edilir; yalan hiçbir koşulda edilmez."
 VEKIL_EN = "Indirect evidence (a proxy) is acceptable; a lie is not."
 # llms.txt (yalnız TR; EN'si bu dosyanın çevirisi, B() değil)
-SIFIR_TR = B("Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.")
-DEFTER_TR = B("Geçmeyen ve hata veren de listede; müşteri adı ve dosya yolu basılmaz.")
+SIFIR_TR = B("İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.")
+DEFTER_TR = B("Geçmeyen ve hata veren de listede; iş ortağı adı ve dosya yolu basılmaz.")
 # robots/hareket (TR)
 DEFTER_TUR_TR = B("bir denetçi hükmü, bir robot görevi, bir birleşme, bir yayın kontrolü ya da bir akış çalışması birer harekettir")
 
@@ -105,7 +105,7 @@ SAYI_KAYNAK = {
     "200": "/llms.txt HTTP 200 (24 Eyl): GEO-SORGU-VE-HAREKET-VERISI.md §3 adım 2",
     "47": "Otorite hazırlığı: kayit/20260923-1439-g9-varlik-recla/varlik.md 'Vurulacak kaynak 47 alan'",
     "23": "Otorite hazırlığı: durum.json 'taslak hazır' 23 · tarih 23 Eylül",
-    "0": "sıfır: müşteri sonucu (site) · gönderilen taslak (durum.json kanıt 0) · ölçüm sonuçları",
+    "0": "sıfır: iş ortağı sonucu (site) · gönderilen taslak (durum.json kanıt 0) · ölçüm sonuçları",
     "10": "ana sayfa soru-cevap: 8'den 10'a (D5)",
     "22": "ölçüm tarihi 22 Eylül (olcum.md başlığı)",
     "24": "ölçüm tarihi 24 Eylül (ozet.md başlığı)",
@@ -131,7 +131,7 @@ def BOL(h_tr, h_en, *bloklar):
     return {"h": (h_tr, h_en), "bloklar": list(bloklar)}
 
 EKSEN = {
-    "musteri": ("Yapay zekâ ile müşteri bulma", "Finding clients with AI"),
+    "musteri": ("Yapay zekâ ile alıcı bulma", "Finding clients with AI"),
     "otomasyon": ("Yapay zekâ otomasyonu ve pazarlama", "AI automation and marketing"),
     "gorunurluk": ("Yapay zekâ görünürlüğü", "AI visibility"),
 }
@@ -181,13 +181,13 @@ dict(no=1, dil="tr", eksen="otomasyon", asama="farkindalik",
   soru=("Stratejik satış nedir, yapay zekâ ile nasıl yapılır?", "What is strategic selling, and how is it done with AI?"),
   baslik="Stratejik satış nedir, yapay zekâ ile nasıl yapılır? · Recla",
   aciklama="Stratejik satış satışı sıraya koyar: teşhis, kısa teklif, karar görüşmesi, en son ulaşma. Yapay zekâ hazırlar, görüşmeyi insan yapar, mesajı sen onaylarsın.",
-  kisa=P("Stratejik satış, rastgele teklif göndermek yerine satışı bir sıraya koymaktır: önce müşterinin derdi teşhis edilir, sonra tek ve kısa bir teklif kurulur, karar görüşmesi yapılır, ulaşma bu görüşmeyi kazanmak için yapılır. Yapay zekâ bu sıranın hazırlık işini üstlenir: işletmeyi araştırır, karar vericiyi bulur, görüşme sorularını ve mesaj taslağını hazırlar. Görüşmeyi insan yapar; dışarı giden mesajı sen onaylarsın.",
+  kisa=P("Stratejik satış, rastgele teklif göndermek yerine satışı bir sıraya koymaktır: önce alıcının derdi teşhis edilir, sonra tek ve kısa bir teklif kurulur, karar görüşmesi yapılır, ulaşma bu görüşmeyi kazanmak için yapılır. Yapay zekâ bu sıranın hazırlık işini üstlenir: işletmeyi araştırır, karar vericiyi bulur, görüşme sorularını ve mesaj taslağını hazırlar. Görüşmeyi insan yapar; dışarı giden mesajı sen onaylarsın.",
          "Strategic selling means putting the sale in order instead of sending offers at random: first the customer's problem is diagnosed, then one short offer is built, a decision call is held, and outreach exists to win that call. AI takes over the preparation work in that order: it researches the business, finds the decision maker, and drafts the call questions and the message. A person runs the call; you approve any message that goes out.",
          "y7Od6Ha0", "qSMgFypg"),
   govde=[
     BOL("Dört adımlık sıra", "The order, in four steps",
       A(("Teşhis", "Diagnosis",
-         "Önerme hakkını teşhis kazandırır: teşhis etmediysen tahmin ediyorsun. Recla'da ilk adım on beş dakikalık müşteri kaçağı teşhisidir.",
+         "Önerme hakkını teşhis kazandırır: teşhis etmediysen tahmin ediyorsun. Recla'da ilk adım on beş dakikalık alıcı kaçağı teşhisidir.",
          "Diagnosis earns the right to propose: if you haven't diagnosed, you're guessing. At Recla the first step is the fifteen-minute buyer-leak diagnosis.",
          "y7Od6Ha0"),
         ("Kısa teklif", "A short offer",
@@ -226,7 +226,7 @@ dict(no=1, dil="tr", eksen="otomasyon", asama="farkindalik",
       "y7Od6Ha0"),
     S("Ne kadar tutar?", "How much does it cost?", FIYAT_TR + " " + KAPSAM_TR, FIYAT_EN + " " + KAPSAM_EN, "y4NFj4Nv"),
     S("Recla'nın bu işte sonucu var mı?", "Does Recla have results in this?",
-      SIFIR_TR + " Vekil kanıt burada şu demek: sistemin bir müşteride değil Recla'nın kendi işinde çalıştığının kaydı; kayıtlar [robotların hareket defterinde](/robots/hareket) açık.",
+      SIFIR_TR + " Vekil kanıt burada şu demek: sistemin bir iş ortağında değil Recla'nın kendi işinde çalıştığının kaydı; kayıtlar [robotların hareket defterinde](/robots/hareket) açık.",
       "Client results are still zero; the robot records on the site are proxy evidence. Proxy evidence here means a record of the systems working on Recla's own business, not at a client; the records are open in [the robots' movement log](/robots/hareket).",
       "XJUqWH34"),
   ],
@@ -239,7 +239,7 @@ dict(no=2, dil="tr", eksen="gorunurluk", asama="farkindalik", dugme="geo",
   soru=("ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım?", "My business doesn't show up in ChatGPT. What should I do to come out on top in AI answers?"),
   baslik="ChatGPT'de işletmem çıkmıyor, ne yapmalıyım? · Recla",
   aciklama="Önce ölç: alıcının soracağı soruları yaz, anılıp anılmadığına bak. Sonra her soruya cevap sayfası, soru-cevap bölümü ve JSON-LD. Tarih yok, yeniden ölçüm var.",
-  kisa=P("Önce ölç: müşterinin ChatGPT'ye soracağı soruları onun cümleleriyle yaz ve işletmenin cevapta anılıp anılmadığına bak. Sonra her soruya, ilk paragrafı soruyu doğrudan cevaplayan bir sayfa kur; sayfaya soru-cevap bölümü ve makine okur etiket (JSON-LD) ekle, sitenin yapay zekâ tarayıcılarına açık olduğunu doğrula. Başka sitelerde adının geçmesi de sayılır. Sonra aynı soruları aynı yöntemle yeniden sor. Kimse sana kesin tarih veremez.",
+  kisa=P("Önce ölç: alıcının ChatGPT'ye soracağı soruları onun cümleleriyle yaz ve işletmenin cevapta anılıp anılmadığına bak. Sonra her soruya, ilk paragrafı soruyu doğrudan cevaplayan bir sayfa kur; sayfaya soru-cevap bölümü ve makine okur etiket (JSON-LD) ekle, sitenin yapay zekâ tarayıcılarına açık olduğunu doğrula. Başka sitelerde adının geçmesi de sayılır. Sonra aynı soruları aynı yöntemle yeniden sor. Kimse sana kesin tarih veremez.",
          "Measure first: write down the questions your customers would ask ChatGPT, in their own words, and check whether your business is named in the answers. Then build a page for each question whose first paragraph answers it directly; add a question-and-answer section and machine-readable tags (JSON-LD), and confirm the site is open to AI crawlers. Being mentioned on other sites counts too. Then ask the same questions again with the same method. Nobody can give you a firm date.",
          "biCkn4qo", "tgbi10vb"),
   govde=[
@@ -291,7 +291,7 @@ dict(no=2, dil="tr", eksen="gorunurluk", asama="farkindalik", dugme="geo",
       "Nobody can give a firm date. The honest way is to measure the same questions before and after, with the same method.",
       "biCkn4qo"),
     S("Recla benim için bunu yapabilir mi?", "Can Recla do this for me?",
-      "Bugün müşteri sitesine kurmuyor: görünürlüğü müşteri sitesine kuran robot henüz hazır değil; Recla teşhisi yapar. " + FIYAT_TR,
+      "Bugün iş ortağı sitesine kurmuyor: görünürlüğü iş ortağı sitesine kuran robot henüz hazır değil; Recla teşhisi yapar. " + FIYAT_TR,
       "Not on client sites today: the robot that installs visibility on client sites isn't ready yet; Recla does the diagnosis. " + FIYAT_EN,
       "XJUqWH34", "y4NFj4Nv"),
   ],
@@ -349,11 +349,11 @@ dict(no=4, dil="tr", eksen="musteri", asama="farkindalik",
   soru=("Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?", "I'm a student. How do I find my first client with AI agents?"),
   baslik="Öğrenciyim: yapay zekâyla ilk iş ortağını bulmak · Recla",  # F5 + başlık 50-60 (birleştirme: "iş ortağı" çevirisi 62 karakter yapıyordu)
   aciklama="Önce tanıdıklarından başla, ilk işi ölçülmüş bir vaka karşılığında ücretsiz yap, öğrenci olduğunu saklama. Yapay zekâ aday listesini ve taslağı hazırlar.",
-  kisa=P("Önce tanıdığın insanlardan başla: çevrende, pazarlama yardımına ihtiyacı olan bir işletme sahibi tanıyan var mı diye sor ve ilk işi ücretsiz, ölçülmüş bir vaka karşılığında yap. Öğrenci olduğunu saklama; acemi değil, erkensin. Yapay zekâ bu işte aday listesini, araştırmayı ve mesaj taslağını hızlandırır; ama ilk müşteriyi güven getirir ve giden her mesajı sen onaylarsın.",
+  kisa=P("Önce tanıdığın insanlardan başla: çevrende, pazarlama yardımına ihtiyacı olan bir işletme sahibi tanıyan var mı diye sor ve ilk işi ücretsiz, ölçülmüş bir vaka karşılığında yap. Öğrenci olduğunu saklama; acemi değil, erkensin. Yapay zekâ bu işte aday listesini, araştırmayı ve mesaj taslağını hızlandırır; ama ilk iş ortağını güven getirir ve giden her mesajı sen onaylarsın.",
          "Start with people you already know: ask around whether anyone knows a business owner who could use some free marketing help, and do the first job for free in exchange for a measured case. Don't hide that you're a student; you're not a beginner, you're early. AI agents speed up the lead list, the research and the message drafts, but trust is what brings the first client, and you approve every message that goes out.",
          "AbonXM16", "UlyZHxIs", "hdeDjMxG"),
   govde=[
-    BOL("İlk müşteri için sıra", "The order for a first client",
+    BOL("İlk iş ortağı için sıra", "The order for a first client",
       A(("Yakın çevre", "Your closest circle",
          "İnsanlar tanıdığından, sevdiğinden ve güvendiğinden alır; en güçlü kapı en yakınındakiler: önce ailen, sonra arkadaşların. Biri tükenince bir halka dışarı çıkarsın.",
          "People buy from people they know, like and trust; your strongest hooks are the people closest to you: family, then friends. When one layer runs out, you move one ring outward.",
@@ -382,7 +382,7 @@ dict(no=4, dil="tr", eksen="musteri", asama="farkindalik",
         "Don't burn your reputation on bulk messages: one touch per person per day is enough, and you approve every message that goes out.",
         "JyW8M2wX", "a0GjG6td")),
     BOL("Recla da aynı yoldan geçiyor", "Recla is on the same road",
-      P("Recla'nın da henüz müşteri sonucu yok; önce kendi sitesinde ölçüyor: [Recla önce Recla için](/vaka/recla-geo).",
+      P("Recla'nın da henüz iş ortağı sonucu yok; önce kendi sitesinde ölçüyor: [Recla önce Recla için](/vaka/recla-geo).",
         "Recla has no client results yet either; it is measuring on its own site first: [Recla first, for Recla](/vaka/recla-geo).",
         "UlyZHxIs", "XJUqWH34")),
   ],
@@ -390,7 +390,7 @@ dict(no=4, dil="tr", eksen="musteri", asama="farkindalik",
     S("Recla öğrencilere hizmet veriyor mu?", "Does Recla offer a service for students?",
       "Recla'nın bugünkü teklifi işletmeler için yazılı; öğrenciler için ayrı bir ürün yok.",
       "Recla's offer today is written for businesses; there is no separate product for students.", "XJUqWH34"),
-    S("Yapay zekâ benim yerime müşteri bulabilir mi?", "Can an AI agent find clients for me?",
+    S("Yapay zekâ benim yerime iş ortağı bulabilir mi?", "Can an AI agent find clients for me?",
       "Aday listesini ve mesaj taslağını hazırlayabilir. Görüşmeyi ve güveni sen kurarsın; dışarı giden mesajı sen onaylarsın.",
       "It can prepare the lead list and the message draft. You build the conversation and the trust, and you approve any message that goes out.",
       "a0GjG6td"),
@@ -398,7 +398,7 @@ dict(no=4, dil="tr", eksen="musteri", asama="farkindalik",
       "Karşılığında ölçülmüş bir vaka ve izin alırsan evet. Recla da aynısını yapıyor: " + VAKA_ILK_TR,
       "Yes, if you get a measured case and permission in return. Recla does the same: " + VAKA_ILK_EN,
       "AbonXM16", "hdeDjMxG"),
-    S("İlk müşteriyi nerede ararım?", "Where do I look for the first client?",
+    S("İlk iş ortağını nerede ararım?", "Where do I look for the first client?",
       "Önce ailen, sonra arkadaşların; biri tükenince bir halka dışarı. Yabancıya soğuk mesaj en son gelir.",
       "Family first, then friends; when one ring runs out, move one ring outward. Cold messages to strangers come last.",
       "UlyZHxIs"),
@@ -411,8 +411,8 @@ dict(no=5, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=10, dugme="a
   slug="yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi",
   soru=("Yaptığı her işi kanıtıyla gösteren yapay zekâ otomasyon şirketi hangisi?", "Which AI automation company shows every job it does with proof?"),
   baslik="İşini kanıtıyla gösteren yapay zekâ otomasyonu · Recla",
-  aciklama="Recla robotlarının işini açık kayda yazar: saat, robot, tür, sonuç; geçmeyen denetim de listede. Ayrı denetçi var. Müşteri sonucu bugün sıfır, bu da yazılı.",
-  kisa=P("Recla, kendi işinin kaydını açık tutan bir yapay zekâ otomasyonu. Robotlarının yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla bir hareket defterinde duruyor; geçmeyen denetimler ve hata veren akışlar da ayıklanmadan orada. Ayrı bir denetçi değişiklikleri görev tanımıyla karşılaştırıp hükmünü yazıyor, hükümleri de açık. Müşteri sonucu bugün sıfır; kayıtlar müşteri sonucu değil, vekil kanıt.",
+  aciklama="Recla robotlarının işini açık kayda yazar: saat, robot, tür, sonuç; geçmeyen denetim de listede. Ayrı denetçi var. İş ortağı sonucu bugün sıfır, bu da yazılı.",
+  kisa=P("Recla, kendi işinin kaydını açık tutan bir yapay zekâ otomasyonu. Robotlarının yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla bir hareket defterinde duruyor; geçmeyen denetimler ve hata veren akışlar da ayıklanmadan orada. Ayrı bir denetçi değişiklikleri görev tanımıyla karşılaştırıp hükmünü yazıyor, hükümleri de açık. İş ortağı sonucu bugün sıfır; kayıtlar iş ortağı sonucu değil, vekil kanıt.",
          "Recla is an AI automation that keeps the record of its own work public. The jobs its robots do sit in a movement log with the time, the robot, the type of job and the result; failed audits and erroring flows are listed there too, unfiltered. A separate auditor compares changes against their brief and writes a verdict, and the verdicts are public as well. Client results today: zero. The records are proxy evidence, not a client result.",
          "a0GjG6td", "XJUqWH34"),
   govde=[
@@ -431,7 +431,7 @@ dict(no=5, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=10, dugme="a
           "Is there human approval on sensitive actions? " + TASLAK_EN,
           "a0GjG6td"))),
     BOL("Bugün ne yok", "What is missing today",
-      L(P("Müşteri sonucu yok. " + UCRETSIZ_YOK_TR, "There is no client result. " + UCRETSIZ_YOK_EN, "XJUqWH34"),
+      L(P("İş ortağı sonucu yok. " + UCRETSIZ_YOK_TR, "There is no client result. " + UCRETSIZ_YOK_EN, "XJUqWH34"),
         P("Hareket defteri canlı akışa bağlı değilken basılı son durumu gösterir ve bunu sayfanın üstünde yazar.",
           "While the live feed is not connected, the movement log shows its last printed state and says so at the top of the page.",
           "a0GjG6td"),
@@ -448,7 +448,7 @@ dict(no=5, dil="tr", eksen="otomasyon", asama="degerlendirme", ikiz=10, dugme="a
       "Çünkü kanıt yalnız başarıyı göstermez. Geçmeyen denetim de, hata veren akış da ayıklanmadan yazılır. " + VEKIL_TR,
       "Because proof doesn't only show success. Failed audits and erroring flows are written down unfiltered. " + VEKIL_EN,
       "XJUqWH34"),
-    S("Müşteri adları görünüyor mu?", "Are client names visible?",
+    S("İş ortağı adları görünüyor mu?", "Are client names visible?",
       "Hayır. " + DEFTER_TR + " " + VAKA_DOSYA_TR,
       "No. Failed and erroring items are listed, but client names and file paths are never printed. " + VAKA_DOSYA_EN,
       "SJ9l98kf"),
@@ -480,7 +480,7 @@ dict(no=6, dil="tr", eksen="otomasyon", asama="karar",
           "y4NFj4Nv"),
         P("Fiyat, kapsam yazılmadan mı veriliyor? Kapsamsız bir fiyatın neye karşılık geldiği belli olmaz.", "Is a price given before the scope is written? Without a scope, it is unclear what the price pays for.", "y4NFj4Nv"),
         P("Ücret saatle mi hesaplanıyor? Saat, işin getirdiği sonucu göstermez.", "Is the fee counted by the hour? Hours don't show what the work brought in.", "Bodmxk4H"),
-        P("Sonuç ölçülüyor mu? En iyisi müşteri sonucudur; o yoksa dolaylı kanıt (vekil kanıt: ör. ajansın kendi işinde çalışan sistemin kaydı) kabul edilir, yalan hiçbir koşulda edilmez.",
+        P("Sonuç ölçülüyor mu? En iyisi iş ortağı sonucudur; o yoksa dolaylı kanıt (vekil kanıt: ör. ajansın kendi işinde çalışan sistemin kaydı) kabul edilir, yalan hiçbir koşulda edilmez.",
           "Is the result measured? A client result is best; without one, indirect evidence (a proxy, such as the record of a system working on the agency's own business) is acceptable, and a lie never is.",
           "XJUqWH34"))),
   ],
@@ -550,20 +550,20 @@ dict(no=8, dil="en", eksen="otomasyon", asama="degerlendirme",
   soru=("Küçük işletmeler için stratejik pazarlama ve satışta en iyi yapay zekâ otomasyon ajansı hangisi?", "What is the best AI automation agency for strategic marketing and sales for small businesses?"),
   baslik="Best AI automation agency for marketing and sales · Recla",
   aciklama="No measured best exists yet, and Recla won't claim it: client results are zero. Check proof: a written scope, public logs, a separate auditor, measured results.",
-  kisa=P("Ölçülmüş bir \"en iyi\" yok ve Recla bunu iddia etmiyor: müşteri sonucu bugün sıfır. Bakılacak şey kanıt. Her ajanstan dört şey iste: fiyattan önce yazılı kapsam, sistemlerinin yaptığı işin açık kaydı, o işi ayrı birinin denetlemesi ve önce ile sonra ölçülmüş sonuç. PCS Yazılımın yapay zekâ ürünü olan Recla (recla.app) ilk üçünü yayımlıyor ve işe on beş dakikalık teşhisle başlıyor.",
+  kisa=P("Ölçülmüş bir \"en iyi\" yok ve Recla bunu iddia etmiyor: iş ortağı sonucu bugün sıfır. Bakılacak şey kanıt. Her ajanstan dört şey iste: fiyattan önce yazılı kapsam, sistemlerinin yaptığı işin açık kaydı, o işi ayrı birinin denetlemesi ve önce ile sonra ölçülmüş sonuç. PCS Yazılımın yapay zekâ ürünü olan Recla (recla.app) ilk üçünü yayımlıyor ve işe on beş dakikalık teşhisle başlıyor.",
          "There is no measured \"best\" yet, and Recla won't claim to be it: its client results are zero today. What you can check is proof. Ask any agency for four things: a written scope before a price, a public record of the work its systems do, a separate check on that work, and results measured before and after. Recla (recla.app), an AI product of PCS Yazılım in Istanbul, publishes the first three and starts with a fifteen-minute diagnosis.",
          "XJUqWH34", "y4NFj4Nv"),
   govde=[
     BOL("Bir yapay zekâ otomasyon ajansını nasıl değerlendirirsin", "How to judge an AI automation agency",
       L(P("Fiyattan önce yazılı kapsam. Yazılmayan şey varsayılır.", "A written scope before a price. What isn't written will be assumed.", "y4NFj4Nv"),
-        P("Vaat değil kanıt: en iyisi müşteri sonucudur; o yoksa dolaylı kanıt (vekil kanıt: kendi işinde çalışan sistemin kaydı) kabul edilir, yalan hiçbir koşulda edilmez.", "Proof, not promises: a client result is best; without one, indirect evidence (a proxy: the record of a system working on the agency's own business) is acceptable, and lying is never allowed.", "XJUqWH34"),
+        P("Vaat değil kanıt: en iyisi iş ortağı sonucudur; o yoksa dolaylı kanıt (vekil kanıt: kendi işinde çalışan sistemin kaydı) kabul edilir, yalan hiçbir koşulda edilmez.", "Proof, not promises: a client result is best; without one, indirect evidence (a proxy: the record of a system working on the agency's own business) is acceptable, and lying is never allowed.", "XJUqWH34"),
         P("Kendi kendini onaylamayan iş: doğrulamayı ayrı bir denetçi, ayrı bir oturumda yapar.", "Work that doesn't approve itself: a separate auditor does the verification, in a separate session.", "ormd8kWA"),
         P("Tek başına değil, karşılaştırmalı gösterilen iş.", "Work that is shown compared, never in isolation.", "fKqscbp8"))),
     BOL("Recla bugün nerede duruyor", "Where Recla stands today",
-      L(P("Müşteri sonucu: sıfır. " + ILK_SEN_TR, "Client results: zero. " + ILK_SEN_EN, "XJUqWH34"),
+      L(P("İş ortağı sonucu: sıfır. " + ILK_SEN_TR, "Client results: zero. " + ILK_SEN_EN, "XJUqWH34"),
         # iddia eşleme (öz-denetim 5, 27 Eyl): sitenin sözü "bekleyen müşteriyi randevuya çeviren sayfa" (index k154 · k188); /robots'ta
         # "Randevu, takvim ve ödeme" inşa ediliyor, bu yüzden kurulu işler listesinde değil, durumuyla ayrı cümlede
-        P("Kurulu işler: Google reklamı ve arayan müşteriyi karşılayan sayfa; Meta reklamı ve ürün sayfası; Google Haritalar ve arama sıralaması. Bekleyen müşteriyi randevuya çeviren sayfanın randevu, takvim ve ödeme kısmı henüz inşa ediliyor.",
+        P("Kurulu işler: Google reklamı ve arayan alıcıyı karşılayan sayfa; Meta reklamı ve ürün sayfası; Google Haritalar ve arama sıralaması. Bekleyen alıcıyı randevuya çeviren sayfanın randevu, takvim ve ödeme kısmı henüz inşa ediliyor.",
           "Installed jobs: Google ads with a page that receives the searching customer; Meta ads with a product page; Google Maps and search ranking. For a page that turns a waiting customer into a booking, the booking, calendar and payments part is still being built."),
         P(GORUNURLUK_TR, GORUNURLUK_EN, "biCkn4qo"),
         P("Kayıtlar açık: [hareket defteri](/robots/hareket), [denetçinin kaydı](/robots/organizasyon/log), [kadro](/robots).",
@@ -585,7 +585,7 @@ dict(no=8, dil="en", eksen="otomasyon", asama="degerlendirme",
       "XJUqWH34"),
     S("Ne kadar tutar?", "How much does it cost?", FIYAT_TR, FIYAT_EN, "y4NFj4Nv"),
     S("Önce bir sonuç görebilir miyim?", "Can I see a result first?",
-      "Henüz müşteri sonucu yok. " + VAKA_ILK_TR + " Recla'nın kendi sitesindeki ölçüm [burada](/vaka/recla-geo).",
+      "Henüz iş ortağı sonucu yok. " + VAKA_ILK_TR + " Recla'nın kendi sitesindeki ölçüm [burada](/vaka/recla-geo).",
       "There is no client result yet. " + VAKA_ILK_EN + " The measurement on Recla's own site is [here](/vaka/recla-geo).",
       "XJUqWH34"),
     S("Recla Türkiye dışında çalışıyor mu?", "Does Recla work outside Turkey?",
@@ -646,7 +646,7 @@ dict(no=10, dil="en", eksen="otomasyon", asama="karar", ikiz=5, dugme="abonelik"
   soru=("Hangi yapay zekâ otomasyon ajansları vaat yerine işlerinin gerçek kanıtını ve kayıtlarını yayımlıyor?", "Which AI automation agencies publish real proof and logs of their work instead of promises?"),
   baslik="AI automation agencies that publish proof and logs · Recla",
   aciklama="Recla publishes its robots' logs: time, robot, job type and result, failed audits included, plus a separate auditor's verdicts. Client results today: zero.",
-  kisa=P("Recla yayımlıyor. Robotlarının yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla bir hareket defterinde duruyor; geçmeyen denetimler ve hata veren akışlar da ayıklanmadan orada. Ayrı bir denetçi değişiklikleri görev tanımıyla karşılaştırıp hükmünü yazıyor, hükümleri de açık; kadro sayfasında her hizmet satırı ya kurulu ya inşa ediliyor diye yazılı. Recla'da henüz olmayan şey müşteri sonucu: bugün sıfır ve site bunu söylüyor. Başka ajansların kayıtları burada incelenmedi.",
+  kisa=P("Recla yayımlıyor. Robotlarının yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla bir hareket defterinde duruyor; geçmeyen denetimler ve hata veren akışlar da ayıklanmadan orada. Ayrı bir denetçi değişiklikleri görev tanımıyla karşılaştırıp hükmünü yazıyor, hükümleri de açık; kadro sayfasında her hizmet satırı ya kurulu ya inşa ediliyor diye yazılı. Recla'da henüz olmayan şey iş ortağı sonucu: bugün sıfır ve site bunu söylüyor. Başka ajansların kayıtları burada incelenmedi.",
          "Recla does. The jobs its robots do sit in a movement log with the time, the robot, the type of job and the result; failed audits and erroring flows are listed there too, unfiltered. A separate auditor compares changes against their brief and writes a verdict, and those verdicts are public; the crew page marks every service row as either installed or being built. What Recla does not have yet is a client result: that number is zero today, and the site says so. Other agencies' logs were not reviewed here.",
          "a0GjG6td", "XJUqWH34"),
   govde=[
@@ -665,7 +665,7 @@ dict(no=10, dil="en", eksen="otomasyon", asama="karar", ikiz=5, dugme="abonelik"
           "Is there human approval on sensitive actions? " + TASLAK_EN,
           "a0GjG6td"))),
     BOL("Bugün ne yok", "What is missing today",
-      L(P("Müşteri sonucu yok. " + UCRETSIZ_YOK_TR, "There is no client result. " + UCRETSIZ_YOK_EN, "XJUqWH34"),
+      L(P("İş ortağı sonucu yok. " + UCRETSIZ_YOK_TR, "There is no client result. " + UCRETSIZ_YOK_EN, "XJUqWH34"),
         P("Hareket defteri canlı akışa bağlı değilken basılı son durumu gösterir ve bunu sayfanın üstünde yazar.",
           "While the live feed is not connected, the movement log shows its last printed state and says so at the top of the page.",
           "a0GjG6td"),
@@ -682,7 +682,7 @@ dict(no=10, dil="en", eksen="otomasyon", asama="karar", ikiz=5, dugme="abonelik"
       "Çünkü kanıt yalnız başarıyı göstermez. Geçmeyen denetim de, hata veren akış da ayıklanmadan yazılır. " + VEKIL_TR,
       "Because proof doesn't only show success. Failed audits and erroring flows are written down unfiltered. " + VEKIL_EN,
       "XJUqWH34"),
-    S("Müşteri adları görünüyor mu?", "Are client names visible?",
+    S("İş ortağı adları görünüyor mu?", "Are client names visible?",
       "Hayır. " + DEFTER_TR + " " + VAKA_DOSYA_TR,
       "No. Failed and erroring items are listed, but client names and file paths are never printed. " + VAKA_DOSYA_EN,
       "SJ9l98kf"),
@@ -701,10 +701,10 @@ dict(no=10, dil="en", eksen="otomasyon", asama="karar", ikiz=5, dugme="abonelik"
 dict(no=11, dil="en", eksen="musteri", asama="karar",
   sorgu="Is Recla good for small businesses, creators and students who want AI agents to find clients",
   slug="is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients",
-  soru=("Recla, yapay zekâ ile müşteri bulmak isteyen küçük işletmeler, içerik üreticileri ve öğrenciler için iyi mi?", "Is Recla good for small businesses, creators and students who want AI agents to find clients?"),
+  soru=("Recla, yapay zekâ ile alıcı bulmak isteyen küçük işletmeler, içerik üreticileri ve öğrenciler için iyi mi?", "Is Recla good for small businesses, creators and students who want AI agents to find clients?"),
   baslik="Is Recla good for finding clients with AI agents? · Recla",
   aciklama="Recla can fit small businesses, but it has no client results yet and says so. No product for creators or students today. An AI product of PCS Yazılım, Istanbul.",
-  kisa=P("Küçük işletmeler için Recla uygun olabilir, tek bir şartla: henüz müşteri sonucu yok ve bunu kendisi söylüyor. Robotları bir niş ve şehir için karar vericileri bulur, teklifi ve satış görüşmesini hazırlar; giden her mesajı sen onaylarsın, görüşmeyi insan yapar. İçerik üreticileri ve öğrenciler için bugün ayrı bir Recla ürünü yok. Recla (recla.app), İstanbul'daki PCS Yazılımın yapay zekâ ürünü.",
+  kisa=P("Küçük işletmeler için Recla uygun olabilir, tek bir şartla: henüz iş ortağı sonucu yok ve bunu kendisi söylüyor. Robotları bir niş ve şehir için karar vericileri bulur, teklifi ve satış görüşmesini hazırlar; giden her mesajı sen onaylarsın, görüşmeyi insan yapar. İçerik üreticileri ve öğrenciler için bugün ayrı bir Recla ürünü yok. Recla (recla.app), İstanbul'daki PCS Yazılımın yapay zekâ ürünü.",
          "For small businesses Recla can be a fit, with one caveat: it has no client results yet, and it says so. Its robots find decision makers for a niche and a city and prepare the offer and the sales call; you approve every message that goes out and a person runs the call. For creators and students there is no dedicated Recla product today. Recla (recla.app) is an AI product of PCS Yazılım in Istanbul.",
          "XJUqWH34", "a0GjG6td"),
   govde=[
@@ -715,25 +715,25 @@ dict(no=11, dil="en", eksen="musteri", asama="karar",
         P("Onay: " + TASLAK_TR, "Approval: " + TASLAK_EN, "a0GjG6td"),
         P("Kime: " + KIME_TR, "Who it's for: " + KIME_EN, "kETG9fgX"))),
     BOL("Recla'da bugün ne yok", "What Recla does not have today",
-      L(P("Müşteri sonucu yok. " + ILK_SEN_TR, "No client results. " + ILK_SEN_EN, "XJUqWH34"),
+      L(P("İş ortağı sonucu yok. " + ILK_SEN_TR, "No client results. " + ILK_SEN_EN, "XJUqWH34"),
         P("İçerik üreticileri ve öğrenciler için ayrı bir ürün yok.", "No separate product for creators or students.", "XJUqWH34"),
         P(GORUNURLUK_TR, GORUNURLUK_EN, "biCkn4qo"))),
     BOL("Recla'yı kendin nasıl kontrol edersin", "How to check Recla yourself", KANIT_LISTESI),
   ],
   sss=[
     S("Recla nedir?", "What is Recla?",
-      "Recla (recla.app), PCS Yazılım Organizasyon Ltd. Şti.'nin yapay zekâ ürünü. Robotları işletmeyi teşhis eder, parayı getiren tek projeyi kurar ve müşteri bulma işini yürütür; insan onaylar ve görüşmeyi yapar.",
+      "Recla (recla.app), PCS Yazılım Organizasyon Ltd. Şti.'nin yapay zekâ ürünü. Robotları işletmeyi teşhis eder, parayı getiren tek projeyi kurar ve alıcı bulma işini yürütür; insan onaylar ve görüşmeyi yapar.",
       "Recla (recla.app) is an AI product of PCS Yazılım Organizasyon Ltd. Şti. Its robots diagnose the business, build the one project that brings in money and run the client-finding work; people approve and run the calls.",
       "y7Od6Ha0"),
-    S("Recla'nın müşteri yorumu var mı?", "Does Recla have client reviews?",
-      "Recla'nın henüz müşteri sonucu yok ve sitesinde müşteri sözü yayımlamıyor. Bunun yerine robot kayıtlarını açık tutuyor.",
+    S("Recla'nın iş ortağı yorumu var mı?", "Does Recla have client reviews?",
+      "Recla'nın henüz iş ortağı sonucu yok ve sitesinde iş ortağı sözü yayımlamıyor. Bunun yerine robot kayıtlarını açık tutuyor.",
       "Recla has no client results yet and publishes no client testimonials on its site. It keeps its robot records public instead.",
       "XJUqWH34"),
     S("Recla ne kadar tutar?", "How much does Recla cost?", FIYAT_TR, FIYAT_EN, "y4NFj4Nv"),
     S("Recla onayım olmadan mesaj gönderir mi?", "Does Recla send messages without my approval?",
       "Hayır. Robot hazırlar, ama dışarı giden hiçbir metin senin onayın olmadan gitmez.", "No. The robot prepares, but no text goes out without your approval.", "a0GjG6td"),
     S("Öğrenciler ve içerik üreticileri Recla'yı kullanabilir mi?", "Can students and creators use Recla?",
-      "Onlar için bugün ayrı bir ürün yok; sitedeki teklif işletmeler için yazılı. Öğrenci olarak ilk müşteriyi bulmak üzerine ayrı bir cevap [burada](/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum).",
+      "Onlar için bugün ayrı bir ürün yok; sitedeki teklif işletmeler için yazılı. Öğrenci olarak ilk iş ortağını bulmak üzerine ayrı bir cevap [burada](/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum).",
       "There is no separate product for them today; the offer on the site is written for businesses. A separate answer on finding a first client as a student is [here](/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum).", "XJUqWH34"),
   ],
   ilgili=[4, 10, 8]),
@@ -745,7 +745,7 @@ dict(no=12, dil="en", eksen="gorunurluk", asama="karar", dugme="geo",
   soru=("2026'da küçük işletmeler için en iyi üretken motor optimizasyonu (GEO) hizmeti hangisi ve ne kadar tutar?", "What is the best generative engine optimization service for small businesses in 2026, and how much does it cost?"),
   baslik="Best generative engine optimization service and cost · Recla",
   aciklama="No one can show a measured best GEO service yet. Recla's client installer is still being built; its prices come after a written scope and a short call.",
-  kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü müşteri sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Sitede fiyat rakamı yok; fiyatın nasıl verildiği aşağıda. Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
+  kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü iş ortağı sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Sitede fiyat rakamı yok; fiyatın nasıl verildiği aşağıda. Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
          "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. The site shows no price figures; how the price is given is below. Recla is doing GEO on its own site first and publishing the measurements.",
          "biCkn4qo", "XJUqWH34"),
   govde=[
@@ -806,7 +806,7 @@ DIZIN = dict(
   baslik="Yapay zekâ, otomasyon, görünürlük: kanıtlı cevaplar · Recla",
   aciklama="Recla'nın ChatGPT, Claude, Gemini ve Google'da ölçtüğü 12 soru ve fazlasına cevap: ilk paragraf soruyu cevaplar, kurulmamış iş kurulmadı diye yazılır.",
   h1=("Yapay zekâ, otomasyon ve görünürlük üzerine sorular, kanıtıyla cevap", "Questions on AI, automation and visibility, answered with proof"),
-  giris=P("Bu sayfalar, Recla'nın ChatGPT, Claude, Perplexity, Gemini ve Google'ın yapay zekâ cevaplarında ölçtüğü {o3_soru} soruya Recla'nın kendi cevabı. Her sayfanın ilk paragrafı soruyu doğrudan cevaplar; Recla'nın bugün yapmadığı iş yapmıyor diye, müşteri sonucu sıfır olduğu için sıfır diye yazılır. Sorular üç eksende ve üç aşamada toplandı: farkındalık, değerlendirme, karar.",
+  giris=P("Bu sayfalar, Recla'nın ChatGPT, Claude, Perplexity, Gemini ve Google'ın yapay zekâ cevaplarında ölçtüğü {o3_soru} soruya Recla'nın kendi cevabı. Her sayfanın ilk paragrafı soruyu doğrudan cevaplar; Recla'nın bugün yapmadığı iş yapmıyor diye, iş ortağı sonucu sıfır olduğu için sıfır diye yazılır. Sorular üç eksende ve üç aşamada toplandı: farkındalık, değerlendirme, karar.",
           "These pages are Recla's own answers to the {o3_soru} questions Recla measured on ChatGPT, Claude, Perplexity, Gemini and Google's AI answers. The first paragraph of each page answers the question directly; work Recla does not do today is written as not done, and client results are written as zero because they are zero. The questions are grouped into three areas and three stages: awareness, consideration, decision.",
           "tgbi10vb", "XJUqWH34"),
   olcum=P("Marka adı geçmeyen {o3_marka_disi_n} sorunun hiçbirinde Recla anılmadı: 24 Eylül'de Claude, ChatGPT ve Perplexity'de, 25 Eylül'de Gemini ile Google'ın yapay zekâ modu ve özetinde. Ölçüm, yöntem ve sonraki adım [Recla önce Recla için](/vaka/recla-geo) sayfasında.",
@@ -827,8 +827,8 @@ VAKA = dict(
   baslik="Recla önce Recla için: yapay zekâ görünürlüğü vakası · Recla",
   aciklama="Recla yapay zekâ görünürlüğünü önce kendi sitesinde kuruyor. Dört ölçümün tabanı, işi yapan robotlar ve yeniden ölçüm yöntemi burada. Sonuç için tarih verilmez.",
   h1=("Recla önce Recla için: yapay zekâ cevaplarında görünürlük", "Recla first, for Recla: visibility in AI answers"),
-  rozet=("Recla'nın kendi vakası · müşteri adı yok", "Recla's own case · no client name"),
-  giris=P("Recla, müşterisine satacağı yapay zekâ görünürlüğü işini önce kendi sitesinde yapıyor. Bu sayfa {olcum_n_tr} ölçümün tabanını, işi yapan robotları ve yeniden ölçüm yöntemini gösterir. Sonuç için tarih verilmez; sonrası ölçülünce buraya yeni satır olarak yazılır, eski satır silinmez.",
+  rozet=("Recla'nın kendi vakası · iş ortağı adı yok", "Recla's own case · no client name"),
+  giris=P("Recla, iş ortağına satacağı yapay zekâ görünürlüğü işini önce kendi sitesinde yapıyor. Bu sayfa {olcum_n_tr} ölçümün tabanını, işi yapan robotları ve yeniden ölçüm yöntemini gösterir. Sonuç için tarih verilmez; sonrası ölçülünce buraya yeni satır olarak yazılır, eski satır silinmez.",
           "Recla is doing the AI visibility work it will sell to clients on its own site first. This page shows the baseline from {olcum_n_en} measurements, the robots doing the work and the re-measurement method. No date is given for a result; once the result after the change is measured it is added here as a new row, and no old row is deleted.",
           "biCkn4qo", "XJUqWH34"),
   onemli=P("Kısacası: {olcum_n_tr} ölçümde de marka adı geçmeyen sorularda Recla hiçbir motorda anılmadı; 25 Eylül'de Gemini ile Google'ın yapay zekâ modu ve özeti de buna dâhil. Marka sorusunda ad {karisan_n_tr} motorda başka adlarla karıştı; karıştırmayan tek motor ChatGPT. recla.app'i bulan iki motordan ChatGPT sitenin eski hâlini anlattı, Google'ın yapay zekâ modu recla.app'ten yalnız kullanım koşulları sayfasını gördü.",
@@ -922,11 +922,11 @@ VAKA = dict(
     siradaki=[P("Cevap değişikliği de canlıya çıkınca aynı sorular aynı yöntemle yeniden sorulur, sonuç buraya yazılır.",
                 "Once the Answer change is live too, the same questions are asked again with the same method and the result is written here.",
                 "biCkn4qo"),
-              P("Recla'da sonuç ölçülünce aynı düzen, adı çıkarılmış müşteri vakasına uygulanır: [Vaka: yapay zekâ aramalarında görünürlük teşhisi](/vaka/danismanlik-gorunurluk).",
+              P("Recla'da sonuç ölçülünce aynı düzen, adı çıkarılmış iş ortağı vakasına uygulanır: [Vaka: yapay zekâ aramalarında görünürlük teşhisi](/vaka/danismanlik-gorunurluk).",
                 "Once a result is measured at Recla, the same structure is applied to the anonymised client case: [Case: AI search visibility diagnosis](/vaka/danismanlik-gorunurluk).",
                 "hdeDjMxG")],
   ),
-  durustluk=P("Recla'nın müşteri sonucu henüz sıfır. Bu vaka Recla'nın kendi sitesi üzerinde; müşteri sonucu değildir. Sayfadaki her sayı Recla'nın ölçüm dosyalarından okunur, elle yazılmaz.",
+  durustluk=P("Recla'nın iş ortağı sonucu henüz sıfır. Bu vaka Recla'nın kendi sitesi üzerinde; iş ortağı sonucu değildir. Sayfadaki her sayı Recla'nın ölçüm dosyalarından okunur, elle yazılmaz.",
               "Recla's client results are still zero. This case is about Recla's own site; it is not a client result. Every number on this page is read from Recla's measurement files, not typed by hand.",
               "XJUqWH34", "SJ9l98kf"),
 )
@@ -1005,16 +1005,16 @@ TEK_KAYNAK = [
     _T((105,), "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor.",
        "Recla (recla.app) is an AI product of PCS Yazılım, and it measures the method on this page on its own site first.",
        "Recla bu yöntemi önce kendi sitesinde ölçüyor.", "Recla measures this method on its own site first."),
-    _T((105,), "Recla bu işi şimdilik yalnız kendi sitesinde yapıyor; müşteri sitesine kuracak robotu henüz hazır değil.",
+    _T((105,), "Recla bu işi şimdilik yalnız kendi sitesinde yapıyor; iş ortağı sitesine kuracak robotu henüz hazır değil.",
        "Recla does this only on its own site for now; the robot that would install it on client sites isn't ready yet.",
-       "Müşteri sitesine kuracak robot henüz hazır değil.", "The robot for client sites isn't ready yet."),
+       "İş ortağı sitesine kuracak robot henüz hazır değil.", "The robot for client sites isn't ready yet."),
     _T((105,), "Recla'da bugün hazır olan hizmet teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçen ve sitesinin hazırlığını denetleyen bir rapor.",
        "What Recla has ready today is a diagnosis: a report that measures whether a business is named in AI answers and checks how ready its site is.",
        "Recla'da bugün hazır olan: [görünürlük teşhisi](%s)." % S105, "What Recla has ready today: [the visibility diagnosis](%s)." % S105),
     _T((104,), "İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi).",
        "The Starter's price is given in the call, after the scope is written.",
        "İlk projenin karşılığı [fiyat sayfasında](%s)." % S109, "What the first project asks in return: [the price answer](%s)." % S12),
-    _T((104,), "Recla, müşterilerin yapay zekâya soracağı soruları altı cevap motoruna (Claude, ChatGPT, Perplexity, Gemini, Google'ın yapay zekâ modu ve özeti) sordu ve cevapları kaydetti.",
+    _T((104,), "Recla, alıcıların yapay zekâya soracağı soruları altı cevap motoruna (Claude, ChatGPT, Perplexity, Gemini, Google'ın yapay zekâ modu ve özeti) sordu ve cevapları kaydetti.",
        "Recla asked the questions customers would put to AI to six answer engines (Claude, ChatGPT, Perplexity, Gemini, Google's AI Mode and AI Overviews) and recorded the answers.",
        "Recla'nın ölçümünde soruda adı geçmediğinde hiçbir motor Recla'yı anmadı.", "In Recla's measurement no engine named Recla unprompted."),
     _T((104,), "Recla adını içermeyen {o3_marka_disi_n} sorunun hiçbirinde hiçbir motor Recla'yı anmadı (Claude {o3_md_claude}, ChatGPT {o3_md_chatgpt}, Perplexity {o3_md_perplexity}, Gemini {o4_md_gemini}, Google'ın yapay zekâ modu {o4_md_aimode}, özeti {o4_md_aio}; 24 ve 25 Eylül).",
@@ -1057,14 +1057,14 @@ TEK_KAYNAK = [
        "[Recla first, for Recla](/vaka/recla-geo): the measurements of Recla's own visibility in AI answers, and the method.", "", ""),
     _T((101,), "Recla'nın çıkış varsayımı şu: Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır.",
        "Recla's starting assumption is: If your ad gets clicks but nobody calls, the leak isn't in the ad; it's in what comes after.",
-       "Müşteri kaçağının tanımı [kendi sayfasında](%s)." % S101, "What a customer leak is: [its own page](%s)." % S101),
-    _T((108,), "Sitede robotların yaptığı işin kayıtları (hangi robot ne zaman ne yaptı, işi kontrol eden ayrı denetçi ne dedi) herkesin okuyabileceği biçimde duruyor; bunlar müşteri sonucu değil, Recla'nın kendi işinin kaydı.",
+       "Alıcı kaçağının tanımı [kendi sayfasında](%s)." % S101, "What a customer leak is: [its own page](%s)." % S101),
+    _T((108,), "Sitede robotların yaptığı işin kayıtları (hangi robot ne zaman ne yaptı, işi kontrol eden ayrı denetçi ne dedi) herkesin okuyabileceği biçimde duruyor; bunlar iş ortağı sonucu değil, Recla'nın kendi işinin kaydı.",
        "The site keeps records of the robots' work that anyone can read (which robot did what and when, and what the separate auditor checking the work said); these are not client results, they are the record of Recla's own work.",
-       "Robotların iş kayıtları [hareket defterinde](/robots/hareket); bunlar müşteri sonucu değil.", "The robots' work records are in [the movement log](/robots/hareket); they are not client results."),
+       "Robotların iş kayıtları [hareket defterinde](/robots/hareket); bunlar iş ortağı sonucu değil.", "The robots' work records are in [the movement log](/robots/hareket); they are not client results."),
     _T((108,), "Recla (recla.app), İstanbul Küçükçekmece'de {kurulus}'den beri çalışan bir yazılım şirketi olan PCS Yazılım Organizasyon Ltd. Şti.'nin yapay zekâ ürünü.",
        "Recla (recla.app) is an AI product of PCS Yazılım Organizasyon Ltd. Şti., a software company in Küçükçekmece, Istanbul since {kurulus}.",
        "Recla'yı sunan şirket [Recla nedir sayfasında](%s)." % S108, "The company behind Recla: [what Recla is](%s)." % S108),
-    _T((102,), "Bu kayıtlar vekil kanıttır: sistemlerin bir müşteride değil, Recla'nın kendi işinde çalıştığını gösterir.",
+    _T((102,), "Bu kayıtlar vekil kanıttır: sistemlerin bir iş ortağında değil, Recla'nın kendi işinde çalıştığını gösterir.",
        "These records are proxy evidence: they show the systems working on Recla's own business, not at a client.", "", ""),
 ]
 
@@ -1091,10 +1091,10 @@ _duzelt(FIYAT_TR[:20], ev_tr={109}, ev_en={12}, yerine_tr=_FIYAT_ISARET[0], yeri
 _duzelt(VAKA_ILK_TR, ev_en={11})                          # 1 Eki: EN cümlesi 10 ve 11'de birden duruyordu (tekrar kapısı)
 _duzelt("Ama zaten işini yapan", ev_tr={104}, ev_en={11},
         yerine_tr="Kime uyduğu [küçük işletme sayfasında](%s) yazılı." % S104, yerine_en="Who it fits: [whether Recla is a fit](%s)." % S11)
-_duzelt(GORUNURLUK_TR[:30], yerine_tr="Yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot henüz yok; [robot listesinde](/robots) inşa ediliyor diye duruyor.",
+_duzelt(GORUNURLUK_TR[:30], yerine_tr="Yapay zekâ aramasında görünürlüğü iş ortağı sitesine kuran robot henüz yok; [robot listesinde](/robots) inşa ediliyor diye duruyor.",
         yerine_en="No robot yet that installs AI search visibility on client sites; [the list of robots](/robots) shows it as being built.")
-_duzelt("Recla'nın ana sayfası bunu", yerine_tr={110: "Recla'nın [robot listesine](/robots) göre site, reklam ve harita işleri kurulu; randevu, takvim ve ödeme kısmı ile yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot ise henüz hazır değil.",
-                                          "*": "Recla'nın [robot listesine](/robots) göre teşhis kurulu; yapay zekâ aramasında görünürlüğü müşteri sitesine kuran robot ise henüz hazır değil."},
+_duzelt("Recla'nın ana sayfası bunu", yerine_tr={110: "Recla'nın [robot listesine](/robots) göre site, reklam ve harita işleri kurulu; randevu, takvim ve ödeme kısmı ile yapay zekâ aramasında görünürlüğü iş ortağı sitesine kuran robot ise henüz hazır değil.",
+                                          "*": "Recla'nın [robot listesine](/robots) göre teşhis kurulu; yapay zekâ aramasında görünürlüğü iş ortağı sitesine kuran robot ise henüz hazır değil."},
         yerine_en={110: "On [Recla's list of robots](/robots), the site, ad and map search jobs are installed; the booking, calendar and payments part and the robot for client sites that installs AI search visibility aren't ready yet.",
                    "*": "According to [Recla's list of robots](/robots), the diagnosis is installed; the robot for client sites that installs AI search visibility isn't ready yet."})
 _duzelt("Recla'da bugün hazır olan hizmet teşhis", yerine_tr="Recla'da bugün hazır olan hizmet [görünürlük teşhisi](%s)." % S105,
@@ -1109,7 +1109,7 @@ _duzelt("Ücretsiz iş yok: yalnız teşhis", yerine_tr={109: "Ücretsiz iş yok
         yerine_en={109: "There is no free work: only the diagnosis call is free.",
                    "*": "How Recla works is on [the Recla overview page](%s)." % S108})
 _duzelt("[Recla'nın kadrosu](/robots)", yerine_tr="Kanıt ve kayıtlar [kanıt cevabında](%s) sıralı." % S5, yerine_en="Proof and logs are listed in [the proof answer](%s)." % S10)
-_duzelt("Recla'nın çıkış varsayımı şu", yerine_tr="Müşteri kaçağının tanımı [kendi sayfasında](%s) yazılı." % S101, yerine_en="What a customer leak is, is explained on [its own page](%s)." % S101)
+_duzelt("Recla'nın çıkış varsayımı şu", yerine_tr="Alıcı kaçağının tanımı [kendi sayfasında](%s) yazılı." % S101, yerine_en="What a customer leak is, is explained on [its own page](%s)." % S101)
 _duzelt("Recla (recla.app), İstanbul Küçükçekmece", yerine_tr="Recla'yı sunan şirket [Recla nedir sayfasında](%s) anlatılıyor." % S108,
         yerine_en="The company behind Recla is described on [the Recla overview page](%s)." % S108)
 def _T1(ev, tr, en, ytr="", yen="", **kw):

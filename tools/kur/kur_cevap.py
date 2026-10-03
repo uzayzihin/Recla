@@ -1509,7 +1509,7 @@ def vaka_sayfasi(Y, M):
                 S.s("Sıradaki", "Next"), liste(no["siradaki"])),
              '<section class="bolum"><h2>%s</h2><p>%s%s</p><p>%s</p></section>'
              % (S.s("Dürüstlük", "Honesty"), S.s(V["durustluk"]["tr"], V["durustluk"]["en"]), S.iz(V["durustluk"]["iz"]),
-                S.s("Aynı yöntemin bir müşteride uygulanışı, adı çıkarılmış: [Vaka: yapay zekâ aramalarında görünürlük teşhisi](/vaka/danismanlik-gorunurluk). Hedef sorulara cevaplar: [Cevaplar](/cevaplar).",
+                S.s("Aynı yöntemin bir iş ortağında uygulanışı, adı çıkarılmış: [Vaka: yapay zekâ aramalarında görünürlük teşhisi](/vaka/danismanlik-gorunurluk). Hedef sorulara cevaplar: [Cevaplar](/cevaplar).",
                     "The same method applied to a client, anonymised: [Case: AI search visibility diagnosis](/vaka/danismanlik-gorunurluk). Answers to the target questions: [Answers](/cevaplar).")),
              son_bolum(S, alt=False), imza(S), "</main>"]
     title, desc = V["baslik"], V["aciklama"]
@@ -1705,7 +1705,7 @@ def kisi_musteri_kapisi(ad, doc, maske):
             dur("%s: görünen metinde kişi adı" % ad)
     for alan, x in maske:
         if katla(x) in katla(doc) or katla(x) in katla(html.unescape(doc)):
-            dur("%s: müşteri adı maskesi (%s) sayfada" % (ad, alan))
+            dur("%s: iş ortağı adı maskesi (%s) sayfada" % (ad, alan))
 
 def dayanak_kapisi(ad, S):
     D = json.loads(DAYANAK.read_text(encoding="utf-8"))["kimlikler"]
@@ -1863,7 +1863,7 @@ def ek_kapisi():
         dur("cevap adresi tekil değil")
     for s in tum():
         if s["eksen"] == "gorunurluk" and s.get("dugme") != "geo":
-            dur("%s: görünürlük sayfasında müşteri kaçağı düğmesi (sayfaya özel düğme: dugme='geo')" % s["slug"])
+            dur("%s: görünürlük sayfasında alıcı kaçağı düğmesi (sayfaya özel düğme: dugme='geo')" % s["slug"])
     cek = {s["no"]: tuple(sorted(set(kendi_sayfasi(s["sorgu"], "", "")[0]))) for s in tum()}
     for a in tum():
         for b in tum():
@@ -2204,7 +2204,7 @@ def uret(hedef=None, sessiz=False):
         n_ek = len(CM.SAYFALAR_EK)
         print("kapılar: site cümlesi %d birebir · sayı kaynağı · başlık/açıklama · tek h1 · kendi sayfası %d/%d (%d hedef + %d ek) · "
               "FAQPage = görünen · bağlantı (iç + dış %d adres, %d alan) · basılmaz (avukat · 6563) 0 · niyet çakışması 0 · "
-              "kişi/müşteri adı 0 · kaynak izi dayanağı · css · hareket · çip · künye · terim/ipucu · em dash 0 · "
+              "kişi/iş ortağı adı 0 · kaynak izi dayanağı · css · hareket · çip · künye · terim/ipucu · em dash 0 · "
               "K51 %d/%d (ajan muafiyeti: soru %d · adres %d · ölçüm %d · alıntı %d)"
               % (n_site, len(tum()), len(tum()), len(CM.SAYFALAR), n_ek, len({h for v in dis_say.values() for h in v}),
                  len({dis_alan(h) for v in dis_say.values() for h in v}), len(son), len(son),
@@ -2250,7 +2250,7 @@ def sina():
     _, g_ = girdi_bul(VAKA_KAYIT_DESENI, _OLCUM_KOK/"Robotlar")
     musteri = maske_dizgeleri(g_)[0][1]             # adı betikte yazılmaz, vaka girdisinden okunur
     kirmizi = [
-        ("müşteri adı (vaka maskesi)", lambda: CM.VAKA["durustluk"].update(tr=CM.VAKA["durustluk"]["tr"] + " " + musteri)),
+        ("iş ortağı adı (vaka maskesi)", lambda: CM.VAKA["durustluk"].update(tr=CM.VAKA["durustluk"]["tr"] + " " + musteri)),
         ("em dash (kısa cevap)", lambda: s(5)["kisa"].update(tr=s(5)["kisa"]["tr"] + " \u2014 ek")),
         ("sözlükte olmayan çip", lambda: s(5)["kisa"]["iz"].append("Zq7Xw2Pm")),
         ("dayanağı olmayan çip (sözlükte var)", lambda: s(5)["kisa"]["iz"].append("jmTJB6AG")),
