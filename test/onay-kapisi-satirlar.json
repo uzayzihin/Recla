@@ -1,0 +1,71 @@
+{
+  "_kaynak": "supabase/tests/onay_kapisi_sinama.py --satir-yaz (yerel PG, repo migration'ları; elle yazılmaz)",
+  "satirlar": {
+    "partisiz_outreach": {
+      "message_status": "queued",
+      "kind": "outreach",
+      "batch_id": null,
+      "batch_status": null
+    },
+    "partisiz_notice": {
+      "message_status": "queued",
+      "kind": "notice",
+      "batch_id": null,
+      "batch_status": null
+    },
+    "onayli_queued": {
+      "message_status": "queued",
+      "kind": "outreach",
+      "batch_id": "(parti kimliği)",
+      "batch_status": "approved"
+    },
+    "sending_queued": {
+      "message_status": "queued",
+      "kind": "outreach",
+      "batch_id": "(parti kimliği)",
+      "batch_status": "sending"
+    },
+    "sent_queued": {
+      "message_status": "queued",
+      "kind": "outreach",
+      "batch_id": "(parti kimliği)",
+      "batch_status": "sent"
+    },
+    "bekleyen_queued": {
+      "message_status": "queued",
+      "kind": "outreach",
+      "batch_id": "(parti kimliği)",
+      "batch_status": "awaiting_approval"
+    },
+    "taslak_parti_queued": {
+      "message_status": "queued",
+      "kind": "outreach",
+      "batch_id": "(parti kimliği)",
+      "batch_status": "draft"
+    },
+    "iptal_queued": {
+      "message_status": "queued",
+      "kind": "outreach",
+      "batch_id": "(parti kimliği)",
+      "batch_status": "cancelled"
+    },
+    "bekleyen_drafted": {
+      "message_status": "drafted",
+      "kind": "outreach",
+      "batch_id": "(parti kimliği)",
+      "batch_status": "awaiting_approval"
+    },
+    "onayli_drafted": {
+      "message_status": "drafted",
+      "kind": "outreach",
+      "batch_id": "(parti kimliği)",
+      "batch_status": "approved"
+    },
+    "onayli_failed": {
+      "message_status": "failed",
+      "kind": "outreach",
+      "batch_id": "(parti kimliği)",
+      "batch_status": "approved"
+    }
+  }
+}

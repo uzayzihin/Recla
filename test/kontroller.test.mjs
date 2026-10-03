@@ -285,6 +285,8 @@ const TEMEL = {
   // 8. adım (alıcı başına günlük temas tavanı) burada AÇIK: bugün bu alıcıya giden 0, tavan 1.
   // Tavanın kendi kırmızı/yeşil vakaları test/send-mail-kimlik.test.mjs'de.
   bugun_temas: 0, gunluk_temas_tavani: 1,
+  // 9. adım (onay kapısı) burada AÇIK: onaylı partideki queued ileti. Kendi vakaları test/send-mail-kimlik.test.mjs §5.
+  batch_id: 'dddddddd-0000-4000-8000-000000000001', batch_status: 'approved',
 };
 const kapi = (js, ek) => kos(js, { $json: { ...TEMEL, ...ek } })[0].json;
 const YOK = { email_status: null, email_status_adres: null };

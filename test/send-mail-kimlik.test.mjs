@@ -308,6 +308,8 @@ const TEMEL = {
   gate_allowed: true, gate_reason: null, checks_run: [], checks_skipped: [],
   email_status: 'good', email_status_adres: 'sukru@ornek.com.tr', email_dogrulama: null,
   bugun_temas: 0, gunluk_temas_tavani: 1,
+  // 9. adım (onay kapısı) burada AÇIK: onaylı partideki queued ileti. Kendi vakaları aşağıda (§5).
+  batch_id: 'dddddddd-0000-4000-8000-000000000001', batch_status: 'approved',
 };
 const kapi = async (ek) => (await kos(KAPI(), { $json: { ...TEMEL, ...ek } }))[0].json;
 
@@ -405,4 +407,97 @@ test('cron-retry.json: lead başına tek mesaj (aynı koşuda ikinci temas yarı
   assert.match(q, /select distinct on \(m\.lead_id\)/);
   // Kutu başına 30/gün süzgeci (B8AaLbl6) dış katmanda; lead başına tek mesaj katmanı aynen içeride
   assert.match(q, /order by m\.lead_id, m\.created_at asc\s+\) lead_basina_ilk\s+\) kutu\s+where kutu_bugun \+ kutu_sira <= 30\s+order by created_at asc\s+limit 500;/);
+});
+
+// ── 5 · ONAY KAPISI (Kapı kararı 9. adım) ────────────────────────────────────
+// Site sözü: "Onayın olmadan dışarı hiçbir mesaj gitmez." (recla.app /) · "Her taslak onayınıza tabi" (/kosullar).
+// Bulgu (3 Eki 2026, $/Bilinc/orkestra/plan-anlik/20261003-MAIL-KAPISI-SONUC.md): canlı Kapı 1. adımda yalnız
+// sent/delivered/read/suppressed/blocked durduruyordu; 'drafted' iletiyi canlı düğümün birebir kopyası GEÇİRDİ.
+// İzin listesi, varsayılan RET: gönderilebilir tek durum 'queued'; partili ileti onaylı partide
+// (approved · sending · sent = cron-retry.json süzgeci); partisiz ileti yalnız alıcının istediği (kind='notice').
+const ONAY = [
+  // [ad, satır farkı, beklenen block_reason (null = gider)]
+  ['drafted (sahip onaylamadı) — KIRMIZI ÖRNEK', { message_status: 'drafted' }, 'not_approved_status_drafted'],
+  ['failed (sahip kuyrukta atladı)', { message_status: 'failed' }, 'not_approved_status_failed'],
+  ['received (GELEN ileti)', { message_status: 'received' }, 'not_approved_status_received'],
+  ['bounced', { message_status: 'bounced' }, 'not_approved_status_bounced'],
+  ['durum NULL', { message_status: null }, 'not_approved_status_null'],
+  ['durum büyük harf QUEUED (enum dışı)', { message_status: 'QUEUED' }, 'not_approved_status_QUEUED'],
+  ['parti onay bekliyor', { batch_status: 'awaiting_approval' }, 'batch_not_approved'],
+  ['parti taslak', { batch_status: 'draft' }, 'batch_not_approved'],
+  ['parti iptal', { batch_status: 'cancelled' }, 'batch_not_approved'],
+  ['parti satırı yok (left join NULL)', { batch_status: null }, 'batch_not_approved'],
+  ['parti durumu büyük harf APPROVED', { batch_status: 'APPROVED' }, 'batch_not_approved'],
+  ['partisiz outreach', { batch_id: null, batch_status: null }, 'no_approval_record'],
+  ['partisiz followup', { batch_id: null, batch_status: null, kind: 'followup' }, 'no_approval_record'],
+  ['partisiz kind boş', { batch_id: null, batch_status: null, kind: null }, 'no_approval_record'],
+  ['eski sorgu (batch_id alanı yok)', { batch_id: undefined, batch_status: undefined, _sil: ['batch_id', 'batch_status'] }, 'approval_unknown'],
+  ['eski sorgu (yalnız batch_status yok)', { _sil: ['batch_status'] }, 'approval_unknown'],
+  ['onaylı parti · queued', {}, null],
+  ['parti sending · queued', { batch_status: 'sending' }, null],
+  ['parti sent · queued (kısmi gönderim sonrası kalan)', { batch_status: 'sent' }, null],
+  ['partisiz notice (teşhis formu onayı, alıcı istedi)', { batch_id: null, batch_status: null, kind: 'notice' }, null],
+];
+const onayKapi = async (ek) => {
+  const satir = { ...TEMEL, ...ek };
+  for (const a of ek._sil || []) delete satir[a];
+  delete satir._sil;
+  return (await kos(KAPI(), { $json: satir }))[0].json;
+};
+
+test('onay kapısı: kırmızı örnek drafted GEÇMEZ · izin listesi varsayılan RET · yeşil queued+onaylı parti', async (t) => {
+  const yanlis = [];
+  for (const [ad, ek, bek] of ONAY) {
+    const r = await onayKapi(ek);
+    const gercek = r.can_send ? null : r.block_reason;
+    if (gercek !== bek) yanlis.push(`${ad}: ${gercek} (beklenen ${bek})`);
+  }
+  const k = ONAY.filter((x) => x[2] !== null).length;
+  t.diagnostic(`onay: ${k} kırmızı + ${ONAY.length - k} yeşil · yanlış ${yanlis.length}`);
+  assert.deepEqual(yanlis, []);
+});
+
+test('onay kapısı: GERÇEK sorgu satırlarıyla (supabase/tests/onay_kapisi_sinama.py --satir-yaz)', async (t) => {
+  const F = JSON.parse(fs.readFileSync(path.join(KOK, 'test', 'onay-kapisi-satirlar.json'), 'utf8'));
+  const BEK = {
+    partisiz_outreach: 'no_approval_record', partisiz_notice: null,
+    onayli_queued: null, sending_queued: null, sent_queued: null,
+    bekleyen_queued: 'batch_not_approved', taslak_parti_queued: 'batch_not_approved', iptal_queued: 'batch_not_approved',
+    bekleyen_drafted: 'not_approved_status_drafted', onayli_drafted: 'not_approved_status_drafted',
+    onayli_failed: 'not_approved_status_failed',
+  };
+  assert.deepEqual(Object.keys(F.satirlar).sort(), Object.keys(BEK).sort());
+  for (const [ad, satir] of Object.entries(F.satirlar)) {
+    // Gerçek satır TEMEL'in onay alanlarını EZER (batch_id null dahil); öteki kapılar açık kalır.
+    const r = await kapi(satir);
+    assert.equal(r.can_send ? null : r.block_reason, BEK[ad], `${ad}: ${JSON.stringify(satir)}`);
+  }
+  t.diagnostic('gerçek satır: 11 vaka · drafted/failed/onaysız parti/partisiz outreach durur · onaylı parti + notice gider');
+});
+
+test('onay kapısı: kalıcı engeller önce (durum yazımı değişmez) · onaysızda durum DEĞİŞMEZ · 422 · THROW yok', async () => {
+  const d = oku(MO);
+  const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
+  // Öncelik: ret/İYS/künye/temas önce yakalanır; onaysız taslak bastırılmış alıcıdaysa sebep 'suppressed' kalır.
+  assert.equal((await onayKapi({ message_status: 'drafted', suppressed: true })).block_reason, 'suppressed');
+  assert.equal((await onayKapi({ message_status: 'drafted', mersis_no: null })).block_reason, 'legal_identity_incomplete');
+  assert.equal((await onayKapi({ message_status: 'drafted', bugun_temas: 1 })).block_reason, 'daily_touch_cap');
+  // Onaysız taslak onay kuyruğunda KALIR: block_status = mesajın kendi durumu.
+  const g = await onayKapi({ message_status: 'drafted' });
+  assert.equal(g.block_status, 'drafted');
+  const { dizi } = pgArgumanlar(d, 'messages.status = blocked/suppressed', null, { $json: g });
+  assert.deepEqual(kopya(dizi.slice(0, 3)), [UUID, 'drafted', 'not_approved_status_drafted']);
+  assert.equal((await onayKapi({ batch_status: 'awaiting_approval' })).block_status, 'queued');
+  const yanit = (sebep) => ifadeCoz(by['Respond: engellendi'].parameters.responseCode,
+    { $: () => ({ first: () => ({ json: { block_reason: sebep } }) }) }, 'Respond: engellendi');
+  for (const s of ['not_approved_status_drafted', 'batch_not_approved', 'no_approval_record', 'approval_unknown']) {
+    assert.equal(yanit(s), 422, s);
+  }
+  const at = by['Uyum ihlali -> THROW'].parameters.jsCode;
+  const r = (await kos(at, { $: () => ({ first: () => ({ json: g }) }) }))[0].json;
+  assert.deepEqual(r, { ok: false, reason: 'not_approved_status_drafted', thrown: false });
+  // Sorgu onayı GERÇEKTEN taşır: parti + durumu, left join (partisiz ileti satır kaybetmez).
+  const q = by['Mesaj + owner + alias'].parameters.query;
+  assert.match(q, /\bm\.batch_id,\s*\n\s*b\.status::text\s+as batch_status,/);
+  assert.match(q, /left join batches b on b\.id = m\.batch_id\n/);
 });
