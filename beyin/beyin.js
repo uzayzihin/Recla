@@ -98,19 +98,23 @@
     tuval.width = Math.round(W*d); tuval.height = Math.round(H*d); tuval.style.height = H + "px";
     c.setTransform(d,0,0,d,0,0);
     var L = {W:W,H:H,yatay:yatay};
+    // Küme etiketleri robotun (logo kutusu S×S) dışında, üstünde ve altında birer bantta: bant = yazı + 6 px boşluk. Robot bu iki bandın arasına sığacak kadar.
+    L.lf = yatay ? 11 : 10; var bant = L.lf + 6;
     if (yatay){
-      L.S = Math.min(H*0.86, W*0.44); L.kx = W*0.40; L.ky = H*0.5;
+      L.kx = W*0.40; L.ky = H*0.5;
+      L.S = Math.min(W*0.44, H - 2*(52 + bant));  // üstte başlık + sayı satırı 16-46 px
       L.girdi = {x:W*0.05, y:H*0.5}; L.kapi = {x:W*0.75, y1:H*0.26, y2:H*0.74}; L.cikti = {x:W*0.93, y:H*0.5};
     } else {
-      L.S = Math.min(W*0.84, H*0.5); L.kx = W*0.5; L.ky = H*0.37;
+      L.kx = W*0.5; L.ky = H*0.37;
       L.girdi = {x:W*0.5, y:H*0.04}; L.kapi = {y:H*0.73, x1:W*0.2, x2:W*0.8}; L.cikti = {x:W*0.5, y:H*0.92};
+      L.S = Math.min(W*0.84, H*0.5, 2*(L.ky - (L.girdi.y + 14 + bant)), 2*((L.kapi.y - 24 - bant) - L.ky));  // GİRDİ yazısının altı, kapı yazısının üstü
     }
     L.u = L.S/100; L.ox = L.kx - 50*L.u; L.oy = L.ky - 50*L.u;
     duzen = L; noktalarKur();
   }
   function k2e(x,y){ return {x: duzen.ox + x*duzen.u, y: duzen.oy + y*duzen.u}; }
 
-  // Kümeler: alın bandında 4, çene bandında 4 (gözler ve ağız logodaki yerinde). Etiketler kafanın geniş yerinde: gözün üstü, ağzın altı.
+  // Kümeler: alın bandında 4, çene bandında 4 (gözler ve ağız logodaki yerinde). Etiketler robotun dışında: alın kümeleri üstte, çene kümeleri altta (etiketYerleri).
   function kumeKutusu(i){
     var sira = i < 4 ? 0 : 1, j = i % 4;
     return {x1: 13 + j*19, x2: 13 + j*19 + 17, y1: sira ? 73 : 13, y2: sira ? 87 : 27.2};
@@ -155,6 +159,27 @@
     c.drawImage(g, L.ox, L.oy, L.S, L.S); c.restore();
   }
 
+  // Etiket yerleri: her küme etiketi kendi kümesinin hizasında, robot kutusunun dışında (alın kümeleri üst bantta, çene kümeleri alt bantta).
+  //   Bantın ortası (kx ± 8 px) boş kalır: GİRDİ/ÇIKTI ve ödül çizgileri robota oradan girer. Sol çift sağa, sağ çift sola dayanmaz; aralarında 10 px.
+  function etiketYerleri(L, mono){
+    var liste = [];
+    c.font = "600 " + L.lf + "px " + mono;
+    [0,1].forEach(function(sira){
+      var g = [0,1,2,3].map(function(j){
+        var k = KUMELER[sira*4 + j], kume = noktalar[k[0]]; if (!kume) return null;
+        var b = kume.kutu, t = kisa(k) + " " + kume.n;
+        return {t:t, w:c.measureText(t).width, m:k2e((b.x1+b.x2)/2, 0).x, alt:sira === 1};
+      });
+      if (g.some(function(e){ return !e; })) return;
+      g[1].x = Math.min(g[1].m + g[1].w/2, L.kx - 8) - g[1].w;
+      g[0].x = Math.min(g[0].m + g[0].w/2, g[1].x - 10) - g[0].w;
+      g[2].x = Math.max(g[2].m - g[2].w/2, L.kx + 8);
+      g[3].x = Math.max(g[3].m - g[3].w/2, g[2].x + g[2].w + 10);
+      liste = liste.concat(g);
+    });
+    return liste;
+  }
+
   function ciz(){
     if (!duzen) return;
     var L = duzen, t = T(), mono = renk("--mono"), sahne = getComputedStyle(tuval.parentNode).backgroundColor || "#1B1A17";
@@ -193,13 +218,10 @@
         kume.liste.forEach(function(v){ var e = k2e(v[0],v[1]); c.fillRect(e.x-px/2-0.4, e.y-px/2-0.4, px+0.8, px+0.8); });
         c.globalAlpha = 1;
       }
-      if (L.S >= 300){
-        var b = kume.kutu, j = kume.i % 4;
-        var lx = j === 0 ? b.x1 - 1 : (j === 3 ? b.x2 + 1 : (b.x1+b.x2)/2), lp = k2e(lx, b.y1 < 50 ? 31.2 : 69.2);
-        c.font = "600 " + Math.max(9, L.u*2.3) + "px " + mono; c.fillStyle = "rgba(27,26,23,.72)";
-        c.textBaseline = b.y1 < 50 ? "bottom" : "top"; c.textAlign = j === 0 ? "left" : (j === 3 ? "right" : "center");
-        c.fillText(kisa(k) + " " + kume.n, lp.x, lp.y);
-      }
+    });
+    etiketYerleri(L, mono).forEach(function(e){
+      c.font = "600 " + L.lf + "px " + mono; c.fillStyle = ink(.72); c.textAlign = "left";
+      c.textBaseline = e.alt ? "top" : "bottom"; c.fillText(e.t, e.x, e.alt ? L.oy + L.S + 6 : L.oy - 6);
     });
 
     c.lineWidth = 4 + kapiIsik*4;
