@@ -1056,6 +1056,11 @@ if _bag_n < 2 or _satir(doc, r'<tr data-r=') or _satir(doc, r'<tr data-a>') \
 _kb = _KL.kayit_bolge_sorunlari(doc, _AD_IGNE)
 if _kb:
     raise SystemExit("kur_r: %s (kayıt bölümü). BASILMADI" % _kb[0])
+# Yayımlanan kayıt dosyaları da (robots/kalici.json · pano.json · <rol>/kosular.json; llms.txt tam kelime): ad iğnesi geçerse BASILMAZ
+# (#139 denetçi 2. tur ✗: maske yalnız HTML kartındaydı, JSON'da ad HAM'dı). Kaynakta maske tools/robot/kalici.py ad_maskesi.
+_yd = _KL.yayin_dosya_sorunlari(os.environ.get("RECLA_HEDEF") or _KS.DEPO, _AD_IGNE)   # sayfa.veri() ile aynı kök
+if _yd:
+    raise SystemExit("kur_r: yayımlanan dosyada %s. BASILMADI" % _yd[0])
 CIKTI.write_text(doc, encoding="utf-8")
 KADRO_CIKTI.parent.mkdir(parents=True, exist_ok=True)
 KADRO_CIKTI.write_text(kdoc, encoding="utf-8")

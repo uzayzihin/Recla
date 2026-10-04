@@ -3,20 +3,20 @@
  "nabiz": {
   "anahtar": "recla",
   "surum": 1,
-  "gonderim": 1791154534576,
-  "z_son": 1791154533576,
+  "gonderim": 1791157254010,
+  "z_son": 1791157201010,
   "aralik_ms": 1000,
   "n": 0,
   "sinif": {},
-  "arac_bugun": 1002,
+  "arac_bugun": 1118,
   "kosan": {
-   "olcum": 1791154534576,
+   "olcum": 1791157254010,
    "esik_sn": 300,
    "tanim": 2,
    "sayim": {
     "lider": 0,
     "cip": 0,
-    "diger": 2,
+    "diger": 1,
     "is_akisi": 0,
     "alt_ajan": 0,
     "onay": 0
@@ -25,17 +25,11 @@
     {
      "tur": "diger",
      "rol": null,
-     "son_sn": 1,
-     "o": 376852
-    },
-    {
-     "tur": "diger",
-     "rol": null,
-     "son_sn": 50,
+     "son_sn": 53,
      "o": 691270
     }
    ],
-   "bosta": 130,
+   "bosta": 131,
    "surec": "proje_dizini",
    "oteki_hesap": {
     "surec": 36,
@@ -43,30 +37,30 @@
    }
   },
   "bugun": {
-   "olcum": 1791154534995,
+   "olcum": 1791157254426,
    "gun": "2026-10-05",
    "tanim": 2,
    "sayim": {
-    "yazilan_mesaj": 2,
+    "yazilan_mesaj": 3,
     "cip_tiklama": 0,
     "run_dugmesi": 0,
     "yalniz_gorsel": 0,
     "komut_kaydi": 0,
     "baglam_ozeti": 0,
-    "oturumlar_arasi": 30,
+    "oturumlar_arasi": 34,
     "gorev_bildirimi": 17,
     "kesme": 0,
     "insan_diger": 0,
     "diger_kayit": 1,
-    "arac_cagrisi": 666,
+    "arac_cagrisi": 782,
     "asistan_arac_cagrisi": 336,
     "fis_denetimi": 0,
     "fis_ret": 0,
     "kisit_kapisi": 0,
     "kisit_ret": 0,
     "bildirim": 0,
-    "defter_cip": 4,
-    "defter_kullanici_onayi": 3
+    "defter_cip": 5,
+    "defter_kullanici_onayi": 4
    },
    "dokum": "okundu"
   },
@@ -84,19 +78,19 @@
  "sistem": {
   "sayi": 74,
   "liste": 78,
-  "olcum": 1791154535336
+  "olcum": 1791157254777
  },
  "son24": {
-  "olcum": 1791154535337,
+  "olcum": 1791157254778,
   "pencere_sn": 86400,
-  "son_kayit": 1791154479000,
-  "jeton": 4403977280,
-  "yanit": 19581,
-  "cagri": 21582,
-  "git_commit": 292,
-  "git_satir": 27435,
-  "eylem": 245,
-  "akis_calismasi": 1308,
+  "son_kayit": 1791157196000,
+  "jeton": 4346589913,
+  "yanit": 19282,
+  "cagri": 21318,
+  "git_commit": 282,
+  "git_satir": 27584,
+  "eylem": 213,
+  "akis_calismasi": 1293,
   "kaynak": "hareket_defteri"
  }
 }

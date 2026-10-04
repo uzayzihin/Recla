@@ -171,3 +171,54 @@ test('5 · kalıcı kartta ad iğnesi ████ olur, kayıt bölgesi kapıs�
   assert.deepEqual(O5.ozet.sorun, [], 'denetçinin gördüğü koşu özeti maskelenince /robots basımı durmamalı');
   assert.ok(!O5.temiz.html.includes('████') && O5.temiz.sorun.length === 0, O5.temiz.html);
 });
+
+// ——— 6 · yayımlanan JSON/TXT (#139 denetçi 2. tur ✗): maske kaynakta (kalici.py), kapı yayın dosyalarında ————————————————
+const PY6 = `
+import json, sys, pathlib, tempfile
+sys.path.insert(0, "tools/kur"); sys.path.insert(0, "tools/robot")
+import kur_log, kalici
+ig = kalici.ad_igneleri()
+ornek = lambda: {"r": {"ne_olctu": {"metin": "Teklif Sent A.Ş. adına hazırlandı", "gizli": 0, "gizli_sebep": {}}}, "k": [{"baslik": "Sent'e teklif gitti"}]}
+maskeli = ornek(); n = kalici.ad_maskesi([maskeli], ig)
+d = pathlib.Path(tempfile.mkdtemp(prefix="recla-yayin-"))
+(d / "robots").mkdir()
+(d / "robots" / "kalici.json").write_text(json.dumps(ornek(), ensure_ascii=False), encoding="utf-8")
+(d / "llms.txt").write_text("Her soruya cevap; başka yerlerde anılma.", encoding="utf-8")
+ham = kur_log.yayin_dosya_sorunlari(d, ig)
+(d / "robots" / "kalici.json").write_text(json.dumps(maskeli, ensure_ascii=False), encoding="utf-8")
+temiz = kur_log.yayin_dosya_sorunlari(d, ig)
+(d / "llms.txt").write_text("Sent A.Ş. için yazıldı.", encoding="utf-8")
+llms = kur_log.yayin_dosya_sorunlari(d, ig)
+print(json.dumps({"n": n, "maskeli": maskeli, "kalan_maskeli": sorted(kalici.ad_kalan([maskeli], ig)), "kalan_ham": len(kalici.ad_kalan([ornek()], ig)),
+                  "ham": ham, "temiz": temiz, "llms": llms, "gercek": kur_log.yayin_dosya_sorunlari(pathlib.Path("."), ig)}, ensure_ascii=False))
+`;
+const p6 = spawnSync('python3', ['-c', PY6], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
+const O6 = p6.status === 0 ? JSON.parse(p6.stdout.trim().split('\n').pop()) : null;
+
+test('6 · kalici.py ad_maskesi yayın alanlarında adı ████ yapar; maskesiz belgede ad kalır (kapı onu durdurur)', (t) => {
+  assert.equal(p6.status, 0, p6.stderr);
+  if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
+  const s = JSON.stringify(O6.maskeli);
+  assert.ok(!/Sent/.test(s) && s.includes('████'), s);
+  assert.ok(O6.n >= 2 && O6.maskeli.r.ne_olctu.gizli >= 1 && O6.maskeli.r.ne_olctu.gizli_sebep.musteri >= 1, s);
+  assert.deepEqual(O6.kalan_maskeli, []);
+  assert.ok(O6.kalan_ham >= 1, 'maskesiz örnekte ad bulunmadı: kapı kör');
+});
+
+test('6 · kırmızı: yayımlanan kalici.json\'a "Sent A.Ş." girerse kapı DURUR; maskelenince geçer; llms.txt tam kelimeyle', (t) => {
+  if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
+  assert.ok(O6.ham.length === 1 && O6.ham[0].startsWith('robots/kalici.json: gizli değer '), JSON.stringify(O6.ham));
+  assert.deepEqual(O6.temiz, [], 'maskeli kalici.json + "soruya/yerlerde" geçen llms.txt durmamalı');
+  assert.ok(O6.llms.some((x) => x.startsWith('llms.txt: gizli değer ') && x.endsWith('(tam kelime)')), JSON.stringify(O6.llms));
+});
+
+test('6 · basılmış depoda yayımlanan JSON/TXT\'de ad iğnesi 0 (kalici · pano · kosular · llms.txt)', (t) => {
+  if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
+  assert.deepEqual(O6.gercek, []);
+});
+
+test('6 · kur_r yayımlanan dosya kapısını, kalici.py basım yolu ad iğnelerini çağırır', () => {
+  const r = readFileSync(path.join(DEPO, 'tools/kur/kur_r.py'), 'utf8'), k = readFileSync(path.join(DEPO, 'tools/robot/kalici.py'), 'utf8');
+  assert.ok(r.indexOf('_KL.yayin_dosya_sorunlari(') > 0 && r.indexOf('_KL.yayin_dosya_sorunlari(') < r.indexOf('CIKTI.write_text(doc'));
+  assert.match(k, /kalici, kd = uret\(igneler=ad_igneleri\(\)\)/);
+});

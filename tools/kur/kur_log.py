@@ -201,6 +201,45 @@ def kayit_bolgeleri(html_metin):
     """Sayfanın kayıttan basılan bölgeleri (ham HTML parçaları)."""
     return KAYIT_BOLGE.findall(html_metin)
 
+# Yayımlanan kayıt dosyaları (5 Eki, #139 denetçi 2. tur ✗): /robots kartındaki maske JSON'a gitmiyordu; recla.app/robots/kalici.json
+# herkese açık. Kayıttan türeyenler (kalici · pano · robots/<rol>/kosular.json) alt dize kuralıyla taranır (maske tools/robot/kalici.py
+# ad_maskesi; sonrası 0 olmalı). Sabit metin dosyası llms.txt kayıttan türemez: TAM KELİME kuralıyla taranır (ad sızarsa "Sent A.Ş."
+# durur; "soruya" · "yerlerde" içindeki iğne parçası durdurmaz; 5 Eki ölçümü alt dize kuralıyla 2 yanlış alarm verdi).
+YAYIN_KAYIT_DOSYA = ("robots/kalici.json", "robots/pano.json", "robots/*/kosular.json")
+YAYIN_SABIT_DOSYA = ("llms.txt",)
+
+def _dizgeler(o):
+    if isinstance(o, dict):
+        for v in o.values():
+            yield from _dizgeler(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _dizgeler(v)
+    elif isinstance(o, str):
+        yield o
+
+def yayin_dosya_sorunlari(depo, igneler):
+    """Yayımlanan kayıt JSON'larında (alt dize) ve sabit metin dosyalarında (tam kelime) ad iğnesi: sorun listesi (değer maskeli)."""
+    depo = pathlib.Path(depo)
+    sorun = []
+    for desen in YAYIN_KAYIT_DOSYA:
+        for f in sorted(depo.glob(desen)):
+            sam = " " + katla(" ".join(_dizgeler(json.loads(f.read_text(encoding="utf-8"))))) + " "
+            for g in sorted(igneler, key=len, reverse=True):
+                if _igne_var(g, sam):
+                    sorun.append("%s: gizli değer %s" % (f.relative_to(depo).as_posix(), maske(katla(g))))
+                    break
+    for ad in YAYIN_SABIT_DOSYA:
+        f = depo / ad
+        if not f.exists():
+            continue
+        sam = " " + katla(f.read_text(encoding="utf-8")) + " "
+        for g in sorted(igneler, key=len, reverse=True):
+            if re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(katla(g)), sam):
+                sorun.append("%s: gizli değer %s (tam kelime)" % (ad, maske(katla(g))))
+                break
+    return sorun
+
 def kayit_bolge_sorunlari(html_metin, igneler=None):
     """Kayıttan basılan bölgenin görünür metninde bir günlüğün AD İĞNESİ (KelimeIgne: kayıt slug'ının, sitenin sabit metninde geçmeyen
     ayırt edici tek kelimesi; aday/işletme adının parçası) geçiyorsa sorun listesi (değer maskeli). Genel iğneler (dizin adı, 2+ kelimelik
