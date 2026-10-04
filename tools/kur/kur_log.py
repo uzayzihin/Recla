@@ -59,8 +59,11 @@ IC_BAG = {"/", "/robots", "/kvkk", "/iletisim"} | {"/vaka/" + s for s in VAKA_SL
 # "Source Trail"i taşıyor (kullanıcı kararı 23 Eyl), basım "so…(6 harf)" ile duruyordu.
 # Aynı basımda site günlüğünün kendi dili dört iğneye takıldı (ölçüldü: kapı kapalı prova, çakışan kelime listesi): "site"
 # ("Sitenin yapım kaydı") · "kanit" ("bu kayıt neyi kanıtlar") · "kadro" ("kadroda sayılır") · "metin" ("görev metinleri").
+# 4 Eki (#138 basımı): "kaynak": 29 Eyl dizini "20260929-sef-denetci-app-kaynak-izi" bu kelimeyi iğne yaptı; sayfanın kendi terimi
+# "Kaynak İzi" (kur_ortak.TERIM_TR, ders çipinin adı), organizasyon günlüğü basımı "ka…(6 harf)" ile duruyordu. Kelime sır değil.
+# Aynı basımda "gercek": 2 Eki dizini "20261002-teklif-gercek-kart"; satış günlüğünün kendi dili "gerçek" diyor, "ge…(6 harf)".
 GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis", "olcum", "robotu", "denetci", "source",
-                "site", "kanit", "kadro", "metin", "system"}   # "system": 28 Eyl "…-geo-system-builder-v1"; EN metin "systems" der
+                "site", "kanit", "kadro", "metin", "system", "kaynak", "gercek"}   # "system": 28 Eyl "…-geo-system-builder-v1"; EN metin "systems" der
 
 # Robot adları (sayfa başlığı ve yol izi). KISA AD TEK KAYNAKTAN: kur_ortak.KAYIT_AD (/robots rol dökümü de oradan basar).
 # F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa

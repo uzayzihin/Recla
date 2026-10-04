@@ -78,49 +78,39 @@ import datetime
 ROBOTLAR = _OLCUM_KOK/"Robotlar"
 KARTLAR  = _OLCUM_KOK/"Bilinc"/"kartlar"
 
-# Okuması BİTMİŞ külliyat. 191 = Strategic Marketing MÜFREDATI (kullanıcının çizdiği okuma
-# kapsamı; kampüsteki 1.185 dersin geri kalanı günlük çağrı ve arşiv, kapsam dışı).
-# 320 = AI Automation kampüsünün tamamı. Kaynak: 01-DURUM "Son kararlar" 22 Eyl 10:16.
-KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
-# Kurulu sistem sayısı da kayıtlıdır: sayfa kendiliğinden büyümez, şef karar verir.
-# 22 Eyl 16:17: `site/skills/isletme-tanisi/SKILL.md` (F5) yazıldı → 12'den 13'e (şef eki, F6 fişi Adım 0).
-# 22 Eyl 21:24: `organizasyon/skills/vaka/SKILL.md` (S16) yazıldı → 13'ten 14'e (F7: /vaka sayfaları bu skill'in çıktısı;
-# şef 23 Eyl 00:3x'te onayladı; /robots'ta satırı var).
-# 22 Eyl 22:29: `kurulum/skills/geo/SKILL.md` (S8, şefin fişi) yazıldı → 14'ten 15'e (F7 öz-denetim 1. tur K5: üretici
-# doğru olarak durdu). /robots'ta "Yapay zekâ görünürlüğü teşhisi" kurulu satırı; "kaynak olmak" satırı inşa hâlinde kalır.
-# İkisi de ŞEF KARARI: 01-DURUM "Son kararlar" 23 Eyl 00:3x satırı (13→14 vaka, 14→15 geo; basımdan hemen önce diskten sayıldı).
-# 23 Eyl 05:5x: `satis/skills/sesli-ajan/SKILL.md` (sesli ajan Faz A, şef workflow'u; Cal.com'a gerçek randevu yazıp
-# iptal etme sınaması geçti, Gmail'de ölçüldü) → 15'ten 16'ya (şef kararı). Telefonla arama Faz B, kurulu değil.
-# 2 Eki (fiş 20261002-2128 · olay ölçümü yan bulgu 1 · O85): sabit 16'da kaldı, diskte 19 beceri oldu (kurulum/canli-sistem
-# 1 Eki · olcum/site-denetim 2 Eki · moneyin/money-in-suzgeci 2 Eki) → olcum() KAPI 2 main'deki bütün basımı DURDURDU (k51 6,
-# kucukler 2 kırmızı). Sayı artık ELLE YAZILMAZ: diskteki beceri envanterinden türetilir (envanter.py 'skill' kuralının aynısı:
-# Robotlar/*/skills/*/SKILL.md eksi BEKLEYEN_SKILL). Şef kararı iki kapıda kalır: BEKLEYEN_SKILL (beceri sayıya girmesin) ve
-# kur_r KAPI 1 (/robots'ta satırı olmayan kurulu beceri → /robots BASILMAZ). KAYITLI_SKILL aşağıda, BEKLEYEN_SKILL'den sonra.
-# Diskte duran ama kurulu sayısına ŞEF KARARI olmadan girmeyen skill'ler. Ölçüm kökü elle ayıklanmaz (#45 denetimi 23 Eyl 06:19:
-# "sayfalar elle ayıklanmış bir kökten basıldı, tekrar üretilemiyor"); bekleyen skill burada adıyla ve sebebiyle durur, sayfa
-# gerçek kökten basılır. Kapı: listedeki yol diskte yoksa liste bayattır, sayfa BASILMAZ. Şef karar verince satır buradan
-# çıkar, KAYITLI_SKILL bir artar, /robots'a kurulu satırı eklenir.
-BEKLEYEN_SKILL = {
-    # 23 Eyl 06:2x ölçüldü: insider-test oturumunun skill'i (PR #39 birleşmedi, /robots'ta satırı yok). Şefte.
-    "site/skills/insider-testi": "23 Eyl: PR #39 birleşmedi; kurulu sayısı şef kararı bekliyor",
-    # 23 Eyl 07:2x ölçüldü (#45 3. tur): SKILL.md 07:21'de yazıldı, yayın bekçisi oturumu sürüyor (02-OTURUMLAR 06:5x
-    # satırı), /robots'ta satırı yok. Üretici "diskte 17, kayıtlı 16" ile doğru olarak durdu. Şefte.
-    "kurulum/skills/yayin-bekcisi": "23 Eyl: yayın bekçisi oturumu sürüyor; kurulu sayısı şef kararı bekliyor",
-    # 2 Eki 11:2x ölçüldü (PR #126 onarımı, GEO/SEO robotu; `stat -f %SB`): iki SKILL.md bugün oluştu, /robots'ta satırları yok.
-    # Satırlar prototip/tek-son'daki şef kararının aynısı (aa43bc1f, 4 Eki 00:32: "Canlı sayfalar 17 diyor; karar şefte").
-    # Envanter kapısı (4 Eki, fiş 20261004-2222): main'e taşındı ki sayı iki dalda aynı kurala göre türesin (disk 21 − 4 = 17).
-    "olcum/skills/site-denetim": "2 Eki 03:10: SKILL.md kendi açıklamasında 'TASLAK · takvim YOK'; kurulu sayısı şef kararı bekliyor",
-    "moneyin/skills/money-in-suzgeci": "2 Eki 06:32: /robots satırı yok; kurulu sayısı şef kararı bekliyor",
-}
+# --- DİSKTEN TÜREYEN ÜÇ SAYIM (4 Eki, #138 · şef da92227b: "elle karar YOK"; K1: sayılar elle yazılmaz) -------------------------
+# Kural tek yerde: tools/kur/disk_sayim.py (kapısız; envanter.py de aynısını okur). Önceki elle hâller ve gerekçeleri git'te
+# (e4ec8c80: KAYITLI_KART {191, 320} · KAYITLI_SKILL 16 · KAYITLI_KALDIRILMIS 3 · BEKLEYEN_SKILL elle sözlük).
+import disk_sayim as _disk_sayim
+
+# Okuması BİTMİŞ külliyat (kullanıcı tanımı 22 Eyl, plan v8 §0): Strategic Marketing MÜFREDATI (10 kategori + alıştırmalar; kampüsün
+# tamamı değil) ve AI Automation alanının tamamı. Alanın ADI tanımdır; kart SAYISI elle yazılmaz: envanterin ölçtüğü kayıt
+# (envanter-son.json · kaynak_alanlari, envanter.py diskten sayar). olcum() KAPI 1 diski bu kayıtla karşılaştırır: okuma hattı
+# bitmiş klasöre yazarsa sayı sessizce büyümez, basım durur; büyüme envanter.py --yaz ile ölçülüp kaydedilince geçer.
+KART_BITMIS = ("strategic-marketing", "ai-automation")
+_ENVANTER = pathlib.Path(__file__).resolve().parent/"envanter-son.json"
+def _envanter_kart():
+    import json as _json
+    try:
+        alanlar = {a["id"]: a["kayit"] for a in _json.loads(_ENVANTER.read_text(encoding="utf-8"))["kaynak_alanlari"]}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise OlcumDurdu("envanter okunamadı (%s): %s. Sayfa BASILMADI." % (_ENVANTER, e))
+    eksik = [k for k in KART_BITMIS if k not in alanlar]
+    if eksik:
+        raise OlcumDurdu("envanterde bitmiş alan yok: %s. Sayfa BASILMADI." % ", ".join(eksik))
+    return {k: alanlar[k] for k in KART_BITMIS}
+# Kurulu sistem: diskteki SKILL.md klasörleri eksi BEKLEYEN_SKILL. Bekleyen = SKILL.md başlığı kendini taslak ilan eden beceri
+# (disk_sayim.bekleyen_skill; sahibi beceri dosyası, taslak sözü kalkınca kendiliğinden kurulu sayılır). /robots'ta satırı olmayan
+# kurulu beceri kur_r KAPI 1'de /robots'u durdurur.
+BEKLEYEN_SKILL = _disk_sayim.bekleyen_skill(ROBOTLAR)
 def skill_envanteri():
-    """Kurulu beceriler: diskteki SKILL.md klasörleri eksi BEKLEYEN_SKILL (envanter.py 'skill' satırları: durum 'kurulu')."""
-    return {str(q.parent.relative_to(ROBOTLAR)) for q in ROBOTLAR.glob("*/skills/*/SKILL.md")} - set(BEKLEYEN_SKILL)
+    """Kurulu beceriler (disk_sayim.kurulu_skill; envanter.py 'skill' satırları: durum 'kurulu')."""
+    return _disk_sayim.kurulu_skill(ROBOTLAR)
 KAYITLI_SKILL = len(skill_envanteri())   # türetilir; elle sayı yok
-# Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
-# yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
-# Bu yüzden SABİT. Kaynak: 01-DURUM "Son kararlar" · 22 Eyl. "İçerikli kart" bundan TÜRETİLİR,
-# böylece toplam değişirse kırılım sessizce bozulmaz (01-DURUM:857 uyarısı).
-KAYITLI_KALDIRILMIS = 3
+# Kaldırılmış kart: bitmiş alanlarda üst bölümünde "> Ders … yayından kaldırılmış" satırı olan, içeriksiz kart (disk_sayim). 22 Eyl'de
+# "diskten türetilemiyor" denip 3'e sabitlenmişti; düz metin taraması kaldırmayı ANLATAN kartları da sayıyordu (10). Yapısal işaret:
+# kartın 8 satırlık üst bölümündeki alıntı satırı (4 Eki ölçüm: 3, sabitle aynı). "İçerikli kart" bundan türetilir.
+KAYITLI_KALDIRILMIS = _disk_sayim.kaldirilmis_kart(KARTLAR, KART_BITMIS)
 # Hizmet şemasının üç hattının (ROL) kadro robotları: satış · kurulum · müşteri bulma. organizasyon ve site ÜST ROL (plan v9.1 §5).
 # Bu küme ROBOT SAYISI DEĞİLDİR (26 Eyl, kadro-tam-sayim): / ve /yatirimci bundan "3 robot" basıyordu; robot sayısı artık
 # kadro_sayimi()'nden (kadro envanteri; organizasyon ve site orada adlı robot olarak sayılır). KADRO yalnız ROL ve küme kapısı için.
@@ -258,18 +248,21 @@ def olcum():
         raise OlcumDurdu("BEKLEYEN_SKILL bayat: %s diskte yok (şef kararıyla eklendiyse ya da kaldırıldıysa liste güncellenmeli). "
                          "Sayfa BASILMADI." % ", ".join(bayat))
     skiller   = disk - set(BEKLEYEN_SKILL)
-    kart_biten = {k: sum(1 for _ in (KARTLAR/k).glob("*.md")) for k in KAYITLI_KART}
+    kart_biten = {k: sum(1 for _ in (KARTLAR/k).glob("*.md")) for k in KART_BITMIS}
     kart_suren = {q.parent.name: sum(1 for _ in q.parent.glob("*.md"))
-                  for q in KARTLAR.glob("*/*.md") if q.parent.name not in KAYITLI_KART}
+                  for q in KARTLAR.glob("*/*.md") if q.parent.name not in KART_BITMIS}
     kaynaklar = list(ROBOTLAR.glob("*/skills/*/SKILL.md")) + list(KARTLAR.rglob("*.md"))
     if not kaynaklar:
         raise OlcumDurdu("ölçüm kaynağı okunamadı: %s ya da %s yok" % (ROBOTLAR, KARTLAR))
 
-    # KAPI 1 · bitmiş külliyatın kart sayısı kayıtla birebir tutmalı
-    sapma = {k: (kart_biten.get(k), v) for k, v in KAYITLI_KART.items() if kart_biten.get(k) != v}
-    if sapma:
-        raise OlcumDurdu("bitmiş külliyat kayıtla tutmuyor (diskte, kayıtlı): %s - okuma hattı "
-                         "bu klasöre yazıyorsa şef karar vermeli. Sayfa BASILMADI." % sapma)
+    # KAPI 1 · bitmiş külliyatın kart sayısı ENVANTERİN kaydıyla birebir tutmalı (elle sayı yok, 4 Eki #138). envanter.py ölçerken
+    # (RECLA_ENVANTER_OLCUYOR) kapı koşmaz: envanter kendi ölçtüğünü yazacak, eski kayıtla kendini kilitlememeli.
+    if not _os.environ.get("RECLA_ENVANTER_OLCUYOR"):
+        kayitli = _envanter_kart()
+        sapma = {k: (kart_biten.get(k), v) for k, v in kayitli.items() if kart_biten.get(k) != v}
+        if sapma:
+            raise OlcumDurdu("bitmiş külliyat envanter kaydıyla tutmuyor (diskte, envanterde): %s - okuma hattı bu klasöre "
+                             "yazıyorsa şef karar vermeli; büyüme ölçüldüyse envanter.py --yaz. Sayfa BASILMADI." % sapma)
     # KAPI 2 (2 Eki'ye dek: elle KAYITLI_SKILL ↔ disk) kalktı: sayı diskteki beceri envanterinden türetilir (yukarıda). Yeni
     # becerinin şef denetimi /robots'ta: kur_r KAPI 1 satırı olmayan kurulu beceride /robots'u durdurur; bekletmek için BEKLEYEN_SKILL.
     if not skiller:
@@ -1113,7 +1106,7 @@ def iz_dagilimi(doc):
         for aday in (i, i.split()[0]):
             for alan in alanlar:
                 if (KARTLAR/alan/(aday + ".md")).is_file():
-                    yer = "mufredat" if alan in KAYITLI_KART else alan
+                    yer = "mufredat" if alan in KART_BITMIS else alan
                     break
             if yer: break
         if not yer and re.fullmatch(r"[0-9A-Z]{8,25}", i.split()[0]):
@@ -1126,7 +1119,7 @@ def iz_dagilimi(doc):
                 raise IzDurdu("kaynak izi: %s kısaltması %d karta gidiyor (%s). BASILMADI" % (on, len(eslesen), eslesen[:3]))
             if eslesen:
                 alan = eslesen[0][0]
-                yer = "mufredat" if alan in KAYITLI_KART else alan
+                yer = "mufredat" if alan in KART_BITMIS else alan
         yer = yer or "kartsiz"
         if yer not in ("mufredat", "kartsiz") and yer not in IZ_ALAN:
             raise IzDurdu("kaynak izi: %s kimliği '%s' klasöründe; IZ_ALAN'da adı yok (yeni alan, şef kararı). BASILMADI" % (i, yer))

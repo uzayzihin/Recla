@@ -591,6 +591,30 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
   '<p class="sayac">' + m.s("@@OPTIMIZED-TR@@", "@@OPTIMIZED-EN@@") + "</p>"
   '' + __import__("kur_ortak").rol_kosu_satiri(m, "optimized") + ''
   '<div class="sistemler">' + grup("optimized") +
+  # canli-sistem satırı robot/kayitli-skill cc9206ba'dan birebir (2 Eki, metin kendi SKILL.md'sinden; uydurma 0). 4 Eki #138: kurulu
+  # sayısı diskten (taslak olmayan her SKILL.md) → bu beceri kurulu, satırsız basım kur_r KAPI 1'de durur.
+  # Teslimin ilk günü ← Robotlar/kurulum/skills/canli-sistem/SKILL.md "NE ZAMAN" (zincir sırası) · "ZİNCİR" (her adım hareket
+  # satırı; DENETLEYEN dogrula.py, GEÇTİ olmadan koşu bitmiş sayılmaz) · Buqhb2Ij :98-104 ödeme IBAN elle · adım 5-6 TENTATIVE/TASLAK ·
+  # "SINIRLAR" dış aksiyon 0 · "TAKVİM (hazırlık · yüklenmedi)" elle koşu 1 (örnek). İz: Buqhb2Ij · lX9YlG3M (z6R1RS6r /robots
+  # sözlüğünde yok).
+  sistem("Teslimin ilk günü", "Day one of delivery",
+         "Bir işletme evet dedikten sonra teslimin ilk günü her seferinde aynı sırayla yürür: proje planı, iş ortağı kaydı, teklif bağlantısı, ödeme, takvim, hoş geldin e-postası. Her adım kayda geçer ve ayrı bir denetleyici geçti demeden iş bitmiş sayılmaz. Ödeme şimdilik havaleyle ve elle alınır; takvim olayı ve e-posta taslak olarak hazırlanır, gönderilmez. Örnek bir girdiyle bir kez elle çalıştırıldı; takvime yüklenmedi.",
+         "Once a business says yes, the first day of delivery runs in the same order every time: project plan, partner record, offer link, payment, calendar, welcome email. Every step is logged, and the job does not count as done until a separate checker passes it. For now payment is taken by bank transfer, by hand; the calendar event and the email are prepared as drafts and not sent. It has been run once by hand with a sample input; it has not been put on a schedule.",
+         "kurulum/skills/canli-sistem", ("Buqhb2Ij", "lX9YlG3M")) +
+  # 4 Eki #138 (şef da92227b: "diskteki beceri sayısı ne diyorsa o"): iki beceri artık BEKLEYEN değil (SKILL.md başlığı taslak
+  # demiyor); satır metni kendi SKILL.md'sinden. İnsider testi ← Robotlar/site/skills/insider-testi/SKILL.md description + §1 Zincir
+  # (seçim ve "Neden?/Başka?" kaydı, bildirim) + §2 kurallar; izler §2 tablosundan: fKqscbp8 (iki biçim birlikte) · dkgzCY1z (sahne,
+  # tur) · QEE5jQzt (önce kendi pürüzünü söyle).
+  sistem("İnsider incelemesi", "Insider review",
+         "Bir ad, başlık ya da teklif cümlesi iki biçim arasında kalınca karar hedef pazardaki gerçek kişilere bırakılır: iki biçim yan yana gösterilir, tek soru sorulur, seçim tek dokunuşla kaydedilir, ardından neden ve başka ne olduğu sorulur. Her yanıt kayda geçer ve bildirim olarak gelir.",
+         "When a name, a headline or an offer line is stuck between two versions, the decision goes to real people in the target market: both versions are shown side by side, one question is asked, the choice is recorded with a single tap, then they are asked why and what else. Every answer is logged and arrives as a notification.",
+         "site/skills/insider-testi", ("fKqscbp8", "dkgzCY1z", "QEE5jQzt")) +
+  # Yayın bekçisi ← Robotlar/kurulum/skills/yayin-bekcisi/SKILL.md description + NE ZAMAN (birleşmiş olmak canlıda olmak değildir,
+  # noaZRG23) + NE sıra 1-5 (durum → prova → uygula → rapor → bağımsız doğrulama); izler aynı tablodan: LjQsq9C8 · noaZRG23 · lX9YlG3M.
+  sistem("Yayın bekçisi", "Release watch",
+         "Bir değişiklik ana dala girince canlıda gerçekten yayında olup olmadığı ölçülür: yayındaki sürüm ana dalın son hâliyle karşılaştırılır, geride kaldıysa önce kendi dağıtımına süre tanınır, sonra yalnız ana dalın son hâli yayına alınır ve canlıda yeniden ölçülür. Sonucu işi yapan değil, ayrı bir doğrulayıcı onaylar.",
+         "When a change reaches the main branch, whether it is really live is measured: the live version is compared with the latest main, if it lags it is first given time for its own deployment, then only the latest main is released and measured live again. The result is confirmed by a separate checker, not by the one who did the work.",
+         "kurulum/skills/yayin-bekcisi", ("LjQsq9C8", "noaZRG23", "lX9YlG3M")) +
   sistem("Prototip sayfası", "Prototype page",
          "Elinde anlatacak bir metin değil, gösterecek bir sayfa olur. İşletmen için tek sayfalık, tek düğmeli bir örnek. Dört sayfa üretildi, kapı kusur bulmadı.",
          "What you hold is not a description but a page to show. A one-page, one-button example for your business. Four pages were produced, and the gate found no defects.",
