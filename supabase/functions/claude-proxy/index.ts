@@ -28,6 +28,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 // Motor köprüsü — kurallar `skill_chunks` tablosundan okunur, koda gömülmez.
 import { motorBlogu } from "./motor-kopru.ts";
+// Takip taslağı + batch_leads bağı (followup-now · followup-scan).
+import { takipTaslagiYaz } from "./takip-taslak.ts";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 // K41: ücretli Anthropic düşüş kilidi — tüm Anthropic çağrıları bu kapıdan.
 import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicKapisiKur } from "./anthropic-kapi.ts";
@@ -6262,6 +6264,7 @@ Deno.serve(async (req) => {
       if (batchErr || !batch) return err(`batch create failed: ${batchErr?.message}`, 500);
       let drafts = 0;
       let skippedMax = 0;
+      const yazimHatasi: string[] = [];
       for (const l of stale) {
         try {
           // Bu leade kaç takip mesajı atılmış? max_per_lead'i aşıyorsa atla.
@@ -6301,18 +6304,23 @@ Deno.serve(async (req) => {
               .map((b: any) => b.text || "").join("").trim();
           }
           if (txt && txt.length > 20) {
-            await admin.from("messages").insert({
-              owner_id: o.id, system_id: sysIdNow, lead_id: l.id,
-              channel_id: emailChan.id, batch_id: batch.id,
-              direction: "out", content: txt.slice(0, 4000), status: "pending",
+            // Taslak + batch_leads bağı birlikte (gönderim döngüsü batch_leads'ten okur).
+            const yazim = await takipTaslagiYaz(admin, {
+              ownerId: o.id, systemId: sysIdNow, leadId: l.id,
+              channelId: emailChan.id, batchId: batch.id, icerik: txt,
             });
-            drafts++;
+            if (yazim.ok) drafts++;
+            else yazimHatasi.push(yazim.hata);
           }
         } catch (_) { /* skip */ }
       }
+      // Hiç taslak yazılamadıysa boş parti onay kuyruğunda beklemesin.
+      if (drafts === 0) {
+        await admin.from("batches").update({ status: "cancelled" }).eq("id", batch.id);
+      }
       return json({
         ok: true, stale_count: stale.length, drafts_created: drafts, batch_id: batch.id,
-        skipped_max_per_lead: skippedMax,
+        skipped_max_per_lead: skippedMax, write_errors: yazimHatasi.length,
         message: `${drafts} takip taslağı onay kuyruğunda${skippedMax > 0 ? ` (${skippedMax} lead max takip sınırı aşıldı, atlandı)` : ''}.`,
       });
     }
@@ -7027,6 +7035,7 @@ Deno.serve(async (req) => {
           if (batchErr || !batch) { summary.error = batchErr?.message; breakdown.push(summary); continue; }
           totalBatchesCreated++;
           let drafts = 0;
+          const yazimHatasi: string[] = [];
           for (const l of stale!) {
             // Recla kısa Anthropic call — 1 paragraf takip mesajı
             try {
@@ -7058,20 +7067,21 @@ Deno.serve(async (req) => {
                   .map((b: any) => b.text || "").join("").trim();
               }
               if (txt && txt.length > 20) {
-                await admin.from("messages").insert({
-                  owner_id: o.id,
-                  system_id: sysIdSched,
-                  lead_id: l.id,
-                  channel_id: emailChan.id,
-                  batch_id: batch.id,
-                  direction: "out",
-                  content: txt.slice(0, 4000),
-                  status: "pending",
+                // Taslak + batch_leads bağı birlikte (gönderim döngüsü batch_leads'ten okur).
+                const yazim = await takipTaslagiYaz(admin, {
+                  ownerId: o.id, systemId: sysIdSched, leadId: l.id,
+                  channelId: emailChan.id, batchId: batch.id, icerik: txt,
                 });
-                drafts++;
+                if (yazim.ok) drafts++;
+                else yazimHatasi.push(yazim.hata);
               }
             } catch (_) { /* skip lead, continue */ }
           }
+          // Hiç taslak yazılamadıysa boş parti onay kuyruğunda beklemesin.
+          if (drafts === 0) {
+            await admin.from("batches").update({ status: "cancelled" }).eq("id", batch.id);
+          }
+          if (yazimHatasi.length) summary.write_errors = yazimHatasi.length;
           totalDraftsCreated += drafts;
           summary.drafts_created = drafts;
           summary.batch_id = batch.id;
