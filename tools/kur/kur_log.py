@@ -62,8 +62,11 @@ IC_BAG = {"/", "/robots", "/kvkk", "/iletisim"} | {"/vaka/" + s for s in VAKA_SL
 # 4 Eki (#138 basımı): "kaynak": 29 Eyl dizini "20260929-sef-denetci-app-kaynak-izi" bu kelimeyi iğne yaptı; sayfanın kendi terimi
 # "Kaynak İzi" (kur_ortak.TERIM_TR, ders çipinin adı), organizasyon günlüğü basımı "ka…(6 harf)" ile duruyordu. Kelime sır değil.
 # Aynı basımda "gercek": 2 Eki dizini "20261002-teklif-gercek-kart"; satış günlüğünün kendi dili "gerçek" diyor, "ge…(6 harf)".
+# Aynı basımda "kendi" ("20261002-elle-pcssoft-kendi-teklifi") ve "sent" ("20261002-114641-blueprint-sent-demiryolu-lojistik"; EN metin
+# "sent"). Şef da92227b kararı (a), 4 Eki: ikisi de tek başına ad değil; slugların ayırt edici parçaları ("pcssoft", "demiryolu",
+# "lojistik", "blueprint") iğne olarak kalır. Kırmızı: sina() OZEL_KIRMIZI "Sent Demiryolu Lojistik" üç katmanda DURUR.
 GENEL_KELIME = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis", "olcum", "robotu", "denetci", "source",
-                "site", "kanit", "kadro", "metin", "system", "kaynak", "gercek"}   # "system": 28 Eyl "…-geo-system-builder-v1"; EN metin "systems" der
+                "site", "kanit", "kadro", "metin", "system", "kaynak", "gercek", "kendi", "sent"}   # "system": 28 Eyl "…-geo-system-builder-v1"; EN metin "systems" der
 
 # Robot adları (sayfa başlığı ve yol izi). KISA AD TEK KAYNAKTAN: kur_ortak.KAYIT_AD (/robots rol dökümü de oradan basar).
 # F7 öz-denetim 3. tur Y6/Y7: ad iki sözlükte ayrı yazılıydı; İngilizcede /robots "setup robot" derken indiği sayfa
@@ -916,6 +919,10 @@ def sina_kurulum_vaka():
     return sonuc
 
 
+# Robota özel kırmızı izler (4 Eki, #138 · şef da92227b kararı (a) koşulu): GENEL_KELIME'ye "sent" girince işletme adının bütünü
+# yine durmalı. Ad kayıt dizininin slug'ından (20261002-114641-blueprint-sent-demiryolu-lojistik); "demiryolu"/"lojistik" iğne kalır.
+OZEL_KIRMIZI = {"satis": [("işletme adı (slug parçaları)", "Sent Demiryolu Lojistik")]}
+
 def sina():
     """Her robot için yeşil (gerçek veri) GEÇMELİ; her kırmızı iz üç katmanda ayrı ayrı DURMALI.
     İzler kayıttan alınır (dal, sha, model, dizin, slug, işletme adı, görev metni) + lead biçimli ve genel izler.
@@ -928,7 +935,7 @@ def sina():
         v = OKU[ad]()
         sayfa(ad, v)                                           # yeşil: istisna yoksa geçti
         bek = dur = 0
-        for etiket, iz in v["kirmizi"] + genel:
+        for etiket, iz in v["kirmizi"] + genel + OZEL_KIRMIZI.get(ad, []):
             serbest = not (YASAK_EK.search(iz) or kur_kosu.YASAK.search(iz) or SHA.search(iz) or "—" in iz
                            or any(katla(g) and katla(g) in " " + katla(iz) + " " for g in v["gizli"]))
             sonuc = [_kirmizi_dene(ad, v, iz, i) for i in range(3)]
