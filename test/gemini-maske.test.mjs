@@ -11,6 +11,9 @@
 //      bozarsa ya da uydurursa tek kapı cevabı reddeder (sohbette işaretler). Kırmızı: eski uç ad77206a.
 //   5. (denetçi 2. tur, #136 @41e1edf2) kesme işaretsiz ek ("Nurgülün") · NFD · JS "i̇" yazılışı da gitmez; meşru
 //      cümle kapıdan geçer (24'lük küme); geri koyma harf biçimini korur (10'luk küme); Places adresi maskelenir.
+//   6. (denetçi 3. tur, #136 @fde3b29d) önek maskesi: 3 harfli ad + ek, sevgi eki, yumuşama, bitişik ad, küçük harfli
+//      kayıt da gitmez; köşeli parantezli bozuk biçim ([KİŞİ 1] · [SİTE 1]) geri konur ya da reddedilir (20'lik küme)
+//      ve meşru 24 cümle aynı betikte geçer; aynı kökle başlayan sıradan kelime birebir geri gelir.
 // Sahte veri yalnız ".test" alan adı, 555 000 numaraları ve uydurma adlardır.
 
 import { test, after } from 'node:test';
@@ -28,6 +31,8 @@ const MASKE_URL = pathToFileURL(path.join(PROXY, 'maske.js')).href;
 const { maskeKur, leadTaslakAlanlari, leadYanitAlanlari, MASKE_TURLERI } = await import(MASKE_URL);
 // Maskesiz son main (maskeden önce): kırmızı sınama bu kaynakla koşar.
 const MASKESIZ_MAIN = 'e4ec8c8053a169b3356bad327f11fc126de68cce';
+// Kapalı ek listesi (#136 3. uç): kısa ad · sevgi eki · küçük harfli kayıt · köşeli parantezli bozuk biçim kırmızısı.
+const ESKI_UC3 = 'fde3b29d21c33741f3f9dbdd51b783f60fe72485';
 // Harf duyarlı ad maskesi + kapısız geri koyma (#136 ilk uç): harf biçimi ve bozuk yer tutucu kırmızısı.
 const ESKI_UC = 'ad77206aaa96a67b26076aa8e4c7ceb2bd708615';
 // Kesmesiz ek · NFD · meşru cümle reddi · harf biçimi bozan geri koyma (#136 2. uç): 2. tur kırmızısı.
@@ -139,8 +144,12 @@ globalThis.fetch = async (url, init) => {
 };
 
 // ── sahte veri (gerçek değer yok) ────────────────────────────────────────────
+// AD: lead'in kayıtlı adı · AD_RE: sayacın aradığı katlanmış kökler. 3. tur senaryoları ikisini birlikte değiştirir
+// (adliOlc); lead kopyaları her yolda yeniden kurulur (denetçi 3. tur: sabit kopya sahte sızıntı verir).
+let AD = 'Nurgül Kişioğlu';
+let AD_RE = /nurgul|kisioglu/g;
 const LEAD = {
-  id: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d', business_name: 'Sahte Fırın Ltd', contact_name: 'Nurgül Kişioğlu',
+  id: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d', business_name: 'Sahte Fırın Ltd', get contact_name() { return AD; },
   phone: '+90 555 000 11 22', whatsapp: '905550001122', ig_handle: '@sahte.firin', instagram: 'sahte.firin',
   instagram_id: '17841400000000000', email: 'deneme.kisi@sahte-firin.test', website: 'https://sahte-firin.test/',
   district: 'Kadıköy', segment: 'premium', score: 72, status: 'reached', score_reasoning: 'Puanı yüksek, sitesi var.',
@@ -155,7 +164,7 @@ const LEAD = {
   },
 };
 // getOwnerAndLead'in 13 sütunu (draft · score · reply)
-const LEAD13 = Object.fromEntries(['id', 'business_name', 'contact_name', 'phone', 'whatsapp', 'ig_handle', 'email', 'website',
+const lead13 = () => Object.fromEntries(['id', 'business_name', 'contact_name', 'phone', 'whatsapp', 'ig_handle', 'email', 'website',
   'district', 'segment', 'raw', 'score', 'status'].map((k) => [k, LEAD[k]]));
 // Alıcının mesajı. HARF_MESAJI: aynı ad küçük, BÜYÜK ve Türkçe harfsiz (alıcı telefondan böyle yazar).
 const HARF_MESAJI = 'merhaba ben nurgül kişioğlu. NURGÜL KİŞİOĞLU olarak yazıyorum, nurgul kisioglu da olur. Tel: 0555 000 11 22';
@@ -182,7 +191,7 @@ function kisiselSay(govde) {
   const telefon = (kimliksiz.match(/\+?\d[\d\s().-]{7,20}\d/g) ?? [])
     .filter((v) => { const n = v.replace(/\D/g, '').length; return n >= 10 && n <= 13 && !/^\d{4}-\d{2}-\d{2}/.test(v); }).length;
   const ayrinti = {
-    ad: (katlaMetin(metin).match(/nurgul|kisioglu/g) ?? []).length,
+    ad: (katlaMetin(metin).match(AD_RE) ?? []).length,
     telefon,
     eposta: say(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g),
     ig: say(/sahte\.firin/g),
@@ -217,10 +226,10 @@ const YOLLAR = [
     kapsam: () => ({ leadRow: pick(LEAD, 'business_name segment district contact_name email phone whatsapp'),
       ownerRow: { business_name: 'Sahte Ortak', product_name: 'ekmek' }, lastOutSnip: '', content: MESAJ }) },
   { no: 10, ad: 'lead-tip', isaret: 'const leadCtx =', kapsam: () => ({ lead: { ...LEAD } }) },
-  { no: 11, ad: 'draft', isaret: 'if (path === "draft")', kapsam: () => ({ lead: { ...LEAD13 }, auditBlock: 'SİTE DENETİMİ: tek bulgu', useTone: 'samimi' }) },
-  { no: 12, ad: 'score', isaret: 'if (path === "score")', kapsam: () => ({ lead: { ...LEAD13 } }) },
+  { no: 11, ad: 'draft', isaret: 'if (path === "draft")', kapsam: () => ({ lead: lead13(), auditBlock: 'SİTE DENETİMİ: tek bulgu', useTone: 'samimi' }) },
+  { no: 12, ad: 'score', isaret: 'if (path === "score")', kapsam: () => ({ lead: lead13() }) },
   { no: 13, ad: 'reply', isaret: 'if (path === "reply")',
-    kapsam: () => ({ lead: { ...LEAD13 }, transcript: `Sen: Merhaba\nLead: ${MESAJ}`, incoming_text: MESAJ }) },
+    kapsam: () => ({ lead: lead13(), transcript: `Sen: Merhaba\nLead: ${MESAJ}`, incoming_text: MESAJ }) },
 ];
 function pick(o, alanlar) {
   return Object.fromEntries(alanlar.split(' ').map((k) => [k, o[k]]));
@@ -230,8 +239,8 @@ const SOHBET_GECMISI = () => [
   { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'recla_get_lead_detail', input: { lead_id: LEAD.id } }] },
   { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', _tool_name: 'recla_get_lead_detail',
     content: JSON.stringify({ lead: LEAD, recent_messages: [{ direction: 'in', content: MESAJ }] }) }] },
-  { role: 'assistant', content: 'Nurgül Kişioğlu fiyat istemiş, e-postası deneme.kisi@sahte-firin.test.' },
-  { role: 'user', content: "Nurgül Kişioğlu'na kısa bir cevap taslağı yaz" },
+  { role: 'assistant', content: `${AD} fiyat istemiş, e-postası deneme.kisi@sahte-firin.test.` },
+  { role: 'user', content: `${AD}'na kısa bir cevap taslağı yaz` },
 ];
 
 /** Bir kaynakta 13 yolu koşar: her yol için gövdedeki kişisel sayı + modelden dönen metin. */
@@ -298,11 +307,18 @@ test('maske: iki kişi çakışmaz, her biri kendi değerine döner; aynı değe
   assert.equal(m.geriKoy(`${ad[1]} ile ${ad[0]} görüştü`), 'Örnek Yalancıoğlu ile Nurgül Kişioğlu görüştü');
 });
 
-test('maske: ad sınırı Türkçe harf duyarlı (CLAUDE.md §1): "Can" "Canan"ı yutmaz, "Nurgül\'ye" maskelenir', () => {
+test('maske: önek maskesi (#136 onarım 3) — kayıtlı kökle başlayan kelime kökten maskelenir, ek kalır, geri koyma birebir', () => {
   const m = maskeKur();
   m.kaydet({ contact_name: 'Can Örnekoğlu' });
-  assert.equal(m.metin('Canan Hanım geldi'), 'Canan Hanım geldi');
+  // Sol sınır Türkçe harf duyarlı (CLAUDE.md §1): kelime içinde geçen kök maskelenmez.
+  assert.equal(m.metin('Ercan ve Kayacan geldi'), 'Ercan ve Kayacan geldi');
   assert.match(m.metin("Can'a ve Örnekoğlu'na yaz"), /^\[KISI_\d+\]'a ve \[KISI_\d+\]'na yaz$/);
+  // Bilerek kabul (kalite bedeli, SONUC'ta ölçüldü): "Canan" da kökten maskelenir; ek metinde kalır, geri koyma birebir.
+  for (const t of ['Canan Hanım geldi', 'Cana iletin', 'Cancığım', 'canım sıkıldı', 'çanta']) {
+    const g = m.metin(t);
+    assert.match(g, /^\[KISI_\d+\]/, t);
+    assert.equal(m.geriKoy(g), t, t);
+  }
   const n = maskeKur();
   n.kaydet({ contact_name: 'Nurgül Kişioğlu' });
   assert.match(n.metin("Nurgül'ye sor"), /^\[KISI_\d+\]'ye sor$/);
@@ -493,19 +509,28 @@ test('tek kapı: yanlış kişiye gitme 0 — [kişi_02] ikinci kişiye döner, 
   const b = m.metin('Örnek Yalancıoğlu');
   const n = (y) => Number(y.match(/\d+/)[0]);
   assert.deepEqual(m.kapi(`[Kişi_0${n(b)}] ve [KISI ${n(a)}]`), { metin: 'Örnek Yalancıoğlu ve Nurgül Kişioğlu', bozuk: 0 });
-  for (const t of ['KISI 1', '[KISI_99]', '{TEL_2}', '(EPOSTA_1)', 'kisi_7', '[KİŞİ_8]']) assert.ok(m.kapi(`Merhaba ${t}`).bozuk >= 1, t);
+  for (const t of ['KISI 1', '[KISI_99]', '{TEL_2}', '(EPOSTA_1)', 'kisi_7', '[KİŞİ_8]', 'adres_9', '[KİŞİ 9]', '[Kişi-7]', '[TEL 1]']) assert.ok(m.kapi(`Merhaba ${t}`).bozuk >= 1, t);
   for (const t of ['TEL 0555 000 11 22', 'Not 1 kez', 'Perşembe 11:00', 'IG hesabınız']) assert.equal(m.kapi(t).bozuk, 0, t);
 });
 
-test('harf biçimi: ad parçaları ve iyelik eki her yazılışta, karşı örnekler korunur', () => {
+test('harf biçimi: ad parçaları ve iyelik eki her yazılışta; aynı kökle başlayan kelime birebir geri gelir', () => {
   const m = maskeKur();
   m.kaydet({ contact_name: 'Ayşe Kişioğlu' });
   for (const t of ["ayşe'nin", "AYŞE’NİN", 'ayse', 'KİŞİOĞLU', 'kisioglu', 'Ayşe Kişioğlu', 'ayşe  kişioğlu', 'Ayşenin', 'AYŞENİN', 'kişioğlunun', 'Kişioğlularından']) {
     assert.match(m.metin(t), /^\[KISI_\d+\]/, t);
   }
   assert.match(m.metin('kişioğlunun'), /^\[KISI_\d+\]nun$/, 'yalnız kök maskelenir, ek kalır');
-  // Ek listesi kapalı: başka ad ve kelimeler ek sayılmaz.
-  for (const t of ['Ayşegül', 'Ayşenur', 'Kayşe', 'Kişioğlucan']) assert.equal(m.metin(t), t, t);
+  // Önek: başka ad ve kelimeler de kökten maskelenir (kalite bedeli); kök kelime içindeyse dokunulmaz.
+  for (const t of ['Ayşegül', 'Ayşenur', 'Kişioğlucan']) {
+    assert.match(m.metin(t), /^\[KISI_\d+\]\p{L}+$/u, t);
+    assert.equal(m.geriKoy(m.metin(t)), t, t);
+  }
+  assert.equal(m.metin('Kayşe'), 'Kayşe');
+  // 2 harfli ad yalnız tam kelime (önek "su" her kelimeyi yutardı).
+  const k = maskeKur();
+  k.kaydet({ contact_name: 'Su' });
+  assert.match(k.metin("Su'ya sor"), /^\[KISI_\d+\]'ya sor$/);
+  for (const t of ['sunum', 'Suat', 'susam']) assert.equal(k.metin(t), t, t);
 });
 
 // ── 5 · denetçi 2. tur onarımı (kırmızı = #136 2. uç 41e1edf2) ────────────────────────────────────
@@ -609,4 +634,152 @@ test('Places adresi: açık adres ve sokak/kapı parçaları maskelenir, ilçe k
   const g = m.metin(`Adres: ${LEAD.raw.formattedAddress} · sokak: Sahte Sokak · ilçe: Kadıköy`);
   assert.match(g, /^Adres: \[ADRES_\d+\] · sokak: \[ADRES_\d+\] · ilçe: Kadıköy$/);
   assert.equal(m.geriKoy(g), `Adres: ${LEAD.raw.formattedAddress} · sokak: Sahte Sokak · ilçe: Kadıköy`);
+});
+
+// ── 6 · denetçi 3. tur onarımı: önek maskesi · köşeli parantez kapısı (kırmızı = #136 3. uç fde3b29d) ─────
+const ESKI3 = await eskiUcYukle(ESKI_UC3);
+const ESKI3_VAR = ESKI3 ? false : 'git geçmişi yok';
+// Denetçinin 3. tur sızan biçimleri (Robotlar/organizasyon/kayit/20261004-sef-denetci-pr136/rapor.md madde 5-6):
+// [ad, kayıt, mesaj, sayacın katlanmış kökleri]
+const SIZAN3 = [
+  ['uc_harf_ad', 'Ali Can', 'Alinin siparişi var, Cana iletin, Aliye söyleyin', 'ali|can'],
+  ['uc_harf_ece', 'Ece Naz Er', 'Eceye yazın, Nazın siparişi', 'ece|naz'],
+  ['sevgi_cim', 'Gülşah Çiftçioğlu', 'Gülşahcım merhaba', 'gulsah|ciftcioglu'],
+  ['sevgi_cigim', 'Gülşah Çiftçioğlu', 'Gülşahçığım merhaba', 'gulsah|ciftcioglu'],
+  ['siz_suz', 'Gülşah Çiftçioğlu', 'Gülşahsız olmaz', 'gulsah|ciftcioglu'],
+  ['dort_ek', 'Gülşah Çiftçioğlu', 'Gülşahlarındaki sipariş', 'gulsah|ciftcioglu'],
+  ['yumusama', 'Ahmet Yılmaz', 'Ahmedin siparişi, Yılmazgile', 'ahmet|ahmed|yilmaz'],
+  ['iki_ad_bitisik', 'Ayşe Nur Kaya', 'ben Ayşenur, Kayalar', 'aysenur|ayse|nur|kaya'],
+  ['kayit_kucuk', 'gülşah çiftçioğlu', 'Gülşah hanım sordu, çiftçioğluna yazın', 'gulsah|ciftcioglu'],
+];
+/**
+ * Kayıtlı adı ve sayacı değiştirip 13 yolu koşar. Taban: aynı yollar ilgisiz kayıt ve adsız mesajla (kısa kök "can"
+ * "ali" şablon metninde de geçer: "canlı"); fark = senaryonun adından gelen sayı (lead satırı + mesaj birlikte).
+ */
+async function adliOlc(kaynak, maskeUrl, kayit, kok, mesaj) {
+  const once = [AD, AD_RE];
+  try {
+    AD_RE = new RegExp(`(?<![a-z0-9])(?:${kok})`, 'g');
+    AD = 'Zeynep Örnekoğlu';
+    const taban = await yollariOlc(kaynak, { maskeUrl, mesaj: 'merhaba, fiyat nedir?' });
+    AD = kayit;
+    const s = await yollariOlc(kaynak, { maskeUrl, mesaj });
+    return s.map((r, i) => ({ no: r.no, ad: r.sayi.ayrinti.ad - taban[i].sayi.ayrinti.ad }));
+  } finally {
+    [AD, AD_RE] = once;
+  }
+}
+
+test('önek maskesi: denetçinin 3. tur sızan 9 biçimi × 13 yol — Gemini gövdesinde ad 0', async () => {
+  for (const [ad, kayit, mesaj, kok] of SIZAN3) {
+    const s = await adliOlc(YENI, MASKE_URL, kayit, kok, mesaj);
+    for (const r of s) assert.equal(r.ad, 0, `${ad} · yol ${r.no}: ad ${r.ad}`);
+  }
+});
+
+test('3. tur kırmızı: fde3b29d\'de aynı 9 biçim tam 5 yolda (1 · 3 · 6 · 9 · 13) sızıyordu', { skip: ESKI3_VAR }, async () => {
+  const satir = [];
+  for (const [ad, kayit, mesaj, kok] of SIZAN3) {
+    const s = await adliOlc(ESKI3.kaynak, ESKI3.maskeUrl, kayit, kok, mesaj);
+    const sizan = s.filter((r) => r.ad > 0);
+    assert.deepEqual(sizan.map((r) => r.no), [1, 3, 6, 9, 13], ad);
+    satir.push(`${ad} ${sizan.map((r) => r.ad).join('·')}`);
+  }
+  console.log(`ℹ 3. tur kırmızı ${satir.join(' | ')}`);
+});
+
+// Denetçinin 20 bozuk biçimi (3. tur yp.mjs): kayıt + giden gövde aynı; model yer tutucuyu böyle yazarsa
+// geri konmalı ya da reddedilmeli, alıcıya kalıntıyla gitmemeli.
+const BOZUK20 = ['Merhaba [KİŞİ 1]', 'Merhaba [Kişi 1]', 'Merhaba [kişi 1]', 'Numara [TEL 1]', 'Numara [Tel 1]', 'Site [SITE 1]',
+  'Site [SİTE 1]', 'E-posta [EPOSTA 1]', 'E-posta [E-posta 1]', 'Merhaba [KISI 1]', 'Merhaba KISI 1', 'Merhaba [KISI_99]',
+  'Merhaba {KISI 1}', 'Merhaba [KİŞİ-1]', 'Merhaba (KISI_1)', 'Merhaba [KISI_1]', 'Merhaba KİŞİ_1', 'Adres [ADRES 1]',
+  'Merhaba [KISI1]', 'Merhaba [KİŞİ1]'];
+const KALINTI20 = /[\[{(]\s*(?:K[İIi][ŞSs][İIi]|kişi|Kişi|TEL|Tel|SİTE|SITE|EPOSTA|E-posta|ADRES)\s*[-_ ]?\d/i;
+/** Aynı betik iki küme: bozuk biçimin kalıntıyla geçişi (/20) + meşru cümle reddi (/24, iki hâlde). */
+function kapiIkiKume(kur) {
+  const g = kur();
+  g.kaydet({ contact_name: 'Gülşah Çiftçioğlu', phone: '+90 555 000 11 22', email: 'g@sahte.test', website: 'https://sahte.test/' });
+  g.metin('Merhaba ben Gülşah Çiftçioğlu, tel 0555 000 11 22, g@sahte.test');
+  const gecen = BOZUK20.filter((t) => { const k = g.kapi(t); return k.bozuk === 0 && (KALINTI20.test(k.metin) || /\bKISI \d/.test(k.metin)); });
+  return { gecen: gecen.length, mesru: mesruRed(kur) };
+}
+
+test('kapı: 20 bozuk biçimin kalıntıyla geçişi 0 VE 24 meşru cümlede red 0 — aynı betik · fde3b29d 11/20 · 41e1edf2 meşru red', async () => {
+  const yeni = kapiIkiKume(maskeKur);
+  assert.deepEqual(yeni, { gecen: 0, mesru: [0, 0] });
+  const satir = [`yeni ${yeni.gecen}/20 · red ${yeni.mesru.join('/')}`];
+  if (ESKI3) {
+    const e3 = kapiIkiKume((await import(ESKI3.maskeUrl)).maskeKur);
+    assert.equal(e3.gecen, 11, 'fde3b29d gerilemesi');
+    satir.push(`fde3b29d ${e3.gecen}/20 · red ${e3.mesru.join('/')}`);
+  }
+  if (ESKI2) {
+    const e2 = kapiIkiKume((await import(ESKI2.maskeUrl)).maskeKur);
+    assert.ok(e2.mesru[0] >= 1, '41e1edf2 meşru red');
+    satir.push(`41e1edf2 ${e2.gecen}/20 · red ${e2.mesru.join('/')}`);
+  }
+  console.log(`ℹ kapı iki küme: ${satir.join(' | ')}`);
+});
+
+test('kapı: köşeli parantezli biçim — üretilmiş yer tutucuya döner; tür üretilmemişse doğal yazılış geçer, BÜYÜK yazılış red', () => {
+  const m = maskeKur();
+  m.kaydet({ contact_name: 'Nurgül Kişioğlu', phone: '0555 000 11 22' });
+  m.metin('Nurgül Kişioğlu 0555 000 11 22');
+  for (const t of ['[KİŞİ 1]', '[Kişi-1]', '[kisi1]', '[ Kişi _ 01 ]']) assert.deepEqual(m.kapi(t), { metin: 'Nurgül Kişioğlu', bozuk: 0 }, t);
+  assert.deepEqual(m.kapi('[Tel 1]'), { metin: '0555 000 11 22', bozuk: 0 });
+  assert.equal(m.kapi('[Site 1] ana sayfa güncellendi').bozuk, 0, 'SITE üretilmedi: doğal yazılış');
+  assert.equal(m.kapi('[SİTE 1] ana sayfa').bozuk, 1, 'BÜYÜK: bizim biçimimiz, numara yok');
+  assert.equal(m.kapi('[Kişi 2] bekliyor').bozuk, 1, 'KISI üretildi, 2 yok');
+  assert.equal(m.kapi('[Not defteri 1]').bozuk, 0, 'tür değil');
+  assert.equal(m.isaretle('Merhaba [KİŞİ 9]'), 'Merhaba ████');
+  // Sohbet akışı: parçalara bölünen köşeli parantezli biçim birleşip geri konur ya da işaretlenir.
+  const a = m.akis();
+  let o = '';
+  for (const p of ['Merhaba [KİŞ', 'İ 1] Hanım, [Tel', ' 1] ve [KİŞİ ', '9] tamam']) o += a.ekle(p);
+  o += a.bitir();
+  assert.equal(o, 'Merhaba Nurgül Kişioğlu Hanım, 0555 000 11 22 ve ████ tamam');
+});
+
+test('önek geri koyma: aynı kökle başlayan sıradan kelime birebir döner (aynı metinde ad da varken)', () => {
+  const m = maskeKur();
+  m.kaydet({ contact_name: 'Ali Can' });
+  m.kaydet({ contact_name: 'Ahmet Kaya' });
+  const t = 'Ali alışveriş yaptı, alım ve alim ayrı; Can canım dedi, Canan ile Umutcan; Ahmedin kayak, Kayalar';
+  const g = m.metin(t);
+  assert.doesNotMatch(katlaMetin(g), /(?<![a-z0-9])(?:ali|can|ahmet|ahmed|kaya)/);
+  assert.equal(m.geriKoy(g), t);
+  // Bitişik ad ters sırada ("Nurayşe", kayıt "Ayşe Nur"): ikinci parça yer tutucudan sonra da maskelenir.
+  const b = maskeKur();
+  b.kaydet({ contact_name: 'Ayşe Nur' });
+  assert.doesNotMatch(katlaMetin(b.metin('ben Nurayşe')), /ayse|nur/);
+  // Yer tutucunun içi ikinci geçişte ad kökü sayılmaz (kayıtlı ad tür adıyla başlasa da: "Tel" · "Tutar").
+  const c = maskeKur();
+  c.kaydet({ contact_name: 'Tel Tutar', phone: '0555 000 11 22' });
+  assert.match(c.metin('Tel ve Tutar, Telcim, 0555 000 11 22'), /^\[KISI_\d+\] ve \[KISI_\d+\], \[KISI_\d+\]cim, \[TEL_1\]$/);
+  // Taslakta tam ad kayıtlı yazılışla döner (alıcı adını küçük/harfsiz yazmış olsa da).
+  const n = maskeKur();
+  n.kaydet({ contact_name: 'Gülşah Çiftçioğlu' });
+  const y = n.metin('ben gulsah ciftcioglu');
+  assert.equal(n.kapi(`Merhaba ${y.slice(4)} Hanım`).metin, 'Merhaba Gülşah Çiftçioğlu Hanım');
+});
+
+// Kalite bedeli kümesi (Bilinc/orkestra/plan-anlik/20261004-PR136-ONARIM3/kalite/kalite.mjs ile aynı): ilgisiz iş
+// kelimesi maskelenmez; kayıtlı kökle başlayan kelime maskelenir ama birebir geri gelir.
+const KALITE_KAYIT = ['Ali Can', 'Ayşe Kaya', 'Can Umut Deniz', 'Ece Naz Er', 'Ahmet Yılmaz', 'Gülşah Çiftçioğlu'];
+const KALITE_RISKLI = ['Ayşegül', 'Ayşenur', 'Denizli', 'Umutcan', 'Canan', 'Alinda', 'alışveriş', 'alıcı', 'alım', 'alın', 'alıştırma',
+  'alim', 'canım', 'canlı', 'cansız', 'canavar', 'çanta', 'çanak', 'ecel', 'nazik', 'nazar', 'nazlı', 'kayak', 'kayalık', 'kayağan',
+  'denizci', 'denizaltı', 'umutlu', 'umutsuz', 'erken', 'ertesi'];
+const KALITE_ILGISIZ = ['perşembe', 'sipariş', 'fiyat', 'teslim', 'kargo', 'ödeme', 'randevu', 'menü', 'tatlı', 'pasta', 'ekmek', 'kahve',
+  'masa', 'rezervasyon', 'indirim', 'kampanya', 'hafta', 'bugün', 'yarın', 'saat', 'adres', 'telefon', 'fatura', 'iade', 'ürün',
+  'stok', 'şube', 'kapora', 'paket', 'servis', 'yorum', 'puan', 'teşekkür', 'merhaba', 'görüşme'];
+
+test('kalite bedeli: 35 ilgisiz kelimede maske 0 · 31 riskli kelimenin 29\'u kökten maskelenir · geri koyma 66/66 birebir', () => {
+  const kur = () => { const m = maskeKur(); for (const k of KALITE_KAYIT) m.kaydet({ contact_name: k }); return m; };
+  const maskeli = (liste) => liste.filter((t) => kur().metin(t) !== t).length;
+  assert.equal(maskeli(KALITE_ILGISIZ), 0);
+  assert.equal(maskeli(KALITE_RISKLI), 29, '2 harfli "Er" yalnız tam kelime: erken · ertesi maskelenmez');
+  const hepsi = [...KALITE_RISKLI, ...KALITE_ILGISIZ, ...MESRU].join(' · ');
+  const m = kur();
+  assert.equal(m.geriKoy(m.metin(hepsi)), hepsi);
+  for (const t of [...KALITE_RISKLI, ...KALITE_ILGISIZ]) { const k = kur(); assert.equal(k.geriKoy(k.metin(t)), t, t); }
 });
