@@ -808,7 +808,7 @@ const SIZAN4 = [
   ['yazilis_mehmed', 'Mehmet Öz', 'Mehmed abi', 'mehmet|mehmed'],
   ['rakam_once', 'Gülşah Çiftçioğlu', '2Gülşah merhaba', 'gulsah', '(?<![a-z])'],
 ];
-// Denetçinin 4. turda yeni uçta 0 bulduğu p1 biçimleri: onarım 4 bunları geri açmamalı.
+// Denetçinin 4. turda yeni uçta 0 bulduğu 8 biçim (p1 · p1b) + kısa ad ekleri (onarım 4): onarım 4 bunları geri açmamalı.
 const KORUNAN4 = [
   ['kesmeli_sevgi', 'Gülşah Çiftçioğlu', "Gülşah'cığım, Çiftçioğlu'gil", 'gulsah|ciftcioglu'],
   ['karisik_sevgi', 'Gülşah Çiftçioğlu', 'gÜLşAhCıM, ÇİFTÇİoğluNA', 'gulsah|ciftcioglu'],
