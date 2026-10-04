@@ -423,7 +423,7 @@ def _milyar(n):
 
 
 AY_TAM = [None, "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
-# Sayının okunuşunun son sözcüğüne göre ek (2026 → altı → 'da · 18:07 → yedi → 'ye). Onarım 1 B25.
+# Sayının okunuşunun son sözcüğüne göre ek (2026 → altı → ’da · 18:07 → yedi → ’ye; kesme tek biçim ’, test/robots-envanter). Onarım 1 B25.
 _SON = {"1": "bir", "2": "iki", "3": "üç", "4": "dört", "5": "beş", "6": "altı", "7": "yedi", "8": "sekiz", "9": "dokuz"}
 _ONLAR = {"1": "on", "2": "yirmi", "3": "otuz", "4": "kırk", "5": "elli", "6": "altmış", "7": "yetmiş", "8": "seksen", "9": "doksan"}
 def _son_soz(t):
@@ -440,10 +440,10 @@ def _unlu(w):
     return u
 def ek_bulunma(n):
     w = _son_soz(str(n)); sert = w[-1] in "çfhkpsşt"; ince = _unlu(w) in "eiöü"
-    return "'" + ("t" if sert else "d") + ("e" if ince else "a")
+    return "’" + ("t" if sert else "d") + ("e" if ince else "a")
 def ek_yonelme(n):
     w = _son_soz(str(n)); ince = _unlu(w) in "eiöü"; unlu_son = w[-1] in "aıoueiöü"
-    return "'" + ("y" if unlu_son else "") + ("e" if ince else "a")
+    return "’" + ("y" if unlu_son else "") + ("e" if ince else "a")
 
 
 def baslik_html(m, v, k):
@@ -468,7 +468,7 @@ def baslik_html(m, v, k):
             "On %s %d, %d, in the 24 hours up to %s, the robots processed" % (AY_EN[t.month], t.day, t.year, t.strftime("%H:%M"))) if t else ("Son 24 saatte robotlar", "In the last 24 hours the robots processed")
     return ('<p class="hk-baslik">' + m.s("Recla 7/24 çalışıyor.", "Recla runs 24/7.") + '</p><p class="hk-alt">'
             + m.s(*an24) + " <b>" + m.s(*jt) + "</b> "
-            + m.s("jeton işledi (jeton: yapay zekânın okuduğu ve yazdığı metin birimi)", "tokens (a token is the unit of text an AI reads and writes)")
+            + m.s("jeton işledi (jeton: yapay zekânın okuduğu ve yazdığı metin birimi)", "units of model text (a unit is a piece of text an AI reads or writes)")
             + " · <b>" + m.s(*ct) + "</b> " + m.s("araç çağrısı", "tool calls") + " · <b>" + m.s(*yt) + "</b> " + m.s("model yanıtı", "model responses")
             + "</p>"
             + '<p class="hk-alt">' + m.s("Son 24 saatte", "In the last 24 hours:")

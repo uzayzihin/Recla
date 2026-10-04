@@ -257,6 +257,9 @@ if __name__ == '__main__':
                 sys.exit(f'{ad}: yasak dizgi {yasak!r}')
         if denetle(t):
             sys.exit(f'{ad}: gizlilik {denetle(t)}')
+    import kur_onarim1 as ko1   # onarım 1 (B10 · B11): yapım notu (████) ve kayıt tutmayan bülten okura gitmez; marka karşılaştırma kopyası dokunulmaz
+    kanal = ko1.uzayzihin_kanal(a)
+    a, h = ko1.uzayzihin_temizle(a, kanal), ko1.uzayzihin_temizle(h, kanal)
     yaz(os.path.join(HEDEF, 'index.html'), kb.zincir_menu_bas(a))   # ortak ana menü, sayfa denetiminden sonra (blok bütün sayfalarda aynı)
     yaz(os.path.join(HEDEF, 'hikaye', 'index.html'), kb.zincir_menu_bas(h))   # Onarım 1: hikâye ve marka da ana menüyle
     yaz(os.path.join(HEDEF, 'marka', 'index.html'), kb.zincir_menu_bas(mk))

@@ -1091,7 +1091,7 @@ def _T1(ev, tr, en, ytr="", yen="", **kw):
     e = _T(ev, tr, en, ytr, yen); e.update(kw); return e
 TEK_KAYNAK += [
     # yalnız EN'de ≥12 sözcük olan site cümleleri: TR hâli kısa, olduğu gibi kalır; EN'nin evi tek sayfa
-    _T1((12,), None, KAPSAM_EN, "", "Without a scope a price means little, so it comes after."),
+    _T1((12,), None, KAPSAM_EN, "", "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit."),
     _T1((11,), None, "What you get and where your price came from sit on the same page.", "", "What you get and the price sit on one page."),
     _T1((1,), None, "Client results are still zero; the robot records on the site are proxy evidence.", "", "Client results are zero so far; the robot records are proxy evidence."),
     _T1((12,), None, "The honest way is to measure the same questions before and after, with the same method.", "", "Honest measurement: same questions, same method, before and after."),
@@ -1121,7 +1121,7 @@ _evde(FIYAT_TR, evde_tr="Başlangıç'ın ve aboneliğin fiyatı görüşmede, k
       evde_en="The Starter and the subscription are priced in the call, once the scope is written.")
 _evde(ODEME_TR, evde_tr="Ödeme e-fatura ve banka havalesiyle yapılır; Recla bugün çevrim içi ödeme ve kart bilgisi almıyor.",
       evde_en="Payment is by e-invoice and bank transfer; Recla takes no online payments or card details today.")
-_evde(KAPSAM_EN, evde_en="Without the scope a price means nothing, so the price follows the scope.")
+_evde(KAPSAM_EN, evde_en="The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.")
 _evde("Client results are still zero; the robot records on the site are proxy evidence.",
       evde_en="Recla has no client results yet; the robot records on the site are proxy evidence.")
 # öz-denetim 3 (27 Eyl): TR evi 104 / 109 olan cümle o sayfanın EN'inde de aynı anlamla (ayna); EN evi 11 / 12'deki cümleyle birebir değil

@@ -68,6 +68,8 @@ def coklu():
     # C7 · A14: "fiyat sitede yok" cümleleri çıkar, yerine ana sayfa fiyat satırı birebir (METIN-SONUC §3.3; kur_anasayfa_e.FIYAT_TR)
     R += [('C7', CEVAP, re.escape('Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.'), FT),
           ('C7', CEVAP, re.escape('Without the scope a price means nothing, so there are no prices on this page.'), FE),
+          ('C7', CEVAP, re.escape('Without a scope a price means little, so it comes after.'), FE),
+          ('C7', CEVAP, re.escape('Without the scope a price means nothing, so the price follows the scope.'), FE),
           ('C7', CEVAP, re.escape('Fiyat neden sitede rakamla yazmıyor?'), "Recla'nın aylık abonelik fiyatı ne kadar?"),
           ('C7', CEVAP, re.escape("Why isn't the price written as a number on the site?"), "How much is Recla's monthly subscription?"),
           ('C7', CEVAP, r'; kendi sitesinde bir tutar da yazmıyor\. ' + A + r'recla\.app ana sayfasında' + Z +
@@ -158,7 +160,7 @@ def hareket_baslik(sina):
                              f' <b><span data-i18n="{kb}">{sayi}</span></b> <span data-i18n="{k3}">jeton işledi (jeton: yapay zekânın okuduğu ve yazdığı metin birimi)</span>') + s[m.end():]
         for k, eski, yeni in ((k1, 'Recla 7/24 çalışıyor', 'Recla 7/24 çalışıyor.'), (k1, 'Recla runs 24/7', 'Recla runs 24/7.'),
                               (k3, 'jeton işlendi', 'jeton işledi (jeton: yapay zekânın okuduğu ve yazdığı metin birimi)'),
-                              (k3, 'units of model text processed', 'tokens (a token is the unit of text an AI reads and writes)')):
+                              (k3, 'units of model text processed', 'units of model text (a unit is a piece of text an AI reads or writes)')):
             a = f'"{k}": "{eski}"'
             if s.count(a) != 1:
                 raise SystemExit(f'DURDU: B25 {f} sözlük {a} sayısı {s.count(a)}')
@@ -219,41 +221,46 @@ def pcssoft_form(sina):
     return 1
 
 
-def uzayzihin(sina):
-    """B10 · B11 · B14 · B17 (METIN §4.2 b-14..b-17): yapım notları (████) ve kayıt tutmayan bülten okura gitmez.
-    Yeni metin yok: bültenin yerine sayfanın kendi kanal bağları (#icerik'teki YouTube · Instagram düğmeleri, birebir).
-    Eksik bilgiler U8 (kullanıcıdan); sayfanın içerik kararı K11'de kalır."""
-    ana = K / 'zincir/uzayzihin/index.html'
-    s0 = ana.read_text()
-    m = re.search(r'<a class="dugme cerceve" href="https://www\.youtube\.com/@uzayzihin">[^<]*</a><a class="dugme cerceve" href="https://www\.instagram\.com/uzayzihin/">[^<]*</a>', s0)
+def uzayzihin_kanal(ana_html):
+    m = re.search(r'<a class="dugme cerceve" href="https://www\.youtube\.com/@uzayzihin">[^<]*</a><a class="dugme cerceve" href="https://www\.instagram\.com/uzayzihin/">[^<]*</a>', ana_html)
     if not m:
         raise SystemExit('DURDU: uzayzihin kanal düğmeleri bulunamadı')
-    kanal = '<div class="dugmeler">' + m.group(0) + '</div>'
+    return '<div class="dugmeler">' + m.group(0) + '</div>'
+
+
+def uzayzihin_temizle(t, kanal):
+    """B10 · B11 · B14 · B17 (METIN §4.2 b-14..b-17): yapım notları (████) ve kayıt tutmayan bülten okura gitmez.
+    Yeni metin yok: bültenin yerine sayfanın kendi kanal bağları (#icerik'teki YouTube · Instagram düğmeleri, birebir).
+    Eksik bilgiler U8 (kullanıcıdan). Saf işlev: üretici (kur_zincir_uzayzihin) de bunu çağırır (katman üreticinin içinde)."""
+    b = t.find('<body')
+    h, y = t[:b], t[b:]
+    y = re.sub(r'<li><span>İletişim ████</span></li>', '', y)
+    y = re.sub(r'<span class="bos">[^<]*████[^<]*</span>', '', y)
+    y = re.sub(r'<p class="kucuk soluk" style="margin-top:10px">[^<]*████[^<]*</p>', '', y)
+    y = re.sub(r'<section id="bulten">.*?</section>', '', y, flags=re.S)
+    y = re.sub(r'<section id="sss"><span class="etiket">[^<]*</span></section>', '', y)
+    y = re.sub(r'<li><span class="yil">[^<]*</span>████[^<]*</li>', '', y)
+    y = re.sub(r'<cite>████ yıl</cite>', '', y)
+    y = y.replace('<div class="dugmeler"><a class="dugme" href="#bulten">Bültene katıl</a></div>', kanal)
+    y = y.replace('<section><div class="dugmeler"><a class="dugme" href="/zincir/uzayzihin#bulten">Bültene katıl</a></div></section>', '<section>' + kanal + '</section>')
+    y = y.replace('<a class="dugme" href="/zincir/uzayzihin#bulten">Bültene katıl</a>', '')
+    if '████' in y or 'Bültene katıl' in y:
+        raise SystemExit('DURDU: uzayzihin maske/bülten kaldı: %d %d' % (y.count('████'), y.count('Bültene katıl')))
+    return h + y
+
+
+def uzayzihin(sina):
+    kanal = uzayzihin_kanal((K / 'zincir/uzayzihin/index.html').read_text())
     n = 0
     for f in ('zincir/uzayzihin/index.html', 'zincir/uzayzihin/hikaye/index.html'):
         p = K / f
         s = p.read_text()
-        b = s.find('<body')
-        h, g = s[:b], s[b:]
-        y = g
-        y = re.sub(r'<li><span>İletişim ████</span></li>', '', y)
-        y = re.sub(r'<span class="bos">[^<]*████[^<]*</span>', '', y)
-        y = re.sub(r'<p class="kucuk soluk" style="margin-top:10px">[^<]*████[^<]*</p>', '', y)
-        y = re.sub(r'<section id="bulten">.*?</section>', '', y, flags=re.S)
-        y = re.sub(r'<section id="sss"><span class="etiket">[^<]*</span></section>', '', y)
-        y = re.sub(r'<li><span class="yil">[^<]*</span>████[^<]*</li>', '', y)
-        y = re.sub(r'<cite>████ yıl</cite>', '', y)
-        y = y.replace('<div class="dugmeler"><a class="dugme" href="#bulten">Bültene katıl</a></div>', kanal)
-        y = y.replace('<section><div class="dugmeler"><a class="dugme" href="/zincir/uzayzihin#bulten">Bültene katıl</a></div></section>', '<section>' + kanal + '</section>')
-        y = y.replace('<a class="dugme" href="/zincir/uzayzihin#bulten">Bültene katıl</a>', '')
-        if '████' in y or 'Bültene katıl' in y:
-            raise SystemExit('DURDU: %s maske/bülten kaldı: %d %d' % (f, y.count('████'), y.count('Bültene katıl')))
-        if y != g:
+        y = uzayzihin_temizle(s, kanal)
+        if y != s:
             n += 1
             if not sina:
-                p.write_text(h + y)
+                p.write_text(y)
     return n
-
 
 def satin_al(sina):
     """A45 (METIN §4.2 b-10): unvan · vergi dairesi · vergi no OLGULAR kaşe satırından (kur_ortak.KASE; MERSİS = 0 + VKN + 00001 kapısı).
@@ -262,9 +269,9 @@ def satin_al(sina):
     p = K / 'satin-al/index.html'
     s = p.read_text()
     n = 0
-    for dt_, deger in (('<dt data-tr="Unvan" data-en="Company title">Unvan</dt>', k['unvan']),
-                       ('<dt data-tr="Vergi dairesi" data-en="Tax office">Vergi dairesi</dt>', k['vd']),
-                       ('<dt data-tr="Vergi no" data-en="Tax no.">Vergi no</dt>', k['vkn'])):
+    # Şef sınırı (5 Eki 00:2x, FABRIKA-KARARLARI U2 "FABRİKA SÖYLEMİYOR"): vergi dairesi · vergi no kullanıcıdan gelir → ████ kalır
+    # (OLGULAR kaşe satırında var; yayına koyma kararı kullanıcıda). Unvan künyede zaten yayında (METIN b-10).
+    for dt_, deger in (('<dt data-tr="Unvan" data-en="Company title">Unvan</dt>', k['unvan']),):
         eski, yeni = dt_ + '<dd>████</dd>', dt_ + '<dd>' + deger + '</dd>'
         if eski in s:
             n += 1

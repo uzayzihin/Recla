@@ -78,7 +78,8 @@ test('tepe pano: her sayının kutusunda ölçüm anı (ISO) + kaynak kodu + gö
     const o = oz.match(/data-olcum="(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d)"/);
     assert.ok(o && /data-kaynak="[a-z_]+"/.test(oz), `kaynaksız sayı: ${oz}`);
     assert.ok(ic.includes(`<time datetime="${o[1]}"`), 'görünür ölçüm saati yok');
-    assert.match(ic, /<b[^>]*>(████|[\d.]+)<\/b>/);
+    // onarım 1 B29 (METIN-SONUC §5 c-10): ölçülemeyen değer okura maske değil «ölçülmedi» (eski basım ████ da tanınır)
+    assert.match(ic, /<b[^>]*>(████|[\d.]+|<span[^>]*>ölçülmedi<\/span>)<\/b>/);
   }
   // sayılar basılı JSON'la birebir
   const ks = PANO.nabiz.kosan.sayim;

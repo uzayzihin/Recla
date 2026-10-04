@@ -374,12 +374,15 @@ test('4 · /robots bölümü: anlık dosyanın sayıları · 10 + 20 satır · "
   // isler birer hareket çeşidi evet ama tek hareket çeşidi değil": 24 saatin hareketi BİRİM BİRİM (jeton · araç çağrısı · model yanıtı ·
   // tamamlanan iş kaydı); iş kaydı sayısı gerçek iş (D1), tek başına "hareket" diye yazılmaz.
   const duz = b.replace(/<[^>]+>/g, '');
-  assert.ok(duz.includes('Recla 7/24 çalışıyor · son 24 saatte '), 'başlık yok');
+  // Onarım 1 B25 (4 Eki, METIN-SONUC §5 c-8): "son 24 saatte" günler sonra da şimdi gibi okunuyordu → iki cümle: kullanıcının sözü
+  // «Recla 7/24 çalışıyor.» + ölçüm anına bağlı 24 saat («30 Eylül 2026’da, 18:07’ye kadarki 24 saatte robotlar …»).
+  assert.ok(duz.includes('Recla 7/24 çalışıyor.') && / \d{4}’d[ae], \d\d:\d\d’y?[ae] kadarki 24 saatte robotlar /.test(duz), 'başlık yok');
+  assert.ok(!duz.includes('Recla 7/24 çalışıyor · son 24 saatte '), 'bayat "son 24 saatte" başlığı döndü (B25)');
   assert.ok(duz.includes(`${sy.s24} tamamlanan iş kaydı`), 'iş kaydı sayısı gerçek iş değil');
   assert.ok(!duz.includes(`son 24 saatte ${sy.s24} hareket`), 'eski tek birimli başlık döndü (kullanıcı 29 Eyl 20:4x)');
   // Onarım O6 (fiş 20260930-0804): basılı üç birim kendi ölçüm anıyla bir cümlede, canlı listeden gelen iş kaydı ayrı cümlede kendi
   // yazım anıyla (eskiden 11 saatlik basılı sayı ile canlı sayı aynı cümlede yan yana okunuyordu).
-  assert.match(duz, /son 24 saatte (?:\(\d+ \S+ \d\d:\d\d ölçümü\))?: (?:[\d,]+ (?:milyar|milyon)|[\d.]+|████) jeton işlendi · (?:[\d.]+|████) araç çağrısı · (?:[\d.]+|████) model yanıtı/);
+  assert.match(duz, /kadarki 24 saatte robotlar (?:[\d,]+ (?:milyar|milyon)|[\d.]+|████) jeton işledi \(jeton: [^)]+\) · (?:[\d.]+|████) araç çağrısı · (?:[\d.]+|████) model yanıtı/);  // onarım 1 B25
   assert.ok(!/model yanıtı · [\d.]+ tamamlanan iş kaydı/.test(duz), 'basılı birimler ile canlı iş kaydı aynı cümlede (O6)');
   assert.match(b, /<b data-hk-sayac="s24">\d+<\/b> <span data-i18n="k\d+">tamamlanan iş kaydı<\/span> <span data-hk-sayac-an="[^"]+">/, 'iş kaydının kendi damgası yok (O6)');
   const liste = b.split('data-hk-liste>')[1].split('</ol>')[0];
