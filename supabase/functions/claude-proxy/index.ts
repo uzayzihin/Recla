@@ -29,7 +29,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 // Motor köprüsü — kurallar `skill_chunks` tablosundan okunur, koda gömülmez.
 import { motorBlogu } from "./motor-kopru.ts";
 // Takip taslağı + batch_leads bağı (followup-now · followup-scan).
-import { takipTaslagiYaz } from "./takip-taslak.ts";
+import { takipTaslagiYaz, takipYazilabilirMi } from "./takip-taslak.ts";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 // K41: ücretli Anthropic düşüş kilidi — tüm Anthropic çağrıları bu kapıdan.
 import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicKapisiKur } from "./anthropic-kapi.ts";
@@ -6264,16 +6264,16 @@ Deno.serve(async (req) => {
       if (batchErr || !batch) return err(`batch create failed: ${batchErr?.message}`, 500);
       let drafts = 0;
       let skippedMax = 0;
+      let skippedPending = 0;
       const yazimHatasi: string[] = [];
       for (const l of stale) {
         try {
-          // Bu leade kaç takip mesajı atılmış? max_per_lead'i aşıyorsa atla.
-          const { count: existingOut } = await admin
-            .from("messages")
-            .select("id", { count: "exact", head: true })
-            .eq("lead_id", l.id).eq("direction", "out");
-          if ((existingOut || 0) >= maxPerLead + 1) { // +1 = ilk açılış mesajı dahil
-            skippedMax++;
+          // Bekleyen giden ileti varsa ya da kişi başı sınır dolduysa atla.
+          const kapi = await takipYazilabilirMi(admin, l.id, maxPerLead);
+          if (!kapi.ok) {
+            if (kapi.neden === "sinir") skippedMax++;
+            else if (kapi.neden === "bekleyen") skippedPending++;
+            else yazimHatasi.push(`kapı: ${kapi.ayrinti}`);
             continue;
           }
           const sys = `Sen Recla'sın. Bir lead ${staleDays}+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
@@ -6316,12 +6316,13 @@ Deno.serve(async (req) => {
       }
       // Hiç taslak yazılamadıysa boş parti onay kuyruğunda beklemesin.
       if (drafts === 0) {
-        await admin.from("batches").update({ status: "cancelled" }).eq("id", batch.id);
+        const { error: iptalHata } = await admin.from("batches").update({ status: "cancelled" }).eq("id", batch.id);
+        if (iptalHata) yazimHatasi.push(`parti iptal: ${iptalHata.message}`);
       }
       return json({
         ok: true, stale_count: stale.length, drafts_created: drafts, batch_id: batch.id,
-        skipped_max_per_lead: skippedMax, write_errors: yazimHatasi.length,
-        message: `${drafts} takip taslağı onay kuyruğunda${skippedMax > 0 ? ` (${skippedMax} lead max takip sınırı aşıldı, atlandı)` : ''}.`,
+        skipped_max_per_lead: skippedMax, skipped_pending: skippedPending, write_errors: yazimHatasi.length,
+        message: `${drafts} takip taslağı onay kuyruğunda${skippedMax > 0 ? ` (${skippedMax} lead max takip sınırı aşıldı, atlandı)` : ''}${skippedPending > 0 ? ` (${skippedPending} lead'de onay bekleyen ileti var, atlandı)` : ''}.`,
       });
     }
 
@@ -7036,9 +7037,21 @@ Deno.serve(async (req) => {
           totalBatchesCreated++;
           let drafts = 0;
           const yazimHatasi: string[] = [];
+          const scanMaxPerLead = ownerSettings.followup_max_per_lead ?? 2;
+          let skippedMax = 0;
+          let skippedPending = 0;
           for (const l of stale!) {
             // Recla kısa Anthropic call — 1 paragraf takip mesajı
             try {
+              // Bekleyen giden ileti varsa ya da kişi başı sınır dolduysa atla
+              // (cron onay beklemeden tekrar tetiklenirse aynı kişiye yığılmasın).
+              const kapi = await takipYazilabilirMi(admin, l.id, scanMaxPerLead);
+              if (!kapi.ok) {
+                if (kapi.neden === "sinir") skippedMax++;
+                else if (kapi.neden === "bekleyen") skippedPending++;
+                else yazimHatasi.push(`kapı: ${kapi.ayrinti}`);
+                continue;
+              }
               const sys = `Sen Recla'sın. Bir lead 3+ gündür cevapsız bekliyor. Kısa, somut takip mesajı yaz — max 4 cümle, selam tekrarı YOK, yeni bir açı (eksik bilgi / yeni fiyat / yeni özellik / hatırlatıcı / soruyla bitir). Mail formunda. Subject yok, sadece body.`;
               const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
               // v361: cron-followup batch — Gemini Free path öncelikli.
@@ -7079,9 +7092,12 @@ Deno.serve(async (req) => {
           }
           // Hiç taslak yazılamadıysa boş parti onay kuyruğunda beklemesin.
           if (drafts === 0) {
-            await admin.from("batches").update({ status: "cancelled" }).eq("id", batch.id);
+            const { error: iptalHata } = await admin.from("batches").update({ status: "cancelled" }).eq("id", batch.id);
+            if (iptalHata) yazimHatasi.push(`parti iptal: ${iptalHata.message}`);
           }
           if (yazimHatasi.length) summary.write_errors = yazimHatasi.length;
+          if (skippedMax) summary.skipped_max_per_lead = skippedMax;
+          if (skippedPending) summary.skipped_pending = skippedPending;
           totalDraftsCreated += drafts;
           summary.drafts_created = drafts;
           summary.batch_id = batch.id;
