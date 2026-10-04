@@ -230,7 +230,7 @@ class KelimeIgne(str):
 IGNE_ISTISNA = {
     "821119d79af8b9fc": ("satış günlüğü EN sözlüğünün iki sabit cümlesi (kaynak izi tabiri + baloncuk ipucu). 2 Eki teklif toplu koşusundaki "
            "bir aday işletme adının 4 harfli parçası bu sıradan kelimenin başında; tam kelime 0 (ölçüm: PR #126 SONUC 'Şef kararı 2').",
-           ("tools/kur/kur_ortak.py:737", "tools/kur/ipucu.py:47")),
+           ("tools/kur/kur_ortak.py:732", "tools/kur/ipucu.py:47")),
 }
 
 
@@ -1082,6 +1082,11 @@ def sina_kurulum_vaka():
     return sonuc
 
 
+# Robota özel kırmızı izler (4 Eki, #138 · şef da92227b koşulu): kayıt dizini slug'ından türeyen işletme adının bütünü DURMALI
+# (20261002-114641-blueprint-sent-demiryolu-lojistik). Tek kelime iğnesinin sıradan olup olmadığını kamu_kelimeleri() ölçer
+# (şef kararı 4); ad elle istisnaya düşmez, bu kırmızı onu sınar.
+OZEL_KIRMIZI = {"satis": [("işletme adı (slug parçaları)", "Sent Demiryolu Lojistik")]}
+
 def sina():
     """Her robot için yeşil (gerçek veri) GEÇMELİ; her kırmızı iz üç katmanda ayrı ayrı DURMALI.
     İzler kayıttan alınır (dal, sha, model, dizin, slug, işletme adı, görev metni) + lead biçimli ve genel izler.
@@ -1094,7 +1099,7 @@ def sina():
         v = OKU[ad]()
         sayfa(ad, v)                                           # yeşil: istisna yoksa geçti
         bek = dur = 0
-        for etiket, iz in v["kirmizi"] + genel:
+        for etiket, iz in v["kirmizi"] + genel + OZEL_KIRMIZI.get(ad, []):
             serbest = not (YASAK_EK.search(iz) or kur_kosu.YASAK.search(iz) or SHA.search(iz) or "—" in iz
                            or any(_igne_var(g, " " + katla(iz) + " ") for g in v["gizli"]))
             sonuc = [_kirmizi_dene(ad, v, iz, i) for i in range(3)]
