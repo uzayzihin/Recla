@@ -71,7 +71,10 @@ KIMLIK_EK = {
  "zuZSOozp": "The Power Of Showing Up · The Future Is Now! · AI Automation",
  # 25 Eyl (robots-envanter): kadro katmanı 0'da "6. Robot" (dış göz) çipi; kaynak marka/KARAR-logo-pil.md "OULS5Fpu:60-63".
  # Ad kimlikler3.js RC_KIMLIK ile ve kartın ilk satırıyla (strategic-marketing/OULS5Fpu.md) aynı.
- "OULS5Fpu": "Design Mini Course · Strategic Marketing"
+ "OULS5Fpu": "Design Mini Course · Strategic Marketing",
+ # 1 Eki (C6, canli-sistem satırı): adlar kimlik_ekle.py'nin karttan kimlikler3.js'e yazdığıyla birebir (elle ad yok).
+ "z6R1RS6r": "What Are You Installing? · What Is Installing The Current AI Awareness Cycle? · AI Automation",
+ "Wxi5vXCh": "Booking CRM Introduction · CRM = Customer Relationship Manager · AI Automation"
 }
 KIM = json.loads(KIMLIK_JSON)
 for _i, _a in KIMLIK_EK.items():
@@ -591,16 +594,6 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
   '<p class="sayac">' + m.s("@@OPTIMIZED-TR@@", "@@OPTIMIZED-EN@@") + "</p>"
   '' + __import__("kur_ortak").rol_kosu_satiri(m, "optimized") + ''
   '<div class="sistemler">' + grup("optimized") +
-  # canli-sistem satırı robot/kayitli-skill cc9206ba'dan birebir (2 Eki, metin kendi SKILL.md'sinden; uydurma 0). 4 Eki #138: kurulu
-  # sayısı diskten (taslak olmayan her SKILL.md) → bu beceri kurulu, satırsız basım kur_r KAPI 1'de durur.
-  # Teslimin ilk günü ← Robotlar/kurulum/skills/canli-sistem/SKILL.md "NE ZAMAN" (zincir sırası) · "ZİNCİR" (her adım hareket
-  # satırı; DENETLEYEN dogrula.py, GEÇTİ olmadan koşu bitmiş sayılmaz) · Buqhb2Ij :98-104 ödeme IBAN elle · adım 5-6 TENTATIVE/TASLAK ·
-  # "SINIRLAR" dış aksiyon 0 · "TAKVİM (hazırlık · yüklenmedi)" elle koşu 1 (örnek). İz: Buqhb2Ij · lX9YlG3M (z6R1RS6r /robots
-  # sözlüğünde yok).
-  sistem("Teslimin ilk günü", "Day one of delivery",
-         "Bir işletme evet dedikten sonra teslimin ilk günü her seferinde aynı sırayla yürür: proje planı, iş ortağı kaydı, teklif bağlantısı, ödeme, takvim, hoş geldin e-postası. Her adım kayda geçer ve ayrı bir denetleyici geçti demeden iş bitmiş sayılmaz. Ödeme şimdilik havaleyle ve elle alınır; takvim olayı ve e-posta taslak olarak hazırlanır, gönderilmez. Örnek bir girdiyle bir kez elle çalıştırıldı; takvime yüklenmedi.",
-         "Once a business says yes, the first day of delivery runs in the same order every time: project plan, partner record, offer link, payment, calendar, welcome email. Every step is logged, and the job does not count as done until a separate checker passes it. For now payment is taken by bank transfer, by hand; the calendar event and the email are prepared as drafts and not sent. It has been run once by hand with a sample input; it has not been put on a schedule.",
-         "kurulum/skills/canli-sistem", ("Buqhb2Ij", "lX9YlG3M")) +
   # 4 Eki #138 (şef da92227b: "diskteki beceri sayısı ne diyorsa o"): iki beceri artık BEKLEYEN değil (SKILL.md başlığı taslak
   # demiyor); satır metni kendi SKILL.md'sinden. İnsider testi ← Robotlar/site/skills/insider-testi/SKILL.md description + §1 Zincir
   # (seçim ve "Neden?/Başka?" kaydı, bildirim) + §2 kurallar; izler §2 tablosundan: fKqscbp8 (iki biçim birlikte) · dkgzCY1z (sahne,
@@ -645,6 +638,14 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
          "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı çıkarılmış <a href=\"/vaka/danismanlik-gorunurluk\">vakası</a> yayında. Recla’nın kendi ölçümü de açık: <a href=\"/vaka/recla-geo\">Recla önce Recla için</a>.",
          "It measures whether the business is mentioned in AI search, checks the site's readiness against written thresholds, and produces a diagnosis and a plan. It does not write to the site; the first diagnosis is published as an <a href=\"/vaka/danismanlik-gorunurluk\">anonymised case</a>. Recla’s own measurement is public too: <a href=\"/vaka/recla-geo\">Recla first, for Recla</a>.",
          "kurulum/skills/geo", ("biCkn4qo", "tgbi10vb", "nbjnnQSi", "hdeDjMxG")) +
+  # 17. kurulu satır: `kurulum/skills/canli-sistem` (C5, 1 Eki 18:42; şef kararı 1 Eki 20:4x, KAYITLI_SKILL 16 → 17). Cümleler C5'in
+  # ölçülmüş sonucundan (Bilinc/orkestra/plan-anlik/20261001-C5-CANLI-SISTEM-SONUC.md: elle 1 örnek koşu, Verifier 35/35, gönderim 0,
+  # takvimde değil; denetçi C5 GEÇTİ 28/28). Sahte canlılık yok: "takvimde değil" yazılır. Ders izi z6R1RS6r vtt :57-105 ·
+  # Buqhb2Ij ASR :98 "We are not handling payments online at this point." (ödeme havaleyle) · Wxi5vXCh ASR :26-27.
+  sistem("Canlı sistem kurulumu", "Live system setup",
+         "Aday iş ortağı olunca sıradaki adımlar tek zincirde hazırlanır: kayıt kartı, teklif bağlantısı, havaleyle ödeme ve gelir defteri, takvim taslağı, hoş geldin e-postası taslağı. Sen onaylamadan hiçbir şey gönderilmez. Bir örnek kayıtla elle bir kez koştu ve ayrı denetçi 35 ölçünün hepsini geçti; henüz takvimde değil.",
+         "When a prospect becomes a partner, the next steps are prepared in one chain: a record card, an offer link, bank-transfer payment and an income ledger, a calendar draft, a welcome email draft. Nothing is sent without your approval. It ran once by hand with a sample record, and a separate auditor passed all 35 checks; it is not on a schedule yet.",
+         "kurulum/skills/canli-sistem", ("z6R1RS6r", "Buqhb2Ij", "Wxi5vXCh")) +
   sistem("Yapay zekâya kaynak olmak", "Becoming a source for AI",
          "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.",
          "Being discoverable and being answer-ready are different jobs; the third is an AI naming the business in its answer. The robot cannot do the third one yet.",
@@ -884,11 +885,11 @@ kuyruk = (jsonld() + "<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_as
           "<script>\n" + __import__("kur_ortak").HAREKET + "\n</script>\n")
 
 YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",
-           11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı",17:"on yedi",18:"on sekiz",
-           19:"on dokuz",20:"yirmi"}   # 2 Eki: kurulu sayısı türetiliyor (kur_ortak.skill_envanteri); 16'da biten sözlük KeyError verirdi
+           11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı",
+           17:"on yedi",18:"on sekiz",19:"on dokuz",20:"yirmi"}   # 17-20: 1 Eki (KAYITLI_SKILL 17, C6) basım KeyError: 17
 YAZI_EN = {1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",
-           11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen",17:"seventeen",18:"eighteen",
-           19:"nineteen",20:"twenty"}
+           11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen",
+           17:"seventeen",18:"eighteen",19:"nineteen",20:"twenty"}
 SAY = {"kurulu": sum(1 for g, a, sk, k in SISTEMLER if k), "toplam": len(SISTEMLER)}
 for g in ("organized", "optimized", "systemized"):
     satirlar = [x for x in SISTEMLER if x[0] == g]

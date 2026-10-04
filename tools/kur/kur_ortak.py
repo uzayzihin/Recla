@@ -895,10 +895,18 @@ KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Tek proje kurulumu", "Müşteri 
 # · /iletisim "Şirket bilgileri PCS Yazılım Organizasyon Limited Şirketi … Web: recla.app"; meta açıklaması "Recla'yı PCS
 # Yazılım kurdu."
 # Logo ve kapak görseli Recla'nındır (sitedeki üçgen işaret); şirkete ait gösterilmez, marka düğümüne yazılır.
+# Şirketin logo alanında yalnız şirketin KENDİ logosu durur (KURUM_LOGO, C6 1 Eki).
 # Ders: 01M2JG0GSFXP8C8MCFX5BVW9QR kareler-ocr.jsonl:9564 "structured data (JSON-LD) present for the site's core entities
 # (Organization, Product/Service, FAQ where applicable)" · nbjnnQSi 02-ALTYAZI-ASR-SES.txt:11 "Then on every page, we have
 # an organization schema with name, URL, and logo."
 KURUM_AD = "PCS Yazılım"
+# C6 (1 Eki 2026, GEO/SEO robotu): şirket düğümü ŞİRKETİN kendi logosunu taşır (Recla işareti değil; o #marka'da kalır).
+# Dosya: PCS Yazılım'ın Instagram (@pcssoft) profil fotoğrafı, 150×150 JPEG (Bilinc/pcs/instagram-profil-20261001/, KAYNAK.txt;
+# kullanıcı 1 Eki 19:4x "instagramdan alabilir misin logoyu"). https://pcssoft.org/logo.png 72×72 ve 307 → www; pcssoft'un
+# android-chrome-512x512.png'si 72 px'ten büyütülmüş (özgün değil). recla.app'te durur: yönlendirmesiz 200, www'siz
+# (Verifier K2 logo kapısı · scUvUjUp ASR :55 "Don't mention www."). 112 px alt sınırı Google kılavuzudur, ders boyut söylemez.
+# Ders: nbjnnQSi 02-ALTYAZI-ASR-SES.txt:11 "Then on every page, we have an organization schema with name, URL, and logo."
+KURUM_LOGO = "https://recla.app/public/pcs-yazilim-logo-150.jpg"
 MARKA_ID = "https://recla.app/#marka"
 def ld_marka():
     return {"@type":"Brand","@id":MARKA_ID,"name":KURUM["ad"],"url":KURUM["site"],"logo":KURUM["logo"],
@@ -907,7 +915,7 @@ def ld_kurum():
     uni, bolum = [x.strip() for x in KASE["egitim"].split(",", 1)]
     uni = re.sub(r"^İstanbul ", "", uni)                               # kurumun adı "Özyeğin Üniversitesi"; şehir adın parçası değil
     return {"@type":"Organization","@id":"https://recla.app/#kurum","name":KURUM_AD,"legalName":KURUM["yasal"],
-      "url":KURUM["site"],"email":KURUM["mail"],"telephone":KURUM["tel"],
+      "url":KURUM["site"],"logo":KURUM_LOGO,"email":KURUM["mail"],"telephone":KURUM["tel"],
       "sameAs":SOSYAL_KURUM,
       "address":{"@type":"PostalAddress","name":KASE["yer"],"streetAddress":KURUM["sokak"],"addressLocality":KURUM["ilce"],
         "addressRegion":KURUM["il"],"postalCode":KURUM["posta"],"addressCountry":KURUM["ulke"]},

@@ -169,6 +169,15 @@ def site_html(kok):
                 yield os.path.join(d, f)
 
 
+# C6 (1 Eki 2026, GEO/SEO robotu): üçgen kuralı RECLA'NIN işareti içindir. Şirket düğümü (#kurum = PCS Yazılım) şirketin KENDİ
+# logosunu taşır (kur_ortak.KURUM_LOGO; ders nbjnnQSi 02-ALTYAZI-ASR-SES.txt:11 "organization schema with name, URL, and logo").
+# Muafiyet yalnız: adres PCS logosu VE hemen önündeki düğüm #kurum (araya #marka girmez). Başka her logo yine üçgen olmalı.
+PCS_LOGO = "https://recla.app/public/pcs-yazilim-logo-150.jpg"
+def sirket_logosu(s, konum, lg):
+    if lg != PCS_LOGO:
+        return False
+    on = s[max(0, konum - 200):konum]
+    return bool(re.search(r'"@id"\s*:\s*"https://recla\.app/#kurum"', on)) and "#marka" not in on
 def denetle(kok=KOK, sessiz=False):
     hata = []
     try:
@@ -235,8 +244,9 @@ def denetle(kok=KOK, sessiz=False):
                     hata.append(r + ": " + m.group(1) + " satır içi simge üçgen değil")
             elif href not in ("/icon.svg", "/apple-touch-icon.png"):
                 hata.append(r + ": " + m.group(1) + " → " + href)
-        for lg in re.findall(r'"logo"\s*:\s*"([^"]*)"', s):
-            if lg.startswith("http") and lg != "https://recla.app/icon.svg":
+        for m in re.finditer(r'"logo"\s*:\s*"([^"]*)"', s):
+            lg = m.group(1)
+            if lg.startswith("http") and lg != "https://recla.app/icon.svg" and not sirket_logosu(s, m.start(), lg):
                 hata.append(r + ": JSON-LD logo → " + lg)
         if ROBOT_IZI.search(head):
             hata.append(r + ": head'de robot başı izi (" + ROBOT_IZI.search(head).group(0) + ")")
@@ -300,6 +310,8 @@ def sina():
           open(os.path.join(k, "manifest.webmanifest"), encoding="utf-8").read().replace('"/icon-512.png"', '"/logo-ana-512.png"')))
     ornek("JSON-LD logo robot PNG", lambda k: yaz(k, "index.html",
           open(os.path.join(k, "index.html"), encoding="utf-8").read().replace('"logo":"https://recla.app/icon.svg"', '"logo":"https://recla.app/icon-robot.png"', 1)))
+    ornek("PCS logosu marka düğümünde (C6 muafiyeti yalnız #kurum)", lambda k: yaz(k, "index.html",
+          open(os.path.join(k, "index.html"), encoding="utf-8").read().replace('"@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg"', '"@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/public/pcs-yazilim-logo-150.jpg"', 1)))
     ornek("head'e og-recla robot kartı", lambda k: yaz(k, "hakkimizda.html",
           open(os.path.join(k, "hakkimizda.html"), encoding="utf-8").read().replace("</head>", '<meta property="og:image" content="https://recla.app/public/og-recla.png"></head>', 1)))
     ornek("temiz kopya", lambda k: None, "GEÇER")
