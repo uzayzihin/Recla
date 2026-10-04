@@ -1979,7 +1979,7 @@ EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("müşteri kaydı", "client records", "client record"),
 
   "portal": ("müşteri portalı", "client portals", "client portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
-  "odeyen": ("ödeyen müşteri", "paying clients", "paying client"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
+  "odeyen": ("ödeyen iş ortağı", "paying partners", "paying partner"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
   "hafiza_tuzak": ("hafızadaki tuzak maddesi", "pitfall items in memory"),
 }
 

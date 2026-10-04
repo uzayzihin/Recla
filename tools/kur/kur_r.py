@@ -485,12 +485,12 @@ P.append('<section class="hero">'
     '<div><b data-sayac>' + str(ENS["sistem"]) + '</b><span>' + m.s("sistem · @@KURULU@@’%s kurulu hizmet" % __import__("kur_ortak").sayi_iyelik(len(O["skiller"])), "systems · @@KURULU@@ installed services") + "</span></div>"
     '<div><b data-sayac>' + str(ENS["arac_tam"]) + '</b><span>' + m.s("araç", "tools") + "</span></div>"
     '<div><b data-sayac>' + str(KART) + '</b><span>' + m.s("kaynak kaydı · iki alanın müfredatı", "source records · two fields' curriculum") + "</span></div>"
-    '<div><b data-sayac>' + str(_ODEYEN) + '</b><span>' + m.s("ödeyen müşteri", "paying clients") + "</span></div>"
+    '<div><b data-sayac>' + str(_ODEYEN) + '</b><span>' + m.s("ödeyen iş ortağı", "paying partners") + "</span></div>"
     '<div><b data-sayac>' + str(sum(KART_SUREN.values())) + '</b><span>' + m.s("kart, okuma sürüyor", "cards, still being read") + "</span></div>"
   "</div>"
   '<p class="aciklama giris">' + m.s(
-     "Bu sayılar dosya ve koşu kayıtlarından iki ayrı anda sayıldı: kurulu hizmet, kaynak kaydı ve kart " + SAYIM_TR + " durumunu; robot, asistan robot, sistem ve ödeyen müşteri (müşteri defterinden) " + ENV_TR + " kadro envanterini gösterir. Robot sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Okuması süren " + ("alanların" if len(_SUREN) > 1 else "alanın") + " kartları ayrı sayılıyor; alan alan dağılım ve kaynak izlerinin sayısı sayfanın sonunda, kaynak alanları bölümünde. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
-     "These numbers were counted from the files and run records at two separate moments: installed services, source records and cards show " + SAYIM_EN + "; robots, assistant robots, systems and paying clients (from the client ledger) show the crew inventory of " + ENV_EN + ". The robot printed the page from that same count. “Installed” means that system has a runnable file. The cards of the " + ("fields" if len(_SUREN) > 1 else "field") + " still being read are counted separately; the field-by-field breakdown and the Source Trail count are at the end of the page, in the source fields section. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
+     "Bu sayılar dosya ve koşu kayıtlarından iki ayrı anda sayıldı: kurulu hizmet, kaynak kaydı ve kart " + SAYIM_TR + " durumunu; robot, asistan robot, sistem ve ödeyen iş ortağı (iş ortağı defterinden) " + ENV_TR + " kadro envanterini gösterir. Robot sayfayı aynı sayımla bastı. “Kurulu” demek, o sistemin çalıştırılabilir bir dosyası var demek. Okuması süren " + ("alanların" if len(_SUREN) > 1 else "alanın") + " kartları ayrı sayılıyor; alan alan dağılım ve kaynak izlerinin sayısı sayfanın sonunda, kaynak alanları bölümünde. Kurulu satırlar sana ne verdiklerini anlatır; inşa edilenler yalnız kaynağın kuralını anlatır, çünkü henüz vaat edilecek bir şey yok. Cümlelerin yanındaki küçük kod o cümlenin kaynak izi. " + __import__("kur_ortak").IZ_NASIL_TR,
+     "These numbers were counted from the files and run records at two separate moments: installed services, source records and cards show " + SAYIM_EN + "; robots, assistant robots, systems and paying partners (from the partner ledger) show the crew inventory of " + ENV_EN + ". The robot printed the page from that same count. “Installed” means that system has a runnable file. The cards of the " + ("fields" if len(_SUREN) > 1 else "field") + " still being read are counted separately; the field-by-field breakdown and the Source Trail count are at the end of the page, in the source fields section. Installed rows tell you what they give you; the ones being built only state the source’s rule, because there is nothing to promise yet. The small code beside a sentence is its Source Trail. " + __import__("kur_ortak").IZ_NASIL_EN) + " " + k("SJ9l98kf", "XJUqWH34") + "</p>"
   "</section>")
 
 # Kayıtlar · kadro · adlı robotlar (25 Eyl, robot/robots-envanter). Kullanıcı: "logs sayfasini da bulamiyorum" · "neyin ne oldugu
@@ -877,12 +877,24 @@ for _kk in list(m.en):
         _on, _a, _son = _dil[_kk].partition(_ip)
         _dil[_kk] = _KD.kesme(_on) + _a + _KD.kesme(_son)
 
+# 5 Eki (#138 onarım 3 · şef da92227b): /robots'un sayı kutuları SAYMAZ. Ortak hareket.js (a3) kutuyu görünür olunca 0'dan 900 ms
+# sayıyordu; bu sürede kutu aynı ekrandaki paragraftan farklı sayı gösterdi (ekran görüntüsü: paragraf "2085 robot" ↔ kutu "1902
+# robot", bütün kutular aynı 0,912 oranında: sayımın ortası). Ara değer yanlış bilgidir (XJUqWH34) ve K1 "iki yer arası çelişki 0"
+# ekranda bozulur. Ortak dosya DEĞİŞMEZ (65 sayfaya gömülü; kilitli supervise çıktısı bayt değişir, supervise-kilit kırılır: ölçüldü),
+# yalnız bu sayfanın gömülü kopyasında a3 bloğu "işaretle, metne dokunma"ya iner. Blok bulunamazsa basım DURUR.
+import re as _re_h
+_A3 = _re_h.compile(r'  /\* a3 · sayaç:.*?\n  \},0\.5\);\n', _re_h.S)
+if len(_A3.findall(__import__("kur_ortak").HAREKET)) != 1:
+    raise SystemExit("kur_r: hareket.js a3 sayaç bloğu bulunamadı (tek olmalı); /robots sayı kutuları sayardı. BASILMADI")
+HAREKET_SAYMASIZ = _A3.sub('  /* a3 · sayaç (/robots kopyası): değer HTML\'de basılı ve OLDUĞU GİBİ kalır; sayma yok (kur_r HAREKET_SAYMASIZ). */\n'
+                           '  kur("[data-sayac]",function(b){ b.setAttribute("data-acildi","1"); },0.5);\n', __import__("kur_ortak").HAREKET)
+
 kuyruk = (jsonld() + "<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_ascii=False) + ";\n"
           "window.RC_SOZ = " + json.dumps(SOZ, ensure_ascii=False).replace("\u2014", "\\u2014") + ";\n" + DAVRANIS + "\n</script>\n"
           "<script>\n" + TOGGLE.replace("__TR__", json.dumps(m.tr, ensure_ascii=False)).replace("__EN__", json.dumps(m.en, ensure_ascii=False)) + "\n</script>\n" +
           "<script>\n" + _HK.js() + "\n</script>\n" +
           "<script>\n" + _KS.js(KALICI) + "\n</script>\n" +
-          "<script>\n" + __import__("kur_ortak").HAREKET + "\n</script>\n")
+          "<script>\n" + HAREKET_SAYMASIZ + "\n</script>\n")
 
 YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",
            11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı",

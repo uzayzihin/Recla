@@ -57,6 +57,8 @@ export function beklenen(env) {
     tepe_robot: s.tepe_robot, ordu_robot: s.ordu_robot, numarali_robot: s.numarali_robot,
     kurulu: skill ? skill.satir.filter((x) => x.durum === 'kurulu').length : null,
     kaynak_kayit: s.kaynak_kayit,
+    odeyen: ((env.ek || []).find((e) => e.id === 'musteri')?.parca || []).find((q) => q.id === 'odeyen')?.sayi ?? null,
+    kart_suren: (env.kaynak_alanlari || []).filter((x) => !['strategic-marketing', 'ai-automation'].includes(x.id)).reduce((t, x) => t + x.kayit, 0),
     ...kart(env),
   };
 }
@@ -146,6 +148,64 @@ export function sayi_sorunlari(icerik, env) {
   return sorun;
 }
 
+// KAPI 1b · SAYI KUTULARI (5 Eki, #138 onarım 3 · şef da92227b: "kapı testi yalnız paragrafı sınıyor olmalı"): /robots'taki her
+// <b data-sayac>N</b> kutusu ETİKETİYLE bir envanter ölçüsüne eşlenir. Etiketi tanımsız kutu da KALIR (yeni kutu sessizce geçmez).
+// supervise/ müşteri portalı sayfalarının kutuları kadro sayısı değildir (kendi kapıları kur_musteri'de); burada taranmaz.
+const KUTU = [
+  [/^robot$/, 'robot'], [/^görev koşusu$/, 'gorev_kosu'], [/^asistan robot rolü$/, 'asistan_rol'], [/^asistan robot koşusu$/, 'asistan_kosu'],
+  [/^sistem · (\d+)[’'][a-zıiuü]+ kurulu hizmet$/, 'sistem', 'kurulu'], [/^araç$/, 'arac_tam'],
+  [/^kaynak kaydı · iki alanın müfredatı$/, 'kart_bitmis'], [/^ödeyen iş ortağı$/, 'odeyen'], [/^kart, okuma sürüyor$/, 'kart_suren'],
+];
+export function kutu_sorunlari(icerik, env) {
+  const b = beklenen(env), sorun = [];
+  let n = 0;
+  for (const [dosya, ham] of Object.entries(icerik)) {
+    if (!dosya.endsWith('.html') || dosya.startsWith('supervise/')) continue;
+    for (const m of ham.matchAll(/<b data-sayac>([^<]*)<\/b><span>(?:<span data-i18n="k\d+">)?([^<]*)</g)) {
+      n += 1;
+      const deger = sayi(m[1]), etiket = m[2].trim();
+      const es = KUTU.find(([r]) => r.test(etiket));
+      if (!es) { sorun.push(`${dosya}: tanımsız sayı kutusu "${etiket}" (${m[1]})`); continue; }
+      if (deger !== b[es[1]]) sorun.push(`${dosya}: kutu "${etiket}" ${deger} ≠ envanter ${es[1]} ${b[es[1]]}`);
+      if (es[2]) { const ic = sayi(etiket.match(es[0])[1]); if (ic !== b[es[2]]) sorun.push(`${dosya}: kutu "${etiket}" içindeki ${ic} ≠ envanter ${es[2]} ${b[es[2]]}`); }
+    }
+  }
+  if (!n) sorun.push('sayı kutusu hiç okunamadı (kalıp tutmadı, kapı sessizce geçmez)');
+  return sorun;
+}
+
+// KAPI 1d · EKRANDA ÇELİŞKİ YOK: sayı kutusu taşıyan sayfa kutuyu 0'dan SAYDIRMAZ. Sayma sırasında kutu paragraftan farklı sayı gösterir
+// (5 Eki ekran görüntüsü: 2085 ↔ 1902). Ortak hareket.js'in a3 sayma kodu ("b.textContent=\"0\"") kutulu sayfada 0 (supervise/ kilitli,
+// kendi kapısında). Kaynak: kur_r HAREKET_SAYMASIZ.
+export function sayma_sorunlari(icerik) {
+  return Object.entries(icerik).filter(([f, t]) => f.endsWith('.html') && !f.startsWith('supervise/') && t.includes('<b data-sayac>')
+    && t.includes('b.textContent="0"')).map(([f]) => `${f}: sayı kutusu 0'dan sayılıyor (ara değer paragraftan farklı)`);
+}
+
+// KAPI 1c · KADRO SATIRI ALT SAYILARI: "(Recla’nın R, işçi oturumlarının I, başsız robot koşularının B)" → R = reader_kosu, R+I+B =
+// asistan_kosu; Recla'nın asistan robotları (rol · koşu) ve işçi oturumlarının asistan koşusu sayfadaki her geçişte aynı.
+export function kadro_alt_sorunlari(icerik, env) {
+  const s = env.sayilar, sorun = [], t = duz(icerik['robots.html'] || '');
+  const dok = [...t.matchAll(/Recla’nın (\d+), işçi oturumlarının (\d+), başsız robot koşularının (\d+)\)/g),
+    ...t.matchAll(/Recla’s (\d+), the worker sessions’ (\d+), the headless robot runs’ (\d+)\)/g)];
+  if (!dok.length) return ['kadro satırı alt sayıları okunamadı (kalıp tutmadı)'];
+  const isci = new Set();
+  for (const m of dok) {
+    const [r, i, bs] = m.slice(1, 4).map(Number);
+    if (r !== s.reader_kosu) sorun.push(`kadro satırı: Recla'nın ${r} ≠ envanter reader_kosu ${s.reader_kosu}`);
+    if (r + i + bs !== s.asistan_kosu) sorun.push(`kadro satırı: ${r}+${i}+${bs} ≠ envanter asistan_kosu ${s.asistan_kosu}`);
+    isci.add(i);
+  }
+  for (const m of [...t.matchAll(/iş akışı · asistan robotları: (\d+) rol, (\d+) koşu/g), ...t.matchAll(/Recla’nın asistan robotları (\d+) rol · (\d+) koşu/g),
+    ...t.matchAll(/workflows · assistant robots: (\d+) roles, (\d+) runs/g)]) {
+    if (Number(m[1]) !== s.reader_rol || Number(m[2]) !== s.reader_kosu) sorun.push(`Recla'nın asistan robotları ${m[1]} rol · ${m[2]} koşu ≠ envanter ${s.reader_rol} · ${s.reader_kosu}`);
+  }
+  for (const m of [...t.matchAll(/onların asistan robotları: \d+ rol, (\d+) koşu/g), ...t.matchAll(/Rollerin dökümü \d+ rol · (\d+) koşu/g),
+    ...t.matchAll(/their assistant robots: \d+ roles, (\d+) runs/g)]) isci.add(Number(m[1]));
+  if (isci.size > 1) sorun.push(`işçi oturumlarının asistan koşusu sayfada ${[...isci].join(' ≠ ')}`);
+  return sorun;
+}
+
 // KAPI 3: sayfaya gömülü envanter kopyası ("envanter":{…, "adli_robot":N, …}) envanterle aynı.
 const GOMULU = { adli_robot: 'adli_robot', robot_calisiyor: 'robot_calisiyor', sistem: 'sistem', arac: 'arac_tam', robot: 'robot' };
 export function gomulu_sorunlari(icerik, env) {
@@ -192,6 +252,49 @@ test('yeşil: aynı ölçü iki sayfada iki ayrı değer değil', () => {
   const celiski = Object.entries(oku_sayilar(ICERIK)).filter(([, l]) => new Set(l.map((x) => x.deger)).size > 1)
     .map(([o, l]) => `${o}: ${[...new Set(l.map((x) => `${x.deger}@${x.dosya}`))].join(' · ')}`);
   assert.deepEqual(celiski, []);
+});
+
+test('yeşil: /robots sayı kutularının her biri etiketiyle envantere eşlenir ve envanterle birebir', () => {
+  assert.deepEqual(kutu_sorunlari(ICERIK, ENV), []);
+});
+
+test('yeşil: kadro satırının alt sayıları (Recla · işçi · başsız) envanterle tutar, işçi koşusu her yerde aynı', () => {
+  assert.deepEqual(kadro_alt_sorunlari(ICERIK, ENV), []);
+});
+
+test('yeşil: sayı kutulu sayfa kutuyu 0\'dan saydırmaz (ekranda ara değer yok)', () => {
+  assert.deepEqual(sayma_sorunlari(ICERIK), []);
+});
+
+test('kırmızı: ortak hareket.js sayma kodu /robots\'a geri dönerse → KALIR', () => {
+  const js = readFileSync(path.join(KOK, 'tools/kur/hareket.js'), 'utf8');
+  assert.ok(js.includes('b.textContent="0"'), 'ortak dosyada sayma kodu yok: kırmızı kurulamadı');
+  const d = { 'robots.html': ICERIK['robots.html'] + '<script>' + js + '</script>' };
+  assert.deepEqual(sayma_sorunlari(d), ["robots.html: sayı kutusu 0'dan sayılıyor (ara değer paragraftan farklı)"]);
+});
+
+test('kırmızı: kutu paragraftan sapar (ekran görüntüsündeki hâl: paragraf 2085 ↔ kutu 1902) → KALIR', () => {
+  const d = bozuk('robots.html', `<b data-sayac>${B.robot}</b>`, '<b data-sayac>1902</b>');
+  const s = kutu_sorunlari(d, ENV);
+  assert.ok(s.some((x) => x.startsWith('robots.html: kutu "robot" 1902 ≠ envanter robot')), s.join('\n'));
+  assert.ok(s.length === 1, s.join('\n'));
+});
+
+test('kırmızı: kutunun içindeki kurulu sayısı sapar ya da etiketi tanımsız yeni kutu eklenirse → KALIR', () => {
+  const k = ICERIK['robots.html'].match(/<b data-sayac>\d+<\/b><span><span data-i18n="k\d+">sistem · (\d+)[’'][a-zıiuü]+ kurulu hizmet/);
+  assert.ok(k, 'kurulu kutusu bulunamadı');
+  const d1 = { ...ICERIK, 'robots.html': ICERIK['robots.html'].replace(`sistem · ${k[1]}`, `sistem · ${Number(k[1]) + 1}`) };
+  assert.ok(kutu_sorunlari(d1, ENV).some((x) => x.includes(`içindeki ${Number(k[1]) + 1} ≠ envanter kurulu`)));
+  const d2 = { ...ICERIK, 'robots.html': ICERIK['robots.html'].replace('<b data-sayac>', '<b data-sayac>7</b><span>yeni ölçü</span></div><div><b data-sayac>') };
+  assert.ok(kutu_sorunlari(d2, ENV).some((x) => x.includes('tanımsız sayı kutusu "yeni ölçü"')));
+});
+
+test('kırmızı: kadro satırında işçi koşusu kayarsa (toplam bozulur, iki yer çelişir) → KALIR', () => {
+  const t = ICERIK['robots.html'], m = duz(t).match(/işçi oturumlarının (\d+), başsız/);
+  assert.ok(m, 'kadro satırı bulunamadı');
+  const d = { ...ICERIK, 'robots.html': t.replace(`işçi oturumlarının ${m[1]},`, `işçi oturumlarının ${Number(m[1]) + 1},`) };
+  const s = kadro_alt_sorunlari(d, ENV);
+  assert.ok(s.some((x) => x.includes('≠ envanter asistan_kosu')) && s.some((x) => x.startsWith('işçi oturumlarının asistan koşusu sayfada')), s.join('\n'));
 });
 
 test('yeşil: gömülü envanter kopyası yok ya da envanterle aynı', () => {
