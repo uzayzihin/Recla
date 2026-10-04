@@ -962,7 +962,7 @@ function KuyrukNotu({m, gonder, kaldir}) {
 //   7 sn'de bir sıradaki ipucu, onay bekleyen paket varsa yalnız o (chooseIdleHint :15159); kullanıcı yazınca durur, kendisi silince baştan (:15180-15183);
 //   iş başlarken "Recla çalışıyor…", bitince bir kez baştan (:16784; dönüş yeniden başlamaz); robot seçilince o anlık robot cümlesi (rcRobotSec :4853-4855).
 //   Canlıda sahip kaydı yüklenince bir kez "Recla'ya yaz..." basılır (:3911-3913; 1,5 sn'lik dönüşle yarışır): P'de yükleme yok; ölçüm ilk değeri karşılaştırmaz.
-const IPUCU_ILK = "Ne yapalım? Örn: Kadıköy'deki kuaförleri bul";
+const IPUCU_ILK = "Ne yapalım? Örn: kuaförleri bul";
 const IPUCU = ["Recla ile konuş", "Yeni segment ara: '[şehir] [ICP'in] 50 lead'", "Görsel at: ürün fotoğrafımı analiz et", "Bugünü özetle: sayılar + bekleyen işler", "Sıcak lead'lere takip mesajı yaz", "Plan'ı revize et: WhatsApp yerine Instagram", "Lead'lerin websitelerini araştır + skor ver", "Recla'nın haftalık raporunu göster", "En sıcak 3 lead'e bireysel mail", "Yeni şehre genişle: 'Bursa [ICP'in] 30'", "Mesaj şablonunu daha agresif yap", "Cevap gelen lead'lere yanıt taslakla"];
 const IPU = {metin: IPUCU_ILK, idx: -1, zaman: null, deger: "", basladi: false, ezen: null};
 // canlıda "Recla'ya sor" ve benzerleri ana ekrana döner (showScreen home → :3911-3913 "Recla'ya yaz..."), sonra kutudan gönderir; meşgulse bu yazı

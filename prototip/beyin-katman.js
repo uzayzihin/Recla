@@ -125,6 +125,9 @@
       else kx = L.kapi.x - 44;
       L.alan = {x1: L.girdi.x + 16, x2: kx, y1: L.dar ? 86 : 30, y2: H - 30};
       L.sutun = L.dar || (L.alan.x2 - L.alan.x1) / 8 < 88 ? 4 : 8;
+      // Onarım 1 · Ö3: dar tuvalde (320) 4 sütun etiketi taşımıyordu ("SATIŞ 10KURULUM 7") → en uzun etiket sütuna sığmıyorsa 2 sütun × 4 sıra
+      if (L.dar) { this.c.font = "500 9px " + MONO; var en = 0; for (var q = 0; q < KUME.length; q++) en = Math.max(en, this.c.measureText(KUME[q][2] + " 999").width);
+        if ((L.alan.x2 - L.alan.x1) / 4 - 8 < en + 4) L.sutun = 2; }
     }
   };
   Bant.prototype.kumeKutu = function (i) {
@@ -147,6 +150,17 @@
   Bant.prototype.yazi = function (t, x, y, o) {
     var c = this.c; o = o || {}; c.font = (o.k || "600") + " " + (o.p || 11) + "px " + MONO; c.fillStyle = o.r || YAZI;
     c.textAlign = o.h || "left"; c.textBaseline = o.v || "middle"; c.fillText(t, x, y);
+    if (this._yz) this._yz.push([t, x, y, o]);
+  };
+  // Onarım 1 · Ö4 (KUSUR-SONUC; N2A9nwor ASR:31 mobilde okunur): kesikli ödül eğrisi ve kapı çizgisi yazıların içinden geçiyordu → kare sonunda
+  //   bütün yazılar zemin renginde dar bir kutuyla yeniden basılır (çizgi yazının altında kalır, yazı okunur).
+  Bant.prototype.haleCiz = function (yz) {
+    var c = this.c, z = this.zeminRenk || (this.zeminRenk = getComputedStyle(this.el).backgroundColor || "#1B1A17"), b = this;
+    yz.forEach(function (e) {
+      var t = e[0], x = e[1], y = e[2], o = e[3] || {}, p = o.p || 11; c.font = (o.k || "600") + " " + p + "px " + MONO;
+      var w = c.measureText(t).width, h = o.h || "left", x0 = h === "center" ? x - w / 2 : h === "right" ? x - w : x;
+      c.fillStyle = z; c.fillRect(x0 - 2, y - p / 2 - 2, w + 4, p + 4); b.yazi(t, x, y, o);
+    });
   };
   //   drawImage ile küçültülerek, elle kafa/göz/ağız çizimi 0, logo değiştirilmez. canlı değilse sönük (.5); yeni hareket nabzı ve MONEY IN ödülü
   //   logonun çevresinde yeşil ışık (gölge) olarak, bir kez söner.
@@ -212,7 +226,8 @@
   Bant.prototype.ciz = function () {
     if (!this.L && !this.boyut()) return;
     this.izgara();
-    var f = this["ciz_" + this.tur] || this.ciz_genel; f.call(this);
+    this._yz = []; var f = this["ciz_" + this.tur] || this.ciz_genel; f.call(this);
+    var yz = this._yz; this._yz = null; this.haleCiz(yz);
     this.parcaCiz();
   };
   Bant.prototype.ciz_genel = function (alt, secili) {
@@ -722,4 +737,6 @@
   // durağan ilk ekran iskeleti varsa (/app) uygulama onu kendi ekranıyla değiştirene kadar beklenir: gözlemciler kalıcı öğelere bağlanır
   function baslat() { if (!d.querySelector("[data-ilk-son]")) { kur(); return; } var mo = new MutationObserver(function () { if (!d.querySelector("[data-ilk-son]")) { mo.disconnect(); kur(); } }); mo.observe(d.body || kok, {childList: true, subtree: true}); }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", baslat); else baslat();
+  // Onarım 1 · Ö10: bant DOMContentLoaded'da giren sayfada (/app/uygulama) defer betik "interactive"te boş taradı, tuval hiç çizilmedi → bant yoksa load'da bir daha
+  addEventListener("load", function () { if (!bantlar.length) baslat(); });
 })();

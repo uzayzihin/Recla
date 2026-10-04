@@ -36,3 +36,9 @@
 :root[data-wrap="kapali"] :is(.beyin-simdi,.sahne-alt .simdi,.hk-is,.serit-son,pre){display:block!important;white-space:pre!important;overflow-wrap:normal!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 
 @media (prefers-reduced-motion:reduce){:root[data-zemin] .bb *,:root[data-zemin] .beyin-bolum *{animation:none!important;transition:none!important}}
+/* Onarım 1 · Ö8 (QngR7W3B kareler-ocr:6236 mobile-first): 320 px'de başlıktaki "satış robotu" alt yazısı kırpılıyordu (67/81 px) → 360 altı 12 px */
+@media (max-width:359px){:root[data-zemin][data-zemin][data-zemin] header :is(.rc-legal__brand-text small,.rc-legal__brand small,.alt),:root header :is(.rc-legal__brand-text small,.alt){font-size:12px!important}}
+/* Onarım 1 · Ö1 · Ö2 (QngR7W3B kareler-ocr:6236): 320'de ızgara liste öğesi, kimlik çipi ve uzun adres sütunu taşırıyordu (5-48 px) */
+@media (max-width:420px){main :is(li,p,dd,td,th,a){min-width:0;overflow-wrap:anywhere}main code.k{white-space:normal;overflow-wrap:anywhere}.beyin-ust a,.beyin-ust a *{white-space:normal!important;flex-wrap:wrap}}
+/* Onarım 1 · Ö9 (N2A9nwor ASR:31 okunur yazı): "7 günde" 10,8 px · /randevu menü etiketleri 10,6 px → en az 11 px */
+:is(.sayi small,.pb2-t){font-size:max(11px,.8125em)!important}
