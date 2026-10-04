@@ -91,14 +91,11 @@ KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # İkisi de ŞEF KARARI: 01-DURUM "Son kararlar" 23 Eyl 00:3x satırı (13→14 vaka, 14→15 geo; basımdan hemen önce diskten sayıldı).
 # 23 Eyl 05:5x: `satis/skills/sesli-ajan/SKILL.md` (sesli ajan Faz A, şef workflow'u; Cal.com'a gerçek randevu yazıp
 # iptal etme sınaması geçti, Gmail'de ölçüldü) → 15'ten 16'ya (şef kararı). Telefonla arama Faz B, kurulu değil.
-# 1 Eki 21:0x (şef Recla Move kararı, prototip/tek dalı): diskte 19 SKILL.md (ls Robotlar/*/skills/*/SKILL.md), BEKLEYEN_SKILL 2 → 17. Bugün yazılan/değişen:
-# kurulum/canli-sistem 18:42 · satis/teklif 18:45 · musteri-bulma/lead-makinesi 18:52 · site/prototip 18:53 · kurulum/geo 19:10 · satis/karar-gorusmesi 19:10 ·
-# musteri-bulma/outreach 20:42 (C makineleri). Main ayrı iş.
-# 2 Eki 03:2x (şef Recla Move [336795] kararı, prototip/tek): 18. `olcum/skills/site-denetim/SKILL.md` (2 Eki'de 11 site denetimi işçisi yazdı; bağımsız denetimden
-# 03:12'de ALIGNED geçti: plan-anlik/20261002-SITE-DENETIM-ELLE-1-DENETCI-HUKUM.md "3. tur") → 17'den 18'e. /robots kurulu satırı kur_r.py'de (prototip/tek-site dalı).
-KAYITLI_SKILL = 17
-# TEK TAM (3 Eki): canlı (main) sayısı korunur; prototip hattındaki 17 → 18 kararı (4e6f2e01) /robots kurulu satırı main'de olmadan
-# sayfaya girmez (aşağıdaki kural). Canlı sayfalar 17 diyor; karar şefte.
+# 2 Eki (fiş 20261002-2128 · olay ölçümü yan bulgu 1 · O85): sabit 16'da kaldı, diskte 19 beceri oldu (kurulum/canli-sistem
+# 1 Eki · olcum/site-denetim 2 Eki · moneyin/money-in-suzgeci 2 Eki) → olcum() KAPI 2 main'deki bütün basımı DURDURDU (k51 6,
+# kucukler 2 kırmızı). Sayı artık ELLE YAZILMAZ: diskteki beceri envanterinden türetilir (envanter.py 'skill' kuralının aynısı:
+# Robotlar/*/skills/*/SKILL.md eksi BEKLEYEN_SKILL). Şef kararı iki kapıda kalır: BEKLEYEN_SKILL (beceri sayıya girmesin) ve
+# kur_r KAPI 1 (/robots'ta satırı olmayan kurulu beceri → /robots BASILMAZ). KAYITLI_SKILL aşağıda, BEKLEYEN_SKILL'den sonra.
 # Diskte duran ama kurulu sayısına ŞEF KARARI olmadan girmeyen skill'ler. Ölçüm kökü elle ayıklanmaz (#45 denetimi 23 Eyl 06:19:
 # "sayfalar elle ayıklanmış bir kökten basıldı, tekrar üretilemiyor"); bekleyen skill burada adıyla ve sebebiyle durur, sayfa
 # gerçek kökten basılır. Kapı: listedeki yol diskte yoksa liste bayattır, sayfa BASILMAZ. Şef karar verince satır buradan
@@ -110,11 +107,15 @@ BEKLEYEN_SKILL = {
     # satırı), /robots'ta satırı yok. Üretici "diskte 17, kayıtlı 16" ile doğru olarak durdu. Şefte.
     "kurulum/skills/yayin-bekcisi": "23 Eyl: yayın bekçisi oturumu sürüyor; kurulu sayısı şef kararı bekliyor",
     # 2 Eki 11:2x ölçüldü (PR #126 onarımı, GEO/SEO robotu; `stat -f %SB`): iki SKILL.md bugün oluştu, /robots'ta satırları yok.
-    # Disk 21 − bekleyen 4 = 17 = KAYITLI_SKILL. Kurulu sayılmaları ve /robots satırları şef kararı (satır cümlesi ölçülmüş
-    # sonuçtan yazılır; robot uydurmaz).
+    # Satırlar prototip/tek-son'daki şef kararının aynısı (aa43bc1f, 4 Eki 00:32: "Canlı sayfalar 17 diyor; karar şefte").
+    # Envanter kapısı (4 Eki, fiş 20261004-2222): main'e taşındı ki sayı iki dalda aynı kurala göre türesin (disk 21 − 4 = 17).
     "olcum/skills/site-denetim": "2 Eki 03:10: SKILL.md kendi açıklamasında 'TASLAK · takvim YOK'; kurulu sayısı şef kararı bekliyor",
     "moneyin/skills/money-in-suzgeci": "2 Eki 06:32: /robots satırı yok; kurulu sayısı şef kararı bekliyor",
 }
+def skill_envanteri():
+    """Kurulu beceriler: diskteki SKILL.md klasörleri eksi BEKLEYEN_SKILL (envanter.py 'skill' satırları: durum 'kurulu')."""
+    return {str(q.parent.relative_to(ROBOTLAR)) for q in ROBOTLAR.glob("*/skills/*/SKILL.md")} - set(BEKLEYEN_SKILL)
+KAYITLI_SKILL = len(skill_envanteri())   # türetilir; elle sayı yok
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
 # Bu yüzden SABİT. Kaynak: 01-DURUM "Son kararlar" · 22 Eyl. "İçerikli kart" bundan TÜRETİLİR,
@@ -306,11 +307,10 @@ def olcum():
     if sapma:
         raise OlcumDurdu("bitmiş külliyat kayıtla tutmuyor (diskte, kayıtlı): %s - okuma hattı "
                          "bu klasöre yazıyorsa şef karar vermeli. Sayfa BASILMADI." % sapma)
-    # KAPI 2 · kurulu sistem sayısı kayıtla birebir tutmalı
-    if len(skiller) != KAYITLI_SKILL:
-        raise OlcumDurdu("kurulu sistem sayısı kayıtla tutmuyor: diskte %d, kayıtlı %d. "
-                         "Yeni skill eklendiyse kur_ortak.KAYITLI_SKILL güncellenmeli (şef kararı). "
-                         "Sayfa BASILMADI." % (len(skiller), KAYITLI_SKILL))
+    # KAPI 2 (2 Eki'ye dek: elle KAYITLI_SKILL ↔ disk) kalktı: sayı diskteki beceri envanterinden türetilir (yukarıda). Yeni
+    # becerinin şef denetimi /robots'ta: kur_r KAPI 1 satırı olmayan kurulu beceride /robots'u durdurur; bekletmek için BEKLEYEN_SKILL.
+    if not skiller:
+        raise OlcumDurdu("kurulu beceri 0: %s altında */skills/*/SKILL.md yok. Sayfa BASILMADI." % ROBOTLAR)
 
     # kayıtlı koşu: TEK tanım, robot başına kosu_sayisi() toplamı (şema düğümleri de aynı fonksiyonu toplar).
     # F7 öz-denetim 2. tur Y3: önce burada ayrı bir sayım vardı (damgasız dizini saymıyordu), aynı sayfada 90 ↔ 92 çıktı.

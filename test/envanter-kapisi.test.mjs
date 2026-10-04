@@ -1,0 +1,218 @@
+// =============================================================================
+// Envanter kapısı · 4 Eki 2026 (fiş Bilinc/orkestra/fisler/uretilen/20261004-2222-envanter-kap-s-sitedeki-robot.md;
+// SONUC Bilinc/orkestra/plan-anlik/20261004-ENVANTER-KAPISI-SONUC.md). Şef kararı K1 (plan-anlik/20261004-TEK-PROTOTIP-
+// KARARLAR-sef.md:11): "Sayılar elle yazılmaz, envanterden basılır". Kullanıcı 25 Eyl: robot/ajan/sistem sayısı elle yazılmaz.
+//
+// Neden: canlı prototipte aynı sayı iki sayfada farklıydı (B30 · B31 · A39): /robots "1397 robot … 500 sistem ve 3128 araç"
+// (30 Eyl envanteri) ile aynı ekrandaki gömülü kopya "22 adlı robot, 16 çalışıyor, 309 sistem, 2.071 araç" (27 Eyl envanteri,
+// prototip/beyin-katman.js V.envanter). main'de ise elle tutulan KAYITLI_SKILL = 16 sabiti diskteki 19 beceriyle tutmadığı
+// için hem site basımı hem envanter.py duruyordu (kur_ortak olcum() KAPI 2).
+//
+// Kural (dört kapı, hepsi tek kaynağa: tools/kur/envanter-son.json):
+//   1 · Sayfadaki her kadro sayısı (robot · adlı robot · çalışan · görev robotu · görev koşusu · asistan rol/koşu · sistem ·
+//       araç · kurulu sistem) envanterin sayısıyla birebir. Aynı ölçü iki sayfada iki değer olamaz (ikisi de envantere eşit).
+//   2 · Her ölçünün kalıbı sitede en az bir kez bulunur: sayfa yeniden yazılır da kalıp tutmazsa kapı sessizce geçmez.
+//   3 · Sayfaya gömülü envanter kopyası (prototip/*.js içindeki "envanter":{…}) varsa envanterle aynı: bayat kopya kalmaz.
+//   4 · Üreticide sayı sabiti yok: tools/kur/*.py içinde KAYITLI_SKILL (ve öteki kadro sayıları) elle bir sayıya atanmaz.
+// "Kurulu sistem" = envanterin skill satırlarından durumu "kurulu" olanlar (envanter.py ile kur_ortak.skill_envanteri() aynı
+// kural: Robotlar/*/skills/*/SKILL.md eksi BEKLEYEN_SKILL). Envanter yeniden ölçülürse (envanter.py --yaz) sayfalar aynı
+// değişiklikte yeniden basılmalı; yoksa bu kapı KALIR.
+//   node --test test/envanter-kapisi.test.mjs
+// =============================================================================
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+export const ENV = JSON.parse(oku('tools/kur/envanter-son.json'));
+
+// Taranan dosyalar: yayına çıkan bütün .html ve sayfalara gömülen prototip betikleri. Araç, test ve belge klasörleri dışarıda.
+const DISARI = new Set(['test', 'tools', 'docs', 'infra', 'n8n', 'node_modules', '.git', '.github', '.vercel', 'api', 'supabase']);
+function dosyalar(dizin = '') {
+  const out = [];
+  for (const ad of readdirSync(path.join(KOK, dizin))) {
+    const rel = dizin ? `${dizin}/${ad}` : ad;
+    if (!dizin && (DISARI.has(ad) || ad.startsWith('design_') || ad.startsWith('.'))) continue;
+    const st = statSync(path.join(KOK, rel));
+    if (st.isDirectory()) out.push(...dosyalar(rel));
+    else if (ad.endsWith('.html') || (rel.startsWith('prototip/') && ad.endsWith('.js'))) out.push(rel);
+  }
+  return out.sort();
+}
+
+// Düz metin: etiketler düşer, sözlük JSON'undaki kaçışlı tırnak çözülür (EN metin sözlükte durur), boşluk tekleşir.
+export const duz = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\\"/g, '"').replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"')
+  .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+
+export function beklenen(env) {
+  const s = env.sayilar;
+  const skill = (env.sistem_tam || []).find((x) => x.sinif === 'skill');
+  return {
+    robot: s.robot, adli_robot: s.adli_robot, robot_calisiyor: s.robot_calisiyor, gorev_robot: s.gorev_robot,
+    gorev_kosu: s.gorev_kosu, asistan_rol: s.asistan_rol, asistan_kosu: s.asistan_kosu, sistem: s.sistem, arac_tam: s.arac_tam,
+    tepe_robot: s.tepe_robot, ordu_robot: s.ordu_robot, numarali_robot: s.numarali_robot,
+    kurulu: skill ? skill.satir.filter((x) => x.durum === 'kurulu').length : null,
+  };
+}
+
+// Ölçü → kalıplar (TR ve EN). Her kalıbın İLK yakalama grubu ölçünün sayısıdır. Kalıplar basılı sayfalardan alındı (4 Eki, main
+// e4ec8c80): bir kalıbın neyi saydığı yanındaki kelimeyle sabit (ör. "1367 robot görev adıyla" görev robotu, "1397 robot (" toplam).
+const N = '(\\d{1,3}(?:\\.\\d{3})+|\\d+)';
+const K = (s) => new RegExp(s.replace(/N/g, N), 'g');
+export const OLCU = {
+  robot: [K('N robot \\((?:görev adıyla|tepede)'), K('N robot N görev koşusu'), K('N robotluk'), K('N robots \\((?:with the|2 at the top)'),
+    K('A crew of N robots')],
+  adli_robot: [K('N adlı robot: '), K('adlı N · ordu'), K('N adlı robot kurar'), K('N named robots(?: build|: )'), K('· N named ·')],
+  robot_calisiyor: [K('adlı robot: N son 7 günde çalıştı')],
+  gorev_robot: [K('N robot görev adıyla'), K('görev adı N robota indi'), K('görev adıyla N · numaralı'), K('N robots named by their task'),
+    K('N named by their task'), K('come down to N robots')],
+  gorev_kosu: [K('görev adıyla robotların N koşusu'), K('robot N görev koşusu'), K('N görev koşusu ayrı'), K('with the N runs of the task'),
+    K('N task runs counted separately'), K('robota indi, koşu sayısı \\(N\\)'), K('the run count \\(N\\)')],
+  asistan_rol: [K('N rolde N asistan robot koşusu'), K('N asistan robot rolü'), K('N asistan robot rolünde'), K('assistant robot runs in N roles'),
+    K('runs in N assistant robot roles')],
+  asistan_kosu: [K('rolde N asistan robot koşusu'), K('rolü N asistan robot koşusu'), K('asistan robot rolünde N koşu'), K('N assistant robot runs in N roles'),
+    K('N runs in N assistant robot roles')],
+  sistem: [K('N sistem ve N araç'), K('N sistem · N[’\']sı kurulu'), K('· N sistem · N araç'), K('Sistemler N sistem, N sınıf'),
+    K('N systems and N tools'), K('N systems · N tools'), K('N systems in N classes')],
+  arac_tam: [K('sistem ve N araç'), K('kurulu hizmet N araç'), K('sistem · N araç\\.'), K('N araç: dökümdeki'), K('systems and N tools'),
+    K('systems · N tools'), K('N tools: N tool call')],
+  tepe_robot: [K('tepede N · adlı'), K('N at the top ·')],
+  ordu_robot: [K('ordu N · görev adıyla'), K('N in the army ·')],
+  numarali_robot: [K('· numaralı N\\)'), K('· N numbered;')],
+  kurulu: [K('N[’\']sı kurulu hizmet'), K('N installed services'), K("N sistem Recla'nın kendi içinde kurulu"), K('Kurulu N sistemin'),
+    K('N systems running inside Recla'), K('proof for the N installed systems'), K('Üç adım N kurulu sistem'),
+    K('kanıtım var: N kurulu sistem'), K('kendi içinde N sistem kurulu')],
+};
+const sayi = (x) => Number(String(x).replace(/\./g, ''));
+
+// Bir dosya kümesindeki bütün kadro sayılarını okur: { ölçü: [{dosya, deger, kalip}] }.
+export function oku_sayilar(icerik) {
+  const bulunan = Object.fromEntries(Object.keys(OLCU).map((k) => [k, []]));
+  for (const [dosya, ham] of Object.entries(icerik)) {
+    if (!dosya.endsWith('.html')) continue;
+    const t = duz(ham);
+    for (const [olcu, kaliplar] of Object.entries(OLCU)) {
+      for (const k of kaliplar) for (const m of t.matchAll(k)) bulunan[olcu].push({ dosya, deger: sayi(m[1]), kalip: k.source });
+    }
+  }
+  return bulunan;
+}
+
+// KAPI 1 + 2: her sayı envanterle birebir; her ölçü sitede en az bir kez okunur.
+export function sayi_sorunlari(icerik, env) {
+  const b = beklenen(env), bulunan = oku_sayilar(icerik), sorun = [];
+  for (const [olcu, liste] of Object.entries(bulunan)) {
+    if (b[olcu] == null) { sorun.push(`envanter: ${olcu} okunamadı`); continue; }
+    if (!liste.length) sorun.push(`${olcu}: hiçbir sayfada kalıbı tutmadı (kapı sessizce geçmez)`);
+    for (const x of liste) if (x.deger !== b[olcu]) sorun.push(`${x.dosya}: ${olcu} ${x.deger} ≠ envanter ${b[olcu]} (/${x.kalip}/)`);
+  }
+  return sorun;
+}
+
+// KAPI 3: sayfaya gömülü envanter kopyası ("envanter":{…, "adli_robot":N, …}) envanterle aynı.
+const GOMULU = { adli_robot: 'adli_robot', robot_calisiyor: 'robot_calisiyor', sistem: 'sistem', arac: 'arac_tam', robot: 'robot' };
+export function gomulu_sorunlari(icerik, env) {
+  const sorun = [];
+  for (const [dosya, ham] of Object.entries(icerik)) {
+    for (const m of ham.matchAll(/"envanter"\s*:\s*\{([^{}]*)\}/g)) {
+      const blok = m[1];
+      const an = (blok.match(/"an"\s*:\s*"([^"]*)"/) || [])[1];
+      for (const [anahtar, kaynak] of Object.entries(GOMULU)) {
+        const v = blok.match(new RegExp(`"${anahtar}"\\s*:\\s*(\\d+)`));
+        if (v && Number(v[1]) !== env.sayilar[kaynak]) sorun.push(`${dosya}: gömülü envanter (${an || 'an yok'}) ${anahtar} ${v[1]} ≠ envanter ${env.sayilar[kaynak]}`);
+      }
+    }
+  }
+  return sorun;
+}
+
+// KAPI 4: üreticide kadro sayısı elle bir sayıya atanmaz.
+const SABIT = /^(KAYITLI_SKILL|KURULU_SISTEM|ROBOT_SAYISI|SISTEM_SAYISI|ARAC_SAYISI)[ \t]*=[ \t]*\d+[ \t]*(#.*)?$/m;
+export function sabit_sorunlari(kaynaklar) {
+  return Object.entries(kaynaklar).filter(([, t]) => SABIT.test(t)).map(([f, t]) => `${f}: ${t.match(SABIT)[0].trim()}`);
+}
+
+const DOSYALAR = dosyalar();
+const ICERIK = Object.fromEntries(DOSYALAR.map((f) => [f, oku(f)]));
+const KAYNAK = Object.fromEntries(readdirSync(path.join(KOK, 'tools/kur')).filter((f) => f.endsWith('.py'))
+  .map((f) => [`tools/kur/${f}`, oku(`tools/kur/${f}`)]));
+
+test('yeşil: sitedeki her kadro sayısı envanterle birebir, her ölçü en az bir sayfada okunuyor', () => {
+  assert.deepEqual(sayi_sorunlari(ICERIK, ENV), []);
+  const say = Object.values(oku_sayilar(ICERIK)).reduce((a, l) => a + l.length, 0);
+  assert.ok(say >= 40, `okunan sayı ${say}: kalıplar sayfalarla tutmuyor olabilir`);
+});
+
+test('yeşil: aynı ölçü iki sayfada iki ayrı değer değil', () => {
+  const celiski = Object.entries(oku_sayilar(ICERIK)).filter(([, l]) => new Set(l.map((x) => x.deger)).size > 1)
+    .map(([o, l]) => `${o}: ${[...new Set(l.map((x) => `${x.deger}@${x.dosya}`))].join(' · ')}`);
+  assert.deepEqual(celiski, []);
+});
+
+test('yeşil: gömülü envanter kopyası yok ya da envanterle aynı', () => {
+  assert.deepEqual(gomulu_sorunlari(ICERIK, ENV), []);
+});
+
+test('yeşil: üreticide elle kadro sayısı yok (KAYITLI_SKILL türetiliyor)', () => {
+  assert.deepEqual(sabit_sorunlari(KAYNAK), []);
+  assert.match(KAYNAK['tools/kur/kur_ortak.py'], /^KAYITLI_SKILL = len\(skill_envanteri\(\)\)/m);
+});
+
+// ——— kırmızı örnekler: bilerek bozulmuş kopya kapıda durmalı ———
+const bozuk = (dosya, eski, yeni) => {
+  assert.ok(ICERIK[dosya].includes(eski), `kırmızı örnek kurulamadı: ${dosya} içinde "${eski}" yok`);
+  return { ...ICERIK, [dosya]: ICERIK[dosya].replace(eski, yeni) };
+};
+const B = beklenen(ENV);
+
+test('kırmızı: /robots tek sayıda kayarsa (robot +1) durur', () => {
+  const s = sayi_sorunlari(bozuk('robots.html', `${B.robot} robot (`, `${B.robot + 1} robot (`), ENV);
+  assert.ok(s.some((x) => x.startsWith(`robots.html: robot ${B.robot + 1} ≠ envanter ${B.robot}`)), s.join('\n'));
+});
+
+test('kırmızı: iki sayfa çelişirse (/yatirimci kurulu sistem +1, / aynı kalır) durur', () => {
+  const s = sayi_sorunlari(bozuk('yatirimci.html', `${B.kurulu} kurulu sistem`, `${B.kurulu + 1} kurulu sistem`), ENV);
+  assert.ok(s.some((x) => x.startsWith(`yatirimci.html: kurulu ${B.kurulu + 1} ≠ envanter ${B.kurulu}`)), s.join('\n'));
+});
+
+test('kırmızı: sistem ve araç sayısı eski envanterden kalırsa (309 · 2071) durur', () => {
+  const d = bozuk('robots.html', `${B.sistem} sistem ve ${B.arac_tam} araç`, '309 sistem ve 2071 araç');
+  const s = sayi_sorunlari(d, ENV);
+  assert.ok(s.some((x) => x.includes('sistem 309 ≠')) && s.some((x) => x.includes('arac_tam 2071 ≠')), s.join('\n'));
+});
+
+test('kırmızı: envanter yeniden ölçülür (robot +1, kurulu +1), sayfalar eski sayıda kalırsa durur', () => {
+  const v = structuredClone(ENV);
+  v.sayilar.robot += 1;
+  v.sistem_tam.find((x) => x.sinif === 'skill').satir.find((x) => x.durum !== 'kurulu').durum = 'kurulu';
+  const s = sayi_sorunlari(ICERIK, v);
+  assert.ok(s.some((x) => x.includes(`robot ${B.robot} ≠ envanter ${B.robot + 1}`)), s.join('\n'));
+  assert.ok(s.some((x) => x.includes(`kurulu ${B.kurulu} ≠ envanter ${B.kurulu + 1}`)), s.join('\n'));
+});
+
+test('kırmızı: kalıp tutmazsa (görev robotu cümleleri sayfadan düşer) kapı sessizce geçmez', () => {
+  const d = Object.fromEntries(Object.entries(ICERIK).map(([f, t]) => [f, t.split(`${B.gorev_robot}`).join('████')]));
+  assert.ok(sayi_sorunlari(d, ENV).includes('gorev_robot: hiçbir sayfada kalıbı tutmadı (kapı sessizce geçmez)'));
+});
+
+test('kırmızı: bayat gömülü envanter (prototip/beyin-katman.js, 27 Eyl: 22 · 16 · 309 · 2071) durur', () => {
+  const js = 'var V = {"basim":"2026-09-28","envanter":{"an":"27 Eyl 01:28","adli_robot":22,"robot_calisiyor":16,"sistem":309,"arac":2071}};';
+  const s = gomulu_sorunlari({ 'prototip/beyin-katman.js': js }, ENV);
+  assert.deepEqual(s.map((x) => x.split(' ').slice(-4).join(' ')).sort(),
+    [`robot_calisiyor 16 ≠ envanter ${ENV.sayilar.robot_calisiyor}`, `sistem 309 ≠ envanter ${ENV.sayilar.sistem}`,
+      `arac 2071 ≠ envanter ${ENV.sayilar.arac_tam}`].map((x) => x.split(' ').slice(-4).join(' ')).sort());
+});
+
+test('kırmızı: üreticiye elle sayı dönerse (KAYITLI_SKILL = 16) durur', () => {
+  const t = KAYNAK['tools/kur/kur_ortak.py'].replace(/^KAYITLI_SKILL = len\(skill_envanteri\(\)\).*$/m, 'KAYITLI_SKILL = 16');
+  assert.deepEqual(sabit_sorunlari({ 'tools/kur/kur_ortak.py': t }), ['tools/kur/kur_ortak.py: KAYITLI_SKILL = 16']);
+});
+
+test('dosya kümesi: taranan sayfalar ana yüzeyleri kapsıyor', () => {
+  for (const f of ['index.html', 'robots.html', 'robots/kadro/index.html', 'yatirimci.html', 'hakkimizda.html']) assert.ok(DOSYALAR.includes(f), f);
+  assert.ok(!DOSYALAR.some((f) => f.startsWith('test/') || f.startsWith('tools/')));
+  if (existsSync(path.join(KOK, 'prototip'))) assert.ok(DOSYALAR.some((f) => f.startsWith('prototip/')));
+});
