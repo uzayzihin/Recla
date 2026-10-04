@@ -28,11 +28,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 // Motor köprüsü — kurallar `skill_chunks` tablosundan okunur, koda gömülmez.
 import { motorBlogu } from "./motor-kopru.ts";
+// Takip taslağı + batch_leads bağı (followup-now · followup-scan).
+import { takipTaslagiYaz } from "./takip-taslak.ts";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 // K41: ücretli Anthropic düşüş kilidi — tüm Anthropic çağrıları bu kapıdan.
 import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicKapisiKur } from "./anthropic-kapi.ts";
 import { INBOUND_SIR_BASLIK, inboundSirKontrol } from "./inbound-kapi.ts";
-import { takipTaslagiYaz } from "./takip-taslak.ts";
 // Denetim çekirdeği — lead sitesi denetimi + draft kapısı (implementation_audit_tool.md).
 import {
   AUDIT_MAX_AGE_DAYS,
