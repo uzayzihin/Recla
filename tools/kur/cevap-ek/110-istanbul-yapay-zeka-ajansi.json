@@ -240,8 +240,8 @@
      "Ne kadar tutar?",
      "How much does it cost?"
     ],
-    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
-    "en": "The price of the Starter and of the subscription is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.",
+    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.",
+    "en": "The price of the Starter and of the subscription is given in the call, after the scope is written. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -266,7 +266,7 @@
  },
  "birebir": [
   "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-  "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
+  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.",
   "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
   "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
   "Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",

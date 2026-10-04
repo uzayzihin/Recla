@@ -259,7 +259,7 @@ def pano(m, v):
         _kutu(m, _canli_b("sayim-onay", str(ks["onay"])), ("onayını bekleyen", "awaiting your approval"), ko["olcum"], "dokum", "kosan-olcum"),
         _kutu(m, _canli_b("bosta", str(ko["bosta"]) if ko["bosta"] is not None else GIZLI),
               ("boşta: açık claude süreci", "idle: open claude processes"), ko["olcum"], "surec", "kosan-olcum", tanim=m.s(*TANIM_BOSTA)),
-        _kutu(m, "<b>%s</b>" % GIZLI, ("öteki hesabın işi: dökümü okunamaz (izin), yalnız süreci sayılır", "the other account's work: its transcripts cannot be read (permission), only its processes are counted"),
+        _kutu(m, "<b>%s</b>" % m.s("ölçülmedi", "not measured"), ("öteki hesabın işi: dökümü okunamaz (izin), yalnız süreci sayılır", "the other account's work: its transcripts cannot be read (permission), only its processes are counted"),
               ko["olcum"], "surec", "kosan-olcum", ek='<span class="pt-ek">' + m.s("süreç: ", "processes: ") + '<span data-canli="oteki-hesap">%s</span></span>'
               % (str(oh) if oh is not None else GIZLI)),
         _kutu(m, _canli_b("arac-bugun", sayi(nb["arac_bugun"])), None, nb["gonderim"], "dokum_bugun", "arac-olcum",
@@ -377,6 +377,15 @@ def _n(x):
     return str(x) if isinstance(x, int) else GIZLI
 
 
+# Onarım 1 B29 (4 Eki, METIN-SONUC §5 c-10): basılı görüntü "Şu an" demez; başlık ölçüm anını söyler, "şu an" ancak canlı nabızla (canli.js).
+AY_TAM = [None, "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+AY_EN_TAM = [None, "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+def olcum_basligi(ms, robot_sayisi):
+    t = dt.datetime.fromtimestamp(ms / 1000, dt.timezone(dt.timedelta(hours=3)))
+    return ("%d %s %d, %s ölçümü: o an koşan işler ve %d kalıcı robot" % (t.day, AY_TAM[t.month], t.year, t.strftime("%H:%M"), robot_sayisi),
+            "%s %d, %d, %s measurement: jobs running at that moment and %d permanent robots" % (AY_EN_TAM[t.month], t.day, t.year, t.strftime("%H:%M"), robot_sayisi))
+
+
 def bolum(m, v, k, kim):
     """/robots bölümü (kadro tepesinin hemen altında): canlı pano + 18 kalıcı robot kartı. Kapılardan geçmezse SayfaDurdu."""
     kl = v["kalici"]
@@ -384,8 +393,7 @@ def bolum(m, v, k, kim):
     kartlar = "".join(kart(m, r, kl["olcum"], sebep) for r in kl["robotlar"])
     iz = [i for i in IZ if i in kim]
     h = ('<section class="bolum" id="%s" data-canli-durum="basili">' % KOK_ID   # canli.js bu özniteliği kök öğede tazeler
-         + '<h2 class="gozetim">' + m.s("Şu an: koşan işler ve %d kalıcı robot" % kl["robot_sayisi"],
-                                         "Right now: running jobs and %d permanent robots" % kl["robot_sayisi"]) + "</h2>"
+         + '<h2 class="gozetim">' + m.s(*olcum_basligi(v["pano"]["nabiz"]["gonderim"], kl["robot_sayisi"])) + "</h2>"
          + '<p class="duz">' + m.s(
              "Bu bölümün her sayısının yanında ne zaman ölçüldüğü ve nereden sayıldığı yazar. Sayfa basıldığı anın görüntüsünü taşır; "
              "tarayıcıda canlı akış bağlanırsa sayılar 1 sn'de bir tazelenir ve gecikme ölçülerek yazılır. Akış bağlı değilse “canlı” "

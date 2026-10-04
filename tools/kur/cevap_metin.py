@@ -21,8 +21,8 @@ def B(s):
 # Fiyat ve teklif (index.html; Landing v6 sonrası metin, 1 Eki 2026 main 0a0a5e63: "Ne kadar tutar?" SSS + fiyat bölümü + ödeme satırı)
 FIYAT_TR = B("Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
 FIYAT_EN = B("The price of the Starter and of the subscription is given in the call, after the scope is written.")
-KAPSAM_TR = B("Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.")
-KAPSAM_EN = B("Without the scope a price means nothing, so there are no prices on this page.")
+KAPSAM_TR = B("Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.")
+KAPSAM_EN = B("The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.")
 # Saatlik ücret, reklam bütçesi ve dolar/TL cümleleri Landing v6 (6dccd792, 28 Eyl) ile siteden kalktı; cevaplardan da düştü (1 Eki).
 ODEME_TR = B("Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.")
 ODEME_EN = B("Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.")
@@ -476,7 +476,7 @@ dict(no=6, dil="tr", eksen="otomasyon", asama="karar",
     S("Recla içerik üreticileri için paket satıyor mu?", "Does Recla sell a package for content creators?",
       "Hayır. Recla'nın bugünkü teklifi işletmeler için yazılı.",
       "No. Recla's offer today is written for businesses.", "XJUqWH34"),
-    S("Fiyat neden sitede rakamla yazmıyor?", "Why isn't the price written as a number on the site?",
+    S("Recla'nın aylık abonelik fiyatı ne kadar?", "How much is Recla's monthly subscription?",
       KAPSAM_TR + " " + ODEME_TR, KAPSAM_EN + " " + ODEME_EN, "y4NFj4Nv"),
     # 1 Eki (onarim/kur-cevap): saatlik ücret ve reklam bütçesi soruları siteden kalktı; yerine ana sayfa SSS'inin iki cevabı, birebir
     S("Ödeme nasıl yapılır?", "How do I pay?", B("E-fatura ve banka havalesiyle; kart bilgisi alınmaz."),
@@ -733,8 +733,8 @@ dict(no=12, dil="en", eksen="gorunurluk", asama="karar", dugme="geo",
   soru=("2026'da küçük işletmeler için en iyi üretken motor optimizasyonu (GEO) hizmeti hangisi ve ne kadar tutar?", "What is the best generative engine optimization service for small businesses in 2026, and how much does it cost?"),
   baslik="Best generative engine optimization service and cost · Recla",
   aciklama="No one can show a measured best GEO service yet. Recla's client installer is still being built; its prices come after a written scope and a short call.",
-  kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü iş ortağı sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Sitede fiyat rakamı yok; fiyatın nasıl verildiği aşağıda. Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
-         "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. The site shows no price figures; how the price is given is below. Recla is doing GEO on its own site first and publishing the measurements.",
+  kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü iş ortağı sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
+         "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. Recla is doing GEO on its own site first and publishing the measurements.",
          "biCkn4qo", "XJUqWH34"),
   govde=[
     BOL("Bir GEO hizmeti ne yapmalı", "What a GEO service should do",

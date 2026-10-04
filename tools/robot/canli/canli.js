@@ -18,7 +18,8 @@
 (function (kok) {
   'use strict';
   var KOSAN_SN = 300;
-  var DURGUN_SN = 40;            // gözcü olay yokken 30 sn'de bir yaşam işareti gönderir
+  var DURGUN_SN = 40;
+  var BAYAT_SN = 600;             // onarım 1 B29: nabzın kendi gönderim anı 10 dk'dan eskiyse (saat kayması payı) akış durmuş sayılır            // gözcü olay yokken 30 sn'de bir yaşam işareti gönderir
   var ORNEK_UST = 200;
   var GIZLI = '████';
   var TUR = ['lider', 'cip', 'diger', 'is_akisi', 'alt_ajan', 'onay'];
@@ -116,7 +117,7 @@
     g.cozunurluk_ms = nb.aralik_ms;
     var sessiz = (simdi - durum.alindi) / 1000;
     if (!durum.baglanti) g.durum = 'baglanti_yok';
-    else if (sessiz > DURGUN_SN) g.durum = 'durgun';
+    else if (sessiz > DURGUN_SN || (isFinite(nb.gonderim) && (simdi - nb.gonderim) / 1000 > BAYAT_SN)) g.durum = 'durgun';  // onarım 1 B29: aynı kökten taze okunan ama günler önce yazılmış nabız da canlı değildir
     else if (g.gecikme.ornek < 1) g.durum = 'olculuyor';
     else g.durum = 'canli';
     g.kosan_gecerli = !!(nb.kosan && nb.kosan.tanim === TANIM);

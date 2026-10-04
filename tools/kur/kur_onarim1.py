@@ -1,0 +1,357 @@
+#!/usr/bin/env python3
+"""Tek prototip · onarım tur 1 (fiş Bilinc/orkestra/fisler/uretilen/20261004-2251-tek-prototip-kusur-onar-m-tur.md).
+
+Kusur listesi: Bilinc/orkestra/plan-anlik/20261004-TEK-PROTOTIP-KUSUR-SONUC.md (§4) · metin: …-METIN-SONUC.md (§3.3 · §4.2 · §5).
+Basılı sayfalara kaynaklı yama: her sayı kaynağından okunur (kur_ortak · envanter-son.json · disk), elle sayı yok (K1).
+Tekrar koşturulabilir: yama uygulanmışsa atlanır; ne eski ne yeni metin bulunursa DURUR (sayfa başka yerden değişmiş demektir).
+  python3 tools/kur/kur_onarim1.py          → uygula
+  python3 tools/kur/kur_onarim1.py --sina   → yazmadan say (eski kalan 0 olmalı)
+"""
+import json, re, sys
+from pathlib import Path
+
+K = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(K / 'tools/kur'))
+import kur_ortak as ko  # noqa: E402
+
+AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+AY_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+
+def kart_durumu():
+    """Bitmiş iki alan (KAYITLI_KART) + ayrı iki alanın kart sayısı ve son kart günü (diskten)."""
+    biten = dict(ko.KAYITLI_KART)
+    ayri = {}
+    for q in sorted(ko.KARTLAR.iterdir()):
+        if q.is_dir() and q.name not in biten:
+            md = list(q.glob('*.md'))
+            if md:
+                ayri[q.name] = (len(md), max(m.stat().st_mtime for m in md))
+    return biten, ayri
+
+
+def yamalar():
+    Y = []  # (kusur, dosya, eski, yeni)
+    n = ko.KAYITLI_SKILL
+    # A11 · / "Kurulu 16 sistemin kanıtı" eski basım; kaynak KAYITLI_SKILL (diskten türetilir, #138)
+    Y += [('A11', 'index.html', 'Kurulu 16 sistemin kanıtı', f'Kurulu {n} sistemin kanıtı'),
+          ('A11', 'index.html', 'the 16 installed systems', f'the {n} installed systems')]
+    # A6 · K12: "okuma sürüyor" iddiası kalkar, yerine ölçülmüş durum (son kartın günü diskten)
+    biten, ayri = kart_durumu()
+    import datetime as dt
+    secili = {k: v for k, v in ayri.items() if k in ('business-mastery', 'profit-systems')}
+    son = dt.datetime.fromtimestamp(max(v[1] for v in secili.values()))
+    toplam_ayri = sum(v[0] for v in secili.values())
+    parca = ' + '.join(str(secili[k][0]) for k in ('business-mastery', 'profit-systems'))
+    b = ' + '.join(str(biten[k]) for k in ('strategic-marketing', 'ai-automation'))
+    eski_tr = f'511 kaynak kaydı, iki alanın müfredatı: 191 + 320 · 175 kart, okuma sürüyor: 98 + 77'
+    eski_en = "511 source records, two fields' curriculum: 191 + 320 · 175 cards, reading in progress: 98 + 77"
+    yeni_tr = (f'{sum(biten.values())} kaynak kaydı, iki alanın müfredatı: {b} · {toplam_ayri} kart: {parca} '
+               f'(son kart {son.day} {AY[son.month - 1]} {son.year}; okuma o günden beri durdu)')
+    yeni_en = (f"{sum(biten.values())} source records, two fields' curriculum: {b} · {toplam_ayri} cards: {parca} "
+               f'(last card {AY_EN[son.month - 1]} {son.day}, {son.year}; reading has stopped since)')
+    Y += [('A6', 'index.html', eski_tr, yeni_tr), ('A6', 'index.html', eski_en, yeni_en)]
+    # /robots sayacı aynı iddiayı taşır ("175 · kart, okuma sürüyor")
+    Y += [('A6', 'robots.html', 'kart, okuma sürüyor', f'kart · okuma durdu (son kart {son.day} {AY[son.month - 1]} {son.year})'),
+          ('A6', 'robots.html', 'cards, still being read', f'cards · reading stopped (last card {AY_EN[son.month - 1]} {son.day}, {son.year})')]
+    return Y
+
+
+def coklu():
+    """Birden çok dosyaya düzenli ifade yaması: (kusur, globlar, desen, yerine). Sıfır eşleşme hata değil; --sina kalanı sayar."""
+    import kur_anasayfa_e as ke
+    FT, FE = ke.FIYAT_TR, ke.FIYAT_EN
+    CEVAP = ['cevap/*.html', 'tools/kur/cevap-ek/*.json', 'tools/kur/cevap_metin.py', 'tools/kur/zincir_metin.py']
+    A = r'(?:<a [^>]*>|\[)?'          # bağın açılışı (HTML ya da md)
+    Z = r'(?:<\\?/a>|\]\([^)]*\))?'  # bağın kapanışı (HTML, JS içi <\/a>, md)
+    R = []
+    # C7 · A14: "fiyat sitede yok" cümleleri çıkar, yerine ana sayfa fiyat satırı birebir (METIN-SONUC §3.3; kur_anasayfa_e.FIYAT_TR)
+    R += [('C7', CEVAP, re.escape('Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.'), FT),
+          ('C7', CEVAP, re.escape('Without the scope a price means nothing, so there are no prices on this page.'), FE),
+          ('C7', CEVAP, re.escape('Fiyat neden sitede rakamla yazmıyor?'), "Recla'nın aylık abonelik fiyatı ne kadar?"),
+          ('C7', CEVAP, re.escape("Why isn't the price written as a number on the site?"), "How much is Recla's monthly subscription?"),
+          ('C7', CEVAP, r'; kendi sitesinde bir tutar da yazmıyor\. ' + A + r'recla\.app ana sayfasında' + Z +
+           r' yazan model şu: ilk adım on beş dakikalık teşhis; fiyat, kapsam yazıldıktan sonra görüşmede verilir\.', '. ' + FT),
+          ('C7', CEVAP, r'; its own site shows no amount\. The model written on ' + A + r'the recla\.app home page' + Z +
+           r' is: the first step is a fifteen-minute diagnosis; the price follows in the call, once the scope is written\.', '. ' + FE),
+          ('C7', CEVAP, re.escape('The site shows no price figures; how the price is given is below.'), FE),
+          ('C7', CEVAP, re.escape('Sitede fiyat rakamı yok; fiyatın nasıl verildiği aşağıda.'), FT),
+          ('C7', CEVAP, r'Sabit bir abonelik fiyatı sitede yazmıyor; fiyatın nasıl verildiği ' + A + r'fiyat sayfasında' + Z + r' yazılı\.', FT),
+          ('C7', CEVAP, r'There is no fixed subscription price on the site; how the price is given is explained on ' + A + r'the price page' + Z + r'\.', FE)]
+    return R
+
+
+# A53 · U4: teşhis formu ölçüldü (index.html #teshis-formu: ad · telefon · işletme `required`; api/teshis.js:63 "3 zorunlu").
+# METIN önerisindeki "web adresi" çıktı: t-web tabindex=-1 · aria-hidden kutuda, okurun alanı değil tuzak alanı (api/teshis.js:148-150).
+# KVKK/Gizlilik bunu birebir söyler (METIN-SONUC §3.3 A53). /app kaydında telefonun kuralı kullanıcı kararı (U4) → ████.
+TESHIS_TR = 'Teşhis formu: ad, telefon ve işletme adı zorunlu; e-posta isteğe bağlı.'
+TESHIS_EN = 'Diagnosis form: name, phone and business name are required; email is optional.'
+TEL_ESKI = ('Telefon numarası (opsiyonel, kullanıcı isterse)', 'Phone number (optional, if the user wants)')
+TEL_YENI = ('Telefon numarası (teşhis formunda zorunlu; öteki akışlarda ████)', 'Phone number (required on the diagnosis form; other flows ████)')
+GIZ_KAYIT = 'Kayıt sırasında: ad, e-posta, şirket adı'
+
+
+def esc(t):
+    return t.replace("'", '&#x27;')
+
+
+def kvkk_telefon(sina):
+    """Sayfa + EN sözlüğü (tools/kur/parca/en-ceviri.json, anahtar = görünür TR) aynı adımda (tuzak 3)."""
+    n = 0
+    sp = K / 'tools/kur/parca/en-ceviri.json'
+    st = sp.read_text()
+    d = json.loads(st)
+    p = K / 'kvkk.html'
+    s = p.read_text()
+    eski = f'<li data-tr="{TEL_ESKI[0]}" data-en="{TEL_ESKI[1]}">{TEL_ESKI[0]}</li>'
+    yeni = f'<li data-tr="{TEL_YENI[0]}" data-en="{TEL_YENI[1]}">{TEL_YENI[0]}</li>'
+    if eski in s:
+        n += 1
+        s = s.replace(eski, yeni)
+        d['kvkk.html'] = {(TEL_YENI[0] if k == TEL_ESKI[0] else k): (TEL_YENI[1] if k == TEL_ESKI[0] else v) for k, v in d['kvkk.html'].items()}
+    elif yeni not in s:
+        raise SystemExit('DURDU: A53 kvkk telefon satırı yok')
+    g = K / 'gizlilik.html'
+    t = g.read_text()
+    li = f'<li data-tr="{TESHIS_TR}" data-en="{TESHIS_EN}">{TESHIS_TR}</li>'
+    kayit = f'<li data-tr="{GIZ_KAYIT}"'
+    if li not in t:
+        if t.count(kayit) != 1:
+            raise SystemExit('DURDU: A53 gizlilik kayıt satırı bulunamadı')
+        n += 1
+        t = t.replace(kayit, li + ' ' + kayit)
+        yeni_g = {}
+        for k, v in d['gizlilik.html'].items():
+            if k == GIZ_KAYIT:
+                yeni_g[TESHIS_TR] = TESHIS_EN
+            yeni_g[k] = v
+        d['gizlilik.html'] = yeni_g
+    if n and not sina:
+        p.write_text(s)
+        g.write_text(t)
+        sp.write_text(json.dumps(d, indent=1, ensure_ascii=False) + '\n')
+    return n
+
+
+def hareket_baslik(sina):
+    """B25: /robots ve /robots/hareket başlığı (üretici kur_hareket.baslik_html ile aynı çıktı; ölçüm anı son24_oku())."""
+    import datetime as dt
+    import kur_hareket as h
+    d = h.son24_oku()
+    t = dt.datetime.fromtimestamp(d['olcum'] / 1000, h.H.TR_SAAT)
+    hm = t.strftime('%H:%M')
+    tr = '%d %s %d%s, %s%s kadarki 24 saatte robotlar' % (t.day, h.AY_TAM[t.month], t.year, h.ek_bulunma(t.year), hm, h.ek_yonelme(hm))
+    en = 'On %s %d, %d, in the 24 hours up to %s, the robots processed' % (h.AY_EN[t.month], t.day, t.year, hm)
+    rx = re.compile(r'<span data-i18n="(k\d+)">Recla 7/24 çalışıyor</span> · <span data-i18n="(k\d+)">son 24 saatte \([^)]*ölçümü\):</span>'
+                    r' <b><span data-i18n="(k\d+)">([^<]*)</span></b> <span data-i18n="(k\d+)">jeton işlendi</span>')
+    n = 0
+    for f in ('robots.html', 'robots/hareket/index.html'):
+        p = K / f
+        s = p.read_text()
+        m = rx.search(s)
+        if not m:
+            if 'kadarki 24 saatte robotlar' in s:
+                continue
+            raise SystemExit('DURDU: B25 %s başlık bulunamadı' % f)
+        k1, k2, kb, sayi, k3 = m.groups()
+        s = s[:m.start()] + (f'<span data-i18n="{k1}">Recla 7/24 çalışıyor.</span></p><p class="hk-alt"><span data-i18n="{k2}">{tr}</span>'
+                             f' <b><span data-i18n="{kb}">{sayi}</span></b> <span data-i18n="{k3}">jeton işledi (jeton: yapay zekânın okuduğu ve yazdığı metin birimi)</span>') + s[m.end():]
+        for k, eski, yeni in ((k1, 'Recla 7/24 çalışıyor', 'Recla 7/24 çalışıyor.'), (k1, 'Recla runs 24/7', 'Recla runs 24/7.'),
+                              (k3, 'jeton işlendi', 'jeton işledi (jeton: yapay zekânın okuduğu ve yazdığı metin birimi)'),
+                              (k3, 'units of model text processed', 'tokens (a token is the unit of text an AI reads and writes)')):
+            a = f'"{k}": "{eski}"'
+            if s.count(a) != 1:
+                raise SystemExit(f'DURDU: B25 {f} sözlük {a} sayısı {s.count(a)}')
+            s = s.replace(a, f'"{k}": "{yeni}"')
+        s, c = re.subn(r'"%s": "son 24 saatte \([^"]*ölçümü\):"' % k2, f'"{k2}": "{tr}"', s)
+        s, c2 = re.subn(r'"%s": "in the last 24 hours \(measured [^"]*\):"' % k2, f'"{k2}": "{en}"', s)
+        if (c, c2) != (1, 1):
+            raise SystemExit(f'DURDU: B25 {f} k2 sözlüğü {c} {c2}')
+        n += 1
+        if not sina:
+            p.write_text(s)
+    return n
+
+
+def robots_kalici(sina):
+    """B29: /robots canlı pano başlığı ölçüm anını söyler (tools/robot/sayfa.olcum_basligi), maskeli kart «ölçülmedi»."""
+    sys.path.insert(0, str(K / 'tools/robot'))
+    import sayfa as S
+    pano = json.loads((K / 'robots/pano.json').read_text())
+    kl = json.loads((K / 'robots/kalici.json').read_text())
+    tr, en = S.olcum_basligi(pano['nabiz']['gonderim'], kl['robot_sayisi'])
+    p = K / 'robots.html'
+    s = p.read_text()
+    n = 0
+    for eski, yeni in ((f'"Şu an: koşan işler ve {kl["robot_sayisi"]} kalıcı robot"', f'"{tr}"'),
+                       (f'"Right now: running jobs and {kl["robot_sayisi"]} permanent robots"', f'"{en}"'),
+                       (f'>Şu an: koşan işler ve {kl["robot_sayisi"]} kalıcı robot<', f'>{tr}<'),
+                       ('data-kaynak="surec"><b><b>████</b></b>', 'data-kaynak="surec"><b><b><span data-tr="ölçülmedi" data-en="not measured">ölçülmedi</span></b></b>')):
+        c = s.count(eski)
+        if c:
+            n += c
+            s = s.replace(eski, yeni)
+        elif yeni not in s:
+            raise SystemExit('DURDU: B29 ' + eski[:50])
+    if n and not sina:
+        p.write_text(s)
+    return n
+
+
+def pcssoft_form(sina):
+    """B42 · METIN §4.2 b-21: gönderilmeyen form çıkar; yerine sayfanın kendi çıkış satırı (z6 + pcssoft.org) görünür.
+    Yeni metin yazılmaz (copy robotta değil); PCS'nin kendi form ucu/e-postası U5 (kullanıcıdan)."""
+    p = K / 'zincir/pcssoft/index.html'
+    s = p.read_text()
+    a = s.find('<p class="ornek-not"><span data-i18n="z4">Bu form şimdilik hiçbir yere gönderilmez.</span></p>')
+    if a < 0:
+        if 'data-pcs-cikis' in s:
+            return 0
+        raise SystemExit('DURDU: B42 pcssoft form notu yok')
+    b = s.find('</section>', a)
+    blok = s[a:b]
+    m = re.search(r'<p><span data-i18n="z6">[^<]*</span> <a href="https://www.pcssoft.org/tr" rel="noopener">pcssoft.org</a></p>', blok)
+    if not m or '<form class="form" data-form' not in blok:
+        raise SystemExit('DURDU: B42 beklenen form/çıkış satırı yok')
+    yeni = m.group(0).replace('<p>', '<p class="duz" data-pcs-cikis>', 1) + '\n'
+    if not sina:
+        p.write_text(s[:a] + yeni + s[b:])
+    return 1
+
+
+def uzayzihin(sina):
+    """B10 · B11 · B14 · B17 (METIN §4.2 b-14..b-17): yapım notları (████) ve kayıt tutmayan bülten okura gitmez.
+    Yeni metin yok: bültenin yerine sayfanın kendi kanal bağları (#icerik'teki YouTube · Instagram düğmeleri, birebir).
+    Eksik bilgiler U8 (kullanıcıdan); sayfanın içerik kararı K11'de kalır."""
+    ana = K / 'zincir/uzayzihin/index.html'
+    s0 = ana.read_text()
+    m = re.search(r'<a class="dugme cerceve" href="https://www\.youtube\.com/@uzayzihin">[^<]*</a><a class="dugme cerceve" href="https://www\.instagram\.com/uzayzihin/">[^<]*</a>', s0)
+    if not m:
+        raise SystemExit('DURDU: uzayzihin kanal düğmeleri bulunamadı')
+    kanal = '<div class="dugmeler">' + m.group(0) + '</div>'
+    n = 0
+    for f in ('zincir/uzayzihin/index.html', 'zincir/uzayzihin/hikaye/index.html'):
+        p = K / f
+        s = p.read_text()
+        b = s.find('<body')
+        h, g = s[:b], s[b:]
+        y = g
+        y = re.sub(r'<li><span>İletişim ████</span></li>', '', y)
+        y = re.sub(r'<span class="bos">[^<]*████[^<]*</span>', '', y)
+        y = re.sub(r'<p class="kucuk soluk" style="margin-top:10px">[^<]*████[^<]*</p>', '', y)
+        y = re.sub(r'<section id="bulten">.*?</section>', '', y, flags=re.S)
+        y = re.sub(r'<section id="sss"><span class="etiket">[^<]*</span></section>', '', y)
+        y = re.sub(r'<li><span class="yil">[^<]*</span>████[^<]*</li>', '', y)
+        y = re.sub(r'<cite>████ yıl</cite>', '', y)
+        y = y.replace('<div class="dugmeler"><a class="dugme" href="#bulten">Bültene katıl</a></div>', kanal)
+        y = y.replace('<section><div class="dugmeler"><a class="dugme" href="/zincir/uzayzihin#bulten">Bültene katıl</a></div></section>', '<section>' + kanal + '</section>')
+        y = y.replace('<a class="dugme" href="/zincir/uzayzihin#bulten">Bültene katıl</a>', '')
+        if '████' in y or 'Bültene katıl' in y:
+            raise SystemExit('DURDU: %s maske/bülten kaldı: %d %d' % (f, y.count('████'), y.count('Bültene katıl')))
+        if y != g:
+            n += 1
+            if not sina:
+                p.write_text(h + y)
+    return n
+
+
+def satin_al(sina):
+    """A45 (METIN §4.2 b-10): unvan · vergi dairesi · vergi no OLGULAR kaşe satırından (kur_ortak.KASE; MERSİS = 0 + VKN + 00001 kapısı).
+    Hesap sahibi · banka · IBAN · para birimi · ödeme günü · iptal: kullanıcıdan (U1-U3) → ████ kalır; sayfanın yayını K10."""
+    k = ko.KASE
+    p = K / 'satin-al/index.html'
+    s = p.read_text()
+    n = 0
+    for dt_, deger in (('<dt data-tr="Unvan" data-en="Company title">Unvan</dt>', k['unvan']),
+                       ('<dt data-tr="Vergi dairesi" data-en="Tax office">Vergi dairesi</dt>', k['vd']),
+                       ('<dt data-tr="Vergi no" data-en="Tax no.">Vergi no</dt>', k['vkn'])):
+        eski, yeni = dt_ + '<dd>████</dd>', dt_ + '<dd>' + deger + '</dd>'
+        if eski in s:
+            n += 1
+            s = s.replace(eski, yeni)
+        elif yeni not in s:
+            raise SystemExit('DURDU: A45 ' + dt_)
+    if n and not sina:
+        p.write_text(s)
+    return n
+
+
+def beyin_envanter():
+    """A39 · B30: Recla Beyni bandı 27 Eyl'in gömülü kopyasını değil envanter-son.json'u okur (kur_beyin_her_yer.envanter)."""
+    import kur_beyin_her_yer as kbh
+    p = K / 'prototip/beyin-katman.js'
+    s = p.read_text()
+    m = re.search(r'"envanter":(\{[^}]*\})', s)
+    if not m:
+        raise SystemExit('DURDU: beyin-katman.js gömülü envanter bulunamadı')
+    yeni = json.dumps(kbh.envanter(), ensure_ascii=False, separators=(',', ':'))
+    return p, s, m, yeni
+
+
+def main():
+    sina = '--sina' in sys.argv
+    kalan = 0
+    say = {}
+    for kusur, dosya, eski, yeni in yamalar():
+        p = K / dosya
+        s = p.read_text()
+        if eski == yeni:
+            continue
+        if eski in s:
+            say[kusur] = say.get(kusur, 0) + s.count(eski)
+            if sina:
+                kalan += s.count(eski)
+            else:
+                p.write_text(s.replace(eski, yeni))
+        elif yeni not in s:
+            raise SystemExit(f'DURDU: {kusur} {dosya}: ne eski ne yeni metin var: {eski[:60]!r}')
+    for kusur, globlar, desen, yerine in coklu():
+        rx = re.compile(desen)
+        for g in globlar:
+            for p in sorted(K.glob(g)):
+                s = p.read_text()
+                n = len(rx.findall(s))
+                if n:
+                    say[kusur] = say.get(kusur, 0) + n
+                    if sina:
+                        kalan += n
+                    else:
+                        p.write_text(rx.sub(lambda m: yerine, s))
+    n = kvkk_telefon(sina)
+    if n:
+        say['A53'] = n
+        kalan += n if sina else 0
+    n = hareket_baslik(sina)
+    if n:
+        say['B25'] = n
+        kalan += n if sina else 0
+    n = robots_kalici(sina)
+    if n:
+        say['B29'] = n
+        kalan += n if sina else 0
+    n = pcssoft_form(sina)
+    if n:
+        say['B42'] = n
+        kalan += n if sina else 0
+    n = uzayzihin(sina)
+    if n:
+        say['B10·B11'] = n
+        kalan += n if sina else 0
+    n = satin_al(sina)
+    if n:
+        say['A45'] = n
+        kalan += n if sina else 0
+    p, s, m, yeni = beyin_envanter()
+    if m.group(1) != yeni:
+        say['A39·B30 envanter'] = 1
+        if sina:
+            kalan += 1
+        else:
+            p.write_text(s[:m.start(1)] + yeni + s[m.end(1):])
+    print(json.dumps({'kip': 'sina' if sina else 'uygula', 'degisen': say, 'kalan': kalan}, ensure_ascii=False))
+    if sina and kalan:
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()

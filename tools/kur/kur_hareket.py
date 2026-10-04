@@ -422,6 +422,30 @@ def _milyar(n):
     return "{:,}".format(n).replace(",", "."), "{:,}".format(n)
 
 
+AY_TAM = [None, "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+# Sayının okunuşunun son sözcüğüne göre ek (2026 → altı → 'da · 18:07 → yedi → 'ye). Onarım 1 B25.
+_SON = {"1": "bir", "2": "iki", "3": "üç", "4": "dört", "5": "beş", "6": "altı", "7": "yedi", "8": "sekiz", "9": "dokuz"}
+_ONLAR = {"1": "on", "2": "yirmi", "3": "otuz", "4": "kırk", "5": "elli", "6": "altmış", "7": "yetmiş", "8": "seksen", "9": "doksan"}
+def _son_soz(t):
+    r = [c for c in t if c.isdigit()]
+    if t.endswith(":00"):
+        r = [c for c in t.split(":")[0]]
+    if r[-1] != "0":
+        return _SON[r[-1]]
+    if len(r) > 1 and r[-2] != "0":
+        return _ONLAR[r[-2]]
+    return "bin" if len(r) > 3 and r[-3] == "0" else "yüz"
+def _unlu(w):
+    u = [c for c in w if c in "aıoueiöü"][-1]
+    return u
+def ek_bulunma(n):
+    w = _son_soz(str(n)); sert = w[-1] in "çfhkpsşt"; ince = _unlu(w) in "eiöü"
+    return "'" + ("t" if sert else "d") + ("e" if ince else "a")
+def ek_yonelme(n):
+    w = _son_soz(str(n)); ince = _unlu(w) in "eiöü"; unlu_son = w[-1] in "aıoueiöü"
+    return "'" + ("y" if unlu_son else "") + ("e" if ince else "a")
+
+
 def baslik_html(m, v, k):
     """Kullanıcı kararı (24 Eyl 20:3x, 01-DURUM): "Recla 7/24 çalışıyor". 29 Eyl 20:4x: 24 saatin hareketi birim birim (yukarıda)."""
     s = sayaclar(v)
@@ -438,9 +462,13 @@ def baslik_html(m, v, k):
     an_b = (" (%s ölçümü)" % an, " (measured %s)" % an_en) if d else ("", "")
     ha = _an(v.get("son_yazim") or v.get("simdi"))
     ha_tr, ha_en = ("%d %s %s" % (ha.day, AY[ha.month], ha.strftime("%H:%M")), "%s %d, %s" % (AY_EN[ha.month], ha.day, ha.strftime("%H:%M"))) if ha else (GIZLI, GIZLI)
-    return ('<p class="hk-baslik">' + m.s("Recla 7/24 çalışıyor", "Recla runs 24/7") + ' · '
-            + m.s("son 24 saatte%s:" % an_b[0], "in the last 24 hours%s:" % an_b[1]) + " <b>" + m.s(*jt) + "</b> "
-            + m.s("jeton işlendi", "units of model text processed")
+    # Onarım 1 B25 (4 Eki, METIN-SONUC §5 c-8): "son 24 saatte" günler sonra da "şimdi" gibi okunuyordu → iki cümle: şirket düzeyi 7/24
+    # (ölçüldü) + ölçüm anına bağlı 24 saat; jeton ilk geçişte açıklanır; ölçüm yeni değilse büyük punto değil (hk-alt).
+    an24 = ("%d %s %d%s, %s%s kadarki 24 saatte robotlar" % (t.day, AY_TAM[t.month], t.year, ek_bulunma(t.year), t.strftime("%H:%M"), ek_yonelme(t.strftime("%H:%M"))),
+            "On %s %d, %d, in the 24 hours up to %s, the robots processed" % (AY_EN[t.month], t.day, t.year, t.strftime("%H:%M"))) if t else ("Son 24 saatte robotlar", "In the last 24 hours the robots processed")
+    return ('<p class="hk-baslik">' + m.s("Recla 7/24 çalışıyor.", "Recla runs 24/7.") + '</p><p class="hk-alt">'
+            + m.s(*an24) + " <b>" + m.s(*jt) + "</b> "
+            + m.s("jeton işledi (jeton: yapay zekânın okuduğu ve yazdığı metin birimi)", "tokens (a token is the unit of text an AI reads and writes)")
             + " · <b>" + m.s(*ct) + "</b> " + m.s("araç çağrısı", "tool calls") + " · <b>" + m.s(*yt) + "</b> " + m.s("model yanıtı", "model responses")
             + "</p>"
             + '<p class="hk-alt">' + m.s("Son 24 saatte", "In the last 24 hours:")

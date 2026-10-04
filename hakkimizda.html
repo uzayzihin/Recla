@@ -413,7 +413,40 @@ window.__pb2Hedef = hedefler;
 })();</script><!--/rc-proto--><link rel="stylesheet" href="/prototip/asistan.css"><!--rc-canli-css--><style id="rc-canli-css">#rc-serit,#rc-harita,#rc-gorunum,#rc-serit-yer{display:none!important}html.rc-app .yan-not,html.rc-app .renk-serit{display:none!important}html.rc-app body{margin:0}html.rc-app .bb-app{margin:0}@media (min-width:640px) and (min-height:700px){html.rc-app:root{--gu:0px;--ga:0px}html.rc-app body{background:var(--bg)}html.rc-app #kok .sahne{padding:0!important;gap:0!important}html.rc-app #kok .cihaz{width:min(733px,100%)!important;height:100%!important;border-radius:0!important;box-shadow:none!important}html.rc-app .durum-cubugu,html.rc-app .ada,html.rc-app .ev-cizgisi{display:none!important}}</style><!--/rc-canli-css--></head>
 <body>
 
-<header class="rc-legal__top"><a class="rc-legal__brand" href="/" aria-label="Recla · ana sayfa" data-tr-aria-label="Recla · ana sayfa" data-en-aria-label="Recla · home page"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span class="rc-legal__brand-text"><b data-tr="Recla" data-en="Recla">Recla</b><small data-tr="satış robotu" data-en="sales robot">satış robotu</small></span></a><div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" aria-label="Menü" data-tr-aria-label="Menü" data-en-aria-label="Menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path class="c1" d="M4 8h14"/><path class="c2" d="M4 14h14"/></svg></button></div><nav id="menu-panel" class="menu-panel" aria-label="Ana menü" data-tr-aria-label="Ana menü" data-en-aria-label="Main menu"><button type="button" class="menu-kapat" data-menu-kapat><span data-tr="Kapat" data-en="Close">Kapat</span> <span aria-hidden="true">×</span></button><a href="/app" data-tr="Giriş" data-en="Sign in">Giriş</a><a href="/geo" data-tr="GEO robotu" data-en="The GEO robot">GEO robotu</a><a href="/robots/hareket" data-tr="Robot hareketleri" data-en="Robot activity">Robot hareketleri</a><a href="/hakkimizda" aria-current="page" data-tr="Hakkımızda" data-en="About">Hakkımızda</a><a href="/iletisim" data-tr="İletişim" data-en="Contact">İletişim</a><a href="/iletisim" data-tr="İletişim" data-en="Contact">İletişim</a></nav><script>(function(){var b=document.querySelector("[data-menu]"),p=document.getElementById("menu-panel");if(!b||!p)return;
+<header class="rc-legal__top ust-menu"><style>.rc-legal__top{--kart:var(--surface);--cizgi:var(--hairline);--murekkep:var(--ink);--soluk:var(--muted);--vurgu:var(--gold);--vurgu-metin:var(--gold-metin);--golge:0 2px 14px rgba(0,0,0,.07);--golge-buyuk:0 6px 20px rgba(0,0,0,.14);--sans:inherit;--mono:ui-monospace,Menlo,monospace}
+.rc-legal__top.ust-menu{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center}
+.rc-legal__top.ust-menu .rc-legal__brand{flex:0 1 auto}
+.ust-menu{flex-wrap:wrap;row-gap:10px;margin-bottom:28px}
+.ust-menu .marka-bag{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
+.ust-menu .ucu{margin-left:auto;display:flex;align-items:center;gap:8px}
+.menu-dugme.simge{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent;background:transparent}
+.menu-dugme.simge svg{width:22px;height:22px;display:block;overflow:visible}
+.menu-dugme.simge path{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none;transform-box:view-box;transform-origin:11px 11px;transition:transform .2s cubic-bezier(.32,.72,.33,1)}
+.menu-dugme.simge[aria-expanded="true"] .c1{transform:translateY(3px) rotate(45deg)}
+.menu-dugme.simge[aria-expanded="true"] .c2{transform:translateY(-3px) rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){.menu-dugme.simge path{transition:none}}
+.ust-menu{position:relative}
+@media (min-width:1100px){.ust-menu .menu-panel{position:absolute;right:0;top:calc(100% - 18px);width:340px;z-index:25;box-shadow:var(--golge-buyuk)}}
+.menu-panel a.giris small{font-family:var(--mono);font-size:12.5px}
+.menu-panel .dil-min{position:static;justify-self:start;display:flex;align-items:center;gap:0;background:none;border:0;border-radius:0;padding:0;margin:6px 0 2px;box-shadow:none}
+.menu-panel .dil-min:hover,.menu-panel .dil-min:focus-within{box-shadow:none}
+.dil-min button{background:none;border:0;border-radius:0;min-width:36px;min-height:44px;padding:0 4px;color:var(--soluk);font:500 13px/1 var(--sans);letter-spacing:.04em;cursor:pointer}
+.dil-min button[aria-pressed="true"]{background:none;color:var(--murekkep);font-weight:700}
+.dil-min .ayir{color:var(--soluk);font-size:13px;opacity:.6}
+.menu-dugme{border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);font:600 14px/1 var(--sans);border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer}
+.menu-dugme:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+.menu-panel{flex-basis:100%;display:grid;gap:2px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:10px 14px}
+html.js .menu-panel{display:none}
+html.js .menu-panel.acik{display:grid}
+.menu-panel a{display:block;padding:12px 4px;min-height:44px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--cizgi)}
+.menu-panel a small{display:block;font-weight:400;font-size:13.5px;color:var(--soluk);margin-top:2px}
+.menu-panel a.silik{font-weight:400;font-size:14px;color:var(--soluk);border-bottom:0}
+.menu-kapat{justify-self:end;border:0;background:transparent;color:var(--soluk);font:600 14px/1 var(--sans);min-height:44px;min-width:44px;cursor:pointer}
+html:not(.js) .menu-kapat{display:none}
+.rc-legal__top .menu-panel a{color:var(--ink)}
+.rc-legal__top .menu-panel a.silik{color:var(--muted)}
+.rc-legal__top .menu-panel a[aria-current]{color:var(--gold-metin)}
+</style><script>document.documentElement.classList.add("js")</script><a class="rc-legal__brand" href="/" aria-label="Recla · ana sayfa" data-tr-aria-label="Recla · ana sayfa" data-en-aria-label="Recla · home page"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span class="rc-legal__brand-text"><b data-tr="Recla" data-en="Recla">Recla</b><small data-tr="satış robotu" data-en="sales robot">satış robotu</small></span></a><div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" aria-label="Menü" data-tr-aria-label="Menü" data-en-aria-label="Menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path class="c1" d="M4 8h14"/><path class="c2" d="M4 14h14"/></svg></button></div><nav id="menu-panel" class="menu-panel" aria-label="Ana menü" data-tr-aria-label="Ana menü" data-en-aria-label="Main menu"><button type="button" class="menu-kapat" data-menu-kapat><span data-tr="Kapat" data-en="Close">Kapat</span> <span aria-hidden="true">×</span></button><a href="/app" data-tr="Giriş" data-en="Sign in">Giriş</a><a href="/geo" data-tr="GEO robotu" data-en="The GEO robot">GEO robotu</a><a href="/robots/hareket" data-tr="Robot hareketleri" data-en="Robot activity">Robot hareketleri</a><a href="/hakkimizda" aria-current="page" data-tr="Hakkımızda" data-en="About">Hakkımızda</a><a href="/iletisim" data-tr="İletişim" data-en="Contact">İletişim</a><a class="silik" href="/yatirimci" data-tr="Recla&#x27;ya yatırım" data-en="Invest Recla">Recla'ya yatırım</a></nav><script>(function(){var b=document.querySelector("[data-menu]"),p=document.getElementById("menu-panel");if(!b||!p)return;
 function ac(x){p.classList.toggle("acik",x);b.setAttribute("aria-expanded",x?"true":"false");}
 b.addEventListener("click",function(){ac(!p.classList.contains("acik"));});
 p.addEventListener("click",function(e){if(e.target.closest("a"))ac(false);if(e.target.closest("[data-menu-kapat]")){ac(false);b.focus();}});
