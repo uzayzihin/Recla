@@ -92,7 +92,9 @@ RK_CSS = ('.kabuk{display:grid;grid-template-columns:minmax(0,1fr);min-height:10
           '.yan nav a[aria-current="page"]{background:var(--kart);font-weight:600}\n'
           '.yan .grup{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin:14px 12px 0}\n'
           '.govde{min-width:0}\n'
-          '.cb-sol{gap:4px}\n') + alt.CEKMECE_CSS
+          '.cb-sol{gap:4px}\n') + alt.CEKMECE_CSS + (
+          # Onarım 1 · Ö7 (01M1KH3837T1RPCTG6V2HR2AD5 ASR:609): 1000-1399 px'de yan menü + iki sütun zincir kartını 328 px'e sıkıştırıyordu → kartlar alt alta
+          '@media (min-width:1000px) and (max-width:1399px){.izgara{grid-template-columns:minmax(0,1fr)!important}}\n')
 CSS_YER = '</style>\n</head>\n'
 DUGME = ('<div class="cb-sol"><button class="cb-yuv" id="menuDugme" type="button" aria-label="Menüyü aç" aria-controls="yan" aria-expanded="false">'
          + SVG_MENU + '</button>')
