@@ -62,7 +62,12 @@ def lit(v):
     return "'" + str(v).replace("'", "''") + "'"
 
 
-S = [r"\set ON_ERROR_STOP on", r"\pset pager off", "begin;", f"prepare q_mo as {Q};",
+S = [r"\set ON_ERROR_STOP on", r"\pset pager off", "begin;",
+     # 0095 onarım 2: karar yalnız PostgREST oturumundan (session_user = 'authenticator'); canlıda rol hazır,
+     # yerel kümede yoksa işlem içinde kurulur (ROLLBACK ile gider).
+     "do $$ begin if not exists (select 1 from pg_roles where rolname = 'authenticator') then "
+     "create role authenticator noinherit login; end if; end $$;",
+     "grant anon, authenticated, service_role to authenticator;", f"prepare q_mo as {Q};",
      "create temp table _ok (ad text, satir json);",
      # 0095 onarımı (denetçi #135 R1-R3): karar yalnız sahibin oturumuyla → sınama sahibine giriş kimliği verir.
      "insert into auth.users (id, email) values ('00000000-0000-4000-8000-00000000a133', '__onay133@recla.invalid');",
@@ -113,7 +118,12 @@ if ONAY_GOCU:
         S.append("select set_config('request.jwt.claim.role', 'authenticated', true), "
                  "set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000a133', true) \\gset _")
         # Karar sessizce düşerse (giris_yok · muhur_uyusmuyor …) yalnız yeşil vakalar bozulurdu; dönüş ayrıca denetlenir.
-        S.append(f"insert into _karar select {lit(ad)}, onay_karar((select id from a_{ad}), 'approved', (select content_hash from a_{ad}));")
+        # 0095 onarım 2: sahibin /app isteği gibi authenticator oturumu → authenticated rolü (doğrudan SQL oturumu karar veremez).
+        S.append(f"select id as kid, content_hash as kh from a_{ad} \\gset")
+        S.append("set local session authorization authenticator; set local role authenticated;")
+        S.append("select onay_karar(:'kid'::uuid, 'approved', :'kh') as karar \\gset")
+        S.append("reset role; reset session authorization;")
+        S.append(f"insert into _karar select {lit(ad)}, :'karar';")
         S.append("select set_config('request.jwt.claim.role', 'service_role', true), "
                  "set_config('request.jwt.claim.sub', '', true) \\gset _")
 
