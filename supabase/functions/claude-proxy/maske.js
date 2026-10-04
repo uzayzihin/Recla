@@ -56,24 +56,52 @@ function adDeseni(v) {
 // Önek maskesi (#136 onarım 3): kayıtlı ad parçasıyla BAŞLAYAN her kelime, ek ne olursa olsun, kökten maskelenir
 // ("Gülşahcım" → "[KISI_1]cım", "Alinin" → "[KISI_1]nin"). Kapalı ek listesi her denetimde yeni bir biçim kaçırdı
 // (harf → ek → kısa ad/sevgi eki); önek kuralı bütün ekleri kapsar. Bedel: aynı kökle başlayan başka kelime de
-// kökten maskelenir ("alışveriş" → "[KISI_1]şveriş", kayıt "Ali"); kelimenin geri kalanı metinde kalır ve geri
-// koyma kelimeyi birebir döndürür (ekYuzey). Ölçüm: Bilinc/orkestra/plan-anlik/20261004-PR136-ONARIM3-SONUC.md.
-// 3 harfli adda da sınır yok (KISA_AD_EK): Ali · Can · Ece yaygın; sınır koymak "Alilerden"i sızdırır.
+// kökten maskelenir ("alışveriş" → "[KISI_2]şveriş", kayıt "Ali"); kelimenin geri kalanı metinde kalır. Geri koyma
+// yer tutucuyu yalnız onun yerine geçtiği yazılışa döndürür (bir yer tutucu = bir yazılış, #136 onarım 4): model
+// parçayı başka ekle yazsa da kelime bozulmaz ("[KISI_2]şverişler" → "alışverişler").
+// Kısa ad (≤ KISA_AD harf: Ali · Can · Tan) kökle başlayan kelimede yalnız ardından gelen harfler Türkçe ad eki
+// dizisiyse (ADIN_EKI) ya da başka bir kayıtlı ad parçasıyla başlıyorsa maskelenir (#136 onarım 4): "Alinin",
+// "Alilerden", "Cancığım", "Canumut" maskelenir; "alıyor", "alınabildiğinden", "tanıtım" maskelenmez. Ek dizisi
+// kapalı kelime listesi değildir, ek birimlerinin her sırayla dizilişidir. Kesme işaretinden sonrası hep ektir.
+// Uzun adda ek denetimi yok (kökle başlayan her kelime maskelenir). Ölçüm: plan-anlik/20261004-PR136-ONARIM4-SONUC.md.
 // 2 harfli değer yalnız tam kelime olarak maskelenir (önek "su", "er" her kelimeyi yutar).
-const KISA_AD_EK = Infinity;
-// Ünsüz yumuşaması: kökün son harfi p · t · k ünlüyle başlayan ekte b · d · ğ olur ("Ahmet" → "Ahmedin").
-const YUMUSAMA = { p: "b", t: "d", k: "g" };
+const KISA_AD = 3;
+// Katlanmış ek birimleri (ı→i · ü→u · ö→o · ş→s · ğ→g · ç→c; ünlü uyumu katlamada a/e · i/u'ya iner).
+const EK_BIRIMI = [
+  "y?[aeiu]", "n?[aeiu]n", "s?[iu]", "n?[dt][ae]n?", "y?l[ae]", "l[ae]r", "[iu]?m", "[iu]?m[iu]z", "[iu]?n[iu]z",
+  "c[iu]k", "c[iu]g", "c[iu]m", "c[ae]", "c[ae]g[iu]z", "g[iu]l", "s[iu]z", "l[iu]", "l[iu]k", "k[iu]",
+  "y?d[iu]r?", "t[iu]r?", "y?m[iu]s", "y?s[ae]", "y?ken", "y[iu]m", "y[iu]z", "s[iu]n", "s[iu]n[iu]z",
+];
+const ADIN_EKI = new RegExp(`^(?:${EK_BIRIMI.join("|")})+$`);
+// Ünsüz yumuşaması: kökün son harfi p · t · k ünlüyle başlayan ekte b · d · ğ olur ("Ahmet" → "Ahmedin"). p · t
+// kelime sonunda da b · d yazılır (eski/Arapça yazılış: "Ahmed", "Mehmed", "Yakub"); k → ğ yalnız ekten önce.
+// Ters yön: kayıt "Ahmed" · "Yakub" ise metindeki "Ahmet" · "Yakup" da kök. Bedel ölçüldü (SONUC).
+const YUMUSAMA = { p: "b", t: "d", k: "g", b: "p", d: "t" };
+const YUMUSAMA_EKTEN_ONCE = new Set(["k"]);
 // Ad değil unvan: küçük harfli kayıtta ("ayşe hanım") parça olarak kaydedilmez.
 const UNVAN = new Set(["hanim", "bey", "bay", "bayan", "sayin", "abi", "abla", "usta", "hoca", "doktor", "avukat"]);
 function katlaKelime(s) {
   return [...s].map(katla).join("");
 }
-/** Ad kökü: "Ahmet" → Ahme + (t | ardından harf gelirse d). Harf biçimi adDeseni ile serbest. */
+/** Tam adın harf biçiminden bağımsız anahtarı: "gulsah  ciftcioglu" = "Gülşah Çiftçioğlu"; "Ayşe-Kaya" ≠ "Ayşe Kaya". */
+function tamAdAnahtari(s) {
+  return katlaKelime(s.replace(/\s+/g, " "));
+}
+/** Ad kökü: "Ahmet" → Ahme + (t | d). "Melek" → Mele + (k | ardından harf gelirse ğ). Harf biçimi adDeseni ile serbest. */
 function kokDeseni(v) {
   const son = [...v].pop();
   const yum = YUMUSAMA[katla(son)];
   if (!yum) return adDeseni(v);
-  return `${adDeseni(v.slice(0, -son.length))}(?:${adDeseni(son)}|[${[...HARF_SINIFI[yum]].join("")}](?=\\p{L}))`;
+  const bak = YUMUSAMA_EKTEN_ONCE.has(katla(son)) ? "(?=\\p{L})" : "";
+  return `${adDeseni(v.slice(0, -son.length))}(?:${adDeseni(son)}|[${[...HARF_SINIFI[yum]].join("")}]${bak})`;
+}
+/** Kayıttaki ad parçaları: harf olmayan her işaret ayırır ("Ayşe-Nur" · "Yılmaz, Ahmet" · "Ahmet Yılmaz." · "(Çiftçioğlu)"). */
+function adParcalari(s) {
+  return s.split(/[^\p{L}]+/u).filter(Boolean);
+}
+/** Parçalardan ad deseni: aralarında boşluk · tire · virgül · nokta · kesme · parantez (1-3 işaret, köşeli parantez değil). */
+function parcaliDesen(parcalar) {
+  return parcalar.map((p, i) => (i === parcalar.length - 1 ? kokDeseni(p) : adDeseni(p))).join("[^\\p{L}\\p{N}\\[\\]]{1,3}");
 }
 // Yer tutucunun içi ("[KISI_1]") ikinci geçişte ad kökü sayılmaz.
 const YER_TUTUCU_ICI = `(?!(?:${MASKE_TURLERI.join("|")})_\\d)`;
@@ -118,13 +146,6 @@ const TELEFON_DESENI = /(?<![\w+])\+?\(?\d[\d\s().-]{7,20}\d(?![\w])/g;
 const TARIH_BICIMI = /^\d{4}-\d{2}-\d{2}|^\d{1,2}[./]\d{1,2}[./]\d{4}/;
 const UUID_DESENI = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
-/**
- * Kelime içi bağlam (önek maskesi geri koyması): yer tutucuya soldan bitişik yer tutucu ("<", bitişik ad
- * "[KISI_2][KISI_3]") + sağındaki harf dizisi (ek ya da kelimenin geri kalanı: "şveriş"). Kelime tek başınaysa "".
- */
-function baglam(s, bas, son) {
-  return (s[bas - 1] === "]" ? "<" : "") + s.slice(son).match(/^\p{L}*/u)[0];
-}
 
 function kacis(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -132,41 +153,48 @@ function kacis(s) {
 
 /** Bir istek için yeni maske. Her Gemini çağrısı kendi maskesini kurar (yer tutucular istek içinde geçerli). */
 export function maskeKur() {
-  const degerden = new Map();   // "TUR\u0000değer" → yer tutucu
-  const yerden = new Map();     // yer tutucu (büyük harf) → değer
-  const yuzeyden = new Map();   // yer tutucu → metinde görülen yazılışlar (geri koyma harf biçimini korur)
-  const ekYuzey = new Map();    // "yer tutucu\u0000kelimenin geri kalanı" → kökün yazılışları (önek maskesi geri koyması)
+  const yuzeyden = new Map();   // "TUR\u0000yazılış" → yer tutucu: aynı yazılış hep aynı yer tutucu
+  const yerden = new Map();     // yer tutucu (büyük harf) → yerine geçtiği yazılış (tek)
+  const tamAd = new Map();      // yer tutucu → kayıtlı tam ad (yazılış ondan yalnız harf biçimiyle ayrılıyorsa)
   const sayac = Object.fromEntries(MASKE_TURLERI.map((t) => [t, 0]));
-  const kayitli = [];           // { tur, deger, re } — uzun değer önce uygulanır
+  const kayitli = [];           // { tur, deger, re, parca?, kisa? } — uzun değer önce uygulanır
+  let adKokleri = null;         // kayıtlı ad parçalarının yapışık (sticky) deseni (kısa ad ek denetimi)
 
+  /**
+   * Bir yer tutucu = bir yazılış (#136 onarım 4). "Ali" ve "alışveriş"in "alı"sı ayrı yer tutucu alır; geri koyma
+   * yer tutucuyu yalnız yerine geçtiği karakterlere döndürür, model hangi eki eklerse eklesin kelime bozulmaz.
+   */
   function yerTutucu(tur, deger, yuzey = deger) {
-    const k = `${tur}\u0000${deger}`;
-    let y = degerden.get(k);
+    const k = `${tur}\u0000${yuzey}`;
+    let y = yuzeyden.get(k);
     if (!y) {
       sayac[tur] += 1;
       y = `[${tur}_${sayac[tur]}]`;
-      degerden.set(k, y);
-      yerden.set(y, deger);
-      yuzeyden.set(y, new Set());
+      yuzeyden.set(k, y);
+      yerden.set(y, yuzey);
+      // Tam ad (iki+ parça) yalnız harf biçimiyle ayrılıyorsa taslakta kayıtlı yazılışla döner ("gulsah ciftcioglu"
+      // → "Gülşah Çiftçioğlu"); ayırıcısı farklı yazılış ("Ayşe-Kaya") birebir döner.
+      if (tur === "KISI" && /\s/.test(deger) && yuzey !== deger && tamAdAnahtari(yuzey) === tamAdAnahtari(deger)) tamAd.set(y, deger);
     }
-    yuzeyden.get(y).add(yuzey);
     return y;
   }
 
+  /** Geri konacak metin: yer tutucunun yerine geçtiği yazılış (KISI tam adı harf biçimi farkında kayıtlı yazılış). */
+  function geriDeger(y) {
+    return tamAd.get(y) ?? yerden.get(y);
+  }
+
   /**
-   * Geri konacak metin. Yer tutucu bir kelimenin parçasıysa (önek maskesi: "[KISI_1]şveriş") o bağlamda görülen
-   * kök yazılışı ("alı") · KISI tam adı (iki+ parça) kayıtlı yazılışla (taslakta "Merhaba Gülşah Çiftçioğlu") · öteki:
-   * tek yazılış görüldüyse o (harf biçimi korunur: "umut ediyorum"), birden çok ise kayıtlı değer.
+   * Kısa ad kökü kelimenin başındaysa: ardındaki harfler ad eki dizisi mi ya da başka kayıtlı ad parçasıyla mı
+   * başlıyor ("Canumut"). Değilse kelime sıradan kelimedir ("alıyor", "tanıtım") ve maskelenmez.
    */
-  function geriDeger(y, sonrasi = "") {
-    const ys = yuzeyden.get(y);
-    if (!ys) return undefined;
-    const ek = sonrasi ? ekYuzey.get(`${y}\u0000${sonrasi}`) : undefined;
-    if (ek?.size === 1) return [...ek][0];
-    const d = yerden.get(y);
-    if (d.includes("\u0000")) return [...ys][0];   // yazılışa ayrılmış yer tutucu (metin()) — tek yazılışı var
-    if (y.startsWith("[KISI_") && /\s/.test(d)) return d;
-    return ys.size === 1 ? [...ys][0] : d;
+  function kisaAdEkiMi(sonrasi) {
+    if (!sonrasi) return true;
+    const k = katlaKelime(sonrasi);
+    if (ADIN_EKI.test(k)) return true;
+    // Kayıtlı parçanın kendi deseniyle (harf biçimi + yumuşama: "AliAhmedin"), metnin başına yapışık.
+    adKokleri ??= kayitli.filter((x) => x.tur === "KISI" && x.parca).map((x) => new RegExp(x.re.source, "uy"));
+    return adKokleri.some((re) => { re.lastIndex = 0; return re.test(sonrasi); });
   }
 
   /** Bilinen bir kişisel değeri kaydeder (ad desenle bulunamaz; çağıran verir). */
@@ -174,22 +202,40 @@ export function maskeKur() {
     if (ham === null || ham === undefined || typeof ham === "object") return;
     const s = nfc(String(ham)).trim();
     if (!s || !MASKE_TURLERI.includes(tur)) return;
-    const ekle = (v, re) => {
-      if (!kayitli.some((x) => x.tur === tur && x.deger === v)) kayitli.push({ tur, deger: v, re });
+    const ekle = (v, re, ek = {}) => {
+      if (!kayitli.some((x) => x.tur === tur && x.deger === v)) { kayitli.push({ tur, deger: v, re, ...ek }); adKokleri = null; }
     };
     if (tur === "KISI") {
-      // Ad-soyad bütün olarak + 3+ harfli her parça (metinde yalnız ad geçebilir); kayıt küçük harfle girilse de
-      // parçalanır, yalnız unvan ("hanım", "bey") parça sayılmaz. Sol sınır: harf/rakam değil (Türkçe harfler \b
-      // ile çalışmaz, CLAUDE.md §1). Sağda sınır yok (önek maskesi): yalnız kök değiştirilir, ek metinde kalır.
-      // Harf biçimi serbest: alıcı adını küçük, BÜYÜK ya da Türkçe harfsiz yazabilir.
-      const sinirli = (v) => {
-        const n = [...v].length;
-        const sag = n < 3 ? "(?![\\p{L}\\p{N}_])" : n === 3 && KISA_AD_EK !== Infinity ? `(?=\\p{L}{0,${KISA_AD_EK}}(?!\\p{L}))` : "";
-        return new RegExp(`(?<![\\p{L}\\p{N}])${YER_TUTUCU_ICI}${n < 3 ? adDeseni(v) : kokDeseni(v)}${sag}`, "gu");
+      // Kayıt noktalamadan bağımsız parçalanır (#136 onarım 4): harf olmayan her işaret ayırır ("Ayşe-Nur Kaya" →
+      // Ayşe · Nur · Kaya + "Ayşe-Nur" + tam ad · "Yılmaz, Ahmet" → Yılmaz · Ahmet · "Ahmet Yılmaz." → sondaki nokta
+      // atılır). Tam ad ve bitişik parça ("Ayşe-Nur") metinde boşluk · tire · virgül · nokta ile yazılsa da eşleşir.
+      // 3+ harfli her parça ayrıca kaydedilir (metinde yalnız ad geçebilir); kayıt küçük harfle girilse de parçalanır,
+      // yalnız unvan ("hanım", "bey") parça sayılmaz. Sol sınır: harf değil (Türkçe harfler \b ile çalışmaz,
+      // CLAUDE.md §1; rakamdan sonra da ad: "2Gülşah"). Sağda sınır yok (önek maskesi): yalnız kök değiştirilir, ek
+      // metinde kalır; kısa adda ek dizisi denetlenir (kisaAdEkiMi). Harf biçimi serbest: alıcı adını küçük, BÜYÜK ya
+      // da Türkçe harfsiz yazabilir.
+      const parcalar = adParcalari(s);
+      if (parcalar.length === 0) return;
+      const desen = (ps) => {
+        const n = [...ps.join("")].length;
+        const govde = ps.length > 1 ? parcaliDesen(ps) : n < 3 ? adDeseni(ps[0]) : kokDeseni(ps[0]);
+        return new RegExp(`(?<!\\p{L})${YER_TUTUCU_ICI}${govde}${n < 3 ? "(?![\\p{L}\\p{N}_])" : ""}`, "gu");
       };
-      if (s.length >= 2) ekle(s, sinirli(s));
-      for (const p of s.split(/\s+/)) {
-        if (p !== s && [...p].length >= 3 && !UNVAN.has(katlaKelime(p))) ekle(p, sinirli(p));
+      const tam = s.replace(/^[^\p{L}]+/u, "").replace(/[^\p{L})]+$/u, "");
+      const parcaEki = (p) => ({ parca: true, kisa: [...p].length >= 3 && [...p].length <= KISA_AD });
+      if (parcalar.length === 1) {
+        if ([...tam].length >= 2) ekle(tam, desen(parcalar), parcaEki(tam));
+        return;
+      }
+      ekle(tam, desen(parcalar));
+      // Boşlukla ayrılmış kelime içinde işaretli bitişik ad ("Ayşe-Nur"): kendi başına da kayıt.
+      for (const k of tam.split(/\s+/)) {
+        const kp = adParcalari(k);
+        if (kp.length > 1 && kp.length < parcalar.length) ekle(k.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ""), desen(kp));
+      }
+      for (const p of parcalar) {
+        const n = [...p].length;
+        if (n >= 3 && !UNVAN.has(katlaKelime(p))) ekle(p, desen([p]), parcaEki(p));
       }
       return;
     }
@@ -257,29 +303,13 @@ export function maskeKur() {
     const uygula = (x) => {
       x.re.lastIndex = 0;
       m = m.replace(x.re, (yuzey, yer, tum) => {
-        const sonrasi = x.tur === "KISI" ? baglam(tum, yer, yer + yuzey.length) : "";
-        let y = yerTutucu(x.tur, x.deger, yuzey);
-        if (sonrasi) {
-          // Aynı bağlamda başka yazılış görüldüyse ("alım" ↔ "alim" ikisi de "[KISI_1]m" olurdu) bu yazılışa ayrı
-          // yer tutucu: geri koyma iki kelimeyi de birebir döndürür.
-          const once = ekYuzey.get(`${y}\u0000${sonrasi}`);
-          if (once && !once.has(yuzey)) y = yerTutucu(x.tur, `${x.deger}\u0000${yuzey}`, yuzey);
-          const k = `${y}\u0000${sonrasi}`;
-          if (!ekYuzey.has(k)) ekYuzey.set(k, new Set());
-          ekYuzey.get(k).add(yuzey);
-        }
-        return y;
+        if (x.kisa && !kisaAdEkiMi(tum.slice(yer + yuzey.length).match(/^\p{L}*/u)[0])) return yuzey;
+        return yerTutucu(x.tur, x.deger, yuzey);
       });
     };
-    for (const x of sirali) uygula(x);
-    // Bitişik ad ("Nurayşe", kayıt "Ayşe Nur"): ikinci parça ilk geçişte kelime başında değildi; yer tutucudan
-    // sonra kelime başı olur. Değişiklik bitene dek (en çok parça sayısı kadar) yalnız KISI yeniden geçer.
-    const adlar = sirali.filter((x) => x.tur === "KISI");
-    for (let i = 0; i < adlar.length; i++) {
-      const once = m;
-      for (const x of adlar) uygula(x);
-      if (m === once) break;
-    }
+    // Sıra (#136 onarım 4): kayıtlı iletişim değerleri → e-posta · bağlantı · IG desenleri → ad. Adres ve bağlantı
+    // bir bütün olarak maskelenir; içindeki ad parçası ("gulsah.ciftcioglu@…") adresi bölmez, geri yazımda bozmaz.
+    for (const x of sirali) if (x.tur !== "KISI") uygula(x);
     m = m.replace(EPOSTA_DESENI, (v) => yerTutucu("EPOSTA", v));
     m = m.replace(BAGLANTI_DESENI, (v) => {
       const kuyruk = v.match(/[.,;:!?]+$/)?.[0] ?? "";
@@ -287,6 +317,14 @@ export function maskeKur() {
       return yerTutucu("SITE", govde) + kuyruk;
     });
     m = m.replace(IG_DESENI, (v) => yerTutucu("IG", v));
+    // Bitişik ad ("Nurayşe", kayıt "Ayşe Nur"): ikinci parça ilk geçişte kelime başında değildi; yer tutucudan
+    // sonra kelime başı olur. Değişiklik bitene dek (en çok parça sayısı kadar) yalnız KISI yeniden geçer.
+    const adlar = sirali.filter((x) => x.tur === "KISI");
+    for (let i = 0; i <= adlar.length; i++) {
+      const once = m;
+      for (const x of adlar) uygula(x);
+      if (m === once) break;
+    }
     // Kayıt kimlikleri (UUID) telefon sayılmaz: rakam dizisi kimliğin içindeyse dokunma.
     const kimlikler = [...m.matchAll(UUID_DESENI)].map((x) => [x.index, x.index + x[0].length]);
     m = m.replace(TELEFON_DESENI, (v, yer) => {
@@ -314,12 +352,12 @@ export function maskeKur() {
   function geriKoy(girdi) {
     if (typeof girdi !== "string" || girdi.length === 0) return girdi;
     return girdi
-      .replace(PARANTEZLI, (y, tur, _ayirici, n, yer, tum) => {
+      .replace(PARANTEZLI, (y, tur, _ayirici, n) => {
         const t = turKatla(tur);
         if (!MASKE_TURLERI.includes(t)) return y;
-        return geriDeger(`[${t}_${Number(n)}]`, baglam(tum, yer, yer + y.length)) ?? y;
+        return geriDeger(`[${t}_${Number(n)}]`) ?? y;
       })
-      .replace(CIPLAK, (y, tur, n, yer, tum) => geriDeger(`[${tur}_${n}]`, baglam(tum, yer, yer + y.length)) ?? y);
+      .replace(CIPLAK, (y, tur, n) => geriDeger(`[${tur}_${n}]`) ?? y);
   }
 
   /**
