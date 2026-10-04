@@ -512,7 +512,11 @@ for _kk in ("k%d" % i for i in range(_HERO_BAS + 1, m.n + 1)):
     _iz_en = __import__("kur_ortak").IZ_NASIL_EN
     _on, _ip, _son = m.en[_kk].partition(_iz_en)
     m.tr[_kk], m.en[_kk] = _KD.kesme(m.tr[_kk]), _KD.kesme(_on) + _ip + _KD.kesme(_son)
-_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KS.bolum, KALICI, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM), _KD.KADRO_YOL) +
+# 5 Eki (#139 denetçi ✗ · şef da92227b): kalıcı kartların kayıt metninde günlüklerin AD İĞNELERİ (kur_log KelimeIgne: aday/işletme
+# adının ayırt edici tek kelimesi) ████ olur, günlük sayfalarındaki kosu_html maskesiyle aynı. Yazmadan önce kayıt bölgesi kapısı ölçer.
+import kur_log as _KL
+_AD_IGNE = frozenset(x for _ad in _KL.ADLAR for x in _KL.OKU[_ad]()["gizli"] if isinstance(x, _KL.KelimeIgne))
+_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KS.bolum, KALICI, k, set(KIM), _AD_IGNE) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM), _KD.KADRO_YOL) +
                _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
                _kd(_KD.kayitlar, kayit_bag, ("organizasyon", "site", "satis", "kurulum", "musteri-bulma"), SAYIM_TR, SAYIM_EN, SAAT))
 P.append(_KADRO_HTML)
@@ -1020,6 +1024,12 @@ if _bag_n < 2 or _satir(doc, r'<tr data-r=') or _satir(doc, r'<tr data-a>') \
     raise SystemExit("kur_r: ad ad listelerin yeri tutmuyor (bağlantı %d · /robots satır %d+%d · alt sayfa görev %d/%d · ordu %d/%d · araç %d/%d). BASILMADI"
                      % (_bag_n, _satir(doc, r'<tr data-r='), _satir(doc, r'<tr data-a>'), _satir(kdoc, r'<tr data-r="gorev">'), len(ENV["gorev_robotlari"]),
                         _satir(kdoc, r'<tr data-r="ordu">'), len(ENV["ordu"]), _satir(kdoc, r'<tr data-a>'), len(ENV["arac_tam"])))
+# GİZLİ İĞNE KAPISI (5 Eki, #139 denetçi ✗ · şef da92227b): kayıttan basılan bölümler (kalıcı koşular · hareket) beş günlüğün gizli
+# iğnelerinden (dizin, slug, aday/işletme adı parçaları; kur_log) birini taşıyorsa /robots BASILMAZ. Kamu metni bu bölgeleri saymaz
+# (kur_log.KAYIT_BOLGE): bir koşu özeti adın kelimesini "kamu kelimesi" yapıp iğneyi söndüremez.
+_kb = _KL.kayit_bolge_sorunlari(doc, _AD_IGNE)
+if _kb:
+    raise SystemExit("kur_r: %s (kayıt bölümü). BASILMADI" % _kb[0])
 CIKTI.write_text(doc, encoding="utf-8")
 KADRO_CIKTI.parent.mkdir(parents=True, exist_ok=True)
 KADRO_CIKTI.write_text(kdoc, encoding="utf-8")

@@ -82,3 +82,92 @@ test('3 · kaynakta "sent" ne GENEL_KELIME\'de ne IGNE_ISTISNA\'da', () => {
   assert.equal(p2.status, 0, p2.stderr);
   assert.equal(p2.stdout.trim(), 'False');
 });
+
+// ——— 4 · kayıt bölgesi (#139 denetçi ✗, şef da92227b) ————————————————————————————————————————————————————————————
+// Denetçinin yolu: PR'ın koşu özeti /robots kalıcı bölümüne "sent" yazdı; kamu metni onu saydı, iğne söndü, kısa ad geçti.
+// Kural: kayıttan basılan bölge (id kalici · hareket) kamu metnine girmez; o bölgede iğne geçerse kur_r BASMAZ.
+const PY4 = `
+import json, sys, pathlib, tempfile, re
+sys.path.insert(0, "tools/kur")
+import kur_log
+html = pathlib.Path("robots.html").read_text(encoding="utf-8")
+assert len(kur_log.kayit_bolgeleri(html)) == 2, "kayıt bölgesi sayısı"
+def enjekte(h, metin):
+    i = h.index('id="kalici"'); j = h.index("</section>", i)
+    return h[:j] + "<p>" + metin + "</p>" + h[j:]
+kok, dizinler = kur_log._dizinler("satis")
+def igne_kalir(h, ayikla=True):
+    d = pathlib.Path(tempfile.mkdtemp(prefix="recla-kamu-"))
+    (d / "robots.html").write_text(h, encoding="utf-8")
+    eski = kur_log.KAYIT_BOLGE
+    if not ayikla:
+        kur_log.KAYIT_BOLGE = re.compile(r"(?!x)x")              # mutant: bölge ayıklaması yok (eski hâl)
+    try:
+        kamu = kur_log.kamu_metni(str(d))
+    finally:
+        kur_log.KAYIT_BOLGE = eski
+    g = kur_log._ortak_gizli(kok, dizinler, kamu)
+    return any(kur_log.katla(x) == "sent" for x in g)
+ozet = "H9 EN etiketi sent dispatched oldu"
+out = {"duz": igne_kalir(html), "ozetli": igne_kalir(enjekte(html, ozet)), "ozetli_mutant": igne_kalir(enjekte(html, ozet), ayikla=False),
+       "temiz": kur_log.kayit_bolge_sorunlari(html), "adli": kur_log.kayit_bolge_sorunlari(enjekte(html, "Teklif Sent A.Ş. adına hazırlandı")),
+       "sabit": kur_log.kayit_bolge_sorunlari(html.replace("</h1>", " Sent A.Ş.</h1>", 1))}
+print(json.dumps(out, ensure_ascii=False))
+`;
+const p4 = spawnSync('python3', ['-c', PY4], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
+const O4 = p4.status === 0 ? JSON.parse(p4.stdout.trim().split('\n').pop()) : null;
+
+test('4 · ölçüm koştu (kayıt bölgeleri /robots\'ta 2: kalici · hareket)', () => {
+  assert.equal(p4.status, 0, p4.stderr);
+});
+
+test('4 · koşu özeti /robots kalıcı bölümüne "sent" yazsa da satış iğnesi söner­mez (kamu metni kayıt bölgesini saymaz)', (t) => {
+  if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
+  assert.equal(O4.duz, true, 'iğne bugünkü sayfada yok');
+  assert.equal(O4.ozetli, true, 'kayıt bölgesindeki özet iğneyi söndürdü');
+  assert.equal(O4.ozetli_mutant, false, 'mutant (bölge ayıklaması yok) iğneyi söndürmeliydi: sınama kör');
+});
+
+test('4 · kırmızı: koşu metnine "Sent A.Ş." girerse kayıt bölgesi kapısı DURUR; temiz sayfa geçer', (t) => {
+  if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
+  assert.deepEqual(O4.temiz, []);
+  assert.equal(O4.adli.length, 1, JSON.stringify(O4.adli));
+  assert.match(O4.adli[0], /^kayıttan basılan bölümde gizli değer: /);
+  assert.deepEqual(O4.sabit, [], 'kapı yalnız kayıt bölgesini tarar (sayfanın sabit metni kamu metnidir)');
+});
+
+test('4 · kur_r /robots\'u yazmadan önce kayıt bölgesi kapısını çağırır', () => {
+  const t = readFileSync(path.join(DEPO, 'tools/kur/kur_r.py'), 'utf8');
+  const i = t.indexOf('_KL.kayit_bolge_sorunlari(doc, _AD_IGNE)'), j = t.indexOf('CIKTI.write_text(doc');
+  assert.match(t, /_kd\(_KS\.bolum, KALICI, k, set\(KIM\), _AD_IGNE\)/, 'kalıcı bölüm ad iğneleriyle maskelenmiyor');
+  assert.ok(i > 0 && j > i, 'kapı çağrısı yazımdan önce değil');
+});
+
+// ——— 5 · maske: /robots kalıcı kartı kayıt metnindeki ad iğnesini ████ yapar (günlük sayfasındaki kosu_html ile aynı) ——————————
+const PY5 = `
+import json, sys
+sys.path.insert(0, "tools/kur"); sys.path.insert(0, "tools/robot")
+import kur_log, sayfa
+ig = frozenset(x for a in kur_log.ADLAR for x in kur_log.OKU[a]()["gizli"] if isinstance(x, kur_log.KelimeIgne))
+class M:
+    def s(self, tr, en): return tr
+def alan(metin):
+    return sayfa._alan_html(M(), {"metin": metin, "kaynak": {"belge": "gecmis", "satir": 1, "zaman": None}}, {}, igneler=ig)
+out = {}
+for ad, metin in (("adli", "Teklif Sent A.Ş. adına hazırlandı"), ("ozet", "H9 EN etiketi 'sent' → 'dispatched' oldu"), ("temiz", "Teklif hazırlandı, gönderim yok")):
+    h = alan(metin)
+    out[ad] = {"html": h, "sorun": kur_log.kayit_bolge_sorunlari('<section class="bolum" id="kalici">' + h + "</section>", ig)}
+print(json.dumps(out, ensure_ascii=False))
+`;
+const p5 = spawnSync('python3', ['-c', PY5], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
+const O5 = p5.status === 0 ? JSON.parse(p5.stdout.trim().split('\n').pop()) : null;
+
+test('5 · kalıcı kartta ad iğnesi ████ olur, kayıt bölgesi kapısı sonra geçer (basım durmaz, ad sızmaz)', (t) => {
+  assert.equal(p5.status, 0, p5.stderr);
+  if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
+  assert.ok(!/\bSent\b/.test(O5.adli.html) && O5.adli.html.includes('████'), O5.adli.html);
+  assert.deepEqual(O5.adli.sorun, []);
+  assert.ok(!/'sent'/.test(O5.ozet.html) && O5.ozet.html.includes('dispatched'), O5.ozet.html);
+  assert.deepEqual(O5.ozet.sorun, [], 'denetçinin gördüğü koşu özeti maskelenince /robots basımı durmamalı');
+  assert.ok(!O5.temiz.html.includes('████') && O5.temiz.sorun.length === 0, O5.temiz.html);
+});

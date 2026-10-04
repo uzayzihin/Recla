@@ -191,6 +191,35 @@ def _dizinler(ad):
 KAMU_HARIC = re.compile(r"^(?:node_modules|\.git|test|tools|supabase|docs|outputs|infra|n8n|geo/system-builder|robots/[^/]+/log"
                         r"|robots/hareket)(?:/|$)")
 _KAMU = None
+# 5 Eki (#139 denetçi ✗, şef da92227b): aynı ilke sayfa İÇİNDEKİ kayıt bölgelerine de uygulanır. /robots'un kalıcı koşular bölümü
+# (sayfa.py KOK_ID "kalici") ve hareket bölümü (kur_hareket, id "hareket") kayıttan basılır: bir koşu özeti ("H9 EN etiketi 'sent'
+# → 'dispatched'") /robots görünür metnine girince satış iğnesi "sent" kamu kelimesi sayıldı ve adın kısa biçimi ("Sent", "Sent'e …",
+# "Sent A.Ş.") TR + EN katmanından geçti. Kayıt bölgesi kamu metnine girmez; ayrıca kur_r bu bölgede iğne geçerse basımı durdurur.
+KAYIT_BOLGE = re.compile(r'<section class="bolum[^"]*" id="(?:kalici|hareket)"[^>]*>.*?</section>', re.S)
+
+def kayit_bolgeleri(html_metin):
+    """Sayfanın kayıttan basılan bölgeleri (ham HTML parçaları)."""
+    return KAYIT_BOLGE.findall(html_metin)
+
+def kayit_bolge_sorunlari(html_metin, igneler=None):
+    """Kayıttan basılan bölgenin görünür metninde bir günlüğün AD İĞNESİ (KelimeIgne: kayıt slug'ının, sitenin sabit metninde geçmeyen
+    ayırt edici tek kelimesi; aday/işletme adının parçası) geçiyorsa sorun listesi (değer maskeli). Genel iğneler (dizin adı, 2+ kelimelik
+    parça, karne kelimesi) günlük sayfasının kendi kapısındadır; kayıt metninde sıradan kelime olarak geçebilirler (5 Eki ölçümü: bu
+    bölgede 12 genel iğne isabeti, hepsi "lead" · "dali" · "onceki" gibi; ad iğnesi isabeti 0). igneler verilmezse beş günlükten toplanır."""
+    if igneler is None:
+        igneler = set()
+        for ad in ADLAR:
+            igneler |= {x for x in OKU[ad]()["gizli"] if isinstance(x, KelimeIgne)}
+    sorun = []
+    for parca in kayit_bolgeleri(html_metin):
+        d = re.sub(r"<(script|style)\b.*?</\1>", " ", parca, flags=re.S | re.I)
+        samanlik = " " + katla(html.unescape(re.sub(r"<[^>]+>", " ", d))) + " "
+        for g in sorted(igneler, key=len, reverse=True):
+            if _igne_var(g, samanlik):
+                sorun.append("kayıttan basılan bölümde gizli değer: %s" % maske(katla(g)))
+                break
+    return sorun
+
 
 def kamu_metni(depo=None):
     """Sitenin basılı sayfalarının görünür metni (katlanmış, sayfalar " " ile bitişik). Elle liste değil, her basımda ölçülür."""
@@ -202,7 +231,8 @@ def kamu_metni(depo=None):
     for f in sorted(kok.rglob("*.html")):
         if KAMU_HARIC.match(f.relative_to(kok).as_posix()):
             continue
-        d = re.sub(r"<(script|style|head)\b.*?</\1>", " ", f.read_text(encoding="utf-8", errors="replace"), flags=re.S | re.I)
+        d = KAYIT_BOLGE.sub(" ", f.read_text(encoding="utf-8", errors="replace"))      # kayıt bölgesi kamu değil (#139)
+        d = re.sub(r"<(script|style|head)\b.*?</\1>", " ", d, flags=re.S | re.I)
         p.append(katla(html.unescape(re.sub(r"<[^>]+>", " ", d))))
     if not "".join(p).strip():
         raise LogDurdu("kamu metni ölçülemedi: %s altında sayfa yok; iğne sıradan kelimeyi ayıramaz, basım DURDU" % kok)
