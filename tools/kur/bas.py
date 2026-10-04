@@ -80,6 +80,19 @@ def kod_isaret(d):
     out.append(html_kesit(d[i:]))
     return "".join(out)
 
+# PR #130 onarım 5 (4 Eki, denetçi 4. tur madde 6a): son_isle kendi çıktısında eşgüçlü olmalı, f(f(x)) == f(x). Basılı
+# index.html'i yeniden işleyen K51 sınaması (k51-tek-anlam.test.mjs:93) eski satırı 0 bulup duruyordu. Eski satır 1 → yazılır;
+# eski 0 ve yeni 1 → zaten işlenmiş, geçer; başka her sayı (ikisi birden, hiçbiri, çift) DURUR.
+_BALONCUK_ESKI = 'var id=(el.textContent||"").trim(); if(!bul(M,id)) return;'
+_BALONCUK_YENI = 'var id=(el.getAttribute("data-k")||el.textContent||"").trim(); if(!bul(M,id)) return;'
+def _baloncuk_satiri(d, ad):
+    e, y = d.count(_BALONCUK_ESKI), d.count(_BALONCUK_YENI)
+    if (e, y) == (1, 0):
+        return d.replace(_BALONCUK_ESKI, _BALONCUK_YENI)
+    if (e, y) == (0, 1):
+        return d
+    raise SystemExit("%s: baloncuk betiğinde kimlik satırı eski %d · yeni %d (1 · 0 ya da 0 · 1 bekleniyor). BASILMADI" % (ad, e, y))
+
 _AY_EN = {1:"January",2:"February",3:"March",4:"April",5:"May",6:"June",7:"July",8:"August",9:"September",10:"October",11:"November",12:"December"}
 def son_isle(d, ad="index.html"):
     """Ana sayfanın son biçimi: kod → işaret, sonra görünür tarih. Tarih (1.8, TBhS34km AA-B.md:1061) sitemap lastmod'un işleviyle
@@ -88,10 +101,7 @@ def son_isle(d, ad="index.html"):
     d = kod_isaret(d)
     # Baloncuk betiği (kimlikler3.js) ortak dosyadır ve kilitli çıktılara (supervise) gömülüdür: ortak dosya değişmez, kimliği
     # data-k'den okuyan satır yalnız bu sayfanın gömülü kopyasına yazılır (Aşama 1; supervise --kilit bayt eşitliği korunur).
-    eski = 'var id=(el.textContent||"").trim(); if(!bul(M,id)) return;'
-    if d.count(eski) != 1:
-        raise SystemExit("%s: baloncuk betiğinde kimlik satırı %d (1 bekleniyor). BASILMADI" % (ad, d.count(eski)))
-    d = d.replace(eski, 'var id=(el.getAttribute("data-k")||el.textContent||"").trim(); if(!bul(M,id)) return;')
+    d = _baloncuk_satiri(d, ad)
     g = sayfa_tarihi(ad, d)
     d, n = tarih_yaz(d, g)
     if n < 3:                                   # görünür TR · TR sözlüğü · JSON-LD dateModified
@@ -112,19 +122,23 @@ IZ_ISARET_CSS = ('.k[data-k]{padding:2px 6px}\n.k[data-k]::before{content:"";dis
 # CALL CONTROL ve EXIT RULES'un sitede Türkçe adı yok: copy işine kaldı (20261003-ASAMA2-YATIRIMCI-SONUC.md).
 KARNE_AD_TR = (("DIAGNOSIS FIRST", "Önce teşhis"), ("OBJECTION HANDLING", "İtiraz karşılığı"))
 def son_isle_yatirimci(d, ad="yatirimci.html"):
+    # Eşgüçlü (onarım 5): her adım ya bir kez yazar ya da zaten yazılmışı tanıyıp geçer; ikisi birden ya da hiçbiri DURUR.
     d = kod_isaret(d)
-    eski = 'var id=(el.textContent||"").trim(); if(!bul(M,id)) return;'
-    if d.count(eski) != 1:
-        raise SystemExit("%s: baloncuk betiğinde kimlik satırı %d (1 bekleniyor). BASILMADI" % (ad, d.count(eski)))
-    d = d.replace(eski, 'var id=(el.getAttribute("data-k")||el.textContent||"").trim(); if(!bul(M,id)) return;')
+    d = _baloncuk_satiri(d, ad)
     if d.count("</style>") < 1:
         raise SystemExit("%s: stil bloğu yok. BASILMADI" % ad)
-    d = d.replace("</style>", IZ_ISARET_CSS + "</style>", 1)
+    n = d.count(IZ_ISARET_CSS)
+    if n == 0:
+        d = d.replace("</style>", IZ_ISARET_CSS + "</style>", 1)
+    elif n != 1:
+        raise SystemExit("%s: iz işareti CSS'i %d kez (0 ya da 1 bekleniyor). BASILMADI" % (ad, n))
     for en, tr in KARNE_AD_TR:
-        n = d.count('<div class="karne-ad">%s ' % en)
-        if n != 1:
-            raise SystemExit("%s: puan kartı bloğu %r %d kez (1 bekleniyor). BASILMADI" % (ad, en, n))
-        d = d.replace('<div class="karne-ad">%s ' % en, '<div class="karne-ad" lang="tr">%s ' % tr)
+        e = d.count('<div class="karne-ad">%s ' % en)
+        y = d.count('<div class="karne-ad" lang="tr">%s ' % tr)
+        if (e, y) == (1, 0):
+            d = d.replace('<div class="karne-ad">%s ' % en, '<div class="karne-ad" lang="tr">%s ' % tr)
+        elif (e, y) != (0, 1):
+            raise SystemExit("%s: puan kartı bloğu %r eski %d · Türkçe %d (1 · 0 ya da 0 · 1 bekleniyor). BASILMADI" % (ad, en, e, y))
     if '<code class="k">' in d:
         raise SystemExit("%s: düz metin kod kaldı. BASILMADI" % ad)
     return d
