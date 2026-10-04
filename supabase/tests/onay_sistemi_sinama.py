@@ -3,7 +3,7 @@
 
 Yalıtılmış veritabanı (<DB>_onay): shim → Supabase varsayılan yetkileri (canlıda anon/authenticated
 public şemadaki her yeni tablo ve fonksiyon için "grant all" alır; göçün revoke'ları ancak böyle sınanır)
-→ TÜM göçler (sort -V) → onay_sistemi_sinama.sql (tek işlem, ROLLBACK). Çıkış 0 = 56/56 yeşil.
+→ TÜM göçler (sort -V) → onay_sistemi_sinama.sql (tek işlem, ROLLBACK). Çıkış 0 = 63/63 yeşil.
 Kalıp: robot_hareket_sinama.py. Kullanım: onay_sistemi_sinama.py [DB]
 """
 import os, re, shlex, subprocess, sys
