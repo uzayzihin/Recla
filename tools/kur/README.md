@@ -7,14 +7,14 @@ Sayfayı elle düzenlemek yanlıştır; bir sonraki basımda kaybolur. Metni ya 
 
 ```bash
 python3 tools/kur/envanter.py --yaz tools/kur/envanter-son.json   # kadro sayıları (envanter değiştiyse sayfalar AYNI değişiklikte basılır: test/envanter-kapisi)
+python3 tools/robot/kalici.py && python3 tools/robot/pano.py && python3 tools/robot/sayfa.py --log   # kalıcı robotlar: veri + 16 günlük (ÖNCE bunlar; kur_log ve kur_r okur)
 python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü; site · satis'e kalıcı koşular bölümü); kur_r ve kur_hareket günlüğün son satırını okur: ÖNCE bu
 python3 tools/kur/bas.py                      # index.html + yatirimci.html
 python3 tools/kur/kur_r.py robots.html        # robots.html
 python3 tools/kur/kur_hareket.py              # robots/hareket/index.html (günlüklerin son satırını basar; kur_cerceve'den ÖNCE: sitemap lastmod onu okur)
-python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçevesi + AA renkleri + sitemap lastmod
-python3 tools/robot/kalici.py && python3 tools/robot/pano.py && python3 tools/robot/sayfa.py --log   # kalıcı robotlar: veri + 16 günlük (ÖNCE bunlar; kur_log ve kur_r okur)
 python3 tools/kur/kur_vaka.py                 # vaka/<slug>/index.html (anonim; adlı sürüm yalnız izin dosyasıyla)
 python3 tools/kur/kur_cevap.py                # cevap/<slug>.html × 12 + cevaplar.html + vaka/recla-geo (GEO cevap sayfaları; --sina · --dayanak)
+python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçevesi + AA renkleri + sitemap lastmod · SON: öteki sayfaların dateModified'ını okur (önce koşarsa 'Tek kaynak ayrıştı' ile durur)
 python3 tools/kur/kur_logo.py --bas            # site simgeleri = üçgen (icon.svg): favicon.ico + og-cover.png işareti + logo-ucgen.sha256 (--denetle · --sina)
 python3 tools/kur/kimlik_ekle.py <kimlik>...  # baloncuk sözlüğüne eksik kaynak izini KARTTAN ekler (--yenile: adı karttan tazeler; "Lesson" düşer)
 python3 tools/kur/kur_portal.py               # recla.app/<işletme>: kartı olan her işletme, müşteri kartından (kaç portal: --liste; sınama: --sina); kur_musteri'nin kilitli portallarına ve portal-haric.json'daki yollara dokunmaz
