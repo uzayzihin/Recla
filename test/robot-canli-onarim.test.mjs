@@ -90,7 +90,7 @@ test("YEŞİL: yeni basımın kesitleri gerçekten var (ölçü boş kesitle 0 v
   assert.ok(/ödeyen iş ortağı/.test(k.tepe), 'tepe kutusu ölçümden (ödeyen iş ortağı)');
   assert.equal((k.kartlar.match(/\(adı geçmiş:\d+ satırında\)/g) || []).length, (k.kartlar.match(/kaynak: sonuç raporu:\d+/g) || []).length);
   assert.ok((k.kartlar.match(/kaynak: sonuç raporu:\d+/g) || []).length >= 1);
-  assert.ok(/00:00–\d\d:\d\d arası/.test(k.rk) && /Ödeyen müşteri: \d+ \(müşteri defteri/.test(k.rk), k.rk.slice(0, 200));
+  assert.ok(/00:00–\d\d:\d\d arası/.test(k.rk) && /Ödeyen iş ortağı: \d+ \(iş ortağı defteri/.test(k.rk), k.rk.slice(0, 200));
   assert.ok(/ölçüm anı ve kaynağı/.test(k.sayac));
 });
 
