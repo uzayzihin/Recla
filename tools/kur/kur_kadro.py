@@ -630,9 +630,9 @@ def run_keyboard(m, v, k, kim):
                          "Enter count, %s 00:00–%s (up to the inventory's measurement): %d keys → %d tool calls. A key = one of The Reader's messages (a lower bound); content is not counted. The live count is on the board above."
                          % (gun(v["an"], True), _t(v["an"]).strftime("%H:%M"), b.get("tus", 0), b.get("arac_cagrisi", 0))) + "</li>"
             # Onarım O9 (denetim 30 Eyl): "Müşteri sonucu: 0." elle yazılıydı; sayı artık müşteri defterinin ölçümü (envanter, kendi anıyla).
-            "<li>" + m.s("Büyük söz: ölçülmüş müşteri sonucu gelene dek gizli. Ödeyen müşteri: %s (müşteri defteri, %s envanteri)."
+            "<li>" + m.s("Büyük söz: ölçülmüş müşteri sonucu gelene dek gizli. Ödeyen iş ortağı: %s (iş ortağı defteri, %s envanteri)."
                          % (_odeyen(v), gun(v["an"])),
-                         "The big claim: hidden until a measured client result exists. Paying clients: %s (client ledger, %s inventory)."
+                         "The big claim: hidden until a measured client result exists. Paying partners: %s (partner ledger, %s inventory)."
                          % (_odeyen(v), gun(v["an"], True))) + "</li></ol>" +
             '<p class="sayac">' + m.s("Beş madde The Reader'ın isteğinden: “%s”." % RK_ISTEK, "The five points come from The Reader's request: “%s”." % RK_ISTEK) +
             " " + _iz(k, kim, ["dkgzCY1z", "XJUqWH34", "a0GjG6td"]) + "</p>")
@@ -950,7 +950,7 @@ def hiyerarsi_kapisi(h):
 
 # ——— 6 · kaynak alanları ——————————————————————————————————————————————————————————————————————————————
 def kaynaklar(m, v, k, kim, bitmis=None, iz=None):
-    """bitmis: okuması bitmiş alanların kimlikleri (kur_ortak.KAYITLI_KART); verilirse cümle ikiye ayırır. iz: (TR, EN) sayfanın
+    """bitmis: okuması bitmiş alanların kimlikleri (kur_ortak.KART_BITMIS); verilirse cümle ikiye ayırır. iz: (TR, EN) sayfanın
     kaynak izi sayı cümlesi (kur_r'de yer tutucu); hero'dan buraya alındı: alan adları tepeden önce görünmez (şef 25 Eyl 23:4x)."""
     ka = v["kaynak_alanlari"]
     sira = ["strategic-marketing", "ai-automation", "business-mastery", "profit-systems"]
