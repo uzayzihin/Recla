@@ -688,7 +688,7 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
   };
   function dil() { return (document.documentElement.lang || "tr").slice(0, 2) === "en" ? "en" : "tr"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function ders(k) { return k ? ' <code class="k" data-k="' + esc(k) + '" title="Kaynak İzi"></code>' : ""; }
+  function ders(k) { return k ? ' <code class="k" data-k="' + esc(k) + "\" title=\"Kaynak İzi\"></code>" : ""; }
   function satir(baslik, govde, k) {
     return '<div class="rc-satir"><span>' + esc(baslik) + "</span><p>" + esc(govde) + ders(k) + "</p></div>";
   }
