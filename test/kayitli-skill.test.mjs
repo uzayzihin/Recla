@@ -74,11 +74,15 @@ print(json.dumps({"skill": k.OLCUM["skill"], "kayitli": k.KAYITLI_SKILL, "skille
   for (const x of b) assert.ok(!o.skiller.includes(x), `BEKLEYEN_SKILL sayıya girdi: ${x}`);
 });
 
-test('bugünkü gerçek disk: üç yeni beceri kurulu sayıda (canli-sistem · site-denetim · money-in-suzgeci)', () => {
+// 4 Eki (envanter kapısı, fiş 20261004-2222): hangi becerinin kurulu sayıldığı şef kararıdır ve BEKLEYEN_SKILL'de durur; test kararı
+// sabit olarak taşımaz (2 Eki'de site-denetim · money-in-suzgeci "kurulu" diye yazılmıştı, şef kararı 4 Eki'de ikisini bekletti). Kural:
+// diskteki her beceri ya sayıdadır ya BEKLEYEN_SKILL'dedir; ikisi birden ya da hiçbiri olamaz.
+test('bugünkü gerçek disk: her beceri ya kurulu sayıda ya BEKLEYEN_SKILL\'de (canli-sistem bekletilmedi → sayıda)', () => {
   const p = spawnSync('python3', ['-c', 'import sys, json; sys.path.insert(0, "tools/kur"); import kur_ortak as k; print(json.dumps(sorted(k.OLCUM["skiller"])))'],
     { cwd: DEPO, encoding: 'utf8', env: { ...process.env, RECLA_OLCUM_KOK: OLCUM } });
   assert.equal(p.status, 0, p.stderr);
-  const s = JSON.parse(p.stdout);
-  for (const x of ['kurulum/skills/canli-sistem', 'olcum/skills/site-denetim', 'moneyin/skills/money-in-suzgeci']) assert.ok(s.includes(x), x);
-  assert.equal(s.length, beceriler(OLCUM).filter((x) => !bekleyen().has(x)).length);
+  const s = JSON.parse(p.stdout), b = bekleyen();
+  for (const x of beceriler(OLCUM)) assert.equal(s.includes(x), !b.has(x), `${x}: sayıda ${s.includes(x)} · bekleyen ${b.has(x)}`);
+  assert.ok(s.includes('kurulum/skills/canli-sistem'), 'kurulum/skills/canli-sistem');
+  assert.equal(s.length, beceriler(OLCUM).filter((x) => !b.has(x)).length);
 });

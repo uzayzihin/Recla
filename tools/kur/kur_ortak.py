@@ -106,6 +106,11 @@ BEKLEYEN_SKILL = {
     # 23 Eyl 07:2x ölçüldü (#45 3. tur): SKILL.md 07:21'de yazıldı, yayın bekçisi oturumu sürüyor (02-OTURUMLAR 06:5x
     # satırı), /robots'ta satırı yok. Üretici "diskte 17, kayıtlı 16" ile doğru olarak durdu. Şefte.
     "kurulum/skills/yayin-bekcisi": "23 Eyl: yayın bekçisi oturumu sürüyor; kurulu sayısı şef kararı bekliyor",
+    # 2 Eki 11:2x ölçüldü (PR #126 onarımı, GEO/SEO robotu; `stat -f %SB`): iki SKILL.md bugün oluştu, /robots'ta satırları yok.
+    # Satırlar prototip/tek-son'daki şef kararının aynısı (aa43bc1f, 4 Eki 00:32: "Canlı sayfalar 17 diyor; karar şefte").
+    # Envanter kapısı (4 Eki, fiş 20261004-2222): main'e taşındı ki sayı iki dalda aynı kurala göre türesin (disk 21 − 4 = 17).
+    "olcum/skills/site-denetim": "2 Eki 03:10: SKILL.md kendi açıklamasında 'TASLAK · takvim YOK'; kurulu sayısı şef kararı bekliyor",
+    "moneyin/skills/money-in-suzgeci": "2 Eki 06:32: /robots satırı yok; kurulu sayısı şef kararı bekliyor",
 }
 def skill_envanteri():
     """Kurulu beceriler: diskteki SKILL.md klasörleri eksi BEKLEYEN_SKILL (envanter.py 'skill' satırları: durum 'kurulu')."""
