@@ -91,7 +91,12 @@ KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}
 # İkisi de ŞEF KARARI: 01-DURUM "Son kararlar" 23 Eyl 00:3x satırı (13→14 vaka, 14→15 geo; basımdan hemen önce diskten sayıldı).
 # 23 Eyl 05:5x: `satis/skills/sesli-ajan/SKILL.md` (sesli ajan Faz A, şef workflow'u; Cal.com'a gerçek randevu yazıp
 # iptal etme sınaması geçti, Gmail'de ölçüldü) → 15'ten 16'ya (şef kararı). Telefonla arama Faz B, kurulu değil.
-KAYITLI_SKILL = 16
+# 1 Eki 2026 20:4x (şef Recla Move kararı, C6 SONUC §9 m.6; GEO/SEO robotu diskten saydı, elle yazmadı):
+#   python3: {q.parent.relative_to(ROBOTLAR) for q in ROBOTLAR.glob("*/skills/*/SKILL.md")} − BEKLEYEN_SKILL → 19 − 2 = 17.
+#   Fark = kurulum/skills/canli-sistem: bugün OLUŞAN tek SKILL.md (`stat -f %SB` 1 Eki 18:42). satis/skills/teklif 22 Eyl 07:20'de
+#   oluşmuş, 1 Eki 18:45 yalnız değişim saati (denetçi E3 düzeltmesi; ilk commit mesajı "teklif bugün düştü" diyordu, yanlış).
+#   Dün 18 − 2 = 16 = eski kayıtlı sayı.
+KAYITLI_SKILL = 17
 # Diskte duran ama kurulu sayısına ŞEF KARARI olmadan girmeyen skill'ler. Ölçüm kökü elle ayıklanmaz (#45 denetimi 23 Eyl 06:19:
 # "sayfalar elle ayıklanmış bir kökten basıldı, tekrar üretilemiyor"); bekleyen skill burada adıyla ve sebebiyle durur, sayfa
 # gerçek kökten basılır. Kapı: listedeki yol diskte yoksa liste bayattır, sayfa BASILMAZ. Şef karar verince satır buradan
@@ -102,6 +107,11 @@ BEKLEYEN_SKILL = {
     # 23 Eyl 07:2x ölçüldü (#45 3. tur): SKILL.md 07:21'de yazıldı, yayın bekçisi oturumu sürüyor (02-OTURUMLAR 06:5x
     # satırı), /robots'ta satırı yok. Üretici "diskte 17, kayıtlı 16" ile doğru olarak durdu. Şefte.
     "kurulum/skills/yayin-bekcisi": "23 Eyl: yayın bekçisi oturumu sürüyor; kurulu sayısı şef kararı bekliyor",
+    # 2 Eki 11:2x ölçüldü (PR #126 onarımı, GEO/SEO robotu; `stat -f %SB`): iki SKILL.md bugün oluştu, /robots'ta satırları yok.
+    # Disk 21 − bekleyen 4 = 17 = KAYITLI_SKILL. Kurulu sayılmaları ve /robots satırları şef kararı (satır cümlesi ölçülmüş
+    # sonuçtan yazılır; robot uydurmaz).
+    "olcum/skills/site-denetim": "2 Eki 03:10: SKILL.md kendi açıklamasında 'TASLAK · takvim YOK'; kurulu sayısı şef kararı bekliyor",
+    "moneyin/skills/money-in-suzgeci": "2 Eki 06:32: /robots satırı yok; kurulu sayısı şef kararı bekliyor",
 }
 # Sonradan kaldırılmış ders sayısı. DİSKTEN TÜRETİLEMİYOR: kartlardaki "kaldırılmış" ifadeleri
 # yapısal alan değil, düz metin; tarama 3 değil 10 eşleşme veriyor (çoğu kaldırmayı ANLATAN kart).
@@ -890,10 +900,18 @@ KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Tek proje kurulumu", "Müşteri 
 # · /iletisim "Şirket bilgileri PCS Yazılım Organizasyon Limited Şirketi … Web: recla.app"; meta açıklaması "Recla'yı PCS
 # Yazılım kurdu."
 # Logo ve kapak görseli Recla'nındır (sitedeki üçgen işaret); şirkete ait gösterilmez, marka düğümüne yazılır.
+# Şirketin logo alanında yalnız şirketin KENDİ logosu durur (KURUM_LOGO, C6 1 Eki).
 # Ders: 01M2JG0GSFXP8C8MCFX5BVW9QR kareler-ocr.jsonl:9564 "structured data (JSON-LD) present for the site's core entities
 # (Organization, Product/Service, FAQ where applicable)" · nbjnnQSi 02-ALTYAZI-ASR-SES.txt:11 "Then on every page, we have
 # an organization schema with name, URL, and logo."
 KURUM_AD = "PCS Yazılım"
+# C6 (1 Eki 2026, GEO/SEO robotu): şirket düğümü ŞİRKETİN kendi logosunu taşır (Recla işareti değil; o #marka'da kalır).
+# Dosya: PCS Yazılım'ın Instagram (@pcssoft) profil fotoğrafı, 150×150 JPEG (Bilinc/pcs/instagram-profil-20261001/, KAYNAK.txt;
+# kullanıcı 1 Eki 19:4x "instagramdan alabilir misin logoyu"). https://pcssoft.org/logo.png 72×72 ve 307 → www; pcssoft'un
+# android-chrome-512x512.png'si 72 px'ten büyütülmüş (özgün değil). recla.app'te durur: yönlendirmesiz 200, www'siz
+# (Verifier K2 logo kapısı · scUvUjUp ASR :55 "Don't mention www."). 112 px alt sınırı Google kılavuzudur, ders boyut söylemez.
+# Ders: nbjnnQSi 02-ALTYAZI-ASR-SES.txt:11 "Then on every page, we have an organization schema with name, URL, and logo."
+KURUM_LOGO = "https://recla.app/public/pcs-yazilim-logo-150.jpg"
 MARKA_ID = "https://recla.app/#marka"
 def ld_marka():
     return {"@type":"Brand","@id":MARKA_ID,"name":KURUM["ad"],"url":KURUM["site"],"logo":KURUM["logo"],
@@ -902,7 +920,7 @@ def ld_kurum():
     uni, bolum = [x.strip() for x in KASE["egitim"].split(",", 1)]
     uni = re.sub(r"^İstanbul ", "", uni)                               # kurumun adı "Özyeğin Üniversitesi"; şehir adın parçası değil
     return {"@type":"Organization","@id":"https://recla.app/#kurum","name":KURUM_AD,"legalName":KURUM["yasal"],
-      "url":KURUM["site"],"email":KURUM["mail"],"telephone":KURUM["tel"],
+      "url":KURUM["site"],"logo":KURUM_LOGO,"email":KURUM["mail"],"telephone":KURUM["tel"],
       "sameAs":SOSYAL_KURUM,
       "address":{"@type":"PostalAddress","name":KASE["yer"],"streetAddress":KURUM["sokak"],"addressLocality":KURUM["ilce"],
         "addressRegion":KURUM["il"],"postalCode":KURUM["posta"],"addressCountry":KURUM["ulke"]},
