@@ -24,6 +24,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import os from 'node:os';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
@@ -55,12 +56,38 @@ export function beklenen(env) {
     gorev_kosu: s.gorev_kosu, asistan_rol: s.asistan_rol, asistan_kosu: s.asistan_kosu, sistem: s.sistem, arac_tam: s.arac_tam,
     tepe_robot: s.tepe_robot, ordu_robot: s.ordu_robot, numarali_robot: s.numarali_robot,
     kurulu: skill ? skill.satir.filter((x) => x.durum === 'kurulu').length : null,
+    kaynak_kayit: s.kaynak_kayit,
+    ...kart(env),
   };
+}
+
+// Bitmiş külliyat (kullanıcı tanımı 22 Eyl: adla; sayı envanterin kaynak_alanlari kaydından) ve kaldırılmış kart (diskteki kartın üst
+// bölümünde "> … yayından kaldırılmış" alıntı satırı; tools/kur/disk_sayim.py'den bağımsız yeniden yazıldı). 4 Eki #138, şef:
+// "KAYITLI_KART / KALDIRILMIS: evet, diskten türetilsin".
+export const KART_BITMIS = ['strategic-marketing', 'ai-automation'];
+const OLCUM = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
+export function kaldirilmis(kok = OLCUM) {
+  let n = 0;
+  for (const alan of KART_BITMIS) {
+    const d = path.join(kok, 'Bilinc', 'kartlar', alan);
+    if (!existsSync(d)) return null;
+    for (const f of readdirSync(d).filter((x) => x.endsWith('.md'))) {
+      const ust = readFileSync(path.join(d, f), 'utf8').split('\n').slice(0, 8).join('\n');
+      if (/^>\s.*yayından kaldırılmış/m.test(ust)) n += 1;
+    }
+  }
+  return n;
+}
+function kart(env) {
+  const a = Object.fromEntries((env.kaynak_alanlari || []).map((x) => [x.id, x.kayit]));
+  if (!KART_BITMIS.every((k) => Number.isInteger(a[k]))) return { kart_bitmis: null, kart_sm: null, kart_aa: null, icerikli: null, kaldirilmis: null };
+  const top = KART_BITMIS.reduce((t, k) => t + a[k], 0), kal = kaldirilmis();
+  return { kart_bitmis: top, kart_sm: a['strategic-marketing'], kart_aa: a['ai-automation'], kaldirilmis: kal, icerikli: kal == null ? null : top - kal };
 }
 
 // Ölçü → kalıplar (TR ve EN). Her kalıbın İLK yakalama grubu ölçünün sayısıdır. Kalıplar basılı sayfalardan alındı (4 Eki, main
 // e4ec8c80): bir kalıbın neyi saydığı yanındaki kelimeyle sabit (ör. "1367 robot görev adıyla" görev robotu, "1397 robot (" toplam).
-const N = '(\\d{1,3}(?:\\.\\d{3})+|\\d+)';
+const N = '(?<![\\d.])(\\d{1,3}(?:\\.\\d{3})+|\\d+)';   // önünde rakam yok: "686"nın içinden "86" okunmaz
 const K = (s) => new RegExp(s.replace(/N/g, N), 'g');
 export const OLCU = {
   robot: [K('N robot \\((?:görev adıyla|tepede)'), K('N robot N görev koşusu'), K('N robotluk'), K('N robots \\((?:with the|2 at the top)'),
@@ -82,6 +109,13 @@ export const OLCU = {
   tepe_robot: [K('tepede N · adlı'), K('N at the top ·')],
   ordu_robot: [K('ordu N · görev adıyla'), K('N in the army ·')],
   numarali_robot: [K('· numaralı N\\)'), K('· N numbered;')],
+  kart_bitmis: [K('(?<!Toplam )N kaynak kaydı(?! \\(kart\\))'), K('N source records(?! in total| \\(cards\\))'), K('müfredatındaki N kaydın'), K('all N records in the two fields'),
+    K('alanın N kayıtlık müfredatından'), K('fields’ N-record curriculum'), K('N kayıt: iki alanın müfredatı')],
+  kaynak_kayit: [K('Toplam N kaynak kaydı'), K('N kaynak kaydı \\(kart\\)'), K('N source records in total'), K('N source records \\(cards\\)')],
+  kart_sm: [K('Strategic Marketing N ·'), K('müfredat N Strategic Marketing')],
+  kart_aa: [K('· AI Automation N\\b'), K('N AI Automation N Business')],
+  icerikli: [K("N'i içerikli"), K('N have content')],
+  kaldirilmis: [K("N'ü sonradan kaldırılmış"), K('N are records removed')],
   kurulu: [K('N[’\']sı kurulu hizmet'), K('N installed services'), K("N sistem Recla'nın kendi içinde kurulu"), K('Kurulu N sistemin'),
     K('N systems running inside Recla'), K('proof for the N installed systems'), K('Üç adım N kurulu sistem'),
     K('kanıtım var: N kurulu sistem'), K('kendi içinde N sistem kurulu')],
@@ -130,9 +164,17 @@ export function gomulu_sorunlari(icerik, env) {
 }
 
 // KAPI 4: üreticide kadro sayısı elle bir sayıya atanmaz.
-const SABIT = /^(KAYITLI_SKILL|KURULU_SISTEM|ROBOT_SAYISI|SISTEM_SAYISI|ARAC_SAYISI)[ \t]*=[ \t]*\d+[ \t]*(#.*)?$/m;
+// 4 Eki #138 (şef: KAYITLI_KART / KALDIRILMIS diskten; BEKLEYEN listesi diskten): sayıya atanan sabit · sayı taşıyan KAYITLI_KART
+// sözlüğü · elle yazılmış BEKLEYEN_SKILL sözlüğü (türetilmiş hâl bir çağrıdır: disk_sayim.bekleyen_skill(...)).
+const SABITLER = [
+  /^(KAYITLI_SKILL|KAYITLI_KALDIRILMIS|KURULU_SISTEM|ROBOT_SAYISI|SISTEM_SAYISI|ARAC_SAYISI)[ \t]*=[ \t]*\d+[ \t]*(#.*)?$/m,
+  /^KAYITLI_KART[ \t]*=[ \t]*\{[^}\n]*\d[^}\n]*\}.*$/m,
+  /^BEKLEYEN_SKILL[ \t]*=[ \t]*\{.*$/m,
+];
 export function sabit_sorunlari(kaynaklar) {
-  return Object.entries(kaynaklar).filter(([, t]) => SABIT.test(t)).map(([f, t]) => `${f}: ${t.match(SABIT)[0].trim()}`);
+  const out = [];
+  for (const [f, t] of Object.entries(kaynaklar)) for (const r of SABITLER) { const m = t.match(r); if (m) out.push(`${f}: ${m[0].trim()}`); }
+  return out;
 }
 
 const DOSYALAR = dosyalar();
@@ -159,6 +201,9 @@ test('yeşil: gömülü envanter kopyası yok ya da envanterle aynı', () => {
 test('yeşil: üreticide elle kadro sayısı yok (KAYITLI_SKILL türetiliyor)', () => {
   assert.deepEqual(sabit_sorunlari(KAYNAK), []);
   assert.match(KAYNAK['tools/kur/kur_ortak.py'], /^KAYITLI_SKILL = len\(skill_envanteri\(\)\)/m);
+  assert.match(KAYNAK['tools/kur/kur_ortak.py'], /^BEKLEYEN_SKILL = _disk_sayim\.bekleyen_skill\(ROBOTLAR\)/m);
+  assert.match(KAYNAK['tools/kur/kur_ortak.py'], /^KAYITLI_KALDIRILMIS = _disk_sayim\.kaldirilmis_kart\(KARTLAR, KART_BITMIS\)/m);
+  assert.doesNotMatch(KAYNAK['tools/kur/kur_ortak.py'], /^KAYITLI_KART\b/m);
 });
 
 // ——— kırmızı örnekler: bilerek bozulmuş kopya kapıda durmalı ———
@@ -209,6 +254,28 @@ test('kırmızı: bayat gömülü envanter (prototip/beyin-katman.js, 27 Eyl: 22
 test('kırmızı: üreticiye elle sayı dönerse (KAYITLI_SKILL = 16) durur', () => {
   const t = KAYNAK['tools/kur/kur_ortak.py'].replace(/^KAYITLI_SKILL = len\(skill_envanteri\(\)\).*$/m, 'KAYITLI_SKILL = 16');
   assert.deepEqual(sabit_sorunlari({ 'tools/kur/kur_ortak.py': t }), ['tools/kur/kur_ortak.py: KAYITLI_SKILL = 16']);
+});
+
+test('kırmızı: KAYITLI_KART elle sözlüğü ({191, 320}) ya da KAYITLI_KALDIRILMIS = 3 geri dönerse durur', () => {
+  const t = KAYNAK['tools/kur/kur_ortak.py'].replace(/^KAYITLI_KALDIRILMIS = .*$/m, 'KAYITLI_KALDIRILMIS = 3')
+    .replace(/^KART_BITMIS = .*$/m, 'KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}');
+  assert.deepEqual(sabit_sorunlari({ k: t }).sort(),
+    ['k: KAYITLI_KALDIRILMIS = 3', 'k: KAYITLI_KART  = {"strategic-marketing": 191, "ai-automation": 320}'].sort());
+});
+
+test('kırmızı: BEKLEYEN_SKILL elle sözlüğe dönerse (e4ec8c80 hâli) durur', () => {
+  const t = KAYNAK['tools/kur/kur_ortak.py'].replace(/^BEKLEYEN_SKILL = .*$/m, 'BEKLEYEN_SKILL = {');
+  assert.deepEqual(sabit_sorunlari({ k: t }), ['k: BEKLEYEN_SKILL = {']);
+});
+
+test('kırmızı: kart sayısı sayfada kayarsa (511 → 512, 508 → 509) ya da envanterde bitmiş alanın kaydı artarsa durur', () => {
+  const d = bozuk('yatirimci.html', `${B.icerikli}'i içerikli`, `${B.icerikli + 1}'i içerikli`);
+  const s = sayi_sorunlari(bozuk('index.html', `${B.kart_bitmis} kaynak kaydı`, `${B.kart_bitmis + 1} kaynak kaydı`), ENV)
+    .concat(sayi_sorunlari(d, ENV));
+  assert.ok(s.some((x) => x.startsWith(`index.html: kart_bitmis ${B.kart_bitmis + 1} ≠`)), s.join('\n'));
+  assert.ok(s.some((x) => x.startsWith(`yatirimci.html: icerikli ${B.icerikli + 1} ≠`)), s.join('\n'));
+  const v = structuredClone(ENV); v.kaynak_alanlari.find((x) => x.id === 'ai-automation').kayit += 1;
+  assert.ok(sayi_sorunlari(ICERIK, v).some((x) => x.includes(`kart_aa ${B.kart_aa} ≠ envanter ${B.kart_aa + 1}`)));
 });
 
 test('dosya kümesi: taranan sayfalar ana yüzeyleri kapsıyor', () => {
