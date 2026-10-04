@@ -97,6 +97,44 @@ test('bas.py: basılı iki sayfa kapı zincirinden geçer, iki sayfa yazılır (
   assert.equal(Number(m[2]), 2, cikti);
 });
 
+// PR #130 onarım 5 (denetçi 4. tur madde 6a): son işleme kendi çıktısında eşgüçlü, f(f(x)) == f(x). Basılı sayfa zaten f'nin
+// çıktısıdır: f(disk) == disk. Kırmızı: baloncuk satırı eski + yeni birlikte, eski iki kez, hiçbiri; puan kartı adı eski + Türkçe birlikte → DURUR.
+const ESGUC_KOS = `
+import os, sys, pathlib, json
+sys.path.insert(0, os.path.join(${JSON.stringify(KOK)}, 'tools', 'kur'))
+import bas
+kok = pathlib.Path(${JSON.stringify(KOK)})
+def dur(f, x, ad):
+    try:
+        f(x, ad); return 'GECTI'
+    except SystemExit as e:
+        return 'DURDU ' + str(e)[:160]
+out = {}
+for ad, f in (('index.html', bas.son_isle), ('yatirimci.html', bas.son_isle_yatirimci)):
+    x = (kok/ad).read_text(encoding='utf-8'); y = f(x, ad); z = f(y, ad)
+    out[ad] = {'f_disk_esit': y == x, 'ff_esit': z == y,
+               'eski_yeni': dur(f, x.replace(bas._BALONCUK_YENI, bas._BALONCUK_YENI + bas._BALONCUK_ESKI, 1), ad),
+               'eski_iki': dur(f, x.replace(bas._BALONCUK_YENI, bas._BALONCUK_ESKI + bas._BALONCUK_ESKI, 1), ad),
+               'hicbiri': dur(f, x.replace(bas._BALONCUK_YENI, '', 1), ad)}
+y = (kok/'yatirimci.html').read_text(encoding='utf-8')
+en, tr = bas.KARNE_AD_TR[0]
+out['karne_eski_tr'] = dur(bas.son_isle_yatirimci, y.replace('<div class="karne-ad" lang="tr">%s ' % tr,
+    '<div class="karne-ad" lang="tr">%s </div><div class="karne-ad">%s ' % (tr, en), 1), 'yatirimci.html')
+print('ESGUC ' + json.dumps(out, ensure_ascii=False))
+`;
+test('bas.py: son işleme eşgüçlü (f(disk) = disk, f(f) = f) · bozuk girdide DURUR (index + yatırımcı)', () => {
+  const k = py(['-c', ESGUC_KOS]);
+  const m = (k.stdout || '').match(/^ESGUC (.*)$/m);
+  assert.ok(m, k.stdout + k.stderr);
+  const o = JSON.parse(m[1]);
+  for (const ad of ['index.html', 'yatirimci.html']) {
+    assert.equal(o[ad].f_disk_esit, true, `${ad}: f(disk) != disk`);
+    assert.equal(o[ad].ff_esit, true, `${ad}: f(f(x)) != f(x)`);
+    for (const r of ['eski_yeni', 'eski_iki', 'hicbiri']) assert.match(o[ad][r], /^DURDU .*baloncuk/, `${ad} ${r}: ${o[ad][r]}`);
+  }
+  assert.match(o.karne_eski_tr, /^DURDU .*puan kartı/, o.karne_eski_tr);
+});
+
 // kur_cerceve.py: /hakkimizda'nın geçici kopyasına yasak cümle konur, sahneli basım durur, hedefte değişen dosya 0.
 const CERCEVE_KOS = `
 import sys, os, shutil, tempfile, pathlib, hashlib

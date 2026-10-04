@@ -759,7 +759,9 @@ def geo_olcumleri(vaka_doc):
     """Adsız vaka sayfasından (tek kaynak) ölçüm sayıları; biçim tutmazsa DURUR."""
     g = _gorunen(vaka_doc)
     tb = re.search(r"Taban: (\d+)/(\d+)\.", g)
-    ks = re.search(r"aramalarda (\d+) farklı kaynak sayfa döndü; bunların (\d+) tanesi (?:müşterinin|iş ortağının) sayfasıydı", g)  # F5 kelime haritası (kur_kelime): müşteri → iş ortağı
+    # PR #130 onarım 5: görünür metinde "müşteri" yok (b164f78b, musteri_metin.py:78 → "iş ortağının"); kalıp sayfanın bugünkü
+    # metnini okur, dönüşümden önce basılmış (kilitli) sayfa için eski biçim de tanınır. Sayfa metni değişmez.
+    ks = re.search(r"aramalarda (\d+) farklı kaynak sayfa döndü; bunların (\d+) tanesi (?:iş ortağının|müşterinin) sayfasıydı", g)
     et = re.search(r"Makine okur etiket katmanı (\d+)/(\d+) sayfada yok", g)
     if not (tb and ks and et):
         dizin_dur("vaka sayfasında taban · kaynak · etiket satırı beklenen biçimde değil")
