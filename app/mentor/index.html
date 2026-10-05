@@ -186,7 +186,7 @@ body.cekik .govde{transform:translateX(84vw);border-radius:28px;box-shadow:-12px
 .cekik-perde[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.govde,.yan{transition:none}}
 </style>
-<style id="app-kabuk-css">
+<script src="/prototip/robot-mod.js"></script><style id="app-kabuk-css">
 html{--ak-bar:rgba(249,249,247,.86);--ak-ayrac:#E6E6E6;--ak-kart:#FFFFFF;--ak-etiket:#0B0B0B;--ak-etiket2:#5B564F;--ak-vurgu:#C85A3A;--ak-cek:#F3F3F0;--ak-h:60px}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]){--ak-bar:rgba(21,21,21,.86);--ak-ayrac:#363635;--ak-kart:#20201F;--ak-etiket:#F0EFEC;--ak-etiket2:#A9A69C;--ak-vurgu:#E07A57;--ak-cek:#111111}}
 html[data-theme="dark"]{--ak-bar:rgba(21,21,21,.86);--ak-ayrac:#363635;--ak-kart:#20201F;--ak-etiket:#F0EFEC;--ak-etiket2:#A9A69C;--ak-vurgu:#E07A57;--ak-cek:#111111}
@@ -312,7 +312,7 @@ const R = {
   },
   robot(boy, durdu, pil) {
     const g = durdu ? " robot-dur" : "";
-    return '<img class="robot-logo' + g + '" src="/prototip/recla-logo-ana.svg" width="' + boy + '" height="' + boy + '" alt="" aria-hidden="true" decoding="async">';
+    return '<img class="robot-logo' + g + '" data-rc-robot src="' + (window.rcRobot ? rcRobot.src() : "/prototip/recla-logo-ana.svg") + '" width="' + boy + '" height="' + boy + '" alt="" aria-hidden="true" decoding="async">';
   },
   durumSinif(d) { return { "açık": "d-acik", "inşa ediliyor": "d-insa", "kapalı": "d-kotu" }[d] || "d-yok"; },
   durumYazi(d) { return { "açık": "açık", "inşa ediliyor": "yapım aşamasında, henüz çalışmıyor", "kapalı": "kapalı" }[d] || "henüz tanımlanmadı"; },

@@ -20,6 +20,7 @@ import sys
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import gizlilik
 import kur_app_kabuk
+import robot_mod
 from kur_kampus import kampus_sil
 from pathlib import Path
 
@@ -661,12 +662,14 @@ def mentor(s):
     js = yama_re(js, r'  robot\(boy, durdu, pil\) \{[\s\S]*?"</svg>";\n  \},\n',
                  '  robot(boy, durdu, pil) {\n'
                  '    const g = durdu ? " robot-dur" : "";\n'
-                 '    return \'<img class="robot-logo\' + g + \'" src="/prototip/recla-logo-ana.svg" width="\' + boy + \'" height="\' + boy + \'" alt="" aria-hidden="true" decoding="async">\';\n'
+                 '    return \'<img class="robot-logo\' + g + \'" data-rc-robot src="\' + ' + robot_mod.SRC_JS + ' + \'" width="\' + boy + \'" height="\' + boy + \'" alt="" aria-hidden="true" decoding="async">\';\n'
                  '  },\n', 1, 'M robot = onaylı logo')
     css = yama_re(css, r'\.robot-bas\{[^}]*\}\n\.robot-goz\{[^}]*\}\n\.robot-dur \.robot-goz\{[^}]*\}',
                   '.robot-logo{display:inline-block;vertical-align:middle;flex:none}\n.robot-dur{opacity:.5}', 1, 'M robot css = logo')
 
     s = yama(s, '<title>Recla · Mentor adımları</title>', '<title>Recla · Mentor</title>', 1, 'M title')
+    # LM eki 2 (şef 8ec51732, 5 Eki): robot zemine göre mod — tek kaynak tools/kur/robot_mod.py (açık zeminde aynı formatın açık hâli)
+    s = yama(s, '</head>', robot_mod.ETIKET + '</head>', 1, 'M robot mod betiği')
     yama(s, '<meta name="robots" content="noindex">', '<meta name="robots" content="noindex">', 1, 'M noindex var')
     s = yama_re(s, r'rgba\(0,0,0,', 'rgba(var(--golge-rgb),', 3, 'M rgba siyah')
     css_ek = ('a.yan-logo{text-decoration:none;color:var(--murekkep)}\n'

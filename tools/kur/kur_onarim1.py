@@ -13,6 +13,7 @@ from pathlib import Path
 K = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(K / 'tools/kur'))
 import kur_ortak as ko  # noqa: E402
+import robot_mod  # noqa: E402
 
 AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
 AY_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -142,12 +143,13 @@ def yamalar():
     # B48 (onarım 2): /robots/site/log özet rozeti 100 kaldı · 40 geçti iken yeşil (--iyi) çerçeveliydi → varsayılan rozet (üretici kur_log da)
     Y += [('B48', 'robots/site/log/index.html', '<span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü"><span data-i18n="k2">140 raporda',
            '<span class="rozetli" role="note" aria-label="Recla\'nın kendi ölçümü"><span data-i18n="k2">140 raporda')]
-    Y += [('P3', 'app/uygulama/index.html', '<!--/rc-proto--></head>', '<!--/rc-proto-->' + PPB_UYG + '</head>')]
+    Y += [('P3', 'app/uygulama/index.html', '<!--/rc-proto--></head>', '<!--/rc-proto-->' + PPB_UYG + robot_mod.ETIKET + '</head>')]   # + LM eki 2 robot mod betiği
     # P13 kalanı (onarım 2 · tur 2 devam · kullanıcı 3 Eki "Elle çizim, varyant, yeniden çizim YOK" · hafıza recla-ana-logo): /app/uygulama durum robotu
     #   (v2r) aynı geometriyi JS'te yeniden çiziyordu, kafa var(--ink) = açık temada #1B1A17 (varyant). Bütün kullanımlar (giriş · hero · boş durum ·
     #   bildirim · avatar) tek svg() işlevinden geçer → onaylı tek dosya. Hâl yazısı (data-v2-robot-yazi) aynen; iç çizim animasyonu gider.
     V2R_ESKI = (K / 'tools/kur/parca/v2r-svg-eski.txt').read_text()
-    Y += [('P13', 'app/uygulama/index.html', V2R_ESKI, '  function svg(hal, boyut, mini){\n    return \'<img class="v2r\' + (mini ? \' v2r--mini\' : \'\') + \'" src="/prototip/recla-logo-ana.svg" width="\' + boyut + \'" height="\' + boyut + \'" alt="" aria-hidden="true" decoding="async">\';\n  }\n')]
+    # LM eki 2 (şef 8ec51732, 5 Eki): v2r robotu zemine göre mod (tools/kur/robot_mod.py; açık zeminde aynı formatın açık hâli). Hedef satır son hâl.
+    Y += [('P13', 'app/uygulama/index.html', V2R_ESKI, '  function svg(hal, boyut, mini){\n    return \'<img class="v2r\' + (mini ? \' v2r--mini\' : \'\') + \'" data-rc-robot src="\' + ' + robot_mod.SRC_JS + ' + \'" width="\' + boyut + \'" height="\' + boyut + \'" alt="" aria-hidden="true" decoding="async">\';\n  }\n')]
     # P13 sohbet düğmesi: kafa var(--pill-yazi) koyu temada ve /yatirimci'de #151515'e dönüyordu → dosyadaki gibi sabit #FFFFFF (kur_landing.ROBOT_SIMGE de)
     Y += [('P13', 'index.html', 'style="fill:var(--pill-yazi)" mask="url(#sbmgkarekafa)"', 'style="fill:#FFFFFF" mask="url(#sbmgkarekafa)"')]
     import kur_onarim2_metin as m2   # onarım 2 · metin isteyen ciddiler (METIN birebir)

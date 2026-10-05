@@ -24,9 +24,11 @@
   var d = document, kok = d.documentElement;
   var AZ = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var LOGO = "/prototip/recla-logo-ana.svg", logo = null, logoHazir = false;
-  function logoAl() {
+  var LOGO_ACIK = "/prototip/recla-logo-ana-acik.svg", logoA = null, logoAHazir = false;
+  function logoAl(acik) {
     if (!logo) { logo = new Image(); logo.decoding = "async"; logo.onload = function () { logoHazir = true; bantlar.forEach(function (b) { if (b.L) b.ciz(); }); }; logo.src = LOGO; }
-    return logoHazir ? logo : null;
+    if (!logoA) { logoA = new Image(); logoA.decoding = "async"; logoA.onload = function () { logoAHazir = true; bantlar.forEach(function (b) { if (b.L) b.ciz(); }); }; logoA.src = LOGO_ACIK; }
+    return acik ? (logoAHazir ? logoA : null) : (logoHazir ? logo : null);
   }
   var DURDU_DK = 60, YOKLAMA_MS = 60000, ADIM_MS = 520, EN_COK = 10;
   var KUME = [["organizasyon", "Organizasyon", "ORG", "Organization"], ["site", "Site", "SİTE", "Site"], ["satis", "Satış", "SATIŞ", "Sales"], ["kurulum", "Kurulum", "KURULUM", "Setup"],
@@ -164,7 +166,7 @@
   //   drawImage ile küçültülerek, elle kafa/göz/ağız çizimi 0, logo değiştirilmez. canlı değilse sönük (.5); yeni hareket nabzı ve MONEY IN ödülü
   //   logonun çevresinde yeşil ışık (gölge) olarak, bir kez söner.
   Bant.prototype.robot = function (x, y, s, canli, odulVar) {
-    var c = this.c, img = logoAl(); if (!img) return;
+    var c = this.c, img = logoAl(acikZemin()); if (!img) return;
     var isik = Math.max(this.halIsik || 0, odulVar ? .35 : 0);
     c.save(); c.globalAlpha = canli ? 1 : .5;
     if (isik > .02) { c.shadowColor = "rgba(52,199,89," + Math.min(1, .4 + .6 * isik) + ")"; c.shadowBlur = 4 + 10 * isik; }
@@ -572,8 +574,8 @@
     var cv = arka.cv, c = arka.c, W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); arka.cizilen = []; arka.kare++;
-    var img = logoAl(); if (!img) return;
     var a = kok.getAttribute("data-theme") === "light" || (kok.getAttribute("data-theme") !== "dark" && !(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
+    var img = logoAl(a); if (!img) return;
     var hepsiDurdu = !veri || durdu(veri), kutu = new Map();
     function kapKutu(el) { var r = kutu.get(el); if (!r) { r = el.getBoundingClientRect(); kutu.set(el, r); } return r; }
     KUME.forEach(function (k, i) {
