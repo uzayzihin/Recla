@@ -110,6 +110,9 @@ function degerlendir(ifade, kapsam) {
   return new Function('__k', `with (__k) { ${kod} return __s; }`)(kapsam);
 }
 
+// 5 Eki 2026 (proxy-model-rol): ortak ücretsiz anahtar kalktı; Gemini yalnız işletmenin kendi anahtarıyla gider.
+// Gönderim çağrıları bu sahte işletme anahtarını taşır (eski kaynaklarda da geçerli: opts.apiKey önce gelir).
+const ISLETME_ANAHTARI = 'sahte-isletme-anahtari';
 /** index.ts kaynağından gönderim işlevlerini çıkarıp yüklenebilir modül kurar. */
 let modulSayac = 0;
 async function gonderimYukle(kaynak, maskeUrl = MASKE_URL) {
@@ -263,7 +266,7 @@ async function yollariOlc(kaynak, { maskeUrl = MASKE_URL, mesaj = LEAD_MESAJI } 
     const kisisel = c.kisisel ? degerlendir(c.kisisel, kapsam) : undefined;
     yakalanan = [];
     // callClaude yolu: callClaude Gemini'yi system + ownerBlock ve aynı kisisel ile çağırır.
-    const cevap = await g.geminiGenerate({ system: SISTEM, user, kisisel });
+    const cevap = await g.geminiGenerate({ system: SISTEM, user, kisisel, apiKey: ISLETME_ANAHTARI });
     assert.equal(yakalanan.length, 1, `${y.no}: tek gönderim`);
     sonuc.push({ no: y.no, ad: y.ad, cagri: c.tur, user, sayi: kisiselSay(yakalanan[0].govde), cevap: cevap?.text ?? '', reddedildi: cevap === null });
   }
@@ -271,7 +274,7 @@ async function yollariOlc(kaynak, { maskeUrl = MASKE_URL, mesaj = LEAD_MESAJI } 
   yakalanan = [];
   const contents = g.anthropicHistoryToGemini(SOHBET_GECMISI());
   let metin = '';
-  for await (const e of g.geminiChatStream({ model: 'sahte-pro', systemInstruction: SISTEM, contents, tools: [] })) {
+  for await (const e of g.geminiChatStream({ model: 'sahte-pro', systemInstruction: SISTEM, contents, tools: [], apiKey: ISLETME_ANAHTARI })) {
     if (e.type === 'text') metin += e.delta;
   }
   sonuc.push({ no: 3, ad: 'sohbet (handleChat · geminiChatStream)', cagri: 'geminiChatStream', sayi: kisiselSay(yakalanan[0].govde), cevap: metin, reddedildi: false });
@@ -440,7 +443,7 @@ test('sohbet: araç argümanındaki yer tutucu araca gerçek değerle gider; bö
   akisParcalari = [{ text: 'Taslak: Merhaba [KI' }, { text: 'SI_1], ' }, { functionCall: { name: 'recla_search_leads', args: { ad: '[KISI_1]', not: 'x' } } }];
   const olaylar = [];
   try {
-    for await (const e of g.geminiChatStream({ model: 'sahte-pro', systemInstruction: SISTEM, contents, tools: [] })) olaylar.push(e);
+    for await (const e of g.geminiChatStream({ model: 'sahte-pro', systemInstruction: SISTEM, contents, tools: [], apiKey: ISLETME_ANAHTARI })) olaylar.push(e);
   } finally { akisParcalari = null; }
   const metin = olaylar.filter((e) => e.type === 'text').map((e) => e.delta).join('');
   assert.equal(metin, 'Taslak: Merhaba Nurgül Kişioğlu, ');
