@@ -2612,7 +2612,7 @@ html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
       <div class="v2-side__marka"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><span class="v2-side__ad">Recla</span></div>
       <button type="button" class="v2-side__yeni" id="dz-side-new"><span aria-hidden="true">+</span> Yeni sohbet</button>
       <button type="button" class="dz-nav" data-dz-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Sohbet</button>
-      <button type="button" class="dz-nav" data-dz-sheet="approvals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Onay bekleyenler<span class="v2-rozet" data-v2-onay-sayi hidden></span></button>
+      <button type="button" class="dz-nav" data-dz-sheet="approvals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Onay<span class="v2-rozet" data-v2-onay-sayi hidden></span></button>
       <button type="button" class="dz-nav" data-dz-sheet="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H5.2L4 17.5z"/><path d="M8 9h8M8 12h5"/></svg>Gelen cevaplar</button>
       <button type="button" class="dz-nav" data-dz-sheet="customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>Müşteriler</button>
       <div class="dz-side__lbl" id="dz-side-ses-lbl" hidden>Son sohbetler</div>
@@ -4267,7 +4267,7 @@ function renderSettings(){
 
   setList.appendChild(group(lang.set.groupRobot, [
     toggleRow("⏻", lang.set.robot.t, lang.set.robot.m, S.robotActive, v => { S.robotActive = v; saveState(); renderHome(); }),
-    toggleRow("✓", lang.set.queue.t, lang.set.queue.m, S.approvalQueue, v => { S.approvalQueue = v; saveState(); }),
+    // 0095: "Onay kuyruğu" anahtarı kaldırıldı: yalnız localStorage'a yazıyordu, okuyan kod 0. Tek onay ayarı: Ayarlar → Onay.
   ]));
 
   const ownerPlan = window.RECLA?.owner?.plan || "free";
@@ -8133,8 +8133,9 @@ async function showApprovalsSheet(){
   const sb = window.RECLA?.supabase;
   const owner = window.RECLA?.owner;
   if(!sb || !owner){ return rcGirisKapisi("onay"); }
-  const sheet = _reclaOpenSheet("📤 Sen Onayla", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'approvals' });
-  const body = sheet.querySelector(".rc-ds__body");
+  const sheet = _reclaOpenSheet("Onay", `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'approvals' });
+  // 0095: iki bölüm (Recla'nın dış işleri · mesaj partileri); aşağıdaki parti ekranı ikinci bölümün içine çizilir.
+  const body = typeof window.rcOnayIkiBolum === 'function' ? window.rcOnayIkiBolum(sheet.querySelector(".rc-ds__body")) : sheet.querySelector(".rc-ds__body");
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
   async function renderQueue(){
@@ -9488,7 +9489,6 @@ async function showSettingsSheet(){
   } catch (_) {}
   const planLabel = ({ free: "Classic", pro: "Pro", business: "Business" })[o.plan] || o.plan;
   const settings = o.settings || {};
-  const autoCap = settings.auto_approve_cap_tl ?? '';
   const autoFollowup = settings.auto_followup_enabled !== false; // default true
   const followupStaleDays = settings.followup_stale_days ?? 3;
   const followupMaxPerLead = settings.followup_max_per_lead ?? 2;
@@ -9764,9 +9764,10 @@ async function showSettingsSheet(){
     <div class="rc-set__group">
       <div class="rc-set__group-title">Otomasyon</div>
 
-      <label class="rc-set__lbl">Otomatik onay tavanı (TL: bu tutara kadar batch'leri sormadan gönderebilir; 0 = her zaman onay iste)</label>
-      <input class="rc-cust__input" data-f="auto_cap" type="number" min="0" step="100" value="${esc(autoCap)}" placeholder="0 (kapalı)" />
-      <div class="rc-set__hint">Tavsiye: pilot dönemde 0 bırak, her batch'i kendin gör. Güvendikçe yükselt.</div>
+      <!-- 0095: "Otomatik onay tavanı" (owners.settings.auto_approve_cap_tl) kaldırıldı: sunucuda okuyan kod 0'dı,
+           dış gönderimi sormadan geçirme vaadi B1/B19 ile çelişiyordu. Tek onay ayarı sunucuda (onay_ayari). -->
+      <div data-onay-ayar></div>
+      <div data-bildirim-ayar></div>
 
       <div class="rc-set__auto-divider"></div>
 
@@ -9876,6 +9877,9 @@ async function showSettingsSheet(){
     </div>
   `;
 
+  // 0095: tek onay ayarı + bildirim izni (kendi kayıtlarına RPC ile yazar, "Kaydet"e bağlı değil).
+  try { window.rcOnayAyarKarti?.(body.querySelector('[data-onay-ayar]')); window.rcBildirimAyarKarti?.(body.querySelector('[data-bildirim-ayar]')); }
+  catch (e) { console.warn('[onay] ayar kartları', e); }
   const get = (k) => body.querySelector(`[data-f="${k}"]`);
   const errBox = body.querySelector('[data-err]');
 
@@ -10353,7 +10357,6 @@ async function showSettingsSheet(){
       }
     }
 
-    const newAutoCap = parseInt(get('auto_cap').value, 10);
     const newAutoFollowup = get('auto_followup')?.checked !== false;
     const newStaleDays = parseInt(get('followup_stale_days')?.value, 10);
     const newMaxPerLead = parseInt(get('followup_max_per_lead')?.value, 10);
@@ -10377,7 +10380,6 @@ async function showSettingsSheet(){
       product_photo_url: photoUrl,
       settings: {
         ...settings,
-        auto_approve_cap_tl: Number.isFinite(newAutoCap) ? newAutoCap : 0,
         auto_followup_enabled: newAutoFollowup,
         followup_stale_days: [2,3,5,7].includes(newStaleDays) ? newStaleDays : 3,
         followup_max_per_lead: [1,2,3,4].includes(newMaxPerLead) ? newMaxPerLead : 2,
@@ -18130,6 +18132,312 @@ body:not(.v2-girisli) #goCatalog,body:not(.v2-girisli) .rc-bell-icon{visibility:
 .rc-checklist__progress,.rc-welcome__core-title,.rc-welcome__core-chip,.rc-welcome__group-title,
 .rc-welcome__chip,.onb__eyebrow,.onb__hint{font-size:13px !important}
 .v2-rozet{line-height:22px}
+</style>
+<script id="rc-onay-js">
+/* Onay sistemi (0095) · /app'ten yönetilen onay.
+   Kullanıcı (birebir): "recla.app/app uygualamasindan yonetilecek onay falan konustuk ya bunlari kontrol et
+   eksik istemiyorum" (3 Eki 23:2x) · "telefonda mobil siteyi ana ekrana eklicem ordan bildirim gelsin bana
+   onaylım." (27 Eyl) · "claude iostaki gibi istiyorum ben de musteri de" (17 Eyl).
+   Gereksinim: Bilinc/orkestra/plan-anlik/20261003-ONAY-GEREKSINIM.md (B1-B20) · tasarım:
+   Bilinc/recla/kararlar-27eyl/bildirim-robotu/01-TASARIM.md (D1-D19).
+   · Onay ekranı iki bölüm (ONAY-GEREKSINIM §C Çelişki 2, şef kararı; "çelişki ikisi de gösterilir"):
+     (1) Recla'nın dış aksiyon onayları (approvals, dis_eylem:*) (2) mesaj partileri (batches, eski ekran aynen).
+   · /app/onay/<id>: approvals satırını OLDUĞU GİBİ gösterir (alıcı, konu, metnin tamamı, ek sha256); karar
+     onay_karar() RPC'sine ekranda gösterilen mühürle gider; mühür veritabanındakiyle aynı değilse karar düşer (B6).
+   · Tek onay ayarı (I5): onay_ayari_oku/onay_ayari_yaz. Dış aksiyon her kipte sorulur (B2, B19).
+   · Bildirim izni yalnız ana ekrandan açılmış uygulamada ve yalnız düğmeye dokununca istenir (iOS 16.4+,
+     WebKit "Web Push for Web Apps on iOS and iPadOS").
+   · Göç 0095 canlıda yoksa sunucu "sütun/işlev yok" der: ekran bunu "onay kapısı sunucuda henüz kurulmadı"
+     diye yazar, örnek veri göstermez. */
+(function () {
+  const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+  const ONAY_YOLU = /^\/app\/onay\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
+  const ROTA_ID = new RegExp('^/onay/(' + UUID + ')$', 'i');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const TUR_AD = { mail: 'E-posta gönderimi', wa: 'WhatsApp mesajı', yayin: 'Canlıya alma', odeme: 'Ödeme', silme: 'Silme', deneme: 'Deneme (dışarı bir şey gitmez)' };
+  const SONUC = {
+    onaylandi: 'Onaylandı. Robot yalnız bu içeriği, bir kez gönderebilir.',
+    reddedildi: 'Reddedildi. Robot bunu göndermez.',
+    giris_yok: 'Giriş yok. Önce giriş yap.',
+    bulunamadi: 'Bu onay bulunamadı (başka bir hesaba ait olabilir).',
+    kapsam_disi: 'Bu kayıt bu ekrandan onaylanmaz.',
+    karar_verilmis: 'Bu onaya daha önce karar verilmiş.',
+    suresi_doldu: 'Süresi doldu. Robot bunu gönderemez; gerekirse yeni onay ister.',
+    muhur_uyusmuyor: 'İçerik ekrandakiyle aynı değil. Karar kaydedilmedi; sayfayı yenile.',
+  };
+  const DURUM = { pending: 'Karar bekliyor', approved: 'Onaylandı', rejected: 'Reddedildi', expired: 'Süresi doldu' };
+  const KIP = [
+    ['her_eylem', 'Her adımda sor', 'İç işler dahil her adımı onaya getirir.'],
+    ['kritik', 'Kritik noktada sor', 'İç işte yalnız kritik adımı sorar.'],
+    ['kural', 'Kurala göre', 'İç işi kurallarla sormadan yürütür.'],
+  ];
+  const KURULMADI = 'Onay kapısı sunucuda henüz kurulmadı (göç 0095 bekliyor). Burada örnek veri gösterilmez.';
+  const saat = (t) => { try { return new Date(t).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }); } catch (_) { return String(t || ''); } };
+  const boyut = (n) => (n == null ? '' : n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
+  // PostgREST: 42703 sütun yok · 42883/PGRST202 işlev yok · 42P01/PGRST205 tablo yok → göç canlıda değil.
+  const kurulmamis = (e) => !!e && /^(42703|42883|42P01|PGRST202|PGRST204|PGRST205)$/.test(String(e.code || ''));
+  const yolAc = (id) => { try { history.pushState({ reclaRoute: '/onay/' + id }, '', '/app/onay/' + id); } catch (_) {} rcOnaySayfasi(id); };
+
+  function ekranBagimsiz() {
+    try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (_) { return false; }
+  }
+  function pushDestegi() {
+    return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  }
+
+  // ── Onay ekranı: iki bölüm ───────────────────────────────────────────────
+  // showApprovalsSheet bu işlevi çağırır; dönen kap mesaj partileri ekranının eski gövdesidir.
+  function rcOnayIkiBolum(govde) {
+    govde.innerHTML = `
+      <section class="rc-oy__bolum" aria-labelledby="rc-oy-b1">
+        <h3 class="rc-oy__baslik" id="rc-oy-b1">Recla'nın dış işleri</h3>
+        <p class="rc-oy__kucuk">Recla dışarıya bir şey göndermeden önce burada sorar. Onaysız gitmez.</p>
+        <div data-oy-dis><div class="rc-ds__loading">Yükleniyor…</div></div>
+      </section>
+      <section class="rc-oy__bolum" aria-labelledby="rc-oy-b2">
+        <h3 class="rc-oy__baslik" id="rc-oy-b2">Mesaj partileri</h3>
+        <div data-oy-parti></div>
+      </section>`;
+    rcDisOnayListesi(govde.querySelector('[data-oy-dis]'));
+    return govde.querySelector('[data-oy-parti]');
+  }
+
+  async function rcDisOnayListesi(kap) {
+    const sb = window.RECLA?.supabase;
+    const owner = window.RECLA?.owner;
+    if (!kap || !sb || !owner) return;
+    const { data, error } = await sb.from('approvals')
+      .select('id, summary, subject_type, status, expires_at, created_at, tuketildi_at')
+      .eq('owner_id', owner.id).like('subject_type', 'dis_eylem:%')
+      .order('created_at', { ascending: false }).limit(30);
+    if (error) {
+      kap.innerHTML = `<p class="rc-oy__kucuk">${esc(kurulmamis(error) ? KURULMADI : 'Okunamadı: ' + (error.message || error))}</p>`;
+      if (!kurulmamis(error)) console.warn('[onay] approvals okunamadı', error);
+      return;
+    }
+    const simdi = new Date();
+    const satirlar = (data || []).map((r) => ({ ...r, dolmus: r.status === 'pending' && r.expires_at && new Date(r.expires_at) <= simdi }));
+    const bekleyen = satirlar.filter((r) => r.status === 'pending' && !r.dolmus);
+    const gecmis = satirlar.filter((r) => !(r.status === 'pending' && !r.dolmus));
+    if (!satirlar.length) {
+      kap.innerHTML = `<p class="rc-oy__kucuk">Bekleyen dış iş yok. Recla bir şey göndermek isteyince burada ve telefonunda görünür.</p>`;
+      return;
+    }
+    const satir = (r) => {
+      const tur = String(r.subject_type || '').slice('dis_eylem:'.length);
+      const durum = r.dolmus ? DURUM.expired : (DURUM[r.status] || r.status);
+      return `<li><button type="button" class="rc-oy__satir" data-oy-ac="${esc(r.id)}">
+        <span class="rc-oy__tur">${esc(TUR_AD[tur] || tur)}</span>
+        <span class="rc-oy__ozet">${esc(r.summary)}</span>
+        <span class="rc-oy__kucuk">${esc(durum)}${r.tuketildi_at ? ' · gönderildi' : ''} · ${esc(saat(r.created_at))}</span>
+      </button></li>`;
+    };
+    kap.innerHTML = `
+      ${bekleyen.length ? `<ul class="rc-oy__liste">${bekleyen.map(satir).join('')}</ul>` : '<p class="rc-oy__kucuk">Karar bekleyen dış iş yok.</p>'}
+      ${gecmis.length ? `<details class="rc-oy__gecmis"><summary>Karar verilenler (${gecmis.length})</summary><ul class="rc-oy__liste">${gecmis.map(satir).join('')}</ul></details>` : ''}`;
+    kap.querySelectorAll('[data-oy-ac]').forEach((b) => b.addEventListener('click', () => yolAc(b.dataset.oyAc)));
+  }
+
+  // ── /app/onay/<id> ───────────────────────────────────────────────────────
+  async function rcOnaySayfasi(id) {
+    const sb = window.RECLA?.supabase;
+    const owner = window.RECLA?.owner;
+    if (!sb || !owner) { return rcGirisKapisi('onay'); }
+    const sheet = _reclaOpenSheet('Onay', `<div class="rc-ds__loading">Yükleniyor…</div>`, { kind: 'dis-onay' });
+    // Kapatınca adres /app/onay listesine döner (bu sayfa yönlendiricide kayıtlı değil, kendisi yönetir).
+    sheet.querySelectorAll('[data-close]').forEach((x) => x.addEventListener('click', () => {
+      if (ROTA_ID.test(rcRota())) { try { history.replaceState({ reclaRoute: '/onay' }, '', rcYol('/onay')); } catch (_) {} window.RECLA?.router?._render('/onay'); }
+    }));
+    const body = sheet.querySelector('.rc-ds__body');
+    const { data: r, error } = await sb.from('approvals')
+      .select('id, summary, subject_type, payload, content_hash, status, expires_at, created_at, decided_at, tuketildi_at')
+      .eq('id', id).maybeSingle();
+    if (error) { body.innerHTML = `<div class="rc-rep__empty">${esc(kurulmamis(error) ? KURULMADI : 'Okunamadı: ' + (error.message || error))}</div>`; if (!kurulmamis(error)) console.warn('[onay] okunamadı', error); return; }
+    if (!r || !String(r.subject_type || '').startsWith('dis_eylem:')) {
+      body.innerHTML = `<div class="rc-rep__empty">${esc(SONUC.bulunamadi)}</div>`; return;
+    }
+    const tur = r.subject_type.slice('dis_eylem:'.length);
+    const p = r.payload || {};
+    const alicilar = Array.isArray(p.alici) ? p.alici : (p.alici ? [p.alici] : []);
+    const ekler = Array.isArray(p.ekler) ? p.ekler : [];
+    const dolmus = r.expires_at && new Date(r.expires_at) <= new Date();
+    const bekliyor = r.status === 'pending' && !dolmus;
+    const bilinen = new Set(['alici', 'konu', 'metin', 'ekler']);
+    const diger = Object.keys(p).filter((k) => !bilinen.has(k));
+
+    body.innerHTML = `
+      <div class="rc-bo">
+        <div class="rc-bo__tur">${esc(TUR_AD[tur] || tur)}</div>
+        <h2 class="rc-bo__ozet">${esc(r.summary)}</h2>
+        <div class="rc-bo__durum" data-durum="${esc(r.status)}">${esc(dolmus && r.status === 'pending' ? DURUM.expired : (DURUM[r.status] || r.status))}${r.tuketildi_at ? ' · gönderildi ' + esc(saat(r.tuketildi_at)) : ''}</div>
+        ${alicilar.length ? `<div class="rc-bo__alan"><div class="rc-bo__et">Alıcı (${alicilar.length})</div><ul class="rc-bo__liste">${alicilar.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}
+        ${p.konu != null ? `<div class="rc-bo__alan"><div class="rc-bo__et">Konu</div><div>${esc(p.konu)}</div></div>` : ''}
+        ${p.metin != null ? `<div class="rc-bo__alan"><div class="rc-bo__et">Metin (tamamı)</div><div class="rc-bo__metin">${esc(p.metin)}</div></div>` : ''}
+        ${ekler.length ? `<div class="rc-bo__alan"><div class="rc-bo__et">Ekler (${ekler.length})</div><ul class="rc-bo__liste">${ekler.map((e) => `<li>${esc(e.ad)} <span class="rc-bo__kucuk">${esc(boyut(e.boyut))} · sha256 ${esc(String(e.sha256 || '').slice(0, 12))}…</span></li>`).join('')}</ul></div>` : ''}
+        ${diger.length ? `<div class="rc-bo__alan"><div class="rc-bo__et">Diğer alanlar</div><div class="rc-bo__metin">${esc(JSON.stringify(Object.fromEntries(diger.map((k) => [k, p[k]])), null, 2))}</div></div>` : ''}
+        <div class="rc-bo__kucuk">Açıldı ${esc(saat(r.created_at))} · son geçerlilik ${esc(saat(r.expires_at))} · mühür ${esc(String(r.content_hash || '').slice(0, 12))}…</div>
+        ${bekliyor ? `
+        <div class="rc-bo__dugmeler">
+          <button class="rc-bo__btn rc-bo__btn--red" type="button" data-karar="rejected">Reddet</button>
+          <button class="rc-bo__btn rc-bo__btn--onay" type="button" data-karar="approved">Onayla</button>
+        </div>
+        <p class="rc-bo__kucuk">Onay yalnız bu içerik için geçerli. İçerik değişirse robot yeni onay ister.</p>` : ''}
+        <div class="rc-bo__sonuc" data-sonuc role="status" aria-live="polite"></div>
+        <div data-bildirim-kart></div>
+      </div>`;
+
+    body.querySelectorAll('[data-karar]').forEach((btn) => btn.addEventListener('click', async () => {
+      const karar = btn.dataset.karar;
+      body.querySelectorAll('[data-karar]').forEach((b) => { b.disabled = true; });
+      const sonucEl = body.querySelector('[data-sonuc]');
+      sonucEl.textContent = 'Kaydediliyor…';
+      const { data: s, error: e } = await sb.rpc('onay_karar', { p_id: r.id, p_karar: karar, p_muhur: r.content_hash });
+      if (e) { sonucEl.textContent = 'Kaydedilemedi: ' + (e.message || e); console.warn('[onay] onay_karar', e); body.querySelectorAll('[data-karar]').forEach((b) => { b.disabled = false; }); return; }
+      sonucEl.textContent = SONUC[s] || String(s);
+      sonucEl.dataset.sonuc = s;
+      body.querySelector('.rc-bo__dugmeler')?.remove();
+      try { if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (_) {}
+    }));
+    rcBildirimAyarKarti(body.querySelector('[data-bildirim-kart]'), { sessizse: true });
+  }
+
+  // ── Tek onay ayarı (I5) ─────────────────────────────────────────────────
+  async function rcOnayAyarKarti(kap) {
+    const sb = window.RECLA?.supabase;
+    if (!kap || !sb) return;
+    kap.innerHTML = `<div class="rc-bo__kart"><div class="rc-bo__et">Onay</div><p class="rc-bo__kucuk" data-oa-durum>Yükleniyor…</p></div>`;
+    const durum = kap.querySelector('[data-oa-durum]');
+    const { data: kip, error } = await sb.rpc('onay_ayari_oku');
+    if (error) { durum.textContent = kurulmamis(error) ? KURULMADI : 'Okunamadı: ' + (error.message || error); if (!kurulmamis(error)) console.warn('[onay] ayar', error); return; }
+    kap.innerHTML = `<fieldset class="rc-bo__kart rc-oa">
+      <legend class="rc-bo__et">Onay</legend>
+      ${KIP.map(([k, ad, acik]) => `<label class="rc-oa__kip"><input type="radio" name="rc-onay-kip" value="${k}" ${k === kip ? 'checked' : ''} />
+        <span><b>${esc(ad)}</b><span class="rc-bo__kucuk">${esc(acik)}</span></span></label>`).join('')}
+      <p class="rc-bo__kucuk"><b>Dışarıya giden her iş her kipte sorulur</b> (e-posta, mesaj, yayın, ödeme, silme). Ayar Recla için de aynıdır.</p>
+      <p class="rc-bo__kucuk" data-oa-durum role="status" aria-live="polite"></p>
+    </fieldset>`;
+    const d2 = kap.querySelector('[data-oa-durum]');
+    kap.querySelectorAll('input[name="rc-onay-kip"]').forEach((i) => i.addEventListener('change', async () => {
+      d2.textContent = 'Kaydediliyor…';
+      const { data: yeni, error: e } = await sb.rpc('onay_ayari_yaz', { p_kip: i.value });
+      if (e) { d2.textContent = 'Kaydedilemedi: ' + (e.message || e); console.warn('[onay] ayar yaz', e); return; }
+      d2.textContent = 'Kaydedildi: ' + (KIP.find((x) => x[0] === yeni)?.[1] || yeni) + '.';
+    }));
+  }
+
+  // ── Bildirim izni + abonelik kartı (Ayarlar'da ve onay sayfasında) ─────────
+  function b64uBayt(s) {
+    const t = String(s).replace(/-/g, '+').replace(/_/g, '/');
+    const ham = atob(t + '==='.slice((t.length + 3) % 4));
+    return Uint8Array.from(ham, (c) => c.charCodeAt(0));
+  }
+  function b64u(buf) {
+    return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  async function aboneOl(durumEl) {
+    const sb = window.RECLA?.supabase;
+    const izin = await Notification.requestPermission();
+    if (izin !== 'granted') { durumEl.textContent = 'İzin verilmedi. iPhone Ayarlar → Bildirimler → Recla\'dan açabilirsin.'; return false; }
+    const yanit = await fetch('/api/push-anahtar', { headers: { accept: 'application/json' } });
+    const js = await yanit.json().catch(() => ({}));
+    if (!yanit.ok || !js.anahtar) { durumEl.textContent = 'Bildirim anahtarı henüz kurulmadı (sunucu ayarı eksik).'; console.warn('[onay] push-anahtar', yanit.status, js); return false; }
+    const kayit = await navigator.serviceWorker.ready;
+    let abonelik = await kayit.pushManager.getSubscription();
+    if (!abonelik) abonelik = await kayit.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBayt(js.anahtar) });
+    const { error } = await sb.rpc('push_abone_ol', {
+      p_endpoint: abonelik.endpoint,
+      p_p256dh: b64u(abonelik.getKey('p256dh')),
+      p_auth: b64u(abonelik.getKey('auth')),
+      p_cihaz: (navigator.userAgent || '').slice(0, 200),
+    });
+    if (error) { durumEl.textContent = kurulmamis(error) ? KURULMADI : 'Kaydedilemedi: ' + (error.message || error); console.warn('[onay] push_abone_ol', error); return false; }
+    durumEl.textContent = 'Açık. Robot onay istediğinde bu cihaza bildirim gelir.';
+    return true;
+  }
+
+  async function rcBildirimAyarKarti(kap, opts) {
+    if (!kap) return;
+    const sessizse = !!opts?.sessizse;
+    if (!pushDestegi()) {
+      if (sessizse) return;
+      kap.innerHTML = `<div class="rc-bo__kart"><div class="rc-bo__et">Onay bildirimleri</div><p class="rc-bo__kucuk">Bu tarayıcı bildirim desteklemiyor. iPhone'da iOS 16.4 ya da üstü gerekir.</p></div>`;
+      return;
+    }
+    if (!ekranBagimsiz()) {
+      if (sessizse) return;
+      kap.innerHTML = `<div class="rc-bo__kart"><div class="rc-bo__et">Onay bildirimleri</div>
+        <p class="rc-bo__kucuk">iPhone'da bildirim yalnız ana ekrana eklenmiş uygulamaya gelir: Safari'de <b>Paylaş</b> → <b>Ana Ekrana Ekle</b>, sonra ana ekrandaki Recla simgesinden aç ve buraya dön.</p></div>`;
+      return;
+    }
+    let acik = false;
+    try {
+      const kayit = await navigator.serviceWorker.ready;
+      acik = Notification.permission === 'granted' && !!(await kayit.pushManager.getSubscription());
+    } catch (e) { console.warn('[onay] abonelik okunamadı', e); }
+    if (acik && sessizse) return;
+    kap.innerHTML = `<div class="rc-bo__kart"><div class="rc-bo__et">Onay bildirimleri</div>
+      <p class="rc-bo__kucuk" data-bd-durum>${acik ? 'Açık. Robot onay istediğinde bu cihaza bildirim gelir.' : 'Robot dışarıya bir şey göndermeden önce bu cihaza bildirim gelsin.'}</p>
+      ${acik ? '' : '<button class="rc-bo__btn rc-bo__btn--onay" type="button" data-bd-ac>Bildirimleri aç</button>'}</div>`;
+    kap.querySelector('[data-bd-ac]')?.addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget; btn.disabled = true;
+      const durumEl = kap.querySelector('[data-bd-durum]');
+      try { if (await aboneOl(durumEl)) btn.remove(); else btn.disabled = false; }
+      catch (e) { durumEl.textContent = 'Açılamadı: ' + (e.message || e); console.warn('[onay] abone', e); btn.disabled = false; }
+    });
+  }
+
+  window.rcOnayIkiBolum = rcOnayIkiBolum;
+  window.rcOnayAyarKarti = rcOnayAyarKarti;
+  window.rcBildirimAyarKarti = rcBildirimAyarKarti;
+  window.rcOnaySayfasi = rcOnaySayfasi;
+
+  // ── Derin bağlantı: /app/onay/<id> (bildirime dokununca) + geri/ileri ─────
+  function yolaBak() {
+    const m = ONAY_YOLU.exec(location.pathname || '');
+    if (!m) return false;
+    rcOnaySayfasi(m[1].toLowerCase());
+    return true;
+  }
+  let acildi = false;
+  document.addEventListener('recla:hydrated', () => { if (!acildi) acildi = yolaBak(); });
+  // Yönlendiricinin popstate'i önce koşar ve kayıtsız rotada sayfayı kapatır; bu dinleyici sonra açar.
+  window.addEventListener('popstate', () => { if (window.RECLA?.owner) yolaBak(); });
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!ONAY_YOLU.test(location.pathname || '')) return;
+    // Oturum yoksa hydrate olayı gelmez: giriş kapısını göster (Google dönüşü aynı adrese gelir).
+    setTimeout(() => { if (!acildi && !window.RECLA?.owner) { acildi = true; rcGirisKapisi('onay'); } }, 2500);
+  });
+})();
+</script>
+<style id="rc-onay-css">
+/* Recla Beyni × Claude iPhone: yeni renk yok, /app belirteçleri (--ink, --surface, --vurgu-dugme…) */
+.rc-oy__bolum{display:flex;flex-direction:column;gap:8px;margin:0 0 22px;min-width:0}
+.rc-oy__baslik{font:600 17px/1.3 var(--v2-yazi,system-ui);margin:0;color:var(--ink)}
+.rc-oy__kucuk,.rc-bo__kucuk{font:400 13px/1.45 var(--v2-yazi,system-ui);color:var(--muted);margin:0;overflow-wrap:anywhere}
+.rc-oy__liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rc-oy__satir{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--hairline-2);border-radius:14px;padding:12px 14px;min-height:48px;cursor:pointer;font:inherit}
+.rc-oy__tur,.rc-bo__tur{font:600 12px/1.2 var(--v2-yazi,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--vurgu-metin)}
+.rc-oy__ozet{font:500 15px/1.35 var(--v2-yazi,system-ui);overflow-wrap:anywhere}
+.rc-oy__gecmis summary{cursor:pointer;font:500 14px/1.4 var(--v2-yazi,system-ui);color:var(--muted);padding:6px 0}
+.rc-bo{display:flex;flex-direction:column;gap:14px;padding:4px 0 24px;min-width:0}
+.rc-bo__ozet{font:600 20px/1.3 var(--v2-yazi,system-ui);margin:0;color:var(--ink);overflow-wrap:anywhere}
+.rc-bo__durum{font:500 14px/1.3 var(--v2-yazi,system-ui);color:var(--ink)}
+.rc-bo__alan{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--ink)}
+.rc-bo__et{font:600 13px/1.2 var(--v2-yazi,system-ui);color:var(--muted);padding:0}
+.rc-bo__liste{margin:0;padding-left:18px;overflow-wrap:anywhere}
+.rc-bo__metin{white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.5 var(--v2-yazi,system-ui);background:var(--surface-2);color:var(--ink);border-radius:12px;padding:12px;max-width:100%}
+.rc-bo__dugmeler{display:flex;gap:10px}
+.rc-bo__btn{flex:1;min-height:48px;border-radius:14px;border:0;font:600 16px/1 var(--v2-yazi,system-ui);cursor:pointer}
+.rc-bo__btn:disabled{opacity:.5;cursor:default}
+.rc-bo__btn--onay{background:var(--vurgu-dugme);color:#fff}
+.rc-bo__btn--red{background:var(--surface-2);color:var(--ink)}
+.rc-bo__sonuc{font:500 15px/1.4 var(--v2-yazi,system-ui);color:var(--ink)}
+.rc-bo__sonuc:empty{display:none}
+.rc-bo__kart{display:flex;flex-direction:column;gap:10px;border:1px solid var(--hairline-2);border-radius:14px;padding:14px;margin:0 0 12px;min-width:0}
+.rc-oa__kip{display:flex;gap:10px;align-items:flex-start;min-height:44px;cursor:pointer;color:var(--ink);font:400 15px/1.35 var(--v2-yazi,system-ui)}
+.rc-oa__kip input{margin-top:3px;accent-color:var(--vurgu-dugme)}
+.rc-oa__kip>span{display:flex;flex-direction:column;gap:2px}
 </style>
 </body>
 </html>

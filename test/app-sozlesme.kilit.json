@@ -1,5 +1,6 @@
 {
   "tablo": [
+    "approvals",
     "batch_leads",
     "batches",
     "channels",
@@ -14,6 +15,10 @@
   ],
   "rpc": [
     "motor_kurallari",
+    "onay_ayari_oku",
+    "onay_ayari_yaz",
+    "onay_karar",
+    "push_abone_ol",
     "son_hareket",
     "uyum_durumu",
     "uyum_kaydet",
