@@ -51,8 +51,9 @@ class Cozucu(unittest.TestCase):
     def test_iki_aday_hata(self):
         ders(self.m, KOK3 + ALT, "a0GjG6td")
         ders(self.m, KOK3 + (DC.KALKAN,) + ALT, "a0GjG6td")
-        with self.assertRaisesRegex(DC.CozucuHata, "iki aday"):
+        with self.assertRaisesRegex(DC.CozucuHata, "iki aday") as h:
             DC.coz("a0GjG6td", KLASOR, self.m)
+        self.assertEqual(h.exception.tur, "iki")
 
     def test_iki_kalkan_adayi_hata(self):
         ders(self.m, KOK3 + (DC.KALKAN,) + ALT, "a0GjG6td")
@@ -64,8 +65,9 @@ class Cozucu(unittest.TestCase):
         ders(self.m, KOK3 + ALT, "01M3RZCYF6S3M3NRZT99AFYSCM")
         with self.assertRaisesRegex(DC.CozucuHata, "ders yok"):
             DC.coz("a0GjG6td", KLASOR, self.m)
-        with self.assertRaisesRegex(DC.CozucuHata, "ders yok"):
+        with self.assertRaisesRegex(DC.CozucuHata, "ders yok") as h:
             DC.coz("a0GjG6td", "/".join(KOK3 + ("yok", "yok")), self.m)
+        self.assertEqual(h.exception.tur, "yok")
 
     def test_kunye_birebir_metinde_anilmak_yetmez(self):
         # yeni sürümün künyesi eski kimliği metinde ansa da (ör. "önceki: a0GjG6td") aday değildir
@@ -93,9 +95,17 @@ class Cozucu(unittest.TestCase):
         k = ders(self.m, KOK3 + (DC.KALKAN,) + ALT, "a0GjG6td")
         self.assertEqual(DC.coz("a0GjG6td", KLASOR, self.m), (k, "kalkan"))
 
+    def test_kimliksiz_yol(self):
+        ders(self.m, KOK3 + ALT, "YENI", {"kareler-ocr.jsonl": "{}\n"})
+        k = ders(self.m, KOK3 + (DC.KALKAN,) + ALT, "a0GjG6td", {"02-ALTYAZI-ASR-SES.txt": "x\n", "kareler-ocr.jsonl": "{}\n"})
+        self.assertEqual(DC.yol_coz(KLASOR + "/02-ALTYAZI-ASR-SES.txt", self.m), (k / "02-ALTYAZI-ASR-SES.txt", "kalkan"))
+        self.assertEqual(DC.yol_coz(KLASOR + "/kareler-ocr.jsonl", self.m)[1], "canli")   # canlıda varsa eski davranış
+        self.assertEqual(DC.yol_coz(KLASOR + "/yok.txt", self.m)[1], None)
+
     def test_bicimsiz_klasor_hata(self):
-        with self.assertRaises(DC.CozucuHata):
+        with self.assertRaises(DC.CozucuHata) as h:
             DC.coz("a0GjG6td", "ai-automation/AI Graph Engineering", self.m)
+        self.assertEqual(h.exception.tur, "bicim")
 
     def test_alarm_yeni_surum(self):
         ders(self.m, KOK3 + ALT, "YENI", {"kareler-ocr.jsonl": json.dumps({"metin": "Log everything - every action auditable"}) + "\n",

@@ -12,5 +12,5 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 test('ders çözücü: canlı · kalkan · iki aday · hiç yok · alarm (ders_cozucu_test.py)', () => {
   const r = spawnSync('python3', ['tools/kur/ders_cozucu_test.py'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stderr, /Ran 12 tests[\s\S]*\nOK/);
+  assert.match(r.stderr, /Ran 13 tests[\s\S]*\nOK/);
 });

@@ -35,7 +35,10 @@ OCR_AD = "kareler-ocr.jsonl"
 
 
 class CozucuHata(Exception):
-    pass
+    """tur: 'yok' (aday 0) · 'iki' (aday >1) · 'bicim' (klasör kampüs/LC/Kampüs/alt yol değil)."""
+    def __init__(self, mesaj, tur="yok"):
+        Exception.__init__(self, mesaj)
+        self.tur = tur
 
 
 def masters_kok():
@@ -46,10 +49,10 @@ def bol(klasor):
     """(kampüs kökü 3 parça, alt yol) · alt yoldan 00-SITEDEN-KALKAN parçası düşer."""
     p = [x for x in str(klasor).strip("/").split("/") if x]
     if len(p) < 4:
-        raise CozucuHata("klasör kampüs/LC/Kampüs/alt yol biçiminde değil: %s" % klasor)
+        raise CozucuHata("klasör kampüs/LC/Kampüs/alt yol biçiminde değil: %s" % klasor, "bicim")
     alt = [x for x in p[3:] if x != KALKAN]
     if not alt:
-        raise CozucuHata("alt yol boş: %s" % klasor)
+        raise CozucuHata("alt yol boş: %s" % klasor, "bicim")
     return p[:3], alt
 
 
@@ -126,7 +129,7 @@ def coz(kimlik, klasor, masters=None):
     if not a:
         raise CozucuHata("%s: ders yok (canlı yolda ve %s altında kimliği taşıyan 00-DERS.md yok): %s" % (kimlik, KALKAN, klasor))
     if len(a) > 1:
-        raise CozucuHata("%s: iki aday · %s" % (kimlik, " · ".join("%s %s" % (t, os.path.relpath(str(y), str(m))) for y, t in a)))
+        raise CozucuHata("%s: iki aday · %s" % (kimlik, " · ".join("%s %s" % (t, os.path.relpath(str(y), str(m))) for y, t in a)), "iki")
     return a[0]
 
 
@@ -134,6 +137,23 @@ def coz_dosya(kimlik, yol, masters=None):
     """Masters'a göre dosya yolu (klasör/dosya) → (mutlak dosya, kaynak)."""
     d, t = coz(kimlik, os.path.dirname(str(yol)), masters)
     return d / os.path.basename(str(yol)), t
+
+
+def yol_coz(dosya, masters=None):
+    """Kimliksiz atıf (yalnız Masters'a göre dosya yolu; kontrol_referans): (mutlak dosya, 'canli'|'kalkan'|None).
+    Canlı yolda dosya varsa o (eski davranış); yoksa aynı alt yolun kalkan karşılığı; ikisi de yoksa canlı yol + None.
+    Kimlik bilinmediği için yeni sürümde AYNI ADLI dosya varsa onu okur: kimlikli atıf için coz_dosya kullan."""
+    m = pathlib.Path(masters) if masters else masters_kok()
+    kok3, alt = bol(os.path.dirname(str(dosya)))
+    ad = os.path.basename(str(dosya))
+    canli = m.joinpath(*kok3).joinpath(*alt) / ad
+    if canli.is_file():
+        return canli, "canli"
+    k = m.joinpath(*kok3) / KALKAN
+    k = k.joinpath(*alt) / ad
+    if k.is_file():
+        return k, "kalkan"
+    return canli, None
 
 
 def goreli(yol, masters=None):
