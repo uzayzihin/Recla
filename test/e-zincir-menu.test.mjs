@@ -3,6 +3,9 @@
 //   Recla Beyni baş bloğu ve prototip şeridi (serit.js) çıkarılmış hâli (kur_birlestirici.zincir_menu_blok) · çubuğun yeri <body> arkasında.
 //   A20 "sanki prototip tek onaylanmış ve canlıya almışız gibi": görünür "prototip · önizleme · örnek" 0 · D9: görünür "ders" 0 · "müşteri" 0.
 //   G4: bağlar prototipin içinde kalır (mutlak recla.app bağı 0). noindex korunur · #FF0033 0.
+// K11 (5 Eki · fabrika kararı 4 Eki, plan-anlik/20261004-FABRIKA-KARARLARI-K-U.md · A138 VD3XtFoP "only one conversion goal and one action
+//   for the visitor."): iş ortağı sayfasında Recla kabuğu (ortak çubuk + çekmece + "Teşhis al" + Recla Beyni) ve Recla teşhis eylemi KALKAR.
+//   Menü kapıları (menuBlok · yalitim · menuYeri) yerine kabukYok; sınıf kur_birlestirici.ORTAK_KABUKSUZ. Kırmızı: tur 1 ucu 0e1a51cd (menülü).
 // Kırmızı örnek: tabandaki eski sayfalar (git show TABAN, varsayılan f484e6bd = prototip/tek ucu); git yoksa gömülü örnek.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,8 +19,9 @@ const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 //   MARKA_SAYFA = kur_birlestirici.ZINCIR_MENU (başka markanın sayfası: filtrelenmiş ortak blok) · RECLA_SAYFA = Recla'nın kendi sayfaları
 //   (tam rc-proto bloğu). /zincir altında sınıfsız sayfa kalırsa test düşer (yeni sayfa kapı dışında kalmaz).
 const SAYFALAR = ['zincir/pcssoft/index.html', 'zincir/cryptohighway/index.html', 'zincir/uzayzihin/index.html',
-  'zincir/pcssoft/marka/index.html', 'zincir/cryptohighway/marka/index.html', 'zincir/uzayzihin/marka/index.html', 'zincir/uzayzihin/hikaye/index.html'];
-const RECLA_SAYFA = ['zincir/index.html', 'zincir/cryptohighway/mentor/index.html'];
+  'zincir/pcssoft/marka/index.html', 'zincir/cryptohighway/marka/index.html', 'zincir/uzayzihin/marka/index.html', 'zincir/uzayzihin/hikaye/index.html',
+  'zincir/cryptohighway/mentor/index.html'];   // K11: CH mentor da iş ortağı sayfası (kabuksuz)
+const RECLA_SAYFA = ['zincir/index.html'];
 const zincirHtml = (d = 'zincir') => readdirSync(path.join(KOK, d), { withFileTypes: true })
   .flatMap((e) => e.isDirectory() ? zincirHtml(`${d}/${e.name}`) : e.name.endsWith('.html') ? [`${d}/${e.name}`] : []);
 const BAS = '<!--rc-proto-->', SON = '<!--/rc-proto-->';
@@ -46,9 +50,9 @@ const denetim = (s) => {
   const b = s.indexOf(BAS) < 0 ? '' : s.slice(s.indexOf(BAS), s.indexOf(SON) + SON.length);
   const govdeBas = s.match(/<body[^>]*>/);
   return {
-    menuBlok: b === MENU_BLOK && s.split(BAS).length === 2,
-    yalitim: s.includes(SON + '<style id="zincir-menu">header.ust-menu,#menu-panel{overflow-wrap:normal}</style>'),
-    menuYeri: !!govdeBas && s.slice(govdeBas.index + govdeBas[0].length).startsWith(BAS_YER) && s.split(BAS_YER).length === 2,
+    menuBlok: b === MENU_BLOK && s.split(BAS).length === 2,   // K11 öncesi kapı; yalnız eski kırmızı örneklerde okunur
+    kabukYok: !s.includes(BAS) && !s.includes(SON) && !s.includes('<style id="zincir-menu">') && !s.includes(BAS_YER) && !s.includes('id="pb2-site-js"')
+      && !s.includes('<style id="zincir-renk">') && !s.includes('<!--rc-canli-->') && !/href="\/#teshis-formu"/.test(s),
     katmanYok: !s.includes(SERIT) && !s.includes('id="bb-css"') && !s.includes('beyin-katman.js'),
     prototip: !kelime('prototip').test(g) && !kelime('önizleme').test(g) && !ORNEK.test(g),
     ders: !kelime('ders').test(g),
@@ -58,7 +62,7 @@ const denetim = (s) => {
     mutlakRecla: !/<a\s[^>]*href="https?:\/\/(www\.)?recla\.app/i.test(s),
   };
 };
-const KAPI = ['menuBlok', 'yalitim', 'menuYeri', 'katmanYok', 'prototip', 'ders', 'musteri', 'noindex', 'ff0033', 'mutlakRecla'];
+const KAPI = ['kabukYok', 'katmanYok', 'prototip', 'ders', 'musteri', 'noindex', 'ff0033', 'mutlakRecla'];
 // Recla sayfaları: tam ortak blok (Recla Beyni + serit.js dahil) → menü kapısı "ana menü var"; sayfa içeriğindeki "örnek" (ör. "örnekte 63'ten
 //   100'e") uyarı değildir → uyarı kapısı not kutusu (role="note") + görünür "prototip". serit.js bu yollarda şerit basmaz (PROTO yalnız /pb ·
 //   /karsilastirma; tarayıcı ölçümü plan-anlik/20261002-E-ZINCIR-MENU/serit.mjs, kırmızı /pb'de şerit görünür).
@@ -92,15 +96,15 @@ Object.assign(GOMULU, {  // Onarım 1: tabanda menüsüz + ÖRNEK şeridi + mutl
   'zincir/cryptohighway/mentor/index.html': '<html><head><meta name="robots" content="noindex,nofollow"><!--rc-proto--><script id="pb2-site-js"></script><!--/rc-proto--></head><body><p class="serit-ornek" role="note"><b>Önizleme</b><span>Sayfa henüz yayında değil.</span></p></body></html>',
 });
 const BEKLENEN_KIRMIZI = {  // her taban sayfanın düşmesi gereken kapılar (sorunun ölçüldüğü yer: VAAT-YUZDE S6 · A20 · D9 + G4)
-  'zincir/pcssoft/marka/index.html': ['menuBlok', 'yalitim', 'menuYeri', 'prototip'],
-  'zincir/cryptohighway/marka/index.html': ['menuBlok', 'yalitim', 'menuYeri', 'prototip', 'mutlakRecla'],
-  'zincir/uzayzihin/marka/index.html': ['menuBlok', 'yalitim', 'menuYeri', 'prototip', 'ders', 'mutlakRecla'],
-  'zincir/uzayzihin/hikaye/index.html': ['menuBlok', 'yalitim', 'menuYeri', 'prototip', 'mutlakRecla'],
+  'zincir/pcssoft/marka/index.html': ['prototip'],
+  'zincir/cryptohighway/marka/index.html': ['prototip', 'mutlakRecla'],
+  'zincir/uzayzihin/marka/index.html': ['prototip', 'ders', 'mutlakRecla'],
+  'zincir/uzayzihin/hikaye/index.html': ['prototip', 'mutlakRecla'],
   'zincir/index.html': ['uyariNotu'],
-  'zincir/cryptohighway/mentor/index.html': ['uyariNotu'],
-  'zincir/pcssoft/index.html': ['menuBlok', 'yalitim', 'menuYeri', 'prototip'],
-  'zincir/cryptohighway/index.html': ['menuBlok', 'yalitim', 'menuYeri', 'prototip', 'mutlakRecla'],
-  'zincir/uzayzihin/index.html': ['menuBlok', 'yalitim', 'menuYeri', 'prototip', 'ders', 'mutlakRecla'],
+  'zincir/cryptohighway/mentor/index.html': ['kabukYok', 'prototip'],
+  'zincir/pcssoft/index.html': ['prototip'],
+  'zincir/cryptohighway/index.html': ['prototip', 'mutlakRecla'],
+  'zincir/uzayzihin/index.html': ['prototip', 'ders', 'mutlakRecla'],
 };
 
 test('kırmızı örnek: taban (eski üretici) sayfaları kapıda düşer', () => {
@@ -110,6 +114,15 @@ test('kırmızı örnek: taban (eski üretici) sayfaları kapıda düşer', () =
     if (s == null) { s = GOMULU[r]; kaynak = 'gömülü örnek'; }
     const d = RECLA_SAYFA.includes(r) ? reclaDenetim(s) : denetim(s);
     for (const k of BEKLENEN_KIRMIZI[r]) assert.equal(d[k], false, `${r} (${kaynak}): ${k} kırmızı olmalıydı`);
+  }
+});
+
+const K11_TABAN = process.env.K11_TABAN || '0e1a51cd';
+test(`kırmızı örnek K11: tur 1 ucu ${K11_TABAN} (menülü · Teşhis al) iş ortağı sayfalarında kabukYok kapısında düşer`, () => {
+  for (const r of SAYFALAR) {
+    let s; try { s = execFileSync('git', ['show', `${K11_TABAN}:${r}`], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }); }
+    catch { s = oku(r).replace('</head>', ORTAK + '</head>').replace(/<body([^>]*)>/, '<body$1>' + BAS_YER); }   // gömülü: bugünkü sayfa + ortak blok
+    assert.equal(denetim(s).kabukYok, false, r + ': kırmızı örnek kör');
   }
 });
 
@@ -124,9 +137,12 @@ test('kırmızı örnek: gömülü örnek de düşer (taban nesnesi olmasa bile 
 });
 
 for (const r of SAYFALAR) {
-  test(`${r}: ana menü ortak kaynaktan · uyarı 0 · ders 0 · noindex · #FF0033 0 · mutlak recla.app 0`, () => {
+  test(`${r}: Recla kabuğu 0 (K11) · uyarı 0 · ders 0 · noindex · #FF0033 0 · mutlak recla.app 0`, () => {
     const d = denetim(oku(r));
-    for (const k of KAPI) assert.equal(d[k], true, `${r}: ${k}`);
+    // CH mentor: gövde metni "örnek sayfası" der (içerik, uyarı değil; K11 metne dokunmaz) → eski Recla sayfası kuralı: uyarı notu 0 + "prototip" 0
+    const icerikOrnek = r === 'zincir/cryptohighway/mentor/index.html';
+    if (icerikOrnek) { const rd = reclaDenetim(oku(r)); assert.ok(rd.uyariNotu && rd.prototip, `${r}: uyarı notu / prototip`); }
+    for (const k of KAPI) if (!(icerikOrnek && k === 'prototip')) assert.equal(d[k], true, `${r}: ${k}`);
   });
 }
 for (const r of RECLA_SAYFA) {
@@ -136,10 +152,10 @@ for (const r of RECLA_SAYFA) {
   });
 }
 
-test('/zincir kapsamı: her .html iki sınıftan birinde · menü sınıfı = kur_birlestirici.ZINCIR_MENU', () => {
+test('/zincir kapsamı: her .html iki sınıftan birinde · iş ortağı sınıfı = kur_birlestirici.ORTAK_KABUKSUZ (/zincir altı)', () => {
   const hepsi = zincirHtml().sort(), sinifli = [...SAYFALAR, ...RECLA_SAYFA].sort();
   assert.deepEqual(hepsi, sinifli, 'sınıfsız ya da eksik /zincir sayfası');
-  const z = spawnSync('python3', ['-c', "import sys;sys.path.insert(0,'tools/kur');import kur_birlestirici as kb;print('\\n'.join(kb.ZINCIR_MENU))"], { cwd: KOK, encoding: 'utf8' });
+  const z = spawnSync('python3', ['-c', "import sys;sys.path.insert(0,'tools/kur');import kur_birlestirici as kb;print('\\n'.join(r for r in kb.ORTAK_KABUKSUZ if r.startswith('zincir/')))"], { cwd: KOK, encoding: 'utf8' });
   assert.equal(z.status, 0, z.stderr);
   assert.deepEqual(z.stdout.trim().split('\n').sort(), [...SAYFALAR].sort());
 });
@@ -162,15 +178,17 @@ test('ortak bloktan menü parçaları: Claude iPhone çubuğu + çekmece (pb2-cs
   assert.ok(!MENU_BLOK.includes(SERIT) && !BB.test(MENU_BLOK));
 });
 
-test('üretici adımı bayt eşit: --zincir-menu --sina yazacak sayfa 0 · tam katmanla yeniden basılmış sayfa adımla geri gelir', () => {
+test('üretici adımı bayt eşit: --zincir-menu --sina yazacak sayfa 0 · ortak blok basılmış sayfa adımla kabuksuz hâline döner (K11)', () => {
   const r = spawnSync('python3', ['tools/kur/kur_birlestirici.py', '--zincir-menu', '--sina'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   // ortak üreticiler (kur_pb_v2 · kur_beyin_her_yer) tam bloğu basarsa adım sayfayı aynı baytlara döndürür
   const py = `import sys;sys.path.insert(0,'tools/kur');import kur_birlestirici as kb
 B,S='<!--rc-proto-->','<!--/rc-proto-->'
 h=open('hakkimizda.html').read();t=h[h.index(B):h.index(S)+len(S)]
-for r in kb.ZINCIR_MENU:
-    s=open(r).read();bozuk=s[:s.index(B)]+t+s[s.index(S)+len(S):]
+from kur_tek_onarim import BAS_YER
+import re
+for r in kb.ORTAK_KABUKSUZ:
+    s=open(r).read();bozuk=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+BAS_YER,s.replace('</head>',t+kb.YALITIM+'</head>',1),count=1)
     assert bozuk!=s and kb.zincir_menu_bas(bozuk)==s,r
 print('ok')`;
   const g = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
@@ -220,8 +238,6 @@ test(`üretici: kırmızı örnek · taban ${URETICI_TABAN} üreticileri aynı s
   if (r == null) { t.skip('geçici çalışma ağacı ya da taban üretici yok'); return; }
   assert.notEqual(r.degisen, '', 'taban üreticisi aynı baytları bastı (kırmızı örnek kör)');
   // /zincir/pcssoft'un üreticisi yok (menüyü --zincir-menu adımı basar; o adım tabanda yok → üstteki sayfa kırmızısı)
-  for (const r_ of ['zincir/cryptohighway/index.html', 'zincir/uzayzihin/index.html', 'zincir/cryptohighway/marka/index.html',
-    'zincir/uzayzihin/marka/index.html', 'zincir/uzayzihin/hikaye/index.html']) assert.equal(r.sayfa[r_].menuBlok, false, r_ + ': taban üreticisinde menü bloğu olmamalı');
   // Onarım 1: taban üreticileri alt sayfalara mutlak recla.app bağı basar (marka · hikâye)
   for (const r_ of ['zincir/cryptohighway/marka/index.html', 'zincir/uzayzihin/marka/index.html', 'zincir/uzayzihin/hikaye/index.html']) assert.equal(r.sayfa[r_].mutlakRecla, false, r_ + ': taban üreticisinde mutlak bağ olmalıydı');
   assert.equal(fiyat(r.mentor).enB56, 0, 'taban mentor üreticisi EN katmanını içinde taşımaz: B56 EN 0 olmalı');
@@ -231,8 +247,9 @@ test(`üretici: kırmızı örnek · taban ${URETICI_TABAN} üreticileri aynı s
 const fiyat = (s) => ({ eski: (s.match(/ayda 5\.000 \$|\$5,000 a month/g) || []).length,
   tr: (s.match(/tahmini yeni aylık kârın %10-20(?:'|&#x27;)si; en az 5\.000 \$\/ay\. Ölçülen yeni kârdan %10 performans payı\./g) || []).length,
   enB56: (s.match(/10-20% of the estimated new monthly profit/g) || []).length });
-test('mentor: eski "ayda 5.000 $" 0 · B56 cümlesi TR 4 + EN 2 (taban 9b576d77: eski 6 · kırmızı)', () => {
-  assert.deepEqual(fiyat(oku('zincir/cryptohighway/mentor/index.html')), { eski: 0, tr: 4, enB56: 2 });
+// K11: Recla fiyat notu teşhis çağrısının altındaydı (CAGRI_NOT); iş ortağı sayfasında Recla eylemi yok → B56 cümlesi de 0
+test('mentor: eski "ayda 5.000 $" 0 · K11 sonrası Recla fiyat notu 0 (taban 9b576d77: eski 6 · kırmızı)', () => {
+  assert.deepEqual(fiyat(oku('zincir/cryptohighway/mentor/index.html')), { eski: 0, tr: 0, enB56: 0 });
   const eski = (() => { try { return execFileSync('git', ['show', '9b576d77:zincir/cryptohighway/mentor/index.html'], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; } })()
     ?? '<p class="cagri-not" data-tr="Aylık abonelik ayda 5.000 $." data-en="$5,000 a month">Aylık abonelik ayda 5.000 $.</p>';
   assert.ok(fiyat(eski).eski > 0, 'kırmızı örnek: tabanda eski fiyat vardı');
@@ -287,16 +304,12 @@ test('renk: menülü sayfalar kendi nötr tonunu korur (taban = menüden önce) 
   for (const a of ['--zemin', '--kart', '--murekkep']) assert.ok(a in o['zincir/pcssoft/marka/index.html|simdi'].light, 'denetçi ölçütü ' + a + ' kapıda');
 });
 
-test('renk stili üreticiden: her menülü sayfada blok + yalıtım arkasında tek stil · sayfanın her :root değişkenini taşır', () => {
-  const py = `import sys,json;sys.path.insert(0,'tools/kur');import kur_birlestirici as kb
-print(json.dumps({r:kb.zincir_renk(open(r).read()) for r in kb.ZINCIR_MENU}))`;
-  const g = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
-  assert.equal(g.status, 0, g.stderr);
-  for (const [r, stil] of Object.entries(JSON.parse(g.stdout))) {
-    const s = oku(r), ad = sayfaDegisken(s.replace(/<style id="zincir-renk">[\s\S]*?<\/style>/, '').replace(/<!--rc-canli-css-->[\s\S]*?<!--\/rc-canli-css-->/g, ''));   // tek tam: tek-son katmanı sayfanın :root'u değil
-    assert.ok(s.includes(SON + '<style id="zincir-menu">header.ust-menu,#menu-panel{overflow-wrap:normal}</style>' + stil), r + ': renk stili blok arkasında değil');
-    assert.equal(s.split('<style id="zincir-renk">').length, ad.length ? 2 : 1, r);
-    for (const n of ad) assert.ok(stil.includes(n + ':'), r + ': ' + n + ' geri yazılmıyor');
+// K11: ortak blok yok → onu ezen renk geri yüklemesi (zincir-renk) ve menü yalıtımı da yok; sayfanın tonu kendi :root'undan (üstteki renk testi)
+test('K11: iş ortağı sayfalarında zincir-renk · zincir-menu yalıtımı · palet/çerçeve bağı 0', () => {
+  for (const r of SAYFALAR) {
+    const s = oku(r);
+    assert.equal(s.split('<style id="zincir-renk">').length, 1, r);
+    assert.ok(!s.includes('<style id="zincir-menu">') && !s.includes('/prototip/palet-site.css') && !s.includes('/prototip/cerceve.css'), r);
   }
 });
 
