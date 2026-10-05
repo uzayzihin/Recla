@@ -1,7 +1,7 @@
 // 0099 kullanım öncesi rıza göçü (G19) · durağan kilit.
 //
 // Davranış sınaması veritabanında: supabase/tests/kullanim_riza_sinama.{py,sql} (calistir.sh koşar,
-// 47 satır, 9 mutasyonla kırmızısı ölçüldü). Bu dosya veritabanısız ağaçta da koşar ve şunları kilitler:
+// 51 satır, 12 mutasyonla kırmızısı ölçüldü). Bu dosya veritabanısız ağaçta da koşar ve şunları kilitler:
 // üç rıza türü ayrı ve tabloda/RPC'de aynı liste · RPC kullanıcı kimliği almaz (başkası adına rıza yok) ·
 // ekleme kaydı tetikleyicisi (update/delete/truncate) · yalnız sahibi okur · göç rıza ya da metin
 // satırı eklemez · events'e yazılmaz · her fonksiyon anon'dan geri alınır · sınama tam yığına bağlı.
@@ -52,9 +52,20 @@ test('ekleme kaydı: update/delete/truncate tetikleyicisi iki tabloda, service_r
   assert.match(KOD, /revoke all on riza_metinleri, kullanim_rizalari from public, anon, authenticated, service_role;/);
   const grantlar = [...KOD.matchAll(/grant ([^;]+?) on (riza_metinleri|kullanim_rizalari)[^;]* to ([^;]+);/g)];
   for (const [satir, yetki] of grantlar) assert.doesNotMatch(yetki, /update|delete|truncate|all/, satir);
-  for (const [satir, yetki, , kime] of grantlar) {
+  for (const [satir, yetki, tablo, kime] of grantlar) {
     if (/authenticated|anon/.test(kime)) assert.match(yetki.trim(), /^select$/, satir);
+    // rıza satırını kimse doğrudan eklemez (service_role dahil): yalnız security definer RPC'ler
+    if (tablo === 'kullanim_rizalari') assert.match(yetki.trim(), /^select$/, satir);
   }
+  for (const tetik of ['kullanim_rizalari_degismez', 'kullanim_rizalari_bosaltilmaz', 'riza_metinleri_degismez', 'riza_metinleri_bosaltilmaz']) {
+    assert.match(KOD, new RegExp(`enable always trigger ${tetik};`), `${tetik} replica kipinde atlanır`);
+  }
+});
+
+test('riza_gecerli_mi yürürlükteki metin sürümüne bakar', () => {
+  const govde = KOD.match(/function riza_gecerli_mi\([\s\S]*?\$\$([\s\S]*?)\$\$/);
+  assert.ok(govde, 'riza_gecerli_mi yok');
+  assert.match(govde[1], /metin_surumu = \(select g\.surum from riza_metni_guncel\(p_tur\) g\)/);
 });
 
 test('yalnız sahibi okur; rıza events akışına yazılmaz; göç satır eklemez', () => {
@@ -79,8 +90,9 @@ test('sınama tam yığına bağlı ve kırmızı örnekleri taşıyor', () => {
   assert.match(CALISTIR, /\[ "\$rz_kod" -eq 0 \]/);
   for (const kirmizi of ['patron çalışanının rıza satırını okuyamaz', 'başka işletmenin patronu A\'\'nın rızalarını okuyamaz',
     'geri alınan rıza rizalarim\'\'da geri_alindi', 'Recla sunucusu geri alınan rızayı geçerli saymaz',
-    'bir rıza ötekini vermez', 'süper kullanıcı bile geçmişi değiştiremez', 'kullanıcı kendi adına bile doğrudan satır yazamaz']) {
+    'bir rıza ötekini vermez', 'süper kullanıcı bile geçmişi değiştiremez', 'kullanıcı kendi adına bile doğrudan satır yazamaz',
+    'service_role bile çalışan adına', 'replica kipinde de süper kullanıcı', 'v1 rızasını v2 yürürlükteyken geçerli saymaz']) {
     assert.ok(SINAMA.includes(kirmizi), kirmizi);
   }
-  assert.match(SINAMA, /v_top < 47/);
+  assert.match(SINAMA, /v_top < 51/);
 });

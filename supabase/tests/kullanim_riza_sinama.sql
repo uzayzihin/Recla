@@ -179,6 +179,13 @@ reset role;
 -- ── Ekleme kaydı: değiştirme/silme her rolde RET
 set local role service_role;
 do $$ begin
+  insert into kullanim_rizalari (kullanici_id, owner_id, riza_turu, durum, metin_id, metin_surumu, metin_ozet, zaman)
+  select pg_temp.u('cA'), pg_temp.u('A'), 'diger_model_egitimi', 'verildi', id, 'uydurma', repeat('b', 64), '2020-01-01'
+    from riza_metinleri where riza_turu = 'diger_model_egitimi';
+  insert into _b values (49, 'KIRMIZI · service_role bile çalışan adına geçmiş tarihli / uydurma sürümlü rıza satırı ekleyemez', false, 'ekledi');
+exception when insufficient_privilege then insert into _b values (49, 'KIRMIZI · service_role bile çalışan adına geçmiş tarihli / uydurma sürümlü rıza satırı ekleyemez', true, sqlerrm);
+end $$;
+do $$ begin
   update kullanim_rizalari set durum = 'verildi';
   insert into _b values (31, 'service_role satır değiştiremez', false, 'değiştirdi');
 exception when insufficient_privilege then insert into _b values (31, 'service_role satır değiştiremez', true, sqlerrm);
@@ -200,6 +207,13 @@ do $$ begin
 exception when insufficient_privilege then insert into _b values (34, 'süper kullanıcı tabloyu boşaltamaz (tetikleyici)', true, sqlerrm);
 end $$;
 do $$ begin
+  set local session_replication_role = replica;
+  delete from kullanim_rizalari;
+  insert into _b values (50, 'KIRMIZI · replica kipinde de süper kullanıcı geçmişi silemez (ENABLE ALWAYS)', false, 'sildi');
+exception when insufficient_privilege then insert into _b values (50, 'KIRMIZI · replica kipinde de süper kullanıcı geçmişi silemez (ENABLE ALWAYS)', true, sqlerrm);
+end $$;
+set local session_replication_role = origin;
+do $$ begin
   update riza_metinleri set metin = metin || ' (sonradan değişti)';
   insert into _b values (35, 'rıza metni sonradan değiştirilemez (yeni metin = yeni sürüm)', false, 'değiştirdi');
 exception when insufficient_privilege then insert into _b values (35, 'rıza metni sonradan değiştirilemez (yeni metin = yeni sürüm)', true, sqlerrm);
@@ -216,6 +230,16 @@ insert into _b select 36, 'yeni metin: patronun rızası g19-v1 ile görünür, 
   durum = 'verildi' and metin_surumu = 'g19-v1' and guncel_surum = 'g19-v2',
   durum || ' · ' || metin_surumu || ' · ' || guncel_surum
   from rizalarim(pg_temp.u('A')) where riza_turu = 'recla_egitimi';
+insert into _b select 48, 'KIRMIZI · eski sürüme (v1) verilmiş rıza v2 yürürlükteyken geçerli değil (rizalarim gecerli=false)',
+  durum = 'verildi' and not gecerli, durum || ' · gecerli=' || gecerli
+  from rizalarim(pg_temp.u('A')) where riza_turu = 'recla_egitimi';
+reset role;
+set local role service_role;
+insert into _b select 51, 'KIRMIZI · Recla sunucusu v1 rızasını v2 yürürlükteyken geçerli saymaz (riza_gecerli_mi = false)',
+  not riza_gecerli_mi(pg_temp.u('pA'), pg_temp.u('A'), 'recla_egitimi'),
+  riza_gecerli_mi(pg_temp.u('pA'), pg_temp.u('A'), 'recla_egitimi')::text;
+reset role;
+set local role authenticated; select set_config('request.jwt.claim.sub', pg_temp.d('pA'), true);
 insert into _d select 'v1_tekrar', riza_ver(pg_temp.u('A'), 'recla_egitimi', 'g19-v1');
 insert into _d select 'v2', riza_ver(pg_temp.u('A'), 'recla_egitimi', 'g19-v2');
 insert into _b select 37, 'eski sürüme rıza = surum_eski · yeni sürüme = verildi',
@@ -283,8 +307,8 @@ do $$
 declare v_top int; v_kir int;
 begin
   select count(*), count(*) filter (where not gecti) into v_top, v_kir from _b;
-  if v_kir > 0 or v_top < 47 then
-    raise exception '0099 ❌ kullanım rızası sınaması: % kırmızı / % (beklenen 47)', v_kir, v_top;
+  if v_kir > 0 or v_top < 51 then
+    raise exception '0099 ❌ kullanım rızası sınaması: % kırmızı / % (beklenen 51)', v_kir, v_top;
   end if;
   raise notice '0099 ✅ kullanım rızası sınaması % / % (başkasının rızası okunmaz · geri alınan verildi görünmez · üç ayrı tür · geçmiş değişmez · anon 0)', v_top - v_kir, v_top;
 end $$;

@@ -27,8 +27,18 @@
 --    süreci, prototip yer tutucu Y9-Y12) → göç metin EKLEMEZ; metin girilene kadar riza_ver 'metin_yok'
 --    döner. Yalnız yürürlükteki son sürüme rıza verilir (eski sürüm 'surum_eski').
 --  · Ekleme kaydı: kullanim_rizalari'na her ver/geri al YENİ satır ekler; UPDATE/DELETE/TRUNCATE
---    tetikleyiciyle her rolde RET (service_role dahil). riza_metinleri de değişmez (yeni metin = yeni
---    sürüm). Geçerli durum = (kullanıcı, işletme, tür) için en son satır.
+--    tetikleyiciyle RET (service_role dahil). Tetikleyiciler ENABLE ALWAYS: session_replication_role
+--    = replica kipinde de koşar (denetçi 6 Eki P5b: olağan tetikleyici replica'da atlanıyordu).
+--    İstisna: süper kullanıcı (kök anahtar) DDL ile tetikleyiciyi kaldırabilir; bu göç onu önleyemez.
+--    riza_metinleri de değişmez (yeni metin = yeni sürüm). Geçerli durum = (kullanıcı, işletme, tür)
+--    için en son satır.
+--  · Doğrudan INSERT kimsede yok: kullanim_rizalari'na yalnız security definer RPC'ler (riza_ver ·
+--    riza_geri_al) ekler; service_role yalnız okur (denetçi 6 Eki ✗: service_role INSERT ile başkası
+--    adına geçmiş tarihli, uydurma sürümlü satır üretilebiliyordu).
+--  · Rıza yalnız yürürlükteki metin sürümü için geçerlidir: yeni sürüm yürürlüğe girince eski sürüme
+--    verilmiş rıza riza_gecerli_mi'de false, rizalarim'da gecerli=false olur; kişi yeni metne yeniden
+--    rıza verir. Kaynak: KVKK md.3 açık rıza "belirli bir konuya ilişkin, bilgilendirilmeye dayanan"
+--    → yeni metin yeni bilgilendirmedir, eski rıza onu kapsadığı varsayılamaz.
 --  · Yalnız sahibi okur: politika kullanici_id = auth.uid(). Patron çalışanının rızasını görmez.
 --    events'e yazılmaz (events işletme üyelerine açık, 0098 events_owner_select) → iz bu tablonun
 --    kendisidir ("Log everything - every action auditable", a0GjG6td kareler-ocr.jsonl:7568).
@@ -108,6 +118,11 @@ drop trigger if exists riza_metinleri_bosaltilmaz on riza_metinleri;
 create trigger riza_metinleri_bosaltilmaz
   before truncate on riza_metinleri
   for each statement execute function riza_ekleme_kaydi();
+-- replica kipinde de koşsun (olağan tetikleyici session_replication_role=replica'da atlanır)
+alter table kullanim_rizalari enable always trigger kullanim_rizalari_degismez;
+alter table kullanim_rizalari enable always trigger kullanim_rizalari_bosaltilmaz;
+alter table riza_metinleri    enable always trigger riza_metinleri_degismez;
+alter table riza_metinleri    enable always trigger riza_metinleri_bosaltilmaz;
 
 -- ── 3 · Okuyucular ──────────────────────────────────────────────────────────
 -- Yürürlükteki metin (tür başına en son yururluk ≤ now()).
@@ -127,7 +142,7 @@ $$;
 -- Oturumdaki kullanıcının bir işletmedeki üç rızası (her tür için tek satır; satır yoksa 'verilmedi').
 create or replace function rizalarim(p_owner_id uuid)
 returns table (riza_turu text, durum text, metin_surumu text, verilme_zamani timestamptz,
-               geri_alma_zamani timestamptz, guncel_surum text)
+               geri_alma_zamani timestamptz, guncel_surum text, gecerli boolean)
 language sql stable
 security definer
 set search_path = public, pg_catalog
@@ -137,25 +152,29 @@ as $$
          s.metin_surumu,
          case when s.durum = 'verildi' then s.zaman end,
          case when s.durum = 'geri_alindi' then s.zaman end,
-         (select g.surum from riza_metni_guncel(t.tur) g)
+         g.surum,
+         coalesce(s.durum = 'verildi' and s.metin_surumu = g.surum, false)
     from unnest(array['recla_egitimi', 'diger_model_egitimi', 'vaka_yayini']) with ordinality as t(tur, sira)
     left join lateral (
       select r.durum, r.metin_surumu, r.zaman from kullanim_rizalari r
        where r.kullanici_id = auth.uid() and r.owner_id = p_owner_id and r.riza_turu = t.tur
        order by r.id desc limit 1
     ) s on true
+    left join lateral (select x.surum from riza_metni_guncel(t.tur) x) g on true
    where auth.uid() is not null
    order by t.sira
 $$;
 
--- Recla sunucusu için: bu kullanıcı bu işletmede bu türe şu an rıza vermiş mi? (yalnız service_role)
+-- Recla sunucusu için: bu kullanıcı bu işletmede bu türe şu an, YÜRÜRLÜKTEKİ metin sürümüyle rıza
+-- vermiş mi? (yalnız service_role) Eski sürüme verilmiş rıza false.
 create or replace function riza_gecerli_mi(p_kullanici_id uuid, p_owner_id uuid, p_tur text) returns boolean
 language sql stable
 security definer
 set search_path = public, pg_catalog
 as $$
   select coalesce((
-    select r.durum = 'verildi' from kullanim_rizalari r
+    select r.durum = 'verildi' and r.metin_surumu = (select g.surum from riza_metni_guncel(p_tur) g)
+      from kullanim_rizalari r
      where r.kullanici_id = p_kullanici_id and r.owner_id = p_owner_id and r.riza_turu = p_tur
      order by r.id desc limit 1), false)
 $$;
@@ -218,9 +237,11 @@ end $$;
 alter table riza_metinleri    enable row level security;
 alter table kullanim_rizalari enable row level security;
 
--- service_role da geri alınır (Supabase varsayılanı 'grant all'); yalnız okur ve ekler.
+-- service_role da geri alınır (Supabase varsayılanı 'grant all'). Metni ekler; rıza kaydını YALNIZ okur
+-- (rıza satırını yalnız riza_ver/riza_geri_al ekler: kişinin kendisi, sunucu zamanı, yürürlükteki sürüm).
 revoke all on riza_metinleri, kullanim_rizalari from public, anon, authenticated, service_role;
-grant select, insert on riza_metinleri, kullanim_rizalari to service_role;
+grant select, insert on riza_metinleri to service_role;
+grant select on kullanim_rizalari to service_role;
 grant select on riza_metinleri, kullanim_rizalari to authenticated;
 
 drop policy if exists riza_metinleri_oku on riza_metinleri;
@@ -261,6 +282,13 @@ begin
       v_eksik := v_eksik || ('service_role değiştirir ' || t);
     end if;
   end loop;
+  if has_table_privilege('service_role', 'kullanim_rizalari', 'insert') then
+    v_eksik := v_eksik || 'service_role rıza satırı ekler (başkası adına kanıt üretir)'::text;
+  end if;
+  if exists (select 1 from pg_trigger where tgrelid in ('kullanim_rizalari'::regclass, 'riza_metinleri'::regclass)
+               and tgfoid = 'riza_ekleme_kaydi()'::regprocedure and tgenabled <> 'A') then
+    v_eksik := v_eksik || 'ekleme kaydı tetikleyicisi ALWAYS değil (replica kipinde atlanır)'::text;
+  end if;
   if (select count(*) from pg_trigger where tgrelid = 'kullanim_rizalari'::regclass and not tgisinternal
         and tgfoid = 'riza_ekleme_kaydi()'::regprocedure) <> 2 then
     v_eksik := v_eksik || 'kullanim_rizalari ekleme kaydı tetikleyicisi'::text;

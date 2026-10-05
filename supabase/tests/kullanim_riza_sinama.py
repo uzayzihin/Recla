@@ -4,7 +4,7 @@
 Yalıtılmış veritabanı (<DB>_onay): shim → Supabase varsayılan yetkileri (canlıda anon/authenticated
 public şemadaki her yeni tablo ve fonksiyon için "grant all" alır; göçün revoke'ları ancak böyle sınanır)
 → TÜM göçler (sort -V; 0099'dan hemen önce bir 'eski' işletme + çalışan: göç onlara varsayılan rıza yazmamalı)
-→ kullanim_riza_sinama.sql (tek işlem, ROLLBACK). Çıkış 0 = 47/47 yeşil.
+→ kullanim_riza_sinama.sql (tek işlem, ROLLBACK). Çıkış 0 = 51/51 yeşil.
 Kalıp: isletme_uyelik_sinama.py. Kullanım: kullanim_riza_sinama.py [DB]
 """
 import os, re, shlex, subprocess, sys
