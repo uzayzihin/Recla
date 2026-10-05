@@ -145,8 +145,8 @@ test('4 · kur_r /robots\'u yazmadan önce kayıt bölgesi kapısını çağır�
 
 // ——— 5 · AD KURALI (#139 3. tur ✗ aşırı maske · 4. tur ✗ küçük harf · şef da92227b karar a): kırmızı ikili ————————————————————
 // Ad MASKELENİR: çok kelimeli ad ifadesi harf ayırmadan (ek dahil) · tek ad kelimesi + ad komşusu ya da şirket eki. Sıradan kelime,
-// etiket alıntısı ve büyük harfli kelime başı ("Simgesi") ASLA. Komşusuz tek ad kelimesi ("Sent'e teklif gitti") ad kuralında
-// GİZLENMEZ (şef kararı: büyük harf şartı kalktı); satış günlüğü sayfasının kendi kapısı onu durdurur (test 2).
+// etiket alıntısı ve bağlamsız küçük harfli İngilizce "sent" ASLA. 5. tur (şef): kayıttan türeyen metinde tek ad kelimesi büyük harf ·
+// kesme · satış bağlamıyla da ad ("Sent'e teklif gitti" en baştaki sızıntı). Sabit metin (kayit=False: "Gmail Sent klasörü") kural dışı.
 const PY5 = `
 import json, sys
 sys.path.insert(0, "tools/kur"); sys.path.insert(0, "tools/robot")
@@ -155,14 +155,17 @@ ad = kur_log.ad_kumesi()
 class M:
     def s(self, tr, en): return tr
 MASKELENIR = ["Teklif Sent A.Ş. adına hazırlandı", "Sent Ltd. Şti. dosyası", "teklif sent demiryolu için", "Simge Tur için teklif",
-              "simge tur'un teklifi", "sent demiryolu'na teklif gitti", "SENT DEMİRYOLU LOJİSTİK"]
+              "simge tur'un teklifi", "sent demiryolu'na teklif gitti", "SENT DEMİRYOLU LOJİSTİK",
+              "Sent'e teklif gitti", "sent'e teklif", "SENT A.Ş.", "Sent", "Sentin teklifi", "Sent’in dosyası", "lead sent", "sent offer"]
 ASLA = ["yayımlanan sayfa", "her soruya cevap", "üst köşe simgesi", "H9 EN etiketi 'sent' → 'dispatched' oldu", "başka yerlerde anılma",
-        "Soruya cevap", "Yayımlanan sayfa", "Simgesi değişti", "Gmail Sent klasörü", "Sent items", "Logistics Operator Dashboard"]
+        "Soruya cevap", "Yayımlanan sayfa", "the email was sent yesterday", "was sent to the team"]
+SABIT = ["Gmail Sent klasörü", "Sent items", "Logistics Operator Dashboard", "Simgesi değişti"]
 def kart(metin):
     say = {}
     h = sayfa._alan_html(M(), {"metin": metin, "kaynak": {"belge": "gecmis", "satir": 1, "zaman": None}}, say, igneler=ad)
     return h, say.get("igne", 0)
-out = {"yayim_ad": "yayim" in ad, "sent_ad": "sent" in ad, "komsusuz": [kur_log.ad_maske(x, ad) for x in ("Sent'e teklif gitti", "Sentin teklifi")],
+out = {"yayim_ad": "yayim" in ad, "sent_ad": "sent" in ad, "sabit": {x: kur_log.ad_maske(x, ad, kayit=False) for x in SABIT},
+       "sabit_kayitta": {x: kur_log.ad_maske(x, ad) for x in SABIT},
        "maskelenir": {x: kur_log.ad_maske(x, ad) for x in MASKELENIR}, "asla": {x: kur_log.ad_maske(x, ad) for x in ASLA},
        "kart_ad": kart("Teklif Sent A.Ş. adına hazırlandı"), "kart_ozet": kart("H9 EN etiketi 'sent' → 'dispatched' oldu"),
        "bolge_ozet": kur_log.kayit_bolge_sorunlari('<section class="bolum" id="kalici"><p>H9 EN etiketi \\'sent\\' → \\'dispatched\\'</p></section>', ad)}
@@ -178,15 +181,17 @@ test('5 · ad kümesi yalnız satış adları ("sent" içinde, görev kelimesi "
   assert.equal(O5.yayim_ad, false);
 });
 
-test('5 · kırmızı ikili: ad (Sent A.Ş. · Sent Ltd. Şti. · sent demiryolu · Simge Tur · küçük harf + ek · BÜYÜK İ) MASKELENİR', (t) => {
+test('5 · kırmızı ikili: ad (Sent\'e teklif · sent\'e teklif · SENT A.Ş. · Sent · Sentin · bağlam · sent demiryolu · Simge Tur · BÜYÜK İ) MASKELENİR', (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   for (const [x, [m, n]] of Object.entries(O5.maskelenir)) assert.ok(n >= 1 && !/Sent|Simge/i.test(m.replace(/████/g, '')) && m.includes('████'), `${x} → ${m}`);
 });
 
-test('5 · kırmızı ikili: sıradan kelime (büyük harfli dahil) · \'sent\' etiketi · Gmail Sent ASLA maskelenmez (sayaç 0)', (t) => {
+test('5 · kırmızı ikili: sıradan kelime · \'sent\' etiketi · bağlamsız küçük harfli İngilizce "sent" ASLA maskelenmez (sayaç 0)', (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   for (const [x, [m, n]] of Object.entries(O5.asla)) assert.ok(n === 0 && m === x, `${x} → ${m} (${n})`);
-  for (const [m, n] of O5.komsusuz) assert.equal(n, 0, `komşusuz tek ad kelimesi ad kuralında gizlenmez (şef kararı a): ${m}`);
+  for (const [x, [m, n]] of Object.entries(O5.sabit)) assert.ok(n === 0 && m === x, `sabit metin kuralı (kayit=False): ${x} → ${m}`);
+  // kayıttan türeyen metinde büyük harfli tek ad kelimesi ad sayılır (5. tur, güvenli taraf): kural kayıt/sabit ayrımını gerçekten yapıyor
+  for (const [x, [, n]] of Object.entries(O5.sabit_kayitta)) assert.ok(n >= 1, `kayıt kuralı büyük harfi görmüyor: ${x}`);
   const [h, n] = O5.kart_ozet;
   assert.ok(n === 0 && h.includes("'sent'") && !h.includes('████'), h);
   assert.deepEqual(O5.bolge_ozet, [], 'etiket alıntısı kayıt bölgesi kapısını durdurmamalı');
@@ -289,9 +294,11 @@ gercek = sum(len(kur_log.ad_araliklari(v, ad)) for v in alan)
 llms = len(kur_log.ad_araliklari(pathlib.Path("llms.txt").read_text(encoding="utf-8"), ad))
 a, b = sorted(ad)[:2]
 M7 = ["Qx%s Qx%s geçti" % (a, b), "qx%s A.Ş. dosyası" % a, "Zz%s-zz%s" % (a, b)]       # ad kelimesi kelime ORTASINDA, ad komşusu / şirket eki yanında
-ASLA = ["her soruya cevap", "Soruya cevap", "Yayımlanan sayfa", "Simgesi değişti", "üst köşe simgesi", "Gmail Sent klasörü",
-        "Sent items", "Logistics Operator Dashboard", "H9 EN etiketi 'sent' → 'dispatched' oldu"]
+ASLA = ["her soruya cevap", "Soruya cevap", "Yayımlanan sayfa", "üst köşe simgesi", "the email was sent yesterday",
+        "H9 EN etiketi 'sent' → 'dispatched' oldu"]
+SABIT = ["Gmail Sent klasörü", "Sent items", "Logistics Operator Dashboard", "Simgesi değişti"]
 asla = {x: len(kur_log.ad_araliklari(x, ad)) for x in ASLA + M7}
+asla.update({"sabit: " + x: len(kur_log.ad_araliklari(x, ad, kayit=False)) for x in SABIT})
 # M10b: kur_cevap gerçek basımı, llms.txt'ye elle eklenmiş küçük harfli ad satırı → DURMALI, dosya değişmemeli
 import kur_cevap
 d = pathlib.Path(tempfile.mkdtemp(prefix="recla-llms-kapi-"))

@@ -220,8 +220,15 @@ def kayit_bolgeleri(html_metin):
 #         ("Sent A.Ş." · "Ltd." · "Şti."). Komşusuz tek kelime ad değildir: cümle başındaki sıradan kelime ("Simgesi değişti") ve
 #         etiket alıntısı ("'sent'") ████ olmaz. Bilinen sonuç (şef kararı): komşusuz tek kelime adın kısa biçimi ("Sent'e teklif
 #         gitti") bu kuralla gizlenmez; satış günlüğü sayfasının kendi kapısı (_metin_kapisi, alt dize) onu yine durdurur.
+#   · 5. tur (şef da92227b, denetçiden önce): yukarıdaki bedel kabul edilmedi; "Sent'e teklif gitti" en baştaki sızıntının kendisi.
+#     (3) KAYITTAN TÜREYEN metinde (kayit=True, varsayılan: kalıcı/koşu kartı · koşu başlığı · kalici/pano/kosular.json · llms.txt ·
+#         kayıt bölgesi) tek ad kelimesi şu üçünden BİRİYLE de ad sayılır: büyük harfle başlıyor ("Sent", "Sentin", "SENT") · kesme
+#         işaretiyle ek almış ("sent'e", "Sent’in") · yanındaki kelime satış bağlamı (SATIS_BAGLAM: teklif · görüşme · aday · iş ortağı
+#         · lead · offer · call …). Sabit metin (kayit=False; app/index.html "Gmail Sent klasörü") bu kuralın dışında: kapılar onu taramaz.
+#         Kesmesiz küçük harfli ek ("simgesi") bağlamsız ad sayılmaz: Türkçe ek sıradan kelimeden ayrılamaz.
 _AD_TOKEN = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
 _AD_ARA = re.compile(r"[\s\-]*$")
+SATIS_BAGLAM = ("teklif", "gorusme", "aday", "ortag", "ortak", "lead", "offer", "call", "proposal", "prospect", "blueprint", "karne")
 _SIRKET_EKI = re.compile(r"[\s,]*(?:A\.\s?Ş\.?|AŞ|A\.S\.|Ltd\.?|Şti\.?|Sti\.)(?![^\W_])", re.I)
 
 class AdKume(frozenset):
@@ -253,8 +260,8 @@ def ad_kumesi():
 def _ad_tek(igneler):
     return igneler if isinstance(igneler, AdKume) else ad_kume(igneler)
 
-def ad_araliklari(metin, tek):
-    """Metindeki ad kelimelerinin (başlangıç, bitiş) aralıkları; kural yukarıda."""
+def ad_araliklari(metin, tek, kayit=True):
+    """Metindeki ad kelimelerinin (başlangıç, bitiş) aralıkları; kural yukarıda. kayit=False: sabit metin (kural 3 yok)."""
     if not metin or not tek:
         return []
     toks = [(m.start(), m.end(), m.group(0)) for m in _AD_TOKEN.finditer(metin)]
@@ -268,23 +275,27 @@ def ad_araliklari(metin, tek):
                     and all(bitisik[i + j] for j in range(n - 1)):
                 sec.update(range(i, i + n))
     ad = [any(k.startswith(g) for g in tek) for k in kok]
+    baglam = [any(k.startswith(w) for w in SATIS_BAGLAM) for k in kok]
     for i, (a, b, t) in enumerate(toks):                      # (2) tek ad kelimesi + bağlam
         if not ad[i] or i in sec:
             continue
         if (i > 0 and ad[i - 1] and bitisik[i - 1]) or (i + 1 < len(toks) and ad[i + 1] and bitisik[i]) \
                 or _SIRKET_EKI.match(metin, b):
             sec.add(i)
+        elif kayit and (t[0].isupper() or "'" in t or "’" in t or (i > 0 and baglam[i - 1] and bitisik[i - 1])
+                        or (i + 1 < len(toks) and baglam[i + 1] and bitisik[i])):
+            sec.add(i)
     return [toks[i][:2] for i in sorted(sec)]
 
-def ad_maske(metin, tek, gizli="████"):
+def ad_maske(metin, tek, gizli="████", kayit=True):
     """Ad kelimelerini ████ yapar. Dönüş (metin, gizlenen sayısı)."""
-    ar = ad_araliklari(metin, tek)
+    ar = ad_araliklari(metin, tek, kayit)
     for a, b in reversed(ar):
         metin = metin[:a] + gizli + metin[b:]
     return metin, len(ar)
 
-def ad_var(metin, tek):
-    return bool(ad_araliklari(metin, tek))
+def ad_var(metin, tek, kayit=True):
+    return bool(ad_araliklari(metin, tek, kayit))
 
 # Yayımlanan kayıt dosyaları (5 Eki, #139 denetçi 2. tur ✗): /robots kartındaki maske JSON'a gitmiyordu; recla.app/robots/kalici.json
 # herkese açık. Kayıttan türeyenler (kalici · pano · robots/<rol>/kosular.json) alt dize kuralıyla taranır (maske tools/robot/kalici.py
