@@ -17,6 +17,7 @@ import {
 } from "./anthropic-kapi.ts";
 // geminiGenerate gövdeyi KVKK maskesinden geçirir (maske.js); gerçek kod onunla koşar.
 import { maskeKur } from "./maske.js";
+import { rolIstegi } from "./model-rol.js";
 
 const INDEX = new URL("./index.ts", import.meta.url);
 const kaynak = readFileSync(INDEX, "utf8");
@@ -81,6 +82,7 @@ function fonksiyonKaynagi(ad: string): string {
 
 function callClaudeKur(env: Record<string, string | undefined>) {
   const sayac = { geminiFetch: 0, anthropicFetch: 0, kurulan: 0, create: 0 };
+  const istekler: any[] = [];
   const sahteFetch = async (url: string) => {
     if (String(url).includes("generativelanguage.googleapis.com")) {
       sayac.geminiFetch++;
@@ -92,7 +94,7 @@ function callClaudeKur(env: Record<string, string | undefined>) {
   const anthropicKapi = anthropicKapisiKur({
     olustur: () => {
       sayac.kurulan++;
-      return { messages: { create: async () => { sayac.create++; return { content: [{ type: "text", text: "ÜCRETLİ" }] }; } } };
+      return { messages: { create: async (p: any) => { sayac.create++; istekler.push(p); return { content: [{ type: "text", text: "ÜCRETLİ" }] }; } } };
     },
     env: envDen(env),
     kaydet: () => {},
@@ -100,20 +102,22 @@ function callClaudeKur(env: Record<string, string | undefined>) {
   const js = stripTypeScriptTypes(
     fonksiyonKaynagi("geminiGenerate") + "\n" + fonksiyonKaynagi("callClaude"),
   );
+  // GEMINI_API_KEY hâlâ verilir: kod ortak anahtarı yeniden okursa "işletme anahtarı yok" sınaması kırmızı olur.
   const fab = new Function(
     "fetch", "GEMINI_API_KEY", "GEMINI_MODEL_FAST", "SANDBOX_MOCK_REPLY",
-    "anthropicKapi", "AnthropicKapaliHatasi", "console", "maskeKur",
+    "anthropicKapi", "AnthropicKapaliHatasi", "console", "maskeKur", "rolIstegi",
     `${js}\nreturn callClaude;`,
   );
   const sessiz = { log() {}, error() {}, warn() {} };
   const callClaude = fab(
-    sahteFetch, "sahte-gemini", "gemini-2.5-flash-lite", "SANDBOX",
-    anthropicKapi, AnthropicKapaliHatasi, sessiz, maskeKur,
+    sahteFetch, "sahte-master", "gemini-2.5-flash-lite", "SANDBOX",
+    anthropicKapi, AnthropicKapaliHatasi, sessiz, maskeKur, rolIstegi,
   );
-  return { callClaude, sayac };
+  return { callClaude, sayac, istekler };
 }
 
-const cagri = { model: "claude-sonnet-5", system: "s", ownerBlock: "o", user: "u" };
+// İşletmenin kendi Gemini anahtarı (BYO) olan çağrı: Gemini 403 → kapıya düşer.
+const cagri = { rol: "taslak", system: "s", ownerBlock: "o", user: "u", geminiKey: "isletme-anahtari" };
 
 test("gerçek callClaude: Gemini 403 + bayrak YOK → Anthropic 0, sabit yanıt hatası", async () => {
   const { callClaude, sayac } = callClaudeKur({ ANTHROPIC_API_KEY: "sahte" });
@@ -135,6 +139,26 @@ test("gerçek callClaude: bayrak 'true' → düşüş çalışır (test boş de�
   const { callClaude, sayac } = callClaudeKur({ ANTHROPIC_FALLBACK_ENABLED: "true", ANTHROPIC_API_KEY: "sahte" });
   assert.equal(await callClaude(cagri), "ÜCRETLİ");
   assert.deepEqual(sayac, { geminiFetch: 1, anthropicFetch: 0, kurulan: 1, create: 1 });
+});
+
+test("ortak ücretsiz Gemini anahtarı yolu 0: işletme anahtarı yoksa Gemini'ye istek yok, bayrak kapalı → Anthropic 0", async () => {
+  const { callClaude, sayac } = callClaudeKur({ ANTHROPIC_API_KEY: "sahte" });
+  const { geminiKey: _, ...anahtarsiz } = cagri;
+  await assert.rejects(callClaude(anahtarsiz), AnthropicKapaliHatasi);
+  assert.deepEqual(sayac, { geminiFetch: 0, anthropicFetch: 0, kurulan: 0, create: 0 });
+});
+
+test("işletme anahtarı yok + bayrak 'true' → doğrudan rolün Claude modeli (Gemini 0)", async () => {
+  const { callClaude, sayac, istekler } = callClaudeKur({ ANTHROPIC_FALLBACK_ENABLED: "true", ANTHROPIC_API_KEY: "sahte" });
+  const { geminiKey: _, ...anahtarsiz } = cagri;
+  assert.equal(await callClaude(anahtarsiz), "ÜCRETLİ");
+  assert.deepEqual(sayac, { geminiFetch: 0, anthropicFetch: 0, kurulan: 1, create: 1 });
+  // İstek rol tablosundan: taslak → Sonnet 5, düşünme kapalı (kısa sınırda düşünce cevabı yemesin).
+  assert.equal(istekler[0].model, "claude-sonnet-5");
+  assert.deepEqual(istekler[0].thinking, { type: "disabled" });
+  assert.equal(await callClaude({ ...anahtarsiz, rol: "siniflama", maxTokens: 256 }), "ÜCRETLİ");
+  assert.equal(istekler[1].model, "claude-haiku-4-5");
+  assert.equal(istekler[1].thinking, undefined);
 });
 
 test("kapsam: index.ts'te her Anthropic çağrısı kapı değişkeninden, modül yükünde istemci yok", () => {

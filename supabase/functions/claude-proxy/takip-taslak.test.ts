@@ -245,7 +245,7 @@ function dongu(blokBasi: string): string {
 }
 const ADLAR = ["admin", "o", "stale", "staleDays", "ownerSettings", "emailChan", "batch", "sysIdNow", "sysIdSched",
   "GEMINI_API_KEY", "GEMINI_MODEL_FAST", "ownerGeminiKey", "geminiGenerate", "isSandbox", "SANDBOX_MOCK_REPLY",
-  "anthropicKapi", "MODEL_LIGHT", "takipTaslagiYaz", "takipYazilabilirMi"];
+  "anthropicKapi", "rolIstegi", "takipTaslagiYaz", "takipYazilabilirMi"];
 // adimlar: her tetikten SONRA çağrılır (ör. UI iptali, onay + gönderim)
 async function tetikle(blokBasi: string, n: number, opt: { ayar?: any; sonra?: (db: any, t: number) => void } = {}) {
   const mod = await import("./takip-taslak.ts");
@@ -264,9 +264,10 @@ async function tetikle(blokBasi: string, n: number, opt: { ayar?: any; sonra?: (
   for (let t = 1; t <= n; t++) {
     db.tablo.batches.push({ id: `b${t}`, status: "awaiting_approval" }); // handler döngüden önce yazar
     tur.push(await kos(db, { id: "o1", settings: ayar }, stale, 3, ayar, { id: "c1" }, { id: `b${t}` }, null, null,
-      "sahte", "model", () => null,
+      // 5 Eki 2026: ortak Gemini anahtarı yok; taslak işletmenin kendi anahtarıyla (ownerGeminiKey) gider.
+      "sahte", "model", () => "isletme-anahtari",
       async () => ({ text: "Merhaba, geçen hafta gönderdiğim teklife dönmek istedim; uygun bir zaman var mı?" }),
-      () => false, "", () => null, "model", mod.takipTaslagiYaz, mod.takipYazilabilirMi));
+      () => false, "", () => null, (rol: string) => ({ model: rol }), mod.takipTaslagiYaz, mod.takipYazilabilirMi));
     opt.sonra?.(db, t);
   }
   const canliBekleyen = (id: string) => db.tablo.messages.filter((m) => m.lead_id === id && m.status === "drafted" &&
