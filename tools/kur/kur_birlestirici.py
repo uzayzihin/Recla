@@ -62,6 +62,12 @@ def asistan(sina=False):
 
 RC_SAYFA = ('zincir/index.html', 'developers/index.html')
 # B6: ortak katmanı olmayan Recla sayfaları (/zincir/<site> başka marka: konmaz)
+# Tur 2 main birleşimi (5 Eki): üreticisi bloğu basmayan veri sayfaları (kur_r · kur_hareket · kur_log). Yeniden basımda rc-proto
+#   (pb2-css · bb-css · pb2-site) düşüyordu (ppb-palet F1 · tek-kars); blok tek-son'da 9 sayfada hakkimizda'nınkiyle bayt eşitti.
+#   Zincirde üreticilerden sonra, kur_tek_son'dan önce koşar.
+RC_SAYFA += ('robots.html', 'robots/kadro/index.html', 'robots/hareket/index.html', 'robots/satis/log/index.html',
+             'robots/site/log/index.html', 'robots/kurulum/log/index.html', 'robots/organizasyon/log/index.html',
+             'robots/musteri-bulma/log/index.html')
 ROBOT_SAYFA = ()
 # E mentor-rk (2 Eki, şef kararı · onarım 1): /app/runkeyboard listeden çıktı. Katman o sayfada veri çekmiyordu (10 sn sonra da
 #   'veri okunuyor…', tuval boş) ve kareli zemini getiriyordu; sayfa /app'in Claude iPhone dilinde, katmansız (test/e-mentor-rk).

@@ -194,6 +194,169 @@ def _dizinler(ad):
 KAMU_HARIC = re.compile(r"^(?:node_modules|\.git|test|tools|supabase|docs|outputs|infra|n8n|geo/system-builder|robots/[^/]+/log"
                         r"|robots/hareket)(?:/|$)")
 _KAMU = None
+# 5 Eki (#139 denetçi ✗, şef da92227b): aynı ilke sayfa İÇİNDEKİ kayıt bölgelerine de uygulanır. /robots'un kalıcı koşular bölümü
+# (sayfa.py KOK_ID "kalici") ve hareket bölümü (kur_hareket, id "hareket") kayıttan basılır: bir koşu özeti ("H9 EN etiketi 'sent'
+# → 'dispatched'") /robots görünür metnine girince satış iğnesi "sent" kamu kelimesi sayıldı ve adın kısa biçimi ("Sent", "Sent'e …",
+# "Sent A.Ş.") TR + EN katmanından geçti. Kayıt bölgesi kamu metnine girmez; ayrıca kur_r bu bölgede iğne geçerse basımı durdurur.
+KAYIT_BOLGE = re.compile(r'<section class="bolum[^"]*" id="(?:kalici|hareket)"[^>]*>.*?</section>', re.S)
+
+# Günlük sayfasının kalıcı koşular bölümü (tools/robot/sayfa.py log_bolumu, id "kalici-kosular"): _metin_kapisi onu AD KURALIYLA tarar.
+KALICI_KOSU = re.compile(r'<section class="bolum" id="kalici-kosular">.*?</section>', re.S)
+
+def kayit_bolgeleri(html_metin):
+    """Sayfanın kayıttan basılan bölgeleri (ham HTML parçaları)."""
+    return KAYIT_BOLGE.findall(html_metin)
+
+# ——— AD KURALI (5 Eki, #139 denetçi 3. tur ✗ · şef da92227b): ad maskesi ve ad kapıları TEK kuraldan ——————————————————————
+# 3. turda maske alt dizeyle arıyordu: 9 gizlenen parçanın 1'i addı; "yayımlanan" · "soruya" · "simgesi" ve 'sent' etiket alıntısı
+# ████ oldu, sayaç onları "müşteri adı" saydı. Kural:
+#   · Ad kümesi YALNIZ satış günlüğünün tek kelime iğneleri (KelimeIgne): aday/işletme adları satışın blueprint · teklif · karne
+#     dizinlerinden gelir. Öteki robotların iğneleri (dal adı "austin", görev kelimesi "yayim", "korumasi") ad değildir; onlar
+#     günlük sayfasının kendi kapısında kalır.
+#   · Eşleşme KELİME BAŞINDA: kelimenin ortasında aranmaz ("soruya" ⊅ "ruya"). Ek ve kesme işareti adın parçasıdır ("Sent'e",
+#     "Sentin", "Sent’in").
+#   · 4. tur (denetçi ✗ · şef kararı a): büyük harf şartı KALDIRILDI. Küçük harfli tam ad ("si███ t██'a teklif") 37/47 kapılardan
+#     geçiyordu. İki kural, ikisi de harf ayırmaz (katla: İ/ı dahil):
+#     (1) AD İFADESİ: satış gizli değerlerinin 2-4 kelimelik ifadeleri (en az bir kelimesi ad kelimesiyle başlar; 174 ifade). Metinde
+#         aynı kelime dizisi (ayraç boşluk/tire, son kelimede ek serbest) geçerse ifadenin bütün kelimeleri ad sayılır.
+#     (2) TEK AD KELİMESİ yalnız bağlamla: yanındaki kelime de ad kelimesiyse ("sent demiryolu") ya da ardından şirket eki geliyorsa
+#         ("Sent A.Ş." · "Ltd." · "Şti."). Komşusuz tek kelime ad değildir: cümle başındaki sıradan kelime ("Simgesi değişti") ve
+#         etiket alıntısı ("'sent'") ████ olmaz. Bilinen sonuç (şef kararı): komşusuz tek kelime adın kısa biçimi ("Sent'e teklif
+#         gitti") bu kuralla gizlenmez; satış günlüğü sayfasının kendi kapısı (_metin_kapisi, alt dize) onu yine durdurur.
+#   · 5. tur (şef da92227b, denetçiden önce): yukarıdaki bedel kabul edilmedi; "Sent'e teklif gitti" en baştaki sızıntının kendisi.
+#     (3) KAYITTAN TÜREYEN metinde (kayit=True, varsayılan: kalıcı/koşu kartı · koşu başlığı · kalici/pano/kosular.json · llms.txt ·
+#         kayıt bölgesi) tek ad kelimesi şu üçünden BİRİYLE de ad sayılır: büyük harfle başlıyor ("Sent", "Sentin", "SENT") · kesme
+#         işaretiyle ek almış ("sent'e", "Sent’in") · yanındaki kelime satış bağlamı (SATIS_BAGLAM: teklif · görüşme · aday · iş ortağı
+#         · lead · offer · call …). Sabit metin (kayit=False; app/index.html "Gmail Sent klasörü") bu kuralın dışında: kapılar onu taramaz.
+#         Kesmesiz küçük harfli ek ("simgesi") bağlamsız ad sayılmaz: Türkçe ek sıradan kelimeden ayrılamaz.
+_AD_TOKEN = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
+_AD_ARA = re.compile(r"[\s\-]*$")
+SATIS_BAGLAM = ("teklif", "gorusme", "aday", "ortag", "ortak", "lead", "offer", "call", "proposal", "prospect", "blueprint", "karne")
+_SIRKET_EKI = re.compile(r"[\s,]*(?:A\.\s?Ş\.?|AŞ|A\.S\.|Ltd\.?|Şti\.?|Sti\.)(?![^\W_])", re.I)
+
+class AdKume(frozenset):
+    """Tek ad kelimeleri (frozenset) + .ifade: çok kelimeli ad ifadeleri (katlanmış kelime demetleri)."""
+    ifade = frozenset()
+
+def ad_kume(tek, ifade=()):
+    k = AdKume(katla(g) for g in tek if katla(g))
+    k.ifade = frozenset(tuple(x) for x in ifade)
+    return k
+
+def ad_ifadeleri(gizli, tek):
+    """Gizli değerlerin (KelimeIgne dışı) 2-4 kelimelik tam ifadeleri; en az bir kelimesi bir ad kelimesiyle başlar."""
+    out = set()
+    for g in gizli:
+        if isinstance(g, KelimeIgne):
+            continue
+        w = katla(g).split()
+        if 2 <= len(w) <= 4 and any(t.startswith(a) for t in w for a in tek):
+            out.add(tuple(w))
+    return frozenset(out)
+
+def ad_kumesi():
+    """Satış günlüğünün tek kelime ad iğneleri (katlanmış) + çok kelimeli ad ifadeleri (.ifade)."""
+    gizli = OKU["satis"]()["gizli"]
+    tek = frozenset(katla(g) for g in gizli if isinstance(g, KelimeIgne) and katla(g))
+    return ad_kume(tek, ad_ifadeleri(gizli, tek))
+
+def _ad_tek(igneler):
+    return igneler if isinstance(igneler, AdKume) else ad_kume(igneler)
+
+def ad_araliklari(metin, tek, kayit=True):
+    """Metindeki ad kelimelerinin (başlangıç, bitiş) aralıkları; kural yukarıda. kayit=False: sabit metin (kural 3 yok)."""
+    if not metin or not tek:
+        return []
+    toks = [(m.start(), m.end(), m.group(0)) for m in _AD_TOKEN.finditer(metin)]
+    kok = [(katla(t).split() or [""])[0] for _, _, t in toks]
+    bitisik = [bool(_AD_ARA.match(metin[toks[i][1]:toks[i + 1][0]])) for i in range(len(toks) - 1)]
+    sec = set()
+    for f in getattr(tek, "ifade", ()):                       # (1) ad ifadesi
+        n = len(f)
+        for i in range(len(toks) - n + 1):
+            if all(kok[i + j] == f[j] for j in range(n - 1)) and kok[i + n - 1].startswith(f[-1]) \
+                    and all(bitisik[i + j] for j in range(n - 1)):
+                sec.update(range(i, i + n))
+    ad = [any(k.startswith(g) for g in tek) for k in kok]
+    baglam = [any(k.startswith(w) for w in SATIS_BAGLAM) for k in kok]
+    for i, (a, b, t) in enumerate(toks):                      # (2) tek ad kelimesi + bağlam
+        if not ad[i] or i in sec:
+            continue
+        if (i > 0 and ad[i - 1] and bitisik[i - 1]) or (i + 1 < len(toks) and ad[i + 1] and bitisik[i]) \
+                or _SIRKET_EKI.match(metin, b):
+            sec.add(i)
+        elif kayit and (t[0].isupper() or "'" in t or "’" in t or (i > 0 and baglam[i - 1] and bitisik[i - 1])
+                        or (i + 1 < len(toks) and baglam[i + 1] and bitisik[i])):
+            sec.add(i)
+    return [toks[i][:2] for i in sorted(sec)]
+
+def ad_maske(metin, tek, gizli="████", kayit=True):
+    """Ad kelimelerini ████ yapar. Dönüş (metin, gizlenen sayısı)."""
+    ar = ad_araliklari(metin, tek, kayit)
+    for a, b in reversed(ar):
+        metin = metin[:a] + gizli + metin[b:]
+    return metin, len(ar)
+
+def ad_var(metin, tek, kayit=True):
+    return bool(ad_araliklari(metin, tek, kayit))
+
+# Yayımlanan kayıt dosyaları (5 Eki, #139 denetçi 2. tur ✗): /robots kartındaki maske JSON'a gitmiyordu; recla.app/robots/kalici.json
+# herkese açık. Kayıttan türeyenler (kalici · pano · robots/<rol>/kosular.json) alt dize kuralıyla taranır (maske tools/robot/kalici.py
+# ad_maskesi; sonrası 0 olmalı). Sabit metin dosyası llms.txt de aynı AD KURALIYLA, ama üreticisi kur_cevap'ta yazımdan önce taranır
+# (3. tur ◐: kur_r'da bir basım geriden geliyordu; tam kelime kuralı kesmesiz eki "Sentin" geçiriyordu).
+YAYIN_KAYIT_DOSYA = ("robots/kalici.json", "robots/pano.json", "robots/*/kosular.json")
+YAYIN_SABIT_DOSYA = ("llms.txt",)
+
+def _dizgeler(o):
+    if isinstance(o, dict):
+        for v in o.values():
+            yield from _dizgeler(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _dizgeler(v)
+    elif isinstance(o, str):
+        yield o
+
+def yayin_dosya_sorunlari(depo, igneler=None, sabit=True):
+    """Yayımlanan kayıt JSON'larında (her dizge ayrı) ve sabit metin dosyalarında ad kelimesi (AD KURALI): sorun listesi (maskeli).
+    sabit=False: llms.txt taranmaz (kur_r onu üreticisinden ÖNCE koşar; llms.txt kapısı kur_cevap'ta, yazımdan önce)."""
+    depo = pathlib.Path(depo)
+    tek = ad_kumesi() if igneler is None else _ad_tek(igneler)
+    sorun = []
+    for desen in YAYIN_KAYIT_DOSYA:
+        for f in sorted(depo.glob(desen)):
+            for d in _dizgeler(json.loads(f.read_text(encoding="utf-8"))):
+                ar = ad_araliklari(d, tek)
+                if ar:
+                    sorun.append("%s: gizli değer %s" % (f.relative_to(depo).as_posix(), maske(katla(d[ar[0][0]:ar[0][1]]))))
+                    break
+    for ad in (YAYIN_SABIT_DOSYA if sabit else ()):
+        f = depo / ad
+        if f.exists():
+            sorun += ["%s: %s" % (ad, x) for x in ad_metin_sorunlari(f.read_text(encoding="utf-8"), tek)]
+    return sorun
+
+def ad_metin_sorunlari(metin, tek=None):
+    """Düz metinde ad kelimesi (AD KURALI): sorun listesi (maskeli). kur_cevap llms.txt'yi yazmadan önce çağırır."""
+    tek = ad_kumesi() if tek is None else tek
+    ar = ad_araliklari(metin, tek)
+    return ["gizli değer %s" % maske(katla(metin[ar[0][0]:ar[0][1]]))] if ar else []
+
+def kayit_bolge_sorunlari(html_metin, igneler=None):
+    """Kayıttan basılan bölgenin görünür metninde bir günlüğün AD İĞNESİ (KelimeIgne: kayıt slug'ının, sitenin sabit metninde geçmeyen
+    ayırt edici tek kelimesi; aday/işletme adının parçası) geçiyorsa sorun listesi (değer maskeli). Genel iğneler (dizin adı, 2+ kelimelik
+    parça, karne kelimesi) günlük sayfasının kendi kapısındadır; kayıt metninde sıradan kelime olarak geçebilirler (5 Eki ölçümü: bu
+    bölgede 12 genel iğne isabeti, hepsi "lead" · "dali" · "onceki" gibi; ad iğnesi isabeti 0). igneler verilmezse beş günlükten toplanır."""
+    tek = ad_kumesi() if igneler is None else _ad_tek(igneler)
+    sorun = []
+    for parca in kayit_bolgeleri(html_metin):
+        d = re.sub(r"<(script|style)\b.*?</\1>", " ", parca, flags=re.S | re.I)
+        metin = html.unescape(re.sub(r"<[^>]+>", " ", d))
+        ar = ad_araliklari(metin, tek)
+        if ar:
+            sorun.append("kayıttan basılan bölümde gizli değer: %s" % maske(katla(metin[ar[0][0]:ar[0][1]])))
+    return sorun
+
 
 def kamu_metni(depo=None):
     """Sitenin basılı sayfalarının görünür metni (katlanmış, sayfalar " " ile bitişik). Elle liste değil, her basımda ölçülür."""
@@ -205,7 +368,8 @@ def kamu_metni(depo=None):
     for f in sorted(kok.rglob("*.html")):
         if KAMU_HARIC.match(f.relative_to(kok).as_posix()):
             continue
-        d = re.sub(r"<(script|style|head)\b.*?</\1>", " ", f.read_text(encoding="utf-8", errors="replace"), flags=re.S | re.I)
+        d = KAYIT_BOLGE.sub(" ", f.read_text(encoding="utf-8", errors="replace"))      # kayıt bölgesi kamu değil (#139)
+        d = re.sub(r"<(script|style|head)\b.*?</\1>", " ", d, flags=re.S | re.I)
         p.append(katla(html.unescape(re.sub(r"<[^>]+>", " ", d))))
     if not "".join(p).strip():
         raise LogDurdu("kamu metni ölçülemedi: %s altında sayfa yok; iğne sıradan kelimeyi ayıramaz, basım DURDU" % kok)
@@ -233,7 +397,7 @@ class KelimeIgne(str):
 IGNE_ISTISNA = {
     "821119d79af8b9fc": ("satış günlüğü EN sözlüğünün iki sabit cümlesi (kaynak izi tabiri + baloncuk ipucu). 2 Eki teklif toplu koşusundaki "
            "bir aday işletme adının 4 harfli parçası bu sıradan kelimenin başında; tam kelime 0 (ölçüm: PR #126 SONUC 'Şef kararı 2').",
-           ("tools/kur/kur_ortak.py:737", "tools/kur/ipucu.py:47")),
+           ("tools/kur/kur_ortak.py:884", "tools/kur/ipucu.py:47")),
 }
 
 
@@ -729,10 +893,25 @@ def _metin_kapisi(ad, doc, m, gizli):
     x = YASAK_KELIME.search(metin)
     if x:
         raise LogDurdu("%s: yasak düğme kelimesi: %r" % (ad, x.group(0)))
-    samanlik = " " + katla(metin) + " "
+    # Kalıcı koşular bölümü (sayfa.log_bolumu) kayıttan basılır: başlıkları kalici.py'de ve sayfa.kosu_html'de TEK AD KURALIYLA
+    # maskelenir (#139 4. tur). Bu bölgede tek kelime iğneler (KelimeIgne) ad değildir ("önizleme" · "Lead" alt dize ile ████ oluyordu);
+    # bölge AD KURALI + düz iğnelerle (dizin · slug parçası · URL-kodlu · sha) taranır. Bölge dışı metin eski kuralla.
+    bolge = [html.unescape(re.sub(r"<[^>]+>", " ", p)) for p in KALICI_KOSU.findall(doc)]
+    samanlik = " " + katla(_metin(KALICI_KOSU.sub(" ", doc), m) if bolge else metin) + " "
     for g in sorted(gizli, key=len, reverse=True):
         if _igne_var(g, samanlik):
             raise LogDurdu("%s: kayıttan gizli bir değer (dizin/slug/dal/sha/ad) basılacaktı: %s" % (ad, maske(katla(g))))
+    if bolge:
+        bsam = " " + katla(" ".join(bolge)) + " "
+        # düz iğnenin tek kelime olanı (alt dizin adı "uretim" gibi) burada sıradan kelimedir; çok parçalı olan (yol · slug · sha) TAM
+        # kelime dizisi olarak taranır (alt dize "lead i" → "lead işletme" sıradan metni durduruyordu)
+        g = next((g for g in gizli if not isinstance(g, KelimeIgne) and len(katla(g).split()) > 1
+                  and " %s " % " ".join(katla(g).split()) in bsam), None)
+        if g:
+            raise LogDurdu("%s: kalıcı koşu bölümünde gizli bir değer (dizin/slug/dal/sha) basılacaktı: %s" % (ad, maske(katla(g))))
+        x = next((x for b in bolge for x in ad_metin_sorunlari(b)), None)
+        if x:
+            raise LogDurdu("%s: kalıcı koşu bölümünde %s" % (ad, x))
     govde = doc.split('<main class="sayfa">', 1)[-1].split("</main>", 1)[0]
     dis = [h for h in re.findall(r'href="([^"]*)"', govde) if h not in IC_BAG | _kalici_bag(ad)]
     if dis:
@@ -905,12 +1084,12 @@ def _kalici_robot(ad):
     return (KS, v, rob) if rob else None
 
 
-def _kalici_bolum(m, ad, gizli):
+def _kalici_bolum(m, ad):
     x = _kalici_robot(ad)
     if not x:
         return ""
     KS, v, rob = x
-    return KS.log_bolumu(m, KS.kosular(v["depo"], ad), rob, gizli, gomulu=True)   # iğneler başlıkta da ████; saatler <time> dışı
+    return KS.log_bolumu(m, KS.kosular(v["depo"], ad), rob, ad_kumesi(), gomulu=True)   # başlıkta AD KURALI (#139 4. tur); saatler <time> dışı
 
 
 def _kalici_css(ad):
@@ -943,7 +1122,7 @@ def sayfa(ad, v):
              '<p class="duz">' + ne + "</p>"
              '<div class="log-sayi">' + sayi + "</div></section>"
              + _liste(m, v["satirlar"], ad)
-             + _kalici_bolum(m, ad, v["gizli"])
+             + _kalici_bolum(m, ad)
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu kayıt neyi kanıtlar, neyi kanıtlamaz", "What this record proves and what it does not") + "</h2>"
              + "".join('<p class="duz">' + S(tr, en) + " " + k(*ids) + "</p>" for tr, en, ids in notlar)
              # Kaynak izi lejantı (PR #47 2. tur, öz-denetim 20260923-103148 bulgu 2): günlüklerin çipleri de "bir daha dokun:
@@ -1087,6 +1266,11 @@ def sina_kurulum_vaka():
     return sonuc
 
 
+# Robota özel kırmızı izler (4 Eki, #138 · şef da92227b koşulu): kayıt dizini slug'ından türeyen işletme adının bütünü DURMALI
+# (20261002-114641-blueprint-sent-demiryolu-lojistik). Tek kelime iğnesinin sıradan olup olmadığını kamu_kelimeleri() ölçer
+# (şef kararı 4); ad elle istisnaya düşmez, bu kırmızı onu sınar.
+OZEL_KIRMIZI = {"satis": [("işletme adı (slug parçaları)", "Sent Demiryolu Lojistik")]}
+
 def sina():
     """Her robot için yeşil (gerçek veri) GEÇMELİ; her kırmızı iz üç katmanda ayrı ayrı DURMALI.
     İzler kayıttan alınır (dal, sha, model, dizin, slug, işletme adı, görev metni) + lead biçimli ve genel izler.
@@ -1099,7 +1283,7 @@ def sina():
         v = OKU[ad]()
         sayfa(ad, v)                                           # yeşil: istisna yoksa geçti
         bek = dur = 0
-        for etiket, iz in v["kirmizi"] + genel:
+        for etiket, iz in v["kirmizi"] + genel + OZEL_KIRMIZI.get(ad, []):
             serbest = not (YASAK_EK.search(iz) or kur_kosu.YASAK.search(iz) or SHA.search(iz) or "—" in iz
                            or any(_igne_var(g, " " + katla(iz) + " ") for g in v["gizli"]))
             sonuc = [_kirmizi_dene(ad, v, iz, i) for i in range(3)]

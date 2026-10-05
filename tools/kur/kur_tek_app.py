@@ -1539,7 +1539,9 @@ if __name__ == '__main__':
     # bulgu 6: müfredat sayısı recla.app ile aynı formülden (kur_ortak.olcum: Bilinc/kartlar/<alan>/*.md; bitmiş külliyat KAYITLI_KART ile tutmalı).
     #   kur_ortak içe aktarılmaz: modül yüklenirken skill kapısı (KAYITLI_SKILL, şef kararı) bu üreticiyle ilgisiz bir sayıda durdurabiliyor (2 Eki: disk 18 ↔ 17).
     kartlar = K.parents[1] / 'Bilinc' / 'kartlar'
-    kayitli = dict(re.findall(r'"([a-z-]+)": (\d+)', re.search(r'^KAYITLI_KART\s*=\s*\{(.*?)\}', (K / 'tools/kur/kur_ortak.py').read_text(), re.M).group(1)))
+    # #138 (main 5 Eki): elle KAYITLI_KART kalktı; bitmiş alanların kayıtlı sayısı envanterden (kur_ortak._envanter_kart ile aynı kural)
+    kayitli = {a['id']: a['kayit'] for a in json.loads((K / 'tools/kur/envanter-son.json').read_text())['kaynak_alanlari']
+               if a['id'] in ('strategic-marketing', 'ai-automation')}
     for x in kampus['kampus']:
         n = sum(1 for _ in (kartlar / x['klasor']).glob('*.md')) if (kartlar / x['klasor']).is_dir() else 0
         if x['klasor'] in kayitli:

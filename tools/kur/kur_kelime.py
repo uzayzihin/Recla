@@ -159,10 +159,11 @@ def _fis_gorev(m):
 # "prototip" görünür metinde yok: dürüstlük notunda "örnek" etiketi, kayıt metninde işin adı (deneme dalı · örnek sayfa robotu).
 #   Kod adı ve varlık yolu (/prototip/asistan.css · kur_prototip.py · prototip.mjs) ve ölçülmüş sorgu/alıntı dokunulmaz.
 PROTOTIP_KALIP = (("prototip dalına", "deneme dalına"), ("prototip dalları", "deneme dalları"), ("prototip dalı", "deneme dalı"),
-                  ("Prototip dalı", "Deneme dalı"), ("prototip robotu", "örnek sayfa robotu"), ("tek prototip", "tek örnek site"))
+                  ("Prototip dalı", "Deneme dalı"), ("prototip robotu", "örnek sayfa robotu"),
+                  ("Prototip Robotu", "Örnek Sayfa Robotu"), ("tek prototip", "tek örnek site"))   # tur 2: basılı tek-son günlük başlığı (f2dca9e6)
 _PROTO_EK = {"": "örnek", "i": "örneği", "e": "örneğe", "in": "örneğin", "ini": "örneğini", "ine": "örneğine", "inde": "örneğinde",
              "iyle": "örneğiyle", "imiz": "örneğimiz", "te": "örnekte", "ten": "örnekten", "teki": "örnekteki", "ler": "örnekler",
-             "leri": "örnekleri", "lerini": "örneklerini", "lerin": "örneklerin", "lere": "örneklere", "lerde": "örneklerde", "lerle": "örneklerle",
+             "leri": "örnekleri", "lerini": "örneklerini", "lerin": "örneklerin", "lere": "örneklere", "lerde": "örneklerde", "lerle": "örneklerle", "lerine": "örneklerine",
              "li": "örnekli", "dir": "örnektir", "tir": "örnektir"}
 PROTOTIP = re.compile(r"(?<![\w/.\-])(Prototip|prototip|PROTOT[İI]P)([a-zçğıöşü]*)(?![\w/\-]|\.[A-Za-z])")
 

@@ -53,7 +53,7 @@ test('kırmızı: tek sayfada elle yazılmış ayrı sayı → denetçi kapısı
   const n = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8')).ek.find((e) => e.id === 'kanit').parca.find((p) => p.id === 'hukum').sayi;
   const y0 = readFileSync(path.join(tmp, 'yatirimci.html'), 'utf8');
   const y = /sayımı: \d+ kontrol/.test(y0) ? y0.replace(/sayımı: (\d+) kontrol/, (m, d) => `sayımı: ${+d + 31} kontrol`)
-    : y0.replace(/\d+ hükümden \d+'\S+ geçti \(\d+ Eyl \d\d:\d\d\)/, `30 Eyl 14:07 sayımı: ${n + 31} kontrol`);
+    : y0.replace(/\d+ hükümden \d+'\S+ geçti \(\d+ [A-ZÇĞİÖŞÜ][a-zçğıöşü]{2} \d\d:\d\d\)/, `30 Eyl 14:07 sayımı: ${n + 31} kontrol`);
   assert.notEqual(y, y0, 'kırmızı örnek uygulanamadı');
   writeFileSync(path.join(tmp, 'yatirimci.html'), y);
   const r = spawnSync('python3', ['tools/kur/denetci_sayi.py', '--sina', '--kok', tmp], { cwd: KOK, encoding: 'utf8' });

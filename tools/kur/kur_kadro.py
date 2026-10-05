@@ -955,7 +955,7 @@ def hiyerarsi_kapisi(h):
 
 # ——— 6 · kaynak alanları ——————————————————————————————————————————————————————————————————————————————
 def kaynaklar(m, v, k, kim, bitmis=None, iz=None):
-    """bitmis: okuması bitmiş alanların kimlikleri (kur_ortak.KAYITLI_KART); verilirse cümle ikiye ayırır. iz: (TR, EN) sayfanın
+    """bitmis: okuması bitmiş alanların kimlikleri (kur_ortak.KART_BITMIS); verilirse cümle ikiye ayırır. iz: (TR, EN) sayfanın
     kaynak izi sayı cümlesi (kur_r'de yer tutucu); hero'dan buraya alındı: alan adları tepeden önce görünmez (şef 25 Eyl 23:4x)."""
     ka = v["kaynak_alanlari"]
     sira = ["strategic-marketing", "ai-automation", "business-mastery", "profit-systems"]

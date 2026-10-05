@@ -245,3 +245,30 @@ test('/ robot sayısı 0; yatırımcıda robot sayısı yalnız kanıt bölümü
   assert.match(y.slice(bas, son), /href="\/robots#sayim-kurali"/);
   assert.doesNotMatch(y.match(/<title>([^<]*)<\/title>/)[1], /\d+\s*robot/);
 });
+
+// llms_bolum muafiyeti (şef 9ee1f5db, 5 Eki 07:2x · PR #130): yalnız /cevap/llms-txt… sayfasında, llms.txt bölüm başlıklarının tam
+// listesini basan 3 yerde. Muafsız "ajan" 3 · muaflı 0 · muaf parça 3; öteki her K51 sayfasında llms_bolum muaf parçası 0.
+const LLMS_MUAF_KOS = `
+import sys, os, json, pathlib
+sys.path.insert(0, os.path.join(${JSON.stringify(KOK)}, 'tools', 'kur'))
+import k51
+kok = pathlib.Path(${JSON.stringify(KOK)}); m = k51.muaf_oku()
+def parca(doc):
+    T = k51.isaretli(doc); met, _ = k51._muaf_metinleri({"llms_bolum": m.get("llms_bolum", [])}); sil = k51._muaf_konumlari(T, met)
+    return sum(1 for i in range(len(sil)) if sil[i] and (i == 0 or not sil[i - 1]))
+ad = "cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo.html"; doc = (kok/ad).read_text(encoding="utf-8")
+m2 = {k: v for k, v in m.items() if k != "llms_bolum"}
+oteki = {f: parca((kok/f).read_text(encoding="utf-8")) for f in k51.varsayilan_dosyalar() if f != ad}
+print("LLMS " + json.dumps({"basliklar": m.get("llms_bolum"), "llms_txt": k51.llms_basliklari(), "muafli": len(k51.sorunlar(doc, ad, m)),
+      "muafsiz_ajan": len([x for x in k51.sorunlar(doc, ad, m2) if x.startswith("ajan")]), "parca": parca(doc),
+      "oteki": {f: n for f, n in oteki.items() if n}}, ensure_ascii=False))
+`;
+test('K51 llms_bolum muafiyeti yalnız /cevap/llms-txt sayfasında, tam bölüm listesinin 3 yerinde (muafsız ajan 3 → muaflı 0)', () => {
+  const k = py(['-c', LLMS_MUAF_KOS]);
+  const m = (k.stdout || '').match(/^LLMS (.*)$/m);
+  assert.ok(m, k.stdout + k.stderr);
+  const o = JSON.parse(m[1]);
+  assert.deepEqual(o.basliklar, o.llms_txt, 'muaf listesi llms.txt başlıklarıyla birebir değil');
+  assert.equal(o.muafli, 0); assert.equal(o.muafsiz_ajan, 3); assert.equal(o.parca, 3);
+  assert.deepEqual(o.oteki, {}, 'llms_bolum muafiyeti başka sayfada da geçiyor');
+});

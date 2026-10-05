@@ -138,7 +138,7 @@
        {
         "tur": "p",
         "tr": "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
-        "en": "You're called once. If there's no answer, one reminder, then it stops.",
+        "en": "You're called once. If there's no answer, one reminder the same day, then it stops.",
         "iz": [
          "y4NFj4Nv"
         ]
@@ -288,7 +288,6 @@
   ]
  },
  "birebir": [
-  "Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır.",
   "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.",
   "Alıcı kaçağı teşhisi: on beş dakikalık görüşme.",
   "Hangisinin kurulacağı teşhiste önerilir.",
@@ -310,7 +309,7 @@
   "Once for one firm; no obligation.",
   "Name, phone, business name.",
   "You're called once.",
-  "If there's no answer, one reminder, then it stops.",
+  "If there's no answer, one reminder the same day, then it stops.",
   "The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search."
  ],
  "sayi_kaynak": {

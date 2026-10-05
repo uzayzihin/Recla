@@ -6,13 +6,15 @@ Sayfayı elle düzenlemek yanlıştır; bir sonraki basımda kaybolur. Metni ya 
 ## Nasıl basılır
 
 ```bash
+python3 tools/kur/envanter.py --yaz tools/kur/envanter-son.json   # kadro sayıları (envanter değiştiyse sayfalar AYNI değişiklikte basılır: test/envanter-kapisi)
+python3 tools/robot/kalici.py && python3 tools/robot/pano.py && python3 tools/robot/sayfa.py --log   # kalıcı robotlar: veri + 16 günlük (ÖNCE bunlar; kur_log ve kur_r okur)
+python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü; site · satis'e kalıcı koşular bölümü); kur_r ve kur_hareket günlüğün son satırını okur: ÖNCE bu
 python3 tools/kur/bas.py                      # index.html + yatirimci.html
 python3 tools/kur/kur_r.py robots.html        # robots.html
-python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçevesi + AA renkleri
-python3 tools/kur/kur_log.py                  # robots/<ad>/log/index.html × 5 (yapım günlüğü; site · satis'e kalıcı koşular bölümü)
-python3 tools/robot/kalici.py && python3 tools/robot/pano.py && python3 tools/robot/sayfa.py --log   # kalıcı robotlar: veri + 16 günlük (ÖNCE bunlar; kur_log ve kur_r okur)
+python3 tools/kur/kur_hareket.py              # robots/hareket/index.html (günlüklerin son satırını basar; kur_cerceve'den ÖNCE: sitemap lastmod onu okur)
 python3 tools/kur/kur_vaka.py                 # vaka/<slug>/index.html (anonim; adlı sürüm yalnız izin dosyasıyla)
 python3 tools/kur/kur_cevap.py                # cevap/<slug>.html × 12 + cevaplar.html + vaka/recla-geo (GEO cevap sayfaları; --sina · --dayanak)
+python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçevesi + AA renkleri + sitemap lastmod · SON: öteki sayfaların dateModified'ını okur (önce koşarsa 'Tek kaynak ayrıştı' ile durur)
 python3 tools/kur/kur_logo.py --bas            # site simgeleri = üçgen (icon.svg): favicon.ico + og-cover.png işareti + logo-ucgen.sha256 (--denetle · --sina)
 python3 tools/kur/kimlik_ekle.py <kimlik>...  # baloncuk sözlüğüne eksik kaynak izini KARTTAN ekler (--yenile: adı karttan tazeler; "Lesson" düşer)
 python3 tools/kur/kur_portal.py               # recla.app/<işletme>: kartı olan her işletme, müşteri kartından (kaç portal: --liste; sınama: --sina); kur_musteri'nin kilitli portallarına ve portal-haric.json'daki yollara dokunmaz
@@ -61,8 +63,8 @@ RECLA_HEDEF=/bir/yol python3 tools/kur/bas.py
 
 | Kapı | Nerede | Kural |
 |---|---|---|
-| Bitmiş külliyat | `kur_ortak.olcum()` | kart sayısı kayıtla tutmalı (`KAYITLI_KART`: Strategic Marketing 191 · AI Automation 320). Tutmazsa `OlcumDurdu` |
-| Kurulu sistem | `kur_ortak.olcum()` · `kur_r` KAPI 1 | Sayı ELLE YAZILMAZ (2 Eki): `KAYITLI_SKILL = len(skill_envanteri())` = `Robotlar/*/skills/*/SKILL.md` eksi `BEKLEYEN_SKILL` (envanter.py 'skill' kuralı). Elle 16'da kalan sabit 2 Eki'de diskte 19 olunca bütün basımı durdurmuştu. Şef kararı iki yerde: beceri sayıya girmesin → `BEKLEYEN_SKILL`'e adı ve sebebiyle; sayıya giren her beceri `/robots`'ta satır ister (kur_r KAPI 1, yoksa `/robots` BASILMAZ). Listedeki yol diskte yoksa liste bayattır, `OlcumDurdu`; kurulu beceri 0 ise `OlcumDurdu` |
+| Bitmiş külliyat | `kur_ortak.olcum()` KAPI 1 | Alan ADLA tanımlı (`KART_BITMIS`: strategic-marketing · ai-automation; kullanıcı tanımı 22 Eyl), sayı ELLE YAZILMAZ (4 Eki, #138): diskteki kart sayısı envanterin kaydıyla (`envanter-son.json` · `kaynak_alanlari`) birebir tutmalı. Tutmazsa `OlcumDurdu`; büyüme ölçüldüyse `envanter.py --yaz`. Envanter ölçerken (`RECLA_ENVANTER_OLCUYOR`) kapı koşmaz |
+| Kurulu sistem | `kur_ortak.olcum()` · `kur_r` KAPI 1 | Sayı ELLE YAZILMAZ (2 Eki): `KAYITLI_SKILL = len(skill_envanteri())` = `Robotlar/*/skills/*/SKILL.md` eksi `BEKLEYEN_SKILL`. Elle 16'da kalan sabit 2 Eki'de diskte 19 olunca bütün basımı durdurmuştu. `BEKLEYEN_SKILL` de elle yazılmaz (4 Eki, #138, şef: "elle karar YOK"): SKILL.md'sinin ilk başlığı (`# …`) "taslak" diyen beceri bekler (`tools/kur/disk_sayim.py`, kapısız; `envanter.py` aynısını okur). Sayıya giren her beceri `/robots`'ta satır ister (kur_r KAPI 1, yoksa `/robots` BASILMAZ). Listedeki yol diskte yoksa liste bayattır, `OlcumDurdu`; kurulu beceri 0 ise `OlcumDurdu` |
 | Geçersiz CSS | `kur_ortak.css_kapisi()` | `<style>` içinde `#` + boşluk ile başlayan satır **0**. Python yorumu CSS'e sızarsa ayrıştırıcı ardındaki kuralı da düşürür |
 | Ölü çip | `kur_ortak.cip_kapisi()` (her sayfa; `/robots` kendi sözlüğüyle) | sayfada anılan her ders kimliği sözlükte olmalı |
 | Karne sızıntısı | `kur_karne.kapi()` + `kur_ortak.karne_sayfa_kapisi()` | karne kaynağındaki işletme/kişi adı ve dizin slug'ı sayfada 0 |
@@ -94,10 +96,10 @@ Sayfadaki **hiçbir sayı elle yazılmaz**. Hepsi `kur_ortak.olcum()`'dan:
 
 | Sayı | Nasıl |
 |---|---|
-| ders kartı (511) | `Bilinc/kartlar/{strategic-marketing,ai-automation}/*.md` sayımı |
+| ders kartı (511) | `Bilinc/kartlar/{strategic-marketing,ai-automation}/*.md` sayımı; envanter kaydıyla birebir (KAPI 1) |
 | içerikli (508) | `kart − kaldirilmis` (türetilir) |
-| kaldırılmış (3) | **sabit** `KAYITLI_KALDIRILMIS`; diskten türetilemiyor, kaynağı `01-DURUM` |
-| kurulu sistem (türetilir) | `kur_ortak.skill_envanteri()`: `Robotlar/*/skills/*/SKILL.md` sayımı, `BEKLEYEN_SKILL` hariç (2 Eki: 19) |
+| kaldırılmış (3) | **türetilir** (4 Eki, #138): `disk_sayim.kaldirilmis_kart()`: bitmiş alanlardaki kartın üst 8 satırında `> … yayından kaldırılmış` alıntı satırı (içeriksiz kart). 22 Eyl'de düz metin taraması 10 veriyordu (kaldırmayı ANLATAN kartlar), bu yüzden sabitlenmişti |
+| kurulu sistem (türetilir) | `kur_ortak.skill_envanteri()`: `Robotlar/*/skills/*/SKILL.md` sayımı, başlığı taslak diyen beceriler hariç (`disk_sayim`; 4 Eki: 21 − 2 = 19) |
 | robot · `/yatirimci` kanıt bölümü · `/robots` | **`olcum()`'dan değil**: kadro envanteri `envanter-son.json` → `sayilar.robot`, `kur_ortak.kadro_sayimi()` (`kur_kadro.oku()`, envanter kapısı; geçmezse sayfa BASILMAZ). Sayfa sayıyı envanterin günüyle basar ("robot (26 Eyl)", "26 Eyl envanteri"): kesitin anından ayrı ölçüm. 26 Eyl'e dek / ve /yatirimci `KADRO`'daki `KIMLIK.md` sayımından "3 robot" diyordu; `olcum()["robot"]` ve `["ust_rol"]` kalktı. Kapı: `test/sayi-esligi.test.mjs` 7 (rakamla her robot sayısı = envanter; yazıyla "üç robot" DUR) · K51 (27 Eyl): / robot sayısı basmaz (sayaç "3 adım"), /yatirimci yalnız kanıt bölümünde (kadro + sayım kuralı + koşu), başlığı "üç adım" |
 | adım (3) | `len(ROL)` yazıyla (`kur_ortak.adim_sayisi()`): şemanın düğümleri organized · optimized · systemized adımdır, robot değil ("Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra …", `adim_cumlesi()`; K51 kalıbı birebir). 26 Eyl'e dek "üç robot", #78'de "üç hizmet hattı" idi |
 | kayıtlı koşu | `Robotlar/*/kayit/<zaman damgası>` benzersiz sayımı (denetçide yalnız `hukum.json` yazmış dizin) |

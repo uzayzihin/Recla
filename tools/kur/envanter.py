@@ -12,7 +12,7 @@ sahipleri yuzlerce belki binlerce robot ve sistem var." · "hangi robotun ajanla
     python3 tools/kur/envanter.py --sina           # kırmızı/yeşil sınama, geçici kopyada (gerçek kayda ve depoya yazmaz)
 
 Katmanlar (sayfada bu sırayla, KATMAN; kullanıcı 25 Eyl 23:0x-23:2x): TEPE = The Reader · The Run Keyboard (ikisi birlikte TEK robot)
-· Recla (şef) · One Key Robotu · Recla'nın asistan robotları; sonra adlı robotlar · işçi ve öteki asistan robotlar
+· Recla · lider robot (şef) · One Key Robotu · Recla'nın asistan robotları; sonra adlı robotlar · işçi ve öteki asistan robotlar
 · sistemler · araçlar ve sahipleri · numaralı robotlar (6. Robot; "1–5. Robot · zamanla açıklanacak") · kaynak alanları.
 Kullanıcı (birebir): "hiyerarsi de The Reader - The Run Keyboard - Reader Robot - One Key - Reader Asistanlari bunlardan once hicbir
 zaman bir baska robot once gelemez" · "The Run Keyboard ... ikisinin birlesimi 1 adet robot ediyor ikisi de tek basina bir robot degil"
@@ -120,8 +120,8 @@ ROL = {
       "Ayrı ajanların bulgularını tek dosyada birleştirir ve sistemleri robotlara yerleştirir.",
       "Merges the findings of separate agents into one file and places systems onto robots.", ()),
   "konusma_okuyucu": ("Konuşma okuyucu", "Conversation reader",
-      "Şefin konuşma kayıtlarını okur; kararları, istekleri ve açık kalanları çıkarır.",
-      "Reads Recla's conversation records and extracts decisions, requests and what is still open.", ()),
+      "Lider robotun konuşma kayıtlarını okur; kararları, istekleri ve açık kalanları çıkarır.",
+      "Reads the lead robot's conversation records and extracts decisions, requests and what is still open.", ()),
   "yazar": ("Yazım ajanı", "Writing agent",
       "Taslak, değişiklik gövdesi, tablo ya da belge yazar; gönderim yapmaz.",
       "Writes drafts, change descriptions, tables or documents; it sends nothing.", ()),
@@ -401,9 +401,9 @@ def rol_ozeti(kosular):
 # Metin sözlüğü: (TR ad, EN ad, TR ne yapar, EN ne yapar). Cümle tanım dosyasının kendi tanımından (dosya:satır `tanim` alanında);
 # sözlükte olmayan yeni robot basılır ama "ne yaptığı bu sözlükte henüz yazılı değil" der (uydurma cümle yok).
 ROBOT_METIN = {
-  "reader-claude": ("Recla · şef", "Recla",
-      "Recla; PCS Yazılım’ın ve Recla.app’in yönetici asistan robotu: işi tek sonuçlu görevlere böler, asistan robotlarını koşturur, çıkan işi ayrı bir denetçiye kontrol ettirir.",
-      "Recla; PCS Yazılım’s and Recla.app’s executive assistant robot: it splits work into single-outcome tasks, runs its assistant robots and has a separate auditor check the result."),
+  "reader-claude": ("Recla · lider robot", "Recla · lead robot",
+      "Recla’nın lider robotu; PCS Yazılım’ın ve Recla.app’in yönetici asistan robotu: işi tek sonuçlu görevlere böler, asistan robotlarını koşturur, çıkan işi ayrı bir denetçiye kontrol ettirir.",
+      "Recla’s lead robot; PCS Yazılım’s and Recla.app’s executive assistant robot: it splits work into single-outcome tasks, runs its assistant robots and has a separate auditor check the result."),
   "organizasyon": ("Organizasyon robotu · denetçi", "Organisation robot · auditor",
       "Görev fişini, denetimi ve insan onayı kapısını tutar; her değişikliği fişiyle karşılaştırıp hükmünü yazar.",
       "Keeps the task brief, the audit and the human approval gate; it checks every change against its brief and writes a verdict."),
@@ -643,6 +643,7 @@ def _kur_log(kok):
     """Günlük sayfalarının okuyucuları (kur_log.OKU): satır = gün · saat · iş türü · hüküm, hepsi sabit sözlükten. Ölçüm kökü
     envanterinkiyle aynı olsun diye ortam ayarlanır; içe aktarma kur_ortak'ın kapılarını da koşturur (durursa envanter de durur)."""
     os.environ["RECLA_OLCUM_KOK"] = str(kok)
+    os.environ["RECLA_ENVANTER_OLCUYOR"] = "1"   # kur_ortak KAPI 1 (kart ↔ envanter kaydı) envanterin kendisini kilitlemesin (#138)
     sys.path.insert(0, str(KUR))
     import kur_log
     return kur_log
@@ -699,7 +700,7 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
     son_sef = max((o["son"] for o in sef if o["son"]), default=None)
     son24 = sum(1 for a in ajan_listesi if a["sahip"] == "reader" and a["zaman"] and (an - a["zaman"]).total_seconds() < 86400)
     ekle("reader-claude", kok/"Bilinc/orkestra/00-SEF.md", r"Orkestra Şefi", "calisiyor" if yakin(son_sef) else "kurulu",
-         kosu=len(sef), birim=("Recla oturumu", "Recla sessions"), son=son_sef,
+         kosu=len(sef), birim=("lider robot oturumu", "lead robot sessions"), son=son_sef,
          olctu=("son 24 saatte %d asistan robot koşusu başlattı" % son24, "started %d assistant robot runs in the last 24 hours" % son24),
          ogrendi=SERBEST, sonraki=SERBEST)
 
@@ -888,10 +889,10 @@ SISTEM_METIN = {   # akış ve üretici dışındaki sistemler: kimlik (ya da ö
   "veritabani:goc": ("Veritabanı", "Database", "Uygulamanın ve robotların verisi; göçlerle kurulur.", "The app's and the robots' data, built through migrations."),
   "launchd:app.recla.hareket": ("Hareket toplayıcısının zamanlayıcısı", "The activity collector's schedule",
                                 "Toplayıcıyı on beş dakikada bir çalıştırır.", "Runs the collector every fifteen minutes."),
-  "kanca:sessionstart:gundogumu": ("Gündoğumu kancası", "Sunrise hook", "Şef oturumu açılınca durumu ve kuralları oturuma basar.",
-                                   "When a Recla session opens, it prints the state and the rules into it."),
-  "kanca:userpromptsubmit:reader-move": ("Recla Move kancası", "Recla Move hook", "Açılış sözü yazılınca, hangi klasörde olursa olsun, gündoğumunu basar.",
-                                         "When the opening phrase is typed, it prints the sunrise briefing in any folder."),
+  "kanca:sessionstart:gundogumu": ("Gündoğumu kancası", "Sunrise hook", "Lider robot oturumu açılınca durumu ve kuralları oturuma basar.",
+                                   "When a lead robot session opens, it prints the state and the rules into it."),
+  "kanca:userpromptsubmit:reader-move": ("Recla Move kancası", "Recla Move hook", "“Recla Move” yazılınca, hangi klasörde olursa olsun, gündoğumunu basar.",
+                                         "When “Recla Move” is typed, it prints the sunrise briefing in any folder."),
   "actions:followup-cron": ("Takip tetiği", "Follow-up trigger", "Takip ucunu zamanla tetiklerdi; işini akış devraldı.", "Used to trigger follow-ups on a schedule; a flow took over."),
   "actions:gmail-poll": ("Gelen kutusu yoklaması", "Inbox poll", "Gelen kutusunu zamanla yoklardı; işini akış devraldı.", "Used to poll the inbox on a schedule; a flow took over."),
   "actions:queued-retry-cron": ("Bekleyen mesaj tetiği", "Queued message trigger", "Bekleyen mesajları zamanla denerdi; işini akış devraldı.", "Used to retry queued messages on a schedule; a flow took over."),
@@ -903,7 +904,7 @@ SISTEM_GRUP = {"n8n": ("Otomasyon akışları", "Automation flows"), "veritabani
                "uretici": ("Site üreticileri", "Site generators"), "zamanli": ("Zamanlı işler ve kancalar", "Scheduled jobs and hooks"),
                "skill": ("Hizmet dosyaları", "Service files")}
 SISTEM_DURUM = {"acik": ("açık", "on"), "kapali": ("kapalı", "off"), "depoda": ("yalnız depoda, canlı listede yok", "in the repository only, not in the live list"),
-                "kurulu": ("kurulu", "installed"), "onay": ("kurulu, sayıya girmesi şef onayı bekliyor", "installed; counting it awaits Recla's approval"),
+                "kurulu": ("kurulu", "installed"), "onay": ("kurulu, sayıya girmesi lider robot onayı bekliyor", "installed; counting it awaits the lead robot's approval"),
                 "yuklu": ("zamanlanmış, yüklü", "scheduled and loaded"), "yuklenmedi": ("depoda, yüklenmedi", "in the repository, not loaded"),
                 "zamanlayici_kapali": ("kurulu, zamanlayıcısı kapalı", "installed, its schedule is off"),
                 "emekli": ("emekli", "retired"), "eski": ("eski sürüm, canlıda yok", "old version, not live")}
@@ -962,17 +963,18 @@ def sistemler(kok=KOK, liste=None, ev=None):
         acik = re.search(r"^\s*schedule\s*:", t, re.M) is not None
         ekle("zamanli", "actions:" + y.stem, "acik" if acik else "zamanlayici_kapali", _rel(y))
     # skill: Robotlar/*/skills/*/SKILL.md; kurulu sayısına şef kararıyla girenler (kur_ortak.BEKLEYEN_SKILL dışındakiler)
-    bekleyen = _bekleyen_skill()
+    bekleyen = _bekleyen_skill(kok)
     for f in sorted((kok/"Robotlar").glob("*/skills/*/SKILL.md")):
         yol = str(f.parent.relative_to(kok/"Robotlar"))
         ekle("skill", "skill:" + yol, "onay" if yol in bekleyen else "kurulu", "$/Robotlar/" + yol + "/SKILL.md")
     return s
 
-def _bekleyen_skill():
-    """kur_ortak.BEKLEYEN_SKILL'i kaynağından okur (içe aktarmadan: kur_ortak içe aktarılınca ölçüm kapılarını koşturur)."""
-    t = (KUR/"kur_ortak.py").read_text(encoding="utf-8")
-    m = re.search(r"^BEKLEYEN_SKILL = \{(.*?)^\}", t, re.M | re.S)
-    return set(re.findall(r'^\s*"([^"]+)":', m.group(1), re.M)) if m else set()
+def _bekleyen_skill(kok=KOK):
+    """Bekleyen beceriler: kur_ortak.BEKLEYEN_SKILL ile AYNI kural, tek kaynaktan (disk_sayim: SKILL.md başlığı taslak diyor; 4 Eki
+    #138 · şef: "BEKLEYEN listesi de diskten/tek kaynaktan türesin"). disk_sayim kapısızdır; kur_ortak içe aktarılmaz."""
+    sys.path.insert(0, str(KUR))
+    import disk_sayim
+    return set(disk_sayim.bekleyen_skill(pathlib.Path(kok)/"Robotlar"))
 
 
 # ——— 5 · araçlar ve sahipleri ———————————————————————————————————————————————————————————————————————
@@ -1095,7 +1097,7 @@ TEPE_ROBOT = {"run-keyboard": "the-reader", "reader-robot": "reader-claude", "on
 # İnsan olan yalnız The Reader (6. Robot ve 1-5. Robot, kullanıcı 25 Eyl 23:0x: "bunlar insan degil").
 INSAN_METIN = {
   "the-reader": ("The Reader · The Run Keyboard", "The Reader · The Run Keyboard",
-      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, The Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Recla ile iç içedir. The Run Keyboard'un kendi işi: The Reader'ın yazıp Enter'a bastığı her mesajı Recla'ya iletir. Tuşun arkasındaki robot hareketi kayda geçer; bugünkü Enter sayısı aşağıda.",
+      "İkisi birlikte tek robottur; ikisi de tek başına robot değildir. The Reader, Run Keyboard'un başındaki insan ve sistemin kök anahtarıdır: hesabı o açar, “evet”i o verir; gerisini robotlar yapar. The Run Keyboard, Recla ile iç içedir. The Run Keyboard'un kendi işi: The Reader'ın yazıp Enter'a bastığı her mesajı Recla'ya iletir. Tuşun arkasındaki robot hareketi kayda geçer; bugünkü Enter sayısı aşağıda.",
       "The two together are one robot; neither is a robot on its own. The Reader is the person at the Run Keyboard and the system's root key: they open the accounts and give the “yes”; the robots do the rest. The Run Keyboard is interlocked with Recla. What The Run Keyboard itself does: it carries every message The Reader types and sends with Enter to Recla. The robot activity behind the key goes on the record; today's Enter count is below."),
 }
 TEPE_METIN = {
@@ -1164,7 +1166,7 @@ def sira_kapisi(veri):
         raise EnvanterDurdu("sıra: katman 0'da yalnız The Reader durur, bulunan %r. YAZILMADI" % ins)
     k = veri.get("katman") or []
     if k[:len(TEPE)] != TEPE or [x.get("id") for x in veri.get("tepe", [])] != TEPE:
-        raise EnvanterDurdu("sıra: tepe The Reader · The Run Keyboard · Recla · One Key · Recla'nın asistanları olmalı, bulunan %r. YAZILMADI" % k[:len(TEPE)])
+        raise EnvanterDurdu("sıra: tepe The Reader · The Run Keyboard · Recla · lider robot · One Key · Recla'nın asistanları olmalı, bulunan %r. YAZILMADI" % k[:len(TEPE)])
     if sorted(k) != sorted(KATMAN) or not (k.index("arac") < k.index("numarali") < k.index("kaynak")):
         raise EnvanterDurdu("sıra: numaralı robotlar araçlardan sonra, kaynak alanlarından önce olmalı: %r. YAZILMADI" % k)
     cakisan = set(ins) & {x.get("id") for x in veri.get("numarali", [])}
@@ -1854,7 +1856,7 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
             ekle("motor", f.name)
     for f in sorted(list((kok/"Masters").glob("00-*.py")) + list((kok/"Masters").glob("*.command"))):
         ekle("masters", f.name)
-    bekleyen = _bekleyen_skill()
+    bekleyen = _bekleyen_skill(kok)
     for f in sorted((kok/"Robotlar").glob("*/skills/*/SKILL.md")):
         r, sk = f.parent.parent.parent.name, f.parent.name
         ekle("skill", "%s (%s)" % (sk, r), "onay" if "%s/skills/%s" % (r, sk) in bekleyen else "kurulu")
@@ -1970,10 +1972,10 @@ EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "fis": ("fiş", "briefs"), "etiket": ("iş akışı etiketi", "workflow labels"), "gorev_txt": ("başsız koşu görev dosyası", "headless run task files"),
   "kart": ("kaynak kaydı (kart)", "source records (cards)"), "kaynak_klasoru": ("kaynak içeriği klasörü", "source content folders"),
   "hafiza": ("hafıza kaydı", "memory records"), "karar_dosyasi": ("karar dosyası", "decision files"),
-  "kayit": ("robot kayıt klasörü", "robot record folders"), "rapor": ("rapor", "reports"), "hukum": ("denetçi kontrolü", "auditor checks"),
+  "kayit": ("robot kayıt klasörü", "robot record folders"), "rapor": ("rapor", "reports"), "hukum": ("denetçi hükmü", "auditor verdicts"),
   "tablo": ("tablo", "tables"), "sitemap": ("site haritasındaki adres", "addresses in the sitemap"), "rewrite": ("yönlendirme", "rewrites"),
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
-  "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("Recla oturumu", "Recla sessions"), "isci": ("işçi oturumu", "worker sessions"),
+  "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("lider robot oturumu", "lead robot sessions"), "isci": ("işçi oturumu", "worker sessions"),
   "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("iş ortağı kaydı", "business partner records", "business partner record"),
 
   "portal": ("iş ortağı portalı", "business partner portals", "business partner portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),

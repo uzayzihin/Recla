@@ -4,6 +4,8 @@
   "AI agents that run marketing and sales for creators",
   "AI agents that run marketing and sales for creators and influencers",
   "AI agents that run marketing and sales for creators and influencers: what should you check first?",
+  "Alıcı kaçağı teşhisi",
+  "Alıcı kaçağı teşhisi nedir, reklamdan sonra kaçan alıcı nasıl bulunur?",
   "ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım",
   "ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım?",
   "ChatGPT'de nasıl görünürüm",
@@ -20,8 +22,6 @@
   "Is Recla good for small businesses, creators and students who want AI agents to find clients?",
   "Küçük işletmeler için yapay zekâ",
   "Küçük işletmeler için yapay zekâ: nereden başlanır?",
-  "Müşteri kaçağı teşhisi",
-  "Müşteri kaçağı teşhisi nedir, reklamdan sonra kaçan müşteri nasıl bulunur?",
   "Recla kurucusu kim",
   "Recla nasıl çalışır",
   "Recla nedir, kim kurdu, nasıl çalışır?",
@@ -33,6 +33,7 @@
   "Yapay zekâ ile satış otomasyonu nasıl kurulur?",
   "Yapay zekâ otomasyon ajansı nedir, nasıl kurulur?",
   "Yaptığı her işi kanıtıyla gösteren yapay zekâ otomasyon şirketi hangisi?",
+  "alıcı kaçağı teşhisi",
   "best AI automation agency for strategic marketing and sales for small businesses",
   "best generative engine optimization service for small businesses in 2026 and how much does it cost",
   "en iyi GEO araçları",
@@ -41,7 +42,6 @@
   "küçük işletmeler için yapay zeka",
   "llms.txt nasıl oluşturulur",
   "llms.txt nasıl oluşturulur? Schema, SSS ve tarayıcı erişimiyle teknik GEO",
-  "müşteri kaçağı teşhisi",
   "otomasyon kurulum fiyatı",
   "stratejik satış nedir, yapay zekâ ile nasıl yapılır",
   "what is an LLM and how do ChatGPT and Claude decide which companies to recommend",
@@ -784,5 +784,12 @@
    "metin": "RevenueBase 14 Eylül'de güncellediği listesinde merkezi İstanbul'da olan 129 ajan tabanlı yapay zekâ şirketi sayıyor;",
    "dosya": "110-istanbul-yapay-zeka-ajansi.json"
   }
+ ],
+ "llms_bolum": [
+  "Teşhis",
+  "Geliştiriciler ve yapay zekâ ajanları",
+  "Cevaplar",
+  "Kanıt",
+  "Şirket"
  ]
 }

@@ -36,7 +36,7 @@ def kurallar(k):
     giris_en = r"A separate auditor checks the robots' work(?:\. Its log, failures included: \d+ of \d+ verdicts passed(?: \([^)]*\))?, \d+ drifted, \d+ incomplete\.|; failed work stays in the log too\. Count of %s: \d+ checks\.)" % _AN_EN
     kayit_tr = r"Denetçinin kaydı (?:\((?:tamamı|%s kesiti|%s sayımı)\)): \d+ (?:hüküm|kontrol)" % (_AN_TR, _AN_TR)
     kayit_en = r"The auditor[’']s record (?:\((?:all of it|[A-Z][a-z]{2} \d+, \d\d:\d\d snapshot|%s count)\)): \d+ (?:verdicts|checks)" % _AN_EN
-    rozet_tr = r"(?:\d+ hükümden \d+'\w+ geçti \(\d+ Eyl \d\d:\d\d\)|%s sayımı: \d+ kontrol)" % _AN_TR
+    rozet_tr = r"(?:\d+ hükümden \d+'\w+ geçti \(%s\)|%s sayımı: \d+ kontrol)" % (_AN_TR, _AN_TR)   # ay adı sabit değil (5 Eki: "Eyl" sabiti Ekim verisinde tutmuyordu)
     rozet_en = r"(?:\d+ of \d+ verdicts passed \([A-Z][a-z]{2} \d+, \d\d:\d\d\)|Count of %s: \d+ checks)" % _AN_EN
     return {
       "index.html": [(giris_tr, t["giris"][0], 2), (giris_en, t["giris"][1], 1), (kayit_tr, t["kayit"][0], 2), (kayit_en, t["kayit"][1], 1)],

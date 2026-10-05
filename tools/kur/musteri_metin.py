@@ -144,6 +144,15 @@ KORUNAN = [
     ("AI ajanlarıyla müşteri bulan gerçek bir platform", "yapay zekâ cevabının birebir alıntısı (/vaka/recla-geo)", GEO),
     ("hunisinde müşteri kaçağı teşhisi", "yapay zekâ cevabının birebir alıntısı (/vaka/recla-geo)", GEO),
     ("müşteri hizmeti ajanları", "üçüncü tarafın hizmet adı; 'müşteri hizmeti' deyimi kelime değişimiyle bozulur (/cevap/istanbul-yapay-zeka-ajansi)", r"cevap/istanbul-yapay-zeka-ajansi"),
+    # PR #130 main birleşimi (5 Eki): robot günlüğü görev kaydının başlığını birebir basar (kayıt değişmez); #130'un kendi iki görevi
+    # kelimenin KENDİSİNDEN söz ediyor (kullanım değil). Yalnız günlük sayfalarında korunur.
+    ("site geneli görünür 'müşteri' 0", "görev kaydının birebir başlığı, kelimenin kendisinden söz eder (Aşama 1b görevi)", r"robots/[^/]+/log/"),
+    ("görünür müşteri 35→0", "görev kaydının birebir başlığı, kelimenin kendisinden söz eder (Aşama 1 görevi)", r"robots/[^/]+/log/"),
+    ("onarımları: müşteri 0", "denetçi koşu kaydının birebir başlığı, kelimenin kendisinden söz eder (#130 denetimleri)", r"robots/[^/]+/log/"),
+    ("'müşteri' kelimesi sayımı", "içerik koşu kaydının birebir başlığı, kelimenin kendisinden söz eder", r"robots/[^/]+/log/"),
+    ("Kırık sistem 2/3: Müşteri", "sistem koşu kaydının birebir başlığı; devamı maskeli sistem adı (kayıt değişmez)", r"robots/[^/]+/log/"),
+    # /robots "Ne öğrendi" kadro hafızasını birebir basar (Robotlar/kadro/site/HAFIZA.md, 5 Eki PR #130 birleşimi satırı).
+    ("ya da 'müşteri' çevirisi değişince", "site robotu hafıza kaydı birebir, kelimenin kendisinden söz eder", r"^robots\.html$"),
 ]
 
 # Kalanı bilinen ve bu işte çevrilemeyen dosya: /yatirimci teşhis kutusunun örnek çıktısı (data-ornek) canlı teşhis aracının sunucu

@@ -576,9 +576,13 @@ def yer_tutucular(M, hedef=None):
         if "Kanıt" not in bolum:
             dur("llms.txt: '## Kanıt' bölümü yok")
         bolum.insert(bolum.index("Kanıt"), "Cevaplar")
-    LLMS_EN = {"Teşhis": "Diagnosis", "Cevaplar": "Answers", "Kanıt": "Proof", "Şirket": "Company"}
+    # PR #130 (Aşama 1, /developers) llms.txt'e "Geliştiriciler ve yapay zekâ ajanları" bölümünü ekledi; İngilizce ad sitenin kendi
+    # sözü: kur_kucuk.developers() EN satırı "One landing point for developers and AI agents reading Recla" (developers.html:25).
+    LLMS_EN = {"Teşhis": "Diagnosis", "Geliştiriciler ve yapay zekâ ajanları": "Developers and AI agents", "Cevaplar": "Answers",
+               "Kanıt": "Proof", "Şirket": "Company"}
     if any(b not in LLMS_EN for b in bolum):
         dur("llms.txt: bilinmeyen bölüm %s (LLMS_EN'e İngilizce adı eklenmeli)" % [b for b in bolum if b not in LLMS_EN])
+    LLMS_BOLUM[:] = bolum                                  # K51 llms_bolum muafiyeti bu listeyi taşır (k51_muaf)
     d.update({"llms_bolumler_tr": ", ".join(bolum), "llms_bolumler_en": ", ".join(LLMS_EN[b] for b in bolum),
               "llms_bolum_n_tr": O.sayi_yazi(len(bolum)), "llms_bolum_n_en": O.sayi_yazi(len(bolum), True)})
     d["adim_tr"], d["adim_en"] = O.adim_cumlesi()
@@ -1892,6 +1896,7 @@ def gelen_kapisi(hrefler):
 
 K51_MUAF_DOSYA = pathlib.Path("tools")/"kur"/"cevap-k51-muaf.json"
 
+LLMS_BOLUM = []                                            # yer_tutucular() llms.txt'ten okur; k51_muaf llms_bolum'a yazar
 def k51_muaf(M, c_veri, Y):
     """K51 "ajan" muafiyeti (şef kararı (i), 27 Eyl), METNİN TÜRÜYLE: hangi alanı bastığını üretici bilir.
       soru   · ölçülmüş hedef/ek sorunun kendi metni ölçüldüğü dilde (s["soru"][dil]) + sorgu parçaları + başlığın soru başı
@@ -1899,6 +1904,8 @@ def k51_muaf(M, c_veri, Y):
       slug   · sayfa adresi (JSON-LD url, bağlantı)
       olcum  · vaka ölçüm satırları: 3. ölçümün sorguları + Claude 100 sorunun sorgu, alıntı ve firma adları (kamusal_kapisi ile aynı)
       alinti · ek dosyasındaki "k51_alinti" (kaynağı adıyla anılan dış tanım); metin sayfa kaynağında birebir olmalı
+      llms_bolum (şef 9ee1f5db, 5 Eki 07:2x) · llms.txt'in "## " bölüm başlıkları, yer_tutucular()'ın dosyadan okuduğu liste (elle değil);
+               muaf yalnız {llms_bolumler_*} yer tutucusunun bastığı tam birleşik listede (k51.py)
     Sorunun öbür dildeki çevirisi ölçülmüş metin değildir, muaf değil. Recla özneli cümle muafiyetle bile geçmez (k51.py)."""
     soru, slug = [], []
     for s in tum():
@@ -1918,7 +1925,8 @@ def k51_muaf(M, c_veri, Y):
             dur("%s: k51_alinti metni sayfa kaynağında birebir yok: %r" % (dosya, x["metin"][:60]))
         alinti.append({"kaynak": x["kaynak"], "metin": re.sub(r"\s+", " ", duz(x["metin"], Y)).strip(), "dosya": dosya})
     return {"_not": "K51 cevap türü 'ajan' muafiyeti; kur_cevap.k51_muaf basar, elle yazılmaz (tools/kur/k51.py).",
-            "soru": sorted(set(soru)), "slug": sorted(set(slug)), "olcum": sorted(set(olcum)), "alinti": alinti}
+            "soru": sorted(set(soru)), "slug": sorted(set(slug)), "olcum": sorted(set(olcum)), "alinti": alinti,
+            "llms_bolum": list(LLMS_BOLUM)}
 
 def k51_kapisi(ad, doc, muaf):
     try:
@@ -2196,6 +2204,12 @@ def uret(hedef=None, sessiz=False):
     for kalip, sebep in BASILMAZ:
         if kalip.search(katla("\n".join(satir))):
             dur("llms.txt cevap satırlarında basılmaz metin: %s" % sebep)
+    # 5 Eki (#139 3. tur ◐): yayımlanan llms.txt'nin tamamı satış ad kümesiyle (kur_log AD KURALI) YAZIMDAN ÖNCE taranır; kapı kur_r'da
+    # bir basım geriden geliyordu (kur_cevap llms.txt'yi kur_r'dan sonra yazar).
+    import kur_log as _KL
+    _ad = _KL.ad_metin_sorunlari(llms)
+    if _ad:
+        dur("llms.txt: %s" % _ad[0])
     # hepsi kapılardan geçti: yazım en sonda
     for ad, doc, S in son:
         p = hedef/ad
