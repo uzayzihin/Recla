@@ -75,6 +75,12 @@ def coklu():
     A = r'(?:<a [^>]*>|\[)?'          # bağın açılışı (HTML ya da md)
     Z = r'(?:<\\?/a>|\]\([^)]*\))?'  # bağın kapanışı (HTML, JS içi <\/a>, md)
     R = []
+    # K11 (fabrika 4 Eki · A138 VD3XtFoP): iş ortağı sayfasında Recla eylemi kalkar, metin yeniden yazılmaz (kabuk: kur_birlestirici.ORTAK_KABUKSUZ)
+    ORTAK = ['zincir/pcssoft/index.html', 'zincir/pcssoft/marka/index.html', 'zincir/cryptohighway/mentor/index.html']
+    R += [('K11', ORTAK, r'\s*<a class="pill ana" href="/#teshis-formu"><span data-i18n="z2">On beş dakikalık alıcı kaçağı teşhisini al</span></a>', ''),
+          ('K11', ORTAK, r'<div class="cagri"><a class="pill" href="/#teshis-formu"[^>]*>[^<]*</a><p class="cagri-not"[^>]*>[^<]*</p></div>', ''),
+          ('K11', ORTAK, r'<p><a class="ikincil" href="/app#/adim/\d+"[^>]*>[^<]*</a></p>', ''),
+          ('K11', ORTAK, r'(?s)<section class="bolum" aria-labelledby="cagriBaslik">(?:(?!</section>).)*?</section>', '')]
     # C7 · A14: "fiyat sitede yok" cümleleri çıkar, yerine ana sayfa fiyat satırı birebir (METIN-SONUC §3.3; kur_anasayfa_e.FIYAT_TR)
     R += [('C7', CEVAP, re.escape('Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.'), FT),
           ('C7', CEVAP, re.escape('Without the scope a price means nothing, so there are no prices on this page.'), FE),

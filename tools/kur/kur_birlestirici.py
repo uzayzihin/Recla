@@ -228,7 +228,32 @@ def zincir_renk(s):
     return '<style id="zincir-renk">' + ''.join(kural) + '</style>' if kural else ''
 
 
+# K11 (fabrika kararı 4 Eki, plan-anlik/20261004-FABRIKA-KARARLARI-K-U.md · A138 VD3XtFoP "only one conversion goal and one action
+#   for the visitor." · "No distractions, no multiple offers, no competing buttons."): iş ortağı sayfasında Recla kabuğu (ortak çubuk +
+#   "Teşhis al" + çekmece + Recla Beyni) ve Recla eylemi kalkar; tek eylem markanın kendisidir. Sayfanın KENDİ metni ve kendi "Recla"
+#   bağı kalır (S6). Yukarıdaki menü katmanı (2-3 Eki) bu sayfalardan sökülür; blok, yalıtım, renk ezmesi ve yer tutucu birlikte gider.
+ORTAK_KABUKSUZ = ZINCIR_MENU + ('zincir/cryptohighway/mentor/index.html', 'p/sigma-center/index.html')
+
+
+def ortak_kabuk_kaldir(s):
+    """Recla kabuğunu söker (tekrar koşturulabilir): rc-proto bloğu · zincir-menu yalıtımı · zincir-renk · çubuk yer tutucusu."""
+    import re
+    sys.path.insert(0, str(K / 'tools/kur'))
+    from kur_tek_onarim import BAS_YER
+    BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
+    if s.count(BAS) > 1 or s.count(SON) != s.count(BAS): sys.exit('DURDU · ortak kabuk: rc-proto işareti bozuk')
+    if BAS in s:
+        s = s[:s.index(BAS)] + s[s.index(SON) + len(SON):]
+    s = re.sub(RENK_RE, '', s.replace(YALITIM, ''), flags=re.S).replace(BAS_YER, '')
+    return s
+
+
 def zincir_menu_bas(s, blok=None):
+    """K11: iş ortağı sayfası kabuksuz (ortak_kabuk_kaldir). Üreticiler (kur_zincir_*) bunu çağırır; eski menü basımı aşağıda, kullanılmaz."""
+    return ortak_kabuk_kaldir(s)
+
+
+def _zincir_menu_bas_k11_oncesi(s, blok=None):
     """Sayfaya menü bloğunu (</head> öncesi; varsa yenilenir) ve çubuğun yer tutucusunu (<body> hemen arkası) koyar. Tekrar koşturulabilir."""
     import re
     sys.path.insert(0, str(K / 'tools/kur'))
@@ -256,12 +281,12 @@ def zincir_menu_bas(s, blok=None):
 
 def zincir_menu(sina=False):
     blok = zincir_menu_blok(); yaz = []
-    for rel in ZINCIR_MENU:
+    for rel in ORTAK_KABUKSUZ:
         p = K / rel; s = p.read_text(encoding='utf-8'); y = zincir_menu_bas(s, blok)
         if y != s:
             yaz.append(rel)
             if not sina: p.write_text(y, encoding='utf-8')
-    print('zincir menü: %d sayfa · %s %d · blok %d bayt' % (len(ZINCIR_MENU), 'yazılacak' if sina else 'yazıldı', len(yaz), len(blok)))
+    print('ortak kabuk (K11): %d sayfa · %s %d · blok %d bayt' % (len(ORTAK_KABUKSUZ), 'yazılacak' if sina else 'yazıldı', len(yaz), len(blok)))
     return 0 if not (sina and yaz) else 1
 
 

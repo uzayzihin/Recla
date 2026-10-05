@@ -419,10 +419,10 @@ def portal_sayfa(m, p):
              '<div class="sayim">%s</div><div class="cubuk" aria-hidden="true">%s</div>%s</section>'
              % (s["no"], E(ad(s["no"])), p["sayim"]["plan"], str(p["sayim"]["yapildi"]) if p["sayim"]["yapildi"] else "yok",
                 "".join('<span class="isaret %s"><i></i>%s %d</span>' % (d, E(p["durumlar"][d]), p["sayim"][d]) for d in sira),
-                "".join('<i class="c-%s" style="width:%.4g%%"></i>' % (d, 100 * p["sayim"][d] / top) for d in sira), cagri()))
+                "".join('<i class="c-%s" style="width:%.4g%%"></i>' % (d, 100 * p["sayim"][d] / top) for d in sira), ""))   # K11: iş ortağı sayfasında Recla eylemi yok
     g.append('<section class="bolum" aria-labelledby="sBaslik"><div class="sirada"><div class="ust-sat">Sırada</div><h2 id="sBaslik">%d. %s</h2><p>%s</p>'
-             '<div class="kanitlar">%s</div><p><a class="ikincil" href="/app#/adim/%d">Adımı uygulamada aç</a></p></div></section>'
-             % (s["no"], E(ad(s["no"])), E(s["neden"]), kanit([s["kanit"]]), s["no"]))
+             '<div class="kanitlar">%s</div></div></section>'   # K11: Recla /app eylemi (/app/mentor, K10) iş ortağı sayfasında yok
+             % (s["no"], E(ad(s["no"])), E(s["neden"]), kanit([s["kanit"]])))
     g.append('<section class="bolum" aria-labelledby="lBaslik"><h2 id="lBaslik">On iki adım</h2>'
              '<p>Kaynak: CryptoHighway için yazılan pazarlama karar dosyası ve prototip sayfası; ikisinden en yeni değişiklik %s. '
              'Karar dosyası Recla\'nın iç kaydı; adı yazar, bu sayfadan açılmaz.</p><ol class="adim-liste">%s</ol></section>'
@@ -433,8 +433,7 @@ def portal_sayfa(m, p):
     g.append('<section class="bolum" aria-labelledby="sayBaslik"><h2 id="sayBaslik">Bu sayfa neyi saymaz</h2>'
              '<p>«Plan yazıldı» işin yapıldığı demek değil; yalnız kararın yazıya geçtiği demek. «Yapıldı» için adımın çıktısı ve onay kaydı gerekir. Bugün yapıldı: %d. '
              'Mentor\'un kendi adım kaydı: %d.</p></section>' % (p["sayim"]["yapildi"], p["mentor_kaydi"]))
-    g.append('<section class="bolum" aria-labelledby="cagriBaslik">' + cagri("Kendi işin için bu sayfayı istersen",
-             "Teşhis görüşmesinde işinin nereden alıcı kaçırdığına birlikte bakarız.").replace("<h2>", '<h2 id="cagriBaslik">', 1) + "</section>")
+    # K11 (fabrika 4 Eki · A138 VD3XtFoP "only one conversion goal and one action for the visitor."): Recla teşhis çağrısı bölümü çıktı
     g.append(gezin([("CryptoHighway sitesi", "/zincir/cryptohighway"), ("Zincir", "/zincir"),
                     ("Uygulama", "/app"), ("Ana sayfa", "/"), ("Robotlar", "/robots")]))
     g.append('<p class="guncel">Son güncelleme: %s</p>' % E(tarih(p["uretildi"])))
