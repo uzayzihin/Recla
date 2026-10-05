@@ -3,20 +3,20 @@
  "nabiz": {
   "anahtar": "recla",
   "surum": 1,
-  "gonderim": 1791162689765,
-  "z_son": 1791162675765,
+  "gonderim": 1791164231505,
+  "z_son": 1791164166505,
   "aralik_ms": 1000,
   "n": 0,
   "sinif": {},
-  "arac_bugun": 1330,
+  "arac_bugun": 1364,
   "kosan": {
-   "olcum": 1791162689765,
+   "olcum": 1791164231505,
    "esik_sn": 300,
    "tanim": 2,
    "sayim": {
     "lider": 0,
     "cip": 0,
-    "diger": 1,
+    "diger": 2,
     "is_akisi": 0,
     "alt_ajan": 0,
     "onay": 0
@@ -25,11 +25,17 @@
     {
      "tur": "diger",
      "rol": null,
-     "son_sn": 14,
+     "son_sn": 65,
      "o": 691270
+    },
+    {
+     "tur": "diger",
+     "rol": null,
+     "son_sn": 294,
+     "o": 428831
     }
    ],
-   "bosta": 131,
+   "bosta": 130,
    "surec": "proje_dizini",
    "oteki_hesap": {
     "surec": 36,
@@ -37,7 +43,7 @@
    }
   },
   "bugun": {
-   "olcum": 1791162690179,
+   "olcum": 1791164231929,
    "gun": "2026-10-05",
    "tanim": 2,
    "sayim": {
@@ -47,12 +53,12 @@
     "yalniz_gorsel": 0,
     "komut_kaydi": 0,
     "baglam_ozeti": 1,
-    "oturumlar_arasi": 42,
+    "oturumlar_arasi": 44,
     "gorev_bildirimi": 17,
     "kesme": 0,
     "insan_diger": 0,
-    "diger_kayit": 1,
-    "arac_cagrisi": 994,
+    "diger_kayit": 2,
+    "arac_cagrisi": 1028,
     "asistan_arac_cagrisi": 336,
     "fis_denetimi": 0,
     "fis_ret": 0,
@@ -78,19 +84,19 @@
  "sistem": {
   "sayi": 74,
   "liste": 78,
-  "olcum": 1791162690555
+  "olcum": 1791164232335
  },
  "son24": {
-  "olcum": 1791162690556,
+  "olcum": 1791164232336,
   "pencere_sn": 86400,
-  "son_kayit": 1791162656000,
-  "jeton": 3128763343,
-  "yanit": 13765,
-  "cagri": 15171,
-  "git_commit": 243,
-  "git_satir": 28662,
+  "son_kayit": 1791164161000,
+  "jeton": 3132781442,
+  "yanit": 13778,
+  "cagri": 15178,
+  "git_commit": 245,
+  "git_satir": 29373,
   "eylem": 156,
-  "akis_calismasi": 1320,
+  "akis_calismasi": 1329,
   "kaynak": "hareket_defteri"
  }
 }
