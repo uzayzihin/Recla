@@ -206,7 +206,7 @@ IZ = ('<section class="rc-iz">'
   # Sayı ELLE yazılmaz (magician satır 4; öz-denetim 3. tur D8): kur_ortak.olcum()'dan. Metin aynı, yalnız sayının kaynağı.
   # Kaynak izi (kullanıcı kararı 23 Eyl, MEKANIZMA-ADI §3.2). "Her iddianın bir kaynağı var" çıktı: bu sayfada cümle başına
   # çip kapısı yok, "her" yalnız kapısı ölçülmüş yüzeyde yazılır (§3). "511 pazarlama dersi" de çıktı: 511 iki alanın müfredatındaki
-  # kayıt sayısıdır (AI Automation pazarlama değil), dayanağı kart sayımı (KAYITLI_KART kapısı).
+  # kayıt sayısıdır (AI Automation pazarlama değil), dayanağı kart sayımı (kur_ortak KAPI 1: envanter kaydı).
   '<p><b>Kaynak izi:</b> cümlenin yanındaki küçük kod, dayandığı yazılı talimatın kimliği. Recla iki alanın '
   'müfredatındaki %d kaydın hepsini okuyup karta döktü; izler o kartlara gider. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
   '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '+cip("UlyZHxIs","oriy7qVC")+' '

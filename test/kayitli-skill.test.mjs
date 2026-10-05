@@ -20,11 +20,6 @@ const OLCUM = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents'
 const ESKI = 'e4ec8c80';   // main, onarım öncesi (PR #129 birleşmesi)
 const KUR = path.join(DEPO, 'tools', 'kur');
 
-const bekleyen = () => {
-  const t = fs.readFileSync(path.join(KUR, 'kur_ortak.py'), 'utf8');
-  const m = t.match(/^BEKLEYEN_SKILL = \{([\s\S]*?)^\}/m);
-  return new Set([...(m ? m[1] : '').matchAll(/^\s*"([^"]+)":/gm)].map((x) => x[1]));
-};
 const beceriler = (kok) => {
   const r = path.join(kok, 'Robotlar'), out = [];
   for (const a of fs.readdirSync(r)) {
@@ -34,6 +29,10 @@ const beceriler = (kok) => {
   }
   return out;
 };
+// Bekleyen = SKILL.md'sinin ilk başlığı "taslak" diyen beceri (4 Eki #138, şef: "BEKLEYEN listesi de diskten türesin"). Kural burada
+// Python'dan (tools/kur/disk_sayim.py) bağımsız yeniden yazıldı: iki uygulama aynı sonucu vermezse test durur.
+const bekleyen = (k = OLCUM) => new Set(beceriler(k).filter((x) => /taslak/i.test(
+  fs.readFileSync(path.join(k, 'Robotlar', x, 'SKILL.md'), 'utf8').split('\n').find((l) => l.startsWith('# ')) || '')));
 
 const kok = (() => {
   const k = fs.mkdtempSync(path.join(os.tmpdir(), 'recla-kayitli-skill-'));
@@ -43,6 +42,9 @@ const kok = (() => {
   const yeni = path.join(k, 'Robotlar', 'yeni-rol', 'skills', 'ornek');
   fs.mkdirSync(yeni, { recursive: true });
   fs.writeFileSync(path.join(yeni, 'SKILL.md'), '# örnek beceri (test)\n');
+  const tas = path.join(k, 'Robotlar', 'yeni-rol', 'skills', 'taslak-ornek');
+  fs.mkdirSync(tas, { recursive: true });
+  fs.writeFileSync(path.join(tas, 'SKILL.md'), '---\nname: taslak-ornek\n---\n# Örnek süzgeç · taslak\n');
   return k;
 })();
 
@@ -61,8 +63,9 @@ exec(compile(s, ${JSON.stringify(path.join(KUR, 'kur_ortak.py'))}, "exec"), {"__
 });
 
 test('yeşil: bu daldaki kur_ortak aynı kökte durmaz; kurulu sayı = disk eksi BEKLEYEN_SKILL', () => {
-  const b = bekleyen(), disk = beceriler(kok);
+  const b = bekleyen(kok), disk = beceriler(kok);
   assert.ok(disk.includes('yeni-rol/skills/ornek'), 'fikstür becerisi sayılmadı');
+  assert.ok(b.has('yeni-rol/skills/taslak-ornek') && !b.has('yeni-rol/skills/ornek'), 'taslak kuralı fikstürde tutmadı');
   const beklenen = disk.filter((x) => !b.has(x)).length;
   const p = py(`import sys, json; sys.path.insert(0, "tools/kur"); import kur_ortak as k
 print(json.dumps({"skill": k.OLCUM["skill"], "kayitli": k.KAYITLI_SKILL, "skiller": sorted(k.OLCUM["skiller"])}))`);
@@ -71,6 +74,7 @@ print(json.dumps({"skill": k.OLCUM["skill"], "kayitli": k.KAYITLI_SKILL, "skille
   assert.equal(o.skill, beklenen);
   assert.equal(o.kayitli, beklenen);
   assert.ok(o.skiller.includes('yeni-rol/skills/ornek'));
+  assert.ok(!o.skiller.includes('yeni-rol/skills/taslak-ornek'), 'başlığı taslak diyen beceri kurulu sayıldı');
   for (const x of b) assert.ok(!o.skiller.includes(x), `BEKLEYEN_SKILL sayıya girdi: ${x}`);
 });
 

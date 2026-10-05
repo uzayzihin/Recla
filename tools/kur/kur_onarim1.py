@@ -20,7 +20,7 @@ AY_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August
 
 def kart_durumu():
     """Bitmiş iki alan (KAYITLI_KART) + ayrı iki alanın kart sayısı ve son kart günü (diskten)."""
-    biten = dict(ko.KAYITLI_KART)
+    biten = ko._envanter_kart()   # #138: elle KAYITLI_KART yok; envanter-son.json kaynak_alanlari (kur_ortak ile aynı kural)
     ayri = {}
     for q in sorted(ko.KARTLAR.iterdir()):
         if q.is_dir() and q.name not in biten:
@@ -47,8 +47,13 @@ def yamalar():
     Y = []  # (kusur, dosya, eski, yeni)
     n = ko.KAYITLI_SKILL
     # A11 · / "Kurulu 16 sistemin kanıtı" eski basım; kaynak KAYITLI_SKILL (diskten türetilir, #138)
-    Y += [('A11', 'index.html', 'Kurulu 16 sistemin kanıtı', f'Kurulu {n} sistemin kanıtı'),
-          ('A11', 'index.html', 'the 16 installed systems', f'the {n} installed systems')]
+    # main birleşimi (5 Eki): basılı sayı main basımının anındaki diskten gelir (17), KAYITLI_SKILL bugünkü diskten (19) → eski sayı
+    #   sabit 16 değil, sayfadaki sayıdır (yoksa 16); yeni sayı yine tek kaynaktan
+    _ix = (K / 'index.html').read_text(encoding='utf-8') if (K / 'index.html').exists() else ''
+    _e = re.search(r'Kurulu (\d+) sistemin kanıtı', _ix); _e = _e.group(1) if _e else '16'
+    _ee = re.search(r'the (\d+) installed systems', _ix); _ee = _ee.group(1) if _ee else '16'
+    Y += [('A11', 'index.html', f'Kurulu {_e} sistemin kanıtı', f'Kurulu {n} sistemin kanıtı'),
+          ('A11', 'index.html', f'the {_ee} installed systems', f'the {n} installed systems')]
     # A6 · K12: "okuma sürüyor" iddiası kalkar, yerine ölçülmüş durum (son kartın günü diskten)
     biten, ayri = kart_durumu()
     import datetime as dt
@@ -67,6 +72,14 @@ def yamalar():
     # /robots sayacı aynı iddiayı taşır ("175 · kart, okuma sürüyor")
     Y += [('A6', 'robots.html', 'kart, okuma sürüyor', f'kart · okuma durdu (son kart {son.day} {AY[son.month - 1]} {son.year})'),
           ('A6', 'robots.html', 'cards, still being read', f'cards · reading stopped (last card {AY_EN[son.month - 1]} {son.day}, {son.year})')]
+    # K10 robots.html bağı: anahtar ve koşu sayısı basımla değişir (main birleşimi 5 Eki: k463 · 0 koşu → k468 · 23 koşu); bağ sayfadaki
+    #   hâliyle bulunur, yoksa eski sabit dize (ne eski ne yeni → DURUR davranışı korunur)
+    _rh = (K / 'robots.html').read_text(encoding='utf-8') if (K / 'robots.html').exists() else ''
+    _m = re.search(r'<a href="/robots/olcum/log">(<span data-i18n="k\d+">koşu günlüğü · \d+ koşu</span>)</a>', _rh)
+    _y = re.search(r'(?<!log">)<span data-i18n="k\d+">koşu günlüğü · \d+ koşu</span>', _rh)   # bağı zaten sökülmüş hâl
+    _k10_eski, _k10_yeni = ((_m.group(0), _m.group(1)) if _m else
+                            ('<a href="/robots/olcum/log">' + _y.group(0) + '</a>', _y.group(0)) if _y else
+                            ('<a href="/robots/olcum/log"><span data-i18n="k463">koşu günlüğü · 0 koşu</span></a>', '<span data-i18n="k463">koşu günlüğü · 0 koşu</span>'))
     # K10 (fabrika 4 Eki · R085 fKqscbp8 "When in doubt, delete it."): yayından çekilen 5 sayfaya giden sabit bağ çıkar, dosya kalır.
     #   Menü/alt bilgi verisi üreticide (kur_pb_v2_site.YAYINDAN_CEKILEN); çekmece kur_tek_app · CH gezinme kur_mentor üreticide de.
     Y += [('K10', 'app/index.html', '\n      <a className="cm" href="/app/mentor" tabIndex=${t}><${Ik} ad="hedef"/>Mentor<span className="say">12 adım</span></a>', ''),
@@ -74,7 +87,7 @@ def yamalar():
           ('K10', 'app/runkeyboard/index.html', '\n      <a href="/app/mentor">Mentor</a>', ''),
           ('K10', 'app/runkeyboard/index.html', '\n      <a href="/mentor">Mentor</a>\n      <a href="/zincir/cryptohighway/mentor" class="alt-bag">CryptoHighway yolun neresinde</a>\n      <a href="/satin-al">Satın al</a>', ''),
           ('K10', 'zincir/cryptohighway/mentor/index.html', '<li><a class="ikincil" href="/mentor" data-tr="Mentor yolu" data-en="Mentor path">Mentor yolu</a></li>', ''),
-          ('K10', 'robots.html', '<a href="/robots/olcum/log"><span data-i18n="k463">koşu günlüğü · 0 koşu</span></a>', '<span data-i18n="k463">koşu günlüğü · 0 koşu</span>'),
+          ('K10', 'robots.html', _k10_eski, _k10_yeni),
           ('K10', 'robots/olcum/log/index.html', '<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex">'),
           ('K10', 'sitemap.xml', '\n  <url>\n    <loc>https://recla.app/robots/olcum/log</loc>\n    <lastmod>2026-10-03</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.5</priority>\n  </url>', '')]
     # P3 (onarım 2): canlı uygulamanın kendi paleti (--vurgu #E93957 · --vurgu-metin/--vurgu-dugme #AE1B39 · --bg #F6F4EF) PPB dışı → tek prototipte
@@ -284,7 +297,8 @@ def robots_kalici(sina):
         if c:
             n += c
             s = s.replace(eski, yeni)
-        elif yeni not in s:
+        elif yeni not in s and not (eski.startswith('data-kaynak') and re.search(r'data-kaynak="surec"><b><b><span data-i18n="k\d+">ölçülmedi</span>', s)):
+            # main birleşimi (5 Eki): sayfa.py «ölçülmedi»yi artık kendi basıyor (i18n anahtarıyla) → yama gereksiz, durmaz
             raise SystemExit('DURDU: B29 ' + eski[:50])
     if n and not sina:
         p.write_text(s)

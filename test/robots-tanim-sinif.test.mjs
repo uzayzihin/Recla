@@ -126,5 +126,5 @@ test('robots.html: örnek portal müşteri portalı sayılmaz (data-demo="1" ayr
   // Kartın büyük sayısı müşteri kaydıdır, parçaların toplamı değil ("8" müşteri sanılıyordu)
   const kart = (s.match(/<b>(\d+)<\/b><span><span data-i18n="k\d+">İş ortakları ve portallar/) || [])[1];
   assert.equal(Number(kart), Number(tur[1]), 'müşteri kartının büyük sayısı müşteri kaydı değil');
-  assert.ok(!/\b1 (client portals|sample portals|case pages|paying clients|client records)\b/.test(oku('robots.html')), 'İngilizcede "1 … s"');
+  assert.ok(!/\b1 (client portals|sample portals|case pages|paying partners|client records)\b/.test(oku('robots.html')), 'İngilizcede "1 … s"');
 });

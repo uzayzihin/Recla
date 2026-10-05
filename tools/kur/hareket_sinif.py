@@ -22,10 +22,14 @@ import re, shlex
 
 SURUM = 1   # sınıflayıcı sürümü (sv): kural değişirse artar; veritabanında eski sürümün sayacı silinmez, okuyucu en yenisini okur
 
+# 5 Eki (şef da92227b, #138 denetçi 2. tur ◐1): H9 EN etiketi "sent" → "dispatched". "sent", 2 Eki satış kaydındaki bir aday işletme
+# adının ayırt edici kelimesi; kur_log gizli-iğne kapısı (şef kararı 4) satış günlüğünün kalıcı koşular bölümünde bu etikete
+# çarpıp basımı durduruyordu. İstisnaya almak kısa adı sızdırırdı. "dispatched" iletimi söyler, ulaştığını iddia etmez
+# (sitede "delivered" /app'te alıcıya ulaşma durumu: app/index.html stMap). TR "iletilen" aynı kalır.
 SINIF_AD = {
     "H1": ("okunan", "read"), "H2": ("ölçülen", "measured"), "H3": ("denenen", "attempted"),
     "H4": ("reddedilen/başarısız", "refused/failed"), "H5": ("yapılan", "done"), "H6": ("üretilen", "produced"),
-    "H7": ("karar verilen", "decided"), "H8": ("onaylanan", "approved"), "H9": ("iletilen", "sent"), "H10": ("gelen", "received"),
+    "H7": ("karar verilen", "decided"), "H8": ("onaylanan", "approved"), "H9": ("iletilen", "dispatched"), "H10": ("gelen", "received"),
     "H11": ("devredilen", "delegated"), "H12": ("tetiklenen", "triggered"), "H13": ("bekleyen", "waiting"),
     "H14": ("kapatılan", "closed"), "H15": ("yarım kalan", "unfinished"), "H16": ("atlanan", "skipped"),
     "H17": ("öğrenilen", "learned"), "H18": ("yayınlanan", "published"), "H19": ("taahhüt edilen", "committed"),
