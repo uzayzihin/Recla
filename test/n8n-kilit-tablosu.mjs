@@ -147,6 +147,10 @@ export const PG_ESLEME = {
     ["$json.owner_id || ''", "fn:log_event.p_owner_id"],
     ["$json.uyari", "fn:log_event.p_payload"],
   ],
+  "isletme-tanisi.json :: Kill switch: teşhis açık mı?": [],
+  "isletme-tanisi.json :: events: teşhis koşusu": [
+    ["JSON.stringify($json.kosu)", "fn:teshis_kosu_kaydet.p_kosu"],
+  ],
   "lead-search.json :: Owner + meta.api_keys oku": [
     ["$json.body.owner_id", "kar:owners.id"],
   ],

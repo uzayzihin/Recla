@@ -35,16 +35,25 @@ const dugum = (akis, ad) => {
   assert.ok(n, `düğüm yok: ${ad}`);
   return n;
 };
+const WEBHOOK = 'Webhook POST /isletme-tanisi';
+const KS = 'Kill switch: teşhis açık mı?';
+const LOG = 'events: teşhis koşusu';
 function kos(js, ctx) {
-  const f = vm.runInNewContext('(function ($json, $, $getWorkflowStaticData, Date) {\n' + js + '\n})');
+  const f = vm.runInNewContext('(function ($json, $, $getWorkflowStaticData, $execution, Date) {\n' + js + '\n})');
   const statik = ctx.$getWorkflowStaticData || (() => ({}));
-  return JSON.parse(JSON.stringify(f(ctx.$json, ctx.$, statik, ctx.Date || Date)));
+  return JSON.parse(JSON.stringify(f(ctx.$json, ctx.$, statik, ctx.$execution || { id: 'e1' }, ctx.Date || Date)));
 }
-function kapiKos(akis = AKIS, body = { isletme: 'Pusula Klima', sehir: 'İzmir', ip_hash: 'h1' }) {
-  const S = {};
-  return kos(dugum(akis, KAPI).parameters.jsCode, {
-    $json: { headers: { 'x-recla-secret': 'sinama' }, body }, $getWorkflowStaticData: () => S,
-  })[0].json;
+// Kapı: girdisi Kill switch düğümünün çıktısı ($json.acik), webhook öğesi $('Webhook …') ile okunur.
+function kapiCalistir(js, { S = {}, acik = true, ks, headers = { 'x-recla-secret': 'sinama' },
+  body = { isletme: 'Pusula Klima', sehir: 'İzmir', ip_hash: 'h1' }, exec = 'e1' } = {}) {
+  const $ = (ad) => {
+    if (ad === WEBHOOK) return { first: () => ({ json: { headers, body } }) };
+    throw new Error(`bilinmeyen düğüm başvurusu: ${ad}`);
+  };
+  return kos(js, { $json: ks ?? { acik }, $, $getWorkflowStaticData: () => S, $execution: { id: exec } })[0].json;
+}
+function kapiKos(akis = AKIS, body) {
+  return kapiCalistir(dugum(akis, KAPI).parameters.jsCode, body ? { body } : {});
 }
 
 // Ortak ücretsiz Gemini'ye giden düğümler (yapışkan not çağrı yapamaz → bakılmaz).
@@ -113,9 +122,9 @@ test('kırmızı: rol tablosundan sapan Kapı (Sonnet · effort medium · 8192 j
 test('Kapı ret yolları değişmedi: anahtarsız 401 · eksik alan 400', () => {
   const S = {};
   const js = dugum(AKIS, KAPI).parameters.jsCode;
-  const r1 = kos(js, { $json: { headers: {}, body: { isletme: 'Ab', sehir: 'Cd' } }, $getWorkflowStaticData: () => S })[0].json;
+  const r1 = kapiCalistir(js, { S, headers: {}, body: { isletme: 'Ab', sehir: 'Cd' } });
   assert.deepEqual(r1, { ok: false, reason: 'unauthorized', code: 401 });
-  const r2 = kos(js, { $json: { headers: { 'x-recla-secret': 's' }, body: { isletme: 'A', sehir: 'Cd' } }, $getWorkflowStaticData: () => S })[0].json;
+  const r2 = kapiCalistir(js, { S, headers: { 'x-recla-secret': 's' }, body: { isletme: 'A', sehir: 'Cd' } });
   assert.deepEqual(r2, { ok: false, reason: 'validation', code: 400 });
 });
 
@@ -231,8 +240,8 @@ test('Hata: Anthropic 529 overloaded ana + yedekte → model_yogun · 2. deneme 
     assert.equal(kos(js, { $json: { error: { message: '400 invalid_request_error' } }, $: $(false) })[0].json.reason, 'upstream');
   } finally { console.error = sessiz; }
 });
-test('bağlantılar: 17 düğüm (16 + bütçe iadesi), yeni adlar, eski Gemini adı bağlantılarda 0', () => {
-  assert.equal(AKIS.nodes.length, 17);
+test('bağlantılar: 19 düğüm (16 + bütçe iadesi + kill switch + koşu kaydı), yeni adlar, eski Gemini adı bağlantılarda 0', () => {
+  assert.equal(AKIS.nodes.length, 19);
   const s = JSON.stringify(AKIS.connections);
   assert.ok(!/Gemini/.test(s));
   for (const ad of [...HTTP, 'Claude yanıtı → ortak biçim']) assert.ok(s.includes(`"${ad}"`), `bağlantıda yok: ${ad}`);
@@ -244,13 +253,15 @@ test('bağlantılar: 17 düğüm (16 + bütçe iadesi), yeni adlar, eski Gemini 
 const IADE = 'Bütçe: kullanılmayan payı iade et';
 const kapiJs = () => dugum(AKIS, KAPI).parameters.jsCode;
 const sabit = (js, ad) => Number(js.match(new RegExp(`^const ${ad} = ([0-9.]+);`, 'm'))[1]);
-function kapiS(S, js = kapiJs(), ip = 'h1') {
-  return kos(js, { $json: { headers: { 'x-recla-secret': 's' }, body: { isletme: 'Pusula Klima', sehir: 'İzmir', ip_hash: ip } },
-    $getWorkflowStaticData: () => S })[0].json;
+// acik: true/false ya da Kill switch düğümünün ham çıktısı (nesne: { acik } · { error } · {}).
+function kapiS(S, js = kapiJs(), ip = 'h1', acik = true) {
+  const ks = (acik && typeof acik === 'object') ? acik : { acik };
+  return kapiCalistir(js, { S, ks, body: { isletme: 'Pusula Klima', sehir: 'İzmir', ip_hash: ip }, exec: `x-${ip}` });
 }
 // Bir isteği uçtan uca taklit eder (HTTP çağrısı = sayaç). sonuc: 'ok' (ana başarılı) | 'hata' (ana + yedek hata).
-function istek(S, sonuc, js = kapiJs(), ip) {
-  const k = kapiS(S, js, ip);
+function istek(S, sonuc, js = kapiJs(), ip = 'h1', acik = true) {
+  const k = kapiS(S, js, ip, acik);
+  const ex = { id: `x-${ip}` };
   const geciyor = ifadeCoz(dugum(AKIS, 'Geçerli mi?').parameters.conditions.boolean[0].value1, { $json: k }, 'Geçerli mi?');
   if (!geciyor) return { k, cagri: 0 };
   const $ = (yedek) => (ad) => {
@@ -262,15 +273,18 @@ function istek(S, sonuc, js = kapiJs(), ip) {
   };
   const st = () => S;
   if (sonuc === 'ok') {
-    const ortak = kos(dugum(AKIS, 'Claude yanıtı → ortak biçim').parameters.jsCode, { $json: anthropicYaniti(K.teshis.temiz), $: $(false), $getWorkflowStaticData: st })[0].json;
-    const cikis = kos(dugum(AKIS, IADE).parameters.jsCode, { $json: { ok: true, olcum: { model: ortak.model } }, $: $(false), $getWorkflowStaticData: st })[0].json;
-    assert.deepEqual(cikis, { ok: true, olcum: { model: ortak.model } }, 'iade düğümü yanıtı değiştirmez');
-    return { k, cagri: 1 };
+    const ortak = kos(dugum(AKIS, 'Claude yanıtı → ortak biçim').parameters.jsCode, { $json: anthropicYaniti(K.teshis.temiz), $: $(false), $getWorkflowStaticData: st, $execution: ex })[0].json;
+    const girdi = { ok: true, teshis: { t: 1 }, olcum: { model: ortak.model } };
+    const cikis = kos(dugum(AKIS, IADE).parameters.jsCode, { $json: girdi, $: $(false), $getWorkflowStaticData: st, $execution: ex })[0].json;
+    const { kosu, ...kalan } = cikis;
+    assert.deepEqual(kalan, girdi, 'iade düğümü yanıt alanlarını değiştirmez');
+    return { k, cagri: 1, kosu, cikis };
   }
   const sessiz = console.error; console.error = () => {};
-  try { kos(dugum(AKIS, 'Hata: yalnız sunucu logu').parameters.jsCode, { $json: { error: { message: 'timeout' } }, $: $(true), $getWorkflowStaticData: st }); }
+  let cikis;
+  try { cikis = kos(dugum(AKIS, 'Hata: yalnız sunucu logu').parameters.jsCode, { $json: { error: { message: 'timeout' } }, $: $(true), $getWorkflowStaticData: st, $execution: ex })[0].json; }
   finally { console.error = sessiz; }
-  return { k, cagri: 2 };
+  return { k, cagri: 2, kosu: cikis.kosu, cikis };
 }
 const usd = (u) => (u.input_tokens * 4 + u.cache_creation_input_tokens * 5 + u.cache_read_input_tokens * 0.20 + u.output_tokens * 20) / 1e6;
 
@@ -309,10 +323,10 @@ test('bütçe: başarılı istek gerçek maliyetle kalır · başarısız çağr
   const { k } = istek(S, 'ok');
   const gercek = usd(anthropicYaniti({}).usage);
   assert.ok(Math.abs(S.butce.usd - gercek) < 0.00002, `başarılı tek çağrı sonrası ${S.butce.usd} ≠ gerçek ${gercek}`);
-  istek(S, 'hata', undefined, 'h2');
+  istek(S, 'hata', kapiJs(), 'h2');
   assert.ok(Math.abs(S.butce.usd - (gercek + 2 * k.cagri_en_kotu_usd)) < 0.00003, `iki başarısız çağrı en kötü değerle: ${S.butce.usd}`);
   S.butce.gun = '2000-01-01';
-  istek(S, 'ok', undefined, 'h3');
+  istek(S, 'ok', kapiJs(), 'h3');
   assert.ok(Math.abs(S.butce.usd - gercek) < 0.00002, 'yeni gün 0\'dan başladı');
 });
 test('bütçe: tavan 5 $ ile ardışık başarılı istekler · tavana yaklaşınca model çağrılmadan durur (en kötü pay sığmaz)', () => {
@@ -320,7 +334,7 @@ test('bütçe: tavan 5 $ ile ardışık başarılı istekler · tavana yaklaşı
   const tavan = sabit(kapiJs(), 'GUNLUK_USD_TAVAN');
   let gecen = 0, cagri = 0;
   for (let i = 0; i < 50; i++) {
-    const r = istek(S, 'hata', undefined, `ip-${i}`);
+    const r = istek(S, 'hata', kapiJs(), `ip-${i}`);
     cagri += r.cagri;
     if (r.k.ok) gecen++;
     assert.ok(S.butce.usd <= tavan + 1e-9, `harcama tavanı aştı: ${S.butce.usd}`);
@@ -337,5 +351,100 @@ test('kırmızı: Kapı bütçe satırı çıkarılırsa tavan aşımında model
 });
 test('bağlantı: Teşhis geçerli mi? → bütçe iadesi → Respond OK (yanıt gövdesi aynı)', () => {
   assert.deepEqual(AKIS.connections['Teşhis geçerli mi?'].main[0].map((h) => h.node), [IADE]);
-  assert.deepEqual(AKIS.connections[IADE].main[0].map((h) => h.node), ['Respond OK']);
+  assert.deepEqual(AKIS.connections[IADE].main[0].map((h) => h.node), ['Respond OK', LOG]);
+});
+
+// ── 7 · KILL SWITCH (a0GjG6td:5428-5431 · göç 0100) ────────────────────────────────────────────────
+test('kill switch düğümü: Webhook → Kill switch → Kapı · teshis_acik_mi() · hata verirse akış sürer (Kapı kapalı sayar) · kimlik yer tutucu', () => {
+  assert.deepEqual(AKIS.connections[WEBHOOK].main[0].map((h) => h.node), [KS]);
+  assert.deepEqual(AKIS.connections[KS].main[0].map((h) => h.node), [KAPI]);
+  const n = dugum(AKIS, KS);
+  assert.equal(n.type, 'n8n-nodes-base.postgres');
+  assert.match(n.parameters.query, /select teshis_acik_mi\(\) as acik;/);
+  assert.equal(n.onError, 'continueRegularOutput');
+  assert.equal(n.alwaysOutputData, true);
+  assert.match(n.credentials.postgres.id, /^recla-/);
+  const goc = fs.readFileSync(path.join(KOK, 'supabase', 'migrations', '0100_teshis_kill_switch.sql'), 'utf8');
+  assert.match(goc, /create or replace function teshis_acik_mi\(\)/);
+  assert.match(goc, /coalesce\(\(select value = 'true'::jsonb from platform_flags where key = 'teshis_enabled'\), false\)/, 'fail-closed okuma');
+});
+test('kırmızı: kill switch KAPALI → 503 kapali · model çağrısı 0 · sayaç, IP ve bütçe yenmez', () => {
+  for (const ks of [{ acik: false }, { error: { message: 'connect ECONNREFUSED' } }, {}, { acik: 'true' }]) {
+    const S = {};
+    const { k, cagri } = istek(S, 'ok', kapiJs(), 'h1', ks);
+    assert.deepEqual(k, { ok: false, reason: 'kapali', code: 503 }, JSON.stringify(ks));
+    assert.equal(ifadeCoz(dugum(AKIS, 'Geçerli mi?').parameters.conditions.boolean[0].value1, { $json: k }, 'Geçerli mi?'), false, 'Claude dalına gitmez');
+    assert.equal(S.toplam || 0, 0); assert.equal(Object.keys(S.ip || {}).length, 0); assert.ok(!S.butce, 'bütçe ayrıldı');
+    assert.equal(cagri, 0);
+  }
+});
+test('kill switch AÇIK → istek model çağrısına gider (yeşil karşı örnek)', () => {
+  const S = {};
+  const { k, cagri } = istek(S, 'ok');
+  assert.equal(k.ok, true); assert.equal(cagri, 1);
+});
+test('kırmızı: Kapı kill switch satırı çıkarılırsa kapalı anahtarla model çağrılır (mutasyon)', () => {
+  const satir = "  if (acik !== true) return red('kapali', 503);\n";
+  assert.ok(kapiJs().includes(satir));
+  const k = kapiCalistir(kapiJs().replace(satir, ''), { acik: false });
+  assert.equal(k.ok, true, 'mutasyon kurulamadı');
+});
+
+// ── 8 · KOŞU KAYDI (lX9YlG3M:394-399 cost per run · göç 0100 teshis_kosu_kaydet) ───────────────────
+const KISISEL = ['isletme', 'sehir', 'site', 'ip', 'ip_hash'];
+function kosuGecerli(k) { // 0100 teshis_kosu_kaydet doğrulamasının JS karşılığı (SQL sınaması 22/22 aynı kuralı koşar)
+  return k && ['ok', 'hata'].includes(k.sonuc) && Number.isFinite(k.cagri) && k.cagri >= 1 && k.cagri <= 3
+    && typeof k.usd === 'number' && k.usd >= 0 && k.jeton && typeof k.jeton === 'object' && !KISISEL.some((a) => a in k);
+}
+test('koşu kaydı (başarı): 1 çağrı · gerçek maliyet · jeton toplamı · kişisel alan yok · yürütme kaydı silinir', () => {
+  const S = {};
+  const { kosu } = istek(S, 'ok');
+  const u = anthropicYaniti({}).usage;
+  assert.equal(kosu.sonuc, 'ok'); assert.equal(kosu.cagri, 1); assert.equal(kosu.basarili, 1);
+  assert.ok(Math.abs(kosu.usd - usd(u)) < 0.00002, `${kosu.usd}`);
+  assert.deepEqual(kosu.jeton, { girdi: u.input_tokens, onbellek_yazma: u.cache_creation_input_tokens, onbellek_okuma: u.cache_read_input_tokens, cikti: u.output_tokens });
+  assert.equal(kosu.model, 'claude-opus-5-5');
+  assert.ok(kosuGecerli(kosu));
+  assert.equal(Object.keys(S.kosu).length, 0, 'yürütme kaydı kapanınca silinmedi');
+});
+test('koşu kaydı (hata): 2 çağrı · başarısız çağrılar en kötü değerle · bütçeyle aynı tutar', () => {
+  const S = {};
+  const { kosu, k } = istek(S, 'hata');
+  assert.equal(kosu.sonuc, 'hata'); assert.equal(kosu.cagri, 2); assert.equal(kosu.basarili, 0);
+  assert.ok(Math.abs(kosu.usd - 2 * k.cagri_en_kotu_usd) < 0.00002);
+  assert.ok(Math.abs(kosu.usd - S.butce.usd) < 0.00002, 'koşu kaydı ile bütçe aynı tutarı saymalı');
+  assert.ok(kosuGecerli(kosu));
+});
+test('koşu kaydı düğümü: iki uçtan (başarı + hata) yanıt düğümünden SONRA · teshis_kosu_kaydet($1::jsonb) · düşerse akış sürer', () => {
+  assert.deepEqual(AKIS.connections[IADE].main[0].map((h) => h.node), ['Respond OK', LOG]);
+  assert.deepEqual(AKIS.connections['Hata: yalnız sunucu logu'].main[0].map((h) => h.node), ['Respond: teşhis üretilemedi', LOG]);
+  const n = dugum(AKIS, LOG);
+  assert.match(n.parameters.query, /select teshis_kosu_kaydet\(\$1::jsonb\) as olay_id;/);
+  assert.equal(n.onError, 'continueRegularOutput');
+  const { cikis } = istek({}, 'ok');
+  assert.deepEqual(JSON.parse(ifadeCoz(n.parameters.options.queryReplacement, { $json: cikis }, LOG)[0]), cikis.kosu);
+});
+test('yanıtlar koşu kaydını ziyaretçiye basmaz (Respond OK · Respond: teşhis üretilemedi)', () => {
+  const ok = istek({}, 'ok').cikis;
+  const govde = JSON.parse(ifadeCoz(dugum(AKIS, 'Respond OK').parameters.responseBody, { $json: ok }, 'Respond OK'));
+  assert.ok(!('kosu' in govde) && govde.ok === true);
+  const hata = istek({}, 'hata').cikis;
+  const g2 = JSON.parse(ifadeCoz(dugum(AKIS, 'Respond: teşhis üretilemedi').parameters.responseBody, { $json: hata }, 'Respond hata'));
+  assert.deepEqual(Object.keys(g2).sort(), ['ok', 'reason']);
+});
+test('kırmızı: koşu kaydı kişisel alan taşırsa doğrulama reddeder (karşı örnek)', () => {
+  const { kosu } = istek({}, 'ok');
+  assert.equal(kosuGecerli({ ...kosu, isletme: 'Pusula Klima' }), false);
+  assert.equal(kosuGecerli({ ...kosu, cagri: 0 }), false);
+});
+
+// ── 9 · sınırlar tek yerde + kaynak izi ───────────────────────────────────────────────────────────
+test('sınırlar tek yerde (Kapı sabitleri) ve her biri kaynak izli · koşu başı max tokens = 3 × 16000', () => {
+  const js = kapiJs();
+  for (const iz of ['HGrVMaJI', 'a0GjG6td', 'lX9YlG3M', 'YV7bVCQO']) assert.ok(js.includes(iz), `kaynak izi yok: ${iz}`);
+  for (const sabit of ['GUNLUK_TOPLAM', 'GUNLUK_IP', 'GUNLUK_USD_TAVAN', 'MAX_TOKENS', 'EN_COK_CAGRI', 'KOSU_EN_COK_CIKTI_JETON'])
+    assert.equal((js.match(new RegExp(`^const ${sabit} = `, 'gm')) || []).length, 1, `${sabit} tek tanım değil`);
+  assert.equal(kapiKos().kosu_en_cok_cikti_jeton, 48000);
+  const goc = fs.readFileSync(path.join(KOK, 'supabase', 'migrations', '0100_teshis_kill_switch.sql'), 'utf8');
+  for (const iz of ['a0GjG6td', 'lX9YlG3M', 'YV7bVCQO']) assert.ok(goc.includes(iz), `göçte kaynak izi yok: ${iz}`);
 });
