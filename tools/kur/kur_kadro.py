@@ -632,7 +632,7 @@ def run_keyboard(m, v, k, kim):
             # Onarım O9 (denetim 30 Eyl): "Müşteri sonucu: 0." elle yazılıydı; sayı artık müşteri defterinin ölçümü (envanter, kendi anıyla).
             "<li>" + m.s("Büyük söz: ölçülmüş iş ortağı sonucu gelene dek gizli. Ödeyen iş ortağı: %s (iş ortağı defteri, %s envanteri)."
                          % (_odeyen(v), gun(v["an"])),
-                         "The big claim: hidden until a measured client result exists. Paying partners: %s (partner ledger, %s inventory)."
+                         "The big claim: hidden until a measured client result exists. Paying clients: %s (client ledger, %s inventory)."
                          % (_odeyen(v), gun(v["an"], True))) + "</li></ol>" +
             '<p class="sayac">' + m.s("Beş madde The Reader'ın isteğinden: “%s”." % RK_ISTEK, "The five points come from The Reader's request: “%s”." % RK_ISTEK) +
             " " + _iz(k, kim, ["dkgzCY1z", "XJUqWH34", "a0GjG6td"]) + "</p>")
