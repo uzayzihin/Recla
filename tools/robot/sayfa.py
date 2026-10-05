@@ -159,6 +159,10 @@ def yayin(metin):
     return re.sub(r"(?:████\s*){2,}", GIZLI + " ", s).strip(), n
 
 
+AY_KATLI = {"ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik",
+            "oca", "sub", "mar", "nis", "may", "haz", "tem", "agu", "eyl", "eki", "kas", "ara"}
+
+
 def igne_maske(metin, igneler):
     """Sayfanın kendi gizli iğneleri (kur_log: kayıttaki dizin · slug · dal · ad parçaları) metinde geçiyorsa o sözcük ████ olur.
     Katlanmış metinde aranır, konumlar özgün metne uygulanır. Dönüş (metin, gizlenen sayısı)."""
@@ -180,6 +184,8 @@ def igne_maske(metin, igneler):
         while b < len(s) and s[b].isalnum():
             b += 1
         if GIZLI in s[a:b]:
+            continue
+        if E.katla(s[a:b]) in AY_KATLI:   # B52 (onarım 2): ay adı sır değil; iğne ayın içinde geçince tarih yutuluyordu ("26 ████ 2026")
             continue
         s, n = s[:a] + GIZLI + s[b:], n + 1
     return s, n

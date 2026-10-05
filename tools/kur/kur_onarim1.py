@@ -359,6 +359,44 @@ def beyin_envanter():
     return p, s, m, yeni
 
 
+def vaka_sayisi(sina):
+    """B38 (onarım 2 · METIN §3 B38 «Yayındaki vakalar (4)»): /vaka başlığı vaka eklenmeden önceki basımdan kalmıştı (3 ↔ 4 kart).
+    Sayı kur_vaka.yayindaki_vakalar()'dan (index,follow taşıyan vaka sayfası); sayfadaki kart sayısıyla tutmazsa DURUR.
+    Dizin üreticisi (kur_vaka --dizin) ana sayfa cümlesi değiştiği için bugün basmıyor; bu yama o güne kadar köprü."""
+    import kur_vaka as kv
+    p = K / 'vaka/index.html'
+    s = p.read_text()
+    n = len(kv.yayindaki_vakalar(K))
+    kart = s.count('<a class="vk-kart"')
+    if kart != n:
+        raise SystemExit(f'DURDU: B38 vaka sayısı {n} ama sayfada kart {kart}')
+    m = re.search(r'<h2>Yayındaki vakalar \((\d+)\)</h2>', s)
+    if not m or int(m.group(1)) == n:
+        return 0
+    if not sina:
+        p.write_text(s[:m.start(1)] + str(n) + s[m.end(1):])
+    return 1
+
+
+def log_ay(sina):
+    """B52 (onarım 2 · METIN b-23 "Tarih maskelenmez"): /robots/*/log koşu başlığında iğne maskesi ay adını yutuyordu ("26 ████ 2026 17:58").
+    Üretici düzeltildi (tools/robot/sayfa.py igne_maske: ay adı gizlenmez); basılı sayfada ay, aynı satırdaki <span data-zaman="YYYY-MM-DD…">
+    ya da <time datetime>'dan geri yazılır. Başlıktaki tarih kaynağın tarihidir: yıl aynı ve başlık günü koşu gününden 0-7 gün önceyse ay
+    kesin aynıdır; değilse dokunulmaz (kalan sayılır)."""
+    rx = re.compile(r'(\d{1,2}) ████ (20\d\d)([^<]*</span> · <(?:span class="zaman" data-zaman|time datetime)="(\d{4})-(\d\d)-(\d\d))')
+    n = 0
+    for p in sorted(K.glob('robots/*/log/index.html')):
+        s = p.read_text()
+        y = rx.sub(lambda m: (m.group(1) + ' ' + AY[int(m.group(5)) - 1] + ' ' + m.group(2) + m.group(3))
+                   if m.group(2) == m.group(4) and 0 <= int(m.group(6)) - int(m.group(1)) <= 7 else m.group(0), s)
+        k = len(rx.findall(s)) - len(rx.findall(y))
+        if k:
+            n += k
+            if not sina:
+                p.write_text(y)
+    return n
+
+
 def main():
     sina = '--sina' in sys.argv
     kalan = 0
@@ -411,6 +449,14 @@ def main():
     n = satin_al(sina)
     if n:
         say['A45'] = n
+        kalan += n if sina else 0
+    n = log_ay(sina)
+    if n:
+        say['B52'] = n
+        kalan += n if sina else 0
+    n = vaka_sayisi(sina)
+    if n:
+        say['B38'] = n
         kalan += n if sina else 0
     p, s, m, yeni = beyin_envanter()
     if m.group(1) != yeni:
