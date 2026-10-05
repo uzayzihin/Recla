@@ -377,7 +377,7 @@
     }
     if (dg) dg.hidden = false;
     if (d){ if (durdu()) d.setAttribute("data-durdu", "1"); else d.removeAttribute("data-durdu"); }
-    yaz("durum-yazi", (durdu() ? t.durduSon : t.canli) + once(sonKayit() || veri.son_yazim));
+    yaz("durum-yazi", dil() === "tr" ? "Son kayıt: " + (function(a){ return new Intl.DateTimeFormat("tr-TR", {timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric"}).format(a) + ", " + new Intl.DateTimeFormat("tr-TR", {timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit"}).format(a); })(new Date(sonKayit() || veri.son_yazim)) : (durdu() ? t.durduSon : t.canli) + once(sonKayit() || veri.son_yazim));
     var sy = veri.sayac || {}, bg = (veri.sinif && veri.sinif.bugun) || {}, robot = sy.robot || {}, sn = sy.sonuc || {};
     yaz("n-gelen", sayi(bg.H10));
     yaz("n-beyin", sayi(bg.H1) + " · " + sayi(bg.H3) + " · " + sayi(bg.H5));

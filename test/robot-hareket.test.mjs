@@ -796,7 +796,8 @@ test('5 · canlı damga (O6): "tamamlanan iş kaydı" damgası canlı veriyle T�
   const v = { surum: 1, simdi: simdi.toISOString(), son_yazim: yazim, sayac: { s24: 48, g7: 60, sonuc: {}, tur: {} },
     son: [{ zaman: yazim, robot: SOZ.robot[0], sonuc: SOZ.sonuc[0], tur: 'kosu', tr: 'bir görevi koştu', en: 'ran a task', kanit_yolu: null, pr: null }] };
   const cevap = () => Promise.resolve({ ok: true, json: () => Promise.resolve(v) });
-  const TR = '(canlı listenin son yazımı 6 dk önce)', EN = '(live list, last written 6 min ago)';
+  // B26 (tek prototip onarım 2 · METIN c-9): Türkçe sayfada tek saat → parantezli ikinci saat yok; İngilizce aynen (eşlemede EN yok)
+  const TR = '', EN = '(live list, last written 6 min ago)';
   for (const dosya of ['robots.html', 'robots/hareket/index.html']) {
     const tr = hareketCanli(dosya, cevap, 'tr'); await bekle(); await bekle();
     assert.equal(tr.damga.textContent, TR, `${dosya}: Türkçe sayfada canlı damga`);
@@ -837,7 +838,7 @@ test('5 · canlı hareket okunamazsa: durum satırında okunur hata + konsola iz
     // yeşil: veri gelir → canlı; sonraki yenileme düşerse veri korunur, konsola iz düşer
     let sira = [cevap(gecerliCevap)];
     const y = hareketCanli(dosya, () => sira.shift()()); await bekle(); await bekle();
-    assert.match(y.yazi.textContent, /^Canlı · son güncelleme /, dosya);
+    assert.match(y.yazi.textContent, /^Hareket listesinin son kaydı: \d{1,2} \S+ \d{4}, \d\d:\d\d/, dosya);   // B26 · METIN c-9: «Hareket listesinin son kaydı: <tarih saat>»; canlı = kutunun sınıfı
     assert.ok(y.kutu.classList.has('hk-canli') && !('data-hk-hata' in y.kutu.nit));
     assert.equal(y.hatalar.length, 0);
     const onceki = y.yazi.textContent;

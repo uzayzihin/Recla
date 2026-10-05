@@ -282,7 +282,7 @@ def calisan_bolumu(env):
                 '<span class="serit-son" data-son></span></li>'
                 % (k_, _iki(tr, en), _iki(ftr, fen), round(100 * n / en_cok), n, _iki("7 günde", "in 7 days")))
     return ('<section class="bolum calisan" id="calisan" data-calisan aria-labelledby="calisan-baslik">'
-      '<h2 class="bas" id="calisan-baslik">' + _iki("Şu an çalışan düzen", "The system at work") + '</h2>'
+      '<h2 class="bas" id="calisan-baslik">' + _iki("Çalışan düzen", "The system at work") + '</h2>'
       '<p class="duz calisan-alt">' + _iki("Talimat → kaynak izi → paralel robotlar. Sayılar robotların açık kaydından; oynayan şeylerin hepsi gerçek bir satır.",
                                           "Instruction → source trail → robots in parallel. The numbers come from the robots' open log; all that moves is a real row.") + '</p>'
       '<div class="akis-uc">'
@@ -363,7 +363,7 @@ function uygula(d){if(!d||!d.sayac||!d.son)return;var r=d.sayac.robot||{},enc=1;
   else{el.textContent="";li.classList.remove("son24");}});
  var dur=s.querySelector("[data-durum]"),y=s.querySelector("[data-durum-yazi]"),dk=(Date.now()-new Date(d.son_yazim).getTime())/60000;
  dur.classList.toggle("canli",dk<=60);dur.classList.toggle("durdu",dk>60);
- y.textContent=(dk<=60?(en()?"live · last write ":"canlı · son yazım "):(en()?"last record ":"son kayıt "))+once(d.son_yazim)+" · "+(en()?d.sayac.g7+" rows in 7 days":"7 günde "+d.sayac.g7+" satır");
+ var zs=0;(d.son||[]).forEach(function(r){var t=Date.parse(r&&r.zaman);if(t>zs)zs=t;});var zk=new Date(zs||d.son_yazim);y.textContent=(en()?(dk<=60?"live · last write ":"last record ")+once(d.son_yazim):"Son kayıt: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(zk)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(zk))+" · "+(en()?d.sayac.g7+" rows in 7 days":"7 günde "+d.sayac.g7+" satır");
  if(!gor){gor=true;requestAnimationFrame(function(){s.classList.add("akti");});}}
 function cek(){fetch("/robots/hareket.json",{headers:{Accept:"application/json"}}).then(function(x){return x.ok?x.json():null;}).then(uygula).catch(function(){s.classList.add("akti");});}
 function basla(){cek();setInterval(function(){if(!document.hidden)cek();},300000);}

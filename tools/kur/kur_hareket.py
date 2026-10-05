@@ -849,14 +849,14 @@ JS = r"""
       kutu.classList.remove("hk-canli","hk-durdu"); kutu.classList.add(d.kip==="canli"?"hk-canli":"hk-durdu");
       yazi.removeAttribute("data-i18n");
       if(d.kip==="cevrimdisi"){ var ao=an(ONBELLEK); yazi.textContent=M[l].cevrimdisi+gunKisa(ao,l)+" "+ao.s+M[l].cevrimdisi2; }
-      else yazi.textContent=(d.kip==="canli"?M[l].canli:M[l].durdu)+once(d.dk,l)+(d.kip==="durdu"?M[l].durdu2:"");
+      else yazi.textContent=(l==="tr"?"Hareket listesinin son kaydı: "+(function(){var z=0;(v.son||[]).forEach(function(r){var t=Date.parse(r&&r.zaman);if(t>z)z=t;});var a=new Date(z||v.son_yazim);return new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(a)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(a);})():(d.kip==="canli"?M[l].canli:M[l].durdu)+once(d.dk,l))+(d.kip==="durdu"?M[l].durdu2:"");
     }
     var sy=v.sayac, gec=0; GECMEYEN.forEach(function(x){ gec+=(sy.sonuc&&sy.sonuc[x])||0; });
     var deger={s24:sy.s24,g7:sy.g7,gecmeyen7:gec,birlesme7:(sy.tur&&sy.tur.birlesme)||0,sinama24:sy.sinama24,sinama7:sy.sinama7};
     [].forEach.call(K.querySelectorAll("[data-hk-sayac]"),function(b){ var x=deger[b.getAttribute("data-hk-sayac")]; if(typeof x==="number") b.textContent=String(x); });
     /* Onarım O6: canlı yazılan "tamamlanan iş kaydı" kendi damgasıyla (değer ile damga birlikte) */
     var sa=K.querySelector("[data-hk-sayac-an]");
-    if(sa&&v.son_yazim){ sa.setAttribute("data-hk-sayac-an",v.son_yazim); sa.textContent=l==="en"?"(live list, last written "+once(d.dk,l)+")":"(canlı listenin son yazımı "+once(d.dk,l)+")"; }
+    if(sa&&v.son_yazim){ sa.setAttribute("data-hk-sayac-an",v.son_yazim); sa.textContent=l==="en"?"(live list, last written "+once(d.dk,l)+")":""; }
     cizSinif(v,l);
     var kz=K.querySelector("[data-hk-konusma-metin]");
     if(kz&&typeof sy.konusma24==="number"&&typeof sy.konusma7==="number"){ kz.removeAttribute("data-i18n"); kz.textContent=M[l].konusma1+sy.konusma24+M[l].konusma2+sy.konusma7+"."; }
@@ -1409,7 +1409,7 @@ def hh_kisayol(m, hh=None):
     if p is None:
         return ""
     gtr, gen = _hh_gun_ad(p["gun"])
-    return ('<p class="hh-kisa"><a href="#her-hareket">' + m.s("Her hareket · %s · %d kayıt (eylem defteri %d satır) ↓" % (gtr, p["toplam"], p["kaynak"]["defter"]),
+    return ('<p class="hh-kisa"><a href="#her-hareket">' + m.s("%s günü · %d kayıt ↓" % (gtr, p["toplam"]),   # B26 (onarım 2 · METIN c-9): bağ neyi açtığını söyler
                                                               "Every action · %s · %d records (action ledger %d lines) ↓" % (gen, p["toplam"], p["kaynak"]["defter"]))
             + "</a></p>")
 

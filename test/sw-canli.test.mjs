@@ -206,7 +206,7 @@ function robotsKos(betik, basliklar) {
 test('/robots: ağ cevabı (başlıksız, taze) "Canlı" yazar', async () => {
   assert.ok(ROBOTS_BETIK, 'canlı hareket betiği yok');
   const r = await robotsKos(ROBOTS_BETIK, {});
-  assert.match(r.metin, /^Canlı · son güncelleme /, r.metin);
+  assert.match(r.metin, /^Hareket listesinin son kaydı: \d{1,2} \S+ \d{4}, \d\d:\d\d/, r.metin);   // B26 · METIN c-9 (canlı = hk-canli sınıfı)
   assert.deepEqual(r.sinif, ['hk-canli']);
 });
 
@@ -220,7 +220,8 @@ test('kırmızı: başlığı okumayan /robots betiği önbellek kopyasını "Ca
   const eski = ROBOTS_BETIK.replace(/\n\s*if\(ONBELLEK&&d\.kip!=="basili"\) d=\{kip:"cevrimdisi",dk:d\.dk\};/, '');
   assert.notEqual(eski, ROBOTS_BETIK, 'kırmızı örnek üretilemedi');
   const r = await robotsKos(eski, { 'X-Recla-Onbellek': ESKI_AN });
-  assert.match(r.metin, /^Canlı/, 'eski betik arızanın kendisini üretmeli');
+  assert.doesNotMatch(r.metin, /^Çevrimdışı/, 'eski betik arızanın kendisini üretmeli (önbellek güncel gibi)');
+  assert.deepEqual(r.sinif, ['hk-canli'], 'eski betik önbelleği canlı sınıfıyla gösterir');
 });
 
 test('/robots/hareket sayfası ve üretici aynı başlık okumasını taşır', () => {

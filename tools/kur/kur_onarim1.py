@@ -107,6 +107,17 @@ def yamalar():
     #   ikinci başlığı (siyah üçgen #0B0B0B + "Recla" + "Recla'ya gir") kalmıştı. Ortak çubuk aynı bağları taşır (marka → / · çekmece başı /app);
     #   eski başlık çıkar (yeni metin 0). Eski blok: tools/kur/parca/b19-ust-bar-eski.txt.
     Y += [('B19', 'zincir/index.html', (K / 'tools/kur/parca/b19-ust-bar-eski.txt').read_text(), '')]
+    # A10 · B26 (onarım 2 · tur 2 devam · METIN §5 c-4 · c-9): aynı sayfada "canlı" üç ayrı saat veriyordu (bant: en yeni satır · bölüm:
+    #   toplayıcının yazma anı · hareket: canlı + parantez). Okura tek saat, tek kaynak (en yeni satırın saati): bant ve / «Son kayıt: <gün Ay yıl>,
+    #   <saat>» · /robots ve /robots/hareket «Hareket listesinin son kaydı: …», parantez çıkar · başlık «Çalışan düzen» ("Şu an" çıkar).
+    #   EN metinleri METIN eşlemesinde yok → değişmedi (████, copy yazılmaz). Üreticiler: beyin_katman.src.js · kur_landing · kur_hareket.
+    Y += [('A10', 'prototip/beyin-katman.js', '.format(new Date(g + "T12:00:00")); }\n  function once(iso) {\n', '.format(new Date(g + "T12:00:00")); }\n  function uzunTR(iso) { var a = new Date(iso); return new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(a)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(a); }   // A10 · B26 (onarım 2 · METIN c-4/c-9): «Son kayıt: 4 Ekim 2026, 05:12»\n  function once(iso) {\n'),
+          ('A10', 'prototip/beyin-katman.js', 'parca.unshift((durdu(v) ? t.durduSon : t.canli) + once(sonKayit(v) || v.son_yazim));', 'parca.unshift(dil() === "tr" ? "Son kayıt: " + uzunTR(sonKayit(v) || v.son_yazim) : (durdu(v) ? t.durduSon : t.canli) + once(sonKayit(v) || v.son_yazim));'),
+          ('A10', 'index.html', 'y.textContent=(dk<=60?(en()?"live · last write ":"canlı · son yazım "):(en()?"last record ":"son kayıt "))+once(d.son_yazim)+" · "+', 'var zs=0;(d.son||[]).forEach(function(r){var t=Date.parse(r&&r.zaman);if(t>zs)zs=t;});var zk=new Date(zs||d.son_yazim);y.textContent=(en()?(dk<=60?"live · last write ":"last record ")+once(d.son_yazim):"Son kayıt: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(zk)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(zk))+" · "+'),
+          ('A10', 'index.html', '<span data-tr="Şu an çalışan düzen" data-en="The system at work">Şu an çalışan düzen</span>', '<span data-tr="Çalışan düzen" data-en="The system at work">Çalışan düzen</span>')]
+    Y += [('A10', 'beyin/beyin.js', '    yaz("durum-yazi", (durdu() ? t.durduSon : t.canli) + once(sonKayit() || veri.son_yazim));', '    yaz("durum-yazi", dil() === "tr" ? "Son kayıt: " + (function(a){ return new Intl.DateTimeFormat("tr-TR", {timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric"}).format(a) + ", " + new Intl.DateTimeFormat("tr-TR", {timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit"}).format(a); })(new Date(sonKayit() || veri.son_yazim)) : (durdu() ? t.durduSon : t.canli) + once(sonKayit() || veri.son_yazim));')]   # / Recla Beyni bölümünün kendi durum satırı (statik betik)
+    for f in ('robots/hareket/index.html', 'robots.html'):
+        Y += [('B26', f, 'else yazi.textContent=(d.kip==="canli"?M[l].canli:M[l].durdu)+once(d.dk,l)+(d.kip==="durdu"?M[l].durdu2:"");', 'else yazi.textContent=(l==="tr"?"Hareket listesinin son kaydı: "+(function(){var z=0;(v.son||[]).forEach(function(r){var t=Date.parse(r&&r.zaman);if(t>z)z=t;});var a=new Date(z||v.son_yazim);return new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(a)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(a);})():(d.kip==="canli"?M[l].canli:M[l].durdu)+once(d.dk,l))+(d.kip==="durdu"?M[l].durdu2:"");'), ('B26', f, 'sa.textContent=l==="en"?"(live list, last written "+once(d.dk,l)+")":"(canlı listenin son yazımı "+once(d.dk,l)+")";', 'sa.textContent=l==="en"?"(live list, last written "+once(d.dk,l)+")":"";')]
     # A34 (onarım 2): /hakkimizda alt bilgisi /iletisim ile aynı işaretlemeyi taşıyor ama rc-legal stilinin alt bilgi kuralları yok
     #   (bağlar tarayıcı mavisi ve bitişik). Kurallar iletisim.html <style id="rc-legal">'dan aynen (12 kural); değişkenler sayfada tanımlı.
     Y += [('A34', 'hakkimizda.html', '<!--/rc-canli-css--></head>', '<!--/rc-canli-css-->' + alt_bilgi_stili() + '</head>')]
@@ -467,6 +478,18 @@ def cevap_en_dugme(sina):
     return n
 
 
+def hareket_bag(sina):
+    """B26 (METIN c-9 «29 Eylül 2026 günü · 139 kayıt»): /robots/hareket gün bağı neyi açtığını söyler; gün ve sayı sayfanın kendisinden
+    (görünen metin + sayfa içi TR sözlüğü). Üretici: kur_hareket (hh-kisa)."""
+    p = K / 'robots/hareket/index.html'
+    s = p.read_text()
+    rx = re.compile(r'Her hareket · (\d{1,2} \S+ \d{4}) · (\d+) kayıt \(iş kaydı \d+ satır\) ↓')
+    n = len(rx.findall(s))
+    if n and not sina:
+        p.write_text(rx.sub(lambda m: m.group(1) + ' günü · ' + m.group(2) + ' kayıt ↓', s))
+    return n
+
+
 def main():
     sina = '--sina' in sys.argv
     kalan = 0
@@ -519,6 +542,10 @@ def main():
     n = satin_al(sina)
     if n:
         say['A45'] = n
+        kalan += n if sina else 0
+    n = hareket_bag(sina)
+    if n:
+        say['B26 bağ'] = n
         kalan += n if sina else 0
     n = log_ay(sina)
     if n:
