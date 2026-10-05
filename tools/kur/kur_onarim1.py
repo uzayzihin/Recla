@@ -30,6 +30,19 @@ def kart_durumu():
     return biten, ayri
 
 
+def alt_bilgi_stili():
+    """A34: iletisim.html rc-legal bloğundaki alt bilgi kuralları (seçicide alt-bilgi · site-alt · yasal-marka), sırası ve @media'sıyla."""
+    b = re.search(r'<style id="rc-legal">(.*?)</style>', (K / 'iletisim.html').read_text(), re.S).group(1)
+    out = []
+    for m in re.finditer(r'(@media[^{]+\{)?([^{}@]+)\{([^{}]*)\}', b):
+        if re.search(r'alt-bilgi|site-alt|yasal-marka', m.group(2)):
+            k = m.group(2).strip() + '{' + m.group(3).strip() + '}'
+            out.append(m.group(1).strip() + k + '}' if m.group(1) else k)
+    if len(out) != 12:
+        raise SystemExit('DURDU: A34 iletisim alt bilgi kuralı %d (12 bekleniyordu)' % len(out))
+    return '<style id="alt-bilgi">' + ''.join(out) + '</style>'
+
+
 def yamalar():
     Y = []  # (kusur, dosya, eski, yeni)
     n = ko.KAYITLI_SKILL
@@ -74,6 +87,9 @@ def yamalar():
     #   boyayan varyant yerine onaylı tek dosya (prototip/recla-logo-ana.svg, sha f140fc11). Açık zeminde yalnız iki pil görünür (hafıza recla-ana-logo).
     Y += [('P13', 'app/index.html', 'const robotUri = koyu => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ROBOT_SVG.replace(".kafa{fill:#FFFFFF}", `.kafa{fill:${koyu ? "#FFFFFF" : "#20201F"}}`));',
            'const robotUri = () => "/prototip/recla-logo-ana.svg";')]
+    # A34 (onarım 2): /hakkimizda alt bilgisi /iletisim ile aynı işaretlemeyi taşıyor ama rc-legal stilinin alt bilgi kuralları yok
+    #   (bağlar tarayıcı mavisi ve bitişik). Kurallar iletisim.html <style id="rc-legal">'dan aynen (12 kural); değişkenler sayfada tanımlı.
+    Y += [('A34', 'hakkimizda.html', '<!--/rc-canli-css--></head>', '<!--/rc-canli-css-->' + alt_bilgi_stili() + '</head>')]
     Y += [('P3', 'app/uygulama/index.html', '<!--/rc-proto--></head>', '<!--/rc-proto-->' + PPB_UYG + '</head>')]
     return Y
 
