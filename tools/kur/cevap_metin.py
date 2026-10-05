@@ -44,8 +44,10 @@ GORUNURLUK_EN = B("The robot that moves fixes onto a client's site by itself isn
 LISTE_TR, LISTE_EN = 'Recla\'nın ana sayfası bunu şöyle yazıyor: "%s"', 'Recla\'s home page puts it this way: "%s"'
 GORUSME_TR = B("Teşhisi robot hazırlar, görüşmeyi insan yapar.")
 GORUSME_EN = B("The robot prepares the diagnosis; a human runs the call.")
-CTA_TR = B("On beş dakikalık alıcı kaçağı teşhisini al")
-CTA_EN = B("Get the fifteen-minute customer-leak diagnosis")
+# PR #130 birleşimi (şef 9ee1f5db kararı: copy yazılmaz, aynı görevdeki site cümlesi alıntılanır): eski CTA #130 A3 ana sayfasında yok.
+# Aynı görev = /#teshis-formu düğmesi: kur_landing.py:522 (ilk ekran CTA'sı kur_landing.py:54 "ücretsiz" taşır; Karar A cevap sayfasında 0).
+CTA_TR = B("Alıcı kaçağı teşhisi formunu aç")
+CTA_EN = B("Open the customer-leak diagnosis form")
 CTA_ALT_TR = B("Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.")
 CTA_ALT_EN = B("Name, phone, business name. Fifteen minutes, once, no obligation.")
 # Sayfaya özel düğme (99-URETICI-FISI m.4): görünürlük sayfalarında "müşteri kaçağı" düğmesi konu dışı. Ad /robots'taki kurulu sistemin

@@ -46,7 +46,7 @@
   },
   {
    "sayfa": 101,
-   "bas": "Para getiren iş = trafik + o trafiğin müşteriye dönmesi.",
+   "bas": "Para getiren iş = trafik + o trafiğin alıcıya dönmesi.",
    "kova": "olcum",
    "adres": "/"
   },
@@ -406,7 +406,7 @@
   },
   {
    "sayfa": "vaka",
-   "bas": "Aynı yöntemin bir müşteride uygulanışı",
+   "bas": "Aynı yöntemin bir iş ortağında uygulanışı",
    "kova": "degil",
    "neden": "yönlendirme"
   },
