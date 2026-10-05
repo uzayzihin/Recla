@@ -92,9 +92,9 @@ def yamalar():
     #   Cihaz + panel üst çubuğun sütununa (min(1160px,100vw-32px), .app-ust ile aynı) hizalanır: cihaz sütun başından, panel sütun sonunda,
     #   arada 24 px; panelin üstü içeriğin üstüyle aynı hizada. Panelin görünme koşulu (beyin_katman.src.css:41) aynen.
     O12 = ('<style id="o12-genis">@media (min-width:1240px) and (min-height:700px){'
-           'html.rc-app #kok .cihaz{width:calc(min(1160px,100vw - 32px) - 324px)!important;margin-left:calc((100vw - min(1160px,100vw - 32px)) / 2)!important;margin-right:auto!important}'
-           'html.rc-app .bb-yan{right:calc((100vw - min(1160px,100vw - 32px)) / 2);top:calc(72px + 24px);transform:none;width:300px}}</style>')
-    Y += [('Ö12', 'app/index.html', '<!--/rc-canli-css-->\n', '<!--/rc-canli-css-->' + O12 + '\n')]
+           'html.rc-app:root #kok .cihaz{width:calc(min(1160px,100vw - 32px) - 324px)!important;margin-left:calc((100vw - min(1160px,100vw - 32px)) / 2)!important;margin-right:auto!important}'
+           'html.rc-app:root .bb-yan{right:calc((100vw - min(1160px,100vw - 32px)) / 2);top:calc(72px + 24px);transform:none;width:300px}}</style>')
+    Y += [('Ö12', 'app/index.html', '<!--rc-canli-css-->', O12 + '<!--rc-canli-css-->')]   # kur_tek_son katmanı </head> önüne alır: blok katmanın önünde
     # A40 (onarım 2 · tur 2 devam): /yatirimci Kaynak İzi simge çipleri (code.k[data-k], içi boş + üçgen ::before) dokunma alanı katmanıyla
     #   (pb2_site.src.css code.k[role=button] + betikle satır içi margin:-22.95px -16px · min-width:44px) çakışıyordu: üçgen absolute koyu gri
     #   kutuya döndü ve önceki harfin 16 px içine düştü ("CALL CONTRO'", "sıfır. ◟◟◟"). Simge çipinde yatay eksi kenar 0, üçgen kendi rengiyle
@@ -102,7 +102,7 @@ def yamalar():
     A40 = ('<style id="a40-cip">:root[data-zemin="duz"] code.k[data-k][role=button]{margin-inline:2px!important}'
            ':root[data-zemin="duz"] code.k[data-k][role=button]::before{position:static!important;inset:auto!important;display:inline-block;'
            'background:currentColor!important;border:0!important;border-radius:0!important;z-index:auto!important}</style>')
-    Y += [('A40', 'yatirimci.html', '<!--/rc-canli-css--><style id="onarim1-alt-cubuk">', '<!--/rc-canli-css-->' + A40 + '<style id="onarim1-alt-cubuk">')]
+    Y += [('A40', 'yatirimci.html', '<style id="onarim1-alt-cubuk">', A40 + '<style id="onarim1-alt-cubuk">')]
     # B19 (onarım 2 · tur 2 devam · VD3XtFoP vtt:65 tek eylem · kusur 11 tutarsız logo): /zincir'de ortak Recla çubuğunun altında sayfanın eski
     #   ikinci başlığı (siyah üçgen #0B0B0B + "Recla" + "Recla'ya gir") kalmıştı. Ortak çubuk aynı bağları taşır (marka → / · çekmece başı /app);
     #   eski başlık çıkar (yeni metin 0). Eski blok: tools/kur/parca/b19-ust-bar-eski.txt.
@@ -120,7 +120,7 @@ def yamalar():
         Y += [('B26', f, 'else yazi.textContent=(d.kip==="canli"?M[l].canli:M[l].durdu)+once(d.dk,l)+(d.kip==="durdu"?M[l].durdu2:"");', 'else yazi.textContent=(l==="tr"?"Hareket listesinin son kaydı: "+(function(){var z=0;(v.son||[]).forEach(function(r){var t=Date.parse(r&&r.zaman);if(t>z)z=t;});var a=new Date(z||v.son_yazim);return new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(a)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(a);})():(d.kip==="canli"?M[l].canli:M[l].durdu)+once(d.dk,l))+(d.kip==="durdu"?M[l].durdu2:"");'), ('B26', f, 'sa.textContent=l==="en"?"(live list, last written "+once(d.dk,l)+")":"(canlı listenin son yazımı "+once(d.dk,l)+")";', 'sa.textContent=l==="en"?"(live list, last written "+once(d.dk,l)+")":"";')]
     # A34 (onarım 2): /hakkimizda alt bilgisi /iletisim ile aynı işaretlemeyi taşıyor ama rc-legal stilinin alt bilgi kuralları yok
     #   (bağlar tarayıcı mavisi ve bitişik). Kurallar iletisim.html <style id="rc-legal">'dan aynen (12 kural); değişkenler sayfada tanımlı.
-    Y += [('A34', 'hakkimizda.html', '<!--/rc-canli-css--></head>', '<!--/rc-canli-css-->' + alt_bilgi_stili() + '</head>')]
+    Y += [('A34', 'hakkimizda.html', '<!--rc-canli-css-->', alt_bilgi_stili() + '<!--rc-canli-css-->')]
     # B48 (onarım 2): /robots/site/log özet rozeti 100 kaldı · 40 geçti iken yeşil (--iyi) çerçeveliydi → varsayılan rozet (üretici kur_log da)
     Y += [('B48', 'robots/site/log/index.html', '<span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü"><span data-i18n="k2">140 raporda',
            '<span class="rozetli" role="note" aria-label="Recla\'nın kendi ölçümü"><span data-i18n="k2">140 raporda')]
@@ -502,6 +502,8 @@ def main():
         p = K / dosya
         s = p.read_text()
         if eski == yeni:
+            continue
+        if yeni and eski in yeni and yeni in s:   # çapanın önüne eklenen blok zaten var (kur_tek_son sırasıyla değişmeli)
             continue
         if eski in s:
             say[kusur] = say.get(kusur, 0) + s.count(eski)
