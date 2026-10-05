@@ -95,7 +95,7 @@ test("bolgeAdresKapisi: bölge × adres türü tablosu", () => {
     assert.equal(r.tur, tur, `${ne}: tür`);
     assert.ok(r.sebep && !r.sebep.toLowerCase().includes(email.toLowerCase()), `${ne}: sebep boş ya da adresi içeriyor`);
     if (!kabul && bolge === "TR" && tur !== "baska_alan" && !ops.bicim) assert.match(r.sebep, /KVKK/, `${ne}: KVKK sebebi yok`);
-    if (bolge === "") assert.match(r.sebep, /bilinmiyor — en sıkı kural/, `${ne}: bilinmeyen bölge kendi dalından geçmiyor`);
+    if (bolge === "") assert.match(r.sebep, /bilinmiyor; en sıkı kural/, `${ne}: bilinmeyen bölge kendi dalından geçmiyor`);
     if (bolge === "XX") assert.match(r.sebep, /haritasında yok/, `${ne}: haritada olmayan bölge sebebi`);
   }
 });
