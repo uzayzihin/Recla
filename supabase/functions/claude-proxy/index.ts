@@ -17,9 +17,10 @@
 //
 // Env:
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY    (server-side privileged access)
-//   ANTHROPIC_API_KEY
-//   CLAUDE_MODEL          default 'claude-sonnet-5'
-//   CLAUDE_MODEL_HEAVY    default 'claude-opus-4-8'   (used for score + reply + chat)
+//   ANTHROPIC_API_KEY · ANTHROPIC_FALLBACK_ENABLED ("true" değilse Anthropic çağrısı 0; anthropic-kapi.ts)
+//   Model: env ile seçilmez — rol tablosu model-rol.js (nişan · teşhis · plan Opus 5.5 · taslak · sohbet ·
+//   yanıt Sonnet 5 · sınıflama · çıkarım · hacim Haiku 4.5). CLAUDE_MODEL / CLAUDE_MODEL_HEAVY okunmaz.
+//   GEMINI_API_KEY okunmaz: ortak ücretsiz anahtar yok; Gemini yalnız işletmenin kendi anahtarıyla.
 //   N8N_WEBHOOK_BASE      optional; chat tools that touch n8n fall back to it
 //                         when the request body doesn't carry n8n_base.
 //
@@ -32,7 +33,7 @@ import { motorBlogu } from "./motor-kopru.ts";
 import { takipTaslagiYaz, takipYazilabilirMi } from "./takip-taslak.ts";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 // K41: ücretli Anthropic düşüş kilidi — tüm Anthropic çağrıları bu kapıdan.
-import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicKapisiKur } from "./anthropic-kapi.ts";
+import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicAcik, anthropicKapisiKur } from "./anthropic-kapi.ts";
 import { INBOUND_SIR_BASLIK, inboundSirKontrol } from "./inbound-kapi.ts";
 // Onay kapısı — partisi onaylanmamış ileti hiçbir yeniden deneme yolundan çıkmaz (3 Eki 2026).
 import {
@@ -55,6 +56,10 @@ import {
 } from "./audit.js";
 // KVKK: Gemini ücretsiz kotaya kişisel veri gitmez — iki gönderim de bu maskeden geçer.
 import { leadTaslakAlanlari, leadYanitAlanlari, maskeKur } from "./maske.js";
+// Rol başına model + resmi tarife + istek ayarı: tek nokta (model adı ve fiyat yalnız orada yazılır).
+import {
+  GEMINI_EGITIM_UYARISI, geminiAnahtari, gunlukTavanUsd, kullanimMaliyetli, rolIstegi, rolModeli,
+} from "./model-rol.js";
 // Uyum katmanı — İYS kapısı, m.8/2 yasal imza, KVKK adres filtresi.
 // owner_compliance 0047'den beri vardı ama bu dosya onu HİÇ okumuyordu.
 import {
@@ -124,19 +129,16 @@ async function retVerdiMi(admin: any, email: string | null, ownerId: string): Pr
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-// Gemini Free — Recla Core'un ücretsiz beyni (Yusuf 2026-06-05).
-// Google AI Studio'dan ücretsiz key alınır (60 req/dk, 1500 req/gün).
-// Yusuf'un master key'i: tüm Classic/Pro/Business kullanıcılarına ortak.
-// İleride kullanıcı BYO key opsiyonu owners.meta.api_keys.gemini'ye konur.
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
+// Gemini: ortak ücretsiz "master" anahtar KALDIRILDI (5 Eki 2026). Ücretsiz katmanda içerik Google
+// eğitimine gider ve insan inceleyici okuyabilir; Türkiye istisna bölgede değil [RESMİ] (model-rol.js).
+// Kalan tek yol işletmenin kendi anahtarı (owners.meta.api_keys.gemini) — ownerGeminiKey.
 // Yusuf 2026-06-08 test: free tier'da çalışan modeller (kişisel hesap).
 // gemini-2.0-flash + gemini-2.5-pro free tier'a kapalı (quota=0).
 const GEMINI_MODEL_FAST = "gemini-2.5-flash-lite";   // Classic + Pro hız (en hafif, en hızlı)
 const GEMINI_MODEL_PRO  = "gemini-2.5-flash";        // Business kalite (thinking var)
-// v365: owner'dan BYO Gemini key çek. Yoksa undefined → geminiGenerate master'a düşer.
+// v365: owner'dan BYO Gemini key çek. Yoksa undefined → Gemini çağrısı yok (master anahtar yok).
 function ownerGeminiKey(owner: any): string | undefined {
-  const k = owner?.meta?.api_keys?.gemini;
-  return (typeof k === "string" && k.length > 5) ? k : undefined;
+  return geminiAnahtari(owner);
 }
 // v369: Sandbox/test modu — Anthropic'e gitme garantisi. Demo döneminde
 // Yusuf KOBİ'ye Recla'yı gösterirken sıfır Anthropic maliyeti. Gemini Free
@@ -161,19 +163,9 @@ function sanitizeMessagesForAnthropic(messages: any[]): any[] {
     return { ...m, content: cleanContent };
   });
 }
-// Owner's v1 stance: "Opus 4.8 every place — Recla should actually sell,
-// not save pennies." MODEL_LIGHT therefore defaults to Opus too; the env
-// var stays as the escape hatch when v2 plan tiers (Pro/BYOB/Business)
-// kick in and the owner wants Sonnet or Haiku on lighter calls.
-// Model katmanlama (maliyet optimizasyonu):
-// - MODEL_LIGHT (Haiku 4.5): hızlı/ucuz iç işler — lead scoring, draft pre-gen,
-//   küçük tool internal LLM çağrıları, follow-up cron mesajları.
-// - MODEL_HEAVY (Opus 4.8): Recla kullanıcıya görünen sohbet, plan
-//   üretimi, derin satış mesajları, kritik karar noktaları.
-// Recla sohbet (/chat + /onboard) zaten hardcoded Opus 4.8, MODEL_LIGHT
-// burada sadece arka plan helper'lar için kullanılır → 20-30x cost düşüşü.
-const MODEL_LIGHT  = Deno.env.get("CLAUDE_MODEL")       ?? "claude-haiku-4-5";
-const MODEL_HEAVY  = Deno.env.get("CLAUDE_MODEL_HEAVY") ?? "claude-opus-4-8";
+// Model katmanlama: MODEL_LIGHT / MODEL_HEAVY ve env seçimi KALDIRILDI (5 Eki 2026). Her çağrı rol adıyla
+// ister (rolModeli · rolIstegi, model-rol.js): AA "use the right model for the right task"
+// (01M080C5Z3J4NWG1WJXBY29WEM ASR:295).
 // Google Places API key — set via `supabase secrets set GOOGLE_PLACES_API_KEY=...`
 // Required for recla_search_leads to actually discover leads. n8n bypass: we
 // hit Places directly from the edge function so Recla Core (n8n) is no longer
@@ -199,10 +191,10 @@ async function geminiGenerate(opts: {
   user: string;
   maxTokens?: number;
   temperature?: number;
-  apiKey?: string; // v365: BYO key (owner.meta.api_keys.gemini) — yoksa master GEMINI_API_KEY
+  apiKey?: string; // v365: BYO key (owner.meta.api_keys.gemini) — yoksa çağrı yok (master anahtar yok)
   kisisel?: any[]; // KVKK: gövdede geçen lead satırları — ad desenle bulunamaz, maske buradan öğrenir
 }): Promise<{ text: string; usage: any } | null> {
-  const key = opts.apiKey || GEMINI_API_KEY;
+  const key = opts.apiKey;
   if (!key) return null;
   const model = opts.model ?? GEMINI_MODEL_FAST;
   // KVKK (Google ücretsiz koşulu: kişisel bilgi gönderilmez): ad, telefon, e-posta, IG, site, not,
@@ -315,12 +307,12 @@ async function* geminiChatStream(opts: {
   toolMode?: "AUTO" | "ANY" | "NONE";
   maxTokens?: number;
   signal?: AbortSignal;
-  apiKey?: string; // v365: BYO (owner.meta.api_keys.gemini) — yoksa master
+  apiKey?: string; // v365: BYO (owner.meta.api_keys.gemini) — yoksa çağrı yok
   kisisel?: any[]; // KVKK: bilinen lead satırları (araç çıktısındaki lead'ler ayrıca kendiliğinden öğrenilir)
 }): AsyncGenerator<any, void, unknown> {
-  const key = opts.apiKey || GEMINI_API_KEY;
+  const key = opts.apiKey;
   if (!key) {
-    yield { type: "error", error: "GEMINI_API_KEY not set" };
+    yield { type: "error", error: "işletmenin Gemini anahtarı yok" };
     return;
   }
   // KVKK: geminiGenerate ile aynı maske. Sohbet geçmişindeki araç sonuçları (lead listesi, lead
@@ -456,58 +448,14 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
   return { admin, owner, lead };
 }
 
-// Model başına fiyat tarifesi — $/1M token. Cache read input'un %10'u,
-// cache write %125'i.
-//
-// ⛔ v-fix (19 Ağu): burada TEK bir Opus tarifesi sabitti, ama `isPremium`
-// dört yerde `false` sabitlendiği için chat/draft/reply pratikte HEP
-// claude-sonnet-5'e düşüyor. Sonnet turu Opus tarifesiyle faturalanınca
-// maliyet ~5 kat şişiyor ve $0.50'lik sohbet tavanı ilk turda patlıyordu
-// (canlıda ölçüldü: tek tur $1.42 göründü, gerçekte ~$0.28). Artık tarife
-// kullanılan modele göre seçiliyor.
-const FIYAT_TARIFE: Record<string, { in: number; out: number; cr: number; cw: number }> = {
-  opus:   { in: 15, out: 75, cr: 1.5, cw: 18.75 },
-  sonnet: { in: 3,  out: 15, cr: 0.3, cw: 3.75 },
-  haiku:  { in: 1,  out: 5,  cr: 0.1, cw: 1.25 },
-};
-function tarifeSec(model?: string) {
-  const m = String(model ?? Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5").toLowerCase();
-  if (m.includes("opus")) return FIYAT_TARIFE.opus;
-  if (m.includes("haiku")) return FIYAT_TARIFE.haiku;
-  return FIYAT_TARIFE.sonnet;
-}
-function computeCostUsd(usage: any, model?: string): number {
-  if (!usage) return 0;
-  const T = tarifeSec(model ?? usage.model);
-  const PRICE_PER_M_INPUT = T.in;
-  const PRICE_PER_M_OUTPUT = T.out;
-  const PRICE_PER_M_CACHE_READ = T.cr;
-  const PRICE_PER_M_CACHE_WRITE = T.cw;
-  const inT = usage.input_tokens || 0;
-  const outT = usage.output_tokens || 0;
-  const cacheRead = usage.cache_read_input_tokens || 0;
-  const cacheWrite = usage.cache_creation_input_tokens || 0;
-  // Anthropic Opus 4.8 extended thinking output_tokens'a dahil zaten,
-  // ama bazı response'larda ayrı field olarak da geliyor. Çift saymamak için
-  // sadece eğer output_tokens 0 ise thinking ekle. Cache miss telemetry için
-  // ayrıca cache_creation oranını da kontrol et.
-  const thinking = (outT === 0 && usage.thinking_tokens) ? usage.thinking_tokens : 0;
-  const cost = (inT * PRICE_PER_M_INPUT
-    + (outT + thinking) * PRICE_PER_M_OUTPUT
-    + cacheRead * PRICE_PER_M_CACHE_READ
-    + cacheWrite * PRICE_PER_M_CACHE_WRITE) / 1_000_000;
-  return Math.round(cost * 100000) / 100000; // 5 ondalık hane
-}
+// Model başına fiyat tarifesi: model-rol.js (FIYAT_TARIFE · tarifeSec · maliyetUsd), resmi fiyat
+// https://platform.claude.com/docs/en/about-claude/pricing (5 Eki 2026). Eski tablo Opus'u 15/75,
+// Sonnet'i 3/15 sayıyordu (resmi: Opus 5.5 4/20 · Sonnet 5 2/10) ve model adı verilmeyen kayıtları
+// CLAUDE_MODEL env'inden tahmin ediyordu. Artık kayıt hangi modelle yazıldıysa o fiyatla sayılır;
+// model bilinmiyorsa tablodaki en pahalı satır (günlük tavan düşük görünmesin).
+// ⛔ v-fix (19 Ağu) korunur: sağlayıcı kendi maliyetini yazdıysa (cost_usd sayı) dokunulmaz.
 function usageWithCost(usage: any, model?: string): any {
-  if (!usage) return null;
-  // ⛔ v-fix (19 Ağu): sağlayıcı kendi maliyetini bildirdiyse ONA DOKUNMA.
-  // Gemini turu `cost_usd: 0` (Gemini Free) yazıyordu, ama buradaki spread
-  // sırası o sıfırı ezip Opus 4.8 tarifesiyle yeniden hesaplıyordu. Sistem
-  // promptu ~33k token olduğu için ÜCRETSİZ ilk tur ~$0.55 "harcamış"
-  // görünüyor ve $0.50'lik sohbet tavanı her sohbette ilk turda patlıyordu
-  // (canlıda ölçüldü: cap_hit · spent_usd 0.553). Gerçek maliyet $0.00.
-  if (typeof usage.cost_usd === "number") return { ...usage };
-  return { ...usage, model: usage.model ?? model ?? null, cost_usd: computeCostUsd(usage, model) };
+  return kullanimMaliyetli(usage, model);
 }
 
 // Channel → minimum tier mapping. Free includes email, Pro adds instagram,
@@ -941,19 +889,17 @@ function appendCtaToBody(body: string, owner: any): string {
 }
 
 async function callClaude(opts: {
-  model: string;
+  rol: string;        // model-rol.js ROLLER anahtarı (taslak · yanit · siniflama …)
   system: string;
   ownerBlock: string;
   user: string;
   maxTokens?: number;
-  geminiKey?: string; // v365: BYO owner.meta.api_keys.gemini — çağıran geçirir
+  geminiKey?: string; // v365: BYO owner.meta.api_keys.gemini — çağıran geçirir (master anahtar yok)
   sandbox?: boolean;  // v369: true ise Anthropic'e gitme (test modu sıfır maliyet)
   kisisel?: any[];    // KVKK: gövdedeki lead satırları → geminiGenerate maskesi
 }) {
-  // v358: Recla Core ücretsiz akış — Gemini Free path öncelikli.
-  // Anthropic fallback (key yoksa veya API hatası).
-  // v365: BYO key öncelikli, yoksa master GEMINI_API_KEY.
-  if (opts.geminiKey || GEMINI_API_KEY) {
+  // Gemini yalnız işletmenin kendi anahtarıyla (ortak ücretsiz anahtar yok); yoksa rolün Claude modeli.
+  if (opts.geminiKey) {
     const gem = await geminiGenerate({
       model: GEMINI_MODEL_FAST,
       system: `${opts.system}\n\n${opts.ownerBlock}`,
@@ -971,16 +917,15 @@ async function callClaude(opts: {
       if (fence) out = fence[1].trim();
       return out;
     }
-    console.log(`[callClaude] Gemini fail → ${opts.sandbox ? "sandbox mock (Anthropic skip)" : "Anthropic fallback"} (model=${opts.model})`);
+    console.log(`[callClaude] Gemini (işletme anahtarı) fail → ${opts.sandbox ? "sandbox mock (Anthropic skip)" : "Anthropic"} (rol=${opts.rol})`);
   }
   // v369: Test modu — Anthropic'e gitme, kısa mock döndür.
   if (opts.sandbox) return SANDBOX_MOCK_REPLY;
   // K41: ücretli düşüş kapalıysa çağrı yok; çağıran sabit yanıtı gösterir.
   const anthropic = anthropicKapi("callClaude");
   if (!anthropic) throw new AnthropicKapaliHatasi("callClaude");
-  const res = await anthropic.messages.create({
-    model: opts.model,
-    max_tokens: opts.maxTokens ?? 1024,
+  const res = await (anthropic as any).messages.create({
+    ...rolIstegi(opts.rol, { maxTokens: opts.maxTokens ?? 1024 }),
     system: [
       { type: "text", text: opts.system },
       // Owner context cached across the day's calls -> big savings.
@@ -2277,15 +2222,12 @@ async function executeReclaTool(
         const { data: lead } = await ctx.admin
           .from("leads").select("*").eq("id", input.lead_id).eq("owner_id", ctx.owner.id).maybeSingle();
         if (!lead) return { content: "Lead bulunamadı.", isError: true };
-        // Yusuf 2026-06-05: Recla Core ücretsiz akış öncelikli. Gemini Free
-        // varsa orayı dene; yoksa Anthropic Sonnet'e graceful fallback. Opus
-        // üst tier'a saklı.
-        const isPremium = false;
+        // Rol: yanit (model-rol.js). Gemini yalnız işletmenin kendi anahtarıyla.
         const ownerBlock = ownerSystemBlock(ctx.owner);
         // KVKK (en az veri): lead satırının tamamı değil, yanıt için gereken alanlar (leadYanitAlanlari).
         const userPrompt = `Lead: ${JSON.stringify(leadYanitAlanlari(lead))}\n\nLead'in son mesajı: "${lastIn.content}"\n\nGörev: kısa, doğal cevap yaz.`;
-        // 1. yol: Gemini Free
-        if (!isPremium && (GEMINI_API_KEY || ownerGeminiKey(ctx.owner))) {
+        // 1. yol: işletmenin kendi Gemini anahtarı (varsa)
+        if (ownerGeminiKey(ctx.owner)) {
           const gem = await geminiGenerate({
             model: GEMINI_MODEL_FAST,
             system: `${replySystem}\n\n${ownerBlock}`,
@@ -2301,13 +2243,12 @@ async function executeReclaTool(
           }
           console.log(`[recla_draft_reply] Gemini fail → Anthropic fallback (plan: ${ctx.owner.plan})`);
         }
-        // 2. yol: Anthropic fallback (üst tier veya Gemini key yok / fail)
-        const draftModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5");
-        console.log(`[recla_draft_reply] Anthropic ${draftModel} (plan: ${ctx.owner.plan})`);
+        // 2. yol: rolün Claude modeli (işletme anahtarı yok ya da fail)
+        console.log(`[recla_draft_reply] Anthropic ${rolModeli("yanit")} (plan: ${ctx.owner.plan})`);
         let reply: string;
         try {
           reply = await callClaude({
-            model: draftModel,
+            rol: "yanit",
             system: replySystem,
             ownerBlock,
             user: userPrompt,
@@ -2835,7 +2776,7 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
 
             let hamDraft: string;
             try {
-            if (GEMINI_API_KEY || ownerGeminiKey(ctx.owner)) {
+            if (ownerGeminiKey(ctx.owner)) {
               const gem = await geminiGenerate({
                 model: GEMINI_MODEL_FAST,
                 system: `${draftSys}\n\n${ownerBlk}`,
@@ -2849,14 +2790,14 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
                 hamDraft = gem.text;
               } else {
                 hamDraft = await callClaude({
-                  model: MODEL_LIGHT, system: draftSys, ownerBlock: ownerBlk,
+                  rol: "taslak", system: draftSys, ownerBlock: ownerBlk,
                   user: userPrompt, geminiKey: ownerGeminiKey(ctx.owner),
                   sandbox: isSandbox(ctx.owner), kisisel: [lead],
                 });
               }
             } else {
               hamDraft = await callClaude({
-                model: MODEL_LIGHT, system: draftSys, ownerBlock: ownerBlk,
+                rol: "taslak", system: draftSys, ownerBlock: ownerBlk,
                 user: userPrompt, geminiKey: ownerGeminiKey(ctx.owner),
                 sandbox: isSandbox(ctx.owner), kisisel: [lead],
               });
@@ -2886,7 +2827,7 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
           }
 
           if (anthropicKapaliAtla) {
-            skipped.push(`${lead.business_name ?? leadId}: ${ANTHROPIC_KAPALI_YANIT} (Gemini yanıt vermedi, ücretli yedek kapalı)`);
+            skipped.push(`${lead.business_name ?? leadId}: ${ANTHROPIC_KAPALI_YANIT}`);
             continue;
           }
           if (!kabulEdilenMetin) {
@@ -3183,13 +3124,8 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   // tek paket gitmemeli — cap sadece anormal kullanım/bug yakalama.
   // Opus üst tier (enterprise/pcs) için saklı, henüz aktif değil.
   // [[recla-tier-api-strategy]]
-  const DAILY_BUDGET_BY_PLAN: Record<string, number> = {
-    free: 0.10,       // Classic — sınırlı Recla Core
-    pro: 0.30,        // Pro — orta Recla Core
-    business: 0.50,   // Business — tam Recla Core, hâlâ ücretsiz akış
-    // enterprise: 5.00,  // Üst tier — Opus + premium (gelecek)
-  };
-  const DAILY_BUDGET_USD = DAILY_BUDGET_BY_PLAN[String(owner.plan ?? "free")] ?? DAILY_BUDGET_BY_PLAN.free;
+  // 5 Eki 2026: tavan değerleri korunur, tek yerde (model-rol.js GUNLUK_TAVAN_USD); kayıtlı $ resmi fiyatla.
+  const DAILY_BUDGET_USD = gunlukTavanUsd(owner.plan);
   const dailyCapBody = (spent: number) => JSON.stringify({
     error: "daily_cap_hit",
     cap_kind: "daily",
@@ -3404,9 +3340,9 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           // v369: Sandbox modunda Anthropic'e gitme garantisi. İki guard:
           // - iter > 0 → iter 0 Gemini OK olsa bile iter 1 Anthropic analiz yok
           // - iter === 0 AMA Gemini key yok → Anthropic'e düşmeden mock+done
-          // (bug-fix: önceden sadece iter > 0 guard'lıyordu, GEMINI_API_KEY env
+          // (bug-fix: önceden sadece iter > 0 guard'lıyordu, Gemini anahtarı
           //  yok olduğunda iter 0'da Anthropic'e düşüyordu sandbox'ta bile.)
-          const willTryGemini = (iter === 0 && (GEMINI_API_KEY || ownerGeminiKey(owner)));
+          const willTryGemini = (iter === 0 && ownerGeminiKey(owner));
           if (isSandbox(owner) && (iter > 0 || !willTryGemini)) {
             // iter 0'da text_start hiç gönderilmedi → iter 1'de yeni bubble
             // açma; iter === 0 + Gemini yok case'inde text_start açmamız lazım.
@@ -3459,8 +3395,9 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
 
           // v360: SADECE 1. iter Gemini-first dene (ucuz tool çağrısı). Tool
           // sonucu varsa 2. iter Anthropic analizine geç (kaliteli thinking).
+          // 5 Eki 2026: yalnız işletmenin kendi Gemini anahtarıyla (ortak ücretsiz anahtar yok).
           // Gemini fail (key yok, API fail) → bu iter Anthropic akışına düşer.
-          if (iter === 0 && GEMINI_API_KEY) {
+          if (iter === 0 && ownerGeminiKey(owner)) {
             // Motor kapıları Gemini yolunda da geçerli — aynı ürün, aynı kural.
             // Buraya konmazsa 1. iter kapısız, 2. iter kapılı çalışır: ürün
             // hangi modele düştüğüne göre farklı davranır. Bu bir hata olurdu.
@@ -3482,7 +3419,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
                 toolMode: "ANY",
                 maxTokens: 4096,
                 signal: chatAbort.signal,
-                apiKey: (owner as any)?.meta?.api_keys?.gemini, // v365: BYO
+                apiKey: ownerGeminiKey(owner), // v365: BYO (tek yol)
               })) {
                 if (evt.type === "text") {
                   gemText += evt.delta;
@@ -3518,8 +3455,8 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
                 input_tokens: gemUsage.promptTokenCount,
                 output_tokens: gemUsage.candidatesTokenCount,
                 total_tokens: gemUsage.totalTokenCount,
-                cost_usd: 0, // Gemini Free
-                source: "gemini",
+                cost_usd: 0, // işletmenin kendi Gemini anahtarı: Recla'ya maliyet 0
+                source: "gemini-byo",
                 model: GEMINI_MODEL_PRO,
               } : null;
               await saveTurnRow(
@@ -3592,10 +3529,9 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             break;
           }
           const firstIter = iter === 0;
-          // Yusuf 2026-06-05: Recla Core ücretsiz akış (Gemini/Sonnet) tüm
-          // tier'larda. Opus üst tier için saklı (henüz yok).
-          const isPremium = false; // TODO: enterprise/pcs plan eklenince true
-          const chatModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5");
+          // Rol: sohbet (model-rol.js). İki iter de aynı düşünme ayarı (adaptive + effort medium): araç döngüsü tek
+          // asistan turudur, tur ortası değişim düşünmeyi sessizce kapatır [RESMİ]. Yalnız tool_choice değişir.
+          const chatModel = rolModeli("sohbet");
           console.log(`[handleChat] Routing chat to model: ${chatModel} (plan: ${owner.plan})`);
 
           // INFRASTRUCTURE CONFIG (Yusuf 2026-06-04 audit sonrası tightened):
@@ -3604,8 +3540,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           // Marka memory'de "Max Effort" kaldı ama practical cap: bug-thinking-stuck
           // doğrulandı (Yusuf 8m47s thinking faz'ında takıldı, sıfır output).
           const streamConfig: any = {
-            model: chatModel,
-            max_tokens: 8000,
+            ...rolIstegi("sohbet", { maxTokens: 8000, zorunluArac: firstIter }),
             system: [
               { type: "text", text: chatSystem, cache_control: { type: "ephemeral" } },
               // Motor kapıları chatSystem'den SONRA, owner bloğundan ÖNCE gelir:
@@ -3622,26 +3557,9 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             // internal field) Anthropic API reject ediyor. Sanitize et.
             messages: sanitizeMessagesForAnthropic(messages),
           };
-          if (chatModel === "claude-opus-4-8") {
-            streamConfig.output_config = { effort: "medium" };
-            if (firstIter) {
-              // İlk iter — thinking yok, tool zorunlu (mutually exclusive)
-              streamConfig.tool_choice = { type: "any" };
-            } else {
-              // Sonraki iter — thinking adaptive ZORUNLU (Opus 4.8 "enabled"
-              // tipini reddediyor — recla-anthropic-api-truths memory). Budget
-              // dolaylı: output_config.effort=medium thinking'i kısar.
-              streamConfig.thinking = { type: "adaptive", display: "summarized" };
-              streamConfig.tool_choice = { type: "auto" };
-            }
-          } else {
-            // Sonnet/Haiku does not support thinking or output_config parameters
-            if (firstIter) {
-              streamConfig.tool_choice = { type: "any" };
-            } else {
-              streamConfig.tool_choice = { type: "auto" };
-            }
-          }
+          // Düşünme / effort / tool_choice rolIstegi'nden (Sonnet 5: iki iterde adaptive + effort medium; ilk iter
+          // tool_choice any, sonraki auto). Eski dal yalnız "claude-opus-4-8" adını tanıyordu.
+          if (!firstIter) streamConfig.tool_choice = { type: "auto" };
           // KRİTİK: signal: chatAbort.signal Anthropic SDK'ya verir → kullanıcı
           // İptal'e basınca veya 8dk timeout'a takılınca Anthropic billing durdurur.
           // Eskiden bağlı değildi → Yusuf İptal'e basınca frontend kesiyor
@@ -3660,7 +3578,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             for await (const event of claudeStream as any) {
               if (event.type === "message_start" && event.message?.usage) {
                 // input_tokens hemen bilinir → partial usage başlat
-                partialUsage = { ...event.message.usage };
+                partialUsage = { ...event.message.usage, model: chatModel };
               } else if (event.type === "message_delta" && event.usage) {
                 // output_tokens cumulative her delta'da güncellenir
                 partialUsage = { ...(partialUsage || {}), ...event.usage };
@@ -3692,7 +3610,8 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           const assistantBlocks = finalMessage.content;
 
           const realToolUses = assistantBlocks.filter((b: any) => b.type === "tool_use");
-          const turnUsage = (finalMessage as any).usage ?? partialUsage;
+          // Kayıt hangi modelle yazıldıysa o fiyatla sayılır (eski kod modeli vermiyor, env'den tahmin ediyordu).
+          const turnUsage = (finalMessage as any).usage ? { ...(finalMessage as any).usage, model: chatModel } : partialUsage;
           await saveTurnRow(
             turnUsage,
             turnText,
@@ -4166,9 +4085,9 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         // Opus 4.8 + Adaptive Thinking (max budget) + Web Search + MAX effort.
         // max_tokens tavana çekildi (Anthropic API zorunlu kıldığı için
         // atlanamaz, ama Claude.ai rahatlığında uzun cevap mümkün).
-        // Yusuf 2026-06-05: Recla Core ücretsiz, Opus üst tier'a saklı.
-        const isPremium = false;
-        const onboardModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5");
+        // Rol: plan (model-rol.js · Opus 5.5): Stratejik Nişan planı en güçlü modelle
+        // (AA "use the right model for the right task", 01M080C5Z3J4NWG1WJXBY29WEM ASR:295).
+        const onboardModel = rolModeli("plan");
         console.log(`[handleOnboard] Routing onboard to model: ${onboardModel} (plan: ${owner.plan})`);
 
         let collected = "";
@@ -4179,12 +4098,12 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         // yapmıyor (plan üretimi text-only), bu yüzden tools field gemini'ye
         // gönderilmiyor. Plan JSON aşağıda parse edilir, mantık aynı.
         let geminiOk = false;
-        if (GEMINI_API_KEY || ownerGeminiKey(owner)) {
+        if (ownerGeminiKey(owner)) {
           const userMsg = historyMessages.length > 0
             ? (historyMessages.map((m: any) => `${m.role === "user" ? "Kullanıcı" : "Sen"}: ${typeof m.content === "string" ? m.content : JSON.stringify(m.content)}`).join("\n\n") + `\n\nKullanıcı: ${business}`)
             : `İş tanımım: ${business}`;
           const gem = await geminiGenerate({
-            model: GEMINI_MODEL_PRO, // Daha güçlü model — plan kalitesi önemli
+            model: GEMINI_MODEL_PRO, // işletmenin kendi anahtarıyla (ortak ücretsiz anahtar yok)
             system: ONBOARD_SYSTEM,
             user: userMsg,
             maxTokens: 8000,
@@ -4197,8 +4116,9 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
               input_tokens: gem.usage?.promptTokenCount,
               output_tokens: gem.usage?.candidatesTokenCount,
               total_tokens: gem.usage?.totalTokenCount,
-              source: "gemini",
+              source: "gemini-byo",
               model: GEMINI_MODEL_PRO,
+              cost_usd: 0, // işletmenin kendi anahtarı: Recla'ya maliyet 0 (eski kod Sonnet fiyatıyla sayıyordu)
             };
             // Fake stream events (frontend SSE bekliyor)
             send("text_start", {});
@@ -4237,9 +4157,9 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
           send("text_start", {});
           send("text", { delta: ANTHROPIC_KAPALI_YANIT });
         } else if (!geminiOk) {
+          // Opus 5.5: düşünme kapatılamaz (thinking gönderilmez), effort rol tablosundan (high).
           const streamOptions: any = {
-            model: onboardModel,
-            max_tokens: onboardModel === "claude-opus-4-8" ? 64000 : 8000,
+            ...rolIstegi("plan", { maxTokens: 64000 }),
             system: [
               { type: "text", text: ONBOARD_SYSTEM, cache_control: { type: "ephemeral" } },
             ],
@@ -4248,10 +4168,8 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
               ? [...historyMessages, { role: "user", content: business }]
               : [{ role: "user", content: `İş tanımım: ${business}` }],
           };
-          if (onboardModel === "claude-opus-4-8") {
-            streamOptions.thinking = { type: "adaptive", display: "summarized" };
-            streamOptions.output_config = { effort: "max" };
-          }
+          // Düşünce özetini istemci gösteriyor (thinking_start · thinking delta); Opus 5.5'te adaptive geçerli.
+          streamOptions.thinking = { type: "adaptive", display: "summarized" };
           const claudeStream = (anthropic as any).messages.stream(streamOptions, { signal: ac.signal });
 
           for await (const event of claudeStream as any) {
@@ -4271,7 +4189,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
             } else if (event.type === "message_delta" && event.usage) {
               finalUsage = { ...(finalUsage || {}), ...event.usage };
             } else if (event.type === "message_start" && event.message?.usage) {
-              finalUsage = { ...(finalUsage || {}), ...event.message.usage };
+              finalUsage = { ...(finalUsage || {}), ...event.message.usage, model: onboardModel };
             }
           }
         }
@@ -5433,7 +5351,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
         });
         // v361: WA komut panel — Gemini Free path öncelikli, Anthropic fallback.
         let replyTxt = "";
-        if (GEMINI_API_KEY || ownerGeminiKey(ownerByWa)) {
+        if (ownerGeminiKey(ownerByWa)) {
           const histText = history.map((m: any) => `${m.role === "user" ? "Yusuf" : "Sen"}: ${typeof m.content === "string" ? m.content : JSON.stringify(m.content)}`).join("\n");
           const gem = await geminiGenerate({
             model: GEMINI_MODEL_FAST,
@@ -5457,8 +5375,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
         if (!replyTxt && !anthropic) replyTxt = ANTHROPIC_KAPALI_YANIT;
         if (!replyTxt) {
           const resp = await anthropic!.messages.create({
-            model: MODEL_LIGHT,
-            max_tokens: 400,
+            ...(rolIstegi("sohbet", { maxTokens: 400, dusun: false }) as any), // model-rol.js
             system: [
               { type: "text", text: sysWa, cache_control: { type: "ephemeral" } },
               { type: "text", text: ownerSystemBlock(ownerByWa), cache_control: { type: "ephemeral" } },
@@ -5581,7 +5498,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
     const userMsg = `Lead: "${leadRow?.business_name ?? "?"}" · ${leadRow?.segment ?? "—"} · ${leadRow?.district ?? "—"}\nİşletme: ${ownerRow?.business_name ?? "—"} · ürün: ${ownerRow?.product_name ?? ownerRow?.icp ?? "—"}\n${lastOutSnip ? "Önceki outbound: \"" + lastOutSnip + "\"\n" : ""}Müşteri cevabı (az önce): "${String(text).slice(0, 600)}"`;
     // v361: inbound reply draft — Gemini Free path öncelikli, Anthropic fallback.
     let draftTxt = "";
-    if (GEMINI_API_KEY || ownerGeminiKey(ownerRow)) {
+    if (ownerGeminiKey(ownerRow)) {
       const gem = await geminiGenerate({
         model: GEMINI_MODEL_FAST,
         system: sys,
@@ -5604,8 +5521,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
     const anthropic = !draftTxt ? anthropicKapi("inbound-reply-draft") : null;
     if (!draftTxt && anthropic) {
       const draftResp = await anthropic.messages.create({
-        model: MODEL_LIGHT,
-        max_tokens: 400,
+        ...(rolIstegi("yanit", { maxTokens: 400 }) as any), // model-rol.js
         system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: userMsg }],
       });
@@ -5750,6 +5666,9 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
     const env = (k: string): boolean => !!Deno.env.get(k);
     const envs = {
       ANTHROPIC_API_KEY: env("ANTHROPIC_API_KEY"),
+      // K41 kapısı: yalnız tam "true" açar (anthropic-kapi.ts). Ortak ücretsiz Gemini yok → bu kapalıyken
+      // kendi Gemini anahtarı olmayan işletmede yapay zekâ çalışmaz.
+      ANTHROPIC_FALLBACK_ENABLED: anthropicAcik(),
       SUPABASE_URL: env("SUPABASE_URL"),
       SUPABASE_SERVICE_ROLE_KEY: env("SUPABASE_SERVICE_ROLE_KEY"),
       GOOGLE_PLACES_API_KEY: env("GOOGLE_PLACES_API_KEY"),
@@ -5768,15 +5687,16 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
     const totalEnvs = Object.keys(envs).length;
     const setEnvs = Object.values(envs).filter(Boolean).length;
     // Channel + send stats
-    const [{ count: chTotal }, { count: chConnected }, { count: chActive }, { count: msgsSent }, { data: lastBatch }] = await Promise.all([
+    const [{ count: chTotal }, { count: chConnected }, { count: chActive }, { count: msgsSent }, { data: lastBatch }, { count: byoGemini }] = await Promise.all([
       admin.from("channels").select("id", { count: "exact", head: true }),
       admin.from("channels").select("id", { count: "exact", head: true }).eq("status", "connected"),
       admin.from("channels").select("id", { count: "exact", head: true }).eq("status", "connected").neq("active", false),
       admin.from("messages").select("id", { count: "exact", head: true }).eq("direction", "out").eq("status", "sent"),
       admin.from("batches").select("created_at, approved_at, status").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      admin.from("owners").select("id", { count: "exact", head: true }).not("meta->api_keys->>gemini", "is", null),
     ]);
     const groups = {
-      core: { vars: ["ANTHROPIC_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"], label: "Core (zorunlu)" },
+      core: { vars: ["ANTHROPIC_API_KEY", "ANTHROPIC_FALLBACK_ENABLED", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"], label: "Core (zorunlu)" },
       lead_discovery: { vars: ["GOOGLE_PLACES_API_KEY"], label: "Lead discovery" },
       gmail: { vars: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], label: "Gmail token refresh" },
       stripe: { vars: ["STRIPE_API_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRO_PAYMENT_LINK", "STRIPE_BUSINESS_PAYMENT_LINK"], label: "Stripe billing" },
@@ -5800,6 +5720,12 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
         active: chActive ?? 0,
       },
       messages_sent_total: msgsSent ?? 0,
+      // Yapay zekâ yolu: Claude kapısı (bayrak + anahtar) · kendi Gemini anahtarı olan işletme sayısı · ortak ücretsiz yol yok.
+      yapay_zeka: {
+        anthropic_acik: anthropicAcik() && envs.ANTHROPIC_API_KEY,
+        isletme_gemini_anahtari: byoGemini ?? 0,
+        ortak_ucretsiz_gemini: false,
+      },
       last_batch: lastBatch || null,
       timestamp: new Date().toISOString(),
     });
@@ -6235,7 +6161,7 @@ Deno.serve(async (req) => {
           const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
           // v361: cron takip mesajı — Gemini Free path öncelikli.
           let txt = "";
-          if (GEMINI_API_KEY || ownerGeminiKey(o)) {
+          if (ownerGeminiKey(o)) {
             const gem = await geminiGenerate({
               model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5, apiKey: ownerGeminiKey(o),
               kisisel: [l],
@@ -6249,8 +6175,7 @@ Deno.serve(async (req) => {
           const anthropic = !txt ? anthropicKapi("followup") : null;
           if (!txt && anthropic) {
             const resp = await anthropic.messages.create({
-              model: MODEL_LIGHT,
-              max_tokens: 400,
+              ...(rolIstegi("taslak", { maxTokens: 400 }) as any), // model-rol.js
               system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
               messages: [{ role: "user", content: userMsg }],
             });
@@ -6482,8 +6407,7 @@ Deno.serve(async (req) => {
       if (!o) return err("owner not found", 404);
       // Tier-aware cap (Yusuf 2026-06-05 2. düzeltme): tüm tier'lar Recla
       // Core ücretsiz akışı kullanır, cap sadece anormal yakalama.
-      const DAILY_BUDGET_BY_PLAN: Record<string, number> = { free: 0.10, pro: 0.30, business: 0.50 };
-      const DAILY_BUDGET_USD = DAILY_BUDGET_BY_PLAN[String((o as any).plan ?? "free")] ?? 0.10;
+      const DAILY_BUDGET_USD = gunlukTavanUsd((o as any).plan);
       const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
       const { data: msgs } = await admin
         .from("chat_messages")
@@ -6513,17 +6437,22 @@ Deno.serve(async (req) => {
       });
       const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
       if (userErr || !user) return err("invalid auth", 401);
-      if (!GEMINI_API_KEY) {
+      // 5 Eki 2026: ortak ücretsiz anahtar yok → yalnız işletmenin kendi anahtarı sınanır. Satır kullanıcının
+      // jetonuyla okunur (owners_self_select, 0001:201): yeni yönetici istemcisi açılmaz.
+      const { data: pingOwner } = await userClient.from("owners").select("meta").eq("auth_user_id", user.id).maybeSingle();
+      const pingKey = ownerGeminiKey(pingOwner);
+      if (!pingKey) {
         return json({
           ok: false,
           configured: false,
-          message: "GEMINI_API_KEY env değişkeni ayarlı değil. Google AI Studio'dan ücretsiz key alıp Supabase secret'ına ekleyin.",
+          message: "İşletmenin kendi Gemini anahtarı tanımlı değil. Recla ortak ücretsiz Gemini anahtarı kullanmaz.",
+          uyari: GEMINI_EGITIM_UYARISI,
         }, { status: 503 });
       }
       const prompt = "Merhaba! Recla.app içinden test ediyorum. 1 cümleyle 'çalışıyor' de.";
       try {
         const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_FAST}:generateContent?key=${GEMINI_API_KEY}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_FAST}:generateContent?key=${pingKey}`,
           {
             method: "POST",
             headers: { "content-type": "application/json" },
@@ -6548,6 +6477,7 @@ Deno.serve(async (req) => {
         return json({
           ok: true,
           configured: true,
+          uyari: GEMINI_EGITIM_UYARISI,
           model: GEMINI_MODEL_FAST,
           prompt,
           reply: text,
@@ -7010,7 +6940,7 @@ Deno.serve(async (req) => {
               const userMsg = `Lead: "${l.business_name ?? "?"}" · segment ${l.segment ?? "—"} · ${l.district ?? "—"} · ${l.email ? "email " + l.email : "no email"}\nİşletme: ${o.business_name ?? "—"} · ürün: ${o.product_name ?? o.icp ?? "—"} · ton: ${o.tone ?? "samimi"}`;
               // v361: cron-followup batch — Gemini Free path öncelikli.
               let txt = "";
-              if (GEMINI_API_KEY || ownerGeminiKey(o)) {
+              if (ownerGeminiKey(o)) {
                 const gem = await geminiGenerate({
                   model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5, apiKey: ownerGeminiKey(o),
                   kisisel: [l],
@@ -7024,8 +6954,7 @@ Deno.serve(async (req) => {
               const anthropic = !txt ? anthropicKapi("cron-followup") : null;
               if (!txt && anthropic) {
                 const resp = await anthropic.messages.create({
-                  model: MODEL_LIGHT,
-                  max_tokens: 400,
+                  ...(rolIstegi("taslak", { maxTokens: 400 }) as any), // model-rol.js
                   system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
                   messages: [{ role: "user", content: userMsg }],
                 });
@@ -7200,7 +7129,7 @@ Deno.serve(async (req) => {
               const userMsg = `Lead: "${leadRow?.business_name ?? "?"}" · ${leadRow?.segment ?? "—"} · ${leadRow?.district ?? "—"}\nİşletme: ${ownerRow?.business_name ?? "—"} · ürün: ${ownerRow?.product_name ?? ownerRow?.icp ?? "—"}\n${lastOutSnip ? "Önceki outbound: \"" + lastOutSnip + "\"\n" : ""}Müşteri cevabı (az önce): "${content.slice(0, 600)}"`;
               // v361: poll-based inbound reply draft — Gemini Free path.
               let draftTxt = "";
-              if (GEMINI_API_KEY || ownerGeminiKey(ownerRow)) {
+              if (ownerGeminiKey(ownerRow)) {
                 const gem = await geminiGenerate({
                   model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5, apiKey: ownerGeminiKey(ownerRow),
                   kisisel: [leadRow],
@@ -7214,8 +7143,7 @@ Deno.serve(async (req) => {
               const anthropic = !draftTxt ? anthropicKapi("poll-inbound-draft") : null;
               if (!draftTxt && anthropic) {
                 const draftResp = await anthropic.messages.create({
-                  model: MODEL_LIGHT,
-                  max_tokens: 400,
+                  ...(rolIstegi("yanit", { maxTokens: 400 }) as any), // model-rol.js
                   system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
                   messages: [{ role: "user", content: userMsg }],
                 });
@@ -7285,7 +7213,7 @@ Deno.serve(async (req) => {
       try {
         // v358: lead-tip Gemini Free path öncelikli, Anthropic fallback.
         let tipText = "";
-        if (GEMINI_API_KEY || ownerGeminiKey(owner)) {
+        if (ownerGeminiKey(owner)) {
           const gem = await geminiGenerate({
             model: GEMINI_MODEL_FAST,
             system: `${sys}\n\n${ownerSystemBlock(owner)}`,
@@ -7307,8 +7235,7 @@ Deno.serve(async (req) => {
         const anthropic = !tipText ? anthropicKapi("lead-tip") : null;
         if (!tipText && anthropic) {
           const resp = await anthropic.messages.create({
-            model: MODEL_LIGHT,
-            max_tokens: 80,
+            ...(rolIstegi("hacim", { maxTokens: 80 }) as any), // model-rol.js
             system: [
               { type: "text", text: sys, cache_control: { type: "ephemeral" } },
               { type: "text", text: ownerSystemBlock(owner), cache_control: { type: "ephemeral" } },
@@ -7371,7 +7298,7 @@ Deno.serve(async (req) => {
         `Ton: ${useTone}\n` +
         `Görev: bu lead'e WhatsApp'tan ilk açılış mesajını yaz.`;
       const content = await callClaude({
-        model: MODEL_LIGHT,
+        rol: "taslak",
         system: draftSystemFor(leadBolgesi(lead)),
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
@@ -7388,8 +7315,8 @@ Deno.serve(async (req) => {
       const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id);
       const userPrompt = `Lead: ${JSON.stringify(lead)}`;
       const raw = await callClaude({
-        // Scoring küçük JSON çıktısı (max 256 token) — Haiku yeter, Opus israf.
-        model: MODEL_LIGHT,
+        // Scoring küçük JSON çıktısı (max 256 token) — rol siniflama (Haiku 4.5).
+        rol: "siniflama",
         system: scoreSystem,
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
@@ -7439,12 +7366,10 @@ Deno.serve(async (req) => {
         `Konuşma geçmişi:\n${transcript}\n\n` +
         `Lead'in son mesajı: "${incoming_text}"\n\n` +
         `Görev: kısa, doğal bir cevap yaz. Gerekirse [OWNER] etiketi koy.`;
-      // Yusuf 2026-06-05: Recla Core ücretsiz akış. Opus üst tier'a saklı.
-      const isPremium = false;
-      const replyModel = isPremium ? "claude-opus-4-8" : (Deno.env.get("CLAUDE_MODEL") ?? "claude-sonnet-5");
-      console.log(`[replyWebhook] Routing reply webhook to model: ${replyModel} (plan: ${owner.plan})`);
+      // Rol: yanit (model-rol.js).
+      console.log(`[replyWebhook] Routing reply webhook to model: ${rolModeli("yanit")} (plan: ${owner.plan})`);
       const content = await callClaude({
-        model: replyModel,
+        rol: "yanit",
         system: replySystem,
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
