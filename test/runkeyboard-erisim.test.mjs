@@ -29,7 +29,9 @@ export function menuDenetle(html) {
   if (!m) return ['menü paneli yok'];
   const bag = [...m[1].matchAll(/href="([^"]+)"/g)].map((x) => x[1]);
   if (bag.length < 10) b.push('menü bağı az: ' + bag.length);
-  for (const y of ['/', '/app', '/app/moduller', '/app/hesaplar', '/app/mentor', '/geo', '/robots', '/beyin', '/zincir', '/mentor', '/satin-al'])
+  // K10 (onarım 2 · fabrika 4 Eki): /app/mentor · /mentor · /satin-al yayından çekildi → menüde OLMAMALI
+  for (const y of ['/app/mentor', '/mentor', '/satin-al']) if (bag.includes(y)) b.push('çekilen sayfaya bağ: ' + y);
+  for (const y of ['/', '/app', '/app/moduller', '/app/hesaplar', '/geo', '/robots', '/beyin', '/zincir'])
     if (!bag.includes(y)) b.push('menüde yok: ' + y);
   if (!bag.every((h) => h.startsWith('/'))) b.push('yerel olmayan bağ');
   if (!/aria-current="page">The Run Keyboard</.test(m[1])) b.push('bulunulan ekran işaretsiz');

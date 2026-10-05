@@ -53,7 +53,8 @@ def site_menu():
 
 
 def app_menu():
-    return [(y, ad) for y, ad in alt.SAYFALAR] + [('/app/mentor', 'Mentor')]
+    from kur_pb_v2_site import YAYINDAN_CEKILEN   # K10 (onarım 2): yayından çekilen /app/mentor menüde yok
+    return [(y, ad) for y, ad in alt.SAYFALAR + [('/app/mentor', 'Mentor')] if y not in YAYINDAN_CEKILEN]
 
 
 UCGEN = '<svg viewBox="0 0 5 4" width="22" height="18" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>'

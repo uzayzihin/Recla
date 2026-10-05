@@ -28,6 +28,9 @@ const bolum = () => {
 // Denetçi #119 E1: gövde + her ek ("şefinin" dahil); şeffaf · şefkat · şeftali hariç
 const SEF = /(?<![\p{L}\p{N}_])[Şş](?:ef|EF)(?![fFkKtT])[\p{L}]*/u;
 
+// K10 (onarım 2): yayından çekilen robot günlükleri (kur_pb_v2_site.YAYINDAN_CEKILEN'deki /robots/<yol>/log)
+const CEKILEN = new Set(['olcum']);
+
 test('sayfa_test.py: kırmızı örnekler (sahte canlılık · maskesiz alan · kaynaksız sayı · kart kümesi · günlük beyaz listesi)', () => {
   const r = spawnSync('python3', [path.join(KOK, 'tools/robot/sayfa_test.py')], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -51,7 +54,9 @@ test('18 kart × 6 alan; kart kümesi = kalici.json; her alanın kaynağı yanı
       ['ne_yapar', 'kaynak_izi', 'ne_olctu', 'ne_ogrendi', 'sonraki_adim', 'log'], yol);
     const dd = [...a.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((x) => x[1]);
     for (const d of dd.slice(0, 5)) assert.match(d, /<small>/, `${yol}: alanın ölçüm/kaynak satırı yok`);
-    assert.match(dd[5], new RegExp(`href="/robots/${yol}/log"`), `${yol}: log bağlantısı`);
+    // K10 (onarım 2 · fabrika 4 Eki): yayından çekilen günlüğe (0 koşu) bağ yok; metin kalır
+    if (CEKILEN.has(yol)) assert.doesNotMatch(dd[5], new RegExp(`href="/robots/${yol}/log"`), `${yol}: çekilen günlüğe bağ`);
+    else assert.match(dd[5], new RegExp(`href="/robots/${yol}/log"`), `${yol}: log bağlantısı`);
   }
 });
 
@@ -60,8 +65,11 @@ test('/robots/<rol>/log 18/18: dosya var, sitemap\'te, tek h1; site ve satış g
   for (const r of KALICI.robotlar) {
     const f = `robots/${r.yol}/log/index.html`;
     assert.ok(existsSync(path.join(KOK, f)), f);
-    assert.ok(sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap: ${f}`);
     const d = oku(f);
+    if (CEKILEN.has(r.yol)) {   // K10: dosya kalır, sitemap'te yok, noindex
+      assert.ok(!sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap'te çekilen: ${f}`);
+      assert.ok(d.includes('<meta name="robots" content="noindex">'), `${f}: noindex yok`);
+    } else assert.ok(sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap: ${f}`);
     assert.equal((d.match(/<h1/g) || []).length, 1, f);
     assert.ok(d.includes('id="kalici-kosular"'), `${f}: kalıcı koşu bölümü yok`);
     assert.equal((d.match(/<details class="kkosu"/g) || []).length, r.kosu.toplam, `${f}: koşu sayısı`);
