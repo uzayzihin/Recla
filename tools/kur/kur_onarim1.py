@@ -99,7 +99,12 @@ def yamalar():
     # P13 (onarım 2 · kullanıcı 3 Eki "nft gibi dusun Recla bir ve tek tane her zaman her yerde ayni sey"): /app açık temada kafayı #20201F'e
     #   boyayan varyant yerine onaylı tek dosya (prototip/recla-logo-ana.svg, sha f140fc11). Açık zeminde yalnız iki pil görünür (hafıza recla-ana-logo).
     Y += [('P13', 'app/index.html', 'const robotUri = koyu => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ROBOT_SVG.replace(".kafa{fill:#FFFFFF}", `.kafa{fill:${koyu ? "#FFFFFF" : "#20201F"}}`));',
-           'const robotUri = () => "/prototip/recla-logo-ana.svg";')]
+           'const robotUri = koyu => koyu ? "/prototip/recla-logo-ana.svg" : "/prototip/recla-logo-ana-acik.svg";')]   # LM ile son hâl (aşağı)
+    # LM (şef 8ec51732 eki, 5 Eki · kullanıcı 17:0x "aynı formatın dark mode white modları vardı." · marka/KARAR-logo-pil.md:23 dark/white mode):
+    #   /app robot karosu zemine göre: koyu tema ana logo (beyaz kafa) · açık tema aynı formatın açık hâli (kafa #1B1A17, piller #34C759).
+    #   Açık dosya elle çizilmedi: marka zincirinin adımı (uretici/kafa-ana.py oyuk_simsek) logo-pil/recla-logo-yesil-acik.svg ile koştu
+    #   (Robotlar/site/kayit/20261005-tek-logo-mod/logo_acik_uret.py; aynı adım koyu girdiyle ana logoyu bayt aynı verir). Seçim useRobot (data-theme · prefers-color-scheme).
+    #   P13 girdisinin hedef satırı bu son hâldir (ayrı girdi, yeniden koşuda P13'ü 'ne eski ne yeni' durdurur).
     # Ö12 (onarım 2 · tur 2 devam · OA3FLuSc ASR:81 "One thing that I want on large screens is also to use the full width of the page."):
     #   1240×700 üstünde /app içeriği 733 px orta sütunda (1440'ta solda 354 px boş) ve Recla Beyni paneli sağ kenarda kopuk yüzüyordu.
     #   Cihaz + panel üst çubuğun sütununa (min(1160px,100vw-32px), .app-ust ile aynı) hizalanır: cihaz sütun başından, panel sütun sonunda,
