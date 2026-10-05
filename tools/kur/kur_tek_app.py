@@ -1069,7 +1069,8 @@ a.cm,a.satir,a.cip{text-decoration:none;color:inherit}
 def e_menu():
     """tools/kur/parca/*.json → app_menu:true sayfalar (yol · başlık). /app'in kendi alt sayfaları ve /app/runkeyboard sabit bağdır, tekrar edilmez."""
     d = K / 'tools/kur/parca'
-    out, gor = [], {'/app', '/app/runkeyboard', '/app/moduller', '/app/hesaplar', '/app/mentor'}
+    from kur_pb_v2_site import YAYINDAN_CEKILEN   # K10: yayından çekilen sayfa çekmecede de yok
+    out, gor = [], {'/app', '/app/runkeyboard', '/app/moduller', '/app/hesaplar', '/app/mentor', *YAYINDAN_CEKILEN}
     for f in sorted(d.glob('*.json')) if d.is_dir() else []:
         for x in json.loads(f.read_text()).get('sayfalar', []):
             if x.get('app_menu') and x.get('yol') not in gor and str(x.get('yol', '')).startswith('/'):
@@ -1177,8 +1178,7 @@ def e_app_yamala(s):
     y.r(a, a + '\n      <div className="e-cm-alt" aria-label="Sistemler · beş modül">${E_MODUL.map(([ad, yol]) => h`<a key=${yol} className="cip" href=${"/app/moduller#/" + yol} tabIndex=${t}>${ad}</a>`)}</div>')
     # /app/runkeyboard (e-runkeyboard üretir) + parça sayfaları: Aktif İşler listesinin ardından, menü adlarının sırası bozulmaz
     #   B55-G2: Recla Beyni bandının "Recla Beyni →" bağlantısı /app'te gizli (.bb-alt) → /beyin yan menüde tıklanır satır
-    y.r('    </nav>\n    <div className="cekmece-alt"', '''      <a className="cm" href="/app/mentor" tabIndex=${t}><${Ik} ad="hedef"/>Mentor<span className="say">12 adım</span></a>
-      <a className="cm" href="/app/runkeyboard" tabIndex=${t}><${Ik} ad="hiz"/>The Run Keyboard</a>
+    y.r('    </nav>\n    <div className="cekmece-alt"', '''      <a className="cm" href="/app/runkeyboard" tabIndex=${t}><${Ik} ad="hiz"/>The Run Keyboard</a>
       <a className="cm" href="/beyin" tabIndex=${t}><${Ik} ad="site"/>Recla Beyni</a>
       ${E_MENU.map(([ad, yol]) => h`<a key=${yol} className="cm gecmis" href=${yol} tabIndex=${t}><${Ik} ad="site" st=${{width: 20, height: 20, color: "var(--etiket2)"}}/><span style=${{flex: 1}}>${ad}</span></a>`)}
     </nav>\n    <div className="cekmece-alt"''')

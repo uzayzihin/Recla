@@ -55,6 +55,9 @@ def adlar():
 
 # B8 · E9 (birleştirici 2 Eki): parca/*.json sayfalarından üst menü girdileri (ust_menu: true). Gruplar: /zincir (alt: menu_alti) ·
 #   /mentor (alt: /zincir/<site>/mentor) · /satin-al · /teshis/takip · /app/runkeyboard Giriş'in altında. Kısa ad = başlığın ilk parçası.
+# K10 (fabrika kararı 4 Eki, plan-anlik/20261004-FABRIKA-KARARLARI-K-U.md; R085 fKqscbp8 "When in doubt, delete it."): okuru eyleme
+#   götürmeyen sayfa yayından çekilir. Dosya kalır (silme yok): menü · alt bilgi · sitemap'ten çıkar + noindex (kur_onarim1 K10).
+YAYINDAN_CEKILEN = frozenset({'/karsilastirma', '/robots/olcum/log', '/satin-al', '/mentor', '/app/mentor'})
 MENU_EN = {"/zincir": "Chain", "/mentor": "Mentor", "/satin-al": "Buy", "/teshis/takip": "After the form", "/app/runkeyboard": "The Run Keyboard",
            "/zincir/pcssoft": "PCSsoft", "/zincir/cryptohighway": "CryptoHighway", "/zincir/uzayzihin": "uzayzihin",
            "/zincir/cryptohighway/mentor": "Where CryptoHighway stands"}
@@ -65,7 +68,7 @@ def menu_ek():
     for f in sorted(glob.glob(str(K / 'tools/kur/parca/*.json'))):
         if pathlib.Path(f).name.count('.') > 1: continue
         for x in json.loads(pathlib.Path(f).read_text()).get('sayfalar', []) or []:
-            if x.get('ust_menu'): sayfa[x['yol'].rstrip('/') or '/'] = x
+            if x.get('ust_menu') and (x['yol'].rstrip('/') or '/') not in YAYINDAN_CEKILEN: sayfa[x['yol'].rstrip('/') or '/'] = x
     kisa = lambda y: (sayfa[y].get('menu_adi') or sayfa[y]['baslik'].split(' · ')[0]).strip()
     MENU_TR = {'/app/runkeyboard': 'The Run Keyboard'}  # şef kararı 2 Eki: özel ad çevrilmez (S4)
     _kisa = kisa
@@ -82,6 +85,8 @@ def menu_ek():
     if '/mentor' in sayfa:
         alt = [y for y in sayfa if y.startswith('/zincir/') and y.endswith('/mentor')]
         out.append(dict(ogd('/mentor'), alt=[ogd(y) for y in alt])); kullanilan |= {'/mentor', *alt}
+    else:   # K10: grup başı çekilince alt girdiler (/zincir/<site>/mentor) gruplanmamış kalmasın; sayfaları kendi zincirinden açılır
+        kullanilan |= {y for y in sayfa if y.startswith('/zincir/') and y.endswith('/mentor')}
     for y in ('/satin-al', '/teshis/takip'):
         if y in sayfa: out.append(ogd(y)); kullanilan.add(y)
     kalan = sorted(set(sayfa) - kullanilan)
@@ -100,7 +105,7 @@ def alt_ek():
     for f in sorted(glob.glob(str(K / 'tools/kur/parca/*.json'))):
         if pathlib.Path(f).name.count('.') > 1: continue
         a = json.loads(pathlib.Path(f).read_text()).get('alt_bilgi')
-        if isinstance(a, dict) and a.get('href'):
+        if isinstance(a, dict) and a.get('href') and a['href'].rstrip('/') not in YAYINDAN_CEKILEN:
             out.append({"yol": a['href'], "tr": a['metin'], "en": ALT_EN.get(a['href'], a['metin'])})
     return out
 

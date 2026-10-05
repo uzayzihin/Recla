@@ -435,7 +435,7 @@ def portal_sayfa(m, p):
              'Mentor\'un kendi adım kaydı: %d.</p></section>' % (p["sayim"]["yapildi"], p["mentor_kaydi"]))
     g.append('<section class="bolum" aria-labelledby="cagriBaslik">' + cagri("Kendi işin için bu sayfayı istersen",
              "Teşhis görüşmesinde işinin nereden alıcı kaçırdığına birlikte bakarız.").replace("<h2>", '<h2 id="cagriBaslik">', 1) + "</section>")
-    g.append(gezin([("Mentor yolu", "/mentor"), ("CryptoHighway sitesi", "/zincir/cryptohighway"), ("Zincir", "/zincir"),
+    g.append(gezin([("CryptoHighway sitesi", "/zincir/cryptohighway"), ("Zincir", "/zincir"),
                     ("Uygulama", "/app"), ("Ana sayfa", "/"), ("Robotlar", "/robots")]))
     g.append('<p class="guncel">Son güncelleme: %s</p>' % E(tarih(p["uretildi"])))
     return "".join(g)

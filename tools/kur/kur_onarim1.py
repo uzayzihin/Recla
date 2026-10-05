@@ -54,6 +54,16 @@ def yamalar():
     # /robots sayacı aynı iddiayı taşır ("175 · kart, okuma sürüyor")
     Y += [('A6', 'robots.html', 'kart, okuma sürüyor', f'kart · okuma durdu (son kart {son.day} {AY[son.month - 1]} {son.year})'),
           ('A6', 'robots.html', 'cards, still being read', f'cards · reading stopped (last card {AY_EN[son.month - 1]} {son.day}, {son.year})')]
+    # K10 (fabrika 4 Eki · R085 fKqscbp8 "When in doubt, delete it."): yayından çekilen 5 sayfaya giden sabit bağ çıkar, dosya kalır.
+    #   Menü/alt bilgi verisi üreticide (kur_pb_v2_site.YAYINDAN_CEKILEN); çekmece kur_tek_app · CH gezinme kur_mentor üreticide de.
+    Y += [('K10', 'app/index.html', '\n      <a className="cm" href="/app/mentor" tabIndex=${t}><${Ik} ad="hedef"/>Mentor<span className="say">12 adım</span></a>', ''),
+          ('K10', 'app/index.html', '["Mentor", "/mentor"], ', ''),
+          ('K10', 'app/runkeyboard/index.html', '\n      <a href="/app/mentor">Mentor</a>', ''),
+          ('K10', 'app/runkeyboard/index.html', '\n      <a href="/mentor">Mentor</a>\n      <a href="/zincir/cryptohighway/mentor" class="alt-bag">CryptoHighway yolun neresinde</a>\n      <a href="/satin-al">Satın al</a>', ''),
+          ('K10', 'zincir/cryptohighway/mentor/index.html', '<li><a class="ikincil" href="/mentor" data-tr="Mentor yolu" data-en="Mentor path">Mentor yolu</a></li>', ''),
+          ('K10', 'robots.html', '<a href="/robots/olcum/log"><span data-i18n="k463">koşu günlüğü · 0 koşu</span></a>', '<span data-i18n="k463">koşu günlüğü · 0 koşu</span>'),
+          ('K10', 'robots/olcum/log/index.html', '<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex">'),
+          ('K10', 'sitemap.xml', '\n  <url>\n    <loc>https://recla.app/robots/olcum/log</loc>\n    <lastmod>2026-10-03</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.5</priority>\n  </url>', '')]
     return Y
 
 
