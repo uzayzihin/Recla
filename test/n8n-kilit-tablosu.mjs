@@ -416,7 +416,7 @@ export const KOSUL_DUGUMLERI = {
     dallar: [["Claude: teşhis"],["Respond: reddedildi"]] },
   "isletme-tanisi.json :: Teşhis geçerli mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
-    dallar: [["Respond OK"],["Karar: lite yeniden deneme (K47)"]] },
+    dallar: [["Bütçe: kullanılmayan payı iade et"],["Karar: lite yeniden deneme (K47)"]] },
   "isletme-tanisi.json :: Yeniden denensin mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.yeniden }}","value2":true}]}},
     dallar: [["Claude yedek: 2. deneme (red gerekçeli)"],["Hata: yalnız sunucu logu"]] },
