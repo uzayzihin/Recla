@@ -236,7 +236,7 @@ ORTAK_KABUKSUZ = ZINCIR_MENU + ('zincir/cryptohighway/mentor/index.html', 'p/sig
 
 
 def ortak_kabuk_kaldir(s):
-    """Recla kabuğunu söker (tekrar koşturulabilir): rc-proto bloğu · zincir-menu yalıtımı · zincir-renk · çubuk yer tutucusu."""
+    """Recla kabuğunu söker (tekrar koşturulabilir): rc-proto bloğu · zincir-menu yalıtımı · zincir-renk · çubuk yer tutucusu · tek-son katmanı."""
     import re
     sys.path.insert(0, str(K / 'tools/kur'))
     from kur_tek_onarim import BAS_YER
@@ -245,6 +245,9 @@ def ortak_kabuk_kaldir(s):
     if BAS in s:
         s = s[:s.index(BAS)] + s[s.index(SON) + len(SON):]
     s = re.sub(RENK_RE, '', s.replace(YALITIM, ''), flags=re.S).replace(BAS_YER, '')
+    # tek-son katmanı (kur_tek_son: rc-canli + rc-canli-css) yalnız kabuğu gizler; kabuksuz sayfada işi yok, kur_tek_son da basmaz
+    s = re.sub(r'<!--rc-canli-->.*?<!--/rc-canli-->', '', s, flags=re.S)
+    s = re.sub(r'<!--rc-canli-css-->.*?<!--/rc-canli-css-->', '', s, flags=re.S)
     return s
 
 
