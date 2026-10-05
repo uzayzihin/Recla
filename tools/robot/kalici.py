@@ -525,6 +525,11 @@ def sonuc_bul(k, adaylar, esik):
     return None
 
 
+# Oturum başlığı önekleri yayında 0 (5 Eki, denetçi 20261005-DENETCI-TEK-PROTOTIP-8138 §2): tablo tek yerde (k59_metin); kapı kalanı DURDURUR.
+OTURUM_BASLIGI = k59_metin.OTURUM_BASLIGI
+oturum_oneksiz = k59_metin.oturum_oneksiz
+
+
 def fisler_oku(k, tablo, haric):
     """Fiş adı → {yol, baslik, rol (roller.json'da VARSA), rol_kaynak, sonuc (fişin kendi SONUC yolu), zaman}."""
     anahtarlar = {r["anahtar"] for r in tablo}
@@ -556,7 +561,7 @@ def fisler_oku(k, tablo, haric):
                 kaynak = ("sen" if sen else "baslik") if rol else None
             son = next((b[0] for b in (SONUC_AD.findall(x) for x in BITIS_SATIR.findall(m)) if b), None) \
                 or (SONUC_AD.findall(m) or [None])[-1]
-            out[y.name] = {"yol": y, "baslik": re.sub(r"^#+\s*", "", baslik), "rol": rol, "rol_kaynak": kaynak, "sonuc": son,
+            out[y.name] = {"yol": y, "baslik": oturum_oneksiz(re.sub(r"^#+\s*", "", baslik)), "rol": rol, "rol_kaynak": kaynak, "sonuc": son,
                            "zaman": _mtime(y), "dogum": fis_dogum(y.name, y)}
     return out
 
@@ -1021,6 +1026,8 @@ def kapi(kalici, kosu_dosyalari, tablo, sozluk, izinli):
         if H.YASAK.search(g) or re.search(r"[—–]", g):
             m = H.YASAK.search(g)
             raise KaliciDurdu("kalici METİN: %s içinde yasak iz (%s…); basılmadı" % (ad, (m.group(0)[:2] if m else "—")))
+        if OTURUM_BASLIGI.search(g):
+            raise KaliciDurdu("kalici METİN: %s içinde oturum başlığı %d; basılmadı" % (ad, len(OTURUM_BASLIGI.findall(g))))
     return True
 
 

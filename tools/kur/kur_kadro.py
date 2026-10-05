@@ -14,6 +14,7 @@ KUR = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(KUR))
 import envanter as E
 import isim_gocu as _ig
+import k59_metin
 
 SON = KUR/"envanter-son.json"
 # Son hareket basılı saat taşımaz: canlı hareket betiği (kur_hareket.JS · sonHareket) /robots/hareket.json'un en yeni satırından doldurur,
@@ -744,7 +745,7 @@ def robot_listesi(m, v, k, kim, bag=None):
     # Süzgeç iki ayrı görevi aynı görünen ada indirirse (ör. talimat kuyruğu atılınca) "sıra/toplam" eklenir: aynı görünen ayrı görevleri
     # ayırma kuralı envanterdekiyle aynı (adın sonundaki · i/n). Satır ve sayı değişmez.
     import kur_kelime                                  # görev adındaki iç terim (fiş · başsız) sade Türkçe
-    gorunen = {id(x): kur_kelime.ic_terim(_robot_ad(x["ad"])) for x in gr}
+    gorunen = {id(x): kur_kelime.ic_terim(k59_metin.oturum_oneksiz(_robot_ad(x["ad"]))) for x in gr}   # oturum başlığı öneki görünür metinde 0 (5 Eki)
     esler = collections.defaultdict(list)
     for x in gr:
         esler[E.katla(gorunen[id(x)])].append(x)
@@ -757,7 +758,7 @@ def robot_listesi(m, v, k, kim, bag=None):
         et = _etiket(sh)
         satir = []
         for x in xs:
-            alt = "".join("<br><small>↳ %s (%d)</small>" % (_e(gorunen_ad(a["ad"])[0]), a["kosu"]) for a in x["alt"])
+            alt = "".join("<br><small>↳ %s (%d)</small>" % (_e(k59_metin.oturum_oneksiz(gorunen_ad(a["ad"])[0])), a["kosu"]) for a in x["alt"])
             if x.get("birlesen"):                    # K50: birleşen robotun koşusu satırında ("×110 koşu")
                 alt = ("<br><small>" + (m.s("×%d koşu · %d tur tek robot" % (x["kosu"], x["birlesen"]),
                                             "×%s · %d rounds as one robot" % (_say_en(x["kosu"], "runs"), x["birlesen"])) if x["kural"] == "tur" else

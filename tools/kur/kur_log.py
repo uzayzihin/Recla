@@ -445,7 +445,9 @@ def _ortak_gizli(kok, dizinler, kamu=None):
     g, tek = set(), set()
     for d in dizinler:
         # Tam ad iğnesi en az 6 karakter (katlanmış): "_fis" → "fis", "fişiyle" kelimesinde yanlış alarm verirdi.
-        g |= {x for x in [d.name] + [y.name for y in d.iterdir() if y.is_dir()] if len(katla(x)) >= 6}
+        # 5 Eki: alt dizin adı sitenin kendi kelimesiyse ("robots": yayın klasörünün kopyası, iki kayıt dizininde) ad değildir; beş
+        #   günlüğün basımını durduruyordu. Kayıt dizininin kendi tam adı her zaman iğne; kamuda geçmeyen alt dizin adı da iğne.
+        g |= {x for x in [d.name] + [y.name for y in d.iterdir() if y.is_dir() and katla(y.name) not in kelime] if len(katla(x)) >= 6}
         if not d.name.startswith("_"):
             g.add(urllib.parse.quote(d.name, safe=""))                # URL-kodlu tam ad
             k = katla(re.sub(r"^\d{8}-\d{4,6}-?", "", d.name)).split()
@@ -470,6 +472,8 @@ def sina_igne():
     with tempfile.TemporaryDirectory() as t:
         d = pathlib.Path(t) / ad
         d.mkdir()
+        (d / "robots").mkdir()                                        # 5 Eki: kamu kelimesi alt dizin adı (yayın kopyası) iğne değil
+        (d / "qzalttakim").mkdir()                                    # kamuda olmayan alt dizin adı iğne kalır
         d2 = pathlib.Path(t) / ("20990101-0001-%s" % tr_ad)
         d2.mkdir()
         g = _ortak_gizli(pathlib.Path(t), [d, d2], kamu)
@@ -483,7 +487,9 @@ def sina_igne():
         return any(_igne_var(x, samanlik, SENTETIK if istisna is None else istisna)
                    for x in (g if igneler is None else igneler))
     kelime = set(kamu.split())
-    onkosul = [("sıradan kelimeler kamu metninde ölçüldü", all(w in kelime for w in sirali)),
+    onkosul = [("alt dizin adı 'robots' kamu metninde kelime", "robots" in kelime),
+               ("alt dizin adı 'qzalttakim' kamu metninde yok", "qzalttakim" not in kamu),
+               ("sıradan kelimeler kamu metninde ölçüldü", all(w in kelime for w in sirali)),
                ("uydurma kelime kamu metninde yok", ayirt not in kamu),
                ("2-4 kelimelik sıradan parçalar kamu metninde aynen yok", not any(" ".join(sirali[i:j]) in kamu
                                                                   for i in range(4) for j in range(i + 2, 5)))]
@@ -506,7 +512,9 @@ def sina_igne():
                 ("Ş8 Türkçe harfli ad, büyük harf (İ/Ş/Ğ/Ö)", "ŞİĞDÖRNEK ile görüşme", True),
                 ("Ş9 listedeki kamu kelimesinin içinde", "süperqzvarnokeller dizisi", False),
                 ("Ş10 listede olmayan kelimenin içinde", "megaqzvarnokelix dizisi", True),
-                ("Ş9+Ş1 aynı metinde liste kelimesi + ad tek başına", "süperqzvarnokeller ve Qzvarnokel", True)]
+                ("Ş9+Ş1 aynı metinde liste kelimesi + ad tek başına", "süperqzvarnokeller ve Qzvarnokel", True),
+                ("alt dizin adı kamuda yok", "çıktı qzalttakim içinde", True),
+                ("alt dizin adı kamu kelimesi", "robots sayfasında bir satır", False)]
     # Çakışma: aynı değer hem slug tek kelimesi hem düz iğne → düz (alt dize) kazanır.
     cakisma = _ekle(g, {ayirt})
     onkosul += [("ad kelimesi KelimeIgne sınıfında", any(isinstance(x, KelimeIgne) and x == ayirt for x in g)),
