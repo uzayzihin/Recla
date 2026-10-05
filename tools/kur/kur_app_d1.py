@@ -7,6 +7,7 @@ Dört ekran tek sayfada (/app/ekip), örnek kayıtlarla; canlı veriye yazma 0, 
   3 · Çalışan görünümü               → açık: adaylar · mesajlar · konuşmalar (uye_isletme_idleri politikaları) · taslak hazırlar
                                        KAPALI (patronda, current_owner_id): onay kararı · onay ayarı · İYS · kanal · davet
   4 · Kullanım öncesi onay (G19)     → üç AYRI kutu, hiçbiri işaretli gelmez; hizmet onaya BAĞLANMAZ (KVKK açık rıza özgür irade)
+                                       riza_ver · riza_geri_al (göç 0099, PR #149, CANLIYA UYGULANMADI → ekran 'henüz kurulmadı', kayıt 0)
 Kaynak: supabase/migrations/0098_isletme_uyelik.sql (CANLIDA) · plan-anlik/20261005-APP-YAPIM-PLANI-SONUC.md §4 D1 ·
 plan-anlik/20261005-APP-D1-GOC-SONUC.md · 25-CANLI-PLAN G19 (kullanıcı 5 Eki 14:0x).
 Ders: mBKmbAf3 PWA & Driver App ASR:8-11 "the two user types need completely different interfaces and permission levels." ·
@@ -151,7 +152,8 @@ ACIK = [('Adaylar', 'uye_isletme_idleri'), ('Mesajlar', 'uye_isletme_idleri'), (
 KAPALI = [('Onay kararı', 'onay_karar'), ('Onay ayarı', 'onay_ayari_yaz'), ('İYS', 'iys_muafiyet_ac'),
           ('Kanal', 'channels'), ('Davet', 'isletme_davet_olustur')]
 # G19: fişteki üç kutu adı birebir
-KUTULAR = [('recla', 'Recla eğitimi', 'Y9'), ('diger', 'Diğer yapay zekâ modelleri eğitimi', 'Y10'), ('vaka', 'Vaka olarak yayın', 'Y11')]
+# değer = göç 0099 riza_turu (recla_egitimi · diger_model_egitimi · vaka_yayini)
+KUTULAR = [('recla_egitimi', 'Recla eğitimi', 'Y9'), ('diger_model_egitimi', 'Diğer yapay zekâ modelleri eğitimi', 'Y10'), ('vaka_yayini', 'Vaka olarak yayın', 'Y11')]
 # isletme_davet_kabul dönüşleri (0098:270-272, birebir sıra)
 KABUL = ['kabul', 'giris_yok', 'jeton_gecersiz', 'kullanilmis', 'iptal_edilmis', 'suresi_doldu', 'eposta_uyusmuyor', 'zaten_patron']
 
@@ -191,9 +193,9 @@ def govde():
           f'{yer("Y13")}'
           '<div class="eylem"><button class="dugme ikincil kucuk" type="button" id="taslak-gonder">Onaya gönder</button>'
           '<button class="dugme kucuk" type="button" disabled aria-disabled="true" data-rpc="onay_karar">Onayla</button></div></div></div></section>')
-    kutu = ''.join(f'<label class="onay"><input type="checkbox" name="g19" value="{k}"><span><b>{ad}</b>{yer(y)}</span></label>' for k, ad, y in KUTULAR)
+    kutu = ''.join(f'<label class="onay"><input type="checkbox" name="g19" value="{k}" data-rpc="riza_ver riza_geri_al"><span><b>{ad}</b>{yer(y)}</span></label>' for k, ad, y in KUTULAR)
     e4 = (f'<section class="ekran" id="onay" aria-labelledby="e4b"><div class="ekran-ust"><h2 id="e4b">Kullanım öncesi onay</h2><span class="rol">herkes</span></div>'
-          f'<div class="ekran-ic">{yer("Y8")}<form id="g19-form" novalidate>{kutu}'
+          f'<div class="ekran-ic">{yer("Y8")}<p class="not"><span class="durum bekle" id="g19-kurulum">henüz kurulmadı</span></p><form id="g19-form" novalidate>{kutu}'
           '<div class="onay-ozet" id="g19-ozet" aria-live="polite"></div>'
           f'{yer("Y12")}'
           '<div class="eylem"><button class="dugme" type="submit" id="g19-devam">Devam</button></div></form>'
@@ -255,11 +257,11 @@ $("kabul-dugme").addEventListener("click",function(){var r=RPC.isletme_davet_kab
  var k=d.createElement("p");k.className="yer";k.setAttribute("data-yer","Y5");k.textContent="████ metin SM yazım sürecinden";
  sonuc("kabul-sonuc",IYI[r]?"iyi":BEKLE[r]?"bekle":"kotu",r.replace(/_/g," "),k)});
 $("taslak-gonder").addEventListener("click",function(){$("taslak-durum").textContent="onay bekliyor";this.disabled=true});
-var AD={recla:"Recla eğitimi",diger:"Diğer yapay zekâ modelleri eğitimi",vaka:"Vaka olarak yayın"};
+var AD={recla_egitimi:"Recla eğitimi",diger_model_egitimi:"Diğer yapay zekâ modelleri eğitimi",vaka_yayini:"Vaka olarak yayın"};
 function ozet(){var o=$("g19-ozet");o.textContent="";d.querySelectorAll('input[name="g19"]').forEach(function(i){var s=d.createElement("span");s.textContent=AD[i.value]+": "+(i.checked?"izin var":"izin yok");o.appendChild(s)})}
 d.querySelectorAll('input[name="g19"]').forEach(function(i){i.addEventListener("change",ozet)});ozet();
 $("g19-form").addEventListener("submit",function(ev){ev.preventDefault();var n=d.querySelectorAll('input[name="g19"]:checked').length;
- sonuc("g19-sonuc","iyi","devam · izin "+n+"/3")});
+ sonuc("g19-sonuc","bekle","devam · izin "+n+"/3 · henüz kurulmadı")});
 ciz();
 })();
 </script>'''

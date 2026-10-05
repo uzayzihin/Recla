@@ -34,8 +34,14 @@ test('çalışan görünümü: beş iş kapalı, Onayla devre dışı', () => {
 });
 
 test('G19: üç AYRI kutu, hiçbiri işaretli gelmez, Devam kutuya bağlı değil', () => {
-  const kutu = [...s.matchAll(/<input type="checkbox" name="g19" value="([a-z]+)"([^>]*)>/g)];
-  assert.deepEqual(kutu.map((m) => m[1]), ['recla', 'diger', 'vaka']);
+  const kutu = [...s.matchAll(/<input type="checkbox" name="g19" value="([a-z_]+)"([^>]*)>/g)];
+  assert.deepEqual(kutu.map((m) => m[1]), ['recla_egitimi', 'diger_model_egitimi', 'vaka_yayini']);
+  // değerler ve RPC adları göç 0099'la birebir (PR #149, canlıya uygulanmadı → ekran 'henüz kurulmadı', kayıt 0)
+  const g99 = readFileSync('supabase/migrations/0099_kullanim_rizasi.sql', 'utf8');
+  assert.match(g99, /riza_turu in \('recla_egitimi', 'diger_model_egitimi', 'vaka_yayini'\)/);
+  for (const ad of ['riza_ver', 'riza_geri_al']) { assert.match(g99, new RegExp('create or replace function ' + ad + '\\(')); assert.ok(s.includes(ad)); }
+  assert.match(s, /<span class="durum bekle" id="g19-kurulum">henüz kurulmadı<\/span>/);
+  assert.doesNotMatch(s.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' '), /0099|göç|rpc/i);   // görünür metinde iç terim 0
   for (const m of kutu) assert.doesNotMatch(m[2], /checked|required|disabled/);
   assert.match(s, /<button class="dugme" type="submit" id="g19-devam">Devam<\/button>/);
   assert.doesNotMatch(s, /g19-devam"\)\.disabled|getElementById\("g19-devam"\)\.setAttribute/);
