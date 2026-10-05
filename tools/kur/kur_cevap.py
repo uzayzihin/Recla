@@ -987,8 +987,8 @@ def son_bolum(S, alt=True, tur=None):
     """alt=False: 12 sorunun yazdığı kamusal sayfalar (vaka, dizin). Alt satır ("Ücretsiz, bir kez…") fiyat sözcüğü taşır; koordinatör
     25 Eyl: o sayfalarda fiyat sözcüğü geçmez (kamusal_kapisi). tur: sayfanın düğmesi (CM.DUGME anahtarı; 99-URETICI-FISI m.4:
     müşteri kaçağı düğmesi görünürlük sayfalarında konu dışı). Hedef her sayfada aynı: /#teshis-formu (tek eylem)."""
-    if tur is None:                                    # varsayılan: teşhis + fiyat cümlesi (ücretsiz iş yok)
-        d_tr, d_en, a_tr, a_en = CM.DUGME["abonelik"]
+    if tur is None:                                    # tur 2 (5 Eki): şef kararı A (6ae17bb0) cevap sayfaları canlı (#130) → main'in varsayılanı;
+        d_tr, d_en, a_tr, a_en = CM.CTA_TR, CM.CTA_EN, CM.CTA_ALT_TR, CM.CTA_ALT_EN   # CM.DUGME["abonelik"] o kararla kalkmıştı (KeyError)
     elif tur in CM.DUGME:
         d_tr, d_en, a_tr, a_en = CM.DUGME[tur]
     else:

@@ -333,13 +333,13 @@
   "dugme": "geo"
  },
  "birebir": [
-  "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
   "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.",
   "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
   "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır.",
   "Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
   "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor."
- ],
+],
  "sayi_kaynak": {
   "26": "tarih: rakip/araç sayfalarının okunduğu gün (26 Eyl 2026, curl) · bu taslak",
   "25": "(var) + Google öneri ölçümü 25 Eyl 23:57 (03-HACIM-SECIM.jsonl) + Semrush '25 custom prompts' (semrush.com/pricing/ai)",

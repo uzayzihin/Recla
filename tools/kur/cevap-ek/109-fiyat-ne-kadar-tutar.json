@@ -279,12 +279,11 @@
   ]
  },
  "birebir": [
-  "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
   "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.",
   "Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.",
   "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
   "Bir firma için bir kez; yükümlülük yok.",
-  "Fiyat kapsam yazıldıktan sonra görüşmede verilir.",
   "tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
   "Sıfırdan yeni bir proje tipi ayrı bir Başlangıç'tır.",
   "Ay-be-ay, yıllık kilit yok.",
@@ -292,18 +291,18 @@
   "İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
   "Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
   "Alıcı kaçağı teşhisi: on beş dakikalık görüşme.",
-  "Customer-leak diagnosis: a fifteen-minute call.",
+  "Buyer-leak diagnosis: a fifteen-minute call.",
   "Once for one firm; no obligation.",
   "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
   "A brand-new project type is a separate Starter.",
-  "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer.",
+  "Abonelikte teşhis, kurulum ve aday bulma ay ay sürer.",
   "In the subscription, diagnosis, setup and customer finding continue month by month.",
   "Month to month, no annual lock-in.",
   "Which one fits you is picked together in the diagnosis.",
   "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.",
   "Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.",
-  "The price of the Starter and of the subscription is given in the call, after the scope is written."
- ],
+  "The Starter's price is given in the call, after the scope is written."
+],
  "sayi_kaynak": {
   "2023": "GEO makalesinin yılı (arxiv.org/abs/2311.09735: arXiv kimliği 2311 = Kasım 2023)"
  }

@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "olcum": "2026-10-05T08:55:08+03:00",
+ "olcum": "2026-10-05T15:18:22+03:00",
  "olcu": {
   "kosan_sn": 300,
   "yarim_sn": 21600,
@@ -9,7 +9,7 @@
   "defter": "okundu"
  },
  "robot_sayisi": 18,
- "kosu_sayisi": 556,
+ "kosu_sayisi": 581,
  "kosan_sayisi": 0,
  "eslenemeyen_fis": 0,
  "durum_ad": {
@@ -82,39 +82,40 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
-    "metin": "PR #130 6. tur ████: INCOMPLETE · 20/20 (✓14 ◐5 ✗1) · ✗ ████ EN 'Paying partners/partner ledger' main'den otomatik birleşti (████ clients 4 · partners 1) · alıntı 89/89 sitede…",
-    "gizli": 3,
+    "metin": "PR #142 ████: ALIGNED · 22/22 (✓16 ◐6) · Ş1 başka işletme 0/23 tablo · Ş2 patron yetkisi RET hepsi · Ş3 500/500 · Ş4 md5 aynı, 530 hesap fark 0 · Ş5 çakışma 0, birleşik ████ (#142 kaynakl…",
+    "gizli": 2,
     "sebep": null,
     "gizli_sebep": {
      "eposta": 1,
-     "ic_iz": 2
+     "ic_iz": 1
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "gecmis",
-     "satir": 159,
-     "zaman": "2026-10-05T08:50:00+03:00"
+     "satir": 165,
+     "zaman": "2026-10-05T14:50:02+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
-    "metin": "Çakışma çözümünü yalnız çakışma bloklarında doğrulamak yetmez: aynı kelime kararının öteki satırı blok dışındaysa ████ main'in hâlini sessizce alır (#130 6. tur: ████ EN 'Paying partners' kaldı, ████'de clients/partners karışık). Kararı birleşik ağacın tamamında büyük/küçük harf duyarsız say…",
-    "gizli": 3,
-    "sebep": null,
+    "metin": "████",
+    "gizli": 5,
+    "sebep": "bicim",
     "gizli_sebep": {
-     "ic_iz": 3
+     "ic_iz": 3,
+     "kisi": 2
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "hafiza",
-     "satir": 235,
-     "zaman": "2026-10-05T08:50:00+03:00"
+     "satir": 244,
+     "zaman": "2026-10-05T14:50:02+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
-    "etiket": "tuzak"
+    "olcum": "2026-10-05T15:18:22+03:00",
+    "etiket": "ogrendi"
    },
    "sonraki_adim": {
     "metin": null,
@@ -125,29 +126,29 @@
     "kaynak": {
      "belge": "sonuc",
      "satir": null,
-     "zaman": "2026-10-05T08:49:51+03:00"
+     "zaman": "2026-10-05T14:50:02+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
-    "satir": 230,
-    "kaynakli": 230
+    "satir": 239,
+    "kaynakli": 239
    },
    "gecmis": {
-    "kosu": 154,
+    "kosu": 160,
     "son_tarih": "2026-10-05"
    },
    "kosu": {
-    "toplam": 94,
+    "toplam": 102,
     "kosuyor": 0,
-    "beklemede": 0,
-    "bitti": 93,
+    "beklemede": 2,
+    "bitti": 99,
     "yarim": 1
    },
    "son_kosu": {
-    "no": 94,
-    "baslik": "Bağımsız denetçi · PR #130 ████ (Aşama 1 · ████ onarımları: müşteri 0, ilk ek…)",
-    "durum": "bitti",
+    "no": 102,
+    "baslik": "Bağımsız denetçi · PR #143 ████: rol başına model (████ 5.5 · ████…)",
+    "durum": "beklemede",
     "baslangic": null,
     "son_yazim": null
    },
@@ -156,10 +157,10 @@
     "kimlik": true,
     "hafiza": true,
     "gecmis": true,
-    "fis": 94,
+    "fis": 102,
     "dokum": 15,
-    "sonuc": 93,
-    "defter": 119
+    "sonuc": 99,
+    "defter": 129
    },
    "yol": "denetci",
    "log": "/robots/denetci/log",
@@ -182,7 +183,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
     "metin": "Düzeltme turu: F9.5 İYS (████ QL5UJ7B8 onaylı) + ████) · #18 ████ = IBAN (döküm 1 Eki 02:18:14Z + issue #3), ████ yok 10/yarım 9 → 0/4 (15 ████ satırı şimdilik iş değil) · Lead…",
@@ -199,7 +200,7 @@
      "satir": 42,
      "zaman": "2026-10-03T22:30:36+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
     "metin": "Önceki iki satırın kaynağı: İYS iki ayrı şey notu = SONUC §1 :13-19 (yazılan :13 bölüm başı); ████↔hukuk ████ §0 notu = :47 öncelik kuralı + :57 eşleme [TÜRETİLDİ] (yazılan :53 boş satır).",
@@ -215,7 +216,7 @@
      "satir": 58,
      "zaman": "2026-10-03T22:30:36+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": null
    },
    "sonraki_adim": {
@@ -229,7 +230,7 @@
      "satir": null,
      "zaman": "2026-10-03T22:30:43+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
     "satir": 53,
@@ -282,37 +283,41 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
-    "metin": "Dokuz yüzey denetlenebilirlik: 18 adres (canlı+tek prototip) × 6 tür; ölçülen 72 hücrede kaynak bağlantısı 0, 36 hücre 404 (████); taban fiş 50 · işçi 50 · SONUC 47 · eylem 235…",
-    "gizli": 3,
+    "metin": "Kaynak İzi kapısı yeni ham adlar: ████ 21 RET → 0 (birebir 77); ████ whisper-small/yerel adları, kalkan durumu; harita 8.582 → 8.620 (giren 39, çıkan 1 ████ yerinde yenile…",
+    "gizli": 4,
     "sebep": null,
     "gizli_sebep": {
-     "ic_iz": 3
+     "ic_iz": 1,
+     "kisi": 2,
+     "terim": 1
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "gecmis",
-     "satir": 40,
-     "zaman": "2026-10-03T22:36:52+03:00"
+     "satir": 42,
+     "zaman": "2026-10-05T14:58:46+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
-    "metin": "3 Eki 22:3x: dokuz yüzeyde (canlı + tek prototip) bugünkü ████ issue kaynak bağlantısıyla 0; ████ iki adreste 404; /robots/hareket'in bugünkü satırları son satırı 29 Eyl olan rol günlüğüne bağlanıyor. Yeniden ölçüm: ████ 18 adreste.",
-    "gizli": 5,
-    "sebep": null,
+    "metin": "████",
+    "gizli": 9,
+    "sebep": "bicim",
     "gizli_sebep": {
-     "ic_iz": 5
+     "ic_iz": 6,
+     "kisi": 2,
+     "terim": 1
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "hafiza",
-     "satir": 50,
-     "zaman": "2026-10-03T22:36:58+03:00"
+     "satir": 54,
+     "zaman": "2026-10-05T14:58:46+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": "ogrendi"
    },
    "sonraki_adim": {
@@ -324,28 +329,28 @@
     "kaynak": {
      "belge": "sonuc",
      "satir": null,
-     "zaman": "2026-10-03T22:36:40+03:00"
+     "zaman": "2026-10-05T14:58:26+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
-    "satir": 45,
-    "kaynakli": 45
+    "satir": 49,
+    "kaynakli": 49
    },
    "gecmis": {
-    "kosu": 35,
-    "son_tarih": "2026-10-03"
+    "kosu": 37,
+    "son_tarih": "2026-10-05"
    },
    "kosu": {
-    "toplam": 30,
+    "toplam": 32,
     "kosuyor": 0,
     "beklemede": 0,
-    "bitti": 29,
+    "bitti": 31,
     "yarim": 1
    },
    "son_kosu": {
-    "no": 30,
-    "baslik": "Dokuz yüzey denetlenebilirlik ölçümü: bugünkü gerçek eylemler kaynak izli görünüyor mu (salt-okur)",
+    "no": 32,
+    "baslik": "████ kapısı: en yeni 6 ████ (whisper-small · yerel altyazı adları) + ████ olmayan 15 ████ → 21 RET onarımı",
     "durum": "bitti",
     "baslangic": null,
     "son_yazim": null
@@ -355,10 +360,10 @@
     "kimlik": true,
     "hafiza": true,
     "gecmis": true,
-    "fis": 30,
+    "fis": 32,
     "dokum": 14,
-    "sonuc": 29,
-    "defter": 36
+    "sonuc": 31,
+    "defter": 41
    },
    "yol": "kontrol",
    "log": "/robots/kontrol/log",
@@ -379,7 +384,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
     "metin": "G6 adım 4: ████ olay kurallarına yeniden yazıldı (yedek .onceki-20261004-1653); canlı 7/7, eski yüzdeli ve mutant 2/7 KALDI.",
@@ -394,7 +399,7 @@
      "satir": 18,
      "zaman": "2026-10-04T16:53:40+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
     "metin": "████ önek araması ████ yüzünden ████ ile kesiliyordu (kısa kimlik 'döküm bulunamadı'); dizin olmayanı atla. Bekçi değişince ████ eski yüzde kuralını sınar, kalır; ████ BAĞLAM satırında '████ · %████ ' biçimini bekler (koru). Sınamada ████ hedefini ████",
@@ -410,7 +415,7 @@
      "satir": 25,
      "zaman": "2026-10-04T16:51:45+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": null
    },
    "sonraki_adim": {
@@ -424,7 +429,7 @@
      "satir": null,
      "zaman": "2026-10-04T16:53:40+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
     "satir": 20,
@@ -477,7 +482,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
     "metin": "Hesap karar araması: ████ için kurulu ve ████'da açık; kullanıcıya gidecek adım 1 (Keyword ████ için ████ hesabı evet/hayır); GA4 hesap adımı değil, gizlilik vaadi çeliş…",
@@ -494,7 +499,7 @@
      "satir": 12,
      "zaman": "2026-10-03T22:45:02+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
     "metin": "████",
@@ -512,7 +517,7 @@
      "satir": 19,
      "zaman": "2026-10-03T22:45:18+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": null
    },
    "sonraki_adim": {
@@ -526,7 +531,7 @@
      "satir": null,
      "zaman": "2026-10-03T22:44:51+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
     "satir": 14,
@@ -582,41 +587,42 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
-    "metin": "S1 cümle defteri 4: toplu kuralla etiketlenen p22-p25 + p42-p45 birim birim yeniden okundu (11 ████ koşusu; p23 d2, p25 d3 kabul): 10.335 birim, 8 parçada ████ 8.063→104 (tahta/slayt tekrar kareleri ████);…",
-    "gizli": 3,
+    "metin": "Model seçimi Kaynak İzi: 527 ████ tümü + ████ hariç) · 2.645 dosya · 205.681 isabet; söz 987/987 pasaj, OCR 32 ████ tam 587 tekil; 8 rol × model tablosu, 79 alıntı hamda 79/79 (sıkı), k…",
+    "gizli": 6,
     "sebep": null,
     "gizli_sebep": {
-     "arac": 1,
-     "kisi": 2
+     "kisi": 4,
+     "terim": 2
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "gecmis",
-     "satir": 90,
-     "zaman": "2026-10-04T16:44:19+03:00"
+     "satir": 95,
+     "zaman": "2026-10-05T14:31:49+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
-    "metin": "Aynı ████ parçaları paralel okununca 'yalnız ilk kare ████' kuralı parçalar arası çakışır: p44 '████'u ilk saydı, p43 ████'de önce vardı. Orkestratör ilk-T karelerini sonradan çapraz sınasın. Kural ████'in öteki parçalarındaki 'okunur tekrar kare ████' kuralından farklı: ████ parçada ████→████…",
-    "gizli": 12,
+    "metin": "Model seçiminde ████ kuralı 'use the right model for the right task' (01M080C5Z3J4NWG1WJXBY29WEM ASR:████): büyük beyin ████ (Fable/████ Eyl), işçi ████, hacim ████, denetçi farklı sağlayıcı (████ model adı vermez. ████ katman yalnız ████ başlangıcında para harcamamak için; TR ████ dışı → ████…",
+    "gizli": 19,
     "sebep": null,
     "gizli_sebep": {
-     "fiyat": 5,
-     "kisi": 6,
-     "terim": 1
+     "arac": 5,
+     "fiyat": 4,
+     "ic_iz": 1,
+     "kisi": 9
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "hafiza",
-     "satir": 156,
-     "zaman": "2026-10-04T16:44:13+03:00"
+     "satir": 166,
+     "zaman": "2026-10-05T14:31:49+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
-    "etiket": "tuzak"
+    "olcum": "2026-10-05T15:18:22+03:00",
+    "etiket": "ogrendi"
    },
    "sonraki_adim": {
     "metin": null,
@@ -627,29 +633,29 @@
     "kaynak": {
      "belge": "sonuc",
      "satir": null,
-     "zaman": "2026-10-04T16:44:02+03:00"
+     "zaman": "2026-10-05T14:31:29+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
-    "satir": 151,
-    "kaynakli": 151
+    "satir": 161,
+    "kaynakli": 161
    },
    "gecmis": {
-    "kosu": 85,
-    "son_tarih": "2026-10-04"
+    "kosu": 90,
+    "son_tarih": "2026-10-05"
    },
    "kosu": {
-    "toplam": 77,
+    "toplam": 82,
     "kosuyor": 0,
-    "beklemede": 0,
-    "bitti": 71,
+    "beklemede": 1,
+    "bitti": 75,
     "yarim": 6
    },
    "son_kosu": {
-    "no": 77,
-    "baslik": "S1 cümle defteri: toplu kuralla etiketlenen p22-p25 + p42-p45 birim birim yeniden okunur",
-    "durum": "bitti",
+    "no": 82,
+    "baslik": "Fabrika 3. tur: sayfa-aa + sayfa-plan T1-T10 (denetçi 2. tur) + ████ kullan deseni",
+    "durum": "beklemede",
     "baslangic": null,
     "son_yazim": null
    },
@@ -658,10 +664,10 @@
     "kimlik": true,
     "hafiza": true,
     "gecmis": true,
-    "fis": 77,
+    "fis": 82,
     "dokum": 11,
-    "sonuc": 71,
-    "defter": 88
+    "sonuc": 75,
+    "defter": 98
    },
    "yol": "kaynak-izi",
    "log": "/robots/kaynak-izi/log",
@@ -682,10 +688,25 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
-    "metin": "ONARIM 2 · 3. bölüm (5 Eki, ████, hesap devrinde durdu): ████ → ████ (hızlı ileri); kapanan 11: P13 kalan (varyant 11→0) · P15 tek /app kabuğu (fark 8→0 · kalıcı yan 2→0 · çubuksuz 4→…",
+    "metin": "Tur 2 (5 Eki): main ████ birleşimi ████ → ████ (tek-son ████'da, push yok). ████ += 8 veri sayfası (katman korunuyor); üreticiler basılı metne eşit. Tam takı…",
+    "gizli": 5,
+    "sebep": null,
+    "gizli_sebep": {
+     "ic_iz": 5
+    },
+    "olculmedi": false,
+    "kaynak": {
+     "belge": "gecmis",
+     "satir": 87,
+     "zaman": "2026-10-05T14:29:29+03:00"
+    },
+    "olcum": "2026-10-05T15:18:22+03:00"
+   },
+   "ne_ogrendi": {
+    "metin": "Kesit, sonradan yeniden yazılan (silinip yeniden doğan) kayıt dizinini üretemez: main'in 199. hükmü (pr130) 09:53'te yeniden yazıldı, kesit 08:55 198 sayar; ████ doğum anı ileri dosyayı reddeder. Sayı uyuşmazlığında önce kayıt dizinlerinin ████'ını ölç; elle sayı ya da sahte doğum anı yok, ████ sor.",
     "gizli": 4,
     "sebep": null,
     "gizli_sebep": {
@@ -694,27 +715,12 @@
     },
     "olculmedi": false,
     "kaynak": {
-     "belge": "gecmis",
-     "satir": 84,
-     "zaman": "2026-10-05T07:55:22+03:00"
-    },
-    "olcum": "2026-10-05T08:55:08+03:00"
-   },
-   "ne_ogrendi": {
-    "metin": "████ yamasında eski dize yeni metnin içinde kalırsa (çapa → çapa+ek) ████ hep 'kalan 1' der ve ikinci koşu çift basar: çapayı komşu dizeyle genişlet; sayılar (vaka sayısı, ay adı) sayfanın ya da üreticinin kendi kaynağından okunur, kapılı (kart sayısı ↔ kaynak).",
-    "gizli": 2,
-    "sebep": null,
-    "gizli_sebep": {
-     "ic_iz": 2
-    },
-    "olculmedi": false,
-    "kaynak": {
      "belge": "hafiza",
-     "satir": 223,
-     "zaman": "2026-10-05T07:53:58+03:00"
+     "satir": 230,
+     "zaman": "2026-10-05T14:29:22+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
-    "etiket": "ogrendi"
+    "olcum": "2026-10-05T15:18:22+03:00",
+    "etiket": "tuzak"
    },
    "sonraki_adim": {
     "metin": "C17: title metni ████: ölçüm sorgusu ████ kaynak izinden; copy robot yazmaz). · S6 gerilimi: ████'da sayfanın kendi Recla bağı 0 (K11 sonrası Recla'ya dönüş yolu yok; yeni bağ metni = copy, eklenmedi).",
@@ -729,29 +735,29 @@
     "kaynak": {
      "belge": "sonuc",
      "satir": 38,
-     "zaman": "2026-10-05T07:55:15+03:00"
+     "zaman": "2026-10-05T14:29:07+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
-    "satir": 218,
-    "kaynakli": 218
+    "satir": 225,
+    "kaynakli": 225
    },
    "gecmis": {
-    "kosu": 79,
+    "kosu": 82,
     "son_tarih": "2026-10-05"
    },
    "kosu": {
-    "toplam": 58,
+    "toplam": 60,
     "kosuyor": 0,
-    "beklemede": 1,
-    "bitti": 55,
+    "beklemede": 0,
+    "bitti": 58,
     "yarim": 2
    },
    "son_kosu": {
-    "no": 58,
-    "baslik": "Tek prototip onarım ████ 2 tamamlama (26 test · metin ciddileri · S6 · main içe alımı)",
-    "durum": "beklemede",
+    "no": 60,
+    "baslik": "Tek prototip ████ 2: üretici metni = basılı metin + katmanlar zincirde, sonra main ████ içe alımı",
+    "durum": "bitti",
     "baslangic": null,
     "son_yazim": null
    },
@@ -760,10 +766,10 @@
     "kimlik": true,
     "hafiza": true,
     "gecmis": true,
-    "fis": 58,
+    "fis": 60,
     "dokum": 14,
-    "sonuc": 55,
-    "defter": 74
+    "sonuc": 58,
+    "defter": 79
    },
    "yol": "prototip",
    "log": "/robots/prototip/log",
@@ -786,38 +792,40 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
-    "metin": "PR #137 onarım 2 → uç ████: kapı iptal edilen partideki taslağı saymaz (silme 0), sınır yalnız gönderilmişi sayar · iptal sonrası tetik: önceki uç [2,0,0,0] → dal [2,2,0,0] · test 21/21 · mutant…",
-    "gizli": 1,
+    "metin": "PR #143 ████ rol→model (████ 5.5 · ████ 5 · ████ 4.5) · ████ ortak anahtar 0 (kırmızı main env 1)…",
+    "gizli": 11,
     "sebep": null,
     "gizli_sebep": {
-     "ic_iz": 1
+     "arac": 5,
+     "eposta": 1,
+     "ic_iz": 5
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "gecmis",
-     "satir": 39,
-     "zaman": "2026-10-05T00:45:24+03:00"
+     "satir": 42,
+     "zaman": "2026-10-05T15:00:33+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
-    "metin": "Durum sayan kapı, durumu bitiren HER yolu görmeli: /app ████ 'İptal' yalnız ████='cancelled' yazar, mesaj 'drafted' kalır → mesaj durumuna bakan yığılma kapısı kişiyi kalıcı kilitledi (#137 tur 2). Bekleyeni partinin durumuyla süz (iptal/partisiz sayılmaz), sınırı yalnız gönderilmiş durumlarla…",
-    "gizli": 2,
-    "sebep": null,
+    "metin": "████",
+    "gizli": 15,
+    "sebep": "bicim",
     "gizli_sebep": {
-     "ic_iz": 1,
-     "kisi": 1
+     "arac": 5,
+     "ic_iz": 10
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "hafiza",
-     "satir": 89,
-     "zaman": "2026-10-05T00:40:19+03:00"
+     "satir": 95,
+     "zaman": "2026-10-05T15:00:33+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -829,29 +837,29 @@
     "kaynak": {
      "belge": "sonuc",
      "satir": null,
-     "zaman": "2026-10-05T00:45:24+03:00"
+     "zaman": "2026-10-05T15:00:25+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
-    "satir": 84,
-    "kaynakli": 84
+    "satir": 90,
+    "kaynakli": 90
    },
    "gecmis": {
-    "kosu": 34,
+    "kosu": 37,
     "son_tarih": "2026-10-05"
    },
    "kosu": {
-    "toplam": 25,
+    "toplam": 30,
     "kosuyor": 0,
-    "beklemede": 0,
-    "bitti": 24,
+    "beklemede": 2,
+    "bitti": 27,
     "yarim": 1
    },
    "son_kosu": {
-    "no": 25,
-    "baslik": "PR #130 onarım 5 sonrası yeniden basım (████) + kapı ölçümü",
-    "durum": "bitti",
+    "no": 30,
+    "baslik": "main kırmızı: ████ imza-████ em dash, #132 sonrası) onarımı",
+    "durum": "beklemede",
     "baslangic": null,
     "son_yazim": null
    },
@@ -860,10 +868,10 @@
     "kimlik": true,
     "hafiza": true,
     "gecmis": true,
-    "fis": 25,
+    "fis": 30,
     "dokum": 2,
-    "sonuc": 24,
-    "defter": 33
+    "sonuc": 27,
+    "defter": 40
    },
    "yol": "app",
    "log": "/robots/app/log",
@@ -886,7 +894,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
     "metin": "████",
@@ -904,7 +912,7 @@
      "satir": 23,
      "zaman": "2026-10-03T21:31:52+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
     "metin": "Sayfa ad sayımı sorgunun sayfadaki yankısını da sayar; marka sorusunda (K1 '████') AI ████ başka şirketi (Highway ████) anlattı ama sayaç 1 verdi. Marka sorgusunda hüküm elle; düz metin çürütmesinde JSON anahtarlarını tarama (yanlış pozitif).",
@@ -920,7 +928,7 @@
      "satir": 57,
      "zaman": "2026-10-03T21:31:52+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": "ogrendi"
    },
    "sonraki_adim": {
@@ -937,7 +945,7 @@
      "satir": 57,
      "zaman": "2026-10-03T21:31:40+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
     "satir": 52,
@@ -990,7 +998,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
     "metin": "O96: /robots/moneyin/log kaynaksız sayı onarıldı (████ + test); kapı RET 1 → 0, bütün ağaç kaynaksız 0; ████ (push 0); yeni kırık 0 (main 24 · dal 23).",
@@ -1005,7 +1013,7 @@
      "satir": 15,
      "zaman": "2026-10-02T23:05:30+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
     "metin": "Düzeltme: bir önceki satırın (████ raporlayıcı) kaynak satırı :21 değil :22 (tam takım satırı). ████: kaynak satırını ekle'den önce ████ ile oku.",
@@ -1021,7 +1029,7 @@
      "satir": 39,
      "zaman": "2026-10-02T23:05:41+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": null
    },
    "sonraki_adim": {
@@ -1035,7 +1043,7 @@
      "satir": null,
      "zaman": "2026-10-02T23:05:18+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
     "satir": 34,
@@ -1090,7 +1098,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
     "metin": "Kartsız aday 3 → 0: ████ (varsayımsal örnek söz) + ████ (çıkarılmış dergi eşleşmesi) ████'a sebepli; ████ alt dizinine taşındı (sha256 aynı)…",
@@ -1107,7 +1115,7 @@
      "satir": 27,
      "zaman": "2026-10-03T20:50:08+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
     "metin": "████",
@@ -1122,7 +1130,7 @@
      "satir": 35,
      "zaman": "2026-10-03T20:50:07+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -1136,7 +1144,7 @@
      "satir": null,
      "zaman": "2026-10-03T20:50:00+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
     "satir": 30,
@@ -1191,7 +1199,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
     "metin": "F9.5 takip düzeni: ████ (kuyruk·şablon iskeleti·defter·durdurma; gönderici 0) · ████ gün kaynaklı · 28/28 test · bozuk sürüm 12/12 · kuru koşu 8 senaryo 38 satır gönderim 0 ağ 0…",
@@ -1206,7 +1214,7 @@
      "satir": 19,
      "zaman": "2026-10-03T21:13:20+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
     "metin": "Ortam değişkeni yoksa ████ ile atlanan testler 'OK (skipped=████)' basar ve yeşil sayılır: 3 Eki takip testleri ayarsız koşuda 28/28 atlandı. Gerekli ayar yoksa test FAIL vermeli ya da rapor 'skipped' sayısını ayrıca yazmalı.",
@@ -1222,7 +1230,7 @@
      "satir": 31,
      "zaman": "2026-10-03T21:13:57+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -1236,7 +1244,7 @@
      "satir": null,
      "zaman": "2026-10-03T22:26:54+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
     "satir": 26,
@@ -1289,7 +1297,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
     "metin": "PR #132 onarım 3 (uç ████, dağıtım 0): ülke beyanı kayıtlı ülkeyi ezemez (E1 kırmızı eski 3/3 ████ → 3/3 RET) · ████ gövdeleri sahte ████ ile koşar · mu…",
@@ -1305,7 +1313,7 @@
      "satir": 61,
      "zaman": "2026-10-04T00:42:45+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
     "metin": "████",
@@ -1322,7 +1330,7 @@
      "satir": 87,
      "zaman": "2026-10-04T00:42:45+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": "ogrendi"
    },
    "sonraki_adim": {
@@ -1336,7 +1344,7 @@
      "satir": null,
      "zaman": "2026-10-04T00:42:33+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
     "satir": 82,
@@ -1391,7 +1399,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
     "metin": "████ 2 ████ §6 §7 + /kvkk işleyen tablosu ████ olgusuna (████), soğuk okur 4/5; K5 ████ alan × yol tablosu (13 yol, lead iletişim alanları 7 yolda, ████ 2 yo…",
@@ -1409,7 +1417,7 @@
      "satir": 24,
      "zaman": "2026-10-04T00:08:47+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
     "metin": "Hukuk sayfası copy'sinde sağlayıcı adı (████) geçen her blok test/hukuk-altyapi ████ kapısında yer ister (Frankfurt); hesap sahipliği cümlesine sağlayıcı adı koyunca kırık çıkar. Sınama sırası: dal + kapıyı açan PR geçici birleşim → ████ basım → basımı ████'le → ████ + ilgili testler (commit'siz…",
@@ -1426,7 +1434,7 @@
      "satir": 33,
      "zaman": "2026-10-03T23:59:45+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -1440,7 +1448,7 @@
      "satir": null,
      "zaman": "2026-10-04T00:08:47+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
     "satir": 28,
@@ -1495,40 +1503,38 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
-    "metin": "PR #130 ████ kararları → uç ████ (push): ████ alıntıları (CTA → ████, EN reminder → :463, 1 alıntı çıktı, 90→89) · K51 ████ dar muaf (4 kırmızı + 3 mutant, sayfada 3 yer) · z…",
-    "gizli": 5,
+    "metin": "PR #130 6. tur ✗1 onarımı → uç ████ (push): ████ 'Paying clients … client ledger' · /robots hafıza kaydı ████ · zincir ×2 üretici farkı 0 · tam takım 877·874·0 · kontrol YEŞİL 914/…",
+    "gizli": 3,
     "sebep": null,
     "gizli_sebep": {
-     "ic_iz": 4,
-     "unvan": 1
+     "ic_iz": 2,
+     "kisi": 1
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "gecmis",
-     "satir": 97,
-     "zaman": "2026-10-05T08:19:49+03:00"
+     "satir": 98,
+     "zaman": "2026-10-05T09:10:12+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
-    "metin": "Cevap sayfaları ana sayfadan ████ alıntı yapar ve ████ anahtarı metnin başıdır: ana sayfa metni ya da 'müşteri' çevirisi değişince ████ durur. Copy yazmadan onarım: aynı görevdeki mevcut ana sayfa cümlesi (████ dosya:satır; Karar ████' kapısına takılmayan) ya da alıntıyı çıkar; kova anahtarını…",
-    "gizli": 6,
+    "metin": "Kelime kararını birleşimde yalnız çakışma bloklarında ve harfe duyarlı sayımla doğrulama: aynı kararın öteki satırı blok dışında main'den sessizce gelir ve büyük harfle başlar (#130: ████ 'Paying partners' kaçtı). Kararı birleşik dalda ████ ile bütün kaynakta say.",
+    "gizli": 4,
     "sebep": null,
     "gizli_sebep": {
-     "fiyat": 1,
-     "ic_iz": 3,
-     "kisi": 2
+     "ic_iz": 4
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "hafiza",
-     "satir": 170,
-     "zaman": "2026-10-05T08:19:49+03:00"
+     "satir": 171,
+     "zaman": "2026-10-05T09:10:12+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": "tuzak"
    },
    "sonraki_adim": {
@@ -1540,16 +1546,16 @@
     "kaynak": {
      "belge": "sonuc",
      "satir": null,
-     "zaman": "2026-10-05T08:19:38+03:00"
+     "zaman": "2026-10-05T09:10:55+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
-    "satir": 164,
-    "kaynakli": 164
+    "satir": 165,
+    "kaynakli": 165
    },
    "gecmis": {
-    "kosu": 92,
+    "kosu": 93,
     "son_tarih": "2026-10-05"
    },
    "kosu": {
@@ -1598,39 +1604,40 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
-    "metin": "PR #133 onarım 5 (yalnız gövde): ████ :2866 batch-fire yol 9 olarak yazıldı, 'gönderim değil' 0, 9 yolun 2'si, kapısız 7; GET ölçüldü, head ████.",
-    "gizli": 2,
+    "metin": "/app ████ göçü 0098 (UYGULANMADI): işletme üyeliği patron·çalışan·████ yönetici + davet + 16 politika ████ patronda (saf yol ████ 10 kırmızı). Sınama 67/67, mutasyon 7/7 +…",
+    "gizli": 5,
     "sebep": null,
     "gizli_sebep": {
-     "ic_iz": 2
+     "ic_iz": 2,
+     "kisi": 3
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "gecmis",
-     "satir": 56,
-     "zaman": "2026-10-04T16:58:39+03:00"
+     "satir": 57,
+     "zaman": "2026-10-05T13:53:46+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
-    "metin": "'Onay kaynağı' sanılan araç kendisi de gönderim tetikleyebilir: ████ partiyi approved yapıp :2866'da ████'ı çağırıyor. Yol envanterinde her onay ucunun gövdesinde fetch/dispatch aranır; böyle bir uca yalnız approvals kaydı eklemek kapı değildir, tetikleme ████'e bağlanır.",
-    "gizli": 4,
-    "sebep": null,
+    "metin": "████",
+    "gizli": 2,
+    "sebep": "bicim",
     "gizli_sebep": {
-     "arac": 1,
-     "ic_iz": 3
+     "ic_iz": 1,
+     "kisi": 1
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "hafiza",
-     "satir": 64,
-     "zaman": "2026-10-04T16:58:39+03:00"
+     "satir": 66,
+     "zaman": "2026-10-05T13:53:46+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
-    "etiket": "tuzak"
+    "olcum": "2026-10-05T15:18:22+03:00",
+    "etiket": "ogrendi"
    },
    "sonraki_adim": {
     "metin": null,
@@ -1641,28 +1648,28 @@
     "kaynak": {
      "belge": "sonuc",
      "satir": null,
-     "zaman": "2026-10-04T16:58:38+03:00"
+     "zaman": "2026-10-05T13:53:31+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
-    "satir": 59,
-    "kaynakli": 59
+    "satir": 61,
+    "kaynakli": 61
    },
    "gecmis": {
-    "kosu": 51,
-    "son_tarih": "2026-10-04"
+    "kosu": 52,
+    "son_tarih": "2026-10-05"
    },
    "kosu": {
-    "toplam": 33,
+    "toplam": 34,
     "kosuyor": 0,
     "beklemede": 0,
-    "bitti": 29,
+    "bitti": 30,
     "yarim": 4
    },
    "son_kosu": {
-    "no": 33,
-    "baslik": "PR #133 onarım 4: #135 ████ ile sınama yaması 2 + gövde (#135 ucu · 25/25 · ████ yolları)",
+    "no": 34,
+    "baslik": "/app ████ göçü: işletme üyeliği (patron · çalışan · ████ yönetici) + RLS · taslak, ████",
     "durum": "bitti",
     "baslangic": null,
     "son_yazim": null
@@ -1672,10 +1679,10 @@
     "kimlik": true,
     "hafiza": true,
     "gecmis": true,
-    "fis": 33,
+    "fis": 34,
     "dokum": 11,
-    "sonuc": 29,
-    "defter": 45
+    "sonuc": 30,
+    "defter": 47
    },
    "yol": "altyapi",
    "log": "/robots/altyapi/log",
@@ -1698,7 +1705,7 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
     "metin": "Main yeşil: 22/22 kırık tek kök (████ KAPI 2 'diskte 19, kayıtlı 16', depo dışı disk +3 beceri) → sınıf b · kapı ████: main⊕#126 YEŞİL 815/0 · robot/kayitli-skill 814/1 · #126 ile ████…",
@@ -1713,7 +1720,7 @@
      "satir": 76,
      "zaman": "2026-10-03T23:35:23+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
     "metin": "3 Eki 'main'in 22 kırığının 22'si tek satırdan' satırının kaynağı :84 değil :85-86 (aynı SONUC ████ bölümü)",
@@ -1728,7 +1735,7 @@
      "satir": 115,
      "zaman": "2026-10-03T23:35:23+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
+    "olcum": "2026-10-05T15:18:22+03:00",
     "etiket": null
    },
    "sonraki_adim": {
@@ -1742,7 +1749,7 @@
      "satir": null,
      "zaman": "2026-10-03T23:35:11+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
     "satir": 110,
@@ -1795,39 +1802,41 @@
      "satir": 7,
      "zaman": "2026-09-29T02:16:50+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_olctu": {
-    "metin": "Ultimate 9. ölçüm (4 Eki 03:00-03:14): 89 satır %85 · %46 · %39 · zincir %63; yeni payda 113 (+F25-F38 18 · 4E-G1..G6 6) %81 (92/113) · %41 (41/101) · %33 (21/63); işaret değişen 6 (E2 ████↓ N8-F9.…",
-    "gizli": 2,
+    "metin": "Abone başı ████ modeli: sabit ████ (beyan) + değişken ████ (sohbet kod tavanı; ölçülen tek ay ████) → abone başı ████ (N=████), gider×████ taban ████…",
+    "gizli": 20,
     "sebep": null,
     "gizli_sebep": {
-     "kisi": 2
+     "fiyat": 20
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "gecmis",
-     "satir": 31,
-     "zaman": "2026-10-04T03:15:48+03:00"
+     "satir": 33,
+     "zaman": "2026-10-05T13:57:34+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "ne_ogrendi": {
-    "metin": "Canlı bayt aynı ≠ link güncel: link (alias) md5 8. ölçümle aynıyken uzak prototip/tek-son 244 commit ilerlemişti (TEK ████, alias komutu kutuda koşturulmamış) → ████ ✓→◐; 'link = birleşik uç' her ölçümde ████ rev-list + alias md5 ile yeniden kurulur. Ölçüm sürerken artan sayı (okuyucu SONUC 9→11…",
-    "gizli": 5,
+    "metin": "████ ölçümünde koddaki ████ resmi sayfayla karşılaştırılır: ████ resmi ████ → kayıtlı ████ ve günlük tavan şişkin. ████ bayat (owners ████ ↔ count ████): satır sayısı ████ ile. Apple %████ yalnız yıllık ████ abone × ████ aşar → ilk yıl %████ TR ████ gelirden bağımsız %████…",
+    "gizli": 37,
     "sebep": null,
     "gizli_sebep": {
-     "ic_iz": 2,
-     "kisi": 3
+     "arac": 6,
+     "fiyat": 26,
+     "ic_iz": 4,
+     "kisi": 1
     },
     "olculmedi": false,
     "kaynak": {
      "belge": "hafiza",
-     "satir": 35,
-     "zaman": "2026-10-04T03:15:48+03:00"
+     "satir": 37,
+     "zaman": "2026-10-05T13:57:34+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00",
-    "etiket": "ogrendi"
+    "olcum": "2026-10-05T15:18:22+03:00",
+    "etiket": "tuzak"
    },
    "sonraki_adim": {
     "metin": null,
@@ -1838,28 +1847,28 @@
     "kaynak": {
      "belge": "sonuc",
      "satir": null,
-     "zaman": "2026-10-04T03:15:36+03:00"
+     "zaman": "2026-10-05T13:57:25+03:00"
     },
-    "olcum": "2026-10-05T08:55:08+03:00"
+    "olcum": "2026-10-05T15:18:22+03:00"
    },
    "hafiza": {
-    "satir": 30,
-    "kaynakli": 30
+    "satir": 32,
+    "kaynakli": 32
    },
    "gecmis": {
-    "kosu": 26,
-    "son_tarih": "2026-10-04"
+    "kosu": 28,
+    "son_tarih": "2026-10-05"
    },
    "kosu": {
-    "toplam": 23,
+    "toplam": 25,
     "kosuyor": 0,
     "beklemede": 0,
-    "bitti": 23,
+    "bitti": 25,
     "yarim": 0
    },
    "son_kosu": {
-    "no": 23,
-    "baslik": "Ultimate plan 9. ölçüm: 8. ölçümün 89 satırı + 3 Eki F25-F38 + 4 Eki G1-G6 → ████ · Çalışıyor · Canlı · Zincir",
+    "no": 25,
+    "baslik": "Abone başı ████ modeli: ████ B2B abone (sabit + değişken + mağaza komisyonu), ölçülmüş",
     "durum": "bitti",
     "baslangic": null,
     "son_yazim": null
@@ -1869,10 +1878,10 @@
     "kimlik": true,
     "hafiza": true,
     "gecmis": true,
-    "fis": 23,
+    "fis": 25,
     "dokum": 0,
-    "sonuc": 23,
-    "defter": 33
+    "sonuc": 25,
+    "defter": 37
    },
    "yol": "olcum",
    "log": "/robots/olcum/log",

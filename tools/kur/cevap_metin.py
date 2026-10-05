@@ -19,8 +19,8 @@ def B(s):
     return s
 
 # Fiyat ve teklif (index.html; Landing v6 sonrası metin, 1 Eki 2026 main 0a0a5e63: "Ne kadar tutar?" SSS + fiyat bölümü + ödeme satırı)
-FIYAT_TR = B("Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
-FIYAT_EN = B("The price of the Starter and of the subscription is given in the call, after the scope is written.")
+FIYAT_TR = B("Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+FIYAT_EN = B("The Starter's price is given in the call, after the scope is written.")
 KAPSAM_TR = B("Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.")
 KAPSAM_EN = B("The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.")
 # Saatlik ücret, reklam bütçesi ve dolar/TL cümleleri Landing v6 (6dccd792, 28 Eyl) ile siteden kalktı; cevaplardan da düştü (1 Eki).
@@ -47,9 +47,9 @@ GORUSME_EN = B("The robot prepares the diagnosis; a human runs the call.")
 # PR #130 birleşimi (şef 9ee1f5db kararı: copy yazılmaz, aynı görevdeki site cümlesi alıntılanır): eski CTA #130 A3 ana sayfasında yok.
 # Aynı görev = /#teshis-formu düğmesi: kur_landing.py:522 (ilk ekran CTA'sı kur_landing.py:54 "ücretsiz" taşır; Karar A cevap sayfasında 0).
 CTA_TR = B("Alıcı kaçağı teşhisi formunu aç")
-CTA_EN = B("Open the customer-leak diagnosis form")
-CTA_ALT_TR = B("Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.")
-CTA_ALT_EN = B("Name, phone, business name. Fifteen minutes, once, no obligation.")
+CTA_EN = B("Open the buyer-leak diagnosis form")
+CTA_ALT_TR = "Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok."   # tur 2: tek-son sitesinde eşi yok, site cümlesi alıntısı değil (şef 8ec51732)
+CTA_ALT_EN = "Name, phone, business name. Fifteen minutes, once, no obligation."   # tur 2: tek-son sitesinde eşi yok, site cümlesi alıntısı değil (şef 8ec51732)
 # Sayfaya özel düğme (99-URETICI-FISI m.4): görünürlük sayfalarında "müşteri kaçağı" düğmesi konu dışı. Ad /robots'taki kurulu sistemin
 # adı (robots.html k164, birebir); hedef aynı form (/#teshis-formu), alt satır formun alanları (CTA_ALT'ın ilk cümlesi, birebir).
 DUGME = {

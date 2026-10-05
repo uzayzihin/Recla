@@ -344,7 +344,6 @@
  },
  "birebir": [
   "Onayın olmadan dışarı hiçbir mesaj gitmez.",
-  "Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.",
   "Robotların ne yaptığı, ne öğrendiği ve sırada ne olduğu üç satırlık raporla gelir.",
   "Alıcı kaçağı teşhisi: on beş dakikalık görüşme.",
   "Hangisinin kurulacağı teşhiste önerilir.",
@@ -357,13 +356,13 @@
   "MERSİS: 0723082209700001",
   "KVKK veri sorumlusu: PCS Yazılım Organizasyon Limited Şirketi",
   "Telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
-  "Customer-leak diagnosis: a fifteen-minute call.",
+  "Buyer-leak diagnosis: a fifteen-minute call.",
   "Which one gets built is recommended in the diagnosis.",
   "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
   "The robot prepares the diagnosis; a human runs the call.",
   "No message goes out without your yes.",
   "In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too."
- ],
+],
  "sayi_kaynak": {
   "20": "ana sayfa k171 'yüzde 10 ile 20'si' (aylık abonelik fiyat aralığı; EN metinde ve kısa cevapta rakamla)"
  }
