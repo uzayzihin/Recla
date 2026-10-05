@@ -33,7 +33,7 @@ import { motorBlogu } from "./motor-kopru.ts";
 import { takipTaslagiYaz, takipYazilabilirMi } from "./takip-taslak.ts";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.65.0";
 // K41: ücretli Anthropic düşüş kilidi — tüm Anthropic çağrıları bu kapıdan.
-import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicKapisiKur } from "./anthropic-kapi.ts";
+import { ANTHROPIC_KAPALI_YANIT, AnthropicKapaliHatasi, anthropicAcik, anthropicKapisiKur } from "./anthropic-kapi.ts";
 import { INBOUND_SIR_BASLIK, inboundSirKontrol } from "./inbound-kapi.ts";
 // Onay kapısı — partisi onaylanmamış ileti hiçbir yeniden deneme yolundan çıkmaz (3 Eki 2026).
 import {
@@ -2827,7 +2827,7 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
           }
 
           if (anthropicKapaliAtla) {
-            skipped.push(`${lead.business_name ?? leadId}: ${ANTHROPIC_KAPALI_YANIT} (Gemini yanıt vermedi, ücretli yedek kapalı)`);
+            skipped.push(`${lead.business_name ?? leadId}: ${ANTHROPIC_KAPALI_YANIT}`);
             continue;
           }
           if (!kabulEdilenMetin) {
@@ -3529,7 +3529,8 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             break;
           }
           const firstIter = iter === 0;
-          // Rol: sohbet (model-rol.js). İlk tur araç zorunlu (düşünme kapalı), sonraki tur düşünerek analiz.
+          // Rol: sohbet (model-rol.js). İki iter de aynı düşünme ayarı (adaptive + effort medium): araç döngüsü tek
+          // asistan turudur, tur ortası değişim düşünmeyi sessizce kapatır [RESMİ]. Yalnız tool_choice değişir.
           const chatModel = rolModeli("sohbet");
           console.log(`[handleChat] Routing chat to model: ${chatModel} (plan: ${owner.plan})`);
 
@@ -3556,8 +3557,8 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
             // internal field) Anthropic API reject ediyor. Sanitize et.
             messages: sanitizeMessagesForAnthropic(messages),
           };
-          // Düşünme / effort / tool_choice rolIstegi'nden (Sonnet 5: ilk tur thinking disabled + tool_choice any;
-          // sonraki tur adaptive + effort medium). Eski dal yalnız "claude-opus-4-8" adını tanıyordu.
+          // Düşünme / effort / tool_choice rolIstegi'nden (Sonnet 5: iki iterde adaptive + effort medium; ilk iter
+          // tool_choice any, sonraki auto). Eski dal yalnız "claude-opus-4-8" adını tanıyordu.
           if (!firstIter) streamConfig.tool_choice = { type: "auto" };
           // KRİTİK: signal: chatAbort.signal Anthropic SDK'ya verir → kullanıcı
           // İptal'e basınca veya 8dk timeout'a takılınca Anthropic billing durdurur.
@@ -5665,6 +5666,9 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
     const env = (k: string): boolean => !!Deno.env.get(k);
     const envs = {
       ANTHROPIC_API_KEY: env("ANTHROPIC_API_KEY"),
+      // K41 kapısı: yalnız tam "true" açar (anthropic-kapi.ts). Ortak ücretsiz Gemini yok → bu kapalıyken
+      // kendi Gemini anahtarı olmayan işletmede yapay zekâ çalışmaz.
+      ANTHROPIC_FALLBACK_ENABLED: anthropicAcik(),
       SUPABASE_URL: env("SUPABASE_URL"),
       SUPABASE_SERVICE_ROLE_KEY: env("SUPABASE_SERVICE_ROLE_KEY"),
       GOOGLE_PLACES_API_KEY: env("GOOGLE_PLACES_API_KEY"),
@@ -5683,15 +5687,16 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
     const totalEnvs = Object.keys(envs).length;
     const setEnvs = Object.values(envs).filter(Boolean).length;
     // Channel + send stats
-    const [{ count: chTotal }, { count: chConnected }, { count: chActive }, { count: msgsSent }, { data: lastBatch }] = await Promise.all([
+    const [{ count: chTotal }, { count: chConnected }, { count: chActive }, { count: msgsSent }, { data: lastBatch }, { count: byoGemini }] = await Promise.all([
       admin.from("channels").select("id", { count: "exact", head: true }),
       admin.from("channels").select("id", { count: "exact", head: true }).eq("status", "connected"),
       admin.from("channels").select("id", { count: "exact", head: true }).eq("status", "connected").neq("active", false),
       admin.from("messages").select("id", { count: "exact", head: true }).eq("direction", "out").eq("status", "sent"),
       admin.from("batches").select("created_at, approved_at, status").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      admin.from("owners").select("id", { count: "exact", head: true }).not("meta->api_keys->>gemini", "is", null),
     ]);
     const groups = {
-      core: { vars: ["ANTHROPIC_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"], label: "Core (zorunlu)" },
+      core: { vars: ["ANTHROPIC_API_KEY", "ANTHROPIC_FALLBACK_ENABLED", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"], label: "Core (zorunlu)" },
       lead_discovery: { vars: ["GOOGLE_PLACES_API_KEY"], label: "Lead discovery" },
       gmail: { vars: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], label: "Gmail token refresh" },
       stripe: { vars: ["STRIPE_API_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRO_PAYMENT_LINK", "STRIPE_BUSINESS_PAYMENT_LINK"], label: "Stripe billing" },
@@ -5715,6 +5720,12 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
         active: chActive ?? 0,
       },
       messages_sent_total: msgsSent ?? 0,
+      // Yapay zekâ yolu: Claude kapısı (bayrak + anahtar) · kendi Gemini anahtarı olan işletme sayısı · ortak ücretsiz yol yok.
+      yapay_zeka: {
+        anthropic_acik: anthropicAcik() && envs.ANTHROPIC_API_KEY,
+        isletme_gemini_anahtari: byoGemini ?? 0,
+        ortak_ucretsiz_gemini: false,
+      },
       last_batch: lastBatch || null,
       timestamp: new Date().toISOString(),
     });
@@ -6426,9 +6437,9 @@ Deno.serve(async (req) => {
       });
       const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
       if (userErr || !user) return err("invalid auth", 401);
-      // 5 Eki 2026: ortak ücretsiz anahtar yok → yalnız işletmenin kendi anahtarı sınanır.
-      const pingAdmin = createClient(SUPABASE_URL, SERVICE_KEY);
-      const { data: pingOwner } = await pingAdmin.from("owners").select("meta").eq("auth_user_id", user.id).maybeSingle();
+      // 5 Eki 2026: ortak ücretsiz anahtar yok → yalnız işletmenin kendi anahtarı sınanır. Satır kullanıcının
+      // jetonuyla okunur (owners_self_select, 0001:201): yeni yönetici istemcisi açılmaz.
+      const { data: pingOwner } = await userClient.from("owners").select("meta").eq("auth_user_id", user.id).maybeSingle();
       const pingKey = ownerGeminiKey(pingOwner);
       if (!pingKey) {
         return json({

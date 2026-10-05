@@ -31,7 +31,8 @@ export const ROLLER = Object.freeze({
   nisan:     { model: OPUS,   dusun: true,  effort: "high", nerede: "0 (proxy'de çağıran yok)" },
   teshis:    { model: OPUS,   dusun: true,  effort: "high", nerede: "0 (teşhis formu n8n'de)" },
   plan:      { model: OPUS,   dusun: true,  effort: "high", nerede: "/onboard satış planı" },
-  // Taslak, sohbet, yanıt: Sonnet 5 (SONUC §2 satır 5-6 · A32).
+  // Taslak, sohbet, yanıt: Sonnet 5 — fiş 20261005-1432 İŞ(1) kararı. SONUC §2 satır 5 taslakta Sonnet (A32) der;
+  // satır 6 sohbette Haiku 4.5 yönlendirici + nişan sorusunda Opus 5.5 önerir (bu tablo onu uygulamaz).
   taslak:    { model: SONNET, dusun: false, effort: null,   nerede: "/draft · send_batch · takip (followup-now · followup-scan)" },
   sohbet:    { model: SONNET, dusun: true,  effort: "medium", nerede: "/chat · WhatsApp komut" },
   yanit:     { model: SONNET, dusun: false, effort: null,   nerede: "/reply · recla_draft_reply · gelen cevap taslağı (wa · gmail-poll)" },
@@ -52,10 +53,13 @@ const DUSUNEN_EN_AZ_TOKEN = 16000;
 
 /**
  * Anthropic istek ayarı: { model, max_tokens, thinking?, output_config?, tool_choice? }.
- * zorunluArac: ilk turda araç çağrısı zorunlu (sohbet). Kurallar [RESMİ, Anthropic API]:
+ * zorunluArac: ilk turda araç çağrısı zorunlu (sohbet). Kurallar [RESMİ, platform.claude.com/docs/en/build-with-claude/thinking]:
  *  - Opus 5.5: düşünme kapatılamaz (thinking parametresi gönderilmez), zorunlu tool_choice 400 → "auto".
  *  - Sonnet 5: düşünme gönderilmezse açık çalışır; kapalı rolde {type:"disabled"} yazılır (kısa sınırda
- *    düşünce cevabı yemesin). Zorunlu araç yalnız düşünme kapalıyken.
+ *    düşünce cevabı yemesin). "Forced tool use … works with adaptive thinking": zorunlu araç düşünme
+ *    ayarını DEĞİŞTİRMEZ. "you can't toggle thinking in the middle of a turn, including during the tool-use
+ *    loop" (değişirse "silently disables thinking"): aynı rolün araç döngüsündeki iki isteği aynı
+ *    thinking + output_config'i taşır; yalnız tool_choice değişir.
  *  - Haiku 4.5: thinking/effort gönderilmez (effort bu modelde hata).
  */
 export function rolIstegi(rol, { maxTokens = 1024, zorunluArac = false, dusun } = {}) {
@@ -68,13 +72,13 @@ export function rolIstegi(rol, { maxTokens = 1024, zorunluArac = false, dusun } 
     istek.output_config = { effort: r.effort ?? "high" };
     if (zorunluArac) istek.tool_choice = { type: "auto" };
   } else if (r.model === SONNET) {
-    if (zorunluArac || !acik) {
-      istek.thinking = { type: "disabled" };
-      if (zorunluArac) istek.tool_choice = { type: "any" };
-    } else {
+    if (acik) {
       istek.thinking = { type: "adaptive", display: "summarized" };
       if (r.effort) istek.output_config = { effort: r.effort };
+    } else {
+      istek.thinking = { type: "disabled" };
     }
+    if (zorunluArac) istek.tool_choice = { type: "any" };
   }
   return istek;
 }

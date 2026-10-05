@@ -128,10 +128,26 @@ test('istek ayarı: Opus 5.5 düşünme kapatmaz/zorunlu araç yok · Sonnet 5 k
   }
   assert.deepEqual(M.rolIstegi('taslak', { maxTokens: 400 }), { model: 'claude-sonnet-5', max_tokens: 400, thinking: { type: 'disabled' } });
   assert.deepEqual(M.rolIstegi('sohbet', { maxTokens: 8000, zorunluArac: true }),
-    { model: 'claude-sonnet-5', max_tokens: 8000, thinking: { type: 'disabled' }, tool_choice: { type: 'any' } });
+    { model: 'claude-sonnet-5', max_tokens: 8000, thinking: { type: 'adaptive', display: 'summarized' }, output_config: { effort: 'medium' }, tool_choice: { type: 'any' } });
   assert.deepEqual(M.rolIstegi('sohbet', { maxTokens: 8000 }),
     { model: 'claude-sonnet-5', max_tokens: 8000, thinking: { type: 'adaptive', display: 'summarized' }, output_config: { effort: 'medium' } });
   assert.deepEqual(M.rolIstegi('siniflama', { maxTokens: 256 }), { model: 'claude-haiku-4-5', max_tokens: 256 });
+});
+
+test('araç döngüsü tek tur: her rolde zorunlu araçlı ve araçsız istek aynı thinking + output_config (denetçi 143 #14)', () => {
+  // [RESMİ] build-with-claude/thinking: "you can't toggle thinking in the middle of a turn, including during the
+  // tool-use loop" · değişirse "silently disables thinking". Sohbet iter 0 (araç zorunlu) ile iter 1 aynı asistan turu.
+  for (const rol of Object.keys(M.ROLLER)) {
+    const ilk = M.rolIstegi(rol, { maxTokens: 8000, zorunluArac: true });
+    const sonra = M.rolIstegi(rol, { maxTokens: 8000 });
+    assert.deepEqual(ilk.thinking, sonra.thinking, `${rol}: thinking turda değişiyor`);
+    assert.deepEqual(ilk.output_config, sonra.output_config, `${rol}: effort turda değişiyor`);
+  }
+  // index.ts sohbet: tek rolIstegi çağrısı, iter'e göre yalnız tool_choice değişir; elle thinking/effort ataması yok.
+  const sohbet = KAYNAK.slice(KAYNAK.indexOf('const chatModel = rolModeli("sohbet")'), KAYNAK.indexOf('const claudeStream = (anthropic as any).messages.stream(streamConfig'));
+  assert.match(sohbet, /\.\.\.rolIstegi\("sohbet", \{ maxTokens: 8000, zorunluArac: firstIter \}\)/);
+  assert.doesNotMatch(sohbet, /streamConfig\.(thinking|output_config) =/);
+  assert.match(sohbet, /if \(!firstIter\) streamConfig\.tool_choice = \{ type: "auto" \};/);
 });
 
 // ── 4) tarife ───────────────────────────────────────────────────────────────
@@ -139,6 +155,12 @@ test('tarife resmi fiyat ($/1M: girdi · 5 dk yazma · okuma · çıktı) ve kay
   assert.deepEqual(M.FIYAT_TARIFE['claude-opus-5-5'], { in: 4, cw: 5, cr: 0.20, out: 20 });
   assert.deepEqual(M.FIYAT_TARIFE['claude-sonnet-5'], { in: 2, cw: 2.50, cr: 0.20, out: 10 });
   assert.deepEqual(M.FIYAT_TARIFE['claude-haiku-4-5'], { in: 1, cw: 1.25, cr: 0.10, out: 5 });
+  // kullanılmayan satırlar da resmi sayfayla aynı (eski kayıtlar o fiyatla okunur)
+  assert.deepEqual(M.FIYAT_TARIFE['claude-opus-5'], { in: 5, cw: 6.25, cr: 0.50, out: 25 });
+  assert.deepEqual(M.FIYAT_TARIFE['claude-opus-4-8'], { in: 5, cw: 6.25, cr: 0.50, out: 25 });
+  assert.deepEqual(M.FIYAT_TARIFE['claude-sonnet-5-5'], { in: 2, cw: 2.50, cr: 0.20, out: 10 });
+  assert.deepEqual(M.FIYAT_TARIFE['claude-sonnet-4-6'], { in: 3, cw: 3.75, cr: 0.30, out: 15 });
+  assert.equal(Object.keys(M.FIYAT_TARIFE).length, 7);
   assert.equal(M.FIYAT_KAYNAGI, 'https://platform.claude.com/docs/en/about-claude/pricing');
   assert.match(readFileSync(path.join(PROXY, 'model-rol.js'), 'utf8'), /platform\.claude\.com\/docs\/en\/about-claude\/pricing/);
   // Kırmızı: main'in tablosu Opus'u 15/75, Sonnet'i 3/15 sayıyordu.
@@ -188,4 +210,21 @@ test('işletme başı günlük tavan: değerler main ile aynı, tek yerden (iki 
     const eskiDeger = [...ESKI.matchAll(/(free|pro|business):\s*(0\.\d+)/g)].map((m) => `${m[1]}=${m[2]}`);
     assert.deepEqual([...new Set(eskiDeger)].sort(), ['business=0.50', 'free=0.10', 'pro=0.30']);
   }
+});
+
+// ── 6) kapalıyken görünenler (denetçi 143 #16 · #17) ─────────────────────────
+test('health: Anthropic kapısı Core grubunda, yapay zekâ yolu ayrı alanda; send_batch metni Gemini denemesi iddia etmez', () => {
+  const h = KAYNAK.slice(KAYNAK.indexOf('if (resource === "health")'), KAYNAK.indexOf('if (resource === "ben"'));
+  assert.match(h, /ANTHROPIC_FALLBACK_ENABLED: anthropicAcik\(\),/);
+  assert.match(h, /core: \{ vars: \["ANTHROPIC_API_KEY", "ANTHROPIC_FALLBACK_ENABLED",/);
+  assert.match(h, /yapay_zeka: \{\s*anthropic_acik: anthropicAcik\(\) && envs\.ANTHROPIC_API_KEY,\s*isletme_gemini_anahtari: byoGemini \?\? 0,\s*ortak_ucretsiz_gemini: false,/);
+  assert.doesNotMatch(KAYNAK, /Gemini yanıt vermedi/);
+});
+
+test('gemini-ping yeni yönetici istemcisi açmaz: düz service istemcisi sayısı main ile aynı, sahip satırı kullanıcı jetonuyla', () => {
+  const duz = (s) => (kodSatirlari(s).join('\n').match(/createClient\(SUPABASE_URL, SERVICE_KEY\);/g) ?? []).length;
+  if (ESKI) assert.equal(duz(KAYNAK), duz(ESKI));
+  const ping = KAYNAK.slice(KAYNAK.indexOf('segments[1] === "gemini-ping"'), KAYNAK.indexOf('segments[1] === "manual-send"'));
+  assert.match(ping, /await userClient\.from\("owners"\)\.select\("meta"\)\.eq\("auth_user_id", user\.id\)/);
+  assert.doesNotMatch(ping, /pingAdmin/);
 });
