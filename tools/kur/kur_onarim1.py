@@ -103,6 +103,10 @@ def yamalar():
            ':root[data-zemin="duz"] code.k[data-k][role=button]::before{position:static!important;inset:auto!important;display:inline-block;'
            'background:currentColor!important;border:0!important;border-radius:0!important;z-index:auto!important}</style>')
     Y += [('A40', 'yatirimci.html', '<!--/rc-canli-css--><style id="onarim1-alt-cubuk">', '<!--/rc-canli-css-->' + A40 + '<style id="onarim1-alt-cubuk">')]
+    # B19 (onarım 2 · tur 2 devam · VD3XtFoP vtt:65 tek eylem · kusur 11 tutarsız logo): /zincir'de ortak Recla çubuğunun altında sayfanın eski
+    #   ikinci başlığı (siyah üçgen #0B0B0B + "Recla" + "Recla'ya gir") kalmıştı. Ortak çubuk aynı bağları taşır (marka → / · çekmece başı /app);
+    #   eski başlık çıkar (yeni metin 0). Eski blok: tools/kur/parca/b19-ust-bar-eski.txt.
+    Y += [('B19', 'zincir/index.html', (K / 'tools/kur/parca/b19-ust-bar-eski.txt').read_text(), '')]
     # A34 (onarım 2): /hakkimizda alt bilgisi /iletisim ile aynı işaretlemeyi taşıyor ama rc-legal stilinin alt bilgi kuralları yok
     #   (bağlar tarayıcı mavisi ve bitişik). Kurallar iletisim.html <style id="rc-legal">'dan aynen (12 kural); değişkenler sayfada tanımlı.
     Y += [('A34', 'hakkimizda.html', '<!--/rc-canli-css--></head>', '<!--/rc-canli-css-->' + alt_bilgi_stili() + '</head>')]

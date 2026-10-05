@@ -1,0 +1,5 @@
+<header class="ust-bar">
+  <a class="marka" href="/" aria-label="Recla ana sayfa" data-tr-aria-label="Recla ana sayfa" data-en-aria-label="Recla home page"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span data-tr="Recla" data-en="Recla">Recla</span></a>
+  <span class="bos-yer"></span>
+  <a class="gir" href="/app" data-tr="Recla&#x27;ya gir" data-en="Go to Recla">Recla'ya gir</a>
+</header>
