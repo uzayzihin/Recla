@@ -95,6 +95,14 @@ def yamalar():
            'html.rc-app #kok .cihaz{width:calc(min(1160px,100vw - 32px) - 324px)!important;margin-left:calc((100vw - min(1160px,100vw - 32px)) / 2)!important;margin-right:auto!important}'
            'html.rc-app .bb-yan{right:calc((100vw - min(1160px,100vw - 32px)) / 2);top:calc(72px + 24px);transform:none;width:300px}}</style>')
     Y += [('Ö12', 'app/index.html', '<!--/rc-canli-css-->\n', '<!--/rc-canli-css-->' + O12 + '\n')]
+    # A40 (onarım 2 · tur 2 devam): /yatirimci Kaynak İzi simge çipleri (code.k[data-k], içi boş + üçgen ::before) dokunma alanı katmanıyla
+    #   (pb2_site.src.css code.k[role=button] + betikle satır içi margin:-22.95px -16px · min-width:44px) çakışıyordu: üçgen absolute koyu gri
+    #   kutuya döndü ve önceki harfin 16 px içine düştü ("CALL CONTRO'", "sıfır. ◟◟◟"). Simge çipinde yatay eksi kenar 0, üçgen kendi rengiyle
+    #   yerinde; dikey dokunma alanı (44 px) aynen.
+    A40 = ('<style id="a40-cip">:root[data-zemin="duz"] code.k[data-k][role=button]{margin-inline:2px!important}'
+           ':root[data-zemin="duz"] code.k[data-k][role=button]::before{position:static!important;inset:auto!important;display:inline-block;'
+           'background:currentColor!important;border:0!important;border-radius:0!important;z-index:auto!important}</style>')
+    Y += [('A40', 'yatirimci.html', '<!--/rc-canli-css--><style id="onarim1-alt-cubuk">', '<!--/rc-canli-css-->' + A40 + '<style id="onarim1-alt-cubuk">')]
     # A34 (onarım 2): /hakkimizda alt bilgisi /iletisim ile aynı işaretlemeyi taşıyor ama rc-legal stilinin alt bilgi kuralları yok
     #   (bağlar tarayıcı mavisi ve bitişik). Kurallar iletisim.html <style id="rc-legal">'dan aynen (12 kural); değişkenler sayfada tanımlı.
     Y += [('A34', 'hakkimizda.html', '<!--/rc-canli-css--></head>', '<!--/rc-canli-css-->' + alt_bilgi_stili() + '</head>')]
