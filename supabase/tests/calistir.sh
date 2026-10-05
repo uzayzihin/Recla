@@ -144,6 +144,10 @@ echo "▸ kullanım rızası sınaması (0099 G19: üç ayrı rıza · metin sü
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/kullanim_riza_sinama.py" "$DB" | tail -60
 rz_kod=${PIPESTATUS[0]}
 
+echo "▸ teşhis kill switch sınaması (0100: girişsiz/rolsüz açamaz · varsayılan ve satırsız kapalı · platform kapatır açmaz · koşu kaydı; yalıtılmış DB + ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/teshis_kill_switch_sinama.py" "$DB" | tail -40
+tk_kod=${PIPESTATUS[0]}
+
 echo
 echo "▸ uyum ve motor davranış testleri"
 $PSQL -d "$DB" -f "$BURASI/uyum_testleri.sql" 2>&1 | sed -n '/RECLA — UYUM/,/TOPLAM/p'
@@ -159,11 +163,11 @@ $PSQL -d "$DB" -tAc "
   union all select '  fonksiyon: '||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public';"
 
 echo
-if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
+if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "$tk_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
   echo "════ TÜM YIĞIN YEŞİL ════  (motor dahil: $MOTOR_SAY parça · $MOTOR_KAPI kapı)"
   exit 0
 else
-  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · enrich-lead: $el_kod · robot hareketi: $rh_kod · onay sistemi: $oy_kod · işletme üyeliği: $uy_kod · kullanım rızası: $rz_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
+  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · enrich-lead: $el_kod · robot hareketi: $rh_kod · onay sistemi: $oy_kod · işletme üyeliği: $uy_kod · kullanım rızası: $rz_kod · teşhis kill switch: $tk_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
   echo "log: $LOG"
   exit 1
 fi
