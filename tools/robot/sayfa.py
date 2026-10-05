@@ -338,8 +338,13 @@ def _alan_html(m, a, sebep_say, ad_satiri=None, igneler=()):
         metin, n = yayin(a["metin"])
         for _ in range(n):
             sebep_say["yayin"] = sebep_say.get("yayin", 0) + 1
-        # 5 Eki (#139 denetçi ✗): /robots kartında da günlüklerin ad iğneleri ████ (log_bolumu'ndaki kosu_html ile aynı maske).
-        metin, n2 = igne_maske(metin, igneler)
+        # 5 Eki (#139): /robots kartında ad kelimeleri ████. 3. tur: alt dize maskesi (igne_maske) sıradan kelimeleri de gizliyordu;
+        # artık kalici.py ile aynı AD KURALI (kur_log.ad_maske: kelime başı · özel ad · ek dahil).
+        if igneler:
+            import kur_log
+            metin, n2 = kur_log.ad_maske(metin, igneler, GIZLI)
+        else:
+            n2 = 0
         sebep_say["igne"] = sebep_say.get("igne", 0) + n2
         govde = '<span lang="tr">%s</span>' % _e(metin)
     return (govde + "<small>" + m.s("kaynak: %s · %s" % (yer[0], saat(kay.get("zaman"))), "source: %s · %s" % (yer[1], saat(kay.get("zaman"), True)))

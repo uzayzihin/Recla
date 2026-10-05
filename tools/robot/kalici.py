@@ -1046,23 +1046,23 @@ def yaz(hedef, kalici, kosu_dosyalari):
 # igneler) JSON'a gitmiyordu: onarım koşusunun metni satış adayının kısa adını + "A.Ş." HAM taşıdı (kalici.json:1502). Kaynakta,
 # kapıdan ÖNCE, bütün yayın alanlarına (metin · baslik) günlüklerin ad iğneleri (kur_log KelimeIgne) ████; kapı kalanı DURDURUR.
 def ad_igneleri():
-    """Beş günlüğün ad iğneleri (kur_log: kayıt slug'ının, sitenin sabit metninde geçmeyen ayırt edici tek kelimesi)."""
+    """Ad kümesi (kur_log.ad_kumesi: satış günlüğünün tek kelime ad iğneleri). Eşleşme kuralı kur_log AD KURALI (3. tur onarımı)."""
     import kur_log
-    return frozenset(x for a in kur_log.ADLAR for x in kur_log.OKU[a]()["gizli"] if isinstance(x, kur_log.KelimeIgne))
+    return kur_log.ad_kumesi()
 
 
 def ad_maskesi(belgeler, igneler):
     """Yayın alanlarındaki (YAYIN_ALAN) ad iğnelerini ████ yapar (yerinde). Dönüş: gizlenen parça sayısı."""
     if not igneler:
         return 0
-    import sayfa
+    import kur_log
     n = 0
     def gez(o):
         nonlocal n
         if isinstance(o, dict):
             for x, v in list(o.items()):
                 if x in YAYIN_ALAN and isinstance(v, str) and v != GIZLI:
-                    m, k = sayfa.igne_maske(v, igneler)
+                    m, k = kur_log.ad_maske(v, igneler, GIZLI)
                     if k:
                         o[x], n = m, n + k
                         if x == "metin" and isinstance(o.get("gizli"), int):
@@ -1081,14 +1081,13 @@ def ad_maskesi(belgeler, igneler):
 
 
 def ad_kalan(belgeler, igneler):
-    """Maskeden sonra yayın alanında kalan ad iğnesi (katlanmış) kümesi: boş olmalı."""
+    """Maskeden sonra yayın alanında kalan ad kelimeleri (katlanmış) kümesi: boş olmalı (AD KURALI)."""
     import kur_log
     kalan = set()
     for b in belgeler:
         for yol_, v in _dolas(b):
             if yol_ and yol_[-1] in YAYIN_ALAN and isinstance(v, str):
-                sam = " " + kur_log.katla(v) + " "
-                kalan |= {kur_log.katla(g) for g in igneler if kur_log._igne_var(g, sam)}
+                kalan |= {kur_log.katla(v[a:z]) for a, z in kur_log.ad_araliklari(v, igneler)}
     return kalan
 
 

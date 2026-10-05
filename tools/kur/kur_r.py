@@ -515,7 +515,7 @@ for _kk in ("k%d" % i for i in range(_HERO_BAS + 1, m.n + 1)):
 # 5 Eki (#139 denetçi ✗ · şef da92227b): kalıcı kartların kayıt metninde günlüklerin AD İĞNELERİ (kur_log KelimeIgne: aday/işletme
 # adının ayırt edici tek kelimesi) ████ olur, günlük sayfalarındaki kosu_html maskesiyle aynı. Yazmadan önce kayıt bölgesi kapısı ölçer.
 import kur_log as _KL
-_AD_IGNE = frozenset(x for _ad in _KL.ADLAR for x in _KL.OKU[_ad]()["gizli"] if isinstance(x, _KL.KelimeIgne))
+_AD_IGNE = _KL.ad_kumesi()      # 3. tur: satış ad kümesi + AD KURALI (kelime başı, özel ad); alt dize maskesi sıradan kelimeyi gizliyordu
 _KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KS.bolum, KALICI, k, set(KIM), _AD_IGNE) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM), _KD.KADRO_YOL) +
                _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
                _kd(_KD.kayitlar, kayit_bag, ("organizasyon", "site", "satis", "kurulum", "musteri-bulma"), SAYIM_TR, SAYIM_EN, SAAT))
@@ -1058,7 +1058,7 @@ if _kb:
     raise SystemExit("kur_r: %s (kayıt bölümü). BASILMADI" % _kb[0])
 # Yayımlanan kayıt dosyaları da (robots/kalici.json · pano.json · <rol>/kosular.json; llms.txt tam kelime): ad iğnesi geçerse BASILMAZ
 # (#139 denetçi 2. tur ✗: maske yalnız HTML kartındaydı, JSON'da ad HAM'dı). Kaynakta maske tools/robot/kalici.py ad_maskesi.
-_yd = _KL.yayin_dosya_sorunlari(os.environ.get("RECLA_HEDEF") or _KS.DEPO, _AD_IGNE)   # sayfa.veri() ile aynı kök
+_yd = _KL.yayin_dosya_sorunlari(os.environ.get("RECLA_HEDEF") or _KS.DEPO, _AD_IGNE, sabit=False)   # sayfa.veri() kökü; llms.txt kur_cevap'ta
 if _yd:
     raise SystemExit("kur_r: yayımlanan dosyada %s. BASILMADI" % _yd[0])
 CIKTI.write_text(doc, encoding="utf-8")

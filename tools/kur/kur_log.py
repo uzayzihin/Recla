@@ -201,10 +201,56 @@ def kayit_bolgeleri(html_metin):
     """Sayfanın kayıttan basılan bölgeleri (ham HTML parçaları)."""
     return KAYIT_BOLGE.findall(html_metin)
 
+# ——— AD KURALI (5 Eki, #139 denetçi 3. tur ✗ · şef da92227b): ad maskesi ve ad kapıları TEK kuraldan ——————————————————————
+# 3. turda maske alt dizeyle arıyordu: 9 gizlenen parçanın 1'i addı; "yayımlanan" · "soruya" · "simgesi" ve 'sent' etiket alıntısı
+# ████ oldu, sayaç onları "müşteri adı" saydı. Kural:
+#   · Ad kümesi YALNIZ satış günlüğünün tek kelime iğneleri (KelimeIgne): aday/işletme adları satışın blueprint · teklif · karne
+#     dizinlerinden gelir. Öteki robotların iğneleri (dal adı "austin", görev kelimesi "yayim", "korumasi") ad değildir; onlar
+#     günlük sayfasının kendi kapısında kalır.
+#   · Eşleşme KELİME BAŞINDA: kelimenin ortasında aranmaz ("soruya" ⊅ "ruya"). Ek ve kesme işareti adın parçasıdır ("Sent'e",
+#     "Sentin", "Sent’in").
+#   · Kelime BÜYÜK harfle başlıyorsa (özel ad) ad sayılır; küçük harfliyse yalnız yanındaki kelime de ad kelimesiyse ("sent
+#     demiryolu"). Küçük harfli tek kelime ("simgesi", "'sent'" etiketi) ad değildir.
+_AD_TOKEN = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
+_AD_ARA = re.compile(r"[\s\-]*$")
+
+def ad_kumesi():
+    """Satış günlüğünün tek kelime ad iğneleri (katlanmış)."""
+    return frozenset(katla(g) for g in OKU["satis"]()["gizli"] if isinstance(g, KelimeIgne) and katla(g))
+
+def ad_araliklari(metin, tek):
+    """Metindeki ad kelimelerinin (başlangıç, bitiş) aralıkları; kural yukarıda."""
+    if not metin or not tek:
+        return []
+    toks = [(m.start(), m.end(), m.group(0)) for m in _AD_TOKEN.finditer(metin)]
+    def ad_mi(t):
+        ilk = (katla(t).split() or [""])[0]
+        return any(ilk.startswith(g) for g in tek)
+    ad = [ad_mi(t) for _, _, t in toks]
+    out = []
+    for i, (a, b, t) in enumerate(toks):
+        if not ad[i]:
+            continue
+        komsu = (i > 0 and ad[i - 1] and _AD_ARA.match(metin[toks[i - 1][1]:a])) or \
+                (i + 1 < len(toks) and ad[i + 1] and _AD_ARA.match(metin[b:toks[i + 1][0]]))
+        if t[0].isupper() or komsu:
+            out.append((a, b))
+    return out
+
+def ad_maske(metin, tek, gizli="████"):
+    """Ad kelimelerini ████ yapar. Dönüş (metin, gizlenen sayısı)."""
+    ar = ad_araliklari(metin, tek)
+    for a, b in reversed(ar):
+        metin = metin[:a] + gizli + metin[b:]
+    return metin, len(ar)
+
+def ad_var(metin, tek):
+    return bool(ad_araliklari(metin, tek))
+
 # Yayımlanan kayıt dosyaları (5 Eki, #139 denetçi 2. tur ✗): /robots kartındaki maske JSON'a gitmiyordu; recla.app/robots/kalici.json
 # herkese açık. Kayıttan türeyenler (kalici · pano · robots/<rol>/kosular.json) alt dize kuralıyla taranır (maske tools/robot/kalici.py
-# ad_maskesi; sonrası 0 olmalı). Sabit metin dosyası llms.txt kayıttan türemez: TAM KELİME kuralıyla taranır (ad sızarsa "Sent A.Ş."
-# durur; "soruya" · "yerlerde" içindeki iğne parçası durdurmaz; 5 Eki ölçümü alt dize kuralıyla 2 yanlış alarm verdi).
+# ad_maskesi; sonrası 0 olmalı). Sabit metin dosyası llms.txt de aynı AD KURALIYLA, ama üreticisi kur_cevap'ta yazımdan önce taranır
+# (3. tur ◐: kur_r'da bir basım geriden geliyordu; tam kelime kuralı kesmesiz eki "Sentin" geçiriyordu).
 YAYIN_KAYIT_DOSYA = ("robots/kalici.json", "robots/pano.json", "robots/*/kosular.json")
 YAYIN_SABIT_DOSYA = ("llms.txt",)
 
@@ -218,45 +264,44 @@ def _dizgeler(o):
     elif isinstance(o, str):
         yield o
 
-def yayin_dosya_sorunlari(depo, igneler):
-    """Yayımlanan kayıt JSON'larında (alt dize) ve sabit metin dosyalarında (tam kelime) ad iğnesi: sorun listesi (değer maskeli)."""
+def yayin_dosya_sorunlari(depo, igneler=None, sabit=True):
+    """Yayımlanan kayıt JSON'larında (her dizge ayrı) ve sabit metin dosyalarında ad kelimesi (AD KURALI): sorun listesi (maskeli).
+    sabit=False: llms.txt taranmaz (kur_r onu üreticisinden ÖNCE koşar; llms.txt kapısı kur_cevap'ta, yazımdan önce)."""
     depo = pathlib.Path(depo)
+    tek = ad_kumesi() if igneler is None else frozenset(katla(g) for g in igneler)
     sorun = []
     for desen in YAYIN_KAYIT_DOSYA:
         for f in sorted(depo.glob(desen)):
-            sam = " " + katla(" ".join(_dizgeler(json.loads(f.read_text(encoding="utf-8"))))) + " "
-            for g in sorted(igneler, key=len, reverse=True):
-                if _igne_var(g, sam):
-                    sorun.append("%s: gizli değer %s" % (f.relative_to(depo).as_posix(), maske(katla(g))))
+            for d in _dizgeler(json.loads(f.read_text(encoding="utf-8"))):
+                ar = ad_araliklari(d, tek)
+                if ar:
+                    sorun.append("%s: gizli değer %s" % (f.relative_to(depo).as_posix(), maske(katla(d[ar[0][0]:ar[0][1]]))))
                     break
-    for ad in YAYIN_SABIT_DOSYA:
+    for ad in (YAYIN_SABIT_DOSYA if sabit else ()):
         f = depo / ad
-        if not f.exists():
-            continue
-        sam = " " + katla(f.read_text(encoding="utf-8")) + " "
-        for g in sorted(igneler, key=len, reverse=True):
-            if re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(katla(g)), sam):
-                sorun.append("%s: gizli değer %s (tam kelime)" % (ad, maske(katla(g))))
-                break
+        if f.exists():
+            sorun += ["%s: %s" % (ad, x) for x in ad_metin_sorunlari(f.read_text(encoding="utf-8"), tek)]
     return sorun
+
+def ad_metin_sorunlari(metin, tek=None):
+    """Düz metinde ad kelimesi (AD KURALI): sorun listesi (maskeli). kur_cevap llms.txt'yi yazmadan önce çağırır."""
+    tek = ad_kumesi() if tek is None else tek
+    ar = ad_araliklari(metin, tek)
+    return ["gizli değer %s" % maske(katla(metin[ar[0][0]:ar[0][1]]))] if ar else []
 
 def kayit_bolge_sorunlari(html_metin, igneler=None):
     """Kayıttan basılan bölgenin görünür metninde bir günlüğün AD İĞNESİ (KelimeIgne: kayıt slug'ının, sitenin sabit metninde geçmeyen
     ayırt edici tek kelimesi; aday/işletme adının parçası) geçiyorsa sorun listesi (değer maskeli). Genel iğneler (dizin adı, 2+ kelimelik
     parça, karne kelimesi) günlük sayfasının kendi kapısındadır; kayıt metninde sıradan kelime olarak geçebilirler (5 Eki ölçümü: bu
     bölgede 12 genel iğne isabeti, hepsi "lead" · "dali" · "onceki" gibi; ad iğnesi isabeti 0). igneler verilmezse beş günlükten toplanır."""
-    if igneler is None:
-        igneler = set()
-        for ad in ADLAR:
-            igneler |= {x for x in OKU[ad]()["gizli"] if isinstance(x, KelimeIgne)}
+    tek = ad_kumesi() if igneler is None else frozenset(katla(g) for g in igneler)
     sorun = []
     for parca in kayit_bolgeleri(html_metin):
         d = re.sub(r"<(script|style)\b.*?</\1>", " ", parca, flags=re.S | re.I)
-        samanlik = " " + katla(html.unescape(re.sub(r"<[^>]+>", " ", d))) + " "
-        for g in sorted(igneler, key=len, reverse=True):
-            if _igne_var(g, samanlik):
-                sorun.append("kayıttan basılan bölümde gizli değer: %s" % maske(katla(g)))
-                break
+        metin = html.unescape(re.sub(r"<[^>]+>", " ", d))
+        ar = ad_araliklari(metin, tek)
+        if ar:
+            sorun.append("kayıttan basılan bölümde gizli değer: %s" % maske(katla(metin[ar[0][0]:ar[0][1]])))
     return sorun
 
 

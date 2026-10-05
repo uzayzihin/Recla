@@ -143,82 +143,123 @@ test('4 · kur_r /robots\'u yazmadan önce kayıt bölgesi kapısını çağır�
   assert.ok(i > 0 && j > i, 'kapı çağrısı yazımdan önce değil');
 });
 
-// ——— 5 · maske: /robots kalıcı kartı kayıt metnindeki ad iğnesini ████ yapar (günlük sayfasındaki kosu_html ile aynı) ——————————
+// ——— 5 · AD KURALI (#139 3. tur ✗ aşırı maske · şef da92227b): kırmızı ikili ————————————————————————————————————————————
+// Ad (satış ad kümesi, kelime başı, özel ad ya da ad komşusu, ek dahil) MASKELENİR; sıradan kelime ve etiket alıntısı ASLA.
 const PY5 = `
 import json, sys
 sys.path.insert(0, "tools/kur"); sys.path.insert(0, "tools/robot")
 import kur_log, sayfa
-ig = frozenset(x for a in kur_log.ADLAR for x in kur_log.OKU[a]()["gizli"] if isinstance(x, kur_log.KelimeIgne))
+ad = kur_log.ad_kumesi()
 class M:
     def s(self, tr, en): return tr
-def alan(metin):
-    return sayfa._alan_html(M(), {"metin": metin, "kaynak": {"belge": "gecmis", "satir": 1, "zaman": None}}, {}, igneler=ig)
-out = {}
-for ad, metin in (("adli", "Teklif Sent A.Ş. adına hazırlandı"), ("ozet", "H9 EN etiketi 'sent' → 'dispatched' oldu"), ("temiz", "Teklif hazırlandı, gönderim yok")):
-    h = alan(metin)
-    out[ad] = {"html": h, "sorun": kur_log.kayit_bolge_sorunlari('<section class="bolum" id="kalici">' + h + "</section>", ig)}
+MASKELENIR = ["Teklif Sent A.Ş. adına hazırlandı", "Sent'e teklif gitti", "Sentin teklifi", "Sent’in dosyası", "teklif sent demiryolu için", "Simge Tur için teklif"]
+ASLA = ["yayımlanan sayfa", "her soruya cevap", "üst köşe simgesi", "H9 EN etiketi 'sent' → 'dispatched' oldu", "başka yerlerde anılma"]
+def kart(metin):
+    say = {}
+    h = sayfa._alan_html(M(), {"metin": metin, "kaynak": {"belge": "gecmis", "satir": 1, "zaman": None}}, say, igneler=ad)
+    return h, say.get("igne", 0)
+out = {"yayim_ad": "yayim" in ad, "sent_ad": "sent" in ad,
+       "maskelenir": {x: kur_log.ad_maske(x, ad) for x in MASKELENIR}, "asla": {x: kur_log.ad_maske(x, ad) for x in ASLA},
+       "kart_ad": kart("Teklif Sent A.Ş. adına hazırlandı"), "kart_ozet": kart("H9 EN etiketi 'sent' → 'dispatched' oldu"),
+       "bolge_ozet": kur_log.kayit_bolge_sorunlari('<section class="bolum" id="kalici"><p>H9 EN etiketi \\'sent\\' → \\'dispatched\\'</p></section>', ad)}
 print(json.dumps(out, ensure_ascii=False))
 `;
 const p5 = spawnSync('python3', ['-c', PY5], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O5 = p5.status === 0 ? JSON.parse(p5.stdout.trim().split('\n').pop()) : null;
 
-test('5 · kalıcı kartta ad iğnesi ████ olur, kayıt bölgesi kapısı sonra geçer (basım durmaz, ad sızmaz)', (t) => {
+test('5 · ad kümesi yalnız satış adları ("sent" içinde, görev kelimesi "yayim" dışında)', (t) => {
   assert.equal(p5.status, 0, p5.stderr);
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
-  assert.ok(!/\bSent\b/.test(O5.adli.html) && O5.adli.html.includes('████'), O5.adli.html);
-  assert.deepEqual(O5.adli.sorun, []);
-  assert.ok(!/'sent'/.test(O5.ozet.html) && O5.ozet.html.includes('dispatched'), O5.ozet.html);
-  assert.deepEqual(O5.ozet.sorun, [], 'denetçinin gördüğü koşu özeti maskelenince /robots basımı durmamalı');
-  assert.ok(!O5.temiz.html.includes('████') && O5.temiz.sorun.length === 0, O5.temiz.html);
+  assert.equal(O5.sent_ad, true);
+  assert.equal(O5.yayim_ad, false);
 });
 
-// ——— 6 · yayımlanan JSON/TXT (#139 denetçi 2. tur ✗): maske kaynakta (kalici.py), kapı yayın dosyalarında ————————————————
+test('5 · kırmızı ikili: ad + ekleri (Sent A.Ş. · Sent\'e · Sentin · Sent’in · sent demiryolu · Simge Tur) MASKELENİR', (t) => {
+  if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
+  for (const [x, [m, n]] of Object.entries(O5.maskelenir)) assert.ok(n >= 1 && !/Sent|Simge/i.test(m.replace(/████/g, '')) && m.includes('████'), `${x} → ${m}`);
+});
+
+test('5 · kırmızı ikili: "yayımlanan" · "soruya" · "üst köşe simgesi" · \'sent\' etiketi · "yerlerde" ASLA maskelenmez (sayaç 0)', (t) => {
+  if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
+  for (const [x, [m, n]] of Object.entries(O5.asla)) assert.ok(n === 0 && m === x, `${x} → ${m} (${n})`);
+  const [h, n] = O5.kart_ozet;
+  assert.ok(n === 0 && h.includes("'sent'") && !h.includes('████'), h);
+  assert.deepEqual(O5.bolge_ozet, [], 'etiket alıntısı kayıt bölgesi kapısını durdurmamalı');
+  assert.ok(O5.kart_ad[1] === 1 && O5.kart_ad[0].includes('████ A.Ş.'), O5.kart_ad[0]);
+});
+
+// ——— 6 · yayımlanan JSON/TXT: maske kaynakta (kalici.py), kapı yayın dosyalarında; M1 · M6 mutantları ——————————————————————
 const PY6 = `
 import json, sys, pathlib, tempfile
 sys.path.insert(0, "tools/kur"); sys.path.insert(0, "tools/robot")
 import kur_log, kalici
-ig = kalici.ad_igneleri()
-ornek = lambda: {"r": {"ne_olctu": {"metin": "Teklif Sent A.Ş. adına hazırlandı", "gizli": 0, "gizli_sebep": {}}}, "k": [{"baslik": "Sent'e teklif gitti"}]}
-maskeli = ornek(); n = kalici.ad_maskesi([maskeli], ig)
+ad = kalici.ad_igneleri()
+ornek = lambda: {"robotlar": [{"ne_olctu": {"metin": "Teklif Sent A.Ş. adına hazırlandı", "gizli": 0, "gizli_sebep": {}}}],
+                 "k": [{"baslik": "Sent'e teklif gitti"}, {"baslik": "üst köşe simgesi yayımlanan"}]}
+maskeli = ornek(); n = kalici.ad_maskesi([maskeli], ad)
+# M1: uret() maskeyi çağırmalı (fikstür: topla/roller/kapı yerine sabit; gerçek kayda dokunmaz)
+def uret_fikstur():
+    eski = (kalici.topla, kalici.roller, kalici.kapi)
+    kalici.topla = lambda *a, **k: (ornek(), {"x": {"kosular": [{"baslik": "Sentin teklifi"}]}})
+    kalici.roller = lambda *a, **k: ([], None)
+    kalici.kapi = lambda *a, **k: True
+    try:
+        return kalici.uret(k=object(), simdi=None, sozluk={}, igneler=ad)
+    except SystemExit as e:
+        return str(e)
+    finally:
+        kalici.topla, kalici.roller, kalici.kapi = eski
+u = uret_fikstur()
 d = pathlib.Path(tempfile.mkdtemp(prefix="recla-yayin-"))
-(d / "robots").mkdir()
-(d / "robots" / "kalici.json").write_text(json.dumps(ornek(), ensure_ascii=False), encoding="utf-8")
-(d / "llms.txt").write_text("Her soruya cevap; başka yerlerde anılma.", encoding="utf-8")
-ham = kur_log.yayin_dosya_sorunlari(d, ig)
+(d / "robots" / "satis").mkdir(parents=True)
 (d / "robots" / "kalici.json").write_text(json.dumps(maskeli, ensure_ascii=False), encoding="utf-8")
-temiz = kur_log.yayin_dosya_sorunlari(d, ig)
-(d / "llms.txt").write_text("Sent A.Ş. için yazıldı.", encoding="utf-8")
-llms = kur_log.yayin_dosya_sorunlari(d, ig)
-print(json.dumps({"n": n, "maskeli": maskeli, "kalan_maskeli": sorted(kalici.ad_kalan([maskeli], ig)), "kalan_ham": len(kalici.ad_kalan([ornek()], ig)),
-                  "ham": ham, "temiz": temiz, "llms": llms, "gercek": kur_log.yayin_dosya_sorunlari(pathlib.Path("."), ig)}, ensure_ascii=False))
+(d / "llms.txt").write_text("Her soruya cevap; başka yerlerde anılma.", encoding="utf-8")
+temiz = kur_log.yayin_dosya_sorunlari(d, ad)
+(d / "robots" / "satis" / "kosular.json").write_text(json.dumps({"k": [{"baslik": "Sent'e teklif"}]}, ensure_ascii=False), encoding="utf-8")
+kosular = kur_log.yayin_dosya_sorunlari(d, ad)                                     # M6: kosular taranmazsa boş döner
+(d / "robots" / "satis" / "kosular.json").write_text("{}", encoding="utf-8")
+(d / "llms.txt").write_text("Sentin teklifi yazıldı.", encoding="utf-8")
+llms = kur_log.yayin_dosya_sorunlari(d, ad)
+print(json.dumps({"n": n, "maskeli": maskeli, "kalan_maskeli": sorted(kalici.ad_kalan([maskeli], ad)), "kalan_ham": len(kalici.ad_kalan([ornek()], ad)),
+                  "uret": u, "temiz": temiz, "kosular": kosular, "llms": llms, "gercek": kur_log.yayin_dosya_sorunlari(pathlib.Path("."), ad)}, ensure_ascii=False))
 `;
 const p6 = spawnSync('python3', ['-c', PY6], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O6 = p6.status === 0 ? JSON.parse(p6.stdout.trim().split('\n').pop()) : null;
 
-test('6 · kalici.py ad_maskesi yayın alanlarında adı ████ yapar; maskesiz belgede ad kalır (kapı onu durdurur)', (t) => {
+test('6 · kalici.py ad_maskesi: ad ████ + sayaç "musteri"; sıradan kelime bozulmaz; maskesiz örnekte ad kalır', (t) => {
   assert.equal(p6.status, 0, p6.stderr);
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   const s = JSON.stringify(O6.maskeli);
-  assert.ok(!/Sent/.test(s) && s.includes('████'), s);
-  assert.ok(O6.n >= 2 && O6.maskeli.r.ne_olctu.gizli >= 1 && O6.maskeli.r.ne_olctu.gizli_sebep.musteri >= 1, s);
+  assert.ok(!/Sent/.test(s) && s.includes('████ A.Ş.') && s.includes('üst köşe simgesi yayımlanan'), s);
+  assert.equal(O6.n, 2);
+  assert.ok(O6.maskeli.robotlar[0].ne_olctu.gizli === 1 && O6.maskeli.robotlar[0].ne_olctu.gizli_sebep.musteri === 1, s);
   assert.deepEqual(O6.kalan_maskeli, []);
-  assert.ok(O6.kalan_ham >= 1, 'maskesiz örnekte ad bulunmadı: kapı kör');
+  assert.ok(O6.kalan_ham >= 2, 'maskesiz örnekte ad bulunmadı: kapı kör');
 });
 
-test('6 · kırmızı: yayımlanan kalici.json\'a "Sent A.Ş." girerse kapı DURUR; maskelenince geçer; llms.txt tam kelimeyle', (t) => {
+test('6 · M1 kırmızısı: uret() maskeyi uygular (fikstür; maske atlanırsa ad kalır ya da KaliciDurdu)', (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
-  assert.ok(O6.ham.length === 1 && O6.ham[0].startsWith('robots/kalici.json: gizli değer '), JSON.stringify(O6.ham));
-  assert.deepEqual(O6.temiz, [], 'maskeli kalici.json + "soruya/yerlerde" geçen llms.txt durmamalı');
-  assert.ok(O6.llms.some((x) => x.startsWith('llms.txt: gizli değer ') && x.endsWith('(tam kelime)')), JSON.stringify(O6.llms));
+  assert.ok(Array.isArray(O6.uret), `uret durdu: ${O6.uret}`);
+  const s = JSON.stringify(O6.uret);
+  assert.ok(!/Sent/.test(s) && (s.match(/████/g) || []).length === 3 && s.includes('üst köşe simgesi'), s);
 });
 
-test('6 · basılmış depoda yayımlanan JSON/TXT\'de ad iğnesi 0 (kalici · pano · kosular · llms.txt)', (t) => {
+test('6 · M6 kırmızısı: yayımlanan kosular.json\'a ad girerse kapı DURUR; maskeli kalici + sıradan llms.txt geçer; llms.txt kesmesiz ek', (t) => {
+  if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
+  assert.deepEqual(O6.temiz, []);
+  assert.ok(O6.kosular.length === 1 && O6.kosular[0].startsWith('robots/satis/kosular.json: gizli değer '), JSON.stringify(O6.kosular));
+  assert.ok(O6.llms.length === 1 && O6.llms[0].startsWith('llms.txt: gizli değer '), JSON.stringify(O6.llms));
+});
+
+test('6 · basılmış depoda yayımlanan JSON/TXT\'de ad 0 (kalici · pano · kosular · llms.txt)', (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.deepEqual(O6.gercek, []);
 });
 
-test('6 · kur_r yayımlanan dosya kapısını, kalici.py basım yolu ad iğnelerini çağırır', () => {
+test('6 · çağrı yerleri: kur_r (JSON, yazımdan önce) · kur_cevap (llms.txt, yazımdan önce) · kalici.py basım yolu', () => {
   const r = readFileSync(path.join(DEPO, 'tools/kur/kur_r.py'), 'utf8'), k = readFileSync(path.join(DEPO, 'tools/robot/kalici.py'), 'utf8');
+  const c = readFileSync(path.join(DEPO, 'tools/kur/kur_cevap.py'), 'utf8');
   assert.ok(r.indexOf('_KL.yayin_dosya_sorunlari(') > 0 && r.indexOf('_KL.yayin_dosya_sorunlari(') < r.indexOf('CIKTI.write_text(doc'));
+  assert.ok(c.indexOf('_KL.ad_metin_sorunlari(llms)') > 0 && c.indexOf('_KL.ad_metin_sorunlari(llms)') < c.indexOf('# hepsi kapılardan geçti: yazım en sonda'));
   assert.match(k, /kalici, kd = uret\(igneler=ad_igneleri\(\)\)/);
 });
