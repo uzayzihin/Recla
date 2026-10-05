@@ -3,14 +3,14 @@
  "nabiz": {
   "anahtar": "recla",
   "surum": 1,
-  "gonderim": 1791162291053,
-  "z_son": 1791162229053,
+  "gonderim": 1791162689765,
+  "z_son": 1791162675765,
   "aralik_ms": 1000,
   "n": 0,
   "sinif": {},
-  "arac_bugun": 1325,
+  "arac_bugun": 1330,
   "kosan": {
-   "olcum": 1791162291053,
+   "olcum": 1791162689765,
    "esik_sn": 300,
    "tanim": 2,
    "sayim": {
@@ -25,7 +25,7 @@
     {
      "tur": "diger",
      "rol": null,
-     "son_sn": 62,
+     "son_sn": 14,
      "o": 691270
     }
    ],
@@ -37,7 +37,7 @@
    }
   },
   "bugun": {
-   "olcum": 1791162291457,
+   "olcum": 1791162690179,
    "gun": "2026-10-05",
    "tanim": 2,
    "sayim": {
@@ -52,7 +52,7 @@
     "kesme": 0,
     "insan_diger": 0,
     "diger_kayit": 1,
-    "arac_cagrisi": 989,
+    "arac_cagrisi": 994,
     "asistan_arac_cagrisi": 336,
     "fis_denetimi": 0,
     "fis_ret": 0,
@@ -78,15 +78,15 @@
  "sistem": {
   "sayi": 74,
   "liste": 78,
-  "olcum": 1791162291838
+  "olcum": 1791162690555
  },
  "son24": {
-  "olcum": 1791162291840,
+  "olcum": 1791162690556,
   "pencere_sn": 86400,
-  "son_kayit": 1791162225000,
-  "jeton": 3128224078,
-  "yanit": 13762,
-  "cagri": 15168,
+  "son_kayit": 1791162656000,
+  "jeton": 3128763343,
+  "yanit": 13765,
+  "cagri": 15171,
   "git_commit": 243,
   "git_satir": 28662,
   "eylem": 156,
