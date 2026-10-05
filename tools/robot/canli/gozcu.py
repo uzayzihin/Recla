@@ -39,6 +39,7 @@ NABIZ_MS, KISIK_MS = 1000, 5000
 YASAM_MS = 30000
 KOSAN_MS, BUGUN_MS, DIZIN_MS = 5000, 60000, 5000
 IZLE_SN = 900
+HATA_GUNLUK_MS = 60000
 BUTCE_VARSAYILAN = 600000
 KUYRUK = pathlib.Path(os.environ.get("RECLA_CANLI_KUYRUK") or (pathlib.Path.home() / ".recla" / "canli" / "olay.jsonl"))
 BUTCE_YOL = pathlib.Path.home() / ".recla" / "canli" / "butce.json"
@@ -332,6 +333,8 @@ class Gozcu:
         self.arac_taban = 0
         self.arac_canli = 0
         self.z_son = None
+        self.hata_say = 0
+        self.son_hata_gunluk = -HATA_GUNLUK_MS
 
     def olay_al(self, olaylar):
         yeni = []
@@ -352,28 +355,38 @@ class Gozcu:
         if simdi - self.izle.son_dizin >= DIZIN_MS:
             try:
                 self.izle.dizin()
-            except OSError:
+            except OSError as e:
                 self.izle.son_dizin = simdi
+                self.disk_hatasi(simdi, e)
         self.olay_al(self.kuyruk.oku() + self.izle.oku())
         if simdi - self.son_kosan >= KOSAN_MS:
             try:
                 self.kosan = KO.anlik(self.k, simdi, self.surec_olc(), self.fis_rol, KO.oteki_hesap())
-            except OSError:
-                pass
+            except OSError as e:
+                self.disk_hatasi(simdi, e)
             self.son_kosan = simdi
         if simdi - self.son_bugun >= BUGUN_MS:
             try:
                 self.bugun = KO.bugun(self.k)
                 self.arac_taban = self.bugun["sayim"]["arac_cagrisi"] + self.bugun["sayim"]["asistan_arac_cagrisi"]
                 self.arac_canli = 0
-            except OSError:
-                pass
+            except OSError as e:
+                self.disk_hatasi(simdi, e)
             self.son_bugun = simdi
         if simdi - self.son_nabiz < self.butce.aralik_ms:
             return None
         if not self.bekleyen and simdi - self.son_nabiz < YASAM_MS:
             return None
         return self.gonder(simdi)
+
+    def disk_hatasi(self, simdi, e):
+        """Sessiz kalmaz: günlüğe zaman damgalı satır, en çok HATA_GUNLUK_MS'de bir (arada kaç kez olduğu sayılır)."""
+        self.hata_say += 1
+        if simdi - self.son_hata_gunluk >= HATA_GUNLUK_MS:
+            print("%s disk hatası (gözcü sürüyor, %d kez): %s: %s" % (time.strftime("%Y-%m-%d %H:%M:%S"), self.hata_say,
+                                                                      type(e).__name__, e.strerror or e), file=sys.stderr, flush=True)
+            self.son_hata_gunluk = simdi
+            self.hata_say = 0
 
     def gonder(self, simdi):
         olaylar, self.bekleyen = self.bekleyen, []
@@ -404,11 +417,15 @@ def main(argv=None):
     tasima = BellekTasima() if a.kuru or a.tasima == "bellek" else DosyaTasima(a.cikti) if a.tasima == "dosya" else SupabaseTasima()
     g = Gozcu(tasima)
     bas = time.time()
-    while not a.sure or time.time() - bas < a.sure:
-        nb = g.tik()
-        if nb and a.kuru:
-            print(json.dumps({x: nb[x] for x in ("gonderim", "z_son", "n", "arac_bugun", "gecikme")}, ensure_ascii=False))
-        time.sleep(DONGU_SN)
+    try:
+        while not a.sure or time.time() - bas < a.sure:
+            nb = g.tik()
+            if nb and a.kuru:
+                print(json.dumps({x: nb[x] for x in ("gonderim", "z_son", "n", "arac_bugun", "gecikme")}, ensure_ascii=False))
+            time.sleep(DONGU_SN)
+    except BaseException as e:        # çöküş saati günlükte görünsün (launchd yalnız 'son çıkış' tutar)
+        print("%s canlı gözcü durdu: %s" % (time.strftime("%Y-%m-%d %H:%M:%S"), type(e).__name__), file=sys.stderr, flush=True)
+        raise
     return 0
 
 

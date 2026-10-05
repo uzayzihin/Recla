@@ -245,6 +245,60 @@ class C_Gozcu(unittest.TestCase):
                 for a_, f in asil.items():
                     setattr(pathlib.Path, a_, f)
 
+    def test_disk_hatasi_sessiz_kalmaz(self):
+        # 6 Eki: 1 Eki onarımı çökmeyi önledi ama hata 'pass' ile yutuluyordu → günlükte iz 0, kaç kez/ne zaman ölçülemez
+        import contextlib
+        import io
+        import re
+        saat = [self.simdi]
+        g = GZ.Gozcu(GZ.BellekTasima(), k=self.kk.k, kuyruk=self.kuyruk, butce=GZ.Butce(sinir=10 ** 6, yol=self.kk.tmp / "butce.json"),
+                     surec_olc=lambda: collections.Counter({KT.PROJE: 1}), saat=lambda: saat[0])
+        g.tik()
+        defter, asil = self.kk.k.defter, pathlib.Path.glob
+
+        def bozuk(yol, desen):
+            if pathlib.Path(yol) == defter:
+                raise InterruptedError(4, "Interrupted system call", str(yol))
+            return asil(yol, desen)
+        hata = io.StringIO()
+        pathlib.Path.glob = bozuk
+        try:
+            with contextlib.redirect_stderr(hata):
+                for adim in (GZ.BUGUN_MS, GZ.BUGUN_MS // 2, GZ.BUGUN_MS // 2):   # 2. hata aynı dakikada, 3. dakika dolunca
+                    saat[0] += adim
+                    g.son_bugun = 0
+                    self.assertIsNotNone(g.tik(), "disk hatasında nabız yine gitmeli")
+        finally:
+            pathlib.Path.glob = asil
+        satir = [s for s in hata.getvalue().splitlines() if "disk hatası" in s]
+        self.assertEqual(len(satir), 2, "KIRMIZI: disk hatası günlükte iz bırakmadı ya da her turda yazıp günlüğü doldurdu: %r" % satir)
+        for s in satir:
+            self.assertRegex(s, r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d disk hatası", "satır zaman damgalı olmalı")
+            self.assertIn("InterruptedError", s)
+        self.assertIn("2 kez", satir[1], "seyreltilen hatalar sayılmalı (arada kaç kez oldu)")
+        self.assertNotIn(SIR, hata.getvalue())
+
+    def test_cokus_saati_gunlukte(self):
+        # 6 Eki: günlükte yalnız başlangıç damgası vardı → çöküş saati ve kesinti süresi ölçülemedi
+        import contextlib
+        import io
+
+        class Coken:
+            def __init__(self, tasima):
+                pass
+
+            def tik(self):
+                raise RuntimeError("beklenmedik")
+        asil, GZ.Gozcu = GZ.Gozcu, Coken
+        hata = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(hata), self.assertRaises(RuntimeError):
+                GZ.main(["--kuru", "--sure", "1"])
+        finally:
+            GZ.Gozcu = asil
+        self.assertRegex(hata.getvalue(), r"(?m)^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d canlı gözcü durdu: RuntimeError",
+                         "KIRMIZI: çöküş saati günlüğe basılmadı")
+
 
 INSAN = {"origin": {"kind": "human"}}
 GORSEL = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "AAAA"}}
