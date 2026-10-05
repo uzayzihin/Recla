@@ -87,6 +87,14 @@ def yamalar():
     #   boyayan varyant yerine onaylı tek dosya (prototip/recla-logo-ana.svg, sha f140fc11). Açık zeminde yalnız iki pil görünür (hafıza recla-ana-logo).
     Y += [('P13', 'app/index.html', 'const robotUri = koyu => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ROBOT_SVG.replace(".kafa{fill:#FFFFFF}", `.kafa{fill:${koyu ? "#FFFFFF" : "#20201F"}}`));',
            'const robotUri = () => "/prototip/recla-logo-ana.svg";')]
+    # Ö12 (onarım 2 · tur 2 devam · OA3FLuSc ASR:81 "One thing that I want on large screens is also to use the full width of the page."):
+    #   1240×700 üstünde /app içeriği 733 px orta sütunda (1440'ta solda 354 px boş) ve Recla Beyni paneli sağ kenarda kopuk yüzüyordu.
+    #   Cihaz + panel üst çubuğun sütununa (min(1160px,100vw-32px), .app-ust ile aynı) hizalanır: cihaz sütun başından, panel sütun sonunda,
+    #   arada 24 px; panelin üstü içeriğin üstüyle aynı hizada. Panelin görünme koşulu (beyin_katman.src.css:41) aynen.
+    O12 = ('<style id="o12-genis">@media (min-width:1240px) and (min-height:700px){'
+           'html.rc-app #kok .cihaz{width:calc(min(1160px,100vw - 32px) - 324px)!important;margin-left:calc((100vw - min(1160px,100vw - 32px)) / 2)!important;margin-right:auto!important}'
+           'html.rc-app .bb-yan{right:calc((100vw - min(1160px,100vw - 32px)) / 2);top:calc(72px + 24px);transform:none;width:300px}}</style>')
+    Y += [('Ö12', 'app/index.html', '<!--/rc-canli-css-->\n', '<!--/rc-canli-css-->' + O12 + '\n')]
     # A34 (onarım 2): /hakkimizda alt bilgisi /iletisim ile aynı işaretlemeyi taşıyor ama rc-legal stilinin alt bilgi kuralları yok
     #   (bağlar tarayıcı mavisi ve bitişik). Kurallar iletisim.html <style id="rc-legal">'dan aynen (12 kural); değişkenler sayfada tanımlı.
     Y += [('A34', 'hakkimizda.html', '<!--/rc-canli-css--></head>', '<!--/rc-canli-css-->' + alt_bilgi_stili() + '</head>')]
