@@ -525,6 +525,18 @@ def sonuc_bul(k, adaylar, esik):
     return None
 
 
+# Oturum başlığı önekleri (iç biçim: "ONARIM · …", "LOCAL · …") yayında 0 (5 Eki, denetçi 20261005-DENETCI-TEK-PROTOTIP-8138 §2:
+#   canlı /robots/<rol>/log 23 görünür, kaynak kosular.json başlığı). Tablo prototip/tek-son kur_kelime.IC_IZ (B32 · K3) ile aynı:
+#   kip etiketi kalkar, büyük harfli tür etiketi okunur etikete döner. Başlığın gerisi değişmez; kapı (kapi) kalanı DURDURUR.
+OTURUM_BASLIGI = re.compile(r"(ÖZ-DENETİM|DENETİM|ÜRETİM|ONARIM|ÖLÇÜM|LOCAL|WORKTREE)\s*·\s*")
+OTURUM_ONEK = {"ÖZ-DENETİM": "Öz denetim · ", "DENETİM": "Denetim · ", "ÜRETİM": "Üretim · ", "ONARIM": "Onarım · ",
+               "ÖLÇÜM": "Ölçüm · ", "LOCAL": "", "WORKTREE": ""}
+
+
+def oturum_oneksiz(baslik):
+    return OTURUM_BASLIGI.sub(lambda m: OTURUM_ONEK[m.group(1)], baslik).strip()
+
+
 def fisler_oku(k, tablo, haric):
     """Fiş adı → {yol, baslik, rol (roller.json'da VARSA), rol_kaynak, sonuc (fişin kendi SONUC yolu), zaman}."""
     anahtarlar = {r["anahtar"] for r in tablo}
@@ -556,7 +568,7 @@ def fisler_oku(k, tablo, haric):
                 kaynak = ("sen" if sen else "baslik") if rol else None
             son = next((b[0] for b in (SONUC_AD.findall(x) for x in BITIS_SATIR.findall(m)) if b), None) \
                 or (SONUC_AD.findall(m) or [None])[-1]
-            out[y.name] = {"yol": y, "baslik": re.sub(r"^#+\s*", "", baslik), "rol": rol, "rol_kaynak": kaynak, "sonuc": son,
+            out[y.name] = {"yol": y, "baslik": oturum_oneksiz(re.sub(r"^#+\s*", "", baslik)), "rol": rol, "rol_kaynak": kaynak, "sonuc": son,
                            "zaman": _mtime(y), "dogum": fis_dogum(y.name, y)}
     return out
 
@@ -1021,6 +1033,8 @@ def kapi(kalici, kosu_dosyalari, tablo, sozluk, izinli):
         if H.YASAK.search(g) or re.search(r"[—–]", g):
             m = H.YASAK.search(g)
             raise KaliciDurdu("kalici METİN: %s içinde yasak iz (%s…); basılmadı" % (ad, (m.group(0)[:2] if m else "—")))
+        if OTURUM_BASLIGI.search(g):
+            raise KaliciDurdu("kalici METİN: %s içinde oturum başlığı %d; basılmadı" % (ad, len(OTURUM_BASLIGI.findall(g))))
     return True
 
 
