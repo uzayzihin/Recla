@@ -132,6 +132,8 @@ def yamalar():
     Y += [('P13', 'app/uygulama/index.html', V2R_ESKI, '  function svg(hal, boyut, mini){\n    return \'<img class="v2r\' + (mini ? \' v2r--mini\' : \'\') + \'" src="/prototip/recla-logo-ana.svg" width="\' + boyut + \'" height="\' + boyut + \'" alt="" aria-hidden="true" decoding="async">\';\n  }\n')]
     # P13 sohbet düğmesi: kafa var(--pill-yazi) koyu temada ve /yatirimci'de #151515'e dönüyordu → dosyadaki gibi sabit #FFFFFF (kur_landing.ROBOT_SIMGE de)
     Y += [('P13', 'index.html', 'style="fill:var(--pill-yazi)" mask="url(#sbmgkarekafa)"', 'style="fill:#FFFFFF" mask="url(#sbmgkarekafa)"')]
+    import kur_onarim2_metin as m2   # onarım 2 · metin isteyen ciddiler (METIN birebir)
+    Y += m2.yamalar()
     return Y
 
 
@@ -167,6 +169,8 @@ def coklu():
           ('C7', CEVAP, re.escape('Sitede fiyat rakamı yok; fiyatın nasıl verildiği aşağıda.'), FT),
           ('C7', CEVAP, r'Sabit bir abonelik fiyatı sitede yazmıyor; fiyatın nasıl verildiği ' + A + r'fiyat sayfasında' + Z + r' yazılı\.', FT),
           ('C7', CEVAP, r'There is no fixed subscription price on the site; how the price is given is explained on ' + A + r'the price page' + Z + r'\.', FE)]
+    import kur_onarim2_metin as m2
+    R += m2.coklu()
     return R
 
 
