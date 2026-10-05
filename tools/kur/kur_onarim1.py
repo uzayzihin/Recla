@@ -75,6 +75,9 @@ def coklu():
     A = r'(?:<a [^>]*>|\[)?'          # bağın açılışı (HTML ya da md)
     Z = r'(?:<\\?/a>|\]\([^)]*\))?'  # bağın kapanışı (HTML, JS içi <\/a>, md)
     R = []
+    # A3 (onarım 2): ortak bloğu (pb2-site) taşımayan iki sayfada site üçgeni metin rengini alıyordu (siyah) → tek logo rengi PPB #C85A3A
+    R += [('A3', ['developers.html', 'unsubscribe.html'], re.escape('<svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"'),
+           '<svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"')]   # yerine düz metin (geri başvuru yok)
     # K11 (fabrika 4 Eki · A138 VD3XtFoP): iş ortağı sayfasında Recla eylemi kalkar, metin yeniden yazılmaz (kabuk: kur_birlestirici.ORTAK_KABUKSUZ)
     ORTAK = ['zincir/pcssoft/index.html', 'zincir/pcssoft/marka/index.html', 'zincir/cryptohighway/mentor/index.html']
     R += [('K11', ORTAK, r'\s*<a class="pill ana" href="/#teshis-formu"><span data-i18n="z2">On beş dakikalık alıcı kaçağı teşhisini al</span></a>', ''),
