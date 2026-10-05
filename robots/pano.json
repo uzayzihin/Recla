@@ -3,20 +3,20 @@
  "nabiz": {
   "anahtar": "recla",
   "surum": 1,
-  "gonderim": 1791172270551,
-  "z_son": 1791172264551,
+  "gonderim": 1791175482712,
+  "z_son": 1791175404712,
   "aralik_ms": 1000,
   "n": 0,
   "sinif": {},
-  "arac_bugun": 2471,
+  "arac_bugun": 2656,
   "kosan": {
-   "olcum": 1791172270551,
+   "olcum": 1791175482712,
    "esik_sn": 300,
    "tanim": 2,
    "sayim": {
     "lider": 0,
     "cip": 0,
-    "diger": 2,
+    "diger": 1,
     "is_akisi": 0,
     "alt_ajan": 0,
     "onay": 0
@@ -25,17 +25,11 @@
     {
      "tur": "diger",
      "rol": null,
-     "son_sn": 6,
-     "o": 973800
-    },
-    {
-     "tur": "diger",
-     "rol": null,
-     "son_sn": 76,
+     "son_sn": 78,
      "o": 38394
     }
    ],
-   "bosta": 130,
+   "bosta": 131,
    "surec": "proje_dizini",
    "oteki_hesap": {
     "surec": 36,
@@ -43,22 +37,22 @@
    }
   },
   "bugun": {
-   "olcum": 1791172270951,
+   "olcum": 1791175483111,
    "gun": "2026-10-05",
    "tanim": 2,
    "sayim": {
-    "yazilan_mesaj": 7,
+    "yazilan_mesaj": 8,
     "cip_tiklama": 0,
     "run_dugmesi": 0,
     "yalniz_gorsel": 0,
     "komut_kaydi": 0,
     "baglam_ozeti": 1,
-    "oturumlar_arasi": 67,
+    "oturumlar_arasi": 71,
     "gorev_bildirimi": 22,
     "kesme": 0,
     "insan_diger": 0,
     "diger_kayit": 6,
-    "arac_cagrisi": 1791,
+    "arac_cagrisi": 1976,
     "asistan_arac_cagrisi": 680,
     "fis_denetimi": 0,
     "fis_ret": 0,
@@ -84,19 +78,19 @@
  "sistem": {
   "sayi": 74,
   "liste": 78,
-  "olcum": 1791172271430
+  "olcum": 1791175483832
  },
  "son24": {
-  "olcum": 1791172271431,
+  "olcum": 1791175483833,
   "pencere_sn": 86400,
-  "son_kayit": 1791172247000,
-  "jeton": 2039480246,
-  "yanit": 7537,
-  "cagri": 7790,
-  "git_commit": 209,
-  "git_satir": 36960,
-  "eylem": 138,
-  "akis_calismasi": 1379,
+  "son_kayit": 1791175398000,
+  "jeton": 2119296610,
+  "yanit": 7728,
+  "cagri": 7978,
+  "git_commit": 220,
+  "git_satir": 37937,
+  "eylem": 140,
+  "akis_calismasi": 1427,
   "kaynak": "hareket_defteri"
  }
 }
