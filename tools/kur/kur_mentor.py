@@ -500,6 +500,7 @@ def katman(yol, t):
     bu sayfada değişen 0 (test/e-zincir-menu). Sıra: asistan bağı (kur_birlestirici --asistan) ·
     kelime katmanı (kur_kelime: "müşteri" · görünür "prototip") · EN metni (kur_en, kelime katmanından sonra) · iç bağ (--ic-bag, EN'den sonra)."""
     import kur_birlestirici as kb, kur_kelime as kk, kur_en
+    if yol in kb.ORTAK_KABUKSUZ: t = kb.ortak_kabuk_kaldir(t)   # K11: iş ortağı sayfası Recla kabuğu taşımaz (CH mentor)
     t = kb.asistan_ekle(yol, t)
     if not getattr(kk, "_toplandi", False): kk.sorgu_topla(); kk._toplandi = True
     t = kk.prototip_html(kk.donustur(t, yol)[0])
