@@ -64,6 +64,13 @@ def yamalar():
           ('K10', 'robots.html', '<a href="/robots/olcum/log"><span data-i18n="k463">koşu günlüğü · 0 koşu</span></a>', '<span data-i18n="k463">koşu günlüğü · 0 koşu</span>'),
           ('K10', 'robots/olcum/log/index.html', '<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex">'),
           ('K10', 'sitemap.xml', '\n  <url>\n    <loc>https://recla.app/robots/olcum/log</loc>\n    <lastmod>2026-10-03</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.5</priority>\n  </url>', '')]
+    # P3 (onarım 2): canlı uygulamanın kendi paleti (--vurgu #E93957 · --vurgu-metin/--vurgu-dugme #AE1B39 · --bg #F6F4EF) PPB dışı → tek prototipte
+    #   PPB değerleriyle ezilir (prototip/palet-site.css:2 html:root[data-pp="ppb"]: zemin #F9F9F7 · vurgu #C85A3A · vurgu-metin #A03F24 ·
+    #   vurgu-acik #EDEDEC). Düğme zemini = vurgu-metin (beyaz yazı). Canlı uygulama kodu değişmez; yalnız bu sayfanın baş sonu.
+    PPB_UYG = ('<style id="ppb-uygulama">html:root:root{--bg:#F9F9F7!important;--vurgu:#C85A3A!important;--vurgu-metin:#A03F24!important;'
+               '--vurgu-dugme:#A03F24!important;--vurgu-acik:#EDEDEC!important}'
+               'html.rc-terminal #rc-side{--vurgu-metin:#A03F24!important;--vurgu-dugme:#A03F24!important}</style>')
+    Y += [('P3', 'app/uygulama/index.html', '<!--/rc-proto--></head>', '<!--/rc-proto-->' + PPB_UYG + '</head>')]
     return Y
 
 
