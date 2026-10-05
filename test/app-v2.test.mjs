@@ -62,16 +62,16 @@ test('müşteriye görünen model jargonu yok', () => {
 test('marka: işaret yatay dik üçgen, konuşan yüz pil gözlü robot', () => {
   assert.ok(APP.includes('<polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/>'), 'canlı üçgen geometrisi');
   const r = blok('v2-robot-js');
-  assert.ok(r.includes('KPnYjr42'), 'ağızdaki kod');
-  assert.ok(APP.includes('--v2-goz:#34C759'), 'pil göz yeşili');
-  assert.ok(r.includes('n = 5') && r.includes('a = 40.23'), 'süperelips n=5');
+  // P13 (tek prototip onarım 2 · kullanıcı 3 Eki "nft gibi dusun Recla bir ve tek tane her zaman her yerde ayni sey"): robot JS'te yeniden
+  // çizilmez, onaylı tek dosya basılır. Kırmızı örnek: dfd0a000 (svg() KPnYjr42'yi kendi çiziyordu, kafa var(--ink)).
+  assert.ok(r.includes('src="/prototip/recla-logo-ana.svg"'), 'robot = onaylı logo dosyası');
+  assert.ok(!r.includes('<svg class="v2r'), 'robot JS içinde yeniden çizilmez');
+  const DOSYA = readFileSync(new URL('../prototip/recla-logo-ana.svg', import.meta.url), 'utf8');
+  assert.ok(DOSYA.includes('KPnYjr42'), 'ağızdaki kod');
+  assert.ok(DOSYA.includes('#34C759'), 'pil göz yeşili');
+  assert.ok(DOSYA.includes('<rect x="21.08" y="31.81" width="25.16" height="12.71" rx="3.68"/>'), 'pil göz geometrisi');
   const LOGO = '/Users/thereader/Documents/$/Bilinc/recla/marka/logo-ana/recla-logo-ana.svg';
-  if (existsSync(LOGO)) {
-    const svg = readFileSync(LOGO, 'utf8');
-    for (const p of r.match(/'(\d+\.\d\d,\d+\.\d\d(?: \d+\.\d\d,\d+\.\d\d){5})'/g).map(x => x.slice(1, -1)))
-      assert.ok(svg.includes(`points="${p}"`), 'şimşek logo dosyasıyla aynı');
-    assert.ok(svg.includes('<rect x="21.08" y="31.81" width="25.16" height="12.71" rx="3.68"/>'));
-  }
+  if (existsSync(LOGO)) assert.equal(DOSYA, readFileSync(LOGO, 'utf8'), 'yayındaki dosya = marka/logo-ana dosyası (bayt bayt)');
   // Tek eylem rengi değişmedi (#70)
   assert.ok(APP.includes('--vurgu-dugme:#AE1B39'));
 });

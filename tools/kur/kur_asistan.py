@@ -48,7 +48,7 @@ def robot_svg():
     s = m.group(1)
     for eski, yeni in (("sbmgkarekafa", "ra-mk"), ("sbmgkare0", "ra-m0"), ("sbmgkare1", "ra-m1")):
         s = s.replace(eski, yeni)
-    s = s.replace('style="fill:var(--pill-yazi)"', 'class="ra-kafa"')
+    s = s.replace('style="fill:#FFFFFF"', 'class="ra-kafa"')
     if "sbmg" in s or "--pill" in s:
         sys.exit("DUR: robot svg'sinde dönüştürülmemiş kimlik/değişken kaldı")
     return s
