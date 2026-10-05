@@ -123,6 +123,8 @@ alter table kullanim_rizalari enable always trigger kullanim_rizalari_degismez;
 alter table kullanim_rizalari enable always trigger kullanim_rizalari_bosaltilmaz;
 alter table riza_metinleri    enable always trigger riza_metinleri_degismez;
 alter table riza_metinleri    enable always trigger riza_metinleri_bosaltilmaz;
+-- özet de replica kipinde hesaplansın (denetçi 6 Eki 2. tur gözlemi: aksi hâlde sahte özet yazılır)
+alter table riza_metinleri    enable always trigger riza_metinleri_ozet;
 
 -- ── 3 · Okuyucular ──────────────────────────────────────────────────────────
 -- Yürürlükteki metin (tür başına en son yururluk ≤ now()).
@@ -288,6 +290,10 @@ begin
   if exists (select 1 from pg_trigger where tgrelid in ('kullanim_rizalari'::regclass, 'riza_metinleri'::regclass)
                and tgfoid = 'riza_ekleme_kaydi()'::regprocedure and tgenabled <> 'A') then
     v_eksik := v_eksik || 'ekleme kaydı tetikleyicisi ALWAYS değil (replica kipinde atlanır)'::text;
+  end if;
+  if (select tgenabled from pg_trigger where tgrelid = 'riza_metinleri'::regclass and tgname = 'riza_metinleri_ozet')
+       is distinct from 'A' then
+    v_eksik := v_eksik || 'özet tetikleyicisi ALWAYS değil (replica kipinde sahte özet yazılır)'::text;
   end if;
   if (select count(*) from pg_trigger where tgrelid = 'kullanim_rizalari'::regclass and not tgisinternal
         and tgfoid = 'riza_ekleme_kaydi()'::regprocedure) <> 2 then
