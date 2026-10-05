@@ -45,6 +45,8 @@ import {
   renderAuditReport,
   runPool,
 } from "./audit.js";
+// KVKK: Gemini ücretsiz kotaya kişisel veri gitmez — iki gönderim de bu maskeden geçer.
+import { leadTaslakAlanlari, leadYanitAlanlari, maskeKur } from "./maske.js";
 // Uyum katmanı — İYS kapısı, m.8/2 yasal imza, KVKK adres filtresi.
 // owner_compliance 0047'den beri vardı ama bu dosya onu HİÇ okumuyordu.
 import {
@@ -186,19 +188,24 @@ async function geminiGenerate(opts: {
   maxTokens?: number;
   temperature?: number;
   apiKey?: string; // v365: BYO key (owner.meta.api_keys.gemini) — yoksa master GEMINI_API_KEY
+  kisisel?: any[]; // KVKK: gövdede geçen lead satırları — ad desenle bulunamaz, maske buradan öğrenir
 }): Promise<{ text: string; usage: any } | null> {
   const key = opts.apiKey || GEMINI_API_KEY;
   if (!key) return null;
   const model = opts.model ?? GEMINI_MODEL_FAST;
+  // KVKK (Google ücretsiz koşulu: kişisel bilgi gönderilmez): ad, telefon, e-posta, IG, site, not,
+  // satış tutarı, ret jetonu yer tutucuya ([KISI_1] …) çevrilir; cevapta gerçek değere döner.
+  const maske = maskeKur();
+  for (const k of opts.kisisel ?? []) maske.kaydet(k);
   const body: any = {
-    contents: [{ role: "user", parts: [{ text: opts.user }] }],
+    contents: [{ role: "user", parts: [{ text: maske.metin(opts.user) }] }],
     generationConfig: {
       maxOutputTokens: opts.maxTokens ?? 2048,
       temperature: opts.temperature ?? 0.5,
     },
   };
   if (opts.system) {
-    body.systemInstruction = { parts: [{ text: opts.system }] };
+    body.systemInstruction = { parts: [{ text: maske.metin(opts.system) }] };
   }
   try {
     const resp = await fetch(
@@ -215,8 +222,14 @@ async function geminiGenerate(opts: {
       return null;
     }
     const data = await resp.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-    return { text, usage: data?.usageMetadata ?? null };
+    // Tek kapı: yer tutucu geri konur; model birini bozduysa ya da uydurduysa cevap reddedilir (Gemini
+    // hatası gibi): tahminle değer konmaz, bozuk taslak sahibin onayına da gitmez.
+    const kapi = maske.kapi(data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
+    if (kapi.bozuk > 0) {
+      console.error(`[gemini] ${model} cevabında çözülemeyen yer tutucu ${kapi.bozuk} → cevap reddedildi (KVKK maskesi)`);
+      return null;
+    }
+    return { text: kapi.metin, usage: data?.usageMetadata ?? null };
   } catch (e) {
     console.error(`[gemini] exception: ${String((e as Error).message ?? e)}`);
     return null;
@@ -291,15 +304,23 @@ async function* geminiChatStream(opts: {
   maxTokens?: number;
   signal?: AbortSignal;
   apiKey?: string; // v365: BYO (owner.meta.api_keys.gemini) — yoksa master
+  kisisel?: any[]; // KVKK: bilinen lead satırları (araç çıktısındaki lead'ler ayrıca kendiliğinden öğrenilir)
 }): AsyncGenerator<any, void, unknown> {
   const key = opts.apiKey || GEMINI_API_KEY;
   if (!key) {
     yield { type: "error", error: "GEMINI_API_KEY not set" };
     return;
   }
+  // KVKK: geminiGenerate ile aynı maske. Sohbet geçmişindeki araç sonuçları (lead listesi, lead
+  // ayrıntısı) kişisel alanlarıyla öğrenilir; metin parça parça geri konur, araç argümanı gerçek değerle
+  // döner (araç gerçek lead'i arar).
+  const maske = maskeKur();
+  for (const k of opts.kisisel ?? []) maske.kaydet(k);
+  maske.kaydet(opts.contents);
+  const akis = maske.akis();
   const body: any = {
-    systemInstruction: { parts: [{ text: opts.systemInstruction }] },
-    contents: opts.contents,
+    systemInstruction: { parts: [{ text: maske.metin(opts.systemInstruction) }] },
+    contents: maske.derin(opts.contents),
     generationConfig: { maxOutputTokens: opts.maxTokens ?? 4096, temperature: 0.5 },
   };
   if (opts.tools && opts.tools.length > 0) {
@@ -345,21 +366,28 @@ async function* geminiChatStream(opts: {
       if (!cand) continue;
       const parts = cand.content?.parts ?? [];
       for (const p of parts) {
-        if (p.text) yield { type: "text", delta: p.text };
+        if (p.text) {
+          const delta = akis.ekle(p.text);
+          if (delta) yield { type: "text", delta };
+        }
         if (p.functionCall) {
           yield {
             type: "function_call",
             id: `gem_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
             name: p.functionCall.name,
-            args: p.functionCall.args ?? {},
+            args: maske.derinGeriKoy(p.functionCall.args ?? {}),
           };
         }
       }
       if (cand.finishReason) {
+        const kalan = akis.bitir();
+        if (kalan) yield { type: "text", delta: kalan };
         yield { type: "done", stop_reason: cand.finishReason, usage: lastUsage };
       }
     }
   }
+  const kalan = akis.bitir();
+  if (kalan) yield { type: "text", delta: kalan };
 }
 
 // CORS — same-origin in prod (recla.app) but PWA cache + custom headers
@@ -908,6 +936,7 @@ async function callClaude(opts: {
   maxTokens?: number;
   geminiKey?: string; // v365: BYO owner.meta.api_keys.gemini — çağıran geçirir
   sandbox?: boolean;  // v369: true ise Anthropic'e gitme (test modu sıfır maliyet)
+  kisisel?: any[];    // KVKK: gövdedeki lead satırları → geminiGenerate maskesi
 }) {
   // v358: Recla Core ücretsiz akış — Gemini Free path öncelikli.
   // Anthropic fallback (key yoksa veya API hatası).
@@ -920,6 +949,7 @@ async function callClaude(opts: {
       maxTokens: opts.maxTokens ?? 1024,
       temperature: 0.5,
       apiKey: opts.geminiKey,
+      kisisel: opts.kisisel,
     });
     if (gem && gem.text) {
       // Defensive: Gemini bazen JSON çıktısını ```json ... ``` ile sarar.
@@ -2181,7 +2211,8 @@ async function executeReclaTool(
         // üst tier'a saklı.
         const isPremium = false;
         const ownerBlock = ownerSystemBlock(ctx.owner);
-        const userPrompt = `Lead: ${JSON.stringify(lead)}\n\nLead'in son mesajı: "${lastIn.content}"\n\nGörev: kısa, doğal cevap yaz.`;
+        // KVKK (en az veri): lead satırının tamamı değil, yanıt için gereken alanlar (leadYanitAlanlari).
+        const userPrompt = `Lead: ${JSON.stringify(leadYanitAlanlari(lead))}\n\nLead'in son mesajı: "${lastIn.content}"\n\nGörev: kısa, doğal cevap yaz.`;
         // 1. yol: Gemini Free
         if (!isPremium && (GEMINI_API_KEY || ownerGeminiKey(ctx.owner))) {
           const gem = await geminiGenerate({
@@ -2191,6 +2222,7 @@ async function executeReclaTool(
             maxTokens: 1024,
             temperature: 0.5,
             apiKey: ownerGeminiKey(ctx.owner),
+            kisisel: [lead],
           });
           if (gem && gem.text) {
             console.log(`[recla_draft_reply] Gemini ✓ (plan: ${ctx.owner.plan})`);
@@ -2210,6 +2242,7 @@ async function executeReclaTool(
             user: userPrompt,
             geminiKey: ownerGeminiKey(ctx.owner),
             sandbox: isSandbox(ctx.owner),
+            kisisel: [lead],
           });
         } catch (e) {
           if (e instanceof AnthropicKapaliHatasi) return { content: ANTHROPIC_KAPALI_YANIT, isError: true };
@@ -2712,7 +2745,10 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
             const duzeltmeTalimati = sonRed
               ? `\n\n⛔ ÖNCEKİ DENEMEN REDDEDİLDİ. Kalite kapısının gerekçesi (birebir):\n"${sonRed.sebep}"\n\nSADECE bu kusuru gider. Diğer kuralları bozma — mesajı baştan yaz, açıklama yapma, sadece düzeltilmiş mesajı döndür.`
               : "";
-            const userPrompt = temelPrompt + duzeltmeTalimati;
+            // KVKK (en az veri): modele lead satırının tamamı (iletişim, notlar, satış tutarı, ret jetonu,
+            // Places ham verisi) değil, taslağın kullandığı alanlar gider (leadTaslakAlanlari). Kapılar
+            // (draftKapilarindanGecir) aşağıda yine tam satırla çalışır.
+            const userPrompt = temelPrompt.replace(JSON.stringify(lead), () => JSON.stringify(leadTaslakAlanlari(lead))) + duzeltmeTalimati;
 
             let hamDraft: string;
             try {
@@ -2724,6 +2760,7 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
                 maxTokens: 800,
                 temperature: tur === 1 ? 0.6 : 0.4, // düzeltme turunda daha kararlı
                 apiKey: ownerGeminiKey(ctx.owner),
+                kisisel: [lead],
               });
               if (gem && gem.text) {
                 hamDraft = gem.text;
@@ -2731,14 +2768,14 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
                 hamDraft = await callClaude({
                   model: MODEL_LIGHT, system: draftSys, ownerBlock: ownerBlk,
                   user: userPrompt, geminiKey: ownerGeminiKey(ctx.owner),
-                  sandbox: isSandbox(ctx.owner),
+                  sandbox: isSandbox(ctx.owner), kisisel: [lead],
                 });
               }
             } else {
               hamDraft = await callClaude({
                 model: MODEL_LIGHT, system: draftSys, ownerBlock: ownerBlk,
                 user: userPrompt, geminiKey: ownerGeminiKey(ctx.owner),
-                sandbox: isSandbox(ctx.owner),
+                sandbox: isSandbox(ctx.owner), kisisel: [lead],
               });
             }
             } catch (e) {
@@ -5431,7 +5468,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
       .eq("id", ownerId).maybeSingle();
     const { data: leadRow } = await admin
       .from("leads")
-      .select("id, business_name, segment, district")
+      .select("id, business_name, segment, district, contact_name, email, phone, whatsapp")
       .eq("id", leadId).maybeSingle();
     // Son outbound (varsa) ne yazılmıştı — Recla cevaba context'le baksın
     const { data: lastOut } = await admin
@@ -5452,6 +5489,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
         apiKey: ownerGeminiKey(ownerRow),
         maxTokens: 400,
         temperature: 0.5,
+        kisisel: [leadRow],
       });
       if (gem && gem.text) {
         draftTxt = gem.text.trim();
@@ -6096,6 +6134,7 @@ Deno.serve(async (req) => {
           if (GEMINI_API_KEY || ownerGeminiKey(o)) {
             const gem = await geminiGenerate({
               model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5, apiKey: ownerGeminiKey(o),
+              kisisel: [l],
             });
             if (gem && gem.text) txt = gem.text.trim();
           }
@@ -6845,6 +6884,7 @@ Deno.serve(async (req) => {
               if (GEMINI_API_KEY || ownerGeminiKey(o)) {
                 const gem = await geminiGenerate({
                   model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5, apiKey: ownerGeminiKey(o),
+                  kisisel: [l],
                 });
                 if (gem && gem.text) txt = gem.text.trim();
               }
@@ -7019,7 +7059,7 @@ Deno.serve(async (req) => {
                 .eq("id", ch.owner_id).maybeSingle();
               const { data: leadRow } = await admin
                 .from("leads")
-                .select("business_name, segment, district")
+                .select("business_name, segment, district, contact_name, email, phone, whatsapp")
                 .eq("id", lead.id).maybeSingle();
               const { data: lastOut } = await admin
                 .from("messages")
@@ -7034,6 +7074,7 @@ Deno.serve(async (req) => {
               if (GEMINI_API_KEY || ownerGeminiKey(ownerRow)) {
                 const gem = await geminiGenerate({
                   model: GEMINI_MODEL_FAST, system: sys, user: userMsg, maxTokens: 400, temperature: 0.5, apiKey: ownerGeminiKey(ownerRow),
+                  kisisel: [leadRow],
                 });
                 if (gem && gem.text) draftTxt = gem.text.trim();
               }
@@ -7123,6 +7164,7 @@ Deno.serve(async (req) => {
             maxTokens: 80,
             temperature: 0.3,
             apiKey: ownerGeminiKey(owner),
+            kisisel: [lead],
           });
           if (gem && gem.text) {
             tipText = gem.text.trim().slice(0, 240);
@@ -7206,6 +7248,7 @@ Deno.serve(async (req) => {
         user: userPrompt,
         geminiKey: ownerGeminiKey(owner),
         sandbox: isSandbox(owner),
+        kisisel: [lead],
       });
       return json({ content });
     }
@@ -7224,6 +7267,7 @@ Deno.serve(async (req) => {
         geminiKey: ownerGeminiKey(owner),
         maxTokens: 256,
         sandbox: isSandbox(owner),
+        kisisel: [lead],
       });
       let parsed: any;
       try { parsed = JSON.parse(raw); }
@@ -7277,6 +7321,7 @@ Deno.serve(async (req) => {
         user: userPrompt,
         geminiKey: ownerGeminiKey(owner),
         sandbox: isSandbox(owner),
+        kisisel: [lead],
       });
       const handoff = content.includes("[OWNER]");
       return json({ content: content.replace("[OWNER]", "").trim(), handoff });
