@@ -21,7 +21,7 @@ function useSistem() {
 }
 function SistemHap() {
   const ui = useUI(); const [s] = useSistem(); const k = kampusBul(s.k);
-  return h`<button className="pb2-hap" aria-label=${"Sistem seç · şu an " + k.ad} aria-haspopup="dialog" onClick=${() => { haptik(4); ui.tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"); }}>${k.ad}</button>`;
+  return h`<button className="pb2-hap" aria-label=${"████ seç · şu an " + k.ad} aria-haspopup="dialog" onClick=${() => { haptik(4); ui.tabakaAc(h`<${SistemTabaka}/>`, "████ seç"); }}>${k.ad}</button>`;
 }
 function KaynakIz() {
   const [s] = useSistem(); const k = kampusBul(s.k);
@@ -36,10 +36,10 @@ function SistemTabaka() {
   const sec = id => { haptik(6); yaz({k: id}); };
   const d = DERIN_AD.find(x => x[0] === s.d);
   return h`<div className="tabaka-ic pb2-tabaka">
-    <div className="liste" role="radiogroup" aria-label="Sistem">${ana.map(k => h`<${SistemSatir} key=${k.klasor} k=${k} secili=${s.k === k.klasor} sec=${sec}/>`)}</div>
+    <div className="liste" role="radiogroup" aria-label="████">${ana.map(k => h`<${SistemSatir} key=${k.klasor} k=${k} secili=${s.k === k.klasor} sec=${sec}/>`)}</div>
     <div className="liste"><button className="satir" aria-expanded=${String(derinAcik)} onClick=${() => setDerinAcik(x => !x)}><span className="orta"><span>Derinlik</span></span><span className="deger">${d[1]}</span><${Ik} ad="ok" s="ok"/></button>
       ${derinAcik && DERIN_AD.map(([id, ad]) => h`<button className="satir pb2-sis" key=${id} role="radio" aria-checked=${String(s.d === id)} onClick=${() => { haptik(4); yaz({d: id}); }}><span className="orta"><span>${ad}</span></span>${s.d === id ? h`<${Ik} ad="tik" s="pb2-tik"/>` : h`<span className="pb2-tik-yer"></span>`}</button>`)}</div>
-    <div className="liste"><button className="satir" aria-expanded=${String(acik)} onClick=${() => setAcik(x => !x)}><span className="orta"><span>Diğer sistemler</span></span><span className="deger">${diger.length}</span><${Ik} ad="ok" s="ok"/></button>
+    <div className="liste"><button className="satir" aria-expanded=${String(acik)} onClick=${() => setAcik(x => !x)}><span className="orta"><span>Diğer ████</span></span><span className="deger">${diger.length}</span><${Ik} ad="ok" s="ok"/></button>
       ${acik && h`<div role="radiogroup" aria-label="Diğer sistemler">${diger.map(k => h`<${SistemSatir} key=${k.klasor} k=${k} secili=${s.k === k.klasor} sec=${sec}/>`)}</div>`}</div>
     <div className="ornek">Seçim bu sohbetin kaynak izi alanını belirler: alıntı yalnız o kampüsün ham derslerinden (Masters/). Liste diskten ölçüldü (${KAMPUS.olcum}). Prototip: cevap üretilmez; derinlik yalnız arayüz.</div>
   </div>`;

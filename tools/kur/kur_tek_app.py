@@ -341,7 +341,7 @@ def govde_yamala(s, P, kampus):
     y.r('    if (d === "menu") setTimeout(() => setCekmece(true), 30);\n',
         '    if (d === "menu") setTimeout(() => setCekmece(true), 30);\n    if (x.kz) { setKzAdim(x.kz[1]); setKarsilama(x.kz[0]); }\n')
     y.r('ekle: () => tabakaAc(h`<${EkleTabaka}/>`, "Ekle"),',
-        'ekle: () => tabakaAc(h`<${EkleTabaka}/>`, "Ekle"), sistemsec: () => tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"), baglam: () => tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle"),')
+        'ekle: () => tabakaAc(h`<${EkleTabaka}/>`, "Ekle"), sistemsec: () => tabakaAc(h`<${SistemTabaka}/>`, "████ seç"), baglam: () => tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle"),')
     y.r('${Kz && h`<${Kz} key=${karsilama} bitir=${karsilama === "b" ? bBitir : cBitir} kapat=${isler.length ? () => setKarsilama(null) : null}/>`}',
         '${Kz && h`<${Kz} key=${karsilama + kzAdim} adim0=${kzAdim} bitir=${karsilama === "b" ? bBitir : cBitir} kapat=${isler.length ? () => setKarsilama(null) : null} bGec=${() => { setKzAdim(0); setKarsilama("b"); }} cGec=${() => { setKzAdim(0); setKarsilama("c"); }}/>`}')
     # yan not ve Daha alt yazısı: tek prototip
@@ -759,7 +759,7 @@ UYUM_YAMA = [
     #   (Power Up çağrıları, arşiv dahil · pb2_kampus.olc) · müfredat = okunan kart sayısı (kur_ortak.OLCUM kart_biten/kart_suren, recla.app ile aynı tek kaynak).
     #   /app ikisini de adıyla yazar; müfredat önce (recla.app'teki sayı).
     ('const kampusAlt = k => `${k.ders.toLocaleString("tr-TR")} kaynak izi${k.ust.length ? " · " + k.ust.join(" · ") : ""}`;',
-     'const kampusSayi = k => (k.mufredat != null ? `müfredat ${k.mufredat.toLocaleString("tr-TR")}${k.suruyor ? " (okuma sürüyor)" : ""} · ` : "") + `${k.ders.toLocaleString("tr-TR")} kayıt`;\n'
+     'const kampusSayi = k => (k.mufredat != null ? `müfredat ${k.mufredat.toLocaleString("tr-TR")}${k.suruyor ? " (okuma durdu)" : ""} · ` : "") + `${k.ders.toLocaleString("tr-TR")} kayıt`;\n'
      'const kampusAlt = k => `${kampusSayi(k)}${k.ust.length ? " · " + k.ust.join(" · ") : ""}`;'),
     ('<code>Masters/${k.klasor}</code> · ${k.ders.toLocaleString("tr-TR")} kaynak izi</p>`;', '<code>Masters/${k.klasor}</code> · ${kampusSayi(k)}</p>`;'),
     # bulgu 12: Sistemler'de iç süreç notu ("Kullanıcı 28 Eyl 22:34: select system.") görünür metindeydi; yerine paydanın açıklaması
@@ -785,7 +785,7 @@ UYUM_YAMA = [
      '<${Bolumlu} secenekler=${[["ff", "#FF0033"], ["mevcut", "Mevcut /app"]]} deger=${ui.palet} degis=${ui.paletDegis}/></div>\n      <${GorunumYazi}/>\n      <div className="grup"><div className="liste" style=${{"--girinti": "16px"}}>\n        <div className="satir"><span className="orta"><span>Dil</span>'),
     # fark 4 (sohbet) · sohbetin yazma kutusu ana ekranınkiyle aynı iki satır: [＋ · sistem hapı · mikrofon · gönder]; kaynak izi + kilit kutunun altında.
     #   Hap form içinde olduğu için type="button" (yoksa basınca mesaj gönderirdi).
-    ('return h`<button className="pb2-hap" aria-label=${"Sistem seç · şu an " + k.ad}', 'return h`<button type="button" className="pb2-hap" aria-label=${"Sistem seç · şu an " + k.ad}'),
+    ('return h`<button className="pb2-hap" aria-label=${"████ seç · şu an " + k.ad}', 'return h`<button type="button" className="pb2-hap" aria-label=${"████ seç · şu an " + k.ad}'),
     ('<${KaynakIz}/>\n      <div className="oneriler">', '<div className="oneriler">'),
     ('<button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul}><${Ik} ad="yukari"/></button></div>\n      </form></div></div>`}>',
      '<div className="alt-sat"><button type="button" className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle")}><${Ik} ad="arti"/></button><${SistemHap}/>'
@@ -1355,7 +1355,7 @@ def serit(surum=None):
     i = next(j for j, x in enumerate(a) if x[1] == 'a-konusma')
     if not any(x[1] == 'a-aktifisler' for x in a): a.insert(i + 1, ['Aktif İşler', 'a-aktifisler'])
     if not any(x[1] == 'a-sistemsec' for x in a):
-        j = next(j for j, x in enumerate(a) if x[1] == 'a-ekle'); a[j:j] = [['Sistem seç', 'a-sistemsec'], ['Bağlam ekle', 'a-baglam']]
+        j = next(j for j, x in enumerate(a) if x[1] == 'a-ekle'); a[j:j] = [['████ seç', 'a-sistemsec'], ['Bağlam ekle', 'a-baglam']]
     v['harita']['app'] = [[APP_HARITA[0][0], a]] + [[g, [list(x) for x in e]] for g, e in APP_HARITA[1:]]
     v['surum']['kaynak']['app'] = 'TEK /app (P4 v2 + A·B·C + PB v2 yazma kutusu · ADIM 3)'
     if surum: v['surum']['sha'], v['surum']['saat'] = surum

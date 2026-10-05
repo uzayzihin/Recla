@@ -2541,7 +2541,7 @@ function SistemlerSayfa() {
     <div className="icerik" style=${{gap: 16}}>
       <${Bolumlu} secenekler=${[["sistem", "Sistemler"], ["robot", "Robotlar"], ["arac", "Araçlar"]]} deger=${sek} degis=${setSek}/>
       ${sek === "sistem" && h`<div className="grup"><div className="grup-bas"><span>Recla sistemleri</span><span>${ANA.length}</span></div>
-        <div className="liste" style=${{"--girinti": "58px"}}>${ANA.map(k => h`<button className="satir" key=${k.klasor} onClick=${() => { haptik(); robotAnahtar[k.klasor] ? ui.robotAc(robotAnahtar[k.klasor]) : ui.tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"); }}>
+        <div className="liste" style=${{"--girinti": "58px"}}>${ANA.map(k => h`<button className="satir" key=${k.klasor} onClick=${() => { haptik(); robotAnahtar[k.klasor] ? ui.robotAc(robotAnahtar[k.klasor]) : ui.tabakaAc(h`<${SistemTabaka}/>`, "████ seç"); }}>
           <span className="ikon-kutu" style=${{background: "var(--ikincil, var(--etiket))", color: "var(--ikincil-yazi, var(--bg))"}}><${Ik} ad="sistem"/></span><span className="orta"><span>${k.ad}</span><span className="alt">${kampusSayi(k)}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>
         <div className="grup-alt">Müfredat: okunan kaynak izi kartı (recla.app'teki sayı). Kayıt: altyazılı eğitim videosu ve çağrı kaydı. Liste kampüs kayıtlarından ölçüldü (${KAMPUS.olcum}).</div></div>
       <div className="grup"><div className="grup-bas"><span>${ui.is.ad} sistemleri</span><span>${ui.is.sistemler.length}</span></div>
@@ -3211,7 +3211,7 @@ Object.assign(YOL, {
 });
 const SIS_ANAHTAR = "rc-pb2-sistem", DERIN_AD = [["kisa", "Kısa"], ["orta", "Orta"], ["derin", "Derin"]];
 const kampusBul = id => KAMPUS.kampus.find(k => k.klasor === id) || KAMPUS.kampus[0];
-const kampusSayi = k => (k.mufredat != null ? `müfredat ${k.mufredat.toLocaleString("tr-TR")}${k.suruyor ? " (okuma sürüyor)" : ""} · ` : "") + `${k.ders.toLocaleString("tr-TR")} kayıt`;
+const kampusSayi = k => (k.mufredat != null ? `müfredat ${k.mufredat.toLocaleString("tr-TR")}${k.suruyor ? " (okuma durdu)" : ""} · ` : "") + `${k.ders.toLocaleString("tr-TR")} kayıt`;
 const kampusAlt = k => `${kampusSayi(k)}${k.ust.length ? " · " + k.ust.join(" · ") : ""}`;
 function sisOku() { try { const x = JSON.parse(localStorage.getItem(SIS_ANAHTAR) || "{}") || {}; return {k: KAMPUS.kampus.some(y => y.klasor === x.k) ? x.k : KAMPUS.ana[0], d: DERIN_AD.some(y => y[0] === x.d) ? x.d : "orta"}; } catch (e) { return {k: KAMPUS.ana[0], d: "orta"}; } }
 function useSistem() {
@@ -3222,7 +3222,7 @@ function useSistem() {
 }
 function SistemHap() {
   const ui = useUI(); const [s] = useSistem(); const k = kampusBul(s.k);
-  return h`<button type="button" className="pb2-hap" aria-label=${"Sistem seç · şu an " + k.ad} aria-haspopup="dialog" onClick=${() => { haptik(4); ui.tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"); }}>${k.ad}</button>`;
+  return h`<button type="button" className="pb2-hap" aria-label=${"████ seç · şu an " + k.ad} aria-haspopup="dialog" onClick=${() => { haptik(4); ui.tabakaAc(h`<${SistemTabaka}/>`, "████ seç"); }}>${k.ad}</button>`;
 }
 function KaynakIz() {
   const [s] = useSistem(); const k = kampusBul(s.k);
@@ -3237,10 +3237,10 @@ function SistemTabaka() {
   const sec = id => { haptik(6); yaz({k: id}); };
   const d = DERIN_AD.find(x => x[0] === s.d);
   return h`<div className="tabaka-ic pb2-tabaka">
-    <div className="liste" role="radiogroup" aria-label="Sistem">${ana.map(k => h`<${SistemSatir} key=${k.klasor} k=${k} secili=${s.k === k.klasor} sec=${sec}/>`)}</div>
+    <div className="liste" role="radiogroup" aria-label="████">${ana.map(k => h`<${SistemSatir} key=${k.klasor} k=${k} secili=${s.k === k.klasor} sec=${sec}/>`)}</div>
     <div className="liste"><button className="satir" aria-expanded=${String(derinAcik)} onClick=${() => setDerinAcik(x => !x)}><span className="orta"><span>Derinlik</span></span><span className="deger">${d[1]}</span><${Ik} ad="ok" s="ok"/></button>
       ${derinAcik && DERIN_AD.map(([id, ad]) => h`<button className="satir pb2-sis" key=${id} role="radio" aria-checked=${String(s.d === id)} onClick=${() => { haptik(4); yaz({d: id}); }}><span className="orta"><span>${ad}</span></span>${s.d === id ? h`<${Ik} ad="tik" s="pb2-tik"/>` : h`<span className="pb2-tik-yer"></span>`}</button>`)}</div>
-    <div className="liste"><button className="satir" aria-expanded=${String(acik)} onClick=${() => setAcik(x => !x)}><span className="orta"><span>Diğer sistemler</span></span><span className="deger">${diger.length}</span><${Ik} ad="ok" s="ok"/></button>
+    <div className="liste"><button className="satir" aria-expanded=${String(acik)} onClick=${() => setAcik(x => !x)}><span className="orta"><span>Diğer ████</span></span><span className="deger">${diger.length}</span><${Ik} ad="ok" s="ok"/></button>
       ${acik && h`<div role="radiogroup" aria-label="Diğer sistemler">${diger.map(k => h`<${SistemSatir} key=${k.klasor} k=${k} secili=${s.k === k.klasor} sec=${sec}/>`)}</div>`}</div>
     <div className="ornek">Seçim bu sohbetin kaynak izi alanını belirler: alıntı yalnız o kampüsün ham kaynak kayıtlarından. Liste diskten ölçüldü (${KAMPUS.olcum}). Örnek: cevap üretilmez; derinlik yalnız arayüz.</div>
   </div>`;
@@ -3528,7 +3528,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
     if (x.kz) { setKzAdim(x.kz[1]); setKarsilama(x.kz[0]); }
     const m = db.musteri[0], o = db.onay[0];
     const T = {isletmeler: isSeciciAc, moneyin: paraAc, marketing: () => robotAc("marketing"), automation: () => robotAc("automation"), business: () => robotAc("business"),
-      ekle: () => tabakaAc(h`<${EkleTabaka}/>`, "Ekle"), sistemsec: () => tabakaAc(h`<${SistemTabaka}/>`, "Sistem seç"), baglam: () => tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle"), ses: () => tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz"), yenisistem: () => tabakaAc(h`<${YeniSistemTabaka}/>`, "Yeni sistem"),
+      ekle: () => tabakaAc(h`<${EkleTabaka}/>`, "Ekle"), sistemsec: () => tabakaAc(h`<${SistemTabaka}/>`, "████ seç"), baglam: () => tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle"), ses: () => tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz"), yenisistem: () => tabakaAc(h`<${YeniSistemTabaka}/>`, "Yeni sistem"),
       durdur: () => tabakaAc(h`<${DurdurTabaka}/>`, "Robotları durdur"),
       randevu: () => m && tabakaAc(h`<${RandevuTabaka} m=${m}/>`, "Randevu"), aramusteri: () => m && tabakaAc(h`<${AramaTabaka} m=${m}/>`, "Ara · " + m.ad),
       taslak: () => o && tabakaAc(h`<${TaslakDetay} o=${o} bitir=${() => tabakaKapat()}/>`, "Taslak")};
