@@ -152,6 +152,19 @@ def yamalar():
     Y += [('P13', 'app/uygulama/index.html', V2R_ESKI, '  function svg(hal, boyut, mini){\n    return \'<img class="v2r\' + (mini ? \' v2r--mini\' : \'\') + \'" data-rc-robot src="\' + ' + robot_mod.SRC_JS + ' + \'" width="\' + boyut + \'" height="\' + boyut + \'" alt="" aria-hidden="true" decoding="async">\';\n  }\n')]
     # P13 sohbet düğmesi: kafa var(--pill-yazi) koyu temada ve /yatirimci'de #151515'e dönüyordu → dosyadaki gibi sabit #FFFFFF (kur_landing.ROBOT_SIMGE de)
     Y += [('P13', 'index.html', 'style="fill:var(--pill-yazi)" mask="url(#sbmgkarekafa)"', 'style="fill:#FFFFFF" mask="url(#sbmgkarekafa)"')]
+    # K118 (şef 8ec51732 ek tur, 6 Eki · denetçi 2D24 §6 ◐): #118 Kaynak İzi "kurulmadı" hâlinde görünür iç terim ("göç 0090", "rpc'si",
+    #   "tablo yazdığı") 0. Yeni copy yok: prototipteki sade "henüz kurulmadı" + yer tutucu ████ (G); sayı (KAPSAM.toplam) korunur.
+    U = 'app/uygulama/index.html'
+    Y += [('K118', U, "(d.goc === false ? ' · ' + G + ' göç 0090 uygulanmadı' : '')", "(d.goc === false ? ' · ' + G + ' henüz kurulmadı' : '')"),
+          ('K118', U, 'Silinen sohbetin izi kalmaz (göç 0090 uygulanana dek).', 'Silinen sohbetin izi kalmaz (henüz kurulmadı).'),
+          ('K118', U, "var yer = '/app\\'in doğrudan tablo yazdığı ' + KAPSAM.toplam + ' yer ve ' + KAPSAM.rpc.join(', ') + ' rpc\\'si';",
+           "var yer = G + ' metin SM yazım sürecinden (' + KAPSAM.toplam + ' yer)';"),
+          ('K118', U, "h += '<div class=\"rc-cz__durum\">İzlenmeyen: ' + yer + ' (göç 0090 uygulanınca izlenir) · ' + sunucu\n        + ' (göç 0090 uygulanınca izlenir). \"Her hareket\"",
+           "h += '<div class=\"rc-cz__durum\">İzlenmeyen: ' + yer + ' (henüz kurulmadı) · ' + sunucu\n        + ' (henüz kurulmadı). \"Her hareket\"")]
+    # P13 /pb (şef ek tur, 6 Eki · denetçi 2D24 §4): /pb robotu kafayı JS'te #1C1C1E'ye boyuyordu (elle varyant) → /app ile aynı iki onaylı dosya
+    #   (koyu 56a7e958 · açık 36ea15f5; seçim sayfanın useRobot'u, /app/index.html ile aynı işlev).
+    Y += [('P13', 'pb/index.html', 'const robotUri = koyu => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ROBOT_SVG.replace(".kafa{fill:#FFFFFF}", `.kafa{fill:${koyu ? "#FFFFFF" : "#1C1C1E"}}`));',
+           'const robotUri = koyu => koyu ? "/prototip/recla-logo-ana.svg" : "/prototip/recla-logo-ana-acik.svg";')]
     import kur_onarim2_metin as m2   # onarım 2 · metin isteyen ciddiler (METIN birebir)
     Y += m2.yamalar()
     return Y

@@ -17988,10 +17988,10 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       h += '<div class="rc-cz__durum">Recla robotları: toplayıcı ~15-30 dk\'da bir yazar · ' + robotSatiri(d.robot, simdi).replace(/^Recla robotları: /, '') + '</div>';
       sayacSatirlari(d.robot, simdi).forEach(function(x){ h += '<div class="rc-cz__durum">' + x + '</div>'; });
     } else {
-      h += '<div class="rc-cz__durum">Recla robot defteri bu hesaba bağlı değil' + (d.goc === false ? ' · ' + G + ' göç 0090 uygulanmadı' : '') + '</div>';
+      h += '<div class="rc-cz__durum">Recla robot defteri bu hesaba bağlı değil' + (d.goc === false ? ' · ' + G + ' henüz kurulmadı' : '') + '</div>';
     }
-    if (d.goc !== true) h += '<div class="rc-cz__durum rc-cz__durum--bekliyor">Silinen sohbetin izi kalmaz (göç 0090 uygulanana dek).</div>';
-    var yer = '/app\'in doğrudan tablo yazdığı ' + KAPSAM.toplam + ' yer ve ' + KAPSAM.rpc.join(', ') + ' rpc\'si';
+    if (d.goc !== true) h += '<div class="rc-cz__durum rc-cz__durum--bekliyor">Silinen sohbetin izi kalmaz (henüz kurulmadı).</div>';
+    var yer = G + ' metin SM yazım sürecinden (' + KAPSAM.toplam + ' yer)';
     var sunucu = 'veritabanındaki her tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun '
       + KAPSAM.sunucu.yer + ' yazım yeri, akışlar ve robot defteri dahil)';
     var k = d.kapsam;
@@ -18011,8 +18011,8 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
       h += '<div class="rc-cz__durum rc-cz__durum--bekliyor">İzlenen: ' + yer + ' · ' + sunucu + ' · kapsam ölçümü ' + G
         + ' okunamadı. İzlenmeyen: ' + AKTOR_SINIRI + '. "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
     } else {
-      h += '<div class="rc-cz__durum">İzlenmeyen: ' + yer + ' (göç 0090 uygulanınca izlenir) · ' + sunucu
-        + ' (göç 0090 uygulanınca izlenir). "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
+      h += '<div class="rc-cz__durum">İzlenmeyen: ' + yer + ' (henüz kurulmadı) · ' + sunucu
+        + ' (henüz kurulmadı). "Her hareket" iddiası bu liste 0 olana dek yok.</div>';
     }
     h += '<div class="rc-cz__durum" data-ki-kim-aciklama>' + KIM_ACIKLAMA + '</div>';
     // Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaç/durum yazımları · canlı pano nabzı): kayıtta, listede varsayılan olarak

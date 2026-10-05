@@ -618,10 +618,12 @@ test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve g
   assert.ok(yazim.some(([t, op]) => !eksikGoc.has(`${t}.${op}`)), 'leads tetikten düşünce yakalanmadı');
 
   const h = duz(KI.cozunurlukHtml({ goc: false, robot: null }, SIMDI));
-  assert.ok(h.includes(`İzlenmeyen: /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si (göç 0090 uygulanınca izlenir) · veritabanındaki her tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 106 yazım yeri, akışlar ve robot defteri dahil) (göç 0090 uygulanınca izlenir).`), h);
+  assert.ok(h.includes(`İzlenmeyen: ████ metin SM yazım sürecinden (${yazim.length} yer) (henüz kurulmadı) · veritabanındaki her tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 106 yazım yeri, akışlar ve robot defteri dahil) (henüz kurulmadı).`), h);
   assert.ok(h.includes('"Her hareket" iddiası bu liste 0 olana dek yok.'));
-  assert.ok(h.includes('Silinen sohbetin izi kalmaz (göç 0090 uygulanana dek).'));
-  assert.ok(h.includes('Recla robot defteri bu hesaba bağlı değil · ████ göç 0090 uygulanmadı'));
+  assert.ok(h.includes('Silinen sohbetin izi kalmaz (henüz kurulmadı).'));
+  assert.ok(h.includes('Recla robot defteri bu hesaba bağlı değil · ████ henüz kurulmadı'));
+  // Şef ek tur (6 Eki, denetçi 2D24 §6): "kurulmadı" hâlinde görünür iç terim 0 (göç numarası · rpc · tablo yazımı).
+  for (const x of [h, duz(KI.cozunurlukHtml({ goc: true, robot: null }, SIMDI))]) assert.ok(!/göç 00\d\d|rpc|tablo yazd/i.test(x), x);
   assert.ok(h.includes(YOK_METNI));
   // Kapsam katalogdan ölçülür (0090 kaynak_izi_oku 'kapsam'): sayfada sabit tablo listesi yok.
   const kap = { izli: 49, izsiz: 0, giris_izi: true, olay_tetigi: true, izsiz_adlar: [] };
@@ -629,7 +631,7 @@ test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve g
     ayrinti: { sayi_24sa: 1234, son: once(1), listede: false } }, SIMDI));
   assert.ok(g.includes('Recla robotları: toplayıcı ~15-30 dk\'da bir yazar · 2 çalışıyor · son yazım 20 dk önce'), g);
   assert.ok(!g.includes('Silinen sohbetin izi kalmaz'));
-  assert.ok(g.includes(`İzlenen (ölçüldü): /app'in doğrudan tablo yazdığı ${yazim.length} yer ve uyum_kaydet rpc'si · veritabanındaki 49 tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 106 yazım yeri, akışlar ve robot defteri dahil) · giriş hesabı değişiklikleri (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme) · ${AKTOR_SINIRI}. "Her hareket" iddiası bu liste 0 olana dek yok.`), g);
+  assert.ok(g.includes(`İzlenen (ölçüldü): ████ metin SM yazım sürecinden (${yazim.length} yer) · veritabanındaki 49 tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 106 yazım yeri, akışlar ve robot defteri dahil) · giriş hesabı değişiklikleri (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme) · ${AKTOR_SINIRI}. "Her hareket" iddiası bu liste 0 olana dek yok.`), g);
   assert.ok(g.includes('Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaçları · canlı pano nabzı): son 24 saatte 1.234 · son 1 dk önce · listede göster'), g);
   // Ölçülen eksik kapsam yazılır: izlenmeyen tablo (adı yalnız gelirse), giriş tetiği ve yeni tablo tetiği yoksa.
   const e = duz(KI.cozunurlukHtml({ goc: true, kapsam: { izli: 49, izsiz: 1, giris_izi: false, olay_tetigi: false, izsiz_adlar: ['robot_canli_nabiz', 'x<b>'] } }, SIMDI));
