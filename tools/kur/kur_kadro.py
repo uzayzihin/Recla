@@ -976,7 +976,8 @@ def kaynaklar(m, v, k, kim, bitmis=None, iz=None):
 
 # ——— kapı: yeni bölümlerde yasak sözcük ve biçim 0 ——————————————————————————————————————————————————————————
 def kadro_kapisi(parca_html, m_tr, m_en):
-    """Yeni bölümlerin görünür metni + TR/EN sözlük değerleri: "ders", "kampüs", para sözcükleri, e-posta, mutlak yol, adres 0."""
+    """Yeni bölümlerin görünür metni + TR/EN sözlük değerleri: "ders", "kampüs", para sözcükleri, e-posta, mutlak yol, adres,
+    oturum başlığı öneki (k59_metin.OTURUM_BASLIGI) 0."""
     metin = re.sub(r"<[^>]+>", " ", parca_html) + " " + " ".join(m_tr) + " " + " ".join(m_en)
     if re.search(r"geo robotu.{0,4}na hizmet", E.katla(metin)):
         raise KadroDurdu("kadro: \"Her şey GEO Robotu'na hizmet ediyor\" amaç cümlesi sayfaya yazılmaz (kullanıcı 25 Eyl 23:0x). BASILMADI")
@@ -988,6 +989,9 @@ def kadro_kapisi(parca_html, m_tr, m_en):
     y = E._YASAK.search(metin)
     if y:
         raise KadroDurdu("kadro: yeni bölümde yasak biçim (e-posta · @kullanıcı adı · yol · adres): %r. BASILMADI" % y.group(0)[:30])
+    y = k59_metin.OTURUM_BASLIGI.search(metin)     # 6 Eki (#145 denetçi ◐): /robots/kadro'da iç oturum başlığı 0 (kalici.kapi'nin eşi)
+    if y:
+        raise KadroDurdu("kadro: görünür metinde oturum başlığı öneki %r (k59_metin.oturum_oneksiz). BASILMADI" % y.group(1))
     return True
 
 
