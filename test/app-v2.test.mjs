@@ -64,9 +64,16 @@ test('marka: işaret yatay dik üçgen, konuşan yüz pil gözlü robot', () => 
   const r = blok('v2-robot-js');
   // P13 (tek prototip onarım 2 · kullanıcı 3 Eki "nft gibi dusun Recla bir ve tek tane her zaman her yerde ayni sey"): robot JS'te yeniden
   // çizilmez, onaylı tek dosya basılır. Kırmızı örnek: dfd0a000 (svg() KPnYjr42'yi kendi çiziyordu, kafa var(--ink)).
-  assert.ok(r.includes('src="/prototip/recla-logo-ana.svg"'), 'robot = onaylı logo dosyası');
+  // LM eki 2 (şef 8ec51732, 5 Eki · kullanıcı "aynı formatın dark mode white modları vardı."): src zemine göre iki onaylı dosyadan
+  //   (tools/kur/robot_mod.py: koyu zeminde ana, açıkta aynı formatın açık hâli). Kırmızı örnek: 8138ed02 (sabit tek dosya, açık zeminde kontrast 1,05).
+  assert.ok(r.includes('data-rc-robot src="\' + (window.rcRobot ? rcRobot.src() : "/prototip/recla-logo-ana.svg")'), 'robot = onaylı logo dosyası, zemine göre');
+  assert.ok(APP.includes('<script src="/prototip/robot-mod.js"></script>'), 'zemin seçici betiği sayfada');
   assert.ok(!r.includes('<svg class="v2r'), 'robot JS içinde yeniden çizilmez');
   const DOSYA = readFileSync(new URL('../prototip/recla-logo-ana.svg', import.meta.url), 'utf8');
+  const ACIK = readFileSync(new URL('../prototip/recla-logo-ana-acik.svg', import.meta.url), 'utf8');
+  const govde = (s) => s.replace(/<style>.*?<\/style>/, '');
+  assert.equal(govde(ACIK), govde(DOSYA), 'açık hâl ana ile aynı geometri (yalnız stil farklı)');
+  assert.ok(ACIK.includes('.kafa{fill:#1B1A17}') && ACIK.includes('.kr{fill:#34C759}'), 'açık hâl: siyah kafa, yeşil pil');
   assert.ok(DOSYA.includes('KPnYjr42'), 'ağızdaki kod');
   assert.ok(DOSYA.includes('#34C759'), 'pil göz yeşili');
   assert.ok(DOSYA.includes('<rect x="21.08" y="31.81" width="25.16" height="12.71" rx="3.68"/>'), 'pil göz geometrisi');
