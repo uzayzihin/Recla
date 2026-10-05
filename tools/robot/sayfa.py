@@ -575,7 +575,13 @@ def robot_sayisi_maske(metin):
 
 def kosu_html(m, x, sebep_say, igneler=(), gomulu=False):
     baslik, n = yayin(x["baslik"]) if x.get("baslik") else (None, 0)
-    baslik, n2 = igne_maske(baslik, igneler)
+    # 5 Eki (#139 4. tur ◐, şef da92227b): başlıkta alt dize maskesi (igne_maske + günlüğün bütün iğneleri) 8/8 sıradan kelimeyi
+    # gizliyordu ("önizleme" · "Üretim" · "Lead"). Kart ve JSON ile aynı TEK AD KURALI (kur_log.ad_maske; igneler = ad_kumesi()).
+    if baslik and igneler:
+        import kur_log
+        baslik, n2 = kur_log.ad_maske(baslik, igneler, GIZLI)
+    else:
+        n2 = 0
     baslik, n3 = robot_sayisi_maske(baslik)
     sebep_say["robot_sayisi"] = sebep_say.get("robot_sayisi", 0) + n3
     sebep_say["yayin"] = sebep_say.get("yayin", 0) + n
