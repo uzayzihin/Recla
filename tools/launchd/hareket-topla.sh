@@ -10,6 +10,8 @@
 # Hata olursa çıkış kodu ≠ 0 ve günlükte tek satır sebep; sayfa bu durumda "akış durdu" der, gizlemez.
 # ============================================================================
 set -uo pipefail
+# gh yalnız ~/.local/bin'de; launchd PATH'i (plist:28-29) onu içermiyor → hareket.py _gh "okunamadi" (28-OLAY O52-O57, 2 Eki).
+export PATH="$HOME/.local/bin:$PATH"
 DEPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 KASA_SH="${RECLA_KASA_SH:-$HOME/Documents/\$/Robotlar/motor/kasa.sh}"
 PY="${RECLA_PYTHON:-/usr/bin/python3}"
