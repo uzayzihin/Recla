@@ -122,6 +122,8 @@ async function gonderimYukle(kaynak, maskeUrl = MASKE_URL) {
   writeFileSync(dosya, [
     `import { maskeKur } from ${JSON.stringify(maskeUrl)};`,
     `const GEMINI_API_KEY = "sahte-anahtar"; const GEMINI_MODEL_FAST = "sahte-hizli"; const GEMINI_MODEL_PRO = "sahte-pro";`,
+    // G20: kill switch açık (0100 platform_flags.ai_harcama_enabled = true); kapalı hali test/ai-harcama-kapisi.test.mjs'te.
+    `const aiAcikMi = async () => true;`,
     ...parca,
     'export { geminiGenerate, geminiChatStream, anthropicHistoryToGemini };',
   ].join('\n'));

@@ -1,0 +1,313 @@
+// =============================================================================
+// G20 · YAPAY ZEKÂ HARCAMA KAPISI (6 Eki 2026) — claude-proxy harcama-kapisi.js + model-rol.js tavanları +
+// n8n cron-followup kapısı + 0100 göçü sabitleri. Kırmızı örnekler: kill switch kapalı · koşu tavanı dolu ·
+// $ tavanı dolu · karar okunamıyor → model isteği 0.
+//   node --test test/ai-harcama-kapisi.test.mjs
+// Veritabanı tarafı (gerçek PG16, eşzamanlılık dahil): supabase/tests/ai_harcama_sinama.py
+//
+// Kaynak izi: a0GjG6td ASR:5428-5431 "boundaries hard limits … audit everything … kill switch … log in to somewhere"
+//   lX9YlG3M ASR:226-227 · :395 "cost per run" · :567-570 "max tokens" · YV7bVCQO ASR:48 "temporarily to 1"
+//   HGrVMaJI ASR:9 "controlled from one place"
+// =============================================================================
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
+import { HarcamaRetHatasi, harcamaKapisiKur } from '../supabase/functions/claude-proxy/harcama-kapisi.js';
+import {
+  FIYAT_TARIFE, GUNLUK_TAVAN_USD, HAIKU, ISTEK_TAVAN_USD, KOSU_ISTEK_TAVANI, MAX_TOKENS_TAVANI, OPUS,
+  PLATFORM_GUNLUK_TAVAN_USD, ROLLER, SONNET, istekEnKotuUsd, maliyetUsd, rolIstegi,
+} from '../supabase/functions/claude-proxy/model-rol.js';
+import { oku, kodKos } from './n8n-taklit.mjs';
+
+const INDEX = fs.readFileSync(new URL('../supabase/functions/claude-proxy/index.ts', import.meta.url), 'utf8');
+const GOC = fs.readFileSync(new URL('../supabase/migrations/0100_ai_harcama_kapisi.sql', import.meta.url), 'utf8');
+
+// ── sahte veritabanı (rpc) + sahte Anthropic istemcisi ──────────────────────────────────────────────
+function duzenek({ karar = { izin: true, sebep: null, kosu_id: 101 }, rpcHata = null, rpcAtar = false, kayitHata = null } = {}) {
+  const cagri = { rpc: [], create: 0, stream: 0, kayit: [], gunluk: [] };
+  const rpc = async (ad, p) => {
+    cagri.rpc.push({ ad, p });
+    if (ad === 'ai_kosu_ac') {
+      if (rpcAtar) throw new Error('ağ yok');
+      if (rpcHata) return { data: null, error: { message: rpcHata } };
+      return { data: [karar], error: null };
+    }
+    if (ad === 'ai_istek_kaydet') {
+      cagri.kayit.push(p);
+      return kayitHata ? { data: null, error: { message: kayitHata } } : { data: 9001, error: null };
+    }
+    throw new Error(`beklenmeyen rpc: ${ad}`);
+  };
+  let saat = 1000;
+  const kapi = harcamaKapisiKur({ rpc, saat: () => (saat += 250), gunluk: (o) => cagri.gunluk.push(o) });
+  const usage = { input_tokens: 1000, output_tokens: 500, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  const istemci = {
+    messages: {
+      create: async (req) => { cagri.create++; return { content: [{ type: 'text', text: 'ok' }], usage, model: req.model }; },
+      stream: (req) => {
+        cagri.stream++;
+        const olaylar = [
+          { type: 'message_start', message: { usage: { input_tokens: 2000, output_tokens: 1 } } },
+          { type: 'content_block_delta', delta: { type: 'text_delta', text: 'merhaba' } },
+          { type: 'message_delta', usage: { output_tokens: 300 } },
+          { type: 'message_stop' },
+        ];
+        return { async *[Symbol.asyncIterator]() { for (const o of olaylar) yield o; }, abort() { return 'durdu'; } };
+      },
+    },
+  };
+  return { kapi, istemci, cagri };
+}
+const sohbet = { yol: 'chat', ownerId: 'o-1', plan: 'pro', rol: 'sohbet', maxTokens: 8000 };
+const istek = (k = {}) => ({ ...rolIstegi('sohbet', { maxTokens: 8000 }), messages: [], ...k });
+
+// ── KIRMIZI: izin yok → model isteği 0 ─────────────────────────────────────────────────────────────
+for (const sebep of ['ai_kill_switch', 'gunluk_kosu_tavani', 'isletme_gunluk_tavan', 'platform_gunluk_tavan', 'istek_tavani']) {
+  test(`kırmızı · ${sebep} → istemci yok, Anthropic isteği 0, ret günlüğe`, async () => {
+    const { kapi, istemci, cagri } = duzenek({ karar: { izin: false, sebep, kosu_id: null } });
+    assert.equal(await kapi.ac(istemci, sohbet), null);
+    assert.equal(cagri.create + cagri.stream, 0);
+    assert.deepEqual(cagri.gunluk.map((g) => g.sebep), [sebep]);
+  });
+}
+
+test('kırmızı · karar okunamıyor (rpc hatası / ağ yok / boş cevap) → fail-closed, istek 0', async () => {
+  for (const ayar of [{ rpcHata: 'function ai_kosu_ac does not exist' }, { rpcAtar: true }, { karar: null }, { karar: { izin: true, kosu_id: null } }]) {
+    const { kapi, istemci, cagri } = duzenek(ayar);
+    assert.equal(await kapi.ac(istemci, sohbet), null, JSON.stringify(ayar));
+    assert.equal(cagri.create, 0);
+  }
+});
+
+test('kırmızı · K41 istemci yok (bayrak kapalı) → kapı veritabanına bile sormaz', async () => {
+  const { kapi, cagri } = duzenek();
+  assert.equal(await kapi.ac(null, sohbet), null);
+  assert.equal(cagri.rpc.length, 0);
+});
+
+// ── izin → tek koşu, istek başına maliyet kaydı ───────────────────────────────────────────────────
+test('izin: ai_kosu_ac parametreleri tek yerden (plan tavanı · platform tavanı · max tokens · en kötü $)', async () => {
+  const { kapi, istemci, cagri } = duzenek();
+  await kapi.ac(istemci, { yol: 'onboard', ownerId: 'o-2', plan: 'business', rol: 'plan', maxTokens: 64000 });
+  const p = cagri.rpc[0].p;
+  assert.equal(cagri.rpc[0].ad, 'ai_kosu_ac');
+  assert.equal(p.p_owner_id, 'o-2');
+  assert.equal(p.p_yol, 'onboard');
+  assert.equal(p.p_model, OPUS);
+  assert.equal(p.p_max_tokens, 32000, '64.000 isteyen plan rolü Opus tavanına (32.000) kırpılır');
+  assert.equal(p.p_isletme_tavan_usd, GUNLUK_TAVAN_USD.business);
+  assert.equal(p.p_platform_tavan_usd, PLATFORM_GUNLUK_TAVAN_USD);
+  assert.equal(p.p_istek_en_kotu_usd, 0.64);
+  // bilinmeyen plan → en düşük tavan
+  const b = duzenek();
+  await b.kapi.ac(b.istemci, { ...sohbet, plan: 'yok-boyle-plan' });
+  assert.equal(b.cagri.rpc[0].p.p_isletme_tavan_usd, GUNLUK_TAVAN_USD.free);
+});
+
+test('izin: create → Anthropic 1 + ai_istek_kaydet 1 (resmi fiyatla $, kosu_id, sonuç, süre)', async () => {
+  const { kapi, istemci, cagri } = duzenek();
+  const a = await kapi.ac(istemci, sohbet);
+  const res = await a.messages.create(istek());
+  assert.equal(res.content[0].text, 'ok');
+  assert.equal(cagri.create, 1);
+  assert.equal(cagri.kayit.length, 1);
+  const k = cagri.kayit[0];
+  assert.equal(k.p_kosu_id, 101);
+  assert.equal(k.p_owner_id, 'o-1');
+  assert.equal(k.p_yol, 'chat');
+  assert.equal(k.p_model, SONNET);
+  assert.equal(k.p_sonuc, 'tamam');
+  assert.equal(k.p_cost_usd, maliyetUsd({ input_tokens: 1000, output_tokens: 500 }, SONNET));
+  assert.equal(k.p_cost_usd, 0.007); // 1000×2 + 500×10 = 7000 / 1M
+  assert.ok(k.p_sure_ms > 0);
+});
+
+test('stream: olaylar aynen geçer, usage olaylardan toplanır, bitince tek kayıt', async () => {
+  const { kapi, istemci, cagri } = duzenek();
+  const a = await kapi.ac(istemci, sohbet);
+  const s = a.messages.stream(istek(), { signal: undefined });
+  const tipler = [];
+  for await (const ev of s) tipler.push(ev.type);
+  assert.deepEqual(tipler, ['message_start', 'content_block_delta', 'message_delta', 'message_stop']);
+  assert.equal(s.abort(), 'durdu', 'akışın kendi yöntemleri geçer');
+  assert.equal(cagri.kayit.length, 1);
+  assert.equal(cagri.kayit[0].p_sonuc, 'tamam');
+  assert.equal(cagri.kayit[0].p_cost_usd, maliyetUsd({ input_tokens: 2000, output_tokens: 300 }, SONNET));
+});
+
+test('stream: tüketici erken çıkarsa (break) kayıt yine yazılır, sonuç "yarida"', async () => {
+  const { kapi, istemci, cagri } = duzenek();
+  const a = await kapi.ac(istemci, sohbet);
+  for await (const ev of a.messages.stream(istek())) { if (ev.type === 'message_start') break; }
+  assert.equal(cagri.kayit.length, 1);
+  assert.equal(cagri.kayit[0].p_sonuc, 'yarida');
+  assert.equal(cagri.kayit[0].p_cost_usd, maliyetUsd({ input_tokens: 2000, output_tokens: 1 }, SONNET));
+});
+
+test('create hata verirse kayıt "hata" yazılır ve hata yukarı geçer', async () => {
+  const { kapi, cagri } = duzenek();
+  const bozuk = { messages: { create: async () => { throw new Error('529 overloaded'); } } };
+  const a = await kapi.ac(bozuk, sohbet);
+  await assert.rejects(a.messages.create(istek()), /529/);
+  assert.equal(cagri.kayit[0].p_sonuc, 'hata');
+});
+
+// ── koşu sınırları: model · max_tokens · istek sayısı ───────────────────────────────────────────
+test('kırmızı · koşu açılan modelden başka model / daha büyük max_tokens → HarcamaRetHatasi, istek 0', async () => {
+  const { kapi, istemci, cagri } = duzenek();
+  const a = await kapi.ac(istemci, sohbet);
+  await assert.rejects(a.messages.create(istek({ model: OPUS })), (e) => e instanceof HarcamaRetHatasi && e.sebep === 'model_kosu_disi');
+  await assert.rejects(a.messages.create(istek({ max_tokens: 8001 })), (e) => e.sebep === 'max_tokens_kosu_disi');
+  await assert.rejects(a.messages.create(istek({ max_tokens: undefined })), (e) => e.sebep === 'max_tokens_kosu_disi');
+  assert.throws(() => a.messages.stream(istek({ model: HAIKU })), (e) => e.sebep === 'model_kosu_disi');
+  assert.equal(cagri.create + cagri.stream, 0);
+});
+
+test(`kırmızı · koşu başı en çok ${KOSU_ISTEK_TAVANI} istek (lX9YlG3M :395 cost per run)`, async () => {
+  const { kapi, istemci, cagri } = duzenek();
+  const a = await kapi.ac(istemci, sohbet);
+  for (let i = 0; i < KOSU_ISTEK_TAVANI; i++) await a.messages.create(istek());
+  await assert.rejects(a.messages.create(istek()), (e) => e.sebep === 'kosu_istek_tavani');
+  assert.equal(cagri.create, KOSU_ISTEK_TAVANI);
+  assert.equal(KOSU_ISTEK_TAVANI, 2);
+  assert.match(INDEX, /for \(let iter = 0; iter < 2; iter\+\+\)/, '/chat araç döngüsü 2 tur (tavanın dayanağı)');
+});
+
+test('kırmızı · koşu kaydı yazılamazsa sonraki koşu açılmaz (denetimsiz harcama yok)', async () => {
+  const { kapi, istemci, cagri } = duzenek({ kayitHata: 'permission denied' });
+  const a = await kapi.ac(istemci, sohbet);
+  await a.messages.create(istek());
+  assert.equal(await kapi.ac(istemci, sohbet), null);
+  assert.equal(cagri.gunluk.at(-1).sebep, 'kayit_yazilamadi');
+  assert.equal(cagri.create, 1);
+});
+
+// ── model-rol.js tavanları (tek yer) ↔ 0100 ────────────────────────────────────────────────────────
+test('max tokens: her rol tavanın altında, istek başı en kötü $ ≤ ISTEK_TAVAN_USD, SQL kopyası aynı', () => {
+  for (const [rol, r] of Object.entries(ROLLER)) {
+    for (const mt of [1, 400, 8000, 64000, 1e6]) {
+      const q = rolIstegi(rol, { maxTokens: mt });
+      assert.ok(q.max_tokens <= MAX_TOKENS_TAVANI[r.model], `${rol} ${mt} → ${q.max_tokens}`);
+      assert.ok(istekEnKotuUsd(q.model, q.max_tokens) <= ISTEK_TAVAN_USD, `${rol} ${mt}`);
+    }
+  }
+  assert.equal(rolIstegi('sohbet', { maxTokens: 8000 }).max_tokens, 8000, '/chat bugünkü sınırı korunur');
+  assert.equal(rolIstegi('plan', { maxTokens: 64000 }).max_tokens, 32000);
+  assert.equal(rolIstegi('taslak', { maxTokens: 400 }).max_tokens, 400);
+  assert.equal(istekEnKotuUsd(OPUS, 32000), 0.64);
+  const sql = GOC.match(/v_istek_tavan numeric := ([0-9.]+);/);
+  assert.ok(sql, '0100 v_istek_tavan yok');
+  assert.equal(Number(sql[1]), ISTEK_TAVAN_USD);
+});
+
+test('0100: başlangıç değerleri (kill switch açık · koşu tavanı 1) · fail-closed · kiracıya yetki yok', () => {
+  assert.match(GOC, /\('ai_harcama_enabled',\s+'true'::jsonb/);
+  assert.match(GOC, /\('ai_gunluk_kosu_tavani', '1'::jsonb/);
+  assert.match(GOC, /when coalesce\(v_acik, 'false'::jsonb\) <> 'true'::jsonb\s+then 'ai_kill_switch'/);
+  assert.match(GOC, /else 0 end;/, 'tavan sayı değilse 0 → ret');
+  for (const f of ['ai_kosu_ac', 'ai_istek_kaydet', 'ai_harcama_ozet', 'recla_ai_kill_switch', 'recla_ai_kosu_tavani']) {
+    assert.match(GOC, new RegExp(`revoke all on function ${f}\\([^)]*\\)\\s+from public, anon, authenticated;`), f);
+    assert.match(GOC, new RegExp(`grant execute on function ${f}\\([^)]*\\)\\s+to service_role;`), f);
+  }
+  // 0055 kısıtındaki dört anahtar korunur
+  for (const k of ['send_enabled', 'outreach_engine_enabled', 'call_engine_enabled', 'lead_search_enabled']) assert.ok(GOC.includes(`'${k}'`), k);
+});
+
+// ── claude-proxy: kill switch girişli yöneticide · Gemini (işletme anahtarı) de durur ───────────────
+test('kill switch düğmesi yalnız girişli yönetici: /admin/ai-kill, JWT + SUPER_ADMIN kapısından SONRA', () => {
+  const bas = INDEX.indexOf('async function handleAdmin(');
+  const yonetici = INDEX.indexOf('if (!SUPER_ADMIN_EMAILS.has(email)) return err("not an admin", 403);', bas);
+  const dugme = INDEX.indexOf('if (resource === "ai-kill") {', bas);
+  assert.ok(bas > 0 && yonetici > bas && dugme > yonetici, 'ai-kill bloğu yönetici kapısından sonra değil');
+  const blok = INDEX.slice(dugme, INDEX.indexOf('if (resource === "upgrade-requests")', dugme));
+  assert.match(blok, /admin\.rpc\("recla_ai_kill_switch", \{ p_acik: body\.acik, p_sebep: sebep, p_kim: email \}\)/);
+  assert.match(blok, /admin\.rpc\("recla_ai_kosu_tavani", \{ p_tavan: body\.kosu_tavani, p_sebep: sebep, p_kim: email \}\)/);
+  assert.match(blok, /if \(!sebep\) return err\("sebep zorunlu", 400\)/);
+  assert.equal((INDEX.match(/recla_ai_kill_switch/g) || []).length, 1, 'kill switch başka yerden çevrilmez');
+});
+
+function islev(imza) {
+  const b = INDEX.indexOf(imza);
+  assert.ok(b >= 0, imza);
+  return INDEX.slice(b, INDEX.indexOf('\n}\n', b) + 2);
+}
+function geminiKur(acik) {
+  const sayac = { fetch: 0 };
+  const js = stripTypeScriptTypes(islev('async function geminiGenerate(') + '\n' + islev('async function* geminiChatStream('));
+  const fab = new Function('fetch', 'aiAcikMi', 'maskeKur', 'GEMINI_MODEL_FAST', 'console',
+    `${js}\nreturn { geminiGenerate, geminiChatStream };`);
+  const maske = () => ({ kaydet() {}, metin: (x) => x, derin: (x) => x, akis: () => ({}), kapi: (x) => ({ metin: x, bozuk: 0 }) });
+  const f = fab(async () => { sayac.fetch++; return new Response('{}', { status: 500 }); }, async () => acik, maske, 'm',
+    { log() {}, warn() {}, error() {} });
+  return { ...f, sayac };
+}
+test('kırmızı · kill switch kapalı → işletme anahtarıyla Gemini isteği de 0 (geminiGenerate + geminiChatStream)', async () => {
+  const k = geminiKur(false);
+  assert.equal(await k.geminiGenerate({ user: 'u', apiKey: 'isletme' }), null);
+  const olay = [];
+  for await (const e of k.geminiChatStream({ model: 'm', systemInstruction: 's', contents: [], tools: [], apiKey: 'isletme' })) olay.push(e);
+  assert.equal(k.sayac.fetch, 0);
+  assert.match(olay[0].error, /kill switch/);
+  const acik = geminiKur(true); // karşı örnek: açıkken istek gider (test boş değil)
+  await acik.geminiGenerate({ user: 'u', apiKey: 'isletme' });
+  assert.equal(acik.sayac.fetch, 1);
+});
+
+test('aiAcikMi fail-closed: hata · satır yok · ağ yok · "true" metni → false; yalnız value === true açık', async () => {
+  const js = stripTypeScriptTypes(islev('async function aiAcikMi('));
+  const kur = (cevap) => new Function('createClient', 'SUPABASE_URL', 'SERVICE_KEY', 'console', `${js}\nreturn aiAcikMi;`)(
+    () => ({ from: (t) => ({ select: () => ({ eq: (k, v) => ({ maybeSingle: async () => {
+      assert.deepEqual([t, k, v], ['platform_flags', 'key', 'ai_harcama_enabled']);
+      if (cevap === 'atar') throw new Error('ağ yok');
+      return cevap;
+    } }) }) }) }), 'u', 'k', { warn() {} });
+  const durum = [];
+  for (const c of [{ data: null, error: { message: 'relation missing' } }, { data: null, error: null }, 'atar',
+    { data: { value: 'true' }, error: null }, { data: { value: false }, error: null }, { data: { value: true }, error: null }]) {
+    durum.push(await kur(c)());
+  }
+  assert.deepEqual(durum, [false, false, false, false, false, true]);
+});
+
+// ── n8n Cron Follow-up: Anthropic isteği yalnız kapının izin dalından ─────────────────────────────
+test('n8n cron-followup: Anthropic düğümüne tek yol Kapı → izin=true dalı; değerler model-rol.js ile aynı', () => {
+  const d = oku('cron-followup.json');
+  const dugum = (ad) => d.nodes.find((n) => n.name === ad);
+  const gelen = (ad) => Object.entries(d.connections).flatMap(([k, v]) => v.main.flatMap((dal, i) => dal.filter((h) => h.node === ad).map(() => `${k}#${i}`)));
+  assert.deepEqual(gelen('Recla takip mesaji yaz'), ['AI koşu izinli mi?#0']);
+  assert.deepEqual(gelen('AI koşu izinli mi?'), ['Kapı: AI koşu aç (0100)#0']);
+  assert.deepEqual(gelen('Kapı: AI koşu aç (0100)'), ['Stale lead secimi (TR uyum filtreli)#0']);
+  assert.deepEqual(gelen('Koşu kaydı (ai_istek_kaydet)'), ['Maliyet (resmi tarife)#0']);
+  assert.deepEqual(gelen('messages.out (followup draft, drafted)'), ['Metin var mı?#0']);
+  assert.equal((d.connections['AI koşu izinli mi?'].main[1] || []).length, 0, 'izin yoksa hiçbir düğüm');
+  assert.equal(dugum('Recla takip mesaji yaz').onError, 'continueRegularOutput', 'hata da kayda düşer');
+  const http = JSON.stringify(dugum('Recla takip mesaji yaz').parameters);
+  const kapi = dugum('Kapı: AI koşu aç (0100)').parameters.query;
+  const model = http.match(/model: '([^']+)'/)[1];
+  const mt = Number(http.match(/max_tokens: (\d+)/)[1]);
+  assert.match(kapi, new RegExp(`ai_kosu_ac\\(o\\.id, 'n8n-cron-followup', 'anthropic', '${model}', ${mt},`));
+  const vaka = kapi.match(/case o\.plan when 'business' then ([0-9.]+) when 'pro' then ([0-9.]+) else ([0-9.]+) end,\s+([0-9.]+), ([0-9.]+)\)/);
+  assert.ok(vaka, 'kapı sorgusu biçimi');
+  assert.deepEqual(vaka.slice(1, 4).map(Number), [GUNLUK_TAVAN_USD.business, GUNLUK_TAVAN_USD.pro, GUNLUK_TAVAN_USD.free]);
+  assert.equal(Number(vaka[4]), PLATFORM_GUNLUK_TAVAN_USD);
+  assert.equal(Number(vaka[5]), istekEnKotuUsd(model, mt));
+  assert.match(dugum('Koşu kaydı (ai_istek_kaydet)').parameters.query, new RegExp(`'n8n-cron-followup', '${model}'`));
+});
+
+test('n8n cron-followup maliyet düğümü: model-rol.js tarifesiyle aynı $, metin yoksa sonuç "hata"', async () => {
+  const d = oku('cron-followup.json');
+  const kod = d.nodes.find((n) => n.name === 'Maliyet (resmi tarife)').parameters.jsCode;
+  const tarife = FIYAT_TARIFE['claude-sonnet-4-6'];
+  const T = kod.match(/const T = \{ in: ([0-9.]+), cw: ([0-9.]+), cr: ([0-9.]+), out: ([0-9.]+) \};/);
+  assert.deepEqual(T.slice(1).map(Number), [tarife.in, tarife.cw, tarife.cr, tarife.out]);
+  const kos = (json) => kodKos(kod, { $json: json, $: () => ({ item: { json: { kosu_id: 7 } } }) });
+  const usage = { input_tokens: 900, output_tokens: 250, cache_read_input_tokens: 100 };
+  const iyi = await kos({ content: [{ text: 'Merhaba' }], usage });
+  assert.equal(iyi.json.cost_usd, maliyetUsd(usage, 'claude-sonnet-4-6'));
+  assert.equal(iyi.json.kosu_id, 7);
+  assert.equal(iyi.json.sonuc, 'tamam');
+  assert.equal(iyi.json.metin, 'Merhaba');
+  const kotu = await kos({ error: { message: '401' } });
+  assert.deepEqual([kotu.json.sonuc, kotu.json.cost_usd, kotu.json.metin], ['hata', 0, '']);
+});

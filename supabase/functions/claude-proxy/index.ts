@@ -60,6 +60,8 @@ import { leadTaslakAlanlari, leadYanitAlanlari, maskeKur } from "./maske.js";
 import {
   GEMINI_EGITIM_UYARISI, geminiAnahtari, gunlukTavanUsd, kullanimMaliyetli, rolIstegi, rolModeli,
 } from "./model-rol.js";
+// G20 · Recla parasıyla giden her Anthropic isteği: kill switch · günlük koşu/$ tavanı · koşu kaydı (0100).
+import { harcamaKapisiKur } from "./harcama-kapisi.js";
 // Uyum katmanı — İYS kapısı, m.8/2 yasal imza, KVKK adres filtresi.
 // owner_compliance 0047'den beri vardı ama bu dosya onu HİÇ okumuyordu.
 import {
@@ -179,7 +181,37 @@ const BRAVE_SEARCH_API_KEY = Deno.env.get("BRAVE_SEARCH_API_KEY") ?? "";
 // K41 (27 Eyl 2026): modül yükünde istemci KURULMAZ. anthropicKapi(yol)
 // yalnız ANTHROPIC_FALLBACK_ENABLED === "true" ve anahtar varken istemci
 // döner; aksi halde null + "[anthropic-kilit]" günlük satırı. Varsayılan kapalı.
-const anthropicKapi = anthropicKapisiKur({ olustur: (apiKey) => new Anthropic({ apiKey }) });
+const anthropicKapiHam = anthropicKapisiKur({ olustur: (apiKey) => new Anthropic({ apiKey }) });
+// G20 (6 Eki 2026): K41 açık olsa bile koşu veritabanı kararıyla açılır (0100 ai_kosu_ac): kill switch kapalı,
+// yolun bugünkü koşusu tavanda, işletme/platform günlük $ dolu ya da karar okunamıyorsa istemci yok (null) →
+// çağıran mevcut ANTHROPIC_KAPALI_YANIT yoluna düşer. Her istek sonrası maliyet events'e (ai.istek).
+// a0GjG6td ASR:5428-5431 "boundaries hard limits … audit everything … kill switch" · lX9YlG3M ASR:395 "cost per run".
+const harcamaKapisi = harcamaKapisiKur({
+  rpc: (ad: string, p: any) => createClient(SUPABASE_URL, SERVICE_KEY).rpc(ad, p) as any,
+});
+async function anthropicKapi(
+  yol: string,
+  k: { owner?: any; rol: string; maxTokens: number },
+): Promise<any | null> {
+  const ham = anthropicKapiHam(yol);
+  if (!ham) return null;
+  return await harcamaKapisi.ac(ham, { yol, ownerId: k.owner?.id ?? null, plan: k.owner?.plan ?? null, rol: k.rol, maxTokens: k.maxTokens });
+}
+
+// G20 · KILL SWITCH işletmenin kendi Gemini anahtarındaki yapay zekâyı da durdurur: para işletmenin, ama robot
+// "goes rogue or go south" (a0GjG6td ASR:5430) olursa durması gerekir. Bayrak 0100 platform_flags.ai_harcama_enabled;
+// satır yoksa / okunamazsa KAPALI (fail-closed). Düğme: /admin/ai-kill (girişli yönetici).
+async function aiAcikMi(): Promise<boolean> {
+  try {
+    const { data, error } = await createClient(SUPABASE_URL, SERVICE_KEY)
+      .from("platform_flags").select("value").eq("key", "ai_harcama_enabled").maybeSingle();
+    if (error) { console.warn(`[ai-kill] bayrak okunamadı → kapalı: ${error.message}`); return false; }
+    return (data as any)?.value === true;
+  } catch (e) {
+    console.warn(`[ai-kill] bayrak okunamadı → kapalı: ${String((e as Error)?.message ?? e)}`);
+    return false;
+  }
+}
 
 // Gemini Free helper — Recla Core ücretsiz beyin (Yusuf 2026-06-05).
 // Raw REST call; SDK Deno'da güvenilmez. System prompt + user prompt
@@ -196,6 +228,7 @@ async function geminiGenerate(opts: {
 }): Promise<{ text: string; usage: any } | null> {
   const key = opts.apiKey;
   if (!key) return null;
+  if (!(await aiAcikMi())) { console.warn("[ai-kill] yapay zekâ durduruldu → Gemini çağrısı 0"); return null; }
   const model = opts.model ?? GEMINI_MODEL_FAST;
   // KVKK (Google ücretsiz koşulu: kişisel bilgi gönderilmez): ad, telefon, e-posta, IG, site, not,
   // satış tutarı, ret jetonu yer tutucuya ([KISI_1] …) çevrilir; cevapta gerçek değere döner.
@@ -313,6 +346,10 @@ async function* geminiChatStream(opts: {
   const key = opts.apiKey;
   if (!key) {
     yield { type: "error", error: "işletmenin Gemini anahtarı yok" };
+    return;
+  }
+  if (!(await aiAcikMi())) {
+    yield { type: "error", error: "yapay zekâ durduruldu (kill switch)" };
     return;
   }
   // KVKK: geminiGenerate ile aynı maske. Sohbet geçmişindeki araç sonuçları (lead listesi, lead
@@ -897,6 +934,7 @@ async function callClaude(opts: {
   geminiKey?: string; // v365: BYO owner.meta.api_keys.gemini — çağıran geçirir (master anahtar yok)
   sandbox?: boolean;  // v369: true ise Anthropic'e gitme (test modu sıfır maliyet)
   kisisel?: any[];    // KVKK: gövdedeki lead satırları → geminiGenerate maskesi
+  owner?: any;        // G20: harcama kapısı (işletme günlük $ tavanı + koşu kaydı) için { id, plan }
 }) {
   // Gemini yalnız işletmenin kendi anahtarıyla (ortak ücretsiz anahtar yok); yoksa rolün Claude modeli.
   if (opts.geminiKey) {
@@ -922,7 +960,7 @@ async function callClaude(opts: {
   // v369: Test modu — Anthropic'e gitme, kısa mock döndür.
   if (opts.sandbox) return SANDBOX_MOCK_REPLY;
   // K41: ücretli düşüş kapalıysa çağrı yok; çağıran sabit yanıtı gösterir.
-  const anthropic = anthropicKapi("callClaude");
+  const anthropic = await anthropicKapi("callClaude", { owner: opts.owner, rol: opts.rol, maxTokens: opts.maxTokens ?? 1024 });
   if (!anthropic) throw new AnthropicKapaliHatasi("callClaude");
   const res = await (anthropic as any).messages.create({
     ...rolIstegi(opts.rol, { maxTokens: opts.maxTokens ?? 1024 }),
@@ -2253,7 +2291,7 @@ async function executeReclaTool(
             ownerBlock,
             user: userPrompt,
             geminiKey: ownerGeminiKey(ctx.owner),
-            sandbox: isSandbox(ctx.owner),
+            sandbox: isSandbox(ctx.owner), owner: ctx.owner,
             kisisel: [lead],
           });
         } catch (e) {
@@ -2792,14 +2830,14 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
                 hamDraft = await callClaude({
                   rol: "taslak", system: draftSys, ownerBlock: ownerBlk,
                   user: userPrompt, geminiKey: ownerGeminiKey(ctx.owner),
-                  sandbox: isSandbox(ctx.owner), kisisel: [lead],
+                  sandbox: isSandbox(ctx.owner), owner: ctx.owner, kisisel: [lead],
                 });
               }
             } else {
               hamDraft = await callClaude({
                 rol: "taslak", system: draftSys, ownerBlock: ownerBlk,
                 user: userPrompt, geminiKey: ownerGeminiKey(ctx.owner),
-                sandbox: isSandbox(ctx.owner), kisisel: [lead],
+                sandbox: isSandbox(ctx.owner), owner: ctx.owner, kisisel: [lead],
               });
             }
             } catch (e) {
@@ -3335,6 +3373,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // Iter cap 3 → 2: Recla 1. iter'da tool çağırsın, 2. iter'da
         // analiz et + ya bitir ya 1 ek tool. 3. iter Yusuf testinde sadece
         // ek thinking yapıyordu, satışa katkısı yoktu. Hız > marka tutarlılığı.
+        let chatKosu: any = undefined; // G20: tur başına tek koşu (lX9YlG3M ASR:395 "cost per run")
         for (let iter = 0; iter < 2; iter++) {
           if (chatTimedOut) break;
           // v369: Sandbox modunda Anthropic'e gitme garantisi. İki guard:
@@ -3521,7 +3560,8 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           //   Effort), tool sonucunu analiz edip karar verir.
           // K41: ücretli düşüş kapalı → Anthropic akışı yok, sabit yanıtla bitir
           // (Gemini fail ya da iter 1 analizi; sandbox dalıyla aynı biçim).
-          const anthropic = anthropicKapi("chat");
+          if (chatKosu === undefined) chatKosu = await anthropicKapi("chat", { owner, rol: "sohbet", maxTokens: 8000 });
+          const anthropic = chatKosu;
           if (!anthropic) {
             if (iter === 0) send("text_start", {});
             send("text", { delta: iter > 0 ? `\n\n${ANTHROPIC_KAPALI_YANIT}` : ANTHROPIC_KAPALI_YANIT });
@@ -4133,7 +4173,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
         }
 
         // K41: Gemini düştüyse ve sandbox değilse ücretli kapıya bir kez sor.
-        const anthropic = (!geminiOk && !isSandbox(owner)) ? anthropicKapi("onboard") : null;
+        const anthropic = (!geminiOk && !isSandbox(owner)) ? await anthropicKapi("onboard", { owner, rol: "plan", maxTokens: 64000 }) : null;
         if (!geminiOk && isSandbox(owner)) {
           // v369: Sandbox + Gemini fail → Anthropic'e gitme. Mock plan üret
           // ki onboarding ekranı kilitli kalmasın. Kullanıcı modu kapatınca
@@ -5371,7 +5411,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
           console.log(`[wa-cmd] Sandbox mock (Anthropic skip)`);
         }
         // K41: ücretli düşüş kapalı → sahibe sabit yanıt, Anthropic çağrısı yok.
-        const anthropic = !replyTxt ? anthropicKapi("wa-cmd") : null;
+        const anthropic = !replyTxt ? await anthropicKapi("wa-cmd", { owner: ownerByWa, rol: "sohbet", maxTokens: 400 }) : null;
         if (!replyTxt && !anthropic) replyTxt = ANTHROPIC_KAPALI_YANIT;
         if (!replyTxt) {
           const resp = await anthropic!.messages.create({
@@ -5481,7 +5521,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
   try {
     const { data: ownerRow } = await admin
       .from("owners")
-      .select("id, business_name, product_name, icp, tone, meta")
+      .select("id, business_name, product_name, icp, tone, plan, meta")
       .eq("id", ownerId).maybeSingle();
     const { data: leadRow } = await admin
       .from("leads")
@@ -5518,7 +5558,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
       console.log(`[inbound-reply-draft] Sandbox mock (Anthropic skip)`);
     }
     // K41: ücretli düşüş kapalı → taslak üretilmez (lead'e sabit metin gitmez).
-    const anthropic = !draftTxt ? anthropicKapi("inbound-reply-draft") : null;
+    const anthropic = !draftTxt ? await anthropicKapi("inbound-reply-draft", { owner: ownerRow ?? { id: ownerId }, rol: "yanit", maxTokens: 400 }) : null;
     if (!draftTxt && anthropic) {
       const draftResp = await anthropic.messages.create({
         ...(rolIstegi("yanit", { maxTokens: 400 }) as any), // model-rol.js
@@ -5581,6 +5621,37 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
 
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const resource = sub[0];
+
+  // G20 · YAPAY ZEKÂ KILL SWITCH — yalnız girişli yönetici (yukarıdaki JWT + SUPER_ADMIN_EMAILS kapısı).
+  // a0GjG6td ASR:5430-5431 "make sure you have a kill switch available not available to everyone … make sure it's
+  // available to you and easy so make sure you have to log in to somewhere to press that kill switch".
+  //   GET  → bugünkü durum (açık mı · koşu tavanı · koşu/ret sayısı · platform $)
+  //   POST { acik: false, sebep }        → Recla parasıyla + işletme anahtarıyla yapay zekâ çağrısı 0
+  //   POST { kosu_tavani: n, sebep }     → yol başına günlük koşu tavanı (ilk canlı koşu 1, YV7bVCQO ASR:48)
+  // Her çevirme events'e (platform.ai_kill_switch · platform.ai_kosu_tavani), kim = giriş e-postası.
+  if (resource === "ai-kill") {
+    if (req.method === "GET") {
+      const { data, error } = await admin.rpc("ai_harcama_ozet", { p_owner_id: null });
+      if (error) return err(`ai_harcama_ozet okunamadı (0100 uygulandı mı?): ${error.message}`, 503);
+      return json({ ok: true, durum: Array.isArray(data) ? data[0] : data });
+    }
+    if (req.method === "POST") {
+      const sebep = typeof body?.sebep === "string" ? body.sebep.trim().slice(0, 300) : "";
+      if (!sebep) return err("sebep zorunlu", 400);
+      if (typeof body?.acik === "boolean") {
+        const { data, error } = await admin.rpc("recla_ai_kill_switch", { p_acik: body.acik, p_sebep: sebep, p_kim: email });
+        if (error) return err(error.message, 500);
+        return json({ ok: true, ai_harcama_enabled: Array.isArray(data) ? data[0] : data });
+      }
+      if (Number.isInteger(body?.kosu_tavani) && body.kosu_tavani >= 0) {
+        const { data, error } = await admin.rpc("recla_ai_kosu_tavani", { p_tavan: body.kosu_tavani, p_sebep: sebep, p_kim: email });
+        if (error) return err(error.message, 500);
+        return json({ ok: true, ai_gunluk_kosu_tavani: Array.isArray(data) ? data[0] : data });
+      }
+      return err("acik (boolean) ya da kosu_tavani (0+ tam sayı) gerekli", 400);
+    }
+    return err("method not allowed", 405);
+  }
 
   if (resource === "upgrade-requests") {
     if (req.method === "GET") {
@@ -6110,7 +6181,7 @@ Deno.serve(async (req) => {
       const admin = createClient(SUPABASE_URL, SERVICE_KEY);
       const { data: o } = await admin
         .from("owners")
-        .select("id, business_name, product_name, icp, tone, meta, settings, channels(id, type, status, active)")
+        .select("id, business_name, plan, product_name, icp, tone, meta, settings, channels(id, type, status, active)")
         .eq("auth_user_id", user.id).single();
       if (!o) return err("owner not found", 404);
       const ownerSettings = (o as any).settings || {};
@@ -6172,7 +6243,7 @@ Deno.serve(async (req) => {
             txt = SANDBOX_MOCK_REPLY;
           }
           // K41: ücretli düşüş kapalı → takip taslağı üretilmez.
-          const anthropic = !txt ? anthropicKapi("followup") : null;
+          const anthropic = !txt ? await anthropicKapi("followup", { owner: o, rol: "taslak", maxTokens: 400 }) : null;
           if (!txt && anthropic) {
             const resp = await anthropic.messages.create({
               ...(rolIstegi("taslak", { maxTokens: 400 }) as any), // model-rol.js
@@ -6951,7 +7022,7 @@ Deno.serve(async (req) => {
                 txt = SANDBOX_MOCK_REPLY;
               }
               // K41: ücretli düşüş kapalı → takip taslağı üretilmez.
-              const anthropic = !txt ? anthropicKapi("cron-followup") : null;
+              const anthropic = !txt ? await anthropicKapi("cron-followup", { owner: o, rol: "taslak", maxTokens: 400 }) : null;
               if (!txt && anthropic) {
                 const resp = await anthropic.messages.create({
                   ...(rolIstegi("taslak", { maxTokens: 400 }) as any), // model-rol.js
@@ -7113,7 +7184,7 @@ Deno.serve(async (req) => {
             try {
               const { data: ownerRow } = await admin
                 .from("owners")
-                .select("business_name, product_name, icp, tone, meta")
+                .select("id, business_name, product_name, icp, tone, plan, meta")
                 .eq("id", ch.owner_id).maybeSingle();
               const { data: leadRow } = await admin
                 .from("leads")
@@ -7140,7 +7211,7 @@ Deno.serve(async (req) => {
                 draftTxt = SANDBOX_MOCK_REPLY;
               }
               // K41: ücretli düşüş kapalı → taslak üretilmez.
-              const anthropic = !draftTxt ? anthropicKapi("poll-inbound-draft") : null;
+              const anthropic = !draftTxt ? await anthropicKapi("poll-inbound-draft", { owner: ownerRow ?? { id: ch.owner_id }, rol: "yanit", maxTokens: 400 }) : null;
               if (!draftTxt && anthropic) {
                 const draftResp = await anthropic.messages.create({
                   ...(rolIstegi("yanit", { maxTokens: 400 }) as any), // model-rol.js
@@ -7232,7 +7303,7 @@ Deno.serve(async (req) => {
           tipText = "🧪 Test modu — örnek tip.";
         }
         // K41: ücretli düşüş kapalı → tip üretilmez (tip: null döner).
-        const anthropic = !tipText ? anthropicKapi("lead-tip") : null;
+        const anthropic = !tipText ? await anthropicKapi("lead-tip", { owner, rol: "hacim", maxTokens: 80 }) : null;
         if (!tipText && anthropic) {
           const resp = await anthropic.messages.create({
             ...(rolIstegi("hacim", { maxTokens: 80 }) as any), // model-rol.js
@@ -7303,7 +7374,7 @@ Deno.serve(async (req) => {
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
         geminiKey: ownerGeminiKey(owner),
-        sandbox: isSandbox(owner),
+        sandbox: isSandbox(owner), owner: owner,
         kisisel: [lead],
       });
       return json({ content });
@@ -7322,7 +7393,7 @@ Deno.serve(async (req) => {
         user: userPrompt,
         geminiKey: ownerGeminiKey(owner),
         maxTokens: 256,
-        sandbox: isSandbox(owner),
+        sandbox: isSandbox(owner), owner: owner,
         kisisel: [lead],
       });
       let parsed: any;
@@ -7374,7 +7445,7 @@ Deno.serve(async (req) => {
         ownerBlock: ownerSystemBlock(owner),
         user: userPrompt,
         geminiKey: ownerGeminiKey(owner),
-        sandbox: isSandbox(owner),
+        sandbox: isSandbox(owner), owner: owner,
         kisisel: [lead],
       });
       const handoff = content.includes("[OWNER]");

@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## TEST EDILMEDI — nasil dogrulanir\n\nBu dosya **hic calistirilmadi**: bu ortamda ne veritabani ne ag var.\n\n**On kosul:** `0044` · `0047` · `0048` · `n8n/0050_mail_path_prereq.sql`.\n**Ortam degiskeni:** `ANTHROPIC_API_KEY` (yalnizca ad).\n\n| # | Komut | Beklenen |\n|---|---|---|\n| 1 | `python3 -c \"import json;json.load(open('cron-followup.json'))\"` | hata yok |\n| 2 | n8n UI -> Import from File | 4 dugum + 1 sticky |\n| 3 | **Sorguyu tek basina kosur:** `Stale lead secimi (TR uyum filtreli)` dugumundeki SQL'i psql'e yapistir | hata yok; `email_suppressions`'ta olan hicbir adres cikmiyor |\n| 4 | Ret verilmis bir lead uret: `insert into email_suppressions(email,reason) values('x@y.z','unsubscribe');` + `update leads set status='reached', last_sent_at=now()-interval '5 days', email='x@y.z' where id='<L>';` sonra 3'u tekrarla | `<L>` sonucta **YOK** |\n| 5 | `update leads set status='unsubscribed', unsubscribed_at=now() where id='<L2>';` + 3 | `<L2>` sonucta **YOK** |\n| 6 | `update owners set robot_active=false where id='<O>';` + 3 | O'nun lead'leri sonucta **YOK** (kill switch ilk kez okunuyor) |\n| 7 | `delete from owner_compliance where owner_id='<O>';` + 3 | O'nun lead'leri sonucta **YOK** (m.8/2 alanlari olmadan taslak bile uretilmez) |\n| 8 | Workflow'u elle calistir (Execute Workflow) | `messages.status='drafted'` satirlari olusur — **`awaiting_approval` DEGIL** |\n| 8b | **Law 6 · 14 gun:** `update leads set last_sent_at=now()-interval '20 days' where id='<L3>';` + 3 | `<L3>` sonucta **YOK** (ders JyW8M2wX \"Day 14 equals nurture or close\"; sinir `interval '14 days'`, eskiden 30) |\n| 9 | Ayni gun ikinci kez calistir | ayni lead icin **ikinci taslak olusmaz** (NOT EXISTS korumasi) |\n| 10 | Geri alma | Workflow'u devre disi birak; eski `recla/n8n-workflows/cron-followup.json`'i yukle. DB yan etkisi: yalniz `messages` satirlari — `delete from messages where kind='followup' and status='drafted' and created_at > <T>;` |\n\n**KOSTURULAMADI:** Anthropic API sozlesmesi, n8n `queryReplacement`, cron zamanlamasi.\n\n⚠️ **`awaiting_approval` degisikligi:** eski dosya `messages.status='awaiting_approval'`\nyaziyordu. O deger `batch_status` enum'unda var, `message_status` enum'unda **YOK**\n[KANIT] `0001_init.sql:114` -> INSERT `invalid input value for enum` ile duserdi.\n`0044` onu bilerek eklemedi (geri alinamaz enum degeri). Bu yuzden `drafted` yazildi;\nonay kuyrugu `batches.status` ve `approvals` tablosunda yasar.",
+        "content": "## TEST EDILMEDI — nasil dogrulanir\n\nBu dosya **hic calistirilmadi**: bu ortamda ne veritabani ne ag var.\n\n**On kosul:** `0044` · `0047` · `0048` · `n8n/0050_mail_path_prereq.sql`.\n**Ortam degiskeni:** `ANTHROPIC_API_KEY` (yalnizca ad).\n\n| # | Komut | Beklenen |\n|---|---|---|\n| 1 | `python3 -c \"import json;json.load(open('cron-followup.json'))\"` | hata yok |\n| 2 | n8n UI -> Import from File | 4 dugum + 1 sticky |\n| 3 | **Sorguyu tek basina kosur:** `Stale lead secimi (TR uyum filtreli)` dugumundeki SQL'i psql'e yapistir | hata yok; `email_suppressions`'ta olan hicbir adres cikmiyor |\n| 4 | Ret verilmis bir lead uret: `insert into email_suppressions(email,reason) values('x@y.z','unsubscribe');` + `update leads set status='reached', last_sent_at=now()-interval '5 days', email='x@y.z' where id='<L>';` sonra 3'u tekrarla | `<L>` sonucta **YOK** |\n| 5 | `update leads set status='unsubscribed', unsubscribed_at=now() where id='<L2>';` + 3 | `<L2>` sonucta **YOK** |\n| 6 | `update owners set robot_active=false where id='<O>';` + 3 | O'nun lead'leri sonucta **YOK** (kill switch ilk kez okunuyor) |\n| 7 | `delete from owner_compliance where owner_id='<O>';` + 3 | O'nun lead'leri sonucta **YOK** (m.8/2 alanlari olmadan taslak bile uretilmez) |\n| 8 | Workflow'u elle calistir (Execute Workflow) | `messages.status='drafted'` satirlari olusur — **`awaiting_approval` DEGIL** |\n| 8b | **Law 6 · 14 gun:** `update leads set last_sent_at=now()-interval '20 days' where id='<L3>';` + 3 | `<L3>` sonucta **YOK** (ders JyW8M2wX \"Day 14 equals nurture or close\"; sinir `interval '14 days'`, eskiden 30) |\n| 9 | Ayni gun ikinci kez calistir | ayni lead icin **ikinci taslak olusmaz** (NOT EXISTS korumasi) |\n| 10 | Geri alma | Workflow'u devre disi birak; eski `recla/n8n-workflows/cron-followup.json`'i yukle. DB yan etkisi: yalniz `messages` satirlari — `delete from messages where kind='followup' and status='drafted' and created_at > <T>;` |\n\n**KOSTURULAMADI:** Anthropic API sozlesmesi, n8n `queryReplacement`, cron zamanlamasi.\n\n⚠️ **`awaiting_approval` degisikligi:** eski dosya `messages.status='awaiting_approval'`\nyaziyordu. O deger `batch_status` enum'unda var, `message_status` enum'unda **YOK**\n[KANIT] `0001_init.sql:114` -> INSERT `invalid input value for enum` ile duserdi.\n`0044` onu bilerek eklemedi (geri alinamaz enum degeri). Bu yuzden `drafted` yazildi;\nonay kuyrugu `batches.status` ve `approvals` tablosunda yasar.\n\n**G20 (6 Eki 2026) · harcama kapısı:** Anthropic isteğinden önce `Kapı: AI koşu aç (0100)` → `ai_kosu_ac` (kill switch `platform_flags.ai_harcama_enabled` · yol başına günlük koşu tavanı `ai_gunluk_kosu_tavani`, başlangıç **1** · işletme/platform günlük $). İzin yoksa istek **0**. Sonra `Maliyet (resmi tarife)` + `Koşu kaydı` → events `ai.istek`. Boş metinle taslak yazılmaz. Ön koşul: **0100 uygulanmış**. Sınama: `supabase/tests/ai_harcama_sinama.py`.",
         "height": 760,
         "width": 800,
         "color": 3
@@ -90,7 +90,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        640,
+        1080,
         300
       ],
       "onError": "continueRegularOutput"
@@ -100,7 +100,7 @@
         "operation": "executeQuery",
         "query": "-- Takip taslagi. ESKIDEN status='awaiting_approval' yaziliyordu; o deger\n-- message_status enum'unda YOK (batch_status'ta var) -> INSERT duserdi.\n-- [KANIT] 0001_init.sql:114 · analiz/04 §6.2 · 0044 §1 gerekcesi.\n-- 'drafted' = taslak; dispatcher yalniz 'queued' mesajlari gonderir, yani\n-- onay kapisi korunuyor.\n--\n-- NOT EXISTS: ayni lead icin acik bir taslak varken ikincisi uretilmesin\n-- (cron iki kez kosarsa ya da elle tetiklenirse mukerrer taslak olusmasin).\ninsert into messages (owner_id, lead_id, direction, content, status,\n                      channel_type, kind, system_id, created_at)\nselect $1::uuid, $2::uuid, 'out', $3::text, 'drafted',\n       'email', 'followup', $4::text, now()\n where not exists (\n   select 1 from messages m2\n    where m2.lead_id = $2::uuid\n      and m2.direction = 'out'\n      and m2.status in ('drafted', 'queued')\n      and m2.created_at > now() - interval '3 days')\nreturning id;",
         "options": {
-          "queryReplacement": "={{ [ $('Stale lead secimi (TR uyum filtreli)').item.json.owner_id, $('Stale lead secimi (TR uyum filtreli)').item.json.id, ($json.content && $json.content[0] ? $json.content[0].text : ''), $('Stale lead secimi (TR uyum filtreli)').item.json.system_id ] }}"
+          "queryReplacement": "={{ [ $('Stale lead secimi (TR uyum filtreli)').item.json.owner_id, $('Stale lead secimi (TR uyum filtreli)').item.json.id, $('Maliyet (resmi tarife)').item.json.metin, $('Stale lead secimi (TR uyum filtreli)').item.json.system_id ] }}"
         }
       },
       "id": "insert-draft",
@@ -108,7 +108,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        860,
+        1960,
         300
       ],
       "alwaysOutputData": true,
@@ -118,6 +118,101 @@
           "name": "Recla Supabase Postgres"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- G20 · YAPAY ZEKÂ HARCAMA KAPISI (0100 ai_kosu_ac) — Anthropic isteğinden ÖNCE, lead başına bir koşu.\n-- Kaynak izi: a0GjG6td ASR:5428-5431 \"boundaries hard limits … audit everything … kill switch\"\n--   YV7bVCQO ASR:48 \"set your daily limit temporarily to 1 and run the workflow once\" → yol başına günlük koşu tavanı\n--   (platform_flags.ai_gunluk_kosu_tavani, başlangıç 1): ilk gün tek lead'e taslak yazılır, kalanlar ai.ret.\n-- Değerler claude-proxy model-rol.js ile AYNI (test/ai-harcama-kapisi.test.mjs kilitler):\n--   işletme günlük $ GUNLUK_TAVAN_USD (free 0.10 · pro 0.30 · business 0.50) · platform 1.00 · istek en kötü\n--   300 token × 15 $/M (claude-sonnet-4-6 çıktı) = 0.0045. Kill switch kapalıysa / tavan doluysa izin=false → istek 0.\n-- $1 owner_id\nselect k.izin, k.sebep, k.kosu_id, k.yol_bugun, k.kosu_tavani\n  from owners o\n  cross join lateral ai_kosu_ac(o.id, 'n8n-cron-followup', 'anthropic', 'claude-sonnet-4-6', 300,\n         case o.plan when 'business' then 0.50 when 'pro' then 0.30 else 0.10 end,\n         1.00, 0.0045) k\n where o.id = $1::uuid;",
+        "options": {
+          "queryReplacement": "={{ [ $json.owner_id ] }}"
+        }
+      },
+      "name": "Kapı: AI koşu aç (0100)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        640,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.izin === true }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "AI koşu izinli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        860,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// G20 · koşu başı maliyet (lX9YlG3M ASR:395 \"the cost per run\"). Anthropic usage × resmi tarife.\n// Tarife: claude-proxy model-rol.js FIYAT_TARIFE['claude-sonnet-4-6'] ($ / 1M token; test/ai-harcama-kapisi.test.mjs kilitler)\n// Kaynak: https://platform.claude.com/docs/en/about-claude/pricing\nconst T = { in: 3, cw: 3.75, cr: 0.3, out: 15 };\nconst kapi = $('Kapı: AI koşu aç (0100)').item.json;\nconst r = $json || {};\nconst u = r.usage && typeof r.usage === 'object' ? r.usage : null;\nconst metin = Array.isArray(r.content) && r.content[0] && typeof r.content[0].text === 'string' ? r.content[0].text : '';\nconst usd = u ? ((u.input_tokens || 0) * T.in + (u.output_tokens || 0) * T.out\n  + (u.cache_read_input_tokens || 0) * T.cr + (u.cache_creation_input_tokens || 0) * T.cw) / 1e6 : 0;\nreturn { json: {\n  kosu_id: kapi.kosu_id,\n  usage: Object.assign({}, u || {}, { model: 'claude-sonnet-4-6', cost_usd: Math.round(usd * 1e5) / 1e5,\n    fiyat: 'https://platform.claude.com/docs/en/about-claude/pricing' }),\n  cost_usd: Math.round(usd * 1e5) / 1e5,\n  sonuc: u && metin ? 'tamam' : 'hata',\n  metin,\n} };"
+      },
+      "name": "Maliyet (resmi tarife)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- G20 · her Anthropic isteğinden SONRA koşu kaydı (0100 ai_istek_kaydet → events 'ai.istek').\n-- Günlük $ tavanı bu satırları toplar; kayıt yoksa harcama görünmez → düğüm hatası akışı durdurur (sessiz geçiş yok).\n-- $1 kosu_id · $2 owner_id · $3 usage (jsonb) · $4 cost_usd · $5 sonuc\nselect ai_istek_kaydet($1::bigint, $2::uuid, 'n8n-cron-followup', 'claude-sonnet-4-6', $3::jsonb, $4::numeric, $5::text, null) as istek_id;",
+        "options": {
+          "queryReplacement": "={{ [ $json.kosu_id, $('Stale lead secimi (TR uyum filtreli)').item.json.owner_id, JSON.stringify($json.usage), $json.cost_usd, $json.sonuc ] }}"
+        }
+      },
+      "name": "Koşu kaydı (ai_istek_kaydet)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        1520,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('Maliyet (resmi tarife)').item.json.metin !== '' }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Metin var mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        300
+      ]
     }
   ],
   "connections": {
@@ -136,7 +231,7 @@
       "main": [
         [
           {
-            "node": "Recla takip mesaji yaz",
+            "node": "Kapı: AI koşu aç (0100)",
             "type": "main",
             "index": 0
           }
@@ -144,6 +239,61 @@
       ]
     },
     "Recla takip mesaji yaz": {
+      "main": [
+        [
+          {
+            "node": "Maliyet (resmi tarife)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kapı: AI koşu aç (0100)": {
+      "main": [
+        [
+          {
+            "node": "AI koşu izinli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI koşu izinli mi?": {
+      "main": [
+        [
+          {
+            "node": "Recla takip mesaji yaz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Maliyet (resmi tarife)": {
+      "main": [
+        [
+          {
+            "node": "Koşu kaydı (ai_istek_kaydet)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Koşu kaydı (ai_istek_kaydet)": {
+      "main": [
+        [
+          {
+            "node": "Metin var mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metin var mı?": {
       "main": [
         [
           {
@@ -160,16 +310,18 @@
   },
   "meta": {
     "description": "Her sabah 09:00 TR. TR uyum surumu: secim sorgusuna email_suppressions + iys_consents(opt_out) + leads.unsubscribed_at + kill switch (robot_active, paused_at) + owner_compliance zorunlu alan kontrolu eklendi. Taslak status 'awaiting_approval' -> 'drafted' (enum'da olmayan deger duzeltildi).",
-    "version": "2.0-tr-uyum",
+    "version": "2.1-g20-harcama-kapisi",
     "test_edilmedi": "Bu dosya hic calistirilmadi (DB yok, ag yok). Dogrulama adimlari 'TEST EDILMEDI - nasil dogrulanir' sticky dugumunde.",
     "on_kosul_migration": [
       "supabase/migrations/0044_schema_baseline.sql",
       "supabase/migrations/0047_compliance_tr.sql",
       "supabase/migrations/0048_audit_killswitch.sql",
-      "recla-patch/n8n/0050_mail_path_prereq.sql"
+      "recla-patch/n8n/0050_mail_path_prereq.sql",
+      "supabase/migrations/0100_ai_harcama_kapisi.sql"
     ],
     "env_degisken_adlari": [
       "ANTHROPIC_API_KEY"
-    ]
+    ],
+    "g20": "6 Eki 2026: Anthropic isteği 0100 harcama kapısından geçer (kill switch · yol başına günlük koşu tavanı, başlangıç 1 · işletme/platform günlük $ · koşu kaydı ai.istek). Repo JSON; canlı import YOK."
   }
 }
