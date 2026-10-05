@@ -231,6 +231,10 @@
       "neden": "supabase/functions içinde kod paketi import adresi; istek gövdesi yok, kişisel veri gitmez"
     },
     {
+      "imza": "platform.claude.com",
+      "neden": "yalnız claude-proxy (main #143): resmi fiyat sayfasının adresi; belge yorumu ve kayıttaki fiyat kaynağı etiketi (model-rol.js FIYAT_KAYNAGI); istek gönderilmez, kişisel veri gitmez"
+    },
+    {
       "imza": "gmail.googleapis.com",
       "neden": "yalnız Channel Connect (canlıda aktif değil, n8n.sh liste 2 Eki) ve claude-proxy; proxy canlı dağıtımı bu ölçümde yok · AÇIK"
     },
