@@ -107,13 +107,16 @@ def coklu():
     A = r'(?:<a [^>]*>|\[)?'
     Z = r'(?:<\\?/a>|\]\([^)]*\))?'
     R = []
+    # C8 ikiz koruması (c32 olayı): bağ cümlesinin hemen arkasında fiyat satırı zaten varsa o da yutulur, satır iki kez basılmaz
+    IKIZ_TR = r'(?: ' + re.escape(ke.FIYAT_TR) + r')?'
+    IKIZ_EN = r'(?: ' + re.escape(ke.FIYAT_EN) + r')?'
     # C8 · METIN §3.3: fiyat soran okur döngüye girmez; "fiyat sayfasında yazılı" yerine fiyat satırı birebir (C7 ile aynı)
-    R += [('C8', ['cevap/*.html'], r'Fiyatın nasıl verildiği ' + A + r'fiyat sayfasında' + Z + r' yazılı\.', ke.FIYAT_TR)]
+    R += [('C8', ['cevap/*.html'], r'Fiyatın nasıl verildiği ' + A + r'fiyat sayfasında' + Z + r' yazılı\.' + IKIZ_TR, ke.FIYAT_TR)]
     # C8 EN eşi (test/iddia-esle: TR ve EN aynı sayıyı ve bağı taşır): EN "fiyat cevabına bak" cümlesi yerine FIYAT_EN birebir
-    R += [('C8', ['cevap/*.html'], r'What Recla charges is covered in ' + A + r'the pricing answer' + Z + r'\.', ke.FIYAT_EN),
-          ('C8', ['cevap/*.html'], r'For what the diagnosis and later work cost, see ' + A + r'the pricing answer' + Z + r'\.', ke.FIYAT_EN)]
+    R += [('C8', ['cevap/*.html'], r'What Recla charges is covered in ' + A + r'the pricing answer' + Z + r'\.' + IKIZ_EN, ke.FIYAT_EN),
+          ('C8', ['cevap/*.html'], r'For what the diagnosis and later work cost, see ' + A + r'the pricing answer' + Z + r'\.' + IKIZ_EN, ke.FIYAT_EN)]
     R += [('C8', ['cevap/*.html'], r"(?:Recla's general pricing is explained in|How later work is priced is explained in|The terms for later projects are in|"
-                                   r"Recla's price terms are laid out in|What later work costs is covered in|Recla's prices are spelled out in|Recla's own prices are covered in) " + A + r'(?:the answer on what GEO costs|the answer on GEO costs|the pricing answer)' + Z + r'\.',
+                                   r"Recla's price terms are laid out in|What later work costs is covered in|Recla's prices are spelled out in|Recla's own prices are covered in) " + A + r'(?:the answer on what GEO costs|the answer on GEO costs|the pricing answer)' + Z + r'\.' + IKIZ_EN,
            ke.FIYAT_EN)]
     R += [('C8', ['cevap/*.html'], r"For Recla's prices, read " + A + r'the answer on what GEO and automation cost' + Z + r'\. (?=The monthly subscription fee)', '')]
     # C19 EN eşi (iddia-esle TR/EN eşliği): TR «Kurucusu Yusuf İslam Aydın.» cümlesinin karşılığı; "About sayfasında" cümlesi çıkar
