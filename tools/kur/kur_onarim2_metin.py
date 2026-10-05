@@ -88,6 +88,10 @@ def yamalar():
                'hizmet <a href="/#teshis-formu">on beş dakikalık ücretsiz teşhis</a>. Teşhiste adının yapay zekâ cevaplarında geçip geçmediği de ölçülür.'),
               ('C11', f, 'hizmet <a href=\\"/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki\\">görünürlük teşhisi<\\/a>.',
                'hizmet <a href=\\"/#teshis-formu\\">on beş dakikalık ücretsiz teşhis<\\/a>. Teşhiste adının yapay zekâ cevaplarında geçip geçmediği de ölçülür.')]
+    # S6 (03-ANAYASA "her yerde her yeri gezebilmeliyim") · K11 sonrası /p/sigma-center'ın tek bağı #basvur'du: Recla'ya dönüş yolu 0.
+    #   Öteki iş ortağı sayfalarının alt bilgisindeki biçim (zincir/pcssoft · zincir/cryptohighway: düz «recla.app» bağı); yeni cümle 0.
+    Y += [('S6', 'p/sigma-center/index.html', 'Osmangazi, Bursa</p><p><span data-i18n="k44">',
+           'Osmangazi, Bursa</p><p><a href="/">recla.app</a></p><p><span data-i18n="k44">')]
     return Y
 
 
