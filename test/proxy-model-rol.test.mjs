@@ -221,9 +221,10 @@ test('health: Anthropic kapısı Core grubunda, yapay zekâ yolu ayrı alanda; s
   assert.doesNotMatch(KAYNAK, /Gemini yanıt vermedi/);
 });
 
-test('gemini-ping yeni yönetici istemcisi açmaz: düz service istemcisi sayısı main ile aynı, sahip satırı kullanıcı jetonuyla', () => {
+test('gemini-ping yeni yönetici istemcisi açmaz: düz service istemcisi sayısı main\'den fazla değil, sahip satırı kullanıcı jetonuyla', () => {
   const duz = (s) => (kodSatirlari(s).join('\n').match(/createClient\(SUPABASE_URL, SERVICE_KEY\);/g) ?? []).length;
-  if (ESKI) assert.equal(duz(KAYNAK), duz(ESKI));
+  // main'den FAZLA değil (#118 birleşince bu sayı düşer; eşitlik birleşik ağaçta yanlış kırmızı verirdi).
+  if (ESKI) assert.ok(duz(KAYNAK) <= duz(ESKI), `düz service istemcisi ${duz(KAYNAK)} > main ${duz(ESKI)}`);
   const ping = KAYNAK.slice(KAYNAK.indexOf('segments[1] === "gemini-ping"'), KAYNAK.indexOf('segments[1] === "manual-send"'));
   assert.match(ping, /await userClient\.from\("owners"\)\.select\("meta"\)\.eq\("auth_user_id", user\.id\)/);
   assert.doesNotMatch(ping, /pingAdmin/);
