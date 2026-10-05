@@ -2004,6 +2004,12 @@ def uret(hedef=None, sessiz=False):
     for kalip, sebep in BASILMAZ:
         if kalip.search(katla("\n".join(satir))):
             dur("llms.txt cevap satırlarında basılmaz metin: %s" % sebep)
+    # 5 Eki (#139 3. tur ◐): yayımlanan llms.txt'nin tamamı satış ad kümesiyle (kur_log AD KURALI) YAZIMDAN ÖNCE taranır; kapı kur_r'da
+    # bir basım geriden geliyordu (kur_cevap llms.txt'yi kur_r'dan sonra yazar).
+    import kur_log as _KL
+    _ad = _KL.ad_metin_sorunlari(llms)
+    if _ad:
+        dur("llms.txt: %s" % _ad[0])
     # hepsi kapılardan geçti: yazım en sonda
     for ad, doc, S in son:
         p = hedef/ad
