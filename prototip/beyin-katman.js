@@ -54,7 +54,7 @@
   function sayi(n) { return n == null ? "████" : Number(n).toLocaleString(dil() === "en" ? "en-GB" : "tr-TR"); }
   function saat(iso) { return new Intl.DateTimeFormat(dil() === "en" ? "en-GB" : "tr-TR", {timeZone: "Europe/Istanbul", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}).format(new Date(iso)); }
   function gunYaz(g) { return new Intl.DateTimeFormat(dil() === "en" ? "en-GB" : "tr-TR", {day: "numeric", month: "short"}).format(new Date(g + "T12:00:00")); }
-  function uzunTR(iso) { var a = new Date(iso); return new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(a)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(a); }   // A10 · B26 (onarım 2 · METIN c-4/c-9): «Son kayıt: 4 Ekim 2026, 05:12»
+  function uzunTR(iso) { var a = new Date(iso); return new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(a)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(a); }
   function once(iso) {
     var dk = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
     if (dk < 60) return dk + T().dk; var sa = Math.round(dk / 60); return sa < 48 ? sa + T().sa : Math.round(sa / 24) + T().gun;
