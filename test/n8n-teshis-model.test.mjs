@@ -218,6 +218,10 @@ test('Hata: Anthropic 529 overloaded ana + yedekte → model_yogun · 2. deneme 
   const sessiz = console.error; console.error = () => {};
   try {
     assert.equal(kos(js, { $json: { error: hata529 }, $: $(false) })[0].json.reason, 'model_yogun');
+    // Gövdesiz 529 (yalnız kod): 'overloaded' kelimesi yok, kod tanınmalı
+    const kod529 = { message: 'Request failed with status code 529' };
+    const $k = (ad) => (ad === HTTP[2] ? { isExecuted: false } : { first: () => ({ json: { error: kod529 } }) });
+    assert.equal(kos(js, { $json: { error: kod529 }, $: $k })[0].json.reason, 'model_yogun');
     assert.equal(kos(js, { $json: { error: hata529 }, $: $(true) })[0].json.reason, 'dogrulama');
     assert.equal(kos(js, { $json: { error: { message: '400 invalid_request_error' } }, $: $(false) })[0].json.reason, 'upstream');
   } finally { console.error = sessiz; }
