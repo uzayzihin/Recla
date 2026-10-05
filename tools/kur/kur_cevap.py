@@ -573,7 +573,10 @@ def yer_tutucular(M, hedef=None):
         if "Kanıt" not in bolum:
             dur("llms.txt: '## Kanıt' bölümü yok")
         bolum.insert(bolum.index("Kanıt"), "Cevaplar")
-    LLMS_EN = {"Teşhis": "Diagnosis", "Cevaplar": "Answers", "Kanıt": "Proof", "Şirket": "Company"}
+    # PR #130 (Aşama 1, /developers) llms.txt'e "Geliştiriciler ve yapay zekâ ajanları" bölümünü ekledi; İngilizce ad sitenin kendi
+    # sözü: kur_kucuk.developers() EN satırı "One landing point for developers and AI agents reading Recla" (developers.html:25).
+    LLMS_EN = {"Teşhis": "Diagnosis", "Geliştiriciler ve yapay zekâ ajanları": "Developers and AI agents", "Cevaplar": "Answers",
+               "Kanıt": "Proof", "Şirket": "Company"}
     if any(b not in LLMS_EN for b in bolum):
         dur("llms.txt: bilinmeyen bölüm %s (LLMS_EN'e İngilizce adı eklenmeli)" % [b for b in bolum if b not in LLMS_EN])
     d.update({"llms_bolumler_tr": ", ".join(bolum), "llms_bolumler_en": ", ".join(LLMS_EN[b] for b in bolum),

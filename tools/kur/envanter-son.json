@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "an": "2026-10-04T23:00:03",
+ "an": "2026-10-05T06:34:49",
  "sayilar": {
   "insan": 1,
   "adli_robot": 22,
@@ -8,36 +8,36 @@
   "numarali_robot": 1,
   "numarali_acik_yer": 1,
   "ordu_robot": 5,
-  "gorev_robot": 2055,
-  "gorev_kosu": 2995,
-  "gorev_ad": 2539,
+  "gorev_robot": 2069,
+  "gorev_kosu": 3009,
+  "gorev_ad": 2553,
   "birlesen_grup": 29,
   "birlesen_tur": 19,
   "birlesen_seri": 10,
   "gorev_asistan": 24,
-  "ic_ice_asistan": 80,
+  "ic_ice_asistan": 107,
   "adsiz_kosu": 228,
-  "gorev_gizli_ad": 278,
-  "robot": 2085,
-  "robot_ham": 2569,
+  "gorev_gizli_ad": 279,
+  "robot": 2099,
+  "robot_ham": 2583,
   "robot_kurulmadi": 0,
   "robot_calisiyor": 10,
   "asistan_rol": 14,
-  "asistan_kosu": 3123,
+  "asistan_kosu": 3164,
   "reader_rol": 14,
-  "reader_kosu": 2241,
+  "reader_kosu": 2216,
   "is_akisi": 154,
   "is_akisi_sef": 150,
   "oturum": 1098,
   "sef_oturumu": 35,
   "isci_oturumu": 687,
   "robot_oturumu": 376,
-  "robot_kayit": 773,
-  "sistem": 518,
+  "robot_kayit": 778,
+  "sistem": 521,
   "sistem_durumlu": 74,
-  "arac_tam": 4230,
+  "arac_tam": 4283,
   "arac_gizli": 66,
-  "arac_cagrisi": 206174,
+  "arac_cagrisi": 209389,
   "arac": 31,
   "arac_sahip": 23,
   "kaynak_kayit": 686
@@ -2173,7 +2173,21 @@
   "gorev:2052",
   "gorev:2053",
   "gorev:2054",
-  "gorev:2055"
+  "gorev:2055",
+  "gorev:2056",
+  "gorev:2057",
+  "gorev:2058",
+  "gorev:2059",
+  "gorev:2060",
+  "gorev:2061",
+  "gorev:2062",
+  "gorev:2063",
+  "gorev:2064",
+  "gorev:2065",
+  "gorev:2066",
+  "gorev:2067",
+  "gorev:2068",
+  "gorev:2069"
  ],
  "numarali": [
   {
@@ -2194,26 +2208,26 @@
  ],
  "reader": {
   "toplam": {
-   "mesaj": 1910,
+   "mesaj": 1926,
    "oturum": 722,
    "ilk": "2026-08-03T19:28:44"
   },
   "hafta": {
    "gun": 7,
-   "bas": "2026-09-27T23:00:03",
-   "mesaj": 1095,
-   "oturum": 580,
+   "bas": "2026-09-28T06:34:49",
+   "mesaj": 979,
+   "oturum": 494,
    "etkin_gun": 8,
-   "etkin_saat": 107,
-   "ilk": "2026-09-27T23:03:49",
-   "son": "2026-10-04T22:56:43"
+   "etkin_saat": 104,
+   "ilk": "2026-09-28T06:37:46",
+   "son": "2026-10-05T06:28:39"
   },
-  "tek_tus": 646
+  "tek_tus": 645
  },
  "reader_robot": {
   "sef_oturumu": 35,
   "ilk": "2026-08-20T21:40:32",
-  "son": "2026-10-04T22:57:53",
+  "son": "2026-10-05T06:34:49",
   "is_akisi": 150
  },
  "robotlar": [
@@ -2239,10 +2253,10 @@
     "lider robot oturumu",
     "lead robot sessions"
    ],
-   "son": "2026-10-04T22:57:53",
+   "son": "2026-10-05T06:34:49",
    "olctu": [
-    "son 24 saatte 26 asistan robot koşusu başlattı",
-    "started 26 assistant robot runs in the last 24 hours"
+    "son 24 saatte 1 asistan robot koşusu başlattı",
+    "started 1 assistant robot runs in the last 24 hours"
    ],
    "ogrendi": [
     "kayıtta var; serbest metin olduğu için buraya basılmaz",
@@ -2353,15 +2367,15 @@
     "OPN4maSV"
    ],
    "durum": "calisiyor",
-   "kosu": 193,
+   "kosu": 198,
    "birim": [
     "hüküm",
     "verdicts"
    ],
-   "son": "2026-10-04T16:59:00",
+   "son": "2026-10-05T05:50:00",
    "olctu": [
-    "133 numaralı değişiklik fişiyle karşılaştırıldı",
-    "change 133 checked against its brief"
+    "139 numaralı değişiklik fişiyle karşılaştırıldı",
+    "change 139 checked against its brief"
    ],
    "ogrendi": [
     "hüküm: geçti",
@@ -2461,19 +2475,19 @@
     "lX9YlG3M"
    ],
    "durum": "calisiyor",
-   "kosu": 65,
+   "kosu": 69,
    "birim": [
     "birleştirme",
     "merges"
    ],
-   "son": "2026-09-30T07:03:10",
+   "son": "2026-10-05T06:22:01",
    "olctu": [
     "testler, çakışma ve denetçi hükmü: kapı",
     "tests, conflicts and the auditor's verdict: the gate"
    ],
    "ogrendi": [
-    "123 numaralı değişiklik birleşti",
-    "change 123 merged"
+    "139 numaralı değişiklik birleşti",
+    "change 139 merged"
    ],
    "sonraki": [
     "yayın bekçisi canlıyı ölçer",
@@ -2652,12 +2666,12 @@
     "a0GjG6td"
    ],
    "durum": "calisiyor",
-   "kosu": 1211,
+   "kosu": 1261,
    "birim": [
     "toplama",
     "collections"
    ],
-   "son": "2026-10-04T22:46:26",
+   "son": "2026-10-05T06:30:18",
    "olctu": [
     "kayıtta yok",
     "not in the record"
@@ -2919,39 +2933,39 @@
   "isci": [
    {
     "rol": "diger",
-    "kosu": 410,
+    "kosu": 435,
     "bitti": 84,
-    "durduruldu": 326,
+    "durduruldu": 351,
     "suruyor": 0,
     "ilk": "2026-08-04T00:41:57",
-    "son": "2026-10-04T06:14:36",
+    "son": "2026-10-05T05:04:55",
     "alt": [
      {
       "rol": "olcucu",
-      "kosu": 8,
+      "kosu": 13,
       "bitti": 3,
-      "durduruldu": 5,
+      "durduruldu": 10,
       "suruyor": 0,
       "ilk": "2026-09-29T01:25:59",
-      "son": "2026-09-29T01:29:44"
+      "son": "2026-10-05T04:44:06"
      },
      {
       "rol": "diger",
-      "kosu": 6,
+      "kosu": 14,
       "bitti": 6,
-      "durduruldu": 0,
+      "durduruldu": 8,
       "suruyor": 0,
       "ilk": "2026-10-02T11:07:05",
-      "son": "2026-10-02T11:07:05"
+      "son": "2026-10-05T05:02:53"
      },
      {
       "rol": "kaynak_okuyucu",
-      "kosu": 12,
+      "kosu": 19,
       "bitti": 12,
-      "durduruldu": 0,
+      "durduruldu": 7,
       "suruyor": 0,
       "ilk": "2026-10-02T11:07:24",
-      "son": "2026-10-02T11:15:23"
+      "son": "2026-10-05T00:23:54"
      },
      {
       "rol": "yapici",
@@ -2961,6 +2975,24 @@
       "suruyor": 0,
       "ilk": "2026-10-02T17:48:57",
       "son": "2026-10-02T17:48:57"
+     },
+     {
+      "rol": "soguk_okur",
+      "kosu": 8,
+      "bitti": 0,
+      "durduruldu": 8,
+      "suruyor": 0,
+      "ilk": "2026-10-05T04:46:19",
+      "son": "2026-10-05T05:07:58"
+     },
+     {
+      "rol": "curutucu",
+      "kosu": 1,
+      "bitti": 0,
+      "durduruldu": 1,
+      "suruyor": 0,
+      "ilk": "2026-10-05T05:06:35",
+      "son": "2026-10-05T05:06:35"
      }
     ]
    },
@@ -2986,12 +3018,12 @@
    },
    {
     "rol": "kaynak_okuyucu",
-    "kosu": 86,
+    "kosu": 88,
     "bitti": 63,
-    "durduruldu": 23,
+    "durduruldu": 25,
     "suruyor": 0,
     "ilk": "2026-09-22T07:21:33",
-    "son": "2026-10-04T16:37:56",
+    "son": "2026-10-04T23:44:12",
     "alt": [
      {
       "rol": "kaynak_okuyucu",
@@ -3016,12 +3048,12 @@
    },
    {
     "rol": "olcucu",
-    "kosu": 50,
+    "kosu": 51,
     "bitti": 29,
-    "durduruldu": 21,
+    "durduruldu": 22,
     "suruyor": 0,
     "ilk": "2026-08-19T14:40:39",
-    "son": "2026-10-04T16:25:42",
+    "son": "2026-10-04T19:07:40",
     "alt": []
    },
    {
@@ -3036,12 +3068,12 @@
    },
    {
     "rol": "yapici",
-    "kosu": 20,
+    "kosu": 28,
     "bitti": 14,
-    "durduruldu": 6,
+    "durduruldu": 14,
     "suruyor": 0,
     "ilk": "2026-08-04T00:43:32",
-    "son": "2026-10-04T05:12:41",
+    "son": "2026-10-04T23:44:12",
     "alt": [
      {
       "rol": "soguk_okur",
@@ -3096,24 +3128,24 @@
    },
    {
     "rol": "planlayici",
-    "kosu": 4,
+    "kosu": 5,
     "bitti": 4,
-    "durduruldu": 0,
+    "durduruldu": 1,
     "suruyor": 0,
     "ilk": "2026-09-29T19:20:10",
-    "son": "2026-10-03T03:41:20",
+    "son": "2026-10-04T23:00:48",
     "alt": []
    }
   ],
   "reader": [
    {
     "rol": "denetci",
-    "kosu": 565,
+    "kosu": 566,
     "bitti": 334,
-    "durduruldu": 231,
+    "durduruldu": 232,
     "suruyor": 0,
     "ilk": "2026-09-09T01:18:03",
-    "son": "2026-10-03T21:46:12",
+    "son": "2026-10-05T05:15:59",
     "alt": [
      {
       "rol": "soguk_okur",
@@ -3128,12 +3160,12 @@
    },
    {
     "rol": "kaynak_okuyucu",
-    "kosu": 483,
+    "kosu": 482,
     "bitti": 465,
-    "durduruldu": 18,
+    "durduruldu": 17,
     "suruyor": 0,
     "ilk": "2026-09-08T23:23:47",
-    "son": "2026-10-04T19:01:14",
+    "son": "2026-10-03T00:38:15",
     "alt": [
      {
       "rol": "kaynak_okuyucu",
@@ -3167,12 +3199,12 @@
    },
    {
     "rol": "olcucu",
-    "kosu": 263,
+    "kosu": 262,
     "bitti": 246,
-    "durduruldu": 17,
+    "durduruldu": 16,
     "suruyor": 0,
     "ilk": "2026-08-31T13:06:34",
-    "son": "2026-10-04T19:07:40",
+    "son": "2026-10-02T20:48:38",
     "alt": [
      {
       "rol": "olcucu",
@@ -3206,22 +3238,22 @@
    },
    {
     "rol": "yapici",
-    "kosu": 134,
+    "kosu": 127,
     "bitti": 99,
-    "durduruldu": 34,
-    "suruyor": 1,
+    "durduruldu": 28,
+    "suruyor": 0,
     "ilk": "2026-09-21T03:17:12",
-    "son": "2026-10-04T22:22:06",
+    "son": "2026-10-02T23:40:57",
     "alt": []
    },
    {
     "rol": "diger",
-    "kosu": 96,
+    "kosu": 81,
     "bitti": 75,
-    "durduruldu": 21,
+    "durduruldu": 6,
     "suruyor": 0,
     "ilk": "2026-09-23T07:47:49",
-    "son": "2026-10-04T22:12:42",
+    "son": "2026-10-03T21:30:00",
     "alt": [
      {
       "rol": "olcucu",
@@ -3231,15 +3263,6 @@
       "suruyor": 0,
       "ilk": "2026-09-25T23:28:21",
       "son": "2026-09-25T23:58:07"
-     },
-     {
-      "rol": "kaynak_okuyucu",
-      "kosu": 2,
-      "bitti": 0,
-      "durduruldu": 2,
-      "suruyor": 0,
-      "ilk": "2026-10-04T20:53:18",
-      "son": "2026-10-04T20:53:18"
      }
     ]
    },
@@ -4409,7 +4432,7 @@
    "durum": "kod",
    "kanit": [
     {
-     "dosya": "supabase/functions/claude-proxy/index.ts:603",
+     "dosya": "supabase/functions/claude-proxy/index.ts:605",
      "tur": "kod"
     }
    ]
@@ -4439,7 +4462,7 @@
    "durum": "kod",
    "kanit": [
     {
-     "dosya": "supabase/functions/claude-proxy/index.ts:5618",
+     "dosya": "supabase/functions/claude-proxy/index.ts:5620",
      "tur": "kod"
     }
    ]
@@ -4449,7 +4472,7 @@
    "durum": "kod",
    "kanit": [
     {
-     "dosya": "supabase/functions/claude-proxy/index.ts:166",
+     "dosya": "supabase/functions/claude-proxy/index.ts:168",
      "tur": "kod"
     }
    ]
@@ -35351,7 +35374,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T19:01:14",
    "son": "2026-10-04T19:05:08",
@@ -35366,7 +35389,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T19:07:40",
    "son": "2026-10-04T19:11:30",
@@ -35381,7 +35404,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T20:52:07",
    "son": "2026-10-04T21:00:16",
@@ -35405,7 +35428,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T20:52:07",
    "son": "2026-10-04T21:02:30",
@@ -35420,7 +35443,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T20:52:07",
    "son": "2026-10-04T21:01:21",
@@ -35435,7 +35458,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:02:40",
    "son": "2026-10-04T21:14:43",
@@ -35450,7 +35473,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:02:40",
    "son": "2026-10-04T21:18:38",
@@ -35465,7 +35488,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:02:40",
    "son": "2026-10-04T21:29:09",
@@ -35480,7 +35503,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:02:40",
    "son": "2026-10-04T21:30:18",
@@ -35495,7 +35518,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:03:23",
    "son": "2026-10-04T21:19:53",
@@ -35510,7 +35533,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:12:19",
    "son": "2026-10-04T21:18:22",
@@ -35525,7 +35548,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:19:27",
    "son": "2026-10-04T21:32:52",
@@ -35540,7 +35563,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:19:27",
    "son": "2026-10-04T21:28:11",
@@ -35555,7 +35578,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:29:56",
    "son": "2026-10-04T22:14:13",
@@ -35570,7 +35593,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:29:56",
    "son": "2026-10-04T21:51:44",
@@ -35585,7 +35608,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:29:56",
    "son": "2026-10-04T21:52:33",
@@ -35600,7 +35623,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:30:37",
    "son": "2026-10-04T21:47:22",
@@ -35615,7 +35638,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:33:25",
    "son": "2026-10-04T21:48:27",
@@ -35630,7 +35653,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:47:39",
    "son": "2026-10-04T22:13:01",
@@ -35645,7 +35668,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:52:06",
    "son": "2026-10-04T22:21:26",
@@ -35660,7 +35683,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:52:06",
    "son": "2026-10-04T22:20:48",
@@ -35675,7 +35698,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T21:53:09",
    "son": "2026-10-04T22:11:03",
@@ -35690,7 +35713,7 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T22:12:42",
    "son": "2026-10-04T22:17:20",
@@ -35705,11 +35728,334 @@
     "alt_ajan"
    ],
    "sahip": [
-    "reader"
+    "isci"
    ],
    "ilk": "2026-10-04T22:22:06",
    "son": "2026-10-04T22:50:42",
    "ad": "AA hat kurucu (tam AA)",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-04T23:00:48",
+   "son": "2026-10-04T23:06:42",
+   "ad": "Fabrika kararları: K3 K5 K10 K11 U1-U4",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-04T23:07:41",
+   "son": "2026-10-04T23:18:42",
+   "ad": "F1: SM robotu → AA motoru eşlemesi",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-04T23:40:22",
+   "son": "2026-10-04T23:40:49",
+   "ad": "Recla Standardı v1: GEO hattı",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-04T23:44:12",
+   "son": "2026-10-05T00:00:38",
+   "ad": "Fabrika: Recla'da var mı + koşu kaydı",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-04T23:44:12",
+   "son": "2026-10-04T23:59:41",
+   "ad": "Fabrika: tür ayrımı + sıra dayanağı",
+   "gizli": 0,
+   "alt": [
+    {
+     "ad": "Sıra arama paket 4",
+     "kosu": 1
+    },
+    {
+     "ad": "Sıra arama paket 2",
+     "kosu": 1
+    },
+    {
+     "ad": "Sıra arama paket 3",
+     "kosu": 1
+    },
+    {
+     "ad": "Sıra arama paket 1",
+     "kosu": 1
+    }
+   ]
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-04T23:44:12",
+   "son": "2026-10-04T23:48:08",
+   "ad": "Öbür ████ hangi soruda önerilmeli",
+   "gizli": 1,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-05T00:22:07",
+   "son": "2026-10-05T00:24:21",
+   "ad": "AA bütün adımlar: rol + 6 yetenek + para",
+   "gizli": 0,
+   "alt": [
+    {
+     "ad": "AA rol okuma parça 7-9",
+     "kosu": 1
+    },
+    {
+     "ad": "AA rol okuma parça 13-15",
+     "kosu": 1
+    },
+    {
+     "ad": "AA rol okuma parça 10-12",
+     "kosu": 1
+    },
+    {
+     "ad": "AA rol okuma parça 1-3",
+     "kosu": 1
+    },
+    {
+     "ad": "AA rol okuma parça 4-6",
+     "kosu": 1
+    }
+   ]
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-05T00:22:07",
+   "son": "2026-10-05T00:36:00",
+   "ad": "SM bütün adımlar: rol + para türü",
+   "gizli": 0,
+   "alt": [
+    {
+     "ad": "SM rol ataması parça 4",
+     "kosu": 1
+    },
+    {
+     "ad": "SM rol ataması parça 1",
+     "kosu": 1
+    },
+    {
+     "ad": "SM rol ataması parça 2",
+     "kosu": 1
+    },
+    {
+     "ad": "SM rol ataması parça 3",
+     "kosu": 1
+    },
+    {
+     "ad": "SM rol ataması parça 5",
+     "kosu": 1
+    }
+   ]
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-05T00:24:53",
+   "son": "2026-10-05T00:35:03",
+   "ad": "AA rol okuyucu: parça 01-05",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-05T00:24:53",
+   "son": "2026-10-05T00:35:04",
+   "ad": "AA rol okuyucu: parça 06-10",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-05T00:24:53",
+   "son": "2026-10-05T00:35:04",
+   "ad": "AA rol okuyucu: parça 11-15",
+   "gizli": 0,
+   "alt": []
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-05T04:39:21",
+   "son": "2026-10-05T05:14:27",
+   "ad": "Devir kapısını FINAL'e götür",
+   "gizli": 0,
+   "alt": [
+    {
+     "ad": "5d pending-list measurement",
+     "kosu": 1
+    },
+    {
+     "ad": "Cold reader 15 questions",
+     "kosu": 1
+    },
+    {
+     "ad": "Red test cold reader",
+     "kosu": 1
+    },
+    {
+     "ad": "Refutation round on handoff claims",
+     "kosu": 1
+    },
+    {
+     "ad": "Cold reader round 2",
+     "kosu": 1
+    },
+    {
+     "ad": "Cold reader round 3",
+     "kosu": 1
+    },
+    {
+     "ad": "Cold reader round 4 final",
+     "kosu": 1
+    },
+    {
+     "ad": "Refutation round 2",
+     "kosu": 1
+    },
+    {
+     "ad": "Cold reader round 5",
+     "kosu": 1
+    },
+    {
+     "ad": "Refutation round 3",
+     "kosu": 1
+    },
+    {
+     "ad": "Cold reader round 6",
+     "kosu": 1
+    }
+   ]
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "isci"
+   ],
+   "ilk": "2026-10-05T05:04:55",
+   "son": "2026-10-05T05:10:57",
+   "ad": "Devir kapısı son adımlar",
+   "gizli": 0,
+   "alt": [
+    {
+     "ad": "Soğuk okur 15 soru",
+     "kosu": 1
+    },
+    {
+     "ad": "Çürütme turu iddialar",
+     "kosu": 1
+    }
+   ]
+  },
+  {
+   "kosu": 1,
+   "asistan": 0,
+   "kaynak": [
+    "alt_ajan"
+   ],
+   "sahip": [
+    "reader"
+   ],
+   "ilk": "2026-10-05T05:15:59",
+   "son": "2026-10-05T05:16:23",
+   "ad": "V1 beş artifact link sınaması",
    "gizli": 0,
    "alt": []
   },
@@ -35833,27 +36179,27 @@
   {
    "ad": "Bash",
    "tur": "arac_cagrisi",
-   "cagri": 156458
+   "cagri": 159002
   },
   {
    "ad": "Read",
    "tur": "arac_cagrisi",
-   "cagri": 15687
+   "cagri": 15903
   },
   {
    "ad": "Write",
    "tur": "arac_cagrisi",
-   "cagri": 6181
+   "cagri": 6286
   },
   {
    "ad": "Edit",
    "tur": "arac_cagrisi",
-   "cagri": 4268
+   "cagri": 4279
   },
   {
    "ad": "SendMessage",
    "tur": "arac_cagrisi",
-   "cagri": 3033
+   "cagri": 3067
   },
   {
    "ad": "Grep",
@@ -35863,17 +36209,22 @@
   {
    "ad": "mcp__Claude_Browser__javascript_tool",
    "tur": "arac_cagrisi",
-   "cagri": 1687
+   "cagri": 1699
   },
   {
    "ad": "ToolSearch",
    "tur": "arac_cagrisi",
-   "cagri": 1351
+   "cagri": 1380
   },
   {
    "ad": "Agent",
    "tur": "arac_cagrisi",
-   "cagri": 1302
+   "cagri": 1343
+  },
+  {
+   "ad": "SubagentHandback",
+   "tur": "arac_cagrisi",
+   "cagri": 1183
   },
   {
    "ad": "mcp__Claude_Browser__browser_batch",
@@ -35886,11 +36237,6 @@
    "cagri": 1157
   },
   {
-   "ad": "SubagentHandback",
-   "tur": "arac_cagrisi",
-   "cagri": 1140
-  },
-  {
    "ad": "WebFetch",
    "tur": "arac_cagrisi",
    "cagri": 940
@@ -35898,27 +36244,27 @@
   {
    "ad": "ListAgents",
    "tur": "arac_cagrisi",
-   "cagri": 731
+   "cagri": 744
   },
   {
    "ad": "mcp__Claude_Browser__navigate",
    "tur": "arac_cagrisi",
-   "cagri": 640
+   "cagri": 647
   },
   {
    "ad": "mcp__Claude_Browser__computer",
    "tur": "arac_cagrisi",
-   "cagri": 625
+   "cagri": 643
+  },
+  {
+   "ad": "mcp__ccd_session_mgmt__send_message",
+   "tur": "arac_cagrisi",
+   "cagri": 620
   },
   {
    "ad": "Glob",
    "tur": "arac_cagrisi",
    "cagri": 601
-  },
-  {
-   "ad": "mcp__ccd_session_mgmt__send_message",
-   "tur": "arac_cagrisi",
-   "cagri": 585
   },
   {
    "ad": "mcp__claude-in-chrome__javascript_tool",
@@ -35938,7 +36284,7 @@
   {
    "ad": "mcp__ccd_session_mgmt__set_session_title",
    "tur": "arac_cagrisi",
-   "cagri": 388
+   "cagri": 426
   },
   {
    "ad": "mcp__ccd_session__spawn_task",
@@ -35963,22 +36309,22 @@
   {
    "ad": "mcp__Claude_Browser__preview_start",
    "tur": "arac_cagrisi",
-   "cagri": 215
+   "cagri": 218
   },
   {
    "ad": "Monitor",
    "tur": "arac_cagrisi",
-   "cagri": 205
-  },
-  {
-   "ad": "SendUserFile",
-   "tur": "arac_cagrisi",
-   "cagri": 190
+   "cagri": 208
   },
   {
    "ad": "TaskStop",
    "tur": "arac_cagrisi",
-   "cagri": 187
+   "cagri": 200
+  },
+  {
+   "ad": "SendUserFile",
+   "tur": "arac_cagrisi",
+   "cagri": 195
   },
   {
    "ad": "Workflow",
@@ -35991,19 +36337,19 @@
    "cagri": 167
   },
   {
+   "ad": "mcp__ccd_session_mgmt__get_usage",
+   "tur": "arac_cagrisi",
+   "cagri": 158
+  },
+  {
    "ad": "mcp__ccd_session_mgmt__list_sessions",
    "tur": "arac_cagrisi",
-   "cagri": 157
+   "cagri": 158
   },
   {
    "ad": "mcp__Claude_Browser__get_page_text",
    "tur": "arac_cagrisi",
-   "cagri": 152
-  },
-  {
-   "ad": "mcp__ccd_session_mgmt__get_usage",
-   "tur": "arac_cagrisi",
-   "cagri": 146
+   "cagri": 153
   },
   {
    "ad": "ScheduleWakeup",
@@ -36018,12 +36364,12 @@
   {
    "ad": "mcp__Claude_Browser__find",
    "tur": "arac_cagrisi",
-   "cagri": 104
+   "cagri": 105
   },
   {
    "ad": "Skill",
    "tur": "arac_cagrisi",
-   "cagri": 92
+   "cagri": 97
   },
   {
    "ad": "ExitPlanMode",
@@ -36038,7 +36384,7 @@
   {
    "ad": "mcp__Claude_Browser__read_console_messages",
    "tur": "arac_cagrisi",
-   "cagri": 85
+   "cagri": 87
   },
   {
    "ad": "AskUserQuestion",
@@ -36049,6 +36395,11 @@
    "ad": "mcp__claude-in-chrome__tabs_context_mcp",
    "tur": "arac_cagrisi",
    "cagri": 84
+  },
+  {
+   "ad": "Artifact",
+   "tur": "arac_cagrisi",
+   "cagri": 82
   },
   {
    "ad": "mcp__ccd_session_mgmt__set_session_permission_mode",
@@ -36066,11 +36417,6 @@
    "cagri": 70
   },
   {
-   "ad": "Artifact",
-   "tur": "arac_cagrisi",
-   "cagri": 67
-  },
-  {
    "ad": "mcp__ccd_session__mark_chapter",
    "tur": "arac_cagrisi",
    "cagri": 63
@@ -36078,7 +36424,12 @@
   {
    "ad": "mcp__ccd_session_mgmt__get_session",
    "tur": "arac_cagrisi",
-   "cagri": 61
+   "cagri": 63
+  },
+  {
+   "ad": "mcp__ccd_session_mgmt__list_events",
+   "tur": "arac_cagrisi",
+   "cagri": 58
   },
   {
    "ad": "mcp__claude-in-chrome__tabs_close_mcp",
@@ -36086,24 +36437,19 @@
    "cagri": 57
   },
   {
-   "ad": "mcp__ccd_session_mgmt__list_events",
-   "tur": "arac_cagrisi",
-   "cagri": 55
-  },
-  {
    "ad": "mcp__Claude_Browser__tabs_context",
    "tur": "arac_cagrisi",
    "cagri": 54
   },
   {
-   "ad": "mcp__ccd_session__dismiss_task",
+   "ad": "mcp__Claude_Browser__read_network_requests",
    "tur": "arac_cagrisi",
    "cagri": 43
   },
   {
-   "ad": "mcp__Claude_Browser__read_network_requests",
+   "ad": "mcp__ccd_session__dismiss_task",
    "tur": "arac_cagrisi",
-   "cagri": 41
+   "cagri": 43
   },
   {
    "ad": "mcp__ccd_session_mgmt__set_session_model",
@@ -36153,7 +36499,7 @@
   {
    "ad": "mcp__ccd_session_mgmt__stop_session",
    "tur": "arac_cagrisi",
-   "cagri": 19
+   "cagri": 20
   },
   {
    "ad": "mcp__claude-in-chrome__read_network_requests",
@@ -36413,132 +36759,132 @@
   {
    "ad": "grep",
    "tur": "komut",
-   "cagri": 120268
+   "cagri": 122146
   },
   {
    "ad": "cd",
    "tur": "komut",
-   "cagri": 105571
+   "cagri": 107566
   },
   {
    "ad": "echo",
    "tur": "komut",
-   "cagri": 96221
+   "cagri": 97259
   },
   {
    "ad": "head",
    "tur": "komut",
-   "cagri": 85900
+   "cagri": 87211
   },
   {
    "ad": "python3",
    "tur": "komut",
-   "cagri": 70281
+   "cagri": 71520
   },
   {
    "ad": "cut",
    "tur": "komut",
-   "cagri": 45378
+   "cagri": 46336
   },
   {
    "ad": "sed",
    "tur": "komut",
-   "cagri": 45348
+   "cagri": 46144
   },
   {
    "ad": "git",
    "tur": "komut",
-   "cagri": 37940
+   "cagri": 39073
   },
   {
    "ad": "cat",
    "tur": "komut",
-   "cagri": 33220
+   "cagri": 33827
   },
   {
    "ad": "ls",
    "tur": "komut",
-   "cagri": 32226
+   "cagri": 32672
   },
   {
    "ad": "tail",
    "tur": "komut",
-   "cagri": 24922
+   "cagri": 25542
   },
   {
    "ad": "wc",
    "tur": "komut",
-   "cagri": 19085
+   "cagri": 19404
   },
   {
    "ad": "sort",
    "tur": "komut",
-   "cagri": 9332
+   "cagri": 9435
   },
   {
    "ad": "node",
    "tur": "komut",
-   "cagri": 8975
+   "cagri": 9294
   },
   {
    "ad": "awk",
    "tur": "komut",
-   "cagri": 8727
+   "cagri": 8905
   },
   {
    "ad": "find",
    "tur": "komut",
-   "cagri": 6186
+   "cagri": 6244
   },
   {
    "ad": "curl",
    "tur": "komut",
-   "cagri": 5745
+   "cagri": 5775
   },
   {
    "ad": "tr",
    "tur": "komut",
-   "cagri": 5142
+   "cagri": 5224
   },
   {
    "ad": "gh",
    "tur": "komut",
-   "cagri": 4781
-  },
-  {
-   "ad": "printf",
-   "tur": "komut",
-   "cagri": 4527
+   "cagri": 4916
   },
   {
    "ad": "date",
    "tur": "komut",
-   "cagri": 4481
+   "cagri": 4567
+  },
+  {
+   "ad": "printf",
+   "tur": "komut",
+   "cagri": 4553
   },
   {
    "ad": "mkdir",
    "tur": "komut",
-   "cagri": 4412
+   "cagri": 4470
   },
   {
    "ad": "cp",
    "tur": "komut",
-   "cagri": 4340
+   "cagri": 4410
   },
   {
    "ad": "uniq",
    "tur": "komut",
-   "cagri": 4020
+   "cagri": 4054
   },
   {
    "ad": "[",
    "tur": "komut",
-   "cagri": 3021
+   "cagri": 3085
   },
   {
    "ad": "sleep",
    "tur": "komut",
-   "cagri": 2294
+   "cagri": 2322
   },
   {
    "ad": "rm",
@@ -36548,107 +36894,107 @@
   {
    "ad": "diff",
    "tur": "komut",
-   "cagri": 1719
+   "cagri": 1761
   },
   {
    "ad": "cmp",
    "tur": "komut",
-   "cagri": 1429
+   "cagri": 1436
   },
   {
    "ad": "tee",
    "tur": "komut",
-   "cagri": 1337
+   "cagri": 1339
   },
   {
    "ad": "bash",
    "tur": "komut",
-   "cagri": 1297
+   "cagri": 1322
   },
   {
    "ad": "shasum",
    "tur": "komut",
-   "cagri": 1277
+   "cagri": 1291
   },
   {
    "ad": "ps",
    "tur": "komut",
-   "cagri": 903
+   "cagri": 911
   },
   {
    "ad": "read",
    "tur": "komut",
-   "cagri": 876
+   "cagri": 895
   },
   {
    "ad": "pgrep",
    "tur": "komut",
-   "cagri": 860
+   "cagri": 885
   },
   {
    "ad": "mv",
    "tur": "komut",
-   "cagri": 751
+   "cagri": 789
   },
   {
    "ad": "seq",
    "tur": "komut",
-   "cagri": 745
+   "cagri": 748
   },
   {
    "ad": "perl",
    "tur": "komut",
-   "cagri": 644
+   "cagri": 646
   },
   {
    "ad": "id",
    "tur": "komut",
-   "cagri": 612
+   "cagri": 623
   },
   {
    "ad": "which",
    "tur": "komut",
-   "cagri": 592
+   "cagri": 601
   },
   {
    "ad": "stat",
    "tur": "komut",
-   "cagri": 542
+   "cagri": 562
   },
   {
    "ad": "psql",
    "tur": "komut",
-   "cagri": 490
+   "cagri": 497
   },
   {
    "ad": "w",
    "tur": "komut",
-   "cagri": 437
+   "cagri": 457
   },
   {
    "ad": "comm",
    "tur": "komut",
-   "cagri": 421
+   "cagri": 432
   },
   {
    "ad": "dirname",
    "tur": "komut",
-   "cagri": 413
+   "cagri": 420
   },
   {
    "ad": "tar",
    "tur": "komut",
-   "cagri": 410
+   "cagri": 411
   },
   {
    "ad": "chmod",
    "tur": "komut",
-   "cagri": 402
+   "cagri": 407
   },
   {
    "ad": "fold",
    "tur": "komut",
-   "cagri": 382
+   "cagri": 392
   },
   {
    "ad": "pkill",
@@ -36658,22 +37004,32 @@
   {
    "ad": "lsof",
    "tur": "komut",
-   "cagri": 341
+   "cagri": 343
   },
   {
    "ad": "du",
    "tur": "komut",
-   "cagri": 330
+   "cagri": 332
   },
   {
    "ad": "pg_ctl",
    "tur": "komut",
-   "cagri": 314
+   "cagri": 318
   },
   {
    "ad": "mktemp",
    "tur": "komut",
-   "cagri": 294
+   "cagri": 310
+  },
+  {
+   "ad": "basename",
+   "tur": "komut",
+   "cagri": 283
+  },
+  {
+   "ad": "od",
+   "tur": "komut",
+   "cagri": 280
   },
   {
    "ad": "dig",
@@ -36681,19 +37037,14 @@
    "cagri": 279
   },
   {
-   "ad": "od",
-   "tur": "komut",
-   "cagri": 279
-  },
-  {
-   "ad": "basename",
-   "tur": "komut",
-   "cagri": 264
-  },
-  {
    "ad": "nl",
    "tur": "komut",
-   "cagri": 257
+   "cagri": 268
+  },
+  {
+   "ad": "kill",
+   "tur": "komut",
+   "cagri": 217
   },
   {
    "ad": "true",
@@ -36701,29 +37052,29 @@
    "cagri": 211
   },
   {
-   "ad": "kill",
-   "tur": "komut",
-   "cagri": 209
-  },
-  {
    "ad": "wait",
    "tur": "komut",
-   "cagri": 182
+   "cagri": 183
   },
   {
-   "ad": "pwd",
+   "ad": "paste",
    "tur": "komut",
-   "cagri": 159
-  },
-  {
-   "ad": "md5",
-   "tur": "komut",
-   "cagri": 157
+   "cagri": 175
   },
   {
    "ad": "set",
    "tur": "komut",
-   "cagri": 156
+   "cagri": 165
+  },
+  {
+   "ad": "pwd",
+   "tur": "komut",
+   "cagri": 160
+  },
+  {
+   "ad": "md5",
+   "tur": "komut",
+   "cagri": 159
   },
   {
    "ad": "uptime",
@@ -36739,11 +37090,6 @@
    "ad": "file",
    "tur": "komut",
    "cagri": 152
-  },
-  {
-   "ad": "paste",
-   "tur": "komut",
-   "cagri": 149
   },
   {
    "ad": "supabase",
@@ -36763,7 +37109,7 @@
   {
    "ad": "sips",
    "tur": "komut",
-   "cagri": 131
+   "cagri": 133
   },
   {
    "ad": "test",
@@ -36771,19 +37117,19 @@
    "cagri": 126
   },
   {
-   "ad": "print",
-   "tur": "komut",
-   "cagri": 118
-  },
-  {
    "ad": "exit",
    "tur": "komut",
-   "cagri": 117
+   "cagri": 121
+  },
+  {
+   "ad": "print",
+   "tur": "komut",
+   "cagri": 121
   },
   {
    "ad": "initdb",
    "tur": "komut",
-   "cagri": 110
+   "cagri": 111
   },
   {
    "ad": "plutil",
@@ -36806,9 +37152,14 @@
    "cagri": 75
   },
   {
+   "ad": "trash",
+   "tur": "komut",
+   "cagri": 72
+  },
+  {
    "ad": "touch",
    "tur": "komut",
-   "cagri": 70
+   "cagri": 71
   },
   {
    "ad": "base64",
@@ -36818,12 +37169,7 @@
   {
    "ad": "npm",
    "tur": "komut",
-   "cagri": 62
-  },
-  {
-   "ad": "trash",
-   "tur": "komut",
-   "cagri": 55
+   "cagri": 63
   },
   {
    "ad": "open",
@@ -36846,19 +37192,19 @@
    "cagri": 48
   },
   {
-   "ad": "openssl",
+   "ad": "sh",
    "tur": "komut",
-   "cagri": 47
+   "cagri": 48
   },
   {
-   "ad": "sh",
+   "ad": "openssl",
    "tur": "komut",
    "cagri": 47
   },
   {
    "ad": "sysctl",
    "tur": "komut",
-   "cagri": 39
+   "cagri": 40
   },
   {
    "ad": "vercel",
@@ -36951,6 +37297,11 @@
    "cagri": 16
   },
   {
+   "ad": "HEAD",
+   "tur": "komut",
+   "cagri": 16
+  },
+  {
    "ad": "bc",
    "tur": "komut",
    "cagri": 16
@@ -36966,12 +37317,12 @@
    "cagri": 16
   },
   {
-   "ad": "HEAD",
+   "ad": "pl",
    "tur": "komut",
    "cagri": 15
   },
   {
-   "ad": "pl",
+   "ad": "zsh",
    "tur": "komut",
    "cagri": 15
   },
@@ -37041,22 +37392,17 @@
    "cagri": 11
   },
   {
+   "ad": "jobs",
+   "tur": "komut",
+   "cagri": 10
+  },
+  {
    "ad": "mdls",
    "tur": "komut",
    "cagri": 10
   },
   {
-   "ad": "zsh",
-   "tur": "komut",
-   "cagri": 10
-  },
-  {
    "ad": "install",
-   "tur": "komut",
-   "cagri": 9
-  },
-  {
-   "ad": "jobs",
    "tur": "komut",
    "cagri": 9
   },
@@ -37126,6 +37472,11 @@
    "cagri": 5
   },
   {
+   "ad": "gzip",
+   "tur": "komut",
+   "cagri": 5
+  },
+  {
    "ad": "iconv",
    "tur": "komut",
    "cagri": 5
@@ -37147,11 +37498,6 @@
   },
   {
    "ad": "cal",
-   "tur": "komut",
-   "cagri": 4
-  },
-  {
-   "ad": "gzip",
    "tur": "komut",
    "cagri": 4
   },
@@ -37463,12 +37809,12 @@
   {
    "ad": "kadro_denetle.py",
    "tur": "betik",
-   "cagri": 1583
+   "cagri": 1667
   },
   {
    "ad": "eylem_yaz.py",
    "tur": "betik",
-   "cagri": 1479
+   "cagri": 1532
   },
   {
    "ad": "goster.py",
@@ -37478,7 +37824,7 @@
   {
    "ad": "kur_cerceve.py",
    "tur": "betik",
-   "cagri": 611
+   "cagri": 623
   },
   {
    "ad": "show.py",
@@ -37493,7 +37839,7 @@
   {
    "ad": "cip_uret.py",
    "tur": "betik",
-   "cagri": 441
+   "cagri": 460
   },
   {
    "ad": "test.sh",
@@ -37513,7 +37859,7 @@
   {
    "ad": "bas.py",
    "tur": "betik",
-   "cagri": 297
+   "cagri": 301
   },
   {
    "ad": "kasa.sh",
@@ -37521,19 +37867,19 @@
    "cagri": 297
   },
   {
+   "ad": "kur_r.py",
+   "tur": "betik",
+   "cagri": 277
+  },
+  {
    "ad": "soz_topla.py",
    "tur": "betik",
    "cagri": 275
   },
   {
-   "ad": "kur_r.py",
-   "tur": "betik",
-   "cagri": 273
-  },
-  {
    "ad": "kur_cevap.py",
    "tur": "betik",
-   "cagri": 271
+   "cagri": 274
   },
   {
    "ad": "ara.py",
@@ -37551,6 +37897,11 @@
    "cagri": 230
   },
   {
+   "ad": "kur_log.py",
+   "tur": "betik",
+   "cagri": 229
+  },
+  {
    "ad": "olc.py",
    "tur": "betik",
    "cagri": 229
@@ -37561,14 +37912,9 @@
    "cagri": 214
   },
   {
-   "ad": "kur_log.py",
-   "tur": "betik",
-   "cagri": 200
-  },
-  {
    "ad": "github.sh",
    "tur": "betik",
-   "cagri": 199
+   "cagri": 209
   },
   {
    "ad": "ipucu.py",
@@ -37576,14 +37922,14 @@
    "cagri": 183
   },
   {
+   "ad": "olc.mjs",
+   "tur": "betik",
+   "cagri": 177
+  },
+  {
    "ad": "etiket_yaz.py",
    "tur": "betik",
    "cagri": 176
-  },
-  {
-   "ad": "olc.mjs",
-   "tur": "betik",
-   "cagri": 168
   },
   {
    "ad": "kur_vaka.py",
@@ -37596,12 +37942,12 @@
    "cagri": 166
   },
   {
-   "ad": "kur.py",
+   "ad": "yaz.py",
    "tur": "betik",
-   "cagri": 164
+   "cagri": 165
   },
   {
-   "ad": "yaz.py",
+   "ad": "kur.py",
    "tur": "betik",
    "cagri": 164
   },
@@ -37623,10 +37969,20 @@
   {
    "ad": "kur_hareket.py",
    "tur": "betik",
-   "cagri": 145
+   "cagri": 147
   },
   {
    "ad": "denetle.py",
+   "tur": "betik",
+   "cagri": 140
+  },
+  {
+   "ad": "ekle.py",
+   "tur": "betik",
+   "cagri": 140
+  },
+  {
+   "ad": "sina.py",
    "tur": "betik",
    "cagri": 140
   },
@@ -37641,17 +37997,7 @@
    "cagri": 134
   },
   {
-   "ad": "ekle.py",
-   "tur": "betik",
-   "cagri": 134
-  },
-  {
    "ad": "envanter.py",
-   "tur": "betik",
-   "cagri": 134
-  },
-  {
-   "ad": "sina.py",
    "tur": "betik",
    "cagri": 134
   },
@@ -37668,12 +38014,17 @@
   {
    "ad": "kur_pb_v2_site.py",
    "tur": "betik",
+   "cagri": 121
+  },
+  {
+   "ad": "kur_kelime.py",
+   "tur": "betik",
    "cagri": 118
   },
   {
    "ad": "tara.py",
    "tur": "betik",
-   "cagri": 117
+   "cagri": 118
   },
   {
    "ad": "kos.sh",
@@ -37686,7 +38037,7 @@
    "cagri": 115
   },
   {
-   "ad": "kur_kelime.py",
+   "ad": "devir_kapisi.py",
    "tur": "betik",
    "cagri": 115
   },
@@ -37701,14 +38052,14 @@
    "cagri": 107
   },
   {
-   "ad": "devir_kapisi.py",
+   "ad": "kur_insider.py",
    "tur": "betik",
    "cagri": 106
   },
   {
-   "ad": "kur_insider.py",
+   "ad": "birlestir.py",
    "tur": "betik",
-   "cagri": 106
+   "cagri": 105
   },
   {
    "ad": "ocr.py",
@@ -37721,14 +38072,9 @@
    "cagri": 103
   },
   {
-   "ad": "birlestir.py",
-   "tur": "betik",
-   "cagri": 99
-  },
-  {
    "ad": "gunbatimi_zincir.py",
    "tur": "betik",
-   "cagri": 99
+   "cagri": 100
   },
   {
    "ad": "q.sh",
@@ -37791,6 +38137,16 @@
    "cagri": 83
   },
   {
+   "ad": "kur_yorum_suz.py",
+   "tur": "betik",
+   "cagri": 83
+  },
+  {
+   "ad": "robot-hareket.test.mjs",
+   "tur": "betik",
+   "cagri": 82
+  },
+  {
    "ad": "robot.sh",
    "tur": "betik",
    "cagri": 82
@@ -37799,16 +38155,6 @@
    "ad": "uret.py",
    "tur": "betik",
    "cagri": 81
-  },
-  {
-   "ad": "kur_yorum_suz.py",
-   "tur": "betik",
-   "cagri": 80
-  },
-  {
-   "ad": "robot-hareket.test.mjs",
-   "tur": "betik",
-   "cagri": 80
   },
   {
    "ad": "kesit.py",
@@ -37856,17 +38202,22 @@
    "cagri": 77
   },
   {
+   "ad": "kur_tek_kars.py",
+   "tur": "betik",
+   "cagri": 77
+  },
+  {
    "ad": "app-kaynak-izi.test.mjs",
    "tur": "betik",
    "cagri": 76
   },
   {
-   "ad": "kur_tek_kars.py",
+   "ad": "robots-envanter.test.mjs",
    "tur": "betik",
    "cagri": 76
   },
   {
-   "ad": "robots-envanter.test.mjs",
+   "ad": "sayfa-tarihi.test.mjs",
    "tur": "betik",
    "cagri": 76
   },
@@ -37891,12 +38242,12 @@
    "cagri": 75
   },
   {
-   "ad": "geo-system-builder.test.mjs",
+   "ad": "kur_en.py",
    "tur": "betik",
-   "cagri": 71
+   "cagri": 73
   },
   {
-   "ad": "sayfa-tarihi.test.mjs",
+   "ad": "geo-system-builder.test.mjs",
    "tur": "betik",
    "cagri": 71
   },
@@ -37941,17 +38292,12 @@
    "cagri": 64
   },
   {
-   "ad": "kur_en.py",
+   "ad": "yayin-ic-iz.test.mjs",
    "tur": "betik",
    "cagri": 64
   },
   {
    "ad": "dogrula_oku.py",
-   "tur": "betik",
-   "cagri": 63
-  },
-  {
-   "ad": "yayin-ic-iz.test.mjs",
    "tur": "betik",
    "cagri": 63
   },
@@ -37973,10 +38319,15 @@
   {
    "ad": "gundogumu.sh",
    "tur": "betik",
-   "cagri": 60
+   "cagri": 61
   },
   {
    "ad": "r.py",
+   "tur": "betik",
+   "cagri": 60
+  },
+  {
+   "ad": "sozleri_uret.py",
    "tur": "betik",
    "cagri": 60
   },
@@ -37986,12 +38337,12 @@
    "cagri": 58
   },
   {
-   "ad": "sonuc_sahip.py",
+   "ad": "kur_birlestirici.py",
    "tur": "betik",
    "cagri": 58
   },
   {
-   "ad": "sozleri_uret.py",
+   "ad": "sonuc_sahip.py",
    "tur": "betik",
    "cagri": 58
   },
@@ -38006,12 +38357,22 @@
    "cagri": 57
   },
   {
-   "ad": "kayit_bekcisi.py",
+   "ad": "zincir.sh",
    "tur": "betik",
-   "cagri": 55
+   "cagri": 57
+  },
+  {
+   "ad": "kur_onarim1.py",
+   "tur": "betik",
+   "cagri": 56
   },
   {
    "ad": "kur_tarih_tazele.py",
+   "tur": "betik",
+   "cagri": 56
+  },
+  {
+   "ad": "kayit_bekcisi.py",
    "tur": "betik",
    "cagri": 55
   },
@@ -38062,11 +38423,6 @@
   },
   {
    "ad": "gundogumu_test.py",
-   "tur": "betik",
-   "cagri": 52
-  },
-  {
-   "ad": "kur_birlestirici.py",
    "tur": "betik",
    "cagri": 52
   },
@@ -38176,6 +38532,11 @@
    "cagri": 42
   },
   {
+   "ad": "plan_esitle.py",
+   "tur": "betik",
+   "cagri": 42
+  },
+  {
    "ad": "supabase.sh",
    "tur": "betik",
    "cagri": 42
@@ -38196,22 +38557,22 @@
    "cagri": 41
   },
   {
+   "ad": "gundogumu_sinav.py",
+   "tur": "betik",
+   "cagri": 41
+  },
+  {
    "ad": "kur_mentor.py",
    "tur": "betik",
    "cagri": 41
   },
   {
-   "ad": "zincir.sh",
-   "tur": "betik",
-   "cagri": 41
-  },
-  {
-   "ad": "gundogumu_sinav.py",
+   "ad": "kontrol_sistemler.py",
    "tur": "betik",
    "cagri": 40
   },
   {
-   "ad": "kontrol_sistemler.py",
+   "ad": "kur-log-kisa-ad.test.mjs",
    "tur": "betik",
    "cagri": 40
   },
@@ -38346,11 +38707,6 @@
    "cagri": 35
   },
   {
-   "ad": "plan_esitle.py",
-   "tur": "betik",
-   "cagri": 35
-  },
-  {
    "ad": "vercel.sh",
    "tur": "betik",
    "cagri": 35
@@ -38377,6 +38733,11 @@
   },
   {
    "ad": "cip_uret_test.py",
+   "tur": "betik",
+   "cagri": 33
+  },
+  {
+   "ad": "e-zincir-menu.test.mjs",
    "tur": "betik",
    "cagri": 33
   },
@@ -38426,14 +38787,14 @@
    "cagri": 31
   },
   {
-   "ad": "sozluk.py",
+   "ad": "sayfa.py",
    "tur": "betik",
    "cagri": 31
   },
   {
-   "ad": "sayfa.py",
+   "ad": "sozluk.py",
    "tur": "betik",
-   "cagri": 30
+   "cagri": 31
   },
   {
    "ad": "k59-ic-unvan.test.mjs",
@@ -38501,12 +38862,12 @@
    "cagri": 27
   },
   {
-   "ad": "derle.py",
+   "ad": "canli_test.py",
    "tur": "betik",
    "cagri": 27
   },
   {
-   "ad": "e-zincir-menu.test.mjs",
+   "ad": "derle.py",
    "tur": "betik",
    "cagri": 27
   },
@@ -38524,11 +38885,6 @@
    "ad": "tek_ff_olc.mjs",
    "tur": "betik",
    "cagri": 27
-  },
-  {
-   "ad": "canli_test.py",
-   "tur": "betik",
-   "cagri": 26
   },
   {
    "ad": "dv.sh",
@@ -38641,6 +38997,11 @@
    "cagri": 25
   },
   {
+   "ad": "runkeyboard.test.mjs",
+   "tur": "betik",
+   "cagri": 25
+  },
+  {
    "ad": "zincir-vaka.test.mjs",
    "tur": "betik",
    "cagri": 25
@@ -38666,7 +39027,7 @@
    "cagri": 24
   },
   {
-   "ad": "runkeyboard.test.mjs",
+   "ad": "oncesonra.mjs",
    "tur": "betik",
    "cagri": 24
   },
@@ -38716,6 +39077,11 @@
    "cagri": 23
   },
   {
+   "ad": "robot-canli.test.mjs",
+   "tur": "betik",
+   "cagri": 23
+  },
+  {
    "ad": "secim.py",
    "tur": "betik",
    "cagri": 23
@@ -38752,6 +39118,11 @@
   },
   {
    "ad": "kucukler.test.mjs",
+   "tur": "betik",
+   "cagri": 22
+  },
+  {
+   "ad": "sayfa_test.py",
    "tur": "betik",
    "cagri": 22
   },
@@ -38821,6 +39192,11 @@
    "cagri": 21
   },
   {
+   "ad": "kur_asistan.py",
+   "tur": "betik",
+   "cagri": 21
+  },
+  {
    "ad": "kur_kosu.py",
    "tur": "betik",
    "cagri": 21
@@ -38846,7 +39222,7 @@
    "cagri": 21
   },
   {
-   "ad": "robot-canli.test.mjs",
+   "ad": "robot-kalici-sayfa.test.mjs",
    "tur": "betik",
    "cagri": 21
   },
@@ -38872,6 +39248,11 @@
   },
   {
    "ad": "tek_son_olc.mjs",
+   "tur": "betik",
+   "cagri": 21
+  },
+  {
+   "ad": "vtt.py",
    "tur": "betik",
    "cagri": 21
   },
@@ -38902,11 +39283,6 @@
   },
   {
    "ad": "kontrol_araclar.py",
-   "tur": "betik",
-   "cagri": 20
-  },
-  {
-   "ad": "sayfa_test.py",
    "tur": "betik",
    "cagri": 20
   },
@@ -38966,17 +39342,17 @@
    "cagri": 19
   },
   {
-   "ad": "kur_asistan.py",
-   "tur": "betik",
-   "cagri": 19
-  },
-  {
    "ad": "kur_zincir.py",
    "tur": "betik",
    "cagri": 19
   },
   {
    "ad": "kurum-jsonld.test.mjs",
+   "tur": "betik",
+   "cagri": 19
+  },
+  {
+   "ad": "mut.py",
    "tur": "betik",
    "cagri": 19
   },
@@ -39041,11 +39417,6 @@
    "cagri": 18
   },
   {
-   "ad": "robot-kalici-sayfa.test.mjs",
-   "tur": "betik",
-   "cagri": 18
-  },
-  {
    "ad": "s.sh",
    "tur": "betik",
    "cagri": 18
@@ -39071,11 +39442,6 @@
    "cagri": 18
   },
   {
-   "ad": "vtt.py",
-   "tur": "betik",
-   "cagri": 18
-  },
-  {
    "ad": "aa_prev_p2_ocr_yakin.py",
    "tur": "betik",
    "cagri": 17
@@ -39092,6 +39458,11 @@
   },
   {
    "ad": "check.py",
+   "tur": "betik",
+   "cagri": 17
+  },
+  {
+   "ad": "envanter-kapisi.test.mjs",
    "tur": "betik",
    "cagri": 17
   },
@@ -39151,6 +39522,11 @@
    "cagri": 16
   },
   {
+   "ad": "asistan_sina.test.mjs",
+   "tur": "betik",
+   "cagri": 16
+  },
+  {
    "ad": "canli.py",
    "tur": "betik",
    "cagri": 16
@@ -39206,11 +39582,6 @@
    "cagri": 16
   },
   {
-   "ad": "mut.py",
-   "tur": "betik",
-   "cagri": 16
-  },
-  {
    "ad": "olc2.py",
    "tur": "betik",
    "cagri": 16
@@ -39256,11 +39627,6 @@
    "cagri": 15
   },
   {
-   "ad": "asistan_sina.test.mjs",
-   "tur": "betik",
-   "cagri": 15
-  },
-  {
    "ad": "celiski_bul.py",
    "tur": "betik",
    "cagri": 15
@@ -39272,6 +39638,11 @@
   },
   {
    "ad": "dk.sh",
+   "tur": "betik",
+   "cagri": 15
+  },
+  {
+   "ad": "e-kucuk-sayfa.test.mjs",
    "tur": "betik",
    "cagri": 15
   },
@@ -39491,7 +39862,17 @@
    "cagri": 13
   },
   {
+   "ad": "app-v2.test.mjs",
+   "tur": "betik",
+   "cagri": 13
+  },
+  {
    "ad": "bul.sh",
+   "tur": "betik",
+   "cagri": 13
+  },
+  {
+   "ad": "cekmece.mjs",
    "tur": "betik",
    "cagri": 13
   },
@@ -39646,11 +40027,6 @@
    "cagri": 12
   },
   {
-   "ad": "e-kucuk-sayfa.test.mjs",
-   "tur": "betik",
-   "cagri": 12
-  },
-  {
    "ad": "envanter_olc.py",
    "tur": "betik",
    "cagri": 12
@@ -39746,6 +40122,11 @@
    "cagri": 12
   },
   {
+   "ad": "takip-taslak.test.ts",
+   "tur": "betik",
+   "cagri": 12
+  },
+  {
    "ad": "tek_son_hepsi.sh",
    "tur": "betik",
    "cagri": 12
@@ -39759,11 +40140,6 @@
    "ad": "yazim.py",
    "tur": "betik",
    "cagri": 12
-  },
-  {
-   "ad": "app-v2.test.mjs",
-   "tur": "betik",
-   "cagri": 11
   },
   {
    "ad": "atif.py",
@@ -39817,6 +40193,11 @@
   },
   {
    "ad": "is.sh",
+   "tur": "betik",
+   "cagri": 11
+  },
+  {
+   "ad": "kalici.py",
    "tur": "betik",
    "cagri": 11
   },
@@ -39931,6 +40312,11 @@
    "cagri": 10
   },
   {
+   "ad": "b1.mjs",
+   "tur": "betik",
+   "cagri": 10
+  },
+  {
    "ad": "bagimsiz.mjs",
    "tur": "betik",
    "cagri": 10
@@ -40007,6 +40393,11 @@
   },
   {
    "ad": "hizala.py",
+   "tur": "betik",
+   "cagri": 10
+  },
+  {
+   "ad": "imza-emdash.test.ts",
    "tur": "betik",
    "cagri": 10
   },
@@ -40106,11 +40497,6 @@
    "cagri": 9
   },
   {
-   "ad": "b1.mjs",
-   "tur": "betik",
-   "cagri": 9
-  },
-  {
    "ad": "canli.js",
    "tur": "betik",
    "cagri": 9
@@ -40137,6 +40523,11 @@
   },
   {
    "ad": "defter_guncelle_test.py",
+   "tur": "betik",
+   "cagri": 9
+  },
+  {
+   "ad": "e-mentor-rk.test.mjs",
    "tur": "betik",
    "cagri": 9
   },
@@ -40211,17 +40602,17 @@
    "cagri": 9
   },
   {
+   "ad": "iddia-esle.test.mjs",
+   "tur": "betik",
+   "cagri": 9
+  },
+  {
    "ad": "iki_yazar.py",
    "tur": "betik",
    "cagri": 9
   },
   {
    "ad": "istemci-kisisel-posta.test.mjs",
-   "tur": "betik",
-   "cagri": 9
-  },
-  {
-   "ad": "kalici.py",
    "tur": "betik",
    "cagri": 9
   },
@@ -40401,11 +40792,6 @@
    "cagri": 8
   },
   {
-   "ad": "cekmece.mjs",
-   "tur": "betik",
-   "cagri": 8
-  },
-  {
    "ad": "dalga2.py",
    "tur": "betik",
    "cagri": 8
@@ -40441,11 +40827,6 @@
    "cagri": 8
   },
   {
-   "ad": "e-mentor-rk.test.mjs",
-   "tur": "betik",
-   "cagri": 8
-  },
-  {
    "ad": "ek.mjs",
    "tur": "betik",
    "cagri": 8
@@ -40471,16 +40852,6 @@
    "cagri": 8
   },
   {
-   "ad": "iddia-esle.test.mjs",
-   "tur": "betik",
-   "cagri": 8
-  },
-  {
-   "ad": "imza-emdash.test.ts",
-   "tur": "betik",
-   "cagri": 8
-  },
-  {
    "ad": "insa.py",
    "tur": "betik",
    "cagri": 8
@@ -40496,7 +40867,17 @@
    "cagri": 8
   },
   {
+   "ad": "js_tara.py",
+   "tur": "betik",
+   "cagri": 8
+  },
+  {
    "ad": "kabul_kapisi.py",
+   "tur": "betik",
+   "cagri": 8
+  },
+  {
+   "ad": "kalici_test.py",
    "tur": "betik",
    "cagri": 8
   },
@@ -40541,12 +40922,22 @@
    "cagri": 8
   },
   {
+   "ad": "kur-log-igne.test.mjs",
+   "tur": "betik",
+   "cagri": 8
+  },
+  {
    "ad": "kur-teshis-uretici.test.mjs",
    "tur": "betik",
    "cagri": 8
   },
   {
    "ad": "kur_pb_v2.py",
+   "tur": "betik",
+   "cagri": 8
+  },
+  {
+   "ad": "merge.py",
    "tur": "betik",
    "cagri": 8
   },
@@ -40596,6 +40987,11 @@
    "cagri": 8
   },
   {
+   "ad": "robot-canli-onarim.test.mjs",
+   "tur": "betik",
+   "cagri": 8
+  },
+  {
    "ad": "s3.py",
    "tur": "betik",
    "cagri": 8
@@ -40632,6 +41028,16 @@
   },
   {
    "ad": "tarayici.sh",
+   "tur": "betik",
+   "cagri": 8
+  },
+  {
+   "ad": "tasma.mjs",
+   "tur": "betik",
+   "cagri": 8
+  },
+  {
+   "ad": "tek_tam_sunucu.mjs",
    "tur": "betik",
    "cagri": 8
   },
@@ -40831,6 +41237,11 @@
    "cagri": 7
   },
   {
+   "ad": "hat_bas2.py",
+   "tur": "betik",
+   "cagri": 7
+  },
+  {
    "ad": "hazirla.py",
    "tur": "betik",
    "cagri": 7
@@ -40841,17 +41252,17 @@
    "cagri": 7
   },
   {
-   "ad": "js_tara.py",
-   "tur": "betik",
-   "cagri": 7
-  },
-  {
    "ad": "k7_son.py",
    "tur": "betik",
    "cagri": 7
   },
   {
    "ad": "karsilastir.py",
+   "tur": "betik",
+   "cagri": 7
+  },
+  {
+   "ad": "kayitli-skill.test.mjs",
    "tur": "betik",
    "cagri": 7
   },
@@ -41101,6 +41512,11 @@
    "cagri": 6
   },
   {
+   "ad": "b3.mjs",
+   "tur": "betik",
+   "cagri": 6
+  },
+  {
    "ad": "bak.py",
    "tur": "betik",
    "cagri": 6
@@ -41171,6 +41587,11 @@
    "cagri": 6
   },
   {
+   "ad": "dene.py",
+   "tur": "betik",
+   "cagri": 6
+  },
+  {
    "ad": "denet.py",
    "tur": "betik",
    "cagri": 6
@@ -41216,11 +41637,6 @@
    "cagri": 6
   },
   {
-   "ad": "envanter-kapisi.test.mjs",
-   "tur": "betik",
-   "cagri": 6
-  },
-  {
    "ad": "etiket.py",
    "tur": "betik",
    "cagri": 6
@@ -41232,6 +41648,11 @@
   },
   {
    "ad": "github_araci.py",
+   "tur": "betik",
+   "cagri": 6
+  },
+  {
+   "ad": "hareket.js",
    "tur": "betik",
    "cagri": 6
   },
@@ -41302,11 +41723,6 @@
   },
   {
    "ad": "karar_kilidi.py",
-   "tur": "betik",
-   "cagri": 6
-  },
-  {
-   "ad": "kayitli-skill.test.mjs",
    "tur": "betik",
    "cagri": 6
   },
@@ -41426,6 +41842,11 @@
    "cagri": 6
   },
   {
+   "ad": "parca.py",
+   "tur": "betik",
+   "cagri": 6
+  },
+  {
    "ad": "parse.py",
    "tur": "betik",
    "cagri": 6
@@ -41461,7 +41882,7 @@
    "cagri": 6
   },
   {
-   "ad": "robot-canli-onarim.test.mjs",
+   "ad": "runkeyboard-erisim.test.mjs",
    "tur": "betik",
    "cagri": 6
   },
@@ -41487,11 +41908,6 @@
   },
   {
    "ad": "t4.mjs",
-   "tur": "betik",
-   "cagri": 6
-  },
-  {
-   "ad": "takip-taslak.test.ts",
    "tur": "betik",
    "cagri": 6
   },
@@ -41612,6 +42028,11 @@
   },
   {
    "ad": "aile.py",
+   "tur": "betik",
+   "cagri": 5
+  },
+  {
+   "ad": "altyazi.mjs",
    "tur": "betik",
    "cagri": 5
   },
@@ -41796,11 +42217,6 @@
    "cagri": 5
   },
   {
-   "ad": "hareket.js",
-   "tur": "betik",
-   "cagri": 5
-  },
-  {
    "ad": "harita_say.py",
    "tur": "betik",
    "cagri": 5
@@ -41926,7 +42342,12 @@
    "cagri": 5
   },
   {
-   "ad": "kur-log-igne.test.mjs",
+   "ad": "kur_app_kabuk.py",
+   "tur": "betik",
+   "cagri": 5
+  },
+  {
+   "ad": "kur_rk_menu.py",
    "tur": "betik",
    "cagri": 5
   },
@@ -42006,6 +42427,16 @@
    "cagri": 5
   },
   {
+   "ad": "p13_olc.mjs",
+   "tur": "betik",
+   "cagri": 5
+  },
+  {
+   "ad": "p3_olc.mjs",
+   "tur": "betik",
+   "cagri": 5
+  },
+  {
    "ad": "p_geri2.mjs",
    "tur": "betik",
    "cagri": 5
@@ -42017,11 +42448,6 @@
   },
   {
    "ad": "p_mesgul_baskart.mjs",
-   "tur": "betik",
-   "cagri": 5
-  },
-  {
-   "ad": "parca.py",
    "tur": "betik",
    "cagri": 5
   },
@@ -42042,6 +42468,11 @@
   },
   {
    "ad": "plan_kipi_olc.py",
+   "tur": "betik",
+   "cagri": 5
+  },
+  {
+   "ad": "prob2.py",
    "tur": "betik",
    "cagri": 5
   },
@@ -42161,11 +42592,6 @@
    "cagri": 5
   },
   {
-   "ad": "tasma.mjs",
-   "tur": "betik",
-   "cagri": 5
-  },
-  {
    "ad": "tek_pb_gezin.mjs",
    "tur": "betik",
    "cagri": 5
@@ -42176,12 +42602,22 @@
    "cagri": 5
   },
   {
+   "ad": "tek_tam_oznitelik.mjs",
+   "tur": "betik",
+   "cagri": 5
+  },
+  {
    "ad": "tp.py",
    "tur": "betik",
    "cagri": 5
   },
   {
    "ad": "tscheck.mjs",
+   "tur": "betik",
+   "cagri": 5
+  },
+  {
+   "ad": "tuval.mjs",
    "tur": "betik",
    "cagri": 5
   },
@@ -42546,6 +42982,11 @@
    "cagri": 4
   },
   {
+   "ad": "gizli.py",
+   "tur": "betik",
+   "cagri": 4
+  },
+  {
    "ad": "gundogumu_ozet.py",
    "tur": "betik",
    "cagri": 4
@@ -42572,6 +43013,16 @@
   },
   {
    "ad": "innertext.js",
+   "tur": "betik",
+   "cagri": 4
+  },
+  {
+   "ad": "k10_olc.mjs",
+   "tur": "betik",
+   "cagri": 4
+  },
+  {
+   "ad": "k11_olc.mjs",
    "tur": "betik",
    "cagri": 4
   },
@@ -42726,11 +43177,6 @@
    "cagri": 4
   },
   {
-   "ad": "kur_rk_menu.py",
-   "tur": "betik",
-   "cagri": 4
-  },
-  {
    "ad": "kural.py",
    "tur": "betik",
    "cagri": 4
@@ -42792,6 +43238,11 @@
   },
   {
    "ad": "metin_al.js",
+   "tur": "betik",
+   "cagri": 4
+  },
+  {
+   "ad": "mutant.py",
    "tur": "betik",
    "cagri": 4
   },
@@ -42886,6 +43337,11 @@
    "cagri": 4
   },
   {
+   "ad": "p15_olc.mjs",
+   "tur": "betik",
+   "cagri": 4
+  },
+  {
    "ad": "p4.mjs",
    "tur": "betik",
    "cagri": 4
@@ -42937,11 +43393,6 @@
   },
   {
    "ad": "posta_say.py",
-   "tur": "betik",
-   "cagri": 4
-  },
-  {
-   "ad": "prob2.py",
    "tur": "betik",
    "cagri": 4
   },
@@ -43206,6 +43657,11 @@
    "cagri": 3
   },
   {
+   "ad": "a3_olc.mjs",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
    "ad": "a5_ocr.py",
    "tur": "betik",
    "cagri": 3
@@ -43316,6 +43772,11 @@
    "cagri": 3
   },
   {
+   "ad": "b2.mjs",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
    "ad": "b2_yap.py",
    "tur": "betik",
    "cagri": 3
@@ -43362,6 +43823,16 @@
   },
   {
    "ad": "bilinc_dizin_test.py",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
+   "ad": "birlestir1.py",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
+   "ad": "birlestir5.py",
    "tur": "betik",
    "cagri": 3
   },
@@ -43517,11 +43988,6 @@
   },
   {
    "ad": "degis.py",
-   "tur": "betik",
-   "cagri": 3
-  },
-  {
-   "ad": "dene.py",
    "tur": "betik",
    "cagri": 3
   },
@@ -43691,6 +44157,11 @@
    "cagri": 3
   },
   {
+   "ad": "glif.mjs",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
    "ad": "govde_duzelt.py",
    "tur": "betik",
    "cagri": 3
@@ -43786,12 +44257,12 @@
    "cagri": 3
   },
   {
-   "ad": "kadro_yaz.py",
+   "ad": "kabuk.mjs",
    "tur": "betik",
    "cagri": 3
   },
   {
-   "ad": "kalici_test.py",
+   "ad": "kadro_yaz.py",
    "tur": "betik",
    "cagri": 3
   },
@@ -43956,6 +44427,11 @@
    "cagri": 3
   },
   {
+   "ad": "kucuk.mjs",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
    "ad": "kur_n8n.py",
    "tur": "betik",
    "cagri": 3
@@ -44106,6 +44582,21 @@
    "cagri": 3
   },
   {
+   "ad": "mutant.mjs",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
+   "ad": "mutant4.py",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
+   "ad": "mutant4b.py",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
    "ad": "mutasyon_tur2.py",
    "tur": "betik",
    "cagri": 3
@@ -44142,6 +44633,11 @@
   },
   {
    "ad": "olc_99c1.py",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
+   "ad": "olc_e.py",
    "tur": "betik",
    "cagri": 3
   },
@@ -44631,16 +45127,6 @@
    "cagri": 3
   },
   {
-   "ad": "tek_tam_oznitelik.mjs",
-   "tur": "betik",
-   "cagri": 3
-  },
-  {
-   "ad": "tek_tam_sunucu.mjs",
-   "tur": "betik",
-   "cagri": 3
-  },
-  {
    "ad": "tekrar.sh",
    "tur": "betik",
    "cagri": 3
@@ -44876,6 +45362,11 @@
    "cagri": 3
   },
   {
+   "ad": "yorum-suz.test.mjs",
+   "tur": "betik",
+   "cagri": 3
+  },
+  {
    "ad": "zincir.py",
    "tur": "betik",
    "cagri": 3
@@ -45106,11 +45597,6 @@
    "cagri": 2
   },
   {
-   "ad": "b3.mjs",
-   "tur": "betik",
-   "cagri": 2
-  },
-  {
    "ad": "b56.mjs",
    "tur": "betik",
    "cagri": 2
@@ -45257,6 +45743,11 @@
   },
   {
    "ad": "c06.py",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
+   "ad": "c4_olc.mjs",
    "tur": "betik",
    "cagri": 2
   },
@@ -45741,6 +46232,11 @@
    "cagri": 2
   },
   {
+   "ad": "esleme_bas.py",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
    "ad": "etiket42.py",
    "tur": "betik",
    "cagri": 2
@@ -46186,6 +46682,11 @@
    "cagri": 2
   },
   {
+   "ad": "kanit_kontrol.py",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
    "ad": "kapilar.sh",
    "tur": "betik",
    "cagri": 2
@@ -46561,11 +47062,6 @@
    "cagri": 2
   },
   {
-   "ad": "merge.py",
-   "tur": "betik",
-   "cagri": 2
-  },
-  {
    "ad": "mesaj.py",
    "tur": "betik",
    "cagri": 2
@@ -46586,17 +47082,17 @@
    "cagri": 2
   },
   {
-   "ad": "mutant.py",
-   "tur": "betik",
-   "cagri": 2
-  },
-  {
    "ad": "mutant2.py",
    "tur": "betik",
    "cagri": 2
   },
   {
    "ad": "mutant3.py",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
+   "ad": "mutant5.py",
    "tur": "betik",
    "cagri": 2
   },
@@ -46866,6 +47362,16 @@
    "cagri": 2
   },
   {
+   "ad": "ornekle.mjs",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
+   "ad": "orta.mjs",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
    "ad": "ov.py",
    "tur": "betik",
    "cagri": 2
@@ -46937,6 +47443,11 @@
   },
   {
    "ad": "p08.py",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
+   "ad": "p13b_olc.mjs",
    "tur": "betik",
    "cagri": 2
   },
@@ -47167,11 +47678,6 @@
   },
   {
    "ad": "run_quotes.py",
-   "tur": "betik",
-   "cagri": 2
-  },
-  {
-   "ad": "runkeyboard-erisim.test.mjs",
    "tur": "betik",
    "cagri": 2
   },
@@ -47801,6 +48307,11 @@
    "cagri": 2
   },
   {
+   "ad": "yapi.mjs",
+   "tur": "betik",
+   "cagri": 2
+  },
+  {
    "ad": "yaris_yama.py",
    "tur": "betik",
    "cagri": 2
@@ -47876,7 +48387,7 @@
    "cagri": 2
   },
   {
-   "ad": "yorum-suz.test.mjs",
+   "ad": "yol.mjs",
    "tur": "betik",
    "cagri": 2
   },
@@ -48057,6 +48568,11 @@
   },
   {
    "ad": "_b1_eski_hal.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "_kirmizi-app-v2.test.mjs",
    "tur": "betik",
    "cagri": 1
   },
@@ -48871,6 +49387,11 @@
    "cagri": 1
   },
   {
+   "ad": "bos.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "bos_durum.js",
    "tur": "betik",
    "cagri": 1
@@ -49071,7 +49592,17 @@
    "cagri": 1
   },
   {
+   "ad": "cek_stil.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "cekhepsi.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "cekmece_oku.mjs",
    "tur": "betik",
    "cagri": 1
   },
@@ -50951,6 +51482,11 @@
    "cagri": 1
   },
   {
+   "ad": "h1ilk.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "h1kars.mjs",
    "tur": "betik",
    "cagri": 1
@@ -51321,6 +51857,11 @@
    "cagri": 1
   },
   {
+   "ad": "isaret.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "isaretci_denet.py",
    "tur": "betik",
    "cagri": 1
@@ -51621,6 +52162,11 @@
    "cagri": 1
   },
   {
+   "ad": "kafa_koyu.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "kalan2.py",
    "tur": "betik",
    "cagri": 1
@@ -51637,6 +52183,11 @@
   },
   {
    "ad": "kalite4.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "kamu.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -52121,6 +52672,11 @@
    "cagri": 1
   },
   {
+   "ad": "konsol.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "konsol.py",
    "tur": "betik",
    "cagri": 1
@@ -52247,11 +52803,6 @@
   },
   {
    "ad": "koyu.js",
-   "tur": "betik",
-   "cagri": 1
-  },
-  {
-   "ad": "kucuk.mjs",
    "tur": "betik",
    "cagri": 1
   },
@@ -52821,6 +53372,11 @@
    "cagri": 1
   },
   {
+   "ad": "musteri62.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "musteri_gozu_ara.py",
    "tur": "betik",
    "cagri": 1
@@ -53241,6 +53797,11 @@
    "cagri": 1
   },
   {
+   "ad": "olc_a.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "olc_aa.mjs",
    "tur": "betik",
    "cagri": 1
@@ -53252,6 +53813,11 @@
   },
   {
    "ad": "olc_app.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "olc_b.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -53271,7 +53837,17 @@
    "cagri": 1
   },
   {
+   "ad": "olc_c.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "olc_cift.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "olc_d.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -53706,6 +54282,11 @@
    "cagri": 1
   },
   {
+   "ad": "p13_ayr.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "p14_lab.py",
    "tur": "betik",
    "cagri": 1
@@ -54136,7 +54717,22 @@
    "cagri": 1
   },
   {
+   "ad": "prob1.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "prob3.mjs",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "prob3.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "prob4.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -54432,6 +55028,11 @@
   },
   {
    "ad": "recla_baglanti.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "recla_bas.py",
    "tur": "betik",
    "cagri": 1
   },
@@ -55636,6 +56237,11 @@
    "cagri": 1
   },
   {
+   "ad": "tanim.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
    "ad": "tanim0.py",
    "tur": "betik",
    "cagri": 1
@@ -55946,7 +56552,7 @@
    "cagri": 1
   },
   {
-   "ad": "tuval.mjs",
+   "ad": "tuval-hata.mjs",
    "tur": "betik",
    "cagri": 1
   },
@@ -56052,6 +56658,11 @@
   },
   {
    "ad": "uretkos3.py",
+   "tur": "betik",
+   "cagri": 1
+  },
+  {
+   "ad": "ust_renk.mjs",
    "tur": "betik",
    "cagri": 1
   },
@@ -57075,6 +57686,9 @@
      "ad": "isim_gocu.py"
     },
     {
+     "ad": "iz_ad.py"
+    },
+    {
      "ad": "k51.py"
     },
     {
@@ -57112,6 +57726,9 @@
     },
     {
      "ad": "kur_kosu.py"
+    },
+    {
+     "ad": "kur_kucuk.py"
     },
     {
      "ad": "kur_landing.py"
@@ -57157,6 +57774,9 @@
     },
     {
      "ad": "kur_zincir.py"
+    },
+    {
+     "ad": "musteri_metin.py"
     },
     {
      "ad": "pilot_panel_erisim.py"
@@ -58400,7 +59020,7 @@
    "parca": [
     {
      "id": "fis",
-     "sayi": 1139
+     "sayi": 1160
     },
     {
      "id": "etiket",
@@ -58426,7 +59046,7 @@
     },
     {
      "id": "hafiza",
-     "sayi": 80
+     "sayi": 82
     }
    ],
    "adlar": []
@@ -58446,15 +59066,15 @@
    "parca": [
     {
      "id": "kayit",
-     "sayi": 773
+     "sayi": 778
     },
     {
      "id": "rapor",
-     "sayi": 460
+     "sayi": 465
     },
     {
      "id": "hukum",
-     "sayi": 193
+     "sayi": 198
     }
    ],
    "adlar": []
@@ -58574,7 +59194,7 @@
     },
     {
      "id": "hafiza_tuzak",
-     "sayi": 98
+     "sayi": 99
     }
    ],
    "adlar": []
@@ -58584,14 +59204,14 @@
   "tanim": "$/Bilinc/orkestra/23-VIZYON-VE-TALEPLER.md:134",
   "is_listesi": "$/Bilinc/orkestra/21-IS-LISTESI-24eyl.md:66",
   "tetik": {
-   "kullanici": 1095,
+   "kullanici": 979,
    "sef_fisi": 0,
-   "zamanlayici": 938,
+   "zamanlayici": 966,
    "webhook": null
   },
   "bugun": {
-   "tus": 105,
-   "arac_cagrisi": 20911
+   "tus": 5,
+   "arac_cagrisi": 2370
   }
  }
 }
