@@ -2,7 +2,7 @@
 # Kök dizinde olmak ZORUNDA: tarayıcılar yalnızca /robots.txt adresini okur.
 # robots.txt taramayı yönetir, indeksten çıkarmayı garanti etmez.
 # İndekslenmeyecek sayfa noindex taşır (sayfada meta ya da X-Robots-Tag başlığı)
-# ve burada kapatılmaz: kapatılırsa tarayıcı noindex'i hiç göremez.
+# ve burada kapatılmaz: kapatılırsa tarayıcı noindex'i hiç göremez. Giriş isteyen yollar istisnadır (aşağıda).
 
 User-agent: *
 Allow: /
@@ -13,5 +13,9 @@ Disallow: /ret/
 
 # Sunucu uçları (form arka kapısı): sayfa değil.
 Disallow: /api/
+
+# Giriş isteyen yol: üye paneli. Koruma girişle; burada yalnız tarama kapanır.
+Disallow: /app$
+Disallow: /app/
 
 Sitemap: https://recla.app/sitemap.xml

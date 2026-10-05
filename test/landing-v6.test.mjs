@@ -34,6 +34,7 @@ const IZINLI = {
   'optional every email has a one click unsubscribe': 'canlı form İYS kutusu EN',
   'your name phone and business name are processed only for this diagnosis call nothing is sold to third parties': 'canlı form KVKK notu EN',
   'her adim dugumu kurulu sistem ve kayit sayisini tasir kadro sayfasindaki bolumune baglanir': 'ortak şema (kur_ortak.sema): üç düğümün üçü sayı taşır, sayi-esligi testi ölçer',
+  'recla isletmene gelen talebin nerede kayboldugunu bulur kapatir ve her talebe geri doner': 'Aşama 1 ilk ekran: COPY-SM taslağı A3 birebir (plan-anlik/20261003-COPY-SM/02-TASLAKLAR.md:21; soğuk okur 5/5)',
 };
 
 const sozluk = (h) => {
@@ -114,8 +115,9 @@ function denetle(h) {
   const serit = govde.match(/<div class="serit"><span><span data-i18n="k\d+">(\d+) kaynak kaydı</);
   if (!serit) s.push('sayaç şeridi okunamadı');
   else if (Number(serit[1]) !== biten) s.push(`sayaç şeridi ${serit[1]} kaynak kaydı, envanter ${biten}`);
-  const alt = TR.match(/(\d+) kaynak kaydı, iki alanın müfredatı: Strategic Marketing (\d+) · AI Automation (\d+) · (\d+) kart, okuma sürüyor: Business Mastery (\d+) · Profit Systems (\d+)/);
-  const bek = [biten, al['strategic-marketing'], al['ai-automation'], suren, al['business-mastery'], al['profit-systems']];
+  // Aşama 1 (3 Eki): kampüs/kurs adları görünür metinden çıktı (hafıza sayfada-ders-yok-copy-wwp); iki toplam envanterden.
+  const alt = TR.match(/(\d+) kaynak kaydı, iki alanın müfredatı · (\d+) kart, okuma sürüyor/);
+  const bek = [biten, suren];
   if (!alt) s.push('alt bilgi kaynak satırı okunamadı');
   else if (alt.slice(1).map(Number).join() !== bek.join()) s.push(`alt bilgi ${alt.slice(1).join('/')} ≠ envanter ${bek.join('/')}`);
   // 6b · müşteri sayısı iddiası (Sayı İddiası Kapısı, Robotlar/motor/sayi_iddia_kapisi.py · 28-OLAY-DEFTERI O-f O-g):
@@ -130,7 +132,7 @@ function denetle(h) {
   }
   for (const c of h.matchAll(/<div class="cevap"><p><span data-i18n="(k\d+)">([0-9]+)\./g)) s.push(`SSS cevabı çıplak sayıyla başlıyor: ${c[2]}.`);
   // 7 · v6 10b: üç kartın adları iki dilde
-  for (const ad of ['Müşteri Kaçağı Teşhisi', 'Otuz Günlük İlk Proje', 'Aylık Abonelik', 'başlangıç', 'profesyonel']) if (!TR.includes(ad)) s.push(`kart adı yok (TR): ${ad}`);
+  for (const ad of ['Alıcı Kaçağı Teşhisi', 'Otuz Günlük İlk Proje', 'Aylık Abonelik', 'başlangıç', 'profesyonel']) if (!TR.includes(ad)) s.push(`kart adı yok (TR): ${ad}`);
   for (const ad of ['Customer-Leak Diagnosis', 'Thirty-Day First Project', 'Monthly Subscription', 'starter', 'professional']) if (!EN.includes(ad)) s.push(`kart adı yok (EN): ${ad}`);
   return s;
 }
@@ -155,7 +157,7 @@ const KIRMIZI = [
   ['menü barı yok (main e5029fc hâli: <nav> 0)', (h) => h.replace(/<nav\b[\s\S]*?<\/nav>/, ''), 'başlıkta <nav'],
   ['RUN KEYBOARD hedefi sabitten sapar', (h) => h.replace(`<a href="${RUN_KEYBOARD_HEDEF}"><span`, '<a href="/app"><span'), 'menü bağlantıları'],
   ['Kapat düğmesi düşer', (h) => h.replace(/<button type="button" class="menu-kapat" data-menu-kapat>[\s\S]*?<\/button>/, ''), 'Kapat düğmesi'],
-  ['hero\'ya kaynak izi kodu', (h) => h.replace('sırasıyla kurarım.</span></h1>', 'sırasıyla kurarım.</span> <code class="k">XJUqWH34</code></h1>'), 'kaynak izi kodu'],
+  ['hero\'ya kaynak izi kodu', (h) => h.replace('daha çok alıcı.</span></h1>', 'daha çok alıcı.</span> <code class="k">XJUqWH34</code></h1>'), 'kaynak izi kodu'],
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],
   ['yatırım bağlantısı düğme', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a class="pill" href="/yatirimci">'), 'silik değil'],
   ['kanıt hero\'nun altından iner', (h) => h.replace('id="kanit"', 'id="kanit-x"').replace('id="problem"', 'id="kanit"').replace('id="kanit-x"', 'id="problem"'), 'bölüm sırası'],
@@ -166,15 +168,15 @@ const KIRMIZI = [
   ['birinci çoğul EN', (h) => h.replace('No message goes out without your yes.', 'We send no message without your yes.'), 'birinci çoğul (EN)'],
   ['fiyat rakamı', (h) => h.replace('bu yüzden sayfada fiyat rakamı yok.', 'başlangıç 990 TL.'), 'fiyat rakamı'],
   ['"bakım"', (h) => h.replace('Ay-be-ay, yıllık kilit yok.', 'Ay-be-ay bakım, yıllık kilit yok.'), 'bakım'],
-  ['izinsiz L2 (her)', (h) => h.replace('Müşteri sonucum henüz yok.', 'Her müşteri sonucum henüz yok.'), 'L2 sözcüğü'],
+  ['izinsiz L2 (her)', (h) => h.replace('İş ortağı sonucum henüz yok.', 'Her iş ortağı sonucum henüz yok.'), 'L2 sözcüğü'],
   ['izinsiz L2 (only, EN)', (h) => h.replace('My client result: none yet.', 'My only client result: none yet.'), 'L2 sözcüğü'],
   ['hero üst satırından ad düşer', (h) => h.replace("Recla'nın sorusu: Paran", 'Soru: Paran'), 'recla'],
   ['sayaç envanterden ayrışır', (h) => h.replace(/(<div class="serit"><span><span data-i18n="k\d+">)(\d+)/, (_m, a, n) => a + (Number(n) + 1)), 'sayaç şeridi'],
-  ['alt bilgi elle sayı', (h) => h.replace(/Strategic Marketing (\d+) · AI/, (_m, n) => `Strategic Marketing ${Number(n) + 1} · AI`), 'alt bilgi'],
+  ['alt bilgi elle sayı', (h) => h.replace(/(\d+) kaynak kaydı, iki alanın/, (_m, n) => `${Number(n) + 1} kaynak kaydı, iki alanın`), 'alt bilgi'],
   ['asistan kurulmuş gibi', (h) => h.replace("Recla'nın asistanı henüz kurulmadı.", 'Yapay zekâyla konuşuyorsun.'), 'yapay zekâyla konuşuyorsun'],
   ['asistan penceresi açık başlar', (h) => h.replace(/(<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog"[^>]*) hidden>/, '$1>'), 'kapalı başlamıyor'],
   ['şeride müşteri sayısı (main fcdba21 hâli)', (h) => h.replace(/(<div class="serit">[\s\S]*?<span><span data-i18n="k\d+">)/, (_m, a) => a.replace(/<span><span data-i18n="(k\d+)">$/, '<span>1 müşteri işletmesi ölçüldü</span><span><span data-i18n="$1">')), 'kaynaksız müşteri sayısı'],
-  ['SSS cevabı çıplak sayı', (h) => h.replace(/(<summary><span data-i18n="k\d+">Ölçülmüş bir müşteri örneği var mı\?<\/span><\/summary><div class="cevap"><p><span data-i18n="k\d+">)/, '$11. '), 'çıplak sayıyla'],
+  ['SSS cevabı çıplak sayı', (h) => h.replace(/(<summary><span data-i18n="k\d+">Ölçülmüş bir iş ortağı örneği var mı\?<\/span><\/summary><div class="cevap"><p><span data-i18n="k\d+">)/, '$11. '), 'çıplak sayıyla'],
   ['kart adı düşer', (h) => h.replaceAll('Otuz Günlük İlk Proje', 'İlk Proje'), 'kart adı yok (TR)'],
 ];
 for (const [ad, mut, bek] of KIRMIZI) {

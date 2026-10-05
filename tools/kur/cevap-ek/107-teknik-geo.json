@@ -58,8 +58,8 @@
      },
      {
       "tur": "p",
-      "tr": "robots.txt taramayı yönetir, bir sayfayı dizinden çıkarmayı kesinleştirmez; özel sayfa robots.txt ile değil girişle korunur. Recla'nın [robots.txt'i](/robots.txt) bütün tarayıcılara izin veriyor (Allow: /); yalnız abonelikten çıkma bağlantısını ve form arka ucunu kapatıyor. 25 Eylül'de bu robotlardan 8'inin adıyla 4 sayfaya gönderilen 32 deneme isteğinin 32'sinde sayfa sorunsuz açıldı (HTTP 200); bunlar robotların adıyla gönderilen denemelerdi, robotların kendi sunucularından gelen istekler ölçülmedi.",
-      "en": "robots.txt manages crawling; it does not make removal from the index certain, and a private page is protected by a login, not by robots.txt. Recla's [robots.txt](/robots.txt) allows all crawlers (Allow: /); it only blocks the unsubscribe link and the form backend. On 25 September, all 32 test requests sent to 4 pages under the names of 8 of these robots opened the page without a problem (HTTP 200); these were tests sent under the robots' names, and requests from the robots' own servers were not measured.",
+      "tr": "robots.txt taramayı yönetir, bir sayfayı dizinden çıkarmayı kesinleştirmez; özel sayfa robots.txt ile değil girişle korunur. Recla'nın [robots.txt'i](/robots.txt) bütün tarayıcılara izin veriyor (Allow: /); yalnız abonelikten çıkma bağlantısını, form arka ucunu ve giriş isteyen üye panelini kapatıyor. 25 Eylül'de bu robotlardan 8'inin adıyla 4 sayfaya gönderilen 32 deneme isteğinin 32'sinde sayfa sorunsuz açıldı (HTTP 200); bunlar robotların adıyla gönderilen denemelerdi, robotların kendi sunucularından gelen istekler ölçülmedi.",
+      "en": "robots.txt manages crawling; it does not make removal from the index certain, and a private page is protected by a login, not by robots.txt. Recla's [robots.txt](/robots.txt) allows all crawlers (Allow: /); it only blocks the unsubscribe link, the form backend and the member panel that needs a login. On 25 September, all 32 test requests sent to 4 pages under the names of 8 of these robots opened the page without a problem (HTTP 200); these were tests sent under the robots' names, and requests from the robots' own servers were not measured.",
       "iz": [
        "scUvUjUp"
       ],
@@ -80,7 +80,7 @@
       "kaynak": "robots.txt",
       "satir": [
        7,
-       17
+       21
       ]
      }
     ]
@@ -96,7 +96,7 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "Müşterinin sorusunu kendi cümlesiyle başlığa yaz, cevabı ilk paragrafta ver.",
+        "tr": "Alıcının sorusunu kendi cümlesiyle başlığa yaz, cevabı ilk paragrafta ver.",
         "en": "Put the customer's question in the heading in their own words and give the answer in the first paragraph.",
         "iz": [
          "tgbi10vb"
@@ -304,7 +304,7 @@
       "en": "An example file: Recla's is at [/llms.txt](/llms.txt); it has a # Recla heading, a summary and {llms_bolum_n_en} sections called {llms_bolumler_en} (in Turkish: {llms_bolumler_tr}).",
       "iz": [],
       "_dayanak": [
-       "1. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /llms.txt: ilk satır \"# Recla\", \"> Müşteri kaçağı teşhisi …\" özeti, bölümler \"## Teşhis\" · \"## Kanıt\" · \"## Şirket\" (HTTP 200, 3152 bayt)"
+       "1. CANLI recla.app, 26 Eyl 2026 curl (saniyede ≤1 istek) /llms.txt: ilk satır \"# Recla\", \"> Alıcı kaçağı teşhisi …\" özeti, bölümler \"## Teşhis\" · \"## Kanıt\" · \"## Şirket\" (HTTP 200, 3152 bayt)"
       ]
      }
     ]
@@ -317,7 +317,7 @@
     "bloklar": [
      {
       "tur": "p",
-      "tr": "25 Eylül'de Recla'nın kendi kontrol aracıyla yapılan teknik kontrolde robotların girişi, robots.txt, llms.txt ve kurum etiketi geçti. En büyük açık, 12 hedef sorunun hiçbirinin sitede kendi sayfası olmamasıydı; soru-cevap etiketi o gün yalnız 2 sayfadaydı. Yani teknik düzen hazırdı ama soruların cevabı sitede yoktu; bu sayfa ve kardeşleri o açığı kapatmak için yazıldı, etkileri henüz ölçülmedi. Recla bu işi şimdilik yalnız kendi sitesinde yapıyor; müşteri sitesine kuracak robotu henüz hazır değil. Recla'nın henüz müşteri sonucu yok.",
+      "tr": "25 Eylül'de Recla'nın kendi kontrol aracıyla yapılan teknik kontrolde robotların girişi, robots.txt, llms.txt ve kurum etiketi geçti. En büyük açık, 12 hedef sorunun hiçbirinin sitede kendi sayfası olmamasıydı; soru-cevap etiketi o gün yalnız 2 sayfadaydı. Yani teknik düzen hazırdı ama soruların cevabı sitede yoktu; bu sayfa ve kardeşleri o açığı kapatmak için yazıldı, etkileri henüz ölçülmedi. Recla bu işi şimdilik yalnız kendi sitesinde yapıyor; iş ortağı sitesine kuracak robotu henüz hazır değil. Recla'nın henüz iş ortağı sonucu yok.",
       "en": "In the 25 September technical check run with Recla's own checking tool, crawler access, robots.txt, llms.txt and the organization tag passed. The biggest gap was that none of the 12 target questions had its own page on the site; that day the Q&A tag was on only 2 pages. So the technical setup was ready but the answers to the questions were not on the site; this page and its siblings were written to close that gap, and their effect has not been measured yet. Recla does this only on its own site for now; the robot that would install it on client sites isn't ready yet. Recla has no client results yet.",
       "iz": [
        "nbjnnQSi",
@@ -327,8 +327,8 @@
        "1. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:48 kontrol.py 25 Eyl 21:32: \"Hedef sorgunun kendi sayfası: 0/12\" · \"FAQPage 2 sayfada\" · GEÇER: robots.txt, llms.txt, Organization 14/14",
        "2. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:48 kontrol.py 25 Eyl 21:32: \"Hedef sorgunun kendi sayfası: 0/12\" · \"FAQPage 2 sayfada\" · GEÇER: robots.txt, llms.txt, Organization 14/14",
        "3. ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:48 kontrol.py 25 Eyl 21:32: \"Hedef sorgunun kendi sayfası: 0/12\" · \"FAQPage 2 sayfada\" · GEÇER: robots.txt, llms.txt, Organization 14/14 · ÖLÇÜM `Robotlar/kurulum/kayit/20260925-2019-olcum-robotu-recla-4motor/ozet.md`:50 \"Anılmamanın bu açıklarla açıklandığı **[HİPOTEZ]**: öncesi/sonrası karşılaştırması … bunu sınar\" (sonrası ölçülmedi)",
-       "4. recla.app ana sayfa k193 \"Recla bunu kendi sitesinde kurdu; müşteri kurulumunu yapan robot henüz hazır değil.\" (sadeleştirildi; B() değil)",
-       "5. recla.app/llms.txt \"Müşteri sonucu henüz sıfır\" · ana sayfa k134 \"Müşteri sonucum henüz yok.\""
+       "4. recla.app ana sayfa k193 \"Recla bunu kendi sitesinde kurdu; iş ortağı kurulumunu yapan robot henüz hazır değil.\" (sadeleştirildi; B() değil)",
+       "5. recla.app/llms.txt \"İş ortağı sonucu henüz sıfır\" · ana sayfa k134 \"İş ortağı sonucum henüz yok.\""
       ]
      }
     ]
@@ -421,7 +421,7 @@
      "SSS sayfası yapay zekâ için nasıl düzenlenir?",
      "How should an FAQ page be set up for AI?"
     ],
-    "tr": "Her soru müşterinin kendi cümlesiyle yazılsın, cevap ilk cümlede verilsin ve kısa tutulsun. Sayfadaki soru-cevap ile FAQPage etiketi aynı metni taşısın. Google'da bu etiketin zengin sonuç göstermesi resmî kurum ve sağlık siteleriyle sınırlı; asıl değer, sorunun sayfada açıkça cevaplanması.",
+    "tr": "Her soru alıcının kendi cümlesiyle yazılsın, cevap ilk cümlede verilsin ve kısa tutulsun. Sayfadaki soru-cevap ile FAQPage etiketi aynı metni taşısın. Google'da bu etiketin zengin sonuç göstermesi resmî kurum ve sağlık siteleriyle sınırlı; asıl değer, sorunun sayfada açıkça cevaplanması.",
     "en": "Write each question in the customer's own words, answer it in the first sentence and keep it short. The visible Q&A and the FAQPage tag should carry the same text. On Google, the rich result for this tag is limited to government and health sites; the real value is that the question is answered clearly on the page.",
     "iz": [
      "biCkn4qo",
@@ -461,7 +461,7 @@
      "Yapay zekâ cevabında marka adı nasıl geçer?",
      "How does a brand name get into an AI answer?"
     ],
-    "tr": "Asistan cevabını okuduğu sayfalardan yazar; adın o sayfalarda yoksa cevapta geçmesi zor: kendi sitende soruyu cevaplayan sayfa ve başka sitelerde gerçek anılma bu yüzden önemli. Recla'nın kendi hizmet listesinde bu iş \"inşa ediliyor\" diye yazılı: Recla bunu müşterileri için henüz yapamıyor.",
+    "tr": "Asistan cevabını okuduğu sayfalardan yazar; adın o sayfalarda yoksa cevapta geçmesi zor: kendi sitende soruyu cevaplayan sayfa ve başka sitelerde gerçek anılma bu yüzden önemli. Recla'nın kendi hizmet listesinde bu iş \"inşa ediliyor\" diye yazılı: Recla bunu iş ortakları için henüz yapamıyor.",
     "en": "An assistant writes its answer from the pages it reads; if your name is not on those pages, it is unlikely to appear in the answer. That is why a page on your own site that answers the question, and genuine mentions on other sites, matter. In Recla's own service list this job is marked \"being built\": Recla cannot yet do it for its clients.",
     "iz": [
      "tgbi10vb",
@@ -517,7 +517,7 @@
      "Yapay zekâda nasıl öne çıkarım?",
      "How do I stand out in AI answers?"
     ],
-    "tr": "Teknik düzen kapıyı açar, öne çıkaran içerik ve anılmadır: müşterinin sorusuna senin deneyiminle verilmiş özgün bir cevap ve başka yerlerde gerçek anılma. Kavramın tamamı [GEO nedir sayfasında](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki).",
+    "tr": "Teknik düzen kapıyı açar, öne çıkaran içerik ve anılmadır: alıcının sorusuna senin deneyiminle verilmiş özgün bir cevap ve başka yerlerde gerçek anılma. Kavramın tamamı [GEO nedir sayfasında](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki).",
     "en": "The technical setup opens the door; what makes you stand out is content and mentions: an original answer to the customer's question based on your experience, and genuine mentions elsewhere. The full concept is on [the GEO page](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki).",
     "iz": [
      "biCkn4qo"

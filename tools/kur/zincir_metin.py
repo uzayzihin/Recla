@@ -174,6 +174,12 @@ YASAK = ("bir kez ücretsiz", "ilk vaka projesi ücretsiz", "İlk vaka projesi �
          "free diagnosis", "free fifteen", "free project", "Free, once", "Price: 0", "diagnosis for free", "really free",
          "free first case", "first case is separate from the Starter and free")
 
+# KARAR A (şef a0fe6e37, 3 Eki 22:51, eylem-defteri/20261003.jsonl; TEK-TAM-SONUC §3): "'ücretsiz' yalnız 15 dk teşhis görüşmesi,
+# yalnız index + llms.txt; öteki her yerde 29 Eyl-1 Eki 'ücretsiz 0' testleri sürer". #130 A3 ilk ekran sözü (kur_landing.py:50) llms.txt
+# başlığına da basılır. İzin dosya + birebir kalıp: yalnız llms.txt'te, yalnız "on beş dakikalık" + "ücretsiz teşhis" birlikteliği
+# sayımdan düşer; teşhis dışı "ücretsiz" (ör. "ücretsiz proje"), on beş dakikasız "ücretsiz teşhis" ve cevap sayfalarındaki aynı söz KALIR.
+IZINLI = {"llms.txt": ("on beş dakikalık ücretsiz teşhis",)}
+
 def hedefler(kok=KOK):
     """Üreticisi basamayan dosyalar + onların kaynağı (dogruluk_metin ile aynı küme). robots*.html ve robots/** bu şeridin değil."""
     h = sorted((kok/"cevap").glob("*.html")) + [kok/"llms.txt"]
@@ -193,8 +199,10 @@ def uygula_metin(s):
             if c: n += c; s = s.replace(a, b)
     return s, n
 
-def kalan(s):
+def kalan(s, rel=None):
     s = html.unescape(s)   # öznitelikteki &#x27;/&quot; biçimi de sayılır
+    for izin in IZINLI.get(rel, ()):
+        s = s.replace(izin, " ")
     return {y: s.count(y) for y in YASAK if y in s}
 
 def uygula(kok=KOK):
@@ -210,7 +218,7 @@ def uygula(kok=KOK):
 def say(kok=KOK):
     kotu = {}
     for p in hedefler(kok):
-        k = kalan(p.read_text(encoding="utf-8"))
+        k = kalan(p.read_text(encoding="utf-8"), p.relative_to(kok).as_posix())
         if k: kotu[str(p.relative_to(kok))] = k
     for d, k in kotu.items(): print("  KALDI %s %s" % (d, k))
     print("zincir_metin: kalan ücretsiz teklif sözü %d dosyada" % len(kotu))
@@ -238,6 +246,17 @@ def sina():
         if uygula_metin(g)[1]: hata.append("tablo yeşil örneği değiştirdi: %r" % g)
     for a, b in TABLO:
         if kalan(b): hata.append("tablonun yeni metni yasak söz taşıyor: %r" % b)
+    # Karar A izni: yalnız llms.txt + yalnız on beş dakikalık teşhis (kırmızılar izinli dosyada da, izinli sözün yanında da yakalanır)
+    izin_kirmizi = [("llms.txt", "İlk adım on beş dakikalık ücretsiz teşhis; ilk vaka projesi ücretsiz."),
+                    ("llms.txt", "Aydan aya abonelik; Ücretsiz proje tek bir işletmeye."),
+                    ("llms.txt", "Aydan aya abonelik; ilk adım ücretsiz teşhis."),
+                    ("cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "ilk adım on beş dakikalık ücretsiz teşhis.")]
+    izin_yesil = [("llms.txt", "Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.")]
+    for rel, k in izin_kirmizi:
+        if not kalan(k, rel): hata.append("Karar A kırmızısı yakalanmadı (%s): %r" % (rel, k))
+    for rel, g in izin_yesil:
+        if kalan(g, rel): hata.append("Karar A yeşilinde yanlış alarm (%s): %r" % (rel, g))
+    kirmizi += [k for _, k in izin_kirmizi]; yesil += [g for _, g in izin_yesil]
     for h in hata: print("  ✗", h)
     print("zincir_metin --sina: kırmızı %d · yeşil %d · hata %d" % (len(kirmizi), len(yesil), len(hata)))
     return 1 if hata else 0

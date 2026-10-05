@@ -421,7 +421,9 @@ def hakkimizda_metin():
 # XJUqWH34 02-ALTYAZI-ASR-SES.txt:79 "Proxies are acceptable." · :80 "Lying is never allowed."
 HAK_BASLIK = "Hakkımızda · Recla'yı kim kurdu, ne satıyor · Recla"
 HAK_ACIKLAMA = ("Recla'yı PCS Yazılım kurdu; şirketin kurucusu %s. Şirket 2025'te hakem onayıyla Zaim Teknopark'a kabul edildi. "
-                "Ölçülmüş müşteri sonucu henüz yok." % KASE["kurucu"])
+                "İş ortağı sonucu henüz yok." % KASE["kurucu"])
+# Aşama 1b (3 Eki): "müşteri" → "iş ortağı" açıklamayı 162 karaktere çıkardı (test/baslik-uzunlugu 150-160); yeni cümle yazılmadan
+# "Ölçülmüş" sözcüğü düştü (155). Gövdedeki "Ölçülmüş iş ortağı sonucu henüz yok." cümlesi aynen kalır.
 def hak_govde():
     import kur_ortak as _ko
     return ('<p class="rc-legal__sub">Bir kurucu, bir şirket ve işi yapan robotlar. Bu sayfayı robotlar yazdı. ' + cip("oriy7qVC", "XJUqWH34") + '</p>\n\n'
@@ -709,7 +711,10 @@ def sitemap_lastmod():
 # 28 Eyl (plan-anlik/20260928-DENETCI-98-SONUC.md): 04de497 yalnız meta'ya bakıp "meta yok = index" saydı, /app'i ekledi;
 # oysa vercel.json /app/:path* → X-Robots-Tag: noindex, canlı /app yanıtı da öyle. Şef kararı (ders-kararlari-12 K56):
 # /app üye paneli, noindex KALIR → sitemap'ten çıkar. vercel.json okunamazsa DURUR ("başlık yok = index" sayılmaz).
-SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"),)
+# Aşama 1 (3 Eki): /developers (1.18, 01M2JG0G AA-C.md:395 tek iniş noktası) ve /unsubscribe (1.23, eYc0AuQE AA-B.md:875);
+# üreticisi tools/kur/kur_kucuk.py, satırı sitemap'e buradan girer (canonical + noindex ölçüsüyle).
+SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"), ("/developers", "developers.html", "monthly", "0.5"),
+              ("/unsubscribe", "unsubscribe.html", "yearly", "0.2"))
 def _robots_meta(metin):
     return [c for m in re.findall(r"<meta\b[^>]*>", metin, re.I) if re.search(r"""name=["']robots["']""", m, re.I)
             for c in re.findall(r"""content=["']([^"']*)["']""", m, re.I)]
@@ -934,6 +939,37 @@ def yama(dosya):
 # baytı değişen dosyalar kopyalanır. Sınama: `python3 tools/kur/kur_cerceve.py --terim-sina`.
 TERIM_SAYFA = tuple(SAYFALAR) + ("randevu.html",)   # çerçevenin bastığı sayfalar
 ELLE_SAYFA = ("isletme-test.html",)                 # üreticisi yok, elle yazılır: çerçeve basımı her koşuda onu da tarar
+# Aşama 1b (3 Eki): baloncuk kayıt adı yerine "Kaynak İzi · <kimlik>" (tools/kur/iz_ad.py; kurs/kampüs adı ziyaretçiye 0).
+# Bütün üreticilerden SONRA koşar: hangi üretici basmış olursa olsun site sayfasının gömülü sözlüğü burada dönüşür; ortak
+# kimlikler3.js ve kilitli supervise çıktısı değişmez. Dönüşümden sonra adı kalan sözlük varsa DURUR.
+def iz_ad_adimi():
+    import iz_ad
+    d = []
+    for p in iz_ad.site_dosyalari(HEDEF):
+        s = p.read_text(encoding="utf-8"); y, n = iz_ad.site_sozluk(s)
+        if iz_ad.kalan(y):
+            raise SystemExit("kur_cerceve: %s baloncuk sözlüğünde kayıt adı kaldı. BASILMADI" % p.name)
+        if n:
+            rel = p.relative_to(HEDEF).as_posix()
+            y, _ = tarih_yaz(y, sayfa_tarihi(rel, y))     # içerik değişti: dateModified + "Son güncelleme" içeriğin gününe
+            p.write_text(y, encoding="utf-8"); d.append("%s %d" % (rel, n))
+    return "%d sayfa değişti%s" % (len(d), (": " + " · ".join(d[:4]) + (" …" if len(d) > 4 else "")) if d else "")
+# Aşama 1b (3 Eki): görünür "müşteri" 0 (kullanıcı 1 Eki 00:4x; tools/kur/musteri_metin.py tablosu: alıcı · iş ortağı). Üreticilerin
+# kendi dizgeleri tablodan geçti; kayıtlardan gelen metin (robot ve görev adları, vaka kayıtları) burada, son adımda çevrilir.
+# Kayıtların kendisi değişmez (ayrıştırıcılar onların birebir metnini okur). KORUNAN dışı kalan varsa DURUR.
+def musteri_adimi():
+    import iz_ad, musteri_metin
+    d = []
+    for p in iz_ad.site_dosyalari(HEDEF):
+        rel = p.relative_to(HEDEF).as_posix()
+        s = p.read_text(encoding="utf-8"); y, n = musteri_metin.cevir(s, rel)
+        if n:
+            y, _ = tarih_yaz(y, sayfa_tarihi(rel, y))
+            p.write_text(y, encoding="utf-8"); d.append("%s %d" % (rel, n))
+        k = musteri_metin.gorunur_kalan(y, rel)[0]
+        if k and rel not in musteri_metin.ISTISNA_DOSYA:
+            raise SystemExit("kur_cerceve: %s içinde tablo dışı 'müşteri' kaldı (%s). BASILMADI" % (rel, sorted(set(k))[:4]))
+    return "%d sayfa değişti%s" % (len(d), (": " + " · ".join(d[:4]) + (" …" if len(d) > 4 else "")) if d else "")
 def _sahne_dosyalari(kok):
     """Sahneye kopyalanan küme: kökteki bütün HTML + assets/*.css + sitemap.xml. Kümeyi dar tutmak ('dokunulan liste')
     sessiz kayıp doğurur: listede olmayan sayfanın adımı sahnede 'dosya yok' der ve geçer."""
@@ -1003,7 +1039,11 @@ body{flex-direction:column}
     print("  satin-al:", satin_al_temizle())
     print("  AA karşıtlık:", aa_karsitlik())
     print("  kaşe künyesi:", kunye_hizala())
+    print("  kaynak izi adı:", iz_ad_adimi())
+    print("  müşteri kelimesi:", musteri_adimi())
     # Tarih adımları EN SONDA: içeriği değiştiren bütün adımlardan sonra ölçülür (sayfa_tarihi basılacak içeriğe bakar).
+    if TARIH_GOC:
+        print("  tarih göçü:", tarih_goc())
     print("  son güncelleme:", son_guncelleme())
     print("  sitemap ek:", sitemap_ek())
     print("  sitemap:", sitemap_lastmod())
@@ -1145,6 +1185,25 @@ def tarih_denetle(kok=None, sessiz=False):
             olc(q.name, None, False)
     return sorun
 
+# TARİH GÖÇÜ (3 Eki, PR #130): sayfa_tarihi'nin KURALI değişince (bütün dosya → görünür metin) üreticisi bugün basamayan
+# sayfaların (cevap/* kur_cevap site kapısında, /robots/<rol>/log kalıcı robot basımı) beyanı eski kuralla kalır ve
+# sitemap_lastmod "tek kaynak ayrıştı" diye durur (doğru davranış: elle değişen gövdeyi yakalar). Bu kip YALNIZ kural
+# değişiminde, elle çağrılır: sitemap'teki ve kökteki her sayfanın tarih beyanlarını sayfa_tarihi()'nden yeniden yazar,
+# tarih dışında bayt değişirse DURUR. Normal basımda kapalı; kapı (kırmızı "robots.html gövdesi elle değişti") korunur.
+TARIH_GOC = False
+def tarih_goc():
+    d, xml = [], (HEDEF/"sitemap.xml").read_text(encoding="utf-8")
+    rels = [_loc_dosya(HEDEF, l[0]) for l in (_sitemap_loclari(b) for b in re.findall(r"<url>.*?</url>", xml, re.S)) if len(l) == 1]
+    for rel in sorted({r for r in rels if r} | {q.name for q in HEDEF.glob("*.html")}):
+        s = (HEDEF/rel).read_text(encoding="utf-8")
+        if not tarih_beyanlari(s): continue
+        g = sayfa_tarihi(rel, s); y, _ = tarih_yaz(s, g)
+        if y != s:
+            if _ko.tarih_maskele(y) != _ko.tarih_maskele(s):
+                raise TarihDurdu("tarih göçü: %s tarih dışında da değişti. BASILMADI" % rel)
+            (HEDEF/rel).write_text(y, encoding="utf-8"); d.append("%s %s" % (rel, g.isoformat()))
+    return "%d sayfa%s" % (len(d), (": " + " · ".join(d)) if d else "")
+
 def tarih_sina():
     """Kırmızı/yeşil. Gerçek depoya dokunmaz: depo sayfalarının geçici kopyasında koşar. Sınama günü BUGÜN DIŞI bir gündür
     (2027-01-15): içeriği değişmeyen sayfa gününü KORUMALI (sahte değişiklik günü yok), içeriği değişen sayfa o günü almalı.
@@ -1196,6 +1255,15 @@ def tarih_sina():
      ("hakkımızda metni değişti (tarih beyanı yok): lastmod sınama günü", "düzelt",
       lambda k: degistir(k, "hakkimizda.html", "</main>", "<p>Sınama cümlesi.</p></main>"),
       lambda k: lastmod(k, "hakkimizda.html") == GUN.isoformat() and lastmod(k, "kvkk.html") == bek["kvkk.html"].isoformat()),
+     # PR #130 denetçi ✗1 (3 Eki): görünmeyen katman değişince gün İLERLEMEZ (sahte tazelik; scUvUjUp AA-B.md:1114)
+     ("yalnız <head> değişti (kvkk + gizlilik: ek JSON-LD bloğu + meta): 'Son güncelleme' ve lastmod gününü korur", "düzelt",
+      lambda k: [degistir(k, a, "</head>", '<meta name="sinama" content="1"><script type="application/ld+json">'
+                          '{"@context":"https://schema.org","@type":"WebPage","name":"Sınama"}</script></head>') for a in ("kvkk.html", "gizlilik.html")],
+      lambda k: (son(k, "kvkk.html") == tarih_uzun(bek["kvkk.html"]) and lastmod(k, "kvkk.html") == bek["kvkk.html"].isoformat()
+                 and son(k, "gizlilik.html") == tarih_uzun(bek["gizlilik.html"]) and lastmod(k, "gizlilik.html") == bek["gizlilik.html"].isoformat())),
+     ("yalnız <script> içi ve öznitelik değişti (hakkımızda: ek betik + data- özniteliği): lastmod gününü korur", "düzelt",
+      lambda k: (degistir(k, "hakkimizda.html", "</body>", "<script>window.rcSinama = 1;</script></body>"), degistir(k, "hakkimizda.html", "<main", '<main data-sinama="1"')),
+      lambda k: lastmod(k, "hakkimizda.html") == bek["hakkimizda.html"].isoformat()),
      ("lastmod eksik: eklenir", "düzelt",
       lambda k: lastmod_yap(k, "robots.html", None),
       lambda k: lastmod(k, "robots.html") == bek["robots.html"].isoformat()),
@@ -1203,6 +1271,10 @@ def tarih_sina():
       lambda k: degistir(k, "robots.html", '"dateModified": "%s"' % bek["robots.html"].isoformat(), '"dateModified": "2026-09-20"'), None),
      ("robots.html gövdesi elle değişti, kur_r'siz (dateModified eski gün kaldı)", "dur",
       lambda k: degistir(k, "robots.html", "</main>", "<p>elle</p></main>"), None),
+     ("kural değişimi göçü (--tarih-goc): robots.html dateModified eski kuralla kaldı (2026-09-20) → içeriğin gününe yazılır", "göç",
+      lambda k: degistir(k, "robots.html", '"dateModified": "%s"' % bek["robots.html"].isoformat(), '"dateModified": "2026-09-20"'),
+      lambda k: re.search(r'"dateModified"\s*:\s*"%s"' % bek["robots.html"].isoformat(), (k/"robots.html").read_text(encoding="utf-8"))
+                and lastmod(k, "robots.html") == bek["robots.html"].isoformat()),
      ("sitemap'te dosyası olmayan adres", "dur",
       lambda k: degistir(k, "sitemap.xml", "</urlset>", "  <url>\n    <loc>https://recla.app/olmayan-sayfa</loc>\n    <lastmod>2026-09-23</lastmod>\n  </url>\n</urlset>"), None),
      ("'Son güncelleme' biçimi tanınmıyor ('Mayıs 2026')", "dur",
@@ -1218,19 +1290,21 @@ def tarih_sina():
             if kur: kur(k)
             once = iz(k)
             _ko.BUGUN = None if tur == "yeşil-bugün" else GUN
+            global TARIH_GOC
+            TARIH_GOC = tur == "göç"
             try:
                 yaz = sahneli_bas(k, sessiz=True); durdu = None
             except TarihDurdu as e:
                 yaz = None; durdu = str(e)
             finally:
-                _ko.BUGUN = None
+                _ko.BUGUN = None; TARIH_GOC = False
             sonra = iz(k)
             yazilan = sum(1 for r, v in sonra.items() if once.get(r) != v) + len(set(once) - set(sonra))
             if tur == "dur":
                 ok = durdu is not None and yazilan == 0
                 print("%s (kırmızı) %s · basım %s · yazılan dosya %d%s" % ("DURDU " if ok else "KAÇTI ", ad,
                       "durdu" if durdu else "GEÇTİ", yazilan, (" · " + durdu[:110]) if durdu else ""))
-            elif tur == "düzelt":
+            elif tur in ("düzelt", "göç"):
                 ok = durdu is None and bekle(k)
                 print("%s (kırmızı) %s · basım %s · yazılan %s" % ("DÜZELDİ" if ok else "KALDI  ", ad,
                       "geçti" if durdu is None else "durdu: " + durdu[:110], ", ".join(yaz or []) or "0"))
@@ -1253,4 +1327,6 @@ if __name__ == "__main__":
         _s = tarih_denetle()
         print("sayfa tarihi denetimi: sorun %d%s" % (len(_s), "".join("\n  " + x for x in _s)))
         sys.exit(1 if _s else 0)
+    if "--tarih-goc" in sys.argv:          # yalnız sayfa_tarihi kuralı değişince (yukarıda TARIH_GOC)
+        TARIH_GOC = True
     sahneli_bas()

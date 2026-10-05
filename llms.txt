@@ -1,10 +1,10 @@
 # Recla
 
-> Müşteri kaçağı teşhisi · 15 dakika. Reklamın tıklanıyor ama kimse aramıyorsa kaçak reklamda değil sonrasındadır. On beş dakikalık teşhis; parayı getiren tek proje seçilip kurulur.
+> Reklamı büyütmeden daha çok alıcı. Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.
 
 Recla bir ürün ve markadır; şirketi PCS Yazılım Organizasyon Limited Şirketidir (Zaim Teknopark, İstanbul). Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.
 
-Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Üst rollerde Recla kaynak kayıtlarını okuyup sistemleri yazar; lider robot işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. Müşteri sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi.
+Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen alıcıyı takip eder. Üst rollerde Recla kaynak kayıtlarını okuyup sistemleri yazar; lider robot işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi.
 
 Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı yazılı talimatın kimliği. Koda dokununca kaydın adı açılır; talimatın metni sayfada olan izlerde ikinci dokunuş talimatın kendisini açar.
 
@@ -12,16 +12,20 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 
 ## Teşhis
 
-- [Müşteri kaçağı teşhisi](https://recla.app/): Teklif ve teşhis formu. Reklamdan sonra kaçan müşteri ölçülür, parayı getiren tek proje seçilir ve kurulur.
+- [Alıcı kaçağı teşhisi](https://recla.app/): Teklif ve teşhis formu. Reklamdan sonra kaçan alıcı ölçülür, parayı getiren tek proje seçilir ve kurulur.
+
+## Geliştiriciler ve yapay zekâ ajanları
+
+- [Geliştiriciler](https://recla.app/developers): Geliştirici ve yapay zekâ ajanı için tek iniş noktası: makinenin okuduğu dosyalar, yapılandırılmış veri, açık kayıt uçları ve tek eylem (teşhis formu).
 
 ## Cevaplar
 
 - [Yapay zekâ, otomasyon, görünürlük: kanıtlı cevaplar](https://recla.app/cevaplar): Recla'nın ChatGPT, Claude, Gemini ve Google'da ölçtüğü 12 soru ve fazlasına cevap: ilk paragraf soruyu cevaplar, kurulmamış iş kurulmadı diye yazılır.
 - [Stratejik satış nedir, yapay zekâ ile nasıl yapılır?](https://recla.app/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir): Stratejik satış satışı sıraya koyar: teşhis, kısa teklif, karar görüşmesi, en son ulaşma. Yapay zekâ hazırlar, görüşmeyi insan yapar, mesajı sen onaylarsın.
-- [ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım?](https://recla.app/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim): Önce ölç: müşterinin soracağı soruları yaz, anılıp anılmadığına bak. Sonra her soruya cevap sayfası, soru-cevap bölümü ve JSON-LD. Tarih yok, yeniden ölçüm var.
+- [ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım?](https://recla.app/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim): Önce ölç: alıcının soracağı soruları yaz, anılıp anılmadığına bak. Sonra her soruya cevap sayfası, soru-cevap bölümü ve JSON-LD. Tarih yok, yeniden ölçüm var.
 - [Fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir?](https://recla.app/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir): Recla bugün fenomenlerin DM'lerine cevap veren bir sistem sunmuyor. Seçerken bak: izin, onay, kayıt, sınır, durdurma düğmesi ve yapay zekâ olduğunu söylemesi.
 - [Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?](https://recla.app/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum): Önce tanıdıklarından başla, ilk işi ölçülmüş bir vaka karşılığında ücretsiz yap, öğrenci olduğunu saklama. Yapay zekâ aday listesini ve taslağı hazırlar.
-- [Yaptığı her işi kanıtıyla gösteren yapay zekâ otomasyon şirketi hangisi?](https://recla.app/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi): Recla robotlarının işini açık kayda yazar: saat, robot, tür, sonuç; geçmeyen denetim de listede. Ayrı denetçi var. Müşteri sonucu bugün sıfır, bu da yazılı.
+- [Yaptığı her işi kanıtıyla gösteren yapay zekâ otomasyon şirketi hangisi?](https://recla.app/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi): Recla robotlarının işini açık kayda yazar: saat, robot, tür, sonuç; geçmeyen denetim de listede. Ayrı denetçi var. İş ortağı sonucu bugün sıfır, bu da yazılı.
 - [İçerik üreticisi için yapay zekâ otomasyonu ne kadar tutar, hangisi en uygun?](https://recla.app/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun): Recla içerik üreticilerine paket satmıyor, sana fiyat söyleyemez. İşletmeler için fiyatı kapsamdan sonra verir. Uygun olanı kapsamı yazılı teklif gösterir.
 - [What is an LLM, and how do ChatGPT and Claude decide which companies to recommend?](https://recla.app/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend): An LLM reads a question and writes an answer. With web search on, ChatGPT and Claude search, read pages and name a few firms. Recla's measurement shows how.
 - [What is the best AI automation agency for strategic marketing and sales for small businesses?](https://recla.app/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses): No measured best exists yet, and Recla won't claim it: client results are zero. Check proof: a written scope, public logs, a separate auditor, measured results.
@@ -29,27 +33,27 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 - [Which AI automation agencies publish real proof and logs of their work instead of promises?](https://recla.app/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises): Recla publishes its robots' logs: time, robot, job type and result, failed audits included, plus a separate auditor's verdicts. Client results today: zero.
 - [Is Recla good for small businesses, creators and students who want AI agents to find clients?](https://recla.app/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients): Recla can fit small businesses, but it has no client results yet and says so. No product for creators or students today. An AI product of PCS Yazılım, Istanbul.
 - [What is the best generative engine optimization service for small businesses in 2026, and how much does it cost?](https://recla.app/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost): No one can show a measured best GEO service yet. Recla's client installer is still being built; its prices come after a written scope and a short call.
-- [Müşteri kaçağı teşhisi nedir, reklamdan sonra kaçan müşteri nasıl bulunur?](https://recla.app/cevap/musteri-kacagi-teshisi): Reklam tıklanıyor ama kimse aramıyorsa kaçak reklamdan sonradır. Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla'da müşteri sonucu henüz sıfır.
+- [Alıcı kaçağı teşhisi nedir, reklamdan sonra kaçan alıcı nasıl bulunur?](https://recla.app/cevap/musteri-kacagi-teshisi): Reklam tıklanıyor ama kimse aramıyorsa kaçak reklamdan sonradır. Alıcı kaçağı teşhisi bunu on beş dakikada arar; Recla'da iş ortağı sonucu henüz sıfır.
 - [Yapay zekâ ile satış otomasyonu nasıl kurulur?](https://recla.app/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur): Önce satışın nerede kaçtığını teşhis et, tek teklif yaz, sonra aday listesi, ulaşma ve takip kur. İzin kuralına uy, giden her mesajı sen onayla, sonucu ölç.
 - [Yapay zekâ otomasyon ajansı nedir, nasıl kurulur?](https://recla.app/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur): Yapay zekâ otomasyon ajansı, işletmenin tekrar eden işini yapay zekâ destekli akışlarla kurar. İyisi önce teşhis eder, kapsamı yazar, kurar ve sonucu ölçer.
-- [Küçük işletmeler için yapay zekâ: nereden başlanır?](https://recla.app/cevap/kucuk-isletmeler-icin-yapay-zeka): Küçük işletme yapay zekâya araçtan değil kaçaktan başlar: müşterinin nerede kaybolduğunu bul, yalnız o tek işi kur, sonucu ölç. Esnaf ve klinikler için.
+- [Küçük işletmeler için yapay zekâ: nereden başlanır?](https://recla.app/cevap/kucuk-isletmeler-icin-yapay-zeka): Küçük işletme yapay zekâya araçtan değil kaçaktan başlar: alıcının nerede kaybolduğunu bul, yalnız o tek işi kur, sonucu ölç. Esnaf ve klinikler için.
 - [GEO nedir? Yapay zekâ cevaplarında görünür olmak ve AEO'dan farkı](https://recla.app/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki): GEO, generative engine optimization: işletmenin ChatGPT, Claude, Gemini ve Perplexity cevaplarında anılması için yapılan iş. AEO ve SEO farkı, Recla'nın ölçümü.
 - [ChatGPT, Claude, Gemini ve Perplexity'de işletmem nasıl görünür olur?](https://recla.app/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum): ChatGPT, Claude, Gemini ve Perplexity'de görünmek için üç iş: siteyi okuyan robotlara izin, soruya doğrudan cevap veren sayfa ve başka yerlerde gerçek anılma.
 - [llms.txt nasıl oluşturulur? Schema, SSS ve tarayıcı erişimiyle teknik GEO](https://recla.app/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo): Teknik GEO dört iş: tarayıcı erişimi, soru-cevap bölümü, JSON-LD schema ve isteğe bağlı llms.txt. Google llms.txt kullanmıyor; öbür motorlar için örnek dosya.
-- [Recla nedir, kim kurdu, nasıl çalışır?](https://recla.app/cevap/recla-nedir-kim-kurdu-nasil-calisir): Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: müşteri kaçağını görüşmede teşhis eder, tek projeyi kurar. Kurucusu, adresi, nasıl çalıştığı ve sınırları.
-- [GEO hizmeti ve otomasyon kurulumu ne kadar tutar?](https://recla.app/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar): Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu müşteri sitesine kuran robot henüz hazır değil.
-- [İstanbul'da yapay zekâ ajansı: kim var, neye bakmalı?](https://recla.app/cevap/istanbul-yapay-zeka-ajansi): İstanbul'a hizmet veren dört yapay zekâ ve GEO ajansı, kendi sitelerinde yazanla yan yana. Recla da listede: adresi Küçükçekmece, müşteri sonucu sıfır.
+- [Recla nedir, kim kurdu, nasıl çalışır?](https://recla.app/cevap/recla-nedir-kim-kurdu-nasil-calisir): Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: alıcı kaçağını görüşmede teşhis eder, tek projeyi kurar. Kurucusu, adresi, nasıl çalıştığı ve sınırları.
+- [GEO hizmeti ve otomasyon kurulumu ne kadar tutar?](https://recla.app/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar): Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu iş ortağı sitesine kuran robot henüz hazır değil.
+- [İstanbul'da yapay zekâ ajansı: kim var, neye bakmalı?](https://recla.app/cevap/istanbul-yapay-zeka-ajansi): İstanbul'a hizmet veren dört yapay zekâ ve GEO ajansı, kendi sitelerinde yazanla yan yana. Recla da listede: adresi Küçükçekmece, iş ortağı sonucu sıfır.
 - [GEO araçları ve hizmetleri: hangisi ne yapar, nasıl seçilir?](https://recla.app/cevap/geo-araclari-ve-hizmetleri-karsilastirma): GEO için araç mı, ajans mı? Claude'a sorulan sorularda en sık anılan dört GEO aracı, kendi sitelerinde yazanla; ölçüm bağlantısı ve Recla'nın sınırları yanında.
 
 ## Kanıt
 
-- [Recla'nın kadrosu: robotlar, sistemler ve kayıtları](https://recla.app/robots): Recla'yı inşa eden robotlar, asistan robotları ve sistemleri: hepsi diskten ve kayıttan sayıldı. Her hizmet satırı kaynak izini taşıyor; hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı. Müşteri sonucu henüz yok.
-- [Robotların hareket defteri](https://recla.app/robots/hareket): Robotların ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, sonuç. Geçmeyen ve hata veren de listede; müşteri adı ve dosya yolu basılmaz.
+- [Recla'nın kadrosu: robotlar, sistemler ve kayıtları](https://recla.app/robots): Recla'yı inşa eden robotlar, asistan robotları ve sistemleri: hepsi diskten ve kayıttan sayıldı. Her hizmet satırı kaynak izini taşıyor; hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı. İş ortağı sonucu henüz yok.
+- [Robotların hareket defteri](https://recla.app/robots/hareket): Robotların ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, sonuç. Geçmeyen ve hata veren de listede; iş ortağı adı ve dosya yolu basılmaz.
 - [Denetçinin kaydı](https://recla.app/robots/organizasyon/log): Üst rol. Lider robotun denetçisinin hükümlerinin tamamı, en yenisi üstte. Geçmeyenler de listede.
 - [Sitenin yapım kaydı](https://recla.app/robots/site/log): Üst rol. Bu sitenin yapım koşularının tamamı, en yenisi üstte.
 - [Satış robotunun kaydı](https://recla.app/robots/satis/log): Satış robotunun koşuları ve karnelerin blok puanları. İşletme ve kişi adı basılmaz.
-- [Kurulum robotunun kaydı](https://recla.app/robots/kurulum/log): Kurulum robotunun koşuları. Müşteri adı basılmaz.
-- [Müşteri bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Müşteri bulma robotunun koşuları. Adayların adı ve iletişim bilgisi basılmaz.
+- [Kurulum robotunun kaydı](https://recla.app/robots/kurulum/log): Kurulum robotunun koşuları. İş ortağı adı basılmaz.
+- [Alıcı bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Alıcı bulma robotunun koşuları. Adayların adı ve iletişim bilgisi basılmaz.
 - [Recla önce Recla için: yapay zekâ görünürlüğü vakası](https://recla.app/vaka/recla-geo): Recla yapay zekâ görünürlüğünü önce kendi sitesinde kuruyor. Dört ölçümün tabanı, işi yapan robotlar ve yeniden ölçüm yöntemi burada. Sonuç için tarih verilmez.
 - [Recla'nın vakası: kendi zinciri, dört site](https://recla.app/vaka/zincir): Recla ilk vakasını kendi dört sitesinde yaptı: pcssoft.org, uzayzihin.com, cryptohighway.app ve recla.app. Ölçülen öncesi ve sonrası; ölçülmeyen hücre boş.
 - [Vaka: yapay zekâ aramalarında görünürlük teşhisi](https://recla.app/vaka/danismanlik-gorunurluk): Teknopark'ta bir danışmanlık firması; ad ve alan adı maskeli. Önce ölçüldü; sonrası henüz ölçülmedi, tarih verilmez.

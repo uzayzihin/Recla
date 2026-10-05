@@ -97,6 +97,44 @@ test('bas.py: basılı iki sayfa kapı zincirinden geçer, iki sayfa yazılır (
   assert.equal(Number(m[2]), 2, cikti);
 });
 
+// PR #130 onarım 5 (denetçi 4. tur madde 6a): son işleme kendi çıktısında eşgüçlü, f(f(x)) == f(x). Basılı sayfa zaten f'nin
+// çıktısıdır: f(disk) == disk. Kırmızı: baloncuk satırı eski + yeni birlikte, eski iki kez, hiçbiri; puan kartı adı eski + Türkçe birlikte → DURUR.
+const ESGUC_KOS = `
+import os, sys, pathlib, json
+sys.path.insert(0, os.path.join(${JSON.stringify(KOK)}, 'tools', 'kur'))
+import bas
+kok = pathlib.Path(${JSON.stringify(KOK)})
+def dur(f, x, ad):
+    try:
+        f(x, ad); return 'GECTI'
+    except SystemExit as e:
+        return 'DURDU ' + str(e)[:160]
+out = {}
+for ad, f in (('index.html', bas.son_isle), ('yatirimci.html', bas.son_isle_yatirimci)):
+    x = (kok/ad).read_text(encoding='utf-8'); y = f(x, ad); z = f(y, ad)
+    out[ad] = {'f_disk_esit': y == x, 'ff_esit': z == y,
+               'eski_yeni': dur(f, x.replace(bas._BALONCUK_YENI, bas._BALONCUK_YENI + bas._BALONCUK_ESKI, 1), ad),
+               'eski_iki': dur(f, x.replace(bas._BALONCUK_YENI, bas._BALONCUK_ESKI + bas._BALONCUK_ESKI, 1), ad),
+               'hicbiri': dur(f, x.replace(bas._BALONCUK_YENI, '', 1), ad)}
+y = (kok/'yatirimci.html').read_text(encoding='utf-8')
+en, tr = bas.KARNE_AD_TR[0]
+out['karne_eski_tr'] = dur(bas.son_isle_yatirimci, y.replace('<div class="karne-ad" lang="tr">%s ' % tr,
+    '<div class="karne-ad" lang="tr">%s </div><div class="karne-ad">%s ' % (tr, en), 1), 'yatirimci.html')
+print('ESGUC ' + json.dumps(out, ensure_ascii=False))
+`;
+test('bas.py: son işleme eşgüçlü (f(disk) = disk, f(f) = f) · bozuk girdide DURUR (index + yatırımcı)', () => {
+  const k = py(['-c', ESGUC_KOS]);
+  const m = (k.stdout || '').match(/^ESGUC (.*)$/m);
+  assert.ok(m, k.stdout + k.stderr);
+  const o = JSON.parse(m[1]);
+  for (const ad of ['index.html', 'yatirimci.html']) {
+    assert.equal(o[ad].f_disk_esit, true, `${ad}: f(disk) != disk`);
+    assert.equal(o[ad].ff_esit, true, `${ad}: f(f(x)) != f(x)`);
+    for (const r of ['eski_yeni', 'eski_iki', 'hicbiri']) assert.match(o[ad][r], /^DURDU .*baloncuk/, `${ad} ${r}: ${o[ad][r]}`);
+  }
+  assert.match(o.karne_eski_tr, /^DURDU .*puan kartı/, o.karne_eski_tr);
+});
+
 // kur_cerceve.py: /hakkimizda'nın geçici kopyasına yasak cümle konur, sahneli basım durur, hedefte değişen dosya 0.
 const CERCEVE_KOS = `
 import sys, os, shutil, tempfile, pathlib, hashlib
@@ -206,4 +244,31 @@ test('/ robot sayısı 0; yatırımcıda robot sayısı yalnız kanıt bölümü
   assert.match(kanit, /robotluk bir kadro insa ediyor \([^)]*tek robot sayilir[^)]*gorev kosusu ayri sayilir\)/);
   assert.match(y.slice(bas, son), /href="\/robots#sayim-kurali"/);
   assert.doesNotMatch(y.match(/<title>([^<]*)<\/title>/)[1], /\d+\s*robot/);
+});
+
+// llms_bolum muafiyeti (şef 9ee1f5db, 5 Eki 07:2x · PR #130): yalnız /cevap/llms-txt… sayfasında, llms.txt bölüm başlıklarının tam
+// listesini basan 3 yerde. Muafsız "ajan" 3 · muaflı 0 · muaf parça 3; öteki her K51 sayfasında llms_bolum muaf parçası 0.
+const LLMS_MUAF_KOS = `
+import sys, os, json, pathlib
+sys.path.insert(0, os.path.join(${JSON.stringify(KOK)}, 'tools', 'kur'))
+import k51
+kok = pathlib.Path(${JSON.stringify(KOK)}); m = k51.muaf_oku()
+def parca(doc):
+    T = k51.isaretli(doc); met, _ = k51._muaf_metinleri({"llms_bolum": m.get("llms_bolum", [])}); sil = k51._muaf_konumlari(T, met)
+    return sum(1 for i in range(len(sil)) if sil[i] and (i == 0 or not sil[i - 1]))
+ad = "cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo.html"; doc = (kok/ad).read_text(encoding="utf-8")
+m2 = {k: v for k, v in m.items() if k != "llms_bolum"}
+oteki = {f: parca((kok/f).read_text(encoding="utf-8")) for f in k51.varsayilan_dosyalar() if f != ad}
+print("LLMS " + json.dumps({"basliklar": m.get("llms_bolum"), "llms_txt": k51.llms_basliklari(), "muafli": len(k51.sorunlar(doc, ad, m)),
+      "muafsiz_ajan": len([x for x in k51.sorunlar(doc, ad, m2) if x.startswith("ajan")]), "parca": parca(doc),
+      "oteki": {f: n for f, n in oteki.items() if n}}, ensure_ascii=False))
+`;
+test('K51 llms_bolum muafiyeti yalnız /cevap/llms-txt sayfasında, tam bölüm listesinin 3 yerinde (muafsız ajan 3 → muaflı 0)', () => {
+  const k = py(['-c', LLMS_MUAF_KOS]);
+  const m = (k.stdout || '').match(/^LLMS (.*)$/m);
+  assert.ok(m, k.stdout + k.stderr);
+  const o = JSON.parse(m[1]);
+  assert.deepEqual(o.basliklar, o.llms_txt, 'muaf listesi llms.txt başlıklarıyla birebir değil');
+  assert.equal(o.muafli, 0); assert.equal(o.muafsiz_ajan, 3); assert.equal(o.parca, 3);
+  assert.deepEqual(o.oteki, {}, 'llms_bolum muafiyeti başka sayfada da geçiyor');
 });

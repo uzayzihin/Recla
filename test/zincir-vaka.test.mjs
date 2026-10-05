@@ -42,6 +42,10 @@ export const IZIN = [
   // ücretsiz İŞ yok. İzinli olan yalnız tek kaynaktaki cümle (tools/kur/teshis_metin.py); pencere sözcükten sonra 70 harf gördüğü
   // için cümlenin ilk 60 harfi birebir aranır. Eski "BİLİNEN İSTİSNA" (teşhis aracının "Pilot · ücretsiz, yalnız ilk vaka için"
   // paketi, #120 SONUC K1) kalktı: araç ve örnekleri yeni paketi taşıyor.
+  // Aşama 1 (3 Eki): ana sayfanın ilk ekranı COPY-SM taslağı A3 birebir (plan-anlik/20261003-COPY-SM/02-TASLAKLAR.md:21-22):
+  // "ilk adım on beş dakikalık ücretsiz teşhis" + düğme "On beş dakikalık ücretsiz teşhisi al". Ücretsiz olan teşhis GÖRÜŞMESİ (21:40
+  // hükmüyle aynı anlam); iş ücretli. Yalnız bu iki kalıp, yalnız ana sayfa ve onun özetini taşıyan llms.txt.
+  [/on beş dakikalık ücretsiz teşhis|free fifteen-minute diagnosis/i, 'teşhis görüşmesi ücretsiz: COPY-SM A3 ilk ekranı ve düğmesi (Aşama 1)', ['index.html', 'llms.txt']],
   [new RegExp(TESHIS.map((c) => c.slice(0, 60).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')), 'teşhis görüşmesinin ücret cümlesi (teshis_metin.py, 21:40 hükmü)', []],
 ];
 
@@ -125,7 +129,7 @@ test('3 · /vaka/zincir: dört site, önce/sonra tablosu, boş hücre ███�
   const tablolar = (h.match(/<tbody>[\s\S]*?<\/tbody>/g) || []).join(' ');
   assert.equal((tablolar.match(/████/g) || []).length, bos.length, 'tabloda nedeni olmayan ████');
   for (const a of ['/robots/hareket', '/robots/site/log', '/robots/kurulum/log', '/vaka/recla-geo']) assert.ok(h.includes(`href="${a}"`), `kayıt bağlantısı yok: ${a}`);
-  assert.ok(g.includes('müşteri sonucu değil'), 'kendi işi olduğu yazmıyor');
+  assert.ok(g.includes('iş ortağı sonucu değil'), 'kendi işi olduğu yazmıyor');
   assert.ok(!/ücretsiz|\bfree\b/i.test(g), 'vakada ücretsiz sözü');
 });
 

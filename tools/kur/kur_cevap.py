@@ -573,9 +573,13 @@ def yer_tutucular(M, hedef=None):
         if "Kanıt" not in bolum:
             dur("llms.txt: '## Kanıt' bölümü yok")
         bolum.insert(bolum.index("Kanıt"), "Cevaplar")
-    LLMS_EN = {"Teşhis": "Diagnosis", "Cevaplar": "Answers", "Kanıt": "Proof", "Şirket": "Company"}
+    # PR #130 (Aşama 1, /developers) llms.txt'e "Geliştiriciler ve yapay zekâ ajanları" bölümünü ekledi; İngilizce ad sitenin kendi
+    # sözü: kur_kucuk.developers() EN satırı "One landing point for developers and AI agents reading Recla" (developers.html:25).
+    LLMS_EN = {"Teşhis": "Diagnosis", "Geliştiriciler ve yapay zekâ ajanları": "Developers and AI agents", "Cevaplar": "Answers",
+               "Kanıt": "Proof", "Şirket": "Company"}
     if any(b not in LLMS_EN for b in bolum):
         dur("llms.txt: bilinmeyen bölüm %s (LLMS_EN'e İngilizce adı eklenmeli)" % [b for b in bolum if b not in LLMS_EN])
+    LLMS_BOLUM[:] = bolum                                  # K51 llms_bolum muafiyeti bu listeyi taşır (k51_muaf)
     d.update({"llms_bolumler_tr": ", ".join(bolum), "llms_bolumler_en": ", ".join(LLMS_EN[b] for b in bolum),
               "llms_bolum_n_tr": O.sayi_yazi(len(bolum)), "llms_bolum_n_en": O.sayi_yazi(len(bolum), True)})
     d["adim_tr"], d["adim_en"] = O.adim_cumlesi()
@@ -1343,7 +1347,7 @@ def vaka_sayfasi(Y, M):
                 S.s("Sıradaki", "Next"), liste(no["siradaki"])),
              '<section class="bolum"><h2>%s</h2><p>%s%s</p><p>%s</p></section>'
              % (S.s("Dürüstlük", "Honesty"), S.s(V["durustluk"]["tr"], V["durustluk"]["en"]), S.iz(V["durustluk"]["iz"]),
-                S.s("Aynı yöntemin bir müşteride uygulanışı, adı çıkarılmış: [Vaka: yapay zekâ aramalarında görünürlük teşhisi](/vaka/danismanlik-gorunurluk). Hedef sorulara cevaplar: [Cevaplar](/cevaplar).",
+                S.s("Aynı yöntemin bir iş ortağında uygulanışı, adı çıkarılmış: [Vaka: yapay zekâ aramalarında görünürlük teşhisi](/vaka/danismanlik-gorunurluk). Hedef sorulara cevaplar: [Cevaplar](/cevaplar).",
                     "The same method applied to a client, anonymised: [Case: AI search visibility diagnosis](/vaka/danismanlik-gorunurluk). Answers to the target questions: [Answers](/cevaplar).")),
              son_bolum(S, alt=False), imza(S), "</main>"]
     title, desc = V["baslik"], V["aciklama"]
@@ -1537,7 +1541,7 @@ def kisi_musteri_kapisi(ad, doc, maske):
             dur("%s: görünen metinde kişi adı" % ad)
     for alan, x in maske:
         if katla(x) in katla(doc) or katla(x) in katla(html.unescape(doc)):
-            dur("%s: müşteri adı maskesi (%s) sayfada" % (ad, alan))
+            dur("%s: iş ortağı adı maskesi (%s) sayfada" % (ad, alan))
 
 def dayanak_kapisi(ad, S):
     D = json.loads(DAYANAK.read_text(encoding="utf-8"))["kimlikler"]
@@ -1695,7 +1699,7 @@ def ek_kapisi():
         dur("cevap adresi tekil değil")
     for s in tum():
         if s["eksen"] == "gorunurluk" and s.get("dugme") != "geo":
-            dur("%s: görünürlük sayfasında müşteri kaçağı düğmesi (sayfaya özel düğme: dugme='geo')" % s["slug"])
+            dur("%s: görünürlük sayfasında alıcı kaçağı düğmesi (sayfaya özel düğme: dugme='geo')" % s["slug"])
     cek = {s["no"]: tuple(sorted(set(kendi_sayfasi(s["sorgu"], "", "")[0]))) for s in tum()}
     for a in tum():
         for b in tum():
@@ -1716,6 +1720,7 @@ def gelen_kapisi(hrefler):
 
 K51_MUAF_DOSYA = pathlib.Path("tools")/"kur"/"cevap-k51-muaf.json"
 
+LLMS_BOLUM = []                                            # yer_tutucular() llms.txt'ten okur; k51_muaf llms_bolum'a yazar
 def k51_muaf(M, c_veri, Y):
     """K51 "ajan" muafiyeti (şef kararı (i), 27 Eyl), METNİN TÜRÜYLE: hangi alanı bastığını üretici bilir.
       soru   · ölçülmüş hedef/ek sorunun kendi metni ölçüldüğü dilde (s["soru"][dil]) + sorgu parçaları + başlığın soru başı
@@ -1723,6 +1728,8 @@ def k51_muaf(M, c_veri, Y):
       slug   · sayfa adresi (JSON-LD url, bağlantı)
       olcum  · vaka ölçüm satırları: 3. ölçümün sorguları + Claude 100 sorunun sorgu, alıntı ve firma adları (kamusal_kapisi ile aynı)
       alinti · ek dosyasındaki "k51_alinti" (kaynağı adıyla anılan dış tanım); metin sayfa kaynağında birebir olmalı
+      llms_bolum (şef 9ee1f5db, 5 Eki 07:2x) · llms.txt'in "## " bölüm başlıkları, yer_tutucular()'ın dosyadan okuduğu liste (elle değil);
+               muaf yalnız {llms_bolumler_*} yer tutucusunun bastığı tam birleşik listede (k51.py)
     Sorunun öbür dildeki çevirisi ölçülmüş metin değildir, muaf değil. Recla özneli cümle muafiyetle bile geçmez (k51.py)."""
     soru, slug = [], []
     for s in tum():
@@ -1742,7 +1749,8 @@ def k51_muaf(M, c_veri, Y):
             dur("%s: k51_alinti metni sayfa kaynağında birebir yok: %r" % (dosya, x["metin"][:60]))
         alinti.append({"kaynak": x["kaynak"], "metin": re.sub(r"\s+", " ", duz(x["metin"], Y)).strip(), "dosya": dosya})
     return {"_not": "K51 cevap türü 'ajan' muafiyeti; kur_cevap.k51_muaf basar, elle yazılmaz (tools/kur/k51.py).",
-            "soru": sorted(set(soru)), "slug": sorted(set(slug)), "olcum": sorted(set(olcum)), "alinti": alinti}
+            "soru": sorted(set(soru)), "slug": sorted(set(slug)), "olcum": sorted(set(olcum)), "alinti": alinti,
+            "llms_bolum": list(LLMS_BOLUM)}
 
 def k51_kapisi(ad, doc, muaf):
     try:
@@ -2026,7 +2034,7 @@ def uret(hedef=None, sessiz=False):
         n_ek = len(CM.SAYFALAR_EK)
         print("kapılar: site cümlesi %d birebir · sayı kaynağı · başlık/açıklama · tek h1 · kendi sayfası %d/%d (%d hedef + %d ek) · "
               "FAQPage = görünen · bağlantı (iç + dış %d adres, %d alan) · basılmaz (avukat · 6563) 0 · niyet çakışması 0 · "
-              "kişi/müşteri adı 0 · kaynak izi dayanağı · css · hareket · çip · künye · terim/ipucu · em dash 0 · "
+              "kişi/iş ortağı adı 0 · kaynak izi dayanağı · css · hareket · çip · künye · terim/ipucu · em dash 0 · "
               "K51 %d/%d (ajan muafiyeti: soru %d · adres %d · ölçüm %d · alıntı %d)"
               % (n_site, len(tum()), len(tum()), len(CM.SAYFALAR), n_ek, len({h for v in dis_say.values() for h in v}),
                  len({dis_alan(h) for v in dis_say.values() for h in v}), len(son), len(son),
@@ -2072,7 +2080,7 @@ def sina():
     _, g_ = girdi_bul(VAKA_KAYIT_DESENI, _OLCUM_KOK/"Robotlar")
     musteri = maske_dizgeleri(g_)[0][1]             # adı betikte yazılmaz, vaka girdisinden okunur
     kirmizi = [
-        ("müşteri adı (vaka maskesi)", lambda: CM.VAKA["durustluk"].update(tr=CM.VAKA["durustluk"]["tr"] + " " + musteri)),
+        ("iş ortağı adı (vaka maskesi)", lambda: CM.VAKA["durustluk"].update(tr=CM.VAKA["durustluk"]["tr"] + " " + musteri)),
         ("em dash (kısa cevap)", lambda: s(5)["kisa"].update(tr=s(5)["kisa"]["tr"] + " \u2014 ek")),
         ("sözlükte olmayan çip", lambda: s(5)["kisa"]["iz"].append("Zq7Xw2Pm")),
         ("dayanağı olmayan çip (sözlükte var)", lambda: s(5)["kisa"]["iz"].append("jmTJB6AG")),

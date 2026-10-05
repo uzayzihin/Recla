@@ -39,7 +39,7 @@ function urller(xml) {
 function beyanlar(s) {
   const out = [];
   for (const m of s.matchAll(/"dateModified"\s*:\s*"([^"]*)"/g)) out.push(['dateModified', /^\d{4}-\d\d-\d\d$/.test(m[1]) ? m[1] : null]);
-  for (const m of s.matchAll(/Son güncelleme:\s*([^<\n]*)/g)) {
+  for (const m of s.matchAll(/Son güncelleme:\s*([^<\n"]*)/g)) {   // tırnak: ana sayfanın TR sözlüğündeki JSON kopyası (kur_ortak.tarih_beyanlari ile aynı)
     const t = m[1].trim().match(/^(\d{1,2}) (\S+) (\d{4})$/);
     out.push(['Son güncelleme', t && AY[t[2]] ? `${t[3]}-${iki(AY[t[2]])}-${iki(t[1])}` : null]);
   }
@@ -121,10 +121,16 @@ test('üretici: kur_cerceve --tarih-denetle (lastmod = sayfa_tarihi, içeriğin 
   assert.match(r.stdout, /sayfa tarihi denetimi: sorun 0/);
 });
 
-test('üretici: kur_cerceve --tarih-sina kırmızı 9 · yeşil 2 · kalan 0 (depoya yazmaz)', () => {
+// PR #130 denetçi ✗1 (3 Eki, sahte tazelik; scUvUjUp AA-B.md:1114 "Avoid also fake freshness"): gün yalnız GÖRÜNÜR gövde
+// metni değişince ilerler. İki kırmızı eski kuralda (bütün dosya) KALDI verir: yalnız <head> değişen kvkk + gizlilik ve yalnız
+// <script> + öznitelik değişen hakkımızda gününü korumalı. Görünür metni değişen kvkk/hakkımızda sınama gününü almaya devam eder.
+test('üretici: kur_cerceve --tarih-sina kırmızı 12 · yeşil 2 · kalan 0 (depoya yazmaz)', () => {
   const r = spawnSync('python3', [CERCEVE, '--tarih-sina'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /kur_cerceve tarih sınaması: kırmızı 9 · yeşil 2 · kalan 0/);
-  assert.equal((r.stdout.match(/^(DÜZELDİ|DURDU ) \(kırmızı\)/gm) || []).length, 9, r.stdout);
+  assert.match(r.stdout, /kur_cerceve tarih sınaması: kırmızı 12 · yeşil 2 · kalan 0/);
+  assert.equal((r.stdout.match(/^(DÜZELDİ|DURDU ) \(kırmızı\)/gm) || []).length, 12, r.stdout);
+  assert.match(r.stdout, /^DÜZELDİ \(kırmızı\) yalnız <head> değişti/m, r.stdout);
+  assert.match(r.stdout, /^DÜZELDİ \(kırmızı\) yalnız <script> içi ve öznitelik değişti/m, r.stdout);
+  assert.match(r.stdout, /^DÜZELDİ \(kırmızı\) kvkk metni değişti: yalnız kvkk sınama gününü alır/m, r.stdout);
   assert.equal((r.stdout.match(/^GEÇTİ {3}\(yeşil\)/gm) || []).length, 2, r.stdout);
 });

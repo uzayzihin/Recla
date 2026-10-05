@@ -116,7 +116,15 @@ def _bul(t, kalip, ad, yer):
 # kur_cevap listeyi tools/kur/cevap-k51-muaf.json'a da yazar (k51.py tek başına ve test aynı listeyle koşar).
 # Muaf metnin içinde bile Recla'nın ÖZNESİ olduğu cümlede (cümle "Recla" ile başlıyor) "ajan" yine yasak.
 MUAF_DOSYA = KOK/"tools"/"kur"/"cevap-k51-muaf.json"
-MUAF_TUR = ("soru", "slug", "olcum", "alinti")
+# llms_bolum (şef 9ee1f5db, 5 Eki 07:2x · PR #130): /cevap/llms-txt… sayfası llms.txt'in bölüm ADLARINI birebir alıntılar
+# (kur_cevap {llms_bolumler_tr/en}); llms.txt hakkimizda türüdür, "ajan" orada serbest. Öğeler YALNIZ kur_cevap'ın llms.txt'den
+# okuduğu başlıklar (elle liste yok); her öğe llms.txt'te "## <ad>" satırı olmalı, yoksa muafiyet sorunu. Muaf konum YALNIZ
+# başlıkların yer tutucunun bastığı tam birleşik listesi (", " ile, sıra aynı); tek başına bir bölüm adı ya da başka cümle muaf değil.
+MUAF_TUR = ("soru", "slug", "olcum", "alinti", "llms_bolum")
+LLMS_DOSYA = KOK/"llms.txt"
+def llms_basliklari(yol=None):
+    y = pathlib.Path(yol) if yol else LLMS_DOSYA
+    return re.findall(r"^## (.+?)\s*$", y.read_text(encoding="utf-8"), re.M) if y.exists() else []
 
 def muaf_oku(yol=None):
     y = pathlib.Path(yol) if yol else MUAF_DOSYA
@@ -135,6 +143,17 @@ def _muaf_metinleri(muaf):
             continue
         if tur_ not in MUAF_TUR:
             sorun.append("ajan muafiyeti: bilinmeyen tür %r (yalnız %s)" % (tur_, " · ".join(MUAF_TUR)))
+            continue
+        if tur_ == "llms_bolum":
+            basliklar = llms_basliklari()
+            if not (isinstance(liste, list) and liste and all(isinstance(x, str) and x.strip() for x in liste)):
+                sorun.append("ajan muafiyeti: llms_bolum başlık listesi değil: %r" % (liste,))
+                continue
+            yok = [x for x in liste if x not in basliklar]
+            if yok:
+                sorun.append("ajan muafiyeti: llms_bolum llms.txt'te '## ' başlığı değil: %r" % yok)
+                continue
+            out.append((tur_, katla(", ".join(liste))))
             continue
         for x in liste:
             if tur_ == "alinti":
@@ -211,6 +230,12 @@ def _muaf_konumlari(T, metinler):
                 z += 1
             if tur_ == "slug":
                 if not (s > 0 and T[s - 1] == "/" and (e == len(T) or not (T[e].isalnum() or T[e] == "-"))):
+                    continue
+            elif tur_ == "llms_bolum":                    # tam liste; kelime sınırı; Recla özneli ya da "biz"li cümlede geçmez
+                if (s > 0 and T[s - 1].isalnum()) or (e < len(T) and T[e].isalnum()):
+                    continue
+                cb, cs = _cumle_sinir(T, s, e)
+                if re.match(r"\s*recla(?![a-z0-9])", T[cb:s].replace("\x02", " ")) or _BIZ.search((T[cb:s] + " " + T[e:cs]).replace("\x02", " ")):
                     continue
             else:
                 if not ((a < 0 or T[a] in _BAS_SINIR) and (z == len(T) or T[z] in _SON_SINIR or T[e - 1] in ".!?;:")):
@@ -348,6 +373,12 @@ def _y(ust="Teknopark firmalarınıza müşteri getirmek için kurulan düzen: �
 def _p(x):
     return "<html><body><p>%s</p></body></html>" % x
 
+_LLMS_107 = "Örnek dosya: Recla'nınki /llms.txt adresinde; # Recla başlığı, bir özet ve %s adlı beş bölümden oluşuyor."
+def _llms_coz(belge, muaf):
+    """Sınama: "__LLMS__" → llms.txt başlıkları, "__LISTE__" → onların ", " birleşimi (yer tutucunun bastığı biçim)."""
+    if muaf.get("llms_bolum") == "__LLMS__":
+        muaf = dict(muaf, llms_bolum=llms_basliklari())
+    return belge.replace("__LISTE__", ", ".join(llms_basliklari())), muaf
 # (ad, sayfa adı, belge, kaçmaması gereken yasak ifade adı)
 _MUAF_SINA = {"soru": ["Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?", "Fenomenler için yapay zekâ ajanı",
                       "fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir"],
@@ -449,6 +480,15 @@ KIRMIZI = [
     ("cevap: 'Recla, robotların kurduğu bir üründür.'", "cevap/x.html", _p("Recla, robotların kurduğu bir üründür."), "Recla'yı kurdu"),
     ("cevap: 'Recla robotlar tarafından kuruldu.'", "cevap/x.html", _p("Recla robotlar tarafından kuruldu."), "Recla'yı kurdu"),
     ("ana: 'Recla, robotlarca kurulmuş bir üründür.'", "index.html", _p("Recla, robotlarca kurulmuş bir üründür."), "Recla'yı kurdu"),
+    # · llms_bolum muafiyeti (şef 9ee1f5db, 5 Eki 07:2x): "__LLMS__" sınama anında llms.txt başlıklarıyla çözülür (sina())
+    ("cevap: llms_bolum dolu, aynı sayfada düz 'Recla bir yapay zekâ ajanıdır.'", "cevap/x.html",
+     _p(_LLMS_107 % "__LISTE__") + _p("Recla bir yapay zekâ ajanıdır."), "ajan", {"llms_bolum": "__LLMS__"}),
+    ("cevap: llms_bolum'da llms.txt'te olmayan bölüm adı 'Yapay zekâ ajanları'", "cevap/x.html",
+     _p(_LLMS_107 % "Teşhis, Yapay zekâ ajanları"), "ajan muafiyeti", {"llms_bolum": ["Teşhis", "Yapay zekâ ajanları"]}),
+    ("cevap: bölüm adı tek başına (tam liste değil) düz cümlede", "cevap/x.html",
+     _p("Sitede geliştiriciler ve yapay zekâ ajanları için ayrı bir sayfa var."), "ajan", {"llms_bolum": "__LLMS__"}),
+    ("cevap: tam liste 'biz'li cümlede", "cevap/x.html",
+     _p("Bizim dosyamız __LISTE__ bölümlerinden oluşur."), "ajan", {"llms_bolum": "__LLMS__"}),
 ]
 YESIL = [
     ("ana: K51 kalıbı 'Recla üç adımda çalışır …'", "index.html",
@@ -512,6 +552,9 @@ YESIL = [
      _p("PCS Yazılım 2021'de kuruldu; Recla onun ürünü, robotları onu inşa ediyor."), {}),
     ("cevap: \"Recla'nın robotları müşterinin sitesinde sistemi kurdu.\" (nesne sistem)", "cevap/x.html",
      _p("Recla'nın robotları müşterinin sitesinde sistemi kurdu."), {}),
+    ("cevap: llms_bolum: 107 cümlesi TR + EN '(in Turkish: …)' tam listeyle", "cevap/x.html",
+     _p(_LLMS_107 % "__LISTE__") + '<p data-i18n="c1">x</p><script>var TR={"c1": "x"}, EN={"c1": "It has five sections (in Turkish: __LISTE__)."};</script>',
+     {"llms_bolum": "__LLMS__"}),
 ]
 
 def sina():
@@ -519,13 +562,15 @@ def sina():
     out = []
     for x_ in KIRMIZI:
         ad, sayfa, belge, beklenen = x_[:4]
-        s = sorunlar(belge, sayfa, x_[4] if len(x_) > 4 else {})
+        belge, m_ = _llms_coz(belge, x_[4] if len(x_) > 4 else {})
+        s = sorunlar(belge, sayfa, m_)
         tutan = any(x.startswith(beklenen) or beklenen in x.split(" (")[0] for x in s)
         out.append({"tur": "kırmızı", "ad": ad, "sayfa": sayfa, "beklenen": beklenen,
                     "sonuc": "DURDU" if s else "KAÇTI", "tutan": tutan, "sorun": s[:3]})
     for x_ in YESIL:
         ad, sayfa, belge = x_[:3]
-        s = sorunlar(belge, sayfa, x_[3] if len(x_) > 3 else {})
+        belge, m_ = _llms_coz(belge, x_[3] if len(x_) > 3 else {})
+        s = sorunlar(belge, sayfa, m_)
         out.append({"tur": "yeşil", "ad": ad, "sayfa": sayfa, "sonuc": "GEÇTİ" if not s else "DURDU", "sorun": s[:3]})
     return out
 

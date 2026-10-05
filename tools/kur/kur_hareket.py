@@ -40,6 +40,7 @@ import datetime as dt, html, json, os, pathlib, re, sys
 KUR = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(KUR))
 import hareket as H
+import musteri_metin as MM      # Aşama 1b: canlı özet çevirici (js_cevirici)
 
 ANLIK = pathlib.Path(os.environ.get("RECLA_HAREKET_ANLIK", str(KUR / "hareket-son.json")))
 KAYNAK_OZET = "/robots/hareket.json"
@@ -51,7 +52,7 @@ DESC_UST, TITLE_UST = 160, 60   # E2: arama sonucu ve bağlantı önizlemesi 160
 ROBOT_AD = {
     "organizasyon": ("denetçi", "auditor"), "site": ("Recla · site", "Recla · site"),
     "satis": ("satış robotu", "sales robot"), "kurulum": ("kurulum robotu", "setup robot"),
-    "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot"), "birlestirme": ("birleştirme robotu", "merge robot"),
+    "musteri-bulma": ("alıcı bulma robotu", "customer-finding robot"), "birlestirme": ("birleştirme robotu", "merge robot"),
     "yayin": ("yayın bekçisi", "release watcher"), "akis": ("otomasyon akışı", "automation flow"),
     "insan": ("insan onayı", "human approval"), "sef": ("Recla · lider robot", "Recla · lead robot"),
 }
@@ -593,7 +594,7 @@ def bolum(m, v, k, sinif=_SINIF_CANLI):
             + toplam_html(m, k, sayac_son_oku())
             + '<ol class="hk-liste" data-hk-liste>' + "".join(satir_html(m, r) for r in ust) + "</ol>" + devam
             + '<p class="aciklama">' + m.s(
-                "Her satır sabit bir sözlükten basılır: saat, robot, işin türü, sonuç, varsa değişiklik numarası. Dal adı, dosya yolu, görev metni, müşteri adı ve kullanılan aracın adı basılmaz. Soluk satır sınama ya da sonradan değiştirilen akış sürümündeki çalışmadır, sayılara girmez. Günlükler basıldıkları anda donar: bağlantıdaki saat günlüğün son satırıdır, ondan yeni iş o günlükte henüz yoktur, bu listede vardır.",
+                "Her satır sabit bir sözlükten basılır: saat, robot, işin türü, sonuç, varsa değişiklik numarası. Dal adı, dosya yolu, görev metni, iş ortağı adı ve kullanılan aracın adı basılmaz. Soluk satır sınama ya da sonradan değiştirilen akış sürümündeki çalışmadır, sayılara girmez. Günlükler basıldıkları anda donar: bağlantıdaki saat günlüğün son satırıdır, ondan yeni iş o günlükte henüz yoktur, bu listede vardır.",
                 "Every row is printed from a fixed vocabulary: time, robot, kind of work, result and, if any, the change number. Branch names, file paths, task text, client names and the name of the tool used are not printed. A faded row is a test run or a run on a flow version replaced later and is not in the counts. The logs freeze when they are printed: the time on the link is the log's last entry, and newer work is not in that log yet, only in this list.")
             + " " + k("GsM5Mjkk") + ' <a class="hk-tam" href="/robots/hareket">' + m.s("Tam liste, günlere göre", "Full list, by day")
             + "</a></p></section>")
@@ -685,6 +686,7 @@ JS = r"""
     return {y:t.getUTCFullYear(),a:t.getUTCMonth()+1,g:t.getUTCDate(),s:p2(t.getUTCHours())+":"+p2(t.getUTCMinutes())}; }
   function gunKisa(a,l){ return l==="en"?AY.en[a.a].slice(0,3)+" "+a.g:a.g+" "+AY.tr[a.a].slice(0,3); }
   function gunUzun(a,l){ return l==="en"?a.g+" "+AY.en[a.a]+" "+a.y:a.g+" "+AY.tr[a.a]+" "+a.y; }
+  __MUSTERI_YOK__
   function el(ad,sinif,metin){ var e=document.createElement(ad); if(sinif) e.className=sinif; if(metin!=null) e.textContent=metin; return e; }
   function satir(r,l,gunlu){
     var a=an(r.zaman), li=el("li",r.tur===SINAMA?"hk-s hk-sinama":"hk-s"), t=el("time");
@@ -693,7 +695,7 @@ JS = r"""
     t.appendChild(document.createTextNode(a.s)); li.appendChild(t);
     var is=el("span","hk-is"); is.appendChild(el("span","hk-r",ROBOT[r.robot][l==="en"?1:0]));
     is.appendChild(document.createTextNode(" "+(l==="en"?r.en:r.tr)+(r.pr?M[l].degisiklik+r.pr:"")));
-    if(r.ozet){ is.appendChild(document.createTextNode(": ")); var oz=el("span",null,r.ozet); oz.setAttribute("lang","tr"); is.appendChild(oz); }
+    if(r.ozet){ is.appendChild(document.createTextNode(": ")); var oz=el("span",null,musteriYok(r.ozet)); oz.setAttribute("lang","tr"); is.appendChild(oz); }
     if(r.kanit_yolu){ var ka=KANIT_AD[r.kanit_yolu], k=el("a","hk-kanit",ka?ka[l==="en"?1:0]:M[l].sayfa); k.href=r.kanit_yolu; is.appendChild(document.createTextNode(" ")); is.appendChild(k); }
     li.appendChild(is);
     var s=SONUC[r.sonuc]; li.appendChild(el("span","hk-sonuc "+s[2],s[l==="en"?1:0]));
@@ -905,7 +907,8 @@ JS_ANLIK = r"""
 
 
 def js(tam=False):
-    return (JS.replace("__KAYNAK__", KAYNAK_TAM if tam else KAYNAK_OZET)
+    # Aşama 1b (3 Eki): canlı kayıt özetinde "müşteri" → iş ortağı / alıcı (tools/kur/musteri_metin.js_cevirici; kayıt değişmez).
+    return (JS.replace("__KAYNAK__", KAYNAK_TAM if tam else KAYNAK_OZET).replace("__MUSTERI_YOK__", MM.js_cevirici())
               .replace("__ROBOT__", json.dumps(ROBOT_AD, ensure_ascii=False))
               .replace("__SONUC__", json.dumps(SONUC_AD, ensure_ascii=False))
               .replace("__KANIT__", json.dumps(list(H.KANIT)))
@@ -962,7 +965,7 @@ def ajan_bolumu(m, k):
             + '<span data-ha-sayfa-metin></span>'
             + '<button type="button" data-ha-sonra>' + S("sonraki ›", "next ›") + "</button></nav>"
             + '<p class="aciklama">' + S(
-                "Logda adımın saati, türü (komut · okuma · yazma · arama · alt ajan · tarayıcı · rapor · diğer araç) ve kısa açıklaması yazar. Komutun kendisi, dosya yolu, dosya içeriği, çıktı, kişi ve müşteri adı, e-posta, telefon ve iç kimlik basılmaz; açıklamasında bunlardan biri geçen adım silinmez, \"adım · ayrıntı gizli (gizlilik)\" diye sayılır. İşlenen jeton, koşunun son model çağrısında işlenen birim sayısıdır; ölçülemeyen koşuda \"ölçülemedi\" yazar. Bitmemiş koşu listeye girmez, bitince girer. Müşteri için yapılan koşuda müşterinin adı yazmaz, \"müşteri için\" yazar.",
+                "Logda adımın saati, türü (komut · okuma · yazma · arama · alt ajan · tarayıcı · rapor · diğer araç) ve kısa açıklaması yazar. Komutun kendisi, dosya yolu, dosya içeriği, çıktı, kişi ve iş ortağı adı, e-posta, telefon ve iç kimlik basılmaz; açıklamasında bunlardan biri geçen adım silinmez, \"adım · ayrıntı gizli (gizlilik)\" diye sayılır. İşlenen jeton, koşunun son model çağrısında işlenen birim sayısıdır; ölçülemeyen koşuda \"ölçülemedi\" yazar. Bitmemiş koşu listeye girmez, bitince girer. İş ortağı için yapılan koşuda iş ortağının adı yazmaz, \"iş ortağı için\" yazar.",
                 "The log shows each step's time, its type (command · read · write · search · sub-agent · browser · report · other tool) and a short description. The command itself, file paths, file contents, output, names of people and clients, emails, phone numbers and internal IDs are not printed; a step whose description contains any of these is not deleted, it is counted as \"step · detail hidden (privacy)\". The units processed are the count the model processed in the run's last model call; where it could not be measured the row says \"not measured\". An unfinished run joins the list once it finishes. For a run done for a client, the client's name is not printed; it says \"for a client\".")
             + " " + k("XJUqWH34") + "</p></section>")
 
@@ -995,10 +998,11 @@ JS_AJAN = r"""
   var K=document.querySelector("[data-ha]"); if(!K) return;
   var KAYNAK=K.getAttribute("data-ha-kaynak"), LOG=K.getAttribute("data-ha-log");
   var ROL=__ROL__, TUS=__TUS__, SONUC=__SONUC__, ADIM=__ADIM__, TAZE=__TAZE__, AY={tr:__AY__,en:__AY_EN__};
-  var M={tr:{rol:" rol",kosu:" koşu",s24:"son 24 saatte ",g7:"7 günde ",roller:"Rol başına: ",sayfa:"Sayfa ",sayfaBasi:"sayfa başı ",tus:"tuş: ",adim:" araç adımı",jeton:"işlenen jeton ",olculemedi:"ölçülemedi",gizliAdim:" adımın ayrıntısı gizli",log:"log",daha:"daha fazla adım",logYok:"log okunamadı",gizli:"adım · ayrıntı gizli (gizlilik)",sonDurum:"son durum: ",sure:"süre ",sureYok:"süre ölçülemedi",reader:"Recla'nın asistan robotu",belirsiz:"üstü belirsiz asistan robot",musteri:"müşteri için",icin:" için",kosan:"Şu an koşan ajan: ",tur:" · toplayıcının son turu ",durum:"canlı · son güncelleme ",okunamadi:"Ajan koşuları canlı akıştan okunamadı; 5 dakikada bir yeniden denenir."},
+  var M={tr:{rol:" rol",kosu:" koşu",s24:"son 24 saatte ",g7:"7 günde ",roller:"Rol başına: ",sayfa:"Sayfa ",sayfaBasi:"sayfa başı ",tus:"tuş: ",adim:" araç adımı",jeton:"işlenen jeton ",olculemedi:"ölçülemedi",gizliAdim:" adımın ayrıntısı gizli",log:"log",daha:"daha fazla adım",logYok:"log okunamadı",gizli:"adım · ayrıntı gizli (gizlilik)",sonDurum:"son durum: ",sure:"süre ",sureYok:"süre ölçülemedi",reader:"Recla'nın asistan robotu",belirsiz:"üstü belirsiz asistan robot",musteri:"iş ortağı için",icin:" için",kosan:"Şu an koşan ajan: ",tur:" · toplayıcının son turu ",durum:"canlı · son güncelleme ",okunamadi:"Ajan koşuları canlı akıştan okunamadı; 5 dakikada bir yeniden denenir."},
          en:{rol:" roles",kosu:" runs",s24:"last 24 hours ",g7:"last 7 days ",roller:"By role: ",sayfa:"Page ",sayfaBasi:"per page ",tus:"trigger: ",adim:" tool steps",jeton:"units processed ",olculemedi:"not measured",gizliAdim:" steps with hidden detail",log:"log",daha:"more steps",logYok:"the log could not be read",gizli:"step · detail hidden (privacy)",sonDurum:"final status: ",sure:"duration ",sureYok:"duration not measured",reader:"Recla's assistant robot",belirsiz:"assistant robot, parent unknown",musteri:"for a client",icin:"",kosan:"Agents running now: ",tur:" · collector's last round ",durum:"live · last update ",okunamadi:"Agent runs could not be read from the live feed; retried every 5 minutes."}};
   var VERI=null, T0=0, MUSTERI={}, HATA=false;
   function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }
+  __MUSTERI_YOK__
   function el(ad,sinif,metin){ var e=document.createElement(ad); if(sinif) e.className=sinif; if(metin!=null) e.textContent=metin; return e; }
   var PARCA=null; try{ PARCA=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}); }catch(e){}
   function an(ms){ var d=new Date(ms), o={};
@@ -1032,7 +1036,7 @@ JS_AJAN = r"""
       +(k.jeton===null?M[l].olculemedi:sayi(k.jeton,l))+(k.gizli?" · "+sayi(k.gizli,l)+M[l].gizliAdim:"")));
     var d=el("details","ha-log"), ol=el("ol","ha-adimlar"), daha=el("button","ha-daha",M[l].daha), yuklenen=0;
     d.appendChild(el("summary",null,M[l].log+" · "+sayi(k.arac,l)+M[l].adim)); daha.type="button"; daha.hidden=true;
-    var oz=el("li","ha-adim",k.ozet); oz.setAttribute("lang","tr"); ol.appendChild(oz);
+    var oz=el("li","ha-adim",musteriYok(k.ozet)); oz.setAttribute("lang","tr"); ol.appendChild(oz);
     d.appendChild(ol); d.appendChild(daha);
     function logYukle(n){ al(LOG+k.kosu+"/"+n).then(function(v){
         if(!logGecerli(v)){ ol.appendChild(el("li","ha-adim",M[l].logYok)); return; }
@@ -1103,7 +1107,7 @@ JS_AJAN = r"""
 
 
 def js_ajan():
-    return (JS_AJAN.replace("__ROL__", json.dumps({k: list(v) for k, v in H.ROL_AD.items()}, ensure_ascii=False))
+    return (JS_AJAN.replace("__MUSTERI_YOK__", MM.js_cevirici()).replace("__ROL__", json.dumps({k: list(v) for k, v in H.ROL_AD.items()}, ensure_ascii=False))
             .replace("__TUS__", json.dumps({k: list(v) for k, v in H.TUS_AD.items()}, ensure_ascii=False))
             .replace("__SONUC__", json.dumps({k: list(v) for k, v in AJAN_SONUC_AD.items()}, ensure_ascii=False))
             .replace("__ADIM__", json.dumps({k: list(v) for k, v in H.ADIM_AD.items()}, ensure_ascii=False))
@@ -1114,7 +1118,7 @@ def js_ajan():
 # ——— /robots/hareket ———————————————————————————————————————————————————————————————————————————————
 # E2 (öz-denetim 1. tur, 24 Eyl 22:0x): ≤160 karakter, güven cümlesi BAŞTA; eski 217 karakterlik açıklama arama sonucunda
 # tam "müşteri adı ve dosya yolu basılmaz" cümlesinde kesiliyordu. Kimlik eşiği TBhS34km "description 150–160 karakter".
-GUVEN_CUMLESI = "Müşteri adı ve dosya yolu basılmaz."
+GUVEN_CUMLESI = "İş ortağı adı ve dosya yolu basılmaz."
 HAREKET_DESC = (GUVEN_CUMLESI + " Recla robotları ve otomasyon akışlarının her işi günlere göre, "
                 "en yenisi üstte: saat, robot, tür, sonuç; geçmeyen de var.")
 
@@ -1186,7 +1190,7 @@ def sayfa(v, sinif=_SINIF_CANLI):
              + '<div class="hk-gunler" data-hk-gunler>' + gun_html + "</div>"
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu liste neyi kanıtlar, neyi kanıtlamaz", "What this list proves and what it does not") + "</h2>"
              + '<p class="duz">' + S(
-                 "Robotların Recla'nın kendi işinde çalıştığını kanıtlar: her satır bir kayıt dosyasından, bir birleşmeden ya da bir akış çalışmasından gelir. Müşteri sonucu değildir; ölçülmüş müşteri sonucu hâlâ sıfır. Adında sınama geçen akışın çalışması ve sonradan değiştirilen akış sürümünde yapılan çalışma soluk yazılır ve sayılmaz: o çalışmanın gerçek bir iş mi sınama mı olduğu akışın adından anlaşılmıyor, bu yüzden gerçek iş diye sayılmıyor.",
+                 "Robotların Recla'nın kendi işinde çalıştığını kanıtlar: her satır bir kayıt dosyasından, bir birleşmeden ya da bir akış çalışmasından gelir. İş ortağı sonucu değildir; ölçülmüş iş ortağı sonucu hâlâ sıfır. Adında sınama geçen akışın çalışması ve sonradan değiştirilen akış sürümünde yapılan çalışma soluk yazılır ve sayılmaz: o çalışmanın gerçek bir iş mi sınama mı olduğu akışın adından anlaşılmıyor, bu yüzden gerçek iş diye sayılmıyor.",
                  "It proves the robots are working on Recla's own work: every row comes from a record file, a merge or a flow run. It is not a client result; measured client results are still zero. Runs of a flow whose name marks it as a test, and runs on a flow version that was replaced later, are faded and not counted: the flow's name does not tell whether such a run was real work or a test, so it is not counted as real work.")
              + " " + k("XJUqWH34", "SJ9l98kf") + "</p>"
              + '<p class="duz">' + S(
@@ -1194,7 +1198,7 @@ def sayfa(v, sinif=_SINIF_CANLI):
                  "A conversation row is a one-sentence record written from the conversation of Recla's lead robot; only rows with a matching evidence record are published. Rows naming a person, an email, an address, a phone number, a price or a tool, rows naming the source, and rows that break the page's wording rule are not published; the rows held back by the filter are counted. Conversation rows are not in the action counts; they are counted separately.")
              + " " + k("a0GjG6td", "XJUqWH34") + "</p>"
              + '<p class="duz">' + S(
-                 "Liste son 30 günün son 500 hareketini gösterir%s. Saati kayıtta olmayan iş kaydı listeye alınmaz; saat tahmin edilmez. Dal adı, dosya yolu, görev metni, müşteri adı ve kullanılan aracın adı basılmaz." % ((", ilk satır " + ilk) if ilk else ""),
+                 "Liste son 30 günün son 500 hareketini gösterir%s. Saati kayıtta olmayan iş kaydı listeye alınmaz; saat tahmin edilmez. Dal adı, dosya yolu, görev metni, iş ortağı adı ve kullanılan aracın adı basılmaz." % ((", ilk satır " + ilk) if ilk else ""),
                  "The list shows the last 500 actions of the last 30 days%s. A work record without a time in it is left out; the time is not guessed. Branch names, file paths, task text, client names and the name of the tool used are not printed." % ((", first row " + _gun(sy["ilk"])[1]) if ilk else ""))
              + " " + k("GsM5Mjkk") + "</p>"
              + '<p class="duz">' + S(O.LEJANT_TR + " " + O.IZ_NASIL_TR, O.LEJANT_EN + " " + O.IZ_NASIL_EN) + " " + k("SJ9l98kf") + "</p>"
@@ -1299,7 +1303,7 @@ def sina():
     assert "Konuşma kaydı bu sayılara girmez, ayrı sayılır: son 24 saatte 1, 7 günde 1." in yesil
     # E2: 217 karakterlik eski açıklama · güven cümlesi sonda · 61 karakterlik title → üçü de durmalı
     eski = ("Recla robotlarının ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, "
-            "sonuç. Geçmeyen ve hata veren de listede. Sabit sözlükten basılır; müşteri adı ve dosya yolu basılmaz.")
+            "sonuç. Geçmeyen ve hata veren de listede. Sabit sözlükten basılır; iş ortağı adı ve dosya yolu basılmaz.")
     meta_tuzak = [("Robotların hareket defteri · Recla", eski), ("Robotların hareket defteri · Recla", HAREKET_DESC[36:] + " " + GUVEN_CUMLESI),
                   ("R" * (TITLE_UST + 1), HAREKET_DESC)]
     meta_durdu = 0

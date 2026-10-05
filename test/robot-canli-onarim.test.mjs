@@ -22,7 +22,7 @@ const ESKI = {
 
 function kesitler(h) {
   const a = h.indexOf('<p class="nabiz">'), b = h.indexOf('<ul class="kosan-liste" data-canli="kosan">', a);
-  const tepe = (h.match(/<div><b[^>]*>[^<]*<\/b><span><span data-i18n="k\d+">(?:müşteri sonucu|ödeyen iş ortağı)<\/span><\/span><\/div>/) || [''])[0];
+  const tepe = (h.match(/<div><b[^>]*>[^<]*<\/b><span><span data-i18n="k\d+">(?:iş ortağı sonucu|ödeyen iş ortağı)<\/span><\/span><\/div>/) || [''])[0];
   return { pano: a >= 0 && b > a ? h.slice(a, b) : '', tepe,
     kartlar: [...h.matchAll(/<dt data-alan="sonraki_adim">[\s\S]*?<\/dd>/g)].map((x) => x[0]).join(''),
     rk: [...h.matchAll(/<li><span data-i18n="k\d+">(?:Enter sayımı|Büyük söz)[^<]*<\/span><\/li>/g)].map((x) => x[0]).join(''),

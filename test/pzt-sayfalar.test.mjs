@@ -190,6 +190,12 @@ test('/vaka ve /geo taze basıma bayt eşit', { skip: !existsSync(path.join(OLCU
   try {
     const r = spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'kur_vaka.py'), '--dizin'], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
     assert.equal(r.status, 0, r.stdout + r.stderr);
+    // PR #130 onarım 5: basım zinciri kur_vaka'dan sonra kur_cerceve'nin son adımlarını da koşturur (b164f78b, Aşama 1b: Kaynak İzi
+    // adı + görünür "müşteri" 0). Taze basım = aynı iki adım, aynı işlevlerle, geçici hedefte (kur_vaka'nın yazdığı sitemap.xml ile).
+    const s = spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(path.join(KOK, 'tools', 'kur'))})
+import kur_cerceve as c
+print(c.iz_ad_adimi()); print(c.musteri_adimi())`], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
+    assert.equal(s.status, 0, s.stdout + s.stderr);
     for (const d of ['vaka/index.html', 'geo/index.html']) assert.equal(readFileSync(path.join(t, d), 'utf8'), oku(d), `${d} taze basımla farklı`);
   } finally { rmSync(t, { recursive: true, force: true }); }
 });
