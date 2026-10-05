@@ -57,7 +57,7 @@ def app_menu():
     return [(y, ad) for y, ad in alt.SAYFALAR + [('/app/mentor', 'Mentor')] if y not in YAYINDAN_CEKILEN]
 
 
-UCGEN = '<svg viewBox="0 0 5 4" width="22" height="18" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>'
+UCGEN = '<svg viewBox="0 0 5 4" width="22" height="18" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="var(--pp-logo,#C85A3A)"/></svg>'   # P14 (onarım 2): site üçgeni tek renk
 SVG_MENU = alt.SVG_MENU_CB
 
 

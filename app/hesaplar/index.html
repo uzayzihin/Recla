@@ -168,7 +168,7 @@ function etkinIsletme(){const k=kisi();if(!k||k.durum!=='aktif')return null;
   if(SECILI&&!uyelik.includes(SECILI))return null;return SECILI||uyelik[0]}
 function yoneticiMi(){const k=kisi();return !!k&&k.rol==='yonetici'&&k.durum==='aktif'}
 function gorunur(liste){if(yoneticiMi())return liste;const e=etkinIsletme();return e?liste.filter(x=>x.isl===e):[]}
-function logo(){return el('span',{style:'display:inline-flex'},(()=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 20');s.setAttribute('width','22');s.setAttribute('height','18');s.setAttribute('aria-hidden','true');s.innerHTML='<path d="M2 2 L22 10 L2 18 Z" fill="var(--vurgu)"/>';return s})())}
+function logo(){return el('span',{style:'display:inline-flex'},(()=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 5 4');s.setAttribute('width','22');s.setAttribute('height','18');s.setAttribute('aria-hidden','true');s.innerHTML='<polygon points="2,1 2,4 5,4" fill="var(--vurgu)"/>';return s})())}
 function robot(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 32 32');s.setAttribute('class','robot');s.setAttribute('aria-hidden','true');
   s.innerHTML='<rect x="3" y="3" width="26" height="26" rx="9" fill="#FFFFFF" stroke="var(--cizgi)"/><rect x="6.5" y="11" width="8.5" height="5" rx="1.6" fill="var(--pil)"/><rect x="17" y="11" width="8.5" height="5" rx="1.6" fill="var(--pil)"/><rect x="12" y="20.5" width="8" height="1.8" rx=".9" fill="#0B0B0B"/>';return s}
 function pencereAc(...icerik){const p=$('#pencere');p.replaceChildren(...icerik);$('#perde').classList.add('acik');const f=p.querySelector('button');f&&f.focus()}

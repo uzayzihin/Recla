@@ -191,6 +191,9 @@ def hesaplar(s):
              "el('a',{class:'marka',href:'/',style:'padding:0 0 18px'},logo(),'Recla')", 1, 'E34 marka giriş')
     s = yama(s, "el('nav',{class:'yan',id:'yan','aria-label':'Ana menü'},el('div',{class:'marka'},logo(),'Recla'),...ogeler)",
              "el('nav',{class:'yan',id:'yan','aria-label':'Ana menü'},el('a',{class:'marka',href:'/'},logo(),'Recla'),...ogeler)", 1, 'E34 marka menü')
+    # P14 (onarım 2): kaynak logo() sağa bakan ▶ çiziyordu → site üçgeni (aynı çokgen, viewBox 0 0 5 4; renk sayfanın --vurgu'su = PPB #C85A3A)
+    s = yama(s, "s.setAttribute('viewBox','0 0 24 20');", "s.setAttribute('viewBox','0 0 5 4');", 1, 'P14 logo kutusu')
+    s = yama(s, "s.innerHTML='<path d=\"M2 2 L22 10 L2 18 Z\" fill=\"var(--vurgu)\"/>';", "s.innerHTML='<polygon points=\"2,1 2,4 5,4\" fill=\"var(--vurgu)\"/>';", 1, 'P14 logo biçimi')
     # giriş ekranından her yere: dört sayfa bağı
     s = yama(s, "    el('p',{class:'bant'},'Prototip · örnek kayıtlar · canlı veri okunmaz')))\n}",
              "    gezinme(),\n    el('p',{class:'bant'},'Prototip · örnek kayıtlar · canlı veri okunmaz')))\n}", 1, 'E34 giriş gezinme')
@@ -485,7 +488,7 @@ HM_MODULLER = [
     ('<div class="proto-bant" role="note">Prototip · örnek kayıtlar. Canlıda bu adreste açılacak; burada hiçbir şey kaydedilmez, hiçbir yere gönderilmez.</div>\n',
      '', 1),
     ('<a class="marka" href="/"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>Recla</a>',
-     '<a class="marka" href="/"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 2 L22 10 L2 18 Z" fill="var(--vurgu)"/></svg>Recla</a>', 1),
+     '<a class="marka" href="/"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="var(--vurgu)"/></svg>Recla</a>', 1),
     ('title="İş seçici · prototipte tek iş"',
      'title="İş seçici · tek iş"', 1),
     ('<div class="dip">Prototip · veriler örnek · canlı bağlantı 0</div>',
