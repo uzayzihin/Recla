@@ -322,7 +322,7 @@ def _gun(x, en=False):
 
 
 # ——— 18 kart ————————————————————————————————————————————————————————————————————————————————————————————————————————————
-def _alan_html(m, a, sebep_say, ad_satiri=None):
+def _alan_html(m, a, sebep_say, ad_satiri=None, igneler=()):
     """Kalıcı alan {metin, olculmedi, kaynak{belge, satir, zaman}} → <dd>.
     ad_satiri (onarım O12): sonuç raporunun adının yazılı olduğu geçmiş satırı. Sonuç raporunun yolu yayında gizli; okur ve denetçi
     raporu bu satırdan bulur (geçmiş satırı "SONUC: <ad>" taşır; kalici.py sonraki adımı o satırın raporundan alır)."""
@@ -338,6 +338,14 @@ def _alan_html(m, a, sebep_say, ad_satiri=None):
         metin, n = yayin(a["metin"])
         for _ in range(n):
             sebep_say["yayin"] = sebep_say.get("yayin", 0) + 1
+        # 5 Eki (#139): /robots kartında ad kelimeleri ████. 3. tur: alt dize maskesi (igne_maske) sıradan kelimeleri de gizliyordu;
+        # artık kalici.py ile aynı AD KURALI (kur_log.ad_maske: kelime başı · özel ad · ek dahil).
+        if igneler:
+            import kur_log
+            metin, n2 = kur_log.ad_maske(metin, igneler, GIZLI)
+        else:
+            n2 = 0
+        sebep_say["igne"] = sebep_say.get("igne", 0) + n2
         govde = '<span lang="tr">%s</span>' % _e(metin)
     return (govde + "<small>" + m.s("kaynak: %s · %s" % (yer[0], saat(kay.get("zaman"))), "source: %s · %s" % (yer[1], saat(kay.get("zaman"), True)))
             + "</small>")
@@ -348,7 +356,7 @@ _BELGE = {"kimlik": ("kimlik kaydı", "identity record"), "hafiza": ("hafıza", 
           "sonuc": ("sonuç raporu", "result report"), "defter": ("eylem defteri", "action ledger")}
 
 
-def kart(m, r, olcum, sebep_say):
+def kart(m, r, olcum, sebep_say, igneler=()):
     ki, ko = r["kaynak_izi"], r["kosu"]
     evet = lambda b: m.s("var", "yes") if b else m.s("yok", "no")
     iz = (m.s("kimlik kaydı ", "identity record ") + evet(ki["kimlik"]) + " · "
@@ -363,9 +371,10 @@ def kart(m, r, olcum, sebep_say):
     # Sonraki adım, "ne ölçtü"nün geçmiş satırında adı geçen sonuç raporundan gelir (kalici.py topla: gson → siradaki).
     olc_k = r["ne_olctu"].get("kaynak") or {}
     ad_satiri = olc_k.get("satir") if olc_k.get("belge") == "gecmis" else None
-    dd = {"ne_yapar": _alan_html(m, r["ne_yapar"], sebep_say), "kaynak_izi": iz, "ne_olctu": _alan_html(m, r["ne_olctu"], sebep_say),
-          "ne_ogrendi": _alan_html(m, r["ne_ogrendi"], sebep_say),
-          "sonraki_adim": _alan_html(m, r["sonraki_adim"], sebep_say, ad_satiri), "log": log}
+    dd = {"ne_yapar": _alan_html(m, r["ne_yapar"], sebep_say, igneler=igneler), "kaynak_izi": iz,
+          "ne_olctu": _alan_html(m, r["ne_olctu"], sebep_say, igneler=igneler),
+          "ne_ogrendi": _alan_html(m, r["ne_ogrendi"], sebep_say, igneler=igneler),
+          "sonraki_adim": _alan_html(m, r["sonraki_adim"], sebep_say, ad_satiri, igneler=igneler), "log": log}
     ust = m.s("%d koşu · %d bitti · %d yarım · ölçümde %d koşuyordu" % (ko["toplam"], ko["bitti"], ko["yarim"], ko["kosuyor"]),
               "%d runs · %d done · %d unfinished · %d running when measured" % (ko["toplam"], ko["bitti"], ko["yarim"], ko["kosuyor"]))
     return ('<article class="kr" id="robot-%s" data-robot="%s"><h3>%s</h3><p class="kr-ust">%s <span class="kr-simdi" data-canli-rol="%s"></span></p><dl>'
@@ -377,11 +386,11 @@ def _n(x):
     return str(x) if isinstance(x, int) else GIZLI
 
 
-def bolum(m, v, k, kim):
+def bolum(m, v, k, kim, igneler=()):
     """/robots bölümü (kadro tepesinin hemen altında): canlı pano + 18 kalıcı robot kartı. Kapılardan geçmezse SayfaDurdu."""
     kl = v["kalici"]
     sebep = {}
-    kartlar = "".join(kart(m, r, kl["olcum"], sebep) for r in kl["robotlar"])
+    kartlar = "".join(kart(m, r, kl["olcum"], sebep, igneler) for r in kl["robotlar"])
     iz = [i for i in IZ if i in kim]
     h = ('<section class="bolum" id="%s" data-canli-durum="basili">' % KOK_ID   # canli.js bu özniteliği kök öğede tazeler
          + '<h2 class="gozetim">' + m.s("Şu an: koşan işler ve %d kalıcı robot" % kl["robot_sayisi"],
@@ -566,7 +575,13 @@ def robot_sayisi_maske(metin):
 
 def kosu_html(m, x, sebep_say, igneler=(), gomulu=False):
     baslik, n = yayin(x["baslik"]) if x.get("baslik") else (None, 0)
-    baslik, n2 = igne_maske(baslik, igneler)
+    # 5 Eki (#139 4. tur ◐, şef da92227b): başlıkta alt dize maskesi (igne_maske + günlüğün bütün iğneleri) 8/8 sıradan kelimeyi
+    # gizliyordu ("önizleme" · "Üretim" · "Lead"). Kart ve JSON ile aynı TEK AD KURALI (kur_log.ad_maske; igneler = ad_kumesi()).
+    if baslik and igneler:
+        import kur_log
+        baslik, n2 = kur_log.ad_maske(baslik, igneler, GIZLI)
+    else:
+        n2 = 0
     baslik, n3 = robot_sayisi_maske(baslik)
     sebep_say["robot_sayisi"] = sebep_say.get("robot_sayisi", 0) + n3
     sebep_say["yayin"] = sebep_say.get("yayin", 0) + n

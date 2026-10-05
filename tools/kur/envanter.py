@@ -643,6 +643,7 @@ def _kur_log(kok):
     """Günlük sayfalarının okuyucuları (kur_log.OKU): satır = gün · saat · iş türü · hüküm, hepsi sabit sözlükten. Ölçüm kökü
     envanterinkiyle aynı olsun diye ortam ayarlanır; içe aktarma kur_ortak'ın kapılarını da koşturur (durursa envanter de durur)."""
     os.environ["RECLA_OLCUM_KOK"] = str(kok)
+    os.environ["RECLA_ENVANTER_OLCUYOR"] = "1"   # kur_ortak KAPI 1 (kart ↔ envanter kaydı) envanterin kendisini kilitlemesin (#138)
     sys.path.insert(0, str(KUR))
     import kur_log
     return kur_log
@@ -962,17 +963,18 @@ def sistemler(kok=KOK, liste=None, ev=None):
         acik = re.search(r"^\s*schedule\s*:", t, re.M) is not None
         ekle("zamanli", "actions:" + y.stem, "acik" if acik else "zamanlayici_kapali", _rel(y))
     # skill: Robotlar/*/skills/*/SKILL.md; kurulu sayısına şef kararıyla girenler (kur_ortak.BEKLEYEN_SKILL dışındakiler)
-    bekleyen = _bekleyen_skill()
+    bekleyen = _bekleyen_skill(kok)
     for f in sorted((kok/"Robotlar").glob("*/skills/*/SKILL.md")):
         yol = str(f.parent.relative_to(kok/"Robotlar"))
         ekle("skill", "skill:" + yol, "onay" if yol in bekleyen else "kurulu", "$/Robotlar/" + yol + "/SKILL.md")
     return s
 
-def _bekleyen_skill():
-    """kur_ortak.BEKLEYEN_SKILL'i kaynağından okur (içe aktarmadan: kur_ortak içe aktarılınca ölçüm kapılarını koşturur)."""
-    t = (KUR/"kur_ortak.py").read_text(encoding="utf-8")
-    m = re.search(r"^BEKLEYEN_SKILL = \{(.*?)^\}", t, re.M | re.S)
-    return set(re.findall(r'^\s*"([^"]+)":', m.group(1), re.M)) if m else set()
+def _bekleyen_skill(kok=KOK):
+    """Bekleyen beceriler: kur_ortak.BEKLEYEN_SKILL ile AYNI kural, tek kaynaktan (disk_sayim: SKILL.md başlığı taslak diyor; 4 Eki
+    #138 · şef: "BEKLEYEN listesi de diskten/tek kaynaktan türesin"). disk_sayim kapısızdır; kur_ortak içe aktarılmaz."""
+    sys.path.insert(0, str(KUR))
+    import disk_sayim
+    return set(disk_sayim.bekleyen_skill(pathlib.Path(kok)/"Robotlar"))
 
 
 # ——— 5 · araçlar ve sahipleri ———————————————————————————————————————————————————————————————————————
@@ -1854,7 +1856,7 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
             ekle("motor", f.name)
     for f in sorted(list((kok/"Masters").glob("00-*.py")) + list((kok/"Masters").glob("*.command"))):
         ekle("masters", f.name)
-    bekleyen = _bekleyen_skill()
+    bekleyen = _bekleyen_skill(kok)
     for f in sorted((kok/"Robotlar").glob("*/skills/*/SKILL.md")):
         r, sk = f.parent.parent.parent.name, f.parent.name
         ekle("skill", "%s (%s)" % (sk, r), "onay" if "%s/skills/%s" % (r, sk) in bekleyen else "kurulu")

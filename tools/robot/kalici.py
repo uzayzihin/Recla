@@ -1041,14 +1041,67 @@ def yaz(hedef, kalici, kosu_dosyalari):
     return yazilan
 
 
-def uret(k=None, simdi=None, sozluk=None, surec_sayim="olc"):
-    """topla + kapı. Dönüş (kalici, kosu_dosyalari). Kapı düşerse KaliciDurdu."""
+# ——— ad iğnesi maskesi (5 Eki, #139 denetçi 2. tur ✗ · şef da92227b) ————————————————————————————————————————————————————
+# robots/kalici.json ve robots/<rol>/kosular.json yayında (recla.app/robots/kalici.json → 200). /robots kartındaki maske (sayfa.py
+# igneler) JSON'a gitmiyordu: onarım koşusunun metni satış adayının kısa adını + "A.Ş." HAM taşıdı (kalici.json:1502). Kaynakta,
+# kapıdan ÖNCE, bütün yayın alanlarına (metin · baslik) günlüklerin ad iğneleri (kur_log KelimeIgne) ████; kapı kalanı DURDURUR.
+def ad_igneleri():
+    """Ad kümesi (kur_log.ad_kumesi: satış günlüğünün tek kelime ad iğneleri). Eşleşme kuralı kur_log AD KURALI (3. tur onarımı)."""
+    import kur_log
+    return kur_log.ad_kumesi()
+
+
+def ad_maskesi(belgeler, igneler):
+    """Yayın alanlarındaki (YAYIN_ALAN) ad iğnelerini ████ yapar (yerinde). Dönüş: gizlenen parça sayısı."""
+    if not igneler:
+        return 0
+    import kur_log
+    n = 0
+    def gez(o):
+        nonlocal n
+        if isinstance(o, dict):
+            for x, v in list(o.items()):
+                if x in YAYIN_ALAN and isinstance(v, str) and v != GIZLI:
+                    m, k = kur_log.ad_maske(v, igneler, GIZLI)
+                    if k:
+                        o[x], n = m, n + k
+                        if x == "metin" and isinstance(o.get("gizli"), int):
+                            o["gizli"] += k
+                            if isinstance(o.get("gizli_sebep"), dict):
+                                # sebep kodu mevcut sözlükten: ad iğnesi aday/işletme adının parçasıdır (hareket.SEBEP_AD "müşteri adı")
+                                o["gizli_sebep"]["musteri"] = o["gizli_sebep"].get("musteri", 0) + k
+                else:
+                    gez(v)
+        elif isinstance(o, list):
+            for v in o:
+                gez(v)
+    for b in belgeler:
+        gez(b)
+    return n
+
+
+def ad_kalan(belgeler, igneler):
+    """Maskeden sonra yayın alanında kalan ad kelimeleri (katlanmış) kümesi: boş olmalı (AD KURALI)."""
+    import kur_log
+    kalan = set()
+    for b in belgeler:
+        for yol_, v in _dolas(b):
+            if yol_ and yol_[-1] in YAYIN_ALAN and isinstance(v, str):
+                kalan |= {kur_log.katla(v[a:z]) for a, z in kur_log.ad_araliklari(v, igneler)}
+    return kalan
+
+
+def uret(k=None, simdi=None, sozluk=None, surec_sayim="olc", igneler=()):
+    """topla + ad maskesi + kapı. Dönüş (kalici, kosu_dosyalari). Kapı düşerse KaliciDurdu. igneler: ad_igneleri() (basım yolu)."""
     k = k or Kokler()
     if sozluk is None:
         sozluk = H.musteri_sozlugu()
     kalici, kd = topla(k, simdi, sozluk, surec_sayim)
+    ad_maskesi([kalici] + list(kd.values()), igneler)
     tablo, _ = roller(k)
     kapi(kalici, kd, tablo, sozluk, _izinli_sozcukler(tablo))
+    if igneler and ad_kalan([kalici] + list(kd.values()), igneler):
+        raise KaliciDurdu("kalici METİN: yayın alanında ad iğnesi kaldı (maske sonrası %d); basılmadı" % len(ad_kalan([kalici] + list(kd.values()), igneler)))
     return kalici, kd
 
 
@@ -1067,7 +1120,7 @@ def main(argv=None):
     p.add_argument("--hedef", default=os.environ.get("RECLA_HEDEF") or str(DEPO))
     a = p.parse_args(argv)
     try:
-        kalici, kd = uret()
+        kalici, kd = uret(igneler=ad_igneleri())
     except H.HareketDurdu as e:
         print("kalici: %s" % e, file=sys.stderr)
         return 2

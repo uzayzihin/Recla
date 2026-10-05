@@ -71,7 +71,10 @@ KIMLIK_EK = {
  "zuZSOozp": "The Power Of Showing Up · The Future Is Now! · AI Automation",
  # 25 Eyl (robots-envanter): kadro katmanı 0'da "6. Robot" (dış göz) çipi; kaynak marka/KARAR-logo-pil.md "OULS5Fpu:60-63".
  # Ad kimlikler3.js RC_KIMLIK ile ve kartın ilk satırıyla (strategic-marketing/OULS5Fpu.md) aynı.
- "OULS5Fpu": "Design Mini Course · Strategic Marketing"
+ "OULS5Fpu": "Design Mini Course · Strategic Marketing",
+ # 1 Eki (C6, canli-sistem satırı): adlar kimlik_ekle.py'nin karttan kimlikler3.js'e yazdığıyla birebir (elle ad yok).
+ "z6R1RS6r": "What Are You Installing? · What Is Installing The Current AI Awareness Cycle? · AI Automation",
+ "Wxi5vXCh": "Booking CRM Introduction · CRM = Customer Relationship Manager · AI Automation"
 }
 KIM = json.loads(KIMLIK_JSON)
 for _i, _a in KIMLIK_EK.items():
@@ -509,7 +512,11 @@ for _kk in ("k%d" % i for i in range(_HERO_BAS + 1, m.n + 1)):
     _iz_en = __import__("kur_ortak").IZ_NASIL_EN
     _on, _ip, _son = m.en[_kk].partition(_iz_en)
     m.tr[_kk], m.en[_kk] = _KD.kesme(m.tr[_kk]), _KD.kesme(_on) + _ip + _KD.kesme(_son)
-_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KS.bolum, KALICI, k, set(KIM)) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM), _KD.KADRO_YOL) +
+# 5 Eki (#139 denetçi ✗ · şef da92227b): kalıcı kartların kayıt metninde günlüklerin AD İĞNELERİ (kur_log KelimeIgne: aday/işletme
+# adının ayırt edici tek kelimesi) ████ olur, günlük sayfalarındaki kosu_html maskesiyle aynı. Yazmadan önce kayıt bölgesi kapısı ölçer.
+import kur_log as _KL
+_AD_IGNE = _KL.ad_kumesi()      # 3. tur: satış ad kümesi + AD KURALI (kelime başı, özel ad); alt dize maskesi sıradan kelimeyi gizliyordu
+_KADRO_HTML = (_kd(_KD.kadro, ENV, k, set(KIM)) + _kd(_KS.bolum, KALICI, k, set(KIM), _AD_IGNE) + _kd(_KD.robotlar, ENV, k, set(KIM)) + _kd(_KD.robot_listesi, ENV, k, set(KIM), _KD.KADRO_YOL) +
                _kd(_KD.isci_asistan, ENV, k, set(KIM)) +
                _kd(_KD.kayitlar, kayit_bag, ("organizasyon", "site", "satis", "kurulum", "musteri-bulma"), SAYIM_TR, SAYIM_EN, SAAT))
 P.append(_KADRO_HTML)
@@ -591,6 +598,20 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
   '<p class="sayac">' + m.s("@@OPTIMIZED-TR@@", "@@OPTIMIZED-EN@@") + "</p>"
   '' + __import__("kur_ortak").rol_kosu_satiri(m, "optimized") + ''
   '<div class="sistemler">' + grup("optimized") +
+  # 4 Eki #138 (şef da92227b: "diskteki beceri sayısı ne diyorsa o"): iki beceri artık BEKLEYEN değil (SKILL.md başlığı taslak
+  # demiyor); satır metni kendi SKILL.md'sinden. İnsider testi ← Robotlar/site/skills/insider-testi/SKILL.md description + §1 Zincir
+  # (seçim ve "Neden?/Başka?" kaydı, bildirim) + §2 kurallar; izler §2 tablosundan: fKqscbp8 (iki biçim birlikte) · dkgzCY1z (sahne,
+  # tur) · QEE5jQzt (önce kendi pürüzünü söyle).
+  sistem("İnsider incelemesi", "Insider review",
+         "Bir ad, başlık ya da teklif cümlesi iki biçim arasında kalınca karar hedef pazardaki gerçek kişilere bırakılır: iki biçim yan yana gösterilir, tek soru sorulur, seçim tek dokunuşla kaydedilir, ardından neden ve başka ne olduğu sorulur. Her yanıt kayda geçer ve bildirim olarak gelir.",
+         "When a name, a headline or an offer line is stuck between two versions, the decision goes to real people in the target market: both versions are shown side by side, one question is asked, the choice is recorded with a single tap, then they are asked why and what else. Every answer is logged and arrives as a notification.",
+         "site/skills/insider-testi", ("fKqscbp8", "dkgzCY1z", "QEE5jQzt")) +
+  # Yayın bekçisi ← Robotlar/kurulum/skills/yayin-bekcisi/SKILL.md description + NE ZAMAN (birleşmiş olmak canlıda olmak değildir,
+  # noaZRG23) + NE sıra 1-5 (durum → prova → uygula → rapor → bağımsız doğrulama); izler aynı tablodan: LjQsq9C8 · noaZRG23 · lX9YlG3M.
+  sistem("Yayın bekçisi", "Release watch",
+         "Bir değişiklik ana dala girince canlıda gerçekten yayında olup olmadığı ölçülür: yayındaki sürüm ana dalın son hâliyle karşılaştırılır, geride kaldıysa önce kendi dağıtımına süre tanınır, sonra yalnız ana dalın son hâli yayına alınır ve canlıda yeniden ölçülür. Sonucu işi yapan değil, ayrı bir doğrulayıcı onaylar.",
+         "When a change reaches the main branch, whether it is really live is measured: the live version is compared with the latest main, if it lags it is first given time for its own deployment, then only the latest main is released and measured live again. The result is confirmed by a separate checker, not by the one who did the work.",
+         "kurulum/skills/yayin-bekcisi", ("LjQsq9C8", "noaZRG23", "lX9YlG3M")) +
   sistem("Prototip sayfası", "Prototype page",
          "Elinde anlatacak bir metin değil, gösterecek bir sayfa olur. İşletmen için tek sayfalık, tek düğmeli bir örnek. Dört sayfa üretildi, kapı kusur bulmadı.",
          "What you hold is not a description but a page to show. A one-page, one-button example for your business. Four pages were produced, and the gate found no defects.",
@@ -621,6 +642,14 @@ P.append('<section class="bolum" id="optimized"><div class="robot-bas"><h2 class
          "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı çıkarılmış <a href=\"/vaka/danismanlik-gorunurluk\">vakası</a> yayında. Recla’nın kendi ölçümü de açık: <a href=\"/vaka/recla-geo\">Recla önce Recla için</a>.",
          "It measures whether the business is mentioned in AI search, checks the site's readiness against written thresholds, and produces a diagnosis and a plan. It does not write to the site; the first diagnosis is published as an <a href=\"/vaka/danismanlik-gorunurluk\">anonymised case</a>. Recla’s own measurement is public too: <a href=\"/vaka/recla-geo\">Recla first, for Recla</a>.",
          "kurulum/skills/geo", ("biCkn4qo", "tgbi10vb", "nbjnnQSi", "hdeDjMxG")) +
+  # 17. kurulu satır: `kurulum/skills/canli-sistem` (C5, 1 Eki 18:42; şef kararı 1 Eki 20:4x, KAYITLI_SKILL 16 → 17). Cümleler C5'in
+  # ölçülmüş sonucundan (Bilinc/orkestra/plan-anlik/20261001-C5-CANLI-SISTEM-SONUC.md: elle 1 örnek koşu, Verifier 35/35, gönderim 0,
+  # takvimde değil; denetçi C5 GEÇTİ 28/28). Sahte canlılık yok: "takvimde değil" yazılır. Ders izi z6R1RS6r vtt :57-105 ·
+  # Buqhb2Ij ASR :98 "We are not handling payments online at this point." (ödeme havaleyle) · Wxi5vXCh ASR :26-27.
+  sistem("Canlı sistem kurulumu", "Live system setup",
+         "Aday iş ortağı olunca sıradaki adımlar tek zincirde hazırlanır: kayıt kartı, teklif bağlantısı, havaleyle ödeme ve gelir defteri, takvim taslağı, hoş geldin e-postası taslağı. Sen onaylamadan hiçbir şey gönderilmez. Bir örnek kayıtla elle bir kez koştu ve ayrı denetçi 35 ölçünün hepsini geçti; henüz takvimde değil.",
+         "When a prospect becomes a partner, the next steps are prepared in one chain: a record card, an offer link, bank-transfer payment and an income ledger, a calendar draft, a welcome email draft. Nothing is sent without your approval. It ran once by hand with a sample record, and a separate auditor passed all 35 checks; it is not on a schedule yet.",
+         "kurulum/skills/canli-sistem", ("z6R1RS6r", "Buqhb2Ij", "Wxi5vXCh")) +
   sistem("Yapay zekâya kaynak olmak", "Becoming a source for AI",
          "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.",
          "Being discoverable and being answer-ready are different jobs; the third is an AI naming the business in its answer. The robot cannot do the third one yet.",
@@ -852,17 +881,31 @@ for _kk in list(m.en):
         _on, _a, _son = _dil[_kk].partition(_ip)
         _dil[_kk] = _KD.kesme(_on) + _a + _KD.kesme(_son)
 
+# 5 Eki (#138 onarım 3 · şef da92227b): /robots'un sayı kutuları SAYMAZ. Ortak hareket.js (a3) kutuyu görünür olunca 0'dan 900 ms
+# sayıyordu; bu sürede kutu aynı ekrandaki paragraftan farklı sayı gösterdi (ekran görüntüsü: paragraf "2085 robot" ↔ kutu "1902
+# robot", bütün kutular aynı 0,912 oranında: sayımın ortası). Ara değer yanlış bilgidir (XJUqWH34) ve K1 "iki yer arası çelişki 0"
+# ekranda bozulur. Ortak dosya DEĞİŞMEZ (65 sayfaya gömülü; kilitli supervise çıktısı bayt değişir, supervise-kilit kırılır: ölçüldü),
+# yalnız bu sayfanın gömülü kopyasında a3 bloğu "işaretle, metne dokunma"ya iner. Blok bulunamazsa basım DURUR.
+import re as _re_h
+_A3 = _re_h.compile(r'  /\* a3 · sayaç:.*?\n  \},0\.5\);\n', _re_h.S)
+if len(_A3.findall(__import__("kur_ortak").HAREKET)) != 1:
+    raise SystemExit("kur_r: hareket.js a3 sayaç bloğu bulunamadı (tek olmalı); /robots sayı kutuları sayardı. BASILMADI")
+HAREKET_SAYMASIZ = _A3.sub('  /* a3 · sayaç (/robots kopyası): değer HTML\'de basılı ve OLDUĞU GİBİ kalır; sayma yok (kur_r HAREKET_SAYMASIZ). */\n'
+                           '  kur("[data-sayac]",function(b){ b.setAttribute("data-acildi","1"); },0.5);\n', __import__("kur_ortak").HAREKET)
+
 kuyruk = (jsonld() + "<script>\nwindow.RC_KIMLIK = " + json.dumps(KIM, ensure_ascii=False) + ";\n"
           "window.RC_SOZ = " + json.dumps(SOZ, ensure_ascii=False).replace("\u2014", "\\u2014") + ";\n" + DAVRANIS + "\n</script>\n"
           "<script>\n" + TOGGLE.replace("__TR__", json.dumps(m.tr, ensure_ascii=False)).replace("__EN__", json.dumps(m.en, ensure_ascii=False)) + "\n</script>\n" +
           "<script>\n" + _HK.js() + "\n</script>\n" +
           "<script>\n" + _KS.js(KALICI) + "\n</script>\n" +
-          "<script>\n" + __import__("kur_ortak").HAREKET + "\n</script>\n")
+          "<script>\n" + HAREKET_SAYMASIZ + "\n</script>\n")
 
 YAZI_TR = {1:"bir",2:"iki",3:"üç",4:"dört",5:"beş",6:"altı",7:"yedi",8:"sekiz",9:"dokuz",10:"on",
-           11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı"}
+           11:"on bir",12:"on iki",13:"on üç",14:"on dört",15:"on beş",16:"on altı",
+           17:"on yedi",18:"on sekiz",19:"on dokuz",20:"yirmi"}   # 17-20: 1 Eki (KAYITLI_SKILL 17, C6) basım KeyError: 17
 YAZI_EN = {1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",
-           11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen"}
+           11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen",
+           17:"seventeen",18:"eighteen",19:"nineteen",20:"twenty"}
 SAY = {"kurulu": sum(1 for g, a, sk, k in SISTEMLER if k), "toplam": len(SISTEMLER)}
 for g in ("organized", "optimized", "systemized"):
     satirlar = [x for x in SISTEMLER if x[0] == g]
@@ -1007,6 +1050,17 @@ if _bag_n < 2 or _satir(doc, r'<tr data-r=') or _satir(doc, r'<tr data-a>') \
     raise SystemExit("kur_r: ad ad listelerin yeri tutmuyor (bağlantı %d · /robots satır %d+%d · alt sayfa görev %d/%d · ordu %d/%d · araç %d/%d). BASILMADI"
                      % (_bag_n, _satir(doc, r'<tr data-r='), _satir(doc, r'<tr data-a>'), _satir(kdoc, r'<tr data-r="gorev">'), len(ENV["gorev_robotlari"]),
                         _satir(kdoc, r'<tr data-r="ordu">'), len(ENV["ordu"]), _satir(kdoc, r'<tr data-a>'), len(ENV["arac_tam"])))
+# GİZLİ İĞNE KAPISI (5 Eki, #139 denetçi ✗ · şef da92227b): kayıttan basılan bölümler (kalıcı koşular · hareket) beş günlüğün gizli
+# iğnelerinden (dizin, slug, aday/işletme adı parçaları; kur_log) birini taşıyorsa /robots BASILMAZ. Kamu metni bu bölgeleri saymaz
+# (kur_log.KAYIT_BOLGE): bir koşu özeti adın kelimesini "kamu kelimesi" yapıp iğneyi söndüremez.
+_kb = _KL.kayit_bolge_sorunlari(doc, _AD_IGNE)
+if _kb:
+    raise SystemExit("kur_r: %s (kayıt bölümü). BASILMADI" % _kb[0])
+# Yayımlanan kayıt dosyaları da (robots/kalici.json · pano.json · <rol>/kosular.json; llms.txt tam kelime): ad iğnesi geçerse BASILMAZ
+# (#139 denetçi 2. tur ✗: maske yalnız HTML kartındaydı, JSON'da ad HAM'dı). Kaynakta maske tools/robot/kalici.py ad_maskesi.
+_yd = _KL.yayin_dosya_sorunlari(os.environ.get("RECLA_HEDEF") or _KS.DEPO, _AD_IGNE, sabit=False)   # sayfa.veri() kökü; llms.txt kur_cevap'ta
+if _yd:
+    raise SystemExit("kur_r: yayımlanan dosyada %s. BASILMADI" % _yd[0])
 CIKTI.write_text(doc, encoding="utf-8")
 KADRO_CIKTI.parent.mkdir(parents=True, exist_ok=True)
 KADRO_CIKTI.write_text(kdoc, encoding="utf-8")
