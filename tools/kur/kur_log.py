@@ -427,6 +427,15 @@ def _ekle(gizli, diger):
     return (set(gizli) - diger) | diger
 
 
+# İğneden çıkan alt dizin adları · ELLE. Ad hem burada hem kamu metninde KELİME ise iğne değil; listede olmayan ad kamuda geçse de
+# iğne kalır (kapı gevşemez, iğne daralır · 1 Eki şef kuralı). "robots": kayit/*/robots, yayın klasörünün kopyası (5 Eki, iki dizin).
+ALT_DIZIN_KAMU = frozenset({"robots"})
+
+
+def _alt_dizin_kamu(ad, kelime):
+    return katla(ad) in ALT_DIZIN_KAMU and katla(ad) in kelime
+
+
 def _ortak_gizli(kok, dizinler, kamu=None):
     """Gizli iğne = dizin yolu ve parçaları: tam ad (alt dizinler dahil) · URL-kodlu ad · zaman damgasız slug'ın 2+ kelimelik
     ardışık parçası (tam slug dahil), sitenin görünür metninde AYNEN geçenler hariç · slug'ın TEK kelimeleri, yalnız sitenin
@@ -442,9 +451,11 @@ def _ortak_gizli(kok, dizinler, kamu=None):
     g, tek = set(), set()
     for d in dizinler:
         # Tam ad iğnesi en az 6 karakter (katlanmış): "_fis" → "fis", "fişiyle" kelimesinde yanlış alarm verirdi.
-        # 5 Eki: alt dizin adı sitenin kendi kelimesiyse ("robots": yayın klasörünün kopyası, iki kayıt dizininde) ad değildir; beş
-        #   günlüğün basımını durduruyordu. Kayıt dizininin kendi tam adı her zaman iğne; kamuda geçmeyen alt dizin adı da iğne.
-        g |= {x for x in [d.name] + [y.name for y in d.iterdir() if y.is_dir() and katla(y.name) not in kelime] if len(katla(x)) >= 6}
+        # 5 Eki: alt dizin adı "robots" (yayın klasörünün kopyası, iki kayıt dizininde) sitenin kendi kelimesi, ad değil; beş günlüğün
+        #   basımını durduruyordu. 6 Eki (#145 denetçi ◐): muafiyet YALNIZ ALT_DIZIN_KAMU'daki adlara; kamuda geçen öteki alt dizin
+        #   adları (bugünkü diskte 29 ad) iğne kalır. Kayıt dizininin kendi tam adı her zaman iğne.
+        g |= {x for x in [d.name] + [y.name for y in d.iterdir() if y.is_dir() and not _alt_dizin_kamu(y.name, kelime)]
+              if len(katla(x)) >= 6}
         if not d.name.startswith("_"):
             g.add(urllib.parse.quote(d.name, safe=""))                # URL-kodlu tam ad
             k = katla(re.sub(r"^\d{8}-\d{4,6}-?", "", d.name)).split()
@@ -466,11 +477,13 @@ def sina_igne():
     ayirt = "qzvarnokel"                                              # hiçbir sayfada olmayan uydurma kelime
     ad = "20990101-0000-%s-%s" % (ayirt, "-".join(sirali))            # slug: 5 kelime
     tr_ad = "şiğdörnek"                                              # Türkçe harfli uydurma ad kelimesi (Ş8)
+    kamu_alt = "kaynaklar"                                           # kamuda kelime (ölçülür), muafiyet listesinde yok
     with tempfile.TemporaryDirectory() as t:
         d = pathlib.Path(t) / ad
         d.mkdir()
         (d / "robots").mkdir()                                        # 5 Eki: kamu kelimesi alt dizin adı (yayın kopyası) iğne değil
         (d / "qzalttakim").mkdir()                                    # kamuda olmayan alt dizin adı iğne kalır
+        (d / kamu_alt).mkdir()                                        # 6 Eki: kamu kelimesi ama ALT_DIZIN_KAMU'da değil → iğne kalır
         d2 = pathlib.Path(t) / ("20990101-0001-%s" % tr_ad)
         d2.mkdir()
         g = _ortak_gizli(pathlib.Path(t), [d, d2], kamu)
@@ -486,6 +499,9 @@ def sina_igne():
     kelime = set(kamu.split())
     onkosul = [("alt dizin adı 'robots' kamu metninde kelime", "robots" in kelime),
                ("alt dizin adı 'qzalttakim' kamu metninde yok", "qzalttakim" not in kamu),
+               ("alt dizin adı '%s' kamu metninde kelime, ALT_DIZIN_KAMU'da yok" % kamu_alt,
+                kamu_alt in kelime and kamu_alt not in ALT_DIZIN_KAMU),
+               ("ALT_DIZIN_KAMU yalnız 'robots'", ALT_DIZIN_KAMU == {"robots"}),
                ("sıradan kelimeler kamu metninde ölçüldü", all(w in kelime for w in sirali)),
                ("uydurma kelime kamu metninde yok", ayirt not in kamu),
                ("2-4 kelimelik sıradan parçalar kamu metninde aynen yok", not any(" ".join(sirali[i:j]) in kamu
@@ -511,7 +527,8 @@ def sina_igne():
                 ("Ş10 listede olmayan kelimenin içinde", "megaqzvarnokelix dizisi", True),
                 ("Ş9+Ş1 aynı metinde liste kelimesi + ad tek başına", "süperqzvarnokeller ve Qzvarnokel", True),
                 ("alt dizin adı kamuda yok", "çıktı qzalttakim içinde", True),
-                ("alt dizin adı kamu kelimesi", "robots sayfasında bir satır", False)]
+                ("alt dizin adı kamu kelimesi, muafiyet listesinde", "robots sayfasında bir satır", False),
+                ("alt dizin adı kamu kelimesi, listede yok → iğne", "çıktı %s içinde" % kamu_alt.capitalize(), True)]
     # Çakışma: aynı değer hem slug tek kelimesi hem düz iğne → düz (alt dize) kazanır.
     cakisma = _ekle(g, {ayirt})
     onkosul += [("ad kelimesi KelimeIgne sınıfında", any(isinstance(x, KelimeIgne) and x == ayirt for x in g)),
