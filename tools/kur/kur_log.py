@@ -837,6 +837,8 @@ def _sayilar(ad, m, v):
         turler = sorted(t.items(), key=lambda x: -x[1])
         sayi = (rozet(m, "%d raporda açık hüküm: %d geçti · %d kaldı%s" % (acik, hk["gecti"], hk["kaldi"], an_tr),
                       "explicit verdict in %d reports: %d passed · %d failed%s" % (acik, hk["gecti"], hk["kaldi"], an_en), olcum=True)
+                # B48 (onarım 2): yeşil çerçeve "iyi" der; kalan geçenden çoksa rozet yeşil basılmaz (aria-label ölçüm olarak kalır)
+                .replace('class="rozetli olcum"', 'class="rozetli"' if hk["kaldi"] > hk["gecti"] else 'class="rozetli olcum"', 1)
                 + "<span>" + S(" · ".join("%d %s" % (c, tt[0]) for tt, c in turler),
                                " · ".join("%d %s" % (c, tt[1]) for tt, c in turler)) + "</span>"
                 + "<span>" + S("%d raporda hüküm biçimsiz · %d raporda hüküm yok" % (hk["bicimsiz"], hk["yok"]),

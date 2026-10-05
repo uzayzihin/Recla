@@ -90,6 +90,9 @@ def yamalar():
     # A34 (onarım 2): /hakkimizda alt bilgisi /iletisim ile aynı işaretlemeyi taşıyor ama rc-legal stilinin alt bilgi kuralları yok
     #   (bağlar tarayıcı mavisi ve bitişik). Kurallar iletisim.html <style id="rc-legal">'dan aynen (12 kural); değişkenler sayfada tanımlı.
     Y += [('A34', 'hakkimizda.html', '<!--/rc-canli-css--></head>', '<!--/rc-canli-css-->' + alt_bilgi_stili() + '</head>')]
+    # B48 (onarım 2): /robots/site/log özet rozeti 100 kaldı · 40 geçti iken yeşil (--iyi) çerçeveliydi → varsayılan rozet (üretici kur_log da)
+    Y += [('B48', 'robots/site/log/index.html', '<span class="rozetli olcum" role="note" aria-label="Recla\'nın kendi ölçümü"><span data-i18n="k2">140 raporda',
+           '<span class="rozetli" role="note" aria-label="Recla\'nın kendi ölçümü"><span data-i18n="k2">140 raporda')]
     Y += [('P3', 'app/uygulama/index.html', '<!--/rc-proto--></head>', '<!--/rc-proto-->' + PPB_UYG + '</head>')]
     return Y
 
