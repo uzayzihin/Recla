@@ -156,7 +156,8 @@ class M:
     def s(self, tr, en): return tr
 MASKELENIR = ["Teklif Sent A.Ş. adına hazırlandı", "Sent Ltd. Şti. dosyası", "teklif sent demiryolu için", "Simge Tur için teklif",
               "simge tur'un teklifi", "sent demiryolu'na teklif gitti", "SENT DEMİRYOLU LOJİSTİK",
-              "Sent'e teklif gitti", "sent'e teklif", "SENT A.Ş.", "Sent", "Sentin teklifi", "Sent’in dosyası", "lead sent", "sent offer"]
+              "Sent'e teklif gitti", "sent'e teklif", "SENT A.Ş.", "Sent", "Sentin teklifi", "Sent’in dosyası", "lead sent", "sent offer",
+              "dün sent'e uğrandı", "dosya sent’in elinde"]   # son ikisi: yalnız kesme kolu (büyük harf yok, bağlam yok)
 ASLA = ["yayımlanan sayfa", "her soruya cevap", "üst köşe simgesi", "H9 EN etiketi 'sent' → 'dispatched' oldu", "başka yerlerde anılma",
         "Soruya cevap", "Yayımlanan sayfa", "the email was sent yesterday", "was sent to the team"]
 SABIT = ["Gmail Sent klasörü", "Sent items", "Logistics Operator Dashboard", "Simgesi değişti"]
