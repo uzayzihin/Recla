@@ -64,7 +64,11 @@ test('iç bağlantılar gerçek dosyaya gider, çıkmaz 0', () => {
     const [y, cpa] = h.split('#');
     const dosya = y === '/' ? 'index.html' : y.replace(/^\//, '') + '/index.html';
     assert.ok(existsSync(path.join(KOK, dosya)) || existsSync(path.join(KOK, y.replace(/^\//, '') + '.html')), 'dosya yok: ' + h);
-    if (cpa) assert.ok(oku(dosya).includes(`id="${cpa}"`), 'çapa yok: ' + h);
+    // P15 (onarım 2): tek /app kabuğu çekmecesi yönlendirici rotalarına bağlanır; rota da çapa sayılır, ama yalnız sayfanın kendi tablosunda varsa:
+    // /app#a-<ad> → app/index.html isaretOku tablolarında (KOK · DERIN) `<ad>: {` ya da `<ad>: Ekran` · /app/moduller#/<ad> → sayfanın kendi gezinmesinde href="#/<ad>"
+    const rota = cpa && ((y === "/app" && /^a-[a-z]+$/.test(cpa) && new RegExp(`[{,\\s]${cpa.slice(2)}: [{A-Z]`).test(oku(dosya)))
+      || (y === "/app/moduller" && cpa.startsWith("/") && oku(dosya).includes(`href="#${cpa}"`)));
+    if (cpa) assert.ok(rota || oku(dosya).includes(`id="${cpa}"`), 'çapa yok: ' + h);
   }
   assert.ok(hrefs.filter((h) => h === '/#teshis-formu').length >= 3, 'tek birincil çağrı üç yerde (madde 3, K751)');
 });

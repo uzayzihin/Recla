@@ -19,6 +19,7 @@ import re
 import sys
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import gizlilik
+import kur_app_kabuk
 from kur_kampus import kampus_sil
 from pathlib import Path
 
@@ -779,6 +780,20 @@ def mentor_claude(s):
              '  perde.addEventListener("click", () => cek(false));\n'
              '  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && yan.classList.contains("acik")) cek(false); });\n', 1, 'MC çekmece betiği')
     return s
+
+
+def _kabuklu(isle, hedef):
+    """P15 (onarım 2): tek /app kabuğu (üst çubuk + çekmece /app ile aynı) sayfa işlevinin içinde: katman üreticinin içinde (şef kuralı);
+    yeniden basım testleri işlevi doğrudan çağırır (test/e-mentor-rk mentorBas)."""
+    def f(s):
+        return kur_app_kabuk.bas(hedef, isle(s))
+    f.__name__, f.__doc__ = isle.__name__, isle.__doc__
+    return f
+
+
+moduller = _kabuklu(moduller, 'app/moduller/index.html')
+hesaplar = _kabuklu(hesaplar, 'app/hesaplar/index.html')
+mentor = _kabuklu(mentor, 'app/mentor/index.html')
 
 
 def bas(kaynak, isle, hedef):

@@ -17,6 +17,7 @@ KOK = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(KOK / 'tools/kur'))
 import kur_tek_app_alt as alt  # noqa: E402  (CEKMECE_CSS · SAYFALAR: /app/mentor ile aynı kaynak)
 import kur_pb_v2_site as site  # noqa: E402  (menu_ek: site ana menüsünün parça satırları)
+import kur_app_kabuk  # noqa: E402  (P15 tek /app kabuğu)
 
 SAYFA = KOK / 'app/runkeyboard/index.html'
 BU = '/app/runkeyboard'
@@ -147,7 +148,7 @@ def sok(s):
 
 
 def kur(s):
-    s = sok(s)
+    s = sok(kur_app_kabuk.sok(s))   # P15 (onarım 2): tek /app kabuğu katmanı önce sökülür, sonda yeniden basılır (katman üreticinin içinde)
     for eski, yeni, n in JETON:
         s = yama(s, eski, yeni, n, 'jeton')
     s = yama(s, CSS_YER, RK_CSS + CSS_YER, 1, 'css')
@@ -157,7 +158,7 @@ def kur(s):
     s = yama(s, KAPA_YER, KAPA_YER + GOVDE_KAPA, 1, 'gövde kapanışı')
     s = yama(s, BETIK_YER, BETIK + BETIK_YER, 1, 'betik')
     kapilar(s)
-    return s
+    return kur_app_kabuk.bas('app/runkeyboard/index.html', s)
 
 
 def kapilar(s):
