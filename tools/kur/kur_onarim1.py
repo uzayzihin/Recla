@@ -397,6 +397,30 @@ def log_ay(sina):
     return n
 
 
+def sitemap_tarih(sina):
+    """Onarım yamaları görünür metni değiştirince sitemap lastmod'u içerik gününe çekilir; gün kur_cerceve'nin kendi kuralıyla
+    (kur_ortak.sayfa_tarihi: içeriğin git'te ilk göründüğü gün). Sayfa beyanlarına (dateModified · "Son güncelleme") dokunulmaz."""
+    from kur_ortak import sayfa_tarihi
+    p = K / 'sitemap.xml'
+    x = p.read_text()
+    n = 0
+    def yap(m):
+        nonlocal n
+        yol = m.group(1).replace('https://recla.app', '').strip('/')
+        rel = next((r for r in ([yol + '/index.html', yol + '.html'] if yol else ['index.html']) if (K / r).exists()), None)
+        if not rel:
+            return m.group(0)
+        g = sayfa_tarihi(rel, (K / rel).read_text()).isoformat()
+        if m.group(2) == g:
+            return m.group(0)
+        n += 1
+        return m.group(0).replace('<lastmod>%s</lastmod>' % m.group(2), '<lastmod>%s</lastmod>' % g)
+    y = re.sub(r'<loc>([^<]+)</loc>\s*<lastmod>([^<]*)</lastmod>', yap, x)
+    if n and not sina:
+        p.write_text(y)
+    return n
+
+
 def main():
     sina = '--sina' in sys.argv
     kalan = 0
@@ -457,6 +481,10 @@ def main():
     n = vaka_sayisi(sina)
     if n:
         say['B38'] = n
+        kalan += n if sina else 0
+    n = sitemap_tarih(sina)
+    if n:
+        say['sitemap lastmod'] = n
         kalan += n if sina else 0
     p, s, m, yeni = beyin_envanter()
     if m.group(1) != yeni:
