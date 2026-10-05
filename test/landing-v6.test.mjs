@@ -164,8 +164,8 @@ const KIRMIZI = [
   ['menü barı yok (main e5029fc hâli: <nav> 0)', (h) => h.replace(/<nav\b[\s\S]*?<\/nav>/, ''), 'başlıkta <nav'],
   ['RUN KEYBOARD hedefi sabitten sapar', (h) => h.replace(`<a href="${RUN_KEYBOARD_HEDEF}"><span`, '<a href="/app"><span'), 'menü bağlantıları'],
   ['Kapat düğmesi düşer', (h) => h.replace(/<button type="button" class="menu-kapat" data-menu-kapat>[\s\S]*?<\/button>/, ''), 'Kapat düğmesi'],
-  ['hero\'ya kaynak izi kodu', (h) => h.replace('daha çok alıcı.</span></h2>', 'daha çok alıcı.</span> <code class="k">XJUqWH34</code></h2>'), 'kaynak izi kodu'],
-  ['ilk ekran başlığına kaynak izi kodu', (h) => h.replace('cevaplarında var mı?</span></h1>', 'cevaplarında var mı?</span> <code class="k">XJUqWH34</code></h1>'), 'ilk ekranda kaynak izi kodu'],
+  ['hero\'ya kaynak izi kodu', (h) => h.replace('cevaplarında var mı?</span></h2>', 'cevaplarında var mı?</span> <code class="k">XJUqWH34</code></h2>'), 'kaynak izi kodu'],   // A9: hero h2 artık ikinci söz
+  ['ilk ekran başlığına kaynak izi kodu', (h) => h.replace('daha çok alıcı.</span></h1>', 'daha çok alıcı.</span> <code class="k">XJUqWH34</code></h1>'), 'ilk ekranda kaynak izi kodu'],   // A9: ilk ekran h1 tek ana söz
   ['izinli fiyat cümlesinden sapan fiyat', (h) => h.replaceAll('Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.', 'Aylık abonelik ayda 4.000 $.'), 'fiyat rakamı'],
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],
   ['yatırım bağlantısı düğme', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a class="pill" href="/yatirimci">'), 'silik değil'],

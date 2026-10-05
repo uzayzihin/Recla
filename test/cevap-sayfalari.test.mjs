@@ -254,8 +254,12 @@ test('görünürlük sayfalarında GEO düğmesi (öbürlerinde yok) · 107 kod 
     const en = /^<!doctype html>\s*<html lang="en"/i.test(h) || h.slice(0, 400).includes('<html lang="en"');
     if (en) assert.ok(/<a class="pill" href="mailto:hello@recla\.app"><span data-i18n="c\d+">Contact us in English: hello@recla\.app<\/span><\/a>/.test(h)
       && !/href="\/#teshis-formu"/.test(h), `${f}: EN düğmesi Türkçe forma gidiyor`);
-    const dugme = Object.values(TR).includes(geo) && (en || /<a class="pill" href="\/#teshis-formu">/.test(h));
-    assert.equal(dugme, gorunurluk, `${f}: GEO düğmesi ${gorunurluk ? 'yok' : 'fazladan'}`);
+    // C10 (tek prototip onarım 2 · METIN-SONUC §6.2 E5 "aynı form, tek ad"): iki ayrı ad ("görünürlüğü teşhisini iste" · "alıcı kaçağı
+    //   teşhisini al") kalktı; düğme E5'in dar biçimi «Teşhis al» (tam biçim "ücretsiz" taşır, kamusal sayfa kapısı onu 0 ister).
+    //   C9: Recla'nın yapmadığı işi soran sayfada düğme yok. Görünürlük içeriği teşhisin içinde (C11 cümlesi).
+    assert.ok(!Object.values(TR).includes(geo) && !h.includes('alıcı kaçağı teşhisini al'), `${f}: eski teşhis düğmesi adı`);
+    const pill = h.match(/<a class="pill" href="\/#teshis-formu">(?:<span[^>]*>)?([^<]*)/);
+    if (pill) assert.equal(pill[1], 'Teşhis al', `${f}: teşhis düğmesinin adı tek değil`);
     say += gorunurluk ? 1 : 0;
   }
   assert.equal(say, 7, 'görünürlük ekseni 7 sayfa (hedef 2 · 7 · 12 + ek 105 · 106 · 107 · 112)');
@@ -434,7 +438,8 @@ test('em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz anim
     const kurucu = ldGraf(h).find((n) => n['@type'] === 'Organization').founder.name;
     const [tr, en] = sozlukler(h);
     const metin = govde(h) + ' ' + Object.values(tr).join(' ') + ' ' + Object.values(en).join(' ');
-    assert.ok(!katla(metin).includes(katla(kurucu)), `${s.rel}: görünen metinde kişi adı`);
+    // C19 (METIN-SONUC §3.3 · Bilinc/recla/OLGULAR.md:8 kullanıcı 22 Eyl "kurucu adı kalsın"): "kim kurdu" sorusunun sayfası kurucunun adını söyler
+    if (s.rel !== 'cevap/recla-nedir-kim-kurdu-nasil-calisir.html') assert.ok(!katla(metin).includes(katla(kurucu)), `${s.rel}: görünen metinde kişi adı`);
     assert.ok(!eski.test(metin.replace(/<[^>]+>/g, ' ')), `${s.rel}: eski tabir`);
     for (const st of h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) assert.ok(!/infinite/.test(st[1]), `${s.rel}: sonsuz animasyon`);
   }
