@@ -525,16 +525,9 @@ def sonuc_bul(k, adaylar, esik):
     return None
 
 
-# Oturum başlığı önekleri (iç biçim: "ONARIM · …", "LOCAL · …") yayında 0 (5 Eki, denetçi 20261005-DENETCI-TEK-PROTOTIP-8138 §2:
-#   canlı /robots/<rol>/log 23 görünür, kaynak kosular.json başlığı). Tablo prototip/tek-son kur_kelime.IC_IZ (B32 · K3) ile aynı:
-#   kip etiketi kalkar, büyük harfli tür etiketi okunur etikete döner. Başlığın gerisi değişmez; kapı (kapi) kalanı DURDURUR.
-OTURUM_BASLIGI = re.compile(r"(ÖZ-DENETİM|DENETİM|ÜRETİM|ONARIM|ÖLÇÜM|LOCAL|WORKTREE)\s*·\s*")
-OTURUM_ONEK = {"ÖZ-DENETİM": "Öz denetim · ", "DENETİM": "Denetim · ", "ÜRETİM": "Üretim · ", "ONARIM": "Onarım · ",
-               "ÖLÇÜM": "Ölçüm · ", "LOCAL": "", "WORKTREE": ""}
-
-
-def oturum_oneksiz(baslik):
-    return OTURUM_BASLIGI.sub(lambda m: OTURUM_ONEK[m.group(1)], baslik).strip()
+# Oturum başlığı önekleri yayında 0 (5 Eki, denetçi 20261005-DENETCI-TEK-PROTOTIP-8138 §2): tablo tek yerde (k59_metin); kapı kalanı DURDURUR.
+OTURUM_BASLIGI = k59_metin.OTURUM_BASLIGI
+oturum_oneksiz = k59_metin.oturum_oneksiz
 
 
 def fisler_oku(k, tablo, haric):

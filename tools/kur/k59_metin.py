@@ -25,6 +25,18 @@ DIS_AD = ("Ahrefs, Conductor, Zeo", "/business/plugins/conductor/")
 # K59a logo yanı (denetçi @2930f77 S5): logonun altında kampüs adı ("Strategic Marketing · …") durmaz; ders adı olarak metinde geçmesi serbest.
 LOGO_ESKI = re.compile(r'class="(?:alt|rc-legal__brand-text)">\s*(?:<b>Recla</b>\s*<small>)?\s*Strategic\s+Marketing\s*·|<small>\s*Strategic\s+Marketing\s*·')
 
+# Oturum başlığı önekleri (iç biçim: "ONARIM · …", "LOCAL · …") müşteri sayfasında 0 (5 Eki, denetçi 20261005-DENETCI-TEK-PROTOTIP-8138
+#   §2: canlı /robots/<rol>/log 23 · /robots/kadro 48 görünür). Tablo prototip/tek-son kur_kelime.IC_IZ (B32 · K3) ile aynı: kip etiketi
+#   kalkar, büyük harfli tür etiketi okunur etikete döner, gerisi değişmez. Kullanan: tools/robot/kalici.py (koşu başlığı) · kur_kadro.
+OTURUM_BASLIGI = re.compile(r"(ÖZ-DENETİM|DENETİM|ÜRETİM|ONARIM|ÖLÇÜM|LOCAL|WORKTREE)\s*·\s*")
+OTURUM_ONEK = {"ÖZ-DENETİM": "Öz denetim · ", "DENETİM": "Denetim · ", "ÜRETİM": "Üretim · ", "ONARIM": "Onarım · ",
+               "ÖLÇÜM": "Ölçüm · ", "LOCAL": "", "WORKTREE": ""}
+
+
+def oturum_oneksiz(metin):
+    return OTURUM_BASLIGI.sub(lambda m: OTURUM_ONEK[m.group(1)], metin).strip()
+
+
 LOGO_ALT = "satış robotu"   # kur_ortak.LOGO_ALT ile aynı (sina denetler)
 ESKI_ALT = "Strategic Marketing · The First Systemized"
 
