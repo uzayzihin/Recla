@@ -1219,8 +1219,8 @@ export const BOLGE_ADRES_KURALI = {
 
 const HUCRE_ANLAMI = {
   Y: "yasak",
-  B: "boşluk — kural yok, serbest değil",
-  "Ş": "şartlı — şart (rıza / belgelenmiş test / istisna) otomatik ölçülemiyor",
+  B: "boşluk · kural yok, serbest değil",
+  "Ş": "şartlı · şart (rıza / belgelenmiş test / istisna) otomatik ölçülemiyor",
 };
 const TUR_ADI = { rol: "rol kutusu", kisi: "kişi adlı kurumsal", kisisel: "kişisel posta" };
 
@@ -1302,11 +1302,11 @@ export function bolgeAdresKapisi(email, bolge, ops = {}) {
   if (tur === "gecersiz") return sonuc(false, "geçersiz adres");
   if (tur === "baska_alan") return sonuc(false, "adres firmanın alan adında değil (ajans/üçüncü kişi)");
   if (!b) {
-    return sonuc(false, "alıcının bölgesi bilinmiyor — en sıkı kural: adres yazılmaz", "SKILL §2.4");
+    return sonuc(false, "alıcının bölgesi bilinmiyor; en sıkı kural: adres yazılmaz", "SKILL §2.4");
   }
   const k = BOLGE_ADRES_KURALI[b];
   if (!k) {
-    return sonuc(false, `${b} hukuk haritasında yok — komşu ülkeden kural taşınmaz, adres yazılmaz`, "H:55 · :418-421");
+    return sonuc(false, `${b} hukuk haritasında yok; komşu ülkeden kural taşınmaz, adres yazılmaz`, "H:55 · :418-421");
   }
   if (b === "TR" && ops.bicim === "tuketici") {
     return sonuc(false, "Türkiye · tüketici alıcı: soğuk gönderim yasak", "SKILL §2.1 (:136-139)");
@@ -1315,7 +1315,7 @@ export function bolgeAdresKapisi(email, bolge, ops = {}) {
   if (hucre === "İ") {
     return sonuc(true, `${k.ad} · ${TUR_ADI[tur]}: izinli${k.sart ? ` (şart: ${k.sart})` : ""}`, k.dayanak);
   }
-  const kvkk = b === "TR" ? " — KVKK" : "";
+  const kvkk = b === "TR" ? " · KVKK" : "";
   return sonuc(false, `${k.ad} · ${TUR_ADI[tur]}: ${HUCRE_ANLAMI[hucre]}${kvkk}`, k.dayanak);
 }
 
@@ -1334,13 +1334,13 @@ export function leadAdresKapisi(lead, email, ops = {}) {
   // yazarak verdi; ona cevap soğuk gönderim değildir (SKILL §2 kapısı
   // outreach içindir; denetçi #132 O2 :5414). Yalnız kayıtlı adresin kendisi.
   if (String(lead?.source ?? "").startsWith("inbound_") && e && e === lead?.email) {
-    return { kabul: true, tur: adresTuru(e), bolge: leadBolgesi(lead), sebep: "kişi bize kendisi yazdı (gelen ileti) — soğuk gönderim değil", dayanak: "SKILL §2" };
+    return { kabul: true, tur: adresTuru(e), bolge: leadBolgesi(lead), sebep: "kişi bize kendisi yazdı (gelen ileti); soğuk gönderim değil", dayanak: "SKILL §2" };
   }
   // ops.bolge = bu çağrıda beyan edilen ülke: kayıtlı ülkeyi ezmez, çelişirse en sıkı kural.
   const kk = leadBolgeKaynagi(lead, ops.bolge);
   if (kk.celiski) {
     return { kabul: false, tur: adresTuru(e, ops.alanAdi || undefined), bolge: "",
-      sebep: `ülke kaynakları çelişiyor (${kk.ulkeler.join(" ≠ ")}) — en sıkı kural: adres yazılmaz`, dayanak: "SKILL §2.4" };
+      sebep: `ülke kaynakları çelişiyor (${kk.ulkeler.join(" ≠ ")}); en sıkı kural: adres yazılmaz`, dayanak: "SKILL §2.4" };
   }
   return bolgeAdresKapisi(e, kk.bolge, { bicim: ops.bicim, alanAdi: ops.alanAdi || undefined });
 }
