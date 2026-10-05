@@ -26,6 +26,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -169,12 +170,20 @@ test('kaynak izi çipleri sözlükte, dayanakta ve ham derste var', () => {
   }
   assert.ok(kullanilan.size >= 10, 'çip sayısı');
   let alinti = 0;
+  // Klasör tek çözücüden (tools/kur/ders_cozucu.py): canlı yol, yoksa 00-SITEDEN-KALKAN; iki aday ya da hiç yok = hata.
+  const ids = [...kullanilan].filter((id) => DAYANAK[id]);
+  const cz = spawnSync('python3', [path.join(KOK, 'tools/kur/ders_cozucu.py'), 'toplu'], {
+    input: JSON.stringify(ids.map((id) => ({ kimlik: DAYANAK[id].tam_kimlik, klasor: DAYANAK[id].klasor }))),
+    encoding: 'utf8', env: { ...process.env, RECLA_OLCUM_KOK: OLCUM_KOK } });
+  assert.equal(cz.status, 0, cz.stderr);
+  const COZ = Object.fromEntries(JSON.parse(cz.stdout).map((r, i) => [ids[i], r]));
   for (const id of kullanilan) {
     assert.ok(KIM[id], `${id}: kimlikler3.js sözlüğünde yok`);
     const e = DAYANAK[id];
     assert.ok(e, `${id}: cevap-dayanak.json'da yok`);
     assert.ok(!('/' + e.klasor).includes('/_'), `${id}: '_' ile başlayan kopya klasör`);
-    const d = path.join(masters, e.klasor);
+    assert.ok(COZ[id].yol, `${id}: ${COZ[id].hata}`);
+    const d = COZ[id].yol;
     assert.ok(readFileSync(path.join(d, '00-DERS.md'), 'utf8').includes(e.tam_kimlik), `${id}: 00-DERS.md kimliği taşımıyor`);
     for (const a of e.alinti) {
       const t = readFileSync(path.join(d, a.dosya), 'utf8');

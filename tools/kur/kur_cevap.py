@@ -47,6 +47,7 @@ from kur_ortak import (KURUM, KASE, JS_ISARET, KIM, HAREKET, ust, giris, kunye, 
                        kunye_kapisi, terim_kapisi, sayfa_ayikla, kafa, ld, LEJANT_TR, LEJANT_EN, IZ_NASIL_TR, IZ_NASIL_EN,
                        KAYIT_BASLIK, kayit_yolu, _OLCUM_KOK, DEPO)
 import cevap_metin as CM
+import ders_cozucu as DC
 from kur_vaka import VAKA_CSS, girdi_bul, maske_dizgeleri, MASKE
 
 BASE = pathlib.Path(__file__).resolve().parent
@@ -1764,11 +1765,13 @@ def dayanak_dogrula(masters=MASTERS, sessiz=False):
     def kat(s): return re.sub(r"\s+", " ", s).strip().lower()
     say, kotu, tam, duzlemeli = 0, [], 0, []
     for i, e in D.items():
-        d = masters/e["klasor"]
-        ders = d/"00-DERS.md"
-        if not ders.is_file() or e["tam_kimlik"] not in ders.read_text(encoding="utf-8", errors="replace"):
-            kotu.append("%s: klasör ya da 00-DERS.md kimliği yok" % i); continue
         if "/_" in "/" + e["klasor"]:
+            kotu.append("%s: '_' ile başlayan kopya klasör" % i); continue
+        try:   # tek çözücü: canlı yol, yoksa 00-SITEDEN-KALKAN (Masters bekçisi yenilenen dersin eskisini oraya taşır)
+            d, _ = DC.coz(e["tam_kimlik"], e["klasor"], masters)
+        except DC.CozucuHata as h:
+            kotu.append("%s: klasör ya da 00-DERS.md kimliği yok (%s)" % (i, h)); continue
+        if "/_" in "/" + DC.goreli(d, masters):
             kotu.append("%s: '_' ile başlayan kopya klasör" % i); continue
         for a in e["alinti"]:
             p = d/a["dosya"]

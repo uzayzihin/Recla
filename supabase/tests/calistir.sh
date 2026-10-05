@@ -135,6 +135,11 @@ PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/onay_sistemi_sinama
 oy_kod=${PIPESTATUS[0]}
 
 echo
+echo "▸ işletme üyeliği sınaması (0098: patron · çalışan · PCS yönetici · davet; çalışan başka işletmeyi okumaz · patron yetkisi almaz · davetsiz girmez; yalıtılmış DB + ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/isletme_uyelik_sinama.py" "$DB" | tail -80
+uy_kod=${PIPESTATUS[0]}
+
+echo
 echo "▸ uyum ve motor davranış testleri"
 $PSQL -d "$DB" -f "$BURASI/uyum_testleri.sql" 2>&1 | sed -n '/RECLA — UYUM/,/TOPLAM/p'
 kirmizi=$(psql $PGHOST_ARG -d "$DB" -tAc "select count(*) from _sonuc where not gecti" 2>/dev/null || echo 99)
@@ -149,11 +154,11 @@ $PSQL -d "$DB" -tAc "
   union all select '  fonksiyon: '||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public';"
 
 echo
-if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
+if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
   echo "════ TÜM YIĞIN YEŞİL ════  (motor dahil: $MOTOR_SAY parça · $MOTOR_KAPI kapı)"
   exit 0
 else
-  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · enrich-lead: $el_kod · robot hareketi: $rh_kod · onay sistemi: $oy_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
+  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · enrich-lead: $el_kod · robot hareketi: $rh_kod · onay sistemi: $oy_kod · işletme üyeliği: $uy_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
   echo "log: $LOG"
   exit 1
 fi
