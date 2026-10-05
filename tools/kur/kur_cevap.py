@@ -977,6 +977,8 @@ def imza(S):
     return ('<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · <a href="/iletisim">%s</a><br>%s</p>'
             % (KURUM["mail"], S.s("İletişim", "Contact"), kunye()))
 
+C5_EN = "Contact us in English: %s"   # METIN-SONUC §8 C5 birebir
+
 def son_bolum(S, alt=True, tur=None):
     """alt=False: 12 sorunun yazdığı kamusal sayfalar (vaka, dizin). Alt satır ("Ücretsiz, bir kez…") fiyat sözcüğü taşır; koordinatör
     25 Eyl: o sayfalarda fiyat sözcüğü geçmez (kamusal_kapisi). tur: sayfanın düğmesi (CM.DUGME anahtarı; 99-URETICI-FISI m.4:
@@ -987,6 +989,12 @@ def son_bolum(S, alt=True, tur=None):
         d_tr, d_en, a_tr, a_en = CM.DUGME[tur]
     else:
         dur("bilinmeyen düğme: %r (CM.DUGME: %s)" % (tur, sorted(CM.DUGME)))
+    if S.dil == "en":
+        # C5 (tek prototip onarım 2 · METIN-SONUC §8 C5, WWP F6 · 4T geçiş): İngilizce form yok; EN okur Türkçe forma düşüyordu.
+        # Düğme yalnız İngilizce form varsa forma gider; yoksa «Contact us in English: hello@recla.app» (adres sitede yazılı: KURUM["mail"]).
+        # Alt satır Türkçe formun alanlarını anlattığı için EN sayfada yok.
+        return '<section class="son"><a class="pill" href="mailto:%s">%s</a></section>' % (
+            KURUM["mail"], S.s(d_tr, C5_EN % KURUM["mail"]))
     dugme = S.s(d_tr, d_en)                            # önce düğme: i18n anahtar sırası cevap sayfalarında değişmesin
     alt_satir = ('<p class="aciklama" style="text-align:center">%s</p>' % S.s(a_tr, a_en)) if alt else ""
     return '<section class="son"><a class="pill" href="/#teshis-formu">%s</a>%s</section>' % (dugme, alt_satir)

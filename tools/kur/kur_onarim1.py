@@ -7,7 +7,7 @@ Tekrar koşturulabilir: yama uygulanmışsa atlanır; ne eski ne yeni metin bulu
   python3 tools/kur/kur_onarim1.py          → uygula
   python3 tools/kur/kur_onarim1.py --sina   → yazmadan say (eski kalan 0 olmalı)
 """
-import json, re, sys
+import datetime, json, re, sys
 from pathlib import Path
 
 K = Path(__file__).resolve().parents[2]
@@ -410,9 +410,9 @@ def log_ay(sina):
 
 
 def sitemap_tarih(sina):
-    """Onarım yamaları görünür metni değiştirince sitemap lastmod'u içerik gününe çekilir; gün kur_cerceve'nin kendi kuralıyla
-    (kur_ortak.sayfa_tarihi: içeriğin git'te ilk göründüğü gün). Sayfa beyanlarına (dateModified · "Son güncelleme") dokunulmaz."""
-    from kur_ortak import sayfa_tarihi
+    """Onarım yamaları görünür metni değiştirince sitemap lastmod'u ve sayfanın kendi beyanları (dateModified · "Son güncelleme")
+    içerik gününe çekilir; gün kur_cerceve'nin kendi kuralıyla (kur_ortak.sayfa_tarihi: içeriğin git'te ilk göründüğü gün · tarih_yaz)."""
+    from kur_ortak import sayfa_tarihi, tarih_beyanlari, tarih_yaz
     p = K / 'sitemap.xml'
     x = p.read_text()
     n = 0
@@ -422,7 +422,13 @@ def sitemap_tarih(sina):
         rel = next((r for r in ([yol + '/index.html', yol + '.html'] if yol else ['index.html']) if (K / r).exists()), None)
         if not rel:
             return m.group(0)
-        g = sayfa_tarihi(rel, (K / rel).read_text()).isoformat()
+        metin = (K / rel).read_text()
+        gd = sayfa_tarihi(rel, metin)
+        g = gd.isoformat()
+        if gd == datetime.date.today() and any(b is not None and b != gd for _, b in tarih_beyanlari(metin)):   # yalnız bu turda değişen içerik; tanınmayan biçim (None) ve eski sapmalar kur_cerceve işi
+            n += 1
+            if not sina:
+                (K / rel).write_text(tarih_yaz(metin, gd)[0])
         if m.group(2) == g:
             return m.group(0)
         n += 1
@@ -430,6 +436,34 @@ def sitemap_tarih(sina):
     y = re.sub(r'<loc>([^<]+)</loc>\s*<lastmod>([^<]*)</lastmod>', yap, x)
     if n and not sina:
         p.write_text(y)
+    return n
+
+
+def cevap_en_dugme(sina):
+    """C5 (onarım 2 · METIN §8 C5): EN cevap sayfalarında son düğme Türkçe forma (/#teshis-formu) gidiyordu; İngilizce form yok →
+    düğme «Contact us in English: hello@recla.app» (mailto, adres künyede) · Türkçe formun alanlarını anlatan alt satır çıkar.
+    Sayfa içi EN sözlüğündeki aynı anahtar da yeni metne döner. Üretici: kur_cevap.son_bolum (EN dalı)."""
+    from kur_ortak import KURUM
+    yeni_metin = 'Contact us in English: %s' % KURUM['mail']
+    rx = re.compile(r'<a class="pill" href="/#teshis-formu"><span data-i18n="(c\d+)">(Get the fifteen-minute customer-leak diagnosis|'
+                    r'Request the AI visibility diagnosis)</span></a><p class="aciklama" style="text-align:center"[^>]*>.*?</p>(?=</section>)', re.S)
+    n = 0
+    for p in sorted(K.glob('cevap/*.html')):
+        s = p.read_text()
+        if '<html lang="en"' not in s[:400]:
+            continue
+        m = rx.search(s)
+        if not m:
+            continue
+        k, eski = m.group(1), m.group(2)
+        y = s[:m.start()] + '<a class="pill" href="mailto:%s"><span data-i18n="%s">%s</span></a>' % (KURUM['mail'], k, yeni_metin) + s[m.end():]
+        de, dy = '"%s": "%s"' % (k, eski), '"%s": "%s"' % (k, yeni_metin)
+        if y.count(de) != 1:
+            raise SystemExit(f'DURDU: C5 {p.name}: EN sözlüğünde {k} bir kez değil')
+        y = y.replace(de, dy)
+        n += 1
+        if not sina:
+            p.write_text(y)
     return n
 
 
@@ -493,6 +527,10 @@ def main():
     n = vaka_sayisi(sina)
     if n:
         say['B38'] = n
+        kalan += n if sina else 0
+    n = cevap_en_dugme(sina)
+    if n:
+        say['C5'] = n
         kalan += n if sina else 0
     n = sitemap_tarih(sina)
     if n:

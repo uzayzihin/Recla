@@ -250,7 +250,11 @@ test('görünürlük sayfalarında GEO düğmesi (öbürlerinde yok) · 107 kod 
     const h = oku(`cevap/${f}`);
     const [TR] = sozlukler(h);
     const gorunurluk = TR.c4 === 'Yapay zekâ görünürlüğü';
-    const dugme = Object.values(TR).includes(geo) && /<a class="pill" href="\/#teshis-formu">/.test(h);
+    // C5 (tek prototip onarım 2 · METIN §8 C5): İngilizce form yok → EN sayfada düğme forma değil e-postaya gider, metni «Contact us in English: …»
+    const en = /^<!doctype html>\s*<html lang="en"/i.test(h) || h.slice(0, 400).includes('<html lang="en"');
+    if (en) assert.ok(/<a class="pill" href="mailto:hello@recla\.app"><span data-i18n="c\d+">Contact us in English: hello@recla\.app<\/span><\/a>/.test(h)
+      && !/href="\/#teshis-formu"/.test(h), `${f}: EN düğmesi Türkçe forma gidiyor`);
+    const dugme = Object.values(TR).includes(geo) && (en || /<a class="pill" href="\/#teshis-formu">/.test(h));
     assert.equal(dugme, gorunurluk, `${f}: GEO düğmesi ${gorunurluk ? 'yok' : 'fazladan'}`);
     say += gorunurluk ? 1 : 0;
   }
