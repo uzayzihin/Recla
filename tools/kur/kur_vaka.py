@@ -781,8 +781,9 @@ def geo_html(ana, robots, vaka):
     kaynak = _cumle(robots, "/robots", "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında "
                                        "işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.")
     # /'un SSS fiyat cevabı (ücretsiz yalnız teşhis; abonelik kârdan pay, en az 5.000 $/ay).
-    ucret = _cumle(ana, "/", "Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam "
-                             "yazıldıktan sonra görüşmede verilir.")
+    # Onarım 2 (5 Eki): / artık tek fiyat satırını taşıyor (kur_anasayfa_e.FIYAT_TR; C7 · A14 tek kaynak); eski SSS cümlesi sayfada yok → dizin duruyordu
+    import kur_anasayfa_e as ke
+    ucret = _cumle(ana, "/", ke.FIYAT_TR)
     secim = _cumle(ana, "/", "Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde "
                              "birlikte seçilir.")
     for ad, rz in (("Yapay zekâ görünürlüğü teşhisi", "kurulu"), ("Yapay zekâya kaynak olmak", "inşa ediliyor")):
@@ -971,7 +972,7 @@ def dizin_sina():
 
     kirmizi = [
         ("/ görünürlük cümlesi değişti", "index.html", "kendisi taşıyan robot henüz hazır değil", "kendisi taşıyan robot hazır"),
-        ("/ ücret cümlesi değişti", "index.html", "Teşhis ücretsiz. Aylık abonelik", "Teşhis 100 dolar. Aylık abonelik"),
+        ("/ ücret cümlesi değişti", "index.html", "en az 5.000 $/ay. Ölçülen", "en az 100 $/ay. Ölçülen"),
         ("/robots teşhis rozeti değişti", "robots.html",
          re.compile(r'(<span data-i18n="k\d+">Yapay zekâ görünürlüğü teşhisi</span></div><span class=)"durum kurulu"(><span data-i18n="k\d+">)kurulu</span>'),
          r'\1"durum"\2inşa ediliyor</span>'),
