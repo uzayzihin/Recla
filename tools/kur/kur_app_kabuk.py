@@ -28,6 +28,7 @@ SAYFA = {
     'app/runkeyboard/index.html': ('.cb-orta', '.cb-sag > *'),
     'app/moduller/index.html': ('h1', '.sag > *'),
     'app/hesaplar/index.html': (None, None),
+    'app/ekip/index.html': (None, None),   # D1 patron · çalışan (kur_app_d1); başlık Hesaplar ve roller ailesi
 }
 HESAPLAR_BASLIK = 'Hesaplar ve roller'   # sayfanın kendi gezinme çipindeki ad (app/hesaplar "Hesaplar ve roller"), yeni metin değil
 

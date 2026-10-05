@@ -50,6 +50,7 @@ SVG_YUKARI = ('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true
 
 # Tek prototip sayfaları (menüye eklenen gerçek alt sayfalar). Etiketler kullanıcının adları (şef ek kural 3).
 SAYFALAR = [('/app', 'Recla /app'), ('/app/moduller', 'Sistemler'), ('/app/hesaplar', 'Hesaplar ve roller'),
+            ('/app/ekip', 'Patron ve çalışan'),   # D1 (6 Eki, kur_app_d1); ad plan D1 başlığından
             ('/app/runkeyboard', 'The Run Keyboard')]
 
 
@@ -210,7 +211,7 @@ def hesaplar(s):
     s = yama(s, "    yazmaKutusu('Recla’ya yaz…')];",
              "    el('div',{class:'kart'},el('div',{style:'font-weight:600'},'Canlıda'),\n"
              "      el('p',{class:'alt',style:'margin:4px 0 0'},'İşletme sahibi Recla /app’e girer; sistemleri (CRM, randevu, takvim, e-posta, ödeme) ayrı sayfada görür.'),\n"
-             "      el('div',{class:'gec'},el('a',{class:'dugme ikincil',href:'/app'},'Recla /app'),el('a',{class:'dugme ikincil',href:'/app/moduller'},'Sistemler'))),\n"
+             "      el('div',{class:'gec'},el('a',{class:'dugme ikincil',href:'/app'},'Recla /app'),el('a',{class:'dugme ikincil',href:'/app/moduller'},'Sistemler'),el('a',{class:'dugme ikincil',href:'/app/ekip#davet'},'Çalışan davet et'))),\n"
              "    yazmaKutusu('Recla’ya yaz…')];", 1, 'E34 sahip bağları')
     # yönetici: The Run Keyboard kabuğu → /app/runkeyboard
     s = yama(s, "    yazmaKutusu('Komut yaz…')];",

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Recla · Patron ve çalışan (prototip)</title>
+<script src="/prototip/serit.js" defer></script>
+<style>
+:root{
+  --golge-rgb:18,17,16;
+  --zemin:#F9F9F7;--kart:#FFFFFF;--cip:#EDEDEC;--cip2:#F0EFEC;--murekkep:#0B0B0B;--soluk:#5B564F;--cizgi:#E6E6E6;
+  --vurgu:#C85A3A;--vurgu-metin:#A03F24;--pil:#34C759;--iyi:#1F7A3A;--kotu:#B3261E;--bekle:#8A5A00;
+  --cta:#0B0B0B;--cta-yazi:#FFFFFF;--bar:rgba(249,249,247,.86);--cekmece:#F3F3F0;color-scheme:light;
+  --golge-kart:0 1px 3px rgba(var(--golge-rgb),.06),0 4px 14px rgba(var(--golge-rgb),.05);--cw:min(300px,84vw);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --zemin:#151515;--kart:#20201F;--cip:#262626;--cip2:#323232;--murekkep:#F0EFEC;--soluk:#A9A69C;--cizgi:#363635;
+  --vurgu:#E07A57;--vurgu-metin:#F0A188;--pil:#34C759;--iyi:#6FC48A;--kotu:#F28B82;--bekle:#E8B45A;
+  --cta:#F0EFEC;--cta-yazi:#111111;--bar:rgba(21,21,21,.86);--cekmece:#111111;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --zemin:#151515;--kart:#20201F;--cip:#262626;--cip2:#323232;--murekkep:#F0EFEC;--soluk:#A9A69C;--cizgi:#363635;
+  --vurgu:#E07A57;--vurgu-metin:#F0A188;--pil:#34C759;--iyi:#6FC48A;--kotu:#F28B82;--bekle:#E8B45A;
+  --cta:#F0EFEC;--cta-yazi:#111111;--bar:rgba(21,21,21,.86);--cekmece:#111111;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--murekkep)}
+body{font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--vurgu-metin)}
+:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+.d1{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.d1-bas{display:flex;align-items:center;gap:14px;margin:8px 0 6px}
+.d1-bas img{width:48px;height:48px;flex:none;border-radius:12px}
+.d1 h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.d1-bas small{display:block;color:var(--soluk);font-size:15px;margin-top:2px}
+.yer{margin:6px 0 0;padding:8px 10px;border:1px dashed var(--cizgi);border-radius:10px;color:var(--soluk);font-size:14px;font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.dizin{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px;padding:0;list-style:none}
+.dizin a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);text-decoration:none;font-size:14px}
+.dizin b{font-variant-numeric:tabular-nums;color:var(--soluk);font-weight:600}
+.ekran{margin-top:22px;background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;box-shadow:var(--golge-kart);overflow:hidden;scroll-margin-top:84px}
+.ekran-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--cizgi)}
+.ekran-ust h2{font-size:19px;margin:0;line-height:1.25}
+.ekran-ust .no{font-size:13px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.rol{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--cip);color:var(--murekkep);white-space:nowrap}
+.ekran-ic{padding:14px 16px 18px}
+.alan{display:grid;gap:6px;margin-top:14px}
+.alan label{font-size:14px;color:var(--soluk)}
+.alan input,.alan select{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--cizgi);border-radius:14px;background:var(--zemin)}
+.satir2{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:640px){.satir2{grid-template-columns:1fr 180px}}
+.dugme{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid transparent;background:var(--cta);color:var(--cta-yazi);font-weight:600;cursor:pointer;text-decoration:none}
+.dugme.ikincil{background:var(--kart);color:var(--murekkep);border-color:var(--cizgi)}
+.dugme.kucuk{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.dugme[disabled]{opacity:.45;cursor:not-allowed}
+.eylem{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sonuc{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--cip2);font-size:15px}
+.sonuc[hidden]{display:none}
+.sonuc code,.bag code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px;word-break:break-all}
+.durum{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.durum::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--soluk)}
+.durum.iyi{color:var(--iyi)}.durum.iyi::before{background:var(--iyi)}
+.durum.kotu{color:var(--kotu)}.durum.kotu::before{background:var(--kotu)}
+.durum.bekle{color:var(--bekle)}.durum.bekle::before{background:var(--bekle)}
+.liste-bas{margin:18px 0 6px;font-size:13px;color:var(--soluk);letter-spacing:.02em}
+.liste{list-style:none;margin:0;padding:0;border:1px solid var(--cizgi);border-radius:14px;overflow:hidden}
+.liste li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;min-height:56px;border-top:1px solid var(--cizgi)}
+.liste li:first-child{border-top:0}
+.liste .ad{min-width:0;overflow-wrap:anywhere}
+.liste .ad small{display:block;color:var(--soluk);font-size:13px}
+.liste .bos{color:var(--soluk);font-size:14px;justify-content:flex-start}
+.davet-kart{display:grid;gap:4px;padding:12px;border:1px solid var(--cizgi);border-radius:14px;background:var(--zemin)}
+.davet-kart div{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.davet-kart span:first-child{color:var(--soluk)}
+.ornek{display:grid;gap:6px;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--cip2)}
+.ornek label{font-size:13px;color:var(--soluk)}
+.ornek select{min-height:40px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);padding:0 10px}
+.iki{display:grid;gap:14px;margin-top:14px}
+@media (min-width:640px){.iki{grid-template-columns:1fr 1fr}}
+.kutu-bas{font-size:13px;color:var(--soluk);margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.yetki li{min-height:48px}
+.yetki .kilit{color:var(--soluk);display:inline-flex}
+.yetki .acik-i{color:var(--iyi);display:inline-flex}
+.kapali .ad{color:var(--soluk)}
+.taslak{margin-top:14px;padding:12px;border:1px solid var(--cizgi);border-radius:14px}
+.taslak p{margin:6px 0 0;color:var(--soluk);font-size:15px}
+.onay{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--cizgi);border-radius:14px;margin-top:10px;cursor:pointer}
+.onay input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--vurgu)}
+.onay b{display:block}
+.onay .yer{margin-top:6px}
+.onay-ozet{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.onay-ozet span{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:999px;background:var(--cip);font-size:13px}
+.not{font-size:13px;color:var(--soluk);margin:12px 0 0}
+.proto-bant{font-size:12.5px;line-height:1.4;padding:6px 16px;text-align:center;background:var(--cip);color:var(--soluk);border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
+</style>
+<style id="app-kabuk-css">
+html{--ak-bar:rgba(249,249,247,.86);--ak-ayrac:#E6E6E6;--ak-kart:#FFFFFF;--ak-etiket:#0B0B0B;--ak-etiket2:#5B564F;--ak-vurgu:#C85A3A;--ak-cek:#F3F3F0;--ak-h:60px}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]){--ak-bar:rgba(21,21,21,.86);--ak-ayrac:#363635;--ak-kart:#20201F;--ak-etiket:#F0EFEC;--ak-etiket2:#A9A69C;--ak-vurgu:#E07A57;--ak-cek:#111111}}
+html[data-theme="dark"]{--ak-bar:rgba(21,21,21,.86);--ak-ayrac:#363635;--ak-kart:#20201F;--ak-etiket:#F0EFEC;--ak-etiket2:#A9A69C;--ak-vurgu:#E07A57;--ak-cek:#111111}
+header.ust,#yan{display:none!important}
+.kabuk{grid-template-columns:minmax(0,1fr)!important}
+.ak-ust{position:sticky;top:0;z-index:40;background:var(--ak-bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--ak-ayrac);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+.ak-ic{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;column-gap:8px;box-sizing:border-box;min-height:60px;padding:8px}
+.ak-yuv{box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ak-kart);border:1px solid var(--ak-ayrac);box-shadow:0 1px 3px rgba(18,17,16,.06),0 4px 14px rgba(18,17,16,.05);color:var(--ak-etiket);cursor:pointer;text-decoration:none}
+.ak-yuv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ak-yuv:active{opacity:.62;transform:scale(.97)}
+.ak-orta{justify-self:center;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;text-decoration:none;color:var(--ak-etiket)}
+.ak-orta>button,.ak-orta>h1{all:unset;display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%;cursor:pointer;color:var(--ak-etiket)}
+.ak-orta b,.ak-orta .cb-ad,.ak-orta #ustBaslik{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ak-orta b::before,.ak-orta .cb-ad::before,.ak-orta #ustBaslik::before{content:"";width:15px;height:12px;flex:none;background:var(--ak-vurgu);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+.ak-orta small,.ak-orta .cb-alt{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:400;line-height:1.3;color:var(--ak-etiket2);white-space:nowrap;max-width:100%}
+.ak-sag{justify-self:end;display:flex;align-items:center;gap:8px}
+.ak-sag .cb-yuv,.ak-sag .yuvarlak{box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ak-kart);border:1px solid var(--ak-ayrac);color:var(--ak-etiket)}
+@media (min-width:640px) and (min-height:700px){
+  .ak-ic{grid-template-columns:48px minmax(0,1fr) 48px;column-gap:12px;min-height:72px;padding:12px 0;width:min(1160px,calc(100vw - 32px));margin:0 auto}
+  .ak-yuv,.ak-sag .cb-yuv,.ak-sag .yuvarlak{width:48px;height:48px}
+  html{--ak-h:72px}
+}
+.ak-cek{position:fixed;top:0;bottom:0;left:0;width:84vw;z-index:1000;box-sizing:border-box;background:var(--ak-cek);color:var(--ak-etiket);padding:6px 0 8px;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:17px;box-shadow:12px 0 40px rgba(18,17,16,.18);opacity:0;visibility:hidden;transform:translateX(-8px);transition:opacity .2s,transform .2s,visibility 0s linear .2s}
+.ak-cek.acik{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}
+@media (min-width:768px){.ak-cek{top:var(--ak-h);width:300px}}
+.ak-perde{position:fixed;inset:0;z-index:999;background:rgba(18,17,16,.18)}
+@media (min-width:768px){.ak-perde{top:var(--ak-h);background:transparent}}
+.ak-cek a{color:inherit;text-decoration:none}
+.ak-cm-ust{display:flex;align-items:center;justify-content:space-between;padding:2px 12px 4px 18px}
+.ak-marka{display:flex;align-items:center;gap:6px;min-height:44px;font-size:22px;font-weight:500}
+.ak-marka svg{width:30px;height:24px}
+.ak-yuvarlak{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ak-kart);box-shadow:0 2px 10px rgba(18,17,16,.08)}
+.ak-i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ak-yuvarlak .ak-i{width:19px;height:19px}
+.ak-cm-is{padding:0 12px 8px}
+.ak-is{display:flex;align-items:center;gap:12px;padding:4px 8px;border-radius:14px}
+.ak-karo{width:40px;height:40px;flex:none;border-radius:11px;background:#A03F24;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.ak-ad{display:flex;flex-direction:column;min-width:0}
+.ak-ad b{display:inline-flex;align-items:center;gap:4px;font-size:22px;font-weight:700;line-height:1.3}
+.ak-ad .ak-asagi{width:18px;height:18px;transform:rotate(90deg);color:var(--ak-etiket2)}
+.ak-ad small{font-size:13px;color:var(--ak-etiket2)}
+.ak-cek nav{flex:1;overflow-y:auto;padding:0 8px;scrollbar-width:none}
+.ak-cm{display:flex;align-items:center;gap:14px;box-sizing:border-box;width:100%;min-height:46px;padding:11px 10px;border-radius:12px;font-size:17px;font-weight:500}
+.ak-cm[aria-current="page"],.ak-mod[aria-current="page"]{background:var(--ak-kart);font-weight:600}
+.ak-gecmis{gap:14px;font-size:16px;font-weight:400;padding:9px 10px}
+.ak-gecmis .ak-i{width:20px;height:20px;color:var(--ak-etiket2)}
+.ak-gecmis span{flex:1}
+.ak-cm-alt{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px 48px}
+.ak-mod{display:inline-flex;align-items:center;height:44px;padding:0 13px;border-radius:22px;background:var(--ak-kart);font-size:14px;font-weight:500}
+.ak-bas{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:18px 10px 6px;font-size:13px;font-weight:600;color:var(--ak-etiket2)}
+.ak-cek-alt{display:flex;align-items:center;gap:10px;padding:10px 16px 0;border-top:.5px solid var(--ak-ayrac);margin:0 8px}
+.ak-cek-alt span{flex:1}
+.ak-avatar{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#5B564F;color:#fff!important;font-size:17px;font-weight:600}
+.ak-yeni{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;background:var(--ak-etiket);color:var(--ak-cek)!important;font-weight:600}
+.ak-yeni .ak-i{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.ak-cek{transition:none}}
+.ak-cek a:focus-visible,.ak-yuv:focus-visible{outline:3px solid var(--ak-vurgu);outline-offset:2px}
+</style>
+</head>
+<body><header class="ak-ust" data-orta="" data-sag=""><div class="ak-ic"><button type="button" class="ak-yuv" id="ak-menu" aria-label="Menüyü aç" aria-controls="ak-cek" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button><div class="ak-orta" id="ak-orta"><b>Hesaplar ve roller</b></div><div class="ak-sag" id="ak-sag"></div></div></header><aside class="ak-cek" id="ak-cek" aria-label="Menü" aria-hidden="true"><div class="ak-cm-ust"><a class="ak-marka" href="/" aria-label="Recla · recla.app ana sayfa"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>Recla</a><a class="ak-yuvarlak" href="/app#a-ara" aria-label="Ara"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m20 20-4.6-4.6"/></svg></a></div><div class="ak-cm-is"><a class="ak-is" href="/app" aria-label="İş seçici: CryptoHighway"><span class="ak-karo" aria-hidden="true">C</span><span class="ak-ad"><b>CryptoHighway<svg class="ak-i ak-asagi" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></b><small>Oyun + Satoshi's Keyboard</small></span></a></div><nav aria-label="Recla /app"><a class="ak-cm" href="/app/moduller"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="3.5"/></svg>Sistemler</a><div class="ak-cm-alt" aria-label="Sistemler · beş modül"><a class="ak-mod" href="/app/moduller#/crm">CRM</a><a class="ak-mod" href="/app/moduller#/randevu">Randevu</a><a class="ak-mod" href="/app/moduller#/takvim">Takvim</a><a class="ak-mod" href="/app/moduller#/eposta">E-posta</a><a class="ak-mod" href="/app/moduller#/odeme">Ödeme</a></div><a class="ak-cm" href="/app#a-robotlar"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12.5" rx="3.5"/><path d="M12 7V4M9 12.2v1.6M15 12.2v1.6M9.5 16.5h5"/><circle cx="12" cy="3.5" r=".8"/></svg>Robot</a><a class="ak-cm" href="/app#a-isler"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>İşler</a><a class="ak-cm" href="/app#a-onay"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.5 6.2 5.2c.2-.5.6-.7 1.1-.7h9.4c.5 0 .9.2 1.1.7l2.7 8.3v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M3.5 13.5h4.8l1.4 2.4h4.6l1.4-2.4h4.8"/><path d="m9.3 9.4 1.9 1.9 3.6-3.6"/></svg>Onay</a><a class="ak-bas" href="/app#a-aktifisler"><span>Aktif İşler</span><span>Tümü</span></a><a class="ak-cm" href="/app/runkeyboard"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>The Run Keyboard</a><a class="ak-cm" href="/beyin"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/></svg>Recla Beyni</a><a class="ak-cm ak-gecmis" href="/zincir/cryptohighway"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/></svg><span>CryptoHighway</span></a><a class="ak-cm ak-gecmis" href="/teshis/takip"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/></svg><span>Formdan sonra ne olur</span></a><a class="ak-cm ak-gecmis" href="/zincir/cryptohighway/mentor"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/></svg><span>CryptoHighway yolun neresinde</span></a><a class="ak-cm ak-gecmis" href="/zincir/uzayzihin"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/></svg><span>uzayzihin · Yusuf İslam Aydın · The Reader</span></a><a class="ak-cm ak-gecmis" href="/zincir"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/></svg><span>Zincir · üç site, bugün ve yeni hâli</span></a></nav><div class="ak-cek-alt"><a class="ak-avatar" href="/app/hesaplar" aria-label="Hesaplar ve roller">Y</a><span></span><a class="ak-yeni" href="/app"><svg class="ak-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Yeni iş</a></div></aside><div class="ak-perde" id="ak-perde" hidden></div><script id="app-kabuk-js">document.addEventListener("DOMContentLoaded",function(){var d=document,c=d.getElementById("ak-cek"),p=d.getElementById("ak-perde"),m=d.getElementById("ak-menu"),son=null;
+d.documentElement.classList.add("ak");
+var u=d.querySelector(".ak-ust"),o=u.getAttribute("data-orta"),s=u.getAttribute("data-sag"),e=d.querySelector("header.ust");
+if(e&&o){var x=e.querySelector(o);if(x){var t=d.getElementById("ak-orta");t.textContent="";t.appendChild(x);}}
+if(e&&s){var y=d.getElementById("ak-sag");[].slice.call(e.querySelectorAll(s)).forEach(function(n){if(!n.matches('a[href="/app"]'))y.appendChild(n);});}
+function ac(v){c.classList.toggle("acik",v);c.setAttribute("aria-hidden",v?"false":"true");p.hidden=!v;m.setAttribute("aria-expanded",v?"true":"false");
+if(v){son=d.activeElement;var f=c.querySelector("a");if(f)f.focus();}else if(son){son.focus();son=null;}}
+m.addEventListener("click",function(){ac(!c.classList.contains("acik"));});p.addEventListener("click",function(){ac(false);});
+d.addEventListener("keydown",function(k){if(k.key==="Escape"&&c.classList.contains("acik"))ac(false);});});</script>
+<div class="proto-bant" role="note">Prototip · örnek kayıtlar. Canlıda bu adreste açılacak; burada hiçbir şey kaydedilmez, hiçbir yere gönderilmez.</div>
+<main class="d1"><div class="d1-bas"><img data-rc-robot alt="Recla" width="48" height="48"><div><h1>Patron ve çalışan</h1><small>CryptoHighway</small></div></div><script src="/prototip/robot-mod.js"></script><p class="yer" data-yer="Y1">████ metin SM yazım sürecinden</p><ol class="dizin" aria-label="Ekranlar"><li><a href="#davet"><b>1</b>Çalışan davet et</a></li><li><a href="#kabul"><b>2</b>Davet kabul</a></li><li><a href="#calisan"><b>3</b>Çalışan görünümü</a></li><li><a href="#onay"><b>4</b>Kullanım öncesi onay</a></li></ol><section class="ekran" id="davet" aria-labelledby="e1b"><div class="ekran-ust"><h2 id="e1b">Çalışan davet et</h2><span class="rol">patron</span></div><div class="ekran-ic"><p class="yer" data-yer="Y2">████ metin SM yazım sürecinden</p><form id="davet-form" data-rpc="isletme_davet_olustur" novalidate><div class="satir2"><div class="alan"><label for="davet-eposta">E-posta</label><input id="davet-eposta" type="email" inputmode="email" autocomplete="off" placeholder="ornek@isletmen.com"></div><div class="alan"><label for="davet-sure">Geçerlilik</label><select id="davet-sure"><option value="1">1 gün</option><option value="7" selected>7 gün</option><option value="14">14 gün</option></select></div></div><div class="eylem"><button class="dugme" type="submit">Davet et</button></div></form><div class="sonuc" id="davet-sonuc" hidden aria-live="polite"></div><p class="liste-bas">Üyeler</p><ul class="liste" id="uyeler"></ul><p class="liste-bas">Açık davetler</p><ul class="liste" id="davetler"></ul></div></section><section class="ekran" id="kabul" aria-labelledby="e2b"><div class="ekran-ust"><h2 id="e2b">Davet kabul</h2><span class="rol">davetli</span></div><div class="ekran-ic"><p class="yer" data-yer="Y4">████ metin SM yazım sürecinden</p><div class="davet-kart"><div><span>İşletme</span><b>CryptoHighway</b></div><div><span>Rol</span><b>çalışan</b></div><div><span>E-posta</span><b id="kabul-eposta">calisan@ornek.com</b></div><div><span>Son kullanma</span><b id="kabul-son"></b></div></div><div class="eylem"><button class="dugme" type="button" id="kabul-dugme" data-rpc="isletme_davet_kabul">Daveti kabul et</button></div><div class="sonuc" id="kabul-sonuc" hidden aria-live="polite"></div><div class="ornek"><label for="kabul-durum">Örnek dönüş</label><select id="kabul-durum"><option value="kabul">kabul</option><option value="giris_yok">giris yok</option><option value="jeton_gecersiz">jeton gecersiz</option><option value="kullanilmis">kullanilmis</option><option value="iptal_edilmis">iptal edilmis</option><option value="suresi_doldu">suresi doldu</option><option value="eposta_uyusmuyor">eposta uyusmuyor</option><option value="zaten_patron">zaten patron</option></select></div></div></section><section class="ekran" id="calisan" aria-labelledby="e3b"><div class="ekran-ust"><h2 id="e3b">Çalışan görünümü</h2><span class="rol">çalışan</span></div><div class="ekran-ic"><p class="yer" data-yer="Y6">████ metin SM yazım sürecinden</p><div class="iki"><div><p class="kutu-bas">Açık</p><ul class="liste yetki"><li data-rpc="uye_isletme_idleri"><span class="ad">Adaylar</span><span class="acik-i"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></li><li data-rpc="uye_isletme_idleri"><span class="ad">Mesajlar</span><span class="acik-i"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></li><li data-rpc="uye_isletme_idleri"><span class="ad">Konuşmalar</span><span class="acik-i"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></li><li data-rpc="uye_isletme_idleri"><span class="ad">Mesaj taslağı hazırlar</span><span class="acik-i"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></li></ul></div><div class="kapali"><p class="kutu-bas">Kapalı</p><ul class="liste yetki"><li data-rpc="onay_karar"><span class="ad">Onay kararı<small>patronda</small></span><span class="kilit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span></li><li data-rpc="onay_ayari_yaz"><span class="ad">Onay ayarı<small>patronda</small></span><span class="kilit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span></li><li data-rpc="iys_muafiyet_ac"><span class="ad">İYS<small>patronda</small></span><span class="kilit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span></li><li data-rpc="channels"><span class="ad">Kanal<small>patronda</small></span><span class="kilit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span></li><li data-rpc="isletme_davet_olustur"><span class="ad">Davet<small>patronda</small></span><span class="kilit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span></li></ul><p class="yer" data-yer="Y7">████ metin SM yazım sürecinden</p></div></div><div class="taslak" id="taslak"><span class="durum bekle" id="taslak-durum">taslak</span><p class="yer" data-yer="Y13">████ metin SM yazım sürecinden</p><div class="eylem"><button class="dugme ikincil kucuk" type="button" id="taslak-gonder">Onaya gönder</button><button class="dugme kucuk" type="button" disabled aria-disabled="true" data-rpc="onay_karar">Onayla</button></div></div></div></section><section class="ekran" id="onay" aria-labelledby="e4b"><div class="ekran-ust"><h2 id="e4b">Kullanım öncesi onay</h2><span class="rol">herkes</span></div><div class="ekran-ic"><p class="yer" data-yer="Y8">████ metin SM yazım sürecinden</p><form id="g19-form" novalidate><label class="onay"><input type="checkbox" name="g19" value="recla"><span><b>Recla eğitimi</b><p class="yer" data-yer="Y9">████ metin SM yazım sürecinden</p></span></label><label class="onay"><input type="checkbox" name="g19" value="diger"><span><b>Diğer yapay zekâ modelleri eğitimi</b><p class="yer" data-yer="Y10">████ metin SM yazım sürecinden</p></span></label><label class="onay"><input type="checkbox" name="g19" value="vaka"><span><b>Vaka olarak yayın</b><p class="yer" data-yer="Y11">████ metin SM yazım sürecinden</p></span></label><div class="onay-ozet" id="g19-ozet" aria-live="polite"></div><p class="yer" data-yer="Y12">████ metin SM yazım sürecinden</p><div class="eylem"><button class="dugme" type="submit" id="g19-devam">Devam</button></div></form><div class="sonuc" id="g19-sonuc" hidden aria-live="polite"></div></div></section></main>
+<script>
+(function(){
+"use strict";
+var d=document,$=function(i){return d.getElementById(i)};
+var GUN=86400000,simdi=function(){return Date.now()};
+var P={uyeler:[{id:"u-patron",eposta:"sen",rol:"patron"},{id:"u-1",eposta:"calisan@ornek.com",rol:"calisan"}],davetler:[]};
+function jeton(){var a=new Uint8Array(24);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return("0"+b.toString(16)).slice(-2)}).join("")}
+function tarih(t){return new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"long",year:"numeric"}).format(new Date(t))}
+var RPC={
+ isletme_davet_olustur:function(p_eposta,p_gun){
+  var e=String(p_eposta||"").trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return{hata:"geçersiz e-posta"};
+  if(!(p_gun>=1&&p_gun<=14))return{hata:"geçerlilik 1 saat ile 14 gün arası"};
+  if(P.uyeler.some(function(u){return u.eposta===e}))return{hata:"bu e-posta zaten üye"};
+  P.davetler.forEach(function(x){if(x.eposta===e&&!x.kapali)x.kapali="iptal"});
+  var r={davet_id:"d-"+jeton().slice(0,8),jeton:jeton(),son_kullanma:simdi()+p_gun*GUN};
+  P.davetler.push({id:r.davet_id,eposta:e,son:r.son_kullanma});return r},
+ isletme_davet_iptal:function(p_davet_id){
+  var x=P.davetler.find(function(y){return y.id===p_davet_id});
+  if(!x)return"bulunamadi";if(x.kapali)return"kapanmis";x.kapali="iptal";return"iptal"},
+ isletme_uye_cikar:function(p_kullanici_id){
+  var i=P.uyeler.findIndex(function(u){return u.id===p_kullanici_id});
+  if(i<0)return"bulunamadi";if(P.uyeler[i].rol==="patron")return"patron_cikarilamaz";P.uyeler.splice(i,1);return"cikarildi"},
+ isletme_davet_kabul:function(p_jeton,ornek){return ornek}
+};
+window.rcD1={RPC:RPC,durum:P};
+function li(ad,alt,dugme){var l=d.createElement("li"),s=d.createElement("span");s.className="ad";s.textContent=ad;
+ if(alt){var m=d.createElement("small");m.textContent=alt;s.appendChild(m)}l.appendChild(s);if(dugme)l.appendChild(dugme);return l}
+function dug(t,rpc,f){var b=d.createElement("button");b.type="button";b.className="dugme ikincil kucuk";b.textContent=t;b.setAttribute("data-rpc",rpc);b.addEventListener("click",f);return b}
+function sonuc(id,sinif,metin,ek){var s=$(id);s.hidden=false;s.textContent="";var b=d.createElement("span");b.className="durum "+sinif;b.textContent=metin;s.appendChild(b);if(ek)s.appendChild(ek)}
+function ciz(){
+ var u=$("uyeler");u.textContent="";
+ P.uyeler.forEach(function(x){u.appendChild(li(x.eposta,x.rol==="patron"?"patron":"çalışan",x.rol==="patron"?null:dug("Çıkar","isletme_uye_cikar",function(){var r=RPC.isletme_uye_cikar(x.id);sonuc("davet-sonuc",r==="cikarildi"?"iyi":"kotu",r.replace(/_/g," "));ciz()})))});
+ var v=$("davetler");v.textContent="";var acik=P.davetler.filter(function(x){return!x.kapali});
+ if(!acik.length){var b=li("0","");b.className="bos";v.appendChild(b)}
+ acik.forEach(function(x){v.appendChild(li(x.eposta,"son kullanma "+tarih(x.son),dug("İptal","isletme_davet_iptal",function(){var r=RPC.isletme_davet_iptal(x.id);sonuc("davet-sonuc",r==="iptal"?"bekle":"kotu",r.replace(/_/g," "));ciz()})))})}
+$("davet-form").addEventListener("submit",function(ev){ev.preventDefault();
+ var r=RPC.isletme_davet_olustur($("davet-eposta").value,+$("davet-sure").value);
+ if(r.hata){sonuc("davet-sonuc","kotu",r.hata);return}
+ var k=d.createElement("div");k.className="bag";k.innerHTML='<p class="yer" data-yer="Y3">████ metin SM yazım sürecinden</p>';
+ var c=d.createElement("code");c.textContent="jeton "+r.jeton;k.appendChild(c);
+ sonuc("davet-sonuc","iyi","davet",k);$("davet-eposta").value="";ciz()});
+var IYI={kabul:1},BEKLE={giris_yok:1,zaten_patron:1};
+$("kabul-son").textContent=tarih(simdi()+7*GUN);
+$("kabul-dugme").addEventListener("click",function(){var r=RPC.isletme_davet_kabul("ornek",$("kabul-durum").value);
+ var k=d.createElement("p");k.className="yer";k.setAttribute("data-yer","Y5");k.textContent="████ metin SM yazım sürecinden";
+ sonuc("kabul-sonuc",IYI[r]?"iyi":BEKLE[r]?"bekle":"kotu",r.replace(/_/g," "),k)});
+$("taslak-gonder").addEventListener("click",function(){$("taslak-durum").textContent="onay bekliyor";this.disabled=true});
+var AD={recla:"Recla eğitimi",diger:"Diğer yapay zekâ modelleri eğitimi",vaka:"Vaka olarak yayın"};
+function ozet(){var o=$("g19-ozet");o.textContent="";d.querySelectorAll('input[name="g19"]').forEach(function(i){var s=d.createElement("span");s.textContent=AD[i.value]+": "+(i.checked?"izin var":"izin yok");o.appendChild(s)})}
+d.querySelectorAll('input[name="g19"]').forEach(function(i){i.addEventListener("change",ozet)});ozet();
+$("g19-form").addEventListener("submit",function(ev){ev.preventDefault();var n=d.querySelectorAll('input[name="g19"]:checked').length;
+ sonuc("g19-sonuc","iyi","devam · izin "+n+"/3")});
+ciz();
+})();
+</script>
+</body>
+</html>

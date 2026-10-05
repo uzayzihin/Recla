@@ -225,7 +225,7 @@ function git(h){location.hash=h}
 const BASLIK='Recla · Hesaplar ve roller';
 const IK={menu:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h7"/></svg>',kisi:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>',asagi:'<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg>',yukari:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>'};
 function ikon(h){const s=document.createElement('span');s.style.display='inline-flex';s.innerHTML=h;return s}
-const SAYFALAR=[['/app','Recla /app'],['/app/moduller','Sistemler'],['/app/hesaplar','Hesaplar ve roller'],['/app/runkeyboard','The Run Keyboard']];
+const SAYFALAR=[['/app','Recla /app'],['/app/moduller','Sistemler'],['/app/hesaplar','Hesaplar ve roller'],['/app/ekip','Patron ve çalışan'],['/app/runkeyboard','The Run Keyboard']];
 const burada=location.pathname.replace(/\/$/,'');
 function gezinme(){return el('nav',{class:'gezinme','aria-label':'Recla /app sayfaları'},SAYFALAR.map(([h,t])=>el('a',{href:h,'aria-current':burada===h?'page':false},t)))}
 function bildir(m){const b=el('div',{class:'bildirim'},m);$('#bildirimler').append(b);setTimeout(()=>b.remove(),3800)}
@@ -306,7 +306,7 @@ function komut(){
       el('div',{class:'ac',style:'color:var(--soluk);font-size:14px'},'Aktif iş: '+gorunur(ISLER).filter(i=>i.durum==='suruyor').length+' · örnek kayıt')),
     el('div',{class:'kart'},el('div',{style:'font-weight:600'},'Sistemler'),
       el('p',{class:'alt',style:'margin:4px 0 0'},'CRM, randevu, takvim, e-posta ve ödeme ayrı sayfada.'),
-      el('div',{class:'gec'},el('a',{class:'dugme ikincil',href:'/app'},'Recla /app'),el('a',{class:'dugme ikincil',href:'/app/moduller'},'Sistemler'))),
+      el('div',{class:'gec'},el('a',{class:'dugme ikincil',href:'/app'},'Recla /app'),el('a',{class:'dugme ikincil',href:'/app/moduller'},'Sistemler'),el('a',{class:'dugme ikincil',href:'/app/ekip#davet'},'Çalışan davet et'))),
     yazmaKutusu('Recla’ya yaz…')];
 }
 function yazmaKutusu(ph){
