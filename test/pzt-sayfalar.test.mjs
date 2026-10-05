@@ -149,7 +149,8 @@ test('/geo ücret cümlesi canlı / ile birebir aynı; durum sözü / ve /robots
   assert.doesNotMatch(geo + ana, /[İi]lk vaka[^.]*ücretsiz/, 'ilk vaka ücretsiz cümlesi geri geldi');
   assert.ok(geo.includes(ucret) && ana.includes(ucret), 'ücret cümlesi');
   assert.equal((geo.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, (ucret.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, '/geo ücret cümlesi dışında fiyat sözü taşıyor');
-  assert.ok(ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil') && geo.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil'));
+  // A31 (tek prototip onarım 2 · METIN-SONUC §4 b-9): /geo'nun sınırı ilk ekrandan aşağı, tek cümle; / kendi cümlesini korur
+  assert.ok(ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil') && geo.includes('Düzeltmeyi sitene bugün robot değil, onayınla bir kişi taşır.'));
   assert.ok(rob.includes('Yapay zekâya kaynak olmak inşa ediliyor') && geo.includes('Yapay zekâya kaynak olmak inşa ediliyor'));
   assert.ok(rob.includes('Yapay zekâ görünürlüğü teşhisi kurulu') && geo.includes('Yapay zekâ görünürlüğü teşhisi kurulu'));
 });
