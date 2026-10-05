@@ -151,6 +151,8 @@ KORUNAN = [
     ("onarımları: müşteri 0", "denetçi koşu kaydının birebir başlığı, kelimenin kendisinden söz eder (#130 denetimleri)", r"robots/[^/]+/log/"),
     ("'müşteri' kelimesi sayımı", "içerik koşu kaydının birebir başlığı, kelimenin kendisinden söz eder", r"robots/[^/]+/log/"),
     ("Kırık sistem 2/3: Müşteri", "sistem koşu kaydının birebir başlığı; devamı maskeli sistem adı (kayıt değişmez)", r"robots/[^/]+/log/"),
+    # /robots "Ne öğrendi" kadro hafızasını birebir basar (Robotlar/kadro/site/HAFIZA.md, 5 Eki PR #130 birleşimi satırı).
+    ("ya da 'müşteri' çevirisi değişince", "site robotu hafıza kaydı birebir, kelimenin kendisinden söz eder", r"^robots\.html$"),
 ]
 
 # Kalanı bilinen ve bu işte çevrilemeyen dosya: /yatirimci teşhis kutusunun örnek çıktısı (data-ornek) canlı teşhis aracının sunucu
