@@ -44,6 +44,7 @@ from kur_musteri import OlcumDurdu, KapiKaldi, katla  # noqa: E402
 import pilot_panel_sayac as ps  # noqa: E402
 import k59_metin  # noqa: E402
 import isim_gocu  # noqa: E402
+import ders_cozucu as DC  # noqa: E402
 
 PP = pathlib.Path(__file__).resolve().parent / "pilot-panel"
 CIKTI = pathlib.Path("api") / "supervise-panel.js"
@@ -196,7 +197,11 @@ def cip_dogrula(cip):
     """cipler.json'daki her söz ham Masters dosyasında satırında mı (grep -F birebir; OCR ' / ' = satır sonu; sarılı satır ±1)."""
     kalan = []
     for key, s in cip["soz"].items():
-        p = MASTERS / s["yol"]
+        try:   # tek çözücü: kimlik (anahtarın '|' öncesi) → canlı yol, yoksa 00-SITEDEN-KALKAN
+            p, _ = DC.coz_dosya(key.split("|")[0], s["yol"], MASTERS)
+        except DC.CozucuHata as h:
+            kalan.append("%s: ham dosya yok (%s)" % (key, h))
+            continue
         if not p.is_file():
             kalan.append("%s: ham dosya yok" % key)
             continue
