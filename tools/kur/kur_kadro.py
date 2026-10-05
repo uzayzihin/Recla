@@ -935,7 +935,8 @@ def hiyerarsi_kapisi(h):
             raise KadroDurdu("sıra: tepe %d ile %d bitişik değil ya da arasına bir şey girdi: %r. BASILMADI"
                              % (i, i + 1, h[ar[str(i)][1]:ar[str(i + 1)][0]][:60]))
     on = re.sub(r"<[^>]+>", " ", h[:ar["4"][0]])
-    sizan = [a for a in _robot_adlari() if a in on]
+    # Ad rakamla başlıyorsa önünde rakam olmamalı: ölçüm saati "00:06. Robotların" "6. Robot" sayılıyordu (6 Eki 00:06 basımı durdu).
+    sizan = [a for a in _robot_adlari() if re.search(("(?<![0-9])" if a[:1].isdigit() else "") + re.escape(a), on)]
     if sizan:
         raise KadroDurdu("sıra: tepeden önce başka robot adı: %r. BASILMADI" % sizan)
     ilk = [(on.find(a), a) for a in ("The Reader", "The Run Keyboard", TEPE_RECLA, "One Key") if a in on]
