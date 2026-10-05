@@ -141,16 +141,17 @@
 
   //   aynı; kümeler ve çizgiler logodaki yerine oturur. Açık zeminde yalnız kafa rengi zemine göre (/app ROBOT_ACIK ile aynı kural).
   //   Durgun veri: logo .5 saydam; MONEY IN ödülü: logonun çevresinde yeşil ışık (arka katmanla aynı dil).
-  var LOGO = "/prototip/recla-logo-ana.svg", logolar = {koyu:null, acik:null};
+  var LOGO = "/prototip/recla-logo-ana.svg", LOGO_ACIK = "/prototip/recla-logo-ana-acik.svg", logolar = {koyu:null, acik:null};
   (function logoYukle(){
     function img(u){ var i = new Image(); i.decoding = "async"; i.onload = function(){ ciz(); }; i.src = u; return i; }
-    fetch(LOGO).then(function(r){ return r.text(); }).then(function(svg){
-      logolar.koyu = img("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
-      logolar.acik = img("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(".kafa{fill:#FFFFFF}", ".kafa{fill:#20201F}")));
-    }).catch(function(){ logolar.koyu = logolar.acik = img(LOGO); });
+    logolar.koyu = img(LOGO); logolar.acik = img(LOGO_ACIK);
+    if (!window.rcRobot && !document.querySelector('script[src="/prototip/robot-mod.js"]')){
+      var s = document.createElement("script"); s.src = "/prototip/robot-mod.js"; s.onload = function(){ ciz(); }; document.head.appendChild(s);
+    }
   })();
+  function logoAcikMi(){ return window.rcRobot ? rcRobot.src(tuval.parentNode) === LOGO_ACIK : acikZemin(); }
   function logoCiz(canli, odulVar){
-    var g = acikZemin() ? logolar.acik : logolar.koyu, L = duzen;
+    var g = logoAcikMi() ? logolar.acik : logolar.koyu, L = duzen;
     if (!g || !g.complete || !g.naturalWidth) return;
     c.save(); c.globalAlpha = canli ? 1 : .5;
     if (odulVar){ c.shadowColor = "#34C759"; c.shadowBlur = Math.max(8, L.u*6); }
