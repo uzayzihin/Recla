@@ -306,7 +306,9 @@ import kur_cevap
 d = pathlib.Path(tempfile.mkdtemp(prefix="recla-llms-kapi-"))
 for rel in [*kur_cevap.SITE_KAYNAK, "sitemap.xml", "vaka/danismanlik-gorunurluk/index.html", "kvkk.html", "iletisim.html", "robots.txt",
             "robots/organizasyon/log/index.html", "robots/site/log/index.html", "robots/kurulum/log/index.html", "hakkimizda.html",
-            "kosullar.html", "vaka/zincir/index.html"]:
+            "kosullar.html", "vaka/zincir/index.html",
+            # tek-son R4 ortak menüsü cevap sayfalarına bu adreslere bağ verir (kur_cevap.baglanti_kapisi geçici dizinde arar)
+            "app/index.html", "cevaplar.html", "geo/index.html", "gizlilik.html", "vaka/index.html", "yatirimci.html"]:
     (d / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(rel, d / rel)
 f2 = next(f for f in ifade if len(f.split()) == 2)
 lt = d / "llms.txt"; lt.write_text(lt.read_text(encoding="utf-8").rstrip("\\n") + "\\n- %s'a teklif hazırlandı\\n" % f2, encoding="utf-8")

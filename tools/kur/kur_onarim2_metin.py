@@ -111,13 +111,17 @@ def coklu():
     IKIZ_TR = r'(?: ' + re.escape(ke.FIYAT_TR) + r')?'
     IKIZ_EN = r'(?: ' + re.escape(ke.FIYAT_EN) + r')?'
     # C8 · METIN §3.3: fiyat soran okur döngüye girmez; "fiyat sayfasında yazılı" yerine fiyat satırı birebir (C7 ile aynı)
-    R += [('C8', ['cevap/*.html'], r'Fiyatın nasıl verildiği ' + A + r'fiyat sayfasında' + Z + r' yazılı\.' + IKIZ_TR, ke.FIYAT_TR)]
+    # Tur 2 (şef 8ec51732 kararı B, 5 Eki): sayfada fiyat satırı başka bir birimde zaten varsa bağ cümlesi çevrilmez (C8 aynı
+    #   sayfada ikiz üretiyordu: icerik · istanbul · geo-araclari); kur_cevap tekrar kapısı aynı sayfadaki ikizi durdurur.
+    YOK_TR = lambda s: ke.FIYAT_TR not in s
+    YOK_EN = lambda s: ke.FIYAT_EN not in s
+    R += [('C8', ['cevap/*.html'], r'Fiyatın nasıl verildiği ' + A + r'fiyat sayfasında' + Z + r' yazılı\.' + IKIZ_TR, ke.FIYAT_TR, YOK_TR)]
     # C8 EN eşi (test/iddia-esle: TR ve EN aynı sayıyı ve bağı taşır): EN "fiyat cevabına bak" cümlesi yerine FIYAT_EN birebir
-    R += [('C8', ['cevap/*.html'], r'What Recla charges is covered in ' + A + r'the pricing answer' + Z + r'\.' + IKIZ_EN, ke.FIYAT_EN),
-          ('C8', ['cevap/*.html'], r'For what the diagnosis and later work cost, see ' + A + r'the pricing answer' + Z + r'\.' + IKIZ_EN, ke.FIYAT_EN)]
+    R += [('C8', ['cevap/*.html'], r'What Recla charges is covered in ' + A + r'the pricing answer' + Z + r'\.' + IKIZ_EN, ke.FIYAT_EN, YOK_EN),
+          ('C8', ['cevap/*.html'], r'For what the diagnosis and later work cost, see ' + A + r'the pricing answer' + Z + r'\.' + IKIZ_EN, ke.FIYAT_EN, YOK_EN)]
     R += [('C8', ['cevap/*.html'], r"(?:Recla's general pricing is explained in|How later work is priced is explained in|The terms for later projects are in|"
                                    r"Recla's price terms are laid out in|What later work costs is covered in|Recla's prices are spelled out in|Recla's own prices are covered in) " + A + r'(?:the answer on what GEO costs|the answer on GEO costs|the pricing answer)' + Z + r'\.' + IKIZ_EN,
-           ke.FIYAT_EN)]
+           ke.FIYAT_EN, YOK_EN)]
     R += [('C8', ['cevap/*.html'], r"For Recla's prices, read " + A + r'the answer on what GEO and automation cost' + Z + r'\. (?=The monthly subscription fee)', '')]
     # C19 EN eşi (iddia-esle TR/EN eşliği): TR «Kurucusu Yusuf İslam Aydın.» cümlesinin karşılığı; "About sayfasında" cümlesi çıkar
     f = ['cevap/recla-nedir-kim-kurdu-nasil-calisir.html']

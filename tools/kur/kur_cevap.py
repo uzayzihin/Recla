@@ -1171,6 +1171,11 @@ def tekrar_kapisi(belgeler):
     teshis_ad = {sayfa_rel(x) for x in tum() if x["no"] in TESHIS_SAYFA}
     ortak = {katla(x) for x in O.adim_cumlesi()}
     ortak_parca = ortak | {katla(p) for x in O.adim_cumlesi() for p in re.split(r"(?<=[.!?:;])\s+", x)}
+    # Tur 2 (şef 8ec51732 kararı B, 5 Eki): fiyat satırı (kur_anasayfa_e.FIYAT_TR/EN, tek tanım) kullanıcının onayladığı METIN §3.3
+    #   ("fiyat soran okur döngüye girmez") ve C8 yamasıyla (kur_onarim2_metin) bilerek her cevap sayfasında; SAYFALAR ARASI tekrar
+    #   sayılmaz. Aynı sayfada iki kez geçerse yine DURUR (ic_yer bu kümeyi kullanmaz).
+    import kur_anasayfa_e as _KE
+    fiyat_ortak = {katla(c.strip()) for f in (_KE.FIYAT_TR, _KE.FIYAT_EN) for c in re.split(r"(?<=[.!?])\s+", f)}
     yer, orj, ic_yer = {}, {}, {}
     for ad, doc in belgeler:
         sz = re.search(r"var TR=(\{.*?\}), EN=(\{.*?\});", doc, re.S)
@@ -1186,7 +1191,7 @@ def tekrar_kapisi(belgeler):
                 metin = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", " ".join(parca)))).strip()
                 for c in re.split(r"(?<=[.!?])\s+", metin):
                     k = katla(c.strip())
-                    if len([w for w in c.split() if re.search(r"\w", w)]) >= TEKRAR_ESIK and k not in ortak:
+                    if len([w for w in c.split() if re.search(r"\w", w)]) >= TEKRAR_ESIK and k not in ortak and k not in fiyat_ortak:
                         yer.setdefault((dil, k), set()).add((ad, n)); orj[(dil, k)] = c.strip()
                 # öz-denetim 3 (27 Eyl): sayfa içinde iki nokta ve noktalı virgülden sonraki parça da ayrı sayılır (musteri-kacagi c36/c42)
                 for c in re.split(r"(?<=[.!?:;])\s+", metin):
@@ -1196,7 +1201,14 @@ def tekrar_kapisi(belgeler):
     def teshis_izinli(k, v):
         adlar = [a for a, _ in v]
         return k[1] in teshis and set(adlar) <= teshis_ad and len(adlar) == len(set(adlar))
-    cok = sorted(((k, v) for k, v in yer.items() if len(v) > 1 and not teshis_izinli(k, v)), key=lambda x: -len(x[1]))
+    # Tur 2 (5 Eki): B9b (9e65c681) TR ikiz sayfa EN'sini cevap-ikiz-en.json'dan ikizinin EN metniyle aynı sayfada da taşır (tasarım);
+    #   yalnız EN'de, yalnız {TR ikiz, EN ikizi} çiftinde ve her sayfada bir kez geçen cümle tekrar sayılmaz. Başka her tekrar DURUR.
+    _no = {x["no"]: sayfa_rel(x) for x in tum()}
+    _ikiz = {frozenset((sayfa_rel(x), _no[x["ikiz"]])) for x in tum() if x.get("ikiz") in _no and sayfa_rel(x) in ikiz_en_oku()}
+    def ikiz_izinli(k, v):
+        adlar = [a for a, _ in v]
+        return k[0] == "en" and len(adlar) == 2 and frozenset(adlar) in _ikiz
+    cok = sorted(((k, v) for k, v in yer.items() if len(v) > 1 and not teshis_izinli(k, v) and not ikiz_izinli(k, v)), key=lambda x: -len(x[1]))
     ic = [(k, v) for k, v in ic_yer.items() if len(v) > 1]
     if ic:
         dur("birebir tekrar aynı sayfada %d parçada (≥%d sözcük, iki nokta/noktalı virgülden sonrası dahil): %s" % (len(ic), TEKRAR_ESIK,

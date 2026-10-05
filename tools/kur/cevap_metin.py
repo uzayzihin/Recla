@@ -19,10 +19,11 @@ def B(s):
     return s
 
 # Fiyat ve teklif (index.html; Landing v6 sonrası metin, 1 Eki 2026 main 0a0a5e63: "Ne kadar tutar?" SSS + fiyat bölümü + ödeme satırı)
-FIYAT_TR = B("Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
-FIYAT_EN = B("The Starter's price is given in the call, after the scope is written.")
-KAPSAM_TR = B("Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.")
-KAPSAM_EN = B("The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.")
+FIYAT_TR = "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir."   # tur 2 (şef 8ec51732): tek-son sitesinde birebir eşi yok → site cümlesi alıntısı değil; TEK_KAYNAK eşlemesi için metin aynı
+FIYAT_EN = "The price of the Starter and of the subscription is given in the call, after the scope is written."   # tur 2: aynı gerekçe
+import kur_anasayfa_e as _KE   # tur 2 (şef 8ec51732 B): fiyat satırının tek tanımı (METIN §3.3 · C8)
+KAPSAM_TR = B(_KE.FIYAT_TR)
+KAPSAM_EN = B(_KE.FIYAT_EN)
 # Saatlik ücret, reklam bütçesi ve dolar/TL cümleleri Landing v6 (6dccd792, 28 Eyl) ile siteden kalktı; cevaplardan da düştü (1 Eki).
 ODEME_TR = B("Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.")
 ODEME_EN = B("Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.")
@@ -784,7 +785,7 @@ dict(no=12, dil="en", eksen="gorunurluk", asama="karar", dugme="geo",
       "Yes, since 25 September: Gemini through the web without login, Google's AI Mode and AI Overviews through search without login. In the {o4_marka_disi_n} questions without its name, Recla scored {o4_md_gemini} on Gemini, {o4_md_aimode} on Google's AI Mode and {o4_md_aio} on its AI Overviews. Details in [Recla's own case](/vaka/recla-geo).",
       "XJUqWH34"),
     S("Recla'da GEO ne kadar tutar?", "How much does GEO cost at Recla?",
-      FIYAT_TR + " " + KAPSAM_TR, FIYAT_EN + " " + KAPSAM_EN, "y4NFj4Nv"),
+      FIYAT_TR, FIYAT_EN, "y4NFj4Nv"),   # tur 2 (şef 8ec51732 B): C8 — fiyat satırı bu sayfanın özet paragrafında; arkadaki ikiz düşer
   ],
   ilgili=[2, 7, 6]),
 ]

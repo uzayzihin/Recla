@@ -527,11 +527,15 @@ def main():
                 p.write_text(s.replace(eski, yeni))
         elif yeni not in s:
             raise SystemExit(f'DURDU: {kusur} {dosya}: ne eski ne yeni metin var: {eski[:60]!r}')
-    for kusur, globlar, desen, yerine in coklu():
+    for kural in coklu():
+        kusur, globlar, desen, yerine = kural[:4]
+        kosul = kural[4] if len(kural) > 4 else None     # tur 2: isteğe bağlı sayfa koşulu (ör. C8 ikiz koruması)
         rx = re.compile(desen)
         for g in globlar:
             for p in sorted(K.glob(g)):
                 s = p.read_text()
+                if kosul and not kosul(s):
+                    continue
                 n = len(rx.findall(s))
                 if n:
                     say[kusur] = say.get(kusur, 0) + n
