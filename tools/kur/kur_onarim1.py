@@ -70,6 +70,10 @@ def yamalar():
     PPB_UYG = ('<style id="ppb-uygulama">html:root:root{--bg:#F9F9F7!important;--vurgu:#C85A3A!important;--vurgu-metin:#A03F24!important;'
                '--vurgu-dugme:#A03F24!important;--vurgu-acik:#EDEDEC!important}'
                'html.rc-terminal #rc-side{--vurgu-metin:#A03F24!important;--vurgu-dugme:#A03F24!important}</style>')
+    # P13 (onarım 2 · kullanıcı 3 Eki "nft gibi dusun Recla bir ve tek tane her zaman her yerde ayni sey"): /app açık temada kafayı #20201F'e
+    #   boyayan varyant yerine onaylı tek dosya (prototip/recla-logo-ana.svg, sha f140fc11). Açık zeminde yalnız iki pil görünür (hafıza recla-ana-logo).
+    Y += [('P13', 'app/index.html', 'const robotUri = koyu => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ROBOT_SVG.replace(".kafa{fill:#FFFFFF}", `.kafa{fill:${koyu ? "#FFFFFF" : "#20201F"}}`));',
+           'const robotUri = () => "/prototip/recla-logo-ana.svg";')]
     Y += [('P3', 'app/uygulama/index.html', '<!--/rc-proto--></head>', '<!--/rc-proto-->' + PPB_UYG + '</head>')]
     return Y
 
