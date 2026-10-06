@@ -183,6 +183,8 @@ A .pill.vurgu > span:first-child{align-self:center}
 A .pill.vurgu > span:first-child{font-size:16px!important;text-wrap:balance}
 /* TUR 6 · anatomik (#80 · #37/38): başlıkta son satıra tek kelime düşmez */
 Z :is(h1,h2,h3){text-wrap:balance}
+/* TUR 6 · anatomik #27: telefonda tablo hücresi uzun sözcükte sayfayı yana taşımaz (canlı 0 · /kvkk 430 +11 px) */
+@media (max-width:767px){Z main table :is(td,th){overflow-wrap:anywhere}}
 A .eylem .pill.vurgu,A .alt-cubuk .pill.vurgu{gap:10px}
 A .pill.vurgu .tus{flex:none;width:40px;height:40px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px currentColor;opacity:1!important;font-size:0!important;display:inline-block;-webkit-mask:none}
 A .pill.vurgu .tus::before{content:"";display:block;width:100%;height:100%;background:currentColor;clip-path:polygon(50% 26%,72% 48%,66% 54%,54% 42%,54% 74%,46% 74%,46% 42%,34% 54%,28% 48%)}

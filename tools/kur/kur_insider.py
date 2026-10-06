@@ -569,7 +569,7 @@ function metinleriUygula(){
   document.title = m('title');
   if (test && !test.hazirlaniyor) {
     $('[data-giris]').textContent = tm(test, 'giris');
-    var sh = $('[data-sahne]'), fk = $('[data-fark]');
+    var sh = $('p[data-sahne]'), fk = $('[data-fark]');
     sh.textContent = tm(test, 'sahne') || ''; sh.hidden = !sh.textContent || durum.secimKayitli;
     fk.textContent = tm(test, 'fark') || ''; fk.hidden = !fk.textContent;
     $('[data-soru]').textContent = tm(test, 'soru');
