@@ -33,6 +33,8 @@ SAYFA = K / 'app/index.html'
 CSS = ('<style id="app-cekmece-gomulu-css">'
        'html.cekmece-gomulu,html.cekmece-gomulu body{background:transparent!important;overflow:hidden!important}'
        'html.cekmece-gomulu body{visibility:hidden}'
+       # TUR 5c: üst /app'te tek çekmece kart; yerli çekmece kapalıyken görünmez blok değil (tık, odak, ölçer 0) · yükleyici yoksa yedek açılış aynen
+       'html:not(.cekmece-gomulu) #kok .cekmece:not(.acik){visibility:hidden}'
        'html.cekmece-gomulu #kok .cekmece{visibility:visible;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;'
        'width:auto!important;height:auto!important;max-width:none!important;transform:none!important;opacity:1!important;transition:none!important;'
        'z-index:2147483000!important;box-shadow:none!important;border-radius:0!important;padding:10px 0 10px!important;background:#FCFBF8!important}'
