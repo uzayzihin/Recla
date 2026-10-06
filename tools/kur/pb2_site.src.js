@@ -66,6 +66,10 @@
       var altHtml = '<span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span>';
       var mb = h.querySelector("a.marka-bag");
       if (!mb || h.classList.contains("rc-legal__top")) {
+        // TUR 4 (şef 6 Eki): /developers ve /unsubscribe ortak katmanı yalnız money in + sağ menü için aldı; sayfanın kendi bağ satırı
+        //   (Ana sayfa · Hakkımızda · Teşhis · İletişim) çubuğun hemen altında aynen kalır (yeni metin 0)
+        var eskiNav = (y === "/developers" || y === "/unsubscribe") ? h.querySelector("nav.rc-legal__nav") : null;
+        if (eskiNav) { eskiNav.classList.add("pb2-sayfa-bag"); h.parentNode.insertBefore(eskiNav, h.nextSibling); }
         h.innerHTML = '<a class="marka-bag" href="/" aria-label="Recla · ana sayfa">' + UCGEN + '<div><div class="marka">Recla</div>' + (altHtml ? '<div class="alt">' + altHtml + '</div>' : '') + '</div></a>';
         h.className = "ust ust-menu pb2-ek";
       } else h.classList.add("ust", "ust-menu", "pb2-ek");
@@ -129,7 +133,7 @@
     //   /yatirimci: o sayfaya yalnız menü eklenir · /p/*: hazırlanmış örnek sayfa, tek eylem kuralı ·
     //   /teshis/*: form zaten gönderilmiş. /unsubscribe: listeden çıkma sayfası, satış çağrısı yok (TUR 3 · D3). /app ortak katmanı hiç almaz (kendi yan menüsü var).
     var CAGRI = {yol: "/#teshis-formu", tr: "Teşhis al", en: "Get the diagnosis"};
-    function cagriYok() { return ana || y === "/yatirimci" || /^\/(p|teshis)(\/|$)/.test(y) || y === "/unsubscribe" || !!d.querySelector('[data-alt-cubuk] a[href$="#teshis-formu"]'); }
+    function cagriYok() { return ana || y === "/yatirimci" || /^\/(p|teshis)(\/|$)/.test(y) || y === "/unsubscribe" || y === "/developers" || !!d.querySelector('[data-alt-cubuk] a[href$="#teshis-formu"]'); }
     function svg(ic, c) { return '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>'; }
     function bas() {
       if (!cubukKur()) return false;

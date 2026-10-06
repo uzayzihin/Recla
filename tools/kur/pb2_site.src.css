@@ -63,6 +63,10 @@ Z.pb2-mi .menu-panel.acik{left:auto!important;right:0!important;animation-name:p
   Z header.pb2-mi .alt{display:none}
 }
 
+/* TUR 4 (6 Eki): /developers · /unsubscribe sayfa bağ satırı çubuğun altında, sayfanın kendi sütununda */
+Z .pb2-sayfa-bag{display:flex;flex-wrap:wrap;gap:6px 18px;width:auto!important;max-width:100%;margin:-12px 0 20px!important;box-sizing:border-box;font:400 15px/1.4 var(--yazi)}
+Z .pb2-sayfa-bag a{color:var(--soluk);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+Z .pb2-sayfa-bag a:hover{color:var(--murekkep)}
 /* ── ortak menü: Claude iPhone çekmecesi (soldan · ikonlu satırlar · altta hesap yuvarlağı + dar koyu hap) ──
    Tek prototip ADIM 4: 5 fark kapandı. Referans 28-0647-k1 (açık) · 28-2233-k3 (koyu): çekmece köşesiz ve gölgesiz, sayfa sağda
    yuvarlak kart olarak durur (karartma yok) · başlık serif · sağda arama yuvarlağı (X yok) · ilk satır seçili zeminli (#E7E6E1, damla) ·

@@ -118,5 +118,8 @@ test('D1–D4: developers.html katmanlı (gölge 0) · mentor yan menü 0 · uns
   const mt = tabandan('app/mentor/index.html'); if (mt) assert.ok(mt.includes('aria-label="Uygulama menüsü"'), 'kırmızı: tabanda vardı');
   const u = oku('unsubscribe.html');
   assert.ok(u.includes('y === "/unsubscribe" ||') && u.includes('y==="/unsubscribe")t=null'), 'unsubscribe: çağrı ve Recla Beyni kutusu kapalı');
+  // TUR 4 (şef 6 Eki): /developers da D3 ilkesiyle — çağrı 0, Recla Beyni kutusu 0, sayfanın kendi bağ satırı (Hakkımızda dahil) korunur
+  assert.ok(dv.includes('y === "/unsubscribe" || y === "/developers" ||') && dv.includes('y==="/developers")t=null'), 'developers: çağrı ve kutu kapalı');
+  assert.ok(dv.includes('(y === "/developers" || y === "/unsubscribe") ? h.querySelector("nav.rc-legal__nav")') && dv.includes('<a href="/hakkimizda">Hakkımızda</a>'), 'developers: bağ satırı korunur');
   assert.ok(oku('app/uygulama/index.html').includes('@media (max-width:1023px){.rc-home__top>a.v2-ust__marka{order:-1}.rc-home__top>#goCatalog{order:9}}'), 'uygulama telefonda sıra');
 });

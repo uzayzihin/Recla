@@ -63,7 +63,7 @@ else if(m=y.match(/^\/robots\/([a-z-]+)\/log$/))t=["robot",m[1]];else if(y==="/r
 else if(/^\/cevap\//.test(y)||y==="/cevaplar"||y==="/geo"||y==="/vaka")t=["cevap"];
 else if(m=y.match(/^\/vaka\/([a-z0-9-]+)/))t=["?",m[1]];
 else if(m=y.match(/^\/p\/([a-z0-9-]+)/))t=["ortak",m[1]];else if(m=y.match(/^\/([a-z0-9-]+)/))t=["?",m[1]];else t=["genel"];
-if(y==="/"||y==="/unsubscribe")t=null;
+if(y==="/"||y==="/unsubscribe"||y==="/developers")t=null;
 function yap(k){var s=d.createElement("section");s.className="bb"+(k?" "+k:"");s.setAttribute("data-bb",t[0]);if(t[1])s.setAttribute("data-bb-id",t[1]);s.setAttribute("aria-label","Recla Beyni");
 s.innerHTML='<canvas class="bb-tuval" role="img" aria-label="Recla Beyni"></canvas><div class="bb-alt"><span class="bb-durum" role="status"><i aria-hidden="true"></i><span>veri okunuyor…</span></span><button type="button" disabled>▶ tekrar</button><a href="/beyin">Recla Beyni →</a></div>';return s}
 var ok=0,o;if(!pr)d.documentElement.style.setProperty("--rc-h","0px");function dene(son){if(pr&&!yer&&d.body){yer=d.createElement("div");yer.id="rc-serit-yer";yer.setAttribute("aria-hidden","true");d.body.insertBefore(yer,d.body.firstChild);var r=yer.getBoundingClientRect().top+scrollY;if(r>.5)yer.style.marginTop=-r+"px";d.documentElement.style.setProperty("--rc-h",yer.offsetHeight+"px")}if(!t){if(yer||!pr){ok=1;if(o)o.disconnect()}return}if(ok){if(o)o.disconnect();return}var h;
