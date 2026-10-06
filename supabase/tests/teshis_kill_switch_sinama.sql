@@ -130,6 +130,10 @@ insert into _b select 20, 'koşu kaydı events''e teshis.kosu (info) olarak yaz�
   exists (select 1 from events where id = pg_temp.d('kosu')::bigint and type = 'teshis.kosu' and severity = 'info'
            and (payload->>'usd')::numeric = 0.03912 and owner_id is null), pg_temp.d('kosu');
 insert into _d select 'kosu_hata', teshis_kosu_kaydet('{"sonuc":"hata","cagri":2,"usd":0.77,"jeton":{}}'::jsonb)::text;
+insert into _b select 29, 'tavan sınırındaki gerçekçi koşu kabul (usd 1,157 · 40 sn · 48.000 çıktı · bilinen model)',
+  teshis_kosu_kaydet(jsonb_build_object('sonuc', 'hata', 'neden', 'upstream', 'cagri', 3, 'basarili', 0, 'usd', 1.15737,
+    'jeton', jsonb_build_object('girdi', 39000, 'onbellek_yazma', 0, 'onbellek_okuma', 0, 'cikti', 48000),
+    'model', 'claude-opus-5-5', 'sure_ms', 40000, 'gun', '2026-10-06')) is not null, null;
 insert into _b select 21, 'hatalı koşu warn olarak yazılır',
   (select severity from events where id = pg_temp.d('kosu_hata')::bigint) = 'warn', pg_temp.d('kosu_hata');
 -- Denetçi 2. tur sondası: kara liste bu 5 kişisel kaydı KABUL ediyordu → izin listesi hepsini RET etmeli
@@ -143,10 +147,14 @@ do $$ declare k jsonb; n int := 0; begin
     '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{},"model":"Pusula Kafe"}',
     '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{},"gun":"Kadıköy"}',
     '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{"girdi":"Pusula"}}',
-    '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{"telefon":5321234567}}']::jsonb[] loop
+    '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{"telefon":5321234567}}',
+    '{"sonuc":"ok","cagri":1,"usd":5321234567,"jeton":{}}',
+    '{"sonuc":"ok","cagri":1,"usd":0.1,"sure_ms":5321234567,"jeton":{}}',
+    '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{"girdi":5321234567}}',
+    '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{},"model":"claude-pusula-kafe-kadikoy"}']::jsonb[] loop
     begin perform teshis_kosu_kaydet(k); exception when invalid_parameter_value then n := n + 1; end;
   end loop;
-  insert into _b values (28, 'kişisel/serbest metin taşıyan koşu kaydı reddedilir: iç içe · neden metni · e-posta · ad türevi · büyük harf · model · gün · jeton metni · jeton içinde sayı biçimli telefon (9/9)', n = 9, n::text);
+  insert into _b values (28, 'kişisel/serbest metin taşıyan koşu kaydı reddedilir: iç içe · neden metni · e-posta · ad türevi · büyük harf · model · gün · jeton metni · jeton içinde sayı biçimli telefon · denetçi 3. tur: usd/sure_ms/jeton.girdi telefon büyüklüğünde · uydurma claude- model adı (13/13)', n = 13, n::text);
 end $$;
 do $$ declare k jsonb; n int := 0; begin
   foreach k in array array[
@@ -168,8 +176,8 @@ do $$
 declare v_top int; v_kir int;
 begin
   select count(*), count(*) filter (where not gecti) into v_top, v_kir from _b;
-  if v_kir > 0 or v_top < 28 then
-    raise exception '0100 ❌ teşhis kill switch sınaması: % kırmızı / % (beklenen 28)', v_kir, v_top;
+  if v_kir > 0 or v_top < 29 then
+    raise exception '0100 ❌ teşhis kill switch sınaması: % kırmızı / % (beklenen 29)', v_kir, v_top;
   end if;
   raise notice '0100 ✅ teşhis kill switch sınaması % / % (girişsiz/rolsüz/MFA''sız açamaz-kapatamaz · varsayılan ve satırsız kapalı · platform kapatır açmaz · koşu kaydı)', v_top - v_kir, v_top;
 end $$;

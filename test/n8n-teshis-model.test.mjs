@@ -395,18 +395,19 @@ test('kırmızı: Kapı kill switch satırı çıkarılırsa kapalı anahtarla m
 // sabit türlerde; serbest metin alanı yok. Göç metninden okunur → iki taraf ayrışırsa test kırmızı.
 const GOC_0100 = fs.readFileSync(path.join(KOK, 'supabase', 'migrations', '0100_teshis_kill_switch.sql'), 'utf8');
 const gocListe = (ad) => GOC_0100.match(new RegExp(`${ad}\\s+constant text\\[\\] := array\\[([^\\]]*)\\]`))[1].match(/'([^']+)'/g).map((x) => x.slice(1, -1));
-const IZIN = gocListe('v_izin'), JETON = gocListe('v_jeton'), NEDEN = gocListe('v_neden');
+const IZIN = gocListe('v_izin'), JETON = gocListe('v_jeton'), NEDEN = gocListe('v_neden'), MODEL = gocListe('v_model');
+const TAVAN = { usd: 2, sure_ms: 120000, jeton: 100000 }; // göç 0100 üst sınırları (test aşağıda göç metniyle eşler)
 const tam = (v) => Number.isInteger(v) && v >= 0;
 function kosuGecerli(k) {
   if (!k || typeof k !== 'object' || Array.isArray(k)) return false;
   if (Object.keys(k).some((a) => !IZIN.includes(a))) return false;
   if (!['ok', 'hata'].includes(k.sonuc) || !tam(k.cagri) || k.cagri < 1 || k.cagri > 3) return false;
   if ('basarili' in k && (!tam(k.basarili) || k.basarili > k.cagri)) return false;
-  if (typeof k.usd !== 'number' || k.usd < 0) return false;
-  if ('sure_ms' in k && (typeof k.sure_ms !== 'number' || k.sure_ms < 0)) return false;
-  if (!k.jeton || typeof k.jeton !== 'object' || Object.entries(k.jeton).some(([a, v]) => !JETON.includes(a) || !tam(v))) return false;
+  if (typeof k.usd !== 'number' || k.usd < 0 || k.usd > TAVAN.usd) return false;
+  if ('sure_ms' in k && (typeof k.sure_ms !== 'number' || k.sure_ms < 0 || k.sure_ms > TAVAN.sure_ms)) return false;
+  if (!k.jeton || typeof k.jeton !== 'object' || Object.entries(k.jeton).some(([a, v]) => !JETON.includes(a) || !tam(v) || v > TAVAN.jeton)) return false;
   if ('neden' in k && k.neden !== null && !NEDEN.includes(k.neden)) return false;
-  if ('model' in k && !/^claude-[a-z0-9-]{1,40}$/.test(k.model)) return false;
+  if ('model' in k && !MODEL.includes(k.model)) return false;
   if ('gun' in k && !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(k.gun)) return false;
   return true;
 }
@@ -452,7 +453,9 @@ test('kırmızı: koşu kaydı kişisel alan taşırsa doğrulama reddeder (kar�
   assert.equal(kosuGecerli({ ...kosu, cagri: 0 }), false);
   // Denetçi 2. tur sondası (kara liste 5/5 kabul etmişti) + sayı biçimli telefon
   for (const kotu of [{ jeton: { isletme: 'Pusula Kafe' } }, { neden: 'Pusula Kafe Kadıköy' }, { eposta: 'ali@ornek.com' },
-    { isletme_adi: 'Pusula' }, { ISLETME: 'Pusula' }, { model: 'Pusula Kafe' }, { gun: 'Kadıköy' }, { jeton: { telefon: 5321234567 } }])
+    { isletme_adi: 'Pusula' }, { ISLETME: 'Pusula' }, { model: 'Pusula Kafe' }, { gun: 'Kadıköy' }, { jeton: { telefon: 5321234567 } },
+    // denetçi 3. tur: sınırsız sayı ve serbest claude- adı
+    { usd: 5321234567 }, { sure_ms: 5321234567 }, { jeton: { girdi: 5321234567 } }, { model: 'claude-pusula-kafe-kadikoy' }])
     assert.equal(kosuGecerli({ ...kosu, ...kotu }), false, JSON.stringify(kotu));
 });
 test('koşu kaydı: n8n\'in ürettiği her neden kodu SQL izin listesinde (Hata düğümü kodları ⊆ v_neden)', () => {
@@ -522,4 +525,19 @@ test('Kaynak İzi: göç ve akıştaki alıntılar ham ASR satırlarında birebi
   const cost = alintilar.find((x) => x.includes('cost per run'));
   assert.ok(loops.includes(cost), `cost per run alıntısı hamda birebir değil: ${cost}`);
   assert.ok(lead.includes('for safety, I want you to set your daily limit temporarily'), 'YV7bVCQO:48');
+});
+
+// ── 12 · koşu kaydı üst sınırları ve model kümesi (denetçi 3. tur) ─────────────────────────────────────
+test('koşu kaydı: göçün model kümesi = model-rol.js rol modelleri · tavanlar göçle aynı ve gerçek en kötü koşuyu kapsar', () => {
+  assert.deepEqual([...MODEL].sort(), [...new Set(Object.values(M.ROLLER).map((r) => r.model))].sort());
+  assert.match(GOC_0100, /\(p_kosu->>'usd'\)::numeric not between 0 and 2 then/);
+  assert.match(GOC_0100, /\(p_kosu->>'sure_ms'\)::numeric not between 0 and 120000\) then/);
+  assert.match(GOC_0100, /\(j\.value #>> '\{\}'\)::numeric > 100000\) then/);
+  const k = kapiKos();
+  const istekEnKotu = Math.round(k.cagri_en_kotu_usd * 3 * 100000) / 100000;
+  assert.ok(istekEnKotu <= TAVAN.usd, `en kötü koşu ${istekEnKotu} $ usd tavanını aşar`);
+  assert.ok(k.kosu_en_cok_cikti_jeton <= TAVAN.jeton);
+  // en kötü hata koşusu (3 çağrı, tam çıktı) izin listesinden geçer
+  assert.ok(kosuGecerli({ sonuc: 'hata', neden: 'upstream', cagri: 3, basarili: 0, usd: istekEnKotu,
+    jeton: { girdi: 39000, onbellek_yazma: 0, onbellek_okuma: 0, cikti: k.kosu_en_cok_cikti_jeton }, model: k.model, sure_ms: 40000, gun: '2026-10-06' }));
 });

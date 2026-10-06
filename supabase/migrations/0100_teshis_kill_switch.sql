@@ -131,10 +131,14 @@ grant execute on function recla_kill_switch(boolean, text) to service_role;
 -- İZİN LİSTESİ (kara liste değil; denetçi 2. tur sondası iç içe anahtar · serbest metin · büyük harf adla 5/5
 -- kişisel kaydı geçirmişti): yalnız aşağıdaki anahtarlar, her biri sabit türde; serbest metin alanı YOK.
 --   sonuc  'ok' | 'hata'                       cagri    1-3 tamsayı      basarili  0-cagri tamsayı
---   usd    sayı ≥ 0                            sure_ms  sayı ≥ 0 (zorunlu değil)
---   jeton  { girdi · onbellek_yazma · onbellek_okuma · cikti } yalnız bu dört anahtar, tamsayı ≥ 0
+--   usd    0 ≤ usd ≤ 2                         sure_ms  0 ≤ sure_ms ≤ 120000 (zorunlu değil)
+--   jeton  { girdi · onbellek_yazma · onbellek_okuma · cikti } yalnız bu dört anahtar, tamsayı 0-100000
 --   neden  null | Hata düğümü kodu (upstream · model_yogun · kota_google · dogrulama)
---   model  'claude-…' (^claude-[a-z0-9-]{1,40}$)   gun  'YYYY-MM-DD'
+--   model  yalnız bilinen model (model-rol.js OPUS · SONNET · HAIKU; test iki kümeyi eşitler)   gun  'YYYY-MM-DD'
+-- Üst sınırlar [TÜRETİLDİ] (denetçi 3. tur: sınırsız sayı alanı telefon gibi değer taşıyabiliyordu):
+--   usd 2     koşu en kötü 3 × 0,386 $ = 1,157 $ (Kapı ISTEK_EN_KOTU_USD) + pay
+--   sure_ms   ana 15 + yedek 10 + 2. deneme 10 sn zaman aşımı + kod ≈ 40 sn → 120 sn tavan
+--   jeton     çıktı koşu başı ≤ 48.000 (3 × 16.000) · girdi koşu başı ≤ 3 × ~13.000 bayt üst sınırı → 100.000
 create or replace function teshis_kosu_kaydet(p_kosu jsonb)
 returns bigint
 language plpgsql
@@ -145,6 +149,7 @@ declare
   v_izin   constant text[] := array['sonuc','cagri','basarili','usd','sure_ms','jeton','neden','model','gun'];
   v_jeton  constant text[] := array['girdi','onbellek_yazma','onbellek_okuma','cikti'];
   v_neden  constant text[] := array['upstream','model_yogun','kota_google','dogrulama'];
+  v_model  constant text[] := array['claude-opus-5-5','claude-sonnet-5','claude-haiku-4-5'];
   v_sebep  text;
   v_tamsayi constant text := '^[0-9]+$';
 begin
@@ -161,17 +166,18 @@ begin
   elsif p_kosu ? 'basarili' and (coalesce(jsonb_typeof(p_kosu->'basarili'), '') <> 'number' or (p_kosu->>'basarili') !~ v_tamsayi
         or (p_kosu->>'basarili')::numeric > (p_kosu->>'cagri')::numeric) then
     v_sebep := 'basarili';
-  elsif coalesce(jsonb_typeof(p_kosu->'usd'), '') <> 'number' or (p_kosu->>'usd')::numeric < 0 then
+  elsif coalesce(jsonb_typeof(p_kosu->'usd'), '') <> 'number' or (p_kosu->>'usd')::numeric not between 0 and 2 then
     v_sebep := 'usd';
-  elsif p_kosu ? 'sure_ms' and (coalesce(jsonb_typeof(p_kosu->'sure_ms'), '') <> 'number' or (p_kosu->>'sure_ms')::numeric < 0) then
+  elsif p_kosu ? 'sure_ms' and (coalesce(jsonb_typeof(p_kosu->'sure_ms'), '') <> 'number' or (p_kosu->>'sure_ms')::numeric not between 0 and 120000) then
     v_sebep := 'sure_ms';
   elsif coalesce(jsonb_typeof(p_kosu->'jeton'), '') <> 'object'
         or exists (select 1 from jsonb_each(p_kosu->'jeton') j
-                    where j.key <> all (v_jeton) or jsonb_typeof(j.value) <> 'number' or (j.value #>> '{}') !~ v_tamsayi) then
+                    where j.key <> all (v_jeton) or jsonb_typeof(j.value) <> 'number' or (j.value #>> '{}') !~ v_tamsayi
+                       or (j.value #>> '{}')::numeric > 100000) then
     v_sebep := 'jeton';
   elsif p_kosu ? 'neden' and jsonb_typeof(p_kosu->'neden') <> 'null' and coalesce(p_kosu->>'neden', '') <> all (v_neden) then
     v_sebep := 'neden';
-  elsif p_kosu ? 'model' and coalesce(p_kosu->>'model', '') !~ '^claude-[a-z0-9-]{1,40}$' then
+  elsif p_kosu ? 'model' and coalesce(p_kosu->>'model', '') <> all (v_model) then
     v_sebep := 'model';
   elsif p_kosu ? 'gun' and coalesce(p_kosu->>'gun', '') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
     v_sebep := 'gun';
