@@ -132,7 +132,8 @@ test('runkeyboard: veri.json üreticisi (kur_runkeyboard.py) yeniden basımı ba
 });
 
 test('runkeyboard: sayfada görünür "prototip" 0 · Recla Beyni katmanı kur_birlestirici --robot listesinde yok', () => {
-  assert.doesNotMatch(metin(oku(SAYFALAR.runkeyboard)).replace(/<script\b[^>]*src=[^>]*><\/script>/g, ''), /prototip/i);
+  // DUR-DÜZELT (6 Eki): tek logo dosyasının yolu (/prototip/recla-logo-ana*.svg) görünür sözcük değil, sayılmaz
+  assert.doesNotMatch(metin(oku(SAYFALAR.runkeyboard)).replace(/<script\b[^>]*src=[^>]*><\/script>/g, '').replace(/\/prototip\/recla-logo-ana(-acik)?\.svg/g, ''), /prototip/i);
   const b = oku('tools/kur/kur_birlestirici.py');
   const m = b.match(/^ROBOT_SAYFA = (.*)$/m);
   assert.ok(m && !/runkeyboard/.test(m[1]), 'ROBOT_SAYFA: ' + (m && m[1]));

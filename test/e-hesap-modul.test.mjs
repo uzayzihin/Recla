@@ -22,7 +22,8 @@ const kural = (s, re) => { const m = css(s).match(re); return m ? m[0] : null; }
 
 // Her kural ihlal listesi döndürür (boş = geçti).
 const KURALLAR = {
-  'şerit ve prototip sözcüğü 0': s => [...(s.match(/serit\.js|proto-bant|prototip/gi) || [])],
+  // DUR-DÜZELT (6 Eki): tek logo dosyasının yolu (/prototip/recla-logo-ana*.svg, hafıza recla-ana-logo) sözcük değil, sayılmaz
+  'şerit ve prototip sözcüğü 0': s => [...(s.replace(/\/prototip\/recla-logo-ana(-acik)?\.svg/g, '').match(/serit\.js|proto-bant|prototip/gi) || [])],
   '#FF0033 · #E0002E 0': s => [...(s.match(/#FF0033|#E0002E/gi) || [])],
   '"müşteri" 0': s => [...(s.match(/[Mm]üşteri|MÜŞTERİ/g) || [])],
   'iç iz 0 (kod kimliği · K-kodu · PR no · iç yol)': s => [
