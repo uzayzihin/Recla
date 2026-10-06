@@ -1,0 +1,80 @@
+// Tek /app çekmecesi (6 Eki 2026 · fiş 20261006-1430). Kullanıcı 14:2x: "evrende sadece tek bir recla.app/app side navigatörü olmalı"
+// · "kopyasını değil direkt aynınsını" · "recla.app deyken sol üstte money in" · "recla.app menüsünü sağ tarafa koyacaksın".
+// Çekmece işaretlemesi yayımlanan dosyalarda TEK yerde (app/index.html Cekmece); site ve /app alt sayfaları onu assets/app-cekmece.js ile
+// çerçevede açar. Kırmızı örnekler: taban 24b6db21 (alt sayfalarda basılı kopya) ve bellekte eklenen ikinci kopya düşer.
+// Tarayıcı ölçümü: Bilinc/orkestra/plan-anlik/20261006-TEK-NAVIGATOR/olc.mjs (7 genişlik × açık/koyu).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { execSync, spawnSync } from 'node:child_process';
+
+const K = new URL('..', import.meta.url).pathname;
+const oku = (f) => readFileSync(K + f, 'utf8');
+const TABAN = '24b6db21';
+const tabandan = (f) => { try { return execSync(`git show ${TABAN}:${f}`, { cwd: K, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { return null; } };
+const ALT = ['app/mentor/index.html', 'app/runkeyboard/index.html', 'app/moduller/index.html', 'app/hesaplar/index.html', 'app/ekip/index.html'];
+const HEDEF = ['#a-robotlar', '#a-isler', '#a-onay', '#a-aktifisler', '#a-sohbetler', '#a-sistemler'];
+
+// çekmece işaretlemesinin üç imzası (ölçüm betiği tek_kaynak.mjs ile aynı)
+function imza(s) {
+  const o = [];
+  if (/function Cekmece\(/.test(s)) o.push('İ1');
+  if (/<aside[^>]*class="(?:ak-cek|cekmece)\b/.test(s) || /className=\$?\{?"cekmece\b/.test(s)) o.push('İ2');
+  for (let i = 0; i < s.length; i += 500) { const p = s.slice(i, i + 1500); if (HEDEF.filter((h) => p.includes('/app' + h)).length >= 3) { o.push('İ3'); break; } }
+  return o;
+}
+function yayin() {
+  const sh = (c) => execSync(c, { cwd: K, maxBuffer: 1 << 28 }).toString().split('\n').filter(Boolean);
+  const disari = new Set(sh('git ls-files -coi --exclude-from=.vercelignore'));
+  return sh('git ls-files -co --exclude-standard').filter((f) => !disari.has(f) && /\.(html|js|mjs|json|txt|xml|css)$/.test(f));
+}
+
+test('çekmece işaretlemesi yayımlanan kümede tek yerde: app/index.html', () => {
+  const bulunan = [];
+  for (const f of yayin()) { let s; try { s = oku(f); } catch { continue; } if (imza(s).length) bulunan.push(f); }
+  assert.deepEqual(bulunan, ['app/index.html']);
+});
+
+test('kırmızı: ikinci kopya (bellekte) ve taban alt sayfaları imzaya düşer', (t) => {
+  const cek = oku('app/index.html'); const i = cek.indexOf('function Cekmece('); const parca = cek.slice(i, cek.indexOf('function IslerSayfa', i));
+  assert.ok(parca.length > 1000, 'Cekmece gövdesi okunamadı');
+  assert.ok(imza(oku('app/moduller/index.html') + parca).length > 0, 'eklenen kopya yakalanmadı');
+  const eski = ALT.slice(0, 4).map(tabandan);
+  if (eski.some((x) => x == null)) { t.skip(`taban ${TABAN} bu kopyada yok`); return; }
+  for (const [j, s] of eski.entries()) assert.ok(imza(s).includes('İ2'), ALT[j] + ' tabanda kopya taşıyordu');
+});
+
+test('/app alt sayfaları: ≡ /app çekmecesini açar (yükleyici), basılı kopya 0', () => {
+  for (const f of ALT) {
+    const s = oku(f);
+    assert.equal((s.match(/<header class="ak-ust"/g) || []).length, 1, f + ' tek çubuk');
+    assert.match(s, /<button type="button" class="ak-yuv" id="ak-menu" data-app-cekmece aria-label="Menüyü aç" aria-controls="app-cek"/, f + ' ≡');
+    assert.match(s, /<script id="app-cek-js" src="\/assets\/app-cekmece\.js" defer><\/script>/, f + ' yükleyici');
+    assert.doesNotMatch(s, /class="ak-cek"/, f + ' basılı kopya');
+  }
+});
+
+test('yükleyici çekmece çizmez: /app?cekmece=1 çerçevesi · Esc · perde · aynı sayfa bağı kapatır', () => {
+  const s = oku('assets/app-cekmece.js');
+  assert.match(s, /cer\.src = '\/app\?cekmece=1'/);
+  assert.deepEqual(imza(s), []);
+  for (const k of ["e.key === 'Escape'", "addEventListener('hashchange'", "perde.addEventListener('click'", "e.origin !== location.origin"]) assert.ok(s.includes(k), k);
+});
+
+test('site çubuğu: solda "money in" (data-app-cekmece) · ortak menü sağda ve sağdan açılır', () => {
+  const s = oku('index.html');
+  const js = s.match(/<script id="pb2-site-js">([\s\S]*?)<\/script>/)[1];
+  assert.ok(js.includes('mi.textContent = "money in"') || js.includes('mi.textContent="money in"'), 'money in');
+  assert.ok(/data-app-cekmece/.test(js) && /\/assets\/app-cekmece\.js/.test(js), 'yükleyici bağı');
+  const css = s.match(/<style id="pb2-site">([\s\S]*?)<\/style>/)[1];
+  assert.ok(css.includes('header.pb2-mi > .pb2-moneyin{grid-column:1'), 'money in sol sütun');
+  assert.ok(css.includes('header.pb2-mi > .ucu{grid-column:3;justify-self:end}'), '≡ sağ');
+  assert.ok(css.includes('.pb2-mi .menu-panel.acik{left:auto!important;right:0!important'), 'menü sağdan');
+});
+
+test('katman üreticilerin içinde: kur_tek_cekmece · kur_app_kabuk · kur_pb_v2_site bayt eşit', () => {
+  for (const a of [['tools/kur/kur_tek_cekmece.py', '--sina'], ['tools/kur/kur_app_kabuk.py', '--sina'], ['tools/kur/runkeyboard/kur_rk_menu.py', '--denetle']]) {
+    const r = spawnSync('python3', a, { cwd: K, encoding: 'utf8' });
+    assert.equal(r.status, 0, a.join(' ') + '\n' + r.stdout + r.stderr);
+  }
+});

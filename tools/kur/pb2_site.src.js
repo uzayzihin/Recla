@@ -144,6 +144,17 @@
         s.innerHTML = svg(KISI, "");
         h.insertBefore(s, p);
       }
+      // Tek /app çekmecesi (kullanıcı 6 Eki 14:2x "recla.app deyken sol üstte money in yazıyor ona tıkalyınca da geri recla.app/app side
+      //   navigatörü açılmalı" · "kopyasını değil direkt aynınsını"): sol üstte "money in" → /app'in KENDİ çekmecesi (assets/app-cekmece.js
+      //   /app'i çerçevede yalnız çekmecesiyle açar; kopya işaretleme 0). "recla.app menüsünü sağ tarafa koyacaksın" → .pb2-mi düzeni (css).
+      if (!h.querySelector("[data-app-cekmece]")) {
+        var mi = d.createElement("button"); mi.type = "button"; mi.className = "pb2-moneyin"; mi.textContent = "money in";
+        mi.setAttribute("data-app-cekmece", ""); mi.setAttribute("aria-controls", "app-cek"); mi.setAttribute("aria-expanded", "false");
+        h.insertBefore(mi, h.firstChild); h.classList.add("pb2-mi"); k.classList.add("pb2-mi");   // kök sınıfı: açık menü gövdeye taşınınca da sağdan
+        var ys = d.getElementById("app-cek-js");
+        if (!ys) { ys = d.createElement("script"); ys.id = "app-cek-js"; ys.src = "/assets/app-cekmece.js"; ys.defer = true; d.head.appendChild(ys); }
+        mi.addEventListener("click", function () { if (!window.appCekmece) ys.addEventListener("load", function () { window.appCekmece.ac(mi); }, {once: true}); });
+      }
       // Tek birincil çağrı: üst çubukta "Teşhis al" → ana sayfadaki teşhis formu (CAGRI_YOK kuralı aşağıda; çubukta aynı bağ varsa basılmaz)
       if (!cagriYok() && !h.querySelector('a[href="' + CAGRI.yol + '"],a[href="#teshis-formu"]')) {
         var cg = d.createElement("a"); cg.className = "pb2-cagri"; cg.href = CAGRI.yol;

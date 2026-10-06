@@ -134,14 +134,9 @@ def moduller(s):
                  '    <a class="pasif" href="#/kapali/yeni">Yeni iş</a>\n'
                  '    <a class="pasif" href="#/kapali/select">select system</a>\n'
                  '    <div class="dip">Yerel prototip · canlı bağlantı 0 · veriler örnek</div>\n')
-    yeni_grup = ('    <span class="grup">Recla /app</span>\n'
-                 '    <a href="/app#a-robotlar">Robot</a>\n'
-                 '    <a href="/app#a-isler">İşler</a>\n'
-                 '    <a href="/app#a-onay">Onay</a>\n'
-                 '    <a href="/app#a-aktifisler">Aktif İşler</a>\n'
-                 '    <a href="/app#a-konusma">Yeni iş</a>\n'
-                 '    <a href="/app#a-sistemsec">select system</a>\n'
-                 '    <span class="grup">Sayfalar</span>\n'
+    # 6 Eki (tek /app çekmecesi): sayfanın eski yan menüsündeki "Recla /app" grubu /app çekmecesinin öğe kopyasıydı (Robot · İşler · Onay ·
+    #   Aktif İşler · Yeni iş · select system); kabuk ≡ artık /app'in kendi çekmecesini açar → grup basılmaz (kullanıcı 6 Eki 14:2x "kopyasını değil")
+    yeni_grup = ('    <span class="grup">Sayfalar</span>\n'
                  # B40 (S6): bu sayfanın kendisi "Sistemler" grubunun başında; Sayfalar'da ikinci "Sistemler" basılmaz
                  + ''.join(f'    <a href="{h}">{t}</a>\n' for h, t in SAYFALAR if h != '/app/moduller') +
                  '    <div class="dip">Prototip · veriler örnek · canlı bağlantı 0</div>\n')

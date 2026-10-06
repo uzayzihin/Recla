@@ -68,6 +68,25 @@ RC_SAYFA = ('zincir/index.html', 'developers/index.html')
 RC_SAYFA += ('robots.html', 'robots/kadro/index.html', 'robots/hareket/index.html', 'robots/satis/log/index.html',
              'robots/site/log/index.html', 'robots/kurulum/log/index.html', 'robots/organizasyon/log/index.html',
              'robots/musteri-bulma/log/index.html')
+# 6 Eki (tek /app çekmecesi · kullanıcı "tüm recla.app üzerindeki her yerden aktif bir şekilde ulaşabilir"): main #145 ile gelen 16 rol günlüğü
+#   ortak katmanı hiç almamıştı (sol üstte "money in" yoktu); aynı yol: rc-proto bloğu → kur_tek_son → kur_pb_v2_site.
+RC_SAYFA += ('robots/altyapi/log/index.html',
+             'robots/app/log/index.html',
+             'robots/denetci/log/index.html',
+             'robots/devir/log/index.html',
+             'robots/geo/log/index.html',
+             'robots/hesap/log/index.html',
+             'robots/icerik/log/index.html',
+             'robots/kayit/log/index.html',
+             'robots/kaynak-izi/log/index.html',
+             'robots/kontrol/log/index.html',
+             'robots/moneyin/log/index.html',
+             'robots/musteri/log/index.html',
+             'robots/olcum/log/index.html',
+             'robots/portal/log/index.html',
+             'robots/prototip/log/index.html',
+             'robots/sistem/log/index.html',
+             'vaka/zincir/index.html', 'unsubscribe.html')   # aynı durum: sitemap'te, katmansız
 ROBOT_SAYFA = ()
 # E mentor-rk (2 Eki, şef kararı · onarım 1): /app/runkeyboard listeden çıktı. Katman o sayfada veri çekmiyordu (10 sn sonra da
 #   'veri okunuyor…', tuval boş) ve kareli zemini getiriyordu; sayfa /app'in Claude iPhone dilinde, katmansız (test/e-mentor-rk).

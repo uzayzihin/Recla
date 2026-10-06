@@ -9,6 +9,8 @@ import pathlib, re, sys
 K = pathlib.Path(__file__).resolve().parents[2]
 SON = '<!--/rc-proto-->'
 HARIC = {'app/index.html', 'pb/index.html'}  # ONARIM 1: /pb/karsilastirma da ortak çubuğu alır (S1 · 35 sayfa)
+# 6 Eki (tek /app çekmecesi): app/uygulama tek-son'da bu bloğu hiç taşımadı (git log -S pb2-site-js 0); yeniden basım ona eklemesin
+HARIC |= {'app/uygulama/index.html'}
 ESKI = re.compile(r'<style id="pb2-site">.*?</style><script id="pb2-site-js">.*?</script>', re.S)
 Z = ':root[data-zemin="duz"]'
 A = Z + '[data-pb2s="ana"]'

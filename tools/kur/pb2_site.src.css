@@ -36,6 +36,32 @@ Z header.pb2-cagrili > .ucu{grid-column:1}
 Z .pb2-cagri{grid-column:3;grid-row:1;justify-self:end;margin-right:56px;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--pb2-hap);color:var(--pb2-hap-yazi)!important;font:600 15px/1 var(--yazi);letter-spacing:-.005em;white-space:nowrap;text-decoration:none!important}
 Z .pb2-cagri:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
 @media (max-width:560px){Z header.ust-menu.pb2-cagrili{grid-template-columns:48px minmax(0,1fr) auto 48px}Z header.pb2-cagrili > .pb2-sag{grid-column:4}Z .pb2-cagri{margin-right:0;padding:0 14px}}
+/* Tek /app çekmecesi (6 Eki 14:2x · kullanıcı "recla.app deyken sol üstte money in yazıyor … recla.app menüsünü sağ tarafa koyacaksın"):
+   solda "money in" (/app'in kendi çekmecesini açar, assets/app-cekmece.js) · ortada ad · sağda Teşhis al · giriş · ≡ (ortak menü sağdan açılır).
+   Sağ öğeler aynı hücrede uçtan kayar (mevcut .pb2-cagri margin-right düzeniyle aynı yöntem). 560 altında giriş yuvarlağı menüde (Giriş) kalır. */
+Z header.ust-menu.pb2-mi{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+Z header.pb2-mi > .pb2-moneyin{grid-column:1;grid-row:1;justify-self:start}
+Z header.pb2-mi > :is(.marka-bag,.rc-legal__brand){grid-column:2}
+Z header.pb2-mi > .ucu{grid-column:3;justify-self:end}
+Z header.pb2-mi > .pb2-sag{grid-column:3;justify-self:end;margin-right:60px}
+Z header.pb2-mi > .pb2-cagri{grid-column:3;justify-self:end;margin-right:120px}
+Z .pb2-moneyin{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;padding:0 18px;border-radius:999px;background:var(--pb2-yuvarlak);border:1px solid var(--pb2-yuvarlak-kenar);box-shadow:var(--pb2-golge);color:var(--murekkep);font:600 15px/1 var(--yazi);white-space:nowrap;cursor:pointer}
+Z .pb2-moneyin:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
+Z .pb2-moneyin:active{transform:scale(.97)}
+Z.pb2-mi .menu-panel.acik{left:auto!important;right:0!important;animation-name:pb2-cek-sag}
+@keyframes pb2-cek-sag{from{transform:translateX(100%)}to{transform:none}}
+@media (max-width:560px){
+  Z header.ust-menu.pb2-mi,Z header.ust-menu.pb2-mi.pb2-cagrili{grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px}
+  Z header.pb2-mi > .pb2-sag{display:none!important}
+  Z header.pb2-mi > .pb2-cagri{margin-right:56px;padding:0 12px}
+  Z .pb2-moneyin{padding:0 12px;font-size:14px}
+}
+@media (max-width:360px){
+  Z header.ust-menu.pb2-mi,Z header.ust-menu.pb2-mi.pb2-cagrili{column-gap:6px}
+  Z header.pb2-mi > .pb2-cagri{margin-right:54px;padding:0 10px;font-size:14px}
+  Z .pb2-moneyin{padding:0 10px}
+  Z header.pb2-mi .alt{display:none}
+}
 
 /* ── ortak menü: Claude iPhone çekmecesi (soldan · ikonlu satırlar · altta hesap yuvarlağı + dar koyu hap) ──
    Tek prototip ADIM 4: 5 fark kapandı. Referans 28-0647-k1 (açık) · 28-2233-k3 (koyu): çekmece köşesiz ve gölgesiz, sayfa sağda
@@ -78,6 +104,10 @@ Z.pb2-it body > :not(#menu-panel):not(#rc-serit):not(#rc-harita):not(#rc-gorunum
 @keyframes pb2-itil{from{transform:none}}
 Z .pb2-kart{position:fixed;z-index:1000;top:var(--rc-h,0px);bottom:0;left:var(--pb2-cw);width:calc(100vw + 40px);margin:0;padding:0;border:0;background:transparent;border-radius:28px;box-shadow:0 0 0 100vmax var(--pb2-cekmece),inset 0 0 0 1px var(--cizgi),inset 14px 0 24px -14px rgba(var(--golge-rgb),.10);cursor:pointer;animation:pb2-kart .26s cubic-bezier(.32,.72,.33,1)}
 @keyframes pb2-kart{from{transform:translateX(calc(-1 * var(--pb2-cw)))}}
+/* 6 Eki · menü sağda (.pb2-mi): aynı açılış aynalanır; sayfa sola itilir, kart çekmecenin solunda */
+Z.pb2-mi.pb2-it body > :not(#menu-panel):not(#rc-serit):not(#rc-harita):not(#rc-gorunum):not(.pb2-kart):not(script):not(style){transform:translateX(calc(-1 * var(--pb2-cw)))}
+Z.pb2-mi .pb2-kart{left:auto;right:var(--pb2-cw);box-shadow:0 0 0 100vmax var(--pb2-cekmece),inset 0 0 0 1px var(--cizgi),inset -14px 0 24px -14px rgba(var(--golge-rgb),.10);animation-name:pb2-kart-sag}
+@keyframes pb2-kart-sag{from{transform:translateX(var(--pb2-cw))}}
 @media (prefers-reduced-motion:reduce){Z.pb2-it body > *,Z .pb2-kart{animation:none!important}}
 
 /* ── ana sayfa: tek sütun, sohbet dökümü gibi okunur ── */
