@@ -5,13 +5,13 @@
 // önünde rakam olmamalı. Gerçek envanter (tools/kur/envanter-son.json) ölçüm anı değiştirilerek basılır.
 // Kapı üç yerde aynı kuralla (kur_kadro._ad_yeri): tepe kontrolü · araç sırası kontrolü · sayfa_sira_kapisi (kur_r /robots ve
 // /robots/kadro basımı); test/robots-envanter.test.mjs aynı kuralı JS'te (adYeri). Gerçek basım yolu: kur_r geçici köke
-// (RECLA_SINA_KOK ile robots-envanter de o kökü denetler). Geçici kök os.tmpdir() altında kalır (silme yok).
+// (RECLA_SINA_KOK ile robots-envanter de o kökü denetler). Testin kendi mkdtemp kökleri after() ile kaldırılır (yalnız o tam yollar).
 //   node --test test/kadro-saat-kapisi.test.mjs
 // =============================================================================
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,6 +82,9 @@ print(json.dumps([dene(lambda: K.hiyerarsi_kapisi(h)), dene(lambda: K.hiyerarsi_
   assert.match(s[1], /6\. Robot araçlardan sonra/);
 });
 
+const GECICI = [];   // yalnız bu testin mkdtempSync'ten dönen tam yolları
+after(() => { for (const k of GECICI) rmSync(k, { recursive: true, force: true }); });
+
 // Gerçek basım yolu: kur_r.py (/robots + /robots/kadro; sayfa_sira_kapisi dahil) ölçüm anı değiştirilmiş envanterle geçici köke basar.
 const KUR_R = `
 import sys, json, runpy, pathlib, io, contextlib
@@ -100,6 +103,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 for (const saat of ['00:06', '06:36', '23:56']) {
   test(`gerçek basım yolu ${saat}: kur_r /robots + /robots/kadro basar, robots-envanter o basımda yeşil`, () => {
     const kok = mkdtempSync(path.join(os.tmpdir(), `kadro-saat-${saat.replace(':', '')}-`));
+    GECICI.push(kok);
     const r = spawnSync('python3', ['-c', KUR_R, kok, saat], { cwd: KOK, encoding: 'utf8' });
     assert.equal(r.status, 0, (r.stderr || '').split('\n').slice(-3).join('\n'));
     // /robots'ta sahte alarmı doğuran cümle ("saat 06:36. Robotların"), /robots/kadro'da ölçüm saati basılı
