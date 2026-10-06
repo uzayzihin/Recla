@@ -107,3 +107,22 @@ test('davranış sınaması tam yığına bağlı ve 83 satır bekler', () => {
   assert.match(SINAMA, /v_top < 83/);
   assert.match(SINAMA, /^rollback;\s*$/m);
 });
+
+test('0099 · 0100 · 0101 · 0102 sınamaları tam yığında birlikte: adım düşerse kilit kırmızı', () => {
+  // #152 rebase (323b9499): calistir.sh çakışması "hepsini tut" ile çözüldü; bir tarafın adımı düşmesin.
+  for (const [betik, kod] of [['kullanim_riza_sinama.py', 'rz_kod'], ['teshis_kill_switch_sinama.py', 'tk_kod'],
+    ['pcs_abonelik_odeme_sinama.py', 'ab_kod'], ['ai_harcama_sinama.py', 'ai_kod']]) {
+    assert.match(CALISTIR, new RegExp(`python3 "\\$BURASI/${betik.replace('.', '\\.')}"`), betik);
+    assert.match(CALISTIR, new RegExp(`^${kod}=\\$\\{PIPESTATUS\\[0\\]\\}$`, 'm'), kod);
+  }
+  const yesil = CALISTIR.split('\n').find((s) => s.includes('TÜM YIĞIN YEŞİL') === false && /^if \[ "\$hata_sayisi" -eq 0 \]/.test(s));
+  assert.ok(yesil, 'YEŞİL kapısı bulunamadı');
+  for (const kod of ['rz_kod', 'tk_kod', 'ab_kod']) assert.match(yesil, new RegExp(`\\[ "\\$${kod}" -eq 0 \\]`), kod);
+  // 0102 kırığı genel sayaca eklenir (kapı satırı hata_sayisi'ni okur)
+  assert.match(CALISTIR, /\[ "\$ai_kod" -eq 0 \] \|\| \{[^}]*hata_sayisi=\$\(\(hata_sayisi\+1\)\)/);
+});
+
+test('test şiminde auth.jwt() tek tanım (iki create or replace yan yana birleşirse sonraki ezer)', () => {
+  const SHIM = readFileSync(path.join(KOK, 'supabase/tests/00_supabase_shim.sql'), 'utf8').replace(/--[^\n]*/g, '');
+  assert.equal((SHIM.match(/create or replace function auth\.jwt\(\)/g) || []).length, 1);
+});

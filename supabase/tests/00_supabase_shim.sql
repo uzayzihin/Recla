@@ -28,6 +28,8 @@ language sql stable as $$
 $$;
 
 -- auth.jwt() — Supabase tanımıyla aynı: PostgREST'in koyduğu JWT iddiaları (aal = MFA düzeyi dahil).
+-- Tek tanım: 0100 ve 0102 aal2 kapıları (coalesce(auth.jwt()->>'aal', '') = 'aal2') bunu okur; GUC yoksa
+-- NULL → kapı kapalı. #147 ve #151 aynı fonksiyonu iki kez eklemişti, ikincisi birincisini eziyordu.
 create or replace function auth.jwt() returns jsonb
 language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claim', true), ''),
@@ -37,13 +39,6 @@ $$;
 create or replace function auth.email() returns text
 language sql stable as $$
   select nullif(current_setting('request.jwt.claim.email', true), '')
-$$;
-
--- auth.jwt() — Supabase'in kendi tanımı gibi request.jwt.claims GUC'undan (jsonb). 0102 aal2 kapısı
--- (auth.jwt()->>'aal' = 'aal2', iki aşamalı doğrulama) bunu okur; GUC yoksa boş nesne → kapı kapalı.
-create or replace function auth.jwt() returns jsonb
-language sql stable as $$
-  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
 $$;
 
 -- Supabase'de var olan roller
