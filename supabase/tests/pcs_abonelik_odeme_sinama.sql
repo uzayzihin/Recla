@@ -124,6 +124,33 @@ select pg_temp.kabul(70, 'FAST-2026-000123 kabul', format('select pcs_odeme_kayd
 select pg_temp.kabul(71, 'EFT20261006AB12345678 kabul', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'EFT20261006AB12345678'));
 select pg_temp.kabul(72, 'Dekont 20261006 000123456789 kabul', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'Dekont 20261006 000123456789'));
 select pg_temp.kabul(73, 'Türkçe havale açıklaması kabul', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'Havale açıklaması: ŞUBAT 2026 · 5.000 USD · ref 20261006123456'));
+-- ── 2. tur (denetçi 152): Unicode kaçışları · SWIFT kaydının örnekleri · Türkçe metin
+select pg_temp.ret(78, 'tam genişlik harf/rakamlı IBAN RET (NFKC)',
+  format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null,
+         translate('TR28 0009 9000 0000 0000 1234 56', 'TR0123456789', 'ＴＲ０１２３４５６７８９')), '23514');
+insert into _b select 79, 'Kiril Т (U+0422) ile başlayan IBAN yakalanır', metinde_iban_var(chr(1058) || 'R28 0009 9000 0000 0000 1234 56'), 'false';
+insert into _b select 80, 'Arap-Hint rakamlı IBAN yakalanır', metinde_iban_var('TR' || translate('280009900000000000123456', '0123456789', '٠١٢٣٤٥٦٧٨٩')), 'false';
+insert into _b select 81, 'Kiril Е ile yazılmış yabancı IBAN yakalanır', metinde_iban_var('D' || chr(1045) || '66 0000 0000 0000 0000 42'), 'false';
+-- SWIFT IBAN Registry TXT'nin "IBAN electronic format example" satırı (89 ülke, kayıttaki belge örnekleri)
+insert into _b select 82, 'SWIFT IBAN Registry''nin 89 örnek IBAN''ının 89''u yakalanır (ülke tablosu birebir)',
+  count(*) filter (where metinde_iban_var(x)) = 89 and count(*) = 89,
+  coalesce(string_agg(left(x, 2), ',') filter (where not metinde_iban_var(x)), '') || ' / ' || count(*)
+  from unnest(array['AD1200012030200359100100', 'AE070331234567890123456', 'AL47212110090000000235698741', 'AT611904300234573201', 'AZ21NABZ00000000137010001944', 'BA391290079401028494',
+    'BE68539007547034', 'BG80BNBG96611020345678', 'BH67BMAG00001299123456', 'BI4210000100010000332045181', 'BR6699999A03000010009795493C1', 'BY13NBRB3600900000002Z00AB00',
+    'CH9300762011623852957', 'CR05015202001026284066', 'CY17002001280000001200527600', 'CZ6508000000192000145399', 'DE89370400440532013000', 'DJ2100010000000154000100186',
+    'DK5000400440116243', 'DO28BAGR00000001212453611324', 'EE382200221020145685', 'EG380019000500000000263180002', 'ES9121000418450200051332', 'FI2112345600000785',
+    'FK88SC123456789012', 'FO6264600001631634', 'FR1420041010050500013M02606', 'GB29NWBK60161331926819', 'GE29NB0000000101904917', 'GI75NWBK000000007099453',
+    'GL8964710001000206', 'GR1601101250000000012300695', 'GT82TRAJ01020000001210029690', 'HN88CABF00000000000250005469', 'HR1210010051863000160', 'HU42117730161111101800000000',
+    'IE29AIBK93115212345678', 'IL620108000000099999999', 'IQ98NBIQ850123456789012', 'IS140159260076545510730339', 'IT60X0542811101000000123456', 'JO94CBJO0010000000000131000302',
+    'KW81CBKU0000000000001234560101', 'KZ86125KZT5004100100', 'LB62099900000001001901229114', 'LC55HEMM000100010012001200023015', 'LI21088100002324013AA', 'LT121000011101001000',
+    'LU280019400644750000', 'LV80BANK0000435195001', 'LY83002048000020100120361', 'MC5811222000010123456789030', 'MD24AG000225100013104168', 'ME25505000012345678951',
+    'MK07250120000058984', 'MN121234123456789123', 'MR1300020001010000123456753', 'MT84MALT011000012345MTLCAST001S', 'MU17BOMM0101101030300200000MUR', 'NI45BAPR00000013000003558124',
+    'NL91ABNA0417164300', 'NO9386011117947', 'OM810180000001299123456', 'PK36SCBL0000001123456702', 'PL61109010140000071219812874', 'PS92PALS000000000400123456702',
+    'PT50000201231234567890154', 'QA58DOHB00001234567890ABCDEFG', 'RO49AAAA1B31007593840000', 'RS35260005601001611379', 'RU0304452522540817810538091310419', 'SA0380000000608010167519',
+    'SC18SSCB11010000000000001497USD', 'SD2129010501234001', 'SE4550000000058398257466', 'SI56263300012039086', 'SK3112000000198742637541', 'SM86U0322509800000000270100',
+    'SO211000001001000100141', 'ST23000100010051845310146', 'SV62CENR00000000000000700025', 'TL380080012345678910157', 'TN5910006035183598478831', 'TR330006100519786457841326',
+    'UA213223130000026007233566001', 'VA59001123000012345678', 'VG96VPVG0000012345678901', 'XK051212012345678906', 'YE15CBYE0001018861234567891234']) x;
+select pg_temp.kabul(83, 'Türkçe metin (ç ğ ı ö ş ü İ) kabul', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'Ödeme ağustos dönemi · güncel · çeşitli · ışık · İstanbul şubesi'));
 insert into _d select 'odB1', pcs_odeme_kaydet(pg_temp.u('abB'), '2026-10-15')::text;
 select pg_temp.ret(66, 'işaretlerken noktalı IBAN RET', format('select pcs_odeme_isaretle(%L, %L, %L, %L)', pg_temp.d('odB1'), 'alindi', '2026-10-16', 'TR28.0009.9000.0000.0000.1234.56'), '23514');
 reset role;
@@ -314,8 +341,8 @@ do $$
 declare v_top int; v_kir int;
 begin
   select count(*), count(*) filter (where not gecti) into v_top, v_kir from _b;
-  if v_kir > 0 or v_top < 77 then
-    raise exception '0101 ❌ PCS MONEY IN sınaması: % kırmızı / % (beklenen 77)', v_kir, v_top;
+  if v_kir > 0 or v_top < 83 then
+    raise exception '0101 ❌ PCS MONEY IN sınaması: % kırmızı / % (beklenen 83)', v_kir, v_top;
   end if;
   raise notice '0101 ✅ PCS MONEY IN sınaması % / % (patron yalnız durum · patron/çalışan ödeme 0 · IBAN 0 · silme 0 · iz events dışında)', v_top - v_kir, v_top;
 end $$;

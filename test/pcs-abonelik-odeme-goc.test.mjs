@@ -1,7 +1,7 @@
 // 0101 PCS B2B MONEY IN kaydı (abonelik · ödeme ayrı tablo · yönetici RPC · iz) · durağan kilit.
 //
 // Davranış sınaması veritabanında: supabase/tests/pcs_abonelik_odeme_sinama.{py,sql} (calistir.sh koşar,
-// 77 satır, mutasyonla kırmızısı ölçüldü). Bu dosya veritabanısız ağaçta da koşar ve şunları kilitler:
+// 83 satır, mutasyonla kırmızısı ölçüldü). Bu dosya veritabanısız ağaçta da koşar ve şunları kilitler:
 // IBAN numarası sütunu 0 · kanıt referansında IBAN deseni RET · üç tabloya anon/authenticated yetkisi 0 ·
 // patronun okuyucusu yalnız durum döner · ödeme izi events'e yazılmaz · owners/plan sütunlarına dokunulmaz ·
 // her fonksiyon anon'dan geri alınır · sunucuya silme yok · sınama tam yığına bağlı.
@@ -33,8 +33,17 @@ test('IBAN numarası tutan sütun yok; kanıt referansı harf/rakam dışı atı
   }
   assert.match(KOD, /yontem\s+text not null default 'IBAN' check \(yontem = 'IBAN'\)/);
   assert.match(KOD, /kanit_ref\s+text check \(kanit_ref is null or \(length\(kanit_ref\) between 1 and 200 and not metinde_iban_var\(kanit_ref\)\)\)/);
-  assert.match(KOD, /upper\(regexp_replace\(p, '\[\^0-9A-Za-z\]', '', 'g'\)\)/, 'harf/rakam dışı atılmıyor');
+  assert.match(KOD, /upper\(regexp_replace\(n, '\[\^0-9A-Za-z\]', '', 'g'\)\)/, 'harf/rakam dışı atılmıyor');
   assert.match(KOD, /if n ~ 'TR\[0-9\]\{24\}' then return true;/, 'TR yapısı');
+  assert.match(KOD, /n := normalize\(p, NFKC\);/, 'NFKC yok');
+  assert.match(KOD, /n := translate\(n, '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹०१२३४५६७८९', '012345678901234567890123456789'\);/, 'Arap-Hint/Devanagari rakam yok');
+  assert.match(KOD, /n := translate\(n, 'АВЕКМНОРСТУХ/, 'Kiril benzer harf yok');
+  const ulke = KOD.match(/u jsonb := '(\{[\s\S]*?\})';/);
+  assert.ok(ulke, 'ülke tablosu yok');
+  const tablo = JSON.parse(ulke[1]);
+  assert.equal(Object.keys(tablo).length, 89, 'SWIFT IBAN Registry 89 ülke');
+  assert.equal(tablo.HN, 28); assert.equal(tablo.TR, 26);
+  assert.match(MIG, /SWIFT IBAN Registry TXT \(https:\/\/www\.swift\.com\/swift-resource\/11971\/download\)/);
   assert.match(KOD, /iban_mod97_gecerli\('TR' \|\| w\)/, 'ülke kodsuz TR gövdesi');
   assert.match(KOD, /plan\s+text not null default 'taban' check \(plan ~ '\^\[a-z_\]\{2,40\}\$'\)/, 'plan rakam alabiliyor');
 });
@@ -92,9 +101,9 @@ test('her yeni fonksiyon public/anon\'dan geri alınır', () => {
   }
 });
 
-test('davranış sınaması tam yığına bağlı ve 77 satır bekler', () => {
+test('davranış sınaması tam yığına bağlı ve 83 satır bekler', () => {
   assert.match(CALISTIR, /pcs_abonelik_odeme_sinama\.py/);
   assert.match(CALISTIR, /\[ "\$ab_kod" -eq 0 \]/);
-  assert.match(SINAMA, /v_top < 77/);
+  assert.match(SINAMA, /v_top < 83/);
   assert.match(SINAMA, /^rollback;\s*$/m);
 });

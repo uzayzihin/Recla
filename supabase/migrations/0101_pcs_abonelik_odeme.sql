@@ -25,12 +25,14 @@
 --    plan kodu, ödeme dönmez. Mağaza kuralı (plan-anlik/20261005-MAGAZA-PLANI-SONUC.md:12, :109):
 --    uygulamada fiyat 0. Çalışan ve rolsüz hesap 0 satır alır.
 --  · IBAN numarası hiçbir sütunda yok. Yöntem yalnız 'IBAN' etiketi. Serbest metin olan tek sütun
---    kanit_ref: metinde_iban_var() harf/rakam dışını atar (boşluk · tire · nokta · eğik çizgi · alt çizgi ·
---    NBSP), sonra (a) TR + 24 hane, (b) ülke kodu + kayıt uzunluğunda mod-97 geçerli IBAN, (c) ülke kodsuz
---    24 hanelik TR gövdesi (rezerv hane 0 + 'TR' ile mod-97 geçerli) arar; biri varsa RET. Mod-97 ve ülke
---    uzunluğu ISO 13616 [RESMİ, uzunluk tablosu bellekten; bu işte belgeyle karşılaştırılmadı]. EFT/FAST/dekont
---    referansı gibi meşru metin geçer (sınama 70-73). plan sütunu rakam taşımaz.
---    (Denetçi 152 ✗1: yalnız boşluk/tire atan süzgeç 7 kanaldan IBAN kabul ediyordu.)
+--    kanit_ref: metinde_iban_var() önce Unicode'u katlar (NFKC → tam genişlik harf/rakam ASCII; Arap-Hint ·
+--    Doğu Arap-Hint · Devanagari rakamları → 0-9; Kiril/Yunan benzer büyük-küçük harfler → Latin), sonra
+--    harf/rakam dışını atar (boşluk · tire · nokta · eğik çizgi · alt çizgi · NBSP), sonra (a) TR + 24 hane,
+--    (b) ülke kodu + kayıt uzunluğunda mod-97 geçerli IBAN, (c) ülke kodsuz 24 hanelik TR gövdesi (rezerv
+--    hane 0 + 'TR' ile mod-97 geçerli) arar; biri varsa RET. Mod-97 ISO 13616; ülke uzunlukları SWIFT IBAN
+--    Registry'den birebir (aşağıda kaynak). EFT/FAST/dekont referansı ve Türkçe metin geçer (sınama 70-73, 83).
+--    plan sütunu rakam taşımaz. (Denetçi 152 ✗1: yalnız boşluk/tire atan süzgeç 7 kanaldan IBAN kabul
+--    ediyordu; 2. tur: HN eksikti, Unicode kaçışları geçiyordu.)
 --  · Yazım: PCS yöneticisi security definer RPC'lerle; sunucu (service_role) doğrudan SELECT/INSERT/
 --    UPDATE. DELETE ve TRUNCATE her rolde RET (tetikleyici, ENABLE ALWAYS → replica kipinde de koşar).
 --    Düzeltme = durum değişimi.
@@ -63,17 +65,25 @@ language plpgsql immutable strict
 set search_path = public, pg_catalog
 as $$
 declare
-  n text := upper(regexp_replace(p, '[^0-9A-Za-z]', '', 'g'));
-  -- ISO 13616 ülke uzunlukları (SWIFT IBAN Registry)
+  n text;
+  -- ISO 13616 ülke uzunlukları: SWIFT IBAN Registry TXT (https://www.swift.com/swift-resource/11971/download),
+  -- 34.846 bayt, 89 ülke, en yeni "Last update date" Sep-26 · "Effective date" Aug-26; 6 Eki 2026 yerleşik
+  -- tarayıcıda okundu, "IBAN prefix country code" × "IBAN length" satırlarından birebir. Sınama 82: kaydın 89
+  -- örnek IBAN'ının 89'u yakalanır.
   u jsonb := '{"AD":24,"AE":23,"AL":28,"AT":20,"AZ":28,"BA":20,"BE":16,"BG":22,"BH":22,"BI":27,"BR":29,"BY":28,
     "CH":21,"CR":22,"CY":28,"CZ":24,"DE":22,"DJ":27,"DK":18,"DO":28,"EE":20,"EG":29,"ES":24,"FI":18,"FK":18,"FO":18,
-    "FR":27,"GB":22,"GE":22,"GI":23,"GL":18,"GR":27,"GT":28,"HR":21,"HU":28,"IE":22,"IL":23,"IQ":23,"IS":26,"IT":27,
+    "FR":27,"GB":22,"GE":22,"GI":23,"GL":18,"GR":27,"GT":28,"HN":28,"HR":21,"HU":28,"IE":22,"IL":23,"IQ":23,"IS":26,"IT":27,
     "JO":30,"KW":30,"KZ":20,"LB":28,"LC":32,"LI":21,"LT":20,"LU":20,"LV":21,"LY":25,"MC":27,"MD":24,"ME":22,"MK":19,
     "MN":20,"MR":27,"MT":31,"MU":30,"NI":28,"NL":18,"NO":15,"OM":23,"PK":24,"PL":28,"PS":29,"PT":25,"QA":29,"RO":24,
     "RS":22,"RU":33,"SA":24,"SC":31,"SD":18,"SE":24,"SI":19,"SK":24,"SM":27,"SO":23,"ST":25,"SV":28,"TL":23,"TN":24,
     "TR":26,"UA":29,"VA":22,"VG":24,"XK":20,"YE":30}';
   i int; l int; w text;
 begin
+  n := normalize(p, NFKC);                                             -- tam genişlik · uyumluluk biçimleri
+  n := translate(n, '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹०१२३४५६७८९', '012345678901234567890123456789');
+  n := translate(n, 'АВЕКМНОРСТУХІЈЅавекмнорстухіјѕΑΒΕΖΗΙΚΜΝΟΡΤΥΧοκνρτυχ',
+                    'ABEKMHOPCTYXIJSabekmhopctyxijsABEZHIKMNOPTYXokvptux');
+  n := upper(regexp_replace(n, '[^0-9A-Za-z]', '', 'g'));
   if n ~ 'TR[0-9]{24}' then return true; end if;                       -- (a) TR yapısı (sağlama hanesi bozuk olsa da)
   for i in 1 .. greatest(length(n) - 14, 0) loop                       -- (b) ülke kodlu, kayıt uzunluğunda, mod-97
     l := (u ->> substr(n, i, 2))::int;
@@ -462,8 +472,17 @@ begin
           and metinde_iban_var('de66 0000 0000 0000 0000 42') and not metinde_iban_var('EFT20261006AB12345678')
           and not metinde_iban_var('Dekont 20261006 000123456789')
           and metinde_iban_var('TR99 0009 9000 0000 0000 1234 56')
+          and metinde_iban_var(chr(1058) || 'R28 0009 9000 0000 0000 1234 56')                       -- Kiril Т
+          and metinde_iban_var('TR' || translate('280009900000000000123456', '0123456789', '٠١٢٣٤٥٦٧٨٩'))  -- Arap-Hint
+          and metinde_iban_var(translate('TR28 0009 9000 0000 0000 1234 56', 'TR0123456789', 'ＴＲ０１２３４５６７８９'))
+          and metinde_iban_var('D' || chr(1045) || '66 0000 0000 0000 0000 42')                       -- Kiril Е
+          and metinde_iban_var('HN88 CABF 0000 0000 0002 5000 5469')                                  -- SWIFT kayıt örneği
+          and not metinde_iban_var('Ödeme ağustos dönemi · güncel · çeşitli · ışık')
           and not metinde_iban_var('Havale açıklaması: ŞUBAT 2026 · 5.000 USD · ref 20261006123456')) then
     v_eksik := v_eksik || 'IBAN süzgeci'::text;
+  end if;
+  if (select count(*) from regexp_matches(pg_get_functiondef('metinde_iban_var(text)'::regprocedure), '"[A-Z]{2}":[0-9]{2}', 'g')) <> 89 then
+    v_eksik := v_eksik || 'ülke tablosu SWIFT kaydındaki 89 değil'::text;
   end if;
   if pg_get_function_result('aboneligim()'::regprocedure) ~* '(tutar|para_birimi|plan|odeme|kanit)' then
     v_eksik := v_eksik || 'aboneligim durum dışı sütun döner'::text;
