@@ -417,14 +417,22 @@
     function kaynakBagla() {
       // önceki boşluk bölünmez boşluk olur (U+00A0): ondan sonra satır kırılamaz, işaret son kelimeyle aynı satırda kalır (UAX #14 GL)
       d.querySelectorAll("code.k").forEach(function (e) {
-        if (e.textContent.trim().length > 14) e.classList.add("k-uzun");   // yazılı uzun işaret dar ekranda kendi içinde bölünür (yatay taşma 0)
         var n = e.previousSibling; if (!n || n.nodeType !== 3) return;
         var v = n.nodeValue, m = /[ \t\n\r]+$/.exec(v); if (!m) return;
         n.nodeValue = v.slice(0, m.index) + "\u00a0";
       });
     }
-    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); kaynakBagla(); altBilgi(); o.disconnect(); yerelBag(); tipBirle(); satirAdresi(); dilUygula(); hedefler(); erisim(); });
-    addEventListener("load", function () { yerelBag(); hedefler(); erisim(); setTimeout(function () { yerelBag(); hedefler(); erisim(); }, 800); });
+    // yalnız satırdan geniş işaret (k-uzun) kendi kutusunda bölünür: dar ekranda yatay taşma 0, öbür işaretler satır içi kalır
+    function kUzun() {
+      d.querySelectorAll("code.k.k-uzun").forEach(function (e) { e.classList.remove("k-uzun"); });
+      d.querySelectorAll("code.k").forEach(function (e) {
+        var p = e.parentElement; while (p && getComputedStyle(p).display.indexOf("inline") === 0) p = p.parentElement;
+        var g = e.getBoundingClientRect().width; if (p && g > 0 && g > p.clientWidth + 0.5) e.classList.add("k-uzun");
+      });
+    }
+    var kuT = 0; addEventListener("resize", function () { cancelAnimationFrame(kuT); kuT = requestAnimationFrame(kUzun); });
+    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); kaynakBagla(); kUzun(); altBilgi(); o.disconnect(); yerelBag(); tipBirle(); satirAdresi(); dilUygula(); hedefler(); erisim(); });
+    addEventListener("load", function () { kUzun(); yerelBag(); hedefler(); erisim(); setTimeout(function () { yerelBag(); hedefler(); erisim(); }, 800); });
     // DUR-DÜZELT: /app ailesinde sağdaki ≡ bu menünün KENDİSİNİ açar: sayfa ?menu=1 ile çerçevede yalnız açık menüyü gösterir
     //   (assets/app-cekmece.js [data-site-menu]); bağlar üst pencerede açılır, Kapat ve Esc çerçeveyi kapatır. Kopya işaretleme 0.
     try {

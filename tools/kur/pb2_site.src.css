@@ -440,7 +440,7 @@ Z{scroll-padding-top:88px}
 Z code.k:focus-visible{outline:2px solid var(--murekkep)!important;outline-offset:2px}
 /* TUR 6 · anatomik #10: yalnız işaret dizili kümede dokunma kutusu satır yerini kaplar (eksi kenar boşluğu 0) → alt satırla üst üste binme 0 */
 Z span.kaynak{row-gap:0}Z span.kaynak > code.k[role=button]{margin-block:0!important}
-/* TUR 6 · anatomik #20/21: uzun yazılı işaret (k-uzun) satıra sığmazsa kendi kutusunda bölünür; kısa kimlik işareti bölünmez kalır */
+/* TUR 6 · anatomik #20/21: satırdan geniş işaret (k-uzun, betik ölçer) kendi kutusunda bölünür; öbürleri satır içi, bölünmez */
 Z code.k.k-uzun{display:inline-block;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;vertical-align:top}
 /* TUR 6 · anatomik #1: küçük yazılı kaynak satırında kaydırılan bağlantıların 44 px alanı alt satırdaki bağlantıyı örtmez */
 Z p.pp-kay{line-height:44px}
