@@ -438,8 +438,8 @@ A .serit-robot .pb2-satir-bag{padding:0!important;margin:0!important}
 Z:has(.alt-cubuk){scroll-padding-bottom:120px}
 Z{scroll-padding-top:88px}
 Z code.k:focus-visible{outline:2px solid var(--murekkep)!important;outline-offset:2px}
-/* TUR 6 · anatomik #10: yalnız işaret dizili kümede satırlar arası 44 px dokunma alanı üst üste binmez (26 px çip + 2×9 px uzantı) */
-Z span.kaynak{row-gap:20px}
+/* TUR 6 · anatomik #10: yalnız işaret dizili kümede dokunma kutusu satır yerini kaplar (eksi kenar boşluğu 0) → alt satırla üst üste binme 0 */
+Z span.kaynak{row-gap:0}Z span.kaynak > code.k[role=button]{margin-block:0!important}
 /* TUR 6 · anatomik #1: küçük yazılı kaynak satırında kaydırılan bağlantıların 44 px alanı alt satırdaki bağlantıyı örtmez */
 Z p.pp-kay{line-height:44px}
 Z [data-kaydir]:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
