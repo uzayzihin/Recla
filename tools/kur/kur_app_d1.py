@@ -84,7 +84,7 @@ a{color:var(--vurgu-metin)}
 .d1-bas small{display:block;color:var(--soluk);font-size:15px;margin-top:2px}
 .yer{margin:6px 0 0;padding:8px 10px;border:1px dashed var(--cizgi);border-radius:10px;color:var(--soluk);font-size:14px;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 .dizin{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px;padding:0;list-style:none}
-.dizin a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);text-decoration:none;font-size:14px}
+.dizin a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);text-decoration:none;font-size:14px}
 .dizin b{font-variant-numeric:tabular-nums;color:var(--soluk);font-weight:600}
 .ekran{margin-top:22px;background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;box-shadow:var(--golge-kart);overflow:hidden;scroll-margin-top:84px}
 .ekran-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--cizgi)}
@@ -99,7 +99,7 @@ a{color:var(--vurgu-metin)}
 @media (min-width:640px){.satir2{grid-template-columns:1fr 180px}}
 .dugme{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid transparent;background:var(--cta);color:var(--cta-yazi);font-weight:600;cursor:pointer;text-decoration:none}
 .dugme.ikincil{background:var(--kart);color:var(--murekkep);border-color:var(--cizgi)}
-.dugme.kucuk{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.dugme.kucuk{min-height:44px;padding:0 12px;font-size:14px;border-radius:10px}
 .dugme[disabled]{opacity:.45;cursor:not-allowed}
 .eylem{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .sonuc{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--cip2);font-size:15px}
@@ -122,7 +122,7 @@ a{color:var(--vurgu-metin)}
 .davet-kart span:first-child{color:var(--soluk)}
 .ornek{display:grid;gap:6px;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--cip2)}
 .ornek label{font-size:13px;color:var(--soluk)}
-.ornek select{min-height:40px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);padding:0 10px}
+.ornek select{min-height:44px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);padding:0 10px}
 .iki{display:grid;gap:14px;margin-top:14px}
 @media (min-width:640px){.iki{grid-template-columns:1fr 1fr}}
 .kutu-bas{font-size:13px;color:var(--soluk);margin:0 0 6px;display:flex;align-items:center;gap:6px}
