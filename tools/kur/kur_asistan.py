@@ -41,17 +41,13 @@ def gizlilik(metin):
 
 
 def robot_svg():
+    # TUR 6 (şef 7 Eki #147): ana sayfa sohbet düğmesi artık onaylı logo DOSYASINI taşır (img[data-rc-robot]); asistan aynısını birebir alır.
+    #   Zemine göre recla-logo-ana / -acik seçimi prototip/robot-mod.js'te (asistan.js sayfada yoksa yükler). Satır içi svg kopyası 0.
     t = (K / "index.html").read_text(encoding="utf-8")
-    m = re.search(r'<button[^>]*\bdata-sohbet\b[^>]*>(<svg[\s\S]*?</svg>)</button>', t)
+    m = re.search(r'<button[^>]*\bdata-sohbet\b[^>]*>(<img data-rc-robot [^>]*>)</button>', t)
     if not m:
-        sys.exit("DUR: index.html'de [data-sohbet] düğmesinin svg'si yok; robot simgesi elle çizilmez")
-    s = m.group(1)
-    for eski, yeni in (("sbmgkarekafa", "ra-mk"), ("sbmgkare0", "ra-m0"), ("sbmgkare1", "ra-m1")):
-        s = s.replace(eski, yeni)
-    s = s.replace('style="fill:#FFFFFF"', 'class="ra-kafa"')
-    if "sbmg" in s or "--pill" in s:
-        sys.exit("DUR: robot svg'sinde dönüştürülmemiş kimlik/değişken kaldı")
-    return s
+        sys.exit("DUR: index.html'de [data-sohbet] düğmesinde onaylı logo dosyası (img[data-rc-robot]) yok; robot simgesi elle çizilmez")
+    return m.group(1)
 
 
 def bilgi(src):

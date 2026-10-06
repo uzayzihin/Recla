@@ -171,6 +171,8 @@
       dugme.innerHTML = ROBOT; d.body.appendChild(dugme);
       if (location.hash === "#asistan") dugme.classList.add("ra-cikti"); else setTimeout(function () { dugme.classList.add("ra-cikti"); }, 6500);
     }
+    // onaylı logo dosyasının açık/koyu seçimi (robot-mod.js; devralınan ana sayfa düğmesi dahil) sayfada yoksa yüklenir
+    if (window.rcRobot) window.rcRobot.tara(); else if (!d.querySelector('script[src="/prototip/robot-mod.js"]')) { var rm = d.createElement("script"); rm.src = "/prototip/robot-mod.js"; d.head.appendChild(rm); }
     dugme.setAttribute("aria-expanded", "false"); dugme.setAttribute("aria-controls", "ra-panel"); dugme.setAttribute("aria-haspopup", "dialog");
     panelKur();
     // Yakalama evresinde: eski yer tutucunun tıklama dinleyicisi çalışmaz (ana sayfadaki düğme devralınınca).
