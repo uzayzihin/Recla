@@ -24,8 +24,13 @@
 --  · Patron yalnız aboneligim() ile kendi işletmesinin abonelik DURUMUNU görür. Tutar, para birimi,
 --    plan kodu, ödeme dönmez. Mağaza kuralı (plan-anlik/20261005-MAGAZA-PLANI-SONUC.md:12, :109):
 --    uygulamada fiyat 0. Çalışan ve rolsüz hesap 0 satır alır.
---  · IBAN numarası hiçbir sütunda yok. Yöntem yalnız 'IBAN' etiketi. Kanıt referansında IBAN biçimli
---    dizi RET (boşluklar atılarak ölçülür).
+--  · IBAN numarası hiçbir sütunda yok. Yöntem yalnız 'IBAN' etiketi. Serbest metin olan tek sütun
+--    kanit_ref: metinde_iban_var() harf/rakam dışını atar (boşluk · tire · nokta · eğik çizgi · alt çizgi ·
+--    NBSP), sonra (a) TR + 24 hane, (b) ülke kodu + kayıt uzunluğunda mod-97 geçerli IBAN, (c) ülke kodsuz
+--    24 hanelik TR gövdesi (rezerv hane 0 + 'TR' ile mod-97 geçerli) arar; biri varsa RET. Mod-97 ve ülke
+--    uzunluğu ISO 13616 [RESMİ, uzunluk tablosu bellekten; bu işte belgeyle karşılaştırılmadı]. EFT/FAST/dekont
+--    referansı gibi meşru metin geçer (sınama 70-73). plan sütunu rakam taşımaz.
+--    (Denetçi 152 ✗1: yalnız boşluk/tire atan süzgeç 7 kanaldan IBAN kabul ediyordu.)
 --  · Yazım: PCS yöneticisi security definer RPC'lerle; sunucu (service_role) doğrudan SELECT/INSERT/
 --    UPDATE. DELETE ve TRUNCATE her rolde RET (tetikleyici, ENABLE ALWAYS → replica kipinde de koşar).
 --    Düzeltme = durum değişimi.
@@ -38,11 +43,55 @@
 --  · İşletme silinirse kayıt kalmalı: owners'a yabancı anahtar on delete restrict.
 -- ============================================================================
 
+-- ── 0 · IBAN süzgeci (check kısıtlarından önce) ──────────────────────────────
+create or replace function iban_mod97_gecerli(p text) returns boolean
+language plpgsql immutable strict
+set search_path = pg_catalog
+as $$
+declare v text := substr(p, 5) || substr(p, 1, 4); r int := 0; c text; d text;
+begin
+  if p !~ '^[A-Z]{2}[0-9]{2}[0-9A-Z]{11,30}$' then return false; end if;
+  foreach c in array regexp_split_to_array(v, '') loop
+    d := case when c ~ '[0-9]' then c else (ascii(c) - 55)::text end;   -- A=10 … Z=35
+    r := ((r::bigint * (case when length(d) = 2 then 100 else 10 end) + d::int) % 97)::int;
+  end loop;
+  return r = 1;
+end $$;
+
+create or replace function metinde_iban_var(p text) returns boolean
+language plpgsql immutable strict
+set search_path = public, pg_catalog
+as $$
+declare
+  n text := upper(regexp_replace(p, '[^0-9A-Za-z]', '', 'g'));
+  -- ISO 13616 ülke uzunlukları (SWIFT IBAN Registry)
+  u jsonb := '{"AD":24,"AE":23,"AL":28,"AT":20,"AZ":28,"BA":20,"BE":16,"BG":22,"BH":22,"BI":27,"BR":29,"BY":28,
+    "CH":21,"CR":22,"CY":28,"CZ":24,"DE":22,"DJ":27,"DK":18,"DO":28,"EE":20,"EG":29,"ES":24,"FI":18,"FK":18,"FO":18,
+    "FR":27,"GB":22,"GE":22,"GI":23,"GL":18,"GR":27,"GT":28,"HR":21,"HU":28,"IE":22,"IL":23,"IQ":23,"IS":26,"IT":27,
+    "JO":30,"KW":30,"KZ":20,"LB":28,"LC":32,"LI":21,"LT":20,"LU":20,"LV":21,"LY":25,"MC":27,"MD":24,"ME":22,"MK":19,
+    "MN":20,"MR":27,"MT":31,"MU":30,"NI":28,"NL":18,"NO":15,"OM":23,"PK":24,"PL":28,"PS":29,"PT":25,"QA":29,"RO":24,
+    "RS":22,"RU":33,"SA":24,"SC":31,"SD":18,"SE":24,"SI":19,"SK":24,"SM":27,"SO":23,"ST":25,"SV":28,"TL":23,"TN":24,
+    "TR":26,"UA":29,"VA":22,"VG":24,"XK":20,"YE":30}';
+  i int; l int; w text;
+begin
+  if n ~ 'TR[0-9]{24}' then return true; end if;                       -- (a) TR yapısı (sağlama hanesi bozuk olsa da)
+  for i in 1 .. greatest(length(n) - 14, 0) loop                       -- (b) ülke kodlu, kayıt uzunluğunda, mod-97
+    l := (u ->> substr(n, i, 2))::int;
+    if l is not null and substr(n, i + 2, 2) ~ '^[0-9]{2}$' and i + l - 1 <= length(n)
+       and iban_mod97_gecerli(substr(n, i, l)) then return true; end if;
+  end loop;
+  for i in 1 .. greatest(length(n) - 23, 0) loop                       -- (c) ülke kodsuz TR gövdesi
+    w := substr(n, i, 24);
+    if w ~ '^[0-9]{24}$' and substr(w, 8, 1) = '0' and iban_mod97_gecerli('TR' || w) then return true; end if;
+  end loop;
+  return false;
+end $$;
+
 -- ── 1 · Tablolar ────────────────────────────────────────────────────────────
 create table if not exists abonelikler (
   id           uuid primary key default gen_random_uuid(),
   owner_id     uuid not null references owners (id) on delete restrict,
-  plan         text not null default 'taban' check (plan ~ '^[a-z0-9_]{2,40}$'),
+  plan         text not null default 'taban' check (plan ~ '^[a-z_]{2,40}$'),   -- rakam yok → IBAN taşıyamaz
   tutar        numeric(12, 2) not null check (tutar > 0),
   para_birimi  text not null default 'USD' check (para_birimi in ('USD', 'EUR', 'TRY')),
   donem        text not null default 'aylik' check (donem = 'aylik'),
@@ -67,9 +116,7 @@ create table if not exists odemeler (
   odeme_tarihi  date,
   yontem        text not null default 'IBAN' check (yontem = 'IBAN'),
   durum         text not null default 'bekleniyor' check (durum in ('bekleniyor', 'alindi', 'iade', 'iptal')),
-  kanit_ref     text check (kanit_ref is null or (
-                  length(kanit_ref) between 1 and 200
-                  and upper(regexp_replace(kanit_ref, '[\s-]', '', 'g')) !~ '[A-Z]{2}[0-9]{2}[0-9A-Z]{12,30}')),
+  kanit_ref     text check (kanit_ref is null or (length(kanit_ref) between 1 and 200 and not metinde_iban_var(kanit_ref))),
   kaydeden      uuid,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now(),
@@ -92,6 +139,22 @@ create table if not exists pcs_money_in_izi (
   yapan_rol  text not null,
   zaman      timestamptz not null default clock_timestamp()
 );
+
+-- ── 1b · Başka göçün olay tetiğinin taktığı yazım izi (PR #118 0090) bu üç tabloda olmaz ──
+-- 0090'ın sunucu_yazim_izi_yeni_tablo_trg'si CREATE TABLE'da her yeni tabloya sunucu_yazim_izi_trg ·
+-- sunucu_bosaltma_izi_trg takar ve events'e yazar; events üyelere açık → çalışan ödeme olayını görürdü
+-- (denetçi 152 ✗2: birleşik ağaçta 4 olay). Burada düşürülür; yapı denetimi yabancı tetik 0 ister.
+do $$
+declare r record; n int := 0;
+begin
+  for r in select tgname, tgrelid::regclass as t from pg_trigger
+            where tgrelid in ('abonelikler'::regclass, 'odemeler'::regclass, 'pcs_money_in_izi'::regclass)
+              and not tgisinternal and tgname like 'sunucu\_%' loop
+    execute format('drop trigger %I on %s', r.tgname, r.t);
+    n := n + 1;
+  end loop;
+  raise notice '0101: başka göçün yazım izi tetiği düşürüldü: %', n;
+end $$;
 
 -- ── 2 · Silme yok · iz tetikleyicileri ──────────────────────────────────────
 create or replace function pcs_money_in_silme_yok() returns trigger
@@ -328,6 +391,8 @@ revoke all on abonelikler, odemeler, pcs_money_in_izi from public, anon, authent
 grant select, insert, update on abonelikler, odemeler to service_role;
 grant select on pcs_money_in_izi to service_role;
 
+revoke all on function iban_mod97_gecerli(text) from public, anon;
+revoke all on function metinde_iban_var(text) from public, anon;
 revoke all on function pcs_money_in_silme_yok() from public, anon, authenticated, service_role;
 revoke all on function pcs_money_in_guncel() from public, anon, authenticated, service_role;
 revoke all on function pcs_money_in_iz() from public, anon, authenticated, service_role;
@@ -379,6 +444,20 @@ begin
        ('abonelikler_silme_yok_trg', 'abonelikler_bosaltma_yok_trg', 'odemeler_silme_yok_trg', 'odemeler_bosaltma_yok_trg',
         'pcs_money_in_izi_degismez_trg', 'pcs_money_in_izi_bosaltma_yok_trg', 'abonelikler_iz_trg', 'odemeler_iz_trg')) <> 8 then
     v_eksik := v_eksik || 'tetikleyici eksik'::text;
+  end if;
+  if exists (select 1 from pg_trigger
+              where tgrelid in ('abonelikler'::regclass, 'odemeler'::regclass, 'pcs_money_in_izi'::regclass)
+                and not tgisinternal and tgname not in
+                  ('abonelikler_guncel_trg', 'odemeler_guncel_trg', 'abonelikler_iz_trg', 'odemeler_iz_trg',
+                   'abonelikler_silme_yok_trg', 'abonelikler_bosaltma_yok_trg', 'odemeler_silme_yok_trg',
+                   'odemeler_bosaltma_yok_trg', 'pcs_money_in_izi_degismez_trg', 'pcs_money_in_izi_bosaltma_yok_trg')) then
+    v_eksik := v_eksik || 'yabancı tetik (events''e iz akıtabilir)'::text;
+  end if;
+  -- Süzgeç öz sınaması (sentetik IBAN'lar, gerçek hesap değil)
+  if not (metinde_iban_var('TR28 0009.9000/0000_0000' || chr(160) || '1234 56') and metinde_iban_var('280009900000000000123456')
+          and metinde_iban_var('de66 0000 0000 0000 0000 42') and not metinde_iban_var('EFT20261006AB12345678')
+          and not metinde_iban_var('Dekont 20261006 000123456789')) then
+    v_eksik := v_eksik || 'IBAN süzgeci'::text;
   end if;
   if pg_get_function_result('aboneligim()'::regprocedure) ~* '(tutar|para_birimi|plan|odeme|kanit)' then
     v_eksik := v_eksik || 'aboneligim durum dışı sütun döner'::text;

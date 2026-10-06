@@ -32,11 +32,22 @@ begin
     end if;
   end;
 end $$;
+-- Beklenen kabul: komut hatasız koşmalı; etkisi yine geri alınır (sayımları bozmaz).
+create or replace function pg_temp.kabul(p_no int, p_ad text, p_sql text)
+returns void language plpgsql as $$
+begin
+  begin
+    execute p_sql;
+    raise exception '__gecti__';
+  exception when others then
+    insert into _b values (p_no, p_ad, sqlerrm = '__gecti__', case when sqlerrm = '__gecti__' then 'kabul' else sqlstate || ' ' || sqlerrm end);
+  end;
+end $$;
 create or replace function pg_temp.kimlik(k text) returns void language sql as $$
   select set_config('request.jwt.claim.sub', coalesce(pg_temp.d(k), ''), true);
   select set_config('request.jwt.claim.role', 'authenticated', true);
 $$;
-grant execute on function pg_temp.u(text), pg_temp.d(text), pg_temp.ret(int, text, text, text, text), pg_temp.kimlik(text)
+grant execute on function pg_temp.u(text), pg_temp.d(text), pg_temp.ret(int, text, text, text, text), pg_temp.kabul(int, text, text), pg_temp.kimlik(text)
   to anon, authenticated, service_role;
 
 insert into _d values
@@ -95,9 +106,26 @@ select pg_temp.ret(10, 'kanıt referansında IBAN biçimli dizi RET',
   format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'TR' || repeat('0', 24)), '23514');
 select pg_temp.ret(11, 'boşluklu IBAN biçimi de RET',
   format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'dekont TR00 0000 0000 0000 0000 0000 00'), '23514');
-select pg_temp.ret(12, 'yabancı IBAN biçimi (tireli) de RET',
-  format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'DE00-0000-0000-0000-0000-00'), '23514');
+select pg_temp.ret(12, 'yabancı IBAN (tireli, mod-97 geçerli sentetik) RET',
+  format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'DE66-0000-0000-0000-0000-42'), '23514');
+-- Denetçi 152 ✗1 kanalları (sentetik IBAN TR28 0009 9000 0000 0000 1234 56 · DE66 0000 0000 0000 0000 42; gerçek hesap değil)
+insert into _d values ('tr', 'TR280009900000000000123456');
+select pg_temp.ret(59, 'noktalı IBAN RET', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'TR28.0009.9000.0000.0000.1234.56'), '23514');
+select pg_temp.ret(60, 'eğik çizgili IBAN RET', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'TR28/0009/9000/0000/0000/1234/56'), '23514');
+select pg_temp.ret(61, 'alt çizgili IBAN RET', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'TR28_0009_9000_0000_0000_1234_56'), '23514');
+select pg_temp.ret(62, 'NBSP ayraçlı IBAN RET', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, replace('TR28 0009 9000 0000 0000 1234 56', ' ', chr(160))), '23514');
+select pg_temp.ret(63, 'ülke kodsuz 24 hane RET', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'hesap 280009900000000000123456'), '23514');
+select pg_temp.ret(64, '''IBAN:'' önekli bitişik RET', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'IBAN:' || pg_temp.d('tr')), '23514');
+select pg_temp.ret(65, 'plan sütunu IBAN taşıyamaz (rakam RET)', format('select pcs_abonelik_ac(%L, 5000, %L, current_date, %L)', pg_temp.d('C'), 'USD', lower(pg_temp.d('tr'))), '23514');
+select pg_temp.ret(68, 'yabancı IBAN (küçük harf, boşluklu, mod-97) RET', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'de66 0000 0000 0000 0000 42'), '23514');
+select pg_temp.ret(69, 'TR yapısı sağlama hanesi bozuk olsa da RET', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'TR99 0009 9000 0000 0000 1234 56'), '23514');
+-- Ters yön: meşru referanslar geçer (denetçi I12-I14 + Türkçe açıklama)
+select pg_temp.kabul(70, 'FAST-2026-000123 kabul', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'FAST-2026-000123'));
+select pg_temp.kabul(71, 'EFT20261006AB12345678 kabul', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'EFT20261006AB12345678'));
+select pg_temp.kabul(72, 'Dekont 20261006 000123456789 kabul', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'Dekont 20261006 000123456789'));
+select pg_temp.kabul(73, 'Türkçe havale açıklaması kabul', format('select pcs_odeme_kaydet(%L, %L, %L, %L, %L)', pg_temp.d('abA'), '2026-09-01', 'bekleniyor', null, 'Havale açıklaması: ŞUBAT 2026 · 5.000 USD · ref 20261006123456'));
 insert into _d select 'odB1', pcs_odeme_kaydet(pg_temp.u('abB'), '2026-10-15')::text;
+select pg_temp.ret(66, 'işaretlerken noktalı IBAN RET', format('select pcs_odeme_isaretle(%L, %L, %L, %L)', pg_temp.d('odB1'), 'alindi', '2026-10-16', 'TR28.0009.9000.0000.0000.1234.56'), '23514');
 reset role;
 insert into _b select 8, 'yönetici "alındı" işaretler → abonelik acik (ödeme ayrı tabloda, yöntem IBAN, IBAN numarası yok)',
   (select durum from abonelikler where id = pg_temp.u('abA')) = 'acik'
@@ -221,6 +249,9 @@ insert into _b select 46, 'sunucu ödemeleri okur ve doğrudan bekleyen ödeme y
 select pg_temp.ret(47, 'sunucu ödemeyi başka işletmeye bağlayamaz (abonelik A · işletme B)',
   format('insert into odemeler (abonelik_id, owner_id, tutar, para_birimi, donem_ayi) values (%L, %L, 1, %L, %L)',
          pg_temp.d('abA'), pg_temp.d('B'), 'USD', '2026-12-01'), '23503');
+select pg_temp.ret(67, 'sunucu doğrudan yazsa da noktalı IBAN RET',
+  format('insert into odemeler (abonelik_id, owner_id, tutar, para_birimi, donem_ayi, kanit_ref) values (%L, %L, 1, %L, %L, %L)',
+         pg_temp.d('abA'), pg_temp.d('A'), 'USD', '2026-12-01', 'TR28.0009.9000.0000.0000.1234.56'), '23514');
 select pg_temp.ret(48, 'sunucu ödeme silemez (tablo yetkisi yok; tetikleyiciden önce)', 'delete from odemeler', '42501', 'permission denied%');
 select pg_temp.ret(49, 'sunucu izi değiştiremez', 'update pcs_money_in_izi set yapan_rol = ''x''', '42501');
 select pg_temp.ret(50, 'sunucu iz yazamaz (iz yalnız tetikleyiciden)',
@@ -254,7 +285,25 @@ insert into _b select 57, 'iz: sunucunun doğrudan yazımı yapan_rol = service_
 insert into _b select 58, 'events''e abonelik/ödeme izi düşmez (events bütün üyelere açık)',
   count(*) = 0, coalesce(string_agg(type, ','), '0')
   from events where owner_id in (pg_temp.u('A'), pg_temp.u('B'))
-   and (type ilike '%abonelik%' or type ilike '%odeme%' or type ilike '%money%' or payload::text ~ '(tutar|DEKONT)');
+   and (type ilike '%abonelik%' or type ilike '%odeme%' or type ilike '%money%' or payload::text ~ '(tutar|DEKONT|abonelikler|odemeler|pcs_money_in_izi)');
+insert into _b select 74, 'iz tablosunda IBAN 0 (kanıt ve plan alanları, önce/sonra)',
+  count(*) = 0, count(*)::text from pcs_money_in_izi
+ where metinde_iban_var(coalesce(yeni ->> 'kanit_ref', '')) or metinde_iban_var(coalesce(eski ->> 'kanit_ref', ''))
+    or coalesce(yeni ->> 'plan', '') ~ '[0-9]';
+insert into _b select 77, '3 tabloda yabancı tetik yok (başka göçün yazım izi events''e akmaz)',
+  count(*) = 0, coalesce(string_agg(tgname, ','), '0') from pg_trigger
+ where tgrelid in ('abonelikler'::regclass, 'odemeler'::regclass, 'pcs_money_in_izi'::regclass)
+   and not tgisinternal and tgname like 'sunucu\_%';
+set local role authenticated; select pg_temp.kimlik('cA');
+insert into _b select 75, 'çalışan events''te ödeme/abonelik olayı görmez',
+  count(*) = 0, count(*)::text from events
+ where payload::text ~ '(abonelikler|odemeler|pcs_money_in_izi|tutar|kanit_ref)' or type ilike '%odeme%' or type ilike '%abonelik%';
+reset role;
+set local role authenticated; select pg_temp.kimlik('pA');
+insert into _b select 76, 'patron events''te ödeme/abonelik olayı görmez (yalnız aboneligim durumu)',
+  count(*) = 0, count(*)::text from events
+ where payload::text ~ '(abonelikler|odemeler|pcs_money_in_izi|tutar|kanit_ref)' or type ilike '%odeme%' or type ilike '%abonelik%';
+reset role;
 
 -- ── Sonuç
 \echo
@@ -265,8 +314,8 @@ do $$
 declare v_top int; v_kir int;
 begin
   select count(*), count(*) filter (where not gecti) into v_top, v_kir from _b;
-  if v_kir > 0 or v_top < 58 then
-    raise exception '0101 ❌ PCS MONEY IN sınaması: % kırmızı / % (beklenen 58)', v_kir, v_top;
+  if v_kir > 0 or v_top < 77 then
+    raise exception '0101 ❌ PCS MONEY IN sınaması: % kırmızı / % (beklenen 77)', v_kir, v_top;
   end if;
   raise notice '0101 ✅ PCS MONEY IN sınaması % / % (patron yalnız durum · patron/çalışan ödeme 0 · IBAN 0 · silme 0 · iz events dışında)', v_top - v_kir, v_top;
 end $$;

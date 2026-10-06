@@ -1,7 +1,7 @@
 // 0101 PCS B2B MONEY IN kaydı (abonelik · ödeme ayrı tablo · yönetici RPC · iz) · durağan kilit.
 //
 // Davranış sınaması veritabanında: supabase/tests/pcs_abonelik_odeme_sinama.{py,sql} (calistir.sh koşar,
-// 58 satır, 15 mutasyonla kırmızısı ölçüldü). Bu dosya veritabanısız ağaçta da koşar ve şunları kilitler:
+// 77 satır, mutasyonla kırmızısı ölçüldü). Bu dosya veritabanısız ağaçta da koşar ve şunları kilitler:
 // IBAN numarası sütunu 0 · kanıt referansında IBAN deseni RET · üç tabloya anon/authenticated yetkisi 0 ·
 // patronun okuyucusu yalnız durum döner · ödeme izi events'e yazılmaz · owners/plan sütunlarına dokunulmaz ·
 // her fonksiyon anon'dan geri alınır · sunucuya silme yok · sınama tam yığına bağlı.
@@ -27,12 +27,16 @@ test('göç canlıya uygulanmadı diye işaretli, 0098 yardımcılarına bağlı
   assert.match(KOD, /isletme_rolu\(a\.owner_id\) = 'patron'/);
 });
 
-test('IBAN numarası tutan sütun yok; kanıt referansında IBAN deseni (boşluk/tire atılarak) RET', () => {
+test('IBAN numarası tutan sütun yok; kanıt referansı harf/rakam dışı atılıp TR yapısı + mod-97 ile süzülür; plan rakamsız', () => {
   for (const m of KOD.matchAll(/create table if not exists (\w+) \(([\s\S]*?)\n\);/g)) {
     assert.doesNotMatch(m[2], /^\s*\w*iban\w*\s/im, `${m[1]} tablosunda IBAN sütunu`);
   }
   assert.match(KOD, /yontem\s+text not null default 'IBAN' check \(yontem = 'IBAN'\)/);
-  assert.match(KOD, /upper\(regexp_replace\(kanit_ref, '\[\\s-\]', '', 'g'\)\) !~ '\[A-Z\]\{2\}\[0-9\]\{2\}\[0-9A-Z\]\{12,30\}'/);
+  assert.match(KOD, /kanit_ref\s+text check \(kanit_ref is null or \(length\(kanit_ref\) between 1 and 200 and not metinde_iban_var\(kanit_ref\)\)\)/);
+  assert.match(KOD, /upper\(regexp_replace\(p, '\[\^0-9A-Za-z\]', '', 'g'\)\)/, 'harf/rakam dışı atılmıyor');
+  assert.match(KOD, /if n ~ 'TR\[0-9\]\{24\}' then return true;/, 'TR yapısı');
+  assert.match(KOD, /iban_mod97_gecerli\('TR' \|\| w\)/, 'ülke kodsuz TR gövdesi');
+  assert.match(KOD, /plan\s+text not null default 'taban' check \(plan ~ '\^\[a-z_\]\{2,40\}\$'\)/, 'plan rakam alabiliyor');
 });
 
 test('üç tabloya anon/authenticated hiçbir yetki verilmez; politika yok; sunucuya silme yok', () => {
@@ -75,17 +79,22 @@ test('silme/boşaltma tetikleyicileri ENABLE ALWAYS; işletme silinince kayıt k
   assert.match(KOD, /foreign key \(abonelik_id, owner_id\) references abonelikler \(id, owner_id\) on delete restrict/);
 });
 
+test('başka göçün yazım izi tetiği (sunucu_*) 3 tabloda düşürülür ve yapı denetimi yabancı tetiği sayar', () => {
+  assert.match(KOD, /tgname like 'sunucu\\_%'[\s\S]*?execute format\('drop trigger %I on %s'/);
+  assert.match(KOD, /yabancı tetik \(events''e iz akıtabilir\)/);
+});
+
 test('her yeni fonksiyon public/anon\'dan geri alınır', () => {
   const adlar = [...KOD.matchAll(/create or replace function (\w+)\s*\(/g)].map((m) => m[1]);
-  assert.ok(adlar.length >= 11, `beklenenden az fonksiyon: ${adlar.length}`);
+  assert.ok(adlar.length >= 13, `beklenenden az fonksiyon: ${adlar.length}`);
   for (const ad of adlar) {
     assert.match(KOD, new RegExp(`revoke all on function ${ad}\\([^)]*\\) from public, anon`), ad);
   }
 });
 
-test('davranış sınaması tam yığına bağlı ve 58 satır bekler', () => {
+test('davranış sınaması tam yığına bağlı ve 77 satır bekler', () => {
   assert.match(CALISTIR, /pcs_abonelik_odeme_sinama\.py/);
   assert.match(CALISTIR, /\[ "\$ab_kod" -eq 0 \]/);
-  assert.match(SINAMA, /v_top < 58/);
+  assert.match(SINAMA, /v_top < 77/);
   assert.match(SINAMA, /^rollback;\s*$/m);
 });

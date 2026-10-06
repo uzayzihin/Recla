@@ -3,7 +3,7 @@
 
 Yalıtılmış veritabanı (<DB>_abonelik): shim → Supabase varsayılan yetkileri (canlıda anon/authenticated
 public şemadaki her yeni tablo ve fonksiyon için "grant all" alır; göçün revoke'ları ancak böyle sınanır)
-→ TÜM göçler (sort -V) → pcs_abonelik_odeme_sinama.sql (tek işlem, ROLLBACK). Çıkış 0 = 58/58 yeşil.
+→ TÜM göçler (sort -V) → pcs_abonelik_odeme_sinama.sql (tek işlem, ROLLBACK). Çıkış 0 = 77/77 yeşil.
 Kalıp: isletme_uyelik_sinama.py. Kullanım: pcs_abonelik_odeme_sinama.py [DB]
 """
 import os, re, shlex, subprocess, sys
