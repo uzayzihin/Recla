@@ -140,7 +140,7 @@ PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/isletme_uyelik_sina
 uy_kod=${PIPESTATUS[0]}
 
 echo
-echo "▸ yapay zekâ harcama kapısı sınaması (0100: kill switch · yol başına günlük koşu tavanı · işletme/platform \$ · koşu kaydı · eşzamanlılık; yalıtılmış DB + ROLLBACK)"
+echo "▸ yapay zekâ harcama kapısı sınaması (0102: kill switch · yol başına günlük koşu tavanı · işletme/platform \$ · koşu kaydı · eşzamanlılık; yalıtılmış DB + ROLLBACK)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/ai_harcama_sinama.py" "$DB" | tail -40
 ai_kod=${PIPESTATUS[0]}
 

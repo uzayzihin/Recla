@@ -170,7 +170,7 @@ test("kapsam: index.ts'te her Anthropic çağrısı kapı değişkeninden, modü
   for (const { s, i } of cagriSatirlari) {
     assert.match(s, /\(?anthropic(!| as any\))?\.messages\./, `satır ${i + 1}: alıcı 'anthropic' değil`);
     const geri = satirlar.slice(Math.max(0, i - 80), i).join("\n");
-    // G20: kapı async (harcama kapısı, 0100) → await + rol + max_tokens; /chat turu tek koşu (chatKosu).
+    // G20: kapı async (harcama kapısı, 0102) → await + rol + max_tokens; /chat turu tek koşu (chatKosu).
     assert.match(geri, /(const anthropic|chatKosu) = .*await anthropicKapi\("[a-zA-Z-]+", \{/, `satır ${i + 1}: kapı bağlaması yok`);
   }
   // G20: kapı çağrılarının hepsi await'li ve rol + maxTokens taşır (işletme günlük $ tavanı + koşu kaydı).

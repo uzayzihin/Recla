@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0100 · YAPAY ZEKÂ HARCAMA KAPISI — UYGULANMADI ('0100 evet' bekler)
+-- 0102 · YAPAY ZEKÂ HARCAMA KAPISI — UYGULANMADI ('0102 evet' bekler)
 -- =============================================================================
 -- G20 (6 Eki 2026, fiş 20261006-0212). Recla'nın parasını harcayan her yapay zekâ çağrısı
 -- (claude-proxy Anthropic yolları + n8n Cron Follow-up) bu dosyadaki TEK veritabanı kapısından geçer:
@@ -7,15 +7,23 @@
 --   ai_kosu_ac()       koşu açmadan önce, işlem kilidi altında: kill switch · yol başına günlük koşu
 --                      tavanı · işletme günlük $ · platform günlük $ · istek başı en kötü $ → izin/ret.
 --                      İzinde 'ai.kosu', retde 'ai.ret' satırı events'e yazılır (ikisi de denetim izi).
---   ai_istek_kaydet()  her model isteğinden SONRA: usage + resmi fiyatla $ + süre → 'ai.istek'.
+--   ai_istek_kaydet()  her model isteğinden SONRA: YALNIZ izin listesi (usd · jeton · çağrı · süre · sonuç +
+--                      kosu_id · yol · model); kişisel alan 0 → 'ai.istek'.
 --   ai_harcama_ozet()  bugünkü durum (düğme ekranı ve ölçüm için).
---   recla_ai_kill_switch() · recla_ai_kosu_tavani()  yalnız service_role; claude-proxy /admin/ai-kill
---                      ucu bunları YALNIZ girişli yönetici hesabıyla çağırır.
+--   ai_harcama_anahtari() · ai_kosu_tavani_ayarla()  #147 teshis_anahtari deseni: yalnız girişli PCS yönetici
+--                      (pcs_yonetici_mi, 0098) VE iki aşamalı doğrulanmış oturum (auth.jwt()->>'aal' = 'aal2').
+--   recla_kill_switch() platform çapı KAPATMA (0055 + #147 0100 sürümünün üst kümesi): ai_harcama_enabled de
+--                      kapanır → TEK panik düğmesi; açma bilinçli ve ayrı.
+--
+-- NUMARA: 0099 = #149 · 0100 = #147 (teshis_enabled · teshis_anahtari) · 0101 = D2 · bu 0102 (şef 6 Eki).
+-- #147'den ÖNCE ya da SONRA uygulanabilir: kısıt listesi teshis_enabled'ı da içerir, recla_kill_switch
+-- gövdesi #147'ninkini kapsar.
 --
 -- KAYNAK İZİ (ham ders satırı):
 --   a0GjG6td AI Graph Engineering 02-ALTYAZI-ASR-SES.txt:5428-5431 "make sure you have boundaries hard
 --     limits and make sure you audit everything … make sure you have a kill switch … not available to
---     everyone … make sure it's available to you … you have to log in to somewhere to press that kill switch"
+--     everyone … make sure it's available to you … you have to log in to somewhere to press that kill switch
+--     and that login must also have 2fa or mfa" → pcs_yonetici_mi() + aal2.
 --   a0GjG6td :5358-5360 "check how many tokens you still have in your account how much money you still
 --     have meaning can i still create this or not" → koşudan ÖNCE harcanan ölçülür.
 --   lX9YlG3M Loops For Agentic Systems ASR:226-227 "how many tokens will i allow this system to use how much
@@ -38,24 +46,24 @@
 --   drop function if exists ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric);
 --   drop function if exists ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int);
 --   drop function if exists ai_harcama_ozet(uuid);
---   drop function if exists recla_ai_kill_switch(boolean, text, text);
---   drop function if exists recla_ai_kosu_tavani(int, text, text);
+--   drop function if exists ai_harcama_anahtari(boolean, text);
+--   drop function if exists ai_kosu_tavani_ayarla(int, text);
 --   delete from platform_flags where key in ('ai_harcama_enabled','ai_gunluk_kosu_tavani');
---   (kısıtı 0055 hâline döndür)
+--   (kısıtı ve recla_kill_switch'i önceki göçün hâline döndür: #147 uygulandıysa 0100, değilse 0055)
 -- =============================================================================
 
 -- ── 1 · platform_flags: iki yeni bilinen anahtar ─────────────────────────────
 alter table platform_flags drop constraint if exists platform_flags_bilinen_anahtar;
 alter table platform_flags add constraint platform_flags_bilinen_anahtar
   check (key in ('send_enabled','outreach_engine_enabled',
-                 'call_engine_enabled','lead_search_enabled',
+                 'call_engine_enabled','lead_search_enabled','teshis_enabled',
                  'ai_harcama_enabled','ai_gunluk_kosu_tavani'));
 
 insert into platform_flags (key, value, reason) values
   ('ai_harcama_enabled',    'true'::jsonb,
-   '0100: Recla parasıyla yapay zekâ çağrısı açık. Kapat: /admin/ai-kill (girişli yönetici) · a0GjG6td :5428-5431'),
+   '0102: Recla parasıyla yapay zekâ çağrısı açık. Kapat: ai_harcama_anahtari(false, sebep) (PCS yönetici + aal2) ya da recla_kill_switch(false, sebep) · a0GjG6td :5428-5431'),
   ('ai_gunluk_kosu_tavani', '1'::jsonb,
-   '0100: ilk canlı koşu, yol başına günde 1 (YV7bVCQO ASR:48 "temporarily to 1 and run the workflow once"); ölçtükten sonra /admin/ai-kill ile yükselt')
+   '0102: ilk canlı koşu, yol başına günde 1 (YV7bVCQO ASR:48 "temporarily to 1 and run the workflow once"); ölçtükten sonra ai_kosu_tavani_ayarla(n, sebep) ile yükselt')
 on conflict (key) do nothing;
 
 create index if not exists events_ai_harcama_idx on events (type, created_at desc)
@@ -114,9 +122,9 @@ begin
 
   select count(*)::int into yol_bugun
     from events e where e.type = 'ai.kosu' and e.created_at >= v_basi and e.payload->>'yol' = p_yol;
-  select coalesce(sum((e.payload->>'cost_usd')::numeric), 0) into platform_harcanan
+  select coalesce(sum((e.payload->>'usd')::numeric), 0) into platform_harcanan
     from events e where e.type = 'ai.istek' and e.created_at >= v_basi;
-  select coalesce(sum((e.payload->>'cost_usd')::numeric), 0) into isletme_harcanan
+  select coalesce(sum((e.payload->>'usd')::numeric), 0) into isletme_harcanan
     from events e where e.type = 'ai.istek' and e.created_at >= v_basi and e.owner_id is not distinct from p_owner_id;
   kosu_tavani := v_tavan;
 
@@ -151,18 +159,21 @@ begin
 end $$;
 
 comment on function ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric) is
-  '0100: Recla parasıyla yapay zekâ koşusu açmadan önce TEK karar (kill switch · yol başı günlük koşu · '
+  '0102: Recla parasıyla yapay zekâ koşusu açmadan önce TEK karar (kill switch · yol başı günlük koşu · '
   'platform/işletme günlük $ · istek başı en kötü $). İzin → ai.kosu, ret → ai.ret. Fail-closed.';
 
 
--- ── 4 · ai_istek_kaydet — her istekten SONRA maliyet ────────────────────────
+-- ── 4 · ai_istek_kaydet — her istekten SONRA maliyet, YALNIZ izin listesi ────
+-- Kayıt alanları: kosu_id · yol · model · usd · jeton {girdi, onbellek_yazma, onbellek_okuma, cikti} · cagri (1)
+-- · sure_ms · sonuc ('tamam' | 'hata' | 'yarida'). Model cevabı, istem, işletme/lead adı, IP YAZILMAZ: jeton
+-- nesnesi yalnız dört sayısal alandan yeniden kurulur, gelen başka anahtar düşer (#147 teshis_kosu_kaydet deseni).
 create or replace function ai_istek_kaydet(
   p_kosu_id   bigint,
   p_owner_id  uuid,
   p_yol       text,
   p_model     text,
-  p_usage     jsonb,
-  p_cost_usd  numeric,
+  p_jeton     jsonb,
+  p_usd       numeric,
   p_sonuc     text,
   p_sure_ms   int
 )
@@ -171,14 +182,23 @@ language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
+declare v_jeton jsonb := '{}'::jsonb; k text;
 begin
   if p_kosu_id is null or not exists (select 1 from events where id = p_kosu_id and type = 'ai.kosu') then
     raise exception 'ai_istek_kaydet: açık koşu yok (kosu_id %)', p_kosu_id using errcode = 'raise_exception';
   end if;
+  if p_usd is null or p_usd < 0 or coalesce(p_sonuc, '') not in ('tamam', 'hata', 'yarida') then
+    raise exception 'ai_istek_kaydet: geçersiz kayıt (usd ≥ 0 · sonuc tamam/hata/yarida)' using errcode = '22023';
+  end if;
+  foreach k in array array['girdi', 'onbellek_yazma', 'onbellek_okuma', 'cikti'] loop
+    if jsonb_typeof(p_jeton -> k) = 'number' then
+      v_jeton := v_jeton || jsonb_build_object(k, greatest(0, (p_jeton ->> k)::numeric)::bigint);
+    end if;
+  end loop;
   return log_event(p_owner_id, 'ai.istek', null,
-    jsonb_build_object('kosu_id', p_kosu_id, 'yol', p_yol, 'model', p_model,
-                       'usage', coalesce(p_usage, '{}'::jsonb), 'cost_usd', coalesce(p_cost_usd, 0),
-                       'sonuc', coalesce(p_sonuc, 'bilinmiyor'), 'sure_ms', p_sure_ms),
+    jsonb_build_object('kosu_id', p_kosu_id, 'yol', left(p_yol, 40), 'model', left(p_model, 60),
+                       'usd', p_usd, 'jeton', v_jeton, 'cagri', 1, 'sure_ms', greatest(0, coalesce(p_sure_ms, 0)),
+                       'sonuc', p_sonuc),
     'system', case when p_sonuc = 'tamam' then 'info' else 'warn' end);
 end $$;
 
@@ -202,72 +222,144 @@ as $$
          (select value from platform_flags where key = 'ai_gunluk_kosu_tavani'),
          (select count(*)::int from events where type = 'ai.kosu' and created_at >= ai_gun_basi()),
          (select count(*)::int from events where type = 'ai.ret'  and created_at >= ai_gun_basi()),
-         (select coalesce(sum((payload->>'cost_usd')::numeric), 0) from events
+         (select coalesce(sum((payload->>'usd')::numeric), 0) from events
            where type = 'ai.istek' and created_at >= ai_gun_basi()),
          case when p_owner_id is null then null else
-           (select coalesce(sum((payload->>'cost_usd')::numeric), 0) from events
+           (select coalesce(sum((payload->>'usd')::numeric), 0) from events
              where type = 'ai.istek' and created_at >= ai_gun_basi() and owner_id = p_owner_id) end,
          ai_gun_basi();
 $$;
 
 
--- ── 6 · düğmeler (yalnız service_role; çağıran: claude-proxy /admin/ai-kill, girişli yönetici) ──
-create or replace function recla_ai_kill_switch(p_acik boolean, p_sebep text, p_kim text)
-returns table (onceki jsonb, simdiki jsonb)
+-- ── 6 · düğmeler · #147 teshis_anahtari deseni + iki aşamalı doğrulama ──────
+-- a0GjG6td ASR:5429-5431 "not available to everyone … available to you … log in to somewhere to press that kill
+-- switch and that login must also have 2fa or mfa": girişli PCS yönetici (pcs_yonetici_mi, 0098) VE oturum aal2.
+-- İkisinden biri yoksa RET (42501), sessiz geçiş yok. Her çevirme events'e (kim = auth.uid(), aal).
+create or replace function ai_yonetici_aal2_mi()
+returns boolean
+language sql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+  select pcs_yonetici_mi() and coalesce(auth.jwt() ->> 'aal', '') = 'aal2';
+$$;
+
+create or replace function ai_harcama_anahtari(p_acik boolean, p_sebep text)
+returns jsonb
 language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
+declare v_once jsonb;
 begin
-  if p_acik is null then raise exception 'ai kill switch: açık/kapalı zorunlu' using errcode = 'raise_exception'; end if;
-  if p_sebep is null or btrim(p_sebep) = '' or p_kim is null or btrim(p_kim) = '' then
-    raise exception 'ai kill switch çevirmek için SEBEP ve KİM zorunlu' using errcode = 'raise_exception';
+  if not pcs_yonetici_mi() then
+    raise exception 'yapay zekâ anahtarı yalnız girişli PCS yöneticiye açık' using errcode = '42501';
   end if;
-  select value into onceki from platform_flags where key = 'ai_harcama_enabled';
-  insert into platform_flags (key, value, reason, updated_at)
-       values ('ai_harcama_enabled', to_jsonb(p_acik), p_sebep || ' · ' || p_kim, now())
-  on conflict (key) do update set value = excluded.value, reason = excluded.reason, updated_at = now();
-  simdiki := to_jsonb(p_acik);
-  perform log_event(null, 'platform.ai_kill_switch', null,
-    jsonb_build_object('acik', p_acik, 'sebep', p_sebep, 'kim', p_kim, 'onceki', onceki),
+  if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
+    raise exception 'yapay zekâ anahtarı iki aşamalı doğrulanmış oturum (aal2) ister' using errcode = '42501';
+  end if;
+  if p_acik is null then
+    raise exception 'yapay zekâ anahtarı: açık/kapalı değeri zorunlu' using errcode = '22004';
+  end if;
+  if p_sebep is null or btrim(p_sebep) = '' then
+    raise exception 'yapay zekâ anahtarı çevirmek için SEBEP zorunlu — kim, neden, ne zaman' using errcode = '22023';
+  end if;
+  select value into v_once from platform_flags where key = 'ai_harcama_enabled';
+  insert into platform_flags (key, value, reason, updated_by, updated_at)
+       values ('ai_harcama_enabled', to_jsonb(p_acik), p_sebep, auth.uid(), now())
+  on conflict (key) do update set value = excluded.value, reason = excluded.reason,
+                                  updated_by = excluded.updated_by, updated_at = now();
+  perform log_event(null, 'platform.ai_harcama_anahtari', null,
+    jsonb_build_object('acik', p_acik, 'onceki', v_once, 'sebep', p_sebep, 'kullanici', auth.uid(), 'aal', auth.jwt() ->> 'aal'),
     'owner', case when p_acik then 'info' else 'critical' end);
-  return next;
+  return jsonb_build_object('anahtar', 'ai_harcama_enabled', 'onceki', v_once, 'simdiki', to_jsonb(p_acik));
 end $$;
 
-create or replace function recla_ai_kosu_tavani(p_tavan int, p_sebep text, p_kim text)
-returns table (onceki jsonb, simdiki jsonb)
+create or replace function ai_kosu_tavani_ayarla(p_tavan int, p_sebep text)
+returns jsonb
 language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
+declare v_once jsonb;
 begin
-  if p_tavan is null or p_tavan < 0 then raise exception 'koşu tavanı 0 ya da pozitif tam sayı' using errcode = 'raise_exception'; end if;
-  if p_sebep is null or btrim(p_sebep) = '' or p_kim is null or btrim(p_kim) = '' then
-    raise exception 'koşu tavanı değiştirmek için SEBEP ve KİM zorunlu' using errcode = 'raise_exception';
+  if not pcs_yonetici_mi() then
+    raise exception 'koşu tavanı yalnız girişli PCS yöneticiye açık' using errcode = '42501';
   end if;
-  select value into onceki from platform_flags where key = 'ai_gunluk_kosu_tavani';
-  insert into platform_flags (key, value, reason, updated_at)
-       values ('ai_gunluk_kosu_tavani', to_jsonb(p_tavan), p_sebep || ' · ' || p_kim, now())
-  on conflict (key) do update set value = excluded.value, reason = excluded.reason, updated_at = now();
-  simdiki := to_jsonb(p_tavan);
+  if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
+    raise exception 'koşu tavanı iki aşamalı doğrulanmış oturum (aal2) ister' using errcode = '42501';
+  end if;
+  if p_tavan is null or p_tavan < 0 then
+    raise exception 'koşu tavanı 0 ya da pozitif tam sayı' using errcode = '22023';
+  end if;
+  if p_sebep is null or btrim(p_sebep) = '' then
+    raise exception 'koşu tavanı değiştirmek için SEBEP zorunlu' using errcode = '22023';
+  end if;
+  select value into v_once from platform_flags where key = 'ai_gunluk_kosu_tavani';
+  insert into platform_flags (key, value, reason, updated_by, updated_at)
+       values ('ai_gunluk_kosu_tavani', to_jsonb(p_tavan), p_sebep, auth.uid(), now())
+  on conflict (key) do update set value = excluded.value, reason = excluded.reason,
+                                  updated_by = excluded.updated_by, updated_at = now();
   perform log_event(null, 'platform.ai_kosu_tavani', null,
-    jsonb_build_object('tavan', p_tavan, 'sebep', p_sebep, 'kim', p_kim, 'onceki', onceki), 'owner', 'warn');
-  return next;
+    jsonb_build_object('tavan', p_tavan, 'onceki', v_once, 'sebep', p_sebep, 'kullanici', auth.uid(), 'aal', auth.jwt() ->> 'aal'),
+    'owner', 'warn');
+  return jsonb_build_object('anahtar', 'ai_gunluk_kosu_tavani', 'onceki', v_once, 'simdiki', to_jsonb(p_tavan));
+end $$;
+
+-- ── 7 · recla_kill_switch: TEK panik düğmesi (0055 + #147 0100 sürümünün üst kümesi) ──
+-- Kapatırken (p_acik=false) teshis_enabled (#147) ve ai_harcama_enabled (bu göç) de kapanır; açma bilinçli ve
+-- ayrı (teshis_anahtari · ai_harcama_anahtari). Satırı olmayan anahtar etkilenmez (#147 uygulanmadan da doğru).
+create or replace function recla_kill_switch(p_acik boolean, p_sebep text)
+returns table (anahtar text, onceki jsonb, simdiki jsonb)
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare r record;
+begin
+  if p_sebep is null or btrim(p_sebep) = '' then
+    raise exception 'kill switch çevirmek için SEBEP zorunlu — kim, neden, ne zaman'
+      using errcode = 'raise_exception';
+  end if;
+
+  for r in
+    update platform_flags f
+       set value = to_jsonb(p_acik), reason = p_sebep, updated_at = now()
+     where f.key in ('send_enabled','outreach_engine_enabled','call_engine_enabled')
+        or (not p_acik and f.key in ('teshis_enabled', 'ai_harcama_enabled'))
+    returning f.key,
+              (select value from platform_flags o where o.key = f.key) as eski,
+              f.value as yeni
+  loop
+    anahtar := r.key; onceki := r.eski; simdiki := r.yeni;
+    return next;
+  end loop;
+
+  perform log_event(
+    null, 'platform.kill_switch',
+    null,
+    jsonb_build_object('acik', p_acik, 'sebep', p_sebep),
+    'owner',
+    case when p_acik then 'info' else 'critical' end);
 end $$;
 
 
--- ── 7 · yetkiler: kiracı ve anonim hiçbirine dokunamaz ───────────────────────
+-- ── 8 · yetkiler: anonim hiçbirine dokunamaz; kiracı yalnız iki düğmeyi çağırabilir (içeride yönetici + aal2) ──
 revoke all on function ai_gun_basi(timestamptz)                                              from public, anon, authenticated;
 revoke all on function ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric)     from public, anon, authenticated;
 revoke all on function ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int)   from public, anon, authenticated;
 revoke all on function ai_harcama_ozet(uuid)                                                  from public, anon, authenticated;
-revoke all on function recla_ai_kill_switch(boolean, text, text)                              from public, anon, authenticated;
-revoke all on function recla_ai_kosu_tavani(int, text, text)                                  from public, anon, authenticated;
+revoke all on function ai_yonetici_aal2_mi()                                                  from public, anon;
+revoke all on function ai_harcama_anahtari(boolean, text)                                     from public, anon;
+revoke all on function ai_kosu_tavani_ayarla(int, text)                                       from public, anon;
+revoke all on function recla_kill_switch(boolean, text)                                       from public, anon, authenticated;
 grant execute on function ai_gun_basi(timestamptz)                                            to service_role;
 grant execute on function ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric)  to service_role;
 grant execute on function ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int) to service_role;
 grant execute on function ai_harcama_ozet(uuid)                                               to service_role;
-grant execute on function recla_ai_kill_switch(boolean, text, text)                           to service_role;
-grant execute on function recla_ai_kosu_tavani(int, text, text)                               to service_role;
+grant execute on function ai_yonetici_aal2_mi()                                               to authenticated, service_role;
+grant execute on function ai_harcama_anahtari(boolean, text)                                  to authenticated, service_role;
+grant execute on function ai_kosu_tavani_ayarla(int, text)                                    to authenticated, service_role;
+grant execute on function recla_kill_switch(boolean, text)                                    to service_role;
 
-do $$ begin raise notice '0100 ✅ ai harcama kapısı (kill switch · koşu tavanı · $ tavanı · koşu kaydı) kuruldu'; end $$;
+do $$ begin raise notice '0102 ✅ ai harcama kapısı (kill switch · koşu tavanı · $ tavanı · koşu kaydı · aal2 düğme) kuruldu'; end $$;

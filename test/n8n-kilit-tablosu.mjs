@@ -69,15 +69,15 @@ export const PG_ESLEME = {
     ["{{ $('Webhook POST /channel-disconnect').item.json.body.type }}", "kar:channels.type"],
   ],
   "cron-followup.json :: Stale lead secimi (TR uyum filtreli)": [],
-  // G20 (6 Eki): Anthropic isteği 0100 harcama kapısından geçer; taslak metni maliyet düğümünden (boşsa yazılmaz).
-  "cron-followup.json :: Kapı: AI koşu aç (0100)": [
+  // G20 (6 Eki): Anthropic isteği 0102 harcama kapısından geçer; taslak metni maliyet düğümünden (boşsa yazılmaz).
+  "cron-followup.json :: Kapı: AI koşu aç (0102)": [
     ["$json.owner_id", "kar:owners.id"],
   ],
   "cron-followup.json :: Koşu kaydı (ai_istek_kaydet)": [
     ["$json.kosu_id", "fn:ai_istek_kaydet.p_kosu_id"],
     ["$('Stale lead secimi (TR uyum filtreli)').item.json.owner_id", "fn:ai_istek_kaydet.p_owner_id"],
-    ["JSON.stringify($json.usage)", "fn:ai_istek_kaydet.p_usage"],
-    ["$json.cost_usd", "fn:ai_istek_kaydet.p_cost_usd"],
+    ["JSON.stringify($json.jeton)", "fn:ai_istek_kaydet.p_jeton"],
+    ["$json.usd", "fn:ai_istek_kaydet.p_usd"],
     ["$json.sonuc", "fn:ai_istek_kaydet.p_sonuc"],
   ],
   "cron-followup.json :: messages.out (followup draft, drafted)": [

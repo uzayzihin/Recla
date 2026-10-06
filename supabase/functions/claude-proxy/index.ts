@@ -60,7 +60,7 @@ import { leadTaslakAlanlari, leadYanitAlanlari, maskeKur } from "./maske.js";
 import {
   GEMINI_EGITIM_UYARISI, geminiAnahtari, gunlukTavanUsd, kullanimMaliyetli, rolIstegi, rolModeli,
 } from "./model-rol.js";
-// G20 · Recla parasıyla giden her Anthropic isteği: kill switch · günlük koşu/$ tavanı · koşu kaydı (0100).
+// G20 · Recla parasıyla giden her Anthropic isteği: kill switch · günlük koşu/$ tavanı · koşu kaydı (0102).
 import { harcamaKapisiKur } from "./harcama-kapisi.js";
 // Uyum katmanı — İYS kapısı, m.8/2 yasal imza, KVKK adres filtresi.
 // owner_compliance 0047'den beri vardı ama bu dosya onu HİÇ okumuyordu.
@@ -182,7 +182,7 @@ const BRAVE_SEARCH_API_KEY = Deno.env.get("BRAVE_SEARCH_API_KEY") ?? "";
 // yalnız ANTHROPIC_FALLBACK_ENABLED === "true" ve anahtar varken istemci
 // döner; aksi halde null + "[anthropic-kilit]" günlük satırı. Varsayılan kapalı.
 const anthropicKapiHam = anthropicKapisiKur({ olustur: (apiKey) => new Anthropic({ apiKey }) });
-// G20 (6 Eki 2026): K41 açık olsa bile koşu veritabanı kararıyla açılır (0100 ai_kosu_ac): kill switch kapalı,
+// G20 (6 Eki 2026): K41 açık olsa bile koşu veritabanı kararıyla açılır (0102 ai_kosu_ac): kill switch kapalı,
 // yolun bugünkü koşusu tavanda, işletme/platform günlük $ dolu ya da karar okunamıyorsa istemci yok (null) →
 // çağıran mevcut ANTHROPIC_KAPALI_YANIT yoluna düşer. Her istek sonrası maliyet events'e (ai.istek).
 // a0GjG6td ASR:5428-5431 "boundaries hard limits … audit everything … kill switch" · lX9YlG3M ASR:395 "cost per run".
@@ -199,7 +199,7 @@ async function anthropicKapi(
 }
 
 // G20 · KILL SWITCH işletmenin kendi Gemini anahtarındaki yapay zekâyı da durdurur: para işletmenin, ama robot
-// "goes rogue or go south" (a0GjG6td ASR:5430) olursa durması gerekir. Bayrak 0100 platform_flags.ai_harcama_enabled;
+// "goes rogue or go south" (a0GjG6td ASR:5430) olursa durması gerekir. Bayrak 0102 platform_flags.ai_harcama_enabled;
 // satır yoksa / okunamazsa KAPALI (fail-closed). Düğme: /admin/ai-kill (girişli yönetici).
 async function aiAcikMi(): Promise<boolean> {
   try {
@@ -5622,33 +5622,35 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const resource = sub[0];
 
-  // G20 · YAPAY ZEKÂ KILL SWITCH — yalnız girişli yönetici (yukarıdaki JWT + SUPER_ADMIN_EMAILS kapısı).
-  // a0GjG6td ASR:5430-5431 "make sure you have a kill switch available not available to everyone … make sure it's
-  // available to you and easy so make sure you have to log in to somewhere to press that kill switch".
-  //   GET  → bugünkü durum (açık mı · koşu tavanı · koşu/ret sayısı · platform $)
-  //   POST { acik: false, sebep }        → Recla parasıyla + işletme anahtarıyla yapay zekâ çağrısı 0
-  //   POST { kosu_tavani: n, sebep }     → yol başına günlük koşu tavanı (ilk canlı koşu 1, YV7bVCQO ASR:48)
-  // Her çevirme events'e (platform.ai_kill_switch · platform.ai_kosu_tavani), kim = giriş e-postası.
+  // G20 · YAPAY ZEKÂ KILL SWITCH — #147 teshis_anahtari deseni (0102): girişli PCS yönetici VE iki aşamalı
+  // doğrulanmış oturum (aal2). a0GjG6td ASR:5430-5431 "make sure it's available to you and easy so make sure you have
+  // to log in to somewhere to press that kill switch and that login must also have 2fa or mfa".
+  // Çevirme KULLANICININ jetonuyla çağrılır (userClient): veritabanı pcs_yonetici_mi() + auth.jwt()->>'aal' = 'aal2'
+  // denetler; aal1 yönetici → 42501 → 403. Service anahtarıyla çevirme yolu yok. Platform çapı panik:
+  // recla_kill_switch(false, sebep) (gönderim + teşhis + yapay zekâ birlikte kapanır, kök anahtar).
+  //   GET  → bugünkü durum (açık mı · koşu tavanı · koşu/ret sayısı · platform $) · aal2 mi
+  //   POST { acik: false, sebep }    → ai_harcama_anahtari: Recla parasıyla + işletme anahtarıyla yapay zekâ çağrısı 0
+  //   POST { kosu_tavani: n, sebep } → ai_kosu_tavani_ayarla (ilk canlı koşu 1, YV7bVCQO ASR:48)
   if (resource === "ai-kill") {
     if (req.method === "GET") {
       const { data, error } = await admin.rpc("ai_harcama_ozet", { p_owner_id: null });
-      if (error) return err(`ai_harcama_ozet okunamadı (0100 uygulandı mı?): ${error.message}`, 503);
-      return json({ ok: true, durum: Array.isArray(data) ? data[0] : data });
+      if (error) return err(`ai_harcama_ozet okunamadı (0102 uygulandı mı?): ${error.message}`, 503);
+      const { data: aal2 } = await userClient.rpc("ai_yonetici_aal2_mi");
+      return json({ ok: true, durum: Array.isArray(data) ? data[0] : data, dugme_acik: aal2 === true });
     }
     if (req.method === "POST") {
       const sebep = typeof body?.sebep === "string" ? body.sebep.trim().slice(0, 300) : "";
       if (!sebep) return err("sebep zorunlu", 400);
+      let cagri: any = null;
       if (typeof body?.acik === "boolean") {
-        const { data, error } = await admin.rpc("recla_ai_kill_switch", { p_acik: body.acik, p_sebep: sebep, p_kim: email });
-        if (error) return err(error.message, 500);
-        return json({ ok: true, ai_harcama_enabled: Array.isArray(data) ? data[0] : data });
+        cagri = await userClient.rpc("ai_harcama_anahtari", { p_acik: body.acik, p_sebep: sebep });
+      } else if (Number.isInteger(body?.kosu_tavani) && body.kosu_tavani >= 0) {
+        cagri = await userClient.rpc("ai_kosu_tavani_ayarla", { p_tavan: body.kosu_tavani, p_sebep: sebep });
+      } else {
+        return err("acik (boolean) ya da kosu_tavani (0+ tam sayı) gerekli", 400);
       }
-      if (Number.isInteger(body?.kosu_tavani) && body.kosu_tavani >= 0) {
-        const { data, error } = await admin.rpc("recla_ai_kosu_tavani", { p_tavan: body.kosu_tavani, p_sebep: sebep, p_kim: email });
-        if (error) return err(error.message, 500);
-        return json({ ok: true, ai_gunluk_kosu_tavani: Array.isArray(data) ? data[0] : data });
-      }
-      return err("acik (boolean) ya da kosu_tavani (0+ tam sayı) gerekli", 400);
+      if (cagri.error) return err(cagri.error.message, cagri.error.code === "42501" ? 403 : 500);
+      return json({ ok: true, sonuc: cagri.data });
     }
     return err("method not allowed", 405);
   }

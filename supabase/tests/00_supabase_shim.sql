@@ -32,6 +32,13 @@ language sql stable as $$
   select nullif(current_setting('request.jwt.claim.email', true), '')
 $$;
 
+-- auth.jwt() — Supabase'in kendi tanımı gibi request.jwt.claims GUC'undan (jsonb). 0102 aal2 kapısı
+-- (auth.jwt()->>'aal' = 'aal2', iki aşamalı doğrulama) bunu okur; GUC yoksa boş nesne → kapı kapalı.
+create or replace function auth.jwt() returns jsonb
+language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$$;
+
 -- Supabase'de var olan roller
 do $$
 begin

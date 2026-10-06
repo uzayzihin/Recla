@@ -53,7 +53,7 @@ const DUSUNEN_EN_AZ_TOKEN = 16000;
 
 // ── G20 · HARCAMA TAVANLARI (6 Eki 2026) · TEK YER ──────────────────────────────────────────────────
 // Kaynak izi: HGrVMaJI Multiple Models Part 2 ASR:9 "Now your daily limit is controlled from one place."
-// $ değerleri yalnız burada; canlı düğmeler (kill switch · günlük koşu tavanı) platform_flags'te (0100).
+// $ değerleri yalnız burada; canlı düğmeler (kill switch · günlük koşu tavanı) platform_flags'te (0102).
 //
 // İstek başı token tavanı, model başına. lX9YlG3M Loops For Agentic Systems ASR:567-570 "how can you limit the
 // number of tokens used on each run … maximum number of tokens you can set". Çağıran fazlasını isterse kırpılır.
@@ -72,7 +72,7 @@ export function istekEnKotuUsd(model, maxTokens) {
   const t = Math.min(maxTokens ?? maxTokensTavani(model), maxTokensTavani(model));
   return Math.round(t * tarife.out / 1_000_000 * 100000) / 100000;
 }
-// En pahalı satır Opus 32.000 × 20 $/M = 0,64 $. SQL kopyası: 0100 ai_kosu_ac v_istek_tavan (test kilitler).
+// En pahalı satır Opus 32.000 × 20 $/M = 0,64 $. SQL kopyası: 0102 ai_kosu_ac v_istek_tavan (test kilitler).
 export const ISTEK_TAVAN_USD = 0.65;
 
 // Platform (Recla'nın Anthropic anahtarı) günlük $ tavanı, bütün işletmeler toplamı. lX9YlG3M ASR:226-227 "how many

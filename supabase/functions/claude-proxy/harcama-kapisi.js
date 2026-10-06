@@ -1,9 +1,11 @@
 // G20 (6 Eki 2026) · YAPAY ZEKÂ HARCAMA KAPISI. Recla'nın parasıyla giden her Anthropic isteği buradan geçer:
-//   1. koşu açılmadan önce veritabanında TEK karar (0100 ai_kosu_ac): kill switch · yol başına günlük koşu tavanı ·
+//   1. koşu açılmadan önce veritabanında TEK karar (0102 ai_kosu_ac): kill switch · yol başına günlük koşu tavanı ·
 //      işletme günlük $ · platform günlük $ · istek başı en kötü $. Karar okunamazsa RET (fail-closed).
 //   2. koşu açılınca istemci sarılır: yalnız açılan model ve max_tokens, koşu başı en çok KOSU_ISTEK_TAVANI istek.
-//   3. her istekten sonra usage + resmi fiyatla $ + süre events'e (0100 ai_istek_kaydet). Kayıt yazılamazsa sonraki
+//   3. her istekten sonra usage + resmi fiyatla $ + süre events'e (0102 ai_istek_kaydet). Kayıt yazılamazsa sonraki
 //      koşular açılmaz: denetimsiz harcama olmaz.
+//   Kayıt yalnız izin listesi: usd · jeton (4 sayı) · çağrı · süre · sonuç + kosu_id · yol · model (kişisel alan 0).
+//   Düğme 0102 ai_harcama_anahtari / ai_kosu_tavani_ayarla: girişli PCS yönetici + aal2 (a0GjG6td :5431 "2fa or mfa").
 //
 // Kaynak izi (ham ders satırı birebir):
 //   a0GjG6td AI Graph Engineering 02-ALTYAZI-ASR-SES.txt:5428-5429 "make sure you have boundaries hard limits and make
@@ -12,7 +14,7 @@
 //     that kill switch" → düğme claude-proxy /admin/ai-kill (girişli yönetici), değer platform_flags'te.
 //   lX9YlG3M Loops For Agentic Systems ASR:395 "we are not talking about the cost per prompt we are talking about the
 //     cost per run" → ai.kosu (koşu) + ai.istek (kosu_id ile) ayrı satır.
-//   YV7bVCQO OpenAI API (Paid) ASR:48 "set your daily limit temporarily to 1 and run the workflow once" → 0100
+//   YV7bVCQO OpenAI API (Paid) ASR:48 "set your daily limit temporarily to 1 and run the workflow once" → 0102
 //     ai_gunluk_kosu_tavani başlangıcı 1.
 //
 // Dış bağımlılık yok: Deno ve Node aynı dosyayı yükler (test/ai-harcama-kapisi.test.mjs).
@@ -31,6 +33,15 @@ export class HarcamaRetHatasi extends Error {
   }
 }
 
+/** Anthropic usage → kayıt jetonu: yalnız dört sayısal alan (kişisel/serbest alan taşımaz). */
+export function jetonlar(usage) {
+  const s = (v) => (Number.isFinite(v) && v >= 0 ? Math.round(v) : 0);
+  return {
+    girdi: s(usage?.input_tokens), onbellek_yazma: s(usage?.cache_creation_input_tokens),
+    onbellek_okuma: s(usage?.cache_read_input_tokens), cikti: s(usage?.output_tokens),
+  };
+}
+
 function varsayilanGunluk(o) {
   console.warn(`[ai-harcama] ${JSON.stringify(o)}`);
 }
@@ -47,7 +58,8 @@ export function harcamaKapisiKur({ rpc, saat = () => Date.now(), gunluk = varsay
     try {
       const { error } = await rpc("ai_istek_kaydet", {
         p_kosu_id: kosu.kosuId, p_owner_id: kosu.ownerId, p_yol: kosu.yol, p_model: kosu.model,
-        p_usage: u ?? {}, p_cost_usd: u?.cost_usd ?? 0, p_sonuc: sonuc, p_sure_ms: Math.max(0, saat() - t0),
+        // Yalnız izin listesi (0102 ai_istek_kaydet): jeton dört sayı + usd + sonuç + süre; model cevabı/istem yazılmaz.
+        p_jeton: jetonlar(usage), p_usd: u?.cost_usd ?? 0, p_sonuc: sonuc, p_sure_ms: Math.max(0, saat() - t0),
       });
       if (error) throw error;
     } catch (e) {
