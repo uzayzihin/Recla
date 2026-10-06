@@ -133,6 +133,9 @@
     //   /yatirimci: o sayfaya yalnız menü eklenir · /p/*: hazırlanmış örnek sayfa, tek eylem kuralı ·
     //   /teshis/*: form zaten gönderilmiş. /unsubscribe: listeden çıkma sayfası, satış çağrısı yok (TUR 3 · D3). /app ortak katmanı hiç almaz (kendi yan menüsü var).
     var CAGRI = {yol: "/#teshis-formu", tr: "Teşhis al", en: "Get the diagnosis"};
+    var SAG_YALNIZ_MENU = true;
+    // tek logo dosyası (hafıza recla-ana-logo: onaylı logo her yerde aynen; açık zeminde açık hâli, koyuda ana dosya)
+    var LOGO = '<picture class="pb2-logo-ana"><source media="(prefers-color-scheme: dark)" srcset="/prototip/recla-logo-ana.svg"><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"></picture>';
     function cagriYok() { return ana || y === "/yatirimci" || /^\/(p|teshis)(\/|$)/.test(y) || y === "/unsubscribe" || y === "/developers" || !!d.querySelector('[data-alt-cubuk] a[href$="#teshis-formu"]'); }
     function svg(ic, c) { return '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>'; }
     function bas() {
@@ -142,7 +145,8 @@
       h.__pb2 = 1;
       // sağ yuvarlak: menüdeki Giriş bağlantısının kopyası (aynı söz, aria-label olarak)
       var g = p.querySelector('a[href="/app"]'), gAd = g ? (g.querySelector("span") || g).textContent.trim() : "";
-      if (g) {
+      // TUR 4 DUR-DÜZELT (kullanıcı 6 Eki "sagdakinde sadece menu tusu"): sağda yalnız ≡ → giriş yuvarlağı ve "Teşhis al" çubuğa basılmaz (menüde durur)
+      if (g && !SAG_YALNIZ_MENU) {
         var s = d.createElement("a"); s.className = "pb2-sag"; s.href = "/app";
         s.setAttribute("aria-label", gAd);
         s.innerHTML = svg(KISI, "");
@@ -151,16 +155,21 @@
       // Tek /app çekmecesi (kullanıcı 6 Eki 14:2x "recla.app deyken sol üstte money in yazıyor ona tıkalyınca da geri recla.app/app side
       //   navigatörü açılmalı" · "kopyasını değil direkt aynınsını"): sol üstte "money in" → /app'in KENDİ çekmecesi (assets/app-cekmece.js
       //   /app'i çerçevede yalnız çekmecesiyle açar; kopya işaretleme 0). "recla.app menüsünü sağ tarafa koyacaksın" → .pb2-mi düzeni (css).
+      // DUR-DÜZELT (kullanıcı 6 Eki: "ekranda 2 tane menu cubugu istiyorum soldakinde logomuz ve menu tusu(.app/app) sagdakinde sadece menu tusu(.app)
+      //   her zaman her yerde ayni deneyimi istiyorum" · "logoyla beraber Recla yazacak zaten" · "Recla yazisi olacak altinda da kucuk MONEY IN engine
+      //   yazabilir"): solda logo + Recla + MONEY IN engine (→ recla.app) ve ≡ (/app çekmecesi soldan, assets/app-cekmece.js); sağda yalnız ≡.
       if (!h.querySelector("[data-app-cekmece]")) {
-        var mi = d.createElement("button"); mi.type = "button"; mi.className = "pb2-moneyin"; mi.textContent = "money in";
-        mi.setAttribute("data-app-cekmece", ""); mi.setAttribute("aria-controls", "app-cek"); mi.setAttribute("aria-expanded", "false");
-        h.insertBefore(mi, h.firstChild); h.classList.add("pb2-mi"); k.classList.add("pb2-mi");   // kök sınıfı: açık menü gövdeye taşınınca da sağdan
-        var ys = d.getElementById("app-cek-js");
+        var sol = d.createElement("div"); sol.className = "pb2-sol";
+        sol.innerHTML = '<a class="pb2-sol-marka" href="/" aria-label="Recla · ana sayfa">' + LOGO + '<span><b>Recla</b><small>MONEY IN engine</small></span></a>'
+          + '<button type="button" class="menu-dugme simge pb2-app-menu" data-app-cekmece aria-label="Menüyü aç" aria-controls="app-cek" aria-expanded="false">'
+          + '<svg class="pb2-uc" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button>';
+        h.insertBefore(sol, h.firstChild); h.classList.add("pb2-mi"); k.classList.add("pb2-mi");   // kök sınıfı: açık menü gövdeye taşınınca da sağdan
+        var mi = sol.querySelector("[data-app-cekmece]"), ys = d.getElementById("app-cek-js");
         if (!ys) { ys = d.createElement("script"); ys.id = "app-cek-js"; ys.src = "/assets/app-cekmece.js"; ys.defer = true; d.head.appendChild(ys); }
         mi.addEventListener("click", function () { if (!window.appCekmece) ys.addEventListener("load", function () { window.appCekmece.ac(mi); }, {once: true}); });
       }
       // Tek birincil çağrı: üst çubukta "Teşhis al" → ana sayfadaki teşhis formu (CAGRI_YOK kuralı aşağıda; çubukta aynı bağ varsa basılmaz)
-      if (!cagriYok() && !h.querySelector('a[href="' + CAGRI.yol + '"],a[href="#teshis-formu"]')) {
+      if (!SAG_YALNIZ_MENU && !cagriYok() && !h.querySelector('a[href="' + CAGRI.yol + '"],a[href="#teshis-formu"]')) {
         var cg = d.createElement("a"); cg.className = "pb2-cagri"; cg.href = CAGRI.yol;
         cg.innerHTML = '<span class="pb2-t" data-tr="' + esc(CAGRI.tr) + '" data-en="' + esc(CAGRI.en) + '">' + esc((k.lang || "tr").slice(0, 2) === "en" ? CAGRI.en : CAGRI.tr) + '</span>';
         h.insertBefore(cg, h.querySelector(".pb2-sag") || p);
@@ -388,6 +397,21 @@
     });
     d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); altBilgi(); o.disconnect(); yerelBag(); tipBirle(); satirAdresi(); dilUygula(); hedefler(); erisim(); });
     addEventListener("load", function () { yerelBag(); hedefler(); erisim(); setTimeout(function () { yerelBag(); hedefler(); erisim(); }, 800); });
+    // DUR-DÜZELT: /app ailesinde sağdaki ≡ bu menünün KENDİSİNİ açar: sayfa ?menu=1 ile çerçevede yalnız açık menüyü gösterir
+    //   (assets/app-cekmece.js [data-site-menu]); bağlar üst pencerede açılır, Kapat ve Esc çerçeveyi kapatır. Kopya işaretleme 0.
+    try {
+      if (window.top !== window.self && new URLSearchParams(location.search).get("menu") === "1") {
+        k.classList.add("pb2-menu-gomulu");
+        var tb = d.createElement("base"); tb.target = "_top"; d.head.insertBefore(tb, d.head.firstChild);
+        var kapat = function () { parent.postMessage({appCekmece: "kapat"}, location.origin); };
+        d.addEventListener("keydown", function (e) { if (e.key === "Escape") kapat(); });
+        d.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-menu-kapat]")) { e.preventDefault(); e.stopPropagation(); kapat(); } }, true);
+        var acGom = function () { var pn = d.getElementById("menu-panel"), mb = d.querySelector("header [data-menu]"); if (pn && mb && !pn.classList.contains("acik")) mb.click(); };
+        if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", function () { setTimeout(acGom, 0); }); else acGom();
+        var izle = setInterval(function () { var pn = d.getElementById("menu-panel"); if (!pn) return; clearInterval(izle);
+          new MutationObserver(function () { if (!pn.classList.contains("acik")) setTimeout(acGom, 0); }).observe(pn, {attributes: true, attributeFilter: ["class"]}); }, 50);
+      }
+    } catch (e) {}
     window.__pb2Hedef = hedefler;
   } catch (e) { if (window.console) console.error("pb2-site", e); }
 })();

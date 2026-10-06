@@ -99,7 +99,7 @@ html[data-theme="dark"]{--ak-bar:rgba(21,21,21,.86);--ak-ayrac:#363635;--ak-kart
 header.ust,#yan{display:none!important}
 .kabuk{grid-template-columns:minmax(0,1fr)!important}
 .ak-ust{position:sticky;top:0;z-index:40;background:var(--ak-bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--ak-ayrac);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-.ak-ic{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:8px;box-sizing:border-box;min-height:60px;padding:8px}
+.ak-ic{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:8px;box-sizing:border-box;min-height:60px;padding:8px}
 .ak-yuv{box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ak-kart);border:1px solid var(--ak-ayrac);box-shadow:0 1px 3px rgba(18,17,16,.06),0 4px 14px rgba(18,17,16,.05);color:var(--ak-etiket);cursor:pointer;text-decoration:none}
 .ak-yuv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ak-yuv:active{opacity:.62;transform:scale(.97)}
@@ -110,21 +110,23 @@ header.ust,#yan{display:none!important}
 .ak-orta small,.ak-orta .cb-alt{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:400;line-height:1.3;color:var(--ak-etiket2);white-space:nowrap;max-width:100%}
 .ak-sag{display:flex;align-items:center;gap:8px}
 .ak-sag-grup{justify-self:end;display:flex;align-items:center;gap:8px}
-.ak-recla{justify-self:start;display:inline-flex;align-items:center;box-sizing:border-box;height:44px;padding:0 14px;border-radius:999px;background:var(--ak-kart);border:1px solid var(--ak-ayrac);color:var(--ak-etiket);text-decoration:none;white-space:nowrap}
-.ak-recla b{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:600;line-height:1}
-.ak-recla b::before{content:"";width:15px;height:12px;flex:none;background:var(--ak-vurgu);clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+.ak-sol{justify-self:start;display:flex;align-items:center;gap:8px;min-width:0}
+.ak-recla{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;color:var(--ak-etiket);text-decoration:none}
+.ak-recla picture,.ak-recla img{display:block;width:28px;height:28px;flex:none}.ak-recla>span{display:flex;flex-direction:column;min-width:0}
+.ak-recla small{font-size:11px;font-weight:500;line-height:1.25;letter-spacing:.02em;color:var(--ak-etiket2);white-space:nowrap}
+.ak-recla b{font-size:17px;font-weight:600;line-height:1.15;white-space:nowrap}
 .ak-recla:active{opacity:.62}
 .ak-sag .cb-yuv,.ak-sag .yuvarlak{box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ak-kart);border:1px solid var(--ak-ayrac);color:var(--ak-etiket)}
 @media (min-width:640px) and (min-height:700px){
-  .ak-recla{height:48px;padding:0 18px}.ak-recla b{font-size:17px}.ak-sag-grup{gap:12px}
-  .ak-ic{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:12px;min-height:72px;padding:12px 0;width:min(1160px,calc(100vw - 32px));margin:0 auto}
+  .ak-sag-grup{gap:12px}.ak-sol{gap:12px}
+  .ak-ic{grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;min-height:72px;padding:12px 0;width:min(1160px,calc(100vw - 32px));margin:0 auto}
   .ak-yuv,.ak-sag .cb-yuv,.ak-sag .yuvarlak{width:48px;height:48px}
   html{--ak-h:72px}
 }
 .ak-yuv:focus-visible{outline:3px solid var(--ak-vurgu);outline-offset:2px}
 </style>
 </head>
-<body><header class="ak-ust" data-orta="" data-sag=""><div class="ak-ic"><a class="ak-recla" href="/" aria-label="Recla · recla.app ana sayfa"><b>Recla</b></a><div class="ak-orta" id="ak-orta"><b>Hesaplar ve roller</b></div><div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"></div><button type="button" class="ak-yuv" id="ak-menu" data-app-cekmece aria-label="Menüyü aç" aria-controls="app-cek" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button></div></div></header><script id="app-kabuk-js">document.addEventListener("DOMContentLoaded",function(){var d=document;
+<body><header class="ak-ust" data-orta="" data-sag=""><div class="ak-ic"><div class="ak-sol"><a class="ak-recla" href="/" aria-label="Recla · recla.app ana sayfa"><picture><source media="(prefers-color-scheme: dark)" srcset="/prototip/recla-logo-ana.svg"><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"></picture><span><b>Recla</b><small>MONEY IN engine</small></span></a><button type="button" class="ak-yuv" id="ak-menu" data-app-cekmece aria-label="Menüyü aç" aria-controls="app-cek" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button></div><div class="ak-orta" id="ak-orta"><b>Hesaplar ve roller</b></div><div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"></div><button type="button" class="ak-yuv" data-site-menu aria-label="Menü"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button></div></div></header><script id="app-kabuk-js">document.addEventListener("DOMContentLoaded",function(){var d=document;
 d.documentElement.classList.add("ak");
 var u=d.querySelector(".ak-ust"),o=u.getAttribute("data-orta"),s=u.getAttribute("data-sag"),e=d.querySelector("header.ust");
 if(e&&o){var x=e.querySelector(o);if(x){var t=d.getElementById("ak-orta");t.textContent="";t.appendChild(x);}}

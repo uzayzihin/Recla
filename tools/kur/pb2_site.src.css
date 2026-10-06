@@ -39,29 +39,27 @@ Z .pb2-cagri:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
 /* Tek /app çekmecesi (6 Eki 14:2x · kullanıcı "recla.app deyken sol üstte money in yazıyor … recla.app menüsünü sağ tarafa koyacaksın"):
    solda "money in" (/app'in kendi çekmecesini açar, assets/app-cekmece.js) · ortada ad · sağda Teşhis al · giriş · ≡ (ortak menü sağdan açılır).
    Sağ öğeler aynı hücrede uçtan kayar (mevcut .pb2-cagri margin-right düzeniyle aynı yöntem). 560 altında giriş yuvarlağı menüde (Giriş) kalır. */
-Z header.ust-menu.pb2-mi{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
-Z header.pb2-mi > .pb2-moneyin{grid-column:1;grid-row:1;justify-self:start}
-Z header.pb2-mi > :is(.marka-bag,.rc-legal__brand){grid-column:2}
-Z header.pb2-mi > .ucu{grid-column:3;justify-self:end}
-Z header.pb2-mi > .pb2-sag{grid-column:3;justify-self:end;margin-right:60px}
-Z header.pb2-mi > .pb2-cagri{grid-column:3;justify-self:end;margin-right:120px}
-Z .pb2-moneyin{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;padding:0 18px;border-radius:999px;background:var(--pb2-yuvarlak);border:1px solid var(--pb2-yuvarlak-kenar);box-shadow:var(--pb2-golge);color:var(--murekkep);font:600 15px/1 var(--yazi);white-space:nowrap;cursor:pointer}
-Z .pb2-moneyin:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
-Z .pb2-moneyin:active{transform:scale(.97)}
+/* DUR-DÜZELT (kullanıcı 6 Eki "soldakinde logomuz ve menu tusu … sagdakinde sadece menu tusu … her zaman her yerde ayni"): solda logo + Recla +
+   MONEY IN engine (→ /) ve ≡ (/app çekmecesi) · sağda yalnız ≡ (bu menü). Ortadaki marka, giriş yuvarlağı ve Teşhis al çubukta yok (çift Recla 0). */
+Z header.ust-menu.pb2-mi,Z header.ust-menu.pb2-mi.pb2-cagrili{grid-template-columns:minmax(0,1fr) auto!important}
+Z header.pb2-mi > .pb2-sol{grid-column:1;grid-row:1;justify-self:start;display:flex;align-items:center;gap:10px;min-width:0}
+Z header.pb2-mi > :is(.marka-bag,.rc-legal__brand,.pb2-sag,.pb2-cagri){display:none!important}
+Z header.pb2-mi > .ucu{grid-column:2;grid-row:1;justify-self:end}
+Z .pb2-sol-marka{display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;color:var(--murekkep)!important;text-decoration:none!important}
+Z .pb2-sol-marka .pb2-logo-ana,Z .pb2-sol-marka .pb2-logo-ana img{display:block;width:28px;height:28px;flex:none}
+Z .pb2-sol-marka > span{display:flex;flex-direction:column;min-width:0}
+Z .pb2-sol-marka b{font:600 17px/1.15 var(--yazi)!important;letter-spacing:-.01em;color:var(--murekkep);white-space:nowrap}
+Z .pb2-sol-marka small{font:500 11px/1.25 var(--yazi)!important;letter-spacing:.02em;color:var(--soluk)!important;white-space:nowrap}
+Z .pb2-sol .pb2-app-menu{flex:none}
+/* site menüsü çerçevede (?menu=1, /app ailesinin sağ ≡'si): yalnız açık menü görünür, itme ve kart yok */
+html.pb2-menu-gomulu,html.pb2-menu-gomulu body{background:transparent!important;overflow:hidden!important}
+html.pb2-menu-gomulu body{visibility:hidden}
+html.pb2-menu-gomulu .menu-panel.acik,Z.pb2-menu-gomulu.pb2-mi .menu-panel.acik.acik{visibility:visible;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:auto!important;animation:none!important}
+html.pb2-menu-gomulu .pb2-kart{display:none!important}
+html.pb2-menu-gomulu.pb2-it body > *{transform:none!important;animation:none!important}
 Z.pb2-mi .menu-panel.acik{left:auto!important;right:0!important;animation-name:pb2-cek-sag}
 @keyframes pb2-cek-sag{from{transform:translateX(100%)}to{transform:none}}
-@media (max-width:560px){
-  Z header.ust-menu.pb2-mi,Z header.ust-menu.pb2-mi.pb2-cagrili{grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px}
-  Z header.pb2-mi > .pb2-sag{display:none!important}
-  Z header.pb2-mi > .pb2-cagri{margin-right:56px;padding:0 12px}
-  Z .pb2-moneyin{padding:0 12px;font-size:14px}
-}
-@media (max-width:360px){
-  Z header.ust-menu.pb2-mi,Z header.ust-menu.pb2-mi.pb2-cagrili{column-gap:6px}
-  Z header.pb2-mi > .pb2-cagri{margin-right:54px;padding:0 10px;font-size:14px}
-  Z .pb2-moneyin{padding:0 10px}
-  Z header.pb2-mi .alt{display:none}
-}
+@media (max-width:360px){Z .pb2-sol{gap:6px}Z .pb2-sol-marka{gap:6px}Z header.ust-menu.pb2-mi{column-gap:6px}}
 
 /* TUR 4 (6 Eki): /developers · /unsubscribe sayfa bağ satırı çubuğun altında, sayfanın kendi sütununda */
 Z .pb2-sayfa-bag{display:flex;flex-wrap:wrap;gap:6px 18px;width:auto!important;max-width:100%;margin:-12px 0 20px!important;box-sizing:border-box;font:400 15px/1.4 var(--yazi)}
@@ -395,13 +393,12 @@ Z .pb2-cekmece-bas b::before{width:17px;height:13px}
    (1) simgesiz satırın metni 26 px simge sütununa düşüyordu → metin sütununa · (2) .pb2-t küçültmesi (katman :is(.sayi small,.pb2-t)) menü satırında
    yazıyı 13,8 px'e indiriyordu → satır boyu · (3) Zincir alt bağları ortak satır kuralıyla (grid · 56 px · !important) alt alta dağılıyordu → satır içi
    (4) alt satırlı öğe yüksekliği içeriğe göre: panel dikey flex, öğeler küçülüp (flex-shrink 1) alt satır sonraki öğenin üstüne biniyordu */
-Z .menu-panel a:not(:has(> svg)) > *{grid-column:2}
+Z .menu-panel a:not(:has(> svg)) > *{grid-column:1 / -1}
 Z .menu-panel a .pb2-t{font-size:inherit!important}
 Z .menu-panel .pb2-menu-alt a{display:inline!important;min-height:0!important;padding:0!important;border-radius:0;font:400 13px/1.5 var(--yazi)!important;color:var(--soluk)!important}
 Z .menu-panel .pb2-menu-alt{padding:0 12px 0 56px}
 Z .menu-panel a{height:auto!important}
 Z .menu-panel > *,Z .menu-panel .pb2-menu-ek > *{flex-shrink:0}
-Z .menu-panel a > span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .menu-panel .pb2-menu-giris>a{font-size:13px;color:var(--soluk)}
 
 /* B4 (birleştirici 2 Eki): ortak kabuk gölgeleri rgba(var(--golge-rgb),a) · koyu tema yuvarlak --cip2 / kenar --cizgi (PPB jetonu); #000 ve #303030/#3A3A39 0 */

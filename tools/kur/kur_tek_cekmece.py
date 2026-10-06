@@ -38,18 +38,23 @@ CSS = ('<style id="app-cekmece-gomulu-css">'
        'z-index:2147483000!important;box-shadow:none!important;border-radius:0!important;padding-top:calc(6px + env(safe-area-inset-top,0px))!important}'
        '</style>'
        '<style id="app-cekmece-cubuk-css">'
-       '.recla-bag{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:44px;padding:0 14px;border-radius:999px;background:var(--kart);'
-       'border:1px solid var(--ayrac);color:var(--etiket)!important;font-size:16px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap}'
-       '.recla-bag svg{width:15px;height:12px;flex:none}.recla-bag:active{opacity:.62}'
+       # DUR-DÜZELT (kullanıcı 6 Eki "soldakinde logomuz ve menu tusu … sagdakinde sadece menu tusu" · "logoyla beraber Recla yazacak zaten" ·
+       #   "altinda da kucuk MONEY IN engine yazabilir"): sol birim = logo + Recla + MONEY IN engine (→ /) + ≡ (/app çekmecesi); sağ = yalnız ≡ (site menüsü)
+       '.sol-grup{display:flex;align-items:center;gap:8px;min-width:0}'
+       '.recla-bag,.app-ust-recla{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;color:var(--etiket)!important;text-decoration:none;'
+       'font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}'
+       '.recla-bag picture,.recla-bag img,.app-ust-recla picture,.app-ust-recla img{display:block;width:28px;height:28px;flex:none}'
+       '.recla-bag>span,.app-ust-recla>span{display:flex;flex-direction:column;min-width:0}'
+       '.recla-bag b,.app-ust-recla b{font-size:17px;font-weight:600;line-height:1.15;white-space:nowrap}'
+       '.recla-bag small,.app-ust-recla small{font-size:11px;font-weight:500;line-height:1.25;letter-spacing:.02em;color:var(--etiket2);white-space:nowrap}'
+       '.recla-bag:active{opacity:.62}'
        # TUR 4 ek: çekmece satırları tek satır (320'de iş seçici alt satırı 2 satıra kırılıyordu); taşan metin üç nokta
        '.cekmece .ad{min-width:0}.cekmece .ad b,.cekmece .ad small,.cekmece .cm.gecmis>span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-       '.nav:has(.recla-bag){grid-template-columns:auto minmax(0,1fr) auto}'
-       '.app-ust-recla{justify-self:start;display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;padding:0 18px;border-radius:999px;'
-       'background:var(--kart);border:1px solid var(--ayrac);color:var(--etiket);text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}'
-       '.app-ust-recla b{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600;line-height:1}'
-       '.app-ust-recla b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#C85A3A);clip-path:polygon(40% 25%,40% 100%,100% 100%)}'
+       '.nav:has(.sol-grup){grid-template-columns:auto minmax(0,1fr) auto}'
+       '.app-ust-sol{justify-self:start;display:flex;align-items:center;gap:12px;min-width:0}'
        '.app-ust-sag{justify-self:end;display:flex;align-items:center;gap:12px}'
-       '@media (min-width:640px) and (min-height:700px){.app-ust{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}.cihaz .recla-bag{visibility:hidden}}'
+       '@media (min-width:640px) and (min-height:700px){.app-ust{grid-template-columns:minmax(0,1fr) auto!important}.app-ust .orta{display:none!important}'
+       '.cihaz .sol-grup,.cihaz .nav-dugme[data-site-menu]{visibility:hidden}}'
        '</style>')
 
 # Çerçeve kipi: üst pencere ayrı bir sayfa, ?cekmece=1. Bağlar üst pencerede açılır (<base target="_top">), Esc çerçeveyi kapatır.
@@ -74,7 +79,9 @@ JS = ('<script id="app-cekmece-ust-js">(function(){try{if(window.top!==window.se
 # React gövdesi: sayım kapılı (eski, yeni) çiftleri. Söküm yeni → eski (tekrar koşturulabilir).
 MENU_SVG = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg>'
 YENI_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
-ETIKET = 'Recla · recla.app ana sayfa'   # aria-label: /app'in kendi çekmece başlığındaki bağın etiketi, yeni metin değil
+ETIKET = 'Recla · recla.app ana sayfa'
+LOGO_HTML = '<picture><source media="(prefers-color-scheme: dark)" srcset="/prototip/recla-logo-ana.svg"><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"></picture>'
+LOGO_JSX = '<picture><source media="(prefers-color-scheme: dark)" srcSet="/prototip/recla-logo-ana.svg"/><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"/></picture>'   # aria-label: /app'in kendi çekmece başlığındaki bağın etiketi, yeni metin değil
 YAMA = [
     # çekmece çerçeve kipinde hep açık
     ('<${Cekmece} key=${"c" + aktifIs} acik=${cekmece}/>',
@@ -98,17 +105,20 @@ YAMA = [
     # şef kararı 6 Eki: telefon içi kök ekran çubuğu · sol = Recla → / · ≡ sağ uçta
     ('function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {',
      'function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim, menu}) {'),
-    ('<div className="nav-sag">${sag}</div>', '<div className="nav-sag">${sag}${menu && h`<${MenuDugme}/>`}</div>'),
+    ('<div className="nav-sag">${sag}</div>', '<div className="nav-sag">${menu ? h`<${SiteMenuDugme}/>` : sag}</div>'),
     ('sol=${h`<${MenuDugme}/>`}', 'sol=${h`<${ReclaBag}/>`} menu=${true}', 5),
     ('const MenuDugme = () =>',
-     'const ReclaBag = () => h`<a className="recla-bag" href="/" aria-label="' + ETIKET + '"><svg viewBox="0 0 5 4" aria-hidden="true">'
-     '<polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>Recla</a>`;\nconst MenuDugme = () =>'),
+     'const ReclaBag = () => h`<span className="sol-grup"><a className="recla-bag" href="/" aria-label="' + ETIKET + '">' + LOGO_JSX
+     + '<span><b>Recla</b><small>MONEY IN engine</small></span></a><${MenuDugme}/></span>`;\n'
+     'const SiteMenuDugme = () => h`<button className="nav-dugme" data-site-menu aria-label="Menü" style=${{color: "var(--etiket)"}}><${Ik} ad="menu"/></button>`;\nconst MenuDugme = () =>'),
+    # çift Recla 0: ana ekranın ortadaki "Recla / satış robotu" başlığı sol birimde zaten var
+    ('baslik=${h`<span className="nb-ad">Recla</span><small className="nb-alt">satış robotu</small>`} sinif="ana-ekran"', 'baslik=${null} sinif="ana-ekran"'),
     # geniş ekran .app-ust · sol = Recla → / · sağ = Yeni iş + ≡
     ('<header class="app-ust"><button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu">' + MENU_SVG + '</button><a class="orta"',
-     '<header class="app-ust"><a class="app-ust-recla" href="/" aria-label="' + ETIKET + '"><b>Recla</b></a><a class="orta"'),
+     '<header class="app-ust"><span class="app-ust-sol"><a class="app-ust-recla" href="/" aria-label="' + ETIKET + '">' + LOGO_HTML
+     + '<span><b>Recla</b><small>MONEY IN engine</small></span></a><button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu">' + MENU_SVG + '</button></span><a class="orta"'),
     ('<button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni">' + YENI_SVG + '</button></header>',
-     '<span class="app-ust-sag"><button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni">' + YENI_SVG + '</button>'
-     '<button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu">' + MENU_SVG + '</button></span></header>'),
+     '<span class="app-ust-sag"><button type="button" class="yuv" data-site-menu aria-label="Menü">' + MENU_SVG + '</button></span></header>'),
 ]
 
 # /app/uygulama (gerçek giriş kabuğu): girişsiz ekranda marka sol üstte, / bağı. Girişli ekran kendi menüsüyle kalır.
@@ -123,11 +133,34 @@ UYG_CSS = ('<style id="app-cekmece-uyg-css">a.v2-ust__marka{justify-content:flex
            '@media (max-width:1023px){.rc-home__top>a.v2-ust__marka{order:-1}.rc-home__top>#goCatalog{order:9}}</style>')
 
 
+# önceki sürümlerin yama hâlleri (söküm bunları da tanır; tekrar koşu bayt eşit kalır)
+ONCEKI = [
+[
+"<div className=\"nav-sag\">${sag}${menu && h`<${MenuDugme}/>`}</div>",
+"<div className=\"nav-sag\">${sag}</div>"
+],
+[
+"const ReclaBag = () => h`<a className=\"recla-bag\" href=\"/\" aria-label=\"Recla · recla.app ana sayfa\"><svg viewBox=\"0 0 5 4\" aria-hidden=\"true\"><polygon points=\"2,1 2,4 5,4\" fill=\"#C85A3A\"/></svg>Recla</a>`;\nconst MenuDugme = () =>",
+"const MenuDugme = () =>"
+],
+[
+"<header class=\"app-ust\"><a class=\"app-ust-recla\" href=\"/\" aria-label=\"Recla · recla.app ana sayfa\"><b>Recla</b></a><a class=\"orta\"",
+"<header class=\"app-ust\"><button type=\"button\" class=\"yuv\" aria-label=\"Menüyü aç\" data-app-ust=\"menu\"><svg viewBox=\"0 0 22 22\" aria-hidden=\"true\"><path d=\"M4 6.5h14M4 11h10.5M4 15.5h6.5\"/></svg></button><a class=\"orta\""
+],
+[
+"<span class=\"app-ust-sag\"><button type=\"button\" class=\"yuv\" aria-label=\"Yeni iş\" data-app-ust=\"yeni\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button><button type=\"button\" class=\"yuv\" aria-label=\"Menüyü aç\" data-app-ust=\"menu\"><svg viewBox=\"0 0 22 22\" aria-hidden=\"true\"><path d=\"M4 6.5h14M4 11h10.5M4 15.5h6.5\"/></svg></button></span></header>",
+"<button type=\"button\" class=\"yuv\" aria-label=\"Yeni iş\" data-app-ust=\"yeni\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button></header>"
+]
+]
+
+
 def sok(s):
     s = re.sub(r'<style id="app-cekmece-gomulu-css">.*?</style>', '', s, flags=re.S)
     s = re.sub(r'<style id="app-cekmece-cubuk-css">.*?</style>', '', s, flags=re.S)
     s = re.sub(r'<script id="app-cekmece-ust-js">.*?</script><script id="app-cek-js" src="/assets/app-cekmece.js" defer></script>', '', s, flags=re.S)
     s = re.sub(r'<script id="app-cekmece-gomulu-js">.*?</script>\n', '', s, flags=re.S)
+    for yeni, eski in ONCEKI:
+        s = s.replace(yeni, eski)
     for eski, yeni, *_ in YAMA:
         s = s.replace(yeni, eski)
     return s

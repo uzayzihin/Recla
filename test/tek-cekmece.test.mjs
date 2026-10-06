@@ -55,22 +55,26 @@ test('/app alt sayfaları: ≡ /app çekmecesini açar (yükleyici), basılı ko
   }
 });
 
-test('yükleyici çekmece çizmez: /app?cekmece=1 çerçevesi · site menüsü açılışı (kayar · sayfa kart) · Esc · kart · aynı sayfa bağı kapatır', () => {
+test('yükleyici çekmece çizmez: iki çerçeve (/app?cekmece=1 soldan · site menüsü ?menu=1 sağdan) · site menüsü açılışı · Esc · kart · aynı sayfa bağı kapatır', () => {
   const s = oku('assets/app-cekmece.js');
-  assert.match(s, /cer\.src = '\/app\?cekmece=1'/);
+  assert.ok(s.includes("src: '/app?cekmece=1'") && s.includes("src: '/iletisim?menu=1'"), 'iki çerçeve');
   assert.deepEqual(imza(s), []);
-  for (const k of ["e.key === 'Escape'", "addEventListener('hashchange'", "kart.addEventListener('click'", 'animation:app-cek-gir ', 'app-cek-it', "e.origin !== location.origin"]) assert.ok(s.includes(k), k);
+  for (const k of ["e.key === 'Escape'", "addEventListener('hashchange'", "kart.addEventListener('click'", 'e.origin !== location.origin', '.26s cubic-bezier(.32,.72,.33,1)', 'min(77vw,380px)', 'cek-it', '#app-cek.acik,#site-cek.acik{visibility:visible;transform:none']) assert.ok(s.includes(k), k);
 });
 
-test('site çubuğu: solda "money in" (data-app-cekmece) · ortak menü sağda ve sağdan açılır', () => {
+// DUR-DÜZELT (kullanıcı 6 Eki "soldakinde logomuz ve menu tusu … sagdakinde sadece menu tusu … her zaman her yerde ayni" · "logoyla beraber Recla
+// yazacak zaten" · "altinda da kucuk MONEY IN engine"): solda logo + Recla + MONEY IN engine (→ /) + ≡ (/app çekmecesi) · sağda yalnız ≡
+test('site çubuğu: solda logo + Recla + MONEY IN engine + ≡ (/app çekmecesi) · sağda yalnız ≡ · "money in" yazısı 0 · çağrı ve giriş çubukta 0', () => {
   const s = oku('index.html');
   const js = s.match(/<script id="pb2-site-js">([\s\S]*?)<\/script>/)[1];
-  assert.ok(js.includes('mi.textContent = "money in"') || js.includes('mi.textContent="money in"'), 'money in');
-  assert.ok(/data-app-cekmece/.test(js) && /\/assets\/app-cekmece\.js/.test(js), 'yükleyici bağı');
+  assert.ok(js.includes('<span><b>Recla</b><small>MONEY IN engine</small></span>') && js.includes('recla-logo-ana'), 'sol birim');
+  assert.ok(/data-app-cekmece/.test(js) && /\/assets\/app-cekmece\.js/.test(js), 'sol ≡ yükleyici');
+  assert.ok(!js.includes('"money in"'), '"money in" yazısı 0');
+  assert.ok(js.includes('var SAG_YALNIZ_MENU = true;'), 'sağda yalnız ≡');
   const css = s.match(/<style id="pb2-site">([\s\S]*?)<\/style>/)[1];
-  assert.ok(css.includes('header.pb2-mi > .pb2-moneyin{grid-column:1'), 'money in sol sütun');
-  assert.ok(css.includes('header.pb2-mi > .ucu{grid-column:3;justify-self:end}'), '≡ sağ');
-  assert.ok(css.includes('.pb2-mi .menu-panel.acik{left:auto!important;right:0!important'), 'menü sağdan');
+  assert.ok(css.includes('header.pb2-mi > :is(.marka-bag,.rc-legal__brand,.pb2-sag,.pb2-cagri){display:none!important}'), 'çift Recla 0 · çağrı/giriş çubukta 0');
+  assert.ok(css.includes('.pb2-mi .menu-panel.acik{left:auto!important;right:0!important'), 'site menüsü sağdan');
+  assert.ok(js.includes('get("menu") === "1"') && css.includes('html.pb2-menu-gomulu'), 'çerçeve kipi (/app ailesinin sağ ≡)');
 });
 
 test('katman üreticilerin içinde: kur_tek_cekmece · kur_app_kabuk · kur_pb_v2_site bayt eşit', () => {
@@ -82,17 +86,18 @@ test('katman üreticilerin içinde: kur_tek_cekmece · kur_app_kabuk · kur_pb_v
 
 // Şef kararı 6 Eki (kullanıcı "bana solda en üstte Recla yazıyorsun, o Recla ya basınca recla.app e gidiyor"): /app çubuklarının sol üstü
 // "Recla" → / ; ≡ sağ uçta. Kırmızı: 27e00d55'te sol üst ≡ idi (tarayıcı ölçeri olc.mjs YALNIZ=app → 0/12).
-test('/app çubukları: sol üst Recla → / · ≡ sağ uçta (telefon · geniş · alt sayfa · uygulama girişsiz)', () => {
+test('/app çubukları: solda logo + Recla + MONEY IN engine + ≡ · sağda yalnız ≡ (site menüsü) · çift Recla 0 (telefon · geniş · alt sayfa)', () => {
   const a = oku('app/index.html');
-  assert.equal((a.match(/sol=\$\{h`<\$\{ReclaBag\}\/>`\} menu=\$\{true\}/g) || []).length, 5, 'beş kök ekranda sol = ReclaBag');
-  assert.ok(a.includes('const ReclaBag = () => h`<a className="recla-bag" href="/"'), 'ReclaBag / bağı');
-  assert.ok(a.includes('<div className="nav-sag">${sag}${menu && h`<${MenuDugme}/>`}</div>'), '≡ sağ uçta');
-  assert.match(a, /<header class="app-ust"><a class="app-ust-recla" href="\/"[^>]*><b>Recla<\/b><\/a>/, 'geniş ekran sol Recla');
-  assert.match(a, /data-app-ust="menu">[^]*?<\/button><\/span><\/header>/, 'geniş ekran ≡ sağ grubun sonunda');
-  for (const f of ALT) assert.match(oku(f), /<div class="ak-ic"><a class="ak-recla" href="\/"[^>]*><b>Recla<\/b><\/a>[^]*?<div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"><\/div><button type="button" class="ak-yuv" id="ak-menu"/, f);
+  assert.equal((a.match(/sol=\$\{h`<\$\{ReclaBag\}\/>`\} menu=\$\{true\}/g) || []).length, 5, 'beş kök ekranda sol birim');
+  assert.ok(a.includes('const ReclaBag = () => h`<span className="sol-grup"><a className="recla-bag" href="/"') && a.includes('<b>Recla</b><small>MONEY IN engine</small></span></a><${MenuDugme}/></span>'), 'telefon sol birim');
+  assert.ok(a.includes('<div className="nav-sag">${menu ? h`<${SiteMenuDugme}/>` : sag}</div>') && a.includes('data-site-menu aria-label="Menü"'), 'telefon sağda yalnız ≡');
+  assert.ok(a.includes('baslik=${null} sinif="ana-ekran"'), 'ana ekranda ortadaki Recla yok (çift 0)');
+  assert.match(a, /<header class="app-ust"><span class="app-ust-sol"><a class="app-ust-recla" href="\/"[^]*?<b>Recla<\/b><small>MONEY IN engine<\/small>[^]*?data-app-ust="menu"/, 'geniş ekran sol birim + ≡');
+  assert.match(a, /<span class="app-ust-sag"><button type="button" class="yuv" data-site-menu aria-label="Menü">/, 'geniş ekran sağda yalnız ≡');
+  for (const f of ALT) assert.match(oku(f), /<div class="ak-sol"><a class="ak-recla" href="\/"[^]*?<b>Recla<\/b><small>MONEY IN engine<\/small>[^]*?id="ak-menu" data-app-cekmece[^]*?<div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"><\/div><button type="button" class="ak-yuv" data-site-menu aria-label="Menü">/, f);
   assert.ok(oku('app/uygulama/index.html').includes('<a class="v2-ust__marka" href="/"'), 'uygulama marka / bağı');
   const eski = tabandan('app/index.html');
-  if (eski) assert.ok(!eski.includes('app-ust-recla'), 'kırmızı: tabanda sol üst Recla yoktu');
+  if (eski) assert.ok(!eski.includes('SiteMenuDugme'), 'kırmızı: tabanda yoktu');
 });
 
 // TUR 3 (6 Eki, kullanıcı "minik robotlar … onun varligini yok et … arka planda onu algilayan ya da olçen şeyler de … komple yok et"):
