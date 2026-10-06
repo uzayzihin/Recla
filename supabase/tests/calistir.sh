@@ -138,7 +138,7 @@ echo
 echo "▸ yapay zekâ harcama kapısı sınaması (0102: kill switch · aal2 düğme · yol başına günlük koşu tavanı · işletme/platform \$ · koşu kaydı · eşzamanlılık; yalıtılmış DB + ROLLBACK)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/ai_harcama_sinama.py" "$DB" | tail -50
 ai_kod=${PIPESTATUS[0]}
-# Kırık genel sayaca eklenir (son özet satırı değişmez: #147 aynı satıra kendi sınamasını ekliyor, çakışma 0).
+# Kırık genel sayaca da eklenir; #152 rebase'te ai_kod YEŞİL kapısına alındı (blok bütün silinirse set -u kırmızı).
 [ "$ai_kod" -eq 0 ] || { echo "  ❌ ai harcama sınaması KIRIK (çıkış $ai_kod)"; hata_sayisi=$((hata_sayisi+1)); }
 
 echo
@@ -174,11 +174,11 @@ $PSQL -d "$DB" -tAc "
   union all select '  fonksiyon: '||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public';"
 
 echo
-if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "$tk_kod" -eq 0 ] && [ "$ab_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
+if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "$tk_kod" -eq 0 ] && [ "$ab_kod" -eq 0 ] && [ "$ai_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
   echo "════ TÜM YIĞIN YEŞİL ════  (motor dahil: $MOTOR_SAY parça · $MOTOR_KAPI kapı)"
   exit 0
 else
-  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · enrich-lead: $el_kod · robot hareketi: $rh_kod · onay sistemi: $oy_kod · işletme üyeliği: $uy_kod · kullanım rızası: $rz_kod · teşhis kill switch: $tk_kod · PCS MONEY IN: $ab_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
+  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · enrich-lead: $el_kod · robot hareketi: $rh_kod · onay sistemi: $oy_kod · işletme üyeliği: $uy_kod · kullanım rızası: $rz_kod · teşhis kill switch: $tk_kod · PCS MONEY IN: $ab_kod · ai harcama: $ai_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
   echo "log: $LOG"
   exit 1
 fi

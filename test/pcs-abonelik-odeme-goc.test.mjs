@@ -117,8 +117,8 @@ test('0099 · 0100 · 0101 · 0102 sınamaları tam yığında birlikte: adım d
   }
   const yesil = CALISTIR.split('\n').find((s) => s.includes('TÜM YIĞIN YEŞİL') === false && /^if \[ "\$hata_sayisi" -eq 0 \]/.test(s));
   assert.ok(yesil, 'YEŞİL kapısı bulunamadı');
-  for (const kod of ['rz_kod', 'tk_kod', 'ab_kod']) assert.match(yesil, new RegExp(`\\[ "\\$${kod}" -eq 0 \\]`), kod);
-  // 0102 kırığı genel sayaca eklenir (kapı satırı hata_sayisi'ni okur)
+  for (const kod of ['rz_kod', 'tk_kod', 'ab_kod', 'ai_kod']) assert.match(yesil, new RegExp(`\\[ "\\$${kod}" -eq 0 \\]`), kod);
+  // 0102 kodu hem YEŞİL kapısında hem genel sayaçta: adım bloğu bütün silinirse set -u 'ai_kod: unbound variable' verir
   assert.match(CALISTIR, /\[ "\$ai_kod" -eq 0 \] \|\| \{[^}]*hata_sayisi=\$\(\(hata_sayisi\+1\)\)/);
 });
 
