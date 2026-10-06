@@ -151,7 +151,7 @@ UYG_ONCEKI = [   # önceki yeni → eski (söküm tanır)
 #   işleyicileri aynen (DOM sırası değişmez). 1024 px ve üstü dokunulmaz (girişli marka orada mevcut kuralla gizli).
 UYG_CSS = ('<style id="app-cekmece-uyg-css">a.v2-ust__marka{justify-content:flex-start;text-decoration:none;min-height:44px;color:var(--ink)}'
            'a.v2-ust__marka picture,a.v2-ust__marka img{display:block;width:28px;height:28px;flex:none}a.v2-ust__marka>span{display:flex;flex-direction:column;min-width:0}'
-           'a.v2-ust__marka b{line-height:1.15!important;white-space:nowrap}a.v2-ust__marka small{font-size:11px;font-weight:500;line-height:1.25;letter-spacing:.02em;opacity:.62;white-space:nowrap}'
+           'a.v2-ust__marka b{line-height:1.15!important;white-space:nowrap}a.v2-ust__marka .rc-gold{color:inherit!important}a.v2-ust__marka small{font-size:11px;font-weight:500;line-height:1.25;letter-spacing:.02em;opacity:.62;white-space:nowrap}'
            '@media (max-width:1023px){.rc-home__top>a.v2-ust__marka{order:-1}.rc-home__top>#goCatalog{order:9}}</style>')
 
 
