@@ -126,6 +126,7 @@ async function gonderimYukle(kaynak, maskeUrl = MASKE_URL) {
     `const aiAcikMi = async () => true;`,
     // G20: Gemini koşu kaydı (0102 ai_isletme_kosu_kaydet) — kaydın kendisi test/ai-harcama-kapisi.test.mjs'te.
     `const geminiKaydet = async () => {};`,
+    `const geminiTavanIzin = async () => true; const GUNLUK_TAVAN_MESAJI = 'tavan';`,
     ...parca,
     'export { geminiGenerate, geminiChatStream, anthropicHistoryToGemini };',
   ].join('\n'));

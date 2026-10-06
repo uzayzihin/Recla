@@ -80,6 +80,13 @@ export const ISTEK_TAVAN_USD = 0.65;
 // iş planı tavanlarının toplamı 0,10+0,30+0,50 = 0,90 → 1,00 $; ilk koşuda ölçülür, ödeme gelince yükselir.
 export const PLATFORM_GUNLUK_TAVAN_USD = 1.00;
 
+// İşletmenin KENDİ Gemini anahtarı: işletme başı günlük tavan VARSAYILANI (şef kararı 6 Eki). a0GjG6td ASR:5427-5428
+// "make sure you have boundaries hard limits" · lX9YlG3M ASR:226-227 "how much money do i have available in my api key":
+// sınır anahtarın sahibine bağlı, Recla tavanından ayrı. Değeri o işletmenin patronu değiştirir (0102
+// isletme_gemini_tavani_ayarla). [YER TUTUCU · TÜRETİLDİ]: ders sayı vermez; 200 çağrı ≈ /chat + taslak günlük kullanımı,
+// 2.000.000 jeton = 200 × (≈8.000 girdi + 2.000 çıktı). Gerçek değer ilk ölçümden sonra kullanıcı kararıdır.
+export const ISLETME_GEMINI_GUNLUK_VARSAYILAN = Object.freeze({ cagri: 200, jeton: 2_000_000 });
+
 // Koşu başı istek tavanı: lX9YlG3M ASR:395-397 "the cost per run … plus the number of times it needs to complete the
 // task". Bir koşu = bir kullanıcı işi; /chat araç döngüsü en çok 2 tur (index.ts "for (let iter = 0; iter < 2").
 export const KOSU_ISTEK_TAVANI = 2;

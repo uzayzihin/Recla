@@ -41,7 +41,7 @@
 -- FAIL-CLOSED: bayrak satırı yoksa, değeri 'true' değilse, tavan sayı değilse → ret. Bu göç uygulanmadan
 -- claude-proxy dağıtılırsa ai_kosu_ac bulunamaz → Recla parasıyla tek yapay zekâ çağrısı gitmez (bilerek).
 --
--- ŞEMA: yeni tablo YOK. events (0001 + 0048 ekle-yalnız) ve platform_flags (0048 + 0055 bilinen anahtar
+-- ŞEMA: tek yeni tablo isletme_ai_tavani (işletme başı Gemini tavanı, §4c; şef kararı 6 Eki). events (0001 + 0048 ekle-yalnız) ve platform_flags (0048 + 0055 bilinen anahtar
 -- kısıtı) kullanılır; kısıta iki anahtar eklenir.
 --
 -- SINAMA: supabase/tests/ai_harcama_sinama.py (yerel PG16, kırmızı örnekler dahil).
@@ -51,6 +51,9 @@
 --   drop function if exists ai_harcama_ozet(uuid);
 --   drop function if exists ai_yol_model_gecerli(text, text);
 --   drop function if exists ai_isletme_kosu_kaydet(uuid, text, text, jsonb, text, int);
+--   drop function if exists ai_isletme_kosu_izin(uuid, text, int, bigint);
+--   drop function if exists isletme_gemini_tavani_ayarla(uuid, int, bigint);
+--   drop table if exists isletme_ai_tavani;
 --   drop function if exists ai_harcama_anahtari(boolean, text);
 --   drop function if exists ai_kosu_tavani_ayarla(int, text);
 --   delete from platform_flags where key in ('ai_harcama_enabled','ai_gunluk_kosu_tavani');
@@ -279,6 +282,89 @@ begin
 end $$;
 
 
+-- ── 4c · işletme anahtarıyla Gemini: İŞLETME BAŞI günlük tavan (şef kararı 6 Eki) ─────────────────
+-- a0GjG6td ASR:5427-5428 "make sure you have boundaries hard limits" (her ajan) · lX9YlG3M ASR:226-227 "how much money do i
+-- have available in my api key" → sınır anahtarın sahibine bağlı: Recla tavanından AYRI, yalnız o işletmenin kendi
+-- kullanımını sayar ('ai.isletme_kosu'). Varsayılan değer claude-proxy model-rol.js ISLETME_GEMINI_GUNLUK_VARSAYILAN
+-- (yer tutucu); işletmeye özel değeri YALNIZ o işletmenin patronu yazar (isletme_gemini_tavani_ayarla). Kendi parası:
+-- aal2 şartı yok, çalışan/başka işletme/anonim yazamaz.
+create table if not exists isletme_ai_tavani (
+  owner_id             uuid primary key references owners (id) on delete cascade,
+  gemini_gunluk_cagri  int    not null check (gemini_gunluk_cagri between 0 and 100000),
+  gemini_gunluk_jeton  bigint not null check (gemini_gunluk_jeton between 0 and 100000000),
+  updated_by           uuid,
+  updated_at           timestamptz not null default now()
+);
+alter table isletme_ai_tavani enable row level security;
+drop policy if exists isletme_ai_tavani_uye_okur on isletme_ai_tavani;
+create policy isletme_ai_tavani_uye_okur on isletme_ai_tavani
+  for select using (owner_id in (select uye_isletme_idleri()));
+revoke all on isletme_ai_tavani from public, anon, authenticated;
+grant select on isletme_ai_tavani to authenticated;
+grant all on isletme_ai_tavani to service_role;
+
+create or replace function isletme_gemini_tavani_ayarla(p_owner_id uuid, p_gunluk_cagri int, p_gunluk_jeton bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare v_once jsonb;
+begin
+  if p_owner_id is null or isletme_rolu(p_owner_id) is distinct from 'patron' then
+    raise exception 'işletme Gemini tavanını yalnız o işletmenin patronu değiştirir' using errcode = '42501';
+  end if;
+  if p_gunluk_cagri is null or p_gunluk_cagri not between 0 and 100000
+     or p_gunluk_jeton is null or p_gunluk_jeton not between 0 and 100000000 then
+    raise exception 'işletme Gemini tavanı: günlük çağrı 0-100000 · günlük jeton 0-100000000' using errcode = '22023';
+  end if;
+  select to_jsonb(t) - 'owner_id' into v_once from isletme_ai_tavani t where t.owner_id = p_owner_id;
+  insert into isletme_ai_tavani (owner_id, gemini_gunluk_cagri, gemini_gunluk_jeton, updated_by, updated_at)
+       values (p_owner_id, p_gunluk_cagri, p_gunluk_jeton, auth.uid(), now())
+  on conflict (owner_id) do update set gemini_gunluk_cagri = excluded.gemini_gunluk_cagri,
+         gemini_gunluk_jeton = excluded.gemini_gunluk_jeton, updated_by = excluded.updated_by, updated_at = now();
+  perform log_event(p_owner_id, 'isletme.gemini_tavani', null,
+    jsonb_build_object('cagri', p_gunluk_cagri, 'jeton', p_gunluk_jeton, 'onceki', v_once, 'kullanici', auth.uid()), 'owner', 'warn');
+  return jsonb_build_object('gemini_gunluk_cagri', p_gunluk_cagri, 'gemini_gunluk_jeton', p_gunluk_jeton, 'onceki', v_once);
+end $$;
+
+-- Gemini isteğinden ÖNCE (claude-proxy geminiTavanIzin): işletmenin bugünkü ai.isletme_kosu çağrı ve jeton toplamı
+-- tavanın altında mı. Tavan = işletmeye özel satır, yoksa çağıranın verdiği varsayılan; ikisi de yoksa 0 → RET
+-- (fail-closed). Ret 'ai.isletme_ret' (denetim izi). İşletme kimliği yoksa RET.
+create or replace function ai_isletme_kosu_izin(p_owner_id uuid, p_yol text, p_varsayilan_cagri int, p_varsayilan_jeton bigint)
+returns table (izin boolean, sebep text, bugun_cagri int, bugun_jeton bigint, tavan_cagri int, tavan_jeton bigint)
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare v_sebep text;
+begin
+  select coalesce(t.gemini_gunluk_cagri, greatest(coalesce(p_varsayilan_cagri, 0), 0)),
+         coalesce(t.gemini_gunluk_jeton, greatest(coalesce(p_varsayilan_jeton, 0), 0))
+    into tavan_cagri, tavan_jeton
+    from (select 1) x left join isletme_ai_tavani t on t.owner_id = p_owner_id;
+  select count(*)::int,
+         coalesce(sum(coalesce((e.payload #>> '{jeton,girdi}')::bigint, 0) + coalesce((e.payload #>> '{jeton,onbellek_yazma}')::bigint, 0)
+                    + coalesce((e.payload #>> '{jeton,onbellek_okuma}')::bigint, 0) + coalesce((e.payload #>> '{jeton,cikti}')::bigint, 0)), 0)
+    into bugun_cagri, bugun_jeton
+    from events e
+   where e.type = 'ai.isletme_kosu' and e.owner_id = p_owner_id and e.created_at >= ai_gun_basi();
+  v_sebep := case
+    when p_owner_id is null                     then 'isletme_yok'
+    when bugun_cagri >= tavan_cagri             then 'isletme_gemini_cagri_tavani'
+    when bugun_jeton >= tavan_jeton             then 'isletme_gemini_jeton_tavani'
+  end;
+  izin := v_sebep is null; sebep := v_sebep;
+  if not izin then
+    perform log_event(p_owner_id, 'ai.isletme_ret', null,
+      jsonb_build_object('yol', case when coalesce(p_yol ~ '^[A-Za-z0-9-]{1,40}$', false) then p_yol end, 'sebep', v_sebep,
+                         'bugun_cagri', bugun_cagri, 'bugun_jeton', bugun_jeton, 'tavan_cagri', tavan_cagri, 'tavan_jeton', tavan_jeton),
+      'system', 'warn');
+  end if;
+  return next;
+end $$;
+
+
 -- ── 5 · ai_harcama_ozet — bugünkü durum ─────────────────────────────────────
 create or replace function ai_harcama_ozet(p_owner_id uuid default null)
 returns table (
@@ -427,6 +513,8 @@ revoke all on function ai_kosu_ac(uuid, text, text, text, int, numeric, numeric,
 revoke all on function ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int)   from public, anon, authenticated;
 revoke all on function ai_harcama_ozet(uuid)                                                  from public, anon, authenticated;
 revoke all on function ai_isletme_kosu_kaydet(uuid, text, text, jsonb, text, int)             from public, anon, authenticated;
+revoke all on function ai_isletme_kosu_izin(uuid, text, int, bigint)                         from public, anon, authenticated;
+revoke all on function isletme_gemini_tavani_ayarla(uuid, int, bigint)                       from public, anon;
 revoke all on function ai_yonetici_aal2_mi()                                                  from public, anon;
 revoke all on function ai_harcama_anahtari(boolean, text)                                     from public, anon;
 revoke all on function ai_kosu_tavani_ayarla(int, text)                                       from public, anon;
@@ -437,6 +525,8 @@ grant execute on function ai_kosu_ac(uuid, text, text, text, int, numeric, numer
 grant execute on function ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int) to service_role;
 grant execute on function ai_harcama_ozet(uuid)                                               to service_role;
 grant execute on function ai_isletme_kosu_kaydet(uuid, text, text, jsonb, text, int)          to service_role;
+grant execute on function ai_isletme_kosu_izin(uuid, text, int, bigint)                       to service_role;
+grant execute on function isletme_gemini_tavani_ayarla(uuid, int, bigint)                     to authenticated, service_role;
 grant execute on function ai_yonetici_aal2_mi()                                               to authenticated, service_role;
 grant execute on function ai_harcama_anahtari(boolean, text)                                  to authenticated, service_role;
 grant execute on function ai_kosu_tavani_ayarla(int, text)                                    to authenticated, service_role;

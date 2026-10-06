@@ -58,7 +58,8 @@ import {
 import { leadTaslakAlanlari, leadYanitAlanlari, maskeKur } from "./maske.js";
 // Rol başına model + resmi tarife + istek ayarı: tek nokta (model adı ve fiyat yalnız orada yazılır).
 import {
-  GEMINI_EGITIM_UYARISI, geminiAnahtari, gunlukTavanUsd, kullanimMaliyetli, rolIstegi, rolModeli,
+  GEMINI_EGITIM_UYARISI, ISLETME_GEMINI_GUNLUK_VARSAYILAN, geminiAnahtari, gunlukTavanUsd, kullanimMaliyetli, rolIstegi,
+  rolModeli,
 } from "./model-rol.js";
 // G20 · Recla parasıyla giden her Anthropic isteği: kill switch · günlük koşu/$ tavanı · koşu kaydı (0102).
 import { geminiJetonlar, harcamaKapisiKur } from "./harcama-kapisi.js";
@@ -232,6 +233,27 @@ async function geminiKaydet(k: { owner?: any; yol: string } | undefined, model: 
   }
 }
 
+// G20 · işletme anahtarıyla Gemini: İŞLETME BAŞI günlük tavan (0102 ai_isletme_kosu_izin; Recla tavanından ayrı).
+// a0GjG6td ASR:5427-5428 "make sure you have boundaries hard limits" · lX9YlG3M ASR:226-227 "how much money do i have
+// available in my api key". Varsayılan model-rol.js ISLETME_GEMINI_GUNLUK_VARSAYILAN, işletmeye özel değer patronda.
+// Karar okunamazsa KAPALI (fail-closed).
+async function geminiTavanIzin(k?: { owner?: any; yol: string }): Promise<boolean> {
+  try {
+    const { data, error } = await createClient(SUPABASE_URL, SERVICE_KEY).rpc("ai_isletme_kosu_izin", {
+      p_owner_id: k?.owner?.id ?? null, p_yol: k?.yol ?? null,
+      p_varsayilan_cagri: ISLETME_GEMINI_GUNLUK_VARSAYILAN.cagri, p_varsayilan_jeton: ISLETME_GEMINI_GUNLUK_VARSAYILAN.jeton,
+    });
+    if (error) throw error;
+    const r = Array.isArray(data) ? data[0] : data;
+    if (r?.izin === true) return true;
+    console.warn(`[ai-tavan] işletme Gemini tavanı: ${r?.sebep ?? "karar yok"} (${k?.yol ?? "?"}) → Gemini çağrısı 0`);
+    return false;
+  } catch (e) {
+    console.warn(`[ai-tavan] işletme Gemini tavanı okunamadı → kapalı: ${String((e as any)?.message ?? e)}`);
+    return false;
+  }
+}
+
 // Gemini Free helper — Recla Core ücretsiz beyin (Yusuf 2026-06-05).
 // Raw REST call; SDK Deno'da güvenilmez. System prompt + user prompt
 // birleştirilir; Gemini'nin systemInstruction field'ı kullanılır.
@@ -249,6 +271,7 @@ async function geminiGenerate(opts: {
   const key = opts.apiKey;
   if (!key) return null;
   if (!(await aiAcikMi())) { console.warn("[ai-kill] yapay zekâ durduruldu → Gemini çağrısı 0"); return null; }
+  if (!(await geminiTavanIzin(opts.kayit))) return null; // işletme başı günlük tavan (kendi anahtarı)
   const model = opts.model ?? GEMINI_MODEL_FAST;
   const kayitT0 = Date.now();
   let kayitSonuc = "hata";
@@ -380,6 +403,10 @@ async function* geminiChatStream(opts: {
   }
   if (!(await aiAcikMi())) {
     yield { type: "error", error: "yapay zekâ durduruldu (kill switch)" };
+    return;
+  }
+  if (!(await geminiTavanIzin(opts.kayit))) {
+    yield { type: "error", error: GUNLUK_TAVAN_MESAJI };
     return;
   }
   const kayitT0 = Date.now();
@@ -3172,6 +3199,10 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
   }
 }
 
+// Günlük tavan dolunca kullanıcıya giden MEVCUT ifade (Recla tavanı ve işletmenin Gemini tavanı aynı sözü kullanır).
+const GUNLUK_TAVAN_MESAJI =
+  "Recla bugünlük çalışmasını tamamladı. Yarın taze enerjiyle devam edecek — sohbet geçmişi kayıtlı, istediğin zaman dönebilirsin.";
+
 async function handleChat(req: Request, body: any, authHeader: string | null): Promise<Response> {
   if (!authHeader) return err("missing auth");
   const userText = body?.content;
@@ -3207,7 +3238,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
     cap_usd: DAILY_BUDGET_USD,
     plan: owner.plan ?? "free",
     spent_usd: Number(spent.toFixed(3)),
-    message_user: "Recla bugünlük çalışmasını tamamladı. Yarın taze enerjiyle devam edecek — sohbet geçmişi kayıtlı, istediğin zaman dönebilirsin.",
+    message_user: GUNLUK_TAVAN_MESAJI,
     cta: { label: "Bugünkü işleri gör", route: "/raporlar" },
   });
   try {
@@ -3230,6 +3261,15 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         return new Response(dailyCapBody(spent), { status: 429, headers: { "content-type": "application/json", "access-control-allow-origin": "*" } });
       }
     } catch (_) {}
+  }
+
+  // G20 · işletme kendi Gemini anahtarıyla çalışıyorsa ve o işletmenin günlük Gemini tavanı dolduysa: sohbet açılmaz,
+  // mevcut ifade (Gemini çağrısı 0; maliyet Recla'ya da kaymaz).
+  if (ownerGeminiKey(owner) && !(await geminiTavanIzin({ owner, yol: "chat" }))) {
+    return new Response(JSON.stringify({
+      error: "isletme_gemini_cap_hit", cap_kind: "isletme_gemini", message_user: GUNLUK_TAVAN_MESAJI,
+      cta: { label: "Bugünkü işleri gör", route: "/raporlar" },
+    }), { status: 429, headers: { "content-type": "application/json", "access-control-allow-origin": "*" } });
   }
 
   const n8nBase: string | null = (body?.n8n_base as string | undefined) ?? Deno.env.get("N8N_WEBHOOK_BASE") ?? null;
@@ -6567,6 +6607,9 @@ Deno.serve(async (req) => {
       const prompt = "Merhaba! Recla.app içinden test ediyorum. 1 cümleyle 'çalışıyor' de.";
       const pingT0 = Date.now(); // G20: sınama isteği de koşu kaydına (usd 0)
       const pingKayit = { owner: pingOwner, yol: "gemini-ping" };
+      if (!(await geminiTavanIzin(pingKayit))) {
+        return json({ ok: false, configured: true, durdu: "isletme_gemini_tavani", message: GUNLUK_TAVAN_MESAJI }, { status: 429 });
+      }
       try {
         const resp = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_FAST}:generateContent?key=${pingKey}`,

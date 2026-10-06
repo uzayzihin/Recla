@@ -241,11 +241,13 @@ def main():
     kontrol("13 koşu tavanı 3'e yükselince (aal2 yönetici) 3 izin, 4. RET", k == 0 and s == ["3", "t|-|t", "t|-|t", "t|-|t", "f|gunluk_kosu_tavani|f"], (s, e))
 
     for rol in ("anon", "authenticated"):
-        for cagri in (*(["select ai_harcama_anahtari(false, 'x');", "select ai_kosu_tavani_ayarla(9, 'x');"] if rol == "anon" else []),
+        for cagri in (*(["select ai_harcama_anahtari(false, 'x');", "select ai_kosu_tavani_ayarla(9, 'x');",
+                         "select isletme_gemini_tavani_ayarla(null, 1, 1);", "select count(*) from isletme_ai_tavani;"] if rol == "anon" else []),
                       ac().replace("select izin, coalesce(sebep,'-'), kosu_id is not null from ", "select * from "),
                       "select * from recla_kill_switch(false, 'x');", "select * from ai_harcama_ozet(null);",
                       "select ai_istek_kaydet(1, null, 'a', 'b', '{}', 0, 'c', 1);",
-                      "select ai_isletme_kosu_kaydet(null, 'a', 'gemini-2.5-flash', '{}', 'tamam', 1);"):
+                      "select ai_isletme_kosu_kaydet(null, 'a', 'gemini-2.5-flash', '{}', 'tamam', 1);",
+                      "select * from ai_isletme_kosu_izin(null, 'a', 1, 1);"):
             k, s, e = islem("set local role %s;\n%s" % (rol, cagri))
             kontrol("14 KIRMIZI %s çalıştıramaz: %s" % (rol, cagri[:40]), k != 0 and "permission denied" in e, e)
 
@@ -275,6 +277,39 @@ def main():
                       ("22.6", "'followup', 'gemini-2.5-flash', '{}', 'tamam', 700000")):
         k, s, e = islem("select ai_isletme_kosu_kaydet('%s', %s);" % (A, cagri))
         kontrol("%s KIRMIZI Gemini kaydı değer kanalı RET: %s" % (no, cagri), k != 0 and "geçersiz kayıt" in e, e)
+
+    # ── işletme anahtarıyla Gemini: İŞLETME BAŞI günlük tavan (şef son kararı 6 Eki) ──────────────────────────
+    CALISAN = "00000000-0000-4000-8000-0000000001c1"
+    calisan_kur = ("insert into auth.users (id, email) values ('%s', '__t0102_c@recla.invalid');\n"
+                   "insert into isletme_uyeleri (owner_id, kullanici_id, rol, durum) values ('%s', '%s', 'calisan', 'aktif');\n") % (CALISAN, A, CALISAN)
+    izin = lambda owner=A, c=2, j=1000000: "select izin, coalesce(sebep,'-') from ai_isletme_kosu_izin('%s', 'followup', %d, %d);\n" % (owner, c, j)
+    gk = lambda owner=A, j=10: "select ai_isletme_kosu_kaydet('%s', 'followup', 'gemini-2.5-flash', '{\"girdi\":%d}', 'tamam', 5) is not null;\n" % (owner, j)
+    k, s, e = islem(izin() + gk() + izin() + gk() + izin() + izin(owner=B)
+                    + "select payload->>'sebep', payload->>'tavan_cagri' from events where type = 'ai.isletme_ret';\n"
+                    + "select platform_harcanan from ai_harcama_ozet(null);\n" + ac(yol="followup"))
+    kontrol("23 KIRMIZI işletme Gemini tavanı (varsayılan 2 çağrı): 2 koşudan sonra RET · başka işletme etkilenmez · Recla $ ve koşu sayacı aynı",
+            k == 0 and s == ["t|-", "t", "t|-", "t", "f|isletme_gemini_cagri_tavani", "t|-", "isletme_gemini_cagri_tavani|2", "0", "t|-|t"], (s, e))
+    k, s, e = islem(gk(j=900) + izin(c=50, j=1000) + gk(j=200) + izin(c=50, j=1000))
+    kontrol("24 KIRMIZI işletme Gemini jeton tavanı (1000): 900 → izin · 1100 → RET", k == 0 and s == ["t", "t|-", "t", "f|isletme_gemini_jeton_tavani"], (s, e))
+    k, s, e = islem("select coalesce(sebep,'-') from ai_isletme_kosu_izin('%s', 'followup', null, null);\n" % A
+                    + "select coalesce(sebep,'-') from ai_isletme_kosu_izin(null, 'followup', 50, 1000);")
+    kontrol("25 KIRMIZI varsayılan yok (null) → tavan 0 → RET (fail-closed) · işletme kimliği yok → RET",
+            k == 0 and s == ["isletme_gemini_cagri_tavani", "isletme_yok"], (s, e))
+    k, s, e = islem(oturum(YONETICI, "aal1") + "select isletme_gemini_tavani_ayarla('%s', 5, 50000) ->> 'gemini_gunluk_cagri';\nreset role;\n" % A
+                    + izin(c=0, j=0) + "select payload->>'cagri', payload->>'kullanici' from events where type = 'isletme.gemini_tavani';")
+    kontrol("26 patron (aal1, 2FA'sız: kendi parası) kendi işletmesinin tavanını yazar → varsayılanı ezer (0 verilse de 5 çağrı) · iz events'te",
+            k == 0 and s == ["5", "t|-", "5|%s" % YONETICI], (s, e))
+    for no, kim, hedef, ad in (("26.1", CALISAN, A, "çalışan kendi işletmesinde"), ("26.2", KIRACI, A, "başka işletmenin patronu"),
+                               ("26.3", YONETICI, B, "patron başka işletmede")):
+        k, s, e = islem(calisan_kur + oturum(kim, "aal2") + "select isletme_gemini_tavani_ayarla('%s', 999, 999999);" % hedef)
+        kontrol("%s KIRMIZI %s tavanı yazamaz (aal2 olsa da) → 42501" % (no, ad), k != 0 and "yalnız o işletmenin patronu" in e, e)
+    k, s, e = islem(oturum(YONETICI, "aal1") + "insert into isletme_ai_tavani (owner_id, gemini_gunluk_cagri, gemini_gunluk_jeton) values ('%s', 9999, 9999);" % A)
+    kontrol("26.4 KIRMIZI patron bile tabloya doğrudan yazamaz (yalnız RPC; aralık denetimi atlanmaz)", k != 0 and "permission denied" in e, e)
+    k, s, e = islem(oturum(YONETICI, "aal1") + "select isletme_gemini_tavani_ayarla('%s', 100001, 5);" % A)
+    kontrol("26.5 KIRMIZI patron aralık dışı değer yazamaz", k != 0 and "0-100000" in e, e)
+    k, s, e = islem(calisan_kur + "select isletme_gemini_tavani_ayarla('%s', 7, 7000);\n" % A
+                    + oturum(CALISAN, "aal1") + "select count(*) from isletme_ai_tavani;")
+    kontrol("26.6 çalışan kendi işletmesinin tavanını OKUR (yazamaz)", k == 0 and s[-1] == "1", (s, e))
 
     # Vapi web akışının KENDİ Defter sorgusu (repo JSON): kill switch kapalıysa red ai_kill_switch, yer ayrılmaz
     vd = json.load(open(os.path.join(REPO, "n8n-workflows/vapi-web.json"), encoding="utf-8"))

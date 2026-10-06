@@ -276,11 +276,11 @@ function geminiKur(acik) {
   const sayac = { fetch: 0 };
   const js = stripTypeScriptTypes(islev('async function geminiGenerate(') + '\n' + islev('async function* geminiChatStream('));
   const kayit = [];
-  const fab = new Function('fetch', 'aiAcikMi', 'maskeKur', 'GEMINI_MODEL_FAST', 'console', 'geminiKaydet',
+  const fab = new Function('fetch', 'aiAcikMi', 'maskeKur', 'GEMINI_MODEL_FAST', 'console', 'geminiKaydet', 'geminiTavanIzin', 'GUNLUK_TAVAN_MESAJI',
     `${js}\nreturn { geminiGenerate, geminiChatStream };`);
   const maske = () => ({ kaydet() {}, metin: (x) => x, derin: (x) => x, akis: () => ({}), kapi: (x) => ({ metin: x, bozuk: 0 }) });
   const f = fab(async () => { sayac.fetch++; return new Response('{}', { status: 500 }); }, async () => acik, maske, 'm',
-    { log() {}, warn() {}, error() {} }, async (...a) => { kayit.push(a); });
+    { log() {}, warn() {}, error() {} }, async (...a) => { kayit.push(a); }, async () => true, 'tavan');
   return { ...f, sayac, kayit };
 }
 test('kırmızı · kill switch kapalı → işletme anahtarıyla Gemini isteği de 0 (geminiGenerate + geminiChatStream)', async () => {
@@ -431,14 +431,17 @@ test('✗2 göç sırası: 0102 ilk iş 0100\'ü arar, yoksa hiçbir DDL koşmad
 import { geminiJetonlar } from '../supabase/functions/claude-proxy/harcama-kapisi.js';
 import { maskeKur as gercekMaske } from '../supabase/functions/claude-proxy/maske.js';
 
-function geminiKayitKur(yanit) {
+function geminiKayitKur(yanit, tavanAcik = true) {
   const kayit = [];
+  const izinler = [];
   const js = stripTypeScriptTypes(islev('async function geminiGenerate(') + '\n' + islev('async function* geminiChatStream('));
-  const f = new Function('fetch', 'aiAcikMi', 'maskeKur', 'GEMINI_MODEL_FAST', 'console', 'geminiKaydet',
+  const sayac = { fetch: 0 };
+  const f = new Function('fetch', 'aiAcikMi', 'maskeKur', 'GEMINI_MODEL_FAST', 'console', 'geminiKaydet', 'geminiTavanIzin', 'GUNLUK_TAVAN_MESAJI',
     `${js}\nreturn { geminiGenerate, geminiChatStream };`)(
-    async () => yanit(), async () => true, gercekMaske, 'gemini-2.5-flash-lite', { log() {}, warn() {}, error() {} },
-    async (k, model, usage, sonuc) => { kayit.push({ k, model, usage, sonuc }); });
-  return { ...f, kayit };
+    async () => { sayac.fetch++; return yanit(); }, async () => true, gercekMaske, 'gemini-2.5-flash-lite', { log() {}, warn() {}, error() {} },
+    async (k, model, usage, sonuc) => { kayit.push({ k, model, usage, sonuc }); },
+    async (k) => { izinler.push(k); return tavanAcik; }, 'GUNLUK_TAVAN_MESAJI_SAHTE');
+  return { ...f, kayit, izinler, sayac };
 }
 const KAYIT = { owner: { id: 'o-9' }, yol: 'followup' };
 
@@ -493,4 +496,48 @@ test('Gemini 12/12 çağrı yeri kayıt bağlamı taşır ({ owner, yol }) · pi
   // tavan/koşu sayacı dışında: ayrı olay türü, usd 0
   assert.match(GOC, /return log_event\(p_owner_id, 'ai\.isletme_kosu', null,/);
   assert.match(GOC, /'saglayici', 'gemini', 'anahtar', 'isletme', 'usd', 0,/);
+});
+
+// ── şef son kararı (6 Eki): işletme anahtarıyla Gemini İŞLETME BAŞI günlük tavan (Recla tavanından ayrı) ──
+import { ISLETME_GEMINI_GUNLUK_VARSAYILAN } from '../supabase/functions/claude-proxy/model-rol.js';
+
+test('kırmızı · işletmenin Gemini tavanı doldu → generate/akış isteği 0, kayıt 0, akış mevcut ifadeyle hata', async () => {
+  const iste = () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'x' }] } }] }));
+  const g = geminiKayitKur(iste, false);
+  assert.equal(await g.geminiGenerate({ user: 'u', apiKey: 'isletme', kayit: KAYIT }), null);
+  const olay = [];
+  for await (const e of g.geminiChatStream({ model: 'gemini-2.5-flash', systemInstruction: 's', contents: [], tools: [], apiKey: 'isletme', kayit: KAYIT })) olay.push(e);
+  assert.equal(g.sayac.fetch, 0, 'Gemini isteği 0');
+  assert.equal(g.kayit.length, 0, 'istek yoksa koşu kaydı yok (sayaç şişmez)');
+  assert.deepEqual(olay, [{ type: 'error', error: 'GUNLUK_TAVAN_MESAJI_SAHTE' }]);
+  assert.deepEqual(g.izinler.map((k) => k.yol), ['followup', 'followup'], 'izin işletme + yol bağlamıyla sorulur');
+  const acik = geminiKayitKur(iste, true); // karşı örnek
+  await acik.geminiGenerate({ user: 'u', apiKey: 'isletme', kayit: KAYIT });
+  assert.equal(acik.sayac.fetch, 1);
+});
+
+test('işletme Gemini tavanı: varsayılan model-rol.js\'ten, karar okunamazsa kapalı · sohbet ve ping de denetler · mevcut ifade tek', () => {
+  assert.deepEqual({ ...ISLETME_GEMINI_GUNLUK_VARSAYILAN }, { cagri: 200, jeton: 2000000 });
+  const f = islev('async function geminiTavanIzin(');
+  assert.match(f, /rpc\("ai_isletme_kosu_izin", \{[\s\S]*p_varsayilan_cagri: ISLETME_GEMINI_GUNLUK_VARSAYILAN\.cagri, p_varsayilan_jeton: ISLETME_GEMINI_GUNLUK_VARSAYILAN\.jeton/);
+  assert.match(f, /if \(r\?\.izin === true\) return true;/);
+  assert.match(f, /catch \(e\) \{[\s\S]*return false;/);
+  // sohbet: Recla tavanından sonra, sohbet oturumu açılmadan önce
+  const chat = INDEX.slice(INDEX.indexOf('async function handleChat('));
+  const kapi = chat.indexOf('if (ownerGeminiKey(owner) && !(await geminiTavanIzin({ owner, yol: "chat" }))) {');
+  assert.ok(kapi > 0 && kapi < chat.indexOf('const n8nBase'), 'sohbet erken kapısı');
+  assert.match(chat.slice(kapi, kapi + 400), /message_user: GUNLUK_TAVAN_MESAJI/);
+  const ping = INDEX.slice(INDEX.indexOf('segments[1] === "gemini-ping"'), INDEX.indexOf('segments[1] === "manual-send"'));
+  assert.ok(ping.indexOf('if (!(await geminiTavanIzin(pingKayit)))') < ping.indexOf('generativelanguage.googleapis.com'));
+  assert.equal((INDEX.match(/"Recla bugünlük çalışmasını tamamladı\./g) || []).length, 1, 'mevcut ifade tek yerde');
+  assert.match(INDEX, /message_user: GUNLUK_TAVAN_MESAJI,\n\s+cta: \{ label: "Bugünkü işleri gör"/, 'Recla tavanı da aynı ifadeyi kullanır');
+});
+
+test('0102 işletme tavanı: yalnız patron RPC (aal2 yok), tablo doğrudan yazılamaz, fail-closed varsayılan', () => {
+  const f = GOC.slice(GOC.indexOf('create or replace function isletme_gemini_tavani_ayarla('), GOC.indexOf('create or replace function ai_isletme_kosu_izin('));
+  assert.match(f, /if p_owner_id is null or isletme_rolu\(p_owner_id\) is distinct from 'patron' then\s+raise exception [^;]+errcode = '42501';/);
+  assert.doesNotMatch(f, /aal/, 'kendi parası: aal2 şartı yok');
+  assert.match(GOC, /revoke all on isletme_ai_tavani from public, anon, authenticated;\ngrant select on isletme_ai_tavani to authenticated;/);
+  assert.match(GOC, /grant execute on function isletme_gemini_tavani_ayarla\(uuid, int, bigint\)\s+to authenticated, service_role;/);
+  assert.match(GOC, /coalesce\(t\.gemini_gunluk_cagri, greatest\(coalesce\(p_varsayilan_cagri, 0\), 0\)\)/);
 });
