@@ -55,11 +55,11 @@ test('/app alt sayfaları: ≡ /app çekmecesini açar (yükleyici), basılı ko
   }
 });
 
-test('yükleyici çekmece çizmez: /app?cekmece=1 çerçevesi · Esc · perde · aynı sayfa bağı kapatır', () => {
+test('yükleyici çekmece çizmez: /app?cekmece=1 çerçevesi · site menüsü açılışı (kayar · sayfa kart) · Esc · kart · aynı sayfa bağı kapatır', () => {
   const s = oku('assets/app-cekmece.js');
   assert.match(s, /cer\.src = '\/app\?cekmece=1'/);
   assert.deepEqual(imza(s), []);
-  for (const k of ["e.key === 'Escape'", "addEventListener('hashchange'", "perde.addEventListener('click'", "e.origin !== location.origin"]) assert.ok(s.includes(k), k);
+  for (const k of ["e.key === 'Escape'", "addEventListener('hashchange'", "kart.addEventListener('click'", 'animation:app-cek-gir ', 'app-cek-it', "e.origin !== location.origin"]) assert.ok(s.includes(k), k);
 });
 
 test('site çubuğu: solda "money in" (data-app-cekmece) · ortak menü sağda ve sağdan açılır', () => {
@@ -122,4 +122,10 @@ test('D1–D4: developers.html katmanlı (gölge 0) · mentor yan menü 0 · uns
   assert.ok(dv.includes('y === "/unsubscribe" || y === "/developers" ||') && dv.includes('y==="/developers")t=null'), 'developers: çağrı ve kutu kapalı');
   assert.ok(dv.includes('(y === "/developers" || y === "/unsubscribe") ? h.querySelector("nav.rc-legal__nav")') && dv.includes('<a href="/hakkimizda">Hakkımızda</a>'), 'developers: bağ satırı korunur');
   assert.ok(oku('app/uygulama/index.html').includes('@media (max-width:1023px){.rc-home__top>a.v2-ust__marka{order:-1}.rc-home__top>#goCatalog{order:9}}'), 'uygulama telefonda sıra');
+});
+
+// kullanıcı 6 Eki: "sistemler yazisinin altinda salak salak balonlar var onlara gerek yok" → çekmecede modül çipleri 0 (Sistemler sayfasında duruyor)
+test('çekmecede Sistemler altında modül çipi yok · kırmızı: taban', () => {
+  assert.ok(!oku('app/index.html').includes('className="e-cm-alt"'));
+  const t = tabandan('app/index.html'); if (t) assert.ok(t.includes('className="e-cm-alt"'), 'kırmızı: tabanda vardı');
 });

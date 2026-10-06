@@ -391,6 +391,17 @@ Z .pb2-cekmece-bas b::before{width:17px;height:13px}
 .menu-panel .pb2-menu-ek{display:block}
 .menu-panel .pb2-menu-alt{margin:0 0 6px;font-size:13px;line-height:1.5;color:var(--soluk)}
 .menu-panel .pb2-menu-alt a{display:inline;min-height:0;font-size:13px;color:var(--soluk);text-underline-offset:3px}
+/* TUR 4 ek (6 Eki · kullanıcı "menu de the run keyboard 3 kelime alt alta yaziyor … canlida boyle buglar yok"): canlı menüde her satır tek satır.
+   (1) simgesiz satırın metni 26 px simge sütununa düşüyordu → metin sütununa · (2) .pb2-t küçültmesi (katman :is(.sayi small,.pb2-t)) menü satırında
+   yazıyı 13,8 px'e indiriyordu → satır boyu · (3) Zincir alt bağları ortak satır kuralıyla (grid · 56 px · !important) alt alta dağılıyordu → satır içi
+   (4) alt satırlı öğe yüksekliği içeriğe göre: panel dikey flex, öğeler küçülüp (flex-shrink 1) alt satır sonraki öğenin üstüne biniyordu */
+Z .menu-panel a:not(:has(> svg)) > *{grid-column:2}
+Z .menu-panel a .pb2-t{font-size:inherit!important}
+Z .menu-panel .pb2-menu-alt a{display:inline!important;min-height:0!important;padding:0!important;border-radius:0;font:400 13px/1.5 var(--yazi)!important;color:var(--soluk)!important}
+Z .menu-panel .pb2-menu-alt{padding:0 12px 0 56px}
+Z .menu-panel a{height:auto!important}
+Z .menu-panel > *,Z .menu-panel .pb2-menu-ek > *{flex-shrink:0}
+Z .menu-panel a > span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .menu-panel .pb2-menu-giris>a{font-size:13px;color:var(--soluk)}
 
 /* B4 (birleştirici 2 Eki): ortak kabuk gölgeleri rgba(var(--golge-rgb),a) · koyu tema yuvarlak --cip2 / kenar --cizgi (PPB jetonu); #000 ve #303030/#3A3A39 0 */

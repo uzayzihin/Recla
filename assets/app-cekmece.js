@@ -1,43 +1,53 @@
 (function () {
   if (window.appCekmece) return;
-  var d = document, cer = null, perde = null, acik = false, son = null;
-  var CSS = '#app-cek{position:fixed;left:0;top:0;width:84vw;height:100%;height:100dvh;border:0;margin:0;padding:0;z-index:2147483001;background:#F3F3F0;' +
-    'box-shadow:12px 0 40px rgba(18,17,16,.18);opacity:0;visibility:hidden;transform:translateX(-8px);transition:opacity .2s,transform .2s,visibility 0s linear .2s;color-scheme:normal}' +
-    '#app-cek.acik{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}' +
-    '#app-cek-perde{position:fixed;inset:0;z-index:2147483000;background:rgba(18,17,16,.18)}' +
-    '@media (min-width:768px){#app-cek{width:300px;top:var(--app-cek-ust,0px);height:calc(100dvh - var(--app-cek-ust,0px))}#app-cek-perde{top:var(--app-cek-ust,0px);background:transparent}}' +
-    '@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #app-cek{background:#111111}}html[data-theme="dark"] #app-cek{background:#111111}' +
-    '@media (prefers-reduced-motion:reduce){#app-cek{transition:none}}';
+  var d = document, k = d.documentElement, cer = null, kart = null, acik = false, son = null;
+  var EGRI = '.26s cubic-bezier(.32,.72,.33,1)';
+  var CSS = 'html{--app-cek-w:min(77vw,380px)}' +
+    '#app-cek{position:fixed;left:0;top:0;bottom:0;width:var(--app-cek-w);height:100%;height:100dvh;border:0;margin:0;padding:0;z-index:2147483001;' +
+    'background:var(--pb2-cekmece,#F3F3F0);visibility:hidden;transform:translateX(-100%);color-scheme:normal}' +
+    '#app-cek.acik{visibility:visible;transform:none;animation:app-cek-gir ' + EGRI + '}' +
+    '@keyframes app-cek-gir{from{transform:translateX(-100%)}to{transform:none}}' +
+    'html.app-cek-it,html.app-cek-it body{overflow:hidden;overflow:clip}' +
+    'html.app-cek-it body>:not(#app-cek):not(#app-cek-kart):not(script):not(style){transform:translateX(var(--app-cek-w));animation:app-cek-itil ' + EGRI + '}' +
+    '@keyframes app-cek-itil{from{transform:none}}' +
+    '#app-cek-kart{position:fixed;z-index:2147483000;top:0;bottom:0;left:var(--app-cek-w);width:calc(100vw + 40px);margin:0;padding:0;border:0;background:transparent;' +
+    'border-radius:28px;box-shadow:0 0 0 100vmax var(--pb2-cekmece,#F3F3F0),inset 0 0 0 1px var(--cizgi,#E6E6E6),inset 14px 0 24px -14px rgba(18,17,16,.10);cursor:pointer;' +
+    'animation:app-cek-kart ' + EGRI + '}' +
+    '@keyframes app-cek-kart{from{transform:translateX(calc(-1 * var(--app-cek-w)))}}' +
+    '@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #app-cek{background:var(--pb2-cekmece,#111111)}' +
+    'html:not([data-theme="light"]) #app-cek-kart{box-shadow:0 0 0 100vmax var(--pb2-cekmece,#111111),inset 0 0 0 1px var(--cizgi,#363635),inset 14px 0 24px -14px rgba(18,17,16,.4)}}' +
+    'html[data-theme="dark"] #app-cek{background:var(--pb2-cekmece,#111111)}' +
+    'html[data-theme="dark"] #app-cek-kart{box-shadow:0 0 0 100vmax var(--pb2-cekmece,#111111),inset 0 0 0 1px var(--cizgi,#363635),inset 14px 0 24px -14px rgba(18,17,16,.4)}' +
+    '@media (prefers-reduced-motion:reduce){#app-cek.acik,#app-cek-kart,html.app-cek-it body>*{animation:none!important}}';
+  var TUS = '[data-app-cekmece],.nav-dugme[aria-label="Menüyü aç"],[data-app-ust="menu"]';
   function kur() {
     if (cer) return;
     var st = d.createElement('style'); st.id = 'app-cek-css'; st.textContent = CSS; d.head.appendChild(st);
-    perde = d.createElement('div'); perde.id = 'app-cek-perde'; perde.hidden = true;
-    perde.addEventListener('click', function () { kapat(); });
     cer = d.createElement('iframe'); cer.id = 'app-cek'; cer.title = 'Menü'; cer.src = '/app?cekmece=1';
     cer.setAttribute('aria-hidden', 'true'); cer.tabIndex = -1;
-    d.body.appendChild(perde); d.body.appendChild(cer);
+    d.body.appendChild(cer);
   }
   function dugmeler(v) { [].forEach.call(d.querySelectorAll('[data-app-cekmece]'), function (b) { b.setAttribute('aria-expanded', v ? 'true' : 'false'); }); }
-  function ust(b) {   // 768 px üstünde /app'teki gibi çubuğun altından açılır; altında tam boy
-    var h = b && b.closest && b.closest('header'), y = h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0;
-    d.documentElement.style.setProperty('--app-cek-ust', y + 'px');
-  }
   function ac(b) {
-    kur(); ust(b); acik = true; son = b || d.activeElement;
-    cer.classList.add('acik'); cer.removeAttribute('aria-hidden'); cer.tabIndex = 0; perde.hidden = false; dugmeler(true);
+    kur(); if (acik) return; acik = true; son = b || d.activeElement;
+    kart = d.createElement('button'); kart.type = 'button'; kart.id = 'app-cek-kart'; kart.tabIndex = -1; kart.setAttribute('aria-hidden', 'true');
+    kart.addEventListener('click', function () { kapat(); });
+    d.body.appendChild(kart); k.classList.add('app-cek-it');
+    cer.classList.add('acik'); cer.removeAttribute('aria-hidden'); cer.tabIndex = 0; dugmeler(true);
     setTimeout(function () { try { cer.focus(); cer.contentWindow.focus(); } catch (e) {} }, 0);
   }
   function kapat() {
     if (!acik) return; acik = false;
-    cer.classList.remove('acik'); cer.setAttribute('aria-hidden', 'true'); cer.tabIndex = -1; perde.hidden = true; dugmeler(false);
+    if (kart) { kart.remove(); kart = null; } k.classList.remove('app-cek-it');
+    cer.classList.remove('acik'); cer.setAttribute('aria-hidden', 'true'); cer.tabIndex = -1; dugmeler(false);
     if (son && son.focus) { try { son.focus(); } catch (e) {} } son = null;
   }
   d.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-app-cekmece]'); if (!b) return;
     e.preventDefault(); if (acik) kapat(); else ac(b);
   });
-  ['pointerover', 'touchstart', 'focusin'].forEach(function (t) {   // niyet görülünce /app arkada yüklenir
-    d.addEventListener(t, function (e) { if (e.target.closest && e.target.closest('[data-app-cekmece]')) kur(); }, {passive: true});
+  ['pointerover', 'touchstart', 'focusin'].forEach(function (t) {
+    d.addEventListener(t, function (e) { if (e.target.closest && e.target.closest(TUS)) kur(); }, {passive: true});
   });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && acik) kapat(); });
   addEventListener('message', function (e) {

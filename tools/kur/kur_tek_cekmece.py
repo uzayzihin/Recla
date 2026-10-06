@@ -41,6 +41,8 @@ CSS = ('<style id="app-cekmece-gomulu-css">'
        '.recla-bag{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:44px;padding:0 14px;border-radius:999px;background:var(--kart);'
        'border:1px solid var(--ayrac);color:var(--etiket)!important;font-size:16px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap}'
        '.recla-bag svg{width:15px;height:12px;flex:none}.recla-bag:active{opacity:.62}'
+       # TUR 4 ek: çekmece satırları tek satır (320'de iş seçici alt satırı 2 satıra kırılıyordu); taşan metin üç nokta
+       '.cekmece .ad{min-width:0}.cekmece .ad b,.cekmece .ad small,.cekmece .cm.gecmis>span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
        '.nav:has(.recla-bag){grid-template-columns:auto minmax(0,1fr) auto}'
        '.app-ust-recla{justify-self:start;display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;padding:0 18px;border-radius:999px;'
        'background:var(--kart);border:1px solid var(--ayrac);color:var(--etiket);text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}'
@@ -51,9 +53,16 @@ CSS = ('<style id="app-cekmece-gomulu-css">'
        '</style>')
 
 # Çerçeve kipi: üst pencere ayrı bir sayfa, ?cekmece=1. Bağlar üst pencerede açılır (<base target="_top">), Esc çerçeveyi kapatır.
-JS = ('<script id="app-cekmece-gomulu-js">(function(){try{if(window.top===window.self||new URLSearchParams(location.search).get("cekmece")!=="1")return;}catch(e){return;}'
+# TUR 4 ek (şef 6 Eki · kullanıcı "/app side navigatoru sitedeki menu gibi acilmiyor"): üst /app'te de ≡ (telefon içi nav · geniş .app-ust)
+#   aynı yükleyiciyi açar (assets/app-cekmece.js: site menüsünün açılışı) → her yerde tek açılış. ui.cekmeceAc yükleyiciye yönlenir; yükleyici
+#   yoksa eski çekmece. #a-menu derin bağı eski çekmeceyi açmaya devam eder.
+JS = ('<script id="app-cekmece-ust-js">(function(){try{if(window.top!==window.self)return;}catch(e){return;}'
+      'window.CEKMECE_UST=function(ui){var asil=ui.cekmeceAc;ui.cekmeceAc=function(){if(window.appCekmece)window.appCekmece.ac(document.activeElement);else asil();};};'
+      '})();</script><script id="app-cek-js" src="/assets/app-cekmece.js" defer></script>'
+      '<script id="app-cekmece-gomulu-js">(function(){try{if(window.top===window.self||new URLSearchParams(location.search).get("cekmece")!=="1")return;}catch(e){return;}'
       'var d=document;d.documentElement.classList.add("cekmece-gomulu");var b=d.createElement("base");b.target="_top";d.head.insertBefore(b,d.head.firstChild);'
-      'function yol(h){try{top.location.href="/app"+h;}catch(e){location.href="/app"+h;}}'
+      'function yol(h){var ayni=false;try{ayni=top.location.pathname.replace(/\\/$/,"")==="/app";}catch(e){}if(ayni&&h)h+="-"+(Date.now()%1e6);'
+      'try{top.location.href="/app"+h;}catch(e){location.href="/app"+h;}}'
       'd.addEventListener("keydown",function(e){if(e.key==="Escape")parent.postMessage({appCekmece:"kapat"},location.origin);});'
       'window.CEKMECE_GOMULU=function(ui){ui.cekmeceKapat=function(){};'
       'ui.acSayfa=ui.push=function(v){yol("#a-"+(v.tur==="konusma"?"konusma-"+v.id:v.tur));};'
@@ -72,7 +81,7 @@ YAMA = [
      '<${Cekmece} key=${"c" + aktifIs} acik=${cekmece || !!window.CEKMECE_GOMULU}/>'),
     # çerçeve kipinde çekmece öğeleri üst pencereyi /app'in o yerine götürür
     ('  window.__rcApp = ui; return h`<${UI.Provider} value=${ui}>',
-     '  if (window.CEKMECE_GOMULU) window.CEKMECE_GOMULU(ui);\n  window.__rcApp = ui; return h`<${UI.Provider} value=${ui}>'),
+     '  if (window.CEKMECE_GOMULU) window.CEKMECE_GOMULU(ui);\n  if (window.CEKMECE_UST) window.CEKMECE_UST(ui);\n  window.__rcApp = ui; return h`<${UI.Provider} value=${ui}>'),
     # Aktif İşler satırı: #a-konusma-<id> o konuşmayı açar (yoksa ilk konuşma, eski davranış)
     ('  konusma: {sk: "sohbet", v: () => ({tur: "konusma", id: db.sohbet[0].id})},',
      '  konusma: {sk: "sohbet", v: () => { const k = location.hash.slice(1).split("-"), id = k[k.indexOf("konusma") + 1]; '
@@ -82,6 +91,10 @@ YAMA = [
      '  aktifisler: {sk: "sohbet", v: {tur: "sohbetler"}}, yeni: {t: 1, sk: "sohbet"},'),
     ('    const T = {isletmeler: isSeciciAc,',
      '    const T = {yeni: () => yeniSohbet(""), isletmeler: isSeciciAc,'),
+    # kullanıcı 6 Eki (birebir): "sistemler yazisinin altinda salak salak balonlar var onlara gerek yok onlari sistemlere tikladigi zaman acilan
+    #   sayfada gorecek zaten" → çekmecede Sistemler altındaki beş modül çipi basılmaz (Sistemler sayfasında duruyor)
+    ('\n      <div className="e-cm-alt" aria-label="Sistemler · beş modül">${E_MODUL.map(([ad, yol]) => h`<a key=${yol} className="cip" href=${"/app/moduller#/" + yol} tabIndex=${t}>${ad}</a>`)}</div>',
+     '\n      ${null /* e-cm-yok */}'),
     # şef kararı 6 Eki: telefon içi kök ekran çubuğu · sol = Recla → / · ≡ sağ uçta
     ('function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {',
      'function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim, menu}) {'),
@@ -113,6 +126,7 @@ UYG_CSS = ('<style id="app-cekmece-uyg-css">a.v2-ust__marka{justify-content:flex
 def sok(s):
     s = re.sub(r'<style id="app-cekmece-gomulu-css">.*?</style>', '', s, flags=re.S)
     s = re.sub(r'<style id="app-cekmece-cubuk-css">.*?</style>', '', s, flags=re.S)
+    s = re.sub(r'<script id="app-cekmece-ust-js">.*?</script><script id="app-cek-js" src="/assets/app-cekmece.js" defer></script>', '', s, flags=re.S)
     s = re.sub(r'<script id="app-cekmece-gomulu-js">.*?</script>\n', '', s, flags=re.S)
     for eski, yeni, *_ in YAMA:
         s = s.replace(yeni, eski)
