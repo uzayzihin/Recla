@@ -59,12 +59,14 @@ test('yükleyici çekmece çizmez: iki çerçeve (/app?cekmece=1 soldan · site 
   const s = oku('assets/app-cekmece.js');
   assert.ok(s.includes("src: '/app?cekmece=1'") && s.includes("src: '/iletisim?menu=1'"), 'iki çerçeve');
   assert.deepEqual(imza(s), []);
-  for (const k of ["e.key === 'Escape'", "addEventListener('hashchange'", "kart.addEventListener('click'", 'e.origin !== location.origin', '.26s cubic-bezier(.32,.72,.33,1)', 'min(77vw,380px)', 'cek-it', '#app-cek.acik,#site-cek.acik{visibility:visible;transform:none']) assert.ok(s.includes(k), k);
+  // TUR 5 (şef 6 Eki · referans CANLI recla.app menüsü): tek kart · başlığın 10 px altı · sütun genişliği · köşe 22 · animasyon/perde/itme 0 · içerik hazır olmadan gösterilmez
+  for (const k of ["e.key === 'Escape'", "addEventListener('hashchange'", 'e.origin !== location.origin', 'border-radius:22px', 'min(720px,calc(100vw - 40px))', 'min(720px,calc(100vw - 128px))', "appCekmece === 'hazir'", 'background:#FCFBF8']) assert.ok(s.includes(k), k);
+  for (const k of ['cubic-bezier', 'translateX(-100%)', 'cek-it', '#cek-kart']) assert.ok(!s.includes(k), 'kart kipinde yok: ' + k);
 });
 
 // DUR-DÜZELT (kullanıcı 6 Eki "soldakinde logomuz ve menu tusu … sagdakinde sadece menu tusu … her zaman her yerde ayni" · "logoyla beraber Recla
 // yazacak zaten" · "altinda da kucuk MONEY IN engine"): solda logo + Recla + MONEY IN engine (→ /) + ≡ (/app çekmecesi) · sağda yalnız ≡
-test('site çubuğu: solda logo + Recla + MONEY IN engine + ≡ (/app çekmecesi) · sağda yalnız ≡ · "money in" yazısı 0 · çağrı ve giriş çubukta 0', () => {
+test('site çubuğu: solda logo + Recla + MONEY IN engine + ≡ (/app çekmecesi) · sağda yalnız ≡ · "money in" yazısı 0 · çağrı ve giriş çubukta 0 · menü canlı kartı', () => {
   const s = oku('index.html');
   const js = s.match(/<script id="pb2-site-js">([\s\S]*?)<\/script>/)[1];
   assert.ok(js.includes('<span><b>Recla</b><small>MONEY IN engine</small></span>') && js.includes('recla-logo-ana'), 'sol birim');
@@ -73,7 +75,8 @@ test('site çubuğu: solda logo + Recla + MONEY IN engine + ≡ (/app çekmecesi
   assert.ok(js.includes('var SAG_YALNIZ_MENU = true;'), 'sağda yalnız ≡');
   const css = s.match(/<style id="pb2-site">([\s\S]*?)<\/style>/)[1];
   assert.ok(css.includes('header.pb2-mi > :is(.marka-bag,.rc-legal__brand,.pb2-sag,.pb2-cagri){display:none!important}'), 'çift Recla 0 · çağrı/giriş çubukta 0');
-  assert.ok(css.includes('.pb2-mi .menu-panel.acik{left:auto!important;right:0!important'), 'site menüsü sağdan');
+  assert.ok(css.includes('.pb2-mi .menu-panel.acik{position:fixed!important;top:var(--pb2-kart-ust,82px)!important') && css.includes('border-radius:22px!important') && css.includes('animation:none!important;z-index:1001'), 'site menüsü canlı kartı');
+  assert.ok(js.includes('var CANLI_KART = true;'), 'itme 0 (gövdeye taşıma ve kart yok)');
   assert.ok(js.includes('get("menu") === "1"') && css.includes('html.pb2-menu-gomulu'), 'çerçeve kipi (/app ailesinin sağ ≡)');
 });
 
@@ -133,4 +136,13 @@ test('D1–D4: developers.html katmanlı (gölge 0) · mentor yan menü 0 · uns
 test('çekmecede Sistemler altında modül çipi yok · kırmızı: taban', () => {
   assert.ok(!oku('app/index.html').includes('className="e-cm-alt"'));
   const t = tabandan('app/index.html'); if (t) assert.ok(t.includes('className="e-cm-alt"'), 'kırmızı: tabanda vardı');
+});
+
+// TUR 5: Kaynak İzi işareti canlıdaki gibi satır içi + nowrap ve önceki boşluk bölünmez → satıra tek düşmez (12 sayfa: 117 → 1; canlı 74)
+test('Kaynak İzi işareti satır içi + nowrap · önceki boşluk bölünmez · çağrı 16 px dengeli', () => {
+  const s = oku('index.html');
+  const css = s.match(/<style id="pb2-site">([\s\S]*?)<\/style>/)[1], js = s.match(/<script id="pb2-site-js">([\s\S]*?)<\/script>/)[1];
+  assert.ok(css.includes('code.k[role=button]{position:relative;isolation:isolate;display:inline;white-space:nowrap;'), 'çip satır içi');
+  assert.ok(js.includes('function kaynakBagla()') && js.includes('\\u00a0'), 'bölünmez boşluk');
+  assert.ok(css.includes('.pill.vurgu > span:first-child{font-size:16px!important;text-wrap:balance}'), 'çağrı 16 px dengeli');
 });

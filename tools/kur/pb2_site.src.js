@@ -134,6 +134,7 @@
     //   /teshis/*: form zaten gönderilmiş. /unsubscribe: listeden çıkma sayfası, satış çağrısı yok (TUR 3 · D3). /app ortak katmanı hiç almaz (kendi yan menüsü var).
     var CAGRI = {yol: "/#teshis-formu", tr: "Teşhis al", en: "Get the diagnosis"};
     var SAG_YALNIZ_MENU = true;
+    var CANLI_KART = true;
     // tek logo dosyası (hafıza recla-ana-logo: onaylı logo her yerde aynen; açık zeminde açık hâli, koyuda ana dosya)
     var LOGO = '<picture class="pb2-logo-ana"><source media="(prefers-color-scheme: dark)" srcset="/prototip/recla-logo-ana.svg"><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"></picture>';
     function cagriYok() { return ana || y === "/yatirimci" || /^\/(p|teshis)(\/|$)/.test(y) || y === "/unsubscribe" || y === "/developers" || !!d.querySelector('[data-alt-cubuk] a[href$="#teshis-formu"]'); }
@@ -224,6 +225,8 @@
       function durum() {
         var acik = p.classList.contains("acik"), duz = k.getAttribute("data-zemin") !== "kareli";
         k.classList.toggle("pb2-cekmece-acik", acik);
+        // TUR 5 (şef 6 Eki · referans CANLI recla.app menüsü: başlığın altında tek kart, anlık, itme 0, perde 0): menü yerinde kalır, sayfa itilmez
+        if (CANLI_KART) { if (acik) { var hb = h.getBoundingClientRect().bottom; k.style.setProperty("--pb2-kart-ust", Math.max(0, Math.round(hb + 10)) + "px"); } return; }
         if (acik && duz && !kart) {
           if (!yer) { yer = d.createComment("pb2-cekmece"); p.parentNode.insertBefore(yer, p); }
           d.body.appendChild(p);
@@ -395,7 +398,17 @@
       });
       if (r.bottom > alt - 8) window.scrollBy(0, r.bottom - alt + 16);
     });
-    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); altBilgi(); o.disconnect(); yerelBag(); tipBirle(); satirAdresi(); dilUygula(); hedefler(); erisim(); });
+    // TUR 5 (canlıya göre gerileme, anatomik 6 Eki): Kaynak İzi işareti (code.k) önceki cümlenin son kelimesine bağlanır; satıra tek başına düşmez
+    //   (kelime + işaret birlikte kırılır). Yalnız önceki düğüm yazıysa; yazı değişmez, yalnız kırılma yeri.
+    function kaynakBagla() {
+      // önceki boşluk bölünmez boşluk olur (U+00A0): ondan sonra satır kırılamaz, işaret son kelimeyle aynı satırda kalır (UAX #14 GL)
+      d.querySelectorAll("code.k").forEach(function (e) {
+        var n = e.previousSibling; if (!n || n.nodeType !== 3) return;
+        var v = n.nodeValue, m = /[ \t\n\r]+$/.exec(v); if (!m) return;
+        n.nodeValue = v.slice(0, m.index) + "\u00a0";
+      });
+    }
+    d.addEventListener("DOMContentLoaded", function () { if (!b1) bas(); if (!b2) anaSayfa(); robotSatirlari(); kaynakBagla(); altBilgi(); o.disconnect(); yerelBag(); tipBirle(); satirAdresi(); dilUygula(); hedefler(); erisim(); });
     addEventListener("load", function () { yerelBag(); hedefler(); erisim(); setTimeout(function () { yerelBag(); hedefler(); erisim(); }, 800); });
     // DUR-DÜZELT: /app ailesinde sağdaki ≡ bu menünün KENDİSİNİ açar: sayfa ?menu=1 ile çerçevede yalnız açık menüyü gösterir
     //   (assets/app-cekmece.js [data-site-menu]); bağlar üst pencerede açılır, Kapat ve Esc çerçeveyi kapatır. Kopya işaretleme 0.
@@ -408,6 +421,9 @@
         d.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-menu-kapat]")) { e.preventDefault(); e.stopPropagation(); kapat(); } }, true);
         var acGom = function () { var pn = d.getElementById("menu-panel"), mb = d.querySelector("header [data-menu]"); if (pn && mb && !pn.classList.contains("acik")) mb.click(); };
         if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", function () { setTimeout(acGom, 0); }); else acGom();
+        // TUR 5: üst pencere kartı içerik hazır olunca gösterir; yükseklik içerikten (boş panel 0)
+        var boy = function () { var pn = d.getElementById("menu-panel"); if (pn && pn.classList.contains("acik")) parent.postMessage({appCekmece: "hazir", h: Math.ceil(pn.scrollHeight)}, location.origin); };
+        addEventListener("load", function () { setTimeout(boy, 50); }); addEventListener("resize", boy); setTimeout(boy, 300);
         var izle = setInterval(function () { var pn = d.getElementById("menu-panel"); if (!pn) return; clearInterval(izle);
           new MutationObserver(function () { if (!pn.classList.contains("acik")) setTimeout(acGom, 0); }).observe(pn, {attributes: true, attributeFilter: ["class"]}); }, 50);
       }
