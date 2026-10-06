@@ -138,12 +138,20 @@ YAMA = [
 # /app/uygulama (gerçek giriş kabuğu): girişsiz ekranda marka sol üstte, / bağı. Girişli ekran kendi menüsüyle kalır.
 UYG = K / 'app/uygulama/index.html'
 UYG_YAMA = [
+    # TUR 6 · anatomik yeni 4 (#13 · #158): sol üst her yüzeyde aynı birim — tek logo dosyası + Recla + MONEY IN engine, dokunma 44 px
     ('<div class="v2-ust__marka"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><b>Recla</b></div>',
-     '<a class="v2-ust__marka" href="/" aria-label="' + ETIKET + '"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><b>Recla</b></a>'),
+     '<a class="v2-ust__marka" href="/" aria-label="' + ETIKET + '"><picture><source media="(prefers-color-scheme: dark)" srcset="/prototip/recla-logo-ana.svg">'
+     '<img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"></picture><span><b>Recla</b><small>MONEY IN engine</small></span></a>'),
+]
+UYG_ONCEKI = [   # önceki yeni → eski (söküm tanır)
+    ('<a class="v2-ust__marka" href="/" aria-label="' + ETIKET + '"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><b>Recla</b></a>',
+     '<div class="v2-ust__marka"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><b>Recla</b></div>'),
 ]
 # TUR 3 · D4 (şef 6 Eki): girişli telefonda yalnız SIRA — sol en üst Recla, ≡ (goCatalog) sağ uçta. Yalnız CSS order; düğmeler, kimlikleri ve
 #   işleyicileri aynen (DOM sırası değişmez). 1024 px ve üstü dokunulmaz (girişli marka orada mevcut kuralla gizli).
-UYG_CSS = ('<style id="app-cekmece-uyg-css">a.v2-ust__marka{justify-content:flex-start;text-decoration:none}'
+UYG_CSS = ('<style id="app-cekmece-uyg-css">a.v2-ust__marka{justify-content:flex-start;text-decoration:none;min-height:44px;color:var(--ink)}'
+           'a.v2-ust__marka picture,a.v2-ust__marka img{display:block;width:28px;height:28px;flex:none}a.v2-ust__marka>span{display:flex;flex-direction:column;min-width:0}'
+           'a.v2-ust__marka b{line-height:1.15!important;white-space:nowrap}a.v2-ust__marka small{font-size:11px;font-weight:500;line-height:1.25;letter-spacing:.02em;opacity:.62;white-space:nowrap}'
            '@media (max-width:1023px){.rc-home__top>a.v2-ust__marka{order:-1}.rc-home__top>#goCatalog{order:9}}</style>')
 
 
@@ -203,7 +211,9 @@ def bas(s):
 
 
 def uyg_sok(s):
-    s = s.replace(UYG_CSS, '')
+    s = re.sub(r'<style id="app-cekmece-uyg-css">.*?</style>', '', s, flags=re.S)
+    for yeni, eski in UYG_ONCEKI:
+        s = s.replace(yeni, eski)
     for eski, yeni in UYG_YAMA:
         s = s.replace(yeni, eski)
     return s
