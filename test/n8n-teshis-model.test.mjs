@@ -455,7 +455,7 @@ test('kırmızı: koşu kaydı kişisel alan taşırsa doğrulama reddeder (kar�
   for (const kotu of [{ jeton: { isletme: 'Pusula Kafe' } }, { neden: 'Pusula Kafe Kadıköy' }, { eposta: 'ali@ornek.com' },
     { isletme_adi: 'Pusula' }, { ISLETME: 'Pusula' }, { model: 'Pusula Kafe' }, { gun: 'Kadıköy' }, { jeton: { telefon: 5321234567 } },
     // denetçi 3. tur: sınırsız sayı ve serbest claude- adı
-    { usd: 5321234567 }, { sure_ms: 5321234567 }, { jeton: { girdi: 5321234567 } }, { model: 'claude-pusula-kafe-kadikoy' }])
+    { usd: 5321234567 }, { sure_ms: 5321234567 }, { jeton: { girdi: 5321234567 } }, { model: 'claude-pusula-kafe-kadikoy' }, { jeton: { yas: 42 } }])
     assert.equal(kosuGecerli({ ...kosu, ...kotu }), false, JSON.stringify(kotu));
 });
 test('koşu kaydı: n8n\'in ürettiği her neden kodu SQL izin listesinde (Hata düğümü kodları ⊆ v_neden)', () => {

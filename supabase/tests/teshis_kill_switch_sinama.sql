@@ -151,10 +151,11 @@ do $$ declare k jsonb; n int := 0; begin
     '{"sonuc":"ok","cagri":1,"usd":5321234567,"jeton":{}}',
     '{"sonuc":"ok","cagri":1,"usd":0.1,"sure_ms":5321234567,"jeton":{}}',
     '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{"girdi":5321234567}}',
-    '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{},"model":"claude-pusula-kafe-kadikoy"}']::jsonb[] loop
+    '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{},"model":"claude-pusula-kafe-kadikoy"}',
+    '{"sonuc":"ok","cagri":1,"usd":0.1,"jeton":{"yas":42}}']::jsonb[] loop
     begin perform teshis_kosu_kaydet(k); exception when invalid_parameter_value then n := n + 1; end;
   end loop;
-  insert into _b values (28, 'kişisel/serbest metin taşıyan koşu kaydı reddedilir: iç içe · neden metni · e-posta · ad türevi · büyük harf · model · gün · jeton metni · jeton içinde sayı biçimli telefon · denetçi 3. tur: usd/sure_ms/jeton.girdi telefon büyüklüğünde · uydurma claude- model adı (13/13)', n = 13, n::text);
+  insert into _b values (28, 'kişisel/serbest metin taşıyan koşu kaydı reddedilir: iç içe · neden metni · e-posta · ad türevi · büyük harf · model · gün · jeton metni · jeton içinde sayı biçimli telefon · denetçi 3. tur: usd/sure_ms/jeton.girdi telefon büyüklüğünde · uydurma claude- model adı · tavan altı iç içe kişisel sayı (14/14)', n = 14, n::text);
 end $$;
 do $$ declare k jsonb; n int := 0; begin
   foreach k in array array[
