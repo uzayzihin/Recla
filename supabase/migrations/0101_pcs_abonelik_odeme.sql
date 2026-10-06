@@ -453,10 +453,16 @@ begin
                    'odemeler_bosaltma_yok_trg', 'pcs_money_in_izi_degismez_trg', 'pcs_money_in_izi_bosaltma_yok_trg')) then
     v_eksik := v_eksik || 'yabancı tetik (events''e iz akıtabilir)'::text;
   end if;
+  if exists (select 1 from pg_constraint where conrelid = 'abonelikler'::regclass and contype = 'c'
+              and pg_get_constraintdef(oid) like '%plan%' and pg_get_constraintdef(oid) like '%0-9%') then
+    v_eksik := v_eksik || 'plan rakam alır'::text;
+  end if;
   -- Süzgeç öz sınaması (sentetik IBAN'lar, gerçek hesap değil)
   if not (metinde_iban_var('TR28 0009.9000/0000_0000' || chr(160) || '1234 56') and metinde_iban_var('280009900000000000123456')
           and metinde_iban_var('de66 0000 0000 0000 0000 42') and not metinde_iban_var('EFT20261006AB12345678')
-          and not metinde_iban_var('Dekont 20261006 000123456789')) then
+          and not metinde_iban_var('Dekont 20261006 000123456789')
+          and metinde_iban_var('TR99 0009 9000 0000 0000 1234 56')
+          and not metinde_iban_var('Havale açıklaması: ŞUBAT 2026 · 5.000 USD · ref 20261006123456')) then
     v_eksik := v_eksik || 'IBAN süzgeci'::text;
   end if;
   if pg_get_function_result('aboneligim()'::regprocedure) ~* '(tutar|para_birimi|plan|odeme|kanit)' then
