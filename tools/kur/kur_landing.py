@@ -180,7 +180,7 @@ details.pencere .ic{background:var(--kart);border-radius:22px;box-shadow:var(--g
 .sohbet-dugmesi:hover{transform:scale(1.1)}
 .alt-cubuk{padding-right:calc(@@SAG@@px + @@CAP@@px + 12px + env(safe-area-inset-right,0px))}
 @media (min-width:1100px){.alt-cubuk{display:none}}
-.sohbet-dugmesi :is(svg,img){width:@@SIMGE@@px;height:@@SIMGE@@px;display:block;flex:none}
+.sohbet-dugmesi :is(svg,img){width:@@SIMGE@@px;height:@@SIMGE@@px;display:block;flex:none;max-width:none}
 html.js .sohbet-dugmesi:not(.cikti){opacity:0;visibility:hidden}
 @media (prefers-reduced-motion:reduce){.sohbet-dugmesi{transition:none}}
 .sohbet-dugmesi:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
