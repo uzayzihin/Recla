@@ -223,7 +223,10 @@ test('0102: başlangıç değerleri (kill switch açık · koşu tavanı 1) · f
   // Tek panik düğmesi: recla_kill_switch kapatırken #147 teshis_enabled + ai_harcama_enabled de kapanır
   assert.match(GOC, /or \(not p_acik and f\.key in \('teshis_enabled', 'ai_harcama_enabled'\)\)/);
   // 0055 kısıtındaki dört anahtar + #147'nin teshis_enabled'ı korunur (iki göç hangi sırayla uygulanırsa uygulansın)
-  for (const k of ['send_enabled', 'outreach_engine_enabled', 'call_engine_enabled', 'lead_search_enabled', 'teshis_enabled']) assert.ok(GOC.includes(`'${k}'`), k);
+  const kisit = GOC.match(/add constraint platform_flags_bilinen_anahtar\s+check \(key in \(([^)]*)\)\);/);
+  assert.ok(kisit, 'bilinen anahtar kısıtı');
+  for (const k of ['send_enabled', 'outreach_engine_enabled', 'call_engine_enabled', 'lead_search_enabled', 'teshis_enabled',
+    'ai_harcama_enabled', 'ai_gunluk_kosu_tavani']) assert.ok(kisit[1].includes(`'${k}'`), k);
   assert.doesNotMatch(GOC, /recla_ai_kill_switch|recla_ai_kosu_tavani/, 'ikinci düğme yok');
 });
 
