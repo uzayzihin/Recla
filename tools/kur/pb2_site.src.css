@@ -184,7 +184,9 @@ A .pill.vurgu > span:first-child{align-self:center}
 /* TUR 5 (canlıya göre gerileme, anatomik 6 Eki): çağrı yazısı canlıdaki gibi 16 px; dar ekranda satırlar dengeli bölünür, son kelime tek kalmaz */
 A .pill.vurgu > span:first-child{font-size:16px!important;text-wrap:balance}
 /* TUR 6 · anatomik (#80 · #37/38): başlıkta son satıra tek kelime düşmez */
-Z :is(h1,h2,h3){text-wrap:balance}
+Z :is(h1,h2,h3,a.pill,button.pill,.pill > span,.dugme,button[type=submit]){text-wrap:balance}
+/* TUR 6 · şef madde 6 (…teşhisi al · "al" tek): formdaki çağrı düğmesi form genişliğinde */
+Z form.teshis button.pill{width:100%}
 /* TUR 6 · anatomik #27: telefonda tablo hücresi uzun sözcükte sayfayı yana taşımaz (canlı 0 · /kvkk 430 +11 px) */
 @media (max-width:767px){Z main table :is(td,th){overflow-wrap:anywhere}}
 A .eylem .pill.vurgu,A .alt-cubuk .pill.vurgu{gap:10px}
