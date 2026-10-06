@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""ders_cozucu sınaması: yapay Masters (mkdtemp) · kırmızı örnekler: taşınmış ders, iki aday, hiç yok, kimlik yalnız metinde.
+"""ders_cozucu sınaması: yapay Masters (mkdtemp) · kırmızı örnekler: taşınmış ders, iki aday, hiç yok, kimlik yalnız metinde,
+adı değişen klasör, başka dala taşınan klasör, ağaçta iki aday, bayat/taze ders haritası (6 Eki).
 python3 tools/kur/ders_cozucu_test.py"""
-import json, pathlib, sys, tempfile, unittest
+import json, os, pathlib, sys, tempfile, unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import ders_cozucu as DC
@@ -25,10 +27,17 @@ class Cozucu(unittest.TestCase):
     def setUp(self):
         self.t = pathlib.Path(tempfile.mkdtemp(prefix="ders-cozucu-"))
         self.m = self.t / "Masters"
-        DC._KALKAN_ON.clear()
+        self.harita = self.t / "harita"
+        self._env = os.environ.get("DERS_HARITA")
+        os.environ["DERS_HARITA"] = str(self.harita)   # gerçek ders haritası sınamaya karışmaz
+        DC._onbellek_temizle()
 
     def tearDown(self):
-        DC._KALKAN_ON.clear()   # geçici klasör silinmez (fiş SİLME kuralı); birkaç KB, işletim sistemi temizler
+        DC._onbellek_temizle()   # geçici klasör silinmez (fiş SİLME kuralı); birkaç KB, işletim sistemi temizler
+        if self._env is None:
+            os.environ.pop("DERS_HARITA", None)
+        else:
+            os.environ["DERS_HARITA"] = self._env
 
     def test_canli_yol(self):
         d = ders(self.m, KOK3 + ALT, "a0GjG6td")
@@ -106,6 +115,88 @@ class Cozucu(unittest.TestCase):
         with self.assertRaises(DC.CozucuHata) as h:
             DC.coz("a0GjG6td", "ai-automation/AI Graph Engineering", self.m)
         self.assertEqual(h.exception.tur, "bicim")
+
+    # ---- 6 Eki: bekçi klasörü yeniden adlandırdı (WebMCP: … → Web & Server MCPs: …, kimlik aynı) ----
+    ESKI = KOK3 + ("5. Previous", "Weekly Workshop", "WebMCP: Making A Website")
+    YENI = KOK3 + ("5. Previous", "Weekly Workshop", "Web & Server MCPs: Making A Website")
+
+    def test_adi_degisen_klasor_kimlikle_bulunur(self):
+        d = ders(self.m, self.YENI, "01M20FC3Q9H769T66W4MFJMA28", {"kareler-ocr.jsonl": "{}\n"})
+        ders(self.m, KOK3 + ("5. Previous", "Weekly Workshop", "Web & Sever MCPs Part II"), "01M2BASKA0000000000000000")
+        self.assertEqual(DC.coz("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI), self.m), (d, "tasindi"))
+        self.assertEqual(DC.coz_dosya("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI) + "/kareler-ocr.jsonl", self.m),
+                         (d / "kareler-ocr.jsonl", "tasindi"))
+
+    def test_baska_dala_tasinan_klasor_kimlikle_bulunur(self):
+        d = ders(self.m, KOK3 + ("6. Archive", "Workshops 2025", "WebMCP"), "01M20FC3Q9H769T66W4MFJMA28")
+        self.assertEqual(DC.coz("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI), self.m), (d, "tasindi"))
+
+    def test_tasinan_kunyesiz_mezar_tasi_metinle_bulunur(self):
+        d = self.m.joinpath(*self.YENI)
+        d.mkdir(parents=True)
+        (d / "00-DERS.md").write_text("# MEZAR TAŞI\nönceki kimlik 01M20FC3Q9H769T66W4MFJMA28\n", encoding="utf-8")
+        self.assertEqual(DC.coz("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI), self.m), (d, "tasindi"))
+
+    def test_agacta_iki_aday_hata(self):
+        ders(self.m, self.YENI, "01M20FC3Q9H769T66W4MFJMA28")
+        ders(self.m, KOK3 + ("6. Archive", "WebMCP"), "01M20FC3Q9H769T66W4MFJMA28")
+        with self.assertRaisesRegex(DC.CozucuHata, "iki aday") as h:
+            DC.coz("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI), self.m)
+        self.assertEqual(h.exception.tur, "iki")
+
+    def test_agacta_yok_hata_baska_kampus_sayilmaz(self):
+        ders(self.m, ("e-commerce", "Live-Captions&Screens", "Ecommerce", "x", "WebMCP"), "01M20FC3Q9H769T66W4MFJMA28")
+        with self.assertRaisesRegex(DC.CozucuHata, "kampüs ağacında") as h:
+            DC.coz("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI), self.m)
+        self.assertEqual(h.exception.tur, "yok")
+
+    def test_canli_yolda_bulunan_ders_icin_agac_kopyasi_hata_degil(self):
+        # ağaçta kopya klasörler var (6 Eki: 65 kimlik); kayıttaki yolda bulunan ders eski davranışla döner
+        d = ders(self.m, self.ESKI, "01M20FC3Q9H769T66W4MFJMA28")
+        ders(self.m, KOK3 + ("6. Archive", "WebMCP"), "01M20FC3Q9H769T66W4MFJMA28")
+        self.assertEqual(DC.coz("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI), self.m), (d, "canli"))
+
+    def test_kalkan_once_gelir_tasinmis_adaya_bakilmaz(self):
+        k = ders(self.m, KOK3 + (DC.KALKAN,) + self.ESKI[3:], "01M20FC3Q9H769T66W4MFJMA28")
+        ders(self.m, self.YENI, "01M20FC3Q9H769T66W4MFJMA28")
+        self.assertEqual(DC.coz("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI), self.m), (k, "kalkan"))
+
+    def _harita_yaz(self, yol):
+        self.harita.mkdir(parents=True, exist_ok=True)
+        (self.harita / "ai-automation.jsonl").write_text(json.dumps({"kimlik": "01M20FC3Q9H769T66W4MFJMA28", "yol": yol}) + "\n",
+                                                         encoding="utf-8")
+
+    def test_bayat_harita_agac_taramasina_duser(self):
+        self._harita_yaz("/".join(self.ESKI))   # 6 Eki gerçek durum: harita 5 Eki 14:52, eski yolu yazıyor
+        d = ders(self.m, self.YENI, "01M20FC3Q9H769T66W4MFJMA28")
+        self.assertEqual(DC.coz("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI), self.m), (d, "tasindi"))
+
+    def test_harita_baska_kampus_koku_aday_degil(self):
+        b = ders(self.m, ("ai-automation", "Live-Captions&Screens", "Baska Kok", "WebMCP"), "01M20FC3Q9H769T66W4MFJMA28")
+        self._harita_yaz(DC.goreli(b, self.m))
+        d = ders(self.m, self.YENI, "01M20FC3Q9H769T66W4MFJMA28")
+        self.assertEqual(DC.coz("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI), self.m), (d, "tasindi"))
+
+    def test_taze_harita_once_okunur(self):
+        d = ders(self.m, self.YENI, "01M20FC3Q9H769T66W4MFJMA28")
+        self._harita_yaz("/".join(self.YENI))
+        with mock.patch.object(DC, "_agac", side_effect=AssertionError("harita varken ağaç taranmamalı")):
+            self.assertEqual(DC.coz("01M20FC3Q9H769T66W4MFJMA28", "/".join(self.ESKI), self.m), (d, "tasindi"))
+
+    def test_alarm_ders_yeniden_adlandirildi(self):
+        depo = self.t / "depo"
+        (depo / "tools/kur/pilot-panel").mkdir(parents=True)
+        (depo / "tools/kur/cevap-dayanak.json").write_text(json.dumps({"kimlikler": {}}), encoding="utf-8")
+        (depo / "tools/kur/pilot-panel/cipler.json").write_text(json.dumps({"soz": {
+            "01M20FC3Q9H769T66W4MFJMA28|o7068": {"cumle": "Expect prompt injection.", "yol": "/".join(self.ESKI) + "/kareler-ocr.jsonl"},
+            "01M20FC3Q9H769T66W4MFJMA28|o9": {"cumle": "hiç geçmeyen", "yol": "/".join(self.ESKI) + "/kareler-ocr.jsonl"}}}),
+            encoding="utf-8")
+        ders(self.m, self.YENI, "01M20FC3Q9H769T66W4MFJMA28",
+             {"kareler-ocr.jsonl": json.dumps({"metin": "Expect prompt injection. Page content"}) + "\n"})
+        r = DC.alarm(depo, self.m)
+        self.assertEqual([(s["eski"], s["yeni"], s["alinti_durumu"]) for s in r["yeniden_adlandirildi"]],
+                         [("/".join(self.ESKI), "/".join(self.YENI), "var"), ("/".join(self.ESKI), "/".join(self.YENI), "yok")])
+        self.assertEqual((r["canli"], r["kalkan"], r["hata"]), (0, [], []))
 
     def test_alarm_yeni_surum(self):
         ders(self.m, KOK3 + ALT, "YENI", {"kareler-ocr.jsonl": json.dumps({"metin": "Log everything - every action auditable"}) + "\n",
