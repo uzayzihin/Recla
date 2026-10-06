@@ -222,11 +222,14 @@
       // FARK 5 · açılış: çekmece soldan, sayfa yuvarlak kart olarak sağa itilir, karartma yok (referans 28-0647-k1).
       // Düz zeminde çekmece gövdeye taşınır (dönüşen sayfanın içinde fixed kırılır), kapanınca yerine döner; kareli zemin eski tip.
       var kart = null, yer = null;
+      // kart başlığın 10 px altında: konum açılmadan ÖNCE (basma anında) yazılır, ilk karede yer değişmez
+      function kartUst() { k.style.setProperty("--pb2-kart-ust", Math.max(0, Math.round(h.getBoundingClientRect().bottom + 10)) + "px"); }
+      ["pointerdown", "keydown", "focus"].forEach(function (t) { b.addEventListener(t, kartUst); });
       function durum() {
         var acik = p.classList.contains("acik"), duz = k.getAttribute("data-zemin") !== "kareli";
         k.classList.toggle("pb2-cekmece-acik", acik);
         // TUR 5 (şef 6 Eki · referans CANLI recla.app menüsü: başlığın altında tek kart, anlık, itme 0, perde 0): menü yerinde kalır, sayfa itilmez
-        if (CANLI_KART) { if (acik) { var hb = h.getBoundingClientRect().bottom; k.style.setProperty("--pb2-kart-ust", Math.max(0, Math.round(hb + 10)) + "px"); } return; }
+        if (CANLI_KART) { if (acik) kartUst(); return; }
         if (acik && duz && !kart) {
           if (!yer) { yer = d.createComment("pb2-cekmece"); p.parentNode.insertBefore(yer, p); }
           d.body.appendChild(p);
