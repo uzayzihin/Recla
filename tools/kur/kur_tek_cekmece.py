@@ -48,6 +48,9 @@ CSS = ('<style id="app-cekmece-gomulu-css">'
        '.recla-bag b,.app-ust-recla b{font-size:17px;font-weight:600;line-height:1.15;white-space:nowrap}'
        '.recla-bag small,.app-ust-recla small{font-size:11px;font-weight:500;line-height:1.25;letter-spacing:.02em;color:var(--etiket2);white-space:nowrap}'
        '.recla-bag:active{opacity:.62}'
+       # iki ≡ aynı yuvarlak düğme (site çubuğundaki .menu-dugme.simge ölçüsü: 44 px · kart zemini · ince kenar · hafif gölge)
+       '.sol-grup .nav-dugme,.nav-sag .nav-dugme[data-site-menu]{box-sizing:border-box;width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;'
+       'background:var(--kart);border:1px solid var(--ayrac);box-shadow:0 1px 3px rgba(var(--golge-rgb),.06),0 4px 14px rgba(var(--golge-rgb),.05);color:var(--etiket)!important}'
        # TUR 4 ek: çekmece satırları tek satır (320'de iş seçici alt satırı 2 satıra kırılıyordu); taşan metin üç nokta
        '.cekmece .ad{min-width:0}.cekmece .ad b,.cekmece .ad small,.cekmece .cm.gecmis>span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
        '.nav:has(.sol-grup){grid-template-columns:auto minmax(0,1fr) auto}'
