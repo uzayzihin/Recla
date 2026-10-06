@@ -135,6 +135,13 @@ PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/onay_sistemi_sinama
 oy_kod=${PIPESTATUS[0]}
 
 echo
+echo "▸ yapay zekâ harcama kapısı sınaması (0102: kill switch · aal2 düğme · yol başına günlük koşu tavanı · işletme/platform \$ · koşu kaydı · eşzamanlılık; yalıtılmış DB + ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/ai_harcama_sinama.py" "$DB" | tail -50
+ai_kod=${PIPESTATUS[0]}
+# Kırık genel sayaca eklenir (son özet satırı değişmez: #147 aynı satıra kendi sınamasını ekliyor, çakışma 0).
+[ "$ai_kod" -eq 0 ] || { echo "  ❌ ai harcama sınaması KIRIK (çıkış $ai_kod)"; hata_sayisi=$((hata_sayisi+1)); }
+
+echo
 echo "▸ işletme üyeliği sınaması (0098: patron · çalışan · PCS yönetici · davet; çalışan başka işletmeyi okumaz · patron yetkisi almaz · davetsiz girmez; yalıtılmış DB + ROLLBACK)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/isletme_uyelik_sinama.py" "$DB" | tail -80
 uy_kod=${PIPESTATUS[0]}

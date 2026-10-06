@@ -51,6 +51,46 @@ export function rolModeli(rol) {
 // Düşünmesi kapatılamayan modelde (Opus 5.5) düşünce max_tokens'tan yer; kısa sınır cevabı boş bırakır.
 const DUSUNEN_EN_AZ_TOKEN = 16000;
 
+// ── G20 · HARCAMA TAVANLARI (6 Eki 2026) · TEK YER ──────────────────────────────────────────────────
+// Kaynak izi: HGrVMaJI Multiple Models Part 2 ASR:9 "Now your daily limit is controlled from one place."
+// $ değerleri yalnız burada; canlı düğmeler (kill switch · günlük koşu tavanı) platform_flags'te (0102).
+//
+// İstek başı token tavanı, model başına. lX9YlG3M Loops For Agentic Systems ASR:567-570 "how can you limit the
+// number of tokens used on each run … maximum number of tokens you can set". Çağıran fazlasını isterse kırpılır.
+// Değerler [TÜRETİLDİ]: Sonnet 8.000 = /chat'in bugünkü sınırı (index.ts "max_tokens 64K → 8K"); Opus 32.000 =
+// /onboard plan rolünün 64.000'i yarıya (Opus düşüncesi max_tokens'ın içinde, 16.000 altı cevabı boş bırakır);
+// Haiku 1.024 = callClaude varsayılanı. Ders sayı vermez.
+export const MAX_TOKENS_TAVANI = Object.freeze({ [OPUS]: 32000, [SONNET]: 8000, [HAIKU]: 1024 });
+export function maxTokensTavani(model) {
+  return MAX_TOKENS_TAVANI[model] ?? Math.min(...Object.values(MAX_TOKENS_TAVANI));
+}
+
+// İstek başı en kötü $ = tavan token × modelin çıktı fiyatı (girdi tokeni çağrıdan önce bilinmez; kayıtta sayılır).
+// a0GjG6td AI Graph Engineering ASR:5359-5360 "how much money you still have meaning can i still create this or not".
+export function istekEnKotuUsd(model, maxTokens) {
+  const { tarife } = tarifeSec(model);
+  const t = Math.min(maxTokens ?? maxTokensTavani(model), maxTokensTavani(model));
+  return Math.round(t * tarife.out / 1_000_000 * 100000) / 100000;
+}
+// En pahalı satır Opus 32.000 × 20 $/M = 0,64 $. SQL kopyası: 0102 ai_kosu_ac v_istek_tavan (test kilitler).
+export const ISTEK_TAVAN_USD = 0.65;
+
+// Platform (Recla'nın Anthropic anahtarı) günlük $ tavanı, bütün işletmeler toplamı. lX9YlG3M ASR:226-227 "how many
+// tokens will i allow this system to use how much money do i have available in my api key". Değer [TÜRETİLDİ]:
+// iş planı tavanlarının toplamı 0,10+0,30+0,50 = 0,90 → 1,00 $; ilk koşuda ölçülür, ödeme gelince yükselir.
+export const PLATFORM_GUNLUK_TAVAN_USD = 1.00;
+
+// İşletmenin KENDİ Gemini anahtarı: işletme başı günlük tavan VARSAYILANI (şef kararı 6 Eki). a0GjG6td ASR:5427-5428
+// "make sure you have boundaries hard limits" · lX9YlG3M ASR:226-227 "how much money do i have available in my api key":
+// sınır anahtarın sahibine bağlı, Recla tavanından ayrı. Değeri o işletmenin patronu değiştirir (0102
+// isletme_gemini_tavani_ayarla). [YER TUTUCU · TÜRETİLDİ]: ders sayı vermez; 200 çağrı ≈ /chat + taslak günlük kullanımı,
+// 2.000.000 jeton = 200 × (≈8.000 girdi + 2.000 çıktı). Gerçek değer ilk ölçümden sonra kullanıcı kararıdır.
+export const ISLETME_GEMINI_GUNLUK_VARSAYILAN = Object.freeze({ cagri: 200, jeton: 2_000_000 });
+
+// Koşu başı istek tavanı: lX9YlG3M ASR:395-397 "the cost per run … plus the number of times it needs to complete the
+// task". Bir koşu = bir kullanıcı işi; /chat araç döngüsü en çok 2 tur (index.ts "for (let iter = 0; iter < 2").
+export const KOSU_ISTEK_TAVANI = 2;
+
 /**
  * Anthropic istek ayarı: { model, max_tokens, thinking?, output_config?, tool_choice? }.
  * zorunluArac: ilk turda araç çağrısı zorunlu (sohbet). Kurallar [RESMİ, platform.claude.com/docs/en/build-with-claude/thinking]:
@@ -65,10 +105,11 @@ const DUSUNEN_EN_AZ_TOKEN = 16000;
 export function rolIstegi(rol, { maxTokens = 1024, zorunluArac = false, dusun } = {}) {
   const r = ROLLER[rol];
   if (!r) throw new Error(`bilinmeyen model rolü: ${rol}`);
-  const istek = { model: r.model, max_tokens: maxTokens };
+  // G20: istek başı token tavanı (lX9YlG3M ASR:567-570 "limit the number of tokens used on each run … max tokens").
+  const istek = { model: r.model, max_tokens: Math.min(maxTokens, maxTokensTavani(r.model)) };
   const acik = dusun ?? r.dusun;
   if (r.model === OPUS) {
-    istek.max_tokens = Math.max(maxTokens, DUSUNEN_EN_AZ_TOKEN);
+    istek.max_tokens = Math.min(Math.max(maxTokens, DUSUNEN_EN_AZ_TOKEN), maxTokensTavani(OPUS));
     istek.output_config = { effort: r.effort ?? "high" };
     if (zorunluArac) istek.tool_choice = { type: "auto" };
   } else if (r.model === SONNET) {
