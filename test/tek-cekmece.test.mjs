@@ -78,3 +78,18 @@ test('katman üreticilerin içinde: kur_tek_cekmece · kur_app_kabuk · kur_pb_v
     assert.equal(r.status, 0, a.join(' ') + '\n' + r.stdout + r.stderr);
   }
 });
+
+// Şef kararı 6 Eki (kullanıcı "bana solda en üstte Recla yazıyorsun, o Recla ya basınca recla.app e gidiyor"): /app çubuklarının sol üstü
+// "Recla" → / ; ≡ sağ uçta. Kırmızı: 27e00d55'te sol üst ≡ idi (tarayıcı ölçeri olc.mjs YALNIZ=app → 0/12).
+test('/app çubukları: sol üst Recla → / · ≡ sağ uçta (telefon · geniş · alt sayfa · uygulama girişsiz)', () => {
+  const a = oku('app/index.html');
+  assert.equal((a.match(/sol=\$\{h`<\$\{ReclaBag\}\/>`\} menu=\$\{true\}/g) || []).length, 5, 'beş kök ekranda sol = ReclaBag');
+  assert.ok(a.includes('const ReclaBag = () => h`<a className="recla-bag" href="/"'), 'ReclaBag / bağı');
+  assert.ok(a.includes('<div className="nav-sag">${sag}${menu && h`<${MenuDugme}/>`}</div>'), '≡ sağ uçta');
+  assert.match(a, /<header class="app-ust"><a class="app-ust-recla" href="\/"[^>]*><b>Recla<\/b><\/a>/, 'geniş ekran sol Recla');
+  assert.match(a, /data-app-ust="menu">[^]*?<\/button><\/span><\/header>/, 'geniş ekran ≡ sağ grubun sonunda');
+  for (const f of ALT) assert.match(oku(f), /<div class="ak-ic"><a class="ak-recla" href="\/"[^>]*><b>Recla<\/b><\/a>[^]*?<div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"><\/div><button type="button" class="ak-yuv" id="ak-menu"/, f);
+  assert.ok(oku('app/uygulama/index.html').includes('<a class="v2-ust__marka" href="/"'), 'uygulama marka / bağı');
+  const eski = tabandan('app/index.html');
+  if (eski) assert.ok(!eski.includes('app-ust-recla'), 'kırmızı: tabanda sol üst Recla yoktu');
+});

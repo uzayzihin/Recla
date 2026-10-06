@@ -11,6 +11,14 @@ Bu katman yalnız app/index.html'e dokunur: /app sayfası ?cekmece=1 ile bir çe
 (Sistemler → /app#a-sistemler · Onay → /app#a-onay · Aktif İşler satırı → /app#a-konusma-<id> · Yeni iş → /app#a-yeni …).
 Kopya HTML 0: çekmece işaretlemesi depoda tek yerde (app/index.html Cekmece). Görünür yeni metin 0.
 
+Şef kararı (6 Eki, kullanıcı sözü "bana solda en üstte Recla yazıyorsun, o Recla ya basınca recla.app e gidiyor"): /app çubuklarının
+sol en üstü "Recla" → / ; çekmeceyi açan ≡ sağ uca taşınır (recla.app'teki gibi: solda köprü tuşu, sağda menü). Üç çubuk:
+  · telefon içi Sayfa çubuğu (kök ekranlar: Recla · Onay · Cevaplar · Adaylar · Daha): sol = ReclaBag, ≡ nav-sag'ın sonunda
+  · geniş ekran .app-ust: sol = Recla, sağ = Yeni iş + ≡
+  · /app alt sayfaları: kur_app_kabuk.py (aynı düzen)
+/app/uygulama (gerçek giriş kabuğu): girişsiz ekranda marka "Recla" sol üstte ve / bağı; girişli ekranın kendi menüleri gerçek
+işleyicilere bağlı (goCatalog · chatsMenuBtn), örnek verili çekmeceyle DEĞİŞTİRİLMEZ (SONUC'ta gerekçe).
+
   python3 tools/kur/kur_tek_cekmece.py           # basar (tekrar koşturulabilir: önce söker, sonra basar; bayt eşit)
   python3 tools/kur/kur_tek_cekmece.py --sina    # yazmadan: basılmamış/eski ise çıkış 1
 """
@@ -28,6 +36,18 @@ CSS = ('<style id="app-cekmece-gomulu-css">'
        'html.cekmece-gomulu #kok .cekmece{visibility:visible;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;'
        'width:auto!important;height:auto!important;max-width:none!important;transform:none!important;opacity:1!important;transition:none!important;'
        'z-index:2147483000!important;box-shadow:none!important;border-radius:0!important;padding-top:calc(6px + env(safe-area-inset-top,0px))!important}'
+       '</style>'
+       '<style id="app-cekmece-cubuk-css">'
+       '.recla-bag{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:44px;padding:0 14px;border-radius:999px;background:var(--kart);'
+       'border:1px solid var(--ayrac);color:var(--etiket)!important;font-size:16px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap}'
+       '.recla-bag svg{width:15px;height:12px;flex:none}.recla-bag:active{opacity:.62}'
+       '.nav:has(.recla-bag){grid-template-columns:auto minmax(0,1fr) auto}'
+       '.app-ust-recla{justify-self:start;display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;padding:0 18px;border-radius:999px;'
+       'background:var(--kart);border:1px solid var(--ayrac);color:var(--etiket);text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}'
+       '.app-ust-recla b{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600;line-height:1}'
+       '.app-ust-recla b::before{content:"";width:15px;height:12px;flex:none;background:var(--vurgu,#C85A3A);clip-path:polygon(40% 25%,40% 100%,100% 100%)}'
+       '.app-ust-sag{justify-self:end;display:flex;align-items:center;gap:12px}'
+       '@media (min-width:640px) and (min-height:700px){.app-ust{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}.cihaz .recla-bag{visibility:hidden}}'
        '</style>')
 
 # Çerçeve kipi: üst pencere ayrı bir sayfa, ?cekmece=1. Bağlar üst pencerede açılır (<base target="_top">), Esc çerçeveyi kapatır.
@@ -43,6 +63,9 @@ JS = ('<script id="app-cekmece-gomulu-js">(function(){try{if(window.top===window
       '})();</script>')
 
 # React gövdesi: sayım kapılı (eski, yeni) çiftleri. Söküm yeni → eski (tekrar koşturulabilir).
+MENU_SVG = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg>'
+YENI_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+ETIKET = 'Recla · recla.app ana sayfa'   # aria-label: /app'in kendi çekmece başlığındaki bağın etiketi, yeni metin değil
 YAMA = [
     # çekmece çerçeve kipinde hep açık
     ('<${Cekmece} key=${"c" + aktifIs} acik=${cekmece}/>',
@@ -59,23 +82,46 @@ YAMA = [
      '  aktifisler: {sk: "sohbet", v: {tur: "sohbetler"}}, yeni: {t: 1, sk: "sohbet"},'),
     ('    const T = {isletmeler: isSeciciAc,',
      '    const T = {yeni: () => yeniSohbet(""), isletmeler: isSeciciAc,'),
+    # şef kararı 6 Eki: telefon içi kök ekran çubuğu · sol = Recla → / · ≡ sağ uçta
+    ('function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim}) {',
+     'function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim, menu}) {'),
+    ('<div className="nav-sag">${sag}</div>', '<div className="nav-sag">${sag}${menu && h`<${MenuDugme}/>`}</div>'),
+    ('sol=${h`<${MenuDugme}/>`}', 'sol=${h`<${ReclaBag}/>`} menu=${true}', 5),
+    ('const MenuDugme = () =>',
+     'const ReclaBag = () => h`<a className="recla-bag" href="/" aria-label="' + ETIKET + '"><svg viewBox="0 0 5 4" aria-hidden="true">'
+     '<polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>Recla</a>`;\nconst MenuDugme = () =>'),
+    # geniş ekran .app-ust · sol = Recla → / · sağ = Yeni iş + ≡
+    ('<header class="app-ust"><button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu">' + MENU_SVG + '</button><a class="orta"',
+     '<header class="app-ust"><a class="app-ust-recla" href="/" aria-label="' + ETIKET + '"><b>Recla</b></a><a class="orta"'),
+    ('<button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni">' + YENI_SVG + '</button></header>',
+     '<span class="app-ust-sag"><button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni">' + YENI_SVG + '</button>'
+     '<button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu">' + MENU_SVG + '</button></span></header>'),
 ]
+
+# /app/uygulama (gerçek giriş kabuğu): girişsiz ekranda marka sol üstte, / bağı. Girişli ekran kendi menüsüyle kalır.
+UYG = K / 'app/uygulama/index.html'
+UYG_YAMA = [
+    ('<div class="v2-ust__marka"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><b>Recla</b></div>',
+     '<a class="v2-ust__marka" href="/" aria-label="' + ETIKET + '"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><b>Recla</b></a>'),
+]
+UYG_CSS = '<style id="app-cekmece-uyg-css">a.v2-ust__marka{justify-content:flex-start;text-decoration:none}</style>'
 
 
 def sok(s):
     s = re.sub(r'<style id="app-cekmece-gomulu-css">.*?</style>', '', s, flags=re.S)
+    s = re.sub(r'<style id="app-cekmece-cubuk-css">.*?</style>', '', s, flags=re.S)
     s = re.sub(r'<script id="app-cekmece-gomulu-js">.*?</script>\n', '', s, flags=re.S)
-    for eski, yeni in YAMA:
+    for eski, yeni, *_ in YAMA:
         s = s.replace(yeni, eski)
     return s
 
 
 def bas(s):
     s = sok(s)
-    for eski, yeni in YAMA:
-        n = s.count(eski)
-        if n != 1:
-            sys.exit(f'kur_tek_cekmece DURDU: eşleşme {n}≠1: {eski[:90]!r}')
+    for eski, yeni, *say in YAMA:
+        n, b = s.count(eski), (say or [1])[0]
+        if n != b:
+            sys.exit(f'kur_tek_cekmece DURDU: eşleşme {n}≠{b}: {eski[:90]!r}')
         s = s.replace(eski, yeni)
     kok = '<div id="kok">'   # sayfada <head>/<body> etiketi yok; katman bütün sayfa stillerinden SONRA, React gövdesinden ÖNCE
     if s.count(kok) != 1:
@@ -84,17 +130,39 @@ def bas(s):
     return s[:h] + CSS + JS + '\n' + s[h:]
 
 
+def uyg_sok(s):
+    s = s.replace(UYG_CSS, '')
+    for eski, yeni in UYG_YAMA:
+        s = s.replace(yeni, eski)
+    return s
+
+
+def uyg_bas(s):
+    s = uyg_sok(s)
+    for eski, yeni in UYG_YAMA:
+        if s.count(eski) != 1:
+            sys.exit(f'kur_tek_cekmece DURDU (uygulama): eşleşme {s.count(eski)}≠1: {eski[:90]!r}')
+        s = s.replace(eski, yeni)
+    if s.count('</head>') != 1:
+        sys.exit('kur_tek_cekmece DURDU (uygulama): </head> tek değil')
+    return s.replace('</head>', UYG_CSS + '</head>')
+
+
 def main():
-    s = SAYFA.read_text(encoding='utf-8')
-    y = bas(s)
-    assert bas(y) == y, 'tekrar koşu bayt eşit değil'
-    assert sok(y) == sok(s), 'söküm tabanı geri vermiyor'
+    eski = 0
+    for yol, b, k in ((SAYFA, bas, sok), (UYG, uyg_bas, uyg_sok)):
+        s = yol.read_text(encoding='utf-8')
+        y = b(s)
+        assert b(y) == y, f'{yol.name}: tekrar koşu bayt eşit değil'
+        assert k(y) == k(s), f'{yol.name}: söküm tabanı geri vermiyor'
+        if y != s:
+            eski += 1
+            if '--sina' not in sys.argv:
+                yol.write_text(y, encoding='utf-8')
     if '--sina' in sys.argv:
-        print(f'kur_tek_cekmece: {"eski" if y != s else "güncel"}')
-        sys.exit(1 if y != s else 0)
-    if y != s:
-        SAYFA.write_text(y, encoding='utf-8')
-    print(f'kur_tek_cekmece: app/index.html {"yazıldı" if y != s else "değişmedi"} · yama {len(YAMA)}')
+        print(f'kur_tek_cekmece: {"eski " + str(eski) if eski else "güncel"}')
+        sys.exit(1 if eski else 0)
+    print(f'kur_tek_cekmece: app/index.html + app/uygulama · yazılan {eski} · yama {len(YAMA)} + {len(UYG_YAMA)}')
 
 
 if __name__ == '__main__':
