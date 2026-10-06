@@ -49,9 +49,11 @@ test('index.ts: model adı ve model env seçimi yok, her çağrı rol adıyla (1
   for (const r of roller) assert.ok(M.ROLLER[r], `index.ts bilinmeyen rol: ${r}`);
   const say = (r) => roller.filter((x) => x === r).length;
   // /score siniflama · /lead-tip hacim · /onboard plan · /chat + WhatsApp sohbet · taslak (send_batch ×2, /draft, takip ×2) · yanıt
+  // G20 (6 Eki): 8 doğrudan Anthropic yeri harcama kapısını da aynı rolle açar (anthropicKapi("…", { rol })) → plan +1 ·
+  // sohbet +2 · taslak +2 · yanit +2 · hacim +1. Kapı rolü = istek rolü: test/ai-harcama-kapisi.test.mjs kilitler.
   assert.deepEqual(
     { plan: say('plan'), sohbet: say('sohbet'), taslak: say('taslak'), yanit: say('yanit'), siniflama: say('siniflama'), hacim: say('hacim') },
-    { plan: 2, sohbet: 3, taslak: 5, yanit: 6, siniflama: 1, hacim: 1 },
+    { plan: 3, sohbet: 5, taslak: 7, yanit: 8, siniflama: 1, hacim: 2 },
   );
   // Kırmızı: main'de rol 0, MODEL_LIGHT ve isPremium var.
   if (ESKI) {

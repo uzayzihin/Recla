@@ -227,6 +227,26 @@ test('kill switch düğmesi yalnız girişli yönetici: /admin/ai-kill, JWT + SU
   assert.equal((INDEX.match(/recla_ai_kill_switch/g) || []).length, 1, 'kill switch başka yerden çevrilmez');
 });
 
+test('her doğrudan kapı çağrısı, ardından gelen isteğin rolü ve max_tokens\'ıyla aynı (yoksa çalışırken model/max_tokens reddi)', () => {
+  const sat = INDEX.split('\n');
+  let sayi = 0;
+  sat.forEach((s, i) => {
+    const m = s.match(/await anthropicKapi\("([a-zA-Z-]+)", \{[^\n]*rol: ("[a-z]+"|opts\.rol), maxTokens: ([^}]+?) \}/);
+    if (!m || s.trim().startsWith('//')) return;
+    sayi++;
+    const sonra = sat.slice(i, i + 60).join('\n');
+    if (m[2] === 'opts.rol') {
+      assert.match(sonra, /rolIstegi\(opts\.rol, \{ maxTokens: opts\.maxTokens \?\? 1024 \}\)/, m[1]);
+      assert.equal(m[3], 'opts.maxTokens ?? 1024');
+      return;
+    }
+    const r = sonra.match(/rolIstegi\("([a-z]+)", \{ maxTokens: (\d+)/);
+    assert.ok(r, `${m[1]}: ardından rolIstegi yok`);
+    assert.deepEqual([r[1], r[2]], [m[2].slice(1, -1), m[3]], `${m[1]}: kapı rolü/max_tokens ≠ istek`);
+  });
+  assert.equal(sayi, 9);
+});
+
 function islev(imza) {
   const b = INDEX.indexOf(imza);
   assert.ok(b >= 0, imza);
