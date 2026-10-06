@@ -228,6 +228,7 @@ test('gemini-ping yeni yönetici istemcisi açmaz: düz service istemcisi sayıs
   // main'den FAZLA değil (#118 birleşince bu sayı düşer; eşitlik birleşik ağaçta yanlış kırmızı verirdi).
   if (ESKI) assert.ok(duz(KAYNAK) <= duz(ESKI), `düz service istemcisi ${duz(KAYNAK)} > main ${duz(ESKI)}`);
   const ping = KAYNAK.slice(KAYNAK.indexOf('segments[1] === "gemini-ping"'), KAYNAK.indexOf('segments[1] === "manual-send"'));
-  assert.match(ping, /await userClient\.from\("owners"\)\.select\("meta"\)\.eq\("auth_user_id", user\.id\)/);
+  // G20: koşu kaydı sahip kimliğini ister → "id, meta" (yine kullanıcı jetonuyla, owners_self_select).
+  assert.match(ping, /await userClient\.from\("owners"\)\.select\("id, meta"\)\.eq\("auth_user_id", user\.id\)/);
   assert.doesNotMatch(ping, /pingAdmin/);
 });

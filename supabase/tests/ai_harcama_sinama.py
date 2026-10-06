@@ -244,7 +244,8 @@ def main():
         for cagri in (*(["select ai_harcama_anahtari(false, 'x');", "select ai_kosu_tavani_ayarla(9, 'x');"] if rol == "anon" else []),
                       ac().replace("select izin, coalesce(sebep,'-'), kosu_id is not null from ", "select * from "),
                       "select * from recla_kill_switch(false, 'x');", "select * from ai_harcama_ozet(null);",
-                      "select ai_istek_kaydet(1, null, 'a', 'b', '{}', 0, 'c', 1);"):
+                      "select ai_istek_kaydet(1, null, 'a', 'b', '{}', 0, 'c', 1);",
+                      "select ai_isletme_kosu_kaydet(null, 'a', 'gemini-2.5-flash', '{}', 'tamam', 1);"):
             k, s, e = islem("set local role %s;\n%s" % (rol, cagri))
             kontrol("14 KIRMIZI %s çalıştıramaz: %s" % (rol, cagri[:40]), k != 0 and "permission denied" in e, e)
 
@@ -260,6 +261,20 @@ def main():
                     + kayit + "\nselect payload->>'yol', payload->>'model', payload->>'usd', payload->'jeton'::text from events where type='ai.istek';")
     kontrol("16 n8n Koşu kaydı sorgusu → ai.istek (yol · model · $)",
             k == 0 and s[-1] == 'n8n-cron-followup|claude-sonnet-4-6|0.0045|{"cikti": 300}', (s, e))
+
+    # İşletme anahtarıyla Gemini koşusu (şef kararı 6 Eki · a0GjG6td ASR:5428 "audit everything")
+    k, s, e = islem("select ai_isletme_kosu_kaydet('%s', 'followup', 'gemini-2.5-flash', '{\"girdi\":40,\"cikti\":9,\"isletme\":\"Nurgül Kuaför\"}', 'tamam', 900) is not null;\n" % A
+                    + "select payload->>'usd', payload->>'cagri', payload->>'anahtar', payload->'jeton'::text from events where type = 'ai.isletme_kosu';\n"
+                    + "select platform_harcanan, isletme_harcanan from ai_harcama_ozet('%s');\n" % A + ac(yol="followup"))
+    kontrol("22 işletme anahtarıyla Gemini koşusu kayda girer (usd 0 · çağrı 1 · kişisel alan düşer) · Recla $ tavanını ve yol koşu sayacını yemez",
+            k == 0 and s == ["t", '0|1|isletme|{"cikti": 9, "girdi": 40}', "0|0", "t|-|t"], (s, e))
+    for no, cagri in (("22.1", "'followup', 'claude-sonnet-5', '{}', 'tamam', 1"), ("22.2", "'followup', 'gemini-x', '{}', 'tamam', 1"),
+                      ("22.3", "'Ahmet Yilmaz', 'gemini-2.5-flash', '{}', 'tamam', 1"),
+                      ("22.4", "'followup', 'gemini-2.5-flash', '{\"girdi\": 5321234567}', 'tamam', 1"),
+                      ("22.5", "'followup', 'gemini-2.5-flash', '{}', 'bilinmiyor', 1"),
+                      ("22.6", "'followup', 'gemini-2.5-flash', '{}', 'tamam', 700000")):
+        k, s, e = islem("select ai_isletme_kosu_kaydet('%s', %s);" % (A, cagri))
+        kontrol("%s KIRMIZI Gemini kaydı değer kanalı RET: %s" % (no, cagri), k != 0 and "geçersiz kayıt" in e, e)
 
     # Vapi web akışının KENDİ Defter sorgusu (repo JSON): kill switch kapalıysa red ai_kill_switch, yer ayrılmaz
     vd = json.load(open(os.path.join(REPO, "n8n-workflows/vapi-web.json"), encoding="utf-8"))

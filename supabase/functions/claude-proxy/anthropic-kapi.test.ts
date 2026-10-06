@@ -105,13 +105,13 @@ function callClaudeKur(env: Record<string, string | undefined>) {
   // GEMINI_API_KEY hâlâ verilir: kod ortak anahtarı yeniden okursa "işletme anahtarı yok" sınaması kırmızı olur.
   const fab = new Function(
     "fetch", "GEMINI_API_KEY", "GEMINI_MODEL_FAST", "SANDBOX_MOCK_REPLY",
-    "anthropicKapi", "AnthropicKapaliHatasi", "console", "maskeKur", "rolIstegi", "aiAcikMi",
+    "anthropicKapi", "AnthropicKapaliHatasi", "console", "maskeKur", "rolIstegi", "aiAcikMi", "geminiKaydet",
     `${js}\nreturn callClaude;`,
   );
   const sessiz = { log() {}, error() {}, warn() {} };
   const callClaude = fab(
     sahteFetch, "sahte-master", "gemini-2.5-flash-lite", "SANDBOX",
-    anthropicKapi, AnthropicKapaliHatasi, sessiz, maskeKur, rolIstegi, async () => true, // G20 kill switch açık
+    anthropicKapi, AnthropicKapaliHatasi, sessiz, maskeKur, rolIstegi, async () => true, async () => {}, // G20 kill switch açık · Gemini kaydı sahte
   );
   return { callClaude, sayac, istekler };
 }

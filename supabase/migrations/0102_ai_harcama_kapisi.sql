@@ -50,6 +50,7 @@
 --   drop function if exists ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int);
 --   drop function if exists ai_harcama_ozet(uuid);
 --   drop function if exists ai_yol_model_gecerli(text, text);
+--   drop function if exists ai_isletme_kosu_kaydet(uuid, text, text, jsonb, text, int);
 --   drop function if exists ai_harcama_anahtari(boolean, text);
 --   drop function if exists ai_kosu_tavani_ayarla(int, text);
 --   delete from platform_flags where key in ('ai_harcama_enabled','ai_gunluk_kosu_tavani');
@@ -237,6 +238,47 @@ begin
 end $$;
 
 
+-- ── 4b · ai_isletme_kosu_kaydet — işletmenin KENDİ anahtarıyla Gemini koşusu (usd 0) ──────────────────
+-- a0GjG6td ASR:5428 "make sure you audit everything you do regardless of what you're doing": para işletmenin olsa da
+-- her yapay zekâ koşusu denetim izine girer. Recla maliyeti 0 → usd 0; jeton · çağrı · süre · sonuç ölçülür.
+-- Tavan ve koşu sayacı DIŞINDA (ai.istek değil, 'ai.isletme_kosu'): Recla'nın $ tavanını ve yol koşu tavanını yemez.
+-- Aynı izin listesi ve değer tavanları; model yalnız claude-proxy GEMINI_MODEL_FAST/PRO (test kilitler).
+create or replace function ai_isletme_kosu_kaydet(
+  p_owner_id  uuid,
+  p_yol       text,
+  p_model     text,
+  p_jeton     jsonb,
+  p_sonuc     text,
+  p_sure_ms   int
+)
+returns bigint
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare v_jeton jsonb := '{}'::jsonb; k text;
+begin
+  if not coalesce(p_yol ~ '^[A-Za-z0-9-]{1,40}$', false)
+     or not coalesce(p_model = any (array['gemini-2.5-flash-lite', 'gemini-2.5-flash']), false)
+     or coalesce(p_sonuc, '') not in ('tamam', 'hata', 'yarida')
+     or coalesce(p_sure_ms, 0) not between 0 and 600000 then
+    raise exception 'ai_isletme_kosu_kaydet: geçersiz kayıt (bilinen yol/model · sonuc tamam/hata/yarida · sure_ms 0-600000)' using errcode = '22023';
+  end if;
+  foreach k in array array['girdi', 'onbellek_yazma', 'onbellek_okuma', 'cikti'] loop
+    if jsonb_typeof(p_jeton -> k) = 'number' then
+      if (p_jeton ->> k)::numeric not between 0 and 1000000 then
+        raise exception 'ai_isletme_kosu_kaydet: geçersiz kayıt (jeton % 0-1000000)', k using errcode = '22023';
+      end if;
+      v_jeton := v_jeton || jsonb_build_object(k, (p_jeton ->> k)::numeric::bigint);
+    end if;
+  end loop;
+  return log_event(p_owner_id, 'ai.isletme_kosu', null,
+    jsonb_build_object('yol', p_yol, 'model', p_model, 'saglayici', 'gemini', 'anahtar', 'isletme', 'usd', 0,
+                       'jeton', v_jeton, 'cagri', 1, 'sure_ms', greatest(0, coalesce(p_sure_ms, 0)), 'sonuc', p_sonuc),
+    'system', case when p_sonuc = 'tamam' then 'info' else 'warn' end);
+end $$;
+
+
 -- ── 5 · ai_harcama_ozet — bugünkü durum ─────────────────────────────────────
 create or replace function ai_harcama_ozet(p_owner_id uuid default null)
 returns table (
@@ -384,6 +426,7 @@ revoke all on function ai_yol_model_gecerli(text, text)                         
 revoke all on function ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric)     from public, anon, authenticated;
 revoke all on function ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int)   from public, anon, authenticated;
 revoke all on function ai_harcama_ozet(uuid)                                                  from public, anon, authenticated;
+revoke all on function ai_isletme_kosu_kaydet(uuid, text, text, jsonb, text, int)             from public, anon, authenticated;
 revoke all on function ai_yonetici_aal2_mi()                                                  from public, anon;
 revoke all on function ai_harcama_anahtari(boolean, text)                                     from public, anon;
 revoke all on function ai_kosu_tavani_ayarla(int, text)                                       from public, anon;
@@ -393,6 +436,7 @@ grant execute on function ai_yol_model_gecerli(text, text)                      
 grant execute on function ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric)  to service_role;
 grant execute on function ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int) to service_role;
 grant execute on function ai_harcama_ozet(uuid)                                               to service_role;
+grant execute on function ai_isletme_kosu_kaydet(uuid, text, text, jsonb, text, int)          to service_role;
 grant execute on function ai_yonetici_aal2_mi()                                               to authenticated, service_role;
 grant execute on function ai_harcama_anahtari(boolean, text)                                  to authenticated, service_role;
 grant execute on function ai_kosu_tavani_ayarla(int, text)                                    to authenticated, service_role;

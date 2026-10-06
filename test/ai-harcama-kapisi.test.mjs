@@ -275,12 +275,13 @@ function islev(imza) {
 function geminiKur(acik) {
   const sayac = { fetch: 0 };
   const js = stripTypeScriptTypes(islev('async function geminiGenerate(') + '\n' + islev('async function* geminiChatStream('));
-  const fab = new Function('fetch', 'aiAcikMi', 'maskeKur', 'GEMINI_MODEL_FAST', 'console',
+  const kayit = [];
+  const fab = new Function('fetch', 'aiAcikMi', 'maskeKur', 'GEMINI_MODEL_FAST', 'console', 'geminiKaydet',
     `${js}\nreturn { geminiGenerate, geminiChatStream };`);
   const maske = () => ({ kaydet() {}, metin: (x) => x, derin: (x) => x, akis: () => ({}), kapi: (x) => ({ metin: x, bozuk: 0 }) });
   const f = fab(async () => { sayac.fetch++; return new Response('{}', { status: 500 }); }, async () => acik, maske, 'm',
-    { log() {}, warn() {}, error() {} });
-  return { ...f, sayac };
+    { log() {}, warn() {}, error() {} }, async (...a) => { kayit.push(a); });
+  return { ...f, sayac, kayit };
 }
 test('kırmızı · kill switch kapalı → işletme anahtarıyla Gemini isteği de 0 (geminiGenerate + geminiChatStream)', async () => {
   const k = geminiKur(false);
@@ -296,18 +297,20 @@ test('kırmızı · kill switch kapalı → işletme anahtarıyla Gemini isteği
 
 test('aiAcikMi fail-closed: hata · satır yok · ağ yok · "true" metni → false; yalnız value === true açık', async () => {
   const js = stripTypeScriptTypes(islev('async function aiAcikMi('));
-  const kur = (cevap) => new Function('createClient', 'SUPABASE_URL', 'SERVICE_KEY', 'console', `${js}\nreturn aiAcikMi;`)(
+  const kur = (cevap, bozuk = null) => new Function('createClient', 'SUPABASE_URL', 'SERVICE_KEY', 'console', 'geminiKayitBozuk', `${js}\nreturn aiAcikMi;`)(
     () => ({ from: (t) => ({ select: () => ({ eq: (k, v) => ({ maybeSingle: async () => {
       assert.deepEqual([t, k, v], ['platform_flags', 'key', 'ai_harcama_enabled']);
       if (cevap === 'atar') throw new Error('ağ yok');
       return cevap;
-    } }) }) }) }), 'u', 'k', { warn() {} });
+    } }) }) }) }), 'u', 'k', { warn() {} }, bozuk);
   const durum = [];
   for (const c of [{ data: null, error: { message: 'relation missing' } }, { data: null, error: null }, 'atar',
     { data: { value: 'true' }, error: null }, { data: { value: false }, error: null }, { data: { value: true }, error: null }]) {
     durum.push(await kur(c)());
   }
   assert.deepEqual(durum, [false, false, false, false, false, true]);
+  // G20: Gemini koşu kaydı yazılamamışsa bayrak açık olsa da kapalı (denetimsiz koşu yok)
+  assert.equal(await kur({ data: { value: true }, error: null }, 'permission denied')(), false);
 });
 
 // ── n8n Cron Follow-up: Anthropic isteği yalnız kapının izin dalından ─────────────────────────────
@@ -422,4 +425,72 @@ test('✗2 göç sırası: 0102 ilk iş 0100\'ü arar, yoksa hiçbir DDL koşmad
   const ilkDdl = GOC.search(/^(alter|create|insert|revoke|grant) /m);
   assert.ok(koruma > 0 && koruma < ilkDdl, 'koruma ilk DDL\'den önce');
   assert.match(GOC.slice(koruma, ilkDdl), /raise exception '0102 durdu: önce 0100/);
+});
+
+// ── şef kararı (6 Eki): işletme anahtarıyla Gemini de koşu kaydında (usd 0) · a0GjG6td ASR:5428 "audit everything" ──
+import { geminiJetonlar } from '../supabase/functions/claude-proxy/harcama-kapisi.js';
+import { maskeKur as gercekMaske } from '../supabase/functions/claude-proxy/maske.js';
+
+function geminiKayitKur(yanit) {
+  const kayit = [];
+  const js = stripTypeScriptTypes(islev('async function geminiGenerate(') + '\n' + islev('async function* geminiChatStream('));
+  const f = new Function('fetch', 'aiAcikMi', 'maskeKur', 'GEMINI_MODEL_FAST', 'console', 'geminiKaydet',
+    `${js}\nreturn { geminiGenerate, geminiChatStream };`)(
+    async () => yanit(), async () => true, gercekMaske, 'gemini-2.5-flash-lite', { log() {}, warn() {}, error() {} },
+    async (k, model, usage, sonuc) => { kayit.push({ k, model, usage, sonuc }); });
+  return { ...f, kayit };
+}
+const KAYIT = { owner: { id: 'o-9' }, yol: 'followup' };
+
+test('Gemini koşu kaydı: generate tamam · HTTP hata · ağ hatası → her biri tek kayıt (yol · model · usage · sonuç)', async () => {
+  const usage = { promptTokenCount: 120, cachedContentTokenCount: 20, candidatesTokenCount: 30, thoughtsTokenCount: 5 };
+  const iyi = geminiKayitKur(() => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'merhaba' }] } }], usageMetadata: usage })));
+  assert.equal((await iyi.geminiGenerate({ user: 'u', apiKey: 'isletme', kayit: KAYIT })).text, 'merhaba');
+  assert.deepEqual(iyi.kayit.map((x) => [x.k.yol, x.k.owner.id, x.model, x.sonuc]), [['followup', 'o-9', 'gemini-2.5-flash-lite', 'tamam']]);
+  assert.deepEqual(geminiJetonlar(iyi.kayit[0].usage), { girdi: 100, onbellek_yazma: 0, onbellek_okuma: 20, cikti: 35 });
+  const kotu = geminiKayitKur(() => new Response('{}', { status: 429 }));
+  assert.equal(await kotu.geminiGenerate({ user: 'u', apiKey: 'isletme', kayit: KAYIT }), null);
+  assert.deepEqual(kotu.kayit.map((x) => x.sonuc), ['hata']);
+  const ag = geminiKayitKur(() => { throw new Error('ağ yok'); });
+  assert.equal(await ag.geminiGenerate({ user: 'u', apiKey: 'isletme', kayit: KAYIT }), null);
+  assert.deepEqual(ag.kayit.map((x) => x.sonuc), ['hata']);
+  const anahtarsiz = geminiKayitKur(() => { throw new Error('çağrılmamalı'); });
+  assert.equal(await anahtarsiz.geminiGenerate({ user: 'u', kayit: KAYIT }), null);
+  assert.equal(anahtarsiz.kayit.length, 0, 'istek yoksa kayıt yok');
+});
+
+test('Gemini koşu kaydı: sohbet akışı bitince "tamam" + usage · erken çıkışta "yarida" · hata akışı "hata"', async () => {
+  const sse = (...o) => () => new Response(o.map((x) => `data: ${JSON.stringify(x)}\n\n`).join(''));
+  const parca = { candidates: [{ content: { parts: [{ text: 'mer' }] } }] };
+  const son = { candidates: [{ content: { parts: [{ text: 'haba' }] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 50, candidatesTokenCount: 7 } };
+  const g = { model: 'gemini-2.5-flash', systemInstruction: 's', contents: [], tools: [], apiKey: 'isletme', kayit: { owner: { id: 'o-1' }, yol: 'chat' } };
+  const tam = geminiKayitKur(sse(parca, son));
+  for await (const _ of tam.geminiChatStream(g)) { /* tüket */ }
+  assert.deepEqual(tam.kayit.map((x) => [x.k.yol, x.model, x.sonuc, x.usage?.promptTokenCount]), [['chat', 'gemini-2.5-flash', 'tamam', 50]]);
+  const yarida = geminiKayitKur(sse(parca, son));
+  for await (const e of yarida.geminiChatStream(g)) { if (e.type === 'text') break; }
+  assert.deepEqual(yarida.kayit.map((x) => x.sonuc), ['yarida']);
+  const hata = geminiKayitKur(() => new Response('kota', { status: 429 }));
+  for await (const _ of hata.geminiChatStream(g)) { /* tüket */ }
+  assert.deepEqual(hata.kayit.map((x) => x.sonuc), ['hata']);
+});
+
+test('Gemini 12/12 çağrı yeri kayıt bağlamı taşır ({ owner, yol }) · ping 3 dönüşte kaydeder · SQL model kümesi = proxy sabitleri', () => {
+  const cagrilar = [...INDEX.matchAll(/(geminiGenerate|geminiChatStream)\(\{/g)];
+  assert.equal(cagrilar.length, 11);
+  const yollar = cagrilar.map((m) => {
+    const blok = INDEX.slice(m.index, INDEX.indexOf('})', m.index));
+    const k = blok.match(/kayit: \{ owner: [^,]+(?:\?\? \{ id: [^}]+\})?, yol: "([A-Za-z0-9-]{1,40})" \}/);
+    assert.ok(k, `kayıt bağlamı yok: ${blok.slice(0, 80)}`);
+    return k[1];
+  });
+  assert.equal(new Set(yollar).size, 11, 'her çağrı yerinin yolu ayrı');
+  const ping = INDEX.slice(INDEX.indexOf('segments[1] === "gemini-ping"'), INDEX.indexOf('segments[1] === "manual-send"'));
+  assert.deepEqual([...ping.matchAll(/await geminiKaydet\(pingKayit, GEMINI_MODEL_FAST, [^,]+, "(\w+)", pingT0\)/g)].map((m) => m[1]), ['hata', 'tamam', 'hata']);
+  const sabit = [...INDEX.matchAll(/^const GEMINI_MODEL_(?:FAST|PRO)\s+= "([^"]+)";/gm)].map((m) => m[1]).sort();
+  const sql = GOC.match(/p_model = any \(array\['gemini[^\]]+\]\)/)[0];
+  assert.deepEqual([...sql.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort(), sabit);
+  // tavan/koşu sayacı dışında: ayrı olay türü, usd 0
+  assert.match(GOC, /return log_event\(p_owner_id, 'ai\.isletme_kosu', null,/);
+  assert.match(GOC, /'saglayici', 'gemini', 'anahtar', 'isletme', 'usd', 0,/);
 });

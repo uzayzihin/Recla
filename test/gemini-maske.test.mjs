@@ -124,6 +124,8 @@ async function gonderimYukle(kaynak, maskeUrl = MASKE_URL) {
     `const GEMINI_API_KEY = "sahte-anahtar"; const GEMINI_MODEL_FAST = "sahte-hizli"; const GEMINI_MODEL_PRO = "sahte-pro";`,
     // G20: kill switch açık (0102 platform_flags.ai_harcama_enabled = true); kapalı hali test/ai-harcama-kapisi.test.mjs'te.
     `const aiAcikMi = async () => true;`,
+    // G20: Gemini koşu kaydı (0102 ai_isletme_kosu_kaydet) — kaydın kendisi test/ai-harcama-kapisi.test.mjs'te.
+    `const geminiKaydet = async () => {};`,
     ...parca,
     'export { geminiGenerate, geminiChatStream, anthropicHistoryToGemini };',
   ].join('\n'));

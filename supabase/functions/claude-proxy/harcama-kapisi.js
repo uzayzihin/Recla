@@ -42,6 +42,16 @@ export function jetonlar(usage) {
   };
 }
 
+/** Gemini usageMetadata → kayıt jetonu (aynı dört alan). promptTokenCount önbelleği içerir; düşünce çıktıya sayılır. */
+export function geminiJetonlar(u) {
+  const s = (v) => (Number.isFinite(v) && v >= 0 ? Math.round(v) : 0);
+  const onbellek = s(u?.cachedContentTokenCount);
+  return {
+    girdi: Math.max(0, s(u?.promptTokenCount) - onbellek), onbellek_yazma: 0, onbellek_okuma: onbellek,
+    cikti: s(u?.candidatesTokenCount) + s(u?.thoughtsTokenCount),
+  };
+}
+
 function varsayilanGunluk(o) {
   console.warn(`[ai-harcama] ${JSON.stringify(o)}`);
 }
