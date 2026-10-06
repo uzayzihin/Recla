@@ -106,8 +106,11 @@ for (const saat of ['00:06', '06:36', '23:56']) {
     for (const [d, iz] of [['robots.html', `saat ${saat}. Robot`], ['robots/kadro/index.html', `saat ${saat}`]]) {
       assert.ok(readFileSync(path.join(kok, d), 'utf8').includes(iz), `${d}: "${iz}" basılı değil`);
     }
+    // NODE_TEST_CONTEXT üst koşucudan miras kalırsa alt `node --test` TAP basmaz ve kırığı bildirmez (mutant M8 yeşil kalıyordu).
+    const { NODE_TEST_CONTEXT, ...ortam } = process.env;
     const t = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'test/robots-envanter.test.mjs'],
-      { cwd: KOK, encoding: 'utf8', env: { ...process.env, RECLA_SINA_KOK: kok } });
+      { cwd: KOK, encoding: 'utf8', env: { ...ortam, RECLA_SINA_KOK: kok } });
+    assert.match(t.stdout, /^# pass [1-9]/m, t.stdout.slice(-800));
     const kirik = (t.stdout.match(/^not ok .*/gm) || []);
     assert.deepEqual(kirik, [], t.stdout.slice(-1500));
     assert.equal(t.status, 0);
