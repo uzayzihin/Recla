@@ -50,8 +50,8 @@ ACIKLAMA = [   # (belirteç deseni, ne okunuyor): koddan (kur_musteri.py); satı
     (r"KOK/Bilinc/recla/OLGULAR\.md$", "imza: kurucu · e-posta · telefon (üç alan)"),
     (r"KOK/Bilinc/recla/kararlar-24eyl/supervise-paket/PILOT-ANLASMASI-v7\.md$", "basılı pilot anlaşması v7: §3 kurulum günü · §2 m.8 Bing kaydı · §6 görüşme günü · §8 iki görüşme satırı ve onay cümlesi (sozlesme_oku)"),
     (r"KOK/Bilinc/kartlar/[^/]+/[^/]+\.md$", "kart: başlık (kampüs adı balona; kaynak başlığı yalnız kapıya) · NE ÖĞRETİYOR (nötr adın dayanağı) · metin (balon sözünün kaynağı)"),
-    (r"KOK/Masters/.*/00-DERS\.md$", "ham ders: klasörün kimliği taşıyıp taşımadığı (söz kaynağının doğrulaması)"),
-    (r"KOK/Masters/.*/02-ALTYAZI.*$", "ham ders altyazısı: balon sözünün birebir kaynağı (söz kartta yoksa)"),
+    (r"DERS/[^/]+/[^/]+/00-DERS\.md$", "ham ders (kimlikle: DERS/<kampüs>/<kimlik>): klasörün kimliği taşıyıp taşımadığı (söz kaynağının doğrulaması)"),
+    (r"DERS/[^/]+/[^/]+/02-ALTYAZI.*$", "ham ders altyazısı (kimlikle): balon sözünün birebir kaynağı (söz kartta yoksa)"),
     (r"KOK/Bilinc/kartlar$", "kampüs klasörleri: kart yolunu bulmak için (*/<kimlik>.md)"),
     (r"KOK/Robotlar/kurulum/kayit/.+", "klasör listelemesi: iç dosya adları kapısı (adlar sayfada 0 olmalı)"),
     (r"DEPO/test/kilit/supervise-girdi\.sha256$", "girdi envanteri ve kilidi (bu envanterin kendisi)"),
@@ -64,6 +64,7 @@ ACIKLAMA = [   # (belirteç deseni, ne okunuyor): koddan (kur_musteri.py); satı
     (r"DEPO/tools/kur/kur_ortak\.py$", "işaret (wordmark) ve lejant metni, metin olarak okunur (içe aktarılmaz); kapıda ipucu kuralı"),
     (r"DEPO/tools/kur/kur_musteri\.py$", "üreticinin kendisi"),
     (r"DEPO/tools/kur/ipucu\.py$", "ipucu cümlesi (IZ_NASIL_TR_SIZ) ve 6. kural; içe aktarılır"),
+    (r"DEPO/tools/kur/ders_cozucu\.py$", "ders kimliği → klasör (kimlikle; klasör adı/modül öneki anahtara girmez); kaynaktan yüklenir, metin basmaz"),
     (r"HEDEF$", "kök sayfaların listelemesi (bağlantı kapısı)"),
     (r"HEDEF/sitemap\.xml$", "sitemap kapısı: bu sayfaların yolu sitemap'te yok"),
     (r"HEDEF/\*\.html$", "bağlantı kapısı: kök sayfalar bu sayfalara bağlantı vermez"),
@@ -169,7 +170,7 @@ def isci(depo, slug, an_s, cikti):
             continue
         p = K.belirtec_coz(tok)
         ad = p.name
-        if ad in ("kur_musteri.py", "ipucu.py", "hareket.js", "ortak.css", "supervise-girdi.sha256", "supervise-teklif.sha256", "supervise-ozet-denetim.txt") \
+        if ad in ("kur_musteri.py", "ipucu.py", "ders_cozucu.py", "hareket.js", "ortak.css", "supervise-girdi.sha256", "supervise-teklif.sha256", "supervise-ozet-denetim.txt") \
                 or p.parent.name == "geo" and ad in ("denetle.py", "ortak.py"):
             continue                                                         # kod, içe aktarma anı, kilit ya da denetçi: aşağıda ayrıca
         ham = p.read_bytes()
@@ -519,7 +520,7 @@ def yaz_tablo(K, slug, gir, S, an_s, sure):
                      % (n_, "listelendi" if kip in ("arac",) or tok == "HEDEF" else "okundu", S["yazim"]["cikis"])) if n_ else \
                     "bu basımda okunmadı (ms-playwright bu makinede ~/Library/Caches altında; ikinci yer boş) · okuma denetimi geçti (çıkış %s)" % S["yazim"]["cikis"]
             ulasir = "hayır (yalnız kapı)" if kip != "arac" else "hayır (araç)"
-        elif tok.endswith(("kur_musteri.py", "ipucu.py")):
+        elif tok.endswith(("kur_musteri.py", "ipucu.py", "ders_cozucu.py")):
             olcum = "kod (işaret ölçülmez): sayfanın her baytını bu kod üretir"
             ulasir = "evet (kod)"
         elif tok.endswith(("supervise-girdi.sha256", "supervise-teklif.sha256")):
