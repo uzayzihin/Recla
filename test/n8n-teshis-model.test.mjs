@@ -354,7 +354,7 @@ test('bağlantı: Teşhis geçerli mi? → bütçe iadesi → Respond OK (yanıt
   assert.deepEqual(AKIS.connections[IADE].main[0].map((h) => h.node), ['Respond OK', LOG]);
 });
 
-// ── 7 · KILL SWITCH (a0GjG6td:5428-5431 · göç 0100) ────────────────────────────────────────────────
+// ── 7 · KILL SWITCH (a0GjG6td:5428-5432 · göç 0100) ────────────────────────────────────────────────
 test('kill switch düğümü: Webhook → Kill switch → Kapı · teshis_acik_mi() · hata verirse akış sürer (Kapı kapalı sayar) · kimlik yer tutucu', () => {
   assert.deepEqual(AKIS.connections[WEBHOOK].main[0].map((h) => h.node), [KS]);
   assert.deepEqual(AKIS.connections[KS].main[0].map((h) => h.node), [KAPI]);
@@ -390,11 +390,25 @@ test('kırmızı: Kapı kill switch satırı çıkarılırsa kapalı anahtarla m
   assert.equal(k.ok, true, 'mutasyon kurulamadı');
 });
 
-// ── 8 · KOŞU KAYDI (lX9YlG3M:394-399 cost per run · göç 0100 teshis_kosu_kaydet) ───────────────────
-const KISISEL = ['isletme', 'sehir', 'site', 'ip', 'ip_hash'];
-function kosuGecerli(k) { // 0100 teshis_kosu_kaydet doğrulamasının JS karşılığı (SQL sınaması 22/22 aynı kuralı koşar)
-  return k && ['ok', 'hata'].includes(k.sonuc) && Number.isFinite(k.cagri) && k.cagri >= 1 && k.cagri <= 3
-    && typeof k.usd === 'number' && k.usd >= 0 && k.jeton && typeof k.jeton === 'object' && !KISISEL.some((a) => a in k);
+// ── 8 · KOŞU KAYDI (lX9YlG3M:394-395 cost per run · göç 0100 teshis_kosu_kaydet) ───────────────────
+// 0100 teshis_kosu_kaydet İZİN LİSTESİ'nin JS karşılığı (SQL sınaması aynı kuralı 28/28 koşar): yalnız bu anahtarlar,
+// sabit türlerde; serbest metin alanı yok. Göç metninden okunur → iki taraf ayrışırsa test kırmızı.
+const GOC_0100 = fs.readFileSync(path.join(KOK, 'supabase', 'migrations', '0100_teshis_kill_switch.sql'), 'utf8');
+const gocListe = (ad) => GOC_0100.match(new RegExp(`${ad}\\s+constant text\\[\\] := array\\[([^\\]]*)\\]`))[1].match(/'([^']+)'/g).map((x) => x.slice(1, -1));
+const IZIN = gocListe('v_izin'), JETON = gocListe('v_jeton'), NEDEN = gocListe('v_neden');
+const tam = (v) => Number.isInteger(v) && v >= 0;
+function kosuGecerli(k) {
+  if (!k || typeof k !== 'object' || Array.isArray(k)) return false;
+  if (Object.keys(k).some((a) => !IZIN.includes(a))) return false;
+  if (!['ok', 'hata'].includes(k.sonuc) || !tam(k.cagri) || k.cagri < 1 || k.cagri > 3) return false;
+  if ('basarili' in k && (!tam(k.basarili) || k.basarili > k.cagri)) return false;
+  if (typeof k.usd !== 'number' || k.usd < 0) return false;
+  if ('sure_ms' in k && (typeof k.sure_ms !== 'number' || k.sure_ms < 0)) return false;
+  if (!k.jeton || typeof k.jeton !== 'object' || Object.entries(k.jeton).some(([a, v]) => !JETON.includes(a) || !tam(v))) return false;
+  if ('neden' in k && k.neden !== null && !NEDEN.includes(k.neden)) return false;
+  if ('model' in k && !/^claude-[a-z0-9-]{1,40}$/.test(k.model)) return false;
+  if ('gun' in k && !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(k.gun)) return false;
+  return true;
 }
 test('koşu kaydı (başarı): 1 çağrı · gerçek maliyet · jeton toplamı · kişisel alan yok · yürütme kaydı silinir', () => {
   const S = {};
@@ -436,6 +450,18 @@ test('kırmızı: koşu kaydı kişisel alan taşırsa doğrulama reddeder (kar�
   const { kosu } = istek({}, 'ok');
   assert.equal(kosuGecerli({ ...kosu, isletme: 'Pusula Klima' }), false);
   assert.equal(kosuGecerli({ ...kosu, cagri: 0 }), false);
+  // Denetçi 2. tur sondası (kara liste 5/5 kabul etmişti) + sayı biçimli telefon
+  for (const kotu of [{ jeton: { isletme: 'Pusula Kafe' } }, { neden: 'Pusula Kafe Kadıköy' }, { eposta: 'ali@ornek.com' },
+    { isletme_adi: 'Pusula' }, { ISLETME: 'Pusula' }, { model: 'Pusula Kafe' }, { gun: 'Kadıköy' }, { jeton: { telefon: 5321234567 } }])
+    assert.equal(kosuGecerli({ ...kosu, ...kotu }), false, JSON.stringify(kotu));
+});
+test('koşu kaydı: n8n\'in ürettiği her neden kodu SQL izin listesinde (Hata düğümü kodları ⊆ v_neden)', () => {
+  const hataJs = dugum(AKIS, 'Hata: yalnız sunucu logu').parameters.jsCode;
+  const kodlar = [...new Set([...hataJs.matchAll(/neden = '([a-z_]+)'/g)].map((m) => m[1]))];
+  assert.ok(kodlar.length >= 4, kodlar.join());
+  for (const kod of kodlar) assert.ok(NEDEN.includes(kod), `SQL v_neden'de yok: ${kod}`);
+  const { kosu } = istek({}, 'hata');
+  assert.ok(kosuGecerli(kosu), JSON.stringify(kosu));
 });
 
 // ── 9 · sınırlar tek yerde + kaynak izi ───────────────────────────────────────────────────────────
@@ -447,4 +473,53 @@ test('sınırlar tek yerde (Kapı sabitleri) ve her biri kaynak izli · koşu ba
   assert.equal(kapiKos().kosu_en_cok_cikti_jeton, 48000);
   const goc = fs.readFileSync(path.join(KOK, 'supabase', 'migrations', '0100_teshis_kill_switch.sql'), 'utf8');
   for (const iz of ['a0GjG6td', 'lX9YlG3M', 'YV7bVCQO']) assert.ok(goc.includes(iz), `göçte kaynak izi yok: ${iz}`);
+});
+
+// ── 10 · K47 + koşu jeton sınırı (denetçi 2. tur N7: 2. deneme gövdesine max_tokens 32000 kaçıyordu) ──────
+test('her model çağrısı aynı max_tokens (rol tablosu) · koşu sınırı = çağrı sınırı × 3 · K47 gövdesi sınırı yükseltemez', () => {
+  const k = kapiKos();
+  const rol = M.rolIstegi('teshis', { maxTokens: k.govde.max_tokens });
+  const $ = () => ({ first: () => ({ json: k }) });
+  const ana = JSON.parse(ifadeCoz(dugum(AKIS, HTTP[0]).parameters.jsonBody, { $json: k, $ }, HTTP[0]));
+  const yedek = JSON.parse(ifadeCoz(dugum(AKIS, HTTP[1]).parameters.jsonBody, { $json: { error: {} }, $ }, HTTP[1]));
+  const { r } = k47(true, false, { ok: false, reason: 'dogrulama', ayrinti: 'teklif.dayanaksiz_kanit.sonuc' });
+  const ikinci = JSON.parse(ifadeCoz(dugum(AKIS, HTTP[2]).parameters.jsonBody, { $json: r }, HTTP[2]));
+  for (const [ad, g] of [['ana', ana], ['yedek', yedek], ['2. deneme', ikinci]]) assert.equal(g.max_tokens, rol.max_tokens, `${ad} max_tokens`);
+  assert.equal(k.kosu_en_cok_cikti_jeton, rol.max_tokens * 3);
+  assert.equal(ana.max_tokens + yedek.max_tokens + ikinci.max_tokens, k.kosu_en_cok_cikti_jeton, 'koşu toplamı sınırı aşar');
+});
+test('kırmızı: K47 2. deneme gövdesine max_tokens 32000 eklenirse yakalanır (N7 mutasyonu)', () => {
+  const m = structuredClone(AKIS);
+  const n = dugum(m, 'Karar: lite yeniden deneme (K47)');
+  const e = "  model: k.yedek_model,\n";
+  assert.ok(n.parameters.jsCode.includes(e));
+  n.parameters.jsCode = n.parameters.jsCode.replace(e, e + "  max_tokens: 32000,\n");
+  const k = kapiKos();
+  const $ = (ad) => (ad === KAPI ? { first: () => ({ json: k }) } : { isExecuted: ad === HTTP[1] ? true : false });
+  const r = kos(n.parameters.jsCode, { $json: { ok: false, reason: 'dogrulama' }, $ })[0].json;
+  assert.notEqual(r.govde.max_tokens, M.rolIstegi('teshis', { maxTokens: k.govde.max_tokens }).max_tokens);
+});
+
+// ── 11 · Kaynak İzi alıntıları hamla birebir (Masters varsa; CI'da atlanır) ─────────────────────────────
+const OLCUM = process.env.RECLA_OLCUM_KOK || path.join(process.env.HOME || '', 'Documents', '$');
+const HAM = path.join(OLCUM, 'Masters', 'ai-automation', 'Live-Captions&Screens', 'AI Automation');
+const HAM_VAR = fs.existsSync(HAM);
+const katla = (t) => t.replace(/\s+/g, ' ').trim();
+function hamSatir(goreli, a, b) {
+  return katla(fs.readFileSync(path.join(HAM, goreli), 'utf8').split('\n').slice(a - 1, b).join(' '));
+}
+const KALKAN = '00-SITEDEN-KALKAN/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop';
+test('Kaynak İzi: göç ve akıştaki alıntılar ham ASR satırlarında birebir (kill switch "2fa or mfa" dahil)', { skip: HAM_VAR ? false : 'Masters yok (CI)' }, () => {
+  const graph = hamSatir(`${KALKAN}/AI Graph Engineering/02-ALTYAZI-ASR-SES.txt`, 5428, 5432);
+  const loops = hamSatir(`${KALKAN}/Loops For Agentic Systems/02-ALTYAZI-ASR-SES.txt`, 394, 395);
+  const lead = hamSatir('1. Building Your First AI System/The Lean Mean Lead Finder Machine/Lean Mean Lead Finder Machine: Finding Persons/OpenAI API (Paid)/02-ALTYAZI-ASR-SES.txt', 48, 48);
+  const yorum = katla(GOC_0100.split('\n').filter((l) => l.startsWith('--')).map((l) => l.replace(/^--\s?/, '')).join(' '));
+  // Tırnaklar sırayla eşlenir (kısa "evet" gibi tırnaklar kaymaya yol açmasın): tek sıradaki parçalar alıntıdır.
+  const alintilar = yorum.split('"').filter((_, i) => i % 2 === 1).map(katla);
+  const kill = alintilar.find((x) => x.startsWith('make sure you have a kill switch'));
+  assert.ok(kill && kill.endsWith('that login must also have 2fa or mfa'), `kill switch alıntısı kesik: ${kill}`);
+  assert.ok(graph.includes(kill), 'kill switch alıntısı hamda yok');
+  const cost = alintilar.find((x) => x.includes('cost per run'));
+  assert.ok(loops.includes(cost), `cost per run alıntısı hamda birebir değil: ${cost}`);
+  assert.ok(lead.includes('for safety, I want you to set your daily limit temporarily'), 'YV7bVCQO:48');
 });
