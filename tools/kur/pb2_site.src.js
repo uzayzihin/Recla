@@ -221,7 +221,11 @@
       }
       // FARK 5 · açılış: çekmece soldan, sayfa yuvarlak kart olarak sağa itilir, karartma yok (referans 28-0647-k1).
       // Düz zeminde çekmece gövdeye taşınır (dönüşen sayfanın içinde fixed kırılır), kapanınca yerine döner; kareli zemin eski tip.
-      var kart = null, yer = null;
+      var kart = null, yer = null, acikti = false, kT = 0;
+      d.addEventListener("pointerdown", function (e) {
+        if (!CANLI_KART || !p.classList.contains("acik") || p.contains(e.target) || (e.target.closest && e.target.closest("[data-menu]"))) return;
+        var kk = p.querySelector("[data-menu-kapat]"); if (kk) kk.click(); else b.click();
+      });
       // kart başlığın 10 px altında: konum açılmadan ÖNCE (basma anında) yazılır, ilk karede yer değişmez
       function kartUst() { k.style.setProperty("--pb2-kart-ust", Math.max(0, Math.round(h.getBoundingClientRect().bottom + 10)) + "px"); }
       ["pointerdown", "keydown", "focus"].forEach(function (t) { b.addEventListener(t, kartUst); });
@@ -230,7 +234,13 @@
         var acik = p.classList.contains("acik"), duz = k.getAttribute("data-zemin") !== "kareli";
         k.classList.toggle("pb2-cekmece-acik", acik);
         // TUR 5 (şef 6 Eki · referans CANLI recla.app menüsü: başlığın altında tek kart, anlık, itme 0, perde 0): menü yerinde kalır, sayfa itilmez
-        if (CANLI_KART) { if (acik) kartUst(); return; }
+        // TUR 5b: üste gelen çekmece · itme yok · kapanış kayarak (.kapaniyor, açılışla aynı süre) · dışarı dokunmak kapatır
+        if (CANLI_KART) {
+          // sınıf yalnız gerçekten değişince yazılır: aynı değeri yazmak gözlemciyi yeniden tetikler (sonsuz döngü)
+          if (acik) { acikti = true; if (p.classList.contains("kapaniyor")) p.classList.remove("kapaniyor"); clearTimeout(kT); }
+          else if (acikti) { acikti = false; if (!p.classList.contains("kapaniyor")) p.classList.add("kapaniyor"); clearTimeout(kT); kT = setTimeout(function () { if (p.classList.contains("kapaniyor")) p.classList.remove("kapaniyor"); }, 270); }
+          return;
+        }
         if (acik && duz && !kart) {
           if (!yer) { yer = d.createComment("pb2-cekmece"); p.parentNode.insertBefore(yer, p); }
           d.body.appendChild(p);

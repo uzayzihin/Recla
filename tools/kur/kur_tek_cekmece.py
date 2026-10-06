@@ -77,7 +77,7 @@ JS = ('<script id="app-cekmece-ust-js">(function(){try{if(window.top!==window.se
       # TUR 5: üst pencere kartı çekmece çizilince gösterir (boş panel 0); yükseklik çekmecenin doğal boyu
       'function boy(){var a=d.querySelector("aside.cekmece.acik");if(!a)return false;var h=0;[].forEach.call(a.children,function(c){h+=c.tagName==="NAV"?c.scrollHeight:c.getBoundingClientRect().height;});'
       'h+=20;parent.postMessage({appCekmece:"hazir",h:Math.ceil(h)},location.origin);return true;}'
-      'var bi=setInterval(function(){if(boy())clearInterval(bi);},60);addEventListener("resize",boy);'
+      'var bg=new MutationObserver(function(){if(boy())bg.disconnect();});if(!boy())bg.observe(d.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});addEventListener("resize",boy);'
       'window.CEKMECE_GOMULU=function(ui){ui.cekmeceKapat=function(){};'
       'ui.acSayfa=ui.push=function(v){yol("#a-"+(v.tur==="konusma"?"konusma-"+v.id:v.tur));};'
       'ui.git=function(k){yol(k==="sohbet"?"":"#a-"+k);};'
@@ -122,6 +122,9 @@ YAMA = [
      'const SiteMenuDugme = () => h`<button className="nav-dugme" data-site-menu aria-controls="site-cek" aria-expanded="false" aria-label="Menü" style=${{color: "var(--etiket)"}}><${Ik} ad="menu"/></button>`;\nconst MenuDugme = () =>'),
     # çift Recla 0: ana ekranın ortadaki "Recla / satış robotu" başlığı sol birimde zaten var
     ('baslik=${h`<span className="nb-ad">Recla</span><small className="nb-alt">satış robotu</small>`} sinif="ana-ekran"', 'baslik=${null} sinif="ana-ekran"'),
+    # şef 6 Eki: çubuktan kalkan ana ekran zili ("Cevap bekleyen lead'ler", yalnız cevap varken) ekranın kendi gövdesine, durum hapının yanına; işleyici aynen.
+    #   "Yeni iş" çekmecede, "Recla'dan aday iste" (sohbet sekmesi) alt sekme çubuğunda zaten var → kaybolan işlev 0
+    ('      ${!bos && h`<${KarsilaToplu}/>`}', '      ${!bos && h`<${KarsilaZil}/>`}\n      ${!bos && h`<${KarsilaToplu}/>`}'),
     # geniş ekran .app-ust · sol = Recla → / · sağ = Yeni iş + ≡
     ('<header class="app-ust"><button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu">' + MENU_SVG + '</button><a class="orta"',
      '<header class="app-ust"><span class="app-ust-sol"><a class="app-ust-recla" href="/" aria-label="' + ETIKET + '">' + LOGO_HTML
