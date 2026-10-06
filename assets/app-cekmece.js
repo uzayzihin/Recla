@@ -7,8 +7,8 @@
   };
   var CSS = '.cek-cer{position:fixed;left:50%;transform:translateX(-50%);top:var(--cek-ust,72px);width:min(720px,calc(100vw - 40px));height:var(--cek-h,60vh);' +
     'max-height:calc(100dvh - var(--cek-ust,72px) - 16px);border:0;margin:0;padding:0;z-index:2147483001;border-radius:22px;overflow:hidden;' +
-    'background:#FCFBF8;box-shadow:0 2px 14px rgba(0,0,0,.07);visibility:hidden;color-scheme:normal}' +
-    '#app-cek.acik,#site-cek.acik{visibility:visible}' +
+    'background:#FCFBF8;box-shadow:0 2px 14px rgba(0,0,0,.07);visibility:hidden;opacity:0;pointer-events:none;color-scheme:normal}' +
+    '#app-cek.acik,#site-cek.acik{visibility:visible;opacity:1;pointer-events:auto}' +
     '@media (min-width:700px){.cek-cer{width:min(720px,calc(100vw - 128px))}}' +
     '@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .cek-cer{background:#232220;box-shadow:0 2px 14px rgba(0,0,0,.35)}}' +
     'html[data-theme="dark"] .cek-cer{background:#232220;box-shadow:0 2px 14px rgba(0,0,0,.35)}';
@@ -60,7 +60,7 @@
   addEventListener('hashchange', function () { kapat(); });
   addEventListener('pageshow', function (e) { if (e.persisted) kapat(); });
   // canlı menü gibi anlık açılış için çerçeveler sayfa yüklendikten sonra boşta önceden yüklenir (ilk tıklamada bekleme 0)
-  function onyukle() { for (var ad in C) if (d.querySelector(C[ad].tus)) cer(ad); }
+  function onyukle() { for (var ad in C) if (d.querySelector(C[ad].on)) cer(ad); }
   function bosta() { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(onyukle, {timeout: 3000}); }
   if (d.readyState === 'complete') bosta(); else addEventListener('load', bosta);
   window.appCekmece = {ac: function (b) { ac(b, 'app'); }, siteAc: function (b) { ac(b, 'site'); }, kapat: kapat, kur: function () { cer('app'); }};
