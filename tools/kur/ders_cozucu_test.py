@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """ders_cozucu sınaması: yapay Masters (mkdtemp) · kırmızı örnekler: taşınmış ders, iki aday, hiç yok, kimlik yalnız metinde,
-adı değişen klasör, başka dala taşınan klasör, ağaçta iki aday, bayat/taze ders haritası (6 Eki).
+adı değişen klasör, başka dala taşınan klasör, ağaçta iki aday, bayat/taze ders haritası (6 Eki) · yolsuz çözüm ve kimlikli
+belirteç: modül öneki, yeniden adlandırma, iki aday, bozuk kimlik (7 Eki).
 python3 tools/kur/ders_cozucu_test.py"""
 import json, os, pathlib, sys, tempfile, unittest
 from unittest import mock
@@ -228,6 +229,86 @@ class Cozucu(unittest.TestCase):
                          [("cevap-dayanak.json", "████"), ("pilot-panel/cipler.json", "████")])
         self.assertEqual([h["kimlik"] for h in r["hata"]], ["zzzzzzzz"])
         self.assertEqual(r["canli"], 0)
+
+
+class Kimlikle(unittest.TestCase):
+    """Olay 3 (7 Eki 00:14): bekçi modül klasörlerine '(0N) ' öneki ekledi. Yolsuz çözüm: kimlik + kampüs yeter."""
+    ESKI = ("ai-automation", "Live-Captions&Screens", "AI Automation", "3. Selling The Future", "The Decision Call", "Commitment Engineering")
+    YENI = ("ai-automation", "Live-Captions&Screens", "AI Automation", "(04) 3. Selling The Future", "(03) The Decision Call",
+            "(12) Commitment Engineering")
+
+    def setUp(self):
+        self.t = pathlib.Path(tempfile.mkdtemp(prefix="ders-kimlikle-"))
+        self.m = self.t / "Masters"
+        DC._onbellek_temizle()
+
+    def tearDown(self):
+        DC._onbellek_temizle()
+
+    def test_onekli_klasor_kimlikle_bulunur(self):
+        d = ders(self.m, self.YENI, "UXM1QkBn", {"02-ALTYAZI.md": "x"})
+        self.assertEqual(DC.kimlikle("UXM1QkBn", "ai-automation", self.m), (d, "kimlik"))
+
+    def test_ad_degisince_belirtec_ayni(self):
+        d = ders(self.m, self.ESKI, "UXM1QkBn", {"02-ALTYAZI.md": "x"})
+        once = DC.ders_belirteci(d / "02-ALTYAZI.md", self.m)
+        self.assertEqual(once, ("ai-automation", "UXM1QkBn", "02-ALTYAZI.md"))
+        y = self.m.joinpath(*self.YENI)
+        y.parent.mkdir(parents=True)
+        os.rename(str(d), str(y))
+        DC._onbellek_temizle()
+        self.assertEqual(DC.ders_belirteci(y / "02-ALTYAZI.md", self.m), once)
+        self.assertEqual(DC.kimlikle("UXM1QkBn", "ai-automation", self.m)[0], y)
+
+    def test_kalkandaki_ders_kimlikle_bulunur(self):
+        k = ders(self.m, KOK3 + (DC.KALKAN,) + ALT, "a0GjG6td")
+        ders(self.m, KOK3 + ALT, "01M3RZCYF6S3M3NRZT99AFYSCM")
+        self.assertEqual(DC.kimlikle("a0GjG6td", "ai-automation", self.m), (k, "kimlik"))
+
+    def test_iki_aday_hata_belirtec_yok(self):
+        d = ders(self.m, self.YENI, "UXM1QkBn", {"02-ALTYAZI.md": "x"})
+        ders(self.m, self.ESKI, "UXM1QkBn")
+        with self.assertRaisesRegex(DC.CozucuHata, "iki aday") as h:
+            DC.kimlikle("UXM1QkBn", "ai-automation", self.m)
+        self.assertEqual(h.exception.tur, "iki")
+        self.assertIsNone(DC.ders_belirteci(d / "02-ALTYAZI.md", self.m))
+
+    def test_kimlik_yok_ve_baska_kampus_sayilmaz(self):
+        ders(self.m, ("strategic-marketing", "Live-Captions&Screens", "Strategic Marketing", "x", "Commitment Engineering"), "UXM1QkBn")
+        with self.assertRaisesRegex(DC.CozucuHata, "ders yok") as h:
+            DC.kimlikle("UXM1QkBn", "ai-automation", self.m)
+        self.assertEqual(h.exception.tur, "yok")
+
+    def test_kimlik_json_alaninda(self):
+        d = self.m.joinpath(*self.YENI)
+        d.mkdir(parents=True)
+        (d / "00-DERS.md").write_text("# Commitment Engineering\n`UXM1QkBn`\n", encoding="utf-8")
+        (d / "00-HAM-DERS.json").write_text(json.dumps({"_id": "UXM1QkBn"}), encoding="utf-8")
+        self.assertEqual(DC.kimlikle("UXM1QkBn", "ai-automation", self.m)[0], d)
+        self.assertEqual(DC.ders_belirteci(d / "00-DERS.md", self.m), ("ai-automation", "UXM1QkBn", "00-DERS.md"))
+        # kimlik bozulursa (künye metninde anılsa da ham kimlik başka) bulunmaz
+        (d / "00-HAM-DERS.json").write_text(json.dumps({"_id": "BOZUK000"}), encoding="utf-8")
+        DC._onbellek_temizle()
+        with self.assertRaisesRegex(DC.CozucuHata, "ders yok"):
+            DC.kimlikle("UXM1QkBn", "ai-automation", self.m)
+
+    def test_budanan_kopya_baska_derse_belirtec_vermez(self):
+        # '_' ile başlayan klasör ağaçta budanır: oradaki kopya kimlikle asıl derse çözülür; kopyadaki dosya asıl dersin belirtecini ALAMAZ
+        d = ders(self.m, self.YENI, "UXM1QkBn", {"02-ALTYAZI.md": "asil"})
+        k = ders(self.m, KOK3 + ("_ARSIV", "Commitment Engineering"), "UXM1QkBn", {"02-ALTYAZI.md": "kopya"})
+        self.assertEqual(DC.kimlikle("UXM1QkBn", "ai-automation", self.m)[0], d)
+        self.assertIsNone(DC.ders_belirteci(k / "02-ALTYAZI.md", self.m))
+        self.assertEqual(DC.ders_belirteci(d / "02-ALTYAZI.md", self.m), ("ai-automation", "UXM1QkBn", "02-ALTYAZI.md"))
+
+    def test_ders_disi_ve_alt_klasor(self):
+        d = ders(self.m, self.YENI, "UXM1QkBn")
+        (d / "kareler").mkdir()
+        (d / "kareler" / "v1-0001.jpg").write_text("x", encoding="utf-8")
+        self.assertEqual(DC.ders_belirteci(d / "kareler" / "v1-0001.jpg", self.m), ("ai-automation", "UXM1QkBn", "kareler/v1-0001.jpg"))
+        (self.m / "ai-automation" / "00-ARACLAR").mkdir(parents=True)
+        (self.m / "ai-automation" / "00-ARACLAR" / "a.py").write_text("x", encoding="utf-8")
+        self.assertIsNone(DC.ders_belirteci(self.m / "ai-automation" / "00-ARACLAR" / "a.py", self.m))
+        self.assertIsNone(DC.ders_belirteci(self.t / "baska.md", self.m))
 
 
 if __name__ == "__main__":

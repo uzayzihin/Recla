@@ -28,6 +28,7 @@ var mı / yok / ████ henüz yazıya dökülmedi (yeni sürümde o türde
 bulunan alıntılar (kayıttaki eski yol → bulunan yol + alıntı orada var mı) = Kaynak İzi yeniden doğrulama listesi.
 
 python3 tools/kur/ders_cozucu.py coz <kimlik> <klasör>     # tek çözüm (çıkış 0 · 1 hata)
+python3 tools/kur/ders_cozucu.py kimlik <kimlik> <kampüs>  # yolsuz çözüm: mutlak ders klasörü (çıkış 0 · 1 hata)
 python3 tools/kur/ders_cozucu.py toplu < [{"kimlik","klasor"}…]   # JSON → JSON (test/cevap-sayfalari)
 python3 tools/kur/ders_cozucu.py alarm [--json]            # cevap-dayanak.json + pilot-panel/cipler.json alarm raporu
 Ortam: RECLA_OLCUM_KOK (Masters'ın bulunduğu kök; varsayılan ~/Documents/$) · DERS_HARITA (varsayılan <kök>/Bilinc/orkestra/
@@ -225,6 +226,57 @@ def coz_dosya(kimlik, yol, masters=None):
     return d / os.path.basename(str(yol)), t
 
 
+# ---- yolsuz çözüm: yalnız kimlik + kampüs (Olay 3, 7 Eki 00:14) ----
+# Bekçi modül klasörlerine sıra öneki ekledi ("3. Selling The Future" → "(04) 3. Selling The Future"; Masters/00-YOL-TASIMA-KAYDI.json);
+# yolu anahtar tutan girdi kilidi (test/kilit/supervise-girdi.sha256 'KOK/Masters/…') ve testte elle yazılmış ders yolu kırıldı, içerik bayt
+# bayt aynıydı. Kalıcı kural: ders dosyası yolla değil (kampüs, kimlik, ders klasörüne göre dosya) üçlüsüyle anılır; klasör adları,
+# modül sırası ve önekler anahtara girmez. Arama kökü <kampüs>/Live-Captions&Screens (Kampüs klasörü dahil her ad değişebilir).
+
+def kampus_tabani(kampus, masters=None):
+    m = pathlib.Path(masters) if masters else masters_kok()
+    return m / kampus / "Live-Captions&Screens"
+
+
+def kimlikle(kimlik, kampus, masters=None):
+    """(mutlak ders klasörü, 'kimlik') · yol ipucu yok: kampüs ağacında (kalkan dahil) ham kimliği BİREBİR taşıyan klasör; hiçbiri yoksa
+    00-DERS.md metninde anılan (künyesiz mezar taşı). 0 ya da >1 aday → CozucuHata ('yok' · 'iki'). Masters'a YAZMAZ."""
+    taban = kampus_tabani(kampus, masters)
+    dizin, kimliksiz = _agac(taban)
+    a = list(dizin.get(kimlik, [])) or [d for d, t in kimliksiz if kimlik in t]
+    if not a:
+        raise CozucuHata("%s: ders yok (%s ağacında kimliği taşıyan 00-DERS.md yok)" % (kimlik, kampus))
+    if len(a) > 1:
+        raise CozucuHata("%s: iki aday · %s" % (kimlik, " · ".join(os.path.relpath(str(d), str(taban)) for d in a)), "iki")
+    return a[0], "kimlik"
+
+
+def ders_belirteci(yol, masters=None):
+    """Masters'taki bir ders dosyası → (kampüs, kimlik, ders klasörüne göre yol) ya da None (ders klasöründe değil · kimliksiz · kimlik
+    geri çözülünce başka klasöre gidiyor). Geri çözüm şartı: belirteç yazıldığı dosyaya döner (kopya klasörde kimlik 'iki aday' = None)."""
+    m = os.path.realpath(str(pathlib.Path(masters) if masters else masters_kok()))
+    rp = os.path.realpath(str(yol))
+    if not rp.startswith(m + os.sep):
+        return None
+    p = rp[len(m) + 1:].split(os.sep)
+    if len(p) < 4 or p[1] != "Live-Captions&Screens":
+        return None
+    kampus, taban = p[0], os.path.join(m, p[0], p[1])
+    d = os.path.dirname(rp)
+    while d.startswith(taban + os.sep) and not os.path.isfile(os.path.join(d, "00-DERS.md")):
+        d = os.path.dirname(d)
+    if not d.startswith(taban + os.sep):
+        return None
+    ham, t = kimlikleri(pathlib.Path(d))
+    for k in sorted(ham):
+        try:
+            g, _ = kimlikle(k, kampus, m)
+        except CozucuHata:
+            continue
+        if os.path.realpath(str(g)) == d:
+            return kampus, k, os.path.relpath(rp, d)
+    return None
+
+
 def yol_coz(dosya, masters=None):
     """Kimliksiz atıf (yalnız Masters'a göre dosya yolu; kontrol_referans): (mutlak dosya, 'canli'|'kalkan'|None).
     Canlı yolda dosya varsa o (eski davranış); yoksa aynı alt yolun kalkan karşılığı; ikisi de yoksa canlı yol + None.
@@ -354,6 +406,14 @@ def main(argv):
             print("HATA " + str(e))
             return 1
         print("%s\t%s" % (t, goreli(d)))
+        return 0
+    if len(argv) >= 3 and argv[0] == "kimlik":
+        try:
+            d, _ = kimlikle(argv[1], argv[2])
+        except CozucuHata as e:
+            print("HATA " + str(e))
+            return 1
+        print(str(d))
         return 0
     if argv[:1] == ["toplu"]:
         out = []

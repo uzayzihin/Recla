@@ -516,17 +516,23 @@ test('kırmızı: K47 2. deneme gövdesine max_tokens 32000 eklenirse yakalanır
 
 // ── 11 · Kaynak İzi alıntıları hamla birebir (Masters varsa; CI'da atlanır) ─────────────────────────────
 const OLCUM = process.env.RECLA_OLCUM_KOK || path.join(process.env.HOME || '', 'Documents', '$');
-const HAM = path.join(OLCUM, 'Masters', 'ai-automation', 'Live-Captions&Screens', 'AI Automation');
-const HAM_VAR = fs.existsSync(HAM);
+const HAM_VAR = fs.existsSync(path.join(OLCUM, 'Masters', 'ai-automation', 'Live-Captions&Screens'));
 const katla = (t) => t.replace(/\s+/g, ' ').trim();
-function hamSatir(goreli, a, b) {
-  return katla(fs.readFileSync(path.join(HAM, goreli), 'utf8').split('\n').slice(a - 1, b).join(' '));
+// Ders KİMLİKLE bulunur (tools/kur/ders_cozucu.py kimlik): klasör adı, modül sırası ve '(0N) ' öneki yola girmez (7 Eki 00:14 olayı:
+// elle yazılmış '1. Building Your First AI System/…' yolu bekçinin '(02) …' önekiyle ENOENT verdi). Kimlik iki klasörde ya da hiç yoksa KIRMIZI.
+function dersKlasoru(kimlik) {
+  const r = spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'ders_cozucu.py'), 'kimlik', kimlik, 'ai-automation'],
+    { encoding: 'utf8', env: { ...process.env, RECLA_OLCUM_KOK: OLCUM } });
+  assert.equal(r.status, 0, `ders çözülemedi: ${kimlik}: ${(r.stdout || '') + (r.stderr || '')}`);
+  return r.stdout.trim();
 }
-const KALKAN = '00-SITEDEN-KALKAN/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop';
+function hamSatir(kimlik, dosya, a, b) {
+  return katla(fs.readFileSync(path.join(dersKlasoru(kimlik), dosya), 'utf8').split('\n').slice(a - 1, b).join(' '));
+}
 test('Kaynak İzi: göç ve akıştaki alıntılar ham ASR satırlarında birebir (kill switch "2fa or mfa" dahil)', { skip: HAM_VAR ? false : 'Masters yok (CI)' }, () => {
-  const graph = hamSatir(`${KALKAN}/AI Graph Engineering/02-ALTYAZI-ASR-SES.txt`, 5428, 5432);
-  const loops = hamSatir(`${KALKAN}/Loops For Agentic Systems/02-ALTYAZI-ASR-SES.txt`, 394, 395);
-  const lead = hamSatir('1. Building Your First AI System/The Lean Mean Lead Finder Machine/Lean Mean Lead Finder Machine: Finding Persons/OpenAI API (Paid)/02-ALTYAZI-ASR-SES.txt', 48, 48);
+  const graph = hamSatir('a0GjG6td', '02-ALTYAZI-ASR-SES.txt', 5428, 5432);   // AI Graph Engineering (30 Eyl'den beri kalkanda)
+  const loops = hamSatir('lX9YlG3M', '02-ALTYAZI-ASR-SES.txt', 394, 395);     // Loops For Agentic Systems (kalkanda)
+  const lead = hamSatir('YV7bVCQO', '02-ALTYAZI-ASR-SES.txt', 48, 48);        // Lead Finder · OpenAI API (Paid)
   const yorum = katla(GOC_0100.split('\n').filter((l) => l.startsWith('--')).map((l) => l.replace(/^--\s?/, '')).join(' '));
   // Tırnaklar sırayla eşlenir (kısa "evet" gibi tırnaklar kaymaya yol açmasın): tek sıradaki parçalar alıntıdır.
   const alintilar = yorum.split('"').filter((_, i) => i % 2 === 1).map(katla);
