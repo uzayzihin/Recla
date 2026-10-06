@@ -417,6 +417,7 @@
     function kaynakBagla() {
       // önceki boşluk bölünmez boşluk olur (U+00A0): ondan sonra satır kırılamaz, işaret son kelimeyle aynı satırda kalır (UAX #14 GL)
       d.querySelectorAll("code.k").forEach(function (e) {
+        if (e.textContent.trim().length > 14) e.classList.add("k-uzun");   // yazılı uzun işaret dar ekranda kendi içinde bölünür (yatay taşma 0)
         var n = e.previousSibling; if (!n || n.nodeType !== 3) return;
         var v = n.nodeValue, m = /[ \t\n\r]+$/.exec(v); if (!m) return;
         n.nodeValue = v.slice(0, m.index) + "\u00a0";
