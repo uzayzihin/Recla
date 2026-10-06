@@ -119,7 +119,7 @@ YAMA = [
     ('const MenuDugme = () =>',
      'const ReclaBag = () => h`<span className="sol-grup"><a className="recla-bag" href="/" aria-label="' + ETIKET + '">' + LOGO_JSX
      + '<span><b>Recla</b><small>MONEY IN engine</small></span></a><${MenuDugme}/></span>`;\n'
-     'const SiteMenuDugme = () => h`<button className="nav-dugme" data-site-menu aria-label="Menü" style=${{color: "var(--etiket)"}}><${Ik} ad="menu"/></button>`;\nconst MenuDugme = () =>'),
+     'const SiteMenuDugme = () => h`<button className="nav-dugme" data-site-menu aria-controls="site-cek" aria-expanded="false" aria-label="Menü" style=${{color: "var(--etiket)"}}><${Ik} ad="menu"/></button>`;\nconst MenuDugme = () =>'),
     # çift Recla 0: ana ekranın ortadaki "Recla / satış robotu" başlığı sol birimde zaten var
     ('baslik=${h`<span className="nb-ad">Recla</span><small className="nb-alt">satış robotu</small>`} sinif="ana-ekran"', 'baslik=${null} sinif="ana-ekran"'),
     # geniş ekran .app-ust · sol = Recla → / · sağ = Yeni iş + ≡
@@ -127,7 +127,7 @@ YAMA = [
      '<header class="app-ust"><span class="app-ust-sol"><a class="app-ust-recla" href="/" aria-label="' + ETIKET + '">' + LOGO_HTML
      + '<span><b>Recla</b><small>MONEY IN engine</small></span></a><button type="button" class="yuv" aria-label="Menüyü aç" data-app-ust="menu">' + MENU_SVG + '</button></span><a class="orta"'),
     ('<button type="button" class="yuv" aria-label="Yeni iş" data-app-ust="yeni">' + YENI_SVG + '</button></header>',
-     '<span class="app-ust-sag"><button type="button" class="yuv" data-site-menu aria-label="Menü">' + MENU_SVG + '</button></span></header>'),
+     '<span class="app-ust-sag"><button type="button" class="yuv" data-site-menu aria-controls="site-cek" aria-expanded="false" aria-label="Menü">' + MENU_SVG + '</button></span></header>'),
 ]
 
 # /app/uygulama (gerçek giriş kabuğu): girişsiz ekranda marka sol üstte, / bağı. Girişli ekran kendi menüsüyle kalır.
@@ -158,6 +158,14 @@ ONCEKI = [
 ],
 [
 "<span class=\"app-ust-sag\"><button type=\"button\" class=\"yuv\" aria-label=\"Yeni iş\" data-app-ust=\"yeni\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button><button type=\"button\" class=\"yuv\" aria-label=\"Menüyü aç\" data-app-ust=\"menu\"><svg viewBox=\"0 0 22 22\" aria-hidden=\"true\"><path d=\"M4 6.5h14M4 11h10.5M4 15.5h6.5\"/></svg></button></span></header>",
+"<button type=\"button\" class=\"yuv\" aria-label=\"Yeni iş\" data-app-ust=\"yeni\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button></header>"
+],
+[
+"const ReclaBag = () => h`<span className=\"sol-grup\"><a className=\"recla-bag\" href=\"/\" aria-label=\"Recla · recla.app ana sayfa\"><picture><source media=\"(prefers-color-scheme: dark)\" srcSet=\"/prototip/recla-logo-ana.svg\"/><img src=\"/prototip/recla-logo-ana-acik.svg\" alt=\"\" width=\"28\" height=\"28\"/></picture><span><b>Recla</b><small>MONEY IN engine</small></span></a><${MenuDugme}/></span>`;\nconst SiteMenuDugme = () => h`<button className=\"nav-dugme\" data-site-menu aria-label=\"Menü\" style=${{color: \"var(--etiket)\"}}><${Ik} ad=\"menu\"/></button>`;\nconst MenuDugme = () =>",
+"const MenuDugme = () =>"
+],
+[
+"<span class=\"app-ust-sag\"><button type=\"button\" class=\"yuv\" data-site-menu aria-label=\"Menü\"><svg viewBox=\"0 0 22 22\" aria-hidden=\"true\"><path d=\"M4 6.5h14M4 11h10.5M4 15.5h6.5\"/></svg></button></span></header>",
 "<button type=\"button\" class=\"yuv\" aria-label=\"Yeni iş\" data-app-ust=\"yeni\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button></header>"
 ]
 ]

@@ -87,7 +87,7 @@ def ust(orta_html, orta_sec, sag_sec):
             '<div class="ak-sol"><a class="ak-recla" href="/" aria-label="Recla · recla.app ana sayfa">' + LOGO + '<span><b>Recla</b><small>MONEY IN engine</small></span></a>'
             '<button type="button" class="ak-yuv" id="ak-menu" data-app-cekmece aria-label="Menüyü aç" aria-controls="app-cek" aria-expanded="false">%s</button></div>'
             '<div class="ak-orta" id="ak-orta">%s</div><div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"></div>'
-            '<button type="button" class="ak-yuv" data-site-menu aria-label="Menü">%s</button>'
+            '<button type="button" class="ak-yuv" data-site-menu aria-controls="site-cek" aria-expanded="false" aria-label="Menü">%s</button>'
             '</div></div></header>') % (
         html.escape(orta_sec or ''), html.escape(sag_sec or ''), MENU_SVG, orta_html, MENU_SVG)
 

@@ -59,5 +59,9 @@
   });
   addEventListener('hashchange', function () { kapat(); });
   addEventListener('pageshow', function (e) { if (e.persisted) kapat(); });
+  // canlı menü gibi anlık açılış için çerçeveler sayfa yüklendikten sonra boşta önceden yüklenir (ilk tıklamada bekleme 0)
+  function onyukle() { for (var ad in C) if (d.querySelector(C[ad].tus)) cer(ad); }
+  function bosta() { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(onyukle, {timeout: 3000}); }
+  if (d.readyState === 'complete') bosta(); else addEventListener('load', bosta);
   window.appCekmece = {ac: function (b) { ac(b, 'app'); }, siteAc: function (b) { ac(b, 'site'); }, kapat: kapat, kur: function () { cer('app'); }};
 })();
