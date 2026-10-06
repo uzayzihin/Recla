@@ -74,6 +74,7 @@ header.ust,#yan{display:none!important}
   html{--ak-h:72px}
 }
 .ak-yuv:focus-visible{outline:3px solid var(--ak-vurgu);outline-offset:2px}
+@media (max-width:480px){.ak-ic{grid-template-areas:"sol . sag" "orta orta orta";row-gap:2px}.ak-sol{grid-area:sol}.ak-sag-grup{grid-area:sag}.ak-orta{grid-area:orta;justify-self:center;max-width:100%}}
 </style>'''
 
 JS = '''<script id="app-kabuk-js">document.addEventListener("DOMContentLoaded",function(){var d=document;

@@ -102,6 +102,8 @@ Z .pb2-ara{flex:none;width:48px;height:48px;padding:0;border-radius:50%;display:
 Z .menu-panel > .pb2-ara{position:absolute;top:18px;right:14px}
 Z .pb2-ara svg,Z .pb2-alt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 Z .menu-panel .menu-kapat{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:-1px!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0!important}
+/* TUR 6 · anatomik #102: gizli Kapat klavye odağında görünür (canlı kartta görünür Kapat × · burada iki kart aynı kalsın diye yalnız odakta) */
+Z .menu-panel .menu-kapat:focus-visible{top:12px;right:70px;width:auto!important;height:44px!important;min-width:44px!important;margin:0!important;padding:0 14px!important;clip:auto;overflow:visible;z-index:2;display:inline-flex;align-items:center;gap:4px;border-radius:22px;background:var(--pb2-yuvarlak);border:1px solid var(--pb2-yuvarlak-kenar)!important;box-shadow:var(--pb2-golge);color:inherit;outline:2px solid currentColor;outline-offset:2px}
 Z .menu-panel a{display:grid!important;grid-template-columns:26px minmax(0,1fr);align-items:center;column-gap:18px;row-gap:0;min-height:56px;padding:6px 12px!important;border:0!important;border-radius:16px;font:400 17px/1.3 var(--yazi)!important;color:var(--murekkep)!important;text-decoration:none}
 Z .menu-panel a:hover{background:var(--cip)}
 Z .menu-panel a:active,Z .pb2-ara:active,Z .pb2-alt a:active{transform:scale(.97);transition:transform .08s}
@@ -436,6 +438,10 @@ A .serit-robot .pb2-satir-bag{padding:0!important;margin:0!important}
 Z:has(.alt-cubuk){scroll-padding-bottom:120px}
 Z{scroll-padding-top:88px}
 Z code.k:focus-visible{outline:2px solid var(--murekkep)!important;outline-offset:2px}
+/* TUR 6 · anatomik #10: yalnız işaret dizili kümede satırlar arası 44 px dokunma alanı üst üste binmez (26 px çip + 2×9 px uzantı) */
+Z span.kaynak{row-gap:20px}
+/* TUR 6 · anatomik #1: küçük yazılı kaynak satırında kaydırılan bağlantıların 44 px alanı alt satırdaki bağlantıyı örtmez */
+Z p.pp-kay{line-height:44px}
 Z [data-kaydir]:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
 Z .kayit-bag a{margin-block:0!important}
 Z .kayit-bag{position:relative;z-index:1}
