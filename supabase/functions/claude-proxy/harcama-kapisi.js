@@ -5,15 +5,15 @@
 //   3. her istekten sonra usage + resmi fiyatla $ + süre events'e (0102 ai_istek_kaydet). Kayıt yazılamazsa sonraki
 //      koşular açılmaz: denetimsiz harcama olmaz.
 //   Kayıt yalnız izin listesi: usd · jeton (4 sayı) · çağrı · süre · sonuç + kosu_id · yol · model (kişisel alan 0).
-//   Düğme 0102 ai_harcama_anahtari / ai_kosu_tavani_ayarla: girişli PCS yönetici + aal2 (a0GjG6td :5431 "2fa or mfa").
+//   Düğme 0102 ai_harcama_anahtari / ai_kosu_tavani_ayarla: girişli PCS yönetici + aal2 (a0GjG6td :5431-5432 "that login must also have 2fa or mfa").
 //
 // Kaynak izi (ham ders satırı birebir):
-//   a0GjG6td AI Graph Engineering 02-ALTYAZI-ASR-SES.txt:5428-5429 "make sure you have boundaries hard limits and make
+//   a0GjG6td AI Graph Engineering 02-ALTYAZI-ASR-SES.txt:5427-5428 "make sure you have boundaries hard limits and make
 //     sure you audit everything you do regardless of what you're doing"
-//   a0GjG6td :5429-5431 "make sure you have a kill switch … available to you … you have to log in to somewhere to press
-//     that kill switch" → düğme claude-proxy /admin/ai-kill (girişli yönetici), değer platform_flags'te.
-//   lX9YlG3M Loops For Agentic Systems ASR:395 "we are not talking about the cost per prompt we are talking about the
-//     cost per run" → ai.kosu (koşu) + ai.istek (kosu_id ile) ayrı satır.
+//   a0GjG6td :5428-5432 "make sure you have a kill switch … available to you … you have to log in to somewhere to press
+//     that kill switch and that login must also have 2fa or mfa" → düğme claude-proxy /admin/ai-kill (girişli yönetici), değer platform_flags'te.
+//   lX9YlG3M Loops For Agentic Systems ASR:394-395 "we are not talking about about the cost per prompt we are talking about
+//     the cost per run" → ai.kosu (koşu) + ai.istek (kosu_id ile) ayrı satır.
 //   YV7bVCQO OpenAI API (Paid) ASR:48 "set your daily limit temporarily to 1 and run the workflow once" → 0102
 //     ai_gunluk_kosu_tavani başlangıcı 1.
 //

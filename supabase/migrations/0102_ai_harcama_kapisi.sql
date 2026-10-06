@@ -16,19 +16,22 @@
 --                      kapanır → TEK panik düğmesi; açma bilinçli ve ayrı.
 --
 -- NUMARA: 0099 = #149 · 0100 = #147 (teshis_enabled · teshis_anahtari) · 0101 = D2 · bu 0102 (şef 6 Eki).
--- #147'den ÖNCE ya da SONRA uygulanabilir: kısıt listesi teshis_enabled'ı da içerir, recla_kill_switch
--- gövdesi #147'ninkini kapsar.
+-- SIRA ŞART: 0100 ÖNCE, sonra 0102. Ters sıra (0102 → 0100) kırılır, denetçi #151 ✗2 ölçtü: 0100:30 kısıtı
+-- işlem dışında siler, 0100:31-33 beş anahtarlı kısıtı AI satırları yüzünden kuramaz → kısıt silinmiş kalır; 0100
+-- ayrıca recla_kill_switch'i AI'sız sürümüyle ezer. 0100'ün dosyası #147'nin, değiştirilmez → bu göç BAŞTA 0100'ü
+-- arar (teshis_acik_mi), yoksa HİÇBİR ŞEYE DOKUNMADAN açık hatayla durur. 0100 → 0102 sırasında kısıt listesi
+-- 0100'ünkinin üst kümesi, recla_kill_switch #147 sürümünün üst kümesi.
 --
 -- KAYNAK İZİ (ham ders satırı):
---   a0GjG6td AI Graph Engineering 02-ALTYAZI-ASR-SES.txt:5428-5431 "make sure you have boundaries hard
+--   a0GjG6td AI Graph Engineering 02-ALTYAZI-ASR-SES.txt:5427-5432 "make sure you have boundaries hard
 --     limits and make sure you audit everything … make sure you have a kill switch … not available to
 --     everyone … make sure it's available to you … you have to log in to somewhere to press that kill switch
 --     and that login must also have 2fa or mfa" → pcs_yonetici_mi() + aal2.
---   a0GjG6td :5358-5360 "check how many tokens you still have in your account how much money you still
+--   a0GjG6td :5359-5360 "check how many tokens you still have in your account how much money you still
 --     have meaning can i still create this or not" → koşudan ÖNCE harcanan ölçülür.
 --   lX9YlG3M Loops For Agentic Systems ASR:226-227 "how many tokens will i allow this system to use how much
 --     money do i have available in my api key" → platform günlük $ tavanı.
---   lX9YlG3M :395 "we are not talking about the cost per prompt we are talking about the cost per run"
+--   lX9YlG3M :394-395 "we are not talking about about the cost per prompt we are talking about the cost per run"
 --     → koşu (ai.kosu) ve onun istekleri (ai.istek, kosu_id ile) ayrı satır; koşu maliyeti = istek toplamı.
 --   YV7bVCQO OpenAI API (Paid) ASR:48 "for safety, I want you to set your daily limit temporarily to 1 and
 --     run the workflow once." → ai_gunluk_kosu_tavani başlangıç değeri 1 (yol başına).
@@ -46,11 +49,21 @@
 --   drop function if exists ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric);
 --   drop function if exists ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int);
 --   drop function if exists ai_harcama_ozet(uuid);
+--   drop function if exists ai_yol_model_gecerli(text, text);
 --   drop function if exists ai_harcama_anahtari(boolean, text);
 --   drop function if exists ai_kosu_tavani_ayarla(int, text);
 --   delete from platform_flags where key in ('ai_harcama_enabled','ai_gunluk_kosu_tavani');
 --   (kısıtı ve recla_kill_switch'i önceki göçün hâline döndür: #147 uygulandıysa 0100, değilse 0055)
 -- =============================================================================
+
+-- ── 0 · sıra koruması: 0100 (#147) uygulanmamışsa dur ──────────────────────
+do $$
+begin
+  if to_regprocedure('public.teshis_acik_mi()') is null then
+    raise exception '0102 durdu: önce 0100 (#147 teşhis kill switch) uygulanmalı. Dağıtım sırası 0100 → 0102; ters sırada 0100 kısıt ihlaliyle düşer ve platform_flags kısıtını silinmiş bırakır. Bu göç hiçbir şeyi değiştirmedi.'
+      using errcode = 'P0001';
+  end if;
+end $$;
 
 -- ── 1 · platform_flags: iki yeni bilinen anahtar ─────────────────────────────
 alter table platform_flags drop constraint if exists platform_flags_bilinen_anahtar;
@@ -61,7 +74,7 @@ alter table platform_flags add constraint platform_flags_bilinen_anahtar
 
 insert into platform_flags (key, value, reason) values
   ('ai_harcama_enabled',    'true'::jsonb,
-   '0102: Recla parasıyla yapay zekâ çağrısı açık. Kapat: ai_harcama_anahtari(false, sebep) (PCS yönetici + aal2) ya da recla_kill_switch(false, sebep) · a0GjG6td :5428-5431'),
+   '0102: Recla parasıyla yapay zekâ çağrısı açık. Kapat: ai_harcama_anahtari(false, sebep) (PCS yönetici + aal2) ya da recla_kill_switch(false, sebep) · a0GjG6td :5427-5432'),
   ('ai_gunluk_kosu_tavani', '1'::jsonb,
    '0102: ilk canlı koşu, yol başına günde 1 (YV7bVCQO ASR:48 "temporarily to 1 and run the workflow once"); ölçtükten sonra ai_kosu_tavani_ayarla(n, sebep) ile yükselt')
 on conflict (key) do nothing;
@@ -69,6 +82,19 @@ on conflict (key) do nothing;
 create index if not exists events_ai_harcama_idx on events (type, created_at desc)
   where type in ('ai.kosu', 'ai.istek');
 
+
+-- ── 1b · değer kanalı: kayda yalnız biçimi bilinen yol ve fiyatı bilinen model girer ─────
+-- Yol = kod sabiti (chat · onboard · callClaude · n8n-cron-followup …), model = model-rol.js FIYAT_TARIFE anahtarları
+-- (test/ai-harcama-kapisi.test.mjs kümeyi kilitler). Serbest metin (ad, telefon) bu iki alandan kayda giremez.
+create or replace function ai_yol_model_gecerli(p_yol text, p_model text)
+returns boolean
+language sql immutable
+set search_path = public, pg_catalog
+as $$
+  select coalesce(p_yol ~ '^[A-Za-z0-9-]{1,40}$', false)
+     and coalesce(p_model = any (array['claude-opus-5-5', 'claude-opus-5', 'claude-opus-4-8', 'claude-sonnet-5-5',
+                                       'claude-sonnet-5', 'claude-sonnet-4-6', 'claude-haiku-4-5']), false);
+$$;
 
 -- ── 2 · gün başı (İstanbul 00:00, UTC+3 sabit) ───────────────────────────────
 -- vapi-web defteriyle aynı gün tanımı (akislar.py trGunBasi): sayaç her gece 00:00 TR'de sıfırlanır.
@@ -131,6 +157,7 @@ begin
   v_sebep := case
     when coalesce(v_acik, 'false'::jsonb) <> 'true'::jsonb                         then 'ai_kill_switch'
     when p_yol is null or btrim(p_yol) = ''                                          then 'yol_yok'
+    when not ai_yol_model_gecerli(p_yol, p_model)                                    then 'yol_model_gecersiz'
     when p_max_tokens is null or p_max_tokens <= 0                                   then 'max_tokens_yok'
     when p_istek_en_kotu_usd is null or p_istek_en_kotu_usd > v_istek_tavan          then 'istek_tavani'
     when p_isletme_tavan_usd is null or p_platform_tavan_usd is null                 then 'tavan_yok'
@@ -187,16 +214,23 @@ begin
   if p_kosu_id is null or not exists (select 1 from events where id = p_kosu_id and type = 'ai.kosu') then
     raise exception 'ai_istek_kaydet: açık koşu yok (kosu_id %)', p_kosu_id using errcode = 'raise_exception';
   end if;
-  if p_usd is null or p_usd < 0 or coalesce(p_sonuc, '') not in ('tamam', 'hata', 'yarida') then
-    raise exception 'ai_istek_kaydet: geçersiz kayıt (usd ≥ 0 · sonuc tamam/hata/yarida)' using errcode = '22023';
+  -- Değer tavanları (#147 teshis_kosu_kaydet deseni; değerler bu yolların ölçüsüne göre [TÜRETİLDİ]):
+  --   usd ≤ 2 (istek başı en kötü çıktı 0,64 + girdi) · sure_ms ≤ 600.000 (/chat akışı 8 dk'da kesilir) ·
+  --   her jeton ≤ 1.000.000 · yol/model biçimi bilinen. Dışındaki değer kişisel veri taşıyabilir → RET.
+  if p_usd is null or p_usd < 0 or p_usd > 2 or coalesce(p_sonuc, '') not in ('tamam', 'hata', 'yarida')
+     or coalesce(p_sure_ms, 0) not between 0 and 600000 or not ai_yol_model_gecerli(p_yol, p_model) then
+    raise exception 'ai_istek_kaydet: geçersiz kayıt (usd 0-2 · sure_ms 0-600000 · sonuc tamam/hata/yarida · bilinen yol/model)' using errcode = '22023';
   end if;
   foreach k in array array['girdi', 'onbellek_yazma', 'onbellek_okuma', 'cikti'] loop
     if jsonb_typeof(p_jeton -> k) = 'number' then
-      v_jeton := v_jeton || jsonb_build_object(k, greatest(0, (p_jeton ->> k)::numeric)::bigint);
+      if (p_jeton ->> k)::numeric not between 0 and 1000000 then
+        raise exception 'ai_istek_kaydet: geçersiz kayıt (jeton % 0-1000000)', k using errcode = '22023';
+      end if;
+      v_jeton := v_jeton || jsonb_build_object(k, (p_jeton ->> k)::numeric::bigint);
     end if;
   end loop;
   return log_event(p_owner_id, 'ai.istek', null,
-    jsonb_build_object('kosu_id', p_kosu_id, 'yol', left(p_yol, 40), 'model', left(p_model, 60),
+    jsonb_build_object('kosu_id', p_kosu_id, 'yol', p_yol, 'model', p_model,
                        'usd', p_usd, 'jeton', v_jeton, 'cagri', 1, 'sure_ms', greatest(0, coalesce(p_sure_ms, 0)),
                        'sonuc', p_sonuc),
     'system', case when p_sonuc = 'tamam' then 'info' else 'warn' end);
@@ -232,7 +266,7 @@ $$;
 
 
 -- ── 6 · düğmeler · #147 teshis_anahtari deseni + iki aşamalı doğrulama ──────
--- a0GjG6td ASR:5429-5431 "not available to everyone … available to you … log in to somewhere to press that kill
+-- a0GjG6td ASR:5430-5432 "not available to everyone … available to you … log in to somewhere to press that kill
 -- switch and that login must also have 2fa or mfa": girişli PCS yönetici (pcs_yonetici_mi, 0098) VE oturum aal2.
 -- İkisinden biri yoksa RET (42501), sessiz geçiş yok. Her çevirme events'e (kim = auth.uid(), aal).
 create or replace function ai_yonetici_aal2_mi()
@@ -346,6 +380,7 @@ end $$;
 
 -- ── 8 · yetkiler: anonim hiçbirine dokunamaz; kiracı yalnız iki düğmeyi çağırabilir (içeride yönetici + aal2) ──
 revoke all on function ai_gun_basi(timestamptz)                                              from public, anon, authenticated;
+revoke all on function ai_yol_model_gecerli(text, text)                                       from public, anon, authenticated;
 revoke all on function ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric)     from public, anon, authenticated;
 revoke all on function ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int)   from public, anon, authenticated;
 revoke all on function ai_harcama_ozet(uuid)                                                  from public, anon, authenticated;
@@ -354,6 +389,7 @@ revoke all on function ai_harcama_anahtari(boolean, text)                       
 revoke all on function ai_kosu_tavani_ayarla(int, text)                                       from public, anon;
 revoke all on function recla_kill_switch(boolean, text)                                       from public, anon, authenticated;
 grant execute on function ai_gun_basi(timestamptz)                                            to service_role;
+grant execute on function ai_yol_model_gecerli(text, text)                                     to service_role;
 grant execute on function ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric)  to service_role;
 grant execute on function ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int) to service_role;
 grant execute on function ai_harcama_ozet(uuid)                                               to service_role;

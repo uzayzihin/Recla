@@ -9,7 +9,7 @@ Kırmızı örnekler: kill switch kapalı · bayrak satırı yok · tavan sayı 
 $ dolu · istek başı en kötü $ fazla → izin=false ve ai.ret satırı. Kilit sökülünce eşzamanlı iki koşu ikisi de
 geçer (kilidin işe yaradığının kanıtı).
 
-Kaynak izi: a0GjG6td ASR:5428-5431 · lX9YlG3M ASR:226-227, :395 · YV7bVCQO ASR:48 · HGrVMaJI ASR:9
+Kaynak izi: a0GjG6td ASR:5427-5432 · lX9YlG3M ASR:226-227, :394-395 · YV7bVCQO ASR:48 · HGrVMaJI ASR:9
 Kullanım: ai_harcama_sinama.py [DB]   PGHOST_ARG="-h 127.0.0.1 -p 5499 -U postgres"
 """
 import json, os, re, shlex, subprocess, sys, time
@@ -71,19 +71,63 @@ def istek(cost, owner=A, gun="now()"):
             f"jsonb_build_object('usd', {cost}, 'kosu_id', 0), {gun});")
 
 
-def kur():
-    psql("drop database if exists %s;" % DB, db="postgres")
-    if psql("create database %s;" % DB, db="postgres").returncode:
-        sys.exit("❌ %s kurulamadı" % DB)
-    goc = sorted((f for f in os.listdir(os.path.join(REPO, "supabase", "migrations")) if f.endswith(".sql")),
-                 key=lambda f: [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", f)])
+def goc_listesi():
+    return sorted((f for f in os.listdir(os.path.join(REPO, "supabase", "migrations")) if f.endswith(".sql")),
+                  key=lambda f: [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", f)])
+
+
+def oku_goc(f):
+    return open(os.path.join(REPO, "supabase/migrations", f), encoding="utf-8").read()
+
+
+def taban(db, haric):
+    """shim + varsayılan yetkiler + haric dışındaki bütün göçler (sırayla)."""
+    psql("drop database if exists %s;" % db, db="postgres")
+    if psql("create database %s;" % db, db="postgres").returncode:
+        sys.exit("❌ %s kurulamadı" % db)
     adimlar = [("shim", open(os.path.join(REPO, "supabase/tests/00_supabase_shim.sql"), encoding="utf-8").read()),
                ("varsayılan yetkiler", SUPABASE_VARSAYILAN)]
-    adimlar += [(f, open(os.path.join(REPO, "supabase/migrations", f), encoding="utf-8").read()) for f in goc]
+    adimlar += [(f, oku_goc(f)) for f in goc_listesi() if not any(f.startswith(h) for h in haric)]
     for ad, sql in adimlar:
-        r = psql(sql)
+        r = psql(sql, db=db)
         if r.returncode:
             sys.exit("❌ %s: %s" % (ad, r.stderr.strip()[:400]))
+
+
+KISIT = "select pg_get_constraintdef(oid) from pg_constraint where conname = 'platform_flags_bilinen_anahtar';"
+
+
+def sira_sinamasi():
+    """Denetçi #151 ✗2: iki sıra. 0102 → (0100 yok) açık hata + hiçbir şey değişmez · 0100 → 0102 doğru."""
+    db = DB + "_sira"
+    taban(db, ("0100_", "0102_"))
+    once = psql(KISIT, db=db).stdout.strip()
+    r = psql(oku_goc("0102_ai_harcama_kapisi.sql"), db=db)
+    sonra = psql(KISIT + "\nselect count(*) from platform_flags where key like 'ai_%';"
+                 "\nselect to_regprocedure('public.ai_kosu_ac(uuid,text,text,text,int,numeric,numeric,numeric)') is null;", db=db).stdout.split()
+    kontrol("0.1 KIRMIZI sıra 0102 → (0100 yok): açık hata, kısıt aynen duruyor, AI satırı 0, işlev 0",
+            r.returncode != 0 and "0102 durdu: önce 0100" in r.stderr and once and " ".join(sonra[:-2]) == once
+            and sonra[-2:] == ["0", "t"], (r.stderr[-200:], once, sonra))
+    yuz = [f for f in goc_listesi() if f.startswith("0100_")]
+    if not yuz:
+        print("  ⚠️  0100 dosyası yok (#147 birleşmedi): 0100 → 0102 sırası ve davranış sınaması birleşik ağaçta koşar")
+        psql("drop database if exists %s;" % db, db="postgres")
+        return False
+    r1 = psql(oku_goc(yuz[0]), db=db)
+    r2 = psql(oku_goc("0102_ai_harcama_kapisi.sql"), db=db)
+    kisit = psql(KISIT, db=db).stdout.strip()
+    kontrol("0.2 sıra 0100 → 0102: ikisi kurulur, kısıt 7 anahtar (teşhis + iki AI)",
+            r1.returncode == 0 and r2.returncode == 0 and all(k in kisit for k in
+                ("teshis_enabled", "ai_harcama_enabled", "ai_gunluk_kosu_tavani", "send_enabled")), (r1.stderr[-200:], r2.stderr[-200:], kisit))
+    psql("drop database if exists %s;" % db, db="postgres")
+    return True
+
+
+def kur():
+    taban(DB, ("0102_",))
+    r = psql(oku_goc("0102_ai_harcama_kapisi.sql"))
+    if r.returncode:
+        sys.exit("❌ 0102: %s" % r.stderr.strip()[:400])
 
 
 def n8n_sorgu(dugum):
@@ -92,6 +136,10 @@ def n8n_sorgu(dugum):
 
 
 def main():
+    if not sira_sinamasi():
+        gecti = sum(SONUC)
+        print("════ 0102 ai harcama kapısı: %d/%d · 0100 yok → 0102 bilerek durur; davranış sınaması birleşik ağaçta" % (gecti, len(SONUC)))
+        return 1
     kur()
     print("── 0102 ai harcama kapısı · yalıtılmış DB %s ──" % DB)
 
@@ -126,6 +174,11 @@ def main():
     k, s, e = islem("delete from platform_flags where key = 'ai_harcama_enabled';\n" + ac())
     kontrol("3 KIRMIZI bayrak satırı yok → RET (fail-closed)", k == 0 and s == ["f|ai_kill_switch|f"], (s, e))
 
+    k, s, e = islem("update platform_flags set value = '\"true\"'::jsonb where key = 'ai_harcama_enabled';\n" + ac()
+                    + "update platform_flags set value = '1'::jsonb where key = 'ai_harcama_enabled';\n" + ac(yol="b"))
+    kontrol("3.1 KIRMIZI (kaçan mutant S9) bayrak metin \"true\" ya da 1 → açık sayılmaz → RET",
+            k == 0 and s == ["f|ai_kill_switch|f", "f|ai_kill_switch|f"], (s, e))
+
     k, s, e = islem("update platform_flags set value = '\"bir\"'::jsonb where key = 'ai_gunluk_kosu_tavani';\n" + ac())
     kontrol("4 KIRMIZI koşu tavanı sayı değil → 0 sayılır → RET", k == 0 and s == ["f|gunluk_kosu_tavani|f"], (s, e))
 
@@ -150,8 +203,21 @@ def main():
                     + "select round(sum((payload->>'usd')::numeric), 5), count(*), max(severity) from events "
                       "where type='ai.istek' and (payload->>'kosu_id')::bigint = :k;\n"
                     + "select isletme_harcanan, platform_harcanan, bugun_kosu from ai_harcama_ozet('%s');" % A)
-    kontrol("9 koşu başı maliyet = isteklerin toplamı (lX9YlG3M :395 cost per run) · özet aynı sayıyı verir",
+    kontrol("9 koşu başı maliyet = isteklerin toplamı (lX9YlG3M :394-395 cost per run) · özet aynı sayıyı verir",
             k == 0 and s == ["t", "t", "0.00900|2|warn", "0.009|0.009|1"], (s, e))
+
+    k, s, e = islem(ac(yol="Ahmet Yilmaz 05321234567") + ac(yol="x", model="claude-AhmetYilmaz")
+                    + "select count(*) from events where type = 'ai.kosu';")
+    kontrol("10.0 KIRMIZI değer kanalı: serbest metin yol / bilinmeyen model → RET, koşu 0",
+            k == 0 and s == ["f|yol_model_gecersiz|f", "f|yol_model_gecersiz|f", "0"], (s, e))
+    for no, cagri in (("10.01", "'chat', 'claude-sonnet-5', '{}', 5321234567, 'tamam', 1"),
+                      ("10.02", "'chat', 'claude-sonnet-5', '{}', 0.01, 'tamam', 700000"),
+                      ("10.03", "'chat', 'claude-sonnet-5', '{\"girdi\": 5321234567}', 0.01, 'tamam', 1"),
+                      ("10.04", "'Ahmet Yilmaz', 'claude-sonnet-5', '{}', 0.01, 'tamam', 1"),
+                      ("10.05", "'chat', 'claude-AhmetYilmaz', '{}', 0.01, 'tamam', 1")):
+        k, s, e = islem("select (select kosu_id from ai_kosu_ac('%s','chat','anthropic','claude-sonnet-5',8000,0.10,1.00,0.08)) as k \\gset\n" % A
+                        + "select ai_istek_kaydet(:k, null, %s);" % cagri)
+        kontrol("%s KIRMIZI değer kanalı kayıtta RET: %s" % (no, cagri), k != 0 and "geçersiz kayıt" in e, e)
 
     k, s, e = islem("select ai_istek_kaydet(999999, null, 'chat', 'm', '{}', 0, 'tamam', 1);")
     kontrol("10 KIRMIZI açık koşu olmadan maliyet kaydı → hata", k != 0 and "açık koşu yok" in e, e)
@@ -194,6 +260,19 @@ def main():
                     + kayit + "\nselect payload->>'yol', payload->>'model', payload->>'usd', payload->'jeton'::text from events where type='ai.istek';")
     kontrol("16 n8n Koşu kaydı sorgusu → ai.istek (yol · model · $)",
             k == 0 and s[-1] == 'n8n-cron-followup|claude-sonnet-4-6|0.0045|{"cikti": 300}', (s, e))
+
+    # Vapi web akışının KENDİ Defter sorgusu (repo JSON): kill switch kapalıysa red ai_kill_switch, yer ayrılmaz
+    vd = json.load(open(os.path.join(REPO, "n8n-workflows/vapi-web.json"), encoding="utf-8"))
+    vq = next(n for n in vd["nodes"] if n["name"] == "Defter: yer ayır")["parameters"]["query"]
+    vq = (vq.replace("$1", "'web'").replace("$2", "'ip1'").replace("$3::timestamptz", "ai_gun_basi()")
+            .replace("$4::int", "30").replace("$5::int", "2"))
+    son = "\nselect count(*) from events where type = 'robotla.acilis';"
+    k, s, e = islem("update platform_flags set value = 'false'::jsonb where key = 'ai_harcama_enabled';\n" + vq + son)
+    kontrol("19 KIRMIZI Vapi web: kill switch kapalı → red ai_kill_switch, görüşme yeri 0", k == 0 and s[-2].split("|")[2] == "ai_kill_switch" and s[-1] == "0", (s, e))
+    k, s, e = islem("select count(*) from recla_kill_switch(false, 'panik');\n" + vq + son)
+    kontrol("20 KIRMIZI Vapi web: tek panik düğmesi (recla_kill_switch) görüşmeyi de durdurur", k == 0 and s[-2].split("|")[2] == "ai_kill_switch" and s[-1] == "0", (s, e))
+    k, s, e = islem(vq + son)
+    kontrol("21 Vapi web: kill switch açık → yer ayrılır (19-20 boş değil)", k == 0 and s[-2].split("|")[2] == "" and s[-1] == "1", (s, e))
 
     # ── eşzamanlılık: tavan 1, iki oturum aynı anda → yalnız biri izin ───────────────────────────────
     def eszamanli(kilitli):

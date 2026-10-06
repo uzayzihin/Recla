@@ -185,7 +185,7 @@ const anthropicKapiHam = anthropicKapisiKur({ olustur: (apiKey) => new Anthropic
 // G20 (6 Eki 2026): K41 açık olsa bile koşu veritabanı kararıyla açılır (0102 ai_kosu_ac): kill switch kapalı,
 // yolun bugünkü koşusu tavanda, işletme/platform günlük $ dolu ya da karar okunamıyorsa istemci yok (null) →
 // çağıran mevcut ANTHROPIC_KAPALI_YANIT yoluna düşer. Her istek sonrası maliyet events'e (ai.istek).
-// a0GjG6td ASR:5428-5431 "boundaries hard limits … audit everything … kill switch" · lX9YlG3M ASR:395 "cost per run".
+// a0GjG6td ASR:5427-5432 "boundaries hard limits … audit everything … kill switch" · lX9YlG3M ASR:394-395 "cost per run".
 const harcamaKapisi = harcamaKapisiKur({
   rpc: (ad: string, p: any) => createClient(SUPABASE_URL, SERVICE_KEY).rpc(ad, p) as any,
 });
@@ -199,7 +199,7 @@ async function anthropicKapi(
 }
 
 // G20 · KILL SWITCH işletmenin kendi Gemini anahtarındaki yapay zekâyı da durdurur: para işletmenin, ama robot
-// "goes rogue or go south" (a0GjG6td ASR:5430) olursa durması gerekir. Bayrak 0102 platform_flags.ai_harcama_enabled;
+// "goes rogue or go south" (a0GjG6td ASR:5429) olursa durması gerekir. Bayrak 0102 platform_flags.ai_harcama_enabled;
 // satır yoksa / okunamazsa KAPALI (fail-closed). Düğme: /admin/ai-kill (girişli yönetici).
 async function aiAcikMi(): Promise<boolean> {
   try {
@@ -3373,7 +3373,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
         // Iter cap 3 → 2: Recla 1. iter'da tool çağırsın, 2. iter'da
         // analiz et + ya bitir ya 1 ek tool. 3. iter Yusuf testinde sadece
         // ek thinking yapıyordu, satışa katkısı yoktu. Hız > marka tutarlılığı.
-        let chatKosu: any = undefined; // G20: tur başına tek koşu (lX9YlG3M ASR:395 "cost per run")
+        let chatKosu: any = undefined; // G20: tur başına tek koşu (lX9YlG3M ASR:394-395 "cost per run")
         for (let iter = 0; iter < 2; iter++) {
           if (chatTimedOut) break;
           // v369: Sandbox modunda Anthropic'e gitme garantisi. İki guard:
@@ -5623,7 +5623,7 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
   const resource = sub[0];
 
   // G20 · YAPAY ZEKÂ KILL SWITCH — #147 teshis_anahtari deseni (0102): girişli PCS yönetici VE iki aşamalı
-  // doğrulanmış oturum (aal2). a0GjG6td ASR:5430-5431 "make sure it's available to you and easy so make sure you have
+  // doğrulanmış oturum (aal2). a0GjG6td ASR:5430-5432 "make sure it's available to you and easy so make sure you have
   // to log in to somewhere to press that kill switch and that login must also have 2fa or mfa".
   // Çevirme KULLANICININ jetonuyla çağrılır (userClient): veritabanı pcs_yonetici_mi() + auth.jwt()->>'aal' = 'aal2'
   // denetler; aal1 yönetici → 42501 → 403. Service anahtarıyla çevirme yolu yok. Platform çapı panik:
@@ -6521,6 +6521,11 @@ Deno.serve(async (req) => {
           message: "İşletmenin kendi Gemini anahtarı tanımlı değil. Recla ortak ücretsiz Gemini anahtarı kullanmaz.",
           uyari: GEMINI_EGITIM_UYARISI,
         }, { status: 503 });
+      }
+      // G20: kill switch kapalıysa sınama isteği de gitmez (üçüncü Gemini gönderim yeri; denetçi #151 ◐).
+      if (!(await aiAcikMi())) {
+        return json({ ok: false, configured: true, durdu: "ai_kill_switch",
+          message: "Yapay zekâ şu an durduruldu (kill switch). Gemini'ye istek gönderilmedi." }, { status: 503 });
       }
       const prompt = "Merhaba! Recla.app içinden test ediyorum. 1 cümleyle 'çalışıyor' de.";
       try {

@@ -5,8 +5,8 @@
 //   node --test test/ai-harcama-kapisi.test.mjs
 // Veritabanı tarafı (gerçek PG16, eşzamanlılık dahil): supabase/tests/ai_harcama_sinama.py
 //
-// Kaynak izi: a0GjG6td ASR:5428-5431 "boundaries hard limits … audit everything … kill switch … log in to somewhere"
-//   lX9YlG3M ASR:226-227 · :395 "cost per run" · :567-570 "max tokens" · YV7bVCQO ASR:48 "temporarily to 1"
+// Kaynak izi: a0GjG6td ASR:5427-5432 "boundaries hard limits … audit everything … kill switch … log in to somewhere"
+//   lX9YlG3M ASR:226-227 · :394-395 "cost per run" · :567-570 "max tokens" · YV7bVCQO ASR:48 "temporarily to 1"
 //   HGrVMaJI ASR:9 "controlled from one place"
 // =============================================================================
 import { test } from 'node:test';
@@ -167,7 +167,7 @@ test('kırmızı · koşu açılan modelden başka model / daha büyük max_toke
   assert.equal(cagri.create + cagri.stream, 0);
 });
 
-test(`kırmızı · koşu başı en çok ${KOSU_ISTEK_TAVANI} istek (lX9YlG3M :395 cost per run)`, async () => {
+test(`kırmızı · koşu başı en çok ${KOSU_ISTEK_TAVANI} istek (lX9YlG3M :394-395 cost per run)`, async () => {
   const { kapi, istemci, cagri } = duzenek();
   const a = await kapi.ac(istemci, sohbet);
   for (let i = 0; i < KOSU_ISTEK_TAVANI; i++) await a.messages.create(istek());
@@ -213,7 +213,7 @@ test('0102: başlangıç değerleri (kill switch açık · koşu tavanı 1) · f
     assert.match(GOC, new RegExp(`revoke all on function ${f}\\([^)]*\\)\\s+from public, anon, authenticated;`), f);
     assert.match(GOC, new RegExp(`grant execute on function ${f}\\([^)]*\\)\\s+to service_role;`), f);
   }
-  // Düğmeler #147 teshis_anahtari deseni: kiracı çağırır ama içeride PCS yönetici + aal2 (a0GjG6td :5431 "2fa or mfa")
+  // Düğmeler #147 teshis_anahtari deseni: kiracı çağırır ama içeride PCS yönetici + aal2 (a0GjG6td :5431-5432 "2fa or mfa")
   for (const f of ['ai_harcama_anahtari', 'ai_kosu_tavani_ayarla']) {
     assert.match(GOC, new RegExp(`grant execute on function ${f}\\([^)]*\\)\\s+to authenticated, service_role;`), f);
     const govde = GOC.slice(GOC.indexOf(`create or replace function ${f}(`), GOC.indexOf('end $$;', GOC.indexOf(`create or replace function ${f}(`)));
@@ -352,4 +352,74 @@ test('n8n cron-followup maliyet düğümü: model-rol.js tarifesiyle aynı $, me
   assert.equal(iyi.json.metin, 'Merhaba');
   const kotu = await kos({ error: { message: '401' } });
   assert.deepEqual([kotu.json.sonuc, kotu.json.usd, kotu.json.metin], ['hata', 0, '']);
+});
+
+// ── denetçi #151 onarımı (6 Eki) ─────────────────────────────────────────────────────────────────
+import { ifadeCoz } from './n8n-taklit.mjs';
+
+test('✗1 n8n istemi lead\'i seçim düğümünden okur: girdi Kapı çıktısı olsa da "undefined" 0', () => {
+  const d = oku('cron-followup.json');
+  const govde = d.nodes.find((n) => n.name === 'Recla takip mesaji yaz').parameters.jsonBody;
+  const lead = { business_name: 'Örnek Kafe', segment: 'kafe', sender_name: 'Recla Ajans' };
+  const $ = (ad) => { assert.equal(ad, 'Stale lead secimi (TR uyum filtreli)'); return { item: { json: lead } }; };
+  // Gerçek girdi: Kapı → If düğümünden geçen kapı satırı (lead alanı taşımaz)
+  const kapiCiktisi = { izin: true, sebep: null, kosu_id: 9, yol_bugun: 0, kosu_tavani: 1 };
+  const istek = JSON.parse(ifadeCoz(govde, { $json: kapiCiktisi, $ }, 'istem'));
+  const icerik = istek.messages[0].content;
+  assert.match(icerik, /^Lead: Örnek Kafe \(kafe\)\. Gonderen: Recla Ajans\./);
+  assert.doesNotMatch(icerik, /undefined/);
+  assert.doesNotMatch(govde, /\$json\./, 'istem $json okumaz (girdi kapı satırı)');
+});
+
+test('kaçan mutant N7: n8n izin koşulu yalnız izin === true (metin "true", 1, eksik → geçmez)', () => {
+  const d = oku('cron-followup.json');
+  const kosul = d.nodes.find((n) => n.name === 'AI koşu izinli mi?').parameters.conditions.boolean[0];
+  assert.equal(kosul.value2, true);
+  const sonuc = [{ izin: true }, { izin: false }, { izin: 'true' }, { izin: 1 }, {}, { izin: null }]
+    .map(($json) => ifadeCoz(kosul.value1, { $json }, 'izin'));
+  assert.deepEqual(sonuc, [true, false, false, false, false, false]);
+});
+
+test('kaçan mutant N2: /chat turu tek koşu (koşu döngü dışında bir kez açılır)', () => {
+  const sat = INDEX.split('\n');
+  const dongu = sat.findIndex((s) => s.includes('for (let iter = 0; iter < 2; iter++) {'));
+  assert.match(sat[dongu - 1], /^\s+let chatKosu: any = undefined;/, 'chatKosu döngüden hemen önce');
+  const acan = sat.filter((s) => /anthropicKapi\("chat"/.test(s));
+  assert.equal(acan.length, 1);
+  assert.match(acan[0], /^\s+if \(chatKosu === undefined\) chatKosu = await anthropicKapi\("chat", /);
+});
+
+test('Gemini 3/3 gönderim yeri kill switch altında (generate · sohbet akışı · /owner/gemini-ping)', () => {
+  const sat = INDEX.split('\n');
+  const yerler = sat.map((s, i) => i).filter((i) => sat[i].includes('generativelanguage.googleapis.com/v1beta/models/') && !sat[i].trim().startsWith('//'));
+  assert.equal(yerler.length, 3);
+  for (const i of yerler) {
+    assert.match(sat.slice(Math.max(0, i - 45), i).join('\n'), /if \(!\(await aiAcikMi\(\)\)\)/, `satır ${i + 1}`);
+  }
+});
+
+test('Vapi web genel acil durdurmaya bağlı: Defter ilk red sebebi kill switch, satır yoksa kapalı', () => {
+  const d = oku('vapi-web.json');
+  const q = d.nodes.find((n) => n.name === 'Defter: yer ayır').parameters.query;
+  const red = q.slice(q.indexOf('case when coalesce((select f.value'));
+  assert.match(red, /^case when coalesce\(\(select f\.value from platform_flags f where f\.key = 'ai_harcama_enabled'\), 'false'::jsonb\) <> 'true'::jsonb\s+then 'ai_kill_switch'\s+when s\.toplam >= \$4::int then 'rate_total'/);
+});
+
+test('değer kanalı: SQL model kümesi = model-rol.js FIYAT_TARIFE · yol biçimi · usd/süre/jeton tavanı', () => {
+  const m = GOC.match(/p_model = any \(array\[([^\]]+)\]\)/);
+  assert.ok(m);
+  const sql = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
+  assert.deepEqual(sql, Object.keys(FIYAT_TARIFE).sort());
+  assert.match(GOC, /p_yol ~ '\^\[A-Za-z0-9-\]\{1,40\}\$'/);
+  for (const yol of INDEX.matchAll(/anthropicKapi\("([^"]+)"/g)) assert.match(yol[1], /^[A-Za-z0-9-]{1,40}$/, yol[1]);
+  assert.match(GOC, /p_usd > 2/);
+  assert.match(GOC, /not between 0 and 600000/);
+  assert.match(GOC, /not between 0 and 1000000/);
+});
+
+test('✗2 göç sırası: 0102 ilk iş 0100\'ü arar, yoksa hiçbir DDL koşmadan durur', () => {
+  const koruma = GOC.indexOf("if to_regprocedure('public.teshis_acik_mi()') is null then");
+  const ilkDdl = GOC.search(/^(alter|create|insert|revoke|grant) /m);
+  assert.ok(koruma > 0 && koruma < ilkDdl, 'koruma ilk DDL\'den önce');
+  assert.match(GOC.slice(koruma, ilkDdl), /raise exception '0102 durdu: önce 0100/);
 });

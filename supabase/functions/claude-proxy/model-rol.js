@@ -80,7 +80,7 @@ export const ISTEK_TAVAN_USD = 0.65;
 // iş planı tavanlarının toplamı 0,10+0,30+0,50 = 0,90 → 1,00 $; ilk koşuda ölçülür, ödeme gelince yükselir.
 export const PLATFORM_GUNLUK_TAVAN_USD = 1.00;
 
-// Koşu başı istek tavanı: lX9YlG3M ASR:395 "the cost per run … plus the number of times it needs to complete the
+// Koşu başı istek tavanı: lX9YlG3M ASR:395-397 "the cost per run … plus the number of times it needs to complete the
 // task". Bir koşu = bir kullanıcı işi; /chat araç döngüsü en çok 2 tur (index.ts "for (let iter = 0; iter < 2").
 export const KOSU_ISTEK_TAVANI = 2;
 
