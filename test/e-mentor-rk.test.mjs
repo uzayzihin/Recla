@@ -87,7 +87,9 @@ test('kırmızı örnek: yeni sayfaya #FF0033 · şerit · müşteri · 32 px d�
 
 test('davranış korunur: Mentor menü/İşler/Onay kimlikleri, Run Keyboard köprü kimlikleri ve üç teşhis bağlantısı yerinde', () => {
   const m = oku(SAYFALAR.mentor), r = oku(SAYFALAR.runkeyboard);
-  for (const id of ['menuDugme', 'yan', 'ekran', 'sIsler', 'sOnay', 'pencere', 'robotLogo']) assert.ok(m.includes(`id="${id}"`), 'mentor: ' + id);
+  // TUR 3 · D2 (şef 6 Eki): kabukla gizli yan menü (yan · sIsler · sOnay · robotLogo) /app çekmecesinin kopyasıydı, basılmaz; betikler yoksa atlar
+  for (const id of ['menuDugme', 'ekran', 'pencere']) assert.ok(m.includes(`id="${id}"`), 'mentor: ' + id);
+  for (const id of ['yan', 'sIsler', 'sOnay', 'robotLogo']) assert.ok(!m.includes(`id="${id}"`), 'mentor gizli kopya: ' + id);
   for (const id of ['kopruPil', 'kopruNokta', 'kopruYazi', 'kopruAc', 'olgu', 'alt', 'tablo', 'iz']) assert.ok(r.includes(`id="${id}"`), 'runkeyboard: ' + id);
   assert.ok((r.match(/href="\/#teshis-formu"/g) || []).length >= 3);
   assert.match(m, /<title>Recla · Mentor<\/title>/);
