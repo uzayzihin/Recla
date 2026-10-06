@@ -93,3 +93,14 @@ test('/app çubukları: sol üst Recla → / · ≡ sağ uçta (telefon · geni�
   const eski = tabandan('app/index.html');
   if (eski) assert.ok(!eski.includes('app-ust-recla'), 'kırmızı: tabanda sol üst Recla yoktu');
 });
+
+// TUR 3 (6 Eki, kullanıcı "minik robotlar … onun varligini yok et … arka planda onu algilayan ya da olçen şeyler de … komple yok et"):
+// kaydırmaya bağlı minik robot katmanının hiçbir izi yayımlanan dosyalarda ve üreticide kalmaz. Kırmızı: taban 24b6db21 katmanı taşıyordu.
+const MINIK = ['rc-arka', '__rcArka', 'arkaKur', 'arkaCiz', 'arkaDinle', 'arkaYerlestir', 'arkaYol', 'kareDongu', 'yerlestirUc', 'robotCanli', 'doluluk('];
+test('minik robotlar yok: katman, dinleyiciler, döngü ve ölçüm kancaları 0 (yayın + üretici)', () => {
+  const bul = [];
+  for (const f of [...yayin(), 'tools/kur/beyin_katman.src.js']) { let s; try { s = oku(f); } catch { continue; } for (const k of MINIK) if (s.includes(k) && !/^robots(\.html|\/)/.test(f)) bul.push(f + ' ' + k); }
+  assert.deepEqual(bul, []);
+  const eski = tabandan('prototip/beyin-katman.js');
+  if (eski) assert.ok(MINIK.filter((k) => eski.includes(k)).length >= 8, 'kırmızı: tabanda katman vardı');
+});

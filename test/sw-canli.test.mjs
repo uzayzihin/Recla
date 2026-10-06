@@ -178,7 +178,8 @@ test('beyin katmanı: durum satırı ve tuval "çevrimdışı · son okuma" etik
   assert.match(KATMAN, /cevrimdisi: "offline · last read "/);
   assert.match(KATMAN, /if \(onbellek\(v\)\) parca\.unshift\(t\.cevrimdisi \+ saat\(onbellek\(v\)\)\)/);
   assert.match(KATMAN, /onbellek\(v\) \? t\.cevrimdisi \+ saat\(onbellek\(v\)\)/);
-  assert.match(KATMAN, /function robotCanli\(v, k\) \{ if \(!v \|\| !v\.son \|\| onbellek\(v\)\) return false;/);
+  // TUR 3 (6 Eki): robotCanli yalnız kaydırmaya bağlı minik robotların canlılık ölçütüydü; o katman kaldırıldı (test/tek-cekmece 'minik robot 0')
+  assert.doesNotMatch(KATMAN, /function robotCanli\(/);
 });
 
 // ---------- sayfa tarafı: /robots canlı hareket betiği ----------
