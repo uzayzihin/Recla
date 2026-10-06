@@ -27,6 +27,13 @@ language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), 'anon')
 $$;
 
+-- auth.jwt() — Supabase tanımıyla aynı: PostgREST'in koyduğu JWT iddiaları (aal = MFA düzeyi dahil).
+create or replace function auth.jwt() returns jsonb
+language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claim', true), ''),
+                  nullif(current_setting('request.jwt.claims', true), ''))::jsonb
+$$;
+
 create or replace function auth.email() returns text
 language sql stable as $$
   select nullif(current_setting('request.jwt.claim.email', true), '')
