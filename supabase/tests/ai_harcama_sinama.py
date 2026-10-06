@@ -307,7 +307,7 @@ def main():
     kontrol("26.4 KIRMIZI patron bile tabloya doğrudan yazamaz (yalnız RPC; aralık denetimi atlanmaz)", k != 0 and "permission denied" in e, e)
     k, s, e = islem(oturum(YONETICI, "aal1") + "select isletme_gemini_tavani_ayarla('%s', 100001, 5);" % A)
     kontrol("26.5 KIRMIZI patron aralık dışı değer yazamaz", k != 0 and "0-100000" in e, e)
-    k, s, e = islem(calisan_kur + "select isletme_gemini_tavani_ayarla('%s', 7, 7000);\n" % A
+    k, s, e = islem(calisan_kur + oturum(YONETICI, "aal1") + "select isletme_gemini_tavani_ayarla('%s', 7, 7000) is not null;\nreset role;\n" % A
                     + oturum(CALISAN, "aal1") + "select count(*) from isletme_ai_tavani;")
     kontrol("26.6 çalışan kendi işletmesinin tavanını OKUR (yazamaz)", k == 0 and s[-1] == "1", (s, e))
 
