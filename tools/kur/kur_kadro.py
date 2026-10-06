@@ -900,7 +900,7 @@ def sayfa_sira_kapisi(doc, son_isaret='data-tepe="4"'):
     if bas < 0 or son < 0 or son < bas:
         raise KadroDurdu("sıra: hero ya da %s bulunamadı. BASILMADI" % son_isaret)
     on = re.sub(r"<[^>]+>", " ", g[bas:son])
-    sizan = [a for a in _robot_adlari() + _kaynak_adlari() if a in on]
+    sizan = [a for a in _robot_adlari() + _kaynak_adlari() if _ad_yeri(a, on) >= 0]
     if sizan:
         raise KadroDurdu("sıra: tepeden önce robot ya da kaynak alanı adı: %r. BASILMADI" % sizan)
     ilk = [(on.find(a), a) for a in ("The Reader", "The Run Keyboard", TEPE_RECLA, "One Key") if a in on]
