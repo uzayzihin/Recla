@@ -93,11 +93,11 @@ test('/app çubukları: solda logo + Recla + MONEY IN engine + ≡ · sağda yal
   const a = oku('app/index.html');
   assert.equal((a.match(/sol=\$\{h`<\$\{ReclaBag\}\/>`\} menu=\$\{true\}/g) || []).length, 5, 'beş kök ekranda sol birim');
   assert.ok(a.includes('const ReclaBag = () => h`<span className="sol-grup"><a className="recla-bag" href="/"') && a.includes('<b>Recla</b><small>MONEY IN engine</small></span></a><${MenuDugme}/></span>'), 'telefon sol birim');
-  assert.ok(a.includes('<div className="nav-sag">${menu ? h`<${SiteMenuDugme}/>` : sag}</div>') && a.includes('data-site-menu aria-label="Menü"'), 'telefon sağda yalnız ≡');
+  assert.ok(a.includes('<div className="nav-sag">${menu ? h`<${SiteMenuDugme}/>` : sag}</div>') && a.includes('data-site-menu aria-controls="site-cek" aria-expanded="false" aria-label="Menü"'), 'telefon sağda yalnız ≡');
   assert.ok(a.includes('baslik=${null} sinif="ana-ekran"'), 'ana ekranda ortadaki Recla yok (çift 0)');
   assert.match(a, /<header class="app-ust"><span class="app-ust-sol"><a class="app-ust-recla" href="\/"[^]*?<b>Recla<\/b><small>MONEY IN engine<\/small>[^]*?data-app-ust="menu"/, 'geniş ekran sol birim + ≡');
-  assert.match(a, /<span class="app-ust-sag"><button type="button" class="yuv" data-site-menu aria-label="Menü">/, 'geniş ekran sağda yalnız ≡');
-  for (const f of ALT) assert.match(oku(f), /<div class="ak-sol"><a class="ak-recla" href="\/"[^]*?<b>Recla<\/b><small>MONEY IN engine<\/small>[^]*?id="ak-menu" data-app-cekmece[^]*?<div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"><\/div><button type="button" class="ak-yuv" data-site-menu aria-label="Menü">/, f);
+  assert.match(a, /<span class="app-ust-sag"><button type="button" class="yuv" data-site-menu aria-controls="site-cek" aria-expanded="false" aria-label="Menü">/, 'geniş ekran sağda yalnız ≡');
+  for (const f of ALT) assert.match(oku(f), /<div class="ak-sol"><a class="ak-recla" href="\/"[^]*?<b>Recla<\/b><small>MONEY IN engine<\/small>[^]*?id="ak-menu" data-app-cekmece[^]*?<div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"><\/div><button type="button" class="ak-yuv" data-site-menu aria-controls="site-cek" aria-expanded="false" aria-label="Menü">/, f);
   assert.ok(oku('app/uygulama/index.html').includes('<a class="v2-ust__marka" href="/"'), 'uygulama marka / bağı');
   const eski = tabandan('app/index.html');
   if (eski) assert.ok(!eski.includes('SiteMenuDugme'), 'kırmızı: tabanda yoktu');
