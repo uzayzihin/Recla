@@ -225,6 +225,7 @@
       // kart başlığın 10 px altında: konum açılmadan ÖNCE (basma anında) yazılır, ilk karede yer değişmez
       function kartUst() { k.style.setProperty("--pb2-kart-ust", Math.max(0, Math.round(h.getBoundingClientRect().bottom + 10)) + "px"); }
       ["pointerdown", "keydown", "focus"].forEach(function (t) { b.addEventListener(t, kartUst); });
+      d.addEventListener("click", function (e) { if (e.target === b || (e.target.closest && e.target.closest("header [data-menu]") === b)) kartUst(); }, true);
       function durum() {
         var acik = p.classList.contains("acik"), duz = k.getAttribute("data-zemin") !== "kareli";
         k.classList.toggle("pb2-cekmece-acik", acik);
