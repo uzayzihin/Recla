@@ -21,6 +21,7 @@ function imza(s) {
   if (/function Cekmece\(/.test(s)) o.push('İ1');
   if (/<aside[^>]*class="(?:ak-cek|cekmece)\b/.test(s) || /className=\$?\{?"cekmece\b/.test(s)) o.push('İ2');
   for (let i = 0; i < s.length; i += 500) { const p = s.slice(i, i + 1500); if (HEDEF.filter((h) => p.includes('/app' + h)).length >= 3) { o.push('İ3'); break; } }
+  { const i = s.indexOf('<aside'); for (let j = i; j >= 0; j = s.indexOf('<aside', j + 6)) { const p = s.slice(j, j + 2500); if (['Sistemler', 'Onay', 'Aktif İşler', 'Yeni iş'].every((k) => p.includes(k))) { o.push('İ4'); break; } } }
   return o;
 }
 function yayin() {
@@ -103,4 +104,19 @@ test('minik robotlar yok: katman, dinleyiciler, döngü ve ölçüm kancaları 0
   assert.deepEqual(bul, []);
   const eski = tabandan('prototip/beyin-katman.js');
   if (eski) assert.ok(MINIK.filter((k) => eski.includes(k)).length >= 8, 'kırmızı: tabanda katman vardı');
+});
+
+// TUR 3 ek (şef 6 Eki · denetçi 20261006-DENETCI-TEK-NAV-SONUC.md): D1 /developers tek dosya · D2 mentor gizli yan menü 0 · D3 /unsubscribe çağrı ve
+// Recla Beyni kutusu 0 · D4 girişli uygulama telefonda yalnız sıra (CSS order). Kırmızılar: taban 24b6db21.
+test('D1–D4: developers.html katmanlı (gölge 0) · mentor yan menü 0 · unsubscribe çağrısız · uygulama sırası', () => {
+  assert.throws(() => oku('developers/index.html'), 'gölge sayfa kalkmalı');
+  const dv = oku('developers.html');
+  assert.ok(dv.includes('<!--/rc-proto-->') && dv.includes('id="pb2-site-js"'), 'developers.html ortak katman');
+  assert.ok(!/"source": "\/developers"/.test(oku('vercel.json')), 'ölü /developers yönlendirmesi 0');
+  const m = oku('app/mentor/index.html');
+  assert.ok(!m.includes('aria-label="Uygulama menüsü"') && !m.includes('id="yan"'), 'mentor gizli yan menü 0');
+  const mt = tabandan('app/mentor/index.html'); if (mt) assert.ok(mt.includes('aria-label="Uygulama menüsü"'), 'kırmızı: tabanda vardı');
+  const u = oku('unsubscribe.html');
+  assert.ok(u.includes('y === "/unsubscribe" ||') && u.includes('y==="/unsubscribe")t=null'), 'unsubscribe: çağrı ve Recla Beyni kutusu kapalı');
+  assert.ok(oku('app/uygulama/index.html').includes('@media (max-width:1023px){.rc-home__top>a.v2-ust__marka{order:-1}.rc-home__top>#goCatalog{order:9}}'), 'uygulama telefonda sıra');
 });

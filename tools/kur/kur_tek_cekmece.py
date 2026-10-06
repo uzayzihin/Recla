@@ -104,7 +104,10 @@ UYG_YAMA = [
     ('<div class="v2-ust__marka"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><b>Recla</b></div>',
      '<a class="v2-ust__marka" href="/" aria-label="' + ETIKET + '"><svg class="v2-ucgen" viewBox="0 0 100 100" aria-hidden="true"><polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/></svg><b>Recla</b></a>'),
 ]
-UYG_CSS = '<style id="app-cekmece-uyg-css">a.v2-ust__marka{justify-content:flex-start;text-decoration:none}</style>'
+# TUR 3 · D4 (şef 6 Eki): girişli telefonda yalnız SIRA — sol en üst Recla, ≡ (goCatalog) sağ uçta. Yalnız CSS order; düğmeler, kimlikleri ve
+#   işleyicileri aynen (DOM sırası değişmez). 1024 px ve üstü dokunulmaz (girişli marka orada mevcut kuralla gizli).
+UYG_CSS = ('<style id="app-cekmece-uyg-css">a.v2-ust__marka{justify-content:flex-start;text-decoration:none}'
+           '@media (max-width:1023px){.rc-home__top>a.v2-ust__marka{order:-1}.rc-home__top>#goCatalog{order:9}}</style>')
 
 
 def sok(s):

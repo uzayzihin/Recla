@@ -792,7 +792,32 @@ def _kabuklu(isle, hedef):
 
 moduller = _kabuklu(moduller, 'app/moduller/index.html')
 hesaplar = _kabuklu(hesaplar, 'app/hesaplar/index.html')
-mentor = _kabuklu(mentor, 'app/mentor/index.html')
+def _yan_sok(isle):
+    """TUR 3 · D2 (şef 6 Eki, denetçi 20261006-DENETCI-TEK-NAV-SONUC.md madde 3): /app/mentor'un kabukla gizlenen eski yan menüsü (aside#yan
+    "Uygulama menüsü": Sistemler · Robot · İşler · Onay · Aktif İşler · Yeni iş) /app çekmecesinin ikinci kopyasıydı → basılmaz. Ona bağlı üç betik
+    (robot logosu · sayaçlar · eski çekmece aç/kapa) yoksa sessizce atlar; görünür değişiklik 0 (öğe zaten display:none)."""
+    def f(s):
+        s = isle(s)
+        b = '<aside class="yan" id="yan" aria-label="Uygulama menüsü">'
+        if s.count(b) != 1:
+            dur(f'D2 yan menü {s.count(b)}≠1')
+        i = s.index(b); j = s.index('</aside>', i) + len('</aside>')
+        s = s[:i] + s[j:]
+        s = yama(s, 'document.getElementById("robotLogo").innerHTML = R.robot(30, false, true);',
+                 'const rl = document.getElementById("robotLogo"); if (rl) rl.innerHTML = R.robot(30, false, true);', 1, 'D2 robot logosu')
+        s = yama(s, 'function sayac() { document.getElementById("sIsler").textContent = kayit.isler.length; document.getElementById("sOnay").textContent = kayit.onay.length; }',
+                 'function sayac() { const a = document.getElementById("sIsler"), b = document.getElementById("sOnay"); if (a) a.textContent = kayit.isler.length; if (b) b.textContent = kayit.onay.length; }', 1, 'D2 sayaç')
+        s = yama(s, '  const cek = a => { yan.classList.toggle("acik", a);', '  const cek = a => { if (!yan) return; yan.classList.toggle("acik", a);', 1, 'D2 çekmece')
+        s = yama(s, '  md.addEventListener("click", () => cek(!yan.classList.contains("acik")));\n  yan.addEventListener("click", ev => { if (ev.target.closest("a")) cek(false); });\n'
+                    '  perde.addEventListener("click", () => cek(false));\n  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && yan.classList.contains("acik")) cek(false); });\n',
+                 '  if (yan) { md.addEventListener("click", () => cek(!yan.classList.contains("acik")));\n  yan.addEventListener("click", ev => { if (ev.target.closest("a")) cek(false); });\n'
+                    '  perde.addEventListener("click", () => cek(false));\n  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && yan.classList.contains("acik")) cek(false); }); }\n', 1, 'D2 dinleyiciler')
+        return s
+    f.__name__, f.__doc__ = isle.__name__, isle.__doc__
+    return f
+
+
+mentor = _kabuklu(_yan_sok(mentor), 'app/mentor/index.html')
 
 
 def bas(kaynak, isle, hedef):

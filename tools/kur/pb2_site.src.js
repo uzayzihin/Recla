@@ -127,9 +127,9 @@
     // Üst çubuğun tek birincil çağrısı. Basılmadığı yerler:
     //   ana sayfa: aynı çağrı zaten ilk ekranda ve kaydırınca sabit alt çubukta (ikinci kopya olmaz) ·
     //   /yatirimci: o sayfaya yalnız menü eklenir · /p/*: hazırlanmış örnek sayfa, tek eylem kuralı ·
-    //   /teshis/*: form zaten gönderilmiş. /app ortak katmanı hiç almaz (kendi yan menüsü var).
+    //   /teshis/*: form zaten gönderilmiş. /unsubscribe: listeden çıkma sayfası, satış çağrısı yok (TUR 3 · D3). /app ortak katmanı hiç almaz (kendi yan menüsü var).
     var CAGRI = {yol: "/#teshis-formu", tr: "Teşhis al", en: "Get the diagnosis"};
-    function cagriYok() { return ana || y === "/yatirimci" || /^\/(p|teshis)(\/|$)/.test(y) || !!d.querySelector('[data-alt-cubuk] a[href$="#teshis-formu"]'); }
+    function cagriYok() { return ana || y === "/yatirimci" || y === "/unsubscribe" || /^\/(p|teshis)(\/|$)/.test(y) || !!d.querySelector('[data-alt-cubuk] a[href$="#teshis-formu"]'); }
     function svg(ic, c) { return '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>'; }
     function bas() {
       if (!cubukKur()) return false;

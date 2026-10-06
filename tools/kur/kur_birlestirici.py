@@ -11,7 +11,7 @@ K = pathlib.Path(__file__).resolve().parents[2]
 PARCA = K / 'tools/kur/parca'
 # birleştirmede gelen yeni Recla sayfaları (parca/asistan.json kapsam: /mentor, /satin-al, /sss, /ajan, /zincir önizleme);
 # /zincir/<site> sayfaları başka markanın önizlemesi (kendi rengi), Recla asistanı konmaz.
-YENI_RECLA = ('mentor/index.html', 'satin-al/index.html', 'satin-al/sirada/index.html', 'developers/index.html',
+YENI_RECLA = ('mentor/index.html', 'satin-al/index.html', 'satin-al/sirada/index.html',
               'zincir/index.html', 'teshis/takip/index.html', 'teshis/tesekkur/index.html')
 # /app/runkeyboard: parca/asistan.json kapsamında yok ve sayfanın kendi kapısı (test/runkeyboard) yerel olmayan bağlantıyı reddeder → konmaz
 
@@ -60,7 +60,7 @@ def asistan(sina=False):
     return 0 if not (sina and yazilan) else 1
 
 
-RC_SAYFA = ('zincir/index.html', 'developers/index.html')
+RC_SAYFA = ('zincir/index.html', 'developers.html')   # TUR 3 · D1 (şef 6 Eki): Vercel /developers'ta developers.html'i sunar; developers/index.html prototipte gölgedeydi, kaldırıldı
 # B6: ortak katmanı olmayan Recla sayfaları (/zincir/<site> başka marka: konmaz)
 # Tur 2 main birleşimi (5 Eki): üreticisi bloğu basmayan veri sayfaları (kur_r · kur_hareket · kur_log). Yeniden basımda rc-proto
 #   (pb2-css · bb-css · pb2-site) düşüyordu (ppb-palet F1 · tek-kars); blok tek-son'da 9 sayfada hakkimizda'nınkiyle bayt eşitti.

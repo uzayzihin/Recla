@@ -42,7 +42,6 @@
     { "source": "/teshis/takip", "destination": "/teshis/takip/index.html" },
     { "source": "/satin-al", "destination": "/satin-al/index.html" },
     { "source": "/satin-al/sirada", "destination": "/satin-al/sirada/index.html" },
-    { "source": "/developers", "destination": "/developers/index.html" },
     { "source": "/app/runkeyboard", "destination": "/app/runkeyboard/index.html" },
     { "source": "/app/moduller", "destination": "/app/moduller/index.html" },
     { "source": "/app/hesaplar", "destination": "/app/hesaplar/index.html" },
