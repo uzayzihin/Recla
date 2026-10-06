@@ -292,6 +292,14 @@ class Kimlikle(unittest.TestCase):
         with self.assertRaisesRegex(DC.CozucuHata, "ders yok"):
             DC.kimlikle("UXM1QkBn", "ai-automation", self.m)
 
+    def test_budanan_kopya_baska_derse_belirtec_vermez(self):
+        # '_' ile başlayan klasör ağaçta budanır: oradaki kopya kimlikle asıl derse çözülür; kopyadaki dosya asıl dersin belirtecini ALAMAZ
+        d = ders(self.m, self.YENI, "UXM1QkBn", {"02-ALTYAZI.md": "asil"})
+        k = ders(self.m, KOK3 + ("_ARSIV", "Commitment Engineering"), "UXM1QkBn", {"02-ALTYAZI.md": "kopya"})
+        self.assertEqual(DC.kimlikle("UXM1QkBn", "ai-automation", self.m)[0], d)
+        self.assertIsNone(DC.ders_belirteci(k / "02-ALTYAZI.md", self.m))
+        self.assertEqual(DC.ders_belirteci(d / "02-ALTYAZI.md", self.m), ("ai-automation", "UXM1QkBn", "02-ALTYAZI.md"))
+
     def test_ders_disi_ve_alt_klasor(self):
         d = ders(self.m, self.YENI, "UXM1QkBn")
         (d / "kareler").mkdir()
