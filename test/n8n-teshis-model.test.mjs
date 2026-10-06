@@ -389,6 +389,17 @@ test('kırmızı: Kapı kill switch satırı çıkarılırsa kapalı anahtarla m
   const k = kapiCalistir(kapiJs().replace(satir, ''), { acik: false });
   assert.equal(k.ok, true, 'mutasyon kurulamadı');
 });
+test('0100 sınaması tam yığına bağlı: calistir.sh adımı koşar ve kodu YEŞİL kapısında (0099 adımıyla birlikte)', () => {
+  // 6 Eki rebase: iki PR aynı satıra adım ekledi; çözümde bir tarafın düşmesi bu testte (0100) ya da
+  // kullanim-riza-goc.test.mjs'te (0099) kırmızı verir.
+  const CALISTIR = fs.readFileSync(path.join(KOK, 'supabase', 'tests', 'calistir.sh'), 'utf8');
+  assert.match(CALISTIR, /python3 "\$BURASI\/teshis_kill_switch_sinama\.py" "\$DB"/);
+  assert.match(CALISTIR, /^tk_kod=\$\{PIPESTATUS\[0\]\}$/m);
+  const yesil = CALISTIR.split('\n').find((l) => /^if \[ "\$hata_sayisi" -eq 0 \]/.test(l));
+  assert.ok(yesil, 'YEŞİL kapısı satırı yok');
+  assert.match(yesil, /\[ "\$tk_kod" -eq 0 \]/);
+  assert.match(yesil, /\[ "\$rz_kod" -eq 0 \]/);
+});
 
 // ── 8 · KOŞU KAYDI (lX9YlG3M:394-395 cost per run · göç 0100 teshis_kosu_kaydet) ───────────────────
 // 0100 teshis_kosu_kaydet İZİN LİSTESİ'nin JS karşılığı (SQL sınaması aynı kuralı 28/28 koşar): yalnız bu anahtarlar,
