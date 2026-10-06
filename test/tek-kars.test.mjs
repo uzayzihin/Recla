@@ -22,7 +22,8 @@ test('5 fark kapandı: menü simgesi · serif çekmece başı · arama yuvarlağ
     assert.match(b.js, /M4 6\.5h14M4 11h10\.5M4 15\.5h6\.5/, y + ' üç çizgi, boyları kısalır');
     assert.match(b.css, /\.pb2-cekmece-bas b\{[^}]*ui-serif/, y + ' serif başlık');
     assert.match(b.js, /pb2-ara[\s\S]*Sayfa ara/, y + ' arama yuvarlağı');
-    assert.match(b.css, /\.menu-kapat\{position:absolute!important;width:1px!important/, y + ' X görünmez (klavye için var)');
+    // şef 7 Eki (canlı recla.app'te Kapat × hep görünür → iki panelde de HEP görünür): eski "X görünmez" kuralı bu kararla değişti
+    assert.match(b.css, /\.menu-panel \.menu-kapat\{position:absolute!important;top:20px;right:70px;[^}]*height:44px!important/, y + ' Kapat × görünür, 44 px');
     assert.match(b.js, /pb2-hesap[\s\S]*pb2-yeni/, y + ' alt: hesap + hap');
     assert.match(b.js, /pb2-kart/, y + ' kart');
     assert.doesNotMatch(b.js, /pb2-perde/, y + ' karartma perdesi 0');

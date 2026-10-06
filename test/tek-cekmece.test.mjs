@@ -60,9 +60,9 @@ test('yükleyici çekmece çizmez: iki çerçeve (/app?cekmece=1 soldan · site 
   assert.ok(s.includes("src: '/app?cekmece=1'") && s.includes("src: '/iletisim?menu=1'"), 'iki çerçeve');
   assert.deepEqual(imza(s), []);
   // TUR 5 (şef 6 Eki · referans CANLI recla.app menüsü): tek kart · başlığın 10 px altı · sütun genişliği · köşe 22 · animasyon/perde/itme 0 · içerik hazır olmadan gösterilmez
-  for (const k of ["e.key === 'Escape'", "addEventListener('hashchange'", 'e.origin !== location.origin', 'border-radius:22px', 'min(720px,calc(100vw - 40px))', 'min(720px,calc(100vw - 128px))', "appCekmece === 'hazir'", 'background:#FCFBF8']) assert.ok(s.includes(k), k);
-  // TUR 5c (şef son karar): kart açılış VE kapanışta 0,26 sn aynı eğriyle kayar (sol kart soldan · sağ kart sağdan); itme/perde yok; iç içe çerçeve 0
-  for (const k of ['.26s cubic-bezier(.32,.72,.33,1)', 'translateX(calc(-50vw - 100%))', 'translateX(calc(50vw + 8px))', 'window.top !== window.self']) assert.ok(s.includes(k), k);
+  for (const k of ["e.key === 'Escape'", "addEventListener('hashchange'", 'e.origin !== location.origin', 'border-radius:0 22px 22px 0', 'border-radius:22px 0 0 22px', 'min(380px,calc(100vw - 56px))', 'height:calc(100dvh - var(--cek-ust,72px) - 10px)', "appCekmece === 'hazir'", 'background:#FCFBF8']) assert.ok(s.includes(k), k);
+  // TUR 6 (şef 7 Eki · kullanıcı "side navigator solda" · "menüsünü sağ tarafa"): kenara yaslı yan panel, 0,26 sn aynı eğriyle kayar; iç içe çerçeve 0
+  for (const k of ['.26s cubic-bezier(.32,.72,.33,1)', '#app-cek{left:0;', 'transform:translateX(-100%)', '#site-cek{right:0;', 'transform:translateX(100%)', 'window.top !== window.self', "appCekmece: 'odak'"]) assert.ok(s.includes(k), k);
   for (const k of ['cek-it', '#cek-kart']) assert.ok(!s.includes(k), 'itme/kart-perde yok: ' + k);
 });
 
@@ -77,7 +77,7 @@ test('site çubuğu: solda logo + Recla + MONEY IN engine + ≡ (/app çekmecesi
   assert.ok(js.includes('var SAG_YALNIZ_MENU = true;'), 'sağda yalnız ≡');
   const css = s.match(/<style id="pb2-site">([\s\S]*?)<\/style>/)[1];
   assert.ok(css.includes('header.pb2-mi > :is(.marka-bag,.rc-legal__brand,.pb2-sag,.pb2-cagri){display:none!important}'), 'çift Recla 0 · çağrı/giriş çubukta 0');
-  assert.ok(css.includes('.pb2-mi .menu-panel:is(.acik,.kapaniyor){position:fixed!important;z-index:1001;top:var(--pb2-kart-ust,82px)!important') && css.includes('border-radius:22px!important') && css.includes('@keyframes pb2-kart-cik'), 'site menüsü kartı · kayarak giriş/çıkış');
+  assert.ok(css.includes('.pb2-mi .menu-panel:is(.acik,.kapaniyor){position:fixed!important;z-index:1001;top:var(--pb2-kart-ust,82px)!important;bottom:10px!important;left:auto!important;right:0!important') && css.includes('border-radius:22px 0 0 22px!important') && css.includes('@keyframes pb2-kart-cik'), 'site menüsü kartı · kayarak giriş/çıkış');
   assert.ok(js.includes('if (p.classList.contains("kapaniyor")) p.classList.remove("kapaniyor")'), 'sınıf yalnız değişince yazılır (gözlemci döngüsü 0)');
   assert.ok(js.includes('var CANLI_KART = true;'), 'itme 0 (gövdeye taşıma ve kart yok)');
   assert.ok(js.includes('get("menu") === "1"') && css.includes('html.pb2-menu-gomulu'), 'çerçeve kipi (/app ailesinin sağ ≡)');

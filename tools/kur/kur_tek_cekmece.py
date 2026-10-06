@@ -33,6 +33,12 @@ SAYFA = K / 'app/index.html'
 CSS = ('<style id="app-cekmece-gomulu-css">'
        'html.cekmece-gomulu,html.cekmece-gomulu body{background:transparent!important;overflow:hidden!important}'
        'html.cekmece-gomulu body{visibility:hidden}'
+       'html.cekmece-gomulu .cek-kapat{visibility:visible;position:fixed;top:12px;right:64px;z-index:2147483001;display:inline-flex;align-items:center;gap:4px;height:44px;min-width:44px;box-sizing:border-box;'
+       'margin:0;padding:0 14px;white-space:nowrap;border-radius:22px;background:#FFFFFF;border:1px solid #E6E6E6;box-shadow:0 1px 3px rgba(18,17,16,.06),0 4px 14px rgba(18,17,16,.05);color:#0B0B0B;'
+       'font:500 15px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;cursor:pointer}'
+       'html.cekmece-gomulu .cek-kapat:focus-visible{outline:2px solid currentColor;outline-offset:2px}'
+       '@media (prefers-color-scheme:dark){html.cekmece-gomulu:not([data-theme="light"]) .cek-kapat{background:#323232;border-color:#363635;color:#F0EFEC;box-shadow:0 1px 3px rgba(18,17,16,.4)}}'
+       'html.cekmece-gomulu[data-theme="dark"] .cek-kapat{background:#323232;border-color:#363635;color:#F0EFEC;box-shadow:0 1px 3px rgba(18,17,16,.4)}'
        # TUR 5c: üst /app'te tek çekmece kart; yerli çekmece kapalıyken görünmez blok değil (tık, odak, ölçer 0) · yükleyici yoksa yedek açılış aynen
        'html:not(.cekmece-gomulu) #kok .cekmece:not(.acik){visibility:hidden}'
        # TUR 6 · anatomik #21: yazma alanları kendi outline:none kuralıyla klavye odağını gizliyordu; site ile aynı halka
@@ -78,6 +84,12 @@ JS = ('<script id="app-cekmece-ust-js">(function(){try{if(window.top!==window.se
       'function yol(h){var ayni=false;try{ayni=top.location.pathname.replace(/\\/$/,"")==="/app";}catch(e){}if(ayni&&h)h+="-"+(Date.now()%1e6);'
       'try{top.location.href="/app"+h;}catch(e){location.href="/app"+h;}}'
       'd.addEventListener("keydown",function(e){if(e.key==="Escape")parent.postMessage({appCekmece:"kapat"},location.origin);});'
+      # TUR 6 (şef 7 Eki "iki kartta da HEP görünür"): site panelindeki Kapat × hapının aynısı, aramanın solunda; React kökü dışında (body)
+      'var kb=d.createElement("button");kb.type="button";kb.className="cek-kapat";kb.innerHTML="<span>Kapat</span> <span aria-hidden=\\"true\\">×</span>";'
+      'kb.addEventListener("click",function(){parent.postMessage({appCekmece:"kapat"},location.origin);});'
+      'if(d.body)d.body.appendChild(kb);else d.addEventListener("DOMContentLoaded",function(){d.body.appendChild(kb);});'
+      # şef #103: klavyeyle açılınca yükleyici "odak" iletir → ilk durak Kapat × (fareyle açılışta halka çıkmaz); kapanınca odak açan düğmeye döner (yükleyici)
+      'addEventListener("message",function(e){if(e.origin===location.origin&&e.data&&e.data.appCekmece==="odak")kb.focus({preventScroll:true});});'
       # TUR 5: üst pencere kartı çekmece çizilince gösterir (boş panel 0); yükseklik çekmecenin doğal boyu
       'function boy(){var a=d.querySelector("aside.cekmece.acik");if(!a)return false;var h=0;[].forEach.call(a.children,function(c){h+=c.tagName==="NAV"?c.scrollHeight:c.getBoundingClientRect().height;});'
       'h+=20;parent.postMessage({appCekmece:"hazir",h:Math.ceil(h)},location.origin);return true;}'

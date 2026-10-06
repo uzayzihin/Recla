@@ -1,19 +1,18 @@
 (function () {
   if (window.appCekmece) return;
   try { if (window.top !== window.self) return; } catch (x) { return; }   // çerçevenin içinde (/app?cekmece=1 · ?menu=1) yükleyici çalışmaz: iç içe çerçeve 0
-  var d = document, k = d.documentElement, acik = null, son = null, hazir = {}, boy = {}, bekleyen = null;
+  var d = document, k = d.documentElement, acik = null, son = null, hazir = {}, boy = {}, bekleyen = null, klavye = false;
   var C = {
     app: {id: 'app-cek', src: '/app?cekmece=1', tus: '[data-app-cekmece]', on: '[data-app-cekmece],.nav-dugme[aria-label="Menüyü aç"],[data-app-ust="menu"]'},
     site: {id: 'site-cek', src: '/iletisim?menu=1', tus: '[data-site-menu]', on: '[data-site-menu]'}
   };
   var EGRI = '.26s cubic-bezier(.32,.72,.33,1)';
-  var CSS = '.cek-cer{position:fixed;left:50%;top:var(--cek-ust,72px);width:min(720px,calc(100vw - 40px));height:var(--cek-h,60vh);' +
-    'max-height:calc(100dvh - var(--cek-ust,72px) - 16px);border:0;margin:0;padding:0;z-index:2147483001;border-radius:22px;overflow:hidden;' +
+  var CSS = '.cek-cer{position:fixed;top:var(--cek-ust,72px);width:min(380px,calc(100vw - 56px));height:calc(100dvh - var(--cek-ust,72px) - 10px);' +
+    'border:0;margin:0;padding:0;z-index:2147483001;overflow:hidden;' +
     'background:#FCFBF8;box-shadow:0 2px 14px rgba(17,17,17,.07);visibility:hidden;opacity:0;pointer-events:none;color-scheme:normal;' +
     'transition:transform ' + EGRI + ',visibility 0s linear .26s,opacity 0s linear .26s}' +
-    '#app-cek{transform:translateX(calc(-50vw - 100%))}#site-cek{transform:translateX(calc(50vw + 8px))}' +
-    '#app-cek.acik,#site-cek.acik{visibility:visible;opacity:1;pointer-events:auto;transform:translateX(-50%);transition:transform ' + EGRI + ',visibility 0s,opacity 0s}' +
-    '@media (min-width:700px){.cek-cer{width:min(720px,calc(100vw - 128px))}}' +
+    '#app-cek{left:0;border-radius:0 22px 22px 0;transform:translateX(-100%)}#site-cek{right:0;border-radius:22px 0 0 22px;transform:translateX(100%)}' +
+    '#app-cek.acik,#site-cek.acik{visibility:visible;opacity:1;pointer-events:auto;transform:none;transition:transform ' + EGRI + ',visibility 0s,opacity 0s}' +
     '@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .cek-cer{background:#232220;box-shadow:0 2px 14px rgba(17,17,17,.35)}}' +
     'html[data-theme="dark"] .cek-cer{background:#232220;box-shadow:0 2px 14px rgba(17,17,17,.35)}' +
     '@media (prefers-reduced-motion:reduce){.cek-cer,#app-cek.acik,#site-cek.acik{transition:none}}';
@@ -31,7 +30,7 @@
   function goster(ad) {
     var e = cer(ad); if (boy[ad]) k.style.setProperty('--cek-h', boy[ad] + 'px');
     e.classList.add('acik'); e.removeAttribute('aria-hidden'); e.tabIndex = 0; dugmeler(ad, true);
-    setTimeout(function () { try { e.focus(); e.contentWindow.focus(); } catch (x) {} }, 0);
+    setTimeout(function () { try { e.focus(); e.contentWindow.focus(); if (klavye) e.contentWindow.postMessage({appCekmece: 'odak'}, location.origin); } catch (x) {} }, 0);
   }
   function ac(b, ad) {
     ad = ad || 'app'; if (acik) kapat(); cer(ad); acik = ad; son = b || d.activeElement; ust(b);
@@ -45,7 +44,7 @@
   d.addEventListener('click', function (e) {
     var hedef = e.target.closest && e.target.closest('[data-app-cekmece],[data-site-menu]'); if (!hedef) return;
     var ad = hedef.hasAttribute('data-site-menu') ? 'site' : 'app';
-    e.preventDefault(); if (acik === ad) kapat(); else ac(hedef, ad);
+    e.preventDefault(); klavye = e.detail === 0; if (acik === ad) kapat(); else ac(hedef, ad);
   });
   ['pointerover', 'touchstart', 'focusin'].forEach(function (t) {
     d.addEventListener(t, function (e) { if (!e.target.closest) return; for (var ad in C) if (e.target.closest(C[ad].on)) cer(ad); }, {passive: true});

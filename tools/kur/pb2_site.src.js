@@ -237,7 +237,9 @@
         // TUR 5b: üste gelen çekmece · itme yok · kapanış kayarak (.kapaniyor, açılışla aynı süre) · dışarı dokunmak kapatır
         if (CANLI_KART) {
           // sınıf yalnız gerçekten değişince yazılır: aynı değeri yazmak gözlemciyi yeniden tetikler (sonsuz döngü)
-          if (acik) { acikti = true; if (p.classList.contains("kapaniyor")) p.classList.remove("kapaniyor"); clearTimeout(kT); }
+          // TUR 6 (şef #103): açılınca odak panele girer (ilk durak Kapat ×); kapanınca açan düğmeye dönüş sitenin kendi işleyicisinde
+          if (acik) { if (!acikti && !k.classList.contains("pb2-menu-gomulu")) setTimeout(function () { var f = p.querySelector(".menu-kapat"); if (f && p.classList.contains("acik") && !p.contains(d.activeElement)) f.focus({preventScroll: true}); }, 0);
+            acikti = true; if (p.classList.contains("kapaniyor")) p.classList.remove("kapaniyor"); clearTimeout(kT); }
           else if (acikti) { acikti = false; if (!p.classList.contains("kapaniyor")) p.classList.add("kapaniyor"); clearTimeout(kT); kT = setTimeout(function () { if (p.classList.contains("kapaniyor")) p.classList.remove("kapaniyor"); }, 270); }
           return;
         }
@@ -441,6 +443,7 @@
         var tb = d.createElement("base"); tb.target = "_top"; d.head.insertBefore(tb, d.head.firstChild);
         var kapat = function () { parent.postMessage({appCekmece: "kapat"}, location.origin); };
         d.addEventListener("keydown", function (e) { if (e.key === "Escape") kapat(); });
+        addEventListener("message", function (e) { if (e.origin === location.origin && e.data && e.data.appCekmece === "odak") { var f = d.querySelector("#menu-panel .menu-kapat"); if (f) f.focus({preventScroll: true}); } });
         d.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-menu-kapat]")) { e.preventDefault(); e.stopPropagation(); kapat(); } }, true);
         var acGom = function () { var pn = d.getElementById("menu-panel"), mb = d.querySelector("header [data-menu]"); if (pn && mb && !pn.classList.contains("acik")) mb.click(); };
         if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", function () { setTimeout(acGom, 0); }); else acGom();

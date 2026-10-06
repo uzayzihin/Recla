@@ -99,9 +99,13 @@
   //   durum satırı "çevrimdışı · son okuma <saat>" yazar, ışık sönük kalır.
   function onbellek(v) { return (v && v.__onbellek) || null; }
   function durdu(v) { if (onbellek(v)) return true; var z = sonKayit(v); return !z || (Date.now() - new Date(z).getTime()) > DURDU_DK * 60000; }
-  function al(u) { return fetch(u, {cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(r.status);
+  // TUR 6 (şef 7 Eki): arka uç cevap vermezse 8 sn'de vazgeçilir → mevcut hata dalı ("kayıt okunamadı (ağ hatası)"); "veri okunuyor…" sonsuz kalmaz.
+  //   Yarış sözde: ortak istek paylaşıcısı (yukarıda) kesme işaretini taşımaz, asılı istek ortak sözde bekler.
+  function al(u) { var zt, zaman = new Promise(function (_, red) { zt = setTimeout(function () { red(new Error("zaman")); }, 8000); });
+    var istek = fetch(u, {cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(r.status);
     var ob = r.headers && r.headers.get ? r.headers.get("X-Recla-Onbellek") : null;
-    return r.json().then(function (j) { if (ob && !isNaN(Date.parse(ob)) && j && typeof j === "object") Object.defineProperty(j, "__onbellek", {value: ob}); return j; }); }); }
+    return r.json().then(function (j) { if (ob && !isNaN(Date.parse(ob)) && j && typeof j === "object") Object.defineProperty(j, "__onbellek", {value: ob}); return j; }); });
+    return Promise.race([istek, zaman]).then(function (v) { clearTimeout(zt); return v; }, function (e) { clearTimeout(zt); throw e; }); }
 
   // ── bant ──
   function Bant(el) {
