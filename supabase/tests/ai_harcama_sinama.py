@@ -175,25 +175,25 @@ def main():
     kontrol("3 KIRMIZI bayrak satırı yok → RET (fail-closed)", k == 0 and s == ["f|ai_kill_switch|f"], (s, e))
 
     k, s, e = islem("update platform_flags set value = '\"true\"'::jsonb where key = 'ai_harcama_enabled';\n" + ac()
-                    + "update platform_flags set value = '1'::jsonb where key = 'ai_harcama_enabled';\n" + ac(yol="b"))
+                    + "update platform_flags set value = '1'::jsonb where key = 'ai_harcama_enabled';\n" + ac(yol="wa-cmd"))
     kontrol("3.1 KIRMIZI (kaçan mutant S9) bayrak metin \"true\" ya da 1 → açık sayılmaz → RET",
             k == 0 and s == ["f|ai_kill_switch|f", "f|ai_kill_switch|f"], (s, e))
 
     k, s, e = islem("update platform_flags set value = '\"bir\"'::jsonb where key = 'ai_gunluk_kosu_tavani';\n" + ac())
     kontrol("4 KIRMIZI koşu tavanı sayı değil → 0 sayılır → RET", k == 0 and s == ["f|gunluk_kosu_tavani|f"], (s, e))
 
-    k, s, e = islem(istek(0.06) + istek(0.04) + ac(yol="a") + ac(owner=B, yol="b", isl=0.50))
+    k, s, e = islem(istek(0.06) + istek(0.04) + ac(yol="onboard") + ac(owner=B, yol="wa-cmd", isl=0.50))
     kontrol("5 KIRMIZI işletme günlük $ dolu (0,06+0,04 ≥ 0,10) → RET · başka işletmeye sızmaz",
             k == 0 and s == ["f|isletme_gunluk_tavan|f", "t|-|t"], (s, e))
 
-    k, s, e = islem(istek(0.60, owner=B) + istek(0.40, owner=B) + ac(yol="a"))
+    k, s, e = islem(istek(0.60, owner=B) + istek(0.40, owner=B) + ac(yol="onboard"))
     kontrol("6 KIRMIZI platform günlük $ dolu (1,00 ≥ 1,00) → RET (lX9YlG3M :226 api key bütçesi)",
             k == 0 and s == ["f|platform_gunluk_tavan|f"], (s, e))
 
     k, s, e = islem(istek(5.0, gun="ai_gun_basi() - interval '1 minute'") + ac())
     kontrol("7 dünkü harcama (İstanbul gece yarısından 1 dk önce) bugünü doldurmaz", k == 0 and s == ["t|-|t"], (s, e))
 
-    k, s, e = islem(ac(model="claude-opus-5-5", mt=64000, kotu=1.28) + ac(yol="x", mt=0))
+    k, s, e = islem(ac(model="claude-opus-5-5", mt=64000, kotu=1.28) + ac(yol="draft-reply", mt=0))
     kontrol("8 KIRMIZI istek başı en kötü 1,28 $ > 0,65 → RET · max_tokens 0 → RET",
             k == 0 and s == ["f|istek_tavani|f", "f|max_tokens_yok|f"], (s, e))
 
@@ -206,15 +206,17 @@ def main():
     kontrol("9 koşu başı maliyet = isteklerin toplamı (lX9YlG3M :394-395 cost per run) · özet aynı sayıyı verir",
             k == 0 and s == ["t", "t", "0.00900|2|warn", "0.009|0.009|1"], (s, e))
 
-    k, s, e = islem(ac(yol="Ahmet Yilmaz 05321234567") + ac(yol="x", model="claude-AhmetYilmaz")
+    k, s, e = islem(ac(yol="Ahmet Yilmaz 05321234567") + ac(yol="AhmetYilmaz-05321234567") + ac(yol="chat", model="claude-AhmetYilmaz")
                     + "select count(*) from events where type = 'ai.kosu';")
-    kontrol("10.0 KIRMIZI değer kanalı: serbest metin yol / bilinmeyen model → RET, koşu 0",
-            k == 0 and s == ["f|yol_model_gecersiz|f", "f|yol_model_gecersiz|f", "0"], (s, e))
+    kontrol("10.0 KIRMIZI değer kanalı: serbest metin yol (boşluklu ve boşluksuz biçime uyan) / bilinmeyen model → RET, koşu 0",
+            k == 0 and s == ["f|yol_model_gecersiz|f", "f|yol_model_gecersiz|f", "f|yol_model_gecersiz|f", "0"], (s, e))
     for no, cagri in (("10.01", "'chat', 'claude-sonnet-5', '{}', 5321234567, 'tamam', 1"),
                       ("10.02", "'chat', 'claude-sonnet-5', '{}', 0.01, 'tamam', 700000"),
                       ("10.03", "'chat', 'claude-sonnet-5', '{\"girdi\": 5321234567}', 0.01, 'tamam', 1"),
                       ("10.04", "'Ahmet Yilmaz', 'claude-sonnet-5', '{}', 0.01, 'tamam', 1"),
-                      ("10.05", "'chat', 'claude-AhmetYilmaz', '{}', 0.01, 'tamam', 1")):
+                      ("10.05", "'chat', 'claude-AhmetYilmaz', '{}', 0.01, 'tamam', 1"),
+                      ("10.06", "'AhmetYilmaz-05321234567', 'claude-sonnet-5', '{}', 0.01, 'tamam', 1"),
+                      ("10.07", "'chat', 'claude-sonnet-5', '{}', 0.05321234567, 'tamam', 1")):
         k, s, e = islem("select (select kosu_id from ai_kosu_ac('%s','chat','anthropic','claude-sonnet-5',8000,0.10,1.00,0.08)) as k \\gset\n" % A
                         + "select ai_istek_kaydet(:k, null, %s);" % cagri)
         kontrol("%s KIRMIZI değer kanalı kayıtta RET: %s" % (no, cagri), k != 0 and "geçersiz kayıt" in e, e)
@@ -273,6 +275,7 @@ def main():
     for no, cagri in (("22.1", "'followup', 'claude-sonnet-5', '{}', 'tamam', 1"), ("22.2", "'followup', 'gemini-x', '{}', 'tamam', 1"),
                       ("22.3", "'Ahmet Yilmaz', 'gemini-2.5-flash', '{}', 'tamam', 1"),
                       ("22.4", "'followup', 'gemini-2.5-flash', '{\"girdi\": 5321234567}', 'tamam', 1"),
+                      ("22.41", "'AhmetYilmaz-05321234567', 'gemini-2.5-flash', '{}', 'tamam', 1"),
                       ("22.5", "'followup', 'gemini-2.5-flash', '{}', 'bilinmiyor', 1"),
                       ("22.6", "'followup', 'gemini-2.5-flash', '{}', 'tamam', 700000")):
         k, s, e = islem("select ai_isletme_kosu_kaydet('%s', %s);" % (A, cagri))
@@ -334,7 +337,7 @@ def main():
             fn = govde[bas:son].replace("perform pg_advisory_xact_lock(hashtext('recla:ai-kosu'));", "")
             r = psql(fn)
             assert r.returncode == 0, r.stderr
-        yol = "es-%s" % ("kilitli" if kilitli else "kilitsiz")
+        yol = "poll-inbound-draft" if kilitli else "inbound-reply-draft"  # bilinen yol (0102 kapalı liste)
         sql = ("begin;\nselect izin from ai_kosu_ac('%s', '%s', 'anthropic', 'claude-sonnet-5', 8000, 0.10, 1.00, 0.08);\n"
                "select pg_sleep(1.5);\ncommit;\n") % (A, yol)
         p1 = subprocess.Popen(["psql", *HOST, "-d", DB, "-Atq", "-f", "-"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)

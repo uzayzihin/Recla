@@ -413,8 +413,14 @@ test('değer kanalı: SQL model kümesi = model-rol.js FIYAT_TARIFE · yol biçi
   assert.ok(m);
   const sql = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
   assert.deepEqual(sql, Object.keys(FIYAT_TARIFE).sort());
-  assert.match(GOC, /p_yol ~ '\^\[A-Za-z0-9-\]\{1,40\}\$'/);
-  for (const yol of INDEX.matchAll(/anthropicKapi\("([^"]+)"/g)) assert.match(yol[1], /^[A-Za-z0-9-]{1,40}$/, yol[1]);
+  // Yol: kapalı liste = koddaki bütün yol adları (Anthropic kapısı + Gemini kayıt bağlamı + n8n Kapı sorgusu)
+  const sqlYol = [...GOC.match(/p_yol = any \(array\[([^\]]+)\]\)/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
+  const n8nKapi = oku('cron-followup.json').nodes.find((n) => n.name === 'Kapı: AI koşu aç (0102)').parameters.query;
+  const kodYol = new Set([...INDEX.matchAll(/anthropicKapi\("([^"]+)"/g), ...INDEX.matchAll(/yol: "([^"]+)"/g)].map((m) => m[1]));
+  kodYol.add(n8nKapi.match(/ai_kosu_ac\(o\.id, '([^']+)'/)[1]);
+  assert.deepEqual(sqlYol, [...kodYol].sort());
+  assert.doesNotMatch(GOC, /A-Za-z0-9-\]\{1,40\}/, 'biçim kuralı kalmadı (AhmetYilmaz-0532… biçime uyuyordu)');
+  assert.match(GOC, /p_usd <> round\(p_usd, 6\)/, 'usd en çok 6 ondalık');
   assert.match(GOC, /p_usd > 2/);
   assert.match(GOC, /not between 0 and 600000/);
   assert.match(GOC, /not between 0 and 1000000/);
@@ -528,7 +534,10 @@ test('işletme Gemini tavanı: varsayılan model-rol.js\'ten, karar okunamazsa k
   assert.ok(kapi > 0 && kapi < chat.indexOf('const n8nBase'), 'sohbet erken kapısı');
   assert.match(chat.slice(kapi, kapi + 400), /message_user: GUNLUK_TAVAN_MESAJI/);
   const ping = INDEX.slice(INDEX.indexOf('segments[1] === "gemini-ping"'), INDEX.indexOf('segments[1] === "manual-send"'));
-  assert.ok(ping.indexOf('if (!(await geminiTavanIzin(pingKayit)))') < ping.indexOf('generativelanguage.googleapis.com'));
+  // R12 (2. tur kaçış): indexOf -1 de "<" geçiyordu → önce VAR olduğunu ölç
+  const pingTavan = ping.indexOf('if (!(await geminiTavanIzin(pingKayit))) {');
+  assert.ok(pingTavan > 0 && pingTavan < ping.indexOf('generativelanguage.googleapis.com'), 'ping işletme tavanını Gemini isteğinden önce sorar');
+  assert.match(ping.slice(pingTavan, pingTavan + 200), /durdu: "isletme_gemini_tavani", message: GUNLUK_TAVAN_MESAJI \}, \{ status: 429 \}/);
   assert.equal((INDEX.match(/"Recla bugünlük çalışmasını tamamladı\./g) || []).length, 1, 'mevcut ifade tek yerde');
   assert.match(INDEX, /message_user: GUNLUK_TAVAN_MESAJI,\n\s+cta: \{ label: "Bugünkü işleri gör"/, 'Recla tavanı da aynı ifadeyi kullanır');
 });
@@ -540,4 +549,24 @@ test('0102 işletme tavanı: yalnız patron RPC (aal2 yok), tablo doğrudan yaz�
   assert.match(GOC, /revoke all on isletme_ai_tavani from public, anon, authenticated;\ngrant select on isletme_ai_tavani to authenticated;/);
   assert.match(GOC, /grant execute on function isletme_gemini_tavani_ayarla\(uuid, int, bigint\)\s+to authenticated, service_role;/);
   assert.match(GOC, /coalesce\(t\.gemini_gunluk_cagri, greatest\(coalesce\(p_varsayilan_cagri, 0\), 0\)\)/);
+});
+
+test('R5 (2. tur kaçış): Gemini koşu kaydı yazılamazsa sonraki yapay zekâ çağrısı durur (aiAcikMi false)', async () => {
+  const kod = 'let geminiKayitBozuk = null;\n' + stripTypeScriptTypes(islev('async function aiAcikMi(') + '\n' + islev('async function geminiKaydet('));
+  const kur = (rpcHata) => new Function('createClient', 'SUPABASE_URL', 'SERVICE_KEY', 'console', 'geminiJetonlar',
+    `${kod}\nreturn { aiAcikMi, geminiKaydet };`)(
+    () => ({
+      rpc: async () => ({ data: rpcHata ? null : 1, error: rpcHata ? { message: rpcHata } : null }),
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { value: true }, error: null }) }) }) }),
+    }), 'u', 'k', { warn() {}, error() {} }, geminiJetonlar);
+  const bozuk = kur('permission denied');
+  assert.equal(await bozuk.aiAcikMi(), true, 'önce açık');
+  await bozuk.geminiKaydet({ owner: { id: 'o' }, yol: 'chat' }, 'gemini-2.5-flash', null, 'tamam', Date.now());
+  assert.equal(await bozuk.aiAcikMi(), false, 'kayıt yazılamadı → kapalı');
+  const bagsiz = kur(null);
+  await bagsiz.geminiKaydet(undefined, 'gemini-2.5-flash', null, 'tamam', Date.now());
+  assert.equal(await bagsiz.aiAcikMi(), false, 'kayıt bağlamı yok → kapalı');
+  const iyi = kur(null); // karşı örnek
+  await iyi.geminiKaydet({ owner: { id: 'o' }, yol: 'chat' }, 'gemini-2.5-flash', null, 'tamam', Date.now());
+  assert.equal(await iyi.aiAcikMi(), true);
 });

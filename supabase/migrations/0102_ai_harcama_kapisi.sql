@@ -50,6 +50,7 @@
 --   drop function if exists ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int);
 --   drop function if exists ai_harcama_ozet(uuid);
 --   drop function if exists ai_yol_model_gecerli(text, text);
+--   drop function if exists ai_yol_bilinen(text);
 --   drop function if exists ai_isletme_kosu_kaydet(uuid, text, text, jsonb, text, int);
 --   drop function if exists ai_isletme_kosu_izin(uuid, text, int, bigint);
 --   drop function if exists isletme_gemini_tavani_ayarla(uuid, int, bigint);
@@ -87,15 +88,24 @@ create index if not exists events_ai_harcama_idx on events (type, created_at des
   where type in ('ai.kosu', 'ai.istek');
 
 
--- ── 1b · değer kanalı: kayda yalnız biçimi bilinen yol ve fiyatı bilinen model girer ─────
--- Yol = kod sabiti (chat · onboard · callClaude · n8n-cron-followup …), model = model-rol.js FIYAT_TARIFE anahtarları
--- (test/ai-harcama-kapisi.test.mjs kümeyi kilitler). Serbest metin (ad, telefon) bu iki alandan kayda giremez.
+-- ── 1b · değer kanalı: kayda yalnız BİLİNEN yol ve fiyatı bilinen model girer ─────
+-- Yol = claude-proxy + n8n'deki kod sabitleri (kapalı liste; biçim değil: 'AhmetYilmaz-0532…' biçime uyardı, denetçi
+-- 2. tur ◐), model = model-rol.js FIYAT_TARIFE anahtarları. test/ai-harcama-kapisi.test.mjs iki listeyi koddan kilitler.
+create or replace function ai_yol_bilinen(p_yol text)
+returns boolean
+language sql immutable
+set search_path = public, pg_catalog
+as $$
+  select coalesce(p_yol = any (array['callClaude', 'chat', 'cron-followup', 'draft-reply', 'followup', 'gemini-ping', 'inbound-reply-draft', 'lead-tip',
+                         'n8n-cron-followup', 'onboard', 'poll-inbound-draft', 'send-batch-taslak', 'wa-cmd']), false);
+$$;
+
 create or replace function ai_yol_model_gecerli(p_yol text, p_model text)
 returns boolean
 language sql immutable
 set search_path = public, pg_catalog
 as $$
-  select coalesce(p_yol ~ '^[A-Za-z0-9-]{1,40}$', false)
+  select ai_yol_bilinen(p_yol)
      and coalesce(p_model = any (array['claude-opus-5-5', 'claude-opus-5', 'claude-opus-4-8', 'claude-sonnet-5-5',
                                        'claude-sonnet-5', 'claude-sonnet-4-6', 'claude-haiku-4-5']), false);
 $$;
@@ -219,11 +229,11 @@ begin
     raise exception 'ai_istek_kaydet: açık koşu yok (kosu_id %)', p_kosu_id using errcode = 'raise_exception';
   end if;
   -- Değer tavanları (#147 teshis_kosu_kaydet deseni; değerler bu yolların ölçüsüne göre [TÜRETİLDİ]):
-  --   usd ≤ 2 (istek başı en kötü çıktı 0,64 + girdi) · sure_ms ≤ 600.000 (/chat akışı 8 dk'da kesilir) ·
+  --   usd ≤ 2 ve en çok 6 ondalık (model-rol.js maliyetUsd 5 basamağa yuvarlar; uzun ondalık sayı taşıyamaz) · sure_ms ≤ 600.000 (/chat akışı 8 dk'da kesilir) ·
   --   her jeton ≤ 1.000.000 · yol/model biçimi bilinen. Dışındaki değer kişisel veri taşıyabilir → RET.
-  if p_usd is null or p_usd < 0 or p_usd > 2 or coalesce(p_sonuc, '') not in ('tamam', 'hata', 'yarida')
+  if p_usd is null or p_usd < 0 or p_usd > 2 or p_usd <> round(p_usd, 6) or coalesce(p_sonuc, '') not in ('tamam', 'hata', 'yarida')
      or coalesce(p_sure_ms, 0) not between 0 and 600000 or not ai_yol_model_gecerli(p_yol, p_model) then
-    raise exception 'ai_istek_kaydet: geçersiz kayıt (usd 0-2 · sure_ms 0-600000 · sonuc tamam/hata/yarida · bilinen yol/model)' using errcode = '22023';
+    raise exception 'ai_istek_kaydet: geçersiz kayıt (usd 0-2, ≤ 6 ondalık · sure_ms 0-600000 · sonuc tamam/hata/yarida · bilinen yol/model)' using errcode = '22023';
   end if;
   foreach k in array array['girdi', 'onbellek_yazma', 'onbellek_okuma', 'cikti'] loop
     if jsonb_typeof(p_jeton -> k) = 'number' then
@@ -261,7 +271,7 @@ set search_path = public, pg_catalog
 as $$
 declare v_jeton jsonb := '{}'::jsonb; k text;
 begin
-  if not coalesce(p_yol ~ '^[A-Za-z0-9-]{1,40}$', false)
+  if not ai_yol_bilinen(p_yol)
      or not coalesce(p_model = any (array['gemini-2.5-flash-lite', 'gemini-2.5-flash']), false)
      or coalesce(p_sonuc, '') not in ('tamam', 'hata', 'yarida')
      or coalesce(p_sure_ms, 0) not between 0 and 600000 then
@@ -357,7 +367,7 @@ begin
   izin := v_sebep is null; sebep := v_sebep;
   if not izin then
     perform log_event(p_owner_id, 'ai.isletme_ret', null,
-      jsonb_build_object('yol', case when coalesce(p_yol ~ '^[A-Za-z0-9-]{1,40}$', false) then p_yol end, 'sebep', v_sebep,
+      jsonb_build_object('yol', case when ai_yol_bilinen(p_yol) then p_yol end, 'sebep', v_sebep,
                          'bugun_cagri', bugun_cagri, 'bugun_jeton', bugun_jeton, 'tavan_cagri', tavan_cagri, 'tavan_jeton', tavan_jeton),
       'system', 'warn');
   end if;
@@ -508,6 +518,7 @@ end $$;
 
 -- ── 8 · yetkiler: anonim hiçbirine dokunamaz; kiracı yalnız iki düğmeyi çağırabilir (içeride yönetici + aal2) ──
 revoke all on function ai_gun_basi(timestamptz)                                              from public, anon, authenticated;
+revoke all on function ai_yol_bilinen(text)                                                   from public, anon, authenticated;
 revoke all on function ai_yol_model_gecerli(text, text)                                       from public, anon, authenticated;
 revoke all on function ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric)     from public, anon, authenticated;
 revoke all on function ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int)   from public, anon, authenticated;
@@ -520,6 +531,7 @@ revoke all on function ai_harcama_anahtari(boolean, text)                       
 revoke all on function ai_kosu_tavani_ayarla(int, text)                                       from public, anon;
 revoke all on function recla_kill_switch(boolean, text)                                       from public, anon, authenticated;
 grant execute on function ai_gun_basi(timestamptz)                                            to service_role;
+grant execute on function ai_yol_bilinen(text)                                                 to service_role;
 grant execute on function ai_yol_model_gecerli(text, text)                                     to service_role;
 grant execute on function ai_kosu_ac(uuid, text, text, text, int, numeric, numeric, numeric)  to service_role;
 grant execute on function ai_istek_kaydet(bigint, uuid, text, text, jsonb, numeric, text, int) to service_role;
