@@ -69,6 +69,10 @@
         var e = adaylar[n];
         if (e === sb || sb.contains(e) || (pencere && pencere.contains(e)) || e === k || e === d.body) continue;
         if ((KUTU.test(e.tagName) || e instanceof SVGElement) && kesisir(e.getBoundingClientRect(), R)) return true;
+        if (e.tagName === "SUMMARY") {   // ok işareti summary::after (sözde öğe; elementsFromPoint görmez) → sağdaki 20 px işaret alanı (iOS simülatör, SSS)
+          var q = e.getBoundingClientRect();
+          if (kesisir({ left: q.right - 20, right: q.right, top: q.top, bottom: q.bottom, width: 20, height: q.height }, R)) return true;
+        }
         var zb = getComputedStyle(e).backgroundColor;   // zeminli kutu (kart · vitrin · alan) da içerik sayılır (iOS simülatöründe görüldü)
         if (zb && zb !== "rgba(0, 0, 0, 0)" && zb !== "transparent" && zb !== sayfaZemin && kesisir(e.getBoundingClientRect(), R)) return true;
         for (var c = e.firstChild; c; c = c.nextSibling) {
@@ -96,6 +100,7 @@
     var vit = d.querySelector("[data-m-vitrin]");
     if (vit && "IntersectionObserver" in window) new IntersectionObserver(function (g) { vitrinde = g[0].isIntersecting; degerlendir(); }).observe(vit);
     sb.addEventListener("click", function () { setTimeout(degerlendir, 0); });
+    d.addEventListener("toggle", function () { clearTimeout(durgun); durgun = setTimeout(degerlendir, 900); }, true);   // açılır içerik yerleşimi kaydırmasız değiştirir
     ayarla(true); window.addEventListener("load", function () { setTimeout(degerlendir, 900); });
   }
 
