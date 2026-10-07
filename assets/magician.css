@@ -175,7 +175,7 @@ html.m-kilit.m-sayfa-ana .m-cubuk-zemin{background:var(--m-fildisi-acik)}
 .m-hero-izgara{display:flex;flex-direction:column;row-gap:var(--m-oluk);padding-bottom:0}
 .m-hero-alt{margin-top:0;display:block}
 .m-hero-bump{padding-bottom:.25em}
-.m-kelime{display:inline-block}
+.m-kelime{display:inline}
 .m-hero-alt .ne-olur{display:none}
 /* vitrin (beluga-cta): bölüm (flex sütun) > zemin (flex sütun, r24, #141413, dolgu 113,37 0) > sahne + kap (flex sütun, r24) > h2 + alt kap (flex sütun) > p + açık düğme; kaplayan bağ r24 */
 .m-vitrin{display:flex;flex-direction:column;padding-block:var(--m-bosluk-kucuk)}
@@ -517,12 +517,12 @@ code,kbd,samp,pre{font-family:var(--m-sans);font-size:inherit}
 
 /* ══ DUR-ONAR 2 · h1 kelime belirmesi + menü clip-path (referans: adim0/ham/ana-mobil.html head stili + menuOpen/menuClose; WebKit ölçümü wk/menu/ref-390.json) ══ */
 @media (prefers-reduced-motion:no-preference){html.m-js-anim h1[data-m-kelime]{opacity:0}}
-h1[data-m-kelime] .m-kelime{display:inline-block;opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);will-change:opacity,transform}
+h1[data-m-kelime] .m-kelime{display:inline;position:relative;top:24px;opacity:0;transition:opacity .8s cubic-bezier(.16,1,.3,1),top .8s cubic-bezier(.16,1,.3,1)}   /* referans inline-block+translateY; satır içi + top: aynı hareket, metin kopyası boşluklu */
 h1[data-m-kelime] .m-bosluk{display:inline;opacity:0}
-h1.m-kelime-goster .m-kelime{opacity:1;transform:translateY(0)}
+h1.m-kelime-goster .m-kelime{opacity:1;top:0}
 h1.m-kelime-goster .m-bosluk{opacity:1}
 h1.m-kelime-hazir{opacity:1!important}
-@media (prefers-reduced-motion:reduce){h1[data-m-kelime] .m-kelime,h1[data-m-kelime] .m-bosluk{transition:none!important;opacity:1!important;transform:translateY(0)!important}}
+@media (prefers-reduced-motion:reduce){h1[data-m-kelime] .m-kelime{transition:none!important;opacity:1!important;top:0!important}}
 @keyframes m-menu-ac{from{clip-path:polygon(0 0,100% 0,100% 0,0 0)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
 @keyframes m-menu-kapa{from{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 0,0 0)}}
 .m-menu.m-menu-ac{animation:m-menu-ac .4s ease-in-out forwards}

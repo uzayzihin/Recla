@@ -154,6 +154,15 @@ def parcala_ana(t, dal):
     return p
 
 
+
+def kaplayan_etiket(html):
+    """Kartı/satırı kaplayan bağın gizli metni → aria-label: görünür metinde (innerText) tekrar olmaz, erişilebilir ad aynı kalır."""
+    def degis(m):
+        ad = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m.group(2))).strip().replace('"', "&quot;")
+        return f'{m.group(1)} aria-label="{ad}"></a>'
+    return re.sub(r'(<a class="m-kaplayan" href="[^"]+")><span class="m-gizli">(.*?)</span></a>', degis, html, flags=re.S)
+
+
 def bag_bul(t, metin):
     """Sayfadaki, görünür metni `metin` ile başlayan ilk <a> (aynen)."""
     for m in re.finditer(r'<a\b[^>]*>.*?</a>', t, re.S):
@@ -412,7 +421,7 @@ def bas_html(p, t):
   <nav class="m-kap m-alt-izgara" aria-label="Alt bilgi">
     <div class="m-alt-logo"><a class="m-alt-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana.svg" alt="" width="40" height="40"></a><p class="m-alt-marka-alt">{ic(p["marka_alt"])}</p></div>
     <div class="m-alt-sutunlar"><section class="m-alt-grup-kap">{grup_html}{metin_html}</section></div>
-    <div class="m-alt-dip"><p class="m-alt-yatirim">{yatirim}</p><p class="m-alt-not">{" · ".join(kucukler)}</p><div class="m-alt-dil">{p["dil"]}</div><div class="m-alt-imza">{imza}</div><p class="m-alt-telif">© 2026 {imza_sirket.group(0)}</p><div class="m-alt-sosyal">{sosyal}<span class="m-sosyal m-eksik" hidden title="YouTube karşılığı yok">████</span></div></div>
+    <div class="m-alt-dip"><p class="m-alt-yatirim">{yatirim}</p><p class="m-alt-not">{" · ".join(kucukler)}</p><div class="m-alt-dil">{p["dil"]}</div><div class="m-alt-imza">{imza}</div><div class="m-alt-sosyal">{sosyal}<span class="m-sosyal m-eksik" hidden title="YouTube karşılığı yok">████</span></div></div>
   </nav>
 </footer>
 </div>
@@ -644,6 +653,7 @@ def main():
         return 2
     # teklif bölümü iki yerde (vitrin kartları + tam bölüm) → ikinci kopyada kimlik çakışması olmasın
     html = html.replace('id="teklif"', 'id="teklif-tam"', 1) if html.count('id="teklif"') > 1 else html
+    html = kaplayan_etiket(html)
     try:
         sayfalar = {HEDEF: html, KOK / "m" / "robots" / "index.html": bas_robots(dal),
                     KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(dal, "danismanlik-gorunurluk")}
