@@ -505,12 +505,11 @@ def ana_ortak(html):
     return etkisiz(cubuk), etkisiz(footer)
 
 
-# metinler canlı dal index.html'den birebir: marka altı "MONEY IN engine" (pb2 markası) · /app bağı "Giriş" + küçük "recla.app/app" (menü)
-APP_AC_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+# metinler canlı dal index.html'den birebir: /app bağı "Giriş" + küçük "recla.app/app" (menü)
 def sol_grup(logo_boy=32):
     return (f'<div class="m-sol"><a class="m-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="{logo_boy}" height="{logo_boy}">'
-            f'<span class="m-marka-yazi"><span class="m-marka-ad">Recla</span><small class="m-marka-alt">MONEY IN engine</small></span></a>'
-            f'<a class="m-app-ac" href="/m/app?cekmece=1" aria-label="Giriş · recla.app/app">{APP_AC_SVG}</a></div>')
+            f'<span class="m-marka-yazi"><span class="m-marka-ad">Recla</span></span></a></div>')
+# anthropic.com mobil birebir (kullanıcı 8 Eki 02:2x · şef): solda yalnız logo + ad; alt yazı ve /app ≡ yok — /app'e geçiş sağ menüde "Log in to Claude" yuvasında
 GIRIS_DUGME = '<a class="m-dugme m-dugme-kil m-giris" href="/m/app"><span>Giriş</span><small>recla.app/app</small></a>'
 HABER_MENU_SVG = ('<svg class="h-simge-ac" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
                   '<svg class="h-simge-kapa" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>')

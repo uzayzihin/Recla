@@ -68,7 +68,7 @@ body.m-govde{margin:0;background:var(--m-fildisi);color:var(--m-murekkep);font-f
 .m-cubuk{position:sticky;top:0;z-index:1000;background:var(--m-fildisi)}
 .m-cubuk-ic{display:flex;align-items:center;justify-content:space-between;gap:var(--m-s3);height:var(--m-cubuk-h);max-width:var(--m-genislik);margin-inline:auto;padding-inline:var(--m-kenar)}
 .m-marka{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;color:var(--m-murekkep)}
-.m-logo{width:28px;height:28px}
+.m-logo{width:32px;height:32px}   /* anthropic.com mobil işaret kutusu 32 (ana 32,4 geniş · /news 32×32) */
 .m-marka-ad{font:700 20px/25px var(--m-sans);}
 .m-baglar{display:none}
 .m-hamburger{position:relative;display:flex;flex-direction:column;justify-content:center;gap:7px;width:44px;height:44px;margin-right:-10px;padding:0 10px;border:0;background:transparent;cursor:pointer;color:var(--m-murekkep)}
@@ -156,7 +156,7 @@ html.m-kilit .m-cubuk{background:var(--m-fildisi-acik)}  /* menü açıkken çub
 html.m-kilit.m-sayfa-ana .m-cubuk-zemin{background:var(--m-fildisi-acik)}
 .m-sayfa-ana .m-cubuk-ic{display:flex;flex-direction:row;gap:12px;justify-content:space-between;align-items:center;height:58px;width:calc(100% - 2 * var(--m-kenar));max-width:var(--m-genislik);margin-inline:auto;padding:0}
 .m-sayfa-ana .m-marka{display:flex;flex-direction:row;align-items:center;gap:8px;height:58px;min-height:0}
-.m-sayfa-ana .m-logo{width:28px;height:28px}
+.m-sayfa-ana .m-logo{width:32px;height:32px}
 .m-hamburger{display:flex;flex-direction:column;justify-content:center;gap:6.4px;width:24px;height:58px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;color:var(--m-murekkep);position:relative}
 .m-cizgi{position:static;display:block;width:24px;height:1px;background:currentColor;border-radius:1600px;transition:all .2s ease}   /* referans .nav_btn_line: all .2s ease */
 .m-cizgi-kisa{width:16px}
@@ -673,14 +673,11 @@ html .m-kart .m-kart-sol .m-kart-p:first-of-type{display:block!important;-webkit
 .m-menu.m-menu-kapa .m-menu-alt{opacity:0;transition:opacity .15s ease}
 /* balon kesilmesin: çip taşıyan kartlar taşmayı gizliyordu */
 .m-kart:has(code.k.acik),.m-kart-sol:has(code.k.acik){overflow:visible}
-/* ── K6 · iki menü (kullanıcı anlaşması): sol = logo + Recla / MONEY IN engine + ≡ (/app çekmecesi) · sağ = yalnız ≡ (site menüsü) ── */
+/* ── K6 · site çubuğu = anthropic.com mobil (kullanıcı 8 Eki 02:2x; eski iki menü anlaşmasının önünde): sol = logo + Recla · sağ = yalnız ≡ (site menüsü; /app girişi menüde) ── */
 .m-sol{display:flex;align-items:center;gap:4px;min-width:0}
 .m-sayfa-ana .m-marka,.m-marka{gap:8px;min-width:0}
 .m-marka-yazi{display:flex;flex-direction:column;justify-content:center;line-height:1}
 .m-marka-yazi .m-marka-ad{font:700 20px/22px var(--m-sans)}
-.m-marka-alt{font:600 9px/11px var(--m-sans);letter-spacing:.08em;color:var(--m-murekkep-acik);white-space:nowrap}
-.m-app-ac{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:2px;border-radius:8px;color:var(--m-murekkep);-webkit-tap-highlight-color:transparent}
-.m-app-ac:active{background:rgba(20,20,19,.06)}
 .h-cubuk .m-sol .m-marka{height:44px}
 /* menü altı: anthropic "Log in to Claude" (dolgulu) yuvası = /app Giriş · "Download app" (çerçeveli) yuvası = teşhis */
 .m-giris{flex-direction:column;gap:0;line-height:1.1}
