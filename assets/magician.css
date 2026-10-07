@@ -527,3 +527,4 @@ h1.m-kelime-hazir{opacity:1!important}
 @keyframes m-menu-kapa{from{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 0,0 0)}}
 .m-menu.m-menu-ac{animation:m-menu-ac .4s ease-in-out forwards}
 .m-menu.m-menu-kapa{animation:m-menu-kapa .4s ease-in-out forwards}
+.m-sosyal[hidden]{display:none!important}

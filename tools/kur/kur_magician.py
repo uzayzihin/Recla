@@ -358,6 +358,7 @@ def bas_html(p, t):
 {p["b_dil"]}
 {p["b_belir"]}
 {p["b_sohbet"]}
+<script>{(KOK / "assets" / "magician-kelime.js").read_text(encoding="utf-8")}</script>
 <script src="/teshis/prototip-form.js" defer></script>
 {gsap_betikleri()}<script src="/assets/magician.js" defer></script>
 </body>
