@@ -54,6 +54,22 @@
     if (devam && liste) devam.addEventListener("toggle", function () { liste.classList.toggle("m-n-tum", devam.open); });
   }
 
+  /* ── Kaynak İzi balon yeri (denetçi K1b/K1c): canlının yerlestir() kuralı "görünüm üstüne 130 px'ten yakınsa alta" — canlıda üst bar
+     sayfayla kayar. Bizde yapışkan çubuk var: balon üstte açılır; çubuğun altında sığmıyorsa altta. Canlı betik balonu her kurduğunda
+     (sınıf/seviye değişimi) yer yeniden hesaplanır. ── */
+  var kYer = function (c) {
+    var b = c.querySelector(".k-balon"); if (!b || !c.classList.contains("acik")) return;
+    var bar = d.querySelector("[data-m-cubuk]"), ust = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    b.classList.remove("alt"); var h = b.getBoundingClientRect().height, r = c.getBoundingClientRect();
+    var eksik = (ust + 8) - (r.top - 8 - h);
+    if (eksik > 0) {   // üstte yer yok: sayfa eksik kadar aşağı kayar, balon üstte kalır (alttaki düğmeyi örtmez); kaydırılamıyorsa altta
+      if (window.scrollY >= eksik) window.scrollBy({ top: -eksik, behavior: "smooth" }); else b.classList.add("alt");
+    }
+  };
+  if ("MutationObserver" in window) new MutationObserver(function (ms) {
+    ms.forEach(function (m) { var c = m.target; if (c.matches && c.matches("code.k")) requestAnimationFrame(function () { kYer(c); }); });   // yalnız tuşun kendisi (balonun alt sınıfı döngü yapmasın)
+  }).observe(d.body, { subtree: true, attributes: true, attributeFilter: ["class", "data-seviye"], childList: true });
+
   /* ── Kaynak İzi dışarı dokunma (denetçi K3): canlı betik document "click" ile kapatır; iOS Safari tıklanabilir olmayan öğeye dokunuşta click
      üretmez → balon açık kalıyordu. Çip dışına basınca, açık balon varsa aynı document click'i tetiklenir (canlının kendi kapat yolu). ── */
   d.addEventListener("pointerdown", function (e) {
