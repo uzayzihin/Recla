@@ -675,5 +675,8 @@ code.k.m-bagli{margin-left:.3em}   /* boşluk yerine (U+2060 ile önceki kelimey
 .m-vitrin.m-metin-acik .m-vitrin-sahne canvas{opacity:0}
 .m-vitrin.m-metin-acik.m-oynuyor .m-vitrin-sahne canvas{opacity:1}
 .m-vitrin.m-oynuyor [data-scroll="title"],.m-vitrin.m-oynuyor .m-vitrin-durum{opacity:0!important;transition:opacity .4s ease}
-/* simülatör denetçisi: ilk ekran alt notu paragrafa bitişik görünüyordu (12 px, 22→13 px geçişi) → 16 px */
-.m-hero-alt .ne-olur{margin-top:16px}
+/* simülatör denetçisi: ilk ekran alt notu paragrafa bitişik görünüyordu (12 px, 22→13 px geçişi) → 24 px (16 simülatörde yine bitişik göründü) */
+.m-hero-alt .ne-olur{margin-top:24px}
+/* #calisan canlı şerit: "son iş" yazısı (canlı betik basar) kendi satırında, soluk küçük; boşken yer tutmaz (simülatör: ad ve sayı sıkışıyordu) */
+.m-ek .serit-robot .serit-son{grid-column:1/-1;font:400 13px/18px var(--m-sans);color:var(--m-soluk)}
+.m-ek .serit-robot .serit-son:empty{display:none}
