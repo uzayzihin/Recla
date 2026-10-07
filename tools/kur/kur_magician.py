@@ -102,6 +102,19 @@ def bas_html(p):
         kart_html.append(k)
     if len(kart_html) != 3:
         raise Dur(f"teklif kartı {len(kart_html)} (3 olmalı)")
+    # anthropic "Latest releases" kartı: başlık + metin … etiket satırları + koyu düğme.
+    # Etiket satırı yuvası = kartın kendi .no satırı (taşınır, metin aynı); düğme yuvası = sayfanın mevcut çağrısı (aynı hedef).
+    cta_ic = ic(p["cta"])
+    yeni = []
+    for k in kart_html:
+        no = re.search(r'<div class="no">.*?</div>', k, re.S)
+        if not no:
+            raise Dur("kartta .no satırı yok")
+        k = k.replace(no.group(0), "", 1)
+        ek = (f'<ul class="m-meta"><li>{ic(no.group(0))}</li></ul>'
+              f'<a class="m-dugme m-dugme-koyu m-kart-dugme" href="#teshis-formu">{cta_ic}</a>')
+        yeni.append(k[: k.rindex("</div>")] + ek + "</div>")
+    kart_html = yeni
 
     menu_ogeler = "".join(f'<li class="m-menu-oge">{a}</li>' for a in p["menu_baglar"])
     giris = next((a for a in p["menu_baglar"] if 'href="/app"' in a), None)
