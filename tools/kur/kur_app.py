@@ -16,6 +16,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "tools" / "kur" / "kaynak" / "app-main-4b5f27f8.html"   # canlı recla.app/app (md5 f1115416…)
 HEDEF = KOK / "m" / "app" / "index.html"
+SITE = KOK / "tools" / "kur" / "kaynak" / "index-main-4b5f27f8.html"   # canlı recla.app ana sayfa (teşhis satırının adı buradan)
 
 # Kullanıcının 7 Eki 04:00-04:09 videosunda claude.ai yuvaları için söylediği karşılıklar (plan D3, "K" işaretli olanlar)
 KULLANICI = {
@@ -34,13 +35,16 @@ KULLANICI = {
 
 # Projeler = fabrika evreleri (yerleştirme tarifi §2; sıra EVRE-SIRASI-SONUC §5, Lead bul ilk). Ad: fişin Türkçe evre adları.
 # sm/aa: ESLEME-SONUC satırları (tarif §2 sütunları); adlar çalışma anında fabrika/SM|AA/hat-govde.json "ad" alanından (elle yazılmaz).
-# hazir: canlı /app'te kurulu ölçüldü (tarif §2 "VAR": Lead bul CA:6439 · Outreach CA:5859); öbürleri ölçülmedi → durum basılmaz.
+# hazir: canlı /app'te abonenin işletmesi için kurulu ölçüldü (Lead bul CA:6439 · Outreach CA:5859 · Ödev CA:7269). 7 Eki 22:2x ölçümü
+# öbürleri için YOK: Prototip (lead başına akış yok, "prototip" yalnız yorum) · Görüşme (Recla yapmaz, yalnız booked) · Ödeme (Stripe yalnız Recla
+# aboneliği; sold_amount_tl elle) · Teslim (onboarding abonenin Recla'ya girişi) · Upsell (haftalık rapor Recla→abone). fabrika recla.durum: hepsi
+# "ölçülmedi"; launchd app.recla.* + Robotlar/ = Recla'nın kendi iç işi, abonede kurulu değil → durum basılmaz.
 # basari: achievement = canlı statusLabel (CA:6439) sözü; para türü olmayan evrede boş.
 EVRELER = [
     ("Lead bul", ["R001", "R011", "R013", "R016"], ["A005", "A013", "A021", "A024", "A015"], True, ["yeni", "sıcak"]),
     ("Prototip", ["R003", "R015", "R047"], ["A038", "A044"], False, []),
     ("Outreach", ["R005", "R017", "R019", "R020"], ["A055", "A080", "A064", "A228", "A230"], True, ["cevap geldi", "randevu"]),
-    ("Ödev", ["R024", "R022", "R127", "R025"], ["A354", "A078", "A079", "A239", "A083"], False, []),
+    ("Ödev", ["R024", "R022", "R127", "R025"], ["A354", "A078", "A079", "A239", "A083"], True, []),   # canlı /app lead eylemi "🔬 Araştır" (CA:6684 · :7066 · :7269: site · sosyal · yorum araştırması) = R024/A354; 7 Eki 22:2x ölçüm
     ("Görüşme", ["R027", "R046", "R050", "R051"], ["A119", "A120", "A130"], False, ["randevu"]),
     ("Ödeme", ["R052", "R053"], ["A130", "A198", "A201", "A203", "A205"], False, ["kazanıldı"]),
     ("Teslim", ["R054", "R057", "R059"], ["A135", "A201", "A202", "A131", "A302", "A353"], False, []),
@@ -221,7 +225,12 @@ def bas(t):
     def evre_alt(sm, aa):
         return f'{html.escape(sm[0])} {M(fab[sm[0]])} · {html.escape(aa[0])} {M(fab[aa[0]])}'
     proje_kartlari = "".join(f'<li class="a-proje"><button type="button" class="a-proje-ic" data-git="evre-{i}"><span class="a-proje-bas"><span class="a-evre-no">{i}</span>{M(ad)}</span><span class="a-proje-alt">{evre_alt(sm, aa)}</span>{f"""<span class="a-evre-durum"><span class="a-yesil" aria-hidden="true"></span>{M("Hazır")}</span>""" if hazir else ""}</button></li>' for i, (ad, sm, aa, hazir, _) in enumerate(EVRELER, 1))
-    proje_kartlari += f'<li class="a-proje a-proje-not"><button type="button" class="a-proje-ic" data-git="yeni"><span class="a-proje-bas">{M("Müşteri kaçağı teşhisi")}</span></button></li>'   # E-2: teşhis Lead bul makinesi değil → sonda ayrı satır
+    # E-2 (şef 22:2x): teşhis Lead bul makinesi değil → sonda ayrı satır; "müşteri" geçen /app sözü kullanılmaz → canlı ana sayfanın teklif kartı adı
+    if not re.search(r">\s*Alıcı Kaçağı Teşhisi\s*<", SITE.read_text(encoding="utf-8")):
+        raise Dur("canlı ana sayfada 'Alıcı Kaçağı Teşhisi' yok")
+    kullanilan.append("Alıcı Kaçağı Teşhisi")
+    proje_kartlari += '<li class="a-proje a-proje-not"><button type="button" class="a-proje-ic" data-git="yeni"><span class="a-proje-bas">Alıcı Kaçağı Teşhisi</span></button></li>'
+
     ekran_projeler = f"""<section class="a-ekran a-ekran-projeler" data-ekran="projeler" hidden aria-label="{M('Projeler')}">
   {ust_yeni}
   <div class="a-proje-ust"><h1 class="a-proje-h1">{M('Projeler')}</h1><span class="a-proje-arac"><span class="a-ikon" aria-hidden="true">{ik["ara"]}</span><span class="a-ikon" aria-hidden="true">{ik["sirala"]}</span></span></div>
