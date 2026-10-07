@@ -331,7 +331,9 @@ def bas_html(p, t):
                     ic_ = ic_.replace(x, "", 1)
         return (f'<section class="m-kap m-liste-bolum m-ek" data-ek="{kimlik}"><div class="m-liste-izgara">'
                 f'<div class="m-liste-bas">{bas_}</div><div class="m-ek-icerik">{ic_}</div></div></section>')
-    kanit_kalan = p["kanit"]   # kanıt bölümü bütünüyle ek bölümde (başlığı dahil); liste yuvasının başlığı misyonun ilk cümlesi
+    # kanıt bölümü ek bölümde (başlığı dahil); liste yuvasının başlığı misyonun ilk cümlesi. Bağ satırı ("Robotların koşu kayıtları: …")
+    # liste satırlarına taşındı (6 bağ + adları satırlarda) → ek bölümde tekrar edilmez
+    kanit_kalan = p["kanit"].replace(oge(p["kanit"], r'<p class="bag-satiri"'), "", 1)
     teklif_kalan = teklif
     for k in kart_html:
         teklif_kalan = teklif_kalan.replace(k, "", 1)
