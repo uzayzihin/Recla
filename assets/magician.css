@@ -91,7 +91,7 @@ body.m-govde{margin:0;background:var(--m-fildisi);color:var(--m-murekkep);font-f
 .m-menu .dil button[aria-pressed="true"]{background:var(--m-murekkep);color:var(--m-fildisi-acik);border-color:var(--m-murekkep)}
 .m-menu-alt{margin-top:auto;display:flex;flex-direction:column;gap:16px;padding-top:var(--m-s8)}
 .m-menu-alt .m-dugme{position:relative;min-height:36px}
-.m-menu-alt .m-dugme::before{content:"";position:absolute;inset:-4px 0}  /* dokunma alanı 44px; görsel 36px (anthropic) */
+/* DUR-ONAR kaldırıldı (şef: referansla çelişen dokunma büyütme yapılmaz) · .m-menu-alt .m-dugme::before{content:"";position:absolute;inset:-4px 0}  ( dokunma alanı 44px; görsel 36px (anthropic) ) */
 html.m-kilit,html.m-kilit body{overflow:hidden}
 
 /* düğmeler (anthropic: 8px 16px · r8 · 15px/1 · ls −0.08px) */
@@ -143,9 +143,9 @@ html.m-kilit,html.m-kilit body{overflow:hidden}
 }
 @media screen and (min-width:1280px){:root{--m-cubuk-h:68px}}  /* [TÜRETİLDİ] 1024→58 · 1440→68; geçiş genişliği ████ (ölçülmedi) */
 /* dokunma alanı (görsel ölçü değişmez): 44px; alt bilgi satır ritmi 29px (anthropic) → 29px tam şerit (çakışmasız, WCAG 2.5.8 ≥24) */
-.m-govde .kayit-bag a,.m-govde .silik-bag,.m-govde .kayit-bag-satir a,.m-govde p>a:only-child,.m-govde code.k[tabindex],.m-govde code.k[role]{position:relative}
-.m-govde .kayit-bag a::before,.m-govde .silik-bag::before,.m-govde p>a:only-child::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
-.m-govde code.k[tabindex]::before,.m-govde code.k[role]::before{content:"";position:absolute;left:0;right:0;top:-13px;bottom:-13px}
+/* DUR-ONAR kaldırıldı (şef: referansla çelişen dokunma büyütme yapılmaz) · .m-govde .kayit-bag a,.m-govde .silik-bag,.m-govde .kayit-bag-satir a,.m-govde p>a:only-child,.m-govde code.k[tabindex],.m-govde code.k[role]{position:relative} */
+/* DUR-ONAR kaldırıldı (şef: referansla çelişen dokunma büyütme yapılmaz) · .m-govde .kayit-bag a::before,.m-govde .silik-bag::before,.m-govde p>a:only-child::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px} */
+/* DUR-ONAR kaldırıldı (şef: referansla çelişen dokunma büyütme yapılmaz) · .m-govde code.k[tabindex]::before,.m-govde code.k[role]::before{content:"";position:absolute;left:0;right:0;top:-13px;bottom:-13px} */
 html.m-kilit .m-cubuk{background:var(--m-fildisi-acik)}  /* menü açıkken çubuk panelle aynı zemin (ölçüldü: #faf9f5) */
 
 
@@ -456,13 +456,13 @@ html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi b
   .m-haber-ust .sifir span{order:0}
 }
 /* adım 3 dokunma alanları (görsel aynı): bölüm bağları, çipler, yazı sayfası yol satırı */
-.m-haber .bolum a:not(.m-dugme),.m-yazi-kategori nav.iz a{position:relative}
-.m-haber .bolum a:not(.m-dugme)::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
-.m-yazi-kategori nav.iz a::before{content:"";position:absolute;left:0;right:0;top:-13px;bottom:-13px}
-.m-govde code.k[tabindex]::before,.m-govde code.k[role]::before{top:-14px;bottom:-14px}
+/* DUR-ONAR kaldırıldı (şef: referansla çelişen dokunma büyütme yapılmaz) · .m-haber .bolum a:not(.m-dugme),.m-yazi-kategori nav.iz a{position:relative} */
+/* DUR-ONAR kaldırıldı (şef: referansla çelişen dokunma büyütme yapılmaz) · .m-haber .bolum a:not(.m-dugme)::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px} */
+/* DUR-ONAR kaldırıldı (şef: referansla çelişen dokunma büyütme yapılmaz) · .m-yazi-kategori nav.iz a::before{content:"";position:absolute;left:0;right:0;top:-13px;bottom:-13px} */
+/* DUR-ONAR kaldırıldı (şef: referansla çelişen dokunma büyütme yapılmaz) · .m-govde code.k[tabindex]::before,.m-govde code.k[role]::before{top:-14px;bottom:-14px} */
 .m-haber details>summary{position:relative;min-height:44px;display:flex;align-items:center}
 .m-haber details.tik>summary{min-height:40px}   /* görsel 40 (anthropic "See more") */
-.m-haber details.tik>summary::before{content:"";position:absolute;left:0;right:0;top:-2px;bottom:-2px}   /* dokunma 44 */
+/* DUR-ONAR kaldırıldı (şef: referansla çelişen dokunma büyütme yapılmaz) · .m-haber details.tik>summary::before{content:"";position:absolute;left:0;right:0;top:-2px;bottom:-2px}   ( dokunma 44 ) */
 
 /* DUR-ONAR WebKit: dinamik vitrin yazısı düzeni oynatmasın (yüklemede kayma 4 → 0); tek aile + 400/600/700 */
 b,strong{font-weight:700}
