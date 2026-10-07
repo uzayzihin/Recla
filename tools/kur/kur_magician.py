@@ -899,6 +899,12 @@ def main():
         print(f"DUR · {e}")
         return 2
     sayfalar = {y: capa_tasi(h) for y, h in sayfalar.items()}
+    # iOS sistem yazı tipinde U+2588 yok → "████" kutu (?) çiziliyordu (simülatör 8 Eki): metindeki her koşu sarmalanır, blok CSS ile çizilir;
+    # karakter DOM'da kalır (içerik eşitliği). Betik/stil ve öznitelik içi dokunulmaz.
+    def maske(h):
+        parca = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)", h, flags=re.S)
+        return "".join(p_ if (p_.startswith("<") or "█" not in p_) else re.sub(r"█+", lambda m: f'<span class="m-maske">{m.group(0)}</span>', p_) for p_ in parca)
+    sayfalar = {y: maske(h) for y, h in sayfalar.items()}
     # iki noktasız giriş sözü (k38s): sözlüklerdeki k38 değerinden türetilir, yeni metin yok
     sayfalar = {y: re.sub(r'"k38": "([^"]*?):"', lambda m: f'"k38": "{m.group(1)}:", "k38s": "{m.group(1)}"', h) if 'data-i18n="k38s"' in h else h for y, h in sayfalar.items()}
     # alt bilgi "Son güncelleme": canlının 5 Ekim etiketi değil, bu sayfaların basım günü (üretecin koştuğu gün, İstanbul); simülatör 2. tur
