@@ -12523,6 +12523,13 @@ _OKUMA_ICE = len(_OKUMA)                                   # içe aktarma anın�
 
 
 if __name__ == "__main__":
+    def _ders_hatasi_(tur_, e_, iz_):
+        # Yakalanmayan DersCozulemedi (ör. kilit defterinde 'iki aday'): Python izi basılmaz, tek satır Türkçe hata; çıkış kodu 1 kalır.
+        if issubclass(tur_, DersCozulemedi):
+            sys.stderr.write("kur_musteri DURDU: %s (ders klasörü kimlikle tek yere çözülmeli)\n" % " ".join(str(e_).split()))
+        else:
+            sys.__excepthook__(tur_, e_, iz_)
+    sys.excepthook = _ders_hatasi_
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
     slug = arg[0] if arg else "supervise"
     kilit_yaz = [a.partition("=")[2] for a in sys.argv[1:] if a == "--kilit-yaz" or a.startswith("--kilit-yaz=")]
