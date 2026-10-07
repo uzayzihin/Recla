@@ -32,6 +32,33 @@ KULLANICI = {
 }
 
 
+# Projeler = fabrika evreleri (yerleştirme tarifi §2; sıra EVRE-SIRASI-SONUC §5, Lead bul ilk). Ad: fişin Türkçe evre adları.
+# sm/aa: ESLEME-SONUC satırları (tarif §2 sütunları); adlar çalışma anında fabrika/SM|AA/hat-govde.json "ad" alanından (elle yazılmaz).
+# hazir: canlı /app'te kurulu ölçüldü (tarif §2 "VAR": Lead bul CA:6439 · Outreach CA:5859); öbürleri ölçülmedi → durum basılmaz.
+# basari: achievement = canlı statusLabel (CA:6439) sözü; para türü olmayan evrede boş.
+EVRELER = [
+    ("Lead bul", ["R001", "R011", "R013", "R016"], ["A005", "A013", "A021", "A024", "A015"], True, ["yeni", "sıcak"]),
+    ("Prototip", ["R003", "R015", "R047"], ["A038", "A044"], False, []),
+    ("Outreach", ["R005", "R017", "R019", "R020"], ["A055", "A080", "A064", "A228", "A230"], True, ["cevap geldi", "randevu"]),
+    ("Ödev", ["R024", "R022", "R127", "R025"], ["A354", "A078", "A079", "A239", "A083"], False, []),
+    ("Görüşme", ["R027", "R046", "R050", "R051"], ["A119", "A120", "A130"], False, ["randevu"]),
+    ("Ödeme", ["R052", "R053"], ["A130", "A198", "A201", "A203", "A205"], False, ["kazanıldı"]),
+    ("Teslim", ["R054", "R057", "R059"], ["A135", "A201", "A202", "A131", "A302", "A353"], False, []),
+    ("Upsell", ["R121", "R122", "R124", "R145"], ["A343", "A157", "A353", "A196", "A051", "A136"], False, ["kazanıldı"]),
+]
+DERS = {ad: "fiş 20261007-2038 / EVRE-SIRASI-SONUC §5 evre adı" for ad, *_ in EVRELER}
+FABRIKA = KOK.parents[1] / "Bilinc" / "motor-ders" / "fabrika"
+
+
+def fabrika_adlari():
+    import json
+    ad = {}
+    for hat in ("SM", "AA"):
+        for r in json.loads((FABRIKA / hat / "hat-govde.json").read_text(encoding="utf-8"))["robotlar"]:
+            ad[r["id"]] = r["ad"]
+    return ad
+
+
 class Dur(Exception):
     pass
 
@@ -40,17 +67,49 @@ def canli_metinler(t):
     govde = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", "", t, flags=re.S)
     m = {html.unescape(x).strip() for x in re.sub(r"<[^>]+>", "\n", govde).split("\n") if x.strip()}
     m |= {html.unescape(x) for x in re.findall(r'(?:placeholder|aria-label)="([^"]*)"', t)}
-    m |= set(re.findall(r'"([^"\n]{2,80})"', "".join(re.findall(r"<script\b[^>]*>(.*?)</script>", t, re.S))))   # betikteki dizgeler
+    bet = "".join(re.findall(r"<script\b[^>]*>(.*?)</script>", t, re.S))
+    m |= set(re.findall(r'"([^"\n]{2,80})"', bet))   # betikteki dizgeler
+    m |= {x.replace("\\'", "'") for x in re.findall(r"'((?:[^'\\\n]|\\.){2,200})'", bet)}   # tek tırnaklı (giriş kapısı · sistem kataloğu)
+    m |= {x.strip() for x in re.findall(r">([^<>`$]{2,200})<", bet) if x.strip()}            # şablon içi metin parçaları
     return m
 
 
+def canli_kapi(t):
+    """RC_GIRIS_EKRANLARI nesnesini canlı kaynaktan ayrıştırır: anahtar → (başlık, özet, [(madde, açıklama)])."""
+    g = re.search(r"const RC_GIRIS_EKRANLARI = \{(.*?)\n\};", t, re.S).group(1)
+    s = lambda x: x.replace("\\'", "'")
+    kapi = {}
+    for m in re.finditer(r"\n  (\w+): \{\n    baslik: '((?:[^'\\]|\\.)*)',\n    ozet: '((?:[^'\\]|\\.)*)',\n    maddeler: \[(.*?)\],\n  \}", g, re.S):
+        kapi[m.group(1)] = (s(m.group(2)), s(m.group(3)), [(s(a), s(b)) for a, b in re.findall(r"\['((?:[^'\\]|\\.)*)', '((?:[^'\\]|\\.)*)'\]", m.group(4))])
+    for k in ("sistemler", "rapor", "onay", "musteri"):
+        if k not in kapi:
+            raise Dur(f"canlı giriş kapısı yok: {k}")
+    return kapi
+
+
+def canli_katalog(t):
+    g = re.search(r"const catalog = \[(.*?)\];", t, re.S).group(1)
+    return re.findall(r"name: '([^']+)', desc: '([^']+)'", g)
+
+
 def bas(t):
+    global KAPI, KATALOG
+    KAPI, KATALOG = canli_kapi(t), canli_katalog(t)
     var = canli_metinler(t)
     kullanilan = []
 
+    fab = fabrika_adlari()
+
+    def kaynakta(x):
+        """canlı kaynakta tırnak/etiket sınırları arasında birebir (tek tırnaklı dizgede kesme işareti \\' yazılır)"""
+        for c in {x, x.replace("'", "\\'"), html.escape(x, quote=False)}:
+            if re.search(r"[\"'`>]\s*" + re.escape(c) + r"\s*[\"'`<]", t):
+                return True
+        return False
+
     def M(x):
-        """Görünür metin: canlı /app'te birebir ya da kullanıcı listesinde; değilse DUR."""
-        if x not in var and x not in KULLANICI:
+        """Görünür metin: canlı /app'te birebir ya da kullanıcı listesinde ya da ders evre adı / fabrika özel adı; değilse DUR."""
+        if x not in var and x not in KULLANICI and x not in DERS and x not in fab.values() and not kaynakta(x):
             raise Dur(f"metin canlı /app'te yok: {x!r}")
         kullanilan.append(x)
         return html.escape(x)
@@ -78,6 +137,8 @@ def bas(t):
         "sag": '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         "kopya": '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="6.5" y="6.5" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M13.5 6.5v-2a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 4.5V12A1.5 1.5 0 0 0 5 13.5h1.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
     }
+    ik["geri"] = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    kapi_not = f'{M("Girişten sonra bu ekran")} <b>{M("kendi verinle")}</b> {M("dolar. Sahte örnek göstermiyoruz.")}'   # canlı rcGirisKapisi notu, birebir
     logo = ('<img class="a-logo a-logo-acik" src="/prototip/recla-logo-ana-acik.svg" alt="" width="24" height="24">'
             '<img class="a-logo a-logo-koyu" src="/prototip/recla-logo-ana.svg" alt="" width="24" height="24">')   # zemine göre (marka kuralı)
 
@@ -94,18 +155,18 @@ def bas(t):
   <div class="a-cekmece-ust">
     <button type="button" class="a-ikon" data-cekmece-kapat aria-label="{M('Kapat')}">{ik["kapat"]}</button>
     <span class="a-marka">{M('Recla')}</span>
-    <div class="a-kip" role="group"><button type="button" class="a-kip-dugme a-kip-acik" aria-pressed="true" aria-label="{M('Sohbet')}">{ik["sohbet"]}</button><button type="button" class="a-kip-dugme" aria-pressed="false" aria-label="{M('Sistemler')}" data-git="projeler">{ik["kod"]}</button></div>
+    <div class="a-kip" role="group"><button type="button" class="a-kip-dugme a-kip-acik" aria-pressed="true" aria-label="{M('Sohbet')}">{ik["sohbet"]}</button><button type="button" class="a-kip-dugme" aria-pressed="false" aria-label="{M('Sistemler')}" data-git="sistemler">{ik["kod"]}</button></div>
   </div>
   <label class="a-arama">{ik["ara"]}<input type="search" placeholder="{M('Ara')}" aria-label="{M('Ara')}" data-arama></label>
   <nav class="a-cekmece-kaydir">
     <div class="a-satirlar">
       {satir("arti", "Yeni sohbet", "yeni", secili=True)}
       {satir("proje", "Projeler", "projeler")}
-      {satir("rapor", "Raporlar")}
-      {satir("sistem", "Sistemler")}
-      {satir("onay", "Onay", nokta=True)}
-      {satir("musteri", "Müşteriler")}
-      {satir("bag", "Bağlantılar")}
+      {satir("rapor", "Raporlar", "raporlar")}
+      {satir("sistem", "Sistemler", "sistemler")}
+      {satir("onay", "Onay", "onay", nokta=True)}
+      {satir("musteri", "Müşteriler", "musteriler")}
+      {satir("bag", "Bağlantılar", "baglantilar")}
     </div>
     <div class="a-grup"><div class="a-grup-bas">{M('Robotlar')}</div>
       {"".join(f'<button type="button" class="a-satir a-satir-yalin" data-git="sohbet" data-robot="{html.escape(ad)}"><span class="a-satir-simge">{ik["sohbet"]}</span><span class="a-satir-ad">{M(ad)}</span></button>' for ad, _ in robotlar)}
@@ -140,7 +201,7 @@ def bas(t):
   {ust_yeni}
   <div class="a-yeni-orta">
     <h1 class="a-selam">{logo}<span>{M('Bugün ne yapalım?')}</span></h1>
-    <div class="a-son" data-aktif-ana hidden><h2 class="a-son-bas">{M('Aktif İşler')}</h2><ul class="a-son-liste" data-aktif-ana-liste></ul></div>
+    <div class="a-son" data-aktif-ana><h2 class="a-son-bas">{M('Aktif İşler')}</h2><ul class="a-son-liste" data-aktif-ana-liste></ul><p class="a-son-bos" data-aktif-bos>{kapi_not}</p></div>
   </div>
   {kutu("Recla'ya yaz...", False)}
 </section>"""
@@ -157,12 +218,57 @@ def bas(t):
   {kutu("Recla'ya yaz...", True)}
 </section>"""
 
-    proje_kartlari = "".join(f'<li class="a-proje"><button type="button" class="a-proje-ic" data-git="sohbet" data-robot="{html.escape(ad)}"><span class="a-proje-bas">{M(ad)}</span><span class="a-proje-alt">{M(alt)}</span></button><span class="a-ikon a-proje-menu" aria-hidden="true">{ik["nokta3"]}</span></li>' for ad, alt in robotlar)
+    def evre_alt(sm, aa):
+        return f'{html.escape(sm[0])} {M(fab[sm[0]])} · {html.escape(aa[0])} {M(fab[aa[0]])}'
+    proje_kartlari = "".join(f'<li class="a-proje"><button type="button" class="a-proje-ic" data-git="evre-{i}"><span class="a-proje-bas"><span class="a-evre-no">{i}</span>{M(ad)}</span><span class="a-proje-alt">{evre_alt(sm, aa)}</span>{f"""<span class="a-evre-durum"><span class="a-yesil" aria-hidden="true"></span>{M("Hazır")}</span>""" if hazir else ""}</button></li>' for i, (ad, sm, aa, hazir, _) in enumerate(EVRELER, 1))
+    proje_kartlari += f'<li class="a-proje a-proje-not"><button type="button" class="a-proje-ic" data-git="yeni"><span class="a-proje-bas">{M("Müşteri kaçağı teşhisi")}</span></button></li>'   # E-2: teşhis Lead bul makinesi değil → sonda ayrı satır
     ekran_projeler = f"""<section class="a-ekran a-ekran-projeler" data-ekran="projeler" hidden aria-label="{M('Projeler')}">
   {ust_yeni}
-  <div class="a-proje-ust"><h1 class="a-proje-h1">{M('Projeler')}</h1><span class="a-proje-arac"><span class="a-ikon" aria-hidden="true">{ik["ara"]}</span><span class="a-ikon" aria-hidden="true">{ik["sirala"]}</span><button type="button" class="a-koyu-dugme" data-git="yeni">{M('+ Yeni iş')}</button></span></div>
+  <div class="a-proje-ust"><h1 class="a-proje-h1">{M('Projeler')}</h1><span class="a-proje-arac"><span class="a-ikon" aria-hidden="true">{ik["ara"]}</span><span class="a-ikon" aria-hidden="true">{ik["sirala"]}</span></span></div>
   <ul class="a-proje-liste">{proje_kartlari}</ul>
 </section>"""
+
+    def kapi(anahtar):
+        """canlı /app'in oturumsuz giriş kapısı (rcGirisKapisi · RC_GIRIS_EKRANLARI): özet + maddeler + not + Google düğmesi; metin birebir."""
+        e = KAPI[anahtar]
+        maddeler = "".join(f'<li><b>{M(b_)}</b><span>{M(a_)}</span></li>' for b_, a_ in e[2])
+        return (f'<div class="a-kapi"><p class="a-kapi-ozet">{M(e[1])}</p>{f"""<ul class="a-kapi-liste">{maddeler}</ul>""" if maddeler else ""}'
+                f'<a class="a-koyu-dugme a-kapi-dugme" href="/app">{M("Google ile devam et")}</a><p class="a-kapi-not">{kapi_not}</p></div>')
+
+    def liste_ekran(ad, baslik, ic_):
+        return f"""<section class="a-ekran a-ekran-liste" data-ekran="{ad}" hidden aria-label="{baslik}">
+  {ust_yeni}
+  <div class="a-proje-ust"><h1 class="a-proje-h1">{baslik}</h1></div>
+  <div class="a-liste-govde">{ic_}</div>
+</section>"""
+
+    def evre_ekran(i, ad, sm, aa, hazir, basari):
+        sat = lambda ids: "".join(f'<li class="a-evre-satir"><span class="a-evre-kod">{html.escape(k)}</span><span>{M(fab[k])}</span></li>' for k in ids)
+        ust = f"""<header class="a-ust"><button type="button" class="a-ikon" data-git="projeler" aria-label="{M('Geri')}">{ik["geri"]}</button><span class="a-ust-bosluk"></span></header>"""
+        durum = f'<p class="a-evre-durum"><span class="a-yesil" aria-hidden="true"></span>{M("Hazır")}</p>' if hazir else ""
+        bas_ = f'<div class="a-evre-basari">{"".join(f"<span class=a-cip>{M(x)}</span>" for x in basari)}</div>' if basari else ""
+        return f"""<section class="a-ekran a-ekran-liste a-ekran-evre" data-ekran="evre-{i}" hidden aria-label="{M(ad)}">
+  {ust}
+  <div class="a-proje-ust"><h1 class="a-proje-h1"><span class="a-evre-no">{i}</span>{M(ad)}</h1></div>
+  <div class="a-liste-govde">{durum}
+    <h2 class="a-grup-bas">{M('Strategic Marketing')}</h2><ul class="a-evre-liste">{sat(sm)}</ul>
+    <h2 class="a-grup-bas">{M('AI Automation')}</h2><ul class="a-evre-liste">{sat(aa)}</ul>
+    {bas_}{f'<p class="a-kapi-not">{kapi_not}</p>' if basari else ""}
+  </div>
+</section>"""
+
+    ekran_evreler = "\n".join(evre_ekran(i, *e) for i, e in enumerate(EVRELER, 1))
+    katalog = "".join(f'<li class="a-evre-satir a-iki-satir"><b>{M(ad)}</b><span>{M(ac)}</span></li>' for ad, ac in KATALOG)
+    ekran_sistemler = liste_ekran("sistemler", M("Sistemler"), kapi("sistemler") + f'<ul class="a-evre-liste a-katalog">{katalog}</ul>')
+    ekran_raporlar = liste_ekran("raporlar", M("Raporlar"), kapi("rapor"))
+    ekran_onay = liste_ekran("onay", M("Onay"), kapi("onay"))
+    ekran_musteri = liste_ekran("musteriler", M("Müşteriler"), kapi("musteri"))
+    baglar = (f'<li class="a-evre-satir a-iki-satir"><b>{M("Website")}</b></li>'
+              f'<li class="a-evre-satir a-iki-satir"><b>{M("Google Business")}</b></li>'
+              f'<li class="a-evre-satir a-iki-satir"><b>{M("Gmail bağla")}</b></li>'
+              f'<li class="a-evre-satir a-iki-satir"><b>{M("WhatsApp")}</b><span>{M("WhatsApp bağlama: 360dialog kayıt akışı yakında.")}</span></li>'
+              f'<li class="a-evre-satir a-iki-satir"><b>{M("Instagram")}</b><span>{M("Instagram bağlama: Meta App Review onayından sonra açılır.")}</span></li>')
+    ekran_baglantilar = liste_ekran("baglantilar", M("Bağlantılar"), f'<ul class="a-evre-liste">{baglar}</ul><p class="a-kapi-not">{kapi_not}</p>')
 
     sayfa = lambda ad, ic_, etiket: f'<div class="a-sayfa" data-sayfa="{ad}" role="dialog" aria-modal="true" aria-label="{etiket}" hidden><div class="a-sayfa-ortu" data-sayfa-kapat></div><div class="a-sayfa-kutu"><div class="a-tutamak" aria-hidden="true"></div>{ic_}</div></div>'
     profil = sayfa("profil", f"""<div class="a-sayfa-grup">{"".join(f'<button type="button" class="a-sayfa-satir">{M(x)}</button>' for x in ("Hesap", "Profil", "Faturalama"))}</div>
@@ -192,6 +298,12 @@ def bas(t):
 {ekran_yeni}
 {ekran_sohbet}
 {ekran_projeler}
+{ekran_evreler}
+{ekran_sistemler}
+{ekran_raporlar}
+{ekran_onay}
+{ekran_musteri}
+{ekran_baglantilar}
 </main>
 </div>
 {profil}

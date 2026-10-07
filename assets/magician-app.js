@@ -116,8 +116,8 @@
     isler.unshift({ tr: metin, zaman: new Date().toISOString(), yerel: true }); aktifCiz();
   }
 
-  /* ── Aktif İşler (referans "Jump back in" + tarih gruplu geçmiş): veri = sitenin canlı hareket kaydı (/robots/hareket.json, gerçek koşular)
-     + bu oturumda gönderilenler; uydurma satır yok. Ana ekranda en son 1 iş, çekmecede tarihe göre gruplu ── */
+  /* ── Aktif İşler (referans "Jump back in" + tarih gruplu geçmiş): veri = abonenin işletme verisi (oturumla) + bu oturumda gönderilenler;
+     uydurma satır yok. Ana ekranda en son 1 iş, çekmecede tarihe göre gruplu ── */
   var isler = [], tarihB = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" }), saatB = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
   function isSatiri(is, ana) {
     var b = d.createElement("button"); b.type = "button"; b.setAttribute("data-git", "sohbet");
@@ -132,7 +132,7 @@
   function aktifCiz() {
     var ana = d.querySelector("[data-aktif-ana]"), anaL = d.querySelector("[data-aktif-ana-liste]"), ck = d.querySelector("[data-aktif-cekmece]");
     if (!isler.length) return;
-    if (ana && anaL) { anaL.innerHTML = ""; var li = d.createElement("li"); li.appendChild(isSatiri(isler[0], true)); anaL.appendChild(li); ana.hidden = false; }
+    if (ana && anaL) { anaL.innerHTML = ""; var li = d.createElement("li"); li.appendChild(isSatiri(isler[0], true)); anaL.appendChild(li); ana.hidden = false; var bos = ana.querySelector("[data-aktif-bos]"); if (bos) bos.hidden = true; }
     requestAnimationFrame(vvYaz);
     if (ck) {
       ck.innerHTML = "";   // referans: tarih grupları doğrudan (üstte ayrı "Recents" başlığı yok)
@@ -144,11 +144,8 @@
       });
     }
   }
-  if (window.fetch) fetch("/robots/hareket.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-    if (!j || !j.son) return;
-    var tekil = {}; j.son.forEach(function (x) { var a = x.tr + "|" + x.zaman.slice(0, 13); if (!tekil[a] && x.tr) { tekil[a] = 1; isler.push({ tr: x.tr, zaman: x.zaman }); } });
-    isler.sort(function (a, b) { return a.zaman < b.zaman ? 1 : -1; }); aktifCiz();
-  }).catch(function () {});
+  // Recla'nın iç hareketi (/robots/hareket.json) aboneye gösterilmez (yerleştirme tarifi §3 · şef kuralı 2): Aktif İşler = abonenin kendi
+  // işletme verisi; oturum yok → canlı giriş kapısının notu (boş durum) + bu oturumda gönderilenler. Sahte satır yok.
 
   /* ── sohbet eylem satırı: Kopyala (canlı /app metni) + saat ── */
   var zEl = d.querySelector("[data-zaman]"); if (zEl) { var simdi = new Date(); zEl.textContent = saatB.format(simdi); zEl.setAttribute("datetime", simdi.toISOString()); }
