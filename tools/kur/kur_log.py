@@ -567,7 +567,7 @@ def oku_organizasyon():
         z = re.match(r"^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)", d["zaman"])
         if not z:
             raise LogDurdu("zaman biçimi: %r" % d["zaman"])
-        if d["pr"] is None:
+        if d["pr"] in (None, ""):                                  # PR'sız denetim (pr=null/boş): numara basılmaz (kur_kosu ile aynı)
             tur = ("numarasız bir değişiklik fişiyle karşılaştırıldı", "an unnumbered change checked against its brief")
         else:
             pr = int(d["pr"])
