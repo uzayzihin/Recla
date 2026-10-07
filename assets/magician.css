@@ -547,3 +547,19 @@ html .m-kart .m-kart-sol .m-kart-p:first-of-type::before,html .m-kart .m-kart-so
 .m-kart .m-kart-p~.m-kart-p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
 /* soğuk göz 1. ek (8): alt bilgi logosu referans yüksekliği 32 px */
 .m-alt-marka img{width:32px;height:32px}
+
+/* ══ şef kararı B (7 Eki): metin canlı main'den · canlının Kaynak İzi çipi metinsiz (data-k) + üçgen işaret; misyon şeması svg sınıfları ══ */
+code.k[data-k]{padding:2px 6px}
+code.k[data-k]::before{content:"";display:inline-block;width:7px;height:9px;background:currentColor;clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
+.m-meta-grup{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.m-meta-grup code.k[data-k]{padding:2px 6px;border-radius:var(--m-r-kucuk);background:var(--m-cizgi);font:400 12px/16px var(--m-sans);text-decoration:none;color:var(--m-murekkep-acik)}
+.sema{display:block;width:100%;max-width:360px;height:auto;margin:16px auto 0;overflow:visible}
+.sema text{font-family:var(--m-sans);font-size:13px;fill:var(--m-murekkep)}
+.sema .ad{font-weight:600;font-size:13px}
+.sema .not{fill:var(--m-murekkep-acik);font-size:12px}
+.sema .hat{fill:none;stroke:var(--m-kil);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sema .dugum{fill:var(--m-fildisi-acik);stroke:var(--m-murekkep);stroke-width:1.5}
+.sema .dugum.robot{stroke:var(--m-kil)}
+.sema-alt{margin:8px auto 0;max-width:360px;font:400 13px/18px var(--m-sans);color:var(--m-murekkep-acik)}
+.m-alt-marka-alt{margin:8px 0 0;font:400 12px/16px var(--m-sans);color:var(--m-bulut)}
+.sohbet-dugmesi{transition:opacity .2s ease}.sohbet-dugmesi.m-sohbet-gizli{opacity:0;pointer-events:none}
