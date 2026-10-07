@@ -265,6 +265,30 @@ b.addEventListener("click",function(){ac(p.hidden);});
 p.querySelector("[data-kapat]").addEventListener("click",function(){ac(false);b.focus();});
 p.querySelector("a").addEventListener("click",function(){ac(false);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){ac(false);b.focus();}});})();</script>
+<script>(function(){var s=document.querySelector("[data-ek=\"calisan\"]");if(!s)return;
+s.querySelectorAll(".serit-robot").forEach(function(li,i){li.style.setProperty("--s",i);});
+var ADLAR={"site": ["Site robotu", "Site robot"], "satis": ["Satış robotu", "Sales robot"], "kurulum": ["Kurulum robotu", "Build robot"], "organizasyon": ["Organizasyon robotu", "Organization robot"], "birlestirme": ["Birleştirme robotu", "Merge robot"], "yayin": ["Yayın robotu", "Release robot"], "akis": ["Akış robotu", "Flow robot"], "insan": ["İnsan", "Human"], "musteri-bulma": ["Aday bulma robotu", "Lead-finding robot"]},gor=false,sonAn={};
+function en(){return document.documentElement.lang==="en";}
+function once(z){var dk=Math.max(0,Math.round((Date.now()-new Date(z).getTime())/60000));
+ if(dk<60)return en()?dk+" min ago":dk+" dk önce";var sa=Math.round(dk/60);if(sa<48)return en()?sa+" h ago":sa+" sa önce";var g=Math.round(sa/24);return en()?g+" days ago":g+" gün önce";}
+function uygula(d){if(!d||!d.sayac||!d.son)return;var r=d.sayac.robot||{},enc=1;
+ s.querySelectorAll(".serit-robot").forEach(function(li){var k=li.getAttribute("data-robot");enc=Math.max(enc,+(r[k]||0));});
+ s.querySelectorAll(".serit-robot").forEach(function(li){var k=li.getAttribute("data-robot"),n=+(r[k]||0);
+  li.querySelector("[data-sayi]").textContent=n;li.querySelector(".cubuk i").style.setProperty("--y",Math.round(100*n/enc)+"%");
+  var sat=null;for(var i=0;i<d.son.length;i++){if(d.son[i].robot===k){sat=d.son[i];break;}}
+  var el=li.querySelector("[data-son]");
+  if(sat){el.textContent=once(sat.zaman)+" · "+(en()?sat.en:sat.tr);var yeni=Date.now()-new Date(sat.zaman).getTime()<864e5;li.classList.toggle("son24",yeni);
+   if(sonAn[k]&&sonAn[k]!==sat.zaman){li.classList.remove("nabiz");void li.offsetWidth;li.classList.add("nabiz");}sonAn[k]=sat.zaman;}
+  else{el.textContent="";li.classList.remove("son24");}});
+ var dur=s.querySelector("[data-durum]"),y=s.querySelector("[data-durum-yazi]"),dk=(Date.now()-new Date(d.son_yazim).getTime())/60000;
+ dur.classList.toggle("canli",dk<=60);dur.classList.toggle("durdu",dk>60);
+ var zs=0;(d.son||[]).forEach(function(r){var t=Date.parse(r&&r.zaman);if(t>zs)zs=t;});var zk=new Date(zs||d.son_yazim);y.textContent=(en()?(dk<=60?"live · last write ":"last record ")+once(d.son_yazim):"Son kayıt: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(zk)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(zk))+" · "+(en()?d.sayac.g7+" rows in 7 days":"7 günde "+d.sayac.g7+" satır");
+ if(!gor){gor=true;requestAnimationFrame(function(){s.classList.add("akti");});}}
+function cek(){fetch("/robots/hareket.json",{headers:{Accept:"application/json"}}).then(function(x){return x.ok?x.json():null;}).then(uygula).catch(function(){s.classList.add("akti");});}
+function basla(){cek();setInterval(function(){if(!document.hidden)cek();},300000);}
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){io.disconnect();basla();}},{rootMargin:"0px 0px -10% 0px"});io.observe(s);}else basla();
+setTimeout(function(){s.classList.add("akti");},4000);
+var eski=window.RC_CANLI_YENILE;window.RC_CANLI_YENILE=function(){if(eski)eski();cek();};})();</script>
 <script src="/teshis/prototip-form.js" defer></script>
 <script src="/assets/gsap/gsap.min.js" defer></script>
 <script src="/assets/gsap/TextPlugin.min.js" defer></script>

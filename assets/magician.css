@@ -99,7 +99,7 @@ html.m-kilit,html.m-kilit body{overflow:hidden}
 .m-dugme-kil{background:var(--m-kil);color:var(--m-fildisi-acik)!important}
 .m-dugme-cizgi{border-color:var(--m-cizgi);color:var(--m-murekkep)}
 .m-dugme-koyu{background:var(--m-murekkep);color:var(--m-fildisi-acik)!important;border-color:var(--m-murekkep)}
-.m-dugme-koyu:hover{background:var(--m-murekkep-orta)}
+@media (hover:hover){.m-dugme-koyu:hover{background:var(--m-murekkep-orta)}}   /* iOS: dokunulan düğme kaydırmadan sonra hover renginde kalıyordu (simülatör Y5) */
 
 /* ── hero: h1 sans 700 (akışkan) + giriş paragrafı serif 24/1.4 ── */
 .m-hero{padding-top:var(--m-bosluk-ana);padding-bottom:var(--m-bosluk-kucuk)}  /* main üstte · bump + small altta */
@@ -236,7 +236,7 @@ html.m-kilit.m-sayfa-ana .m-cubuk-zemin{background:var(--m-fildisi-acik)}
 .m-alt-oge{display:flex;flex-direction:row;padding:4px 0 8px}
 .m-alt-bag{text-decoration:none;color:var(--m-bulut)}
 .m-alt-metin{font:400 12px/16px var(--m-sans);color:var(--m-bulut)}
-.m-alt-bag:hover .m-alt-metin{color:var(--m-fildisi-acik)}
+@media (hover:hover){.m-alt-bag:hover .m-alt-metin{color:var(--m-fildisi-acik)}}   /* iOS: dokunulan düğme kaydırmadan sonra hover renginde kalıyordu (simülatör Y5) */
 .m-alt-dil .dil{display:flex;gap:8px;align-items:center;color:var(--m-bulut)}
 .m-alt-dil .dil button{background:none;border:0;color:var(--m-bulut);font:400 12px/16px var(--m-sans);padding:0;cursor:pointer}
 .m-alt-dil .dil button[aria-pressed="true"]{color:var(--m-fildisi-acik)}
@@ -662,3 +662,18 @@ html.m-kilit .h-cubuk{box-shadow:0 var(--h-ince) 0 var(--h-cizgi)}
 .sema .sayi{font-size:12px;fill:var(--m-murekkep-acik);font-variant-numeric:tabular-nums}
 /* sohbet düğmesi işareti svg (img kuralı tutmuyordu → boyutsuz svg daireden taşıyordu; canlıdaki ölçü) */
 .sohbet-dugmesi svg{width:22px;height:28px;flex:none}
+/* menü açıkken üst bar sabit: html/body overflow:hidden yapışkan barı kaydırılmamış gövdeye bağlıyor, kaydırılmış sayfada bar görüş dışına düşüyordu (iOS simülatör Y1; logo + X her konumda) */
+html.m-kilit .m-cubuk,html.m-kilit .h-cubuk{position:fixed;top:0;left:0;right:0}
+/* simülatör denetçisi Y2/Y3: kart ilk paragrafı tam (referans kartları kesmez); 4 satır kesme "…" ve "durur.…" basıyordu */
+html .m-kart .m-kart-sol .m-kart-p:first-of-type{display:block!important;-webkit-line-clamp:unset;overflow:visible}
+/* GEO başlığı logo üçgeni (simülatör: yazıya bitişik, yazı hizasından yukarıda): flex/gap tutmuyordu → satır içi; viewBox 0 0 5 4'ün
+   soldaki boş 2/5'i negatif kenarla dışarı, üçgen tabanı yazı tabanında, yükseklik ≈ büyük harf boyu; logo işaretine dokunulmaz */
+.m-ek .kimlik-kutu{display:block}
+.m-ek .kimlik-kutu svg{display:inline-block;width:1.17em;height:.93em;margin:0 .3em 0 -.47em;vertical-align:baseline}
+code.k.m-bagli{margin-left:.3em}   /* boşluk yerine (U+2060 ile önceki kelimeye bağlı çip) */
+/* vitrin: durağanken sahne gizli (üst üste 0); oynatırken sahne tam, başlık + durum satırı çekilir, anlatım (alt yazı) ve düğme kalır */
+.m-vitrin.m-metin-acik .m-vitrin-sahne canvas{opacity:0}
+.m-vitrin.m-metin-acik.m-oynuyor .m-vitrin-sahne canvas{opacity:1}
+.m-vitrin.m-oynuyor [data-scroll="title"],.m-vitrin.m-oynuyor .m-vitrin-durum{opacity:0!important;transition:opacity .4s ease}
+/* simülatör denetçisi: ilk ekran alt notu paragrafa bitişik görünüyordu (12 px, 22→13 px geçişi) → 16 px */
+.m-hero-alt .ne-olur{margin-top:16px}

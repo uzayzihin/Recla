@@ -103,7 +103,11 @@
     metin = (metin || "").trim(); if (!metin) return;
     git("sohbet");
     var m = d.querySelector("[data-mesajlar]"), b = d.createElement("div");
-    b.className = "a-balon"; b.textContent = metin; m.appendChild(b); m.scrollTop = m.scrollHeight;
+    b.className = "a-balon"; b.textContent = metin; m.appendChild(b);
+    // prototipte robot bağlantısı yok: canlı /app'in hata kalıbı ("Hata GİZLENMEZ" · bot balonu "Robota ulaşılamadı: " + sebep;
+    // sebep canlıdaki "İptal: bağlantı yok" sözünden). Uydurma cevap yok, sonsuz "düşünüyor" yok (simülatör denetçisi: 60 sn+ cevapsız)
+    var c = d.createElement("div"); c.className = "a-cevap a-cevap-hata"; c.setAttribute("role", "status"); c.textContent = "Robota ulaşılamadı: bağlantı yok"; m.appendChild(c);
+    m.scrollTop = m.scrollHeight;
     isler.unshift({ tr: metin, zaman: new Date().toISOString(), yerel: true }); aktifCiz();
   }
 

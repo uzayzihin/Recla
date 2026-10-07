@@ -155,6 +155,13 @@ def parcala_ana(t, dal):
     if not sohbet:
         raise Dur("sohbet betiği ayrılamadı")
     p["b_sohbet"] = "<script>" + sohbet.group(0) + "</script>"
+    # #calisan canlı şeridi: daldaki betik /robots/hareket.json'dan sayaçları ve "Son kayıt" yazısını basar; taşınmayınca
+    # 24 Eyl "Basım anı" kalıyordu (iOS simülatör denetçisi Y4: aynı olgu iki tarih). Seçici /m/ ek bölümüne uyarlanır.
+    bc = betik(dal, 'querySelector("[data-calisan]")')
+    calisan = re.search(r'\(function\(\)\{var s=document\.querySelector\("\[data-calisan\]"\).*?window\.RC_CANLI_YENILE=function\(\)\{if\(eski\)eski\(\);cek\(\);\};\}\)\(\);', bc, re.S)
+    if not calisan:
+        raise Dur("calisan betiği ayrılamadı")
+    p["b_calisan"] = "<script>" + calisan.group(0).replace('[data-calisan]', '[data-ek=\\"calisan\\"]', 1) + "</script>"
     return p
 
 
@@ -440,6 +447,7 @@ def bas_html(p, t):
 {p["b_dil"]}
 {p["b_belir"]}
 {p["b_sohbet"]}
+{p["b_calisan"]}
 <script src="/teshis/prototip-form.js" defer></script>
 {gsap_betikleri()}<script src="/assets/magician.js" defer></script>
 </body>

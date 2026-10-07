@@ -53,6 +53,13 @@
     if (devam && liste) devam.addEventListener("toggle", function () { liste.classList.toggle("m-n-tum", devam.open); });
   }
 
+  /* ── Kaynak İzi çipi önceki kelimeye bağlı (simülatör Y6: satır sonunda tek başına alt satıra düşüyordu): araya giren boşluk
+     U+2060 (kelime birleştirici, satır kırılmaz) olur, görsel aralık CSS kenarından; i18n yalnız span içini değiştirir, bu düğüm dışarıda ── */
+  d.querySelectorAll("code.k[data-k]").forEach(function (c) {
+    var o = c.previousSibling;
+    if (o && o.nodeType === 3 && /^\s+$/.test(o.nodeValue) && o.previousSibling) { o.nodeValue = "\u2060"; c.classList.add("m-bagli"); }
+  });
+
   /* ── yüzen sohbet düğmesi (içerik kaybı 0; şef: hiçbir içerikle çakışmaz) ──
      kaydırırken gizli; durunca (900 ms: belirme geçişleri bitsin) altında yazı/görsel/çip yoksa görünür; vitrin görünürken gizli; pencere açıkken hep görünür */
   var sb = d.getElementById("sohbet-dugmesi");
@@ -110,6 +117,10 @@
   var parcalar = ["title", "subtitle", "button"].map(function (n) { return bolum.querySelector('[data-scroll="' + n + '"]'); }).filter(Boolean);
   var azalt = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var gsapVar = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
+  // oynatma: beyin.js oynatırken düğmeyi devre dışı bırakır → sahne görünür, başlık + durum çekilir; durağanken sahne gizli
+  // (simülatör denetçisi: %10 tuval — gri kafa + soluk etiketler — "Son kayıt" satırı ve düğmeyle üst üste)
+  var oyn = bolum.querySelector('[data-b="oynat"]');
+  if (oyn && "MutationObserver" in window) new MutationObserver(function () { bolum.classList.toggle("m-oynuyor", oyn.disabled && !oyn.hidden); }).observe(oyn, { attributes: true, attributeFilter: ["disabled", "hidden"] });   // veri yokken düğme gizli + kapalı: oynatma değil
   function goster() { bolum.classList.add("m-metin-acik"); parcalar.forEach(function (el) { el.style.opacity = "1"; }); }
   if (azalt || !gsapVar) {
     // referans: hareket azaltma ya da GSAP yoksa metin baştan görünür

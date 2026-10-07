@@ -197,3 +197,6 @@ button.a-ikon:active,.a-satir:active,.a-son-oge:active,.a-sayfa-satir:active{bac
 html.a-kok,html.a-kok body{height:100%;overflow:hidden}
 .a-cerceve{position:fixed;left:0;right:0;top:var(--a-vvtop,0px);height:var(--a-vvh,100dvh)}
 @media (min-width:40rem){.a-cerceve{display:flex}}
+/* robot cevabı yeri (claude.ai: asistan metni balonsuz, sola dayalı); hata durumu soluk metin */
+.a-cevap{align-self:flex-start;max-width:100%;font:400 15px/22px var(--a-sans);color:var(--a-metin);white-space:pre-wrap;overflow-wrap:anywhere}
+.a-cevap-hata{color:var(--a-ikincil)}
