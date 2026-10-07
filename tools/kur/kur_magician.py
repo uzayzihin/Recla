@@ -605,6 +605,7 @@ def haber_govde(hero, kalici, hk, kalan, imza=""):
     sayaclar = re.findall(r"<div><b data-sayac>.*?</span></span></div>", oge(hero, r'<div class="sifir'), re.S)
     def sayac_metni(parca):
         return " · ".join(re.sub(r"^<div>|</div>$", "", x).replace("</b><span>", "</b> <span>", 1) for x in parca)
+    ROBOTS_ALT_SATIR = robots_alt_satirlar(hero.replace(h1, "", 1), kalici, hk, kalan, imza)
     ust = f"""<section class="m-n-ust" aria-label="robotlar">
   <div class="m-haber-kap">
     <h1 class="m-n-h1">{ic(h1)}</h1>
@@ -643,13 +644,7 @@ def haber_govde(hero, kalici, hk, kalan, imza=""):
     </div>
     <ul class="m-n-liste" data-m-liste>{"".join(satir(r) for r in robotlar[5:15])}{"".join(satir(r, True) for r in robotlar[15:])}</ul>
     <p class="m-n-bos" data-m-ara-bos hidden>"<span data-m-ara-q></span>" için sonuç yok.</p>
-    <details class="m-n-devam">
-      <summary class="m-n-devam-dugme"><span>Daha fazla</span>{ASAGI_SVG}</summary>
-      <div class="m-haber-ust">{hero.replace(h1, "", 1)}</div>
-      <div class="m-haber-one">{kalici}</div>
-      <div class="m-haber-liste">{hk}</div>
-      <div class="m-haber-diger">{"".join(kalan)}{imza}</div>
-    </details>
+    {ROBOTS_ALT_SATIR}
   </div>
 </section>"""
     return f"""<main class="m-ana m-haber" id="m-ana">
@@ -662,6 +657,60 @@ def haber_govde(hero, kalici, hk, kalan, imza=""):
 </section>
 {liste}
 </main>"""
+
+
+# K6 · D2 (şef 23:5x: /m/robots içerik silinmez, A'daki gibi referans düzeni + fazlası alt sayfalara; sayım canlı /robots 47/47).
+# Liste altındaki "Daha fazla" ayrıntısı (kapalı, 45 başlık görünmüyordu) yerine canlı /robots bölümleri canlı sırasıyla 6 alt sayfada;
+# her alt sayfa listenin altında /news satır kalıbında bağ (satır adı = sayfadaki ilk bölümün kendi başlığı).
+ROBOTS_ALT = [   # (yol, canlı bölüm kimlikleri sırayla; None = kimliksiz bölüm, başlığına göre)
+    ("kadro", ["@ust", "kadro", "kalici", "robotlar", "robot-listesi", "isci-asistan"]),
+    ("kayitlar", ["kayitlar", "hareket"]),
+    ("sistemler", ["sistemler", "organized", "optimized", "systemized", "Rafın geri kalanı"]),
+    ("araclar", ["araclar", "numarali", "kaynaklar", "ek"]),
+    ("sss", ["Söylemediğimiz şey yok", "Sık sorulanlar", "@son", "@imza"]),
+]
+_ROBOTS_PARCA = {}
+
+
+def robots_alt_satirlar(hero_kalan, kalici, hk, kalan, imza):
+    parca = {"@ust": hero_kalan, "kalici": kalici, "hareket": hk, "@imza": imza}
+    for b_ in kalan:
+        m = re.search(r'\bid="([^"]+)"', b_[:200])
+        if m:
+            parca[m.group(1)] = b_
+        elif b_.startswith('<section class="son"'):
+            parca["@son"] = b_
+        else:
+            h = re.search(r"<h2\b[^>]*>(.*?)</h2>", b_, re.S)
+            parca[re.sub(r"<[^>]+>", "", h.group(1)).strip()] = b_
+    istenen = [k_ for _, ks in ROBOTS_ALT for k_ in ks]
+    eksik = [k_ for k_ in istenen if k_ not in parca]
+    fazla = [k_ for k_ in parca if k_ not in istenen]
+    if eksik or fazla:
+        raise Dur(f"robots alt sayfa eşlemesi: eksik {eksik} · yerleşmeyen {fazla}")
+    _ROBOTS_PARCA.clear(); _ROBOTS_PARCA.update(parca)
+    satirlar = []
+    for yol, ks in ROBOTS_ALT:
+        ilk = next(parca[k_] for k_ in ks if not k_.startswith("@") or k_ == "@ust")
+        if ks[0] == "@ust":
+            ilk = parca["kadro"]
+        h = re.search(r"<h2\b[^>]*>(.*?)</h2>", ilk, re.S)
+        ad = re.sub(r"\s*<code\b.*?</code>", "", h.group(1), flags=re.S).strip()
+        duz = re.sub(r"<[^>]+>", "", ad).strip()
+        satirlar.append(f'<li><a class="m-n-satir" href="/m/robots/{yol}/"><span class="m-n-satir-bas">{ad}</span></a></li>')
+    return f'<ul class="m-n-liste m-n-alt-liste">{"".join(satirlar)}</ul>'
+
+
+def bas_robots_alt(ortak, t):
+    cubuk, footer = ortak
+    betik_i = [betik(t, "window.RC_KIMLIK"), betik(t, 'var TR={"k1"'), betik(t, 'var K=document.querySelector("[data-hk]")'),
+               betik(t, "var KOSAN_SN"), betik(t, 'var IO="IntersectionObserver" in window;')]
+    cikti = {}
+    for yol, ks in ROBOTS_ALT:
+        govde = f'<main class="m-ana m-haber m-robots-alt" id="m-ana"><div class="m-haber-kap"><div class="m-haber-diger">{"".join(_ROBOTS_PARCA[k_] for k_ in ks)}</div></div></main>'
+        cikti[KOK / "m" / "robots" / yol / "index.html"] = sayfa_kabugu("Recla · robotlar · magician prototipi", "m-sayfa-haber", cubuk, govde, footer,
+                                                                         "\n".join(betik_i), re.search(r"<meta charset[^>]*>", t).group(0))
+    return cikti
 
 
 def bas_robots(ortak):
@@ -804,6 +853,7 @@ def main():
         tam = html
         html, alt_sayfalar = a_duzeni(tam)
         sayfalar = {HEDEF: html, **alt_sayfalar, KOK / "m" / "robots" / "index.html": bas_robots(haber_ortak(tam)),
+                    **bas_robots_alt(haber_ortak(tam), KAYNAK_ROBOTS.read_text(encoding="utf-8")),
                     KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(haber_ortak(tam), "danismanlik-gorunurluk")}
     except Dur as e:
         print(f"DUR · {e}")
