@@ -12,6 +12,7 @@ Kullanım:  python3 tools/kur/kur_magician.py            # m/index.html yazar
            python3 tools/kur/kur_magician.py --sina     # yazmadan farkı söyler (çıkış 1 = değişecek)
 """
 import re
+import html as html_mod
 import sys
 from pathlib import Path
 
@@ -353,7 +354,7 @@ def bas_html(p, t):
     teklif_h2 = oge(teklif, r"<h2\b")
     teklif_kalan = teklif_kalan.replace(teklif_h2, "", 1)
     ekler = (ek_bolum(p["hero"], "olcum") + ek_bolum(p["calisan"], "calisan")
-             + ek_bolum(kanit_kalan, "kayit") + ek_bolum(p["problem"], "problem") + ek_bolum(p["geo"], "geo")
+             + ek_bolum(p["kanit"], "kayit") + ek_bolum(p["problem"], "problem") + ek_bolum(p["geo"], "geo")
              + ek_bolum(p["fayda"], "fayda") + ek_bolum(p["misyon"], "misyon") + ek_bolum(teklif_kalan, "teklif-devam", False)
              + ek_bolum(p["itiraz"], "itiraz") + ek_bolum(p["sss"], "sss") + ek_bolum(p["hakkimizda"], "hakkimizda")
              + ek_bolum(p["son"], "son"))
@@ -387,7 +388,7 @@ def bas_html(p, t):
 <div class="m-cubuk" data-m-cubuk>
  <div class="m-cubuk-zemin">
   <div class="m-cubuk-ic">
-    <a class="m-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="32" height="32"><span class="m-marka-ad">Recla</span></a>
+    {sol_grup()}
     <nav class="m-baglar" aria-label="Ana menü"><ul class="m-baglar-liste">{masaustu}</ul>{p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-koyu m-cubuk-cta"', 1)}</nav>
     <div class="m-hamburger" role="button" tabindex="0" aria-expanded="false" aria-controls="m-menu" data-m-ac><div class="m-cizgi"></div><div class="m-cizgi"></div><div class="m-cizgi m-cizgi-kisa"></div><span class="m-gizli">{p["menu_etiket"]} {kapat_et}</span></div>
   </div>
@@ -396,7 +397,7 @@ def bas_html(p, t):
 <nav class="m-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu>
   <div class="m-menu-kaydir">
     <ul class="m-menu-liste">{menu}</ul>
-    <div class="m-menu-alt">{p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-kil"', 1)}</div>
+    <div class="m-menu-alt">{GIRIS_DUGME}{p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-cizgi"', 1)}</div>
   </div>
 </nav>
 <main class="m-ana" id="m-ana">
@@ -475,7 +476,7 @@ def ortak_parcalar(t_index):
     cta = p["cta"]
     cubuk = f"""<div class="m-cubuk" data-m-cubuk>
   <div class="m-cubuk-ic">
-    <a class="m-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="32" height="32"><span class="m-marka-ad">Recla</span></a>
+    {sol_grup()}
     <nav class="m-baglar" aria-label="Ana menü"><ul class="m-baglar-liste">{menu_ogeler}</ul>{cta.replace('class="pill vurgu"', 'class="m-dugme m-dugme-koyu m-cubuk-cta"', 1)}</nav>
     <button class="m-hamburger" type="button" aria-expanded="false" aria-controls="m-menu" data-m-ac><span class="m-cizgi"></span><span class="m-cizgi"></span><span class="m-cizgi m-cizgi-kisa"></span><span class="m-gizli">menu</span></button>
   </div>
@@ -506,6 +507,13 @@ def ana_ortak(html):
     return etkisiz(cubuk), etkisiz(footer)
 
 
+# metinler canlı dal index.html'den birebir: marka altı "MONEY IN engine" (pb2 markası) · /app bağı "Giriş" + küçük "recla.app/app" (menü)
+APP_AC_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+def sol_grup(logo_boy=32):
+    return (f'<div class="m-sol"><a class="m-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="{logo_boy}" height="{logo_boy}">'
+            f'<span class="m-marka-yazi"><span class="m-marka-ad">Recla</span><small class="m-marka-alt">MONEY IN engine</small></span></a>'
+            f'<a class="m-app-ac" href="/m/app?cekmece=1" aria-label="Giriş · recla.app/app">{APP_AC_SVG}</a></div>')
+GIRIS_DUGME = '<a class="m-dugme m-dugme-kil m-giris" href="/m/app"><span>Giriş</span><small>recla.app/app</small></a>'
 HABER_MENU_SVG = ('<svg class="h-simge-ac" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
                   '<svg class="h-simge-kapa" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>')
 
@@ -518,7 +526,7 @@ def haber_ortak(html):
     alt = oge(ana_cubuk, r'<div class="m-menu-alt"')
     gizli = oge(oge(ana_cubuk, r'<div class="m-hamburger"'), r'<span class="m-gizli"')
     cubuk = f"""<header class="h-cubuk" data-m-cubuk>
-  <a class="h-logo" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="32" height="32"></a>
+  {sol_grup()}
   <button type="button" class="h-menu-dugme" aria-expanded="false" aria-controls="m-menu" data-m-ac>{HABER_MENU_SVG}{gizli}</button>
 </header>
 <nav class="m-menu h-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu data-m-anlik>
@@ -724,6 +732,61 @@ def bas_vaka(ortak, ad):
                         re.search(r"<meta charset[^>]*>", t).group(0))
 
 
+# ── K6 · A düzeni (kullanıcı 7 Eki 23:10 "A diyorum"): ana sayfa anthropic.com mobil kadar kısa — hero · vitrin · 3 kart · misyon cümlesi + 6 satır
+# (harita/anth-ana-390.json: header·h1 · section · Latest releases 3 kart · statement h2 + 6 satır · footer). Ek bölümler SİLİNMEZ, alt sayfalara
+# taşınır; ana sayfanın 6 satırı referanstaki gibi o sayfalara gider (satır adı = taşınan bölümün kendi başlığı, gri satır = kendi üst satırı).
+ALT_SAYFALAR = [   # (yol, satır başlığının alındığı bölüm, sayfadaki bölümler sırayla)
+    ("calisan", "calisan", ["olcum", "calisan", "kayit"]),
+    ("geo", "geo", ["problem", "geo", "fayda"]),
+    ("misyon", "misyon", ["misyon", "teklif-devam"]),
+    ("itiraz", "itiraz", ["itiraz"]),
+    ("sss", "sss", ["sss"]),
+    ("hakkimizda", "hakkimizda", ["hakkimizda"]),
+    ("teshis", None, ["son"]),          # form: satırda değil, her "teşhis" çağrısının hedefi
+]
+TASINAN_CAPA = {"#teshis-formu": "/m/teshis/#teshis-formu", "/#geo": "/m/geo/", "/#misyon": "/m/misyon/"}
+
+
+def capa_tasi(h):
+    for a_, b_ in TASINAN_CAPA.items():
+        h = h.replace(f'href="{a_}"', f'href="{b_}"')
+    return h
+
+
+def a_duzeni(tam):
+    ek = {}
+    for m in re.finditer(r'<section class="m-kap m-liste-bolum m-ek" data-ek="([^"]+)"', tam):
+        ek[m.group(1)] = oge(tam, re.escape(m.group(0)))
+    beklenen = {k for _, _, ks in ALT_SAYFALAR for k in ks}
+    if set(ek) != beklenen:
+        raise Dur(f"ek bölüm kümesi beklenenden farklı: {sorted(set(ek) ^ beklenen)}")
+    ana = tam
+    for x in ek.values():
+        ana = ana.replace(x, "", 1)
+    def satir(yol, kim):
+        bas_ = oge(ek[kim], r"<h2\b"); ust = re.search(r'<p class="ust-satir"[^>]*>(.*?)</p>', ek[kim], re.S)
+        ad = re.sub(r"\s*<code\b.*?</code>", "", re.sub(r"^<h2\b[^>]*>|</h2>$", "", bas_.strip()), flags=re.S)
+        duz = re.sub(r"<[^>]+>", "", ad).strip()
+        kat = f'<div class="m-satir-alt"><div class="m-satir-kat">{ust.group(1)}</div></div>' if ust else ""
+        return f'<div class="m-satir"><h3 class="m-satir-bas">{ad}</h3>{kat}<a class="m-kaplayan" href="/m/{yol}/" aria-label="{html_mod.escape(duz)}"></a></div>'
+    satirlar = "".join(satir(y, k) for y, k, _ in ALT_SAYFALAR if k)
+    eski = oge(ana, r'<div class="m-satirlar"')
+    ana = ana.replace(eski, f'<div class="m-satirlar">{satirlar}</div>', 1)
+    # alt sayfa kabuğu: ana sayfanın <main> içi yerine taşınan bölümler
+    ana_main = oge(tam, r'<main class="m-ana"')
+    kabuk_bas, kabuk_son = tam.split(ana_main, 1)
+    kabuk_bas = kabuk_bas.replace('class="m-kok m-sayfa-ana"', 'class="m-kok m-sayfa-ana m-sayfa-alt"', 1)
+    alt = {}
+    for yol, _, ks in ALT_SAYFALAR:
+        govde = "".join(ek[k] for k in ks)
+        alt[KOK / "m" / yol / "index.html"] = kabuk_bas + f'<main class="m-ana m-alt-ana" id="m-ana">{govde}</main>' + kabuk_son
+    def capa(h):
+        for a_, b_ in TASINAN_CAPA.items():
+            h = h.replace(f'href="{a_}"', f'href="{b_}"')
+        return h
+    return capa(ana), {y: capa(h) for y, h in alt.items()}
+
+
 def main():
     sina = "--sina" in sys.argv
     t = KAYNAK.read_text(encoding="utf-8")
@@ -738,11 +801,14 @@ def main():
     html = html.replace('id="teklif"', 'id="teklif-tam"', 1) if html.count('id="teklif"') > 1 else html
     html = kaplayan_etiket(html)
     try:
-        sayfalar = {HEDEF: html, KOK / "m" / "robots" / "index.html": bas_robots(haber_ortak(html)),
-                    KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(haber_ortak(html), "danismanlik-gorunurluk")}
+        tam = html
+        html, alt_sayfalar = a_duzeni(tam)
+        sayfalar = {HEDEF: html, **alt_sayfalar, KOK / "m" / "robots" / "index.html": bas_robots(haber_ortak(tam)),
+                    KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(haber_ortak(tam), "danismanlik-gorunurluk")}
     except Dur as e:
         print(f"DUR · {e}")
         return 2
+    sayfalar = {y: capa_tasi(h) for y, h in sayfalar.items()}
     # iki noktasız giriş sözü (k38s): sözlüklerdeki k38 değerinden türetilir, yeni metin yok
     sayfalar = {y: re.sub(r'"k38": "([^"]*?):"', lambda m: f'"k38": "{m.group(1)}:", "k38s": "{m.group(1)}"', h) if 'data-i18n="k38s"' in h else h for y, h in sayfalar.items()}
     # alt bilgi "Son güncelleme": canlının 5 Ekim etiketi değil, bu sayfaların basım günü (üretecin koştuğu gün, İstanbul); simülatör 2. tur

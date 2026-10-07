@@ -31,6 +31,7 @@ KULLANICI = {
     "Background tasks": "“bacground tasks olacak yine”",
     "Website": "“devices yazan yerde Website yanında … google business gibi”",
     "Google Business": "“mesela google business gibi”",
+    "MONEY IN engine": "“Recla yazisi olacak altinda da kucuk MONEY IN engine yazabilir” (iki menü anlaşması; canlı dal index.html pb2 markası birebir)",
     "Aktif İşler": "“Son Sohbet tabirini istemiyorum, onun yerine Aktif İşler olabilir.” (28 Eyl 06:50; hafıza recla-beyni-tasarim-dili)",
 }
 
@@ -188,7 +189,11 @@ def bas(t):
   </div>
 </aside>"""
 
-    ust_yeni = f"""<header class="a-ust"><button type="button" class="a-ikon" data-cekmece-ac aria-label="{M('Sohbetler')}">{ik["kenar"]}</button><span class="a-ust-bosluk"></span></header>"""
+    marka = (f'<a class="a-ust-marka" href="/m/" aria-label="Recla">{logo}<span class="a-ust-marka-yazi"><span>{M("Recla")}</span><small>{M("MONEY IN engine")}</small></span></a>')
+    site_menu = f'<a class="a-ikon a-site-menu" href="/m/?menu=1" aria-label="{M("Menü")}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>'
+    ham = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    # sitedeki sırayla aynı (her yerde aynı deneyim): sol = logo + Recla / MONEY IN engine + ≡ (/app çekmecesi) · sağ = ≡ (site menüsü)
+    ust_yeni = f"""<header class="a-ust">{marka}<button type="button" class="a-ikon a-cekmece-ac" data-cekmece-ac aria-label="{M('Sohbetler')}">{ham}</button><span class="a-ust-bosluk"></span>{site_menu}</header>"""
     def kutu(yer, tek):
         """yeni sohbet: kutu [editör / + … mikrofon · gönder], altında [Projeler ˅ · robot]; sohbet (referans 03): kutu [editör · gönder], altında [+ · mikrofon ˅ · robot]."""
         arti = f'<button type="button" class="a-ikon" data-sayfa-ac="arti" aria-label="{M("+")}">{ik["arti"]}</button>'

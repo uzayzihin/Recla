@@ -39,8 +39,12 @@
   /* çekmece */
   var cekmece = d.querySelector("[data-cekmece]"), sonOdak = null;
   var masaustu = window.matchMedia("(min-width: 40rem)");
-  function cekmeceAc() { sonOdak = d.activeElement; cekmece.classList.add("a-acik"); var a = cekmece.querySelector("[data-cekmece-kapat]"); setTimeout(function () { if (a) a.focus({ preventScroll: true }); }, 50); }
-  function cekmeceKapat() { if (!cekmece.classList.contains("a-acik")) return; cekmece.classList.remove("a-acik"); if (sonOdak && sonOdak.focus) sonOdak.focus({ preventScroll: true }); }
+  // odak yalnız klavyeyle açılışta kapat düğmesine taşınır: dokunmayla açılışta iOS odak çerçevesi (mavi kutu) X'in çevresinde kalıyordu (simülatör)
+  var isaretci = false; d.addEventListener("pointerdown", function () { isaretci = true; }, true); d.addEventListener("keydown", function () { isaretci = false; }, true);
+  function cekmeceAc() { sonOdak = d.activeElement; cekmece.classList.add("a-acik"); var a = cekmece.querySelector("[data-cekmece-kapat]"); if (!isaretci) setTimeout(function () { if (a) a.focus({ preventScroll: true }); }, 50); }
+  function cekmeceKapat() { if (!cekmece.classList.contains("a-acik")) return; cekmece.classList.remove("a-acik"); if (!isaretci && sonOdak && sonOdak.focus) sonOdak.focus({ preventScroll: true }); }
+  // siteden geçiş: sol üstteki ≡ /m/app?cekmece=1 açar → çekmece hazır açık gelir (geçişsiz ilk kare)
+  if (/[?&]cekmece=1/.test(location.search)) { cekmece.style.transition = "none"; cekmece.classList.add("a-acik"); requestAnimationFrame(function () { requestAnimationFrame(function () { cekmece.style.transition = ""; }); }); }
   d.addEventListener("click", function (e) {
     var t = e.target.closest("[data-cekmece-ac]"); if (t) { cekmeceAc(); return; }
     t = e.target.closest("[data-cekmece-kapat]"); if (t) { cekmeceKapat(); return; }
@@ -64,7 +68,9 @@
     }, { passive: true });
     d.addEventListener("touchmove", function (e) {
       if (!bas) return; var t = e.touches[0]; var ddx = t.clientX - x0, ddy = t.clientY - y0;
-      if (dx === 0 && Math.abs(ddy) > Math.abs(ddx)) { bas = null; return; }   // dikey kaydırma: sürükleme değil
+      // yön kilidi: 8 px'e kadar karar yok; sonra belirgin yatay değilse (|dx| ≤ 1,5·|dy|) dikey kaydırmadır → sürükleme hiç başlamaz.
+      // Önce ilk 1 px'lik hareket yönü kilitliyordu: iOS'ta dokunuşun ilk karesi çoğu zaman 1-2 px yatay → dikey kaydırmada çekmece yana oynuyordu
+      if (dx === 0) { if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return; if (Math.abs(ddx) <= Math.abs(ddy) * 1.5) { bas = null; return; } }
       dx = ddx; yerles(mod === "kapa" ? Math.min(0, dx) : Math.min(0, -W + Math.max(0, dx)));
     }, { passive: true });
     d.addEventListener("touchend", function () {

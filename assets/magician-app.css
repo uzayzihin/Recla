@@ -230,3 +230,11 @@ html.a-kok,html.a-kok body{height:100%;overflow:hidden}
 .a-son-bos{padding:4px 16px 0 28px;font:400 13px/18px var(--a-sans);color:var(--a-soluk)}
 .a-son-bos b{font-weight:600}
 @media (min-width:40rem){.a-liste-govde{width:100%;max-width:768px;margin-inline:auto}}
+/* K6 · iki menü: /app kök ekran çubuğu — sol ≡ (çekmece) + logo + Recla / MONEY IN engine (siteye) · sağ ≡ (site menüsü) */
+.a-ust-marka{display:inline-flex;align-items:center;gap:8px;min-width:0;height:44px;padding:0 6px;color:var(--a-metin);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.a-ust-marka .a-logo{width:24px;height:24px}
+.a-ust-marka-yazi{display:flex;flex-direction:column;line-height:1}
+.a-ust-marka-yazi>span{font:600 17px/20px var(--a-sans)}
+.a-ust-marka-yazi small{font:600 9px/11px var(--a-sans);letter-spacing:.08em;color:var(--a-soluk);white-space:nowrap}
+.a-ikon:focus:not(:focus-visible){outline:none}
+.a-ust .a-ust-marka{padding-left:8px}

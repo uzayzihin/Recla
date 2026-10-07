@@ -32,6 +32,7 @@
       if (b) { var acik = b.getAttribute("aria-expanded") === "true"; b.setAttribute("aria-expanded", acik ? "false" : "true"); b.nextElementSibling.hidden = acik; return; }
       if (e.target.closest("a")) kapat(false);
     });
+    if (/[?&]menu=1/.test(location.search)) { aç(); }   // /app sağ üstteki ≡ → site menüsü açık gelir (iki menü anlaşması)
     var mq = window.matchMedia("(min-width: 992px)");
     (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(function (e) { if (e.matches) { kapat(false); menu.hidden = true; } });
   }
