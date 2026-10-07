@@ -368,3 +368,8 @@ html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi b
   .m-haber-ust .sifir>div{flex-direction:row;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0}   /* masaüstü: etiket solda · değer sağda (ölçüldü 1440) */
   .m-haber-ust .sifir span{order:0}
 }
+/* adım 3 dokunma alanları (görsel aynı): bölüm bağları, çipler, yazı sayfası yol satırı */
+.m-haber .bolum a:not(.m-dugme),.m-yazi-kategori nav.iz a{position:relative}
+.m-haber .bolum a:not(.m-dugme)::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
+.m-yazi-kategori nav.iz a::before{content:"";position:absolute;left:0;right:0;top:-13px;bottom:-13px}
+.m-govde code.k[tabindex]::before,.m-govde code.k[role]::before{top:-14px;bottom:-14px}
