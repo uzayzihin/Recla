@@ -642,3 +642,8 @@ html.m-kilit .h-cubuk{box-shadow:0 var(--h-ince) 0 var(--h-cizgi)}
 .m-vitrin-dugme{display:block;padding:0;border:0;background:none}
 .m-vitrin-dugme .beyin-dugme{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid var(--m-fildisi-acik);border-radius:var(--m-r);background:var(--m-fildisi-acik);color:var(--m-murekkep);font:400 15px/20px var(--m-sans)}
 .m-vitrin-dugme .beyin-dugme::after{content:"";flex:none;width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 6h9M6.5 2.5 10 6l-3.5 3.5' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center/12px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 6h9M6.5 2.5 10 6l-3.5 3.5' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center/12px no-repeat}
+/* soğuk göz 7. tur: (1) boş durum hidden'ı .m-haber p{display:block} eziyordu · (2) /robots açıklamaları + vaka tablo hücreleri iOS Body 17/22
+   (referansta 15/21 olan liste başlığı, Newsroom etiketi, tarih, kategori, ilgili özet 15/20 kalır) */
+.m-n-bos[hidden],.m-haber [hidden]{display:none!important}
+.m-n-govde{font:400 17px/22px var(--m-sans)}
+@media (max-width:640px){.m-yazi .vaka-tablo td{font:400 17px/22px var(--m-sans)}}
