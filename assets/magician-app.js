@@ -63,14 +63,18 @@
   (function () {
     var bas = false, kilit = false, x0 = 0, y0 = 0, t0 = 0, dx = 0, W = 0;
     var yerles = function (px) { cekmece.style.transition = "none"; cekmece.style.transform = "translateX(" + px + "px)"; };
-    var birak = function (acik) {
+    var birak = function (acik, hiz) {
       // denetçi N1 (iOS ~270 ms yarı açık bekleme): satır içi konum silinip sınıfa bırakılınca iOS geçişi bir sonraki stil turuna
       // erteliyordu. Hedef doğrudan satır içi yazılır (geçiş açık), geçiş bitince satır içi temizlenir; sınıf aynı karede uyarlanır.
       cekmece.classList.remove("a-surukle");
-      cekmece.style.transition = ""; void cekmece.offsetWidth;
+      // simülatör 60 kare/sn (8 Eki): ≡ geçişinin eğrisi (.165,.84,.44,1) uzun kuyruklu; sürüklemenin ortasından başlayınca kuyruk ekranın
+      // üçte birinde ~120 ms sürünüyordu (denetçi N1). Bırakışta süre = kalan yol / parmak hızı (120–300 ms), kısa kuyruklu eğri.
+      var su = new DOMMatrix(getComputedStyle(cekmece).transform).m41, hedef = acik ? 0 : -W, kalan = Math.abs(hedef - su);
+      var sure = Math.max(120, Math.min(300, kalan / Math.max(Math.abs(hiz || 0), 1.2)));
+      cekmece.style.transition = "transform " + Math.round(sure) + "ms cubic-bezier(.25,.8,.3,1),visibility " + Math.round(sure) + "ms"; void cekmece.offsetWidth;
       cekmece.style.transform = acik ? "translateX(0)" : "translateX(-100%)";
       if (!acik) { sonOdak = null; cekmeceKapat(); }
-      var bitti = function (e) { if (e && e.propertyName !== "transform") return; cekmece.removeEventListener("transitionend", bitti); cekmece.style.transform = ""; };
+      var bitti = function (e) { if (e && e.propertyName !== "transform") return; cekmece.removeEventListener("transitionend", bitti); cekmece.style.transform = ""; cekmece.style.transition = ""; };
       cekmece.addEventListener("transitionend", bitti); setTimeout(bitti, 450);
     };
     d.addEventListener("touchstart", function (e) {
@@ -96,7 +100,7 @@
     var bitir = function () {
       if (!bas) return; bas = false; if (!kilit) return; kilit = false;
       var hiz = dx / Math.max(1, performance.now() - t0);
-      birak(!(dx < -W * 0.3 || hiz < -0.5));
+      birak(!(dx < -W * 0.3 || hiz < -0.5), hiz);
     };
     d.addEventListener("touchend", bitir); d.addEventListener("touchcancel", bitir);
   })();
@@ -104,7 +108,7 @@
   /* denetçi N3: hızlı art arda dokunuşta iOS çift dokunma yakınlaştırması — touch-action:manipulation tek başına yetmedi */
   (function () { var son = 0; d.addEventListener("touchend", function (e) {
     var t = e.target; if (t.closest && t.closest("input,textarea,[contenteditable]")) { son = 0; return; }
-    var n = Date.now(); if (n - son < 300) { e.preventDefault(); t.click && t.click(); } son = n; }, { passive: false }); })();
+    var n = Date.now(); if (n - son < 450) { e.preventDefault(); t.click && t.click(); } son = n; }, { passive: false }); })();
 
   /* çekmece araması: Türkçe katlamalı süzme (İ/ı/ş/ğ/ç/ö/ü → ascii) */
   var katla = function (m) { return (m || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i"); };

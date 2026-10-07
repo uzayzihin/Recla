@@ -57,7 +57,7 @@
   /* ── denetçi N3 (/m): ≡'ye hızlı çift dokunuşta iOS yakınlaştırması — 300 ms içindeki ikinci dokunuşun varsayılanı engellenir, tıklama elle ── */
   (function () { var son = 0; d.addEventListener("touchend", function (e) {
     var t = e.target; if (t.closest && t.closest("input,textarea,select,[contenteditable]")) { son = 0; return; }
-    var n = Date.now(); if (n - son < 300) { e.preventDefault(); if (t.click) t.click(); } son = n; }, { passive: false }); })();
+    var n = Date.now(); if (n - son < 450) { e.preventDefault(); if (t.click) t.click(); } son = n; }, { passive: false }); })();
 
   /* ── Kaynak İzi balon yeri (denetçi K1b/K1c): canlının yerlestir() kuralı "görünüm üstüne 130 px'ten yakınsa alta" — canlıda üst bar
      sayfayla kayar. Bizde yapışkan çubuk var: balon üstte açılır; çubuğun altında sığmıyorsa altta. Canlı betik balonu her kurduğunda

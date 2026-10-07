@@ -254,3 +254,8 @@ html.a-kok *{touch-action:manipulation}
 .a-ham i{display:block;width:24px;height:1px;background:currentColor;border-radius:1600px}
 .a-ham i.a-ham-kisa{width:16px}
 .a-ekran-yeni>.a-ust,.a-ekran-projeler>.a-ust,.a-ekran-liste>.a-ust{background:#f0eee6}
+/* G2 (denetçi 44fddd60): /app çubuk = site çubuğu — ikon rengi yazı rengi (site 20; önce ikincil 82) · çubuk 58 px · renkli zemin durum çubuğu alanını da kaplar */
+.a-ekran-yeni,.a-ekran-projeler,.a-ekran-liste{background:linear-gradient(#f0eee6,#f0eee6) top/100% calc(env(safe-area-inset-top,0px) + 58px) no-repeat,var(--a-zemin)}
+.a-ekran-yeni>.a-ust,.a-ekran-projeler>.a-ust,.a-ekran-liste>.a-ust{height:58px;color:#141413}
+.a-ekran-yeni>.a-ust .a-ikon,.a-ekran-projeler>.a-ust .a-ikon,.a-ekran-liste>.a-ust .a-ikon{color:#141413}
+.a-yeni-orta{padding-top:101px}   /* çubuk 48 → 58: selam aynı yerde kalsın */
