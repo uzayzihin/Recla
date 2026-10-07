@@ -511,7 +511,8 @@ def sol_grup(logo_boy=32):
             f'<span class="m-marka-yazi"><span class="m-marka-ad">Recla</span></span></a></div>')
 # anthropic.com mobil birebir (kullanıcı 8 Eki 02:2x · şef): solda yalnız logo + ad; alt yazı ve /app ≡ yok — /app'e geçiş sağ menüde "Log in to Claude" yuvasında
 GIRIS_DUGME = '<a class="m-dugme m-dugme-kil m-giris" href="/m/app"><span>Giriş</span><small>recla.app/app</small></a>'
-HABER_MENU_SVG = ('<svg class="h-simge-ac" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+# ≡ = anthropic /news düğmesinin kendi çizimi (WebKit 8 Eki: svg 24×24 viewBox 40, dolgulu path, alt çizgi kısa)
+HABER_MENU_SVG = ('<svg class="h-simge-ac" width="24" height="24" viewBox="0 0 40 40" aria-hidden="true"><path d="M18.75 28C19.1641 28.0002 19.5 28.3359 19.5 28.75C19.4999 29.1641 19.164 29.4998 18.75 29.5H7.91699C7.50281 29.5 7.16705 29.1642 7.16699 28.75C7.16699 28.3358 7.50278 28 7.91699 28H18.75ZM32.084 19.25C32.4979 19.2504 32.834 19.586 32.834 20C32.8339 20.4139 32.4979 20.7496 32.084 20.75H7.91699C7.50281 20.75 7.16705 20.4142 7.16699 20C7.16699 19.5858 7.50278 19.25 7.91699 19.25H32.084ZM32.084 10.5C32.4979 10.5004 32.834 10.836 32.834 11.25C32.8339 11.6639 32.4979 11.9996 32.084 12H7.91699C7.50282 12 7.16706 11.6642 7.16699 11.25C7.16699 10.8358 7.50278 10.5 7.91699 10.5H32.084Z" fill="currentColor"/></svg>'
                   '<svg class="h-simge-kapa" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>')
 
 
@@ -524,7 +525,7 @@ def haber_ortak(html):
     gizli = oge(oge(ana_cubuk, r'<div class="m-hamburger"'), r'<span class="m-gizli"')
     cubuk = f"""<header class="h-cubuk" data-m-cubuk>
   {sol_grup()}
-  <div class="m-hamburger" role="button" tabindex="0" aria-expanded="false" aria-controls="m-menu" data-m-ac><div class="m-cizgi"></div><div class="m-cizgi"></div><div class="m-cizgi m-cizgi-kisa"></div>{gizli}</div>
+  <button type="button" class="h-menu-dugme" aria-expanded="false" aria-controls="m-menu" data-m-ac>{HABER_MENU_SVG}{gizli}</button>
 </header>
 <nav class="m-menu h-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu data-m-anlik>
   <div class="m-menu-kaydir">{liste}{alt}</div>
