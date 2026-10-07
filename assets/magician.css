@@ -585,3 +585,60 @@ code.k[data-k]::before{content:"";display:inline-block;width:7px;height:9px;back
 .m-yazi-govde-kap{margin-top:48px}
 .m-yazi-govde-kap .m-yazi-medya{margin-top:0}
 .m-haber h2.robot-ad{font:700 22px/28px var(--m-sans)}   /* iOS Title2 (canlıda 24) */
+
+/* ══ şef /m/ son düzeltme (1): menü alt bağları referans gibi sola yaslı (genel menü bağı column + center'dan gelen ortalama geri alındı) ══ */
+.m-menu-liste .m-acilir-liste a{flex-direction:column;align-items:flex-start;justify-content:center}
+
+/* ══ /robots + vaka = anthropic /news + yazı sayfası (ayrı site sistemi): denetçi 5. tur B1-B5 · soğuk göz 5. tur ══ */
+:root{--h-ince:1px}
+@media (min-resolution:2dppx){:root{--h-ince:.5px}}
+@media (min-resolution:3dppx){:root{--h-ince:.334px}}   /* 1 cihaz pikseli (referans çizgileri 0,33 px @3x) */
+.h-cubuk{position:sticky;top:0;z-index:1001;display:flex;align-items:center;justify-content:space-between;height:64px;padding:16px 32px;background:var(--h-zemin)}
+html.m-kilit .h-cubuk{box-shadow:0 var(--h-ince) 0 var(--h-cizgi)}
+.h-logo{display:inline-flex}
+.h-logo .m-logo{width:32px;height:32px}
+.h-menu-dugme{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;background:none;color:var(--m-murekkep);cursor:pointer}
+.h-menu-dugme .h-simge-kapa{display:none}
+.h-menu-dugme[aria-expanded="true"] .h-simge-ac{display:none}
+.h-menu-dugme[aria-expanded="true"] .h-simge-kapa{display:block}
+.m-menu.h-menu{padding-top:64px;background:var(--h-zemin);animation:none}
+.m-menu.h-menu .m-menu-kaydir{min-height:calc(100svh - 64px);max-height:calc(100svh - 64px);padding:0 0 24px;border-top:0}
+.m-menu.h-menu .m-menu-liste{margin:0 32px}
+.m-menu.h-menu .m-menu-liste .m-menu-oge{border-bottom:var(--h-ince) solid var(--h-cizgi)}
+.m-menu.h-menu .m-menu-liste .m-menu-oge:last-child{border-bottom:0}
+.m-menu.h-menu .m-menu-liste>li>a,.m-menu.h-menu .m-menu-liste .m-acilir-bas{min-height:76px;font:600 22px/28px var(--m-sans)}
+.m-menu.h-menu .m-acilir-ok{margin-right:0;width:24px;height:24px}
+.m-menu.h-menu .m-menu-alt{margin:auto 16px 0;padding-top:48px;gap:16px}
+.m-menu.h-menu .m-menu-alt .m-dugme{min-height:40px;padding:9px 16px;border-radius:8px}
+/* ince çizgiler: Newsroom satırları · öne çıkan · liste · yazı altı */
+.m-n-satirlar>li{border-top-width:var(--h-ince)}
+.m-n-cizgi{border-top-width:var(--h-ince)}
+.m-n-one-oge,.m-n-yan-oge,.m-n-satir{border-bottom-width:var(--h-ince)}
+.m-n-liste>li:first-child{border-top-width:var(--h-ince)}
+.m-haber .bolum{border-top-width:var(--h-ince)}
+.m-yazi-alt{border-top-width:var(--h-ince)}
+/* liste: 10'dan sonraki satırlar yalnız aramada ya da Daha fazla açıkken */
+.m-n-liste .m-n-fazla{display:none}
+.m-n-liste.m-n-arama .m-n-fazla:not([hidden]),.m-n-liste.m-n-tum .m-n-fazla:not([hidden]){display:list-item}
+.m-n-one-oge[hidden],.m-n-yan-oge[hidden]{display:none}
+.m-n-bos{margin:16px 0 0;font:400 15px/20px var(--m-sans);color:var(--h-soluk)}
+/* vaka: tek kategori sözcüğü (referans "Science" 15/21 700) · gövde Body 17/22 (referans 17/26) · tam yol yazı altında */
+.m-yazi-kategori{text-align:center}
+.m-yazi-konu{font:700 15px/20px var(--m-sans);color:var(--m-murekkep)}
+.m-yazi-govde p,.m-yazi-govde li,.m-yazi-giris p:not(.vaka-lejant){font:400 17px/22px var(--m-sans)}
+.m-yazi-yol{margin:0 0 12px}
+.m-yazi-yol nav.iz ol{display:flex;flex-wrap:wrap;gap:4px 8px;margin:0;padding:0;list-style:none;font:400 13px/18px var(--m-sans)}
+.m-yazi-yol nav.iz li:not(:last-child)::after{content:"/";margin-left:8px;color:var(--h-soluk)}
+.m-yazi-yol nav.iz a{color:var(--h-soluk);text-decoration:none}
+/* vaka tabloları: dar ekranda satır-kart (canlı hücreler data-etiket taşır) → kesik metin 0 */
+@media (max-width:640px){
+  .m-yazi .vaka-tablo thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .m-yazi .vaka-tablo,.m-yazi .vaka-tablo tbody,.m-yazi .vaka-tablo tr{display:block;width:100%}
+  .m-yazi .vaka-tablo tr{padding:12px 0;border-bottom:var(--h-ince) solid var(--h-cizgi)}
+  .m-yazi .vaka-tablo td{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:12px;width:100%;padding:4px 0;border:0;font:400 15px/20px var(--m-sans);overflow-wrap:anywhere}
+  .m-yazi .vaka-tablo td::before{content:attr(data-etiket);font:600 13px/18px var(--m-sans);color:var(--h-soluk)}
+}
+/* şef /m/ son düzeltme (2): vitrin düğmesi solarak belirir — hap görünümü düğmenin kendisinde (solma hedefi = düğme; ok sözde öğe, beyin.js metni yeniden yazsa da kalır) */
+.m-vitrin-dugme{display:block;padding:0;border:0;background:none}
+.m-vitrin-dugme .beyin-dugme{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid var(--m-fildisi-acik);border-radius:var(--m-r);background:var(--m-fildisi-acik);color:var(--m-murekkep);font:400 15px/20px var(--m-sans)}
+.m-vitrin-dugme .beyin-dugme::after{content:"";flex:none;width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 6h9M6.5 2.5 10 6l-3.5 3.5' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center/12px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 6h9M6.5 2.5 10 6l-3.5 3.5' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center/12px no-repeat}

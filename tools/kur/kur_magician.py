@@ -352,6 +352,7 @@ def bas_html(p, t):
     vitrin_bas = ic_metin(oge(p["beyin_ust"], r"<a\b"))
     # h1 kelime belirmesi referanstaki gibi çalışma anında (magician.js): üreticide bölme yok, yalnız işaret
     h1 = re.sub(r"^<h1\b", "<h1 data-m-kelime", p["h1"], count=1)
+    kelime_betik = (KOK / "assets" / "magician-kelime.js").read_text(encoding="utf-8")
     sahne = p["beyin_sahne"]
     beyin_alt = oge(sahne, r'<div class="beyin-alt"')
     simdi = oge(beyin_alt, r'<span class="beyin-simdi"')
@@ -392,7 +393,7 @@ def bas_html(p, t):
 <main class="m-ana" id="m-ana">
   <header class="m-hero">
     <div class="m-kap m-hero-izgara">
-      <div class="m-hero-bas">{h1}</div>
+      <div class="m-hero-bas">{h1}<script>{kelime_betik}</script></div>
       <div class="m-hero-alt"><div class="m-hero-bump">{p["alt"]}{p["ne_olur"]}</div></div>
     </div>
   </header>
@@ -404,7 +405,7 @@ def bas_html(p, t):
         <h2 class="m-vitrin-bas" data-scroll="title">{vitrin_bas}</h2>
         <div class="m-vitrin-alt-kap">
           <p class="m-vitrin-alt" data-scroll="subtitle">{simdi}</p>
-          <div class="m-vitrin-dugme-kap" data-scroll="button"><div class="m-vitrin-dugme">{oynat}{OK_SVG}</div></div>
+          <div class="m-vitrin-dugme-kap"><div class="m-vitrin-dugme">{oynat.replace('<button class="beyin-dugme"', '<button class="beyin-dugme" data-scroll="button"', 1)}</div></div>
         </div>
       </div>
       <div class="m-kaplayan-kap"><a class="m-kaplayan" href="/beyin"><span class="m-gizli">{re.sub(r"<[^>]+>", "", vitrin_bas)}</span></a></div>
@@ -437,7 +438,6 @@ def bas_html(p, t):
 {p["b_dil"]}
 {p["b_belir"]}
 {p["b_sohbet"]}
-<script>{(KOK / "assets" / "magician-kelime.js").read_text(encoding="utf-8")}</script>
 <script src="/teshis/prototip-form.js" defer></script>
 {gsap_betikleri()}<script src="/assets/magician.js" defer></script>
 </body>
@@ -494,6 +494,27 @@ def ana_ortak(html):
     footer = html[html.index('<footer class="m-alt">'):html.index("</footer>") + len("</footer>")]
     etkisiz = lambda x: x.replace('data-i18n="', 'data-i18n-ana="').replace('data-i18n-aria="', 'data-i18n-ana-aria="')
     return etkisiz(cubuk), etkisiz(footer)
+
+
+HABER_MENU_SVG = ('<svg class="h-simge-ac" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+                  '<svg class="h-simge-kapa" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>')
+
+
+def haber_ortak(html):
+    """/robots ve vaka = anthropic /news ve yazı sayfası (ayrı site sistemi, Next): çubuk 64 · logo 32 · menü simgesi 15×11 (24 kutu)
+    · menü TEK karede açılır (perde yok) · satırlar 22/28 600 + ince çizgi · alt düğmeler kenardan 16. Menü içeriği ana sayfanınkiyle aynı."""
+    ana_cubuk, footer = ana_ortak(html)
+    liste = oge(ana_cubuk, r'<ul class="m-menu-liste"')
+    alt = oge(ana_cubuk, r'<div class="m-menu-alt"')
+    gizli = oge(oge(ana_cubuk, r'<div class="m-hamburger"'), r'<span class="m-gizli"')
+    cubuk = f"""<header class="h-cubuk" data-m-cubuk>
+  <a class="h-logo" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="32" height="32"></a>
+  <button type="button" class="h-menu-dugme" aria-expanded="false" aria-controls="m-menu" data-m-ac>{HABER_MENU_SVG}{gizli}</button>
+</header>
+<nav class="m-menu h-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu data-m-anlik>
+  <div class="m-menu-kaydir">{liste}{alt}</div>
+</nav>"""
+    return cubuk, footer
 
 
 def sayfa_kabugu(baslik, sinif, cubuk, govde, footer, betikler, head_meta):
@@ -571,8 +592,8 @@ def haber_govde(hero, kalici, hk, kalan, imza=""):
     <h1 class="m-n-h1">{ic(h1)}</h1>
     <ul class="m-n-satirlar">
       <li><span class="m-n-etiket">{k2}</span><a class="m-n-bag" href="{href(defter)}">{BAG_SVG}<span>{ic(defter)}</span></a></li>
-      <li><span class="m-n-etiket m-n-sayac">{sayac_metni(sayaclar[:4])}</span></li>
-      <li><span class="m-n-etiket m-n-sayac">{sayac_metni(sayaclar[4:])}</span></li>
+      <li><span class="m-n-etiket m-n-sayac">{sayac_metni(sayaclar[:2])}</span></li>
+      <li><span class="m-n-etiket m-n-sayac">{sayac_metni(sayaclar[4:6])}</span></li>
     </ul>
   </div>
 </section>"""
@@ -581,14 +602,19 @@ def haber_govde(hero, kalici, hk, kalan, imza=""):
         raise Dur(f"kalıcı robot sayısı {len(robotlar)} < 15 (1+4 öne çıkan + 10 satır)")
     def meta(r, sinif):
         return f'<div class="m-n-meta"><span class="m-n-konu">{r["kosu"]}</span><time class="m-n-tarih">{r["tarih"]}</time></div>'
+    temiz = [r for r in robotlar if "████" not in r["ne"] + r["ad"]]
+    if len(temiz) < 5:
+        raise Dur(f"maskesiz robot {len(temiz)} < 5 (öne çıkan 1+4)")
+    one_r = temiz[:5]
+    robotlar = one_r + [r for r in robotlar if r not in one_r]   # liste: kalanlar canlı sırasıyla
     b = robotlar[0]
-    one = f"""<div class="m-n-one-oge">
+    one = f"""<div class="m-n-one-oge" data-m-ara-oge>
       <a class="m-n-medya" href="{b['log']}" tabindex="-1" aria-hidden="true"><img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576" loading="eager"></a>
       <a class="m-n-icerik" href="{b['log']}"><h2 class="m-n-one-bas">{b['ad']}</h2>{meta(b, '')}<p class="m-n-govde">{b['ne']}</p></a>
     </div>"""
-    yan = "".join(f"""<a class="m-n-yan-oge" href="{r['log']}">{meta(r, '')}<h4 class="m-n-yan-bas">{r['ad']}</h4><p class="m-n-govde">{r['ne']}</p></a>""" for r in robotlar[1:5])
-    def satir(r):
-        return f'<li data-m-ara-oge><a class="m-n-satir" href="{r["log"]}">{meta(r, "")}<span class="m-n-satir-bas">{r["ad"]}</span></a></li>'
+    yan = "".join(f"""<a class="m-n-yan-oge" data-m-ara-oge href="{r['log']}">{meta(r, '')}<h4 class="m-n-yan-bas">{r['ad']}</h4><p class="m-n-govde">{r['ne']}</p></a>""" for r in robotlar[1:5])
+    def satir(r, fazla=False):
+        return f'<li data-m-ara-oge{" class=" + chr(34) + "m-n-fazla" + chr(34) if fazla else ""}><a class="m-n-satir" href="{r["log"]}">{meta(r, "")}<span class="m-n-satir-bas">{r["ad"]}</span></a></li>'
     liste_bas = ic(oge(kalici, r"<h2\b"))
     liste = f"""<section class="m-n-bolum m-n-liste-bolum">
   <div class="m-haber-kap">
@@ -597,10 +623,10 @@ def haber_govde(hero, kalici, hk, kalan, imza=""):
       <h2 class="m-n-liste-h2">{liste_bas}</h2>
       <div class="m-n-ara">{ARA_SVG}<input class="m-n-ara-kutu" type="search" placeholder="Ara" aria-label="Ara" data-m-ara></div>
     </div>
-    <ul class="m-n-liste">{"".join(satir(r) for r in robotlar[5:15])}</ul>
+    <ul class="m-n-liste" data-m-liste>{"".join(satir(r) for r in robotlar[5:15])}{"".join(satir(r, True) for r in robotlar[15:])}</ul>
+    <p class="m-n-bos" data-m-ara-bos hidden>"<span data-m-ara-q></span>" için sonuç yok.</p>
     <details class="m-n-devam">
       <summary class="m-n-devam-dugme"><span>Daha fazla</span>{ASAGI_SVG}</summary>
-      <ul class="m-n-liste m-n-liste-ek">{"".join(satir(r) for r in robotlar[15:])}</ul>
       <div class="m-haber-ust">{hero.replace(h1, "", 1)}</div>
       <div class="m-haber-one">{kalici}</div>
       <div class="m-haber-liste">{hk}</div>
@@ -651,6 +677,7 @@ def bas_vaka(ortak, ad):
     for d in (r'<p class="alt"', r'<p class="vaka-lejant"'):
         if re.search(d, hero_ust):
             hero_ust = hero_ust.replace(oge(hero_ust, d), "", 1)
+    kategori = re.search(r'<li aria-current="page">([^<]+)</li>', iz).group(1)   # referans: tek kategori sözcüğü ("Science")
     imza = oge(t[t.index("<main"):], r'<p class="imza"')   # sayfanın künye satırı (bölüm dışında) → referansın yazı altı (postFooter) yuvası
     # referans "Related content": canlı /vaka dizinindeki öteki vakalar (başlık + özet + bağ), bu vaka hariç
     dizin = KAYNAK_VAKA_DIZIN.read_text(encoding="utf-8")
@@ -667,7 +694,7 @@ def bas_vaka(ortak, ad):
     # referans iskeleti (refyazi-390.json): üst düzeyde hero · gövde (görsel dahil) · yazı altı · ilgili içerik · alt bilgi
     govde = f"""<main class="m-ana m-yazi" id="m-ana">
   <div class="m-yazi-kap m-yazi-hero">
-    <div class="m-yazi-kategori">{iz}</div>
+    <div class="m-yazi-kategori"><span class="m-yazi-konu">{kategori}</span></div>
     {hero_ust}
   </div>
   <div class="m-yazi-kap m-yazi-govde-kap">
@@ -675,7 +702,7 @@ def bas_vaka(ortak, ad):
     <div class="m-yazi-giris">{giris}</div>
     <div class="m-yazi-govde">{"".join(kalan)}</div>
   </div>
-  <div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt">{imza}</div></div>
+  <div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt"><div class="m-yazi-yol">{iz}</div>{imza}</div></div>
   <section class="m-yazi-ilgili" aria-label="{dizin_ad}">
     <div class="m-yazi-kap">
       <h2 class="m-yazi-ilgili-h2">{dizin_bas}</h2>
@@ -701,8 +728,8 @@ def main():
     html = html.replace('id="teklif"', 'id="teklif-tam"', 1) if html.count('id="teklif"') > 1 else html
     html = kaplayan_etiket(html)
     try:
-        sayfalar = {HEDEF: html, KOK / "m" / "robots" / "index.html": bas_robots(ana_ortak(html)),
-                    KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(ana_ortak(html), "danismanlik-gorunurluk")}
+        sayfalar = {HEDEF: html, KOK / "m" / "robots" / "index.html": bas_robots(haber_ortak(html)),
+                    KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(haber_ortak(html), "danismanlik-gorunurluk")}
     except Dur as e:
         print(f"DUR · {e}")
         return 2

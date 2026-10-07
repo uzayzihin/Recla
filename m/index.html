@@ -30,7 +30,44 @@
 <main class="m-ana" id="m-ana">
   <header class="m-hero">
     <div class="m-kap m-hero-izgara">
-      <div class="m-hero-bas"><h1 data-m-kelime data-giris="2"><span data-i18n="k11">Reklamı büyütmeden daha çok alıcı.</span></h1></div>
+      <div class="m-hero-bas"><h1 data-m-kelime data-giris="2"><span data-i18n="k11">Reklamı büyütmeden daha çok alıcı.</span></h1><script>/* Magician K5 · h1 kelime belirmesi — üretici bu dosyayı gövde sonuna SATIR İÇİ basar (referans: betik altbilgide hemen koşar, ertelenmiş dosyaları beklemez). */
+(function () {
+  var d = document, k = d.documentElement;
+  /* ── h1 kelime belirmesi · referans ölçüsü: her kelime satır içi, 100–500 ms rastgele gecikme, 800 ms opaklık + 24 px yükselme
+     cubic-bezier(.16,1,.3,1), görünüme %20 girince; ekran okuyucu için gizli tam metin, görünen kelimeler aria-hidden ── */
+  var bas = d.querySelector("h1[data-m-kelime]");
+  if (bas && !bas.classList.contains("m-kelime-hazir")) {
+    var sar = function (n) {
+      if (n.nodeType === 3) {
+        var f = d.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function (x) {
+          if (!x) return;
+          var sp = d.createElement("span");
+          if (/^\s+$/.test(x)) { f.appendChild(d.createTextNode(x)); return; }
+          sp.className = "m-kelime"; sp.style.transitionDelay = Math.round(100 + Math.random() * 400) + "ms";
+          sp.textContent = x; f.appendChild(sp);
+        });
+        return f;
+      }
+      if (n.nodeType === 1) { var c = n.cloneNode(false); [].forEach.call(n.childNodes, function (ch) { c.appendChild(sar(ch)); }); return c; }
+      return n.cloneNode(true);
+    };
+    // kelimeler satır içi (boşluklar metin düğümü): ekran okuyucu ve kopyalama metni bozulmaz, gizli kopya gerekmez
+    var parca = d.createDocumentFragment();
+    [].forEach.call(bas.childNodes, function (ch) { parca.appendChild(sar(ch)); });
+    bas.innerHTML = ""; bas.appendChild(parca);
+    bas.classList.add("m-kelime-hazir");
+    if ("IntersectionObserver" in window) {
+      var gozcu = new IntersectionObserver(function (girdiler) {
+        girdiler.forEach(function (g) { if (g.isIntersecting) { requestAnimationFrame(function () { bas.classList.add("m-kelime-goster"); }); gozcu.disconnect(); } });
+      }, { threshold: 0.2 });
+      gozcu.observe(bas);
+    } else bas.classList.add("m-kelime-goster");
+  }
+  k.classList.remove("m-js-anim");
+
+})();
+</script></div>
       <div class="m-hero-alt"><div class="m-hero-bump"><p class="alt" data-giris="3"><span data-i18n="k12">Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.</span></p><p class="ne-olur"><span data-i18n="k14">Ad, telefon, işletme adı. Bir kez aranırsın. Yükümlülük yok.</span></p></div></div>
     </div>
   </header>
@@ -42,7 +79,7 @@
         <h2 class="m-vitrin-bas" data-scroll="title"><span data-i18n="kb2">Recla Beyni: ışıklar gerçek kayıttan →</span></h2>
         <div class="m-vitrin-alt-kap">
           <p class="m-vitrin-alt" data-scroll="subtitle"><span class="beyin-simdi" data-b="simdi" aria-live="polite"></span></p>
-          <div class="m-vitrin-dugme-kap" data-scroll="button"><div class="m-vitrin-dugme"><button class="beyin-dugme" data-b="oynat" type="button">▶ son 30 kaydı oynat</button><svg class="m-ok" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9M6.5 2.5 10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div></div>
+          <div class="m-vitrin-dugme-kap"><div class="m-vitrin-dugme"><button class="beyin-dugme" data-scroll="button" data-b="oynat" type="button">▶ son 30 kaydı oynat</button></div></div>
         </div>
       </div>
       <div class="m-kaplayan-kap"><a class="m-kaplayan" href="/beyin" aria-label="Recla Beyni: ışıklar gerçek kayıttan →"></a></div>
@@ -228,44 +265,6 @@ b.addEventListener("click",function(){ac(p.hidden);});
 p.querySelector("[data-kapat]").addEventListener("click",function(){ac(false);b.focus();});
 p.querySelector("a").addEventListener("click",function(){ac(false);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){ac(false);b.focus();}});})();</script>
-<script>/* Magician K5 · h1 kelime belirmesi — üretici bu dosyayı gövde sonuna SATIR İÇİ basar (referans: betik altbilgide hemen koşar, ertelenmiş dosyaları beklemez). */
-(function () {
-  var d = document, k = d.documentElement;
-  /* ── h1 kelime belirmesi · referans ölçüsü: her kelime satır içi, 100–500 ms rastgele gecikme, 800 ms opaklık + 24 px yükselme
-     cubic-bezier(.16,1,.3,1), görünüme %20 girince; ekran okuyucu için gizli tam metin, görünen kelimeler aria-hidden ── */
-  var bas = d.querySelector("h1[data-m-kelime]");
-  if (bas && !bas.classList.contains("m-kelime-hazir")) {
-    var sar = function (n) {
-      if (n.nodeType === 3) {
-        var f = d.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(function (x) {
-          if (!x) return;
-          var sp = d.createElement("span");
-          if (/^\s+$/.test(x)) { f.appendChild(d.createTextNode(x)); return; }
-          sp.className = "m-kelime"; sp.style.transitionDelay = Math.round(100 + Math.random() * 400) + "ms";
-          sp.textContent = x; f.appendChild(sp);
-        });
-        return f;
-      }
-      if (n.nodeType === 1) { var c = n.cloneNode(false); [].forEach.call(n.childNodes, function (ch) { c.appendChild(sar(ch)); }); return c; }
-      return n.cloneNode(true);
-    };
-    // kelimeler satır içi (boşluklar metin düğümü): ekran okuyucu ve kopyalama metni bozulmaz, gizli kopya gerekmez
-    var parca = d.createDocumentFragment();
-    [].forEach.call(bas.childNodes, function (ch) { parca.appendChild(sar(ch)); });
-    bas.innerHTML = ""; bas.appendChild(parca);
-    bas.classList.add("m-kelime-hazir");
-    if ("IntersectionObserver" in window) {
-      var gozcu = new IntersectionObserver(function (girdiler) {
-        girdiler.forEach(function (g) { if (g.isIntersecting) { requestAnimationFrame(function () { bas.classList.add("m-kelime-goster"); }); gozcu.disconnect(); } });
-      }, { threshold: 0.2 });
-      gozcu.observe(bas);
-    } else bas.classList.add("m-kelime-goster");
-  }
-  k.classList.remove("m-js-anim");
-
-})();
-</script>
 <script src="/teshis/prototip-form.js" defer></script>
 <script src="/assets/gsap/gsap.min.js" defer></script>
 <script src="/assets/gsap/TextPlugin.min.js" defer></script>
