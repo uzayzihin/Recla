@@ -657,3 +657,8 @@ html.m-kilit .h-cubuk{box-shadow:0 var(--h-ince) 0 var(--h-cizgi)}
 /* iOS simülatör taraması: ölçüm tablosunun altındaki not çizgiye yapışıktı */
 .m-ek .taban .sonra{margin-top:12px}
 .m-ek .taban .etiket{margin-bottom:8px}
+/* şema düğümü: sayıdan önceki ölçüm noktası (canlıdaki .nokta; .m-ek .nokta gizlemesi şemayı kapsamaz) */
+.m-ek .sema .nokta,.sema .nokta{display:inline;fill:var(--m-kil)}
+.sema .sayi{font-size:12px;fill:var(--m-murekkep-acik);font-variant-numeric:tabular-nums}
+/* sohbet düğmesi işareti svg (img kuralı tutmuyordu → boyutsuz svg daireden taşıyordu; canlıdaki ölçü) */
+.sohbet-dugmesi svg{width:22px;height:28px;flex:none}
