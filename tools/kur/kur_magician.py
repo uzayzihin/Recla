@@ -90,57 +90,165 @@ def parcala(t):
     return p
 
 
-def bas_html(p):
-    # kartlar: teklif bölümündeki üç kart (başlık + metin), aynen
+def bag_bul(t, metin):
+    """Sayfadaki, görünür metni `metin` ile başlayan ilk <a> (aynen)."""
+    for m in re.finditer(r'<a\b[^>]*>.*?</a>', t, re.S):
+        if re.sub(r"<[^>]+>", "", m.group(0)).strip().startswith(metin):
+            return m.group(0)
+    raise Dur(f"bağ yok: {metin}")
+
+
+def href(a):
+    return re.search(r'href="([^"]+)"', a).group(1)
+
+
+def ic_metin(a):
+    """<a> içeriği (span'lar dahil) — dış etiket hariç."""
+    return a[a.index(">") + 1: a.rindex("</a>")]
+
+
+def footer_grubu(alt, baslik):
+    """Alt bilgide başlığı `baslik` olan grubun başlık span'ı + bağları."""
+    for g in re.findall(r'<div class="grup">.*?</div>', alt, re.S):
+        if re.sub(r"<[^>]+>", "", g).strip().startswith(baslik):
+            ilk = re.match(r'<div class="grup">\s*<(span|p|b|strong|h3)\b', g)
+            bas = oge(g, rf"<{ilk.group(1)}\b") if ilk else baslik     # derinlik sayarak: <b><span>…</span></b> bütün
+            return ic(bas) if ilk else bas, re.findall(r'<a\b[^>]*>.*?</a>', g, re.S)
+    raise Dur(f"alt bilgi grubu yok: {baslik}")
+
+
+OK_SVG = '<svg class="m-ok" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9M6.5 2.5 10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>'
+ACILIR_SVG = '<svg class="m-acilir-ok" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>'
+SOSYAL_SVG = {
+    "instagram": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14.4" cy="5.6" r="1" fill="currentColor"/></svg>',
+    "x.com": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h4l10 14h-4zM17 3l-5.6 6.3M3 17l5.6-6.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+    "linkedin": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 8.5v5M6.5 6v.1M9.5 13.5v-5M9.5 10.5c0-1.2 1-2 2-2s2 .8 2 2v3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+}
+
+
+GSAP_SIRA = ["gsap.min.js", "TextPlugin.min.js", "SplitText.min.js", "ScrollTrigger.min.js"]   # referans yükleme sırası (anthropic.com ana sayfa)
+
+
+def gsap_betikleri():
+    """GSAP 3.15 dosyaları depoda (assets/gsap/) varsa referans sırasıyla; yoksa boş (sayfa son hâli gösterir)."""
+    kok = KOK / "assets" / "gsap"
+    if not all((kok / f).exists() for f in GSAP_SIRA):
+        return ""
+    return "".join(f'<script src="/assets/gsap/{f}" defer></script>\n' for f in GSAP_SIRA)
+
+
+def bas_html(p, t):
+    """anthropic.com ana sayfası (mobil önce): çubuk · menü · hero · vitrin · sürümler · liste · alt bilgi.
+    Referansta olmayan bölüm YOK (denetçi 7 Eki). Metin bugünkü index.html'den aynen."""
     teklif = p["teklif"]
-    kartlar = re.findall(r'<div class="kart(?: yol(?: onerilen)?)?"[^>]*>', teklif)
-    kart_html = []
-    i = 0
-    for _ in kartlar:
-        k = oge(teklif, r'<div class="kart(?: yol(?: onerilen)?)?"', i)
+    kart_html, i = [], 0
+    while True:
+        try:
+            k = oge(teklif, r'<div class="kart(?: yol(?: onerilen)?)?"', i)
+        except Dur:
+            break
         i = teklif.index(k, i) + len(k)
         kart_html.append(k)
     if len(kart_html) != 3:
         raise Dur(f"teklif kartı {len(kart_html)} (3 olmalı)")
-    # anthropic "Latest releases" kartı: başlık + metin … etiket satırları + koyu düğme.
-    # Etiket satırı yuvası = kartın kendi .no satırı (taşınır, metin aynı); düğme yuvası = sayfanın mevcut çağrısı (aynı hedef).
-    cta_ic = ic(p["cta"])
-    yeni = []
-    for k in kart_html:
-        no = re.search(r'<div class="no">.*?</div>', k, re.S)
-        if not no:
-            raise Dur("kartta .no satırı yok")
-        k = k.replace(no.group(0), "", 1)
-        ek = (f'<ul class="m-meta"><li>{ic(no.group(0))}</li></ul>'
-              f'<a class="m-dugme m-dugme-koyu m-kart-dugme" href="#teshis-formu">{cta_ic}</a>')
-        yeni.append(k[: k.rindex("</div>")] + ek + "</div>")
-    kart_html = yeni
-
-    menu_ogeler = "".join(f'<li class="m-menu-oge">{a}</li>' for a in p["menu_baglar"])
-    giris = next((a for a in p["menu_baglar"] if 'href="/app"' in a), None)
-    if giris is None:
-        raise Dur("menüde /app bağı yok")
-
-    # alt bilgi: grupları aynen al, anthropic sütun düzenine yerleştir
+    # kart: başlık + İLK paragraf … SÜRE · TÜR · KAYNAK İZİ satırları … oklu koyu düğme (referans: DATE · CATEGORY · DETAILS + "Read announcement →")
+    sure_deger = ["on beş dakika", "Otuz Günlük", "Ay-be-ay"]
+    if 'href="/vaka/recla-geo"' not in t:
+        raise Dur("/vaka/recla-geo bağı yok")
+    dugme = ['<a href="/vaka/recla-geo">', bag_bul(t, "vaka sayfasında"), bag_bul(t, "Vakayı gör")]
+    dugme_metin = ["Vakayı gör", "Vakayı gör", "Vakayı gör"]   # sayfadaki mevcut kısa bağ metni
+    kartlar = []
+    for n, k in enumerate(kart_html):
+        h3 = oge(k, r"<h3\b")
+        p1 = oge(k, r"<p\b")
+        tur = re.search(r'<div class="no">(.*?)</div>', k, re.S)
+        if not tur:
+            raise Dur("kartta .no yok")
+        tur_ic = re.sub(r"\s*·\s*on beş dakika", "", tur.group(1))
+        kodlar = re.findall(r'<code class="k">[^<]+</code>', k)
+        if sure_deger[n] not in re.sub(r"<[^>]+>", "", k):
+            raise Dur(f"kartta süre metni yok: {sure_deger[n]}")
+        p1_temiz = re.sub(r'\s*<code class="k">[^<]+</code>', "", p1)
+        kartlar.append(f"""<div class="m-kart">
+  <div class="m-kart-zemin"></div>
+  <div class="m-kart-sol">
+    {h3.replace("<h3", '<h3 class="m-kart-bas"', 1)}
+    {p1_temiz.replace("<p", '<p class="m-kart-p"', 1)}
+    <div class="m-kart-bosluk"></div>
+    <ul class="m-meta">
+      <li><div class="m-meta-ad">SÜRE</div><div class="m-meta-deger">{sure_deger[n]}</div></li>
+      <li><div class="m-meta-ad">TÜR</div><div class="m-meta-deger">{tur_ic}</div></li>
+      <li><div class="m-meta-ad">KAYNAK İZİ</div><div class="m-meta-grup">{"".join(kodlar[:2]) or "████"}</div></li>
+    </ul>
+    <div class="m-dugme-sar"><div class="m-dugme-kap m-dugme-koyu"><div class="m-dugme-metin">{dugme_metin[n]}</div>{OK_SVG}<a class="m-kaplayan" href="{href(dugme[n])}"><span class="m-gizli">{dugme_metin[n]}</span></a></div></div>
+  </div>
+</div>""")
+    # liste: "Robotların kaydını oku" + 6 kayıt satırı (başlık + gri kategori)
+    kanit = p["kanit"]
+    h2_kanit = oge(kanit, r'<h2 class="bas"')
+    baglar = re.findall(r'<a href="(/robots/[^"]+)">(.*?)</a>', oge(kanit, r'<p class="bag-satiri"'), re.S)
+    tam = {h: ic_metin(a) for a in re.findall(r'<a href="/robots/[^"]+">.*?</a>', kanit, re.S) for h in [href(a)] if "(tamamı)" in a}
+    kat_bas = re.search(r'<p class="bag-satiri">(.*?)<a', kanit, re.S).group(1)
+    satirlar = []
+    for h, ad in baglar:
+        baslik = tam.get(h, ad)
+        satirlar.append(f'<div class="m-satir"><h3 class="m-satir-bas">{baslik}</h3><div class="m-satir-alt"><div class="m-satir-kat">{kat_bas.strip().rstrip(":")}</div></div><a class="m-kaplayan" href="{h}"><span class="m-gizli">{re.sub(r"<[^>]+>", "", baslik)}</span></a></div>')
+    if len(satirlar) != 6:
+        raise Dur(f"kayıt satırı {len(satirlar)} (6 olmalı)")
+    # menü: 5 satır (3'ü açılır) · alt düğmeler: çağrı (kil) + Giriş
     alt = p["alt_bilgi"]
-    gruplar = []
-    i = 0
-    while True:
-        try:
-            g = oge(alt, r'<div class="grup"', i)
-        except Dur:
-            break
-        i = alt.index(g, i) + len(g)
-        gruplar.append(g)
-    imza = oge(alt, r'<p class="imza"')
-
+    _, kayit_baglari = footer_grubu(alt, "Robotların kayıtları")
+    _, harita_baglari = footer_grubu(alt, "Site haritası")
+    yasal_bas, yasal_baglari = footer_grubu(alt, "Yasal")
+    _, sosyal_baglari = footer_grubu(alt, "Sosyal")
+    yatirim = bag_bul(t, "Recla'ya yatırım")
+    mb = {re.sub(r"<[^>]+>", "", a).strip(): a for a in p["menu_baglar"]}
+    def menu_satir(a, alt_baglar=None):
+        bag = re.sub(r"<small>.*?</small>", "", a, flags=re.S)
+        if not alt_baglar:
+            return f'<li class="m-menu-oge">{bag}</li>'
+        ad = ic_metin(re.sub(r"<small>.*?</small>", "", a, flags=re.S))
+        return (f'<li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false">{ad}{ACILIR_SVG}</button>'
+                f'<ul class="m-acilir-liste" hidden>{"".join(f"<li>{x}</li>" for x in alt_baglar)}</ul></li>')
+    def mb_bul(bas):
+        for k_, a in mb.items():
+            if k_.startswith(bas):
+                return a
+        raise Dur(f"menü bağı yok: {bas}")
+    hakkimizda_alt = [x for x in harita_baglari if re.sub(r"<[^>]+>", "", x).strip() in ("Misyon", "Vaka", "Vakalar", "Cevaplar")] + [yatirim]
+    yasal_ad = re.sub(r"<[^>]+>", "", yasal_bas).strip()
+    menu = (menu_satir(mb_bul("Robot hareketleri"), kayit_baglari) + menu_satir(mb_bul("GEO robotu"))
+            + menu_satir(mb_bul("Hakkımızda"), hakkimizda_alt)
+            + f'<li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false">{yasal_bas}{ACILIR_SVG}</button><ul class="m-acilir-liste" hidden>{"".join(f"<li>{x}</li>" for x in yasal_baglari)}</ul></li>'
+            + menu_satir(mb_bul("İletişim")))
+    masaustu = "".join(f"<li>{re.sub(r'<small>.*?</small>', '', mb_bul(b), flags=re.S)}</li>" for b in ("Robot hareketleri", "GEO robotu", "Hakkımızda", "İletişim"))
+    giris = mb_bul("Giriş")
+    # alt bilgi: referans düzeni (logo · gruplar başlık + satır satır bağ · © satırı · sosyal simgeler)
+    gruplar = [footer_grubu(alt, b) for b in ("Site haritası", "Robotların kayıtları", "Yasal")]
+    def alt_li(a):
+        return f'<li class="m-alt-oge"><a href="{href(a)}" class="m-alt-bag"><div class="m-alt-metin">{ic_metin(a)}</div></a></li>'
+    grup_html = "".join(f'<section class="m-alt-grup"><h3 class="m-alt-bas">{bas_}</h3><ul class="m-alt-liste">{"".join(alt_li(x) for x in bg)}</ul></section>' for bas_, bg in gruplar)
+    sosyal = ""
+    for a in sosyal_baglari:
+        anahtar = next((k_ for k_ in SOSYAL_SVG if k_ in href(a)), None)
+        if anahtar:
+            sosyal += f'<a class="m-sosyal" href="{href(a)}" rel="me noopener" aria-label="{re.sub(r"<[^>]+>", "", a).strip()}">{SOSYAL_SVG[anahtar]}</a>'
+    imza_sirket = re.search(r"PCS YAZILIM ORGANİZASYON LTD\. ŞTİ\.", p["alt_bilgi"])
+    if not imza_sirket:
+        raise Dur("imza şirket adı yok")
+    vitrin_bas = ic_metin(oge(p["beyin_ust"], r"<a\b"))
+    h1 = re.sub(r'(<span data-i18n="[^"]+">)([^<]+)(</span>)', lambda m: m.group(1) + " ".join(f'<span class="m-kelime">{w}</span>' for w in m.group(2).split()) + m.group(3), p["h1"], count=1)
+    sahne = p["beyin_sahne"]
+    beyin_alt = oge(sahne, r'<div class="beyin-alt"')
+    simdi = oge(beyin_alt, r'<span class="beyin-simdi"')
+    oynat = oge(beyin_alt, r'<button class="beyin-dugme"')
+    sahne = sahne.replace(beyin_alt, "", 1)
     return f"""<!doctype html>
 <html lang="tr" class="m-kok m-sayfa-ana">
 <head>
 {p["head_meta"]}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f0eee6">
 <title>Recla · magician prototipi</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/magician.css">
@@ -149,73 +257,67 @@ def bas_html(p):
 <a class="m-atla" href="#m-ana">İçeriğe geç</a>
 <div class="m-sayfa">
 <div class="m-cubuk" data-m-cubuk>
+ <div class="m-cubuk-zemin">
   <div class="m-cubuk-ic">
-    <a class="m-marka" href="/" aria-label="Recla">
-      <img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="32" height="32">
-      <span class="m-marka-ad">Recla</span>
-    </a>
-    <nav class="m-baglar" aria-label="Ana menü">
-      <ul class="m-baglar-liste">{menu_ogeler}</ul>
-      {p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-koyu m-cubuk-cta"', 1)}
-    </nav>
-    <button class="m-hamburger" type="button" aria-expanded="false" aria-controls="m-menu" data-m-ac>
-      <span class="m-cizgi"></span><span class="m-cizgi"></span><span class="m-cizgi m-cizgi-kisa"></span>
-      <span class="m-gizli">menu</span>
-    </button>
+    <a class="m-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="32" height="32"><span class="m-marka-ad">Recla</span></a>
+    <nav class="m-baglar" aria-label="Ana menü"><ul class="m-baglar-liste">{masaustu}</ul>{p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-koyu m-cubuk-cta"', 1)}</nav>
+    <div class="m-hamburger" role="button" tabindex="0" aria-expanded="false" aria-controls="m-menu" aria-label="menu" data-m-ac><div class="m-cizgi"></div><div class="m-cizgi"></div><div class="m-cizgi m-cizgi-kisa"></div></div>
   </div>
+ </div>
 </div>
 <nav class="m-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu>
   <div class="m-menu-kaydir">
-    <ul class="m-menu-liste">{menu_ogeler}</ul>
-    {p["dil"]}
-    <div class="m-menu-alt">
-      {p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-kil"', 1)}
-      {giris.replace("<a ", '<a data-m-ikincil ', 1).replace('class="giris"', 'class="m-dugme m-dugme-cizgi"', 1)}
-    </div>
+    <ul class="m-menu-liste">{menu}</ul>
+    <div class="m-menu-alt">{p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-kil"', 1)}{re.sub(r"<small>.*?</small>", "", giris, flags=re.S).replace('class="giris"', 'class="m-dugme m-dugme-cizgi"', 1)}</div>
   </div>
 </nav>
 <main class="m-ana" id="m-ana">
   <header class="m-hero">
     <div class="m-kap m-hero-izgara">
-      <div class="m-hero-bas">{p["h1"]}</div>
-      <div class="m-hero-alt">{p["alt"]}{p["ne_olur"]}</div>
+      <div class="m-hero-bas">{h1}</div>
+      <div class="m-hero-alt"><div class="m-hero-bump">{p["alt"]}</div></div>
     </div>
   </header>
-  <section class="m-kap m-vitrin" aria-label="Recla Beyni">
-    <div class="m-vitrin-kart">
-      {p["beyin_ust"]}
-      {p["beyin_sahne"]}
+  <section class="m-vitrin" data-m-vitrin aria-label="Recla Beyni">
+    <div class="m-vitrin-zemin" data-scroll="bg">
+      <div class="m-vitrin-sahne">{sahne}</div>
+      <div class="m-vitrin-icerik" data-scroll="container">
+        <h2 class="m-vitrin-bas" data-scroll="title">{vitrin_bas}</h2>
+        <div class="m-vitrin-alt-kap">
+          <p class="m-vitrin-alt" data-scroll="subtitle">{simdi}</p>
+          <div class="m-vitrin-dugme-kap" data-scroll="button"><div class="m-vitrin-dugme">{oynat}{OK_SVG}</div></div>
+        </div>
+      </div>
+      <div class="m-kaplayan-kap"><a class="m-kaplayan" href="/beyin"><span class="m-gizli">{re.sub(r"<[^>]+>", "", vitrin_bas)}</span></a></div>
     </div>
     {p["beyin_betik"]}
   </section>
   <section class="m-kap m-surumler" aria-label="teklif">
     {oge(teklif, r'<h2 class="bas"')}
-    <div class="m-kartlar">{"".join(kart_html)}</div>
+    <div class="m-kartlar">{"".join(kartlar)}</div>
   </section>
-  <section class="m-kap m-liste-bolum">{p["kanit"]}</section>
-  <div class="m-kap m-diger">
-    {p["hero"]}{p["calisan"]}{p["problem"]}{p["geo"]}{p["fayda"]}{p["misyon"]}{p["teklif"]}{p["itiraz"]}{p["sss"]}{p["hakkimizda"]}{p["son"]}
-  </div>
+  <section class="m-kap m-liste-bolum">
+    <div class="m-liste-izgara">
+      <div class="m-liste-bas">{h2_kanit}<h2 class="m-bos-h2">&zwj;</h2></div>
+      <div class="m-satirlar">{"".join(satirlar)}</div>
+    </div>
+  </section>
 </main>
 <footer class="m-alt">
-  <div class="m-kap m-alt-izgara">
-    <a class="m-alt-marka" href="/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana.svg" alt="" width="40" height="40"></a>
-    <div class="m-alt-sutunlar">{"".join(gruplar)}</div>
-    <div class="m-alt-imza">{imza}</div>
-  </div>
+  <nav class="m-kap m-alt-izgara" aria-label="Alt bilgi">
+    <div class="m-alt-logo"><a class="m-alt-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana.svg" alt="" width="40" height="40"></a></div>
+    <div class="m-alt-sutunlar"><section class="m-alt-grup-kap">{grup_html}</section></div>
+    <div class="m-alt-dip"><p class="m-alt-telif">© 2026 {imza_sirket.group(0)}</p><div class="m-alt-sosyal">{sosyal}<span class="m-sosyal m-eksik" title="YouTube karşılığı yok">████</span></div></div>
+  </nav>
 </footer>
 </div>
 {p["b_kimlik"]}
 {p["b_dil"]}
-{p["b_belir"]}
 <script src="/beyin/beyin.js" defer></script>
-<script src="/teshis/prototip-form.js" defer></script>
-<script src="/assets/magician.js" defer></script>
+{gsap_betikleri()}<script src="/assets/magician.js" defer></script>
 </body>
 </html>
 """
-
-
 
 # ── ADIM 3 · anthropic haber listesi (/news) ve yazı sayfası düzeni: /m/robots/ ve /m/vaka/<ad>/ ──
 # Kaynak ölçüm: harita/anth-haber-390.json · harita/anth-yazi-390.json (Next.js sistemi: zemin #faf9f5,
@@ -344,7 +446,7 @@ def main():
     t = KAYNAK.read_text(encoding="utf-8")
     try:
         p = parcala(t)
-        html = bas_html(p)
+        html = bas_html(p, t)
     except Dur as e:
         print(f"DUR · {e}")
         return 2

@@ -1,25 +1,89 @@
-/* Magician K5 · mobil menü (anthropic yöntemi: tam ekran panel, açıkken gövde kaydırma kilidi, Esc kapatır,
-   odak panelde döner). Ayrıntı: tools/kur/kur_magician.py başı. */
+/* Magician K5 · anthropic.com ana sayfa davranışı (ayrıntı: tools/kur/kur_magician.py başı).
+   Menü: Webflow w-nav ölçüsü — panel anında açılır, kapanışta 400 ms (data-duration) durur; açıkken gövde kilidi; Esc kapatır.
+   Vitrin: referansın beluga-cta betiği — metin belirmesi (başlık 0,8 sn sine.inOut · alt yazı +0,3 · düğme +0,6),
+   kaydırmaya bağlı genişleme (ScrollTrigger scrub 0,8; başlangıç = bölüm ortası − 0,7 görünüm, en az 200; uzunluk 0,3 görünüm;
+   power2.out; zemin maxWidth→%100, borderRadius→0; iç kap margin 2rem (≤479) / 4rem). GSAP yoksa son hâl, hareket azaltmada hareket 0. */
 (function () {
   var d = document, k = d.documentElement;
-  var ac = d.querySelector("[data-m-ac]"), menu = d.querySelector("[data-m-menu]");
-  if (!ac || !menu) return;
-  function kapat(odakGeri) {
-    menu.hidden = true; ac.setAttribute("aria-expanded", "false");
-    k.classList.remove("m-kilit"); ac.classList.remove("m-menu-acik");
-    if (odakGeri) ac.focus();
+
+  /* ── menü ── */
+  var ac = d.querySelector("[data-m-ac]"), menu = d.querySelector("[data-m-menu]"), kapanis = null;
+  if (ac && menu) {
+    var kapat = function (odakGeri) {
+      ac.setAttribute("aria-expanded", "false"); ac.classList.remove("m-menu-acik"); k.classList.remove("m-kilit");
+      clearTimeout(kapanis);
+      kapanis = setTimeout(function () { menu.hidden = true; }, 400);   // data-duration="400"
+      if (odakGeri) ac.focus();
+    };
+    var aç = function () {
+      clearTimeout(kapanis); menu.hidden = false;
+      ac.setAttribute("aria-expanded", "true"); ac.classList.add("m-menu-acik"); k.classList.add("m-kilit");
+    };
+    var degistir = function () { ac.getAttribute("aria-expanded") === "true" ? kapat(true) : aç(); };
+    ac.addEventListener("click", degistir);
+    ac.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); degistir(); } });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape" && ac.getAttribute("aria-expanded") === "true") kapat(true); });
+    menu.addEventListener("click", function (e) {
+      var b = e.target.closest(".m-acilir-bas");
+      if (b) { var acik = b.getAttribute("aria-expanded") === "true"; b.setAttribute("aria-expanded", acik ? "false" : "true"); b.nextElementSibling.hidden = acik; return; }
+      if (e.target.closest("a")) kapat(false);
+    });
+    var mq = window.matchMedia("(min-width: 992px)");
+    (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(function (e) { if (e.matches) { kapat(false); menu.hidden = true; } });
   }
-  function acKapat() {
-    if (menu.hidden) {
-      menu.hidden = false; ac.setAttribute("aria-expanded", "true");
-      k.classList.add("m-kilit"); ac.classList.add("m-menu-acik");
-      var ilk = menu.querySelector("a,button"); if (ilk) ilk.focus({ preventScroll: true });
-    } else kapat(true);
+
+  /* ── vitrin ── */
+  var bolum = d.querySelector("[data-m-vitrin]");
+  if (!bolum) return;
+  var parcalar = ["title", "subtitle", "button"].map(function (n) { return bolum.querySelector('[data-scroll="' + n + '"]'); }).filter(Boolean);
+  var azalt = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gsapVar = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
+  function goster() { bolum.classList.add("m-metin-acik"); parcalar.forEach(function (el) { el.style.opacity = "1"; }); }
+  if (azalt || !gsapVar) {
+    // referans: hareket azaltma ya da GSAP yoksa metin baştan görünür
+    goster();
+    return;
   }
-  ac.addEventListener("click", acKapat);
-  d.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) kapat(true); });
-  menu.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) kapat(false); });
-  // 992 ve üstünde menü yok: genişleyince açık kalmasın
-  var mq = window.matchMedia("(min-width: 992px)");
-  (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(function (e) { if (e.matches) kapat(false); });
+  var gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
+  gsap.registerPlugin(ScrollTrigger);
+  var bitti = false;
+  function giris() {
+    if (bitti) return; bitti = true;
+    gsap.set(parcalar, { opacity: 0 }); bolum.classList.add("m-metin-acik");
+    var tl = gsap.timeline();
+    tl.fromTo(parcalar[0], { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "sine.inOut" }, 0);
+    if (parcalar[1]) tl.fromTo(parcalar[1], { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "sine.inOut" }, 0.3);
+    if (parcalar[2]) tl.fromTo(parcalar[2], { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "sine.inOut" }, 0.6);
+  }
+  // referans: video yoksa setTimeout(playEntrance, 1000) — burada video yerine Recla Beyni sahnesi var
+  window.addEventListener("load", function () {
+    setTimeout(giris, 1000);
+    var bg = bolum.querySelector('[data-scroll="bg"]'), kap = bolum.querySelector('[data-scroll="container"]');
+    if (!bg || !kap) return;
+    function dinlenme() {
+      var satir = bg.style.cssText; bg.style.cssText = ""; var cs = getComputedStyle(bg);
+      var r = { maxWidth: cs.maxWidth, marginTop: cs.marginTop, marginBottom: cs.marginBottom, borderRadius: cs.borderRadius };
+      bg.style.cssText = satir; return r;
+    }
+    var EN_AZ = 200;
+    function basla() { var r = bolum.getBoundingClientRect(); var orta = r.top + window.pageYOffset + r.height / 2; return Math.max(orta - window.innerHeight * 0.7, EN_AZ); }
+    var tetik = null;
+    function kur() {
+      if (tetik) tetik.kill();
+      var dur = dinlenme(); var pay = window.matchMedia("(max-width: 479px)").matches ? "2rem" : "4rem";
+      gsap.set(bg, dur); gsap.set(kap, { marginTop: 0, marginBottom: 0 });
+      var tl = gsap.timeline({ scrollTrigger: { trigger: bolum, start: basla, end: function () { return basla() + window.innerHeight * 0.3; }, scrub: 0.8, invalidateOnRefresh: true } })
+        .fromTo(bg, dur, { maxWidth: "100%", marginTop: 0, marginBottom: 0, borderRadius: "0px", ease: "power2.out" }, 0)
+        .fromTo(kap, { marginTop: 0, marginBottom: 0 }, { marginTop: pay, marginBottom: pay, ease: "power2.out" }, 0.05);
+      tetik = tl.scrollTrigger;
+    }
+    setTimeout(function () {
+      kur(); ScrollTrigger.refresh();
+      var bekle = false, sonG = window.innerWidth;
+      window.addEventListener("resize", function () {
+        if (bekle) return; bekle = true;
+        requestAnimationFrame(function () { bekle = false; if (window.innerWidth === sonG) return; sonG = window.innerWidth; kur(); ScrollTrigger.refresh(); });
+      });
+    }, 1400);
+  });
 })();
