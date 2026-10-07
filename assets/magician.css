@@ -575,3 +575,12 @@ code.k[data-k]::before{content:"";display:inline-block;width:7px;height:9px;back
 .m-yazi-ilgili-bas{margin:0 0 8px;font:600 17px/22px var(--m-sans);color:var(--m-murekkep)}
 .m-yazi-ilgili-p{margin:0 0 16px;font:400 15px/20px var(--m-sans);color:var(--m-murekkep)}
 .m-yazi-ilgili-bag{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font:400 15px/20px var(--m-sans);color:var(--h-soluk);text-decoration:none}
+.m-yazi-medya,.m-n-medya{background:none}   /* referans: görsel kutusunda zemin yok (yalnız yarıçap 12) */
+.m-yazi-giris{margin-top:32px}
+.m-yazi-giris p{margin:0 0 16px;font:400 17px/22px var(--m-sans);color:var(--m-murekkep)}
+.m-yazi-giris p.vaka-lejant{font:400 13px/18px var(--m-sans);color:var(--h-soluk)}
+.m-yazi .m-yazi-ilgili-bag{color:var(--h-soluk)}
+/* referans yazı iskeleti: hero 64+48'de başlar, tarih → gövde 48 (refyazi-390: hero 112, gövde 390,8 = hero altı + 48) */
+.m-yazi .hero .vaka-rozet{margin-bottom:0}
+.m-yazi-govde-kap{margin-top:48px}
+.m-yazi-govde-kap .m-yazi-medya{margin-top:0}

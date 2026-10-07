@@ -645,6 +645,12 @@ def bas_vaka(ortak, ad):
     hepsi = bolumler(t[t.index("<main"):])
     hero = next(b for b in hepsi if b.startswith('<section class="hero"'))
     kalan = [b for b in hepsi if b is not hero]
+    # referans hero = kategori + başlık + tarih; giriş ve açıklama paragrafları gövdenin başına (görselden sonra)
+    giris = "".join(oge(hero, d) for d in (r'<p class="alt"', r'<p class="vaka-lejant"') if re.search(d, hero))
+    hero_ust = hero
+    for d in (r'<p class="alt"', r'<p class="vaka-lejant"'):
+        if re.search(d, hero_ust):
+            hero_ust = hero_ust.replace(oge(hero_ust, d), "", 1)
     imza = oge(t[t.index("<main"):], r'<p class="imza"')   # sayfanın künye satırı (bölüm dışında) → referansın yazı altı (postFooter) yuvası
     # referans "Related content": canlı /vaka dizinindeki öteki vakalar (başlık + özet + bağ), bu vaka hariç
     dizin = KAYNAK_VAKA_DIZIN.read_text(encoding="utf-8")
@@ -662,10 +668,11 @@ def bas_vaka(ortak, ad):
     govde = f"""<main class="m-ana m-yazi" id="m-ana">
   <div class="m-yazi-kap m-yazi-hero">
     <div class="m-yazi-kategori">{iz}</div>
-    {hero}
+    {hero_ust}
   </div>
   <div class="m-yazi-kap m-yazi-govde-kap">
     <figure class="m-yazi-medya"><img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576"></figure>
+    <div class="m-yazi-giris">{giris}</div>
     <div class="m-yazi-govde">{"".join(kalan)}</div>
   </div>
   <div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt">{imza}</div></div>
