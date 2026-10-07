@@ -119,18 +119,21 @@ def bas(t):
 </aside>"""
 
     ust_yeni = f"""<header class="a-ust"><button type="button" class="a-ikon" data-cekmece-ac aria-label="{M('Sohbetler')}">{ik["kenar"]}</button><span class="a-ust-bosluk"></span></header>"""
-    kutu = lambda yer, tek: f"""<div class="a-kutu-kap{' a-kutu-tek' if tek else ''}">
-      <form class="a-kutu" data-kutu>
-        <textarea class="a-yazi" rows="1" placeholder="{M(yer)}" aria-label="{M(yer)}" data-yazi></textarea>
-        <div class="a-kutu-arac">
-          <button type="button" class="a-ikon" data-sayfa-ac="arti" aria-label="{M('+')}">{ik["arti"]}</button>
-          <span class="a-kutu-sag"><span class="a-ikon a-sus" aria-hidden="true">{ik["mikrofon"]}</span><button type="submit" class="a-gonder" aria-label="{M('Gönder')}" disabled>{ik["gonder"]}</button></span>
-        </div>
-      </form>
-      <div class="a-alt-arac">
-        <button type="button" class="a-alt-dugme" data-git="projeler">{M('Projeler')}{ik["asagi"]}</button>
-        <button type="button" class="a-alt-dugme a-model" data-sayfa-ac="robot"><span data-secili-robot>{M('Prospect robotu')}</span> <span class="a-soluk">{M('Engine')}</span></button>
-      </div>
+    def kutu(yer, tek):
+        """yeni sohbet: kutu [editör / + … mikrofon · gönder], altında [Projeler ˅ · robot]; sohbet (referans 03): kutu [editör · gönder], altında [+ · mikrofon ˅ · robot]."""
+        arti = f'<button type="button" class="a-ikon" data-sayfa-ac="arti" aria-label="{M("+")}">{ik["arti"]}</button>'
+        mik = f'<span class="a-ikon a-sus" aria-hidden="true">{ik["mikrofon"]}</span>'
+        gonder = f'<button type="submit" class="a-gonder" aria-label="{M("Gönder")}" disabled>{ik["gonder"]}</button>'
+        robot = f'<button type="button" class="a-alt-dugme a-model" data-sayfa-ac="robot"><span data-secili-robot>{M("Prospect robotu")}</span> <span class="a-soluk">{M("Engine")}</span></button>'
+        if tek:
+            ic_ = f'<textarea class="a-yazi" rows="1" placeholder="{M(yer)}" aria-label="{M(yer)}" data-yazi></textarea><div class="a-kutu-arac">{gonder}</div>'
+            alt = f'<span class="a-alt-sol">{arti}{mik}</span>{robot}'
+        else:
+            ic_ = f'<textarea class="a-yazi" rows="1" placeholder="{M(yer)}" aria-label="{M(yer)}" data-yazi></textarea><div class="a-kutu-arac">{arti}<span class="a-kutu-sag">{mik}{gonder}</span></div>'
+            alt = f'<button type="button" class="a-alt-dugme" data-git="projeler">{M("Projeler")}{ik["asagi"]}</button>{robot}'
+        return f"""<div class="a-kutu-kap{' a-kutu-tek' if tek else ''}">
+      <form class="a-kutu" data-kutu>{ic_}</form>
+      <div class="a-alt-arac">{alt}</div>
     </div>"""
 
     ekran_yeni = f"""<section class="a-ekran a-ekran-yeni" data-ekran="yeni" aria-label="{M('Yeni sohbet')}">

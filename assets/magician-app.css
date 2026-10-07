@@ -182,3 +182,13 @@ button.a-ikon:active,.a-satir:active,.a-son-oge:active,.a-sayfa-satir:active{bac
 .a-yazi::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .a-tarih{margin-top:12px}
 .a-eylem .a-zaman[data-kopya-durum]{margin-right:4px}
+/* denetçi 6. tur: ① yanıt 15/22 (referans system-ui 15/22, sistem fontu → istisna yok) · ③ sohbet: + ve mikrofon alt satırda
+   · ④ grup etiketi metni x36, simge kutusunda gölge yok · çekmece satır metni x46, grup başlığı dolgu 4 · ⑤ editör 16 (claude.ai; iOS yakınlaştırma eşiği) */
+.a-yanit{line-height:22px}   /* balon referansta 15/20 kalır */
+.a-alt-sol{display:inline-flex;align-items:center;gap:4px}
+.a-kutu-tek .a-kutu-arac{gap:0}
+.a-son-bas{padding-left:28px}
+.a-son-simge{box-shadow:none}
+.a-satir{padding:0 6px}
+.a-grup-bas{padding-left:4px}
+.a-yazi{font-size:16px;line-height:22px}
