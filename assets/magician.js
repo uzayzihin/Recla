@@ -54,11 +54,6 @@
     if (devam && liste) devam.addEventListener("toggle", function () { liste.classList.toggle("m-n-tum", devam.open); });
   }
 
-  /* ── denetçi N3 (/m): ≡'ye hızlı çift dokunuşta iOS yakınlaştırması — 300 ms içindeki ikinci dokunuşun varsayılanı engellenir, tıklama elle ── */
-  (function () { var son = 0; d.addEventListener("touchend", function (e) {
-    var t = e.target; if (t.closest && t.closest("input,textarea,select,[contenteditable]")) { son = 0; return; }
-    var n = Date.now(); if (n - son < 450) { e.preventDefault(); if (t.click) t.click(); } son = n; }, { passive: false }); })();
-
   /* ── yüzen sohbet düğmesi (içerik kaybı 0; şef: hiçbir içerikle çakışmaz) ──
      kaydırırken gizli; durunca (900 ms: belirme geçişleri bitsin) altında yazı/görsel/çip yoksa görünür; vitrin görünürken gizli; pencere açıkken hep görünür */
   var sb = d.getElementById("sohbet-dugmesi");

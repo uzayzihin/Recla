@@ -375,7 +375,7 @@ def bas_html(p, t):
 <html lang="tr" class="m-kok m-sayfa-ana">
 <head>
 {p["head_meta"]}
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Recla · magician prototipi</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -540,7 +540,7 @@ def sayfa_kabugu(baslik, sinif, cubuk, govde, footer, betikler, head_meta):
 <html lang="tr" class="m-kok {sinif}">
 <head>
 {head_meta}
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#faf9f5">
 <title>{baslik}</title>

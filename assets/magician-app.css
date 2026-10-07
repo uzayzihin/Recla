@@ -239,10 +239,8 @@ html.a-kok,html.a-kok body{height:100%;overflow:hidden}
 .a-ikon:focus:not(:focus-visible){outline:none}
 .a-ust .a-ust-marka{padding-left:8px}
 /* K6 denetçi: hızlı art arda dokunuşta iOS çift dokunma yakınlaştırması (N3) · sürüklerken satır basılı görünmesin (N5) */
-html.a-kok,html.a-kok body{touch-action:manipulation}
 .a-cekmece.a-surukle .a-satir:active,.a-cekmece.a-surukle .a-satir{background:transparent}
 .a-cekmece,.a-cekmece *{-webkit-tap-highlight-color:transparent}
-html.a-kok *{touch-action:manipulation}
 .a-cekmece.a-hareket .a-satir:active,.a-cekmece.a-surukle .a-satir:active{background:transparent}
 /* G2: /app üst bar marka = site çubuğuyla aynı (logo 32 · Recla 20/22 · x 33) */
 .a-ust .a-ust-marka{padding-left:25px;gap:8px}

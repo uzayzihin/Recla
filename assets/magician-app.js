@@ -105,11 +105,6 @@
     d.addEventListener("touchend", bitir); d.addEventListener("touchcancel", bitir);
   })();
 
-  /* denetçi N3: hızlı art arda dokunuşta iOS çift dokunma yakınlaştırması — touch-action:manipulation tek başına yetmedi */
-  (function () { var son = 0; d.addEventListener("touchend", function (e) {
-    var t = e.target; if (t.closest && t.closest("input,textarea,[contenteditable]")) { son = 0; return; }
-    var n = Date.now(); if (n - son < 450) { e.preventDefault(); t.click && t.click(); } son = n; }, { passive: false }); })();
-
   /* çekmece araması: Türkçe katlamalı süzme (İ/ı/ş/ğ/ç/ö/ü → ascii) */
   var katla = function (m) { return (m || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i"); };
   var ara = d.querySelector("[data-arama]");
