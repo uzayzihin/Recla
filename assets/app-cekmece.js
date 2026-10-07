@@ -67,5 +67,5 @@
   function onyukle() { for (var ad in C) if (d.querySelector(C[ad].on)) cer(ad); }
   function bosta() { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(onyukle, {timeout: 3000}); }
   if (d.readyState === 'complete') bosta(); else addEventListener('load', bosta);
-  window.appCekmece = {ac: function (b) { ac(b, 'app'); }, siteAc: function (b) { ac(b, 'site'); }, kapat: kapat, kur: function () { cer('app'); }};
+  window.appCekmece = {ac: function (b) { var o = window.event; klavye = !!(o && o.type === 'click' && o.detail === 0) || !!(o && o.type === 'keydown'); ac(b, 'app'); }, siteAc: function (b) { ac(b, 'site'); }, kapat: kapat, kur: function () { cer('app'); }};
 })();
