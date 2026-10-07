@@ -64,12 +64,14 @@
     var bas = false, kilit = false, x0 = 0, y0 = 0, t0 = 0, dx = 0, W = 0;
     var yerles = function (px) { cekmece.style.transition = "none"; cekmece.style.transform = "translateX(" + px + "px)"; };
     var birak = function (acik) {
+      // denetçi N1 (iOS ~270 ms yarı açık bekleme): satır içi konum silinip sınıfa bırakılınca iOS geçişi bir sonraki stil turuna
+      // erteliyordu. Hedef doğrudan satır içi yazılır (geçiş açık), geçiş bitince satır içi temizlenir; sınıf aynı karede uyarlanır.
       cekmece.classList.remove("a-surukle");
-      cekmece.style.transition = ""; void cekmece.offsetWidth;   // geçiş, konum değişmeden önce yürürlükte
-      // kapanışta önce "açık" sınıfı kalkar (hedef −%100), SONRA satır içi konum silinir; tersinde bir kare açığa (0) gidip
-      // dönüyordu → denetçi N1: ~300 ms yarı açık bekleme
+      cekmece.style.transition = ""; void cekmece.offsetWidth;
+      cekmece.style.transform = acik ? "translateX(0)" : "translateX(-100%)";
       if (!acik) { sonOdak = null; cekmeceKapat(); }
-      cekmece.style.transform = "";
+      var bitti = function (e) { if (e && e.propertyName !== "transform") return; cekmece.removeEventListener("transitionend", bitti); cekmece.style.transform = ""; };
+      cekmece.addEventListener("transitionend", bitti); setTimeout(bitti, 450);
     };
     d.addEventListener("touchstart", function (e) {
       if (masaustu.matches || acikSayfa || !cekmece.classList.contains("a-acik") || !cekmece.contains(e.target)) { bas = false; return; }

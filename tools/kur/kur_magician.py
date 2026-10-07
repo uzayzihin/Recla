@@ -741,6 +741,8 @@ def bas_robots_alt(ortak, t):
     (KOK / "assets" / "magician-robots.css").write_text("/* üretildi: kur_magician.py · canlı /robots stil bloğu .m-robots-alt altına kapsamlandı (D2c) */\n" + css_kapsamla(stil, ".m-robots-alt") + "\n"
         + "/* /m ailesi: açık tema sabit, zemin /news kalıbının (sayfa kabuğu) */\n.m-robots-alt{color-scheme:light;background:transparent}\n"
         + "/* /news 'Daha fazla' düğmesi kuralı (.m-haber details.tik>summary) canlının özet satırına binmesin: çerçeve/zemin/kenar/renk sıfır */\n"
+        + "/* denetçi 3. ölçüm: kayıt bağları inline-block (44 px) iken uzun bağ satırı kaplıyor, aradaki '·' tek başına satıra düşüyordu → satır içi */\n"
+        + ".m-robots-alt .kayit-bag a{display:inline;padding:0;min-height:0}\n"
         + ".m-robots-alt details.tik>summary{min-height:0;margin:0;border:0;border-radius:0;background:none;color:inherit;justify-content:flex-start;font-family:inherit;line-height:1.3}\n", encoding="utf-8")
     cubuk, footer = ortak
     betik_i = [betik(t, "window.RC_KIMLIK"), betik(t, 'var TR={"k1"'), betik(t, 'var K=document.querySelector("[data-hk]")'),

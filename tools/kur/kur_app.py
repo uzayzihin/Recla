@@ -190,7 +190,8 @@ def bas(t):
 </aside>"""
 
     marka = (f'<a class="a-ust-marka" href="/m/" aria-label="Recla">{logo}<span class="a-ust-marka-yazi"><span>{M("Recla")}</span><small>{M("MONEY IN engine")}</small></span></a>')
-    site_menu = f'<a class="a-ikon a-site-menu" href="/m/?menu=1" aria-label="{M("Menü")}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>'
+    # G2: site çubuğundaki ≡ ile aynı çizim (m-hamburger: iki uzun + bir kısa çizgi, 24 px)
+    site_menu = f'<a class="a-ikon a-site-menu" href="/m/?menu=1" aria-label="{M("Menü")}"><span class="a-ham"><i></i><i></i><i class="a-ham-kisa"></i></span></a>'
     ham = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
     # sitedeki sırayla aynı (her yerde aynı deneyim): sol = logo + Recla / MONEY IN engine + ≡ (/app çekmecesi) · sağ = ≡ (site menüsü)
     ust_yeni = f"""<header class="a-ust">{marka}<button type="button" class="a-ikon a-cekmece-ac" data-cekmece-ac aria-label="{M('Sohbetler')}">{ham}</button><span class="a-ust-bosluk"></span>{site_menu}</header>"""

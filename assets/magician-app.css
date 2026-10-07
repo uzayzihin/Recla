@@ -249,3 +249,8 @@ html.a-kok *{touch-action:manipulation}
 .a-ust-marka .a-logo{width:28px;height:28px}
 .a-ust-marka-yazi>span{font:700 20px/22px var(--a-sans)}
 .a-ust{padding-right:29px}   /* sağ ≡ merkezi site çubuğundakiyle aynı (x 348) */
+/* G2 (denetçi): /app sağ ≡ = site ≡ (m-hamburger: 24/24/16 px, 1 px, aralık 6,4) · çubuk zemini site çubuğuyla aynı */
+.a-ham{display:flex;flex-direction:column;justify-content:center;gap:6.4px;width:24px}
+.a-ham i{display:block;width:24px;height:1px;background:currentColor;border-radius:1600px}
+.a-ham i.a-ham-kisa{width:16px}
+.a-ekran-yeni>.a-ust,.a-ekran-projeler>.a-ust,.a-ekran-liste>.a-ust{background:#f0eee6}

@@ -739,3 +739,4 @@ code.k[data-k].soz,.m-meta-grup code.k[data-k].soz{background-color:var(--k-vurg
 .m-sayfa-haber [id],.m-sayfa-ana [id]{scroll-margin-top:72px}
 /* ████ = yazı tipinden bağımsız blok (iOS'ta glif yok) */
 .m-maske{color:transparent;background:#5B564F;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;user-select:none}
+html.m-kok,html.m-kok *{touch-action:manipulation}
