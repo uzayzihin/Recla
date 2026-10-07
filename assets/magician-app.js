@@ -66,13 +66,22 @@
     var birak = function (acik) {
       cekmece.classList.remove("a-surukle");
       cekmece.style.transition = ""; void cekmece.offsetWidth;   // geçiş, konum değişmeden önce yürürlükte
-      cekmece.style.transform = "";
+      // kapanışta önce "açık" sınıfı kalkar (hedef −%100), SONRA satır içi konum silinir; tersinde bir kare açığa (0) gidip
+      // dönüyordu → denetçi N1: ~300 ms yarı açık bekleme
       if (!acik) { sonOdak = null; cekmeceKapat(); }
+      cekmece.style.transform = "";
     };
     d.addEventListener("touchstart", function (e) {
       if (masaustu.matches || acikSayfa || !cekmece.classList.contains("a-acik") || !cekmece.contains(e.target)) { bas = false; return; }
       var t = e.touches[0]; bas = true; kilit = false; x0 = t.clientX; y0 = t.clientY; dx = 0; W = cekmece.offsetWidth;
     }, { passive: true });
+    var kx = 0, ky = 0;
+    d.addEventListener("touchstart", function (e) { var t = e.touches[0]; kx = t.clientX; ky = t.clientY; }, { passive: true });
+    d.addEventListener("touchmove", function (e) {   // denetçi N5: kaydırma/sürüklemede satır basılı (gri) kalmasın
+      var t = e.touches[0]; if (Math.abs(t.clientX - kx) > 8 || Math.abs(t.clientY - ky) > 8) cekmece.classList.add("a-hareket");
+    }, { passive: true });
+    var hareketBitti = function () { cekmece.classList.remove("a-hareket"); };
+    d.addEventListener("touchend", hareketBitti); d.addEventListener("touchcancel", hareketBitti);
     d.addEventListener("touchmove", function (e) {
       if (!bas) return; var t = e.touches[0], ddx = t.clientX - x0, ddy = t.clientY - y0;
       if (!kilit) {
@@ -89,6 +98,11 @@
     };
     d.addEventListener("touchend", bitir); d.addEventListener("touchcancel", bitir);
   })();
+
+  /* denetçi N3: hızlı art arda dokunuşta iOS çift dokunma yakınlaştırması — touch-action:manipulation tek başına yetmedi */
+  (function () { var son = 0; d.addEventListener("touchend", function (e) {
+    var t = e.target; if (t.closest && t.closest("input,textarea,[contenteditable]")) { son = 0; return; }
+    var n = Date.now(); if (n - son < 300) { e.preventDefault(); t.click && t.click(); } son = n; }, { passive: false }); })();
 
   /* çekmece araması: Türkçe katlamalı süzme (İ/ı/ş/ğ/ç/ö/ü → ascii) */
   var katla = function (m) { return (m || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i"); };

@@ -731,3 +731,9 @@ code.k[data-k].soz,.m-meta-grup code.k[data-k].soz{background-color:var(--k-vurg
 /* D2: /m/robots liste altı alt sayfa satırları (/news satır kalıbı) · alt sayfalarda canlı bölüm başlıkları */
 .m-n-alt-liste{margin-top:24px}
 .m-robots-alt{padding-top:24px}
+.m-robots-alt .bolum h2.gozetim{text-transform:none}   /* 22 px /news başlığı (satır 393 kararı); canlının büyük harfi 12,5 px etiket içindi */
+/* G2 (denetçi 2752f865): /m/robots + vaka çubuğu = /m çubuğu (aynı ≡ · aynı zemin · aynı yükseklik/kenar) — "her zaman her yerde ayni deneyim" */
+.h-cubuk{height:58px;padding:0 var(--m-kenar);background:var(--m-fildisi)}
+.h-cubuk .m-hamburger{display:flex}
+/* D2d: çapa hedefi yapışkan çubuğun altında kalmasın */
+.m-sayfa-haber [id],.m-sayfa-ana [id]{scroll-margin-top:72px}

@@ -527,7 +527,7 @@ def haber_ortak(html):
     gizli = oge(oge(ana_cubuk, r'<div class="m-hamburger"'), r'<span class="m-gizli"')
     cubuk = f"""<header class="h-cubuk" data-m-cubuk>
   {sol_grup()}
-  <button type="button" class="h-menu-dugme" aria-expanded="false" aria-controls="m-menu" data-m-ac>{HABER_MENU_SVG}{gizli}</button>
+  <div class="m-hamburger" role="button" tabindex="0" aria-expanded="false" aria-controls="m-menu" data-m-ac><div class="m-cizgi"></div><div class="m-cizgi"></div><div class="m-cizgi m-cizgi-kisa"></div>{gizli}</div>
 </header>
 <nav class="m-menu h-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu data-m-anlik>
   <div class="m-menu-kaydir">{liste}{alt}</div>
@@ -701,13 +701,53 @@ def robots_alt_satirlar(hero_kalan, kalici, hk, kalan, imza):
     return f'<ul class="m-n-liste m-n-alt-liste">{"".join(satirlar)}</ul>'
 
 
+def css_kapsamla(css, kok):
+    """canlı stil bloğunu kok altına kapsamlar: :root/html/body → kok · @media (prefers-color-scheme: dark) atlanır (/m açık tema) ·
+    .k (Kaynak İzi) kuralları atlanır (ortak, canlıdan birebir taşındı) · @keyframes olduğu gibi."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    out, i = [], 0
+    def blok(s, j):
+        d, k = 0, j
+        while k < len(s):
+            if s[k] == "{": d += 1
+            elif s[k] == "}":
+                d -= 1
+                if d == 0: return k
+            k += 1
+        raise Dur("css kapanmadı")
+    while i < len(css):
+        j = css.find("{", i)
+        if j < 0: break
+        bas_ = css[i:j].strip(); son = blok(css, j); ic_ = css[j + 1:son]
+        i = son + 1
+        if bas_.startswith("@media"):
+            if "prefers-color-scheme" in bas_ and "dark" in bas_: continue
+            out.append(f"{bas_}{{{css_kapsamla(ic_, kok)}}}")
+        elif bas_.startswith(("@keyframes", "@font-face", "@supports")):
+            out.append(f"{bas_}{{{ic_}}}")
+        else:
+            sec = []
+            for s_ in bas_.split(","):
+                s_ = s_.strip()
+                if not s_ or re.match(r"^\.k(\b|[.:\[ ])", s_) or " .k-balon" in s_: continue
+                s_ = re.sub(r"^(:root|html|body)(?![\w-])", kok, s_)
+                sec.append(s_ if s_.startswith(kok) else f"{kok} {s_}")
+            if sec: out.append(f"{','.join(sec)}{{{ic_}}}")
+    return "\n".join(out)
+
+
 def bas_robots_alt(ortak, t):
+    stil = "\n".join(re.findall(r"<style\b[^>]*>(.*?)</style>", t, re.S))
+    (KOK / "assets" / "magician-robots.css").write_text("/* üretildi: kur_magician.py · canlı /robots stil bloğu .m-robots-alt altına kapsamlandı (D2c) */\n" + css_kapsamla(stil, ".m-robots-alt") + "\n"
+        + "/* /m ailesi: açık tema sabit, zemin /news kalıbının (sayfa kabuğu) */\n.m-robots-alt{color-scheme:light;background:transparent}\n"
+        + "/* /news 'Daha fazla' düğmesi kuralı (.m-haber details.tik>summary) canlının özet satırına binmesin: çerçeve/zemin/kenar/renk sıfır */\n"
+        + ".m-robots-alt details.tik>summary{min-height:0;margin:0;border:0;border-radius:0;background:none;color:inherit;justify-content:flex-start;font-family:inherit;line-height:1.3}\n", encoding="utf-8")
     cubuk, footer = ortak
     betik_i = [betik(t, "window.RC_KIMLIK"), betik(t, 'var TR={"k1"'), betik(t, 'var K=document.querySelector("[data-hk]")'),
                betik(t, "var KOSAN_SN"), betik(t, 'var IO="IntersectionObserver" in window;')]
     cikti = {}
     for yol, ks in ROBOTS_ALT:
-        govde = f'<main class="m-ana m-haber m-robots-alt" id="m-ana"><div class="m-haber-kap"><div class="m-haber-diger">{"".join(_ROBOTS_PARCA[k_] for k_ in ks)}</div></div></main>'
+        govde = f'<link rel="stylesheet" href="/assets/magician-robots.css"><main class="m-ana m-haber m-robots-alt" id="m-ana"><div class="m-haber-kap">{"".join(_ROBOTS_PARCA[k_] for k_ in ks)}</div></main>'
         cikti[KOK / "m" / "robots" / yol / "index.html"] = sayfa_kabugu("Recla · robotlar · magician prototipi", "m-sayfa-haber", cubuk, govde, footer,
                                                                          "\n".join(betik_i), re.search(r"<meta charset[^>]*>", t).group(0))
     return cikti
