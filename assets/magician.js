@@ -59,36 +59,6 @@
     var t = e.target; if (t.closest && t.closest("input,textarea,select,[contenteditable]")) { son = 0; return; }
     var n = Date.now(); if (n - son < 450) { e.preventDefault(); if (t.click) t.click(); } son = n; }, { passive: false }); })();
 
-  /* ── Kaynak İzi balon yeri (denetçi K1b/K1c): canlının yerlestir() kuralı "görünüm üstüne 130 px'ten yakınsa alta" — canlıda üst bar
-     sayfayla kayar. Bizde yapışkan çubuk var: balon üstte açılır; çubuğun altında sığmıyorsa altta. Canlı betik balonu her kurduğunda
-     (sınıf/seviye değişimi) yer yeniden hesaplanır. ── */
-  var kYer = function (c) {
-    var b = c.querySelector(".k-balon"); if (!b || !c.classList.contains("acik")) return;
-    var bar = d.querySelector("[data-m-cubuk]"), ust = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
-    b.classList.remove("alt"); var h = b.getBoundingClientRect().height, r = c.getBoundingClientRect();
-    var eksik = (ust + 8) - (r.top - 8 - h);
-    if (eksik > 0) {   // üstte yer yok: sayfa eksik kadar aşağı kayar, balon üstte kalır (alttaki düğmeyi örtmez); kaydırılamıyorsa altta
-      if (window.scrollY >= eksik) window.scrollBy({ top: -eksik, behavior: "smooth" }); else b.classList.add("alt");
-    }
-  };
-  if ("MutationObserver" in window) new MutationObserver(function (ms) {
-    ms.forEach(function (m) { var c = m.target; if (c.matches && c.matches("code.k")) requestAnimationFrame(function () { kYer(c); }); });   // yalnız tuşun kendisi (balonun alt sınıfı döngü yapmasın)
-  }).observe(d.body, { subtree: true, attributes: true, attributeFilter: ["class", "data-seviye"], childList: true });
-
-  /* ── Kaynak İzi dışarı dokunma (denetçi K3): canlı betik document "click" ile kapatır; iOS Safari tıklanabilir olmayan öğeye dokunuşta click
-     üretmez → balon açık kalıyordu. Çip dışına basınca, açık balon varsa aynı document click'i tetiklenir (canlının kendi kapat yolu). ── */
-  d.addEventListener("pointerdown", function (e) {
-    if (e.target.closest && e.target.closest("code.k")) return;
-    if (d.querySelector("code.k.acik")) d.body.click();
-  }, true);
-
-  /* ── Kaynak İzi çipi önceki kelimeye bağlı (simülatör Y6: satır sonunda tek başına alt satıra düşüyordu): araya giren boşluk
-     U+2060 (kelime birleştirici, satır kırılmaz) olur, görsel aralık CSS kenarından; i18n yalnız span içini değiştirir, bu düğüm dışarıda ── */
-  d.querySelectorAll("code.k[data-k]").forEach(function (c) {
-    var o = c.previousSibling;
-    if (o && o.nodeType === 3 && /^\s+$/.test(o.nodeValue) && o.previousSibling) { o.nodeValue = "\u2060"; c.classList.add("m-bagli"); }
-  });
-
   /* ── yüzen sohbet düğmesi (içerik kaybı 0; şef: hiçbir içerikle çakışmaz) ──
      kaydırırken gizli; durunca (900 ms: belirme geçişleri bitsin) altında yazı/görsel/çip yoksa görünür; vitrin görünürken gizli; pencere açıkken hep görünür */
   var sb = d.getElementById("sohbet-dugmesi");

@@ -207,7 +207,6 @@ html.m-kilit.m-sayfa-ana .m-cubuk-zemin{background:var(--m-fildisi-acik)}
 .m-meta li{display:flex;flex-flow:row wrap;justify-content:space-between;gap:8px;padding:12px 0;border-top:1px solid var(--m-cizgi);font:400 16px/21px var(--m-sans)}
 .m-meta-ad{font:400 16px/21px var(--m-sans);text-transform:uppercase}
 .m-meta-grup{display:flex;flex-flow:row wrap;gap:16px}
-.m-meta-grup code.k{background:none;border-radius:0;padding:0;font:400 16px/21px var(--m-sans);color:var(--m-murekkep);text-decoration:underline;text-underline-offset:2px}
 .m-dugme-sar{display:block}
 .m-dugme-kap{position:relative;display:inline-flex;flex-direction:row;align-items:center;gap:8px;align-self:flex-start;padding:8px 16px;border:1px solid var(--m-murekkep);border-radius:var(--m-r);background:var(--m-murekkep);color:var(--m-fildisi-acik)}
 .m-dugme-metin{font:400 15px/20px var(--m-sans);}
@@ -246,7 +245,6 @@ html.m-kilit.m-sayfa-ana .m-cubuk-zemin{background:var(--m-fildisi-acik)}
 .m-sosyal{display:inline-flex;color:inherit}
 .m-sosyal.m-eksik{font:400 12px/16px var(--m-sans)}
 /* kaynak izi çipi (haber/yazı sayfaları) */
-code.k{font:400 12px/16px var(--m-sans);padding:2px 6px;border-radius:var(--m-r-kucuk);background:var(--m-cizgi);color:var(--m-murekkep-acik);white-space:nowrap}
 @media screen and (min-width:768px){
   .m-kart{border-radius:var(--m-r-buyuk)}
 }
@@ -374,7 +372,6 @@ html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi b
 .m-haber :is(h1,h2,h3,h4,p),.m-yazi :is(h1,h2,h3,h4,p){display:block}
 .m-haber-kap{width:100%;max-width:calc(var(--h-kap) + 2 * var(--h-kenar));margin-inline:auto;padding-inline:var(--h-kenar)}
 .m-haber{font:400 16px/21px var(--m-sans);color:var(--m-murekkep)}
-.m-haber code.k,.m-yazi code.k{letter-spacing:0}
 
 /* üst: "Newsroom" (h1 32/35.2 700 · üst dolgu 64 · altında 1px #d1cfc5 çizgili satırlar, 15/21 #5e5d59) */
 .m-haber-ust .hero{padding-top:64px}
@@ -549,10 +546,7 @@ html .m-kart .m-kart-sol .m-kart-p:first-of-type::before,html .m-kart .m-kart-so
 .m-alt-marka img{width:32px;height:32px}
 
 /* ══ şef kararı B (7 Eki): metin canlı main'den · canlının Kaynak İzi çipi metinsiz (data-k) + üçgen işaret; misyon şeması svg sınıfları ══ */
-code.k[data-k]{padding:2px 6px}
-code.k[data-k]::before{content:"";display:inline-block;width:7px;height:9px;background:currentColor;clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
 .m-meta-grup{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
-.m-meta-grup code.k[data-k]{padding:2px 6px;border-radius:var(--m-r-kucuk);background:var(--m-cizgi);font:400 12px/16px var(--m-sans);text-decoration:none;color:var(--m-murekkep-acik)}
 .sema{display:block;width:100%;max-width:360px;height:auto;margin:16px auto 0;overflow:visible}
 .sema text{font-family:var(--m-sans);font-size:13px;fill:var(--m-murekkep)}
 .sema .ad{font-weight:600;font-size:13px}
@@ -670,7 +664,6 @@ html .m-kart .m-kart-sol .m-kart-p:first-of-type{display:block!important;-webkit
    soldaki boş 2/5'i negatif kenarla dışarı, üçgen tabanı yazı tabanında, yükseklik ≈ büyük harf boyu; logo işaretine dokunulmaz */
 .m-ek .kimlik-kutu{display:block}
 .m-ek .kimlik-kutu svg{display:inline-block;width:1.17em;height:.93em;margin:0 .3em 0 -.47em;vertical-align:baseline}
-code.k.m-bagli{margin-left:.3em}   /* boşluk yerine (U+2060 ile önceki kelimeye bağlı çip) */
 /* vitrin: durağanken sahne gizli (üst üste 0); oynatırken sahne tam, başlık + durum satırı çekilir, anlatım (alt yazı) ve düğme kalır */
 .m-vitrin.m-metin-acik .m-vitrin-sahne canvas{opacity:0}
 .m-vitrin.m-metin-acik.m-oynuyor .m-vitrin-sahne canvas{opacity:1}
@@ -682,29 +675,8 @@ code.k.m-bagli{margin-left:.3em}   /* boşluk yerine (U+2060 ile önceki kelimey
 .m-ek .serit-robot .serit-son:empty{display:none}
 /* oynatırken anlatım satırı tuval etiketleriyle üst üste (simülatör) → satır zemini koyu, okunur */
 .m-vitrin.m-oynuyor .beyin-simdi{background:var(--m-murekkep);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:2px 6px;border-radius:4px}
-/* Kaynak İzi çipi: işaret satır içi kutu (inline-block ::before) değil arka plan görseli → çip düz satır içi öğe, önündeki U+2060 ile
-   kelimeye yapışık kalır (iOS 26.3 simülatörde inline-block önünde satır kırılıyordu; ölçü aynı: 19 px genişlik, 7×9 işaret) */
-code.k[data-k]::before,.m-meta-grup code.k[data-k]::before{content:none}
-code.k[data-k],.m-meta-grup code.k[data-k]{padding:2px 6px 2px 13px;background:var(--m-cizgi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 9'%3E%3Cpolygon points='0,0 0,9 7,9' fill='%235e5d59'/%3E%3C/svg%3E") no-repeat 6px 55%/7px 9px}
 /* menü kapanışı: perde (clip-path) yukarı çekilirken alt düğmeler ilk 150 ms'de söner; kesik düğme + arkadan sayfa yazısı ara karesi yok (simülatör 2. tur K2) */
 .m-menu.m-menu-kapa .m-menu-alt{opacity:0;transition:opacity .15s ease}
-/* ── Kaynak İzi tuşu = canlı recla.app bileşeni (index.html .k kuralları birebir, değişkenler canlı açık tema değerleri):
-   çip mono 11 px · dokun = balon (kaydın adı) · cümlesi olan izde "bir daha dokun" · tekrar = kaynağın cümlesi · dışarı = kapan.
-   Davranış betiği canlıdan zaten taşınıyor (RC_KIMLIK); eksik olan balon stiliydi → balon metnin içinde düz yazı basılıyordu (kullanıcı 7 Eki 23:10).
-   Tek fark: üçgen ::before (inline-block) yerine arka plan görseli — iOS'ta çip satıra tek düşmesin (simülatör 7 Eki). */
-.k{--k-cip:#EFEDE7;--k-cip2:#ECEAE3;--k-soluk:#5B564F;--k-murekkep:#1E1D1A;--k-pill:#1C1B18;--k-pill-yazi:#F6F4EF;--k-vurgu:#C85A3A;--k-vurgu-acik:#F3DCD3;--k-vurgu-metin:#A03F24}
-code.k,code.k[data-k],.m-meta-grup code.k[data-k]{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;font-size:11px;line-height:16px;letter-spacing:.02em;font-weight:400;color:var(--k-soluk);background-color:var(--k-cip);border-radius:6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0;text-decoration:none}
-code.k:hover,code.k:focus,code.k.acik{color:var(--k-murekkep);background-color:var(--k-cip2);outline:none}
-code.k.soz{background-color:var(--k-vurgu-acik);color:var(--k-vurgu-metin)}
-.k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--k-pill);color:var(--k-pill-yazi);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:13px;line-height:1.4;padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:0 6px 20px rgba(0,0,0,.14);z-index:30;letter-spacing:0;text-align:left;font-weight:400;cursor:default}
-.k.acik .k-balon{display:block}
-.k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
-.k .k-balon b{display:block;font-weight:600}
-.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.72;font-size:11.5px}
-.k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
-.k .k-balon i::before{content:"";display:inline-block;width:8px;height:10px;margin-right:6px;background:var(--k-vurgu);clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
-.k.nabiz{animation:k-nabiz 1.3s ease-out 1}
-@keyframes k-nabiz{0%{box-shadow:0 0 0 0 var(--k-vurgu);color:var(--k-vurgu-metin)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 /* balon kesilmesin: çip taşıyan kartlar taşmayı gizliyordu */
 .m-kart:has(code.k.acik),.m-kart-sol:has(code.k.acik){overflow:visible}
 /* ── K6 · iki menü (kullanıcı anlaşması): sol = logo + Recla / MONEY IN engine + ≡ (/app çekmecesi) · sağ = yalnız ≡ (site menüsü) ── */
@@ -720,10 +692,6 @@ code.k.soz{background-color:var(--k-vurgu-acik);color:var(--k-vurgu-metin)}
 .m-giris{flex-direction:column;gap:0;line-height:1.1}
 .m-giris small{font:400 11px/13px var(--m-sans);opacity:.8}
 .m-menu-alt .m-dugme-cizgi{border:1px solid var(--m-murekkep);background:transparent;color:var(--m-murekkep)}
-/* canlıyla ölçü/durum eşitliği (WebKit yan yana 7 Eki 23:4x): yükseklik 17 (satır yüksekliği normal) · açık = koyu · cümle açık (.soz) = vurgu */
-code.k,code.k[data-k],.m-meta-grup code.k[data-k]{line-height:normal}
-code.k[data-k]:hover,code.k[data-k]:focus,code.k[data-k].acik,.m-meta-grup code.k[data-k].acik{color:var(--k-murekkep);background-color:var(--k-cip2)}
-code.k[data-k].soz,.m-meta-grup code.k[data-k].soz{background-color:var(--k-vurgu-acik);color:var(--k-vurgu-metin)}
 /* denetçi İÇERİK: kartın sonraki paragrafları 1 px'e gizliydi (canlıda görünen 2 cümle) → görünür; kart metni tam (A turunda kısalık sayfa düzeyinde) */
 .m-kart .m-kart-p~.m-kart-p{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;margin:8px 0 0}
 /* G3 (denetçi): menü açılır alt bağları = anthropic mobil menü ölçüsü (WebKit 7 Eki 23:5x: 16px/22.4px, dolgu 2+2 = 26,4) */

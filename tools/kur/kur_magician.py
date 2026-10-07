@@ -838,6 +838,65 @@ ALT_SAYFALAR = [   # (yol, satır başlığının alındığı bölüm, sayfadak
 TASINAN_CAPA = {"#teshis-formu": "/m/teshis/#teshis-formu", "/#geo": "/m/geo/", "/#misyon": "/m/misyon/"}
 
 
+# ── Kaynak İzi = canlı kod BİREBİR (kullanıcı 8 Eki 01:4x "TAMAMEN AYNINSIN ISTIYORUM CANLIDAKININ"; şef kararı) ──
+# CSS: sayfanın kendi canlı kaynağındaki satır içi <style>'dan .k kuralları değiştirilmeden (medya sarmalayıcıları + k-* animasyonları dahil),
+# kullandıkları değişkenler canlı açık tema :root değerleriyle; sayfaya canlıdaki gibi satır içi <style> olarak basılır.
+# JS: canlı betik değişmeden. TEK SAPMA (tek satır): yerlestir() "ekranın tepesi" yerine "yapışkan çubuğun altı" sınırı (aynı 130 px; kaydırma yok).
+K_YER_CANLI = 'if(r.top<130) b.classList.add("alt");'
+K_YER_SAPMA = 'var u=document.querySelector("[data-m-cubuk]"); if(r.top-(u?Math.max(0,u.getBoundingClientRect().bottom):0)<130) b.classList.add("alt");'
+
+
+def canli_k_stil(kaynak):
+    st = "\n".join(re.findall(r"<style\b[^>]*>(.*?)</style>", kaynak, re.S))
+    k_mi = lambda sec: any(re.search(r"\.k(?![\w-])|\.k-balon", s_) for s_ in sec.split(","))
+    def tara(css):
+        out, i = [], 0
+        while True:
+            j = css.find("{", i)
+            if j < 0: return out
+            bas_ = css[i:j]; d, k_ = 0, j
+            while True:
+                if css[k_] == "{": d += 1
+                elif css[k_] == "}":
+                    d -= 1
+                    if d == 0: break
+                k_ += 1
+            ic_ = css[j + 1:k_]; bas_s = bas_.strip(); i = k_ + 1
+            if bas_s.startswith("@media") or bas_s.startswith("@supports"):
+                alt = tara(ic_)
+                if alt: out.append(bas_s + "{" + "".join(alt) + "}")
+            elif bas_s.startswith("@keyframes"):
+                if re.match(r"@keyframes\s+k-", bas_s): out.append(bas_s + "{" + ic_ + "}")
+            elif k_mi(bas_s):
+                out.append(bas_s + "{" + ic_ + "}")
+    kurallar = tara(st)
+    if not kurallar:
+        raise Dur("canlı .k kuralı yok")
+    adlar = sorted(set(re.findall(r"var\((--[\w-]+)", "".join(kurallar))))
+    kok = re.search(r":root\s*\{([^}]*--zemin[^}]*)\}", st) or re.search(r":root\s*\{([^}]*--murekkep[^}]*)\}", st)
+    if not kok:
+        raise Dur("canlı :root değişken bloğu yok")
+    degisken = []
+    for ad in adlar:
+        m = re.search(re.escape(ad) + r"\s*:([^;]+);", kok.group(1))
+        if not m:
+            raise Dur(f"canlı değişken yok: {ad}")
+        degisken.append(f"{ad}:{m.group(1).strip()};")
+    return '<style data-kaynak-izi="canli">:root{' + "".join(degisken) + "}\n" + "\n".join(kurallar) + "\n</style>", kurallar
+
+
+def k_birebir(yol, h):
+    s = str(yol)
+    kaynak = KAYNAK_ROBOTS if "/m/robots" in s else (KAYNAK_VAKA["danismanlik-gorunurluk"] if "/m/vaka/" in s else KAYNAK)
+    stil, _ = canli_k_stil(kaynak.read_text(encoding="utf-8"))
+    if 'data-kaynak-izi="canli"' not in h:
+        h = h.replace("</head>", stil + "\n</head>", 1)
+    n = h.count(K_YER_CANLI)
+    if n != 1:
+        raise Dur(f"canlı yerlestir satırı {n} kez: {s}")
+    return h.replace(K_YER_CANLI, K_YER_SAPMA, 1)
+
+
 def capa_tasi(h):
     for a_, b_ in TASINAN_CAPA.items():
         h = h.replace(f'href="{a_}"', f'href="{b_}"')
@@ -901,6 +960,11 @@ def main():
         print(f"DUR · {e}")
         return 2
     sayfalar = {y: capa_tasi(h) for y, h in sayfalar.items()}
+    try:
+        sayfalar = {y: k_birebir(y, h) for y, h in sayfalar.items()}
+    except Dur as e:
+        print(f"DUR · {e}")
+        return 2
     # iOS sistem yazı tipinde U+2588 yok → "████" kutu (?) çiziliyordu (simülatör 8 Eki): metindeki her koşu sarmalanır, blok CSS ile çizilir;
     # karakter DOM'da kalır (içerik eşitliği). Betik/stil ve öznitelik içi dokunulmaz.
     def maske(h):
