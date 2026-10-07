@@ -15,6 +15,11 @@
   var vvYaz = function () {
     var h = vv ? vv.height : innerHeight, ust = vv ? vv.offsetTop : 0;
     k.style.setProperty("--a-vvh", h + "px"); k.style.setProperty("--a-vvtop", ust + "px");
+    // klavye açılınca orta alan kısalır: kutunun arkasında yarım kesik öğe kalmaz — sığmayan öğe bütün olarak gizlenir (simülatör 2. tur K1)
+    [].forEach.call(d.querySelectorAll(".a-yeni-orta"), function (o) {
+      var ob = o.getBoundingClientRect().bottom;
+      [].forEach.call(o.children, function (c) { c.style.visibility = ""; if (!c.hidden && c.getBoundingClientRect().bottom > ob + 0.5) c.style.visibility = "hidden"; });
+    });
     if (olc) { var ce = d.querySelector("[data-cerceve]").getBoundingClientRect(), ku = d.querySelector(".a-ekran:not([hidden]) .a-kutu"); var kr = ku ? ku.getBoundingClientRect() : null;
       olc.textContent = "vv.h " + Math.round(h) + " top " + Math.round(ust) + " · innerH " + innerHeight + " · scrollY " + Math.round(scrollY) + " · çerçeve " + Math.round(ce.top) + "+" + Math.round(ce.height) + (kr ? " · kutu alt " + Math.round(kr.bottom) : ""); }
   };
@@ -128,6 +133,7 @@
     var ana = d.querySelector("[data-aktif-ana]"), anaL = d.querySelector("[data-aktif-ana-liste]"), ck = d.querySelector("[data-aktif-cekmece]");
     if (!isler.length) return;
     if (ana && anaL) { anaL.innerHTML = ""; var li = d.createElement("li"); li.appendChild(isSatiri(isler[0], true)); anaL.appendChild(li); ana.hidden = false; }
+    requestAnimationFrame(vvYaz);
     if (ck) {
       ck.innerHTML = "";   // referans: tarih grupları doğrudan (üstte ayrı "Recents" başlığı yok)
       var son = "";

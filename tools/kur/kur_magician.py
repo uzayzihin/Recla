@@ -745,6 +745,14 @@ def main():
         return 2
     # iki noktasız giriş sözü (k38s): sözlüklerdeki k38 değerinden türetilir, yeni metin yok
     sayfalar = {y: re.sub(r'"k38": "([^"]*?):"', lambda m: f'"k38": "{m.group(1)}:", "k38s": "{m.group(1)}"', h) if 'data-i18n="k38s"' in h else h for y, h in sayfalar.items()}
+    # alt bilgi "Son güncelleme": canlının 5 Ekim etiketi değil, bu sayfaların basım günü (üretecin koştuğu gün, İstanbul); simülatör 2. tur
+    import datetime
+    bugun = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).date()
+    AY_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    AY_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    tr_t, en_t = f"{bugun.day} {AY_TR[bugun.month - 1]} {bugun.year}", f"{AY_EN[bugun.month - 1]} {bugun.day}, {bugun.year}"
+    sayfalar = {y: re.sub(r"Last updated: [A-Z][a-z]+ \d{1,2}, \d{4}", "Last updated: " + en_t,
+                          re.sub(r"Son güncelleme: \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ \d{4}", "Son güncelleme: " + tr_t, h)) for y, h in sayfalar.items()}
     degisen = [y for y, h in sayfalar.items() if not y.exists() or y.read_text(encoding="utf-8") != h]
     if sina:
         print(f"değişecek {len(degisen)}")

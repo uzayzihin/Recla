@@ -126,6 +126,12 @@
     var o = oyn.disabled && !oyn.hidden;   // veri yokken düğme gizli + kapalı: oynatma değil
     bolum.classList.toggle("m-oynuyor", o);
     cekil.forEach(function (el) { el.style.opacity = o ? "0" : "1"; el.style.visibility = o ? "hidden" : ""; });
+    // oynarken sahne yalnız anlatım + düğmenin ÜSTÜNDEKİ alanda çizilir: anlatım satırı tuval etiketlerine/robota binmez (simülatör 2. tur)
+    var sh = bolum.querySelector(".m-vitrin-sahne"), zm = bolum.querySelector('[data-scroll="bg"]'), ak = bolum.querySelector(".m-vitrin-alt-kap");
+    if (sh && zm && ak) {
+      sh.style.bottom = o ? Math.max(0, Math.round(zm.getBoundingClientRect().bottom - ak.getBoundingClientRect().top + 8)) + "px" : "";
+      window.dispatchEvent(new Event("resize"));   // beyin.js tuvali yeni kaba göre yeniden kurar
+    }
   }).observe(oyn, { attributes: true, attributeFilter: ["disabled", "hidden"] });
   function goster() { bolum.classList.add("m-metin-acik"); parcalar.forEach(function (el) { el.style.opacity = "1"; }); }
   if (azalt || !gsapVar) {
