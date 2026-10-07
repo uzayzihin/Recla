@@ -1,10 +1,43 @@
 /* Magician K5 · anthropic.com ana sayfa davranışı (ayrıntı: tools/kur/kur_magician.py başı).
-   Menü: Webflow w-nav ölçüsü — panel anında açılır, kapanışta 400 ms (data-duration) durur; açıkken gövde kilidi; Esc kapatır.
+   Menü: referans ölçüsü (WebKit 7 Eki, wk/menu/ref-390.json) — panel clip-path ile yukarıdan aşağı 400 ms ease-in-out açılır, aynı sürede yukarı kapanır; açıkken gövde kilidi; Esc kapatır.
    Vitrin: referansın beluga-cta betiği — metin belirmesi (başlık 0,8 sn sine.inOut · alt yazı +0,3 · düğme +0,6),
    kaydırmaya bağlı genişleme (ScrollTrigger scrub 0,8; başlangıç = bölüm ortası − 0,7 görünüm, en az 200; uzunluk 0,3 görünüm;
    power2.out; zemin maxWidth→%100, borderRadius→0; iç kap margin 2rem (≤479) / 4rem). GSAP yoksa son hâl, hareket azaltmada hareket 0. */
 (function () {
   var d = document, k = d.documentElement;
+
+  /* ── h1 kelime belirmesi · referans ölçüsü: her kelime inline-block, 100–500 ms rastgele gecikme, 800 ms opaklık + 24 px yükselme
+     cubic-bezier(.16,1,.3,1), görünüme %20 girince; ekran okuyucu için gizli tam metin, görünen kelimeler aria-hidden ── */
+  var bas = d.querySelector("h1[data-m-kelime]");
+  if (bas && !bas.classList.contains("m-kelime-hazir")) {
+    var sar = function (n) {
+      if (n.nodeType === 3) {
+        var f = d.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function (x) {
+          if (!x) return;
+          var sp = d.createElement("span");
+          if (/^\s+$/.test(x)) sp.className = "m-bosluk";
+          else { sp.className = "m-kelime"; sp.style.transitionDelay = Math.round(100 + Math.random() * 400) + "ms"; }
+          sp.textContent = x; f.appendChild(sp);
+        });
+        return f;
+      }
+      if (n.nodeType === 1) { var c = n.cloneNode(false); [].forEach.call(n.childNodes, function (ch) { c.appendChild(sar(ch)); }); return c; }
+      return n.cloneNode(true);
+    };
+    var okunur = d.createElement("span"); okunur.className = "m-gizli"; okunur.innerHTML = bas.innerHTML;
+    var gorunen = d.createElement("span"); gorunen.setAttribute("aria-hidden", "true");
+    [].forEach.call(bas.childNodes, function (ch) { gorunen.appendChild(sar(ch)); });
+    bas.innerHTML = ""; bas.appendChild(okunur); bas.appendChild(gorunen);
+    bas.classList.add("m-kelime-hazir");
+    if ("IntersectionObserver" in window) {
+      var gozcu = new IntersectionObserver(function (girdiler) {
+        girdiler.forEach(function (g) { if (g.isIntersecting) { requestAnimationFrame(function () { bas.classList.add("m-kelime-goster"); }); gozcu.disconnect(); } });
+      }, { threshold: 0.2 });
+      gozcu.observe(bas);
+    } else bas.classList.add("m-kelime-goster");
+  }
+  k.classList.remove("m-js-anim");
 
   /* ── menü ── */
   var ac = d.querySelector("[data-m-ac]"), menu = d.querySelector("[data-m-menu]"), kapanis = null;
@@ -12,11 +45,12 @@
     var kapat = function (odakGeri) {
       ac.setAttribute("aria-expanded", "false"); ac.classList.remove("m-menu-acik"); k.classList.remove("m-kilit");
       clearTimeout(kapanis);
-      kapanis = setTimeout(function () { menu.hidden = true; }, 400);   // data-duration="400"
+      menu.classList.remove("m-menu-ac"); menu.classList.add("m-menu-kapa");   // referans: clip-path yukarı doğru kapanır, 400 ms ease-in-out
+      kapanis = setTimeout(function () { menu.hidden = true; menu.classList.remove("m-menu-kapa"); }, 400);
       if (odakGeri) ac.focus();
     };
     var aç = function () {
-      clearTimeout(kapanis); menu.hidden = false;
+      clearTimeout(kapanis); menu.classList.remove("m-menu-kapa"); menu.hidden = false; menu.classList.add("m-menu-ac");   // referans: clip-path aşağı doğru açılır, 400 ms ease-in-out
       ac.setAttribute("aria-expanded", "true"); ac.classList.add("m-menu-acik"); k.classList.add("m-kilit");
     };
     var degistir = function () { ac.getAttribute("aria-expanded") === "true" ? kapat(true) : aç(); };

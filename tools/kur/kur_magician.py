@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-KAYNAK = KOK / "index.html"
+KAYNAK = KOK / "index.html"   # fiş tabanı tek-son-nav 9cab8d81 (47 Kaynak İzi); canlı main 4b5f27f8 = 54 (aynı 27 iz, tekrar farkı) → kaynak kararı şefte
 HEDEF = KOK / "m" / "index.html"
 
 
@@ -271,7 +271,8 @@ def bas_html(p, t):
              + ek_bolum(p["son"], "son"))
     ekler = ekler.replace('id="teklif"', 'id="teklif-devam"')
     vitrin_bas = ic_metin(oge(p["beyin_ust"], r"<a\b"))
-    h1 = re.sub(r'(<span data-i18n="[^"]+">)([^<]+)(</span>)', lambda m: m.group(1) + " ".join(f'<span class="m-kelime">{w}</span>' for w in m.group(2).split()) + m.group(3), p["h1"], count=1)
+    # h1 kelime belirmesi referanstaki gibi çalışma anında (magician.js): üreticide bölme yok, yalnız işaret
+    h1 = re.sub(r"^<h1\b", "<h1 data-m-kelime", p["h1"], count=1)
     sahne = p["beyin_sahne"]
     beyin_alt = oge(sahne, r'<div class="beyin-alt"')
     simdi = oge(beyin_alt, r'<span class="beyin-simdi"')
@@ -289,6 +290,7 @@ def bas_html(p, t):
 <title>Recla · magician prototipi</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/magician.css">
+<script>document.documentElement.classList.add("m-js-anim");setTimeout(function(){{document.documentElement.classList.remove("m-js-anim")}},1500)</script>
 </head>
 <body class="m-govde">
 <a class="m-atla" href="#m-ana">İçeriğe geç</a>
@@ -346,7 +348,7 @@ def bas_html(p, t):
   <nav class="m-kap m-alt-izgara" aria-label="Alt bilgi">
     <div class="m-alt-logo"><a class="m-alt-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana.svg" alt="" width="40" height="40"></a></div>
     <div class="m-alt-sutunlar"><section class="m-alt-grup-kap">{grup_html}{metin_html}</section></div>
-    <div class="m-alt-dip"><p class="m-alt-yatirim">{yatirim}</p><p class="m-alt-not">{" · ".join(kucukler)}</p><div class="m-alt-dil">{p["dil"]}</div><div class="m-alt-imza">{imza}</div><p class="m-alt-telif">© 2026 {imza_sirket.group(0)}</p><div class="m-alt-sosyal">{sosyal}<span class="m-sosyal m-eksik" title="YouTube karşılığı yok">████</span></div></div>
+    <div class="m-alt-dip"><p class="m-alt-yatirim">{yatirim}</p><p class="m-alt-not">{" · ".join(kucukler)}</p><div class="m-alt-dil">{p["dil"]}</div><div class="m-alt-imza">{imza}</div><p class="m-alt-telif">© 2026 {imza_sirket.group(0)}</p><div class="m-alt-sosyal">{sosyal}<span class="m-sosyal m-eksik" hidden title="YouTube karşılığı yok">████</span></div></div>
   </nav>
 </footer>
 </div>
@@ -356,7 +358,6 @@ def bas_html(p, t):
 {p["b_dil"]}
 {p["b_belir"]}
 {p["b_sohbet"]}
-<script src="/beyin/beyin.js" defer></script>
 <script src="/teshis/prototip-form.js" defer></script>
 {gsap_betikleri()}<script src="/assets/magician.js" defer></script>
 </body>
