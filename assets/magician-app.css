@@ -238,3 +238,7 @@ html.a-kok,html.a-kok body{height:100%;overflow:hidden}
 .a-ust-marka-yazi small{font:600 9px/11px var(--a-sans);letter-spacing:.08em;color:var(--a-soluk);white-space:nowrap}
 .a-ikon:focus:not(:focus-visible){outline:none}
 .a-ust .a-ust-marka{padding-left:8px}
+/* K6 denetçi: hızlı art arda dokunuşta iOS çift dokunma yakınlaştırması (N3) · sürüklerken satır basılı görünmesin (N5) */
+html.a-kok,html.a-kok body{touch-action:manipulation}
+.a-cekmece.a-surukle .a-satir:active,.a-cekmece.a-surukle .a-satir{background:transparent}
+.a-cekmece,.a-cekmece *{-webkit-tap-highlight-color:transparent}

@@ -56,28 +56,38 @@
     if (!masaustu.matches && cekmece.classList.contains("a-acik") && e.target.closest(".a-cekmece .a-satir")) cekmeceKapat();
   });
 
-  /* çekmece sürükleme: açıkken sola sürükle = kapanır; kapalıyken sol kenardan (24 px) sağa sürükle = açılır. Sürükleme süresince geçiş yok, konum parmakta */
+  /* çekmece sürükleme (claude.ai mobil web: çekmece ≡ ile açılır, açıkken sola sürükleyince kapanır).
+     Kenardan sürükleyerek açma YOK: iOS Safari'nin sol kenar geri hareketiyle çakışıyordu (denetçi N2: parmağı izlemiyor, bırakınca 25-30 nokta eksik).
+     Yön kilidi 8 px'ten sonra ve yalnız belirgin yatay harekette; kilit anındaki konum sıfır alınır (sıçrama yok). Sürükleme sırasında satır
+     basılı görünmez (N5). Bırakınca geçiş, satır içi konum silinmeden ÖNCE yeniden kurulur (zorla yeniden yerleşim) → kalınan yerden akar (N1). */
   (function () {
-    var bas = null, x0 = 0, y0 = 0, t0 = 0, dx = 0, mod = "", W = 0;
-    var yerles = function (px) { cekmece.style.transition = "none"; cekmece.style.visibility = "visible"; cekmece.style.transform = "translateX(" + px + "px)"; };
-    var birak = function (ac) { cekmece.style.transition = ""; cekmece.style.transform = ""; cekmece.style.visibility = ""; if (ac) cekmeceAc(); else { cekmece.classList.add("a-acik"); cekmeceKapat(); } };
+    var bas = false, kilit = false, x0 = 0, y0 = 0, t0 = 0, dx = 0, W = 0;
+    var yerles = function (px) { cekmece.style.transition = "none"; cekmece.style.transform = "translateX(" + px + "px)"; };
+    var birak = function (acik) {
+      cekmece.classList.remove("a-surukle");
+      cekmece.style.transition = ""; void cekmece.offsetWidth;   // geçiş, konum değişmeden önce yürürlükte
+      cekmece.style.transform = "";
+      if (!acik) { sonOdak = null; cekmeceKapat(); }
+    };
     d.addEventListener("touchstart", function (e) {
-      if (masaustu.matches || acikSayfa) return; var t = e.touches[0]; var acik = cekmece.classList.contains("a-acik");
-      if (acik && cekmece.contains(e.target)) mod = "kapa"; else if (!acik && t.clientX < 24) mod = "ac"; else { mod = ""; return; }
-      bas = true; x0 = t.clientX; y0 = t.clientY; t0 = performance.now(); dx = 0; W = cekmece.offsetWidth;
+      if (masaustu.matches || acikSayfa || !cekmece.classList.contains("a-acik") || !cekmece.contains(e.target)) { bas = false; return; }
+      var t = e.touches[0]; bas = true; kilit = false; x0 = t.clientX; y0 = t.clientY; dx = 0; W = cekmece.offsetWidth;
     }, { passive: true });
     d.addEventListener("touchmove", function (e) {
-      if (!bas) return; var t = e.touches[0]; var ddx = t.clientX - x0, ddy = t.clientY - y0;
-      // yön kilidi: 8 px'e kadar karar yok; sonra belirgin yatay değilse (|dx| ≤ 1,5·|dy|) dikey kaydırmadır → sürükleme hiç başlamaz.
-      // Önce ilk 1 px'lik hareket yönü kilitliyordu: iOS'ta dokunuşun ilk karesi çoğu zaman 1-2 px yatay → dikey kaydırmada çekmece yana oynuyordu
-      if (dx === 0) { if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return; if (Math.abs(ddx) <= Math.abs(ddy) * 1.5) { bas = null; return; } }
-      dx = ddx; yerles(mod === "kapa" ? Math.min(0, dx) : Math.min(0, -W + Math.max(0, dx)));
+      if (!bas) return; var t = e.touches[0], ddx = t.clientX - x0, ddy = t.clientY - y0;
+      if (!kilit) {
+        if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return;
+        if (ddx >= 0 || Math.abs(ddx) <= Math.abs(ddy) * 1.5) { bas = false; return; }   // dikey kaydırma ya da sağa: sürükleme değil
+        kilit = true; x0 = t.clientX; t0 = performance.now(); cekmece.classList.add("a-surukle"); ddx = 0;
+      }
+      dx = ddx; yerles(Math.min(0, dx));
     }, { passive: true });
-    d.addEventListener("touchend", function () {
-      if (!bas) return; bas = null; if (dx === 0) { cekmece.style.transition = ""; cekmece.style.transform = ""; cekmece.style.visibility = ""; return; }
+    var bitir = function () {
+      if (!bas) return; bas = false; if (!kilit) return; kilit = false;
       var hiz = dx / Math.max(1, performance.now() - t0);
-      if (mod === "kapa") birak(!(dx < -W * 0.3 || hiz < -0.5)); else birak(dx > W * 0.3 || hiz > 0.5);
-    });
+      birak(!(dx < -W * 0.3 || hiz < -0.5));
+    };
+    d.addEventListener("touchend", bitir); d.addEventListener("touchcancel", bitir);
   })();
 
   /* çekmece araması: Türkçe katlamalı süzme (İ/ı/ş/ğ/ç/ö/ü → ascii) */

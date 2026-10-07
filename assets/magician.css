@@ -724,3 +724,5 @@ code.k.soz{background-color:var(--k-vurgu-acik);color:var(--k-vurgu-metin)}
 code.k,code.k[data-k],.m-meta-grup code.k[data-k]{line-height:normal}
 code.k[data-k]:hover,code.k[data-k]:focus,code.k[data-k].acik,.m-meta-grup code.k[data-k].acik{color:var(--k-murekkep);background-color:var(--k-cip2)}
 code.k[data-k].soz,.m-meta-grup code.k[data-k].soz{background-color:var(--k-vurgu-acik);color:var(--k-vurgu-metin)}
+/* denetçi İÇERİK: kartın sonraki paragrafları 1 px'e gizliydi (canlıda görünen 2 cümle) → görünür; kart metni tam (A turunda kısalık sayfa düzeyinde) */
+.m-kart .m-kart-p~.m-kart-p{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;margin:8px 0 0}

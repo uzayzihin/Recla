@@ -54,6 +54,13 @@
     if (devam && liste) devam.addEventListener("toggle", function () { liste.classList.toggle("m-n-tum", devam.open); });
   }
 
+  /* ── Kaynak İzi dışarı dokunma (denetçi K3): canlı betik document "click" ile kapatır; iOS Safari tıklanabilir olmayan öğeye dokunuşta click
+     üretmez → balon açık kalıyordu. Çip dışına basınca, açık balon varsa aynı document click'i tetiklenir (canlının kendi kapat yolu). ── */
+  d.addEventListener("pointerdown", function (e) {
+    if (e.target.closest && e.target.closest("code.k")) return;
+    if (d.querySelector("code.k.acik")) d.body.click();
+  }, true);
+
   /* ── Kaynak İzi çipi önceki kelimeye bağlı (simülatör Y6: satır sonunda tek başına alt satıra düşüyordu): araya giren boşluk
      U+2060 (kelime birleştirici, satır kırılmaz) olur, görsel aralık CSS kenarından; i18n yalnız span içini değiştirir, bu düğüm dışarıda ── */
   d.querySelectorAll("code.k[data-k]").forEach(function (c) {
