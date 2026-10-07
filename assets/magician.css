@@ -373,3 +373,6 @@ html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi b
 .m-haber .bolum a:not(.m-dugme)::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
 .m-yazi-kategori nav.iz a::before{content:"";position:absolute;left:0;right:0;top:-13px;bottom:-13px}
 .m-govde code.k[tabindex]::before,.m-govde code.k[role]::before{top:-14px;bottom:-14px}
+.m-haber details>summary{position:relative;min-height:44px;display:flex;align-items:center}
+.m-haber details.tik>summary{min-height:40px}   /* görsel 40 (anthropic "See more") */
+.m-haber details.tik>summary::before{content:"";position:absolute;left:0;right:0;top:-2px;bottom:-2px}   /* dokunma 44 */
