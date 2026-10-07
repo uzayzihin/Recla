@@ -251,10 +251,9 @@ def bas_html(p, t):
         if not tur:
             raise Dur("kartta .no yok")
         tur_ic = re.sub(r"\s*·\s*on beş dakika", "", tur.group(1))
-        kodlar = re.findall(KOD_K, k)
         if sure_deger[n] not in re.sub(r"<[^>]+>", "", k):
             raise Dur(f"kartta süre metni yok: {sure_deger[n]}")
-        p1_temiz = re.sub(r"\s*" + KOD_K, "", p1).replace("<p", '<p class="m-kart-p"')
+        p1_temiz = p1.replace("<p", '<p class="m-kart-p"')   # Kaynak İzi çipi canlıdaki yerinde, cümlenin içinde (fark tablosu 9 · 8 Eki)
         kartlar.append(f"""<div class="m-kart">
   <div class="m-kart-zemin"></div>
   <div class="m-kart-sol">
@@ -264,7 +263,6 @@ def bas_html(p, t):
     <ul class="m-meta">
       <li><div class="m-meta-ad">SÜRE</div><div class="m-meta-deger">{sure_deger[n]}</div></li>
       <li><div class="m-meta-ad">TÜR</div><div class="m-meta-deger">{tur_ic}</div></li>
-      <li><div class="m-meta-ad">KAYNAK İZİ</div><div class="m-meta-grup">{"".join(kodlar) or "████"}</div></li>
     </ul>
     <div class="m-dugme-sar"><div class="m-dugme-kap m-dugme-koyu"><div class="m-dugme-metin">{dugme_metin[n]}</div>{OK_SVG}<a class="m-kaplayan" href="{href(dugme[n])}"><span class="m-gizli">{dugme_metin[n]}</span></a></div></div>
   </div>
