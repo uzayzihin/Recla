@@ -192,3 +192,4 @@ button.a-ikon:active,.a-satir:active,.a-son-oge:active,.a-sayfa-satir:active{bac
 .a-satir{padding:0 6px}
 .a-grup-bas{padding-left:4px}
 .a-yazi{font-size:16px;line-height:22px}
+.a-grup[data-aktif-cekmece] .a-tarih:first-child{margin-top:0}

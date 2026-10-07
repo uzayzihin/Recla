@@ -198,7 +198,6 @@ def bas(t):
 {robot}
 {arti}
 {uc}
-<template id="a-aktif-bas">{M('Aktif İşler')}</template>
 <script src="/assets/magician-app.js" defer></script>
 </body>
 </html>

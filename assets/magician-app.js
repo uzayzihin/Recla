@@ -101,7 +101,6 @@
   /* ── Aktif İşler (referans "Jump back in" + tarih gruplu geçmiş): veri = sitenin canlı hareket kaydı (/robots/hareket.json, gerçek koşular)
      + bu oturumda gönderilenler; uydurma satır yok. Ana ekranda en son 1 iş, çekmecede tarihe göre gruplu ── */
   var isler = [], tarihB = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" }), saatB = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
-  var aktifBas = (d.getElementById("a-aktif-bas") || {}).innerHTML || "";
   function isSatiri(is, ana) {
     var b = d.createElement("button"); b.type = "button"; b.setAttribute("data-git", "sohbet");
     var z = new Date(is.zaman);
@@ -117,7 +116,7 @@
     if (!isler.length) return;
     if (ana && anaL) { anaL.innerHTML = ""; var li = d.createElement("li"); li.appendChild(isSatiri(isler[0], true)); anaL.appendChild(li); ana.hidden = false; }
     if (ck) {
-      ck.innerHTML = '<div class="a-grup-bas"></div>'; ck.firstChild.innerHTML = aktifBas;
+      ck.innerHTML = "";   // referans: tarih grupları doğrudan (üstte ayrı "Recents" başlığı yok)
       var son = "";
       isler.slice(0, 20).forEach(function (is) {
         var g = tarihB.format(new Date(is.zaman));
