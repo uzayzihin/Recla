@@ -363,5 +363,8 @@ html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi b
   .m-haber-ust .hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
   .m-haber-ust .hero>*{grid-column:1/7}
   .m-haber-ust .hero>.sifir,.m-haber-ust .hero>.aciklama{grid-column:7/-1}
-  .m-haber-ust .hero>.sifir{grid-row:1/span 4;margin-top:0}
+  .m-haber-ust .hero>.sifir{grid-row:1/span 4;margin-top:0;align-self:start}
+  .m-haber-ust .hero>.kaynak{align-self:start;justify-self:start}
+  .m-haber-ust .sifir>div{flex-direction:row;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0}   /* masaüstü: etiket solda · değer sağda (ölçüldü 1440) */
+  .m-haber-ust .sifir span{order:0}
 }
