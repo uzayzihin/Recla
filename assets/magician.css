@@ -654,3 +654,6 @@ html.m-kilit .h-cubuk{box-shadow:0 var(--h-ince) 0 var(--h-cizgi)}
 .m-n-devam dt,.m-n-devam .sistem .ad{font:600 15px/20px var(--m-sans)}
 .m-n-devam .sistem,.m-n-devam .hk-sayac>div,.m-n-devam .ek-kart,.m-n-devam .sifir>div,.m-n-devam summary>span,.m-n-devam .raf-bas,.m-n-devam section.son,.m-n-devam p.kr-ust,.m-n-devam p.kayit-bag,.m-n-devam p.sayac,.m-n-devam .pt>span,.m-n-devam .hk-is{font-size:15px;line-height:20px}
 .m-n-devam p.imza{font:400 13px/18px var(--m-sans);color:var(--h-soluk)}
+/* iOS simülatör taraması: ölçüm tablosunun altındaki not çizgiye yapışıktı */
+.m-ek .taban .sonra{margin-top:12px}
+.m-ek .taban .etiket{margin-bottom:8px}
