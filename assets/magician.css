@@ -369,7 +369,7 @@ html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi b
 .m-sayfa-haber .m-cubuk-ic,.m-sayfa-yazi .m-cubuk-ic{padding-inline:var(--h-kenar);max-width:calc(var(--h-kap) + 2 * var(--h-kenar))}
 /* bu sayfalarda Lumos kırpması yok (Next sistemi satır yüksekliğini kırpmaz: h1 32px → kutu 35,2); kırpma yalnız .m-sayfa-ana */
 .m-haber :is(h1,h2,h3,h4,p)::before,.m-haber :is(h1,h2,h3,h4,p)::after,.m-yazi :is(h1,h2,h3,h4,p)::before,.m-yazi :is(h1,h2,h3,h4,p)::after{content:none}
-.m-haber :is(h1,h2,h3,h4,p),.m-yazi :is(h1,h2,h3,h4,p){display:block}
+.m-haber :is(h1,h2,h3,h4,p),.m-yazi :is(h1,h2,h3,h4,p:not(.vaka-rozet)){display:block}
 .m-haber-kap{width:100%;max-width:calc(var(--h-kap) + 2 * var(--h-kenar));margin-inline:auto;padding-inline:var(--h-kenar)}
 .m-haber{font:400 16px/21px var(--m-sans);color:var(--m-murekkep)}
 
@@ -424,7 +424,6 @@ html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi b
 .m-yazi-kategori nav.iz a{text-decoration:none;font-weight:400;color:var(--h-soluk)}
 .m-yazi .hero{text-align:center}
 .m-yazi .hero h1{margin:24px 0 25px;font:700 34px/41px var(--m-sans)}
-.m-yazi .hero .alt{text-align:left;margin:0 0 16px;font:400 17px/22px var(--m-sans)}
 .m-yazi-govde .bolum{margin:0}
 .m-yazi-govde h2{margin:24px 0 8px;font:600 20px/25px var(--m-sans)}
 .m-yazi-govde h3{margin:24px 0 8px;font:600 17px/22px var(--m-sans)}

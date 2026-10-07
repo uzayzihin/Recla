@@ -884,13 +884,18 @@ def canli_k_stil(kaynak, kap=()):
     return '<style data-kaynak-izi="canli">:root{' + "".join(degisken) + "}\n" + "\n".join(kurallar) + "\n</style>", kurallar
 
 
-VAKA_KAP = (".vaka-rozet", ".vaka-lejant", ".rozetli")   # canlı /vaka: rozet flex (çip blok h19) · lejant 13,5 px soluk · rozetli
+VAKA_KAP = (".vaka-rozet", ".vaka-lejant", ".rozetli", ".hero .alt")   # canlı /vaka: rozet flex (çip blok h19) · lejant 13,5 px soluk · rozetli · hero'da alta açılan balona da işleyen .hero .alt
+# canlıda bu iki kaba miras/sıfırlamadan gelen değerler (canlı p{margin:0} · body line-height:1.55 · sola yaslı);
+# canlı kurallardan ÖNCE, eşit özgüllükle (:where) → canlı kuralın kendi değeri (rozet margin-bottom · lejant margin-top) kazanır
+VAKA_KOPRU = ":where(.m-yazi) .vaka-rozet,:where(.m-yazi) .vaka-lejant{margin:0;line-height:1.55;text-align:left}"
 
 
 def k_birebir(yol, h):
     s = str(yol)
     kaynak = KAYNAK_ROBOTS if "/m/robots" in s else (KAYNAK_VAKA["danismanlik-gorunurluk"] if "/m/vaka/" in s else KAYNAK)
     stil, _ = canli_k_stil(kaynak.read_text(encoding="utf-8"), VAKA_KAP if "/m/vaka/" in s else ())
+    if "/m/vaka/" in s:
+        stil = stil.replace("}\n", "}\n" + VAKA_KOPRU + "\n", 1)
     if 'data-kaynak-izi="canli"' not in h:
         h = h.replace("</head>", stil + "\n</head>", 1)
     n = h.count(K_YER_CANLI)
