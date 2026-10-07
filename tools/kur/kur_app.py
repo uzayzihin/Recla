@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Magician K5 · ADIM 4 · /m/app/ = claude.ai mobil web kabuğu (giriş sonrası), Recla metniyle.
+
+Düzen kaynağı (ölçüldü, 7 Eki): Bilinc/orkestra/plan-anlik/20261007-MAGICIAN-K5/adim0/oturumlu/*.json + ekranlar
+(yeni sohbet · çekmece · sohbet · projeler + profil sayfası) ve claude.ai CSS jetonları (açık/koyu; WebKit'te çözüldü).
+Metin kuralı: her görünür metin ya canlı /app'te (main 4b5f27f8, canlıyla md5 eşit) birebir var ya da kullanıcının
+7 Eki videosunda söylediği karşılık (KULLANICI listesi, plan D3 "K"). Başka metin yok; bulunamayan → DUR.
+Yazı tipi: sistem fontu, iOS sabit boyları (kullanıcı kararı, DUR-ONAR). Anthropic/Claude adı ve logosu 0.
+Kullanım: python3 tools/kur/kur_app.py [--sina]
+"""
+import html
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+KAYNAK = KOK / "tools" / "kur" / "kaynak" / "app-main-4b5f27f8.html"   # canlı recla.app/app (md5 f1115416…)
+HEDEF = KOK / "m" / "app" / "index.html"
+
+# Kullanıcının 7 Eki 04:00-04:09 videosunda claude.ai yuvaları için söylediği karşılıklar (plan D3, "K" işaretli olanlar)
+KULLANICI = {
+    "Projeler": "“projects yaziyor ya, Recla fabrikasindan konumlandirilmis pre set projects olacak”",
+    "Raporlar": "“artifact e girince raporlar görecekler”",
+    "Robots": "“bu recents yazan yerde robots yazacak”",
+    "More robots": "“more models yerine more robots”",
+    "Engine": "“effort yerinde engine lar olacak”",
+    "Prospect robotu": "“prospect robotu secili olacak fable 5.1 yerine”",
+    "Background tasks": "“bacground tasks olacak yine”",
+    "Website": "“devices yazan yerde Website yanında … google business gibi”",
+    "Google Business": "“mesela google business gibi”",
+}
+
+
+class Dur(Exception):
+    pass
+
+
+def canli_metinler(t):
+    govde = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", "", t, flags=re.S)
+    m = {html.unescape(x).strip() for x in re.sub(r"<[^>]+>", "\n", govde).split("\n") if x.strip()}
+    m |= {html.unescape(x) for x in re.findall(r'(?:placeholder|aria-label)="([^"]*)"', t)}
+    m |= set(re.findall(r'"([^"\n]{2,80})"', "".join(re.findall(r"<script\b[^>]*>(.*?)</script>", t, re.S))))   # betikteki dizgeler
+    return m
+
+
+def bas(t):
+    var = canli_metinler(t)
+    kullanilan = []
+
+    def M(x):
+        """Görünür metin: canlı /app'te birebir ya da kullanıcı listesinde; değilse DUR."""
+        if x not in var and x not in KULLANICI:
+            raise Dur(f"metin canlı /app'te yok: {x!r}")
+        kullanilan.append(x)
+        return html.escape(x)
+
+    ik = {   # kendi çizimimiz (24×24 ızgara, 1.5 çizgi); referans simgelerinin yerini tutar
+        "kenar": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7.5 4v12" stroke="currentColor" stroke-width="1.4"/></svg>',
+        "kapat": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+        "ara": '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        "arti": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        "proje": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6.5h13v9a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5zM5 4h10M6.5 2h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+        "rapor": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.75h6.5L15 6.25V17.25H5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.5 10h5M7.5 13h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+        "sistem": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 6-4 4 4 4M13 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        "onay": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 6v4l2.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+        "bag": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 0 0 4.24 0l2.5-2.5a3 3 0 0 0-4.24-4.24l-.75.75M11.5 8.5a3 3 0 0 0-4.24 0l-2.5 2.5a3 3 0 0 0 4.24 4.24l.75-.75" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+        "musteri": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.75 17c.6-3.3 3.1-5 6.25-5s5.65 1.7 6.25 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+        "sohbet": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.5a6.5 6 0 1 1 3 5.1L3.5 16l.9-3a6 6 0 0 1-.9-3.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+        "kod": '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 6-4 4 4 4M13 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        "asagi": '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        "uygulama": '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="5.5" height="5.5" rx="1.5"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.5"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.5"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.5"/></g></svg>',
+        "mikrofon": '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.25" y="2.75" width="5.5" height="9.5" rx="2.75" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+        "gonder": '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        "nokta3": '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="10" cy="4.5" r="1.4"/><circle cx="10" cy="10" r="1.4"/><circle cx="10" cy="15.5" r="1.4"/></g></svg>',
+        "sirala": '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 15.5V4.5M3.5 7.5l3-3 3 3M13.5 4.5v11M10.5 12.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        "tik": '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        "sag": '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        "kopya": '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="6.5" y="6.5" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M13.5 6.5v-2a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 4.5V12A1.5 1.5 0 0 0 5 13.5h1.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+    }
+    logo = ('<img class="a-logo a-logo-acik" src="/prototip/recla-logo-ana-acik.svg" alt="" width="24" height="24">'
+            '<img class="a-logo a-logo-koyu" src="/prototip/recla-logo-ana.svg" alt="" width="24" height="24">')   # zemine göre (marka kuralı)
+
+    robotlar = [("Strategic Marketing", "Teşhis · avatar · araştırma · metin · lansman"),
+                ("AI Automation", "Teklif · hedef liste · outreach · karar görüşmesi"),
+                ("Business Mastery", "Satış · itiraz · kapanış · müşteri ilişkisi")]
+    komutlar = ["🔍 Lead ara", "📊 Bugünü özetle", "🔥 Sıcaklara mail", "⚙ Plan revize"]
+
+    def satir(simge, ad, hedef=None, secili=False, nokta=False):
+        return (f'<button type="button" class="a-satir{" a-secili" if secili else ""}"{f" data-git={chr(34)}{hedef}{chr(34)}" if hedef else ""}>'
+                f'<span class="a-satir-simge">{ik[simge]}</span><span class="a-satir-ad">{M(ad)}</span>'
+                f'{"<span class=" + chr(34) + "a-nokta" + chr(34) + " aria-hidden=" + chr(34) + "true" + chr(34) + "></span>" if nokta else ""}</button>')
+
+    cekmece = f"""<aside class="a-cekmece" id="a-cekmece" aria-label="{M('Sohbetler')}" data-cekmece>
+  <div class="a-cekmece-ust">
+    <button type="button" class="a-ikon" data-cekmece-kapat aria-label="{M('Kapat')}">{ik["kapat"]}</button>
+    <span class="a-marka">{M('Recla')}</span>
+    <div class="a-kip" role="group"><button type="button" class="a-kip-dugme a-kip-acik" aria-pressed="true" aria-label="{M('Sohbet')}">{ik["sohbet"]}</button><button type="button" class="a-kip-dugme" aria-pressed="false" aria-label="{M('Sistemler')}" data-git="projeler">{ik["kod"]}</button></div>
+  </div>
+  <label class="a-arama">{ik["ara"]}<input type="search" placeholder="{M('Ara')}" aria-label="{M('Ara')}" data-arama></label>
+  <nav class="a-cekmece-kaydir">
+    <div class="a-satirlar">
+      {satir("arti", "Yeni sohbet", "yeni", secili=True)}
+      {satir("proje", "Projeler", "projeler")}
+      {satir("rapor", "Raporlar")}
+      {satir("sistem", "Sistemler")}
+      {satir("onay", "Onay", nokta=True)}
+      {satir("musteri", "Müşteriler")}
+      {satir("bag", "Bağlantılar")}
+    </div>
+    <div class="a-grup"><div class="a-grup-bas">{M('Robotlar')}</div>
+      {"".join(f'<button type="button" class="a-satir a-satir-yalin" data-git="sohbet" data-robot="{html.escape(ad)}"><span class="a-satir-simge">{ik["sohbet"]}</span><span class="a-satir-ad">{M(ad)}</span></button>' for ad, _ in robotlar)}
+    </div>
+    <div class="a-grup"><div class="a-grup-bas">{M('Son sohbetler')}</div>
+      <div class="a-bos" data-son-sohbetler></div>
+    </div>
+  </nav>
+  <div class="a-cekmece-alt">
+    <button type="button" class="a-profil" data-sayfa-ac="profil"><span class="a-avatar">{M('R')}</span><span class="a-profil-ad">{M('Misafir')}</span>{ik["asagi"]}</button>
+    <button type="button" class="a-ikon" aria-label="{M('Uygulama')}" data-sayfa-ac="profil">{ik["uygulama"]}</button>
+  </div>
+</aside>"""
+
+    ust_yeni = f"""<header class="a-ust"><button type="button" class="a-ikon" data-cekmece-ac aria-label="{M('Sohbetler')}">{ik["kenar"]}</button><span class="a-ust-bosluk"></span></header>"""
+    kutu = lambda yer, tek: f"""<div class="a-kutu-kap{' a-kutu-tek' if tek else ''}">
+      <form class="a-kutu" data-kutu>
+        <textarea class="a-yazi" rows="1" placeholder="{M(yer)}" aria-label="{M(yer)}" data-yazi></textarea>
+        <div class="a-kutu-arac">
+          <button type="button" class="a-ikon" data-sayfa-ac="arti" aria-label="{M('+')}">{ik["arti"]}</button>
+          <span class="a-kutu-sag"><span class="a-ikon a-sus" aria-hidden="true">{ik["mikrofon"]}</span><button type="submit" class="a-gonder" aria-label="{M('Gönder')}" disabled>{ik["gonder"]}</button></span>
+        </div>
+      </form>
+      <div class="a-alt-arac">
+        <button type="button" class="a-alt-dugme" data-git="projeler">{M('Projeler')}{ik["asagi"]}</button>
+        <button type="button" class="a-alt-dugme a-model" data-sayfa-ac="robot"><span data-secili-robot>{M('Prospect robotu')}</span> <span class="a-soluk">{M('Engine')}</span></button>
+      </div>
+    </div>"""
+
+    ekran_yeni = f"""<section class="a-ekran a-ekran-yeni" data-ekran="yeni" aria-label="{M('Yeni sohbet')}">
+  {ust_yeni}
+  <div class="a-yeni-orta">
+    <h1 class="a-selam">{logo}<span>{M('Bugün ne yapalım?')}</span></h1>
+    <h2 class="a-son-bas">{M('Hızlı komutlar')}</h2>
+    <ul class="a-son-liste">{"".join(f'<li><button type="button" class="a-son-oge" data-komut="{html.escape(k)}"><span class="a-son-simge">{ik["sohbet"]}</span><span class="a-son-metin"><span class="a-son-ad">{M(k)}</span><span class="a-son-alt">{M("Recla")} · {M("Hazır")}</span></span></button></li>' for k in komutlar)}</ul>
+  </div>
+  {kutu("Ne yapalım? Örn: Kadıköy'deki kuaförleri bul", False)}
+</section>"""
+
+    ekran_sohbet = f"""<section class="a-ekran a-ekran-sohbet" data-ekran="sohbet" hidden aria-label="{M('Sohbet')}">
+  <header class="a-ust"><button type="button" class="a-ikon" data-cekmece-ac aria-label="{M('Sohbetler')}">{ik["kenar"]}</button>
+    <button type="button" class="a-ust-baslik" data-sayfa-ac="uc"><span data-sohbet-baslik>{M('Recla')}</span>{ik["asagi"]}</button>
+    <button type="button" class="a-ikon" data-sayfa-ac="uc" aria-label="{M('Ayarlar')}">{ik["nokta3"]}</button></header>
+  <div class="a-mesajlar" data-mesajlar>
+    <div class="a-yanit"><p class="a-yanit-bas">{M('Tek adım')} · {M('Üç satır, sonra arıyorum')}</p><p>{M('Sadece aramak için gereken üç şey. Gerisini sonra, iş üstünde sorarım.')}</p>
+      <div class="a-eylem"><span class="a-ikon a-kucuk" aria-hidden="true">{ik["kopya"]}</span><span class="a-zaman">{M('Hazır')}</span></div></div>
+  </div>
+  <p class="a-uyari">{M('Sen onaylamadan gitmez')}</p>
+  {kutu("Recla'ya yaz...", True)}
+</section>"""
+
+    proje_kartlari = "".join(f'<li class="a-proje"><button type="button" class="a-proje-ic" data-git="sohbet" data-robot="{html.escape(ad)}"><span class="a-proje-bas">{M(ad)}</span><span class="a-proje-alt">{M(alt)}</span></button><span class="a-ikon a-proje-menu" aria-hidden="true">{ik["nokta3"]}</span></li>' for ad, alt in robotlar)
+    ekran_projeler = f"""<section class="a-ekran a-ekran-projeler" data-ekran="projeler" hidden aria-label="{M('Projeler')}">
+  {ust_yeni}
+  <div class="a-proje-ust"><h1 class="a-proje-h1">{M('Projeler')}</h1><span class="a-proje-arac"><span class="a-ikon" aria-hidden="true">{ik["ara"]}</span><span class="a-ikon" aria-hidden="true">{ik["sirala"]}</span><button type="button" class="a-koyu-dugme" data-git="yeni">{M('+ Yeni iş')}</button></span></div>
+  <ul class="a-proje-liste">{proje_kartlari}</ul>
+</section>"""
+
+    sayfa = lambda ad, ic_, etiket: f'<div class="a-sayfa" data-sayfa="{ad}" role="dialog" aria-modal="true" aria-label="{etiket}" hidden><div class="a-sayfa-ortu" data-sayfa-kapat></div><div class="a-sayfa-kutu"><div class="a-tutamak" aria-hidden="true"></div>{ic_}</div></div>'
+    profil = sayfa("profil", f"""<div class="a-sayfa-grup">{"".join(f'<button type="button" class="a-sayfa-satir">{M(x)}</button>' for x in ("Hesap", "Profil", "Faturalama"))}</div>
+      <div class="a-ayrac"></div><div class="a-sayfa-grup">{"".join(f'<button type="button" class="a-sayfa-satir">{M(x)}</button>' for x in ("Bağlantılar", "Uygulama", "Ayarlar", "Yardım"))}</div>
+      <div class="a-ayrac"></div><div class="a-sayfa-grup"><button type="button" class="a-sayfa-satir">{M('Oturumu kapat')}</button></div>""", M("Hesap"))
+    robot = sayfa("robot", f"""<div class="a-sayfa-grup">{"".join(f'<button type="button" class="a-robot-satir" data-robot-sec="{html.escape(ad)}"><span class="a-robot-metin"><span class="a-robot-ad">{M(ad)}</span><span class="a-robot-alt">{M(alt)}</span></span><span class="a-robot-tik" aria-hidden="true">{ik["tik"]}</span></button>' for ad, alt in robotlar)}</div>
+      <div class="a-ayrac"></div><div class="a-sayfa-grup"><div class="a-sayfa-satir a-iki-uc"><span>{M('Engine')}</span></div><button type="button" class="a-sayfa-satir a-iki-uc"><span>{M('More robots')}</span>{ik["sag"]}</button></div>""", M("Robotlar"))
+    arti = sayfa("arti", f"""<div class="a-sayfa-grup"><button type="button" class="a-sayfa-satir a-simgeli">{ik["bag"]}<span>{M('Bağlantılar')}</span></button><button type="button" class="a-sayfa-satir a-simgeli">{ik["bag"]}<span>{M('Website')}</span></button><button type="button" class="a-sayfa-satir a-simgeli">{ik["bag"]}<span>{M('Google Business')}</span></button></div>""", M("Bağlantılar"))
+    uc = sayfa("uc", f"""<div class="a-sayfa-grup"><button type="button" class="a-sayfa-satir">{M('Background tasks')}</button></div>""", M("Ayarlar"))
+
+    return f"""<!doctype html>
+<html lang="tr" class="a-kok">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
+<title>Recla · app · magician prototipi</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/magician-app.css">
+</head>
+<body class="a-govde">
+<div class="a-cerceve" data-cerceve>
+{cekmece}
+<main class="a-ana" id="a-ana">
+{ekran_yeni}
+{ekran_sohbet}
+{ekran_projeler}
+</main>
+</div>
+{profil}
+{robot}
+{arti}
+{uc}
+<script src="/assets/magician-app.js" defer></script>
+</body>
+</html>
+""", kullanilan
+
+
+def main():
+    t = KAYNAK.read_text(encoding="utf-8")
+    try:
+        sayfa, kullanilan = bas(t)
+    except Dur as e:
+        print(f"DUR · {e}")
+        return 2
+    kul = sorted({x for x in kullanilan if x in KULLANICI and x not in canli_metinler(t)})
+    if "--sina" in sys.argv:
+        print("değişecek", int(not HEDEF.exists() or HEDEF.read_text(encoding="utf-8") != sayfa))
+        return 0
+    HEDEF.parent.mkdir(parents=True, exist_ok=True)
+    HEDEF.write_text(sayfa, encoding="utf-8")
+    print(f"yazıldı {HEDEF.relative_to(KOK)} · {len(sayfa)} B · metin {len(set(kullanilan))} (canlıdan {len(set(kullanilan)) - len(kul)}, kullanıcı sözü {len(kul)}: {', '.join(kul)})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
