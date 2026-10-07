@@ -149,3 +149,15 @@ test('Kaynak İzi işareti satır içi + nowrap · önceki boşluk bölünmez ·
   assert.ok(js.includes('function kaynakBagla()') && js.includes('\\u00a0'), 'bölünmez boşluk');
   assert.ok(css.includes('.pill.vurgu > span:first-child{font-size:16px!important;text-wrap:balance}'), 'çağrı 16 px dengeli');
 });
+
+// TUR 6 · şef 7 Eki: iki aşamalı giriş (TOTP) kurma ekranı · YALNIZ ÖRNEK (ağ 0, kayıt 0) · yalnız PCS yönetici görür
+test('MFA örnek ekranı: Ayarlar satırı rol kapılı · #a-mfa · ağ çağrısı 0 · 6 rakam kapısı', () => {
+  const s = readFileSync(K + 'app/index.html', 'utf8');
+  const bas = s.indexOf('function MfaSayfa()'), son = s.indexOf('const SSS = [[', bas);
+  assert.ok(bas > 0 && son > bas, 'MfaSayfa bileşeni');
+  const m = s.slice(bas, son);
+  for (const yok of ['fetch(', 'supabase', '.mfa.', 'localStorage', 'XMLHttpRequest']) assert.ok(!m.includes(yok), 'örnek ekranda ' + yok + ' yok');
+  assert.ok(m.includes('/^\\d{6}$/.test(kod)') && m.includes('disabled=${!tam}'), '6 rakam olmadan düğme kapalı');
+  assert.ok(s.includes('${PCS_YONETICI && h`<button className="satir" onClick=${() => ui.acSayfa({tur: "mfa"'), 'Ayarlar satırı yalnız PCS yönetici');
+  assert.ok(s.includes('mfa: {sk: "daha", v: {tur: "mfa"}}') && s.includes('if (v.tur === "mfa") return h`<${MfaSayfa}/>`;'), '#a-mfa derin bağı ve görünüm');
+});

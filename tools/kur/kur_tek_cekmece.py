@@ -33,6 +33,9 @@ SAYFA = K / 'app/index.html'
 CSS = ('<style id="app-cekmece-gomulu-css">'
        'html.cekmece-gomulu,html.cekmece-gomulu body{background:transparent!important;overflow:hidden!important}'
        'html.cekmece-gomulu body{visibility:hidden}'
+       # TUR 6 · MFA örnek ekranı: kare kod yeri (gerçekte Supabase'in verdiği QR; burada ████) · iki düğme yan yana
+       '.mfa-kare{width:168px;height:168px;margin:4px auto 12px;border:1.5px dashed var(--etiket3);border-radius:14px;display:flex;align-items:center;justify-content:center}'
+       '.mfa-anahtar{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}.mfa-dugmeler{display:flex;gap:10px;padding:0 16px}#mfa-kod{flex:1;font:600 22px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.3em;border:0;background:none;color:inherit;min-height:52px;outline:none}'
        # Kapat × fareyle görünmez (kullanıcı 7 Eki); yalnız klavye odağında görünür (site paneliyle aynı)
        'html.cekmece-gomulu .cek-kapat:not(:focus-visible){position:fixed!important;width:1px!important;height:1px!important;min-width:0!important;padding:0!important;margin:-1px!important;overflow:hidden;clip:rect(0 0 0 0);border:0!important}'
        'html.cekmece-gomulu .cek-kapat{visibility:visible;position:fixed;top:12px;right:64px;z-index:2147483001;display:inline-flex;align-items:center;gap:4px;height:44px;min-width:44px;box-sizing:border-box;'
@@ -109,7 +112,22 @@ YENI_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h1
 ETIKET = 'Recla · recla.app ana sayfa'
 LOGO_HTML = '<picture><source media="(prefers-color-scheme: dark)" srcset="/prototip/recla-logo-ana.svg"><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"></picture>'
 LOGO_JSX = '<picture><source media="(prefers-color-scheme: dark)" srcSet="/prototip/recla-logo-ana.svg"/><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"/></picture>'   # aria-label: /app'in kendi çekmece başlığındaki bağın etiketi, yeni metin değil
+# TUR 6 · şef 7 Eki (karar paketi "Kritik": acil durdurma oturumu aal2 ister; /app'te kurma ekranı 0 → düğmeler kimsece çevrilemez).
+# İki aşamalı giriş (TOTP) kurma ekranı · YALNIZ ÖRNEK: ağ çağrısı 0, kayıt 0, kod yalnız biçimce (6 rakam) sınanır.
+# Gerçek akış (Supabase Auth MFA): auth.mfa.enroll({factorType: "totp"}) → totp.qr_code + totp.secret gösterilir →
+# auth.mfa.challenge({factorId}) → auth.mfa.verify({factorId, challengeId, code}) → oturum aal2 (getAuthenticatorAssuranceLevel).
+# Yalnız PCS yönetici görür (gerçekte sunucudaki pcs_yoneticiler üyeliği; örnek oturumda ORNEK_ROL). /app'te olmayan sözcük ████.
+MFA_JS = 'const ORNEK_ROL = "pcs", PCS_YONETICI = ORNEK_ROL === "pcs";\nfunction MfaSayfa() {\n  const ui = useUI(); const [adim, setAdim] = useState(0), [kod, setKod] = useState(""), [kop, setKop] = useState(false);\n  const ANAHTAR = "████ ████ ████ ████", tam = /^\\d{6}$/.test(kod);\n  const kopyala = async () => { try { await navigator.clipboard.writeText(ANAHTAR); } catch (e) {} setKop(true); };\n  return h`<${Sayfa} baslik="████" sol=${h`<${GeriDugme} etiket="Ayarlar"/>`}>\n    <div className="icerik">\n      <div className="grup"><div className="liste"><div className="satir"><span className="orta"><span>████</span><span className="alt">PCS · Yönetici</span></span><span className="deger">${adim === 2 ? "Açık" : "Kapalı"}</span></div></div></div>\n      ${adim === 0 && h`<div className="liste"><button className="satir" onClick=${() => { haptik(); setAdim(1); }}><span className="orta"><span>Başla</span></span><${Ik} ad="ok" s="ok"/></button></div>`}\n      ${adim === 1 && h`<div className="grup"><div className="grup-bas"><span>████</span></div>\n        <div className="mfa-kare" role="img" aria-label="████"><span className="yok-kutu">████</span></div>\n        <div className="liste"><div className="satir"><span className="orta"><span>anahtar</span><span className="alt yok-kutu mfa-anahtar">${ANAHTAR}</span></span><button className="dg sade" onClick=${kopyala}>${kop ? "Kopyalandı" : "Kopyala"}</button></div></div></div>\n      <div className="grup"><div className="grup-bas"><span>kod</span></div>\n        <div className="kz-girdi"><input id="mfa-kod" inputMode="numeric" autoComplete="one-time-code" maxLength="6" value=${kod} onInput=${e => setKod(e.target.value.replace(/\\D/g, "").slice(0, 6))} aria-label="kod" placeholder="000000"/></div></div>\n      <div className="mfa-dugmeler"><button className="dg sade" onClick=${() => { setAdim(0); setKod(""); setKop(false); }}>Vazgeç</button>\n        <button className="dg birincil" disabled=${!tam} style=${tam ? null : {opacity: .45}} onClick=${() => { haptik(10); setAdim(2); }}>████</button></div>`}\n      ${adim === 2 && h`<div className="mfa-dugmeler"><button className="dg birincil tam" onClick=${() => ui.pop()}>Tamam</button></div>`}\n      <div className="grup-alt">Örnek · hesap açılmaz, giriş yapılmaz</div>\n    </div>\n  <//>`;\n}\n'
+
 YAMA = [
+    # TUR 6 · şef 7 Eki: iki aşamalı giriş (TOTP) kurma ekranı — örnek; Ayarlar › Hesap'ta yalnız PCS yönetici görür (MFA_JS)
+    ('const SSS = [["Mesajlar ne zaman gider?"', MFA_JS + 'const SSS = [["Mesajlar ne zaman gider?"'),
+    ('<div className="satir"><span className="orta"><span>Plan</span></span><span className="deger yok-kutu">████</span></div>\n      </div>',
+     '<div className="satir"><span className="orta"><span>Plan</span></span><span className="deger yok-kutu">████</span></div>\n'
+     '        ${PCS_YONETICI && h`<button className="satir" onClick=${() => ui.acSayfa({tur: "mfa", geri: "Ayarlar"})}><span className="orta"><span>████</span><span className="alt">PCS · Yönetici</span></span><${Ik} ad="ok" s="ok"/></button>`}\n      </div>'),
+    ('  if (v.tur === "ayarlar") return h`<${AyarlarSayfa} geri=${v.geri}/>`;',
+     '  if (v.tur === "ayarlar") return h`<${AyarlarSayfa} geri=${v.geri}/>`;\n  if (v.tur === "mfa") return h`<${MfaSayfa}/>`;'),
+    ('ayarlar: {sk: "daha", v: {tur: "ayarlar"}}, yardim:', 'ayarlar: {sk: "daha", v: {tur: "ayarlar"}}, mfa: {sk: "daha", v: {tur: "mfa"}}, yardim:'),
     # çekmece çerçeve kipinde hep açık
     ('<${Cekmece} key=${"c" + aktifIs} acik=${cekmece}/>',
      '<${Cekmece} key=${"c" + aktifIs} acik=${cekmece || !!window.CEKMECE_GOMULU}/>'),
