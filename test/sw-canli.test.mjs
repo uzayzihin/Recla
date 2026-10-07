@@ -154,7 +154,8 @@ function katmanParca() {
 }
 async function katmanOku(basliklar) {
   const govde = JSON.stringify({ surum: 1, son: [{ zaman: new Date(Date.now() - 5 * 60000).toISOString(), robot: 'site' }] });
-  const ctx = vm.createContext({ fetch: async () => new Response(govde, { headers: basliklar }), DURDU_DK: 60, Date, Object, isNaN });
+  // al() 8 sn zaman aşımı yarışı taşır (TUR 6): sayfadaki gibi setTimeout/clearTimeout kum bağlamında da var
+  const ctx = vm.createContext({ fetch: async () => new Response(govde, { headers: basliklar }), DURDU_DK: 60, Date, Object, isNaN, setTimeout, clearTimeout });
   vm.runInContext(katmanParca(), ctx, { filename: 'beyin-katman-parca.js' });
   const v = await vm.runInContext('al("/robots/hareket.json")', ctx);
   return { onbellek: ctx.onbellek(v), durdu: ctx.durdu(v), anahtarlar: Object.keys(v) };
