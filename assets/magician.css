@@ -262,3 +262,6 @@ code.k{font:400 .75rem/1 var(--m-mono);padding:2px 6px;border-radius:var(--m-r-k
 .m-govde code.k[tabindex]::before,.m-govde code.k[role]::before{content:"";position:absolute;left:0;right:0;top:-13px;bottom:-13px}
 .m-alt .grup a{position:relative}
 .m-alt .grup a::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+.m-alt-marka{display:inline-flex;min-width:44px;min-height:44px;align-items:center}
+.m-diger .kutu{min-height:44px;align-items:center}
+.m-diger .calisan a{display:inline-flex;align-items:center;min-height:44px}
