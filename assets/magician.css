@@ -680,3 +680,5 @@ code.k.m-bagli{margin-left:.3em}   /* boşluk yerine (U+2060 ile önceki kelimey
 /* #calisan canlı şerit: "son iş" yazısı (canlı betik basar) kendi satırında, soluk küçük; boşken yer tutmaz (simülatör: ad ve sayı sıkışıyordu) */
 .m-ek .serit-robot .serit-son{grid-column:1/-1;font:400 13px/18px var(--m-sans);color:var(--m-soluk)}
 .m-ek .serit-robot .serit-son:empty{display:none}
+/* oynatırken anlatım satırı tuval etiketleriyle üst üste (simülatör) → satır zemini koyu, okunur */
+.m-vitrin.m-oynuyor .beyin-simdi{background:var(--m-murekkep);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:2px 6px;border-radius:4px}

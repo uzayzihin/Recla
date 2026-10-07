@@ -120,7 +120,13 @@
   // oynatma: beyin.js oynatırken düğmeyi devre dışı bırakır → sahne görünür, başlık + durum çekilir; durağanken sahne gizli
   // (simülatör denetçisi: %10 tuval — gri kafa + soluk etiketler — "Son kayıt" satırı ve düğmeyle üst üste)
   var oyn = bolum.querySelector('[data-b="oynat"]');
-  if (oyn && "MutationObserver" in window) new MutationObserver(function () { bolum.classList.toggle("m-oynuyor", oyn.disabled && !oyn.hidden); }).observe(oyn, { attributes: true, attributeFilter: ["disabled", "hidden"] });   // veri yokken düğme gizli + kapalı: oynatma değil
+  // iOS Safari (simülatör): sınıfla gelen opacity:0!important başlıkta ekrana yansımadı → başlık + durum satırı satır içi opacity + visibility ile
+  var cekil = [bolum.querySelector('[data-scroll="title"]'), bolum.querySelector(".m-vitrin-durum")].filter(Boolean);
+  if (oyn && "MutationObserver" in window) new MutationObserver(function () {
+    var o = oyn.disabled && !oyn.hidden;   // veri yokken düğme gizli + kapalı: oynatma değil
+    bolum.classList.toggle("m-oynuyor", o);
+    cekil.forEach(function (el) { el.style.opacity = o ? "0" : "1"; el.style.visibility = o ? "hidden" : ""; });
+  }).observe(oyn, { attributes: true, attributeFilter: ["disabled", "hidden"] });
   function goster() { bolum.classList.add("m-metin-acik"); parcalar.forEach(function (el) { el.style.opacity = "1"; }); }
   if (azalt || !gsapVar) {
     // referans: hareket azaltma ya da GSAP yoksa metin baştan görünür
