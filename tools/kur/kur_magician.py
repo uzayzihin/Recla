@@ -509,8 +509,9 @@ def ana_ortak(html):
 # metinler canlı dal index.html'den birebir: /app bağı "Giriş" + küçük "recla.app/app" (menü)
 def sol_grup(logo_boy=32):
     return (f'<div class="m-sol"><a class="m-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="{logo_boy}" height="{logo_boy}">'
-            f'<span class="m-marka-yazi"><span class="m-marka-ad m-marka-r" aria-hidden="true">R</span></span></a></div>')
-# kullanıcı 8 Eki 02:5x "bizde de Recla yazmasın o zaman · R yazsın böyle": üst çubukta ad yerine "R" (anthropic "A\" işareti ölçüsünde); bağın adı aria-label="Recla"
+            f'</a></div>')
+# kullanıcı 8 Eki 02:5x "ya da r yazmasın burası ileride pcssoft.org un sitesi olacak çünkü": üst çubukta logonun yanında yazı YOK
+# (önceki "R" ve "Recla" kalktı); yalnız logo, anthropic işaret yerinde; bağın adı aria-label="Recla"
 # anthropic.com mobil birebir (kullanıcı 8 Eki 02:2x · şef): solda yalnız logo + ad; alt yazı ve /app ≡ yok — /app'e geçiş sağ menüde "Log in to Claude" yuvasında
 GIRIS_DUGME = '<a class="m-dugme m-dugme-kil m-giris" href="/m/app"><span>Giriş</span><small>recla.app/app</small></a>'
 # ≡ = anthropic /news düğmesinin kendi çizimi (WebKit 8 Eki: svg 24×24 viewBox 40, dolgulu path, alt çizgi kısa)
