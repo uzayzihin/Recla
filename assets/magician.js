@@ -76,7 +76,8 @@
     if (!bg || !kap) return;
     function dinlenme() {
       var satir = bg.style.cssText; bg.style.cssText = ""; var cs = getComputedStyle(bg);
-      var r = { maxWidth: cs.maxWidth, marginTop: cs.marginTop, marginBottom: cs.marginBottom, borderRadius: cs.borderRadius };
+      // max-width calc(100% - 2·kenar): WebKit hesaplanmış değeri calc metni döndürür, GSAP ara değer üretemez (325→390 tek karede sıçrama) → px
+      var r = { maxWidth: Math.round(bg.getBoundingClientRect().width * 10) / 10 + "px", marginTop: cs.marginTop, marginBottom: cs.marginBottom, borderRadius: cs.borderRadius };
       bg.style.cssText = satir; return r;
     }
     var EN_AZ = 200;
@@ -87,7 +88,7 @@
       var dur = dinlenme(); var pay = window.matchMedia("(max-width: 479px)").matches ? "2rem" : "4rem";
       gsap.set(bg, dur); gsap.set(kap, { marginTop: 0, marginBottom: 0 });
       var tl = gsap.timeline({ scrollTrigger: { trigger: bolum, start: basla, end: function () { return basla() + window.innerHeight * 0.3; }, scrub: 0.8, invalidateOnRefresh: true } })
-        .fromTo(bg, dur, { maxWidth: "100%", marginTop: 0, marginBottom: 0, borderRadius: "0px", ease: "power2.out" }, 0)
+        .fromTo(bg, dur, { maxWidth: bg.parentElement.getBoundingClientRect().width + "px", marginTop: 0, marginBottom: 0, borderRadius: "0px", ease: "power2.out" }, 0)
         .fromTo(kap, { marginTop: 0, marginBottom: 0 }, { marginTop: pay, marginBottom: pay, ease: "power2.out" }, 0.05);
       tetik = tl.scrollTrigger;
     }

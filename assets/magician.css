@@ -158,7 +158,7 @@ html.m-kilit.m-sayfa-ana .m-cubuk-zemin{background:var(--m-fildisi-acik)}
 .m-sayfa-ana .m-marka{display:flex;flex-direction:row;align-items:center;gap:8px;height:58px;min-height:0}
 .m-sayfa-ana .m-logo{width:28px;height:28px}
 .m-hamburger{display:flex;flex-direction:column;justify-content:center;gap:6.4px;width:24px;height:58px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;color:var(--m-murekkep);position:relative}
-.m-cizgi{position:static;display:block;width:24px;height:1px;background:currentColor;border-radius:1600px;transition:transform .2s ease-out,opacity .2s ease-out}
+.m-cizgi{position:static;display:block;width:24px;height:1px;background:currentColor;border-radius:1600px;transition:all .2s ease}   /* referans .nav_btn_line: all .2s ease */
 .m-cizgi-kisa{width:16px}
 .m-menu-acik .m-cizgi:nth-child(1){transform:translateY(7.4px) rotate(-45deg);width:24px}
 .m-menu-acik .m-cizgi:nth-child(2){transform:rotate(45deg);width:24px}
@@ -528,3 +528,10 @@ h1.m-kelime-hazir{opacity:1!important}
 .m-menu.m-menu-ac{animation:m-menu-ac .4s ease-in-out forwards}
 .m-menu.m-menu-kapa{animation:m-menu-kapa .4s ease-in-out forwards}
 .m-sosyal[hidden]{display:none!important}
+/* denetçi 2. tur ⑥: kart koyu düğmesi referans 36 px kutu (8/16 dolgu + 15 px satır); iOS 15/20 satırla 7 px dolgu → 7+20+7+2 = 36 */
+.m-dugme-kap{padding:7px 16px}
+/* denetçi 2. tur ⑤: liste başlığı ↔ boş h2 arasında referansta ızgara aralığı yok (ölçüldü: h2 alt = boş h2 üst) */
+@media (max-width:991px){.m-liste-izgara>.m-liste-bas>.m-bos-h2,.m-liste-izgara>.m-bos-h2{margin-top:calc(4.3px - var(--m-oluk))}}   /* WebKit ölçümü: son başlık satırı üstü → ilk satır referans 70,4 (390 ve 320) */
+/* denetçi 2. tur ⑦ (WebKit ölçümü): menü açılır alt bağları referans adımı 26–27 px (16/22,4 · kutu 26); alt düğmeler 36 px, aralık 16 */
+.m-menu-liste .m-acilir-liste a{min-height:26px;display:flex;align-items:center}
+.m-menu-alt .m-dugme{min-height:36px;padding:7px 16px}
