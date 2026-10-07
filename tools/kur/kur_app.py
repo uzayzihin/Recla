@@ -164,7 +164,7 @@ def bas(t):
       {satir("proje", "Projeler", "projeler")}
       {satir("rapor", "Raporlar", "raporlar")}
       {satir("sistem", "Sistemler", "sistemler")}
-      {satir("onay", "Onay", "onay", nokta=True)}
+      {satir("onay", "Onay", "onay")}
       {satir("musteri", "Müşteriler", "musteriler")}
       {satir("bag", "Bağlantılar", "baglantilar")}
     </div>
