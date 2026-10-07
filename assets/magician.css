@@ -57,10 +57,10 @@
   --m-kirp-ust:.44em; --m-kirp-alt:.27em;
 }
 /* satır yüksekliği kırpması: anthropic :is([class*="u-text-style-"],h1..h6,p)::before/::after{display:table;margin-bottom:calc(-.5lh + kırp)} */
-.m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok,.beyin-ust){display:flow-root}  /* kırpma kenarı dış boşlukla birleşmez (referansta sarmalayıcı engelliyor) */
-.m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok,.beyin-ust)::before{content:"";display:table;margin-bottom:calc(-.5lh + var(--m-kirp-ust))}
-.m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok,.beyin-ust)::after{content:"";display:table;margin-bottom:calc(-.5lh + var(--m-kirp-alt))}
-.m-govde :is(h1,h2,h3,h4,h5,h6){--m-kirp-ust:.34em;--m-kirp-alt:.4em;display:flow-root}  /* display-sans · flow-root: kırpma kenarı başlığın alt boşluğuyla birleşmesin (anthropic'te başlık ayrı sarmalayıcıda) */
+.m-sayfa-ana .m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok,.beyin-ust){display:flow-root}  /* kırpma kenarı dış boşlukla birleşmez (referansta sarmalayıcı engelliyor) */
+.m-sayfa-ana .m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok,.beyin-ust)::before{content:"";display:table;margin-bottom:calc(-.5lh + var(--m-kirp-ust))}
+.m-sayfa-ana .m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok,.beyin-ust)::after{content:"";display:table;margin-bottom:calc(-.5lh + var(--m-kirp-alt))}
+.m-sayfa-ana .m-govde :is(h1,h2,h3,h4,h5,h6){--m-kirp-ust:.34em;--m-kirp-alt:.4em;display:flow-root}  /* display-sans · flow-root: kırpma kenarı başlığın alt boşluğuyla birleşmesin (anthropic'te başlık ayrı sarmalayıcıda) */
 .m-hero-alt p.alt::before,.m-hero-alt p.alt::after{content:none}  /* hero giriş paragrafı kırpılmaz (ölçü: kutu = satır toplamı) */
 .m-vitrin .beyin-ust a{--m-kirp-ust:.48em;--m-kirp-alt:.3em}                        /* display-serif */
 
@@ -282,7 +282,7 @@ html.m-kilit .m-cubuk{background:var(--m-fildisi-acik)}  /* menü açıkken çub
 html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi body.m-govde{background:var(--h-zemin)}
 .m-sayfa-haber .m-cubuk,.m-sayfa-yazi .m-cubuk{background:var(--h-zemin)}
 .m-sayfa-haber .m-cubuk-ic,.m-sayfa-yazi .m-cubuk-ic{padding-inline:var(--h-kenar);max-width:calc(var(--h-kap) + 2 * var(--h-kenar))}
-/* bu sayfalarda Lumos kırpması yok (Next sistemi satır yüksekliğini kırpmaz: h1 32px → kutu 35,2) */
+/* bu sayfalarda Lumos kırpması yok (Next sistemi satır yüksekliğini kırpmaz: h1 32px → kutu 35,2); kırpma yalnız .m-sayfa-ana */
 .m-haber :is(h1,h2,h3,h4,p)::before,.m-haber :is(h1,h2,h3,h4,p)::after,.m-yazi :is(h1,h2,h3,h4,p)::before,.m-yazi :is(h1,h2,h3,h4,p)::after{content:none}
 .m-haber :is(h1,h2,h3,h4,p),.m-yazi :is(h1,h2,h3,h4,p){display:block}
 .m-haber-kap{width:100%;max-width:calc(var(--h-kap) + 2 * var(--h-kenar));margin-inline:auto;padding-inline:var(--h-kenar)}

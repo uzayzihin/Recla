@@ -135,7 +135,7 @@ def bas_html(p):
     imza = oge(alt, r'<p class="imza"')
 
     return f"""<!doctype html>
-<html lang="tr" class="m-kok">
+<html lang="tr" class="m-kok m-sayfa-ana">
 <head>
 {p["head_meta"]}
 <meta name="viewport" content="width=device-width, initial-scale=1">
