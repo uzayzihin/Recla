@@ -271,7 +271,9 @@ def bas_html(p, t):
     satirlar = []
     for h, ad in baglar:
         baslik = tam.get(h, ad)
-        kat = ad if h in tam else kat_bas.strip().rstrip(":")   # tam kaydı olan satırda kategori = satırın kendi kısa adı (site · satış …)
+        # tam kaydı olan satırda kategori = satırın kendi kısa adı (site · satış …); öbürlerinde giriş sözü iki noktasız
+        # (rstrip span'ın dışında kalıyordu → "Robotların koşu kayıtları:" iki noktayla basılıyordu; iOS simülatör 7 Eki)
+        kat = ad if h in tam else re.sub(r'data-i18n="(k\d+)">([^<]*?):\s*</span>', r'data-i18n="\1s">\2</span>', kat_bas.strip())
         satirlar.append(f'<div class="m-satir"><h3 class="m-satir-bas">{baslik}</h3><div class="m-satir-alt"><div class="m-satir-kat">{kat}</div></div><a class="m-kaplayan" href="{h}"><span class="m-gizli">{re.sub(r"<[^>]+>", "", baslik)}</span></a></div>')
     if len(satirlar) != 6:
         raise Dur(f"kayıt satırı {len(satirlar)} (6 olmalı)")
@@ -733,6 +735,8 @@ def main():
     except Dur as e:
         print(f"DUR · {e}")
         return 2
+    # iki noktasız giriş sözü (k38s): sözlüklerdeki k38 değerinden türetilir, yeni metin yok
+    sayfalar = {y: re.sub(r'"k38": "([^"]*?):"', lambda m: f'"k38": "{m.group(1)}:", "k38s": "{m.group(1)}"', h) if 'data-i18n="k38s"' in h else h for y, h in sayfalar.items()}
     degisen = [y for y, h in sayfalar.items() if not y.exists() or y.read_text(encoding="utf-8") != h]
     if sina:
         print(f"değişecek {len(degisen)}")
