@@ -17,6 +17,8 @@ KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "tools" / "kur" / "kaynak" / "app-main-4b5f27f8.html"   # canlı recla.app/app (md5 f1115416…)
 HEDEF = KOK / "m" / "app" / "index.html"
 SITE = KOK / "tools" / "kur" / "kaynak" / "index-main-4b5f27f8.html"   # canlı recla.app ana sayfa (teşhis satırının adı buradan)
+# "müşteri" görünür 0 (hafıza musteri-kelimesi-yok; şef 7 Eki 22:3x: kural canlıdaki kullanımdan önce gelir) → canlı ana sayfanın birebir sözü
+SITE_SOZ = {"İş ortağı", "Alıcı Kaçağı Teşhisi"}
 
 # Kullanıcının 7 Eki 04:00-04:09 videosunda claude.ai yuvaları için söylediği karşılıklar (plan D3, "K" işaretli olanlar)
 KULLANICI = {
@@ -113,7 +115,10 @@ def bas(t):
 
     def M(x):
         """Görünür metin: canlı /app'te birebir ya da kullanıcı listesinde ya da ders evre adı / fabrika özel adı; değilse DUR."""
-        if x not in var and x not in KULLANICI and x not in DERS and x not in fab.values() and not kaynakta(x):
+        if x in SITE_SOZ:
+            if not re.search(r"[>\"'`\s]" + re.escape(x) + r"[\s<\"'`.,]", SITE.read_text(encoding="utf-8")):   # söz birebir (cümle içinde de)
+                raise Dur(f"canlı ana sayfada yok: {x!r}")
+        elif x not in var and x not in KULLANICI and x not in DERS and x not in fab.values() and not kaynakta(x):
             raise Dur(f"metin canlı /app'te yok: {x!r}")
         kullanilan.append(x)
         return html.escape(x)
@@ -148,7 +153,7 @@ def bas(t):
 
     robotlar = [("Strategic Marketing", "Teşhis · avatar · araştırma · metin · lansman"),
                 ("AI Automation", "Teklif · hedef liste · outreach · karar görüşmesi"),
-                ("Business Mastery", "Satış · itiraz · kapanış · müşteri ilişkisi")]
+                ("Business Mastery", None)]   # alt yazı "…müşteri ilişkisi" kalktı (şef 22:3x)
 
     def satir(simge, ad, hedef=None, secili=False, nokta=False):
         return (f'<button type="button" class="a-satir{" a-secili" if secili else ""}"{f" data-git={chr(34)}{hedef}{chr(34)}" if hedef else ""}>'
@@ -169,7 +174,7 @@ def bas(t):
       {satir("rapor", "Raporlar", "raporlar")}
       {satir("sistem", "Sistemler", "sistemler")}
       {satir("onay", "Onay", "onay")}
-      {satir("musteri", "Müşteriler", "musteriler")}
+      {satir("musteri", "İş ortağı", "musteriler")}
       {satir("bag", "Bağlantılar", "baglantilar")}
     </div>
     <div class="a-grup"><div class="a-grup-bas">{M('Robotlar')}</div>
@@ -271,7 +276,7 @@ def bas(t):
     ekran_sistemler = liste_ekran("sistemler", M("Sistemler"), kapi("sistemler") + f'<ul class="a-evre-liste a-katalog">{katalog}</ul>')
     ekran_raporlar = liste_ekran("raporlar", M("Raporlar"), kapi("rapor"))
     ekran_onay = liste_ekran("onay", M("Onay"), kapi("onay"))
-    ekran_musteri = liste_ekran("musteriler", M("Müşteriler"), kapi("musteri"))
+    ekran_musteri = liste_ekran("musteriler", M("İş ortağı"), kapi("musteri"))
     baglar = (f'<li class="a-evre-satir a-iki-satir"><b>{M("Website")}</b></li>'
               f'<li class="a-evre-satir a-iki-satir"><b>{M("Google Business")}</b></li>'
               f'<li class="a-evre-satir a-iki-satir"><b>{M("Gmail bağla")}</b></li>'
@@ -283,7 +288,8 @@ def bas(t):
     profil = sayfa("profil", f"""<div class="a-sayfa-grup">{"".join(f'<button type="button" class="a-sayfa-satir">{M(x)}</button>' for x in ("Hesap", "Profil", "Faturalama"))}</div>
       <div class="a-ayrac"></div><div class="a-sayfa-grup">{"".join(f'<button type="button" class="a-sayfa-satir">{M(x)}</button>' for x in ("Bağlantılar", "Uygulama", "Ayarlar", "Yardım"))}</div>
       <div class="a-ayrac"></div><div class="a-sayfa-grup"><button type="button" class="a-sayfa-satir">{M('Oturumu kapat')}</button></div>""", M("Hesap"))
-    robot = sayfa("robot", f"""<div class="a-sayfa-grup">{"".join(f'<button type="button" class="a-robot-satir" data-robot-sec="{html.escape(ad)}"><span class="a-robot-metin"><span class="a-robot-ad">{M(ad)}</span><span class="a-robot-alt">{M(alt)}</span></span><span class="a-robot-tik" aria-hidden="true">{ik["tik"]}</span></button>' for ad, alt in robotlar)}</div>
+    robot_alt = lambda alt: f'<span class="a-robot-alt">{M(alt)}</span>' if alt else ""
+    robot = sayfa("robot", f"""<div class="a-sayfa-grup">{"".join(f'<button type="button" class="a-robot-satir" data-robot-sec="{html.escape(ad)}"><span class="a-robot-metin"><span class="a-robot-ad">{M(ad)}</span>{robot_alt(alt)}</span><span class="a-robot-tik" aria-hidden="true">{ik["tik"]}</span></button>' for ad, alt in robotlar)}</div>
       <div class="a-ayrac"></div><div class="a-sayfa-grup"><div class="a-sayfa-satir a-iki-uc"><span>{M('Engine')}</span></div><button type="button" class="a-sayfa-satir a-iki-uc"><span>{M('More robots')}</span>{ik["sag"]}</button></div>""", M("Robotlar"))
     arti = sayfa("arti", f"""<div class="a-sayfa-grup"><button type="button" class="a-sayfa-satir a-simgeli">{ik["bag"]}<span>{M('Bağlantılar')}</span></button><button type="button" class="a-sayfa-satir a-simgeli">{ik["bag"]}<span>{M('Website')}</span></button><button type="button" class="a-sayfa-satir a-simgeli">{ik["bag"]}<span>{M('Google Business')}</span></button></div>""", M("Bağlantılar"))
     uc = sayfa("uc", f"""<div class="a-sayfa-grup"><button type="button" class="a-sayfa-satir">{M('Background tasks')}</button></div>""", M("Ayarlar"))
