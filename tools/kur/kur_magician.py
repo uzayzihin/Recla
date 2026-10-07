@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Magician K5 · ana sayfa prototipi: anthropic.com ana sayfa düzeni, Recla metni (prototip dalı, /m/).
+
+Kaynak düzen ölçümü: Bilinc/orkestra/plan-anlik/20261007-MAGICIAN-K5/ (adim0/ADIM0-TEKNOLOJI.md ·
+harita/anth-ana-390.json). Teknik: tek HTML + duyarlı CSS (anthropic.com mobil ve masaüstüne aynı baytı
+gönderiyor; ana sayfa Webflow kırılımları 991/767/479, akışkan ölçek clamp()).
+
+Metin kuralı: yeni görünür metin 0. Bütün metin bugünkü basılı index.html'den, öğeler İÇERİKLERİYLE AYNEN
+kopyalanır (data-i18n span'ları, <code class="k"> kaynak izi çipleri, bağlar). Bir parça bulunamazsa DURUR.
+
+Kullanım:  python3 tools/kur/kur_magician.py            # m/index.html yazar
+           python3 tools/kur/kur_magician.py --sina     # yazmadan farkı söyler (çıkış 1 = değişecek)
+"""
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+KAYNAK = KOK / "index.html"
+HEDEF = KOK / "m" / "index.html"
+
+
+class Dur(Exception):
+    pass
+
+
+def oge(t, desen, bas=0):
+    """desen'in eşlediği açılış etiketinden başlayıp aynı etiketin eşleşen kapanışına kadar (derinlik sayarak)."""
+    m = re.compile(desen, re.S).search(t, bas)
+    if not m:
+        raise Dur(f"bulunamadı: {desen}")
+    ad = re.match(r"<([a-zA-Z0-9]+)", m.group(0)).group(1).lower()
+    ac = re.compile(rf"<{ad}\b", re.I)
+    kapa = re.compile(rf"</{ad}\s*>", re.I)
+    i, d = m.end(), 1
+    while d:
+        a, k = ac.search(t, i), kapa.search(t, i)
+        if not k:
+            raise Dur(f"kapanmadı: {desen}")
+        if a and a.start() < k.start():
+            d, i = d + 1, a.end()
+        else:
+            d, i = d - 1, k.end()
+    return t[m.start():i]
+
+
+def ic(html):
+    """Öğenin iç HTML'i (dış etiket hariç)."""
+    return html[html.index(">") + 1: html.rindex("<")]
+
+
+def tek(t, desen):
+    n = len(re.findall(desen, t, re.S))
+    if n != 1:
+        raise Dur(f"{n} kez (1 olmalı): {desen}")
+    return oge(t, desen)
+
+
+def betik(t, isaret):
+    """İçinde isaret geçen satır içi <script> bloğu (tek olmalı)."""
+    bul = [m.group(0) for m in re.finditer(r"<script\b[^>]*>.*?</script>", t, re.S) if isaret in m.group(0)]
+    if len(bul) != 1:
+        raise Dur(f"betik {len(bul)} kez (1 olmalı): {isaret}")
+    return bul[0]
+
+
+def parcala(t):
+    p = {}
+    sahne_bolum = tek(t, r'<section class="beyin-bolum" id="beyin"')
+    ilk = oge(sahne_bolum, r'<div class="ilk-ekran"')
+    p["h1"] = oge(ilk, r"<h1\b")
+    p["alt"] = oge(ilk, r'<p class="alt"')
+    eylem = oge(ilk, r'<div class="eylem"')
+    p["cta"] = oge(eylem, r'<a class="pill vurgu"')
+    p["ne_olur"] = oge(eylem, r'<p class="ne-olur"')
+    p["beyin_ust"] = oge(sahne_bolum, r'<p class="beyin-ust"')
+    p["beyin_sahne"] = oge(sahne_bolum, r'<div class="beyin-sahne"')
+    p["beyin_betik"] = oge(sahne_bolum, r"<script\b")
+    menu = tek(t, r'<nav id="menu-panel"')
+    p["menu_baglar"] = re.findall(r'<a\b[^>]*href="(?!#)[^"]*"[^>]*>.*?</a>', menu, re.S)
+    p["dil"] = oge(menu, r'<div class="dil')
+    for kimlik in ["hero", "calisan", "kanit", "problem", "geo", "fayda", "misyon", "teklif", "itiraz", "sss", "hakkimizda", "son"]:
+        p[kimlik] = tek(t, rf'<section\b[^>]*\bid="{kimlik}"')
+    p["alt_bilgi"] = tek(t, r'<footer class="alt-bilgi"')
+    p["marka_svg"] = None
+    p["b_kimlik"] = betik(t, "window.RC_KIMLIK")
+    p["b_dil"] = betik(t, 'var TR={"kvz1"')
+    p["b_belir"] = betik(t, 'var IO="IntersectionObserver" in window;')
+    p["head_meta"] = re.search(r'<meta charset[^>]*>', t).group(0)
+    return p
+
+
+def bas_html(p):
+    # kartlar: teklif bölümündeki üç kart (başlık + metin), aynen
+    teklif = p["teklif"]
+    kartlar = re.findall(r'<div class="kart(?: yol(?: onerilen)?)?"[^>]*>', teklif)
+    kart_html = []
+    i = 0
+    for _ in kartlar:
+        k = oge(teklif, r'<div class="kart(?: yol(?: onerilen)?)?"', i)
+        i = teklif.index(k, i) + len(k)
+        kart_html.append(k)
+    if len(kart_html) != 3:
+        raise Dur(f"teklif kartı {len(kart_html)} (3 olmalı)")
+
+    menu_ogeler = "".join(f'<li class="m-menu-oge">{a}</li>' for a in p["menu_baglar"])
+    giris = next((a for a in p["menu_baglar"] if 'href="/app"' in a), None)
+    if giris is None:
+        raise Dur("menüde /app bağı yok")
+
+    # alt bilgi: grupları aynen al, anthropic sütun düzenine yerleştir
+    alt = p["alt_bilgi"]
+    gruplar = []
+    i = 0
+    while True:
+        try:
+            g = oge(alt, r'<div class="grup"', i)
+        except Dur:
+            break
+        i = alt.index(g, i) + len(g)
+        gruplar.append(g)
+    imza = oge(alt, r'<p class="imza"')
+
+    return f"""<!doctype html>
+<html lang="tr" class="m-kok">
+<head>
+{p["head_meta"]}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f0eee6">
+<title>Recla · magician prototipi</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/magician.css">
+</head>
+<body class="m-govde">
+<a class="m-atla" href="#m-ana">İçeriğe geç</a>
+<div class="m-sayfa">
+<div class="m-cubuk" data-m-cubuk>
+  <div class="m-cubuk-ic">
+    <a class="m-marka" href="/" aria-label="Recla">
+      <img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="32" height="32">
+      <span class="m-marka-ad">Recla</span>
+    </a>
+    <nav class="m-baglar" aria-label="Ana menü">
+      <ul class="m-baglar-liste">{menu_ogeler}</ul>
+      {p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-koyu m-cubuk-cta"', 1)}
+    </nav>
+    <button class="m-hamburger" type="button" aria-expanded="false" aria-controls="m-menu" data-m-ac>
+      <span class="m-cizgi"></span><span class="m-cizgi"></span><span class="m-cizgi m-cizgi-kisa"></span>
+      <span class="m-gizli">menu</span>
+    </button>
+  </div>
+</div>
+<nav class="m-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu>
+  <div class="m-menu-kaydir">
+    <ul class="m-menu-liste">{menu_ogeler}</ul>
+    {p["dil"]}
+    <div class="m-menu-alt">
+      {p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-kil"', 1)}
+      {giris.replace("<a ", '<a data-m-ikincil ', 1).replace('class="giris"', 'class="m-dugme m-dugme-cizgi"', 1)}
+    </div>
+  </div>
+</nav>
+<main class="m-ana" id="m-ana">
+  <header class="m-hero">
+    <div class="m-kap m-hero-izgara">
+      <div class="m-hero-bas">{p["h1"]}</div>
+      <div class="m-hero-alt">{p["alt"]}{p["ne_olur"]}</div>
+    </div>
+  </header>
+  <section class="m-kap m-vitrin" aria-label="Recla Beyni">
+    <div class="m-vitrin-kart">
+      {p["beyin_ust"]}
+      {p["beyin_sahne"]}
+    </div>
+    {p["beyin_betik"]}
+  </section>
+  <section class="m-kap m-surumler" aria-label="teklif">
+    {oge(teklif, r'<h2 class="bas"')}
+    <div class="m-kartlar">{"".join(kart_html)}</div>
+  </section>
+  <section class="m-kap m-liste-bolum">{p["kanit"]}</section>
+  <div class="m-kap m-diger">
+    {p["hero"]}{p["calisan"]}{p["problem"]}{p["geo"]}{p["fayda"]}{p["misyon"]}{p["teklif"]}{p["itiraz"]}{p["sss"]}{p["hakkimizda"]}{p["son"]}
+  </div>
+</main>
+<footer class="m-alt">
+  <div class="m-kap m-alt-izgara">
+    <a class="m-alt-marka" href="/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana.svg" alt="" width="40" height="40"></a>
+    <div class="m-alt-sutunlar">{"".join(gruplar)}</div>
+    <div class="m-alt-imza">{imza}</div>
+  </div>
+</footer>
+</div>
+{p["b_kimlik"]}
+{p["b_dil"]}
+{p["b_belir"]}
+<script src="/beyin/beyin.js" defer></script>
+<script src="/teshis/prototip-form.js" defer></script>
+<script src="/assets/magician.js" defer></script>
+</body>
+</html>
+"""
+
+
+def main():
+    sina = "--sina" in sys.argv
+    t = KAYNAK.read_text(encoding="utf-8")
+    try:
+        p = parcala(t)
+        html = bas_html(p)
+    except Dur as e:
+        print(f"DUR · {e}")
+        return 2
+    # teklif bölümü iki yerde (vitrin kartları + tam bölüm) → ikinci kopyada kimlik çakışması olmasın
+    html = html.replace('id="teklif"', 'id="teklif-tam"', 1) if html.count('id="teklif"') > 1 else html
+    eski = HEDEF.read_text(encoding="utf-8") if HEDEF.exists() else ""
+    if sina:
+        print("değişecek 1" if eski != html else "değişecek 0")
+        return 1 if eski != html else 0
+    HEDEF.parent.mkdir(exist_ok=True)
+    HEDEF.write_text(html, encoding="utf-8")
+    print(f"yazıldı {HEDEF.relative_to(KOK)} · {len(html)} B")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
