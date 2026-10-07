@@ -187,6 +187,8 @@ A .pill.vurgu > span:first-child{font-size:16px!important;text-wrap:balance}
 Z :is(h1,h2,h3,a.pill,button.pill,.pill > span,.dugme,button[type=submit]){text-wrap:balance}
 /* TUR 6 · şef madde 6 (…teşhisi al · "al" tek): formdaki çağrı düğmesi form genişliğinde */
 Z form.teshis button.pill{width:100%}
+/* TUR 6 · tasarım sistemi (şef 7 Eki): aynı bileşen tek dolgu, çoğunluk değeri (denetçi ölçümü 390): adım kutusu 16/18 (20 sayfa; /beyin 14) · rozet 4/10 (3; 3/10 · 6/10) · yasal alt bilgi üstü 24 (2; /ret 18) */
+Z div.adim{padding:16px 18px}Z span.rozet{padding:4px 10px}Z footer.rc-legal__foot{padding-top:24px}
 /* TUR 6 · anatomik #27: telefonda tablo hücresi uzun sözcükte sayfayı yana taşımaz (canlı 0 · /kvkk 430 +11 px) */
 @media (max-width:767px){Z main table :is(td,th){overflow-wrap:anywhere}}
 A .eylem .pill.vurgu,A .alt-cubuk .pill.vurgu{gap:10px}
