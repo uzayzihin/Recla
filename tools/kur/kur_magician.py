@@ -276,6 +276,9 @@ def bas_html(p, t):
     beyin_alt = oge(sahne, r'<div class="beyin-alt"')
     simdi = oge(beyin_alt, r'<span class="beyin-simdi"')
     oynat = oge(beyin_alt, r'<button class="beyin-dugme"')
+    # düğme metni beyin.js'te (T().dugme); ilk karede genişlik oynamasın diye aynı metin baştan basılır
+    dugme_tr = re.search(r'dugme:"([^"]+)"', (KOK / "beyin" / "beyin.js").read_text(encoding="utf-8")).group(1)
+    oynat = re.sub(r'(<button class="beyin-dugme"[^>]*>)[^<]*(</button>)', lambda m: m.group(1) + dugme_tr + m.group(2), oynat, count=1)
     sahne = sahne.replace(beyin_alt, "", 1)
     return f"""<!doctype html>
 <html lang="tr" class="m-kok m-sayfa-ana">

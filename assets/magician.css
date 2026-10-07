@@ -184,8 +184,8 @@ html.m-kilit.m-sayfa-ana .m-cubuk-zemin{background:var(--m-fildisi-acik)}
 .m-vitrin-sahne .beyin-sahne,.m-vitrin-sahne canvas{width:100%!important;height:100%!important;display:block}
 .m-vitrin-icerik{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;border-radius:var(--m-r-vitrin);text-align:center}
 .m-vitrin-bas{margin:0;max-width:6em;font:600 28px/34px var(--m-sans);color:var(--m-fildisi-acik)}
-.m-vitrin-alt-kap{display:flex;flex-direction:column;align-items:center;gap:32px;padding-top:32px;max-width:292px}
-.m-vitrin-alt{margin:0;font:400 20px/25px var(--m-sans);color:var(--m-fildisi-acik);text-wrap:balance}
+.m-vitrin-alt-kap{display:flex;flex-direction:column;align-items:center;gap:32px;padding-top:32px;width:100%;max-width:292px}
+.m-vitrin-alt{margin:0;font:400 20px/25px var(--m-sans);color:var(--m-fildisi-acik);text-wrap:balance;width:100%;height:100px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}
 .m-vitrin-dugme-kap{position:relative;z-index:2}
 .m-vitrin-dugme{display:flex;flex-direction:row;align-items:center;gap:8px;padding:8px 16px;border:1px solid var(--m-fildisi-acik);border-radius:var(--m-r);background:var(--m-fildisi-acik);color:var(--m-murekkep)}
 .m-vitrin-dugme .beyin-dugme{display:block;padding:0;border:0;background:none;color:inherit;font:400 15px/20px var(--m-sans);cursor:pointer}
@@ -321,12 +321,12 @@ code.k{font:400 12px/16px var(--m-sans);padding:2px 6px;border-radius:var(--m-r-
 /* hero dipnotu (Forma inersin…) */
 .m-hero-alt .ne-olur{display:block;margin:12px 0 0;font:400 13px/18px var(--m-sans);color:var(--m-soluk)}
 /* vitrin: durum satırı + sahne oranı korunur (uzayıp yazıyla çakışmaz) */
-.m-vitrin-durum{margin:0 0 16px;font:400 13px/18px var(--m-sans);color:var(--m-bulut)}
+.m-vitrin-durum{margin:0 0 16px;font:400 13px/18px var(--m-sans);color:var(--m-bulut);height:18px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-vitrin-durum .beyin-durum{display:inline-flex;align-items:center;gap:8px}
 .m-vitrin-durum .beyin-nokta{width:8px;height:8px;border-radius:50%;background:currentColor}
 .m-vitrin-sahne .beyin-sahne{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .m-vitrin-sahne canvas{width:100%!important;height:auto!important;max-height:100%;transition:opacity .8s ease}
-.m-vitrin.m-metin-acik .m-vitrin-sahne canvas{opacity:.18}
+.m-vitrin.m-metin-acik .m-vitrin-sahne canvas{opacity:.1}
 /* alt bilgi ekleri */
 .m-alt-metin-grup{font:400 12px/16px var(--m-sans);color:var(--m-bulut)}
 .m-alt-metin-grup>*{display:block;margin:0 0 8px}
@@ -463,3 +463,7 @@ html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi b
 .m-haber details>summary{position:relative;min-height:44px;display:flex;align-items:center}
 .m-haber details.tik>summary{min-height:40px}   /* görsel 40 (anthropic "See more") */
 .m-haber details.tik>summary::before{content:"";position:absolute;left:0;right:0;top:-2px;bottom:-2px}   /* dokunma 44 */
+
+/* DUR-ONAR WebKit: dinamik vitrin yazısı düzeni oynatmasın (yüklemede kayma 4 → 0); tek aile + 400/600/700 */
+b,strong{font-weight:700}
+code,kbd,samp,pre{font-family:var(--m-sans);font-size:inherit}
