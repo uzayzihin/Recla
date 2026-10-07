@@ -535,3 +535,15 @@ h1.m-kelime-hazir{opacity:1!important}
 /* denetçi 2. tur ⑦ (WebKit ölçümü): menü açılır alt bağları referans adımı 26–27 px (16/22,4 · kutu 26); alt düğmeler 36 px, aralık 16 */
 .m-menu-liste .m-acilir-liste a{min-height:26px;display:flex;align-items:center}
 .m-menu-alt .m-dugme{min-height:36px;padding:7px 16px}
+/* soğuk göz 1. ek (1)(2): vitrin ilk karede yazısız ve sakin (referans: 1 sn'de yazısız fotoğraf; ölçüm kenar 1,9) — tuval gri + soluk, durum satırı başlıkla birlikte belirir */
+.m-vitrin .m-vitrin-sahne canvas{filter:grayscale(1);opacity:.35;transition:opacity .8s ease-in-out}
+.m-vitrin.m-metin-acik .m-vitrin-sahne canvas{opacity:.1}
+.m-vitrin .m-vitrin-durum{opacity:0;transition:opacity .8s ease-in-out}
+.m-vitrin.m-metin-acik .m-vitrin-durum{opacity:1}
+@media (prefers-reduced-motion:reduce){.m-vitrin .m-vitrin-durum{opacity:1}}
+/* soğuk göz 1. ek (4): kart paragrafı referans 3–6 satır; kartta ilk paragraf en çok 4 satır, kalanı yalnız ekran okuyucuda (tam metin aşağıda teklif bölümünde ve vaka sayfasında) */
+html .m-kart .m-kart-sol .m-kart-p:first-of-type{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+html .m-kart .m-kart-sol .m-kart-p:first-of-type::before,html .m-kart .m-kart-sol .m-kart-p:first-of-type::after{content:none}
+.m-kart .m-kart-p~.m-kart-p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+/* soğuk göz 1. ek (8): alt bilgi logosu referans yüksekliği 32 px */
+.m-alt-marka img{width:32px;height:32px}
