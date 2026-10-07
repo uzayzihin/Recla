@@ -22,6 +22,7 @@ KAYNAK = KOK / "tools" / "kur" / "kaynak" / "index-main-4b5f27f8.html"
 # vitrin (#beyin) ve #calisan canlıda yok → prototip eki, fiş tabanı tek-son-nav 9cab8d81 index.html'den; /robots ve vaka da oradan
 KAYNAK_DAL = KOK / "index.html"
 # /robots ve vaka da canlıdan (main 4b5f27f8; canlıyla md5 eşit, 7 Eki)
+KAYNAK_ESKI = KOK / "tools" / "kur" / "kaynak" / "index-eski-7f5866b4.html"   # üçgenden önceki canlı (5 Eki 11:34; git show 7f5866b4:index.html ile bayt bayt aynı) — kod yazılı çip + parıltı
 KAYNAK_ROBOTS = KOK / "tools" / "kur" / "kaynak" / "robots-main-4b5f27f8.html"
 KAYNAK_VAKA_DIZIN = KOK / "tools" / "kur" / "kaynak" / "vaka-dizin-main-4b5f27f8.html"   # /vaka (canlıyla md5 eşit)
 KAYNAK_VAKA = {"danismanlik-gorunurluk": KOK / "tools" / "kur" / "kaynak" / "vaka-danismanlik-gorunurluk-main-4b5f27f8.html"}
@@ -892,9 +893,24 @@ VAKA_KAP = (".vaka-rozet", ".vaka-lejant", ".rozetli", ".hero .alt")   # canlı 
 VAKA_KOPRU = ":where(.m-yazi) .vaka-rozet,:where(.m-yazi) .vaka-lejant{margin:0;line-height:1.55;text-align:left}"
 
 
+KOD_ISARET = r'<code class="k" data-k="([^"]+)" title="Kaynak İzi"></code>'
+LEJANT_ESKI = (("Cümlelerin yanındaki küçük işaret", "Cümlelerin yanındaki küçük kod"), ("The small mark beside", "The small code beside"))   # 7f5866b4 k99 sözleri
+
+
 def k_birebir(yol, h):
     s = str(yol)
     kaynak = KAYNAK_ROBOTS if "/m/robots" in s else (KAYNAK_VAKA["danismanlik-gorunurluk"] if "/m/vaka/" in s else KAYNAK)
+    if kaynak is KAYNAK:
+        # kullanıcı 8 Eki 02:2x "ilk canlı sürümlerindeki gibi kaynak kodlarını görmek istiyorum yanından geçerken parlıyordu" (şef):
+        # çip üçgen değil kod yazısıyla (kod_isaret dönüşümü geri: data-k → metin), .k CSS'i üçgenden önceki canlıdan (7f5866b4) birebir;
+        # balon betiği + sözlükler bugünkü canlı (balonda "Kaynak İzi · KOD"), parıltı betiği iki sürümde aynı
+        kaynak = KAYNAK_ESKI
+        n0 = len(re.findall(KOD_ISARET, h))
+        h = re.sub(KOD_ISARET, r'<code class="k">\1</code>', h)
+        if re.search(r'code class="k" data-k=', h):
+            raise Dur(f"üçgen çip kaldı: {s}")
+        for a_, b_ in LEJANT_ESKI:
+            h = h.replace(a_, b_)
     stil, _ = canli_k_stil(kaynak.read_text(encoding="utf-8"), VAKA_KAP if "/m/vaka/" in s else ())
     if "/m/vaka/" in s:
         stil = stil.replace("}\n", "}\n" + VAKA_KOPRU + "\n", 1)
