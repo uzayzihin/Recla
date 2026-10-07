@@ -216,6 +216,129 @@ def bas_html(p):
 """
 
 
+
+# ── ADIM 3 · anthropic haber listesi (/news) ve yazı sayfası düzeni: /m/robots/ ve /m/vaka/<ad>/ ──
+# Kaynak ölçüm: harita/anth-haber-390.json · harita/anth-yazi-390.json (Next.js sistemi: zemin #faf9f5,
+# çubuk 64px yapışkan, sayfa kenarı 32px, metin sütunu 640px, satırlar 1px #d1cfc5).
+
+def ortak_parcalar(t_index):
+    p = parcala(t_index)
+    menu_ogeler = "".join(f'<li class="m-menu-oge">{a}</li>' for a in p["menu_baglar"])
+    giris = next(a for a in p["menu_baglar"] if 'href="/app"' in a)
+    alt = p["alt_bilgi"]
+    gruplar, i = [], 0
+    while True:
+        try:
+            g = oge(alt, r'<div class="grup"', i)
+        except Dur:
+            break
+        i = alt.index(g, i) + len(g)
+        gruplar.append(g)
+    imza = oge(alt, r'<p class="imza"')
+    cta = p["cta"]
+    cubuk = f"""<div class="m-cubuk" data-m-cubuk>
+  <div class="m-cubuk-ic">
+    <a class="m-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="32" height="32"><span class="m-marka-ad">Recla</span></a>
+    <nav class="m-baglar" aria-label="Ana menü"><ul class="m-baglar-liste">{menu_ogeler}</ul>{cta.replace('class="pill vurgu"', 'class="m-dugme m-dugme-koyu m-cubuk-cta"', 1)}</nav>
+    <button class="m-hamburger" type="button" aria-expanded="false" aria-controls="m-menu" data-m-ac><span class="m-cizgi"></span><span class="m-cizgi"></span><span class="m-cizgi m-cizgi-kisa"></span><span class="m-gizli">menu</span></button>
+  </div>
+</div>
+<nav class="m-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu>
+  <div class="m-menu-kaydir">
+    <ul class="m-menu-liste">{menu_ogeler}</ul>
+    {p["dil"]}
+    <div class="m-menu-alt">{cta.replace('class="pill vurgu"', 'class="m-dugme m-dugme-kil"', 1)}{giris.replace('class="giris"', 'class="m-dugme m-dugme-cizgi"', 1)}</div>
+  </div>
+</nav>"""
+    footer = f"""<footer class="m-alt">
+  <div class="m-kap m-alt-izgara">
+    <a class="m-alt-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana.svg" alt="" width="40" height="40"></a>
+    <div class="m-alt-sutunlar">{"".join(gruplar)}</div>
+    <div class="m-alt-imza">{imza}</div>
+  </div>
+</footer>"""
+    return cubuk, footer
+
+
+def sayfa_kabugu(baslik, sinif, cubuk, govde, footer, betikler, head_meta):
+    return f"""<!doctype html>
+<html lang="tr" class="m-kok {sinif}">
+<head>
+{head_meta}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#faf9f5">
+<title>{baslik}</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/magician.css">
+</head>
+<body class="m-govde">
+<a class="m-atla" href="#m-ana">İçeriğe geç</a>
+<div class="m-sayfa">
+{cubuk}
+{govde}
+{footer}
+</div>
+{betikler}
+<script src="/assets/magician.js" defer></script>
+</body>
+</html>
+"""
+
+
+def bolumler(t):
+    """<main> içindeki üst düzey <section> öğeleri, sırasıyla."""
+    out, i = [], 0
+    while True:
+        m = re.compile(r"<section\b", re.I).search(t, i)
+        if not m:
+            return out
+        b = oge(t, r"<section\b", m.start())
+        out.append(b)
+        i = m.start() + len(b)
+
+
+def bas_robots(t_index):
+    t = (KOK / "robots.html").read_text(encoding="utf-8")
+    cubuk, footer = ortak_parcalar(t_index)
+    hepsi = bolumler(t[t.index("<main"):])
+    hero = next(b for b in hepsi if b.startswith('<section class="hero"'))
+    kalici = next(b for b in hepsi if 'id="kalici"' in b[:120])
+    hk = next(b for b in hepsi if "data-hk" in b[:400] or 'class="bolum hk"' in b[:80])
+    kalan = [b for b in hepsi if b not in (hero, kalici, hk)]
+    if len(kalan) != len(hepsi) - 3:
+        raise Dur("robots bölüm ayrımı tutmadı")
+    betik_i = [betik(t, "window.RC_KIMLIK"), betik(t, 'var TR={"k1"'), betik(t, 'var K=document.querySelector("[data-hk]")'),
+               betik(t, "var KOSAN_SN"), betik(t, 'var IO="IntersectionObserver" in window;')]
+    govde = f"""<main class="m-ana m-haber" id="m-ana">
+  <div class="m-haber-kap m-haber-ust">{hero}</div>
+  <div class="m-haber-kap m-haber-one">{kalici}</div>
+  <div class="m-haber-kap m-haber-liste">{hk}</div>
+  <div class="m-haber-kap m-haber-diger">{"".join(kalan)}</div>
+</main>"""
+    return sayfa_kabugu("Recla · robotlar · magician prototipi", "m-sayfa-haber", cubuk, govde, footer, "\n".join(betik_i),
+                        re.search(r"<meta charset[^>]*>", t).group(0))
+
+
+def bas_vaka(t_index, ad):
+    t = (KOK / "vaka" / ad / "index.html").read_text(encoding="utf-8")
+    cubuk, footer = ortak_parcalar(t_index)
+    iz = tek(t, r'<nav class="iz"')
+    hepsi = bolumler(t[t.index("<main"):])
+    hero = next(b for b in hepsi if b.startswith('<section class="hero"'))
+    kalan = [b for b in hepsi if b is not hero]
+    betik_i = [betik(t, "Kaynak izi (Source Trail)"), betik(t, 'var IO="IntersectionObserver" in window;')]
+    govde = f"""<main class="m-ana m-yazi" id="m-ana">
+  <article class="m-yazi-kap">
+    <div class="m-yazi-kategori">{iz}</div>
+    {hero}
+    <div class="m-yazi-govde">{"".join(kalan)}</div>
+  </article>
+</main>"""
+    return sayfa_kabugu(f"Recla · vaka · magician prototipi", "m-sayfa-yazi", cubuk, govde, footer, "\n".join(betik_i),
+                        re.search(r"<meta charset[^>]*>", t).group(0))
+
+
 def main():
     sina = "--sina" in sys.argv
     t = KAYNAK.read_text(encoding="utf-8")
@@ -227,13 +350,20 @@ def main():
         return 2
     # teklif bölümü iki yerde (vitrin kartları + tam bölüm) → ikinci kopyada kimlik çakışması olmasın
     html = html.replace('id="teklif"', 'id="teklif-tam"', 1) if html.count('id="teklif"') > 1 else html
-    eski = HEDEF.read_text(encoding="utf-8") if HEDEF.exists() else ""
+    try:
+        sayfalar = {HEDEF: html, KOK / "m" / "robots" / "index.html": bas_robots(t),
+                    KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(t, "danismanlik-gorunurluk")}
+    except Dur as e:
+        print(f"DUR · {e}")
+        return 2
+    degisen = [y for y, h in sayfalar.items() if not y.exists() or y.read_text(encoding="utf-8") != h]
     if sina:
-        print("değişecek 1" if eski != html else "değişecek 0")
-        return 1 if eski != html else 0
-    HEDEF.parent.mkdir(exist_ok=True)
-    HEDEF.write_text(html, encoding="utf-8")
-    print(f"yazıldı {HEDEF.relative_to(KOK)} · {len(html)} B")
+        print(f"değişecek {len(degisen)}")
+        return 1 if degisen else 0
+    for y in degisen:
+        y.parent.mkdir(parents=True, exist_ok=True)
+        y.write_text(sayfalar[y], encoding="utf-8")
+        print(f"yazıldı {y.relative_to(KOK)} · {len(sayfalar[y])} B")
     return 0
 
 
