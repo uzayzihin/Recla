@@ -658,14 +658,17 @@ def bas_vaka(ortak, ad):
                 f'<a class="m-yazi-ilgili-bag" href="{href(k)}"><span>{devam}</span>{OK_SVG}</a></div>')
     ilgili = "".join(ilgili_oge(k) for k in kartlar)
     betik_i = [betik(t, "Kaynak izi (Source Trail)"), betik(t, 'var IO="IntersectionObserver" in window;')]
+    # referans iskeleti (refyazi-390.json): üst düzeyde hero · gövde (görsel dahil) · yazı altı · ilgili içerik · alt bilgi
     govde = f"""<main class="m-ana m-yazi" id="m-ana">
-  <article class="m-yazi-kap">
+  <div class="m-yazi-kap m-yazi-hero">
     <div class="m-yazi-kategori">{iz}</div>
     {hero}
+  </div>
+  <div class="m-yazi-kap m-yazi-govde-kap">
     <figure class="m-yazi-medya"><img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576"></figure>
     <div class="m-yazi-govde">{"".join(kalan)}</div>
-    <div class="m-yazi-alt">{imza}</div>
-  </article>
+  </div>
+  <div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt">{imza}</div></div>
   <section class="m-yazi-ilgili" aria-label="{dizin_ad}">
     <div class="m-yazi-kap">
       <h2 class="m-yazi-ilgili-h2">{dizin_bas}</h2>
