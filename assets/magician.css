@@ -678,6 +678,10 @@ html .m-kart .m-kart-sol .m-kart-p:first-of-type{display:block!important;-webkit
 .m-sayfa-ana .m-marka,.m-marka{gap:8px;min-width:0}
 .m-marka-yazi{display:flex;flex-direction:column;justify-content:center;line-height:1}
 .m-marka-yazi .m-marka-ad{font:700 20px/22px var(--m-sans)}
+/* üst çubuk "R" = anthropic "A\\" işareti ölçüsünde: yükseklik 22,3 px (WebKit 390) · sistem yazısında R büyük harf yüksekliği = 0,7045 em → 31,65 px */
+.m-marka-yazi .m-marka-r{font:700 31.65px/32px var(--m-sans);letter-spacing:0}
+/* menü açıkken yüzen öğe yok (anthropic): sohbet düğmesi ve penceresi menünün altında görünmez */
+html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
 .h-cubuk .m-sol .m-marka{height:44px}
 /* menü altı: anthropic "Log in to Claude" (dolgulu) yuvası = /app Giriş · "Download app" (çerçeveli) yuvası = teşhis */
 .m-giris{flex-direction:column;gap:0;line-height:1.1}
