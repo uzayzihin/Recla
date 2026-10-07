@@ -779,9 +779,10 @@ def bas_vaka(ortak, ad):
     hero = next(b for b in hepsi if b.startswith('<section class="hero"'))
     kalan = [b for b in hepsi if b is not hero]
     # referans hero = kategori + başlık + tarih; giriş ve açıklama paragrafları gövdenin başına (görselden sonra)
-    giris = "".join(oge(hero, d) for d in (r'<p class="alt"', r'<p class="vaka-lejant"') if re.search(d, hero))
+    # lejant canlıdaki yerinde, hero'nun son öğesi kalır (şef 8 Eki): canlı nabız betiği bölümün son çipini nabızlar → lejant çipi
+    giris = "".join(oge(hero, d) for d in (r'<p class="alt"',) if re.search(d, hero))
     hero_ust = hero
-    for d in (r'<p class="alt"', r'<p class="vaka-lejant"'):
+    for d in (r'<p class="alt"',):
         if re.search(d, hero_ust):
             hero_ust = hero_ust.replace(oge(hero_ust, d), "", 1)
     kategori = re.search(r'<li aria-current="page">([^<]+)</li>', iz).group(1)   # referans: tek kategori sözcüğü ("Science")
