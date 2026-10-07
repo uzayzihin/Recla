@@ -444,6 +444,92 @@ def bolumler(t):
         i = m.start() + len(b)
 
 
+ARA_SVG = '<svg class="m-n-ara-simge" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+ASAGI_SVG = '<svg width="17" height="16" viewBox="0 0 17 16" aria-hidden="true"><path d="M8.5 2.5v10M4 8.5l4.5 4.5L13 8.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
+BAG_SVG = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h9" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>'
+
+
+def robot_ozet(kr):
+    """Kalıcı robot kartından /news satırı alanları: kimlik, ad, koşu sayısı (kategori yuvası), tarih, ne yapar, log bağı."""
+    kimlik = re.search(r'id="([^"]+)"', kr).group(1)
+    ad = ic(oge(kr, r"<h3\b"))
+    ust = re.search(r'<p class="kr-ust"><span data-i18n="[^"]+">([^<]+)</span>', kr).group(1)
+    kosu = ust.split(" · ")[0]
+    olc = oge(kr, r'<dt data-alan="ne_olctu"')
+    dd = oge(kr, r"<dd\b", kr.index(olc))
+    tarih = re.findall(r"·\s*([^·<]+)</span></small>", dd)
+    tarih = tarih[-1].strip() if tarih else "████"
+    ne = oge(kr, r'<dt data-alan="ne_yapar"')
+    ne_dd = oge(kr, r"<dd\b", kr.index(ne))
+    ne_metin = re.sub(r"<small>.*?</small>", "", ne_dd[ne_dd.index(">") + 1:-len("</dd>")], flags=re.S)
+    log = re.search(r'<dt data-alan="log".*?<a href="([^"]+)"', kr, re.S)
+    return {"id": kimlik, "ad": ad, "kosu": kosu, "tarih": tarih, "ne": ne_metin, "log": log.group(1) if log else "#" + kimlik}
+
+
+def haber_govde(hero, kalici, hk, kalan):
+    """/robots = anthropic /news mobil düzeni: Newsroom başlığı (h1 + 3 satır) · öne çıkan 1 büyük + 4 yan · liste başlığı +
+    Ara kutusu + 10 satır + Daha fazla. Geri kalan her şey (18 robotun tam kartları, hareket, kadro, sistemler…) Daha fazla altında."""
+    h1 = oge(hero, r"<h1\b")
+    alt = oge(hero, r'<p class="alt giris"')
+    k2 = oge(alt, r'<span data-i18n="k2"')
+    defter = oge(alt, r"<a\b")
+    sayaclar = re.findall(r"<div><b data-sayac>.*?</span></span></div>", oge(hero, r'<div class="sifir'), re.S)
+    def sayac_metni(parca):
+        return " · ".join(re.sub(r"^<div>|</div>$", "", x) for x in parca)
+    ust = f"""<section class="m-n-ust" aria-label="robotlar">
+  <div class="m-haber-kap">
+    <h1 class="m-n-h1">{ic(h1)}</h1>
+    <ul class="m-n-satirlar">
+      <li><span class="m-n-etiket">{k2}</span><a class="m-n-bag" href="{href(defter)}">{BAG_SVG}<span>{ic(defter)}</span></a></li>
+      <li><span class="m-n-etiket m-n-sayac">{sayac_metni(sayaclar[:4])}</span></li>
+      <li><span class="m-n-etiket m-n-sayac">{sayac_metni(sayaclar[4:])}</span></li>
+    </ul>
+  </div>
+</section>"""
+    robotlar = [robot_ozet(oge(kalici, r'<article class="kr"', m.start())) for m in re.finditer(r'<article class="kr"', kalici)]
+    if len(robotlar) < 15:
+        raise Dur(f"kalıcı robot sayısı {len(robotlar)} < 15 (1+4 öne çıkan + 10 satır)")
+    def meta(r, sinif):
+        return f'<div class="m-n-meta"><span class="m-n-konu">{r["kosu"]}</span><time class="m-n-tarih">{r["tarih"]}</time></div>'
+    b = robotlar[0]
+    one = f"""<div class="m-n-one-oge">
+      <a class="m-n-medya" href="{b['log']}" tabindex="-1" aria-hidden="true"><img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576" loading="eager"></a>
+      <a class="m-n-icerik" href="{b['log']}"><h2 class="m-n-one-bas">{b['ad']}</h2>{meta(b, '')}<p class="m-n-govde">{b['ne']}</p></a>
+    </div>"""
+    yan = "".join(f"""<a class="m-n-yan-oge" href="{r['log']}">{meta(r, '')}<h4 class="m-n-yan-bas">{r['ad']}</h4><p class="m-n-govde">{r['ne']}</p></a>""" for r in robotlar[1:5])
+    def satir(r):
+        return f'<li data-m-ara-oge><a class="m-n-satir" href="{r["log"]}">{meta(r, "")}<span class="m-n-satir-bas">{r["ad"]}</span></a></li>'
+    liste_bas = ic(oge(kalici, r"<h2\b"))
+    liste = f"""<section class="m-n-bolum m-n-liste-bolum">
+  <div class="m-haber-kap">
+    <div class="m-n-cizgi"></div>
+    <div class="m-n-liste-ust">
+      <h2 class="m-n-liste-h2">{liste_bas}</h2>
+      <div class="m-n-ara">{ARA_SVG}<input class="m-n-ara-kutu" type="search" placeholder="Ara" aria-label="Ara" data-m-ara></div>
+    </div>
+    <ul class="m-n-liste">{"".join(satir(r) for r in robotlar[5:15])}</ul>
+    <details class="m-n-devam">
+      <summary class="m-n-devam-dugme"><span>Daha fazla</span>{ASAGI_SVG}</summary>
+      <ul class="m-n-liste m-n-liste-ek">{"".join(satir(r) for r in robotlar[15:])}</ul>
+      <div class="m-haber-ust">{hero.replace(h1, "", 1)}</div>
+      <div class="m-haber-one">{kalici}</div>
+      <div class="m-haber-liste">{hk}</div>
+      <div class="m-haber-diger">{"".join(kalan)}</div>
+    </details>
+  </div>
+</section>"""
+    return f"""<main class="m-ana m-haber" id="m-ana">
+{ust}
+<section class="m-n-bolum m-n-one-bolum">
+  <div class="m-haber-kap">
+    <div class="m-n-cizgi"></div>
+    <div class="m-n-one">{one}<div class="m-n-yan">{yan}</div></div>
+  </div>
+</section>
+{liste}
+</main>"""
+
+
 def bas_robots(t_index):
     t = (KOK / "robots.html").read_text(encoding="utf-8")
     cubuk, footer = ortak_parcalar(t_index)
@@ -456,12 +542,7 @@ def bas_robots(t_index):
         raise Dur("robots bölüm ayrımı tutmadı")
     betik_i = [betik(t, "window.RC_KIMLIK"), betik(t, 'var TR={"k1"'), betik(t, 'var K=document.querySelector("[data-hk]")'),
                betik(t, "var KOSAN_SN"), betik(t, 'var IO="IntersectionObserver" in window;')]
-    govde = f"""<main class="m-ana m-haber" id="m-ana">
-  <div class="m-haber-kap m-haber-ust">{hero}</div>
-  <div class="m-haber-kap m-haber-one">{kalici}</div>
-  <div class="m-haber-kap m-haber-liste">{hk}</div>
-  <div class="m-haber-kap m-haber-diger">{"".join(kalan)}</div>
-</main>"""
+    govde = haber_govde(hero, kalici, hk, kalan)
     return sayfa_kabugu("Recla · robotlar · magician prototipi", "m-sayfa-haber", cubuk, govde, footer, "\n".join(betik_i),
                         re.search(r"<meta charset[^>]*>", t).group(0))
 

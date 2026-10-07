@@ -32,6 +32,18 @@
     (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(function (e) { if (e.matches) { kapat(false); menu.hidden = true; } });
   }
 
+  /* ── /robots arama (anthropic /news "Search" kutusu): satır başlığı + meta içinde Türkçe katlanmış arama ── */
+  var ara = d.querySelector("[data-m-ara]");
+  if (ara) {
+    var katla = function (m) { return (m || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i"); };
+    var ogeler = [].slice.call(d.querySelectorAll("[data-m-ara-oge]"));
+    ara.addEventListener("input", function () {
+      var q = katla(ara.value.trim());
+      ogeler.forEach(function (li) { li.hidden = !!q && katla(li.textContent).indexOf(q) < 0; });
+      var devam = d.querySelector(".m-n-devam"); if (q && devam) devam.open = true;
+    });
+  }
+
   /* ── vitrin ── */
   var bolum = d.querySelector("[data-m-vitrin]");
   if (!bolum) return;
