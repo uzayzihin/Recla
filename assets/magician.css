@@ -40,7 +40,7 @@
   --m-bolum:clamp(3.5rem, 2.7346938775510203rem + 3.2653061224489797vw, 6rem);   /* --size--6rem · section-space medium */
   --m-bolum-ana:clamp(5.5rem, 4.122448979591836rem + 5.877551020408163vw, 10rem);/* --size--10rem · section-space main */
   --m-t-xl:clamp(2.5rem, 2.0408163265306123rem + 1.9591836734693877vw, 4rem);    /* h1: 390'da 40,29 · 1440'ta 60,87 (ölçüldü) */
-  --m-t-vitrin:min(9vw, 4.2713rem);  /* [TÜRETİLDİ] koyu kart başlığı = 9vw, üst 68,34px (ölçü: 320→28,8 · 375→33,75 · 390→35,1 · 1440→68,34) */
+  --m-t-vitrin:9vw;  /* [TÜRETİLDİ] koyu kart başlığı = 9vw, üst 68,34px (ölçü: 320→28,8 · 375→33,75 · 390→35,1 · 1440→68,34) */
   --m-t-l:1.5rem; --m-t-p-m:1.25rem; --m-t-p-s:1.125rem; --m-t-d:1rem; --m-t-xs:.75rem;
   --m-sans:"m-sans","m-sans-y",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --m-serif:"m-serif","m-serif-y",Georgia,serif;
@@ -57,9 +57,9 @@
   --m-kirp-ust:.44em; --m-kirp-alt:.27em;
 }
 /* satır yüksekliği kırpması: anthropic :is([class*="u-text-style-"],h1..h6,p)::before/::after{display:table;margin-bottom:calc(-.5lh + kırp)} */
-.m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok){display:flow-root}  /* kırpma kenarı dış boşlukla birleşmez (referansta sarmalayıcı engelliyor) */
-.m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok)::before{content:"";display:table;margin-bottom:calc(-.5lh + var(--m-kirp-ust))}
-.m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok)::after{content:"";display:table;margin-bottom:calc(-.5lh + var(--m-kirp-alt))}
+.m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok,.beyin-ust){display:flow-root}  /* kırpma kenarı dış boşlukla birleşmez (referansta sarmalayıcı engelliyor) */
+.m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok,.beyin-ust)::before{content:"";display:table;margin-bottom:calc(-.5lh + var(--m-kirp-ust))}
+.m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok,.beyin-ust)::after{content:"";display:table;margin-bottom:calc(-.5lh + var(--m-kirp-alt))}
 .m-govde :is(h1,h2,h3,h4,h5,h6){--m-kirp-ust:.34em;--m-kirp-alt:.4em;display:flow-root}  /* display-sans · flow-root: kırpma kenarı başlığın alt boşluğuyla birleşmesin (anthropic'te başlık ayrı sarmalayıcıda) */
 .m-hero-alt p.alt::before,.m-hero-alt p.alt::after{content:none}  /* hero giriş paragrafı kırpılmaz (ölçü: kutu = satır toplamı) */
 .m-vitrin .beyin-ust a{--m-kirp-ust:.48em;--m-kirp-alt:.3em}                        /* display-serif */
@@ -119,7 +119,7 @@ html.m-kilit,html.m-kilit body{overflow:hidden}
 .m-hero-izgara{padding-bottom:.25em}  /* .home_hero_bump */
 .m-hero h1{margin:0;font:700 var(--m-t-xl)/1.1 var(--m-sans);letter-spacing:normal;color:var(--m-murekkep)}
 .m-hero-alt{margin-top:var(--m-oluk);display:flow-root}  /* u-grid-tablet satır aralığı = oluk · kırpma kenarı dışarı taşmasın */
-.m-hero-alt p.alt{margin:0;font:400 var(--m-t-l)/1.4 var(--m-serif)}
+.m-hero-alt p.alt{margin:0;max-width:40ch;font:400 var(--m-t-l)/1.4 var(--m-serif)}
 .m-hero-alt .ne-olur{margin:var(--m-s4) 0 0;font:400 var(--m-t-d)/1.4 var(--m-sans);color:var(--m-soluk)}
 
 /* ── vitrin: koyu yuvarlak kart (r24) · Recla Beyni sahnesi ── */
@@ -196,10 +196,10 @@ code.k{font:400 .75rem/1 var(--m-mono);padding:2px 6px;border-radius:var(--m-r-k
 .m-vitrin code.k{background:#faf9f51a;color:var(--m-bulut)}
 
 /* ── alt bilgi: koyu, 12px sütunlar (anthropic) ── */
-.m-alt{margin-top:var(--m-bosluk-orta);font:400 .75rem/1.4 var(--m-sans);background:var(--m-murekkep);color:var(--m-fildisi-acik);padding-block:var(--m-bolum) var(--m-s8)}
+.m-alt{margin-top:var(--m-bosluk-orta);font:400 .75rem/1.4 var(--m-sans);background:var(--m-murekkep);color:var(--m-fildisi-acik);padding-block:clamp(3rem, 2.3877551020408165rem + 2.612244897959184vw, 5rem)}  /* .footer_contain: space-10 = --size--5rem */
 .m-alt-izgara{display:grid;grid-template-columns:1fr;gap:var(--m-s8)}
 .m-alt-marka img{width:40px;height:40px}
-.m-alt-sutunlar{display:grid;grid-template-columns:1fr;gap:var(--m-s8)}
+.m-alt-sutunlar{display:grid;grid-template-columns:1fr;column-gap:var(--m-oluk);row-gap:var(--m-s8)}
 .m-alt .grup{display:flex;flex-direction:column;gap:12px;font:400 .75rem/1.4 var(--m-sans);letter-spacing:-.24px}
 .m-alt .grup>:first-child:not(a){font-weight:500;color:var(--m-fildisi-acik)}
 .m-alt .grup a{color:var(--m-bulut);text-decoration:none;min-height:17px}
@@ -225,6 +225,8 @@ code.k{font:400 .75rem/1 var(--m-mono);padding:2px 6px;border-radius:var(--m-r-k
 }
 /* ── 768+ (anthropic 767) ── */
 @media screen and (min-width:768px){
+  :root{--m-t-vitrin:8vw}   /* 768→61,44 (ölçüldü) */
+  .m-kartlar .kart{border-radius:var(--m-r-buyuk)}   /* 768+'da 16px (ölçüldü: 390→8 · 768/1024/1440→16) */
   .m-alt-sutunlar{grid-template-columns:repeat(2,1fr)}
   .m-liste-bolum section{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--m-oluk)}
   .m-liste-bolum section>*{grid-column:5/-1}
@@ -232,7 +234,7 @@ code.k{font:400 .75rem/1 var(--m-mono);padding:2px 6px;border-radius:var(--m-r-k
 }
 /* ── 992+ (anthropic 991): masaüstü çubuk, iki sütun hero, üç kart ── */
 @media screen and (min-width:992px){
-  :root{--m-cubuk-h:68px}
+  :root{--m-cubuk-h:58px;--m-t-vitrin:clamp(2.75rem, 2.2142857142857144rem + 2.2857142857142856vw, 4.5rem)}  /* --size--4-5rem: 1024→58,84 · 1440→68,34 */
   .m-hamburger{display:none}
   .m-menu{display:none!important}
   .m-baglar{display:flex;align-items:center;gap:var(--m-s5)}
@@ -240,7 +242,7 @@ code.k{font:400 .75rem/1 var(--m-mono);padding:2px 6px;border-radius:var(--m-r-k
   .m-baglar-liste a{font:400 .9375rem/1.4 var(--m-sans);text-decoration:none;color:var(--m-murekkep)}
   .m-baglar-liste small{display:none}
   .m-cubuk-cta{min-height:36px}
-  .m-hero-izgara{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--m-oluk);align-items:center}
+  .m-hero-izgara{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--m-oluk);align-items:end}  /* .home_hero_grid.u-grid-tablet{align-items:end} */
   .m-hero-bas{grid-column:1/8}
   .m-hero-alt{grid-column:8/-1;margin-top:0}
   .m-kartlar{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -253,3 +255,4 @@ code.k{font:400 .75rem/1 var(--m-mono);padding:2px 6px;border-radius:var(--m-r-k
   .m-diger{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--m-oluk)}
   .m-diger>section{grid-column:3/11}
 }
+@media screen and (min-width:1280px){:root{--m-cubuk-h:68px}}  /* [TÜRETİLDİ] 1024→58 · 1440→68; geçiş genişliği ████ (ölçülmedi) */
