@@ -8,9 +8,17 @@
   if (tema === "koyu" || tema === "acik") k.setAttribute("data-tema", tema);
 
   /* klavye: görünür alan yüksekliği */
-  var vv = window.visualViewport;
-  var vvYaz = function () { k.style.setProperty("--a-vvh", (vv ? vv.height : innerHeight) + "px"); };
+  /* iOS Safari klavyeyi düzenin ÜSTÜNE açar ve görünür alanı aşağı kaydırır (visualViewport.offsetTop > 0; interactive-widget'i yok sayar).
+     claude.ai yöntemi: çerçeve görünür alana oturur — tepe = offsetTop, yükseklik = visualViewport.height (gerçek iPhone/simülatörde ölçüldü). */
+  var vv = window.visualViewport, olc = /[?&]olc=1/.test(location.search) ? d.createElement("div") : null;
+  if (olc) { olc.style.cssText = "position:fixed;left:0;top:0;z-index:99;background:#ffd;font:11px/14px monospace;padding:2px 4px;pointer-events:none"; d.body.appendChild(olc); }
+  var vvYaz = function () {
+    var h = vv ? vv.height : innerHeight, ust = vv ? vv.offsetTop : 0;
+    k.style.setProperty("--a-vvh", h + "px"); k.style.setProperty("--a-vvtop", ust + "px");
+    if (olc) olc.textContent = "vv.h " + Math.round(h) + " · vv.top " + Math.round(ust) + " · innerH " + innerHeight + " · scrollY " + Math.round(scrollY) + " · docH " + k.clientHeight;
+  };
   if (vv) { vv.addEventListener("resize", function () { requestAnimationFrame(vvYaz); }); vv.addEventListener("scroll", function () { requestAnimationFrame(vvYaz); }); }
+  window.addEventListener("scroll", function () { requestAnimationFrame(vvYaz); }, { passive: true });
   vvYaz();
 
   /* ekranlar */
