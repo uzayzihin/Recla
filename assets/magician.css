@@ -720,3 +720,7 @@ code.k.soz{background-color:var(--k-vurgu-acik);color:var(--k-vurgu-metin)}
 .m-giris{flex-direction:column;gap:0;line-height:1.1}
 .m-giris small{font:400 11px/13px var(--m-sans);opacity:.8}
 .m-menu-alt .m-dugme-cizgi{border:1px solid var(--m-murekkep);background:transparent;color:var(--m-murekkep)}
+/* canlıyla ölçü/durum eşitliği (WebKit yan yana 7 Eki 23:4x): yükseklik 17 (satır yüksekliği normal) · açık = koyu · cümle açık (.soz) = vurgu */
+code.k,code.k[data-k],.m-meta-grup code.k[data-k]{line-height:normal}
+code.k[data-k]:hover,code.k[data-k]:focus,code.k[data-k].acik,.m-meta-grup code.k[data-k].acik{color:var(--k-murekkep);background-color:var(--k-cip2)}
+code.k[data-k].soz,.m-meta-grup code.k[data-k].soz{background-color:var(--k-vurgu-acik);color:var(--k-vurgu-metin)}
