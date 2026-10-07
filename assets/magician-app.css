@@ -177,3 +177,8 @@ button.a-ikon:active,.a-satir:active,.a-son-oge:active,.a-sayfa-satir:active{bac
 .a-son-metin{gap:3px}
 .a-kutu-kap{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
 .a-proje-liste{padding-top:52px}
+/* soğuk göz 6. tur: yer tutucu tek satır, kesik görünmez (referans tek satır) · tarih grubu başlığı */
+.a-ekran-yeni .a-yazi{min-height:22px}
+.a-yazi::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-tarih{margin-top:12px}
+.a-eylem .a-zaman[data-kopya-durum]{margin-right:4px}

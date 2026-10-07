@@ -28,6 +28,7 @@ KULLANICI = {
     "Background tasks": "“bacground tasks olacak yine”",
     "Website": "“devices yazan yerde Website yanında … google business gibi”",
     "Google Business": "“mesela google business gibi”",
+    "Aktif İşler": "“Son Sohbet tabirini istemiyorum, onun yerine Aktif İşler olabilir.” (28 Eyl 06:50; hafıza recla-beyni-tasarim-dili)",
 }
 
 
@@ -83,7 +84,6 @@ def bas(t):
     robotlar = [("Strategic Marketing", "Teşhis · avatar · araştırma · metin · lansman"),
                 ("AI Automation", "Teklif · hedef liste · outreach · karar görüşmesi"),
                 ("Business Mastery", "Satış · itiraz · kapanış · müşteri ilişkisi")]
-    komutlar = ["🔍 Lead ara", "📊 Bugünü özetle", "🔥 Sıcaklara mail", "⚙ Plan revize"]
 
     def satir(simge, ad, hedef=None, secili=False, nokta=False):
         return (f'<button type="button" class="a-satir{" a-secili" if secili else ""}"{f" data-git={chr(34)}{hedef}{chr(34)}" if hedef else ""}>'
@@ -110,9 +110,7 @@ def bas(t):
     <div class="a-grup"><div class="a-grup-bas">{M('Robotlar')}</div>
       {"".join(f'<button type="button" class="a-satir a-satir-yalin" data-git="sohbet" data-robot="{html.escape(ad)}"><span class="a-satir-simge">{ik["sohbet"]}</span><span class="a-satir-ad">{M(ad)}</span></button>' for ad, _ in robotlar)}
     </div>
-    <div class="a-grup"><div class="a-grup-bas">{M('Son sohbetler')}</div>
-      <div class="a-bos" data-son-sohbetler></div>
-    </div>
+    <div class="a-grup" data-aktif-cekmece></div>
   </nav>
   <div class="a-cekmece-alt">
     <button type="button" class="a-profil" data-sayfa-ac="profil"><span class="a-avatar">{M('R')}</span><span class="a-profil-ad">{M('Misafir')}</span>{ik["asagi"]}</button>
@@ -139,10 +137,9 @@ def bas(t):
   {ust_yeni}
   <div class="a-yeni-orta">
     <h1 class="a-selam">{logo}<span>{M('Bugün ne yapalım?')}</span></h1>
-    <h2 class="a-son-bas">{M('Hızlı komutlar')}</h2>
-    <ul class="a-son-liste">{"".join(f'<li><button type="button" class="a-son-oge" data-komut="{html.escape(k)}"><span class="a-son-simge">{ik["sohbet"]}</span><span class="a-son-metin"><span class="a-son-ad">{M(k)}</span><span class="a-son-alt">{M("Recla")} · {M("Hazır")}</span></span></button></li>' for k in komutlar)}</ul>
+    <div class="a-son" data-aktif-ana hidden><h2 class="a-son-bas">{M('Aktif İşler')}</h2><ul class="a-son-liste" data-aktif-ana-liste></ul></div>
   </div>
-  {kutu("Ne yapalım? Örn: Kadıköy'deki kuaförleri bul", False)}
+  {kutu("Recla'ya yaz...", False)}
 </section>"""
 
     ekran_sohbet = f"""<section class="a-ekran a-ekran-sohbet" data-ekran="sohbet" hidden aria-label="{M('Sohbet')}">
@@ -151,7 +148,7 @@ def bas(t):
     <button type="button" class="a-ikon" data-sayfa-ac="uc" aria-label="{M('Ayarlar')}">{ik["nokta3"]}</button></header>
   <div class="a-mesajlar" data-mesajlar>
     <div class="a-yanit"><p class="a-yanit-bas">{M('Tek adım')} · {M('Üç satır, sonra arıyorum')}</p><p>{M('Sadece aramak için gereken üç şey. Gerisini sonra, iş üstünde sorarım.')}</p>
-      <div class="a-eylem"><span class="a-ikon a-kucuk" aria-hidden="true">{ik["kopya"]}</span><span class="a-zaman">{M('Hazır')}</span></div></div>
+      <div class="a-eylem"><button type="button" class="a-ikon a-kucuk" data-kopyala aria-label="{M('Kopyala')}">{ik["kopya"]}</button><span class="a-zaman" data-kopya-durum hidden>{M('Kopyalandı')}</span><time class="a-zaman" data-zaman></time></div></div>
   </div>
   <p class="a-uyari">{M('Sen onaylamadan gitmez')}</p>
   {kutu("Recla'ya yaz...", True)}
@@ -198,6 +195,7 @@ def bas(t):
 {robot}
 {arti}
 {uc}
+<template id="a-aktif-bas">{M('Aktif İşler')}</template>
 <script src="/assets/magician-app.js" defer></script>
 </body>
 </html>
