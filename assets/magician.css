@@ -256,3 +256,9 @@ code.k{font:400 .75rem/1 var(--m-mono);padding:2px 6px;border-radius:var(--m-r-k
   .m-diger>section{grid-column:3/11}
 }
 @media screen and (min-width:1280px){:root{--m-cubuk-h:68px}}  /* [TÜRETİLDİ] 1024→58 · 1440→68; geçiş genişliği ████ (ölçülmedi) */
+/* dokunma alanı (görsel ölçü değişmez): 44px; alt bilgi satır ritmi 29px (anthropic) → 29px tam şerit (çakışmasız, WCAG 2.5.8 ≥24) */
+.m-govde .kayit-bag a,.m-govde .silik-bag,.m-govde .kayit-bag-satir a,.m-govde p>a:only-child,.m-govde code.k[tabindex],.m-govde code.k[role]{position:relative}
+.m-govde .kayit-bag a::before,.m-govde .silik-bag::before,.m-govde p>a:only-child::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
+.m-govde code.k[tabindex]::before,.m-govde code.k[role]::before{content:"";position:absolute;left:0;right:0;top:-13px;bottom:-13px}
+.m-alt .grup a{position:relative}
+.m-alt .grup a::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
