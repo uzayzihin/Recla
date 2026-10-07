@@ -424,10 +424,7 @@ html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi b
 .m-yazi-kategori nav.iz a{text-decoration:none;font-weight:400;color:var(--h-soluk)}
 .m-yazi .hero{text-align:center}
 .m-yazi .hero h1{margin:24px 0 25px;font:700 34px/41px var(--m-sans)}
-.m-yazi .hero .vaka-rozet{margin:0 0 49px;font:400 15px/20px var(--m-sans)}
-.m-yazi .hero .rozetli{display:block;color:var(--h-soluk)}
-.m-yazi .hero .alt,.m-yazi .hero .vaka-lejant{text-align:left;margin:0 0 16px;font:400 17px/22px var(--m-sans)}
-.m-yazi .hero .vaka-lejant{font:400 13px/18px var(--m-sans);color:var(--h-soluk)}
+.m-yazi .hero .alt{text-align:left;margin:0 0 16px;font:400 17px/22px var(--m-sans)}
 .m-yazi-govde .bolum{margin:0}
 .m-yazi-govde h2{margin:24px 0 8px;font:600 20px/25px var(--m-sans)}
 .m-yazi-govde h3{margin:24px 0 8px;font:600 17px/22px var(--m-sans)}
@@ -571,11 +568,9 @@ html .m-kart .m-kart-sol .m-kart-p:first-of-type::before,html .m-kart .m-kart-so
 .m-yazi-ilgili-bag{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font:400 15px/20px var(--m-sans);color:var(--h-soluk);text-decoration:none}
 .m-yazi-medya,.m-n-medya{background:none}   /* referans: görsel kutusunda zemin yok (yalnız yarıçap 12) */
 .m-yazi-giris{margin-top:32px}
-.m-yazi-giris p{margin:0 0 16px;font:400 17px/22px var(--m-sans);color:var(--m-murekkep)}
-.m-yazi-giris p.vaka-lejant{font:400 13px/18px var(--m-sans);color:var(--h-soluk)}
+.m-yazi-giris p:not(.vaka-lejant){margin:0 0 16px;font:400 17px/22px var(--m-sans);color:var(--m-murekkep)}
 .m-yazi .m-yazi-ilgili-bag{color:var(--h-soluk)}
 /* referans yazı iskeleti: hero 64+48'de başlar, tarih → gövde 48 (refyazi-390: hero 112, gövde 390,8 = hero altı + 48) */
-.m-yazi .hero .vaka-rozet{margin-bottom:0}
 .m-yazi-govde-kap{margin-top:48px}
 .m-yazi-govde-kap .m-yazi-medya{margin-top:0}
 .m-haber h2.robot-ad{font:700 22px/28px var(--m-sans)}   /* iOS Title2 (canlıda 24) */

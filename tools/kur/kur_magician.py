@@ -844,9 +844,10 @@ K_YER_CANLI = 'if(r.top<130) b.classList.add("alt");'
 K_YER_SAPMA = 'var u=document.querySelector("[data-m-cubuk]"); if(r.top-(u?Math.max(0,u.getBoundingClientRect().bottom):0)<130) b.classList.add("alt");'
 
 
-def canli_k_stil(kaynak):
+def canli_k_stil(kaynak, kap=()):
     st = "\n".join(re.findall(r"<style\b[^>]*>(.*?)</style>", kaynak, re.S))
-    k_mi = lambda sec: any(re.search(r"\.k(?![\w-])|\.k-balon", s_) for s_ in sec.split(","))
+    # kap: çipi taşıyan kabın canlı kuralları (seçici birebir eşitse aynen alınır; /vaka · şef 8 Eki)
+    k_mi = lambda sec: sec in kap or any(re.search(r"\.k(?![\w-])|\.k-balon", s_) for s_ in sec.split(","))
     def tara(css):
         out, i = [], 0
         while True:
@@ -883,10 +884,13 @@ def canli_k_stil(kaynak):
     return '<style data-kaynak-izi="canli">:root{' + "".join(degisken) + "}\n" + "\n".join(kurallar) + "\n</style>", kurallar
 
 
+VAKA_KAP = (".vaka-rozet", ".vaka-lejant", ".rozetli")   # canlı /vaka: rozet flex (çip blok h19) · lejant 13,5 px soluk · rozetli
+
+
 def k_birebir(yol, h):
     s = str(yol)
     kaynak = KAYNAK_ROBOTS if "/m/robots" in s else (KAYNAK_VAKA["danismanlik-gorunurluk"] if "/m/vaka/" in s else KAYNAK)
-    stil, _ = canli_k_stil(kaynak.read_text(encoding="utf-8"))
+    stil, _ = canli_k_stil(kaynak.read_text(encoding="utf-8"), VAKA_KAP if "/m/vaka/" in s else ())
     if 'data-kaynak-izi="canli"' not in h:
         h = h.replace("</head>", stil + "\n</head>", 1)
     n = h.count(K_YER_CANLI)
