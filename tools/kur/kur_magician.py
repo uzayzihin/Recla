@@ -20,6 +20,10 @@ KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "tools" / "kur" / "kaynak" / "index-main-4b5f27f8.html"
 # vitrin (#beyin) ve #calisan canlıda yok → prototip eki, fiş tabanı tek-son-nav 9cab8d81 index.html'den; /robots ve vaka da oradan
 KAYNAK_DAL = KOK / "index.html"
+# /robots ve vaka da canlıdan (main 4b5f27f8; canlıyla md5 eşit, 7 Eki)
+KAYNAK_ROBOTS = KOK / "tools" / "kur" / "kaynak" / "robots-main-4b5f27f8.html"
+KAYNAK_VAKA_DIZIN = KOK / "tools" / "kur" / "kaynak" / "vaka-dizin-main-4b5f27f8.html"   # /vaka (canlıyla md5 eşit)
+KAYNAK_VAKA = {"danismanlik-gorunurluk": KOK / "tools" / "kur" / "kaynak" / "vaka-danismanlik-gorunurluk-main-4b5f27f8.html"}
 HEDEF = KOK / "m" / "index.html"
 
 
@@ -483,6 +487,15 @@ def ortak_parcalar(t_index):
     return cubuk, footer
 
 
+def ana_ortak(html):
+    """Ana sayfanın çubuk + menü ve alt bilgisi (aynı biçim, aynı bağlar). Sayfanın kendi dil sözlüğü başka anahtarlar taşıdığı için
+    bu parçalardaki data-i18n etkisizleştirilir (EN'de Türkçe kalır; yanlış metinle değişmez)."""
+    cubuk = html[html.index('<div class="m-cubuk"'):html.index("</nav>", html.index('<nav class="m-menu"')) + len("</nav>")]
+    footer = html[html.index('<footer class="m-alt">'):html.index("</footer>") + len("</footer>")]
+    etkisiz = lambda x: x.replace('data-i18n="', 'data-i18n-ana="').replace('data-i18n-aria="', 'data-i18n-ana-aria="')
+    return etkisiz(cubuk), etkisiz(footer)
+
+
 def sayfa_kabugu(baslik, sinif, cubuk, govde, footer, betikler, head_meta):
     return f"""<!doctype html>
 <html lang="tr" class="m-kok {sinif}">
@@ -543,7 +556,7 @@ def robot_ozet(kr):
     return {"id": kimlik, "ad": ad, "kosu": kosu, "tarih": tarih, "ne": ne_metin, "log": log.group(1) if log else "#" + kimlik}
 
 
-def haber_govde(hero, kalici, hk, kalan):
+def haber_govde(hero, kalici, hk, kalan, imza=""):
     """/robots = anthropic /news mobil düzeni: Newsroom başlığı (h1 + 3 satır) · öne çıkan 1 büyük + 4 yan · liste başlığı +
     Ara kutusu + 10 satır + Daha fazla. Geri kalan her şey (18 robotun tam kartları, hareket, kadro, sistemler…) Daha fazla altında."""
     h1 = oge(hero, r"<h1\b")
@@ -552,7 +565,7 @@ def haber_govde(hero, kalici, hk, kalan):
     defter = oge(alt, r"<a\b")
     sayaclar = re.findall(r"<div><b data-sayac>.*?</span></span></div>", oge(hero, r'<div class="sifir'), re.S)
     def sayac_metni(parca):
-        return " · ".join(re.sub(r"^<div>|</div>$", "", x) for x in parca)
+        return " · ".join(re.sub(r"^<div>|</div>$", "", x).replace("</b><span>", "</b> <span>", 1) for x in parca)
     ust = f"""<section class="m-n-ust" aria-label="robotlar">
   <div class="m-haber-kap">
     <h1 class="m-n-h1">{ic(h1)}</h1>
@@ -591,7 +604,7 @@ def haber_govde(hero, kalici, hk, kalan):
       <div class="m-haber-ust">{hero.replace(h1, "", 1)}</div>
       <div class="m-haber-one">{kalici}</div>
       <div class="m-haber-liste">{hk}</div>
-      <div class="m-haber-diger">{"".join(kalan)}</div>
+      <div class="m-haber-diger">{"".join(kalan)}{imza}</div>
     </details>
   </div>
 </section>"""
@@ -607,9 +620,9 @@ def haber_govde(hero, kalici, hk, kalan):
 </main>"""
 
 
-def bas_robots(t_index):
-    t = (KOK / "robots.html").read_text(encoding="utf-8")
-    cubuk, footer = ortak_parcalar(t_index)
+def bas_robots(ortak):
+    t = KAYNAK_ROBOTS.read_text(encoding="utf-8")
+    cubuk, footer = ortak
     hepsi = bolumler(t[t.index("<main"):])
     hero = next(b for b in hepsi if b.startswith('<section class="hero"'))
     kalici = next(b for b in hepsi if 'id="kalici"' in b[:120])
@@ -619,25 +632,46 @@ def bas_robots(t_index):
         raise Dur("robots bölüm ayrımı tutmadı")
     betik_i = [betik(t, "window.RC_KIMLIK"), betik(t, 'var TR={"k1"'), betik(t, 'var K=document.querySelector("[data-hk]")'),
                betik(t, "var KOSAN_SN"), betik(t, 'var IO="IntersectionObserver" in window;')]
-    govde = haber_govde(hero, kalici, hk, kalan)
+    imza = oge(t[t.index("<main"):], r'<p class="imza"')   # sayfanın tarih + künye satırı (bölüm dışında)
+    govde = haber_govde(hero, kalici, hk, kalan, imza)
     return sayfa_kabugu("Recla · robotlar · magician prototipi", "m-sayfa-haber", cubuk, govde, footer, "\n".join(betik_i),
                         re.search(r"<meta charset[^>]*>", t).group(0))
 
 
-def bas_vaka(t_index, ad):
-    t = (KOK / "vaka" / ad / "index.html").read_text(encoding="utf-8")
-    cubuk, footer = ortak_parcalar(t_index)
+def bas_vaka(ortak, ad):
+    t = KAYNAK_VAKA[ad].read_text(encoding="utf-8")
+    cubuk, footer = ortak
     iz = tek(t, r'<nav class="iz"')
     hepsi = bolumler(t[t.index("<main"):])
     hero = next(b for b in hepsi if b.startswith('<section class="hero"'))
     kalan = [b for b in hepsi if b is not hero]
+    imza = oge(t[t.index("<main"):], r'<p class="imza"')   # sayfanın künye satırı (bölüm dışında) → referansın yazı altı (postFooter) yuvası
+    # referans "Related content": canlı /vaka dizinindeki öteki vakalar (başlık + özet + bağ), bu vaka hariç
+    dizin = KAYNAK_VAKA_DIZIN.read_text(encoding="utf-8")
+    dizin_bas = ic(oge(dizin, r"<h1\b"))
+    dizin_ad = re.sub(r"<[^>]+>", "", dizin_bas).strip()
+    kartlar = [k for k in re.findall(r'<a class="vk-kart" href="[^"]+">.*?</a>', dizin, re.S) if f'href="/vaka/{ad}"' not in k]
+    devam = "Vakayı gör"   # sitenin mevcut kısa bağ metni (ana sayfa kartları)
+    def ilgili_oge(k):
+        bas_, ozet = ic(oge(k, r"<b\b")), ic(oge(k, r"<span\b"))
+        return (f'<div class="m-yazi-ilgili-oge"><h3 class="m-yazi-ilgili-bas">{bas_}</h3><p class="m-yazi-ilgili-p">{ozet}</p>'
+                f'<a class="m-yazi-ilgili-bag" href="{href(k)}"><span>{devam}</span>{OK_SVG}</a></div>')
+    ilgili = "".join(ilgili_oge(k) for k in kartlar)
     betik_i = [betik(t, "Kaynak izi (Source Trail)"), betik(t, 'var IO="IntersectionObserver" in window;')]
     govde = f"""<main class="m-ana m-yazi" id="m-ana">
   <article class="m-yazi-kap">
     <div class="m-yazi-kategori">{iz}</div>
     {hero}
+    <figure class="m-yazi-medya"><img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576"></figure>
     <div class="m-yazi-govde">{"".join(kalan)}</div>
+    <div class="m-yazi-alt">{imza}</div>
   </article>
+  <section class="m-yazi-ilgili" aria-label="{dizin_ad}">
+    <div class="m-yazi-kap">
+      <h2 class="m-yazi-ilgili-h2">{dizin_bas}</h2>
+      <div class="m-yazi-ilgili-liste">{ilgili}</div>
+    </div>
+  </section>
 </main>"""
     return sayfa_kabugu(f"Recla · vaka · magician prototipi", "m-sayfa-yazi", cubuk, govde, footer, "\n".join(betik_i),
                         re.search(r"<meta charset[^>]*>", t).group(0))
@@ -657,8 +691,8 @@ def main():
     html = html.replace('id="teklif"', 'id="teklif-tam"', 1) if html.count('id="teklif"') > 1 else html
     html = kaplayan_etiket(html)
     try:
-        sayfalar = {HEDEF: html, KOK / "m" / "robots" / "index.html": bas_robots(dal),
-                    KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(dal, "danismanlik-gorunurluk")}
+        sayfalar = {HEDEF: html, KOK / "m" / "robots" / "index.html": bas_robots(ana_ortak(html)),
+                    KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(ana_ortak(html), "danismanlik-gorunurluk")}
     except Dur as e:
         print(f"DUR · {e}")
         return 2
