@@ -647,3 +647,10 @@ html.m-kilit .h-cubuk{box-shadow:0 var(--h-ince) 0 var(--h-cizgi)}
 .m-n-bos[hidden],.m-haber [hidden]{display:none!important}
 .m-n-govde{font:400 17px/22px var(--m-sans)}
 @media (max-width:640px){.m-yazi .vaka-tablo td{font:400 17px/22px var(--m-sans)}}
+/* soğuk göz 8. tur ek: "Daha fazla" altı — gövde (anlatım cümlesi) 17/22 · referansın küçük yuvası (etiket, ad, durum, sayaç, rozet, özet başlığı, bağ satırı) 15/20 · künye 13/18
+   eşleme tablosu: SONUC § "/robots Daha fazla boy eşlemesi" */
+.m-n-devam :is(p.duz,p.aciklama,p.robot-is,p.alt,p.altyazi,p.hk-alt),.m-n-devam .durustluk p,.m-n-devam .rol>p:not(.sayac),.m-n-devam ol.rk>li,.m-n-devam dd,.m-n-devam .sistem .not{font:400 17px/22px var(--m-sans)}
+.m-n-devam dd small,.m-n-devam .sistem .not small{font:400 13px/18px var(--m-sans)}
+.m-n-devam dt,.m-n-devam .sistem .ad{font:600 15px/20px var(--m-sans)}
+.m-n-devam .sistem,.m-n-devam .hk-sayac>div,.m-n-devam .ek-kart,.m-n-devam .sifir>div,.m-n-devam summary>span,.m-n-devam .raf-bas,.m-n-devam section.son,.m-n-devam p.kr-ust,.m-n-devam p.kayit-bag,.m-n-devam p.sayac,.m-n-devam .pt>span,.m-n-devam .hk-is{font-size:15px;line-height:20px}
+.m-n-devam p.imza{font:400 13px/18px var(--m-sans);color:var(--h-soluk)}
