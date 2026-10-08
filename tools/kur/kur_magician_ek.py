@@ -837,7 +837,7 @@ def say(kab):
         if not y.exists():
             rapor.append({"sayfa": "/" + hedef[:-10], "durum": "YOK"}); kayip += 1; continue
         # canlı tarafa da aynı ████ sarması (maske: metin aynı, yalnız span) — yoksa "(████)" sayımda bölünür
-        c, p = _say(maske(km.onayli_metin(icerik_canli(t, kalip, beyin, kab[1], hedef), hedef))), _say(icerik_proto(y.read_text(encoding="utf-8")))   # onaylı metin: canlıya aynı değişiklik
+        c, p = _say(maske(km.dugme_metin_sayim(km.onayli_metin(icerik_canli(t, kalip, beyin, kab[1], hedef), hedef)))), _say(icerik_proto(y.read_text(encoding="utf-8")))   # onaylı metin + onaylı düğme metni: canlıya aynı değişiklik
         eksik = c["metin"] - p["metin"]
         fazla = p["metin"] - c["metin"]
         satir = {"sayfa": "/" + hedef[:-len("index.html")], "kalip": kalip, "kelime_canli": sum(c["metin"].values()), "kelime_proto": sum(p["metin"].values()),

@@ -1308,6 +1308,18 @@ def sohbet_tek_kapi(h):
     return h[:m.start()] + bag + h[m.end():]
 
 
+def dugme_metin_sayim(h):
+    """içerik sayımında canlı tarafa aynı onaylı değişiklik: pill / m-dugme bağlarında eski teşhis düğme metni → onaylı metin (canlıda hedef
+    /#teshis-formu, prototipte /m/app?teshis=1 olduğu için hedefe bakılmaz)."""
+    def deg(m):
+        sinif = re.search(r'class="([^"]*)"', m.group(1))
+        if not (sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1))):
+            return m.group(0)
+        eski = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+        return m.group(1) + m.group(2).replace(eski, DUGME_YENI, 1) + "</a>" if eski in DUGME_ESKILER else m.group(0)
+    return re.sub(r"(<a\b[^>]*>)(.*?)</a>", deg, h, flags=re.S)
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
