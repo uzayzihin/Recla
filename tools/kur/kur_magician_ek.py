@@ -775,7 +775,7 @@ def bas(hedef, kaynak_yol, kalip, kab):
     h = h.replace(lnk, ust + lnk + "\n" + alt, 1)
     if k_stil:
         h = h.replace("</head>", k_stil + "\n</head>", 1)
-    return km.hizlandir(km.teshis_hedef(km.onayli_metin(km.govde_kunye(km.kod_sar(maske(h)), hedef), hedef)))   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
+    return km.hizlandir(km.dugme_metin(km.teshis_hedef(km.onayli_metin(km.govde_kunye(km.kod_sar(maske(h)), hedef), hedef))))   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
 
 
 # ── içerik sayımı: canlı içerik bölgesi ↔ prototip <main id="m-ana"> (+ yatırımcı alt çubuğu) ──

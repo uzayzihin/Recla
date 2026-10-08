@@ -421,7 +421,7 @@ def bas_html(p, t):
   <header class="m-hero">
     <div class="m-kap m-hero-izgara">
       <div class="m-hero-bas">{h1}<script>{kelime_betik}</script></div>
-      <div class="m-hero-alt"><div class="m-hero-bump">{p["alt"]}{p["ne_olur"]}</div></div>
+      <div class="m-hero-alt"><div class="m-hero-bump">{p["alt"]}{p["ne_olur"]}<p class="m-hero-cta"><a class="m-dugme m-dugme-kil m-hero-dugme" href="{TESHIS_HEDEF}"><span data-i18n="k13">{DUGME_ESKI}</span></a></p></div></div>
     </div>
   </header>
   <!-- hero = Recla Beyni (kullanıcı 8 Eki 05:0x "evet o canli calisan seyi istiyorum recla beyni · onu fly dan bakmistik"):
@@ -1167,7 +1167,38 @@ def teshis_hedef(h):
 ONAYLI_METIN = {("m/yatirimci/index.html", "k1"): "Stratejik Nişan'la gerçeğe dokunuyoruz."}
 
 
+# /m/yatirimci çağrısı (kullanıcı onayı 8 Eki ~11:0x "2. uygun" · şef fişi · kaynak 20261008-SM-DUGME-TAKVIM-SONUC.md:58 · :69-75 · :254 VD3XtFoP
+# "no competing buttons"): H1 altına tek veri satırı + birincil düğme + küçük e-posta satırı, hero'da ve sayfa sonunda aynı çağrı. Bugünkü mailto
+# düğmeleri (3× "Bunu seçiyorum" · "Bir isim vereceğim" · "Yanlış tarif edilmiş bir yer var") kalkar, kart ve kapanış metinleri aynen kalır.
+# Düğme hedefi TEK sabitte: cal.com etkinliği kurulunca yalnız bu satır değişir (sahte takvim 0). Yeni metinlerin EN karşılığı yok (TR görünür).
+YATIRIMCI_CAGRI_HEDEF = "mailto:hello@recla.app"
+YATIRIMCI_VERI = "2108 robotluk kadro · 711 kayıt · 5 Ekim 2026"
+YATIRIMCI_DUGME = "Kurucuyla görüşme günü seçin"
+YATIRIMCI_EPOSTA = 'ya da <a href="mailto:hello@recla.app">hello@recla.app</a>'
+YATIRIMCI_KALKAN = ["k232", "k236", "k240", "k245", "k246"]   # mailto düğmelerinin anahtarları (metinleri SONUC'ta birebir)
+
+
+def yatirimci_cagri(h):
+    cagri = (f'<div class="m-yat-cagri"><a class="m-dugme m-dugme-kil m-yat-dugme" href="{YATIRIMCI_CAGRI_HEDEF}">{YATIRIMCI_DUGME}</a>'
+             f'<p class="m-yat-eposta">{YATIRIMCI_EPOSTA}</p></div>')
+    n0 = len(re.findall(r'<a\b[^>]*href="mailto:', h))
+    for k_ in YATIRIMCI_KALKAN:
+        m = re.search(r'<a class="pill(?: cerceve)?" href="mailto:[^"]*"><span data-i18n="' + k_ + r'">[^<]*</span></a>', h)
+        if not m:
+            raise Dur(f"yatırımcı mailto düğmesi yok: {k_}")
+        h = h[:m.start()] + h[m.end():]
+    h = re.sub(r'<div class="eylem"></div>', "", h)   # boş kalan düğme kapları
+    if len(re.findall(r'<a\b[^>]*href="mailto:', h)) != n0 - len(YATIRIMCI_KALKAN):
+        raise Dur("yatırımcı mailto sayısı beklenmedik")
+    i = h.index("</h1>", h.index('<section class="hero hero-y"')) + len("</h1>")
+    h = h[:i] + f'<p class="m-yat-veri">{YATIRIMCI_VERI}</p>' + cagri + h[i:]
+    son = h.rindex("</div>", 0, h.index("</main>"))   # .m-ek-kap kapanışı → sayfa sonu
+    return h[:son] + f'<section class="m-yat-son">{cagri}</section>' + h[son:]
+
+
 def onayli_metin(h, hedef):
+    if hedef == "m/yatirimci/index.html" and '<section class="hero hero-y"' in h:
+        h = yatirimci_cagri(h)
     for (y, k_), yeni in ONAYLI_METIN.items():
         if y != hedef:
             continue
@@ -1180,6 +1211,39 @@ def onayli_metin(h, hedef):
             if k_ in tr:
                 tr[k_] = yeni
                 h = h[:i] + json.dumps(tr, ensure_ascii=False) + h[son:]
+    return h
+
+
+# kullanıcı onayı (8 Eki ~11:0x, birebir: "iyi, \"İşletme profilini aç, ücretsiz teşhisi başlat\" olur." · şef fişi · kaynak
+# plan-anlik/20261008-SM-DUGME-TAKVIM-SONUC.md:25): bugün metni "On beş dakikalık ücretsiz teşhisi al" olan BİRİNCİL teşhis düğmeleri
+# (a.m-dugme / a.pill, hedef /m/app?teshis=1) yeni metne. Öteki teşhis bağları ve gövde metinleri DEĞİŞMEZ (copy 0). TR sözlük değeri
+# de yeni metin (anahtar yalnız bu düğmelerde kullanılıyorsa; değilse DUR). EN değeri yazılmaz, eski kalır (kayıtta).
+DUGME_ESKI = "On beş dakikalık ücretsiz teşhisi al"
+DUGME_YENI = "İşletme profilini aç, ücretsiz teşhisi başlat"
+
+
+def dugme_metin(h):
+    anahtar, n = [], 0
+    def deg(m):
+        nonlocal n
+        tag, ic_ = m.group(1), m.group(2)
+        sinif = re.search(r'class="([^"]*)"', tag)
+        if not (sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1))):
+            return m.group(0)
+        if re.sub(r"<[^>]+>", "", ic_).strip() != DUGME_ESKI:
+            return m.group(0)
+        anahtar.extend(re.findall(r'data-i18n="([^"]+)"', ic_))
+        n += 1
+        return tag + ic_.replace(DUGME_ESKI, DUGME_YENI, 1) + "</a>"
+    h = re.sub(r'(<a\b[^>]*href="' + re.escape(TESHIS_HEDEF) + r'"[^>]*>)(.*?)</a>', deg, h, flags=re.S)
+    if n and "var TR=" in h:
+        tr, i, son = _json_al(h, "var TR=")
+        for k_ in set(anahtar):
+            if len(re.findall(r'data-i18n="' + re.escape(k_) + '"', h)) != anahtar.count(k_):
+                raise Dur(f"düğme anahtarı {k_} düğme dışında da kullanılıyor")
+            if tr.get(k_) == DUGME_ESKI:
+                tr[k_] = DUGME_YENI
+        h = h[:i] + json.dumps(tr, ensure_ascii=False) + h[son:]
     return h
 
 
@@ -1571,7 +1635,7 @@ def main():
     tr_t, en_t = f"{bugun.day} {AY_TR[bugun.month - 1]} {bugun.year}", f"{AY_EN[bugun.month - 1]} {bugun.day}, {bugun.year}"
     sayfalar = {y: re.sub(r"Last updated: [A-Z][a-z]+ \d{1,2}, \d{4}", "Last updated: " + en_t,
                           re.sub(r"Son güncelleme: \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ \d{4}", "Son güncelleme: " + tr_t, h)) for y, h in sayfalar.items()}
-    sayfalar = {y: teshis_hedef(h) for y, h in sayfalar.items()}
+    sayfalar = {y: dugme_metin(teshis_hedef(h)) for y, h in sayfalar.items()}
     try:
         sayfalar = {y: hizlandir(h) for y, h in sayfalar.items()}
     except Dur as e:

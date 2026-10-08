@@ -745,3 +745,15 @@ html:root:root:root :is(.saatsiz,.zaman,.karne-lejant b,.karne-cubuk>span,.robot
 .m-alt-yazi-ana .m-liste-izgara{display:block;padding:0;margin:0}
 .m-alt-yazi-ana h1.m-alt-h1{margin:0 0 24px;font:700 32px/35.2px var(--m-sans);color:var(--m-murekkep);text-align:left;letter-spacing:0}
 .m-alt-yazi-ana h2{margin:0 0 16px;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
+/* şef fişi 8 Eki ~11:0x (kullanıcı "1. evet olsun, konulsun"): ana sayfa ilk ekranında görünür birincil düğme, hero paragrafının altında.
+   Biçim anthropic.com mobil ana sayfasının birincil düğmesi ("Log in to Claude", WebKit iPhone 15 ölçümü: tam genişlik 329 · 36 yükseklik ·
+   köşe 8 · kil zemin · fildişi yazı · 16/16 400 · harf aralığı -0,08 px). anthropic ana sayfasında hero altında düğme yok; konum kullanıcı kararı. */
+.m-hero-cta{margin:24px 0 0}
+.m-hero-alt .m-hero-dugme{display:flex;width:100%;min-height:36px;padding:10px 12px;border-radius:8px;border:0;font:400 16px/16px var(--m-sans);letter-spacing:-.08px;text-align:center}
+/* /m/yatirimci çağrısı (şef fişi 8 Eki ~11:0x): veri satırı + birincil düğme (ana sayfa hero düğmesiyle aynı anthropic biçimi) + küçük e-posta */
+.m-yat-veri{margin:16px 0 0;font:400 15px/21px var(--m-sans);color:var(--m-soluk)}
+.m-yat-cagri{margin:20px 0 0}
+.m-yat-cagri .m-yat-dugme{display:flex;width:100%;min-height:36px;padding:10px 12px;border-radius:8px;border:0;font:400 16px/16px var(--m-sans);letter-spacing:-.08px;text-align:center}
+.m-yat-eposta{margin:10px 0 0;font:400 14px/20px var(--m-sans);color:var(--m-soluk);text-align:center}
+.m-yat-eposta a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.m-yat-son{padding:32px 0 0}
