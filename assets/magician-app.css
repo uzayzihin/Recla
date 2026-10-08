@@ -257,3 +257,72 @@ html.a-kok,html.a-kok body{height:100%;overflow:hidden}
 .a-ekran-yeni>.a-ust,.a-ekran-projeler>.a-ust,.a-ekran-liste>.a-ust{height:58px;color:#141413}
 .a-ekran-yeni>.a-ust .a-ikon,.a-ekran-projeler>.a-ust .a-ikon,.a-ekran-liste>.a-ust .a-ikon{color:#141413}
 .a-yeni-orta{padding-top:101px}   /* çubuk 48 → 58: selam aynı yerde kalsın */
+/* ── K7 · hizmet + proje (anlaşma 20261008-APP-HIZMET-ANLASMA): Projeler = proje kartları + Hizmetler listesi · proje başlatma ekranı
+   · hizmet ekranı · robot kartı alttan sayfa (fabrika alanları) · onay öncesi/sonrası. Kalıp: claude.ai liste/kart dili, yeni renk yok ── */
+.a-h-govde{padding-top:20px}
+.a-h-proje-liste{display:flex;flex-direction:column;gap:12px}
+.a-h-proje-liste .a-proje-ic{min-height:0;padding:16px}
+.a-h-sirasiz{display:inline-flex;align-items:center;gap:6px;font:400 12px/16px var(--a-sans);color:var(--a-soluk)}
+.a-h-sirasiz::before{content:"";flex:none;width:8px;height:8px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.a-h-hizmet-satir,.a-h-robot{width:100%;text-align:left}
+.a-h-robot{align-items:flex-start}
+.a-h-robot-metin{display:flex;flex-direction:column;gap:2px;min-width:0}
+.a-h-robot-ad{overflow-wrap:anywhere}
+button.a-evre-satir:active{background:var(--a-ustune)}
+.a-h-h1{overflow-wrap:anywhere}
+.a-h-ozet{margin-top:4px;font:400 13px/18px var(--a-sans);color:var(--a-soluk)}
+.a-h-cipler{display:flex;flex-wrap:wrap;gap:8px}
+.a-h-cip-dugme{color:var(--a-metin)}
+.a-h-daha{color:var(--a-metin)}
+.a-h-dl{display:grid;grid-template-columns:minmax(84px,auto) 1fr;gap:0;margin:0;border-radius:12px;background:var(--a-yuzey);box-shadow:0 0 0 1px var(--a-cizgi);overflow:hidden}
+.a-h-dl dt,.a-h-dl dd{margin:0;padding:10px 12px;font:400 13px/18px var(--a-sans);overflow-wrap:anywhere}
+.a-h-dl dt{color:var(--a-soluk)}
+.a-h-dl dd{color:var(--a-metin)}
+.a-h-dl dt+dd~dt,.a-h-dl dt+dd~dt+dd{box-shadow:0 -.5px 0 var(--a-cizgi)}
+.a-h-durumlar{display:flex;flex-wrap:wrap;gap:6px}
+.a-h-durumlar .a-cip{height:24px;font-size:12px;color:var(--a-soluk)}
+.a-h-bos{color:var(--a-soluk);font:400 13px/18px var(--a-sans)}
+.a-h-not{margin-top:8px}
+.a-h-is{display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-radius:12px;background:var(--a-yuzey);box-shadow:0 0 0 1px var(--a-cizgi);font:400 15px/20px var(--a-sans)}
+.a-h-is+.a-h-is{margin-top:8px}
+.a-h-alt{font:400 13px/18px var(--a-sans);color:var(--a-ikincil)}
+.a-h-q{display:block;font:400 13px/18px var(--a-sans);color:var(--a-ikincil);quotes:"“" "”"}
+.a-h-kaynak{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.a-h-k{display:inline-block;padding:0 5px;border-radius:5px;background:var(--a-alfa1);font:400 11px/18px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--a-ikincil);white-space:nowrap}
+.a-h-hat{margin-top:16px}
+.a-h-hat b{font:600 15px/20px var(--a-sans)}
+.a-h-hat .a-h-alt{margin-top:2px}
+.a-h-evre{margin-top:16px}
+.a-h-evre-bas{display:flex;align-items:flex-start;font:600 15px/20px var(--a-sans);color:var(--a-metin)}
+.a-h-evre-bas .a-evre-no{flex:none}
+.a-h-adim{margin:12px 0 4px;font:400 12px/16px var(--a-sans);color:var(--a-soluk)}
+.a-h-baslat-kap{position:sticky;bottom:0;margin:24px -20px 0;padding:12px 20px calc(4px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--a-zemin) 16px)}
+.a-h-baslat-dugme{width:100%;height:44px;margin:0;justify-content:center}
+/* robot kartı · başlat (alttan sayfa) */
+.a-sayfa-uzun .a-sayfa-kutu{padding:6px 0 calc(16px + env(safe-area-inset-bottom,0px))}
+.a-h-kart,.a-h-baslat{display:flex;flex-direction:column;gap:12px;padding:8px 20px 8px}
+.a-h-et{font:400 12px/16px var(--a-sans);color:var(--a-soluk)}
+.a-h-kart-ad{font:600 20px/25px var(--a-sans);overflow-wrap:anywhere}
+.a-h-kart-is{font:400 15px/20px var(--a-sans);color:var(--a-metin)}
+.a-h-alan{display:flex;flex-direction:column;gap:4px;padding-top:12px;box-shadow:0 -.5px 0 var(--a-cizgi);font:400 15px/20px var(--a-sans);overflow-wrap:anywhere}
+.a-h-alan>p{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.a-h-alan>p:not(:has(.a-cip,.a-evre-no)){display:block}
+.a-h-ul{display:flex;flex-direction:column;gap:4px;padding-left:18px;list-style:disc}
+.a-h-canli .a-h-dl{margin-top:4px}
+.a-h-kz summary{cursor:pointer;font:400 13px/18px var(--a-sans);color:var(--a-ikincil)}
+.a-h-kz .a-h-q{margin:4px 0 8px 2px}
+/* onay: öncesi / sonrası */
+.a-h-onay{display:flex;flex-direction:column;gap:12px}
+.a-h-onay .a-grup-bas{margin:0}
+.a-h-oncesonra{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.a-h-pano{margin:0;display:flex;flex-direction:column;gap:6px}
+.a-h-pano figcaption{font:400 12px/16px var(--a-sans);color:var(--a-soluk)}
+.a-h-pano-bos{aspect-ratio:3/4;border-radius:12px;background:var(--a-yuzey);box-shadow:0 0 0 1px var(--a-cizgi)}
+.a-h-onay-arac{display:flex;justify-content:flex-end}
+.a-h-onayla{height:40px;margin:0}
+.a-h-onayla:disabled{opacity:.45;cursor:default}
+/* N3: sol ≡ = /m sağ ≡ ile aynı öğe yapısı (div role=button + div çizgiler); görünüm önceki svg ile aynı (24 kutuda 15,4 × 1,5, aralık 5,7) */
+.a-ham-sol{flex-direction:column;gap:3.5px;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.a-ham-sol .a-cizgi{width:12.8px;height:1.25px;border-radius:1px;background:currentColor}
+.a-ham-sol:focus:not(:focus-visible){outline:none}
+button.a-evre-satir{width:100%;text-align:left}
