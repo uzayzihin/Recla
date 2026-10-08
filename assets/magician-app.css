@@ -326,3 +326,9 @@ button.a-evre-satir:active{background:var(--a-ustune)}
 .a-ham-sol .a-cizgi{width:12.8px;height:1.25px;border-radius:1px;background:currentColor}
 .a-ham-sol:focus:not(:focus-visible){outline:none}
 button.a-evre-satir{width:100%;text-align:left}
+/* N3 · ≡'nin yerinde beliren KAPAT (çekmecenin üstünde, kaymaz; /m ≡ → X deseni) · çekmece içindeki eski X telefonda yok (tek kapat) */
+.a-cekmece-x{position:absolute;z-index:21}
+.a-cekmece-x .a-cizgi:nth-child(1){transform:translateY(4.75px) rotate(45deg);width:15px}
+.a-cekmece-x .a-cizgi:nth-child(2){opacity:0}
+.a-cekmece-x .a-cizgi:nth-child(3){transform:translateY(-4.75px) rotate(-45deg);width:15px}
+@media (max-width:39.99rem){.a-cekmece-ust>[data-cekmece-kapat]{display:none}}

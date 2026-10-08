@@ -41,10 +41,22 @@
   var masaustu = window.matchMedia("(min-width: 40rem)");
   // odak yalnız klavyeyle açılışta kapat düğmesine taşınır: dokunmayla açılışta iOS odak çerçevesi (mavi kutu) X'in çevresinde kalıyordu (simülatör)
   var isaretci = false; d.addEventListener("pointerdown", function () { isaretci = true; }, true); d.addEventListener("keydown", function () { isaretci = false; }, true);
-  function cekmeceAc() { sonOdak = d.activeElement; cekmece.classList.add("a-acik"); var a = cekmece.querySelector("[data-cekmece-kapat]"); if (!isaretci) setTimeout(function () { if (a) a.focus({ preventScroll: true }); }, 50); }
-  function cekmeceKapat() { if (!cekmece.classList.contains("a-acik")) return; cekmece.classList.remove("a-acik"); if (!isaretci && sonOdak && sonOdak.focus) sonOdak.focus({ preventScroll: true }); }
+  /* N3 (şef 8 Eki · teşhis magician işçisi): ≡ açılınca parmağın altında kayan çekmecenin tıklanamaz marka yazısı kalıyordu → ikinci dokunuş
+     sayfaya düşüp iOS çift dokunma yakınlaşması. /m deseni: ≡'nin TAM yerinde, çekmecenin dışında (kaymayan) KAPAT düğmesi anında belirir
+     (≡ → X), kapanınca yine ≡. Telefon dalı; masaüstünde çekmece kalıcı, X yok. */
+  var cx = d.querySelector("[data-cekmece-x]"), cerceve = d.querySelector("[data-cerceve]");
+  function xYerles() {
+    if (!cx) return; if (masaustu.matches) { cx.hidden = true; return; }
+    var h = [].filter.call(d.querySelectorAll(".a-ekran:not([hidden]) [data-cekmece-ac]"), function (e) { return e.getClientRects().length; })[0];
+    if (!h) { cx.hidden = true; return; }
+    var r = h.getBoundingClientRect(), c = cerceve.getBoundingClientRect(), st = getComputedStyle(h);
+    cx.style.left = (r.left - c.left) + "px"; cx.style.top = (r.top - c.top) + "px"; cx.style.width = r.width + "px"; cx.style.height = r.height + "px"; cx.style.color = st.color;
+    cx.hidden = false;
+  }
+  function cekmeceAc() { sonOdak = d.activeElement; xYerles(); cekmece.classList.add("a-acik"); var a = (cx && !cx.hidden) ? cx : cekmece.querySelector("[data-cekmece-kapat]"); if (!isaretci) setTimeout(function () { if (a) a.focus({ preventScroll: true }); }, 50); }
+  function cekmeceKapat() { if (cx) cx.hidden = true; if (!cekmece.classList.contains("a-acik")) return; cekmece.classList.remove("a-acik"); if (!isaretci && sonOdak && sonOdak.focus) sonOdak.focus({ preventScroll: true }); }
   // siteden geçiş: sol üstteki ≡ /m/app?cekmece=1 açar → çekmece hazır açık gelir (geçişsiz ilk kare)
-  if (/[?&]cekmece=1/.test(location.search)) { cekmece.style.transition = "none"; cekmece.classList.add("a-acik"); requestAnimationFrame(function () { requestAnimationFrame(function () { cekmece.style.transition = ""; }); }); }
+  if (/[?&]cekmece=1/.test(location.search)) { cekmece.style.transition = "none"; cekmece.classList.add("a-acik"); xYerles(); requestAnimationFrame(function () { requestAnimationFrame(function () { cekmece.style.transition = ""; }); }); }
   d.addEventListener("click", function (e) {
     var t = e.target.closest("[data-cekmece-ac]"); if (t) { cekmeceAc(); return; }
     t = e.target.closest("[data-cekmece-kapat]"); if (t) { cekmeceKapat(); return; }
@@ -73,12 +85,12 @@
       var sure = Math.max(120, Math.min(300, kalan / Math.max(Math.abs(hiz || 0), 1.2)));
       cekmece.style.transition = "transform " + Math.round(sure) + "ms cubic-bezier(.25,.8,.3,1),visibility " + Math.round(sure) + "ms"; void cekmece.offsetWidth;
       cekmece.style.transform = acik ? "translateX(0)" : "translateX(-100%)";
-      if (!acik) { sonOdak = null; cekmeceKapat(); }
+      if (!acik) { sonOdak = null; cekmeceKapat(); } else xYerles();
       var bitti = function (e) { if (e && e.propertyName !== "transform") return; cekmece.removeEventListener("transitionend", bitti); cekmece.style.transform = ""; cekmece.style.transition = ""; };
       cekmece.addEventListener("transitionend", bitti); setTimeout(bitti, 450);
     };
     d.addEventListener("touchstart", function (e) {
-      if (masaustu.matches || acikSayfa || !cekmece.classList.contains("a-acik") || !cekmece.contains(e.target)) { bas = false; return; }
+      if (masaustu.matches || acikSayfa || !cekmece.classList.contains("a-acik") || !(cekmece.contains(e.target) || (cx && cx.contains(e.target)))) { bas = false; return; }
       var t = e.touches[0]; bas = true; kilit = false; x0 = t.clientX; y0 = t.clientY; dx = 0; W = cekmece.offsetWidth;
     }, { passive: true });
     var kx = 0, ky = 0;
@@ -93,7 +105,7 @@
       if (!kilit) {
         if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return;
         if (ddx >= 0 || Math.abs(ddx) <= Math.abs(ddy) * 1.5) { bas = false; return; }   // dikey kaydırma ya da sağa: sürükleme değil
-        kilit = true; x0 = t.clientX; t0 = performance.now(); cekmece.classList.add("a-surukle"); ddx = 0;
+        kilit = true; x0 = t.clientX; t0 = performance.now(); cekmece.classList.add("a-surukle"); ddx = 0; if (cx) cx.hidden = true;
       }
       dx = ddx; yerles(Math.min(0, dx));
     }, { passive: true });
