@@ -107,6 +107,44 @@ OKUNDU_RAKIP = (r"(?:www\.)?(?:tryprofound\.com|otterly\.ai|semrush\.com|peec\.a
 RAKIP += [((GA, IS), "tr", BAG(OKUNDU_RAKIP), "kaynak"), ((GA, IS), "en", BAG(OKUNDU_RAKIP), "source"),
           (VG, "tr", R(r", yazımlar parantezde;"), ";"), (VG, "en", R(r", with the spellings in brackets;"), ";")]
 
+# şef 9 Eki (3): "Rekla" ad karışıklığı bulgusu anlamıyla kalsın; küçük harfli yazımlar da (reclaim.ai · recla.org)
+RAKIP += [
+    (LL, "tr", R(r"arama sonuçlarında reclaim\.ai ve recla\.org gibi başka adlar çıktı"),
+     "arama sonuçlarında Firma J ve adı Recla'ya benzeyen başka bir site gibi başka adlar çıktı"),
+    (LL, "en", R(r"its search results showed other names such as reclaim\.ai and recla\.org"),
+     "its search results showed other names, such as Firm J and another site with a name close to Recla's"),
+    (LL, "tr", R(r"Perplexity adı Firma L'ye eşledi"), "Perplexity adı, adı Recla'ya çok benzeyen Firma L'ye eşledi"),
+    (LL, "en", R(r"Perplexity matched the name to Firm L\b"), "Perplexity matched the name to Firm L, whose name is very close to Recla's"),
+]
+ANON_TR, ANON_EN = "Firma adları anonimleştirildi.", "Firm names have been anonymised."
+ANON_P = '<p class="aciklama"><span data-i18n="kanon">' + ANON_TR + "</span></p>"
+
+
+def _anon_sozluk(h):
+    import json
+    i = h.find("var TR=")
+    if i < 0:
+        return h
+    tr, son = json.JSONDecoder().raw_decode(h, i + len("var TR="))
+    en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+    tr["kanon"], en["kanon"] = ANON_TR, ANON_EN
+    return h[:i + len("var TR=")] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
+
+
+def _anon_not(h, desenler):
+    """şef 9 Eki (2): alıntıyı/tabloyu değiştirdiğimizi saklamayalım — her anonim blok sonunda tek satır not (TR+EN)."""
+    n = 0
+    for d in desenler:
+        h, k = re.subn(d, lambda m: m.group(0) + ANON_P, h, count=1, flags=re.S)
+        n += k
+    return _anon_sozluk(h) if n else h
+
+
+def _benzer_ad(h):   # marka tablosu "Öne sürülen başka ad": adı Recla'ya benzeyen firmalar (J · K · L) bulgusu harfte kaybolmasın
+    def hucre(m):
+        return re.sub(r"(Reclaim\.ai|Reco \(reco\.ai\)|Rekla\.(?:AI|ai))(?! \(adı)", r"\1 (adı Recla'ya benzer)", m.group(0))   # ad eşlemesinden önce koşar
+    return re.sub(r'<td data-etiket="Öne sürülen başka ad">.*?</td>', hucre, h, flags=re.S)
+
 
 def _firma_hucre(h):
     """100 soru tablosu: "Cevapta sayılan firmalar" hücresi adsız sayı olur (sonuç aynı)."""
@@ -119,7 +157,16 @@ def _firma_hucre(h):
     return re.sub(r'(?<= \()<span data-i18n="c\d+">yazımlar: </span>[^<]*\)', ")", h).replace(" ()", "")
 
 
-SAYFA_ISLEV = {"rakip": {VG: _firma_hucre}}
+def _vg(h):
+    h = _benzer_ad(_firma_hucre(h))
+    return _anon_not(h, [r'<table class="vaka-tablo genis" aria-labelledby="v-ad">.*?</table>',
+                         r'<ol class="liste"><li data-kova="olcum" data-iz="#claude-100">.*?</ol>',
+                         r'<table\b(?:(?!</table>).)*data-etiket="Cevapta sayılan firmalar".*?</table>'])
+
+
+SAYFA_ISLEV = {"rakip": {VG: _vg, GA: lambda h: _anon_not(h, [r'<span data-i18n="c7">.*?</p>']),
+                         IS: lambda h: _anon_not(h, [r'<span data-i18n="c7">.*?</p>']),
+                         LL: lambda h: _anon_not(h, [r'<span data-i18n="c23">.*?</p>'])}}
 
 # 1 · ARAÇ ADLARI (SM uhgWRc4g "no tool names no ai just what happens" · BjdAwbAU "Tools don't get paid, outcomes get paid."):
 # görünür metinde ne olduğu söylenir, adı değil. İSTİSNA [TÜRETİLDİ]: yapay zekâ ürün adları (kalır, patronun arama dili) · kanal adları
@@ -184,15 +231,14 @@ ARAC += [
     (AL, "tr", R(r"\bn8n\b"), "otomasyon akışı"), (AL, "tr", R(r"\bResend\b"), "e-posta servisi"),
     (AL, "tr", R(r"\bHunter\b"), "iletişim servisi"), (AL, "tr", R(r"\bStripe\b"), "ödeme servisi"),
     (AL, "tr", R(r"\bGitHub’dan\b"), "kod deposundan"), (AL, "tr", R(r"\bGitHub\b"), "kod deposu"),
-    # cevap sayfaları
-    (GH, "tr", R(r"^n8n kurulum ücreti ne kadar\?$"), "Otomasyon akışı kurulum ücreti ne kadar?"),
-    (GH, "en", R(r"^How much does an n8n setup cost\?$"), "How much does an automation-flow setup cost?"),
+    (AL, "tr", R(r"Otorite 3: semrush \+ edvido \+ ek dizinler"), "Otorite 3: SEO aracı + bir dizin sitesi + ek dizinler"),
+    # cevap sayfaları · şef 9 Eki: ölçülmüş sorgu metni ve ondan gelen SSS sorusu patronun arama cümlesi (I8Lbr9v6 "Their words, not yours.")
+    # → araç adı kuralı uygulanmaz (vaka 69. soru "n8n kurulum ücreti", geo-hizmeti SSS "n8n kurulum ücreti ne kadar?" birebir)
     (GH, "tr", R(r"Recla n8n kurulumunu"), "Recla otomasyon akışı kurulumunu"),
     (GH, "en", R(r"Recla doesn't sell n8n setup"), "Recla doesn't sell automation-flow setup"),
     (GH, "tr", R(r"n8n'in kendi fiyat sayfasına"), "Otomasyon aracının kendi fiyat sayfasına"),
     (GH, "en", R(r"According to n8n's own pricing page"), "According to the automation tool's own pricing page"),
     (GH, None, BAG(r"n8n (?:fiyatları|pricing)"), "fiyat sayfası"),
-    (VG, "tr", R(r"\bn8n kurulum ücreti\b"), "otomasyon akışı kurulum ücreti"),
     (LL_, "tr", R(r"süreç otomasyonu ya da n8n kuran"), "süreç otomasyonu ya da otomasyon akışı kuran"),
     (LL_, "tr", R(r"süreç otomasyonu ya da n8n kurulumu"), "süreç otomasyonu ya da otomasyon akışı kurulumu"),
     (LL_, "en", R(r"process automation or n8n workflows"), "process automation or automation workflows"),
