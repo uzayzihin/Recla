@@ -301,7 +301,7 @@
     hs.forEach(function (h) { var b = el("button", "a-cip a-h-cip-dugme", h.ad); b.type = "button"; b.setAttribute("data-h-hizmet", h.id); w.appendChild(b); });
     bedel(k, hs.length === 1 ? hs[0] : null);
     baslik(k, "İş"); hs.forEach(function (h) {
-      var a = el("div", "a-h-is"); a.appendChild(el("b", null, h.ad)); if (h.baslik) a.appendChild(el("span", "a-h-alt", h.baslik));
+      var a = el("div", "a-h-is"); a.appendChild(el("b", null, h.ad)); if (h.baslik && h.baslik !== h.ad) a.appendChild(el("span", "a-h-alt", h.baslik));
       if (h.kaynak_izi && h.kaynak_izi.alinti && h.kaynak_izi.tur !== "ADI") { var q = el("q", "a-h-q"); yaz(q, h.kaynak_izi.alinti); a.appendChild(q); }
       if (h.kaynak_izi && h.kaynak_izi.kimlik) cipSatiri(a, [h.kaynak_izi.kimlik]);
       k.appendChild(a); });
@@ -325,9 +325,9 @@
     var h = V.hizmetler.filter(function (x) { return x.id === id; })[0], k = d.querySelector("[data-h-hizmet-kap]"); if (!h || !k) return; k.textContent = ""; k.scrollTop = 0;
     k.appendChild(el("h1", "a-proje-h1 a-h-h1", h.ad));
     k.appendChild(el("p", "a-h-ozet", [KAMPUS[h.kampus], h.konum].filter(Boolean).join(" · ")));
-    if (h.baslik || (h.kaynak_izi && (h.kaynak_izi.kimlik || h.kaynak_izi.alinti))) { var a = el("div", "a-h-is"); if (h.baslik) a.appendChild(el("span", "a-h-alt", h.baslik));
+    if (h.baslik || (h.kaynak_izi && (h.kaynak_izi.kimlik || h.kaynak_izi.alinti))) { var a = el("div", "a-h-is"); if (h.baslik && h.baslik !== h.ad) a.appendChild(el("span", "a-h-alt", h.baslik));
       if (h.kaynak_izi.alinti && h.kaynak_izi.tur !== "ADI") { var q = el("q", "a-h-q"); yaz(q, h.kaynak_izi.alinti); a.appendChild(q); }
-      if (h.kaynak_izi.kimlik) cipSatiri(a, [h.kaynak_izi.kimlik]); k.appendChild(a); }
+      if (h.kaynak_izi.kimlik) cipSatiri(a, [h.kaynak_izi.kimlik]); if (a.childNodes.length) k.appendChild(a); }
     var pl = V.projeler.filter(function (p) { return p.hizmetler.indexOf(h.id) >= 0; });
     if (pl.length) { baslik(k, "Projeler"); var ul = satirListe(k); pl.forEach(function (p) { var li = el("li"), b = el("button", "a-evre-satir a-iki-satir"); b.type = "button"; b.setAttribute("data-h-proje", p.id); b.appendChild(el("b", null, projeAdi(p))); b.appendChild(el("span", null, evreSayisi(p) + " evre · " + p.robot_sayisi + " robot")); li.appendChild(b); ul.appendChild(li); }); }
     if (!h.robotlar.length) { k.appendChild(el("p", "a-h-bos", h.eslesme.durum)); bedel(k, h); return; }   // eşlemesiz: projeler · robotlar · sistemler · araçlar · evreler tek satırda
