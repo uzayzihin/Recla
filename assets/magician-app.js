@@ -203,7 +203,7 @@
     var boy = function () { y.style.height = "auto"; y.style.height = Math.min(y.scrollHeight, innerHeight * 0.4) + "px"; g.disabled = !y.value.trim(); };
     y.addEventListener("input", boy);
     y.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && masaustu.matches) { e.preventDefault(); f.requestSubmit(); } });
-    f.addEventListener("submit", function (e) { e.preventDefault(); var v = y.value; y.value = ""; boy(); gonder(v); });
+    f.addEventListener("submit", function (e) { e.preventDefault(); var v = y.value; y.value = ""; boy(); if (f.hasAttribute("data-sistem-kutu") || f.hasAttribute("data-oturum-kutu")) oturumGonder(v, f.hasAttribute("data-oturum-kutu")); else gonder(v); });
   });
 
   /* ── K7 · hizmet + proje (anlaşma 20261008-APP-HIZMET-ANLASMA md. 1-10) · veri YALNIZ /assets/app-hizmet.json (Veri Robotu
@@ -403,4 +403,57 @@
   });
   // div role=button (sol ≡, /m sağ ≡ ile aynı yapı): klavyede Enter / boşluk tıklama sayılır
   d.addEventListener("keydown", function (e) { var t = e.target; if ((e.key === "Enter" || e.key === " ") && t.getAttribute && t.getAttribute("role") === "button" && t.tagName !== "BUTTON") { e.preventDefault(); t.click(); } });
+
+  /* ── Kabuk turu (claude.ai Code kataloğu C01–C09 · 20261008-CLAUDEAI-REFERANS-KATALOG.md; eşleme recla-mobil-once D3: Code → Sistemler,
+     Artifacts → Raporlar, Select model → Robot seç, Share → Çalışana ver; karşılığı olmayan İngilizce etiket ████). Çekmece anahtarı iki kip:
+     Sohbet (mevcut satırlar) · Sistemler (C02: Yeni iş · Raporlar · ████ · ████ · ████ + oturumlar). Oturum = bu tarayıcıda yazılan iş (C05);
+     robot bağlantısı yok → canlı hata kalıbı. Arka plan paneli sağdan (C06/C08), veri yok → canlı boş durum. Sahte satır 0. ── */
+  var oturumlar = [], aktifOt = -1;
+  function kipAyarla(kip) {
+    [].forEach.call(d.querySelectorAll("[data-kip-satir]"), function (x) { x.hidden = x.getAttribute("data-kip-satir") !== kip; });
+    [].forEach.call(d.querySelectorAll("[data-kip-sec]"), function (b) { var a = b.getAttribute("data-kip-sec") === kip; b.classList.toggle("a-kip-acik", a); b.setAttribute("aria-pressed", a ? "true" : "false"); });
+    var m = d.querySelector("[data-marka]"); if (m) m.textContent = kip === "sistem" ? "Recla Sistemler" : "Recla";
+    k.setAttribute("data-kip", kip);
+  }
+  var gitAsil = git;
+  git = function (ad, robot) { gitAsil(ad, robot); if (ad === "sistemler" || ad === "oturum") kipAyarla("sistem"); else if (ad === "yeni" || ad === "sohbet") kipAyarla("sohbet"); };
+  d.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-kip-sec]"); if (!t) return;
+    var kip = t.getAttribute("data-kip-sec"), hedef = kip === "sistem" ? "sistemler" : "yeni"; kipAyarla(kip);
+    ekranlar.forEach(function (x) { x.hidden = x.getAttribute("data-ekran") !== hedef; });   // claude.ai: anahtar çekmeceyi kapatmaz, arkadaki ekran değişir
+  });
+  var gunB = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
+  function gunAdi(z) { var b = new Date(); return z.toDateString() === b.toDateString() ? "Bugün" : gunB.format(z); }
+  function oturumCiz() {
+    var o = oturumlar[aktifOt]; if (!o) return;
+    var bas = d.querySelector("[data-oturum-baslik]"); if (bas) bas.textContent = o.ad;
+    var m = d.querySelector("[data-oturum-mesajlar]"); m.textContent = "";
+    o.mesajlar.forEach(function (x) { var b = d.createElement("div"); b.className = "a-balon"; b.textContent = x; m.appendChild(b);
+      var c = d.createElement("div"); c.className = "a-cevap a-cevap-hata"; c.setAttribute("role", "status"); c.textContent = "Robota ulaşılamadı: bağlantı yok"; m.appendChild(c); });
+    m.scrollTop = m.scrollHeight;
+  }
+  function oturumListe() {
+    var g = d.querySelector("[data-oturum-cekmece]"); if (!g || !oturumlar.length) return; g.textContent = ""; var son = "";
+    oturumlar.forEach(function (o, i) {
+      var gn = gunAdi(new Date(o.zaman));
+      if (gn !== son) { var h = d.createElement("div"); h.className = "a-grup-bas a-tarih"; h.textContent = gn; g.appendChild(h); son = gn; }
+      var b = d.createElement("button"); b.type = "button"; b.className = "a-satir a-satir-yalin a-oturum-satir" + (i === aktifOt ? " a-secili" : ""); b.setAttribute("data-oturum-ac", String(i));
+      var n = d.createElement("span"); n.className = "a-oturum-nokta"; n.setAttribute("aria-hidden", "true"); b.appendChild(n);
+      var a = d.createElement("span"); a.className = "a-satir-ad"; a.textContent = o.ad; b.appendChild(a); g.appendChild(b);
+    });
+  }
+  function oturumGonder(metin, devam) {
+    metin = (metin || "").trim(); if (!metin) return;
+    if (!devam || aktifOt < 0) { oturumlar.unshift({ ad: metin, zaman: new Date().toISOString(), mesajlar: [] }); aktifOt = 0; }
+    oturumlar[aktifOt].mesajlar.push(metin); oturumCiz(); oturumListe(); git("oturum");
+  }
+  d.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-oturum-ac]"); if (t) { aktifOt = +t.getAttribute("data-oturum-ac"); oturumCiz(); oturumListe(); git("oturum"); return; }
+    t = e.target.closest("[data-panel-ac]"); if (t) { sayfaKapat(true); panelAc(t.getAttribute("data-panel-ac")); return; }
+    t = e.target.closest("[data-panel-kapat]"); if (t) { panelKapat(); return; }
+  });
+  var acikPanel = null;
+  function panelAc(ad) { var p = d.querySelector('[data-panel="' + ad + '"]'); if (!p) return; acikPanel = p; p.hidden = false; requestAnimationFrame(function () { requestAnimationFrame(function () { p.classList.add("a-acik"); }); }); }
+  function panelKapat() { var p = acikPanel; if (!p) return; acikPanel = null; p.classList.remove("a-acik"); setTimeout(function () { p.hidden = true; }, 300); }
+  d.addEventListener("keydown", function (e) { if (e.key === "Escape" && acikPanel && !acikSayfa) panelKapat(); });
 })();

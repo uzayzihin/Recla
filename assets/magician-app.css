@@ -366,3 +366,42 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-h-onay{margin-top:4px}
 .a-h-pano-bos{aspect-ratio:16/10}
 .a-h-pano-bos{aspect-ratio:2/1}
+/* ── Kabuk turu · claude.ai Code (katalog C01–C09, 375 öykünme ölçüleri) ── */
+/* C01 Sistemler ana: üstte yalnız yan menü simgesi 32×32 (8,8) · selam y≈67 (22/28, simge 24, metin x≈53) · haplar + yazı kutusu altta, yan 24 */
+.a-ekran-sistem{background:var(--a-zemin)}
+.a-ekran-sistem>.a-ust,.a-ekran-oturum>.a-ust{height:48px;padding:0 8px}
+.a-sistem-orta{flex:1;min-height:0;padding:5px 8px 0}
+.a-sistem-selam{padding:0 16px;gap:5px}
+.a-sistem-kap{padding:0 24px calc(4px + env(safe-area-inset-bottom,0px))}
+.a-sistem-haplar{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:12px}
+.a-hap{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:7px;box-shadow:0 0 0 1px var(--a-cizgi);background:var(--a-yuzey);font:400 14px/20px var(--a-sans);color:var(--a-ikincil)}
+.a-kutu-sistem{flex-direction:row;align-items:center;min-height:48px;padding:8px 8px 8px 16px;border-radius:14px}
+.a-kutu-sistem .a-yazi{padding:0;min-height:22px}
+.a-kutu-sistem .a-kutu-arac{flex:none;height:32px}
+.a-gonder-sistem{background:transparent;color:var(--a-soluk)}
+.a-gonder-sistem:not(:disabled){background:var(--a-kil-koyu);color:#fff}
+.a-sistem-alt{margin-top:6px;padding:0}
+.a-alt-sag{display:inline-flex;align-items:center;gap:2px}
+.a-halka{display:inline-block;width:12px;height:12px;margin:0 10px 0 6px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--a-alfa3)}
+/* C02 çekmece Sistemler kipi: satırlar aynı 44 px; More gri; oturum satırı solda durum noktası (boş halka = çalışmıyor) */
+.a-satir-soluk{color:var(--a-soluk)}
+.a-oturum-satir{gap:14px;padding-left:10px}
+.a-oturum-nokta{flex:none;width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.25px var(--a-soluk)}
+.a-cekmece-bos{padding:0 6px}
+/* C03 / C09 alttan sayfa: arka plan karartılır (katalog), satır gri kutu */
+.a-ortu-karart{background:rgba(0,0,0,.25);opacity:0;transition:opacity .3s}
+.a-sayfa.a-acik .a-ortu-karart{opacity:1}
+.a-sayfa-satir-kutu{background:var(--a-alfa1)}
+/* C05 oturum üst çubuğu: dizüstü simgesi + ad (kısaltılmış) + ⌄ · sağda üç simge */
+.a-oturum-baslik{gap:6px;font-weight:500}
+.a-oturum-baslik>svg:first-child{flex:none;color:var(--a-ikincil)}
+/* C06/C08 arka plan paneli: sağdan, 254 × (ekran − 16), r12, ince çerçeve; sol tarafta sohbet görünür kalır */
+.a-panel{position:absolute;z-index:30;top:calc(8px + env(safe-area-inset-top,0px));right:8px;bottom:8px;width:254px;display:flex;flex-direction:column;gap:12px;padding:6px 8px 12px;border-radius:12px;background:var(--a-zemin);box-shadow:0 0 0 1px var(--a-cizgi),var(--a-golge-pop);transform:translateX(calc(100% + 16px));transition:transform .3s cubic-bezier(.165,.84,.44,1)}
+.a-panel.a-acik{transform:none}
+.a-panel-ust{display:flex;align-items:center;gap:2px;height:32px}
+.a-panel-baslik{flex:1;min-width:0;padding-left:4px;font:400 14px/20px var(--a-sans);color:var(--a-ikincil)}
+.a-panel-bos{margin:0;padding:0 4px}
+@media (prefers-reduced-motion:reduce){.a-panel,.a-ortu-karart{transition:none}}
+.a-hap{height:22px;padding:0 8px;font-size:13px;line-height:18px}.a-sistem-haplar{gap:10px;margin-bottom:14px}
+.a-sistem-alt .a-model{max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:32px}
+@media (max-width:39.99rem){.a-cekmece-ust>[data-cekmece-kapat]{display:inline-flex;visibility:hidden}}   /* kabuk turu: ✕ yuvası korunur, başlık yuvadan sonra (C02); görünür KAPAT = ≡ yerindeki [data-cekmece-x] */
