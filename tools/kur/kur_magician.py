@@ -849,6 +849,10 @@ ALT_SAYFALAR = [   # (yol, satır başlığının alındığı bölüm, sayfadak
     ("hakkimizda", "hakkimizda", ["hakkimizda"]),
     ("teshis", None, ["son"]),          # form: satırda değil, her "teşhis" çağrısının hedefi
 ]
+# son tur AĞIR 1 (şef 8 Eki): /m/hakkimizda = canlı hakkimizda.html BİREBİR (kur_magician_ek, sirket kalıbı); bu üreteç o sayfayı yazmaz.
+# Ana sayfa bölümü satır olarak kalır: başlık = bölüm h2, gri satır = bölümün kendi gövde cümlesi (k160; ana sayfa sözlüğüyle), hedef = /m/hakkimizda/.
+# Bölümün "Hakkımızda →" bağı kendine dönüyordu → satırın kendisi o bağ (aria-label), ayrı bağ yazılmaz.
+EK_YAZAR = {"hakkimizda"}
 TASINAN_CAPA = {"#teshis-formu": "/m/teshis/#teshis-formu", "/#geo": "/m/geo/", "/#misyon": "/m/misyon/",
                 # denetçi C1 · şef 8 Eki: prototip içindeki bağlantı prototipte kalır (canlının eski tasarımına çıkmaz) — yalnız prototipte karşılığı olan sayfalar
                 "/#teshis-formu": "/m/teshis/#teshis-formu", "/": "/m/", "/robots": "/m/robots/",
@@ -894,7 +898,8 @@ def canli_k_stil(kaynak, kap=()):
     if not kurallar:
         raise Dur("canlı .k kuralı yok")
     adlar = sorted(set(re.findall(r"var\((--[\w-]+)", "".join(kurallar))))
-    kok = re.search(r":root\s*\{([^}]*--zemin[^}]*)\}", st) or re.search(r":root\s*\{([^}]*--murekkep[^}]*)\}", st)
+    kok = (re.search(r":root\s*\{([^}]*--zemin[^}]*)\}", st) or re.search(r":root\s*\{([^}]*--murekkep[^}]*)\}", st)
+           or re.search(r":root\s*\{([^}]*--ink[^}]*)\}", st))   # rc-legal sayfaları (/hakkimizda): değişkenler assets/legal.css'te
     if not kok:
         raise Dur("canlı :root değişken bloğu yok")
     degisken = []
@@ -1107,6 +1112,8 @@ def a_duzeni(tam):
         bas_ = oge(ek[kim], r"<h2\b"); ust = re.search(r'<p class="ust-satir"[^>]*>(.*?)</p>', ek[kim], re.S)
         ad = re.sub(r"\s*<code\b.*?</code>", "", re.sub(r"^<h2\b[^>]*>|</h2>$", "", bas_.strip()), flags=re.S)
         duz = re.sub(r"<[^>]+>", "", ad).strip()
+        if not ust and yol in EK_YAZAR:
+            ust = re.search(r'<p class="duz"[^>]*>(.*?)</p>', ek[kim], re.S)
         kat = f'<div class="m-satir-alt"><div class="m-satir-kat">{ust.group(1)}</div></div>' if ust else ""
         return f'<div class="m-satir"><h3 class="m-satir-bas">{ad}</h3>{kat}<a class="m-kaplayan" href="/m/{yol}/" aria-label="{html_mod.escape(duz)}"></a></div>'
     satirlar = "".join(satir(y, k) for y, k, _ in ALT_SAYFALAR if k)
@@ -1118,6 +1125,8 @@ def a_duzeni(tam):
     kabuk_bas = kabuk_bas.replace('class="m-kok m-sayfa-ana"', 'class="m-kok m-sayfa-ana m-sayfa-alt"', 1)
     alt = {}
     for yol, _, ks in ALT_SAYFALAR:
+        if yol in EK_YAZAR:
+            continue
         govde = "".join(ek[k] for k in ks)
         alt[KOK / "m" / yol / "index.html"] = kabuk_bas + f'<main class="m-ana m-alt-ana" id="m-ana">{govde}</main>' + kabuk_son
     def capa(h):

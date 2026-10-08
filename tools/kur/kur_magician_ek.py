@@ -13,7 +13,7 @@ Kalıplar (fiş HEDEF):
   dizin  /m/vaka/                                  = anthropic /news dizini
   yazi   /m/vaka/recla-geo · /m/vaka/zincir · /m/beyin · /m/cevaplar = anthropic yazı sayfası
   hukuk  /m/iletisim · /m/kvkk · /m/gizlilik · /m/kosullar = anthropic hukuk/politika sayfası (/legal/privacy)
-  sirket /m/yatirimci                              = anthropic şirket sayfası (/company)
+  sirket /m/yatirimci · /m/hakkimizda              = anthropic şirket sayfası (/company)
   liste  /m/robots/hareket · /m/robots/araclar-listesi (canlı /robots/kadro; /m/robots/kadro dolu) = /news liste kalıbı
   log    /m/robots/<rol>/log (canlıdaki her rol)     = tek ortak kayıt kalıbı
 
@@ -68,6 +68,7 @@ SAYFALAR = [
     ("m/gizlilik/index.html", "gizlilik.html", "hukuk"),
     ("m/kosullar/index.html", "kosullar.html", "hukuk"),
     ("m/yatirimci/index.html", "yatirimci.html", "sirket"),
+    ("m/hakkimizda/index.html", "hakkimizda.html", "sirket"),   # son tur AĞIR 1 (şef 8 Eki): canlı BİREBİR, /company kalıbı
     ("m/robots/hareket/index.html", "robots/hareket/index.html", "liste"),
     ("m/robots/araclar-listesi/index.html", "robots/kadro/index.html", "liste"),
 ] + [(f"m/robots/{r}/log/index.html", f"robots/{r}/log/index.html", "log") for r in loglar()] \
@@ -331,6 +332,22 @@ def sirket_govde(par):
 {par["disari"]}"""
 
 
+def sirket_legal_govde(par):
+    """/company kalıbı, kaynağı rc-legal iskeletli canlı sayfa (/hakkimizda · son tur AĞIR 1): öğeler AYNEN, yalnız sarmalanır —
+    h1 + alt satır = hero bölümü (giriş), her h2 kendi bölümünü açar (ince çizgili), Kaynak İzi açıklaması (rc-iz) en sonda ayrı."""
+    g = par["ic"]
+    iz = oge(g, r'<section class="rc-iz"') if '<section class="rc-iz"' in g else ""
+    if iz:
+        g = g.replace(iz, "", 1)
+    parca = re.split(r"(?=<h2\b)", g)
+    if "<h1" not in parca[0] or len(parca) < 2:
+        raise Dur("sirket (rc-legal): h1/h2 bölümleri bulunamadı")
+    bol = [f'<section class="hero">{parca[0].strip()}</section>'] + [f"<section>{x.strip()}</section>" for x in parca[1:]]
+    return f"""<main class="m-ana m-ek-canli m-ek-sirket m-ek-sirket-legal" id="m-ana">
+  <div class="m-ek-kap">{"".join(bol)}{iz}</div>
+</main>"""
+
+
 def liste_govde(par, kalip):
     """/news liste kalıbı: Newsroom başlığı (sayfanın kendi h1'i) · ince çizgi · bölümler. Kayıt (log) sayfaları aynı kalıbın tek ortak hâli."""
     bol = par["bolumler"]
@@ -404,6 +421,10 @@ KATMAN = {
 .m-ek-sirket h1{margin:0;font:700 23px/27.6px var(--m-sans);color:var(--m-murekkep);text-align:left}   /* denetim AĞIR 2: metin 112 harf (anthropic 33); 32 px'te 8 satır → anthropic başlık-4 ölçüsü 23/27,6 */
 .m-ek-sirket :is(.kart,.kosu,.karne,.soru,.canli,.kapanis,details.tik){margin:16px 0 0;padding:16px 0 0;background:none;box-shadow:none;border-radius:0;border:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}   /* denetim: /company düz akış, kart yok */
 .m-ek-sirket section.hero p{font:400 19px/29.45px var(--m-sans)}
+.m-ek-sirket-legal h1{font-size:32px;line-height:35.2px}   /* /hakkimizda: kısa başlık (10 harf) → anthropic /company h1 32/35,2 */
+.m-ek-sirket-legal section.hero p.rc-legal__sub{margin:20px 0 0}
+.m-ek-sirket-legal .rc-legal__company{margin:0;padding:0;border:0;background:none;border-radius:0;font:400 16px/21px var(--m-sans)}
+.m-ek-sirket-legal ul{margin:0 0 16px;padding-left:21px;list-style:disc}
 .m-ek-sirket h2{margin:0 0 16px;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
 .m-ek-sirket h3{margin:24px 0 8px;font:600 20px/24px var(--m-sans);color:var(--m-murekkep)}
 .m-ek-sirket :is(p,li,dd,td){font:400 16px/21px var(--m-sans);color:var(--m-murekkep)}
@@ -530,6 +551,8 @@ def kaynak_izi(t, h, hedef):
     if "<code class=\"k\"" not in h:
         return h, ""
     kaynak = t
+    if '<main class="sayfa"' not in t and 'href="/assets/legal.css"' in t:   # rc-legal sayfa: .k kuralları satır içi, değişkenleri legal.css :root'ta
+        kaynak = t + "\n<style>" + canli("assets/legal.css") + "</style>"
     if re.search(km.KOD_ISARET, h):
         h = re.sub(km.KOD_ISARET, r'<code class="k">\1</code>', h)
         for a_, b_ in km.LEJANT_ESKI:
@@ -555,9 +578,10 @@ def bas(hedef, kaynak_yol, kalip, kab):
         t = (KOK / kaynak_yol[4:]).read_text(encoding="utf-8")
     else:
         t = canli(kaynak_yol)
-    if kalip == "hukuk":
+    legal = kalip == "hukuk" or (kalip == "sirket" and '<main class="sayfa"' not in t)   # /hakkimizda canlıda rc-legal iskeletli
+    if legal:
         par = ayristir_hukuk(t)
-        govde = hukuk_govde(par)
+        govde = hukuk_govde(par) if kalip == "hukuk" else sirket_legal_govde(par)
         canli_css = canli("assets/legal.css")
         betikler = []
     else:
@@ -610,7 +634,7 @@ def _say(h):
 
 
 def icerik_canli(t, kalip, beyin):
-    if kalip == "hukuk":
+    if kalip == "hukuk" or (kalip == "sirket" and '<main class="sayfa"' not in t):
         return ic(oge(t, r"<main\b"))
     main = oge(t, r'<main class="sayfa"')
     main = main.replace(oge(main, r'<header class="ust'), "", 1)
