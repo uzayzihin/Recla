@@ -420,7 +420,7 @@ KATMAN = {
 .m-ek-sirket section::before{content:"";display:block;padding-bottom:32px;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
 .m-ek-sirket section.hero{padding-top:64px}
 .m-ek-sirket section.hero::before{display:none}
-.m-ek-sirket h1{margin:0;font:700 23px/27.6px var(--m-sans);color:var(--m-murekkep);text-align:left}   /* denetim AĞIR 2: metin 112 harf (anthropic 33); 32 px'te 8 satır → anthropic başlık-4 ölçüsü 23/27,6 */
+.m-ek-sirket h1{margin:0;font:700 32px/35.2px var(--m-sans);color:var(--m-murekkep);text-align:left}   /* anthropic /company h1 32/35,2 (şef 8 Eki: kullanıcı onaylı kısa H1 "Stratejik Nişan'la…" geldi; 23/27,6 eski 112 harflik metnin uyarlamasıydı) · i15 2 satır, SE 3 satır */
 .m-ek-sirket :is(.kart,.kosu,.karne,.soru,.canli,.kapanis,details.tik){margin:16px 0 0;padding:16px 0 0;background:none;box-shadow:none;border-radius:0;border:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}   /* denetim: /company düz akış, kart yok */
 .m-ek-sirket section.hero p{font:400 19px/29.45px var(--m-sans)}
 .m-ek-sirket-legal h1{font-size:32px;line-height:35.2px}   /* /hakkimizda: kısa başlık (10 harf) → anthropic /company h1 32/35,2 */
