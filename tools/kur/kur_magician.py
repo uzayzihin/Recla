@@ -1906,7 +1906,8 @@ AD_OZNITELIK = re.compile(r'((?:title|alt|aria-label|content|placeholder|data-tr
 
 
 def _ad_kurallar(hedef, dil):
-    return [(d, y) for k in AD_KATEGORI for s_, dl, d, y in ad_kural.KURALLAR[k] if (s_ is None or s_ == hedef) and (dl is None or dl == dil)]
+    return [(d, y) for k in AD_KATEGORI for s_, dl, d, y in ad_kural.KURALLAR[k]
+            if (s_ is None or s_ == hedef or (isinstance(s_, tuple) and hedef in s_)) and (dl is None or dl == dil)]
 
 
 def _ad_uygula(t, kur):
@@ -1915,11 +1916,14 @@ def _ad_uygula(t, kur):
     return t
 
 
-def ad_donustur(h, hedef):
+def ad_donustur(h, hedef, dil=None):
     if not AD_KATEGORI:
         return h
+    for k in AD_KATEGORI:
+        f_ = getattr(ad_kural, "SAYFA_ISLEV", {}).get(k, {}).get(hedef)
+        h = f_(h) if f_ else h
     m = re.search(r'<html lang="(\w+)"', h)
-    dil = m.group(1) if m else "tr"
+    dil = dil or (m.group(1) if m else "tr")
     tr_k, en_k = _ad_kurallar(hedef, "tr"), _ad_kurallar(hedef, "en")
     sayfa_k = tr_k if dil == "tr" else en_k
     if not (tr_k or en_k):

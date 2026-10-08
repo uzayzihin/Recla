@@ -75,4 +75,49 @@ KAYNAK = [
     (YT, None, R(r"^MarketsandMarkets · Grand View Research$"), "ticari araştırma şirketleri"),
 ]
 
-KURALLAR = {"kampus": KAMPUS, "kaynak": KAYNAK}
+# 4 · RAKİP / ÖLÇÜM FİRMALARI ANONİM (31-RECLA-NEDIR: SM akışın yönünü kontrol eder; rakip adı dikkati rakibe çevirir [TÜRETİLDİ]).
+# Üç sayfada tek eşleme (sayfalar arası aynı harf); sayılar ve sonuçlar aynı. Çok firmalı ölçüm hücresi "N firma" olur (SAYFA_ISLEV).
+VG = "m/vaka/recla-geo/index.html"
+GA = "m/cevap/geo-araclari-ve-hizmetleri-karsilastirma/index.html"
+FIRMA = [   # (desen gövdesi, harf) · uzun yazım önce
+    (r"Semrush AI Visibility", "C"), (r"Otterly\.(?:AI|ai)", "B"), (r"Profound", "A"), (r"Semrush", "C"), (r"Peec AI", "D"),
+    (r"Vayes Digital|Vayes", "E"), (r"Webtures", "F"), (r"Ahrefs", "G"), (r"Zeo Agency|Zeo", "H"), (r"Canva AI|Canva", "I"),
+    (r"Reclaim\.ai", "J"), (r"Reco \(reco\.ai\)", "K"), (r"Rekla\.(?:AI|ai)", "L"), (r"Clients\.ai", "M"), (r"Relevance AI", "N")]
+AJANS = [(r"ARGEO", "A"), (r"The Rank Collective", "B"), (r"Tasaahil", "C"), (r"Remova Tech", "D")]
+SINIR_ON, SINIR_SON = r"(?<![\w.])", r"(?![\w])"
+LL = "m/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend/index.html"
+RAKIP = [
+    (LL, "tr", R(r"Rekla\.ai ile Reclaim\.ai'ı önerdi"), "Firma L ile Firma J'yi önerdi"),
+    (LL, "tr", R(r"Rekla\.AI'a eşledi"), "Firma L'ye eşledi"),
+    # Türkçe ek: "Semrush'ın" → "Firma C'nin"; İngilizce iyelik: "Semrush's" → "Firm C's"
+    ((VG, GA), "tr", R(SINIR_ON + r"Semrush'ın AI Visibility paketi"), "Firma C'nin paketi"),
+    ((VG, GA), "tr", R(SINIR_ON + r"Semrush'ın"), "Firma C'nin"),
+    ((VG, GA), "en", R(SINIR_ON + r"Semrush's AI Visibility plan"), "Firm C's plan"),
+    ((VG, GA), "en", R(SINIR_ON + r"Semrush's"), "Firm C's"),
+]
+for _d, _h in FIRMA:
+    RAKIP.append(((VG, GA, LL), "tr", R(SINIR_ON + r"(?:" + _d + r")" + SINIR_SON), "Firma " + _h))
+    RAKIP.append(((VG, GA, LL), "en", R(SINIR_ON + r"(?:" + _d + r")" + SINIR_SON), "Firm " + _h))
+for _d, _h in AJANS:
+    RAKIP.append((IS, "tr", R(SINIR_ON + _d + SINIR_SON), "Ajans " + _h))
+    RAKIP.append((IS, "en", R(SINIR_ON + _d + SINIR_SON), "Agency " + _h))
+OKUNDU_RAKIP = (r"(?:www\.)?(?:tryprofound\.com|otterly\.ai|semrush\.com|peec\.ai|argeo\.ai|therankcollective\.com|tasaahil\.com|"
+                r"removatech\.com)[^<\s]*")
+RAKIP += [((GA, IS), "tr", BAG(OKUNDU_RAKIP), "kaynak sayfa"), ((GA, IS), "en", BAG(OKUNDU_RAKIP), "source page"),
+          (VG, "tr", R(r", yazımlar parantezde;"), ";"), (VG, "en", R(r", with the spellings in brackets;"), ";")]
+
+
+def _firma_hucre(h):
+    """100 soru tablosu: "Cevapta sayılan firmalar" hücresi adsız sayı olur (sonuç aynı)."""
+    def say(m):
+        ic = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+        if not ic or ic in ("—", "-") or "data-i18n" in m.group(2):   # "firma yok" hücresi aynen
+            return m.group(0)
+        return m.group(1) + f"{len([x for x in ic.split(',') if x.strip()])} firma" + m.group(3)
+    h = re.sub(r'(<td data-etiket="Cevapta sayılan firmalar"><span>)((?:(?!</td>).)*?)(</span></td>)', say, h, flags=re.S)
+    return re.sub(r'(?<= \()<span data-i18n="c\d+">yazımlar: </span>[^<]*\)', ")", h).replace(" ()", "")
+
+
+SAYFA_ISLEV = {"rakip": {VG: _firma_hucre}}
+
+KURALLAR = {"kampus": KAMPUS, "kaynak": KAYNAK, "rakip": RAKIP}
