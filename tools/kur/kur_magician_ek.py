@@ -744,6 +744,7 @@ def main():
             print(f"sayfa {len(rapor)} · içerik kaybı olan {kayip}")
             return 1 if kayip else 0
         sayfalar = {KOK / h: bas(h, k, kl, kab) for h, k, kl in SAYFALAR}
+        sayfalar.update(km.EK_DOSYA)   # hizlandir'in içerik adresli yan dosyaları (/m/_dil/<özet>.js)
     except Dur as e:
         print(f"DUR · {e}")
         return 2

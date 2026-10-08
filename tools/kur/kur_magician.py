@@ -967,6 +967,73 @@ def _surum(yol):
     return hashlib.sha1((KOK / yol).read_bytes()).hexdigest()[:8]
 
 
+# tur 2 (şef 8 Eki "canlıdan da hızlı"): sayfaya göre kırpma — davranış aynı
+# 5 satır içi stil (magician.css · canlı kapsam · kalıp · beyin): yorumlar atılır; bir kural, seçicisindeki ZORUNLU sınıf/kimliklerin
+#   hepsi sayfanın HTML'inde ya da yüklediği betiklerde (magician.js · beyin.js · robot-mod.js · prototip-form.js · satır içi) geçiyorsa kalır
+#   (PurgeCSS yöntemi; :is/:not/:where/:has içi ve [öznitelik] zorunlu sayılmaz; @keyframes/@font-face hep kalır). Sınıflar betiklerde tam
+#   adla eklendiği için (classList.add("m-kilit") …) içerik taraması onları görür.
+# 6 Kaynak İzi sözlükleri (RC_KIMLIK · RC_SOZ): yalnız sayfada geçen kimlikler (+ "CS" yedeği); canlı betik aynı.
+# 7 i18n sözlüğü (TR · EN): içerik adresli dosya /m/_dil/<özet>.js; yalnız dil düğmesinde yüklenir. Kayıtlı dil EN ise ilk boyadan önce
+#   eşzamanlı (document.write) yüklenir → EN'de ilk ekran eskisi gibi. Sözlük kodu (uygula) aynı, yalnız yüklemeyi bekleyen sarmalayıcı.
+EK_DOSYA = {}
+_KIRP_BETIK = ["assets/magician.js", "beyin/beyin.js", "prototip/robot-mod.js", "teshis/prototip-form.js"]
+
+
+def _css_bloklar(css):
+    out, i, n = [], 0, len(css)
+    while i < n:
+        j = css.find("{", i)
+        if j < 0:
+            break
+        d, k = 0, j
+        while k < n:
+            if css[k] == "{": d += 1
+            elif css[k] == "}":
+                d -= 1
+                if d == 0: break
+            k += 1
+        out.append((css[i:j].strip(), css[j + 1:k]))
+        i = k + 1
+    return out
+
+
+def _zorunlu(sec):
+    s = re.sub(r"\[[^\]]*\]", "", sec)
+    while True:
+        t = re.sub(r"\([^()]*\)", "", s)
+        if t == s: break
+        s = t
+    return set(re.findall(r"[.#](-?[A-Za-z_][\w-]*)", s))
+
+
+def css_kirp(css, icerik):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    ob = {}
+    def var(t):
+        if t not in ob:
+            ob[t] = re.search(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", icerik) is not None
+        return ob[t]
+    def tara(c):
+        out = []
+        for bas, ic_ in _css_bloklar(c):
+            if bas.startswith(("@media", "@supports")):
+                alt = tara(ic_)
+                if alt: out.append(bas + "{" + alt + "}")
+            elif bas.startswith("@"):
+                out.append(bas + "{" + ic_ + "}")
+            else:
+                tut = [x.strip() for x in bas.split(",") if all(var(t) for t in _zorunlu(x))]
+                if tut: out.append(",".join(tut) + "{" + ic_.strip() + "}")
+        return "".join(out)
+    return tara(css)
+
+
+def _json_al(h, bas):
+    i = h.index(bas) + len(bas)
+    o, son = json.JSONDecoder().raw_decode(h, i)
+    return o, i, son
+
+
 def hizlandir(h):
     if "data-m-vitrin" not in h:
         h = re.sub(r'<script src="/assets/gsap/[^"]+" defer></script>\n?', "", h)
@@ -979,6 +1046,42 @@ def hizlandir(h):
         if "</style" in css:
             raise Dur("magician.css içinde </style")
         h = h.replace(lnk, '<style data-kaynak="assets/magician.css">' + css + "</style>", 1)
+    # 6 Kaynak İzi sözlükleri: sayfada geçen kimlikler
+    if "window.RC_KIMLIK = {" in h:
+        adlar = [ad for ad in ("window.RC_KIMLIK = ", "window.RC_SOZ = ") if ad in h]
+        dis = h
+        for ad in adlar:   # tarama iki sözlüğün dışında (biri ötekinin kimliklerini taşır)
+            _, i, son = _json_al(dis, ad)
+            dis = dis[:i] + "{}" + dis[son:]
+        for ad in adlar:
+            o, i, son = _json_al(h, ad)
+            o2 = {k: v for k, v in o.items() if k == "CS" or k in dis}
+            h = h[:i] + json.dumps(o2, ensure_ascii=False) + h[son:]
+    # 7 i18n sözlüğü dışarı, tembel
+    m = re.search(r"<script>\s*\(function\(\)\{\s*var TR=\{", h)
+    if m and "function uygula(l){ var d=l===\"en\"?EN:TR;" in h[m.start():m.start() + 400000]:
+        bas_i = h.index("var TR=", m.start())
+        tr, s1 = json.JSONDecoder().raw_decode(h, bas_i + len("var TR="))
+        if h[s1:s1 + 5] != ", EN=":
+            raise Dur("i18n: TR'den sonra EN yok")
+        en, s2 = json.JSONDecoder().raw_decode(h, s1 + 5)
+        veri = "[" + json.dumps(tr, ensure_ascii=False) + "," + json.dumps(en, ensure_ascii=False) + "]"
+        oz = __import__("hashlib").sha1(veri.encode()).hexdigest()[:10]
+        govde = "(window.__rcDil=window.__rcDil||{})[" + json.dumps(oz) + "]=" + veri + ";\n"
+        EK_DOSYA[KOK / "m" / "_dil" / f"{oz}.js"] = govde
+        yol = f"/m/_dil/{oz}.js"
+        on = ('<script>try{if(localStorage.getItem("rc-dil")==="en")document.write(\'<script src="' + yol + '"><\\/script>\')}catch(e){}</script>\n')
+        sar = ('var TR={}, EN={}; function sozluk(f){ var d=window.__rcDil&&window.__rcDil["' + oz + '"]; if(d){ if(!sozluk.ok){ Object.assign(TR,d[0]); Object.assign(EN,d[1]); sozluk.ok=1; } return f(); }'
+               ' (sozluk.bek=sozluk.bek||[]).push(f); if(sozluk.bek.length>1) return; var s=document.createElement("script"); s.src="' + yol + '";'
+               ' s.onload=function(){ sozluk(function(){}); sozluk.bek.splice(0).forEach(function(g){ g(); }); }; document.head.appendChild(s); }'
+               ' function uygula(l){ sozluk(function(){ uygula0(l); }); }')
+        h = h[:m.start()] + on + h[m.start():bas_i] + sar + h[s2 + 1:]
+        h = h.replace('function uygula(l){ var d=l==="en"?EN:TR;', 'function uygula0(l){ var d=l==="en"?EN:TR;', 1)
+    # 5 satır içi stiller: yorumsuz + sayfaya göre kırpılmış
+    icerik = re.sub(r"<style\b.*?</style>", " ", h, flags=re.S) + "".join((KOK / y).read_text(encoding="utf-8") for y in _KIRP_BETIK if f"/{y}" in h or y == "assets/magician.js" or (y == "prototip/robot-mod.js" and "/beyin/beyin.js" in h))
+    def kirp_blok(m_):
+        return m_.group(1) + css_kirp(m_.group(2), icerik) + "</style>"
+    h = re.sub(r'(<style data-(?:kaynak="(?:assets/magician\.css|canli-kapsam|anthropic-kalip)"|beyin="dal")>)(.*?)</style>', kirp_blok, h, flags=re.S)
     for yol in HIZ_SURUM:
         for oz in ("src", "href"):
             h = h.replace(f'{oz}="/{yol}"', f'{oz}="/{yol}?v={_surum(yol)}"')
@@ -1282,6 +1385,7 @@ def main():
     except Dur as e:
         print(f"DUR · {e}")
         return 2
+    sayfalar.update(EK_DOSYA)   # hizlandir'in içerik adresli yan dosyaları (/m/_dil/<özet>.js)
     degisen = [y for y, h in sayfalar.items() if not y.exists() or y.read_text(encoding="utf-8") != h]
     if sina:
         print(f"değişecek {len(degisen)}")
