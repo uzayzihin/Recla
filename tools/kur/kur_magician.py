@@ -864,7 +864,8 @@ K_YER_SAPMA = 'var u=document.querySelector("[data-m-cubuk]"); if(r.top-(u?Math.
 def canli_k_stil(kaynak, kap=()):
     st = "\n".join(re.findall(r"<style\b[^>]*>(.*?)</style>", kaynak, re.S))
     # kap: çipi taşıyan kabın canlı kuralları (seçici birebir eşitse aynen alınır; /vaka · şef 8 Eki)
-    k_mi = lambda sec: sec in kap or any(re.search(r"\.k(?![\w-])|\.k-balon", s_) for s_ in sec.split(","))
+    # "…*" ile biten kap girdisi: seçicide geçen her kural (ör. .vaka-tablo* → tablo kuralları, @media içindekiler dahil)
+    k_mi = lambda sec: sec in kap or any(k_.endswith("*") and k_[:-1] in sec for k_ in kap) or any(re.search(r"\.k(?![\w-])|\.k-balon", s_) for s_ in sec.split(","))
     def tara(css):
         out, i = [], 0
         while True:
@@ -901,7 +902,7 @@ def canli_k_stil(kaynak, kap=()):
     return '<style data-kaynak-izi="canli">:root{' + "".join(degisken) + "}\n" + "\n".join(kurallar) + "\n</style>", kurallar
 
 
-VAKA_KAP = (".vaka-rozet", ".vaka-lejant", ".rozetli", ".hero .alt")   # canlı /vaka: rozet flex (çip blok h19) · lejant 13,5 px soluk · rozetli · hero'da alta açılan balona da işleyen .hero .alt
+VAKA_KAP = (".vaka-rozet", ".vaka-lejant", ".rozetli", ".hero .alt", ".vaka-tablo*")   # .vaka-tablo*: canlı tablo kart düzeni birebir (şef 8 Eki)   # canlı /vaka: rozet flex (çip blok h19) · lejant 13,5 px soluk · rozetli · hero'da alta açılan balona da işleyen .hero .alt
 # canlıda bu iki kaba miras/sıfırlamadan gelen değerler (canlı p{margin:0} · body line-height:1.55 · sola yaslı);
 # canlı kurallardan ÖNCE, eşit özgüllükle (:where) → canlı kuralın kendi değeri (rozet margin-bottom · lejant margin-top) kazanır
 VAKA_KOPRU = ":where(.m-yazi) .vaka-rozet,:where(.m-yazi) .vaka-lejant{margin:0;line-height:1.55;text-align:left}"

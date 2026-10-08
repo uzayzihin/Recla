@@ -9,7 +9,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/magician.css">
-<style data-kaynak-izi="canli">:root{--cip:#EFEDE7;--cip2:#ECEAE3;--golge-buyuk:0 6px 20px rgba(0,0,0,.14);--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;--murekkep:#1E1D1A;--pill:#1C1B18;--pill-yazi:#F6F4EF;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;--soluk:#5B564F;--vurgu:#C85A3A;--vurgu-acik:#F3DCD3;--vurgu-metin:#A03F24;}
+<style data-kaynak-izi="canli">:root{--cip:#EFEDE7;--cip2:#ECEAE3;--cizgi:rgba(30,29,26,.10);--golge:0 2px 14px rgba(0,0,0,.07);--golge-buyuk:0 6px 20px rgba(0,0,0,.14);--kart:#FCFBF8;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;--murekkep:#1E1D1A;--pill:#1C1B18;--pill-yazi:#F6F4EF;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;--soluk:#5B564F;--vurgu:#C85A3A;--vurgu-acik:#F3DCD3;--vurgu-metin:#A03F24;}
 :where(.m-yazi) .vaka-rozet,:where(.m-yazi) .vaka-lejant{margin:0;line-height:1.55;text-align:left}
 .k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
 .k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
@@ -28,6 +28,13 @@
 .hero .alt{font-size:17px;line-height:1.55;max-width:56ch}
 .vaka-rozet{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:14.5px;color:var(--soluk);margin-bottom:14px}
 .vaka-lejant{margin-top:14px;font-size:13.5px;line-height:1.55;color:var(--soluk)}
+.vaka-tablo{width:100%;margin-top:14px;border-collapse:separate;border-spacing:0;background:var(--kart);border-radius:18px;box-shadow:var(--golge);font-size:14.5px;line-height:1.5;font-variant-numeric:tabular-nums}
+.vaka-tablo th,.vaka-tablo td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--cizgi);overflow-wrap:break-word}
+.vaka-tablo th{color:var(--soluk);font-weight:600;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;border-top:0}
+.vaka-tablo td.ders{white-space:nowrap}
+@media (min-width:1120px){.vaka-tablo.genis{width:960px;margin-left:-160px}}
+@media (max-width:1119px){.vaka-tablo.genis,.vaka-tablo.genis tbody,.vaka-tablo.genis tr,.vaka-tablo.genis td{display:block;width:auto}.vaka-tablo.genis{background:transparent;box-shadow:none;border-radius:0}.vaka-tablo.genis thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}.vaka-tablo.genis thead tr,.vaka-tablo.genis th{display:block;padding:0;border:0}.vaka-tablo.genis tr{background:var(--kart);border-radius:18px;box-shadow:var(--golge);padding:4px 16px;margin-top:10px}.vaka-tablo.genis td{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:2px 12px;padding:9px 0;border-top:1px solid var(--cizgi);overflow-wrap:anywhere}.vaka-tablo.genis tr > td:first-child{border-top:0}.vaka-tablo.genis td::before{content:attr(data-etiket);color:var(--soluk);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding-top:3px}.vaka-tablo.genis td.ders{white-space:normal}.vaka-tablo.genis td.uzun{display:block}.vaka-tablo.genis td.uzun::before{display:block;padding:0 0 2px}}
+@media (max-width:640px){.vaka-tablo,.vaka-tablo tbody,.vaka-tablo tr,.vaka-tablo td{display:block;width:auto}.vaka-tablo{background:transparent;box-shadow:none;border-radius:0}.vaka-tablo thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}.vaka-tablo thead tr,.vaka-tablo th{display:block;padding:0;border:0}.vaka-tablo tr{background:var(--kart);border-radius:18px;box-shadow:var(--golge);padding:4px 16px;margin-top:10px}.vaka-tablo td{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:2px 12px;padding:9px 0;border-top:1px solid var(--cizgi);overflow-wrap:anywhere}.vaka-tablo tr > td:first-child{border-top:0}.vaka-tablo td::before{content:attr(data-etiket);color:var(--soluk);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding-top:3px}.vaka-tablo td.ders{white-space:normal}.vaka-tablo td.uzun{display:block}.vaka-tablo td.uzun::before{display:block;padding:0 0 2px}}
 </style>
 </head>
 <body class="m-govde">

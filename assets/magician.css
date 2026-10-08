@@ -617,14 +617,7 @@ html.m-kilit .h-cubuk{box-shadow:0 var(--h-ince) 0 var(--h-cizgi)}
 .m-yazi-yol nav.iz ol{display:flex;flex-wrap:wrap;gap:4px 8px;margin:0;padding:0;list-style:none;font:400 13px/18px var(--m-sans)}
 .m-yazi-yol nav.iz li:not(:last-child)::after{content:"/";margin-left:8px;color:var(--h-soluk)}
 .m-yazi-yol nav.iz a{color:var(--h-soluk);text-decoration:none}
-/* vaka tabloları: dar ekranda satır-kart (canlı hücreler data-etiket taşır) → kesik metin 0 */
-@media (max-width:640px){
-  .m-yazi .vaka-tablo thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .m-yazi .vaka-tablo,.m-yazi .vaka-tablo tbody,.m-yazi .vaka-tablo tr{display:block;width:100%}
-  .m-yazi .vaka-tablo tr{padding:12px 0;border-bottom:var(--h-ince) solid var(--h-cizgi)}
-  .m-yazi .vaka-tablo td{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:12px;width:100%;padding:4px 0;border:0;font:400 15px/20px var(--m-sans);overflow-wrap:anywhere}
-  .m-yazi .vaka-tablo td::before{content:attr(data-etiket);font:600 13px/18px var(--m-sans);color:var(--h-soluk)}
-}
+/* vaka tabloları: canlı .vaka-tablo kuralları sayfaya birebir taşınır (kur_magician VAKA_KAP · şef 8 Eki); kendi uyarlama 0 */
 /* şef /m/ son düzeltme (2): vitrin düğmesi solarak belirir — hap görünümü düğmenin kendisinde (solma hedefi = düğme; ok sözde öğe, beyin.js metni yeniden yazsa da kalır) */
 .m-vitrin-dugme{display:block;padding:0;border:0;background:none}
 .m-vitrin-dugme .beyin-dugme{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid var(--m-fildisi-acik);border-radius:var(--m-r);background:var(--m-fildisi-acik);color:var(--m-murekkep);font:400 15px/20px var(--m-sans)}
@@ -633,7 +626,6 @@ html.m-kilit .h-cubuk{box-shadow:0 var(--h-ince) 0 var(--h-cizgi)}
    (referansta 15/21 olan liste başlığı, Newsroom etiketi, tarih, kategori, ilgili özet 15/20 kalır) */
 .m-n-bos[hidden],.m-haber [hidden]{display:none!important}
 .m-n-govde{font:400 17px/22px var(--m-sans)}
-@media (max-width:640px){.m-yazi .vaka-tablo td{font:400 17px/22px var(--m-sans)}}
 /* soğuk göz 8. tur ek: "Daha fazla" altı — gövde (anlatım cümlesi) 17/22 · referansın küçük yuvası (etiket, ad, durum, sayaç, rozet, özet başlığı, bağ satırı) 15/20 · künye 13/18
    eşleme tablosu: SONUC § "/robots Daha fazla boy eşlemesi" */
 .m-n-devam :is(p.duz,p.aciklama,p.robot-is,p.alt,p.altyazi,p.hk-alt),.m-n-devam .durustluk p,.m-n-devam .rol>p:not(.sayac),.m-n-devam ol.rk>li,.m-n-devam dd,.m-n-devam .sistem .not{font:400 17px/22px var(--m-sans)}
