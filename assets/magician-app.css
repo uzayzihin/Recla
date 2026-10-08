@@ -6,7 +6,8 @@
    Referans boyu → iOS: satır 14/21 → 15/20 · grup başlığı 13/16 → 13/18 · selam serif 24/28,8 → 22/28 · editör 16/22 → 17/22 (≥16, iOS yakınlaştırma yok)
    · alt araç 13/19 → 13/18 · yanıt 15/22 → 15/20 · balon 15/20 · sayfa satırı 15/22 → 15/20 · Projects 24/32 → 22/28. */
 :root{
-  --a-sans:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
+  --a-sans:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;   /* kullanıcı 8 Eki 05:0x: tek iPhone sistem fontu */
+  --a-mono:ui-monospace,"SF Mono",SFMono-Regular,monospace;   /* kod ve kodumsu yazılar: SF Mono */
   --a-zemin:#fcfcfb; --a-cekmece:#fafaf9; --a-yuzey:#fff; --a-metin:#0b0b0b; --a-ikincil:#52514e; --a-soluk:#898781;
   --a-cizgi:rgba(11,11,11,.1); --a-alfa1:rgba(11,11,11,.05); --a-alfa3:rgba(11,11,11,.2); --a-secili:#edece8; --a-ustune:#f0efec;
   --a-kil:#d97757; --a-kil-koyu:#c6613f; --a-koyu-dugme:#0b0b0b; --a-koyu-dugme-yazi:#fff;
@@ -211,7 +212,7 @@ html.a-kok,html.a-kok body{height:100%;overflow:hidden}
 .a-evre-liste{display:flex;flex-direction:column;border-radius:12px;background:var(--a-yuzey);box-shadow:0 0 0 1px var(--a-cizgi);overflow:hidden}
 .a-evre-satir{display:flex;align-items:baseline;gap:10px;min-height:44px;padding:12px 16px;font:400 15px/20px var(--a-sans);color:var(--a-metin)}
 .a-evre-satir+.a-evre-satir{box-shadow:0 -.5px 0 var(--a-cizgi)}
-.a-evre-kod{flex:none;min-width:36px;font:400 12px/20px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--a-soluk)}
+.a-evre-kod{flex:none;min-width:36px;font:400 12px/20px var(--a-mono);color:var(--a-soluk)}
 .a-iki-satir{flex-direction:column;align-items:stretch;gap:2px}
 .a-iki-satir b{font-weight:600}
 .a-iki-satir span{font-size:13px;line-height:18px;color:var(--a-ikincil)}
@@ -288,7 +289,7 @@ button.a-evre-satir:active{background:var(--a-ustune)}
 .a-h-alt{font:400 13px/18px var(--a-sans);color:var(--a-ikincil)}
 .a-h-q{display:block;font:400 13px/18px var(--a-sans);color:var(--a-ikincil);quotes:"“" "”"}
 .a-h-kaynak{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.a-h-k{display:inline-block;padding:0 5px;border-radius:5px;background:var(--a-alfa1);font:400 11px/18px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--a-ikincil);white-space:nowrap}
+.a-h-k{display:inline-block;padding:0 5px;border-radius:5px;background:var(--a-alfa1);font:400 11px/18px var(--a-mono);color:var(--a-ikincil);white-space:nowrap}
 .a-h-hat{margin-top:16px}
 .a-h-hat b{font:600 15px/20px var(--a-sans)}
 .a-h-hat .a-h-alt{margin-top:2px}
@@ -354,3 +355,7 @@ button.a-evre-satir{width:100%;text-align:left}
 .a-h-pano-bos{aspect-ratio:4/3}
 .a-h-onay+.a-kapi-not{margin-top:12px}
 .a-h-is+.a-h-bos{margin-top:12px}
+/* ── tek yazı tipi (kullanıcı 8 Eki 05:0x "tum sayfalar ve /app de tek bir yazi tipi … iphone sistem fontu · … kod ve kodumsu yazilarda SF MONO"):
+   iki aile — sistem fontu (--a-sans) + SF Mono (--a-mono). Kaynak İzi çip/balon bloğunun --sans/--mono'su da bu ikiliye bağlanır (daha özgül seçici) ── */
+html:root{--sans:var(--a-sans);--mono:var(--a-mono)}
+.a-h-kod{font:400 12px/16px var(--a-mono)}

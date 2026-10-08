@@ -332,7 +332,7 @@
 
   function kartCiz(id) {   // robot kartı = fabrika şablonu cizCekmece() alanları birebir + canlı istatistik (md. 9)
     var r = V.robot_kartlari[id], k = d.querySelector("[data-h-kart-kap]"); if (!r || !k) return; k.textContent = "";
-    k.appendChild(el("span", "a-h-et", r.id + " · " + (r.tur || "belirsiz") + (r.insan ? " · İNSAN anı" : "")));
+    var et = el("span", "a-h-et"); et.appendChild(el("span", "a-h-kod", r.id)); et.appendChild(d.createTextNode(" · " + (r.tur || "belirsiz") + (r.insan ? " · İNSAN anı" : ""))); k.appendChild(et);
     k.appendChild(el("h2", "a-h-kart-ad", r.ad)); k.appendChild(yaz(el("p", "a-h-kart-is"), r.is));
     var c = el("div", "a-h-alan a-h-canli"); c.appendChild(el("span", "a-h-et", "Canlı")); k.appendChild(c);
     var yer = el("p"); yer.appendChild(el("span", "a-evre-no", String(r.evre_sira + 1))); yer.appendChild(d.createTextNode(KAMPUS[r.hat] + " · " + r.evre_ad + " · Adım " + r.adim)); c.appendChild(yer);
