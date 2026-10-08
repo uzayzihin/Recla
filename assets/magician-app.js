@@ -207,12 +207,17 @@
   function dolu(v) { return Array.isArray(v) ? v.length > 0 : v != null && String(v).trim() !== ""; }
   function etiket(m) { return String(m).replace(/sıra derste yok/g, "sıra Kaynak İzinde yok").replace(/ders kapsamıyor/g, "Kaynak İzi kapsamıyor"); }
   // metindeki Kaynak İzi atıfları "(KİMLİK dosya:satır)" → kimlik çipi (dosya adı görünmez)
-  var ATIF = /\b([A-Za-z0-9]{8}|[0-9A-Z]{26}) (?:[0-9]{2}-[A-Za-z0-9-]+(?:\.[a-z0-9]+)?)(?::[0-9][0-9·\-]*)?(?:,\s*:[0-9][0-9\-]*)*/g;
+  var ATIF = /\b([A-Za-z0-9]{8}|[0-9A-Z]{26}) (?:[0-9]{2}-[A-Za-z0-9-]+(?:\.[a-z0-9]+)?|[A-Za-z][\w-]*\.[a-z0-9]+(?:\.[a-z0-9]+)*)(?::[0-9][0-9·\-]*)?(?:,\s*:[0-9][0-9\-]*)*/g;
+  // Kaynak İzi çipi = canlı çip (code.k, kod yazılı; balon index.html'deki canlı betik): yalnız canlı sözlükte 8 karakterlik kodu olan kimlik (şef 8 Eki)
+  function izVar(id) { return !!id && id.length === 8 && !!(window.RC_KIMLIK || {})[id]; }
+  function cip(id) { return izVar(id) ? el("code", "k", id) : null; }
   function yaz(e, m) {
-    m = etiket(m == null ? "" : m); var i = 0, r; ATIF.lastIndex = 0;
-    while ((r = ATIF.exec(m))) { if (r.index > i) e.appendChild(d.createTextNode(m.slice(i, r.index))); e.appendChild(el("code", "a-h-k", r[1])); i = ATIF.lastIndex; }
-    if (i < m.length) e.appendChild(d.createTextNode(m.slice(i))); return e;
+    m = etiket(m == null ? "" : m).replace(ATIF, function (_, id) { return izVar(id) ? "\u0001" + id + "\u0001" : ""; })
+      .replace(/\(\s*[,;·]?\s*\)/g, "").replace(/\(\s*[,;]\s*/g, "(").replace(/\s*[,;]\s*\)/g, ")").replace(/ {2,}/g, " ").replace(/ +([.,;)])/g, "$1");
+    m.split("\u0001").forEach(function (p, j) { if (!p) return; if (j % 2) e.appendChild(cip(p)); else e.appendChild(d.createTextNode(p)); });
+    return e;
   }
+  function cipSatiri(k, ids) { var p = el("p", "a-h-kaynak"); ids.forEach(function (id) { var c = cip(id); if (c) p.appendChild(c); }); if (p.childNodes.length) k.appendChild(p); }
   function baslik(k, m) { k.appendChild(el("h2", "a-grup-bas", m)); }
   function alan(k, et, v) {   // fabrika şablonu alan(): boşsa "uzman söylemiyor"
     var a = el("div", "a-h-alan"); a.appendChild(el("span", "a-h-et", et));
@@ -238,11 +243,10 @@
   function projeAdi(p) { return p.hizmetler.map(hizmetAdi).join(" · "); }
   function evreSayisi(p) { return p.hatlar.reduce(function (t, h) { return t + h.evreler.length; }, 0); }
   function bedel(k, h) {   // anlaşma md. 6-7 · rakam yok (md. 8 son aşama fiyatı YOK)
-    var B = V.bedel_modeli; baslik(k, "Bedel");
+    baslik(k, "Bedel");
     var dl = el("dl", "a-h-dl"); k.appendChild(dl);
-    [["Yapı", B.yapi], ["Harcanan", B.harcanan_kapsami], ["Abonelik", B.abonelik], ["Ödeme", B.odeme_zamani], ["Giriş", B.giris], ["Tutar", "████"]].forEach(function (x) {
-      dl.appendChild(el("dt", null, x[0])); dl.appendChild(yaz(el("dd"), x[1])); });
-    if (h && h.bedel && h.bedel.hizmete_ozel_kib_s2.length) { var p = el("p", "a-h-kaynak"); h.bedel.hizmete_ozel_kib_s2.forEach(function (x) { p.appendChild(el("code", "a-h-k", x.kimlik)); }); k.appendChild(p); }
+    ["Yapı", "Harcanan", "Abonelik", "Ödeme", "Giriş", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); dl.appendChild(el("dd", null, "████")); });
+    if (h && h.bedel) cipSatiri(k, h.bedel.hizmete_ozel_kib_s2.map(function (x) { return x.kimlik; }));
   }
   function canliSatirlar(k, odeme) {   // anlaşma md. 9 · değer null → canlı /app boş durum
     var A = V.robot_karti_alanlari, dl = el("dl", "a-h-dl"); k.appendChild(dl);
@@ -282,7 +286,7 @@
     baslik(k, "İş"); hs.forEach(function (h) {
       var a = el("div", "a-h-is"); a.appendChild(el("b", null, h.ad)); if (h.ders_basligi) a.appendChild(el("span", "a-h-alt", h.ders_basligi));
       if (h.kaynak_izi && h.kaynak_izi.alinti && h.kaynak_izi.tur !== "ADI") { var q = el("q", "a-h-q"); yaz(q, h.kaynak_izi.alinti); a.appendChild(q); }
-      if (h.kaynak_izi && h.kaynak_izi.kimlik) { var c = el("p", "a-h-kaynak"); c.appendChild(el("code", "a-h-k", h.kaynak_izi.kimlik)); a.appendChild(c); }
+      if (h.kaynak_izi && h.kaynak_izi.kimlik) cipSatiri(a, [h.kaynak_izi.kimlik]);
       k.appendChild(a); });
     var sis = [], ara = []; hs.forEach(function (h) { h.sistemler.forEach(function (x) { if (sis.indexOf(x) < 0) sis.push(x); }); h.araclar.forEach(function (x) { if (ara.indexOf(x) < 0) ara.push(x); }); });
     baslik(k, "Sistemler"); if (sis.length) { var sl = satirListe(k); sis.forEach(function (x) { robotSatiri(sl, x); }); } else k.appendChild(el("p", "a-h-bos", US));
@@ -306,7 +310,7 @@
     k.appendChild(el("p", "a-h-ozet", [KAMPUS[h.kampus], h.konum].filter(Boolean).join(" · ")));
     if (h.ders_basligi || (h.kaynak_izi && h.kaynak_izi.kimlik)) { var a = el("div", "a-h-is"); if (h.ders_basligi) a.appendChild(el("span", "a-h-alt", h.ders_basligi));
       if (h.kaynak_izi.alinti && h.kaynak_izi.tur !== "ADI") { var q = el("q", "a-h-q"); yaz(q, h.kaynak_izi.alinti); a.appendChild(q); }
-      if (h.kaynak_izi.kimlik) { var c = el("p", "a-h-kaynak"); c.appendChild(el("code", "a-h-k", h.kaynak_izi.kimlik)); a.appendChild(c); } k.appendChild(a); }
+      if (h.kaynak_izi.kimlik) cipSatiri(a, [h.kaynak_izi.kimlik]); k.appendChild(a); }
     baslik(k, "Projeler"); var pl = V.projeler.filter(function (p) { return p.hizmetler.indexOf(h.id) >= 0; });
     if (pl.length) { var ul = satirListe(k); pl.forEach(function (p) { var li = el("li"), b = el("button", "a-evre-satir a-iki-satir"); b.type = "button"; b.setAttribute("data-h-proje", p.id); b.appendChild(el("b", null, projeAdi(p))); b.appendChild(el("span", null, evreSayisi(p) + " evre · " + p.robot_sayisi + " robot")); li.appendChild(b); ul.appendChild(li); }); }
     else k.appendChild(el("p", "a-h-bos", h.eslesme.durum));
@@ -341,18 +345,21 @@
     alan(k, "Log · ne kaydeder", r.log);
     if (dolu(r.ai_oneri)) alan(k, "Yapay zekâ cevaplarında önerilme", r.ai_oneri);
     var kz = el("div", "a-h-alan"); kz.appendChild(el("span", "a-h-et", "Kaynak izi · " + (r.kaynak || []).length + " an"));
-    (r.kaynak || []).forEach(function (x) { var dt = el("details", "a-h-kz"), sm = el("summary"); sm.appendChild(el("code", "a-h-k", x.kimlik)); sm.appendChild(d.createTextNode(" " + (x.ders || "") + " · " + x.satir)); dt.appendChild(sm); dt.appendChild(yaz(el("q", "a-h-q"), x.alinti)); kz.appendChild(dt); });
+    (r.kaynak || []).forEach(function (x) { var dt = el("details", "a-h-kz"), sm = el("summary"); var c = cip(x.kimlik); if (c) { sm.appendChild(c); sm.appendChild(d.createTextNode(" ")); } sm.appendChild(d.createTextNode((x.ders || "") + " · " + x.satir)); dt.appendChild(sm); dt.appendChild(yaz(el("q", "a-h-q"), x.alinti)); kz.appendChild(dt); });
     k.appendChild(kz); var ku = k.closest(".a-sayfa-kutu"); if (ku) ku.scrollTop = 0;
   }
 
   function baslatCiz(id) {   // md. 5 · md. 7: giriş küçük bedelle, bir sonraki hizmetten önce ödeme · tutar yok · canlı giriş kapısı
     var p = V.projeler.filter(function (x) { return x.id === id; })[0], k = d.querySelector("[data-h-baslat-kap]"); if (!p || !k) return; k.textContent = "";
     k.appendChild(el("h2", "a-h-kart-ad", projeAdi(p)));
-    var B = V.bedel_modeli, dl = el("dl", "a-h-dl"); [["Giriş", B.giris], ["Ödeme", B.odeme_zamani], ["Tutar", "████"]].forEach(function (x) { dl.appendChild(el("dt", null, x[0])); dl.appendChild(el("dd", null, x[1])); }); k.appendChild(dl);
+    var dl = el("dl", "a-h-dl"); ["Giriş", "Ödeme", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); dl.appendChild(el("dd", null, "████")); }); k.appendChild(dl);
     var g = el("a", "a-koyu-dugme a-kapi-dugme", "Google ile devam et"); g.href = "/app"; k.appendChild(g);
     k.appendChild(el("p", "a-kapi-not", BOS_CANLI));
   }
 
+  var nabizIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) { es.forEach(function (x) { if (!x.isIntersecting) return; var c = x.target; nabizIO.unobserve(c);
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; c.classList.add("nabiz"); setTimeout(function () { c.classList.remove("nabiz"); }, 1400); }); }, { threshold: 1, rootMargin: "0px 0px -6% 0px" }) : null;
+  function nabizKur(kok) { if (!nabizIO || !kok) return; [].forEach.call(kok.querySelectorAll("section, .a-h-is, .a-h-alan, .a-h-hat"), function (s) { var c = s.querySelectorAll("code.k"); if (c.length && !c[c.length - 1].getAttribute("data-nabiz")) { c[c.length - 1].setAttribute("data-nabiz", "1"); nabizIO.observe(c[c.length - 1]); } }); }
   function yukle() {
     if (V) return Promise.resolve(V); if (yukleniyor) return yukleniyor;
     yukleniyor = fetch("/assets/app-hizmet.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (v) { V = v; return v; });
@@ -364,6 +371,7 @@
     var once = { ekran: suAnki(), id: d.body.getAttribute("data-h-id") };
     yukle().then(function () {
       if (ekran === "proje") projeCiz(id); else if (ekran === "hizmet") hizmetCiz(id);
+      nabizKur(d.querySelector('[data-ekran="' + ekran + '"]'));
       if (once.ekran !== ekran || once.id !== id) geriYigin.push(once);
       d.body.setAttribute("data-h-id", id || ""); git(ekran);
       [].forEach.call(d.querySelectorAll(".a-satirlar .a-satir"), function (s) { s.classList.toggle("a-secili", s.getAttribute("data-git") === "projeler"); });
@@ -373,7 +381,7 @@
     var t = e.target.closest("[data-git='projeler']"); if (t) { geriYigin = []; yukle().then(projelerCiz); return; }
     t = e.target.closest("button[data-h-proje]"); if (t) { ac("proje", t.getAttribute("data-h-proje")); return; }
     t = e.target.closest("button[data-h-hizmet]"); if (t) { sayfaKapat(true); ac("hizmet", t.getAttribute("data-h-hizmet")); return; }
-    t = e.target.closest("button[data-h-kart]"); if (t) { kartCiz(t.getAttribute("data-h-kart")); sayfaAc("kart"); return; }
+    t = e.target.closest("button[data-h-kart]"); if (t) { kartCiz(t.getAttribute("data-h-kart")); sayfaAc("kart"); setTimeout(function () { nabizKur(d.querySelector("[data-h-kart-kap]")); }, 320); return; }
     t = e.target.closest("button[data-h-baslat]"); if (t) { baslatCiz(t.getAttribute("data-h-baslat")); sayfaAc("baslat"); return; }
     t = e.target.closest("[data-h-geri]"); if (t) { var g = geriYigin.pop() || { ekran: "projeler" };
       if (g.ekran === "proje") projeCiz(g.id); else if (g.ekran === "hizmet") hizmetCiz(g.id); else if (g.ekran === "projeler") yukle().then(projelerCiz);
