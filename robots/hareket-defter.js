@@ -1,6 +1,7 @@
 /* Hareket defteri (0103) · /robots ve /robots/hareket · derlemesiz canlı okuma: /robots/hareket-defter.json (vercel rewrite → anon
    okuyucu robot_hareket_defter_oku). Kaynak izi a0GjG6td · kareler-ocr.jsonl:7568 "Log everything - every action auditable".
-   Sahte canlılık yok: uç yanıt vermezse basılı metin kalır ve "bağlı değil" yazar; yalnız görünür sekmede okur (document.hidden).
+   Sahte canlılık yok: "Canlı" yalnız son yazım ≤ 15 dk ise yazar; daha eskiyse "toplayıcı durdu", uç sonradan yanıt vermezse
+   "bağlantı yok" yazar; hiç bağlanmadıysa basılı metin kalır. Yalnız görünür sekmede okur (document.hidden).
    Satırda yalnız kapalı küme kodu + süzgeçten geçmiş açıklama vardır; komut, yol, içerik, kişi/iş ortağı adı uçta da yok. */
 (function () {
   "use strict";
@@ -9,7 +10,7 @@
   var KIP = KOK.getAttribute("data-hd") === "ozet" ? "ozet" : "tam";
   var UC = "/robots/hareket-defter.json";
   var N = KIP === "ozet" ? 8 : 100;
-  var VERI = null, EK = [], SINIF = null, YUKLENIYOR = false;
+  var VERI = null, EK = [], SINIF = null, YUKLENIYOR = false, KOPUK = false, CANLI_DK = 15;
   var AD = {
     d: { okunan: ["okundu", "read"], yapilan: ["yapıldı", "done"], uretilen: ["üretildi", "produced"],
          reddedilen: ["reddedildi", "refused"], sonucsuz: ["sonucu gelmedi", "no result"], gelen: ["gelen mesaj", "incoming message"] },
@@ -51,6 +52,14 @@
       e.innerHTML = en() ? e.getAttribute("data-hd-en") : e.getAttribute("data-hd-tr");
     });
   }
+  function hesapAd(h, u) {
+    var ad = h ? s(["Hesap ", "Account "]) + h : s(["Başsız", "Headless"]);
+    return u ? s(["Öteki Mac · ", "Other Mac · "]) + ad : ad;
+  }
+  function milyar(n) {
+    var m = Number(n || 0) / 1e9;
+    return (m >= 10 ? m.toFixed(1) : m.toFixed(2)).replace(".", en() ? "." : ",") + s([" milyar", " billion"]);
+  }
   function satir(r) {
     var tur = r.d === "gelen" ? "" : s(AD.s[r.s] || AD.s.diger);
     var ack = r.t ? esc(r.t) : r.g ? '<span class="hk-alt">' + s(["ayrıntı gizli (gizlilik)", "detail hidden (privacy)"]) + "</span>" : "";
@@ -58,6 +67,7 @@
     return '<li class="hk-s"><time datetime="' + esc(r.z) + '"><span class="hk-gun">' + esc(tarih(r.z)) + "</span>"
       + esc(tarih(r.z, true).split(" ").pop()) + '</time><span class="hk-is"><span class="hk-r">' + esc(s(AD.k[r.k]))
       + "</span> " + (ack ? '<span class="hk-alt">' + esc(tur) + " · </span>" + ack : esc(tur))
+      + ' <span class="hk-alt">· ' + esc(hesapAd(r.h, r.u)) + "</span>"
       + ret + '</span><span class="hk-sonuc ' + (AD.dsinif[r.d] || "s-notr") + '">' + esc(s(AD.d[r.d])) + "</span></li>";
   }
   function ciz() {
@@ -66,11 +76,14 @@
     if (!VERI) return;
     var m = VERI.mutabakat || {}, t = VERI.toplam || {};
     var kayip = Math.max(0, (m.dokum || 0) - (m.defter || 0) - (m.bekleyen || 0));
+    var yas = VERI.son_yazim ? (Date.now() - new Date(VERI.son_yazim).getTime()) / 60000 : Infinity;
+    var etiket = !VERI.son_yazim ? "" : KOPUK
+      ? '<span class="hk-durdu">' + s(["Bağlantı yok · son veri ", "No connection · last data "]) + esc(once(VERI.son_yazim)) + "</span> · "
+      : yas <= CANLI_DK
+        ? '<span class="hk-nokta"></span><span class="hk-canli">' + s(["Canlı · son yazım ", "Live · last write "]) + esc(once(VERI.son_yazim)) + "</span> · "
+        : '<span class="hk-durdu">' + s(["Toplayıcı durdu · son yazım ", "Collector stopped · last write "]) + esc(once(VERI.son_yazim)) + "</span> · ";
     if (durum) {
-      durum.innerHTML = (VERI.son_yazim
-        ? '<span class="hk-nokta"></span><span class="hk-canli">' + s(["Canlı · son yazım ", "Live · last write "]) + esc(once(VERI.son_yazim))
-          + "</span> · "
-        : "") + s(["Dökümde ", "In the run logs "]) + "<b>" + sayi(m.dokum) + "</b>" + s([" hareket · defterde ", " actions · in the ledger "])
+      durum.innerHTML = etiket + s(["Dökümde ", "In the run logs "]) + "<b>" + sayi(m.dokum) + "</b>" + s([" hareket · defterde ", " actions · in the ledger "])
         + "<b>" + sayi(m.defter) + "</b>" + (m.bekleyen ? s([" · sonucu bekleyen ", " · awaiting result "]) + sayi(m.bekleyen) : "")
         + s([" · kayıp ", " · lost "]) + "<b>" + sayi(kayip) + " (" + (en() ? yuzde(kayip, m.dokum) + "%" : "%" + yuzde(kayip, m.dokum)) + ")</b>"
         + (t.ilk ? s([" · ilk kayıt ", " · first record "]) + esc(tarih(t.ilk)) : "");
@@ -83,16 +96,33 @@
       }).join(" ") + (t.gizli ? '<span class="hk-alt"> · ' + sayi(t.gizli) + s([" satırın açıklaması gizli (gizlilik)",
         " rows with hidden detail (privacy)"]) + "</span>" : "");
     }
+    var hesap = KOK.querySelector("[data-hd-hesap]");
+    if (hesap && VERI.hesaplar) {
+      hesap.innerHTML = '<table class="hd-tablo"><thead><tr><th>' + s(["Hesap", "Account"]) + "</th><th>" + s(["Kayıp", "Lost"])
+        + "</th><th>" + s(["Araç çağrısı", "Tool calls"]) + "</th><th>" + s(["Jeton", "Model text units"]) + "</th><th>"
+        + s(["Dökümde", "In logs"]) + "</th><th>" + s(["Defterde", "In ledger"]) + "</th></tr></thead><tbody>" + VERI.hesaplar.map(function (h) {
+          var k = Math.max(0, (h.dokum || 0) - (h.defter || 0) - (h.bekleyen || 0));
+          return "<tr><td>" + esc(hesapAd(h.h, h.u)) + "</td><td>" + sayi(k) + " (" + (en() ? yuzde(k, h.dokum) + "%" : "%"
+            + yuzde(k, h.dokum)) + ")</td><td>" + sayi(h.arac) + "</td><td>" + esc(milyar(h.jeton)) + "</td><td>"
+            + sayi(h.dokum) + "</td><td>" + sayi(h.defter) + "</td></tr>";
+        }).join("") + '</tbody></table><p class="hk-alt">' + s([
+          "Hesap = bu bilgisayarda çalışan yapay zekâ hesabı (numara ilk kullanım sırası; e-posta yazılmaz). Başsız = ekransız koşan robot; "
+          + "girdiği hesap dökümde yazmadığı için hesabı ölçülemedi. Öteki Mac = aynı bilgisayardaki öteki kullanıcılar: yalnız sayı, "
+          + "açıklama yayımlanmaz.",
+          "Account = an AI account running on this computer (numbered by first use; no email shown). Headless = a robot run without a "
+          + "screen; its account is not in the run log, so it could not be measured. Other Mac = the other users on the same computer: "
+          + "counts only, no descriptions published."]) + "</p>";
+    }
     var gunluk = KOK.querySelector("[data-hd-gunluk]");
     if (gunluk && VERI.gunluk) {
-      gunluk.innerHTML = '<table class="hd-tablo"><thead><tr><th>' + s(["Gün", "Day"]) + "</th><th>" + s(["Dökümde", "In logs"])
-        + "</th><th>" + s(["Defterde", "In ledger"]) + "</th><th>" + s(["Kayıp", "Lost"]) + "</th><th>" + s(["Okunan", "Read"])
+      gunluk.innerHTML = '<table class="hd-tablo"><thead><tr><th>' + s(["Gün", "Day"]) + "</th><th>" + s(["Kayıp", "Lost"])
+        + "</th><th>" + s(["Dökümde", "In logs"]) + "</th><th>" + s(["Defterde", "In ledger"]) + "</th><th>" + s(["Okunan", "Read"])
         + "</th><th>" + s(["Yapılan", "Done"]) + "</th><th>" + s(["Üretilen", "Produced"]) + "</th><th>" + s(["Reddedilen", "Refused"])
         + "</th></tr></thead><tbody>"
         + VERI.gunluk.map(function (g) {
           var c = g.sinif || {}, k = g.dokum == null ? null : Math.max(0, g.dokum - g.defter - (g.bekleyen || 0));
-          return "<tr><td>" + esc(tarih(g.gun + "T12:00:00Z")) + "</td><td>" + (g.dokum == null ? "·" : sayi(g.dokum)) + "</td><td>"
-            + (g.defter == null ? "·" : sayi(g.defter)) + "</td><td>" + (k == null ? "·" : sayi(k)) + "</td><td>" + sayi(c.okunan)
+          return "<tr><td>" + esc(tarih(g.gun + "T12:00:00Z")) + "</td><td>" + (k == null ? "·" : sayi(k)) + "</td><td>"
+            + (g.dokum == null ? "·" : sayi(g.dokum)) + "</td><td>" + (g.defter == null ? "·" : sayi(g.defter)) + "</td><td>" + sayi(c.okunan)
             + "</td><td>" + sayi(c.yapilan) + "</td><td>" + sayi(c.uretilen) + "</td><td>" + sayi(c.reddedilen) + "</td></tr>";
         }).join("") + "</tbody></table>";
     }
@@ -101,16 +131,18 @@
     var daha = KOK.querySelector("[data-hd-daha]");
     if (daha) daha.hidden = !(VERI.satirlar || []).length;
   }
-  function adres(onceZ) {
-    return UC + "?n=" + N + (onceZ ? "&once=" + encodeURIComponent(onceZ) : "") + (SINIF ? "&sinif=" + SINIF : "");
+  function adres(son) {
+    return UC + "?n=" + N + (son ? "&once=" + encodeURIComponent(son.z) + "&once_i=" + encodeURIComponent(son.i) : "")
+      + (SINIF ? "&sinif=" + SINIF : "");
   }
   function yenile() {
     if (document.hidden || YUKLENIYOR) return;
     YUKLENIYOR = true;
     fetch(adres(), { cache: "no-store" }).then(function (y) { return y.ok ? y.json() : null; }).then(function (d) {
       YUKLENIYOR = false;
-      if (d && d.surum === 1) { VERI = d; EK = []; ciz(); }
-    }).catch(function () { YUKLENIYOR = false; });
+      if (d && d.surum === 1) { VERI = d; EK = []; KOPUK = false; ciz(); }
+      else if (VERI) { KOPUK = true; ciz(); }
+    }).catch(function () { YUKLENIYOR = false; if (VERI) { KOPUK = true; ciz(); } });
   }
   KOK.addEventListener("click", function (e) {
     var b = e.target.closest("[data-hd-sinif]");
@@ -118,7 +150,7 @@
     if (e.target.closest("[data-hd-daha]") && VERI) {
       var hepsi = (VERI.satirlar || []).concat(EK), son = hepsi[hepsi.length - 1];
       if (!son) return;
-      fetch(adres(son.z), { cache: "no-store" }).then(function (y) { return y.ok ? y.json() : null; }).then(function (d) {
+      fetch(adres(son), { cache: "no-store" }).then(function (y) { return y.ok ? y.json() : null; }).then(function (d) {
         if (d && d.satirlar) { EK = EK.concat(d.satirlar); ciz(); }
       }).catch(function () {});
     }
