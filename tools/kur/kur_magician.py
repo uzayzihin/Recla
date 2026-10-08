@@ -1209,7 +1209,24 @@ def yatirimci_cagri(h):
     return h[:son] + f'<section class="m-yat-son">{cagri}</section>' + h[son:]
 
 
+# misyon (kullanıcı onayı 8 Eki, şef aktarımı · SM kalem 9.1): GEO'ya daraltan ilk cümle (k76 + çipi oAsDFGO7) yerine kullanıcının kendi tanımı
+# BİREBİR — Bilinc/orkestra/31-RECLA-NEDIR.md :66 · :68 · :70 (kelime değişmez; EN karşılığı yok → EN'de TR görünür). H1 "Recla'nın misyonu" kalır.
+MISYON_SATIRLAR = ["Recla gerçekte Stratejik Nişan alıyor.",
+                   "Dikkatin ve paranın akışını anlıyor, bu akışın döngüsünü tanımlıyor, o döngünün yolunda konumlanan bir motor kuruyor ve akışın yönünü kontrol ediyor.",
+                   "MONEY IN."]
+
+
+def misyon_metin(h):
+    m = re.search(r'<p class="gorunen"[^>]*><span data-i18n="k76">[^<]*</span> <code class="k">oAsDFGO7</code></p>', h)
+    if not m:
+        raise Dur("misyon ilk cümlesi (k76) bulunamadı")
+    yeni = "".join(f'<p class="gorunen m-misyon-satir">{html_mod.escape(x, quote=False)}</p>' for x in MISYON_SATIRLAR)
+    return h[:m.start()] + yeni + h[m.end():]
+
+
 def onayli_metin(h, hedef):
+    if hedef == "m/misyon/index.html":
+        h = misyon_metin(h)
     if hedef == "m/yatirimci/index.html" and '<section class="hero hero-y"' in h:
         h = yatirimci_cagri(h)
     for (y, k_), yeni in ONAYLI_METIN.items():

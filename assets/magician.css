@@ -772,3 +772,5 @@ html:root:root:root .m-ek-sirket .m-yat-eposta{margin:10px 0 0;font:400 14px/20p
 }
 /* #1 · cevap/vaka ara düğmesi (sayfanın kendi sondaki düğmesinin kopyası) */
 html:root:root:root .m-cagri-ara{margin:24px 0 8px;text-align:left}
+/* misyon: kullanıcının üç satırı (31-RECLA-NEDIR :66 · :68 · :70) ayrı paragraflar, aynı "gorunen" biçimi */
+html:root .m-alt-yazi-ana .m-misyon-satir{margin:12px 0 0}
