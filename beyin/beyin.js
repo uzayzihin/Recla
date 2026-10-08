@@ -93,11 +93,12 @@
   function se(x,y){ return Math.pow(Math.abs(x-50)/40.23,5) + Math.pow(Math.abs(y-50)/40.23,5); }
 
   function duzenKur(){
-    var W = tuval.clientWidth, yatay = W >= 640, H = Math.round(yatay ? W*0.5 : W*1.3);
+    // dikey (telefon): üstte başlık şeridi (RECLA BEYNİ + sayı satırı ≤ 2 satır; kullanıcı 8 Eki "mobil başlık görünecek"), sahne şeridin altında
+    var W = tuval.clientWidth, yatay = W >= 640, UST = yatay ? 0 : 76, H = Math.round(yatay ? W*0.5 : W*1.3 + UST);
     var d = window.devicePixelRatio || 1;
     tuval.width = Math.round(W*d); tuval.height = Math.round(H*d); tuval.style.height = H + "px";
     c.setTransform(d,0,0,d,0,0);
-    var L = {W:W,H:H,yatay:yatay};
+    var L = {W:W,H:H,yatay:yatay,ust:UST};
     // Küme etiketleri robotun (logo kutusu S×S) dışında, üstünde ve altında birer bantta: bant = yazı + 6 px boşluk. Robot bu iki bandın arasına sığacak kadar.
     L.lf = yatay ? 11 : 10; var bant = L.lf + 6;
     if (yatay){
@@ -105,9 +106,10 @@
       L.S = Math.min(W*0.44, H - 2*(58 + bant));  // üstte başlık + sayı satırı 16-46 px, altında 12 px boşluk
       L.girdi = {x:W*0.05, y:H*0.5}; L.kapi = {x:W*0.75, y1:H*0.26, y2:H*0.74}; L.cikti = {x:W*0.93, y:H*0.5};
     } else {
-      L.kx = W*0.5; L.ky = H*0.37;
-      L.girdi = {x:W*0.5, y:H*0.04}; L.kapi = {y:H*0.73, x1:W*0.2, x2:W*0.8}; L.cikti = {x:W*0.5, y:H*0.92};
-      L.S = Math.min(W*0.84, H*0.5, 2*(L.ky - (L.girdi.y + 14 + bant)), 2*((L.kapi.y - 24 - bant) - L.ky));  // GİRDİ yazısının altı, kapı yazısının üstü
+      var h = H - UST;
+      L.kx = W*0.5; L.ky = UST + h*0.37;
+      L.girdi = {x:W*0.5, y:UST + h*0.04}; L.kapi = {y:UST + h*0.73, x1:W*0.2, x2:W*0.8}; L.cikti = {x:W*0.5, y:UST + h*0.92};
+      L.S = Math.min(W*0.84, h*0.5, 2*(L.ky - (L.girdi.y + 14 + bant)), 2*((L.kapi.y - 24 - bant) - L.ky));  // GİRDİ yazısının altı, kapı yazısının üstü
     }
     L.u = L.S/100; L.ox = L.kx - 50*L.u; L.oy = L.ky - 50*L.u;
     duzen = L; noktalarKur();
@@ -205,6 +207,11 @@
     var L = duzen, t = T(), mono = renk("--mono"), sahne = getComputedStyle(tuval.parentNode).backgroundColor || "#1B1A17";
     if (!sahne || sahne === "transparent" || /rgba\(0, 0, 0, 0\)/.test(sahne)) sahne = acikZemin() ? "rgba(11,11,11,.82)" : (getComputedStyle(document.body).backgroundColor || "#151515");  // açık zeminde oyuk yazı beyaz kafada görünmez → mürekkep
     var canli = veri && !durdu(), odulVar = odul && odul.satir > 0;
+    // dikey sahnede orta çizgi yazının içinden geçmesin (kullanıcı 8 Eki): yazının arkasına sahne renginde dar maske (yatay sahnede çizgi yazıya değmez → yok)
+    function maske(m, x, y){ if (L.yatay) return; var w = c.measureText(m).width, fs = parseFloat((c.font.match(/(\d+(?:\.\d+)?)px/) || [0,12])[1]),
+      x0 = c.textAlign === "center" ? x - w/2 : c.textAlign === "right" ? x - w : x,
+      y0 = c.textBaseline === "top" ? y : c.textBaseline === "middle" ? y - fs/2 : c.textBaseline === "bottom" ? y - fs : y - fs*0.8, f = c.fillStyle;
+      c.fillStyle = sahne; c.fillRect(x0 - 5, y0 - 2, w + 10, fs + 4); c.fillStyle = f; }
     c.clearRect(0,0,L.W,L.H);
     if (!duzZemin()){
       c.strokeStyle = ink(.045); c.lineWidth = 1;
@@ -241,7 +248,7 @@
     });
     etiketYerleri(L, mono).forEach(function(e){
       c.font = "600 " + L.lf + "px " + mono; c.fillStyle = ink(.72); c.textAlign = "left";
-      c.textBaseline = e.alt ? "top" : "bottom"; c.fillText(e.t, e.x, e.alt ? L.oy + L.S + 6 : L.oy - 6);
+      c.textBaseline = e.alt ? "top" : "bottom"; maske(e.t, e.x, e.alt ? L.oy + L.S + 6 : L.oy - 6); c.fillText(e.t, e.x, e.alt ? L.oy + L.S + 6 : L.oy - 6);
     });
 
     c.lineWidth = 4 + kapiIsik*4;
@@ -263,23 +270,26 @@
       c.fillText(odulYazi, (agiz.x + L.cikti.x)/2 + 20, L.H - 12);
     } else {
       c.textAlign = "left"; c.fillText(t.girdi, L.girdi.x + 12, L.girdi.y);
-      c.textAlign = "center"; c.fillText(t.kapi + " · " + t.kapiAlt, L.W/2, L.kapi.y - 16);
+      c.textAlign = "center"; maske(t.kapi + " · " + t.kapiAlt, L.W/2, L.kapi.y - 16); c.fillText(t.kapi + " · " + t.kapiAlt, L.W/2, L.kapi.y - 16);
       c.textAlign = "left"; c.fillText(t.cikti, L.cikti.x + 12, L.cikti.y);
       c.fillStyle = odulYazi_(odulVar); c.textAlign = "right";
       c.fillText(odulYazi, L.W - 14, L.kapi.y + 26);
     }
-    if (L.yatay && veri && veri.sayac){
+    if (veri && veri.sayac){
       var cizilen = 0; Object.keys(noktalar).forEach(function(k){ cizilen += noktalar[k].liste.length; });
       var kapiOlay = (veri.sayac.robot && veri.sayac.robot.insan) || 0;
       c.textAlign = "left"; c.textBaseline = "top"; c.font = "700 13px " + mono; c.fillStyle = ink(.9);
       c.fillText(t.baslik, 16, 16);
       c.font = "500 12px " + mono; c.fillStyle = ink(.6);
-      c.fillText(t.noktaSatir(sayi(cizilen), sayi(kapiOlay), sayi(cizilen + kapiOlay), sayi(veri.sayac.g7)), 16, 34);
+      var ns = t.noktaSatir(sayi(cizilen), sayi(kapiOlay), sayi(cizilen + kapiOlay), sayi(veri.sayac.g7)), bol = ns.indexOf(" = ");
+      if (L.yatay || c.measureText(ns).width <= L.W - 32 || bol < 0) c.fillText(ns, 16, 34);
+      else { c.fillText(ns.slice(0, bol + 2), 16, 34); c.fillText(ns.slice(bol + 3), 16, 50); }   // dikey: tuval genişliğine sığmazsa " = " noktasından iki satır
     }
     if (!veri || durdu()){
       // yatay sahnede sağ üst köşe: kafanın (sol-orta) ve kapı etiketinin üstünde, çakışma yok
       c.textAlign = L.yatay ? "right" : "center"; c.textBaseline = "top"; c.font = "600 14px " + mono; c.fillStyle = ink(.9);
-      c.fillText(veri ? t.durdu + once(sonKayit() || veri.son_yazim) : t.veriYok + " (" + (veriHata || "████") + ")", L.yatay ? L.W - 16 : L.W/2, L.yatay ? 16 : L.girdi.y + 34);
+      var dy = veri ? t.durdu + once(sonKayit() || veri.son_yazim) : t.veriYok + " (" + (veriHata || "████") + ")";
+      maske(dy, L.yatay ? L.W - 16 : L.W/2, L.yatay ? 16 : L.girdi.y + 34); c.fillText(dy, L.yatay ? L.W - 16 : L.W/2, L.yatay ? 16 : L.girdi.y + 34);
     }
     parcaciklar.forEach(function(p){ c.fillStyle = p.renk; c.fillRect(p.x-3, p.y-3, 6, 6); });
   }

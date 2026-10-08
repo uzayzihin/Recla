@@ -24,7 +24,9 @@ KIRMIZI = [("robots.txt ve llms.txt", "robots.txt"), ("sitemap.xml gönder", "si
            ("(/robots", "/robots"), ("/robots. Sonra", "/robots"), ("recla.app/app açılır", "recla.app/app"),
            ("recla.app/insider-test.", "recla.app/insider-test"), ("removatech.com/istanbul-ai-agency.html", "removatech.com/istanbul-ai-agency.html"),
            ("bkz. https://example.com, sonra", "https://example.com"), ("{{ $json.emails.length }} > 0", "{{ $json.emails.length }}"),
-           ("{{ ad }}", "{{ ad }}"), ("robots.txt'te", "robots.txt")]
+           ("{{ ad }}", "{{ ad }}"), ("robots.txt'te", "robots.txt"),
+           ("[https://validator.schema.org/]", "https://validator.schema.org/"), ("(bkz. https://x.com/a)", "https://x.com/a"),
+           ("[recla.app/app]", "recla.app/app")]
 YESIL = ["7/24 çalışır", "1/2 oranı", "TR/EN dil", "ve/veya", "Fiyat / gelir", "A/B testi", "and/or", "24/7 support", "w/o", "s/n",
          "puan 4/5", "8/10 tarihinde", "8/10/2026", "0/6 taban", "3.5/10 puan", "4.1/5 yıldız", "1.000/ay", "%50/50", "x/y", "km/s",
          "Ölçüm 18/18", "ÖNCE/SONRA", "sayfa 2/3", "İş/özel", "v2.0/beta", "1.2.3/4", "e.g./örnek", "tekrar 4/30", "3/30 · 6 Eki",

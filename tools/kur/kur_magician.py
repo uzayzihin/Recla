@@ -899,8 +899,8 @@ def canli_k_stil(kaynak, kap=()):
 KOD_UZANTI = "txt|json|jsonl|js|mjs|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|sql|pdf|mp4"
 KOD_HARF = "\\w\\u00C0-\\u024F"   # Python \w Unicode iken Türkçe harfleri kapsıyordu; JS'te ASCII → Latin-1 + Latin Genişletilmiş A/B açıkça
 KOD_KAYNAK = ("\\{\\{[^{}<]{1,60}\\}\\}"
-              "|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}/[^\\s<>\"'),;]*[^\\s<>\"'),;.:]"
-              "|https?://[^\\s<>\"'),;]+[^\\s<>\"'),;.:]"
+              "|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}/[^\\s<>\"'),;\\]]*[^\\s<>\"'),;.:\\]]"
+              "|https?://[^\\s<>\"'),;\\]]+[^\\s<>\"'),;.:\\]]"
               "|(^|[^" + KOD_HARF + "/.])(/[a-z0-9_-]+(?:\\.[a-z0-9]+)?(?:/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*/?)(?![" + KOD_HARF + "/])"
               "|[" + KOD_HARF + "][" + KOD_HARF + "*-]*(?:\\.[" + KOD_HARF + "*-]+)*\\.(?:" + KOD_UZANTI + ")(?![" + KOD_HARF + "])")
 KOD_DESEN = re.compile(KOD_KAYNAK, re.ASCII)
