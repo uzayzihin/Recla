@@ -719,3 +719,6 @@ html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
 .m-yazi .hero h1{font:700 32px/35.2px var(--m-sans)}                                          /* C2 · H1 32/35,2 ortalı */
 .m-yazi-govde p,.m-yazi-govde li,.m-yazi-giris p:not(.vaka-lejant){font:400 17px/26.35px var(--m-sans)}   /* C3 · gövde Serif 17/26,35 */
 .m-yazi-govde h2{font:600 23px/27.6px var(--m-sans)}                                         /* makale h2 23/27,6 600 */
+
+/* kod ve kodumsu yazı (kur_magician.kod_sar): yalnız yazı tipi SF Mono; boy, renk ve zemin çevresindeki metnin */
+code.m-kod{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;font-size:inherit;font-weight:inherit;color:inherit;background:none;padding:0;border:0;border-radius:0;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}

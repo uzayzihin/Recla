@@ -539,7 +539,7 @@ def bas(hedef, kaynak_yol, kalip, kab):
     h = h.replace(lnk, ust + lnk + "\n" + alt, 1)
     if k_stil:
         h = h.replace("</head>", k_stil + "\n</head>", 1)
-    return maske(h)
+    return km.kod_sar(maske(h))   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar)
 
 
 # ── içerik sayımı: canlı içerik bölgesi ↔ prototip <main id="m-ana"> (+ yatırımcı alt çubuğu) ──
@@ -574,6 +574,7 @@ def icerik_canli(t, kalip, beyin):
 
 def icerik_proto(h):
     m = oge(h, r'<main class="m-ana')
+    m = re.sub(r'<code class="m-kod">([^<]*)</code>', r"\1", m)   # kod sarması yalnız yazı tipi; sayımda kelimeyi bölmez
     if '<div class="alt-cubuk"' in h:
         m += oge(h, r'<div class="alt-cubuk"')
     return m

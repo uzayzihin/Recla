@@ -890,6 +890,34 @@ def canli_k_stil(kaynak, kap=()):
     return '<style data-kaynak-izi="canli">:root{' + "".join(degisken) + "}\n" + "\n".join(kurallar) + "\n</style>", kurallar
 
 
+# kod ve kodumsu yazı SF Mono'da (kullanıcı 8 Eki 05:0x "istisnai kod ve kodumsu yazilarda SF MONO" · şef): <main> içindeki görünür metinde
+# dosya adları (uzantılı) · tam URL · "/" ile başlayan yol · {{ }} ifadesi <code class="m-kod"> ile sarılır; metin karakteri değişmez.
+# script/style/code/pre/textarea/title/svg içi ve öznitelikler dokunulmaz.
+KOD_UZANTI = "txt|json|jsonl|js|mjs|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|sql|pdf|mp4"
+KOD_DESEN = re.compile(r"(\{\{[^{}<]{1,60}\}\}|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+/[^\s<>\"'),;]*[^\s<>\"'),;.:]|https?://[^\s<>\"'),;]+[^\s<>\"'),;.:]|(?<![\w/.])/[a-z0-9_-]+(?:/[a-z0-9_*-]+(?:\.[a-z0-9]+)?)*/?(?![\w/])|\b[\w*-]+(?:\.[\w*-]+)*\.(?:" + KOD_UZANTI + r")\b)")
+KOD_ATLA = {"script", "style", "code", "pre", "textarea", "title", "svg"}
+
+
+def kod_sar(h):
+    i, j = h.find("<main"), h.rfind("</main>")
+    if i < 0 or j < 0:
+        return h
+    parca = re.split(r"(<[^>]+>)", h[i:j])
+    atla = []
+    for n, x in enumerate(parca):
+        if x.startswith("<"):
+            m = re.match(r"<(/?)([a-zA-Z0-9]+)", x)
+            if m and m.group(2).lower() in KOD_ATLA and not x.endswith("/>"):
+                if m.group(1): 
+                    if atla and atla[-1] == m.group(2).lower(): atla.pop()
+                else:
+                    atla.append(m.group(2).lower())
+            continue
+        if not atla and x.strip():
+            parca[n] = KOD_DESEN.sub(lambda k: f'<code class="m-kod">{k.group(0)}</code>', x)
+    return h[:i] + "".join(parca) + h[j:]
+
+
 def beyin_stil(kaynak):
     """Dalın landing #beyin CSS'i birebir: seçicisinde .beyin- geçen temel kurallar (@media sarmalayıcısıyla); eski prototip kabuğunun
     :root[…] varyantları (data-zemin · data-pb2s · data-wrap · koyu tema) ve .ust-menu kuralları alınmaz. Değişkenler dalın açık :root'undan."""
@@ -1093,6 +1121,7 @@ def main():
         parca = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)", h, flags=re.S)
         return "".join(p_ if (p_.startswith("<") or not re.search("[█◐]", p_)) else re.sub("◐", '<span class="m-yarim">◐</span>', re.sub(r"█+", lambda m: f'<span class="m-maske">{m.group(0)}</span>', p_)) for p_ in parca)   # ◐ de iOS 26.3'te yok (denetçi)
     sayfalar = {y: maske(h) for y, h in sayfalar.items()}
+    sayfalar = {y: kod_sar(h) for y, h in sayfalar.items()}
     # iki noktasız giriş sözü (k38s): sözlüklerdeki k38 değerinden türetilir, yeni metin yok
     sayfalar = {y: re.sub(r'"k38": "([^"]*?):"', lambda m: f'"k38": "{m.group(1)}:", "k38s": "{m.group(1)}"', h) if 'data-i18n="k38s"' in h else h for y, h in sayfalar.items()}
     # alt bilgi "Son güncelleme": canlının 5 Ekim etiketi değil, bu sayfaların basım günü (üretecin koştuğu gün, İstanbul); simülatör 2. tur
