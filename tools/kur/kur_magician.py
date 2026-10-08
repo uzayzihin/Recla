@@ -1291,6 +1291,9 @@ VAAT_KALKAN = [
     ("m/iletisim/index.html", "<td>5 dakika içinde telefon</td>", "<td></td>", None, None),   # hücre boş kalır (tablo düzeni)
     ("m/iletisim/index.html", "<p>Recla.app içinde Recla her zaman aktif. Hesabınız varsa hızlı yanıt için önce Recla'ya sorun: çoğu soruyu anında cevaplar.</p>", "", None, None),
     ("m/robots/sss/index.html", " Beş dakika içinde dönülür.</span>", "</span>", " Beş dakika içinde dönülür.", " You are called back within five minutes."),
+    # şef 8 Eki: robots sistem tanımlarındaki ölçülmemiş süre vaatleri (#4 kuralı; "inşa ediliyor" sistemlerin not satırı kalkar, satır + çipler kalır)
+    ("m/robots/sistemler/index.html", '<div class="not"><span data-i18n="k1295">Dönüş beş dakika içinde yapılır. Özet aynı gün yazılır ve taahhüt küçük basamaklarla büyür.</span></div>', "", None, None),
+    ("m/robots/sistemler/index.html", '<div class="not"><span data-i18n="k1160">Teklifin sesli hâli sorunu senin cümlelerinle açar, seçenekleri eler ve beş dakikada, en çok onda biter.</span></div>', "", None, None),
 ]
 
 
