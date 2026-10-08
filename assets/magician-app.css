@@ -332,3 +332,24 @@ button.a-evre-satir{width:100%;text-align:left}
 .a-cekmece-x .a-cizgi:nth-child(2){opacity:0}
 .a-cekmece-x .a-cizgi:nth-child(3){transform:translateY(-4.75px) rotate(-45deg);width:15px}
 @media (max-width:39.99rem){.a-cekmece-ust>[data-cekmece-kapat]{display:none}}
+/* ── K7 tur 4 · bağımsız denetim (20261008-K7-BAGIMSIZ-DENETIM.md) ── */
+/* md. 5 koyu tema: üst çubuk açık bej sabitti → "Recla" 1,01 kontrast. Koyuda çubuk sayfa zemininde, yazı/ikon metin renginde (claude.ai koyu) */
+@media (prefers-color-scheme:dark){:root:not([data-tema="acik"]) .a-ekran-yeni,:root:not([data-tema="acik"]) .a-ekran-projeler,:root:not([data-tema="acik"]) .a-ekran-liste{background:var(--a-zemin)}
+  :root:not([data-tema="acik"]) .a-ekran-yeni>.a-ust,:root:not([data-tema="acik"]) .a-ekran-projeler>.a-ust,:root:not([data-tema="acik"]) .a-ekran-liste>.a-ust{background:var(--a-zemin);color:var(--a-metin)}
+  :root:not([data-tema="acik"]) .a-ekran-yeni>.a-ust .a-ikon,:root:not([data-tema="acik"]) .a-ekran-projeler>.a-ust .a-ikon,:root:not([data-tema="acik"]) .a-ekran-liste>.a-ust .a-ikon{color:var(--a-metin)}}
+:root[data-tema="koyu"] .a-ekran-yeni,:root[data-tema="koyu"] .a-ekran-projeler,:root[data-tema="koyu"] .a-ekran-liste{background:var(--a-zemin)}
+:root[data-tema="koyu"] .a-ekran-yeni>.a-ust,:root[data-tema="koyu"] .a-ekran-projeler>.a-ust,:root[data-tema="koyu"] .a-ekran-liste>.a-ust{background:var(--a-zemin);color:var(--a-metin)}
+:root[data-tema="koyu"] .a-ekran-yeni>.a-ust .a-ikon,:root[data-tema="koyu"] .a-ekran-projeler>.a-ust .a-ikon,:root[data-tema="koyu"] .a-ekran-liste>.a-ust .a-ikon{color:var(--a-metin)}
+/* KAPAT X: çekmece yazı rengi (zemini çekmece) */
+.a-cekmece-x{color:var(--a-metin)}
+/* md. 6a yapışkan Başlat: kaydırma kabının alt dolgusu yapışkanın sınırını 24 px yukarı çekiyordu → proje kabında alt dolgu 0, çubuk kendi dolgusunu taşır */
+[data-h-proje-kap]{padding-bottom:0}
+.a-h-baslat-kap{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+/* md. 6b hizmet: alt başlık ile alıntı kutusu arası */
+.a-h-ozet+.a-h-is{margin-top:16px}
+/* md. 6c çok satırlı araç çipi: hap yüksekliği sabit değil */
+.a-h-cipler .a-cip{height:auto;min-height:28px;padding:5px 12px;line-height:18px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+/* md. 6d Onay panoları: canlı boş durum cümlesi hemen altında; panolar daha kısa */
+.a-h-onay{margin-top:24px}
+.a-h-pano-bos{aspect-ratio:4/3}
+.a-h-onay+.a-kapi-not{margin-top:12px}
