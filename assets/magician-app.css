@@ -541,7 +541,6 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-teklif-alt{margin:6px 0 14px;font:400 14px/20px var(--a-sans);color:var(--a-ikincil)}
 .a-teklif-dugme{margin:0;height:40px}.a-teklif-dugme:disabled{opacity:.45;cursor:default}
 .a-teklif-bag{display:inline-block;margin:16px 0 4px;padding:6px 0;background:none;font:400 14px/20px var(--a-sans);color:var(--a-ikincil);text-decoration:underline;text-underline-offset:2px}
-.a-h-onay-ust{margin:0 0 10px;font:400 14px/20px var(--a-sans);color:var(--a-metin)}
 .a-h-onay-sonra{margin:10px 0 0;font:500 14px/20px var(--a-sans);color:var(--a-metin)}
 /* E2 erişim verme: üst cümle · ücretsiz aşama notu · erişim satırları (canlı Bağlantılar listesinden ayrık) */
 .a-erisim-ust{margin:0 0 12px}
