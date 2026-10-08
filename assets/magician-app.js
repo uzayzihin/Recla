@@ -64,7 +64,7 @@
     t = e.target.closest("[data-sayfa-ac]"); if (t) { sayfaAc(t.getAttribute("data-sayfa-ac")); return; }
     t = e.target.closest("[data-sayfa-kapat]"); if (t) { sayfaKapat(); return; }
     t = e.target.closest("[data-robot-sec]"); if (t) { robotSec(t.getAttribute("data-robot-sec")); sayfaKapat(); return; }
-    t = e.target.closest(".a-sayfa .a-sayfa-satir:not([data-ic-ac])"); if (t) { sayfaKapat(); return; }   // F16: iç sayfa açan satır tabakayı kapatmaz
+    t = e.target.closest(".a-sayfa .a-sayfa-satir:not([data-ic-ac]):not([data-ic-tumu])"); if (t) { sayfaKapat(); return; }   // F16: iç sayfa açan ve "Tümü" satırı tabakayı kapatmaz
     if (!masaustu.matches && cekmece.classList.contains("a-acik") && e.target.closest(".a-cekmece .a-satir")) cekmeceKapat();
   });
 
@@ -372,6 +372,7 @@
     alan(k, "Aldığı", r.alir); alan(k, "Verdiği", r.verir); alan(k, "Alt adımlar", r.alt_adimlar);
     alan(k, "Neyle başlar", r.tetik); alan(k, "Ne sıklıkla", r.siklik); alan(k, "Ne kadar sürer", r.sure);
     alan(k, "Olmazsa geri dön", r.geri_donus && dolu(r.geri_donus.hedef) ? (r.geri_donus.hedef + (r.geri_donus.kosul ? " · " + r.geri_donus.kosul : "")) : "");
+    if (r.ic_adimlar && r.ic_adimlar.length) alan(k, "Adımlar", r.ic_adimlar);   // adlar.json: bu robotun adım robotları (More robots'ta ayrı satır değil)
     alan(k, "İşi bitti ölçütü", r.bitti_olcutu); alan(k, "Araçlar", r.araclar); alan(k, "Yapılmayacaklar", r.yapilmaz);
     if (r.insan) alan(k, "İnsanın yaptığı an", r.insan_ani);
     alan(k, "Şablon / senaryo", r.sablon);
@@ -413,13 +414,24 @@
       var ic = el("div", "a-ic-sayfa"), ust = el("div", "a-ic-ust"), g = el("button", "a-ikon"); g.type = "button"; g.setAttribute("data-ic-geri", ""); g.setAttribute("aria-label", "Geri");
       var hg = d.querySelector("[data-h-geri]"); if (hg) g.innerHTML = hg.innerHTML; ust.appendChild(g); ust.appendChild(el("span", "a-ic-baslik", t.textContent.trim())); ic.appendChild(ust);
       var secili = (d.querySelector("[data-secili-robot]") || {}).textContent, liste = el("div", "a-ic-liste");
-      ["SM", "AA"].forEach(function (h) {
-        var rs = Object.keys(V.robot_kartlari).map(function (x) { return V.robot_kartlari[x]; }).filter(function (r) { return r.hat === h; })
-          .sort(function (a, b) { return (a.evre_sira - b.evre_sira) || (a.adim - b.adim); }); if (!rs.length) return;
+      // Robot adları (adlar.json → uret_app.py, şef fişi 8 Eki): grup_sira döngüsü (Dikkat → … → Parayı ölçer), satır = yeni_ad (+ alt satır grup adından
+      // farklıysa para_alt_satir; aynıysa başlığın tekrarı olmasın), gorunum "adım" satırı basılmaz (üst robot kartında "Adımlar"). Grupta ilk 5; fazlası
+      // "Tümü" (canlı /app filtre çipi metni) ile açılır. Veride ad yoksa eski kampüs döngüsü.
+      var tum = Object.keys(V.robot_kartlari).map(function (x) { return V.robot_kartlari[x]; }), ILK = 5;
+      function satirYap(r, ad, alt) { var b = el("button", "a-robot-satir"); b.type = "button"; b.setAttribute("data-robot-sec", ad); b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", ad === secili ? "true" : "false");
+        var m = el("span", "a-robot-metin"); m.appendChild(el("span", "a-robot-ad", ad)); if (alt) m.appendChild(el("span", "a-robot-alt", alt)); b.appendChild(m); var tk = el("span", "a-robot-tik"); tk.setAttribute("aria-hidden", "true");
+        var ot = d.querySelector(".a-robot-tik"); if (ot) tk.innerHTML = ot.innerHTML; b.appendChild(tk); return b; }
+      if ((V.gruplar || []).length && tum.some(function (r) { return r.yeni_ad; })) {
+        V.gruplar.slice().sort(function (a, b) { return a.sira - b.sira; }).forEach(function (gp) {
+          var rs = tum.filter(function (r) { return r.gorunum === "robot" && r.grup_sira === gp.sira; }).sort(function (a, b) { return (a.grupta_sira || 99) - (b.grupta_sira || 99); }); if (!rs.length) return;
+          var gr = el("div", "a-sayfa-grup"); gr.appendChild(el("div", "a-grup-bas", gp.ad));
+          rs.forEach(function (r, n) { var b = satirYap(r, r.yeni_ad, r.para_alt_satir && r.para_alt_satir !== gp.ad ? r.para_alt_satir : null); if (n >= ILK && !(r.yeni_ad === secili)) b.hidden = true; gr.appendChild(b); });
+          if (rs.length > ILK && [].some.call(gr.querySelectorAll("[data-robot-sec]"), function (x) { return x.hidden; })) { var tm = el("button", "a-sayfa-satir a-iki-uc a-ic-tumu"); tm.type = "button"; tm.setAttribute("data-ic-tumu", ""); tm.appendChild(el("span", null, "Tümü")); gr.appendChild(tm); }
+          liste.appendChild(gr); });
+      } else ["SM", "AA"].forEach(function (h) {
+        var rs = tum.filter(function (r) { return r.hat === h; }).sort(function (a, b) { return (a.evre_sira - b.evre_sira) || (a.adim - b.adim); }); if (!rs.length) return;
         var gr = el("div", "a-sayfa-grup"); gr.appendChild(el("div", "a-grup-bas", KAMPUS[h]));
-        rs.forEach(function (r) { var b = el("button", "a-robot-satir"); b.type = "button"; b.setAttribute("data-robot-sec", r.ad); b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", r.ad === secili ? "true" : "false");
-          var m = el("span", "a-robot-metin"); m.appendChild(el("span", "a-robot-ad", r.ad)); b.appendChild(m); var tk = el("span", "a-robot-tik"); tk.setAttribute("aria-hidden", "true");
-          var ot = d.querySelector(".a-robot-tik"); if (ot) tk.innerHTML = ot.innerHTML; b.appendChild(tk); gr.appendChild(b); });
+        rs.forEach(function (r) { gr.appendChild(satirYap(r, r.ad)); });
         liste.appendChild(gr); });
       ic.appendChild(liste); k.appendChild(ic); k.scrollTop = 0; g.focus({ preventScroll: true });
     });
@@ -427,6 +439,7 @@
   d.addEventListener("click", function (e) {
     var t = e.target.closest("[data-ic-ac]"); if (t) { icAc(t); return; }
     t = e.target.closest("[data-ic-geri]"); if (t) icSifirla(t.closest(".a-sayfa"));
+    t = e.target.closest("[data-ic-tumu]"); if (t) { [].forEach.call(t.parentNode.querySelectorAll("[data-robot-sec][hidden]"), function (x) { x.hidden = false; }); t.parentNode.removeChild(t); }   // grubun kalanı yerinde açılır
   });
 
   var nabizIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) { es.forEach(function (x) { if (!x.isIntersecting) return; var c = x.target; nabizIO.unobserve(c);
