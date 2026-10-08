@@ -438,3 +438,19 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-radyo small{font-size:13px;color:var(--a-soluk)}
 .a-orta-arac{margin-top:auto;display:flex;justify-content:flex-end}
 .a-orta-dugme{height:32px;padding:0 14px;border-radius:8px;box-shadow:0 0 0 1px var(--a-cizgi);font:500 14px/20px var(--a-sans);color:var(--a-metin)}
+/* C17 Projeler = claude.ai Projects liste satırı (şef 8 Eki): başlık 14/500 · açıklama 13 gri · sağda ⋯ 32×32 · satırlar arası ince çizgi */
+.a-pl-liste{display:flex;flex-direction:column;margin:0 -4px}
+.a-pl{position:relative;display:flex;align-items:center;gap:4px;border-radius:8px}
+.a-pl+.a-pl{box-shadow:0 -.5px 0 var(--a-cizgi)}
+.a-pl-ic{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:12px 4px 12px 8px;text-align:left}
+.a-pl-ic:active{background:var(--a-ustune);border-radius:8px}
+.a-pl-bas{font:500 14px/20px var(--a-sans);color:var(--a-metin);overflow-wrap:anywhere}
+.a-pl-alt{font:400 13px/18px var(--a-sans);color:var(--a-ikincil)}
+.a-pl-uc{flex:none;color:var(--a-soluk)}
+/* C14 Raporlar = claude.ai Artifacts düzeni: başlık 24/32 500 (sistem fontu, tek-font kuralı) · sekmeler 14/500 (seçili metin rengi, diğerleri gri) + sağda 3 simge 32×32 */
+.a-art-h1{font:500 24px/32px var(--a-sans);color:var(--a-metin)}
+.a-art-sekme{flex:none;display:flex;align-items:center;gap:16px;padding:12px 20px 0}
+.a-art-sek{font:500 14px/20px var(--a-sans);color:var(--a-soluk)}
+.a-art-secili{color:var(--a-metin)}
+.a-art-sekme .a-ust-bosluk{flex:1}
+.a-art-sekme .a-ikon{margin-left:-12px}

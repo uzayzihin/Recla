@@ -273,20 +273,21 @@
 
   function projelerCiz() {
     var k = d.querySelector("[data-projeler]"); if (!k || k.getAttribute("data-dolu")) return; k.setAttribute("data-dolu", "1"); k.textContent = "";
-    var ul = el("ul", "a-h-proje-liste"); k.appendChild(ul);
+    // C17 (şef 8 Eki: claude.ai Projects liste satırı BİREBİR, K5 kart düzenini ezer): başlık 14/500 + açıklama + sağda ⋯ 32×32 (işlev yok → pasif)
+    function satir(ul, ad, alt, ozn, ek) {
+      var li = el("li", "a-pl"), b = el("button", "a-pl-ic"); b.type = "button"; b.setAttribute(ozn[0], ozn[1]);
+      b.appendChild(el("span", "a-pl-bas", ad)); b.appendChild(el("span", "a-pl-alt", alt)); if (ek) b.appendChild(ek); li.appendChild(b);
+      var u = el("span", "a-ikon a-pl-uc"); u.setAttribute("aria-hidden", "true"); u.innerHTML = '<svg width="16" height="16" viewBox="0 0 20 20"><g fill="currentColor"><circle cx="4.5" cy="10" r="1.4"/><circle cx="10" cy="10" r="1.4"/><circle cx="15.5" cy="10" r="1.4"/></g></svg>'; li.appendChild(u);
+      ul.appendChild(li);
+    }
+    var ul = el("ul", "a-pl-liste"); k.appendChild(ul);
     V.projeler.forEach(function (p) {
-      var li = el("li", "a-proje"), b = el("button", "a-proje-ic"); b.type = "button"; b.setAttribute("data-h-proje", p.id);
-      b.appendChild(el("span", "a-proje-bas", projeAdi(p)));
-      b.appendChild(el("span", "a-proje-alt", p.hatlar.map(function (h) { return KAMPUS[h.hat]; }).join(" · ") + " · " + evreSayisi(p) + " evre · " + p.robot_sayisi + " robot"));
-      if (p.sirasiz_sayisi) b.appendChild(el("span", "a-h-sirasiz", etiket("sıra derste yok") + " · " + p.sirasiz_sayisi));
-      li.appendChild(b); ul.appendChild(li);
+      satir(ul, projeAdi(p), p.hatlar.map(function (h) { return KAMPUS[h.hat]; }).join(" · ") + " · " + evreSayisi(p) + " evre · " + p.robot_sayisi + " robot", ["data-h-proje", p.id],
+        p.sirasiz_sayisi ? el("span", "a-h-sirasiz", etiket("sıra derste yok") + " · " + p.sirasiz_sayisi) : null);
     });
-    baslik(k, "Hizmetler"); var hl = satirListe(k);
+    baslik(k, "Hizmetler"); var hl = el("ul", "a-pl-liste"); k.appendChild(hl);
     V.hizmetler.forEach(function (h) {
-      var li = el("li"), b = el("button", "a-evre-satir a-iki-satir a-h-hizmet-satir"); b.type = "button"; b.setAttribute("data-h-hizmet", h.id);
-      b.appendChild(el("b", null, h.ad));
-      b.appendChild(el("span", null, [KAMPUS[h.kampus], h.konum, h.robotlar.length ? h.robotlar.length + " robot" : h.eslesme.durum].filter(Boolean).join(" · ")));
-      li.appendChild(b); hl.appendChild(li);
+      satir(hl, h.ad, [KAMPUS[h.kampus], h.konum, h.robotlar.length ? h.robotlar.length + " robot" : h.eslesme.durum].filter(Boolean).join(" · "), ["data-h-hizmet", h.id]);
     });
   }
 
