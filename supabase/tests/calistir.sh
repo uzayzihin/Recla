@@ -128,6 +128,9 @@ PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_sayac
 echo "── robot canlı nabız (0091): tek satır · anon yalnız okur · biçim dışı nabız reddi ──"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_canli_nabiz_sinama.py" "$DB" | tail -40
 [ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
+echo "── robot hareket defteri (0103): her araç çağrısı tek satır · silinmez/değişmez · anon yalnız okur · biçim dışı paket reddi ──"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_defter_sinama.py" "$DB" | tail -40
+[ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
 
 echo
 echo "▸ onay sistemi sınaması (0095: onaysız 0 · başka kullanıcı 0 · süre · mühür · ikinci tüketim · kill switch · tek onay ayarı; yalıtılmış DB + ROLLBACK)"
