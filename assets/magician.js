@@ -61,6 +61,20 @@
     var goster = function () { setTimeout(function () { sb.classList.add("m-sohbet-hazir"); }, 4800); };
     if (d.readyState === "complete") goster(); else window.addEventListener("load", goster); })();
 
+
+  /* kod ve kodumsu yazı SF Mono, dil değişiminden sonra da (şef 8 Eki): i18n betiği textContent yazınca sunucudaki <code class="m-kod"> sarması
+     kaybolur → <html lang> değişince <main> metin düğümlerine kur_magician.KOD_DESEN'in aynısı (Unicode harf sınıflarıyla) yeniden uygulanır */
+  (function () {
+    var D = new RegExp('(\\{\\{[^{}<]{1,60}\\}\\}|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}\\/[^\\s<>"\'),;]*[^\\s<>"\'),;.:]|https?:\\/\\/[^\\s<>"\'),;]+[^\\s<>"\'),;.:]|(?<![\\p{L}\\p{N}_\\/.])\\/[a-z0-9_-]+(?:\\.[a-z0-9]+)?(?:\\/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*\\/?(?![\\p{L}\\p{N}_\\/])|\\b[\\p{L}\\p{N}_*-]+(?:\\.[\\p{L}\\p{N}_*-]+)*\\.(?:txt|json|jsonl|js|mjs|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|sql|pdf|mp4)\\b)', "gu"), ATLA = /^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|TITLE|SVG)$/;
+    function sar() { var m = d.querySelector("main"); if (!m) return; var w = d.createTreeWalker(m, NodeFilter.SHOW_TEXT), l = [];
+      for (var t; (t = w.nextNode());) { var a = t.parentElement, gec = false; while (a && a !== m) { if (ATLA.test(a.tagName.toUpperCase())) { gec = true; break; } a = a.parentElement; } if (!gec && t.nodeValue.trim()) l.push(t); }
+      l.forEach(function (t) { var s = t.nodeValue; D.lastIndex = 0; if (!D.test(s)) return; D.lastIndex = 0; var f = d.createDocumentFragment(), i = 0, e;
+        while ((e = D.exec(s))) { if (e.index > i) f.appendChild(d.createTextNode(s.slice(i, e.index))); var c = d.createElement("code"); c.className = "m-kod"; c.textContent = e[0]; f.appendChild(c); i = e.index + e[0].length; }
+        if (i < s.length) f.appendChild(d.createTextNode(s.slice(i))); t.parentNode.replaceChild(f, t); }); }
+    if ("MutationObserver" in window) new MutationObserver(sar).observe(k, { attributes: true, attributeFilter: ["lang"] });
+    window.__mKodSar = sar;   // ölçüm kancası
+  })();
+
   /* ── vitrin ── */
   var bolum = d.querySelector("[data-m-vitrin]");
   if (!bolum) return;

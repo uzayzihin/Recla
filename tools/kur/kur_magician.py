@@ -894,7 +894,7 @@ def canli_k_stil(kaynak, kap=()):
 # dosya adları (uzantılı) · tam URL · "/" ile başlayan yol · {{ }} ifadesi <code class="m-kod"> ile sarılır; metin karakteri değişmez.
 # script/style/code/pre/textarea/title/svg içi ve öznitelikler dokunulmaz.
 KOD_UZANTI = "txt|json|jsonl|js|mjs|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|sql|pdf|mp4"
-KOD_DESEN = re.compile(r"(\{\{[^{}<]{1,60}\}\}|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+/[^\s<>\"'),;]*[^\s<>\"'),;.:]|https?://[^\s<>\"'),;]+[^\s<>\"'),;.:]|(?<![\w/.])/[a-z0-9_-]+(?:/[a-z0-9_*-]+(?:\.[a-z0-9]+)?)*/?(?![\w/])|\b[\w*-]+(?:\.[\w*-]+)*\.(?:" + KOD_UZANTI + r")\b)")
+KOD_DESEN = re.compile(r"(\{\{[^{}<]{1,60}\}\}|\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/[^\s<>\"'),;]*[^\s<>\"'),;.:]|https?://[^\s<>\"'),;]+[^\s<>\"'),;.:]|(?<![\w/.])/[a-z0-9_-]+(?:\.[a-z0-9]+)?(?:/[a-z0-9_*-]+(?:\.[a-z0-9]+)?)*/?(?![\w/])|\b[\w*-]+(?:\.[\w*-]+)*\.(?:" + KOD_UZANTI + r")\b)")
 KOD_ATLA = {"script", "style", "code", "pre", "textarea", "title", "svg"}
 
 
