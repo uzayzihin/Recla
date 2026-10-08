@@ -88,6 +88,13 @@ AJANS = [(r"ARGEO", "A"), (r"The Rank Collective", "B"), (r"Tasaahil", "C"), (r"
 SINIR_ON, SINIR_SON = r"(?<![\w.])", r"(?![\w])"
 LL = "m/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend/index.html"
 RAKIP = [
+    # şef 9 Eki: geo-araclari'nda dört araç "GEO ölçüm aracı" (harf aynı: A Profound · B Otterly.AI · C Semrush · D Peec AI); önce koşar
+    (GA, "tr", R(SINIR_ON + r"Semrush'ın AI Visibility paketi"), "Ölçüm aracı C'nin paketi"), (GA, "tr", R(SINIR_ON + r"Semrush'ın"), "Ölçüm aracı C'nin"),
+    (GA, "en", R(SINIR_ON + r"Semrush's AI Visibility plan"), "Measurement tool C's plan"), (GA, "en", R(SINIR_ON + r"Semrush's"), "Measurement tool C's"),
+    (GA, "tr", R(SINIR_ON + r"(?:Semrush AI Visibility|Semrush)" + r"(?![\w])"), "Ölçüm aracı C"), (GA, "en", R(SINIR_ON + r"(?:Semrush AI Visibility|Semrush)(?![\w])"), "Measurement tool C"),
+    (GA, "tr", R(SINIR_ON + r"Profound(?![\w])"), "Ölçüm aracı A"), (GA, "en", R(SINIR_ON + r"Profound(?![\w])"), "Measurement tool A"),
+    (GA, "tr", R(SINIR_ON + r"Otterly\.(?:AI|ai)(?![\w])"), "Ölçüm aracı B"), (GA, "en", R(SINIR_ON + r"Otterly\.(?:AI|ai)(?![\w])"), "Measurement tool B"),
+    (GA, "tr", R(SINIR_ON + r"Peec AI(?![\w])"), "Ölçüm aracı D"), (GA, "en", R(SINIR_ON + r"Peec AI(?![\w])"), "Measurement tool D"),
     (LL, "tr", R(r"Rekla\.ai ile Reclaim\.ai'ı önerdi"), "Firma L ile Firma J'yi önerdi"),
     (LL, "tr", R(r"Rekla\.AI'a eşledi"), "Firma L'ye eşledi"),
     # Türkçe ek: "Semrush'ın" → "Firma C'nin"; İngilizce iyelik: "Semrush's" → "Firm C's"
