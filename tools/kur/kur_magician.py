@@ -1171,7 +1171,7 @@ ONAYLI_METIN = {("m/yatirimci/index.html", "k1"): "Stratejik Nişan'la gerçeğe
 # "no competing buttons"): H1 altına tek veri satırı + birincil düğme + küçük e-posta satırı, hero'da ve sayfa sonunda aynı çağrı. Bugünkü mailto
 # düğmeleri (3× "Bunu seçiyorum" · "Bir isim vereceğim" · "Yanlış tarif edilmiş bir yer var") kalkar, kart ve kapanış metinleri aynen kalır.
 # Düğme hedefi TEK sabitte: cal.com etkinliği kurulunca yalnız bu satır değişir (sahte takvim 0). Yeni metinlerin EN karşılığı yok (TR görünür).
-YATIRIMCI_CAGRI_HEDEF = "mailto:hello@recla.app"
+YATIRIMCI_CAGRI_HEDEF = "https://cal.com/recla/kurucuyla-gorusme"   # şef 8 Eki: cal.com etkinliği canlı ölçüldü (15m · Google Meet · Europe/Istanbul); prototipte yalnız bağlantı (gömme şef onayıyla, CSP + hız)
 YATIRIMCI_VERI = "2108 robotluk kadro · 711 kayıt · 5 Ekim 2026"
 YATIRIMCI_DUGME = "Kurucuyla görüşme günü seçin"
 YATIRIMCI_EPOSTA = 'ya da <a href="mailto:hello@recla.app">hello@recla.app</a>'
@@ -1188,6 +1188,11 @@ def yatirimci_cagri(h):
             raise Dur(f"yatırımcı mailto düğmesi yok: {k_}")
         h = h[:m.start()] + h[m.end():]
     h = re.sub(r'<div class="eylem"></div>', "", h)   # boş kalan düğme kapları
+    # şef 8 Eki: ölü cümle kalkar (olmayan düğmeleri anlatıyordu; yeni metin yok) — k269 + kendi çipi Moik1rgW; telefon kalır. SONUC'ta birebir.
+    olu = re.search(r'<br><span data-i18n="k269">Seçim ve isim düğmeleri e-posta uygulamanızı açar;[^<]*</span> <code class="k">Moik1rgW</code>', h)
+    if not olu:
+        raise Dur("yatırımcı ölü cümlesi (k269) bulunamadı")
+    h = h[:olu.start()] + h[olu.end():]
     if len(re.findall(r'<a\b[^>]*href="mailto:', h)) != n0 - len(YATIRIMCI_KALKAN):
         raise Dur("yatırımcı mailto sayısı beklenmedik")
     i = h.index("</h1>", h.index('<section class="hero hero-y"')) + len("</h1>")
