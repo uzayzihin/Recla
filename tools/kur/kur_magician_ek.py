@@ -238,7 +238,7 @@ def yazi_govde(par, ad, beyin=False):
                   f'<h2 class="m-yazi-ilgili-h2">{dizin_bas}</h2><div class="m-yazi-ilgili-liste">{"".join(ilgili_oge(k) for k in kartlar)}</div></div></section>')
     alt = f'<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt"><div class="m-yazi-yol">{par["iz"]}</div>{par["imza"]}</div></div>' if (par["iz"] or par["imza"]) else ""
     return f"""<main class="m-ana m-yazi m-ek-canli m-ek-yazi" id="m-ana">
-  <div class="m-yazi-kap m-yazi-hero">
+  <div class="m-yazi-kap m-yazi-hero{" m-ek-kategorisiz" if not kat and '<p class="eksen"' not in hero else ""}">
     {kat}
     {hero_ust}
   </div>
@@ -438,11 +438,18 @@ KATMAN = {
 .m-ek-yazi .m-yazi-govde h2{margin:0 0 16px}
 .m-ek-yazi .m-ek-sahne{margin-inline:0;aspect-ratio:auto;overflow:visible;border-radius:0}   /* canlı tuval kendi yüksekliğinde (görsel oranı kırpıyordu) */
 .m-ek-yazi .m-ek-sahne section{margin:0;padding:0;border:0;background:none}
-.m-ek-yazi .m-yazi-hero .hero p.eksen{margin:0 0 24px;font:600 16px/20px var(--m-sans);color:var(--m-murekkep);text-align:center;text-transform:none;letter-spacing:0}   /* makale kategori satırı (Announcements 16 600) */
-.m-ek-yazi .m-yazi-hero section.giris{margin:0;padding:64px 0 0;max-width:none;text-align:center}   /* denetim: H1 y64 yapışıktı → /news başlığı gibi üst 64 */
+.m-ek-yazi .m-yazi-hero .hero p.eksen{font:700 15px/21px var(--m-sans);color:var(--m-murekkep);text-align:center;text-transform:none;letter-spacing:0}   /* makale kategori satırı (Announcements 15/21 700) */
+.m-ek-yazi{padding-top:48px}   /* magician .m-yazi üst 48 (ortak katman padding:0 siliyordu) → kategori y112 */
+.m-ek-yazi .m-yazi-hero{display:flex;flex-direction:column;gap:24px;padding-top:0;padding-bottom:0}   /* son tur 16: anthropic makale üst bloğu (kategori y112 · H1 y157 · öğeler arası 24, görsel son öğeden 24 sonra; tarih yoksa boşluk yok) */
+.m-ek-yazi .m-yazi-hero.m-ek-kategorisiz{padding-top:45px}   /* kategori satırı yoksa (21 + 24) → H1 yine y157 */
+.m-ek-yazi .m-yazi-kategori{margin:0;line-height:21px}
+.m-ek-yazi .m-yazi-hero :is(.hero,section.giris){display:flex;flex-direction:column;gap:24px;margin:0;padding:0;max-width:none;text-align:center}
+.m-ek-yazi .m-yazi-hero :is(.hero,section.giris)>*{margin:0}
+.m-ek-yazi .m-yazi-govde-kap{margin-top:24px}
+.m-ek-yazi :is(pre,pre.kod,pre code){font-family:ui-monospace,"SF Mono",SFMono-Regular,monospace}   /* son tur 7: kod blokları SF Mono */
 .m-ek-yazi .m-yazi-hero .vaka-rozet{justify-content:center}   /* tarih/rozet satırı makale tarihi gibi ortalı */
-.m-ek-yazi .m-yazi-hero section.giris h1{margin:0;font:700 32px/35.2px var(--m-sans);text-align:center}   /* C2 · makale H1 32/35,2 ortalı */
-.m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center;margin-top:24px}
+.m-ek-yazi .m-yazi-hero section.giris h1{font:700 32px/35.2px var(--m-sans);text-align:center}   /* C2 · makale H1 32/35,2 ortalı */
+.m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center}
 """,
     # /news: başlık 32/35,2 · satırlar 14/16,8 ince çizgili · öne çıkan 23/27,6 · liste satırları
     "dizin": """
