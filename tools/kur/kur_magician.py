@@ -2004,6 +2004,15 @@ def ad_donustur(h, hedef, dil=None):
                                                                             (tr_k if m_.group(1) == 'data-tr="' else sayfa_k)) + m_.group(3), p_)
         return _ad_uygula(p_, sayfa_k)
     h = "".join(bir(p_) for p_ in parca)
+    if "kaynak" in AD_KATEGORI:   # SM 9 Eki atıf cümleleri: anahtarın tam değeri (görünür span + sözlük), mekanik kurallardan sonra
+        for k_, (tr_v, en_v) in getattr(ad_kural, "SM_ATIF", {}).get(hedef, {}).items():
+            h, n_ = re.subn(r'(<span data-i18n="' + k_ + r'">)(?:(?!</span>).)*(</span>)', lambda m_: m_.group(1) + (tr_v if dil == "tr" else en_v) + m_.group(2), h, count=1, flags=re.S)
+            if "var TR=" in h:
+                tr, i, son = _json_al(h, "var TR=")
+                en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+                if k_ in tr:
+                    tr[k_], en[k_] = tr_v, en_v
+                    h = h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
     if "kaynak" in AD_KATEGORI:   # şef 9 Eki (2) (a) mekanik: BÜTÜN "okundu:"/"read:" kaynak izi bağlarının görünür yazısı adsız, href aynı
         h = re.sub(r'(okundu: <a [^>]*>)(?:<code class="m-kod">)?[^<]*(?:</code>)?(</a>)', r"\1kaynak\2", h)
         h = re.sub(r'(read: <a [^>]*>)(?:<code class="m-kod">)?[^<]*(?:</code>)?(</a>)', r"\1source\2", h)
