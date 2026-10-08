@@ -759,7 +759,7 @@ html:root:root:root .m-ek-sirket .m-yat-eposta{margin:10px 0 0;font:400 14px/20p
 .m-yat-son{padding:32px 0 0}
 /* şef fişi #7 (8 Eki): menü 6 öğe — onaylı teşhis düğmesi EN ÜSTTE (anthropic menü düğmesi ölçüsü: 36 · r8 · 15/15), altta Giriş ikincil çizgi */
 .m-menu-ust{display:flex;flex-direction:column;padding:16px 0 8px}
-.m-menu-ust .m-dugme{min-height:36px;padding:7px 16px;font:400 15px/15px var(--m-sans)}
+.m-menu-ust .m-dugme{min-height:36px;padding:7px 16px;font:400 15px/17px var(--m-sans);justify-content:center;text-align:center}
 .m-menu.h-menu .m-menu-ust{margin:0 16px;padding:16px 0 8px}
 .m-menu.h-menu .m-menu-ust .m-dugme{min-height:40px;padding:9px 16px;border-radius:8px}
 /* şef fişi #1 (kullanıcı 8 Eki ~12:3x · 05-ILK10 #1 · MLSehBmm "Booking always one click away"): üst çubuk teşhis düğmesi TELEFONDA da görünür
