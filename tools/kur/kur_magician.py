@@ -1209,7 +1209,10 @@ def teshis_hedef(h):
 # KULLANICI ONAYLI METİN (şef fişi 8 Eki · kullanıcı birebir "V1(iyi)" · kaynak plan-anlik/20261008-SM-DONUSUM-SONUC.md:319): sayfa · i18n anahtarı ·
 # yeni TR metin (karakter değişmez). TR sözlükteki değer de aynı (TR'ye dönüşte eski cümle gelmesin); EN değeri yazılmaz, eski kalır (şefe bildirildi).
 # Eski cümlenin Kaynak İzi çipleri H1'den kalkar: yeni cümlenin iddiasına ait değiller (yanlış atıf olmasın). Sayımda canlıya aynı değişiklik.
-ONAYLI_METIN = {("m/yatirimci/index.html", "k1"): "Stratejik Nişan'la gerçeğe dokunuyoruz."}
+ONAYLI_METIN = {("m/yatirimci/index.html", "k1"): "Stratejik Nişan'la gerçeğe dokunuyoruz.",
+                # şef fişi (c) · SM yazarı önerisi 8 Eki 23:4x, birebir Bilinc/orkestra/31-RECLA-NEDIR.md:66 (kullanıcının kanonik tanımı): ana sayfa
+                # satır listesi başlığı (h2). 31-RECLA-NEDIR'de İngilizce satır yok → EN eski kalır.
+                ("m/index.html", "k76"): "Recla gerçekte Stratejik Nişan alıyor."}
 
 
 # /m/yatirimci çağrısı (kullanıcı onayı 8 Eki ~11:0x "2. uygun" · şef fişi · kaynak 20261008-SM-DUGME-TAKVIM-SONUC.md:58 · :69-75 · :254 VD3XtFoP
@@ -1441,10 +1444,10 @@ def onayli_metin(h, hedef):
     for (y, k_), yeni in ONAYLI_METIN.items():
         if y != hedef:
             continue
-        m = re.search(r'(<h1\b[^>]*>)<span data-i18n="' + k_ + r'">[^<]*</span>(?:\s*<code class="k">[^<]*</code>)*(</h1>)', h)
+        m = re.search(r'(<(h[12])\b[^>]*>)<span data-i18n="' + k_ + r'">[^<]*</span>(?:\s*<code class="k">[^<]*</code>)*(</\2>)', h)
         if not m:
             raise Dur(f"onaylı metin yeri yok: {hedef} {k_}")
-        h = h[:m.start()] + m.group(1) + f'<span data-i18n="{k_}">{html_mod.escape(yeni, quote=False)}</span>' + m.group(2) + h[m.end():]
+        h = h[:m.start()] + m.group(1) + f'<span data-i18n="{k_}">{html_mod.escape(yeni, quote=False)}</span>' + m.group(3) + h[m.end():]
         if "var TR=" in h:
             tr, i, son = _json_al(h, "var TR=")
             if k_ in tr:
