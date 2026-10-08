@@ -817,7 +817,7 @@ def yeni_kaynak(slug):
     hero0 = oge(main0, r'<section class="hero"')
     sablon = {"ust": oge(main0, r'<header class="ust'), "yazan": oge(hero0, r'<p class="yazan"'), "aciklama": oge(hero0, r'<p class="aciklama"'),
               "sss_h2": oge(oge(main0, r'<section class="bolum sss"'), r"<h2\b"), "son": oge(main0, r'<section class="son"'), "imza": oge(main0, r'<p class="imza"')}
-    for k in set(re.findall(r'data-i18n="([^"]+)"', "".join(sablon.values()))):
+    for k in sorted(set(re.findall(r'data-i18n="([^"]+)"', "".join(sablon.values())))):   # sıralı: sözlük baytı (ve /m/_dil özeti) her koşuda aynı
         tr[k], en[k] = TR0[k], EN0[k]
     dil0 = oge(t0, r'<div class="dil"') if '<div class="dil"' in t0 else ""
     iz = (f'<nav class="iz" aria-label="Sayfa yolu"><ol><li><a href="/"><span data-i18n="c1">recla.app</span></a></li>'
@@ -893,8 +893,18 @@ def duzelt(t, slug):
             continue
         el = oge(hero, desen)
         sp = re.search(r'<span data-i18n="(c\d+)">(.*?)</span>', el, re.S)
-        if _duz(sp.group(2)) != _duz(d[alan]["eski"]):
-            raise Dur(f"düzeltme: {slug} {alan} eski metin birebir değil: {_duz(sp.group(2))[:70]}")
+        canli_metin, eski, yeni = _duz(sp.group(2)), _duz(d[alan]["eski"]), _duz(d[alan]["yeni_tr"])
+        if canli_metin != eski:
+            # veri "eski"yi cevap-ek kaynağından almış, canlı metnin sonu sonradan değişmiş olabilir: yalnız değişen BAŞ uygulanır
+            # (eski/yeni ortak sonu atılır; canlı aynı başla başlamıyorsa DURUR) — canlının güncel cümleleri eskiye dönmez
+            k = 0
+            while k < min(len(eski), len(yeni)) and eski[-1 - k] == yeni[-1 - k]:
+                k += 1
+            eski_on, yeni_on = eski[:len(eski) - k], yeni[:len(yeni) - k]
+            if not eski_on or not canli_metin.startswith(eski_on):
+                raise Dur(f"düzeltme: {slug} {alan} eski metin birebir değil ve baş farkı canlıya uymuyor: {canli_metin[:70]}")
+            d = {**d, alan: {**d[alan], "yeni_tr": yeni_on + canli_metin[len(eski_on):]}}
+            rapor.append(f"{alan}: veri 'eski'si canlıdan farklı → yalnız baş: '{eski_on[:50]}' → '{yeni_on[:50]}'")
         dil_metin = d[alan]["yeni_tr"] if 'lang="en"' not in t[:300] else d[alan].get("yeni_en") or d[alan]["yeni_tr"]
         yeni_el = el.replace(sp.group(0), f'<span data-i18n="{sp.group(1)}">{_md(dil_metin)}</span>', 1)
         yeni_hero = yeni_hero.replace(el, yeni_el, 1)
@@ -912,6 +922,26 @@ def duzelt(t, slug):
         t = re.sub(r"<title>.*?</title>", f"<title>{html_mod.escape(d['baslik'], quote=False)}</title>", t, count=1, flags=re.S)
         rapor.append(f"title → {d['baslik']}")
     return t
+
+
+def duzeltme_seo(h, slug):
+    """düzeltme satırının baslik/aciklama'sı: seo_uygula tools/kur/seo/seo.json'daki eski değeri basar; veri yeniyse son adımdan sonra title +
+    og:title (+ meta/og:description) yeni değerle (seo.json güncellenince etkisiz). seo.json ortak dosya: güncellemesi magician/SEO işi."""
+    d = next((x for x in yeni_veri().get("duzeltme", []) if x["slug"] == slug), None)
+    if not d:
+        return h
+    e = lambda x: html_mod.escape(x, quote=True)
+    if d.get("baslik"):
+        if len(d["baslik"]) > 60:
+            raise Dur(f"düzeltme başlık > 60: {slug}")
+        h = re.sub(r"<title>.*?</title>", f"<title>{html_mod.escape(d['baslik'], quote=False)}</title>", h, count=1, flags=re.S)
+        h = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{e(d["baslik"])}">', h, count=1)
+    if isinstance(d.get("aciklama"), str) and d["aciklama"]:
+        if len(d["aciklama"]) > 155:
+            raise Dur(f"düzeltme açıklama > 155: {slug}")
+        h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{e(d["aciklama"])}">', h, count=1)
+        h = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{e(d["aciklama"])}">', h, count=1)
+    return h
 
 
 def yeni_seo(h, slug):
@@ -1024,6 +1054,8 @@ def bas(hedef, kaynak_yol, kalip, kab):
     h = km.son_adim(km.kod_sar(maske(h)), hedef)
     if kaynak_yol.startswith("yeni:"):
         h = yeni_seo(h, kaynak_yol[5:])
+    elif hedef.startswith("m/cevap/"):
+        h = duzeltme_seo(h, hedef.split("/")[2])
     return h   # ortak son adım (kur_magician.son_adim: künye · onaylı metin · vaat · sohbet · teşhis · düğme · hız)   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
 
 
