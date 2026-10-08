@@ -12,6 +12,7 @@ Kullanım:  python3 tools/kur/kur_magician.py            # m/index.html yazar
            python3 tools/kur/kur_magician.py --sina     # yazmadan farkı söyler (çıkış 1 = değişecek)
 """
 import json
+import os
 import re
 import html as html_mod
 import sys
@@ -320,17 +321,23 @@ def bas_html(p, t):
     metin_gruplari = [g for g in re.findall(r'<div class="grup(?: guncel)?">.*?</div>', alt, re.S) if not re.findall(r"<a\b", g) or "Okumadan" in g]
     # anthropic alt bilgi düzeni (şef 8 Eki · bağımsız denetim): başlıklı metin grupları ("Okumadan çıkanlar" · "Robotlar") anthropic sütunu
     # gibi h3 + liste; başlıksız olanlar ("Son güncelleme") en alttaki telif satırının yerinde. Metin aynen (içerik kaybı 0).
+    # tekrar denetimi (şef 8 Eki · 20261008-TEKRAR-DENETIMI): Y4 /robots alt bilgide TEK bağ (site haritası "Robotlar") → "Okumadan çıkanlar"
+    # satırındaki /robots bağı ve "Robotlar" metin grubu basılmaz · Y5 alt bilgide "Son güncelleme" yok (anthropic alt bilgisinde tarih yok;
+    # sayfanın kendi tarihi kalır) · Y3 sosyal hesaplar yalnız simge (aşağıda "Sosyal" metin grubu basılmaz)
     metin_html, dip_metin = "", []
     for g in metin_gruplari:
         m_b = re.match(r"\s*<b>(.*?)</b>\s*(.*)$", ic(g), re.S)
         if m_b:
-            metin_html += f'<section class="m-alt-grup"><h3 class="m-alt-bas">{m_b.group(1)}</h3><ul class="m-alt-liste"><li class="m-alt-oge m-alt-metin">{m_b.group(2).strip()}</li></ul></section>'
-        else:
+            if re.sub(r"<[^>]+>", "", m_b.group(1)).strip() == "Robotlar":
+                continue
+            govde_g = re.sub(r'\s*<a\b[^>]*href="/robots"[^>]*>.*?</a>', "", m_b.group(2).strip(), flags=re.S)
+            metin_html += f'<section class="m-alt-grup"><h3 class="m-alt-bas">{m_b.group(1)}</h3><ul class="m-alt-liste"><li class="m-alt-oge m-alt-metin">{govde_g}</li></ul></section>'
+        elif "Son güncelleme" not in ic(g):
             dip_metin.append(ic(g).strip())
     def alt_li(a):
         return f'<li class="m-alt-oge"><a href="{href(a)}" class="m-alt-bag"><div class="m-alt-metin">{ic_metin(a)}</div></a></li>'
     gruplar[0] = (gruplar[0][0], list(gruplar[0][1]) + [yatirim])   # "Recla'ya yatırım" bir site sayfası bağı → site haritası listesinin sonu (yeni başlık metni yok)
-    grup_html = "".join(f'<section class="m-alt-grup"><h3 class="m-alt-bas">{bas_}</h3><ul class="m-alt-liste">{"".join(alt_li(x) for x in bg)}</ul></section>' for bas_, bg in gruplar)
+    grup_html = "".join(f'<section class="m-alt-grup"><h3 class="m-alt-bas">{bas_}</h3><ul class="m-alt-liste">{"".join(alt_li(x) for x in bg)}</ul></section>' for bas_, bg in gruplar[:3])   # Y3: "Sosyal" grubu yok, simgeler kalır
     sosyal = ""
     for a in sosyal_baglari:
         anahtar = next((k_ for k_ in SOSYAL_SVG if k_ in href(a)), None)
@@ -634,8 +641,8 @@ def haber_govde(hero, kalici, hk, kalan, imza=""):
     one_r = temiz[:5]
     robotlar = one_r + [r for r in robotlar if r not in one_r]   # liste: kalanlar canlı sırasıyla
     b = robotlar[0]
+    # tekrar denetimi X1 (şef 8 Eki): kahraman görseli (beyin-sahne, 28 sayfada aynı) yalnız ana sayfa + /m/beyin → öne çıkan kartta görsel yok
     one = f"""<div class="m-n-one-oge" data-m-ara-oge>
-      <a class="m-n-medya" href="{b['log']}" tabindex="-1" aria-hidden="true"><img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576" loading="eager"></a>
       <a class="m-n-icerik" href="{b['log']}"><h2 class="m-n-one-bas">{b['ad']}</h2>{meta(b, '')}<p class="m-n-govde">{b['ne']}</p></a>
     </div>"""
     yan = "".join(f"""<a class="m-n-yan-oge" data-m-ara-oge href="{r['log']}">{meta(r, '')}<h4 class="m-n-yan-bas">{r['ad']}</h4><p class="m-n-govde">{r['ne']}</p></a>""" for r in robotlar[1:5])
@@ -677,6 +684,9 @@ ROBOTS_ALT = [   # (yol, canlı bölüm kimlikleri sırayla; None = kimliksiz b�
     ("sss", ["Söylemediğimiz şey yok", "Sık sorulanlar", "@son", "@imza"]),
 ]
 _ROBOTS_PARCA = {}
+# tekrar denetimi X3 (şef 8 Eki): "Canlı hareket" paneli (section#hareket) /m/robots/hareket ile birebir → yalnız orada; kayitlar'da basılmaz
+# (kayitlar bölümünün kendi listesindeki "Canlı hareket: tam liste, günlere göre" bağı oraya gider). Eşleme denetimi için listede kalır.
+ROBOTS_ALT_BASILMAZ = {("kayitlar", "hareket")}
 
 
 def robots_alt_satirlar(hero_kalan, kalici, hk, kalan, imza):
@@ -756,7 +766,7 @@ def bas_robots_alt(ortak, t):
                betik(t, "var KOSAN_SN"), betik(t, 'var IO="IntersectionObserver" in window;')]
     cikti = {}
     for yol, ks in ROBOTS_ALT:
-        govde = f'<link rel="stylesheet" href="/assets/magician-robots.css"><main class="m-ana m-haber m-robots-alt" id="m-ana"><div class="m-haber-kap">{"".join(_ROBOTS_PARCA[k_] for k_ in ks)}</div></main>'
+        govde = f'<link rel="stylesheet" href="/assets/magician-robots.css"><main class="m-ana m-haber m-robots-alt" id="m-ana"><div class="m-haber-kap">{"".join(_ROBOTS_PARCA[k_] for k_ in ks if (yol, k_) not in ROBOTS_ALT_BASILMAZ)}</div></main>'
         cikti[KOK / "m" / "robots" / yol / "index.html"] = sayfa_kabugu("Recla · robotlar · magician prototipi", "m-sayfa-haber", cubuk, govde, footer,
                                                                          "\n".join(betik_i), re.search(r"<meta charset[^>]*>", t).group(0))
     return cikti
@@ -801,7 +811,15 @@ def bas_vaka(ortak, ad):
         raise Dur("vaka hero section biçimi beklenmedik")
     hero_ust = '<div class="hero"' + hero_ust[len('<section class="hero"'):-len("</section>")] + "</div>"
     kategori = re.search(r'<li aria-current="page">([^<]+)</li>', iz).group(1)   # referans: tek kategori sözcüğü ("Science")
-    imza = oge(t[t.index("<main"):], r'<p class="imza"')   # sayfanın künye satırı (bölüm dışında) → referansın yazı altı (postFooter) yuvası
+    # tekrar denetimi Y1 + X1 (şef 8 Eki): gövdedeki künye ve kırıntı yolu basılmaz (künye alt bilgide; ek sayfalardaki temizliğin aynısı) ·
+    # kahraman görseli (beyin-sahne, 28 sayfada aynı) yalnız ana sayfa + /m/beyin'de → burada yok. Künyenin her parçası alt bilgide geçmeli (kayıp 0)
+    imza = oge(t[t.index("<main"):], r'<p class="imza"')
+    alt_duz = re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", ortak[1])))
+    for sg in re.split(r"<br\s*/?>", ic(imza)):
+        for pc in sg.split(" · "):
+            pd = re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", pc))).strip()
+            if pd and pd not in alt_duz:
+                raise Dur(f"vaka künye parçası alt bilgide yok: {pd}")
     # referans "Related content": canlı /vaka dizinindeki öteki vakalar (başlık + özet + bağ), bu vaka hariç
     dizin = KAYNAK_VAKA_DIZIN.read_text(encoding="utf-8")
     dizin_bas = ic(oge(dizin, r"<h1\b"))
@@ -821,11 +839,9 @@ def bas_vaka(ortak, ad):
     {hero_ust}
   </div>
   <div class="m-yazi-kap m-yazi-govde-kap">
-    <figure class="m-yazi-medya"><img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576"></figure>
     <section class="m-yazi-giris">{giris}</section>
     <div class="m-yazi-govde">{"".join(kalan)}</div>
   </div>
-  <div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt"><div class="m-yazi-yol">{iz}</div>{imza}</div></div>
   <section class="m-yazi-ilgili" aria-label="{dizin_ad}">
     <div class="m-yazi-kap">
       <h2 class="m-yazi-ilgili-h2">{dizin_bas}</h2>
@@ -853,12 +869,17 @@ ALT_SAYFALAR = [   # (yol, satır başlığının alındığı bölüm, sayfadak
 # Ana sayfa bölümü satır olarak kalır: başlık = bölüm h2, gri satır = bölümün kendi gövde cümlesi (k160; ana sayfa sözlüğüyle), hedef = /m/hakkimizda/.
 # Bölümün "Hakkımızda →" bağı kendine dönüyordu → satırın kendisi o bağ (aria-label), ayrı bağ yazılmaz.
 EK_YAZAR = {"hakkimizda"}
+# tekrar denetimi X4 (şef 8 Eki): /m/itiraz ile /m/robots/sss aynı söz ("Söylenmemiş/Söylemediğimiz şey yok") → TEK SSS sayfası /m/robots/sss.
+# Ana sayfa satırı kalır, hedefi /m/robots/sss/; itiraz'ın robots/sss'de karşılığı olmayan cümleleri (k126 · Kim için / Kim için değil, k127-k130)
+# robots/sss'nin ilk bölümüne taşınır (içerik kaybı 0); başlık (k124) ve k125 robots/sss'deki k1474/k1475'in tekrarı → taşınmaz.
+TASINAN_SAYFA = {"itiraz": "robots/sss"}
 TASINAN_CAPA = {"#teshis-formu": "/m/teshis/#teshis-formu", "/#geo": "/m/geo/", "/#misyon": "/m/misyon/",
                 # denetçi C1 · şef 8 Eki: prototip içindeki bağlantı prototipte kalır (canlının eski tasarımına çıkmaz) — yalnız prototipte karşılığı olan sayfalar
                 "/#teshis-formu": "/m/teshis/#teshis-formu", "/": "/m/", "/robots": "/m/robots/",
                 "/robots#organized": "/m/robots/sistemler/#organized", "/robots#optimized": "/m/robots/sistemler/#optimized",
                 "/robots#systemized": "/m/robots/sistemler/#systemized",
-                "/vaka/danismanlik-gorunurluk": "/m/vaka/danismanlik-gorunurluk/", "/hakkimizda": "/m/hakkimizda/"}
+                "/vaka/danismanlik-gorunurluk": "/m/vaka/danismanlik-gorunurluk/", "/hakkimizda": "/m/hakkimizda/",
+                "/m/itiraz/": "/m/robots/sss/"}   # X4: tek SSS sayfası
 
 
 # ── Kaynak İzi = canlı kod BİREBİR (kullanıcı 8 Eki 01:4x "TAMAMEN AYNINSIN ISTIYORUM CANLIDAKININ"; şef kararı) ──
@@ -1089,6 +1110,35 @@ def _json_al(h, bas):
     return o, i, son
 
 
+# tekrar denetimi Y2 (şef 8 Eki): künye tek kanonik yerde = alt bilgi. İletişim ve Hakkımızda gövdesindeki şirket bloğundan (rc-legal__company)
+# alt bilgide geçen satırlar düşer: satırın kendisi, ya da "Etiket: değer"de değer(ler) alt bilgide geçiyorsa; şirket adı "Limited Şirketi" =
+# alt bilgideki "LTD. ŞTİ." (aynı tüzel kişi). Alt bilgide karşılığı olmayan satırlar (Posta kodu · Türkiye · Web) gövdede kalır → kayıp 0.
+# KVKK / gizlilik / koşullar hukuk metnindeki blok (Veri Sorumlusu) KALIR (şef kararı).
+GOVDE_KUNYE = {"m/iletisim/index.html", "m/hakkimizda/index.html"}
+
+
+def govde_kunye(h, hedef, alt_html=None):   # alt_html: sayımda canlı tarafa aynı kural (kur_magician_ek.icerik_canli)
+    if hedef not in GOVDE_KUNYE or '<div class="rc-legal__company"' not in h:
+        return h
+    duz = lambda x: re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+    alt = duz(alt_html if alt_html is not None else oge(h, r'<footer class="m-alt"')).upper().replace("LTD. ŞTİ.", "LIMITED ŞIRKETI")
+    def var(x):   # sınırlı eşleşme: "recla.app" e-posta (hello@recla.app) ya da yol (recla.app/app) içinde geçince sayılmaz
+        x = x.upper().replace("İ", "I").replace("LTD. ŞTİ.", "LIMITED ŞIRKETI")
+        return bool(x) and re.search(r"(?<![\w@./-])" + re.escape(x) + r"(?![\w@/-]|\.\w)", alt.replace("İ", "I")) is not None
+    blok = oge(h, r'<div class="rc-legal__company"')
+    tut = []
+    for sat in re.split(r"<br\s*/?>", ic(blok)):
+        d = duz(sat)
+        if not d:
+            continue
+        deger = d.split(":", 1)[1].strip() if ":" in d else d
+        if var(d) or all(var(p_.strip()) for p_ in deger.split(" · ")):
+            continue
+        tut.append(sat.strip())
+    yeni = f'<div class="rc-legal__company">{"<br>".join(tut)}</div>' if tut else ""
+    return h.replace(blok, yeni, 1)
+
+
 def hizlandir(h):
     if "data-m-vitrin" not in h:
         h = re.sub(r'<script src="/assets/gsap/[^"]+" defer></script>\n?', "", h)
@@ -1134,8 +1184,8 @@ def hizlandir(h):
         h = h.replace('function uygula(l){ var d=l==="en"?EN:TR;', 'function uygula0(l){ var d=l==="en"?EN:TR;', 1)
     # 5 satır içi stiller: yorumsuz + sayfaya göre kırpılmış
     icerik = re.sub(r"<style\b.*?</style>", " ", h, flags=re.S) + "".join((KOK / y).read_text(encoding="utf-8") for y in _KIRP_BETIK if f"/{y}" in h or y == "assets/magician.js" or (y == "prototip/robot-mod.js" and "/beyin/beyin.js" in h))
-    def kirp_blok(m_):
-        return m_.group(1) + css_kirp(m_.group(2), icerik) + "</style>"
+    def kirp_blok(m_):   # HIZ_KIRPMA=0: sınama için kırpmasız (aynı uçtan karşılaştırma; plan-anlik/…/hiz/kirp_sina.js)
+        return m_.group(1) + (m_.group(2) if os.environ.get("HIZ_KIRPMA") == "0" else css_kirp(m_.group(2), icerik)) + "</style>"
     h = re.sub(r'(<style data-(?:kaynak="(?:assets/magician\.css|canli-kapsam|anthropic-kalip)"|beyin="dal")>)(.*?)</style>', kirp_blok, h, flags=re.S)
     # 8 satır içi betikler yorumsuz (ld+json ve veri betikleri hariç)
     h = re.sub(r"(<script>)(.*?)(</script>)", lambda m_: m_.group(1) + js_yorumsuz(m_.group(2)) + m_.group(3), h, flags=re.S)
@@ -1343,7 +1393,7 @@ def a_duzeni(tam):
         if not ust and yol in EK_YAZAR:
             ust = re.search(r'<p class="duz"[^>]*>(.*?)</p>', ek[kim], re.S)
         kat = f'<div class="m-satir-alt"><div class="m-satir-kat">{ust.group(1)}</div></div>' if ust else ""
-        return f'<div class="m-satir"><h3 class="m-satir-bas">{ad}</h3>{kat}<a class="m-kaplayan" href="/m/{yol}/" aria-label="{html_mod.escape(duz)}"></a></div>'
+        return f'<div class="m-satir"><h3 class="m-satir-bas">{ad}</h3>{kat}<a class="m-kaplayan" href="/m/{TASINAN_SAYFA.get(yol, yol)}/" aria-label="{html_mod.escape(duz)}"></a></div>'
     satirlar = "".join(satir(y, k) for y, k, _ in ALT_SAYFALAR if k)
     eski = oge(ana, r'<div class="m-satirlar"')
     ana = ana.replace(eski, f'<div class="m-satirlar">{satirlar}</div>', 1)
@@ -1354,6 +1404,9 @@ def a_duzeni(tam):
     alt = {}
     for yol, _, ks in ALT_SAYFALAR:
         if yol in EK_YAZAR:
+            continue
+        if yol in TASINAN_SAYFA:   # sayfası yok; bölümü main() robots/sss'ye taşır
+            alt[("tasinan", yol)] = "".join(ek[k] for k in ks)
             continue
         govde = "".join(ek[k] for k in ks)
         govde = govde.replace('<section class="m-kap m-liste-bolum m-ek" data-ek="teklif-devam">',
@@ -1366,7 +1419,7 @@ def a_duzeni(tam):
         for a_, b_ in TASINAN_CAPA.items():
             h = h.replace(f'href="{a_}"', f'href="{b_}"')
         return h
-    return capa(ana), {y: capa(h) for y, h in alt.items()}
+    return capa(ana), {y: (capa(h) if isinstance(y, Path) else h) for y, h in alt.items()}
 
 
 def main():
@@ -1398,12 +1451,41 @@ def main():
             raise Dur("hero ipucu satırı ya da teşhis formu 1 değil")
         html = html.replace(ne[0], "", 1)
         alt_sayfalar[tes] = alt_sayfalar[tes].replace('<form class="form teshis"', ne[0] + '<form class="form teshis"', 1)
+        tasinan = {y[1]: alt_sayfalar.pop(y) for y in [k for k in alt_sayfalar if isinstance(k, tuple)]}
         sayfalar = {HEDEF: html, **alt_sayfalar, KOK / "m" / "robots" / "index.html": bas_robots(haber_ortak(tam)),
                     **bas_robots_alt(haber_ortak(tam), KAYNAK_ROBOTS.read_text(encoding="utf-8")),
                     KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(haber_ortak(tam), "danismanlik-gorunurluk")}
     except Dur as e:
         print(f"DUR · {e}")
         return 2
+    # X4: itiraz bölümünün karşılıksız cümleleri robots/sss'ye (anahtarlar "it…" adıyla, TR/EN değerleri ana sayfa sözlüğünden)
+    sss_y = KOK / "m" / "robots" / "sss" / "index.html"
+    it = tasinan["itiraz"]
+    tasi = oge(it, r'<p class="duz"><span data-i18n="k126"') + oge(it, r'<div class="kim"')
+    anah = sorted(set(re.findall(r'data-i18n="(k\d+)"', tasi)))
+    if anah != ["k126", "k127", "k128", "k129", "k130"]:
+        raise Dur(f"itiraz taşıma anahtarları beklenmedik: {anah}")
+    for k_ in anah:
+        tasi = tasi.replace(f'data-i18n="{k_}"', f'data-i18n="it{k_[1:]}"')
+    ana_tr, _, s_tr = _json_al(html, "var TR=")
+    ana_en, _ = json.JSONDecoder().raw_decode(html, s_tr + len(", EN="))
+    sh = sayfalar[sss_y]
+    hedef_yer = '</p></div><span class="kaynak"><code class="k">UlyZHxIs</code><code class="k">XJUqWH34</code></span>'
+    if sh.count(hedef_yer) != 1:
+        raise Dur("robots/sss ilk bölüm sonu bulunamadı")
+    sh = sh.replace(hedef_yer, "</p>" + tasi + hedef_yer[4:], 1)
+    s_tr_, i_tr, son_tr = _json_al(sh, "var TR=")
+    s_en_, son_en = json.JSONDecoder().raw_decode(sh, son_tr + len(", EN="))
+    for k_ in anah:
+        s_tr_["it" + k_[1:]] = ana_tr[k_]; s_en_["it" + k_[1:]] = ana_en[k_]
+    sh = sh[:i_tr] + json.dumps(s_tr_, ensure_ascii=False) + ", EN=" + json.dumps(s_en_, ensure_ascii=False) + sh[son_en:]
+    sayfalar[sss_y] = sh
+    # tekrar denetimi G1 (şef 8 Eki): üçgen logo yalnız üst çubuk + alt bilgide; gövdedeki kopya (GEO kimlik kutusu simgesi: ana sayfa satırında
+    # boyutsuz 325×260, /m/geo'da 26 px) basılmaz
+    def govde_ucgen_yok(h):
+        i, j = h.find("<main"), h.find("</main>")
+        return h if i < 0 else h[:i] + h[i:j].replace(UCGEN, "") + h[j:]
+    sayfalar = {y: govde_ucgen_yok(h) for y, h in sayfalar.items()}
     sayfalar = {y: capa_tasi(h) for y, h in sayfalar.items()}
     # canlı hareket betiği kanıt bağını çalışma anında r.kanit_yolu'ndan kurar (/robots/<rol>/log) → prototip karşılığı (son tur AĞIR 2;
     # /m/robots/hareket'teki ek üreteç düzeltmesinin aynısı: kur_magician_ek.HAREKET_BAG_M)
@@ -1451,6 +1533,8 @@ def main():
         print(f"DUR · {e}")
         return 2
     sayfalar.update(EK_DOSYA)   # hizlandir'in içerik adresli yan dosyaları (/m/_dil/<özet>.js)
+    if os.environ.get("CIKTI_KOK"):   # sınama çıktısı ağaç dışına (HIZ_KIRPMA=0 ile birlikte)
+        sayfalar = {Path(os.environ["CIKTI_KOK"]) / y.relative_to(KOK): h for y, h in sayfalar.items()}
     degisen = [y for y, h in sayfalar.items() if not y.exists() or y.read_text(encoding="utf-8") != h]
     if sina:
         print(f"değişecek {len(degisen)}")
@@ -1458,7 +1542,7 @@ def main():
     for y in degisen:
         y.parent.mkdir(parents=True, exist_ok=True)
         y.write_text(sayfalar[y], encoding="utf-8")
-        print(f"yazıldı {y.relative_to(KOK)} · {len(sayfalar[y])} B")
+        print(f"yazıldı {__import__('os').path.relpath(y, KOK)} · {len(sayfalar[y])} B")
     return 0
 
 

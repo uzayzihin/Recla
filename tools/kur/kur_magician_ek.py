@@ -718,7 +718,7 @@ def bas(hedef, kaynak_yol, kalip, kab):
     h = h.replace(lnk, ust + lnk + "\n" + alt, 1)
     if k_stil:
         h = h.replace("</head>", k_stil + "\n</head>", 1)
-    return km.hizlandir(km.kod_sar(maske(h)))   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
+    return km.hizlandir(km.govde_kunye(km.kod_sar(maske(h)), hedef))   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
 
 
 # ── içerik sayımı: canlı içerik bölgesi ↔ prototip <main id="m-ana"> (+ yatırımcı alt çubuğu) ──
@@ -734,9 +734,9 @@ def _say(h):
             "img": len(re.findall(r"<(img|canvas)\b", h)), "details": len(re.findall(r"<details\b", h))}
 
 
-def icerik_canli(t, kalip, beyin, alt=""):
+def icerik_canli(t, kalip, beyin, alt="", hedef=""):
     if kalip == "hukuk" or (kalip == "sirket" and '<main class="sayfa"' not in t):
-        return ic(oge(t, r"<main\b"))
+        return km.govde_kunye(ic(oge(t, r"<main\b")), hedef, alt)   # Y2: gövde şirket bloğunda alt bilgide olan satırlar (prototiple aynı kural)
     main = oge(t, r'<main class="sayfa"')
     main = main.replace(oge(main, r'<header class="ust'), "", 1)
     if '<div class="dil"' in main:
@@ -778,7 +778,7 @@ def say(kab):
         if not y.exists():
             rapor.append({"sayfa": "/" + hedef[:-10], "durum": "YOK"}); kayip += 1; continue
         # canlı tarafa da aynı ████ sarması (maske: metin aynı, yalnız span) — yoksa "(████)" sayımda bölünür
-        c, p = _say(maske(icerik_canli(t, kalip, beyin, kab[1]))), _say(icerik_proto(y.read_text(encoding="utf-8")))
+        c, p = _say(maske(icerik_canli(t, kalip, beyin, kab[1], hedef))), _say(icerik_proto(y.read_text(encoding="utf-8")))
         eksik = c["metin"] - p["metin"]
         fazla = p["metin"] - c["metin"]
         satir = {"sayfa": "/" + hedef[:-len("index.html")], "kalip": kalip, "kelime_canli": sum(c["metin"].values()), "kelime_proto": sum(p["metin"].values()),
@@ -805,6 +805,8 @@ def main():
     except Dur as e:
         print(f"DUR · {e}")
         return 2
+    if __import__("os").environ.get("CIKTI_KOK"):   # sınama çıktısı ağaç dışına (kur_magician ile aynı)
+        sayfalar = {Path(__import__("os").environ["CIKTI_KOK"]) / y.relative_to(KOK): h for y, h in sayfalar.items()}
     degisen = [y for y, h in sayfalar.items() if not y.exists() or y.read_text(encoding="utf-8") != h]
     if sina:
         print(f"değişecek {len(degisen)}")
@@ -812,7 +814,7 @@ def main():
     for y in degisen:
         y.parent.mkdir(parents=True, exist_ok=True)
         y.write_text(sayfalar[y], encoding="utf-8")
-        print(f"yazıldı {y.relative_to(KOK)} · {len(sayfalar[y])} B")
+        print(f"yazıldı {__import__('os').path.relpath(y, KOK)} · {len(sayfalar[y])} B")
     return 0
 
 
