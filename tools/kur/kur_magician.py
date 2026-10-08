@@ -1229,7 +1229,8 @@ DUGME_YENI = "İşletme profilini aç, ücretsiz teşhisi başlat"
 # tek adı → teşhise giden Türkçe düğme metinlerinin hepsi onaylı metne (7 "görünürlük teşhisi" sayfası dahil; hedef aynı ekran) + yetim
 # /m/teshis formunun gönder düğmesi. İngilizce sayfalardaki iki EN metin ("Open the customer-leak diagnosis form" · "Request the AI
 # visibility diagnosis") DEĞİŞMEZ: yeni metin yazılmaz (EN karşılık yok). Metin içi bağlar (sınıfsız) değişmez.
-DUGME_ESKILER = [DUGME_ESKI]  #2_GECICI
+DUGME_ESKILER = [DUGME_ESKI, "Alıcı kaçağı teşhisi formunu aç", "Yapay zekâ görünürlüğü teşhisini iste",
+                 "On beş dakikalık alıcı kaçağı teşhisini al", "On beş dakikalık teşhis"]
 
 
 def dugme_metin(h):
