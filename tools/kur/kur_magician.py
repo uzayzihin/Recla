@@ -1562,6 +1562,48 @@ SAYI_BAG = [
 ]
 
 
+# şef fişi 9 Eki (SM yazarı metni birebir, "copy'yi değiştirmeden uygula; hukuk onayı önerilir"; olgular ölçüm işçisi ee33e102 SONUC §8 ·
+# AA I85R6hkK :183-188): Clarity açılınca yanlış olacak iki çerez cümlesi + veri işleyen satırları (Clarity · Vercel Web Analytics, şef kararı)
+# + DNT cümlesi. Hukuk gövdesi yalnız TR (sözlük yok) → EN metin bu sayfalarda basılmaz. Konum hücresi ölçülmedi: "—".
+DNT_TR = "Tarayıcınız izleme ya da satma reddi sinyali gönderiyorsa seçim istenmez ve Clarity açılmaz."
+CLARITY_TR = "yalnız «İzin ver» seçilirse: tıklama, kaydırma ve oturum kaydı; form alanları gizlenir; reklam izni verilmez"
+VWA_TR = "sayfa ziyaretlerini çerez kullanmadan sayar; ayrıca onay istemez"
+HUKUK_CEREZ = [
+    ("m/kvkk/index.html", "Reklam veya analitik amaçlı 3. taraf çerezleri yoktur.",
+     "Reklam amaçlı çerez yoktur. Analitik çerez yalnız «İzin ver» seçilirse Microsoft Clarity tarafından konur; seçiminiz yalnız o sekmede hatırlanır.", None, None),
+    ("m/kvkk/index.html", "<h2>7. Çerezler</h2>", '<h2 id="cerezler">7. Çerezler</h2>', None, None),
+    ("m/kvkk/index.html", "<h2>8. Değişiklikler</h2>", f"<p>{DNT_TR}</p> <h2>8. Değişiklikler</h2>", None, None),
+    ("m/kvkk/index.html", "<tr><td>Vercel</td><td>Web sayfaları ve form verisini işleyen fonksiyonlar</td><td>Global CDN · formlar Frankfurt / Almanya</td></tr>",
+     "<tr><td>Vercel</td><td>Web sayfaları ve form verisini işleyen fonksiyonlar</td><td>Global CDN · formlar Frankfurt / Almanya</td></tr>"
+     f"<tr><td>Vercel Web Analytics</td><td>{VWA_TR[0].upper() + VWA_TR[1:]}</td><td>—</td></tr>"
+     f"<tr><td>Microsoft Clarity</td><td>{CLARITY_TR[0].upper() + CLARITY_TR[1:]}</td><td>—</td></tr>", None, None),
+    ("m/gizlilik/index.html", "<p>Reklam, analitik veya 3. taraf izleyici çerezi <b>kullanmıyoruz</b>. Google Analytics, Facebook Pixel, vb. yok.</p>",
+     "<p>Reklam çerezi kullanmıyoruz. Analitik için yalnız «İzin ver» seçilirse Microsoft Clarity tıklama, kaydırma ve oturum kaydı tutar; "
+     f"form alanları gizlenir; seçim yalnız o sekmede hatırlanır.</p><p>{DNT_TR}</p>", None, None),
+    ("m/gizlilik/index.html", "<li><b>Vercel</b> (web hosting, global CDN; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>",
+     "<li><b>Vercel</b> (web hosting, global CDN; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>"
+     f"<li><b>Vercel Web Analytics</b> ({VWA_TR})</li><li><b>Microsoft Clarity</b> ({CLARITY_TR})</li>", None, None),
+]
+# alt bilgi tercih bağı (data-olcum-tercih; olcum.js şeridi yeniden açar, Clarity kimliği yokken /m/kvkk/#cerezler'e gider). Ana sayfa dışında
+# alt bilgi sözlüğü etkisiz (data-i18n-ana, ana_ortak) → orada TR kalır; ana sayfada TR/EN anahtar.
+CEREZ_BAG = re.compile(r'(<li class="m-alt-oge"><a href="/m/kvkk/" class="m-alt-bag"><div class="m-alt-metin"><span (data-i18n(?:-ana)?)="k\d+">KVKK</span></div></a></li>)')
+
+
+def cerez_bag(h):
+    m = CEREZ_BAG.search(h)
+    if not m or "data-olcum-tercih" in h:
+        return h
+    li = (f'<li class="m-alt-oge"><a href="/m/kvkk/#cerezler" class="m-alt-bag" data-olcum-tercih><div class="m-alt-metin">'
+          f'<span {m.group(2)}="kcerez">Çerez tercihi</span></div></a></li>')
+    h = h[:m.end()] + li + h[m.end():]
+    if m.group(2) == "data-i18n" and "var TR=" in h:
+        tr, i, son = _json_al(h, "var TR=")
+        en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+        tr["kcerez"], en["kcerez"] = "Çerez tercihi", "Cookie choice"
+        h = h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
+    return h
+
+
 def sayi_bag_sayim(h, hedef):
     """içerik sayımında canlı tarafa aynı sayı bağı + vaat kaldırma (görünür parça; sözlük sayıma girmez)."""
     for y, parca, yerine, _, _ in VAAT_KALKAN + SAYI_BAG + ADRES_ESLE:
@@ -1571,7 +1613,7 @@ def sayi_bag_sayim(h, hedef):
 
 
 def vaat_kaldir(h, hedef):
-    for y, parca, yerine, tr_c, en_c in VAAT_KALKAN + SAYI_BAG + ADRES_ESLE:
+    for y, parca, yerine, tr_c, en_c in VAAT_KALKAN + SAYI_BAG + ADRES_ESLE + HUKUK_CEREZ:
         if y != hedef:
             continue
         if h.count(parca) != 1:
@@ -1976,6 +2018,7 @@ def son_adim(h, hedef):
     h = kitle_disi(h, hedef)
     h = dil_en(h, hedef)
     h = olcum_etiket(h, hedef)
+    h = cerez_bag(h)
     h = seo_uygula(h, hedef)
     h = ad_kaldir(h, hedef)
     h = ad_donustur(h, hedef)
