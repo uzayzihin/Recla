@@ -775,7 +775,7 @@ def bas(hedef, kaynak_yol, kalip, kab):
     h = h.replace(lnk, ust + lnk + "\n" + alt, 1)
     if k_stil:
         h = h.replace("</head>", k_stil + "\n</head>", 1)
-    return km.hizlandir(km.teshis_hedef(km.govde_kunye(km.kod_sar(maske(h)), hedef)))   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
+    return km.hizlandir(km.teshis_hedef(km.onayli_metin(km.govde_kunye(km.kod_sar(maske(h)), hedef), hedef)))   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
 
 
 # ── içerik sayımı: canlı içerik bölgesi ↔ prototip <main id="m-ana"> (+ yatırımcı alt çubuğu) ──
@@ -837,7 +837,7 @@ def say(kab):
         if not y.exists():
             rapor.append({"sayfa": "/" + hedef[:-10], "durum": "YOK"}); kayip += 1; continue
         # canlı tarafa da aynı ████ sarması (maske: metin aynı, yalnız span) — yoksa "(████)" sayımda bölünür
-        c, p = _say(maske(icerik_canli(t, kalip, beyin, kab[1], hedef))), _say(icerik_proto(y.read_text(encoding="utf-8")))
+        c, p = _say(maske(km.onayli_metin(icerik_canli(t, kalip, beyin, kab[1], hedef), hedef))), _say(icerik_proto(y.read_text(encoding="utf-8")))   # onaylı metin: canlıya aynı değişiklik
         eksik = c["metin"] - p["metin"]
         fazla = p["metin"] - c["metin"]
         satir = {"sayfa": "/" + hedef[:-len("index.html")], "kalip": kalip, "kelime_canli": sum(c["metin"].values()), "kelime_proto": sum(p["metin"].values()),

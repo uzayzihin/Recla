@@ -1161,6 +1161,28 @@ def teshis_hedef(h):
     return re.sub(r'(<a\b[^>]*)href="/m/teshis/[^"]*"', lambda m: m.group(1) + f'href="{TESHIS_HEDEF}"', h)
 
 
+# KULLANICI ONAYLI METİN (şef fişi 8 Eki · kullanıcı birebir "V1(iyi)" · kaynak plan-anlik/20261008-SM-DONUSUM-SONUC.md:319): sayfa · i18n anahtarı ·
+# yeni TR metin (karakter değişmez). TR sözlükteki değer de aynı (TR'ye dönüşte eski cümle gelmesin); EN değeri yazılmaz, eski kalır (şefe bildirildi).
+# Eski cümlenin Kaynak İzi çipleri H1'den kalkar: yeni cümlenin iddiasına ait değiller (yanlış atıf olmasın). Sayımda canlıya aynı değişiklik.
+ONAYLI_METIN = {("m/yatirimci/index.html", "k1"): "Stratejik Nişan'la gerçeğe dokunuyoruz."}
+
+
+def onayli_metin(h, hedef):
+    for (y, k_), yeni in ONAYLI_METIN.items():
+        if y != hedef:
+            continue
+        m = re.search(r'(<h1\b[^>]*>)<span data-i18n="' + k_ + r'">[^<]*</span>(?:\s*<code class="k">[^<]*</code>)*(</h1>)', h)
+        if not m:
+            raise Dur(f"onaylı metin yeri yok: {hedef} {k_}")
+        h = h[:m.start()] + m.group(1) + f'<span data-i18n="{k_}">{html_mod.escape(yeni, quote=False)}</span>' + m.group(2) + h[m.end():]
+        if "var TR=" in h:
+            tr, i, son = _json_al(h, "var TR=")
+            if k_ in tr:
+                tr[k_] = yeni
+                h = h[:i] + json.dumps(tr, ensure_ascii=False) + h[son:]
+    return h
+
+
 def hizlandir(h):
     if "data-m-vitrin" not in h:
         h = re.sub(r'<script src="/assets/gsap/[^"]+" defer></script>\n?', "", h)
