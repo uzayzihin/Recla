@@ -38,7 +38,7 @@ class A_Desen(unittest.TestCase):
             self.assertTrue(H.YASAK.search(a), a)
 
     def test_yesil_kalir(self):
-        for a in (IS_ORTAGI, "template", "state", "rotate", "tatlı", "estate"):
+        for a in (IS_ORTAGI, "template", "state", "rotate", "tatlı", "estate", "surreal world", "unreal worldview"):
             self.assertFalse(H.KAYNAK_AD.search(H.katla(a)), a)
 
 
@@ -94,6 +94,13 @@ class C_Envanter(unittest.TestCase):
         self.assertEqual(E.kaynaksiz("bekirzade-cobratate ölçüm")[0], "bekirzade ölçüm")
         self.assertEqual(E.suz("TRW ölçümü")[0], "Ölçümü")
         self.assertEqual(E.suz("The Real World dersi")[0].count(E.GIZLI), E.suz("dersi")[0].count(E.GIZLI))
+
+    def test_adres_icindeki_ad_parca_sizdirmaz(self):
+        # denetçi #156 2. tur: ad silinince "https:/u:pass@/x" · "ana@" kalıyordu
+        for g in ("https://u:pass@cobratate.com/x ac", "https://api.cobratate.com/v1/keys/abc123DEF456 çağrı",
+                  "ana@cobratate.com ile", "Ayse.Yilmaz@cobratate.com", "cobratate.com sayfası"):
+            for y in (E.suz(g)[0], K.kaynak_kaldir(g)[0], K.maskele(g, {}, frozenset())[0]):
+                self.assertNotRegex(y.lower(), r"cobra|pass|@|https?:|abc123|ayse|ana@", (g, y))
 
     def test_arac_satiri_gizliye(self):
         self.assertGreater(E.suz("cobratate-olc.js", tanitici=True)[1], 0)

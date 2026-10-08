@@ -1339,6 +1339,11 @@ def kirp(ad):
 _UUID = re.compile(r"(?<![0-9A-Za-z])[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![0-9A-Za-z])")
 _HEX_KIMLIK = re.compile(r"\S*(?<![0-9A-Za-z])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9A-Za-z])\S*")
 
+_IZ_SOZCUK = re.compile(r"[@/\\:]|\.[A-Za-z]{2,}(?![\w-])")
+def _sozcuk(s, a, b):
+    """s[a:b]'yi taşıyan boşlukla ayrılmış sözcük."""
+    return s[s.rfind(" ", 0, a) + 1:(s.find(" ", b) + 1 or len(s) + 1) - 1]
+
 _KAYNAK_AD = []
 def _kaynak_ad():
     if not _KAYNAK_AD:
@@ -1354,6 +1359,9 @@ def kaynaksiz(ad):
     ar = []
     for m in _kaynak_ad().finditer(s):
         a, b = m.start(), m.end()
+        if _IZ_SOZCUK.search(_sozcuk(s, a, b)):
+            continue                                   # denetçi #156 2. tur: adresin/e-postanın içindeki ad silinirse kalan parça
+                                                       # maskesiz çıkıyordu ("u:pass@/x"); bu sözcüğü suz() bütün olarak ████ yapar
         while a > 0 and s[a - 1].isalnum():
             a -= 1
         while b < len(s) and (s[b].isalnum() or (s[b] in "-_." and b + 1 < len(s) and s[b + 1].isalnum())):

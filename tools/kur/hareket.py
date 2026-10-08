@@ -555,7 +555,7 @@ _OZ_ARAC = re.compile(r"claude|opus|sonnet|haiku|gpt|gemini|n8n|vercel|github|su
 # Görünür metinde bu sınıf ████ ile örtülmez, KALDIRILIR (kalici._uygula · envanter.kaynaksiz); kaynak kayıt değişmez. İş ortağı adları
 # (müşteri sözlüğü) bu listede YOK: onlar kalır. Katlanmış (küçük, ASCII) metinde.
 KAYNAK_AD = re.compile(r"cobra[\s_-]*tate|(?<![a-z])(?:andrew\s+|tristan\s+)?tate(?![a-z])|(?<![a-z])tristan(?![a-z])"
-                       r"|hustlers?\s*university|(?<![a-z])trw(?![a-z])|(?:the\s+)?real\s+world")
+                       r"|hustlers?\s*university|(?<![a-z])trw(?![a-z])|(?<![a-z])(?:the\s+)?real\s+world(?![a-z])")
 _OZ_KAYNAK = re.compile(r"kampus|(?<![a-z])trw(?![a-z])|real world|(?<![a-z])dojo(?![a-z])|cheatsheet|puzzle|" + KAYNAK_AD.pattern)
 _OZ_TERIM = re.compile(r"(?<![a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ])(?:[Dd][Ee][Rr][Ss]|[Pp]rofesör|PROFESÖR)|(?i:\blessons?\b|\bprofessor)")
 _OZ_UNVAN = re.compile(r"(?<![a-z])(?:genel mudur|mudur|baskan|direktor|ceo|yonetim kurulu)")

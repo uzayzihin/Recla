@@ -414,6 +414,10 @@ def kaynak_kaldir(metin):
             a -= 1
         while b < len(metin) and metin[b].isalnum():
             b += 1
+        sa, sb = metin.rfind(" ", 0, a) + 1, (metin.find(" ", b) + 1 or len(metin) + 1) - 1
+        if re.search(r"[@/\\:]|\.[A-Za-z]{2,}(?![\w-])", metin[sa:sb]):
+            bul.append((sa, sb, "ic_iz"))               # adres/e-posta/yol içindeki ad: sözcük tümden ████ (kalan parça sızmaz)
+            continue
         bul.append((a, b, "kaynak"))
     return _uygula(metin, bul) if bul else (metin, 0)
 
