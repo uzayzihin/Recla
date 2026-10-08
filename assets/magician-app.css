@@ -400,6 +400,8 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 /* C06/C08 arka plan paneli: sağdan, 254 × (ekran − 16), r12, ince çerçeve; sol tarafta sohbet görünür kalır */
 .a-panel{position:absolute;z-index:30;top:calc(8px + env(safe-area-inset-top,0px));right:8px;bottom:8px;width:254px;display:flex;flex-direction:column;gap:12px;padding:6px 8px 12px;border-radius:12px;background:var(--a-zemin);box-shadow:0 0 0 1px var(--a-cizgi),var(--a-golge-pop);transform:translateX(calc(100% + 16px));transition:transform .3s cubic-bezier(.165,.84,.44,1)}
 .a-panel.a-acik{transform:none}
+/* F24 (katalog B kum havuzu: claude.ai mobilde 254 px panel sohbeti ~104 px kırpıyor = kusur, kopyalanmaz; şef onayı 8 Eki): telefonda panel tam ekran */
+@media (max-width:39.99rem){.a-panel{top:0;right:0;bottom:0;left:0;width:auto;padding-top:calc(6px + env(safe-area-inset-top,0px));border-radius:0;box-shadow:none}}
 .a-panel-ust{display:flex;align-items:center;gap:2px;height:32px}
 .a-panel-baslik{flex:1;min-width:0;padding-left:4px;font:400 14px/20px var(--a-sans);color:var(--a-ikincil)}
 .a-panel-bos{margin:0;padding:0 4px}
