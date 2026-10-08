@@ -1,6 +1,6 @@
 /* Ölçüm iskeleti (derin denetim #9 · 8 Eki): kaydırma derinliği · teşhis düğmesi görüldü/tıklandı (sayfa + yer) · cal.com tıklaması ·
    iletişim tıklaması · /m/app teşhis adımları. Kaynak İzi: D3O2L41m (öğr.) 02-ALTYAZI-ASR-SES.txt:2609-2616 (büyük düşüşün hemen üstü kırıktır).
-   KVKK: çerez 0 · localStorage/sessionStorage yazımı 0 · form alanı değeri, bağ metni, sorgu dizesi, # 0. Alanlar izin listesinden
+   KVKK: çerez 0 · localStorage 0 · sessionStorage yalnız Clarity onay düğmesine basınca tek anahtar · form alanı değeri, bağ metni, sorgu dizesi, # 0. Alanlar izin listesinden
    (sayfa · yer · derinlik · adim · giris · tur), değerler sabit biçimde; yoldaki belirteç/kimlik "*" olur (/ret/* · /supervise/* · /app/onay/*).
    Do Not Track / Global Privacy Control açıksa hiçbir şey kaydedilmez; otomasyonlu tarayıcı (navigator.webdriver) gönderilmez.
    Uç, betik etiketinden seçilir (hesap/ayar bu dosyada yok):
@@ -11,6 +11,8 @@
    Öznitelikler (magician ekler; hiçbiri zorunlu değil, bağlar hedefinden kendiliğinden tanınır):
      data-olay="ad"         tıklanınca "ad" olayı (ad: a-z ile başlar, a-z 0-9 _, en çok 40)
      data-olay-gorunce="ad" öğe ilk kez yarısı görününce "ad" olayı (ör. teşhis günü penceresi)
+     data-clarity="<kimlik>" (betik etiketinde) Microsoft Clarity yalnız onay şeridinde Kabul sonrası; aşağıda
+     data-olcum-tercih      tıklanınca onay şeridi yeniden açılır (tercihi değiştirme bağı)
      data-olay-yer="yer"    öğenin ya da atasının yer adı (yoksa: balon · menu · ust_cubuk · hero · alt_bilgi · app · govde_<yüzde>)
    Elle: window.rcOlcum("app_adim", { adim: "gun" }). Vercel özel olayında Pro planda en çok 2 özellik → her olay en çok 2 alan. */
 (function () {
@@ -146,7 +148,59 @@
     if (alindi && bir.app_form && !form) birKez("app_alindi", "app_adim", { adim: "gonderildi", giris: giris() });   // oturumdan yeniden açılış sayılmaz
   }
 
+  /* ── Microsoft Clarity: YALNIZ ziyaretçi onayından sonra (CaXfxjW8 · 02-ALTYAZI-ASR-SES.txt:599-600 · I85R6hkK :183-185 onay şeridi).
+     Etiket: data-clarity="<proje kimliği>". Onay yoksa Clarity betiği eklenmez → clarity.ms isteği 0, çerez 0. Seçim yalnız bu oturumda
+     (sessionStorage "rc-olcum-onay", yalnız düğmeye basınca yazılır). Kabul → form ve alanlar data-clarity-mask, sonra betik + consentv2
+     (analytics granted · ad denied). Reddet → yükleme 0 (yüklüyse clarity("consent", false) çerezi siler). Şerit metni SM yazarından (METIN,
+     birebir); sayfa <template data-olcum-serit> verirse o kullanılır. Şerit iki eşit düğmesiz kurulmaz. */
+  var clarityYuklendi = false, CLARITY = ((bet && bet.getAttribute("data-clarity")) || "").toLowerCase(), ONAY = "rc-olcum-onay";
+  var METIN = /^en/i.test(d.documentElement.lang || "")   // SM yazarı 8 Eki (copy değiştirilmez; aydınlatma /m/kvkk/)
+    ? { cumle: "If you allow it, Microsoft Clarity records clicks, scrolling and sessions; if not, it stays off.", bag: "Privacy notice", kabul: "Allow", ret: "Don't allow" }
+    : { cumle: "İzin verirsen Microsoft Clarity tıklama, kaydırma ve oturum kaydı tutar; vermezsen açılmaz.", bag: "Aydınlatma metni", kabul: "İzin ver", ret: "İzin verme" };
+  var clarityAcik = /^[a-z0-9]{6,16}$/.test(CLARITY) && !sina && !n.webdriver && !/^\/(ret|supervise|app\/onay)(\/|$)/.test(location.pathname);
+  function onayOku() { try { return sessionStorage.getItem(ONAY); } catch (e) { return null; } }
+  function onayYaz(v) { try { sessionStorage.setItem(ONAY, v); } catch (e) {} }
+  function clarityYukle() {
+    if (clarityYuklendi) return; clarityYuklendi = true;
+    [].forEach.call(d.querySelectorAll("form, input, textarea, select"), function (x) { x.setAttribute("data-clarity-mask", "True"); });
+    w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
+    w.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
+    var s = d.createElement("script"); s.async = true; s.src = "https://www.clarity.ms/tag/" + CLARITY; d.head.appendChild(s);
+  }
+  function seritKapat() { var s = d.getElementById("olcum-serit"); if (s && s.parentNode) s.parentNode.removeChild(s); }
+  function karar(v) {
+    onayYaz(v); seritKapat(); olay("olcum_onay", { sayfa: sayfa(), tur: v });
+    if (v === "evet") clarityYukle(); else if (clarityYuklendi && w.clarity) w.clarity("consent", false);
+  }
+  function seritKur() {
+    if (d.getElementById("olcum-serit")) return;
+    var tp = d.querySelector("template[data-olcum-serit]"), s = d.createElement("div");
+    if (tp) s.appendChild(tp.content.cloneNode(true));
+    else if (METIN) {
+      var p = d.createElement("p"); p.textContent = METIN.cumle + " ";
+      var a = d.createElement("a"); a.href = "/m/kvkk/"; a.textContent = METIN.bag; p.appendChild(a); s.appendChild(p);
+      [["evet", METIN.kabul], ["hayir", METIN.ret]].forEach(function (x) { var b = d.createElement("button"); b.type = "button"; b.setAttribute("data-olcum-onay", x[0]); b.textContent = x[1]; s.appendChild(b); });
+    } else return;
+    if (!s.querySelector('[data-olcum-onay="evet"]') || !s.querySelector('[data-olcum-onay="hayir"]')) return;   // iki düğme eşit şart
+    s.id = "olcum-serit"; s.setAttribute("role", "region"); s.setAttribute("data-olay-yer", "olcum_serit");
+    var st = d.createElement("style");
+    st.textContent = "#olcum-serit{position:fixed;left:0;right:0;bottom:0;z-index:950;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--m-fildisi-acik,#faf9f5);color:var(--m-murekkep,#141413);border-top:1px solid var(--m-cizgi-2,#14141333);font:inherit;font-size:14px;line-height:1.4}" +
+      "#olcum-serit p{flex:1 1 100%;margin:0}#olcum-serit a{color:inherit;text-decoration:underline}" +
+      "#olcum-serit [data-olcum-onay]{flex:1 1 0;min-height:44px;padding:0 14px;border:1px solid var(--m-murekkep,#141413);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}" +
+      "@media (min-width:640px){#olcum-serit p{flex:1 1 auto}#olcum-serit [data-olcum-onay]{flex:0 0 auto}}";
+    s.appendChild(st); d.body.appendChild(s);
+  }
+  if (clarityAcik) {
+    d.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest && e.target.closest("[data-olcum-onay], [data-olcum-tercih]"); if (!t) return;
+      if (t.hasAttribute("data-olcum-tercih")) { e.preventDefault(); seritKur(); return; }   // tercihi değiştirme bağı (alt bilgi; copy)
+      karar(t.getAttribute("data-olcum-onay") === "evet" ? "evet" : "hayir");
+    });
+    w.rcOlcumOnay = function (v) { karar(v ? "evet" : "hayir"); };
+  }
+
   function basla() {
+    if (clarityAcik) { var o = onayOku(); if (o === "evet") clarityYukle(); else if (o !== "hayir") seritKur(); }
     kabuk = !!d.querySelector("[data-ekran]");
     kaydirmaOlc(); gozle();
     if (d.querySelector('[data-ekran="teshis"]') && "MutationObserver" in w) {
