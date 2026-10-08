@@ -1224,11 +1224,174 @@ def misyon_metin(h):
     return h[:m.start()] + yeni + h[m.end():]
 
 
+# #5 /m/yatirimci yapısı (şef fişi + kullanıcı onayları 8 Eki · SM kalem 5.1-5.10 · Y5 tablosu · şef: taşınanlar şimdilik /m/sss, /m/app'e
+# içerik yok · kullanıcı "kaldir o zaman yaris olmasin": telefon iki yerden de kalkar). Silinen bölüm 0: işletme sahibine konuşan bölümler
+# /m/sss'ye TAŞINIR (kur_magician.main, sınanır); kalkanlar yalnız istek öğeleri (SONUC'ta birebir).
+YATIRIMCI_TASI_H2 = ["Tek proje nasıl seçilir, nasıl kurulur?", "Otuz günün sonunda hangi sayı değişmiş olmalı?",
+                     "Hangi itiraz bu kararı durdurur?", "Karar vermeden önce cevaplanacak beş soru", "Üç seçenekten hangisiyle başlanır?"]
+YATIRIMCI_YENI = [("Recla ne yapıyor", MISYON_SATIRLAR),
+                  ("Kim kuruyor", ["Recla'nın çatı şirketi PCS Yazılım Organizasyon Ltd. Şti., 2021'de kuruldu. Şirket 2025'te Zaim Teknopark'a kabul edildi. Kabul, proje başvurusunun resmî hakem onayıyla geldi."])]
+YATIRIMCI_TASINAN = {}   # son_adim doldurur: html · tr · en · stil · betik · metinler
+YATIRIMCI_KALKAN = []    # SONUC için birebir
+
+
+def _cocuklar(ic_):
+    out, j = [], 0
+    while True:
+        m = re.search(r"<([a-z0-9]+)\b", ic_[j:])
+        if not m:
+            return out
+        st = j + m.start()
+        el = oge(ic_[st:], r"<" + m.group(1) + r"\b")
+        out.append(el)
+        j = st + len(el)
+
+
+def _bolum(h, h2):
+    i = h.find(">" + h2 + "</span></h2>")
+    if i < 0:
+        return None
+    s_ = h.rfind("<section", 0, i)
+    return oge(h[s_:], r"<section")
+
+
+def _kaldir(h, parca, ne):
+    if parca not in h:
+        raise Dur(f"yatırımcı: kaldırılacak yok ({ne})")
+    YATIRIMCI_KALKAN.append((ne, re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", parca))).strip()))
+    return h.replace(parca, "", 1)
+
+
+def yatirimci_tasi_ayir(h, kayit=True):
+    """İşletme sahibine konuşan bölümleri ve demo kutusunu ayırır (yatırımcı sayfasından çıkarır); istek öğelerini kaldırır.
+    Döner: (yeni h, taşınan html listesi). kayit=False: sayımda canlı tarafa aynı işlem (kayıt tutmaz)."""
+    tasinan = []
+    # istek öğeleri: "Hangisini yapalım?" · "Seçiminizi yazın ya da arayın: tel … Aynı gün iki somut saat önereceğiz." · kapanış "Bir isim verin"
+    for desen, ne in [(r'<p class="gorunen"[^>]*><span data-i18n="k241">.*?</p>', "Hangisini yapalım? (istek)"),
+                      (r'<p class="duz"[^>]*><span data-i18n="k242">.*?</p>', "Seçiminizi yazın ya da arayın + telefon (istek)"),
+                      (r'<div class="kapanis">.*?</div></div>', "Bir isim verin (istek, kapanış)")]:
+        m = re.search(desen, h, re.S)
+        if not m:
+            raise Dur(f"yatırımcı: {ne} bulunamadı")
+        h = _kaldir(h, m.group(0), ne) if kayit else h.replace(m.group(0), "", 1)
+    # pazar bölümü: başlık "Pazar", yalnız pazar tablosu kalır; kalan (işletme sahibi hâli) özgün başlığıyla taşınır
+    pazar = _bolum(h, "Bir işletme ayda kaç alıcıyı kaçırıyor?")
+    if not pazar:
+        raise Dur("yatırımcı: pazar bölümü yok")
+    cc = _cocuklar(ic(pazar))
+    tablo = next(x for x in cc if 'data-i18n="k59">Pazar büyüklüğü' in x)
+    h2 = cc[0]
+    tasinan.append('<section class="bolum">' + "".join(x for x in cc if x is not tablo) + "</section>")
+    yeni_pazar = '<section class="bolum">' + h2.replace(">Bir işletme ayda kaç alıcıyı kaçırıyor?<", ">Pazar<", 1).replace('data-i18n="k53"', 'data-i18n="k53p"', 1) + tablo + "</section>"
+    h = h.replace(pazar, yeni_pazar, 1)
+    for b_ in YATIRIMCI_TASI_H2:
+        sec = _bolum(h, b_)
+        if not sec:
+            raise Dur(f"yatırımcı: taşınacak bölüm yok: {b_}")
+        tasinan.append(sec)
+        h = h.replace(sec, "", 1)
+    # demo kutusu ("İşletmeni yaz" / "Teşhisi göster")
+    i = h.find('<div class="canli" data-isletme-kutusu')
+    if i < 0:
+        raise Dur("yatırımcı: demo kutusu yok")
+    kutu = oge(h[i:], r"<div")
+    tasinan.append(kutu)
+    h = h.replace(kutu, "", 1)
+    return h, tasinan
+
+
+def yatirimci_duzen(h):
+    """yatırımcı sayfası (son_adim içinde, sözlük henüz satır içi): taşı · kaldır · yeni H2'ler · telefon 0."""
+    YATIRIMCI_KALKAN.clear()
+    # ilk ekranın altı: "Sonuç" · "Sonraki adım" satırları + "Bu sayfa iki buçuk dakika…" (SM 5.2)
+    for k_, ne in [("k2", "SONUÇ satırı"), ("k8", "SONRAKİ ADIM satırı")]:
+        i = h.find(f'<div class="p"><span><span data-i18n="{k_}">')
+        if i < 0:
+            raise Dur(f"yatırımcı: {ne} yok")
+        h = _kaldir(h, oge(h[i:], r"<div"), ne)
+    m = re.search(r'<p class="gundem"[^>]*><span data-i18n="k10">.*?</p>', h, re.S)
+    if not m:
+        raise Dur("yatırımcı: 'Bu sayfa iki buçuk dakika' yok")
+    h = _kaldir(h, m.group(0), "Bu sayfa iki buçuk dakika (gündem)")
+    tr, i_, son = _json_al(h, "var TR=")
+    en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+    stiller = re.findall(r'<style data-kaynak="(?:canli-kapsam|anthropic-kalip)">.*?</style>', h, re.S)
+    h, tasinan = yatirimci_tasi_ayir(h)
+    # demo kutusunun betiği ve "Hangisini yapalım? · 3 seçenek" alt çubuğu (istek) + gözlem betiği
+    betik = re.search(r'<script>\s*/\* "İşletmeni yaz" kutusu.*?</script>', h, re.S)
+    if not betik:
+        raise Dur("yatırımcı: demo betiği yok")
+    h = h.replace(betik.group(0), "", 1)
+    alt = re.search(r'<div class="alt-cubuk" data-alt-cubuk hidden>.*?</div>', h, re.S)
+    gozle = re.search(r'<script>\s*\(function\(\)\{var c=document\.querySelector\("\[data-alt-cubuk\]"\).*?</script>', h, re.S)
+    if not (alt and gozle):
+        raise Dur("yatırımcı: alt çubuk / betiği yok")
+    h = _kaldir(h, alt.group(0), "alt çubuk 'Hangisini yapalım? · 3 seçenek' (istek)")
+    h = h.replace(gozle.group(0), "", 1)
+    # telefon: sayfa sonu notu (ikinci yer; birincisi "Seçiminizi yazın" satırıyla kalktı)
+    m = re.search(r'<p class="m-ek-not"><a class="tel" href="tel:\+905352072606">0535 207 26 06</a></p>', h)
+    if not m:
+        raise Dur("yatırımcı: sayfa sonu telefon notu yok")
+    h = _kaldir(h, m.group(0), "telefon (sayfa sonu notu)")
+    # yeni bölümler hero'nun hemen arkasında (SM 5.3 · 5.4; metinler birebir, EN karşılığı yok)
+    i = h.index("</section>", h.index('<section class="hero hero-y"')) + len("</section>")
+    yeni = "".join(f'<section class="bolum m-yat-yeni"><h2 class="bas">{html_mod.escape(b_, quote=False)}</h2>'
+                   + "".join(f'<p class="gorunen">{html_mod.escape(x, quote=False)}</p>' for x in satir) + "</section>" for b_, satir in YATIRIMCI_YENI)
+    h = h[:i] + yeni + h[i:]
+    # Pazar başlığı sözlükte de (k53p yeni anahtar: TR "Pazar", EN yok → TR görünür)
+    tr2, i2, son2 = _json_al(h, "var TR=")
+    tr2["k53p"] = "Pazar"
+    h = h[:i2] + json.dumps(tr2, ensure_ascii=False) + h[son2:]
+    # taşınan: anahtarlar "y" önekiyle (hedef sayfanın sözlüğüyle çakışmasın), değerler yatırımcı sözlüğünden
+    tasi_html = "".join(tasinan)
+    anah = sorted(set(re.findall(r'data-i18n(?:-ph|-aria)?="(k\d+)"', tasi_html)))
+    tasi_html = re.sub(r'(data-i18n(?:-ph|-aria)?)="(k\d+)"', r'\1="y\2"', tasi_html)
+    YATIRIMCI_TASINAN.clear()
+    YATIRIMCI_TASINAN.update({"html": tasi_html, "tr": {"y" + k: tr[k] for k in anah if k in tr}, "en": {"y" + k: en[k] for k in anah if k in en},
+                              "stil": "\n".join(stiller), "betik": betik.group(0).replace('data-i18n="k', 'data-i18n="yk'),
+                              "metin": [re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", x))).strip()[:80] for x in tasinan]})
+    return h
+
+
+def yatirimci_sayim(h):
+    """sayımda canlı tarafa aynı işlem (yatırımcı): ilk ekran altı satırları + istekler kalkar, işletme sahibi bölümleri taşınır
+    (taşınanların /m/sss'de varlığı kur_magician.main'de ayrıca sınanır)."""
+    for k_ in ("k2", "k8"):
+        i = h.find(f'<div class="p"><span><span data-i18n="{k_}">')
+        if i >= 0:
+            h = h.replace(oge(h[i:], r"<div"), "", 1)
+    h = re.sub(r'<p class="gundem"[^>]*><span data-i18n="k10">.*?</p>', "", h, count=1, flags=re.S)
+    h, _ = yatirimci_tasi_ayir(h, kayit=False)
+    h = re.sub(r'<div class="alt-cubuk" data-alt-cubuk hidden>.*?</div>', "", h, count=1, flags=re.S)
+    return h
+
+
+def sss_tasinan_ekle(h):
+    """/m/sss: yatırımcıdan taşınan işletme sahibi bölümleri (anahtarlar y-önekli, değerler yatırımcı sözlüğünden) + kapsamlı stil + demo betiği."""
+    T = YATIRIMCI_TASINAN
+    if not T:
+        raise Dur("sss: yatırımcıdan taşınan kayıt boş")
+    i = h.rfind("</main>")
+    h = h[:i] + f'<section class="m-kap m-sss-tasinan"><div class="m-ek-canli m-ek-sirket">{T["html"]}</div></section>' + h[i:]
+    tr, i_, son = _json_al(h, "var TR=")
+    en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+    tr.update(T["tr"]); en.update(T["en"])
+    h = h[:i_] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
+    h = h.replace("</head>", T["stil"] + "\n</head>", 1).replace("</body>", T["betik"] + "\n</body>", 1)
+    duz = re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", h)))
+    eksik = [m_ for m_ in T["metin"] if m_[:60] not in duz]
+    if eksik:
+        raise Dur(f"sss: taşınan metin bulunamadı: {eksik[:2]}")
+    return h
+
+
 def onayli_metin(h, hedef):
     if hedef == "m/misyon/index.html":
         h = misyon_metin(h)
     if hedef == "m/yatirimci/index.html" and '<section class="hero hero-y"' in h:
         h = yatirimci_cagri(h)
+        if "var TR=" in h:   # yapı (#5) yalnız tam sayfada (sayımın canlı tarafında yatirimci_tasi_ayir ayrıca)
+            h = yatirimci_duzen(h)
     for (y, k_), yeni in ONAYLI_METIN.items():
         if y != hedef:
             continue
@@ -1871,6 +2034,16 @@ def main():
     tr_t, en_t = f"{bugun.day} {AY_TR[bugun.month - 1]} {bugun.year}", f"{AY_EN[bugun.month - 1]} {bugun.day}, {bugun.year}"
     sayfalar = {y: re.sub(r"Last updated: [A-Z][a-z]+ \d{1,2}, \d{4}", "Last updated: " + en_t,
                           re.sub(r"Son güncelleme: \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ \d{4}", "Son güncelleme: " + tr_t, h)) for y, h in sayfalar.items()}
+    # #5: yatırımcıdan taşınan bölümler /m/sss'ye — yatırımcı sayfası ek üretecinden basıldığı için kaydı oradan alınır
+    try:
+        import kur_magician_ek as ek_   # noqa: E402 (yalnız burada; ek kendi kur_magician örneğini kullanır)
+        ek_.bas("m/yatirimci/index.html", "yatirimci.html", "sirket", ek_.kabuk())
+        YATIRIMCI_TASINAN.update(ek_.km.YATIRIMCI_TASINAN); YATIRIMCI_KALKAN[:] = ek_.km.YATIRIMCI_KALKAN
+        sss_y = KOK / "m" / "sss" / "index.html"
+        sayfalar[sss_y] = sss_tasinan_ekle(sayfalar[sss_y])
+    except Dur as e:
+        print(f"DUR · {e}")
+        return 2
     try:
         sayfalar = {y: son_adim(h, str(y.relative_to(KOK))) for y, h in sayfalar.items()}
     except Dur as e:
