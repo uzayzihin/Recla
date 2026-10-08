@@ -597,7 +597,7 @@ def bolum(m, v, k, sinif=_SINIF_CANLI):
                 "Her satır sabit bir sözlükten basılır: saat, robot, işin türü, sonuç, varsa değişiklik numarası. Dal adı, dosya yolu, görev metni, iş ortağı adı ve kullanılan aracın adı basılmaz. Soluk satır sınama ya da sonradan değiştirilen akış sürümündeki çalışmadır, sayılara girmez. Günlükler basıldıkları anda donar: bağlantıdaki saat günlüğün son satırıdır, ondan yeni iş o günlükte henüz yoktur, bu listede vardır.",
                 "Every row is printed from a fixed vocabulary: time, robot, kind of work, result and, if any, the change number. Branch names, file paths, task text, client names and the name of the tool used are not printed. A faded row is a test run or a run on a flow version replaced later and is not in the counts. The logs freeze when they are printed: the time on the link is the log's last entry, and newer work is not in that log yet, only in this list.")
             + " " + k("GsM5Mjkk") + ' <a class="hk-tam" href="/robots/hareket">' + m.s("Tam liste, günlere göre", "Full list, by day")
-            + "</a></p></section>")
+            + "</a></p></section>" + defter_html("ozet"))
 
 
 # ——— stil + davranış ————————————————————————————————————————————————————————————————————————————————
@@ -906,6 +906,63 @@ JS_ANLIK = r"""
 """
 
 
+# ——— 0103 · hareket defteri: her araç çağrısı ve her insan mesajı tek satır (fiş 20261008-2346 · Log everything) ——————————————————
+# Bölüm SABİT HTML'dir (sayfanın i18n sözlüğüne girmez): TR metin öğede, EN metin data-hd-en'de; dil değişimini ve canlı veriyi
+# /robots/hareket-defter.js yapar (aynı köken, CSP script-src 'self'). Uç yanıt vermezse basılı metin kalır: canlı demez.
+# Basılı sayfalara (robots.html · robots/hareket/index.html) aynı baytlarla yerleştirilir: tools/kur/defter_yerlestir.py.
+DEFTER_CSS = ("<style>.hd-tus{font:inherit;font-size:13px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);"
+              "border-radius:999px;padding:4px 10px;margin:4px 4px 0 0;cursor:pointer}.hd-tus[aria-pressed=true]{border-color:var(--murekkep)}"
+              ".hd-tablo-kutu{overflow-x:auto;margin-top:14px}.hd-tablo{border-collapse:collapse;font-size:13px;min-width:560px;width:100%}"
+              ".hd-tablo th,.hd-tablo td{text-align:right;padding:5px 8px;border-top:1px solid var(--cizgi);white-space:nowrap}"
+              ".hd-tablo th:first-child,.hd-tablo td:first-child{text-align:left}.hd-daha{font:inherit;font-size:14px;margin-top:12px;"
+              "border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);border-radius:999px;padding:6px 14px;cursor:pointer}"
+              "</style>")
+
+
+def _hd(etiket, tr, en, ek=""):
+    return '<%s%s data-hd-en="%s">%s</%s>' % (etiket, ek, html.escape(en, quote=True), tr, etiket.split()[0])
+
+
+def defter_html(kip="tam"):
+    """Canlı hareket defteri bölümü (her araç çağrısı ve gelen her mesaj). kip 'ozet' (/robots: durum + son 8 satır + bağlantı) · 'tam' (/robots/hareket: + sınıf tuşları,
+    14 gün mutabakat tablosu, son 100 satır, daha eski)."""
+    from kur_ortak import k
+    ozet = kip == "ozet"
+    bas = _hd("h2 class=\"gozetim\"", "Her hareket, tek tek", "Every action, one by one")
+    aciklama = _hd("p class=\"duz\"",
+                   "Robotların yaptığı her araç çağrısı ve robota gelen her mesaj bu defterde bir satırdır; okunan, yapılan, üretilen ve "
+                   "reddedilen ayrı yazılır. Satırlar robotların kendi çalışma dökümlerinden kendiliğinden toplanır, elle seçilmez. "
+                   "Dökümde görülen her hareketin defterde olup olmadığı gün gün sayılır; fark kayıptır ve burada yazar.",
+                   "Every tool call the robots make and every message that reaches them is one row in this ledger; read, done, produced "
+                   "and refused are written separately. Rows are collected automatically from the robots' own run logs, nothing is "
+                   "picked by hand. Whether every action seen in the logs is in the ledger is counted day by day; the difference is "
+                   "loss and it is written here.")
+    durum = _hd("p class=\"hk-durum\" data-hd-durum",
+                "Canlı defter bağlanınca burada son yazımın kaç dakika önce olduğu ve dökümle defter arasındaki fark yazar.",
+                "When the live ledger connects, this line shows how many minutes ago it was last written and the difference "
+                "between the logs and the ledger.")
+    gizlilik = _hd("span",
+                   "Satırda saat, robotun türü, adımın türü, sonucu ve süzgeçten geçen kısa açıklama yazar. Komut, dosya yolu, dosya "
+                   "içeriği, çıktı, kişi ve iş ortağı adı, e-posta, telefon ve iç kimlik basılmaz; açıklamasında bunlardan biri geçen "
+                   "satır silinmez, ayrıntısı gizli diye sayılır.",
+                   "Each row shows the time, the kind of robot, the kind of step, its result and a short description that passed the "
+                   "filter. Commands, file paths, file contents, output, names of people and partners, emails, phone numbers and "
+                   "internal ids are not printed; a row whose description holds one of them is not deleted, it is counted as detail "
+                   "hidden.")
+    if ozet:
+        govde = (durum + '<ol class="hk-liste" data-hd-liste></ol><p class="aciklama">' + gizlilik + " " + k("a0GjG6td")
+                 + ' <a class="hk-tam" href="/robots/hareket#defter" data-hd-en="Full ledger">Tam defter</a></p>')
+    else:
+        govde = (durum + '<div class="hk-sinif" data-hd-sayac><button type="button" class="hd-tus" hidden></button></div>'
+                 + '<div class="hd-tablo-kutu" data-hd-gunluk><table class="hd-tablo"></table></div>'
+                 + '<ol class="hk-liste" data-hd-liste></ol>'
+                 + _hd("button type=\"button\" class=\"hd-daha\" data-hd-daha hidden", "Daha eski hareketler", "Older actions")
+                 + '<p class="aciklama">' + gizlilik + " " + k("a0GjG6td") + "</p>")
+    # Stil yalnız tam kipte: /robots özetinde bu sınıflar yok (sayfa ayıklayıcısı ölü CSS'i durdurur).
+    return ('<section class="bolum hk" id="defter" data-hd="%s">' % kip + ("" if ozet else DEFTER_CSS) + bas + aciklama + govde
+            + '<script src="/robots/hareket-defter.js" defer></script></section>')
+
+
 def js(tam=False):
     # Aşama 1b (3 Eki): canlı kayıt özetinde "müşteri" → iş ortağı / alıcı (tools/kur/musteri_metin.js_cevirici; kayıt değişmez).
     return (JS.replace("__KAYNAK__", KAYNAK_TAM if tam else KAYNAK_OZET).replace("__MUSTERI_YOK__", MM.js_cevirici())
@@ -1186,7 +1243,7 @@ def sayfa(v, sinif=_SINIF_CANLI):
                  "Everything done by the robots building Recla and the automation flows running on it, newest first, by day. What was done and what got stuck sit in the same list: failed audits, unfinished tasks and flows that errored are written down without filtering.")
              + " " + k("a0GjG6td", "IcFneFCE") + "</p>" + baslik_html(m, v, k) + konusma_html(m, v, k)
              + durum_html(m, v, k) + sayac_html(m, v, k, robots=False)
-             + sinif_html(m, k, sinif_oku() if sinif is _SINIF_CANLI else sinif) + toplam_html(m, k, sayac_son_oku()) + dokum + ajan_bolumu(m, k)
+             + sinif_html(m, k, sinif_oku() if sinif is _SINIF_CANLI else sinif) + toplam_html(m, k, sayac_son_oku()) + dokum + ajan_bolumu(m, k) + defter_html("tam")
              + '<div class="hk-gunler" data-hk-gunler>' + gun_html + "</div>"
              + '<section class="bolum log-not"><h2 class="gozetim">' + S("Bu liste neyi kanıtlar, neyi kanıtlamaz", "What this list proves and what it does not") + "</h2>"
              + '<p class="duz">' + S(
