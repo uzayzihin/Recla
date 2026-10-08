@@ -96,11 +96,18 @@
 :root:root .m-ek-yazi .m-yazi-govde h2{margin:0 0 16px}
 :root:root .m-ek-yazi .m-ek-sahne{margin-inline:0;aspect-ratio:auto;overflow:visible;border-radius:0}
 :root:root .m-ek-yazi .m-ek-sahne section{margin:0;padding:0;border:0;background:none}
-:root:root .m-ek-yazi .m-yazi-hero .hero p.eksen{margin:0 0 24px;font:600 16px/20px var(--m-sans);color:var(--m-murekkep);text-align:center;text-transform:none;letter-spacing:0}
-:root:root .m-ek-yazi .m-yazi-hero section.giris{margin:0;padding:64px 0 0;max-width:none;text-align:center}
+:root:root .m-ek-yazi .m-yazi-hero .hero p.eksen{font:700 15px/21px var(--m-sans);color:var(--m-murekkep);text-align:center;text-transform:none;letter-spacing:0}
+:root:root .m-ek-yazi{padding-top:48px}
+:root:root .m-ek-yazi .m-yazi-hero{display:flex;flex-direction:column;gap:24px;padding-top:0;padding-bottom:0}
+:root:root .m-ek-yazi .m-yazi-hero.m-ek-kategorisiz{padding-top:45px}
+:root:root .m-ek-yazi .m-yazi-kategori{margin:0;line-height:21px}
+:root:root .m-ek-yazi .m-yazi-hero :is(.hero,section.giris){display:flex;flex-direction:column;gap:24px;margin:0;padding:0;max-width:none;text-align:center}
+:root:root .m-ek-yazi .m-yazi-hero :is(.hero,section.giris)>*{margin:0}
+:root:root .m-ek-yazi .m-yazi-govde-kap{margin-top:24px}
+:root:root .m-ek-yazi :is(pre,pre.kod,pre code){font-family:ui-monospace,"SF Mono",SFMono-Regular,monospace}
 :root:root .m-ek-yazi .m-yazi-hero .vaka-rozet{justify-content:center}
-:root:root .m-ek-yazi .m-yazi-hero section.giris h1{margin:0;font:700 32px/35.2px var(--m-sans);text-align:center}
-:root:root .m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center;margin-top:24px}
+:root:root .m-ek-yazi .m-yazi-hero section.giris h1{font:700 32px/35.2px var(--m-sans);text-align:center}
+:root:root .m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center}
 </style>
 
 <script>window.RC_KOD_KAYNAK="\\{\\{[^{}<]{1,60}\\}\\}|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}/[^\\s<>\"'),;\\]]*[^\\s<>\"'),;.:\\]]|https?://[^\\s<>\"'),;\\]]+[^\\s<>\"'),;.:\\]]|(^|[^\\w\\u00C0-\\u024F/.])(/[a-z0-9_-]+(?:\\.[a-z0-9]+)?(?:/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*/?)(?![\\w\\u00C0-\\u024F/])|[\\w\\u00C0-\\u024F][\\w\\u00C0-\\u024F*-]*(?:\\.[\\w\\u00C0-\\u024F*-]+)*\\.(?:txt|json|jsonl|js|mjs|cjs|jsx|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|mts|cts|sql|pdf|mp4)(?![\\w\\u00C0-\\u024F])|=[A-Z]{2,}\\([^()\\s]*(?:\\([^()\\s]*\\))?[^()\\s]*\\)(?:[<>=!]+[\\w.]+)?|\\$[A-Za-z_]\\w*(?::\\$[A-Za-z_]\\w*)?(?:\\.[A-Za-z_]\\w*|\\[[^\\]\\s]{1,40}\\])*|\\b[A-Za-z_]\\w*\\(\\)|\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b(?![\\w\\u00C0-\\u024F])|\\b(?!(?:iPhone|iPad|iPadOS|iOS|macOS|watchOS|tvOS|visionOS|eBay|iCloud|iMessage|iTunes|iMac|eSIM|YouTube|LinkedIn|WhatsApp|TikTok|PayPal|OpenAI|ChatGPT|jsDelivr|reCAPTCHA|nicheCRM|partnrUP)\\b)[a-z]{2,}[A-Z][A-Za-z0-9]*\\b(?![\\w\\u00C0-\\u024F])"</script>
@@ -116,7 +123,7 @@
   <div class="m-menu-kaydir"><ul class="m-menu-liste"><li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false"><span data-i18n-ana="k2">Koşu klavyesi</span><svg class="m-acilir-ok" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><ul class="m-acilir-liste" hidden><li><a href="/m/robots/hareket/"><span data-i18n-ana="k178">hareket akışı</span></a></li><li><a href="/m/robots/site/log/"><span data-i18n-ana="k179">site</span></a></li><li><a href="/m/robots/satis/log/"><span data-i18n-ana="k180">satış</span></a></li><li><a href="/m/robots/organizasyon/log/"><span data-i18n-ana="k181">denetçi</span></a></li><li><a href="/m/robots/kurulum/log/"><span data-i18n-ana="k182">kurulum</span></a></li><li><a href="/m/robots/musteri-bulma/log/"><span data-i18n-ana="k183">alıcı bulma</span></a></li></ul></li><li class="m-menu-oge"><a href="/m/geo/"><span data-i18n-ana="k1">GEO robotu</span></a></li><li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false"><span data-i18n-ana="k4">Hakkımızda</span><svg class="m-acilir-ok" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><ul class="m-acilir-liste" hidden><li><a href="/m/misyon/"><span data-i18n-ana="k186">Misyon</span></a></li><li><a href="/m/vaka/danismanlik-gorunurluk/"><span data-i18n-ana="k188">Vaka</span></a></li><li><a class="silik" href="/m/yatirimci/"><span data-i18n-ana="k6">Recla'ya yatırım</span></a></li></ul></li><li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false"><span data-i18n-ana="k191">Yasal</span><svg class="m-acilir-ok" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><ul class="m-acilir-liste" hidden><li><a href="/m/kosullar/"><span data-i18n-ana="k192">Koşullar ve iade</span></a></li><li><a href="/m/gizlilik/"><span data-i18n-ana="k193">Gizlilik</span></a></li><li><a href="/m/kvkk/"><span data-i18n-ana="k194">KVKK</span></a></li></ul></li><li class="m-menu-oge"><a href="/m/iletisim/"><span data-i18n-ana="k5">İletişim</span></a></li></ul><div class="m-menu-alt"><a class="m-dugme m-dugme-kil m-giris" href="/m/app"><span>Giriş</span><small>recla.app/app</small></a><a class="m-dugme m-dugme-cizgi" href="/m/teshis/#teshis-formu"><span data-i18n-ana="k13">On beş dakikalık ücretsiz teşhisi al</span></a></div></div>
 </nav>
 <main class="m-ana m-yazi m-ek-canli m-ek-yazi" id="m-ana">
-  <div class="m-yazi-kap m-yazi-hero">
+  <div class="m-yazi-kap m-yazi-hero m-ek-kategorisiz">
     
     <section class="giris dar">
     <h1 data-tr="Recla Beyni. Her ışık gerçek bir kayıt." data-en="Recla Beyni (Recla Brain). Every light is a real record.">Recla Beyni. Her ışık gerçek bir kayıt.</h1>
