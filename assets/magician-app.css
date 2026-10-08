@@ -515,3 +515,7 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 /* #3 (a) KVKK aydınlatma bağı (/m/teshis birebir): not satırında, altı çizili, notla aynı renk */
 .a-kapi-not a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .a-akis-kvkk{margin-top:10px}
+/* #3(d) vaat + "sonra ne olur" yuvaları: SM metni gelene kadar açık gri çizgi (rakam 0, sahte 0) */
+.a-akis-yuva{margin:0 0 10px}.a-akis-yuva .a-yer{width:72%;height:10px}
+.a-akis-yuva-liste{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.a-akis-yuva-liste .a-yer{width:88%}.a-akis-yuva-liste li:nth-child(2) .a-yer{width:76%}.a-akis-yuva-liste li:nth-child(3) .a-yer{width:82%}
