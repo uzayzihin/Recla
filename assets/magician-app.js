@@ -293,22 +293,35 @@
   }
 
   function projelerCiz() {
-    var k = d.querySelector("[data-projeler]"); if (!k || k.getAttribute("data-dolu")) return; k.setAttribute("data-dolu", "1"); k.textContent = "";
+    var k = d.querySelector("[data-projeler]"); if (!k) return; k.textContent = "";   // E3: teşhis öncesi/sonrası kartı her açılışta güncel
     // C17 (şef 8 Eki: claude.ai Projects liste satırı BİREBİR, K5 kart düzenini ezer): başlık 14/500 + açıklama + sağda ⋯ 32×32 (işlev yok → pasif)
     function satir(ul, ad, alt, ozn, ek) {
       var li = el("li", "a-pl"), b = el("button", "a-pl-ic"); b.type = "button"; b.setAttribute(ozn[0], ozn[1]);
-      b.appendChild(el("span", "a-pl-bas", ad)); b.appendChild(el("span", "a-pl-alt", alt)); if (ek) b.appendChild(ek); li.appendChild(b);
+      b.appendChild(el("span", "a-pl-bas", ad)); var al = el("span", "a-pl-alt"); if (typeof alt === "string") al.textContent = alt; else if (alt) al.appendChild(alt); b.appendChild(al); if (ek) b.appendChild(ek); li.appendChild(b);
       var u = el("span", "a-ikon a-pl-uc"); u.setAttribute("aria-hidden", "true"); u.innerHTML = '<svg width="16" height="16" viewBox="0 0 20 20"><g fill="currentColor"><circle cx="4.5" cy="10" r="1.4"/><circle cx="10" cy="10" r="1.4"/><circle cx="15.5" cy="10" r="1.4"/></g></svg>'; li.appendChild(u);
       ul.appendChild(li);
     }
     var ul = el("ul", "a-pl-liste"); k.appendChild(ul);
     // kullanıcı 8 Eki 08:4x: girişten sonra ilk adım ücretsiz teşhis → bulgu → proje (metin: /m/teshis birebir)
-    satir(ul, "Alıcı Kaçağı Teşhisi", "Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.", ["data-git", "teshis"]);
+    // E3 TEK TEKLİF (üretim planı §E, kullanıcı onayı 9 Eki 00:4x; 01M3Z345:28) · metin SM (20261009-SM-APP-E/K7.json T1a-T4, birebir):
+    // teklif sabit bir hizmet değil — teşhis öncesi tek kart "Önce ücretsiz teşhis"; teşhis sonrası "Teşhisin önerdiği proje: {hizmet adı}"
+    // (prototipte teşhis sonucu yok → ad yuvası açık gri, Başlat pasif; sahte 0). 24 hizmet + projeler ikincil "Bütün hizmetler" bağının altında (silme 0).
+    var tk = el("div", "a-teklif"), sonra = !!ss(AKIS);
+    if (!sonra) { tk.appendChild(el("p", "a-teklif-bas", "Önce ücretsiz teşhis")); tk.appendChild(el("p", "a-teklif-alt", "Hangisinin kurulacağı teşhiste önerilir."));
+      var tb = el("button", "a-koyu-dugme a-teklif-dugme", "Teşhisi başlat"); tb.type = "button"; tb.setAttribute("data-git", "teshis"); tk.appendChild(tb); }
+    else { var tbs = el("p", "a-teklif-bas", "Teşhisin önerdiği proje: "); var yv = el("span", "a-yer"); yv.setAttribute("data-yuva", "teklif-hizmet"); yv.setAttribute("aria-hidden", "true"); tbs.appendChild(yv); tk.appendChild(tbs);
+      tk.appendChild(el("p", "a-teklif-alt", "Önce bu tek proje kurulur; sonucu görünce sıradaki konuşulur."));
+      var bb = el("button", "a-koyu-dugme a-teklif-dugme", "Başlat"); bb.type = "button"; bb.disabled = true; tk.appendChild(bb); }
+    k.insertBefore(tk, ul); k.removeChild(ul);
+    var tum = el("button", "a-teklif-bag", "Bütün hizmetler"); tum.type = "button"; tum.setAttribute("aria-expanded", "false"); k.appendChild(tum);
+    var ek = el("div", "a-teklif-tum"); ek.hidden = true; k.appendChild(ek);
+    tum.addEventListener("click", function () { ek.hidden = !ek.hidden; tum.setAttribute("aria-expanded", ek.hidden ? "false" : "true"); });
+    var pl = el("ul", "a-pl-liste"); ek.appendChild(pl);
     V.projeler.forEach(function (p) {
-      satir(ul, projeAdi(p), p.hatlar.map(function (h) { return KAMPUS[h.hat]; }).join(" · ") + " · " + evreSayisi(p) + " evre · " + p.robot_sayisi + " robot", ["data-h-proje", p.id],
+      satir(pl, projeAdi(p), p.hatlar.map(function (h) { return KAMPUS[h.hat]; }).join(" · ") + " · " + evreSayisi(p) + " evre · " + p.robot_sayisi + " robot", ["data-h-proje", p.id],
         p.sirasiz_sayisi ? el("span", "a-h-sirasiz", etiket("sıra derste yok") + " · " + p.sirasiz_sayisi) : null);
     });
-    baslik(k, "Hizmetler"); var hl = el("ul", "a-pl-liste"); k.appendChild(hl);
+    var hb2 = el("div"); ek.appendChild(hb2); baslik(hb2, "Hizmetler"); var hl = el("ul", "a-pl-liste"); ek.appendChild(hl);
     V.hizmetler.forEach(function (h) {
       satir(hl, h.ad, [KAMPUS[h.kampus], h.konum, hizmetDurum(h)].filter(Boolean).join(" · "), ["data-h-hizmet", h.id]);
     });
