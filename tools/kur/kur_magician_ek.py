@@ -390,6 +390,9 @@ KATMAN = {
 .m-ek-yazi .m-yazi-govde h2{margin:0 0 16px}
 .m-ek-yazi .m-ek-sahne{margin-inline:0;aspect-ratio:auto;overflow:visible;border-radius:0}   /* canlı tuval kendi yüksekliğinde (görsel oranı kırpıyordu) */
 .m-ek-yazi .m-ek-sahne section{margin:0;padding:0;border:0;background:none}
+.m-ek-yazi .m-yazi-hero section.giris{margin:0;padding:0;max-width:none;text-align:center}
+.m-ek-yazi .m-yazi-hero section.giris h1{margin:0;font:700 32px/35.2px var(--m-sans);text-align:center}   /* C2 · makale H1 32/35,2 ortalı */
+.m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center;margin-top:24px}
 """,
     # /news: başlık 32/35,2 · satırlar 14/16,8 ince çizgili · öne çıkan 23/27,6 · liste satırları
     "dizin": """
