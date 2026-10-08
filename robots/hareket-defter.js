@@ -113,12 +113,12 @@
             + sayi(h.dokum) + "</td><td>" + sayi(h.defter) + "</td></tr>";
         }).join("") + '</tbody></table><p class="hk-alt">' + s([
           "Hesap = bu bilgisayarda çalışan yapay zekâ hesabı (numara: önce bu kullanıcının hesapları, sonra öteki kullanıcılarınki; "
-          + "e-posta yazılmaz). Hesabı ölçülemedi = uygulamada oturum kaydı olmayan döküm (çoğu ekransız robot koşusu, silinmiş eski "
-          + "oturum da olabilir); hangi hesapta koştuğu tahmin edilmez. Öteki Mac = aynı bilgisayardaki öteki kullanıcılar: yalnız sayı, "
+          + "e-posta yazılmaz). Hesabı ölçülemedi = uygulamada oturum kaydı olmayan döküm (ekransız robot koşusu ya da silinmiş eski "
+          + "oturum olabilir; ayrımı ölçülmedi); hangi hesapta koştuğu tahmin edilmez. Öteki Mac = aynı bilgisayardaki öteki kullanıcılar: yalnız sayı, "
           + "açıklama yayımlanmaz. Jeton = modelin işlediği metin birimi, önbellekten yeniden okunan dahil (toplamın çoğu önbellek).",
           "Account = an AI account running on this computer (this user's accounts first, then the other users'; no email shown). "
-          + "Account not measured = a run log the app has no record of (mostly robots run without a screen, possibly old "
-          + "deleted runs); its account is not guessed. Other Mac = the other users on the same computer: counts only, no "
+          + "Account not measured = a run log the app has no record of (a robot run without a screen or an old deleted "
+          + "run; not measured which); its account is not guessed. Other Mac = the other users on the same computer: counts only, no "
           + "descriptions published. Model text units include text re-read from cache (most of the total is cache)."]) + "</p>";
     }
     var gunluk = KOK.querySelector("[data-hd-gunluk]");

@@ -141,8 +141,8 @@ create trigger robot_hareket_defter_nabiz_silinmez before delete on public.robot
 drop trigger if exists robot_hareket_defter_ozet_silinmez on public.robot_hareket_defter_ozet;
 create trigger robot_hareket_defter_ozet_silinmez before update or delete on public.robot_hareket_defter_ozet
   for each row execute function public.robot_hareket_defter_silinmez();
-revoke truncate on public.robot_hareket_defter, public.robot_hareket_defter_gun, public.robot_hareket_defter_ozet
-  from anon, authenticated, service_role;
+revoke truncate on public.robot_hareket_defter, public.robot_hareket_defter_gun, public.robot_hareket_defter_ozet,
+  public.robot_hareket_defter_nabiz from anon, authenticated, service_role;
 
 -- Bir satırın biçimi: yalnız bilinen anahtarlar, doğru tipler (sütun CHECK'leri değerleri ayrıca denetler).
 create or replace function public._robot_hareket_defter_satir(p jsonb) returns boolean
