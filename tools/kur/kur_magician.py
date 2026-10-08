@@ -2020,6 +2020,22 @@ def ad_donustur(h, hedef, dil=None):
     return re.sub(r'<code class="m-kod">(kaynak|source)</code>', r"\1", h)   # adres yerine adsız yazı: kod biçimi kalkar
 
 
+# şef kararı 9 Eki (Patron Dili Motoru 07-MARKA M3): Organization şeması. Google (developers.google.com/search/docs/appearance/structured-data/
+# organization, okundu 9 Eki): "We recommend placing this information on your home page, or a single page that describes your organization"
+# → yalnız ana sayfa. Kimlik ve logo depo kuralıyla (kur_logo · test/logo-ucgen: marka düğümü #marka, logo icon.svg = site üçgeni; şirket
+# düğümü #kurum). sameAs yalnız kendi hesabımız (Instagram @recla.app). parentOrganization Google listesinde yok, schema.org'da geçerli (şef).
+MARKA_LD = {"@context": "https://schema.org", "@type": "Organization", "@id": "https://recla.app/#marka", "name": "Recla",
+            "url": "https://recla.app/", "logo": "https://recla.app/icon.svg", "sameAs": ["https://www.instagram.com/recla.app/"],
+            "parentOrganization": {"@type": "Organization", "@id": "https://recla.app/#kurum", "name": "PCS Yazılım Organizasyon Limited Şirketi",
+                                   "url": "https://pcssoft.org/", "sameAs": ["https://www.linkedin.com/company/pcssoft/"]}}
+
+
+def marka_ld(h, hedef):
+    if hedef != "m/index.html" or '"#marka"' in h or "recla.app/#marka" in h:
+        return h
+    return h.replace("</head>", '<script type="application/ld+json">' + json.dumps(MARKA_LD, ensure_ascii=False, separators=(",", ":")) + "</script>\n</head>", 1)
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -2036,6 +2052,7 @@ def son_adim(h, hedef):
     h = olcum_etiket(h, hedef)
     h = cerez_bag(h)
     h = seo_uygula(h, hedef)
+    h = marka_ld(h, hedef)
     h = ad_kaldir(h, hedef)
     h = ad_donustur(h, hedef)
     return hizlandir(h)
