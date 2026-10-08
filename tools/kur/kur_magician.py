@@ -378,6 +378,7 @@ def bas_html(p, t):
 <meta name="robots" content="noindex, nofollow">
 <title>Recla · magician prototipi</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/magician.css">
 <script>document.documentElement.classList.add("m-js-anim");setTimeout(function(){{document.documentElement.classList.remove("m-js-anim")}},1500)</script>
 </head>
@@ -435,7 +436,7 @@ def bas_html(p, t):
 </main>
 <footer class="m-alt">
   <nav class="m-kap m-alt-izgara" aria-label="Alt bilgi">
-    <div class="m-alt-logo"><a class="m-alt-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana.svg" alt="" width="40" height="40"></a><p class="m-alt-marka-alt">{ic(p["marka_alt"])}</p></div>
+    <div class="m-alt-logo"><a class="m-alt-marka m-ucgen" href="/m/" aria-label="Recla">{UCGEN}</a><p class="m-alt-marka-alt">{ic(p["marka_alt"])}</p></div>
     <div class="m-alt-sutunlar"><section class="m-alt-grup-kap">{grup_html}{metin_html}</section></div>
     <div class="m-alt-dip"><p class="m-alt-yatirim">{yatirim}</p><p class="m-alt-not">{" · ".join(kucukler)}</p><div class="m-alt-dil">{p["dil"]}</div><div class="m-alt-imza">{imza}</div><div class="m-alt-sosyal">{sosyal}<span class="m-sosyal m-eksik" hidden title="YouTube karşılığı yok">████</span></div></div>
   </nav>
@@ -489,7 +490,7 @@ def ortak_parcalar(t_index):
 </nav>"""
     footer = f"""<footer class="m-alt">
   <div class="m-kap m-alt-izgara">
-    <a class="m-alt-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana.svg" alt="" width="40" height="40"></a>
+    <a class="m-alt-marka m-ucgen" href="/m/" aria-label="Recla">{UCGEN}</a>
     <div class="m-alt-sutunlar">{"".join(gruplar)}</div>
     <div class="m-alt-imza">{imza}</div>
   </div>
@@ -507,8 +508,13 @@ def ana_ortak(html):
 
 
 # metinler canlı dal index.html'den birebir: /app bağı "Giriş" + küçük "recla.app/app" (menü)
+UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
+
+
 def sol_grup(logo_boy=32):
-    return (f'<div class="m-sol"><a class="m-marka" href="/m/" aria-label="Recla"><img class="m-logo" src="/prototip/recla-logo-ana-acik.svg" alt="" width="{logo_boy}" height="{logo_boy}">'
+    # logo = canlı recla.app başlığındaki üçgen, işaretleme birebir (origin/main index.html:213; kanonik marka/recla-ucgen-1024.svg); kullanıcı 8 Eki 03:0x
+    # "bizim logumuzu tam ortaya koydugumuz ucgeni hatirliyon mu · o iste" — yalnız ölçek: mürekkep anthropic işareti boyunda (CSS .m-ucgen)
+    return (f'<div class="m-sol"><a class="m-marka m-ucgen" href="/m/" aria-label="Recla">{UCGEN}'
             f'</a></div>')
 # kullanıcı 8 Eki 02:5x "ya da r yazmasın burası ileride pcssoft.org un sitesi olacak çünkü": üst çubukta logonun yanında yazı YOK
 # (önceki "R" ve "Recla" kalktı); yalnız logo, anthropic işaret yerinde; bağın adı aria-label="Recla"
@@ -546,6 +552,7 @@ def sayfa_kabugu(baslik, sinif, cubuk, govde, footer, betikler, head_meta):
 <meta name="theme-color" content="#faf9f5">
 <title>{baslik}</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/magician.css">
 </head>
 <body class="m-govde">

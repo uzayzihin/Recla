@@ -700,3 +700,8 @@ html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
 .m-maske{color:transparent;background:#5B564F;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;user-select:none}
 /* ◐ = yarım dolu daire, yazı tipinden bağımsız (iOS 26.3'te glif yok; karakter DOM'da, görünmez) */
 .m-yarim{display:inline-block;box-sizing:border-box;width:.8em;height:.8em;border:1.5px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%);vertical-align:-.08em;overflow:hidden;text-indent:2em;white-space:nowrap}
+
+/* logo üçgeni (canlı recla.app işareti, yalnız ölçek): viewBox 0 0 5 4 içinde mürekkep 3×3 birim, x 2..5 · y 1..4.
+   Üst çubuk: mürekkep 22×22 = anthropic işaret yüksekliği (WebKit 390: A\\ 22 px); kutu 36,67×29,33, mürekkep sol kenarı bağın sol kenarında, dikeyde ortalı */
+.m-ucgen svg{display:block;flex:none;width:36.667px;height:29.333px;margin-left:-14.667px;position:relative;top:-3.667px}
+.m-alt-marka.m-ucgen svg{width:40px;height:32px;margin-left:-16px;top:-4px}
