@@ -51,6 +51,11 @@ def loglar():
     return sorted(re.match(r"robots/([^/]+)/log/index\.html$", y).group(1) for y in r.stdout.split() if re.match(r"robots/[^/]+/log/index\.html$", y))
 
 
+def cevaplar():
+    r = subprocess.run(["git", "-C", str(KOK), "ls-tree", "-r", "--name-only", CANLI_SHA, "cevap/"], capture_output=True, text=True, check=True)
+    return sorted(re.match(r"cevap/(.+)\.html$", y).group(1) for y in r.stdout.split() if re.match(r"cevap/[^/]+\.html$", y))
+
+
 # (hedef, kaynak, kalıp) · kaynak "dal:" = dalın kendi dosyası (canlıda yok)
 SAYFALAR = [
     ("m/vaka/index.html", "vaka/index.html", "dizin"),
@@ -65,7 +70,8 @@ SAYFALAR = [
     ("m/yatirimci/index.html", "yatirimci.html", "sirket"),
     ("m/robots/hareket/index.html", "robots/hareket/index.html", "liste"),
     ("m/robots/araclar-listesi/index.html", "robots/kadro/index.html", "liste"),
-] + [(f"m/robots/{r}/log/index.html", f"robots/{r}/log/index.html", "log") for r in loglar()]
+] + [(f"m/robots/{r}/log/index.html", f"robots/{r}/log/index.html", "log") for r in loglar()] \
+  + [(f"m/cevap/{c}/index.html", f"cevap/{c}.html", "yazi") for c in cevaplar()]   # şef ek iş 8 Eki: /m/cevaplar'dan çıkan soru sayfaları
 
 # prototip içi bağlar prototipte kalır (denetçi C1 kuralı, kur_magician.TASINAN_CAPA'nın devamı; yalnız bu dosyanın sayfaları)
 EK_CAPA = dict(km.SAYFA_ESLEME)   # tek kaynak kur_magician.SAYFA_ESLEME (birleştirmede taşındı)
@@ -73,7 +79,11 @@ EK_CAPA.update({f"/robots/{r}/log": f"/m/robots/{r}/log/" for r in loglar()})
 
 
 def capa(h):
-    return km.capa_tasi(h)   # tek kaynak: TASINAN_CAPA + SAYFA_ESLEME + rol kayıtları + /robots#kimlik (birleştirmede taşındı)
+    h = km.capa_tasi(h)   # tek kaynak: TASINAN_CAPA + SAYFA_ESLEME + rol kayıtları + /robots#kimlik (birleştirmede taşındı)
+    return re.sub(r'href="/cevap/([^"#?/]+)(#[^"]*)?"', lambda m: f'href="{CEVAP_CAPA[m.group(1)]}{m.group(2) or ""}"' if m.group(1) in CEVAP_CAPA else m.group(0), h)
+
+
+CEVAP_CAPA = {c: f"/m/cevap/{c}/" for c in cevaplar()}   # /cevap/<ad> → /m/cevap/<ad>/ (eşleme satırları SONUC'ta)
 
 
 # /beyin EN geçişi (şef 8 Eki): kaynak sayfanın cevir() gövdesi aynen (beyin/index.html pb2 betiği: data-tr/data-en + data-en-<öznitelik>, k.lang),
@@ -198,7 +208,7 @@ def yazi_govde(par, ad, beyin=False):
         kalan = [b for b in kalan if b is not sahne]
         medya = f'<figure class="m-yazi-medya m-ek-sahne">{sahne}</figure>'
     kat = ""
-    if par["iz"]:
+    if par["iz"] and '<p class="eksen"' not in hero:
         cur = re.search(r'aria-current="page"[^>]*>(.*?)</(?:li|span)>', par["iz"], re.S)
         if cur:
             kat = f'<div class="m-yazi-kategori"><span class="m-yazi-konu">{re.sub(r"<[^>]+>", "", cur.group(1)).strip()}</span></div>'
@@ -393,6 +403,7 @@ KATMAN = {
 .m-ek-yazi .m-yazi-govde h2{margin:0 0 16px}
 .m-ek-yazi .m-ek-sahne{margin-inline:0;aspect-ratio:auto;overflow:visible;border-radius:0}   /* canlı tuval kendi yüksekliğinde (görsel oranı kırpıyordu) */
 .m-ek-yazi .m-ek-sahne section{margin:0;padding:0;border:0;background:none}
+.m-ek-yazi .m-yazi-hero .hero p.eksen{margin:0 0 24px;font:600 16px/20px var(--m-sans);color:var(--m-murekkep);text-align:center;text-transform:none;letter-spacing:0}   /* makale kategori satırı (Announcements 16 600) */
 .m-ek-yazi .m-yazi-hero section.giris{margin:0;padding:0;max-width:none;text-align:center}
 .m-ek-yazi .m-yazi-hero section.giris h1{margin:0;font:700 32px/35.2px var(--m-sans);text-align:center}   /* C2 · makale H1 32/35,2 ortalı */
 .m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center;margin-top:24px}
@@ -435,6 +446,7 @@ KATMAN = {
 def onekle(css, on):
     """düz kural listesindeki her seçiciye önek (virgül yalnız parantez dışında bölünür; :is(a,b) bozulmaz)."""
     out = []
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)   # yorum seçiciye karışmasın
     for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
         sec, d, parca = m.group(1).strip(), 0, [""]
         for ch in sec:
