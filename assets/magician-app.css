@@ -504,3 +504,6 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-alt-dugme{height:auto;min-height:32px;padding-top:6px;padding-bottom:6px;box-sizing:border-box}
 .a-model{min-width:0;overflow-wrap:anywhere}
 .a-sistem-alt .a-model{max-width:170px;white-space:normal;overflow:visible;text-overflow:clip;display:inline-flex;line-height:19px}
+/* F22a durum hapları (C27 sürerken turuncu ••• + gri metin · girdi bekleyen turuncu hap): yalnız Çalışıyor · Onayında; nokta durağan (sahte canlılık 0) */
+.a-cip.a-hap-calisiyor::before{content:"";flex:none;width:14px;height:6px;margin-right:6px;background:radial-gradient(circle,var(--a-kil-koyu) 1.6px,transparent 2.1px) 0 50%/5px 6px repeat-x}
+.a-cip.a-hap-onay,.a-h-durumlar .a-cip.a-hap-onay{background:rgba(217,119,87,.14);color:var(--a-kil-koyu)}
