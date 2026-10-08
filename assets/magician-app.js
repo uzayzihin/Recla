@@ -222,13 +222,11 @@
   // Kaynak İzi çipi = canlı çip (code.k, kod yazılı; balon index.html'deki canlı betik): yalnız canlı sözlükte 8 karakterlik kodu olan kimlik (şef 8 Eki)
   function izVar(id) { return !!id && id.length === 8 && !!(window.RC_KIMLIK || {})[id]; }
   function cip(id) { return izVar(id) ? el("code", "k", id) : null; }
-  /* kod ve kodumsu parçalar SF Mono — site ile AYNI desen (kur_magician.KOD_DESEN · kod_sar, şef 8 Eki tutarlılık): 1 {{ … }} · 2 alan adı + yol
-     · 3 http(s):// URL · 4 "/" ile başlayan yol · 5 uzantılı dosya adı (KOD_UZANTI). <code class="m-kod">: yalnız yazı tipi, boy/renk/zemin çevreden;
-     metin karakteri değişmez. Python'daki (?<![\w/.]) JS'de yakalama grubuyla (lookbehind eski iOS Safari'yi kırar); Python \w Unicode → [\wÀ-ɏ].
-     Sınama: plan-anlik/20261008-APP-HIZMET-PROTOTIP/kod_sina.mjs (Python deseniyle bütün veride parça eşitliği) */
-  var KOD_UZANTI = "txt|json|jsonl|js|mjs|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|sql|pdf|mp4";
-  var KOD = new RegExp("\\{\\{[^{}<]{1,60}\\}\\}|\\b[a-z0-9-]+(?:\\.[a-z0-9-]+)+/[^\\s<>\"'),;]*[^\\s<>\"'),;.:]|https?://[^\\s<>\"'),;]+[^\\s<>\"'),;.:]|(^|[^\\w\\u00C0-\\u024F/.])(/[a-z0-9_-]+(?:/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*/?)(?![\\w\\u00C0-\\u024F/])|[\\w\\u00C0-\\u024F*-]+(?:\\.[\\w\\u00C0-\\u024F*-]+)*\\.(?:" + KOD_UZANTI + ")(?![\\w\\u00C0-\\u024F])", "g");
-  function kodParcala(m) { var out = [], i = 0, x; KOD.lastIndex = 0; while ((x = KOD.exec(m))) { var k = x[0], bas = x.index; if (x[2] != null) { k = x[2]; bas += x[1].length; } if (bas > i) out.push([0, m.slice(i, bas)]); out.push([1, k]); i = KOD.lastIndex; } if (i < m.length) out.push([0, m.slice(i)]); return out; }
+  /* kod ve kodumsu parçalar SF Mono — TEK DESEN = sayfadaki window.RC_KOD_KAYNAK (site kur_magician.KOD_KAYNAK; /m/app index.html'e
+     plan-anlik/20261008-APP-HIZMET-PROTOTIP/kod_kaynak_bas.py basar). kodParcala() gövdesi assets/magician.js'teki ile birebir.
+     <code class="m-kod">: yalnız yazı tipi; metin karakteri değişmez. Sınama: site tools/kur/kod_sina.py + kod_sina_k7.py */
+  var KOD = window.RC_KOD_KAYNAK ? new RegExp(window.RC_KOD_KAYNAK, "g") : null;
+  function kodParcala(m) { if (!KOD) return [[0, m]]; var out = [], i = 0, x; KOD.lastIndex = 0; while ((x = KOD.exec(m))) { if (!x[0]) { KOD.lastIndex++; continue; } var k = x[0], bas = x.index; if (x[2] != null) { k = x[2]; bas += x[1].length; } if (bas > i) out.push([0, m.slice(i, bas)]); out.push([1, k]); i = KOD.lastIndex; } if (i < m.length) out.push([0, m.slice(i)]); return out; }
   function duzYaz(e, p) { kodParcala(p).forEach(function (x) { e.appendChild(x[0] ? el("code", "m-kod", x[1]) : d.createTextNode(x[1])); }); }
   function yaz(e, m) {   // veri ⟦KOD⟧ işaretli (uret_app.py tur 4: eşlemesiz atıf zaten düştü); metne başka dokunulmaz → alıntı birebir
     String(m == null ? "" : m).split(/⟦([A-Za-z0-9]{8})⟧/).forEach(function (p, j) { if (!p) return; if (j % 2) { var c = cip(p); if (c) e.appendChild(c); } else duzYaz(e, p); });
