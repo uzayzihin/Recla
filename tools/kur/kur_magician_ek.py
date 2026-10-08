@@ -56,6 +56,21 @@ def cevaplar():
     return sorted(re.match(r"cevap/(.+)\.html$", y).group(1) for y in r.stdout.split() if re.match(r"cevap/[^/]+\.html$", y))
 
 
+# ── 9 Eki şef fişi (kullanıcı "tamam gerçekleştir" · arama kelimesi önerisi plan-anlik/20261008-ARAMA-KELIME-SONUC.md):
+#    yeni cevap sayfaları + mevcut cevaplarda ifade düzeltmesi. Metin SM'den (JSON; kopyası tools/kur/cevap-yeni/cevap-yeni.json).
+#    Şema = tools/kur/cevap-ek/*.json "sayfa" alt kümesi: slug · dil · eksen · asama (kod ya da [tr,en] etiket) · soru [tr,en] (H1 = aranan ifade)
+#    · baslik · aciklama · kisa {tr,en,iz} · govde [{h,bloklar[p|liste|adim]}] · sss [{q,tr,en,iz}] · dizin_bolum ; duzeltme [{slug, h1, kisa, baslik, aciklama}]
+YENI_VERI = Path(__import__("os").environ.get("CEVAP_YENI") or KOK / "tools" / "kur" / "cevap-yeni" / "cevap-yeni.json")   # CEVAP_YENI: sınama verisi (ağaç dışı)
+
+
+def yeni_veri():
+    return json.loads(YENI_VERI.read_text(encoding="utf-8")) if YENI_VERI.exists() else {"yeni": [], "duzeltme": []}
+
+
+def yeni_sluglar():
+    return [v["slug"] for v in yeni_veri().get("yeni", [])]
+
+
 # (hedef, kaynak, kalıp) · kaynak "dal:" = dalın kendi dosyası (canlıda yok)
 SAYFALAR = [
     ("m/vaka/index.html", "vaka/index.html", "dizin"),
@@ -72,7 +87,8 @@ SAYFALAR = [
     ("m/robots/hareket/index.html", "robots/hareket/index.html", "liste"),
     ("m/robots/araclar-listesi/index.html", "robots/kadro/index.html", "liste"),
 ] + [(f"m/robots/{r}/log/index.html", f"robots/{r}/log/index.html", "log") for r in loglar()] \
-  + [(f"m/cevap/{c}/index.html", f"cevap/{c}.html", "yazi") for c in cevaplar()]   # şef ek iş 8 Eki: /m/cevaplar'dan çıkan soru sayfaları
+  + [(f"m/cevap/{c}/index.html", f"cevap/{c}.html", "yazi") for c in cevaplar()] \
+  + [(f"m/cevap/{c}/index.html", f"yeni:{c}", "yazi") for c in yeni_sluglar()]   # şef fişi 9 Eki: yeni cevap sayfaları (veri: tools/kur/cevap-yeni/)   # şef ek iş 8 Eki: /m/cevaplar'dan çıkan soru sayfaları
 
 # prototip içi bağlar prototipte kalır (denetçi C1 kuralı, kur_magician.TASINAN_CAPA'nın devamı; yalnız bu dosyanın sayfaları)
 EK_CAPA = dict(km.SAYFA_ESLEME)   # tek kaynak kur_magician.SAYFA_ESLEME (birleştirmede taşındı)
@@ -723,12 +739,242 @@ def sss_sil(h, ad, rapor=None):
 SSS_RAPOR = {}
 
 
+
+# ── yeni cevap sayfası kaynağı: JSON → canlı cevap biçiminde HTML (sonra mevcut yazı kalıbından geçer; görünüm = öbür 23 cevap) ──
+YENI_SABLON = {"tr": "cevap/musteri-kacagi-teshisi.html",
+               "en": "cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises.html"}
+YENI_RAPOR = {}
+_IZ = None
+
+
+def iz_sozluk():
+    """Kaynak İzi: canlıdaki bütün sayfaların RC_KIMLIK (ad) + RC_SOZ (kaynağın cümlesi) birleşimi; yeni sayfada yalnız burada olan kod çip olur."""
+    global _IZ
+    if _IZ is None:
+        r = subprocess.run(["git", "-C", str(KOK), "ls-tree", "-r", "--name-only", CANLI_SHA], capture_output=True, text=True, check=True)
+        kim, soz = {}, {}
+        for y in r.stdout.split():
+            if not y.endswith(".html"):
+                continue
+            t = canli(y)
+            for ad, hedef in (("RC_KIMLIK", kim), ("RC_SOZ", soz)):
+                m = re.search(r"window\.%s = (\{.*?\});\n" % ad, t, re.S)
+                if m:
+                    try:
+                        hedef.update(json.loads(m.group(1)))
+                    except ValueError:
+                        pass
+        _IZ = (kim, soz)
+    return _IZ
+
+
+def _md(x):
+    """metin: HTML kaçışı + markdown bağ [metin](adres) → <a> (dış adres yeni sekmede, canlı biçimi)."""
+    if re.search(r"\{[a-z0-9_]+\}", x):
+        raise Dur(f"yeni cevap: ölçüm yer tutucusu metinde (sayı kaynağı yok): {x[:80]}")
+    x = html_mod.escape(x, quote=False)
+    def bag(m):
+        u = html_mod.unescape(m.group(2))
+        ek = ' target="_blank" rel="noopener"' if u.startswith("http") else ""
+        return f'<a href="{html_mod.escape(u, quote=True)}"{ek}>{m.group(1)}</a>'
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", bag, x)
+
+
+def yeni_kaynak(slug):
+    v = next(x for x in yeni_veri()["yeni"] if x["slug"] == slug)
+    dil = v["dil"]
+    t0 = canli(YENI_SABLON[dil])
+    i18n0 = next(m.group(0) for m in re.finditer(r"<script\b[^>]*>.*?</script>", t0, re.S) if "var TR=" in m.group(0))
+    m = re.search(r"var TR=(\{.*?\}), EN=(\{.*?\});\n  var V=\"(\w+)\";", i18n0, re.S)
+    TR0, EN0 = json.loads(m.group(1)), json.loads(m.group(2))
+    kim, soz = iz_sozluk()
+    rapor = YENI_RAPOR.setdefault(slug, {"iz_yok": [], "iz": []})
+    tr, en, n = {}, {}, [0]
+
+    def sp(cift):
+        n[0] += 1; k = f"y{n[0]}"
+        a, b = (cift if isinstance(cift, (list, tuple)) else (cift["tr"], cift["en"]))
+        tr[k], en[k] = _md(a), _md(b)
+        return f'<span data-i18n="{k}">{tr[k] if dil == "tr" else en[k]}</span>'
+
+    def cip(iz):
+        out = ""
+        for c in iz or []:
+            if c in kim:
+                out += f' <code class="k">{c}</code>'; rapor["iz"].append(c)
+            else:
+                rapor["iz_yok"].append(c)
+        return out
+
+    def etiket(tablo, deger):
+        if isinstance(deger, (list, tuple)):
+            return deger
+        sys.path.insert(0, str(KOK / "tools" / "kur"))
+        import cevap_metin as CM
+        return getattr(CM, tablo)[deger]
+
+    main0 = oge(t0, r'<main class="sayfa"')
+    hero0 = oge(main0, r'<section class="hero"')
+    sablon = {"ust": oge(main0, r'<header class="ust'), "yazan": oge(hero0, r'<p class="yazan"'), "aciklama": oge(hero0, r'<p class="aciklama"'),
+              "sss_h2": oge(oge(main0, r'<section class="bolum sss"'), r"<h2\b"), "son": oge(main0, r'<section class="son"'), "imza": oge(main0, r'<p class="imza"')}
+    for k in set(re.findall(r'data-i18n="([^"]+)"', "".join(sablon.values()))):
+        tr[k], en[k] = TR0[k], EN0[k]
+    dil0 = oge(t0, r'<div class="dil"') if '<div class="dil"' in t0 else ""
+    iz = (f'<nav class="iz" aria-label="Sayfa yolu"><ol><li><a href="/"><span data-i18n="c1">recla.app</span></a></li>'
+          f'<li><a href="/cevaplar"><span data-i18n="c2">{TR0["c2"] if dil == "tr" else EN0["c2"]}</span></a></li>'
+          f'<li aria-current="page">{sp([re.sub(r" · Recla$", "", v["baslik"])] * 2)}</li></ol></nav>')
+    tr["c1"], en["c1"], tr["c2"], en["c2"] = TR0["c1"], EN0["c1"], TR0["c2"], EN0["c2"]
+    eksen, asama = etiket("EKSEN", v["eksen"]), etiket("ASAMA", v["asama"])
+    hero = (f'<section class="hero"><p class="eksen" data-giris="1">{sp(eksen)} · {sp(asama)}</p>'
+            f'<h1 data-giris="2">{sp(v["soru"])}</h1><p class="kisa" data-giris="3">{sp(v["kisa"])}{cip(v["kisa"].get("iz"))}</p>'
+            f'{sablon["yazan"]}{sablon["aciklama"]}</section>')
+    govde = ""
+    for g in v.get("govde", []):
+        b = f'<section class="bolum"><h2>{sp(g["h"])}</h2>'
+        for bl in g["bloklar"]:
+            if bl["tur"] == "p":
+                b += f'<p>{sp(bl)}{cip(bl.get("iz"))}</p>'
+            elif bl["tur"] == "liste":
+                b += '<ul class="liste">' + "".join(f'<li>{sp(md)}{cip(md.get("iz"))}</li>' for md in bl["maddeler"]) + "</ul>"
+            elif bl["tur"] == "adim":
+                b += '<div class="adimlar">' + "".join(
+                    f'<div class="adim"><div class="no">{i}</div><div><h3>{sp(a["b"])}</h3><p>{sp(a)}{cip(a.get("iz"))}</p></div></div>'
+                    for i, a in enumerate(bl["adimlar"], 1)) + "</div>"
+            else:
+                raise Dur(f"yeni cevap: bilinmeyen blok türü {bl['tur']} ({slug})")
+        govde += b + "</section>"
+    if v.get("sss"):
+        govde += (f'<section class="bolum sss">{sablon["sss_h2"]}' + "".join(
+            f'<details><summary>{sp(q["q"])}</summary><div class="cevap"><p>{sp(q)}{cip(q.get("iz"))}</p></div></details>' for q in v["sss"]) + "</section>")
+    stil = "".join(m.group(0) for m in re.finditer(r"<style\b[^>]*>.*?</style>", t0, re.S))
+    bas_b = "".join(bas_betikleri(t0))
+    kizi0 = next(m.group(0) for m in re.finditer(r"<script\b[^>]*>.*?</script>", t0, re.S) if "window.RC_KIMLIK" in m.group(0))
+    kullan = sorted(set(rapor["iz"]) | set(re.findall(r'<code class="k">([^<]+)</code>', "".join(sablon.values()))))
+    kizi = re.sub(r"window\.RC_KIMLIK = \{.*?\};\n", lambda _: "window.RC_KIMLIK = " + json.dumps({c: kim[c] for c in kullan if c in kim}, ensure_ascii=False) + ";\n", kizi0, count=1, flags=re.S)
+    kizi = re.sub(r"window\.RC_SOZ = \{.*?\};\n", lambda _: "window.RC_SOZ = " + json.dumps({c: soz[c] for c in kullan if c in soz}, ensure_ascii=False) + ";\n", kizi, count=1, flags=re.S)
+    i18n = i18n0[:m.start()] + f'var TR={json.dumps(tr, ensure_ascii=False)}, EN={json.dumps(en, ensure_ascii=False)};\n  var V="{dil}";' + i18n0[m.end():]
+    obur = [x.group(0) for x in re.finditer(r"<script\b[^>]*>.*?</script>", t0[t0.index("<body"):], re.S)
+            if "ld+json" not in x.group(0)[:60] and x.group(0) not in (i18n0, kizi0)]
+    return (f'<!doctype html>\n<html lang="{dil}">\n<head>\n<meta charset="utf-8">\n<title>{html_mod.escape(v["baslik"], quote=False)}</title>\n'
+            f'<link rel="canonical" href="https://recla.app/cevap/{slug}">\n{stil}\n{bas_b}\n</head>\n<body>\n{dil0}'
+            f'<main class="sayfa">{sablon["ust"]}{iz}{hero}{govde}{sablon["son"]}{sablon["imza"]}</main>\n'
+            f'{kizi}\n{i18n}\n{"".join(obur)}\n</body>\n</html>\n')
+
+
+
+# ── mevcut cevaplarda ifade düzeltmesi + /m/cevaplar dizinine yeni satır (aynı veri) ──
+SOZLUK_RE = re.compile(r"var TR=(\{.*?\}), EN=(\{.*?\});\n", re.S)
+
+
+def sozluk_isle(t, fn):
+    m = SOZLUK_RE.search(t)
+    if not m:
+        raise Dur("dil sözlüğü yok")
+    tr, en = json.loads(m.group(1)), json.loads(m.group(2))
+    fn(tr, en)
+    return t[:m.start()] + f"var TR={json.dumps(tr, ensure_ascii=False)}, EN={json.dumps(en, ensure_ascii=False)};\n" + t[m.end():]
+
+
+DUZELTME_RAPOR = {}
+
+
+def duzelt(t, slug):
+    """duzeltme satırı: h1 / kisa (ilk paragraf) eski metin BİREBİR bulunursa sayfada ve sözlükte değişir (bulunmazsa DURUR); baslik <title>'da."""
+    d = next((x for x in yeni_veri().get("duzeltme", []) if x["slug"] == slug), None)
+    if not d:
+        return t
+    rapor = DUZELTME_RAPOR.setdefault(slug, [])
+    main = oge(t, r'<main class="sayfa"')
+    hero = oge(main, r'<section class="hero"')
+    yeni_hero = hero
+    degis = {}
+    for alan, desen in (("h1", r"<h1\b"), ("kisa", r'<p class="kisa"')):
+        if alan not in d:
+            continue
+        el = oge(hero, desen)
+        sp = re.search(r'<span data-i18n="(c\d+)">(.*?)</span>', el, re.S)
+        if _duz(sp.group(2)) != _duz(d[alan]["eski"]):
+            raise Dur(f"düzeltme: {slug} {alan} eski metin birebir değil: {_duz(sp.group(2))[:70]}")
+        dil_metin = d[alan]["yeni_tr"] if 'lang="en"' not in t[:300] else d[alan].get("yeni_en") or d[alan]["yeni_tr"]
+        yeni_el = el.replace(sp.group(0), f'<span data-i18n="{sp.group(1)}">{_md(dil_metin)}</span>', 1)
+        yeni_hero = yeni_hero.replace(el, yeni_el, 1)
+        degis[sp.group(1)] = d[alan]
+        rapor.append(f"{alan}: {_duz(sp.group(2))[:60]} → {_duz(dil_metin)[:60]}")
+    t = t.replace(hero, yeni_hero, 1)
+    def fn(tr, en):
+        for k, v in degis.items():
+            tr[k] = _md(v["yeni_tr"])
+            if v.get("yeni_en"):
+                en[k] = _md(v["yeni_en"])
+    if degis:
+        t = sozluk_isle(t, fn)
+    if d.get("baslik"):
+        t = re.sub(r"<title>.*?</title>", f"<title>{html_mod.escape(d['baslik'], quote=False)}</title>", t, count=1, flags=re.S)
+        rapor.append(f"title → {d['baslik']}")
+    return t
+
+
+def yeni_seo(h, slug):
+    """yeni cevap: seo.json'da girdi yoksa title + meta description + og (= title/meta) + lang (EN sayfa). seo.json girdisi varsa seo_uygula basmıştır."""
+    v = next(x for x in yeni_veri()["yeni"] if x["slug"] == slug)
+    if len(v["baslik"]) > 60 or len(v["aciklama"]) > 155:
+        raise Dur(f"yeni cevap seo sınırı (title ≤60 · meta ≤155): {slug} {len(v['baslik'])}/{len(v['aciklama'])}")
+    if 'name="description"' not in h:
+        e = lambda x: html_mod.escape(x, quote=True)
+        h = re.sub(r"<title>.*?</title>", f"<title>{html_mod.escape(v['baslik'], quote=False)}</title>", h, count=1, flags=re.S)
+        h = h.replace("</title>", f'</title>\n<meta name="description" content="{e(v["aciklama"])}">\n<meta property="og:title" content="{e(v["baslik"])}">'
+                      f'\n<meta property="og:description" content="{e(v["aciklama"])}">\n<link rel="canonical" href="https://recla.app/cevap/{slug}">', 1)
+    if v["dil"] == "en":
+        h = h.replace('<html lang="tr"', '<html lang="en"', 1)
+    return h
+
+
+def kaynak_duzen(t, kaynak_yol):
+    """şef fişi 9 Eki: cevaplarda ifade düzeltmesi, /cevaplar'da yeni satırlar (basımda ve sayımda aynı)."""
+    m = re.match(r"cevap/(.+)\.html$", kaynak_yol)
+    if m:
+        return duzelt(t, m.group(1))
+    if kaynak_yol == "cevaplar.html":
+        return dizin_ekle(t)
+    return t
+
+
+def dizin_ekle(t):
+    """/cevaplar kaynağına yeni sayfaların satırı: dizin_bolum başlığının altındaki soru listesinin sonuna (canlı satır biçimi)."""
+    yeni = yeni_veri().get("yeni", [])
+    if not yeni:
+        return t
+    ekle, n = {}, [0]
+    sys.path.insert(0, str(KOK / "tools" / "kur"))
+    import cevap_metin as CM
+    for v in yeni:
+        bas_ = re.search(r'<section class="bolum"><h2><span data-i18n="c\d+">%s</span></h2>' % re.escape(v["dizin_bolum"]), t)
+        if not bas_:
+            raise Dur(f"dizin: bölüm yok: {v['dizin_bolum']}")
+        sec = oge(t, r"<section\b", bas_.start())
+        ul = oge(sec, r'<ul class="soru-liste"')
+        asama = v["asama"] if isinstance(v["asama"], (list, tuple)) else CM.ASAMA[v["asama"]]
+        n[0] += 1; k = f"yd{n[0]}"
+        ekle[k] = asama
+        soru = v["soru"][0] if v["dil"] == "tr" else v["soru"][1]
+        li = (f'<li data-kova="degil" data-neden="gezinme"><a href="/cevap/{v["slug"]}" lang="{v["dil"]}">{_md(soru)}</a>'
+              f'<small><span data-i18n="{k}">{asama[0]}</span> · {v["dil"].upper()}</small></li>')
+        t = t.replace(ul, ul[:-len("</ul>")] + li + "</ul>", 1)
+    def fn(tr, en):
+        for k, (a, b) in ekle.items():
+            tr[k], en[k] = a, b
+    return sozluk_isle(t, fn)
+
+
 def bas(hedef, kaynak_yol, kalip, kab):
     cubuk, footer, sohbet = kab
     if kaynak_yol.startswith("dal:"):
         t = (KOK / kaynak_yol[4:]).read_text(encoding="utf-8")
+    elif kaynak_yol.startswith("yeni:"):   # şef fişi 9 Eki: yeni cevap (JSON → canlı biçim)
+        t = yeni_kaynak(kaynak_yol[5:])
     else:
         t = canli(kaynak_yol)
+    t = kaynak_duzen(t, kaynak_yol)
     legal = kalip == "hukuk" or (kalip == "sirket" and '<main class="sayfa"' not in t)   # /hakkimizda canlıda rc-legal iskeletli
     if legal:
         par = ayristir_hukuk(t)
@@ -775,7 +1021,10 @@ def bas(hedef, kaynak_yol, kalip, kab):
     h = h.replace(lnk, ust + lnk + "\n" + alt, 1)
     if k_stil:
         h = h.replace("</head>", k_stil + "\n</head>", 1)
-    return km.son_adim(km.kod_sar(maske(h)), hedef)   # ortak son adım (kur_magician.son_adim: künye · onaylı metin · vaat · sohbet · teşhis · düğme · hız)   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
+    h = km.son_adim(km.kod_sar(maske(h)), hedef)
+    if kaynak_yol.startswith("yeni:"):
+        h = yeni_seo(h, kaynak_yol[5:])
+    return h   # ortak son adım (kur_magician.son_adim: künye · onaylı metin · vaat · sohbet · teşhis · düğme · hız)   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
 
 
 # ── içerik sayımı: canlı içerik bölgesi ↔ prototip <main id="m-ana"> (+ yatırımcı alt çubuğu) ──
@@ -832,7 +1081,8 @@ def say(kab):
     rapor, kayip = [], 0
     for hedef, kaynak_yol, kalip in SAYFALAR:
         beyin = kaynak_yol.startswith("dal:")
-        t = (KOK / kaynak_yol[4:]).read_text(encoding="utf-8") if beyin else canli(kaynak_yol)
+        t = (KOK / kaynak_yol[4:]).read_text(encoding="utf-8") if beyin else (yeni_kaynak(kaynak_yol[5:]) if kaynak_yol.startswith("yeni:") else canli(kaynak_yol))
+        t = kaynak_duzen(t, kaynak_yol)   # düzeltme/yeni satır sayımda da (değişen metin DUZELTME_RAPOR'da)
         y = KOK / hedef
         if not y.exists():
             rapor.append({"sayfa": "/" + hedef[:-10], "durum": "YOK"}); kayip += 1; continue
