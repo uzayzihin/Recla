@@ -76,6 +76,22 @@ def capa(h):
     return km.capa_tasi(h)   # tek kaynak: TASINAN_CAPA + SAYFA_ESLEME + rol kayıtları + /robots#kimlik (birleştirmede taşındı)
 
 
+# /beyin EN geçişi (şef 8 Eki): kaynak sayfanın cevir() gövdesi aynen (beyin/index.html pb2 betiği: data-tr/data-en + data-en-<öznitelik>, k.lang),
+# /m kabuğunun TR/EN düğmelerine ([data-dil]) ve öbür /m sayfalarıyla aynı saklamaya (localStorage "rc-dil") bağlı
+BEYIN_DIL = """<script>(function(){var d=document,k=d.documentElement;
+function cevir(l) {
+d.querySelectorAll("[data-tr]").forEach(function (e) { e.textContent = e.getAttribute(l === "en" ? "data-en" : "data-tr"); });
+["aria-label", "placeholder", "alt", "title"].forEach(function (n) {
+d.querySelectorAll("[data-en-" + n + "]").forEach(function (e) { e.setAttribute(n, e.getAttribute((l === "en" ? "data-en-" : "data-tr-") + n)); });
+});
+k.lang = l;
+}
+function uygula(l){ cevir(l); d.querySelectorAll("[data-dil]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-dil")===l?"true":"false"); }); try{ localStorage.setItem("rc-dil",l); }catch(e){} }
+var l="tr"; try{ l=localStorage.getItem("rc-dil")||"tr"; }catch(e){} if(l==="en") uygula("en");
+d.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener("click",function(){ uygula(b.getAttribute("data-dil")); }); });
+})();</script>"""
+
+
 # ── kabuk (kur_magician'ın aynı çağrıları; çıktısı mevcut /m sayfalarıyla aynı) ──
 def kabuk():
     t = km.KAYNAK.read_text(encoding="utf-8")
@@ -497,7 +513,7 @@ def bas(hedef, kaynak_yol, kalip, kab):
             govde = liste_govde(par, kalip)
         # beyin: yalnız sayfanın kendi stili (ilk blok) + kendi betiği; dalın prototip kabuk katmanları (pb2/şerit/asistan) alınmaz
         canli_css = stiller(t)[0] if beyin else "\n".join(stiller(t))
-        betikler = ['<script src="/beyin/beyin.js" defer></script>'] if beyin else bas_betikleri(t) + govde_betikleri(t)
+        betikler = ['<script src="/beyin/beyin.js" defer></script>', BEYIN_DIL] if beyin else bas_betikleri(t) + govde_betikleri(t)
     baslik = html_mod.unescape(re.search(r"<title>(.*?)</title>", t, re.S).group(1)).strip()
     h = km.sayfa_kabugu(baslik, "m-sayfa-yazi" if kalip in ("yazi", "hukuk", "sirket") else "m-sayfa-haber", cubuk, govde,
                         bugun_footer(footer), "\n".join(betikler), re.search(r"<meta charset[^>]*>", t, re.I).group(0))
