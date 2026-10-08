@@ -62,7 +62,7 @@ SAYFALAR = [
     ("m/vaka/recla-geo/index.html", "vaka/recla-geo/index.html", "yazi"),
     ("m/vaka/zincir/index.html", "vaka/zincir/index.html", "yazi"),
     ("m/beyin/index.html", "dal:beyin/index.html", "yazi"),
-    ("m/cevaplar/index.html", "cevaplar.html", "yazi"),
+    ("m/cevaplar/index.html", "cevaplar.html", "liste"),   # bağımsız denetim 8 Eki: dizin = /news (sola, düz satır)
     ("m/iletisim/index.html", "iletisim.html", "hukuk"),
     ("m/kvkk/index.html", "kvkk.html", "hukuk"),
     ("m/gizlilik/index.html", "gizlilik.html", "hukuk"),
@@ -79,6 +79,8 @@ EK_CAPA.update({f"/robots/{r}/log": f"/m/robots/{r}/log/" for r in loglar()})
 
 
 def capa(h):
+    # bağımsız denetim 8 Eki: metindeki "recla.app" bağı canlı ana sayfaya çıkıyordu → prototip ana sayfası
+    h = re.sub(r'href="https://recla\.app/?"', 'href="/m/"', h)
     return km.capa_tasi(h)   # tek kaynak: TASINAN_CAPA + SAYFA_ESLEME + rol kayıtları + /cevap/<ad> + /robots#kimlik
 
 
@@ -324,10 +326,11 @@ def liste_govde(par, kalip):
     ilk = bol[0]
     h1 = oge(ilk, r"<h1\b")
     ilk_kalan = ilk.replace(h1, "", 1)
+    baslik = ic(h1).replace(" · ", "\u00a0· ")   # "·" satır başına düşmesin (bölünmez boşluk; görünür metin aynı)
     return f"""<main class="m-ana m-haber m-ek-canli m-ek-{kalip}" id="m-ana">
-<section class="m-n-ust" aria-label="robotlar">
+<section class="m-n-ust">
   <div class="m-haber-kap">
-    <h1 class="m-n-h1">{ic(h1)}</h1>
+    <h1 class="m-n-h1">{baslik}</h1>
   </div>
 </section>
 <section class="m-n-bolum m-n-liste-bolum">
@@ -345,12 +348,12 @@ def liste_govde(par, kalip):
 ORTAK_KATMAN = """
 .m-ek-canli{background:transparent;color:var(--m-murekkep);font-family:var(--m-sans);max-width:none;margin:0;padding:0}
 .m-ek-canli .m-yazi-alt-kap{margin-top:64px}
-.m-ek-canli .m-n-h1{margin:0 0 20px}
+.m-ek-canli .m-n-h1{margin:0 0 20px;font:700 32px/35.2px var(--m-sans);letter-spacing:0}
 .m-ek-kap{width:100%;max-width:calc(var(--h-metin) + 2 * var(--h-kenar));margin-inline:auto;padding-inline:var(--h-kenar)}
 .m-ek-canli img,.m-ek-canli svg,.m-ek-canli canvas,.m-ek-canli video{max-width:100%}
 .m-ek-canli .tablo-kap,.m-ek-canli .vaka-tablo-kap{overflow-x:auto;max-width:100%}
 .m-ek-canli pre{white-space:pre-wrap;overflow-wrap:anywhere}
-.m-ek-canli :is(td,th,li,p,dd,dt,summary,a,code,span){overflow-wrap:anywhere}
+.m-ek-canli :is(td,th,li,p,dd,dt,summary,span){overflow-wrap:break-word}
 """
 KATMAN = {
     # /legal/privacy: h1 36/36 700 ortalı (üst 64) · tarih 16 600 · ince çizgi 1px mürekkep + 16 iç · p 17/26,35 Serif, arası 16
@@ -376,6 +379,7 @@ KATMAN = {
 .m-ek-hukuk-govde table{width:100%;margin:16px 0 0;border-collapse:collapse;display:block;overflow-x:auto}
 .m-ek-hukuk-govde :is(td,th){padding:8px 12px 8px 0;border-bottom:1px solid var(--h-cizgi);text-align:left;vertical-align:top;font-size:15px;line-height:21px}
 .m-ek-hukuk-govde th{font:600 14px/16.8px var(--m-sans);color:var(--h-soluk)}
+.m-ek-hukuk-govde td :is(a,code){overflow-wrap:normal;word-break:normal;white-space:nowrap}   /* e-posta / adres tek parça (denetim: "hello@recla / .app") */
 .m-ek-hukuk-govde :is(.rc-legal__company,.rc-legal__callout){margin:16px 0 0;padding:16px 0;border:0;border-top:1px solid var(--h-cizgi);border-bottom:1px solid var(--h-cizgi);background:none;border-radius:0;font:400 17px/26.35px var(--m-sans)}
 """,
     # /company: bölüm üstü 32 · ince çizgi 0,33 #d1cfc5 + 32 alt · h1 32/35,2 700 sola · giriş Serif 19/29,45
@@ -386,7 +390,8 @@ KATMAN = {
 .m-ek-sirket section::before{content:"";display:block;padding-bottom:32px;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
 .m-ek-sirket section.hero{padding-top:64px}
 .m-ek-sirket section.hero::before{display:none}
-.m-ek-sirket h1{margin:0;font:700 32px/35.2px var(--m-sans);color:var(--m-murekkep);text-align:left}
+.m-ek-sirket h1{margin:0;font:700 23px/27.6px var(--m-sans);color:var(--m-murekkep);text-align:left}   /* denetim AĞIR 2: metin 112 harf (anthropic 33); 32 px'te 8 satır → anthropic başlık-4 ölçüsü 23/27,6 */
+.m-ek-sirket :is(.kart,.kosu,.karne,.soru,.canli,.kapanis,details.tik){margin:16px 0 0;padding:16px 0 0;background:none;box-shadow:none;border-radius:0;border:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}   /* denetim: /company düz akış, kart yok */
 .m-ek-sirket section.hero p{font:400 19px/29.45px var(--m-sans)}
 .m-ek-sirket h2{margin:0 0 16px;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
 .m-ek-sirket h3{margin:24px 0 8px;font:600 20px/24px var(--m-sans);color:var(--m-murekkep)}
@@ -402,7 +407,8 @@ KATMAN = {
 .m-ek-yazi .m-ek-sahne{margin-inline:0;aspect-ratio:auto;overflow:visible;border-radius:0}   /* canlı tuval kendi yüksekliğinde (görsel oranı kırpıyordu) */
 .m-ek-yazi .m-ek-sahne section{margin:0;padding:0;border:0;background:none}
 .m-ek-yazi .m-yazi-hero .hero p.eksen{margin:0 0 24px;font:600 16px/20px var(--m-sans);color:var(--m-murekkep);text-align:center;text-transform:none;letter-spacing:0}   /* makale kategori satırı (Announcements 16 600) */
-.m-ek-yazi .m-yazi-hero section.giris{margin:0;padding:0;max-width:none;text-align:center}
+.m-ek-yazi .m-yazi-hero section.giris{margin:0;padding:64px 0 0;max-width:none;text-align:center}   /* denetim: H1 y64 yapışıktı → /news başlığı gibi üst 64 */
+.m-ek-yazi .m-yazi-hero .vaka-rozet{justify-content:center}   /* tarih/rozet satırı makale tarihi gibi ortalı */
 .m-ek-yazi .m-yazi-hero section.giris h1{margin:0;font:700 32px/35.2px var(--m-sans);text-align:center}   /* C2 · makale H1 32/35,2 ortalı */
 .m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center;margin-top:24px}
 """,
@@ -426,6 +432,16 @@ KATMAN = {
 .m-ek-bolumler :is(details.tik,.kkosu){margin:0;padding:12px 0;border:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
 .m-ek-bolumler .kkosu .log-liste{border:0;padding:0}
 .m-ek-bolumler details.tik>summary{min-height:0;margin:0;padding:4px 0;border:0;border-radius:0;background:none;color:inherit;font-family:inherit;line-height:1.3}
+.m-ek-bolumler details.kkosu>summary{display:block;min-height:0;padding:0;font:400 15px/21px var(--m-sans);color:var(--m-murekkep)}
+.m-ek-bolumler details.kkosu>summary b{font-weight:600}
+.m-ek-bolumler details.kkosu>summary time{font:400 13px/21px var(--m-sans);color:var(--h-soluk);white-space:nowrap}
+.m-ek-bolumler .soru-liste{margin:0;padding:0;list-style:none}
+.m-ek-bolumler .soru-liste li{margin:0;padding:12px 0;background:none;box-shadow:none;border-radius:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
+.m-ek-bolumler .soru-liste li a{display:block;font:400 15px/21px var(--m-sans);color:var(--m-murekkep);text-decoration:none}
+.m-ek-bolumler .soru-liste li small{display:block;margin-top:4px;font:500 14px/16.8px var(--m-sans);color:var(--h-soluk)}
+.m-ek-sayfa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 48px;font:500 14px/16.8px var(--m-sans);color:var(--h-soluk)}
+.m-ek-sayfa button{min-width:40px;min-height:40px;padding:0 12px;border:1px solid var(--h-cizgi);border-radius:8px;background:var(--h-dugme);color:var(--m-murekkep);font:400 16px/20px var(--m-sans);cursor:pointer}
+.m-ek-sayfa button[aria-current="page"]{background:var(--m-murekkep);border-color:var(--m-murekkep);color:#faf9f5}
 """,
     "log": """
 .m-ek-bolumler>section{margin:0 0 48px;padding:0;border:0;background:none;max-width:none}
@@ -437,6 +453,16 @@ KATMAN = {
 .m-ek-bolumler :is(details.tik,.kkosu){margin:0;padding:12px 0;border:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
 .m-ek-bolumler .kkosu .log-liste{border:0;padding:0}
 .m-ek-bolumler details.tik>summary{min-height:0;margin:0;padding:4px 0;border:0;border-radius:0;background:none;color:inherit;font-family:inherit;line-height:1.3}
+.m-ek-bolumler details.kkosu>summary{display:block;min-height:0;padding:0;font:400 15px/21px var(--m-sans);color:var(--m-murekkep)}
+.m-ek-bolumler details.kkosu>summary b{font-weight:600}
+.m-ek-bolumler details.kkosu>summary time{font:400 13px/21px var(--m-sans);color:var(--h-soluk);white-space:nowrap}
+.m-ek-bolumler .soru-liste{margin:0;padding:0;list-style:none}
+.m-ek-bolumler .soru-liste li{margin:0;padding:12px 0;background:none;box-shadow:none;border-radius:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
+.m-ek-bolumler .soru-liste li a{display:block;font:400 15px/21px var(--m-sans);color:var(--m-murekkep);text-decoration:none}
+.m-ek-bolumler .soru-liste li small{display:block;margin-top:4px;font:500 14px/16.8px var(--m-sans);color:var(--h-soluk)}
+.m-ek-sayfa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 48px;font:500 14px/16.8px var(--m-sans);color:var(--h-soluk)}
+.m-ek-sayfa button{min-width:40px;min-height:40px;padding:0 12px;border:1px solid var(--h-cizgi);border-radius:8px;background:var(--h-dugme);color:var(--m-murekkep);font:400 16px/20px var(--m-sans);cursor:pointer}
+.m-ek-sayfa button[aria-current="page"]{background:var(--m-murekkep);border-color:var(--m-murekkep);color:#faf9f5}
 """,
 }
 
@@ -472,6 +498,19 @@ def bugun_footer(footer):   # kur_magician.main: alt bilgi "Son güncelleme" = b
 
 JS_UCGEN = "' <code class=\"k\" data-k=\"' + esc(k) + " + '"\\" title=\\"Kaynak İzi\\"></code>"'
 JS_KOD = "' <code class=\"k\">' + esc(k) + " + '"</code>"'
+
+
+HAREKET_BAG = 'k.href=r.kanit_yolu;'
+HAREKET_BAG_M = 'k.href="/m"+r.kanit_yolu+"/";'   # bağımsız denetim AĞIR 3: 215 bağ /robots/<rol>/log'a çıkıyordu (prototip bağı prototipte kalır)
+# ORTA · hareket 72.449 px: gün bölümleri sayfa sayfa (aynı sayfanın ajan listesindeki "Sayfa 1 · 2 …" biçimi; yeni söz yok, içerik DOM'da)
+SAYFALA = """<script>(function(){var g=document.querySelector(".m-ek-liste .hk-gunler"); if(!g) return; var N=2, s=0, nav=document.createElement("nav");
+nav.className="m-ek-sayfa"; nav.setAttribute("aria-label","Sayfa"); g.parentNode.insertBefore(nav,g.nextSibling);
+function ciz(){ var b=[].filter.call(g.children,function(e){return e.tagName==="SECTION";}), n=Math.ceil(b.length/N); if(s>=n) s=Math.max(0,n-1);
+ b.forEach(function(e,i){ var gz=Math.floor(i/N)!==s?"none":""; if(e.style.display!==gz) e.style.display=gz; });
+ nav.hidden=n<2; if(nav.childElementCount!==n+1){ nav.textContent="Sayfa "; for(var i=0;i<n;i++){ var t=document.createElement("button"); t.type="button"; t.textContent=String(i+1); t.setAttribute("data-i",i); nav.appendChild(t);} }
+ [].forEach.call(nav.querySelectorAll("button"),function(t){ if(+t.getAttribute("data-i")===s) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current"); }); }
+nav.addEventListener("click",function(e){ var t=e.target.closest("button"); if(!t) return; s=+t.getAttribute("data-i"); ciz(); g.scrollIntoView({block:"start"}); });
+new MutationObserver(ciz).observe(g,{childList:true}); ciz(); })();</script>"""
 
 
 def kaynak_izi(t, h, hedef):
@@ -528,6 +567,10 @@ def bas(hedef, kaynak_yol, kalip, kab):
     h = km.sayfa_kabugu(baslik, "m-sayfa-yazi" if kalip in ("yazi", "hukuk", "sirket") else "m-sayfa-haber", cubuk, govde,
                         bugun_footer(footer), "\n".join(betikler), re.search(r"<meta charset[^>]*>", t, re.I).group(0))
     h = h.replace("</body>", sohbet + "\n</body>", 1)
+    if hedef == "m/robots/hareket/index.html":
+        if h.count(HAREKET_BAG) != 1:
+            raise Dur("hareket kanıt bağı satırı 1 değil")
+        h = h.replace(HAREKET_BAG, HAREKET_BAG_M, 1).replace("</body>", SAYFALA + "\n</body>", 1)
     h = capa(h)
     h, k_stil = kaynak_izi(t, h, hedef)
     kapsam = km.css_kapsamla(canli_css, ".m-ek-canli")

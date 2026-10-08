@@ -89,12 +89,12 @@
 <style data-kaynak="anthropic-kalip">/* kalıp: log · anthropic.com mobil ölçüsü (plan-anlik/20261008-MAGICIAN-EK/anth) */
 :root:root .m-ek-canli{background:transparent;color:var(--m-murekkep);font-family:var(--m-sans);max-width:none;margin:0;padding:0}
 :root:root .m-ek-canli .m-yazi-alt-kap{margin-top:64px}
-:root:root .m-ek-canli .m-n-h1{margin:0 0 20px}
+:root:root .m-ek-canli .m-n-h1{margin:0 0 20px;font:700 32px/35.2px var(--m-sans);letter-spacing:0}
 :root:root .m-ek-kap{width:100%;max-width:calc(var(--h-metin) + 2 * var(--h-kenar));margin-inline:auto;padding-inline:var(--h-kenar)}
 :root:root .m-ek-canli img,:root:root .m-ek-canli svg,:root:root .m-ek-canli canvas,:root:root .m-ek-canli video{max-width:100%}
 :root:root .m-ek-canli .tablo-kap,:root:root .m-ek-canli .vaka-tablo-kap{overflow-x:auto;max-width:100%}
 :root:root .m-ek-canli pre{white-space:pre-wrap;overflow-wrap:anywhere}
-:root:root .m-ek-canli :is(td,th,li,p,dd,dt,summary,a,code,span){overflow-wrap:anywhere}
+:root:root .m-ek-canli :is(td,th,li,p,dd,dt,summary,span){overflow-wrap:break-word}
 :root:root .m-ek-bolumler>section{margin:0 0 48px;padding:0;border:0;background:none;max-width:none}
 :root:root .m-ek-bolumler>section>h2{margin:0 0 16px;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
 :root:root .m-ek-bolumler>section.log-bas>p.duz{font:400 17px/26.35px var(--m-sans)}
@@ -104,6 +104,16 @@
 :root:root .m-ek-bolumler :is(details.tik,.kkosu){margin:0;padding:12px 0;border:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
 :root:root .m-ek-bolumler .kkosu .log-liste{border:0;padding:0}
 :root:root .m-ek-bolumler details.tik>summary{min-height:0;margin:0;padding:4px 0;border:0;border-radius:0;background:none;color:inherit;font-family:inherit;line-height:1.3}
+:root:root .m-ek-bolumler details.kkosu>summary{display:block;min-height:0;padding:0;font:400 15px/21px var(--m-sans);color:var(--m-murekkep)}
+:root:root .m-ek-bolumler details.kkosu>summary b{font-weight:600}
+:root:root .m-ek-bolumler details.kkosu>summary time{font:400 13px/21px var(--m-sans);color:var(--h-soluk);white-space:nowrap}
+:root:root .m-ek-bolumler .soru-liste{margin:0;padding:0;list-style:none}
+:root:root .m-ek-bolumler .soru-liste li{margin:0;padding:12px 0;background:none;box-shadow:none;border-radius:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
+:root:root .m-ek-bolumler .soru-liste li a{display:block;font:400 15px/21px var(--m-sans);color:var(--m-murekkep);text-decoration:none}
+:root:root .m-ek-bolumler .soru-liste li small{display:block;margin-top:4px;font:500 14px/16.8px var(--m-sans);color:var(--h-soluk)}
+:root:root .m-ek-sayfa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 48px;font:500 14px/16.8px var(--m-sans);color:var(--h-soluk)}
+:root:root .m-ek-sayfa button{min-width:40px;min-height:40px;padding:0 12px;border:1px solid var(--h-cizgi);border-radius:8px;background:var(--h-dugme);color:var(--m-murekkep);font:400 16px/20px var(--m-sans);cursor:pointer}
+:root:root .m-ek-sayfa button[aria-current="page"]{background:var(--m-murekkep);border-color:var(--m-murekkep);color:#faf9f5}
 </style>
 
 <style data-kaynak-izi="canli">:root{--cip:#EFEDE7;--cip2:#ECEAE3;--golge-buyuk:0 6px 20px rgba(0,0,0,.14);--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;--murekkep:#1E1D1A;--pill:#1C1B18;--pill-yazi:#F6F4EF;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;--soluk:#5B564F;--vurgu:#C85A3A;--vurgu-acik:#F3DCD3;--vurgu-metin:#A03F24;}
@@ -134,9 +144,9 @@
   <div class="m-menu-kaydir"><ul class="m-menu-liste"><li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false"><span data-i18n-ana="k2">Koşu klavyesi</span><svg class="m-acilir-ok" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><ul class="m-acilir-liste" hidden><li><a href="/m/robots/hareket/"><span data-i18n-ana="k178">hareket akışı</span></a></li><li><a href="/m/robots/site/log/"><span data-i18n-ana="k179">site</span></a></li><li><a href="/m/robots/satis/log/"><span data-i18n-ana="k180">satış</span></a></li><li><a href="/m/robots/organizasyon/log/"><span data-i18n-ana="k181">denetçi</span></a></li><li><a href="/m/robots/kurulum/log/"><span data-i18n-ana="k182">kurulum</span></a></li><li><a href="/m/robots/musteri-bulma/log/"><span data-i18n-ana="k183">alıcı bulma</span></a></li></ul></li><li class="m-menu-oge"><a href="/m/geo/"><span data-i18n-ana="k1">GEO robotu</span></a></li><li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false"><span data-i18n-ana="k4">Hakkımızda</span><svg class="m-acilir-ok" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><ul class="m-acilir-liste" hidden><li><a href="/m/misyon/"><span data-i18n-ana="k186">Misyon</span></a></li><li><a href="/m/vaka/danismanlik-gorunurluk/"><span data-i18n-ana="k188">Vaka</span></a></li><li><a class="silik" href="/m/yatirimci/"><span data-i18n-ana="k6">Recla'ya yatırım</span></a></li></ul></li><li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false"><span data-i18n-ana="k191">Yasal</span><svg class="m-acilir-ok" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><ul class="m-acilir-liste" hidden><li><a href="/m/kosullar/"><span data-i18n-ana="k192">Koşullar ve iade</span></a></li><li><a href="/m/gizlilik/"><span data-i18n-ana="k193">Gizlilik</span></a></li><li><a href="/m/kvkk/"><span data-i18n-ana="k194">KVKK</span></a></li></ul></li><li class="m-menu-oge"><a href="/m/iletisim/"><span data-i18n-ana="k5">İletişim</span></a></li></ul><div class="m-menu-alt"><a class="m-dugme m-dugme-kil m-giris" href="/m/app"><span>Giriş</span><small>recla.app/app</small></a><a class="m-dugme m-dugme-cizgi" href="/m/teshis/#teshis-formu"><span data-i18n-ana="k13">On beş dakikalık ücretsiz teşhisi al</span></a></div></div>
 </nav>
 <main class="m-ana m-haber m-ek-canli m-ek-log" id="m-ana">
-<section class="m-n-ust" aria-label="robotlar">
+<section class="m-n-ust">
   <div class="m-haber-kap">
-    <h1 class="m-n-h1"><span data-i18n="k4">Altyapı Robotu · koşu günlüğü</span></h1>
+    <h1 class="m-n-h1"><span data-i18n="k4">Altyapı Robotu · koşu günlüğü</span></h1>
   </div>
 </section>
 <section class="m-n-bolum m-n-liste-bolum">
