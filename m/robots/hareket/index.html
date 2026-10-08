@@ -574,6 +574,6 @@ nav.hidden=n<2; if(nav.childElementCount!==n+1){ nav.textContent="Sayfa "; for(v
 [].forEach.call(nav.querySelectorAll("button"),function(t){ if(+t.getAttribute("data-i")===s) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current"); }); }
 nav.addEventListener("click",function(e){ var t=e.target.closest("button"); if(!t) return; s=+t.getAttribute("data-i"); ciz(); g.scrollIntoView({block:"start"}); });
 new MutationObserver(ciz).observe(g,{childList:true}); ciz(); })();</script>
-<script defer src="/assets/olcum.js?v=e14e4a5c"></script>
+<script defer src="/assets/olcum.js?v=e14e4a5c" data-uc="vercel"></script>
 </body>
 </html>

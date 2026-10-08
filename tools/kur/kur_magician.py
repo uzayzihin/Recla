@@ -1710,7 +1710,7 @@ def kitle_disi(h, hedef):
 # şef fişi #9 (ölçüm iskeleti · plan-anlik/20261008-OLCUM-ISKELET/01-ETIKET-VE-OZNITELIK.md): her /m sayfasına ölçüm etiketi. Düğme yerleri
 # adıyla (data-olay-yer). 8 Eki: kullanıcı Vercel'de Analytics'i açtı ("bastım enable a") → data-uc="vercel" (olay + sayfa görüntüsü,
 # betik aynı kökenden /_vercel/insights/script.js).
-OLCUM_ETIKET = '<script defer src="/assets/olcum.js"></script>'
+OLCUM_ETIKET = '<script defer src="/assets/olcum.js" data-uc="vercel"></script>'
 
 
 def olcum_etiket(h, hedef):
