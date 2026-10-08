@@ -102,6 +102,16 @@ class C_Envanter(unittest.TestCase):
             for y in (E.suz(g)[0], K.kaynak_kaldir(g)[0], K.maskele(g, {}, frozenset())[0]):
                 self.assertNotRegex(y.lower(), r"cobra|pass|@|https?:|abc123|ayse|ana@", (g, y))
 
+    def test_telefon_ve_ayrac_sizdirmaz(self):
+        # denetçi #156 3. tur: ad kenardayken "+" kırpılıp telefon deseni kaçıyordu ("+90 …" → "90 …")
+        for g in ("+90 532 111 22 33 cobratate", "cobratate +90 532 111 22 33", "+905321112233 cobratate"):
+            for y in (E.suz(g)[0], K.maskele(g, {}, frozenset())[0]):
+                self.assertNotRegex(y, r"532|5321|cobra", (g, y))
+            # kaynak_kaldir yalnız kaynak sınıfı (zaten maskelenmiş yayın metnine): öteki parçayı BOZMAZ, "+" kırpılmaz
+            self.assertEqual(K.kaynak_kaldir(g)[0], g.replace("cobratate", "").strip(), g)
+        self.assertIn("https://u:p@x.io/y", K.kaynak_kaldir("a; cobratate; b https://u:p@x.io/y")[0])
+        self.assertEqual(K.kaynak_kaldir("surreal world")[0], "surreal world")
+
     def test_arac_satiri_gizliye(self):
         self.assertGreater(E.suz("cobratate-olc.js", tanitici=True)[1], 0)
         v = {"sayilar": {"arac_gizli": 1, "gorev_gizli_ad": 0},

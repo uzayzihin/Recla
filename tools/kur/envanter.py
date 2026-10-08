@@ -1374,10 +1374,11 @@ def kaynaksiz(ad):
         t.append(s[i:a])
         i = b
     t = re.sub(r"\s+", " ", "".join(t + [s[i:]]))
-    t = re.sub(r"([+·,/&])(?:\s*[+·,/&])+", r"\1", t)
+    t = re.sub(r"(?<!\S)([+·,;/&])(?:\s+[+·,;/&](?!\S))+", r"\1", t)   # yalnız boşlukla ayrılmış ayraç (bitişik "+90" · "//" kalır)
     t = re.sub(r"\(\s*\)", "", t)
     t = re.sub(r"\s+([.,;:!?)])", r"\1", t)
-    t = re.sub(r"(?<=\w)[-_](?=\s|$)", "", t).strip(" ·,;:-+/&")
+    t = re.sub(r"(?<=\w)[-_](?=\s|$)", "", t)
+    t = re.sub(r"^\s*[+·,;:/&-](?=\s|$)|(?<=\s)[+·,;:/&-]\s*$", "", t).strip()
     if s[:1].isupper() and t[:1].islower():
         t = t[0].upper() + t[1:]
     return t, len(ar)

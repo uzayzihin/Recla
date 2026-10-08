@@ -360,15 +360,16 @@ def _bulgular(s, sozluk, izinli):
 # Kaynak/referans adı (hareket.KAYNAK_AD · _OZ_KAYNAK, sebep "kaynak") ████ ile örtülmez, metinden KALKAR (kullanıcı 8-9 Eki: "yok et";
 # hafıza gorunur-ad-kurali): cümle adsız okunur, parça yine "gizli" sayılır. Kaldırılan adın bıraktığı boş ayraç ("x + + y", "( + y")
 # toplanır. Başka sebeple birleşen aralık (ör. yol + kaynak adı) ████ kalır.
-_AYRAC = r"[+·,/&]"
+_AYRAC = r"[+·,;/&]"
 
 
 def _kaldirma_izi(t):
-    t = re.sub(r"(%s)(?:\s*%s)+" % (_AYRAC, _AYRAC), r"\1", t)        # art arda ayraç tek
-    t = re.sub(r"\(\s*%s\s*" % _AYRAC, "(", t)
-    t = re.sub(r"\s*%s\s*\)" % _AYRAC, ")", t)
+    # Yalnız BOŞLUKLA ayrılmış ayraç toplanır/atılır (denetçi #156 3. tur): "+90 …" ya da "https://" gibi bitişik işarete dokunulmaz.
+    t = re.sub(r"(?<!\S)(%s)(?:\s+%s(?!\S))+" % (_AYRAC, _AYRAC), r"\1", t)    # art arda ayraç tek
+    t = re.sub(r"\(\s*%s(?=\s)\s*" % _AYRAC, "(", t)
+    t = re.sub(r"(?<=\s)%s\s*\)" % _AYRAC, ")", t)
     t = re.sub(r"\(\s*\)", "", t)
-    t = re.sub(r"^\s*%s\s*|\s*%s\s*$" % (_AYRAC, _AYRAC), "", t)
+    t = re.sub(r"^\s*%s(?=\s|$)\s*|(?<=\s)%s\s*$" % (_AYRAC, _AYRAC), "", t)
     t = re.sub(r"\s+([.,;:!?)])", r"\1", t)                      # adın ardındaki noktalama sözcüğe yapışır
     return re.sub(r"(?<=\w)[-_](?=\s|$)", "", t)                   # "x-<ad>" kalkınca sarkan tire
 

@@ -557,6 +557,7 @@ _OZ_ARAC = re.compile(r"claude|opus|sonnet|haiku|gpt|gemini|n8n|vercel|github|su
 KAYNAK_AD = re.compile(r"cobra[\s_-]*tate|(?<![a-z])(?:andrew\s+|tristan\s+)?tate(?![a-z])|(?<![a-z])tristan(?![a-z])"
                        r"|hustlers?\s*university|(?<![a-z])trw(?![a-z])|(?<![a-z])(?:the\s+)?real\s+world(?![a-z])")
 _OZ_KAYNAK = re.compile(r"kampus|(?<![a-z])trw(?![a-z])|real world|(?<![a-z])dojo(?![a-z])|cheatsheet|puzzle|" + KAYNAK_AD.pattern)
+_OZ_KAYNAK = re.compile(_OZ_KAYNAK.pattern.replace("|real world|", "|(?<![a-z])real world(?![a-z])|", 1))   # "surreal world" kaynak değil
 _OZ_TERIM = re.compile(r"(?<![a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ])(?:[Dd][Ee][Rr][Ss]|[Pp]rofesör|PROFESÖR)|(?i:\blessons?\b|\bprofessor)")
 _OZ_UNVAN = re.compile(r"(?<![a-z])(?:genel mudur|mudur|baskan|direktor|ceo|yonetim kurulu)")
 _OZ_HITAP = re.compile(r"(?<![\wçğıöşüâîû])(?:Bey|Beyefendi|Hanım|Hanımefendi|Hoca|Hocam|Abi|Abla|Bay|Bayan|Sayın|Dr\.|Prof\.|Av\.|Mr\.|Mrs\.|Ms\.)"
