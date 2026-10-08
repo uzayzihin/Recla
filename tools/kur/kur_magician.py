@@ -1484,6 +1484,11 @@ VAAT_KALKAN = [
     ("m/robots/sss/index.html", " Beş dakika içinde dönülür.</span>", "</span>", " Beş dakika içinde dönülür.", " You are called back within five minutes."),
     # şef 8 Eki: robots sistem tanımlarındaki ölçülmemiş süre vaatleri (#4 kuralı; "inşa ediliyor" sistemlerin not satırı kalkar, satır + çipler kalır)
     ("m/robots/sistemler/index.html", '<div class="not"><span data-i18n="k1295">Dönüş beş dakika içinde yapılır. Özet aynı gün yazılır ve taahhüt küçük basamaklarla büyür.</span></div>', "", None, None),
+    # şef 8 Eki (b): "Cevap yoksa aynı gün bir hatırlatma" ölçülmemiş süreç sözü (#4 kuralı); "Bir kez aranırsın." kalır
+    ("m/sss/index.html", " Cevap yoksa aynı gün bir hatırlatma, sonra biter.</span>", "</span>",
+     " Cevap yoksa aynı gün bir hatırlatma, sonra biter.", " If there's no answer, one reminder the same day, then it stops."),
+    ("m/teshis/index.html", "; cevap yoksa aynı gün bir hatırlatma, sonra biter.</span>", ".</span>",
+     ("; cevap yoksa aynı gün bir hatırlatma, sonra biter.", "."), ("; if there's no answer, one reminder the same day, then it stops.", ".")),
     ("m/robots/sistemler/index.html", '<div class="not"><span data-i18n="k1160">Teklifin sesli hâli sorunu senin cümlelerinle açar, seçenekleri eler ve beş dakikada, en çok onda biter.</span></div>', "", None, None),
 ]
 
@@ -1498,8 +1503,10 @@ def vaat_kaldir(h, hedef):
         if tr_c and "var TR=" in h:
             tr, i, son = _json_al(h, "var TR=")
             en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
-            tr = {k: (v.replace(tr_c, "") if isinstance(v, str) else v) for k, v in tr.items()}
-            en = {k: (v.replace(en_c, "") if isinstance(v, str) and en_c else v) for k, v in en.items()}
+            tr_e, tr_y = tr_c if isinstance(tr_c, tuple) else (tr_c, "")
+            en_e, en_y = en_c if isinstance(en_c, tuple) else (en_c, "")
+            tr = {k: (v.replace(tr_e, tr_y) if isinstance(v, str) else v) for k, v in tr.items()}
+            en = {k: (v.replace(en_e, en_y) if isinstance(v, str) and en_e else v) for k, v in en.items()}
             h = h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
     return h
 
