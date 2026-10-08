@@ -487,3 +487,8 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-akis-sira span{color:var(--a-ikincil);font-size:13px;line-height:18px}
 .a-akis-ileri{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:36px;padding:0 14px;border-radius:8px;background:var(--a-koyu-dugme);color:var(--a-koyu-dugme-yazi);font:600 14px/20px var(--a-sans)}
 .a-yanit .a-grup-bas{margin:4px 0 0;padding:0}
+/* N3 · iOS simülatör ölçümü (iPhone 17, 8 Eki 10:1x, kullanıcı "simulatoru ac o zaman izin veriyorum"): taze yüklemeden sonraki ilk hızlı
+   çift dokunuşta ≡ → iOS çift dokunma yakınlaşması önizlemede 2/5 (WebKit öykünmesi üretmiyor). Yalnız ≡ + KAPAT'ta manipulation 1/3,
+   + user-scalable=no 1/1 (iOS yok sayar) yetmedi. Kökte touch-action:manipulation → 4/4 yakınlaşma 0 ve iki dokunuş da tık (aç → kapat,
+   /m deseni; /m 3/3 yakınlaşma 0). İki parmakla büyütme açık kalır (manipulation yalnız çift dokunma yakınlaşmasını kapatır). */
+html.a-kok,html.a-kok body,[data-cekmece-ac],[data-cekmece-x]{touch-action:manipulation}
