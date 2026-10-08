@@ -1328,6 +1328,38 @@ def dugme_metin_sayim(h):
     return re.sub(r"(<a\b[^>]*>)(.*?)</a>", deg, h, flags=re.S)
 
 
+# şef fişi #1 (05-ILK10 #1 · rJ8kjd5C :211-219 "repeat the same CTA" · :228-235 "CTA too soon" sınırı): teşhis düğmesi okurun ikna olduğu
+# yerde de dursun — cevap sayfalarında cevabın (giriş) hemen altında, vaka sayfalarında özet + ilk kanıt bölümünün altında; sayfa sonundaki
+# düğme kalır. Düğme sayfanın KENDİ sondaki teşhis düğmesinin kopyası (TR sayfada onaylı metin, EN sayfada kendi EN metni; yeni metin 0).
+# Sondaki düğmesi olmayan danışmanlık vakasında onaylı TR metin, ayrıca sayfa sonuna aynı düğme.
+def cagri_ara(h, hedef):
+    if not (hedef.startswith("m/cevap/") or hedef in ("m/cevaplar/index.html", "m/vaka/index.html") or hedef.startswith("m/vaka/")):
+        return h
+    i, j = h.find("<main"), h.find("</main>")
+    govde = h[i:j]
+    sonlar = re.findall(r'<a class="pill"[^>]*href="' + re.escape(TESHIS_HEDEF) + r'"[^>]*>.*?</a>', govde, re.S)
+    dugme = sonlar[-1] if sonlar else f'<a class="pill" href="{TESHIS_HEDEF}">{DUGME_YENI}</a>'
+    kutu = f'<p class="m-cagri-ara">{dugme}</p>'
+    if hedef.startswith("m/cevap/"):
+        m = re.search(r'<section class="m-yazi-giris">.*?</section>', govde, re.S)
+    elif hedef == "m/cevaplar/index.html":
+        m = re.search(r'<section class="hero">.*?</section>', govde, re.S)
+    elif hedef == "m/vaka/index.html":
+        k = govde.find('<section class="m-n-bolum m-n-one-bolum">')
+        m = None if k < 0 else type("M", (), {"end": lambda s_, k=k: k + len(oge(govde[k:], r'<section class="m-n-bolum m-n-one-bolum"'))})()
+    else:
+        k = govde.find('<div class="m-yazi-govde">')
+        m = None if k < 0 else re.compile(r'<section class="bolum"[^>]*>.*?</section>', re.S).search(govde, k)
+    if not m:
+        raise Dur(f"çağrı yeri yok: {hedef}")
+    govde = govde[:m.end()] + kutu + govde[m.end():]
+    if not sonlar and hedef.startswith("m/vaka/"):   # sayfa sonu (gövdenin sonu)
+        k = govde.rfind("</div>", 0, govde.find('<section class="m-yazi-ilgili"') if '<section class="m-yazi-ilgili"' in govde else len(govde))
+        k = govde.rfind("</div>", 0, k)   # .m-yazi-govde kapanışı
+        govde = govde[:k] + kutu + govde[k:]
+    return h[:i] + govde + h[j:]
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -1336,6 +1368,7 @@ def son_adim(h, hedef):
     h = sohbet_tek_kapi(h)
     h = teshis_hedef(h)
     h = dugme_metin(h)
+    h = cagri_ara(h, hedef)
     return hizlandir(h)
 
 
