@@ -1067,8 +1067,8 @@ def bas(hedef, kaynak_yol, kalip, kab):
             km.DUGME_YENI = eski_dugme
     if kaynak_yol.startswith("yeni:"):
         h = yeni_seo(h, kaynak_yol[5:])
-    elif hedef.startswith("m/cevap/"):
-        h = duzeltme_seo(h, hedef.split("/")[2])
+    # duzeltme_seo kaldırıldı (şef 9 Eki "ikisi aynı olunca kaldırırsın"): 8 düzeltme + 5 yeni sayfanın title/meta'sı tools/kur/seo/seo.json'da;
+    # seo_uygula aynı değeri basıyor (kaldırma öncesi/sonrası --sina 0). Fonksiyon kayıt için duruyor.
     return h   # ortak son adım (kur_magician.son_adim: künye · onaylı metin · vaat · sohbet · teşhis · düğme · hız)   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
 
 
