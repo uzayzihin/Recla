@@ -494,3 +494,13 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-akis-sira span{color:var(--a-ikincil);font-size:13px;line-height:18px}
 .a-akis-ileri{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:36px;padding:0 14px;border-radius:8px;background:var(--a-koyu-dugme);color:var(--a-koyu-dugme-yazi);font:600 14px/20px var(--a-sans)}
 .a-yanit .a-grup-bas{margin:4px 0 0;padding:0}
+/* F16 tabaka iç sayfası (C24): ← geri + başlık, satırlar Robot seç düzeninde, seçili satırda mavi ✓ */
+.a-ic-ust{display:flex;align-items:center;gap:4px;height:44px;padding:0 4px}
+.a-ic-baslik{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/20px var(--a-sans);color:var(--a-metin)}
+.a-ic-liste .a-sayfa-grup+.a-sayfa-grup{margin-top:8px}
+.a-ic-liste .a-robot-ad{overflow-wrap:anywhere}
+/* F16 + F27 (kırpma 0): iç sayfadan seçilen uzun robot adı alt satırda kesilmez, taşmaz; satır metinle büyür (kısa adda 32 px aynı) */
+.a-alt-arac{height:auto;min-height:32px}
+.a-alt-dugme{height:auto;min-height:32px;padding-top:6px;padding-bottom:6px;box-sizing:border-box}
+.a-model{min-width:0;overflow-wrap:anywhere}
+.a-sistem-alt .a-model{max-width:170px;white-space:normal;overflow:visible;text-overflow:clip;display:inline-flex;line-height:19px}

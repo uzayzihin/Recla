@@ -64,7 +64,7 @@
     t = e.target.closest("[data-sayfa-ac]"); if (t) { sayfaAc(t.getAttribute("data-sayfa-ac")); return; }
     t = e.target.closest("[data-sayfa-kapat]"); if (t) { sayfaKapat(); return; }
     t = e.target.closest("[data-robot-sec]"); if (t) { robotSec(t.getAttribute("data-robot-sec")); sayfaKapat(); return; }
-    t = e.target.closest(".a-sayfa .a-sayfa-satir"); if (t) { sayfaKapat(); return; }
+    t = e.target.closest(".a-sayfa .a-sayfa-satir:not([data-ic-ac])"); if (t) { sayfaKapat(); return; }   // F16: iç sayfa açan satır tabakayı kapatmaz
     if (!masaustu.matches && cekmece.classList.contains("a-acik") && e.target.closest(".a-cekmece .a-satir")) cekmeceKapat();
   });
 
@@ -129,7 +129,7 @@
   var acikSayfa = null;
   function sayfaAc(ad) {
     var s = d.querySelector('[data-sayfa="' + ad + '"]'); if (!s) return;
-    sayfaKapat(true); sonOdak = d.activeElement; acikSayfa = s; s.hidden = false;
+    sayfaKapat(true); icSifirla(s); sonOdak = d.activeElement; acikSayfa = s; s.hidden = false;   // F16: her açılış kök sayfadan
     requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add("a-acik"); var f = s.querySelector(".a-sayfa-kutu button"); if (f) f.focus({ preventScroll: true }); }); });
   }
   function sayfaKapat(anlik) {
@@ -394,6 +394,33 @@
     if (akisUye()) { ss(AKIS_BAS, id); var dr = el("p", "a-h-durumlar"); dr.appendChild(el("span", "a-cip", DURUM_TR["in review"])); k.appendChild(dr); return; }
     var g = el("button", "a-koyu-dugme a-kapi-dugme", "Google ile devam et"); g.type = "button"; g.setAttribute("data-akis-uyeye", ""); k.appendChild(g);   // tekrar denetimi X9: Başlat sayfasında boş durum cümlesi yok (proje ekranı söylüyor)
   }
+
+  /* F16 (katalog C24 · şef onayı 8 Eki): tabaka iç sayfası. "More robots ›" aynı tabakada iç sayfa açar: ← geri + satırın kendi adı başlık,
+     altında veri robotları (robot_kartlari) kampüs adıyla gruplu; seçim robotSec (alt satır + mavi ✓), tabaka kapanınca kök sayfa. Yeni görünür metin 0. */
+  function icSifirla(s) { if (!s) return; var k = s.querySelector(".a-sayfa-kutu"); if (!k) return; var i = k.querySelector(".a-ic-sayfa"); if (i) k.removeChild(i);
+    [].forEach.call(k.children, function (c) { c.hidden = false; }); }
+  function icAc(t) {
+    var s = t.closest(".a-sayfa"), k = s && s.querySelector(".a-sayfa-kutu"); if (!k) return;
+    yukle().then(function () {
+      icSifirla(s); [].forEach.call(k.children, function (c) { if (!c.classList.contains("a-tutamak")) c.hidden = true; });
+      var ic = el("div", "a-ic-sayfa"), ust = el("div", "a-ic-ust"), g = el("button", "a-ikon"); g.type = "button"; g.setAttribute("data-ic-geri", ""); g.setAttribute("aria-label", "Geri");
+      var hg = d.querySelector("[data-h-geri]"); if (hg) g.innerHTML = hg.innerHTML; ust.appendChild(g); ust.appendChild(el("span", "a-ic-baslik", t.textContent.trim())); ic.appendChild(ust);
+      var secili = (d.querySelector("[data-secili-robot]") || {}).textContent, liste = el("div", "a-ic-liste");
+      ["SM", "AA"].forEach(function (h) {
+        var rs = Object.keys(V.robot_kartlari).map(function (x) { return V.robot_kartlari[x]; }).filter(function (r) { return r.hat === h; })
+          .sort(function (a, b) { return (a.evre_sira - b.evre_sira) || (a.adim - b.adim); }); if (!rs.length) return;
+        var gr = el("div", "a-sayfa-grup"); gr.appendChild(el("div", "a-grup-bas", KAMPUS[h]));
+        rs.forEach(function (r) { var b = el("button", "a-robot-satir"); b.type = "button"; b.setAttribute("data-robot-sec", r.ad); b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", r.ad === secili ? "true" : "false");
+          var m = el("span", "a-robot-metin"); m.appendChild(el("span", "a-robot-ad", r.ad)); b.appendChild(m); var tk = el("span", "a-robot-tik"); tk.setAttribute("aria-hidden", "true");
+          var ot = d.querySelector(".a-robot-tik"); if (ot) tk.innerHTML = ot.innerHTML; b.appendChild(tk); gr.appendChild(b); });
+        liste.appendChild(gr); });
+      ic.appendChild(liste); k.appendChild(ic); k.scrollTop = 0; g.focus({ preventScroll: true });
+    });
+  }
+  d.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-ic-ac]"); if (t) { icAc(t); return; }
+    t = e.target.closest("[data-ic-geri]"); if (t) icSifirla(t.closest(".a-sayfa"));
+  });
 
   var nabizIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) { es.forEach(function (x) { if (!x.isIntersecting) return; var c = x.target; nabizIO.unobserve(c);
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; c.classList.add("nabiz"); setTimeout(function () { c.classList.remove("nabiz"); }, 1400); }); }, { threshold: 1, rootMargin: "0px 0px -6% 0px" }) : null;
