@@ -359,5 +359,5 @@ button.a-evre-satir{width:100%;text-align:left}
    iki aile — sistem fontu (--a-sans) + SF Mono (--a-mono). Kaynak İzi çip/balon bloğunun --sans/--mono'su da bu ikiliye bağlanır (daha özgül seçici) ── */
 html:root{--sans:var(--a-sans);--mono:var(--a-mono)}
 .a-h-kod{font:400 12px/16px var(--a-mono)}
-.a-h-kod-satir{font-family:var(--a-mono);font-size:.92em;background:none;padding:0}
-.a-h-kod-satir{overflow-wrap:anywhere;word-break:break-word}
+/* site ile aynı: code.m-kod (assets/magician.css:724) — yalnız yazı tipi; aile /app ikilisinden (--a-mono) */
+code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color:inherit;background:none;padding:0;border:0;border-radius:0;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
