@@ -1414,6 +1414,61 @@ def dil_en(h, hedef):
     return h
 
 
+# #8 kitle dışı 4 cevap sayfası (kullanıcı onayı 8 Eki, şef aktarımı · SM kalem 8.1-8.6 · 20261008-SM-DERIN-METIN/magician.json; kalıcı ret
+# yok: "şu an / henüz"): lead altına durum satırı; sayfa sonu çağrısı koşullu (üst satır + onaylı düğme + TR'de ikincil "bu cevabı gönder"
+# paylaş bağı — tarayıcının paylaş penceresi, robot ileti göndermez). Eski alt satır (c37 "Ad, telefon…") kalkar. Bu sayfalarda #1'in
+# koşulsuz ara düğmesi konmaz (çağrı yalnız koşullu, #8 daha özel).
+_KD = "m/cevap/{}/index.html"
+KITLE_DISI = {
+    _KD.format("fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir"): (
+        ["Recla şu an işletmeler için çalışıyor; fenomenler için henüz bir hizmeti yok."], "tr"),
+    _KD.format("icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun"): (
+        ["Recla şu an işletmeler için çalışıyor; içerik üreticileri için henüz ayrı bir paketi yok.",
+         '<a href="/m/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar/">Fiyat sorun bir işletme içinse: GEO hizmeti ve otomasyon kurulumu ne kadar tutar?</a>'], "tr"),
+    _KD.format("ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum"): (
+        ["Recla şu an işletmeler için çalışıyor; öğrenciler için henüz bir hizmeti yok."], "tr"),
+    _KD.format("ai-agents-that-run-marketing-and-sales-for-creators-and-influencers"): (
+        ["Recla currently works for businesses; it has no service for creators yet."], "en"),
+}
+KOSUL_UST = {"tr": "İşletmen varsa ücretsiz teşhisi başlat; işletme sahibi tanıyorsan bu cevabı ona gönder.",
+             "en": "If you run a business, start the free diagnosis; if you know a business owner, send them this answer."}
+PAYLAS_BAG = '<a class="m-paylas" href="mailto:" data-paylas>bu cevabı gönder</a>'
+PAYLAS_BETIK = ('<script>(function(){var a=document.querySelector("[data-paylas]");if(!a)return;var u=location.href.split("#")[0],t=document.title;'
+                'a.href="mailto:?subject="+encodeURIComponent(t)+"&body="+encodeURIComponent(u);'
+                'a.addEventListener("click",function(e){if(navigator.share){e.preventDefault();navigator.share({title:t,url:u}).catch(function(){});}});})();</script>')
+C37 = re.compile(r'<span data-i18n="c\d+">(?:Ad, telefon, işletme adı\.|Name, phone, business name\.)[^<]*</span>')   # sayfa sonu alt satırı
+
+
+def kitle_disi_sayim(h, hedef):
+    """sayımda canlı tarafa aynı kaldırma (sayfa sonu alt satırı; canlıda da sayfanın son eşleşmesi)."""
+    if hedef not in KITLE_DISI:
+        return h
+    son = list(C37.finditer(h))
+    return h[:son[-1].start()] + h[son[-1].end():] if son else h
+
+
+def kitle_disi(h, hedef):
+    if hedef not in KITLE_DISI:
+        return h
+    satirlar, dil = KITLE_DISI[hedef]
+    i, j = h.find("<main"), h.find("</main>")
+    g = h[i:j]
+    m = re.search(r'<section class="m-yazi-giris">.*?</p>', g, re.S)   # lead = girişin ilk paragrafı
+    if not m:
+        raise Dur(f"kitle dışı: lead yok {hedef}")
+    g = g[:m.end()] + "".join(f'<p class="m-kitle">{x}</p>' for x in satirlar) + g[m.end():]
+    son = re.search(r'<section class="son">(<a class="pill"[^>]*>.*?</a>)', g, re.S)
+    if not son or not C37.search(g[son.end():]):
+        raise Dur(f"kitle dışı: sayfa sonu çağrısı yok {hedef}")
+    g = g[:son.start()] + f'<section class="son"><p class="m-kosul">{KOSUL_UST[dil]}</p>' + son.group(1) + g[son.end():]
+    k = C37.search(g, son.start())
+    g = g[:k.start()] + (PAYLAS_BAG if dil == "tr" else "") + g[k.end():]
+    h = h[:i] + g + h[j:]
+    if dil == "tr":
+        h = h.replace("</body>", PAYLAS_BETIK + "\n</body>", 1)
+    return h
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -1422,7 +1477,8 @@ def son_adim(h, hedef):
     h = sohbet_tek_kapi(h)
     h = teshis_hedef(h)
     h = dugme_metin(h)
-    h = cagri_ara(h, hedef)
+    h = cagri_ara(h, hedef) if hedef not in KITLE_DISI else h
+    h = kitle_disi(h, hedef)
     h = dil_en(h, hedef)
     return hizlandir(h)
 

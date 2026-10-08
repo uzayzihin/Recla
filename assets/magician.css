@@ -774,3 +774,8 @@ html:root:root:root .m-ek-sirket .m-yat-eposta{margin:10px 0 0;font:400 14px/20p
 html:root:root:root .m-cagri-ara{margin:24px 0 8px;text-align:left}
 /* misyon: kullanıcının üç satırı (31-RECLA-NEDIR :66 · :68 · :70) ayrı paragraflar, aynı "gorunen" biçimi */
 html:root .m-alt-yazi-ana .m-misyon-satir{margin:12px 0 0}
+/* #8 kitle dışı cevap: lead altı durum satırı · sayfa sonu koşullu üst satır · ikincil paylaş bağı */
+html:root:root:root .m-kitle{margin:16px 0 0;font:600 17px/24px var(--m-sans);color:var(--m-murekkep)}
+html:root:root:root .m-kitle a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+html:root:root:root .m-kosul{margin:0 0 16px;font:400 17px/24px var(--m-sans);color:var(--m-murekkep);text-align:center}
+html:root:root:root .m-paylas{color:inherit;text-decoration:underline;text-underline-offset:3px}
