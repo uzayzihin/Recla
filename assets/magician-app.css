@@ -473,3 +473,17 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-h-kz-liste li{display:flex;flex-direction:column;gap:2px}
 .a-h-kz-liste .a-h-q{margin:0}
 .a-h-satir{font:400 11px/14px var(--a-sans);color:var(--a-soluk)}
+/* Akış: üye ol → teşhis → bulgu → proje (kullanıcı 8 Eki 08:4x) · claude.ai sohbet gövdesi içinde kartlar */
+.a-teshis-govde{gap:16px}
+.a-akis-dugmeler{display:flex;align-items:center;gap:10px}
+.a-akis-form{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:14px;background:var(--a-yuzey);box-shadow:0 0 0 1px var(--a-cizgi)}
+.a-akis-alan{display:flex;flex-direction:column;gap:4px;font:400 13px/18px var(--a-sans);color:var(--a-ikincil)}
+.a-akis-alan input{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--a-cizgi);background:var(--a-zemin);font:400 16px/22px var(--a-sans);color:var(--a-metin)}
+.a-akis-kutu{display:flex;gap:10px;align-items:flex-start;font:400 13px/18px var(--a-sans);color:var(--a-ikincil)}
+.a-akis-kutu input{margin-top:2px}
+.a-akis-gonder{justify-content:center;height:44px;margin:0}
+.a-akis-sira{display:flex;flex-direction:column;gap:10px;margin:0;padding-left:20px}
+.a-akis-sira li{display:flex;flex-direction:column;gap:2px;font:400 14px/20px var(--a-sans)}
+.a-akis-sira span{color:var(--a-ikincil);font-size:13px;line-height:18px}
+.a-akis-ileri{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:36px;padding:0 14px;border-radius:8px;background:var(--a-koyu-dugme);color:var(--a-koyu-dugme-yazi);font:600 14px/20px var(--a-sans)}
+.a-yanit .a-grup-bas{margin:4px 0 0;padding:0}

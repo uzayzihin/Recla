@@ -290,6 +290,8 @@
       ul.appendChild(li);
     }
     var ul = el("ul", "a-pl-liste"); k.appendChild(ul);
+    // kullanıcı 8 Eki 08:4x: girişten sonra ilk adım ücretsiz teşhis → bulgu → proje (metin: /m/teshis birebir)
+    satir(ul, "Alıcı Kaçağı Teşhisi", "Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.", ["data-git", "teshis"]);
     V.projeler.forEach(function (p) {
       satir(ul, projeAdi(p), p.hatlar.map(function (h) { return KAMPUS[h.hat]; }).join(" · ") + " · " + evreSayisi(p) + " evre · " + p.robot_sayisi + " robot", ["data-h-proje", p.id],
         p.sirasiz_sayisi ? el("span", "a-h-sirasiz", etiket("sıra derste yok") + " · " + p.sirasiz_sayisi) : null);
@@ -480,4 +482,37 @@
     t = e.target.closest("[data-kutu-kapat]"); if (t) { var w2 = t.closest("[data-kutu-pencere]"); if (w2) w2.hidden = true; }
   });
   d.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; [].forEach.call(d.querySelectorAll("[data-kutu-pencere]:not([hidden])"), function (w) { w.hidden = true; }); });
+
+  /* ── Akış (kullanıcı 8 Eki 08:4x "ücretsiz olsun ama üye olmaları istenilsin önce · … teşhis ile onları recla.app/app motoruna bağlarız …
+     recla komple akıcı olmalı"): üye ol (canlı kapı "Google ile devam et") → ücretsiz teşhis formu (site /m/teshis alanları, aynı doğrulama,
+     aynı oturum anahtarı rc-teshis-prototip: sitede doldurulan form burada sürer) → "Teşhis isteğin alındı." (teshis/tesekkur birebir)
+     → bulgu (veri yok → canlı boş durum; sahte bulgu 0) → Projeler → proje → Başlat. Prototipte giriş ve gönderim yok ("Örnek."). ── */
+  var AKIS = "rc-teshis-prototip", AKIS_UYE = "rc-akis-uye";
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function akisCiz() {
+    var uye = !!ss(AKIS_UYE) || !!ss(AKIS), gitti = !!ss(AKIS);
+    [].forEach.call(d.querySelectorAll("[data-akis-adim]"), function (x) { var a = x.getAttribute("data-akis-adim");
+      x.hidden = a === "uye" ? uye : a === "form" ? (!uye || gitti) : !gitti; });
+    var g = d.querySelector('[data-ekran="teshis"] .a-mesajlar'); if (g) g.scrollTop = gitti ? g.scrollHeight : 0;
+  }
+  function telNorm(t) { var x = String(t || "").replace(/[^\d+]/g, ""); if (x.indexOf("00") === 0) x = "+" + x.slice(2); if (/^0\d{10}$/.test(x)) x = "+90" + x.slice(1); else if (/^5\d{9}$/.test(x)) x = "+90" + x; else if (/^90\d{10}$/.test(x)) x = "+" + x; return x; }
+  d.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-akis-uye]"); if (!t) return;
+    ss(AKIS_UYE, "1"); akisCiz(); var i = d.querySelector('[data-akis-form] input[name="ad"]'); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 50);
+  });
+  var akisForm = d.querySelector("[data-akis-form]");
+  if (akisForm) akisForm.addEventListener("submit", function (e) {
+    e.preventDefault(); var f = akisForm, tel = telNorm(f.telefon.value);
+    f.telefon.setCustomValidity(/^\+\d{10,15}$/.test(tel) ? "" : "05xx xxx xx xx");
+    if (!f.reportValidity()) return;
+    ss(AKIS, JSON.stringify({ ad: f.ad.value.trim(), isletme: f.isletme.value.trim(), tel: tel, eposta: !!f.eposta.value.trim(), iys: !!(f.iys_eposta.checked && f.eposta.value.trim()) }));
+    akisCiz();
+  });
+  if (akisForm) akisForm.telefon.addEventListener("input", function () { akisForm.telefon.setCustomValidity(""); });
+  var gitAkis = git; git = function (ad, robot) { gitAkis(ad, robot); if (ad === "teshis") akisCiz(); };
+  // yeni ekran "Aktif İşler": teşhis yapılmadıysa ilk satır teşhise götürür (claude.ai "Jump back in" satırı biçimi)
+  (function () { var l = d.querySelector("[data-aktif-ana-liste]"); if (!l || ss(AKIS)) return; var li = d.createElement("li"), b = d.createElement("button"); b.type = "button"; b.className = "a-son-oge"; b.setAttribute("data-git", "teshis");
+    b.innerHTML = '<span class="a-son-simge"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 6v4l2.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="a-son-metin"><span class="a-son-ad">Alıcı Kaçağı Teşhisi</span><span class="a-son-alt">On beş dakikalık ücretsiz teşhisi al</span></span>';
+    li.appendChild(b); l.appendChild(li); })();
+  if (/[?&]teshis=1/.test(location.search)) git("teshis");   // sitedeki birincil eylemin hedefi: /m/app/?teshis=1
 })();
