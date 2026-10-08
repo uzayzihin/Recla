@@ -659,7 +659,10 @@ def yer_tutucu(h, sayac=None):
             sayac[x] = sayac.get(x, 0) + 1
         return f'<span class="m-ek-bos" title="{html_mod.escape(x, quote=True)}">—</span>'
     for pc in parca:
-        h = h.replace(pc, hucre.sub(deg, pc), 1)
+        yeni = hucre.sub(deg, pc)
+        # yalnız boş işaret taşıyan alt satır (div.ek) hiç basılmaz: satırı uzatan tek "—" bilgi taşımaz (ilk geçiş yazıyla duruyor)
+        yeni = re.sub(r'<div class="ek"><span><span class="m-ek-bos" title="[^"]*">—</span></span></div>', "", yeni)
+        h = h.replace(pc, yeni, 1)
     return h
 
 
