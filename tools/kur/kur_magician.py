@@ -1225,6 +1225,11 @@ def onayli_metin(h, hedef):
 # de yeni metin (anahtar yalnız bu düğmelerde kullanılıyorsa; değilse DUR). EN değeri yazılmaz, eski kalır (kayıtta).
 DUGME_ESKI = "On beş dakikalık ücretsiz teşhisi al"
 DUGME_YENI = "İşletme profilini aç, ücretsiz teşhisi başlat"
+# şef fişi #2 (kullanıcı 8 Eki ~12:3x "evet ilerle tum dediklerini de gelistir calistir" · 20261008-NISAN-DERIN/05-ILK10.md #2): aynı eylemin
+# tek adı → teşhise giden Türkçe düğme metinlerinin hepsi onaylı metne (7 "görünürlük teşhisi" sayfası dahil; hedef aynı ekran) + yetim
+# /m/teshis formunun gönder düğmesi. İngilizce sayfalardaki iki EN metin ("Open the customer-leak diagnosis form" · "Request the AI
+# visibility diagnosis") DEĞİŞMEZ: yeni metin yazılmaz (EN karşılık yok). Metin içi bağlar (sınıfsız) değişmez.
+DUGME_ESKILER = [DUGME_ESKI]  #2_GECICI
 
 
 def dugme_metin(h):
@@ -1235,21 +1240,82 @@ def dugme_metin(h):
         sinif = re.search(r'class="([^"]*)"', tag)
         if not (sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1))):
             return m.group(0)
-        if re.sub(r"<[^>]+>", "", ic_).strip() != DUGME_ESKI:
+        eski = re.sub(r"<[^>]+>", "", ic_).strip()
+        if eski not in DUGME_ESKILER:
             return m.group(0)
         anahtar.extend(re.findall(r'data-i18n="([^"]+)"', ic_))
         n += 1
-        return tag + ic_.replace(DUGME_ESKI, DUGME_YENI, 1) + "</a>"
+        return tag + ic_.replace(eski, DUGME_YENI, 1) + "</a>"
     h = re.sub(r'(<a\b[^>]*href="' + re.escape(TESHIS_HEDEF) + r'"[^>]*>)(.*?)</a>', deg, h, flags=re.S)
+    # yetim /m/teshis formunun gönder düğmesi (8. ad)
+    g = re.search(r'(<button class="pill" type="submit" data-gonder><span data-i18n="([^"]+)">)' + re.escape(DUGME_ESKI) + r'(</span></button>)', h)
+    if g:
+        anahtar.append(g.group(2)); n += 1
+        h = h[:g.start()] + g.group(1) + DUGME_YENI + g.group(3) + h[g.end():]
     if n and "var TR=" in h:
         tr, i, son = _json_al(h, "var TR=")
         for k_ in set(anahtar):
             if len(re.findall(r'data-i18n="' + re.escape(k_) + '"', h)) != anahtar.count(k_):
                 raise Dur(f"düğme anahtarı {k_} düğme dışında da kullanılıyor")
-            if tr.get(k_) == DUGME_ESKI:
+            if tr.get(k_) in DUGME_ESKILER:
                 tr[k_] = DUGME_YENI
         h = h[:i] + json.dumps(tr, ensure_ascii=False) + h[son:]
     return h
+
+
+# şef fişi #4 (kullanıcı 8 Eki ~12:3x · 05-ILK10 #4): kurulmamış / ölçülmemiş vaatler kalkar — YALNIZ kaldırılır, yerine metin yok.
+# Her kayıt: (sayfa, görünür birebir parça, yerine (yalnız boş kalan kap), TR sözlükte kaldırılacak cümle | None, EN sözlükte | None)
+VAAT_KALKAN = [
+    ("m/iletisim/index.html", "<td>5 dakika içinde telefon</td>", "<td></td>", None, None),   # hücre boş kalır (tablo düzeni)
+    ("m/iletisim/index.html", "<p>Recla.app içinde Recla her zaman aktif. Hesabınız varsa hızlı yanıt için önce Recla'ya sorun: çoğu soruyu anında cevaplar.</p>", "", None, None),
+    ("m/robots/sss/index.html", " Beş dakika içinde dönülür.</span>", "</span>", " Beş dakika içinde dönülür.", " You are called back within five minutes."),
+]
+
+
+def vaat_kaldir(h, hedef):
+    for y, parca, yerine, tr_c, en_c in VAAT_KALKAN:
+        if y != hedef:
+            continue
+        if h.count(parca) != 1:
+            raise Dur(f"vaat parçası 1 değil ({h.count(parca)}): {hedef} {parca[:40]}")
+        h = h.replace(parca, yerine, 1)
+        if tr_c and "var TR=" in h:
+            tr, i, son = _json_al(h, "var TR=")
+            en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+            tr = {k: (v.replace(tr_c, "") if isinstance(v, str) else v) for k, v in tr.items()}
+            en = {k: (v.replace(en_c, "") if isinstance(v, str) and en_c else v) for k, v in en.items()}
+            h = h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
+    return h
+
+
+# şef fişi #4 · sohbet balonu KALIR (kullanıcı 28 Eyl "sağ altta Recla Asistan Robotu Chat bot vardı o olacak"), "henüz kurulmadı" paneli
+# kalkar: balon tek kapıya (/m/app?teshis=1) giden bağ olur; panel + betiği basılmaz; sayfada tek balon (vaka sayfasında 2 kopya vardı).
+# Ekran okuyucu adı onaylı düğme metni (eski "asistanıyla konuş" artık yanlış olurdu; yeni metin değil). Görünüm ve 4,8 sn gecikme aynı.
+SOHBET_BTN = re.compile(r'<button type="button" class="sohbet-dugmesi" id="sohbet-dugmesi" data-sohbet[^>]*>(.*?)</button>', re.S)
+
+
+def sohbet_tek_kapi(h):
+    h = re.sub(r'\n?<div class="sohbet-pencere" id="sohbet-penceresi".*?</div>', "", h, flags=re.S)
+    h = re.sub(r'\n?<script>\(function\(\)\{var b=document\.querySelector\("\[data-sohbet\]"\).*?</script>', "", h, flags=re.S)
+    tum = list(SOHBET_BTN.finditer(h))
+    if not tum:
+        return h
+    for m in reversed(tum[1:]):
+        h = h[:m.start()] + h[m.end():]
+    m = SOHBET_BTN.search(h)
+    bag = (f'<a class="sohbet-dugmesi" id="sohbet-dugmesi" href="{TESHIS_HEDEF}" aria-label="{DUGME_YENI}">{m.group(1)}</a>')
+    return h[:m.start()] + bag + h[m.end():]
+
+
+def son_adim(h, hedef):
+    """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
+    h = govde_kunye(h, hedef)
+    h = onayli_metin(h, hedef)
+    h = vaat_kaldir(h, hedef)
+    h = sohbet_tek_kapi(h)
+    h = teshis_hedef(h)
+    h = dugme_metin(h)
+    return hizlandir(h)
 
 
 def hizlandir(h):
@@ -1640,9 +1706,8 @@ def main():
     tr_t, en_t = f"{bugun.day} {AY_TR[bugun.month - 1]} {bugun.year}", f"{AY_EN[bugun.month - 1]} {bugun.day}, {bugun.year}"
     sayfalar = {y: re.sub(r"Last updated: [A-Z][a-z]+ \d{1,2}, \d{4}", "Last updated: " + en_t,
                           re.sub(r"Son güncelleme: \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ \d{4}", "Son güncelleme: " + tr_t, h)) for y, h in sayfalar.items()}
-    sayfalar = {y: dugme_metin(teshis_hedef(h)) for y, h in sayfalar.items()}
     try:
-        sayfalar = {y: hizlandir(h) for y, h in sayfalar.items()}
+        sayfalar = {y: son_adim(h, str(y.relative_to(KOK))) for y, h in sayfalar.items()}
     except Dur as e:
         print(f"DUR · {e}")
         return 2

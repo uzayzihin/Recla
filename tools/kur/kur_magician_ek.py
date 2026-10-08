@@ -775,7 +775,7 @@ def bas(hedef, kaynak_yol, kalip, kab):
     h = h.replace(lnk, ust + lnk + "\n" + alt, 1)
     if k_stil:
         h = h.replace("</head>", k_stil + "\n</head>", 1)
-    return km.hizlandir(km.dugme_metin(km.teshis_hedef(km.onayli_metin(km.govde_kunye(km.kod_sar(maske(h)), hedef), hedef))))   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
+    return km.son_adim(km.kod_sar(maske(h)), hedef)   # ortak son adım (kur_magician.son_adim: künye · onaylı metin · vaat · sohbet · teşhis · düğme · hız)   # kod/kodumsu yazı SF Mono (kur_magician.kod_sar) · hız son adımı (kur_magician.hizlandir, görünüm aynı)
 
 
 # ── içerik sayımı: canlı içerik bölgesi ↔ prototip <main id="m-ana"> (+ yatırımcı alt çubuğu) ──
@@ -793,7 +793,7 @@ def _say(h):
 
 def icerik_canli(t, kalip, beyin, alt="", hedef=""):
     if kalip == "hukuk" or (kalip == "sirket" and '<main class="sayfa"' not in t):
-        return km.govde_kunye(ic(oge(t, r"<main\b")), hedef, alt)   # Y2: gövde şirket bloğunda alt bilgide olan satırlar (prototiple aynı kural)
+        return km.vaat_kaldir(km.govde_kunye(ic(oge(t, r"<main\b")), hedef, alt), hedef)   # Y2 künye + #4 vaat: prototiple aynı kural
     main = oge(t, r'<main class="sayfa"')
     main = main.replace(oge(main, r'<header class="ust'), "", 1)
     if '<div class="dil"' in main:
