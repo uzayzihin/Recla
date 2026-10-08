@@ -1044,6 +1044,45 @@ def css_kirp(css, icerik):
     return tara(css)
 
 
+# 8 betik yorumları (tur 2): satır başındaki /* … */ ve // satırları + girinti atılır; güvenlik: backtick ya da satır sonu "\\" varsa dokunulmaz,
+#   ve yorum/boşluk dışı kod karakterleri (dize · yorum · düzenli ifade tanıyan tarayıcıyla) önce = sonra değilse dokunulmaz.
+def _js_kod(t):
+    out, i, n, onceki = [], 0, len(t), ""
+    while i < n:
+        c = t[i]
+        if c in "\"'":
+            j = i + 1
+            while j < n and t[j] != c:
+                j += 2 if t[j] == "\\" else 1
+            out.append(t[i:j + 1]); onceki = c; i = j + 1
+        elif t.startswith("//", i):
+            j = t.find("\n", i); i = n if j < 0 else j
+        elif t.startswith("/*", i):
+            j = t.find("*/", i + 2); i = n if j < 0 else j + 2
+        elif c == "/" and (onceki == "" or onceki in "(,=:[!&|?{};+-*%<>~^"):
+            j, sinif = i + 1, False
+            while j < n and (t[j] != "/" or sinif):
+                if t[j] == "\\": j += 1
+                elif t[j] == "[": sinif = True
+                elif t[j] == "]": sinif = False
+                j += 1
+            out.append(t[i:j + 1]); onceki = "/"; i = j + 1
+        elif c.isspace():
+            i += 1
+        else:
+            out.append(c); onceki = c; i += 1
+    return "".join(out)
+
+
+def js_yorumsuz(t):
+    if "`" in t or re.search(r"\\\n", t):
+        return t
+    y = re.sub(r"^[ \t]*/\*.*?\*/[ \t]*\n", "", t, flags=re.S | re.M)
+    y = re.sub(r"^[ \t]*//[^\n]*\n", "", y, flags=re.M)
+    y = re.sub(r"^[ \t]+", "", y, flags=re.M)
+    return y if _js_kod(y) == _js_kod(t) else t
+
+
 def _json_al(h, bas):
     i = h.index(bas) + len(bas)
     o, son = json.JSONDecoder().raw_decode(h, i)
@@ -1098,6 +1137,16 @@ def hizlandir(h):
     def kirp_blok(m_):
         return m_.group(1) + css_kirp(m_.group(2), icerik) + "</style>"
     h = re.sub(r'(<style data-(?:kaynak="(?:assets/magician\.css|canli-kapsam|anthropic-kalip)"|beyin="dal")>)(.*?)</style>', kirp_blok, h, flags=re.S)
+    # 8 satır içi betikler yorumsuz (ld+json ve veri betikleri hariç)
+    h = re.sub(r"(<script>)(.*?)(</script>)", lambda m_: m_.group(1) + js_yorumsuz(m_.group(2)) + m_.group(3), h, flags=re.S)
+    # dış betikler: yorumsuz kopya içerik adresli /m/_js/<özet>.js (kaynak dosya yorumlu kalır)
+    for yol in ("assets/magician.js", "beyin/beyin.js", "teshis/prototip-form.js"):
+        if f'src="/{yol}"' not in h:
+            continue
+        kucuk = js_yorumsuz((KOK / yol).read_text(encoding="utf-8"))
+        oz = __import__("hashlib").sha1(kucuk.encode()).hexdigest()[:10]
+        EK_DOSYA[KOK / "m" / "_js" / f"{oz}.js"] = kucuk
+        h = h.replace(f'src="/{yol}"', f'src="/m/_js/{oz}.js"')
     for yol in HIZ_SURUM:
         for oz in ("src", "href"):
             h = h.replace(f'{oz}="/{yol}"', f'{oz}="/{yol}?v={_surum(yol)}"')
