@@ -32,7 +32,6 @@
   --m-t-vitrin:9vw;  /* [TÜRETİLDİ] koyu kart başlığı = 9vw, üst 68,34px (ölçü: 320→28,8 · 375→33,75 · 390→35,1 · 1440→68,34) */
   --m-t-l:1.5rem; --m-t-p-m:1.25rem; --m-t-p-s:1.125rem; --m-t-d:1rem; --m-t-xs:.75rem;
   --m-sans:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
-  --m-serif:var(--m-sans);
   --m-mono:var(--m-sans);
   --m-r-kucuk:.25rem; --m-r:.5rem; --m-r-buyuk:1rem; --m-r-vitrin:1.5rem;
   --m-ease:cubic-bezier(.16,1,.3,1);   /* ana sayfada 0.8s (ölçüldü) */
@@ -699,12 +698,12 @@ html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
 .m-alt-marka.m-ucgen svg{width:40px;height:32px;margin-left:-16px;top:-4px}
 
 /* ── derin yan yana (denetçi 8 Eki · şef) · ölçüm: WebKit 390×844, iPhone kimliği, anthropic.com · /news · /news/claude-opus-4-1 ──
-   Yazı tipi kararı (kullanıcı 7 Eki "system font ve fixed çeşit, iphone gibi olsun"): anthropic Sans → SF (-apple-system), Serif → iOS sistem serif'i */
-:root{--m-serif:ui-serif,"New York",Georgia,serif}
+   Yazı tipi (kullanıcı 8 Eki 05:0x "tum sayfalar ve /app de tek bir yazi tipi istiyorum iphone sistem fontu · istisnai kod ve kodumsu yazilarda SF MONO"):
+   her yerde SF (-apple-system), kod/kodumsu yerlerde ui-monospace (SF Mono); serif 0. Boy/satır aralığı referansın */
 /* ana sayfa (anthropic.com) */
 .m-hero h1{font:700 40.293877px/44.323265px var(--m-sans)}                                   /* A6 · Sans 40,29/44,32 700 */
-.m-hero-alt p.alt{max-width:40ch;text-wrap:pretty;font:400 24px/33.6px var(--m-serif)}       /* A7 · Serif 24/33,6 · anthropic u-paragraph-l u-max-width-40ch, text-wrap:pretty */
-.m-kart-p{font:400 18px/25.2px var(--m-serif)}                                               /* kart açıklaması · Serif 18/25,2 */
+.m-hero-alt p.alt{max-width:40ch;text-wrap:pretty;font:400 24px/33.6px var(--m-sans)}       /* A7 · Serif 24/33,6 · anthropic u-paragraph-l u-max-width-40ch, text-wrap:pretty */
+.m-kart-p{font:400 18px/25.2px var(--m-sans)}                                               /* kart açıklaması · Serif 18/25,2 */
 .m-menu-liste>li>a,.m-menu-liste>li>.m-acilir-bas{font:600 24px/33.6px var(--m-sans)}        /* A9 · menü satırı Sans 24/33,6 600 */
 .m-giris{flex-direction:row;align-items:center;gap:.3em;font:400 15px/15px var(--m-sans)}    /* A10 · "Log in to Claude" tek satır 15/15 */
 .m-giris small{font:400 15px/15px var(--m-sans);opacity:1}
@@ -715,8 +714,8 @@ html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
 .m-n-one-bas{font:600 23px/27.6px var(--m-sans)}                                             /* B4 · öne çıkan başlık 23/27,6 600 */
 .m-n-yan-bas{font:600 17px/20.4px var(--m-sans)}                                             /* yan başlık 17/20,4 600 */
 .m-n-meta .m-n-konu,.m-n-meta .m-n-tarih{font:500 14px/16.8px var(--m-sans)}                 /* B5 · üst bilgi 14/16,8 500 */
-.m-n-one .m-n-govde,.m-n-yan .m-n-govde{font:400 15px/21px var(--m-serif)}                   /* B6 · kart özeti Serif 15/21 */
+.m-n-one .m-n-govde,.m-n-yan .m-n-govde{font:400 15px/21px var(--m-sans)}                   /* B6 · kart özeti Serif 15/21 */
 /* makale (→ /m/vaka) */
 .m-yazi .hero h1{font:700 32px/35.2px var(--m-sans)}                                          /* C2 · H1 32/35,2 ortalı */
-.m-yazi-govde p,.m-yazi-govde li,.m-yazi-giris p:not(.vaka-lejant){font:400 17px/26.35px var(--m-serif)}   /* C3 · gövde Serif 17/26,35 */
+.m-yazi-govde p,.m-yazi-govde li,.m-yazi-giris p:not(.vaka-lejant){font:400 17px/26.35px var(--m-sans)}   /* C3 · gövde Serif 17/26,35 */
 .m-yazi-govde h2{font:600 23px/27.6px var(--m-sans)}                                         /* makale h2 23/27,6 600 */

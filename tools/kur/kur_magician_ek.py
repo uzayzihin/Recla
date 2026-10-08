@@ -354,7 +354,7 @@ KATMAN = {
 .m-ek-hukuk-bas .rc-legal__sub{margin:64px 0 0;text-align:left;font:600 16px/20.8px var(--m-sans);color:var(--m-murekkep)}
 .m-ek-hukuk-govde{margin-top:48px;padding-top:16px;border-top:1px solid var(--m-murekkep)}
 .m-ek-hukuk-govde>:first-child{margin-top:0}
-.m-ek-hukuk-govde :is(p,li,td,th,div){font:400 17px/26.35px var(--m-serif);color:var(--m-murekkep)}
+.m-ek-hukuk-govde :is(p,li,td,th,div){font:400 17px/26.35px var(--m-sans);color:var(--m-murekkep)}
 .m-ek-hukuk-govde p{margin:16px 0 0}
 .m-ek-hukuk-govde h2{margin:64px 0 0;padding:0;border:0;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
 .m-ek-hukuk-govde h2+p,.m-ek-hukuk-govde h3+p,.m-ek-hukuk-govde h2+ul,.m-ek-hukuk-govde h3+ul,.m-ek-hukuk-govde h2+table,.m-ek-hukuk-govde h2+ol{margin-top:12px}
@@ -368,7 +368,7 @@ KATMAN = {
 .m-ek-hukuk-govde table{width:100%;margin:16px 0 0;border-collapse:collapse;display:block;overflow-x:auto}
 .m-ek-hukuk-govde :is(td,th){padding:8px 12px 8px 0;border-bottom:1px solid var(--h-cizgi);text-align:left;vertical-align:top;font-size:15px;line-height:21px}
 .m-ek-hukuk-govde th{font:600 14px/16.8px var(--m-sans);color:var(--h-soluk)}
-.m-ek-hukuk-govde :is(.rc-legal__company,.rc-legal__callout){margin:16px 0 0;padding:16px 0;border:0;border-top:1px solid var(--h-cizgi);border-bottom:1px solid var(--h-cizgi);background:none;border-radius:0;font:400 17px/26.35px var(--m-serif)}
+.m-ek-hukuk-govde :is(.rc-legal__company,.rc-legal__callout){margin:16px 0 0;padding:16px 0;border:0;border-top:1px solid var(--h-cizgi);border-bottom:1px solid var(--h-cizgi);background:none;border-radius:0;font:400 17px/26.35px var(--m-sans)}
 """,
     # /company: bölüm üstü 32 · ince çizgi 0,33 #d1cfc5 + 32 alt · h1 32/35,2 700 sola · giriş Serif 19/29,45
     # · h2 23/27,6 600 · h3 20/24 600 · p Serif 16/21 · düğme siyah 40 r8 tam genişlik
@@ -379,10 +379,10 @@ KATMAN = {
 .m-ek-sirket section.hero{padding-top:64px}
 .m-ek-sirket section.hero::before{display:none}
 .m-ek-sirket h1{margin:0;font:700 32px/35.2px var(--m-sans);color:var(--m-murekkep);text-align:left}
-.m-ek-sirket section.hero p{font:400 19px/29.45px var(--m-serif)}
+.m-ek-sirket section.hero p{font:400 19px/29.45px var(--m-sans)}
 .m-ek-sirket h2{margin:0 0 16px;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
 .m-ek-sirket h3{margin:24px 0 8px;font:600 20px/24px var(--m-sans);color:var(--m-murekkep)}
-.m-ek-sirket :is(p,li,dd,td){font:400 16px/21px var(--m-serif);color:var(--m-murekkep)}
+.m-ek-sirket :is(p,li,dd,td){font:400 16px/21px var(--m-sans);color:var(--m-murekkep)}
 .m-ek-sirket p{margin:0 0 16px}
 .m-ek-sirket :is(.pill,a.dugme,button.dugme){display:flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:8px;background:var(--m-murekkep);color:#faf9f5;border:1.33px solid var(--m-murekkep);font:400 16px/20px var(--m-sans);text-decoration:none;box-shadow:none}
 """,
@@ -405,7 +405,7 @@ KATMAN = {
 .m-ek-dizin .m-n-meta .vk-durum{display:flex;flex-wrap:wrap;gap:6px 12px;font:500 14px/16.8px var(--m-sans);color:var(--h-soluk)}
 .m-ek-bolumler section{margin:0 0 48px;padding:0;border:0;background:none;max-width:none}
 .m-ek-bolumler h2{margin:0 0 16px;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
-.m-ek-bolumler p{margin:0 0 16px;font:400 17px/26.35px var(--m-serif);color:var(--m-murekkep)}
+.m-ek-bolumler p{margin:0 0 16px;font:400 17px/26.35px var(--m-sans);color:var(--m-murekkep)}
 .m-ek-bolumler .pill{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:8px;background:var(--m-murekkep);color:#faf9f5;font:400 16px/20px var(--m-sans);text-decoration:none}
 """,
     "liste": """
@@ -421,7 +421,7 @@ KATMAN = {
     "log": """
 .m-ek-bolumler>section{margin:0 0 48px;padding:0;border:0;background:none;max-width:none}
 .m-ek-bolumler>section>h2{margin:0 0 16px;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
-.m-ek-bolumler>section.log-bas>p.duz{font:400 17px/26.35px var(--m-serif)}
+.m-ek-bolumler>section.log-bas>p.duz{font:400 17px/26.35px var(--m-sans)}
 .m-ek-bolumler h2{text-transform:none;letter-spacing:0;color:var(--m-murekkep)}
 .m-ek-bolumler :is(.log-liste,.hk-liste,details.tik,.kkosu){background:none;box-shadow:none;border-radius:0}
 .m-ek-bolumler :is(.log-liste,.hk-liste){padding:0;border:0}
