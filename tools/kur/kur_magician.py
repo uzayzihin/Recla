@@ -765,6 +765,18 @@ def bas_robots_alt(ortak, t):
     betik_i = [betik(t, "window.RC_KIMLIK"), betik(t, 'var TR={"k1"'), betik(t, 'var K=document.querySelector("[data-hk]")'),
                betik(t, "var KOSAN_SN"), betik(t, 'var IO="IntersectionObserver" in window;')]
     cikti = {}
+    # Y1 kuralı (/m/robots/sss @imza): satırlardan her parçası alt bilgide birebir geçen (PCS … MERSİS künyesi) basılmaz; öteki satır
+    # (sayıların ölçüm tarihi) kalır → içerik kaybı 0
+    alt_duz = re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", footer)))
+    im = _ROBOTS_PARCA["@imza"]
+    kalan_sat = []
+    for sg in re.split(r"<br\s*/?>", ic(im)):
+        parcalar = [re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", pc))).strip() for pc in sg.split(" · ")]
+        if not all(pd in alt_duz for pd in parcalar if pd):
+            kalan_sat.append(sg)
+    if len(kalan_sat) == len(re.split(r"<br\s*/?>", ic(im))):
+        raise Dur("robots künye satırı alt bilgide bulunamadı")
+    _ROBOTS_PARCA["@imza"] = im[:im.index(">") + 1] + "<br>".join(kalan_sat) + "</p>"
     for yol, ks in ROBOTS_ALT:
         govde = f'<link rel="stylesheet" href="/assets/magician-robots.css"><main class="m-ana m-haber m-robots-alt" id="m-ana"><div class="m-haber-kap">{"".join(_ROBOTS_PARCA[k_] for k_ in ks if (yol, k_) not in ROBOTS_ALT_BASILMAZ)}</div></main>'
         cikti[KOK / "m" / "robots" / yol / "index.html"] = sayfa_kabugu("Recla · robotlar · magician prototipi", "m-sayfa-haber", cubuk, govde, footer,
