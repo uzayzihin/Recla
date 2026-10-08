@@ -54,56 +54,7 @@
     if (devam && liste) devam.addEventListener("toggle", function () { liste.classList.toggle("m-n-tum", devam.open); });
   }
 
-  /* ── yüzen sohbet düğmesi (içerik kaybı 0; şef: hiçbir içerikle çakışmaz) ──
-     kaydırırken gizli; durunca (900 ms: belirme geçişleri bitsin) altında yazı/görsel/çip yoksa görünür; vitrin görünürken gizli; pencere açıkken hep görünür */
-  var sb = d.getElementById("sohbet-dugmesi");
-  if (sb) {
-    var pencere = d.getElementById("sohbet-penceresi"), vitrinde = false, durgun = null, sayfaZemin = getComputedStyle(d.body).backgroundColor;
-    var KUTU = /^(IMG|CANVAS|SVG|VIDEO|INPUT|TEXTAREA|SELECT|BUTTON|CODE|TABLE)$/i;
-    var kesisir = function (a, R) { return a.right > R.l && a.left < R.r && a.bottom > R.t && a.top < R.b && a.width > 0 && a.height > 0; };
-    var cakisir = function () {
-      var r = sb.getBoundingClientRect(), R = { l: r.left - 4, t: r.top - 4, r: r.right + 4, b: r.bottom + 4 }, adaylar = [], rg = d.createRange();
-      for (var i = 0; i < 7; i++) for (var j = 0; j < 7; j++) {   // 7×7: adım ≈9 px < en ince satır (çip 12 px)
-        d.elementsFromPoint(R.l + (R.r - R.l) * (i / 6), R.t + (R.b - R.t) * (j / 6)).forEach(function (e) { if (adaylar.indexOf(e) < 0) adaylar.push(e); });
-      }
-      for (var n = 0; n < adaylar.length; n++) {
-        var e = adaylar[n];
-        if (e === sb || sb.contains(e) || (pencere && pencere.contains(e)) || e === k || e === d.body) continue;
-        if ((KUTU.test(e.tagName) || e instanceof SVGElement) && kesisir(e.getBoundingClientRect(), R)) return true;
-        if (e.tagName === "SUMMARY") {   // ok işareti summary::after (sözde öğe; elementsFromPoint görmez) → sağdaki 20 px işaret alanı (iOS simülatör, SSS)
-          var q = e.getBoundingClientRect();
-          if (kesisir({ left: q.right - 20, right: q.right, top: q.top, bottom: q.bottom, width: 20, height: q.height }, R)) return true;
-        }
-        var zb = getComputedStyle(e).backgroundColor;   // zeminli kutu (kart · vitrin · alan) da içerik sayılır (iOS simülatöründe görüldü)
-        if (zb && zb !== "rgba(0, 0, 0, 0)" && zb !== "transparent" && zb !== sayfaZemin && kesisir(e.getBoundingClientRect(), R)) return true;
-        for (var c = e.firstChild; c; c = c.nextSibling) {
-          if (c.nodeType !== 3 || !c.textContent.trim()) continue;
-          rg.selectNodeContents(c);
-          var rs = rg.getClientRects();
-          for (var m = 0; m < rs.length; m++) if (kesisir(rs[m], R)) return true;
-        }
-      }
-      return false;
-    };
-    window.__mSohbetCakisir = cakisir;   // ölçüm kancası (wk_sohbet.mjs)
-    var ayarla = function (gizle) { sb.classList.toggle("m-sohbet-gizli", gizle); };
-    var degerlendir = function () {
-      if (pencere && !pencere.hidden) return ayarla(false);
-      if (vitrinde) return ayarla(true);
-      sb.style.pointerEvents = "none"; var c = cakisir(); sb.style.pointerEvents = "";
-      ayarla(c);
-    };
-    window.addEventListener("scroll", function () {
-      if (!(pencere && !pencere.hidden)) ayarla(true);
-      clearTimeout(durgun); durgun = setTimeout(degerlendir, 900);
-    }, { passive: true });
-    window.addEventListener("resize", function () { clearTimeout(durgun); durgun = setTimeout(degerlendir, 900); });
-    var vit = d.querySelector("[data-m-vitrin]");
-    if (vit && "IntersectionObserver" in window) new IntersectionObserver(function (g) { vitrinde = g[0].isIntersecting; degerlendir(); }).observe(vit);
-    sb.addEventListener("click", function () { setTimeout(degerlendir, 0); });
-    d.addEventListener("toggle", function () { clearTimeout(durgun); durgun = setTimeout(degerlendir, 900); }, true);   // açılır içerik yerleşimi kaydırmasız değiştirir
-    ayarla(true); window.addEventListener("load", function () { setTimeout(degerlendir, 900); });
-  }
+  /* sohbet düğmesi: canlıdaki gibi hep görünür (şef 8 Eki; K5 örtüşme taraması kaldırıldı); menü açıkken CSS ile gizli (html.m-kilit) */
 
   /* ── vitrin ── */
   var bolum = d.querySelector("[data-m-vitrin]");

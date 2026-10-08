@@ -552,7 +552,6 @@ html .m-kart .m-kart-sol .m-kart-p:first-of-type::before,html .m-kart .m-kart-so
 .sema .dugum.robot{stroke:var(--m-kil)}
 .sema-alt{margin:8px auto 0;max-width:360px;font:400 13px/18px var(--m-sans);color:var(--m-murekkep-acik)}
 .m-alt-marka-alt{margin:8px 0 0;font:400 12px/16px var(--m-sans);color:var(--m-bulut)}
-.sohbet-dugmesi{transition:opacity .2s ease}.sohbet-dugmesi.m-sohbet-gizli{opacity:0;pointer-events:none}
 /* ══ vaka = anthropic yazı sayfası: görsel · yazı altı (çizgi + künye) · ilgili içerik (refyazi-390.json) · iOS boyları ══ */
 .m-yazi-medya{margin:32px 0 0;border-radius:12px;overflow:hidden;aspect-ratio:326/183.4;background:var(--m-murekkep)}
 .m-yazi-medya img{display:block;width:100%;height:100%;object-fit:cover}
@@ -684,7 +683,7 @@ html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
 /* menü altı: anthropic "Log in to Claude" (dolgulu) yuvası = /app Giriş · "Download app" (çerçeveli) yuvası = teşhis */
 .m-giris{flex-direction:column;gap:0;line-height:1.1}
 .m-giris small{font:400 11px/13px var(--m-sans);opacity:.8}
-.m-menu-alt .m-dugme-cizgi{border:1px solid var(--m-murekkep);background:transparent;color:var(--m-murekkep)}
+.m-menu-alt .m-dugme-cizgi{border:1px solid rgba(20,20,19,.1);background:transparent;color:var(--m-murekkep);font:400 15px/15px var(--m-sans)}   /* anthropic "Download app": .btn_main_wrap 1px rgba(20,20,19,.1) r8 · 15/15 */
 /* denetçi İÇERİK: kartın sonraki paragrafları 1 px'e gizliydi (canlıda görünen 2 cümle) → görünür; kart metni tam (A turunda kısalık sayfa düzeyinde) */
 .m-kart .m-kart-p~.m-kart-p{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;margin:8px 0 0}
 /* G3 (denetçi): menü açılır alt bağları = anthropic mobil menü ölçüsü (WebKit 7 Eki 23:5x: 16px/22.4px, dolgu 2+2 = 26,4) */
@@ -711,7 +710,7 @@ html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
 :root{--m-serif:ui-serif,"New York",Georgia,serif}
 /* ana sayfa (anthropic.com) */
 .m-hero h1{font:700 40.293877px/44.323265px var(--m-sans)}                                   /* A6 · Sans 40,29/44,32 700 */
-.m-hero-alt p.alt{max-width:none;font:400 24px/33.6px var(--m-serif)}                        /* A7 · Serif 24/33,6 */
+.m-hero-alt p.alt{max-width:40ch;text-wrap:pretty;font:400 24px/33.6px var(--m-serif)}       /* A7 · Serif 24/33,6 · anthropic u-paragraph-l u-max-width-40ch, text-wrap:pretty */
 .m-kart-p{font:400 18px/25.2px var(--m-serif)}                                               /* kart açıklaması · Serif 18/25,2 */
 .m-menu-liste>li>a,.m-menu-liste>li>.m-acilir-bas{font:600 24px/33.6px var(--m-sans)}        /* A9 · menü satırı Sans 24/33,6 600 */
 .m-giris{flex-direction:row;align-items:center;gap:.3em;font:400 15px/15px var(--m-sans)}    /* A10 · "Log in to Claude" tek satır 15/15 */
