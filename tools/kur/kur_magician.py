@@ -1539,6 +1539,15 @@ VAAT_KALKAN = [
 ]
 
 
+# şef 8 Eki (denetçi 6adc09e4 · "bütün /m'de aynı parçayı say, 0 olsun"): (b) sözü ortak TR/EN sözlüklerde basılmayan anahtarlarda da kalıyordu
+# (k151/k171, 6 sayfa sözlüğü) → bütün sayfaların sözlüğünde aynı kaldırma (görünür değişiklik 0).
+SOZLUK_VAAT = [("; cevap yoksa aynı gün bir hatırlatma, sonra biter.", "."), (" Cevap yoksa aynı gün bir hatırlatma, sonra biter.", ""),
+               ("; if there's no answer, one reminder the same day, then it stops.", "."),
+               (" If there's no answer, one reminder the same day, then it stops.", "")]
+# şef 8 Eki: /m/iletisim tablo satırı bir adres gösteriyor → yazı gittiği yerin adı (hedef /m/app?teshis=1, canlıda /app)
+ADRES_ESLE = [("m/iletisim/index.html", ">recla.app/teshis<", ">recla.app/app<", None, None)]
+
+
 # şef 8 Eki (kullanıcı "ver" · derin denetim 03-C satır 16 "sayı uyuşmazlıkları"): sayfadaki iki sayı tek ölçüme bağlanır, yeni cümle 0.
 # satış: canlı kaydın tarihli listesi 32 koşu = 17 çıktısız (sayfanın kendi satırı) + 15 çıktılı koşuda 18 çıktı (bir koşu 2, bir koşu 3);
 # "32 koşu · 18 çıktı" 32 − 18 = 14 diye okunuyordu. Sabit kesit sayacı "son 24 saatte" → "24 saatte" (ölçüm anı satırda yazılı; kardeş
@@ -1555,14 +1564,14 @@ SAYI_BAG = [
 
 def sayi_bag_sayim(h, hedef):
     """içerik sayımında canlı tarafa aynı sayı bağı + vaat kaldırma (görünür parça; sözlük sayıma girmez)."""
-    for y, parca, yerine, _, _ in VAAT_KALKAN + SAYI_BAG:
+    for y, parca, yerine, _, _ in VAAT_KALKAN + SAYI_BAG + ADRES_ESLE:
         if y == hedef and parca in h:
             h = h.replace(parca, yerine, 1)
     return h
 
 
 def vaat_kaldir(h, hedef):
-    for y, parca, yerine, tr_c, en_c in VAAT_KALKAN + SAYI_BAG:
+    for y, parca, yerine, tr_c, en_c in VAAT_KALKAN + SAYI_BAG + ADRES_ESLE:
         if y != hedef:
             continue
         if h.count(parca) != 1:
@@ -1576,6 +1585,16 @@ def vaat_kaldir(h, hedef):
             tr = {k: (v.replace(tr_e, tr_y) if isinstance(v, str) else v) for k, v in tr.items()}
             en = {k: (v.replace(en_e, en_y) if isinstance(v, str) and en_e else v) for k, v in en.items()}
             h = h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
+    if "var TR=" in h and any(e in h for e, _ in SOZLUK_VAAT):
+        tr, i, son = _json_al(h, "var TR=")
+        en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+        def tem(v):
+            if isinstance(v, str):
+                for e, y_ in SOZLUK_VAAT:
+                    v = v.replace(e, y_)
+            return v
+        h = h[:i] + json.dumps({k: tem(v) for k, v in tr.items()}, ensure_ascii=False) + ", EN=" + \
+            json.dumps({k: tem(v) for k, v in en.items()}, ensure_ascii=False) + h[son_en:]
     return h
 
 
