@@ -68,25 +68,12 @@ SAYFALAR = [
 ] + [(f"m/robots/{r}/log/index.html", f"robots/{r}/log/index.html", "log") for r in loglar()]
 
 # prototip içi bağlar prototipte kalır (denetçi C1 kuralı, kur_magician.TASINAN_CAPA'nın devamı; yalnız bu dosyanın sayfaları)
-EK_CAPA = {"/vaka": "/m/vaka/", "/vaka/recla-geo": "/m/vaka/recla-geo/", "/vaka/zincir": "/m/vaka/zincir/", "/beyin": "/m/beyin/",
-           "/cevaplar": "/m/cevaplar/", "/iletisim": "/m/iletisim/", "/kvkk": "/m/kvkk/", "/gizlilik": "/m/gizlilik/",
-           "/kosullar": "/m/kosullar/", "/yatirimci": "/m/yatirimci/", "/robots/hareket": "/m/robots/hareket/",
-           "/robots/kadro": "/m/robots/araclar-listesi/", "/geo": "/m/geo/",
-           "/teshis": "/m/teshis/"}   # canlıda /teshis → / yönlenir (vercel.json); prototipte formun sayfası /m/teshis/
+EK_CAPA = dict(km.SAYFA_ESLEME)   # tek kaynak kur_magician.SAYFA_ESLEME (birleştirmede taşındı)
 EK_CAPA.update({f"/robots/{r}/log": f"/m/robots/{r}/log/" for r in loglar()})
 
 
 def capa(h):
-    tum = {**km.TASINAN_CAPA, **EK_CAPA}
-    def deg(m):
-        yol, kuyruk = m.group(1) or "", m.group(2) or ""
-        if yol + kuyruk in tum:          # tam eşleşme önce (#teshis-formu gibi çapalı anahtarlar)
-            return f'href="{tum[yol + kuyruk]}"'
-        if yol and yol in tum:
-            hedef = tum[yol]
-            return f'href="{hedef}{kuyruk}"' if "#" not in hedef else f'href="{hedef}"'
-        return m.group(0)
-    return re.sub(r'href="(/[^"#?]*)?(#[^"]*)?"', lambda m: deg(m) if m.group(1) is not None or m.group(2) else m.group(0), h)
+    return km.capa_tasi(h)   # tek kaynak: TASINAN_CAPA + SAYFA_ESLEME + rol kayıtları + /robots#kimlik (birleştirmede taşındı)
 
 
 # ── kabuk (kur_magician'ın aynı çağrıları; çıktısı mevcut /m sayfalarıyla aynı) ──

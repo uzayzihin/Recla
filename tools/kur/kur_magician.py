@@ -936,10 +936,45 @@ def k_birebir(yol, h):
     return h.replace(K_YER_CANLI, K_YER_SAPMA, 1)
 
 
+# ek sayfalar (prototip/magician-ek, şef 8 Eki): canlıdaki insan sayfalarının /m karşılıkları — tek kaynak (kur_magician_ek de bunu kullanır)
+SAYFA_ESLEME = {"/vaka": "/m/vaka/", "/vaka/recla-geo": "/m/vaka/recla-geo/", "/vaka/zincir": "/m/vaka/zincir/", "/beyin": "/m/beyin/",
+                "/cevaplar": "/m/cevaplar/", "/iletisim": "/m/iletisim/", "/kvkk": "/m/kvkk/", "/gizlilik": "/m/gizlilik/",
+                "/kosullar": "/m/kosullar/", "/yatirimci": "/m/yatirimci/", "/robots/hareket": "/m/robots/hareket/",
+                "/robots/kadro": "/m/robots/araclar-listesi/", "/geo": "/m/geo/",
+                "/teshis": "/m/teshis/"}   # canlıda /teshis → / yönlenir (vercel.json); prototipte formun sayfası /m/teshis/
+
+
+def log_esleme():
+    """/robots/<rol>/log → /m/robots/<rol>/log/ (yalnız ek üretecin bastığı rol sayfaları)."""
+    return {f"/robots/{d.parent.name}/log": f"/m/robots/{d.parent.name}/log/" for d in sorted((KOK / "m" / "robots").glob("*/log")) if (d / "index.html").exists()}
+
+
+def robots_capa():
+    """canlı /robots#<kimlik> → kimliğin bulunduğu /m/robots alt sayfası (A düzeni bölümleri alt sayfalara dağıttı; ek kayıt sayfaları da kullanır)."""
+    idx = {}
+    for ad, _ in ROBOTS_ALT:   # yalnız /robots'tan bölünen alt sayfalar (araclar-listesi = canlı /robots/kadro, ayrı sayfa)
+        f = KOK / "m" / "robots" / ad / "index.html"
+        if not f.exists():
+            continue
+        for k in re.findall(r'\bid="([^"]+)"', f.read_text(encoding="utf-8")):
+            idx.setdefault(k, f"/m/robots/{f.parent.name}/#{k}")
+    return idx
+
+
 def capa_tasi(h):
-    for a_, b_ in TASINAN_CAPA.items():
-        h = h.replace(f'href="{a_}"', f'href="{b_}"')
-    return h
+    tum = {**TASINAN_CAPA, **SAYFA_ESLEME, **log_esleme()}
+    rc = robots_capa()
+    def deg(m):
+        yol, kuyruk = m.group(1) or "", m.group(2) or ""
+        if yol + kuyruk in tum:          # tam eşleşme önce (#teshis-formu gibi çapalı anahtarlar)
+            return f'href="{tum[yol + kuyruk]}"'
+        if yol == "/robots" and kuyruk[1:] in rc:
+            return f'href="{rc[kuyruk[1:]]}"'
+        if yol and yol in tum:
+            hedef = tum[yol]
+            return f'href="{hedef}{kuyruk}"' if "#" not in hedef else f'href="{hedef}"'
+        return m.group(0)
+    return re.sub(r'href="(/[^"#?]*)?(#[^"]*)?"', lambda m: deg(m) if m.group(1) is not None or m.group(2) else m.group(0), h)
 
 
 def a_duzeni(tam):
