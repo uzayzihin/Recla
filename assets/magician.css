@@ -795,3 +795,5 @@ html:root:root:root .m-ek-sirket .m-yat-akis .hero-sag{width:100%;max-width:none
 html:root:root:root .m-log-kanit{margin:12px 0 0;font-weight:600}
 html:root:root:root .m-log-kopru{margin:8px 0 0}
 html:root:root:root .m-log-son{margin-top:32px}
+/* Patron Dili Ö1 (9 Eki): hero soru satırı + hero cümlesi iki ardışık p.alt; kalıbın satır kutusu satırdan kısa (WebKit 375: 2 satır 51 px, 33.6 px satır) → arada boşluk yoksa satırlar üst üste biniyordu */
+.m-hero-alt p.alt + p.alt{margin-top:16px}
