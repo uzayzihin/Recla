@@ -241,7 +241,9 @@
   }
   function cipSatiri(k, ids) { var p = el("p", "a-h-kaynak"); ids.forEach(function (id) { var c = cip(id); if (c) p.appendChild(c); }); if (p.childNodes.length) k.appendChild(p); }
   function baslik(k, m) { k.appendChild(el("h2", "a-grup-bas", m)); }
+  var bosAlan = null;   // kart çizilirken boş alan adları (tekrar denetimi C13: "uzman söylemiyor" kartta bir kez, özet satırında)
   function alan(k, et, v) {   // fabrika şablonu alan(): boşsa "uzman söylemiyor"
+    if (!dolu(v) && bosAlan) { bosAlan.push(et); return el("div"); }
     var a = el("div", "a-h-alan"); a.appendChild(el("span", "a-h-et", et));
     if (!dolu(v)) a.appendChild(el("span", "a-h-bos", US));
     else if (Array.isArray(v)) { var ul = el("ul", "a-h-ul"); v.forEach(function (x) { ul.appendChild(yaz(el("li"), x)); }); a.appendChild(ul); }
@@ -270,12 +272,12 @@
     ["Yapı", "Harcanan", "Abonelik", "Ödeme", "Giriş", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); var dd = el("dd"); dd.appendChild(yer()); dl.appendChild(dd); });
     if (h && h.bedel_kaynak) cipSatiri(k, h.bedel_kaynak);
   }
-  function canliSatirlar(k, odeme) {   // anlaşma md. 9 · değer null → canlı /app boş durum
+  function canliSatirlar(k, odeme, cumleYok) {   // anlaşma md. 9 · değer null → canlı /app boş durum (ekranda en çok bir kez)
     var dl = el("dl", "a-h-dl"); k.appendChild(dl);
     dl.appendChild(el("dt", null, "Durum")); var dd = el("dd", "a-h-durumlar"); V.durumlar.forEach(function (x) { dd.appendChild(el("span", "a-cip", DURUM_TR[x] || x)); }); dl.appendChild(dd);
     dl.appendChild(el("dt", null, "aktif / boş")); dl.appendChild(el("dd", "a-h-bos", "—"));
     if (odeme !== false) { dl.appendChild(el("dt", null, "ödendi / ödenmedi")); dl.appendChild(el("dd", "a-h-bos", "—")); }
-    k.appendChild(el("p", "a-kapi-not", BOS_CANLI));
+    if (!cumleYok) k.appendChild(el("p", "a-kapi-not", BOS_CANLI));
   }
 
   function projelerCiz() {
@@ -352,9 +354,10 @@
     k.appendChild(el("h2", "a-h-kart-ad", r.ad)); k.appendChild(yaz(el("p", "a-h-kart-is"), r.is));
     var c = el("div", "a-h-alan a-h-canli"); c.appendChild(el("span", "a-h-et", "Canlı")); k.appendChild(c);
     var yer = el("p"); yer.appendChild(el("span", "a-evre-no", String(r.evre_sira + 1))); yer.appendChild(d.createTextNode(KAMPUS[r.hat] + " · " + r.evre_ad + " · Adım " + r.adim)); c.appendChild(yer);
-    canliSatirlar(c);
+    canliSatirlar(c, true, true);   // tekrar denetimi X9: kartta boş durum cümlesi yok (üst ekran söylüyor)
     var rc = r.recla || {}, a = el("div", "a-h-alan"); a.appendChild(el("span", "a-h-et", "Recla'da bugün")); var p = el("p"); p.appendChild(el("span", "a-cip", rc.durum || "ölçülmedi")); if (rc.kanit) p.appendChild(d.createTextNode(" " + rc.kanit)); a.appendChild(p);
     if (!rc.log) a.appendChild(el("span", "a-h-bos", "gerçek koşu kaydı yok")); k.appendChild(a);
+    bosAlan = [];
     var hn = alan(k, "Hatta neden burada", r.sira && r.sira.sira); if (r.sira && r.sira.sirasiz) hn.appendChild(el("span", "a-h-sirasiz", etiket("sıra derste yok")));
     alan(k, "Aldığı", r.alir); alan(k, "Verdiği", r.verir); alan(k, "Alt adımlar", r.alt_adimlar);
     alan(k, "Neyle başlar", r.tetik); alan(k, "Ne sıklıkla", r.siklik); alan(k, "Ne kadar sürer", r.sure);
@@ -364,12 +367,17 @@
     alan(k, "Şablon / senaryo", r.sablon);
     var pa = el("div", "a-h-alan"); pa.appendChild(el("span", "a-h-et", "Para · MONEY IN")); var dl = el("dl", "a-h-dl");
     [["maliyet", "Maliyet"], ["fiyat_gelir", "Fiyat / gelir"], ["odeme_bicimi", "Ödeme biçimi"], ["fiyat_itirazi", "Fiyat itirazı"], ["kim_oder", "Kim öder"], ["paraya_etkisi", "Olmazsa"]].forEach(function (x) {
-      dl.appendChild(el("dt", null, x[1])); var v = r.para && r.para[x[0]]; dl.appendChild(dolu(v) ? yaz(el("dd"), v) : el("dd", "a-h-bos", US)); });
+      dl.appendChild(el("dt", null, x[1])); var v = r.para && r.para[x[0]]; dl.appendChild(dolu(v) ? yaz(el("dd"), v) : el("dd", "a-h-bos", "—")); });
     pa.appendChild(dl); k.appendChild(pa);
     alan(k, "Log · ne kaydeder", r.log);
     if (dolu(r.ai_oneri)) alan(k, "Yapay zekâ cevaplarında önerilme", r.ai_oneri);
+    var bos = bosAlan; bosAlan = null;
+    if (bos.length) { var ua = el("div", "a-h-alan a-h-us"); ua.appendChild(el("span", "a-h-et", US)); ua.appendChild(el("p", "a-h-bos", bos.join(" · "))); k.appendChild(ua); }
     var kz = el("div", "a-h-alan"); kz.appendChild(el("span", "a-h-et", "Kaynak izi · " + (r.kaynak || []).length + " an"));
-    (r.kaynak || []).forEach(function (x) { var dt = el("details", "a-h-kz"), sm = el("summary"); var c = cip(x.kimlik); if (c) { sm.appendChild(c); sm.appendChild(d.createTextNode(" ")); } sm.appendChild(d.createTextNode((x.ad || "") + " · " + x.satir)); dt.appendChild(sm); dt.appendChild(yaz(el("q", "a-h-q"), x.alinti)); kz.appendChild(dt); });
+    var gr = [], gi = {};   // tekrar denetimi B8: aynı kaynak başlığı bir kez, altında o kaynaktan alıntılar (veri sırasıyla)
+    (r.kaynak || []).forEach(function (x) { var a2 = (x.kimlik || "") + "|" + (x.ad || ""); if (!(a2 in gi)) { gi[a2] = gr.length; gr.push({ kimlik: x.kimlik, ad: x.ad, an: [] }); } gr[gi[a2]].an.push(x); });
+    gr.forEach(function (g) { var dt = el("details", "a-h-kz"), sm = el("summary"); var c = cip(g.kimlik); if (c) { sm.appendChild(c); sm.appendChild(d.createTextNode(" ")); } sm.appendChild(d.createTextNode((g.ad || "") + " · " + g.an.length + " an")); dt.appendChild(sm);
+      var ul = el("ul", "a-h-kz-liste"); g.an.forEach(function (x) { var li = el("li"); yaz(li.appendChild(el("q", "a-h-q")), x.alinti); li.appendChild(el("span", "a-h-satir", String(x.satir))); ul.appendChild(li); }); dt.appendChild(ul); kz.appendChild(dt); });
     k.appendChild(kz); var ku = k.closest(".a-sayfa-kutu"); if (ku) ku.scrollTop = 0;
   }
 
@@ -377,8 +385,7 @@
     var p = V.projeler.filter(function (x) { return x.id === id; })[0], k = d.querySelector("[data-h-baslat-kap]"); if (!p || !k) return; k.textContent = "";
     k.appendChild(el("h2", "a-h-kart-ad", projeAdi(p)));
     var dl = el("dl", "a-h-dl"); ["Giriş", "Ödeme", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); var dd = el("dd"); dd.appendChild(yer()); dl.appendChild(dd); }); k.appendChild(dl);
-    var g = el("a", "a-koyu-dugme a-kapi-dugme", "Google ile devam et"); g.href = "/app"; k.appendChild(g);
-    k.appendChild(el("p", "a-kapi-not", BOS_CANLI));
+    var g = el("a", "a-koyu-dugme a-kapi-dugme", "Google ile devam et"); g.href = "/app"; k.appendChild(g);   // tekrar denetimi X9: Başlat sayfasında boş durum cümlesi yok (proje ekranı söylüyor)
   }
 
   var nabizIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) { es.forEach(function (x) { if (!x.isIntersecting) return; var c = x.target; nabizIO.unobserve(c);
