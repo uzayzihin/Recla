@@ -1139,6 +1139,22 @@ def govde_kunye(h, hedef, alt_html=None):   # alt_html: sayımda canlı tarafa a
     return h.replace(blok, yeni, 1)
 
 
+# kullanıcı kararı (8 Eki 08:4x · şef): teşhis ücretsiz ama önce /app üyeliği → sitedeki BİRİNCİL teşhis düğmelerinin (class pill · m-dugme)
+# hedefi K7 akışı /m/app?teshis=1 (sondaki "/" yok: trailingSlash:false yönlendirmesi olmasın). Düğme metni aynı. Metin içi bağlar ve
+# /m/teshis sayfası şimdilik kalır (içerik kaybı 0).
+TESHIS_HEDEF = "/m/app?teshis=1"
+
+
+def teshis_hedef(h):
+    def deg(m):
+        tag = m.group(0)
+        sinif = re.search(r'class="([^"]*)"', tag)
+        if sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1)):
+            return re.sub(r'href="/m/teshis/[^"]*"', f'href="{TESHIS_HEDEF}"', tag)
+        return tag
+    return re.sub(r'<a\b[^>]*href="/m/teshis/[^"]*"[^>]*>', deg, h)
+
+
 def hizlandir(h):
     if "data-m-vitrin" not in h:
         h = re.sub(r'<script src="/assets/gsap/[^"]+" defer></script>\n?', "", h)
@@ -1527,6 +1543,7 @@ def main():
     tr_t, en_t = f"{bugun.day} {AY_TR[bugun.month - 1]} {bugun.year}", f"{AY_EN[bugun.month - 1]} {bugun.day}, {bugun.year}"
     sayfalar = {y: re.sub(r"Last updated: [A-Z][a-z]+ \d{1,2}, \d{4}", "Last updated: " + en_t,
                           re.sub(r"Son güncelleme: \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ \d{4}", "Son güncelleme: " + tr_t, h)) for y, h in sayfalar.items()}
+    sayfalar = {y: teshis_hedef(h) for y, h in sayfalar.items()}
     try:
         sayfalar = {y: hizlandir(h) for y, h in sayfalar.items()}
     except Dur as e:
