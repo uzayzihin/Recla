@@ -779,3 +779,13 @@ html:root:root:root .m-kitle{margin:16px 0 0;font:600 17px/24px var(--m-sans);co
 html:root:root:root .m-kitle a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 html:root:root:root .m-kosul{margin:0 0 16px;font:400 17px/24px var(--m-sans);color:var(--m-murekkep);text-align:center}
 html:root:root:root .m-paylas{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* #6 ana sayfa hero altı: anonim "önce" örneği (SM 6.1-6.2) — sayılar /m/calisan ölçümü; düğme hero düğmesiyle aynı biçim */
+.m-once-ornek{padding:32px var(--m-kenar) 8px;max-width:var(--m-genislik);margin-inline:auto}
+.m-once-etiket{margin:0;font:600 13px/18px var(--m-sans);letter-spacing:.02em;color:var(--m-soluk)}
+.m-once-h2{margin:8px 0 0;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
+.m-once-sayilar{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid rgba(20,20,19,.1)}
+.m-once-sayilar li{padding:12px 0;border-bottom:1px solid rgba(20,20,19,.1);font:600 20px/26px var(--m-sans);color:var(--m-murekkep)}
+.m-once-alt{margin:12px 0 0;font:400 15px/21px var(--m-sans);color:var(--m-soluk)}
+.m-once-bag{margin:8px 0 0;font:400 15px/21px var(--m-sans)}
+.m-once-bag a{color:var(--m-murekkep);text-decoration:underline;text-underline-offset:3px}
+.m-once-ornek .m-hero-dugme{display:flex;width:100%;min-height:36px;padding:10px 12px;border-radius:8px;border:0;font:400 16px/16px var(--m-sans);letter-spacing:-.08px;text-align:center}

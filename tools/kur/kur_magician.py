@@ -433,6 +433,7 @@ def bas_html(p, t):
   </header>
   <!-- hero = Recla Beyni (kullanıcı 8 Eki 05:0x "evet o canli calisan seyi istiyorum recla beyni · onu fly dan bakmistik"):
        dalın landing #beyin bölümü birebir (durum · sahne/tuval · beyin.js); yer = anthropic büyük görsel kartı (H1 + paragrafın altı) -->
+  {ONCE_ORNEK}
   <div class="m-kap m-beyin-kap"><section class="beyin-bolum" id="beyin" aria-label="Recla Beyni">{p["beyin_ust"]}{p["beyin_sahne"]}{p["beyin_betik"]}</section></div>
   <section class="m-kap m-surumler" aria-label="teklif">
     {teklif_h2}
@@ -1163,6 +1164,16 @@ def govde_kunye(h, hedef, alt_html=None):   # alt_html: sayımda canlı tarafa a
 # şef "teşhis tek kapıdan") K7 akışı /m/app?teshis=1'e (sondaki "/" yok: trailingSlash:false yönlendirmesi olmasın). Bağ metni aynı.
 # /m/teshis sayfası şimdilik kalır (içerik kaybı 0).
 TESHIS_HEDEF = "/m/app?teshis=1"
+# #6 (kullanıcı onayı 8 Eki "karar ve onerilerin iyi devam et · uzmanlari dinlicez" · SM kalem 6.1-6.2 · XJUqWH34 "credible proxies"):
+# ana sayfa hero altına anonim "önce" örneği (sayılar /m/calisan ölçümüyle birebir) + onaylı düğme; Recla Beyni SİLİNMEZ, bir bölüm aşağı iner.
+ONCE_ETIKET = "Adı gizli bir iş ortağı · önce"
+ONCE_H2 = "Bir teşhisin çıktısı"
+ONCE_SAYILAR = ["6 soru · 0 anılma", "191 kaynak sayfa · 0'ı firmanın", "adıyla aramada 2. sıra"]
+ONCE_ALT = "22 Eylül 2026'da ölçüldü. Sonrası henüz ölçülmedi."
+ONCE_ORNEK = (f'<section class="m-kap m-once-ornek" aria-label="{ONCE_H2}"><p class="m-once-etiket">{ONCE_ETIKET}</p>'
+              f'<h2 class="m-once-h2">{ONCE_H2}</h2><ul class="m-once-sayilar">' + "".join(f"<li>{html_mod.escape(x, quote=False)}</li>" for x in ONCE_SAYILAR)
+              + f'</ul><p class="m-once-alt">{ONCE_ALT}</p><p class="m-once-bag"><a href="/vaka/danismanlik-gorunurluk">Vakayı gör</a></p>'
+              f'<p class="m-hero-cta"><a class="m-dugme m-dugme-kil m-hero-dugme" href="{TESHIS_HEDEF}"><span data-i18n="k13">On beş dakikalık ücretsiz teşhisi al</span></a></p></section>')
 
 
 def teshis_hedef(h):
