@@ -551,7 +551,8 @@
     var uye = !!ss(AKIS_UYE) || !!ss(AKIS), gitti = !!ss(AKIS);
     [].forEach.call(d.querySelectorAll("[data-akis-adim]"), function (x) { var a = x.getAttribute("data-akis-adim");
       x.hidden = a === "uye" ? uye : a === "form" ? (!uye || gitti) : !gitti; });
-    var g = d.querySelector('[data-ekran="teshis"] .a-mesajlar'); if (g) g.scrollTop = gitti ? g.scrollHeight : 0;
+    if (gitti) takvimKur();   // takvim yalnız form gönderilince yüklenir (öncesinde cal.com isteği 0)
+    var g = d.querySelector('[data-ekran="teshis"] .a-mesajlar'); if (g) g.scrollTop = 0;   // gönderince alındı + takvim üstten okunur
   }
   function telNorm(t) { var x = String(t || "").replace(/[^\d+]/g, ""); if (x.indexOf("00") === 0) x = "+" + x.slice(2); if (/^0\d{10}$/.test(x)) x = "+90" + x.slice(1); else if (/^5\d{9}$/.test(x)) x = "+90" + x; else if (/^90\d{10}$/.test(x)) x = "+" + x; return x; }
   d.addEventListener("click", function (e) {
@@ -567,6 +568,30 @@
     akisCiz();
   });
   if (akisForm) akisForm.telefon.addEventListener("input", function () { akisForm.telefon.setCustomValidity(""); });
+  /* Takvim adımı (kullanıcı onayı 8 Eki: "karar ve onerilerin iyi devam et"; şef fişi): form gönderilince aynı akışta cal.com teşhis etkinliği
+     gömülür — canlı /randevu (randevu.html ETKINLIK + resmî embed.js) ile aynı etkinlik ve aynı yükleyici. 8 sn'de iframe yoksa dürüst yedek
+     (telefon · e-posta, randevu.html birebir). Ön doldurma YOK: cal.com embed.js loadInIframe config'i (queryParamsFromConfig) iframe adresinin sorgusuna yazıyor (8 Eki kaynaktan ölçüldü) →
+     kişisel veri URL'ye yazılmaz kuralı. CSP: /m/app'te script/frame kısıtı yok (ölçüldü). */
+  var TAKVIM = "recla/teshis-15dk", takvimKuruldu = false;
+  function takvimKur() {
+    if (takvimKuruldu) return; var kutu = d.querySelector("[data-takvim-kutu]"); if (!kutu) return; takvimKuruldu = true;
+    var bekle = d.querySelector("[data-takvim-bekle]"), yedek = d.querySelector("[data-takvim-yedek]"), yuklendi = false;
+    function dus(sebep) { if (yuklendi) return; console.error("teşhis takvimi yüklenemedi", sebep); if (bekle) bekle.hidden = true; kutu.hidden = true; if (yedek) yedek.hidden = false; }
+    try {
+      (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var dd = C.document;
+        C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments;
+          if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; var sc = dd.createElement("script"); sc.src = A; sc.onerror = function () { dus("betik indirilemedi"); }; dd.head.appendChild(sc); cal.loaded = true; }
+          if (ar[0] === L) { var api = function () { p(api, arguments); }; var ns = ar[1]; api.q = api.q || [];
+            if (typeof ns === "string") { cal.ns[ns] = cal.ns[ns] || api; p(cal.ns[ns], ar); p(cal, ["initNamespace", ns]); } else p(cal, ar); return; }
+          p(cal, ar); };
+      })(window, "https://app.cal.com/embed/embed.js", "init");
+      Cal("init", { origin: "https://cal.com" });
+      Cal("inline", { elementOrSelector: "#a-cal-inline", calLink: TAKVIM, config: { theme: "auto" } });
+      Cal("ui", { styles: { branding: { brandColor: "#C85A3A" } }, hideEventTypeDetails: false, theme: "auto" });
+      var sayac = setInterval(function () { if (kutu.querySelector("iframe")) { yuklendi = true; clearInterval(sayac); if (bekle) bekle.hidden = true; } }, 250);
+      setTimeout(function () { clearInterval(sayac); if (!yuklendi) dus("8 sn içinde iframe çizilmedi"); }, 8000);
+    } catch (e) { dus(e && e.message); }
+  }
   var gitAkis = git; git = function (ad, robot) { gitAkis(ad, robot); if (ad === "teshis") akisCiz(); };
   // yeni ekran "Aktif İşler": teşhis yapılmadıysa ilk satır teşhise götürür (claude.ai "Jump back in" satırı biçimi)
   (function () { var l = d.querySelector("[data-aktif-ana-liste]"); if (!l || ss(AKIS)) return; var li = d.createElement("li"), b = d.createElement("button"); b.type = "button"; b.className = "a-son-oge"; b.setAttribute("data-git", "teshis");
