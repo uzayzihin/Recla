@@ -1239,6 +1239,10 @@ DUGME_YENI = "İşletme profilini aç, ücretsiz teşhisi başlat"
 # visibility diagnosis") DEĞİŞMEZ: yeni metin yazılmaz (EN karşılık yok). Metin içi bağlar (sınıfsız) değişmez.
 DUGME_ESKILER = [DUGME_ESKI, "Alıcı kaçağı teşhisi formunu aç", "Yapay zekâ görünürlüğü teşhisini iste",
                  "On beş dakikalık alıcı kaçağı teşhisini al", "On beş dakikalık teşhis"]
+# kullanıcı onayı (8 Eki, şef aktarımı: "karar ve onerilerin iyi devam et · uzmanlari dinlicez") · SM kalem 8.6: İngilizce sayfalardaki
+# teşhis düğmeleri onaylı EN metne (375 px'te 1 satır, 323 px; SM ölçümü)
+DUGME_EN = "Open business profile, start free diagnosis"
+DUGME_EN_ESKILER = ["Open the customer-leak diagnosis form", "Request the AI visibility diagnosis"]
 
 
 def dugme_metin(h):
@@ -1250,11 +1254,11 @@ def dugme_metin(h):
         if not (sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1))):
             return m.group(0)
         eski = re.sub(r"<[^>]+>", "", ic_).strip()
-        if eski not in DUGME_ESKILER:
+        if eski not in DUGME_ESKILER and eski not in DUGME_EN_ESKILER:
             return m.group(0)
         anahtar.extend(re.findall(r'data-i18n="([^"]+)"', ic_))
         n += 1
-        return tag + ic_.replace(eski, DUGME_YENI, 1) + "</a>"
+        return tag + ic_.replace(eski, DUGME_EN if eski in DUGME_EN_ESKILER else DUGME_YENI, 1) + "</a>"
     h = re.sub(r'(<a\b[^>]*href="' + re.escape(TESHIS_HEDEF) + r'"[^>]*>)(.*?)</a>', deg, h, flags=re.S)
     # yetim /m/teshis formunun gönder düğmesi (8. ad)
     g = re.search(r'(<button class="pill" type="submit" data-gonder><span data-i18n="([^"]+)">)' + re.escape(DUGME_ESKI) + r'(</span></button>)', h)
@@ -1268,7 +1272,16 @@ def dugme_metin(h):
                 raise Dur(f"düğme anahtarı {k_} düğme dışında da kullanılıyor")
             if tr.get(k_) in DUGME_ESKILER:
                 tr[k_] = DUGME_YENI
-        h = h[:i] + json.dumps(tr, ensure_ascii=False) + h[son:]
+            elif tr.get(k_) in DUGME_EN_ESKILER:
+                tr[k_] = DUGME_EN
+        en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN=")) if h[son:son + 5] == ", EN=" else (None, None)
+        if en is not None:
+            for k_ in set(anahtar):
+                if en.get(k_) in DUGME_EN_ESKILER:
+                    en[k_] = DUGME_EN
+            h = h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
+        else:
+            h = h[:i] + json.dumps(tr, ensure_ascii=False) + h[son:]
     return h
 
 
@@ -1324,6 +1337,8 @@ def dugme_metin_sayim(h):
         if not (sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1))):
             return m.group(0)
         eski = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+        if eski in DUGME_EN_ESKILER:
+            return m.group(1) + m.group(2).replace(eski, DUGME_EN, 1) + "</a>"
         return m.group(1) + m.group(2).replace(eski, DUGME_YENI, 1) + "</a>" if eski in DUGME_ESKILER else m.group(0)
     return re.sub(r"(<a\b[^>]*>)(.*?)</a>", deg, h, flags=re.S)
 
