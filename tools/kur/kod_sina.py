@@ -2,7 +2,7 @@
 """Kod sarma deseni sınaması (kur_magician.KOD_KAYNAK · tek kaynak; şef 8 Eki "TEK DESEN").
 Denetler: (1) kırmızı = sarılmalı (beklenen parça) · (2) yeşil = sarılmamalı (eğik çizgili düz metin) · (3) metin karakteri değişmez
 (4) Python ↔ tarayıcı: assets/magician.js'teki kodParcala() aynı dizgiyle bütün /m sayfa metinlerinde (main · script/style/code/pre/textarea/title/svg dışı)
-parça parça eşit (node) · (5) --bozuk: bilinen eski (yanlış pozitifli) desenle sınama KALMALI · (6) K7 (/app) tek kaynak: sayfadaki window.RC_KOD_KAYNAK = KOD_KAYNAK ve K7 kodParcala() aynı parçalar (yoksa/farklıysa KALDI).
+parça parça eşit (node) · (5) --bozuk: bilinen eski (yanlış pozitifli) desenle sınama KALMALI · (6) K7 (/app, bu ağaçta m/app + assets/magician-app.js) tek kaynak: sayfadaki window.RC_KOD_KAYNAK = KOD_KAYNAK ve K7 kodParcala() aynı parçalar (yoksa/farklıysa KALDI).
 Geçici dosya yazmaz (node'a stdin). Çıkış 0 = GEÇTİ.
 Kullanım: python3 tools/kur/kod_sina.py [--bozuk]
 """
@@ -126,16 +126,18 @@ def main():
     bozuk_hata, _, _ = sina(BOZUK, "bozuk desen (eski)")
     if not bozuk_hata:
         hata.append("bozuk desen GEÇTİ — sınama yanlış pozitifi yakalamıyor")
-    # K7 (/app, origin/prototip/app-hizmet): tek kaynak — sayfadaki window.RC_KOD_KAYNAK site dizgisiyle aynı olmalı ve K7 kodParcala()
+    # K7 (/app): tek kaynak — sayfadaki window.RC_KOD_KAYNAK site dizgisiyle aynı olmalı ve K7 kodParcala()
     # aynı metinlerde aynı parçaları vermeli. Dizgi bulunamazsa ya da fark varsa KALDI (sessiz geçmez; şef 8 Eki).
-    k7_html = subprocess.run(["git", "-C", str(KOK), "show", "origin/prototip/app-hizmet:m/app/index.html"], capture_output=True, text=True).stdout
+    # K7 artık bu dalda yaşıyor (prototip/app-hizmet donduruldu, 8 Eki): dizgi ve kodParcala aynı ağaçtan (git gerekmez)
+    k7_yol = KOK / "m" / "app" / "index.html"
+    k7_html = k7_yol.read_text(encoding="utf-8") if k7_yol.exists() else ""
     m = re.search(r'window\.RC_KOD_KAYNAK=("(?:[^"\\]|\\.)*")', k7_html)
     if not m:
-        hata.append("K7: origin/prototip/app-hizmet:m/app/index.html içinde window.RC_KOD_KAYNAK bulunamadı")
+        hata.append("K7: m/app/index.html içinde window.RC_KOD_KAYNAK bulunamadı")
         print("K7: dizgi bulunamadı → KALDI")
     else:
         k7_desen = json.loads(m.group(1))
-        k7p = js_parcala(k7_desen, metin, "git:origin/prototip/app-hizmet:assets/magician-app.js")
+        k7p = js_parcala(k7_desen, metin, KOK / "assets" / "magician-app.js")
         fark = [(x[:60], a, b) for x, a, b in zip(metin, py, k7p) if a != b]
         ayni = k7_desen == km.KOD_KAYNAK
         print(f"K7 (/app): dizgi aynı mı {ayni} · aynı metinlerde K7 kodParcala farkı {len(fark)} / {len(metin)}")
