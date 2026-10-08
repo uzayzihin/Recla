@@ -1685,7 +1685,7 @@ def olcum_etiket(h, hedef):
 # şef fişi #10 (SEO işçisi local_f092efdc · plan-anlik/20261008-SEO-ISKELET/seo.json sürüm 2 → tools/kur/seo/seo.json kopyası): title (tekil ≤60) ·
 # meta description (≤155, sayfanın kendi söylediği) · og:title/og:description (= title/meta) · 9 sayfada H1 = ilk görünür h2 yükseltilir (yeni metin
 # 0). Görünüm aynı: h1'e o h2'nin WebKit'te ölçülen hesaplanmış stili satır içi (tools/kur/seo/h1_stil.json; mobil = masaüstü ölçüldü).
-# robots/canonical/hreflang ÖNİZLEMEDE uygulanmaz (önizleme noindex kalır; canlıya geçişte). /m/app (kur_app.py) K7'de.
+# canonical + hreflang uygulanır (şef 8 Eki); robots ÖNİZLEMEDE uygulanmaz (noindex kalır). /m/app head'i elle (dosya K7'nin), h1 7→1 K7'de.
 _SEO = None
 
 
@@ -1707,6 +1707,11 @@ def seo_uygula(h, hedef):
     h = re.sub(r"<title>.*?</title>", f"<title>{html_mod.escape(v['title'], quote=False)}</title>", h, count=1, flags=re.S)
     bas = (f'\n<meta name="description" content="{e(v["meta"])}">\n<meta property="og:title" content="{e(v["title"])}">'
            f'\n<meta property="og:description" content="{e(v["meta"])}">')
+    # şef 8 Eki: canonical (canlı adres) + hreflang (TR/EN çifti) da uygulanır; robots değil (önizleme noindex kalır)
+    if v.get("canonical"):
+        bas += f'\n<link rel="canonical" href="{e(v["canonical"])}">'
+    for dil_, yol_ in (v.get("hreflang") or {}).items():
+        bas += f'\n<link rel="alternate" hreflang="{e(dil_)}" href="{e(yol_)}">'
     if 'name="description"' not in h:
         h = h.replace("</title>", "</title>" + bas, 1)
     if v.get("h1"):
