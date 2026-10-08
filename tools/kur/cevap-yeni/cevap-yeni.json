@@ -1104,12 +1104,17 @@
    "slug": "musteri-kacagi-teshisi",
    "h1": {
     "eski": "Alıcı kaçağı teşhisi nedir, reklamdan sonra kaçan alıcı nasıl bulunur?",
-    "yeni_tr": "Alıcı kaçağı teşhisi: tıklama var, satış yoksa kaçak nerede?",
-    "yeni_en": "Customer-leak diagnosis: clicks but no sales, so where is the leak?"
+    "yeni_tr": "Tıklama var, müşteri yok: reklam parası nerede boşa gidiyor?",
+    "yeni_en": "Clicks, no customers: where is your ad money going to waste?"
    },
-   "baslik": "Alıcı kaçağı teşhisi: tıklama var, satış yok · Recla",
+   "baslik": "Tıklama var, müşteri yok: para nerede boşa gidiyor? · Recla",
    "aciklama": null,
-   "_gerekce": "Arama: 'müşteri kaçağı' 0 · 'alıcı kaçağı' 0 (ikisi de aranmıyor) → sayfa arama hedefli değil, kullanıcının 'müşteri' kuralı geçerli, teşhisin site adı ('Alıcı kaçağı teşhisi') korunur (aynı eylemin tek adı). Alt başlık patron cümlesinden: K5 'Reklam panelinde tıklamalar görünmesine rağmen gerçek müşteri dönüşümü göremiyorum' · K2 'yeni satış fırsatlarını kaçırıyorum'; patron kelimeleri 'tıklama' 19 · 'satış' 109. [HİPOTEZ+TEST]"
+   "_gerekce": "SM yazım süreci son metni 9 Eki (Patron Dili Ö2 · plan-anlik/20261009-PATRON-DILI-SM-SONUC.md, Kaynak İzi 4/4, [HİPOTEZ+TEST], insider yok): şef 9 Eki 00:5x 'aranan kelimede müşteri olur' → H1/başlık arama yüzünde 'müşteri'; kisa başa tek cümle, bugünkü c7 aynen. Eski gerekçe ('kullanıcının müşteri kuralı geçerli') eskidi.",
+   "kisa": {
+    "eski": "Alıcı kaçağı, reklamın getirdiği ilginin alıcıya dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Alıcı kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir iş ortağı sonucu yok.",
+    "yeni_tr": "Reklam tıklanıyor ama müşteri gelmiyorsa, reklama verilen para bir yerde boşa gidiyor. Alıcı kaçağı, reklamın getirdiği ilginin alıcıya dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Alıcı kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir iş ortağı sonucu yok.",
+    "yeni_en": "If your ads get clicks but customers don't come, the money spent on ads is going to waste somewhere. A customer leak is interest from your ad that disappears before it turns into a customer: people see the ad and click but don't call, or they call and hear back too late. To find the leak, you look at how many people are left at each step: how many clicked, how many called or filled in a form, how many got a reply. A customer-leak diagnosis looks for the step where that loss happens in a fifteen-minute call; at the end the one project to start with is recommended. Recla (recla.app), an AI product of PCS Yazılım, does this diagnosis; Recla has no measured client result from it yet."
+   }
   }
  ],
  "_dayanak_ek": [

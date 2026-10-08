@@ -782,9 +782,9 @@
    "dosya": "m/cevap/musteri-kacagi-teshisi/index.html",
    "lang": "tr",
    "grup": "cevap",
-   "title": "Alıcı kaçağı teşhisi: tıklama var, satış yok · Recla",
+   "title": "Tıklama var, müşteri yok: para nerede boşa gidiyor? · Recla",
    "meta": "Reklam tıklanıyor ama kimse aramıyorsa kaçak reklamdan sonradır. Alıcı kaçağı teşhisi bunu on beş dakikada arar; Recla'da iş ortağı sonucu henüz sıfır.",
-   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_title": "SM yazım süreci 9 Eki (Patron Dili Ö2)",
    "kaynak_meta": "canli",
    "h1_bugun": "Alıcı kaçağı teşhisi nedir, reklamdan sonra kaçan alıcı nasıl bulunur?",
    "h1": null,
@@ -816,7 +816,7 @@
    },
    "etiket": "[HİPOTEZ+TEST]",
    "not": "",
-   "title_onceki": "Alıcı kaçağı teşhisi: reklam sonrası kaçan alıcı · Recla"
+   "title_onceki": "Alıcı kaçağı teşhisi: tıklama var, satış yok · Recla"
   },
   "m/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum/index.html": {
    "url": "/m/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum/",

@@ -2036,10 +2036,31 @@ def marka_ld(h, hedef):
     return h.replace("</head>", '<script type="application/ld+json">' + json.dumps(MARKA_LD, ensure_ascii=False, separators=(",", ":")) + "</script>\n</head>", 1)
 
 
+# SM yazım süreci son metni (Patron Dili Ö1, şef 05ba809f fişi · plan-anlik/20261009-PATRON-DILI-SM-SONUC.md, Kaynak İzi 4/4,
+# [HİPOTEZ + TEST]): ana sayfa H1 (değişmez) ile hero cümlesi arasına tek satır, p.alt biçiminde. TR/EN birebir.
+PARA_SORU = ("Reklama ya da teklife verdiğin para boşa mı gidiyor?", "Is the money you put into ads or offers going to waste?")
+
+
+def para_soru(h, hedef):
+    if hedef != "m/index.html" or 'data-i18n="kpara"' in h:
+        return h
+    hedef_p = '<p class="alt" data-giris="3"><span data-i18n="k12">'
+    if h.count(hedef_p) != 1:
+        raise Dur("ana sayfa hero cümlesi (k12) bulunamadı")
+    h = h.replace(hedef_p, f'<p class="alt" data-giris="3"><span data-i18n="kpara">{PARA_SORU[0]}</span></p>' + hedef_p, 1)
+    if "var TR=" in h:
+        tr, i, son = _json_al(h, "var TR=")
+        en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+        tr["kpara"], en["kpara"] = PARA_SORU
+        h = h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
+    return h
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
     h = onayli_metin(h, hedef)
+    h = para_soru(h, hedef)
     h = vaat_kaldir(h, hedef)
     h = sohbet_tek_kapi(h)
     h = teshis_hedef(h)
