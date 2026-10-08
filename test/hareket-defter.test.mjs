@@ -28,7 +28,7 @@ test('2 · göç: yazıcı yalnız service_role, okuyucu anon; satır silinmez/d
   assert.match(MIG, /grant execute on function public\.robot_hareket_defter_yaz\(jsonb\) to service_role;/);
   assert.doesNotMatch(MIG, /grant[^;]*robot_hareket_defter_yaz[^;]*\banon\b/);
   assert.match(MIG, /revoke all on function public\.robot_hareket_defter_yaz\(jsonb\) from public, anon, authenticated;/);
-  assert.match(MIG, /grant execute on function public\.robot_hareket_defter_oku\(integer, timestamptz, text, text\) to anon/);
+  assert.match(MIG, /grant execute on function public\.robot_hareket_defter_oku\(integer, timestamptz, text, text, text, integer\) to anon/);
   assert.match(MIG, /enable row level security/);
   assert.match(MIG, /before update or delete on public\.robot_hareket_defter\b/);
   assert.match(MIG, /raise exception 'defter: satır silinmez'/);
@@ -52,8 +52,10 @@ test('4 · betik: yalnız aynı köken uç, açıklama kaçışlı, em dash ve a
   assert.doesNotMatch(JS, /https?:\/\//, 'dış adres');
   assert.ok(JS.includes('esc(r.t)'), 'açıklama kaçışsız basılıyor');
   assert.doesNotMatch(JS, /—/, 'em dash');
-  const gorunur = (JS.match(/\["[^"]*", "[^"]*"\]/g) || []).join(' ');
-  assert.doesNotMatch(gorunur, /claude|github|supabase|vercel|session|token|secret|n8n/i);
+  // Görünür metin: yorum dışındaki BÜTÜN dizge sabitleri (çok satırlı "+" birleşimi dahil); uç adresi ve sınıf adları hariç.
+  const kod = JS.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ');
+  const gorunur = (kod.match(/"(?:[^"\\]|\\.)*"/g) || []).filter((x) => !x.includes('/robots/')).join(' ');
+  assert.doesNotMatch(gorunur, /claude|anthropic|github|supabase|vercel|session|token|secret|n8n/i);
   assert.ok(JS.includes('document.hidden'), 'görünmez sekmede okumamalı');
 });
 

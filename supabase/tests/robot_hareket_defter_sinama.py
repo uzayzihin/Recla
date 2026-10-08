@@ -47,7 +47,8 @@ def lit(v):
 
 
 def satir(i, z="2026-10-08T01:00:00Z", **ek):
-    s = {"i": "%016x" % i, "z": z, "k": "ust", "a": "bash", "s": "komut", "d": "yapilan", "r": None, "t": "Dosyaları listele", "g": 0}
+    s = {"i": "%016x" % i, "z": z, "k": "ust", "a": "bash", "s": "komut", "d": "yapilan", "r": None, "t": "Dosyaları listele", "g": 0,
+         "h": 1, "u": 0}
     s.update(ek)
     return s
 
@@ -84,12 +85,16 @@ def yalitik():
                       ("açıklamada jeton", satir(12, t="sk-ant-api03 dene")), ("gizli + açıklama birlikte", satir(13, g=1)),
                       ("bilinmeyen anahtar", dict(satir(14), yol="/Users/x")), ("bilinmeyen sınıf", satir(15, d="silinen")),
                       ("ret yalnız reddedilende", satir(16, r="izin")), ("kimlik biçimi", dict(satir(17), i="toolu_01ABC")),
-                      ("açıklamada iç yol", satir(18, t="bak /Users/thereader dosyasına")), ("bilinmeyen kaynak", satir(19, k="sef"))):
+                      ("açıklamada iç yol", satir(18, t="bak /Users/thereader dosyasına")), ("bilinmeyen kaynak", satir(19, k="sef")),
+                      ("öteki kullanıcı satırında açıklama", satir(9, u=1)), ("hesap numarası taşar", satir(8, h=500)),
+                      ("açıklamada parola", satir(7, t="mailbox password kararı"))):
         once = say(db)
         k, o, e = yaz({"surum": 1, "satirlar": [satir(20 + len(SONUC)), bozuk]}, db)
         kontrol("biçim dışı paket reddedilir, hiçbir satır girmez: %s" % ad, k != 0 and say(db) == once, o)
     k, _, e = psql("delete from public.robot_hareket_defter;", db, "service_role")
     kontrol("service_role satır silemez (tetik)", k != 0 and say(db) == 3, e)
+    k, _, e = psql("update public.robot_hareket_defter_ozet set sayi = 0;", db, "service_role")
+    kontrol("özet azalmaz (tetik)", k != 0, e)
     k, _, e = psql("update public.robot_hareket_defter set t = null;", db, "service_role")
     kontrol("service_role satır değiştiremez (tetik)", k != 0, e)
     k, _, e = psql("delete from public.robot_hareket_defter;", db)
@@ -98,26 +103,45 @@ def yalitik():
     kontrol("anon yazamaz", k != 0 and say(db) == 3, e)
     k, o, e = psql("select count(*) from public.robot_hareket_defter;", db, "anon")
     kontrol("anon tabloyu doğrudan okuyamaz", k != 0, o)
-    k, o, e = yaz({"surum": 1, "mutabakat": [{"gun": "2026-10-08", "dokum": 4, "defter": 3, "bekleyen": 1}]}, db)
+    k, o, e = yaz({"surum": 1, "mutabakat": [{"gun": "2026-10-08", "h": 1, "u": 0, "dokum": 4, "bekleyen": 1, "jeton": 900}]}, db)
     kontrol("mutabakat yazılır", k == 0 and json.loads(o)["gun"] == 1, e or o)
-    yaz({"surum": 1, "mutabakat": [{"gun": "2026-10-08", "dokum": 2, "defter": 1, "bekleyen": 0}]}, db)
-    _, o, _ = psql("select dokum || '/' || defter || '/' || bekleyen from public.robot_hareket_defter_gun;", db)
-    kontrol("mutabakat azalmaz (greatest); bekleyen günceldir", o == "4/3/0", o)
+    yaz({"surum": 1, "mutabakat": [{"gun": "2026-10-08", "h": 1, "u": 0, "dokum": 2, "bekleyen": 0, "jeton": 100}]}, db)
+    _, o, _ = psql("select dokum || '/' || bekleyen || '/' || jeton from public.robot_hareket_defter_gun;", db)
+    kontrol("mutabakat azalmaz (greatest: döküm · jeton); bekleyen günceldir", o == "4/0/900", o)
+    k, _, e = yaz({"surum": 1, "mutabakat": [{"gun": "2026-10-08", "h": 1, "u": 0, "dokum": 4, "defter": 999}]}, db)
+    kontrol("toplayıcı 'defter' sayısı gönderemez (sunucu kendisi sayar)", k != 0, e)
+    _, o, _ = psql("select string_agg(d || ':' || sayi || ':' || gizli, ',' order by d) from public.robot_hareket_defter_ozet;", db)
+    kontrol("özet yazıcıyla birlikte artar (okunan 1 · reddedilen 1 gizli 1 · yapılan 1)",
+            o == "okunan:1:0,reddedilen:1:1,yapilan:1:0", o)
     k, o, e = psql("select public.robot_hareket_defter_oku(2);", db, "anon")
     d = json.loads(o) if k == 0 else {}
     kontrol("anon okuyucu: son 2 satır, en yeni önce", k == 0 and len(d.get("satirlar", [])) == 2, e or o)
     kontrol("okuyucu toplamı: satır 3 · okunan 1 · yapılan 1 · reddedilen 1 · gizli 1",
             d.get("toplam", {}).get("satir") == 3 and d["toplam"].get("okunan") == 1 and d["toplam"].get("reddedilen") == 1
             and d["toplam"].get("gizli") == 1, d.get("toplam"))
-    kontrol("okuyucu mutabakatı: döküm 4 · defter 3", d.get("mutabakat", {}).get("dokum") == 4 and d["mutabakat"].get("defter") == 3,
+    kontrol("okuyucu mutabakatı: döküm 4 · defter 3 (sunucu sayımı) · jeton 900",
+            d.get("mutabakat", {}).get("dokum") == 4 and d["mutabakat"].get("defter") == 3 and d["mutabakat"].get("jeton") == 900,
             d.get("mutabakat"))
+    hs = d.get("hesaplar") or []
+    kontrol("okuyucu hesap kırılımı: hesap 1 · defter 3 · döküm 4 · jeton 900",
+            len(hs) == 1 and hs[0].get("h") == 1 and hs[0].get("defter") == 3 and hs[0].get("dokum") == 4 and hs[0].get("jeton") == 900, hs)
     kontrol("okuyucu çıktısında döküm kimliği/yol yok", "toolu" not in o and "/Users" not in o, o[:200])
     k, o, e = psql("select jsonb_array_length(public.robot_hareket_defter_oku(100000)->'satirlar');", db, "anon")
     kontrol("n sınırı (≤500) taşmaz", k == 0 and int(o) == 3, e or o)
-    k, o, e = psql("select jsonb_array_length(public.robot_hareket_defter_oku(10, null, null, 'okunan')->'satirlar');", db, "anon")
+    k, o, e = psql("select count(*) from public.robot_hareket_defter_ozet;", db, "anon")
+    kontrol("anon özet tablosunu doğrudan okuyamaz", k != 0, o)
+    k, o, e = psql("select jsonb_array_length(public.robot_hareket_defter_oku(10, null, null, null, 'okunan')->'satirlar');", db, "anon")
     kontrol("sınıf süzgeci", k == 0 and int(o) == 1, e or o)
+    k, o, e = psql("select jsonb_array_length(public.robot_hareket_defter_oku(10, null, null, null, null, 2)->'satirlar');", db, "anon")
+    kontrol("hesap süzgeci (hesap 2 → 0 satır)", k == 0 and int(o) == 0, e or o)
+    yaz({"surum": 1, "satirlar": [satir(50, z="2026-10-07T05:00:00Z", h=2), satir(51, z="2026-10-07T05:00:00Z", h=2)]}, db)
+    k, o, e = psql("select (public.robot_hareket_defter_oku(1, null, null, null, null, 2)->'satirlar'->0->>'i');", db, "anon")
+    ilk = o
+    k, o, e = psql("select (public.robot_hareket_defter_oku(1, '2026-10-07T05:00:00Z', '%s', null, null, 2)->'satirlar'->0->>'i');" % ilk,
+                   db, "anon")
+    kontrol("bileşik imleç: aynı saniyedeki ikinci satır atlanmaz", ilk == "%016x" % 51 and o == "%016x" % 50, (ilk, o))
     k, _, e = yaz({"surum": 1, "satirlar": [satir(41), satir(40, z="2099-01-01T00:00:00Z")]}, db)
-    kontrol("gelecek zamanlı satırlı paket reddedilir (sessiz düşme yok)", k != 0 and say(db) == 3, e)
+    kontrol("gelecek zamanlı satırlı paket reddedilir (sessiz düşme yok)", k != 0 and say(db) == 5, e)
     ornek = os.environ.get("RECLA_DEFTER_ORNEK")
     if ornek:
         satirlar = [json.loads(l) for l in open(ornek, encoding="utf-8")]
@@ -130,6 +154,8 @@ def yalitik():
             bas += 2000
         kontrol("toplayıcının GERÇEK %d yayın satırının hepsi CHECK'lerden geçer" % len(satirlar),
                 not red and say(db) - once == len({s["i"] for s in satirlar}), red[:2])
+        _, o, _ = psql("select (select count(*) from public.robot_hareket_defter) - (select sum(sayi) from public.robot_hareket_defter_ozet);", db)
+        kontrol("özet toplamı = tablo satırı (gerçek veriyle)", o == "0", o)
 
 
 def yigin():

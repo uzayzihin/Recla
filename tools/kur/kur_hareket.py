@@ -914,7 +914,7 @@ DEFTER_CSS = ("<style>.hd-tus{font:inherit;font-size:13px;border:1px solid var(-
               "border-radius:999px;padding:4px 10px;margin:4px 4px 0 0;cursor:pointer}.hd-tus[aria-pressed=true]{border-color:var(--murekkep)}"
               ".hd-tablo-kutu{overflow-x:auto;margin-top:14px}.hd-tablo{border-collapse:collapse;font-size:13px;min-width:560px;width:100%}"
               ".hd-tablo th,.hd-tablo td{text-align:right;padding:5px 8px;border-top:1px solid var(--cizgi);white-space:nowrap}"
-              ".hd-tablo th:first-child,.hd-tablo td:first-child{text-align:left}.hd-daha{font:inherit;font-size:14px;margin-top:12px;"
+              ".hd-tablo th:first-child,.hd-tablo td:first-child{text-align:left;white-space:normal;min-width:96px}.hd-daha{font:inherit;font-size:14px;margin-top:12px;"
               "border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);border-radius:999px;padding:6px 14px;cursor:pointer}"
               "</style>")
 
@@ -931,12 +931,13 @@ def defter_html(kip="tam"):
     bas = _hd("h2 class=\"gozetim\"", "Her hareket, tek tek", "Every action, one by one")
     aciklama = _hd("p class=\"duz\"",
                    "Robotların yaptığı her araç çağrısı ve robota gelen her mesaj bu defterde bir satırdır; okunan, yapılan, üretilen ve "
-                   "reddedilen ayrı yazılır. Satırlar robotların kendi çalışma dökümlerinden kendiliğinden toplanır, elle seçilmez. "
-                   "Dökümde görülen her hareketin defterde olup olmadığı gün gün sayılır; fark kayıptır ve burada yazar.",
+                   "reddedilen ayrı yazılır. Satırlar robotların kendi çalışma dökümlerinden kendiliğinden toplanır, elle seçilmez: bu "
+                   "bilgisayardaki bütün hesaplar ve kullanıcılar dahil. Dökümde görülen her hareketin defterde olup olmadığı hesap hesap, "
+                   "gün gün sayılır; fark kayıptır ve burada yazar.",
                    "Every tool call the robots make and every message that reaches them is one row in this ledger; read, done, produced "
                    "and refused are written separately. Rows are collected automatically from the robots' own run logs, nothing is "
-                   "picked by hand. Whether every action seen in the logs is in the ledger is counted day by day; the difference is "
-                   "loss and it is written here.")
+                   "picked by hand: every account and user on this computer is included. Whether every action seen in the logs is in "
+                   "the ledger is counted account by account, day by day; the difference is loss and it is written here.")
     durum = _hd("p class=\"hk-durum\" data-hd-durum",
                 "Canlı defter bağlanınca burada son yazımın kaç dakika önce olduğu ve dökümle defter arasındaki fark yazar.",
                 "When the live ledger connects, this line shows how many minutes ago it was last written and the difference "
@@ -950,16 +951,19 @@ def defter_html(kip="tam"):
                    "internal ids are not printed; a row whose description holds one of them is not deleted, it is counted as detail "
                    "hidden.")
     if ozet:
-        govde = (durum + '<ol class="hk-liste" data-hd-liste></ol><p class="aciklama">' + gizlilik + " " + k("a0GjG6td")
+        govde = (durum + '<div class="hd-tablo-kutu" data-hd-hesap><table class="hd-tablo"></table></div>'
+                 + '<ol class="hk-liste" data-hd-liste></ol><p class="aciklama">' + gizlilik + " " + k("a0GjG6td")
                  + ' <a class="hk-tam" href="/robots/hareket#defter" data-hd-en="Full ledger">Tam defter</a></p>')
     else:
-        govde = (durum + '<div class="hk-sinif" data-hd-sayac><button type="button" class="hd-tus" hidden></button></div>'
+        govde = (durum + '<div class="hd-tablo-kutu" data-hd-hesap><table class="hd-tablo"></table></div>'
+                 + '<div class="hk-sinif" data-hd-sayac><button type="button" class="hd-tus" hidden></button></div>'
                  + '<div class="hd-tablo-kutu" data-hd-gunluk><table class="hd-tablo"></table></div>'
                  + '<ol class="hk-liste" data-hd-liste></ol>'
                  + _hd("button type=\"button\" class=\"hd-daha\" data-hd-daha hidden", "Daha eski hareketler", "Older actions")
                  + '<p class="aciklama">' + gizlilik + " " + k("a0GjG6td") + "</p>")
-    # Stil yalnız tam kipte: /robots özetinde bu sınıflar yok (sayfa ayıklayıcısı ölü CSS'i durdurur).
-    return ('<section class="bolum hk" id="defter" data-hd="%s">' % kip + ("" if ozet else DEFTER_CSS) + bas + aciklama + govde
+    # Özet kipte yalnız tablo stili (tuş · daha eski yok; sayfa ayıklayıcısı ölü CSS'i durdurur).
+    css = DEFTER_CSS if not ozet else re.sub(r"\.hd-(?:tus|daha)[^{]*\{[^}]*\}", "", DEFTER_CSS)
+    return ('<section class="bolum hk" id="defter" data-hd="%s">' % kip + css + bas + aciklama + govde
             + '<script src="/robots/hareket-defter.js" defer></script></section>')
 
 
