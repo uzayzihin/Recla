@@ -1,17 +1,17 @@
 /* Ölçüm iskeleti (derin denetim #9 · 8 Eki): kaydırma derinliği · teşhis düğmesi görüldü/tıklandı (sayfa + yer) · cal.com tıklaması ·
-   iletişim tıklaması · /m/app teşhis adımları. Kaynak İzi: D3O2L41m (öğr.) 02-ALTYAZI-ASR-SES.txt:2609-2616 (düşüşün üstü kırıktır) ·
-   rapor: $/Bilinc/orkestra/plan-anlik/20261008-OLCUM-ISKELET-SONUC.md.
-   KVKK: çerez 0 · localStorage/sessionStorage 0 · form alanı değeri, bağ metni, sorgu dizesi, adres parçası (#) 0; yalnız yol + sabit adlar.
+   iletişim tıklaması · /m/app teşhis adımları. Kaynak İzi: D3O2L41m (öğr.) 02-ALTYAZI-ASR-SES.txt:2609-2616 (büyük düşüşün hemen üstü kırıktır).
+   KVKK: çerez 0 · localStorage/sessionStorage yazımı 0 · form alanı değeri, bağ metni, sorgu dizesi, # 0. Alanlar izin listesinden
+   (sayfa · yer · derinlik · adim · giris · tur), değerler sabit biçimde; yoldaki belirteç/kimlik "*" olur (/ret/* · /supervise/* · /app/onay/*).
    Do Not Track / Global Privacy Control açıksa hiçbir şey kaydedilmez; otomasyonlu tarayıcı (navigator.webdriver) gönderilmez.
    Uç, betik etiketinden seçilir (hesap/ayar bu dosyada yok):
      <script defer src="/assets/olcum.js"></script>                  → gönderim 0; olaylar yalnız window.__rcOlcum'a (önizleme/sınama)
-     <script defer src="/assets/olcum.js" data-uc="vercel"></script> → Vercel Web Analytics özel olayı (proje panelinde Analytics → Enable sonrası)
-     <script defer src="/assets/olcum.js" data-uc="/api/olcum"></script> → aynı kökene sendBeacon (ileride kendi ucumuz; başka köken reddedilir)
+     <script defer src="/assets/olcum.js" data-uc="vercel"></script> → Vercel Web Analytics özel olayı + beforeSend ile adres süzgeci
+     <script defer src="/assets/olcum.js" data-uc="/api/olcum"></script> → aynı kökene sendBeacon (başka köken reddedilir)
    ?olcum=sina → gönderim 0, her olay konsola + window.__rcOlcum (webdriver altında da çalışır).
-   Öznitelikler (sayfaya magician ekler; hiçbiri zorunlu değil, bağlar hedefinden kendiliğinden tanınır):
-     data-olay="ad"         tıklanınca "ad" olayı (ad: a-z 0-9 _ , en çok 40)
+   Öznitelikler (magician ekler; hiçbiri zorunlu değil, bağlar hedefinden kendiliğinden tanınır):
+     data-olay="ad"         tıklanınca "ad" olayı (ad: a-z ile başlar, a-z 0-9 _, en çok 40)
      data-olay-gorunce="ad" öğe ilk kez yarısı görününce "ad" olayı (ör. teşhis günü penceresi)
-     data-olay-yer="yer"    öğenin ya da atasının yer adı (yoksa: menu · ust_cubuk · hero · alt_bilgi · app · govde_<yüzde>)
+     data-olay-yer="yer"    öğenin ya da atasının yer adı (yoksa: balon · menu · ust_cubuk · hero · alt_bilgi · app · govde_<yüzde>)
    Elle: window.rcOlcum("app_adim", { adim: "gun" }). Vercel özel olayında Pro planda en çok 2 özellik → her olay en çok 2 alan. */
 (function () {
   var d = document, w = window, n = navigator;
@@ -24,17 +24,26 @@
   var gonder = !sina && !n.webdriver;
   var kuyruk = w.__rcOlcum = w.__rcOlcum || [], sayac = 0, TAVAN = 40, bir = {};
 
-  function sayfa() {
-    var p = location.pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "");
-    return (p || "/").slice(0, 120);
+  /* ── yol: belirteç ve kimlik taşıyan bölüm "*" olur ── */
+  function yolTemiz(p) {
+    p = String(p || "/").replace(/\/index\.html$/, "/").replace(/\/+$/, "") || "/";
+    p = p.replace(/^\/(ret|supervise|app\/onay|robots\/hareket-log)\/.+$/, "/$1/*");
+    p = p.split("/").map(function (b) { return /@|%40|\d{6}|[0-9a-f]{8}-[0-9a-f]{4}/i.test(b) || /^p-/.test(b) || (/^[A-Za-z0-9_]{12,}$/.test(b) && /\d/.test(b)) ? "*" : b; }).join("/");
+    return p.slice(0, 120);
   }
-  function temizAd(x) { x = String(x || "").toLowerCase(); return /^[a-z0-9_]{1,40}$/.test(x) ? x : ""; }
-  function deger(v) { return typeof v === "number" || typeof v === "boolean" ? v : String(v == null ? "" : v).slice(0, 120); }
+  function sayfa() { return yolTemiz(location.pathname); }
+  function temizAd(x) { x = String(x == null ? "" : x).toLowerCase(); return /^[a-z][a-z0-9_]{0,39}$/.test(x) ? x : ""; }
+  var ALAN = { sayfa: 1, yer: 1, derinlik: 1, adim: 1, giris: 1, tur: 1 };
+  function deger(a, v) {
+    if (a === "sayfa") return typeof v === "string" ? yolTemiz(v) : "";
+    if (a === "derinlik") return v === 25 || v === 50 || v === 75 || v === 100 ? v : "";
+    return temizAd(v);
+  }
 
   function olay(ad, veri) {
     ad = temizAd(ad); if (!ad || sayac >= TAVAN) return; sayac++;
     var v = {}, k = 0;
-    for (var a in veri) if (Object.prototype.hasOwnProperty.call(veri, a) && k < 2) { v[a] = deger(veri[a]); k++; }
+    for (var a in veri) if (Object.prototype.hasOwnProperty.call(veri, a) && ALAN[a] && k < 2) { var x = deger(a, veri[a]); if (x !== "") { v[a] = x; k++; } }
     kuyruk.push({ ad: ad, veri: v });
     if (sina) { try { console.info("[olcum]", ad, JSON.stringify(v)); } catch (e) {} }
     if (!gonder || !uc) return;
@@ -46,19 +55,25 @@
   function birKez(anahtar, ad, veri) { if (bir[anahtar]) return; bir[anahtar] = 1; olay(ad, veri); }
   w.rcOlcum = function (ad, veri) { olay(ad, veri || {}); };
 
-  if (gonder && uc === "vercel") {   // resmi düz HTML kalıbı: önce kuyruk işlevi, sonra Vercel betiği (aynı köken)
+  if (gonder && uc === "vercel") {   // resmi düz HTML kalıbı: kuyruk işlevi + beforeSend, sonra Vercel betiği (aynı köken)
     w.va = w.va || function () { (w.vaq = w.vaq || []).push(arguments); };
+    w.va("beforeSend", function (ev) {   // sayfa görüntüsü adresi de aynı süzgeçten: yol temiz, sorgu ve # yok
+      try { var u = new URL(ev.url, location.origin), y = {}; for (var a in ev) y[a] = ev[a]; y.url = u.origin + yolTemiz(u.pathname); return y; } catch (e) { return null; }
+    });
     var s = d.createElement("script"); s.defer = true; s.src = (bet && bet.getAttribute("data-va-yol")) || "/_vercel/insights/script.js"; d.head.appendChild(s);
   }
 
   /* ── yer: sayfanın hangi bölgesi ── */
+  function sabit(el) { for (var e = el; e && e !== d.body; e = e.parentElement) if (w.getComputedStyle(e).position === "fixed") return true; return false; }
   function yer(el) {
     var o = el.closest("[data-olay-yer]"); if (o) return temizAd(o.getAttribute("data-olay-yer")) || "ozel";
+    if (el.closest("#sohbet-dugmesi, .sohbet-dugmesi")) return "balon";
     if (el.closest("[data-m-menu], nav[aria-label='Ana menü'], .m-baglar")) return "menu";
     if (el.closest("[data-m-cubuk], .h-cubuk")) return "ust_cubuk";
     if (el.closest(".m-hero")) return "hero";
     if (el.closest("footer")) return "alt_bilgi";
     if (el.closest("[data-ekran]")) return "app";
+    if (sabit(el)) return "sabit";
     var r = el.getBoundingClientRect(), h = Math.max(d.documentElement.scrollHeight, 1);
     return "govde_" + Math.min(100, Math.floor(((r.top + w.pageYOffset) / h) * 10) * 10);
   }
@@ -95,10 +110,10 @@
     var f = e.target; if (f && f.id === "teshis-formu") olay("teshis_form", { sayfa: sayfa(), yer: yer(f) });
   }, true);
 
-  /* ── kaydırma derinliği: 25 · 50 · 75 · 100, her biri sayfa açılışında bir kez ── */
-  var esik = [25, 50, 75, 100], bekliyor = false;
+  /* ── kaydırma derinliği: 25 · 50 · 75 · 100, her biri sayfa açılışında bir kez (uygulama kabuğunda yok: kaydırma iç kapta) ── */
+  var esik = [25, 50, 75, 100], bekliyor = false, kabuk = false;
   function kaydirmaOlc() {
-    bekliyor = false;
+    bekliyor = false; if (kabuk) return;
     var el = d.documentElement, h = Math.max(el.scrollHeight, d.body ? d.body.scrollHeight : 0);
     if (h <= 0) return;
     var y = Math.min(100, Math.round(((w.pageYOffset + w.innerHeight) / h) * 100));
@@ -106,7 +121,7 @@
   }
   w.addEventListener("scroll", function () { if (!bekliyor) { bekliyor = true; setTimeout(kaydirmaOlc, 250); } }, { passive: true });
 
-  /* ── görünürlük: teşhis düğmesine ulaşan okur (ilk görülen düğmenin yeri) + data-olay-gorunce ── */
+  /* ── görünürlük: sayfa içindeki teşhis düğmesine ulaşan okur (sabit balon sayılmaz; o her ekranda görünür) + data-olay-gorunce ── */
   var io = "IntersectionObserver" in w ? new IntersectionObserver(function (girdi) {
     girdi.forEach(function (g) {
       if (!g.isIntersecting) return; var el = g.target; io.unobserve(el);
@@ -117,20 +132,22 @@
   }, { threshold: 0.5 }) : null;
   function gozle() {
     if (!io) return;
-    [].forEach.call(d.querySelectorAll("a[href]"), function (a) { if (tur(a) === "teshis" && !a.closest("[hidden]")) io.observe(a); });
+    [].forEach.call(d.querySelectorAll("a[href]"), function (a) { if (tur(a) === "teshis" && !a.closest("[hidden]") && !sabit(a)) io.observe(a); });
     [].forEach.call(d.querySelectorAll("[data-olay-gorunce]"), function (x) { io.observe(x); });
   }
 
-  /* ── /m/app adımları: ekran (teşhis açıldı) · google · form göründü · gonderildi · projeler · basla_uyeye ── */
+  /* ── /m/app adımları: ekran · google · form (göründü) · gonderildi (bu açılışta formdan alındıya geçiş) · projeler · basla_uyeye ── */
   function giris() { return /[?&]teshis=1(&|$)/.test(location.search) ? "site" : "app"; }
   function acik(el) { return !!el && !el.closest("[hidden]"); }
   function appOlc() {
     if (acik(d.querySelector('[data-ekran="teshis"]'))) birKez("app_ekran", "app_adim", { adim: "ekran", giris: giris() });
-    if (acik(d.querySelector('[data-akis-adim="form"]'))) birKez("app_form", "app_adim", { adim: "form", giris: giris() });
-    if (acik(d.querySelector('[data-akis-adim="alindi"]'))) birKez("app_alindi", "app_adim", { adim: "gonderildi", giris: giris() });
+    var form = acik(d.querySelector('[data-akis-adim="form"]')), alindi = acik(d.querySelector('[data-akis-adim="alindi"]'));
+    if (form) birKez("app_form", "app_adim", { adim: "form", giris: giris() });
+    if (alindi && bir.app_form && !form) birKez("app_alindi", "app_adim", { adim: "gonderildi", giris: giris() });   // oturumdan yeniden açılış sayılmaz
   }
 
   function basla() {
+    kabuk = !!d.querySelector("[data-ekran]");
     kaydirmaOlc(); gozle();
     if (d.querySelector('[data-ekran="teshis"]') && "MutationObserver" in w) {
       appOlc();
