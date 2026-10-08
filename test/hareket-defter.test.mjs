@@ -63,3 +63,36 @@ test('5 · kırmızı: betik açıklamasız satırda adım türünü bir kez yaz
   assert.ok(JS.includes('ayrıntı gizli (gizlilik)'));
   assert.doesNotMatch(JS, /insan mesajı/, 'kullanıcı satırlarının bir kısmı sistem iletisi: "insan" iddiası yok');
 });
+
+// 6 · canlılık DAVRANIŞI (denetçi 3. tur: önceki testler yalnız metin eşliyordu). Betik node:vm içinde sahte DOM'la koşar.
+import vm from 'node:vm';
+function durumKos({ sonTurDk, istemciKaymaSa = 0, baglanti = true }) {
+  const el = {};
+  const yap = (sel) => (el[sel] ||= { innerHTML: '', hidden: false, querySelectorAll: () => [], setAttribute() {}, getAttribute: () => null });
+  const kok = { getAttribute: (a) => (a === 'data-hd' ? 'tam' : null), querySelector: yap, querySelectorAll: () => [], addEventListener() {} };
+  const simdi = Date.now();
+  const veri = { surum: 1, simdi: new Date(simdi).toISOString(), son_tur: new Date(simdi - sonTurDk * 60000).toISOString(),
+    toplam: {}, mutabakat: { dokum: 1, defter: 1, bekleyen: 0 }, hesaplar: [], gunluk: [], satirlar: [] };
+  const fetch = () => (baglanti ? Promise.resolve({ ok: true, json: () => Promise.resolve(veri) }) : Promise.reject(new Error('ağ')));
+  const kayma = istemciKaymaSa * 3600000;
+  class D extends Date { static now() { return Date.now() + kayma; } }
+  const ctx = { document: { documentElement: { lang: 'tr' }, hidden: false, querySelector: (s) => (s === '[data-hd]' ? kok : null),
+    addEventListener() {} }, fetch, MutationObserver: class { observe() {} }, setInterval: () => 0, Date: D, Number, Math, String, JSON,
+    encodeURIComponent, Promise, console };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(JS, ctx);
+  return new Promise((r) => setTimeout(() => r(el['[data-hd-durum]'] ? el['[data-hd-durum]'].innerHTML : null), 30));
+}
+
+test('6 · canlılık: son tur ≤ 15 dk "Canlı"; daha eski "Toplayıcı durdu"; istemci saati yanlışsa sunucu saati kazanır; bağlantı yoksa basılı metin', async () => {
+  assert.match(await durumKos({ sonTurDk: 5 }), /Canlı · son tur 5 dk önce/);
+  const eski = await durumKos({ sonTurDk: 20 });
+  assert.match(eski, /Toplayıcı durdu/);
+  assert.doesNotMatch(eski, /Canlı/);
+  const kayik = await durumKos({ sonTurDk: 300, istemciKaymaSa: -6 });
+  assert.doesNotMatch(kayik, /Canlı/, 'istemci saati 6 sa geriyken 5 sa eski tur "Canlı" görünmemeli');
+  assert.match(await durumKos({ sonTurDk: 2, istemciKaymaSa: 6 }), /Canlı/);
+  const yok = await durumKos({ sonTurDk: 1, baglanti: false });
+  assert.ok(yok === null || yok === '', 'hiç bağlanmadıysa durum satırına dokunulmamalı (basılı metin kalır)');
+});
