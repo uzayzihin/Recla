@@ -1666,6 +1666,53 @@ def olcum_etiket(h, hedef):
     return h.replace("</body>", OLCUM_ETIKET + "\n</body>", 1)
 
 
+# şef fişi #10 (SEO işçisi local_f092efdc · plan-anlik/20261008-SEO-ISKELET/seo.json sürüm 2 → tools/kur/seo/seo.json kopyası): title (tekil ≤60) ·
+# meta description (≤155, sayfanın kendi söylediği) · og:title/og:description (= title/meta) · 9 sayfada H1 = ilk görünür h2 yükseltilir (yeni metin
+# 0). Görünüm aynı: h1'e o h2'nin WebKit'te ölçülen hesaplanmış stili satır içi (tools/kur/seo/h1_stil.json; mobil = masaüstü ölçüldü).
+# robots/canonical/hreflang ÖNİZLEMEDE uygulanmaz (önizleme noindex kalır; canlıya geçişte). /m/app (kur_app.py) K7'de.
+_SEO = None
+
+
+def _seo():
+    global _SEO
+    if _SEO is None:
+        d = json.loads((KOK / "tools" / "kur" / "seo" / "seo.json").read_text(encoding="utf-8"))["sayfalar"]
+        stil = json.loads((KOK / "tools" / "kur" / "seo" / "h1_stil.json").read_text(encoding="utf-8"))
+        _SEO = (d, stil)
+    return _SEO
+
+
+def seo_uygula(h, hedef):
+    d, stil = _seo()
+    v = d.get(hedef)
+    if not v or hedef.startswith("m/app/") or "<title>" not in h:
+        return h
+    e = lambda x: html_mod.escape(x, quote=True)
+    h = re.sub(r"<title>.*?</title>", f"<title>{html_mod.escape(v['title'], quote=False)}</title>", h, count=1, flags=re.S)
+    bas = (f'\n<meta name="description" content="{e(v["meta"])}">\n<meta property="og:title" content="{e(v["title"])}">'
+           f'\n<meta property="og:description" content="{e(v["meta"])}">')
+    if 'name="description"' not in h:
+        h = h.replace("</title>", "</title>" + bas, 1)
+    if v.get("h1"):
+        metin = v["h1"]["metin"]
+        i, j = h.find("<main"), h.find("</main>")
+        g = h[i:j]
+        if "<h1" in g:
+            raise Dur(f"seo: sayfada zaten h1 var: {hedef}")
+        for m in re.finditer(r"<h2\b([^>]*)>(.*?)</h2>", g, re.S):
+            if re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", "", m.group(2)))).strip() == metin:
+                st = stil.get(hedef)
+                if not st:
+                    raise Dur(f"seo: h1 stili ölçülmemiş: {hedef}")
+                css = ";".join(f"{k}:{v_}" for k, v_ in st.items() if v_ not in ("", "normal") or k in ("letter-spacing",))
+                g = g[:m.start()] + f'<h1{m.group(1)} data-seo-h1 style="{e(css)}">{m.group(2)}</h1>' + g[m.end():]
+                break
+        else:
+            raise Dur(f"seo: h1 yapılacak h2 yok: {hedef} · {metin}")
+        h = h[:i] + g + h[j:]
+    return h
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -1678,6 +1725,7 @@ def son_adim(h, hedef):
     h = kitle_disi(h, hedef)
     h = dil_en(h, hedef)
     h = olcum_etiket(h, hedef)
+    h = seo_uygula(h, hedef)
     return hizlandir(h)
 
 
