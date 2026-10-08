@@ -1860,6 +1860,23 @@ def log_kanit(h, hedef):
     return h
 
 
+# şef ACİL 8 Eki (kullanıcı "acil düzellt bu hatayı"): görünür sayfalarda başka bir markanın/kişinin adı. Kayıt değişmez (Authenticity):
+# kaynak veri ve kayıt dokunulmaz, yalnız basılan metinde ad mevcut maske kalıbıyla (████, m-maske) örtülür — log satırlarında zaten kullanılan
+# kalıp. Metin, betik içi dizgi ve öznitelik değerleri (title/meta/og) dahil; büyük-küçük harf duyarsız. Sayımda canlı tarafa aynı örtü.
+ORTULU_AD = re.compile(r"cobratate", re.I)
+
+
+def ad_maske(h, span=True):
+    if not ORTULU_AD.search(h):
+        return h
+    parca = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)", h, flags=re.S)
+    def metin(p_):
+        if p_.startswith("<"):
+            return ORTULU_AD.sub("████", p_)   # öznitelik değeri / betik dizgisi: span konamaz, düz örtü
+        return ORTULU_AD.sub('<span class="m-maske">████</span>' if span else "████", p_)
+    return "".join(metin(p_) for p_ in parca)
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -1875,6 +1892,7 @@ def son_adim(h, hedef):
     h = dil_en(h, hedef)
     h = olcum_etiket(h, hedef)
     h = seo_uygula(h, hedef)
+    h = ad_maske(h)
     return hizlandir(h)
 
 
