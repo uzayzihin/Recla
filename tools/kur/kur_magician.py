@@ -1480,7 +1480,8 @@ def dugme_metin(h):
         nonlocal n
         tag, ic_ = m.group(1), m.group(2)
         sinif = re.search(r'class="([^"]*)"', tag)
-        if not (sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1))):
+        duz = re.fullmatch(r'<a href="[^"]*">', tag) and "<" not in ic_   # sınıfsız düz bağ, metni tam eski düğme metni (denetçi 6adc09e4: /m/hakkimizda)
+        if not (duz or (sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1)))):
             return m.group(0)
         eski = re.sub(r"<[^>]+>", "", ic_).strip()
         if eski not in DUGME_ESKILER and eski not in DUGME_EN_ESKILER:
@@ -1527,6 +1528,13 @@ VAAT_KALKAN = [
      " Cevap yoksa aynı gün bir hatırlatma, sonra biter.", " If there's no answer, one reminder the same day, then it stops."),
     ("m/teshis/index.html", "; cevap yoksa aynı gün bir hatırlatma, sonra biter.</span>", ".</span>",
      ("; cevap yoksa aynı gün bir hatırlatma, sonra biter.", "."), ("; if there's no answer, one reminder the same day, then it stops.", ".")),
+    # bağımsız denetçi 6adc09e4 (8 Eki): aynı (b) sözü 3 cevap sayfasında da duruyordu → aynı kural (yalnız kaldırma; "Bir kez aranırsın" kalır)
+    ("m/cevap/musteri-kacagi-teshisi/index.html", "; cevap yoksa aynı gün bir hatırlatma, sonra biter.</span>", ".</span>",
+     ("; cevap yoksa aynı gün bir hatırlatma, sonra biter.", "."), (" If there's no answer, one reminder the same day, then it stops.", "")),
+    ("m/cevap/istanbul-yapay-zeka-ajansi/index.html", "; cevap yoksa aynı gün bir hatırlatma, sonra biter.</span>", ".</span>",
+     ("; cevap yoksa aynı gün bir hatırlatma, sonra biter.", "."), ("; if there's no answer, one reminder the same day, then it stops.", ".")),
+    ("m/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur/index.html", "; cevap yoksa aynı gün bir hatırlatma yapılır, sonra biter.</span>", ".</span>",
+     ("; cevap yoksa aynı gün bir hatırlatma yapılır, sonra biter.", "."), ("; if there's no answer, one reminder the same day, then it stops.", ".")),
     ("m/robots/sistemler/index.html", '<div class="not"><span data-i18n="k1160">Teklifin sesli hâli sorunu senin cümlelerinle açar, seçenekleri eler ve beş dakikada, en çok onda biter.</span></div>', "", None, None),
 ]
 
@@ -1546,8 +1554,8 @@ SAYI_BAG = [
 
 
 def sayi_bag_sayim(h, hedef):
-    """içerik sayımında canlı tarafa aynı sayı bağı (görünür parça; sözlük sayıma girmez)."""
-    for y, parca, yerine, _, _ in SAYI_BAG:
+    """içerik sayımında canlı tarafa aynı sayı bağı + vaat kaldırma (görünür parça; sözlük sayıma girmez)."""
+    for y, parca, yerine, _, _ in VAAT_KALKAN + SAYI_BAG:
         if y == hedef and parca in h:
             h = h.replace(parca, yerine, 1)
     return h
@@ -1595,7 +1603,8 @@ def dugme_metin_sayim(h):
     /#teshis-formu, prototipte /m/app?teshis=1 olduğu için hedefe bakılmaz)."""
     def deg(m):
         sinif = re.search(r'class="([^"]*)"', m.group(1))
-        if not (sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1))):
+        duz = re.fullmatch(r'<a href="[^"]*">', m.group(1)) and "<" not in m.group(2)
+        if not (duz or (sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1)))):
             return m.group(0)
         eski = re.sub(r"<[^>]+>", "", m.group(2)).strip()
         if eski in DUGME_EN_ESKILER:
