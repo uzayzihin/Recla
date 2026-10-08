@@ -317,7 +317,7 @@
   function projeCiz(id) {   // proje başlatma ekranı (anlaşma md. 5): bedel · iş · sistemler · robotlar · araçlar · evreler · adımlar · kartlar
     var p = V.projeler.filter(function (x) { return x.id === id; })[0], k = d.querySelector("[data-h-proje-kap]"); if (!p || !k) return; k.textContent = ""; k.scrollTop = 0;
     var hs = p.hizmetler.map(function (x) { return V.hizmetler.filter(function (h) { return h.id === x; })[0]; });
-    k.appendChild(el("h1", "a-proje-h1 a-h-h1", projeAdi(p)));
+    k.appendChild(el("h2", "a-proje-h1 a-h-h1", projeAdi(p)));
     var oz = k.appendChild(el("p", "a-h-ozet", evreSayisi(p) + " evre · " + p.robot_sayisi + " robot"));
     if (ss(AKIS_BAS) === p.id) { oz.appendChild(d.createTextNode(" ")); oz.appendChild(durumCip("in review")); }   // B1: başlatılan proje aynı akışta Onayında
     baslik(k, "Hizmetler"); var w = el("div", "a-h-cipler"); k.appendChild(w);
@@ -346,7 +346,7 @@
 
   function hizmetCiz(id) {   // hizmet = kalıcı motor (md. 3): projeler arası ortak
     var h = V.hizmetler.filter(function (x) { return x.id === id; })[0], k = d.querySelector("[data-h-hizmet-kap]"); if (!h || !k) return; k.textContent = ""; k.scrollTop = 0;
-    k.appendChild(el("h1", "a-proje-h1 a-h-h1", h.ad));
+    k.appendChild(el("h2", "a-proje-h1 a-h-h1", h.ad));
     k.appendChild(el("p", "a-h-ozet", [KAMPUS[h.kampus], h.konum].filter(Boolean).join(" · ")));
     var metinVar = (h.baslik && h.baslik !== h.ad) || h.is_ozeti || (h.kaynak_izi && h.kaynak_izi.alinti && h.kaynak_izi.tur !== "ADI");
     if (metinVar) { var a = el("div", "a-h-is"); if (h.baslik && h.baslik !== h.ad) a.appendChild(el("span", "a-h-alt", h.baslik));
