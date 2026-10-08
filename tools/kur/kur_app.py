@@ -6,7 +6,9 @@ Düzen kaynağı (ölçüldü, 7 Eki): Bilinc/orkestra/plan-anlik/20261007-MAGIC
 Metin kuralı: her görünür metin ya canlı /app'te (main 4b5f27f8, canlıyla md5 eşit) birebir var ya da kullanıcının
 7 Eki videosunda söylediği karşılık (KULLANICI listesi, plan D3 "K"). Başka metin yok; bulunamayan → DUR.
 Yazı tipi: sistem fontu, iOS sabit boyları (kullanıcı kararı, DUR-ONAR). Anthropic/Claude adı ve logosu 0.
-Kullanım: python3 tools/kur/kur_app.py [--sina]
+Kullanım: python3 tools/kur/kur_app.py --zorla [--sina]
+KİLİT (şef 8 Eki, devir öncesi): /m/app 8 Eki'den beri m/app/index.html + assets/magician-app.* üzerinde ELLE tutuluyor (K7); bu betik bayat,
+çalıştırılırsa K7 işlerini siler. --zorla olmadan hiçbir kipte çalışmaz, yazma 0 (bkz Bilinc/orkestra/plan-anlik/20261008-APP-HIZMET-PROTOTIP-SONUC.md Tur 30).
 """
 import html
 import re
@@ -338,6 +340,9 @@ def bas(t):
 
 
 def main():
+    if "--zorla" not in sys.argv:   # kilit: önce bu, sonra her şey (yazma 0)
+        print("KİLİT · m/app/index.html elle tutulan kaynak; bu betik bayat, K7 işlerini siler — bkz Bilinc/orkestra/plan-anlik/20261008-APP-HIZMET-PROTOTIP-SONUC.md Tur 30. Yine de çalıştırmak için --zorla.", file=sys.stderr)
+        return 2
     t = KAYNAK.read_text(encoding="utf-8")
     try:
         sayfa, kullanilan = bas(t)
