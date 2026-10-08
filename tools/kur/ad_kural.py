@@ -121,4 +121,101 @@ def _firma_hucre(h):
 
 SAYFA_ISLEV = {"rakip": {VG: _firma_hucre}}
 
-KURALLAR = {"kaynak": KAYNAK, "rakip": RAKIP}
+# 1 · ARAÇ ADLARI (SM uhgWRc4g "no tool names no ai just what happens" · BjdAwbAU "Tools don't get paid, outcomes get paid."):
+# görünür metinde ne olduğu söylenir, adı değil. İSTİSNA [TÜRETİLDİ]: yapay zekâ ürün adları (kalır, patronun arama dili) · kanal adları
+# (Instagram, WhatsApp) · "Google ile devam et" · gizlilik/KVKK/koşullar veri işleyen bildirimi (yasa) · araç listesi betik adları
+# ("adı gizli" kuralı, ayrı).
+KART = [   # robots/araclar "Dış servis araçları ve sahipleri" kart başlığı: (eski TR, yeni TR, yeni EN)
+    ("Places API · Google", "Harita arama servisi", "Map search service"),
+    ("Gmail API · Google", "Posta kutusu bağlantısı", "Mailbox connection"),
+    ("Trends ve otomatik tamamlama · Google", "Arama eğilimi verisi", "Search trend data"),
+    ("Lighthouse · Google", "Hız ölçüm aracı", "Speed measurement tool"),
+    ("Google Workspace (robot kimliği) · Google", "Robotun posta ve takvim hesabı", "The robot’s mail and calendar account"),
+    ("Playwright · Microsoft", "Başsız tarayıcı", "Headless browser"),
+    ("GitHub · GitHub (Microsoft)", "Kod deposu", "Code repository"),
+    ("GitHub Actions · GitHub (Microsoft)", "Zamanlanmış görev servisi", "Scheduled job service"),
+    ("Vercel · Vercel", "Site barındırma", "Site hosting"),
+    ("Supabase · Supabase", "Veritabanı servisi", "Database service"),
+    ("n8n · n8n GmbH", "Otomasyon akışı sunucusu", "Automation flow server"),
+    ("Resend · Resend", "E-posta gönderim servisi", "Email sending service"),
+    ("Cal.com · Cal.com", "Takvim ve randevu servisi", "Calendar and booking service"),
+    ("Vapi · Vapi", "Sesli asistan servisi", "Voice assistant service"),
+    ("Hunter · Hunter", "İletişim adresi bulma servisi", "Contact lookup service"),
+    ("360dialog · 360dialog", "WhatsApp gönderim servisi", "WhatsApp sending service"),
+    ("Baileys · açık kaynak topluluk", "WhatsApp bağlantı kütüphanesi", "WhatsApp connection library"),
+    ("Fly.io · Fly.io", "Barındırma servisi", "Hosting service"),
+    ("Stripe · Stripe", "Ödeme servisi", "Payment service"),
+    ("Brave Search API · Brave", "Web arama servisi", "Web search service"),
+    ("GoDaddy · GoDaddy", "Alan adı kaydı", "Domain registrar"),
+    ("jsDelivr · jsDelivr", "Kütüphane dağıtım ağı", "Library delivery network"),
+]
+KART_EN = {"Trends ve otomatik tamamlama · Google": "Trends and autocomplete · Google",
+           "Google Workspace (robot kimliği) · Google": "Google Workspace (robot identity) · Google",
+           "Baileys · açık kaynak topluluk": "Baileys · open-source community"}
+ARAC = []
+for _e, _t, _n in KART:
+    ARAC.append((A, "tr", R("^" + re.escape(_e) + "$"), _t))
+    ARAC.append((A, "en", R("^" + re.escape(KART_EN.get(_e, _e)) + "$"), _n))
+SI = "m/robots/sistemler/index.html"
+KD = "m/robots/kadro/index.html"
+HK = "m/hakkimizda/index.html"
+LL_ = "m/cevap/istanbul-yapay-zeka-ajansi/index.html"
+ARAC += [
+    (A, "tr", R(r"komut satırı hesabı: GitHub, Supabase, Google Workspace"), "komut satırı hesabı: kod deposu, veritabanı, posta ve takvim"),
+    (A, "en", R(r"command-line accounts: GitHub, Supabase, Google Workspace"), "command-line accounts: code repository, database, mail and calendar"),
+    (KD, "tr", R(r"\bGitHub robotu\b"), "Kod deposu robotu"), (KD, "en", R(r"\bGitHub robot\b"), "Code repository robot"),
+    # sistemler: otomasyon akışı adları (işlev adı) + dış servisler tablosu (sahip satırı) · AI üreticileri, Meta (kanal) ve Google kalır
+    (SI, None, R(r"\bn8n:vapi-"), "akış:sesli-"),
+    (SI, "tr", R(r"Cal\.com Booking"), "Takvim Randevusu"), (SI, "tr", R(r"→ Cal\.com boş saat"), "→ takvim boş saat"),
+    (SI, "tr", R(r"\(Google Places BYO\)"), "(harita arama)"),
+    (SI, "tr", R(r"\(Resend webhook\)"), "(e-posta olayı)"), (SI, "tr", R(r"Recla - Resend olayları"), "Recla - E-posta olayları"),
+    (SI, "tr", R(r"\(Baileys webhook\)"), "(WhatsApp bağlantısı)"), (SI, "tr", R(r"\(Baileys\)"), "(WhatsApp bağlantısı)"),
+    (SI, "tr", R(r"\bVapi\b"), "Sesli asistan"),
+    (SI, "tr", R(r"^GitHub Actions iş akışları$"), "Zamanlanmış görev akışları"), (SI, "en", R(r"^GitHub Actions workflows$"), "Scheduled job workflows"),
+]
+for _e, _y in (("GitHub (Microsoft)", "Kod deposu"), ("Microsoft", "Tarayıcı sağlayıcısı"), ("Vercel", "Site barındırma"),
+               ("Supabase", "Veritabanı servisi"), ("n8n GmbH", "Otomasyon akışı sunucusu"), ("Resend", "E-posta gönderim servisi"),
+               ("Cal.com", "Takvim ve randevu servisi"), ("Hunter", "İletişim adresi bulma servisi"), ("360dialog", "WhatsApp gönderim servisi"),
+               ("Fly.io", "Barındırma servisi"), ("Stripe", "Ödeme servisi"), ("Brave", "Web arama servisi"), ("GoDaddy", "Alan adı kaydı"),
+               ("jsDelivr", "Kütüphane dağıtım ağı"), ("esm.sh", "Modül dağıtım ağı")):
+    ARAC.append((SI, "tr", R("^" + re.escape(_e) + "$"), _y))
+ARAC += [
+    # araç listesi: görev/robot adlarında araç adı → işlev (dosya adları "adı gizli" kuralında, kur_magician.ad_kaldir)
+    (AL, "tr", R(r"\bn8n\b"), "otomasyon akışı"), (AL, "tr", R(r"\bResend\b"), "e-posta servisi"),
+    (AL, "tr", R(r"\bHunter\b"), "iletişim servisi"), (AL, "tr", R(r"\bStripe\b"), "ödeme servisi"),
+    (AL, "tr", R(r"\bGitHub’dan\b"), "kod deposundan"), (AL, "tr", R(r"\bGitHub\b"), "kod deposu"),
+    # cevap sayfaları
+    (GH, "tr", R(r"^n8n kurulum ücreti ne kadar\?$"), "Otomasyon akışı kurulum ücreti ne kadar?"),
+    (GH, "en", R(r"^How much does an n8n setup cost\?$"), "How much does an automation-flow setup cost?"),
+    (GH, "tr", R(r"Recla n8n kurulumunu"), "Recla otomasyon akışı kurulumunu"),
+    (GH, "en", R(r"Recla doesn't sell n8n setup"), "Recla doesn't sell automation-flow setup"),
+    (GH, "tr", R(r"n8n'in kendi fiyat sayfasına"), "Otomasyon aracının kendi fiyat sayfasına"),
+    (GH, "en", R(r"According to n8n's own pricing page"), "According to the automation tool's own pricing page"),
+    (GH, None, BAG(r"n8n (?:fiyatları|pricing)"), "fiyat sayfası"),
+    (VG, "tr", R(r"\bn8n kurulum ücreti\b"), "otomasyon akışı kurulum ücreti"),
+    (LL_, "tr", R(r"süreç otomasyonu ya da n8n kuran"), "süreç otomasyonu ya da otomasyon akışı kuran"),
+    (LL_, "tr", R(r"süreç otomasyonu ya da n8n kurulumu"), "süreç otomasyonu ya da otomasyon akışı kurulumu"),
+    (LL_, "en", R(r"process automation or n8n workflows"), "process automation or automation workflows"),
+    (LL_, "en", R(r"process automation or n8n setup"), "process automation or automation-flow setup"),
+    (MK, "tr", BAG(r"Google Ads'in dönüşüm ölçümü sayfası"), "Reklam platformunun dönüşüm ölçümü sayfası"),
+    (MK, "en", BAG(r"Google Ads' page on conversion measurement"), "An ad platform's page on conversion measurement"),
+    # hakkımızda altyapı satırları (veri işleyen bildirimi yalnız gizlilik/KVKK/koşullarda istisna; burada işlev adı) · AWS/Frankfurt kalır
+    (HK, "tr", R(r"Vercel \(sayfalar"), "barındırma servisi (sayfalar"), (HK, "tr", R(r"; n8n self-host\)"), "; kendi sunucumuzda)"),
+    (HK, "tr", R(r"Supabase Postgres"), "Postgres veritabanı"), (HK, "tr", R(r"Resend altyapı"), "e-posta gönderim altyapısı"),
+]
+
+
+def _dosya_gizle(h):
+    """sistemler: araç adı taşıyan dosya satırı (betik · göç · zamanlanmış akış) listeden çıkar, tablonun sonunda "adı gizli: N" satırı;
+    tablo sayacı aynı (araç listesindeki "adı gizli" kuralıyla aynı ilke)."""
+    rx = R(r'<tr><td><code class="m-kod">[^<]*(?:n8n|hunter|resend|vercel|supabase|gmail|github|stripe|vapi|calcom|lighthouse)'
+           r'[^<]*</code></td><td>[^<]*</td></tr>', re.I)   # yalnız dosya adı (kod biçimli) satırı; akış ve servis adları metin kuralında
+    def tablo(m):
+        g, n = rx.subn("", m.group(0))
+        return g.replace("</tbody>", f"<tr><td>adı gizli: {n}</td><td></td></tr></tbody>", 1) if n else m.group(0)
+    return re.sub(r'<table class="lt">(?:(?!</table>).)*</table>', tablo, h, flags=re.S)
+
+
+SAYFA_ISLEV["arac"] = {SI: _dosya_gizle}
+
+KURALLAR = {"kaynak": KAYNAK, "rakip": RAKIP, "arac": ARAC}

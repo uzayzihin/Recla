@@ -1867,30 +1867,44 @@ def log_kanit(h, hedef):
 # girer): betik ve "listede" sayısı aynı adet düşer, "adı gizli" aynı adet artar, toplam değişmez. Metin + betik dizgisi (sözlük) + öznitelik.
 AD_KALDIR = [(re.compile(r"\s*\+\s*cobratate(?=\s*\+)", re.I), ""), (re.compile(r"\bCobratate (\w)"), lambda m: m.group(1).upper()),
              (re.compile(r"\bcobratate\s+", re.I), "")]
-AD_SATIR = re.compile(r'<tr data-a><td>(?:<code class="m-kod">)?cobratate-[^<]*(?:</code>)?</td><td>\d+</td></tr>', re.I)
-AD_SATIR_SAYI = {   # sayfa → (adet, [(eski, yeni) …]) · sayılar sayfanın kendi cümlesinden, adet satır sayımından
-    "m/robots/araclar-listesi/index.html": 4, "m/robots/araclar/index.html": 4}
 ORTULU_AD = re.compile(r"cobratate", re.I)
+AD_DOSYA = r"cobratate-[^<]*"   # referans site (her zaman)
+AD_DOSYA_ARAC = (r"[^<]*(?:n8n|hunter|resend|vercel|supabase|gmail|github|stripe|vapi|calcom|lighthouse)[^<]*")   # araç adı (şef 9 Eki, "arac")
+AD_SATIR_SAYI = {"m/robots/araclar-listesi/index.html", "m/robots/araclar/index.html"}
+AD_BEKLENEN = {"cobratate": (0, 4), "arac": (2, 36)}   # (kabuk, betik) satır adedi — araclar-listesi'nde sayımla denetlenir
 
 
-def _sayi_degis(h, n):
+def _ad_satir_rx():
+    ad = AD_DOSYA + ("|" + AD_DOSYA_ARAC if "arac" in AD_KATEGORI else "")
+    return re.compile(r'<tr data-a><td>(?:<code class="m-kod">)?(' + ad + r')(?:</code>)?</td><td>\d+</td></tr>', re.I)
+
+
+def _sayi_degis(h, nk, nb):
+    n = nk + nb
     def d(e, y):
         nonlocal h
         h = h.replace(e, y)
-    d("betik 3911 · adı gizli 66", f"betik {3911 - n} · adı gizli {66 + n}")
-    d("3911 scripts · 66 with a hidden name", f"{3911 - n} scripts · {66 + n} with a hidden name")
+    d("kabuk programı 210 · betik 3911 · adı gizli 66", f"kabuk programı {210 - nk} · betik {3911 - nb} · adı gizli {66 + n}")
+    d("210 shell programs run by Bash · 3911 scripts · 66 with a hidden name",
+      f"{210 - nk} shell programs run by Bash · {3911 - nb} scripts · {66 + n} with a hidden name")
     d("Listede 4237 araç", f"Listede {4237 - n} araç"); d("4237 tools are listed by name", f"{4237 - n} tools are listed by name")
     d("adı yayında olan 4237 aracın", f"adı yayında olan {4237 - n} aracın"); d("of the 4237 tools with a published name", f"of the {4237 - n} tools with a published name")
-    h = re.sub(r'(<span data-i18n="k96">)3911 araç(</span>)', rf"\g<1>{3911 - n} araç\2", h)
-    return re.sub(r'("k96": ")3911 (araç|tools)"', lambda m: f'{m.group(1)}{3911 - n} {m.group(2)}"', h)
+    for k_, eski, yeni in (("k92", 210, 210 - nk), ("k96", 3911, 3911 - nb)):
+        h = re.sub(r'(<span data-i18n="' + k_ + r'">)' + str(eski) + r' araç(</span>)', rf"\g<1>{yeni} araç\2", h)
+        h = re.sub(r'("' + k_ + r'": ")' + str(eski) + r' (araç|tools)"', lambda m, y=yeni: f'{m.group(1)}{y} {m.group(2)}"', h)
+    return h
 
 
 def ad_kaldir(h, hedef=""):
     if hedef in AD_SATIR_SAYI:
-        h, n = AD_SATIR.subn("", h)
-        if n not in (0, AD_SATIR_SAYI[hedef]) and hedef == "m/robots/araclar-listesi/index.html":
-            raise Dur(f"ad satırı {n} ≠ {AD_SATIR_SAYI[hedef]}")
-        h = _sayi_degis(h, AD_SATIR_SAYI[hedef])
+        sil = []
+        h = _ad_satir_rx().sub(lambda m: sil.append(m.group(1)) or "", h)
+        nk, nb = sum("." not in x for x in sil), sum("." in x for x in sil)
+        bek = [v for k, v in AD_BEKLENEN.items() if k == "cobratate" or k in AD_KATEGORI]
+        bk, bb = sum(x[0] for x in bek), sum(x[1] for x in bek)
+        if hedef == "m/robots/araclar-listesi/index.html" and sil and (nk, nb) != (bk, bb):
+            raise Dur(f"ad satırı (kabuk, betik) {(nk, nb)} ≠ {(bk, bb)}: {sil[:6]}")
+        h = _sayi_degis(h, bk, bb)
     if not ORTULU_AD.search(h):
         return h
     for rx, y in AD_KALDIR:
