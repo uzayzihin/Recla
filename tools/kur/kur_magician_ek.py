@@ -71,7 +71,8 @@ SAYFALAR = [
 EK_CAPA = {"/vaka": "/m/vaka/", "/vaka/recla-geo": "/m/vaka/recla-geo/", "/vaka/zincir": "/m/vaka/zincir/", "/beyin": "/m/beyin/",
            "/cevaplar": "/m/cevaplar/", "/iletisim": "/m/iletisim/", "/kvkk": "/m/kvkk/", "/gizlilik": "/m/gizlilik/",
            "/kosullar": "/m/kosullar/", "/yatirimci": "/m/yatirimci/", "/robots/hareket": "/m/robots/hareket/",
-           "/robots/kadro": "/m/robots/araclar-listesi/", "/geo": "/m/geo/"}
+           "/robots/kadro": "/m/robots/araclar-listesi/", "/geo": "/m/geo/",
+           "/teshis": "/m/teshis/"}   # canlıda /teshis → / yönlenir (vercel.json); prototipte formun sayfası /m/teshis/
 EK_CAPA.update({f"/robots/{r}/log": f"/m/robots/{r}/log/" for r in loglar()})
 
 
@@ -387,7 +388,7 @@ KATMAN = {
 .m-ek-yazi .m-yazi-govde section{margin:0;padding:0;border:0;background:none;max-width:none}
 .m-ek-yazi .m-yazi-govde section+section{margin-top:48px}
 .m-ek-yazi .m-yazi-govde h2{margin:0 0 16px}
-.m-ek-yazi .m-ek-sahne{margin-inline:0}
+.m-ek-yazi .m-ek-sahne{margin-inline:0;aspect-ratio:auto;overflow:visible;border-radius:0}   /* canlı tuval kendi yüksekliğinde (görsel oranı kırpıyordu) */
 .m-ek-yazi .m-ek-sahne section{margin:0;padding:0;border:0;background:none}
 """,
     # /news: başlık 32/35,2 · satırlar 14/16,8 ince çizgili · öne çıkan 23/27,6 · liste satırları
