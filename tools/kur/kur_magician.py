@@ -1139,20 +1139,14 @@ def govde_kunye(h, hedef, alt_html=None):   # alt_html: sayımda canlı tarafa a
     return h.replace(blok, yeni, 1)
 
 
-# kullanıcı kararı (8 Eki 08:4x · şef): teşhis ücretsiz ama önce /app üyeliği → sitedeki BİRİNCİL teşhis düğmelerinin (class pill · m-dugme)
-# hedefi K7 akışı /m/app?teshis=1 (sondaki "/" yok: trailingSlash:false yönlendirmesi olmasın). Düğme metni aynı. Metin içi bağlar ve
+# kullanıcı kararı (8 Eki 08:4x · şef): teşhis ücretsiz ama önce /app üyeliği → sitede teşhise giden HER bağ (düğmeler + metin içi bağlar;
+# şef "teşhis tek kapıdan") K7 akışı /m/app?teshis=1'e (sondaki "/" yok: trailingSlash:false yönlendirmesi olmasın). Bağ metni aynı.
 # /m/teshis sayfası şimdilik kalır (içerik kaybı 0).
 TESHIS_HEDEF = "/m/app?teshis=1"
 
 
 def teshis_hedef(h):
-    def deg(m):
-        tag = m.group(0)
-        sinif = re.search(r'class="([^"]*)"', tag)
-        if sinif and re.search(r"(?<![\w-])(pill|m-dugme)(?![\w-])", sinif.group(1)):
-            return re.sub(r'href="/m/teshis/[^"]*"', f'href="{TESHIS_HEDEF}"', tag)
-        return tag
-    return re.sub(r'<a\b[^>]*href="/m/teshis/[^"]*"[^>]*>', deg, h)
+    return re.sub(r'(<a\b[^>]*)href="/m/teshis/[^"]*"', lambda m: m.group(1) + f'href="{TESHIS_HEDEF}"', h)
 
 
 def hizlandir(h):
