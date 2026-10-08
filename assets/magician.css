@@ -705,3 +705,25 @@ html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
    Üst çubuk: mürekkep 22×22 = anthropic işaret yüksekliği (WebKit 390: A\\ 22 px); kutu 36,67×29,33, mürekkep sol kenarı bağın sol kenarında, dikeyde ortalı */
 .m-ucgen svg{display:block;flex:none;width:36.667px;height:29.333px;margin-left:-14.667px;position:relative;top:-3.667px}
 .m-alt-marka.m-ucgen svg{width:40px;height:32px;margin-left:-16px;top:-4px}
+
+/* ── derin yan yana (denetçi 8 Eki · şef) · ölçüm: WebKit 390×844, iPhone kimliği, anthropic.com · /news · /news/claude-opus-4-1 ──
+   Yazı tipi kararı (kullanıcı 7 Eki "system font ve fixed çeşit, iphone gibi olsun"): anthropic Sans → SF (-apple-system), Serif → iOS sistem serif'i */
+:root{--m-serif:ui-serif,"New York",Georgia,serif}
+/* ana sayfa (anthropic.com) */
+.m-hero h1{font:700 40.293877px/44.323265px var(--m-sans)}                                   /* A6 · Sans 40,29/44,32 700 */
+.m-hero-alt p.alt{max-width:none;font:400 24px/33.6px var(--m-serif)}                        /* A7 · Serif 24/33,6 */
+.m-kart-p{font:400 18px/25.2px var(--m-serif)}                                               /* kart açıklaması · Serif 18/25,2 */
+.m-menu-liste>li>a,.m-menu-liste>li>.m-acilir-bas{font:600 24px/33.6px var(--m-sans)}        /* A9 · menü satırı Sans 24/33,6 600 */
+.m-giris{flex-direction:row;align-items:center;gap:.3em;font:400 15px/15px var(--m-sans)}    /* A10 · "Log in to Claude" tek satır 15/15 */
+.m-giris small{font:400 15px/15px var(--m-sans);opacity:1}
+.m-giris small::before{content:"· "}
+/* /news (→ /m/robots) */
+.m-menu.h-menu .m-menu-liste>li>a,.m-menu.h-menu .m-menu-liste>li>.m-acilir-bas{font:600 23px/27.6px var(--m-sans)}   /* menü satırı 23/27,6 600 */
+.m-haber-ust h1,.m-n-h1{font:700 32px/35.2px var(--m-sans)}                                 /* B2 · H1 32/35,2 */
+.m-n-one-bas{font:600 23px/27.6px var(--m-sans)}                                             /* B4 · öne çıkan başlık 23/27,6 600 */
+.m-n-yan-bas{font:600 17px/20.4px var(--m-sans)}                                             /* yan başlık 17/20,4 600 */
+.m-n-meta .m-n-konu,.m-n-meta .m-n-tarih{font:500 14px/16.8px var(--m-sans)}                 /* B5 · üst bilgi 14/16,8 500 */
+.m-n-one .m-n-govde,.m-n-yan .m-n-govde{font:400 15px/21px var(--m-serif)}                   /* B6 · kart özeti Serif 15/21 */
+/* makale (→ /m/vaka) */
+.m-yazi .hero h1{font:700 32px/35.2px var(--m-sans)}                                          /* C2 · H1 32/35,2 ortalı */
+.m-yazi-govde p,.m-yazi-govde li,.m-yazi-giris p:not(.vaka-lejant){font:400 17px/26.35px var(--m-serif)}   /* C3 · gövde Serif 17/26,35 */
