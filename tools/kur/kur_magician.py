@@ -1866,11 +1866,11 @@ def log_kanit(h, hedef):
 # alınan site (cobratate). Araç listesinde adı taşıyan dosya satırı sayfanın kendi "adı gizli" kuralına geçer (listede satırı yok, yalnız o sayıya
 # girer): betik ve "listede" sayısı aynı adet düşer, "adı gizli" aynı adet artar, toplam değişmez. Metin + betik dizgisi (sözlük) + öznitelik.
 AD_KALDIR = [(re.compile(r"\s*\+\s*cobratate(?=\s*\+)", re.I), ""), (re.compile(r"\bCobratate (\w)"), lambda m: m.group(1).upper()),
-             (re.compile(r"\bcobratate\s+", re.I), ""), (re.compile(r"\bbekirzade\s+", re.I), "")]
+             (re.compile(r"\bcobratate\s+", re.I), "")]
 AD_SATIR = re.compile(r'<tr data-a><td>(?:<code class="m-kod">)?cobratate-[^<]*(?:</code>)?</td><td>\d+</td></tr>', re.I)
 AD_SATIR_SAYI = {   # sayfa → (adet, [(eski, yeni) …]) · sayılar sayfanın kendi cümlesinden, adet satır sayımından
     "m/robots/araclar-listesi/index.html": 4, "m/robots/araclar/index.html": 4}
-ORTULU_AD = re.compile(r"cobratate|bekirzade", re.I)
+ORTULU_AD = re.compile(r"cobratate", re.I)
 
 
 def _sayi_degis(h, n):
