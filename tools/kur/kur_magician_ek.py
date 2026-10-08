@@ -202,6 +202,17 @@ def yazi_govde(par, ad, beyin=False):
         p_ = oge(hero, gir_desen, m.start())
         giris.append(p_)
         hero_ust = hero_ust.replace(p_, "", 1)
+    giris_kap = "div"
+    if ad.startswith("m/cevap/"):
+        # son bağımsız tur 11 (şef 8 Eki): açıklama görselden sonra, vaka düzeni (kur_magician 6894e586): h1 → görsel → giriş → açıklama.
+        # Nabız canlıdaki gibi açıklama çipinde: canlı betik "her <section>'ın son çipi" kuralıyla (değişmez) → hero kabı div, giriş + açıklama kabı section
+        aciklama = oge(hero_ust, r'<p class="aciklama"')
+        hero_ust = hero_ust.replace(aciklama, "", 1)
+        giris.append(aciklama)
+        if not (hero_ust.startswith('<section class="hero"') and hero_ust.endswith("</section>")):
+            raise Dur(f"cevap hero section biçimi beklenmedik: {ad}")
+        hero_ust = '<div class="hero"' + hero_ust[len('<section class="hero"'):-len("</section>")] + "</div>"
+        giris_kap = "section"
     medya = MEDYA
     if beyin:   # beyin: görsel yuvasına sayfanın kendi sahnesi (canlı tuval), referanstaki görsel yerinde
         sahne = next(b for b in kalan if b.startswith('<section class="sahne"'))
@@ -232,7 +243,7 @@ def yazi_govde(par, ad, beyin=False):
   </div>
   <div class="m-yazi-kap m-yazi-govde-kap">
     {medya}
-    <div class="m-yazi-giris">{"".join(giris)}</div>
+    <{giris_kap} class="m-yazi-giris">{"".join(giris)}</{giris_kap}>
     <div class="m-yazi-govde">{"".join(kalan)}</div>
   </div>
   {alt}
