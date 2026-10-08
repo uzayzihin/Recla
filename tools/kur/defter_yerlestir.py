@@ -24,10 +24,10 @@ def yerlestir(doc, kip, bolum=None):
     bolum = bolum if bolum is not None else K.defter_html(kip)
     doc = BOLUM.sub("", doc)
     if kip == "tam":
-        capa = '<div class="hk-gunler" data-hk-gunler>'
-        if doc.count(capa) != 1:
-            raise SystemExit("robots/hareket: çapa %d kez (1 beklenir). YAZILMADI" % doc.count(capa))
-        return doc.replace(capa, bolum + capa, 1)
+        capa = re.findall(r'<div class="hk-gunler"[^>]*>', doc)          # öznitelikler dala göre değişir (main · magician)
+        if len(capa) != 1:
+            raise SystemExit("robots/hareket: çapa %d kez (1 beklenir). YAZILMADI" % len(capa))
+        return doc.replace(capa[0], bolum + capa[0], 1)
     bas = doc.find('id="hareket" data-hk data-hk-kip="ozet"')
     son = doc.find('</a></p></section>', bas)
     if bas < 0 or son < 0:
