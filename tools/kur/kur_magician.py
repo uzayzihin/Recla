@@ -1940,7 +1940,8 @@ def ad_donustur(h, hedef):
             return AD_OZNITELIK.sub(lambda m_: m_.group(1) + _ad_uygula(m_.group(2), en_k if m_.group(1) == 'data-en="' else
                                                                             (tr_k if m_.group(1) == 'data-tr="' else sayfa_k)) + m_.group(3), p_)
         return _ad_uygula(p_, sayfa_k)
-    return "".join(bir(p_) for p_ in parca)
+    h = "".join(bir(p_) for p_ in parca)
+    return re.sub(r'<code class="m-kod">(kaynak sayfa|source page)</code>', r"\1", h)   # adres yerine adsız yazı: kod biçimi kalkar
 
 
 def son_adim(h, hedef):
