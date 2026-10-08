@@ -1001,7 +1001,7 @@ def kod_parcala(m):
 # 2 sahne görseli: beyin-sahne.png → kayıpsız WebP (piksel farkı 0; 67 KB → 28 KB), boyut öznitelikleri aynı
 # 3 magician.css satır içi (aynı yerde, aynı sırada → kademe aynı): kritik yolda ayrı istek + RTT yok
 # 4 sürüm: değişmez dosyalara içerik özeti ?v= → vercel.json bu sorguyla gelen isteğe 1 yıl immutable verir (sürümsüz canlı yollar etkilenmez)
-HIZ_SURUM = ["assets/magician.js", "beyin/beyin.js", "teshis/prototip-form.js", "beyin/beyin-sahne.webp"]
+HIZ_SURUM = ["assets/magician.js", "beyin/beyin.js", "teshis/prototip-form.js", "beyin/beyin-sahne.webp", "assets/olcum.js"]
 
 
 def _surum(yol):
@@ -1643,6 +1643,29 @@ def kitle_disi(h, hedef):
     return h
 
 
+# şef fişi #9 (ölçüm iskeleti · plan-anlik/20261008-OLCUM-ISKELET/01-ETIKET-VE-OZNITELIK.md): her /m sayfasına ölçüm etiketi; data-uc YOK
+# (gönderim 0: Vercel Analytics kullanıcı kararı bekliyor → olaylar yalnız window.__rcOlcum'a). Düğme yerleri adıyla (data-olay-yer).
+OLCUM_ETIKET = '<script defer src="/assets/olcum.js"></script>'
+
+
+def olcum_etiket(h, hedef):
+    if "<body" not in h or "/assets/olcum.js" in h:
+        return h
+    ara_ad = "cevap_alti" if (hedef.startswith("m/cevap/") or hedef == "m/cevaplar/index.html") else "kanit_alti"
+    ilk = True
+    def ara(m_):
+        nonlocal ilk
+        ad = ara_ad if ilk else "sayfa_sonu"   # danışmanlık vakasında ikinci kutu sayfa sonu
+        ilk = False
+        return f'<p class="m-cagri-ara" data-olay-yer="{ad}">'
+    h = re.sub(r'<p class="m-cagri-ara">', ara, h)
+    h = h.replace('<section class="son">', '<section class="son" data-olay-yer="sayfa_sonu">')
+    h = h.replace('<section class="m-yat-son">', '<section class="m-yat-son" data-olay-yer="sayfa_sonu">')
+    h = h.replace('<p class="m-hero-cta"><a class="m-dugme m-dugme-kil m-hero-dugme"', '<p class="m-hero-cta" data-olay-yer="hero"><a class="m-dugme m-dugme-kil m-hero-dugme"', 1)
+    h = re.sub(r'(<section class="m-kap m-once-ornek"[^>]*>.*?)<p class="m-hero-cta">', r'\1<p class="m-hero-cta" data-olay-yer="ornek_alti">', h, count=1, flags=re.S)
+    return h.replace("</body>", OLCUM_ETIKET + "\n</body>", 1)
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -1654,6 +1677,7 @@ def son_adim(h, hedef):
     h = cagri_ara(h, hedef) if hedef not in KITLE_DISI else h
     h = kitle_disi(h, hedef)
     h = dil_en(h, hedef)
+    h = olcum_etiket(h, hedef)
     return hizlandir(h)
 
 

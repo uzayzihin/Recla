@@ -52,7 +52,7 @@
   ],
   "headers": [
     {
-      "source": "/:yol(assets/magician\\.js|beyin/beyin\\.js|teshis/prototip-form\\.js|beyin/beyin-sahne\\.webp)",
+      "source": "/:yol(assets/magician\\.js|beyin/beyin\\.js|teshis/prototip-form\\.js|beyin/beyin-sahne\\.webp|assets/olcum\\.js)",
       "has": [{ "type": "query", "key": "v" }],
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
