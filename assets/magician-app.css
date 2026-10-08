@@ -546,3 +546,7 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-erisim-ust{margin:0 0 12px}
 .a-erisim-bos{margin:0 0 16px}
 .a-erisim-liste{margin:0 0 16px}
+/* Dil düğmesi (profil tabakası): site ile aynı TR · EN; seçili gri zemin */
+.a-dil-sec{display:inline-flex;gap:2px;margin:4px 8px;padding:2px;border-radius:9px;background:var(--a-alfa1)}
+.a-dil-sec button{min-width:44px;height:30px;padding:0 10px;border-radius:7px;font:600 13px/18px var(--a-sans);color:var(--a-ikincil)}
+.a-dil-sec button[aria-pressed="true"]{background:var(--a-zemin);color:var(--a-metin);box-shadow:0 0 0 .5px var(--a-cizgi)}

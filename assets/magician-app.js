@@ -267,15 +267,20 @@
       b.addEventListener("click", function () { b.remove(); liste.slice(sinir).forEach(function (x) { w.appendChild(yaz(el("span", "a-cip"), x)); }); }); w.appendChild(b); }
   }
   function satirListe(k) { var ul = el("ul", "a-evre-liste"); k.appendChild(ul); return ul; }
-  function robotAdi(r) { return r.yeni_ad || r.ad; }   // şef 8 Eki: aynı robot her yerde aynı ad (yeni_ad); eski İngilizce ders adı yalnız Kaynak İzi'nde
+  // İKİ DİL (kullanıcı 9 Eki "TR /EN olarak olcak zaten uygulama"; şef): TR = Türkçe adlar · EN = fabrika/KIB adı birebir (*_en). Dil = site ile aynı (localStorage "rc-dil", <html lang>)
+  function en() { return document.documentElement.lang === "en"; }
+  function hAd(h) { return (en() && h.ad_en) || h.ad; }
+  function hKonum(h) { return en() ? (h.konum_en || null) : h.konum; }
+  function evAd(e) { return (en() && e.evre_ad_en) || e.evre_ad; }
+  function robotAdi(r) { return (en() && r.ad_en) || r.yeni_ad || r.ad; }   // EN: ham ad (araç adı geçiyorsa yok → Türkçe)   // şef 8 Eki: aynı robot her yerde aynı ad (yeni_ad); eski İngilizce ders adı yalnız Kaynak İzi'nde
   function robotSatiri(ul, id, sira) {
     var r = V.robot_kartlari[id]; if (!r) return; var li = el("li"), b = el("button", "a-evre-satir a-h-robot"); b.type = "button"; b.setAttribute("data-h-kart", id);
     b.appendChild(el("span", "a-evre-kod", id)); var m = el("span", "a-h-robot-metin"); m.appendChild(el("span", "a-h-robot-ad", robotAdi(r)));
     if (sira || (r.sira && r.sira.sirasiz)) m.appendChild(el("span", "a-h-sirasiz", etiket("sıra derste yok")));
     b.appendChild(m); li.appendChild(b); ul.appendChild(li);
   }
-  function hizmetAdi(id) { var h = V.hizmetler.filter(function (x) { return x.id === id; })[0]; return h ? h.ad : id; }
-  function projeAdi(p) { return p.ad || p.hizmetler.map(hizmetAdi).join(" · "); }   // hizmetler.json proje adı (şef kararı 8 Eki gece); yoksa hizmet adlarının birleşimi
+  function hizmetAdi(id) { var h = V.hizmetler.filter(function (x) { return x.id === id; })[0]; return h ? hAd(h) : id; }
+  function projeAdi(p) { return (!en() && p.ad) || p.hizmetler.map(hizmetAdi).join(" · "); }   // TR: hizmetler.json proje adı · EN: KIB hizmet adlarının birleşimi   // hizmetler.json proje adı (şef kararı 8 Eki gece); yoksa hizmet adlarının birleşimi
   function hizmetDurum(h) { return h.robotlar.length ? h.robotlar.length + " robot" : (h.durum_gorunen || h.eslesme.durum); }   // durum_gorunen (null ise robot sayısı)
   function evreSayisi(p) { return p.hatlar.reduce(function (t, h) { return t + h.evreler.length; }, 0); }
   function bedel(k, h) {   // anlaşma md. 6-7 · rakam yok (md. 8 son aşama fiyatı YOK)
@@ -323,7 +328,7 @@
     });
     var hb2 = el("div"); ek.appendChild(hb2); baslik(hb2, "Hizmetler"); var hl = el("ul", "a-pl-liste"); ek.appendChild(hl);
     V.hizmetler.forEach(function (h) {
-      satir(hl, h.ad, [KAMPUS[h.kampus], h.konum, hizmetDurum(h)].filter(Boolean).join(" · "), ["data-h-hizmet", h.id]);
+      satir(hl, hAd(h), [KAMPUS[h.kampus], hKonum(h), hizmetDurum(h)].filter(Boolean).join(" · "), ["data-h-hizmet", h.id]);
     });
   }
 
@@ -334,11 +339,11 @@
     var oz = k.appendChild(el("p", "a-h-ozet", evreSayisi(p) + " evre · " + p.robot_sayisi + " robot"));
     if (ss(AKIS_BAS) === p.id) { oz.appendChild(d.createTextNode(" ")); oz.appendChild(durumCip("in review")); }   // B1: başlatılan proje aynı akışta Onayında
     baslik(k, "Hizmetler"); var w = el("div", "a-h-cipler"); k.appendChild(w);
-    hs.forEach(function (h) { var b = el("button", "a-cip a-h-cip-dugme", h.ad); b.type = "button"; b.setAttribute("data-h-hizmet", h.id); w.appendChild(b); });
+    hs.forEach(function (h) { var b = el("button", "a-cip a-h-cip-dugme", hAd(h)); b.type = "button"; b.setAttribute("data-h-hizmet", h.id); w.appendChild(b); });
     bedel(k, hs.length === 1 ? hs[0] : null);
     baslik(k, "İş"); hs.forEach(function (h) {
-      var a = el("div", "a-h-is"); a.appendChild(el("b", null, h.ad)); if (h.baslik && h.baslik !== h.ad) a.appendChild(el("span", "a-h-alt", h.baslik));
-      if (h.is_ozeti) a.appendChild(yaz(el("p", "a-h-alt"), h.is_ozeti)); else if (h.kaynak_izi && h.kaynak_izi.alinti && h.kaynak_izi.tur !== "ADI") { var q = el("q", "a-h-q"); yaz(q, h.kaynak_izi.alinti); a.appendChild(q); }   // alıntı yerine Türkçe iş özeti; alıntı yalnız Kaynak İzi çipinde
+      var a = el("div", "a-h-is"); a.appendChild(el("b", null, hAd(h)));
+      if (en() && h.alinti_en) { var q = el("q", "a-h-q"); yaz(q, h.alinti_en); a.appendChild(q); } else if (h.is_ozeti) a.appendChild(yaz(el("p", "a-h-alt"), h.is_ozeti));   // EN: KIB alıntısı birebir · TR: iş özeti   // alıntı yerine Türkçe iş özeti; alıntı yalnız Kaynak İzi çipinde
       if (h.kaynak_izi && h.kaynak_izi.kimlik) cipSatiri(a, [h.kaynak_izi.kimlik]);
       k.appendChild(a); });
     var sis = [], ara = []; hs.forEach(function (h) { h.sistemler.forEach(function (x) { if (sis.indexOf(x) < 0) sis.push(x); }); h.araclar.forEach(function (x) { if (ara.indexOf(x) < 0) ara.push(x); }); });
@@ -347,9 +352,9 @@
     baslik(k, "Robotlar"); canliSatirlar(k);
     baslik(k, "Evreler");
     p.hatlar.forEach(function (hat) {
-      var hb = el("div", "a-h-hat"); hb.appendChild(el("b", null, KAMPUS[hat.hat])); yaz(hb.appendChild(el("p", "a-h-alt")), V.ana_sira[hat.hat]); k.appendChild(hb);
+      var hb = el("div", "a-h-hat"); hb.appendChild(el("b", null, KAMPUS[hat.hat])); yaz(hb.appendChild(el("p", "a-h-alt")), ((en() && V.ana_sira_en) || V.ana_sira)[hat.hat]); k.appendChild(hb);
       hat.evreler.forEach(function (ev) {
-        var e = el("section", "a-h-evre"); var eb = el("div", "a-h-evre-bas"); eb.appendChild(el("span", "a-evre-no", String(ev.evre_sira + 1))); eb.appendChild(el("span", null, ev.evre_ad)); e.appendChild(eb);
+        var e = el("section", "a-h-evre"); var eb = el("div", "a-h-evre-bas"); eb.appendChild(el("span", "a-evre-no", String(ev.evre_sira + 1))); eb.appendChild(el("span", null, evAd(ev))); e.appendChild(eb);
         ev.adimlar.forEach(function (ad) { e.appendChild(el("div", "a-h-adim", "Adım " + ad.adim)); var ul = satirListe(e); ad.robotlar.forEach(function (r) { robotSatiri(ul, r.id, r.sirasiz); }); });
         k.appendChild(e);
       });
@@ -359,11 +364,11 @@
 
   function hizmetCiz(id) {   // hizmet = kalıcı motor (md. 3): projeler arası ortak
     var h = V.hizmetler.filter(function (x) { return x.id === id; })[0], k = d.querySelector("[data-h-hizmet-kap]"); if (!h || !k) return; k.textContent = ""; k.scrollTop = 0;
-    k.appendChild(el("h2", "a-proje-h1 a-h-h1", h.ad));
-    k.appendChild(el("p", "a-h-ozet", [KAMPUS[h.kampus], h.konum].filter(Boolean).join(" · ")));
-    var metinVar = (h.baslik && h.baslik !== h.ad) || h.is_ozeti || (h.kaynak_izi && h.kaynak_izi.alinti && h.kaynak_izi.tur !== "ADI");
-    if (metinVar) { var a = el("div", "a-h-is"); if (h.baslik && h.baslik !== h.ad) a.appendChild(el("span", "a-h-alt", h.baslik));
-      if (h.is_ozeti) a.appendChild(yaz(el("p", "a-h-alt"), h.is_ozeti)); else if (h.kaynak_izi.alinti && h.kaynak_izi.tur !== "ADI") { var q = el("q", "a-h-q"); yaz(q, h.kaynak_izi.alinti); a.appendChild(q); }
+    k.appendChild(el("h2", "a-proje-h1 a-h-h1", hAd(h)));
+    k.appendChild(el("p", "a-h-ozet", [KAMPUS[h.kampus], hKonum(h)].filter(Boolean).join(" · ")));
+    var metinVar = (en() && h.alinti_en) || (!en() && h.is_ozeti);
+    if (metinVar) { var a = el("div", "a-h-is");
+      if (en()) { var q = el("q", "a-h-q"); yaz(q, h.alinti_en); a.appendChild(q); } else a.appendChild(yaz(el("p", "a-h-alt"), h.is_ozeti));
       if (h.kaynak_izi.kimlik) cipSatiri(a, [h.kaynak_izi.kimlik]); k.appendChild(a); }
     else if (h.kaynak_izi && h.kaynak_izi.kimlik) { var oz = k.querySelector(".a-h-ozet"), c0 = cip(h.kaynak_izi.kimlik); if (oz && c0) { oz.appendChild(d.createTextNode(" ")); oz.appendChild(c0); } }   // bağımsız 3. tur: metinsiz kutu yok, çip başlık satırında
     var pl = V.projeler.filter(function (p) { return p.hizmetler.indexOf(h.id) >= 0; });
@@ -373,14 +378,16 @@
     baslik(k, "Robotlar"); var rl = satirListe(k); h.robotlar.forEach(function (x) { robotSatiri(rl, x); });
     baslik(k, "Sistemler"); if (h.sistemler.length) { var sl = satirListe(k); h.sistemler.forEach(function (x) { robotSatiri(sl, x); }); } else k.appendChild(el("p", "a-h-bos", US));
     baslik(k, "Araçlar"); if (h.araclar.length) cipler(k, h.araclar, 18); else k.appendChild(el("p", "a-h-bos", US));
-    baslik(k, "Evreler"); if (h.evreler.length) { var el2 = satirListe(k); h.evreler.forEach(function (ev) { var li = el("li", "a-evre-satir"); li.appendChild(el("span", "a-evre-kod", KAMPUS[ev.hat].split(" ").map(function (w) { return w[0]; }).join("") + " " + (ev.evre_sira + 1))); li.appendChild(el("span", null, ev.evre_ad)); el2.appendChild(li); }); } else k.appendChild(el("p", "a-h-bos", US));
+    baslik(k, "Evreler"); if (h.evreler.length) { var el2 = satirListe(k); h.evreler.forEach(function (ev) { var li = el("li", "a-evre-satir"); li.appendChild(el("span", "a-evre-kod", KAMPUS[ev.hat].split(" ").map(function (w) { return w[0]; }).join("") + " " + (ev.evre_sira + 1))); li.appendChild(el("span", null, evAd(ev))); el2.appendChild(li); }); } else k.appendChild(el("p", "a-h-bos", US));
   }
 
-  function kartCiz(id) {   // robot kartı = fabrika şablonu cizCekmece() alanları + canlı istatistik (md. 9); kartlar.json varsa iki katman (patron açık · "Ayrıntı" katlı)
+  function adimAdi(tr) { var x = Object.keys(V.robot_kartlari).map(function (k) { return V.robot_kartlari[k]; }).filter(function (y) { return y.yeni_ad === tr; })[0]; return x ? robotAdi(x) : tr; }
+  var sonKart = null;
+  function kartCiz(id) { sonKart = id;   // robot kartı = fabrika şablonu cizCekmece() alanları + canlı istatistik (md. 9); kartlar.json varsa iki katman (patron açık · "Ayrıntı" katlı)
     var r = V.robot_kartlari[id], k = d.querySelector("[data-h-kart-kap]"); if (!r || !k) return; k.textContent = "";
     var iki = !!r.kart_katman;   // robot adları işçisi kartlar.json (şef fişi 8 Eki akşam; ROBOT-ADLARI-SONUC.md EK İŞ K1/K3)
     var et = el("span", "a-h-et"); et.appendChild(el("span", "a-h-kod", r.id)); et.appendChild(d.createTextNode(" · " + (iki ? r.tur_etiketi : (r.tur || "belirsiz")) + (r.insan ? " · İNSAN anı" : ""))); k.appendChild(et);
-    k.appendChild(el("h2", "a-h-kart-ad", iki ? r.baslik : robotAdi(r))); k.appendChild(yaz(el("p", "a-h-kart-is"), r.is));
+    k.appendChild(el("h2", "a-h-kart-ad", iki && !en() ? r.baslik : robotAdi(r))); k.appendChild(yaz(el("p", "a-h-kart-is"), r.is));
     var c = el("div", "a-h-alan a-h-canli"); c.appendChild(el("span", "a-h-et", "Canlı")); k.appendChild(c);
     var yer = el("p"); if (iki) yer.textContent = r.yer_satiri; else { yer.appendChild(el("span", "a-evre-no", String(r.evre_sira + 1))); yer.appendChild(d.createTextNode(KAMPUS[r.hat] + " · " + r.evre_ad + " · Adım " + r.adim)); } c.appendChild(yer);   // iki katmanda ders başlığı yalnız Kaynak İzi'nde
     canliSatirlar(c, true, true);   // tekrar denetimi X9: kartta boş durum cümlesi yok (üst ekran söylüyor)
@@ -406,7 +413,7 @@
     function bosOzet(kk) { var bos = bosAlan; bosAlan = null; if (bos.length) { var ua = el("div", "a-h-alan a-h-us"); ua.appendChild(el("span", "a-h-et", US)); ua.appendChild(el("p", "a-h-bos", bos.join(" · "))); kk.appendChild(ua); } }
     if (iki) {   // patron katmanı açık: ne yapar (üstte) · Verdiği · İşi bitti ölçütü · Para · Adımlar; çalışan katmanı katlı "Ayrıntı" (başlık: ROBOT-ADLARI-SONUC.md:193 K3, copy onayı şefte)
       bosAlan = []; alan(k, "Verdiği", r.verir); alan(k, "İşi bitti ölçütü", r.bitti_olcutu); para(k);
-      if (r.ic_adimlar && r.ic_adimlar.length) alan(k, "Adımlar", r.ic_adimlar); bosOzet(k);
+      if (r.ic_adimlar && r.ic_adimlar.length) alan(k, "Adımlar", r.ic_adimlar.map(adimAdi)); bosOzet(k);
       var ay = el("details", "a-h-ayrinti"), as = el("summary", null, "Ayrıntı"), ak = el("div", "a-h-ayrinti-ic"); ay.appendChild(as); ay.appendChild(ak); k.appendChild(ay);
       bosAlan = []; ayrintiAlanlari(ak); bosOzet(ak);
       if (r.iz_kodlari && r.iz_kodlari.length) cipSatiri(ak, r.iz_kodlari);   // şef 8 Eki: robotun Kaynak İzi kodu katın içinde son satır (mevcut çip biçimi)
@@ -453,7 +460,7 @@
         V.gruplar.slice().sort(function (a, b) { return a.sira - b.sira; }).forEach(function (gp) {
           var rs = tum.filter(function (r) { return r.gorunum === "robot" && r.grup_sira === gp.sira; }).sort(function (a, b) { return (a.grupta_sira || 99) - (b.grupta_sira || 99); }); if (!rs.length) return;
           var gr = el("div", "a-sayfa-grup"); gr.appendChild(el("div", "a-grup-bas", gp.ad));
-          rs.forEach(function (r, n) { var b = satirYap(r, r.yeni_ad, r.para_alt_satir && r.para_alt_satir !== gp.ad ? r.para_alt_satir : null); if (n >= ILK && r.id !== seciliRobot) b.hidden = true; gr.appendChild(b); });
+          rs.forEach(function (r, n) { var b = satirYap(r, robotAdi(r), r.para_alt_satir && r.para_alt_satir !== gp.ad ? r.para_alt_satir : null); if (n >= ILK && r.id !== seciliRobot) b.hidden = true; gr.appendChild(b); });
           if (rs.length > ILK && [].some.call(gr.querySelectorAll("[data-robot-sec]"), function (x) { return x.hidden; })) { var tm = el("button", "a-sayfa-satir a-iki-uc a-ic-tumu"); tm.type = "button"; tm.setAttribute("data-ic-tumu", ""); tm.appendChild(el("span", null, "Tümü")); gr.appendChild(tm); }
           liste.appendChild(gr); });
       } else ["SM", "AA"].forEach(function (h) {
@@ -642,6 +649,15 @@
       sira.forEach(function (n) { var li = l.querySelector('[data-erisim="' + n + '"]'); if (li) l.appendChild(li); });
       l.hidden = !sira.length; if (bos) bos.hidden = !!p; }); }
   var gitErisim = git; git = function (ad, robot) { gitErisim(ad, robot); if (ad === "baglantilar") erisimCiz(); };
+  // Dil düğmesi (profil tabakası; site ile aynı "rc-dil" anahtarı ve TR · EN düğmeleri): adlar ve evreler dile göre; açık ekran yeniden çizilir
+  function dilUygula(l) { l = l === "en" ? "en" : "tr"; d.documentElement.lang = l;
+    [].forEach.call(d.querySelectorAll("[data-dil]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-dil") === l ? "true" : "false"); });
+    try { localStorage.setItem("rc-dil", l); } catch (e) {}
+    if (!V) return; var e = suAnki(), id = d.body.getAttribute("data-h-id");
+    if (e === "projeler") projelerCiz(); else if (e === "proje") projeCiz(id); else if (e === "hizmet") hizmetCiz(id);
+    if (sonKart && d.querySelector('[data-sayfa="kart"]:not([hidden])')) kartCiz(sonKart); }
+  d.addEventListener("click", function (e) { var b = e.target.closest("[data-dil]"); if (b) dilUygula(b.getAttribute("data-dil")); });
+  (function () { var l = "tr"; try { l = localStorage.getItem("rc-dil") || "tr"; } catch (e) {} if (l === "en") dilUygula("en"); })();
   // yeni ekran "Aktif İşler": teşhis yapılmadıysa ilk satır teşhise götürür (claude.ai "Jump back in" satırı biçimi)
   (function () { var l = d.querySelector("[data-aktif-ana-liste]"); if (!l || ss(AKIS)) return; var li = d.createElement("li"), b = d.createElement("button"); b.type = "button"; b.className = "a-son-oge"; b.setAttribute("data-git", "teshis");
     b.innerHTML = '<span class="a-son-simge"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 6v4l2.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="a-son-metin"><span class="a-son-ad">Alıcı Kaçağı Teşhisi</span><span class="a-son-alt">On beş dakikalık ücretsiz teşhisi al</span></span>';
