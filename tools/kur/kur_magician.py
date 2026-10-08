@@ -1860,21 +1860,42 @@ def log_kanit(h, hedef):
     return h
 
 
-# şef ACİL 8 Eki (kullanıcı "acil düzellt bu hatayı"): görünür sayfalarda başka bir markanın/kişinin adı. Kayıt değişmez (Authenticity):
-# kaynak veri ve kayıt dokunulmaz, yalnız basılan metinde ad mevcut maske kalıbıyla (████, m-maske) örtülür — log satırlarında zaten kullanılan
-# kalıp. Metin, betik içi dizgi ve öznitelik değerleri (title/meta/og) dahil; büyük-küçük harf duyarsız. Sayımda canlı tarafa aynı örtü.
-ORTULU_AD = re.compile(r"cobratate", re.I)
+# şef ACİL 8 Eki + KULLANICI KURALI (birebir: "hayır geçmesin yok et cobrate gibi özel isim şahıs ve kurum kalıntılarını · sdece Yusuf İslam
+# Aydın şahsı ve Pcs Yazılım Organizasyon Limited Şirketi kurumu olmalı"): görünür metinden ad TAMAMEN kalkar (maske değil), cümle adsız okunur.
+# Kaynak kayıt (git/defter/veri) değişmez; yalnız basılan sayfa. Kapsam (şef): şahıs (kurucu hariç) · iş ortağı/firma (bekirzade vb.) · referans
+# alınan site (cobratate). Araç listesinde adı taşıyan dosya satırı sayfanın kendi "adı gizli" kuralına geçer (listede satırı yok, yalnız o sayıya
+# girer): betik ve "listede" sayısı aynı adet düşer, "adı gizli" aynı adet artar, toplam değişmez. Metin + betik dizgisi (sözlük) + öznitelik.
+AD_KALDIR = [(re.compile(r"\s*\+\s*cobratate(?=\s*\+)", re.I), ""), (re.compile(r"\bCobratate (\w)"), lambda m: m.group(1).upper()),
+             (re.compile(r"\bcobratate\s+", re.I), ""), (re.compile(r"\bbekirzade\s+", re.I), "")]
+AD_SATIR = re.compile(r'<tr data-a><td>(?:<code class="m-kod">)?cobratate-[^<]*(?:</code>)?</td><td>\d+</td></tr>', re.I)
+AD_SATIR_SAYI = {   # sayfa → (adet, [(eski, yeni) …]) · sayılar sayfanın kendi cümlesinden, adet satır sayımından
+    "m/robots/araclar-listesi/index.html": 4, "m/robots/araclar/index.html": 4}
+ORTULU_AD = re.compile(r"cobratate|bekirzade", re.I)
 
 
-def ad_maske(h, span=True):
+def _sayi_degis(h, n):
+    def d(e, y):
+        nonlocal h
+        h = h.replace(e, y)
+    d("betik 3911 · adı gizli 66", f"betik {3911 - n} · adı gizli {66 + n}")
+    d("3911 scripts · 66 with a hidden name", f"{3911 - n} scripts · {66 + n} with a hidden name")
+    d("Listede 4237 araç", f"Listede {4237 - n} araç"); d("4237 tools are listed by name", f"{4237 - n} tools are listed by name")
+    d("adı yayında olan 4237 aracın", f"adı yayında olan {4237 - n} aracın"); d("of the 4237 tools with a published name", f"of the {4237 - n} tools with a published name")
+    h = re.sub(r'(<span data-i18n="k96">)3911 araç(</span>)', rf"\g<1>{3911 - n} araç\2", h)
+    return re.sub(r'("k96": ")3911 (araç|tools)"', lambda m: f'{m.group(1)}{3911 - n} {m.group(2)}"', h)
+
+
+def ad_kaldir(h, hedef=""):
+    if hedef in AD_SATIR_SAYI:
+        h, n = AD_SATIR.subn("", h)
+        if n not in (0, AD_SATIR_SAYI[hedef]) and hedef == "m/robots/araclar-listesi/index.html":
+            raise Dur(f"ad satırı {n} ≠ {AD_SATIR_SAYI[hedef]}")
+        h = _sayi_degis(h, AD_SATIR_SAYI[hedef])
     if not ORTULU_AD.search(h):
         return h
-    parca = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)", h, flags=re.S)
-    def metin(p_):
-        if p_.startswith("<"):
-            return ORTULU_AD.sub("████", p_)   # öznitelik değeri / betik dizgisi: span konamaz, düz örtü
-        return ORTULU_AD.sub('<span class="m-maske">████</span>' if span else "████", p_)
-    return "".join(metin(p_) for p_ in parca)
+    for rx, y in AD_KALDIR:
+        h = rx.sub(y, h)
+    return h
 
 
 def son_adim(h, hedef):
@@ -1892,7 +1913,7 @@ def son_adim(h, hedef):
     h = dil_en(h, hedef)
     h = olcum_etiket(h, hedef)
     h = seo_uygula(h, hedef)
-    h = ad_maske(h)
+    h = ad_kaldir(h, hedef)
     return hizlandir(h)
 
 
