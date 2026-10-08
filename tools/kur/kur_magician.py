@@ -845,7 +845,12 @@ ALT_SAYFALAR = [   # (yol, satır başlığının alındığı bölüm, sayfadak
     ("hakkimizda", "hakkimizda", ["hakkimizda"]),
     ("teshis", None, ["son"]),          # form: satırda değil, her "teşhis" çağrısının hedefi
 ]
-TASINAN_CAPA = {"#teshis-formu": "/m/teshis/#teshis-formu", "/#geo": "/m/geo/", "/#misyon": "/m/misyon/"}
+TASINAN_CAPA = {"#teshis-formu": "/m/teshis/#teshis-formu", "/#geo": "/m/geo/", "/#misyon": "/m/misyon/",
+                # denetçi C1 · şef 8 Eki: prototip içindeki bağlantı prototipte kalır (canlının eski tasarımına çıkmaz) — yalnız prototipte karşılığı olan sayfalar
+                "/#teshis-formu": "/m/teshis/#teshis-formu", "/": "/m/", "/robots": "/m/robots/",
+                "/robots#organized": "/m/robots/sistemler/#organized", "/robots#optimized": "/m/robots/sistemler/#optimized",
+                "/robots#systemized": "/m/robots/sistemler/#systemized",
+                "/vaka/danismanlik-gorunurluk": "/m/vaka/danismanlik-gorunurluk/", "/hakkimizda": "/m/hakkimizda/"}
 
 
 # ── Kaynak İzi = canlı kod BİREBİR (kullanıcı 8 Eki 01:4x "TAMAMEN AYNINSIN ISTIYORUM CANLIDAKININ"; şef kararı) ──
