@@ -734,7 +734,7 @@ code.m-kod{font-family:ui-monospace,"SF Mono",SFMono-Regular,monospace;font-size
 html:root :is(.beyin-ust,.beyin-alt,.beyin-simdi,.beyin-dugme){font-family:var(--m-sans)}
 html:root:root:root .m-ek-canli :is(.adim .no,.adim .sayi,.cip,.dugme,.durum,.kutu .sayi,.lejant b,.sahne-alt,th,td[data-hal="z"]){font-family:var(--m-sans)}
 /* son tur KÜÇÜK (bulgu 15): kayıtlarda saat ve "saat yok" · yatırımcı karne harfleri ve "7 sistem · 236 kayıt" · sistemler robot adı satırı düz metin → sistem yazı tipi */
-html:root:root:root :is(.saatsiz,.zaman,.karne-lejant,.karne-cubuk,.robot-ad,svg text.sayi){font-family:var(--m-sans)}
+html:root:root:root :is(.saatsiz,.zaman,.karne-lejant b,.karne-cubuk>span,.robot-ad,svg text.sayi){font-family:var(--m-sans)}
 /* son tur ORTA (bulgu 8): hero'dan taşınan ipucu satırı teşhis formunun üstünde (formun ne istediğini söyler) */
 .m-ek-icerik>p.ne-olur{margin:12px 0 16px;font:400 15px/21px var(--m-sans);color:var(--m-soluk)}
 /* son tur ORTA (bulgu 9): /m/misyon = anthropic /company (yatırımcı · hakkımızda ile aynı ölçü): H1 32/35,2 700 sola · bölümler ince çizgiyle · gövde 16/21 */
