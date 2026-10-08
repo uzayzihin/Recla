@@ -1566,7 +1566,8 @@ SAYI_BAG = [
 # AA I85R6hkK :183-188): Clarity açılınca yanlış olacak iki çerez cümlesi + veri işleyen satırları (Clarity · Vercel Web Analytics, şef kararı)
 # + DNT cümlesi. Hukuk gövdesi yalnız TR (sözlük yok) → EN metin bu sayfalarda basılmaz. Konum hücresi ölçülmedi: "—".
 DNT_TR = "Tarayıcınız izleme ya da satma reddi sinyali gönderiyorsa seçim istenmez ve Clarity açılmaz."
-CLARITY_TR = "yalnız «İzin ver» seçilirse: tıklama, kaydırma ve oturum kaydı; form alanları gizlenir; reklam izni verilmez"
+# SM 9 Eki (bağımsız ölçüm f9233e62: "İzin ver" sonrası c.bing.com eşleme isteği, reklam depolama "denied" iken de): ölçülen olgu, yorum yok
+CLARITY_TR = "yalnız «İzin ver» seçilirse: tıklama, kaydırma ve oturum kaydı; form alanları gizlenir; reklam izni verilmez; ayrıca Microsoft'un Bing alanına bir eşleme isteği gider"
 VWA_TR = "sayfa ziyaretlerini çerez kullanmadan sayar; ayrıca onay istemez"
 HUKUK_CEREZ = [
     ("m/kvkk/index.html", "Reklam veya analitik amaçlı 3. taraf çerezleri yoktur.",
