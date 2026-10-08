@@ -243,6 +243,9 @@ ARAC += [
     (LL_, "tr", R(r"süreç otomasyonu ya da n8n kurulumu"), "süreç otomasyonu ya da otomasyon akışı kurulumu"),
     (LL_, "en", R(r"process automation or n8n workflows"), "process automation or automation workflows"),
     (LL_, "en", R(r"process automation or n8n setup"), "process automation or automation-flow setup"),
+    # Search Console = Google'ın site sahibi aracı (araç anlamında Google) → işlev adı; "Google tarafında/için" önde olduğundan "Google'ın" tekrar edilmez
+    (None, "tr", R(r"\bSearch Console'daki"), "Google'ın site sahibi panelindeki"), (None, "tr", R(r"\bSearch Console'un"), "site sahibi panelinin"),
+    (None, "en", R(r"\bin Search Console\b"), "in Google's site-owner console"), (None, "en", R(r"\bSearch Console's"), "the site-owner console's"),
     (MK, "tr", BAG(r"Google Ads'in dönüşüm ölçümü sayfası"), "Reklam platformunun dönüşüm ölçümü sayfası"),
     (MK, "en", BAG(r"Google Ads' page on conversion measurement"), "An ad platform's page on conversion measurement"),
     # hakkımızda altyapı satırları (veri işleyen bildirimi yalnız gizlilik/KVKK/koşullarda istisna; burada işlev adı) · AWS/Frankfurt kalır

@@ -2004,6 +2004,9 @@ def ad_donustur(h, hedef, dil=None):
                                                                             (tr_k if m_.group(1) == 'data-tr="' else sayfa_k)) + m_.group(3), p_)
         return _ad_uygula(p_, sayfa_k)
     h = "".join(bir(p_) for p_ in parca)
+    if "kaynak" in AD_KATEGORI:   # şef 9 Eki (2) (a) mekanik: BÜTÜN "okundu:"/"read:" kaynak izi bağlarının görünür yazısı adsız, href aynı
+        h = re.sub(r'(okundu: <a [^>]*>)(?:<code class="m-kod">)?[^<]*(?:</code>)?(</a>)', r"\1kaynak\2", h)
+        h = re.sub(r'(read: <a [^>]*>)(?:<code class="m-kod">)?[^<]*(?:</code>)?(</a>)', r"\1source\2", h)
     return re.sub(r'<code class="m-kod">(kaynak|source)</code>', r"\1", h)   # adres yerine adsız yazı: kod biçimi kalkar
 
 
