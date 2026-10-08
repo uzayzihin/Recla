@@ -47,6 +47,8 @@ ul{padding:0;list-style:none}
 .a-ust-bosluk{flex:1}
 .a-ikon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:8px;color:var(--a-ikincil)}
 button.a-ikon:active,.a-satir:active,.a-son-oge:active,.a-sayfa-satir:active{background:var(--a-ustune)}
+/* dokunma vurgusu (şef 8 Eki, site birebir: magician.css body -webkit-tap-highlight-color:transparent): ≡ div role=button (12dff289) button kuralının dışında kalıyordu */
+[data-cekmece-ac],[data-cekmece-x]{-webkit-tap-highlight-color:transparent}
 .a-ust-baslik{flex:1;min-width:0;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 8px;border-radius:8px;font:600 15px/20px var(--a-sans);color:var(--a-metin)}
 .a-ust-baslik span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 
