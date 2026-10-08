@@ -954,6 +954,37 @@ def kod_parcala(m):
     return out
 
 
+# ── hız (şef 8 Eki · kullanıcı "Hıphızlı site ol"): görünümü DEĞİŞTİRMEYEN son adım, iki üreteçte de (kur_magician_ek de çağırır) ──
+# 1 gsap: magician.js onu yalnız vitrin ([data-m-vitrin]) varsa kullanır; vitrin Recla Beyni'yle değişti → vitrinsiz sayfada 4 dosya ölü yük
+# 2 sahne görseli: beyin-sahne.png → kayıpsız WebP (piksel farkı 0; 67 KB → 28 KB), boyut öznitelikleri aynı
+# 3 magician.css satır içi (aynı yerde, aynı sırada → kademe aynı): kritik yolda ayrı istek + RTT yok
+# 4 sürüm: değişmez dosyalara içerik özeti ?v= → vercel.json bu sorguyla gelen isteğe 1 yıl immutable verir (sürümsüz canlı yollar etkilenmez)
+HIZ_SURUM = ["assets/magician.js", "beyin/beyin.js", "teshis/prototip-form.js", "beyin/beyin-sahne.webp"]
+
+
+def _surum(yol):
+    import hashlib
+    return hashlib.sha1((KOK / yol).read_bytes()).hexdigest()[:8]
+
+
+def hizlandir(h):
+    if "data-m-vitrin" not in h:
+        h = re.sub(r'<script src="/assets/gsap/[^"]+" defer></script>\n?', "", h)
+    h = h.replace('src="/beyin/beyin-sahne.png"', 'src="/beyin/beyin-sahne.webp"')
+    lnk = '<link rel="stylesheet" href="/assets/magician.css">'
+    if h.count(lnk) > 1:
+        raise Dur("magician.css bağı birden çok")
+    if lnk in h:
+        css = (KOK / "assets" / "magician.css").read_text(encoding="utf-8")
+        if "</style" in css:
+            raise Dur("magician.css içinde </style")
+        h = h.replace(lnk, '<style data-kaynak="assets/magician.css">' + css + "</style>", 1)
+    for yol in HIZ_SURUM:
+        for oz in ("src", "href"):
+            h = h.replace(f'{oz}="/{yol}"', f'{oz}="/{yol}?v={_surum(yol)}"')
+    return h
+
+
 def kod_sar(h):
     if "window.RC_KOD_KAYNAK" not in h:
         h = h.replace("</head>", "<script>window.RC_KOD_KAYNAK=" + json.dumps(KOD_KAYNAK) + "</script>\n</head>", 1)
@@ -1246,6 +1277,11 @@ def main():
     tr_t, en_t = f"{bugun.day} {AY_TR[bugun.month - 1]} {bugun.year}", f"{AY_EN[bugun.month - 1]} {bugun.day}, {bugun.year}"
     sayfalar = {y: re.sub(r"Last updated: [A-Z][a-z]+ \d{1,2}, \d{4}", "Last updated: " + en_t,
                           re.sub(r"Son güncelleme: \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ \d{4}", "Son güncelleme: " + tr_t, h)) for y, h in sayfalar.items()}
+    try:
+        sayfalar = {y: hizlandir(h) for y, h in sayfalar.items()}
+    except Dur as e:
+        print(f"DUR · {e}")
+        return 2
     degisen = [y for y, h in sayfalar.items() if not y.exists() or y.read_text(encoding="utf-8") != h]
     if sina:
         print(f"değişecek {len(degisen)}")
