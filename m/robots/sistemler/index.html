@@ -159,7 +159,7 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
     var is=el("span","hk-is"); is.appendChild(el("span","hk-r",ROBOT[r.robot][l==="en"?1:0]));
     is.appendChild(document.createTextNode(" "+(l==="en"?r.en:r.tr)+(r.pr?M[l].degisiklik+r.pr:"")));
     if(r.ozet){ is.appendChild(document.createTextNode(": ")); var oz=el("span",null,musteriYok(r.ozet)); oz.setAttribute("lang","tr"); is.appendChild(oz); }
-    if(r.kanit_yolu){ var ka=KANIT_AD[r.kanit_yolu], k=el("a","hk-kanit",ka?ka[l==="en"?1:0]:M[l].sayfa); k.href=r.kanit_yolu; is.appendChild(document.createTextNode(" ")); is.appendChild(k); }
+    if(r.kanit_yolu){ var ka=KANIT_AD[r.kanit_yolu], k=el("a","hk-kanit",ka?ka[l==="en"?1:0]:M[l].sayfa); k.href="/m"+r.kanit_yolu+"/"; is.appendChild(document.createTextNode(" ")); is.appendChild(k); }
     li.appendChild(is);
     var s=SONUC[r.sonuc]; li.appendChild(el("span","hk-sonuc "+s[2],s[l==="en"?1:0]));
     return li;

@@ -1155,6 +1155,9 @@ def main():
         print(f"DUR · {e}")
         return 2
     sayfalar = {y: capa_tasi(h) for y, h in sayfalar.items()}
+    # canlı hareket betiği kanıt bağını çalışma anında r.kanit_yolu'ndan kurar (/robots/<rol>/log) → prototip karşılığı (son tur AĞIR 2;
+    # /m/robots/hareket'teki ek üreteç düzeltmesinin aynısı: kur_magician_ek.HAREKET_BAG_M)
+    sayfalar = {y: h.replace('k.href=r.kanit_yolu;', 'k.href="/m"+r.kanit_yolu+"/";') for y, h in sayfalar.items()}
     # sohbet düğmesi (kullanıcı 8 Eki 03:2x "sağ altta Recla Asistan Robotu Chat bot vardı o olacak di mi aynı sembolle" · şef): bütün site
     # sayfalarında sağ altta, sembol kanonik robot logosu (marka/logo-ana/recla-logo-ana.svg ile bayt bayt aynı kopya; elle çizim 0)
     dugme = p["sohbet_dugme"].replace(UCGEN, ROBOT_IMG, 1)
