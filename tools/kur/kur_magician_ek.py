@@ -837,7 +837,7 @@ def say(kab):
         if not y.exists():
             rapor.append({"sayfa": "/" + hedef[:-10], "durum": "YOK"}); kayip += 1; continue
         # canlı tarafa da aynı ████ sarması (maske: metin aynı, yalnız span) — yoksa "(████)" sayımda bölünür
-        c, p = _say(maske((km.yatirimci_sayim if hedef == "m/yatirimci/index.html" else (lambda x: x))(km.kitle_disi_sayim(km.dugme_metin_sayim(km.onayli_metin(icerik_canli(t, kalip, beyin, kab[1], hedef), hedef)), hedef)))), _say(icerik_proto(y.read_text(encoding="utf-8")))   # onaylı metin + onaylı düğme metni: canlıya aynı değişiklik
+        c, p = _say(maske((km.yatirimci_sayim if hedef == "m/yatirimci/index.html" else (lambda x: x))(km.kitle_disi_sayim(km.dugme_metin_sayim(km.sayi_bag_sayim(km.onayli_metin(icerik_canli(t, kalip, beyin, kab[1], hedef), hedef), hedef)), hedef)))), _say(icerik_proto(y.read_text(encoding="utf-8")))   # onaylı metin + onaylı düğme metni: canlıya aynı değişiklik
         eksik = c["metin"] - p["metin"]
         fazla = p["metin"] - c["metin"]
         satir = {"sayfa": "/" + hedef[:-len("index.html")], "kalip": kalip, "kelime_canli": sum(c["metin"].values()), "kelime_proto": sum(p["metin"].values()),

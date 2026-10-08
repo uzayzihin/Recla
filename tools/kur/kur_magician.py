@@ -615,7 +615,33 @@ def robot_ozet(kr):
     ne_dd = oge(kr, r"<dd\b", kr.index(ne))
     ne_metin = re.sub(r"<small>.*?</small>", "", ne_dd[ne_dd.index(">") + 1:-len("</dd>")], flags=re.S)
     log = re.search(r'<dt data-alan="log".*?<a href="([^"]+)"', kr, re.S)
-    return {"id": kimlik, "ad": ad, "kosu": kosu, "tarih": tarih, "ne": ne_metin, "log": log.group(1) if log else "#" + kimlik}
+    return {"id": kimlik, "ad": ad, "kosu": kosu, "tarih": tarih, "ne": ne_metin, "log": kalici_capa(log.group(1), kosu) if log else "#" + kimlik}
+
+
+# şef 8 Eki (derin denetim 03-C satır 16): Satış ve Site robotunun günlük bağı yapım kaydı sayfasına gider (H1 32 · 361 koşu); robotun kendi
+# sayısı (31 · 48) o sayfadaki "… · N koşu (kalıcı robot kaydı)" bölümündedir (#kalici-kosular). Bağın yazısındaki sayı = bölümün sayısı ise
+# bağ o bölüme iner; sayı ve hedef aynı ölçümü gösterir. Bölüm sayıları robots/<yol>/kosular.json'dan (elle sayı 0).
+YAPIM_KAYDI = ("satis", "site")
+
+
+def _kalici_sayi(yol):
+    return len(json.loads((KOK / "robots" / yol / "kosular.json").read_text(encoding="utf-8"))["kosular"])
+
+
+def kalici_capa(href, metin):
+    m = re.fullmatch(r"/(?:m/)?robots/([a-z-]+)/log/?", href)
+    if not m or m.group(1) not in YAPIM_KAYDI:
+        return href
+    if not re.search(rf"(?<!\d){_kalici_sayi(m.group(1))} koşu", metin):
+        return href
+    return f"/m/robots/{m.group(1)}/log/#kalici-kosular"
+
+
+def kalici_capa_html(h):
+    """kadro kartlarındaki "koşu günlüğü · N koşu" bağı: aynı kural."""
+    def deg(m):
+        return m.group(1) + kalici_capa(m.group(2), re.sub(r"<[^>]+>", "", m.group(4))) + m.group(3) + m.group(4) + "</a>"
+    return re.sub(r'(<a [^>]*?href=")(/m/robots/(?:%s)/log/)("[^>]*>)(.*?)</a>' % "|".join(YAPIM_KAYDI), deg, h, flags=re.S)
 
 
 def haber_govde(hero, kalici, hk, kalan, imza=""):
@@ -665,7 +691,7 @@ def haber_govde(hero, kalici, hk, kalan, imza=""):
       <h2 class="m-n-liste-h2">{liste_bas}</h2>
       <div class="m-n-ara">{ARA_SVG}<input class="m-n-ara-kutu" type="search" placeholder="Ara" aria-label="Ara" data-m-ara></div>
     </div>
-    <ul class="m-n-liste" data-m-liste>{"".join(satir(r) for r in robotlar[5:15])}{"".join(satir(r, True) for r in robotlar[15:])}</ul>
+    <ul class="m-n-liste" data-m-liste>{"".join(satir(r) for r in robotlar[5:])}</ul>
     <p class="m-n-bos" data-m-ara-bos hidden>"<span data-m-ara-q></span>" için sonuç yok.</p>
     {ROBOTS_ALT_SATIR}
   </div>
@@ -1502,8 +1528,30 @@ VAAT_KALKAN = [
 ]
 
 
+# şef 8 Eki (kullanıcı "ver" · derin denetim 03-C satır 16 "sayı uyuşmazlıkları"): sayfadaki iki sayı tek ölçüme bağlanır, yeni cümle 0.
+# satış: canlı kaydın tarihli listesi 32 koşu = 17 çıktısız (sayfanın kendi satırı) + 15 çıktılı koşuda 18 çıktı (bir koşu 2, bir koşu 3);
+# "32 koşu · 18 çıktı" 32 − 18 = 14 diye okunuyordu. Sabit kesit sayacı "son 24 saatte" → "24 saatte" (ölçüm anı satırda yazılı; kardeş
+# satırlar zaten "7 günde"); JS ile canlı güncellenen sayaçlar (hareket s24/g7 · beyin) dokunulmaz.
+SAYI_BAG = [
+    ("m/robots/satis/log/index.html", ">32 koşu · 18 çıktı</span>", ">32 koşu · 15 koşuda 18 çıktı</span>",
+     ("32 koşu · 18 çıktı", "32 koşu · 15 koşuda 18 çıktı"), ("32 runs · 18 outputs", "32 runs · 18 outputs from 15 runs")),
+    ("m/robots/hareket/index.html", ">son 24 saatte (5 Ekim 17:58 ölçümü):</span>", ">24 saatte (5 Ekim 17:58 ölçümü):</span>",
+     ("son 24 saatte (5 Ekim 17:58", "24 saatte (5 Ekim 17:58"), ("in the last 24 hours (measured October 5", "in 24 hours (measured October 5")),
+    ("m/robots/kadro/index.html", ">Ne ölçtü: son 24 saatte 10 asistan", ">Ne ölçtü: 24 saatte 10 asistan",
+     ("Ne ölçtü: son 24 saatte 10 asistan", "Ne ölçtü: 24 saatte 10 asistan"), ("runs in the last 24 hours ·", "runs in 24 hours ·")),
+]
+
+
+def sayi_bag_sayim(h, hedef):
+    """içerik sayımında canlı tarafa aynı sayı bağı (görünür parça; sözlük sayıma girmez)."""
+    for y, parca, yerine, _, _ in SAYI_BAG:
+        if y == hedef and parca in h:
+            h = h.replace(parca, yerine, 1)
+    return h
+
+
 def vaat_kaldir(h, hedef):
-    for y, parca, yerine, tr_c, en_c in VAAT_KALKAN:
+    for y, parca, yerine, tr_c, en_c in VAAT_KALKAN + SAYI_BAG:
         if y != hedef:
             continue
         if h.count(parca) != 1:
@@ -1659,8 +1707,9 @@ def kitle_disi(h, hedef):
     return h
 
 
-# şef fişi #9 (ölçüm iskeleti · plan-anlik/20261008-OLCUM-ISKELET/01-ETIKET-VE-OZNITELIK.md): her /m sayfasına ölçüm etiketi; data-uc YOK
-# (gönderim 0: Vercel Analytics kullanıcı kararı bekliyor → olaylar yalnız window.__rcOlcum'a). Düğme yerleri adıyla (data-olay-yer).
+# şef fişi #9 (ölçüm iskeleti · plan-anlik/20261008-OLCUM-ISKELET/01-ETIKET-VE-OZNITELIK.md): her /m sayfasına ölçüm etiketi. Düğme yerleri
+# adıyla (data-olay-yer). 8 Eki: kullanıcı Vercel'de Analytics'i açtı ("bastım enable a") → data-uc="vercel" (olay + sayfa görüntüsü,
+# betik aynı kökenden /_vercel/insights/script.js).
 OLCUM_ETIKET = '<script defer src="/assets/olcum.js"></script>'
 
 
@@ -1789,6 +1838,7 @@ def son_adim(h, hedef):
     h = teshis_hedef(h)
     h = dugme_metin(h)
     h = log_kanit(h, hedef)
+    h = kalici_capa_html(h) if hedef == "m/robots/kadro/index.html" else h
     h = cagri_ara(h, hedef) if hedef not in KITLE_DISI else h
     h = kitle_disi(h, hedef)
     h = dil_en(h, hedef)
