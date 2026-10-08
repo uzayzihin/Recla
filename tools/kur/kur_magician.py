@@ -1360,6 +1360,25 @@ def cagri_ara(h, hedef):
     return h[:i] + govde + h[j:]
 
 
+# şef 8 Eki (SEO işçisinin yan bulgusu): gövdesi İngilizce 6 cevap sayfası lang="tr" ile basılıyordu → lang="en" (ekran okuyucu, arama, Kaynak
+# İzi balonunun "tap again" dili). Liste ölçümle: gövdede İngilizce işlev sözcüğü oranı %12-15 (öbür cevaplar %1).
+EN_SAYFA = {f"m/cevap/{s_}/index.html" for s_ in (
+    "ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
+    "best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses",
+    "best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost",
+    "is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients",
+    "what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend",
+    "which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises")}
+
+
+def dil_en(h, hedef):
+    if hedef in EN_SAYFA:
+        if h.count('<html lang="tr"') != 1:
+            raise Dur(f"html lang bulunamadı: {hedef}")
+        h = h.replace('<html lang="tr"', '<html lang="en"', 1)
+    return h
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -1369,6 +1388,7 @@ def son_adim(h, hedef):
     h = teshis_hedef(h)
     h = dugme_metin(h)
     h = cagri_ara(h, hedef)
+    h = dil_en(h, hedef)
     return hizlandir(h)
 
 
