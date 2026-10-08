@@ -145,6 +145,8 @@
     [].forEach.call(d.querySelectorAll("[data-secili-robot]"), function (s) { s.textContent = ad; });
   }
   [].forEach.call(d.querySelectorAll("[data-robot-sec]"), function (b) { b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", "false"); });
+  // claude.ai: seçili model satırında ✓ ilk açılışta da görünür — seçili robot = alt satırdaki ad (kullanıcı: "prospect robotu secili olacak")
+  (function () { var sr = d.querySelector("[data-secili-robot]"); if (sr) robotSec(sr.textContent.trim()); })();
 
   /* yazı kutusu */
   function gonder(metin) {
@@ -228,7 +230,9 @@
   var KOD = window.RC_KOD_KAYNAK ? new RegExp(window.RC_KOD_KAYNAK, "g") : null;
   function kodParcala(m) { if (!KOD) return [[0, m]]; var out = [], i = 0, x; KOD.lastIndex = 0; while ((x = KOD.exec(m))) { if (!x[0]) { KOD.lastIndex++; continue; } var k = x[0], bas = x.index; if (x[2] != null) { k = x[2]; bas += x[1].length; } if (bas > i) out.push([0, m.slice(i, bas)]); out.push([1, k]); i = KOD.lastIndex; } if (i < m.length) out.push([0, m.slice(i)]); return out; }
   function duzYaz(e, p) { kodParcala(p).forEach(function (x) { e.appendChild(x[0] ? el("code", "m-kod", x[1]) : d.createTextNode(x[1])); }); }
-  function yaz(e, m) {   // veri ⟦KOD⟧ işaretli (uret_app.py tur 4: eşlemesiz atıf zaten düştü); metne başka dokunulmaz → alıntı birebir
+  function yer() { var y = el("span", "a-yer"); y.setAttribute("aria-hidden", "true"); return y; }
+  function yaz(e, m) {
+    if (m === "████") { e.appendChild(yer()); return e; }   // veri ⟦KOD⟧ işaretli (uret_app.py tur 4: eşlemesiz atıf zaten düştü); metne başka dokunulmaz → alıntı birebir
     String(m == null ? "" : m).split(/⟦([A-Za-z0-9]{8})⟧/).forEach(function (p, j) { if (!p) return; if (j % 2) { var c = cip(p); if (c) e.appendChild(c); } else duzYaz(e, p); });
     return e;
   }
@@ -260,7 +264,7 @@
   function bedel(k, h) {   // anlaşma md. 6-7 · rakam yok (md. 8 son aşama fiyatı YOK)
     baslik(k, "Bedel");
     var dl = el("dl", "a-h-dl"); k.appendChild(dl);
-    ["Yapı", "Harcanan", "Abonelik", "Ödeme", "Giriş", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); dl.appendChild(el("dd", null, "████")); });
+    ["Yapı", "Harcanan", "Abonelik", "Ödeme", "Giriş", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); var dd = el("dd"); dd.appendChild(yer()); dl.appendChild(dd); });
     if (h && h.bedel_kaynak) cipSatiri(k, h.bedel_kaynak);
   }
   function canliSatirlar(k, odeme) {   // anlaşma md. 9 · değer null → canlı /app boş durum
@@ -367,7 +371,7 @@
   function baslatCiz(id) {   // md. 5 · md. 7: giriş küçük bedelle, bir sonraki hizmetten önce ödeme · tutar yok · canlı giriş kapısı
     var p = V.projeler.filter(function (x) { return x.id === id; })[0], k = d.querySelector("[data-h-baslat-kap]"); if (!p || !k) return; k.textContent = "";
     k.appendChild(el("h2", "a-h-kart-ad", projeAdi(p)));
-    var dl = el("dl", "a-h-dl"); ["Giriş", "Ödeme", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); dl.appendChild(el("dd", null, "████")); }); k.appendChild(dl);
+    var dl = el("dl", "a-h-dl"); ["Giriş", "Ödeme", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); var dd = el("dd"); dd.appendChild(yer()); dl.appendChild(dd); }); k.appendChild(dl);
     var g = el("a", "a-koyu-dugme a-kapi-dugme", "Google ile devam et"); g.href = "/app"; k.appendChild(g);
     k.appendChild(el("p", "a-kapi-not", BOS_CANLI));
   }

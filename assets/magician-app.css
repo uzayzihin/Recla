@@ -454,3 +454,6 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-art-secili{color:var(--a-metin)}
 .a-art-sekme .a-ust-bosluk{flex:1}
 .a-art-sekme .a-ikon{margin-left:-12px}
+/* görünür ████ = 0 (şef 8 Eki): "copy bekliyor" / maskeli değer = açık gri yer tutucu çizgi (claude.ai boş durum biçimi), kara blok yok */
+.a-yer{display:inline-block;width:64px;max-width:100%;height:8px;border-radius:4px;background:var(--a-alfa1);vertical-align:middle;box-shadow:inset 0 0 0 .5px var(--a-cizgi)}
+.a-cip .a-yer{width:40px}
