@@ -396,6 +396,7 @@
       if (r.ic_adimlar && r.ic_adimlar.length) alan(k, "Adımlar", r.ic_adimlar); bosOzet(k);
       var ay = el("details", "a-h-ayrinti"), as = el("summary", null, "Ayrıntı"), ak = el("div", "a-h-ayrinti-ic"); ay.appendChild(as); ay.appendChild(ak); k.appendChild(ay);
       bosAlan = []; ayrintiAlanlari(ak); bosOzet(ak);
+      if (r.iz_kodlari && r.iz_kodlari.length) cipSatiri(ak, r.iz_kodlari);   // şef 8 Eki: robotun Kaynak İzi kodu katın içinde son satır (mevcut çip biçimi)
     } else { bosAlan = []; ayrintiAlanlari(k); bosOzet(k); }
     var kz = el("div", "a-h-alan"); kz.appendChild(el("span", "a-h-et", "Kaynak izi · " + (r.kaynak || []).length + " an"));
     var gr = [], gi = {};   // tekrar denetimi B8: aynı kaynak başlığı bir kez, altında o kaynaktan alıntılar (veri sırasıyla)
