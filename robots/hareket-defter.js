@@ -1,7 +1,8 @@
 /* Hareket defteri (0103) · /robots ve /robots/hareket · derlemesiz canlı okuma: /robots/hareket-defter.json (vercel rewrite → anon
    okuyucu robot_hareket_defter_oku). Kaynak izi a0GjG6td · kareler-ocr.jsonl:7568 "Log everything - every action auditable".
-   Sahte canlılık yok: "Canlı" yalnız son yazım ≤ 15 dk ise yazar; daha eskiyse "toplayıcı durdu", uç sonradan yanıt vermezse
-   "bağlantı yok" yazar; hiç bağlanmadıysa basılı metin kalır. Yalnız görünür sekmede okur (document.hidden).
+   Sahte canlılık yok: "Canlı" yalnız toplayıcının son turu (nabız) ≤ 15 dk ise yazar; yaş SUNUCU saatiyle ölçülür (istemci saati
+   yanlış olabilir); daha eskiyse "toplayıcı durdu", uç sonradan yanıt vermezse "bağlantı yok"; hiç bağlanmadıysa basılı metin kalır.
+   Yalnız görünür sekmede okur (document.hidden).
    Satırda yalnız kapalı küme kodu + süzgeçten geçmiş açıklama vardır; komut, yol, içerik, kişi/iş ortağı adı uçta da yok. */
 (function () {
   "use strict";
@@ -10,7 +11,7 @@
   var KIP = KOK.getAttribute("data-hd") === "ozet" ? "ozet" : "tam";
   var UC = "/robots/hareket-defter.json";
   var N = KIP === "ozet" ? 8 : 100;
-  var VERI = null, EK = [], SINIF = null, YUKLENIYOR = false, KOPUK = false, CANLI_DK = 15;
+  var VERI = null, EK = [], SINIF = null, YUKLENIYOR = false, KOPUK = false, CANLI_DK = 15, ALINDI = 0;
   var AD = {
     d: { okunan: ["okundu", "read"], yapilan: ["yapıldı", "done"], uretilen: ["üretildi", "produced"],
          reddedilen: ["reddedildi", "refused"], sonucsuz: ["sonucu gelmedi", "no result"], gelen: ["gelen mesaj", "incoming message"] },
@@ -35,8 +36,12 @@
     if (!saatli) return g;
     return g + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
   }
+  function simdiSunucu() {             // sunucunun "simdi"si + yanıttan bu yana geçen süre (istemci saatinden bağımsız)
+    var s0 = VERI && Date.parse(VERI.simdi);
+    return s0 ? s0 + (Date.now() - ALINDI) : Date.now();
+  }
   function once(iso) {
-    var dk = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    var dk = Math.max(0, Math.round((simdiSunucu() - new Date(iso).getTime()) / 60000));
     if (dk < 60) return en() ? dk + " min ago" : dk + " dk önce";
     var sa = Math.round(dk / 60);
     return en() ? sa + " h ago" : sa + " sa önce";
@@ -53,7 +58,7 @@
     });
   }
   function hesapAd(h, u) {
-    var ad = h ? s(["Hesap ", "Account "]) + h : s(["Başsız", "Headless"]);
+    var ad = h ? s(["Hesap ", "Account "]) + h : s(["Hesabı ölçülemedi", "Account not measured"]);
     return u ? s(["Öteki Mac · ", "Other Mac · "]) + ad : ad;
   }
   function milyar(n) {
@@ -76,12 +81,13 @@
     if (!VERI) return;
     var m = VERI.mutabakat || {}, t = VERI.toplam || {};
     var kayip = Math.max(0, (m.dokum || 0) - (m.defter || 0) - (m.bekleyen || 0));
-    var yas = VERI.son_yazim ? (Date.now() - new Date(VERI.son_yazim).getTime()) / 60000 : Infinity;
-    var etiket = !VERI.son_yazim ? "" : KOPUK
-      ? '<span class="hk-durdu">' + s(["Bağlantı yok · son veri ", "No connection · last data "]) + esc(once(VERI.son_yazim)) + "</span> · "
+    var tur = VERI.son_tur || VERI.son_yazim;
+    var yas = tur ? (simdiSunucu() - new Date(tur).getTime()) / 60000 : Infinity;
+    var etiket = !tur ? "" : KOPUK
+      ? '<span class="hk-durdu">' + s(["Bağlantı yok · son veri ", "No connection · last data "]) + esc(once(tur)) + "</span> · "
       : yas <= CANLI_DK
-        ? '<span class="hk-nokta"></span><span class="hk-canli">' + s(["Canlı · son yazım ", "Live · last write "]) + esc(once(VERI.son_yazim)) + "</span> · "
-        : '<span class="hk-durdu">' + s(["Toplayıcı durdu · son yazım ", "Collector stopped · last write "]) + esc(once(VERI.son_yazim)) + "</span> · ";
+        ? '<span class="hk-nokta"></span><span class="hk-canli">' + s(["Canlı · son tur ", "Live · last run "]) + esc(once(tur)) + "</span> · "
+        : '<span class="hk-durdu">' + s(["Toplayıcı durdu · son tur ", "Collector stopped · last run "]) + esc(once(tur)) + "</span> · ";
     if (durum) {
       durum.innerHTML = etiket + s(["Dökümde ", "In the run logs "]) + "<b>" + sayi(m.dokum) + "</b>" + s([" hareket · defterde ", " actions · in the ledger "])
         + "<b>" + sayi(m.defter) + "</b>" + (m.bekleyen ? s([" · sonucu bekleyen ", " · awaiting result "]) + sayi(m.bekleyen) : "")
@@ -106,12 +112,14 @@
             + yuzde(k, h.dokum)) + ")</td><td>" + sayi(h.arac) + "</td><td>" + esc(milyar(h.jeton)) + "</td><td>"
             + sayi(h.dokum) + "</td><td>" + sayi(h.defter) + "</td></tr>";
         }).join("") + '</tbody></table><p class="hk-alt">' + s([
-          "Hesap = bu bilgisayarda çalışan yapay zekâ hesabı (numara ilk kullanım sırası; e-posta yazılmaz). Başsız = ekransız koşan robot; "
-          + "girdiği hesap dökümde yazmadığı için hesabı ölçülemedi. Öteki Mac = aynı bilgisayardaki öteki kullanıcılar: yalnız sayı, "
-          + "açıklama yayımlanmaz.",
-          "Account = an AI account running on this computer (numbered by first use; no email shown). Headless = a robot run without a "
-          + "screen; its account is not in the run log, so it could not be measured. Other Mac = the other users on the same computer: "
-          + "counts only, no descriptions published."]) + "</p>";
+          "Hesap = bu bilgisayarda çalışan yapay zekâ hesabı (numara: önce bu kullanıcının hesapları, sonra öteki kullanıcılarınki; "
+          + "e-posta yazılmaz). Hesabı ölçülemedi = uygulamada oturum kaydı olmayan döküm (çoğu ekransız robot koşusu, silinmiş eski "
+          + "oturum da olabilir); hangi hesapta koştuğu tahmin edilmez. Öteki Mac = aynı bilgisayardaki öteki kullanıcılar: yalnız sayı, "
+          + "açıklama yayımlanmaz. Jeton = modelin işlediği metin birimi, önbellekten yeniden okunan dahil (toplamın çoğu önbellek).",
+          "Account = an AI account running on this computer (this user's accounts first, then the other users'; no email shown). "
+          + "Account not measured = a run log the app has no record of (mostly robots run without a screen, possibly old "
+          + "deleted runs); its account is not guessed. Other Mac = the other users on the same computer: counts only, no "
+          + "descriptions published. Model text units include text re-read from cache (most of the total is cache)."]) + "</p>";
     }
     var gunluk = KOK.querySelector("[data-hd-gunluk]");
     if (gunluk && VERI.gunluk) {
@@ -140,7 +148,7 @@
     YUKLENIYOR = true;
     fetch(adres(), { cache: "no-store" }).then(function (y) { return y.ok ? y.json() : null; }).then(function (d) {
       YUKLENIYOR = false;
-      if (d && d.surum === 1) { VERI = d; EK = []; KOPUK = false; ciz(); }
+      if (d && d.surum === 1) { VERI = d; ALINDI = Date.now(); EK = []; KOPUK = false; ciz(); }
       else if (VERI) { KOPUK = true; ciz(); }
     }).catch(function () { YUKLENIYOR = false; if (VERI) { KOPUK = true; ciz(); } });
   }
