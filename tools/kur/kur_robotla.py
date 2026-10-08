@@ -437,7 +437,7 @@ def kelimeler(t):
     return re.findall(r"[^\W\d_]+", katla(t))
 
 
-YASAK_AD = re.compile(r"(?i)kamp[üu]s|\bTRW\b|The Real World|\bDojo\b|cheatsheet|puzzle|bulmaca|\bCIA\b|profes[öo]r|professor|\bTate\b|Tristan|Andrew")
+YASAK_AD = re.compile(r"(?i)kamp[üu]s|\bTRW\b|The Real World|\bDojo\b|cheatsheet|puzzle|bulmaca|\bCIA\b|profes[öo]r|professor|\bTate\b|Tristan|Andrew|cobra[\s_-]*tate|Hustlers?\s*University")
 KISI = re.compile(r"(?i)özgür|ozgur|yusuf|askon|zaim|hocam?\b|\bcarol\b|\bmegan\b|\blinda\b")
 FIYAT = re.compile(r"[$€£₺]|\bTL\b|\bUSD\b|fiyat|ücret|\bprice")
 BIZ_TR = {"biz", "bize", "bizi", "bizim", "bizden", "bizde", "bizimle", "bizce", "bizler"}

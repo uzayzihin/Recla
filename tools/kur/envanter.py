@@ -1356,7 +1356,7 @@ def kaynaksiz(ad):
         a, b = m.start(), m.end()
         while a > 0 and s[a - 1].isalnum():
             a -= 1
-        while b < len(s) and (s[b].isalnum() or s[b] in "-_."):
+        while b < len(s) and (s[b].isalnum() or (s[b] in "-_." and b + 1 < len(s) and s[b + 1].isalnum())):
             b += 1
         ar.append((a, b))
     if not ar:
@@ -1367,7 +1367,9 @@ def kaynaksiz(ad):
         i = b
     t = re.sub(r"\s+", " ", "".join(t + [s[i:]]))
     t = re.sub(r"([+·,/&])(?:\s*[+·,/&])+", r"\1", t)
-    t = re.sub(r"\(\s*\)", "", t).strip(" ·,;:-+/&")
+    t = re.sub(r"\(\s*\)", "", t)
+    t = re.sub(r"\s+([.,;:!?)])", r"\1", t)
+    t = re.sub(r"(?<=\w)[-_](?=\s|$)", "", t).strip(" ·,;:-+/&")
     if s[:1].isupper() and t[:1].islower():
         t = t[0].upper() + t[1:]
     return t, len(ar)

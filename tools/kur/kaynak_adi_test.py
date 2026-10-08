@@ -26,7 +26,7 @@ import hareket as H  # noqa: E402
 import envanter as E  # noqa: E402
 import kalici as K  # noqa: E402
 
-KIRMIZI = ["cobratate", "Cobratate", "cobra tate", "COBRATATE", "Andrew Tate", "Tristan", "hustlers university"]
+KIRMIZI = ["cobratate", "Cobratate", "cobra tate", "COBRATATE", "Andrew Tate", "Tristan", "hustlers university", "TRW", "The Real World"]
 IS_ORTAGI = "bekirzade"
 
 
@@ -58,6 +58,14 @@ class B_Kalici(unittest.TestCase):
         self.assertNotIn("cobratate", y.lower())
         self.assertNotIn(K.GIZLI, y)
 
+    def test_cakisan_dedektorde_de_kalkar(self):
+        # denetçi #156 (a): büyük harfli ad kişi/terim dedektörüyle birleşince ████ kalıyordu
+        for g, b in (("Andrew Tate videosu", "Videosu"), ("x Tate y", "x y"), ("TRW ölçümü", "Ölçümü"),
+                     ("ölçüm cobratate.", "ölçüm.")):
+            y, _ = K.maskele(g, {}, frozenset())
+            self.assertEqual(y, b, g)
+            self.assertEqual(K.kaynak_kaldir(g)[0], b, g)
+
     def test_is_ortagi_kalir(self):
         self.assertEqual(K.kaynak_kaldir("bekirzade cobratate ölçümü"), ("bekirzade ölçümü", 1))
         self.assertEqual(K.kaynak_kaldir("bekirzade teklifi"), ("bekirzade teklifi", 0))
@@ -80,6 +88,13 @@ class C_Envanter(unittest.TestCase):
         self.assertEqual(y, "Sohbet düğmesi ölçümü")
         self.assertGreater(n, 0)
 
+    def test_noktalama_ve_tire(self):
+        # denetçi #156 (d): nokta yutulmaz, sarkan tire kalmaz; TRW / The Real World da kalkar (b)
+        self.assertEqual(E.kaynaksiz("ölçüm cobratate.")[0], "ölçüm.")
+        self.assertEqual(E.kaynaksiz("bekirzade-cobratate ölçüm")[0], "bekirzade ölçüm")
+        self.assertEqual(E.suz("TRW ölçümü")[0], "Ölçümü")
+        self.assertEqual(E.suz("The Real World dersi")[0].count(E.GIZLI), E.suz("dersi")[0].count(E.GIZLI))
+
     def test_arac_satiri_gizliye(self):
         self.assertGreater(E.suz("cobratate-olc.js", tanitici=True)[1], 0)
         v = {"sayilar": {"arac_gizli": 1, "gorev_gizli_ad": 0},
@@ -95,7 +110,7 @@ class C_Envanter(unittest.TestCase):
 
 class D_Yayin(unittest.TestCase):
     """Basılı (yayına çıkan) dosyalarda kaynak adı 0: üretici yeniden basınca geri gelirse burada KIRMIZI."""
-    DISARI = re.compile(r"^(?:tools|test|docs|supabase|n8n|infra|api|design_[^/]*|\.github)/")
+    DISARI = re.compile(r"^(?:tools|test|docs|supabase|n8n[^/]*|infra|api|design_[^/]*|\.github)/")   # n8n-workflows: .vercelignore, canlıda 404
 
     def test_yayinda_kaynak_adi_yok(self):
         dosyalar = subprocess.run(["git", "ls-files"], cwd=DEPO, capture_output=True, text=True, check=True).stdout.split("\n")

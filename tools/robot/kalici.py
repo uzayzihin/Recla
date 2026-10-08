@@ -369,7 +369,8 @@ def _kaldirma_izi(t):
     t = re.sub(r"\s*%s\s*\)" % _AYRAC, ")", t)
     t = re.sub(r"\(\s*\)", "", t)
     t = re.sub(r"^\s*%s\s*|\s*%s\s*$" % (_AYRAC, _AYRAC), "", t)
-    return t
+    t = re.sub(r"\s+([.,;:!?)])", r"\1", t)                      # adın ardındaki noktalama sözcüğe yapışır
+    return re.sub(r"(?<=\w)[-_](?=\s|$)", "", t)                   # "x-<ad>" kalkınca sarkan tire
 
 
 def _uygula(s, bulgular, sebepler=None):
@@ -385,8 +386,8 @@ def _uygula(s, bulgular, sebepler=None):
             if sebepler is not None:
                 sebepler[sebep] += 1                           # birleşen aralığın ilk sebebi sayılır
     out, i = [], 0
-    for x in birlesik:                                         # yalnız kaynak adı (+ aynı yeri tutan YASAK emniyeti) kalkar
-        x[2] = "kaynak" in x[2] and x[2] <= {"kaynak", "yasak"}
+    for x in birlesik:                                         # kaynak adına değen aralık kalkar (kişi · adres · terim ile birleşse de;
+        x[2] = "kaynak" in x[2]                                # denetçi #156 a: "Andrew Tate" ████ kalıyordu); kaldırma örtüden çok gizler
     for a, b, kaldir in birlesik:
         out += [s[i:a], "" if kaldir else GIZLI]
         i = b
