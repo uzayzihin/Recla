@@ -145,7 +145,13 @@
   //   Durgun veri: logo .5 saydam; MONEY IN ödülü: logonun çevresinde yeşil ışık (arka katmanla aynı dil).
   var LOGO = "/prototip/recla-logo-ana.svg", LOGO_ACIK = "/prototip/recla-logo-ana-acik.svg", logolar = {koyu:null, acik:null};
   (function logoYukle(){
-    function img(u){ var i = new Image(); i.decoding = "async"; i.onload = function(){ ciz(); }; i.src = u; return i; }
+    // SVG boyutsuz (yalnız viewBox) → tarayıcı küçük bitmap üretip büyütüyordu (bulanık; son tur KÜÇÜK): aynı dosya 1024 px iç boyutla, küçültülerek çizilir
+    function img(u){ var i = new Image(); i.decoding = "async"; i.onload = function(){ ciz(); };
+      fetch(u).then(function(r){ return r.text(); }).then(function(x){
+        if (!/<svg[^>]*\swidth=/.test(x)) x = x.replace("<svg", '<svg width="1024" height="1024"');
+        i.src = URL.createObjectURL(new Blob([x], {type:"image/svg+xml"}));
+      }).catch(function(){ i.src = u; });
+      return i; }
     logolar.koyu = img(LOGO); logolar.acik = img(LOGO_ACIK);
     if (!window.rcRobot && !document.querySelector('script[src="/prototip/robot-mod.js"]')){
       var s = document.createElement("script"); s.src = "/prototip/robot-mod.js"; s.onload = function(){ ciz(); }; document.head.appendChild(s);
@@ -155,6 +161,11 @@
   function logoCiz(canli, odulVar){
     var g = logoAcikMi() ? logolar.acik : logolar.koyu, L = duzen;
     if (!g || !g.complete || !g.naturalWidth) return;
+    // kafa biçimi (süperelips n=5) önce temizlenir: %50 saydam kafanın içinden ızgara ve orta çizgi görünmesin (son tur ORTA: çizgi kafanın arkasında)
+    c.save(); c.beginPath();
+    for (var a = 0; a <= 360; a += 3){ var r = a*Math.PI/180, cs = Math.cos(r), sn = Math.sin(r),
+      e = k2e(50 + 40.23*(cs < 0 ? -1 : 1)*Math.pow(Math.abs(cs), .4), 50 + 40.23*(sn < 0 ? -1 : 1)*Math.pow(Math.abs(sn), .4)); a ? c.lineTo(e.x, e.y) : c.moveTo(e.x, e.y); }
+    c.closePath(); c.clip(); c.clearRect(L.ox, L.oy, L.S, L.S); c.restore();
     c.save(); c.globalAlpha = canli ? 1 : .5;
     if (odulVar){ c.shadowColor = "#34C759"; c.shadowBlur = Math.max(8, L.u*6); }
     c.drawImage(g, L.ox, L.oy, L.S, L.S); c.restore();
@@ -166,7 +177,9 @@
       var e = [{x:L.cikti.x, y:L.cikti.y+14}, {x:L.cikti.x, y:L.H*0.97}, {x:agiz.x, y:L.H*0.99}, {x:agiz.x, y:Math.min(L.oy + L.S + L.lf + 18, L.H*0.95)}];
       e.son = {x:agiz.x, y:alt.y+2}; return e;
     }
-    return [{x:L.cikti.x+16, y:L.cikti.y}, {x:L.W*0.97, y:L.cikti.y}, {x:L.W*0.97, y:agiz.y}, {x:sag.x+2, y:agiz.y}];
+    // dikey: eğri ÇIKTI yazısının bittiği yerden başlar (son tur ORTA: ucu Ç'ye değiyordu)
+    var f0 = c.font; c.font = "600 12px " + renk("--mono"); var bas = L.cikti.x + 12 + c.measureText(T().cikti).width + 8; c.font = f0;
+    return [{x:bas, y:L.cikti.y}, {x:L.W*0.97, y:L.cikti.y}, {x:L.W*0.97, y:agiz.y}, {x:sag.x+2, y:agiz.y}];
   }
   function bezNokta(e, t){
     var a = (1-t)*(1-t)*(1-t), b = 3*(1-t)*(1-t)*t, d = 3*(1-t)*t*t, f = t*t*t;
@@ -273,7 +286,7 @@
       c.textAlign = "center"; maske(t.kapi + " · " + t.kapiAlt, L.W/2, L.kapi.y - 16); c.fillText(t.kapi + " · " + t.kapiAlt, L.W/2, L.kapi.y - 16);
       c.textAlign = "left"; c.fillText(t.cikti, L.cikti.x + 12, L.cikti.y);
       c.fillStyle = odulYazi_(odulVar); c.textAlign = "right";
-      c.fillText(odulYazi, L.W - 14, L.kapi.y + 26);
+      maske(odulYazi, L.W - 14, L.kapi.y + 26); c.fillText(odulYazi, L.W - 14, L.kapi.y + 26);   // ödül eğrisi yazının içinden geçmez
     }
     if (veri && veri.sayac){
       var cizilen = 0; Object.keys(noktalar).forEach(function(k){ cizilen += noktalar[k].liste.length; });

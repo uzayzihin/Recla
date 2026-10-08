@@ -69,7 +69,8 @@
     if (!window.RC_KOD_KAYNAK) return;
     var KOD = new RegExp(window.RC_KOD_KAYNAK, "g"), ATLA = /^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|TITLE|SVG)$/;
     function kodParcala(m) { var out = [], i = 0, x; KOD.lastIndex = 0; while ((x = KOD.exec(m))) { if (!x[0]) { KOD.lastIndex++; continue; } var k = x[0], bas = x.index; if (x[2] != null) { k = x[2]; bas += x[1].length; } if (bas > i) out.push([0, m.slice(i, bas)]); out.push([1, k]); i = KOD.lastIndex; } if (i < m.length) out.push([0, m.slice(i)]); return out; }
-    function sar() { var m = d.querySelector("main"); if (!m) return; var w = d.createTreeWalker(m, NodeFilter.SHOW_TEXT), l = [];
+    function sar() { [d.querySelector("main"), d.querySelector("footer.m-alt")].forEach(function (m) { if (m) sarB(m); }); }   // alt bilgi de (son tur bulgu 13)
+    function sarB(m) { var w = d.createTreeWalker(m, NodeFilter.SHOW_TEXT), l = [];
       for (var t; (t = w.nextNode());) { var a = t.parentElement, gec = false; while (a && a !== m) { if (ATLA.test(a.tagName.toUpperCase())) { gec = true; break; } a = a.parentElement; } if (!gec && t.nodeValue.trim()) l.push(t); }
       l.forEach(function (t) { var p = kodParcala(t.nodeValue); if (!p.some(function (x) { return x[0]; })) return; var f = d.createDocumentFragment();
         p.forEach(function (x) { if (x[0]) { var c = d.createElement("code"); c.className = "m-kod"; c.textContent = x[1]; f.appendChild(c); } else f.appendChild(d.createTextNode(x[1])); });

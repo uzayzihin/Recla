@@ -957,10 +957,18 @@ def kod_parcala(m):
 def kod_sar(h):
     if "window.RC_KOD_KAYNAK" not in h:
         h = h.replace("</head>", "<script>window.RC_KOD_KAYNAK=" + json.dumps(KOD_KAYNAK) + "</script>\n</head>", 1)
+    # bölgeler: <main> + alt bilgi (son tur KÜÇÜK bulgu 13: alt bilgideki "/robots" bağ metni de kodumsu)
+    i, j = h.find('<footer class="m-alt"'), h.find("</footer>", max(h.find('<footer class="m-alt"'), 0))
+    if i >= 0 and j >= 0:
+        h = h[:i] + _kod_bolge(h[i:j]) + h[j:]
     i, j = h.find("<main"), h.rfind("</main>")
     if i < 0 or j < 0:
         return h
-    parca = re.split(r"(<[^>]+>)", h[i:j])
+    return h[:i] + _kod_bolge(h[i:j]) + h[j:]
+
+
+def _kod_bolge(g):
+    parca = re.split(r"(<[^>]+>)", g)
     atla = []
     for n, x in enumerate(parca):
         if x.startswith("<"):
@@ -975,7 +983,7 @@ def kod_sar(h):
             pp = kod_parcala(x)
             if any(k for k, _ in pp):
                 parca[n] = "".join(f'<code class="m-kod">{t}</code>' if k else t for k, t in pp)
-    return h[:i] + "".join(parca) + h[j:]
+    return "".join(parca)
 
 
 def beyin_stil(kaynak):
@@ -1057,7 +1065,8 @@ SAYFA_ESLEME = {"/vaka": "/m/vaka/", "/vaka/recla-geo": "/m/vaka/recla-geo/", "/
                 "/cevaplar": "/m/cevaplar/", "/iletisim": "/m/iletisim/", "/kvkk": "/m/kvkk/", "/gizlilik": "/m/gizlilik/",
                 "/kosullar": "/m/kosullar/", "/yatirimci": "/m/yatirimci/", "/robots/hareket": "/m/robots/hareket/",
                 "/robots/kadro": "/m/robots/araclar-listesi/", "/geo": "/m/geo/",
-                "/teshis": "/m/teshis/"}   # canlıda /teshis → / yönlenir (vercel.json); prototipte formun sayfası /m/teshis/
+                "/teshis": "/m/teshis/",   # canlıda /teshis → / yönlenir (vercel.json); prototipte formun sayfası /m/teshis/
+                "/#teklif": "/m/misyon/#teklif"}   # teklif bölümü A düzeninde /m/misyon'da (son tur: /hakkimizda "ana sayfada" bağı)
 
 
 def log_esleme():
@@ -1098,6 +1107,26 @@ def capa_tasi(h):
     return re.sub(r'href="(/[^"#?]*)?(#[^"]*)?"', lambda m: deg(m) if m.group(1) is not None or m.group(2) else m.group(0), h)
 
 
+# son tur ORTA (bulgu 9 · şef 8 Eki): /m/misyon = anthropic /company kalıbı — H1 + yazı sayfası zemini/çubuğu (ek sayfalardaki h-cubuk);
+# metin aynı: ilk bölümün h2'si (k75 "Recla'nın misyonu") H1 olur, sözlük ana sayfanınki olduğu için çubuktaki data-i18n etkin kalır.
+ALT_YAZI = {"misyon"}
+
+
+def alt_yazi(tam, kabuk_bas, govde):
+    ana_c = kabuk_bas[kabuk_bas.index('<div class="m-cubuk"'):kabuk_bas.index("</nav>", kabuk_bas.index('<nav class="m-menu"')) + len("</nav>")]
+    h_c, _ = haber_ortak(tam)
+    h_c = h_c.replace('data-i18n-ana="', 'data-i18n="').replace('data-i18n-ana-aria="', 'data-i18n-aria="')
+    sinif = 'class="m-kok m-sayfa-ana m-sayfa-alt"'
+    if kabuk_bas.count(ana_c) != 1 or kabuk_bas.count(sinif) != 1:
+        raise Dur("alt yazı sayfası: çubuk ya da kök sınıfı 1 değil")
+    kb = kabuk_bas.replace(ana_c, h_c, 1).replace(sinif, 'class="m-kok m-sayfa-yazi m-alt-yazi"', 1)
+    h2 = re.search(r"<h2\b[^>]*>(.*?)</h2>", govde, re.S)
+    if not h2:
+        raise Dur("alt yazı sayfası: başlık yok")
+    govde = govde.replace(h2.group(0), f'<h1 class="m-alt-h1">{h2.group(1)}</h1>', 1)
+    return kb + f'<main class="m-ana m-alt-ana m-alt-yazi-ana" id="m-ana"><div class="m-ek-kap">{govde}</div></main>'
+
+
 def a_duzeni(tam):
     ek = {}
     for m in re.finditer(r'<section class="m-kap m-liste-bolum m-ek" data-ek="([^"]+)"', tam):
@@ -1128,6 +1157,11 @@ def a_duzeni(tam):
         if yol in EK_YAZAR:
             continue
         govde = "".join(ek[k] for k in ks)
+        govde = govde.replace('<section class="m-kap m-liste-bolum m-ek" data-ek="teklif-devam">',
+                              '<section class="m-kap m-liste-bolum m-ek" data-ek="teklif-devam" id="teklif">', 1)   # /#teklif bağlarının hedefi
+        if yol in ALT_YAZI:
+            alt[KOK / "m" / yol / "index.html"] = alt_yazi(tam, kabuk_bas, govde) + kabuk_son
+            continue
         alt[KOK / "m" / yol / "index.html"] = kabuk_bas + f'<main class="m-ana m-alt-ana" id="m-ana">{govde}</main>' + kabuk_son
     def capa(h):
         for a_, b_ in TASINAN_CAPA.items():
@@ -1157,6 +1191,14 @@ def main():
     try:
         tam = html
         html, alt_sayfalar = a_duzeni(tam)
+        # son tur ORTA (bulgu 8): hero'da düğmesi/formu olmayan ipucu satırı ("Ad, telefon, işletme adı…", k14) teşhis formunun yanına taşınır
+        # (formun hemen üstü; ana sayfa sözlüğü alt sayfada da var → iki dil aynı). İçerik kaybı 0: satır silinmez, yer değiştirir.
+        ne = re.findall(r'<p class="ne-olur">.*?</p>', html, re.S)
+        tes = KOK / "m" / "teshis" / "index.html"
+        if len(ne) != 1 or alt_sayfalar[tes].count('<form class="form teshis"') != 1:
+            raise Dur("hero ipucu satırı ya da teşhis formu 1 değil")
+        html = html.replace(ne[0], "", 1)
+        alt_sayfalar[tes] = alt_sayfalar[tes].replace('<form class="form teshis"', ne[0] + '<form class="form teshis"', 1)
         sayfalar = {HEDEF: html, **alt_sayfalar, KOK / "m" / "robots" / "index.html": bas_robots(haber_ortak(tam)),
                     **bas_robots_alt(haber_ortak(tam), KAYNAK_ROBOTS.read_text(encoding="utf-8")),
                     KOK / "m" / "vaka" / "danismanlik-gorunurluk" / "index.html": bas_vaka(haber_ortak(tam), "danismanlik-gorunurluk")}
@@ -1187,6 +1229,11 @@ def main():
     def maske(h):
         parca = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)", h, flags=re.S)
         return "".join(p_ if (p_.startswith("<") or not re.search("[█◐]", p_)) else re.sub("◐", '<span class="m-yarim">◐</span>', re.sub(r"█+", lambda m: f'<span class="m-maske">{m.group(0)}</span>', p_)) for p_ in parca)   # ◐ de iOS 26.3'te yok (denetçi)
+    # son tur KÜÇÜK (bulgu 14): /m/calisan şemasındaki kaynak izi kodu düz <code> → Kaynak İzi çipi (.k: SF Mono, dokununca balon; kimlik RC_KIMLIK'te)
+    cal = KOK / "m" / "calisan" / "index.html"
+    if sayfalar[cal].count("<code>XJUqWH34</code>") != 1:
+        print("DUR · /m/calisan şema kodu 1 değil"); return 2
+    sayfalar[cal] = sayfalar[cal].replace("<code>XJUqWH34</code>", '<code class="k">XJUqWH34</code>', 1)
     sayfalar = {y: maske(h) for y, h in sayfalar.items()}
     sayfalar = {y: kod_sar(h) for y, h in sayfalar.items()}
     # iki noktasız giriş sözü (k38s): sözlüklerdeki k38 değerinden türetilir, yeni metin yok
