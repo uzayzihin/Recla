@@ -924,6 +924,12 @@ def duzelt(t, slug):
     return t
 
 
+# sayfa bazlı onaylı düğme istisnası (şef 9 Eki, rJ8kjd5C "don't create new confusions"): Google işletme profili sayfasında "İşletme profilini aç…"
+# sayfa konusuyla karışır → SM'nin ikinci sıradaki onaylı-aday metni; hedef aynı (/m/app?teshis=1). Ortak son adımın kendi düğme kuralı bu sayfa
+# basılırken bu metinle çalışır (düğmeler · sözlük · sohbet düğmesi adı). EN sözlük değişmez (SM EN aday vermedi).
+DUGME_SAYFA = {"m/cevap/google-isletme-profili/index.html": "Üye ol, ücretsiz teşhisi başlat"}
+
+
 def duzeltme_seo(h, slug):
     """düzeltme satırının baslik/aciklama'sı: seo_uygula tools/kur/seo/seo.json'daki eski değeri basar; veri yeniyse son adımdan sonra title +
     og:title (+ meta/og:description) yeni değerle (seo.json güncellenince etkisiz). seo.json ortak dosya: güncellemesi magician/SEO işi."""
@@ -1051,7 +1057,14 @@ def bas(hedef, kaynak_yol, kalip, kab):
     h = h.replace(lnk, ust + lnk + "\n" + alt, 1)
     if k_stil:
         h = h.replace("</head>", k_stil + "\n</head>", 1)
-    h = km.son_adim(km.kod_sar(maske(h)), hedef)
+    dugme_istisna = DUGME_SAYFA.get(hedef)
+    if dugme_istisna:   # şef kararı 9 Eki: bu sayfada onaylı düğme metni sayfa konusuyla karışıyor → SM'nin ikinci onaylı adayı (hedef aynı)
+        eski_dugme, km.DUGME_YENI = km.DUGME_YENI, dugme_istisna
+    try:
+        h = km.son_adim(km.kod_sar(maske(h)), hedef)
+    finally:
+        if dugme_istisna:
+            km.DUGME_YENI = eski_dugme
     if kaynak_yol.startswith("yeni:"):
         h = yeni_seo(h, kaynak_yol[5:])
     elif hedef.startswith("m/cevap/"):
@@ -1119,7 +1132,14 @@ def say(kab):
         if not y.exists():
             rapor.append({"sayfa": "/" + hedef[:-10], "durum": "YOK"}); kayip += 1; continue
         # canlı tarafa da aynı ████ sarması (maske: metin aynı, yalnız span) — yoksa "(████)" sayımda bölünür
-        c, p = _say(maske(km.ad_donustur(km.ad_kaldir((km.yatirimci_sayim if hedef == "m/yatirimci/index.html" else (lambda x: x))(km.kitle_disi_sayim(km.dugme_metin_sayim(km.sayi_bag_sayim(km.onayli_metin(icerik_canli(t, kalip, beyin, kab[1], hedef), hedef), hedef)), hedef)), hedef), hedef, "en" if '<html lang="en"' in t else "tr"))), _say(icerik_proto(y.read_text(encoding="utf-8")))   # onaylı metin + onaylı düğme metni: canlıya aynı değişiklik
+        _ist = DUGME_SAYFA.get(hedef)   # sayfa düğme istisnası sayımda da (basımla aynı)
+        if _ist:
+            _eski_d, km.DUGME_YENI = km.DUGME_YENI, _ist
+        try:
+            c, p = _say(maske(km.ad_donustur(km.ad_kaldir((km.yatirimci_sayim if hedef == "m/yatirimci/index.html" else (lambda x: x))(km.kitle_disi_sayim(km.dugme_metin_sayim(km.sayi_bag_sayim(km.onayli_metin(icerik_canli(t, kalip, beyin, kab[1], hedef), hedef), hedef)), hedef)), hedef), hedef, "en" if '<html lang="en"' in t else "tr"))), _say(icerik_proto(y.read_text(encoding="utf-8")))   # onaylı metin + onaylı düğme metni: canlıya aynı değişiklik
+        finally:
+            if _ist:
+                km.DUGME_YENI = _eski_d
         eksik = c["metin"] - p["metin"]
         fazla = p["metin"] - c["metin"]
         satir = {"sayfa": "/" + hedef[:-len("index.html")], "kalip": kalip, "kelime_canli": sum(c["metin"].values()), "kelime_proto": sum(p["metin"].values()),

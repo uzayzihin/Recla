@@ -5,14 +5,8 @@
   {
    "no": 113,
    "dil": "tr",
-   "eksen": [
-    "Reklam",
-    "Advertising"
-   ],
-   "asama": [
-    "Değerlendirme",
-    "Consideration"
-   ],
+   "eksen": "otomasyon",
+   "asama": "degerlendirme",
    "dizin_bolum": "Yapay zekâ otomasyonu ve pazarlama",
    "sorgu": "google reklam verme",
    "slug": "google-reklam-verme",
@@ -233,19 +227,17 @@
     "The Starter's price is given in the call, after the scope is written."
    ],
    "_sayi_kaynak": {},
-   "_aciklama_kamusal": "Google reklam verirken kelime seçimi ve reklamdan sonra kaybolan talep: kısa, rakamsız cevap."
+   "_aciklama_kamusal": "Google reklam verirken kelime seçimi ve reklamdan sonra kaybolan talep: kısa, rakamsız cevap.",
+   "_eksen_etiket_eski": [
+    "Reklam",
+    "Advertising"
+   ]
   },
   {
    "no": 114,
    "dil": "tr",
-   "eksen": [
-    "Reklam",
-    "Advertising"
-   ],
-   "asama": [
-    "Değerlendirme",
-    "Consideration"
-   ],
+   "eksen": "otomasyon",
+   "asama": "degerlendirme",
    "dizin_bolum": "Yapay zekâ otomasyonu ve pazarlama",
    "sorgu": "instagram reklam verme",
    "slug": "instagram-reklam-verme",
@@ -435,19 +427,17 @@
     "Which one gets built is recommended in the diagnosis."
    ],
    "_sayi_kaynak": {},
-   "_aciklama_kamusal": "Instagram reklam vermenin zor kısmı reklamdan sonra gelir: gelen mesaja hızlı dönmek. 'Reklam verdim gözükmüyor' için kısa cevap."
+   "_aciklama_kamusal": "Instagram reklam vermenin zor kısmı reklamdan sonra gelir: gelen mesaja hızlı dönmek. 'Reklam verdim gözükmüyor' için kısa cevap.",
+   "_eksen_etiket_eski": [
+    "Reklam",
+    "Advertising"
+   ]
   },
   {
    "no": 115,
    "dil": "tr",
-   "eksen": [
-    "Yerel görünürlük",
-    "Local visibility"
-   ],
-   "asama": [
-    "Değerlendirme",
-    "Consideration"
-   ],
+   "eksen": "gorunurluk",
+   "asama": "degerlendirme",
    "dizin_bolum": "Yapay zekâ görünürlüğü",
    "sorgu": "google işletme profili",
    "slug": "google-isletme-profili",
@@ -642,19 +632,17 @@
     "Client results are still zero; the robot records on the site are proxy evidence.",
     "No passwords. You grant access in your own account and take it back whenever you like."
    ],
-   "_sayi_kaynak": {}
+   "_sayi_kaynak": {},
+   "_eksen_etiket_eski": [
+    "Yerel görünürlük",
+    "Local visibility"
+   ]
   },
   {
    "no": 116,
    "dil": "tr",
-   "eksen": [
-    "Alıcı bulma",
-    "Finding customers"
-   ],
-   "asama": [
-    "Farkındalık",
-    "Awareness"
-   ],
+   "eksen": "musteri",
+   "asama": "farkindalik",
    "dizin_bolum": "Yapay zekâ ile alıcı bulma",
    "sorgu": "müşteri nasıl bulunur",
    "slug": "musteri-nasil-bulunur",
@@ -850,19 +838,17 @@
    ],
    "_sayi_kaynak": {
     "2": "B2B kısaltmasının parçası, ölçü değil; aranan ifade 'b2b müşteri bulma' (20261008-ARAMA-KELIME/KELIME-TABLOSU.md #25, Google otomatik tamamlama)"
-   }
+   },
+   "_eksen_etiket_eski": [
+    "Alıcı bulma",
+    "Finding customers"
+   ]
   },
   {
    "no": 117,
    "dil": "tr",
-   "eksen": [
-    "Takip",
-    "Follow-up"
-   ],
-   "asama": [
-    "Değerlendirme",
-    "Consideration"
-   ],
+   "eksen": "otomasyon",
+   "asama": "degerlendirme",
    "dizin_bolum": "Yapay zekâ otomasyonu ve pazarlama",
    "sorgu": "müşteri takip programı",
    "slug": "musteri-takip-programi",
@@ -1024,7 +1010,11 @@
     "No passwords. You grant access in your own account and take it back whenever you like.",
     "Client results are still zero; the robot records on the site are proxy evidence."
    ],
-   "_sayi_kaynak": {}
+   "_sayi_kaynak": {},
+   "_eksen_etiket_eski": [
+    "Takip",
+    "Follow-up"
+   ]
   }
  ],
  "duzeltme": [
