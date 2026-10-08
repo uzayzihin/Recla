@@ -446,6 +446,7 @@ KATMAN = {
 def onekle(css, on):
     """düz kural listesindeki her seçiciye önek (virgül yalnız parantez dışında bölünür; :is(a,b) bozulmaz)."""
     out = []
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)   # yorum seçiciye karışmasın
     for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
         sec, d, parca = m.group(1).strip(), 0, [""]
         for ch in sec:
