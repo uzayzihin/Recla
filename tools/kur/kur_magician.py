@@ -508,6 +508,7 @@ def ana_ortak(html):
 
 
 # metinler canlı dal index.html'den birebir: /app bağı "Giriş" + küçük "recla.app/app" (menü)
+ROBOT_IMG = '<img src="/prototip/recla-logo-ana.svg" alt="" width="28" height="28">'
 UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
 
 
@@ -993,6 +994,16 @@ def main():
         print(f"DUR · {e}")
         return 2
     sayfalar = {y: capa_tasi(h) for y, h in sayfalar.items()}
+    # sohbet düğmesi (kullanıcı 8 Eki 03:2x "sağ altta Recla Asistan Robotu Chat bot vardı o olacak di mi aynı sembolle" · şef): bütün site
+    # sayfalarında sağ altta, sembol kanonik robot logosu (marka/logo-ana/recla-logo-ana.svg ile bayt bayt aynı kopya; elle çizim 0)
+    dugme = p["sohbet_dugme"].replace(UCGEN, ROBOT_IMG, 1)
+    if ROBOT_IMG not in dugme:
+        print("DUR · sohbet düğmesinde canlı işaret bulunamadı"); return 2
+    def sohbet_koy(h):
+        if 'class="sohbet-dugmesi"' in h:
+            return h.replace(p["sohbet_dugme"], dugme)
+        return h.replace("</body>", dugme + "\n" + p["sohbet_pencere"] + "\n" + p["b_sohbet"] + "\n</body>", 1)
+    sayfalar = {y: sohbet_koy(h) for y, h in sayfalar.items()}
     try:
         sayfalar = {y: k_birebir(y, h) for y, h in sayfalar.items()}
     except Dur as e:
