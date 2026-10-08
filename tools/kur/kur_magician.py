@@ -795,6 +795,11 @@ def bas_vaka(ortak, ad):
     for d in (r'<p class="alt"', r'<p class="vaka-lejant"'):
         if re.search(d, hero_ust):
             hero_ust = hero_ust.replace(oge(hero_ust, d), "", 1)
+    # nabız canlıdaki gibi lejant çipinde (şef 8 Eki): canlı betik "her <section>'ın son çipi" kuralıyla çalışır (değişmez) →
+    # hero kabı div (rozet çipi nabız almaz), giriş + lejant kabı section (son çipi lejant: SJ9l98kf). Sıra anthropic'teki gibi.
+    if not (hero_ust.startswith('<section class="hero"') and hero_ust.endswith("</section>")):
+        raise Dur("vaka hero section biçimi beklenmedik")
+    hero_ust = '<div class="hero"' + hero_ust[len('<section class="hero"'):-len("</section>")] + "</div>"
     kategori = re.search(r'<li aria-current="page">([^<]+)</li>', iz).group(1)   # referans: tek kategori sözcüğü ("Science")
     imza = oge(t[t.index("<main"):], r'<p class="imza"')   # sayfanın künye satırı (bölüm dışında) → referansın yazı altı (postFooter) yuvası
     # referans "Related content": canlı /vaka dizinindeki öteki vakalar (başlık + özet + bağ), bu vaka hariç
@@ -817,7 +822,7 @@ def bas_vaka(ortak, ad):
   </div>
   <div class="m-yazi-kap m-yazi-govde-kap">
     <figure class="m-yazi-medya"><img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576"></figure>
-    <div class="m-yazi-giris">{giris}</div>
+    <section class="m-yazi-giris">{giris}</section>
     <div class="m-yazi-govde">{"".join(kalan)}</div>
   </div>
   <div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt"><div class="m-yazi-yol">{iz}</div>{imza}</div></div>
