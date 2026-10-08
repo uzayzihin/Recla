@@ -214,7 +214,7 @@ def yazi_govde(par, ad, beyin=False):
             raise Dur(f"cevap hero section biçimi beklenmedik: {ad}")
         hero_ust = '<div class="hero"' + hero_ust[len('<section class="hero"'):-len("</section>")] + "</div>"
         giris_kap = "section"
-    medya = MEDYA
+    medya = ""   # tekrar denetimi X1: aynı kahraman görseli 28 sayfada → ek sayfalarda kalkar (yalnız /m/beyin'in kendi tuvali)
     if beyin:   # beyin: görsel yuvasına sayfanın kendi sahnesi (canlı tuval), referanstaki görsel yerinde
         sahne = next(b for b in kalan if b.startswith('<section class="sahne"'))
         kalan = [b for b in kalan if b is not sahne]
@@ -231,7 +231,7 @@ def yazi_govde(par, ad, beyin=False):
         slug = ad.split("/")[2]
         kartlar = [k for k in re.findall(r'<a class="vk-kart" href="[^"]+">.*?</a>', dizin, re.S) if f'href="/vaka/{slug}"' not in k]
         def ilgili_oge(k):
-            bas_, ozet = ic(oge(k, r"<b\b")), ic(oge(k, r"<span\b"))
+            bas_ = ic(oge(k, r"<b\b")); ozet = ozet_sadele(bas_, ic(oge(k, r"<span\b")))
             return (f'<div class="m-yazi-ilgili-oge"><h3 class="m-yazi-ilgili-bas">{bas_}</h3><p class="m-yazi-ilgili-p">{ozet}</p>'
                     f'<a class="m-yazi-ilgili-bag" href="{km.href(k)}"><span>Vakayı gör</span>{km.OK_SVG}</a></div>')
         ilgili = (f'<section class="m-yazi-ilgili" aria-label="{re.sub(r"<[^>]+>", "", dizin_bas).strip()}"><div class="m-yazi-kap">'
@@ -268,7 +268,7 @@ def dizin_govde(par):
         raise Dur("vaka kartı bölümünde kart dışı öğe var")
     def parca(k):
         bas_ = ic(oge(k, r"<b\b"))
-        ozet = ic(oge(k, r"<span>"))
+        ozet = ozet_sadele(bas_, ic(oge(k, r"<span>")))
         durum = oge(k, r'<span class="vk-durum"') if 'class="vk-durum"' in k else ""
         artan = k.replace(oge(k, r"<b\b"), "", 1).replace(oge(k, r"<span>"), "", 1).replace(durum, "", 1)
         if re.sub(r"\s+", "", re.sub(r'^<a[^>]*>|</a>$', "", artan)):
@@ -276,8 +276,7 @@ def dizin_govde(par):
         meta = f'<div class="m-n-meta">{durum}</div>' if durum else ""
         return km.href(k), bas_, ozet, meta
     p0 = parca(kartlar[0])
-    one = (f'<div class="m-n-one-oge" data-m-ara-oge><a class="m-n-medya" href="{p0[0]}" tabindex="-1" aria-hidden="true">'
-           f'<img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576" loading="eager"></a>'
+    one = (f'<div class="m-n-one-oge" data-m-ara-oge>'   # tekrar denetimi X1: kahraman görseli kalktı
            f'<a class="m-n-icerik" href="{p0[0]}"><h2 class="m-n-one-bas">{p0[1]}</h2>{p0[3]}<p class="m-n-govde">{p0[2]}</p></a></div>')
     yan = "".join(f'<a class="m-n-yan-oge" data-m-ara-oge href="{x[0]}">{x[3]}<h4 class="m-n-yan-bas">{x[1]}</h4><p class="m-n-govde">{x[2]}</p></a>'
                   for x in map(parca, kartlar[1:]))
@@ -619,6 +618,53 @@ def kunye_ayikla(imza, alt):
 
 KALDIRILAN = {}
 
+# ── tekrar denetimi (şef 8 Eki · rapor 20261008-TEKRAR-DENETIMI, uç a5162f17) ──
+def _katla(x):
+    x = html_mod.unescape(re.sub(r"<[^>]+>", " ", x)).replace("İ", "i").replace("I", "ı").lower()
+    return re.sub(r"\s+", " ", re.sub(r"[^\wçğıöşü ]", " ", x)).strip()
+
+
+def ozet_sadele(baslik, ozet):
+    """C3: kart özetinin ilk cümlesi kart başlığının aynısıysa (noktalama hariç) o cümle düşer; anlam başlıkta duruyor. Değilse özet aynen."""
+    m = re.match(r"\s*(.+?[.!?])\s+(.+)$", ozet, re.S)
+    if m and _katla(m.group(1)) == _katla(baslik):
+        return m.group(2)
+    return ozet
+
+
+YT_DESEN = re.compile(r"(yok|olmayan)")   # C7 · yer tutucu: "görev tanımı kayıtta yok" · "raporda hüküm yok" · "saat yok" · "çıktı dizini olmayan koşu"
+
+
+def yer_tutucu(h, sayac=None):
+    """C7: kayıt listesinde (ul.log-liste satır hücresi) ≥5 kez geçen yer tutucu: sayfadaki ilk geçiş yazıyla kalır, sonrakiler "—" (boş hücre);
+    metin title'da. Durum satırı (p.kosu-ek) ve veri değerleri dokunulmaz."""
+    listeler = [m.start() for m in re.finditer(r'<ul class="log-liste"', h)]
+    if not listeler:
+        return h
+    hucre = re.compile(r'<span data-i18n="[^"]+">([^<]{3,70})</span>')
+    parca = [oge(h, r'<ul class="log-liste"', i) for i in listeler]
+    say_ = {}
+    for pc in parca:
+        for m in hucre.finditer(pc):
+            say_[m.group(1)] = say_.get(m.group(1), 0) + 1
+    hedef = {x for x, n in say_.items() if n >= 5 and YT_DESEN.search(x)}
+    goruldu = set()
+    def deg(m):
+        x = m.group(1)
+        if x not in hedef:
+            return m.group(0)
+        if x not in goruldu:
+            goruldu.add(x); return m.group(0)
+        if sayac is not None:
+            sayac[x] = sayac.get(x, 0) + 1
+        return f'<span class="m-ek-bos" title="{html_mod.escape(x, quote=True)}">—</span>'
+    for pc in parca:
+        h = h.replace(pc, hucre.sub(deg, pc), 1)
+    return h
+
+
+YER_TUTUCU = {}
+
 
 def bas(hedef, kaynak_yol, kalip, kab):
     cubuk, footer, sohbet = kab
@@ -644,6 +690,9 @@ def bas(hedef, kaynak_yol, kalip, kab):
             govde = sirket_govde(par)
         else:
             govde = liste_govde(par, kalip)
+        if kalip == "log":
+            YER_TUTUCU[hedef] = {}
+            govde = yer_tutucu(govde, YER_TUTUCU[hedef])
         # beyin: yalnız sayfanın kendi stili (ilk blok) + kendi betiği; dalın prototip kabuk katmanları (pb2/şerit/asistan) alınmaz
         canli_css = stiller(t)[0] if beyin else "\n".join(stiller(t))
         betikler = ['<script src="/beyin/beyin.js" defer></script>', BEYIN_DIL] if beyin else bas_betikleri(t) + govde_betikleri(t)
@@ -694,6 +743,11 @@ def icerik_canli(t, kalip, beyin, alt=""):
     if '<p class="imza"' in main:   # künye: alt bilgide bulunan parçalar düşer (kunye_ayikla ile aynı kural)
         im = oge(main, r'<p class="imza"')
         main = main.replace(im, kunye_ayikla(im, alt)[0], 1)
+    if kalip == "log":   # C7 yer tutucu: prototiple aynı kural (sayımda boş hücre "—" eksik sayılmaz; değiştirilen adet ayrıca raporlanır)
+        main = yer_tutucu(main)
+    if kalip == "dizin":   # C3 kart özeti: prototiple aynı kural
+        main = re.sub(r'(<a class="vk-kart" href="[^"]+"><b>(.*?)</b><span>)(.*?)(</span>)',
+                      lambda m: m.group(1) + ozet_sadele(m.group(2), m.group(3)) + m.group(4), main, flags=re.S)
     sonra = t[t.index(oge(t, r'<main class="sayfa"')):]
     if '<div class="alt-cubuk"' in sonra:
         main += oge(sonra, r'<div class="alt-cubuk"')
