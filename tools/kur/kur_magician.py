@@ -11,6 +11,7 @@ kopyalanır (data-i18n span'ları, <code class="k"> kaynak izi çipleri, bağlar
 Kullanım:  python3 tools/kur/kur_magician.py            # m/index.html yazar
            python3 tools/kur/kur_magician.py --sina     # yazmadan farkı söyler (çıkış 1 = değişecek)
 """
+import json
 import re
 import html as html_mod
 import sys
@@ -890,15 +891,41 @@ def canli_k_stil(kaynak, kap=()):
     return '<style data-kaynak-izi="canli">:root{' + "".join(degisken) + "}\n" + "\n".join(kurallar) + "\n</style>", kurallar
 
 
-# kod ve kodumsu yazı SF Mono'da (kullanıcı 8 Eki 05:0x "istisnai kod ve kodumsu yazilarda SF MONO" · şef): <main> içindeki görünür metinde
-# dosya adları (uzantılı) · tam URL · "/" ile başlayan yol · {{ }} ifadesi <code class="m-kod"> ile sarılır; metin karakteri değişmez.
-# script/style/code/pre/textarea/title/svg içi ve öznitelikler dokunulmaz.
+# kod ve kodumsu yazı SF Mono'da (kullanıcı 8 Eki 05:0x "istisnai kod ve kodumsu yazilarda SF MONO" · şef): TEK DESEN, TEK KAYNAK.
+# KOD_KAYNAK hem Python'da (re.ASCII: \w \s \b JS gibi ASCII) hem tarayıcıda (new RegExp(…, "g")) AYNI dizgiyle derlenir; lookbehind yok
+# (eski iOS Safari) → "/yol" öncesi yakalama grubu (grup 1), parça grup 2. Sayfalara window.RC_KOD_KAYNAK olarak basılır (magician.js ve /app
+# aynı dizgiyi kullanır). Sınama tools/kur/kod_sina.py (kırmızı/yeşil · Python↔JS bütün site metni · bozuk desen KALMALI · K7 farkı).
+# Desen: 1 {{ … }} · 2 alan adı + yol (son parça harfli uzantı) · 3 http(s) URL · 4 "/" ile başlayan yol · 5 uzantılı dosya adı.
 KOD_UZANTI = "txt|json|jsonl|js|mjs|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|sql|pdf|mp4"
-KOD_DESEN = re.compile(r"(\{\{[^{}<]{1,60}\}\}|\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/[^\s<>\"'),;]*[^\s<>\"'),;.:]|https?://[^\s<>\"'),;]+[^\s<>\"'),;.:]|(?<![\w/.])/[a-z0-9_-]+(?:\.[a-z0-9]+)?(?:/[a-z0-9_*-]+(?:\.[a-z0-9]+)?)*/?(?![\w/])|\b[\w*-]+(?:\.[\w*-]+)*\.(?:" + KOD_UZANTI + r")\b)")
+KOD_HARF = "\\w\\u00C0-\\u024F"   # Python \w Unicode iken Türkçe harfleri kapsıyordu; JS'te ASCII → Latin-1 + Latin Genişletilmiş A/B açıkça
+KOD_KAYNAK = ("\\{\\{[^{}<]{1,60}\\}\\}"
+              "|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}/[^\\s<>\"'),;]*[^\\s<>\"'),;.:]"
+              "|https?://[^\\s<>\"'),;]+[^\\s<>\"'),;.:]"
+              "|(^|[^" + KOD_HARF + "/.])(/[a-z0-9_-]+(?:\\.[a-z0-9]+)?(?:/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*/?)(?![" + KOD_HARF + "/])"
+              "|[" + KOD_HARF + "*-]+(?:\\.[" + KOD_HARF + "*-]+)*\\.(?:" + KOD_UZANTI + ")(?![" + KOD_HARF + "])")
+KOD_DESEN = re.compile(KOD_KAYNAK, re.ASCII)
 KOD_ATLA = {"script", "style", "code", "pre", "textarea", "title", "svg"}
 
 
+def kod_parcala(m):
+    """magician.js kodParcala() ile aynı: [(kod_mu, parça), …]; parçaların birleşimi = m."""
+    out, i = [], 0
+    for x in KOD_DESEN.finditer(m):
+        k, bas = x.group(0), x.start()
+        if x.group(2) is not None:
+            k, bas = x.group(2), x.start() + len(x.group(1))
+        if bas > i:
+            out.append((False, m[i:bas]))
+        out.append((True, k))
+        i = x.end()
+    if i < len(m):
+        out.append((False, m[i:]))
+    return out
+
+
 def kod_sar(h):
+    if "window.RC_KOD_KAYNAK" not in h:
+        h = h.replace("</head>", "<script>window.RC_KOD_KAYNAK=" + json.dumps(KOD_KAYNAK) + "</script>\n</head>", 1)
     i, j = h.find("<main"), h.rfind("</main>")
     if i < 0 or j < 0:
         return h
@@ -908,13 +935,15 @@ def kod_sar(h):
         if x.startswith("<"):
             m = re.match(r"<(/?)([a-zA-Z0-9]+)", x)
             if m and m.group(2).lower() in KOD_ATLA and not x.endswith("/>"):
-                if m.group(1): 
+                if m.group(1):
                     if atla and atla[-1] == m.group(2).lower(): atla.pop()
                 else:
                     atla.append(m.group(2).lower())
             continue
         if not atla and x.strip():
-            parca[n] = KOD_DESEN.sub(lambda k: f'<code class="m-kod">{k.group(0)}</code>', x)
+            pp = kod_parcala(x)
+            if any(k for k, _ in pp):
+                parca[n] = "".join(f'<code class="m-kod">{t}</code>' if k else t for k, t in pp)
     return h[:i] + "".join(parca) + h[j:]
 
 

@@ -62,17 +62,20 @@
     if (d.readyState === "complete") goster(); else window.addEventListener("load", goster); })();
 
 
-  /* kod ve kodumsu yazı SF Mono, dil değişiminden sonra da (şef 8 Eki): i18n betiği textContent yazınca sunucudaki <code class="m-kod"> sarması
-     kaybolur → <html lang> değişince <main> metin düğümlerine kur_magician.KOD_DESEN'in aynısı (Unicode harf sınıflarıyla) yeniden uygulanır */
+  /* kod ve kodumsu yazı SF Mono (kullanıcı 8 Eki 05:0x · şef): TEK DESEN = sayfadaki window.RC_KOD_KAYNAK (kur_magician.KOD_KAYNAK;
+     sunucu aynı dizgiyle sarar). Lookbehind yok (eski iOS Safari); "/yol" öncesi grup 1, parça grup 2. Dil değişince (<html lang>)
+     i18n betiği textContent yazdığı için <main> yeniden sarılır. Sınama: tools/kur/kod_sina.py */
   (function () {
-    var D = new RegExp('(\\{\\{[^{}<]{1,60}\\}\\}|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}\\/[^\\s<>"\'),;]*[^\\s<>"\'),;.:]|https?:\\/\\/[^\\s<>"\'),;]+[^\\s<>"\'),;.:]|(?<![\\p{L}\\p{N}_\\/.])\\/[a-z0-9_-]+(?:\\.[a-z0-9]+)?(?:\\/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*\\/?(?![\\p{L}\\p{N}_\\/])|\\b[\\p{L}\\p{N}_*-]+(?:\\.[\\p{L}\\p{N}_*-]+)*\\.(?:txt|json|jsonl|js|mjs|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|sql|pdf|mp4)\\b)', "gu"), ATLA = /^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|TITLE|SVG)$/;
+    if (!window.RC_KOD_KAYNAK) return;
+    var KOD = new RegExp(window.RC_KOD_KAYNAK, "g"), ATLA = /^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|TITLE|SVG)$/;
+    function kodParcala(m) { var out = [], i = 0, x; KOD.lastIndex = 0; while ((x = KOD.exec(m))) { if (!x[0]) { KOD.lastIndex++; continue; } var k = x[0], bas = x.index; if (x[2] != null) { k = x[2]; bas += x[1].length; } if (bas > i) out.push([0, m.slice(i, bas)]); out.push([1, k]); i = KOD.lastIndex; } if (i < m.length) out.push([0, m.slice(i)]); return out; }
     function sar() { var m = d.querySelector("main"); if (!m) return; var w = d.createTreeWalker(m, NodeFilter.SHOW_TEXT), l = [];
       for (var t; (t = w.nextNode());) { var a = t.parentElement, gec = false; while (a && a !== m) { if (ATLA.test(a.tagName.toUpperCase())) { gec = true; break; } a = a.parentElement; } if (!gec && t.nodeValue.trim()) l.push(t); }
-      l.forEach(function (t) { var s = t.nodeValue; D.lastIndex = 0; if (!D.test(s)) return; D.lastIndex = 0; var f = d.createDocumentFragment(), i = 0, e;
-        while ((e = D.exec(s))) { if (e.index > i) f.appendChild(d.createTextNode(s.slice(i, e.index))); var c = d.createElement("code"); c.className = "m-kod"; c.textContent = e[0]; f.appendChild(c); i = e.index + e[0].length; }
-        if (i < s.length) f.appendChild(d.createTextNode(s.slice(i))); t.parentNode.replaceChild(f, t); }); }
+      l.forEach(function (t) { var p = kodParcala(t.nodeValue); if (!p.some(function (x) { return x[0]; })) return; var f = d.createDocumentFragment();
+        p.forEach(function (x) { if (x[0]) { var c = d.createElement("code"); c.className = "m-kod"; c.textContent = x[1]; f.appendChild(c); } else f.appendChild(d.createTextNode(x[1])); });
+        t.parentNode.replaceChild(f, t); }); }
     if ("MutationObserver" in window) new MutationObserver(sar).observe(k, { attributes: true, attributeFilter: ["lang"] });
-    window.__mKodSar = sar;   // ölçüm kancası
+    window.__mKodSar = sar; window.__mKodParcala = kodParcala;   // ölçüm kancası (kod_sina.py)
   })();
 
   /* ── vitrin ── */
