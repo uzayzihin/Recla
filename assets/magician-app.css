@@ -509,3 +509,5 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-cip.a-hap-onay,.a-h-durumlar .a-cip.a-hap-onay{background:rgba(217,119,87,.14);color:var(--a-kil-koyu)}
 /* F31a (C21): kullanıcı balonu altında saat · kopya, sağa yaslı */
 .a-eylem-balon{align-self:flex-end;margin-top:-18px}   /* kap boşluğu 24 → balonla 6 px (C21) */
+/* F22b: Bitti = mavi hap (C51 "1 task finished"; mavi = Robot seç ✓ rengi) */
+.a-cip.a-hap-bitti,.a-h-durumlar .a-cip.a-hap-bitti{background:rgba(42,120,214,.12);color:#2a78d6}

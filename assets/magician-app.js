@@ -222,10 +222,10 @@
   var BOS_CANLI = "Girişten sonra bu ekran kendi verinle dolar. Sahte örnek göstermiyoruz.";
   var US = "uzman söylemiyor";
   // durum çipleri (bDTiubjH): canlı /app robot hâli sözlüğünde karşılığı olan Türkçe (RECLA_STATUS_LABEL tool: "Çalışıyor"); karşılığı yoksa kaynak sözü kalır
-  var DURUM_TR = { "in progress": "Çalışıyor", "in review": "Onayında" };
-  // F22a (katalog C27 · C49 · C51 · şef onayı 8 Eki): durum hapı renk kalıbı yalnız karşılığı olan iki durumda (copy onayı bekliyor); blocked · done metni copy bekler (C grubu) → gri kalır
-  var DURUM_HAP = { "in progress": "a-hap-calisiyor", "in review": "a-hap-onay" };
-  function durumCip(x) { return el("span", "a-cip" + (DURUM_HAP[x] ? " " + DURUM_HAP[x] : ""), DURUM_TR[x] || x); }   // in review → Onayında: 20261008-SM-DONUSUM-SONUC.md:62 A, şef kararı 8 Eki B1
+  var DURUM_TR = { "in progress": "Çalışıyor", "in review": "Onayında", "blocked": "Takıldı", "done": "Bitti" };   // in review → Onayında: SM-DONUSUM-SONUC:62 A; kullanıcı onayı 8 Eki (şef iletti): "Çalışıyor · Onayında · Takıldı · Bitti" → "evet uygun."
+  // F22a+b (katalog C27 · C49 · C51 · şef onayı 8 Eki): Çalışıyor turuncu durağan •••, Onayında turuncu hap, Bitti mavi hap (C51 "task finished"); Takıldı: katalogda renk kalıbı yok → gri. Durumlar yalnız veriden (app-hizmet.json), veri yoksa yuva gizli
+  var DURUM_HAP = { "in progress": "a-hap-calisiyor", "in review": "a-hap-onay", "done": "a-hap-bitti" };
+  function durumCip(x) { return el("span", "a-cip" + (DURUM_HAP[x] ? " " + DURUM_HAP[x] : ""), DURUM_TR[x] || x); }
   function el(t, c, m) { var e = d.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; }
   function dolu(v) { return Array.isArray(v) ? v.length > 0 : v != null && String(v).trim() !== ""; }
   function etiket(m) { return String(m).replace(/sıra derste yok/g, "sıra Kaynak İzinde yok").replace(/ders kapsamıyor/g, "Kaynak İzi kapsamıyor"); }
