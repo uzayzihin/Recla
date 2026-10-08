@@ -521,3 +521,9 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-takvim-kutu{min-height:0;width:100%;overflow:hidden;border-radius:12px}
 .a-akis-yedek p{margin:0 0 8px}
 .a-akis-tel{display:inline-block;font:600 17px/24px var(--a-sans);color:var(--a-metin)}
+/* kartlar.json iki katman: patron açık, çalışan katmanı katlı "Ayrıntı" (details/summary; Kaynak İzi katlı satırıyla aynı aile) */
+.a-h-ayrinti{margin-top:12px;border-top:.5px solid var(--a-cizgi)}
+.a-h-ayrinti>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none;font:500 14px/20px var(--a-sans);color:var(--a-metin)}
+.a-h-ayrinti>summary::-webkit-details-marker{display:none}
+.a-h-ayrinti>summary::after{content:"";width:7px;height:7px;margin-right:6px;border-right:1.5px solid var(--a-ikincil);border-bottom:1.5px solid var(--a-ikincil);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.a-h-ayrinti[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
