@@ -217,6 +217,8 @@
   var KAMPUS = { SM: "Strategic Marketing", AA: "AI Automation" };
   var BOS_CANLI = "Girişten sonra bu ekran kendi verinle dolar. Sahte örnek göstermiyoruz.";
   var US = "uzman söylemiyor";
+  // durum çipleri (bDTiubjH): canlı /app robot hâli sözlüğünde karşılığı olan Türkçe (RECLA_STATUS_LABEL tool: "Çalışıyor"); karşılığı yoksa kaynak sözü kalır
+  var DURUM_TR = { "in progress": "Çalışıyor" };
   function el(t, c, m) { var e = d.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; }
   function dolu(v) { return Array.isArray(v) ? v.length > 0 : v != null && String(v).trim() !== ""; }
   function etiket(m) { return String(m).replace(/sıra derste yok/g, "sıra Kaynak İzinde yok").replace(/ders kapsamıyor/g, "Kaynak İzi kapsamıyor"); }
@@ -270,7 +272,7 @@
   }
   function canliSatirlar(k, odeme) {   // anlaşma md. 9 · değer null → canlı /app boş durum
     var dl = el("dl", "a-h-dl"); k.appendChild(dl);
-    dl.appendChild(el("dt", null, "Durum")); var dd = el("dd", "a-h-durumlar"); V.durumlar.forEach(function (x) { dd.appendChild(el("span", "a-cip", x)); }); dl.appendChild(dd);
+    dl.appendChild(el("dt", null, "Durum")); var dd = el("dd", "a-h-durumlar"); V.durumlar.forEach(function (x) { dd.appendChild(el("span", "a-cip", DURUM_TR[x] || x)); }); dl.appendChild(dd);
     dl.appendChild(el("dt", null, "aktif / boş")); dl.appendChild(el("dd", "a-h-bos", "—"));
     if (odeme !== false) { dl.appendChild(el("dt", null, "ödendi / ödenmedi")); dl.appendChild(el("dd", "a-h-bos", "—")); }
     k.appendChild(el("p", "a-kapi-not", BOS_CANLI));

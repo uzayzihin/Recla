@@ -458,3 +458,8 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-yer{display:inline-block;width:64px;max-width:100%;height:8px;border-radius:4px;background:var(--a-alfa1);vertical-align:middle;box-shadow:inset 0 0 0 .5px var(--a-cizgi)}
 .a-cip .a-yer{width:40px}
 .a-yer-satir{width:2.4em;height:.6em;margin:0 .15em;vertical-align:.05em}
+/* son bağımsız tur: Çalışana ver kutusu 343×330 korunur, içerik dikeyde dengeli (başlık üstte · cümle ortada · Kapat altta) */
+.a-orta-ic>.a-kapi-not{display:block;margin:auto 0;text-align:left}
+/* son bağımsız tur: oturum / Sistemler alt satırında seçili robot adı kesilmez (claude.ai'de model adı tam: "Opus 5.5") */
+.a-sistem-alt .a-model{max-width:170px}
+.a-orta-ic>.a-orta-arac{margin-top:0}
