@@ -397,6 +397,9 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 /* C05 oturum üst çubuğu: dizüstü simgesi + ad (kısaltılmış) + ⌄ · sağda üç simge */
 .a-oturum-baslik{gap:6px;font-weight:500}
 .a-oturum-baslik>svg:first-child{flex:none;color:var(--a-ikincil)}
+/* F15a: yerinde ad düzenleme, mavi çerçeve (C22b; mavi = Robot seç ✓ rengi) */
+[data-oturum-baslik]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+.a-baslik-duzen{box-sizing:border-box;width:100%;min-width:0;margin:0;padding:2px 6px;font:inherit;font-size:16px;/* iOS: 16 px altı odakta sayfayı yakınlaştırır */ color:var(--a-metin);background:var(--a-zemin);border:1px solid #2a78d6;border-radius:6px;outline:none}
 /* C06/C08 arka plan paneli: sağdan, 254 × (ekran − 16), r12, ince çerçeve; sol tarafta sohbet görünür kalır */
 .a-panel{position:absolute;z-index:30;top:calc(8px + env(safe-area-inset-top,0px));right:8px;bottom:8px;width:254px;display:flex;flex-direction:column;gap:12px;padding:6px 8px 12px;border-radius:12px;background:var(--a-zemin);box-shadow:0 0 0 1px var(--a-cizgi),var(--a-golge-pop);transform:translateX(calc(100% + 16px));transition:transform .3s cubic-bezier(.165,.84,.44,1)}
 .a-panel.a-acik{transform:none}

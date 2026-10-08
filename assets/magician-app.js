@@ -471,6 +471,16 @@
     if (!devam || aktifOt < 0) { oturumlar.unshift({ ad: metin, zaman: new Date().toISOString(), mesajlar: [] }); aktifOt = 0; }
     oturumlar[aktifOt].mesajlar.push(metin); oturumCiz(); oturumListe(); git("oturum");
   }
+  /* F15a (katalog C22b · şef onayı 8 Eki): oturum adına dokun → yerinde metin alanı, Enter/odak kaybı kaydeder, Esc vazgeçer (yalnız bu tarayıcıdaki oturum).
+     Yanındaki ⌄ tabakası (Yeniden adlandır · Bağlantıyı kopyala …) copy bekliyor (F15b, C grubu) → kurulmadı. */
+  d.addEventListener("click", function (e) {
+    var s = e.target.closest("[data-oturum-baslik]"), o = oturumlar[aktifOt]; if (!s || !o || s.querySelector("input")) return;
+    var i = d.createElement("input"), bitti = false; i.type = "text"; i.className = "a-baslik-duzen"; i.value = o.ad; i.setAttribute("enterkeyhint", "done");
+    s.textContent = ""; s.appendChild(i); i.focus(); i.select();
+    function kapat(kaydet) { if (bitti) return; bitti = true; var v = i.value.trim(); if (kaydet && v) o.ad = v; s.textContent = o.ad; oturumListe(); }
+    i.addEventListener("keydown", function (k) { if (k.key === "Enter") { k.preventDefault(); kapat(true); } else if (k.key === "Escape") { k.stopPropagation(); kapat(false); } });
+    i.addEventListener("blur", function () { kapat(true); });
+  });
   d.addEventListener("click", function (e) {
     var t = e.target.closest("[data-oturum-ac]"); if (t) { aktifOt = +t.getAttribute("data-oturum-ac"); oturumCiz(); oturumListe(); git("oturum"); return; }
     t = e.target.closest("[data-panel-ac]"); if (t) { sayfaKapat(true); panelAc(t.getAttribute("data-panel-ac")); return; }
