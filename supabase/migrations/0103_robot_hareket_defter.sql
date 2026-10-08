@@ -43,6 +43,7 @@
 -- ROLLBACK (satırlar kaybolur; önce yedek: copy robot_hareket_defter to …):
 --   drop function if exists public.robot_hareket_defter_oku(integer, timestamptz, text, text, text, integer);
 --   drop function if exists public.robot_hareket_defter_yaz(jsonb); drop function if exists public._robot_hareket_defter_satir(jsonb);
+--   drop table if exists public.robot_hareket_defter_nabiz;
 --   drop table if exists public.robot_hareket_defter_ozet; drop table if exists public.robot_hareket_defter_gun;
 --   drop table if exists public.robot_hareket_defter;
 --   drop function if exists public.robot_hareket_defter_silinmez();
@@ -91,7 +92,17 @@ create table if not exists public.robot_hareket_defter_ozet (
   primary key (gun, h, u, d)
 );
 
+-- Nabız (denetçi 2. tur C): toplayıcının her turu (yeni satır olmasa da) mutabakat gönderir → tur damgası. Sayfa canlılığı buradan:
+-- "son yazım" yalnız yeni satırla değişir, hareketsiz 15 dk'da yanlış "durdu" derdi.
+create table if not exists public.robot_hareket_defter_nabiz (
+  anahtar     text primary key check (anahtar = 'defter'),
+  tur         timestamptz not null,
+  tur_sayisi  bigint not null default 1 check (tur_sayisi >= 1)
+);
+
 alter table public.robot_hareket_defter enable row level security;
+alter table public.robot_hareket_defter_nabiz enable row level security;
+revoke all on public.robot_hareket_defter_nabiz from anon, authenticated;
 alter table public.robot_hareket_defter_gun enable row level security;
 alter table public.robot_hareket_defter_ozet enable row level security;
 revoke all on public.robot_hareket_defter, public.robot_hareket_defter_gun, public.robot_hareket_defter_ozet from anon, authenticated;
@@ -123,6 +134,9 @@ create trigger robot_hareket_defter_silinmez before update or delete on public.r
   for each row execute function public.robot_hareket_defter_silinmez();
 drop trigger if exists robot_hareket_defter_gun_silinmez on public.robot_hareket_defter_gun;
 create trigger robot_hareket_defter_gun_silinmez before update or delete on public.robot_hareket_defter_gun
+  for each row execute function public.robot_hareket_defter_silinmez();
+drop trigger if exists robot_hareket_defter_nabiz_silinmez on public.robot_hareket_defter_nabiz;
+create trigger robot_hareket_defter_nabiz_silinmez before delete on public.robot_hareket_defter_nabiz
   for each row execute function public.robot_hareket_defter_silinmez();
 drop trigger if exists robot_hareket_defter_ozet_silinmez on public.robot_hareket_defter_ozet;
 create trigger robot_hareket_defter_ozet_silinmez before update or delete on public.robot_hareket_defter_ozet
@@ -215,6 +229,8 @@ begin
                                           bekleyen = excluded.bekleyen, guncellendi = now()
     where (g.dokum, g.jeton, g.bekleyen) is distinct from (greatest(g.dokum, excluded.dokum), greatest(g.jeton, excluded.jeton), excluded.bekleyen);
     get diagnostics v_gun = row_count;
+    insert into public.robot_hareket_defter_nabiz as nb (anahtar, tur) values ('defter', now())
+    on conflict (anahtar) do update set tur = now(), tur_sayisi = nb.tur_sayisi + 1;
   end if;
   return jsonb_build_object('surum', 1, 'yeni', v_yeni, 'gun', v_gun);
 end $$;
@@ -239,6 +255,7 @@ returns jsonb language sql stable security definer set search_path = public as $
     'surum', 1,
     'simdi', now(),
     'son_yazim', (select max(guncellendi) from oz),
+    'son_tur', (select tur from public.robot_hareket_defter_nabiz where anahtar = 'defter'),
     'son_hareket', (select max(son_z) from oz),
     'toplam', (select jsonb_build_object('satir', coalesce(sum(sayi), 0), 'ilk', min(gun),
                  'okunan', coalesce(sum(sayi) filter (where d = 'okunan'), 0), 'yapilan', coalesce(sum(sayi) filter (where d = 'yapilan'), 0),
