@@ -727,3 +727,4 @@ html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
 /* makale (→ /m/vaka) */
 .m-yazi .hero h1{font:700 32px/35.2px var(--m-sans)}                                          /* C2 · H1 32/35,2 ortalı */
 .m-yazi-govde p,.m-yazi-govde li,.m-yazi-giris p:not(.vaka-lejant){font:400 17px/26.35px var(--m-serif)}   /* C3 · gövde Serif 17/26,35 */
+.m-yazi-govde h2{font:600 23px/27.6px var(--m-sans)}                                         /* makale h2 23/27,6 600 */
