@@ -1898,6 +1898,51 @@ def ad_kaldir(h, hedef=""):
     return h
 
 
+# şef 9 Eki ad kuralları (tools/kur/ad_kural.py): sayfa diline göre görünür metin · öznitelik · JSON-LD · TR/EN sözlük. Kategori sırası
+# AD_KATEGORI (her kategori ayrı commit). Sayımın canlı tarafına aynı dönüşüm (TR).
+import ad_kural   # noqa: E402
+AD_KATEGORI = [k for k in ("kampus", "kaynak", "rakip", "arac") if k in ad_kural.KURALLAR]
+AD_OZNITELIK = re.compile(r'((?:title|alt|aria-label|content|placeholder|data-tr|data-en)=")([^"]*)(")')
+
+
+def _ad_kurallar(hedef, dil):
+    return [(d, y) for k in AD_KATEGORI for s_, dl, d, y in ad_kural.KURALLAR[k] if (s_ is None or s_ == hedef) and (dl is None or dl == dil)]
+
+
+def _ad_uygula(t, kur):
+    for d, y in kur:
+        t = d.sub(y, t)
+    return t
+
+
+def ad_donustur(h, hedef):
+    if not AD_KATEGORI:
+        return h
+    m = re.search(r'<html lang="(\w+)"', h)
+    dil = m.group(1) if m else "tr"
+    tr_k, en_k = _ad_kurallar(hedef, "tr"), _ad_kurallar(hedef, "en")
+    sayfa_k = tr_k if dil == "tr" else en_k
+    if not (tr_k or en_k):
+        return h
+    if "var TR=" in h:
+        tr, i, son = _json_al(h, "var TR=")
+        en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+        tr = {k: (_ad_uygula(v, tr_k) if isinstance(v, str) else v) for k, v in tr.items()}
+        en = {k: (_ad_uygula(v, en_k) if isinstance(v, str) else v) for k, v in en.items()}
+        h = h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
+    parca = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)", h, flags=re.S)
+    def bir(p_):
+        if p_.startswith('<script type="application/ld+json"'):
+            return _ad_uygula(p_, sayfa_k)
+        if p_.startswith("<script") or p_.startswith("<style"):
+            return p_
+        if p_.startswith("<"):
+            return AD_OZNITELIK.sub(lambda m_: m_.group(1) + _ad_uygula(m_.group(2), en_k if m_.group(1) == 'data-en="' else
+                                                                            (tr_k if m_.group(1) == 'data-tr="' else sayfa_k)) + m_.group(3), p_)
+        return _ad_uygula(p_, sayfa_k)
+    return "".join(bir(p_) for p_ in parca)
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -1914,6 +1959,7 @@ def son_adim(h, hedef):
     h = olcum_etiket(h, hedef)
     h = seo_uygula(h, hedef)
     h = ad_kaldir(h, hedef)
+    h = ad_donustur(h, hedef)
     return hizlandir(h)
 
 
