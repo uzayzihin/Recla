@@ -997,6 +997,22 @@ def _css_bloklar(css):
     return out
 
 
+def _sec_bol(bas):
+    """seçici listesini yalnız üst düzey virgülden böler (:is(a, b) · [x="a,b"] içi bölünmez)."""
+    out, d, q, cur = [], 0, None, ""
+    for ch in bas:
+        if q:
+            if ch == q: q = None
+        elif ch in "\"'": q = ch
+        elif ch in "([": d += 1
+        elif ch in ")]": d -= 1
+        elif ch == "," and d == 0:
+            out.append(cur.strip()); cur = ""; continue
+        cur += ch
+    out.append(cur.strip())
+    return out
+
+
 def _zorunlu(sec):
     s = re.sub(r"\[[^\]]*\]", "", sec)
     while True:
@@ -1022,7 +1038,7 @@ def css_kirp(css, icerik):
             elif bas.startswith("@"):
                 out.append(bas + "{" + ic_ + "}")
             else:
-                tut = [x.strip() for x in bas.split(",") if all(var(t) for t in _zorunlu(x))]
+                tut = [x for x in _sec_bol(bas) if all(var(t) for t in _zorunlu(x))]
                 if tut: out.append(",".join(tut) + "{" + ic_.strip() + "}")
         return "".join(out)
     return tara(css)
