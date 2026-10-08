@@ -1580,6 +1580,9 @@ HUKUK_CEREZ = [
     ("m/gizlilik/index.html", "<p>Reklam, analitik veya 3. taraf izleyici çerezi <b>kullanmıyoruz</b>. Google Analytics, Facebook Pixel, vb. yok.</p>",
      "<p>Reklam çerezi kullanmıyoruz. Analitik için yalnız «İzin ver» seçilirse Microsoft Clarity tıklama, kaydırma ve oturum kaydı tutar; "
      f"form alanları gizlenir; seçim yalnız o sekmede hatırlanır.</p><p>{DNT_TR}</p>", None, None),
+    # SM 9 Eki: liste (oturum · dil · tema) Recla'nın kendi çerezleri; Clarity üçüncü taraf ve onayla, sonraki cümlede — kapsam "kendi", yeni iddia 0
+    ("m/gizlilik/index.html", "<p>Recla.app sadece <b>teknik olarak zorunlu çerezler</b> kullanır:</p>",
+     "<p>Recla.app'in kendi çerezleri yalnız teknik olarak zorunlu olanlardır:</p>", None, None),
     ("m/gizlilik/index.html", "<li><b>Vercel</b> (web hosting, global CDN; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>",
      "<li><b>Vercel</b> (web hosting, global CDN; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>"
      f"<li><b>Vercel Web Analytics</b> ({VWA_TR})</li><li><b>Microsoft Clarity</b> ({CLARITY_TR})</li>", None, None),
