@@ -668,6 +668,60 @@ def yer_tutucu(h, sayac=None):
 
 YER_TUTUCU = {}
 
+# ── SSS ↔ gövde tekrarı (şef 8 Eki "yalnız silme, yeni metin 0"; dayanak plan-anlik/20261008-SM-DONUSUM-SONUC.md §TEKRAR METİN
+#    "Cevap sayfaları · SSS ↔ gövde" KALKAR 7 satır + ham/sss/karar.json). KALIR 27 ve DOKUNMA 3'e dokunulmaz (GEO: SSS ilk cümlesi soru-cevap birimi, biCkn4qo :185-197).
+SSS_SIL = [   # (cevap adı, SSS sorusu, silinen cümlenin düz metni)
+    ("chatgpt-claude-gemini-perplexity-de-nasil-gorunurum", "ChatGPT'de işletmem neden çıkmıyor?", "Adım adım cevap burada ."),
+    ("geo-araclari-ve-hizmetleri-karsilastirma", "Recla'da GEO ne kadar tutar?", "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok."),
+    ("geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar", "Yapay zekâ pazarlama paketlerinin fiyatı ne?", "Fiyat kapsam yazıldıktan sonra görüşmede verilir."),
+    ("musteri-kacagi-teshisi", "Satış hunisinde kayıp nasıl bulunur?", "Hangisinin kurulacağı teşhiste önerilir."),
+    ("recla-nedir-kim-kurdu-nasil-calisir", "Recla nasıl çalışır?", "Robotlar hazırlar ve kurar; görüşmeyi insan yapar, dışarı giden metni sen onaylarsın."),
+    ("which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises", "Who wrote this page?", "The publisher is Recla (recla.app), an AI product of PCS Yazılım."),
+    ("yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi", "Bu sayfayı kim yazdı?", "Yayımlayan Recla (recla.app), PCS Yazılımın yapay zekâ ürünü."),
+]
+CUMLE_BOL = re.compile(r"(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ<])")
+
+
+def sss_sil(h, ad, rapor=None):
+    """SSS_SIL satırı: cevabın çevirili span'ından o cümle birebir silinir; sayfa dilinin sözlüğünde aynı değer aynı biçimde,
+    öbür dilin sözlüğünde cümle sayısı eşitse aynı sıradaki cümle silinir (değilse dokunulmaz, raporlanır). Bulunamazsa DURUR."""
+    for slug, soru, cumle in SSS_SIL:
+        if slug != ad:
+            continue
+        sss = oge(h, r'<section class="bolum sss"')
+        hedef = None
+        for m in re.finditer(r"<details>", sss):
+            det = oge(sss, r"<details>", m.start())
+            if _duz(oge(det, r"<summary")) == soru:
+                hedef = det
+        if not hedef:
+            raise Dur(f"SSS sorusu yok: {ad} · {soru}")
+        cevap = oge(hedef, r'<div class="cevap"')   # anahtar yalnız cevaptan (sorunun span'ı değil)
+        span = re.search(r'<span data-i18n="(c\d+)">(.*?)</span>(?=\s*(?:<code|</p>))', cevap, re.S)
+        anahtar, ic_ = span.group(1), span.group(2)
+        cs = CUMLE_BOL.split(ic_)
+        sira = [i for i, c in enumerate(cs) if _duz(c) == _duz(cumle)]
+        if len(sira) != 1:
+            raise Dur(f"silinecek cümle cevapta {len(sira)} kez: {ad} · {cumle}")
+        i = sira[0]
+        yeni_ic = " ".join(c for j, c in enumerate(cs) if j != i)
+        yeni_det = hedef.replace(span.group(0), span.group(0).replace(ic_, yeni_ic, 1), 1)
+        h = h.replace(hedef, yeni_det, 1)
+        sozluk = 0
+        for m in list(re.finditer(r'"%s": "((?:[^"\\]|\\.)*)"' % anahtar, h)):
+            deger = m.group(1)
+            ds = CUMLE_BOL.split(deger)
+            if len(ds) != len(cs):
+                if rapor is not None: rapor.append(f"{ad} · {anahtar}: öbür dil sözlüğünde cümle sayısı {len(ds)} ≠ {len(cs)} → dokunulmadı")
+                continue
+            yeni = " ".join(c for j, c in enumerate(ds) if j != i)
+            h = h.replace(m.group(0), f'"{anahtar}": "{yeni}"', 1); sozluk += 1
+        if rapor is not None: rapor.append(f"{ad} · {soru} · silindi: {cumle} · sözlük {sozluk}")
+    return h
+
+
+SSS_RAPOR = {}
+
 
 def bas(hedef, kaynak_yol, kalip, kab):
     cubuk, footer, sohbet = kab
@@ -703,6 +757,9 @@ def bas(hedef, kaynak_yol, kalip, kab):
     h = km.sayfa_kabugu(baslik, "m-sayfa-yazi" if kalip in ("yazi", "hukuk", "sirket") else "m-sayfa-haber", cubuk, govde,
                         bugun_footer(footer), "\n".join(betikler), re.search(r"<meta charset[^>]*>", t, re.I).group(0))
     h = h.replace("</body>", sohbet + "\n</body>", 1)
+    if hedef.startswith("m/cevap/"):   # SSS ↔ gövde tekrarı: KALKAR satırları (yalnız silme)
+        SSS_RAPOR[hedef] = []
+        h = sss_sil(h, hedef.split("/")[2], SSS_RAPOR[hedef])
     if hedef == "m/robots/hareket/index.html":
         if h.count(HAREKET_BAG) != 1:
             raise Dur("hareket kanıt bağı satırı 1 değil")
@@ -748,6 +805,8 @@ def icerik_canli(t, kalip, beyin, alt=""):
         main = main.replace(im, kunye_ayikla(im, alt)[0], 1)
     if kalip == "log":   # C7 yer tutucu: prototiple aynı kural (sayımda boş hücre "—" eksik sayılmaz; değiştirilen adet ayrıca raporlanır)
         main = yer_tutucu(main)
+    if '<section class="bolum sss"' in main:   # SSS ↔ gövde tekrarı: prototiple aynı silme (silinen cümleler SONUC'ta)
+        main = sss_sil(main, re.search(r'<link rel="canonical" href="https://recla\.app/cevap/([^"]+)"', t).group(1) if 'recla.app/cevap/' in t else "")
     if kalip == "dizin":   # C3 kart özeti: prototiple aynı kural
         main = re.sub(r'(<a class="vk-kart" href="[^"]+"><b>(.*?)</b><span>)(.*?)(</span>)',
                       lambda m: m.group(1) + ozet_sadele(m.group(2), m.group(3)) + m.group(4), main, flags=re.S)
