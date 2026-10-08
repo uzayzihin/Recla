@@ -634,6 +634,14 @@
     } catch (e) { dus(e && e.message); }
   }
   var gitAkis = git; git = function (ad, robot) { gitAkis(ad, robot); if (ad === "teshis") akisCiz(); };
+  // E2 erişim satırları (H1 → hizmet.erisim): yalnız başlatılan projenin (Başlat → rc-akis-baslat) hizmetlerinin satırları, H1 sırasıyla; proje yoksa ücretsiz aşama cümlesi
+  function erisimCiz() { var l = d.querySelector("[data-erisim-liste]"), bos = d.querySelector("[data-erisim-bos]"); if (!l) return; var pid = ss(AKIS_BAS);
+    yukle().then(function () { var p = pid && V.projeler.filter(function (x) { return x.id === pid; })[0], sira = [];
+      if (p) p.hizmetler.forEach(function (hid) { var h = V.hizmetler.filter(function (x) { return x.id === hid; })[0]; (h && h.erisim || []).forEach(function (n) { if (sira.indexOf(n) < 0) sira.push(n); }); });
+      [].forEach.call(l.querySelectorAll("[data-erisim]"), function (li) { li.hidden = sira.indexOf(+li.getAttribute("data-erisim")) < 0; });
+      sira.forEach(function (n) { var li = l.querySelector('[data-erisim="' + n + '"]'); if (li) l.appendChild(li); });
+      l.hidden = !sira.length; if (bos) bos.hidden = !!p; }); }
+  var gitErisim = git; git = function (ad, robot) { gitErisim(ad, robot); if (ad === "baglantilar") erisimCiz(); };
   // yeni ekran "Aktif İşler": teşhis yapılmadıysa ilk satır teşhise götürür (claude.ai "Jump back in" satırı biçimi)
   (function () { var l = d.querySelector("[data-aktif-ana-liste]"); if (!l || ss(AKIS)) return; var li = d.createElement("li"), b = d.createElement("button"); b.type = "button"; b.className = "a-son-oge"; b.setAttribute("data-git", "teshis");
     b.innerHTML = '<span class="a-son-simge"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 6v4l2.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="a-son-metin"><span class="a-son-ad">Alıcı Kaçağı Teşhisi</span><span class="a-son-alt">On beş dakikalık ücretsiz teşhisi al</span></span>';
