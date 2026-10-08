@@ -542,6 +542,7 @@
      → bulgu (veri yok → canlı boş durum; sahte bulgu 0) → Projeler → proje → Başlat. Prototipte giriş ve gönderim yok ("Örnek."). ── */
   var AKIS = "rc-teshis-prototip", AKIS_UYE = "rc-akis-uye", AKIS_BAS = "rc-akis-baslat";
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function iysKutu() { return d.querySelector("[data-akis-iys]"); }
   function akisUye() { return !!ss(AKIS_UYE) || !!ss(AKIS); }
   d.addEventListener("click", function (e) {   // B1: üye olmayan Başlat'tan aynı akışın üye ol adımına
     if (!e.target.closest("[data-akis-uyeye]")) return; sayfaKapat(true); git("teshis");
@@ -562,7 +563,7 @@
     e.preventDefault(); var f = akisForm, tel = telNorm(f.telefon.value);
     f.telefon.setCustomValidity(/^\+\d{10,15}$/.test(tel) ? "" : "05xx xxx xx xx");
     if (!f.reportValidity()) return;
-    ss(AKIS, JSON.stringify({ ad: f.ad.value.trim(), isletme: f.isletme.value.trim(), tel: tel, eposta: !!f.eposta.value.trim(), iys: !!(f.iys_eposta.checked && f.eposta.value.trim()) }));
+    ss(AKIS, JSON.stringify({ ad: f.ad.value.trim(), isletme: f.isletme.value.trim(), tel: tel, eposta: !!f.eposta.value.trim(), iys: !!(iysKutu() && iysKutu().checked && f.eposta.value.trim()) }));   // SM 3.6: İYS kutusu ilk ekranda (Google altı); onay yalnız e-posta yazılırsa sayılır
     akisCiz();
   });
   if (akisForm) akisForm.telefon.addEventListener("input", function () { akisForm.telefon.setCustomValidity(""); });
