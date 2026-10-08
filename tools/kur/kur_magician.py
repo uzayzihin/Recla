@@ -407,21 +407,9 @@ def bas_html(p, t):
       <div class="m-hero-alt"><div class="m-hero-bump">{p["alt"]}{p["ne_olur"]}</div></div>
     </div>
   </header>
-  <section class="m-vitrin" data-m-vitrin aria-label="Recla Beyni">
-    <div class="m-vitrin-zemin" data-scroll="bg">
-      <div class="m-vitrin-sahne">{sahne}</div>
-      <div class="m-vitrin-icerik" data-scroll="container">
-        <div class="m-vitrin-durum">{oge(p["beyin_ust"], r'<span class="beyin-durum"')}</div>
-        <h2 class="m-vitrin-bas" data-scroll="title">{vitrin_bas}</h2>
-        <div class="m-vitrin-alt-kap">
-          <p class="m-vitrin-alt" data-scroll="subtitle">{simdi}</p>
-          <div class="m-vitrin-dugme-kap"><div class="m-vitrin-dugme">{oynat.replace('<button class="beyin-dugme"', '<button class="beyin-dugme" data-scroll="button"', 1)}</div></div>
-        </div>
-      </div>
-      <div class="m-kaplayan-kap"><a class="m-kaplayan" href="/beyin"><span class="m-gizli">{re.sub(r"<[^>]+>", "", vitrin_bas)}</span></a></div>
-    </div>
-    {p["beyin_betik"]}
-  </section>
+  <!-- hero = Recla Beyni (kullanıcı 8 Eki 05:0x "evet o canli calisan seyi istiyorum recla beyni · onu fly dan bakmistik"):
+       dalın landing #beyin bölümü birebir (durum · sahne/tuval · beyin.js); yer = anthropic büyük görsel kartı (H1 + paragrafın altı) -->
+  <div class="m-kap m-beyin-kap"><section class="beyin-bolum" id="beyin" aria-label="Recla Beyni">{p["beyin_ust"]}{p["beyin_sahne"]}{p["beyin_betik"]}</section></div>
   <section class="m-kap m-surumler" aria-label="teklif">
     {teklif_h2}
     <div class="m-kartlar">{"".join(kartlar)}</div>
@@ -902,6 +890,45 @@ def canli_k_stil(kaynak, kap=()):
     return '<style data-kaynak-izi="canli">:root{' + "".join(degisken) + "}\n" + "\n".join(kurallar) + "\n</style>", kurallar
 
 
+def beyin_stil(kaynak):
+    """Dalın landing #beyin CSS'i birebir: seçicisinde .beyin- geçen temel kurallar (@media sarmalayıcısıyla); eski prototip kabuğunun
+    :root[…] varyantları (data-zemin · data-pb2s · data-wrap · koyu tema) ve .ust-menu kuralları alınmaz. Değişkenler dalın açık :root'undan."""
+    st = "\n".join(re.findall(r"<style\b[^>]*>(.*?)</style>", kaynak, re.S))
+    def uygun(sec):
+        parca = [x.strip() for x in sec.split(",")]
+        return all(".beyin-" in x and not x.startswith(":root") and ".ust-menu" not in x for x in parca)
+    def tara(css):
+        out, i = [], 0
+        while True:
+            j = css.find("{", i)
+            if j < 0: return out
+            bas_ = css[i:j]; d, k_ = 0, j
+            while True:
+                if css[k_] == "{": d += 1
+                elif css[k_] == "}":
+                    d -= 1
+                    if d == 0: break
+                k_ += 1
+            ic_ = css[j + 1:k_]; bas_s = bas_.strip(); i = k_ + 1
+            if bas_s.startswith("@media"):
+                alt = tara(ic_)
+                if alt: out.append(bas_s + "{" + "".join(alt) + "}")
+            elif uygun(bas_s):
+                out.append(bas_s + "{" + ic_ + "}")
+    kurallar = tara(st)
+    if not kurallar:
+        raise Dur("dalda .beyin- kuralı yok")
+    adlar = sorted(set(re.findall(r"var\((--[\w-]+)", "".join(kurallar))))
+    kok = re.search(r":root\s*\{([^}]*--iyi[^}]*)\}", st)
+    degisken = []
+    for ad in adlar:
+        m = re.search(re.escape(ad) + r"\s*:([^;]+);", kok.group(1)) if kok else None
+        if not m:
+            raise Dur(f"dalda değişken yok: {ad}")
+        degisken.append(f"{ad}:{m.group(1).strip()};")
+    return '<style data-beyin="dal">.beyin-bolum{' + "".join(degisken) + "}\n" + "\n".join(kurallar) + "\n</style>"
+
+
 VAKA_KAP = (".vaka-rozet", ".vaka-lejant", ".rozetli", ".hero .alt", ".vaka-tablo*")   # .vaka-tablo*: canlı tablo kart düzeni birebir (şef 8 Eki)   # canlı /vaka: rozet flex (çip blok h19) · lejant 13,5 px soluk · rozetli · hero'da alta açılan balona da işleyen .hero .alt
 # canlıda bu iki kaba miras/sıfırlamadan gelen değerler (canlı p{margin:0} · body line-height:1.55 · sola yaslı);
 # canlı kurallardan ÖNCE, eşit özgüllükle (:where) → canlı kuralın kendi değeri (rozet margin-bottom · lejant margin-top) kazanır
@@ -1030,6 +1057,11 @@ def main():
     # teklif bölümü iki yerde (vitrin kartları + tam bölüm) → ikinci kopyada kimlik çakışması olmasın
     html = html.replace('id="teklif"', 'id="teklif-tam"', 1) if html.count('id="teklif"') > 1 else html
     html = kaplayan_etiket(html)
+    try:
+        html = html.replace("</head>", beyin_stil(dal) + "\n</head>", 1)
+    except Dur as e:
+        print(f"DUR · {e}")
+        return 2
     try:
         tam = html
         html, alt_sayfalar = a_duzeni(tam)

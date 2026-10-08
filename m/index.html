@@ -9,6 +9,24 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/magician.css">
 <script>document.documentElement.classList.add("m-js-anim");setTimeout(function(){document.documentElement.classList.remove("m-js-anim")},1500)</script>
+<style data-beyin="dal">.beyin-bolum{--iyi:#1F7A3A;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;--soluk:#5B564F;}
+.beyin-bolum{width:min(1040px,max(100%,calc(100vw - 48px)));margin-left:calc((100% - min(1040px,max(100%,calc(100vw - 48px))))/2);margin-bottom:28px}
+.beyin-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin-bottom:10px;font-family:var(--mono);font-size:13.5px}
+.beyin-durum{display:inline-flex;align-items:center;gap:8px}
+.beyin-nokta{width:10px;height:10px;border-radius:50%;background:var(--iyi);flex:none}
+.beyin-durum[data-durdu] .beyin-nokta{background:transparent;border:2px solid var(--soluk)}
+.beyin-ust a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+.beyin-sahne{background:#1B1A17;color:#F6F4EF;border-radius:18px;overflow:hidden}
+.beyin-sahne canvas{display:block;width:100%}
+.beyin-alt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px 14px;border-top:1px solid rgba(246,244,239,.10);font-family:var(--mono);font-size:13px;color:#A9A69C}
+.beyin-simdi{flex:1 1 260px;color:#F6F4EF;min-height:1.5em}
+.beyin-dugme{font:inherit;font-family:var(--mono);font-size:13px;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(246,244,239,.22);background:transparent;color:#F6F4EF;cursor:pointer}
+.beyin-dugme:focus-visible{outline:2px solid #34C759;outline-offset:2px}
+.beyin-dugme[disabled]{opacity:.45;cursor:default}
+@media (max-width:420px){.beyin-ust a,.beyin-ust a *{white-space:normal!important;flex-wrap:wrap}}
+.beyin-bolum .beyin-sahne canvas{aspect-ratio:10/13}
+@media (min-width:672px){.beyin-bolum .beyin-sahne canvas{aspect-ratio:2/1}}
+</style>
 <style data-kaynak-izi="canli">:root{--cip:#EFEDE7;--cip2:#ECEAE3;--golge-buyuk:0 6px 20px rgba(0,0,0,.14);--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;--murekkep:#1E1D1A;--pill:#1C1B18;--pill-yazi:#F6F4EF;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;--soluk:#5B564F;--vurgu:#C85A3A;--vurgu-acik:#F3DCD3;--vurgu-metin:#A03F24;}
 .k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
 .k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
@@ -87,21 +105,9 @@
       <div class="m-hero-alt"><div class="m-hero-bump"><p class="alt" data-giris="3"><span data-i18n="k12">Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.</span></p><p class="ne-olur"><span data-i18n="k14">Ad, telefon, işletme adı. Bir kez aranırsın. Yükümlülük yok.</span></p></div></div>
     </div>
   </header>
-  <section class="m-vitrin" data-m-vitrin aria-label="Recla Beyni">
-    <div class="m-vitrin-zemin" data-scroll="bg">
-      <div class="m-vitrin-sahne"><div class="beyin-sahne"><canvas data-b="tuval" role="img" aria-label="Recla Beyni: robot kümeleri, onay kapısı ve ödül yolu"></canvas></div></div>
-      <div class="m-vitrin-icerik" data-scroll="container">
-        <div class="m-vitrin-durum"><span class="beyin-durum" data-b="durum" role="status" aria-live="polite"><span class="beyin-nokta" aria-hidden="true"></span><span data-b="durum-yazi"><span data-i18n="kb1">veri okunuyor…</span></span></span></div>
-        <h2 class="m-vitrin-bas" data-scroll="title"><span data-i18n="kb2">Recla Beyni: ışıklar gerçek kayıttan →</span></h2>
-        <div class="m-vitrin-alt-kap">
-          <p class="m-vitrin-alt" data-scroll="subtitle"><span class="beyin-simdi" data-b="simdi" aria-live="polite"></span></p>
-          <div class="m-vitrin-dugme-kap"><div class="m-vitrin-dugme"><button class="beyin-dugme" data-scroll="button" data-b="oynat" type="button">▶ son 30 kaydı oynat</button></div></div>
-        </div>
-      </div>
-      <div class="m-kaplayan-kap"><a class="m-kaplayan" href="/m/beyin/" aria-label="Recla Beyni: ışıklar gerçek kayıttan →"></a></div>
-    </div>
-    <script src="/beyin/beyin.js" defer></script>
-  </section>
+  <!-- hero = Recla Beyni (kullanıcı 8 Eki 05:0x "evet o canli calisan seyi istiyorum recla beyni · onu fly dan bakmistik"):
+       dalın landing #beyin bölümü birebir (durum · sahne/tuval · beyin.js); yer = anthropic büyük görsel kartı (H1 + paragrafın altı) -->
+  <div class="m-kap m-beyin-kap"><section class="beyin-bolum" id="beyin" aria-label="Recla Beyni"><p class="beyin-ust"><span class="beyin-durum" data-b="durum" role="status" aria-live="polite"><span class="beyin-nokta" aria-hidden="true"></span><span data-b="durum-yazi"><span data-i18n="kb1">veri okunuyor…</span></span></span><a href="/m/beyin/"><span data-i18n="kb2">Recla Beyni: ışıklar gerçek kayıttan →</span></a></p><div class="beyin-sahne"><canvas data-b="tuval" role="img" aria-label="Recla Beyni: robot kümeleri, onay kapısı ve ödül yolu"></canvas><div class="beyin-alt"><span class="beyin-simdi" data-b="simdi" aria-live="polite"></span><button class="beyin-dugme" data-b="oynat" type="button">▶</button></div></div><script src="/beyin/beyin.js" defer></script></section></div>
   <section class="m-kap m-surumler" aria-label="teklif">
     <h2><span data-i18n="k104">Nasıl başlanır</span></h2>
     <div class="m-kartlar"><div class="m-kart">
