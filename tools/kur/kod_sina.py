@@ -26,12 +26,20 @@ KIRMIZI = [("robots.txt ve llms.txt", "robots.txt"), ("sitemap.xml gönder", "si
            ("bkz. https://example.com, sonra", "https://example.com"), ("{{ $json.emails.length }} > 0", "{{ $json.emails.length }}"),
            ("{{ ad }}", "{{ ad }}"), ("robots.txt'te", "robots.txt"),
            ("[https://validator.schema.org/]", "https://validator.schema.org/"), ("(bkz. https://x.com/a)", "https://x.com/a"),
-           ("[recla.app/app]", "recla.app/app")]
+           ("[recla.app/app]", "recla.app/app"),
+           # genişletme (şef 8 Eki · bağımsız 3. tur)
+           ("=COUNTIF($B:$B,B1)>1 ise", "=COUNTIF($B:$B,B1)>1"), ("next_page_token alanı", "next_page_token"), ("spreadsheet_id", "spreadsheet_id"),
+           ("row_number sütunu", "row_number"), ("displayName", "displayName"), ("numBusinesses", "numBusinesses"),
+           ("encodeURIComponent() ile", "encodeURIComponent()"), ("hunterStatus", "hunterStatus"), ("maxItems: 20", "maxItems"),
+           ("row_number() döner", "row_number()"), ("$json.emails boşsa", "$json.emails"), ("$A:$A aralığı", "$A:$A"), ("menuA.cjs", "menuA.cjs")]
 YESIL = ["7/24 çalışır", "1/2 oranı", "TR/EN dil", "ve/veya", "Fiyat / gelir", "A/B testi", "and/or", "24/7 support", "w/o", "s/n",
          "puan 4/5", "8/10 tarihinde", "8/10/2026", "0/6 taban", "3.5/10 puan", "4.1/5 yıldız", "1.000/ay", "%50/50", "x/y", "km/s",
          "Ölçüm 18/18", "ÖNCE/SONRA", "sayfa 2/3", "İş/özel", "v2.0/beta", "1.2.3/4", "e.g./örnek", "tekrar 4/30", "3/30 · 6 Eki",
          "saat 14:58/15:00", "KVKK m.5/2-f", "Yönetmelik m.6/6", "çağrı/yanıt", "giriş/çıkış", "iPhone ve iPad", "3.5 kat",
-         "e-posta at", "peec .ai keyword", "pazartesi (ve perşembe)", "İşi bitti ölçütü"]
+         "e-posta at", "peec .ai keyword", "pazartesi (ve perşembe)", "İşi bitti ölçütü",
+         "iPhone sistem fontu", "WhatsApp", "e-posta", "TR/EN", "iPad ve iOS", "macOS", "eBay", "iCloud", "YouTube", "LinkedIn", "TikTok",
+         "PayPal", "OpenAI", "ChatGPT", "kWh", "5 mAh", "dB", "pH", "$5 fiyat", "%20 indirim", "Fiyat_ yok", "İş_Ortağı", "çağrı()",
+         "jsDelivr CDN", "reCAPTCHA", "nicheCRM", "partnrUP"]
 # eski desen (yanlış pozitifli: sayısal alan adı · /llms.txt bölünür) — sınama bunu KALDIRMALI
 BOZUK = km.KOD_KAYNAK.replace("\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}/", "\\b[a-z0-9-]+(?:\\.[a-z0-9-]+)+/")
 

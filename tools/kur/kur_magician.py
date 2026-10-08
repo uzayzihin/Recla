@@ -911,13 +911,24 @@ def canli_k_stil(kaynak, kap=()):
 # (eski iOS Safari) → "/yol" öncesi yakalama grubu (grup 1), parça grup 2. Sayfalara window.RC_KOD_KAYNAK olarak basılır (magician.js ve /app
 # aynı dizgiyi kullanır). Sınama tools/kur/kod_sina.py (kırmızı/yeşil · Python↔JS bütün site metni · bozuk desen KALMALI · K7 farkı).
 # Desen: 1 {{ … }} · 2 alan adı + yol (son parça harfli uzantı) · 3 http(s) URL · 4 "/" ile başlayan yol · 5 uzantılı dosya adı.
-KOD_UZANTI = "txt|json|jsonl|js|mjs|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|sql|pdf|mp4"
+KOD_UZANTI = "txt|json|jsonl|js|mjs|cjs|jsx|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|mts|cts|sql|pdf|mp4"
 KOD_HARF = "\\w\\u00C0-\\u024F"   # Python \w Unicode iken Türkçe harfleri kapsıyordu; JS'te ASCII → Latin-1 + Latin Genişletilmiş A/B açıkça
+# camelCase görünen marka/ürün adları (sarılmaz; şef 8 Eki listesi + küçük harfle başlayan Apple adları). Büyük harfle başlayanlar kalıba zaten uymaz.
+KOD_MARKA = "|".join(["iPhone", "iPad", "iPadOS", "iOS", "macOS", "watchOS", "tvOS", "visionOS", "eBay", "iCloud", "iMessage", "iTunes", "iMac",
+                      "eSIM", "YouTube", "LinkedIn", "WhatsApp", "TikTok", "PayPal", "OpenAI", "ChatGPT",
+                      "jsDelivr", "reCAPTCHA", "nicheCRM", "partnrUP"])   # site ölçümünde camelCase görünen ürün/firma adları (8 Eki tarama)
 KOD_KAYNAK = ("\\{\\{[^{}<]{1,60}\\}\\}"
               "|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}/[^\\s<>\"'),;\\]]*[^\\s<>\"'),;.:\\]]"
               "|https?://[^\\s<>\"'),;\\]]+[^\\s<>\"'),;.:\\]]"
               "|(^|[^" + KOD_HARF + "/.])(/[a-z0-9_-]+(?:\\.[a-z0-9]+)?(?:/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*/?)(?![" + KOD_HARF + "/])"
-              "|[" + KOD_HARF + "][" + KOD_HARF + "*-]*(?:\\.[" + KOD_HARF + "*-]+)*\\.(?:" + KOD_UZANTI + ")(?![" + KOD_HARF + "])")
+              "|[" + KOD_HARF + "][" + KOD_HARF + "*-]*(?:\\.[" + KOD_HARF + "*-]+)*\\.(?:" + KOD_UZANTI + ")(?![" + KOD_HARF + "])"
+              # genişletme (şef 8 Eki · bağımsız 3. tur, /app'te sistem fontunda kalanlar): 6 =FORMÜL(…) · 7 $değişken / $A:$A · 8 snake_case
+              # · 9 ad() çağrısı · 10 camelCase (küçük harfle başlayan marka adları hariç: KOD_MARKA) — öncekilerin ARKASINDA (dosya adı önce kazanır)
+              "|=[A-Z]{2,}\\([^()\\s]*(?:\\([^()\\s]*\\))?[^()\\s]*\\)(?:[<>=!]+[\\w.]+)?"
+              "|\\$[A-Za-z_]\\w*(?::\\$[A-Za-z_]\\w*)?(?:\\.[A-Za-z_]\\w*|\\[[^\\]\\s]{1,40}\\])*"
+              "|\\b[A-Za-z_]\\w*\\(\\)"
+              "|\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b(?![" + KOD_HARF + "])"
+              "|\\b(?!(?:" + KOD_MARKA + ")\\b)[a-z]{2,}[A-Z][A-Za-z0-9]*\\b(?![" + KOD_HARF + "])")   # camel: büyük harften önce ≥2 küçük harf (kWh · mAh · dB · pH birim)
 KOD_DESEN = re.compile(KOD_KAYNAK, re.ASCII)
 KOD_ATLA = {"script", "style", "code", "pre", "textarea", "title", "svg"}
 
