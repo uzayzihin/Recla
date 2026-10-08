@@ -359,3 +359,5 @@ button.a-evre-satir{width:100%;text-align:left}
    iki aile — sistem fontu (--a-sans) + SF Mono (--a-mono). Kaynak İzi çip/balon bloğunun --sans/--mono'su da bu ikiliye bağlanır (daha özgül seçici) ── */
 html:root{--sans:var(--a-sans);--mono:var(--a-mono)}
 .a-h-kod{font:400 12px/16px var(--a-mono)}
+.a-h-kod-satir{font-family:var(--a-mono);font-size:.92em;background:none;padding:0}
+.a-h-kod-satir{overflow-wrap:anywhere;word-break:break-word}

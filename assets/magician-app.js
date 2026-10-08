@@ -222,8 +222,14 @@
   // Kaynak İzi çipi = canlı çip (code.k, kod yazılı; balon index.html'deki canlı betik): yalnız canlı sözlükte 8 karakterlik kodu olan kimlik (şef 8 Eki)
   function izVar(id) { return !!id && id.length === 8 && !!(window.RC_KIMLIK || {})[id]; }
   function cip(id) { return izVar(id) ? el("code", "k", id) : null; }
+  /* kod ve kodumsu parçalar SF Mono (kullanıcı 8 Eki 05:0x · şef kararı): metin BÖLÜNMEZ, karakter değişmez; yalnız eşleşen parça <code> sarılır.
+     Desenler (sıra önemli, ilk eşleşen kazanır): {{ … }} · =FORMÜL(…) · $değişken / $A:$A · URL · alan adı(/yol) · dosya adı · /yol · snake_case
+     · camelCase (iPhone/iPad/iOS/macOS/eBay hariç) · ad() çağrısı. Sınama: plan-anlik/20261008-APP-HIZMET-PROTOTIP/kod_sina.mjs */
+  var KOD = /\{\{[^{}]{1,160}\}\}|=[A-Z]{2,}\([^()\s]*(?:\([^()\s]*\))?[^()\s]*\)(?:[<>=!]+[\w.]+)?|\$[A-Za-z_][\w]*(?::\$[A-Za-z_]\w*)?(?:(?:\.[A-Za-z_]\w*)|(?:\[[^\]\s]{1,40}\]))*|\bhttps?:\/\/[^\s<>"')\]]*[^\s<>"')\].,;:]|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|ai|app|org|io|net|dev|co|tr)\b(?:\/[\w\-./]*)?|\b[\w-]+\.(?:txt|json|jsonl|py|js|mjs|ts|html|css|xml|csv|md|vtt|ya?ml|sh|svg)\b|(?:^|[\s(])\/[a-z][\w\-]*(?:\/[\w\-]+)*\/?(?=$|[\s),.;:])|\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b|\b(?!(?:iPhone|iPad|iOS|macOS|eBay|iCloud|iMessage)\b)[a-z]+[A-Z][A-Za-z0-9]*\b|\b[A-Za-z_]\w*\(\)/g;
+  function kodParcala(m) { var out = [], i = 0, x; KOD.lastIndex = 0; while ((x = KOD.exec(m))) { if (!x[0]) { KOD.lastIndex++; continue; } var k = x[0], bas = x.index; if (/^[\s(]/.test(k)) { k = k.slice(1); bas++; } if (bas > i) out.push([0, m.slice(i, bas)]); out.push([1, k]); i = KOD.lastIndex; } if (i < m.length) out.push([0, m.slice(i)]); return out; }
+  function duzYaz(e, p) { kodParcala(p).forEach(function (x) { e.appendChild(x[0] ? el("code", "a-h-kod-satir", x[1]) : d.createTextNode(x[1])); }); }
   function yaz(e, m) {   // veri ⟦KOD⟧ işaretli (uret_app.py tur 4: eşlemesiz atıf zaten düştü); metne başka dokunulmaz → alıntı birebir
-    String(m == null ? "" : m).split(/⟦([A-Za-z0-9]{8})⟧/).forEach(function (p, j) { if (!p) return; if (j % 2) { var c = cip(p); if (c) e.appendChild(c); } else e.appendChild(d.createTextNode(p)); });
+    String(m == null ? "" : m).split(/⟦([A-Za-z0-9]{8})⟧/).forEach(function (p, j) { if (!p) return; if (j % 2) { var c = cip(p); if (c) e.appendChild(c); } else duzYaz(e, p); });
     return e;
   }
   function cipSatiri(k, ids) { var p = el("p", "a-h-kaynak"); ids.forEach(function (id) { var c = cip(id); if (c) p.appendChild(c); }); if (p.childNodes.length) k.appendChild(p); }
@@ -237,9 +243,9 @@
   }
   function cipler(k, liste, sinir) {
     var w = el("div", "a-h-cipler"); k.appendChild(w); sinir = sinir || liste.length;
-    liste.slice(0, sinir).forEach(function (x) { w.appendChild(el("span", "a-cip", x)); });
+    liste.slice(0, sinir).forEach(function (x) { w.appendChild(yaz(el("span", "a-cip"), x)); });
     if (liste.length > sinir) { var b = el("button", "a-cip a-h-daha", "+" + (liste.length - sinir)); b.type = "button";
-      b.addEventListener("click", function () { b.remove(); liste.slice(sinir).forEach(function (x) { w.appendChild(el("span", "a-cip", x)); }); }); w.appendChild(b); }
+      b.addEventListener("click", function () { b.remove(); liste.slice(sinir).forEach(function (x) { w.appendChild(yaz(el("span", "a-cip"), x)); }); }); w.appendChild(b); }
   }
   function satirListe(k) { var ul = el("ul", "a-evre-liste"); k.appendChild(ul); return ul; }
   function robotSatiri(ul, id, sira) {
