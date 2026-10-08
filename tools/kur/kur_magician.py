@@ -318,9 +318,18 @@ def bas_html(p, t):
     # alt bilgi: referans düzeni (logo · gruplar başlık + satır satır bağ · © satırı · sosyal simgeler)
     gruplar = [footer_grubu(alt, b) for b in ("Site haritası", "Klavyenin hikâyeleri", "Yasal", "Sosyal")]
     metin_gruplari = [g for g in re.findall(r'<div class="grup(?: guncel)?">.*?</div>', alt, re.S) if not re.findall(r"<a\b", g) or "Okumadan" in g]
-    metin_html = "".join(f'<section class="m-alt-grup m-alt-metin-grup">{ic(g)}</section>' for g in metin_gruplari)
+    # anthropic alt bilgi düzeni (şef 8 Eki · bağımsız denetim): başlıklı metin grupları ("Okumadan çıkanlar" · "Robotlar") anthropic sütunu
+    # gibi h3 + liste; başlıksız olanlar ("Son güncelleme") en alttaki telif satırının yerinde. Metin aynen (içerik kaybı 0).
+    metin_html, dip_metin = "", []
+    for g in metin_gruplari:
+        m_b = re.match(r"\s*<b>(.*?)</b>\s*(.*)$", ic(g), re.S)
+        if m_b:
+            metin_html += f'<section class="m-alt-grup"><h3 class="m-alt-bas">{m_b.group(1)}</h3><ul class="m-alt-liste"><li class="m-alt-oge m-alt-metin">{m_b.group(2).strip()}</li></ul></section>'
+        else:
+            dip_metin.append(ic(g).strip())
     def alt_li(a):
         return f'<li class="m-alt-oge"><a href="{href(a)}" class="m-alt-bag"><div class="m-alt-metin">{ic_metin(a)}</div></a></li>'
+    gruplar[0] = (gruplar[0][0], list(gruplar[0][1]) + [yatirim])   # "Recla'ya yatırım" bir site sayfası bağı → site haritası listesinin sonu (yeni başlık metni yok)
     grup_html = "".join(f'<section class="m-alt-grup"><h3 class="m-alt-bas">{bas_}</h3><ul class="m-alt-liste">{"".join(alt_li(x) for x in bg)}</ul></section>' for bas_, bg in gruplar)
     sosyal = ""
     for a in sosyal_baglari:
@@ -391,7 +400,7 @@ def bas_html(p, t):
   <div class="m-cubuk-ic">
     {sol_grup()}
     <nav class="m-baglar" aria-label="Ana menü"><ul class="m-baglar-liste">{masaustu}</ul>{p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-koyu m-cubuk-cta"', 1)}</nav>
-    <div class="m-hamburger" role="button" tabindex="0" aria-expanded="false" aria-controls="m-menu" data-m-ac><div class="m-cizgi"></div><div class="m-cizgi"></div><div class="m-cizgi m-cizgi-kisa"></div><span class="m-gizli">{p["menu_etiket"]} {kapat_et}</span></div>
+    <div class="m-hamburger" role="button" tabindex="0" aria-label="Menü" aria-expanded="false" aria-controls="m-menu" data-m-ac><div class="m-cizgi"></div><div class="m-cizgi"></div><div class="m-cizgi m-cizgi-kisa"></div><span class="m-gizli">{p["menu_etiket"]} {kapat_et}</span></div>
   </div>
  </div>
 </div>
@@ -427,7 +436,7 @@ def bas_html(p, t):
   <nav class="m-kap m-alt-izgara" aria-label="Alt bilgi">
     <div class="m-alt-logo"><a class="m-alt-marka m-ucgen" href="/m/" aria-label="Recla">{UCGEN}</a><p class="m-alt-marka-alt">{ic(p["marka_alt"])}</p></div>
     <div class="m-alt-sutunlar"><section class="m-alt-grup-kap">{grup_html}{metin_html}</section></div>
-    <div class="m-alt-dip"><p class="m-alt-yatirim">{yatirim}</p><p class="m-alt-not">{" · ".join(kucukler)}</p><div class="m-alt-dil">{p["dil"]}</div><div class="m-alt-imza">{imza}</div><div class="m-alt-sosyal">{sosyal}<span class="m-sosyal m-eksik" hidden title="YouTube karşılığı yok">████</span></div></div>
+    <div class="m-alt-dip"><small class="m-alt-telif">{" · ".join(dip_metin + kucukler)}</small><div class="m-alt-imza">{imza}</div><div class="m-alt-dil">{p["dil"]}</div><div class="m-alt-sosyal">{sosyal}<span class="m-sosyal m-eksik" hidden title="YouTube karşılığı yok">████</span></div></div>
   </nav>
 </footer>
 </div>
@@ -524,7 +533,7 @@ def haber_ortak(html):
     gizli = oge(oge(ana_cubuk, r'<div class="m-hamburger"'), r'<span class="m-gizli"')
     cubuk = f"""<header class="h-cubuk" data-m-cubuk>
   {sol_grup()}
-  <button type="button" class="h-menu-dugme" aria-expanded="false" aria-controls="m-menu" data-m-ac>{HABER_MENU_SVG}{gizli}</button>
+  <button type="button" class="h-menu-dugme" aria-label="Menü" aria-expanded="false" aria-controls="m-menu" data-m-ac>{HABER_MENU_SVG}{gizli}</button>
 </header>
 <nav class="m-menu h-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu data-m-anlik>
   <div class="m-menu-kaydir">{liste}{alt}</div>
@@ -779,10 +788,11 @@ def bas_vaka(ortak, ad):
     hero = next(b for b in hepsi if b.startswith('<section class="hero"'))
     kalan = [b for b in hepsi if b is not hero]
     # referans hero = kategori + başlık + tarih; giriş ve açıklama paragrafları gövdenin başına (görselden sonra)
-    # lejant canlıdaki yerinde, hero'nun son öğesi kalır (şef 8 Eki): canlı nabız betiği bölümün son çipini nabızlar → lejant çipi
-    giris = "".join(oge(hero, d) for d in (r'<p class="alt"',) if re.search(d, hero))
+    # Kaynak İzi açıklama paragrafı (lejant) kahraman görselinden SONRA (şef 8 Eki · bağımsız denetim: anthropic'te başlık ile görsel arasında
+    # bir şey yok); giriş paragrafıyla birlikte gövdenin başında, canlıdaki sırayla (alt · lejant). Not: nabız artık hero'nun son çipinde (rozet).
+    giris = "".join(oge(hero, d) for d in (r'<p class="alt"', r'<p class="vaka-lejant"') if re.search(d, hero))
     hero_ust = hero
-    for d in (r'<p class="alt"',):
+    for d in (r'<p class="alt"', r'<p class="vaka-lejant"'):
         if re.search(d, hero_ust):
             hero_ust = hero_ust.replace(oge(hero_ust, d), "", 1)
     kategori = re.search(r'<li aria-current="page">([^<]+)</li>', iz).group(1)   # referans: tek kategori sözcüğü ("Science")

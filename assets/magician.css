@@ -722,3 +722,8 @@ html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
 
 /* kod ve kodumsu yazı (kur_magician.kod_sar): yalnız yazı tipi SF Mono; boy, renk ve zemin çevresindeki metnin */
 code.m-kod{font-family:ui-monospace,"SF Mono",SFMono-Regular,monospace;font-size:inherit;font-weight:inherit;color:inherit;background:none;padding:0;border:0;border-radius:0;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+
+/* alt bilgi anthropic düzeni (şef 8 Eki · bağımsız denetim): başlıklı metin grupları sütun gibi (h3 + liste), başlıksızlar telif satırının yerinde */
+.m-alt-oge.m-alt-metin{display:block}
+.m-alt-oge.m-alt-metin a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.m-alt-telif{display:block;margin:0;font:400 12px/16.8px var(--m-sans);color:var(--m-bulut)}   /* anthropic: small 12/16.8 rgb(176,174,165) */
