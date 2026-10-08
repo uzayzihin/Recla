@@ -791,3 +791,7 @@ html:root:root:root .m-paylas{color:inherit;text-decoration:underline;text-under
 .m-once-ornek .m-hero-dugme{display:flex;width:100%;min-height:36px;padding:10px 12px;border-radius:8px;border:0;font:400 16px/16px var(--m-sans);letter-spacing:-.08px;text-align:center}
 /* şef 8 Eki (a): yatırımcı "Recla'nın akışı" şeması yeni bölümlerin altında, tam genişlik */
 html:root:root:root .m-ek-sirket .m-yat-akis .hero-sag{width:100%;max-width:none;margin:0}
+/* log sayfaları "ne kanıtlar" (log_kanit.json): sayaç satırının altında; sayfa sonu çağrısı */
+html:root:root:root .m-log-kanit{margin:12px 0 0;font-weight:600}
+html:root:root:root .m-log-kopru{margin:8px 0 0}
+html:root:root:root .m-log-son{margin-top:32px}

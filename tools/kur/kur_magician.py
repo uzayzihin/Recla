@@ -1734,6 +1734,52 @@ def seo_uygula(h, hedef):
     return h
 
 
+# şef 8 Eki (NİŞAN "sonraki 6" #13 · robot adları işçisi local_808d4d34 · plan-anlik/20261008-ROBOT-ADLARI/log.json → tools/kur/log_kanit.json):
+# 21 log sayfasında H1 + sayaç satırının hemen altına "ne kanıtlar" cümlesi (+ sayfada yoksa "ne kanıtlamaz") + köprü bağları; çağrı:
+# A şablonu yalnız sayfa sonunda (onaylı düğme + "Vaka" bağı), B şablonu blok altında + sayfa sonunda ("Vaka dizini"). Cümleler log.json'dan.
+_LOGK = None
+
+
+def log_kanit(h, hedef):
+    global _LOGK
+    if _LOGK is None:
+        _LOGK = {("m" + v["sayfa"][2:] if v["sayfa"].startswith("/m") else v["sayfa"]).lstrip("/") + "index.html": v
+                 for v in json.loads((KOK / "tools" / "kur" / "log_kanit.json").read_text(encoding="utf-8"))["sayfalar"]}
+    v = _LOGK.get(hedef)
+    if not v:
+        return h
+    e = lambda x: html_mod.escape(x, quote=False)
+    dugme = f'<a class="pill" href="{TESHIS_HEDEF}">{DUGME_YENI}</a>'
+    blok = f'<p class="duz m-log-kanit">{e(v["ne_kanitlar"])}</p>'
+    if not v["kanitlamaz_bugun"].startswith("var"):
+        blok += f'<p class="duz m-log-kanit">{e(v["kanitlamaz"])}</p>'
+    k_ = v.get("kopru_bag")
+    if k_:
+        if k_.get("hedef"):
+            adlar, hedefler = [x.strip() for x in k_["metin"].split(" · ")], [x.strip() for x in k_["hedef"].split(" · ")]
+            if len(adlar) != len(hedefler):
+                adlar = [k_["metin"]] * len(hedefler)
+            blok += '<p class="duz m-log-kopru">' + " · ".join(f'<a href="{hd}">{e(ad)}</a>' for ad, hd in zip(adlar, hedefler)) + "</p>"
+        else:
+            blok += f'<p class="aciklama m-log-kopru">{e(k_["metin"])}</p>'
+    if v["sablon"] == "B" and v["cagri_yeri"].get("ust"):
+        blok += f'<p class="m-cagri-ara m-log-ust" data-olay-yer="kanit_alti">{dugme}</p>'
+    m = re.search(r'(<section class="bolum log-bas">.*?)(</section>)', h, re.S)
+    if not m:
+        raise Dur(f"log: sayaç bölümü yok {hedef}")
+    h = h[:m.start()] + m.group(1) + blok + m.group(2) + h[m.end():]
+    son_y = v["cagri_yeri"]["son"]
+    vaka = ('<p class="duz"><a href="/m/vaka/">Vaka dizini</a></p>' if "«Vaka dizini»" in son_y
+            else '<p class="duz"><a href="/m/vaka/">Vaka</a></p>' if "«Vaka»" in son_y else "")
+    i = h.find('<div class="m-ek-bolumler">')
+    if i < 0:
+        raise Dur(f"log: bölümler kabı yok {hedef}")
+    kap = oge(h[i:], r"<div")
+    son_blok = f'<section class="bolum m-log-son" data-olay-yer="sayfa_sonu"><p class="m-cagri-ara">{dugme}</p>{vaka}</section>'
+    h = h[:i] + kap[:-len("</div>")] + son_blok + "</div>" + h[i + len(kap):]
+    return h
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -1742,6 +1788,7 @@ def son_adim(h, hedef):
     h = sohbet_tek_kapi(h)
     h = teshis_hedef(h)
     h = dugme_metin(h)
+    h = log_kanit(h, hedef)
     h = cagri_ara(h, hedef) if hedef not in KITLE_DISI else h
     h = kitle_disi(h, hedef)
     h = dil_en(h, hedef)

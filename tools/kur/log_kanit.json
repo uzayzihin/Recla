@@ -1,0 +1,551 @@
+{
+ "_meta": {
+  "uretici": "plan-anlik/20261008-ROBOT-ADLARI/uret.py",
+  "veri_ucu": "origin/prototip/magician fecdbb2f (assets/app-hizmet.json)",
+  "tarih": "2026-10-08",
+  "durum": "ÖNERİ [HİPOTEZ + TEST] · insider yapılmadı · uygulamayı K7 (/m/app) ve magician (log) yapar",
+  "kurallar": null,
+  "onayli_cagri": "İşletme profilini aç, ücretsiz teşhisi başlat",
+  "kaynak_izi": [
+   {
+    "kimlik": "XJUqWH34",
+    "yer": "02-ALTYAZI-ASR-SES.txt:78-80",
+    "alinti": "Proof is best. Proxies are acceptable. Lying is never allowed.",
+    "neden": "vekil kanıt dürüstçe adlandırılır (AA)"
+   },
+   {
+    "kimlik": "HmSdY9kP",
+    "yer": "02-ALTYAZI-ASR-SES.txt:20",
+    "alinti": "Who are you talking to?",
+    "neden": "cümle sayfaya düşen okura söylenir (SM)"
+   },
+   {
+    "kimlik": "rJ8kjd5C",
+    "yer": "02-ALTYAZI-ASR-SES.txt:184",
+    "alinti": "You oftentimes have to give them an opportunity to build a relationship with you",
+    "neden": "doğrulayıcı sayfada çağrı başta değil sonda (SM)"
+   },
+   {
+    "kimlik": "rJ8kjd5C",
+    "yer": "02-ALTYAZI-ASR-SES.txt:217",
+    "alinti": "Further down the page, you might repeat the same CTA multiple times,",
+    "neden": "B sayfalarında aynı çağrı sonda tekrar (SM)"
+   },
+   {
+    "kimlik": "RKa68Y2a",
+    "yer": "02-ALTYAZI-ASR-SES-video1.txt:98",
+    "alinti": "Whereas if you're asking them to watch a two minute video, well, the threshold's a lot lower.",
+    "neden": "ücretsiz teşhis küçük istek: kanıt bloğunun hemen altında istenebilir (SM)"
+   }
+  ]
+ },
+ "sayfalar": [
+  {
+   "sayfa": "/m/robots/altyapi/log/",
+   "sablon": "A",
+   "h1": "Altyapı Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 34,
+    "bitti": 30,
+    "yarim": 4,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Altyapı robotunun 34 koşusunun her adımının kayıtlı olduğunu gösterir: 30'u bitti, 4'ü yarım kaldı.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/app/log/",
+   "sablon": "A",
+   "h1": "/app Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 30,
+    "bitti": 28,
+    "yarim": 1,
+    "bekle": 1,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "/app robotunun 30 koşusunun her adımının kayıtlı olduğunu gösterir: 28'i bitti, 1'i yarım, 1'i beklemede.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": {
+    "yer": "üst",
+    "metin": "Ürünün kendisi",
+    "hedef": "/m/app"
+   }
+  },
+  {
+   "sayfa": "/m/robots/denetci/log/",
+   "sablon": "A",
+   "h1": "Bağımsız Denetçi · koşu günlüğü",
+   "olculen": {
+    "kosu": 108,
+    "bitti": 106,
+    "yarim": 2,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Bağımsız denetçinin 108 koşusunun her adımının kayıtlı olduğunu gösterir: 106'sı bitti, 2'si yarım kaldı ve listede.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": {
+    "yer": "üst",
+    "metin": "Denetçinin hükümleri (204)",
+    "hedef": "/m/robots/organizasyon/log/"
+   }
+  },
+  {
+   "sayfa": "/m/robots/devir/log/",
+   "sablon": "A",
+   "h1": "Gündoğumu-Günbatımı Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 8,
+    "bitti": 8,
+    "yarim": 0,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Oturumlar arası devir robotunun 8 koşusunun her adımının kayıtlı olduğunu gösterir; 8'i de bitti.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/geo/log/",
+   "sablon": "A",
+   "h1": "GEO/SEO Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 12,
+    "bitti": 11,
+    "yarim": 1,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "GEO/SEO robotunun 12 koşusunun her adımının kayıtlı olduğunu gösterir: 11'i bitti, 1'i yarım; yapay zekâ cevaplarındaki anılma ölçümleri de aralarında.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": {
+    "yer": "üst",
+    "metin": "Recla'nın GEO vakası · Dört site zinciri",
+    "hedef": "/m/vaka/recla-geo/ · /m/vaka/zincir/"
+   }
+  },
+  {
+   "sayfa": "/m/robots/hesap/log/",
+   "sablon": "A",
+   "h1": "Hesap ve Giriş Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 10,
+    "bitti": 10,
+    "yarim": 0,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Hesap ve giriş robotunun 10 koşusunun her adımının kayıtlı olduğunu gösterir; 10'u da bitti.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/icerik/log/",
+   "sablon": "A",
+   "h1": "İçerik Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 15,
+    "bitti": 15,
+    "yarim": 0,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "İçerik robotunun 15 koşusunun her adımının kayıtlı olduğunu gösterir; 15'i de bitti.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/kayit/log/",
+   "sablon": "A",
+   "h1": "Kayıt Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 25,
+    "bitti": 23,
+    "yarim": 2,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Kayıt robotunun 25 koşusunun her adımının kayıtlı olduğunu gösterir: 23'ü bitti, 2'si yarım kaldı ve listede.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/kaynak-izi/log/",
+   "sablon": "A",
+   "h1": "Kaynak İzi Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 82,
+    "bitti": 76,
+    "yarim": 6,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Kaynak İzi robotunun 82 koşusunun her adımının kayıtlı olduğunu gösterir: 76'sı bitti, 6'sı yarım kaldı.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": {
+    "yer": "üst",
+    "metin": "Kaynak İzi nedir: cümlenin yanındaki kod; dokununca dayandığı talimatın kendi cümlesi açılır",
+    "hedef": null
+   }
+  },
+  {
+   "sayfa": "/m/robots/kontrol/log/",
+   "sablon": "A",
+   "h1": "Kontrol Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 32,
+    "bitti": 31,
+    "yarim": 1,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Kontrol robotunun 32 koşusunun her adımının kayıtlı olduğunu gösterir; sayfalardaki iddia ile kanıt eşleşmesi ve kişisel veri ölçümü de aralarında.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/moneyin/log/",
+   "sablon": "A",
+   "h1": "MONEY IN Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 12,
+    "bitti": 12,
+    "yarim": 0,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "MONEY IN robotunun 12 koşusunun her adımının kayıtlı olduğunu gösterir; 5 Eki kadro sayımında ödeyen iş ortağı 0.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": "ödeyen iş ortağı 0: /m/robots/kadro «ödeyen iş ortağı: 0» (5 Eki 08:53 kesiti; NISAN-DERIN 03-C satır 60)",
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/musteri/log/",
+   "sablon": "A",
+   "h1": "İş ortağı Teslim Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 7,
+    "bitti": 6,
+    "yarim": 1,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "İş ortağı teslim robotunun 7 koşusunun her adımının kayıtlı olduğunu gösterir: 6'sı bitti, 1'i yarım kaldı.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/olcum/log/",
+   "sablon": "A",
+   "h1": "Ölçüm Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 25,
+    "bitti": 25,
+    "yarim": 0,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Ölçüm robotunun 25 koşusunun her adımının kayıtlı olduğunu gösterir; 25'i de bitti.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/portal/log/",
+   "sablon": "A",
+   "h1": "Portal ve Vaka Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 8,
+    "bitti": 8,
+    "yarim": 0,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Vaka sayfalarını üreten robotun 8 koşusunun her adımının kayıtlı olduğunu gösterir; vakanın kendisi üstteki bağda.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": {
+    "yer": "üst",
+    "metin": "Vaka dizini · Dört site zinciri",
+    "hedef": "/m/vaka/ · /m/vaka/zincir/"
+   }
+  },
+  {
+   "sayfa": "/m/robots/prototip/log/",
+   "sablon": "A",
+   "h1": "Prototip Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 62,
+    "bitti": 60,
+    "yarim": 2,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Prototip robotunun 62 koşusunun her adımının kayıtlı olduğunu gösterir: 60'ı bitti, 2'si yarım kaldı.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/sistem/log/",
+   "sablon": "A",
+   "h1": "Sistem İnşa Robotu · koşu günlüğü",
+   "olculen": {
+    "kosu": 41,
+    "bitti": 37,
+    "yarim": 4,
+    "bekle": 0,
+    "olcum_satiri": "ölçüm 5 Eki 17:57"
+   },
+   "ne_kanitlar": "Sistem inşa robotunun 41 koşusunun her adımının kayıtlı olduğunu gösterir: 37'si bitti, 4'ü yarım kaldı.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "yok",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/kurulum/log/",
+   "sablon": "B",
+   "h1": "Kurulum robotunun kaydı · 110 koşu",
+   "olculen": {
+    "kosu": 110,
+    "bitti": null,
+    "yarim": null,
+    "bekle": null,
+    "olcum_satiri": "110 koşu (3 Eki 22:42)"
+   },
+   "ne_kanitlar": "110 koşunun 8'i yapay zekâ aramalarında görünürlük teşhisiydi: 3 iş ortağı için yapıldı, 1'inin vaka sayfası var; 5 Eki kadro sayımında ödeyen iş ortağı 0.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "yok → eklenir",
+   "kanitlar_bolumu_bugun": "var (sayfa sonunda)",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": "ilk ekranda 'ne kanıtlar' bloğunun hemen altında «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi",
+    "son": "sayfa sonunda aynı düğme (tekrar) + «Vaka dizini» bağı"
+   },
+   "not": "8 · 3 · 1 sayfanın kendi sayacından; ödeyen 0: /m/robots/kadro ve /m/robots/araclar «0 ödeyen iş ortağı»",
+   "kopru_bag": {
+    "yer": "üst",
+    "metin": "Adı çıkarılmış vaka",
+    "hedef": "/m/vaka/danismanlik-gorunurluk/"
+   }
+  },
+  {
+   "sayfa": "/m/robots/musteri-bulma/log/",
+   "sablon": "B",
+   "h1": "Alıcı bulma robotunun kaydı · 4 koşu",
+   "olculen": {
+    "kosu": 4,
+    "bitti": null,
+    "yarim": null,
+    "bekle": null,
+    "olcum_satiri": null
+   },
+   "ne_kanitlar": "Alıcı bulma robotunun 4 koşusu kayıtlı; tarihleri kayıtta yok ve uydurulmadı.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "var (birebir)",
+   "kanitlar_bolumu_bugun": "var (sayfa sonunda)",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": null,
+    "son": "sayfa sonunda «İşletme profilini aç, ücretsiz teşhisi başlat»; sayfa menüden çıkar, adres kalır"
+   },
+   "not": null,
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/organizasyon/log/",
+   "sablon": "B",
+   "h1": "Denetçinin kaydı · 204 hüküm",
+   "olculen": {
+    "kosu": 204,
+    "bitti": null,
+    "yarim": null,
+    "bekle": null,
+    "olcum_satiri": "204 hükümden 124'ü geçti (5 Eki 16:25)"
+   },
+   "ne_kanitlar": "Değişikliklerin ayrı bir denetçiyle karşılaştırıldığını gösterir: 204 hükümden 124'ü geçti, 80'i geçmedi ve hiçbiri ayıklanmadı.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "var (birebir)",
+   "kanitlar_bolumu_bugun": "var (sayfa sonunda)",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": "ilk ekranda 'ne kanıtlar' bloğunun hemen altında «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi",
+    "son": "sayfa sonunda aynı düğme (tekrar) + «Vaka dizini» bağı"
+   },
+   "not": "80 = 11 saptı + 69 eksik [TÜRETİLDİ]; geri kalanı sayfanın sayacı",
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/satis/log/",
+   "sablon": "B",
+   "h1": "Satış robotunun kaydı · 32 koşu",
+   "olculen": {
+    "kosu": 32,
+    "bitti": null,
+    "yarim": null,
+    "bekle": null,
+    "olcum_satiri": null
+   },
+   "ne_kanitlar": "Satış robotunun 32 koşusundan 18 çıktı kaldığını gösterir (7 teklif taslağı, 6 görüşme hazırlığı, 3 karne, 2 prova); 3 karnenin 3'ü kurgusal sınamadır, gerçek görüşme karnesi 0.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "var (birebir)",
+   "kanitlar_bolumu_bugun": "var (sayfa sonunda)",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": "ilk ekranda 'ne kanıtlar' bloğunun hemen altında «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi",
+    "son": "sayfa sonunda aynı düğme (tekrar) + «Vaka dizini» bağı"
+   },
+   "not": "karne cümlesi sayfanın sonundaki «Bu kayıt neyi kanıtlar» bölümünden, birebir anlam",
+   "kopru_bag": null
+  },
+  {
+   "sayfa": "/m/robots/site/log/",
+   "sablon": "B",
+   "h1": "Sitenin yapım kaydı · 361 koşu",
+   "olculen": {
+    "kosu": 361,
+    "bitti": null,
+    "yarim": null,
+    "bekle": null,
+    "olcum_satiri": null
+   },
+   "ne_kanitlar": "Bu sitenin 361 yapım koşusunu gösterir; açık hüküm yazılan 140 raporun 40'ı geçti, 100'ü kaldı ve hepsi listede.",
+   "kanitlamaz": "İş ortağı sonucu hâlâ sıfır: bu kayıtlar Recla'nın kendi işinde çalışan robotların vekil kanıtıdır.",
+   "kanitlamaz_bugun": "var (birebir)",
+   "kanitlar_bolumu_bugun": "var (sayfa sonunda)",
+   "yer": "H1 ve sayaç satırının hemen altı, ilk ekran",
+   "cagri_yeri": {
+    "ust": "ilk ekranda 'ne kanıtlar' bloğunun hemen altında «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi",
+    "son": "sayfa sonunda aynı düğme (tekrar) + «Vaka dizini» bağı"
+   },
+   "not": "140 · 40 · 100 sayfanın yeşil kutusundan; 'kaldı' tanımı sayfada yok [ÖLÇÜLMEDİ] (03-C satır 71)",
+   "kopru_bag": null
+  }
+ ]
+}
