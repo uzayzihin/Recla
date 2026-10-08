@@ -34,6 +34,7 @@ def BAG(ad):   # bağ yazısı: metin parçasının tamamı (HTML) ya da sözlü
     return R(r"(?:(?<=>)|^)" + ad + r"(?=<|$)")
 
 
+# "okundu:" kaynak izi bağı (şef 9 Eki (a) mekanik): görünür yazı "kaynak"/"source", href aynı (kanıt düzeneği, Authenticity)
 # 3 · KAYNAK KURUMLARI (kullanıcı 9 Eki "kaynaklarda şahıs ve kurum olamaz"): adsız, en kısa; bağın hedefi ve Kaynak İzi kodu aynı kalır
 KI = "m/cevap/kucuk-isletmeler-icin-yapay-zeka/index.html"
 MK = "m/cevap/musteri-kacagi-teshisi/index.html"
@@ -55,13 +56,12 @@ KAYNAK = [
     (OA, "en", R(r"IBM defines an AI agent"), "One source defines an AI agent"),
     (OA, None, BAG("IBM, What are AI agents"), "What are AI agents"),
     (OA, "tr", BAG("IBM"), "kaynak"), (OA, "en", BAG("IBM"), "source"),
-    (None, "tr", BAG(r"(?:ibm\.com/think/topics/ai-agents|arxiv\.org/abs/2311\.09735)"), "kaynak sayfa"),
-    (None, "en", BAG(r"(?:ibm\.com/think/topics/ai-agents|arxiv\.org/abs/2311\.09735)"), "source page"),
+    (None, "tr", BAG(r"(?:ibm\.com/think/topics/ai-agents|arxiv\.org/abs/2311\.09735)"), "kaynak"),
+    (None, "en", BAG(r"(?:ibm\.com/think/topics/ai-agents|arxiv\.org/abs/2311\.09735)"), "source"),
     (IS, "tr", BAG("RevenueBase"), "bir şirket veritabanı"), (IS, "en", BAG("RevenueBase"), "a company database"),
     (IS, "tr", BAG("Türkiye Yapay Zeka İnisiyatifi"), "Ulusal bir yapay zekâ girişimi"),
     (IS, "en", R(r"The (<a [^>]*>)Türkiye Artificial Intelligence Initiative</a> keeps a map of startups"), r"A national AI initiative keeps a \1map of startups</a>"),
-    (IS, "tr", R(r"^İstanbul Kalkınma Ajansı yapay zekâ desteği veriyor mu\?$"), "Kalkınma ajansı yapay zekâ desteği veriyor mu?"),
-    (IS, "en", R(r"^Does the Istanbul Development Agency support AI projects\?$"), "Does the development agency support AI projects?"),
+    # şef 9 Eki: "İstanbul Kalkınma Ajansı yapay zekâ desteği veriyor mu?" SSS sorusu patronun arama cümlesi (I8Lbr9v6), kaynak değil konu → KALIR
     (IS, "tr", BAG("İstanbul Kalkınma Ajansı"), "bölgenin kalkınma ajansı"),
     (IS, "en", BAG("Istanbul Development Agency"), "regional development agency"),
     (YT, None, R(r"\bTÜİK, "), "resmî istatistik, "), (YT, "en", R(r"\bTurkStat, "), "official statistics, "),
@@ -104,7 +104,7 @@ for _d, _h in AJANS:
     RAKIP.append((IS, "en", R(SINIR_ON + _d + SINIR_SON), "Agency " + _h))
 OKUNDU_RAKIP = (r"(?:www\.)?(?:tryprofound\.com|otterly\.ai|semrush\.com|peec\.ai|argeo\.ai|therankcollective\.com|tasaahil\.com|"
                 r"removatech\.com)[^<\s]*")
-RAKIP += [((GA, IS), "tr", BAG(OKUNDU_RAKIP), "kaynak sayfa"), ((GA, IS), "en", BAG(OKUNDU_RAKIP), "source page"),
+RAKIP += [((GA, IS), "tr", BAG(OKUNDU_RAKIP), "kaynak"), ((GA, IS), "en", BAG(OKUNDU_RAKIP), "source"),
           (VG, "tr", R(r", yazımlar parantezde;"), ";"), (VG, "en", R(r", with the spellings in brackets;"), ";")]
 
 
