@@ -256,7 +256,7 @@ ARAC += [
     (MK, "tr", BAG(r"Google Ads'in dönüşüm ölçümü sayfası"), "Reklam platformunun dönüşüm ölçümü sayfası"),
     (MK, "en", BAG(r"Google Ads' page on conversion measurement"), "An ad platform's page on conversion measurement"),
     # hakkımızda altyapı satırları (veri işleyen bildirimi yalnız gizlilik/KVKK/koşullarda istisna; burada işlev adı) · AWS/Frankfurt kalır
-    (HK, "tr", R(r"Vercel \(sayfalar"), "barındırma servisi (sayfalar"), (HK, "tr", R(r"; n8n self-host\)"), "; kendi sunucumuzda)"),
+    (HK, "tr", R(r"Vercel \(sayfalar"), "barındırma servisi (sayfalar"), (HK, "tr", R(r"; n8n self-host\)"), "; otomasyon akışları kendi kurulumumuzda)"),
     (HK, "tr", R(r"Supabase Postgres"), "Postgres veritabanı"), (HK, "tr", R(r"Resend altyapı"), "e-posta gönderim altyapısı"),
 ]
 
@@ -289,14 +289,35 @@ SM_ATIF = {
                  "The cost of calling back late isn't only Recla's claim: " + _HBR + "a study published in a management journal in 2011</a> describes how most companies fail to respond quickly enough to inquiries coming in online, and miss opportunities because of it. The study is old and was not measured separately for businesses in Türkiye. The second place a leak hides is measurement itself: if nobody measures which click turned into a call, the loss stays invisible. " + _ADS + "An ad platform's page on conversion measurement</a> explains that this measurement shows which keywords, ads and campaigns bring valuable customer actions.")},
     SO: {"c43": ("Takibin iki ölçüsü var: ne kadar hızlı dönüldüğü ve nerede durulduğu. 2011'de yayımlanan bir yönetim araştırması, şirketlerin çoğunun çevrim içi gelen adaya yeterince hızlı dönmediğini yazıyor (" + _HBR + "araştırma</a>); bu, hızlı dönüşün önemini gösterir, yapay zekânın onu tek başına çözdüğünü değil. Recla'nın teşhis formunda kural yazılı: formu dolduran kişiyi bir insan bir kez arar.",
                  "Follow-up has two measures: how fast you get back and where you stop. Management research published in 2011 reports that most companies do not respond to online leads nearly fast enough (" + _HBR + "study</a>); that shows why fast replies matter, not that AI alone solves it. Recla's diagnosis form states the rule: a person calls whoever fills in the form once.")},
-    OA: {"c12": ("Teknik tarafta iki yapı var. Bir teknoloji şirketinin tanımına göre yapay zekâ ajanı, eldeki araçlarla iş akışı tasarlayarak görevi kendi başına yapan sistemdir (" + _IBM + "tanım</a>). Anthropic ise önceden yazılmış adımlarla ilerleyen iş akışını, adımlarını kendisi seçen ajandan ayırıyor ve en basit çözümle başlamayı öneriyor (" + _ANT + "Anthropic, Building effective agents</a>).",
-                 "On the technical side there are two structures. By one technology company's definition, an AI agent is a system that autonomously performs tasks by designing workflows with available tools (" + _IBM + "definition</a>). Anthropic distinguishes a workflow that follows predefined steps from an agent that chooses its own, and recommends starting with the simplest solution (" + _ANT + "Anthropic, Building effective agents</a>)."),
-         "c39": ("Eldeki araçlarla kendi iş akışını kurup görevi kendi başına yapan sistem (" + _IBM + "tanım</a>). Önceden yazılmış adımları izleyen iş akışından farkı, adımları kendisinin seçmesidir (" + _ANT + "Anthropic</a>).",
-                 "A system that builds its own workflow with the tools at hand and performs the task by itself (" + _IBM + "definition</a>). Unlike a workflow that follows predefined steps, it chooses its own steps (" + _ANT + "Anthropic</a>).")},
+    OA: {"c12": ("Teknik tarafta iki yapı var. Bir teknoloji şirketinin tanımına göre yapay zekâ ajanı, eldeki araçlarla iş akışı tasarlayarak görevi kendi başına yapan sistemdir (" + _IBM + "tanım</a>). Bir yapay zekâ şirketi ise önceden yazılmış adımlarla ilerleyen iş akışını, adımlarını kendisi seçen ajandan ayırıyor ve en basit çözümle başlamayı öneriyor (" + _ANT + "ajan rehberi</a>).",
+                 "On the technical side there are two structures. By one technology company's definition, an AI agent is a system that autonomously performs tasks by designing workflows with available tools (" + _IBM + "definition</a>). An AI company distinguishes a workflow that follows predefined steps from an agent that chooses its own, and recommends starting with the simplest solution (" + _ANT + "guide to agents</a>)."),
+         "c39": ("Eldeki araçlarla kendi iş akışını kurup görevi kendi başına yapan sistem (" + _IBM + "tanım</a>). Önceden yazılmış adımları izleyen iş akışından farkı, adımları kendisinin seçmesidir (" + _ANT + "bir yapay zekâ şirketinin ajan rehberi</a>).",
+                 "A system that builds its own workflow with the tools at hand and performs the task by itself (" + _IBM + "definition</a>). Unlike a workflow that follows predefined steps, it chooses its own steps (" + _ANT + "an AI company's guide to agents</a>).")},
     IS: {"c32": ("Ulusal bir yapay zekâ topluluğu bir " + _TAI + "girişim haritası</a> tutuyor. Recla, bu haritada olup olmadığını henüz kontrol etmedi.",
                  "A national AI community keeps a " + _TAI + "map of startups</a>. Recla has not yet checked whether it is on it.")},
     YT: {"k85": ("Kaynak notu: resmî istatistik satırları kamu verisi. Zaim Teknopark ve iş derneği satırları kurumların kendi beyanı. Zaim Teknopark satırı teknoparkın kendi sitesinden 23 Eylül 2026'da ölçüldü; firma sayısı orada yayımlanmıyor, bu yüzden satırda sayı yerine \"ölçülemedi\" yazıyor, başka bir kaynaktan sayı alınmadı. Derneğin ana sayfa sayacı 14.000+ üye ve 20.000+ üye işletme diyor, \"Hakkımızda\" sayfası 15 bin üye diyor, iki sayı tutmuyor. Dijital reklam satırı sektör tahmini, 2025 raporu henüz yayımlanmadı. Yapay zekâ ajanı satırı ticari araştırma şirketlerinin tahmini; yalnız 2030 bandı alındı, sonrası açılıyor.",
                  "Source note: the official-statistics rows are public data. The Zaim Teknopark and business-association rows are the institutions' own statements. The Zaim Teknopark row was measured on the technopark's own website on 23 September 2026; its company count is not published there, so the row says \"could not be measured\" instead of a number, and no figure was taken from any other source. The association's homepage counter says 14,000+ members and 20,000+ member businesses while its About page says 15,000 members, and the two don't match. The digital ad row is an industry estimate; the 2025 report isn't out yet. The AI agents row is commercial research firms' estimate; only the 2030 band was taken, later forecasts diverge.")},
 }
+
+# bağımsız denetim 3180c679 · şef kararı 9 Eki: kurum KAYNAK/ATIF olarak anılıyorsa adsız; konu/ürün/patronun kelimesi olarak kalır
+LT = "m/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo/index.html"
+CC = "m/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum/index.html"
+KAYNAK += [
+    (SO, "tr", R(r"Anthropic'in ajan rehberi en basit"), "Bir yapay zekâ şirketinin ajan rehberi en basit"),
+    (SO, "en", R(r"Anthropic's guide to agents recommends"), "An AI company's guide to agents recommends"),
+    (SO, "tr", BAG("Anthropic, Building effective agents"), "rehber"), (SO, "en", BAG("Anthropic, Building effective agents"), "guide"),
+    (LT, "tr", BAG("(?:OpenAI belgesi|Anthropic sayfası|Perplexity belgesi)"), "platformun belgesi"),
+    (CC, "tr", BAG("Anthropic'in yardım sayfasına"), "Claude'un yardım sayfasına"), (CC, "en", BAG("Anthropic's help page"), "Claude's help page"),
+    (CC, "tr", R(r"Anthropic üçünün de\b"), "Sayfa üçünün de"),   # robots.txt kod sarmalıyla ayrı parça olabilir (CC, "en", R(r"Anthropic writes that all three"), "The page says that all three"),
+    (CC, "tr", R(r"Anthropic bunları kapatmanın"), "Claude'un yardım sayfası bunları kapatmanın"),
+    (CC, "en", R(r"Anthropic writes that blocking them"), "Claude's help page says that blocking them"),
+    (KI, "tr", BAG("Google İşletme Profili Yardım"), "platformun yardım sayfası"), (KI, "en", BAG("Google Business Profile Help"), "the platform's help page"),
+]
+ARAC_HK = [   # hakkımızda altyapı (araç adı kuralı; yasal istisna yalnız KVKK/gizlilik veri işleyen bildirimi)
+    ("m/hakkimizda/index.html", "tr", R(r"Amazon Web Services \(AWS EC2 · Frankfurt / Almanya"), "bulut sunucu (Frankfurt / Almanya"),
+    ("m/hakkimizda/index.html", "tr", R(r"Postgres veritabanı \(AWS eu-central-1 · Frankfurt"), "Postgres veritabanı (bulut · Frankfurt"),
+    ("m/hakkimizda/index.html", "tr", R(r"Anthropic Claude API \(Recla’nın beyni\)"), "yapay zekâ modeli (Recla’nın beyni)"),
+]
+ARAC += ARAC_HK
 
 KURALLAR = {"kaynak": KAYNAK, "rakip": RAKIP, "arac": ARAC}
