@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr" class="m-kok m-sayfa-yazi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#faf9f5">
+<title>Recla Beyni</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style data-kaynak="canli-kapsam">/* üretildi: kur_magician_ek.py · canlı sayfanın kendi stili .m-ek-canli altına kapsamlandı */
+.m-ek-canli{
+  color-scheme:light dark;
+  --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --murekkep:#1E1D1A; --soluk:#5B564F; --cizgi:rgba(30,29,26,.10);
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --iyi:#1F7A3A; --kotu:#B3261E; --bekle:#8A5A00;
+  --pil:#34C759; --sahne:#1B1A17; --sahne-yazi:#F6F4EF; --sahne-soluk:#A9A69C;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+.m-ek-canli[data-theme="dark"]{
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --iyi:#6FC48A; --kotu:#F28B82; --bekle:#E8B45A;
+  --sahne:#121110;
+}
+.m-ek-canli *{box-sizing:border-box}
+.m-ek-canli,.m-ek-canli{margin:0}
+.m-ek-canli{background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.m-ek-canli [hidden]{display:none!important}
+.m-ek-canli a{color:inherit}
+.m-ek-canli .sayfa{max-width:1040px;margin:0 auto;padding:24px 16px 96px}
+.m-ek-canli .dar{max-width:680px}
+.m-ek-canli .ust{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.m-ek-canli .ust svg{width:40px;height:40px;flex:none}
+.m-ek-canli .ust .marka{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.m-ek-canli .cip{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--cip);color:var(--soluk)}
+.m-ek-canli h1,.m-ek-canli h2,.m-ek-canli h3{font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
+.m-ek-canli h1{font-size:clamp(28px,6vw,44px);line-height:1.1}
+.m-ek-canli h2{font-size:clamp(21px,4.4vw,26px);line-height:1.25;margin-bottom:12px}
+.m-ek-canli p{margin:0}
+.m-ek-canli .giris p{margin-top:12px;color:var(--soluk);max-width:640px}
+.m-ek-canli .durum{display:flex;align-items:center;gap:8px;margin-top:16px;font-family:var(--mono);font-size:14px}
+.m-ek-canli .durum .nokta{width:10px;height:10px;border-radius:50%;background:var(--iyi);flex:none}
+.m-ek-canli .durum[data-durdu] .nokta{background:transparent;border:2px solid var(--soluk)}
+.m-ek-canli .sahne{margin-top:24px;background:var(--sahne);color:var(--sahne-yazi);border-radius:18px;overflow:hidden;position:relative}
+.m-ek-canli .sahne canvas{display:block;width:100%}
+.m-ek-canli .sahne-alt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px 14px;border-top:1px solid rgba(246,244,239,.10);font-family:var(--mono);font-size:13px;color:var(--sahne-soluk)}
+.m-ek-canli .sahne-alt .simdi{flex:1 1 280px;color:var(--sahne-yazi);min-height:1.5em}
+.m-ek-canli .dugme{font:inherit;font-family:var(--mono);font-size:13px;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(246,244,239,.22);background:transparent;color:var(--sahne-yazi);cursor:pointer}
+.m-ek-canli .dugme:focus-visible{outline:2px solid var(--pil);outline-offset:2px}
+.m-ek-canli .dugme[disabled]{opacity:.45;cursor:default}
+.m-ek-canli .bolum{padding-block:36px 0}
+.m-ek-canli .dongu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:8px}
+.m-ek-canli .adim{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:14px}
+.m-ek-canli .adim .no{font-family:var(--mono);font-size:12px;color:var(--soluk);letter-spacing:.06em}
+.m-ek-canli .adim h3{font-size:17px;margin:4px 0 6px}
+.m-ek-canli .adim .sayi{font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.m-ek-canli .adim p{font-size:14px;color:var(--soluk);margin-top:6px}
+.m-ek-canli .adim.kapi{border-color:var(--vurgu)}
+.m-ek-canli .adim.odul .sayi{color:var(--soluk)}
+@media (max-width:860px){.m-ek-canli .dongu{grid-template-columns:1fr 1fr}
+.m-ek-canli .adim.odul{grid-column:1/-1}}
+@media (max-width:420px){.m-ek-canli .dongu{grid-template-columns:1fr}}
+.m-ek-canli .lejant{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 16px;margin-top:14px;font-size:15px}
+.m-ek-canli .lejant div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--cizgi);padding:6px 0}
+.m-ek-canli .lejant b{font-family:var(--mono);font-weight:600}
+.m-ek-canli .iki{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.m-ek-canli .iki{grid-template-columns:1fr}}
+.m-ek-canli .kutu{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:16px}
+.m-ek-canli .kutu .sayi{font-family:var(--mono);font-size:30px;font-weight:600}
+.m-ek-canli .kutu p{color:var(--soluk);font-size:15px;margin-top:6px}
+.m-ek-canli table{width:100%;border-collapse:collapse;font-size:14px}
+.m-ek-canli th,.m-ek-canli td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--cizgi);vertical-align:top}
+.m-ek-canli th{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--soluk);letter-spacing:.04em;text-transform:uppercase}
+.m-ek-canli td[data-hal="iyi"]{color:var(--iyi)}
+.m-ek-canli td[data-hal="kotu"]{color:var(--kotu)}
+.m-ek-canli td[data-hal="bekle"]{color:var(--bekle)}
+.m-ek-canli td[data-hal="z"]{font-family:var(--mono);white-space:nowrap;color:var(--soluk)}
+.m-ek-canli .kafes li{margin:8px 0}
+.m-ek-canli .sinir li{margin:8px 0}
+.m-ek-canli .sinir li b{font-weight:600}
+.m-ek-canli .dip{margin-top:40px;font-size:14px;color:var(--soluk)}
+.m-ek-canli .tablo-kap{overflow-x:auto}
+</style>
+<link rel="stylesheet" href="/assets/magician.css">
+<style data-kaynak="anthropic-kalip">/* kalıp: yazi · anthropic.com mobil ölçüsü (plan-anlik/20261008-MAGICIAN-EK/anth) */
+:root:root .m-ek-canli{background:transparent;color:var(--m-murekkep);font-family:var(--m-sans);max-width:none;margin:0;padding:0}
+:root:root .m-ek-canli .m-yazi-alt-kap{margin-top:64px}
+:root:root .m-ek-canli .m-n-h1{margin:0 0 20px}
+:root:root .m-ek-kap{width:100%;max-width:calc(var(--h-metin) + 2 * var(--h-kenar));margin-inline:auto;padding-inline:var(--h-kenar)}
+:root:root .m-ek-canli img,:root:root .m-ek-canli svg,:root:root .m-ek-canli canvas,:root:root .m-ek-canli video{max-width:100%}
+:root:root .m-ek-canli .tablo-kap,:root:root .m-ek-canli .vaka-tablo-kap{overflow-x:auto;max-width:100%}
+:root:root .m-ek-canli pre{white-space:pre-wrap;overflow-wrap:anywhere}
+:root:root .m-ek-canli :is(td,th,li,p,dd,dt,summary,a,code,span){overflow-wrap:anywhere}
+:root:root .m-ek-yazi .m-yazi-govde section{margin:0;padding:0;border:0;background:none;max-width:none}
+:root:root .m-ek-yazi .m-yazi-govde section+section{margin-top:48px}
+:root:root .m-ek-yazi .m-yazi-govde h2{margin:0 0 16px}
+:root:root .m-ek-yazi .m-ek-sahne{margin-inline:0;aspect-ratio:auto;overflow:visible;border-radius:0}
+:root:root /* canlı tuval kendi yüksekliğinde (görsel oranı kırpıyordu) */
+.m-ek-yazi .m-ek-sahne section{margin:0;padding:0;border:0;background:none}
+:root:root .m-ek-yazi .m-yazi-hero section.giris{margin:0;padding:0;max-width:none;text-align:center}
+:root:root .m-ek-yazi .m-yazi-hero section.giris h1{margin:0;font:700 32px/35.2px var(--m-sans);text-align:center}
+:root:root /* C2 · makale H1 32/35,:root:root 2 ortalı */
+.m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center;margin-top:24px}
+</style>
+
+</head>
+<body class="m-govde">
+<a class="m-atla" href="#m-ana">İçeriğe geç</a>
+<div class="m-sayfa">
+<header class="h-cubuk" data-m-cubuk>
+  <div class="m-sol"><a class="m-marka m-ucgen" href="/m/" aria-label="Recla"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg></a></div>
+  <button type="button" class="h-menu-dugme" aria-expanded="false" aria-controls="m-menu" data-m-ac><svg class="h-simge-ac" width="24" height="24" viewBox="0 0 40 40" aria-hidden="true"><path d="M18.75 28C19.1641 28.0002 19.5 28.3359 19.5 28.75C19.4999 29.1641 19.164 29.4998 18.75 29.5H7.91699C7.50281 29.5 7.16705 29.1642 7.16699 28.75C7.16699 28.3358 7.50278 28 7.91699 28H18.75ZM32.084 19.25C32.4979 19.2504 32.834 19.586 32.834 20C32.8339 20.4139 32.4979 20.7496 32.084 20.75H7.91699C7.50281 20.75 7.16705 20.4142 7.16699 20C7.16699 19.5858 7.50278 19.25 7.91699 19.25H32.084ZM32.084 10.5C32.4979 10.5004 32.834 10.836 32.834 11.25C32.8339 11.6639 32.4979 11.9996 32.084 12H7.91699C7.50282 12 7.16706 11.6642 7.16699 11.25C7.16699 10.8358 7.50278 10.5 7.91699 10.5H32.084Z" fill="currentColor"/></svg><svg class="h-simge-kapa" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="m-gizli"><span data-i18n-ana="k7">Menü</span> <span data-i18n-ana="k9">Kapat</span></span></button>
+</header>
+<nav class="m-menu h-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu data-m-anlik>
+  <div class="m-menu-kaydir"><ul class="m-menu-liste"><li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false"><span data-i18n-ana="k2">Koşu klavyesi</span><svg class="m-acilir-ok" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><ul class="m-acilir-liste" hidden><li><a href="/m/robots/hareket/"><span data-i18n-ana="k178">hareket akışı</span></a></li><li><a href="/m/robots/site/log/"><span data-i18n-ana="k179">site</span></a></li><li><a href="/m/robots/satis/log/"><span data-i18n-ana="k180">satış</span></a></li><li><a href="/m/robots/organizasyon/log/"><span data-i18n-ana="k181">denetçi</span></a></li><li><a href="/m/robots/kurulum/log/"><span data-i18n-ana="k182">kurulum</span></a></li><li><a href="/m/robots/musteri-bulma/log/"><span data-i18n-ana="k183">alıcı bulma</span></a></li></ul></li><li class="m-menu-oge"><a href="/m/geo/"><span data-i18n-ana="k1">GEO robotu</span></a></li><li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false"><span data-i18n-ana="k4">Hakkımızda</span><svg class="m-acilir-ok" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><ul class="m-acilir-liste" hidden><li><a href="/m/misyon/"><span data-i18n-ana="k186">Misyon</span></a></li><li><a href="/m/vaka/danismanlik-gorunurluk/"><span data-i18n-ana="k188">Vaka</span></a></li><li><a class="silik" href="/m/yatirimci/"><span data-i18n-ana="k6">Recla'ya yatırım</span></a></li></ul></li><li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false"><span data-i18n-ana="k191">Yasal</span><svg class="m-acilir-ok" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><ul class="m-acilir-liste" hidden><li><a href="/m/kosullar/"><span data-i18n-ana="k192">Koşullar ve iade</span></a></li><li><a href="/m/gizlilik/"><span data-i18n-ana="k193">Gizlilik</span></a></li><li><a href="/m/kvkk/"><span data-i18n-ana="k194">KVKK</span></a></li></ul></li><li class="m-menu-oge"><a href="/m/iletisim/"><span data-i18n-ana="k5">İletişim</span></a></li></ul><div class="m-menu-alt"><a class="m-dugme m-dugme-kil m-giris" href="/m/app"><span>Giriş</span><small>recla.app/app</small></a><a class="m-dugme m-dugme-cizgi" href="/m/teshis/#teshis-formu"><span data-i18n-ana="k13">On beş dakikalık ücretsiz teşhisi al</span></a></div></div>
+</nav>
+<main class="m-ana m-yazi m-ek-canli m-ek-yazi" id="m-ana">
+  <div class="m-yazi-kap m-yazi-hero">
+    
+    <section class="giris dar">
+    <h1 data-tr="Recla Beyni. Her ışık gerçek bir kayıt." data-en="Recla Beyni (Recla Brain). Every light is a real record.">Recla Beyni. Her ışık gerçek bir kayıt.</h1>
+    
+    
+    <div class="durum" data-b="durum" role="status" aria-live="polite"><span class="nokta" aria-hidden="true"></span><span data-b="durum-yazi" data-tr="veri okunuyor…" data-en="reading data…">veri okunuyor…</span></div>
+  </section>
+  </div>
+  <div class="m-yazi-kap m-yazi-govde-kap">
+    <figure class="m-yazi-medya m-ek-sahne"><section class="sahne" aria-label="Recla beyni: robot kümeleri, onay kapısı ve ödül yolu" data-tr-aria-label="Recla beyni: robot kümeleri, onay kapısı ve ödül yolu" data-en-aria-label="Recla Beyni (Recla Brain): robot clusters, approval gate and reward path">
+    <canvas data-b="tuval" role="img" aria-label="Robot kümeleri ve son hareketler. Aynı bilgi aşağıdaki tabloda yazılı." data-tr-aria-label="Robot kümeleri ve son hareketler. Aynı bilgi aşağıdaki tabloda yazılı." data-en-aria-label="Robot clusters and latest activity. The same information is written in the table below."></canvas>
+    <div class="sahne-alt">
+      <span class="simdi" data-b="simdi" aria-live="polite"></span>
+      <button class="dugme" data-b="oynat" type="button" data-tr="▶ son 30 kaydı tekrar oynat" data-en="▶ replay the last 30 records">▶ son 30 kaydı tekrar oynat</button>
+    </div>
+  </section></figure>
+    <div class="m-yazi-giris"><p data-tr="Kafanın içindeki her nokta, Recla&#x27;nın robotlarının son 7 günde yaptığı bir işin kaydı; insanın onayları noktada değil, kapıda sayılır. Yeni satır geldiğinde o robotun kümesi yanar. Satır gelmezse hiçbir şey kıpırdamaz." data-en="Every dot inside the head is the record of a job Recla&#x27;s robots did in the last 7 days; human approvals are counted at the gate, not as dots. When a new row arrives, that robot&#x27;s cluster lights up. If no row arrives, nothing moves.">Kafanın içindeki her nokta, Recla'nın robotlarının son 7 günde yaptığı bir işin kaydı; insanın onayları noktada değil, kapıda sayılır. Yeni satır geldiğinde o robotun kümesi yanar. Satır gelmezse hiçbir şey kıpırdamaz.</p><p><span data-tr="Dışarıya giden her şey bir kapıdan geçer:" data-en="Everything that goes out passes through a gate:">Dışarıya giden her şey bir kapıdan geçer:</span> <b data-tr="sen onaylamadan gitmez" data-en="nothing leaves without your approval">sen onaylamadan gitmez</b><span data-tr=". Ödül ışığı yalnız hesaba para girdiğinde yanar. Bugüne kadar yanmadı." data-en=". The reward light turns on only when money enters the account. It has not turned on so far.">. Ödül ışığı yalnız hesaba para girdiğinde yanar. Bugüne kadar yanmadı.</span></p></div>
+    <div class="m-yazi-govde"><section class="bolum" aria-labelledby="h-kume">
+    <h2 id="h-kume" data-tr="Kümeler: son 7 günde robot başına kayıt" data-en="Clusters: records per robot in the last 7 days">Kümeler: son 7 günde robot başına kayıt</h2>
+    <p class="dar" style="color:var(--soluk)" data-tr="Nokta sayısı = kayıt sayısı. Uydurulmuş nokta yok; 0 olan robot da yazılır." data-en="Number of dots = number of records. No made-up dots; a robot with 0 is listed too.">Nokta sayısı = kayıt sayısı. Uydurulmuş nokta yok; 0 olan robot da yazılır.</p>
+    <div class="lejant" data-b="lejant"></div>
+  </section><section class="bolum" aria-labelledby="h-dongu">
+    <h2 id="h-dongu" data-tr="Döngü: girdi → beyin → kapı → çıktı → ödül" data-en="Loop: input → brain → gate → output → reward">Döngü: girdi → beyin → kapı → çıktı → ödül</h2>
+    <div class="dongu">
+      <div class="adim"><div class="no" data-tr="1 · GİRDİ" data-en="1 · INPUT">1 · GİRDİ</div><h3 data-tr="Gelen" data-en="Incoming">Gelen</h3><div class="sayi" data-b="n-gelen">—</div><p data-tr="Bugün dışarıdan gelen hareket: mesaj, istek, zamanlayıcı tetiği." data-en="Activity that came in from outside today: messages, requests, scheduler triggers.">Bugün dışarıdan gelen hareket: mesaj, istek, zamanlayıcı tetiği.</p></div>
+      <div class="adim"><div class="no" data-tr="2 · BEYİN" data-en="2 · BRAIN">2 · BEYİN</div><h3 data-tr="Okunan · denenen · yapılan" data-en="Read · tried · done">Okunan · denenen · yapılan</h3><div class="sayi" data-b="n-beyin">—</div><p data-tr="Bugün robotların okuduğu, denediği ve başardığı adımlar." data-en="Steps the robots read, tried and completed today.">Bugün robotların okuduğu, denediği ve başardığı adımlar.</p></div>
+      <div class="adim kapi"><div class="no" data-tr="3 · KAPI" data-en="3 · GATE">3 · KAPI</div><h3 data-tr="Sen onaylamadan gitmez" data-en="Nothing leaves without your approval">Sen onaylamadan gitmez</h3><div class="sayi" data-b="n-kapi">—</div><p data-tr="Son 7 günde insanın birleştirdiği değişiklik · onay bekleyen sonuç." data-en="Changes a human merged in the last 7 days · results awaiting approval.">Son 7 günde insanın birleştirdiği değişiklik · onay bekleyen sonuç.</p></div>
+      <div class="adim"><div class="no" data-tr="4 · ÇIKTI" data-en="4 · OUTPUT">4 · ÇIKTI</div><h3 data-tr="Yayınlanan" data-en="Published">Yayınlanan</h3><div class="sayi" data-b="n-cikti">—</div><p data-tr="Bugün dışarının gördüğü değişiklik." data-en="Changes the outside world saw today.">Bugün dışarının gördüğü değişiklik.</p></div>
+      <div class="adim odul"><div class="no" data-tr="5 · ÖDÜL · MONEY IN" data-en="5 · REWARD · MONEY IN">5 · ÖDÜL · MONEY IN</div><h3 data-tr="Para girişi" data-en="Money in">Para girişi</h3><div class="sayi" data-b="n-odul">—</div><p data-b="odul-not" data-tr="Gelir defterindeki kanıtlı satır. Robotun ağzındaki kod MONEY IN&#x27;in kaynak izi." data-en="A row with proof in the income ledger. The code in the robot&#x27;s mouth is the Source Trace of MONEY IN.">Gelir defterindeki kanıtlı satır. Robotun ağzındaki kod MONEY IN'in kaynak izi.</p></div>
+    </div>
+  </section><section class="bolum" aria-labelledby="h-deneme">
+    <h2 id="h-deneme" data-tr="Deneme modu varsayılan" data-en="Trial mode is the default">Deneme modu varsayılan</h2>
+    <div class="iki">
+      <div class="kutu"><div class="cip" data-tr="deneme" data-en="trial">deneme</div><div class="sayi" data-b="n-deneme">—</div><p data-tr="Son 7 günde deneme koşusu. Yeni ya da değişen robot önce burada koşar. Deneme satırı gerçek iş sayılmaz ve beyinde yanmaz." data-en="Trial runs in the last 7 days. A new or changed robot runs here first. A trial row does not count as real work and does not light up in the brain.">Son 7 günde deneme koşusu. Yeni ya da değişen robot önce burada koşar. Deneme satırı gerçek iş sayılmaz ve beyinde yanmaz.</p></div>
+      <div class="kutu"><div class="cip" data-tr="gerçek iş" data-en="real work">gerçek iş</div><div class="sayi" data-b="n-gercek">—</div><p data-tr="Son 7 günde gerçek iş kaydı. Beyindeki noktaların tamamı buradan gelir." data-en="Real work records in the last 7 days. All the dots in the brain come from here.">Son 7 günde gerçek iş kaydı. Beyindeki noktaların tamamı buradan gelir.</p></div>
+    </div>
+  </section><section class="bolum dar" aria-labelledby="h-kafes">
+    <h2 id="h-kafes" data-tr="Kafes: robotların yapamadığı" data-en="The cage: what the robots cannot do">Kafes: robotların yapamadığı</h2>
+    <ul class="kafes">
+      <li data-tr="Yayın, e-posta, ödeme, hesap açma: açık “evet” olmadan yok." data-en="Publishing, email, payment, opening accounts: none without a clear “yes”.">Yayın, e-posta, ödeme, hesap açma: açık “evet” olmadan yok.</li>
+      <li data-tr="Ana sürüme birleştirme: yalnız o değişiklik için insanın açık sözüyle." data-en="Merging into the main version: only with a human&#x27;s explicit word for that specific change.">Ana sürüme birleştirme: yalnız o değişiklik için insanın açık sözüyle.</li>
+      <li data-tr="Silme yok: eski dosya taşınır, iz kalır." data-en="No deleting: old files are moved, the trace stays.">Silme yok: eski dosya taşınır, iz kalır.</li>
+      <li><span data-tr="Uydurma yok: ölçülmeyen şey" data-en="No making things up: anything not measured is written as">Uydurma yok: ölçülmeyen şey</span> <code><span class="m-maske">████</span></code> <span data-tr="ve sebebiyle yazılır." data-en="along with the reason.">ve sebebiyle yazılır.</span></li>
+      <li data-tr="Ücretli çağrı: harcama kapısından geçmeden yok." data-en="Paid calls: none without passing the spending gate.">Ücretli çağrı: harcama kapısından geçmeden yok.</li>
+    </ul>
+  </section><section class="bolum" aria-labelledby="h-kayit">
+    <h2 id="h-kayit" data-tr="Her hareket kayıtlı: son 30 satır" data-en="Every action is recorded: the last 30 rows">Her hareket kayıtlı: son 30 satır</h2>
+    <div class="tablo-kap">
+      <table>
+        <thead><tr><th data-tr="Zaman" data-en="Time">Zaman</th><th data-tr="Robot" data-en="Robot">Robot</th><th data-tr="Ne oldu" data-en="What happened">Ne oldu</th><th data-tr="Sonuç" data-en="Result">Sonuç</th><th data-tr="Kapı" data-en="Gate">Kapı</th></tr></thead>
+        <tbody data-b="kayit"><tr><td colspan="5" data-tr="veri okunuyor…" data-en="reading data…">veri okunuyor…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="dip"><span data-tr="Kaynak:" data-en="Source:">Kaynak:</span> <a href="/robots/hareket.json" data-tr="/robots/hareket.json" data-en="/robots/hareket.json">/robots/hareket.json</a> <span data-tr="· 15 dakikada bir yazılır · tam liste" data-en="· written every 15 minutes · full list">· 15 dakikada bir yazılır · tam liste</span> <a href="/m/robots/hareket/" data-tr="/robots/hareket" data-en="/robots/hareket">/robots/hareket</a>.</p>
+  </section><section class="bolum dar" aria-labelledby="h-sinir">
+    <h2 id="h-sinir" data-tr="Bu sayfanın göstermediği" data-en="What this page does not show">Bu sayfanın göstermediği</h2>
+    <ul class="sinir">
+      <li><b data-tr="Robotların para kazandırdığı gösterilmedi." data-en="It has not been shown that the robots made money.">Robotların para kazandırdığı gösterilmedi.</b> <span data-tr="Ödül ışığı bugüne kadar 0 kez yandı." data-en="The reward light has turned on 0 times so far.">Ödül ışığı bugüne kadar 0 kez yandı.</span></li>
+      <li><b data-tr="Bu bir sinir ağı değil." data-en="This is not a neural network.">Bu bir sinir ağı değil.</b> <span data-tr="“Beyin” bir benzetme: noktalar kayıt, kümeler robot. Karar veren tek bir ağ yok." data-en="“Brain” is a metaphor: dots are records, clusters are robots. There is no single network making decisions.">“Beyin” bir benzetme: noktalar kayıt, kümeler robot. Karar veren tek bir ağ yok.</span></li>
+      <li><b data-tr="İş ortağı robotları burada yok." data-en="Partner robots are not here.">İş ortağı robotları burada yok.</b> <span data-tr="Burada yalnız Recla&#x27;nın kendi robotları var; iş ortağı kaydı yalnız o iş ortağının portalında." data-en="Only Recla&#x27;s own robots are here; a partner&#x27;s records live only in that partner&#x27;s portal.">Burada yalnız Recla'nın kendi robotları var; iş ortağı kaydı yalnız o iş ortağının portalında.</span></li>
+      <li><b data-tr="İnsanın verdiği onaylar ayrı bir kayıtta tutulur; bu akışa taşınmıyor." data-en="For robot merges at the gate, the human&#x27;s word is in the action log; it is not carried into this feed.">İnsanın verdiği onaylar ayrı bir kayıtta tutulur; bu akışa taşınmıyor.</b> <span data-tr="Satırda denetçi onayı var; insanın &quot;birleştir #N&quot; sözü ayrı onay kaydında." data-en="The row carries the reviewer&#x27;s approval; the human&#x27;s &quot;birleştir #N&quot; (merge #N) word is in the approval field of the action log.">Satırda denetçi onayı var; insanın "birleştir #N" sözü ayrı onay kaydında.</span></li>
+      <li><b data-tr="Tekrar oynatma hızlandırılmıştır." data-en="Replay is sped up.">Tekrar oynatma hızlandırılmıştır.</b> <span data-tr="Işıklar gerçek satırlardan gelir ama saat ölçeği sıkıştırılır; canlı satır geldiğinde gerçek zamanında yanar." data-en="The lights come from real rows but the time scale is compressed; when a live row arrives it lights up in real time.">Işıklar gerçek satırlardan gelir ama saat ölçeği sıkıştırılır; canlı satır geldiğinde gerçek zamanında yanar.</span></li>
+    </ul>
+  </section></div>
+  </div>
+  
+  
+</main>
+<footer class="m-alt">
+  <nav class="m-kap m-alt-izgara" aria-label="Alt bilgi">
+    <div class="m-alt-logo"><a class="m-alt-marka m-ucgen" href="/m/" aria-label="Recla"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg></a><p class="m-alt-marka-alt">satış robotu</p></div>
+    <div class="m-alt-sutunlar"><section class="m-alt-grup-kap"><section class="m-alt-grup"><h3 class="m-alt-bas"><span data-i18n-ana="k184">Site haritası</span></h3><ul class="m-alt-liste"><li class="m-alt-oge"><a href="/m/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k185">Ana sayfa</span></div></a></li><li class="m-alt-oge"><a href="/m/misyon/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k186">Misyon</span></div></a></li><li class="m-alt-oge"><a href="/m/robots/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k187">Robotlar</span></div></a></li><li class="m-alt-oge"><a href="/m/vaka/danismanlik-gorunurluk/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k188">Vaka</span></div></a></li><li class="m-alt-oge"><a href="/m/hakkimizda/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k189">Hakkımızda</span></div></a></li><li class="m-alt-oge"><a href="/m/iletisim/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k190">İletişim</span></div></a></li></ul></section><section class="m-alt-grup"><h3 class="m-alt-bas"><span data-i18n-ana="k177">Klavyenin hikâyeleri: robotların koşu kayıtları</span></h3><ul class="m-alt-liste"><li class="m-alt-oge"><a href="/m/robots/hareket/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k178">hareket akışı</span></div></a></li><li class="m-alt-oge"><a href="/m/robots/site/log/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k179">site</span></div></a></li><li class="m-alt-oge"><a href="/m/robots/satis/log/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k180">satış</span></div></a></li><li class="m-alt-oge"><a href="/m/robots/organizasyon/log/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k181">denetçi</span></div></a></li><li class="m-alt-oge"><a href="/m/robots/kurulum/log/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k182">kurulum</span></div></a></li><li class="m-alt-oge"><a href="/m/robots/musteri-bulma/log/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k183">alıcı bulma</span></div></a></li></ul></section><section class="m-alt-grup"><h3 class="m-alt-bas"><span data-i18n-ana="k191">Yasal</span></h3><ul class="m-alt-liste"><li class="m-alt-oge"><a href="/m/kosullar/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k192">Koşullar ve iade</span></div></a></li><li class="m-alt-oge"><a href="/m/gizlilik/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k193">Gizlilik</span></div></a></li><li class="m-alt-oge"><a href="/m/kvkk/" class="m-alt-bag"><div class="m-alt-metin"><span data-i18n-ana="k194">KVKK</span></div></a></li></ul></section><section class="m-alt-grup"><h3 class="m-alt-bas"><span data-i18n-ana="k195">Sosyal</span></h3><ul class="m-alt-liste"><li class="m-alt-oge"><a href="https://www.instagram.com/recla.app/" class="m-alt-bag"><div class="m-alt-metin">Instagram @recla.app</div></a></li><li class="m-alt-oge"><a href="https://www.linkedin.com/company/pcssoft/" class="m-alt-bag"><div class="m-alt-metin">LinkedIn: PCS Yazılım</div></a></li></ul></section><section class="m-alt-grup m-alt-metin-grup"><b><span data-i18n-ana="k173">Okumadan çıkanlar</span></b><span data-i18n-ana="k174">511 kaynak kaydı, iki alanın müfredatı · 175 kart, okuma sürüyor</span> <a href="/m/robots/">/robots</a></section><section class="m-alt-grup m-alt-metin-grup"><b><span data-i18n-ana="k175">Robotlar</span></b><span data-i18n-ana="k176">run organized · run optimized (GEO işiyle) · run systemized</span></section><section class="m-alt-grup m-alt-metin-grup"><span data-i18n-ana="k197">Son güncelleme: 8 Ekim 2026</span></section></section></div>
+    <div class="m-alt-dip"><p class="m-alt-yatirim"><a class="silik" href="/m/yatirimci/"><span data-i18n-ana="k196">Recla'ya yatırım</span></a></p><p class="m-alt-not"><span data-i18n-ana="k3">Robotların hareketleri saatiyle açık kayıtta.</span></p><div class="m-alt-dil"><div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div></div><div class="m-alt-imza"><p>Recla · hello@recla.app<br>PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001</p></div><div class="m-alt-sosyal"><a class="m-sosyal" href="https://www.instagram.com/recla.app/" rel="me noopener" aria-label="Instagram @recla.app"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14.4" cy="5.6" r="1" fill="currentColor"/></svg></a><a class="m-sosyal" href="https://www.linkedin.com/company/pcssoft/" rel="me noopener" aria-label="LinkedIn: PCS Yazılım"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 8.5v5M6.5 6v.1M9.5 13.5v-5M9.5 10.5c0-1.2 1-2 2-2s2 .8 2 2v3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a><span class="m-sosyal m-eksik" hidden title="YouTube karşılığı yok"><span class="m-maske">████</span></span></div></div>
+  </nav>
+</footer>
+</div>
+<script src="/beyin/beyin.js" defer></script>
+<script src="/assets/magician.js" defer></script>
+<button type="button" class="sohbet-dugmesi" id="sohbet-dugmesi" data-sohbet aria-expanded="false" aria-controls="sohbet-penceresi" data-i18n-aria="k198" aria-label="Recla'nın asistanıyla konuş"><img src="/prototip/recla-logo-ana.svg" alt="" width="28" height="28"></button>
+<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog" data-i18n-aria="k199" aria-label="Recla'nın asistanı" hidden><button type="button" class="kapat" data-kapat><span data-i18n="k200">Kapat</span></button><p><span data-i18n="k201">Recla'nın asistanı henüz kurulmadı. Kurulunca Recla hakkındaki sorularını onaylı sayfa metninden ve ölçülmüş olgulardan cevaplayacak; bilmediğini uydurmayacak.</span></p><p><span data-i18n="k202">Şimdilik sorunu teşhis görüşmesinde sorabilirsin.</span></p><a class="pill" href="/m/teshis/#teshis-formu"><span data-i18n="k203">Alıcı kaçağı teşhisi formunu aç</span></a></div>
+<script>(function(){var b=document.querySelector("[data-sohbet]"),p=document.getElementById("sohbet-penceresi");if(!b||!p)return;
+function ac(x){p.hidden=!x;b.setAttribute("aria-expanded",x?"true":"false");if(x){var f=p.querySelector("a,button");if(f)f.focus();}}
+b.addEventListener("click",function(){ac(p.hidden);});
+p.querySelector("[data-kapat]").addEventListener("click",function(){ac(false);b.focus();});
+p.querySelector("a").addEventListener("click",function(){ac(false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){ac(false);b.focus();}});})();</script>
+</body>
+</html>

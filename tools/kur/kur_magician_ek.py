@@ -1,0 +1,616 @@
+#!/usr/bin/env python3
+"""Magician ek sayfalar: canlıdaki insan sayfaları /m altında, anthropic.com mobil kalıplarıyla (prototip/magician-ek dalı).
+
+Fiş: Bilinc/orkestra/fisler/uretilen/20261008-0420-magician-ek-sayfalar.md · ölçüm: Bilinc/orkestra/plan-anlik/20261008-MAGICIAN-EK/
+(anth/*.json WebKit iPhone 15: /legal/privacy · /company · /news · /news/claude-frontier-academy).
+
+Metin kuralı: yeni görünür metin 0. Gövde = canlı sayfanın kendi öğeleri AYNEN (data-i18n span'ları, Kaynak İzi çipleri, bağlar,
+tablolar, betikler). Kaynak = canlı recla.app (origin/main 4b5f27f8; 32 sayfa canlıyla md5 eşit, 8 Eki 04:3x); /beyin canlıda 404,
+kaynağı dalın beyin/index.html'i. Bir parça bulunamazsa ya da ayrıştırmada artan öğe kalırsa DURUR.
+Kabuk (üst çubuk · menü · alt bilgi · sohbet düğmesi · Kaynak İzi CSS/JS) kur_magician.py'den çağrılır, değiştirilmez.
+
+Kalıplar (fiş HEDEF):
+  dizin  /m/vaka/                                  = anthropic /news dizini
+  yazi   /m/vaka/recla-geo · /m/vaka/zincir · /m/beyin · /m/cevaplar = anthropic yazı sayfası
+  hukuk  /m/iletisim · /m/kvkk · /m/gizlilik · /m/kosullar = anthropic hukuk/politika sayfası (/legal/privacy)
+  sirket /m/yatirimci                              = anthropic şirket sayfası (/company)
+  liste  /m/robots/hareket · /m/robots/araclar-listesi (canlı /robots/kadro; /m/robots/kadro dolu) = /news liste kalıbı
+  log    /m/robots/<rol>/log (canlıdaki her rol)     = tek ortak kayıt kalıbı
+
+Kullanım:  python3 tools/kur/kur_magician_ek.py           # yazar
+           python3 tools/kur/kur_magician_ek.py --sina    # yazmadan farkı söyler (çıkış 1 = değişecek)
+           python3 tools/kur/kur_magician_ek.py --say     # içerik sayımı canlı ↔ prototip (çıkış 1 = kayıp var)
+"""
+import re
+import sys
+import json
+import datetime
+import subprocess
+import html as html_mod
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kur_magician as km   # noqa: E402  (kabuk + Kaynak İzi; okunur, değiştirilmez)
+
+KOK = km.KOK
+Dur = km.Dur
+oge, ic = km.oge, km.ic
+CANLI_SHA = "4b5f27f8"   # canlı recla.app ile bayt bayt eşit (8 Eki 04:3x, curl ↔ git show, 32/32)
+
+
+def canli(yol):
+    r = subprocess.run(["git", "-C", str(KOK), "show", f"{CANLI_SHA}:{yol}"], capture_output=True)
+    if r.returncode:
+        raise Dur(f"canlı kaynak yok: {CANLI_SHA}:{yol}")
+    return r.stdout.decode("utf-8")
+
+
+def loglar():
+    r = subprocess.run(["git", "-C", str(KOK), "ls-tree", "-r", "--name-only", CANLI_SHA, "robots/"], capture_output=True, text=True, check=True)
+    return sorted(re.match(r"robots/([^/]+)/log/index\.html$", y).group(1) for y in r.stdout.split() if re.match(r"robots/[^/]+/log/index\.html$", y))
+
+
+# (hedef, kaynak, kalıp) · kaynak "dal:" = dalın kendi dosyası (canlıda yok)
+SAYFALAR = [
+    ("m/vaka/index.html", "vaka/index.html", "dizin"),
+    ("m/vaka/recla-geo/index.html", "vaka/recla-geo/index.html", "yazi"),
+    ("m/vaka/zincir/index.html", "vaka/zincir/index.html", "yazi"),
+    ("m/beyin/index.html", "dal:beyin/index.html", "yazi"),
+    ("m/cevaplar/index.html", "cevaplar.html", "yazi"),
+    ("m/iletisim/index.html", "iletisim.html", "hukuk"),
+    ("m/kvkk/index.html", "kvkk.html", "hukuk"),
+    ("m/gizlilik/index.html", "gizlilik.html", "hukuk"),
+    ("m/kosullar/index.html", "kosullar.html", "hukuk"),
+    ("m/yatirimci/index.html", "yatirimci.html", "sirket"),
+    ("m/robots/hareket/index.html", "robots/hareket/index.html", "liste"),
+    ("m/robots/araclar-listesi/index.html", "robots/kadro/index.html", "liste"),
+] + [(f"m/robots/{r}/log/index.html", f"robots/{r}/log/index.html", "log") for r in loglar()]
+
+# prototip içi bağlar prototipte kalır (denetçi C1 kuralı, kur_magician.TASINAN_CAPA'nın devamı; yalnız bu dosyanın sayfaları)
+EK_CAPA = {"/vaka": "/m/vaka/", "/vaka/recla-geo": "/m/vaka/recla-geo/", "/vaka/zincir": "/m/vaka/zincir/", "/beyin": "/m/beyin/",
+           "/cevaplar": "/m/cevaplar/", "/iletisim": "/m/iletisim/", "/kvkk": "/m/kvkk/", "/gizlilik": "/m/gizlilik/",
+           "/kosullar": "/m/kosullar/", "/yatirimci": "/m/yatirimci/", "/robots/hareket": "/m/robots/hareket/",
+           "/robots/kadro": "/m/robots/araclar-listesi/", "/geo": "/m/geo/",
+           "/teshis": "/m/teshis/"}   # canlıda /teshis → / yönlenir (vercel.json); prototipte formun sayfası /m/teshis/
+EK_CAPA.update({f"/robots/{r}/log": f"/m/robots/{r}/log/" for r in loglar()})
+
+
+def capa(h):
+    tum = {**km.TASINAN_CAPA, **EK_CAPA}
+    def deg(m):
+        yol, kuyruk = m.group(1) or "", m.group(2) or ""
+        if yol + kuyruk in tum:          # tam eşleşme önce (#teshis-formu gibi çapalı anahtarlar)
+            return f'href="{tum[yol + kuyruk]}"'
+        if yol and yol in tum:
+            hedef = tum[yol]
+            return f'href="{hedef}{kuyruk}"' if "#" not in hedef else f'href="{hedef}"'
+        return m.group(0)
+    return re.sub(r'href="(/[^"#?]*)?(#[^"]*)?"', lambda m: deg(m) if m.group(1) is not None or m.group(2) else m.group(0), h)
+
+
+# ── kabuk (kur_magician'ın aynı çağrıları; çıktısı mevcut /m sayfalarıyla aynı) ──
+def kabuk():
+    t = km.KAYNAK.read_text(encoding="utf-8")
+    dal = km.KAYNAK_DAL.read_text(encoding="utf-8")
+    p = km.parcala_ana(t, dal)
+    html = km.bas_html(p, t)
+    html = html.replace('id="teklif"', 'id="teklif-tam"', 1) if html.count('id="teklif"') > 1 else html
+    html = km.kaplayan_etiket(html)
+    cubuk, footer = km.haber_ortak(html)
+    dugme = p["sohbet_dugme"].replace(km.UCGEN, km.ROBOT_IMG, 1)
+    if km.ROBOT_IMG not in dugme:
+        raise Dur("sohbet düğmesinde canlı işaret bulunamadı")
+    sohbet = dugme + "\n" + p["sohbet_pencere"] + "\n" + p["b_sohbet"]
+    return cubuk, footer, sohbet
+
+
+# ── canlı sayfa ayrıştırma ──
+def stiller(t):
+    return [m.group(1) for m in re.finditer(r"<style\b[^>]*>(.*?)</style>", t, re.S)]
+
+
+def govde_betikleri(t):
+    """<body> içindeki betikler kaynak sırasıyla (ld+json hariç: görünmez künye)."""
+    b = t[t.index("<body"):]
+    return [m.group(0) for m in re.finditer(r"<script\b[^>]*>.*?</script>", b, re.S) if "ld+json" not in m.group(0)[:60]]
+
+
+def bas_betikleri(t):
+    h = t[:t.index("<body")]
+    return [m.group(0) for m in re.finditer(r"<script\b[^>]*>.*?</script>", h, re.S) if "ld+json" not in m.group(0)[:60]]
+
+
+def cikar(t, parca):
+    if parca not in t:
+        raise Dur("parça kaynakta yok")
+    return t.replace(parca, "", 1)
+
+
+def ayristir_sayfa(t):
+    """main.sayfa: header.ust (kabukla değişir) · div.dil (kabuk alt bilgisinde aynı düğmeler) · nav.iz · bölümler · p.imza.
+    Artan öğe kalırsa DURUR (içerik kaybı 0)."""
+    main = oge(t, r'<main class="sayfa"')
+    kalan = main
+    ust = oge(main, r'<header class="ust')
+    kalan = cikar(kalan, ust)
+    dil = re.search(r'<div class="dil"', main)
+    if dil:
+        kalan = cikar(kalan, oge(main, r'<div class="dil"'))
+    iz = oge(main, r'<nav class="iz"') if '<nav class="iz"' in main else ""
+    if iz:
+        kalan = cikar(kalan, iz)
+    imza = oge(main, r'<p class="imza"') if '<p class="imza"' in main else ""
+    if imza:
+        kalan = cikar(kalan, imza)
+    hepsi = km.bolumler(ic(kalan))
+    for b in hepsi:
+        kalan = cikar(kalan, b)
+    artan = re.sub(r"\s+", "", re.sub(r"^<main[^>]*>|</main>$", "", kalan.strip()))
+    if artan:
+        raise Dur(f"main.sayfa'da yerleşmeyen parça: {artan[:120]}")
+    disari = ""   # main dışında gövdede görünen öğe (yatırımcı alt çubuğu)
+    sonra = t[t.index(main) + len(main):]
+    if '<div class="alt-cubuk"' in sonra:
+        disari = oge(sonra, r'<div class="alt-cubuk"')
+    return {"bolumler": hepsi, "iz": iz, "imza": imza, "disari": disari}
+
+
+def ayristir_beyin(t):
+    main = oge(t, r'<main class="sayfa"')
+    kalan = cikar(main, oge(main, r'<header class="ust'))
+    hepsi = km.bolumler(ic(kalan))
+    for b in hepsi:
+        kalan = cikar(kalan, b)
+    artan = re.sub(r"\s+", "", re.sub(r"^<main[^>]*>|</main>$", "", kalan.strip()))
+    if artan:
+        raise Dur(f"beyin main'de yerleşmeyen parça: {artan[:120]}")
+    return {"bolumler": hepsi, "iz": "", "imza": "", "disari": ""}
+
+
+def ayristir_hukuk(t):
+    main = oge(t, r"<main\b")
+    return {"ic": ic(main)}
+
+
+# ── kalıp gövdeleri ──
+MEDYA = '<figure class="m-yazi-medya"><img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576"></figure>'   # mevcut /m vaka ve /m/robots görseli
+
+
+def yazi_govde(par, ad, beyin=False):
+    """anthropic yazı sayfası (/m/vaka/danismanlik-gorunurluk ile aynı iskelet): kategori · hero · görsel · giriş · gövde · yazı altı · ilgili."""
+    bol = par["bolumler"]
+    hero = next(b for b in bol if re.match(r'<section class="(hero|giris)', b))
+    kalan = [b for b in bol if b is not hero]
+    # giriş paragrafları gövdenin başına (bas_vaka kuralı: p.alt); hero'da h1 + rozet + lejant/açıklama + durum kalır
+    gir_desen = r'<p class="(alt|kisa|yazan)"' if not beyin else r"<p\b(?![^>]*\bclass=)"
+    giris, hero_ust, i = [], hero, 0
+    for m in list(re.finditer(gir_desen, hero)):
+        p_ = oge(hero, gir_desen, m.start())
+        giris.append(p_)
+        hero_ust = hero_ust.replace(p_, "", 1)
+    medya = MEDYA
+    if beyin:   # beyin: görsel yuvasına sayfanın kendi sahnesi (canlı tuval), referanstaki görsel yerinde
+        sahne = next(b for b in kalan if b.startswith('<section class="sahne"'))
+        kalan = [b for b in kalan if b is not sahne]
+        medya = f'<figure class="m-yazi-medya m-ek-sahne">{sahne}</figure>'
+    kat = ""
+    if par["iz"]:
+        cur = re.search(r'aria-current="page"[^>]*>(.*?)</(?:li|span)>', par["iz"], re.S)
+        if cur:
+            kat = f'<div class="m-yazi-kategori"><span class="m-yazi-konu">{re.sub(r"<[^>]+>", "", cur.group(1)).strip()}</span></div>'
+    ilgili = ""
+    if ad.startswith("m/vaka/"):   # referans "Related content": canlı /vaka dizinindeki öteki vakalar (kur_magician.bas_vaka ile aynı)
+        dizin = canli("vaka/index.html")
+        dizin_bas = ic(oge(dizin, r"<h1\b"))
+        slug = ad.split("/")[2]
+        kartlar = [k for k in re.findall(r'<a class="vk-kart" href="[^"]+">.*?</a>', dizin, re.S) if f'href="/vaka/{slug}"' not in k]
+        def ilgili_oge(k):
+            bas_, ozet = ic(oge(k, r"<b\b")), ic(oge(k, r"<span\b"))
+            return (f'<div class="m-yazi-ilgili-oge"><h3 class="m-yazi-ilgili-bas">{bas_}</h3><p class="m-yazi-ilgili-p">{ozet}</p>'
+                    f'<a class="m-yazi-ilgili-bag" href="{km.href(k)}"><span>Vakayı gör</span>{km.OK_SVG}</a></div>')
+        ilgili = (f'<section class="m-yazi-ilgili" aria-label="{re.sub(r"<[^>]+>", "", dizin_bas).strip()}"><div class="m-yazi-kap">'
+                  f'<h2 class="m-yazi-ilgili-h2">{dizin_bas}</h2><div class="m-yazi-ilgili-liste">{"".join(ilgili_oge(k) for k in kartlar)}</div></div></section>')
+    alt = f'<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt"><div class="m-yazi-yol">{par["iz"]}</div>{par["imza"]}</div></div>' if (par["iz"] or par["imza"]) else ""
+    return f"""<main class="m-ana m-yazi m-ek-canli m-ek-yazi" id="m-ana">
+  <div class="m-yazi-kap m-yazi-hero">
+    {kat}
+    {hero_ust}
+  </div>
+  <div class="m-yazi-kap m-yazi-govde-kap">
+    {medya}
+    <div class="m-yazi-giris">{"".join(giris)}</div>
+    <div class="m-yazi-govde">{"".join(kalan)}</div>
+  </div>
+  {alt}
+  {ilgili}
+</main>"""
+
+
+def dizin_govde(par):
+    """anthropic /news dizini: başlık + satırlar · öne çıkan 1 büyük + yanlar · liste bölümü."""
+    bol = par["bolumler"]
+    hero = next(b for b in bol if b.startswith('<section class="hero"'))
+    kartli = next(b for b in bol if '<div class="vk-liste"' in b)
+    kalan = [b for b in bol if b not in (hero, kartli)]
+    h1 = oge(hero, r"<h1\b")
+    satir = [oge(hero, r"<p\b", m.start()) for m in re.finditer(r"<p\b", hero)]
+    if re.sub(r"\s+", "", hero) != re.sub(r"\s+", "", f'<section class="hero">{h1}{"".join(satir)}</section>'):
+        raise Dur("vaka dizini hero'sunda h1 + p dışında öğe var")
+    kartlar = re.findall(r'<a class="vk-kart" href="[^"]+">.*?</a>', kartli, re.S)
+    h2 = oge(kartli, r"<h2\b")
+    if re.sub(r"\s+", "", kartli) != re.sub(r"\s+", "", f'<section class="bolum">{h2}<div class="vk-liste">{"".join(kartlar)}</div></section>'):
+        raise Dur("vaka kartı bölümünde kart dışı öğe var")
+    def parca(k):
+        bas_ = ic(oge(k, r"<b\b"))
+        ozet = ic(oge(k, r"<span>"))
+        durum = oge(k, r'<span class="vk-durum"') if 'class="vk-durum"' in k else ""
+        artan = k.replace(oge(k, r"<b\b"), "", 1).replace(oge(k, r"<span>"), "", 1).replace(durum, "", 1)
+        if re.sub(r"\s+", "", re.sub(r'^<a[^>]*>|</a>$', "", artan)):
+            raise Dur("vaka kartında beklenmeyen öğe")
+        meta = f'<div class="m-n-meta">{durum}</div>' if durum else ""
+        return km.href(k), bas_, ozet, meta
+    p0 = parca(kartlar[0])
+    one = (f'<div class="m-n-one-oge" data-m-ara-oge><a class="m-n-medya" href="{p0[0]}" tabindex="-1" aria-hidden="true">'
+           f'<img src="/beyin/beyin-sahne.png" alt="" width="1008" height="576" loading="eager"></a>'
+           f'<a class="m-n-icerik" href="{p0[0]}"><h2 class="m-n-one-bas">{p0[1]}</h2>{p0[3]}<p class="m-n-govde">{p0[2]}</p></a></div>')
+    yan = "".join(f'<a class="m-n-yan-oge" data-m-ara-oge href="{x[0]}">{x[3]}<h4 class="m-n-yan-bas">{x[1]}</h4><p class="m-n-govde">{x[2]}</p></a>'
+                  for x in map(parca, kartlar[1:]))
+    satirlar = "".join(f'<li class="m-ek-satir">{s}</li>' for s in satir)
+    return f"""<main class="m-ana m-haber m-ek-canli m-ek-dizin" id="m-ana">
+<section class="m-n-ust" aria-label="vaka">
+  <div class="m-haber-kap">
+    <h1 class="m-n-h1">{ic(h1)}</h1>
+    <ul class="m-n-satirlar m-ek-satirlar">{satirlar}</ul>
+  </div>
+</section>
+<section class="m-n-bolum m-n-one-bolum">
+  <div class="m-haber-kap">
+    <div class="m-n-cizgi"></div>
+    <h2 class="m-n-liste-h2 m-ek-one-h2">{ic(h2)}</h2>
+    <div class="m-n-one">{one}<div class="m-n-yan">{yan}</div></div>
+  </div>
+</section>
+<section class="m-n-bolum m-n-liste-bolum">
+  <div class="m-haber-kap">
+    <div class="m-n-cizgi"></div>
+    <div class="m-ek-bolumler">{"".join(kalan)}</div>
+  </div>
+</section>
+<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt"><div class="m-yazi-yol">{par["iz"]}</div>{par["imza"]}</div></div>
+</main>"""
+
+
+def hukuk_govde(par):
+    """anthropic /legal/privacy: ortalı başlık · tarih satırı · ince çizgi · gövde (Serif 17/26,35, h2 23/27,6, h3 20/24)."""
+    g = par["ic"]
+    h1 = oge(g, r"<h1\b")
+    alt = oge(g, r'<p class="rc-legal__sub"')
+    if g.index(alt) > g.index(h1) + len(h1) + 10:
+        raise Dur("hukuk: tarih satırı başlığın hemen altında değil")
+    govde = g.replace(h1, "", 1).replace(alt, "", 1)
+    return f"""<main class="m-ana m-ek-canli m-ek-hukuk" id="m-ana">
+  <article class="m-ek-kap">
+    <header class="m-ek-hukuk-bas">{h1}{alt}</header>
+    <div class="m-ek-hukuk-govde">{govde}</div>
+  </article>
+</main>"""
+
+
+def sirket_govde(par):
+    """anthropic /company: sol başlık 32/35,2 · Serif giriş 19/29,45 · bölümler ince çizgiyle (0,33 px #d1cfc5, 32 px) · alt künye."""
+    alt = f'<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt">{par["imza"]}</div></div>' if par["imza"] else ""
+    return f"""<main class="m-ana m-ek-canli m-ek-sirket" id="m-ana">
+  <div class="m-ek-kap">{"".join(par["bolumler"])}</div>
+  {alt}
+</main>
+{par["disari"]}"""
+
+
+def liste_govde(par, kalip):
+    """/news liste kalıbı: Newsroom başlığı (sayfanın kendi h1'i) · ince çizgi · bölümler. Kayıt (log) sayfaları aynı kalıbın tek ortak hâli."""
+    bol = par["bolumler"]
+    ilk = bol[0]
+    h1 = oge(ilk, r"<h1\b")
+    ilk_kalan = ilk.replace(h1, "", 1)
+    return f"""<main class="m-ana m-haber m-ek-canli m-ek-{kalip}" id="m-ana">
+<section class="m-n-ust" aria-label="robotlar">
+  <div class="m-haber-kap">
+    <h1 class="m-n-h1">{ic(h1)}</h1>
+  </div>
+</section>
+<section class="m-n-bolum m-n-liste-bolum">
+  <div class="m-haber-kap">
+    <div class="m-n-cizgi"></div>
+    <div class="m-ek-bolumler">{ilk_kalan}{"".join(bol[1:])}</div>
+  </div>
+</section>
+<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt"><div class="m-yazi-yol">{par["iz"]}</div>{par["imza"]}</div></div>
+</main>"""
+
+
+# ── kalıp katmanı (anthropic ölçüsü; magician.css'ten SONRA, sayfa içi) ──
+# kaynak: plan-anlik/20261008-MAGICIAN-EK/anth/{anth-hukuk,anth-sirket,anth-news,anth-yazi}.json + ayrinti.json (WebKit iPhone 15, 8 Eki)
+ORTAK_KATMAN = """
+.m-ek-canli{background:transparent;color:var(--m-murekkep);font-family:var(--m-sans);max-width:none;margin:0;padding:0}
+.m-ek-canli .m-yazi-alt-kap{margin-top:64px}
+.m-ek-canli .m-n-h1{margin:0 0 20px}
+.m-ek-kap{width:100%;max-width:calc(var(--h-metin) + 2 * var(--h-kenar));margin-inline:auto;padding-inline:var(--h-kenar)}
+.m-ek-canli img,.m-ek-canli svg,.m-ek-canli canvas,.m-ek-canli video{max-width:100%}
+.m-ek-canli .tablo-kap,.m-ek-canli .vaka-tablo-kap{overflow-x:auto;max-width:100%}
+.m-ek-canli pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.m-ek-canli :is(td,th,li,p,dd,dt,summary,a,code,span){overflow-wrap:anywhere}
+"""
+KATMAN = {
+    # /legal/privacy: h1 36/36 700 ortalı (üst 64) · tarih 16 600 · ince çizgi 1px mürekkep + 16 iç · p 17/26,35 Serif, arası 16
+    # · h2 23/27,6 600 üst 64 · h3 20/24 600 üst 24 · ul/ol iç 21 · bağ alt çizgi 3,06 · gövde altı 128
+    "hukuk": """
+.m-ek-hukuk .m-ek-kap{padding-top:64px;padding-bottom:128px}
+.m-ek-hukuk-bas{text-align:center}
+.m-ek-hukuk-bas h1{margin:0;font:700 36px/36px var(--m-sans);color:var(--m-murekkep);text-align:center;letter-spacing:0}
+.m-ek-hukuk-bas .rc-legal__sub{margin:64px 0 0;text-align:left;font:600 16px/20.8px var(--m-sans);color:var(--m-murekkep)}
+.m-ek-hukuk-govde{margin-top:48px;padding-top:16px;border-top:1px solid var(--m-murekkep)}
+.m-ek-hukuk-govde>:first-child{margin-top:0}
+.m-ek-hukuk-govde :is(p,li,td,th,div){font:400 17px/26.35px var(--m-serif);color:var(--m-murekkep)}
+.m-ek-hukuk-govde p{margin:16px 0 0}
+.m-ek-hukuk-govde h2{margin:64px 0 0;padding:0;border:0;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
+.m-ek-hukuk-govde h2+p,.m-ek-hukuk-govde h3+p,.m-ek-hukuk-govde h2+ul,.m-ek-hukuk-govde h3+ul,.m-ek-hukuk-govde h2+table,.m-ek-hukuk-govde h2+ol{margin-top:12px}
+.m-ek-hukuk-govde h3{margin:24px 0 0;font:600 20px/24px var(--m-sans);color:var(--m-murekkep)}
+.m-ek-hukuk-govde :is(ul,ol){margin:16px 0 0;padding-left:21px}
+.m-ek-hukuk-govde ul{list-style:disc}
+.m-ek-hukuk-govde ol{list-style:decimal}
+.m-ek-hukuk-govde li{margin:0}
+.m-ek-hukuk-govde :is(b,strong){font-weight:600}
+.m-ek-hukuk-govde a{color:var(--m-murekkep);text-decoration:underline;text-underline-offset:3.06px;text-decoration-thickness:1px}
+.m-ek-hukuk-govde table{width:100%;margin:16px 0 0;border-collapse:collapse;display:block;overflow-x:auto}
+.m-ek-hukuk-govde :is(td,th){padding:8px 12px 8px 0;border-bottom:1px solid var(--h-cizgi);text-align:left;vertical-align:top;font-size:15px;line-height:21px}
+.m-ek-hukuk-govde th{font:600 14px/16.8px var(--m-sans);color:var(--h-soluk)}
+.m-ek-hukuk-govde :is(.rc-legal__company,.rc-legal__callout){margin:16px 0 0;padding:16px 0;border:0;border-top:1px solid var(--h-cizgi);border-bottom:1px solid var(--h-cizgi);background:none;border-radius:0;font:400 17px/26.35px var(--m-serif)}
+""",
+    # /company: bölüm üstü 32 · ince çizgi 0,33 #d1cfc5 + 32 alt · h1 32/35,2 700 sola · giriş Serif 19/29,45
+    # · h2 23/27,6 600 · h3 20/24 600 · p Serif 16/21 · düğme siyah 40 r8 tam genişlik
+    "sirket": """
+.m-ek-sirket .m-ek-kap{padding-bottom:32px}
+.m-ek-sirket section{margin:0;padding:32px 0 0;border:0;background:none;max-width:none}
+.m-ek-sirket section::before{content:"";display:block;padding-bottom:32px;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
+.m-ek-sirket section.hero{padding-top:64px}
+.m-ek-sirket section.hero::before{display:none}
+.m-ek-sirket h1{margin:0;font:700 32px/35.2px var(--m-sans);color:var(--m-murekkep);text-align:left}
+.m-ek-sirket section.hero p{font:400 19px/29.45px var(--m-serif)}
+.m-ek-sirket h2{margin:0 0 16px;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
+.m-ek-sirket h3{margin:24px 0 8px;font:600 20px/24px var(--m-sans);color:var(--m-murekkep)}
+.m-ek-sirket :is(p,li,dd,td){font:400 16px/21px var(--m-serif);color:var(--m-murekkep)}
+.m-ek-sirket p{margin:0 0 16px}
+.m-ek-sirket :is(.pill,a.dugme,button.dugme){display:flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:8px;background:var(--m-murekkep);color:#faf9f5;border:1.33px solid var(--m-murekkep);font:400 16px/20px var(--m-sans);text-decoration:none;box-shadow:none}
+""",
+    # /news/<yazı>: magician.css .m-yazi kuralları (K6) geçerli; burada yalnız canlı bölüm kabı sıfırlanır
+    "yazi": """
+.m-ek-yazi .m-yazi-govde section{margin:0;padding:0;border:0;background:none;max-width:none}
+.m-ek-yazi .m-yazi-govde section+section{margin-top:48px}
+.m-ek-yazi .m-yazi-govde h2{margin:0 0 16px}
+.m-ek-yazi .m-ek-sahne{margin-inline:0;aspect-ratio:auto;overflow:visible;border-radius:0}   /* canlı tuval kendi yüksekliğinde (görsel oranı kırpıyordu) */
+.m-ek-yazi .m-ek-sahne section{margin:0;padding:0;border:0;background:none}
+.m-ek-yazi .m-yazi-hero section.giris{margin:0;padding:0;max-width:none;text-align:center}
+.m-ek-yazi .m-yazi-hero section.giris h1{margin:0;font:700 32px/35.2px var(--m-sans);text-align:center}   /* C2 · makale H1 32/35,2 ortalı */
+.m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center;margin-top:24px}
+""",
+    # /news: başlık 32/35,2 · satırlar 14/16,8 ince çizgili · öne çıkan 23/27,6 · liste satırları
+    "dizin": """
+.m-ek-satirlar .m-ek-satir{padding:12px 0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
+.m-ek-satirlar .m-ek-satir p{margin:0;font:500 14px/19.6px var(--m-sans);color:var(--h-soluk)}
+.m-ek-one-h2{margin:0 0 24px}
+.m-ek-dizin .m-n-meta .vk-durum{display:flex;flex-wrap:wrap;gap:6px 12px;font:500 14px/16.8px var(--m-sans);color:var(--h-soluk)}
+.m-ek-bolumler section{margin:0 0 48px;padding:0;border:0;background:none;max-width:none}
+.m-ek-bolumler h2{margin:0 0 16px;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
+.m-ek-bolumler p{margin:0 0 16px;font:400 17px/26.35px var(--m-serif);color:var(--m-murekkep)}
+.m-ek-bolumler .pill{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:8px;background:var(--m-murekkep);color:#faf9f5;font:400 16px/20px var(--m-sans);text-decoration:none}
+""",
+    "liste": """
+.m-ek-bolumler>section{margin:0 0 48px;padding:0;border:0;background:none;max-width:none}
+.m-ek-bolumler h2{font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
+.m-ek-bolumler h2{text-transform:none;letter-spacing:0;color:var(--m-murekkep)}
+.m-ek-bolumler :is(.log-liste,.hk-liste,details.tik,.kkosu){background:none;box-shadow:none;border-radius:0}
+.m-ek-bolumler :is(.log-liste,.hk-liste){padding:0;border:0}
+.m-ek-bolumler :is(details.tik,.kkosu){margin:0;padding:12px 0;border:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
+.m-ek-bolumler .kkosu .log-liste{border:0;padding:0}
+.m-ek-bolumler details.tik>summary{min-height:0;margin:0;padding:4px 0;border:0;border-radius:0;background:none;color:inherit;font-family:inherit;line-height:1.3}
+""",
+    "log": """
+.m-ek-bolumler>section{margin:0 0 48px;padding:0;border:0;background:none;max-width:none}
+.m-ek-bolumler>section>h2{margin:0 0 16px;font:600 23px/27.6px var(--m-sans);color:var(--m-murekkep)}
+.m-ek-bolumler>section.log-bas>p.duz{font:400 17px/26.35px var(--m-serif)}
+.m-ek-bolumler h2{text-transform:none;letter-spacing:0;color:var(--m-murekkep)}
+.m-ek-bolumler :is(.log-liste,.hk-liste,details.tik,.kkosu){background:none;box-shadow:none;border-radius:0}
+.m-ek-bolumler :is(.log-liste,.hk-liste){padding:0;border:0}
+.m-ek-bolumler :is(details.tik,.kkosu){margin:0;padding:12px 0;border:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
+.m-ek-bolumler .kkosu .log-liste{border:0;padding:0}
+.m-ek-bolumler details.tik>summary{min-height:0;margin:0;padding:4px 0;border:0;border-radius:0;background:none;color:inherit;font-family:inherit;line-height:1.3}
+""",
+}
+
+
+def onekle(css, on):
+    """düz kural listesindeki her seçiciye önek (virgül yalnız parantez dışında bölünür; :is(a,b) bozulmaz)."""
+    out = []
+    for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+        sec, d, parca = m.group(1).strip(), 0, [""]
+        for ch in sec:
+            d += ch == "("; d -= ch == ")"
+            if ch == "," and d == 0:
+                parca.append("")
+            else:
+                parca[-1] += ch
+        out.append(",".join(f"{on} {x.strip()}" for x in parca) + "{" + m.group(2) + "}")
+    return "\n".join(out)
+
+
+def maske(h):   # kur_magician.main ile aynı kural (iOS'ta U+2588 / ◐ glifi yok)
+    parca = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)", h, flags=re.S)
+    return "".join(p_ if (p_.startswith("<") or not re.search("[█◐]", p_)) else re.sub("◐", '<span class="m-yarim">◐</span>', re.sub(r"█+", lambda m: f'<span class="m-maske">{m.group(0)}</span>', p_)) for p_ in parca)
+
+
+def bugun_footer(footer):   # kur_magician.main: alt bilgi "Son güncelleme" = basım günü (yalnız alt bilgide; hukuk metnindeki tarih değişmez)
+    bugun = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).date()
+    AY_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    AY_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    footer = re.sub(r"Son güncelleme: \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ \d{4}", f"Son güncelleme: {bugun.day} {AY_TR[bugun.month - 1]} {bugun.year}", footer)
+    return re.sub(r"Last updated: [A-Z][a-z]+ \d{1,2}, \d{4}", f"Last updated: {AY_EN[bugun.month - 1]} {bugun.day}, {bugun.year}", footer)
+
+
+JS_UCGEN = "' <code class=\"k\" data-k=\"' + esc(k) + " + '"\\" title=\\"Kaynak İzi\\"></code>"'
+JS_KOD = "' <code class=\"k\">' + esc(k) + " + '"</code>"'
+
+
+def kaynak_izi(t, h, hedef):
+    """Kaynak İzi = mevcut /m sayfalarıyla aynı: çip kod yazısıyla (üçgen data-k → metin, kur_magician.k_birebir kuralı),
+    .k CSS sayfanın kendi canlı kaynağından (üçgenli sayfada üçgenden önceki canlı 7f5866b4), yerleştirme satırı aynı tek sapma."""
+    if "<code class=\"k\"" not in h:
+        return h, ""
+    kaynak = t
+    if re.search(km.KOD_ISARET, h):
+        h = re.sub(km.KOD_ISARET, r'<code class="k">\1</code>', h)
+        for a_, b_ in km.LEJANT_ESKI:
+            h = h.replace(a_, b_)
+        kaynak = km.KAYNAK_ESKI.read_text(encoding="utf-8")
+        # yatırımcı "İşletmeni yaz" betiği çipi kendisi üretiyor (üçgen biçimi): aynı kural betikte de (kod yazılı çip), tek satır
+        if JS_UCGEN in h:
+            h = h.replace(JS_UCGEN, JS_KOD, 1)
+    if re.search(r'code class="k" data-k=', h):
+        raise Dur(f"üçgen çip kaldı: {hedef}")
+    stil, _ = km.canli_k_stil(kaynak, km.VAKA_KAP if hedef.startswith("m/vaka/") else ())
+    if hedef.startswith("m/vaka/"):
+        stil = stil.replace("}\n", "}\n" + km.VAKA_KOPRU + "\n", 1)
+    n = h.count(km.K_YER_CANLI)
+    if n > 1:
+        raise Dur(f"canlı yerlestir satırı {n} kez: {hedef}")
+    return h.replace(km.K_YER_CANLI, km.K_YER_SAPMA, 1), stil
+
+
+def bas(hedef, kaynak_yol, kalip, kab):
+    cubuk, footer, sohbet = kab
+    if kaynak_yol.startswith("dal:"):
+        t = (KOK / kaynak_yol[4:]).read_text(encoding="utf-8")
+    else:
+        t = canli(kaynak_yol)
+    if kalip == "hukuk":
+        par = ayristir_hukuk(t)
+        govde = hukuk_govde(par)
+        canli_css = canli("assets/legal.css")
+        betikler = []
+    else:
+        beyin = kaynak_yol == "dal:beyin/index.html"
+        par = ayristir_beyin(t) if beyin else ayristir_sayfa(t)
+        if kalip == "yazi":
+            govde = yazi_govde(par, hedef, beyin)
+        elif kalip == "dizin":
+            govde = dizin_govde(par)
+        elif kalip == "sirket":
+            govde = sirket_govde(par)
+        else:
+            govde = liste_govde(par, kalip)
+        # beyin: yalnız sayfanın kendi stili (ilk blok) + kendi betiği; dalın prototip kabuk katmanları (pb2/şerit/asistan) alınmaz
+        canli_css = stiller(t)[0] if beyin else "\n".join(stiller(t))
+        betikler = ['<script src="/beyin/beyin.js" defer></script>'] if beyin else bas_betikleri(t) + govde_betikleri(t)
+    baslik = html_mod.unescape(re.search(r"<title>(.*?)</title>", t, re.S).group(1)).strip()
+    h = km.sayfa_kabugu(baslik, "m-sayfa-yazi" if kalip in ("yazi", "hukuk", "sirket") else "m-sayfa-haber", cubuk, govde,
+                        bugun_footer(footer), "\n".join(betikler), re.search(r"<meta charset[^>]*>", t, re.I).group(0))
+    h = h.replace("</body>", sohbet + "\n</body>", 1)
+    h = capa(h)
+    h, k_stil = kaynak_izi(t, h, hedef)
+    kapsam = km.css_kapsamla(canli_css, ".m-ek-canli")
+    ust = (f'<style data-kaynak="canli-kapsam">/* üretildi: kur_magician_ek.py · canlı sayfanın kendi stili .m-ek-canli altına kapsamlandı */\n{kapsam}\n</style>\n')
+    # kalıp katmanı canlı kapsamın (.m-ek-canli .x = 0,2,0+) üstüne çıkar: her seçici ":root:root " önekli (+0,2,0)
+    katman = onekle(ORTAK_KATMAN + KATMAN[kalip], ":root:root")
+    alt = f'<style data-kaynak="anthropic-kalip">/* kalıp: {kalip} · anthropic.com mobil ölçüsü (plan-anlik/20261008-MAGICIAN-EK/anth) */\n{katman}\n</style>\n'
+    lnk = '<link rel="stylesheet" href="/assets/magician.css">'
+    h = h.replace(lnk, ust + lnk + "\n" + alt, 1)
+    if k_stil:
+        h = h.replace("</head>", k_stil + "\n</head>", 1)
+    return maske(h)
+
+
+# ── içerik sayımı: canlı içerik bölgesi ↔ prototip <main id="m-ana"> (+ yatırımcı alt çubuğu) ──
+def _metin(h):
+    h = re.sub(r"<(script|style|svg|template)\b.*?</\1>", " ", h, flags=re.S)
+    h = re.sub(r"<[^>]+>", " ", h)
+    return Counter(re.findall(r"\S+", html_mod.unescape(h)))
+
+
+def _say(h):
+    return {"metin": _metin(h), "i18n": len(re.findall(r'data-i18n="', h)), "k": len(re.findall(r'<code class="k"', h)),
+            "a": len(re.findall(r"<a\b", h)), "li": len(re.findall(r"<li\b", h)), "tr": len(re.findall(r"<tr\b", h)),
+            "img": len(re.findall(r"<(img|canvas)\b", h)), "details": len(re.findall(r"<details\b", h))}
+
+
+def icerik_canli(t, kalip, beyin):
+    if kalip == "hukuk":
+        return ic(oge(t, r"<main\b"))
+    main = oge(t, r'<main class="sayfa"')
+    main = main.replace(oge(main, r'<header class="ust'), "", 1)
+    if '<div class="dil"' in main:
+        main = main.replace(oge(main, r'<div class="dil"'), "", 1)
+    sonra = t[t.index(oge(t, r'<main class="sayfa"')):]
+    if '<div class="alt-cubuk"' in sonra:
+        main += oge(sonra, r'<div class="alt-cubuk"')
+    if re.search(km.KOD_ISARET, main):
+        main = re.sub(km.KOD_ISARET, r'<code class="k">\1</code>', main)
+        for a_, b_ in km.LEJANT_ESKI:
+            main = main.replace(a_, b_)
+    return main
+
+
+def icerik_proto(h):
+    m = oge(h, r'<main class="m-ana')
+    if '<div class="alt-cubuk"' in h:
+        m += oge(h, r'<div class="alt-cubuk"')
+    return m
+
+
+def say(kab):
+    rapor, kayip = [], 0
+    for hedef, kaynak_yol, kalip in SAYFALAR:
+        beyin = kaynak_yol.startswith("dal:")
+        t = (KOK / kaynak_yol[4:]).read_text(encoding="utf-8") if beyin else canli(kaynak_yol)
+        y = KOK / hedef
+        if not y.exists():
+            rapor.append({"sayfa": "/" + hedef[:-10], "durum": "YOK"}); kayip += 1; continue
+        # canlı tarafa da aynı ████ sarması (maske: metin aynı, yalnız span) — yoksa "(████)" sayımda bölünür
+        c, p = _say(maske(icerik_canli(t, kalip, beyin))), _say(icerik_proto(y.read_text(encoding="utf-8")))
+        eksik = c["metin"] - p["metin"]
+        fazla = p["metin"] - c["metin"]
+        satir = {"sayfa": "/" + hedef[:-len("index.html")], "kalip": kalip, "kelime_canli": sum(c["metin"].values()), "kelime_proto": sum(p["metin"].values()),
+                 "eksik_kelime": sum(eksik.values()), "eksik_ornek": list(eksik.elements())[:12], "fazla_kelime": sum(fazla.values()), "fazla_ornek": list(fazla.elements())[:12]}
+        for k_ in ("i18n", "k", "a", "li", "tr", "img", "details"):
+            satir[k_] = f'{c[k_]}/{p[k_]}'
+        if eksik or any(p[k_] < c[k_] for k_ in ("i18n", "k", "li", "tr", "details")):
+            kayip += 1
+        rapor.append(satir)
+    return rapor, kayip
+
+
+def main():
+    sina, say_kip = "--sina" in sys.argv, "--say" in sys.argv
+    try:
+        kab = kabuk()
+        if say_kip:
+            rapor, kayip = say(kab)
+            print(json.dumps(rapor, ensure_ascii=False, indent=1))
+            print(f"sayfa {len(rapor)} · içerik kaybı olan {kayip}")
+            return 1 if kayip else 0
+        sayfalar = {KOK / h: bas(h, k, kl, kab) for h, k, kl in SAYFALAR}
+    except Dur as e:
+        print(f"DUR · {e}")
+        return 2
+    degisen = [y for y, h in sayfalar.items() if not y.exists() or y.read_text(encoding="utf-8") != h]
+    if sina:
+        print(f"değişecek {len(degisen)}")
+        return 1 if degisen else 0
+    for y in degisen:
+        y.parent.mkdir(parents=True, exist_ok=True)
+        y.write_text(sayfalar[y], encoding="utf-8")
+        print(f"yazıldı {y.relative_to(KOK)} · {len(sayfalar[y])} B")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
