@@ -218,7 +218,7 @@
   var BOS_CANLI = "Girişten sonra bu ekran kendi verinle dolar. Sahte örnek göstermiyoruz.";
   var US = "uzman söylemiyor";
   // durum çipleri (bDTiubjH): canlı /app robot hâli sözlüğünde karşılığı olan Türkçe (RECLA_STATUS_LABEL tool: "Çalışıyor"); karşılığı yoksa kaynak sözü kalır
-  var DURUM_TR = { "in progress": "Çalışıyor" };
+  var DURUM_TR = { "in progress": "Çalışıyor", "in review": "Onayında" };   // in review → Onayında: 20261008-SM-DONUSUM-SONUC.md:62 A, şef kararı 8 Eki B1
   function el(t, c, m) { var e = d.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; }
   function dolu(v) { return Array.isArray(v) ? v.length > 0 : v != null && String(v).trim() !== ""; }
   function etiket(m) { return String(m).replace(/sıra derste yok/g, "sıra Kaynak İzinde yok").replace(/ders kapsamıyor/g, "Kaynak İzi kapsamıyor"); }
@@ -306,7 +306,8 @@
     var p = V.projeler.filter(function (x) { return x.id === id; })[0], k = d.querySelector("[data-h-proje-kap]"); if (!p || !k) return; k.textContent = ""; k.scrollTop = 0;
     var hs = p.hizmetler.map(function (x) { return V.hizmetler.filter(function (h) { return h.id === x; })[0]; });
     k.appendChild(el("h1", "a-proje-h1 a-h-h1", projeAdi(p)));
-    k.appendChild(el("p", "a-h-ozet", evreSayisi(p) + " evre · " + p.robot_sayisi + " robot"));
+    var oz = k.appendChild(el("p", "a-h-ozet", evreSayisi(p) + " evre · " + p.robot_sayisi + " robot"));
+    if (ss(AKIS_BAS) === p.id) { oz.appendChild(d.createTextNode(" ")); oz.appendChild(el("span", "a-cip", DURUM_TR["in review"])); }   // B1: başlatılan proje aynı akışta Onayında
     baslik(k, "Hizmetler"); var w = el("div", "a-h-cipler"); k.appendChild(w);
     hs.forEach(function (h) { var b = el("button", "a-cip a-h-cip-dugme", h.ad); b.type = "button"; b.setAttribute("data-h-hizmet", h.id); w.appendChild(b); });
     bedel(k, hs.length === 1 ? hs[0] : null);
@@ -387,7 +388,11 @@
     var p = V.projeler.filter(function (x) { return x.id === id; })[0], k = d.querySelector("[data-h-baslat-kap]"); if (!p || !k) return; k.textContent = "";
     k.appendChild(el("h2", "a-h-kart-ad", projeAdi(p)));
     var dl = el("dl", "a-h-dl"); ["Giriş", "Ödeme", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); var dd = el("dd"); dd.appendChild(yer()); dl.appendChild(dd); }); k.appendChild(dl);
-    var g = el("a", "a-koyu-dugme a-kapi-dugme", "Google ile devam et"); g.href = "/app"; k.appendChild(g);   // tekrar denetimi X9: Başlat sayfasında boş durum cümlesi yok (proje ekranı söylüyor)
+    // B1 (şef kararı 8 Eki 11:0x; kullanıcı "recla komple akıcı olmalı" · "ücretsiz olsun ama üye olmaları istenilsin önce"): eski /app'e gidiş yok.
+    // Üye → ikinci Google girişi istenmez, proje aynı akışta "Onayında" (claude.ai "in review" karşılığı A, 20261008-SM-DONUSUM-SONUC.md:62).
+    // Üye değil → aynı akıştaki üye ol adımı. Ödeme yeri copy gelene kadar açık gri yer tutucu (rakam 0, sahte 0).
+    if (akisUye()) { ss(AKIS_BAS, id); var dr = el("p", "a-h-durumlar"); dr.appendChild(el("span", "a-cip", DURUM_TR["in review"])); k.appendChild(dr); return; }
+    var g = el("button", "a-koyu-dugme a-kapi-dugme", "Google ile devam et"); g.type = "button"; g.setAttribute("data-akis-uyeye", ""); k.appendChild(g);   // tekrar denetimi X9: Başlat sayfasında boş durum cümlesi yok (proje ekranı söylüyor)
   }
 
   var nabizIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) { es.forEach(function (x) { if (!x.isIntersecting) return; var c = x.target; nabizIO.unobserve(c);
@@ -487,8 +492,12 @@
      recla komple akıcı olmalı"): üye ol (canlı kapı "Google ile devam et") → ücretsiz teşhis formu (site /m/teshis alanları, aynı doğrulama,
      aynı oturum anahtarı rc-teshis-prototip: sitede doldurulan form burada sürer) → "Teşhis isteğin alındı." (teshis/tesekkur birebir)
      → bulgu (veri yok → canlı boş durum; sahte bulgu 0) → Projeler → proje → Başlat. Prototipte giriş ve gönderim yok ("Örnek."). ── */
-  var AKIS = "rc-teshis-prototip", AKIS_UYE = "rc-akis-uye";
+  var AKIS = "rc-teshis-prototip", AKIS_UYE = "rc-akis-uye", AKIS_BAS = "rc-akis-baslat";
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function akisUye() { return !!ss(AKIS_UYE) || !!ss(AKIS); }
+  d.addEventListener("click", function (e) {   // B1: üye olmayan Başlat'tan aynı akışın üye ol adımına
+    if (!e.target.closest("[data-akis-uyeye]")) return; sayfaKapat(true); git("teshis");
+  });
   function akisCiz() {
     var uye = !!ss(AKIS_UYE) || !!ss(AKIS), gitti = !!ss(AKIS);
     [].forEach.call(d.querySelectorAll("[data-akis-adim]"), function (x) { var a = x.getAttribute("data-akis-adim");
