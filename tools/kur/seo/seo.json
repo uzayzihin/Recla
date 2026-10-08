@@ -17,14 +17,15 @@
   ]
  },
  "ozet": {
-  "sayfa": 71,
+  "sayfa": 76,
   "h1_eklenecek": 9,
-  "meta_yazilan": 71,
+  "meta_yazilan": 76,
   "title_degisecek": 16,
   "title_tekil": true,
   "kaynak_title": {
    "yeni": 11,
-   "prototipte-var": 55,
+   "prototipte-var": 47,
+   "cevap-yeni (SM · şef 9 Eki)": 13,
    "sayfa-metni": 2,
    "canli-duzelt": 1,
    "canli": 2
@@ -33,7 +34,8 @@
    "kanonik": 1,
    "canli": 13,
    "sayfa-metni": 38,
-   "canli-duzelt": 19
+   "canli-duzelt": 19,
+   "cevap-yeni (SM · şef 9 Eki)": 5
   },
   "musteri_isareti": [
    "/m/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/ (en)",
@@ -314,9 +316,9 @@
    "dosya": "m/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum/index.html",
    "lang": "tr",
    "grup": "cevap",
-   "title": "ChatGPT'de nasıl görünürüm? Dört yapay zekâ motoru · Recla",
+   "title": "ChatGPT SEO: ChatGPT'de nasıl görünürüm? · Recla",
    "meta": "ChatGPT, Claude, Gemini ve Perplexity'de görünmek için üç iş: tarayıcılara izin, soruya doğrudan cevap veren sayfa ve başka yerlerde gerçek anılma.",
-   "kaynak_title": "prototipte-var",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
    "kaynak_meta": "canli-duzelt",
    "canli_meta": "ChatGPT, Claude, Gemini ve Perplexity'de görünmek için üç iş: siteyi okuyan robotlara izin, soruya doğrudan cevap veren sayfa ve başka yerlerde gerçek anılma.",
    "h1_bugun": "ChatGPT, Claude, Gemini ve Perplexity'de işletmem nasıl görünür olur?",
@@ -349,16 +351,17 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST]",
-   "not": ""
+   "not": "",
+   "title_onceki": "ChatGPT'de nasıl görünürüm? Dört yapay zekâ motoru · Recla"
   },
   "m/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim/index.html": {
    "url": "/m/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim/",
    "dosya": "m/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim/index.html",
    "lang": "tr",
    "grup": "cevap",
-   "title": "ChatGPT'de işletmem çıkmıyor, ne yapmalıyım? · Recla",
+   "title": "ChatGPT'de işletmem görünmüyor, ne yapmalıyım? · Recla",
    "meta": "Önce ölç: sorulacak soruları yaz, anılıp anılmadığına bak. Sonra her soruya cevap sayfası, soru-cevap bölümü ve JSON-LD. Tarih yok, yeniden ölçüm var.",
-   "kaynak_title": "prototipte-var",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
    "kaynak_meta": "canli-duzelt",
    "canli_meta": "Önce ölç: alıcının soracağı soruları yaz, anılıp anılmadığına bak. Sonra her soruya cevap sayfası, soru-cevap bölümü ve JSON-LD. Tarih yok, yeniden ölçüm var.",
    "h1_bugun": "ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım?",
@@ -391,7 +394,8 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST]",
-   "not": ""
+   "not": "",
+   "title_onceki": "ChatGPT'de işletmem çıkmıyor, ne yapmalıyım? · Recla"
   },
   "m/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir/index.html": {
    "url": "/m/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir/",
@@ -653,9 +657,9 @@
    "dosya": "m/cevap/istanbul-yapay-zeka-ajansi/index.html",
    "lang": "tr",
    "grup": "cevap",
-   "title": "İstanbul yapay zekâ ajansı: kim var, neye bakmalı · Recla",
+   "title": "Yapay zekâ ajansı İstanbul: kim var, neye bakmalı · Recla",
    "meta": "İstanbul'a hizmet veren dört yapay zekâ ve GEO ajansı, kendi sitelerinde yazanla yan yana. Recla da listede: adresi Küçükçekmece, iş ortağı sonucu sıfır.",
-   "kaynak_title": "prototipte-var",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
    "kaynak_meta": "canli",
    "h1_bugun": "İstanbul'da yapay zekâ ajansı: kim var, neye bakmalı?",
    "h1": null,
@@ -686,16 +690,17 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST]",
-   "not": ""
+   "not": "",
+   "title_onceki": "İstanbul yapay zekâ ajansı: kim var, neye bakmalı · Recla"
   },
   "m/cevap/kucuk-isletmeler-icin-yapay-zeka/index.html": {
    "url": "/m/cevap/kucuk-isletmeler-icin-yapay-zeka/",
    "dosya": "m/cevap/kucuk-isletmeler-icin-yapay-zeka/index.html",
    "lang": "tr",
    "grup": "cevap",
-   "title": "Küçük işletmeler için yapay zekâ: nereden başlanır · Recla",
+   "title": "İşletmeler için yapay zekâ: nereden başlanır · Recla",
    "meta": "Küçük işletme yapay zekâya araçtan değil kaçaktan başlar: alıcının nerede kaybolduğunu bul, yalnız o tek işi kur, sonucu ölç. Esnaf ve klinikler için.",
-   "kaynak_title": "prototipte-var",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
    "kaynak_meta": "canli",
    "h1_bugun": "Küçük işletmeler için yapay zekâ: nereden başlanır?",
    "h1": null,
@@ -726,16 +731,17 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST]",
-   "not": ""
+   "not": "",
+   "title_onceki": "Küçük işletmeler için yapay zekâ: nereden başlanır · Recla"
   },
   "m/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo/index.html": {
    "url": "/m/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo/",
    "dosya": "m/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo/index.html",
    "lang": "tr",
    "grup": "cevap",
-   "title": "llms.txt nasıl oluşturulur? Schema, SSS, teknik GEO · Recla",
+   "title": "llms.txt nedir, nasıl oluşturulur? Teknik GEO · Recla",
    "meta": "Teknik GEO dört iş: tarayıcı erişimi, soru-cevap bölümü, schema ve isteğe bağlı llms.txt. Google llms.txt kullanmıyor; örnek dosya sayfada.",
-   "kaynak_title": "prototipte-var",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
    "kaynak_meta": "canli-duzelt",
    "canli_meta": "Teknik GEO dört iş: tarayıcı erişimi, soru-cevap bölümü, JSON-LD schema ve isteğe bağlı llms.txt. Google llms.txt kullanmıyor; öbür motorlar için örnek dosya.",
    "h1_bugun": "llms.txt nasıl oluşturulur? Schema, SSS ve tarayıcı erişimiyle teknik GEO",
@@ -768,16 +774,17 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST]",
-   "not": ""
+   "not": "",
+   "title_onceki": "llms.txt nasıl oluşturulur? Schema, SSS, teknik GEO · Recla"
   },
   "m/cevap/musteri-kacagi-teshisi/index.html": {
    "url": "/m/cevap/musteri-kacagi-teshisi/",
    "dosya": "m/cevap/musteri-kacagi-teshisi/index.html",
    "lang": "tr",
    "grup": "cevap",
-   "title": "Alıcı kaçağı teşhisi: reklam sonrası kaçan alıcı · Recla",
+   "title": "Alıcı kaçağı teşhisi: tıklama var, satış yok · Recla",
    "meta": "Reklam tıklanıyor ama kimse aramıyorsa kaçak reklamdan sonradır. Alıcı kaçağı teşhisi bunu on beş dakikada arar; Recla'da iş ortağı sonucu henüz sıfır.",
-   "kaynak_title": "prototipte-var",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
    "kaynak_meta": "canli",
    "h1_bugun": "Alıcı kaçağı teşhisi nedir, reklamdan sonra kaçan alıcı nasıl bulunur?",
    "h1": null,
@@ -808,7 +815,8 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST]",
-   "not": ""
+   "not": "",
+   "title_onceki": "Alıcı kaçağı teşhisi: reklam sonrası kaçan alıcı · Recla"
   },
   "m/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum/index.html": {
    "url": "/m/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum/",
@@ -1032,9 +1040,9 @@
    "dosya": "m/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur/index.html",
    "lang": "tr",
    "grup": "cevap",
-   "title": "Yapay zekâ ile satış otomasyonu nasıl kurulur? · Recla",
+   "title": "Satış otomasyonu nedir, yapay zekâyla nasıl kurulur? · Recla",
    "meta": "Önce satışın nerede kaçtığını teşhis et, tek teklif yaz, sonra aday listesi, ulaşma ve takip kur. İzin kuralına uy, her mesajı sen onayla, sonucu ölç.",
-   "kaynak_title": "prototipte-var",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
    "kaynak_meta": "canli-duzelt",
    "canli_meta": "Önce satışın nerede kaçtığını teşhis et, tek teklif yaz, sonra aday listesi, ulaşma ve takip kur. İzin kuralına uy, giden her mesajı sen onayla, sonucu ölç.",
    "h1_bugun": "Yapay zekâ ile satış otomasyonu nasıl kurulur?",
@@ -1067,16 +1075,17 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST]",
-   "not": ""
+   "not": "",
+   "title_onceki": "Yapay zekâ ile satış otomasyonu nasıl kurulur? · Recla"
   },
   "m/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur/index.html": {
    "url": "/m/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur/",
    "dosya": "m/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur/index.html",
    "lang": "tr",
    "grup": "cevap",
-   "title": "Yapay zekâ otomasyon ajansı nedir, nasıl kurulur? · Recla",
+   "title": "Yapay zekâ otomasyonu nedir, ajansı nasıl kurulur? · Recla",
    "meta": "Yapay zekâ otomasyon ajansı, işletmenin tekrar eden işini yapay zekâ akışlarıyla kurar. İyisi önce teşhis eder, kapsamı yazar, kurar ve sonucu ölçer.",
-   "kaynak_title": "prototipte-var",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
    "kaynak_meta": "canli-duzelt",
    "canli_meta": "Yapay zekâ otomasyon ajansı, işletmenin tekrar eden işini yapay zekâ destekli akışlarla kurar. İyisi önce teşhis eder, kapsamı yazar, kurar ve sonucu ölçer.",
    "h1_bugun": "Yapay zekâ otomasyon ajansı nedir, nasıl kurulur?",
@@ -1109,7 +1118,8 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST]",
-   "not": ""
+   "not": "",
+   "title_onceki": "Yapay zekâ otomasyon ajansı nedir, nasıl kurulur? · Recla"
   },
   "m/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi/index.html": {
    "url": "/m/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi/",
@@ -3022,6 +3032,107 @@
    },
    "etiket": "[HİPOTEZ+TEST] [TÜRETİLDİ]",
    "not": "Canlı meta yanlış kitle (Zaim Teknopark/ASKON; kullanıcı 8 Eki: yatırımcı = Recla'ya ortak olacak/satın alacak yatırımcı) → taşınmaz. Title: alt bilginin bağ metni 'Recla'ya yatırım' + onaylı H1 birebir (sondaki nokta dahil). Meta: sayfanın 'Mekanizma' cümlesi + onaylı düğme metni birebir. Yatırımcıya satış Kaynak İzi kapsamıyor → [TÜRETİLDİ]."
+  },
+  "m/cevap/google-reklam-verme/index.html": {
+   "url": "/m/cevap/google-reklam-verme/",
+   "dosya": "m/cevap/google-reklam-verme/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Google reklam verme: ücret, bütçe, kayıp talep · Recla",
+   "meta": "Google reklam verme ücreti seçtiğin kelimelere bağlıdır, bütçe kelime araştırmasından çıkar; talep tıklamadan sonra da kaybolabilir.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "cevap-yeni (SM · şef 9 Eki)",
+   "h1": null,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/google-reklam-verme",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta"
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "yeni cevap sayfası no 113 (ek işçisi 0d05ecc7)"
+  },
+  "m/cevap/instagram-reklam-verme/index.html": {
+   "url": "/m/cevap/instagram-reklam-verme/",
+   "dosya": "m/cevap/instagram-reklam-verme/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Instagram reklam verme: ücret, taktik, sonrası · Recla",
+   "meta": "Instagram reklam vermenin zor kısmı reklamdan sonra gelir: gelen mesaja hızlı dönmek. Ücret, taktik ve 'reklam verdim gözükmüyor' için kısa cevap.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "cevap-yeni (SM · şef 9 Eki)",
+   "h1": null,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/instagram-reklam-verme",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta"
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "yeni cevap sayfası no 114 (ek işçisi 0d05ecc7)"
+  },
+  "m/cevap/google-isletme-profili/index.html": {
+   "url": "/m/cevap/google-isletme-profili/",
+   "dosya": "m/cevap/google-isletme-profili/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Google işletme profili: açma ve yönetme · Recla",
+   "meta": "Google işletme profili nasıl açılır ve yönetilir: ana kategori, hizmetler, gerçek yorumlar, sitenle aynı ad, adres ve telefon.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "cevap-yeni (SM · şef 9 Eki)",
+   "h1": null,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/google-isletme-profili",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta"
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "yeni cevap sayfası no 115 (ek işçisi 0d05ecc7)"
+  },
+  "m/cevap/musteri-nasil-bulunur/index.html": {
+   "url": "/m/cevap/musteri-nasil-bulunur/",
+   "dosya": "m/cevap/musteri-nasil-bulunur/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Müşteri nasıl bulunur ve nasıl çekilir · Recla",
+   "meta": "Müşteri nasıl bulunur: önce mevcut müşterinin seni nasıl aradığını öğren, o yolda görün, gelen talebi kaçırma. Mağaza, lokanta ve dükkan için.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "cevap-yeni (SM · şef 9 Eki)",
+   "h1": null,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/musteri-nasil-bulunur",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta"
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "yeni cevap sayfası no 116 (ek işçisi 0d05ecc7)"
+  },
+  "m/cevap/musteri-takip-programi/index.html": {
+   "url": "/m/cevap/musteri-takip-programi/",
+   "dosya": "m/cevap/musteri-takip-programi/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Müşteri takip programı: ücretsiz mi, hangisi · Recla",
+   "meta": "Müşteri takip programı seçmeden önce neyi takip edeceğini bil: gelen talep, dönüş, randevu, hatırlatma, tekrar gelme. CRM programı nedir, kısa cevap.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "cevap-yeni (SM · şef 9 Eki)",
+   "h1": null,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/musteri-takip-programi",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta"
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "yeni cevap sayfası no 117 (ek işçisi 0d05ecc7)"
   }
- }
+ },
+ "_guncelleme_9eki": "magician 9 Eki (şef kararı): ek işçisinin 8 düzeltme sayfası title + 5 yeni cevap sayfası girdisi tools/kur/cevap-yeni/cevap-yeni.json'dan birebir; title_onceki alanında eski değer"
 }
