@@ -463,3 +463,13 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 /* son bağımsız tur: oturum / Sistemler alt satırında seçili robot adı kesilmez (claude.ai'de model adı tam: "Opus 5.5") */
 .a-sistem-alt .a-model{max-width:170px}
 .a-orta-ic>.a-orta-arac{margin-top:0}
+/* tekrar denetimi: Kaynak izi kaynağa göre gruplu (başlık bir kez) · alıntı + satır no */
+.a-h-kz-liste{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px;padding-left:2px;list-style:none}
+.a-h-kz-liste li{display:flex;flex-direction:column;gap:2px}
+.a-h-kz-liste .a-h-q{margin:0}
+.a-h-satir{font:400 11px/14px var(--a-sans);color:var(--a-soluk)}
+/* tekrar denetimi: Kaynak izi kaynağa göre gruplu (başlık bir kez) · alıntı + satır no */
+.a-h-kz-liste{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px;padding-left:2px;list-style:none}
+.a-h-kz-liste li{display:flex;flex-direction:column;gap:2px}
+.a-h-kz-liste .a-h-q{margin:0}
+.a-h-satir{font:400 11px/14px var(--a-sans);color:var(--a-soluk)}
