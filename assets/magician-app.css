@@ -507,3 +507,5 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 /* F22a durum hapları (C27 sürerken turuncu ••• + gri metin · girdi bekleyen turuncu hap): yalnız Çalışıyor · Onayında; nokta durağan (sahte canlılık 0) */
 .a-cip.a-hap-calisiyor::before{content:"";flex:none;width:14px;height:6px;margin-right:6px;background:radial-gradient(circle,var(--a-kil-koyu) 1.6px,transparent 2.1px) 0 50%/5px 6px repeat-x}
 .a-cip.a-hap-onay,.a-h-durumlar .a-cip.a-hap-onay{background:rgba(217,119,87,.14);color:var(--a-kil-koyu)}
+/* F31a (C21): kullanıcı balonu altında saat · kopya, sağa yaslı */
+.a-eylem-balon{align-self:flex-end;margin-top:-18px}   /* kap boşluğu 24 → balonla 6 px (C21) */

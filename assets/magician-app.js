@@ -194,6 +194,10 @@
 
   /* ── sohbet eylem satırı: Kopyala (canlı /app metni) + saat ── */
   var zEl = d.querySelector("[data-zaman]"); if (zEl) { var simdi = new Date(); zEl.textContent = saatB.format(simdi); zEl.setAttribute("datetime", simdi.toISOString()); }
+  d.addEventListener("click", function (e) {   // F31a: balon kopyası → aynı satırda "Kopyalandı" (canlı metin, sohbet satırındakiyle aynı)
+    var k = e.target.closest("[data-balon-kopyala]"); if (!k) return; var ey = k.closest(".a-eylem"), b = ey && ey.previousElementSibling, du = ey && ey.querySelector("[data-balon-kopya-durum]");
+    (navigator.clipboard && b ? navigator.clipboard.writeText(b.textContent) : Promise.reject()).then(function () { if (du) { du.hidden = false; setTimeout(function () { du.hidden = true; }, 1500); } }).catch(function () {});
+  });
   d.addEventListener("click", function (e) {
     var k = e.target.closest("[data-kopyala]"); if (!k) return;
     var metin = k.closest(".a-yanit").querySelectorAll("p"); var t = [].map.call(metin, function (p) { return p.textContent; }).join("\n");
@@ -482,7 +486,11 @@
     var o = oturumlar[aktifOt]; if (!o) return;
     var bas = d.querySelector("[data-oturum-baslik]"); if (bas) bas.textContent = o.ad;
     var m = d.querySelector("[data-oturum-mesajlar]"); m.textContent = "";
-    o.mesajlar.forEach(function (x) { var b = d.createElement("div"); b.className = "a-balon"; b.textContent = x; m.appendChild(b);
+    o.mesajlar.forEach(function (x) { var mt = typeof x === "string" ? x : x.m, b = d.createElement("div"); b.className = "a-balon"; b.textContent = mt; m.appendChild(b);
+      // F31a (katalog C21 · şef onayı 8 Eki): kullanıcı balonu altında gerçek gönderim saati + Kopyala (sohbet eylem satırı kalıbı); geri sar copy bekler (F31b)
+      if (x.z) { var ey = d.createElement("div"); ey.className = "a-eylem a-eylem-balon"; var z = new Date(x.z), tm = d.createElement("time"); tm.className = "a-zaman"; tm.textContent = saatB.format(z); tm.setAttribute("datetime", z.toISOString()); ey.appendChild(tm);
+        var ok = d.querySelector("[data-kopyala]"), kb = d.createElement("button"); kb.type = "button"; kb.className = "a-ikon a-kucuk"; kb.setAttribute("aria-label", "Kopyala"); kb.setAttribute("data-balon-kopyala", ""); if (ok) kb.innerHTML = ok.innerHTML; ey.appendChild(kb);
+        var kd = d.createElement("span"); kd.className = "a-zaman"; kd.setAttribute("data-balon-kopya-durum", ""); kd.hidden = true; var od = d.querySelector("[data-kopya-durum]"); kd.textContent = od ? od.textContent : ""; ey.insertBefore(kd, tm); m.appendChild(ey); }
       var c = d.createElement("div"); c.className = "a-cevap a-cevap-hata"; c.setAttribute("role", "status"); c.textContent = "Robota ulaşılamadı: bağlantı yok"; m.appendChild(c); });
     m.scrollTop = m.scrollHeight;
   }
@@ -499,7 +507,7 @@
   function oturumGonder(metin, devam) {
     metin = (metin || "").trim(); if (!metin) return;
     if (!devam || aktifOt < 0) { oturumlar.unshift({ ad: metin, zaman: new Date().toISOString(), mesajlar: [] }); aktifOt = 0; }
-    oturumlar[aktifOt].mesajlar.push(metin); oturumCiz(); oturumListe(); git("oturum");
+    oturumlar[aktifOt].mesajlar.push({ m: metin, z: new Date().toISOString() }); oturumCiz(); oturumListe(); git("oturum");
   }
   /* F15a (katalog C22b · şef onayı 8 Eki): oturum adına dokun → yerinde metin alanı, Enter/odak kaybı kaydeder, Esc vazgeçer (yalnız bu tarayıcıdaki oturum).
      Yanındaki ⌄ tabakası (Yeniden adlandır · Bağlantıyı kopyala …) copy bekliyor (F15b, C grubu) → kurulmadı. */
