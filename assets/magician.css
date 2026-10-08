@@ -679,6 +679,7 @@ html .m-kart .m-kart-sol .m-kart-p:first-of-type{display:block!important;-webkit
 .m-marka-yazi .m-marka-ad{font:700 20px/22px var(--m-sans)}
 /* menü açıkken yüzen öğe yok (anthropic): sohbet düğmesi ve penceresi menünün altında görünmez */
 html.m-kilit .sohbet-dugmesi,html.m-kilit .sohbet-pencere{visibility:hidden}
+.sohbet-dugmesi:not(.m-sohbet-hazir){visibility:hidden}   /* cobratate gibi: load + 4,8 sn sonra animasyonsuz belirir (magician.js) */
 .h-cubuk .m-sol .m-marka{height:44px}
 /* menü altı: anthropic "Log in to Claude" (dolgulu) yuvası = /app Giriş · "Download app" (çerçeveli) yuvası = teşhis */
 .m-giris{flex-direction:column;gap:0;line-height:1.1}

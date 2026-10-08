@@ -54,7 +54,12 @@
     if (devam && liste) devam.addEventListener("toggle", function () { liste.classList.toggle("m-n-tum", devam.open); });
   }
 
-  /* sohbet düğmesi: canlıdaki gibi hep görünür (şef 8 Eki; K5 örtüşme taraması kaldırıldı); menü açıkken CSS ile gizli (html.m-kilit) */
+  /* sohbet düğmesi (kullanıcı 28 Eyl "cobrate sayfasi gibi sonradan ciksin hemen belirmesin" · şef 8 Eki): cobratate.com ölçümü (WebKit 375,
+   3 tekrar) — düğme load'dan 4.720 / 4.777 / 5.022 ms sonra, kaydırmadan bağımsız, animasyonsuz bir anda belirir → load + 4.800 ms.
+   Menü açıkken CSS ile gizli (html.m-kilit). */
+  (function () { var sb = d.getElementById("sohbet-dugmesi"); if (!sb) return;
+    var goster = function () { setTimeout(function () { sb.classList.add("m-sohbet-hazir"); }, 4800); };
+    if (d.readyState === "complete") goster(); else window.addEventListener("load", goster); })();
 
   /* ── vitrin ── */
   var bolum = d.querySelector("[data-m-vitrin]");
