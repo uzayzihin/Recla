@@ -310,11 +310,17 @@ def bas_html(p, t):
         raise Dur(f"menü bağı yok: {bas}")
     hakkimizda_alt = [x for x in harita_baglari if re.sub(r"<[^>]+>", "", x).strip() in ("Misyon", "Vaka", "Vakalar", "Cevaplar")] + [bag_bul(t, "Recla'ya yatırım")]   # menü sürümü (k6)
     yasal_ad = re.sub(r"<[^>]+>", "", yasal_bas).strip()
-    menu = (menu_satir(mb_bul("Koşu klavyesi"), kayit_baglari) + menu_satir(mb_bul("GEO robotu"))
-            + menu_satir(mb_bul("Hakkımızda"), hakkimizda_alt)
-            + f'<li class="m-menu-oge m-acilir"><button type="button" class="m-acilir-bas" aria-expanded="false">{yasal_bas}{ACILIR_SVG}</button><ul class="m-acilir-liste" hidden>{"".join(f"<li>{x}</li>" for x in yasal_baglari)}</ul></li>'
-            + menu_satir(mb_bul("İletişim")))
-    masaustu = "".join(f"<li>{re.sub(r'<small>.*?</small>', '', mb_bul(b), flags=re.S)}</li>" for b in ("Koşu klavyesi", "GEO robotu", "Hakkımızda", "İletişim"))
+    # şef fişi #7 (kullanıcı 8 Eki ~12:3x · 05-ILK10 #7 · 04-SITE-GENELI menü satırı · VD3XtFoP :213-217 "one CTA, minimal navigation"):
+    # menü 16 bağ + 3 başlık → 6 öğe: onaylı teşhis düğmesi EN ÜSTTE · Vaka (/m/vaka dizini) · Robotlar · Hakkımızda · Recla'ya yatırım ·
+    # Giriş. Metinler mevcut anahtarlarla (yeni metin 0). Menüden kalkan bağlar alt bilgide: kayıt günlükleri ("Klavyenin hikâyeleri") ·
+    # Misyon · Yasal 3 · İletişim zaten orada; GEO robotu alt bilgi site haritasına eklenir (aşağıda). Sayfalar silinmez.
+    def harita_bag(ad):
+        return next(x for x in harita_baglari if re.sub(r"<[^>]+>", "", x).strip() == ad)
+    vaka_bag = re.sub(r'href="[^"]*"', 'href="/vaka"', harita_bag("Vaka"), count=1)
+    yatirim_menu = re.sub(r'\sclass="silik"', "", bag_bul(t, "Recla'ya yatırım"), count=1)
+    menu = (menu_satir(vaka_bag) + menu_satir(harita_bag("Robotlar")) + menu_satir(mb_bul("Hakkımızda")) + menu_satir(yatirim_menu))
+    masaustu = "".join(f"<li>{re.sub(r'<small>.*?</small>', '', x, flags=re.S)}</li>" for x in (vaka_bag, harita_bag("Robotlar"), mb_bul("Hakkımızda"), yatirim_menu))
+    geo_bag = mb_bul("GEO robotu")   # alt bilgiye taşınır (menüden kalkan)
     # canlı sayfada Giriş (/app) bağı yok → menü altında yalnız çağrı düğmesi (beklenen fark: referansta iki düğme)
     # alt bilgi: referans düzeni (logo · gruplar başlık + satır satır bağ · © satırı · sosyal simgeler)
     gruplar = [footer_grubu(alt, b) for b in ("Site haritası", "Klavyenin hikâyeleri", "Yasal", "Sosyal")]
@@ -336,7 +342,7 @@ def bas_html(p, t):
             dip_metin.append(ic(g).strip())
     def alt_li(a):
         return f'<li class="m-alt-oge"><a href="{href(a)}" class="m-alt-bag"><div class="m-alt-metin">{ic_metin(a)}</div></a></li>'
-    gruplar[0] = (gruplar[0][0], list(gruplar[0][1]) + [yatirim])   # "Recla'ya yatırım" bir site sayfası bağı → site haritası listesinin sonu (yeni başlık metni yok)
+    gruplar[0] = (gruplar[0][0], list(gruplar[0][1]) + [yatirim] + [re.sub(r"<small>.*?</small>", "", geo_bag, flags=re.S)])   # #7: GEO robotu menüden alt bilgiye   # "Recla'ya yatırım" bir site sayfası bağı → site haritası listesinin sonu (yeni başlık metni yok)
     grup_html = "".join(f'<section class="m-alt-grup"><h3 class="m-alt-bas">{bas_}</h3><ul class="m-alt-liste">{"".join(alt_li(x) for x in bg)}</ul></section>' for bas_, bg in gruplar[:3])   # Y3: "Sosyal" grubu yok, simgeler kalır
     sosyal = ""
     for a in sosyal_baglari:
@@ -413,8 +419,9 @@ def bas_html(p, t):
 </div>
 <nav class="m-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu>
   <div class="m-menu-kaydir">
+    <div class="m-menu-ust">{p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-kil"', 1)}</div>
     <ul class="m-menu-liste">{menu}</ul>
-    <div class="m-menu-alt">{GIRIS_DUGME}{p["cta"].replace('class="pill vurgu"', 'class="m-dugme m-dugme-cizgi"', 1)}</div>
+    <div class="m-menu-alt">{GIRIS_DUGME.replace("m-dugme m-dugme-kil m-giris", "m-dugme m-dugme-cizgi m-giris", 1)}</div>
   </div>
 </nav>
 <main class="m-ana" id="m-ana">
@@ -537,13 +544,14 @@ def haber_ortak(html):
     ana_cubuk, footer = ana_ortak(html)
     liste = oge(ana_cubuk, r'<ul class="m-menu-liste"')
     alt = oge(ana_cubuk, r'<div class="m-menu-alt"')
+    ust = oge(ana_cubuk, r'<div class="m-menu-ust"')   # #7: onaylı teşhis düğmesi menünün en üstünde
     gizli = oge(oge(ana_cubuk, r'<div class="m-hamburger"'), r'<span class="m-gizli"')
     cubuk = f"""<header class="h-cubuk" data-m-cubuk>
   {sol_grup()}
   <button type="button" class="h-menu-dugme" aria-label="Menü" aria-expanded="false" aria-controls="m-menu" data-m-ac>{HABER_MENU_SVG}{gizli}</button>
 </header>
 <nav class="m-menu h-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu data-m-anlik>
-  <div class="m-menu-kaydir">{liste}{alt}</div>
+  <div class="m-menu-kaydir">{ust}{liste}{alt}</div>
 </nav>"""
     return cubuk, footer
 
