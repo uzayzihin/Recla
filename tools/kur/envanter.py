@@ -1339,12 +1339,48 @@ def kirp(ad):
 _UUID = re.compile(r"(?<![0-9A-Za-z])[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![0-9A-Za-z])")
 _HEX_KIMLIK = re.compile(r"\S*(?<![0-9A-Za-z])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9A-Za-z])\S*")
 
+_KAYNAK_AD = []
+def _kaynak_ad():
+    if not _KAYNAK_AD:
+        _desenler()
+        import hareket
+        _KAYNAK_AD.append(re.compile(hareket.KAYNAK_AD.pattern, re.I))
+    return _KAYNAK_AD[0]
+
+def kaynaksiz(ad):
+    """Kaynak/referans tarafının şahıs/kurum adı (hareket.KAYNAK_AD) görünür addan KALKAR, ████ olmaz (kullanıcı 8-9 Eki: "yok et cobrate
+    gibi özel isim şahıs ve kurum kalıntılarını"; hafıza gorunur-ad-kurali). Ad cümlesi adsız okunur. → (ad, kaldırılan sözcük sayısı)."""
+    s = str(ad or "")
+    ar = []
+    for m in _kaynak_ad().finditer(s):
+        a, b = m.start(), m.end()
+        while a > 0 and s[a - 1].isalnum():
+            a -= 1
+        while b < len(s) and (s[b].isalnum() or s[b] in "-_."):
+            b += 1
+        ar.append((a, b))
+    if not ar:
+        return s, 0
+    t, i = [], 0
+    for a, b in ar:
+        t.append(s[i:a])
+        i = b
+    t = re.sub(r"\s+", " ", "".join(t + [s[i:]]))
+    t = re.sub(r"([+·,/&])(?:\s*[+·,/&])+", r"\1", t)
+    t = re.sub(r"\(\s*\)", "", t).strip(" ·,;:-+/&")
+    if s[:1].isupper() and t[:1].islower():
+        t = t[0].upper() + t[1:]
+    return t, len(ar)
+
 def suz(ad, musteri=frozenset(), tanitici=False, govde=None):
     """Yayın adı süzgeci → (ad, gizlenen sözcük sayısı). Yasak aralığa değen her sözcük (boşlukla ayrılmış) GIZLI olur; "/" taşıyan
     sözcük yoldur (sitenin kendi yolu ve "TR/EN" gibi kısa çift hariç). tanitici: araç/dosya adında "session/token" sözcüğü serbest."""
     D = _desenler()
     s = re.sub(r"\s+", " ", str(ad or "")).strip()
     s, n0 = _UUID.subn(GIZLI, s)
+    if not tanitici:                                   # görev adında kaynak adı kalkar (kaynaksiz); araç/dosya adında satır gizliye düşer
+        s, n_ = kaynaksiz(s)
+        n0 += n_
     if not tanitici:
         s, n_ = _HEX_KIMLIK.subn(GIZLI, s)
         n0 += n_
@@ -2161,6 +2197,33 @@ def olc(kok=KOK, dokum=DOKUM, an=None, gunluk=True, birlesmeler=None):
     kapi(veri, _gizli_metinler(dokum), mus)
     return veri
 
+def kaynak_suz_veri(v, musteri=None):
+    """Kayıtlı ölçüme kaynak adı kuralı (yerinde): görev/ordu adında ad kalkar (gizli sayacı artar) · adı kaynak taşıyan araç satırı
+    listeden düşer, "adı gizli" sayısına girer (toplam araç aynı; sayfanın kendi kuralı) · sistem adında suz() ne yapıyorsa o."""
+    rx, oz = _kaynak_ad(), {"gorev": 0, "arac": 0, "sistem": 0}
+    musteri = musteri_adlari() if musteri is None else musteri
+    for x in (v.get("gorev_robotlari") or []) + (v.get("ordu") or []):
+        for a in [x] + list(x.get("alt") or []):
+            if isinstance(a.get("ad"), str) and rx.search(a["ad"]):
+                a["ad"], k = kaynaksiz(a["ad"])
+                if isinstance(a.get("gizli"), int):
+                    a["gizli"] += k
+                oz["gorev"] += 1
+    at = [x for x in v.get("arac_tam") or [] if not rx.search(x["ad"])]
+    oz["arac"] = len(v.get("arac_tam") or []) - len(at)
+    v["arac_tam"] = at
+    for s in v.get("sistem_tam") or []:
+        for x in s["satir"]:
+            if rx.search(x["ad"]):
+                x["ad"] = suz(x["ad"], musteri, tanitici=True)[0]
+                oz["sistem"] += 1
+    say = v["sayilar"]
+    say["arac_gizli"] += oz["arac"]
+    say["gorev_gizli_ad"] = sum(1 for x in v.get("gorev_robotlari") or [] if x.get("gizli"))
+    if rx.search(json.dumps({k: v.get(k) for k in AD_BOLUMU}, ensure_ascii=False)):
+        raise EnvanterDurdu("kaynak adı kapısı: süzgeçten sonra yayın bölümünde kaynak adı kaldı. YAZILMADI")
+    return oz
+
 def _arac_sahip(aid):
     return next(s for i, _, s, *_ in ARAC if i == aid)
 
@@ -2708,7 +2771,16 @@ if __name__ == "__main__":
         yol.write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print("müşteri bloğu (an %s, kayıt an %s): %s → %s" % (blok["an"], v["an"], once, [(q["id"], q["sayi"]) for q in blok["parca"]]))
         print("yazıldı: %s" % yol)
+    elif a[:1] == ["--kaynak-suz"] and len(a) == 2:
+        # Yeni ölçüm YOK: kayıtlı ölçüme yalnız kaynak adı süzgeci (kaynak_suz_veri) + kapı. Toplam araç ve robot sayısı değişmez.
+        yol = pathlib.Path(a[1])
+        v = json.loads(yol.read_text(encoding="utf-8"))
+        oz = kaynak_suz_veri(v)
+        kapi(v)
+        yol.write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("kaynak-suz (an %s): görev adı %d · araç satırı gizliye %d · sistem adı %d · adı gizli %d" % (v["an"], oz["gorev"], oz["arac"], oz["sistem"], v["sayilar"]["arac_gizli"]))
+        print("yazıldı: %s" % yol)
     elif not a:
         print(ozet(olc()))
     else:
-        raise SystemExit("kullanım: python3 tools/kur/envanter.py [--yaz <dosya> | --tekillestir <dosya> | --musteri <dosya> | --sina]")
+        raise SystemExit("kullanım: python3 tools/kur/envanter.py [--yaz <dosya> | --tekillestir <dosya> | --musteri <dosya> | --kaynak-suz <dosya> | --sina]")

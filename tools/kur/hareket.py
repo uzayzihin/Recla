@@ -351,7 +351,7 @@ YASAK = re.compile(
     r"|\+\d{2}[\s\d]{8,}|\b0\d{3}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b"
     r"|https?://|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|dev|ai|co|tr|app|info)\b"
     r"|claude|opus|sonnet|haiku|gpt|gemini|n8n|vercel|github|supabase|playwright|chromium|lighthouse|vapi|resend|hunter"
-    r"|kamp[üu]s|\bTRW\b|real world|\bdojo\b|cheatsheet|puzzle"
+    r"|kamp[üu]s|\bTRW\b|real world|\bdojo\b|cheatsheet|puzzle|cobra[\s_-]*tate|\btate\b|\btristan\b|hustlers?\s*university"
     r"|\bsk-[A-Za-z0-9]|\bghp_|\bgho_|\bsbp_|\beyJ[A-Za-z0-9_-]{8,}|\bre_[A-Za-z0-9]{8,}|\bwhsec_|token|secret|session", re.I)
 GENEL = {"kosu", "kisi", "isletme", "denetim", "sayfa", "canli", "teshis", "olcum", "recla", "robot", "yayin", "site",
          "satis", "kurulum", "gorev", "rapor", "hukum", "tur", "gecti", "kaldi", "eksik", "hata", "akis", "kayit", "birlesme",
@@ -549,7 +549,14 @@ _OZ_ARAC = re.compile(r"claude|opus|sonnet|haiku|gpt|gemini|n8n|vercel|github|su
                       r"|calendly|notion|slack|figma|wordpress|docker|launchd|webkit|safari|firefox|json-?ld"
                       r"|(?<![a-z])(?:grok|google|bing|whatsapp|instagram|facebook|linkedin|youtube|tiktok|twitter|chrome|wix|cron|mcp"
                       r"|cal\.com)(?![a-z])")
-_OZ_KAYNAK = re.compile(r"kampus|(?<![a-z])trw(?![a-z])|real world|(?<![a-z])dojo(?![a-z])|cheatsheet|puzzle")
+# Kaynak/referans tarafının şahıs ve kurum adları (kullanıcı 8-9 Eki, birebir: "hayır geçmesin yok et cobrate gibi özel isim şahıs ve
+# kurum kalıntılarını" · "B2B müşterilerimin adı ve kurumları olabilir · kaynaklarda şahıs ve kurum olamaz"; hafıza gorunur-ad-kurali).
+# Canlıda ölçüldü 9 Eki: referans alınan site adı küçük harfle yazıldığı için büyük harf dedektöründen de bu listeden de kaçtı (9 geçiş).
+# Görünür metinde bu sınıf ████ ile örtülmez, KALDIRILIR (kalici._uygula · envanter.kaynaksiz); kaynak kayıt değişmez. İş ortağı adları
+# (müşteri sözlüğü) bu listede YOK: onlar kalır. Katlanmış (küçük, ASCII) metinde.
+KAYNAK_AD = re.compile(r"cobra[\s_-]*tate|(?<![a-z])(?:andrew\s+|tristan\s+)?tate(?![a-z])|(?<![a-z])tristan(?![a-z])"
+                       r"|hustlers?\s*university")
+_OZ_KAYNAK = re.compile(r"kampus|(?<![a-z])trw(?![a-z])|real world|(?<![a-z])dojo(?![a-z])|cheatsheet|puzzle|" + KAYNAK_AD.pattern)
 _OZ_TERIM = re.compile(r"(?<![a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ])(?:[Dd][Ee][Rr][Ss]|[Pp]rofesör|PROFESÖR)|(?i:\blessons?\b|\bprofessor)")
 _OZ_UNVAN = re.compile(r"(?<![a-z])(?:genel mudur|mudur|baskan|direktor|ceo|yonetim kurulu)")
 _OZ_HITAP = re.compile(r"(?<![\wçğıöşüâîû])(?:Bey|Beyefendi|Hanım|Hanımefendi|Hoca|Hocam|Abi|Abla|Bay|Bayan|Sayın|Dr\.|Prof\.|Av\.|Mr\.|Mrs\.|Ms\.)"
