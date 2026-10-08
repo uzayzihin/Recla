@@ -244,6 +244,7 @@ html.a-kok,html.a-kok body{height:100%;overflow:hidden}
 .a-cekmece.a-hareket .a-satir:active,.a-cekmece.a-surukle .a-satir:active{background:transparent}
 /* G2: /app üst bar marka = site çubuğuyla aynı (logo 32 · Recla 20/22 · x 33) */
 .a-ust .a-ust-marka{padding-left:25px;gap:8px}
+.a-ust .a-cekmece-ac+.a-ust-marka{padding-left:6px}   /* ≡ solda: marka hemen yanında */
 .a-ust-marka .a-logo{width:28px;height:28px}
 .a-ust-marka-yazi>span{font:700 20px/22px var(--a-sans)}
 .a-ust{padding-right:29px}   /* sağ ≡ merkezi site çubuğundakiyle aynı (x 348) */

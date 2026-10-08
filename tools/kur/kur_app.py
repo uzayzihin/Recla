@@ -193,8 +193,9 @@ def bas(t):
     # G2: site çubuğundaki ≡ ile aynı çizim (m-hamburger: iki uzun + bir kısa çizgi, 24 px)
     site_menu = f'<a class="a-ikon a-site-menu" href="/m/?menu=1" aria-label="{M("Menü")}"><span class="a-ham"><i></i><i></i><i class="a-ham-kisa"></i></span></a>'
     ham = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3h15.4M4.3 12h15.4M4.3 17.7h15.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
-    # sitedeki sırayla aynı (her yerde aynı deneyim): sol = logo + Recla / MONEY IN engine + ≡ (/app çekmecesi) · sağ = ≡ (site menüsü)
-    ust_yeni = f"""<header class="a-ust">{marka}<button type="button" class="a-ikon a-cekmece-ac" data-cekmece-ac aria-label="{M('Sohbetler')}">{ham}</button><span class="a-ust-bosluk"></span>{site_menu}</header>"""
+    # ≡ en solda (claude.ai mobil · öbür /app ekranları): açılınca parmağın altında çekmecenin kapat düğmesi durur (/m ≡ → X gibi);
+    # ≡ markadan sonra iken ikinci dokunuş çekmecenin tıklanamaz marka yazısına düşüp iOS çift dokunma yakınlaşmasını açıyordu (denetçi N3 · şef 8 Eki)
+    ust_yeni = f"""<header class="a-ust"><button type="button" class="a-ikon a-cekmece-ac" data-cekmece-ac aria-label="{M('Sohbetler')}">{ham}</button>{marka}<span class="a-ust-bosluk"></span>{site_menu}</header>"""
     def kutu(yer, tek):
         """yeni sohbet: kutu [editör / + … mikrofon · gönder], altında [Projeler ˅ · robot]; sohbet (referans 03): kutu [editör · gönder], altında [+ · mikrofon ˅ · robot]."""
         arti = f'<button type="button" class="a-ikon" data-sayfa-ac="arti" aria-label="{M("+")}">{ik["arti"]}</button>'
