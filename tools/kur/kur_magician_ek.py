@@ -236,7 +236,7 @@ def yazi_govde(par, ad, beyin=False):
                     f'<a class="m-yazi-ilgili-bag" href="{km.href(k)}"><span>Vakayı gör</span>{km.OK_SVG}</a></div>')
         ilgili = (f'<section class="m-yazi-ilgili" aria-label="{re.sub(r"<[^>]+>", "", dizin_bas).strip()}"><div class="m-yazi-kap">'
                   f'<h2 class="m-yazi-ilgili-h2">{dizin_bas}</h2><div class="m-yazi-ilgili-liste">{"".join(ilgili_oge(k) for k in kartlar)}</div></div></section>')
-    alt = f'<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt"><div class="m-yazi-yol">{par["iz"]}</div>{par["imza"]}</div></div>' if (par["iz"] or par["imza"]) else ""
+    alt = f'<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt">{par["imza"]}</div></div>' if par["imza"] else ""   # kırıntı yolu basılmaz (tekrar temizliği)
     return f"""<main class="m-ana m-yazi m-ek-canli m-ek-yazi" id="m-ana">
   <div class="m-yazi-kap m-yazi-hero{" m-ek-kategorisiz" if not kat and '<p class="eksen"' not in hero else ""}">
     {kat}
@@ -302,7 +302,7 @@ def dizin_govde(par):
     <div class="m-ek-bolumler">{"".join(kalan)}</div>
   </div>
 </section>
-<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt"><div class="m-yazi-yol">{par["iz"]}</div>{par["imza"]}</div></div>
+{f'<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt">{par["imza"]}</div></div>' if par["imza"] else ""}
 </main>"""
 
 
@@ -367,7 +367,7 @@ def liste_govde(par, kalip):
     <div class="m-ek-bolumler">{ilk_kalan}{"".join(bol[1:])}</div>
   </div>
 </section>
-<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt"><div class="m-yazi-yol">{par["iz"]}</div>{par["imza"]}</div></div>
+{f'<div class="m-yazi-kap m-yazi-alt-kap"><div class="m-yazi-alt">{par["imza"]}</div></div>' if par["imza"] else ""}
 </main>"""
 
 
@@ -375,7 +375,10 @@ def liste_govde(par, kalip):
 # kaynak: plan-anlik/20261008-MAGICIAN-EK/anth/{anth-hukuk,anth-sirket,anth-news,anth-yazi}.json + ayrinti.json (WebKit iPhone 15, 8 Eki)
 ORTAK_KATMAN = """
 .m-ek-canli{background:transparent;color:var(--m-murekkep);font-family:var(--m-sans);max-width:none;margin:0;padding:0}
-.m-ek-canli .m-yazi-alt-kap{margin-top:64px}
+.m-ek-canli .m-yazi-alt-kap{margin-top:48px}
+.m-ek-canli .m-yazi-alt{border:0;padding:0;margin:0}
+.m-ek-canli .m-ek-not{margin:0;text-align:left;font:400 15px/21px var(--m-sans);color:var(--h-soluk)}
+.m-ek-canli .m-ek-not a{color:var(--m-murekkep)}
 .m-ek-canli .m-n-h1{margin:0 0 20px;font:700 32px/35.2px var(--m-sans);letter-spacing:0}
 .m-ek-kap{width:100%;max-width:calc(var(--h-metin) + 2 * var(--h-kenar));margin-inline:auto;padding-inline:var(--h-kenar)}
 .m-ek-canli img,.m-ek-canli svg,.m-ek-canli canvas,.m-ek-canli video{max-width:100%}
@@ -579,6 +582,44 @@ def kaynak_izi(t, h, hedef):
     return h.replace(km.K_YER_CANLI, km.K_YER_SAPMA, 1), stil
 
 
+# ── tekrar temizliği (kullanıcı 8 Eki 07:3x "aynı sayfada tekrar eden kelime anlam ya da buton var mı … tekrar kusuru istemiyorum") ──
+# Sayfaya gömülü eski künye (p.imza) site alt bilgisinin aynısını yineliyordu (Recla · e-posta · KVKK · İletişim + unvan/adres/MERSİS);
+# kırıntı yolu (nav.iz) anthropic'te yok. Künye satırlarında alt bilgide birebir bulunan her parça kalkar; alt bilgide olmayan parça
+# (yatırımcı telefonu) ve künye olmayan içerik cümleleri (yatırımcı düğme notu, araç listesi basım notu) sayfada kalır.
+KUNYE_ES = {"Contact": "İletişim"}   # EN sayfadaki bağ adı = alt bilgideki İletişim bağı
+
+
+def _duz(x):
+    return re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+
+
+def kunye_ayikla(imza, alt):
+    """(sayfada kalan html, kaldırılan parçaların düz metni). alt = site alt bilgisinin html'i."""
+    if not imza:
+        return "", []
+    alt_duz = _duz(alt)
+    kalan, giden = [], []
+    for sg in re.split(r"<br\s*/?>", ic(imza)):
+        d = _duz(sg)
+        if not re.match(r"(Recla · |PCS YAZILIM)", d):
+            if d:
+                kalan.append(sg.strip())
+            continue
+        tut = []
+        for pc in sg.split(" · ") if not d.startswith("PCS YAZILIM") else [sg]:
+            pd = _duz(pc)
+            if pd and (pd in alt_duz or KUNYE_ES.get(pd, "") in alt_duz and pd in KUNYE_ES):
+                giden.append(pd)
+            elif pd:
+                tut.append(pc.strip())
+        if tut:
+            kalan.append(" · ".join(tut))
+    return (f'<p class="m-ek-not">{"<br>".join(kalan)}</p>' if kalan else ""), giden
+
+
+KALDIRILAN = {}
+
+
 def bas(hedef, kaynak_yol, kalip, kab):
     cubuk, footer, sohbet = kab
     if kaynak_yol.startswith("dal:"):
@@ -594,6 +635,7 @@ def bas(hedef, kaynak_yol, kalip, kab):
     else:
         beyin = kaynak_yol == "dal:beyin/index.html"
         par = ayristir_beyin(t) if beyin else ayristir_sayfa(t)
+        par["imza"], KALDIRILAN[hedef] = kunye_ayikla(par["imza"], footer)
         if kalip == "yazi":
             govde = yazi_govde(par, hedef, beyin)
         elif kalip == "dizin":
@@ -640,13 +682,18 @@ def _say(h):
             "img": len(re.findall(r"<(img|canvas)\b", h)), "details": len(re.findall(r"<details\b", h))}
 
 
-def icerik_canli(t, kalip, beyin):
+def icerik_canli(t, kalip, beyin, alt=""):
     if kalip == "hukuk" or (kalip == "sirket" and '<main class="sayfa"' not in t):
         return ic(oge(t, r"<main\b"))
     main = oge(t, r'<main class="sayfa"')
     main = main.replace(oge(main, r'<header class="ust'), "", 1)
     if '<div class="dil"' in main:
         main = main.replace(oge(main, r'<div class="dil"'), "", 1)
+    if '<nav class="iz"' in main:   # kırıntı yolu: anthropic'te yok, basılmaz (tekrar temizliği)
+        main = main.replace(oge(main, r'<nav class="iz"'), "", 1)
+    if '<p class="imza"' in main:   # künye: alt bilgide bulunan parçalar düşer (kunye_ayikla ile aynı kural)
+        im = oge(main, r'<p class="imza"')
+        main = main.replace(im, kunye_ayikla(im, alt)[0], 1)
     sonra = t[t.index(oge(t, r'<main class="sayfa"')):]
     if '<div class="alt-cubuk"' in sonra:
         main += oge(sonra, r'<div class="alt-cubuk"')
@@ -674,7 +721,7 @@ def say(kab):
         if not y.exists():
             rapor.append({"sayfa": "/" + hedef[:-10], "durum": "YOK"}); kayip += 1; continue
         # canlı tarafa da aynı ████ sarması (maske: metin aynı, yalnız span) — yoksa "(████)" sayımda bölünür
-        c, p = _say(maske(icerik_canli(t, kalip, beyin))), _say(icerik_proto(y.read_text(encoding="utf-8")))
+        c, p = _say(maske(icerik_canli(t, kalip, beyin, kab[1]))), _say(icerik_proto(y.read_text(encoding="utf-8")))
         eksik = c["metin"] - p["metin"]
         fazla = p["metin"] - c["metin"]
         satir = {"sayfa": "/" + hedef[:-len("index.html")], "kalip": kalip, "kelime_canli": sum(c["metin"].values()), "kelime_proto": sum(p["metin"].values()),
