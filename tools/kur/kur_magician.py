@@ -902,7 +902,7 @@ KOD_KAYNAK = ("\\{\\{[^{}<]{1,60}\\}\\}"
               "|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}/[^\\s<>\"'),;]*[^\\s<>\"'),;.:]"
               "|https?://[^\\s<>\"'),;]+[^\\s<>\"'),;.:]"
               "|(^|[^" + KOD_HARF + "/.])(/[a-z0-9_-]+(?:\\.[a-z0-9]+)?(?:/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*/?)(?![" + KOD_HARF + "/])"
-              "|[" + KOD_HARF + "*-]+(?:\\.[" + KOD_HARF + "*-]+)*\\.(?:" + KOD_UZANTI + ")(?![" + KOD_HARF + "])")
+              "|[" + KOD_HARF + "][" + KOD_HARF + "*-]*(?:\\.[" + KOD_HARF + "*-]+)*\\.(?:" + KOD_UZANTI + ")(?![" + KOD_HARF + "])")
 KOD_DESEN = re.compile(KOD_KAYNAK, re.ASCII)
 KOD_ATLA = {"script", "style", "code", "pre", "textarea", "title", "svg"}
 
