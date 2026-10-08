@@ -9,7 +9,8 @@ import re
 
 R = re.compile
 
-# 2 · KAMPÜS ADLARI (hafıza sayfada-ders-yok-copy-wwp; Kaynak İzi kodu kalır)
+# 2 · KAMPÜS ADLARI — GERİ ALINDI (KULLANICI KARARI 9 Eki: "bu isimler genel ad her kurum her şahıs sahip olabilir bu tarz isimlere";
+# K7 f41abbe3 aynı karar). Kural verisi kayıt için durur, KURALLAR'da yok → kampüs adları sayfada eskisi gibi.
 A = "m/robots/araclar/index.html"
 AL = "m/robots/araclar-listesi/index.html"
 KAMPUS = [   # sıra önemli: önce cümle, sonra tek ad
@@ -120,4 +121,4 @@ def _firma_hucre(h):
 
 SAYFA_ISLEV = {"rakip": {VG: _firma_hucre}}
 
-KURALLAR = {"kampus": KAMPUS, "kaynak": KAYNAK, "rakip": RAKIP}
+KURALLAR = {"kaynak": KAYNAK, "rakip": RAKIP}
