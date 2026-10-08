@@ -405,3 +405,36 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-hap{height:22px;padding:0 8px;font-size:13px;line-height:18px}.a-sistem-haplar{gap:10px;margin-bottom:14px}
 .a-sistem-alt .a-model{max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:32px}
 @media (max-width:39.99rem){.a-cekmece-ust>[data-cekmece-kapat]{display:inline-flex;visibility:hidden}}   /* kabuk turu: ✕ yuvası korunur, başlık yuvadan sonra (C02); görünür KAPAT = ≡ yerindeki [data-cekmece-x] */
+/* ── Kabuk turu parça 2 (katalog C10–C17 + denetçi fark listesi F2–F12) ── */
+/* F2: kök ekran üst çubuğu = claude.ai (yalnız sol 32×32 yan menü simgesi; site çubuğu, marka yazısı ve sağ ≡ yok) */
+.a-ekran-yeni,.a-ekran-projeler,.a-ekran-liste{background:var(--a-zemin)}
+.a-ekran-yeni>.a-ust,.a-ekran-projeler>.a-ust,.a-ekran-liste>.a-ust{height:48px;padding:0 8px;background:transparent;color:var(--a-ikincil)}
+.a-ekran-yeni>.a-ust .a-ikon,.a-ekran-projeler>.a-ust .a-ikon,.a-ekran-liste>.a-ust .a-ikon{color:var(--a-ikincil)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="acik"]) .a-ekran-yeni>.a-ust,:root:not([data-tema="acik"]) .a-ekran-projeler>.a-ust,:root:not([data-tema="acik"]) .a-ekran-liste>.a-ust,:root:not([data-tema="acik"]) .a-ekran-yeni>.a-ust .a-ikon,:root:not([data-tema="acik"]) .a-ekran-projeler>.a-ust .a-ikon,:root:not([data-tema="acik"]) .a-ekran-liste>.a-ust .a-ikon{background:transparent;color:var(--a-ikincil)}}
+:root[data-tema="koyu"] .a-ekran-yeni>.a-ust,:root[data-tema="koyu"] .a-ekran-projeler>.a-ust,:root[data-tema="koyu"] .a-ekran-liste>.a-ust,:root[data-tema="koyu"] .a-ekran-yeni>.a-ust .a-ikon,:root[data-tema="koyu"] .a-ekran-projeler>.a-ust .a-ikon,:root[data-tema="koyu"] .a-ekran-liste>.a-ust .a-ikon{background:transparent;color:var(--a-ikincil)}
+/* F3: selam y≈53, önünde simge (logo) */
+.a-ekran-yeni .a-yeni-orta{padding-top:5px}
+.a-ekran-yeni .a-selam{gap:5px;padding:0 16px}
+/* F4: çekmece satırı 14/21 · F5: anahtar düğmesi 34×26 */
+.a-satir{font-size:14px;line-height:21px}
+.a-kip-dugme{width:34px;height:26px}
+/* F10: yazı kutusu kabı köşe 20 + gölge 0 4px 20px siyah %3,5 (+ ince halka) */
+.a-kutu{border-radius:20px;box-shadow:0 0 0 .5px var(--a-cizgi),0 4px 20px rgba(0,0,0,.035)}
+.a-kutu-sistem{border-radius:20px}
+.a-arac{color:var(--a-ikincil)}
+/* F12: alt satır 13/19 */
+.a-alt-dugme{line-height:19px}
+/* C10 Robot seç: seçili satırda mavi ✓, son satır ("More models" karşılığı ████) gri zemin */
+.a-robot-tik{color:#2a78d6}
+[data-sayfa="robot"] .a-sayfa-grup:last-child .a-sayfa-satir:last-child{background:var(--a-alfa1)}
+/* C12 Çalışana ver: ortada kutu 343×330, beyaz, r12 */
+.a-orta-kutu{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.a-orta-ortu{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.a-orta-ic{position:relative;width:343px;max-width:100%;min-height:330px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:12px;background:var(--a-yuzey);box-shadow:var(--a-golge-pop)}
+.a-orta-bas{font:600 17px/22px var(--a-sans)}
+.a-orta-alt{font:400 14px/20px var(--a-sans);color:var(--a-ikincil)}
+.a-radyo{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:8px;box-shadow:0 0 0 1px var(--a-cizgi)}
+.a-radyo span{display:flex;flex-direction:column;gap:2px;font:400 14px/20px var(--a-sans)}
+.a-radyo small{font-size:13px;color:var(--a-soluk)}
+.a-orta-arac{margin-top:auto;display:flex;justify-content:flex-end}
+.a-orta-dugme{height:32px;padding:0 14px;border-radius:8px;box-shadow:0 0 0 1px var(--a-cizgi);font:500 14px/20px var(--a-sans);color:var(--a-metin)}

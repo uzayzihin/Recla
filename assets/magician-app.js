@@ -456,4 +456,11 @@
   function panelAc(ad) { var p = d.querySelector('[data-panel="' + ad + '"]'); if (!p) return; acikPanel = p; p.hidden = false; requestAnimationFrame(function () { requestAnimationFrame(function () { p.classList.add("a-acik"); }); }); }
   function panelKapat() { var p = acikPanel; if (!p) return; acikPanel = null; p.classList.remove("a-acik"); setTimeout(function () { p.hidden = true; }, 300); }
   d.addEventListener("keydown", function (e) { if (e.key === "Escape" && acikPanel && !acikSayfa) panelKapat(); });
+
+  /* C12 · Çalışana ver (Share) = ortada kutu 343×330 r12 (katalog parça 2); seçenek metinleri karşılıksız → ████, seçim yok */
+  d.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-kutu-ac]"); if (t) { var w = d.querySelector('[data-kutu-pencere="' + t.getAttribute("data-kutu-ac") + '"]'); if (w) { w.hidden = false; var b = w.querySelector(".a-orta-dugme"); if (b) b.focus({ preventScroll: true }); } return; }
+    t = e.target.closest("[data-kutu-kapat]"); if (t) { var w2 = t.closest("[data-kutu-pencere]"); if (w2) w2.hidden = true; }
+  });
+  d.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; [].forEach.call(d.querySelectorAll("[data-kutu-pencere]:not([hidden])"), function (w) { w.hidden = true; }); });
 })();
