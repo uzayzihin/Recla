@@ -79,11 +79,9 @@ EK_CAPA.update({f"/robots/{r}/log": f"/m/robots/{r}/log/" for r in loglar()})
 
 
 def capa(h):
-    h = km.capa_tasi(h)   # tek kaynak: TASINAN_CAPA + SAYFA_ESLEME + rol kayıtları + /robots#kimlik (birleştirmede taşındı)
-    return re.sub(r'href="/cevap/([^"#?/]+)(#[^"]*)?"', lambda m: f'href="{CEVAP_CAPA[m.group(1)]}{m.group(2) or ""}"' if m.group(1) in CEVAP_CAPA else m.group(0), h)
+    return km.capa_tasi(h)   # tek kaynak: TASINAN_CAPA + SAYFA_ESLEME + rol kayıtları + /cevap/<ad> + /robots#kimlik
 
 
-CEVAP_CAPA = {c: f"/m/cevap/{c}/" for c in cevaplar()}   # /cevap/<ad> → /m/cevap/<ad>/ (eşleme satırları SONUC'ta)
 
 
 # /beyin EN geçişi (şef 8 Eki): kaynak sayfanın cevir() gövdesi aynen (beyin/index.html pb2 betiği: data-tr/data-en + data-en-<öznitelik>, k.lang),

@@ -962,8 +962,13 @@ def robots_capa():
     return idx
 
 
+def cevap_esleme():
+    """/cevap/<ad> → /m/cevap/<ad>/ (yalnız ek üretecin bastığı soru sayfaları)."""
+    return {f"/cevap/{d.name}": f"/m/cevap/{d.name}/" for d in sorted((KOK / "m" / "cevap").glob("*")) if (d / "index.html").exists()}
+
+
 def capa_tasi(h):
-    tum = {**TASINAN_CAPA, **SAYFA_ESLEME, **log_esleme()}
+    tum = {**TASINAN_CAPA, **SAYFA_ESLEME, **log_esleme(), **cevap_esleme()}
     rc = robots_capa()
     def deg(m):
         yol, kuyruk = m.group(1) or "", m.group(2) or ""
