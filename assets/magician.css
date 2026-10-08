@@ -431,8 +431,8 @@ html.m-sayfa-haber,html.m-sayfa-yazi,.m-sayfa-haber body.m-govde,.m-sayfa-yazi b
 .m-yazi-govde p.not,.m-yazi-govde p.imza{font:400 13px/18px var(--m-sans);color:var(--h-soluk)}
 .m-yazi-govde ul{padding-left:1.25em;margin:0 0 16px}
 .m-yazi-govde .vaka-tablo-kap,.m-yazi-govde .tablo-kap{overflow-x:auto}
-.m-yazi-govde table{width:100%;border-collapse:collapse;margin:0 0 16px;font:400 13px/18px var(--m-sans)}
-.m-yazi-govde th,.m-yazi-govde td{padding:10px 8px 10px 0;border-bottom:1px solid var(--h-cizgi);text-align:left;vertical-align:top}
+.m-yazi-govde table:not(.vaka-tablo){width:100%;border-collapse:collapse;margin:0 0 16px;font:400 13px/18px var(--m-sans)}
+.m-yazi-govde table:not(.vaka-tablo) :is(th,td){padding:10px 8px 10px 0;border-bottom:1px solid var(--h-cizgi);text-align:left;vertical-align:top}
 .m-yazi-govde th{font-weight:600;color:var(--h-soluk)}
 .m-yazi-govde>section:last-child{border-top:1px solid var(--m-murekkep);padding-top:24px;margin-top:32px}
 
