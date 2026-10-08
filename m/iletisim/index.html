@@ -199,12 +199,12 @@
 <style data-kaynak="anthropic-kalip">/* kalıp: hukuk · anthropic.com mobil ölçüsü (plan-anlik/20261008-MAGICIAN-EK/anth) */
 :root:root .m-ek-canli{background:transparent;color:var(--m-murekkep);font-family:var(--m-sans);max-width:none;margin:0;padding:0}
 :root:root .m-ek-canli .m-yazi-alt-kap{margin-top:64px}
-:root:root .m-ek-canli .m-n-h1{margin:0 0 20px}
+:root:root .m-ek-canli .m-n-h1{margin:0 0 20px;font:700 32px/35.2px var(--m-sans);letter-spacing:0}
 :root:root .m-ek-kap{width:100%;max-width:calc(var(--h-metin) + 2 * var(--h-kenar));margin-inline:auto;padding-inline:var(--h-kenar)}
 :root:root .m-ek-canli img,:root:root .m-ek-canli svg,:root:root .m-ek-canli canvas,:root:root .m-ek-canli video{max-width:100%}
 :root:root .m-ek-canli .tablo-kap,:root:root .m-ek-canli .vaka-tablo-kap{overflow-x:auto;max-width:100%}
 :root:root .m-ek-canli pre{white-space:pre-wrap;overflow-wrap:anywhere}
-:root:root .m-ek-canli :is(td,th,li,p,dd,dt,summary,a,code,span){overflow-wrap:anywhere}
+:root:root .m-ek-canli :is(td,th,li,p,dd,dt,summary,span){overflow-wrap:break-word}
 :root:root .m-ek-hukuk .m-ek-kap{padding-top:64px;padding-bottom:128px}
 :root:root .m-ek-hukuk-bas{text-align:center}
 :root:root .m-ek-hukuk-bas h1{margin:0;font:700 36px/36px var(--m-sans);color:var(--m-murekkep);text-align:center;letter-spacing:0}
@@ -225,6 +225,7 @@
 :root:root .m-ek-hukuk-govde table{width:100%;margin:16px 0 0;border-collapse:collapse;display:block;overflow-x:auto}
 :root:root .m-ek-hukuk-govde :is(td,th){padding:8px 12px 8px 0;border-bottom:1px solid var(--h-cizgi);text-align:left;vertical-align:top;font-size:15px;line-height:21px}
 :root:root .m-ek-hukuk-govde th{font:600 14px/16.8px var(--m-sans);color:var(--h-soluk)}
+:root:root .m-ek-hukuk-govde td :is(a,code){overflow-wrap:normal;word-break:normal;white-space:nowrap}
 :root:root .m-ek-hukuk-govde :is(.rc-legal__company,.rc-legal__callout){margin:16px 0 0;padding:16px 0;border:0;border-top:1px solid var(--h-cizgi);border-bottom:1px solid var(--h-cizgi);background:none;border-radius:0;font:400 17px/26.35px var(--m-sans)}
 </style>
 
@@ -274,7 +275,7 @@
     MERSİS 0723082209700001<br>
     Türkiye<br>
     <br>
-    <b>Web:</b> <a href="https://recla.app">recla.app</a><br>
+    <b>Web:</b> <a href="/m/">recla.app</a><br>
     <b>Genel mail:</b> <a href="mailto:hello@recla.app">hello@recla.app</a>
   </div>
 
