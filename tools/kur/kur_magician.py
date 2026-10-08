@@ -2039,6 +2039,10 @@ def marka_ld(h, hedef):
 # SM yazım süreci son metni (Patron Dili Ö1, şef 05ba809f fişi · plan-anlik/20261009-PATRON-DILI-SM-SONUC.md, Kaynak İzi 4/4,
 # [HİPOTEZ + TEST]): ana sayfa H1 (değişmez) ile hero cümlesi arasına tek satır, p.alt biçiminde. TR/EN birebir.
 PARA_SORU = ("Reklama ya da teklife verdiğin para boşa mı gidiyor?", "Is the money you put into ads or offers going to waste?")
+# SM ek fişi 9 Eki (aynı SONUC § Ek): hero cümlesi (k12) soru satırıyla tek metin — "bulur, kapatır ve her talebe geri döner" ölçülmemiş vaat →
+# "bakar"; "ilk adım" çıktı (teşhisten önce üyelik var); "on beş dakikalık" kalır (cal.com teshis-15dk ölçülü)
+HERO_K12 = ("Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar. Sonrası aydan aya abonelik.",
+            "Recla first looks, in a free fifteen-minute diagnosis, at the step where your money and incoming requests get lost. After that, a month-to-month subscription.")
 
 
 def para_soru(h, hedef):
@@ -2048,10 +2052,12 @@ def para_soru(h, hedef):
     if h.count(hedef_p) != 1:
         raise Dur("ana sayfa hero cümlesi (k12) bulunamadı")
     h = h.replace(hedef_p, f'<p class="alt" data-giris="3"><span data-i18n="kpara">{PARA_SORU[0]}</span></p>' + hedef_p, 1)
+    h = re.sub(r'(<span data-i18n="k12">)[^<]*(</span>)', lambda m_: m_.group(1) + HERO_K12[0] + m_.group(2), h, count=1)
     if "var TR=" in h:
         tr, i, son = _json_al(h, "var TR=")
         en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
         tr["kpara"], en["kpara"] = PARA_SORU
+        tr["k12"], en["k12"] = HERO_K12
         h = h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
     return h
 

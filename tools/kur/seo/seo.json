@@ -1380,9 +1380,9 @@
    "lang": "tr",
    "grup": "cekirdek",
    "title": "Reklamı büyütmeden daha çok alıcı · ücretsiz teşhis · Recla",
-   "meta": "Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. İşletme profilini aç, ücretsiz teşhisi başlat.",
+   "meta": "Reklama ya da teklife verdiğin para boşa mı gidiyor? Recla on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.",
    "kaynak_title": "canli-duzelt",
-   "kaynak_meta": "canli-duzelt",
+   "kaynak_meta": "SM yazım süreci 9 Eki (Patron Dili § Ek)",
    "canli_meta": "Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.",
    "title_bugun": "Recla · magician prototipi",
    "h1_bugun": "Reklamı büyütmeden daha çok alıcı.",
@@ -1414,7 +1414,8 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST]",
-   "not": "Title: canlıdaki '· on beş dakika' aramada 'on beş dakikada daha çok alıcı' diye okunuyordu (çürütme Y3; iş ortağı sonucu 0) → sayfanın 'Teşhis görüşmesi ücretsizdir' cümlesine göre 'ücretsiz teşhis'. Meta: canlının ilk cümlesi birebir + onaylı düğme metni birebir; 'Aydan aya abonelik' düştü."
+   "not": "Title: canlıdaki '· on beş dakika' aramada 'on beş dakikada daha çok alıcı' diye okunuyordu (çürütme Y3; iş ortağı sonucu 0) → sayfanın 'Teşhis görüşmesi ücretsizdir' cümlesine göre 'ücretsiz teşhis'. Meta: canlının ilk cümlesi birebir + onaylı düğme metni birebir; 'Aydan aya abonelik' düştü.",
+   "meta_onceki": "Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. İşletme profilini aç, ücretsiz teşhisi başlat."
   },
   "m/kosullar/index.html": {
    "url": "/m/kosullar/",
