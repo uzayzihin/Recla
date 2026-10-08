@@ -1348,6 +1348,15 @@ def yatirimci_duzen(h):
     i = h.index("</section>", h.index('<section class="hero hero-y"')) + len("</section>")
     yeni = "".join(f'<section class="bolum m-yat-yeni"><h2 class="bas">{html_mod.escape(b_, quote=False)}</h2>'
                    + "".join(f'<p class="gorunen">{html_mod.escape(x, quote=False)}</p>' for x in satir) + "</section>" for b_, satir in YATIRIMCI_YENI)
+    # şef 8 Eki (a): yeni bölümler ÜSTE, "Recla'nın akışı" şeması (hero sağ sütunu) onların altına — silme yok, kendi bölümünde
+    hi = h.index('<section class="hero hero-y"')
+    hero = oge(h[hi:], r"<section")
+    sag = next((c for c in _cocuklar(ic(hero)) if c.startswith('<div class="hero-sag"')), None)
+    if not sag:
+        raise Dur("yatırımcı: hero sağ sütunu (şema) yok")
+    h = h.replace(sag, "", 1)
+    i = h.index("</section>", h.index('<section class="hero hero-y"')) + len("</section>")
+    yeni += f'<section class="bolum m-yat-akis">{sag}</section>'
     h = h[:i] + yeni + h[i:]
     # Pazar başlığı sözlükte de (k53p yeni anahtar: TR "Pazar", EN yok → TR görünür)
     tr2, i2, son2 = _json_al(h, "var TR=")
