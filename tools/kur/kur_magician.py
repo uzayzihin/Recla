@@ -225,10 +225,53 @@ def gsap_betikleri():
     return "".join(f'<script src="/assets/gsap/{f}" defer></script>\n' for f in GSAP_SIRA)
 
 
+# 9 Eki SM yazım süreci (fiş 20261009-1521 · SONUC plan-anlik/20261009-SM-COPY-KART-SONUC.md): ana sayfa kart gövdesi kısa, başlığı tekrar etmez.
+# Kaynak İzi: fKqscbp8 Drafting and Review ASR-video2 :31 ("go back and repeat everything again") · :65-77 ("no one likes to read a bunch
+# of stuff … When in doubt, delete it") · :53-58 (specific, not vague). Çipler yalnız kartın kendi canlı çiplerinden (yeni çip 0).
+# Uzunluklar 1024·1280·1440'ta üç kartın düğmesi aynı çizgide olacak biçimde WebKit'te ölçülerek seçildi (rozetli 3. kart bir satır kısa).
+# Kalkan ayrıntı (kart 2 vaka paragrafı k112, kart 3 GEO paragrafı k118, ayda bir tek sayfalık özet) sitede /m/cevap fiyat sayfasında ve
+# kartın "Vakayı gör" düğmesinde duruyor. Sözlük değeri aynı anahtarda değişir (TR + EN), kart dışı kullanım 0.
+KART_GOVDE = [
+    ("k107", "Ücretsiz görüşmede, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı yazılır. Bir firma için bir kez; yükümlülük yok. Ücret ilk proje ya da abonelikle başlar.",
+     "A free call that writes down the scope for measuring whether your name comes up in AI answers. Once per firm; no obligation. Charges begin with the first project or the subscription.",
+     ["y7Od6Ha0", "Bodmxk4H"]),
+    ("k111", "Parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
+     "The one project that brings in money: a landing page with its ad, a booking page, or map visibility. Included: setup, measurement, a weekly three-line report, seven days of fixes.",
+     ["y4NFj4Nv", "IcFneFCE"]),
+    ("k117", "Her ay teşhis, kurulum ve müşteri bulma sürer; kurulan işler ayın otuz günü, günün yirmi dört saati çalışır. Ay-be-ay ödenir, yıllık kilit yok.",
+     "Diagnosis, setup and customer finding continue monthly; what's built runs every day, around the clock. Month to month, no annual lock-in.",
+     ["y7Od6Ha0", "01M2DHQV"]),
+]
+
+
+def kart_govde(n, k, p1):
+    """n. kartın gövdesi: KART_GOVDE metni + kartın kendi çiplerinden seçilenler. Anahtar ya da çip kartta yoksa DURUR."""
+    anahtar, tr, _, cipler = KART_GOVDE[n]
+    if f'data-i18n="{anahtar}"' not in p1:
+        raise Dur(f"kart {n + 1}: {anahtar} yok")
+    for c in cipler:
+        if f'data-k="{c}"' not in k:
+            raise Dur(f"kart {n + 1}: çip {c} kartta yok (yeni çip çizilmez)")
+    return (f'<p><span data-i18n="{anahtar}">{html_mod.escape(tr, quote=False)}</span> '
+            + " ".join(f'<code class="k" data-k="{c}" title="Kaynak İzi"></code>' for c in cipler) + "</p>")
+
+
+def kart_sozluk(b_dil):
+    """sözlükte (TR ilk, EN ikinci) KART_GOVDE anahtarlarının değeri; her anahtar tam 2 kez geçmeli."""
+    for anahtar, tr, en, _ in KART_GOVDE:
+        desen = rf'"{anahtar}": "(?:[^"\\]|\\.)*"'
+        if len(re.findall(desen, b_dil)) != 2:
+            raise Dur(f"sözlükte {anahtar} 2 değil")
+        sira = iter([tr, en])
+        b_dil = re.sub(desen, lambda m: f'"{anahtar}": ' + json.dumps(next(sira), ensure_ascii=False), b_dil)
+    return b_dil
+
+
 def bas_html(p, t):
     """anthropic.com ana sayfası (mobil önce): çubuk · menü · hero · vitrin · sürümler · liste · alt bilgi.
     Referansta olmayan bölüm YOK (denetçi 7 Eki). Metin bugünkü index.html'den aynen."""
     teklif = p["teklif"]
+    p["b_dil"] = kart_sozluk(p["b_dil"])
     kart_html, i = [], 0
     while True:
         try:
@@ -256,6 +299,7 @@ def bas_html(p, t):
         tur_ic = re.sub(r"\s*·\s*on beş dakika", "", tur.group(1))
         if sure_deger[n] not in re.sub(r"<[^>]+>", "", k):
             raise Dur(f"kartta süre metni yok: {sure_deger[n]}")
+        p1 = kart_govde(n, k, p1)
         p1_temiz = p1.replace("<p", '<p class="m-kart-p"')   # Kaynak İzi çipi canlıdaki yerinde, cümlenin içinde (fark tablosu 9 · 8 Eki)
         kartlar.append(f"""<div class="m-kart">
   <div class="m-kart-zemin"></div>
@@ -1196,7 +1240,9 @@ TESHIS_HEDEF = "/m/app?teshis=1"
 # ana sayfa hero altına anonim "önce" örneği (sayılar /m/calisan ölçümüyle birebir) + onaylı düğme; Recla Beyni SİLİNMEZ, bir bölüm aşağı iner.
 ONCE_ETIKET = "Adı gizli bir iş ortağı · önce"
 ONCE_H2 = "Bir teşhisin çıktısı"
-ONCE_SAYILAR = ["6 soru · 0 anılma", "191 kaynak sayfa · 0'ı firmanın", "adıyla aramada 2. sıra"]
+# 9 Eki SM (#12): her satır kendi başına tam ifade, üçü aynı kalıp "sayı · anlamı" (3. satır "adıyla aramada 2. sıra" bir önceki satırın
+# devamı gibi okunuyordu: "0'ı firmanın / adıyla aramada"). Kaynak İzi: WwijjDZS en.vtt "make those chunks effective" · fKqscbp8 ASR-video2 :20.
+ONCE_SAYILAR = ["6 soru · 0 anılma", "191 kaynak sayfa · 0'ı firmanın", "2. sıra · adıyla aramada"]
 ONCE_ALT = "22 Eylül 2026'da ölçüldü. Sonrası henüz ölçülmedi."
 # 9 Eki tasarım uyumu: referansın liste kalıbı (sol etiket + başlık · sağ satırlar); "Vakayı gör" kartlardaki düğmeyle aynı biçim (tek hiyerarşi);
 # ikinci teşhis düğmesi yok (hero + çubuk aynı hedef; 12-MAGICIAN satır 3 tek hedef). Metin aynı.
