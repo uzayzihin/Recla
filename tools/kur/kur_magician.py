@@ -1961,7 +1961,7 @@ def ad_kaldir(h, hedef=""):
 # şef 9 Eki ad kuralları (tools/kur/ad_kural.py): sayfa diline göre görünür metin · öznitelik · JSON-LD · TR/EN sözlük. Kategori sırası
 # AD_KATEGORI (her kategori ayrı commit). Sayımın canlı tarafına aynı dönüşüm (TR).
 import ad_kural   # noqa: E402
-AD_KATEGORI = [k for k in ("kampus", "kaynak", "rakip", "arac") if k in ad_kural.KURALLAR]
+AD_KATEGORI = [k for k in ("kampus", "kaynak", "rakip", "arac", "musteri") if k in ad_kural.KURALLAR]
 AD_OZNITELIK = re.compile(r'((?:title|alt|aria-label|content|placeholder|data-tr|data-en)=")([^"]*)(")')
 
 

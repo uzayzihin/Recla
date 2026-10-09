@@ -320,4 +320,24 @@ ARAC_HK = [   # hakkımızda altyapı (araç adı kuralı; yasal istisna yalnız
 ]
 ARAC += ARAC_HK
 
-KURALLAR = {"kaynak": KAYNAK, "rakip": RAKIP, "arac": ARAC}
+# 5 · KULLANICI KESİN KURALI 9 Eki (birebir: "biz musterilerimize musteri demeyecektik · musterilerimiz musterilerine musteri diyorsa biz de
+# diyebiliriz"; patron dili ölçümü müşteri 154 · alıcı 0): patronun müşterisi anlamındaki "alıcı" → "müşteri" (çekim ekleri ünlü uyumuyla:
+# a→e · ı→i · o→ö · u→ü; alıcıyı→müşteriyi, alıcınla→müşterinle). Recla'nın KENDİ iş ortağı "iş ortağı" kalır. İSTİSNA: İYS/ileti alıcısı
+# (yasal "alıcı" = mesajı alan) ve bağlamı belirsiz denetçi satırı ("alıcının bölg…", SM'ye soruldu). "kalıcı/satıcı" alt dizeleri dokunulmaz.
+_UYUM = str.maketrans("aıou", "eiöü")
+
+
+def _musteri(m):
+    w = m.group(0)
+    return ("Müşteri" if w[0] == "A" else "müşteri") + w[5:].translate(_UYUM)
+
+
+MUSTERI = [
+    (None, "tr", R(r"(?<![A-Za-zçğıöşüÇĞİÖŞÜ])[Aa]lıcı[a-zçğıöşü]*(?![A-Za-zçğıöşüÇĞİÖŞÜ])(?!\s+İYS)(?<!alıcısında)(?! bölg)"), _musteri),
+    (None, "en", R(r"\b([Bb])uyer(s?)\b"), lambda m: ("Customer" if m.group(1) == "B" else "customer") + m.group(2)),
+]
+
+KURALLAR = {"kaynak": KAYNAK, "rakip": RAKIP, "arac": ARAC, "musteri": MUSTERI}
+# SM_ATIF tam değerleri kurallardan SONRA yazılır → müşteri kuralı onlara da uygulanır (TR: alıcı→müşteri, EN: buyer→customer)
+SM_ATIF = {_s: {_k: (MUSTERI[0][2].sub(MUSTERI[0][3], _t), MUSTERI[1][2].sub(MUSTERI[1][3], _e)) for _k, (_t, _e) in _v.items()}
+           for _s, _v in SM_ATIF.items()}
