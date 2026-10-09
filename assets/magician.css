@@ -798,5 +798,9 @@ html:root:root:root .m-log-son{margin-top:32px}
 /* Patron Dili Ö1 (9 Eki): hero soru satırı + hero cümlesi iki ardışık p.alt; kalıbın satır kutusu satırdan kısa (WebKit 375: 2 satır 51 px, 33.6 px satır) → arada boşluk yoksa satırlar üst üste biniyordu */
 .m-hero-alt p.alt + p.alt{margin-top:16px}
 /* şef 9 Eki 375 ölçümü (b): hero düğmesi 2 satırdı (iç genişlik 287 px, metin 16 px ≈ 292 px) → 400 px altında 15 px (≈ 277 px) tek satır; iç boşluk aynı */
-@media (max-width:400px){.m-hero-alt .m-hero-dugme{font-size:15px;line-height:16px}}
+@media (max-width:400px){:root:root:root .m-hero-dugme{font-size:15px;line-height:16px}}
+/* SM 9 Eki gözlemi + aynı ilke: 375 px'te teşhis düğmeleri uzun onaylı metinle 2 satırdı (pill 58 sayfa: kalın yazı 15 px'te 296 px, iç 263 px ·
+   pill vurgu 3 sayfa: 15 px 280 px, iç 279 px · ana sayfa ikinci m-hero-dugme 16 px) → 400 px altında tek satır: pill 14 px + iç boşluk 12 px,
+   pill vurgu iç boşluk 12 px; yalnız teşhis hedefli düğmeler (metin ve hedef aynı). :root öneki: .m-ek-bolumler .pill (0,4,0) ezmesin; 480 px: EN etiketi 430'da da 2 satırdı */
+@media (max-width:480px){:root:root:root a.pill[href^="/m/app?teshis=1"]:not(.vurgu){font-size:14px;padding-left:12px;padding-right:12px}:root:root:root a.pill.vurgu[href^="/m/app?teshis=1"]{padding-left:12px;padding-right:12px}}
 /* 9 Eki: üst çubuk düğmesinin geçici mobil gizlemesi (d0c84b1e) SM kısa etiketi gelince kalktı (kur_magician.cubuk_etiket) */
