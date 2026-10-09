@@ -26,7 +26,7 @@
   </url>
   <url>
     <loc>https://recla.app/robots/kadro</loc>
-    <lastmod>2026-10-05</lastmod>
+    <lastmod>2026-10-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -44,7 +44,7 @@
   </url>
   <url>
     <loc>https://recla.app/robots/satis/log</loc>
-    <lastmod>2026-10-05</lastmod>
+    <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.5</priority>
   </url>
@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://recla.app/robots/denetci/log</loc>
-    <lastmod>2026-10-05</lastmod>
+    <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.5</priority>
   </url>
