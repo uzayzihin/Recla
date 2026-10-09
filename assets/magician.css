@@ -797,3 +797,5 @@ html:root:root:root .m-log-kopru{margin:8px 0 0}
 html:root:root:root .m-log-son{margin-top:32px}
 /* Patron Dili Ö1 (9 Eki): hero soru satırı + hero cümlesi iki ardışık p.alt; kalıbın satır kutusu satırdan kısa (WebKit 375: 2 satır 51 px, 33.6 px satır) → arada boşluk yoksa satırlar üst üste biniyordu */
 .m-hero-alt p.alt + p.alt{margin-top:16px}
+/* şef 9 Eki 375 ölçümü (b): hero düğmesi 2 satırdı (iç genişlik 287 px, metin 16 px ≈ 292 px) → 400 px altında 15 px (≈ 277 px) tek satır; iç boşluk aynı */
+@media (max-width:400px){.m-hero-alt .m-hero-dugme{font-size:15px;line-height:16px}}
