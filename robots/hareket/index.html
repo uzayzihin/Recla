@@ -332,7 +332,10 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) yenile(); });
 })();
 /* Asla azalmayan sayaç (0089 · /robots/sayac.json, aynı köken). Yalnız sayı ve ölçüm zamanı yazılır (textContent). Canlı değer basılı
-   değerden KÜÇÜKSE yazılmaz: sayaç asla azalmaz. Cevap yoksa ya da biçimi tanınmazsa (0089 uygulanmadan 404) basılı son durum kalır. */
+   değerden KÜÇÜKSE yazılmaz: sayaç asla azalmaz. Cevap yoksa ya da biçimi tanınmazsa (0089 uygulanmadan 404) basılı son durum kalır.
+   K74·2 (0104): robot sayısı yalnız rol alanından okunur; kaynak nesnesi HİÇ okunmaz (kaynak.robot yanlış kovadan 0'dı). Rol
+   ölçülmemişse ("rol": {}) ya da kümesi eksikse sayı yazılmaz, 0 uydurulmaz; robot kırılımı toplamı rol.robot'u tutmazsa (çift sayım) rol hiç
+   okunmaz. Rol görüntüdür, sayaç değil: yeniden sınıflamada bir kova küçülebilir. */
 (function(){
   var K=document.querySelector("[data-hk-toplam]"); if(!K) return;
   var URL=K.getAttribute("data-hk-toplam-kaynak"), AY={tr:["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],en:["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]}, VERI=null;
@@ -343,6 +346,18 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
   function kisa(n,l,milyar){ if(!milyar) return ayrac(n,l); var q=Math.floor(n/1e7), r=q%100; return ayrac(Math.floor(q/100),l)+(l==="en"?".":",")+(r<10?"0":"")+r; }
   function tamsayi(x){ return typeof x==="number"&&x>=0&&x%1===0&&x<=1e15; }
   function gecerli(v){ return !!v&&v.surum===1&&v.yazici===5&&!!v.birim&&typeof v.birim==="object"; }
+  var KOVA=["robot","insan","sef","siniflanmadi","gunluk"], ROBOT=["fisli_isci","robot_sh","denetci","alt_ajan","is_akisi"], ROL_BIRIM=["cagri","dokum","dokum_cagrili"];
+  function kume(o,k){ if(!o||typeof o!=="object"||Array.isArray(o)||Object.keys(o).length!==k.length) return false;
+    for(var i=0;i<k.length;i++){ var x=Object.prototype.hasOwnProperty.call(o,k[i])?o[k[i]]:null;
+      if(!x||typeof x!=="object"||Object.keys(x).length!==ROL_BIRIM.length) return false;
+      for(var j=0;j<ROL_BIRIM.length;j++) if(!tamsayi(x[ROL_BIRIM[j]])) return false; }
+    return true; }
+  function rolOku(v){
+    if(!gecerli(v)||!kume(v.rol,KOVA)) return null;
+    var k=v.robot_kirilim==null?null:v.robot_kirilim;
+    if(k!==null){ if(!kume(k,ROBOT)) return null;
+      for(var j=0;j<ROL_BIRIM.length;j++){ var t=0; for(var i=0;i<ROBOT.length;i++) t+=k[ROBOT[i]][ROL_BIRIM[j]]; if(t!==v.rol.robot[ROL_BIRIM[j]]) return null; } }
+    return {rol:v.rol,robot_kirilim:k}; }
   var PARCA=null; try{ PARCA=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}); }catch(e){}
   function an(iso,l){ if(!PARCA) return null; var o={}; PARCA.formatToParts(new Date(iso)).forEach(function(p){ o[p.type]=p.value; });
     return l==="en"?AY.en[+o.month]+" "+(+o.day)+", "+o.hour+":"+o.minute:(+o.day)+" "+AY.tr[+o.month]+" "+o.hour+":"+o.minute; }
@@ -360,6 +375,13 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
       var bas=z.getAttribute("data-hk-toplam-an"); if(bas&&Date.parse(yeni)<Date.parse(bas)) yeni=bas;
       var yazi=an(yeni,l); if(yazi){ z.setAttribute("data-hk-toplam-an",yeni); z.textContent=M[l].olcum+yazi+"."; }
     }
+    /* K74·2: rol sayısı (data-hk-rol-sayi="robot.cagri") yalnız rolOku'dan; ölçülmemişse basılı hâl kalır. */
+    var RO=rolOku(v);
+    [].forEach.call(document.querySelectorAll("[data-hk-rol-sayi]"),function(b){
+      var p=(b.getAttribute("data-hk-rol-sayi")||"").split(".");
+      if(!RO||p.length!==2||KOVA.indexOf(p[0])<0||ROL_BIRIM.indexOf(p[1])<0) return;
+      var n=RO.rol[p[0]][p[1]]; b.removeAttribute("data-i18n"); b.setAttribute("data-hk-rol-deger",String(n)); b.textContent=ayrac(n,l);
+    });
     /* Onarım O5: /robots panosunun "toplam hareket" kutusu aynı uçtan; değer ile damgası birlikte, asla azalmaz. */
     [].forEach.call(document.querySelectorAll("[data-sayac-kutu]"),function(b){
       var x=b.getAttribute("data-sayac-kutu"), n=v.birim[x], eski=+b.getAttribute("data-sayac-kutu-deger"), iso=v.olcum_zamani;
@@ -381,7 +403,7 @@ window.RC_SOZ = {"M71SLJTB": "We're skipping that. It looks gimmicky and feels a
       .then(function(v){ if(gecerli(v)){ VERI=v; ciz(); } else if(window.console) console.info("sayaç: canlı okuyucu yok ya da boş, basılı son durum kalıyor"); })
       .catch(function(e){ if(window.console) console.info("sayaç okunamadı, basılı son durum kalıyor", (e&&e.message)||""); });
   }
-  window.RC_SAYAC={kisa:kisa,gecerli:gecerli};
+  window.RC_SAYAC={kisa:kisa,gecerli:gecerli,rolOku:rolOku};
   if(window.MutationObserver) new MutationObserver(ciz).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   yenile(); setInterval(yenile,300000);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) yenile(); });

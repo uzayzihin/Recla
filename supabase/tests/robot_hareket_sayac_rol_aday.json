@@ -1,0 +1,127 @@
+{
+ "surum": 1,
+ "olcum_zamani": "2026-10-09T15:26:10+03:00",
+ "ilk_gun": "2026-07-29",
+ "birim": {
+  "jeton": 62131825702,
+  "jeton_okunan": 61917357815,
+  "jeton_yazilan": 214467887,
+  "yanit": 249558,
+  "cagri": 270467,
+  "arac_adi": 165,
+  "dokum": 6065,
+  "kosu": 5450,
+  "oturum": 1422,
+  "git_satir": 1042203,
+  "git_commit": 5158,
+  "eylem": 3018,
+  "akis_calismasi": 14649,
+  "arsiv_dosya": 13749666
+ },
+ "kaynak": {
+  "oturum": {
+   "jeton": 51571320470,
+   "jeton_okunan": 51387919353,
+   "jeton_yazilan": 183401117,
+   "yanit": 221271,
+   "cagri": 239020,
+   "dokum": 5059,
+   "kosu": 5059,
+   "oturum": 1298
+  },
+  "masaustu": {
+   "jeton": 10560422479,
+   "jeton_okunan": 10529355714,
+   "jeton_yazilan": 31066765,
+   "yanit": 28286,
+   "cagri": 31447,
+   "dokum": 452,
+   "kosu": 391,
+   "oturum": 124
+  },
+  "eylem": {
+   "eylem": 3018
+  },
+  "git": {
+   "git_satir": 1042203,
+   "git_commit": 5158
+  },
+  "akis": {
+   "akis_calismasi": 14649
+  },
+  "arsiv": {
+   "arsiv_dosya": 13749666
+  }
+ },
+ "durum": {
+  "oturum": "okundu",
+  "masaustu": "okundu",
+  "robot": "okundu",
+  "eylem": "okundu",
+  "git": "okundu",
+  "akis": "kurulmadi",
+  "arsiv": "okundu"
+ },
+ "rol": {
+  "robot": {
+   "cagri": 219836,
+   "dokum": 4614,
+   "dokum_cagrili": 4270
+  },
+  "insan": {
+   "cagri": 279,
+   "dokum": 156,
+   "dokum_cagrili": 26
+  },
+  "sef": {
+   "cagri": 17570,
+   "dokum": 38,
+   "dokum_cagrili": 38
+  },
+  "siniflanmadi": {
+   "cagri": 32782,
+   "dokum": 457,
+   "dokum_cagrili": 404
+  },
+  "gunluk": {
+   "cagri": 0,
+   "dokum": 185,
+   "dokum_cagrili": 0
+  }
+ },
+ "robot_kirilim": {
+  "fisli_isci": {
+   "cagri": 72735,
+   "dokum": 702,
+   "dokum_cagrili": 698
+  },
+  "robot_sh": {
+   "cagri": 10623,
+   "dokum": 189,
+   "dokum_cagrili": 181
+  },
+  "denetci": {
+   "cagri": 4228,
+   "dokum": 147,
+   "dokum_cagrili": 145
+  },
+  "alt_ajan": {
+   "cagri": 61409,
+   "dokum": 1402,
+   "dokum_cagrili": 1401
+  },
+  "is_akisi": {
+   "cagri": 70841,
+   "dokum": 2174,
+   "dokum_cagrili": 1845
+  }
+ },
+ "rol_kontrol": {
+  "cagri_defter": 270467,
+  "cagri_rol": 270467,
+  "fark": 0
+ },
+ "robot_tanim": "robot = fişli işçi + robot.sh koşusu + denetçi + alt ajan + iş akışı ajanı (K74·2); insanın açtığı şef ve kullanıcı oturumu sayılmaz; masaüstü ve başka başsız oturum ayrı satırda 'sınıflanmadı' (robota eklenmez, 0 yazılmaz); bir döküm tek role girer, aynı çağrı bir kez sayılır",
+ "insan_rolu": "insan yön verir, sınar, onaylar ve ana dala birleştirir",
+ "kapsam": "yalnız bu Mac kullanıcısının dökümleri (üst döküm · alt ajan · iş akışı ajanı · masaüstü · robot.sh akışı); öteki Mac kullanıcıları, dış servisler ve silinmiş döküm içeriği dahil değil; çağrı tekil kimlikle bir kez sayılır; rolü eşlenemeyen çağrı 'sınıflanmadı' satırında"
+}
