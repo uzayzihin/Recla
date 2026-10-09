@@ -17,7 +17,7 @@
   "gorev_asistan": 24,
   "ic_ice_asistan": 107,
   "adsiz_kosu": 228,
-  "gorev_gizli_ad": 279,
+  "gorev_gizli_ad": 280,
   "robot": 2108,
   "robot_ham": 2592,
   "robot_kurulmadi": 0,
@@ -36,7 +36,7 @@
   "sistem": 521,
   "sistem_durumlu": 74,
   "arac_tam": 4303,
-  "arac_gizli": 66,
+  "arac_gizli": 70,
   "arac_cagrisi": 210171,
   "arac": 31,
   "arac_sahip": 23,
@@ -19044,8 +19044,8 @@
    ],
    "ilk": "2026-09-28T05:52:43",
    "son": "2026-09-28T06:13:00",
-   "ad": "Cobratate sohbet düğmesi ölçümü",
-   "gizli": 0,
+   "ad": "Sohbet düğmesi ölçümü",
+   "gizli": 1,
    "alt": []
   },
   {
@@ -49957,26 +49957,6 @@
   },
   {
    "ad": "cmp3.py",
-   "tur": "betik",
-   "cagri": 1
-  },
-  {
-   "ad": "cobratate-css.js",
-   "tur": "betik",
-   "cagri": 1
-  },
-  {
-   "ad": "cobratate-olc.js",
-   "tur": "betik",
-   "cagri": 1
-  },
-  {
-   "ad": "cobratate-olc2.js",
-   "tur": "betik",
-   "cagri": 1
-  },
-  {
-   "ad": "cobratate-olc3.js",
    "tur": "betik",
    "cagri": 1
   },
