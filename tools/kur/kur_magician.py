@@ -431,14 +431,16 @@ def bas_html(p, t):
       <div class="m-hero-alt"><div class="m-hero-bump">{p["alt"]}{p["ne_olur"]}<p class="m-hero-cta"><a class="m-dugme m-dugme-kil m-hero-dugme" href="{TESHIS_HEDEF}"><span data-i18n="k13">{DUGME_ESKI}</span></a></p></div></div>
     </div>
   </header>
-  <!-- hero = Recla Beyni (kullanıcı 8 Eki 05:0x "evet o canli calisan seyi istiyorum recla beyni · onu fly dan bakmistik"):
-       dalın landing #beyin bölümü birebir (durum · sahne/tuval · beyin.js); yer = anthropic büyük görsel kartı (H1 + paragrafın altı) -->
+  <!-- 9 Eki tasarım uyumu (fiş 20261009-1428 · DKS K68/K69 · bağımsız denetim INCOMPLETE → tur 2): Recla Beyni sahnesi (tuval · beyin.js · dal stili)
+       ana sayfada YOK, /m/beyin/ sayfasında; ana sayfada yalnız gerçek veri satırları (son kayıt · son satır, /robots/hareket.json) + tek bağ taşıyan
+       açık kart, ilk ekranın altında (kartlardan sonra). "önce" örneği referansın liste kalıbında; ikinci teşhis düğmesi yok (hero + çubuk aynı hedef).
+       Önceki hâl (kullanıcı 8 Eki 05:0x "evet o canli calisan seyi istiyorum recla beyni"): git 7af61213 m/index.html #beyin bölümü. -->
   {ONCE_ORNEK}
-  <div class="m-kap m-beyin-kap"><section class="beyin-bolum" id="beyin" aria-label="Recla Beyni">{p["beyin_ust"]}{p["beyin_sahne"]}{p["beyin_betik"]}</section></div>
   <section class="m-kap m-surumler" aria-label="teklif">
     {teklif_h2}
     <div class="m-kartlar">{"".join(kartlar)}</div>
   </section>
+  {beyin_kart(p)}
   <section class="m-kap m-liste-bolum">
     <div class="m-liste-izgara">
       <div class="m-liste-bas"><h2 class="bas">{misyon_ilk}</h2><h2 class="m-bos-h2">&zwj;</h2></div>
@@ -1196,10 +1198,69 @@ ONCE_ETIKET = "Adı gizli bir iş ortağı · önce"
 ONCE_H2 = "Bir teşhisin çıktısı"
 ONCE_SAYILAR = ["6 soru · 0 anılma", "191 kaynak sayfa · 0'ı firmanın", "adıyla aramada 2. sıra"]
 ONCE_ALT = "22 Eylül 2026'da ölçüldü. Sonrası henüz ölçülmedi."
-ONCE_ORNEK = (f'<section class="m-kap m-once-ornek" aria-label="{ONCE_H2}"><p class="m-once-etiket">{ONCE_ETIKET}</p>'
-              f'<h2 class="m-once-h2">{ONCE_H2}</h2><ul class="m-once-sayilar">' + "".join(f"<li>{html_mod.escape(x, quote=False)}</li>" for x in ONCE_SAYILAR)
-              + f'</ul><p class="m-once-alt">{ONCE_ALT}</p><p class="m-once-bag"><a href="/vaka/danismanlik-gorunurluk">Vakayı gör</a></p>'
-              f'<p class="m-hero-cta"><a class="m-dugme m-dugme-kil m-hero-dugme" href="{TESHIS_HEDEF}"><span data-i18n="k13">On beş dakikalık ücretsiz teşhisi al</span></a></p></section>')
+# 9 Eki tasarım uyumu: referansın liste kalıbı (sol etiket + başlık · sağ satırlar); "Vakayı gör" kartlardaki düğmeyle aynı biçim (tek hiyerarşi);
+# ikinci teşhis düğmesi yok (hero + çubuk aynı hedef; 12-MAGICIAN satır 3 tek hedef). Metin aynı.
+ONCE_ORNEK = (f'<section class="m-kap m-liste-bolum m-once-ornek" aria-label="{ONCE_H2}"><div class="m-once-izgara">'
+              f'<div class="m-once-bas"><p class="m-once-etiket">{ONCE_ETIKET}</p><h2 class="m-once-h2">{ONCE_H2}</h2></div>'
+              f'<div class="m-once-satirlar"><ul class="m-once-sayilar">' + "".join(f"<li>{html_mod.escape(x, quote=False)}</li>" for x in ONCE_SAYILAR)
+              + f'</ul><p class="m-once-alt">{ONCE_ALT}</p><p class="m-once-bag"><a class="m-dugme-kap m-dugme-koyu" href="/vaka/danismanlik-gorunurluk">'
+              f'<span class="m-dugme-metin">Vakayı gör</span>{OK_SVG}</a></p></div></div></section>')
+
+
+def beyin_sozluk():
+    """beyin.js'ten gerçek veri satırı sözlüğü (yeni metin 0): KUMELER + tr/en {insan · durduSon · canli · durduVeri · veriAlinmadi · satirYok ·
+    dk/sa/gun · sonuc}. Bulunamazsa DURUR."""
+    js = (KOK / "beyin" / "beyin.js").read_text(encoding="utf-8")
+    m = re.search(r"var KUMELER = \[(.*?)\];", js, re.S)
+    if not m:
+        raise Dur("beyin.js KUMELER yok")
+    kumeler = "[" + re.sub(r"\n\s*", "", m.group(1)) + "]"   # yalnız satır sonu + girinti; dize içi boşluk ("Aday bulma") kalır
+    soz = {}
+    for dil_ in ("tr", "en"):
+        blok = re.search(dil_ + r": \{(.*?)" + (r"\n    en: \{" if dil_ == "tr" else r"\n  \};"), js, re.S)
+        if not blok:
+            raise Dur(f"beyin.js SOZ.{dil_} yok")
+        b = blok.group(1); d = {}
+        for ad in ("insan", "durduSon", "canli", "durduVeri", "veriAlinmadi", "satirYok", "dk", "sa", "gun"):
+            mm = re.search(r"(?<![\w])" + ad + r':"([^"]*)"', b)
+            if not mm:
+                raise Dur(f"beyin.js SOZ.{dil_}.{ad} yok")
+            d[ad] = mm.group(1)
+        mm = re.search(r"sonuc:\{([^}]*)\}", b)
+        if not mm:
+            raise Dur(f"beyin.js SOZ.{dil_}.sonuc yok")
+        d["sonuc"] = "{" + mm.group(1) + "}"
+        soz[dil_] = d
+    def js_obj(d):
+        return "{" + ",".join(f"{k}:{v}" if k == "sonuc" else f"{k}:{json.dumps(v, ensure_ascii=False)}" for k, v in d.items()) + "}"
+    return kumeler, "{tr:" + js_obj(soz["tr"]) + ",en:" + js_obj(soz["en"]) + "}"
+
+
+def beyin_kart(p):
+    """Ana sayfa Recla Beyni kartı (K68: sahne yok · K69: yalnız gerçek veri): durum satırı (dalın beyin-ust'undan, kb1) · son satır (beyin.js simdi biçimi)
+    · tek bağ (kb2, /m/beyin/). Veri beyin.js ile aynı kaynaktan (/robots/hareket.json); okunamazsa beyin.js'in kendi 'kayıt okunamadı' sözü."""
+    durum = oge(p["beyin_ust"], r'<span class="beyin-durum"')
+    bag = oge(p["beyin_ust"], r"<a\b")
+    kumeler, soz = beyin_sozluk()
+    betik = ("(function(){var K=" + kumeler + ",S=" + soz + ',KAYNAK="/robots/hareket.json",veri=null,hata=null;'
+             'function dil(){return document.documentElement.lang==="en"?"en":"tr";}'
+             'var $=function(b){return document.querySelector(\'[data-mb="\'+b+\'"]\');};function yaz(b,t){var e=$(b);if(e)e.textContent=t;}'
+             'function ad(r){if(r==="insan")return S[dil()].insan;var k=K.filter(function(x){return x[0]===r;})[0];return k?k[dil()==="en"?3:1]:r;}'
+             'function zamanYaz(iso){return new Intl.DateTimeFormat(dil()==="en"?"en-GB":"tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(iso));}'
+             'function once(iso){var t=S[dil()],dk=Math.round((Date.now()-new Date(iso).getTime())/60000);if(dk<60)return dk+t.dk;var sa=Math.round(dk/60);return sa<48?sa+t.sa:Math.round(sa/24)+t.gun;}'
+             'function sonKayit(){var z=0;((veri&&veri.son)||[]).forEach(function(r){var t=Date.parse(r&&r.zaman);if(t>z)z=t;});return z?new Date(z).toISOString():null;}'
+             'function goster(){var t=S[dil()],d=$("durum");'
+             'if(!veri){if(d)d.setAttribute("data-durdu","1");yaz("durum-yazi",t.durduVeri+" ("+(hata||"████")+")");yaz("simdi",t.veriAlinmadi);return;}'
+             'var z=sonKayit()||veri.son_yazim,durdu=!z||(Date.now()-new Date(z).getTime())>3600000;if(d){if(durdu)d.setAttribute("data-durdu","1");else d.removeAttribute("data-durdu");}'
+             'yaz("durum-yazi",dil()==="tr"?"Son kayıt: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(new Date(z))+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(new Date(z)):(durdu?t.durduSon:t.canli)+once(z));'
+             'var s=null;((veri.son)||[]).forEach(function(r){if(!s||Date.parse(r.zaman)>Date.parse(s.zaman))s=r;});'
+             'if(s)yaz("simdi",zamanYaz(s.zaman)+" · "+ad(s.robot)+" · "+((dil()==="en"?s.en:s.tr)||s.etiket)+" · "+(t.sonuc[s.sonuc]||s.sonuc));else yaz("simdi",t.satirYok);}'
+             'if(window.fetch)fetch(KAYNAK,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(v){veri=v;goster();}).catch(function(e){hata=String(e&&e.message||e);goster();});else{hata="fetch yok";goster();}'
+             'if("MutationObserver" in window)new MutationObserver(goster).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();')
+    durum = durum.replace('data-b="', 'data-mb="')   # beyin.js (yalnız /m/beyin) ile çakışma 0
+    return (f'<section class="m-kap m-beyin-kart-bolum" aria-label="Recla Beyni"><div class="m-kart-acik m-beyin-kart">'
+            f'<p class="m-beyin-kart-durum">{durum}</p><p class="m-beyin-kart-simdi" data-mb="simdi"></p>'
+            f'<p class="m-kart-acik-alt">{bag}</p></div><script>{betik}</script></section>')
 
 
 def teshis_hedef(h):
@@ -2401,7 +2462,8 @@ def main():
     html = html.replace('id="teklif"', 'id="teklif-tam"', 1) if html.count('id="teklif"') > 1 else html
     html = kaplayan_etiket(html)
     try:
-        html = html.replace("</head>", beyin_stil(dal) + "\n</head>", 1)
+        if 'class="beyin-bolum"' in html:   # 9 Eki: ana sayfada sahne yok → dal stili basılmaz (kart kendi m-beyin-* kurallarını magician.css'ten alır)
+            html = html.replace("</head>", beyin_stil(dal) + "\n</head>", 1)
     except Dur as e:
         print(f"DUR · {e}")
         return 2
