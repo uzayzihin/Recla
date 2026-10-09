@@ -167,7 +167,7 @@
     w.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
     var s = d.createElement("script"); s.async = true; s.src = "https://www.clarity.ms/tag/" + CLARITY; d.head.appendChild(s);
   }
-  function seritKapat() { var s = d.getElementById("olcum-serit"); if (s && s.parentNode) s.parentNode.removeChild(s); }
+  function seritKapat() { var s = d.getElementById("olcum-serit"); if (s && s.parentNode) s.parentNode.removeChild(s); d.body.style.paddingBottom = ""; }
   function karar(v) {
     onayYaz(v); seritKapat(); olay("olcum_onay", { sayfa: sayfa(), tur: v });
     if (v === "evet") clarityYukle(); else if (clarityYuklendi && w.clarity) w.clarity("consent", false);
@@ -184,11 +184,12 @@
     if (!s.querySelector('[data-olcum-onay="evet"]') || !s.querySelector('[data-olcum-onay="hayir"]')) return;   // iki düğme eşit şart
     s.id = "olcum-serit"; s.setAttribute("role", "region"); s.setAttribute("data-olay-yer", "olcum_serit");
     var st = d.createElement("style");
-    st.textContent = "#olcum-serit{position:fixed;left:0;right:0;bottom:0;z-index:950;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--m-fildisi-acik,#faf9f5);color:var(--m-murekkep,#141413);border-top:1px solid var(--m-cizgi-2,#14141333);font:inherit;font-size:14px;line-height:1.4}" +
+    st.textContent = "#olcum-serit{position:fixed;left:0;right:0;bottom:0;z-index:950;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:var(--m-fildisi-acik,#faf9f5);color:var(--m-murekkep,#141413);border-top:1px solid var(--m-cizgi-2,#14141333);font:inherit;font-size:13px;line-height:1.35}" +
       "#olcum-serit p{flex:1 1 100%;margin:0}#olcum-serit a{color:inherit;text-decoration:underline}" +
       "#olcum-serit [data-olcum-onay]{flex:1 1 0;min-height:44px;padding:0 14px;border:1px solid var(--m-murekkep,#141413);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}" +
       "@media (min-width:640px){#olcum-serit p{flex:1 1 auto}#olcum-serit [data-olcum-onay]{flex:0 0 auto}}";
     s.appendChild(st); d.body.appendChild(s);
+    d.body.style.paddingBottom = s.offsetHeight + "px";   // şef 9 Eki (c): şerit açıkken sayfanın sonu şeridin altında kalmasın (kapanınca geri)
   }
   if (clarityAcik) {
     d.addEventListener("click", function (e) {
