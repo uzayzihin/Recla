@@ -439,7 +439,10 @@
     var gr = [], gi = {};   // tekrar denetimi B8: aynı kaynak başlığı bir kez, altında o kaynaktan alıntılar (veri sırasıyla)
     (r.kaynak || []).forEach(function (x) { var a2 = (x.kimlik || "") + "|" + (x.ad || ""); if (!(a2 in gi)) { gi[a2] = gr.length; gr.push({ kimlik: x.kimlik, ad: x.ad, an: [] }); } gr[gi[a2]].an.push(x); });
     gr.forEach(function (g) { var dt = el("details", "a-h-kz"), sm = el("summary"); var c = cip(g.kimlik); if (c) { sm.appendChild(c); sm.appendChild(d.createTextNode(" ")); } sm.appendChild(d.createTextNode((g.ad ? g.ad + " · " : "") + g.an.length + " an")); dt.appendChild(sm);
-      var ul = el("ul", "a-h-kz-liste"); g.an.forEach(function (x) { var li = el("li"); yaz(li.appendChild(el("q", "a-h-q")), x.alinti); li.appendChild(el("span", "a-h-satir", String(x.satir))); ul.appendChild(li); }); dt.appendChild(ul); kz.appendChild(dt); });
+      var ul = el("ul", "a-h-kz-liste"); g.an.forEach(function (x) { var li = el("li");
+        // K76 (Ders Karar Sistemi; AA oAsDFGO7:265 "The first, no tool names."): araç adı geçen alıntı yüzde birebir gösterilmez → tırnaksız özet (TR · EN [TÜRETİLDİ]) + kaynak kimliği (grup başlığındaki çip · satır); birebir alıntı veride (alinti) kalır
+        if (x.gorunur_ozet) yaz(li.appendChild(el("span", "a-h-ozet")), (en() && x.gorunur_ozet_en) || x.gorunur_ozet); else yaz(li.appendChild(el("q", "a-h-q")), x.alinti);
+        li.appendChild(el("span", "a-h-satir", String(x.satir))); ul.appendChild(li); }); dt.appendChild(ul); kz.appendChild(dt); });
     k.appendChild(kz); var ku = k.closest(".a-sayfa-kutu"); if (ku) ku.scrollTop = 0;
   }
 
