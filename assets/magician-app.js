@@ -678,7 +678,13 @@
   function enCevir(s) {
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), g = m[2]; if (!g) return s;
     var y = enParca(g);
-    if (y == null && g.indexOf("·") >= 0) { var deg = false, pr = g.split(/(\s*·\s*)/).map(function (x, i) { if (i % 2 || !x) return x; var z = enParca(x); if (z != null && z !== x) { deg = true; return z; } return x; }); if (deg) y = pr.join(""); }
+    if (y == null && g.indexOf("·") >= 0) {   // birleşik dizgi: en uzun eşleşme önce ("Log · ne kaydeder" gibi kendisi "·" içeren anahtar bütün olarak; denetçi tur 3)
+      var pr = g.split(/(\s*·\s*)/), cik = [], deg = false, i = 0;
+      while (i < pr.length) { if (i % 2) { cik.push(pr[i]); i++; continue; } var bul = null, son = i;
+        for (var j = Math.min(pr.length - 1, i + 8); j > i; j -= 2) { var z = enParca(pr.slice(i, j + 1).join("")); if (z != null) { bul = z; son = j; break; } }
+        if (bul == null) { var z1 = pr[i] ? enParca(pr[i]) : null; if (z1 != null && z1 !== pr[i]) { bul = z1; } }
+        if (bul != null && bul !== pr.slice(i, son + 1).join("")) deg = true; cik.push(bul != null ? bul : pr[i]); i = son + 1; }
+      if (deg) y = cik.join(""); }
     if (y == null || y === g) return s;
     return (/^[.,;:]/.test(y) ? "" : m[1]) + y + m[3];
   }
