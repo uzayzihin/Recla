@@ -660,7 +660,7 @@
   (function () { var l = "tr"; try { l = localStorage.getItem("rc-dil") || "tr"; } catch (e) {} if (l === "en") dilUygula("en"); })();
   // yeni ekran "Aktif İşler": teşhis yapılmadıysa ilk satır teşhise götürür (claude.ai "Jump back in" satırı biçimi)
   (function () { var l = d.querySelector("[data-aktif-ana-liste]"); if (!l || ss(AKIS)) return; var li = d.createElement("li"), b = d.createElement("button"); b.type = "button"; b.className = "a-son-oge"; b.setAttribute("data-git", "teshis");
-    b.innerHTML = '<span class="a-son-simge"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 6v4l2.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="a-son-metin"><span class="a-son-ad">Alıcı Kaçağı Teşhisi</span><span class="a-son-alt">On beş dakikalık ücretsiz teşhisi al</span></span>';
+    b.innerHTML = '<span class="a-son-simge"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 6v4l2.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="a-son-metin"><span class="a-son-ad">Müşteri Kaçağı Teşhisi</span><span class="a-son-alt">On beş dakikalık ücretsiz teşhisi al</span></span>';
     li.appendChild(b); l.appendChild(li); })();
   if (/[?&]teshis=1/.test(location.search)) git("teshis");   // sitedeki birincil eylemin hedefi: /m/app/?teshis=1
 })();
