@@ -228,7 +228,7 @@ def gsap_betikleri():
 # 9 Eki SM yazım süreci (fiş 20261009-1521 · SONUC plan-anlik/20261009-SM-COPY-KART-SONUC.md): ana sayfa kart gövdesi kısa, başlığı tekrar etmez.
 # Kaynak İzi: fKqscbp8 Drafting and Review ASR-video2 :31 ("go back and repeat everything again") · :65-77 ("no one likes to read a bunch
 # of stuff … When in doubt, delete it") · :53-58 (specific, not vague). Çipler yalnız kartın kendi canlı çiplerinden (yeni çip 0).
-# Uzunluklar 1024·1280·1440'ta üç kartın düğmesi aynı çizgide olacak biçimde WebKit'te ölçülerek seçildi (rozetli 3. kart bir satır kısa).
+# Kart 3 "Ay-be-ay" yazmaz: kartın SÜRE değeri zaten o (tekrar 0). Uzunluklar 1024·1280·1440'ta üç kartın düğmesi aynı çizgide olacak biçimde WebKit'te ölçülerek seçildi (rozetli 3. kart bir satır kısa).
 # Kalkan ayrıntı (kart 2 vaka paragrafı k112, kart 3 GEO paragrafı k118, ayda bir tek sayfalık özet) sitede /m/cevap fiyat sayfasında ve
 # kartın "Vakayı gör" düğmesinde duruyor. Sözlük değeri aynı anahtarda değişir (TR + EN), kart dışı kullanım 0.
 KART_GOVDE = [
@@ -238,8 +238,8 @@ KART_GOVDE = [
     ("k111", "Parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
      "The one project that brings in money: a landing page with its ad, a booking page, or map visibility. Included: setup, measurement, a weekly three-line report, seven days of fixes.",
      ["y4NFj4Nv", "IcFneFCE"]),
-    ("k117", "Her ay teşhis, kurulum ve müşteri bulma sürer; kurulan işler ayın otuz günü, günün yirmi dört saati çalışır. Ay-be-ay ödenir, yıllık kilit yok.",
-     "Diagnosis, setup and customer finding continue monthly; what's built runs every day, around the clock. Month to month, no annual lock-in.",
+    ("k117", "Her ay teşhis, kurulum ve müşteri bulma sürer; kurulan işler ayın otuz günü, günün yirmi dört saati çalışır. Yıllık kilit yok; istediğin ay bırakırsın.",
+     "Diagnosis, setup and customer finding continue monthly; what's built runs every day, around the clock. No annual lock-in; stop any month.",
      ["y7Od6Ha0", "01M2DHQV"]),
 ]
 
