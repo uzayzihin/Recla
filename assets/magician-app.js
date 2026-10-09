@@ -442,7 +442,8 @@
       var ul = el("ul", "a-h-kz-liste"); g.an.forEach(function (x) { var li = el("li");
         // K76 (Ders Karar Sistemi; AA oAsDFGO7:265 "The first, no tool names."): araç adı geçen alıntı yüzde birebir gösterilmez → tırnaksız özet (TR · EN [TÜRETİLDİ]) + kaynak kimliği (grup başlığındaki çip · satır); birebir alıntı veride (alinti) kalır
         if (x.gorunur_ozet) yaz(li.appendChild(el("span", "a-h-ozet")), (en() && x.gorunur_ozet_en) || x.gorunur_ozet); else yaz(li.appendChild(el("q", "a-h-q")), x.alinti);
-        li.appendChild(el("span", "a-h-satir", String(x.satir))); ul.appendChild(li); }); dt.appendChild(ul); kz.appendChild(dt); });
+        var kk = x.gorunur_ozet && x.kaynak_kimligi && x.kaynak_kimligi.kimlik;   // K76: özetli kayıtta kaynak kimliği (ders klasöründen doğrulanmış) · satır
+        li.appendChild(el("span", "a-h-satir", kk ? kk + " · " + x.satir : String(x.satir))); ul.appendChild(li); }); dt.appendChild(ul); kz.appendChild(dt); });
     k.appendChild(kz); var ku = k.closest(".a-sayfa-kutu"); if (ku) ku.scrollTop = 0;
   }
 
