@@ -438,7 +438,7 @@
     var kz = el("div", "a-h-alan"); kz.appendChild(el("span", "a-h-et", "Kaynak izi · " + (r.kaynak || []).length + " an"));
     var gr = [], gi = {};   // tekrar denetimi B8: aynı kaynak başlığı bir kez, altında o kaynaktan alıntılar (veri sırasıyla)
     (r.kaynak || []).forEach(function (x) { var a2 = (x.kimlik || "") + "|" + (x.ad || ""); if (!(a2 in gi)) { gi[a2] = gr.length; gr.push({ kimlik: x.kimlik, ad: x.ad, an: [] }); } gr[gi[a2]].an.push(x); });
-    gr.forEach(function (g) { var dt = el("details", "a-h-kz"), sm = el("summary"); var c = cip(g.kimlik); if (c) { sm.appendChild(c); sm.appendChild(d.createTextNode(" ")); } sm.appendChild(d.createTextNode((g.ad || "") + " · " + g.an.length + " an")); dt.appendChild(sm);
+    gr.forEach(function (g) { var dt = el("details", "a-h-kz"), sm = el("summary"); var c = cip(g.kimlik); if (c) { sm.appendChild(c); sm.appendChild(d.createTextNode(" ")); } sm.appendChild(d.createTextNode((g.ad ? g.ad + " · " : "") + g.an.length + " an")); dt.appendChild(sm);
       var ul = el("ul", "a-h-kz-liste"); g.an.forEach(function (x) { var li = el("li"); yaz(li.appendChild(el("q", "a-h-q")), x.alinti); li.appendChild(el("span", "a-h-satir", String(x.satir))); ul.appendChild(li); }); dt.appendChild(ul); kz.appendChild(dt); });
     k.appendChild(kz); var ku = k.closest(".a-sayfa-kutu"); if (ku) ku.scrollTop = 0;
   }
@@ -683,7 +683,7 @@
     return (/^[.,;:]/.test(y) ? "" : m[1]) + y + m[3];
   }
   var enDegisen = [], ENOZ = ["aria-label", "placeholder", "title"];
-  function enAtla(e) { return !e || !!e.closest("script, style, code, .a-h-kz, .rc-balon"); }   // metin: alıntı · kod · balon dokunulmaz
+  function enAtla(e) { return !e || !!e.closest("script, style, q, .rc-balon") || (!!e.closest("code") && !e.closest(".k-balon")); }   // metin: alıntı (q) ve kod dokunulmaz; Kaynak İzi grup başlığı (" · N an") ve çip balonu başlığı ("Kaynak İzi · KOD") çevrilir
   function enAtlaOz(e) { return !e || !!e.closest("script, style, .rc-balon"); }   // öznitelik: Kaynak İzi çipinin aria-label'ı ("Kaynak İzi · KOD") çevrilir
   function enMetin(n) { if (enAtla(n.parentElement)) return; var v = n.nodeValue, y = enCevir(v); if (y === v) return; if (n.__rcTr == null) enDegisen.push(n); n.__rcTr = v; n.nodeValue = y; }
   function enOz(e, a) { if (enAtlaOz(e)) return; var v = e.getAttribute(a); if (!v) return; var y = enCevir(v); if (y === v) return; e.__rcTrA = e.__rcTrA || {}; if (!(a in e.__rcTrA)) enDegisen.push(e); e.__rcTrA[a] = v; e.setAttribute(a, y); }
