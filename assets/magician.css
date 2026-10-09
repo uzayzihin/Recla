@@ -43,6 +43,16 @@
   --m-bosluk-ana:clamp(5.5rem, 4.122448979591836rem + 5.877551020408163vw, 10rem);      /* main = --size--10rem */
   /* Lumos satır kırpması (anthropic --_typography---font--*-trim-*) */
   --m-kirp-ust:.44em; --m-kirp-alt:.27em;
+  /* ── TASARIM SİSTEMİ · tek yer (9 Eki, fiş 20261009-1428; ölçüm plan-anlik/20261009-TASARIM-UYUM/ref/ref.json anthropic.com WebKit 390·1280) ──
+     yazı ölçeği (boy/satır · ağırlık): h1 akışkan 40,3→57,7→60,9 · giriş 24/33,6 · h2 24/31,2 600 · h3 22/28 600 · gövde 18/25,2 · satır 16/22,4 · etiket 13/16,8 · küçük 12/16,8 */
+  --m-t-h1:var(--m-t-xl); --m-t-h1-satir:1.1;
+  --m-t-giris:24px/33.6px; --m-t-h2:24px/31.2px; --m-t-h3:22px/28px; --m-t-govde:18px/25.2px; --m-t-satir:16px/22.4px; --m-t-etiket:13px/16.8px; --m-t-kucuk:12px/16.8px;
+  /* boşluk ölçeği: 8 · 16 · 24 · 32 (iç) · bölüm arası --m-bosluk-orta (56→96) · hero üstü --m-bosluk-ana (88→160) */
+  --m-b-1:8px; --m-b-2:16px; --m-b-3:24px; --m-b-4:32px; --m-b-bolum:var(--m-bosluk-orta);
+  /* düğme: tek sistem = mürekkep zemin + fildişi yazı (kontrast 15,6:1); kil (#c6613f) yazılı düğmede 0 (fildişi yazıyla 3,85 < 4,5, ölçüldü) */
+  --m-dugme-zemin:var(--m-murekkep); --m-dugme-yazi:var(--m-fildisi-acik); --m-dugme-r:var(--m-r);
+  /* açık kart (anthropic hero altı görsel kartı): fildişi-açık zemin · r24 */
+  --m-kart-acik:var(--m-fildisi-acik); --m-kart-acik-r:var(--m-r-vitrin);
 }
 /* satır yüksekliği kırpması: anthropic :is([class*="u-text-style-"],h1..h6,p)::before/::after{display:table;margin-bottom:calc(-.5lh + kırp)} */
 .m-sayfa-ana .m-govde :is(h1,h2,h3,h4,h5,h6,p):not(.m-kirpma-yok,.beyin-ust){display:flow-root}  /* kırpma kenarı dış boşlukla birleşmez (referansta sarmalayıcı engelliyor) */
@@ -804,3 +814,56 @@ html:root:root:root .m-log-son{margin-top:32px}
    pill vurgu iç boşluk 12 px; yalnız teşhis hedefli düğmeler (metin ve hedef aynı). :root öneki: .m-ek-bolumler .pill (0,4,0) ezmesin; 480 px: EN etiketi 430'da da 2 satırdı */
 @media (max-width:480px){:root:root:root a.pill[href^="/m/app?teshis=1"]:not(.vurgu){font-size:14px;padding-left:12px;padding-right:12px}:root:root:root a.pill.vurgu[href^="/m/app?teshis=1"]{padding-left:12px;padding-right:12px}}
 /* 9 Eki: üst çubuk düğmesinin geçici mobil gizlemesi (d0c84b1e) SM kısa etiketi gelince kalktı (kur_magician.cubuk_etiket) */
+
+
+/* ═══ TASARIM UYUMU (9 Eki · fiş 20261009-1428 · kullanıcı: "bir seylerin durusu olcusu hizasi rengi vs sorunlu · sayfada uyum ahenk yok") ═══
+   Jetonlar :root'taki TASARIM SİSTEMİ bloğunda; burada yalnız bölümlerin jetona bağlanması. Dosyanın sonunda: önceki yamaları ezer.
+   Kusur tablosu ve ölçüm: plan-anlik/20261009-TASARIM-UYUM-SONUC.md */
+/* K4 · masaüstünde ≡ bağların yanında görünüyordu (159. satır 132'yi eziyordu) */
+@media screen and (min-width:992px){.m-sayfa-ana .m-hamburger{display:none}}
+/* K5 · hero: h1 referans ölçeği (1280'de 57,7 px; önce 40,3) · masaüstünde h1 ile paragraf üstten hizalı (paragraf h1'den uzun; end hizası h1'i aşağı atıyordu) */
+.m-sayfa-ana .m-hero{padding-top:var(--m-bosluk-ana);padding-bottom:var(--m-bosluk-orta)}
+.m-sayfa-ana .m-hero h1{font:700 var(--m-t-h1)/var(--m-t-h1-satir) var(--m-sans);letter-spacing:-.01em}
+.m-sayfa-ana .m-hero-alt p.alt{font:400 var(--m-t-giris) var(--m-sans)}
+@media screen and (min-width:992px){.m-sayfa-ana .m-hero-izgara{align-items:start}.m-sayfa-ana .m-hero-alt{padding-top:.35em}}
+/* K2 · tek düğme sistemi: hero düğmesi mürekkep (kil yazılı düğmede 0) */
+.m-sayfa-ana .m-hero-dugme,.m-sayfa-ana .m-dugme-kil{background:var(--m-dugme-zemin);color:var(--m-dugme-yazi)!important;border-radius:var(--m-dugme-r)}
+.m-sayfa-ana .m-hero-cta{margin-top:var(--m-b-3)}
+@media screen and (min-width:992px){.m-sayfa-ana .m-hero-alt .m-hero-dugme{width:auto;align-self:flex-start;display:inline-flex;padding:10px 16px}}
+/* K1 · K68: Recla Beyni sahnesi hero'dan çıktı (/m/beyin/ sayfasında); yerinde referansın açık görsel kartı: statik poster + tek bağ */
+.m-sayfa-ana .m-vitrin-kart{margin-top:0}
+.m-sayfa-ana .m-kart-acik{display:flex;flex-direction:column;gap:var(--m-b-3);padding:var(--m-oluk);border-radius:var(--m-kart-acik-r);background:var(--m-kart-acik)}
+.m-sayfa-ana .m-kart-acik-gorsel{margin:0;border-radius:var(--m-r-buyuk);overflow:hidden;background:var(--m-murekkep)}
+.m-sayfa-ana .m-kart-acik-gorsel img{display:block;width:100%;height:auto;aspect-ratio:1008/576;object-fit:contain}  /* poster doğal oranı; kırpma 0 (üst/alt satırlar kesiliyordu) */
+.m-sayfa-ana .m-kart-acik-alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--m-b-1) var(--m-b-2);margin:0;font:400 var(--m-t-satir) var(--m-sans);color:var(--m-murekkep)}
+.m-sayfa-ana .m-kart-acik-alt a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.m-sayfa-ana .m-kart-acik-alt .m-kart-acik-not{color:var(--m-soluk);font:400 var(--m-t-etiket) var(--m-sans)}
+@media screen and (min-width:768px){.m-sayfa-ana .m-kart-acik{padding:var(--m-s8)}}
+/* K1/K9 · "önce" örneği = referansın liste kalıbı (sol başlık · sağ satırlar); ikinci kil düğme kalktı (hero + çubuk aynı hedef) · bölüm boşluğu jetondan */
+.m-sayfa-ana .m-once-ornek{padding:0 var(--m-kenar);margin-top:var(--m-b-bolum)}
+.m-sayfa-ana .m-once-etiket{margin:0 0 var(--m-b-1);font:400 var(--m-t-etiket) var(--m-sans);letter-spacing:0;color:var(--m-soluk)}
+.m-sayfa-ana .m-once-h2{margin:0;font:600 var(--m-t-h2) var(--m-sans)}
+.m-sayfa-ana .m-once-sayilar{margin:0;border-top:1px solid rgba(20,20,19,.2)}
+.m-sayfa-ana .m-once-sayilar li{padding:var(--m-b-2) 0;border-bottom:1px solid rgba(20,20,19,.2);font:600 var(--m-t-satir) var(--m-sans)}
+.m-sayfa-ana .m-once-alt{margin:var(--m-b-2) 0 0;font:400 var(--m-t-etiket) var(--m-sans);color:var(--m-soluk)}
+.m-sayfa-ana .m-once-bag{margin:var(--m-b-1) 0 0;font:400 var(--m-t-satir) var(--m-sans)}
+@media screen and (min-width:992px){.m-sayfa-ana .m-once-ornek .m-liste-bas{display:flex;flex-direction:column;gap:var(--m-b-1);grid-column:1/4}.m-sayfa-ana .m-once-ornek .m-satirlar{grid-column:5/-1}.m-sayfa-ana .m-once-sayilar{margin-top:0}}
+@media screen and (max-width:991px){.m-sayfa-ana .m-once-ornek .m-liste-izgara{gap:var(--m-b-3)}}
+/* K9 · bölüm ritmi: her bölüm üstten aynı jeton; h2'ler tek ölçü */
+.m-sayfa-ana .m-surumler,.m-sayfa-ana .m-liste-bolum,.m-sayfa-ana .m-alt{margin-top:var(--m-b-bolum)}
+.m-sayfa-ana .m-surumler>h2,.m-sayfa-ana .m-liste-izgara h2{font:600 var(--m-t-h2) var(--m-sans)}
+.m-sayfa-ana .m-surumler>h2{margin-bottom:var(--m-b-3)}
+/* K6 · kartlar: metin tam (önceki karar), meta + düğme kart tabanına yapışık (ilk kartta boşluk yukarı taşmıyor); etiketler küçük/soluk */
+.m-sayfa-ana .m-kart-sol{flex:1 1 auto}
+.m-sayfa-ana .m-kart-bosluk{flex:1 1 auto;height:auto;min-height:var(--m-b-4)}
+.m-sayfa-ana .m-kart-bas{font:600 var(--m-t-h3) var(--m-sans)}
+.m-sayfa-ana .m-kart-p{font:400 var(--m-t-govde) var(--m-sans)}
+.m-sayfa-ana .m-kart-rozet{font:600 var(--m-t-kucuk) var(--m-sans);letter-spacing:.04em}
+.m-sayfa-ana .m-meta li{font:400 var(--m-t-satir) var(--m-sans);padding:12px 0}
+.m-sayfa-ana .m-meta-ad{font:400 var(--m-t-etiket) var(--m-sans);letter-spacing:.04em;color:var(--m-soluk)}
+.m-sayfa-ana .m-kart code.k{vertical-align:baseline}
+/* K3 · alt bilgi masaüstünde 4 sütun (gruplar sarmalayıcı içinde dikey kalıyordu); 768-991'de 2 sütun */
+@media screen and (min-width:768px){.m-sayfa-ana .m-alt-grup-kap{display:contents}.m-sayfa-ana .m-alt-sutunlar{grid-template-columns:repeat(2,1fr);gap:var(--m-s8) var(--m-oluk)}}
+@media screen and (min-width:992px){.m-sayfa-ana .m-alt-sutunlar{grid-template-columns:repeat(4,1fr)}}
+.m-sayfa-ana .m-alt-marka-alt{margin:var(--m-b-1) 0 0;font:400 var(--m-t-kucuk) var(--m-sans);color:var(--m-bulut)}
+.m-sayfa-ana .m-alt-imza p{margin:0;font:400 var(--m-t-kucuk) var(--m-sans);color:var(--m-bulut)}
