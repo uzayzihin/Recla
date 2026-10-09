@@ -799,3 +799,5 @@ html:root:root:root .m-log-son{margin-top:32px}
 .m-hero-alt p.alt + p.alt{margin-top:16px}
 /* şef 9 Eki 375 ölçümü (b): hero düğmesi 2 satırdı (iç genişlik 287 px, metin 16 px ≈ 292 px) → 400 px altında 15 px (≈ 277 px) tek satır; iç boşluk aynı */
 @media (max-width:400px){.m-hero-alt .m-hero-dugme{font-size:15px;line-height:16px}}
+/* şef 9 Eki (2a): kısa etiket (SM) gelene kadar mobilde ilk ekran çağrısı hero düğmesi olan sayfalarda üst çubuk düğmesi gizli (anthropic.com mobil üst çubuk: logo + menü, düğme yok); hero düğmesiz sayfalarda çubuk düğmesi kalır */
+@media (max-width:991px){html:has(.m-hero-dugme) .m-baglar .m-cubuk-cta{display:none}}
