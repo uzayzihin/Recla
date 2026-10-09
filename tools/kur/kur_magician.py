@@ -2062,6 +2062,24 @@ def para_soru(h, hedef):
     return h
 
 
+# SM 9 Eki (plan-anlik/20261009-SM-CUBUK-ETIKET.md, Kaynak İzi 3/3) · şef (2a): yapışkan üst çubuk düğmesi kısa etiketle kalır (375 px'te
+# uzun onaylı metin 2 satırdı); hedef aynı; hero ve sayfa içi düğmeler uzun onaylı metinle. Ayrı anahtar (kcubuk): k13 hero ile ortak.
+CUBUK_ETIKET = ("Ücretsiz teşhis", "Free diagnosis")
+
+
+def cubuk_etiket(h):
+    m = re.search(r'(<a class="m-dugme m-dugme-koyu m-cubuk-cta" href="[^"]*">)<span (data-i18n(?:-ana)?)="[^"]+">[^<]*</span>', h)
+    if not m:
+        return h
+    h = h[:m.start()] + m.group(1) + f'<span {m.group(2)}="kcubuk">{CUBUK_ETIKET[0]}</span>' + h[m.end():]
+    if m.group(2) == "data-i18n" and "var TR=" in h:
+        tr, i, son = _json_al(h, "var TR=")
+        en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+        tr["kcubuk"], en["kcubuk"] = CUBUK_ETIKET
+        h = h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
+    return h
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -2071,6 +2089,7 @@ def son_adim(h, hedef):
     h = sohbet_tek_kapi(h)
     h = teshis_hedef(h)
     h = dugme_metin(h)
+    h = cubuk_etiket(h)
     h = log_kanit(h, hedef)
     h = kalici_capa_html(h) if hedef == "m/robots/kadro/index.html" else h
     h = cagri_ara(h, hedef) if hedef not in KITLE_DISI else h
