@@ -191,6 +191,16 @@
     s.appendChild(st); d.body.appendChild(s);
     d.body.style.paddingBottom = s.offsetHeight + "px";   // şef 9 Eki (c): şerit açıkken sayfanın sonu şeridin altında kalmasın (kapanınca geri)
   }
+  /* şef kararı 9 Eki (i): şerit ilk ekranda teşhis düğmesini örtmesin (derin denetim #1) → ilk kaydırmadan sonra; kaydırma yoksa
+     sohbet düğmesiyle aynı an (load + 4.800 ms, assets/magician.js:58-62). Onaydan önce Clarity 0 kuralı değişmez. */
+  function seritZamanla() {
+    var bitti = false, sure = null;
+    function ac() { if (bitti) return; bitti = true; clearTimeout(sure); w.removeEventListener("scroll", kay); if (onayOku() === null) seritKur(); }
+    function kay() { if (w.pageYOffset > 0) ac(); }
+    w.addEventListener("scroll", kay, { passive: true });
+    var bekle = function () { sure = setTimeout(ac, 4800); };
+    if (d.readyState === "complete") bekle(); else w.addEventListener("load", bekle);
+  }
   if (clarityAcik) {
     d.addEventListener("click", function (e) {
       var t = e.target && e.target.closest && e.target.closest("[data-olcum-onay], [data-olcum-tercih]"); if (!t) return;
@@ -201,7 +211,7 @@
   }
 
   function basla() {
-    if (clarityAcik) { var o = onayOku(); if (o === "evet") clarityYukle(); else if (o !== "hayir") seritKur(); }
+    if (clarityAcik) { var o = onayOku(); if (o === "evet") clarityYukle(); else if (o !== "hayir") seritZamanla(); }
     kabuk = !!d.querySelector("[data-ekran]");
     kaydirmaOlc(); gozle();
     if (d.querySelector('[data-ekran="teshis"]') && "MutationObserver" in w) {
