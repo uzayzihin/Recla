@@ -309,9 +309,12 @@ def _ust_oturum(yol):
     return ad if _UUID_AD.match(ad) else None
 
 
-def sabit_yapan(kaynak, tur):
-    """K74·2 yoldan rol: alt ajan · iş akışı (oturum kaynağı) · masaüstü (bütün türleri) · robot.sh akışı; başka tür sınıflanmadı."""
+def sabit_yapan(kaynak, tur, yol=None):
+    """K74·2 yoldan rol: alt ajan · iş akışı (oturum kaynağı; iş akışının journal.jsonl günlüğü ayrı: is_akisi_gunlugu) · masaüstü
+    (bütün türleri) · robot.sh akışı; başka tür sınıflanmadı. imlec.tur DEĞİŞMEZ (koşu birimi ve yayın aynı kalır)."""
     if kaynak == "oturum":
+        if tur == "is_akisi" and yol is not None and pathlib.Path(str(yol)).name == R.GUNLUK_AD:
+            return "is_akisi_gunlugu"
         return {"alt_ajan": "alt_ajan", "is_akisi": "is_akisi"}.get(tur, "siniflanmadi")
     if kaynak == "masaustu":
         return "masaustu"
@@ -766,7 +769,7 @@ class Tur:
         """K74·2: döküm → (yapan, kural). Üst döküm sınıflayıcıdan; ötekiler yoldan (hareket_rol docstring)."""
         if kaynak == "oturum" and tur == "ust":
             return self.sin.ust(str(yol), _ust_oturum(yol), rd)
-        return sabit_yapan(kaynak, tur), "yol"
+        return sabit_yapan(kaynak, tur, yol), "yol"
 
     def yapan_yaz(self, no, yapan, kural, durum):
         """dokum.yapan güncellenir (türetilmiş değer); her DEĞİŞİM (ilk karar dahil) yapan_gecmis'e EK satır (silinmez)."""
@@ -1573,7 +1576,7 @@ def ilk_gun(db):
 # kapsam cümlesi. Sürüm 5 paketine GİRMEZ (paket() yalnız birim · kaynak · durum taşır; 0089 şeması değişmedi): canlı /robots/sayac.json
 # için göç taslağı ayrı (kullanıcı "evet"). Kova arası yer değiştirme (yeniden sınıflama) toplamı değiştirmez; toplam = defterdeki
 # çağrı sayısı (yüksek su değil), "kontrol" alanı farkı basar (0 olmalı).
-ROL_BIRIM = ("cagri", "dokum")
+ROL_BIRIM = ("cagri", "dokum", "dokum_cagrili")
 KAPSAM = ("yalnız bu Mac kullanıcısının dökümleri (üst döküm · alt ajan · iş akışı ajanı · masaüstü · robot.sh akışı); öteki Mac "
           "kullanıcıları, dış servisler ve silinmiş döküm içeriği dahil değil; çağrı tekil kimlikle bir kez sayılır; rolü eşlenemeyen "
           "çağrı 'sınıflanmadı' satırında")
@@ -1581,15 +1584,19 @@ KAPSAM = ("yalnız bu Mac kullanıcısının dökümleri (üst döküm · alt aj
 
 def rol_kirilim(db):
     """(rol_ayrinti, rol, kontrol). Çağrı: cagri.dokum → dokum.yapan (dokum'u boş = eşlenemedi → siniflanmadi). Döküm: kopya
-    olmayan (imlec.kopya = 0) ve KOPYA türü olmayan döküm (masaüstü denetim dökümü, robot akışı: başka dökümün kopyası)."""
-    ay = {x: {"cagri": 0, "dokum": 0} for x in R.ROL}
+    olmayan (imlec.kopya = 0) ve KOPYA türü olmayan döküm (masaüstü denetim dökümü, robot akışı: başka dökümün kopyası);
+    dokum_cagrili = bunlardan en az bir çağrısı bu dökümün kendisine bağlı olan (denetim 9 Eki: 329 iş akışı + 2 denetçi dökümü
+    çağrısız). İş akışı günlüğü (journal) kendi rolünde/kovasında (gunluk), robot döküm sayısına girmez."""
+    ay = {x: {"cagri": 0, "dokum": 0, "dokum_cagrili": 0} for x in R.ROL}
     for y, n in db.execute("select coalesce(d.yapan, 'siniflanmadi'), count(*) from cagri c left join dokum d on d.no = c.dokum "
                            "where c.kaynak in ('oturum', 'masaustu', 'robot') group by 1"):
         ay[y if y in ay else "siniflanmadi"]["cagri"] += n
-    for y, kaynak, t, n in db.execute("select d.yapan, d.kaynak, d.tur, count(*) from dokum d join imlec i on i.yol = d.yol "
-                                      "where i.kopya = 0 group by 1, 2, 3"):
+    for y, kaynak, t, n, nc in db.execute(
+            "select d.yapan, d.kaynak, d.tur, count(*), sum(exists (select 1 from cagri c where c.dokum = d.no)) "
+            "from dokum d join imlec i on i.yol = d.yol where i.kopya = 0 group by 1, 2, 3"):
         if (kaynak, t) not in KOPYA:
             ay[y if y in ay else "siniflanmadi"]["dokum"] += n
+            ay[y if y in ay else "siniflanmadi"]["dokum_cagrili"] += nc or 0
     kova = {k: {b: sum(ay[r][b] for r in R.KOVA[k]) for b in ROL_BIRIM} for k in R.KOVA_SIRA}
     toplam = _bir(db, "select count(*) from cagri where kaynak in ('oturum', 'masaustu', 'robot')")
     return ({x: v for x, v in ay.items() if v["cagri"] or v["dokum"]}, kova,
@@ -1612,7 +1619,8 @@ def sayac_nesnesi(tur, dis=()):
         ay, kova, kontrol = rol_kirilim(db)
         # robot kırılımı (K74·2 beş rol); sınıflanmadı kovasının alt kırılımı (masaüstü · başka başsız) yalnız --rol çıktısında:
         # "basiz" ps kırılımının adıdır, yayın sızıntı sınaması onu arar (K25)
-        o.update(rol=kova, robot_kirilim={x: ay.get(x, {"cagri": 0, "dokum": 0}) for x in R.KOVA["robot"]}, rol_kontrol=kontrol,
+        o.update(rol=kova, robot_kirilim={x: ay.get(x, {"cagri": 0, "dokum": 0, "dokum_cagrili": 0}) for x in R.KOVA["robot"]},
+                 rol_kontrol=kontrol,
                  robot_tanim=R.ROBOT_TANIM, insan_rolu=R.INSAN_ROLU, kapsam=KAPSAM)
     return o
 
@@ -2781,6 +2789,9 @@ def sina():
         akis_d = yanit("m_d1", RD, "2026-10-09T02:00:06.000Z", 10, araclar=[("toolu_k6", "Read", {"file_path": "/x"})])
         ek(cc2 / "-p" / (RD + ".jsonl"), ilk(RD, "görev"), akis_d)
         ek(rb2 / "site" / "kayit" / "1" / "akis.jsonl", {"type": "system", "subtype": "init", "session_id": RD}, akis_d)   # kopya
+        ek(cc2 / "-p" / RA / "subagents" / "workflows" / "wf_k1" / "journal.jsonl", {"type": "launched"},
+           {"type": "started", "agentId": "k", "label": "x"})                       # iş akışı günlüğü: döküm değil, robot değil
+        ek(cc2 / "-p" / RA / "subagents" / "workflows" / "wf_k1" / "agent-w.jsonl", ilk(RA, "iş akışı görevi"))   # çağrısız ajan
         ek(cw2 / "a" / "b" / "local_9" / ".claude" / "projects" / "p" / "c9.jsonl",
            yanit("m_w1", "c9", "2026-10-09T02:00:07.000Z", 10, araclar=[("toolu_k7", "Read", {"file_path": "/x"})]))
         mt2.mkdir(parents=True, exist_ok=True)
@@ -2793,9 +2804,11 @@ def sina():
         bek = {"robot": 4, "insan": 1, "sef": 1, "siniflanmadi": 1}
         kontrol("K74·2 · rol kovası (çağrı): robot 4 (fiş 2 · alt ajan 1 · robot.sh 1; akış kopyası tek) · insan 1 · şef 1 · masaüstü "
                 "sınıflanmadı 1", {k: rk.get(k, {}).get("cagri") for k in bek} == bek, rk)
-        kontrol("K74·2 · robot kırılımı: fişli işçi 2 · alt ajan 1 · robot.sh 1; döküm robot 3 (akış kopyası döküm sayılmaz)",
+        kontrol("K74·2 · robot kırılımı: fişli işçi 2 · alt ajan 1 · robot.sh 1; döküm robot 4 (akış kopyası sayılmaz, çağrısız iş akışı "
+                "ajanı sayılır), çağrılı 3; journal robot değil, gunluk kovasında 1",
                 {x: v["cagri"] for x, v in s14["robot_kirilim"].items() if v["cagri"]} == {"fisli_isci": 2, "alt_ajan": 1, "robot_sh": 1}
-                and rk["robot"]["dokum"] == 3, (s14["robot_kirilim"], rk.get("robot")))
+                and rk["robot"]["dokum"] == 4 and rk["robot"]["dokum_cagrili"] == 3 and rk.get("gunluk", {}).get("dokum") == 1
+                and rk["gunluk"]["cagri"] == 0, (s14["robot_kirilim"], rk.get("robot"), rk.get("gunluk")))
         kontrol("K74·2 · kayıp/çift 0: kırılım toplamı = defterdeki çağrı (7) · tanım ve kapsam alanı var · kapıdan geçer",
                 s14["rol_kontrol"] == {"cagri_defter": 7, "cagri_rol": 7, "fark": 0} and s14["robot_tanim"] == R.ROBOT_TANIM
                 and s14["kapsam"] == KAPSAM and sayac_kapisi(s14), s14.get("rol_kontrol"))

@@ -14,6 +14,9 @@ döküm tek role girer; çift sayım yok. K75 (:89-91): kullanıcının Recla'ya
 
 ROL (döküm başına TEK):
   alt_ajan · is_akisi · masaustu   yoldan (subagents/ · subagents/workflows/ · masaüstü ajan kökü); çağıran verir
+  is_akisi_gunlugu   subagents/workflows/wf_*/journal.jsonl: iş akışının olay günlüğü (launched · started · result), ajan dökümü
+               DEĞİL, araç çağrısı 0 (denetim 9 Eki 15:2x: 185/185 çağrısız; robot döküm sayısını %3,9 şişiriyordu) → ayrı kova
+               "gunluk", robot sayısına girmez
   robot_sh     üst döküm; oturum kimliği Robotlar/**/akis.jsonl'de (robot.sh başsız koşusunun eşi)
   denetci      üst döküm; uygulama meta dosyası yok; yolunda "recla-denetci" (başsız denetçinin çalışma dizini)
   basiz_diger  meta yok, yukarıdakiler değil, fiş mesajı da yok (meta'sız dökümde şef sözü sayılmaz: başsız şef yok)
@@ -37,7 +40,7 @@ ROL (döküm başına TEK):
                şef oldu (687 çağrı) → sef; işçi oturumu fişte 135 çağrı yaptı, sonra insan ad duyurusu yazdı (5 çağrı) → fisli_isci.
   siniflanmadi döküm silinmiş ya da çağrı dökümüne eşlenemedi (sayılır, robota eklenmez)
 KOVA: robot = fisli_isci + robot_sh + denetci + alt_ajan + is_akisi · insan · sef · siniflanmadi = masaustu + basiz_diger +
-  siniflanmadi.
+  siniflanmadi · gunluk = is_akisi_gunlugu (döküm sayılır, robot değil).
 MESAJ KAYNAĞI (K75; dökümdeki origin.kind): insan (human) · oturum (peer; gönderen fromSession/from) · gorev_bildirimi
   (task-notification) · koordinator (coordinator) · baglam_ozeti (isCompactSummary) · sistem_eki (isMeta, insan değil) · alansiz
   (alan yok: eski döküm, başsız ilk istem, alt ajanın üstten aldığı istem) · bilinmeyen (küme dışı kind; görünür kalır).
@@ -47,10 +50,12 @@ HAFIZA (sistem: "Bekleyen işçi oturumu fiş sonradan 'Fişi uygula' mesajıyla
 """
 import json, os, re
 
-ROL = ("insan", "sef", "fisli_isci", "robot_sh", "denetci", "basiz_diger", "alt_ajan", "is_akisi", "masaustu", "siniflanmadi")
+ROL = ("insan", "sef", "fisli_isci", "robot_sh", "denetci", "basiz_diger", "alt_ajan", "is_akisi", "masaustu", "siniflanmadi",
+       "is_akisi_gunlugu")
 KOVA = {"robot": ("fisli_isci", "robot_sh", "denetci", "alt_ajan", "is_akisi"), "insan": ("insan",), "sef": ("sef",),
-        "siniflanmadi": ("masaustu", "basiz_diger", "siniflanmadi")}
-KOVA_SIRA = ("robot", "insan", "sef", "siniflanmadi")
+        "siniflanmadi": ("masaustu", "basiz_diger", "siniflanmadi"), "gunluk": ("is_akisi_gunlugu",)}
+KOVA_SIRA = ("robot", "insan", "sef", "siniflanmadi", "gunluk")
+GUNLUK_AD = "journal.jsonl"      # iş akışının olay günlüğü (subagents/workflows/wf_*/journal.jsonl): ajan dökümü değil, çağrı taşımaz
 ROL_KOVA = {r: k for k, v in KOVA.items() for r in v}
 assert set(ROL_KOVA) == set(ROL) and len(ROL_KOVA) == len(ROL), "her rol tek kovada"
 MESAJ = ("insan", "oturum", "gorev_bildirimi", "koordinator", "baglam_ozeti", "sistem_eki", "alansiz", "bilinmeyen")
