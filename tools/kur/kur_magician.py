@@ -2244,18 +2244,26 @@ def kiz_etiket(h, hedef):
 
 
 def tek_cta(h, hedef):
-    """Sprint 0 kusur #8 KALDIR: ana sayfada aynı CTA'nın kopyaları (çubuk düğmesi · menü üstü kopya · menü altı Giriş · sağ alt sohbet düğmesi)
-    basılmaz; tek CTA hero'da (12-MAGICIAN #3). Alt sayfalara dokunulmaz (hero düğmeleri yok)."""
+    """Sprint 0 kusur #8 KALDIR (TUR 2 · Anayasa S13/S15 fişi ezer, şef 10 Eki): ana sayfada çubuk CTA kopyası ve menü üstündeki teşhis kopyası
+    basılmaz; tek teşhis DÜĞMESİ hero'da. Menünün EN ÜSTÜNDE /app girişi (S15 "menünün en üstünde /app girişi"): var olan "Giriş · recla.app/app"
+    öğesi menü altından üste taşınır (yeni metin 0; 44 px CSS'te). Sohbet balonu KALIR (S13 sembol · S15 "sohbet düğmesi küçük, cobratate gibi
+    sonradan çıkar"; 8 Eki şef: tek kapıya giden bağ). Alt sayfalara dokunulmaz (hero düğmeleri yok)."""
     if hedef != "m/index.html":
         return h
     for ad, desen in (("çubuk CTA", r'<a class="m-dugme m-dugme-koyu m-cubuk-cta" href="[^"]*">.*?</a>'),
-                      ("menü üstü CTA", r'\s*<div class="m-menu-ust">.*?</div>'),
-                      ("menü altı Giriş", r'\s*<div class="m-menu-alt">.*?</div>'),
-                      ("sohbet düğmesi", r'\n?<a class="sohbet-dugmesi"[^>]*>.*?</a>')):
+                      ("menü üstü CTA", r'<div class="m-menu-ust">.*?</div>')):
         n = len(re.findall(desen, h, flags=re.S))
         if n != 1:
             raise Dur(f"tek CTA: {ad} {n} kez (1 olmalı)")
-        h = re.sub(desen, "", h, count=1, flags=re.S)
+    alt = re.search(r'\s*<div class="m-menu-alt">(.*?)</div>', h, flags=re.S)
+    if not alt or 'class="m-dugme m-dugme-cizgi m-giris"' not in alt.group(1):
+        raise Dur("tek CTA: menü altı Giriş bulunamadı")
+    giris = alt.group(1).strip()
+    h = h[:alt.start()] + h[alt.end():]
+    h = re.sub(r'<a class="m-dugme m-dugme-koyu m-cubuk-cta" href="[^"]*">.*?</a>', "", h, count=1, flags=re.S)
+    h = re.sub(r'<div class="m-menu-ust">.*?</div>', lambda m: '<div class="m-menu-ust">' + giris + "</div>", h, count=1, flags=re.S)
+    if h.count('class="m-dugme m-dugme-cizgi m-giris"') != 1 or 'class="sohbet-dugmesi"' not in h:
+        raise Dur("tek CTA: Giriş 1 değil ya da sohbet balonu yok")
     return h
 
 

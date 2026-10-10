@@ -901,3 +901,5 @@ html.m-sayfa-ana[lang="en"] .m-once-ornek{display:none}                         
 .m-sayfa-ana .m-baglar-liste a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}      /* masaüstü menü bağları 20→44 */
 .m-sayfa-ana .m-kiz{display:inline-block;white-space:nowrap;max-width:100%}                                  /* etiket + çipler tek parça (satır içinde bölünmez) */
 @media screen and (min-width:992px){.m-sayfa-ana .m-kartlar{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}} /* kusur #5: 2 kart → 2 sütun (boş üçüncü sütun 0) · tabanlar ve düğmeler aynı çizgide (boşluğu .m-kart-bosluk alır) */
+/* TUR 2 (10 Eki, Anayasa S15 "menünün en üstünde /app girişi"): menü üstündeki Giriş düğmesi 44 px (metin/renk aynı) */
+.m-sayfa-ana .m-menu-ust .m-dugme{min-height:44px}
