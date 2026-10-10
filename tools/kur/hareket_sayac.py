@@ -48,7 +48,7 @@ ARTIMLI OKUMA: stat → inode ve ilk ≤4 KB özeti aynı, boyut ≥ ofset ise o
 YAYIN: paket yalnız sayı · zaman · kapalı küme kodu taşır (paket_kapisi + hareket.YASAK); yol, komut, metin, araç adı, oturum kimliği 0.
 
   python3 tools/kur/hareket_sayac.py --kuru              bir tur + özet (yazma yalnız yerel deftere; ağ yalnız akış GET)
-  python3 tools/kur/hareket_sayac.py --kuru --json       /robots/sayac.json + /robots/anlik.json biçimi + sürüm 5 paket
+  python3 tools/kur/hareket_sayac.py --kuru --json       /robots/sayac.json + /robots/anlik.json biçimi + sürüm 5 paket + paket_v6 (0104 rol)
   python3 tools/kur/hareket_sayac.py --yaz <sayac.json> [<anlik.json>]
                                                          basılı son durum (tools/kur/sayac-son.json): önce kapı, sonra yazım
   python3 tools/kur/hareket_sayac.py --gonder            sürüm 5 paketi webhook'a (kasa.sh n8n-api,robot-hareket -- ile; 0089 şart)
@@ -110,7 +110,9 @@ def meta_koku():
 
 YOKLA_URL = os.environ.get("RECLA_SAYAC_YOKLA", "https://recla.app/robots/sayac.json")
 SURUM = 1                      # sayac.json / anlik.json biçim sürümü
-YAZICI = 5                     # 0089: robot_hareket_yaz sürüm 5 (sayaç + anlık + dakika)
+YAZICI = 5                     # 0089: robot_hareket_yaz sürüm 5 (sayaç + anlık + dakika); okuyucunun "yazici" yoklaması bu sayıyı arar
+YAZICI_ROL = 6                 # 0104: sürüm 6 = sürüm 5 + rol · robot_kirilim · rol_kontrol (K74·2); okuyucuda "rol" anahtarı varsa
+ROL_PAKET = ("rol", "robot_kirilim", "rol_kontrol")
 KOSAN_SN = H.KOSAN_DK * 60     # "şu an koşan" = son yazımı bu kadar saniyeden yeni döküm (hareket.KOSAN_DK ile aynı eşik)
 ANLIK_SN = 60                  # "son 60 sn": anlık bölümün penceresi
 DAKIKA_DK = 60                 # anlik.json'a giden dakika özetinin penceresi (dk)
@@ -1751,8 +1753,37 @@ def _metin(o):
         raise SayacDurdu("metin: yayında yasak iz var (%s…)" % H.katla(m.group(0))[:3])
 
 
+def rol_paketi(sayac, birim):
+    """K74·2 sürüm 6 eki: sayaçtaki rol alanları 0104 yazıcısının kapısını geçerse {rol, robot_kirilim, rol_kontrol}, geçmezse
+    (None, neden). Kapı 0104 ile aynı: kova ve robot kırılımı kümesi TAM, birim TAM, tamsayı, çağrılı ≤ döküm, kırılım toplamı =
+    rol.robot (çift sayım yok), rollere dağılan çağrı = defter (fark 0) ≤ birim.cagri. Geçmeyen rol GÖNDERİLMEZ: sayaç sürüm 5 ile
+    akmayı sürdürür, yayındaki rol son geçerli ölçümde kalır (bilinmeyen 0 yazılmaz)."""
+    if not all(x in sayac for x in ROL_PAKET):
+        return None, "sayaçta rol alanı yok"
+    rol, kir, kon = sayac["rol"], sayac["robot_kirilim"], sayac["rol_kontrol"]
+    tam = lambda o, kume: (isinstance(o, dict) and set(o) == set(kume)
+                           and all(isinstance(v, dict) and set(v) == set(ROL_BIRIM) and all(_sayi(x) for x in v.values())
+                                   and v["dokum_cagrili"] <= v["dokum"] for v in o.values()))
+    if not tam(rol, R.KOVA_SIRA):
+        return None, "rol kova kümesi tam değil"
+    if not tam(kir, R.KOVA["robot"]):
+        return None, "robot kırılımı kümesi tam değil"
+    if any(sum(v[b] for v in kir.values()) != rol["robot"][b] for b in ROL_BIRIM):
+        return None, "robot kırılımı toplamı rol.robot ile aynı değil (çift sayım)"
+    toplam = sum(v["cagri"] for v in rol.values())
+    if (not isinstance(kon, dict) or set(kon) != {"cagri_defter", "cagri_rol", "fark"} or kon["fark"] != 0
+            or kon["cagri_rol"] != toplam or kon["cagri_defter"] != toplam):
+        return None, "rol kontrolü tutmuyor (fark 0 değil)"
+    if _sayi(birim.get("cagri")) and toplam > birim["cagri"]:
+        return None, "rollere dağılan çağrı birim sayacından büyük"
+    return {"rol": rol, "robot_kirilim": kir, "rol_kontrol": kon}, None
+
+
 def paket(sayac, anlik, db, simdi, uzak=None):
-    """Sürüm 5 paketi: sayaç (uzaktaki yüksek suyla MAX; toplam asla küçülmez) + kaynak kırılımı + durum + anlık + dakika (son 6 sa)."""
+    """Sürüm 5 paketi: sayaç (uzaktaki yüksek suyla MAX; toplam asla küçülmez) + kaynak kırılımı + durum + anlık + dakika (son 6 sa).
+    Sürüm 6 (0104, K74·2): yayındaki okuyucu "rol" anahtarını taşıyorsa (yazıcı sürüm 6'yı kabul ediyor) ve rol kapıdan geçerse
+    aynı paket + rol · robot_kirilim · rol_kontrol; kaynak.robot GÖNDERİLMEZ (yanlış kova; KOPYA kuralı yerinde, satır silinmez).
+    Öteki alanlar sürüm 5 ile birebir. Okuyucuda rol yoksa ya da rol kapıdan geçmezse sürüm 5 aynen."""
     uzak = uzak or {}
     ub, uk = uzak.get("birim") or {}, uzak.get("kaynak") or {}
     birim = {x: max(v, ub.get(x, 0) if _sayi(ub.get(x)) else 0) for x, v in sayac["birim"].items()}
@@ -1762,14 +1793,27 @@ def paket(sayac, anlik, db, simdi, uzak=None):
     p = {"surum": YAZICI, "olcum_zamani": sayac["olcum_zamani"], "ilk_gun": sayac["ilk_gun"], "sayac": birim, "sayac_kaynak": kaynak,
          "durum": sayac["durum"], "anlik": {k: anlik[k] for k in ("kosan", "olculemedi", "son60", "kosan_sn", "pencere_sn")},
          "dakika": dakika}
+    if isinstance(uzak.get("rol"), dict):
+        ek, _neden = rol_paketi(sayac, birim)
+        if ek is not None:
+            p.update(surum=YAZICI_ROL, sayac_kaynak={kk: d for kk, d in kaynak.items() if kk != "robot"}, **ek)
     paket_kapisi(p, uzak)
     return p
 
 
 def paket_kapisi(p, uzak=None):
-    """Sürüm 5 paketi ağa çıkmadan: yapı + metin + KÜÇÜLME (uzaktaki yüksek sudan küçük tek değer = DUR)."""
-    if not isinstance(p, dict) or set(p) != {"surum", "olcum_zamani", "ilk_gun", "sayac", "sayac_kaynak", "durum", "anlik", "dakika"}:
+    """Sürüm 5/6 paketi ağa çıkmadan: yapı + metin + KÜÇÜLME (uzaktaki yüksek sudan küçük tek değer = DUR). Sürüm 6: rol kapısı
+    (rol_paketi, 0104 ile aynı) + kaynak.robot yok."""
+    temel = {"surum", "olcum_zamani", "ilk_gun", "sayac", "sayac_kaynak", "durum", "anlik", "dakika"}
+    if not isinstance(p, dict) or p.get("surum") not in (YAZICI, YAZICI_ROL) or set(p) != (
+            temel | set(ROL_PAKET) if p.get("surum") == YAZICI_ROL else temel):
         raise SayacDurdu("paket: üst alanlar beyaz listeyle aynı değil")
+    if p["surum"] == YAZICI_ROL:
+        if "robot" in p["sayac_kaynak"]:
+            raise SayacDurdu("paket: sürüm 6'da kaynak.robot gönderilmez (K74·2)")
+        _ek, neden = rol_paketi({x: p[x] for x in ROL_PAKET}, p["sayac"])
+        if neden:
+            raise SayacDurdu("paket: %s" % neden)
     sayac_kapisi({"surum": SURUM, "olcum_zamani": p["olcum_zamani"], "ilk_gun": p["ilk_gun"], "birim": p["sayac"],
                   "kaynak": p["sayac_kaynak"], "durum": p["durum"]})
     a = p["anlik"]
@@ -2812,8 +2856,56 @@ def sina():
         kontrol("K74·2 · kayıp/çift 0: kırılım toplamı = defterdeki çağrı (7) · tanım ve kapsam alanı var · kapıdan geçer",
                 s14["rol_kontrol"] == {"cagri_defter": 7, "cagri_rol": 7, "fark": 0} and s14["robot_tanim"] == R.ROBOT_TANIM
                 and s14["kapsam"] == KAPSAM and sayac_kapisi(s14), s14.get("rol_kontrol"))
-        kontrol("K74·2 · pakete rol alanı GİTMEZ (0089 şeması aynı)", not any(x in paket(s14, _a14, t14.db, an) for x in (
-            "rol", "robot_kirilim", "kapsam")) and "rol" not in json.dumps(paket(s14, _a14, t14.db, an)["sayac"]), None)
+        p5_ = paket(s14, _a14, t14.db, an)
+        kontrol("K74·2 · okuyucuda rol anahtarı YOKKEN (0104 öncesi) paket sürüm 5, rol alanı GİTMEZ (0089 şeması aynı)",
+                p5_["surum"] == 5 and not any(x in p5_ for x in ("rol", "robot_kirilim", "kapsam"))
+                and "rol" not in json.dumps(p5_["sayac"]) and p5_ == paket(s14, _a14, t14.db, an, {"yazici": 5, "birim": {}}), None)
+        # sürüm 6 (0104): okuyucu "rol" taşıyor → rol · robot_kirilim · rol_kontrol gider; kaynak.robot gitmez; gerisi sürüm 5 ile birebir
+        p6_ = paket(s14, _a14, t14.db, an, {"yazici": 5, "birim": {}, "rol": {}})
+        kontrol("K74·2 · sürüm 6: okuyucuda rol anahtarı varken paket rol kırılımını taşır (kova 5 · kırılım 5 · kontrol fark 0)",
+                p6_["surum"] == 6 and p6_["rol"] == s14["rol"] and p6_["robot_kirilim"] == s14["robot_kirilim"]
+                and p6_["rol_kontrol"] == s14["rol_kontrol"] and set(p6_["rol"]) == set(R.KOVA_SIRA)
+                and not any(x in p6_ for x in ("robot_tanim", "insan_rolu", "kapsam")), p6_.get("rol"))
+        kontrol("K74·2 · sürüm 6: kaynak.robot GÖNDERİLMEZ (sürüm 5'te vardı), öteki alanlar sürüm 5 ile bayt bayt aynı",
+                "robot" in p5_["sayac_kaynak"] and "robot" not in p6_["sayac_kaynak"]
+                and json.dumps({k: v for k, v in p6_.items() if k not in ROL_PAKET + ("surum", "sayac_kaynak")}, sort_keys=True)
+                == json.dumps({k: v for k, v in p5_.items() if k not in ("surum", "sayac_kaynak")}, sort_keys=True)
+                and json.dumps(p6_["sayac_kaynak"], sort_keys=True)
+                == json.dumps({k: v for k, v in p5_["sayac_kaynak"].items() if k != "robot"}, sort_keys=True),
+                (sorted(p5_["sayac_kaynak"]), sorted(p6_["sayac_kaynak"])))
+        kontrol("K74·2 · sürüm 6 paketi kapıdan geçer, metinde yasak iz 0", paket_kapisi(p6_) is True)
+
+        def bozuk(**ek):
+            x = json.loads(json.dumps(s14))
+            for k_, f_ in ek.items():
+                f_(x[k_])
+            return x
+        kirmizi_rol = (("çift sayım (fisli_isci +1)", bozuk(robot_kirilim=lambda o: o["fisli_isci"].update(cagri=o["fisli_isci"]["cagri"] + 1))),
+                       ("fark ≠ 0", bozuk(rol_kontrol=lambda o: o.update(fark=1, cagri_defter=o["cagri_defter"] + 1))),
+                       ("eksik kova (sınıflanmadı)", bozuk(rol=lambda o: o.pop("siniflanmadi"))),
+                       ("çağrılı > döküm", bozuk(rol=lambda o: o["sef"].update(dokum_cagrili=o["sef"]["dokum"] + 1))),
+                       ("rol > birim.cagri", bozuk(birim=lambda o: o.update(cagri=1))))
+        dusen = [(ad, paket(x, _a14, t14.db, an, {"rol": {}})) for ad, x in kirmizi_rol[:4]]
+        kontrol("K74·2 · KIRMIZI · tutarsız rol (çift sayım · fark · eksik kova · çağrılı > döküm) GÖNDERİLMEZ: paket sürüm 5'e düşer, "
+                "sayaç akar, 0 yazılmaz", all(q_["surum"] == 5 and "rol" not in q_ and q_["sayac"] == p5_["sayac"] for _, q_ in dusen)
+                and all(rol_paketi(x, x["birim"])[1] for _, x in kirmizi_rol), [(ad, q_["surum"]) for ad, q_ in dusen])
+        kontrol("K74·2 · rolsüz sayaç (döküm okunmadı) + okuyucuda rol: sürüm 5, rol {} uydurulmaz",
+                paket({k: v for k, v in s14.items() if k not in ROL_PAKET}, _a14, t14.db, an, {"rol": {}})["surum"] == 5)
+        elle = []
+        for ad, f_ in (("kaynak.robot'lu sürüm 6", lambda q_: q_["sayac_kaynak"].update(robot={"cagri": 0})),
+                       ("çift sayımlı sürüm 6", lambda q_: q_["robot_kirilim"]["alt_ajan"].update(cagri=q_["robot_kirilim"]["alt_ajan"]["cagri"] + 1)),
+                       ("rolsüz sürüm 6", lambda q_: q_.pop("rol")),
+                       ("rollü sürüm 5", lambda q_: q_.update(surum=5)),
+                       ("tanınmayan sürüm 7", lambda q_: q_.update(surum=7)),
+                       ("rol kovasında yol", lambda q_: q_["rol"].update({"/Users/ali/gizli": q_["rol"].pop("insan")}))):
+            q_ = json.loads(json.dumps(p6_))
+            f_(q_)
+            try:
+                paket_kapisi(q_)
+                elle.append(ad)
+            except SayacDurdu:
+                pass
+        kontrol("K74·2 · KIRMIZI · elle bozulmuş sürüm 6 paketi (6 örnek) kapıda DURUR (ağa çıkmaz)", not elle, elle)
         t14.db.close()
         (mt2 / "local_2.json").write_text(json.dumps({"cliSessionId": RC, "title": "LOCAL · sonradan işçi", "sessionId": "local_2"}),
                                           encoding="utf-8")
@@ -2903,13 +2995,19 @@ def main(argv):
         else:
             p = paket(s, a, t.db, t.simdi, uzak)
             durum, govde = gonder(p)
-            print("sayaç gönderildi · yazıcı %d (%s) · %d birim · %d dakika satırı → %d · %s" % (
-                YAZICI, neden, len(p["sayac"]), len(p["dakika"]), durum, govde[:160]))
+            print("sayaç gönderildi · yazıcı %d (%s) · %d birim · %d dakika satırı%s → %d · %s" % (
+                p["surum"], neden, len(p["sayac"]), len(p["dakika"]),
+                " · rol robot %d çağrı" % p["rol"]["robot"]["cagri"] if "rol" in p else " · rol GÖNDERİLMEDİ (%s)" % (
+                    rol_paketi(s, p["sayac"])[1] if isinstance(uzak.get("rol"), dict) else "okuyucuda rol yok"),
+                durum, govde[:160]))
     if "--kuru" in argv:
         if "--json" in argv:
             # "canli" yalnız bu çıktıda (yerel): ps hesap başına (ad yok) · sınıf ölçümlerinin nedeni ve ayrıntısı. Yayına giden paket
             # ve anlik.json'da yalnız sınıf kodu + sayı + ölçülemeyen sınıfların kodu.
+            # paket_v6: okuyucu "rol" taşısaydı (0104 canlıda) gidecek sürüm 6 paketi; ağ yok (yoklama yapılmaz). Rol kapıdan
+            # geçmezse sürüm 5 basılır, nedeni rol_neden'de.
             print(json.dumps({"sayac": s, "anlik": a, "paket": paket(s, a, t.db, t.simdi),
+                              "paket_v6": paket(s, a, t.db, t.simdi, {"rol": {}}), "rol_neden": rol_paketi(s, s["birim"])[1],
                               "canli": dict(t.canli or {}, kosan_dokum=t.not_.get("kosan_dokum"))}, ensure_ascii=False, indent=1))
         else:
             print(ozet_metni(t, s, a))

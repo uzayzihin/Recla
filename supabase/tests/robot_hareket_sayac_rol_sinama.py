@@ -285,6 +285,26 @@ def main():
         rc, _, e = psql(sql, db, "service_role")
         kontrol("service_role bile: %s REDDEDİLİR" % ad, rc != 0 and tablo() == t1, e[:120])
 
+    # toplayıcının KENDİ sürüm 6 paketi (hareket_sayac.paket, sahte kökler): okuyucu "rol" taşıyor → sürüm 6; yazıcı kabul eder
+    if hasattr(HSY, "YAZICI_ROL"):
+        kur(YALITIK + "g", ONCEKI + (MIG0104,))
+        t_, s_, a_ = HSY.tur_kos(dt.datetime.now(dt.timezone.utc).replace(microsecond=0) - dt.timedelta(minutes=1))
+        uzak = json.loads(psql("select robot_hareket_sayac_oku();", YALITIK + "g", "anon")[1])
+        g6 = HSY.paket(s_, a_, t_.db, t_.simdi, uzak)
+        g5 = HSY.paket(s_, a_, t_.db, t_.simdi, {k: v for k, v in uzak.items() if k != "rol"})
+        t_.db.close()
+        kontrol("toplayıcı paket(): boş okuyucu \"rol\": {} taşıyor → sürüm %d; rol anahtarı yoksa sürüm %d" % (g6["surum"], g5["surum"]),
+                g6["surum"] == 6 and g5["surum"] == 5 and "rol" not in g5 and "robot" not in g6["sayac_kaynak"], (g6["surum"], g5["surum"]))
+        rc, out, e = yaz(g6, YALITIK + "g")
+        c = json.loads(out) if rc == 0 else {}
+        o6 = json.loads(psql("select robot_hareket_sayac_oku();", YALITIK + "g", "anon")[1]) if rc == 0 else {}
+        kontrol("toplayıcının sürüm 6 paketi 0104 yazıcısından geçer (rol_yazildi) · okuyucu.rol = paket.rol · kaynak.robot yok",
+                rc == 0 and c.get("surum") == 6 and c.get("rol_yazildi") is True and o6.get("rol") == g6["rol"]
+                and o6.get("robot_kirilim") == g6["robot_kirilim"] and o6.get("rol_kontrol") == g6["rol_kontrol"]
+                and "robot" not in o6.get("kaynak", {}) and o6.get("birim") == g6["sayac"], (out + e)[:300])
+        kontrol("okuyucu çıktısı toplayıcının sayac_kapisi'ndan geçer (yayın yeniden ek yüksek su kaynağı)",
+                HSY.sayac_kaynagi({x: o6[x] for x in o6 if x not in ("yazici", "guncellendi")}, "uzak") is not None)
+
     # eski sürümler değişmeden
     rc, out, e = yaz({"surum": 4, "sv": 1, "satirlar": [], "kaynaklar": {"git": {"durum": "okundu", "satir": 0}},
                       "siniflar": [["oturum", "aaaaaaaa", "2026-09-28", "H3", "", 7]]}, db)
