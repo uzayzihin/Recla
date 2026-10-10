@@ -875,3 +875,29 @@ html:root:root:root .m-log-son{margin-top:32px}
 @media screen and (min-width:992px){.m-sayfa-ana .m-alt-sutunlar{grid-template-columns:repeat(4,1fr)}}
 .m-sayfa-ana .m-alt-marka-alt{margin:var(--m-b-1) 0 0;font:400 var(--m-t-kucuk) var(--m-sans);color:var(--m-bulut)}
 .m-sayfa-ana .m-alt-imza p{margin:0;font:400 var(--m-t-kucuk) var(--m-sans);color:var(--m-bulut)}
+
+/* ══ Sprint 0 · 10 Eki 2026 (fiş 20261010-0503 · Fable eleştirisi §1 #8 #10 · HİZALA: dokunma kutusu ≥44 px · BİRLEŞTİR: Kaynak İzi etiketi · EN "önce" bloğu) ══
+   Yalnız ana sayfa (.m-sayfa-ana). Yazı tipi, boy ve renk jetonları değişmez; yalnız kutular büyür (kullanıcı 7 Eki "%99'u mobilden"; 44 px [TÜRETİLDİ], iOS HIG).
+   Çip: görünen pastil aynı 15 px (::before), öğenin kendi kutusu 44 px (kullanıcı 8 Eki: kodlar görünür kalır, parıltı pastilde). */
+.m-sayfa-ana .m-marka{min-width:44px;min-height:44px}                                                        /* logo bağı 22→44 geniş; üçgen yerinde */
+.m-sayfa-ana .m-hamburger{width:44px;padding:0 10px;margin-right:-10px;box-sizing:border-box}               /* ≡ 24→44 geniş; çizgiler yerinde */
+.m-sayfa-ana .m-hero-alt .m-hero-dugme{min-height:44px;padding-top:14px;padding-bottom:14px}                /* ana CTA 36→44 */
+.m-sayfa-ana .m-dugme-kap{min-height:44px;padding-top:12px;padding-bottom:12px}                             /* "Vakayı gör" 36→44 (kart + "önce") */
+.m-sayfa-ana .m-kiz{display:inline}
+.m-sayfa-ana .m-kiz-etiket{font:400 var(--m-t-etiket) var(--m-sans);letter-spacing:.04em;color:var(--m-soluk);white-space:nowrap}
+.m-sayfa-ana .m-kart code.k{display:inline-block;line-height:15px;padding:14.5px 6px;margin:-14.5px 0;background:transparent;isolation:isolate;vertical-align:baseline}
+.m-sayfa-ana .m-kart code.k::before{content:"";position:absolute;left:0;right:0;top:14.5px;bottom:14.5px;z-index:-1;border-radius:6px;background:var(--cip)}
+.m-sayfa-ana .m-kart code.k:hover::before,.m-sayfa-ana .m-kart code.k:focus::before,.m-sayfa-ana .m-kart code.k.acik::before{background:var(--cip2)}
+.m-sayfa-ana .m-kart code.k.soz::before{background:var(--vurgu-acik)}
+@media (prefers-reduced-motion:no-preference){.m-sayfa-ana .m-kart code.k.nabiz{animation:none}.m-sayfa-ana .m-kart code.k.nabiz::before{animation:k-nabiz 1.3s ease-out 1}}
+.m-sayfa-ana .m-kart-acik-alt a{display:inline-block;padding:11px 0;margin:-11px 0}                          /* Recla Beyni bağı 19→44 */
+.m-sayfa-ana .m-alt-oge{padding:0}
+.m-sayfa-ana .m-alt-bag{display:flex;align-items:center;min-height:44px}                                     /* alt bilgi bağları 16→44 satır */
+.m-sayfa-ana .m-alt-dil .dil button{min-width:44px;min-height:44px;text-align:left}                        /* TR/EN 24→44 */
+.m-sayfa-ana .m-sosyal{min-width:44px;min-height:44px;align-items:center;justify-content:center;margin:-12px} /* simgeler 20→44 kutu, yerinde */
+html.m-sayfa-ana[lang="en"] .m-once-ornek{display:none}                                                      /* EN'de "önce" bloğu: EN karşılığı yok (SM copy SONUC §Açık 3) → basılmaz */
+.m-sayfa-ana .m-alt-bag{min-width:44px}                                                                     /* kısa bağ metinleri (Vaka · site · KVKK …) 20-42→44 geniş */
+.m-sayfa-ana .m-alt-marka{display:inline-flex;align-items:center;min-height:44px}                          /* alt bilgi logosu 32→44 */
+.m-sayfa-ana .m-baglar-liste a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}      /* masaüstü menü bağları 20→44 */
+.m-sayfa-ana .m-kiz{display:inline-block;white-space:nowrap;max-width:100%}                                  /* etiket + çipler tek parça (satır içinde bölünmez) */
+@media screen and (min-width:992px){.m-sayfa-ana .m-kartlar{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}} /* kusur #5: 2 kart → 2 sütun (boş üçüncü sütun 0) · tabanlar ve düğmeler aynı çizgide (boşluğu .m-kart-bosluk alır) */

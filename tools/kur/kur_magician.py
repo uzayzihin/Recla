@@ -231,9 +231,12 @@ def gsap_betikleri():
 # Kart 3 "Ay-be-ay" yazmaz: kartın SÜRE değeri zaten o (tekrar 0). Uzunluklar 1024·1280·1440'ta üç kartın düğmesi aynı çizgide olacak biçimde WebKit'te ölçülerek seçildi (rozetli 3. kart bir satır kısa).
 # Kalkan ayrıntı (kart 2 vaka paragrafı k112, kart 3 GEO paragrafı k118, ayda bir tek sayfalık özet) sitede /m/cevap fiyat sayfasında ve
 # kartın "Vakayı gör" düğmesinde duruyor. Sözlük değeri aynı anahtarda değişir (TR + EN), kart dışı kullanım 0.
+# ── Sprint 0 (fiş 20261010-0503 · Fable eleştirisi §1 · K80′: motor çıktısından önce YENİ CÜMLE 0 — yalnız kaldır/daralt/hizala/birleştir) ──
+KART_BASILAN = 2   # kusur #5 KALDIR: üçüncü kademe (k116 "Aylık Abonelik" · k115 "profesyonel" · k114 "Sürekli ürün") basılmaz; plan :834 "one strong offer, not a menu" · G32 ürün/SaaS dili 0
+KIZ_ETIKET = ("Kaynak İzi", "Source Trail")   # kusur #10 BİRLEŞTİR: çiplerin önünde tek etiket + ölçülmüş çip sayısı (canlı çipin title metni; EN balon sözü)
 KART_GOVDE = [
-    ("k107", "Ücretsiz görüşmede, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı yazılır. Bir firma için bir kez; yükümlülük yok. Ücret ilk proje ya da abonelikle başlar.",
-     "A free call that writes down the scope for measuring whether your name comes up in AI answers. Once per firm; no obligation. Charges begin with the first project or the subscription.",
+    ("k107", "Ücretsiz görüşmede, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı yazılır. Bir firma için bir kez; yükümlülük yok.",
+     "A free call that writes down the scope for measuring whether your name comes up in AI answers. Once per firm; no obligation.",
      ["y7Od6Ha0", "Bodmxk4H"]),
     ("k111", "Parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
      "The one project that brings in money: a landing page with its ad, a booking page, or map visibility. Included: setup, measurement, a weekly three-line report, seven days of fixes.",
@@ -286,7 +289,8 @@ def bas_html(p, t):
     sure_deger = ["on beş dakika", "Otuz Günlük", "Ay-be-ay"]
     if 'href="/vaka/recla-geo"' not in t:
         raise Dur("/vaka/recla-geo bağı yok")
-    dugme = ['<a href="/vaka/recla-geo">', bag_bul(t, "vaka sayfasında"), bag_bul(t, "Vakayı gör")]
+    zincir = bag_bul(t, "vaka sayfasında")   # Sprint 0 kusur #4/#8 DARALT: üç kart tek hedefe — tek sonuçlu vaka /vaka/zincir (kullanıcı 29 Eyl "killer case bu zincir olacak")
+    dugme = [zincir, zincir, zincir]
     dugme_metin = ["Vakayı gör", "Vakayı gör", "Vakayı gör"]   # sayfadaki mevcut kısa bağ metni
     kartlar = []
     for n, k in enumerate(kart_html):
@@ -309,11 +313,11 @@ def bas_html(p, t):
     <div class="m-kart-bosluk"></div>
     <ul class="m-meta">
       <li><div class="m-meta-ad">SÜRE</div><div class="m-meta-deger">{sure_deger[n]}</div></li>
-      <li><div class="m-meta-ad">TÜR</div><div class="m-meta-deger">{tur_ic}</div></li>
     </ul>
     <div class="m-dugme-sar"><div class="m-dugme-kap m-dugme-koyu"><div class="m-dugme-metin">{dugme_metin[n]}</div>{OK_SVG}<a class="m-kaplayan" href="{href(dugme[n])}"><span class="m-gizli">{dugme_metin[n]}</span></a></div></div>
   </div>
 </div>""")
+    kartlar = kartlar[:KART_BASILAN]   # Sprint 0 kusur #5
     # liste: "Robotların kaydını oku" + 6 kayıt satırı (başlık + gri kategori)
     kanit = p["kanit"]
     h2_kanit = oge(kanit, r"<h2\b")
@@ -378,7 +382,7 @@ def bas_html(p, t):
     for g in metin_gruplari:
         m_b = re.match(r"\s*<b>(.*?)</b>\s*(.*)$", ic(g), re.S)
         if m_b:
-            if re.sub(r"<[^>]+>", "", m_b.group(1)).strip() == "Robotlar":
+            if re.sub(r"<[^>]+>", "", m_b.group(1)).strip() in ("Robotlar", "Okumadan çıkanlar"):   # Sprint 0 kusur #9/#10: "Okumadan çıkanlar · 511 kaynak kaydı, iki alanın müfredatı · 175 kart" kalkar
                 continue
             govde_g = re.sub(r'\s*<a\b[^>]*href="/robots"[^>]*>.*?</a>', "", m_b.group(2).strip(), flags=re.S)
             metin_html += f'<section class="m-alt-grup"><h3 class="m-alt-bas">{m_b.group(1)}</h3><ul class="m-alt-liste"><li class="m-alt-oge m-alt-metin">{govde_g}</li></ul></section>'
@@ -386,6 +390,7 @@ def bas_html(p, t):
             dip_metin.append(ic(g).strip())
     def alt_li(a):
         return f'<li class="m-alt-oge"><a href="{href(a)}" class="m-alt-bag"><div class="m-alt-metin">{ic_metin(a)}</div></a></li>'
+    gruplar = [(alt_bas_daralt(b_), bg) for b_, bg in gruplar]   # Sprint 0 kusur #10 iç dil
     gruplar[0] = (gruplar[0][0], list(gruplar[0][1]) + [yatirim] + [re.sub(r"<small>.*?</small>", "", geo_bag, flags=re.S)])   # #7: GEO robotu menüden alt bilgiye   # "Recla'ya yatırım" bir site sayfası bağı → site haritası listesinin sonu (yeni başlık metni yok)
     grup_html = "".join(f'<section class="m-alt-grup"><h3 class="m-alt-bas">{bas_}</h3><ul class="m-alt-liste">{"".join(alt_li(x) for x in bg)}</ul></section>' for bas_, bg in gruplar[:3])   # Y3: "Sosyal" grubu yok, simgeler kalır
     sosyal = ""
@@ -485,17 +490,13 @@ def bas_html(p, t):
     <div class="m-kartlar">{"".join(kartlar)}</div>
   </section>
   {beyin_kart(p)}
-  <section class="m-kap m-liste-bolum">
-    <div class="m-liste-izgara">
-      <div class="m-liste-bas"><h2 class="bas">{misyon_ilk}</h2><h2 class="m-bos-h2">&zwj;</h2></div>
-      <div class="m-satirlar">{"".join(satirlar)}</div>
-    </div>
-  </section>
+  <!-- Sprint 0 (10 Eki, fiş 20261010-0503 · kusur #6): "Recla gerçekte Stratejik Nişan alıyor." tanım bloğu (k76 h2 + boş h2 + 6 açıklamasız bağ)
+       basılmaz; tanım K80′ motor çıktısıyla gelir. Önceki hâl: git 3df0e488 m/index.html .m-liste-bolum -->
   {ekler}
 </main>
 <footer class="m-alt">
   <nav class="m-kap m-alt-izgara" aria-label="Alt bilgi">
-    <div class="m-alt-logo"><a class="m-alt-marka m-ucgen" href="/m/" aria-label="Recla">{UCGEN}</a><p class="m-alt-marka-alt">{ic(p["marka_alt"])}</p></div>
+    <div class="m-alt-logo"><a class="m-alt-marka m-ucgen" href="/m/" aria-label="Recla">{UCGEN}</a></div>
     <div class="m-alt-sutunlar"><section class="m-alt-grup-kap">{grup_html}{metin_html}</section></div>
     <div class="m-alt-dip"><small class="m-alt-telif">{" · ".join(dip_metin + kucukler)}</small><div class="m-alt-imza">{imza}</div><div class="m-alt-dil">{p["dil"]}</div><div class="m-alt-sosyal">{sosyal}<span class="m-sosyal m-eksik" hidden title="YouTube karşılığı yok">████</span></div></div>
   </nav>
@@ -1319,7 +1320,9 @@ def teshis_hedef(h):
 ONAYLI_METIN = {("m/yatirimci/index.html", "k1"): "Stratejik Nişan'la gerçeğe dokunuyoruz.",
                 # şef fişi (c) · SM yazarı önerisi 8 Eki 23:4x, birebir Bilinc/orkestra/31-RECLA-NEDIR.md:66 (kullanıcının kanonik tanımı): ana sayfa
                 # satır listesi başlığı (h2). 31-RECLA-NEDIR'de İngilizce satır yok → EN eski kalır.
-                ("m/index.html", "k76"): "Recla gerçekte Stratejik Nişan alıyor."}
+                # Sprint 0 (10 Eki, kusur #6): ("m/index.html", "k76") kaydı kalktı — tanım/liste bölümü ana sayfada basılmıyor (K80′ bekliyor);
+                # cümle kullanıcının kanonik tanımı (31-RECLA-NEDIR.md:66), motor çıktısıyla geri gelebilir.
+                }
 
 
 # /m/yatirimci çağrısı (kullanıcı onayı 8 Eki ~11:0x "2. uygun" · şef fişi · kaynak 20261008-SM-DUGME-TAKVIM-SONUC.md:58 · :69-75 · :254 VD3XtFoP
@@ -1351,7 +1354,7 @@ def yatirimci_cagri(h):
     if len(re.findall(r'<a\b[^>]*href="mailto:', h)) != n0 - len(YATIRIMCI_KALKAN):
         raise Dur("yatırımcı mailto sayısı beklenmedik")
     i = h.index("</h1>", h.index('<section class="hero hero-y"')) + len("</h1>")
-    h = h[:i] + f'<p class="m-yat-veri">{YATIRIMCI_VERI}</p>' + cagri + h[i:]
+    h = h[:i] + cagri + h[i:]   # Sprint 0 kusur #9 (K74·2): YATIRIMCI_VERI ("2108 robotluk kadro · 711 kayıt · 5 Ekim 2026") bağlanamayan sayı → basılmaz
     son = h.rindex("</div>", 0, h.index("</main>"))   # .m-ek-kap kapanışı → sayfa sonu
     return h[:son] + f'<section class="m-yat-son">{cagri}</section>' + h[son:]
 
@@ -2148,8 +2151,8 @@ def marka_ld(h, hedef):
 PARA_SORU = ("Reklama ya da teklife verdiğin para boşa mı gidiyor?", "Is the money you put into ads or offers going to waste?")
 # SM ek fişi 9 Eki (aynı SONUC § Ek): hero cümlesi (k12) soru satırıyla tek metin — "bulur, kapatır ve her talebe geri döner" ölçülmemiş vaat →
 # "bakar"; "ilk adım" çıktı (teşhisten önce üyelik var); "on beş dakikalık" kalır (cal.com teshis-15dk ölçülü)
-HERO_K12 = ("Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar. Sonrası aydan aya abonelik.",
-            "Recla first looks, in a free fifteen-minute diagnosis, at the step where your money and incoming requests get lost. After that, a month-to-month subscription.")
+HERO_K12 = ("Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.",
+            "Recla first looks, in a free fifteen-minute diagnosis, at the step where your money and incoming requests get lost.")
 
 
 def para_soru(h, hedef):
@@ -2187,6 +2190,75 @@ def cubuk_etiket(h):
     return h
 
 
+def alt_bas_daralt(bas_):
+    """Sprint 0 kusur #10 (iç dil): alt bilgi grubu "Klavyenin hikâyeleri: robotların koşu kayıtları" → yalnız ikinci yarı, baş harf büyük (k177s).
+    Yeni metin 0: sözlük değeri sozluk_turet'te k177'den aynı kuralla türetilir (k38s örneği)."""
+    m = re.search(r'<span data-i18n="k177">Klavyenin hikâyeleri: (\S)([^<]*)</span>', bas_)
+    if not m:
+        return bas_
+    return bas_[:m.start()] + f'<span data-i18n="k177s">{m.group(1).upper()}{m.group(2)}</span>' + bas_[m.end():]
+
+
+def sozluk_turet(h):
+    """türetilmiş sözlük anahtarları (yeni metin 0): k177s = k177 değerinin ": " sonrası, baş harf büyük (TR/EN) · kizN = KIZ_ETIKET + " · N"."""
+    if "var TR=" not in h:
+        return h
+    tr, i, son = _json_al(h, "var TR=")
+    en, son_en = json.JSONDecoder().raw_decode(h, son + len(", EN="))
+    degisti = False
+    aktif = 'data-i18n="k177s"' in h
+    if aktif or 'data-i18n-ana="k177s"' in h:
+        if tr.get("k177", "").startswith("Klavyenin hikâyeleri: "):   # ana sayfa sözlüğü; ek üreteç sayfalarının kendi sözlüğünde k177 başka anahtar (alt bilgi orada etkisiz)
+            for d in (tr, en):
+                v = d.get("k177", "")
+                if ": " not in v:
+                    raise Dur("k177 değeri ': ' içermiyor")
+                kuyruk = v.split(": ", 1)[1]
+                d["k177s"] = kuyruk[:1].upper() + kuyruk[1:]
+            degisti = True
+        elif aktif:
+            raise Dur("k177s etkin ama sözlükte k177 alt bilgi başlığı değil")
+    for m in re.finditer(r'data-i18n="(kiz\d+)">[^<]*· (\d+)</span>', h):
+        tr[m.group(1)] = f"{KIZ_ETIKET[0]} · {m.group(2)}"; en[m.group(1)] = f"{KIZ_ETIKET[1]} · {m.group(2)}"; degisti = True
+    if not degisti:
+        return h
+    return h[:i] + json.dumps(tr, ensure_ascii=False) + ", EN=" + json.dumps(en, ensure_ascii=False) + h[son_en:]
+
+
+def kiz_etiket(h, hedef):
+    """Sprint 0 kusur #10 BİRLEŞTİR: kart paragrafının sonundaki çiplerin önüne tek "Kaynak İzi · N" etiketi (N = paragrafın çip sayısı, ölçülür);
+    çipler yerinde ve görünür kalır (kullanıcı 8 Eki "kaynak kodlarını görmek istiyorum"), dokunma kutuları CSS'te ≥44 px."""
+    if hedef != "m/index.html":
+        return h
+    n = [0]
+    def deg(m):
+        cipler = re.findall(r'<code class="k">[^<]+</code>', m.group(2))
+        if not cipler:
+            return m.group(0)
+        n[0] += 1
+        return m.group(1) + f' <span class="m-kiz"><span class="m-kiz-etiket" data-i18n="kiz{n[0]}">{KIZ_ETIKET[0]} · {len(cipler)}</span> ' + " ".join(cipler) + "</span></p>"
+    h2 = re.sub(r'(<p class="m-kart-p"><span data-i18n="k\d+">[^<]*</span>)((?:\s*<code class="k">[^<]+</code>)+)</p>', deg, h)
+    if n[0] != KART_BASILAN:
+        raise Dur(f"Kaynak İzi etiketi {n[0]} kartta (beklenen {KART_BASILAN})")
+    return h2
+
+
+def tek_cta(h, hedef):
+    """Sprint 0 kusur #8 KALDIR: ana sayfada aynı CTA'nın kopyaları (çubuk düğmesi · menü üstü kopya · menü altı Giriş · sağ alt sohbet düğmesi)
+    basılmaz; tek CTA hero'da (12-MAGICIAN #3). Alt sayfalara dokunulmaz (hero düğmeleri yok)."""
+    if hedef != "m/index.html":
+        return h
+    for ad, desen in (("çubuk CTA", r'<a class="m-dugme m-dugme-koyu m-cubuk-cta" href="[^"]*">.*?</a>'),
+                      ("menü üstü CTA", r'\s*<div class="m-menu-ust">.*?</div>'),
+                      ("menü altı Giriş", r'\s*<div class="m-menu-alt">.*?</div>'),
+                      ("sohbet düğmesi", r'\n?<a class="sohbet-dugmesi"[^>]*>.*?</a>')):
+        n = len(re.findall(desen, h, flags=re.S))
+        if n != 1:
+            raise Dur(f"tek CTA: {ad} {n} kez (1 olmalı)")
+        h = re.sub(desen, "", h, count=1, flags=re.S)
+    return h
+
+
 def son_adim(h, hedef):
     """iki üretecin ortak son adımı (sırası önemli): gövde künyesi · onaylı metin · vaat · sohbet · teşhis hedefi · düğme metni · hız."""
     h = govde_kunye(h, hedef)
@@ -2197,6 +2269,8 @@ def son_adim(h, hedef):
     h = teshis_hedef(h)
     h = dugme_metin(h)
     h = cubuk_etiket(h)
+    h = kiz_etiket(h, hedef)
+    h = sozluk_turet(h)
     h = log_kanit(h, hedef)
     h = kalici_capa_html(h) if hedef == "m/robots/kadro/index.html" else h
     h = cagri_ara(h, hedef) if hedef not in KITLE_DISI else h
@@ -2208,6 +2282,7 @@ def son_adim(h, hedef):
     h = marka_ld(h, hedef)
     h = ad_kaldir(h, hedef)
     h = ad_donustur(h, hedef)
+    h = tek_cta(h, hedef)
     return hizlandir(h)
 
 
@@ -2467,8 +2542,9 @@ def a_duzeni(tam):
         kat = f'<div class="m-satir-alt"><div class="m-satir-kat">{ust.group(1)}</div></div>' if ust else ""
         return f'<div class="m-satir"><h3 class="m-satir-bas">{ad}</h3>{kat}<a class="m-kaplayan" href="/m/{TASINAN_SAYFA.get(yol, yol)}/" aria-label="{html_mod.escape(duz)}"></a></div>'
     satirlar = "".join(satir(y, k) for y, k, _ in ALT_SAYFALAR if k)
-    eski = oge(ana, r'<div class="m-satirlar"')
-    ana = ana.replace(eski, f'<div class="m-satirlar">{satirlar}</div>', 1)
+    if '<div class="m-satirlar"' in ana:   # Sprint 0: tanım/liste bölümü ana sayfadan kalktı (kusur #6)
+        eski = oge(ana, r'<div class="m-satirlar"')
+        ana = ana.replace(eski, f'<div class="m-satirlar">{satirlar}</div>', 1)
     # alt sayfa kabuğu: ana sayfanın <main> içi yerine taşınan bölümler
     ana_main = oge(tam, r'<main class="m-ana"')
     kabuk_bas, kabuk_son = tam.split(ana_main, 1)
