@@ -1,0 +1,202 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Teşhis paneli · prototip</title>
+<style>
+/* Jeton değerleri claude.ai mobil web ölçüsünden (assets/magician-app.css :9-27 ile AYNI DEĞERLER, dosyaya dokunulmadı).
+   Ayrı önek (--p-) → /app'e taşınırsa --a- ile birebir eşleşir. Tek iPhone sistem fontu. */
+:root{--p-sans:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--p-zemin:#fcfcfb;--p-cekmece:#fafaf9;--p-yuzey:#fff;--p-metin:#0b0b0b;--p-ikincil:#52514e;--p-soluk:#898781;--p-cizgi:rgba(11,11,11,.1);--p-alfa1:rgba(11,11,11,.05);--p-secili:#edece8;--p-ustune:#f0efec;--p-kil:#d97757;--p-koyu:#0b0b0b;--p-koyu-yazi:#fff;--p-halka:0 0 0 .5px rgba(11,11,11,.12),0 1px 2px rgba(11,11,11,.04),0 4px 20px rgba(11,11,11,.05);--p-golge:0 8px 24px #0000001f,0 2px 6px #00000014;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--p-zemin:#151515;--p-cekmece:#111;--p-yuzey:#1a1a19;--p-metin:#f0efec;--p-ikincil:#c3c2b7;--p-soluk:#898781;--p-cizgi:rgba(255,255,255,.1);--p-alfa1:rgba(255,255,255,.05);--p-secili:rgba(255,255,255,.15);--p-ustune:rgba(255,255,255,.075);--p-koyu:#f0efec;--p-koyu-yazi:#0b0b0b;--p-halka:0 0 0 .5px rgba(255,255,255,.12),0 4px 20px rgba(0,0,0,.3);--p-golge:0 8px 24px #00000052,0 2px 6px #0003;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--p-zemin);color:var(--p-metin);font:400 15px/20px var(--p-sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+.test{background:var(--p-alfa1);color:var(--p-ikincil);font:400 12px/16px var(--p-sans);text-align:center;padding:6px 12px}
+.ust{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;height:48px;padding:0 8px;background:var(--p-zemin);border-bottom:1px solid var(--p-cizgi)}
+.ikon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;color:var(--p-ikincil)}
+.ikon:active,.satir:active{background:var(--p-ustune)}
+.ust h1{flex:1;min-width:0;font:600 15px/20px var(--p-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.rozet{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:99px;background:var(--p-secili);color:var(--p-ikincil);font:500 12px/16px var(--p-sans);white-space:nowrap}
+.rozet.kil{background:color-mix(in srgb,var(--p-kil) 16%,transparent);color:var(--p-kil)}
+.duzen{display:flex;min-height:calc(100dvh - 76px)}
+.cekmece{position:fixed;inset:0 auto 0 0;width:min(300px,85vw);z-index:10;background:var(--p-cekmece);transform:translateX(-102%);transition:transform .3s cubic-bezier(.165,.84,.44,1);padding:8px;overflow-y:auto;box-shadow:var(--p-golge)}
+.cekmece.acik{transform:none}
+.perde{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.25)}
+.cekmece .bas{font:400 12px/16px var(--p-sans);color:var(--p-soluk);padding:16px 12px 4px}
+.satir{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:8px;text-align:left;color:var(--p-metin);text-decoration:none}
+.satir[aria-current="page"]{background:var(--p-secili)}
+@media (min-width:1024px){.cekmece{position:sticky;top:48px;height:calc(100dvh - 76px);transform:none;box-shadow:none;border-right:1px solid var(--p-cizgi);flex:none;width:260px}.perde,.ac-dugme{display:none!important}}
+main{flex:1;min-width:0;padding:16px 16px 48px;max-width:1080px;margin:0 auto;width:100%}
+.baslik{font:400 22px/28px var(--p-sans);margin:4px 0 16px}
+.kart{background:var(--p-yuzey);border-radius:16px;box-shadow:var(--p-halka);padding:14px 16px}
+.izgara{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.sayi{font:600 22px/28px var(--p-sans);margin-top:4px}
+.etiket{font:400 13px/18px var(--p-sans);color:var(--p-ikincil)}
+.aciklama{font:400 12px/16px var(--p-sans);color:var(--p-soluk);margin-top:4px}
+.bolum{margin-top:24px}
+.bolum h2{font:600 15px/20px var(--p-sans);margin-bottom:8px}
+.liste .oge{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 4px;border-bottom:1px solid var(--p-cizgi)}
+.liste .oge:last-child{border-bottom:0}
+.oge .ana{flex:1;min-width:0}
+.oge .ana b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suzgec{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.suzgec select,.form input,.form select{min-height:44px;border:1px solid var(--p-cizgi);border-radius:10px;background:var(--p-yuzey);padding:0 12px}
+.tablo-kap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:16px;box-shadow:var(--p-halka);background:var(--p-yuzey)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:0 12px;height:48px;border-bottom:1px solid var(--p-cizgi);white-space:nowrap}
+th button{min-height:44px;font-weight:600;color:var(--p-ikincil)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--p-ustune)}
+.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--p-koyu);color:var(--p-koyu-yazi);font-weight:600}
+.dugme.ikincil{background:var(--p-secili);color:var(--p-metin)}
+.dugme[disabled]{opacity:.4;cursor:not-allowed}
+.form{display:grid;gap:12px;max-width:420px}
+.form label{display:grid;gap:4px;font:500 13px/18px var(--p-sans);color:var(--p-ikincil)}
+.modal{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.3)}
+.modal .kart{width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+@media (min-width:768px){.modal{align-items:center}.modal .kart{border-radius:16px}}
+.modal h3{font:600 17px/22px var(--p-sans);margin-bottom:12px}
+.ozellik{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-bottom:16px}
+.ozellik dt{color:var(--p-soluk)}.ozellik dd{margin:0}
+.hafta{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.gun h3{font:600 13px/18px var(--p-sans);color:var(--p-ikincil);margin-bottom:6px}
+.yuva{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:56px;padding:8px 12px;border-radius:12px;background:var(--p-yuzey);box-shadow:var(--p-halka);margin-bottom:8px;text-align:left}
+.yuva[disabled]{opacity:.45}
+.kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.sutun{flex:0 0 260px;scroll-snap-align:start;background:var(--p-alfa1);border-radius:16px;padding:10px}
+.sutun h3{font:600 13px/18px var(--p-sans);color:var(--p-ikincil);padding:4px 6px 8px;display:flex;justify-content:space-between}
+.kk{background:var(--p-yuzey);border-radius:12px;box-shadow:var(--p-halka);padding:10px 12px;margin-bottom:8px}
+.kk .alt{display:flex;gap:4px;margin-top:8px}
+.kk .alt button{min-width:44px;min-height:44px;border-radius:8px;background:var(--p-secili)}
+.bos{color:var(--p-soluk);font:400 13px/18px var(--p-sans);padding:8px 6px}
+.not{font:400 12px/16px var(--p-sans);color:var(--p-soluk);margin-top:16px}
+</style></head><body>
+<div class="test">Yerel prototip · /app dışı · TEST verisi (yerel Postgres) · yayın yok · metin ████ = SM yazım süreci</div>
+<header class="ust">
+  <button class="ikon ac-dugme" id="ac" aria-label="Menü" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <h1 id="ust-baslik">Teşhis paneli</h1>
+  <label class="etiket" style="display:flex;align-items:center;gap:6px">Rol (TEST)
+    <select id="rol" aria-label="Rol (TEST)" style="min-height:44px;border:1px solid var(--p-cizgi);border-radius:10px;background:var(--p-yuzey);padding:0 8px">
+      <option value="anon">Giriş yok</option><option value="user">Kullanıcı</option><option value="admin">Yönetici</option></select></label>
+</header>
+<div class="duzen">
+  <div class="perde" id="perde" hidden></div>
+  <nav class="cekmece" id="cekmece" aria-label="Panel menüsü"></nav>
+  <main id="ana" tabindex="-1"></main>
+</div>
+<div id="modal-kok"></div>
+<script type="application/json" id="veri">{"uretim": "2026-10-11T22:50", "kaynak": "yerel PG16 p407 · tohum p4-07_tohum_ve_sinama.sql · TEST verisi", "ozet": {"liste_geliri_try": 1500.0, "bekleyen": 5, "aktif_seans": 10, "bu_hafta_randevu": 3}, "kategoriler": [{"id": "00000000-0000-0000-0000-0000000ca701", "ad": "Teşhis", "sira": 1, "aktif": true}, {"id": "00000000-0000-0000-0000-0000000ca702", "ad": "Takip", "sira": 2, "aktif": true}], "seanslar": [{"id": "00000000-0000-0000-0000-0000000005e2", "ad": "Kurulum görüşmesi", "sure_dk": 45, "varsayilan_kapasite": 2, "taban_fiyat_try": 1500.0, "aktif": true, "kategori": "Takip"}, {"id": "00000000-0000-0000-0000-0000000005e1", "ad": "Müşteri kaçağı teşhisi", "sure_dk": 15, "varsayilan_kapasite": 1, "taban_fiyat_try": 0.0, "aktif": true, "kategori": "Teşhis"}], "yuvalar": [{"id": "00000000-0000-0000-0000-00000000510f", "seans_turu_id": "00000000-0000-0000-0000-0000000005e2", "baslangic": "2026-10-08T22:50:43.312849+03:00", "bitis": "2026-10-08T23:35:43.312849+03:00", "konum": "cevrimici", "kapasite": 2, "iptal": false, "kalan_yer": 2}, {"id": "86a7f4e7-d49d-48ea-be80-ccb428400d12", "seans_turu_id": "00000000-0000-0000-0000-0000000005e1", "baslangic": "2026-10-12T10:00:00+03:00", "bitis": "2026-10-12T10:15:00+03:00", "konum": "cevrimici", "kapasite": 1, "iptal": true, "kalan_yer": null}, {"id": "4bba52ae-8640-4486-afe9-bc4ffbbb1285", "seans_turu_id": "00000000-0000-0000-0000-0000000005e1", "baslangic": "2026-10-12T10:00:00+03:00", "bitis": "2026-10-12T10:15:00+03:00", "konum": "cevrimici", "kapasite": 1, "iptal": false, "kalan_yer": 1}, {"id": "e7da151a-726e-434f-8acd-f81b30618558", "seans_turu_id": "00000000-0000-0000-0000-0000000005e2", "baslangic": "2026-10-13T14:00:00+03:00", "bitis": "2026-10-13T14:45:00+03:00", "konum": "cevrimici", "kapasite": 2, "iptal": false, "kalan_yer": 0}, {"id": "6b72c995-f06c-43f0-bf0c-42d00118b086", "seans_turu_id": "00000000-0000-0000-0000-0000000005e1", "baslangic": "2026-10-19T10:00:00+03:00", "bitis": "2026-10-19T10:15:00+03:00", "konum": "cevrimici", "kapasite": 1, "iptal": false, "kalan_yer": 0}, {"id": "9b2a11da-940c-47d6-95db-d84cd8cdae32", "seans_turu_id": "00000000-0000-0000-0000-0000000005e2", "baslangic": "2026-10-20T14:00:00+03:00", "bitis": "2026-10-20T14:45:00+03:00", "konum": "cevrimici", "kapasite": 2, "iptal": false, "kalan_yer": 2}, {"id": "a059e6b2-879d-494b-a4d2-1282968a5bc3", "seans_turu_id": "00000000-0000-0000-0000-0000000005e1", "baslangic": "2026-10-26T10:00:00+03:00", "bitis": "2026-10-26T10:15:00+03:00", "konum": "cevrimici", "kapasite": 1, "iptal": false, "kalan_yer": 1}, {"id": "9f2f4360-8267-455c-8e52-3785c5b22c3a", "seans_turu_id": "00000000-0000-0000-0000-0000000005e2", "baslangic": "2026-10-27T14:00:00+03:00", "bitis": "2026-10-27T14:45:00+03:00", "konum": "cevrimici", "kapasite": 2, "iptal": false, "kalan_yer": 2}, {"id": "f193db58-0e2c-4331-bc2f-ad5a36ca6117", "seans_turu_id": "00000000-0000-0000-0000-0000000005e1", "baslangic": "2026-11-02T10:00:00+03:00", "bitis": "2026-11-02T10:15:00+03:00", "konum": "cevrimici", "kapasite": 1, "iptal": false, "kalan_yer": 1}, {"id": "19795ebf-75d4-4e2e-9074-91919a9f71ba", "seans_turu_id": "00000000-0000-0000-0000-0000000005e2", "baslangic": "2026-11-03T14:00:00+03:00", "bitis": "2026-11-03T14:45:00+03:00", "konum": "cevrimici", "kapasite": 2, "iptal": false, "kalan_yer": 2}, {"id": "18f220c3-2f74-4422-ba59-c592c3e8224e", "seans_turu_id": "00000000-0000-0000-0000-0000000005e1", "baslangic": "2026-11-09T10:00:00+03:00", "bitis": "2026-11-09T10:15:00+03:00", "konum": "cevrimici", "kapasite": 1, "iptal": false, "kalan_yer": 1}, {"id": "e5eb89d7-f5b5-4e0a-8d98-379676333d94", "seans_turu_id": "00000000-0000-0000-0000-0000000005e1", "baslangic": "2026-11-16T10:00:00+03:00", "bitis": "2026-11-16T10:15:00+03:00", "konum": "cevrimici", "kapasite": 1, "iptal": false, "kalan_yer": 1}], "randevular": [{"id": "49ea304a-4ab2-4e03-a827-2efe19e75283", "kaynak": "recla", "kullanici_id": "00000000-0000-0000-0000-00000000c001", "ad": "Deniz Test", "eposta": "deniz@ornek.test", "durum": "alindi", "crm_asama": "randevu", "created_at": "2026-10-11T22:50:43.311519+03:00", "baslangic": "2026-10-12T10:00:00+03:00", "seans": "Müşteri kaçağı teşhisi", "fiyat": 0.0}, {"id": "eeb48846-6496-4e3f-882e-09578f1fad0c", "kaynak": "recla", "kullanici_id": "00000000-0000-0000-0000-00000000c002", "ad": "Ece Test", "eposta": "ece@ornek.test", "durum": "alindi", "crm_asama": "randevu", "created_at": "2026-10-11T22:50:43.312194+03:00", "baslangic": "2026-10-13T14:00:00+03:00", "seans": "Kurulum görüşmesi", "fiyat": 1500.0}, {"id": "936feb93-a0b4-4727-a628-e12314e5b525", "kaynak": "recla", "kullanici_id": "00000000-0000-0000-0000-00000000c003", "ad": "Mert Test", "eposta": "mert@ornek.test", "durum": "alindi", "crm_asama": "gorusme", "created_at": "2026-10-11T22:50:43.312427+03:00", "baslangic": "2026-10-19T10:00:00+03:00", "seans": "Müşteri kaçağı teşhisi", "fiyat": 0.0}, {"id": "db0af113-25d5-492d-a095-f1c2a9b77b23", "kaynak": "recla", "kullanici_id": "00000000-0000-0000-0000-00000000c003", "ad": "Mert Test", "eposta": "mert@ornek.test", "durum": "alindi", "crm_asama": "gorusme", "created_at": "2026-10-11T22:50:43.312604+03:00", "baslangic": "2026-10-13T14:00:00+03:00", "seans": "Kurulum görüşmesi", "fiyat": 1500.0}, {"id": "71547c41-9de6-457e-ab5b-ce1d5888851f", "kaynak": "recla", "kullanici_id": "00000000-0000-0000-0000-00000000c002", "ad": "Ece Test", "eposta": "ece@ornek.test", "durum": "geldi", "crm_asama": "teklif", "created_at": "2026-10-11T22:50:43.312964+03:00", "baslangic": "2026-10-08T22:50:43.312849+03:00", "seans": "Kurulum görüşmesi", "fiyat": 1500.0}, {"id": "5c0ad044-586f-498b-8d78-3299b2f00408", "kaynak": "cal", "kullanici_id": null, "ad": "Takvimden Test", "eposta": "takvim@ornek.test", "durum": "alindi", "crm_asama": "talep", "created_at": "2026-10-11T22:50:43.313106+03:00", "baslangic": null, "seans": null, "fiyat": null}, {"id": "bd3bc047-a79e-46a8-b242-7a101d67bd58", "kaynak": "cal", "kullanici_id": null, "ad": "İptal Test", "eposta": "iptal@ornek.test", "durum": "iptal", "crm_asama": "arandi", "created_at": "2026-10-11T22:50:43.313106+03:00", "baslangic": null, "seans": null, "fiyat": null}], "kullanicilar": [{"id": "00000000-0000-0000-0000-00000000c001", "eposta": "deniz@ornek.test", "gorunen_ad": "Deniz Test", "rol": "user", "created_at": "2026-10-11T22:50:43.307706+03:00"}, {"id": "00000000-0000-0000-0000-00000000c002", "eposta": "ece@ornek.test", "gorunen_ad": "Ece Test", "rol": "user", "created_at": "2026-10-11T22:50:43.307706+03:00"}, {"id": "00000000-0000-0000-0000-00000000c003", "eposta": "mert@ornek.test", "gorunen_ad": "Mert Test", "rol": "user", "created_at": "2026-10-11T22:50:43.307706+03:00"}, {"id": "00000000-0000-0000-0000-00000000ad01", "eposta": "yonetici@recla.test", "gorunen_ad": "Test Yönetici", "rol": "admin", "created_at": "2026-10-11T22:50:43.307706+03:00"}]}</script>
+<script>
+(function(){
+'use strict';
+var V=JSON.parse(document.getElementById('veri').textContent);
+var DURUM={alindi:'Alındı',iptal:'İptal',geldi:'Geldi',gelmedi:'Gelmedi'};
+var ASAMA=[['talep','Talep'],['arandi','Arandı'],['randevu','Randevu'],['gorusme','Görüşme'],['teklif','Teklif'],['odeme','Ödeme'],['onboarding','Onboarding'],['kurulum','Kurulum']];
+var KULLANICI={user:'00000000-0000-0000-0000-00000000c003',admin:'00000000-0000-0000-0000-00000000ad01'};
+var durum={rol:'anon',secilenYuva:null,sirala:{k:'baslangic',y:1},suz:{durum:'',seans:'',tarih:''},harekSuz:''};
+try{durum.rol=sessionStorage.getItem('p-rol')||'anon'}catch(e){}
+var EKRAN={
+ takvim:{ad:'Haftalık takvim',rol:['anon','user','admin']},
+ giris:{ad:'Giriş',rol:['anon']},
+ onayla:{ad:'Seansını onayla',rol:['user','admin'],gizli:1},
+ randevularim:{ad:'Randevularım',rol:['user','admin']},
+ profil:{ad:'Profil',rol:['user','admin']},
+ 'admin':{ad:'Genel bakış',rol:['admin'],grup:'Yönetim'},
+ 'admin-randevular':{ad:'Randevular',rol:['admin'],grup:'Yönetim'},
+ 'admin-kullanicilar':{ad:'Kullanıcılar',rol:['admin'],grup:'Yönetim'},
+ 'admin-seanslar':{ad:'Seanslar ve yuvalar',rol:['admin'],grup:'Yönetim'},
+ kanban:{ad:'CRM panosu',rol:['admin'],grup:'Yönetim'},
+ yetkisiz:{ad:'Yetkisiz',rol:['anon','user','admin'],gizli:1}
+};
+function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function tarih(s,saat){if(!s)return '—';var d=new Date(s);return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',weekday:'short'})+(saat===false?'':' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))}
+function tl(n){return Number(n||0).toLocaleString('tr-TR')+' ₺'}
+function seansAd(id){var s=V.seanslar.find(function(x){return x.id===id});return s?s.ad:'—'}
+function git(h){location.hash='#'+h}
+function cekmeceKur(){
+  var c=document.getElementById('cekmece'),h='',grup='';var aktif=(location.hash||'#takvim').slice(1);
+  Object.keys(EKRAN).forEach(function(k){var x=EKRAN[k];if(x.gizli||x.rol.indexOf(durum.rol)<0)return;
+    if((x.grup||'')!==grup){grup=x.grup||'';if(grup)h+='<div class="bas">'+e(grup)+'</div>'}
+    h+='<a class="satir" href="#'+k+'"'+(k===aktif?' aria-current="page"':'')+'>'+e(x.ad)+'</a>'});
+  if(durum.rol!=='anon')h+='<div class="bas">Hesap</div><button class="satir" id="cikis">Çıkış</button>';
+  c.innerHTML=h;var ck=document.getElementById('cikis');if(ck)ck.onclick=function(){rolYap('anon');git('takvim')};
+}
+function rolYap(r){durum.rol=r;try{sessionStorage.setItem('p-rol',r)}catch(e){}document.getElementById('rol').value=r;goster()}
+function cekmeceAc(a){var c=document.getElementById('cekmece');c.classList.toggle('acik',a);document.getElementById('perde').hidden=!a;document.getElementById('ac').setAttribute('aria-expanded',a?'true':'false')}
+function modal(html){var k=document.getElementById('modal-kok');k.innerHTML='<div class="modal" role="dialog" aria-modal="true"><div class="kart">'+html+'</div></div>';
+  var m=k.firstChild;m.onclick=function(ev){if(ev.target===m||ev.target.hasAttribute('data-kapat'))k.innerHTML=''};var f=m.querySelector('button,select,input');if(f)f.focus()}
+var CIZ={};
+CIZ.takvim=function(){ // A188: herkese açık haftalık takvim (teshis_acik_takvim karşılığı: kişisel veri yok)
+  var y=V.yuvalar.filter(function(x){return !x.iptal&&new Date(x.baslangic)>new Date()});var gunler={};
+  y.forEach(function(x){var g=new Date(x.baslangic).toISOString().slice(0,10);(gunler[g]=gunler[g]||[]).push(x)});
+  var anah=Object.keys(gunler).sort().slice(0,7);
+  return '<h2 class="baslik">Haftalık takvim</h2><p class="etiket" style="margin:-8px 0 16px"><span class="rozet">████ açıklama</span></p><div class="hafta">'+
+   (anah.length?anah.map(function(g){return '<section class="gun"><h3>'+e(tarih(g,false))+'</h3>'+gunler[g].map(function(x){var dolu=x.kalan_yer<=0;
+     return '<button class="yuva" data-yuva="'+x.id+'"'+(dolu?' disabled aria-disabled="true"':'')+'><b>'+e(new Date(x.baslangic).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))+' · '+e(seansAd(x.seans_turu_id))+'</b><span class="rozet'+(dolu?'':' kil')+'">'+(dolu?'Dolu':'Kalan yer '+x.kalan_yer)+'</span></button>'}).join('')+'</section>'}).join(''):'<p class="bos">Açık yuva yok.</p>')+'</div>';
+};
+CIZ.giris=function(){return '<h2 class="baslik">Giriş</h2><form class="form" id="giris-form"><label>E-posta<input type="email" autocomplete="email" required></label><label>Şifre<input type="password" autocomplete="current-password" required></label><button class="dugme" type="submit">Giriş yap</button><p class="not">Prototip: giriş yereldir, sunucuya gitmez. Rolü üst çubuktaki TEST seçicisi belirler.</p></form>'};
+CIZ.onayla=function(){var x=V.yuvalar.find(function(y){return y.id===durum.secilenYuva});if(!x)return '<h2 class="baslik">Seansını onayla</h2><p class="bos">Seçili yuva yok. <a href="#takvim">Takvime dön</a></p>';
+  return '<h2 class="baslik">Seansını onayla</h2><div class="kart"><dl class="ozellik"><dt>Seans</dt><dd>'+e(seansAd(x.seans_turu_id))+'</dd><dt>Zaman</dt><dd>'+e(tarih(x.baslangic))+'</dd><dt>Konum</dt><dd>'+e(x.konum)+'</dd><dt>Kalan yer</dt><dd>'+x.kalan_yer+'</dd></dl><button class="dugme" id="onay">Onayla</button><p class="not">Gerçekte randevu_al() RPC (yuva kilidi + kapasite). Prototipte yazım yok.</p></div>'};
+CIZ.randevularim=function(){var id=KULLANICI[durum.rol];var r=V.randevular.filter(function(x){return x.kullanici_id===id});
+  return '<h2 class="baslik">Randevularım</h2><div class="kart liste">'+(r.length?r.map(function(x){return '<div class="oge"><div class="ana"><b>'+e(x.seans||'—')+'</b><span class="etiket">'+e(tarih(x.baslangic))+'</span></div><span class="rozet">'+e(DURUM[x.durum])+'</span></div>'}).join(''):'<p class="bos">Randevu yok.</p>')+'</div>'};
+CIZ.profil=function(){var id=KULLANICI[durum.rol];var u=V.kullanicilar.find(function(x){return x.id===id})||{};
+  return '<h2 class="baslik">Profil</h2><div class="kart"><form class="form" id="profil-form"><label>Profil resmi<input type="file" accept="image/*"></label><label>Görünen ad<input value="'+e(u.gorunen_ad)+'" autocomplete="name"></label><label>E-posta<input value="'+e(u.eposta)+'" readonly></label><label>Dil<select><option>tr</option><option>en</option></select></label><label>Saat dilimi<input value="Europe/Istanbul"></label><button class="dugme" type="submit">Kaydet</button></form><p class="not">Resim özel bucket profil-resimleri/&lt;kullanıcı&gt;/ · okuma imzalı URL (P4-06 §5). E-posta salt okunur (RLS sütun yetkisi).</p></div>'};
+CIZ.admin=function(){var o=V.ozet;var son=V.randevular.slice().sort(function(a,b){return a.created_at<b.created_at?1:-1});
+  if(durum.harekSuz)son=son.filter(function(x){return durum.harekSuz==='admin'?x.kaynak==='cal'||!x.kullanici_id:!!x.kullanici_id});
+  function kart(et,sy,ac){return '<div class="kart"><div class="etiket">'+e(et)+'</div><div class="sayi">'+e(sy)+'</div><div class="aciklama">'+e(ac)+'</div></div>'}
+  return '<h2 class="baslik">Genel bakış</h2><div class="izgara">'+kart('Liste geliri',tl(o.liste_geliri_try),"'Geldi' randevuların taban fiyatı; nakit değil")+kart('Bekleyen',o.bekleyen,"Durumu 'Alındı' olan randevu")+kart('Aktif yuva',o.aktif_seans,'Gelecekteki, iptal olmayan yuva')+kart('Bu hafta',o.bu_hafta_randevu,'7 gün içindeki bekleyen randevu')+'</div>'+
+   '<section class="bolum"><h2>Son hareketler</h2><div class="suzgec"><select id="harek-suz" aria-label="Hareket süzgeci"><option value="">Hepsi</option><option value="kullanici"'+(durum.harekSuz==='kullanici'?' selected':'')+'>Kullanıcı</option><option value="admin"'+(durum.harekSuz==='admin'?' selected':'')+'>Sistem/takvim</option></select></div><div class="kart liste">'+son.slice(0,6).map(function(x){return '<div class="oge"><div class="ana"><b>'+e(x.ad)+'</b><span class="etiket">'+e(x.seans||'Takvim (Cal)')+' · '+e(tarih(x.created_at))+'</span></div><span class="rozet">'+e(DURUM[x.durum])+'</span></div>'}).join('')+'</div></section>'};
+CIZ['admin-randevular']=function(){var s=durum.suz;var r=V.randevular.filter(function(x){return(!s.durum||x.durum===s.durum)&&(!s.seans||x.seans===s.seans)&&(!s.tarih||(x.baslangic||'').slice(0,10)===s.tarih)});
+  var k=durum.sirala.k,y=durum.sirala.y;r.sort(function(a,b){var p=a[k]==null?'':a[k],q=b[k]==null?'':b[k];return(p>q?1:p<q?-1:0)*y});
+  var seanslar=V.seanslar.map(function(x){return x.ad});
+  function th(ad,anah){return '<th scope="col"><button data-sirala="'+anah+'" aria-label="'+e(ad)+' sırala">'+e(ad)+(k===anah?(y>0?' ↑':' ↓'):'')+'</button></th>'}
+  return '<h2 class="baslik">Randevular</h2><div class="suzgec"><select data-suz="durum" aria-label="Durum"><option value="">Her durum</option>'+Object.keys(DURUM).map(function(d){return '<option value="'+d+'"'+(s.durum===d?' selected':'')+'>'+DURUM[d]+'</option>'}).join('')+'</select><select data-suz="seans" aria-label="Seans türü"><option value="">Her seans</option>'+seanslar.map(function(a){return '<option'+(s.seans===a?' selected':'')+'>'+e(a)+'</option>'}).join('')+'</select><input type="date" data-suz="tarih" value="'+e(s.tarih)+'" aria-label="Tarih" style="min-height:44px;border:1px solid var(--p-cizgi);border-radius:10px;background:var(--p-yuzey);padding:0 12px"></div>'+
+   '<div class="tablo-kap"><table><thead><tr>'+th('Kişi','ad')+th('Seans','seans')+th('Zaman','baslangic')+th('Durum','durum')+th('Fiyat','fiyat')+th('Kaynak','kaynak')+'</tr></thead><tbody>'+r.map(function(x){return '<tr data-randevu="'+x.id+'" tabindex="0"><td>'+e(x.ad)+'</td><td>'+e(x.seans||'—')+'</td><td>'+e(tarih(x.baslangic))+'</td><td><span class="rozet">'+e(DURUM[x.durum])+'</span></td><td>'+(x.fiyat==null?'—':tl(x.fiyat))+'</td><td>'+e(x.kaynak)+'</td></tr>'}).join('')+'</tbody></table></div><p class="not">'+r.length+' satır · satıra dokun: görüntüle + durum değiştir (prototipte yerel).</p>'};
+CIZ['admin-kullanicilar']=function(){var ben=KULLANICI.admin;var f=durum.kulSuz||'';var u=V.kullanicilar.filter(function(x){return !f||x.rol===f});
+  return '<h2 class="baslik">Kullanıcılar</h2><div class="suzgec"><select id="kul-suz" aria-label="Rol süzgeci"><option value="">Her rol</option><option value="admin"'+(f==='admin'?' selected':'')+'>Yönetici</option><option value="user"'+(f==='user'?' selected':'')+'>Kullanıcı</option></select></div><div class="kart liste">'+u.map(function(x){return '<div class="oge"><div class="ana"><b>'+e(x.gorunen_ad||x.eposta)+(x.id===ben?' <span class="rozet kil">Sen</span>':'')+'</b><span class="etiket">'+e(x.eposta)+' · '+(x.rol==='admin'?'Yönetici':'Kullanıcı')+'</span></div><button class="ikon" data-kul="'+x.id+'" aria-label="Görüntüle"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2.5" fill="currentColor"/></svg></button><button class="ikon" aria-label="Sil" disabled title="Silme yok (Recla kuralı); kendini hiç silemezsin" style="opacity:.35"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6h10M8 6V4h4v2M6 6l1 10h6l1-10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>'}).join('')+'</div>'};
+CIZ['admin-seanslar']=function(){
+  return '<h2 class="baslik">Seanslar ve yuvalar</h2><section class="bolum" style="margin-top:0"><h2>Kategoriler</h2><div class="suzgec">'+V.kategoriler.map(function(k){return '<span class="rozet">'+e(k.ad)+'</span>'}).join('')+'</div></section>'+
+  '<section class="bolum"><h2>Seans türleri</h2><div class="kart liste">'+V.seanslar.map(function(s){return '<div class="oge"><div class="ana"><b>'+e(s.ad)+'</b><span class="etiket">'+e(s.kategori)+' · '+s.sure_dk+' dk · varsayılan kapasite '+s.varsayilan_kapasite+' · '+tl(s.taban_fiyat_try)+'</span></div></div>'}).join('')+'</div></section>'+
+  '<section class="bolum"><h2>Tekrarlayan yuva</h2><form class="form kart" id="tekrar-form"><label>Seans<select name="seans">'+V.seanslar.map(function(s){return '<option value="'+s.id+'">'+e(s.ad)+'</option>'}).join('')+'</select></label><label>İlk başlangıç<input type="datetime-local" name="ilk" required></label><label>Hafta<input type="number" name="hafta" min="1" max="26" value="4"></label><button class="dugme" type="submit">Önizle (çakışma tespiti)</button><p class="etiket" id="tekrar-sonuc" role="status"></p></form></section>'+
+  '<section class="bolum"><h2>Takvim görünümü</h2><div class="kart liste">'+V.yuvalar.filter(function(x){return !x.iptal}).map(function(x){return '<div class="oge"><div class="ana"><b>'+e(tarih(x.baslangic))+'</b><span class="etiket">'+e(seansAd(x.seans_turu_id))+'</span></div><span class="rozet'+(x.kalan_yer>0?' kil':'')+'">'+x.kalan_yer+'/'+x.kapasite+'</span></div>'}).join('')+'</div></section>'};
+CIZ.kanban=function(){ // A354 pano kısmı: CRM aşamaları (S3 huni §2b durum dizisi)
+  return '<h2 class="baslik">CRM panosu</h2><div class="kanban">'+ASAMA.map(function(a,i){var k=V.randevular.filter(function(x){return x.crm_asama===a[0]&&x.durum!=='iptal'});
+   return '<section class="sutun" aria-label="'+e(a[1])+'"><h3><span>'+e(a[1])+'</span><span>'+k.length+'</span></h3>'+(k.length?k.map(function(x){return '<div class="kk"><b>'+e(x.ad)+'</b><div class="etiket">'+e(x.seans||'Takvim (Cal)')+'</div><div class="alt"><button data-tasi="'+x.id+'" data-yon="-1" aria-label="Önceki aşama"'+(i===0?' disabled':'')+'>←</button><button data-tasi="'+x.id+'" data-yon="1" aria-label="Sonraki aşama"'+(i===ASAMA.length-1?' disabled':'')+'>→</button></div></div>'}).join(''):'<p class="bos">Boş</p>')+'</section>'}).join('')+'</div><p class="not">Aşama değişimi gerçekte yönetici UPDATE (RLS randevu_admin_guncelle). Prototipte yerel.</p>'};
+CIZ.yetkisiz=function(){return '<h2 class="baslik">Yetkisiz</h2><div class="kart"><p>Bu sayfa için yetkin yok.</p><p class="not" style="margin-top:8px"><a href="#takvim">Takvime dön</a></p></div>'};
+function goster(){
+  var h=(location.hash||'#takvim').slice(1);var x=EKRAN[h];
+  if(!x){h='takvim';x=EKRAN.takvim}
+  if(x.rol.indexOf(durum.rol)<0){ if(durum.rol==='anon'&&h!=='yetkisiz'){durum.donus=h;h='giris'}else{h='yetkisiz'} x=EKRAN[h]}
+  document.getElementById('ust-baslik').textContent=x.ad;document.title=x.ad+' · Teşhis paneli · prototip';
+  document.getElementById('ana').innerHTML=CIZ[h]();cekmeceKur();cekmeceAc(false);baglan(h);
+}
+function baglan(h){
+  var a=document.getElementById('ana');
+  a.querySelectorAll('[data-yuva]').forEach(function(b){b.onclick=function(){durum.secilenYuva=b.getAttribute('data-yuva');if(durum.rol==='anon'){durum.donus='onayla';git('giris')}else git('onayla')}});
+  var g=document.getElementById('giris-form');if(g)g.onsubmit=function(ev){ev.preventDefault();var d=durum.donus;rolYap('user');git(d||'randevularim')};
+  var o=document.getElementById('onay');if(o)o.onclick=function(){modal('<h3>Onaylandı (prototip)</h3><p class="etiket">Gerçek yazım yok.</p><div style="margin-top:16px"><button class="dugme" data-kapat>Tamam</button></div>')};
+  var p=document.getElementById('profil-form');if(p)p.onsubmit=function(ev){ev.preventDefault()};
+  var hs=document.getElementById('harek-suz');if(hs)hs.onchange=function(){durum.harekSuz=hs.value;goster()};
+  var ks=document.getElementById('kul-suz');if(ks)ks.onchange=function(){durum.kulSuz=ks.value;goster()};
+  a.querySelectorAll('[data-suz]').forEach(function(s){s.onchange=function(){durum.suz[s.getAttribute('data-suz')]=s.value;goster()}});
+  a.querySelectorAll('[data-sirala]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-sirala');durum.sirala={k:k,y:durum.sirala.k===k?-durum.sirala.y:1};goster()}});
+  a.querySelectorAll('[data-randevu]').forEach(function(tr){function ac(){var x=V.randevular.find(function(r){return r.id===tr.getAttribute('data-randevu')});
+    modal('<h3>'+e(x.ad)+'</h3><dl class="ozellik"><dt>E-posta</dt><dd>'+e(x.eposta)+'</dd><dt>Seans</dt><dd>'+e(x.seans||'—')+'</dd><dt>Zaman</dt><dd>'+e(tarih(x.baslangic))+'</dd><dt>Fiyat</dt><dd>'+(x.fiyat==null?'—':tl(x.fiyat))+'</dd><dt>Kaynak</dt><dd>'+e(x.kaynak)+'</dd></dl><label class="etiket" style="display:grid;gap:4px">Durum<select id="m-durum" style="min-height:44px;border:1px solid var(--p-cizgi);border-radius:10px;background:var(--p-yuzey);padding:0 12px">'+Object.keys(DURUM).map(function(d){return '<option value="'+d+'"'+(x.durum===d?' selected':'')+'>'+DURUM[d]+'</option>'}).join('')+'</select></label><div style="display:flex;gap:8px;margin-top:16px"><button class="dugme" id="m-kaydet">Kaydet</button><button class="dugme ikincil" data-kapat>Kapat</button></div>');
+    document.getElementById('m-kaydet').onclick=function(){x.durum=document.getElementById('m-durum').value;document.getElementById('modal-kok').innerHTML='';goster()}}
+    tr.onclick=ac;tr.onkeydown=function(ev){if(ev.key==='Enter')ac()}});
+  a.querySelectorAll('[data-kul]').forEach(function(b){b.onclick=function(){var x=V.kullanicilar.find(function(u){return u.id===b.getAttribute('data-kul')});modal('<h3>'+e(x.gorunen_ad||x.eposta)+'</h3><dl class="ozellik"><dt>E-posta</dt><dd>'+e(x.eposta)+'</dd><dt>Rol</dt><dd>'+(x.rol==='admin'?'Yönetici':'Kullanıcı')+'</dd><dt>Katılım</dt><dd>'+e(tarih(x.created_at,false))+'</dd></dl><button class="dugme ikincil" data-kapat>Kapat</button>')}});
+  a.querySelectorAll('[data-tasi]').forEach(function(b){b.onclick=function(){var x=V.randevular.find(function(r){return r.id===b.getAttribute('data-tasi')});var i=ASAMA.findIndex(function(s){return s[0]===x.crm_asama})+Number(b.getAttribute('data-yon'));if(i>=0&&i<ASAMA.length){x.crm_asama=ASAMA[i][0];goster()}}});
+  var t=document.getElementById('tekrar-form');if(t)t.onsubmit=function(ev){ev.preventDefault();var f=new FormData(t);var s=V.seanslar.find(function(x){return x.id===f.get('seans')});var ilk=new Date(f.get('ilk'));var n=Number(f.get('hafta'));var o=0,c=0;
+    for(var i=0;i<n;i++){var b=new Date(ilk.getTime()+i*7*864e5),bt=new Date(b.getTime()+s.sure_dk*6e4);var cak=V.yuvalar.some(function(y){return !y.iptal&&new Date(y.baslangic)<bt&&new Date(y.bitis)>b});cak?c++:o++}
+    document.getElementById('tekrar-sonuc').textContent='Oluşacak '+o+' · çakışan '+c+' (gerçekte slot_tekrarla() aynı kuralı sunucuda uygular).'};
+}
+document.getElementById('rol').value=durum.rol;
+document.getElementById('rol').onchange=function(){rolYap(this.value)};
+document.getElementById('ac').onclick=function(){cekmeceAc(!document.getElementById('cekmece').classList.contains('acik'))};
+document.getElementById('perde').onclick=function(){cekmeceAc(false)};
+window.addEventListener('hashchange',goster);goster();
+})();
+</script></body></html>
