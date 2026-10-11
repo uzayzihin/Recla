@@ -33,6 +33,11 @@
 :root:root .m-ek-hukuk .r-yazi a{color:var(--r-metin);border:0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.36px;padding-block:12px}
 :root:root .m-ek-hukuk .r-yazi a:focus-visible{outline:2px solid var(--r-odak);outline-offset:-10px;border-radius:var(--r-rad-xs)}
 
+/* 4b · kutu içinde <br> ile alt alta duran bağlar (kosullar · kvkk "E-posta / Web"): satırlar 26,35 arayla, iki 44'lük kutu ortalanırsa 17,7 çakışır →
+   üstteki kutu yukarı, alttaki aşağı açılır (yazı kutusu 20 + 24 = 44); yerleşim değişmez */
+:root:root .m-ek-hukuk .r-yazi :is(.rc-legal__company,.rc-legal__callout) a:nth-last-of-type(2){padding-block:24px 0}
+:root:root .m-ek-hukuk .r-yazi :is(.rc-legal__company,.rc-legal__callout) a:last-of-type{padding-block:0 24px}
+
 /* 5 · tablo (kvkk · iletisim): tam genişlik, dar ekranda kendi içinde kayar, sayfa taşmaz */
 :root:root .m-ek-hukuk .r-yazi table{width:100%;margin:var(--r-s4) 0;border-collapse:collapse;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:var(--r-kucuk)}
 :root:root .m-ek-hukuk .r-yazi :is(td,th){padding:var(--r-s3) var(--r-s3) var(--r-s3) 0;border-bottom:var(--r-cizgi-k) solid var(--r-cizgi);text-align:left;vertical-align:top;font:var(--r-w-normal) var(--r-kucuk)/var(--r-kucuk-lh) var(--r-font);color:var(--r-metin);background:none}
