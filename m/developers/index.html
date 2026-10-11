@@ -43,6 +43,7 @@
   <section data-ders-blok="openapi" aria-labelledby="d-openapi">
   <h2 id="d-openapi"><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></h2>
   <p><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></p>
+  <ul><li><a href="/openapi.json"><code class="m-kod">/openapi.json</code></a></li></ul>
   </section>
 
   <section data-ders-blok="api" aria-labelledby="d-api">
@@ -54,6 +55,7 @@
   <section data-ders-blok="mcp" aria-labelledby="d-mcp">
   <h2 id="d-mcp"><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></h2>
   <p><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></p>
+  <ul><li><code class="m-kod">POST /api/mcp</code></li></ul>
   </section>
 
   <section data-ders-blok="webmcp" aria-labelledby="d-webmcp">
@@ -63,7 +65,8 @@
 
   <section data-ders-blok="arac-listesi" aria-labelledby="d-arac">
   <h2 id="d-arac"><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></h2>
-  <p>Programla çağrılan yazma ucu ve WebMCP araçları henüz kurulmadı. Kurulunca bu sayfada listelenir.</p>
+  <p><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></p>
+  <table data-arac-tablosu data-kaynak="api/_mcp-araclar.json"><thead><tr><th>name</th><th>description</th><th>bucket</th><th>auth</th></tr></thead><tbody><tr><td><code class="m-kod">recla_robot_canli</code></td><td lang="en">Read today&#x27;s live counters of Recla&#x27;s robots (runs, checks, rejections). Read-only, public, no personal data.</td><td>public-read</td><td>none</td></tr><tr><td><code class="m-kod">recla_robot_hareket</code></td><td lang="en">Read the latest public robot movement records (what ran, which robot, result). Read-only, public, no personal data.</td><td>public-read</td><td>none</td></tr><tr><td><code class="m-kod">recla_robot_sayac</code></td><td lang="en">Read cumulative call counts by role (chief, human, robot). Read-only, public, no personal data.</td><td>public-read</td><td>none</td></tr></tbody></table>
   </section>
 
   <section data-ders-blok="yapilandirilmis-veri" aria-labelledby="d-veri">
@@ -93,5 +96,6 @@
 <script src="/m/_js/8d990a38c5.js" defer></script>
 <a class="sohbet-dugmesi" id="sohbet-dugmesi" href="/m/app?teshis=1" aria-label="İşletme profilini aç, ücretsiz teşhisi başlat"><img src="/prototip/recla-logo-ana.svg" alt="" width="28" height="28"></a>
 <script defer src="/assets/olcum.js?v=04dde838" data-uc="vercel" data-clarity="yuoskl15gu"></script>
+<script src="/m/_js/webmcp.js" defer></script>
 </body>
 </html>
