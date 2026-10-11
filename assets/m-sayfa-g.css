@@ -55,3 +55,7 @@
 :root:root:root:root body.m-g-beyin main .m-ek-sahne section.sahne { border-radius: var(--r-rad-lg); }
 /* Kart iç boşluğu tek değer: 24 (anthropic --card-padding-md); calisan .uc/.kart 28.05, beyin .adim 14 · .kutu 16 idi */
 :root:root:root:root body.m-g main :is(.akis-uc .uc, .iceride .kart, .dongu .adim, .iki .kutu) { padding: var(--r-s5); border-radius: var(--r-rad-md); }
+/* Açılır içerik sol eksende (sss .ic 18 · .cevap 28 girintiliydi; anthropic açılır satırı düz) */
+:root:root:root:root body.m-g main details > :is(.ic, .cevap) { padding-left: 0; padding-right: 0; }
+/* teshis formu: iç boşluk 28.05 → kart değeri 24 */
+:root:root:root:root body.m-g main form.form { padding: var(--r-s5); border-radius: var(--r-rad-md); }
