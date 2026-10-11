@@ -154,3 +154,5 @@
 html.m-kok.m-sayfa-ana body .m-once-etiket { margin-bottom: var(--r-s1); }
 /* SON tur (K15b ciddi): ≥992 ana sayfa büyük kartı görselsiz olduğu için 589 px'in 374'ü boştu → yükseklik içerikten (iç boşluk 64 korunur) */
 @media (min-width: 992px) { html.m-kok.m-sayfa-ana body .m-beyin-kart { min-height: 0; } }
+/* SON tur (denetçi 4): ≥992 geo etiket→h2 8 px yapışık → 16 (token s4) */
+@media (min-width: 992px) { html body.m-g .ust-satir { margin-bottom: var(--r-s4); } }
