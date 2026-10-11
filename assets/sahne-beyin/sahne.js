@@ -723,6 +723,7 @@
       if (W >= 992) { var kx = 0.3; M[0] += kx * M[3]; M[4] += kx * M[7]; M[8] += kx * M[11]; M[12] += kx * M[15]; }
       var hatA = 0.05 + 0.05 * Math.min(1, darbeler.length / 10);
       C.ciz(new Float32Array(M), new Float32Array([Math.min(W, H) * dpr / 400 * (asp < 0.8 ? 1.9 : 1.1), giris, uzak, kartDugum ? 1 : 0]), lob, isik, nI, hatA);
+      olcum.is = { darbe: darbeler.length, kuyruk: canliKuyruk.length, giris: giris, tekrar: tekrarBas >= 0, parilti: Math.max.apply(null, parilti), kamera: Math.abs(hedefYaw - yaw) + Math.abs(hedefPitch - pitch) + Math.abs(hedefUzak - uzak), nabiz: S.dugumler.reduce(function (m, d) { return Math.max(m, d.nabiz); }, 0), kapi: kapiNabiz };
       if (is && gorunur) requestAnimationFrame(kare); else { calisiyor = false; olcum.dinlenme = (olcum.dinlenme || 0) + 1; }
     }
 
