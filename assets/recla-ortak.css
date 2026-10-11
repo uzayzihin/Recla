@@ -478,3 +478,4 @@ a.m-n-icerik > .m-n-meta { order: -1; }
 /* bölüm ışığı: parlamadan sonra soluk iz kalır (görünür, sakin) */
 @media (prefers-reduced-motion: no-preference) { html.r-isikli main h2.r-isik::before { animation-fill-mode: forwards; } @keyframes r-isik { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1.4); box-shadow: 0 0 0 6px rgba(52,199,89,.18); } 100% { opacity: .45; transform: scale(1); box-shadow: 0 0 0 10px rgba(52,199,89,0); } } }
 @media (max-width: 991px) { html.m-kok.m-sayfa-ana header.m-hero .m-hero-alt { margin-top: var(--r-s5); } }
+.r-sahne-tam { margin-bottom: var(--r-s5); }
