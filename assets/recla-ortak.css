@@ -316,6 +316,8 @@ small a, small span, small code { font-size: inherit; }
 .r-kaynak li::marker { color: var(--r-metin-2); font-variant-numeric: tabular-nums; }
 .r-alt-dip, .r-alt-dip p { text-align: left; }
 .r-alt-dip { align-items: flex-start !important; }
+/* eski canlı yapının Kaynak İzi sarmalayıcısı: numaralar satır içinde kalır */
+.kaynak:has(> .r-iz-no) { display: inline; margin: 0; padding: 0; }
 
 /* ---------- 13 · Kaynak İzi çipi ve balonu (eski satır içi 'canli' blokların birleşimi; yazı boyu token) ---------- */
 .k{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;font-size:var(--r-mikro);letter-spacing:.02em;color:var(--muted);background:var(--hairline-2);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}

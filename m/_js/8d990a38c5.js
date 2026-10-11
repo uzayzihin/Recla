@@ -130,3 +130,14 @@ requestAnimationFrame(function () { bekle = false; if (window.innerWidth === son
 })();
 /* Kaynak İzi (FAZ 0): cümledeki üst simge numaraya dokununca sayfa sonundaki kapalı bölüm açılır, satıra iner (iOS Safari kapalı details içine atlamaz) */
 (function () { document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a.r-iz-no"); if (!a) return; var k = document.getElementById("kaynak"); if (k) k.open = true; }); })();
+/* Kaynak İzi (FAZ 0): betiğin ya da dil sözlüğünün sonradan bastığı çip (<code class="k">) da numaraya döner, sayfa sonu listesine eklenir */
+(function () { var d = document;
+  function numarala() { var main = d.querySelector("main"); if (!main) return; var ciplar = [].slice.call(main.querySelectorAll("code.k")).filter(function (c) { return !c.closest("#kaynak"); }); if (!ciplar.length) return;
+    var k = d.getElementById("kaynak"); if (!k) { k = d.createElement("details"); k.className = "r-kaynak r-kap"; k.id = "kaynak"; k.innerHTML = "<summary></summary><ol></ol>"; main.appendChild(k); }
+    var ol = k.querySelector("ol"), sira = {}; [].forEach.call(ol.querySelectorAll("li"), function (li, i) { var c = li.querySelector("code.k"); if (c) sira[c.textContent] = i + 1; });
+    ciplar.forEach(function (c) { var id = c.textContent || c.getAttribute("data-k") || ""; if (!id) return; if (!sira[id]) { var li = d.createElement("li"), n = ol.children.length + 1; li.id = "iz-" + n; li.innerHTML = "<code class=\"k\"></code>"; li.firstChild.textContent = id; ol.appendChild(li); sira[id] = n; }
+      var a = d.createElement("a"); a.className = "r-iz-no"; a.href = "#iz-" + sira[id]; a.setAttribute("aria-label", "Kaynak İzi " + sira[id]); a.textContent = sira[id]; c.parentNode.replaceChild(a, c); });
+    k.querySelector("summary").textContent = "Kaynak İzi · " + ol.children.length; }
+  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", numarala); else numarala();
+  window.addEventListener("load", function () { setTimeout(numarala, 0); });
+  if ("MutationObserver" in window) new MutationObserver(function () { setTimeout(numarala, 0); }).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] }); })();
