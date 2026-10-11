@@ -73,10 +73,37 @@ html.m-kok.m-sayfa-ana .m-hero-bump{max-width:var(--r-sutun-max);font:400 var(--
 html.m-kok.m-sayfa-ana .m-hero-alt p.alt{display:inline}
 html.m-kok.m-sayfa-ana .m-hero-alt p.alt+p.alt{margin-top:0}
 html.m-kok.m-sayfa-ana .m-hero-alt p.alt::before,html.m-kok.m-sayfa-ana .m-hero-alt p.alt::after{content:none}
-html.m-kok.m-sayfa-ana .m-hero-alt p.alt+p.alt{margin-left:.25em}
+html.m-kok.m-sayfa-ana .m-hero-alt p.alt:first-of-type{margin-right:.25em}
 /* Şef ek: yüzen sohbet düğmesi (ortak bileşen magician.css:130, 75 sayfa) yalnız bu sayfada: 56 → 44 (dokunma alt sınırı), kenar 14 → 8;
    metin sütununun sağ kenarıyla örtüşme bandı 46 → 20 px. Ortak kural değişmedi. */
-@media (max-width:991px){html.m-kok.m-sayfa-ana .sohbet-dugmesi{width:44px;height:44px;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 2px 8px rgba(0,0,0,.12)}html.m-kok.m-sayfa-ana .sohbet-dugmesi img{width:22px;height:22px}}</style>
+@media (max-width:991px){html.m-kok.m-sayfa-ana .sohbet-dugmesi{width:44px;height:44px;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 2px 8px rgba(0,0,0,.12)}html.m-kok.m-sayfa-ana .sohbet-dugmesi img{width:22px;height:22px}}
+/* FAZ 4-M (11 Eki, fiş 20261011-2051) · YALNIZ ≥992 · anthropic.com ana 1280 ölçümü (plan-anlik/20261011-ONARIM-FAZ4M/anth/): 12 sütun, oluk 32 ·
+   hero h1 1-7 ↔ giriş+CTA 8-12 (alta hizalı) · büyük kart r24 · üçlü kart ızgarası (sütun 4, iç boşluk 32, r8) · "başlık sol 1-4 ↔ liste 5-12" satırı. Mobil değişmez. */
+@media (min-width:992px){
+html.m-kok.m-sayfa-ana main.m-ana{display:flex;flex-direction:column}
+html.m-kok.m-sayfa-ana main.m-ana>.m-hero{order:1} html.m-kok.m-sayfa-ana main.m-ana>.m-beyin-kart-bolum{order:2} html.m-kok.m-sayfa-ana main.m-ana>.m-surumler{order:3} html.m-kok.m-sayfa-ana main.m-ana>.m-once-ornek{order:4} html.m-kok.m-sayfa-ana main.m-ana>details{order:5}
+html.m-kok.m-sayfa-ana main.m-ana>.m-hero{padding-top:96px}
+html.m-kok.m-sayfa-ana .m-hero-izgara{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;align-items:end}
+html.m-kok.m-sayfa-ana .m-hero-bas{grid-column:1/8}
+html.m-kok.m-sayfa-ana .m-hero-alt{grid-column:8/13}
+html.m-kok.m-sayfa-ana .m-hero-alt .m-hero-dugme{width:auto}
+/* Recla Beyni = büyük kart (anthropic "Claude Haiku 5.5" kartı: r24, açık zemin, ortalı) */
+html.m-kok.m-sayfa-ana .m-beyin-kart-bolum{margin-top:var(--r-bolum)}
+html.m-kok.m-sayfa-ana .m-kart-acik{align-items:center;text-align:center;gap:var(--r-s4);padding:128px 64px;border-top:0;border-radius:var(--r-rad-xl);background:var(--r-zemin-2)}
+html.m-kok.m-sayfa-ana .m-beyin-kart-durum{font-size:var(--r-etiket)}
+html.m-kok.m-sayfa-ana .m-beyin-kart-simdi{font:600 var(--r-h3)/var(--r-h3-lh) var(--r-font);max-width:var(--r-sutun-max)}
+/* Teklif kartları: üçlü ızgara, kart = 4 sütun, zemin + r8 + iç boşluk 32 */
+html.m-kok.m-sayfa-ana .m-surumler>h2{font-size:var(--r-h3);line-height:var(--r-h3-lh)}
+html.m-kok.m-sayfa-ana .m-kartlar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;row-gap:32px}
+html.m-kok.m-sayfa-ana .m-kart{padding:32px;border-top:0;border-radius:var(--r-rad-sm);background:var(--r-zemin-2)}
+html.m-kok.m-sayfa-ana .m-kart:last-child{padding-bottom:32px}
+html.m-kok.m-sayfa-ana .m-kart-sol{height:100%}
+html.m-kok.m-sayfa-ana .m-kart-bosluk{flex:1 1 auto;min-height:var(--r-s5)}
+/* "önce" örneği: başlık sol 1-4 ↔ satırlar 5-12 */
+html.m-kok.m-sayfa-ana .m-once-izgara{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;align-items:start}
+html.m-kok.m-sayfa-ana .m-once-bas{grid-column:1/5}
+html.m-kok.m-sayfa-ana .m-once-satirlar{grid-column:5/13;max-width:none}
+}</style>
 <script>document.documentElement.classList.add("m-js-anim");setTimeout(function(){document.documentElement.classList.remove("m-js-anim")},1500)</script>
 <script>window.RC_KOD_KAYNAK="\\{\\{[^{}<]{1,60}\\}\\}|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}/[^\\s<>\"'),;\\]]*[^\\s<>\"'),;.:\\]]|https?://[^\\s<>\"'),;\\]]+[^\\s<>\"'),;.:\\]]|(^|[^\\w\\u00C0-\\u024F/.])(/[a-z0-9_-]+(?:\\.[a-z0-9]+)?(?:/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*/?)(?![\\w\\u00C0-\\u024F/])|[\\w\\u00C0-\\u024F][\\w\\u00C0-\\u024F*-]*(?:\\.[\\w\\u00C0-\\u024F*-]+)*\\.(?:txt|json|jsonl|js|mjs|cjs|jsx|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|mts|cts|sql|pdf|mp4)(?![\\w\\u00C0-\\u024F])|=[A-Z]{2,}\\([^()\\s]*(?:\\([^()\\s]*\\))?[^()\\s]*\\)(?:[<>=!]+[\\w.]+)?|\\$[A-Za-z_]\\w*(?::\\$[A-Za-z_]\\w*)?(?:\\.[A-Za-z_]\\w*|\\[[^\\]\\s]{1,40}\\])*|\\b[A-Za-z_]\\w*\\(\\)|\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b(?![\\w\\u00C0-\\u024F])|\\b(?!(?:iPhone|iPad|iPadOS|iOS|macOS|watchOS|tvOS|visionOS|eBay|iCloud|iMessage|iTunes|iMac|eSIM|YouTube|LinkedIn|WhatsApp|TikTok|PayPal|OpenAI|ChatGPT|jsDelivr|reCAPTCHA|nicheCRM|partnrUP)\\b)[a-z]{2,}[A-Z][A-Za-z0-9]*\\b(?![\\w\\u00C0-\\u024F])"</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg","sameAs":["https://www.instagram.com/recla.app/"],"parentOrganization":{"@type":"Organization","@id":"https://recla.app/#kurum","name":"PCS Yazılım Organizasyon Limited Şirketi","url":"https://pcssoft.org/","sameAs":["https://www.linkedin.com/company/pcssoft/"]}}</script>
