@@ -100,3 +100,9 @@ main.r-sirket .kayit-bag a, main.r-sirket .kayit-bag a * { font-weight: var(--r-
 
 /* 17 · Şema doğal ölçüsünde (360 geniş), sütunun sol ekseninde; masaüstünde 640'a büyüyüp iri görünmez */
 main.r-sirket svg.sema { display: block; width: 100%; max-width: 360px; margin: var(--r-s6) 0; }
+
+/* 18 · /m/yatirimci açılır satır içi (.tik .ic, 18 px iç dolgu): metin ve tablo ana sütunun sol ekseninde (bağımsız denetçi: 50/338 → 32/320) */
+:root:root main.r-sirket details.tik .ic { padding-inline: 0; }
+:root:root main.r-sirket details.tik .tablo-kutu { margin-inline: 0; padding-inline: 0; }
+:root:root main.r-sirket details.tik summary { padding-inline: 0; font-size: var(--r-govde); font-weight: var(--r-w-yari); }
+:root:root main.r-sirket details.tik td:first-child, :root:root main.r-sirket details.tik th:first-child { padding-left: 0; }
