@@ -429,3 +429,5 @@ a.m-n-icerik > .m-n-meta { order: -1; }
 .r-iz-dizin .r-iz-yer { margin: 0; padding-left: 21px; display: grid; gap: 0; }
 .r-iz-dizin .r-iz-yer a { display: inline-block; padding-block: 11px; }
 .r-iz-dizin .r-iz-sayi { color: var(--r-metin-2); font-variant-numeric: tabular-nums; }
+/* Görünür son güncelleme (D1-05 A207 · TBhS34km ASR:30 "a visible last updated … date"): main sonunda tek satır, sayfa sütununda, ikincil renk */
+:root:root:root:root main > p.r-guncel { box-sizing: border-box; max-width: calc(var(--r-sutun-max) + 2 * var(--r-kenar)); margin: var(--r-s8, 32px) auto 0; padding: 0 var(--r-kenar) var(--r-s8, 32px); font-size: var(--r-kucuk); line-height: 1.5; color: var(--r-metin-2); }
