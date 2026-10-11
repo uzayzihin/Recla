@@ -1155,6 +1155,9 @@ def say(kab):
 
 
 def main():
+    if "--zorla" not in sys.argv:   # kilit: önce bu, sonra her şey (yazma 0)
+        print("KİLİT (FAZ 0 · şef 6a2e1638 · 11 Eki 2026): /m/ 75 sayfa (m/app hariç) ELLE TUTULAN KAYNAK; ortak katman assets/recla-ortak.css · assets/magician.css · assets/m-kalip-*.css. Bu üretici d73a0fd1 öncesi düzeni basar, Sprint 0 + FAZ 0 işlerini (tek çubuk · tek alt bilgi · tek CSS · Kaynak İzi) siler. Bkz Bilinc/orkestra/plan-anlik/20261011-ONARIM-FAZ0-SONUC.md. Yine de çalıştırmak için --zorla.", file=sys.stderr)
+        sys.exit(3)
     sina, say_kip = "--sina" in sys.argv, "--say" in sys.argv
     try:
         kab = kabuk()
