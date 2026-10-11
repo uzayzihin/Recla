@@ -386,11 +386,11 @@ function kur(hat, logo) {
 
 // ---------------- kamera ----------------
 function kameraPozlari() {
-  // ön kareyle aynı kadraj (çekirdek.js kameraUydur); giriş aynı yönde biraz geriden yaklaşır
+  // ön kareyle aynı kadraj (çekirdek.js kameraUydur)
   const { ust, alt } = paylar(document, innerHeight);
   const k = kameraUydur(DUNYA, kamera.fov, kamera.aspect, ust, alt, innerWidth < innerHeight);
   const son = V(k.son), bak = V(k.bak);
-  const bas = bak.clone().add(son.clone().sub(bak).multiplyScalar(1.12));
+  const bas = son.clone(); // ön kareyle aynı kadrajdan başlar: geçişte çift görüntü yok; giriş = makinelerin üretim sırasıyla yükselişi
   return { bas, son, bak, basBak: bak.clone() };
 }
 
