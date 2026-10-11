@@ -446,13 +446,14 @@ function kameraPozlari() {
   const on = DUNYA.bolge.SM, gen = Math.max(...Object.values(DUNYA.bolge).map((b) => b.x1 - b.x0));
   const noktalar = [new THREE.Vector3(on.x0, 0, on.zOn + 2 + gen / 8), new THREE.Vector3(on.x1, 0, on.zOn + 2 + gen / 8),
     new THREE.Vector3(DUNYA.para.x, 5, DUNYA.para.z - 6)];
-  const el = dik ? 0.78 : 0.66; // yükseklik açısı (radyan)
+  const el = dik ? 0.78 : 0.62; // yükseklik açısı (radyan)
+  const yon = dik ? 0 : 0.95;    // yatay ekranda çapraz bakış: uzun hat genişliğe yayılır
   let bak = null, son = null;
   const dene = new THREE.PerspectiveCamera(kamera.fov, kamera.aspect, 0.5, 2000);
   for (let d = 40; d < 900 && !son; d += 4) {
-    for (const f of [0.42, 0.38, 0.46, 0.34, 0.5]) {
+    for (const f of dik ? [0.42, 0.38, 0.46, 0.34, 0.5] : [0.5, 0.46, 0.54, 0.42, 0.58]) {
       const b = new THREE.Vector3(0, 0, K.max.z - boy.z * f);
-      dene.position.set(0, Math.sin(el) * d, b.z + Math.cos(el) * d); dene.lookAt(b); dene.updateMatrixWorld();
+      dene.position.set(Math.sin(yon) * Math.cos(el) * d, Math.sin(el) * d, b.z + Math.cos(yon) * Math.cos(el) * d); dene.lookAt(b); dene.updateMatrixWorld();
       const sig = noktalar.every((p) => { const v = p.clone().project(dene); return v.x > -1.02 && v.x < 1.02 && v.y < ust && v.y > alt; });
       if (sig) { bak = b; son = dene.position.clone(); break; }
     }
