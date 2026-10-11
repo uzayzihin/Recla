@@ -89,7 +89,10 @@ def gom(c):
     import re
     from collections import Counter
     h = open(SAYFA, encoding="utf-8").read()
-    veri = json.dumps(c, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    hafif = dict(c, kalem=[k[:6] + [""] + k[7:] for k in c["kalem"]])   # adlar ayrı: hat-ayrinti.json (ilk 3B kareden sonra)
+    json.dump({"surum": c["surum"], "ad": [k[6] for k in c["kalem"]]}, open(os.path.join(os.path.dirname(CIKTI), "hat-ayrinti.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+    veri = json.dumps(hafif, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     h, n = re.subn(r'(<script id="hat-veri" type="application/json">).*?(</script>)', lambda m: m.group(1) + veri + m.group(2), h, flags=re.S)
     if n != 1:
         raise SystemExit("sayfada hat-veri bloğu yok")
@@ -99,6 +102,19 @@ def gom(c):
         h, n = re.subn(rf'(<b id="{kimlik}">)[^<]*(</b>)', lambda m: m.group(1) + tr(deger) + m.group(2), h)
         if n != 1:
             raise SystemExit("sayfada " + kimlik + " yok")
+    # yürütme özeti + hat sürümü de statik (ön kare ile 3B aynı başlık yüksekliğinden kadraj hesaplar)
+    YTR = {"kosuyor": "koşuyor", "elle-1": "elle bir kez yapıldı", "denetlendi": "denetlendi", "kapida": "kapıda", "kapali": "kapandı"}
+    ys = Counter(c["yurutme"][k[7]] for k in c["kalem"] if k[7])
+    yur = ("Yürütme: " + " · ".join(f"{tr(n)} {YTR.get(d, d)}" for d, n in ys.items())) if ys else "Yürütme: kayıtlı kalem yok"
+    h, n = re.subn(r'(<p class="ozet yur" id="s-yur">)[^<]*(</p>)', lambda m: m.group(1) + yur + m.group(2), h)
+    if n != 1:
+        raise SystemExit("sayfada s-yur yok")
+    ay = ["", "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+    tarih, saat = c["surum"].split(" ")
+    _, a_, g_ = tarih.split("-")
+    h, n = re.subn(r'(<span id="hat-surum">)[^<]*(</span>)', lambda m: m.group(1) + f"{int(g_)} {ay[int(a_)]} {saat}" + m.group(2), h)
+    if n != 1:
+        raise SystemExit("sayfada hat-surum yok")
     open(SAYFA, "w", encoding="utf-8").write(h)
 
 
