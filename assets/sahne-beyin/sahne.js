@@ -9,6 +9,7 @@
 
   var KOK = "/assets/sahne-beyin/";
   var Q = new URLSearchParams(location.search);
+  var GOM = document.documentElement.classList.contains("gom");   // site sayfasına gömülü küçük kutu: nokta boyu büyür (yoğunluk/parlaklık bağımsız sahnedeki gibi)
   var HAREKET_AZ = matchMedia("(prefers-reduced-motion: reduce)").matches || Q.get("hareket") === "0";
   var DIL = (Q.get("lang") || document.documentElement.lang || "tr").slice(0, 2) === "en" ? "en" : "tr";
   document.documentElement.lang = DIL;
@@ -548,7 +549,7 @@
     $("#sb-sayi").textContent = veri.hareket ? sayi(t) : "—";
   }
 
-  var rolAcildi = false;
+  var rolAcildi = false, ilkCizim = false;
   var kartDugum = null;
   function kartAc(d) {
     kartDugum = d;
@@ -727,9 +728,12 @@
       M = carp(perspektif(fov, asp, 0.05, 40), bak(goz, [0, asp < 0.8 ? 0.06 : -0.12, 0], [0, 1, 0]));
       if (W >= 992) { var kx = 0.3; M[0] += kx * M[3]; M[4] += kx * M[7]; M[8] += kx * M[11]; M[12] += kx * M[15]; }
       var hatA = 0.16 + 0.10 * Math.min(1, darbeler.length / 10);
-      C.ciz(new Float32Array(M), new Float32Array([Math.min(W, H) * dpr / 400 * (asp < 0.8 ? 1.9 : 1.1), giris, uzak, kartDugum ? 1 : 0]), lob, isik, nI, hatA);
+      C.ciz(new Float32Array(M), new Float32Array([Math.min(W, H) * dpr / 400 * (asp < 0.8 ? 1.9 : 1.1) * (GOM ? 1.7 : 1), giris, uzak, kartDugum ? 1 : 0]), lob, isik, nI, hatA);
+      if (!ilkCizim) { ilkCizim = true; document.documentElement.classList.add("cizildi"); }   // gömülü kip: ön kare (üst sayfa) bu karede yerini canlı tuvale bırakır
       olcum.is = { darbe: darbeler.length, kuyruk: canliKuyruk.length, giris: giris, tekrar: tekrarBas >= 0, parilti: Math.max.apply(null, parilti), kamera: Math.abs(hedefYaw - yaw) + Math.abs(hedefPitch - pitch) + Math.abs(hedefUzak - uzak), nabiz: S.dugumler.reduce(function (m, d) { return Math.max(m, d.nabiz); }, 0), kapi: kapiNabiz };
-      if (is && gorunur) requestAnimationFrame(kare); else { calisiyor = false; olcum.dinlenme = (olcum.dinlenme || 0) + 1; }
+      if (is && gorunur) requestAnimationFrame(kare);
+      else if (giris < 1) { girisBas = -1e9; requestAnimationFrame(kare); }   // görünmez olunca giriş yarıda kalmaz: son hâli bir karede tamamlanır (gömülü iframe'de ilk gözlem "görünmüyor" diyebiliyor; 11-12 Eki şef bulgusu 2.098/146.589)
+      else { calisiyor = false; olcum.dinlenme = (olcum.dinlenme || 0) + 1; }
     }
 
     // ekran dışı / sekme gizli: dur
