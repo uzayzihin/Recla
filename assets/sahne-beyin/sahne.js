@@ -38,7 +38,7 @@
     tr: {
       baslik: "Recla Beyni", yukleniyor: "kayıtlar okunuyor…", canli: "canlı · son yazım ", durdu: "akış durdu · son yazım ",
       okunamadi: "kayıt okunamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", az: "az önce",
-      alt: "hareket · son 7 gün", alt2: "Her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.",
+      alt: "hareket · son 7 gün", bag: function (r, b) { return r + " robot · " + b + " bağlantı (veride görülen robot → hareket türü)"; }, alt2: "Her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.",
       altK: function (k) { return "Her nokta " + k + " kayıt. Satır yoksa hiçbir şey kıpırdamaz."; },
       tekrar: function (s) { return "son 60 dakika · 12 sn'de · " + s; },
       tekrarBitti: "son 60 dakika oynadı · yeni dakika gelince gerçek zamanında yanar",
@@ -60,7 +60,7 @@
     en: {
       baslik: "Recla Brain", yukleniyor: "reading records…", canli: "live · last write ", durdu: "feed stopped · last write ",
       okunamadi: "records unavailable", dk: " min ago", sa: " h ago", gun: " days ago", az: "just now",
-      alt: "moves · last 7 days", alt2: "Every dot is a record, every light a new row. No row, nothing moves.",
+      alt: "moves · last 7 days", bag: function (r, b) { return r + " robots · " + b + " links (robot → move type seen in the data)"; }, alt2: "Every dot is a record, every light a new row. No row, nothing moves.",
       altK: function (k) { return "Every dot is " + k + " records. No row, nothing moves."; },
       tekrar: function (s) { return "last 60 minutes · in 12 s · " + s; },
       tekrarBitti: "last 60 minutes played · a new minute lights up in real time",
@@ -191,7 +191,8 @@
       var parca = beyinNoktasi(r, tmp);
       P[i * 3] = tmp[0]; P[i * 3 + 1] = tmp[1]; P[i * 3 + 2] = tmp[2];
       var yari = parca === 0 ? (tmp[0] < 0 ? 0 : 2) : (parca === 1 ? 4 : 5);
-      anahtar[i] = yari + (Math.atan2(tmp[1] - 0.12, tmp[2]) / Math.PI + 1) * 0.999;
+      var gur = 0.16 * Math.sin(6 * tmp[0] + 9 * tmp[1] + 3 * Math.sin(5 * tmp[2])) * Math.cos(7 * tmp[2] - 4 * tmp[0]) + 0.08 * Math.sin(19 * tmp[1] + 13 * tmp[2]) + 0.04 * Math.sin(41 * tmp[2] + 29 * tmp[0]);
+      anahtar[i] = yari + Math.min(0.999, Math.max(0, (Math.atan2(tmp[1] - 0.12, tmp[2]) / Math.PI + 1) * 0.5 + gur)) * 0.999;
       sira[i] = i;
     }
     sira.sort(function (a, b) { return anahtar[a] - anahtar[b]; });
@@ -306,7 +307,7 @@
     "float d=hf(id*5u+11u)*.5;float k=clamp((uPrm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);" +
     "vec4 c=uM*vec4(mix(s,aP,k),1.);gl_Position=c;int li=int(max(aL,0.));vec4 L=uLob[li];" +
     "float g=L.w;float sz=mix(1.7+g*2.4,5.0+uPrm.w*3.0,robot)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,64.);" +
-    "vec3 col=mix(L.rgb,vec3(.204,.78,.349),robot);float a=mix(.5+.5*g,1.,robot);" +
+    "vec3 col=mix(L.rgb,vec3(.204,.78,.349),robot);float a=mix(.4+.5*g,1.,robot);" +
     "float sis=clamp(1.-(c.w-uPrm.z)*.45,.25,1.);vC=vec4(col*a*sis*(.6+.4*k),1.);}";
   var FS_NOKTA = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r),1.);}";
   var VS_HAT = "#version 300 es\nprecision highp float;in vec4 aP;uniform mat4 uM;out float vA;void main(){gl_Position=uM*vec4(aP.xyz,1.);vA=aP.w;}";
@@ -383,7 +384,7 @@
     " var c=u.m*vec4(mix(s,a.xyz,k),1.);let L=u.lob[u32(max(a.w,0.))];let g=L.w;",
     " let sz=clamp(mix(1.7+g*2.4,5.0+u.prm.w*3.0,robot)*u.prm.x/c.w,1.,64.);",
     " let q=kose(v);c=vec4(c.xy+q*sz/u.vp.xy*c.w,c.zw);",
-    " let col=mix(L.rgb,vec3(.204,.78,.349),robot);let al=mix(.5+.5*g,1.,robot);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
+    " let col=mix(L.rgb,vec3(.204,.78,.349),robot);let al=mix(.4+.5*g,1.,robot);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
     " var o:O;o.p=c;o.c=vec4(col*al*sis*(.6+.4*k),1.);o.q=q;return o;}",
     "@fragment fn fN(i:O)->@location(0) vec4<f32>{let r=dot(i.q,i.q);if(r>1.){discard;}return vec4(i.c.rgb*(1.-r)*(1.-r),1.);}",
     "@vertex fn vI(@builtin(vertex_index) v:u32,@location(0) a:vec4<f32>,@location(1) cc:vec4<f32>)->O{",
@@ -498,6 +499,7 @@
     if (HAREKET_AZ) metinYedek(veri);
     $("#sb-alt").textContent = S.oran > 1 ? T.altK(S.oran) : T.alt2;
     $("#sb-birim").textContent = T.alt;
+    $("#sb-bag").textContent = T.bag(sayi(S.dugumler.length), sayi(S.hatlar.length));
     // lejant: büyükten küçüğe
     var lj = $("#sb-lejant"); lj.textContent = "";
     S.loblar.slice().sort(function (a, b) { return b.n - a.n; }).forEach(function (l) {
@@ -573,7 +575,7 @@
     document.documentElement.setAttribute("data-cizici", C.ad);
     // kamera
     var yaw = 1.32, pitch = 0.1, uzak = 3.6, hedefYaw = yaw, hedefPitch = pitch, hedefUzak = uzak;
-    var giris = HAREKET_AZ ? 1 : 0, girisSure = 2.6, girisBas = performance.now();
+    var giris = HAREKET_AZ ? 1 : 0, girisSure = 1.6, girisBas = performance.now();
     var lob = new Float32Array(19 * 4);
     S.loblar.forEach(function (l) { var i = sinifNo(l.h), c = RENK[l.h]; lob[i * 4] = c[0]; lob[i * 4 + 1] = c[1]; lob[i * 4 + 2] = c[2]; });
     var parilti = new Float32Array(19), isik = new Float32Array(4096 * 8), M = null;
@@ -708,9 +710,9 @@
       });
       // onay kapısı halkası
       if (kapiNabiz > 0.002) { kapiNabiz *= Math.exp(-dt * 1.2); is = true; } else kapiNabiz = 0;
-      for (var a = 0; a < 40; a++) {
-        var aa = a / 40 * Math.PI * 2;
-        koy(S.KAPI_P[0] + Math.cos(aa) * 0.2, S.KAPI_P[1], S.KAPI_P[2] + Math.sin(aa) * 0.2, 5 + 6 * kapiNabiz, 1, 0.82, 0.5, 0.35 + 0.6 * kapiNabiz);
+      for (var a = 0; a < 56; a++) {
+        var aa = a / 56 * Math.PI * 2;
+        koy(S.KAPI_P[0] + Math.cos(aa) * 0.3, S.KAPI_P[1], S.KAPI_P[2] + Math.sin(aa) * 0.3, 8 + 8 * kapiNabiz, 1, 0.82, 0.5, 0.6 + 0.4 * kapiNabiz);
       }
       // MONEY IN çekirdeği: yalnız gelir defterinde satır varken yanar; yoksa sönük halka
       var yandi = veri.odul && veri.odul.satir > 0;
@@ -721,7 +723,7 @@
       var goz = [Math.sin(yaw) * Math.cos(pitch) * uzak, 0.05 + Math.sin(pitch) * uzak, Math.cos(yaw) * Math.cos(pitch) * uzak];
       M = carp(perspektif(fov, asp, 0.05, 40), bak(goz, [0, asp < 0.8 ? 0.02 : -0.12, 0], [0, 1, 0]));
       if (W >= 992) { var kx = 0.3; M[0] += kx * M[3]; M[4] += kx * M[7]; M[8] += kx * M[11]; M[12] += kx * M[15]; }
-      var hatA = 0.05 + 0.05 * Math.min(1, darbeler.length / 10);
+      var hatA = 0.16 + 0.10 * Math.min(1, darbeler.length / 10);
       C.ciz(new Float32Array(M), new Float32Array([Math.min(W, H) * dpr / 400 * (asp < 0.8 ? 1.9 : 1.1), giris, uzak, kartDugum ? 1 : 0]), lob, isik, nI, hatA);
       olcum.is = { darbe: darbeler.length, kuyruk: canliKuyruk.length, giris: giris, tekrar: tekrarBas >= 0, parilti: Math.max.apply(null, parilti), kamera: Math.abs(hedefYaw - yaw) + Math.abs(hedefPitch - pitch) + Math.abs(hedefUzak - uzak), nabiz: S.dugumler.reduce(function (m, d) { return Math.max(m, d.nabiz); }, 0), kapi: kapiNabiz };
       if (is && gorunur) requestAnimationFrame(kare); else { calisiyor = false; olcum.dinlenme = (olcum.dinlenme || 0) + 1; }
