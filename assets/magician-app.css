@@ -553,3 +553,74 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 /* K76: araç adı geçen alıntının yerine tırnaksız özet (alıntı biçimi değil; .a-h-q tırnak koyar, bu koymaz) */
 .a-h-kz-liste .a-h-ozet{display:block;margin:0;font:400 13px/18px var(--a-sans);color:var(--a-ikincil)}
 .a-h-kz-liste .a-h-satir{overflow-wrap:anywhere}
+/* ══ Onarım H (11 Eki · fiş 20261011-1730) · tek yazı tipi + tek geometri ══
+   Kullanıcı 11 Eki: "uyum ahenk yok tip olarak çok kötü geometrik olarak kötü" · "tek bir yazi tipi … iphone sistem font".
+   İki eksen: KABUK 16 (üst çubuk simgesi, çekmece, alttan sayfalar) · İÇERİK 28 (ekran metni; kutu/kart kenarı 16 + iç dolgu 12).
+   Dokunma hedefi ≥44: görünen 32'lik düğme aynı yerde kalır (44 kutu · 6 dolgu · −6 kenar payı · zemin içerik kutusunda). */
+:root{--a-mono:var(--a-sans)}   /* mono 0: kod/kimlik çipleri de sistem fontu */
+/* dokunma 44 */
+.a-ikon{width:44px;height:44px;padding:6px;margin:-6px;border-radius:14px;background-clip:content-box}
+.a-kucuk{width:44px;height:44px;padding:10px;margin:-10px;border-radius:16px}
+.a-art-sekme .a-ikon{margin:-6px -6px -6px -18px}
+.a-cekmece-x{margin:0}
+.a-gonder{width:44px;height:44px;padding:6px;margin:-6px;border-radius:14px;background-clip:content-box}
+.a-kip{padding:2px}
+.a-kip-dugme{width:44px;height:44px;padding:9px 5px;margin:-9px -5px;border-radius:13px/17px;background-clip:content-box}
+.a-kip-dugme+.a-kip-dugme{margin-left:5px}
+.a-kip-acik{box-shadow:none}
+.a-alt-dugme{min-height:44px;margin-block:-6px;padding:0 12px}
+.a-ust-baslik,.a-profil{height:44px;margin-block:-6px}
+.a-ekran-yeni .a-yazi{min-height:44px;padding:14px 4px 8px;margin:-8px 0}
+.a-kutu-tek .a-yazi{min-height:44px;padding:11px 4px;margin:-6px 0}
+.a-kutu-sistem .a-yazi{min-height:44px;padding:11px 0;margin:-11px 0}
+.a-arama input{height:44px;margin:-3px 0}
+.a-koyu-dugme,.a-acik-dugme,.a-kapi-dugme,.a-teklif-dugme,.a-h-onayla,.a-akis-ileri,.a-orta-dugme{height:44px}
+.a-teklif-bag{padding:12px 0;margin:10px 0 -2px}
+.a-sayfa-satir{min-height:44px}
+.a-dil-sec{margin:4px 12px}
+.a-dil-sec button{height:44px;margin:-7px 0;border:solid transparent;border-width:7px 0;border-radius:7px/14px;background-clip:padding-box}
+.a-dil-sec button[aria-pressed="true"]{box-shadow:none}
+/* KABUK ekseni 16 · üst çubuk iki yanı simetrik (sol simge ↔ sağ simge 16; eski G2 sağ 29 dolgusu kalktı) */
+.a-ust,.a-ekran-yeni>.a-ust,.a-ekran-projeler>.a-ust,.a-ekran-liste>.a-ust,.a-ekran-sistem>.a-ust,.a-ekran-oturum>.a-ust{padding:0 10px}
+.a-cekmece-ust{gap:8px}
+.a-satir{padding:0 8px}
+.a-arama{gap:14px;padding:0 7px}
+.a-grup-bas{padding-left:8px}
+.a-cekmece-bos{padding:0 8px}
+.a-oturum-satir{gap:19px;padding-left:14px}
+.a-cekmece-alt{padding-inline:12px}
+.a-sayfa-satir,.a-robot-satir{padding-inline:12px}
+/* İÇERİK ekseni 28 */
+.a-yeni-orta,.a-ekran-yeni .a-yeni-orta{padding-inline:16px}
+.a-selam,.a-ekran-yeni .a-selam,.a-sistem-selam{padding:0 12px}
+.a-son-bas{padding-left:12px}
+.a-son-liste{padding:0}
+.a-son-oge{padding:8px 12px}
+.a-son-bos{padding:4px 12px 0}
+.a-kutu-kap{padding-inline:16px}
+.a-alt-arac{padding:0}
+.a-alt-sol{padding-left:6px}
+.a-sistem-orta{padding-inline:16px}
+.a-sistem-kap{padding-inline:16px}
+.a-kutu-sistem{padding-left:12px}
+.a-mesajlar{padding-inline:28px}
+.a-proje-ust{padding:8px 16px 0 28px}
+.a-art-sekme{padding:12px 16px 0 28px}
+.a-liste-govde{padding-inline:28px}
+.a-kapi-liste,.a-evre-liste,.a-teklif,.a-h-is,.a-h-dl,.a-akis-form,.a-h-oncesonra,.a-h-proje-liste,.a-proje-liste>.a-proje{margin-inline:-12px}
+.a-kapi-liste li,.a-evre-satir,.a-h-is,.a-teklif,.a-akis-form,.a-h-proje-liste .a-proje-ic{padding-inline:12px}
+.a-h-dl dt,.a-h-dl dd{padding-inline:12px}
+.a-h-baslat-kap{margin-inline:-28px;padding-inline:28px}
+/* yazı ölçeği: 8 boy (12 · 13 · 14 · 15 · 16 · 20 · 22 · 24); 11 ve 17 kalktı · sayfa başlıkları tek biçim (claude.ai Projects/Artifacts 24/32 500) */
+.a-kapi-ozet{font-size:16px;line-height:22px}
+.a-orta-bas,.a-akis-tel{font-size:16px;line-height:22px}
+.a-proje-h1{font:500 24px/32px var(--a-sans)}
+.a-arama input{line-height:22px}
+.a-h-satir{font-size:12px;line-height:16px}
+.a-h-k{font-size:12px}
+@media (min-width:40rem){.a-mesajlar,.a-liste-govde{padding-inline:28px}}
+/* odak halkası görünen 32'lik düğmede kalır (44 kutunun dışına taşıp yandaki başlığa binmesin) */
+.a-ikon,.a-gonder{outline-offset:-6px}
+.a-kip-dugme{outline-offset:-7px}
+.a-h-pano figcaption{padding-left:12px}
+.a-dil-sec button{outline-offset:-7px}
