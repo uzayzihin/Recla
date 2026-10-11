@@ -64,6 +64,27 @@ def bas(hat_yol):
     return cikti
 
 
+SAYFA = os.path.join(KOK, "m", "sahne", "fabrika", "index.html")
+
+
+def gom(c):
+    """Sayfaya göm: hat verisi <script id="hat-veri"> içine + üst sayılar statik (ilk boyamada görünür, JS beklemez)."""
+    import re
+    from collections import Counter
+    h = open(SAYFA, encoding="utf-8").read()
+    veri = json.dumps(c, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    h, n = re.subn(r'(<script id="hat-veri" type="application/json">).*?(</script>)', lambda m: m.group(1) + veri + m.group(2), h, flags=re.S)
+    if n != 1:
+        raise SystemExit("sayfada hat-veri bloğu yok")
+    say = Counter(c["durumlar"][k[5]] for k in c["kalem"])
+    tr = lambda n: f"{n:,}".replace(",", ".")
+    for kimlik, deger in (("s-toplam", len(c["kalem"])), ("s-var", say["VAR"]), ("s-yarim", say["YARIM"]), ("s-yok", say["YOK"])):
+        h, n = re.subn(rf'(<b id="{kimlik}">)[^<]*(</b>)', lambda m: m.group(1) + tr(deger) + m.group(2), h)
+        if n != 1:
+            raise SystemExit("sayfada " + kimlik + " yok")
+    open(SAYFA, "w", encoding="utf-8").write(h)
+
+
 def sina():
     c = bas(HAT)
     n = len(c["kalem"])
@@ -88,4 +109,5 @@ if __name__ == "__main__":
     c = bas(HAT)
     with open(CIKTI, "w", encoding="utf-8") as f:
         json.dump(c, f, ensure_ascii=False, separators=(",", ":"))
+    gom(c)
     print(CIKTI, os.path.getsize(CIKTI), "B ·", len(c["kalem"]), "kalem ·", len(c["bag"]), "bağ")

@@ -50,7 +50,8 @@ async function jsonAl(yollar, canli = true) {
 }
 
 // ---------------- veri ----------------
-const hatP = jsonAl(['/assets/sahne-fabrika/hat.json'], false);
+// hat verisi sayfaya gömülü (_kur/hat_bas.py basar); yoksa dosyadan
+const hatP = (() => { try { const g = document.getElementById('hat-veri'); if (g && g.textContent.trim()) return Promise.resolve(JSON.parse(g.textContent)); } catch (_) { /* dosyaya düş */ } return jsonAl(['/assets/sahne-fabrika/hat.json'], false); })();
 const anlikP = jsonAl(['/robots/anlik.json', 'https://recla.app/robots/anlik.json']);
 const sayacP = jsonAl(['/robots/sayac.json', 'https://recla.app/robots/sayac.json']);
 
