@@ -113,3 +113,10 @@
   text-transform: none; letter-spacing: 0.15px; font: var(--r-w-orta, 500) var(--r-etiket)/var(--r-etiket-lh) var(--r-font);
 }
 :root:root main.m-robots-alt span.durum.insa, :root:root main.m-robots-alt span.durum.yok { color: var(--r-metin-2); }
+
+/* 17 · Gizlenmiş parça (.m-maske, ████): iç gölgeli kapsül boş "hap"/düğme gibi okunuyordu (FAZ 0 notu) →
+   düz açık gri gizleme çubuğu (gölge 0, köşe 2px, satırın x-yüksekliği); siyah blok yok (hafıza: açık gri yer tutucu) */
+:root:root main.m-ana .m-maske {
+  box-shadow: none; border-radius: 2px; background: var(--r-cizgi);
+  height: 0.5em; line-height: 0.5em; vertical-align: 0.1em; margin: 0 0.1em;
+}
