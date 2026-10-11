@@ -382,7 +382,7 @@ small a, small span, small code { font-size: inherit; }
 /* ---------- FAZ 2 ortak son geçiş (11 Eki, şef 6a2e1638 · ONARIM-FAZ2-ORTAK-NOTLAR) ---------- */
 /* [E][F][C] ≥992 üst çubuk bağları ve düğmesi dokunma ≥44 */
 @media (min-width: 992px) {
-  .r-ust-baglar a { display: inline-flex; align-items: center; min-height: 44px; }
+  .r-ust-baglar a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
 }
 /* [A] kapalı menüde "Menü/Kapat" gizli metni düğmenin dışına uzanıyordu (x 371-415): erişilebilir ad aria-label="Menü" */
 .r-menu-dugme .r-gizli { display: none; }
