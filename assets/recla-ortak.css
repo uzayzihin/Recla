@@ -435,3 +435,28 @@ a.m-n-icerik > .m-n-meta { order: -1; }
 /* balon rengi her kalıpta aynı: şirket kalıbının 'main.r-sirket p span {color:inherit}' kuralı balonu çip rengine (koyu) çekiyordu → koyu üstüne koyu (hakkımızda · yasal · dizin) */
 :root:root:root:root:root:root:root code.k .k-balon { color: var(--pill-yazi, #faf9f5); }
 :root:root:root:root:root:root:root code.k .k-balon :is(b, i, u) { color: inherit; }
+
+/* ---------- Magician bütünleşmesi (11 Eki, fiş 20261011-2308) · sahne bileşeni ----------
+   Sahne = tembel iframe (/m/sahne/beyin · /m/sahne/fabrika, ?gom=1): JS yalnız sahne olan sayfada iner; iframe içi
+   IntersectionObserver + visibilitychange ekran dışında duraklatır; reduced-motion'da sahne kendi tek karesini çizer. */
+.r-sahne { margin: var(--r-s6) 0 0; border-radius: var(--r-rad-lg); overflow: hidden; background: #04060c; aspect-ratio: 4 / 5; }
+.r-sahne-fabrika { background: #0d0d0c; }
+.r-sahne iframe { display: block; width: 100%; height: 100%; border: 0; }
+.r-sahne-kisa { aspect-ratio: 16 / 10; }
+.r-sahne-tam { aspect-ratio: 3 / 4; margin-top: 0; }
+.r-sahne-kap { padding-bottom: var(--r-s6); }
+@media (min-width: 992px) {
+  .r-sahne { aspect-ratio: 16 / 9; }
+  .r-sahne-kisa { aspect-ratio: 21 / 9; }
+  .r-sahne-tam { aspect-ratio: 16 / 9; }
+}
+/* /m/beyin: eski 2B tuval yerini yeni sahneye bıraktı (metinler ve sayaçlar yerinde) */
+.r-sahne-tam ~ canvas[data-b="tuval"] { display: none; }
+/* Bölüm girişi ışığı (uzun içerik: vaka · geo · cevap · misyon · hakkımızda · yatırımcı): h2 görünür alana girince sol kenarda
+   robot yeşili bir nokta bir kez yanıp söner (zemin, yazı rengi değil); reduced-motion'da yok */
+@media (prefers-reduced-motion: no-preference) {
+  html.r-isikli main h2 { position: relative; }
+  html.r-isikli main h2.r-isik::before { content: ""; position: absolute; left: -14px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: #34c759; opacity: 0; animation: r-isik 1.6s var(--r-gecis) 1; }
+  @keyframes r-isik { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1.4); box-shadow: 0 0 0 6px rgba(52,199,89,.18); } 100% { opacity: 0; transform: scale(1); box-shadow: 0 0 0 10px rgba(52,199,89,0); } }
+  .k.r-isik-k { animation: k-nabiz 1.3s ease-out 1; }
+}

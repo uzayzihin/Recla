@@ -173,3 +173,13 @@
     l.forEach(function (t) { var f = d.createDocumentFragment(); t.nodeValue.split(/(\u2588+)/).forEach(function (p) { if (!p) return; if (p.charAt(0) === "\u2588") { var s = d.createElement("span"); s.className = "m-maske"; s.setAttribute("aria-label", "gizli"); s.textContent = p; f.appendChild(s); } else f.appendChild(d.createTextNode(p)); }); t.parentNode.replaceChild(f, t); }); }
   var bekle = false; function koş() { bekle = false; maskele(); if (window.__rNumarala) window.__rNumarala(); }
   maskele(); new MutationObserver(function () { if (!bekle) { bekle = true; setTimeout(koş, 50); } }).observe(main, { childList: true, subtree: true }); })();
+/* Magician bütünleşmesi (11 Eki): uzun içerik sayfalarında bölüm girişi ışığı (her h2 bir kez) · her sayfada Kaynak İzi çipine dokununca ışık darbesi.
+   Hareket azaltmada CSS animasyonu yok; ekran dışında gözcü çalışmaz. */
+(function () { var d = document;
+  if (/^\/m\/(vaka|geo|cevap|misyon|hakkimizda|yatirimci)(\/|$)/.test(location.pathname) && "IntersectionObserver" in window) {
+    d.documentElement.classList.add("r-isikli");
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("r-isik"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -20% 0px" });
+    [].forEach.call(d.querySelectorAll("main h2"), function (h) { io.observe(h); });
+  }
+  d.addEventListener("click", function (e) { var k = e.target.closest && e.target.closest(".k"); if (!k) return; k.classList.remove("r-isik-k"); void k.offsetWidth; k.classList.add("r-isik-k"); }, true);
+})();

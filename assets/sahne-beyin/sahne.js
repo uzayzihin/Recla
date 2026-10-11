@@ -531,6 +531,8 @@
       li.appendChild(b); ul.appendChild(li);
     });
     $("#sb-liste-b").textContent = T.liste + " · " + S.dugumler.length;
+    // ?rol=<rol>: site sayfasına gömülünce o robotun düğümü/kartı açık gelir (log sayfaları; magician bütünleşmesi 11 Eki)
+    if (Q.get("rol") && !rolAcildi) { var rd = S.dugumler.filter(function (x) { return x.k === Q.get("rol"); })[0]; if (rd) { rolAcildi = true; kartAc(rd); } }
     // kaynaklar
     var kz = $("#sb-kaynak"); kz.textContent = "";
     [["/robots/hareket.json", veri.hareket && veri.hareket.simdi], ["/robots/anlik.json", veri.anlik && veri.anlik.simdi],
@@ -546,6 +548,7 @@
     $("#sb-sayi").textContent = veri.hareket ? sayi(t) : "—";
   }
 
+  var rolAcildi = false;
   var kartDugum = null;
   function kartAc(d) {
     kartDugum = d;
@@ -560,7 +563,7 @@
     var a = $("#sb-kart-iz");
     if (d.log) { a.hidden = false; a.href = d.log; a.querySelector("span").textContent = d.log; } else a.hidden = true;
     d.nabiz = 1; if (window.__sahneUyan) window.__sahneUyan();
-    $("#sb-kart-kapat").focus({ preventScroll: true });
+    if (!document.documentElement.classList.contains("gom")) $("#sb-kart-kapat").focus({ preventScroll: true });   // gömülüyken üst sayfanın odağını çalma
   }
   function kartKapat() { $("#sb-kart").hidden = true; kartDugum = null; }
 
