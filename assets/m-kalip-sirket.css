@@ -106,3 +106,12 @@ main.r-sirket svg.sema { display: block; width: 100%; max-width: 360px; margin: 
 :root:root main.r-sirket details.tik .tablo-kutu { margin-inline: 0; padding-inline: 0; }
 :root:root main.r-sirket details.tik summary { padding-inline: 0; font-size: var(--r-govde); font-weight: var(--r-w-yari); }
 :root:root main.r-sirket details.tik td:first-child, :root:root main.r-sirket details.tik th:first-child { padding-left: 0; }
+
+/* 19 · /m/yatirimci çağrı düğmeleri (şef ek, FAZ 0 şerhi "görüşme düğmesi başlığa bitişik": a93ba5a9'de h1 → düğme −2 px)
+   başlık ile düğme arası tek token boşluğu 32; sayfa sonu çağrısı (.m-yazi-alt-kap, .m-ek-kap dışında) aynı sütun ve sol eksende, üstünde 64 */
+:root:root main.r-sirket .hero h1 { margin-bottom: 0; }
+:root:root main.r-sirket .hero .m-yat-cagri { margin: var(--r-s6) 0 var(--r-s6); }
+main.r-sirket .m-yazi-alt-kap { width: 100%; max-width: calc(var(--r-sutun-max) + 2 * var(--r-kenar)); margin: var(--r-s9) auto 0; padding-inline: var(--r-kenar); }
+main.r-sirket .m-yazi-alt-kap .m-yazi-alt:empty { display: none; }
+main.r-sirket .m-yat-son { margin: 0; padding: 0; }
+main.r-sirket .m-yat-son .m-yat-cagri { margin: 0 0 var(--r-s9); }
