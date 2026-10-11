@@ -81,3 +81,53 @@
 :root:root .m-ek-yazi :is(pre,pre.kod,pre code){font-family:ui-monospace,"SF Mono",SFMono-Regular,monospace}
 :root:root .m-ek-yazi .m-yazi-hero section.giris h1{font:700 var(--r-h1)/35.2px var(--m-sans);text-align:center}
 :root:root .m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center}
+
+/* 3 · Onarım D · 11 Eki (şef 6a2e1638 fişi 20261011-1736): cevap şablonu (TASARIM-SISTEMI/sablonlar/cevap.html) · anthropic iç sayfa token'ları.
+   Tek sol eksen (--r-kenar; ≥992 640'lık sütun) · tek yazı ölçeği (--r-*) · kart/gölge/hap 0 · dokunma hedefi ≥44 · metin değişmez. */
+:root:root main.m-ek-yazi{padding-top:var(--r-s9)}
+:root:root main.m-ek-yazi .m-yazi-hero :is(.hero,section.giris){text-align:left;gap:var(--r-s4)}
+:root:root main.m-ek-yazi .m-yazi-hero .hero p.eksen{font:var(--r-w-orta) var(--r-etiket)/16.8px var(--r-font);letter-spacing:.15px;color:var(--r-metin-2);text-align:left}
+:root:root main.m-ek-yazi .m-yazi-hero h1{font:700 var(--r-h1)/var(--r-h1-lh) var(--r-font);letter-spacing:-.02em;text-align:left;text-wrap:balance;margin:0}
+:root:root main.m-ek-yazi .m-yazi-govde-kap{margin-top:var(--r-s5)}
+:root:root main.m-ek-yazi .m-yazi-giris p{margin:0}
+:root:root main.m-ek-yazi .m-yazi-giris .kisa{font:400 var(--r-giris)/var(--r-giris-lh) var(--r-font);color:var(--r-metin);max-width:none}
+:root:root main.m-ek-yazi :is(.m-yazi-giris .yazan,.m-yazi-giris .aciklama,.son .aciklama){font:400 var(--r-etiket)/var(--r-etiket-lh) var(--r-font);color:var(--r-metin-2);margin-top:var(--r-s4);text-align:left}
+:root:root main.m-ek-yazi :is(.m-cagri-ara,.son){margin:var(--r-s6) 0 0;padding:0;text-align:left}
+:root:root main.m-ek-yazi .pill{display:inline-flex;align-items:center;justify-content:center;width:auto;max-width:100%;min-height:44px;padding:var(--r-s2) var(--r-s4);border:1px solid var(--r-metin);border-radius:var(--r-rad-sm,8px);background:var(--r-metin);color:var(--r-zemin);box-shadow:none;font:400 var(--r-dugme-fs)/var(--r-dugme-lh) var(--r-font);letter-spacing:var(--r-dugme-ls);text-align:left;text-decoration:none}
+:root:root main.m-ek-yazi .m-yazi-govde{margin-top:var(--r-s9)}
+:root:root main.m-ek-yazi .m-yazi-govde section+section{margin-top:var(--r-bolum)}
+:root:root main.m-ek-yazi .bolum{padding:0;border:0}
+:root:root main.m-ek-yazi .m-yazi-govde h2{font:var(--r-w-yari) var(--r-h2)/var(--r-h2-lh) var(--r-font);letter-spacing:-.01em;margin:0 0 var(--r-s4)}
+:root:root main.m-ek-yazi .bolum h3{font:var(--r-w-yari) var(--r-h3)/var(--r-h3-lh) var(--r-font);margin:var(--r-s5) 0 var(--r-s2)}
+:root:root main.m-ek-yazi .bolum p{font:400 var(--r-govde)/var(--r-govde-lh) var(--r-font);margin:var(--r-s4) 0 0}
+:root:root main.m-ek-yazi .bolum h2+p,:root:root main.m-ek-yazi .bolum h3+p{margin-top:0}
+:root:root main.m-ek-yazi .bolum p.not,:root:root main.m-ek-yazi :is(.m-kitle,.m-kosul){font:400 var(--r-kucuk)/var(--r-kucuk-lh) var(--r-font);color:var(--r-metin-2)}
+:root:root main.m-ek-yazi small.olcum-iz{font-size:var(--r-etiket);line-height:var(--r-etiket-lh);color:var(--r-metin-2)}
+:root:root main.m-ek-yazi .liste{list-style:disc;padding:0 0 0 21px;margin:var(--r-s4) 0 0;display:block}
+:root:root main.m-ek-yazi .liste li{padding:0;margin:var(--r-s2) 0 0;font:400 var(--r-govde)/var(--r-govde-lh) var(--r-font)}
+:root:root main.m-ek-yazi .liste li::before{content:none}
+:root:root main.m-ek-yazi .liste li::marker{color:var(--r-metin)}
+:root:root main.m-ek-yazi .adimlar{display:block;margin-top:var(--r-s4);border-bottom:1px solid var(--r-cizgi)}
+:root:root main.m-ek-yazi .adim{display:block;background:none;box-shadow:none;border-radius:0;border-top:1px solid var(--r-cizgi);padding:var(--r-s4) 0}
+:root:root main.m-ek-yazi .adim .no{font:var(--r-w-orta) var(--r-etiket)/16.8px var(--r-font);letter-spacing:.15px;color:var(--r-metin-2);margin:0 0 var(--r-s2)}
+:root:root main.m-ek-yazi .adim h3{font:var(--r-w-yari) var(--r-h4)/var(--r-h4-lh) var(--r-font);margin:0 0 var(--r-s2)}
+:root:root main.m-ek-yazi .adim p{font:400 var(--r-govde)/var(--r-govde-lh) var(--r-font);margin:0}
+:root:root main.m-ek-yazi .sss details{border-top:1px solid var(--r-cizgi);padding:0}
+:root:root main.m-ek-yazi .sss details:last-of-type{border-bottom:1px solid var(--r-cizgi)}
+:root:root main.m-ek-yazi .sss summary{display:flex;justify-content:space-between;align-items:center;gap:var(--r-s4);min-height:44px;padding:var(--r-s3) 0;font:var(--r-w-yari) var(--r-h4)/var(--r-h4-lh) var(--r-font)}
+:root:root main.m-ek-yazi .sss summary::before{content:none}
+:root:root main.m-ek-yazi .sss summary::after{content:"+";flex:none;font:400 var(--r-h3)/1 var(--r-font);color:var(--r-metin-2)}
+:root:root main.m-ek-yazi .sss details[open] summary::after{content:"–"}
+:root:root main.m-ek-yazi .sss .cevap{padding:0 0 var(--r-s4);display:block}
+:root:root main.m-ek-yazi .sss .cevap p{margin:var(--r-s2) 0 0}
+:root:root main.m-ek-yazi .sss .cevap p:first-child{margin-top:0}
+:root:root main.m-ek-yazi .liste li>a:only-child{display:inline-block;padding-block:12px;margin-block:-12px}
+:root:root main.m-ek-yazi :is(.m-kitle,.m-kosul)>a:only-child{display:inline-block;padding-block:4px;margin-block:-4px}
+:root:root main.m-ek-yazi .m-paylas{display:inline-flex;align-items:center;min-height:44px}
+:root:root main.m-ek-yazi .kod{background:var(--r-zemin-3);border:1px solid var(--r-cizgi);border-radius:var(--r-rad-sm,8px);box-shadow:none;padding:var(--r-s3) var(--r-s4);margin:var(--r-s4) 0 0;font-size:var(--r-kucuk);line-height:var(--r-kucuk-lh)}
+/* Kaynak İzi üst simge numarası: görünen ölçü aynı; satır içi kutu (inline-block değil: sondaki numara tek başına alt satıra düşmesin); dokunma kutusu ≈44 yükseklik × ≈24 genişlik (satır içi bağ, WCAG 2.5.8 satır içi istisnası) */
+:root:root main.m-ek-yazi a.r-iz-no{display:inline;padding:15px 8.5px;margin:0 -6.5px;vertical-align:super;line-height:0}
+/* ≥992: tek 640'lık sütun, başlık ve gövde aynı sol kenarda */
+@media (min-width:992px){
+:root:root main.m-ek-yazi .m-yazi-kap{max-width:var(--r-sutun-max);margin-inline:auto;padding-inline:0}
+}
