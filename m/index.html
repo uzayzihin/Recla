@@ -28,7 +28,7 @@ html.m-kok.m-sayfa-ana .m-hero-alt p.alt{margin:0;max-width:var(--r-sutun-max);f
 html.m-kok.m-sayfa-ana .m-hero-alt p.alt+p.alt{margin-top:var(--r-s4)}
 html.m-kok.m-sayfa-ana .m-hero-cta{margin:var(--r-s6) 0 0}
 html.m-kok.m-sayfa-ana .m-hero-alt .m-hero-dugme{position:relative;display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:40px;padding:8px 16px;border:1px solid var(--r-metin);border-radius:var(--r-rad-sm);background:var(--r-metin);color:var(--r-ters-metin)!important;font:400 var(--r-dugme-fs)/var(--r-dugme-lh) var(--r-font);letter-spacing:var(--r-dugme-ls);text-align:center;text-decoration:none}
-html.m-kok.m-sayfa-ana .m-hero-alt .m-hero-dugme::after{content:"";position:absolute;inset:-2px 0}
+html.m-kok.m-sayfa-ana .m-hero-alt .m-hero-dugme::after{content:"";position:absolute;inset:-3px -1px}
 @media (max-width:991px){html.m-kok.m-sayfa-ana .m-hero-alt .m-hero-dugme{width:100%}}
 /* Bölüm ritmi: --r-bolum 64 */
 html.m-kok.m-sayfa-ana .m-once-ornek,html.m-kok.m-sayfa-ana .m-surumler,html.m-kok.m-sayfa-ana .m-beyin-kart-bolum{margin-top:var(--r-bolum);padding-top:0;padding-bottom:0;border-radius:0}
@@ -46,7 +46,7 @@ html.m-kok.m-sayfa-ana .m-once-bag{margin:var(--r-s5) 0 0}
 html.m-kok.m-sayfa-ana .m-dugme-kap.m-dugme-koyu{position:relative;display:inline-flex;align-items:center;gap:var(--r-s2);align-self:flex-start;min-height:40px;padding:8px 16px;border:1px solid rgba(20,20,19,.12);border-radius:var(--r-rad-sm);background:transparent;color:var(--r-metin)!important;font:400 var(--r-dugme-fs)/var(--r-dugme-lh) var(--r-font);letter-spacing:var(--r-dugme-ls);text-decoration:none}
 html.m-kok.m-sayfa-ana .m-dugme-kap.m-dugme-koyu *{color:inherit;font:inherit}
 html.m-kok.m-sayfa-ana .m-dugme-kap.m-dugme-koyu:hover{background:var(--r-zemin-3)}
-html.m-kok.m-sayfa-ana a.m-dugme-kap.m-dugme-koyu::after{content:"";position:absolute;inset:-2px 0}
+html.m-kok.m-sayfa-ana a.m-dugme-kap.m-dugme-koyu::after{content:"";position:absolute;inset:-3px -1px}
 html.m-kok.m-sayfa-ana .m-dugme-kap .m-kaplayan{inset:-3px -1px;border-radius:var(--r-rad-sm)}
 /* Teklif kartları → zeminsiz satır (üst çizgi; anthropic /careers liste) · metin sol eksende */
 html.m-kok.m-sayfa-ana .m-surumler>h2{margin-bottom:var(--r-s5)}
@@ -67,7 +67,16 @@ html.m-kok.m-sayfa-ana .m-kart-acik{gap:var(--r-s3);padding:var(--r-s5) 0 0;bord
 html.m-kok.m-sayfa-ana .m-beyin-kart-durum{font:400 var(--r-etiket)/var(--r-etiket-lh) var(--r-font);color:var(--r-metin-2)}
 html.m-kok.m-sayfa-ana .m-beyin-kart-simdi{min-height:0;font:600 var(--r-govde-s)/var(--r-govde-s-lh) var(--r-font)}
 html.m-kok.m-sayfa-ana .m-kart-acik-alt{font:400 var(--r-govde-s)/var(--r-govde-s-lh) var(--r-font)}
-html.m-kok.m-sayfa-ana .m-kart-acik-alt a{display:inline-flex;align-items:center;min-height:44px}</style>
+html.m-kok.m-sayfa-ana .m-kart-acik-alt a{display:inline-flex;align-items:center;min-height:44px}
+/* Şef ek (11 Eki): hero alt metni tek paragraf akışı (soru + cevap aynı blokta; metin aynı, iki <p> satır içi) */
+html.m-kok.m-sayfa-ana .m-hero-bump{max-width:var(--r-sutun-max);font:400 var(--r-giris)/var(--r-giris-lh) var(--r-font)}
+html.m-kok.m-sayfa-ana .m-hero-alt p.alt{display:inline}
+html.m-kok.m-sayfa-ana .m-hero-alt p.alt+p.alt{margin-top:0}
+html.m-kok.m-sayfa-ana .m-hero-alt p.alt::before,html.m-kok.m-sayfa-ana .m-hero-alt p.alt::after{content:none}
+html.m-kok.m-sayfa-ana .m-hero-alt p.alt+p.alt{margin-left:.25em}
+/* Şef ek: yüzen sohbet düğmesi (ortak bileşen magician.css:130, 75 sayfa) yalnız bu sayfada: 56 → 44 (dokunma alt sınırı), kenar 14 → 8;
+   metin sütununun sağ kenarıyla örtüşme bandı 46 → 20 px. Ortak kural değişmedi. */
+@media (max-width:991px){html.m-kok.m-sayfa-ana .sohbet-dugmesi{width:44px;height:44px;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 2px 8px rgba(0,0,0,.12)}html.m-kok.m-sayfa-ana .sohbet-dugmesi img{width:22px;height:22px}}</style>
 <script>document.documentElement.classList.add("m-js-anim");setTimeout(function(){document.documentElement.classList.remove("m-js-anim")},1500)</script>
 <script>window.RC_KOD_KAYNAK="\\{\\{[^{}<]{1,60}\\}\\}|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}/[^\\s<>\"'),;\\]]*[^\\s<>\"'),;.:\\]]|https?://[^\\s<>\"'),;\\]]+[^\\s<>\"'),;.:\\]]|(^|[^\\w\\u00C0-\\u024F/.])(/[a-z0-9_-]+(?:\\.[a-z0-9]+)?(?:/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*/?)(?![\\w\\u00C0-\\u024F/])|[\\w\\u00C0-\\u024F][\\w\\u00C0-\\u024F*-]*(?:\\.[\\w\\u00C0-\\u024F*-]+)*\\.(?:txt|json|jsonl|js|mjs|cjs|jsx|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|mts|cts|sql|pdf|mp4)(?![\\w\\u00C0-\\u024F])|=[A-Z]{2,}\\([^()\\s]*(?:\\([^()\\s]*\\))?[^()\\s]*\\)(?:[<>=!]+[\\w.]+)?|\\$[A-Za-z_]\\w*(?::\\$[A-Za-z_]\\w*)?(?:\\.[A-Za-z_]\\w*|\\[[^\\]\\s]{1,40}\\])*|\\b[A-Za-z_]\\w*\\(\\)|\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b(?![\\w\\u00C0-\\u024F])|\\b(?!(?:iPhone|iPad|iPadOS|iOS|macOS|watchOS|tvOS|visionOS|eBay|iCloud|iMessage|iTunes|iMac|eSIM|YouTube|LinkedIn|WhatsApp|TikTok|PayPal|OpenAI|ChatGPT|jsDelivr|reCAPTCHA|nicheCRM|partnrUP)\\b)[a-z]{2,}[A-Z][A-Za-z0-9]*\\b(?![\\w\\u00C0-\\u024F])"</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg","sameAs":["https://www.instagram.com/recla.app/"],"parentOrganization":{"@type":"Organization","@id":"https://recla.app/#kurum","name":"PCS Yazılım Organizasyon Limited Şirketi","url":"https://pcssoft.org/","sameAs":["https://www.linkedin.com/company/pcssoft/"]}}</script>
