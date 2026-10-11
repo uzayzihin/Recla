@@ -549,8 +549,16 @@ tuval.addEventListener('pointerup', (e) => {
   if (!tik) return;
   fare.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   isin.setFromCamera(fare, kamera);
-  const v = isin.intersectObject(DUNYA.vekil, false)[0];
-  if (v) sec(DUNYA.kalem[v.instanceId]); else sec(null);
+  // ışının değdiği kalemlerden ekranda dokunuşa en yakın olanı (uzak görünümde öndeki uzun makine arkadakini örtmesin)
+  const vs = isin.intersectObject(DUNYA.vekil, false);
+  let en = null, enD = Infinity;
+  for (const v of vs) {
+    const k = DUNYA.kalem[v.instanceId];
+    const q = new THREE.Vector3(k.x, k.tepe / 2, k.z).project(kamera);
+    const d = Math.hypot(q.x - fare.x, (q.y - fare.y) * innerHeight / innerWidth);
+    if (d < enD) { enD = d; en = k; }
+  }
+  sec(en);
 });
 
 function sec(k) {
@@ -643,6 +651,7 @@ window.__sahne = {
   ilkKare: () => ilkKare,
   bilgi: () => ({ arka: renderer.backend && renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2', ...sonBilgi, dpr: renderer.getPixelRatio(), akis: AKIS.durdu ? 'durdu' : 'akıyor', nabiz: nabizlar.length }),
   iz: () => IZ,
+  ekran: (id) => { const k = DUNYA.kalem.find((q) => q.id === id); const v = new THREE.Vector3(k.x, k.tepe / 2, k.z).project(kamera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; },
   sec: (id) => sec(DUNYA.kalem.find((k) => k.id === id) || null),
 };
 
