@@ -463,3 +463,4 @@ a.m-n-icerik > .m-n-meta { order: -1; }
 /* sahne kap dışında duran sayfalarda (robots başlık bölümü) kenar boşluğu ve kap genişliği */
 .m-n-ust > .r-sahne { width: calc(100% - 2 * var(--r-kenar)); max-width: var(--r-kap-max); margin-inline: auto; }
 @media (max-width: 991px) { .r-sahne-kisa { aspect-ratio: 4 / 5; } }
+.r-sahne-tam ~ .sahne-alt { display: none; }   /* eski tuvalin oynat denetimi, gizli tuvale bağlıydı */
