@@ -19,6 +19,7 @@ header.ust .kap{display:flex;align-items:center;justify-content:space-between;ga
 .cta:focus-visible{outline:3px solid var(--yazi);outline-offset:2px}
 footer.alt{border-top:1px solid var(--cizgi);margin-top:48px;padding:28px 0 96px;color:var(--soluk);font-size:14px}
 footer.alt p{margin:4px 0}
+footer.alt a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}
 .bos{display:inline-block;background:repeating-linear-gradient(45deg,var(--cizgi) 0 6px,transparent 6px 12px);color:var(--soluk);border-radius:6px;padding:2px 8px;font-weight:600}
 /* FAZ 2 · bölümler */
 section{margin-top:40px}
@@ -40,6 +41,8 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .form input,.form select{min-height:44px;border:1px solid var(--cizgi);border-radius:10px;padding:0 12px;font:inherit;background:var(--zemin);color:var(--yazi)}
 .durum{margin:0;color:var(--soluk);font-size:14px}
 .yapiskan{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.yapiskan{transition:opacity .2s,transform .2s}
+.yapiskan.gizli{opacity:0;transform:translateY(16px);pointer-events:none}
 @media (min-width:768px){.yapiskan{display:none}}
 .prot{background:#fff3cd;color:#5c4400;font-size:13px;text-align:center;padding:6px 16px}
 </style>
@@ -90,7 +93,10 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
     </form>
   </section>
 </main>
-<a class="cta yapiskan" href="#randevu">Randevu iste</a>
+<a class="cta yapiskan gizli" href="#randevu" aria-hidden="true" tabindex="-1">Randevu iste</a>
+<script>/* A144 tur 2: yapışkan düğme yalnız kahraman CTA'sı ve form görünmezken çıkar (ilk ekranda tek eylem) */
+(function(){var y=document.querySelector('.yapiskan'),k=document.querySelector('.cta.buyuk'),f=document.getElementById('randevu');if(!('IntersectionObserver'in window)){y.classList.remove('gizli');return}
+var g={};var io=new IntersectionObserver(function(es){es.forEach(function(e){g[e.target===k?'k':'f']=e.isIntersecting});var goster=!g.k&&!g.f;y.classList.toggle('gizli',!goster);y.setAttribute('aria-hidden',goster?'false':'true');y.tabIndex=goster?0:-1});io.observe(k);io.observe(f)})();</script>
 <footer class="alt"><div class="kap">
   <p><strong>Diş Hekimi Sertaç Kızılkaya İmplant ve Estetik Diş Kliniği</strong></p>
   <p>Cennet Mahallesi, E-5 Yanyolu No:108, 34290 Küçükçekmece / İstanbul</p>
