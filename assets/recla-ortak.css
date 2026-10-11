@@ -486,3 +486,6 @@ small a, small span, small code { font-size: inherit; }
   html.m-sayfa-haber .m-n-one-oge .r-sahne-vaka { display: block; aspect-ratio: 16 / 9; margin: 0 0 24px; }
   html.m-sayfa-haber .m-n-one-oge:has(.r-sahne-vaka) .m-n-icerik::before { display: none; }
 }
+/* [denetçi 5 tur 3] /m/beyin: eski sahne kutusunun koyu zemini/dolgusu yeni sahnenin altında 55 px şerit bırakıyordu · mobilde kare oran (beyin büyür) */
+section.sahne:has(> .r-sahne-tam) { background: none; padding: 0; min-height: 0; height: auto; border: 0; box-shadow: none; }
+@media (max-width: 991px) { .r-sahne-tam { aspect-ratio: 1 / 1; } }
