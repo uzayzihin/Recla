@@ -20,6 +20,19 @@ header.ust .kap{display:flex;align-items:center;justify-content:space-between;ga
 footer.alt{border-top:1px solid var(--cizgi);margin-top:48px;padding:28px 0 96px;color:var(--soluk);font-size:14px}
 footer.alt p{margin:4px 0}
 .bos{display:inline-block;background:repeating-linear-gradient(45deg,var(--cizgi) 0 6px,transparent 6px 12px);color:var(--soluk);border-radius:6px;padding:2px 8px;font-weight:600}
+/* FAZ 2 · bölümler */
+section{margin-top:40px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.15;margin:28px 0 12px}
+h2{font-size:22px;margin:0 0 14px}
+.altb{color:var(--soluk);font-size:17px;max-width:56ch}
+.izgara{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.izgara li,.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:14px 16px}
+.izgara li{font-weight:600}
+details.kart{margin-bottom:10px}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.saat{border-collapse:collapse;width:100%;max-width:360px}
+.saat th,.saat td{text-align:left;padding:6px 0;border-top:1px solid var(--cizgi);font-weight:500}
+.saat td{text-align:right}
 .prot{background:#fff3cd;color:#5c4400;font-size:13px;text-align:center;padding:6px 16px}
 </style>
 </head><body>
@@ -29,7 +42,39 @@ footer.alt p{margin:4px 0}
   <a class="cta" href="#randevu">Randevu</a>
 </div></header>
 <main class="kap" id="icerik">
-  <!-- FAZ 2 bölümleri buraya -->
+  <!-- FAZ 2 · bölümler: kahraman → hizmetler → hekim → konum/saat → SSS → son CTA -->
+  <section class="kahraman">
+    <h1><span class="bos">████ başlık</span></h1>
+    <p class="altb"><span class="bos">████ alt başlık</span></p>
+    <!-- FAZ 3 CTA -->
+  </section>
+  <section aria-labelledby="h-hiz">
+    <h2 id="h-hiz">Tedaviler</h2>
+    <ul class="izgara">
+      <li>İmplant Diş</li><li>Zirkonyum Diş Kaplama</li><li>Lamina Diş Kaplama</li><li>Diş Beyazlatma</li>
+      <li>Gülüş Tasarımı</li><li>Ortodonti</li><li>Protez Diş</li><li>Diş Eti Hastalığı Tedavisi</li>
+    </ul>
+  </section>
+  <section aria-labelledby="h-hek">
+    <h2 id="h-hek">Hekim</h2>
+    <p class="kart"><strong>Diş Hekimi Sertaç Kızılkaya</strong><br><span class="bos">████ hekim tanıtımı</span></p>
+  </section>
+  <section aria-labelledby="h-kon">
+    <h2 id="h-kon">Konum ve saat</h2>
+    <div class="kart">
+      <p>Cennet Mahallesi, E-5 Yanyolu No:108, Küçükçekmece / İstanbul</p>
+      <table class="saat"><tr><th>Pazartesi</th><td>09:00-20:00</td></tr><tr><th>Salı-Cuma</th><td>09:00-19:30</td></tr><tr><th>Cumartesi</th><td>10:00-18:00</td></tr><tr><th>Pazar</th><td>kapalı</td></tr></table>
+    </div>
+  </section>
+  <section aria-labelledby="h-sss">
+    <h2 id="h-sss">Sık sorulanlar</h2>
+    <details class="kart"><summary><span class="bos">████ soru 1</span></summary><p><span class="bos">████ cevap</span></p></details>
+    <details class="kart"><summary><span class="bos">████ soru 2</span></summary><p><span class="bos">████ cevap</span></p></details>
+  </section>
+  <section class="son" aria-labelledby="h-son">
+    <h2 id="h-son"><span class="bos">████ son çağrı</span></h2>
+    <!-- FAZ 3 form -->
+  </section>
 </main>
 <footer class="alt"><div class="kap">
   <p><strong>Diş Hekimi Sertaç Kızılkaya İmplant ve Estetik Diş Kliniği</strong></p>
