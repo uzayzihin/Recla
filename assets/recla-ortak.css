@@ -94,7 +94,7 @@
   --m-sans: var(--r-font); --sans: var(--r-font); --serif: var(--r-font); --mono: var(--r-mono); --m-mono: var(--r-mono);
   --zemin: var(--r-zemin); --kart: var(--r-kart); --cip: var(--r-zemin-2); --cip2: var(--r-zemin-3);
   --murekkep: var(--r-metin); --soluk: var(--r-metin-2); --cizgi: rgba(20,20,19,.12);
-  --vurgu: var(--r-vurgu); --vurgu-metin: #a03f24; --vurgu-acik: #f3dcd3; --iyi: #1f7a3a;
+  --vurgu: var(--r-vurgu); --vurgu-metin: var(--r-metin-2); --vurgu-acik: var(--r-zemin-2); --iyi: var(--r-metin);   /* FAZ 3: eski sitenin doymuş yeşil/pas yazısı → token (anthropic gövdede doymuş renk 0; K19) */
   --pill: var(--r-metin); --pill-yazi: var(--r-ters-metin);
   --golge: 0 2px 14px rgba(0,0,0,.07); --golge-buyuk: 0 6px 20px rgba(0,0,0,.14);
 }

@@ -165,6 +165,7 @@
     var k = d.getElementById("kaynak"); if (!k) { k = d.createElement("details"); k.className = "r-kaynak r-kap"; k.id = "kaynak"; k.innerHTML = "<summary></summary><ol></ol>"; main.appendChild(k); }
     var ol = k.querySelector("ol"), sira = {}; [].forEach.call(ol.querySelectorAll("li"), function (li, i) { var c = li.querySelector("code.k"); if (c) sira[c.textContent] = i + 1; });
     ciplar.forEach(function (c) { var id = c.textContent || c.getAttribute("data-k") || ""; if (!id) return; if (!sira[id]) { var li = d.createElement("li"), n = ol.children.length + 1; li.id = "iz-" + n; li.innerHTML = "<code class=\"k\"></code>"; li.firstChild.textContent = id; ol.appendChild(li); sira[id] = n; }
+      var on = c.previousSibling; if (on && on.nodeType === 3) on.nodeValue = on.nodeValue.replace(/\s+$/, "\u00a0");   /* numara önceki kelimeyle aynı satırda */
       var a = d.createElement("a"); a.className = "r-iz-no"; a.href = "#iz-" + sira[id]; a.setAttribute("aria-label", "Kaynak İzi " + sira[id]); a.textContent = sira[id]; c.parentNode.replaceChild(a, c); });
     k.querySelector("summary").textContent = "Kaynak İzi · " + ol.children.length; }
   window.__rNumarala = numarala;

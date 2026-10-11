@@ -198,6 +198,12 @@ v.son.forEach(function(r){ var a=an(r.zaman), key=a.y+"-"+a.a+"-"+a.g; if(!grup[
 sira.forEach(function(key){ var g=grup[key], tk=0, sn=0, kn=0; g.s.forEach(function(r){ if(r.tur===SINAMA) sn++; else if(r.tur===KONUSMA) kn++; else if(GECMEYEN.indexOf(r.sonuc)>=0) tk++; });
 var sec=el("section","bolum"), h=el("h2","gozetim",gunUzun(g.a,l)+" · "+(g.s.length-sn-kn)+M[l].hareket+(tk?" · "+tk+M[l].takilan:"")+(kn?" · "+kn+M[l].konusma:"")+(sn?" · "+sn+M[l].sinama:""));
 var ol=el("ol","hk-liste"); sec.appendChild(h); sec.appendChild(ol); doldur(ol,g.s,l,false); gunler.appendChild(sec); });
+var LIM=40;
+[].forEach.call(gunler.querySelectorAll(".hk-liste"),function(ol){ var ls=[].slice.call(ol.children); if(ls.length<=LIM) return;
+ls.forEach(function(li,i){ if(i>=LIM) li.setAttribute("data-hk-gizli",""); });
+var dg=el("button","hk-daha","+ "+(ls.length-LIM)); dg.type="button"; dg.setAttribute("aria-label","+ "+(ls.length-LIM));
+dg.addEventListener("click",function(){ ls.forEach(function(li){ li.removeAttribute("data-hk-gizli"); }); dg.parentNode.removeChild(dg); });
+ol.parentNode.appendChild(dg); });
 } else {
 doldur(K.querySelector("[data-hk-liste]"),v.son.slice(0,GORUNUR),l,true);
 doldur(K.querySelector("[data-hk-devam]"),v.son.slice(GORUNUR,30),l,true);

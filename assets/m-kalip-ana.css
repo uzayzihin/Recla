@@ -148,3 +148,5 @@
   body.m-g .m-liste-izgara { display: flex; flex-direction: column; align-items: stretch; max-width: var(--r-sutun-max); }
   body.m-g .m-liste-izgara > * { grid-column: auto; max-width: 100%; }
 }
+/* FAZ 3: sss örnek sonucu · üç gösterge ile "hamle" satırı bitişikti → token boşluk */
+.rc-hamle { margin-top: var(--r-s4); }

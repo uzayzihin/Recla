@@ -342,3 +342,10 @@
 :root:root .m-ek-sirket :is(p,li,dd,td){font:400 var(--r-govde-s)/21px var(--m-sans);color:var(--m-murekkep)}
 :root:root .m-ek-sirket p{margin:0 0 16px}
 :root:root .m-ek-sirket :is(.pill,a.dugme,button.dugme){display:flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:8px;background:var(--m-murekkep);color:#faf9f5;border:1.33px solid var(--m-murekkep);font:400 var(--r-govde-s)/20px var(--m-sans);text-decoration:none;box-shadow:none}
+
+/* Vaka tür etiketi: düz metin (anthropic haber tür etiketi); dizin h1 serbest akış */
+:root:root .m-ek-canli .rozetli{background:transparent;color:var(--r-metin);border:0;border-radius:0;padding:0;text-transform:none;letter-spacing:.15px;font-size:var(--r-etiket);font-weight:var(--r-w-orta);vertical-align:baseline}
+:root:root .m-ek-canli .rozetli.olcum{color:var(--r-metin);border:0}
+:root:root .m-ek-canli .m-n-h1{text-wrap:wrap}
+:root:root .m-ek-canli :is(.aciklama,.vaka-lejant){color:var(--r-metin-2)}
+:root:root .m-ek-canli .hero p.aciklama{max-width:100%;overflow-wrap:anywhere}
