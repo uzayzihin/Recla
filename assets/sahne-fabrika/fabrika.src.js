@@ -27,7 +27,7 @@ function rngYap(t) {
 
 const TUR_TR = { robot: 'robot', tool: 'araç', skill: 'beceri', engine: 'motor', loop: 'döngü', system: 'sistem', workflow: 'iş akışı', swarm: 'sürü', belirsiz: 'sınıfsız' };
 const DURUM_TR = { VAR: 'kurulu', YARIM: 'yarım', YOK: 'yok' };
-const YUR_TR = { bekliyor: 'bekliyor', kosuyor: 'koşuyor', 'elle-1': 'elle bir kez yapıldı', denetlendi: 'denetlendi', kapida: 'kapıda' };
+const YUR_TR = { bekliyor: 'bekliyor', kosuyor: 'koşuyor', 'elle-1': 'elle bir kez yapıldı', denetlendi: 'denetlendi', kapida: 'kapıda', kapali: 'kapandı' };
 const KAMPUS_TR = { SM: 'Strategic Marketing', AA: 'AI Automation' };
 
 // Renkler: zemin koyu sıcak; yeşil #34C759 = Recla "kurulu" (logo pili ile aynı anlam); amber = yarım; yok = sönük.
@@ -64,7 +64,7 @@ renderer.toneMapping = THREE.NoToneMapping;
 const sahne = new THREE.Scene();
 sahne.background = new THREE.Color(R.zemin);
 sahne.fog = new THREE.Fog(R.sis, 120, 420);
-const kamera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 58 : 46, innerWidth / innerHeight, 0.5, 900);
+const kamera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 60 : 44, innerWidth / innerHeight, 0.5, 900);
 sahne.add(new THREE.HemisphereLight(0xfff3e0, 0x1a1712, 1.6));
 const gunes = new THREE.DirectionalLight(0xffffff, 1.4);
 gunes.position.set(-60, 120, 80);
@@ -118,7 +118,7 @@ function yerlesim(hat) {
     (b[k.evre] ||= []).push(k);
   }
   const salonlar = [], yol = [], bolge = {};
-  const sutun = { SM: 3, AA: 4 };
+  const sutun = { SM: 4, AA: 5 };
   const sw = 5 * HUCRE + PAY * 2; // salon sütun genişliği (en çok 5 makine yan yana)
   let z = 0;
   for (const kampus of ['SM', 'AA']) {
@@ -352,8 +352,10 @@ function kur(hat, logo) {
   const yuruyen = kalem.filter((k) => k.yur !== 'bekliyor');
   if (yuruyen.length) {
     const yh = ornek(new THREE.TorusGeometry(1.15, 0.06, 6, 40), DUZ, yuruyen.length);
-    yuruyen.forEach((k, i) => koy(yh, i, k.x, 0.32, k.z, 1, 1, 1, 0, Math.PI / 2));
-    boya(yh, 0xfff1d6);
+    // halka rengi yürütme durumundan: koşuyor amber · elle bir kez beyaz · denetlendi yeşil · kapıda sıcak turuncu · kapandı sönük gri (kilitli)
+    const YR = { kosuyor: R.amber, 'elle-1': 0xfff1d6, denetlendi: R.yesil, kapida: R.para, kapali: 0x5a5852 };
+    yuruyen.forEach((k, i) => { koy(yh, i, k.x, 0.32, k.z, 1, 1, 1, 0, Math.PI / 2); yh.setColorAt(i, C.set(YR[k.yur] ?? 0xfff1d6)); });
+    yh.instanceColor.needsUpdate = true;
   }
 
   // robotlar: tek logo dosyası, kameraya dönük pano
@@ -438,9 +440,24 @@ function kur(hat, logo) {
 function kameraPozlari() {
   const K = DUNYA.kutu, mrk = K.getCenter(new THREE.Vector3()), boy = K.getSize(new THREE.Vector3());
   const dik = innerWidth < innerHeight;
-  // son poz: hattın önünden, yüksekten; SM önde tam, AA arkada ufka uzanır, MONEY IN ufukta
-  const bak = new THREE.Vector3(0, 0, K.max.z - boy.z * (dik ? 0.33 : 0.40));
-  const son = new THREE.Vector3(0, dik ? 128 : 92, K.max.z + (dik ? 22 : 10));
+  // son poz: SM etiketi (ön kenar) ve MONEY IN (ufuk) başlık ile alt bilgi arasındaki boşluğa sığana dek uzaklaş
+  const ust = 1 - 2 * ($('.ust').getBoundingClientRect().height * 0.8) / innerHeight;
+  const alt = -1 + 2 * ($('.alt').getBoundingClientRect().height * 0.75) / innerHeight;
+  const on = DUNYA.bolge.SM, gen = Math.max(...Object.values(DUNYA.bolge).map((b) => b.x1 - b.x0));
+  const noktalar = [new THREE.Vector3(on.x0, 0, on.zOn + 2 + gen / 8), new THREE.Vector3(on.x1, 0, on.zOn + 2 + gen / 8),
+    new THREE.Vector3(DUNYA.para.x, 5, DUNYA.para.z - 6)];
+  const el = dik ? 0.78 : 0.66; // yükseklik açısı (radyan)
+  let bak = null, son = null;
+  const dene = new THREE.PerspectiveCamera(kamera.fov, kamera.aspect, 0.5, 2000);
+  for (let d = 40; d < 900 && !son; d += 4) {
+    for (const f of [0.42, 0.38, 0.46, 0.34, 0.5]) {
+      const b = new THREE.Vector3(0, 0, K.max.z - boy.z * f);
+      dene.position.set(0, Math.sin(el) * d, b.z + Math.cos(el) * d); dene.lookAt(b); dene.updateMatrixWorld();
+      const sig = noktalar.every((p) => { const v = p.clone().project(dene); return v.x > -1.02 && v.x < 1.02 && v.y < ust && v.y > alt; });
+      if (sig) { bak = b; son = dene.position.clone(); break; }
+    }
+  }
+  if (!son) { bak = new THREE.Vector3(0, 0, mrk.z); son = new THREE.Vector3(0, boy.z, K.max.z + boy.z * 0.5); }
   const ilk = DUNYA.kalem[0];
   const basBak = new THREE.Vector3(ilk.x, 1.5, ilk.z);
   const bas = new THREE.Vector3(ilk.x + 6, 4.5, ilk.z + 11);
@@ -467,7 +484,7 @@ function akisKur(anlik) {
 }
 
 const nabizlar = []; // {k, t, hata}
-let tekrarT = 0, birikim = 0;
+let tekrarT = 0, birikim = 0, dkNo = -1, dkSay = 0;
 function akisAdim(dt) {
   if (AKIS.durdu || !DUNYA) return;
   // 1 gerçek dakika = 1 saniye; 60 dk sonra döngü başa sarar (her dakika yeni ölçüm gelir)
@@ -476,10 +493,14 @@ function akisAdim(dt) {
   const j = Math.floor(tekrarT) % n;
   const d = AKIS.dakika[j];
   birikim += Math.min(d.cagri, 90) * dt;
-  let hataBirikim = d.cagri ? d.hata / d.cagri : 0;
+  if (j !== dkNo) { dkNo = j; dkSay = 0; }
+  const oran = d.cagri ? d.hata / d.cagri : 0;
   while (birikim >= 1 && nabizlar.length < 580) {
     birikim -= 1;
-    nabizlar.push({ k: 'HAT', t: 0, hata: Math.random() < hataBirikim });
+    // o dakikanın hata/ret oranı kadar nabız kırmızı (sıralı, rastgele değil)
+    const hata = Math.floor((dkSay + 1) * oran) > Math.floor(dkSay * oran);
+    dkSay++;
+    nabizlar.push({ k: 'HAT', t: 0, hata });
   }
   const HIZ = DUNYA.hatlar.HAT.uz[DUNYA.hatlar.HAT.uz.length - 1] / 12; // hattın başından MONEY IN'e 12 sn
   const olcek = THREE.MathUtils.clamp(kamera.position.y / 45, 1, 2.2);
@@ -545,7 +566,7 @@ function sec(k) {
   koy(secimHalka, 0, k.x, 0.3, k.z, 1, 1, 1, 0, Math.PI / 2); secimHalka.instanceMatrix.needsUpdate = true;
   secimHalka.setColorAt(0, C.set(k.durum === 'VAR' ? R.yesil : k.durum === 'YARIM' ? R.amber : 0x8a867d)); secimHalka.instanceColor.needsUpdate = true;
   const evreAd = (window.__evreAd || {})[k.kampus + k.evre];
-  $('#kart-ad').textContent = k.ad || `${TUR_TR[k.tur][0].toLocaleUpperCase('tr')}${TUR_TR[k.tur].slice(1)} ${k.id}`;
+  $('#kart-ad').textContent = k.ad || `${evreAd || KAMPUS_TR[k.kampus] + ' · ' + k.evre + '. aşama'} · ${TUR_TR[k.tur]}`;
   $('#kart-alt').textContent = `${k.id} · ${TUR_TR[k.tur]} · ${KAMPUS_TR[k.kampus]} · ${k.evre}. aşama${evreAd ? ' · ' + evreAd : ''}${k.kablo ? ' · öteki hatta ' + k.kablo.length + ' bağ' : ''}`;
   $('#kart-yur').textContent = `Yürütme: ${YUR_TR[k.yur] || k.yur}${k.dalga ? ' · ' + k.dalga + '. dalga' : ''}`;
   const d = $('#kart-durum');
@@ -587,6 +608,9 @@ async function dongu() {
   const akis = !AZ_HAREKET && !AKIS.durdu;
   if (akis) akisAdim(dt);
   if (hareket || akis || ihtiyac) {
+    // sis kamera uzaklığına bağlı: yakında da uzakta da derinlik okunur
+    const ku = kamera.position.distanceTo(giris ? giris.bak : kontrol.target);
+    sahne.fog.near = ku * 0.85; sahne.fog.far = ku * 2.6;
     panolar();
     if (ilkKare === null) IZ.r0 = Math.round(performance.now());
     renderer.render(sahne, kamera);
@@ -669,6 +693,12 @@ function ozetYaz(hat) {
   $('#s-var').textContent = sayi(say[0]);
   $('#s-yarim').textContent = sayi(say[1]);
   $('#s-yok').textContent = sayi(say[2]);
+  // yürütme özeti (D1-11 durum.json, kayıtlı olanlar): bekliyor dışındakiler
+  if (hat.yurutme) {
+    const ys = {}; for (const k of hat.kalem) if (k[7]) ys[hat.yurutme[k[7]]] = (ys[hat.yurutme[k[7]]] || 0) + 1;
+    const p = Object.entries(ys).map(([d, n]) => `${sayi(n)} ${YUR_TR[d] || d}`);
+    $('#s-yur').textContent = p.length ? 'Yürütme: ' + p.join(' · ') : 'Yürütme: kayıtlı kalem yok';
+  }
   const t = new Date(hat.surum.replace(' ', 'T') + ':00+03:00');
   $('#hat-surum').textContent = t.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
@@ -680,11 +710,11 @@ function akisYaz() {
     $('#akis-olcum').textContent = '';
     return;
   }
-  el.dataset.d = 'akiyor';
+  el.dataset.d = AZ_HAREKET ? 'durgun' : 'akiyor';
   $('#akis-metin').textContent = `Son 60 dk: ${sayi(AKIS.toplam)} çağrı · ${sayi(AKIS.hata)} hata/ret`;
   $('#akis-olcum').textContent = `ölçüm ${saatYaz(AKIS.simdi)}`;
 }
 function sayacYaz(s) {
   if (!s || !s.birim) return;
-  $('#sayac').textContent = `${sayi(s.birim.cagri)} çağrı · ${sayi(s.birim.git_commit)} commit · ilk kayıt ${new Date(s.ilk_gun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`;
+  $('#sayac').textContent = `Toplam ${sayi(s.birim.cagri)} çağrı · ${sayi(s.birim.git_commit)} commit · `;
 }

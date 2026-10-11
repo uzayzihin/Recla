@@ -14,7 +14,7 @@ import json, os, sys, hashlib
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 HAT = os.path.expanduser("~/Documents/$/Bilinc/motor-ders/fabrika/uretim-hatti.json")
 DURUM_YOL = os.path.expanduser("~/Documents/$/Bilinc/orkestra/plan-anlik/20261011-FABRIKA-YURUTME/durum.json")
-YURUTME = ["bekliyor", "kosuyor", "elle-1", "denetlendi", "kapida"]
+YURUTME = ["bekliyor", "kosuyor", "elle-1", "denetlendi", "kapida", "kapali"]
 KART = os.path.join(KOK, "assets", "app-hizmet.json")
 CIKTI = os.path.join(KOK, "assets", "sahne-fabrika", "hat.json")
 
@@ -32,7 +32,7 @@ def bas(hat_yol):
         yuretim = dj.get("uretim")
         for k in dj.get("kalem", []):
             d = k.get("durum", "bekliyor")
-            if d in ("elle-1", "denetlendi", "kapida") and not k.get("kayit_var"):
+            if d in ("elle-1", "denetlendi", "kapida", "kapali") and not k.get("kayit_var"):
                 d = "bekliyor"
             yd[k["id"]] = (YURUTME.index(d) if d in YURUTME else 0, k.get("dalga"))
     S = ham["satirlar"]
