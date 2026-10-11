@@ -152,3 +152,5 @@
 .rc-hamle { margin-top: var(--r-s4); }
 /* SON tur: ana sayfa bölüm etiketi ile h2 arası 8 → 12 (satır kutusu 8 + 4 = token s3; denetçi "yapışık") */
 html.m-kok.m-sayfa-ana body .m-once-etiket { margin-bottom: var(--r-s1); }
+/* SON tur (K15b ciddi): ≥992 ana sayfa büyük kartı görselsiz olduğu için 589 px'in 374'ü boştu → yükseklik içerikten (iç boşluk 64 korunur) */
+@media (min-width: 992px) { html.m-kok.m-sayfa-ana body .m-beyin-kart { min-height: 0; } }
