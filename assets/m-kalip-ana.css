@@ -150,3 +150,5 @@
 }
 /* FAZ 3: sss örnek sonucu · üç gösterge ile "hamle" satırı bitişikti → token boşluk */
 .rc-hamle { margin-top: var(--r-s4); }
+/* SON tur: ana sayfa bölüm etiketi ile h2 arası 8 → 12 (satır kutusu 8 + 4 = token s3; denetçi "yapışık") */
+html.m-kok.m-sayfa-ana body .m-once-etiket { margin-bottom: var(--r-s1); }
