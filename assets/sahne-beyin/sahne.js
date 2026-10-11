@@ -38,13 +38,13 @@
     tr: {
       baslik: "Recla Beyni", yukleniyor: "kayıtlar okunuyor…", canli: "canlı · son yazım ", durdu: "akış durdu · son yazım ",
       okunamadi: "kayıt okunamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", az: "az önce",
-      alt: "hareket · son 7 gün", bag: function (r, b) { return r + " robot · " + b + " bağlantı (veride görülen robot → hareket türü)"; }, alt2: "Her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.",
+      alt: "hareket · son 7 gün", bag: function (r, b) { return r + " robot · " + b + " bağlantı"; }, alt2: "Her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.",
       altK: function (k) { return "Her nokta " + k + " kayıt. Satır yoksa hiçbir şey kıpırdamaz."; },
       tekrar: function (s) { return "son 60 dakika · 12 sn'de · " + s; },
       tekrarBitti: "son 60 dakika oynadı · yeni dakika gelince gerçek zamanında yanar",
       tekrarAz: "hareket azaltma açık · son 60 dakika durağan gösteriliyor",
       tekrarYok: "son 60 dakikada satır yok · ışık yanmıyor",
-      dugme: "▶ son 60 dakikayı oynat",
+      dugme: "▶ oynat",
       son60: function (c, k) { return c + " olay · " + k + " robot şu an koşuyor"; },
       kapi: "Onay kapısı", kapiAlt: "sen onaylamadan gitmez", kapiSon: "son insan onayı ",
       para: "MONEY IN", paraYok: "gelir defterinde 0 satır · ödül ışığı yalnız gerçek ödemede yanar",
@@ -60,13 +60,13 @@
     en: {
       baslik: "Recla Brain", yukleniyor: "reading records…", canli: "live · last write ", durdu: "feed stopped · last write ",
       okunamadi: "records unavailable", dk: " min ago", sa: " h ago", gun: " days ago", az: "just now",
-      alt: "moves · last 7 days", bag: function (r, b) { return r + " robots · " + b + " links (robot → move type seen in the data)"; }, alt2: "Every dot is a record, every light a new row. No row, nothing moves.",
+      alt: "moves · last 7 days", bag: function (r, b) { return r + " robots · " + b + " links"; }, alt2: "Every dot is a record, every light a new row. No row, nothing moves.",
       altK: function (k) { return "Every dot is " + k + " records. No row, nothing moves."; },
       tekrar: function (s) { return "last 60 minutes · in 12 s · " + s; },
       tekrarBitti: "last 60 minutes played · a new minute lights up in real time",
       tekrarAz: "reduced motion on · last 60 minutes shown still",
       tekrarYok: "no rows in the last 60 minutes · no light",
-      dugme: "▶ replay the last 60 minutes",
+      dugme: "▶ replay",
       son60: function (c, k) { return c + " events · " + k + " robots running now"; },
       kapi: "Approval gate", kapiAlt: "nothing leaves without your yes", kapiSon: "last human approval ",
       para: "MONEY IN", paraYok: "0 rows in the revenue ledger · the reward light only fires on a real payment",
@@ -306,8 +306,8 @@
     "vec3 s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+1e-4)*(1.6+2.4*hf(id+7u));" +
     "float d=hf(id*5u+11u)*.5;float k=clamp((uPrm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);" +
     "vec4 c=uM*vec4(mix(s,aP,k),1.);gl_Position=c;int li=int(max(aL,0.));vec4 L=uLob[li];" +
-    "float g=L.w;float sz=mix(1.7+g*2.4,5.0+uPrm.w*3.0,robot)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,64.);" +
-    "vec3 col=mix(L.rgb,vec3(.204,.78,.349),robot);float a=mix(.4+.5*g,1.,robot);" +
+    "float g=L.w;float sz=mix(1.7+g*1.0,5.0+uPrm.w*3.0,robot)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,64.);" +
+    "vec3 col=mix(L.rgb,vec3(.204,.78,.349),robot);float a=mix(.4+.22*g,1.,robot);" +
     "float sis=clamp(1.-(c.w-uPrm.z)*.45,.25,1.);vC=vec4(col*a*sis*(.6+.4*k),1.);}";
   var FS_NOKTA = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r),1.);}";
   var VS_HAT = "#version 300 es\nprecision highp float;in vec4 aP;uniform mat4 uM;out float vA;void main(){gl_Position=uM*vec4(aP.xyz,1.);vA=aP.w;}";
@@ -382,9 +382,9 @@
     " let s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+vec3(1e-4))*(1.6+2.4*hf(id+7u));",
     " let d=hf(id*5u+11u)*.5;var k=clamp((u.prm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);",
     " var c=u.m*vec4(mix(s,a.xyz,k),1.);let L=u.lob[u32(max(a.w,0.))];let g=L.w;",
-    " let sz=clamp(mix(1.7+g*2.4,5.0+u.prm.w*3.0,robot)*u.prm.x/c.w,1.,64.);",
+    " let sz=clamp(mix(1.7+g*1.0,5.0+u.prm.w*3.0,robot)*u.prm.x/c.w,1.,64.);",
     " let q=kose(v);c=vec4(c.xy+q*sz/u.vp.xy*c.w,c.zw);",
-    " let col=mix(L.rgb,vec3(.204,.78,.349),robot);let al=mix(.4+.5*g,1.,robot);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
+    " let col=mix(L.rgb,vec3(.204,.78,.349),robot);let al=mix(.4+.22*g,1.,robot);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
     " var o:O;o.p=c;o.c=vec4(col*al*sis*(.6+.4*k),1.);o.q=q;return o;}",
     "@fragment fn fN(i:O)->@location(0) vec4<f32>{let r=dot(i.q,i.q);if(r>1.){discard;}return vec4(i.c.rgb*(1.-r)*(1.-r),1.);}",
     "@vertex fn vI(@builtin(vertex_index) v:u32,@location(0) a:vec4<f32>,@location(1) cc:vec4<f32>)->O{",
@@ -566,7 +566,7 @@
 
   function motor(tuval, C, S, veri) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0, boyutOldu = false;
-    function uzakTaban() { var a = W / Math.max(1, H); return a < 0.8 ? 4.6 : 3.2; }
+    function uzakTaban() { var a = W / Math.max(1, H); return a < 0.8 ? 5.0 : 3.2; }
     function boyut() {
       var r = tuval.getBoundingClientRect(); W = r.width; H = r.height; if (giris >= 1 && !boyutOldu) { hedefUzak = uzak = uzakTaban(); } boyutOldu = true;
       tuval.width = Math.max(1, Math.round(W * dpr)); tuval.height = Math.max(1, Math.round(H * dpr)); uyan();
@@ -687,7 +687,7 @@
       for (var i = darbeler.length - 1; i >= 0; i--) {
         var d = darbeler[i], t = (simdi - d.t0) / d.sure;
         if (t < 0) { is = true; continue; }
-        if (t >= 1) { if (!d.vardi) { var k = sinifNo(d.h); parilti[k] = Math.min(1, parilti[k] + 0.35); } darbeler.splice(i, 1); continue; }
+        if (t >= 1) { if (!d.vardi) { var k = sinifNo(d.h); parilti[k] = Math.min(0.7, parilti[k] + 0.2); } darbeler.splice(i, 1); continue; }
         is = true; var c = d.kapi ? [1, 0.85, 0.5] : RENK[d.h];
         for (var s = 0; s < 7; s++) {
           var tt = t - s * 0.035; if (tt < 0) break;
@@ -697,7 +697,7 @@
       for (var h = 0; h < 19; h++) {
         if (parilti[h] > 0.002) {
           if (!HAREKET_AZ) { parilti[h] *= Math.exp(-dt * 0.9); is = true; }
-          var lb = S.lobBul["H" + h]; if (lb) { var cc = RENK["H" + h]; koy(lb.merkez[0], lb.merkez[1], lb.merkez[2], 120 * parilti[h], cc[0], cc[1], cc[2], 0.22 * parilti[h]); }
+          var lb = S.lobBul["H" + h]; if (lb) { var cc = RENK["H" + h]; koy(lb.merkez[0], lb.merkez[1], lb.merkez[2], 80 * parilti[h], cc[0], cc[1], cc[2], 0.12 * parilti[h]); }
         } else parilti[h] = 0;
         lob[h * 4 + 3] = parilti[h];
       }
@@ -721,7 +721,7 @@
 
       var asp = W / Math.max(1, H), fov = asp < 0.8 ? 0.95 : 0.7;
       var goz = [Math.sin(yaw) * Math.cos(pitch) * uzak, 0.05 + Math.sin(pitch) * uzak, Math.cos(yaw) * Math.cos(pitch) * uzak];
-      M = carp(perspektif(fov, asp, 0.05, 40), bak(goz, [0, asp < 0.8 ? 0.02 : -0.12, 0], [0, 1, 0]));
+      M = carp(perspektif(fov, asp, 0.05, 40), bak(goz, [0, asp < 0.8 ? 0.06 : -0.12, 0], [0, 1, 0]));
       if (W >= 992) { var kx = 0.3; M[0] += kx * M[3]; M[4] += kx * M[7]; M[8] += kx * M[11]; M[12] += kx * M[15]; }
       var hatA = 0.16 + 0.10 * Math.min(1, darbeler.length / 10);
       C.ciz(new Float32Array(M), new Float32Array([Math.min(W, H) * dpr / 400 * (asp < 0.8 ? 1.9 : 1.1), giris, uzak, kartDugum ? 1 : 0]), lob, isik, nI, hatA);
@@ -739,7 +739,8 @@
     var sonDk = olaylar.reduce(function (m, o) { return Math.max(m, o.t); }, 0);
     setInterval(function () {
       if (document.hidden) return;
-      Promise.all([al("/robots/anlik.json").catch(function () { return null; }), al("/robots/hareket.json").catch(function () { return null; })]).then(function (v) {
+      Promise.all([al("/robots/anlik.json").catch(function () { return null; }), al("/robots/hareket.json").catch(function () { return null; }), al(KOK + "odul.json").catch(function () { return null; })]).then(function (v) {
+        if (v[2]) { veri.odul = v[2]; var n = typeof v[2].satir === "number" ? v[2].satir : null; $("#sb-para").setAttribute("data-yandi", n > 0 ? "1" : "0"); $("#sb-para-y").textContent = n == null ? T.paraOkunamadi : n > 0 ? T.paraVar(n) : T.paraYok; if (n > 0) uyan(); }
         if (v[1]) { veri.hareket = v[1]; var h = akisHali(veri); durumYaz(h[0], h[1]); }
         if (!v[0] || HAREKET_AZ) return;
         var yeni = [];

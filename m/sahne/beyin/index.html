@@ -41,9 +41,10 @@ a{color:inherit}
 #sb-alt{margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--soluk);max-width:300px}
 .sb-alt-blok{display:flex;flex-direction:column;gap:10px}
 .sb-tekrar{font-size:13px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.sb-tekrar-s{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
 .sb-cubuk{height:2px;background:var(--cizgi);border-radius:2px;overflow:hidden;margin-top:6px}
 #sb-tekrar-c{height:100%;background:linear-gradient(90deg,var(--mavi),#9cc4ff);transform:scaleX(0);transform-origin:left}
-#sb-tekrar-d{margin-top:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);
+#sb-tekrar-d{flex:none;min-height:44px;margin:-10px 0;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);
   font:600 15px var(--font);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .sb-satirlar{display:grid;gap:6px;font-size:13px;line-height:1.35;color:var(--soluk)}
 .sb-satirlar b{color:var(--yazi);font-weight:600}
@@ -108,9 +109,8 @@ a{color:inherit}
     </div>
     <div class="sb-alt-blok">
       <div>
-        <div class="sb-tekrar" id="sb-tekrar-y" aria-live="polite"></div>
+        <div class="sb-tekrar-s"><div class="sb-tekrar" id="sb-tekrar-y" aria-live="polite"></div><button type="button" id="sb-tekrar-d" hidden>▶ oynat</button></div>
         <div class="sb-cubuk"><div id="sb-tekrar-c"></div></div>
-        <button type="button" id="sb-tekrar-d" hidden>▶ son 60 dakikayı oynat</button>
       </div>
       <div class="sb-satirlar">
         <div><span class="sb-i" style="background:var(--mavi)"></span><b>Son 60 dk</b> · <span id="sb-son60">—</span></div>
@@ -130,7 +130,7 @@ a{color:inherit}
 </section>
 <section class="sb-oku" aria-labelledby="sb-oku-b">
   <h2 id="sb-oku-b">Nasıl okunur</h2>
-  <p class="sb-ipucu" style="font-size:15px;line-height:1.5;color:var(--soluk)">Beyin, son 7 günde kaydedilen her hareketten bir nokta. Bölgeler hareketin türü; yeşil kümeler robotlar, her yeşil nokta o robotun kayıtlı bir koşusu. Işık, son 60 dakikadaki gerçek dakika sayımı: bir robottan çıkar, hareketin türüne gider. Altın çekirdek yalnız gelir defterine kanıtlı bir satır düştüğünde yanar.</p>
+  <p class="sb-ipucu" style="font-size:15px;line-height:1.5;color:var(--soluk)">Beyin, son 7 günde kaydedilen her hareketten bir nokta. Bölgeler hareketin türü; yeşil kümeler robotlar, her yeşil nokta o robotun kayıtlı bir koşusu. Çizgiler bağlantı: veride görülen robot → hareket türü çiftleri. Işık, son 60 dakikadaki gerçek dakika sayımı: bir robottan çıkar, hareketin türüne gider. Altın çekirdek yalnız gelir defterine kanıtlı bir satır düştüğünde yanar.</p>
   <h3>Hareket türleri · son 7 gün</h3>
   <ul id="sb-lejant"></ul>
   <h3 id="sb-liste-b">Robotlar</h3>
