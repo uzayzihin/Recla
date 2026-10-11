@@ -410,3 +410,6 @@
 .m-ek-canli details.gun-ac>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--r-metin-2)}
 .m-ek-canli details.gun-ac>summary::marker{color:var(--r-metin-2)}
 .m-ek-canli details.gun-ac>summary>h2{margin:0;display:inline}
+
+/* FAZ 3: kadro numaralı liste (ol.rk) x=50 → liste ekseni 53 (anthropic madde listesi x=53, ölçüldü) */
+.m-robots-alt ol.rk { margin-left: 0; margin-right: 0; padding-left: 21px; }

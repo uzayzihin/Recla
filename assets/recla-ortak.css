@@ -397,3 +397,9 @@ small a, small span, small code { font-size: inherit; }
 :root:root:root:root:root:root .r-kaynak li code.k::before { content: ""; position: absolute; left: 0; right: 0; top: 14.5px; bottom: 14.5px; z-index: -1; border-radius: 6px; background: var(--r-zemin-2); }
 :root:root:root:root:root:root .r-kaynak li code.k:hover::before, :root:root:root:root:root:root .r-kaynak li code.k.acik::before { background: var(--r-cizgi); }
 :root:root:root:root:root:root .r-kaynak li code.k.acik { color: var(--r-metin); }
+/* [FAZ 3] eski sitenin özel madde imli listesi (.liste: 8 px kil nokta + 18 px, metin x=50) → tek liste biçimi: tarayıcı madde imi, metin x=53
+   (anthropic madde listesi x=53, 8/8 sayfa ölçüldü; cevap grubu D aynı çözümü kullandı) */
+:root:root:root .m-ek-canli .liste { list-style: disc; padding-left: 21px; }
+:root:root:root .m-ek-canli .liste > li { padding-left: 0; }
+:root:root:root .m-ek-canli .liste > li::before { content: none; }
+:root:root:root .m-ek-canli .liste > li::marker { color: var(--r-metin); }
