@@ -390,3 +390,10 @@ small a, small span, small code { font-size: inherit; }
 @media (min-width: 992px) { :root:root .m-haber-kap { padding-inline: var(--r-kenar); max-width: calc(var(--r-kap-max) + 2 * var(--r-kenar)); } }
 /* [denetçi FAZ 2] bileşen katmanının düğmesi (m-dugme: ana sayfa "İşletme profili…", "Vakayı gör") 40 → dokunma 44 */
 .m-dugme { min-height: 44px; }
+/* [FAZ 2] Kaynak İzi çipi TEK biçim (ölçü: 375'te 32 → 3 biçimdi): görünen hap 12 px · zemin-2 · metin-2 · r6 (::before, Sprint 0 ana sayfa yöntemi),
+   dokunma kutusu 44 (öğenin kendisi; satır yüksekliği bozulmaz). Gruplardaki sayfaya özel çip kuralları bunun altında kalır. */
+:root:root:root:root:root:root .r-kaynak li code.k { position: relative; z-index: 0; display: inline-block; font: 400 var(--r-mikro)/15px var(--r-mono); letter-spacing: .02em;
+  color: var(--r-metin-2); background: none; border: 0; border-radius: 0; padding: 14.5px 6px; margin: -14.5px 0; box-shadow: none; cursor: help; }
+:root:root:root:root:root:root .r-kaynak li code.k::before { content: ""; position: absolute; left: 0; right: 0; top: 14.5px; bottom: 14.5px; z-index: -1; border-radius: 6px; background: var(--r-zemin-2); }
+:root:root:root:root:root:root .r-kaynak li code.k:hover::before, :root:root:root:root:root:root .r-kaynak li code.k.acik::before { background: var(--r-cizgi); }
+:root:root:root:root:root:root .r-kaynak li code.k.acik { color: var(--r-metin); }
