@@ -404,7 +404,7 @@ small a, small span, small code { font-size: inherit; }
 :root:root:root .m-ek-canli .liste > li::before { content: none; }
 :root:root:root .m-ek-canli .liste > li::marker { color: var(--r-metin); }
 /* [şef gözü] öne çıkan liste öğesi (a.m-n-icerik: robots · vaka) başlık→meta sırasındaydı, yan öğeler meta→başlık → tek düzen: meta üstte (yalnız görsel sıra; HTML ve metin aynı) */
-a.m-n-icerik > .m-n-meta { order: -1; }
+@media (max-width: 991px) { a.m-n-icerik > .m-n-meta { order: -1; } }   /* ≥992 öne çıkan öğe kendi ızgarasında (görsel · başlık sol · meta sağ) */
 /* Kaynak İzi olay yerinde (11 Eki 2026, kullanıcı: "kaynak izleri canlıdaki gibi olay yerinde de olmalı"): canlı recla.app çipi = cümlenin yanında SF Mono kod hapı; dokun → balon "Kaynak İzi · KİMLİK", bir daha dokun → kaynak cümlesi. TEK biçim: her yerde aynı kural; eski numara/liste ve kart içi inline-block varyantı ezilir. Dokunma alanı ≥44 ::after ile, satır yüksekliği değişmez. */
 :root:root:root:root:root:root:root code.k { display: inline; position: relative; isolation: auto; font: 400 var(--r-mikro)/1 var(--r-mono); letter-spacing: .02em; color: var(--r-metin-2); background: var(--r-zemin-2); border: 0; border-radius: 6px; padding: 2px 6px; margin: 0; white-space: nowrap; vertical-align: middle; cursor: help; text-decoration: none; animation: none; }
 :root:root:root:root:root:root:root code.k::before { content: none; }
@@ -479,3 +479,10 @@ a.m-n-icerik > .m-n-meta { order: -1; }
 @media (prefers-reduced-motion: no-preference) { html.r-isikli main h2.r-isik::before { animation-fill-mode: forwards; } @keyframes r-isik { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1.4); box-shadow: 0 0 0 6px rgba(52,199,89,.18); } 100% { opacity: .45; transform: scale(1); box-shadow: 0 0 0 10px rgba(52,199,89,0); } } }
 @media (max-width: 991px) { html.m-kok.m-sayfa-ana header.m-hero .m-hero-alt { margin-top: var(--r-s5); } }
 .r-sahne-tam { margin-bottom: var(--r-s5); }
+
+/* vaka dizini ≥992: öne çıkan vakanın boş 16:9 yer tutucusu (K15b) yerine canlı Fabrika (sahne kesiti §6 "vaka"); mobilde gizli = iframe yüklenmez */
+.r-sahne-vaka { display: none; }
+@media (min-width: 992px) {
+  html.m-sayfa-haber .m-n-one-oge .r-sahne-vaka { display: block; aspect-ratio: 16 / 9; margin: 0 0 24px; }
+  html.m-sayfa-haber .m-n-one-oge:has(.r-sahne-vaka) .m-n-icerik::before { display: none; }
+}
