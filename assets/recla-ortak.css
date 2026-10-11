@@ -412,3 +412,4 @@ a.m-n-icerik > .m-n-meta { order: -1; }
 :root:root:root:root:root:root:root code.k:hover, :root:root:root:root:root:root:root code.k:focus-visible, :root:root:root:root:root:root:root code.k.acik { color: var(--r-metin); background: var(--r-cizgi); outline: none; }
 :root:root:root:root:root:root:root code.k.soz { color: var(--r-metin); background: var(--r-cizgi); }
 :root:root:root:root:root:root:root code.k .k-balon { font-family: var(--r-font); letter-spacing: 0; }
+:root:root:root:root:root:root:root code.k.nabiz { animation: k-nabiz 1.3s ease-out 1; }   /* canlıdaki gibi: bölümün son çipi görünür olunca bir kez nabız (hareket azaltmada betik sınıfı eklemez) */
