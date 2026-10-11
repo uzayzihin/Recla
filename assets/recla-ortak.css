@@ -405,3 +405,33 @@ small a, small span, small code { font-size: inherit; }
 :root:root:root .m-ek-canli .liste > li::marker { color: var(--r-metin); }
 /* [şef gözü] öne çıkan liste öğesi (a.m-n-icerik: robots · vaka) başlık→meta sırasındaydı, yan öğeler meta→başlık → tek düzen: meta üstte (yalnız görsel sıra; HTML ve metin aynı) */
 a.m-n-icerik > .m-n-meta { order: -1; }
+/* Kaynak İzi olay yerinde (11 Eki 2026, kullanıcı: "kaynak izleri canlıdaki gibi olay yerinde de olmalı"): canlı recla.app çipi = cümlenin yanında SF Mono kod hapı; dokun → balon "Kaynak İzi · KİMLİK", bir daha dokun → kaynak cümlesi. TEK biçim: her yerde aynı kural; eski numara/liste ve kart içi inline-block varyantı ezilir. Dokunma alanı ≥44 ::after ile, satır yüksekliği değişmez. */
+:root:root:root:root:root:root:root code.k { display: inline; position: relative; isolation: auto; font: 400 var(--r-mikro)/1 var(--r-mono); letter-spacing: .02em; color: var(--r-metin-2); background: var(--r-zemin-2); border: 0; border-radius: 6px; padding: 2px 6px; margin: 0; white-space: nowrap; vertical-align: middle; cursor: help; text-decoration: none; animation: none; }
+:root:root:root:root:root:root:root code.k::before { content: none; }
+:root:root:root:root:root:root:root code.k::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); z-index: 1; }   /* z-index: sonraki konumlu blok (cevap sayfası li) dokunma alanının alt yarısını örtüyordu (denetçi 20/606) */
+:root:root:root:root:root:root:root code.k:hover, :root:root:root:root:root:root:root code.k:focus-visible, :root:root:root:root:root:root:root code.k.acik { color: var(--r-metin); background: var(--r-cizgi); outline: none; }
+:root:root:root:root:root:root:root code.k.soz { color: var(--r-metin); background: var(--r-cizgi); }
+:root:root:root:root:root:root:root code.k .k-balon { font-family: var(--r-font); letter-spacing: 0; }
+:root:root:root:root:root:root:root code.k.nabiz { animation: k-nabiz 1.3s ease-out 1; }   /* canlıdaki gibi: bölümün son çipi görünür olunca bir kez nabız (hareket azaltmada betik sınıfı eklemez) */
+/* Kaynak İzi hedefe geçiş (11 Eki, şef eki): balonda "Kaynak İzi sayfası →" bağı (44 dokunma) · çip açıkken ince ışık halkası · hedefe varışta (:target) bir kez ışık. Abartı yok, hareket azaltmada animasyon yok. */
+:root:root:root:root:root:root:root code.k { transition: background-color .15s ease, box-shadow .15s ease; }
+:root:root:root:root:root:root:root code.k.acik { box-shadow: 0 0 0 2px var(--r-vurgu-acik); }
+:root:root:root:root:root:root:root code.k .k-balon a.k-git { display: flex; align-items: center; min-height: 44px; margin: 6px 0 -10px; color: var(--r-vurgu-acik); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+:root:root:root:root:root:root:root code.k:target { animation: k-varis 1.6s ease-out 1; }
+:root:root:root:root:root:root:root .r-iz-kayit:target { animation: k-varis-bolum 1.6s ease-out 1; border-radius: 8px; }
+@keyframes k-varis { 0% { box-shadow: 0 0 0 6px var(--r-vurgu-acik); background: var(--r-cizgi); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes k-varis-bolum { 0% { background: var(--r-zemin-2); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { :root:root:root:root:root:root:root code.k:target, :root:root:root:root:root:root:root .r-iz-kayit:target { animation: none; outline: 2px solid var(--r-vurgu-acik); } }
+:root:root:root:root:root:root:root code.k[id], .r-iz-kayit { scroll-margin-top: calc(var(--r-nav-h, 64px) + 24px); }
+.r-iz-dizin .r-iz-kayit { padding-block: var(--r-s6, 24px); border-top: 1px solid var(--r-cizgi); }
+.r-iz-dizin .r-iz-kayit h2 { margin: 0 0 8px; }
+.r-iz-dizin .r-iz-kayit blockquote { margin: 0 0 12px; font-style: italic; color: var(--r-metin); }
+.r-iz-dizin .r-iz-yer { margin: 0; padding-left: 21px; display: grid; gap: 0; }
+.r-iz-dizin .r-iz-yer li { padding-block: 6px; line-height: 1.5; }
+.r-iz-dizin .r-iz-yer a { display: inline; padding-block: 10px; }   /* satır içi: madde imi ilk satırda, ×n bağın yanında; dikey dolgu dokunma alanını 44'e taşır, yerleşimi değiştirmez */
+.r-iz-dizin .r-iz-sayi { color: var(--r-metin-2); font-variant-numeric: tabular-nums; }
+/* Görünür son güncelleme (D1-05 A207 · TBhS34km ASR:30 "a visible last updated … date"): main sonunda tek satır, sayfa sütununda, ikincil renk */
+:root:root:root:root main > p.r-guncel { box-sizing: border-box; max-width: calc(var(--r-sutun-max) + 2 * var(--r-kenar)); margin: var(--r-s8, 32px) auto 0; padding: 0 var(--r-kenar) var(--r-s8, 32px); font-size: var(--r-kucuk); line-height: 1.5; color: var(--r-metin-2); }
+/* balon rengi her kalıpta aynı: şirket kalıbının 'main.r-sirket p span {color:inherit}' kuralı balonu çip rengine (koyu) çekiyordu → koyu üstüne koyu (hakkımızda · yasal · dizin) */
+:root:root:root:root:root:root:root code.k .k-balon { color: var(--pill-yazi, #faf9f5); }
+:root:root:root:root:root:root:root code.k .k-balon :is(b, i, u) { color: inherit; }
