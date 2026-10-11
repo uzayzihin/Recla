@@ -624,3 +624,8 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-kip-dugme{outline-offset:-7px}
 .a-h-pano figcaption{padding-left:12px}
 .a-dil-sec button{outline-offset:-7px}
+/* denetçi (Onarım H): yazı alanının 44'lük kutusu araç satırının 44'lük düğmeleriyle çakışmasın — alan alttan pay almaz, araç satırıyla 6 px ara */
+.a-ekran-yeni .a-yazi{margin:-8px 0 0}
+.a-ekran-yeni .a-kutu{gap:6px}
+.a-kutu-sistem .a-kutu-arac,.a-kutu-tek .a-kutu-arac{padding-left:6px}
+.a-ust-baslik{margin-inline:2px}
