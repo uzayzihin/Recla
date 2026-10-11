@@ -105,3 +105,11 @@
 
 /* 15 · Vurgu kutusu tek sol eksen: zemin kenara taşar, yazı 32'de kalır (sss .durustluk) */
 :root:root main.m-robots-alt .durustluk { margin-inline: calc(-1 * var(--r-s5)); }
+:root:root main.m-robots-alt details.kr-ac > summary .durum { justify-self: start; }
+
+/* 16 · Durum rozeti (kurulu · inşa · yok): çerçeveli BÜYÜK HARF hap → güçlü etiket 14/500 (denetim G6); renk ayrımı korunur */
+:root:root main.m-robots-alt span.durum {
+  display: inline-block; border: 0; border-radius: 0; background: none; padding: 0;
+  text-transform: none; letter-spacing: 0.15px; font: var(--r-w-orta, 500) var(--r-etiket)/var(--r-etiket-lh) var(--r-font);
+}
+:root:root main.m-robots-alt span.durum.insa, :root:root main.m-robots-alt span.durum.yok { color: var(--r-metin-2); }
