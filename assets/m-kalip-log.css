@@ -1,0 +1,75 @@
+/* m-kalip-log.css · Onarım FAZ 1-B · yalnız /m/robots/<robot>/log/ (21 sayfa, main.m-ek-log)
+   Kaynak: Bilinc/orkestra/plan-anlik/20261011-TASARIM-SISTEMI/TOKEN-TABLOSU.md + sablonlar/kayit.html
+   Sahip: grup B (envanter §4.2). m-kalip-kayit.css (C/G ile ortak) DEĞİŞMEZ; bu dosya ondan sonra, recla-ortak.css'ten sonra yüklenir.
+   Kural: yeni cümle 0, yalnız yapı/stil. Değerler token; seçici önü html:root:root:root main.m-ek-log (magician.css'in en güçlü katmanını geçer). */
+
+/* 1 · Sol eksen: üst çubuk ve Kaynak İzi ile aynı kap (.r-kap: max 1400, kenar 32 mobil · 64 ≥992) */
+html:root:root:root main.m-ek-log .m-haber-kap { max-width: var(--r-kap-max); padding-inline: var(--r-kenar); }
+
+/* 2 · Başlık: h1 token (32/35.2 mobil · 52/57.2 ≥992), h1 üstü nav + 64 */
+html:root:root:root main.m-ek-log .m-n-ust { padding-top: var(--r-s9); }
+html:root:root:root main.m-ek-log .m-n-h1 { margin: 0 0 var(--r-s5); font: var(--r-w-kalin) var(--r-h1)/var(--r-h1-lh) var(--r-font); letter-spacing: 0; }
+html:root:root:root main.m-ek-log .m-n-cizgi { padding-bottom: var(--r-s6); border-top: 1px solid var(--r-cizgi); }
+
+/* 3 · Bölüm başlığı (gün / kalıcı kayıt) = h2 token; bölüm arası --r-bolum-k */
+html:root:root:root main.m-ek-log .m-ek-bolumler > section.bolum + section.bolum { margin-top: var(--r-bolum-k); }
+html:root:root:root main.m-ek-log .bolum h2.gozetim { margin: 0 0 var(--r-s4); font: var(--r-w-yari) var(--r-h2)/var(--r-h2-lh) var(--r-font); letter-spacing: 0; text-transform: none; color: var(--r-metin); }
+
+/* 4 · Giriş paragrafları: gövde 17/26.35, metin sütunu 640 (token --r-sutun-max) */
+html:root:root:root main.m-ek-log :is(.log-bas p.duz, .log-not p.duz, .m-log-son p.duz, p.aciklama) { max-width: var(--r-sutun-max); }
+html:root:root:root main.m-ek-log .log-bas p.duz { font: var(--r-w-normal) var(--r-govde)/var(--r-govde-lh) var(--r-font); color: var(--r-metin); }
+html:root:root:root main.m-ek-log .m-log-kanit { margin: var(--r-s4) 0 0; font-weight: var(--r-w-normal); }
+html:root:root:root main.m-ek-log p.aciklama { margin: 0 0 var(--r-s4); font: var(--r-w-normal) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); color: var(--r-metin-2); }
+
+/* 5 · Sayaç satırı: etiket 14/19.6 #5e5d59; her ifade kendi satırında, Kaynak İzi numarası önceki ifadeye yapışık (tek başına satır 0) */
+html:root:root:root main.m-ek-log .log-sayi { display: block; margin-top: var(--r-s4); font: var(--r-w-normal) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); color: var(--r-metin-2); }
+html:root:root:root main.m-ek-log .log-sayi > span { display: block; }
+html:root:root:root main.m-ek-log .log-sayi > span + span { margin-top: var(--r-s1); }
+html:root:root:root main.m-ek-log .log-sayi > span:has(+ .r-iz-no) { display: inline; }
+html:root:root:root main.m-ek-log .log-sayi > span:has(+ .r-iz-no)::before { content: ""; display: block; height: var(--r-s1); }
+
+/* 6 · Rozet → etiket (anthropic "Announcements": 14/500, büyük harf 0, renk metin-2; yeşil/çerçeve 0) */
+html:root:root:root main.m-ek-log .rozetli,
+html:root:root:root main.m-ek-log .rozetli.olcum,
+html:root:root:root main.m-ek-log .log-sayi .rozetli { display: inline; padding: 0; border: 0; border-radius: 0; background: none; font: var(--r-w-orta) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); letter-spacing: .01em; text-transform: none; color: var(--r-metin-2); }
+html:root:root:root main.m-ek-log .log-sayi .rozetli.olcum { color: var(--r-metin); }
+
+/* 7 · Kayıt satırı (şablon .r-liste): üst çizgi 1px, satır ≥44, saat 14 tabular */
+html:root:root:root main.m-ek-log .log-liste { margin: 0; padding: 0; list-style: none; background: none; box-shadow: none; border-radius: 0; border-bottom: 1px solid var(--r-cizgi); font: var(--r-w-normal) var(--r-kucuk)/var(--r-kucuk-lh) var(--r-font); }
+html:root:root:root main.m-ek-log .log-liste > li { min-height: 44px; padding: 12px 0; gap: var(--r-s1) var(--r-s3); border-top: 1px solid var(--r-cizgi); align-items: baseline; }
+html:root:root:root main.m-ek-log .log-liste > li:first-child { border-top: 1px solid var(--r-cizgi); }
+html:root:root:root main.m-ek-log .log-liste :is(time, .saatsiz, .zaman) { font: var(--r-w-normal) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); color: var(--r-metin-2); font-variant-numeric: tabular-nums; }
+html:root:root:root main.m-ek-log .log-liste .ek { font: var(--r-w-normal) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); color: var(--r-metin-2); }
+html:root:root:root main.m-ek-log .log-liste .hukum { font: var(--r-w-orta) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); letter-spacing: .01em; text-transform: none; padding: 0; background: none; border-radius: 0; }
+
+/* 8 · Açılır koşu satırı (details.kkosu): dokunma ≥44, dolgu özette, sağda + / − (Kaynak İzi ile aynı dil) */
+html:root:root:root main.m-ek-log details.kkosu { margin: 0; padding: 0; border-top: 1px solid var(--r-cizgi); }
+html:root:root:root main.m-ek-log details.kkosu:last-of-type { border-bottom: 1px solid var(--r-cizgi); }
+html:root:root:root main.m-ek-log details.kkosu > summary { display: block; position: relative; min-height: 44px; padding: 12px var(--r-s6) 12px 0; list-style: none; cursor: pointer; font: var(--r-w-normal) var(--r-kucuk)/var(--r-kucuk-lh) var(--r-font); color: var(--r-metin); }
+html:root:root:root main.m-ek-log details.kkosu > summary::-webkit-details-marker { display: none; }
+html:root:root:root main.m-ek-log details.kkosu > summary::after { content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font: var(--r-w-normal) var(--r-h4)/1 var(--r-font); color: var(--r-metin-2); }
+html:root:root:root main.m-ek-log details.kkosu[open] > summary::after { content: "−"; }
+html:root:root:root main.m-ek-log details.kkosu > summary time { font: var(--r-w-normal) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); color: var(--r-metin-2); }
+html:root:root:root main.m-ek-log details.kkosu[open] { padding-bottom: var(--r-s4); }
+html:root:root:root main.m-ek-log details.kkosu .kosu-ek { margin: 0 0 var(--r-s2); font: var(--r-w-normal) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); color: var(--r-metin-2); }
+html:root:root:root main.m-ek-log details.kkosu .log-liste { border-bottom: 0; }
+html:root:root:root main.m-ek-log details.kkosu .log-liste > li { min-height: 0; padding: var(--r-s2) 0; }
+/* öteki açılır öğeler (ha-log · tik) aynı dokunma kuralı */
+html:root:root:root main.m-ek-log :is(details.ha-log, details.tik) > summary { min-height: 44px; display: flex; align-items: center; font: var(--r-w-normal) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); }
+
+/* 9 · Karne: kart gölgesi/yuvarlak 22 → çizgili kutu r12, sol eksen içerikte (kutu kenarı = eksen) */
+html:root:root:root main.m-ek-log .karne { margin-top: var(--r-s2); padding: var(--r-s3) 0; border: 0; border-top: 1px solid var(--r-cizgi); border-radius: 0; background: none; box-shadow: none; }
+html:root:root:root main.m-ek-log .karne-ust { font: var(--r-w-normal) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); color: var(--r-metin); }
+html:root:root:root main.m-ek-log .cubuklar li { font: var(--r-w-normal) var(--r-mikro)/var(--r-mikro-lh) var(--r-font); }
+html:root:root:root main.m-ek-log .cubuklar .c-ad { letter-spacing: .01em; }
+
+/* 10 · Çağrı: hap düğme → şablon .r-dugme-1 (görünen 40, r 8, 16/400; dokunma 44 ortak ::after) */
+html:root:root:root main.m-ek-log .m-cagri-ara { margin: var(--r-s5) 0 0; }
+html:root:root:root main.m-ek-log .m-log-son { margin-top: var(--r-bolum-k); }
+html:root:root:root main.m-ek-log .m-log-son p.duz + p.duz, html:root:root:root main.m-ek-log .m-log-son .m-cagri-ara + p.duz { margin-top: var(--r-s4); }
+html:root:root:root main.m-ek-log a.r-dugme { box-shadow: none; }
+
+/* 11 · Gövde bağlantısı (token: alt çizgi, offset 3.06, kalınlık 1.36) */
+html:root:root:root main.m-ek-log p :is(a:not(.r-dugme):not(.r-iz-no)) { color: inherit; text-decoration: underline; text-underline-offset: 3.06px; text-decoration-thickness: 1.36px; }
+/* 12 · Satır içi kanıt bağı (kurulum "anonim vaka"): 24 → 44 dokunma, görünen yazı aynı */
+html:root:root:root main.m-ek-log .log-liste .ek a { display: inline-flex; align-items: center; min-height: 44px; line-height: var(--r-etiket-lh); color: var(--r-metin); font-weight: var(--r-w-orta); text-decoration: underline; text-underline-offset: 3.06px; text-decoration-thickness: 1.36px; }
