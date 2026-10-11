@@ -187,7 +187,7 @@
 :root:root .m-ek-canli .m-yazi-alt{border:0;padding:0;margin:0}
 :root:root .m-ek-canli .m-ek-not{margin:0;text-align:left;font:400 var(--r-kucuk)/21px var(--m-sans);color:var(--h-soluk)}
 :root:root .m-ek-canli .m-ek-not a{color:var(--m-murekkep)}
-:root:root .m-ek-canli .m-n-h1{margin:0 0 20px;font:700 var(--r-h1)/35.2px var(--m-sans);letter-spacing:0}
+:root:root .m-ek-canli .m-n-h1{margin:0 0 20px;font:700 var(--r-h1)/1.1 var(--m-sans);letter-spacing:0}
 :root:root .m-ek-canli img,:root:root .m-ek-canli svg,:root:root .m-ek-canli canvas,:root:root .m-ek-canli video{max-width:100%}
 :root:root .m-ek-canli pre{white-space:pre-wrap;overflow-wrap:anywhere}
 :root:root .m-ek-canli :is(td,th,li,p,dd,dt,summary,span){overflow-wrap:break-word}

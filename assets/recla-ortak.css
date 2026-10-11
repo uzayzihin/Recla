@@ -198,7 +198,8 @@ h4, .r-h4 { font-size: var(--r-h4); line-height: var(--r-h4-lh); font-weight: va
   text-decoration: none; cursor: pointer; position: relative;
   transition: background-color 150ms var(--r-gecis), color 150ms var(--r-gecis);
 }
-.r-dugme::after { content: ""; position: absolute; inset: -2px 0; }  /* görünen 40 (anthropic), dokunma 44 (Recla min 44) */
+/* FAZ 2: dokunma kutusu öğenin kendisi (ölçer ::after saymaz; B log sayfaları 45 ölçtü) → min 44; anthropic 40'tan bilinçli sapma (TOKEN-TABLOSU) */
+.r-dugme { min-height: 44px; }
 .r-dugme-1 { background: var(--r-metin); border-color: var(--r-metin); color: var(--r-ters-metin); }      /* careers "Explore open roles" */
 .r-dugme-1:hover { background: #3d3d3a; border-color: #3d3d3a; }
 .r-dugme-vurgu { background: var(--r-vurgu); border-color: var(--r-vurgu); color: #fff; }                /* menü "Log in" */
@@ -377,3 +378,11 @@ small a, small span, small code { font-size: inherit; }
 .vaka-tablo td.uzun{display:block}
 .vaka-tablo td.uzun::before{display:block;padding:0 0 2px}
 }.vaka-tablo small{color:var(--soluk);font-size:var(--r-mikro)}
+
+/* ---------- FAZ 2 ortak son geçiş (11 Eki, şef 6a2e1638 · ONARIM-FAZ2-ORTAK-NOTLAR) ---------- */
+/* [E][F][C] ≥992 üst çubuk bağları ve düğmesi dokunma ≥44 */
+@media (min-width: 992px) {
+  .r-ust-baglar a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* [A] kapalı menüde "Menü/Kapat" gizli metni düğmenin dışına uzanıyordu (x 371-415): erişilebilir ad aria-label="Menü" */
+.r-menu-dugme .r-gizli { display: none; }

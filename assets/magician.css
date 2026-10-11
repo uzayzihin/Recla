@@ -355,10 +355,10 @@ html.m-kilit .sohbet-dugmesi{visibility:hidden}
 .m-hero h1{font:700 var(--r-h1-ana)/44.323265px var(--m-sans)}
 .m-hero-alt p.alt{max-width:40ch;text-wrap:pretty;font:400 var(--r-h2)/33.6px var(--m-sans)}
 .m-kart-p{font:400 var(--r-giris)/25.2px var(--m-sans)}
-.m-yazi .hero h1{font:700 var(--r-h1)/35.2px var(--m-sans)}
+.m-yazi .hero h1{font:700 var(--r-h1)/1.1 var(--m-sans)}
 .m-yazi-govde p,.m-yazi-govde li,.m-yazi-giris p:not(.vaka-lejant){font:400 var(--r-govde)/26.35px var(--m-sans)}
 .m-yazi-govde h2{font:600 var(--r-h2)/27.6px var(--m-sans)}
-.m-n-h1{font:700 var(--r-h1)/35.2px var(--m-sans)}
+.m-n-h1{font:700 var(--r-h1)/1.1 var(--m-sans)}
 .m-n-one-bas{font:600 var(--r-h2)/27.6px var(--m-sans)}
 .m-n-yan-bas{font:600 var(--r-govde)/20.4px var(--m-sans)}
 .m-n-meta .m-n-konu,.m-n-meta .m-n-tarih{font:500 var(--r-etiket)/16.8px var(--m-sans)}

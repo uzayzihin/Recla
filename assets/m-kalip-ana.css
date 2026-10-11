@@ -135,10 +135,16 @@
 :root:root .m-ek-canli :is(td,th,li,p,dd,dt,summary,span){overflow-wrap:break-word}
 :root:root .m-ek-sirket section{margin:0;padding:32px 0 0;border:0;background:none;max-width:none}
 :root:root .m-ek-sirket section::before{content:"";display:block;padding-bottom:32px;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
-:root:root .m-ek-sirket h1{margin:0;font:700 var(--r-h1)/35.2px var(--m-sans);color:var(--m-murekkep);text-align:left}
+:root:root .m-ek-sirket h1{margin:0;font:700 var(--r-h1)/1.1 var(--m-sans);color:var(--m-murekkep);text-align:left}
 :root:root .m-ek-sirket :is(.kart,.kosu,.karne,.soru,.canli,.kapanis,details.tik){margin:16px 0 0;padding:16px 0 0;background:none;box-shadow:none;border-radius:0;border:0;border-top:var(--h-ince,1px) solid var(--h-cizgi)}
 :root:root .m-ek-sirket h2{margin:0 0 16px;font:600 var(--r-h2)/27.6px var(--m-sans);color:var(--m-murekkep)}
 :root:root .m-ek-sirket h3{margin:24px 0 8px;font:600 var(--r-h3)/24px var(--m-sans);color:var(--m-murekkep)}
 :root:root .m-ek-sirket :is(p,li,dd,td){font:400 var(--r-govde-s)/21px var(--m-sans);color:var(--m-murekkep)}
 :root:root .m-ek-sirket p{margin:0 0 16px}
 :root:root .m-ek-sirket :is(.pill,a.dugme,button.dugme){display:flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:8px;background:var(--m-murekkep);color:#faf9f5;border:1.33px solid var(--m-murekkep);font:400 var(--r-govde-s)/20px var(--m-sans);text-decoration:none;box-shadow:none}
+
+/* FAZ 2 [G]: ≥992'de geo · teshis · calisan · sss iki sütundan (başlık 3/12 + içerik) tek 640 sütuna (anthropic haber/yasal metin sütunu) */
+@media (min-width: 992px) {
+  body.m-g .m-liste-izgara { display: flex; flex-direction: column; align-items: stretch; max-width: var(--r-sutun-max); }
+  body.m-g .m-liste-izgara > * { grid-column: auto; max-width: 100%; }
+}

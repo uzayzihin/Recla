@@ -79,7 +79,7 @@
 :root:root .m-ek-yazi .m-yazi-hero :is(.hero,section.giris)>*{margin:0}
 :root:root .m-ek-yazi .m-yazi-govde-kap{margin-top:24px}
 :root:root .m-ek-yazi :is(pre,pre.kod,pre code){font-family:ui-monospace,"SF Mono",SFMono-Regular,monospace}
-:root:root .m-ek-yazi .m-yazi-hero section.giris h1{font:700 var(--r-h1)/35.2px var(--m-sans);text-align:center}
+:root:root .m-ek-yazi .m-yazi-hero section.giris h1{font:700 var(--r-h1)/1.1 var(--m-sans);text-align:center}
 :root:root .m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center}
 
 /* 3 · Onarım D · 11 Eki (şef 6a2e1638 fişi 20261011-1736): cevap şablonu (TASARIM-SISTEMI/sablonlar/cevap.html) · anthropic iç sayfa token'ları.

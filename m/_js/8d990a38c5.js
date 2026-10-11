@@ -46,7 +46,11 @@ if (devam && liste) devam.addEventListener("toggle", function () { liste.classLi
 }
 
 (function () { var sb = d.getElementById("sohbet-dugmesi"); if (!sb) return;
-var goster = function () { setTimeout(function () { sb.classList.add("m-sohbet-hazir"); }, 4800); };
+var zaman = false, alt = d.querySelector("footer.r-alt"), bekle = false;
+var bak = function () { bekle = false; var ok = zaman && (!alt || alt.getBoundingClientRect().top <= window.innerHeight - (sb.offsetHeight + 28)); sb.classList.toggle("m-sohbet-hazir", ok); };
+var iste = function () { if (!bekle) { bekle = true; requestAnimationFrame(bak); } };
+window.addEventListener("scroll", iste, { passive: true }); window.addEventListener("resize", iste);
+var goster = function () { setTimeout(function () { zaman = true; bak(); }, 4800); };
 if (d.readyState === "complete") goster(); else window.addEventListener("load", goster); })();
 
 
@@ -138,6 +142,15 @@ requestAnimationFrame(function () { bekle = false; if (window.innerWidth === son
     ciplar.forEach(function (c) { var id = c.textContent || c.getAttribute("data-k") || ""; if (!id) return; if (!sira[id]) { var li = d.createElement("li"), n = ol.children.length + 1; li.id = "iz-" + n; li.innerHTML = "<code class=\"k\"></code>"; li.firstChild.textContent = id; ol.appendChild(li); sira[id] = n; }
       var a = d.createElement("a"); a.className = "r-iz-no"; a.href = "#iz-" + sira[id]; a.setAttribute("aria-label", "Kaynak İzi " + sira[id]); a.textContent = sira[id]; c.parentNode.replaceChild(a, c); });
     k.querySelector("summary").textContent = "Kaynak İzi · " + ol.children.length; }
+  window.__rNumarala = numarala;
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", numarala); else numarala();
   window.addEventListener("load", function () { setTimeout(numarala, 0); });
   if ("MutationObserver" in window) new MutationObserver(function () { setTimeout(numarala, 0); }).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] }); })();
+
+/* FAZ 2: <main>'e sonradan basılan gizli parça (████, veri robotundan) ortak .m-maske görünümüne sarılır; çip numaralandırıcı da aynı gözcüyle koşar */
+(function () { var d = document, main = d.querySelector("main"); if (!main || !("MutationObserver" in window)) return;
+  function maskele() { var w = d.createTreeWalker(main, NodeFilter.SHOW_TEXT), l = [];
+    for (var t; (t = w.nextNode());) { if (t.nodeValue.indexOf("\u2588") >= 0 && !(t.parentElement && t.parentElement.closest(".m-maske,script,style"))) l.push(t); }
+    l.forEach(function (t) { var f = d.createDocumentFragment(); t.nodeValue.split(/(\u2588+)/).forEach(function (p) { if (!p) return; if (p.charAt(0) === "\u2588") { var s = d.createElement("span"); s.className = "m-maske"; s.setAttribute("aria-label", "gizli"); s.textContent = p; f.appendChild(s); } else f.appendChild(d.createTextNode(p)); }); t.parentNode.replaceChild(f, t); }); }
+  var bekle = false; function koş() { bekle = false; maskele(); if (window.__rNumarala) window.__rNumarala(); }
+  maskele(); new MutationObserver(function () { if (!bekle) { bekle = true; setTimeout(koş, 50); } }).observe(main, { childList: true, subtree: true }); })();
