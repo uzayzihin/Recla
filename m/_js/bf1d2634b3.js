@@ -1,5 +1,5 @@
 (function () {
-var ANAHTAR = "rc-teshis-prototip", HEDEF = "/teshis/tesekkur";
+var ANAHTAR = "rc-teshis-prototip", HEDEF = "/m/tesekkur/";
 if (window.fetch && !window.__rcTeshisKilit) {
 window.__rcTeshisKilit = 1;
 var asil = window.fetch;
