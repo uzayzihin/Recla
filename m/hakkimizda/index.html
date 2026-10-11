@@ -66,5 +66,44 @@
 <script src="/m/_js/8d990a38c5.js" defer></script>
 <a class="sohbet-dugmesi" id="sohbet-dugmesi" href="/m/app?teshis=1" aria-label="İşletme profilini aç, ücretsiz teşhisi başlat"><img src="/prototip/recla-logo-ana.svg" alt="" width="28" height="28"></a>
 <script defer src="/assets/olcum.js?v=04dde838" data-uc="vercel" data-clarity="yuoskl15gu"></script>
+<script>
+window.RC_KIMLIK = {"Bodmxk4H": "Kaynak İzi · Bodmxk4H", "O77lZXzD": "Kaynak İzi · O77lZXzD", "SJ9l98kf": "Kaynak İzi · SJ9l98kf", "UlyZHxIs": "Kaynak İzi · UlyZHxIs", "XJUqWH34": "Kaynak İzi · XJUqWH34", "a0GjG6td": "Kaynak İzi · a0GjG6td", "biCkn4qo": "Kaynak İzi · biCkn4qo", "oriy7qVC": "Kaynak İzi · oriy7qVC", "uhgWRc4g": "Kaynak İzi · uhgWRc4g", "vnigEOnG": "Kaynak İzi · vnigEOnG", "y7Od6Ha0": "Kaynak İzi · y7Od6Ha0"};
+window.RC_SOZ = {"Bodmxk4H": "Never have them pay you hourly.", "O77lZXzD": "The bigger the distance between threshold and level, the easier the sale.", "SJ9l98kf": "That is not a pitch. That is a paper trail.", "UlyZHxIs": "You are not really a beginner. You are a rising star, just simply early.", "XJUqWH34": "Proof is best. Proxies are acceptable. Lying is never allowed.", "a0GjG6td": "You can't say 'the AI did it'. Your company deployed it.", "biCkn4qo": "What does the platform want?", "oriy7qVC": "In a post-truth world, everything else has to be perfect.", "uhgWRc4g": "We do a simple process so that an outcome happens, without the pain. No tool names. No AI.", "y7Od6Ha0": "Diagnosis earns the right to propose. Buyers don't fund guesses."};
+
+(function(){
+var M=window.RC_KIMLIK||{}, Q=window.RC_SOZ||{}, acik=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function bul(T,id){ return T[id]||T[id.split(/\s/)[0]]||(id.indexOf("CS")===0?T.CS:null); }
+function balon(el){ var b=el.querySelector(".k-balon"); if(!b){ b=document.createElement("span"); b.className="k-balon"; b.setAttribute("role","tooltip"); el.appendChild(b);} return b; }
+function yerlestir(el,b){ b.classList.remove("alt"); var r=el.getBoundingClientRect(); var vw=window.innerWidth; var w=Math.min(300, vw-24); b.style.width=w+"px"; b.style.maxWidth=w+"px"; var abs=Math.min(Math.max(r.left,12), vw-12-w); b.style.left=(abs-r.left)+"px"; b.style.right="auto"; var u=document.querySelector("[data-m-cubuk]"); if(r.top-(u?Math.max(0,u.getBoundingClientRect().bottom):0)<130) b.classList.add("alt"); }
+function goster(el,sv){ var id=el.getAttribute("data-id"), a=bul(M,id); if(!a) return; var b=balon(el); var s=bul(Q,id);
+b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''));
+yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
+function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
+function bagla(kok){ if(!kok||!kok.querySelectorAll) return;
+var liste=[].slice.call(kok.querySelectorAll("code.k:not([data-id])")); if(kok.matches&&kok.matches("code.k:not([data-id])")) liste.push(kok);
+liste.forEach(tek); }
+function tek(el){
+var id=(el.textContent||"").trim(); if(!bul(M,id)) return;
+el.setAttribute("data-id",id); el.setAttribute("tabindex","0"); el.setAttribute("role","button"); el.setAttribute("aria-label",bul(M,id)); el.setAttribute("aria-haspopup","true");
+el.addEventListener("mouseenter",function(){ if(!el.getAttribute("data-kilit")) goster(el,1); });
+el.addEventListener("mouseleave",function(){ if(!el.getAttribute("data-kilit")) kapat(el); });
+el.addEventListener("click",function(e){ e.stopPropagation(); e.preventDefault();
+var kilit=el.getAttribute("data-kilit")==="1", sv=+el.getAttribute("data-seviye")||0;
+if(acik&&acik!==el) kapat(acik);
+if(!kilit){ goster(el,1); el.setAttribute("data-kilit","1"); acik=el; }
+else if(sv<2){ goster(el,2); }
+else { kapat(el); } });
+el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } else if(e.key==="Escape"){ kapat(el); } });
+}
+bagla(document);
+window.RC_IZ_BAGLA=bagla;
+if("MutationObserver" in window) new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes,function(n){ if(n.nodeType===1) bagla(n); }); }); }).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener("click",function(){ if(acik) kapat(acik); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&acik) kapat(acik); });
+window.addEventListener("resize",function(){ if(acik) yerlestir(acik,balon(acik)); });
+})();
+
+</script>
 </body>
 </html>
