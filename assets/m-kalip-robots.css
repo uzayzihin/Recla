@@ -120,3 +120,28 @@
   box-shadow: none; border-radius: 2px; background: var(--r-cizgi);
   height: 0.5em; line-height: 0.5em; vertical-align: 0.1em; margin: 0 0.1em;
 }
+
+/* 18 · FAZ 4-K · Hareket satırı 375/390: tablo sütunları (saat x=94/124/153) → kayıt şablonu satırı (sablonlar/kayit.html "r-kayit-kart"):
+   üst satır saat (etiket, x=32) + sonuç sağda · altında iş tam genişlik. Yalnız <768; masaüstü tablo düzeni aynı kalır. */
+@media (max-width: 767px) {
+  :root:root main.m-ek-liste li.hk-s {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--r-s3); row-gap: var(--r-s1); align-items: baseline;
+  }
+  :root:root main.m-ek-liste li.hk-s > time { grid-column: 1; grid-row: 1; display: block; justify-self: start; }
+  :root:root main.m-ek-liste li.hk-s > time .hk-gun { display: inline; margin-right: var(--r-s2); }
+  :root:root main.m-ek-liste li.hk-s > .hk-sonuc { grid-column: 2; grid-row: 1; justify-self: end; }
+  :root:root main.m-ek-liste li.hk-s > .hk-is { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* 19 · FAZ 4-K · vaka/recla-geo eski ölçüm bölümleri: mevcut h2 başlık özet, gövde kapalı (yeni metin 0; #v-olcum · #claude-100 · #v-ordu bağları başlığa iner) */
+:root:root main.m-ek-yazi details.bolum-ac > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 24px; column-gap: var(--r-s3); align-items: center; min-height: 44px; }
+:root:root main.m-ek-yazi details.bolum-ac > summary::-webkit-details-marker { display: none; }
+:root:root main.m-ek-yazi details.bolum-ac > summary > h2 { margin: 0; }
+:root:root main.m-ek-yazi details.bolum-ac > summary::after { content: "＋"; justify-self: end; color: var(--r-metin-2); font-size: var(--r-h4); }
+:root:root main.m-ek-yazi details.bolum-ac[open] > summary::after { content: "－"; }
+:root:root main.m-ek-yazi details.bolum-ac[open] > summary { margin-bottom: var(--r-s4); }
+
+/* 20 · FAZ 4-K · hareket satırı: sonuç hapı (çerçeveli BÜYÜK HARF) → güçlü etiket 14/500 · log özeti sola (şablon: liste satırı, sol eksen) */
+:root:root main.m-ek-liste .hk-sonuc { border: 0; border-radius: 0; background: none; padding: 0; text-transform: none; letter-spacing: 0.15px; font: var(--r-w-orta, 500) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); }
+:root:root main.m-ek-liste .hk-sonuc:is(.s-orta, .s-notr) { color: var(--r-metin-2); }
+:root:root main.m-ek-liste details.ha-log > summary { justify-content: flex-start; text-align: left; }
