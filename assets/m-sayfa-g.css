@@ -49,3 +49,9 @@
 :root:root:root:root body.m-g main details:is(.tik, .rc-devam) > summary { padding-inline: 0; }
 /* Ayraç çizgisinden sonra başlık nefes alır (vaka dizini: h2 çizgiye yapışıktı) */
 :root:root:root:root body.m-g main .m-n-cizgi + h2 { margin-top: var(--r-s5); }
+/* beyin sahnesi: FAZ 0 sayfa değişkenlerini sökünce --sahne tanımsız kaldı → koyu zemin saydam, beyin.js açık mürekkebi açık zemine bastı (kart soluk).
+   Değerler d73a0fd1 canli-kapsam (--sahne #1B1A17 · yazı #F6F4EF · soluk #A9A69C) → en yakın token */
+:root:root:root:root body.m-g-beyin { --sahne: var(--r-ters-zemin); --sahne-yazi: var(--r-ters-metin); --sahne-soluk: var(--r-soluk); }
+:root:root:root:root body.m-g-beyin main .m-ek-sahne section.sahne { border-radius: var(--r-rad-lg); }
+/* Kart iç boşluğu tek değer: 24 (anthropic --card-padding-md); calisan .uc/.kart 28.05, beyin .adim 14 · .kutu 16 idi */
+:root:root:root:root body.m-g main :is(.akis-uc .uc, .iceride .kart, .dongu .adim, .iki .kutu) { padding: var(--r-s5); border-radius: var(--r-rad-md); }
