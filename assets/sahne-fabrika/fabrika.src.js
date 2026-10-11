@@ -40,7 +40,9 @@ const R = {
 async function jsonAl(yollar, canli = true) {
   for (const y of yollar) {
     try {
-      const r = await fetch(y, canli ? { cache: 'no-store' } : {});
+      const sinir = new AbortController(); const zs = setTimeout(() => sinir.abort(), 8000);
+      const r = await fetch(y, canli ? { cache: 'no-store', signal: sinir.signal } : { signal: sinir.signal });
+      clearTimeout(zs);
       if (r.ok) return await r.json();
     } catch (_) { /* sonraki yol */ }
   }
@@ -436,8 +438,8 @@ function kameraPozlari() {
   const K = DUNYA.kutu, mrk = K.getCenter(new THREE.Vector3()), boy = K.getSize(new THREE.Vector3());
   const dik = innerWidth < innerHeight;
   // son poz: hattın önünden, yüksekten; SM önde tam, AA arkada ufka uzanır, MONEY IN ufukta
-  const bak = new THREE.Vector3(0, 0, K.max.z - boy.z * (dik ? 0.40 : 0.42));
-  const son = new THREE.Vector3(0, dik ? 104 : 80, K.max.z + (dik ? 40 : 34));
+  const bak = new THREE.Vector3(0, 0, K.max.z - boy.z * (dik ? 0.33 : 0.40));
+  const son = new THREE.Vector3(0, dik ? 128 : 92, K.max.z + (dik ? 22 : 10));
   const ilk = DUNYA.kalem[0];
   const basBak = new THREE.Vector3(ilk.x, 1.5, ilk.z);
   const bas = new THREE.Vector3(ilk.x + 6, 4.5, ilk.z + 11);
@@ -478,7 +480,7 @@ function akisAdim(dt) {
     birikim -= 1;
     nabizlar.push({ k: 'HAT', t: 0, hata: Math.random() < hataBirikim });
   }
-  const HIZ = 22; // birim/sn
+  const HIZ = DUNYA.hatlar.HAT.uz[DUNYA.hatlar.HAT.uz.length - 1] / 12; // hattın başından MONEY IN'e 12 sn
   const olcek = THREE.MathUtils.clamp(kamera.position.y / 45, 1, 2.2);
   for (let i = nabizlar.length - 1; i >= 0; i--) {
     const p = nabizlar[i];
@@ -492,8 +494,8 @@ function akisAdim(dt) {
     let s = 1; while (s < uz.length - 1 && uz[s] < p.t) s++;
     const a = y[s - 1], b = y[s];
     const f = (p.t - uz[s - 1]) / (uz[s] - uz[s - 1] || 1);
-    P.set(a.x + (b.x - a.x) * f, 0.95, a.z + (b.z - a.z) * f); S.setScalar(1.9 * olcek); M.compose(P, kamera.quaternion, S); nabizMesh.setMatrixAt(i, M);
-    nabizMesh.setColorAt(i, C.set(p.hata ? R.hata : R.nabiz));
+    const boy = 1.1 * olcek; P.set(a.x + (b.x - a.x) * f, 0.7 + boy / 2, a.z + (b.z - a.z) * f); S.setScalar(boy); M.compose(P, kamera.quaternion, S); nabizMesh.setMatrixAt(i, M);
+    nabizMesh.setColorAt(i, C.set(p.hata ? R.hata : R.nabiz).multiplyScalar(0.85));
   });
   nabizMesh.instanceMatrix.needsUpdate = true;
   if (nabizMesh.instanceColor) nabizMesh.instanceColor.needsUpdate = true;
