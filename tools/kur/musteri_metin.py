@@ -14,6 +14,13 @@ tablo hem basılı sayfalara (sitemap'teki 61 adres + /yatirimci + llms.txt) hem
 üretici .py dosyaları) uygulanır. Kayıtlardan gelen metin (robot görev adları, günlük satırları) basılırken kur_ortak.yayin_metni
 üzerinden aynı tablodan geçer (bkz. cevir()).
 
+KA23 (10 Eki DKS hükmü, plan-anlik/20261010-PLAN-MASASI-KA22-KA26-SPRINT01-ADAYLARI.md:16; kullanıcı 9 Eki KESİN, hafıza
+musteri-kelimesi-yok: "iş ortağımıza 'müşteri' denmez; patronun KENDİ müşterisine 'müşteri' denir"): A artık ÇEVRİLMEZ, patronun
+müşterisi "müşteri" KALIR; yalnız O (Recla'nın iş ortağı) "iş ortağı" olur. IFADE'deki A satırları izinli bağlamdır: sayımda
+"kalan" değildir, kapı (kur_cerceve.musteri_adimi) onları BASILMADI saymaz. Tablo dışı "müşteri" yine BASILMADI. Tarayıcıdaki
+musteriYok() kalktı: canlı kayıt özeti KAYNAKTA, yazılırken kayit_cevir() ile düzelir (hareket.py konuşma özeti · robot/kalici.py
+yayın metni ve adı) ("we can fix it at the source." sbR4CpLU R:36).
+
 Kullanım: python3 tools/kur/musteri_metin.py --say [kök]   (görünür metinde kalan "müşteri"; KORUNAN dışında varsa çıkış 1)
           python3 tools/kur/musteri_metin.py --uygula      (tabloyu basılı + kaynak dosyalara uygular)
           python3 tools/kur/musteri_metin.py --sina        (kırmızı örnek çevrilir, yeşil örnek değişmez, tablo tutarlı)
@@ -23,35 +30,36 @@ import html, json, pathlib, re, sys
 KOK = pathlib.Path(__file__).resolve().parents[2]
 
 # Kelimenin biçimleri → iki karşılık. "iş ortağı" tamlama olduğu için durum ekleri -n- ile gelir (iş ortağına, iş ortağını).
+# KA23: A sütunu biçimin KENDİSİ (patronun müşterisi "müşteri" kalır; 3 Eki'nin "alıcı" karşılığı git geçmişinde).
 BICIM = {
-    "müşteri":       ("alıcı",       "iş ortağı"),
-    "müşteriyi":     ("alıcıyı",     "iş ortağını"),
-    "müşteriye":     ("alıcıya",     "iş ortağına"),
-    "müşterinin":    ("alıcının",    "iş ortağının"),
-    "müşteride":     ("alıcıda",     "iş ortağında"),
-    "müşteriden":    ("alıcıdan",    "iş ortağından"),
-    "müşterisi":     ("alıcısı",     "iş ortağı"),
-    "müşterisini":   ("alıcısını",   "iş ortağını"),
-    "müşterisine":   ("alıcısına",   "iş ortağına"),
-    "müşteriler":    ("alıcılar",    "iş ortakları"),
-    "müşterileri":   ("alıcıları",   "iş ortakları"),        # iyelik ("Recla bunu müşterileri için")
-    "müşterilerin":  ("alıcıların",  "iş ortaklarının"),
-    "müşterilerde":  ("alıcılarda",  "iş ortaklarında"),
-    "müşterilerimi": ("alıcılarımı", "iş ortaklarımı"),
-    "müşterin":      ("alıcın",      "iş ortağın"),
-    "müşterinle":    ("alıcınla",    "iş ortağınla"),
-    "müşterimi":     ("alıcımı",     "iş ortağımı"),
-    # canlı kayıt metni için (js_cevirici) olası biçimler
-    "müşterilere":    ("alıcılara",    "iş ortaklarına"),
-    "müşterilerden":  ("alıcılardan",  "iş ortaklarından"),
-    "müşterilerle":   ("alıcılarla",   "iş ortaklarıyla"),
-    "müşterilerinki": ("alıcılarınki", "iş ortaklarınınki"),
-    "müşterilerimiz": ("alıcılarımız", "iş ortaklarımız"),
-    "müşteriyle":     ("alıcıyla",     "iş ortağıyla"),
-    "müşterisinin":   ("alıcısının",   "iş ortağının"),
-    "müşterimiz":     ("alıcımız",     "iş ortağımız"),
-    "müşteriniz":     ("alıcınız",     "iş ortağınız"),
-    "müşterinizin":   ("alıcınızın",   "iş ortağınızın"),
+    "müşteri":       ("müşteri",       "iş ortağı"),
+    "müşteriyi":     ("müşteriyi",     "iş ortağını"),
+    "müşteriye":     ("müşteriye",     "iş ortağına"),
+    "müşterinin":    ("müşterinin",    "iş ortağının"),
+    "müşteride":     ("müşteride",     "iş ortağında"),
+    "müşteriden":    ("müşteriden",    "iş ortağından"),
+    "müşterisi":     ("müşterisi",     "iş ortağı"),
+    "müşterisini":   ("müşterisini",   "iş ortağını"),
+    "müşterisine":   ("müşterisine",   "iş ortağına"),
+    "müşteriler":    ("müşteriler",    "iş ortakları"),
+    "müşterileri":   ("müşterileri",   "iş ortakları"),        # iyelik ("Recla bunu müşterileri için")
+    "müşterilerin":  ("müşterilerin",  "iş ortaklarının"),
+    "müşterilerde":  ("müşterilerde",  "iş ortaklarında"),
+    "müşterilerimi": ("müşterilerimi", "iş ortaklarımı"),
+    "müşterin":      ("müşterin",      "iş ortağın"),
+    "müşterinle":    ("müşterinle",    "iş ortağınla"),
+    "müşterimi":     ("müşterimi",     "iş ortağımı"),
+    # canlı kayıt metni için (kayit_cevir) olası biçimler
+    "müşterilere":    ("müşterilere",    "iş ortaklarına"),
+    "müşterilerden":  ("müşterilerden",  "iş ortaklarından"),
+    "müşterilerle":   ("müşterilerle",   "iş ortaklarıyla"),
+    "müşterilerinki": ("müşterilerinki", "iş ortaklarınınki"),
+    "müşterilerimiz": ("müşterilerimiz", "iş ortaklarımız"),
+    "müşteriyle":     ("müşteriyle",     "iş ortağıyla"),
+    "müşterisinin":   ("müşterisinin",   "iş ortağının"),
+    "müşterimiz":     ("müşterimiz",     "iş ortağımız"),
+    "müşteriniz":     ("müşteriniz",     "iş ortağınız"),
+    "müşterinizin":   ("müşterinizin",   "iş ortağınızın"),
 }
 _KELIME = re.compile(r"(?<![A-Za-zçğıöşüÇĞİÖŞÜ])([Mm]üşteri[a-zçğıöşü]*)")
 
@@ -107,6 +115,20 @@ IFADE = [
     ("işletmenin müşterisini", "A"), ("aranan müşteri sayısı", "A"), ("müşteri başı maliyet", "A"),
     ("Müşterisi kaçan", "A"), ("müşterin nerede", "A"), ("Yerine müşteri gelen", "A"), ("Müşterinin farkındalığı", "A"),
     ("Müşteriyi tutma", "A"), ("Müşteri profilleme", "A"), ("müşterinin soracağı", "A"),
+    # KA23 (10 Eki): tek prototip /m/ sayfalarının patron-müşterisi bağlamı (prototip/magician d73a0fd1 ölçümü; KA22 kök basımında
+    # kapı BASILMADI demesin). Hepsi işletmenin kendi müşterisi (9 Eki KESİN: "müşteri" kalır).
+    ("daha çok müşteri", "A"), ("Bir müşteri yapay zekâya", "A"), ("Müşterilerin seni", "A"), ("müşteri ilişkilerini", "A"),
+    ("müşteri listesi", "A"), ("müşteri listen", "A"), ("müşteri listesiyle", "A"), ("Hangi müşteri takip", "A"),
+    ("mevcut müşterilerinin", "A"), ("mevcut müşterilerine", "A"), ("mevcut müşterine", "A"), ("mevcut müşterinin", "A"),
+    ("yeni müşteri", "A"), ("müşteri gelmiyorsa", "A"), ("müşterine ve", "A"), ("müşterinin kafasındaki", "A"),
+    ("müşteri nasıl", "A"), ("müşteri çekmenin", "A"), ("müşterinin önceden onayına", "A"), ("müşterilerinin hangi", "A"),
+    ("müşterilerden gelen", "A"), ("müşterilerinden iste", "A"), ("müşterilerinin çevresinde", "A"), ("müşteri geri döner", "A"),
+    ("işletmede müşteri", "A"), ("müşteri takip", "A"), ("memnun müşteriden", "A"), ("müşterinin gelebileceği", "A"),
+    ("müşterinin sorduğu", "A"), ("müşteriye dönüp", "A"), ("müşteriye dönme", "A"), ("müşteri yok", "A"),
+    ("Müşteri, aradığı", "A"), ("müşteri aramak", "A"), ("müşteriyi var etmez", "A"), ("çekilen müşteri de", "A"),
+    ("Müşteri Kaçağı", "A"), ("Müşteri Takip", "A"),
+    # akış şemasının (SVG, /misyon · /yatirimci) son düğümü "Müşteri" + "geri döner" iki ayrı <text> öğesinde
+    ('Müşteri</text><text x="110" y="450" class="not"', "A"),
 ]
 # Kelime biçiminin dışında kalan iki kalıp (yer tutucu, tireli kayıt adı): birebir.
 OZEL = [("/<müşteri>", "/<iş ortağı>"), ("/&lt;müşteri&gt;", "/&lt;iş ortağı&gt;"), ("denetle:müşteri-gözü", "denetle:iş-ortağı-gözü")]
@@ -114,6 +136,7 @@ OZEL = [("/<müşteri>", "/<iş ortağı>"), ("/&lt;müşteri&gt;", "/&lt;iş or
 def _tablo():
     t = {}
     for ifade, anlam in IFADE:
+        if anlam != "O": continue                                  # KA23: A çevrilmez (IZINLI'de)
         for i in (ifade, _buyuk(ifade)):
             if _KELIME.search(i): t[i] = _cevir_ifade(i, anlam)
     # Ayrı yazılan ek (de/da, mi/mı) kelimenin ünlüsüne uyar: müşteri ince, iki karşılık da kalın ("müşterisi de" → "iş ortağı da").
@@ -124,6 +147,8 @@ def _tablo():
     for a, b in OZEL: t[a] = b
     return sorted(t.items(), key=lambda x: -len(x[0]))
 TABLO = _tablo()
+# KA23: patronun müşterisini anan izinli bağlam (IFADE'nin A satırları + büyük harfli biçimi). Sayımda "kalan" değildir.
+IZINLI = sorted({i for ifade, anlam in IFADE if anlam == "A" for i in (ifade, _buyuk(ifade))}, key=lambda x: -len(x))
 
 # Değişmeyen yerler: kelime bir ölçüm kaydının (yapay zekâya sorulan sorgu, cevabın birebir alıntısı) ya da üçüncü tarafın özel
 # adının parçası; ya da kelime değişince yerleşik deyim bozuluyor. Sayım bunları ayrı gösterir, tablo dokunmaz.
@@ -160,24 +185,35 @@ KORUNAN = [
 # dogrula.js ile eşit tutar. "müşteri" orada dogrula.js düzelince kalkar (ayrı iş; canlı araç da aynı sözü basıyor).
 ISTISNA_DOSYA = {"yatirimci.html"}
 
-# ---- canlı kayıt metni (tarayıcıda) ----
-# /robots/hareket satırlarının özeti (r.ozet · k.ozet) basımdan sonra canlı uçtan gelir (Supabase kaydı; kayıt değişmez). Sayfanın
-# betiği metni yazmadan önce aynı karşılıkla çevirir: kayıtlar Recla'nın kendi işidir, "müşteri" orada Recla'nın müşterisidir (O);
-# yalnız işletmenin alıcısını anlatan kalıplar (kaçan/gelen/arayan/bekleyen müşteri · müşteri kaçağı/kaçıran/bulma) A olur.
-# Kaynak BICIM tablosu: biçim listesi tek yerde. Tanınmayan biçim (tabloda olmayan ek) "iş ortağı" + ekin kendisi değil, OLDUĞU GİBİ
-# kalır ve ölçümde görünür (sessiz yanlış ek yazılmaz).
-def js_cevirici():
-    """Tarayıcı işlevi `musteriYok(s)`: tek satır JS (kur_hareket betiklerine __MUSTERI_YOK__ yerine basılır)."""
-    A = {k: v[0] for k, v in BICIM.items()}; O = {k: v[1] for k, v in BICIM.items()}
-    return ("function musteriYok(s){ if(typeof s!==\"string\"||!/[Mm]üşteri/.test(s)) return s; var A=%s, O=%s;"
-            " function b(w){ return w.charAt(0)===\"i\"?\"İ\"+w.slice(1):w.charAt(0).toUpperCase()+w.slice(1); }"
-            " function c(w,t){ var k=\"m\"+w.slice(1); if(!t[k]) return w; return w.charAt(0)===\"M\"?b(t[k]):t[k]; }"
-            " var H=\"A-Za-zçğıöşüÇĞİÖŞÜ\";"
-            " s=s.replace(new RegExp(\"(^|[^\"+H+\"])((?:kaçan|gelen|arayan|bekleyen|Kaçan|Gelen|Arayan|Bekleyen) )([Mm]üşteri[a-zçğıöşü]*)\",\"g\"),function(x,o,y,w){ return o+y+c(w,A); });"
-            " s=s.replace(new RegExp(\"(^|[^\"+H+\"])([Mm]üşteri[a-zçğıöşü]*)( (?:kaçağ|kaçır|bulma))\",\"g\"),function(x,o,w,y){ return o+c(w,A)+y; });"
-            " return s.replace(new RegExp(\"(^|[^\"+H+\"])([Mm]üşteri[a-zçğıöşü]*)( (?:de|mi)(?=[\\\\s,.;:?!]|$))?\",\"g\"),"
-            "function(x,o,w,e){ var y=c(w,O); return o+y+(e&&y!==w?(e===\" de\"?\" da\":\" mı\"):(e||\"\")); }); }"
-            % (json.dumps(A, ensure_ascii=False), json.dumps(O, ensure_ascii=False)))
+# ---- canlı kayıt metni (kaynakta) ----
+# /robots/hareket satırlarının özeti ve /robots kayıt dosyaları (robots/kalici.json · <rol>/kosular.json) Recla'nın kendi işini
+# anlatır: orada "müşteri" Recla'nın iş ortağıdır (O); yalnız işletmenin müşterisini anlatan kalıplar (kaçan/gelen/arayan/bekleyen
+# müşteri · müşteri kaçağı/kaçır/bulma) patronun müşterisidir ve "müşteri" KALIR (KA23 h1). 3 Eki'de bu iş tarayıcıda
+# (musteriYok(), sayfaya basılan JS) yapılıyordu; KA23 ile kayıt YAZILIRKEN yapılır: hareket.py (konuşma özeti) ve robot/kalici.py
+# (yayın metni + ad) bu işlevi çağırır, sayfa metni olduğu gibi basar. Tanınmayan biçim (BICIM'de olmayan ek) OLDUĞU GİBİ kalır
+# ve gorunur_kalan ölçümünde görünür (sessiz yanlış ek yazılmaz).
+_H = "A-Za-zçğıöşüÇĞİÖŞÜ"
+_KAYIT_A1 = re.compile(r"(^|[^%s])((?:kaçan|gelen|arayan|bekleyen|Kaçan|Gelen|Arayan|Bekleyen) [Mm]üşteri[a-zçğıöşü]*)" % _H)
+_KAYIT_A2 = re.compile(r"(^|[^%s])([Mm]üşteri[a-zçğıöşü]* (?:kaçağ|kaçır|bulma))" % _H)
+_KAYIT_O = re.compile(r"(^|[^%s])([Mm]üşteri[a-zçğıöşü]*)( (?:de|mi)(?=[\s,.;:?!]|$))?" % _H)
+
+def kayit_cevir(s):
+    """Kayıt metni → yayın metni: O biçimleri "iş ortağı", A kalıpları "müşteri" kalır. Dize değilse olduğu gibi döner."""
+    if not isinstance(s, str) or not re.search(r"[Mm]üşteri", s):
+        return s
+    s, korunan = _korunan_maske(s)            # KORUNAN (kelimenin kendisinden söz eden kayıt başlığı, ölçüm sorgusu) dokunulmaz
+    sakli = []
+    def sakla(m):
+        sakli.append(m.group(2)); return m.group(1) + "\x00A%d\x00" % (len(sakli) - 1)
+    s = _KAYIT_A2.sub(sakla, _KAYIT_A1.sub(sakla, s))
+    def o(m):
+        w = m.group(2); k = "m" + w[1:]
+        if k not in BICIM: return m.group(0)
+        y = BICIM[k][1]; y = _buyuk(y) if w[0] == "M" else y
+        e = m.group(3) or ""
+        return m.group(1) + y + ({" de": " da", " mi": " mı"}.get(e, e))
+    s = _KAYIT_O.sub(o, s)
+    return _korunan_geri(re.sub(r"\x00A(\d+)\x00", lambda m: sakli[int(m.group(1))], s), korunan)
 
 # ---- dosya kümeleri ----
 def basili(kok=KOK):
@@ -228,8 +264,9 @@ def cevir(s, rel=None):
 
 def gorunur_kalan(s, rel=None):
     """Dosyanın bütün metni (görünür + TR sözlüğü + öznitelik/meta/JSON-LD): (KORUNAN dışı kalan biçimler, korunan sayısı)."""
-    s = s.replace(js_cevirici(), "")          # canlı çevirici kendi biçim tablosunu taşır (metin değil, betik)
     t, sakli = _korunan_maske(html.unescape(s), rel)
+    for i in IZINLI:                          # KA23: patronun müşterisi izinli bağlamda "müşteri" kalır
+        t = t.replace(i, "\x00I\x00")
     kalan = _KELIME.findall(t)
     return kalan, sum(t.count("\x00K%d\x00" % i) for i in range(len(KORUNAN))) + sum(len(_KELIME.findall(x)) for x in sakli)
 
@@ -275,28 +312,49 @@ def say(kok=KOK, ayrinti=False):
 
 def sina():
     hata = []
+    # O (Recla'nın iş ortağı) çevrilir; A (patronun müşterisi) "müşteri" KALIR (KA23 h1).
     kirmizi = [("Recla'nın henüz müşteri sonucu yok.", "Recla'nın henüz iş ortağı sonucu yok."),
-               ("Müşteri kaçağı teşhisi: on beş dakikalık görüşme.", "Alıcı kaçağı teşhisi: on beş dakikalık görüşme."),
-               ("arayan müşteriyi karşılayan sayfa", "arayan alıcıyı karşılayan sayfa"),
+               ("Müşteri kaçağı teşhisi: on beş dakikalık görüşme.", "Müşteri kaçağı teşhisi: on beş dakikalık görüşme."),
+               ("arayan müşteriyi karşılayan sayfa", "arayan müşteriyi karşılayan sayfa"),
                ("Recla bugüne kadar hiçbir müşteriye sonuç üretmedi.", "Recla bugüne kadar hiçbir iş ortağına sonuç üretmedi."),
                ("Henüz müşterisi ve müşteri sonucu yok.", "Henüz iş ortağı ve iş ortağı sonucu yok."),
                ('content="Recla&#x27;nın müşterisi de değil"', 'content="Recla&#x27;nın iş ortağı da değil"'),
+               ("müşteri portalı", "iş ortağı portalı"),
                ("Gelen müşteriyi takip eder, tekrar ettirir; Recla’nın kendi müşterisini de bulur",
-                "Gelen alıcıyı takip eder, tekrar ettirir; Recla’nın kendi iş ortağını da bulur")]
+                "Gelen müşteriyi takip eder, tekrar ettirir; Recla’nın kendi iş ortağını da bulur")]
     for a, b in kirmizi:
         y, n = cevir(a)
         if y != b: hata.append("kırmızı: %r → %r (beklenen %r)" % (a, y, b))
-        if gorunur_kalan(y)[0]: hata.append("çeviriden sonra müşteri kaldı: %r" % y)
+        if gorunur_kalan(y)[0]: hata.append("çeviriden sonra tablo dışı müşteri kaldı: %r" % y)
         if cevir(y) != (y, 0): hata.append("ikinci geçiş etkili: %r" % y)
     yesil = ["Müşterimetre, Dashy", "potansiyel müşteri kaybı nasıl önlenir", "WhatsApp, randevu ve müşteri hizmeti ajanları kuruyor",
-             "/robots/musteri-bulma/log", "alıcı kaçağı teşhisi"]
+             "/robots/musteri-bulma/log", "alıcı kaçağı teşhisi", "Müşteri kaçağı teşhisi", "gelen müşteriyi"]
     for g in yesil:
         if cevir(g) != (g, 0): hata.append("yeşil değişti: %r" % g)
+    # Kapı: tablo dışı "müşteri" görünür (kur_cerceve BASILMADI), izinli A bağlamı görünmez.
     if not gorunur_kalan("bir müşteri sonucu")[0]: hata.append("sayım kırmızıyı görmedi")
+    if not gorunur_kalan("müşteri memnuniyeti")[0]: hata.append("sayım tablo dışı müşteriyi görmedi")
+    if gorunur_kalan("Müşteri kaçağı teşhisi · gelen müşteriyi")[0]: hata.append("sayım izinli A bağlamını kalan saydı")
+    if "function musteriYok" in pathlib.Path(__file__).read_text(encoding="utf-8").split("def sina", 1)[0]:
+        hata.append("tarayıcı çevirici (musteriYok) kaynakta kaldı")
+    # Kayıt metni (kaynakta, kayit_cevir): O → iş ortağı · A kalıbı kalır · tanınmayan biçim olduğu gibi · ek ünlü uyumu.
+    kayit = [("Müşteri portal sayfaları ve öncesi/sonrası vaka sayfaları üretir.", "İş ortağı portal sayfaları ve öncesi/sonrası vaka sayfaları üretir."),
+             ("Adlı müşterinin paketini hazırlar.", "Adlı iş ortağının paketini hazırlar."),
+             ("Müşteri Teslim Robotu", "İş ortağı Teslim Robotu"),
+             ("kaçan müşteri sayısı ölçüldü", "kaçan müşteri sayısı ölçüldü"),
+             ("müşteri kaçağı teşhisi ve müşteri sonucu", "müşteri kaçağı teşhisi ve iş ortağı sonucu"),
+             ("Gelen müşteriye dönüş, müşterisi de onaylar", "Gelen müşteriye dönüş, iş ortağı da onaylar"),
+             ("müşterilerimizinki", "müşterilerimizinki"), (None, None), ("müşteri yok mu", "iş ortağı yok mu"),
+             ("Aşama 1b · site geneli görünür 'müşteri' 0", "Aşama 1b · site geneli görünür 'müşteri' 0")]
+    for a, b in kayit:
+        if kayit_cevir(a) != b: hata.append("kayit_cevir: %r → %r (beklenen %r)" % (a, kayit_cevir(a), b))
     for a, b in TABLO:
         if _KELIME.search(b): hata.append("tablonun yeni metni müşteri taşıyor: %r" % b)
+    for i in IZINLI:
+        if not _KELIME.search(i): hata.append("izinli bağlamda müşteri yok: %r" % i)
     for h in hata: print("  ✗", h)
-    print("musteri_metin --sina: kırmızı %d · yeşil %d · tablo %d · hata %d" % (len(kirmizi), len(yesil), len(TABLO), len(hata)))
+    print("musteri_metin --sina: kırmızı %d · yeşil %d · kayıt %d · tablo %d · izinli %d · hata %d"
+          % (len(kirmizi), len(yesil), len(kayit), len(TABLO), len(IZINLI), len(hata)))
     return 1 if hata else 0
 
 if __name__ == "__main__":

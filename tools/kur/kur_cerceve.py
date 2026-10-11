@@ -954,7 +954,7 @@ def iz_ad_adimi():
             y, _ = tarih_yaz(y, sayfa_tarihi(rel, y))     # içerik değişti: dateModified + "Son güncelleme" içeriğin gününe
             p.write_text(y, encoding="utf-8"); d.append("%s %d" % (rel, n))
     return "%d sayfa değişti%s" % (len(d), (": " + " · ".join(d[:4]) + (" …" if len(d) > 4 else "")) if d else "")
-# Aşama 1b (3 Eki): görünür "müşteri" 0 (kullanıcı 1 Eki 00:4x; tools/kur/musteri_metin.py tablosu: alıcı · iş ortağı). Üreticilerin
+# Aşama 1b (3 Eki) → KA23 (10 Eki): görünür "müşteri" yalnız patronun müşterisi (9 Eki KESİN; musteri_metin.py IZINLI), iş ortağı "iş ortağı". Üreticilerin
 # kendi dizgeleri tablodan geçti; kayıtlardan gelen metin (robot ve görev adları, vaka kayıtları) burada, son adımda çevrilir.
 # Kayıtların kendisi değişmez (ayrıştırıcılar onların birebir metnini okur). KORUNAN dışı kalan varsa DURUR.
 def musteri_adimi():
