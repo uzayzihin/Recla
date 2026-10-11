@@ -156,3 +156,5 @@ html.m-kok.m-sayfa-ana body .m-once-etiket { margin-bottom: var(--r-s1); }
 @media (min-width: 992px) { html.m-kok.m-sayfa-ana body .m-beyin-kart { min-height: 0; } }
 /* SON tur (denetçi 4): ≥992 geo etiket→h2 8 px yapışık → 16 (token s4) */
 @media (min-width: 992px) { html body.m-g .ust-satir { margin-bottom: var(--r-s4); } }
+/* [şef gözü] ≥992 "Nasıl başlanır" üçlü ızgarada 2 kart → 3. hücre boştu: 2 kart varken 2 sütun (içerik aynı) */
+@media (min-width: 992px) { html.m-kok.m-sayfa-ana body .m-kartlar:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

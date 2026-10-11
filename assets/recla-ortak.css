@@ -403,3 +403,5 @@ small a, small span, small code { font-size: inherit; }
 :root:root:root .m-ek-canli .liste > li { padding-left: 0; }
 :root:root:root .m-ek-canli .liste > li::before { content: none; }
 :root:root:root .m-ek-canli .liste > li::marker { color: var(--r-metin); }
+/* [şef gözü] öne çıkan liste öğesi (a.m-n-icerik: robots · vaka) başlık→meta sırasındaydı, yan öğeler meta→başlık → tek düzen: meta üstte (yalnız görsel sıra; HTML ve metin aynı) */
+a.m-n-icerik > .m-n-meta { order: -1; }
