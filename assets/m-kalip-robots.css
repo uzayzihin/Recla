@@ -101,7 +101,7 @@
 :root:root main.m-robots-alt .sistem { padding: var(--r-s3) 0; border-top: 1px solid var(--r-cizgi); }
 
 /* 14 · Cümle içi bağ (sistem satırı .not a): görünen yazı aynı, dokunma kutusu 44 (padding + eksi pay) */
-:root:root main.m-robots-alt .not a { display: inline-block; padding: 13px 2px; margin: -13px -2px; line-height: 18px; }
+:root:root main.m-robots-alt :is(.not, details.kr-ac dd, details li, .rk li, details.kr-ac p, .kayit-bag, .hero .alt) a:not(.r-iz-no) { display: inline-block; padding: 13px 2px; margin: -13px -2px; line-height: 18px; }
 
 /* 15 · Vurgu kutusu tek sol eksen: zemin kenara taşar, yazı 32'de kalır (sss .durustluk) */
 :root:root main.m-robots-alt .durustluk { margin-inline: calc(-1 * var(--r-s5)); }
