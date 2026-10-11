@@ -1266,6 +1266,10 @@ def konusma_satirlari(metin, kanit_metin, sayac=None):
             say["tekrar"] += 1                      # aynı satır iki kez yazılmaz
             continue
         gorulen.add(kid)
+        # KA23: "müşteri" kaynakta düzelir (iş ortağı → "iş ortağı", patronun müşterisi kalır); kimlik (kid) ham özetten kalır,
+        # süzgeç ve uzunluk sınırı yayımlanacak metne uygulanır.
+        import musteri_metin
+        ozet = musteri_metin.kayit_cevir(ozet)
         sebep = ozet_suz(ozet)
         if sebep:
             say["reddedilen"][sebep] = say["reddedilen"].get(sebep, 0) + 1

@@ -32,7 +32,7 @@
     kontrol: ['Kontrol Robotu', 'Control Robot'], devir: ['Gündoğumu-Günbatımı Robotu', 'Sunrise-Sunset Robot'],
     hesap: ['Hesap ve Giriş Robotu', 'Account Robot'], ders: ['Kaynak İzi Robotu', 'Source Trail Robot'],
     prototip: ['Prototip Robotu', 'Prototype Robot'], app: ['/app Robotu', '/app Robot'], geo: ['GEO/SEO Robotu', 'GEO/SEO Robot'],
-    portal: ['Portal ve Vaka Robotu', 'Portal and Case Robot'], musteri: ['Müşteri Teslim Robotu', 'Client Delivery Robot'],
+    portal: ['Portal ve Vaka Robotu', 'Portal and Case Robot'], musteri: ['İş ortağı Teslim Robotu', 'Client Delivery Robot'],
     moneyin: ['MONEY IN Robotu', 'MONEY IN Robot'], satis: ['Satış Robotu', 'Sales Robot'], icerik: ['İçerik Robotu', 'Content Robot'],
     site: ['Site Robotu', 'Site Robot'], altyapi: ['Altyapı Robotu', 'Infrastructure Robot'],
     sistem: ['Sistem İnşa Robotu', 'System Builder Robot'], olcum: ['Ölçüm Robotu', 'Measurement Robot']

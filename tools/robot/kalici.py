@@ -55,6 +55,7 @@ import hareket as H          # noqa: E402  salt okur: gizlilik süzgeci kalıpla
 import hareket_sinif as HS   # noqa: E402  saf sınıflayıcı (H1…H26)
 import k59_metin             # noqa: E402  K59 iç unvan kalıbı (ICI_UNVAN)
 import isim_gocu             # noqa: E402  robotun eski adı: isim_gocu.KALAN (insan olan "The ..." hariç; ad burada yazılmaz)
+import musteri_metin as MM     # noqa: E402  KA23: "müşteri" kaynakta (iş ortağı → "iş ortağı"; patronun müşterisi kalır)
 
 DEPO = _BURASI.parent.parent
 SURUM = 1
@@ -85,7 +86,7 @@ def yol(anahtar):
 
 def yayin_adi(r):
     """roller.json satırı → (tr, en). EN adı yoksa ████ değil TR adı (uydurma çeviri yok)."""
-    tr = YAYIN_AD.get(r["anahtar"], r["ad"])
+    tr = MM.kayit_cevir(YAYIN_AD.get(r["anahtar"], r["ad"]))       # KA23: roller.json "Müşteri Teslim Robotu" → iş ortağı
     return tr, AD_EN.get(r["anahtar"], tr)
 
 
@@ -468,7 +469,7 @@ def yayin_metni(ham, sozluk, izinli, ust=METIN_UST):
     if ham is None:
         return None
     say = collections.Counter()
-    m, n = maskele(ham, sozluk, izinli, say)
+    m, n = maskele(MM.kayit_cevir(ham), sozluk, izinli, say)      # KA23: kayıttaki "müşteri" = Recla'nın iş ortağı (O)
     m = _kisalt(m, ust)
     sebep = metin_sebebi(m, sozluk, izinli, ust)
     if sebep or not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3,}", m.replace(GIZLI, "")):
