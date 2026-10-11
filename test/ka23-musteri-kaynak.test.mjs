@@ -7,7 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -78,4 +79,30 @@ print(json.dumps(out, ensure_ascii=False))`);
   assert.deepEqual(o['Reklamı büyütmeden daha çok müşteri.'], ['Reklamı büyütmeden daha çok müşteri.', []]);
   assert.deepEqual(o['Müşteri kaçağı teşhisi'], ['Müşteri kaçağı teşhisi', []]);
   assert.deepEqual(o["Recla'nın müşterisi de değil"], ["Recla'nın iş ortağı da değil", []]);
+});
+
+// #161 denetçisi bulgu B: kapının kendisi (kur_cerceve.musteri_adimi) kilitli değildi. Kopyada koşar (depoya yazmaz):
+// yeşil kopya BASILMADI 0 · sitemap sayfasına ve randevu.html'e (sitemap dışı, kur_cerceve'nin kendi sayfası) tablo dışı
+// "müşteri" eklenince ikisi de BASILMADI.
+test('6 · kapı (kur_cerceve.musteri_adimi) kopyada: yeşil geçer · tablo dışı "müşteri" BASILMADI (sitemap + randevu)', () => {
+  const kopya = (ek) => {
+    const t = mkdtempSync(path.join(os.tmpdir(), 'ka23-'));
+    const ls = spawnSync('git', ['ls-files', '*.html', 'sitemap.xml'], { cwd: KOK, encoding: 'utf8' }).stdout.split('\n').filter(Boolean)
+      .filter((f) => !/^(tools|test|supabase)\//.test(f));
+    for (const f of ls) { mkdirSync(path.join(t, path.dirname(f)), { recursive: true }); copyFileSync(path.join(KOK, f), path.join(t, f)); }
+    if (ek) { const p = path.join(t, ek); writeFileSync(p, readFileSync(p, 'utf8').replace('</main>', '<p>müşteri memnuniyeti ölçülür</p></main>')); }
+    const r = py(`import sys; sys.path.insert(0, ${JSON.stringify(KUR)})
+import kur_cerceve as c
+print(c.musteri_adimi())`, { RECLA_HEDEF: t });
+    rmSync(t, { recursive: true, force: true });
+    return r;
+  };
+  const yesil = kopya(null);
+  assert.equal(yesil.status, 0, yesil.stdout + yesil.stderr);
+  assert.doesNotMatch(yesil.stdout + yesil.stderr, /BASILMADI/);
+  for (const f of ['hakkimizda.html', 'randevu.html']) {
+    const r = kopya(f);
+    assert.notEqual(r.status, 0, `${f}: kapı durmadı`);
+    assert.match(r.stdout + r.stderr, new RegExp(`${f.replace('.', '\\.')} içinde tablo dışı 'müşteri' kaldı.*BASILMADI`));
+  }
 });
