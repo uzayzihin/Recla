@@ -140,3 +140,8 @@
 :root:root main.m-ek-yazi details.bolum-ac > summary::after { content: "＋"; justify-self: end; color: var(--r-metin-2); font-size: var(--r-h4); }
 :root:root main.m-ek-yazi details.bolum-ac[open] > summary::after { content: "－"; }
 :root:root main.m-ek-yazi details.bolum-ac[open] > summary { margin-bottom: var(--r-s4); }
+
+/* 20 · FAZ 4-K · hareket satırı: sonuç hapı (çerçeveli BÜYÜK HARF) → güçlü etiket 14/500 · log özeti sola (şablon: liste satırı, sol eksen) */
+:root:root main.m-ek-liste .hk-sonuc { border: 0; border-radius: 0; background: none; padding: 0; text-transform: none; letter-spacing: 0.15px; font: var(--r-w-orta, 500) var(--r-etiket)/var(--r-etiket-lh) var(--r-font); }
+:root:root main.m-ek-liste .hk-sonuc:is(.s-orta, .s-notr) { color: var(--r-metin-2); }
+:root:root main.m-ek-liste details.ha-log > summary { justify-content: flex-start; text-align: left; }
