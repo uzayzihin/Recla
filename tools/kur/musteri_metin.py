@@ -29,55 +29,55 @@ import html, json, pathlib, re, sys
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
 
-# Kelimenin biçimleri → iki karşılık. "iş ortağı" tamlama olduğu için durum ekleri -n- ile gelir (iş ortağına, iş ortağını).
-# KA23: A sütunu biçimin KENDİSİ (patronun müşterisi "müşteri" kalır; 3 Eki'nin "alıcı" karşılığı git geçmişinde).
+# Kelimenin biçimleri → iş ortağı karşılığı (O). "iş ortağı" tamlama olduğu için durum ekleri -n- ile gelir (iş ortağına, iş ortağını).
+# KA23: A (patronun müşterisi) karşılığı biçimin KENDİSİdir, tabloda sütunu yok (3 Eki'nin "alıcı" sütunu git geçmişinde).
 BICIM = {
-    "müşteri":       ("müşteri",       "iş ortağı"),
-    "müşteriyi":     ("müşteriyi",     "iş ortağını"),
-    "müşteriye":     ("müşteriye",     "iş ortağına"),
-    "müşterinin":    ("müşterinin",    "iş ortağının"),
-    "müşteride":     ("müşteride",     "iş ortağında"),
-    "müşteriden":    ("müşteriden",    "iş ortağından"),
-    "müşterisi":     ("müşterisi",     "iş ortağı"),
-    "müşterisini":   ("müşterisini",   "iş ortağını"),
-    "müşterisine":   ("müşterisine",   "iş ortağına"),
-    "müşteriler":    ("müşteriler",    "iş ortakları"),
-    "müşterileri":   ("müşterileri",   "iş ortakları"),        # iyelik ("Recla bunu müşterileri için")
-    "müşterilerin":  ("müşterilerin",  "iş ortaklarının"),
-    "müşterilerde":  ("müşterilerde",  "iş ortaklarında"),
-    "müşterilerimi": ("müşterilerimi", "iş ortaklarımı"),
-    "müşterin":      ("müşterin",      "iş ortağın"),
-    "müşterinle":    ("müşterinle",    "iş ortağınla"),
-    "müşterimi":     ("müşterimi",     "iş ortağımı"),
+    "müşteri":       "iş ortağı",
+    "müşteriyi":     "iş ortağını",
+    "müşteriye":     "iş ortağına",
+    "müşterinin":    "iş ortağının",
+    "müşteride":     "iş ortağında",
+    "müşteriden":    "iş ortağından",
+    "müşterisi":     "iş ortağı",
+    "müşterisini":   "iş ortağını",
+    "müşterisine":   "iş ortağına",
+    "müşteriler":    "iş ortakları",
+    "müşterileri":   "iş ortakları",        # iyelik ("Recla bunu müşterileri için")
+    "müşterilerin":  "iş ortaklarının",
+    "müşterilerde":  "iş ortaklarında",
+    "müşterilerimi": "iş ortaklarımı",
+    "müşterin":      "iş ortağın",
+    "müşterinle":    "iş ortağınla",
+    "müşterimi":     "iş ortağımı",
     # canlı kayıt metni için (kayit_cevir) olası biçimler
-    "müşterilere":    ("müşterilere",    "iş ortaklarına"),
-    "müşterilerden":  ("müşterilerden",  "iş ortaklarından"),
-    "müşterilerle":   ("müşterilerle",   "iş ortaklarıyla"),
-    "müşterilerinki": ("müşterilerinki", "iş ortaklarınınki"),
-    "müşterilerimiz": ("müşterilerimiz", "iş ortaklarımız"),
-    "müşteriyle":     ("müşteriyle",     "iş ortağıyla"),
-    "müşterisinin":   ("müşterisinin",   "iş ortağının"),
-    "müşterimiz":     ("müşterimiz",     "iş ortağımız"),
-    "müşteriniz":     ("müşteriniz",     "iş ortağınız"),
-    "müşterinizin":   ("müşterinizin",   "iş ortağınızın"),
+    "müşterilere":    "iş ortaklarına",
+    "müşterilerden":  "iş ortaklarından",
+    "müşterilerle":   "iş ortaklarıyla",
+    "müşterilerinki": "iş ortaklarınınki",
+    "müşterilerimiz": "iş ortaklarımız",
+    "müşteriyle":     "iş ortağıyla",
+    "müşterisinin":   "iş ortağının",
+    "müşterimiz":     "iş ortağımız",
+    "müşteriniz":     "iş ortağınız",
+    "müşterinizin":   "iş ortağınızın",
 }
 _KELIME = re.compile(r"(?<![A-Za-zçğıöşüÇĞİÖŞÜ])([Mm]üşteri[a-zçğıöşü]*)")
 
 def _buyuk(s):
     return {"i": "İ", "ı": "I"}.get(s[0], s[0].upper()) + s[1:]
 
-def _cevir_ifade(ifade, anlam):
-    """İfadenin içindeki her müşteri biçimini anlamın (A/O) karşılığıyla değiştirir."""
+def _cevir_ifade(ifade):
+    """İfadenin içindeki her müşteri biçimini iş ortağı karşılığıyla (O) değiştirir. A (patronun müşterisi) buraya gelmez (KA23)."""
     def f(m):
         w = m.group(1); kucuk = "m" + w[1:]
         if kucuk not in BICIM:
             raise KeyError("musteri_metin: '%s' biçimi tabloda yok" % w)
-        y = BICIM[kucuk][0 if anlam == "A" else 1]
+        y = BICIM[kucuk]
         return _buyuk(y) if w[0] == "M" else y
     return _KELIME.sub(f, ifade)
 
 # (ifade, anlam). İfade sayfadaki birebir parça; içindeki müşteri biçimi anlamın karşılığına döner. Uzun ifade önce uygulanır
-# (tablo uzunluğa göre sıralanır). Büyük harfle başlayan biçim kendiliğinden eklenir.
+# (tablo uzunluğa göre sıralanır). Büyük harfle başlayan biçim kendiliğinden eklenir. KA23: A satırları çevrilmez, IZINLI bağlamdır.
 IFADE = [
     # ---- O · Recla'nın (ya da ajans kuranın) müşterisi ----
     ("müşteri sonucu", "O"), ("müşteri sonucum", "O"), ("müşteri sonucun", "O"), ("müşteri sonucunuz", "O"),
@@ -138,7 +138,7 @@ def _tablo():
     for ifade, anlam in IFADE:
         if anlam != "O": continue                                  # KA23: A çevrilmez (IZINLI'de)
         for i in (ifade, _buyuk(ifade)):
-            if _KELIME.search(i): t[i] = _cevir_ifade(i, anlam)
+            if _KELIME.search(i): t[i] = _cevir_ifade(i)
     # Ayrı yazılan ek (de/da, mi/mı) kelimenin ünlüsüne uyar: müşteri ince, iki karşılık da kalın ("müşterisi de" → "iş ortağı da").
     for a0, b0 in list(t.items()):
         if _KELIME.search(a0.split()[-1]):
@@ -209,7 +209,7 @@ def kayit_cevir(s):
     def o(m):
         w = m.group(2); k = "m" + w[1:]
         if k not in BICIM: return m.group(0)
-        y = BICIM[k][1]; y = _buyuk(y) if w[0] == "M" else y
+        y = BICIM[k]; y = _buyuk(y) if w[0] == "M" else y
         e = m.group(3) or ""
         return m.group(1) + y + ({" de": " da", " mi": " mı"}.get(e, e))
     s = _KAYIT_O.sub(o, s)
