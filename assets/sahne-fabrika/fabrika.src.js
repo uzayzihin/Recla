@@ -111,7 +111,7 @@ function logoDoku() {
 const HUCRE = 2.6, PAY = 1.6, ARA = 3.4, KOPRU = 18;
 function yerlesim(hat) {
   const tur = hat.turler, dur = hat.durumlar;
-  const kalem = hat.kalem.map((k, i) => ({ i, id: k[0], kampus: k[1], evre: k[2], sira: k[3], tur: tur[k[4]], durum: dur[k[5]], ad: k[6], yur: (hat.yurutme || [])[k[7]] || 'bekliyor', dalga: k[8] ?? null }));
+  const kalem = hat.kalem.map((k, i) => ({ i, id: k[0], kampus: k[1], evre: k[2], sira: k[3], tur: tur[k[4]], durum: dur[k[5]], ad: k[6], yur: (hat.yurutme || [])[k[7]] || 'bekliyor', dalga: k[8] ?? null, huni: (hat.huniler || [])[k[9]] || '', izKalkti: k[10] === 1 }));
   const bolgeler = {};
   for (const k of kalem) {
     const b = (bolgeler[k.kampus] ||= {});
@@ -577,6 +577,9 @@ function sec(k) {
   const evreAd = (window.__evreAd || {})[k.kampus + k.evre];
   $('#kart-ad').textContent = k.ad || `${evreAd || KAMPUS_TR[k.kampus] + ' · ' + k.evre + '. aşama'} · ${TUR_TR[k.tur]}`;
   $('#kart-alt').textContent = `${k.id} · ${TUR_TR[k.tur]} · ${KAMPUS_TR[k.kampus]} · ${k.evre}. aşama${evreAd ? ' · ' + evreAd : ''}${k.kablo ? ' · öteki hatta ' + k.kablo.length + ' bağ' : ''}`;
+  $('#kart-huni').textContent = k.huni ? `Huni: ${k.huni}` : '';
+  const iz = $('#kart-iz'); iz.hidden = !k.izKalkti;
+  iz.textContent = k.izKalkti ? 'Kaynak İzi: kaynak kalktı · yeniden kaynaklanacak' : '';
   $('#kart-yur').textContent = `Yürütme: ${YUR_TR[k.yur] || k.yur}${k.dalga ? ' · ' + k.dalga + '. dalga' : ''}`;
   const d = $('#kart-durum');
   d.textContent = DURUM_TR[k.durum];
