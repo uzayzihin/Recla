@@ -33,6 +33,14 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .saat{border-collapse:collapse;width:100%;max-width:360px}
 .saat th,.saat td{text-align:left;padding:6px 0;border-top:1px solid var(--cizgi);font-weight:500}
 .saat td{text-align:right}
+/* FAZ 3 · dönüşüm */
+.cta.buyuk{margin-top:18px;min-height:52px;padding:0 26px;font-size:17px}
+.form{display:grid;gap:12px;max-width:440px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.form input,.form select{min-height:44px;border:1px solid var(--cizgi);border-radius:10px;padding:0 12px;font:inherit;background:var(--zemin);color:var(--yazi)}
+.durum{margin:0;color:var(--soluk);font-size:14px}
+.yapiskan{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+@media (min-width:768px){.yapiskan{display:none}}
 .prot{background:#fff3cd;color:#5c4400;font-size:13px;text-align:center;padding:6px 16px}
 </style>
 </head><body>
@@ -46,7 +54,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
   <section class="kahraman">
     <h1><span class="bos">████ başlık</span></h1>
     <p class="altb"><span class="bos">████ alt başlık</span></p>
-    <!-- FAZ 3 CTA -->
+    <a class="cta buyuk" href="#randevu"><span>Randevu iste</span></a>
   </section>
   <section aria-labelledby="h-hiz">
     <h2 id="h-hiz">Tedaviler</h2>
@@ -73,9 +81,16 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
   </section>
   <section class="son" aria-labelledby="h-son">
     <h2 id="h-son"><span class="bos">████ son çağrı</span></h2>
-    <!-- FAZ 3 form -->
+    <form id="randevu" class="kart form" onsubmit="event.preventDefault();this.querySelector('.durum').hidden=false" novalidate>
+      <label>Ad soyad<input name="ad" autocomplete="name" required></label>
+      <label>Telefon<input name="tel" type="tel" autocomplete="tel" inputmode="tel" required></label>
+      <label>Tedavi<select name="tedavi"><option>İmplant Diş</option><option>Zirkonyum Diş Kaplama</option><option>Lamina Diş Kaplama</option><option>Diş Beyazlatma</option><option>Gülüş Tasarımı</option><option>Ortodonti</option><option>Protez Diş</option><option>Diş Eti Hastalığı Tedavisi</option></select></label>
+      <button class="cta" type="submit">Randevu iste</button>
+      <p class="durum" role="status" hidden>Prototip: form gönderilmez (yalnız ön yüz).</p>
+    </form>
   </section>
 </main>
+<a class="cta yapiskan" href="#randevu">Randevu iste</a>
 <footer class="alt"><div class="kap">
   <p><strong>Diş Hekimi Sertaç Kızılkaya İmplant ve Estetik Diş Kliniği</strong></p>
   <p>Cennet Mahallesi, E-5 Yanyolu No:108, 34290 Küçükçekmece / İstanbul</p>
