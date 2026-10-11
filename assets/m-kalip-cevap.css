@@ -121,13 +121,13 @@
 :root:root main.m-ek-yazi .sss .cevap{padding:0 0 var(--r-s4);display:block}
 :root:root main.m-ek-yazi .sss .cevap p{margin:var(--r-s2) 0 0}
 :root:root main.m-ek-yazi .sss .cevap p:first-child{margin-top:0}
-:root:root main.m-ek-yazi .liste li>a:only-child{display:inline-block;padding-block:12px;margin-block:-12px}
-:root:root main.m-ek-yazi :is(.m-kitle,.m-kosul)>a:only-child{display:inline-block;padding-block:4px;margin-block:-4px}
+:root:root main.m-ek-yazi .liste li>a:only-child{display:inline-block;padding-block:12.5px;margin-block:-12.5px}
+:root:root main.m-ek-yazi :is(.m-kitle,.m-kosul)>a:only-child{display:inline-block;padding-block:12.5px;margin-block:-12.5px}
 :root:root main.m-ek-yazi .m-paylas{display:inline-flex;align-items:center;min-height:44px}
 :root:root main.m-ek-yazi .kod{background:var(--r-zemin-3);border:1px solid var(--r-cizgi);border-radius:var(--r-rad-sm,8px);box-shadow:none;padding:var(--r-s3) var(--r-s4);margin:var(--r-s4) 0 0;font-size:var(--r-kucuk);line-height:var(--r-kucuk-lh)}
 /* Kaynak İzi üst simge numarası: görünen ölçü aynı; satır içi kutu (inline-block değil: sondaki numara tek başına alt satıra düşmesin); dokunma kutusu ≈44 yükseklik × ≈24 genişlik (satır içi bağ, WCAG 2.5.8 satır içi istisnası) */
 :root:root main.m-ek-yazi a.r-iz-no{display:inline;padding:15px 8.5px;margin:0 -6.5px;vertical-align:super;line-height:0}
 /* ≥992: tek 640'lık sütun, başlık ve gövde aynı sol kenarda */
 @media (min-width:992px){
-:root:root main.m-ek-yazi .m-yazi-kap{max-width:var(--r-sutun-max);margin-inline:auto;padding-inline:0}
+:root:root main.m-ek-yazi .m-yazi-kap,:root:root main.m-ek-yazi details.r-kaynak{max-width:var(--r-sutun-max);margin-inline:auto;padding-inline:0}
 }
