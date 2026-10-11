@@ -413,3 +413,19 @@ a.m-n-icerik > .m-n-meta { order: -1; }
 :root:root:root:root:root:root:root code.k.soz { color: var(--r-metin); background: var(--r-cizgi); }
 :root:root:root:root:root:root:root code.k .k-balon { font-family: var(--r-font); letter-spacing: 0; }
 :root:root:root:root:root:root:root code.k.nabiz { animation: k-nabiz 1.3s ease-out 1; }   /* canlıdaki gibi: bölümün son çipi görünür olunca bir kez nabız (hareket azaltmada betik sınıfı eklemez) */
+/* Kaynak İzi hedefe geçiş (11 Eki, şef eki): balonda "Kaynak İzi sayfası →" bağı (44 dokunma) · çip açıkken ince ışık halkası · hedefe varışta (:target) bir kez ışık. Abartı yok, hareket azaltmada animasyon yok. */
+:root:root:root:root:root:root:root code.k { transition: background-color .15s ease, box-shadow .15s ease; }
+:root:root:root:root:root:root:root code.k.acik { box-shadow: 0 0 0 2px var(--r-vurgu-acik); }
+:root:root:root:root:root:root:root code.k .k-balon a.k-git { display: flex; align-items: center; min-height: 44px; margin: 6px 0 -10px; color: var(--r-vurgu-acik); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+:root:root:root:root:root:root:root code.k:target { animation: k-varis 1.6s ease-out 1; }
+:root:root:root:root:root:root:root .r-iz-kayit:target { animation: k-varis-bolum 1.6s ease-out 1; border-radius: 8px; }
+@keyframes k-varis { 0% { box-shadow: 0 0 0 6px var(--r-vurgu-acik); background: var(--r-cizgi); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes k-varis-bolum { 0% { background: var(--r-zemin-2); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { :root:root:root:root:root:root:root code.k:target, :root:root:root:root:root:root:root .r-iz-kayit:target { animation: none; outline: 2px solid var(--r-vurgu-acik); } }
+:root:root:root:root:root:root:root code.k[id], .r-iz-kayit { scroll-margin-top: calc(var(--r-nav-h, 64px) + 24px); }
+.r-iz-dizin .r-iz-kayit { padding-block: var(--r-s6, 24px); border-top: 1px solid var(--r-cizgi); }
+.r-iz-dizin .r-iz-kayit h2 { margin: 0 0 8px; }
+.r-iz-dizin .r-iz-kayit blockquote { margin: 0 0 12px; font-style: italic; color: var(--r-metin); }
+.r-iz-dizin .r-iz-yer { margin: 0; padding-left: 21px; display: grid; gap: 0; }
+.r-iz-dizin .r-iz-yer a { display: inline-block; padding-block: 11px; }
+.r-iz-dizin .r-iz-sayi { color: var(--r-metin-2); font-variant-numeric: tabular-nums; }

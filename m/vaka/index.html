@@ -33,7 +33,7 @@
 <section class="m-n-ust" aria-label="vaka">
   <div class="m-haber-kap">
     <h1 class="m-n-h1">Vakalar: önce ölçülen işler</h1>
-    <ul class="m-n-satirlar m-ek-satirlar"><li class="m-ek-satir"><p class="alt" data-giris="2">Her vaka önce ölçülür; sonrası ölçülmeden sonuç yazılmaz, ölçülemeyen şey "ölçülemedi" diye durur. <code class="k">XJUqWH34</code></p></li><li class="m-ek-satir"><p class="alt" data-giris="3">İş ortağının adı yalnız onayıyla görünür; onay yoksa ad ve alan adı çıkarılır. <code class="k">VD3XtFoP</code></p></li><li class="m-ek-satir"><p class="vaka-lejant">Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gel ya da dokun, kaydın adını gör. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır. <code class="k">SJ9l98kf</code></p></li></ul>
+    <ul class="m-n-satirlar m-ek-satirlar"><li class="m-ek-satir"><p class="alt" data-giris="2">Her vaka önce ölçülür; sonrası ölçülmeden sonuç yazılmaz, ölçülemeyen şey "ölçülemedi" diye durur. <code class="k" id="k-XJUqWH34-1">XJUqWH34</code></p></li><li class="m-ek-satir"><p class="alt" data-giris="3">İş ortağının adı yalnız onayıyla görünür; onay yoksa ad ve alan adı çıkarılır. <code class="k" id="k-VD3XtFoP-1">VD3XtFoP</code></p></li><li class="m-ek-satir"><p class="vaka-lejant">Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gel ya da dokun, kaydın adını gör. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır. <code class="k" id="k-SJ9l98kf-1">SJ9l98kf</code></p></li></ul>
   </div>
 </section>
 <section class="m-n-bolum m-n-one-bolum">
@@ -46,7 +46,7 @@
 <section class="m-n-bolum m-n-liste-bolum">
   <div class="m-haber-kap">
     <div class="m-n-cizgi"></div>
-    <div class="m-ek-bolumler"><section class="bolum"><h2>Bu vakalardaki hizmet</h2><p>Yapay zekâ aramalarında görünürlük: ne yaptığı, nasıl ölçtüğü ve bugünkü durumu <a href="/m/geo/">yapay zekâ görünürlüğü sayfasında</a>. <code class="k">biCkn4qo</code> <code class="k">tgbi10vb</code></p><p class="vk-cta"><a class="pill" href="/m/app?teshis=1">İşletme profilini aç, ücretsiz teşhisi başlat</a></p></section></div>
+    <div class="m-ek-bolumler"><section class="bolum"><h2>Bu vakalardaki hizmet</h2><p>Yapay zekâ aramalarında görünürlük: ne yaptığı, nasıl ölçtüğü ve bugünkü durumu <a href="/m/geo/">yapay zekâ görünürlüğü sayfasında</a>. <code class="k" id="k-biCkn4qo-1">biCkn4qo</code> <code class="k" id="k-tgbi10vb-1">tgbi10vb</code></p><p class="vk-cta"><a class="pill" href="/m/app?teshis=1">İşletme profilini aç, ücretsiz teşhisi başlat</a></p></section></div>
   </div>
 </section>
 
@@ -68,7 +68,7 @@ function bul(T,id){ return T[id]||T[id.split(/\s/)[0]]||(id.indexOf("CS")===0?T.
 function balon(el){ var b=el.querySelector(".k-balon"); if(!b){ b=document.createElement("span"); b.className="k-balon"; b.setAttribute("role","tooltip"); el.appendChild(b);} return b; }
 function yerlestir(el,b){ b.classList.remove("alt"); var r=el.getBoundingClientRect(); var vw=window.innerWidth; var w=Math.min(300, vw-24); b.style.width=w+"px"; b.style.maxWidth=w+"px"; var abs=Math.min(Math.max(r.left,12), vw-12-w); b.style.left=(abs-r.left)+"px"; b.style.right="auto"; var u=document.querySelector("[data-m-cubuk]"); if(r.top-(u?Math.max(0,u.getBoundingClientRect().bottom):0)<130) b.classList.add("alt"); }
 function goster(el,sv){ var id=el.getAttribute("data-id"), a=bul(M,id); if(!a) return; var b=balon(el); var s=bul(Q,id);
-b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''));
+b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''))+(((sv>=2&&s)||!s)?'<a class="k-git" href="/m/kaynak-izi/#'+encodeURIComponent(id.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,""))+'">'+(document.documentElement.lang==="en"?"Source Trail page →":"Kaynak İzi sayfası →")+'</a>':'');
 yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
 function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
 function bagla(kok){ if(!kok||!kok.querySelectorAll) return;
@@ -79,7 +79,7 @@ var id=(el.textContent||"").trim(); if(!bul(M,id)) return;
 el.setAttribute("data-id",id); el.setAttribute("tabindex","0"); el.setAttribute("role","button"); el.setAttribute("aria-label",bul(M,id)); el.setAttribute("aria-haspopup","true");
 el.addEventListener("mouseenter",function(){ if(!el.getAttribute("data-kilit")) goster(el,1); });
 el.addEventListener("mouseleave",function(){ if(!el.getAttribute("data-kilit")) kapat(el); });
-el.addEventListener("click",function(e){ e.stopPropagation(); e.preventDefault();
+el.addEventListener("click",function(e){ if(e.target.closest&&e.target.closest("a.k-git")){ e.stopPropagation(); return; } e.stopPropagation(); e.preventDefault();
 var kilit=el.getAttribute("data-kilit")==="1", sv=+el.getAttribute("data-seviye")||0;
 if(acik&&acik!==el) kapat(acik);
 if(!kilit){ goster(el,1); el.setAttribute("data-kilit","1"); acik=el; }
