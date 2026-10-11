@@ -158,6 +158,13 @@
   });
 })();
 /* Kaynak İzi (11 Eki, canlıdaki gibi): çip cümlenin yanında kalır; numara + sayfa sonu listesi kalktı. Dokun → balon, bir daha dokun → kaynak cümlesi (sayfa içi RC_KIMLIK betiği). */
+/* Çalışma anında basılan çip (sss veri kartı, dil değişimi) son kelimeden kopmasın: önündeki boşluk bölünmez olur (statik çiplerde HTML'de zaten öyle) */
+(function () { var d = document;
+  function yapistir() { [].forEach.call(d.querySelectorAll("main code.k"), function (c) { var o = c.previousSibling, ata = c.parentElement; if (!o || o.nodeType !== 3 || !/\S\s+$/.test(o.nodeValue)) return; if (ata && /flex|grid/.test(getComputedStyle(ata).display)) return; o.nodeValue = o.nodeValue.replace(/\s+$/, "\u00a0"); }); }
+  window.__rNumarala = yapistir;
+  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", yapistir); else yapistir();
+  window.addEventListener("load", function () { setTimeout(yapistir, 0); });
+  if ("MutationObserver" in window) new MutationObserver(function () { setTimeout(yapistir, 0); }).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] }); })();
 
 /* FAZ 2: <main>'e sonradan basılan gizli parça (████, veri robotundan) ortak .m-maske görünümüne sarılır; çip numaralandırıcı da aynı gözcüyle koşar */
 (function () { var d = document, main = d.querySelector("main"); if (!main || !("MutationObserver" in window)) return;
