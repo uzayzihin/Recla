@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Recla Fabrikası sahnesinin veri dosyası: Bilinc/motor-ders/fabrika/uretim-hatti.json (521 kalem) → assets/sahne-fabrika/hat.json.
+
+Kamuya yalnız şunlar çıkar: kimlik · kampüs · aşama no · sıra · tür · Recla durumu (VAR/YARIM/YOK) · SM↔AA bağı · açık ad.
+Açık ad yalnız assets/app-hizmet.json robot_kartlari'ndaki 90 temiz Türkçe addan gelir (görünür ad kuralı: araç adı yüzde yok).
+Öteki 431 kalemin hat içi adı (araç adları içerir) ÇIKMAZ; sahne kimlik + tür + durum gösterir.
+Log yolu, kanıt metni, kaynak alıntısı, kapı, hesap bilgisi çıkmaz.
+
+Koşu:  python3 assets/sahne-fabrika/_kur/hat_bas.py [--hat <uretim-hatti.json>]
+Sınama: python3 assets/sahne-fabrika/_kur/hat_bas.py --sina
+"""
+import json, os, sys, hashlib
+
+KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+HAT = os.path.expanduser("~/Documents/$/Bilinc/motor-ders/fabrika/uretim-hatti.json")
+DURUM_YOL = os.path.expanduser("~/Documents/$/Bilinc/orkestra/plan-anlik/20261011-FABRIKA-YURUTME/durum.json")
+YURUTME = ["bekliyor", "kosuyor", "elle-1", "denetlendi", "kapida"]
+KART = os.path.join(KOK, "assets", "app-hizmet.json")
+CIKTI = os.path.join(KOK, "assets", "sahne-fabrika", "hat.json")
+
+TURLER = ["robot", "tool", "skill", "engine", "loop", "system", "workflow", "swarm", "belirsiz"]
+DURUM = ["VAR", "YARIM", "YOK"]
+
+
+def bas(hat_yol):
+    ham = json.load(open(hat_yol, encoding="utf-8"))
+    kart = json.load(open(KART, encoding="utf-8"))["robot_kartlari"]
+    # yürütme durumu (D1-11 durum.json): elle-1/denetlendi/kapida yalnız kayit_var=true ise; değilse bekliyor
+    yd, yuretim = {}, None
+    if os.path.exists(DURUM_YOL):
+        dj = json.load(open(DURUM_YOL, encoding="utf-8"))
+        yuretim = dj.get("uretim")
+        for k in dj.get("kalem", []):
+            d = k.get("durum", "bekliyor")
+            if d in ("elle-1", "denetlendi", "kapida") and not k.get("kayit_var"):
+                d = "bekliyor"
+            yd[k["id"]] = (YURUTME.index(d) if d in YURUTME else 0, k.get("dalga"))
+    S = ham["satirlar"]
+    idx = {s["id"]: i for i, s in enumerate(S)}
+    kalem, bag, evre_ad = [], [], {}
+    for s in S:
+        if s["tur"] not in TURLER or s["recla_durum"] not in DURUM:
+            raise SystemExit(f"bilinmeyen tür/durum: {s['id']} {s['tur']} {s['recla_durum']}")
+        k = kart.get(s["id"])
+        ad = (k or {}).get("ad") or ""
+        if k and k.get("evre_ad"):
+            evre_ad[f"{s['kampus']}{s['evre_no']}"] = k["evre_ad"]
+        kalem.append([s["id"], s["kampus"], s["evre_no"], s["sira_no"], TURLER.index(s["tur"]),
+                      DURUM.index(s["recla_durum"]), ad, *yd.get(s["id"], (0, None))])
+        if s["kampus"] == "SM":
+            for a in s["bag"].get("aa") or []:
+                if a in idx:
+                    bag.append([idx[s["id"]], idx[a]])
+    oz = ham["ozet"]
+    cikti = {
+        "surum": oz["uretim"],                      # hat sürümü = sahnenin tohumu
+        "tohum": int(hashlib.sha256(oz["uretim"].encode()).hexdigest()[:8], 16),
+        "kaynak": "Recla fabrika hattı · " + oz["uretim"],
+        "alanlar": ["id", "kampus", "evre", "sira", "tur", "durum", "ad", "yurutme", "dalga"],
+        "yurutme": YURUTME, "yurutme_uretim": yuretim,
+        "turler": TURLER, "durumlar": DURUM,
+        "kalem": kalem, "bag": bag, "evre_ad": evre_ad,
+    }
+    return cikti
+
+
+def sina():
+    c = bas(HAT)
+    n = len(c["kalem"])
+    from collections import Counter
+    tur = Counter(c["turler"][k[4]] for k in c["kalem"])
+    dur = Counter(c["durumlar"][k[5]] for k in c["kalem"])
+    ad = sum(1 for k in c["kalem"] if k[6])
+    ok = n == 521 and dur == Counter({"YOK": 188, "VAR": 170, "YARIM": 163}) and ad == 90
+    metin = json.dumps(c, ensure_ascii=False)
+    for yasak in ("Robotlar/", "kayit/", ".py", "kanit", "Hunter", "n8n", "Supabase", "Gemini"):
+        if yasak in metin:
+            ok = False; print("yasak dizgi:", yasak)
+    print(n, dict(tur), dict(dur), "ad", ad, "bag", len(c["bag"]), "→", "GEÇTİ" if ok else "KALDI")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    if "--sina" in sys.argv:
+        sys.exit(sina())
+    if "--hat" in sys.argv:
+        HAT = sys.argv[sys.argv.index("--hat") + 1]
+    c = bas(HAT)
+    with open(CIKTI, "w", encoding="utf-8") as f:
+        json.dump(c, f, ensure_ascii=False, separators=(",", ":"))
+    print(CIKTI, os.path.getsize(CIKTI), "B ·", len(c["kalem"]), "kalem ·", len(c["bag"]), "bağ")
