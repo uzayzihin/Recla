@@ -532,7 +532,7 @@
     });
     $("#sb-liste-b").textContent = T.liste + " · " + S.dugumler.length;
     // ?rol=<rol>: site sayfasına gömülünce o robotun düğümü/kartı açık gelir (log sayfaları; magician bütünleşmesi 11 Eki)
-    if (Q.get("rol") && !rolAcildi) { var rd = S.dugumler.filter(function (x) { return x.k === Q.get("rol"); })[0]; if (rd) { rolAcildi = true; kartAc(rd); } }
+    if (Q.get("rol") && !rolAcildi) { var rd = S.dugumler.filter(function (x) { return x.k === Q.get("rol"); })[0]; if (rd) { rolAcildi = true; document.documentElement.classList.add("rol"); kartAc(rd); } }
     // kaynaklar
     var kz = $("#sb-kaynak"); kz.textContent = "";
     [["/robots/hareket.json", veri.hareket && veri.hareket.simdi], ["/robots/anlik.json", veri.anlik && veri.anlik.simdi],
