@@ -386,3 +386,7 @@ small a, small span, small code { font-size: inherit; }
 }
 /* [A] kapalı menüde "Menü/Kapat" gizli metni düğmenin dışına uzanıyordu (x 371-415): erişilebilir ad aria-label="Menü" */
 .r-menu-dugme .r-gizli { display: none; }
+/* [denetçi FAZ 2] ≥992 kayıt sayfalarında (robots · kadro) kap kenarı 32 kalıyordu → token kenar (64), h1 x=64 öteki iç sayfalarla aynı */
+@media (min-width: 992px) { :root:root .m-haber-kap { padding-inline: var(--r-kenar); max-width: calc(var(--r-kap-max) + 2 * var(--r-kenar)); } }
+/* [denetçi FAZ 2] bileşen katmanının düğmesi (m-dugme: ana sayfa "İşletme profili…", "Vakayı gör") 40 → dokunma 44 */
+.m-dugme { min-height: 44px; }
