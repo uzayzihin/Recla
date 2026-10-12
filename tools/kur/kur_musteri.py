@@ -6010,6 +6010,14 @@ def kart_kapisi(kart, N, v, eposta_doc):
     return True
 
 # ——— bas ——————————————————————————————————————————————————————————————————————————————————
+def _yorum_suz(sayfalar):
+    """B15 ortak yorum süzgeci (tools/kur/kur_yorum_suz.py) üreticinin içinde: kilitli sayfa yayına süzülmüş hâliyle gider. Değişen betik
+    parçasının node --check denetimi burada koşmaz (geçici dosya girdi envanterine kök dışı okuma düşer); aynı denetim depo düzeyinde
+    test/yorum-suz (kur_yorum_suz --sina, bozulan 0) bütün yayın dosyalarında koşar."""
+    import kur_yorum_suz as _y
+    return {a: _y.html_suz(d, [])[0] for a, d in sayfalar.items()}
+
+
 def uret(slug, maliyet=False):
     if MUSTERI.get(slug, {}).get("tur") == "kendi":
         return uret_kendi(slug, maliyet)
@@ -6053,6 +6061,7 @@ def uret(slug, maliyet=False):
     if h:
         raise OlcumDurdu("ENVANTER DIŞI OKUMA (uret): %s. Yeni girdi bilinçliyse --girdi-yaz=\"<gerekçe>\" (envanter + kilit AYNI PR'da). "
                          "Sayfa BASILMADI." % " · ".join(h[:6]))
+    sayfalar = _yorum_suz(sayfalar)   # KA22 · B15: yayın kopyası iç iz yorumsuz (çıktı kilidi bu çıktıyla karşılaştırır)
     return sayfalar, N, v, ad_
 
 def iz_kapisi(sayfalar):
