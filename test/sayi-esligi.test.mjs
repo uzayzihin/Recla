@@ -163,23 +163,9 @@ function denetle(d) {
 const TEMIZ = yukle(KOK);
 const kopya = () => ({ ...TEMIZ });
 
-test('yeşil: basılı sayfalar ve günlükler aynı sayımı söylüyor', () => {
-  assert.deepEqual(denetle(TEMIZ), []);
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/sayi-esligi-arsiv-sayfalari.test.mjs · ESLEME.md)
 
-test('kırmızı: günlük yeniden basılır, / ve /yatirimci eski sayıda kalırsa durur (704241e hâli)', () => {
-  const d = kopya();
-  const y = gunlukYolu('site');
-  const n = gunluk(d[y]).n;
-  d[y] = d[y].replaceAll(` · ${n} koşu`, ` · ${n + 33} koşu`).replaceAll(` · ${n} runs`, ` · ${n + 33} runs`);
-  const s = denetle(d);
-  // /yatirimci site günlüğüne bağlanmıyor (bağlantısı denetçi ve satış); onu düğüm ve toplam yakalar.
-  for (const f of ['index.html', 'robots.html']) assert.ok(s.some((x) => x.startsWith(`${f}: site günlüğüne ${n} diyor`)), `${f} yakalanmadı:\n${s.join('\n')}`);
-  assert.ok(s.some((x) => x.startsWith('yatirimci.html: #optimized düğümü')), s.join('\n'));
-  assert.ok(s.some((x) => x.includes('#optimized düğümü')), s.join('\n'));
-  assert.ok(s.some((x) => x.startsWith('robots.html: rol toplamı')), s.join('\n'));
-  assert.ok(s.some((x) => x.startsWith('yatirimci.html:') && x.includes('kayıt diyor')), s.join('\n'));
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/sayi-esligi-arsiv-sayfalari.test.mjs · ESLEME.md)
 
 test('kırmızı: denetçi günlüğü yeni hüküm alır, / ve /yatirimci eski özette kalırsa durur', () => {
   const d = kopya();
