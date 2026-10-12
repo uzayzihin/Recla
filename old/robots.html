@@ -468,6 +468,11 @@ window.RC_SOZ = {"jn2JStve": "A target market definition that skips the emotiona
   yenile(); setInterval(function(){ if(VERI&&!document.hidden) ciz(); },60000); setInterval(yenile,300000);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) yenile(); });
 })();
+/* Asla azalmayan sayaç (0089 · /robots/sayac.json, aynı köken). Yalnız sayı ve ölçüm zamanı yazılır (textContent). Canlı değer basılı
+   değerden KÜÇÜKSE yazılmaz: sayaç asla azalmaz. Cevap yoksa ya da biçimi tanınmazsa (0089 uygulanmadan 404) basılı son durum kalır.
+   0104: robot sayısı yalnız rol alanından okunur; kaynak nesnesi HİÇ okunmaz (kaynak.robot yanlış kovadan 0'dı). Rol
+   ölçülmemişse ("rol": {}) ya da kümesi eksikse sayı yazılmaz, 0 uydurulmaz; robot kırılımı toplamı rol.robot'u tutmazsa (çift sayım) rol hiç
+   okunmaz. Rol görüntüdür, sayaç değil: yeniden sınıflamada bir kova küçülebilir. */
 (function(){
   var K=document.querySelector("[data-hk-toplam]"); if(!K) return;
   var URL=K.getAttribute("data-hk-toplam-kaynak"), AY={tr:["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],en:["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]}, VERI=null;

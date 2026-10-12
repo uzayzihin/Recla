@@ -918,7 +918,7 @@ JS = r"""
 })();
 /* Asla azalmayan sayaç (0089 · /robots/sayac.json, aynı köken). Yalnız sayı ve ölçüm zamanı yazılır (textContent). Canlı değer basılı
    değerden KÜÇÜKSE yazılmaz: sayaç asla azalmaz. Cevap yoksa ya da biçimi tanınmazsa (0089 uygulanmadan 404) basılı son durum kalır.
-   K74·2 (0104): robot sayısı yalnız rol alanından okunur; kaynak nesnesi HİÇ okunmaz (kaynak.robot yanlış kovadan 0'dı). Rol
+   0104: robot sayısı yalnız rol alanından okunur; kaynak nesnesi HİÇ okunmaz (kaynak.robot yanlış kovadan 0'dı). Rol
    ölçülmemişse ("rol": {}) ya da kümesi eksikse sayı yazılmaz, 0 uydurulmaz; robot kırılımı toplamı rol.robot'u tutmazsa (çift sayım) rol hiç
    okunmaz. Rol görüntüdür, sayaç değil: yeniden sınıflamada bir kova küçülebilir. */
 (function(){

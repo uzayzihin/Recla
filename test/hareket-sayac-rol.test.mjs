@@ -14,6 +14,9 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
 import { k22Eski, k22Yeni } from './_ka22.mjs';
+import { spawnSync } from 'node:child_process';
+// B15 (tools/kur/kur_yorum_suz.py): üretici yorumlu basar, yayına giden kopyada iç iz taşıyan yorum kırpılır; karşılaştırma o kopyayla
+const yayin = (js) => { const r = spawnSync('python3', ['-c', "import sys; sys.path.insert(0,'tools/kur'); import kur_yorum_suz as y; sys.stdout.write(y.js_suz(sys.stdin.read())[0])"], { cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), input: js, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout; };
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, k22Eski(f)), 'utf8');
@@ -25,7 +28,7 @@ test('1 · üretici = iki basılı sayfa (betik birebir) · betikte kaynak okuma
   const uretici = betikAl(oku('tools/kur/kur_hareket.py'));
   for (const f of SAYFALAR) {
     const b = betikAl(oku(f)).replace(/AY=\{tr:\[[^\]]*\],en:\[[^\]]*\]\}/, 'AY={tr:__AY__,en:__AY_EN__}');
-    assert.equal(b, uretici, `${f}: basılı betik üreticiden farklı`);
+    assert.equal(b, yayin(uretici), `${f}: basılı betik üreticiden farklı`);   // KA22 · B15: yayın kopyası ortak yorum süzgecinden geçer
   }
   const kod = uretici.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/\.kaynak\b|\["kaynak"\]|'kaynak'/.test(kod), 'betik kaynak nesnesini okuyor');

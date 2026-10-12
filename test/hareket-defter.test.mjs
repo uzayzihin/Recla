@@ -36,7 +36,7 @@ test('2 · göç: yazıcı yalnız service_role, okuyucu anon; satır silinmez/d
 });
 
 test('3 · sayfalar: bölüm tek ve üreticiyle birebir (defter_yerlestir --sina; kırmızı örnek durur)', () => {
-  for (const [y, kip] of [['robots/hareket/index.html', 'tam'], ['robots.html', 'ozet']]) {
+  for (const [y, kip] of [['robots/hareket/index.html', 'tam'], ['robots/index.html', 'ozet']]) {   // KA22 · DKS §AD: canlı sayfalar
     const d = oku(y);
     assert.equal(d.split('id="defter"').length - 1, 1, y);
     assert.ok(d.includes(`data-hd="${kip}"`), y);
