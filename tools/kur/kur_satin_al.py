@@ -22,7 +22,8 @@ def blok():
     m = DESEN.search(KAYNAK.read_text(encoding='utf-8'))
     if not m:
         sys.exit(f'blok yok: {KAYNAK}')
-    return m.group(0)
+    # KA22: taşınmayan canlı sayfalarda eski çapalar yeni karşılığına (8452d3e2); kaynak arşiv sayfasında eski çapa kalır
+    return m.group(0).replace('<a href="/robots#sistemler">', '<a href="/robots/sistemler">').replace('<a href="/robots#araclar">', '<a href="/robots/araclar">')
 
 
 def main():

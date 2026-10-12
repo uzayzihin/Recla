@@ -406,7 +406,7 @@ bol.parentNode.insertBefore(gb, bol.nextSibling);
 }
 if (bu && !bu.querySelector(".bb-uclu")) {
 var s = bol;
-bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots/sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots/araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
+bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots#sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots#araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
 if (ADLAR && ADLAR.sistem && ADLAR.sistem.length) {
 var an = d.createElement("nav"); an.className = "pb2-adlar"; an.setAttribute("aria-label", "Çalışan sistemler ve araçlar");
 function grup(ad, en, l, hep, hepEn, onek) {
