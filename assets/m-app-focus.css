@@ -9,7 +9,7 @@
 .f-seritler{display:flex;gap:4px;padding:10px 16px 0}
 .f-serit{flex:1;height:3px;border-radius:2px;background:var(--a-alfa3)}
 .f-serit.bitti{background:var(--a-metin)}.f-serit.simdi{background:var(--a-kil)}
-.f-ana{max-width:720px;margin:0 auto;padding:20px 16px 128px}
+.f-ana{max-width:720px;margin:0 auto;padding:20px 16px 24px}
 .f-ekran{display:none}.f-ekran.acik{display:block}
 .f-ust-etiket{font-size:13px;color:var(--a-soluk);margin:0 0 6px}
 .f-h1{font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
@@ -38,7 +38,7 @@
 .f-dugme{flex:1;min-height:44px;border-radius:12px;border:0;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
 .f-dugme.koyu{background:var(--a-koyu-dugme);color:var(--a-koyu-dugme-yazi)}
 .f-dugme.acik{background:var(--a-ustune);color:var(--a-metin)}
-.f-alt-cubuk{position:sticky;bottom:0;margin:-104px auto 0;max-width:720px;box-sizing:border-box;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--a-zemin) 30%);display:flex;gap:8px;justify-content:center}
+.f-alt-cubuk{position:sticky;bottom:0;margin:0 auto;max-width:720px;box-sizing:border-box;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--a-zemin) 30%);display:flex;gap:8px;justify-content:center}
 .f-alt-cubuk a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;text-decoration:none;font-size:15px;font-weight:500}
 .f-alt-cubuk .geri{flex:0 0 auto;min-width:48px;background:var(--a-ustune);color:var(--a-metin)}
 .f-alt-cubuk .ileri{background:var(--a-koyu-dugme);color:var(--a-koyu-dugme-yazi)}
@@ -70,4 +70,4 @@
 .f-site-eylem{margin-top:8px;font-size:15px;font-weight:500;color:var(--a-kil-koyu)}
 .f-site-yeni{box-shadow:inset 0 0 0 1px var(--a-cizgi);background:transparent;margin-bottom:8px}
 @media (min-width:992px){.f-siteler{grid-template-columns:repeat(3,1fr)}}
-.f-alt-cubuk .f-dugme{flex:1;min-height:48px;border-radius:14px}.f-alt-cubuk .ileri{flex:0 0 auto;min-width:48px;background:var(--a-ustune);color:var(--a-metin)}
+.f-kopru-cubuk .f-dugme{flex:1;min-height:48px;border-radius:14px}.f-kopru-cubuk .ileri{flex:0 0 auto;min-width:48px;background:var(--a-ustune);color:var(--a-metin)}   /* yalnız köprü sayfası; sabit sayfaların ana eylemi tam genişlik kalır */

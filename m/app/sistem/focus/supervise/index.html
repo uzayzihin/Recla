@@ -45,5 +45,5 @@
 function g(){var n=parseInt(location.hash.slice(1),10);if(!(n>=1&&n<=N))n=1;ek.forEach(function(x,i){x.classList.toggle('acik',i===n-1)});
 sr.forEach(function(x,i){x.className='f-serit'+(i<n-1?' bitti':i===n-1?' simdi':'')});ry.forEach(function(x,i){x.classList.toggle('acik',i===n-1);x.classList.toggle('bitti',i<n-1)});
 document.querySelector('[data-adim-yazi]').textContent=n+'/'+N;document.querySelector('[data-geri]').href='#'+Math.max(1,n-1);
-var il=document.querySelector('[data-ileri]');il.textContent=ek[n-1].getAttribute('data-eylem');il.href=n<N?'#'+(n+1):'/m/app/sistem/focus';window.scrollTo(0,0)}
+var il=document.querySelector('[data-ileri]');il.textContent=ek[n-1].getAttribute('data-eylem');il.href=n===1?'/m/app/sistem/focus/bagla':(n<N?'#'+(n+1):'/m/app/sistem/focus');   /* 1. adım 'Bağla' → ayrıntılı bağla akışı (545ee322) */window.scrollTo(0,0)}
 addEventListener('hashchange',g);g()})();</script></body></html>
