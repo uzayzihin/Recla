@@ -1,0 +1,122 @@
+// =============================================================================
+// /robots/kadro sıra kapısı saatten bağımsız (V22 · 6 Eki): kur_kadro.hiyerarsi_kapisi robot adını alt dize arıyordu; ölçüm
+// cümlesi "… saat 00:06. Robotların …" / "06:36. Robotların" "6. Robot" adını içeriyor sayılıyor, basım "tepeden önce başka robot
+// adı: ['6. Robot']" ile duruyordu (dakikası 6 ile biten her ölçümde). Onarım prototip/tek-son 6f94d891'den: rakamla başlayan adın
+// önünde rakam olmamalı. Gerçek envanter (tools/kur/envanter-son.json) ölçüm anı değiştirilerek basılır.
+// Kapı üç yerde aynı kuralla (kur_kadro._ad_yeri): tepe kontrolü · araç sırası kontrolü · sayfa_sira_kapisi (kur_r /robots ve
+// /robots/kadro basımı); test/robots-envanter.test.mjs aynı kuralı JS'te (adYeri). Gerçek basım yolu: kur_r geçici köke
+// (RECLA_SINA_KOK ile robots-envanter de o kökü denetler). Testin kendi mkdtemp kökleri after() ile kaldırılır (yalnız o tam yollar).
+//   node --test test/kadro-saat-kapisi.test.mjs
+// =============================================================================
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const py = (kod) => {
+  const r = spawnSync('python3', ['-c', kod], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  return JSON.parse(r.stdout.trim());
+};
+const GIRIS = `
+import sys, json; sys.path.insert(0, 'tools/kur')
+import kur_kadro as K
+v = K.oku()
+def an(s): return v["an"][:11] + s + v["an"][16:]
+def dene(f):
+    try:
+        f(); return "geçti"
+    except K.KadroDurdu as e:
+        return str(e)
+`;
+
+test('ölçüm saati 00:06 · 06:36 · 23:59: gerçek envanterle kadro basılır', () => {
+  const s = py(GIRIS + `
+out = {}
+for s in ("00:06", "06:36", "23:59"):
+    v["an"] = an(s)
+    out[s] = dene(lambda: K.sina_html(v, ham=True))
+print(json.dumps(out, ensure_ascii=False))`);
+  assert.deepEqual(s, { '00:06': 'geçti', '06:36': 'geçti', '23:59': 'geçti' });
+});
+
+test('dakikası 6 ile biten 144 saat (00:06 … 23:56): sıra kapısı ölçüm saatine bakmaz', () => {
+  const s = py(GIRIS + `
+v["an"] = an("23:59")
+h = K.sina_html(v, ham=True)
+assert h.count("saat 23:59") == 1, h.count("saat 23:59")
+dur = []
+for d in range(6, 1440, 10):          # tek kapı ~0,03 sn; risk sınıfı yalnız bu dakikalar (ad '6. Robot')
+    t = "%02d:%02d" % (d // 60, d % 60)
+    r = dene(lambda: K.hiyerarsi_kapisi(h.replace("saat 23:59", "saat " + t)))
+    if r != "geçti": dur.append(t)
+print(json.dumps(dur))`);
+  assert.deepEqual(s, []);
+});
+
+test('kırmızı: tepeden önce gerçekten anılan numaralı robot yine durdurur', () => {
+  const s = py(GIRIS + `
+v["an"] = an("23:59")
+h = K.sina_html(v, ham=True)
+out = {}
+for ad, ek in (("6", "<p>Ölçüm yok. 6. Robot burada</p>"), ("satır başı", "<p>6. Robot</p>"), ("1–5", "<p>Sırada 1–5. Robot var</p>")):
+    out[ad] = dene(lambda: K.hiyerarsi_kapisi(ek + h))
+print(json.dumps(out, ensure_ascii=False))`);
+  for (const [ad, r] of Object.entries(s)) assert.match(r, /tepeden önce başka robot adı/, `${ad}: ${r}`);
+});
+
+test('kırmızı (araç sırası kapısı): 6. Robot araçlardan önce taşınınca, ölçüm saati 06:36 iken de durur', () => {
+  const s = py(GIRIS + `
+v["an"] = an("06:36")
+h = K.sina_html(v, ham=True)
+assert "saat 06:36. Robot" in h
+b = h.rindex("<div", 0, h.index('data-numarali="robot-6"'))
+e = h.index("</div>", h.index("</p>", b)) + len("</div>")
+bozuk = (h[:b] + h[e:]).replace('<section class="bolum" id="araclar"', h[b:e] + '<section class="bolum" id="araclar"', 1)
+print(json.dumps([dene(lambda: K.hiyerarsi_kapisi(h)), dene(lambda: K.hiyerarsi_kapisi(bozuk))], ensure_ascii=False))`);
+  assert.equal(s[0], 'geçti');
+  assert.match(s[1], /6\. Robot araçlardan sonra/);
+});
+
+const GECICI = [];   // yalnız bu testin mkdtempSync'ten dönen tam yolları
+after(() => { for (const k of GECICI) rmSync(k, { recursive: true, force: true }); });
+
+// Gerçek basım yolu: kur_r.py (/robots + /robots/kadro; sayfa_sira_kapisi dahil) ölçüm anı değiştirilmiş envanterle geçici köke basar.
+const KUR_R = `
+import sys, json, runpy, pathlib, io, contextlib
+kok, saat = pathlib.Path(sys.argv[1]), sys.argv[2]
+sys.path.insert(0, 'tools/kur'); import kur_kadro as K
+_oku = K.oku
+def oku(*a, **k):
+    v = _oku(*a, **k); v["an"] = v["an"][:11] + saat + v["an"][16:]; return v
+K.oku = oku
+(kok / "tools/kur").mkdir(parents=True, exist_ok=True)
+(kok / "tools/kur/envanter-son.json").write_text(json.dumps(oku(), ensure_ascii=False), encoding="utf-8")
+sys.argv = ["kur_r.py", str(kok / "robots.html")]
+with contextlib.redirect_stdout(io.StringIO()):
+    runpy.run_path("tools/kur/kur_r.py", run_name="__main__")
+`;
+for (const saat of ['00:06', '06:36', '23:56']) {
+  test(`gerçek basım yolu ${saat}: kur_r /robots + /robots/kadro basar, robots-envanter o basımda yeşil`, () => {
+    const kok = mkdtempSync(path.join(os.tmpdir(), `kadro-saat-${saat.replace(':', '')}-`));
+    GECICI.push(kok);
+    const r = spawnSync('python3', ['-c', KUR_R, kok, saat], { cwd: KOK, encoding: 'utf8' });
+    assert.equal(r.status, 0, (r.stderr || '').split('\n').slice(-3).join('\n'));
+    // /robots'ta sahte alarmı doğuran cümle ("saat 06:36. Robotların"), /robots/kadro'da ölçüm saati basılı
+    for (const [d, iz] of [['robots.html', `saat ${saat}. Robot`], ['robots/kadro/index.html', `saat ${saat}`]]) {
+      assert.ok(readFileSync(path.join(kok, d), 'utf8').includes(iz), `${d}: "${iz}" basılı değil`);
+    }
+    // NODE_TEST_CONTEXT üst koşucudan miras kalırsa alt `node --test` TAP basmaz ve kırığı bildirmez (mutant M8 yeşil kalıyordu).
+    const { NODE_TEST_CONTEXT, ...ortam } = process.env;
+    const t = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'test/robots-envanter.test.mjs'],
+      { cwd: KOK, encoding: 'utf8', env: { ...ortam, RECLA_SINA_KOK: kok } });
+    assert.match(t.stdout, /^# pass [1-9]/m, t.stdout.slice(-800));
+    const kirik = (t.stdout.match(/^not ok .*/gm) || []);
+    assert.deepEqual(kirik, [], t.stdout.slice(-1500));
+    assert.equal(t.status, 0);
+  });
+}

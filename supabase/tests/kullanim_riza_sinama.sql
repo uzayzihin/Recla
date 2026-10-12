@@ -213,6 +213,14 @@ do $$ begin
 exception when insufficient_privilege then insert into _b values (50, 'KIRMIZI · replica kipinde de süper kullanıcı geçmişi silemez (ENABLE ALWAYS)', true, sqlerrm);
 end $$;
 set local session_replication_role = origin;
+-- replica kipinde süper kullanıcı sahte özetli metin ekler → özet yine sunucuda hesaplanır
+set local session_replication_role = replica;
+insert into riza_metinleri (riza_turu, surum, metin, ekleyen, metin_ozet, yururluk)
+values ('vaka_yayini', 'g19-replica', '__t0099 replica kipinde eklenen metin (sınama)', 'sınama', repeat('c', 64), now() + interval '2 days');
+set local session_replication_role = origin;
+insert into _b select 52, 'KIRMIZI · replica kipinde de metin özeti sunucuda hesaplanır (sahte özet ezilir)',
+  metin_ozet = encode(sha256(convert_to(metin, 'UTF8')), 'hex'), metin_ozet
+  from riza_metinleri where surum = 'g19-replica';
 do $$ begin
   update riza_metinleri set metin = metin || ' (sonradan değişti)';
   insert into _b values (35, 'rıza metni sonradan değiştirilemez (yeni metin = yeni sürüm)', false, 'değiştirdi');
@@ -307,8 +315,8 @@ do $$
 declare v_top int; v_kir int;
 begin
   select count(*), count(*) filter (where not gecti) into v_top, v_kir from _b;
-  if v_kir > 0 or v_top < 51 then
-    raise exception '0099 ❌ kullanım rızası sınaması: % kırmızı / % (beklenen 51)', v_kir, v_top;
+  if v_kir > 0 or v_top < 52 then
+    raise exception '0099 ❌ kullanım rızası sınaması: % kırmızı / % (beklenen 52)', v_kir, v_top;
   end if;
   raise notice '0099 ✅ kullanım rızası sınaması % / % (başkasının rızası okunmaz · geri alınan verildi görünmez · üç ayrı tür · geçmiş değişmez · anon 0)', v_top - v_kir, v_top;
 end $$;

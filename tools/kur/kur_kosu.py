@@ -35,10 +35,10 @@ def satirlar(kayitlar, n=6):
         if not h: raise KosuDurdu("bilinmeyen hüküm: %r" % d["hukum"])
         saat = d["zaman"][11:16]
         if not re.match(r"^\d\d:\d\d$", saat): raise KosuDurdu("zaman biçimi: %r" % d["zaman"])
-        pr = int(d["pr"])
+        pr = None if d["pr"] in (None, "") else int(d["pr"])     # PR'sız denetim (pr=null/boş): satır kalır, numara basılmaz (kur_log ile aynı)
         out.append({"saat": saat, "gun": d["zaman"][:10], "pr": pr, "hukum": d["hukum"], "hukum_tr": h[0], "hukum_en": h[1],
-                    "is_tr": "%d numaralı değişiklik fişiyle karşılaştırıldı" % pr,
-                    "is_en": "change %d checked against its brief" % pr,
+                    "is_tr": "numarasız bir değişiklik fişiyle karşılaştırıldı" if pr is None else "%d numaralı değişiklik fişiyle karşılaştırıldı" % pr,
+                    "is_en": "an unnumbered change checked against its brief" if pr is None else "change %d checked against its brief" % pr,
                     "robot_tr": "denetçi", "robot_en": "auditor", "ders": "ormd8kWA",
                     "_dal": d["_dal"], "_sha": d["_sha"], "_dizin": d["_dizin"]})
     return out
@@ -85,6 +85,9 @@ def sina():
         except KosuDurdu:
             pass
     assert kapi(satirlar(k))
+    for bos in (None, ""):                                    # pr=null/boş en yeni kayıt: çökmez, 'numarasız' basar, kapıdan geçer
+        s = satirlar(k + [dict(k[0], zaman="2026-09-22T17:00:00+03:00", pr=bos)])
+        assert s[0]["pr"] is None and s[0]["is_tr"].startswith("numarasız") and kapi(s), s[0]
     v = veri()
     assert len(v["satirlar"]) == 6 and sum(v["dagilim"].values()) == v["toplam"]
     print("kur_kosu sınama: kırmızı %d/%d durdu · yeşil geçti · %d hüküm · %s" % (len(kirmizi), len(kirmizi), v["toplam"], v["dagilim"]))
@@ -94,4 +97,4 @@ if __name__ == "__main__":
         sina()
     else:
         v = veri(); print(json.dumps({k: v[k] for k in ("dagilim", "toplam", "kaynak")}, ensure_ascii=False))
-        for s in v["satirlar"]: print(s["gun"], s["saat"], s["pr"], s["hukum"])
+        for s in v["satirlar"]: print(s["gun"], s["saat"], "PR yok" if s["pr"] is None else s["pr"], s["hukum"])

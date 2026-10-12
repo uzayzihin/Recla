@@ -775,7 +775,7 @@
    "ad": "/app Robotu",
    "ad_en": "/app Robot",
    "ne_yapar": {
-    "metin": "████/app müşteri robotu yüzü: yeniden inşa, sağlık, sohbet robotu.",
+    "metin": "████/app iş ortağı robotu yüzü: yeniden inşa, sağlık, sohbet robotu.",
     "gizli": 1,
     "sebep": null,
     "gizli_sebep": {
@@ -983,7 +983,7 @@
    "ad": "Portal ve Vaka Robotu",
    "ad_en": "Portal and Case Robot",
    "ne_yapar": {
-    "metin": "Müşteri portal sayfaları ve öncesi/sonrası vaka sayfaları üretir.",
+    "metin": "İş ortağı portal sayfaları ve öncesi/sonrası vaka sayfaları üretir.",
     "gizli": 0,
     "sebep": null,
     "gizli_sebep": {},
@@ -1078,10 +1078,10 @@
   },
   {
    "anahtar": "musteri",
-   "ad": "Müşteri Teslim Robotu",
+   "ad": "İş ortağı Teslim Robotu",
    "ad_en": "Client Delivery Robot",
    "ne_yapar": {
-    "metin": "Adlı müşterinin (████ …) paketini, görüşmesini, takibini hazırlar.",
+    "metin": "Adlı iş ortağının (████ …) paketini, görüşmesini, takibini hazırlar.",
     "gizli": 4,
     "sebep": null,
     "gizli_sebep": {

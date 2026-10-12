@@ -215,6 +215,7 @@ HEDEF = pathlib.Path(ortam_oku("RECLA_HEDEF", str(DEPO)))
 KAYIT = KOK / "Robotlar" / "kurulum" / "kayit"
 KARTLAR = KOK / "Bilinc" / "kartlar"
 
+_COZUCU = [0]                                                   # >0: okuma ders çözücünün kimlik araması (cozucu_okumasi)
 _YAZMA_BAYRAK = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC
 def _okuma_kancasi(olay, arg):
     if olay not in ("open", "os.scandir", "os.listdir"):
@@ -230,6 +231,8 @@ def _okuma_kancasi(olay, arg):
             tur = "oku"
         else:
             tur, p = "liste", ("." if p is None else p)
+        if _COZUCU[0]:                                                  # ders kimliği çözümü (yol değil kimlik; aşağıda DERS BELİRTECİ)
+            tur = "cozucu"
         p = os.fsdecode(os.fspath(p))
         _OKUMA.append((tur, p if os.path.isabs(p) else os.path.join(os.getcwd(), p)))
     except Exception as e:
@@ -1401,6 +1404,8 @@ SOZ_YEREL = {
 # Kartı olmayan kimlik (eski "CS Sales L9/L10", kaynak özet sayfası) portal gövdesine basılmaz: musteri_notr_ad.json'da
 # [ARAŞTIRILMADI] ve sebebi yazılı; çipi kartlı kimlikle değişti (13. tur, şef kararı).
 MASTERS = KOK / "Masters"
+# Ders kimliği → klasör tek çözücüden (tools/kur/ders_cozucu.py · Robotlar/motor ile bayt aynı); kaynaktan yüklenir (ÖNBELLEKSİZ YÜKLEME).
+_dc = _kaynaktan_yukle("ders_cozucu", BASE / "ders_cozucu.py")
 ALTYAZI = ("02-ALTYAZI.md", "02-ALTYAZI-ASR-SES.txt")
 KAMPUS_AD = {"strategic-marketing": "Strategic Marketing", "ai-automation": "AI Automation"}
 YASAK_KAYNAK = re.compile(r"\bTRW\b|real world|kampüs|kampus|campus|\bdojo\b|puzzle|bulmaca|\btate\b", re.I)
@@ -1415,14 +1420,15 @@ def soz_katla(s):
     return re.sub(r"\s+", " ", s).strip()
 
 def ders_klasoru(kid, kart):
-    """Dersin Masters klasörü, kartın başlığındaki yoldan: <kampüs>/Live-Captions&Screens/<Kampüs> › … › <ders adı>.
-    Klasörün 00-DERS.md'si kimliği taşımıyorsa klasör o dersin değildir (None). Diskte tarama yok: yol başlıktan kurulur."""
-    m = re.match(r"^# (.+?) · `%s` · ([^\n]+?) · [\d.,]+ sn\s*$" % re.escape(kid), kart.read_text(encoding="utf-8").split("\n", 1)[0])
-    if not m:
+    """Dersin Masters klasörü, KİMLİKLE: kampüs = kartın klasörü, klasör = ders_cozucu.kimlikle (kampüs ağacında kimliği taşıyan tek klasör;
+    0 ya da 2+ aday → None). Kartın başlığındaki yol yalnız okur içindir, yol kurulmaz: 7 Eki 00:14 bekçi modül klasörlerine '(0N) ' öneki
+    ekledi, başlıktan kurulan yol diskte yoktu (main 26 kırık). Ağaç taraması 'cozucu' okumasıdır (DERS BELİRTECİ); içerik okuması değil.
+    Klasörün 00-DERS.md'si kimliği taşımıyorsa klasör o dersin değildir (None)."""
+    try:
+        with cozucu_okumasi():
+            d, _ = _dc.kimlikle(kid, kart.parent.name, MASTERS)
+    except _dc.CozucuHata:
         return None
-    parca = [x.strip() for x in m.group(2).split("›")]
-    parca[0] = KAMPUS_AD.get(parca[0], parca[0])
-    d = MASTERS.joinpath(kart.parent.name, "Live-Captions&Screens", *parca, m.group(1).strip())
     dd = d / "00-DERS.md"
     return d if dd.is_file() and ("`%s`" % kid) in dd.read_text(encoding="utf-8", errors="ignore") else None
 
@@ -6366,7 +6372,7 @@ GIRDI_KILIT_ACIKLAMA = [
     "# SUPERVISE · GİRDİ ENVANTERİ + GİRDİ KİLİDİ: üreticinin supervise basımında okuduğu her dosya, listelediği her klasör ve ortam değişkeni. ELLE YAZILMAZ.",
     "# Üret: python3 tools/kur/kur_musteri.py supervise --girdi-yaz=\"<gerekçe>\" [--onceki=<eski kopyaların kökü>]    Denetle: python3 tools/kur/kur_musteri.py supervise --kilit",
     "# Ölçüm tablosu (yol · ne okunuyor · sayfa metnine ulaşıyor mu, işaret cümlesiyle): test/kilit/supervise-girdi-envanter.md (tools/kur/envanter_olc.py)",
-    "# Kökler: KOK = RECLA_OLCUM_KOK (EV/Documents/$) · DEPO = depo kökü · HEDEF = RECLA_HEDEF (varsayılan DEPO) · EV = kullanıcı veritabanındaki ev dizini (pwd; HOME okunmaz) · ORTAM = ortam değişkeni. Desende * klasör aşmaz, ** aşar.",
+    "# Kökler: KOK = RECLA_OLCUM_KOK (EV/Documents/$) · DEPO = depo kökü · HEDEF = RECLA_HEDEF (varsayılan DEPO) · EV = kullanıcı veritabanındaki ev dizini (pwd; HOME okunmaz) · ORTAM = ortam değişkeni · DERS = Masters ders dosyası KİMLİKLE (DERS/<kampüs>/<ders kimliği>/<dosya>; klasör adı ve modül öneki anahtara girmez, tools/kur/ders_cozucu.py kimlikle). Desende * klasör aşmaz, ** aşar.",
     "# Kip: sha256 = ham bayt özeti, (a) kanonik özet kilidi · an = mtime ns, dosyanın anı sayfaya saat olarak ulaşır (a) · teklif = bölüm kilidi (a) · beyaz = IZINLI_OLGU (b) · depo = depoda, PR farkında görünür (R2) · liste = klasör listelemesi · kapi = yazım kapısının okuduğu depo dosyası · arac = başsız tarayıcının TEK yolu, değer = --version çıktısı (ikilinin baytı R4) · ortam = ortam değişkeni, değer = <tür>:<sayfaya ulaşma>",
     "# Envanter dışı okuma, listeleme ya da ortam okuması = basım DURUR; kilit tutmazsa basım DURUR; envanterde olup okunmayan yol = --kilit KIRMIZI (bayat envanter). Kilit değerinin her değişimi test/kilit/supervise-kilit-farki.md'de (kilit defteri, R1).",
 ]
@@ -6391,9 +6397,66 @@ def _kokler():
     return [("DEPO", os.path.realpath(DEPO)), ("HEDEF", os.path.realpath(HEDEF)), ("KOK", os.path.realpath(KOK)),
             ("EV", os.path.realpath(_EV))]
 
+# ==== DERS BELİRTECİ (7 Eki, fiş 20261007-0054 · Masters modül öneki olayı) ===================================================
+# Neden: ham ders dosyası girdi kilidinde 'KOK/Masters/<kampüs>/…/<modül>/…/<ders>/<dosya>' diye YOLUYLA anılıyordu. Bekçi dersi taşıdı
+# (5 Eki kalkan · #140), yeniden adlandırdı (6 Eki WebMCP · #153) ve modül klasörlerine sıra öneki ekledi (7 Eki 00:14 '(04) 3. Selling The
+# Future'): üçünde de içerik bayt bayt aynıydı, kilit 'girdi yok' dedi (main supervise 25 kırık). Kural: Masters'taki ders dosyası
+# 'DERS/<kampüs>/<kimlik>/<ders klasörüne göre dosya>' belirteciyle anılır; çözüm ders_cozucu.kimlikle (kampüs ağacında kimliği taşıyan
+# TEK klasör; 0 ya da 2+ = çözülemedi). Klasör adı, modül sırası, önek anahtara girmez; içerik yine sha256 ile kilitli, kimliği bozulan
+# ya da içeriği değişen ders KIRMIZI. Ağaç taraması (klasör listesi + kimlik dosyaları) 'cozucu' okumasıdır: yalnız Masters kampüs
+# ağacında ve yalnız KIMLIK_DOSYALARI ya da klasör listesi olabilir; dışı = DUR. Sayfaya ulaşan içerik, sonradan olağan okuma ile (sha256).
+KIMLIK_DOSYALARI = frozenset(("00-DERS.md", "00-HAM-DERS.json", "00-ALTYAZI-OLCUM.json", "00-SAYFA.json"))
+
+@contextlib.contextmanager
+def cozucu_okumasi():
+    _COZUCU[0] += 1
+    try:
+        yield
+    finally:
+        _COZUCU[0] -= 1
+
+class DersCozulemedi(KeyError):
+    """DERS/ belirteci tek klasöre çözülmüyor (ders yok · iki aday · biçim)."""
+    def __str__(self):
+        return str(self.args[0]) if self.args else ""
+
+def _masters_ici(rp):
+    m_ = os.path.realpath(MASTERS)
+    return rp.startswith(m_ + os.sep)
+
+def ders_belirteci(rp):
+    """Gerçek yol → 'DERS/<kampüs>/<kimlik>/<dosya>' ya da None (ders klasöründe değil · kimliksiz · kimlik geri çözülmüyor)."""
+    with cozucu_okumasi():
+        r_ = _dc.ders_belirteci(rp, MASTERS)
+    return "DERS/%s/%s/%s" % r_ if r_ else None
+
+def ders_coz(tok):
+    """'DERS/<kampüs>/<kimlik>/<dosya>' → mutlak yol (kimlikle); çözülmezse DersCozulemedi."""
+    p_ = tok.split("/", 3)
+    if len(p_) != 4 or p_[0] != "DERS" or not all(p_[1:]) or ".." in p_[3].split("/"):
+        raise DersCozulemedi("DERS belirteci biçimsiz: %s (DERS/<kampüs>/<kimlik>/<dosya>)" % tok)
+    try:
+        with cozucu_okumasi():
+            d_, _ = _dc.kimlikle(p_[2], p_[1], MASTERS)
+    except _dc.CozucuHata as e:
+        raise DersCozulemedi("ders çözülemedi: %s · %s" % (tok, e))
+    return pathlib.Path(d_) / p_[3]
+
+def cozucu_okuma_sorunu(rp):
+    """'cozucu' okuması kapsamda mı (None = evet): Masters altında klasör listesi ya da kimlik dosyası."""
+    if not _masters_ici(rp):
+        return "ders çözücü okuması Masters dışında: %s" % (belirtec(rp) or rp)
+    if os.path.isdir(rp) or os.path.basename(rp) in KIMLIK_DOSYALARI:
+        return None
+    return "ders çözücü okuması kimlik dosyası değil: %s" % (belirtec(rp) or rp)
+
 def belirtec(yol):
-    """Gerçek yol → 'KOK/…' · 'DEPO/…' · 'HEDEF/…' · 'EV/…'; hiçbir kökte değilse None."""
+    """Gerçek yol → 'DERS/…' (Masters ders dosyası, kimlikle) · 'KOK/…' · 'DEPO/…' · 'HEDEF/…' · 'EV/…'; hiçbir kökte değilse None."""
     rp = os.path.realpath(yol)
+    if _masters_ici(rp):
+        t_ = ders_belirteci(rp)
+        if t_:
+            return t_
     for ad_, k_ in _kokler():
         if rp == k_:
             return ad_
@@ -6402,9 +6465,17 @@ def belirtec(yol):
     return None
 
 def belirtec_coz(tok):
+    if tok.startswith("DERS/"):
+        return ders_coz(tok)
     ad_, _, rel_ = tok.partition("/")
     k_ = dict(_kokler())[ad_]
     return pathlib.Path(k_) / rel_ if rel_ else pathlib.Path(k_)
+
+def kok_goreli(tok):
+    """KOK (ya da DERS) belirtecinin kayıt köküne göre yolu: ayna/önceki kopya kökünde aynı dosya. DERS: bugünkü çözümün Masters'a göre yolu."""
+    if tok.startswith("DERS/"):
+        return os.path.join("Masters", os.path.relpath(os.path.realpath(ders_coz(tok)), os.path.realpath(MASTERS)))
+    return tok.split("/", 1)[1]
 
 def _desen(tok):
     """Desenli belirteç ('HEDEF/*.html', 'DEPO/test/kilit/*') → düzenli ifade; * klasör aşmaz, ** aşar."""
@@ -6490,7 +6561,7 @@ def _sabit_kod_satirlari(slug):
     c = MUSTERI[slug]
     # Üreticinin kendi kodu (R2). Onarım 6: ipucu.py artık her basımda kaynaktan okunur (ölçümde de görünür); satır koddan da girer.
     return [("depo", "-", belirtec(c["girdi_kilit"])), ("depo", "-", belirtec(BASE / "kur_musteri.py")), ("depo", "-", belirtec(BASE / "ipucu.py")),
-            ("depo", "-", "DEPO/test/kilit/*"), ("liste", "-", "DEPO/test/kilit"),
+            ("depo", "-", belirtec(BASE / "ders_cozucu.py")), ("depo", "-", "DEPO/test/kilit/*"), ("liste", "-", "DEPO/test/kilit"),
             ("liste", "-", "HEDEF"), ("kapi", "-", "HEDEF/sitemap.xml"), ("kapi", "-", "HEDEF/*.html"), ("kapi", "-", "HEDEF/%s/%s" % (slug, OG_DOSYA))]
 
 def _denetci_dosyalari(c):
@@ -6613,6 +6684,8 @@ def envanterde(tur, rp, gir):
     ve desen karşılamaz)."""
     if tur == "ortam":
         return any(k_ == "ortam" and t_ == "ORTAM/" + rp for k_, _, t_ in gir)
+    if tur == "cozucu":                                                 # DERS BELİRTECİ: envanter satırı değil (cozucu_okuma_sorunu)
+        return False
     kayit_ = tur == "oku" and _kok_ici(rp)
     kipler = ("sha256", "teklif", "beyaz") if kayit_ else \
         {"oku": ("sha256", "teklif", "beyaz", "depo", "kapi", "arac"), "liste": ("liste", "arac"), "an": ("an",)}[tur]
@@ -6622,8 +6695,12 @@ def envanterde(tur, rp, gir):
         if "*" in tok:
             if not kayit_ and _desen(tok).match(rp):
                 return True
-        elif os.path.realpath(belirtec_coz(tok)) == rp:
-            return True
+        else:
+            try:
+                if os.path.realpath(belirtec_coz(tok)) == rp:
+                    return True
+            except DersCozulemedi:
+                continue
     return False
 
 def okuma_denetimi(slug, parca, evre):
@@ -6649,6 +6726,11 @@ def okuma_denetimi(slug, parca, evre):
                     out.append(s_)
             continue
         rp = os.path.realpath(p)
+        if tur == "cozucu":                                             # DERS BELİRTECİ: kimlik araması, içerik değil
+            s_ = cozucu_okuma_sorunu(rp)
+            if s_ and s_ not in out:
+                out.append(s_)
+            continue
         if calisma_zamani(tur, rp) or envanterde(tur, rp, gir):
             continue
         s_ = "%s: %s" % ({"oku": "okundu", "liste": "listelendi", "an": "anı okundu"}[tur], belirtec(rp) or rp)
@@ -6708,6 +6790,9 @@ def girdi_kilidi_hatalari(slug):
             continue
         try:
             p = belirtec_coz(tok)
+        except DersCozulemedi as e:
+            h.append("girdi yok: %s" % e)
+            continue
         except KeyError:
             h.append("bilinmeyen kök: %s" % tok)
             continue
@@ -6758,6 +6843,11 @@ def girdi_envanteri_kur(slug):
             gir[("ortam", "ORTAM/" + p)] = ORTAM_GIRDI[p][0]
             continue
         rp = os.path.realpath(p)
+        if tur == "cozucu":                                             # DERS BELİRTECİ: envantere satır değil, kapsam denetimi
+            s_ = cozucu_okuma_sorunu(rp)
+            if s_:
+                raise KapiKaldi("envanter kurulamadı: " + s_)
+            continue
         if calisma_zamani(tur, rp):
             continue
         kip_, tok, sorun_ = girdi_kipi(slug, tur, rp)                    # onarım 7 (b): kip tek kaynaktan
@@ -6811,7 +6901,7 @@ def girdi_kilidi_yaz(slug, gerekce, onceki=None, an=None):
         kip_, _, tok_ = anahtar.partition(" ")
         if kip_ != "sha256" or not onceki:
             return None
-        ep = pathlib.Path(onceki) / tok_.split("/", 1)[1]
+        ep = pathlib.Path(onceki) / kok_goreli(tok_)
         return ep.read_bytes() if ep.is_file() else None
     bolum = defter_bolumu(c, kp.name, yeni_metin.encode("utf-8"), g_, eski_hal=eski_hal, an=an, yazan="--girdi-yaz")
     return yeni_metin, degisen, bolum
@@ -7263,8 +7353,13 @@ def envanter_bayat(slug, parca):
     okunan = {(t_, os.path.realpath(p_)) for t_, p_ in parca if t_ not in ("hata", "ortam")}
     tur_ = {"sha256": "oku", "teklif": "oku", "beyaz": "oku", "depo": "oku", "an": "an", "liste": "liste"}
     sabit = {(k_, t_) for k_, _, t_ in sabit_girdiler(slug)}
+    def yol_(t_):
+        try:
+            return os.path.realpath(belirtec_coz(t_))
+        except DersCozulemedi:
+            return None
     return ["%s %s" % (k_, t_) for k_, _, t_ in gir
-            if k_ in tur_ and (k_, t_) not in sabit and "*" not in t_ and (tur_[k_], os.path.realpath(belirtec_coz(t_))) not in okunan]
+            if k_ in tur_ and (k_, t_) not in sabit and "*" not in t_ and (tur_[k_], yol_(t_)) not in okunan]
 
 def _denetci_kos(c, p):
     """Kurulum robotunun denetçisi (denetle.py ozet, salt okur), özetin bugünkü baytlarıyla: (hüküm, denetçi özeti, son satır, stdout, sha).
@@ -7662,15 +7757,16 @@ def sina_kilitler(slug):
 # durmalı, hedefe yazılan dosya 0 olmalı. Yeşiller --kilit ile: aynı girdi → girdi kilidi, R1, özet denetimi, çıktı kilidi (bayt) yeşil.
 def kok_aynasi(slug, kok, geo=False):
     """Envanterin KOK satırlarının geçici aynası (copy2: mtime ns korunur). Kayıt klasörleri bütünüyle (adları kapıya gider), kart kökü
-    yalnız klasör. geo=True: kurulum robotunun denetçisi de (--ozet-denetle sınaması)."""
+    yalnız klasör. DERS satırı: bugünkü çözümün Masters'a göre yolunda dosya + ders klasörünün kimlik dosyaları (KIMLIK_DOSYALARI; kimlik
+    aynada da yalnız kimlikle çözülür). geo=True: kurulum robotunun denetçisi de (--ozet-denetle sınaması)."""
     gir, h = _envanter(slug)
     if gir is None or h:
         raise SystemExit("sınama: envanter okunamadı: %s" % h)
     kok = pathlib.Path(kok)
     for kip, _, tok in sorted(gir, key=lambda x: x[0] != "liste"):
-        if not tok.startswith("KOK/"):
+        if not tok.startswith(("KOK/", "DERS/")):
             continue
-        k_, h_ = belirtec_coz(tok), kok / tok.split("/", 1)[1]
+        k_, h_ = belirtec_coz(tok), kok / kok_goreli(tok)
         if kip == "liste":
             if tok.startswith("KOK/Bilinc/kartlar"):
                 h_.mkdir(parents=True, exist_ok=True)
@@ -7679,6 +7775,10 @@ def kok_aynasi(slug, kok, geo=False):
         else:
             h_.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(k_, h_)
+            if tok.startswith("DERS/"):                                   # kimlik aynada da çözülsün: ders klasörünün kimlik dosyaları
+                for ad_ in sorted(KIMLIK_DOSYALARI):
+                    if (k_.parent / ad_).is_file() and not (h_.parent / ad_).exists():
+                        shutil.copy2(k_.parent / ad_, h_.parent / ad_)
     if geo:
         d = pathlib.Path(MUSTERI[slug]["ozet_denetci"])
         for f in (d, d.parent / "ortak.py"):
@@ -7748,7 +7848,7 @@ def _baski_kodu(base, slug, on=""):
             % (str(base), on, slug, slug))
 
 def _degistir(kok, tok, eski, yeni, an_koru=True):
-    p = pathlib.Path(kok) / tok.split("/", 1)[1]
+    p = pathlib.Path(kok) / kok_goreli(tok)
     st = p.stat()
     m_ = p.read_text(encoding="utf-8")
     if eski not in m_:
@@ -7758,7 +7858,7 @@ def _degistir(kok, tok, eski, yeni, an_koru=True):
         os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
 
 def _sona_ekle(kok, tok, satir="\nPilotun karşılığı yoktur.\n"):
-    p = pathlib.Path(kok) / tok.split("/", 1)[1]
+    p = pathlib.Path(kok) / kok_goreli(tok)
     st = p.stat()
     with open(p, "a", encoding="utf-8") as f_:
         f_.write(satir)
@@ -7766,7 +7866,7 @@ def _sona_ekle(kok, tok, satir="\nPilotun karşılığı yoktur.\n"):
 
 def _json_yaprak(kok, tok, ek=" Pilotun karşılığı yoktur."):
     """İlk sözlü metin yaprağına ters cümle (JSON geçerli kalır, an korunur)."""
-    p = pathlib.Path(kok) / tok.split("/", 1)[1]
+    p = pathlib.Path(kok) / kok_goreli(tok)
     st = p.stat()
     d = json.loads(p.read_text(encoding="utf-8"))
     def gez(x):
@@ -7791,7 +7891,7 @@ def _json_yaprak(kok, tok, ek=" Pilotun karşılığı yoktur."):
     os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
 
 def _an_kaydir(kok, tok, sn):
-    p = pathlib.Path(kok) / tok.split("/", 1)[1]
+    p = pathlib.Path(kok) / kok_goreli(tok)
     st = p.stat()
     os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns + int(sn * 1e9)))
 
@@ -7808,7 +7908,7 @@ def sina_girdi(slug):
         ("kars", pathlib.Path(c["skill"]) / "karsilastirma.json"), ("chatgpt", pathlib.Path(c["motorlar"]) / "chatgpt.json"),
         ("izin", c["izin"]), ("kosu", pathlib.Path(c["skill"]) / "kosu.txt"), ("sonda", pathlib.Path(c["elle"]) / "sonda.py"),
         ("teklif", c["teklif"]), ("olgu", c["olgular"]), ("kart", kart_yolu("y4NFj4Nv")))}
-    T["masters"] = next(t_ for k_, _, t_ in gir if k_ == "sha256" and t_.startswith("KOK/Masters/"))
+    T["masters"] = next(t_ for k_, _, t_ in gir if k_ == "sha256" and t_.startswith("DERS/"))
     ters = "Pilotun karşılığı yoktur."
     kir = [   # (ad, (kök aynasına) bozma, beklenen parça)
         ("telefon özeti 1. satırına ters cümle, an korunur (sınayıcı oz.py)", lambda k_: _degistir(k_, T["ozet"], "cevabım evetti.", "cevabım evetti. " + ters),
@@ -12423,6 +12523,13 @@ _OKUMA_ICE = len(_OKUMA)                                   # içe aktarma anın�
 
 
 if __name__ == "__main__":
+    def _ders_hatasi_(tur_, e_, iz_):
+        # Yakalanmayan DersCozulemedi (ör. kilit defterinde 'iki aday'): Python izi basılmaz, tek satır Türkçe hata; çıkış kodu 1 kalır.
+        if issubclass(tur_, DersCozulemedi):
+            sys.stderr.write("kur_musteri DURDU: %s (ders klasörü kimlikle tek yere çözülmeli)\n" % " ".join(str(e_).split()))
+        else:
+            sys.__excepthook__(tur_, e_, iz_)
+    sys.excepthook = _ders_hatasi_
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
     slug = arg[0] if arg else "supervise"
     kilit_yaz = [a.partition("=")[2] for a in sys.argv[1:] if a == "--kilit-yaz" or a.startswith("--kilit-yaz=")]

@@ -1,7 +1,7 @@
 // 0099 kullanım öncesi rıza göçü (G19) · durağan kilit.
 //
 // Davranış sınaması veritabanında: supabase/tests/kullanim_riza_sinama.{py,sql} (calistir.sh koşar,
-// 51 satır, 12 mutasyonla kırmızısı ölçüldü). Bu dosya veritabanısız ağaçta da koşar ve şunları kilitler:
+// 52 satır, 13 mutasyonla kırmızısı ölçüldü). Bu dosya veritabanısız ağaçta da koşar ve şunları kilitler:
 // üç rıza türü ayrı ve tabloda/RPC'de aynı liste · RPC kullanıcı kimliği almaz (başkası adına rıza yok) ·
 // ekleme kaydı tetikleyicisi (update/delete/truncate) · yalnız sahibi okur · göç rıza ya da metin
 // satırı eklemez · events'e yazılmaz · her fonksiyon anon'dan geri alınır · sınama tam yığına bağlı.
@@ -57,7 +57,7 @@ test('ekleme kaydı: update/delete/truncate tetikleyicisi iki tabloda, service_r
     // rıza satırını kimse doğrudan eklemez (service_role dahil): yalnız security definer RPC'ler
     if (tablo === 'kullanim_rizalari') assert.match(yetki.trim(), /^select$/, satir);
   }
-  for (const tetik of ['kullanim_rizalari_degismez', 'kullanim_rizalari_bosaltilmaz', 'riza_metinleri_degismez', 'riza_metinleri_bosaltilmaz']) {
+  for (const tetik of ['kullanim_rizalari_degismez', 'kullanim_rizalari_bosaltilmaz', 'riza_metinleri_degismez', 'riza_metinleri_bosaltilmaz', 'riza_metinleri_ozet']) {
     assert.match(KOD, new RegExp(`enable always trigger ${tetik};`), `${tetik} replica kipinde atlanır`);
   }
 });
@@ -91,8 +91,9 @@ test('sınama tam yığına bağlı ve kırmızı örnekleri taşıyor', () => {
   for (const kirmizi of ['patron çalışanının rıza satırını okuyamaz', 'başka işletmenin patronu A\'\'nın rızalarını okuyamaz',
     'geri alınan rıza rizalarim\'\'da geri_alindi', 'Recla sunucusu geri alınan rızayı geçerli saymaz',
     'bir rıza ötekini vermez', 'süper kullanıcı bile geçmişi değiştiremez', 'kullanıcı kendi adına bile doğrudan satır yazamaz',
-    'service_role bile çalışan adına', 'replica kipinde de süper kullanıcı', 'v1 rızasını v2 yürürlükteyken geçerli saymaz']) {
+    'service_role bile çalışan adına', 'replica kipinde de süper kullanıcı', 'v1 rızasını v2 yürürlükteyken geçerli saymaz',
+    'replica kipinde de metin özeti sunucuda hesaplanır']) {
     assert.ok(SINAMA.includes(kirmizi), kirmizi);
   }
-  assert.match(SINAMA, /v_top < 51/);
+  assert.match(SINAMA, /v_top < 52/);
 });

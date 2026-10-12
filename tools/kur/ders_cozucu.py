@@ -13,16 +13,26 @@ Kural (tek çözücü; bütün okuyanlar buradan geçer):
           metninde geçmesi (mezar taşı künyesi kimlik satırı taşımaz).
   1. canlı yol   <kampüs>/<LC>/<Kampüs>/<alt yol>
   2. siteden kalkan  <kampüs>/<LC>/<Kampüs>/00-SITEDEN-KALKAN/** içinde aynı kimlikli klasör(ler)
+  3. taşındı   1 ve 2 boşsa: kampüs ağacının (<kampüs>/<LC>/<Kampüs>/**) geri kalanında aynı kimlikli klasör(ler).
+                Önce ders haritası (Bilinc/orkestra/ders-haritasi/<kampüs>.jsonl; kaydın yolu diskte kimliği taşıyorsa), yoksa
+                ağaç taraması (süreç içinde önbellekli; bütün Masters ~4 sn, kampüs başı ≤1,1 sn · 6 Eki ölçümü).
   Tek aday → o klasör. İki ya da daha çok aday → HATA (hangisinin kaynak olduğu belirsiz). Hiç yok → HATA.
   Yeniden indirilen ders canlı yolda YENİ kimlikle durur, eski kimliği taşımaz: eski kimlik kendiliğinden kalkana çözülür.
+  Olay 2 (6 Eki 03:26): bekçi klasörü YENİDEN ADLANDIRDI (Weekly Workshop/WebMCP: … → Web & Server MCPs: …, kimlik
+  01M20FC3Q9H769T66W4MFJMA28 aynı; Masters/00-YOL-TASIMA-KAYDI.json "tur": "tasi"); 1 ve 2 boş kaldı, #149 kapısı 3 kırık.
+  3. adım kayıttaki yolu elle çevirmeden kimlikle bulur. Ağaçta kimlik zaten birden çok klasörde olabilir (6 Eki: 65
+  kimlik, kopya klasörler); 1. adımda bulunan ders için ağaç taranmaz (eski davranış), yalnız 3. adımda iki aday = hata.
 
 Alarm (yalnız rapor; sayfa/kayıt değiştirmez): kalkandan okunan Kaynak İzi alıntıları + aynı alt yoldaki yeni sürümde alıntı
-var mı / yok / ████ henüz yazıya dökülmedi (yeni sürümde o türden ham metin yok).
+var mı / yok / ████ henüz yazıya dökülmedi (yeni sürümde o türden ham metin yok). Ders yeniden adlandırıldı: 3. adımla
+bulunan alıntılar (kayıttaki eski yol → bulunan yol + alıntı orada var mı) = Kaynak İzi yeniden doğrulama listesi.
 
 python3 tools/kur/ders_cozucu.py coz <kimlik> <klasör>     # tek çözüm (çıkış 0 · 1 hata)
+python3 tools/kur/ders_cozucu.py kimlik <kimlik> <kampüs>  # yolsuz çözüm: mutlak ders klasörü (çıkış 0 · 1 hata)
 python3 tools/kur/ders_cozucu.py toplu < [{"kimlik","klasor"}…]   # JSON → JSON (test/cevap-sayfalari)
 python3 tools/kur/ders_cozucu.py alarm [--json]            # cevap-dayanak.json + pilot-panel/cipler.json alarm raporu
-Ortam: RECLA_OLCUM_KOK (Masters'ın bulunduğu kök; varsayılan ~/Documents/$). Masters'a YAZMAZ.
+Ortam: RECLA_OLCUM_KOK (Masters'ın bulunduğu kök; varsayılan ~/Documents/$) · DERS_HARITA (varsayılan <kök>/Bilinc/orkestra/
+ders-haritasi). Masters'a ve haritaya YAZMAZ.
 """
 import os, re, sys, json, pathlib
 
@@ -107,6 +117,64 @@ def _kalkan_dersleri(kok):
     return _KALKAN_ON[anahtar]
 
 
+_AGAC_ON = {}
+_HARITA_ON = {}
+
+
+def _agac(taban):
+    """kampüs ağacının kimlik dizini: ({ham kimlik: [klasör]}, [(ham kimliği olmayan klasör, 00-DERS.md metni)]) · önbellekli."""
+    anahtar = str(taban)
+    if anahtar not in _AGAC_ON:
+        dizin, kimliksiz = {}, []
+        if taban.is_dir():
+            for k, dirs, files in os.walk(anahtar):
+                dirs[:] = sorted(d for d in dirs if d not in BUDA and not d.startswith(("_", ".")))
+                if "00-DERS.md" in files:
+                    d = pathlib.Path(k)
+                    ham, t = kimlikleri(d)
+                    for x in ham:
+                        dizin.setdefault(x, []).append(d)
+                    if not ham:
+                        kimliksiz.append((d, t))
+                    dirs[:] = []
+        _AGAC_ON[anahtar] = (dizin, kimliksiz)
+    return _AGAC_ON[anahtar]
+
+
+def harita_kok(masters):
+    return pathlib.Path(os.environ.get("DERS_HARITA") or (pathlib.Path(masters).parent / "Bilinc" / "orkestra" / "ders-haritasi"))
+
+
+def _harita(masters, kampus):
+    """ders haritası <kampüs>.jsonl → {kimlik: [Masters'a göre yol]} · yoksa {} · önbellekli."""
+    p = harita_kok(masters) / ("%s.jsonl" % kampus)
+    anahtar = str(p)
+    if anahtar not in _HARITA_ON:
+        h = {}
+        try:
+            satirlar = p.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            satirlar = []
+        for l in satirlar:
+            try:
+                o = json.loads(l)
+            except ValueError:
+                continue
+            if not isinstance(o, dict) or not o.get("yol"):
+                continue
+            for x in set([o.get("kimlik")] + list(o.get("kimlikler") or [])):
+                if x:
+                    h.setdefault(x, []).append(o["yol"])
+        _HARITA_ON[anahtar] = h
+    return _HARITA_ON[anahtar]
+
+
+def _onbellek_temizle():
+    _KALKAN_ON.clear()
+    _AGAC_ON.clear()
+    _HARITA_ON.clear()
+
+
 def adaylar(kimlik, klasor, masters=None):
     """[(yol, 'canli'|'kalkan')] · kimliği künyesinde taşıyan bütün klasörler."""
     m = pathlib.Path(masters) if masters else masters_kok()
@@ -122,12 +190,31 @@ def adaylar(kimlik, klasor, masters=None):
     return out
 
 
+def tasinmis_adaylar(kimlik, klasor, masters=None):
+    """[(yol, 'tasindi')] · canlı yol ve kalkan dışında, kampüs ağacında kimliği taşıyan klasörler (bekçi yeniden adlandırdı/taşıdı).
+    Önce ders haritası (diskte doğrulanan kayıtlar); harita yoksa ya da bayatsa (kayıt yolu kimliği taşımıyor) ağaç taraması.
+    Yalnız coz() 1. ve 2. adım boş dönünce çağırır: canlı yol ve kalkan bu kimliği taşımıyor, ayrıca dışlanmaz."""
+    m = pathlib.Path(masters) if masters else masters_kok()
+    kok3, _ = bol(klasor)
+    taban = m.joinpath(*kok3)
+    h = []
+    for y in _harita(m, kok3[0]).get(kimlik, []):   # harita kaydı başka kampüs köküne düşerse aday değil
+        d = m / y
+        if d not in h and taban in d.parents and (d / "00-DERS.md").is_file() and kimlik_tasir(d, kimlik):
+            h.append(d)
+    if not h:
+        dizin, kimliksiz = _agac(taban)
+        h = list(dizin.get(kimlik, [])) + [d for d, t in kimliksiz if kimlik in t]
+    return [(d, "tasindi") for d in h]
+
+
 def coz(kimlik, klasor, masters=None):
-    """(mutlak klasör, 'canli'|'kalkan'); önce canlı yol, yoksa kalkan; 0 ya da >1 aday → CozucuHata."""
-    a = adaylar(kimlik, klasor, masters)
+    """(mutlak klasör, 'canli'|'kalkan'|'tasindi'); önce canlı yol, yoksa kalkan, yoksa kampüs ağacı; 0 ya da >1 aday → CozucuHata."""
+    a = adaylar(kimlik, klasor, masters) or tasinmis_adaylar(kimlik, klasor, masters)
     m = pathlib.Path(masters) if masters else masters_kok()
     if not a:
-        raise CozucuHata("%s: ders yok (canlı yolda ve %s altında kimliği taşıyan 00-DERS.md yok): %s" % (kimlik, KALKAN, klasor))
+        raise CozucuHata("%s: ders yok (canlı yolda, %s altında ve kampüs ağacında kimliği taşıyan 00-DERS.md yok): %s"
+                         % (kimlik, KALKAN, klasor))
     if len(a) > 1:
         raise CozucuHata("%s: iki aday · %s" % (kimlik, " · ".join("%s %s" % (t, os.path.relpath(str(y), str(m))) for y, t in a)), "iki")
     return a[0]
@@ -137,6 +224,57 @@ def coz_dosya(kimlik, yol, masters=None):
     """Masters'a göre dosya yolu (klasör/dosya) → (mutlak dosya, kaynak)."""
     d, t = coz(kimlik, os.path.dirname(str(yol)), masters)
     return d / os.path.basename(str(yol)), t
+
+
+# ---- yolsuz çözüm: yalnız kimlik + kampüs (Olay 3, 7 Eki 00:14) ----
+# Bekçi modül klasörlerine sıra öneki ekledi ("3. Selling The Future" → "(04) 3. Selling The Future"; Masters/00-YOL-TASIMA-KAYDI.json);
+# yolu anahtar tutan girdi kilidi (test/kilit/supervise-girdi.sha256 'KOK/Masters/…') ve testte elle yazılmış ders yolu kırıldı, içerik bayt
+# bayt aynıydı. Kalıcı kural: ders dosyası yolla değil (kampüs, kimlik, ders klasörüne göre dosya) üçlüsüyle anılır; klasör adları,
+# modül sırası ve önekler anahtara girmez. Arama kökü <kampüs>/Live-Captions&Screens (Kampüs klasörü dahil her ad değişebilir).
+
+def kampus_tabani(kampus, masters=None):
+    m = pathlib.Path(masters) if masters else masters_kok()
+    return m / kampus / "Live-Captions&Screens"
+
+
+def kimlikle(kimlik, kampus, masters=None):
+    """(mutlak ders klasörü, 'kimlik') · yol ipucu yok: kampüs ağacında (kalkan dahil) ham kimliği BİREBİR taşıyan klasör; hiçbiri yoksa
+    00-DERS.md metninde anılan (künyesiz mezar taşı). 0 ya da >1 aday → CozucuHata ('yok' · 'iki'). Masters'a YAZMAZ."""
+    taban = kampus_tabani(kampus, masters)
+    dizin, kimliksiz = _agac(taban)
+    a = list(dizin.get(kimlik, [])) or [d for d, t in kimliksiz if kimlik in t]
+    if not a:
+        raise CozucuHata("%s: ders yok (%s ağacında kimliği taşıyan 00-DERS.md yok)" % (kimlik, kampus))
+    if len(a) > 1:
+        raise CozucuHata("%s: iki aday · %s" % (kimlik, " · ".join(os.path.relpath(str(d), str(taban)) for d in a)), "iki")
+    return a[0], "kimlik"
+
+
+def ders_belirteci(yol, masters=None):
+    """Masters'taki bir ders dosyası → (kampüs, kimlik, ders klasörüne göre yol) ya da None (ders klasöründe değil · kimliksiz · kimlik
+    geri çözülünce başka klasöre gidiyor). Geri çözüm şartı: belirteç yazıldığı dosyaya döner (kopya klasörde kimlik 'iki aday' = None)."""
+    m = os.path.realpath(str(pathlib.Path(masters) if masters else masters_kok()))
+    rp = os.path.realpath(str(yol))
+    if not rp.startswith(m + os.sep):
+        return None
+    p = rp[len(m) + 1:].split(os.sep)
+    if len(p) < 4 or p[1] != "Live-Captions&Screens":
+        return None
+    kampus, taban = p[0], os.path.join(m, p[0], p[1])
+    d = os.path.dirname(rp)
+    while d.startswith(taban + os.sep) and not os.path.isfile(os.path.join(d, "00-DERS.md")):
+        d = os.path.dirname(d)
+    if not d.startswith(taban + os.sep):
+        return None
+    ham, t = kimlikleri(pathlib.Path(d))
+    for k in sorted(ham):
+        try:
+            g, _ = kimlikle(k, kampus, m)
+        except CozucuHata:
+            continue
+        if os.path.realpath(str(g)) == d:
+            return kampus, k, os.path.relpath(rp, d)
+    return None
 
 
 def yol_coz(dosya, masters=None):
@@ -234,7 +372,7 @@ def alintilar(depo):
 
 def alarm(depo, masters=None):
     m = pathlib.Path(masters) if masters else masters_kok()
-    satir, hata, canli = [], [], 0
+    satir, hata, canli, adlandi = [], [], 0, []
     for kayit, kim, kla, dosya, metin in alintilar(depo):
         try:
             d, t = coz(kim, kla, m)
@@ -244,11 +382,16 @@ def alarm(depo, masters=None):
         if t == "canli":
             canli += 1
             continue
+        if t == "tasindi":   # ders yeniden adlandırıldı/taşındı: alıntı bulunan klasörde yeniden doğrulanır
+            durum, ne = yeni_surum(dosya, metin, d)
+            adlandi.append({"kayit": kayit, "kimlik": kim, "dosya": dosya, "alinti": metin, "eski": kla, "yeni": goreli(d, m),
+                            "alinti_durumu": durum, "ayrinti": ne})
+            continue
         kok3, alt = bol(kla)
         durum, ne = yeni_surum(dosya, metin, m.joinpath(*kok3).joinpath(*alt))
         satir.append({"kayit": kayit, "kimlik": kim, "dosya": dosya, "alinti": metin, "okunan": goreli(d / dosya, m),
                       "yeni_surum": durum, "ayrinti": ne})
-    return {"canli": canli, "kalkan": satir, "hata": hata}
+    return {"canli": canli, "kalkan": satir, "yeniden_adlandirildi": adlandi, "hata": hata}
 
 
 def _depo():
@@ -263,6 +406,14 @@ def main(argv):
             print("HATA " + str(e))
             return 1
         print("%s\t%s" % (t, goreli(d)))
+        return 0
+    if len(argv) >= 3 and argv[0] == "kimlik":
+        try:
+            d, _ = kimlikle(argv[1], argv[2])
+        except CozucuHata as e:
+            print("HATA " + str(e))
+            return 1
+        print(str(d))
         return 0
     if argv[:1] == ["toplu"]:
         out = []
@@ -279,10 +430,15 @@ def main(argv):
         if "--json" in argv:
             json.dump(r, sys.stdout, ensure_ascii=False, indent=1)
             return 0
-        print("ders çözücü alarm: canlı yoldan okunan %d alıntı · %s'dan okunan %d · çözülemeyen %d"
-              % (r["canli"], KALKAN, len(r["kalkan"]), len(r["hata"])))
+        print("ders çözücü alarm: canlı yoldan okunan %d alıntı · %s'dan okunan %d · ders yeniden adlandırıldı %d · çözülemeyen %d"
+              % (r["canli"], KALKAN, len(r["kalkan"]), len(r["yeniden_adlandirildi"]), len(r["hata"])))
         for s in r["kalkan"]:
             print("  %s · %s · %s · \"%s\" → yeni sürüm: %s (%s)" % (s["kayit"], s["kimlik"], s["dosya"], s["alinti"], s["yeni_surum"], s["ayrinti"]))
+        if r["yeniden_adlandirildi"]:
+            print("ders yeniden adlandırıldı · Kaynak İzi yeniden doğrulama listesi (kayıttaki yol elle çevrilmez; kimlik yeter):")
+        for s in r["yeniden_adlandirildi"]:
+            print("  %s · %s · %s · \"%s\"\n    eski: %s\n    yeni: %s\n    alıntı yeni klasörde: %s (%s)"
+                  % (s["kayit"], s["kimlik"], s["dosya"], s["alinti"], s["eski"], s["yeni"], s["alinti_durumu"], s["ayrinti"]))
         for h in r["hata"]:
             print("  HATA %s · %s" % (h["kayit"], h["hata"]))
         return 1 if r["hata"] else 0

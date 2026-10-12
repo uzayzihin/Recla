@@ -55,6 +55,7 @@ import hareket as H          # noqa: E402  salt okur: gizlilik süzgeci kalıpla
 import hareket_sinif as HS   # noqa: E402  saf sınıflayıcı (H1…H26)
 import k59_metin             # noqa: E402  K59 iç unvan kalıbı (ICI_UNVAN)
 import isim_gocu             # noqa: E402  robotun eski adı: isim_gocu.KALAN (insan olan "The ..." hariç; ad burada yazılmaz)
+import musteri_metin as MM     # noqa: E402  KA23: "müşteri" kaynakta (iş ortağı → "iş ortağı"; patronun müşterisi kalır)
 
 DEPO = _BURASI.parent.parent
 SURUM = 1
@@ -85,7 +86,7 @@ def yol(anahtar):
 
 def yayin_adi(r):
     """roller.json satırı → (tr, en). EN adı yoksa ████ değil TR adı (uydurma çeviri yok)."""
-    tr = YAYIN_AD.get(r["anahtar"], r["ad"])
+    tr = MM.kayit_cevir(YAYIN_AD.get(r["anahtar"], r["ad"]))       # KA23: roller.json "Müşteri Teslim Robotu" → iş ortağı
     return tr, AD_EN.get(r["anahtar"], tr)
 
 
@@ -357,6 +358,23 @@ def _bulgular(s, sozluk, izinli):
     return out
 
 
+# Kaynak/referans adı (hareket.KAYNAK_AD · _OZ_KAYNAK, sebep "kaynak") ████ ile örtülmez, metinden KALKAR (kullanıcı 8-9 Eki: "yok et";
+# hafıza gorunur-ad-kurali): cümle adsız okunur, parça yine "gizli" sayılır. Kaldırılan adın bıraktığı boş ayraç ("x + + y", "( + y")
+# toplanır. Başka sebeple birleşen aralık (ör. yol + kaynak adı) ████ kalır.
+_AYRAC = r"[+·,;/&]"
+
+
+def _kaldirma_izi(t):
+    # Yalnız BOŞLUKLA ayrılmış ayraç toplanır/atılır (denetçi #156 3. tur): "+90 …" ya da "https://" gibi bitişik işarete dokunulmaz.
+    t = re.sub(r"(?<!\S)(%s)(?:\s+%s(?!\S))+" % (_AYRAC, _AYRAC), r"\1", t)    # art arda ayraç tek
+    t = re.sub(r"\(\s*%s(?=\s)\s*" % _AYRAC, "(", t)
+    t = re.sub(r"(?<=\s)%s\s*\)" % _AYRAC, ")", t)
+    t = re.sub(r"\(\s*\)", "", t)
+    t = re.sub(r"^\s*%s(?=\s|$)\s*|(?<=\s)%s\s*$" % (_AYRAC, _AYRAC), "", t)
+    t = re.sub(r"\s+([.,;:!?)])", r"\1", t)                      # adın ardındaki noktalama sözcüğe yapışır
+    return re.sub(r"(?<=\w)[-_](?=\s|$)", "", t)                   # "x-<ad>" kalkınca sarkan tire
+
+
 def _uygula(s, bulgular, sebepler=None):
     if not bulgular:
         return s, 0
@@ -364,18 +382,46 @@ def _uygula(s, bulgular, sebepler=None):
     for a, b, sebep in sorted(bulgular):
         if birlesik and a <= birlesik[-1][1]:
             birlesik[-1][1] = max(birlesik[-1][1], b)
+            birlesik[-1][2] |= {sebep}
         else:
-            birlesik.append([a, b])
+            birlesik.append([a, b, {sebep}])
             if sebepler is not None:
                 sebepler[sebep] += 1                           # birleşen aralığın ilk sebebi sayılır
     out, i = [], 0
-    for a, b in birlesik:
-        out += [s[i:a], GIZLI]
+    for x in birlesik:                                         # kaynak adına değen aralık kalkar (kişi · adres · terim ile birleşse de;
+        x[2] = "kaynak" in x[2]                                # denetçi #156 a: "Andrew Tate" ████ kalıyordu); kaldırma örtüden çok gizler
+    for a, b, kaldir in birlesik:
+        out += [s[i:a], "" if kaldir else GIZLI]
         i = b
     out.append(s[i:])
     t = _SATIR_NO.sub("", "".join(out))
+    if any(x[2] for x in birlesik):
+        t = _kaldirma_izi(re.sub(r"\s{2,}", " ", t)).strip()
+        if s[:1].isupper() and t[:1].islower():
+            t = t[0].upper() + t[1:]                            # baştaki ad kalkınca cümle başı büyük kalır
     t = re.sub(r"████(?:[\s·,:;/'’()+=-]*████)+", GIZLI, t)    # art arda gizli parçalar tek ████
     return re.sub(r"\s{2,}", " ", t).strip(), len(birlesik)
+
+
+def kaynak_kaldir(metin):
+    """Yalnız kaynak/referans adı sınıfını (hareket._OZ_KAYNAK) kaldırır → (metin, kaldırılan parça). Yayımlanmış metni YENİDEN süzmek
+    içindir (--kaynak-suz): öteki sınıflar zaten basımda maskelendi; müşteri sözlüğü yeniden uygulanmaz (iş ortağı adı kalır)."""
+    if not isinstance(metin, str) or metin == GIZLI:
+        return metin, 0
+    bul = []
+    k = _hizali_katla(metin)
+    for m in H._OZ_KAYNAK.finditer(k):
+        a, b = m.start(), m.end()
+        while a > 0 and metin[a - 1].isalnum():
+            a -= 1
+        while b < len(metin) and metin[b].isalnum():
+            b += 1
+        sa, sb = metin.rfind(" ", 0, a) + 1, (metin.find(" ", b) + 1 or len(metin) + 1) - 1
+        if re.search(r"[@/\\:]|\.[A-Za-z]{2,}(?![\w-])", metin[sa:sb]):
+            bul.append((sa, sb, "ic_iz"))               # adres/e-posta/yol içindeki ad: sözcük tümden ████ (kalan parça sızmaz)
+            continue
+        bul.append((a, b, "kaynak"))
+    return _uygula(metin, bul) if bul else (metin, 0)
 
 
 def maskele(metin, sozluk, izinli, sebepler=None):
@@ -423,7 +469,7 @@ def yayin_metni(ham, sozluk, izinli, ust=METIN_UST):
     if ham is None:
         return None
     say = collections.Counter()
-    m, n = maskele(ham, sozluk, izinli, say)
+    m, n = maskele(MM.kayit_cevir(ham), sozluk, izinli, say)      # KA23: kayıttaki "müşteri" = Recla'nın iş ortağı (O)
     m = _kisalt(m, ust)
     sebep = metin_sebebi(m, sozluk, izinli, ust)
     if sebep or not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3,}", m.replace(GIZLI, "")):
@@ -1112,6 +1158,57 @@ def uret(k=None, simdi=None, sozluk=None, surec_sayim="olc", igneler=()):
     return kalici, kd
 
 
+def kaynak_suz(belgeler):
+    """Yayın alanlarından (YAYIN_ALAN) kaynak adı sınıfını kaldırır (yerinde); gizli sayaçları aynı adet artar. Dönüş: kaldırılan parça."""
+    n = 0
+    def gez(o):
+        nonlocal n
+        if isinstance(o, dict):
+            for x, v in list(o.items()):
+                if x in YAYIN_ALAN and isinstance(v, str):
+                    y, k = kaynak_kaldir(v)
+                    if not k:
+                        continue
+                    if not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3,}", y.replace(GIZLI, "")):
+                        y = GIZLI                               # yayin_metni kuralı: harfsiz kalan alan tümden gizli
+                    o[x], n = y, n + k
+                    sayac = "gizli" if x == "metin" else x + "_gizli"
+                    if isinstance(o.get(sayac), int):
+                        o[sayac] += k
+                    if x == "metin" and isinstance(o.get("gizli_sebep"), dict):
+                        o["gizli_sebep"]["kaynak"] = o["gizli_sebep"].get("kaynak", 0) + k
+                else:
+                    gez(v)
+        elif isinstance(o, list):
+            for v in o:
+                gez(v)
+    for b in belgeler:
+        gez(b)
+    return n
+
+
+def kaynak_suz_main(hedef, kuru=False):
+    """--kaynak-suz: hedefteki yayımlanmış JSON'a yalnız kaynak adı süzgeci + kapı. Ölçüm, koşu, sayı değişmez (gizli sayaçları hariç)."""
+    hedef = pathlib.Path(hedef)
+    kalici = json.loads((hedef / "robots" / "kalici.json").read_text(encoding="utf-8"))
+    kd = {}
+    for r in kalici["robotlar"]:
+        y = hedef / "robots" / yol(r["anahtar"]) / "kosular.json"
+        if y.is_file():
+            kd[r["anahtar"]] = json.loads(y.read_text(encoding="utf-8"))
+    n = kaynak_suz([kalici] + list(kd.values()))
+    k = Kokler()
+    tablo, _ = roller(k)
+    sozluk = H.musteri_sozlugu()
+    kapi(kalici, kd, tablo, sozluk, _izinli_sozcukler(tablo))
+    print("kaynak-suz: kaldırılan parça %d · kosular.json %d" % (n, len(kd)))
+    if kuru or not n:
+        return 0
+    for y in yaz(hedef, kalici, kd):
+        print("yazıldı: %s (%d bayt)" % (os.path.relpath(y, hedef), y.stat().st_size))
+    return 0
+
+
 def ozet_satiri(kalici):
     r = kalici["robotlar"]
     return ("KALICI %s: %d robot · %d koşu (koşuyor %d · beklemede %d · bitti %d · yarım %d) · eşlenemeyen fiş %d · süreç %s"
@@ -1125,7 +1222,11 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Kalıcı robotlar veri katmanı")
     p.add_argument("--kuru", action="store_true", help="yazma; özet bas")
     p.add_argument("--hedef", default=os.environ.get("RECLA_HEDEF") or str(DEPO))
+    p.add_argument("--kaynak-suz", action="store_true",
+                   help="yeni ölçüm YOK: yayımlanmış kalici.json + kosular.json'u yalnız kaynak adı sınıfıyla yeniden süz (kapıdan geçerse yazar)")
     a = p.parse_args(argv)
+    if a.kaynak_suz:
+        return kaynak_suz_main(a.hedef, a.kuru)
     try:
         kalici, kd = uret(igneler=ad_igneleri())
     except H.HareketDurdu as e:

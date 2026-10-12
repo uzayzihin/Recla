@@ -1,7 +1,7 @@
 # SUPERVISE · GİRDİ ENVANTERİ + GİRDİ KİLİDİ: üreticinin supervise basımında okuduğu her dosya, listelediği her klasör ve ortam değişkeni. ELLE YAZILMAZ.
 # Üret: python3 tools/kur/kur_musteri.py supervise --girdi-yaz="<gerekçe>" [--onceki=<eski kopyaların kökü>]    Denetle: python3 tools/kur/kur_musteri.py supervise --kilit
 # Ölçüm tablosu (yol · ne okunuyor · sayfa metnine ulaşıyor mu, işaret cümlesiyle): test/kilit/supervise-girdi-envanter.md (tools/kur/envanter_olc.py)
-# Kökler: KOK = RECLA_OLCUM_KOK (EV/Documents/$) · DEPO = depo kökü · HEDEF = RECLA_HEDEF (varsayılan DEPO) · EV = kullanıcı veritabanındaki ev dizini (pwd; HOME okunmaz) · ORTAM = ortam değişkeni. Desende * klasör aşmaz, ** aşar.
+# Kökler: KOK = RECLA_OLCUM_KOK (EV/Documents/$) · DEPO = depo kökü · HEDEF = RECLA_HEDEF (varsayılan DEPO) · EV = kullanıcı veritabanındaki ev dizini (pwd; HOME okunmaz) · ORTAM = ortam değişkeni · DERS = Masters ders dosyası KİMLİKLE (DERS/<kampüs>/<ders kimliği>/<dosya>; klasör adı ve modül öneki anahtara girmez, tools/kur/ders_cozucu.py kimlikle). Desende * klasör aşmaz, ** aşar.
 # Kip: sha256 = ham bayt özeti, (a) kanonik özet kilidi · an = mtime ns, dosyanın anı sayfaya saat olarak ulaşır (a) · teklif = bölüm kilidi (a) · beyaz = IZINLI_OLGU (b) · depo = depoda, PR farkında görünür (R2) · liste = klasör listelemesi · kapi = yazım kapısının okuduğu depo dosyası · arac = başsız tarayıcının TEK yolu, değer = --version çıktısı (ikilinin baytı R4) · ortam = ortam değişkeni, değer = <tür>:<sayfaya ulaşma>
 # Envanter dışı okuma, listeleme ya da ortam okuması = basım DURUR; kilit tutmazsa basım DURUR; envanterde olup okunmayan yol = --kilit KIRMIZI (bayat envanter). Kilit değerinin her değişimi test/kilit/supervise-kilit-farki.md'de (kilit defteri, R1).
 # gerekçe: 2026-09-24 15:52 · ilk envanter, 83 yol (sha256 47 · an 4 · teklif 1 · beyaz 1 · depo 10 · liste 15 · kapi 3 · arac 2) · ilk girdi envanteri: PR #55 onarım 5, şef kararı 24 Eyl (sınayıcı @828f895 telefon özeti girdi yolu); basım okuma izinden ölçüldü
@@ -9,6 +9,17 @@
 # gerekçe: 2026-09-25 18:57 · değişen 1: ~ sha256 KOK/Bilinc/recla/vakalar/supervise-geo.izin.json · izin kaydına durum_25eyl ASKIDA eklendi (kullanıcı kararı 25 Eyl: onaya kadar adsız sürüme çek; herkese açık adlı vaka askıda). Portal izin kaydının durum alanını okur, askı portalı durdurmaz; basım çıktısı değişmez
 # gerekçe: 2026-09-25 19:52 · değişen 1: ~ sha256 KOK/Bilinc/recla/vakalar/supervise-geo.izin.json · izin kaydina durum_25eyl_canli alani eklendi (sef 25 Eyl 19:35: PR #72 canlida, /vaka/supervise-geo 307 ile adsiz ikize); izin_oku yalniz durum alanini okur, portal metni bu alani basmaz; #71 ajan kaynagi supervise portalini yeniden basabilsin diye kayda gecirildi
 # gerekçe: 2026-09-27 23:57 · değişen 1: + sha256 KOK/Bilinc/recla/kararlar-24eyl/supervise-paket/PILOT-ANLASMASI-v7.md · supervise-celiski 27 Eyl: basılı pilot anlaşması v7 yeni girdi (süre §3 · Bing §2 m.8 · görüşme §6 · §8); teklifle çelişen üç söz v7'den okunur
+# gerekçe: 2026-10-07 01:10 · değişen 21: + sha256 DERS/ai-automation/UXM1QkBn/00-DERS.md; + sha256 DERS/ai-automation/UXM1QkBn/02-ALTYAZI.md; + sha256 DERS/strategic-marketing/UlyZHxIs/00-DERS.md; + sha256 DERS/strategic-marketing/UlyZHxIs/02-ALTYAZI-ASR-SES.txt; + sha256 DERS/strategic-marketing/UlyZHxIs/02-ALTYAZI.md; + sha256 DERS/strategic-marketing/biCkn4qo/00-DERS.md; + sha256 DERS/strategic-marketing/biCkn4qo/02-ALTYAZI-ASR-SES.txt; + sha256 DERS/strategic-marketing/biCkn4qo/02-ALTYAZI.md … · Masters ders dosyaları yol yerine kimlikle (DERS/<kampüs>/<kimlik>/<dosya>): 7 Eki 00:14 bekçi modül klasörlerine (0N) öneki ekledi, içerik bayt aynı, yol kilidi girdi yok dedi; değerler değişmedi, yalnız belirteç (fiş 20261007-0054)
+sha256  2ccccfca134114784077a5ea5b8c265d4fbe7b207ccfdf5d9fe035e3253db0fc  DERS/ai-automation/UXM1QkBn/00-DERS.md
+sha256  04db4b90a627d49bb5ea084d579166d8203c8c4d4154f259bcfb0376c284df0f  DERS/ai-automation/UXM1QkBn/02-ALTYAZI.md
+sha256  d6148fbe60842a2722a06a29bfac4d38d8ba68a11e8e93a4bc221638a5a19f73  DERS/strategic-marketing/UlyZHxIs/00-DERS.md
+sha256  6562a80d7013fd941aa7f52fafc72f76087800702268a5238cd961b9de3c5830  DERS/strategic-marketing/UlyZHxIs/02-ALTYAZI-ASR-SES.txt
+sha256  7d607afda54afee635c5049c4753435c31e07fd2cde2045d94b8e65ee3c14b28  DERS/strategic-marketing/UlyZHxIs/02-ALTYAZI.md
+sha256  ba39cdfb9ea33d9ef8317000389e81154394c70f1c4ff45afe72a6db8c47ef5e  DERS/strategic-marketing/biCkn4qo/00-DERS.md
+sha256  569787d5e42f6174b811eac8c50b1d4482d69da0670746d6acc2b0d15e98c288  DERS/strategic-marketing/biCkn4qo/02-ALTYAZI-ASR-SES.txt
+sha256  2a608c061009f8c640993f9e0e6095bb23c6631a0c9f70f995a1192141c82ada  DERS/strategic-marketing/biCkn4qo/02-ALTYAZI.md
+sha256  a9395c62bbb101e7790d777d707ac8fefa564976cf134944bae487bb16a08808  DERS/strategic-marketing/zwJyUuIr/00-DERS.md
+sha256  725e988a921360c45e400511ad4456262f94a9673533bd435403c0cdf7ca12f6  DERS/strategic-marketing/zwJyUuIr/02-ALTYAZI.md
 sha256  7d0f37cd4a9e71e052d3033ea8b302c3ad483966ba6e73862468e7c551632637  KOK/Bilinc/kartlar/ai-automation/BitpU5y9.md
 sha256  8b0da2624b9bc0332be09e5118d894ef1c89a635dd19ec556cc663a256636896  KOK/Bilinc/kartlar/ai-automation/DruFs8PM.md
 sha256  d8286f9306ae83751b3083897442f38cc5f61431e4351e238bdd40285e40efc0  KOK/Bilinc/kartlar/ai-automation/TBhS34km.md
@@ -32,16 +43,6 @@ sha256  8ed4d5e3b748048ae9ae1852900642472e5934b475d81dbf0e213156ba1c0960  KOK/Bi
 sha256  933ce1a127cc343c402c47190a12c76156beb73b72cf63954b359188edd5c1ee  KOK/Bilinc/kartlar/strategic-marketing/zwJyUuIr.md
 sha256  7b41deeb99ff32f25e23c764fe1aebfcc14efac8144a40902500c57918e2133c  KOK/Bilinc/recla/kararlar-24eyl/supervise-paket/PILOT-ANLASMASI-v7.md
 sha256  7e553df3aec055ecc8edc12c337b3f8366601d52f381a60dfb07693cec4be26a  KOK/Bilinc/recla/vakalar/supervise-geo.izin.json
-sha256  2ccccfca134114784077a5ea5b8c265d4fbe7b207ccfdf5d9fe035e3253db0fc  KOK/Masters/ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Commitment Engineering/00-DERS.md
-sha256  04db4b90a627d49bb5ea084d579166d8203c8c4d4154f259bcfb0376c284df0f  KOK/Masters/ai-automation/Live-Captions&Screens/AI Automation/3. Selling The Future/The Decision Call/Hello, Decision Maker/Commitment Engineering/02-ALTYAZI.md
-sha256  d6148fbe60842a2722a06a29bfac4d38d8ba68a11e8e93a4bc221638a5a19f73  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/4 - Get Your First Client in 24-48 Hours/How To Get Your First Client/How To Get Your First Cleint/The "Rising Star" Frame/00-DERS.md
-sha256  6562a80d7013fd941aa7f52fafc72f76087800702268a5238cd961b9de3c5830  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/4 - Get Your First Client in 24-48 Hours/How To Get Your First Client/How To Get Your First Cleint/The "Rising Star" Frame/02-ALTYAZI-ASR-SES.txt
-sha256  7d607afda54afee635c5049c4753435c31e07fd2cde2045d94b8e65ee3c14b28  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/4 - Get Your First Client in 24-48 Hours/How To Get Your First Client/How To Get Your First Cleint/The "Rising Star" Frame/02-ALTYAZI.md
-sha256  ba39cdfb9ea33d9ef8317000389e81154394c70f1c4ff45afe72a6db8c47ef5e  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/6 - Get Bigger Clients And Bigger Profits/THE RESTRICTED SECTION/GEO 101/GEO 101/00-DERS.md
-sha256  569787d5e42f6174b811eac8c50b1d4482d69da0670746d6acc2b0d15e98c288  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/6 - Get Bigger Clients And Bigger Profits/THE RESTRICTED SECTION/GEO 101/GEO 101/02-ALTYAZI-ASR-SES.txt
-sha256  2a608c061009f8c640993f9e0e6095bb23c6631a0c9f70f995a1192141c82ada  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/6 - Get Bigger Clients And Bigger Profits/THE RESTRICTED SECTION/GEO 101/GEO 101/02-ALTYAZI.md
-sha256  a9395c62bbb101e7790d777d707ac8fefa564976cf134944bae487bb16a08808  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/Knowledge Vault/Archived Content/Tao Of Marketing/Tao of Marketing - Market Awareness/00-DERS.md
-sha256  725e988a921360c45e400511ad4456262f94a9673533bd435403c0cdf7ca12f6  KOK/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/Knowledge Vault/Archived Content/Tao Of Marketing/Tao of Marketing - Market Awareness/02-ALTYAZI.md
 sha256  2df07fab1cc61228c8687598c34fc94406dd00a671f30df217aee6880bb45095  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise/kosu.txt
 sha256  fb76fbfdb74e7bff1d0cbfe55383d3a769b3e6d7709e100a59b0ea61cff4c66e  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise/olcum.json
 sha256  e20b340af72f214471d347f29f30f99d7a36e9739d67473292db7450674adde8  KOK/Robotlar/kurulum/kayit/20260922-2058-geo-supervise/sonda.py
@@ -69,6 +70,7 @@ depo  -  DEPO/test/kilit/*
 depo  -  DEPO/test/kilit/supervise-girdi.sha256
 depo  -  DEPO/test/kilit/supervise-ozet-denetim.txt
 depo  -  DEPO/test/kilit/supervise-teklif.sha256
+depo  -  DEPO/tools/kur/ders_cozucu.py
 depo  -  DEPO/tools/kur/hareket.js
 depo  -  DEPO/tools/kur/ipucu.py
 depo  -  DEPO/tools/kur/kimlikler3.js

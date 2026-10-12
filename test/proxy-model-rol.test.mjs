@@ -49,9 +49,11 @@ test('index.ts: model adı ve model env seçimi yok, her çağrı rol adıyla (1
   for (const r of roller) assert.ok(M.ROLLER[r], `index.ts bilinmeyen rol: ${r}`);
   const say = (r) => roller.filter((x) => x === r).length;
   // /score siniflama · /lead-tip hacim · /onboard plan · /chat + WhatsApp sohbet · taslak (send_batch ×2, /draft, takip ×2) · yanıt
+  // G20 (6 Eki): 8 doğrudan Anthropic yeri harcama kapısını da aynı rolle açar (anthropicKapi("…", { rol })) → plan +1 ·
+  // sohbet +2 · taslak +2 · yanit +2 · hacim +1. Kapı rolü = istek rolü: test/ai-harcama-kapisi.test.mjs kilitler.
   assert.deepEqual(
     { plan: say('plan'), sohbet: say('sohbet'), taslak: say('taslak'), yanit: say('yanit'), siniflama: say('siniflama'), hacim: say('hacim') },
-    { plan: 2, sohbet: 3, taslak: 5, yanit: 6, siniflama: 1, hacim: 1 },
+    { plan: 3, sohbet: 5, taslak: 7, yanit: 8, siniflama: 1, hacim: 2 },
   );
   // Kırmızı: main'de rol 0, MODEL_LIGHT ve isPremium var.
   if (ESKI) {
@@ -226,6 +228,7 @@ test('gemini-ping yeni yönetici istemcisi açmaz: düz service istemcisi sayıs
   // main'den FAZLA değil (#118 birleşince bu sayı düşer; eşitlik birleşik ağaçta yanlış kırmızı verirdi).
   if (ESKI) assert.ok(duz(KAYNAK) <= duz(ESKI), `düz service istemcisi ${duz(KAYNAK)} > main ${duz(ESKI)}`);
   const ping = KAYNAK.slice(KAYNAK.indexOf('segments[1] === "gemini-ping"'), KAYNAK.indexOf('segments[1] === "manual-send"'));
-  assert.match(ping, /await userClient\.from\("owners"\)\.select\("meta"\)\.eq\("auth_user_id", user\.id\)/);
+  // G20: koşu kaydı sahip kimliğini ister → "id, meta" (yine kullanıcı jetonuyla, owners_self_select).
+  assert.match(ping, /await userClient\.from\("owners"\)\.select\("id, meta"\)\.eq\("auth_user_id", user\.id\)/);
   assert.doesNotMatch(ping, /pingAdmin/);
 });

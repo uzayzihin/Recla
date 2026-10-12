@@ -69,10 +69,21 @@ export const PG_ESLEME = {
     ["{{ $('Webhook POST /channel-disconnect').item.json.body.type }}", "kar:channels.type"],
   ],
   "cron-followup.json :: Stale lead secimi (TR uyum filtreli)": [],
+  // G20 (6 Eki): Anthropic isteği 0102 harcama kapısından geçer; taslak metni maliyet düğümünden (boşsa yazılmaz).
+  "cron-followup.json :: Kapı: AI koşu aç (0102)": [
+    ["$json.owner_id", "kar:owners.id"],
+  ],
+  "cron-followup.json :: Koşu kaydı (ai_istek_kaydet)": [
+    ["$json.kosu_id", "fn:ai_istek_kaydet.p_kosu_id"],
+    ["$('Stale lead secimi (TR uyum filtreli)').item.json.owner_id", "fn:ai_istek_kaydet.p_owner_id"],
+    ["JSON.stringify($json.jeton)", "fn:ai_istek_kaydet.p_jeton"],
+    ["$json.usd", "fn:ai_istek_kaydet.p_usd"],
+    ["$json.sonuc", "fn:ai_istek_kaydet.p_sonuc"],
+  ],
   "cron-followup.json :: messages.out (followup draft, drafted)": [
     ["$('Stale lead secimi (TR uyum filtreli)').item.json.owner_id", "col:messages.owner_id"],
     ["$('Stale lead secimi (TR uyum filtreli)').item.json.id", "col:messages.lead_id · kar:messages.lead_id"],
-    ["($json.content && $json.content[0] ? $json.content[0].text : '')", "col:messages.content"],
+    ["$('Maliyet (resmi tarife)').item.json.metin", "col:messages.content"],
     ["$('Stale lead secimi (TR uyum filtreli)').item.json.system_id", "col:messages.system_id"],
   ],
   "cron-retry.json :: Y-2: iptal edilen batch mesajlarini blocked yap": [],
@@ -146,6 +157,10 @@ export const PG_ESLEME = {
     ["$json.notify_ok === true", "kosul"],
     ["$json.owner_id || ''", "fn:log_event.p_owner_id"],
     ["$json.uyari", "fn:log_event.p_payload"],
+  ],
+  "isletme-tanisi.json :: Kill switch: teşhis açık mı?": [],
+  "isletme-tanisi.json :: events: teşhis koşusu": [
+    ["JSON.stringify($json.kosu)", "fn:teshis_kosu_kaydet.p_kosu"],
   ],
   "lead-search.json :: Owner + meta.api_keys oku": [
     ["$json.body.owner_id", "kar:owners.id"],
@@ -372,6 +387,13 @@ export const PG_BILINEN_KUSUR = {
 
 // ── IF / Switch düğümleri: koşul (parametrelerin tamamı) + sürüm + dallar (çıkış sırasıyla hedef düğümler) ──
 export const KOSUL_DUGUMLERI = {
+  // G20 (6 Eki): izin yoksa Anthropic isteği 0 (false dalı boş); boş metinle taslak yazılmaz.
+  "cron-followup.json :: AI koşu izinli mi?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.izin === true }}","value2":true}]}},
+    dallar: [["Recla takip mesaji yaz"]] },
+  "cron-followup.json :: Metin var mı?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $('Maliyet (resmi tarife)').item.json.metin !== '' }}","value2":true}]}},
+    dallar: [["messages.out (followup draft, drafted)"]] },
   "cal-booking.json :: Geçerli mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
     dallar: [["Lead eşle + durum + olay"],["Respond: reddedildi"]] },

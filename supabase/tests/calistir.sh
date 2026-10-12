@@ -125,14 +125,27 @@ PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_sinif
 echo "▸ robot hareketi sayaç sınaması (0078 + 0082 + 0083 + 0088 + 0089: sürüm 5 yazıcı, asla azalmayan toplam, küçülen paket REDDİ, anlık + dakika, okuyucuda yol 0; yalıtılmış DB + yığın ROLLBACK)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_sayac_sinama.py" "$DB" | tail -80
 [ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
+echo "▸ robot hareketi sayaç rol sınaması (0089 + 0104: sürüm 6 yazıcı, rol kırılımı = aday şema, çift sayım REDDİ, kaynak.robot yayında 0, yazici 5 aynen; yalıtılmış DB + yığın ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_sayac_rol_sinama.py" "$DB" | tail -80
+[ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
 echo "── robot canlı nabız (0091): tek satır · anon yalnız okur · biçim dışı nabız reddi ──"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_canli_nabiz_sinama.py" "$DB" | tail -40
+[ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
+echo "── robot hareket defteri (0103): her araç çağrısı tek satır · silinmez/değişmez · anon yalnız okur · biçim dışı paket reddi ──"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/robot_hareket_defter_sinama.py" "$DB" | tail -40
 [ "${PIPESTATUS[0]}" -eq 0 ] || rh_kod=1
 
 echo
 echo "▸ onay sistemi sınaması (0095: onaysız 0 · başka kullanıcı 0 · süre · mühür · ikinci tüketim · kill switch · tek onay ayarı; yalıtılmış DB + ROLLBACK)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/onay_sistemi_sinama.py" "$DB" | tail -60
 oy_kod=${PIPESTATUS[0]}
+
+echo
+echo "▸ yapay zekâ harcama kapısı sınaması (0102: kill switch · aal2 düğme · yol başına günlük koşu tavanı · işletme/platform \$ · koşu kaydı · eşzamanlılık; yalıtılmış DB + ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/ai_harcama_sinama.py" "$DB" | tail -50
+ai_kod=${PIPESTATUS[0]}
+# Kırık genel sayaca da eklenir; #152 rebase'te ai_kod YEŞİL kapısına alındı (blok bütün silinirse set -u kırmızı).
+[ "$ai_kod" -eq 0 ] || { echo "  ❌ ai harcama sınaması KIRIK (çıkış $ai_kod)"; hata_sayisi=$((hata_sayisi+1)); }
 
 echo
 echo "▸ işletme üyeliği sınaması (0098: patron · çalışan · PCS yönetici · davet; çalışan başka işletmeyi okumaz · patron yetkisi almaz · davetsiz girmez; yalıtılmış DB + ROLLBACK)"
@@ -143,6 +156,14 @@ echo
 echo "▸ kullanım rızası sınaması (0099 G19: üç ayrı rıza · metin sürümü · zaman · geri alma; başkasının rızası okunmaz · geri alınan 'verildi' görünmez · geçmiş değişmez; yalıtılmış DB + ROLLBACK)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/kullanim_riza_sinama.py" "$DB" | tail -60
 rz_kod=${PIPESTATUS[0]}
+
+echo "▸ teşhis kill switch sınaması (0100: girişsiz/rolsüz açamaz · varsayılan ve satırsız kapalı · platform kapatır açmaz · koşu kaydı; yalıtılmış DB + ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/teshis_kill_switch_sinama.py" "$DB" | tail -40
+tk_kod=${PIPESTATUS[0]}
+
+echo "▸ PCS MONEY IN sınaması (0101: abonelik · ödeme ayrı tablo; patron yalnız durum · patron/çalışan ödeme 0 · IBAN 0 · silme 0 · iz events dışında; yalıtılmış DB + ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/pcs_abonelik_odeme_sinama.py" "$DB" | tail -70
+ab_kod=${PIPESTATUS[0]}
 
 echo
 echo "▸ uyum ve motor davranış testleri"
@@ -159,11 +180,11 @@ $PSQL -d "$DB" -tAc "
   union all select '  fonksiyon: '||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public';"
 
 echo
-if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
+if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "$tk_kod" -eq 0 ] && [ "$ab_kod" -eq 0 ] && [ "$ai_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
   echo "════ TÜM YIĞIN YEŞİL ════  (motor dahil: $MOTOR_SAY parça · $MOTOR_KAPI kapı)"
   exit 0
 else
-  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · enrich-lead: $el_kod · robot hareketi: $rh_kod · onay sistemi: $oy_kod · işletme üyeliği: $uy_kod · kullanım rızası: $rz_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
+  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · enrich-lead: $el_kod · robot hareketi: $rh_kod · onay sistemi: $oy_kod · işletme üyeliği: $uy_kod · kullanım rızası: $rz_kod · teşhis kill switch: $tk_kod · PCS MONEY IN: $ab_kod · ai harcama: $ai_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
   echo "log: $LOG"
   exit 1
 fi

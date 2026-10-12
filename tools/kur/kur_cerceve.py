@@ -359,8 +359,11 @@ def randevu_jsonld():
 # Fiyat yeniden yazımı (FIYAT-YENIDEN §4 3.32, 24 Eyl): ilk proje "yalnız ilk vaka için" niteleyicisini alır; "Açık olalım"
 # birinci çoğul, çıktı (site kuralı KARAR-site-kullanici.md:38). Paragraf varsa TAZELENİR (önce "zaten var" deyip dokunmuyordu:
 # kaynak değişse sayfa eski sözü taşırdı).
-DURUST = ('<p class="durust">Açık söylemek gerekirse: Recla’nın müşteri sonucu henüz sıfır. '
-          'Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin.</p>')
+DURUST = ('<p class="durust">Açık söylemek gerekirse: Recla’nın iş ortağı sonucu henüz sıfır. '   # KA23: iş ortağı (O)
+          'Recla’nın vakası kendi zinciri: PCS Yazılım’ın ve kurucusunun dört sitesi, ölçülen öncesi ve sonrasıyla '
+          '<a href="/vaka/zincir">vaka sayfasında</a>. '
+          'Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. '
+          'Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. ' + TESHIS_TR + '</p>')   # KA22 birleşim: main KA23 + prototip fiyat cümleleri
 GIRIS_ESKI, GIRIS_YENI = "Ücretsiz, bir kez, yükümlülük yok. Görüşmeden", "Teşhis ücretsiz, yükümlülük yok. Görüşmeden"
 def randevu_durustluk():
     p = HEDEF/"randevu.html"
@@ -1101,13 +1104,16 @@ def iz_ad_adimi():
             y, _ = tarih_yaz(y, sayfa_tarihi(rel, y))     # içerik değişti: dateModified + "Son güncelleme" içeriğin gününe
             p.write_text(y, encoding="utf-8"); d.append("%s %d" % (rel, n))
     return "%d sayfa değişti%s" % (len(d), (": " + " · ".join(d[:4]) + (" …" if len(d) > 4 else "")) if d else "")
-# Aşama 1b (3 Eki): görünür "müşteri" 0 (kullanıcı 1 Eki 00:4x; tools/kur/musteri_metin.py tablosu: alıcı · iş ortağı). Üreticilerin
+# Aşama 1b (3 Eki) → KA23 (10 Eki): görünür "müşteri" yalnız patronun müşterisi (9 Eki KESİN; musteri_metin.py IZINLI), iş ortağı "iş ortağı". Üreticilerin
 # kendi dizgeleri tablodan geçti; kayıtlardan gelen metin (robot ve görev adları, vaka kayıtları) burada, son adımda çevrilir.
 # Kayıtların kendisi değişmez (ayrıştırıcılar onların birebir metnini okur). KORUNAN dışı kalan varsa DURUR.
 def musteri_adimi():
     import iz_ad, musteri_metin
     d = []
-    for p in iz_ad.site_dosyalari(HEDEF):
+    # KA23: kur_cerceve'nin kendi bastığı sitemap dışı sayfalar da kapıdan geçer (randevu "müşteri sonucu" kapı dışında kalmıştı;
+    # #161 denetçisi bulgu A). Portallar (supervise, iş ortağı klasörleri) kendi üreticilerinde (iz_ad.site_dosyalari notu).
+    ek = [HEDEF/a for a in ("randevu.html", "ret.html") if (HEDEF/a).is_file()]
+    for p in iz_ad.site_dosyalari(HEDEF) + [q for q in ek if q not in iz_ad.site_dosyalari(HEDEF)]:
         rel = p.relative_to(HEDEF).as_posix()
         s = p.read_text(encoding="utf-8"); y, n = musteri_metin.cevir(s, rel)
         if n:

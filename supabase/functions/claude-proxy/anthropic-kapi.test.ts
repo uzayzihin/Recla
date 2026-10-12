@@ -105,13 +105,13 @@ function callClaudeKur(env: Record<string, string | undefined>) {
   // GEMINI_API_KEY hâlâ verilir: kod ortak anahtarı yeniden okursa "işletme anahtarı yok" sınaması kırmızı olur.
   const fab = new Function(
     "fetch", "GEMINI_API_KEY", "GEMINI_MODEL_FAST", "SANDBOX_MOCK_REPLY",
-    "anthropicKapi", "AnthropicKapaliHatasi", "console", "maskeKur", "rolIstegi",
+    "anthropicKapi", "AnthropicKapaliHatasi", "console", "maskeKur", "rolIstegi", "aiAcikMi", "geminiKaydet", "geminiTavanIzin",
     `${js}\nreturn callClaude;`,
   );
   const sessiz = { log() {}, error() {}, warn() {} };
   const callClaude = fab(
     sahteFetch, "sahte-master", "gemini-2.5-flash-lite", "SANDBOX",
-    anthropicKapi, AnthropicKapaliHatasi, sessiz, maskeKur, rolIstegi,
+    anthropicKapi, AnthropicKapaliHatasi, sessiz, maskeKur, rolIstegi, async () => true, async () => {}, async () => true, // G20 kill switch açık · Gemini kaydı sahte · işletme tavanı açık
   );
   return { callClaude, sayac, istekler };
 }
@@ -170,7 +170,14 @@ test("kapsam: index.ts'te her Anthropic çağrısı kapı değişkeninden, modü
   for (const { s, i } of cagriSatirlari) {
     assert.match(s, /\(?anthropic(!| as any\))?\.messages\./, `satır ${i + 1}: alıcı 'anthropic' değil`);
     const geri = satirlar.slice(Math.max(0, i - 80), i).join("\n");
-    assert.match(geri, /const anthropic = .*anthropicKapi\("[a-z-]+"\)/i, `satır ${i + 1}: kapı bağlaması yok`);
+    // G20: kapı async (harcama kapısı, 0102) → await + rol + max_tokens; /chat turu tek koşu (chatKosu).
+    assert.match(geri, /(const anthropic|chatKosu) = .*await anthropicKapi\("[a-zA-Z-]+", \{/, `satır ${i + 1}: kapı bağlaması yok`);
+  }
+  // G20: kapı çağrılarının hepsi await'li ve rol + maxTokens taşır (işletme günlük $ tavanı + koşu kaydı).
+  const kapiCagrilari = satirlar.filter((s) => /anthropicKapi\("/.test(s) && !s.trim().startsWith("//"));
+  assert.equal(kapiCagrilari.length, 9, "beklenen 9 kapı çağrısı (callClaude + 8 doğrudan)");
+  for (const s of kapiCagrilari) {
+    assert.match(s, /await anthropicKapi\("[a-zA-Z-]+", \{ owner[^\n]*rol: [^\n]*maxTokens: /, `kapı çağrısı eksik: ${s.trim()}`);
   }
   // Üst düzeyde (sütun 0) istemci kurulumu ve ANTHROPIC_KEY! kalmadı.
   assert.doesNotMatch(kaynak, /^const anthropic = new Anthropic/m);

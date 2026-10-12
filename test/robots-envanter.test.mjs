@@ -13,11 +13,14 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SAYFA = readFileSync(path.join(KOK, 'robots.html'), 'utf8');
+// RECLA_SINA_KOK: başka bir basım kökünü (robots.html · robots/kadro/index.html · tools/kur/envanter-son.json) denetle
+// (test/kadro-saat-kapisi: ölçüm anı 00:06 · 06:36 · 23:56 ile kur_r basımı). Yoksa depo kökü.
+const VERI = process.env.RECLA_SINA_KOK || KOK;
+const SAYFA = readFileSync(path.join(VERI, 'robots.html'), 'utf8');
 // Ad ad listeler (27 Eyl, #78 hız): 1256 robot satırı ve 2071 araç satırı /robots'tan /robots/kadro'ya TAŞINDI (silinmedi). /robots
 // sayıları ve öbek özetini taşır + düz bağlantı; satır sayısı = envanter iddiası aynen, bu kez alt sayfada (kur_kadro.KADRO_YOL).
-const KADRO = readFileSync(path.join(KOK, 'robots/kadro/index.html'), 'utf8');
-const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
+const KADRO = readFileSync(path.join(VERI, 'robots/kadro/index.html'), 'utf8');
+const ENV = JSON.parse(readFileSync(path.join(VERI, 'tools/kur/envanter-son.json'), 'utf8'));
 const GUNLUK = ['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'];
 const BOLUM = ['kadro', 'robotlar', 'robot-listesi', 'isci-asistan', 'kayitlar', 'sistemler', 'araclar', 'numarali', 'kaynaklar', 'ek'];
 // Kadro sırası (kullanıcı 25 Eyl 23:0x-23:2x, birebir): "hiyerarsi de The Reader - The Run Keyboard - Reader Robot - One Key - Reader
@@ -31,6 +34,9 @@ const AY_UZUN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz
 const katla = (x) => x.replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, '').replace(/<style[\s>][\s\S]*?<\/style>/g, '');
 const duz = (s) => gorunur(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+// Robot adının ilk yeri; rakamla başlayan adın önünde rakam olmamalı (kur_kadro._ad_yeri ile aynı kural, V22): ölçüm saati
+// "06:36. Robotların" "6. Robot" sayılmaz.
+const adYeri = (s, ad) => s.search(new RegExp((/^[0-9]/.test(ad) ? '(?<![0-9])' : '') + ad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 // Kesme işareti sayfada tek biçim (’): kur_kadro.kesme() (öz-denetim 7-c).
 // kur_kadro.tarih / gun / uzun ile aynı biçim (ISO yerel saat → "25 Eyl 13:07" · "25 Eyl" · "25 Eylül 2026 saat 19:22")
 const parca = (iso) => iso.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/).slice(1).map(Number);
@@ -190,11 +196,11 @@ function denetle(s, v, a = KADRO) {
   const once = duz(govde.slice(0, tepe4 < 0 ? govde.length : tepe4));
   const adlar = [...(bolum(s, 'robotlar') || '').matchAll(/<div class="sistem"><div class="ad"><span data-i18n="k\d+">([^<]+)<\/span>/g)].map((x) => x[1])
     .filter((x) => !x.startsWith('Recla')).concat(['6. Robot', '1–5. Robot', 'Strategic Marketing', 'AI Automation', 'Business Mastery', 'Profit Systems']);
-  const sizan = adlar.filter((x) => once.includes(x));
+  const sizan = adlar.filter((x) => adYeri(once, x) >= 0);
   if (sizan.length) sorun.push(`sıra: tepeden önce başka robot ya da kaynak alanı adı: ${sizan.join(', ')}`);
   const ilk = TEPE_AD.map((x) => once.indexOf(x));
   if (ilk.some((x, i) => x < 0 || (i && x < ilk[i - 1]))) sorun.push(`sıra: ilk anılış ${TEPE_AD.join(' · ')} sırasında değil (${ilk.join(',')})`);
-  const r6 = g.indexOf('6. Robot');
+  const r6 = adYeri(g, '6. Robot');
   if (!(g.indexOf('id="araclar"') < r6 && r6 < g.indexOf('id="kaynaklar"'))) sorun.push('sıra: 6. Robot araçlardan sonra, kaynak alanlarından önce değil');
   if (/geo robotu.{0,4}na hizmet/.test(katla(duz(g)))) sorun.push('sıra: GEO amaç cümlesi sayfada');
   // 8 · eski elle yazılmış hâl 0: "Üç robot, iki üst rol" · "3 robot" · "Üstteki iki rol" · "üç robot kurar"

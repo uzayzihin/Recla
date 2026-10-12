@@ -905,7 +905,7 @@ def sayfa_sira_kapisi(doc, son_isaret='data-tepe="4"'):
     if bas < 0 or son < 0 or son < bas:
         raise KadroDurdu("sıra: hero ya da %s bulunamadı. BASILMADI" % son_isaret)
     on = re.sub(r"<[^>]+>", " ", g[bas:son])
-    sizan = [a for a in _robot_adlari() + _kaynak_adlari() if a in on]
+    sizan = [a for a in _robot_adlari() + _kaynak_adlari() if _ad_yeri(a, on) >= 0]
     if sizan:
         raise KadroDurdu("sıra: tepeden önce robot ya da kaynak alanı adı: %r. BASILMADI" % sizan)
     ilk = [(on.find(a), a) for a in ("The Reader", "The Run Keyboard", TEPE_RECLA, "One Key") if a in on]
@@ -923,6 +923,12 @@ def _robot_adlari():
     return [t[0] for rid, t in E.ROBOT_METIN.items() if rid != "reader-claude"] + [o[1] for o in E.ORDU] + \
            [t[0] for t in E.NUMARALI_METIN.values()] + [t[0].split(" · ")[0] for t in E.ACIKLANMAMIS_METIN.values()]
 
+def _ad_yeri(ad, metin):
+    """Robot adının metindeki ilk yeri (yoksa -1). Ad rakamla başlıyorsa önünde rakam olmamalı: ölçüm saati "00:06. Robotların" /
+    "06:36. Robotların" "6. Robot" sayılıyordu; tepe kontrolü de araç sırası kontrolü de saate bağlı durdu (V22 · 6 Eki)."""
+    m = re.search(("(?<![0-9])" if ad[:1].isdigit() else "") + re.escape(ad), metin)
+    return m.start() if m else -1
+
 def hiyerarsi_kapisi(h):
     """Basılı kadro HTML'inde sıra (kullanıcı 25 Eyl 23:0x-23:2x): tepe dört öğe data-tepe 1..4, bu sırayla ve BİTİŞİK (aralarında
     boşluktan başka bir şey yok); tepe 4'ten önce hiçbir başka robotun adı yok ve ilk anılan ad The Reader; bölümler kadro · adlı robotlar
@@ -935,8 +941,7 @@ def hiyerarsi_kapisi(h):
             raise KadroDurdu("sıra: tepe %d ile %d bitişik değil ya da arasına bir şey girdi: %r. BASILMADI"
                              % (i, i + 1, h[ar[str(i)][1]:ar[str(i + 1)][0]][:60]))
     on = re.sub(r"<[^>]+>", " ", h[:ar["4"][0]])
-    # Ad rakamla başlıyorsa önünde rakam olmamalı: ölçüm saati "00:06. Robotların" "6. Robot" sayılıyordu (6 Eki 00:06 basımı durdu).
-    sizan = [a for a in _robot_adlari() if re.search(("(?<![0-9])" if a[:1].isdigit() else "") + re.escape(a), on)]
+    sizan = [a for a in _robot_adlari() if _ad_yeri(a, on) >= 0]
     if sizan:
         raise KadroDurdu("sıra: tepeden önce başka robot adı: %r. BASILMADI" % sizan)
     ilk = [(on.find(a), a) for a in ("The Reader", "The Run Keyboard", TEPE_RECLA, "One Key") if a in on]
@@ -949,7 +954,7 @@ def hiyerarsi_kapisi(h):
         raise KadroDurdu("sıra: bölümler %r sırasında, beklenen %r. BASILMADI" % ([b for _, b in sorted(yer)], [b for _, b in yer]))
     ar_i, ka_i = h.find('id="araclar"'), h.find('id="kaynaklar"')
     for a in [t[0] for t in E.NUMARALI_METIN.values()]:
-        i = h.find(a)
+        i = _ad_yeri(a, h)
         if i >= 0 and ar_i >= 0 and not (ar_i < i and (ka_i < 0 or i < ka_i)):
             raise KadroDurdu("sıra: %s araçlardan sonra, kaynak alanlarından önce durmalı. BASILMADI" % a)
     return True
