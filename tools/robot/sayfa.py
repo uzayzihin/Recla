@@ -17,6 +17,7 @@ Kurallar (kapılar ölçer; biri düşerse BASILMAZ):
     jeton) varsa DURUR; yayın sözcüğü ("ders", para sözcükleri: kadro_kapisi) ████ olur, sebebiyle sayılır.
 """
 import html
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parents[1] / "kur")); import ka22_yol as K22   # KA22
 import json
 import os
 import pathlib
@@ -372,7 +373,9 @@ def kart(m, r, olcum, sebep_say, igneler=()):
           + m.s("%d iş fişi · %d döküm · %d sonuç raporu · defterde %d satır" % (ki["fis"], ki["dokum"], ki["sonuc"], ki["defter"]),
                 "%d work orders · %d transcripts · %d result reports · %d ledger lines" % (ki["fis"], ki["dokum"], ki["sonuc"], ki["defter"]))
           + "<small>" + m.s("ölçüm %s" % saat(olcum), "measured %s" % saat(olcum, True)) + "</small>")
-    log = ('<a href="%s">' % r["log"] + m.s("koşu günlüğü · %d koşu" % ko["toplam"], "run log · %d runs" % ko["toplam"]) + "</a> · "
+    gunluk = m.s("koşu günlüğü · %d koşu" % ko["toplam"], "run log · %d runs" % ko["toplam"])
+    # X K10 (fabrika 4 Eki, kur_pb_v2_site.YAYINDAN_CEKILEN): yayından çekilen günlüğe bağ verilmez, metin kalır
+    log = ((gunluk if r["log"].rstrip("/") in _cekilen() else '<a href="%s">' % r["log"] + gunluk + "</a>") + " · "
            '<a href="%s">' % r["kosular"] + m.s("ham kayıt (JSON)", "raw record (JSON)") + "</a>")
     # Sonraki adım, "ne ölçtü"nün geçmiş satırında adı geçen sonuç raporundan gelir (kalici.py topla: gson → siradaki).
     olc_k = r["ne_olctu"].get("kaynak") or {}
@@ -759,7 +762,7 @@ def log_sayfasi(v, rob):
         {"@type": "ListItem", "position": 1, "name": "Recla", "item": SITE_KOK + "/"},
         {"@type": "ListItem", "position": 2, "name": "Robotlar", "item": SITE_KOK + "/robots"},
         {"@type": "ListItem", "position": 3, "name": rob["ad"], "item": url}]}
-    doc = (O.meta(url, "index,follow", esc(title), esc(desc), esc(title)) + O.kafa(esc(title), esc(desc), L.LOG_CSS + LOG_EK_CSS)
+    doc = (O.meta(url, "noindex" if "/robots/%s/log" % ad in _cekilen() else "index,follow", esc(title), esc(desc), esc(title)) + O.kafa(esc(title), esc(desc), L.LOG_CSS + LOG_EK_CSS)
            + O.ld(sayfa=sayfa_dugumu, ekstra=[iz_ld]) + "</head><body>" + O.JS_ISARET + O.dil_ui()
            + '<main class="sayfa">' + O.ust(m) + iz + govde + "</main>"
            + O.kuyruk(m, "", canli=False, kutu=False) + "</body></html>")
@@ -770,6 +773,13 @@ def log_sayfasi(v, rob):
     if doc.count("<h1") != 1:
         raise SayfaDurdu("kalici günlük %s: h1 sayısı %d. BASILMADI" % (ad, doc.count("<h1")))
     return doc
+
+
+def _cekilen():
+    """X K10 yayından çekilen adresler (tek kaynak: tools/kur/kur_pb_v2_site.py YAYINDAN_CEKILEN)."""
+    sys.path.insert(0, str(DEPO / "tools" / "kur"))
+    import kur_pb_v2_site as _p
+    return _p.YAYINDAN_CEKILEN
 
 
 def kur_log_adlari():
@@ -785,7 +795,9 @@ def bas_loglar(depo=None, yaz=True):
     hazir = [(r["yol"], log_sayfasi(v, r)) for r in v["kalici"]["robotlar"] if r["yol"] not in ortak]
     if yaz:
         for ad, doc in hazir:
-            y = pathlib.Path(v["depo"]) / "robots" / ad / "log" / "index.html"
+            rel = "robots/%s/log/index.html" % ad
+            # KA22: depo kökünde eski günlük sayfası old/ (canlı magician sayfası site_log.py ile bu basımdan beslenir; ezilmez)
+            y = K22.yol(pathlib.Path(v["depo"]), rel) if pathlib.Path(v["depo"]).resolve() == pathlib.Path(DEPO).resolve() else pathlib.Path(v["depo"]) / rel
             y.parent.mkdir(parents=True, exist_ok=True)
             y.write_text(doc, encoding="utf-8")
             print("%-36s %8d bayt · koşu %3d" % ("robots/%s/log/index.html" % ad, len(doc), doc.count('<details class="kkosu"')))

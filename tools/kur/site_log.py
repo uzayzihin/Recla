@@ -278,7 +278,7 @@ AY_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "
 BAG = re.compile(r'<a\b[^>]*href="/robots/([a-z-]+)/log"[^>]*>(.*?)</a>', re.S)
 
 
-def gunluk_olcu(sayfalar):
+def gunluk_olcu(sayfalar, bekleyen=None):
     """{rol: (h1 sayısı ya da None, kalıcı koşu sayısı, son satır (TR, EN) ya da None)} · rozet (TR, EN) · canlı günlük sayfalarından."""
     o, rozet = {}, None
     for rol, h in sayfalar.items():
@@ -291,7 +291,11 @@ def gunluk_olcu(sayfalar):
         if rol == "organizasyon":
             r = re.search(r'class="rozetli[^"]*"[^>]*><span data-i18n="([^"]+)">([^<]+)</span>', h)
             if r:
-                tr, en = M._oku(re.findall(r"/_dil/([0-9a-f]{10})\.js", h)[0])
+                oz = re.findall(r"/_dil/([0-9a-f]{10})\.js", h)[0]
+                if bekleyen and oz in bekleyen:   # bu koşuda yeni basılan (henüz yazılmamış) sözlük
+                    t = bekleyen[oz]; tr, en = json.loads(t[t.index("=[") + 1:t.rindex("]") + 1])
+                else:
+                    tr, en = M._oku(oz)
                 rozet = (r.group(2), en.get(r.group(1)))
     return o, rozet
 
@@ -370,7 +374,7 @@ def main():
     son_hal = {rel.split("/")[1]: y for rel, y, _ in degisen}
     for rol in roller():
         son_hal.setdefault(rol, (KOK / ("robots/%s/log/index.html" % rol)).read_text(encoding="utf-8"))
-    o, rozet = gunluk_olcu(son_hal)
+    o, rozet = gunluk_olcu(son_hal, sozluk)
     bag_sayfa = 0
     for p in sorted(KOK.glob("**/*.html")):
         rel = p.relative_to(KOK).as_posix()
