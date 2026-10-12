@@ -84,10 +84,11 @@ export function sorunlar(ad, html, gorunen = {}) {
   if (ig(o.sameAs)) s.push(`${ad}: Recla'nın Instagram hesabı şirkete yazılmış`);
   if (!li(o.sameAs)) s.push(`${ad}: şirketin LinkedIn hesabı #kurum'da yok`);
   if (b && (li(b.sameAs) || !ig(b.sameAs))) s.push(`${ad}: marka hesabı yanlış (Instagram markanın, LinkedIn şirketin)`);
-  // 29 Eyl (Bağlantı robotu): X @ReclaStrategic markanın hesabıdır; şirkete yazılmaz. KA22 · DKS §AK3 (12 Eki): #marka sameAs'e ancak
-  // ayrı salt okur ölçüm (7bfa4419) geçerse girer; o zamana dek "markada eksik olmaz" koşulu yok (main d80dbc77 testi ile aynı).
+  // 29 Eyl (Bağlantı robotu): X @ReclaStrategic markanın hesabıdır; şirkete yazılmaz, markada eksik olmaz. KA22 · DKS §AK3 (12 Eki):
+  // ayrı salt okur ölçüm 7bfa4419 GEÇTİ (plan-anlik/20261012-KA22-PR/RECLASTRATEGIC-OLCUM.md: açılıyor · ad "Recla" · bağlantı recla.app/robots).
   const xh = (x) => (x || []).some((u) => /x\.com\/ReclaStrategic/.test(u));
   if (xh(o.sameAs)) s.push(`${ad}: Recla'nın X hesabı şirkete yazılmış`);
+  if (b && !xh(b.sameAs)) s.push(`${ad}: markanın X hesabı (@ReclaStrategic) #marka sameAs'te yok`);
   // AK2: sayfada tek kurum beyanı; #marka yalnız #kurum içindeki Brand.
   if (dugum.some((n) => n['@id'] === MARKA && n['@type'] !== 'Brand')) s.push(`${ad}: #marka Brand değil (ayrı kurum beyanı)`);
   if (dugum.some((n) => n['@type'] === 'Organization' && n.name === 'Recla')) s.push(`${ad}: "Recla" adlı Organization düğümü var`);
@@ -161,10 +162,12 @@ test('kırmızı: #kurum logosuz durur (C6 · nbjnnQSi :11 "name, URL, and logo"
   assert.deepEqual(sorunlar('logosuz', sar(ld), GORUNEN), ['logosuz: #kurum logo yok (şirketin kendi logosu https://recla.app/public/pcs-yazilim-logo-150.jpg olmalı)']);
 });
 
-test('kırmızı: X hesabı şirkete yazılırsa durur', () => {
+test('kırmızı: X hesabı markadan düşer ya da şirkete yazılırsa durur', () => {
   const ld = temiz(); const o = kurumu(ld);
+  o.brand.sameAs = o.brand.sameAs.filter((u) => !u.includes('x.com'));
   o.sameAs = [...o.sameAs, 'https://x.com/ReclaStrategic'];
-  assert.deepEqual(sorunlar('x', sar(ld), GORUNEN), ["x: Recla'nın X hesabı şirkete yazılmış"]);
+  const s = sorunlar('x', sar(ld), GORUNEN).join(' | ');
+  for (const beklenen of ['X hesabı şirkete', '#marka sameAs\'te yok']) assert.ok(s.includes(beklenen), `"${beklenen}" yakalanmadı: ${s}`);
 });
 
 test('kırmızı (AK2): ana sayfaya ayrı Organization #marka bloğu (X kalıbı) eklenirse durur', () => {

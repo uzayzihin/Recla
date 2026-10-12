@@ -4,7 +4,8 @@
   AK2 · ana sayfada tek grafik: #kurum = Organization (PCS), #marka = Brand (Recla) #kurum içinde. X'in ayrı Organization #marka
         bloğu kalkar; sameAs'leri ilgili düğüme taşınır (Instagram #marka'da zaten var · LinkedIn #kurum'da zaten var · X bloğunun
         şirket adresi pcssoft.org #kurum sameAs'e, kur_ortak.PCS_SITE ile aynı).
-  AK3 · @ReclaStrategic sameAs'e girmez (ölçüm 7bfa4419 bekleniyor): #marka sameAs'ten çıkar (main d80dbc77 SOSYAL_MARKA ile aynı).
+  AK3 · @ReclaStrategic ölçüldü GEÇTİ (7bfa4419 · plan-anlik/20261012-KA22-PR/RECLASTRATEGIC-OLCUM.md): #marka (Brand) sameAs'e
+        eklenir (kur_ortak.SOSYAL_MARKA ile aynı sıra: Instagram, X); #kurum'a yazılmaz.
   /yatirimci: magician sayfada JSON-LD yoktu (main'de vardı → SEO gerilemesi); main'in grafiği (kurum + site + sayfa) sayfanın kendi
         başlık ve açıklamasıyla geri gelir. Görünür değişiklik 0.
 Kapsam: #kurum adı "PCS Yazılım" olan düğümler; /app (m/app, app/) ve üretici kilitli portal sayfaları (kur_kelime donustur'dan geçen
@@ -36,8 +37,9 @@ def knows(h):
     return KA.sub(bir, h)
 
 
-def x_cikar(h):
-    return re.sub(r',\s*"https://x\.com/ReclaStrategic"', "", h)
+def x_ekle(h):
+    return re.sub(r'("@id":\s*"https://recla\.app/#marka"[^{}]*?"sameAs":\s*\[)"https://www\.instagram\.com/recla\.app/"(\])',
+                  lambda k: k.group(1) + '"https://www.instagram.com/recla.app/"%s"%s"' % ("," if '":"' in k.group(1) else ", ", O.SOSYAL_X) + k.group(2), h)
 
 
 def ana(h):
@@ -72,7 +74,7 @@ def main():
         if rel.startswith(HARIC):
             continue
         h = p.read_text(encoding="utf-8")
-        y = x_cikar(knows(h))
+        y = x_ekle(knows(h))
         if rel == "index.html":
             y = ana(y)
         if rel == "yatirimci/index.html":

@@ -903,8 +903,9 @@ SOSYAL_X="https://x.com/ReclaStrategic"
 # Hangi hesap kimin (25 Eyl, GEO Teknik robotu · D6): /iletisim'in kendi cümlesi ayırır: "Recla: Instagram: @recla.app" ·
 # "PCS Yazılım kurumsal: LinkedIn" · "Recla’nın ayrı bir LinkedIn sayfası henüz yok". Marka hesabı Brand düğümüne, şirket
 # hesabı Organization düğümüne yazılır; ikisi karışırsa yapay zekâ Recla'yı şirket, PCS Yazılım'ı ürün sanar.
-# KA22 · DKS §AK3 (12 Eki): X sameAs'e ölçüm (7bfa4419) geçene kadar girmez; main d80dbc77 ile aynı. Görünür bağ (SOSYAL_X) ayrı.
-SOSYAL_MARKA=[SOSYAL[0]]
+# KA22 · DKS §AK3 (12 Eki): X ayrı salt okur ölçümle (7bfa4419 · plan-anlik/20261012-KA22-PR/RECLASTRATEGIC-OLCUM.md) GEÇTİ: sayfa açılıyor,
+# ad "Recla", bağlantı https://recla.app/robots → markanın (Brand #marka) sameAs'inde; şirkete (#kurum) yazılmaz.
+SOSYAL_MARKA=[SOSYAL[0],SOSYAL_X]
 # 28 Eyl (zincir bağları, şef fişi 20260928-2120 · KARAR 2 plan-anlik/20260928-ders-kararlari-moneyin-oncesi.md): recla.app → pcssoft.org.
 # Şirketin kendi sitesi ölçüldü 28 Eyl 21:2x: pcssoft.org 307 → www.pcssoft.org/tr 200, canonical "https://pcssoft.org/tr", sayfa
 # "Şirketin ürünü: Recla" diyor. Şirket düzeyi olduğu için #kurum sameAs'ına yazılır, marka düğümüne DEĞİL (D6 ayrımı). Görünür satır
