@@ -1241,7 +1241,7 @@ _DESEN = {}
 # yayındaydı; _DOSYA_ADI uzantı ister). Gövde listesi diskten: Bilinc ve Robotlar altındaki dosyaların (kayıt klasörü hariç) tireli
 # ve büyük harf öbeği ya da numara öneki taşıyan adları. Adda sözcüğün tamamı ya da tire sınırında başı böyle bir ada denkse ████.
 # "ÖZ-DENETİM" görev türünün adıdır, aynı adlı dosya olsa da serbest.
-_IC_GOVDE_SERBEST = {"oz-denetim"}
+_IC_GOVDE_SERBEST = {"oz-denetim", "recla-geo"}   # recla-geo: herkese açık site yolu (/vaka/recla-geo); 12 Eki bir iç dosya adı (RECLA-GEO-SONUC) onu iç ad yaptı
 _IC_GOVDE = {}
 
 def ic_govdeler(kok=KOK):
