@@ -165,8 +165,6 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
 <div class="perde" id="perde" role="dialog" aria-modal="true"><div class="pencere" id="pencere"></div></div>
 
 <script>
-/* Örnek işletmeler / kişiler / rol seçici kalktı (denetçi 13 Eki): sayfa yalnız girişli patronun KENDİ kaydını gösterir (RC_KABUK.yukle · RLS).
-   Çok hesap / üyelik / yönetici rolü göçü (app-d1) ana dalda yok → yönetici sayfaları bu oturumda kapalı kalır. */
 let ISLETMELER=[], KISILER=[], ISLER=[], ONAYLAR=[];
 const ODEME={};
 const OLAYLAR=[];
@@ -423,7 +421,6 @@ function ciz(){
   document.title=BASLIK+' · '+baslik;window.scrollTo(0,0);
 }
 addEventListener('hashchange',ciz);
-/* Açılış: patronun kendi kaydı (RLS). Onaylar 0095 onay sistemi (rpc/onay_karar, mühürlü); iş listesi kaynağı yok → boş. */
 (window.RC_KABUK?RC_KABUK.yukle():Promise.resolve(null)).then(k=>k,h=>{console.warn('[hesaplar] kayıt okunamadı: '+(h&&h.message));return null}).then(k=>{
   if(k&&k.owner){
     ISLETMELER=[{id:'kendi',ad:k.owner.ad,not:'',uyeler:['kendi'],durum:'aktif'}];ODEME.kendi='kayit_yok';

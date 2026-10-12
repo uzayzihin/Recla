@@ -2501,7 +2501,6 @@ function RobotlarSayfa() {
   <//>`;
 }
 const paraHedef = is => { if (is && is.gercek) return null; if (!is || !is.yollar) return "ilk ödeyen iş ortağı"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen iş ortağı") + " · şimdi " + (is.odeyen == null ? YOK : is.odeyen) + " ödeyen"; };
-/* Gerçek kayıtta (is.gercek) MONEY IN hedefi Recla'nın iç hedefidir, patron ekranında basılmaz: yalnız iş adı (şef 13 Eki) */
 const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b>${hedef && h`<span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span>`}</div>`;
 const SISTEM_ROBOT = {
   reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},

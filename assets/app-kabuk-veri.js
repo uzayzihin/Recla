@@ -1,7 +1,3 @@
-/* /app kabuğu veri katmanı (şef e4f37a21 fişi 12 Eki): kabuğun ekranları patronun KENDİ kayıtlarından beslenir.
-   Kaynak tablolar gerçek uygulamanın (app/uygulama) kullandıklarıyla aynı: owners · leads · approvals (0095 onay sistemi) ·
-   messages · chat_sessions · chat_messages · daily_counters (görünüm). Her istek RLS altında (owner_id = current_owner_id()).
-   Gömülü örnek veri yok; kayıt yoksa liste boş döner, ekran boş durumunu gösterir. Hata ayrıntısı yalnız konsola (§AS2). */
 (function () {
   'use strict';
   var O = window.RC_OTURUM;

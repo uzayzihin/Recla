@@ -11749,8 +11749,6 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         }
       } catch (_) { /* taşıma başarısız olursa onboarding zaten soracak */ }
 
-      // /app kabuğu dönüşü (app/kabuk-gercek · assets/app-oturum.js): kabuk girişsiz ziyaretçiyi giriş için buraya
-      // yolladıysa, oturum açılıp owner kaydı hazır olunca geldiği /app adresine geri döner. Yalnız /app altı, tek sefer.
       try {
         const don = localStorage.getItem('recla.kabuk_don');
         if (don) {

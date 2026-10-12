@@ -1,6 +1,3 @@
-/* /app E2 erişim listesi (app/kabuk-gercek · DKS §AF4 · göç 0106). Patronun kendi oturumuyla (RC_OTURUM · assets/m-app-focus-veri.js):
-   GET geo_profiller (RLS: yalnız kendi işletmesi) → her site için erişim kartları geo_profiller.erisimler'den basılır;
-   "Verdim / Kaldırdım / Yeniden verdim" → rpc/geo_erisim_bildir(p_profil_id, p_erisim, p_durum). Başka işletmenin satırı/sabit kaydı 0. */
 (function () {
   'use strict';
   var F = window.RC_FOCUS, e = F.e;

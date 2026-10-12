@@ -1,8 +1,3 @@
-/* /app kabuğu ortak oturum katmanı (şef e4f37a21 fişi 12 Eki · DKS §AS · §AT).
-   Gerçek uygulama (/app/uygulama) supabase-js v2 ile girer; oturum aynı kökte localStorage "sb-<ref>-auth-token" anahtarında durur.
-   Bu dosya o oturumu okur, kabuk ve kardeş sayfalar ayrı kütüphane yüklemeden patronun KENDİ kayıtlarını REST ile ister (RLS: owner_id = current_owner_id()).
-   Girişsiz ya da süresi dolmuş oturum → gerçek uygulamanın giriş ekranı (/app/uygulama#/connect); oturum açılınca uygulama "recla.kabuk_don" işaretini görüp geri yollar.
-   Hata ayrıntısı yalnız konsola gider (§AS2). */
 (function () {
   'use strict';
   /* Gerçek uygulamanın açık (anon) arka uç değerleri: app/uygulama/index.html window.CONFIG.BACKEND ile aynı (test/app-kabuk-gercek.test.mjs eşitliği ölçer). */
@@ -24,7 +19,6 @@
     return { token: s.access_token, uid: s.user.id, eposta: s.user.email || '', ad: m.full_name || m.name || '' };
   }
 
-  /* Girişsiz → giriş ekranı. Döngü kilidi: 60 sn içinde ikinci yönlendirme yok (oturum okunamıyorsa sayfa boş durumda kalır). */
   function kapi() {
     var o = oku(); if (o) { try { sessionStorage.removeItem(DON); } catch (e) {} return o; }
     var son = 0; try { son = +(sessionStorage.getItem(DON) || 0); } catch (e) {}

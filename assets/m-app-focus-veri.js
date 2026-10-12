@@ -1,6 +1,3 @@
-/* /app × focus · ortak veri katmanı (app/kabuk-gercek). Oturum ve istek yalnız assets/app-oturum.js (RC_OTURUM) üzerinden:
-   patronun kendi oturumuyla Supabase REST (RLS: geo_profiller/geo_sonuclar/approvals yalnız kendi işletmesi). Kimlik taklidi 0, sabit veri 0.
-   Site seçimi ?p=<geo_profiller.id>: yalnız patronun kendi profilleri arasından seçilir (listede yoksa ilk profil). Hata ayrıntısı yalnız console.warn. */
 (function () {
   'use strict';
   var KOK = '/m/app/sistem/focus';

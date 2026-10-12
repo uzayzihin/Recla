@@ -18,7 +18,7 @@ SPA'nın canlı satırları (Sabah özeti gibi sohbetler) statik kabukta yok; sa
   python3 tools/kur/kur_app_kabuk.py           # basar (tekrar koşturulabilir, bayt eşit)
   python3 tools/kur/kur_app_kabuk.py --sina    # yazmadan: basılmamış/eski sayfa varsa çıkış 1
 """
-import html, re, sys
+import html, json, re, sys
 from pathlib import Path
 
 K = Path(__file__).resolve().parents[2]
@@ -97,11 +97,38 @@ def ust(orta_html, orta_sec, sag_sec):
         html.escape(orta_sec or ''), html.escape(sag_sec or ''), MENU_SVG, orta_html, MENU_SVG)
 
 
+# app/kabuk-gercek (13 Eki · şef e4f37a21 fişi): kardeş sayfalar girişli ve gerçek veriyle yayında. Her üretici (kur_tek_app_alt · kur_app_d1 ·
+#   kur_rk_menu) son adımda bu bas()'tan geçer; GERCEK katmanı (tools/kur/app_kabuk_gercek.json: sayfa başına birebir [eski, yeni] yamaları) oturum
+#   kapısını (assets/app-oturum.js · RC_OTURUM.kapi) ve kurucu örnek verisinin kaldırılmasını üreticinin çıktısına uygular. Tekrar koşturulabilir:
+#   yama uygulanmışsa (yeni metin var, eski yok) atlanır; ikisi de yoksa DURUR (kaynak değişti, yama yeniden çıkarılmalı).
+GERCEK = json.loads((K / 'tools/kur/app_kabuk_gercek.json').read_text(encoding='utf-8'))
+
+
+def gercek_sok(s):
+    """Gerçek katmanı geri alır (yamalar ters sırayla yeni → eski); sökme tabana döner kuralı (test/runkeyboard-erisim S6)."""
+    # tek sayfa: yamalarının HEPSİ bu metinde olanlar içinden en çok yamalısı (kapı satırları sayfalar arasında ortak; başka sayfanın yaması uygulanmaz)
+    aday = [y for y in GERCEK.values() if y and all(s.count(yeni) == 1 and s.count(eski) == 0 for eski, yeni in y)]
+    if aday:
+        for eski, yeni in reversed(max(aday, key=len)):
+            s = s.replace(yeni, eski)
+    return s
+
+
 def sok(s):
     """Bu katmanın bastığı her parçayı söker (tekrar koşturulabilir; HTML yorumu kullanılmaz, yayın kapısı yorum 0 ister)."""
+    s = gercek_sok(s)
     s = re.sub(r'<style id="app-kabuk-css">.*?</style>\n', '', s, flags=re.S)
     s = re.sub(r'<header class="ak-ust".*?</header><aside class="ak-cek".*?</aside><div class="ak-perde" id="ak-perde" hidden></div><script id="app-kabuk-js">.*?</script>', '', s, flags=re.S)
     return re.sub(r'<header class="ak-ust".*?</header><script id="app-kabuk-js">.*?</script><script id="app-cek-js" src="/assets/app-cekmece.js" defer></script>', '', s, flags=re.S)
+
+
+def gercek(dosya, s):
+    for eski, yeni in GERCEK.get(dosya, []):
+        if s.count(eski) == 1:
+            s = s.replace(eski, yeni)
+        elif s.count(yeni) != 1:
+            sys.exit(f'DURDU · kur_app_kabuk gerçek katmanı: {dosya} yaması tutmadı ({eski[:60]!r})')
+    return s
 
 
 def bas(dosya, s):
@@ -122,7 +149,7 @@ def bas(dosya, s):
     h = s.rindex('</head>', 0, s.index('<body'))   # gerçek </head> (CSS yorumundaki yazı değil; P1 dersi). Sayfanın stillerinden SONRA:
     s = s[:h] + CSS + '\n' + s[h:]                 # üreticiler (kur_tek_app_alt · kur_rk_menu) katmanı önce söker, desenleri bozulmaz
     m = re.search(r'<body[^>]*>', s)
-    return s[:m.end()] + ust(orta, orta_sec, sag_sec) + JS + s[m.end():]
+    return gercek(dosya, s[:m.end()] + ust(orta, orta_sec, sag_sec) + JS + s[m.end():])
 
 
 def main():
