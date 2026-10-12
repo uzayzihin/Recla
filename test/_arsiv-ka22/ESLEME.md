@@ -36,3 +36,9 @@ Yardımcılar: `test/_ka22.mjs` (`k22Eski` → `old/` arşiv sayfası · `k22Yen
 | tek-cekmece · D1–D4 · Kaynak İzi işareti · minik robotlar · site çubuğu (4) | **arşiv** `tek-cekmece.test.mjs` — eski çubuk/çekmece katmanı (pb2) bayt ve düzen sınaması; yeni sayfalar magician çubuğunu taşır (DKS §AD) | arşiv |
 | ppb-palet · F1 doğrudan açılış · üretici --sina (2) | **arşiv** `ppb-palet.test.mjs` — eski palet/tema katmanı (DKS §AD) | arşiv |
 | tek-kars · 5 fark kapandı (1) | **arşiv** `tek-kars.test.mjs` — eski pb2 site bloğu düzeni (DKS §AD) | arşiv |
+| pzt-sayfalar · Vercel benzetimi | `has` host koşulu + sorgu dizesi dosya çözümünü etkilemez · yayın taraması canlı ağaç (`k22Yeni`) · em dash ve iç bağlantı görünür gövdede (betik verisindeki Kaynak İzi birebir alıntıları ölçü dışı) · parça kırmızısı `/kvkk#cerezler` | uyarlama |
+| pzt-sayfalar · `/vaka ve /geo taze basıma` · `/supervise/pilot taze basıma` | **arşiv** `pzt-taze-basim.test.mjs` — /supervise/pilot görünür metni taze basımla EŞİT (fark yalnız pb2 katmanı, ölçüldü 12 Eki) · /vaka /geo canlıda magician sayfası, eski kur_vaka çıktısı `old/`; kalite kapısı `kur_vaka --dizin-sina` 15/15 kalır | arşiv |
+| timeturk-portal · yayın taraması | canlı ağaç (`k22Yeni`) · `has` host koşulu | uyarlama |
+| timeturk-portal · `/timeturk taze basıma` | **arşiv** `timeturk-taze-basim.test.mjs` — görünür metin taze basımla EŞİT (fark yalnız pb2 katmanı; X'te de kırmızı) · `kur_timeturk --sina` kalır | arşiv |
+| supervise-prototip · `basılı sayfalar taze basıma` | **arşiv** `supervise-prototip-taze-basim.test.mjs` — 6 sayfanın görünür metni taze basımla EŞİT (pb2 katmanı; X'te de kırmızı) | arşiv |
+| portal-uretici · `basılı portallar taze basıma` | **AÇIK** (arşiv değil): fark içerik — sayfalarda X'te elle gelen "iş ortağı" + /bekirzade "Site kurtarma" bölümü, `kur_portal.py` hâlâ "müşteri kaydı" basıyor (X'te de kırmızı) → üretici veriye hizalanmalı | açık |

@@ -61,16 +61,7 @@ test('üretici kırmızı/yeşil sınaması geçer', { skip: !GIRDI_VAR && 'öl�
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
-test('basılı sayfalar taze basıma bayt eşit', { skip: !GIRDI_VAR && 'ölçüm dosyası ya da müşteri kaydı yok' }, () => {
-  const t = mkdtempSync(path.join(os.tmpdir(), 'prototip-'));
-  try {
-    const r = spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'kur_prototip.py')], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    for (const s of SAYFA) {
-      assert.equal(readFileSync(path.join(t, 'supervise', 'pilot', 'prototip', s + '.html'), 'utf8'), oku(s), `${s} taze basımla farklı`);
-    }
-  } finally { rmSync(t, { recursive: true, force: true }); }
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/supervise-prototip-taze-basim.test.mjs · ESLEME.md)
 
 test('Supervise cümleleri ve depo ölçümü klonda birebir', { skip: !(GIRDI_VAR && existsSync(path.join(KLON, 'data', 'libraryData.js'))) && 'klon yok' }, () => {
   const t = mkdtempSync(path.join(os.tmpdir(), 'prototip-k-'));

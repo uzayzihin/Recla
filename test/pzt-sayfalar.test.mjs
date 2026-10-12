@@ -15,7 +15,7 @@ import path from 'node:path';
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (y) => readFileSync(path.join(KOK, k22Eski(y)), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Yeni(y)), 'utf8');   // KA22: canlı adres ve canlı dosya
 const SAYFA = {
   '/supervise/pilot': { dosya: 'supervise/pilot/index.html', robots: 'noindex,follow' },
   '/geo': { dosya: 'geo/index.html', robots: 'index,follow' },
@@ -50,7 +50,7 @@ function dosya(dosyalar, yol) {
   return aday.find((d) => dosyalar.has(d) && !(d === y.slice(1) && d.endsWith('.html'))) ?? null;
 }
 function coz(cfg, dosyalar, yol) {
-  for (let i = 0, y = yol; i < 6; i++) {
+  for (let i = 0, y = yol.split('?')[0]; i < 6; i++) {   // KA22: sorgu dizesi dosya çözümünü etkilemez (Vercel)
     let s = null;
     if (cfg.cleanUrls) {
       let m = y.match(/^\/(?:(.+)\/)?index(?:\.html)?\/?$/);
@@ -58,7 +58,7 @@ function coz(cfg, dosyalar, yol) {
       else if ((m = y.match(/^\/(.*)\.html\/?$/))) s = { durum: 308, konum: '/' + m[1] };
     }
     if (!s && cfg.trailingSlash === false) { const m = y.match(/^\/(.*)\/$/); if (m) s = { durum: 308, konum: '/' + m[1] }; }
-    if (!s) for (const r of cfg.redirects || []) { const p = eslestir(r.source, y); if (p) { s = { durum: durumu(r), konum: doldur(r.destination, p) }; break; } }
+    if (!s) for (const r of cfg.redirects || []) { if (r.has && !r.has.every((h) => h.type === 'host' && h.value === 'recla.app')) continue; /* KA22 V4: www → kök kuralı recla.app'e uygulanmaz */ const p = eslestir(r.source, y); if (p) { s = { durum: durumu(r), konum: doldur(r.destination, p) }; break; } }
     if (!s) { const d = dosya(dosyalar, y); if (d) return { durum: 200, dosya: d }; }
     if (!s) for (const r of cfg.rewrites || []) { const p = eslestir(r.source, y); if (p) { const d2 = dosya(dosyalar, doldur(r.destination, p)); if (d2) return { durum: 200, dosya: d2 }; } }
     if (!s) return { durum: 404 };
@@ -69,7 +69,7 @@ function coz(cfg, dosyalar, yol) {
 function yayin() {
   const out = new Set();
   const gez = (rel) => {
-    const tam = path.join(KOK, k22Eski(rel));
+    const tam = path.join(KOK, k22Yeni(rel));
     if (statSync(tam).isDirectory()) { for (const a of readdirSync(tam)) gez(path.join(rel, a)); return; }
     out.add(rel.split(path.sep).join('/'));
   };
@@ -92,9 +92,11 @@ function sorunlar({ cfg, dosyalar, metin }) {
     if (h === null) { s.push(`${d} yok`); continue; }
     const rb = [...h.matchAll(/<meta name="robots" content="([^"]+)"/g)].map((m) => m[1]);
     if (rb.length !== 1 || rb[0] !== robots) s.push(`${d}: robots ${rb.join(',') || 'yok'} (beklenen ${robots})`);
-    if (/[—]|&mdash;|&#8212;/.test(h)) s.push(`${d}: em dash`);
+    // KA22: betik verisi (Kaynak İzi birebir alıntıları) ölçü dışı; görünür gövde + öznitelikler ölçülür
+    const betiksiz = h.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ');
+    if (/[—]|&mdash;|&#8212;/.test(betiksiz)) s.push(`${d}: em dash`);
     if ((h.match(/<h1[\s>]/g) || []).length !== 1) s.push(`${d}: h1 sayısı`);
-    const govde = h.split('</head>')[1] || '';
+    const govde = betiksiz.split('</head>')[1] || '';
     for (const m of govde.matchAll(/href="(\/[^"]*)"/g)) {
       const [yol, parca] = m[1].split('#');
       const r = coz(cfg, dosyalar, yol || '/');
@@ -113,7 +115,7 @@ const depo = () => {
 
 test('yeşil: üç adres 200 · noindex kuralı · em dash 0 · tek h1 · iç bağlantılar basılı · ad sızıntısı 0', () => {
   const d = depo();
-  assert.ok(d.dosyalar.size > 50 && d.dosyalar.has('robots.html'), `yayın taraması tutmadı (${d.dosyalar.size})`);
+  assert.ok(d.dosyalar.size > 50 && d.dosyalar.has('robots/index.html'), `yayın taraması tutmadı (${d.dosyalar.size})`);
   assert.deepEqual(sorunlar(d), []);
 });
 
@@ -132,7 +134,7 @@ test('kırmızı: robots meta · em dash · ölü iç bağlantı · askıdaki ad
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' — ek</h1>')).some((x) => x.endsWith('em dash')));
   // /cevaplar #96'dan sonra yayına girdi (cevaplar.html): ölü bağlantı örneği yayında olmayan bir adresle
   assert.ok(boz('geo/index.html', (h) => h.replace('</main>', '<a href="/olmayan-sayfa">x</a></main>')).some((x) => x.includes('/olmayan-sayfa → 404')));
-  assert.ok(boz('geo/index.html', (h) => h.replace('href="/#teshis-formu"', 'href="/#yok-boyle"')).some((x) => x.includes('parçası yok')));
+  assert.ok(boz('geo/index.html', (h) => h.replace('href="/kvkk#cerezler"', 'href="/kvkk#yok-boyle"')).some((x) => x.includes('parçası yok')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</main>', '<a href="/vaka/supervise-geo">x</a></main>')).some((x) => x.includes('askıdaki adlı')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' Supervise</h1>')).some((x) => x.includes('müşteri adı')));
 });
@@ -190,26 +192,6 @@ test('üretici: kur_vaka --dizin-sina kırmızı/yeşil geçer', () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
-test('/vaka ve /geo taze basıma bayt eşit', { skip: !existsSync(path.join(OLCUM_KOK, 'Bilinc')) && 'ölçüm kökü yok (kimlik sözlüğü/künye)' }, () => {
-  const t = mkdtempSync(path.join(os.tmpdir(), 'pzt-'));
-  try {
-    const r = spawnSync('python3', [path.join(KOK, k22Eski('tools'), 'kur', 'kur_vaka.py'), '--dizin'], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    // PR #130 onarım 5: basım zinciri kur_vaka'dan sonra kur_cerceve'nin son adımlarını da koşturur (b164f78b, Aşama 1b: Kaynak İzi
-    // adı + görünür "müşteri" 0). Taze basım = aynı iki adım, aynı işlevlerle, geçici hedefte (kur_vaka'nın yazdığı sitemap.xml ile).
-    const s = spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(path.join(KOK, k22Eski('tools'), 'kur'))})
-import kur_cerceve as c
-print(c.iz_ad_adimi()); print(c.musteri_adimi())`], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
-    assert.equal(s.status, 0, s.stdout + s.stderr);
-    for (const d of ['vaka/index.html', 'geo/index.html']) assert.equal(readFileSync(path.join(t, d), 'utf8'), oku(d), `${d} taze basımla farklı`);
-  } finally { rmSync(t, { recursive: true, force: true }); }
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/pzt-taze-basim.test.mjs · ESLEME.md)
 
-test('/supervise/pilot taze basıma bayt eşit', { skip: !GIRDI_VAR && 'ölçüm dosyası ya da müşteri kaydı yok' }, () => {
-  const t = mkdtempSync(path.join(os.tmpdir(), 'pzt-p-'));
-  try {
-    const r = spawnSync('python3', [path.join(KOK, k22Eski('tools'), 'kur', 'kur_prototip.py')], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.equal(readFileSync(path.join(t, 'supervise', 'pilot', 'index.html'), 'utf8'), oku('supervise/pilot/index.html'));
-  } finally { rmSync(t, { recursive: true, force: true }); }
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/pzt-taze-basim.test.mjs · ESLEME.md)
