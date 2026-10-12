@@ -9,13 +9,15 @@ KOK = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kur"))
 import teshis_metin as T
 
-ANAHTAR = "kka22ts"
-# (sayfa, çapa = birebir dizge, çapanın ardına eklenen HTML şablonu; {s} = <span data-i18n=...>cümle</span>)
+ODEME_TR = "Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz."   # kosullar onaylı cümlesi
+ODEME_EN = "Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored."   # main yatirimci.html EN k149
+# (sayfa, çapa = birebir dizge, çapanın ardına eklenen HTML şablonu, anahtar, TR, EN); {s} = <span data-i18n=anahtar>TR</span>
 EKLE = [
-    ("index.html", "Bir firma için bir kez; yükümlülük yok.</span>", " {s}"),                        # "Müşteri Kaçağı Teşhisi" kartı (eski adım 1 kartı)
-    ("yatirimci/index.html", '<p class="gorunen">MONEY IN.</p>', '<p class="gorunen">{s}</p>'),        # "Recla ne yapıyor" (eski gelir modeli · Teşhis satırı)
+    ("index.html", "Bir firma için bir kez; yükümlülük yok.</span>", " {s}", "kka22ts", T.TESHIS_TR, T.TESHIS_EN),   # teşhis kartı (§Y'de kart metni onaylı cümleye döndü; TR varsa atlanır)
+    ("yatirimci/index.html", '<p class="gorunen">MONEY IN.</p>', '<p class="gorunen">{s}</p>', "kka22ts", T.TESHIS_TR, T.TESHIS_EN),   # "Recla ne yapıyor" (eski gelir modeli · Teşhis satırı)
+    ("yatirimci/index.html", '<span data-i18n="kka22ts">' + T.TESHIS_TR + "</span></p>", '<p class="gorunen">{s}</p>', "kka22od", ODEME_TR, ODEME_EN),   # eski /yatirimci ödeme satırı (k149)
     ("geo/index.html", '<span data-i18n="k74">İşletme profilini aç, ücretsiz teşhisi başlat</span></a></div>',
-     '<p class="gorunen" style="margin-top:10px">{s}</p>'),                                            # alt çağrının "ücretsiz"ini açıklar
+     '<p class="gorunen" style="margin-top:10px">{s}</p>', "kka22ts", T.TESHIS_TR, T.TESHIS_EN),   # alt çağrının "ücretsiz"ini açıklar
 ]
 
 
@@ -39,11 +41,10 @@ def _yaz_dil(tr, en):
 
 def main():
     uygula = "--uygula" in sys.argv
-    TR, EN = T.TESHIS_TR, T.TESHIS_EN
-    span = '<span data-i18n="%s">%s</span>' % (ANAHTAR, TR)
     sorun, yapilan = [], []
-    for rel, capa, sab in EKLE:
+    for rel, capa, sab, anahtar, TR, EN in EKLE:
         p = KOK / rel; h = p.read_text(encoding="utf-8")
+        span = '<span data-i18n="%s">%s</span>' % (anahtar, TR)
         if TR in h:
             continue
         if h.count(capa) != 1:
@@ -51,10 +52,10 @@ def main():
         eski = _dil(h)
         if not eski:
             sorun.append("%s: sözlük dosyası yok" % rel); continue
-        tr, en = _oku_dil(eski); tr[ANAHTAR] = TR; en[ANAHTAR] = EN
+        tr, en = _oku_dil(eski); tr[anahtar] = TR; en[anahtar] = EN
         yeni, govde = _yaz_dil(tr, en)
         h2 = h.replace(capa, capa + sab.format(s=span), 1).replace(eski, yeni)
-        yapilan.append("%s: +1 cümle · _dil %s → %s" % (rel, eski, yeni))
+        yapilan.append("%s: +1 cümle (%s) · _dil %s → %s" % (rel, anahtar, eski, yeni))
         if uygula:
             (KOK / "_dil" / ("%s.js" % yeni)).write_text(govde, encoding="utf-8"); p.write_text(h2, encoding="utf-8")
     print("ka22_cumle: %d ekleme%s · sorun %d" % (len(yapilan), "" if uygula else " (yazılmadı)", len(sorun)))

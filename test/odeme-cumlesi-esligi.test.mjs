@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { k22Eski, k22Yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOSYA = ['kosullar.html', 'kvkk.html', 'yatirimci.html', 'app/uygulama/index.html'];
@@ -65,7 +65,11 @@ function trSozlugu(s) {
 
 // Birim: { ad, metinler: [[yer, metin]], sinir, hata }
 function birimler(d) {
-  const tr = trSozlugu(d['yatirimci.html']);
+  // KA22: yeni sayfada TR sözlüğü satır içi değil, bağlı /_dil/<özet>.js dosyasında ([TR, EN] dizisi)
+  const tr0 = trSozlugu(d['yatirimci.html']);
+  const tr1 = (() => { const t = d['yatirimci.html#dil'] ?? k22Dil(d['yatirimci.html']); const i = t.indexOf('=[');
+    return i < 0 ? null : trSozlugu('var TR=' + t.slice(i + 2)); })();
+  const tr = tr0 || tr1 ? { ...(tr0 || {}), ...(tr1 || {}) } : null;
   return [
     { ad: 'kosullar.html · görünür metin', metinler: [['', gorunur(d['kosullar.html'])]], sinir: SINIR },
     { ad: 'kvkk.html · görünür metin', metinler: [['', gorunur(d['kvkk.html'])]], sinir: SINIR },
@@ -101,6 +105,7 @@ function denetle(d) {
 }
 
 const TEMIZ = Object.fromEntries(DOSYA.map((f) => [f, readFileSync(path.join(KOK, k22Yeni(f)), 'utf8')]));
+TEMIZ['yatirimci.html#dil'] = k22Dil(TEMIZ['yatirimci.html']);   // KA22: /yatirimci TR sözlüğü bağlı /_dil/ dosyasında
 const kopya = () => ({ ...TEMIZ });
 const kaynakCumle = () => adaylar(gorunur(TEMIZ['kosullar.html']), SINIR)[0];
 
@@ -121,16 +126,18 @@ test('kırmızı 1: /app 4.16 penceresinde tek sözcük farkı ("alınmaz" → "
 // Anahtar basımla kayar (b13d4d3'te k162, #54 dört satırı kaldırınca k150): elle yazılmaz, cümleden bulunur.
 test('kırmızı 2: /yatirimci yalnız TR sözlüğündeki ödeme anahtarında tek sözcük farkı, görünür metin doğru: sözlük birimiyle düşer', () => {
   const d = kopya();
-  const s0 = d['yatirimci.html'];
-  const i = s0.indexOf('var TR=');
-  const tr = trSozlugu(s0);
+  // KA22: sözlük /_dil/ dosyasında ("…=[{TR},{EN}];"); mutasyon oraya yapılır
+  const DIL = 'yatirimci.html#dil';
+  const s0 = d[DIL];
+  const i = s0.indexOf('=[');
+  const tr = trSozlugu('var TR=' + s0.slice(i + 2));
   const anahtar = tr && Object.keys(tr).find((x) => String(tr[x]).includes(kaynakCumle()));
   assert.ok(anahtar, 'kırmızı kurulamadı: TR sözlüğünde ödeme cümlesini taşıyan anahtar yok');
   const j = s0.indexOf(`"${anahtar}": "`, i);
   const k = s0.indexOf('alınmaz', j);
   const son = s0.indexOf('", "', j + anahtar.length + 5);
   assert.ok(i >= 0 && j > i && k > j && k < son, `kırmızı kurulamadı: TR sözlüğünde ${anahtar} değeri kesilemedi`);
-  d['yatirimci.html'] = s0.slice(0, k) + 'istenmez' + s0.slice(k + 'alınmaz'.length);
+  d[DIL] = s0.slice(0, k) + 'istenmez' + s0.slice(k + 'alınmaz'.length);
   const s = denetle(d);
   assert.equal(s.length, 1, s.join('\n'));
   assert.ok(s[0].startsWith(`yatirimci.html · TR sözlüğü ${anahtar}: `), s.join('\n'));
@@ -139,7 +146,9 @@ test('kırmızı 2: /yatirimci yalnız TR sözlüğündeki ödeme anahtarında t
 test('kırmızı 3: /yatirimci cümlesiz: iki birimde de en az aday sayısıyla düşer', () => {
   const d = kopya();
   const c = kaynakCumle();
-  d['yatirimci.html'] = d['yatirimci.html'].replaceAll(`${c}. `, '');
+  // KA22: yeni sayfada cümle tek başına bir <span>'da ("….</span>") ve sözlük ayrı dosyada → ikisinden de silinir
+  d['yatirimci.html'] = d['yatirimci.html'].replaceAll(`${c}. `, '').replaceAll(`${c}.`, '');
+  d['yatirimci.html#dil'] = d['yatirimci.html#dil'].replaceAll(`${c}. `, '').replaceAll(`${c}.`, '');
   const s = denetle(d);
   assert.equal(s.length, 2, s.join('\n'));
   assert.ok(s.some((x) => x.startsWith('yatirimci.html · görünür metin: ödeme cümlesi adayı 0')), s.join('\n'));
