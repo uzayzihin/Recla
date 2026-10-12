@@ -221,7 +221,7 @@
     var L = this.L, k = this.kafa(), t = T(), canli = v && !durdu(v), odulVar = odul && odul.satir > 0;
     this.robot(k.x, k.y, k.s, canli, odulVar);
     // B ek (şef fc9292 · F2 "akış durdu … tekrar kırık hâli 0"): veri yoksa neden, eskiyse "son kayıt N önce"; "akış durdu" yazılmaz
-    var hal = !v ? t.veriYok + " (" + (veriHata || "████") + ")" : onbellek(v) ? t.cevrimdisi + saat(onbellek(v)) : (durdu(v) ? t.durduSon + once(sonKayit(v) || v.son_yazim) : (this.halIsik > .02 ? t.yeni : t.bosta));
+    var hal = !v ? "" : onbellek(v) ? t.cevrimdisi + saat(onbellek(v)) : (durdu(v) ? t.durduSon + once(sonKayit(v) || v.son_yazim) : (this.halIsik > .02 ? t.yeni : t.bosta));
     var x = L.dar || L.dikey ? k.x + k.s + 10 : k.x, y1 = L.dar || L.dikey ? k.y + 10 : 16, y2 = L.dar || L.dikey ? k.y + 28 : k.y + k.s + 16;
     if (L.dar || L.dikey) { this.yazi(this.sigdir(t.baslik + (alt ? " · " + alt : ""), (L.dikey ? L.W - 8 : L.kapi.x - 10) - x, 11), x, y1, {p: 11}); this.yazi("● " + hal, x, y2, {r: canli ? yesilYazi() : SOLUK, k: "500"}); }
     else { this.yazi(t.baslik, 14, 14, {p: 11}); if (alt) this.yazi(alt, 14 + 96, 14, {r: SOLUK, k: "500"}); this.yazi("● " + hal, k.x, y2, {r: canli ? yesilYazi() : SOLUK, k: "500", p: 10}); }
@@ -258,7 +258,7 @@
     var v = veri, t = T();
     this.basCiz(alt || "", v); this.girdiCiz();
     this.kumelerCiz(v && v.sayac && v.sayac.robot, secili); this.kapiCiz(); this.ciktiCiz(odul && odul.satir > 0, odul ? odul.satir : null);
-    if (!v) this.yazi(t.okunuyor === this.durumYazi ? t.okunuyor : t.veriYok + " (" + (veriHata || "████") + ")", this.L.W / 2, this.L.H / 2, {h: "center", p: 13});
+    if (!v) this.yazi(t.okunuyor === this.durumYazi ? t.okunuyor : "", this.L.W / 2, this.L.H / 2, {h: "center", p: 13});
   };
   Bant.prototype.ciz_robots = function () { this.ciz_genel(dil() === "en" ? "robot clusters" : "robot kümeleri"); };
   Bant.prototype.ciz_robot = function () { this.ciz_genel(ad(this.id), this.id); };
@@ -368,7 +368,7 @@
     }
     if (!yuklendi) { this.durumEl.textContent = this.durumYazi = t.okunuyor; return; }
     // F2 (2 Eki · şef fark listesi): "akış durdu · veri alınamadı · ▶ tekrar" kırık hâli yok; veri yoksa tek satır ve ölçülen neden (HTTP kodu ya da ağ)
-    if (!v) { el.setAttribute("data-durdu", ""); var nd = this.tur === "musteri" && V.sahip[this.id] ? sahipHata[this.id] : veriHata; this.durumEl.textContent = this.durumYazi = t.veriYok + " (" + (nd || "████") + ")"; this.durumEl.title = (this.tur === "musteri" && V.sahip[this.id] ? V.sahip[this.id] : "/robots/hareket.json") + " → " + (nd || "████"); if (this.dugme) this.dugme.style.display = "none"; return; }
+    if (!v) { el.setAttribute("data-durdu", ""); var nd = this.tur === "musteri" && V.sahip[this.id] ? sahipHata[this.id] : veriHata; this.durumEl.textContent = this.durumYazi = ""; this.durumEl.title = (this.tur === "musteri" && V.sahip[this.id] ? V.sahip[this.id] : "/robots/hareket.json") + " → " + (nd || "████"); if (this.dugme) this.dugme.style.display = "none"; return; }
     if (this.dugme) this.dugme.style.display = "";
     {  // (f4297ce5'te buradaki "else" yukarıdaki if (this.dugme) satırına bağlanmıştı: düğmeli bantlarda durum satırı kurulmuyordu)
       if (durdu(v)) el.setAttribute("data-durdu", ""); else el.removeAttribute("data-durdu");
@@ -465,8 +465,8 @@
   function oku(ilk) {
     var sahipler = {}; bantlar.forEach(function (b) { if (b.tur === "musteri" && V.sahip[b.id]) sahipler[b.id] = V.sahip[b.id]; });
     return Promise.all([
-      al("/robots/hareket.json").then(function (v) { veriHata = null; return v; }, function (e) { veriHata = /^\d{3}$/.test(e && e.message) ? e.message : (dil() === "en" ? "network error" : "ağ hatası"); return null; }),
-      Promise.all(Object.keys(sahipler).map(function (id) { return al(sahipler[id]).then(function (v) { sahipVeri[id] = v; sahipHata[id] = null; }, function (e) { sahipVeri[id] = null; sahipHata[id] = /^\d{3}$/.test(e && e.message) ? e.message : (dil() === "en" ? "network error" : "ağ hatası"); }); })),
+      al("/robots/hareket.json").then(function (v) { veriHata = null; return v; }, function (e) { veriHata = /^\d{3}$/.test(e && e.message) ? e.message : (dil() === "en" ? "network error" : "ağ hatası"); try { console.warn("[beyin] kayıt okunamadı: " + veriHata); } catch (_) {} return null; }),
+      Promise.all(Object.keys(sahipler).map(function (id) { return al(sahipler[id]).then(function (v) { sahipVeri[id] = v; sahipHata[id] = null; }, function (e) { sahipVeri[id] = null; sahipHata[id] = /^\d{3}$/.test(e && e.message) ? e.message : (dil() === "en" ? "network error" : "ağ hatası"); try { console.warn("[beyin] " + id + " kaydı okunamadı: " + sahipHata[id]); } catch (_) {} }); })),
       ilk ? al("/beyin/odul.json").then(function (o) { odul = o; }, function () { odul = null; }) : null
     ]).then(function (r) {
       var v = r[0], eski = sonGorulen, enYeni = v && v.son && v.son[0] ? v.son[0].zaman : null;

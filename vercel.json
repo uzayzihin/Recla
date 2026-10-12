@@ -4,6 +4,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/app/index.html", "destination": "/app", "permanent": false },
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.recla.app" }], "destination": "https://recla.app/:path*", "permanent": true },
     { "source": "/ret.html/:token", "destination": "/ret/:token", "permanent": true },
     { "source": "/vaka/supervise-geo", "destination": "/vaka/danismanlik-gorunurluk", "permanent": false },
@@ -41,7 +42,7 @@
     { "source": "/vaka/:slug", "destination": "/vaka/:slug/index.html" },
     { "source": "/supervise/:kod(p-[A-Za-z0-9_-]{24,64})", "destination": "/api/supervise-panel?kod=:kod" },
     { "source": "/app/onay/:id", "destination": "/app/uygulama" },
-    { "source": "/app", "destination": "/app/index.html" },
+    { "source": "/app", "destination": "/app/uygulama/index.html" },
     { "source": "/app/uygulama", "destination": "/app/uygulama/index.html" },
     { "source": "/app/uygulama/:yol*", "destination": "/app/uygulama" },
     { "source": "/teshis/tesekkur", "destination": "/teshis/tesekkur/index.html" },
