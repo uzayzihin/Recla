@@ -11,10 +11,10 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const KADRO = readFileSync(path.join(KOK, eski('robots/kadro/index.html')), 'utf8');
+const KADRO = readFileSync(path.join(KOK, k22Eski('robots/kadro/index.html')), 'utf8');
 
 // [girdi, beklenen görünen ad]
 const DUSEN = [

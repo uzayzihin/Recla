@@ -10,10 +10,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (y) => readFileSync(path.join(KOK, eski(y)), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Eski(y)), 'utf8');
 const blok = (s) => { const m = s.match(/<style id="pb2-site">([\s\S]*?)<\/style><script id="pb2-site-js">([\s\S]*?)<\/script>/); return m ? { css: m[1], js: m[2] } : null; };
 
 test('5 fark kapandı: menü simgesi · serif çekmece başı · arama yuvarlağı (X görünmez) · hesap + dar hap · itilen kart, karartma yok', () => {
@@ -61,13 +61,13 @@ test('Gezin haritasının en üstünde /karsilastirma', () => {
 // E dalgası e-karsilastirma (2 Eki · B34): sayfa durağan üreticiyle basılır (kur_tek_kars.py yeniden yazıldı; eski seçicili üretici
 //   .onceki-20261002-e). Çekim kaydı tools/kur/kars-duragan.json; ayrıntılı kapılar test/kars-duragan.test.mjs.
 test('S10 karşılaştırma sayfası: üretici sınaması yeşil, her hücre görsel ya da ████ + sebep', () => {
-  assert.ok(existsSync(path.join(KOK, eski('karsilastirma/index.html'))));
+  assert.ok(existsSync(path.join(KOK, k22Eski('karsilastirma/index.html'))));
   const r = spawnSync('python3', ['tools/kur/kur_tek_kars.py', '--sina'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const v = JSON.parse(oku('tools/kur/kars-duragan.json'));
   const bos = v.gorsel.filter((g) => !g.dosya && !g.sebep);
   assert.equal(bos.length, 0);
-  const kayip = v.gorsel.filter((g) => g.dosya && !existsSync(path.join(KOK, eski(g.dosya))));
+  const kayip = v.gorsel.filter((g) => g.dosya && !existsSync(path.join(KOK, k22Eski(g.dosya))));
   assert.deepEqual(kayip.map((g) => g.dosya), []);
   const h = oku('karsilastirma/index.html');
   assert.equal(h, h.replace('—', ''), 'em dash 0');

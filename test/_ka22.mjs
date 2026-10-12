@@ -12,3 +12,6 @@ export const eski = (rel) => (ESKI.has(rel) ? 'old/' + rel : rel);
 import { existsSync } from 'node:fs';
 export const yeni = (rel) => H.yeni[rel] || (/\.html$/.test(rel) && !rel.endsWith('index.html') && !existsSync(path.join(KOK, rel)) && existsSync(path.join(KOK, rel.slice(0, -5), 'index.html')) ? rel.slice(0, -5) + '/index.html' : rel);
 export const TASINAN = [...ESKI];
+// testlerde yerel 'eski'/'yeni' adları çok: çağrılar bu adlarla yapılır
+export const k22Eski = eski;
+export const k22Yeni = yeni;

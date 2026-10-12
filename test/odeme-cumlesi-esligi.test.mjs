@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOSYA = ['kosullar.html', 'kvkk.html', 'yatirimci.html', 'app/uygulama/index.html'];
@@ -100,7 +100,7 @@ function denetle(d) {
   return sorun;
 }
 
-const TEMIZ = Object.fromEntries(DOSYA.map((f) => [f, readFileSync(path.join(KOK, yeni(f)), 'utf8')]));
+const TEMIZ = Object.fromEntries(DOSYA.map((f) => [f, readFileSync(path.join(KOK, k22Yeni(f)), 'utf8')]));
 const kopya = () => ({ ...TEMIZ });
 const kaynakCumle = () => adaylar(gorunur(TEMIZ['kosullar.html']), SINIR)[0];
 

@@ -12,10 +12,10 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (y) => readFileSync(path.join(KOK, eski(y)), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Eski(y)), 'utf8');
 const SAYFA = {
   '/supervise/pilot': { dosya: 'supervise/pilot/index.html', robots: 'noindex,follow' },
   '/geo': { dosya: 'geo/index.html', robots: 'index,follow' },
@@ -69,7 +69,7 @@ function coz(cfg, dosyalar, yol) {
 function yayin() {
   const out = new Set();
   const gez = (rel) => {
-    const tam = path.join(KOK, eski(rel));
+    const tam = path.join(KOK, k22Eski(rel));
     if (statSync(tam).isDirectory()) { for (const a of readdirSync(tam)) gez(path.join(rel, a)); return; }
     out.add(rel.split(path.sep).join('/'));
   };
@@ -162,7 +162,7 @@ test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının heps
   const g = gorunen(h);
   assert.ok(g.includes('pilot yazılı onayınızı bekliyor') && g.includes('bugün hiçbir adım başlamadı'));
   assert.equal((g.match(/başlamadı/g) || []).length >= 3, true, 'üç adımın durumu');
-  for (const s of readdirSync(path.join(KOK, eski('supervise'), 'pilot', 'prototip'))) {
+  for (const s of readdirSync(path.join(KOK, k22Eski('supervise'), 'pilot', 'prototip'))) {
     const adres = '/supervise/pilot/prototip' + (s === 'index.html' ? '' : '/' + s.replace(/\.html$/, ''));
     assert.ok(h.includes(`href="${adres}"`), `prototip bağlantısı yok: ${adres}`);
   }
@@ -186,18 +186,18 @@ test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının heps
 // o dosyada düzeltildi (test/supervise-celiski.test.mjs).
 
 test('üretici: kur_vaka --dizin-sina kırmızı/yeşil geçer', () => {
-  const r = spawnSync('python3', [path.join(KOK, eski('tools'), 'kur', 'kur_vaka.py'), '--dizin-sina'], { encoding: 'utf8' });
+  const r = spawnSync('python3', [path.join(KOK, k22Eski('tools'), 'kur', 'kur_vaka.py'), '--dizin-sina'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
 test('/vaka ve /geo taze basıma bayt eşit', { skip: !existsSync(path.join(OLCUM_KOK, 'Bilinc')) && 'ölçüm kökü yok (kimlik sözlüğü/künye)' }, () => {
   const t = mkdtempSync(path.join(os.tmpdir(), 'pzt-'));
   try {
-    const r = spawnSync('python3', [path.join(KOK, eski('tools'), 'kur', 'kur_vaka.py'), '--dizin'], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
+    const r = spawnSync('python3', [path.join(KOK, k22Eski('tools'), 'kur', 'kur_vaka.py'), '--dizin'], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     // PR #130 onarım 5: basım zinciri kur_vaka'dan sonra kur_cerceve'nin son adımlarını da koşturur (b164f78b, Aşama 1b: Kaynak İzi
     // adı + görünür "müşteri" 0). Taze basım = aynı iki adım, aynı işlevlerle, geçici hedefte (kur_vaka'nın yazdığı sitemap.xml ile).
-    const s = spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(path.join(KOK, eski('tools'), 'kur'))})
+    const s = spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(path.join(KOK, k22Eski('tools'), 'kur'))})
 import kur_cerceve as c
 print(c.iz_ad_adimi()); print(c.musteri_adimi())`], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
     assert.equal(s.status, 0, s.stdout + s.stderr);
@@ -208,7 +208,7 @@ print(c.iz_ad_adimi()); print(c.musteri_adimi())`], { encoding: 'utf8', env: { .
 test('/supervise/pilot taze basıma bayt eşit', { skip: !GIRDI_VAR && 'ölçüm dosyası ya da müşteri kaydı yok' }, () => {
   const t = mkdtempSync(path.join(os.tmpdir(), 'pzt-p-'));
   try {
-    const r = spawnSync('python3', [path.join(KOK, eski('tools'), 'kur', 'kur_prototip.py')], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
+    const r = spawnSync('python3', [path.join(KOK, k22Eski('tools'), 'kur', 'kur_prototip.py')], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.equal(readFileSync(path.join(t, 'supervise', 'pilot', 'index.html'), 'utf8'), oku('supervise/pilot/index.html'));
   } finally { rmSync(t, { recursive: true, force: true }); }

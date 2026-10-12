@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // RECLA_SINA_KOK: başka bir basım kökünü (robots.html · robots/kadro/index.html · tools/kur/envanter-son.json) denetle
@@ -401,7 +401,7 @@ test('kırmızı: büyük söz (empire) sayfaya düşerse durur', () => {
 
 // Sözlükteki düz kesme (denetçi 20260926-195327-pr73: EN'de hizmet bölümleri ve rol dökümü 31 yerde düz ' taşıyordu, görünür
 // metin taramasına görünmüyordu: dizgeler data-i18n ile JS'ten basılıyor). Tek istisna kilitli ipucu cümlesi (ipucu.py IZ_NASIL_*).
-const IPUCU = readFileSync(path.join(KOK, eski('tools/kur/ipucu.py')), 'utf8');
+const IPUCU = readFileSync(path.join(KOK, k22Eski('tools/kur/ipucu.py')), 'utf8');
 const IZ_NASIL = ['IZ_NASIL_TR', 'IZ_NASIL_EN'].map((ad) => {
   const m = IPUCU.match(new RegExp(`^${ad} = "([^"]*)" % (IPUCU_\\w+)`, 'm'));
   const ip = IPUCU.match(new RegExp(`^${m[2]} = "([^"]*)"`, 'm'));

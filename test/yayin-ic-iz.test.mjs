@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = process.env.TEK_KOK || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DISARI = /^(tools|test|docs|n8n|n8n-workflows|supabase|infra|outputs|wa-worker|geo\/system-builder|\.github|\.git|node_modules|palet|pb)(\/|$)/;   // B31: api/ dağıtılıyor, taranır · B34: /karsilastirma yayında, taranır · palet/ pb/ .vercelignore'da (tek-son)
@@ -19,8 +19,8 @@ const UZANTI = /\.(html|js|css|json|xml|txt|webmanifest)$/;
 function yayin() {
   const out = [];
   (function gez(d) {
-    for (const ad of readdirSync(path.join(KOK, yeni(d)))) {
-      const rel = d ? `${d}/${ad}` : ad, tam = path.join(KOK, yeni(rel));
+    for (const ad of readdirSync(path.join(KOK, k22Yeni(d)))) {
+      const rel = d ? `${d}/${ad}` : ad, tam = path.join(KOK, k22Yeni(rel));
       if (DISARI.test(rel) && rel !== 'tools') continue;
       if (statSync(tam).isDirectory()) { if (rel === 'tools') { const k = 'tools/kur/kimlikler3.js'; out.push(k); continue; } gez(rel); }
       else if (UZANTI.test(ad) && !(d === '' && ad.endsWith('.md'))) out.push(rel);
@@ -30,7 +30,7 @@ function yayin() {
 }
 const alintisiz = (s) => s.replace(/<span class="m-ham">[^<]*<\/span>|<q[\s>][\s\S]*?<\/q>|<blockquote[\s>][\s\S]*?<\/blockquote>/g, '');
 
-export function iz(dosyalar = yayin(), oku = (r) => readFileSync(path.join(KOK, yeni(r)), 'utf8')) {
+export function iz(dosyalar = yayin(), oku = (r) => readFileSync(path.join(KOK, k22Yeni(r)), 'utf8')) {
   const s = [];
   for (const r of dosyalar) {
     const t = alintisiz(oku(r));
@@ -60,7 +60,7 @@ test('yayın: iç yol · Recla Move · aylık bakım · lider robot 0 (ölçüm 
 
 // B21 (şef [87765c]): ortak üretici blokları (pb2 baş betiği · <script id="pb2-site-js">) yayında iç yorum taşımaz: kod satırı sonundaki
 //   "; // C2 onarım 1 · Y4 …" biçimi 0 (kaynakta tools/kur/pb2_*.src.js yorum kalır; süzgeç kur_pb_v2.yorumsuz_js).
-export function ortakYorum(dosyalar = yayin().filter((r) => r.endsWith('.html')), oku = (r) => readFileSync(path.join(KOK, yeni(r)), 'utf8')) {
+export function ortakYorum(dosyalar = yayin().filter((r) => r.endsWith('.html')), oku = (r) => readFileSync(path.join(KOK, k22Yeni(r)), 'utf8')) {
   const s = [];
   for (const r of dosyalar) {
     const h = oku(r);
@@ -117,7 +117,7 @@ function hareketMetni(r, t) {
   const deger = [...g.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
   return { metin: coz(g.replace(/<[^>]+>/g, ' ') + '\n' + deger.join('\n')), pr: 0 };
 }
-export function hareketIz(dosyalar = yayin().filter((r) => HAREKET.test(r)), oku = (r) => readFileSync(path.join(KOK, yeni(r)), 'utf8')) {
+export function hareketIz(dosyalar = yayin().filter((r) => HAREKET.test(r)), oku = (r) => readFileSync(path.join(KOK, k22Yeni(r)), 'utf8')) {
   const s = [];
   for (const r of dosyalar) {
     const { metin, pr } = hareketMetni(r, oku(r));
@@ -175,7 +175,7 @@ test('kırmızı · hareket kaydı: şef · kullanıcı sözü · oturum numaras
 //   dışı metni + gün paketlerinin metin alanları. Ekten bağımsız gövde aranır ("fişleriyse" de sayılır); "afiş" · "fişek" sayılmaz.
 //   Ölçülmüş sorgu ve alıntı (span.m-ham · <q> · <blockquote>) içindeki birebir söz sayılmaz (kullanıcının “fişi uygula” sözü gibi).
 const IC_TERIM = /(?<![\p{L}])(?:[Ff]iş(?!ek|e?k\p{Ll})|FİŞ|[Bb]aşsız)|[İi]şçi oturum|[Ee]ylem defter/gu;
-export function icTerim(dosyalar = yayin().filter((r) => r.endsWith('.html') || HAREKET.test(r)), oku = (r) => readFileSync(path.join(KOK, yeni(r)), 'utf8')) {
+export function icTerim(dosyalar = yayin().filter((r) => r.endsWith('.html') || HAREKET.test(r)), oku = (r) => readFileSync(path.join(KOK, k22Yeni(r)), 'utf8')) {
   const s = [];
   for (const r of dosyalar) {
     const t = oku(r);
@@ -207,7 +207,7 @@ test('kırmızı · B52: ekli ve büyük harfli iç terim yakalanır; afiş, fi�
 //   Ayrı dallarda kapanan sayfalar (zincir · karsilastirma · teshis/takip) AYRI_DAL listesinde: o dallar kur_kelime --bas koşunca listeden çıkar.
 const AYRI_DAL = /^app\//;   // e-kucuk-sayfa ve e-zincir-menu birleşti: karsilastirma · teshis/takip · satin-al · zincir taranır
 const PROTO = /(?<![\p{L}\p{N}_/.\-])(?:Prototip|prototip|PROTOT[İI]P)\p{Ll}*(?![\p{L}\p{N}_/\-]|\.[A-Za-z])/gu;
-export function protoIz(dosyalar = yayin().filter((r) => !AYRI_DAL.test(r) && (r.endsWith('.html') || HAREKET.test(r))), oku = (r) => readFileSync(path.join(KOK, yeni(r)), 'utf8')) {
+export function protoIz(dosyalar = yayin().filter((r) => !AYRI_DAL.test(r) && (r.endsWith('.html') || HAREKET.test(r))), oku = (r) => readFileSync(path.join(KOK, k22Yeni(r)), 'utf8')) {
   const s = [];
   for (const r of dosyalar) {
     const t = oku(r);
@@ -238,7 +238,7 @@ test('kırmızı · B57-2: ekli ve büyük harfli "prototip" yakalanır; yol, ko
 //   (betik/stil/yorum dışı + title/aria/alt/placeholder/content + TR/EN sözlükleri) "ders" sözcüğü ve ekleri 0. Ayrık dal sayfaları AYRI_DAL'da.
 //   Türkçe sözde \b YOK (CLAUDE.md §1): harf olmayan önce/sonra.
 const DERS = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])[Dd]ers(?:i|in|e|te|ten|ler|leri|lerin|lerinden|lerde|lerden|leriyle|iyle|inde|inden|lik)?(?![A-Za-zÇĞİÖŞÜçğıöşü])/g;
-export function dersSay(dosyalar = yayin().filter((r) => r.endsWith('.html') && !AYRI_DAL.test(r)), oku = (r) => readFileSync(path.join(KOK, yeni(r)), 'utf8')) {
+export function dersSay(dosyalar = yayin().filter((r) => r.endsWith('.html') && !AYRI_DAL.test(r)), oku = (r) => readFileSync(path.join(KOK, k22Yeni(r)), 'utf8')) {
   const out = [];
   for (const r of dosyalar) {
     const s = oku(r);
@@ -269,7 +269,7 @@ test('B61 · kırmızı: "ders" geçen görünür metin, nitelik ve sözlük yak
 const KAMPUS_AYRI = /^app\/uygulama\//;   // e-zincir-menu birleşti: zincir de taranır · tek tam: canlı uygulama kopyası, S4 'select system' alan adları (03-ANAYASA.md:12)
 const KAMPUS_DIS_AD = ['AI Automation Agency'];
 const KAMPUS = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:Strategic Marketing|AI Automation|Business Mastery|Profit Systems|Crypto Altcoins|Trading Campus|Self Improvement|Health (?:&amp;|&|and) Fitness|Social Media|Crypto Investing|AI Creative|Ecommerce)(?![A-Za-zÇĞİÖŞÜçğıöşü])/g;
-export function kampusSay(dosyalar = [...yayin().filter((r) => r.endsWith('.html') && !KAMPUS_AYRI.test(r)), 'app/runkeyboard/veri.json'], oku = (r) => readFileSync(path.join(KOK, yeni(r)), 'utf8')) {
+export function kampusSay(dosyalar = [...yayin().filter((r) => r.endsWith('.html') && !KAMPUS_AYRI.test(r)), 'app/runkeyboard/veri.json'], oku = (r) => readFileSync(path.join(KOK, k22Yeni(r)), 'utf8')) {
   const out = [];
   for (const r of dosyalar) {
     let s = oku(r);

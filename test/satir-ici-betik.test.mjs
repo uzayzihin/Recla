@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 import vm from 'node:vm';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GECICI = mkdtempSync(path.join(os.tmpdir(), 'satir-ici-betik-'));
@@ -57,7 +57,7 @@ test('depodaki her .html: satır içi JS betikleri derlenir (kırık 0)', () => 
   let toplam = 0;
   const sorun = [];
   for (const f of dosyalar) {
-    const s = readFileSync(path.join(KOK, eski(f)), 'utf8');
+    const s = readFileSync(path.join(KOK, k22Eski(f)), 'utf8');
     toplam += betikler(s).length;
     for (const [i, h] of kiriklar(s)) sorun.push(`${f} #${i}: ${h}`);
   }
@@ -66,7 +66,7 @@ test('depodaki her .html: satır içi JS betikleri derlenir (kırık 0)', () => 
 });
 
 test('kırmızı: dffe987f /yatirimci ders() satırı (data-k içinde kaçışsız tırnak) kapıda düşer', () => {
-  const s = readFileSync(path.join(KOK, eski('yatirimci.html')), 'utf8');
+  const s = readFileSync(path.join(KOK, k22Eski('yatirimci.html')), 'utf8');
   const iyi = s.match(/function ders\(k\) \{[^\n]*\}/);
   assert.ok(iyi, 'ders() satırı bulunamadı: kırmızı kurulamadı');
   assert.deepEqual(kiriklar(s), []);

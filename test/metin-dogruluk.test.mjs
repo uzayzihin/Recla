@@ -8,10 +8,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (y) => readFileSync(path.join(KOK, yeni(y)), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Yeni(y)), 'utf8');
 const SAYFA10 = ['index.html', 'app/index.html', 'robots.html', 'hakkimizda.html', 'vaka/index.html', 'iletisim.html',
   'yatirimci.html', 'geo/index.html', 'cevaplar.html', 'beyin/index.html'];
 const gorunen = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '\n')
@@ -49,9 +49,9 @@ test('yeşil: ana sayfa · /yatirimci · /robots denetçi sayısı envanterle ay
 });
 test('kırmızı: tek sayfada elle yazılmış ayrı sayı → denetçi kapısı durur', () => {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'denetci-'));
-  for (const f of ['index.html', 'yatirimci.html', 'robots.html']) copyFileSync(path.join(KOK, yeni(f)), path.join(tmp, f));
+  for (const f of ['index.html', 'yatirimci.html', 'robots.html']) copyFileSync(path.join(KOK, k22Yeni(f)), path.join(tmp, f));
   // tek tam: canlı günlük biçimli rozet satırı envanter biçimli YANLIŞ sayıyla değiştirilir (elle yazılmış ayrı sayı)
-  const n = JSON.parse(readFileSync(path.join(KOK, yeni('tools/kur/envanter-son.json')), 'utf8')).ek.find((e) => e.id === 'kanit').parca.find((p) => p.id === 'hukum').sayi;
+  const n = JSON.parse(readFileSync(path.join(KOK, k22Yeni('tools/kur/envanter-son.json')), 'utf8')).ek.find((e) => e.id === 'kanit').parca.find((p) => p.id === 'hukum').sayi;
   const y0 = readFileSync(path.join(tmp, 'yatirimci.html'), 'utf8');
   const y = /sayımı: \d+ kontrol/.test(y0) ? y0.replace(/sayımı: (\d+) kontrol/, (m, d) => `sayımı: ${+d + 31} kontrol`)
     : y0.replace(/\d+ hükümden \d+'\S+ geçti \(\d+ [A-ZÇĞİÖŞÜ][a-zçğıöşü]{2} \d\d:\d\d\)/, `30 Eyl 14:07 sayımı: ${n + 31} kontrol`);
@@ -65,10 +65,10 @@ test('kırmızı: tek sayfada elle yazılmış ayrı sayı → denetçi kapısı
 // 3 · "The Run Keyboard" (kullanıcının özel adı, çevrilmez) · ayrı dallara verilen app alt klasörleri taranmaz
 const YAYIN_DISI = /^(\.git|node_modules|tools|test|docs|outputs|_eski|_onceki)(\/|$)|^app\/(mentor|runkeyboard|hesaplar|moduller)\//;
 function htmlListe(d = '', out = []) {
-  for (const a of readdirSync(path.join(KOK, yeni(d)))) {
+  for (const a of readdirSync(path.join(KOK, k22Yeni(d)))) {
     const r = d ? `${d}/${a}` : a;
     if (YAYIN_DISI.test(r)) continue;
-    const st = statSync(path.join(KOK, yeni(r)));
+    const st = statSync(path.join(KOK, k22Yeni(r)));
     if (st.isDirectory()) htmlListe(r, out); else if (r.endsWith('.html')) out.push(r);
   }
   return out;

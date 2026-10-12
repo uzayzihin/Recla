@@ -22,14 +22,14 @@ const SAYFALAR = ['zincir/pcssoft/index.html', 'zincir/cryptohighway/index.html'
   'zincir/pcssoft/marka/index.html', 'zincir/cryptohighway/marka/index.html', 'zincir/uzayzihin/marka/index.html', 'zincir/uzayzihin/hikaye/index.html',
   'zincir/cryptohighway/mentor/index.html'];   // K11: CH mentor da iş ortağı sayfası (kabuksuz)
 const RECLA_SAYFA = ['zincir/index.html'];
-const zincirHtml = (d = 'zincir') => readdirSync(path.join(KOK, eski(d)), { withFileTypes: true })
+const zincirHtml = (d = 'zincir') => readdirSync(path.join(KOK, k22Eski(d)), { withFileTypes: true })
   .flatMap((e) => e.isDirectory() ? zincirHtml(`${d}/${e.name}`) : e.name.endsWith('.html') ? [`${d}/${e.name}`] : []);
 const BAS = '<!--rc-proto-->', SON = '<!--/rc-proto-->';
 const BAS_YER = '<header class="ust ust-menu pb2-yer" aria-label="Recla"></header>';
 const SERIT = '<script src="/prototip/serit.js" defer></script>';
 const BB = /<style id="bb-css">[\s\S]*?<\/style><script>\(function\(\)\{try\{var d=document,y=location\.pathname[\s\S]*?<\/script><script src="\/prototip\/beyin-katman\.js" defer><\/script>/;
 
-const oku = (r) => readFileSync(path.join(KOK, eski(r)), 'utf8');
+const oku = (r) => readFileSync(path.join(KOK, k22Eski(r)), 'utf8');
 const hk = oku('hakkimizda.html');
 const ORTAK = hk.slice(hk.indexOf(BAS), hk.indexOf(SON) + SON.length);
 const MENU_BLOK = ORTAK.replace(SERIT, '').replace(BB, '');
@@ -67,7 +67,7 @@ const KAPI = ['kabukYok', 'katmanYok', 'prototip', 'ders', 'musteri', 'noindex',
 //   100'e") uyarı değildir → uyarı kapısı not kutusu (role="note") + görünür "prototip". serit.js bu yollarda şerit basmaz (PROTO yalnız /pb ·
 //   /karsilastirma; tarayıcı ölçümü plan-anlik/20261002-E-ZINCIR-MENU/serit.mjs, kırmızı /pb'de şerit görünür).
 const notlar = (s) => [...s.matchAll(/<(p|div)\b[^>]*role="note"[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => gorunur(m[2]));
-const SERIT_JS = readFileSync(path.join(KOK, eski('prototip/serit.js')), 'utf8');
+const SERIT_JS = readFileSync(path.join(KOK, k22Eski('prototip/serit.js')), 'utf8');
 const reclaDenetim = (s) => {
   const d = denetim(s);
   return {
@@ -200,7 +200,7 @@ print('ok')`;
 //   Yeşil: yeni üreticiler + zincir adımları sonrası değişen 0. Kırmızı: taban (URETICI_TABAN) üreticileri aynı sayfaları farklı basar.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 const URETICI_TABAN = process.env.URETICI_TABAN || '9b576d77';
 const URETICILER = [['tools/kur/kur_zincir_cryptohighway.py'], ['tools/kur/kur_zincir_uzayzihin.py'], ['tools/kur/kur_mentor.py'], ['tools/kur/kur_birlestirici.py', '--zincir-menu']];
 // B63 (3 Eki): görünür kampüs adı ortak kelime katmanında (kur_kelime --bas → kur_kampus); birleşik zincirde EN'den önce koşar
@@ -270,7 +270,7 @@ const gitOku = (sha, r) => { try { return execFileSync('git', ['show', `${sha}:$
 const sayfaDegisken = (html) => [...new Set([...[...html.replace(/<!--rc-proto-->[\s\S]*?<!--\/rc-proto-->/, '').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
   .map((m) => m[1]).join(' ').matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))];
 async function renkOlc(isler) {  // isler: [[anahtar, yol, html, değişkenler]] → { anahtar: { light, dark } }
-  let srvMod; try { srvMod = await import(path.join(KOK, eski('tools/kur/tek_fark/srv.mjs'))); } catch { return null; }
+  let srvMod; try { srvMod = await import(path.join(KOK, k22Eski('tools/kur/tek_fark/srv.mjs'))); } catch { return null; }
   const { srv, U } = await srvMod.sunucu(); const b = await srvMod.chromium.launch({ headless: true }); const out = {};
   try {
     for (const [k, yol, html, adlar] of isler) for (const tema of ['light', 'dark']) {

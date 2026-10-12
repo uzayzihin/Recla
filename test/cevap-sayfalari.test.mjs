@@ -28,11 +28,11 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
-const oku = (y) => readFileSync(path.join(KOK, yeni(y)), 'utf8');   // KA22: canlı adresin bugünkü dosyası (kök = magician)
+const oku = (y) => readFileSync(path.join(KOK, k22Yeni(y)), 'utf8');   // KA22: canlı adresin bugünkü dosyası (kök = magician)
 const SITE = 'https://recla.app';
 
 const cozVarlik = (s) => s.replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<')
@@ -83,7 +83,7 @@ test('23 cevap sayfası (12 hedef + 11 ek) + dizin + vaka: site haritasında ve 
   }
   const haritaCevap = Object.keys(HARITA).filter((u) => u.startsWith(`${SITE}/cevap/`));
   assert.equal(haritaCevap.length, CEVAP.length, `site haritasında ${CEVAP.length} cevap adresi`);
-  for (const u of haritaCevap) assert.ok(existsSync(path.join(KOK, yeni(`cevap/${u.split('/').pop()}.html`))), `${u} dosyası yok`);
+  for (const u of haritaCevap) assert.ok(existsSync(path.join(KOK, k22Yeni(`cevap/${u.split('/').pop()}.html`))), `${u} dosyası yok`);
   assert.ok(/## Cevaplar\n/.test(LLMS), "llms.txt '## Cevaplar' bölümü");
 });
 

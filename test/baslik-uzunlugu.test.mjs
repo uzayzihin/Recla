@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASLIK = [50, 60];
@@ -50,9 +50,9 @@ function dosya(loc) {
   const u = new URL(loc);
   if (u.protocol !== 'https:' || u.host !== 'recla.app') return null;
   const y = u.pathname.replace(/^\/+|\/+$/g, '');
-  return (y ? [`${y}.html`, `${y}/index.html`] : ['index.html']).find((f) => existsSync(path.join(KOK, yeni(f)))) ?? null;
+  return (y ? [`${y}.html`, `${y}/index.html`] : ['index.html']).find((f) => existsSync(path.join(KOK, k22Yeni(f)))) ?? null;
 }
-const haritadakiler = () => [...readFileSync(path.join(KOK, yeni('sitemap.xml')), 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)]
+const haritadakiler = () => [...readFileSync(path.join(KOK, k22Yeni('sitemap.xml')), 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)]
   .map((m) => ({ loc: m[1].trim(), dosya: dosya(m[1].trim()) }));
 
 test('site haritasındaki her sayfa ve /randevu: başlık 50-60, açıklama 150-160 (bilinen istisna dışında)', () => {
@@ -61,14 +61,14 @@ test('site haritasındaki her sayfa ve /randevu: başlık 50-60, açıklama 150-
   const yok = liste.filter((x) => !x.dosya).map((x) => x.loc);
   assert.deepEqual(yok, [], 'site haritasında dosyası olmayan adres');
   const hepsi = [...liste.map((x) => x.dosya), ...EK];
-  const s = hepsi.filter((f) => !(f in ISTISNA)).flatMap((f) => sorunlar(f, readFileSync(path.join(KOK, yeni(f)), 'utf8')));
+  const s = hepsi.filter((f) => !(f in ISTISNA)).flatMap((f) => sorunlar(f, readFileSync(path.join(KOK, k22Yeni(f)), 'utf8')));
   assert.deepEqual(s, []);
 });
 
 test('istisna hâlâ gerekli mi (tanı; düşürmez)', (t) => {
   for (const [f, neden] of Object.entries(ISTISNA)) {
-    if (!existsSync(path.join(KOK, yeni(f)))) { t.diagnostic(`${f}: dosya yok, istisna bayat`); continue; }
-    const s = sorunlar(f, readFileSync(path.join(KOK, yeni(f)), 'utf8'));
+    if (!existsSync(path.join(KOK, k22Yeni(f)))) { t.diagnostic(`${f}: dosya yok, istisna bayat`); continue; }
+    const s = sorunlar(f, readFileSync(path.join(KOK, k22Yeni(f)), 'utf8'));
     t.diagnostic(s.length ? `${f}: hâlâ aralık dışı (${s.join(' · ')}) · ${neden}` : `${f}: artık aralıkta, istisna kaldırılabilir`);
   }
 });

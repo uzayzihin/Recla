@@ -18,10 +18,10 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ucretsizSorunlari } from './zincir-vaka.test.mjs';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, yeni(f)), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, k22Yeni(f)), 'utf8');
 const KAYNAK = oku('tools/kur/teshis_metin.py');
 const TR = KAYNAK.match(/^TESHIS_TR = "(.*)"$/m)[1];
 const EN = KAYNAK.match(/^TESHIS_EN = "(.*)"$/m)[1];
@@ -66,12 +66,12 @@ export function yasakSozler(ad, ham) {
     .map((m) => `${ad}: ${m[0]}`);
 }
 const KAPSAM = [...new Set([...SAYFALAR.map(([f]) => f), 'llms.txt', 'cevaplar.html', 'kosullar.html', 'isletme-test.html',
-  ...readdirSync(path.join(KOK, yeni('cevap'))).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`),
-  'vaka/index.html', ...readdirSync(path.join(KOK, yeni('vaka')), { withFileTypes: true }).filter((d) => d.isDirectory())
-    .map((d) => `vaka/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, yeni(f)))),
+  ...readdirSync(path.join(KOK, k22Yeni('cevap'))).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`),
+  'vaka/index.html', ...readdirSync(path.join(KOK, k22Yeni('vaka')), { withFileTypes: true }).filter((d) => d.isDirectory())
+    .map((d) => `vaka/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, k22Yeni(f)))),
   // Denetçi #122 E1 (29 Eyl 22:4x): /p/recla "ilk proje bu yüzden ücretsiz" taşıyordu, kapsamda değildi.
-  ...readdirSync(path.join(KOK, yeni('p')), { withFileTypes: true }).filter((d) => d.isDirectory())
-    .map((d) => `p/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, yeni(f)))),
+  ...readdirSync(path.join(KOK, k22Yeni('p')), { withFileTypes: true }).filter((d) => d.isDirectory())
+    .map((d) => `p/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, k22Yeni(f)))),
   'n8n-workflows/isletme-tanisi.json', 'n8n-workflows/teshis-formu.json', 'tools/kur/kutu.js', 'tools/kur/canli2.js'])];
 
 export function cumleSorunlari(ad, ham, enAz, en) {
@@ -159,7 +159,7 @@ test('2 · kırmızı örnekler: yasak söz, eksik cümle, eski paket geri gelir
 });
 
 test('araç: teshis_metin --sina yeşil, --say sorun 0 (cevap kaynağı ve basılı sayfa)', () => {
-  const py = (a) => spawnSync('python3', [path.join(KOK, yeni('tools'), 'kur', 'teshis_metin.py'), a], { cwd: KOK, encoding: 'utf8' });
+  const py = (a) => spawnSync('python3', [path.join(KOK, k22Yeni('tools'), 'kur', 'teshis_metin.py'), a], { cwd: KOK, encoding: 'utf8' });
   const s = py('--sina');
   assert.equal(s.status, 0, s.stdout + s.stderr);
   assert.match(s.stdout, /hata 0/);

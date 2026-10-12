@@ -21,10 +21,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (y) => readFileSync(path.join(KOK, yeni(y)), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Yeni(y)), 'utf8');
 const ADLI = '/vaka/supervise-geo';
 const ADLI_DOSYA = 'vaka/supervise-geo/index.html';
 const ADSIZ = '/vaka/danismanlik-gorunurluk';
@@ -100,15 +100,15 @@ const METIN = /\.(html|txt|xml|json|webmanifest|js|css|md)$/;
 function yayinDosyalari() {
   const out = new Map();
   const gez = (rel) => {
-    const tam = path.join(KOK, yeni(rel));
+    const tam = path.join(KOK, k22Yeni(rel));
     if (statSync(tam).isDirectory()) { for (const a of readdirSync(tam)) gez(path.join(rel, a)); return; }
     if (METIN.test(rel)) out.set(rel.split(path.sep).join('/'), readFileSync(tam, 'utf8'));
   };
   for (const a of readdirSync(KOK)) {
-    const tam = path.join(KOK, yeni(a));
+    const tam = path.join(KOK, k22Yeni(a));
     if (statSync(tam).isFile() && /\.(html|txt|xml|webmanifest|js)$/.test(a)) gez(a);
   }
-  for (const d of YAYIN_DIZIN) if (existsSync(path.join(KOK, yeni(d)))) gez(d);
+  for (const d of YAYIN_DIZIN) if (existsSync(path.join(KOK, k22Yeni(d)))) gez(d);
   return out;
 }
 
@@ -161,7 +161,7 @@ function depo() {
     cfg: JSON.parse(oku('vercel.json')),
     sitemap: oku('sitemap.xml'),
     llms: oku('llms.txt'),
-    adli: existsSync(path.join(KOK, yeni(ADLI_DOSYA))) ? oku(ADLI_DOSYA) : null,
+    adli: existsSync(path.join(KOK, k22Yeni(ADLI_DOSYA))) ? oku(ADLI_DOSYA) : null,
     yayin,
   };
 }

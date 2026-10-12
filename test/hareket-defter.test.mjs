@@ -66,7 +66,7 @@ test('5 · kırmızı: betik açıklamasız satırda adım türünü bir kez yaz
 
 // 6 · canlılık DAVRANIŞI (denetçi 3. tur: önceki testler yalnız metin eşliyordu). Betik node:vm içinde sahte DOM'la koşar.
 import vm from 'node:vm';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 function durumKos({ sonTurDk, istemciKaymaSa = 0, baglanti = true }) {
   const el = {};
   const yap = (sel) => (el[sel] ||= { innerHTML: '', hidden: false, querySelectorAll: () => [], setAttribute() {}, getAttribute: () => null });

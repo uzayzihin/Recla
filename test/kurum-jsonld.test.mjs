@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KURUM = 'https://recla.app/#kurum';
@@ -108,12 +108,12 @@ export function sorunlar(ad, html, gorunen = {}) {
   return s;
 }
 
-const oku = (f) => readFileSync(path.join(KOK, yeni(f)), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, k22Yeni(f)), 'utf8');
 const GORUNEN = { 'index.html': gorunur(oku('index.html')), 'robots.html': gorunur(oku('robots.html')),
   'cevap/musteri-kacagi-teshisi.html': gorunur(oku('cevap/musteri-kacagi-teshisi.html')) };
 
 test('her sayfada #kurum = PCS Yazılım (Organization), içinde #marka = Recla (Brand); başvurular çözülür', () => {
-  const eksik = SAYFALAR.filter((f) => !existsSync(path.join(KOK, yeni(f))));
+  const eksik = SAYFALAR.filter((f) => !existsSync(path.join(KOK, k22Yeni(f))));
   assert.deepEqual(eksik, [], 'sayfa dosyası yok');
   assert.deepEqual(SAYFALAR.flatMap((f) => sorunlar(f, oku(f), GORUNEN)), []);
 });
@@ -129,7 +129,7 @@ test('knowsAbout: her değerin kaynak cümlesi sitede görünür (tanımlı olma
 
 test('istisna hâlâ gerekli mi (tanı; düşürmez)', (t) => {
   for (const [f, neden] of Object.entries(ISTISNA)) {
-    if (!existsSync(path.join(KOK, yeni(f)))) { t.diagnostic(`${f}: dosya yok`); continue; }
+    if (!existsSync(path.join(KOK, k22Yeni(f)))) { t.diagnostic(`${f}: dosya yok`); continue; }
     const s = sorunlar(f, oku(f), GORUNEN);
     t.diagnostic(s.length ? `${f}: ${s.length} sorun (${s[0]}) · ${neden}` : `${f}: hizalandı, istisna kaldırılabilir`);
   }

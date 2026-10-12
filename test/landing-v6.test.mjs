@@ -12,10 +12,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { trKatla } from '../supabase/functions/claude-proxy/uyum.js';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SAYFA = readFileSync(path.join(KOK, eski('index.html')), 'utf8');   // KA22: v6 ana sayfa old/'da (kök = magician)
+const SAYFA = readFileSync(path.join(KOK, k22Eski('index.html')), 'utf8');   // KA22: v6 ana sayfa old/'da (kök = magician)
 const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
 
 // v6 2.1 · 04-TEL-CERCEVE-OLCUM §1 "Bölüm sırası" (A1: kanıt hero'nun hemen altında).

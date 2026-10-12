@@ -1072,6 +1072,7 @@ if _kb:
 _yd = _KL.yayin_dosya_sorunlari(os.environ.get("RECLA_HEDEF") or _KS.DEPO, _AD_IGNE, sabit=False)   # sayfa.veri() kökü; llms.txt kur_cevap'ta
 if _yd:
     raise SystemExit("kur_r: yayımlanan dosyada %s. BASILMADI" % _yd[0])
+CIKTI.parent.mkdir(parents=True, exist_ok=True)   # KA22: old/ yoksa aç
 CIKTI.write_text(doc, encoding="utf-8")
 KADRO_CIKTI.parent.mkdir(parents=True, exist_ok=True)
 KADRO_CIKTI.write_text(kdoc, encoding="utf-8")

@@ -13,10 +13,10 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (d) => fs.readFileSync(path.join(KOK, eski(d)), 'utf8');
+const oku = (d) => fs.readFileSync(path.join(KOK, k22Eski(d)), 'utf8');
 const py = (...a) => spawnSync('python3', ['tools/kur/kur_ppb.py', ...a], { cwd: KOK, encoding: 'utf8' });
 
 // basılı sayfadaki anahtar betiği (rc-proto bloğunun ilk <script>'i)
@@ -113,11 +113,11 @@ test('anahtar · /pb karşılaştırma kopyası: PPB basılmaz (PB kendi paletiy
 
 test('bütün basılı sayfalarda anahtar aynı (site türü tek, /app + /pb türü tek)', () => {
   const tur = new Map();
-  const gez = (d) => { for (const a of fs.readdirSync(path.join(KOK, eski(d)), { withFileTypes: true })) {
+  const gez = (d) => { for (const a of fs.readdirSync(path.join(KOK, k22Eski(d)), { withFileTypes: true })) {
     const r = path.join(d, a.name);
     if (a.isDirectory()) { if (!/^(\.git|node_modules|tools|\.claude)$/.test(a.name)) gez(r); continue; }
     if (!r.endsWith('.html')) continue;
-    const s = fs.readFileSync(path.join(KOK, eski(r)), 'utf8'); const m = s.match(/<!--rc-proto--><script>([\s\S]*?)<\/script>/); if (!m) continue;
+    const s = fs.readFileSync(path.join(KOK, k22Eski(r)), 'utf8'); const m = s.match(/<!--rc-proto--><script>([\s\S]*?)<\/script>/); if (!m) continue;
     tur.set(m[1], (tur.get(m[1]) || 0) + 1);
   } };
   gez('.');

@@ -11,10 +11,10 @@ import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, eski(f)), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, k22Eski(f)), 'utf8');
 const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, '').replace(/<style[\s>][\s\S]*?<\/style>/g, '');
 const SINIF = ['H1', 'H3', 'H5', 'H6', 'H4'];
 
@@ -107,7 +107,7 @@ test('robots/hareket: kaynaklı cevap → ek canlı durumdan yazılır (yalnız 
 test('robots.html: örnek portal müşteri portalı sayılmaz (data-demo="1" ayrı), ödeyen müşteri kayıttan', () => {
   // F5 kelime haritası (tools/kur/kur_kelime.py:5-9): basılı satır 'N iş ortağı kaydı · N iş ortağı portalı · … · N ödeyen iş ortağı' (kur_kelime.donustur)
   const s = gorunur(oku('robots.html'));
-  const demo = readdirSync(path.join(KOK, eski('p'))).filter((d) => {
+  const demo = readdirSync(path.join(KOK, k22Eski('p'))).filter((d) => {
     try { return /data-demo="1"/.test(oku(`p/${d}/index.html`)); } catch { return false; }
   }).length;
   assert.ok(demo > 0, 'örnek portal yok: sınama boş geçer');
@@ -121,7 +121,7 @@ test('robots.html: örnek portal müşteri portalı sayılmaz (data-demo="1" ayr
   assert.deepEqual(blok.parca.map((q) => q.id), ['musteri_kaydi', 'portal', 'ornek_portal', 'vaka', 'odeyen']);
   assert.ok(sat.includes(`${demo} örnek portal`), `örnek portal ayrı sayılmıyor: ${sat}`);
   const portal = Number((sat.match(/(\d+) iş ortağı portalı/) || [])[1]);
-  const pDizin = readdirSync(path.join(KOK, eski('p'))).filter((d) => existsSync(path.join(KOK, eski('p'), d, 'index.html'))).length;
+  const pDizin = readdirSync(path.join(KOK, k22Eski('p'))).filter((d) => existsSync(path.join(KOK, k22Eski('p'), d, 'index.html'))).length;
   assert.ok(Number.isInteger(portal) && portal !== pDizin, `müşteri portalı p/ dizin sayısı (${pDizin}): örnekler sayılıyor`);
   assert.match(sat, /(\d+|████) ödeyen iş ortağı/, `ödeyen iş ortağı sayısı yok: ${sat}`);
   // Kartın büyük sayısı müşteri kaydıdır, parçaların toplamı değil ("8" müşteri sanılıyordu)

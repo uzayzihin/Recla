@@ -25,20 +25,20 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, eski(f)), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, k22Eski(f)), 'utf8');
 export const ENV = JSON.parse(oku('tools/kur/envanter-son.json'));
 
 // Taranan dosyalar: yayına çıkan bütün .html ve sayfalara gömülen prototip betikleri. Araç, test ve belge klasörleri dışarıda.
 const DISARI = new Set(['test', 'tools', 'docs', 'infra', 'n8n', 'node_modules', '.git', '.github', '.vercel', 'api', 'supabase']);
 function dosyalar(dizin = '') {
   const out = [];
-  for (const ad of readdirSync(path.join(KOK, eski(dizin)))) {
+  for (const ad of readdirSync(path.join(KOK, k22Eski(dizin)))) {
     const rel = dizin ? `${dizin}/${ad}` : ad;
     if (!dizin && (DISARI.has(ad) || ad.startsWith('design_') || ad.startsWith('.'))) continue;
-    const st = statSync(path.join(KOK, eski(rel)));
+    const st = statSync(path.join(KOK, k22Eski(rel)));
     if (st.isDirectory()) out.push(...dosyalar(rel));
     else if (ad.endsWith('.html') || (rel.startsWith('prototip/') && ad.endsWith('.js'))) out.push(rel);
   }
@@ -72,7 +72,7 @@ const OLCUM = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents'
 export function kaldirilmis(kok = OLCUM) {
   let n = 0;
   for (const alan of KART_BITMIS) {
-    const d = path.join(kok, eski('Bilinc'), 'kartlar', alan);
+    const d = path.join(kok, 'Bilinc', 'kartlar', alan);
     if (!existsSync(d)) return null;
     for (const f of readdirSync(d).filter((x) => x.endsWith('.md'))) {
       const ust = readFileSync(path.join(d, f), 'utf8').split('\n').slice(0, 8).join('\n');
@@ -241,7 +241,7 @@ export function sabit_sorunlari(kaynaklar) {
 
 const DOSYALAR = dosyalar();
 const ICERIK = Object.fromEntries(DOSYALAR.map((f) => [f, oku(f)]));
-const KAYNAK = Object.fromEntries(readdirSync(path.join(KOK, eski('tools/kur'))).filter((f) => f.endsWith('.py'))
+const KAYNAK = Object.fromEntries(readdirSync(path.join(KOK, k22Eski('tools/kur'))).filter((f) => f.endsWith('.py'))
   .map((f) => [`tools/kur/${f}`, oku(`tools/kur/${f}`)]));
 
 test('yeşil: sitedeki her kadro sayısı envanterle birebir, her ölçü en az bir sayfada okunuyor', () => {
@@ -269,7 +269,7 @@ test('yeşil: sayı kutulu sayfa kutuyu 0\'dan saydırmaz (ekranda ara değer yo
 });
 
 test('kırmızı: ortak hareket.js sayma kodu /robots\'a geri dönerse → KALIR', () => {
-  const js = readFileSync(path.join(KOK, eski('tools/kur/hareket.js')), 'utf8');
+  const js = readFileSync(path.join(KOK, k22Eski('tools/kur/hareket.js')), 'utf8');
   assert.ok(js.includes('b.textContent="0"'), 'ortak dosyada sayma kodu yok: kırmızı kurulamadı');
   const d = { 'robots.html': ICERIK['robots.html'] + '<script>' + js + '</script>' };
   assert.deepEqual(sayma_sorunlari(d), ["robots.html: sayı kutusu 0'dan sayılıyor (ara değer paragraftan farklı)"]);
@@ -386,5 +386,5 @@ test('kırmızı: kart sayısı sayfada kayarsa (511 → 512, 508 → 509) ya da
 test('dosya kümesi: taranan sayfalar ana yüzeyleri kapsıyor', () => {
   for (const f of ['index.html', 'robots.html', 'robots/kadro/index.html', 'yatirimci.html', 'hakkimizda.html']) assert.ok(DOSYALAR.includes(f), f);
   assert.ok(!DOSYALAR.some((f) => f.startsWith('test/') || f.startsWith('tools/')));
-  if (existsSync(path.join(KOK, eski('prototip')))) assert.ok(DOSYALAR.some((f) => f.startsWith('prototip/')));
+  if (existsSync(path.join(KOK, k22Eski('prototip')))) assert.ok(DOSYALAR.some((f) => f.startsWith('prototip/')));
 });

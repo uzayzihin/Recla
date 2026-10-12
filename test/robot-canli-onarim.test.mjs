@@ -8,11 +8,11 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const C = require(path.join(KOK, eski('tools/robot/canli/canli.js')));
+const C = require(path.join(KOK, k22Eski('tools/robot/canli/canli.js')));
 const ESKI = {
 "pano": "<p class=\"nabiz\"><span data-canli=\"durum\">akış bağlı değil · basılı görüntü 29 Eyl 20:52:12</span> · <span data-canli=\"cozunurluk\">1 sn’de bir güncellenir</span> · <span data-i18n=\"k525\">gecikme (olay → bu ekran): </span><span data-canli=\"gecikme\">henüz ölçülmedi</span></p><div class=\"kp\"><div class=\"pt\" data-olcum=\"2026-09-29T20:52:12+03:00\" data-kaynak=\"dokum\"><b><b data-canli=\"kosan-toplam\">2</b></b><span><span data-i18n=\"k480\">koşan iş: oturum ve asistan robotu</span></span><small><span data-i18n=\"k481\">ölçüm</span> <time datetime=\"2026-09-29T20:52:12+03:00\" data-canli=\"kosan-olcum\">29 Eyl 20:52:12</time> · <span data-i18n=\"k482\">oturum dökümleri + süreç ölçümü</span></small></div><div class=\"pt\" data-olcum=\"2026-09-29T20:52:12+03:00\" data-kaynak=\"dokum\"><b><b data-canli=\"sayim-onay\">2</b></b><span><span data-i18n=\"k483\">onayını bekleyen</span></span><small><span data-i18n=\"k484\">ölçüm</span> <time datetime=\"2026-09-29T20:52:12+03:00\">29 Eyl 20:52:12</time> · <span data-i18n=\"k485\">oturum dökümleri + süreç ölçümü</span></small></div><div class=\"pt\" data-olcum=\"2026-09-29T20:52:12+03:00\" data-kaynak=\"surec\"><b><b data-canli=\"bosta\">13</b></b><span><span data-i18n=\"k486\">açık ama boşta oturum</span></span><small><span data-i18n=\"k487\">ölçüm</span> <time datetime=\"2026-09-29T20:52:12+03:00\">29 Eyl 20:52:12</time> · <span data-i18n=\"k488\">süreç ölçümü</span></small></div><div class=\"pt\" data-olcum=\"2026-09-29T20:52:12+03:00\" data-kaynak=\"surec\"><b><b>████</b></b><span><span data-i18n=\"k490\">öteki hesabın işi: dökümü okunamaz (izin), yalnız süreci sayılır</span></span><span class=\"pt-ek\"><span data-i18n=\"k489\">süreç: </span><span data-canli=\"oteki-hesap\">31</span></span><small><span data-i18n=\"k491\">ölçüm</span> <time datetime=\"2026-09-29T20:52:12+03:00\">29 Eyl 20:52:12</time> · <span data-i18n=\"k492\">süreç ölçümü</span></small></div><div class=\"pt\" data-olcum=\"2026-09-29T20:52:12+03:00\" data-kaynak=\"dokum_bugun\"><b><b data-canli=\"arac-bugun\">17.297</b></b><span><span data-i18n=\"k493\">bugün araç çağrısı (asistanlar dahil)</span></span><small><span data-i18n=\"k494\">ölçüm</span> <time datetime=\"2026-09-29T20:52:12+03:00\" data-canli=\"bugun-olcum\">29 Eyl 20:52:12</time> · <span data-i18n=\"k495\">bugünün oturum dökümleri</span></small></div><div class=\"pt\" data-olcum=\"2026-09-29T07:59:55+03:00\" data-kaynak=\"sayac\"><b><b>154.520</b></b><span><span data-i18n=\"k496\">toplam hareket: araç çağrısı, 29 Tem tarihinden beri, asla azalmaz</span></span><small><span data-i18n=\"k497\">ölçüm</span> <time datetime=\"2026-09-29T07:59:55+03:00\">29 Eyl 07:59:55</time> · <span data-i18n=\"k498\">asla azalmayan hareket sayacı</span></small></div><div class=\"pt\" data-olcum=\"2026-09-29T20:54:09+03:00\" data-kaynak=\"kadro\"><b><b>18</b></b><span><span data-i18n=\"k499\">kalıcı robot · 129 koşu</span></span><small><span data-i18n=\"k500\">ölçüm</span> <time datetime=\"2026-09-29T20:54:09+03:00\">29 Eyl 20:54:09</time> · <span data-i18n=\"k501\">kadro rol tablosu + iş fişleri</span></small></div><div class=\"pt\" data-olcum=\"2026-09-29T20:54:09+03:00\" data-kaynak=\"kosu\"><b><b>110</b></b><span><span data-i18n=\"k502\">görev bitti · 16 yarım · 1 koşuyordu · 2 beklemede</span></span><small><span data-i18n=\"k503\">ölçüm</span> <time datetime=\"2026-09-29T20:54:09+03:00\">29 Eyl 20:54:09</time> · <span data-i18n=\"k504\">iş fişi ↔ döküm ↔ sonuç raporu</span></small></div><div class=\"pt\" data-olcum=\"2026-09-29T20:52:14+03:00\" data-kaynak=\"sistem\"><b><b>66</b></b><span><span data-i18n=\"k505\">sistem, durumu ölçülen (açık · kurulu · kapalı; emekli sayılmaz)</span></span><small><span data-i18n=\"k506\">ölçüm</span> <time datetime=\"2026-09-29T20:52:14+03:00\">29 Eyl 20:52:14</time> · <span data-i18n=\"k507\">sistem listesi: akış · veritabanı · üretici · zamanlı iş · skill</span></small></div><div class=\"pt\" data-olcum=\"2026-09-29T20:52:12+03:00\" data-kaynak=\"dokum_bugun\"><b><b data-canli=\"bugun-yazilan_mesaj\">64</b></b><span><span data-i18n=\"k508\">The Run Keyboard: bugün yazılan mesaj · çip tıklaması </span></span><span class=\"pt-ek\"><span data-canli=\"bugun-cip_tiklama\">34</span></span><small><span data-i18n=\"k509\">ölçüm</span> <time datetime=\"2026-09-29T20:52:12+03:00\">29 Eyl 20:52:12</time> · <span data-i18n=\"k510\">bugünün oturum dökümleri</span></small></div><div class=\"pt\" data-olcum=\"2026-09-29T20:52:12+03:00\" data-kaynak=\"dokum_defter\"><b><b data-canli=\"bugun-fis_denetimi\">6</b></b><span><span data-i18n=\"k511\">One Key: bugün fiş denetimi · ret · kısıt kapısı · ret · defterde çip · kullanıcı onayı</span></span><span class=\"pt-ek\"><span data-canli=\"bugun-fis_ret\">0</span> · <span data-canli=\"bugun-kisit_kapisi\">10</span> · <span data-canli=\"bugun-kisit_ret\">0</span> · <span data-canli=\"bugun-defter_cip\">37</span> · <span data-canli=\"bugun-defter_kullanici_onayi\">34</span></span><small><span data-i18n=\"k512\">ölçüm</span> <time datetime=\"2026-09-29T20:52:12+03:00\">29 Eyl 20:52:12</time> · <span data-i18n=\"k513\">dökümler + eylem defteri</span></small></div></div><h3 class=\"kp-bas\"><span data-i18n=\"k526\">Koşan işler</span></h3><ul class=\"kosan-liste\" data-canli=\"kosan\">",
 "tepe": "<div><b>0</b><span><span data-i18n=\"k12\">müşteri sonucu</span></span></div>",
@@ -80,13 +80,13 @@ test('KIRMIZI örnek: 30 Eyl canlı sayfası denetimin sayılarını yeniden ür
 });
 
 test('YEŞİL: yeni basımda aynı ölçü 0 (YANLIŞ 0 · KAYNAKSIZ 0 · TANIMSIZ 0 · donuk damga 0)', () => {
-  const y = denetle(kesitler(readFileSync(path.join(KOK, eski('robots.html')), 'utf8')));
+  const y = denetle(kesitler(readFileSync(path.join(KOK, k22Eski('robots.html')), 'utf8')));
   assert.deepEqual({ Y: y.YANLIS, K: y.KAYNAKSIZ, T: y.TANIMSIZ, bagli_degil_ve_1sn: y.bagli_degil_ve_1sn },
     { Y: 0, K: 0, T: 0, bagli_degil_ve_1sn: 0 }, JSON.stringify(y));
 });
 
 test("YEŞİL: yeni basımın kesitleri gerçekten var (ölçü boş kesitle 0 vermesin)", () => {
-  const k = kesitler(readFileSync(path.join(KOK, eski('robots.html')), 'utf8'));
+  const k = kesitler(readFileSync(path.join(KOK, k22Eski('robots.html')), 'utf8'));
   assert.ok(k.pano.includes('<div class="pt"') && (k.pano.match(/<div class="pt"/g) || []).length === 11, 'pano 11 kutu');
   assert.ok(/ödeyen iş ortağı/.test(k.tepe), 'tepe kutusu ölçümden (ödeyen iş ortağı)');
   assert.equal((k.kartlar.match(/\(adı geçmiş:\d+ satırında\)/g) || []).length, (k.kartlar.match(/kaynak: sonuç raporu:\d+/g) || []).length);
@@ -121,7 +121,7 @@ function sahteDom(html) {
 }
 globalThis.document = globalThis.document || { createElement: () => ({ textContent: '' }) };
 
-const YENI_PANO = kesitler(readFileSync(path.join(KOK, eski('robots.html')), 'utf8')).pano;
+const YENI_PANO = kesitler(readFileSync(path.join(KOK, k22Eski('robots.html')), 'utf8')).pano;
 const T0 = Date.UTC(2026, 8, 30, 10, 0, 0);                         // 13:00:00 +03:00
 function nabiz(ek) {
   return Object.assign({ anahtar: 'recla', surum: 1, gonderim: T0 + 3000, z_son: T0 + 2500, aralik_ms: 1000, n: 1, sinif: {}, arac_bugun: 4321,

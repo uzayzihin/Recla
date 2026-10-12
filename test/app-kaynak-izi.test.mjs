@@ -15,14 +15,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripTypeScriptTypes } from 'node:module';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, yeni(f)), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, k22Yeni(f)), 'utf8');
 const APP = oku('app/uygulama/index.html');
 const GOC_AD = 'supabase/migrations/0090_app_kaynak_izi.sql';
 const GOC = oku(GOC_AD);
-const GOCLER = readdirSync(path.join(KOK, yeni('supabase/migrations'))).filter((f) => f.endsWith('.sql')).sort();
+const GOCLER = readdirSync(path.join(KOK, k22Yeni('supabase/migrations'))).filter((f) => f.endsWith('.sql')).sort();
 // Canlıda 0090'dan SONRA numaralı ama ondan ÖNCE uygulanmış göçler (denetçi 3 Eki raporu :7 "0091 canlıda, 0093 canlıda, 0092
 // canlıda değil"). Taban canlının BUGÜNKÜ hâli: 0090'dan önceki hepsi + bunlar. Canlıda olmayan sonrakiler (0092) 0090'dan sonra koşar.
 const CANLI_SONRA = ['0091_robot_canli_nabiz.sql', '0093_gorunum_security_invoker.sql'];
@@ -966,7 +966,7 @@ function n8nDosyalari() {
   const out = [];
   for (const d of ['n8n-workflows', 'n8n-workflows/_eski', 'n8n/workflows']) {
     let adlar = [];
-    try { adlar = readdirSync(path.join(KOK, yeni(d))); } catch { continue; }
+    try { adlar = readdirSync(path.join(KOK, k22Yeni(d))); } catch { continue; }
     adlar.filter((f) => f.endsWith('.json')).sort().forEach((f) => out.push(d + '/' + f));
   }
   return out;

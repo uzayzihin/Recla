@@ -14,10 +14,10 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const VERI = JSON.parse(readFileSync(path.join(KOK, eski('tools/kur/isleyenler.json')), 'utf8'));
+const VERI = JSON.parse(readFileSync(path.join(KOK, k22Eski('tools/kur/isleyenler.json')), 'utf8'));
 const BILINMIYOR = '████';
 const katla = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase();
 
@@ -51,7 +51,7 @@ test('1b · üreticinin kendi kırmızı/yeşil sınaması geçer', () => {
 });
 
 test('2 · depodaki her dış sağlayıcı adresi veri dosyasında karşılanıyor', () => {
-  const metin = TARANAN.flatMap((k) => dosyalar(path.join(KOK, eski(k)))).map((y) => readFileSync(y, 'utf8'));
+  const metin = TARANAN.flatMap((k) => dosyalar(path.join(KOK, k22Eski(k)))).map((y) => readFileSync(y, 'utf8'));
   const bulunan = adresler(metin);
   assert.ok(bulunan.size >= 10, `adres sayısı ${bulunan.size} < 10 (tarama tutmadı, kapı sessiz geçmesin)`);
   assert.deepEqual(karsilanmayan(bulunan, VERI), []);
@@ -62,7 +62,7 @@ test('2b · her işleyenin imzası depoda gerçekten geçiyor ya da kanıtı yaz
 });
 
 test('3 · teşhis formu alanları index.html formuyla aynı', () => {
-  const s = readFileSync(path.join(KOK, eski(VERI.teshis.form.sayfa)), 'utf8');
+  const s = readFileSync(path.join(KOK, k22Eski(VERI.teshis.form.sayfa)), 'utf8');
   const i = s.indexOf(`id="${VERI.teshis.form.form_id}"`);
   assert.ok(i > 0, 'form bulunamadı');
   const govde = s.slice(i, s.indexOf('</form>', i));
@@ -72,7 +72,7 @@ test('3 · teşhis formu alanları index.html formuyla aynı', () => {
 });
 
 test('3b · teşhis kutusu alanları sayfayla aynı', () => {
-  const s = readFileSync(path.join(KOK, eski(VERI.teshis.kutu.sayfa)), 'utf8');
+  const s = readFileSync(path.join(KOK, k22Eski(VERI.teshis.kutu.sayfa)), 'utf8');
   for (const id of Object.keys(VERI.teshis.kutu.alan_idleri)) assert.ok(s.includes(`id="${id}"`), `${id} sayfada yok`);
   const sayfada = new Set([...s.matchAll(/id="(k-[a-z-]+)"/g)].map((m) => m[1]).filter((x) => /isletme|sehir|ad$|eposta|telefon|site/.test(x)));
   assert.deepEqual([...sayfada].sort(), Object.keys(VERI.teshis.kutu.alan_idleri).sort());

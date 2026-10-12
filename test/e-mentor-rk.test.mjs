@@ -8,12 +8,12 @@ import { tmpdir } from 'node:os';
 import { execSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAYFALAR = { mentor: 'app/mentor/index.html', runkeyboard: 'app/runkeyboard/index.html' };
 const TABAN = '7cd1a186';
-const oku = (y) => readFileSync(path.join(KOK, eski(y)), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Eski(y)), 'utf8');
 const taban = (y) => { try { return execSync(`git -C "${KOK}" show ${TABAN}:${y}`, { maxBuffer: 1 << 26 }).toString(); } catch { return null; } };
 const stiller = (html) => [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
 // Seçicinin BÜTÜN kuralları (sonradan gelen ezici kural da görülür); tek gövde isteyen yer birleşik gövdeyi alır, son yazan kazanır.
@@ -92,7 +92,7 @@ test('davranış korunur: Mentor menü/İşler/Onay kimlikleri, Run Keyboard kö
   for (const id of ['menuDugme', 'ekran', 'pencere']) assert.ok(m.includes(`id="${id}"`), 'mentor: ' + id);
   for (const id of ['yan', 'sIsler', 'sOnay', 'robotLogo']) assert.ok(!m.includes(`id="${id}"`), 'mentor gizli kopya: ' + id);
   for (const id of ['kopruPil', 'kopruNokta', 'kopruYazi', 'kopruAc', 'olgu', 'alt', 'tablo', 'iz']) assert.ok(r.includes(`id="${id}"`), 'runkeyboard: ' + id);
-  assert.ok((r.match(/href="\/#teshis-formu"/g) || []).length >= 3);
+  assert.ok((r.match(/href="\/teshis#teshis-formu"/g) || []).length >= 3);   // KA22: form /teshis sayfasında
   assert.match(m, /<title>Recla · Mentor<\/title>/);
 });
 
@@ -101,7 +101,7 @@ const MENTOR_KAYNAK = '/Users/thereader/Documents/$/Robotlar/site/cikti/20261002
 const RK_KAYNAK = '/Users/thereader/Documents/$/Robotlar/site/cikti/20261002-runkeyboard/site/app/runkeyboard/veri.json';
 // Üreticiyi DOSYA YAZMADAN koşturur: mentor() + gizlilik.gizle (bas() ile aynı zincir) ya da uret() → stdout
 function mentorBas(uretici) {
-  const py = `import sys, importlib.util\nsys.path.insert(0, ${JSON.stringify(path.join(KOK, eski('tools/kur')))})\nimport gizlilik\nsp = importlib.util.spec_from_file_location('u', ${JSON.stringify(uretici)})\nu = importlib.util.module_from_spec(sp); sp.loader.exec_module(u)\nsys.stdout.write(gizlilik.gizle(u.mentor((u.MENTOR / 'app/index.html').read_text(encoding='utf-8'))))`;
+  const py = `import sys, importlib.util\nsys.path.insert(0, ${JSON.stringify(path.join(KOK, k22Eski('tools/kur')))})\nimport gizlilik\nsp = importlib.util.spec_from_file_location('u', ${JSON.stringify(uretici)})\nu = importlib.util.module_from_spec(sp); sp.loader.exec_module(u)\nsys.stdout.write(gizlilik.gizle(u.mentor((u.MENTOR / 'app/index.html').read_text(encoding='utf-8'))))`;
   return execSync('python3 -', { input: py, maxBuffer: 1 << 26, cwd: KOK }).toString();
 }
 function veriBas(uretici) {
@@ -112,7 +112,7 @@ const tabanDosya = (y, ad) => { const t = taban(y); if (t == null) return null; 
 
 test('mentor: üretici (kur_tek_app_alt.py) yeniden basımı yayındaki dosyayla bayt eşit', (t) => {
   if (!existsSync(MENTOR_KAYNAK)) { t.skip('Mentor kaynağı bu makinede yok'); return; }
-  assert.equal(mentorBas(path.join(KOK, eski('tools/kur/kur_tek_app_alt.py'))), oku(SAYFALAR.mentor));
+  assert.equal(mentorBas(path.join(KOK, k22Eski('tools/kur/kur_tek_app_alt.py'))), oku(SAYFALAR.mentor));
 });
 
 test(`mentor: kırmızı örnek · taban ${TABAN} üreticisiyle basım denetleyicide düşer`, (t) => {
@@ -127,7 +127,7 @@ test('runkeyboard: veri.json üreticisi (kur_runkeyboard.py) yeniden basımı ba
   assert.doesNotMatch(v, /prototip/i);
   assert.equal(JSON.parse(v).halkalar[2].etiket, 'Yeni site');
   if (!existsSync(RK_KAYNAK)) { t.skip('RK kaynağı bu makinede yok'); return; }
-  assert.equal(veriBas(path.join(KOK, eski('tools/kur/runkeyboard/kur_runkeyboard.py'))), v);
+  assert.equal(veriBas(path.join(KOK, k22Eski('tools/kur/runkeyboard/kur_runkeyboard.py'))), v);
   const eski = tabanDosya('tools/kur/runkeyboard/kur_runkeyboard.py', 'kur_runkeyboard.py');
   if (eski) assert.match(veriBas(eski), /"etiket": "Prototip"/, 'taban üreticisi "Prototip" basmalı (kırmızı örnek)');
 });
@@ -163,7 +163,7 @@ test('runkeyboard: veri.json K kodu 0 (üretici NÖTR KAPI); taban veri.json 15 
   assert.ok(JSON.parse(v).kaynak_izi.every((r) => !('k' in r) && r.ad && r.karar));
   const eski = taban('app/runkeyboard/veri.json') ?? '{"kaynak_izi":[{"kampus":"Strategic Marketing","k":"K749","ad":"x","karar":"y"}]}';
   assert.match(eski, /"k": ?"K\d+"/, 'kırmızı örnek: taban/gömülü veride K kodu olmalı');
-  const k = spawnSync('python3', [path.join(KOK, eski('tools/kur/runkeyboard/kur_runkeyboard.py')), '--kapi', path.join(KOK, eski('app/runkeyboard/veri.json'))], { encoding: 'utf8' });
+  const k = spawnSync('python3', [path.join(KOK, k22Eski('tools/kur/runkeyboard/kur_runkeyboard.py')), '--kapi', path.join(KOK, k22Eski('app/runkeyboard/veri.json'))], { encoding: 'utf8' });
   assert.equal(k.status, 0, k.stdout + k.stderr);
 });
 
@@ -175,7 +175,7 @@ test('mentor: serit.js yüklemesi ve ölü .prototip-serit CSS 0; 5be0c235/taban
 
 // kur_beyin_her_yer / kur_pb_v2 yolu: kb.HARIC + ('tools/',) ile kb.sayfalar() → bu iki sayfa listede OLMAMALI.
 function ortakListe(haricPy) {
-  const py = `import sys\nsys.path.insert(0, ${JSON.stringify(path.join(KOK, eski('tools/kur')))})\nimport kur_birlesik as kb\n` +
+  const py = `import sys\nsys.path.insert(0, ${JSON.stringify(path.join(KOK, k22Eski('tools/kur')))})\nimport kur_birlesik as kb\n` +
     (haricPy ? `kb.HARIC = ${haricPy}\n` : '') +
     `kb.HARIC = kb.HARIC + ('tools/',)\nfor p in kb.sayfalar():\n    r = p.relative_to(kb.K).as_posix()\n    if r.startswith('app/'): print(r)\n`;
   return execSync('python3 -', { input: py, cwd: KOK, maxBuffer: 1 << 24 }).toString().split('\n').filter(Boolean);

@@ -22,13 +22,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const KUR = path.join(KOK, eski('tools'), 'kur');
-const KILIT = path.join(KOK, eski('test'), 'kilit', 'supervise-girdi.sha256');
-const TABLO = path.join(KOK, eski('test'), 'kilit', 'supervise-girdi-envanter.md');
-const DENETIM = path.join(KOK, eski('test'), 'kilit', 'supervise-ozet-denetim.txt');
+const KUR = path.join(KOK, k22Eski('tools'), 'kur');
+const KILIT = path.join(KOK, k22Eski('test'), 'kilit', 'supervise-girdi.sha256');
+const TABLO = path.join(KOK, k22Eski('test'), 'kilit', 'supervise-girdi-envanter.md');
+const DENETIM = path.join(KOK, k22Eski('test'), 'kilit', 'supervise-ozet-denetim.txt');
 const ortam = (ek = {}) => { const e = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...ek }; if (!('RECLA_HEDEF' in ek)) delete e.RECLA_HEDEF; return e; };
 const kos = (args, ek = {}) => spawnSync('python3', [path.join(KUR, 'kur_musteri.py'), ...args], { cwd: KOK, encoding: 'utf8', timeout: 900000, env: ortam(ek) });
 const py = (kod, ek = {}) => spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(KUR)}); import kur_musteri as K\n${kod}`],
@@ -267,12 +267,12 @@ test('yeşil (ad değişimi): aynada modül klasörü ve ders klasörü yeniden 
   try {
     const g = dersGoreli(dersTok('UXM1QkBn')).split('/');           // Masters/ai-automation/Live-Captions&Screens/AI Automation/<modül>/…/<ders>/<dosya>
     const kok = path.join(d, 'kok');
-    const ders = path.join(kok, eski(...g.slice(0, -1)));
+    const ders = path.join(kok, ...g.slice(0, -1));
     fs.renameSync(ders, path.join(path.dirname(ders), '(77) Commitment Engineering · yeniden adlandırıldı'));
-    const modul = path.join(kok, eski(...g.slice(0, 5)));
+    const modul = path.join(kok, ...g.slice(0, 5));
     const yeniModul = path.join(path.dirname(modul), '(99) yeni modül adı');
     fs.renameSync(modul, yeniModul);
-    assert.ok(!fs.existsSync(path.join(kok, eski(...g))), 'eski yol hâlâ var: sınama geçersiz');
+    assert.ok(!fs.existsSync(path.join(kok, ...g)), 'eski yol hâlâ var: sınama geçersiz');
     const r = aynaKilit(d);
     assert.equal(r.status, 0, cikti(r));
     assert.match(r.stdout, /^ÇIKTI KİLİDİ YEŞİL: supervise · 6 dosya/m);

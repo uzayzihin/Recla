@@ -20,10 +20,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const KAPI = path.join(KOK, yeni('tools'), 'kur', 'k51.py');
+const KAPI = path.join(KOK, k22Yeni('tools'), 'kur', 'k51.py');
 const py = (args, opt = {}) => spawnSync('python3', args, { cwd: KOK, encoding: 'utf8', ...opt });
 
 // ——— 1 · kırmızı / yeşil külliyatı ————————————————————————————————————————————————————————————————————
@@ -185,7 +185,7 @@ const duz = (s) => katla(s.replace(/<style[\s>][\s\S]*?<\/style>/g, ' ').replace
 const duzHarfli = (s) => s.replace(/<style[\s>][\s\S]*?<\/style>/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
   .replace(/\\"/g, '"').replace(/<[^>]+>/g, ' ').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')
   .replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().normalize('NFC');
-const oku = (f) => fs.readFileSync(path.join(KOK, yeni(f)), 'utf8');
+const oku = (f) => fs.readFileSync(path.join(KOK, k22Yeni(f)), 'utf8');
 const izli = spawnSync('git', ['ls-files', '*.html', 'llms.txt'], { cwd: KOK, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
 const MUSTERI = ['index.html', 'yatirimci.html', 'hakkimizda.html', 'llms.txt', ...izli.filter((f) => /^cevap\/[^/]+\.html$/.test(f))];
 

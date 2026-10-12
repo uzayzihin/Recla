@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP = 'app/uygulama/index.html';
@@ -71,8 +71,8 @@ function denetle(app, kok) {
   return sorun;
 }
 
-const app = readFileSync(path.join(KOK, yeni(APP)), 'utf8');
-const kok = readFileSync(path.join(KOK, yeni(KOK_SAYFA)), 'utf8');
+const app = readFileSync(path.join(KOK, k22Yeni(APP)), 'utf8');
+const kok = readFileSync(path.join(KOK, k22Yeni(KOK_SAYFA)), 'utf8');
 
 test('yeşil: depodaki /app kaynağı fiyat kapısından geçer', () => {
   assert.deepEqual(denetle(app, kok), []);

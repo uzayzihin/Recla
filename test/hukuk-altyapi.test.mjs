@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // hakkimizda.html (28 Eyl): altyapı listesi "Sunucu: Hetzner Cloud Almanya" yazıyordu (#95 denetçisi, engel değil 1); aynı olgu kapısı.
@@ -32,7 +32,7 @@ const bloklar = (s) => [...gorunur(s).matchAll(/<(li|tr|p)[\s>][\s\S]*?<\/\1>/g)
 
 // Vercel bölge kodu → sayfanın yazdığı şehir. Tabloda olmayan kod ölçülmemiş sayılır, kapı durur.
 const VERCEL_SEHIR = { fra1: 'frankfurt' };
-const vercelBolge = () => JSON.parse(readFileSync(path.join(KOK, yeni('vercel.json')), 'utf8')).regions;
+const vercelBolge = () => JSON.parse(readFileSync(path.join(KOK, k22Yeni('vercel.json')), 'utf8')).regions;
 
 // Blok bu işleyeni anıyorsa `gerek` gövdelerinin hepsini taşımalı. Gövdeler katlanmış yazılır.
 const OLGU = [
@@ -81,7 +81,7 @@ test('olgu: vercel.json bölgesi OLGU tablosunda', () => {
 
 for (const ad of SAYFA) {
   test(`${ad}: işleyen yeri ve sağlayıcısı ölçülen gerçekle aynı`, () => {
-    const [sorun, sayi] = denetle(ad, readFileSync(path.join(KOK, yeni(ad)), 'utf8'));
+    const [sorun, sayi] = denetle(ad, readFileSync(path.join(KOK, k22Yeni(ad)), 'utf8'));
     for (const [o, n] of Object.entries(EN_AZ[ad])) {
       assert.ok((sayi[o] || 0) >= n, `${ad}: "${o}" adayı ${sayi[o] || 0} < ${n} (kalıp tutmadı, kapı sessiz geçmesin)`);
     }

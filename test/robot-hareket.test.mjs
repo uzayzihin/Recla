@@ -24,10 +24,10 @@ import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, eski(f)), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, k22Eski(f)), 'utf8');
 // RECLA_HAREKET_DIS=0: sınıf sayacının ağ isteyen kaynakları (gh) sınamada okunmaz (0088)
 const py = (...a) => spawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '', RECLA_HAREKET_DIS: '0' } });
 const SOZ = JSON.parse(py('tools/kur/hareket.py', '--sozluk-json').stdout);
@@ -291,7 +291,7 @@ test('3 · okuma yolu: rewrite yalnız anon anahtarla ve yalnız okuma RPC\'sine
     assert.equal(j.role, 'anon', 'service_role anahtarı vercel.json\'a giremez');
     assert.equal(j.ref, 'ksbxeauuxzcwsccfjgpc');
     // rewrite dosya yoksa uygulanır: portal klasöründe aynı adda dosya olmamalı
-    assert.ok(!existsSync(path.join(KOK, eski(kaynak))), `${kaynak} depoda dosya olarak var; rewrite gölgelenir`);
+    assert.ok(!existsSync(path.join(KOK, k22Eski(kaynak))), `${kaynak} depoda dosya olarak var; rewrite gölgelenir`);
   }
   assert.equal(rw['/robots/hareket'], '/robots/hareket/index.html');
   // 0083: ajan listesi (sayfalı) ve koşu logu: yol parametreleri yalnız rakam ve 12 haneli onaltılık; parametre adı okuyucunun
@@ -320,7 +320,8 @@ test('3 · CSP: /robots ve /robots/hareket connect-src yalnız \'self\' (dış k
   const v = JSON.parse(oku('vercel.json'));
   const csp = (src) => v.headers.find((h) => h.source === src).headers.find((x) => x.key === 'Content-Security-Policy').value;
   for (const src of ['/:sayfa(robots|hakkimizda|iletisim|kosullar|gizlilik|kvkk|yatirimci|isletme-test)', '/robots/hareket']) {
-    assert.match(csp(src), /connect-src 'self';/);
+    // KA22 (a): tek dış köken Clarity (olcum.js onaydan sonra yükler); başka köken açılmaz
+    assert.match(csp(src), /connect-src 'self' https:\/\/\*\.clarity\.ms https:\/\/c\.bing\.com;/);
   }
 });
 

@@ -10,10 +10,10 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ARAC = path.join(KOK, eski('tools'), 'kur', 'isim_gocu.py');
+const ARAC = path.join(KOK, k22Eski('tools'), 'kur', 'isim_gocu.py');
 const kos = (...a) => spawnSync('python3', [ARAC, ...a], { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 });
 // c sınıfı: uygulanmış göçler, oturum günlükleri, arşiv, eski akışlar, çıktı dökümleri, anlık envanter kesiti
 // robots/hareket/gun/: eylem defterinin günlük yayın paketi (oturum günlüğü, c sınıfı). Satırlar o günün kaydı; göçün kendisini

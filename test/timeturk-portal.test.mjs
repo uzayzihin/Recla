@@ -11,10 +11,10 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
-import { eski, yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (y) => readFileSync(path.join(KOK, eski(y)), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Eski(y)), 'utf8');
 const DOSYA = 'timeturk/index.html';
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
 const KAYIT = path.join(OLCUM_KOK, 'Bilinc', 'recla', 'musteriler', 'timeturk.md');
@@ -67,7 +67,7 @@ function coz(cfg, dosyalar, yol) {
 function yayin() {
   const out = new Set();
   const gez = (rel) => {
-    const tam = path.join(KOK, eski(rel));
+    const tam = path.join(KOK, k22Eski(rel));
     if (statSync(tam).isDirectory()) { for (const a of readdirSync(tam)) gez(path.join(rel, a)); return; }
     out.add(rel.split(path.sep).join('/'));
   };
@@ -158,7 +158,7 @@ test('müşteri kaydındaki kişi adı ve telefon sayfada 0 (kural: karar verici
 });
 
 test('üretici: kur_timeturk --sina kırmızı/yeşil geçer', { skip: !GIRDI_VAR && 'ölçüm kaydı yok' }, () => {
-  const r = spawnSync('python3', [path.join(KOK, eski('tools'), 'kur', 'kur_timeturk.py'), '--sina'], { encoding: 'utf8' });
+  const r = spawnSync('python3', [path.join(KOK, k22Eski('tools'), 'kur', 'kur_timeturk.py'), '--sina'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /kırmızı (\d+)\/\1 yakalandı · yeşil 0 hata/);
 });
@@ -166,7 +166,7 @@ test('üretici: kur_timeturk --sina kırmızı/yeşil geçer', { skip: !GIRDI_VA
 test('/timeturk taze basıma bayt eşit', { skip: !GIRDI_VAR && 'ölçüm kaydı yok' }, () => {
   const t = mkdtempSync(path.join(os.tmpdir(), 'timeturk-'));
   try {
-    const r = spawnSync('python3', [path.join(KOK, eski('tools'), 'kur', 'kur_timeturk.py')], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
+    const r = spawnSync('python3', [path.join(KOK, k22Eski('tools'), 'kur', 'kur_timeturk.py')], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.equal(readFileSync(path.join(t, DOSYA), 'utf8'), oku(DOSYA));
   } finally { rmSync(t, { recursive: true, force: true }); }
