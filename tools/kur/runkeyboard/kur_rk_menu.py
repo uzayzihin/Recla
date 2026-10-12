@@ -130,7 +130,9 @@ def yama(s, eski, yeni, n, ad):
 
 
 def sok(s):
-    """Bu üreticinin eklediği parçaları birebir söker (yoksa aynı metin döner). Taban sayfa = çekmecesiz hâl."""
+    """Bu üreticinin eklediği parçaları birebir söker (yoksa aynı metin döner). Taban sayfa = çekmecesiz hâl.
+    P15 kabuk katmanı (kur_app_kabuk) da bu üreticinin basımında olduğu için önce o sökülür (kur ile simetrik)."""
+    s = kur_app_kabuk.sok(s)
     if 'id="yan"' not in s:
         return s
     m = re.search(r'<div class="kabuk">\n  (<aside class="yan menu-panel" id="yan".*?</aside>\n)<div class="govde">\n', s, re.S)
@@ -144,7 +146,12 @@ def sok(s):
     s = yama(s, BETIK + BETIK_YER, BETIK_YER, 1, 'sök betik')
     for eski, yeni, n in JETON:
         s = yama(s, yeni, eski, n, 'sök jeton')
-    return s
+    return s.replace(*reversed(KA22_CAPA))
+
+
+# KA22 (8452d3e2): taşınmayan canlı sayfalarda ana sayfa teşhis formu çapası /teshis'e taşındı; taban sayfada eski çapa kalır,
+# üretici yeni çapayı basar, sökme eskiye döndürür (kur_satin_al.blok ile aynı kalıp).
+KA22_CAPA = ('href="/#teshis-formu"', 'href="/teshis#teshis-formu"')
 
 
 def kur(s):
@@ -158,7 +165,7 @@ def kur(s):
     s = yama(s, KAPA_YER, KAPA_YER + GOVDE_KAPA, 1, 'gövde kapanışı')
     s = yama(s, BETIK_YER, BETIK + BETIK_YER, 1, 'betik')
     kapilar(s)
-    return kur_app_kabuk.bas('app/runkeyboard/index.html', s)
+    return kur_app_kabuk.bas('app/runkeyboard/index.html', s).replace(*KA22_CAPA)
 
 
 def kapilar(s):
