@@ -105,61 +105,88 @@ def _gorunen_bicim(q, a, gt, h=None):
     return None
 
 
-def _faq_dugum(h):
-    """(blok eşleşmesi, @graph'lı sarmal, düğüm sırası). Tek düğümlü blok ({"@type": "FAQPage"}) @graph'a sarılır."""
+def _nesneler(t):
+    """JSON metnindeki her {...} nesnesinin (başlangıç, bitiş) aralığı (dizge içi parantez sayılmaz)."""
+    yig, out, q, i = [], [], False, 0
+    while i < len(t):
+        c = t[i]
+        if q:
+            if c == "\\": i += 2; continue
+            if c == '"': q = False
+        elif c == '"': q = True
+        elif c == "{": yig.append(i)
+        elif c == "}": out.append((yig.pop(), i + 1))
+        i += 1
+    return out
+
+
+def _faq_yeri(h):
+    """(blok içi başlangıç, bitiş, blok eşleşmesi, düğüm) — FAQPage nesnesinin metindeki aralığı; blok biçimi değişmez."""
     for m in LD_RE.finditer(h):
-        g = json.loads(m.group(1))
-        if "@graph" not in g:
-            if g.get("@type") == "FAQPage":
-                c = g.pop("@context", "https://schema.org")
-                return m, {"@context": c, "@graph": [g], "_tek": True}, 0
-            continue
-        for i, n in enumerate(g["@graph"]):
-            if n.get("@type") == "FAQPage":
-                return m, g, i
-    return None, None, None
+        t = m.group(1)
+        for a, b in _nesneler(t):
+            try: n = json.loads(t[a:b])
+            except ValueError: continue
+            if isinstance(n, dict) and n.get("@type") == "FAQPage":
+                return a, b, m, n
+    return None
 
 
-def _yaz_blok(h, m, g):
-    if g.pop("_tek", False):
-        if not g["@graph"]:   # tek düğümlü FAQPage bloğu boşaldı → blok tümden kalkar
+def _dok(n, ornek):
+    """Düğümü bloğun kendi biçimiyle yaz (boşluklu blok → boşluklu, sıkı → sıkı)."""
+    sik = '":"' in ornek or '":{' in ornek or '":[' in ornek
+    return json.dumps(n, ensure_ascii=False, separators=(",", ":") if sik else (", ", ": ")).replace("<", "\\u003c")
+
+
+def _yerinde(h, yer, yeni):
+    """FAQPage nesnesini yeni düğümle değiştir; yeni None ise nesneyi (ve ayıran virgülü) sil, blok boşalırsa blok kalkar."""
+    a, b, m, n = yer
+    t = m.group(1)
+    if yeni is not None:
+        t2 = t[:a] + _dok(yeni, t) + t[b:]
+    else:
+        sol, sag = t[:a].rstrip(), t[b:].lstrip()
+        if sol.endswith(","): t2 = sol[:-1] + t[a - (len(t[:a]) - len(sol)):a][:0] + t[b:]
+        elif sag.startswith(","): t2 = t[:a] + sag[1:]
+        else: t2 = t[:a] + t[b:]
+        try: kalan = json.loads(t2)
+        except ValueError: kalan = None
+        if kalan is None or kalan == {} or (isinstance(kalan, dict) and kalan.get("@graph") == [] ) or t2.strip() == "":
             bas = h.rfind("<script", 0, m.start(1)); son = h.index("</script>", m.end(1)) + len("</script>")
             return h[:bas] + h[son:].lstrip("\n")
-        d = dict(g["@graph"][0]); d = {"@context": g["@context"], **d}
-        return h[:m.start(1)] + json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + h[m.end(1):]
-    return h[:m.start(1)] + json.dumps(g, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + h[m.end(1):]
+    json.loads(t2)   # geçerli kalmalı
+    return h[:m.start(1)] + t2 + h[m.end(1):]
 
 
 def sss(sayfalar):
-    """FAQPage girdilerini görünürle hizala; ana sayfanınkini /sss'e taşı. Dönüş {rel: yeni html}, sayaç."""
+    """FAQPage girdilerini görünürle hizala (yerinde); ana sayfanınkini /sss'e taşı. Dönüş {rel: yeni html}, sayaç."""
     yeni, say = {}, {"kalan": 0, "dusen": 0, "tasinan": 0}
-    for r, h in sayfalar.items():
-        m, g, i = _faq_dugum(h)
-        if m is None: continue
+    for r in list(sayfalar):
+        h = yeni.get(r, sayfalar[r])
+        yer = _faq_yeri(h)
+        if yer is None: continue
         hedef = "sss/index.html" if r == "index.html" else r
-        hh = sayfalar.get(hedef) or (KOK / hedef).read_text(encoding="utf-8")
+        hh = yeni.get(hedef) or sayfalar.get(hedef) or (KOK / hedef).read_text(encoding="utf-8")
         gt = gorunur(hh)
-        tut = []
-        for q in g["@graph"][i]["mainEntity"]:
+        node = yer[3]; tut = []
+        for q in node["mainEntity"]:
             b = _gorunen_bicim(q["name"], q["acceptedAnswer"]["text"], gt, hh)
             if b: tut.append({"@type": "Question", "name": b[0], "acceptedAnswer": {"@type": "Answer", "text": b[1]}})
             else: say["dusen"] += 1
         say["kalan"] += len(tut)
+        if [ (q["name"], q["acceptedAnswer"]["text"]) for q in node["mainEntity"] ] == [ (q["name"], q["acceptedAnswer"]["text"]) for q in tut ] and hedef == r:
+            continue   # zaten hizalı: dokunma (idempotent)
+        yd = dict(node); yd["mainEntity"] = tut
         if hedef != r:   # ana sayfa → /sss
-            node = dict(g["@graph"][i]); g["@graph"].pop(i)
-            yeni[r] = _yaz_blok(h, m, g)
-            if tut:
-                node["@id"] = SITE + "/sss#sss"; node["mainEntity"] = tut
-                sh = yeni.get(hedef) or sayfalar[hedef]
-                sm, sg, _ = _faq_dugum(sh)
-                if sm is None:
-                    b = list(LD_RE.finditer(sh))[0]
-                    g2 = json.loads(b.group(1)); g2["@graph"].append(node); yeni[hedef] = _yaz_blok(sh, b, g2)
+            yeni[r] = _yerinde(h, yer, None)
+            if tut and _faq_yeri(hh) is None:
+                yd["@id"] = SITE + "/sss#sss"
+                m0 = list(LD_RE.finditer(hh))[0]; g2 = json.loads(m0.group(1))
+                g2.setdefault("@graph", []).append({k: v for k, v in yd.items() if k != "@context"})
+                yeni[hedef] = hh[:m0.start(1)] + _dok(g2, m0.group(1)) + hh[m0.end(1):]
                 say["tasinan"] += len(tut)
         else:
-            if tut: g["@graph"][i]["mainEntity"] = tut
-            else: g["@graph"].pop(i)
-            yeni[r] = _yaz_blok(h, m, g)
+            yeni[r] = _yerinde(h, yer, yd if tut else None)
     return yeni, say
 
 
@@ -172,7 +199,7 @@ def main():
         h, a = og(son[r], loc); h, b = ld(h, loc, lm); son[r] = h; sayac["og"] += a; sayac["ld"] += b
     y, s2 = sss(son); son.update(y)
     deg = [r for r in son if son[r] != sayfalar[r]]
-    for r in son: json_ok = [json.loads(x) for x in LD_RE.findall(son[r])]   # geçerli JSON değilse burada patlar
+    for r in son: [json.loads(x) for x in LD_RE.findall(son[r])]   # geçerli JSON değilse burada patlar
     if uygula:
         for r in deg: (KOK / r).write_text(son[r], encoding="utf-8")
     print("ka22_seo: sayfa %d · og +%d · JSON-LD +%d · SSS kalan %d · düşen %d · /sss'e taşınan %d · değişecek %d%s"
