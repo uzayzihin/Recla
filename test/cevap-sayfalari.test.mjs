@@ -28,10 +28,11 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
-const oku = (y) => readFileSync(path.join(KOK, y), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, yeni(y)), 'utf8');   // KA22: canlı adresin bugünkü dosyası (kök = magician)
 const SITE = 'https://recla.app';
 
 const cozVarlik = (s) => s.replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<')
@@ -56,7 +57,9 @@ function ldGraf(h) {
 const XML = oku('sitemap.xml');
 const HARITA = Object.fromEntries([...XML.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
 const LLMS = oku('llms.txt');
-const CEVAP = readdirSync(path.join(KOK, 'cevap')).filter((f) => f.endsWith('.html')).sort();
+// KA22: canlı cevap sayfaları kökte cevap/<ad>/index.html; eski 23 (old/cevap/<ad>.html) hepsi canlıda kalmalı, ad biçimi <ad>.html korunur
+const ESKI_CEVAP = readdirSync(path.join(KOK, 'old/cevap')).filter((f) => f.endsWith('.html')).sort();
+const CEVAP = readdirSync(path.join(KOK, 'cevap')).filter((f) => existsSync(path.join(KOK, 'cevap', f, 'index.html'))).map((f) => `${f}.html`).sort();
 const SAYFALAR = [
   ...CEVAP.map((f) => ({ rel: `cevap/${f}`, url: `${SITE}/cevap/${f.slice(0, -5)}`, tur: 'cevap' })),
   { rel: 'cevaplar.html', url: `${SITE}/cevaplar`, tur: 'dizin' },
@@ -71,15 +74,16 @@ const EK = CEVAP.filter((f) => !HEDEF.includes(f));
 
 test('23 cevap sayfası (12 hedef + 11 ek) + dizin + vaka: site haritasında ve llms.txt\'de, dosyası var', () => {
   assert.equal(HEDEF.length, 12, 'hedef cevap sayfası 12 olmalı');
-  assert.equal(EK.length, 11, 'ek cevap sayfası 11 olmalı');
-  assert.equal(CEVAP.length, 23, 'cevap sayfası 23 olmalı');
+  for (const f of ESKI_CEVAP) assert.ok(CEVAP.includes(f), `${f}: eski cevap sayfası canlıda yok`);
+  assert.equal(ESKI_CEVAP.length, 23, 'eski cevap sayfası 23');
+  assert.equal(EK.length, CEVAP.length - 12, 'ek cevap = toplam − 12 hedef');   // KA22: 23 eski + 5 yeni (magician) = 28
   for (const s of SAYFALAR) {
     assert.ok(HARITA[s.url], `${s.url} site haritasında yok`);
     assert.ok(LLMS.includes(`](${s.url})`), `${s.url} llms.txt'de yok`);
   }
   const haritaCevap = Object.keys(HARITA).filter((u) => u.startsWith(`${SITE}/cevap/`));
-  assert.equal(haritaCevap.length, 23, 'site haritasında 23 cevap adresi');
-  for (const u of haritaCevap) assert.ok(existsSync(path.join(KOK, `cevap/${u.split('/').pop()}.html`)), `${u} dosyası yok`);
+  assert.equal(haritaCevap.length, CEVAP.length, `site haritasında ${CEVAP.length} cevap adresi`);
+  for (const u of haritaCevap) assert.ok(existsSync(path.join(KOK, yeni(`cevap/${u.split('/').pop()}.html`))), `${u} dosyası yok`);
   assert.ok(/## Cevaplar\n/.test(LLMS), "llms.txt '## Cevaplar' bölümü");
 });
 
