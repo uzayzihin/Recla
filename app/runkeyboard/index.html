@@ -381,9 +381,11 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
   }
   document.getElementById("kopruPil").addEventListener("click", function(){ bildir("Köprü bağlı değil: robota giden komut 0."); });
 
-  fetch("/app/runkeyboard/veri.json", {cache:"no-store"}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(kur).catch(function(){
-    document.getElementById("olgu").textContent = "Veri dosyası okunamadı. Sayfa hiçbir sayıyı tahminle doldurmaz.";
-  });
+  /* app/kabuk-gercek (13 Eki): prototip veri.json (kurucunun site verisi) yayın dışı (.vercelignore) ve okunmaz; olgu satırı yalnız köprü durumu */
+  (function(){
+    var o = document.getElementById("olgu");
+    var ks = el("span", "kopru-satir"); ks.appendChild(el("i", "nokta")); ks.appendChild(document.createTextNode("Köprü: ")); ks.appendChild(el("b", null, "bağlı değil")); o.appendChild(ks);
+  })();
 
   function kur(v){
     var o = document.getElementById("olgu");

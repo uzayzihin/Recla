@@ -2123,7 +2123,7 @@ const TAKIP_METIN = is => `Merhaba, geçen hafta ${is.ad} için yazmıştım. 15
 function KarsilaTakip() {
   const ui = useUI(), q = useQueryClient(); const {data: mus} = useMusteriler(); const [yaziyor, setYaziyor] = useState(false);
   const bayat = (mus || []).filter(x => ["ulasildi", "kuyruk"].includes(P_DURUM(x)) && takipZaman(x) != null && Date.now() - takipZaman(x) >= 3 * GUN_MS).slice(0, 20);
-  if (!bayat.length) return null;
+  if (!bayat.length || ui.is.gercek) return null;   /* takip taslağı yazımı bu ekrana bağlı değil (api.taslakEkle): gerçek kayıtta düğme basılmaz */
   const yazdir = async () => {
     if (yaziyor) return; haptik(8); setYaziyor(true); await bekle(900);
     const t = Date.now(), bekleyen = new Set((db.onay || []).filter(o => o.takip).map(o => o.musteri)), yeni = bayat.filter(m => !bekleyen.has(m.id));

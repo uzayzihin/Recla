@@ -117,7 +117,7 @@ def bas(dosya, s):
             alt = re.sub(r'<[^>]+>', '', re.search(r'<span class="cb-alt">(.*?)</button>', blok, re.S).group(1)).strip()
         else:
             ad = re.search(r'<span id="ustBaslik">(.*?)</span>', blok).group(1)
-            alt = re.search(r'<small>(.*?)</small>', blok).group(1)
+            alt = re.search(r'<small[^>]*>(.*?)</small>', blok).group(1)   # app/kabuk-gercek: işletme adı yeri boş ve data-isletme-ad işaretli (RC_KABUK doldurur)
         orta = f'<b>{ad}</b><small>{alt}</small>'
     h = s.rindex('</head>', 0, s.index('<body'))   # gerçek </head> (CSS yorumundaki yazı değil; P1 dersi). Sayfanın stillerinden SONRA:
     s = s[:h] + CSS + '\n' + s[h:]                 # üreticiler (kur_tek_app_alt · kur_rk_menu) katmanı önce söker, desenleri bozulmaz
