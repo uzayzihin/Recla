@@ -11749,6 +11749,16 @@ window.openUpgradeRequestModal = openUpgradeRequestModal;
         }
       } catch (_) { /* taşıma başarısız olursa onboarding zaten soracak */ }
 
+      // /app kabuğu dönüşü (app/kabuk-gercek · assets/app-oturum.js): kabuk girişsiz ziyaretçiyi giriş için buraya
+      // yolladıysa, oturum açılıp owner kaydı hazır olunca geldiği /app adresine geri döner. Yalnız /app altı, tek sefer.
+      try {
+        const don = localStorage.getItem('recla.kabuk_don');
+        if (don) {
+          localStorage.removeItem('recla.kabuk_don');
+          if (/^\/app(\/|$|\?)/.test(don) && !/^\/app\/uygulama/.test(don)) { location.replace(don); return; }
+        }
+      } catch (_) {}
+
       // Account-switch guard: if the previously cached owner_id differs
       // from this session's owner, wipe stale per-account state so the UI
       // doesn't render the previous account's session_id, channels, etc.
