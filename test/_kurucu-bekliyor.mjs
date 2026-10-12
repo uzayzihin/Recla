@@ -7,38 +7,38 @@ export const KURUCU_BEKLIYOR = [
  {
   "no": "KB1",
   "test": "yayin-ic-iz · yayın: iç yol · Recla Move · aylık bakım · lider robot 0",
-  "terim": "\"lider robot\" · \"Recla Move\" (B52 tablosunda yok)",
+  "terim": "\"lider robot\" · \"Recla Move\" — B52 (kur_kelime IC_TERIM) tablosunda YOK; eşleme X'in ayrı UNVAN katmanında (kur_kelime.py:91, şef 2 Eki ad kararı), §AI kapsamı \"yalnız B52\" olduğu için uygulanmadı. Ölçüm 12 Eki (denetçi B5): yayın dosyası main 7 · X fce2d5b9 21 (onaylı magician m/ sayfalarında da var) · dal 22 (X'in 20'si + main üreticisinden 2: robots/hareket-defter.js · supervise/working-robots.html); 43 = old/ arşivi dahil. Yeni içerik getirmedi. Karar: UNVAN katmanının uygulanması kurucuda",
   "copy": "T1 · T2",
   "sorun": [
-   "_dil/0c44bf1207.js: Recla Move",
-   "_dil/0c44bf1207.js: lider robot",
-   "_dil/31a29d838a.js: lider robot",
-   "_dil/3bc1b20cb4.js: Recla Move",
-   "_dil/3bc1b20cb4.js: lider robot",
-   "_dil/4abf69d4db.js: Recla Move",
-   "_dil/4abf69d4db.js: lider robot",
-   "_dil/61ecb0c19b.js: lider robot",
-   "_dil/6d26b224ab.js: Recla Move",
-   "_dil/6d26b224ab.js: lider robot",
-   "_dil/8dafa13b10.js: lider robot",
-   "_dil/bca7a33fcb.js: Recla Move",
-   "_dil/bca7a33fcb.js: lider robot",
-   "_dil/ed9f9e3e81.js: Recla Move",
-   "_dil/ed9f9e3e81.js: lider robot",
-   "api/supervise-panel.js: lider robot",
-   "robots/araclar/index.html: lider robot",
-   "robots/araclar-listesi/index.html: lider robot",
-   "robots/hareket/index.html: lider robot",
-   "robots/hareket-defter.js: lider robot",
-   "robots/index.html: lider robot",
-   "robots/kadro/index.html: lider robot",
-   "robots/kayitlar/index.html: lider robot",
-   "robots/organizasyon/log/index.html: lider robot",
-   "robots/sistemler/index.html: Recla Move",
-   "robots/sistemler/index.html: lider robot",
-   "robots/sss/index.html: lider robot",
-   "supervise/working-robots.html: lider robot",
-   "vaka/recla-geo/index.html: lider robot"
+   "_dil/0c44bf1207.js: Recla Move 2",
+   "_dil/0c44bf1207.js: lider robot 28",
+   "_dil/31a29d838a.js: lider robot 6",
+   "_dil/3bc1b20cb4.js: Recla Move 2",
+   "_dil/3bc1b20cb4.js: lider robot 28",
+   "_dil/4abf69d4db.js: Recla Move 2",
+   "_dil/4abf69d4db.js: lider robot 28",
+   "_dil/61ecb0c19b.js: lider robot 2",
+   "_dil/6d26b224ab.js: Recla Move 2",
+   "_dil/6d26b224ab.js: lider robot 28",
+   "_dil/8dafa13b10.js: lider robot 2",
+   "_dil/bca7a33fcb.js: Recla Move 2",
+   "_dil/bca7a33fcb.js: lider robot 28",
+   "_dil/ed9f9e3e81.js: Recla Move 2",
+   "_dil/ed9f9e3e81.js: lider robot 28",
+   "api/supervise-panel.js: lider robot 35",
+   "robots/araclar-listesi/index.html: lider robot 3",
+   "robots/araclar/index.html: lider robot 5",
+   "robots/hareket-defter.js: lider robot 2",
+   "robots/hareket/index.html: lider robot 10",
+   "robots/index.html: lider robot 7",
+   "robots/kadro/index.html: lider robot 13",
+   "robots/kayitlar/index.html: lider robot 4",
+   "robots/organizasyon/log/index.html: lider robot 3",
+   "robots/sistemler/index.html: Recla Move 1",
+   "robots/sistemler/index.html: lider robot 7",
+   "robots/sss/index.html: lider robot 5",
+   "supervise/working-robots.html: lider robot 1",
+   "vaka/recla-geo/index.html: lider robot 1"
   ]
  },
  {
@@ -47,8 +47,8 @@ export const KURUCU_BEKLIYOR = [
   "terim": "\"denetle:fiş robotu\" (/robots/araclar-listesi) · \"Görev fişini yazdı …\" (/vaka/danismanlik-gorunurluk)",
   "copy": "G1 · G2",
   "sorun": [
-   "robots/araclar-listesi/index.html: iç terim",
-   "vaka/danismanlik-gorunurluk/index.html: iç terim"
+   "robots/araclar-listesi/index.html: iç terim 1",
+   "vaka/danismanlik-gorunurluk/index.html: iç terim 1"
   ]
  },
  {
@@ -57,12 +57,12 @@ export const KURUCU_BEKLIYOR = [
   "terim": "görünür \"prototip\" (B57-2, §AI kapsamı dışı)",
   "copy": "T3",
   "sorun": [
-   "kaynak-izi/index.html: prototip",
-   "robots/araclar-listesi/index.html: prototip",
-   "robots/index.html: prototip",
-   "robots/kadro/index.html: prototip",
-   "robots/prototip/log/index.html: prototip",
-   "robots/sistemler/index.html: prototip"
+   "kaynak-izi/index.html: prototip 3",
+   "robots/araclar-listesi/index.html: prototip 13",
+   "robots/index.html: prototip 2",
+   "robots/kadro/index.html: prototip 4",
+   "robots/prototip/log/index.html: prototip 3",
+   "robots/sistemler/index.html: prototip 2"
   ]
  },
  {
@@ -71,7 +71,7 @@ export const KURUCU_BEKLIYOR = [
   "terim": "/robots/hareket kayıt metninde \"müşteri\" 1",
   "copy": "T5",
   "sorun": [
-   "robots/hareket/index.html: müşteri"
+   "robots/hareket/index.html: müşteri 1"
   ]
  },
  {
@@ -162,8 +162,7 @@ export const KURUCU_BEKLIYOR = [
   "sorun": [
    "#kanit bölümü yok"
   ]
- }
-,
+ },
  {
   "no": "KB13",
   "test": "app-kaynak-izi · E3 AKTÖR · sayfada adı olmayan uç",
@@ -172,8 +171,7 @@ export const KURUCU_BEKLIYOR = [
   "sorun": [
    "sayfada adı olmayan uç: ai-kapi"
   ]
- }
-,
+ },
  {
   "no": "KB14",
   "test": "hukuk-altyapi · kvkk.html + gizlilik.html: işleyen yeri ve sağlayıcısı ölçülen gerçekle aynı",
@@ -183,42 +181,58 @@ export const KURUCU_BEKLIYOR = [
    "kvkk.html: Vercel \"frankfurt\" demiyor · Vercel Web Analytics",
    "gizlilik.html: Vercel \"frankfurt\" demiyor · Vercel Web Analytics"
   ]
+ },
+ {
+  "no": "KB15",
+  "test": "logo-ucgen · sayfalar: sekme/ana ekran simgesi üçgen, head'de robot izi 0",
+  "terim": "Recla Beyni/Fabrika sahnesi (sahne/*) ve zincir sayfalarında head renk jetonu #34C759 + Fabrika maskot önyüklemesi (logo değil, onaylı sahne tasarımı) · zincir/cryptohighway simgesi CryptoHighway markası → tasarım kararı kurucuda (DKS §AO3 yalnız logoyu kaldırdı)",
+  "copy": "D1 (tasarım)",
+  "sorun": [
+   "sahne/fabrika/index.html head robot izi",
+   "sahne/beyin/index.html head robot izi",
+   "zincir/index.html head robot izi",
+   "zincir/cryptohighway/index.html icon",
+   "zincir/cryptohighway/marka/index.html icon"
+  ]
+ },
+ {
+  "no": "KB16",
+  "test": "logo-ucgen · üretici: kur_logo.py --denetle (aynı sayfalar, üreticinin biçimi)",
+  "terim": "KB15 ile aynı kalemler",
+  "copy": "D1 (tasarım)",
+  "sorun": [
+   "sahne/fabrika/index.html: head'de robot başı izi",
+   "sahne/beyin/index.html: head'de robot başı izi",
+   "zincir/index.html: head'de robot başı izi",
+   "zincir/cryptohighway/index.html: icon satır içi simge üçgen değil",
+   "zincir/cryptohighway/marka/index.html: icon satır içi simge üçgen değil"
+  ]
  }
-,
-{
- "no": "KB15",
- "test": "logo-ucgen · sayfalar: sekme/ana ekran simgesi üçgen, head'de robot izi 0",
- "terim": "Recla Beyni/Fabrika sahnesi (sahne/*) ve zincir sayfalarında head renk jetonu #34C759 + Fabrika maskot önyüklemesi (logo değil, onaylı sahne tasarımı) · zincir/cryptohighway simgesi CryptoHighway markası → tasarım kararı kurucuda (DKS §AO3 yalnız logoyu kaldırdı)",
- "copy": "D1 (tasarım)",
- "sorun": [
-  "sahne/fabrika/index.html head robot izi",
-  "sahne/beyin/index.html head robot izi",
-  "zincir/index.html head robot izi",
-  "zincir/cryptohighway/index.html icon",
-  "zincir/cryptohighway/marka/index.html icon"
- ]
-},
-{
- "no": "KB16",
- "test": "logo-ucgen · üretici: kur_logo.py --denetle (aynı sayfalar, üreticinin biçimi)",
- "terim": "KB15 ile aynı kalemler",
- "copy": "D1 (tasarım)",
- "sorun": [
-  "sahne/fabrika/index.html: head'de robot başı izi",
-  "sahne/beyin/index.html: head'de robot başı izi",
-  "zincir/index.html: head'de robot başı izi",
-  "zincir/cryptohighway/index.html: icon satır içi simge üçgen değil",
-  "zincir/cryptohighway/marka/index.html: icon satır içi simge üçgen değil"
- ]
-}
 ];
 
 /** sorunlar: testin bulgu listesi (string). Döner: listede olmayan bulgular + bayat satır uyarıları (boş = geçer). */
+// Adet (denetçi #162 B2): satır sayıyla bitiyorsa ("dosya: terim N") bulgu BİREBİR o sayıda olmalı; aynı dosyada fazladan bulgu kırmızı
+// ("adet arttı"), azalırsa da kırmızı ("adet azaldı → listeyi güncelle"). Sayısız satır önek eşlemesidir (tek bulgu satırları).
+// KURUCU_DOKUM=1: eşleşen bulgular stderr'e basılır (liste güncellemesi için).
+const ADET = /^(.*) (\d+)$/;
 export function kurucuAyikla(no, sorunlar) {
   const k = KURUCU_BEKLIYOR.find((r) => r.no === no);
   if (!k) throw new Error('kurucu bekliyor: ' + no + ' satırı yok');
-  const tut = (s) => k.sorun.find((e) => s === e || s.startsWith(e + ' '));
-  const kalan = sorunlar.filter((s) => !tut(s));
-  const bayat = k.sorun.filter((e) => !sorunlar.some((s) => s === e || s.startsWith(e + ' '))).map((e) => no + ' liste bayat: "' + e + '" artık yok → satırı KURUCU-BEKLIYOR listesinden çıkar');
-  return [...kalan, ...bayat];
+  const anahtar = (e) => { const m = e.match(ADET); return m ? m[1] : e; };
+  const tut = (s, e) => s === e || s.startsWith(anahtar(e) + ' ');
+  if (process.env.KURUCU_DOKUM) for (const s of sorunlar) console.error(no + ' · ' + s);
+  const kalan = sorunlar.filter((s) => !k.sorun.some((e) => tut(s, e)));
+  const adet = [];
+  for (const e of k.sorun) {
+    const m = e.match(ADET);
+    const bul = sorunlar.filter((s) => tut(s, e));
+    if (!bul.length) { adet.push(no + ' liste bayat: "' + e + '" artık yok → satırı KURUCU-BEKLIYOR listesinden çıkar'); continue; }
+    if (!m) continue;
+    for (const s of bul) {
+      const n = Number((s.match(ADET) || [])[2]);
+      if (n > Number(m[2])) adet.push(no + ' adet arttı: "' + s + '" (listede ' + m[2] + ') → aynı dosyada yeni bulgu');
+      else if (n < Number(m[2])) adet.push(no + ' adet azaldı: "' + s + '" (listede ' + m[2] + ') → listeyi güncelle');
+    }
+  }
+  return [...kalan, ...adet];
 }
