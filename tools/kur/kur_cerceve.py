@@ -863,7 +863,7 @@ def sitemap_lastmod():
 # /app üye paneli, noindex KALIR → sitemap'ten çıkar. vercel.json okunamazsa DURUR ("başlık yok = index" sayılmaz).
 # Aşama 1 (3 Eki): /developers (1.18, 01M2JG0G AA-C.md:395 tek iniş noktası) ve /unsubscribe (1.23, eYc0AuQE AA-B.md:875);
 # üreticisi tools/kur/kur_kucuk.py, satırı sitemap'e buradan girer (canonical + noindex ölçüsüyle).
-SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"), ("/developers", "developers.html", "monthly", "0.5"),
+SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"), ("/developers", "developers/index.html", "monthly", "0.5"),
               ("/unsubscribe", "unsubscribe.html", "yearly", "0.2"))
 def _robots_meta(metin):
     return [c for m in re.findall(r"<meta\b[^>]*>", metin, re.I) if re.search(r"""name=["']robots["']""", m, re.I)
