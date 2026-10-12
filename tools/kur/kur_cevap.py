@@ -552,7 +552,7 @@ def olcumler():
 def ana_sss_sayisi(hedef):
     """Ana sayfanın (bu daldaki index.html) FAQPage soru sayısı: sayfa metni "N soruluk FAQPage" derken elle sayı yazılmaz
     (99-URETICI-FISI m.14: taslak canlıdaki 8'i yazmıştı, bu dalda 10)."""
-    t = (pathlib.Path(hedef)/"index.html").read_text(encoding="utf-8")
+    t = (K22.yol(hedef, "index.html")).read_text(encoding="utf-8")
     for g in re.findall(r'<script type="application/ld\+json">(.*?)</script>', t, re.S):
         for n in (json.loads(g).get("@graph") or [json.loads(g)]):
             if n.get("@type") == "FAQPage":

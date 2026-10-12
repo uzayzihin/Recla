@@ -1304,7 +1304,7 @@ def terim_sina():
             # Üretici kaynağı (kimlikler3.js) ise kopyası sahne DIŞINDA ayrı bir geçici dizine yazılır: hedefte sayılmaz.
             kaynak_mi = dosya == KIMLIK_JS.name
             js = tempfile.TemporaryDirectory(prefix="cerceve-sina-js-") if kaynak_mi else None
-            hedef_dosya = (pathlib.Path(js.name)/dosya) if kaynak_mi else K22.yol(k, dosya)
+            hedef_dosya = (K22.yol(js.name, dosya)) if kaynak_mi else K22.yol(k, dosya)
             if kaynak_mi: shutil.copy2(KIMLIK_JS, hedef_dosya)
             s = hedef_dosya.read_text(encoding="utf-8")
             if cap not in s:
