@@ -9,10 +9,11 @@
 #   python3 tools/kur/kur_yatirimci_koyu.py          → yatirimci.html'e basar
 #   python3 tools/kur/kur_yatirimci_koyu.py --sina   → basılı sayfa üreticiyle aynı mı (0 = aynı, 1 = farklı)
 import re, sys
+import sys as _s; _s.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent)); import ka22_yol as K22
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-SAYFA = KOK / "yatirimci.html"
+SAYFA = K22.yol(KOK, "yatirimci.html")   # KA22: eski /yatirimci old/ altında
 ISARET = "data-koyu-sabit"
 
 JS = '<script id="koyu-sabit">document.documentElement.setAttribute("data-theme","dark")</script>'

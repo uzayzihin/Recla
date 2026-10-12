@@ -11308,7 +11308,7 @@ function el(tag, cls){
   const forced = params.get("screen");
   // #/pricing: fiyat ekranı kalktı (FIYAT-YENIDEN §4 4.1); adres, girişli ya da
   // girişsiz, teşhis formuna gider. Eski bağlantı boş ekran açmaz.
-  if(location.hash === "#/pricing" || forced === "pricing"){ location.replace("/#teshis-formu"); return; }
+  if(location.hash === "#/pricing" || forced === "pricing"){ location.replace("/teshis#teshis-formu"); return; }
   if(forced){ showScreen(forced); return; }
   // Onboarding wizard removed — Claude handles first-time setup conversationally
   // via the recla_update_owner tool when the owner row has missing fields.
@@ -11317,7 +11317,7 @@ function el(tag, cls){
 
 // Hash-based routing for public pages: #/pricing teşhis formuna gider (4.1).
 window.addEventListener("hashchange", () => {
-  if(location.hash === "#/pricing") location.replace("/#teshis-formu");
+  if(location.hash === "#/pricing") location.replace("/teshis#teshis-formu");
   else if(location.hash === "" || location.hash === "#") showScreen("home");
 });
 

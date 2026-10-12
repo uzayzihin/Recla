@@ -31,7 +31,7 @@ function kapi(html) {
 }
 
 test('yeşil: basılı /yatirimci koyu sabit katmanı taşıyor', () => {
-  assert.deepEqual(kapi(readFileSync(join(KOK, 'yatirimci.html'), 'utf8')), []);
+  assert.deepEqual(kapi(readFileSync(join(KOK, k22Eski('yatirimci.html')), 'utf8')), []);
 });
 
 test('yeşil: kur_yatirimci_koyu --sina basılı hâlle aynı', () => {
@@ -47,7 +47,7 @@ test('kırmızı: katmansız taban (b9356672) düşer', (t) => {
 });
 
 test('kırmızı: izin dışı renk, saf siyah gölge ve iç iz düşer', () => {
-  const y = readFileSync(join(KOK, 'yatirimci.html'), 'utf8');
+  const y = readFileSync(join(KOK, k22Eski('yatirimci.html')), 'utf8');
   const bozuk = y.replace('--pb2-yuvarlak:#323232', '--pb2-yuvarlak:#303030').replace('rgba(18,17,16,.35)', 'rgba(0,0,0,.35)')
     .replace('<style id="koyu-sabit-css">', '<style id="koyu-sabit-css">/* Bilinc/ */');
   const s = kapi(bozuk).join(' | ');

@@ -34,27 +34,31 @@ test("yeşil: /app ortak katmanı almaz (kendi menüsü)", () => {
 });
 
 test("kırmızı: çağrı metni değişir / ikinci tanım / /yatirimci istisnası düşer → yakalanır", () => {
-  const s = oku("robots.html");
+  const s = oku(k22Eski("robots.html"));   // KA22: ortak katman (pb2) eski sayfalarda, old/
   assert.ok(cagriBulgu(s.replace('tr: "Teşhis al"', 'tr: "Teşhis"')).length > 0);
   assert.ok(cagriBulgu(s.replace('var CAGRI = {', 'var CAGRI = {yol: "/#teshis-formu", tr: "Teşhis al", en: "Get the diagnosis"};\nvar CAGRI = {')).length > 0);
   assert.ok(cagriBulgu(s.replace('y === "/yatirimci" || /^', '/^')).length > 0);
 });
 
-function sssBulgu(v) {
-  const r = (JSON.parse(v).redirects || []).filter((x) => x.source === "/sss");
-  if (r.length !== 1) return ["/sss yönlendirmesi " + r.length];
-  if (r[0].destination !== "/#sss") return ["hedef " + r[0].destination];
-  if (r[0].permanent !== false) return ["kalıcı olmamalı (öteki prototip yönlendirmeleri gibi 307)"];
-  return [];
+// KA22 (12 Eki · plan :3514 h2-ii): /sss artık gerçek sayfa (sss/index.html); /sss → /#sss yönlendirmesi kalktı. Eski kapı
+// (yönlendirme 307 + ana sayfada #sss) yerine yeni kapı: yönlendirme 0, sayfa var, SSS görünür ve FAQPage'de (ka22_seo).
+function sssBulgu(v, sss) {
+  const b = [];
+  const r = (JSON.parse(v).redirects || []).filter((x) => x.source === "/sss" || x.source === "/sss/");
+  if (r.length) b.push("/sss yönlendirmesi " + r.length + " (gerçek sayfa gölgelenir)");
+  if (!sss) return [...b, "sss/index.html yok"];
+  if (!/<details><summary>/.test(sss)) b.push("görünür SSS yok");
+  if (!/"@type":"FAQPage"/.test(sss)) b.push("FAQPage yok");
+  return b;
 }
 
-test("yeşil: /sss → /#sss (307) ve ana sayfada #sss bölümü var", () => {
-  assert.deepEqual(sssBulgu(oku("vercel.json")), []);
-  assert.ok(oku("index.html").includes('id="sss"'));
+test("yeşil: /sss gerçek sayfa (yönlendirme 0), SSS görünür ve FAQPage'de", () => {
+  assert.deepEqual(sssBulgu(oku("vercel.json"), oku("sss/index.html")), []);
 });
 
-test("kırmızı: /sss yönlendirmesi düşer ya da kalıcı olur → yakalanır", () => {
-  const v = oku("vercel.json");
-  assert.ok(sssBulgu(v.replace('"source": "/sss"', '"source": "/sss-yok"')).length > 0);
-  assert.ok(sssBulgu(v.replace('"destination": "/#sss", "permanent": false', '"destination": "/#sss", "permanent": true')).length > 0);
+test("kırmızı: /sss yönlendirmesi geri gelir ya da sayfa kaybolur → yakalanır", () => {
+  const v = oku("vercel.json"), sss = oku("sss/index.html");
+  assert.ok(sssBulgu(v.replace('"redirects": [', '"redirects": [{ "source": "/sss", "destination": "/#sss", "permanent": false },'), sss).length > 0);
+  assert.ok(sssBulgu(v, null).length > 0);
+  assert.ok(sssBulgu(v, sss.replace(/"@type":"FAQPage"/g, '"@type":"WebPage"')).length > 0);
 });
