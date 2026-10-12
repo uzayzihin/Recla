@@ -51,6 +51,7 @@ function dosyaSistemi(cfg, yol) {
 function coz(cfg, yol) {
   let adres = yol;
   for (const r of cfg.redirects || []) {
+    if (r.has && !r.has.every((h) => h.type === 'host' && h.value === 'recla.app')) continue;   // KA22 V4: başka host'a koşullu kural (www → kök) recla.app isteğine uygulanmaz
     const p = eslestir(r.source, adres);
     if (p) { adres = doldur(r.destination, p); break; }
   }

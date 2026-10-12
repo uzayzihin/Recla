@@ -68,6 +68,7 @@ function adim(cfg, dosyalar, yol) {
     if (m) return { durum: 308, konum: '/' + m[1] };
   }
   for (const r of cfg.redirects || []) {
+    if (r.has && !r.has.every((h) => h.type === 'host' && h.value === 'recla.app')) continue;   // KA22 V4: başka host'a koşullu kural (www → kök) recla.app isteğine uygulanmaz
     const p = eslestir(r.source, yol);
     if (p) return { durum: durumu(r), konum: doldur(r.destination, p) };
   }
@@ -117,6 +118,7 @@ function sorunlar({ cfg, sitemap, llms, adli, yayin }) {
   const dosyalar = new Set([...yayin.keys()]);
   // (1) yönlendirme
   for (const r of cfg.redirects || []) {
+    if (r.has && !r.has.every((h) => h.type === 'host' && h.value === 'recla.app')) continue;   // KA22 V4: başka host'a koşullu kural (www → kök) recla.app isteğine uygulanmaz
     if (!eslestir(r.source, ADLI) && !r.source.startsWith(ADLI + '/')) continue;
     if (!GECICI.has(durumu(r))) s.push(`kural ${r.source}: ${durumu(r)} kalıcı (geçici olmalı: permanent false)`);
     if (r.destination !== ADSIZ) s.push(`kural ${r.source}: hedef ${r.destination}`);
