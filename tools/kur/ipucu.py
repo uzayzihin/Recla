@@ -248,7 +248,10 @@ def sorunlar(doc, js=False, ek_css=None, portal=None, sozluk=""):
     isaret = [] if js else portal_isaretleri(doc)
     portal = (not js) and (bool(isaret) if portal is None else bool(portal))
     if not js and '<code class="k"' in doc and any(_BALON.search(b) for b in _betikler(doc, js)):
-        _en = re.search(r"""data-dil\s*=\s*["']en["']""", doc)
+        # KA22: ortak çerçevenin dil düğmesi gövdesi yalnız TR olan sayfada da var (main'de bu sayfalarda düğme yoktu, EN istenmiyordu);
+        # EN cümlesi gövdenin EN'si olan sayfada istenir (tembel sözlük /_dil/ ya da satır içi EN sözlüğü)
+        _en = re.search(r"""data-dil\s*=\s*["']en["']""", doc) and (
+            'id="m-ana"' not in doc or re.search(r"/_dil/[0-9a-f]{10}\.js", doc) or re.search(r"\bEN\s*=\s*\{", doc))   # yalnız çerçeveli (m-ana) sayfa
         _ikiz_en = _en and not re.search(r"""data-dil\s*=\s*["']tr["']""", doc) and re.search(r'class="dil-ikiz"[^>]*hreflang="tr"', doc)
         _tr = portal or not _ikiz_en                     # EN ikiz sayfa: TR'si ayrı adreste (dil-ikiz bağlantısı), TR cümlesi orada
         lazim = ([IZ_NASIL_TR_SIZ if portal else IZ_NASIL_TR] if _tr else []) + ([IZ_NASIL_EN] if _en else [])
