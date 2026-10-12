@@ -152,7 +152,7 @@ function main() {
     }
     if (n) sozluk[oz] = sozluk_yaz(tr, en);
   }
-  for (const f of Object.keys(yeni)) for (const [oz, y] of Object.entries(sozluk)) yeni[f] = yeni[f].split(`/_dil/${oz}.js`).join(`/_dil/${y.oz}.js`);
+  for (const f of Object.keys(yeni)) for (const [oz, y] of Object.entries(sozluk)) yeni[f] = yeni[f].split(oz).join(y.oz);   // yol VE betikteki window.__rcDil["<özet>"] araması (bütün geçişler)
   const degisen = Object.keys(yeni).filter((f) => yeni[f] !== eski[f]);
   if (yaz) {
     for (const y of Object.values(sozluk)) writeFileSync(path.join(KOK, '_dil', y.oz + '.js'), y.govde);

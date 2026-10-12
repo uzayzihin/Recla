@@ -264,7 +264,7 @@ def sayfa(rol):
         for k in [k for k in d if k not in kullan]:
             del d[k]
     yoz, govde = M._yaz(tr, en)
-    yeni = yeni.replace("/_dil/%s.js" % oz, "/_dil/%s.js" % yoz)
+    yeni = yeni.replace(oz, yoz)   # yol VE betikteki window.__rcDil["<özet>"] araması (ka22_metin ile aynı: bütün geçişler)
     return rel, L, yeni, (oz, yoz, govde), harita
 
 
