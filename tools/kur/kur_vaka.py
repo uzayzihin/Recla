@@ -25,6 +25,7 @@ KAPILAR (biri düşerse HİÇBİR sayfa yazılmaz, çıkış kodu 0 değil):
 Sınama: `python3 tools/kur/kur_vaka.py --sina` kırmızı ve yeşil örnekler, geçici dizinde ($/Bilinc'e yazmaz).
 """
 from kur_ortak import ortak_alt as _ortak_alt, MENU_JS as _MENU_JS   # R4 ortak gezinme
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22
 import os, sys, re, json, html, shutil, pathlib, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from kur_ortak import (KAYIT_BASLIK, kayit_yolu, meta, kafa, KIM, HAREKET, k, ust, giris, JS_ISARET, ld, KURUM, Metin, DEPO, _AY,
@@ -901,10 +902,13 @@ def dizin_uret(hedef=None, kaynak=None, sessiz=False):
     for yol, doc in plan.items():
         dizin_kapilari(doc, kaynak, str(yol), {y.as_posix(): d for y, d in plan.items()})
     xml = dizin_sitemap(kaynak, plan)            # okunan harita kaynaktan, yazılan hedefe (RECLA_HEDEF boş dizin olabilir)
-    for yol, doc in plan.items():
-        (hedef / yol).parent.mkdir(parents=True, exist_ok=True)
-        (hedef / yol).write_text(doc, encoding="utf-8")
-    (hedef / "sitemap.xml").write_text(xml, encoding="utf-8")
+    gercek = hedef.resolve() == pathlib.Path(DEPO).resolve()
+    for yol, doc in plan.items():   # KA22: gerçek kökte dizin ve /geo eski düzende → old/ (kökteki yeni sayfa ezilmez); sahnede eski ad
+        y = K22.yol(hedef, str(yol)) if gercek else hedef / yol
+        y.parent.mkdir(parents=True, exist_ok=True)
+        y.write_text(doc, encoding="utf-8")
+    if not gercek:   # KA22 · DKS §V V1: canlı sitemap yalnız site_harita.py'den; sahne/geçici köke yazılır
+        (hedef / "sitemap.xml").write_text(xml, encoding="utf-8")
     if not sessiz:
         print("kur_vaka --dizin: %s (%d vaka) · %s · sitemap %s" % (DIZIN_CIKTI, len(vakalar), GEO_CIKTI, " ".join(DIZIN_HARITA)))
     return plan
@@ -942,7 +946,7 @@ def dizin_sina():
 
     def kopya(t):
         for a in ("index.html", "robots.html", "kvkk.html", "iletisim.html", "sitemap.xml"):
-            shutil.copy(kok / a, t / a)
+            shutil.copy(K22.yol(kok, a), t / a)   # KA22: eski şablon sayfaları old/'dan, sahnede eski adlarıyla
         shutil.copytree(kok / "vaka", t / "vaka")
         (t / "vaka" / "index.html").unlink(missing_ok=True)
         (t / "geo").mkdir(exist_ok=True)
@@ -991,6 +995,8 @@ def dizin_sina():
             sm0 = (t / "sitemap.xml").read_bytes()
             if eski is None:
                 (t / yol).unlink()
+                if yol.endswith(".html") and (t / yol[:-5] / "index.html").is_file():   # KA22: aynı adres kök dizin biçiminde de sunulur
+                    (t / yol[:-5] / "index.html").unlink()
             else:
                 try:
                     degistir(t, yol, eski, yeni)

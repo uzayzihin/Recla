@@ -19,7 +19,7 @@ import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const DEPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KOK = process.env.RECLA_KOK || DEPO;
-const oku = (y) => readFileSync(path.join(KOK, k22Eski(y)), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Yeni(y)), 'utf8');   // KA22: canlı sitemap + canlı sayfa
 const katla = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase();
 const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace(/<style[\s>][\s\S]*?<\/style>/g, ' ')
   .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -27,7 +27,7 @@ const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace
 // sitemap adresi → dosya (cleanUrls: /x → x.html ya da x/index.html)
 const locDosya = (loc) => {
   const y = loc.replace(/^https:\/\/recla\.app\/?/, '').replace(/\/$/, '');
-  return (y === '' ? ['index.html'] : [y + '.html', y + '/index.html']).find((d) => existsSync(path.join(KOK, k22Eski(d)))) ?? null;
+  return (y === '' ? ['index.html'] : [y + '.html', y + '/index.html']).find((d) => existsSync(path.join(KOK, k22Yeni(d)))) ?? null;
 };
 const robotsMeta = (h) => [...h.matchAll(/<meta\b[^>]*>/gi)].filter((m) => /name=["']robots["']/i.test(m[0]))
   .map((m) => (m[0].match(/content=["']([^"']*)["']/i) || [])[1] || '');
