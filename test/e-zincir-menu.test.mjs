@@ -184,7 +184,7 @@ test('üretici adımı bayt eşit: --zincir-menu --sina yazacak sayfa 0 · ortak
   // ortak üreticiler (kur_pb_v2 · kur_beyin_her_yer) tam bloğu basarsa adım sayfayı aynı baytlara döndürür
   const py = `import sys;sys.path.insert(0,'tools/kur');import kur_birlestirici as kb
 B,S='<!--rc-proto-->','<!--/rc-proto-->'
-h=open('hakkimizda.html').read();t=h[h.index(B):h.index(S)+len(S)]
+h=open('old/hakkimizda.html').read();   # KA22: ortak blok kaynağı arşiv sayfasıt=h[h.index(B):h.index(S)+len(S)]
 from kur_tek_onarim import BAS_YER
 import re
 for r in kb.ORTAK_KABUKSUZ:

@@ -11,6 +11,7 @@
 #       ücretsiz" cümleleri çıkar (teklif kartı + SSS + SSS JSON-LD + iki sözlük). Teşhis ücretsiz cümlesi sürer (E madde 4 notu).
 # Kullanım: python3 tools/kur/kur_anasayfa_e.py [--yol index.html] [--sina]   (--sina: yazmaz; yama uygulanmış mı, kırmızı örnekle)
 import json, pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 
@@ -357,7 +358,7 @@ def sina(s):
 
 
 def main(argv):
-    yol = K / "index.html"
+    yol = K22.yol(K, "index.html")   # KA22: E ölçütlü ana sayfa arşivde (old/)
     if "--yol" in argv: yol = pathlib.Path(argv[argv.index("--yol") + 1])
     s = yol.read_text(encoding="utf-8")
     if "--sina" in argv:

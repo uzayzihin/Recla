@@ -7,6 +7,7 @@
 # Tekrar koşturulabilir: data-tr taşıyan öğenin metnine ikinci kez dokunulmaz. Kapı: sayfada bulunmayan anahtar 0, çift sarma 0.
 #   python3 tools/kur/kur_en.py [--sina]
 import html, json, pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 HARIC = {'karsilastirma/index.html': 'durağan sayfa (betik 0, test/kars-duragan): dil düğmesi yok'}
@@ -68,7 +69,7 @@ def uygula(s, m):
 
 
 def sozluk():
-    return json.loads((K / 'tools/kur/parca/en-ceviri.json').read_text(encoding='utf-8'))
+    return json.loads((K22.yol(K, 'tools/kur/parca/en-ceviri.json')).read_text(encoding='utf-8'))
 
 
 def sayfa_uygula(sayfa, m, s):
@@ -117,7 +118,7 @@ def main(sina=False):
     for sayfa, m in d.items():
         if sayfa in HARIC:
             print('  %-42s atlandı · %s' % (sayfa, HARIC[sayfa])); continue
-        p = K / sayfa; s = p.read_text(encoding='utf-8')
+        p = K22.yol(K, sayfa); s = p.read_text(encoding='utf-8')
         y, kul, meta, eksik, h, n = sayfa_uygula(sayfa, m, s)
         hata += h
         toplam += len(kul)

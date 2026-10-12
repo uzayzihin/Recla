@@ -17,6 +17,7 @@ stilinde rgba(0,0,0,…) · izin dışı hex (fr.mjs izin kümesi) · tanımsız
   python3 tools/kur/kur_mentor.py --sina     # kırmızı örnekler: her kapı yakalamalı, yazmaz
 """
 import datetime, html, json, pathlib, re, subprocess, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 KUR = K / "tools" / "kur"
@@ -59,7 +60,7 @@ def dur(m):
 
 
 def proto_blok():
-    s = (K / "vaka/bekirzade-kurtarma/index.html").read_text(encoding="utf-8")
+    s = (K22.yol(K, "vaka/bekirzade-kurtarma/index.html")).read_text(encoding="utf-8")
     i, j = s.index("<!--rc-proto-->"), s.index("<!--/rc-proto-->") + len("<!--/rc-proto-->")
     return blok_yorum_sil(s[i:j])
 
@@ -79,7 +80,7 @@ def blok_yorum_sil(b):
 
 
 def kurum_jsonld():
-    s = (K / "vaka/bekirzade-kurtarma/index.html").read_text(encoding="utf-8")
+    s = (K22.yol(K, "vaka/bekirzade-kurtarma/index.html")).read_text(encoding="utf-8")
     d = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', s, re.S).group(1))
     return [n for n in d["@graph"] if n.get("@id") in ("https://recla.app/#kurum", "https://recla.app/#site")]
 
@@ -99,7 +100,7 @@ def izin_hex():
 
 def durumlar():
     """robots.html'den sistem durumu: kurulu → açık · insa → yapım aşamasında · satırı yok → henüz tanımlanmadı."""
-    s = (K / "robots.html").read_text(encoding="utf-8")
+    s = (K22.yol(K, "robots.html")).read_text(encoding="utf-8")
     d = {}
     for m in re.finditer(r'<div class="sistem"><div class="ad"><span data-i18n="k\d+">([^<]+)</span></div><span class="durum ([\w-]+)">', s):
         d.setdefault(m.group(1), m.group(2))
@@ -533,7 +534,7 @@ def main():
                  ("ONARIM n", "<script>var a=1;  // ONARIM 2 · S15: x</script>"), ("onarım n", "<p>C2 onarım 1 · Y4</p>"),
                  ("tarih-saat", "<p>(28 Eyl 04:55)</p>"), ("kıvrık Mac", "<p>(Mac’te)</p>"), ("eylem defteri", "<p>eylem defteri satırı</p>"),
                  ("Bilinc ters bölü", "<p>Bilinc\\orkestra</p>"),
-                 ("süzülmemiş baş bloğu", (K / "vaka/bekirzade-kurtarma/index.html").read_text(encoding="utf-8"))]
+                 ("süzülmemiş baş bloğu", (K22.yol(K, "vaka/bekirzade-kurtarma/index.html")).read_text(encoding="utf-8"))]
         yakalanan = 0
         for ad, gv, st in kirmizi:
             s = kapilar("kırmızı-" + ad, gv, st, izin)
@@ -555,7 +556,7 @@ def main():
     if sorun:
         dur("\n  " + "\n  ".join(sorun))
     for yol, t in (("mentor/index.html", t1), ("zincir/cryptohighway/mentor/index.html", t2)):
-        f = K / yol
+        f = K22.yol(K, yol)
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(t, encoding="utf-8")
         print("yazıldı %s %d bayt" % (yol, len(t.encode())))

@@ -6,6 +6,7 @@
 #   ic-bag: tek sayfadan bağ alan sayfalara kendi bağlamındaki ikinci bir sayfadan statik bağ (IC_BAG; sayfa üreticilerinden sonra koşar)
 #   python3 tools/kur/kur_birlestirici.py --ic-bag [--sina]
 import json, pathlib, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 PARCA = K / 'tools/kur/parca'
@@ -42,7 +43,7 @@ def asistan(sina=False):
     kume = list(dict.fromkeys(list(e['sayfalar_olculen']) + [x for x in YENI_RECLA if (K / x).exists()]))
     eksik, yazilan = [], []
     for rel in kume:
-        p = K / rel
+        p = K22.yol(K, rel)
         if not p.exists():
             eksik.append(rel); continue
         s = p.read_text(encoding='utf-8'); y = s
@@ -99,11 +100,11 @@ def rcproto(sina=False):
     """B6 · ortak katman: <!--rc-proto--> … <!--/rc-proto--> bloğu hakkimizda.html'den bayt bayt (kur_satin_al.py ile aynı yol);
     bloğu olan sayfada yenilenir, olmayanda </head> öncesine konur. Sonra kur_tek_sahne (baş blokları · --bb) ve kur_pb_v2_site tazeler."""
     BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
-    k = (K / 'hakkimizda.html').read_text(encoding='utf-8')
+    k = (K22.yol(K, 'hakkimizda.html')).read_text(encoding='utf-8')
     blok = k[k.index(BAS):k.index(SON) + len(SON)]
     yaz = []
     for rel in RC_SAYFA:
-        p = K / rel; s = p.read_text(encoding='utf-8')
+        p = K22.yol(K, rel); s = p.read_text(encoding='utf-8')
         if BAS in s:
             y = s[:s.index(BAS)] + blok + s[s.index(SON) + len(SON):]
         else:
@@ -121,7 +122,7 @@ def robot(sina=False):
     import kur_beyin_her_yer as bh
     blok = bh.bas_blok(); yaz = []
     for rel in ROBOT_SAYFA:
-        p = K / rel; s = p.read_text(encoding='utf-8')
+        p = K22.yol(K, rel); s = p.read_text(encoding='utf-8')
         if '<!--rc-proto-->' in s: sys.exit('DURDU · %s: rc-proto var (robot katmanı rc-proto\'suz basılır)' % rel)
         if 'id="bb-css"' in s:  # kur_tek_sahne --bb yalnız pb2-css'li sayfaları tazeler → bu sayfa burada tazelenir
             i = s.index('<style id="bb-css">'); j = s.index('<script src="/prototip/beyin-katman.js" defer></script>', i) + len('<script src="/prototip/beyin-katman.js" defer></script>')
@@ -217,7 +218,7 @@ YALITIM = '<style id="zincir-menu">header.ust-menu,#menu-panel{overflow-wrap:nor
 def zincir_menu_blok():
     import re
     BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
-    k = (K / 'hakkimizda.html').read_text(encoding='utf-8')
+    k = (K22.yol(K, 'hakkimizda.html')).read_text(encoding='utf-8')
     blok = k[k.index(BAS):k.index(SON) + len(SON)]
     if blok.count(SERIT_ETIKET) != 1: sys.exit('DURDU · zincir menü: hakkimizda bloğunda serit.js %d kez' % blok.count(SERIT_ETIKET))
     if len(re.findall(BB_RE, blok, re.S)) != 1: sys.exit('DURDU · zincir menü: hakkimizda bloğunda Recla Beyni baş bloğu 1 değil')
@@ -310,7 +311,7 @@ def _zincir_menu_bas_k11_oncesi(s, blok=None):
 def zincir_menu(sina=False):
     blok = zincir_menu_blok(); yaz = []
     for rel in ORTAK_KABUKSUZ:
-        p = K / rel; s = p.read_text(encoding='utf-8'); y = zincir_menu_bas(s, blok)
+        p = K22.yol(K, rel); s = p.read_text(encoding='utf-8'); y = zincir_menu_bas(s, blok)   # KA22: eski sayfa old/
         if y != s:
             yaz.append(rel)
             if not sina: p.write_text(y, encoding='utf-8')

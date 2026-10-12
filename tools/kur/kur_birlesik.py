@@ -3,6 +3,7 @@
 # Sayfa metnine dokunmaz: yalnız <head> içine işaretli blok (palet anahtarı + şerit betiği) basar, /app'i P4 ile değiştirir.
 # python3 tools/kur/kur_birlesik.py <prototip-4.html> [--surum SHA "28 Eyl 17:42"]
 import html, json, pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(K / 'tools/kur'))
@@ -180,7 +181,7 @@ BEYIN_HTML = ('<section class="beyin-bolum" id="beyin" aria-label="Recla Beyni">
 # ── Recla Beyni (şef 18:0x: prototip/recla-beyni 38ab8ac landing'in en üstünde; R4 gezinmesi ve menü düzeltmesi korunur) ──
 # Üreticiden yeniden basım canlı sayıları tazeler (metin değişir) → R4 index.html'e cerrahi ek; kur_landing.py'de aynı bölüm var.
 def beyin_landing():
-    p = K / 'index.html'; s = p.read_text()
+    p = K22.yol(K, 'index.html'); s = p.read_text()
     if 'id="beyin"' in s: return
     a = '.ust-menu:has(+ .hero-v6){margin-inline:calc(50% - min(580px, 50vw - 32px))}'
     assert s.count(a) == 1; s = s.replace(a, '.ust-menu:has(+ .hero-v6),.ust-menu:has(+ .beyin-bolum){margin-inline:calc(50% - min(580px, 50vw - 32px))}')
@@ -198,8 +199,8 @@ def kur_app(kaynak):
     i = s.index('</style>'); s = s[:i] + kur_palet.css(True) + s[i:]
     if not s.lstrip().lower().startswith('<!doctype'):
         s = '<!doctype html><html lang="tr"><head><meta charset="utf-8">' + s
-    (K / 'app/index.html').write_text(s)
-    bas_sayfa(K / 'app/index.html', app=True)
+    (K22.yol(K, 'app/index.html')).write_text(s)
+    bas_sayfa(K22.yol(K, 'app/index.html'), app=True)
 
 
 # ── Gezin haritası ──
@@ -240,10 +241,10 @@ def harita(tum):
 
 
 def kur_serit(tum, sha, saat):
-    js = (K / 'tools/kur/serit.src.js').read_text()
+    js = (K22.yol(K, 'tools/kur/serit.src.js')).read_text()
     veri = {'surum': {'sha': sha, 'saat': saat, 'kaynak': KAYNAK}, 'harita': harita(tum)}
-    (K / 'prototip').mkdir(exist_ok=True)
-    (K / 'prototip/serit.js').write_text(js.replace('__VERI__', json.dumps(veri, ensure_ascii=False, separators=(',', ':'))))
+    (K22.yol(K, 'prototip')).mkdir(exist_ok=True)
+    (K22.yol(K, 'prototip/serit.js')).write_text(js.replace('__VERI__', json.dumps(veri, ensure_ascii=False, separators=(',', ':'))))
     return veri
 
 
@@ -252,10 +253,10 @@ if __name__ == '__main__':
     sha, saat = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 and sys.argv[2] == '--surum' else ('yerel', '████')
     kur_app(kaynak)
     beyin_landing()
-    (K / 'prototip').mkdir(exist_ok=True)
-    (K / 'prototip/palet-site.css').write_text(kur_palet.css(False).strip() + '\n')
-    (K / 'prototip/cerceve.css').write_text(CERCEVE)
-    pal = K / 'palet/index.html'
+    (K22.yol(K, 'prototip')).mkdir(exist_ok=True)
+    (K22.yol(K, 'prototip/palet-site.css')).write_text(kur_palet.css(False).strip() + '\n')
+    (K22.yol(K, 'prototip/cerceve.css')).write_text(CERCEVE)
+    pal = K22.yol(K, 'palet/index.html')
     if pal.exists(): pal.write_text(pal.read_text().replace('/palet/app?', '/app?'))
     tum, n = [], 0
     for p in sayfalar():
