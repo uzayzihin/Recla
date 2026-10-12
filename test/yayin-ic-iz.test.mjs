@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni } from './_ka22.mjs';
@@ -293,10 +294,24 @@ export function kampusSay(dosyalar = [...yayin().filter((r) => r.endsWith('.html
   }
   return out;
 }
-test('B63 · yayında görünür kampüs adı 0 (çip "<kimlik> · <başlık>"; zincir ayrık; ölçülmüş firma adı istisna)', () => {
-  const b = kampusSay();
-  console.log(`görünür kampüs adı: ${b.length ? b.join(' · ') : 0}`);
-  assert.deepEqual(b, []);
+// KA22 · DKS §AP (12 Eki): kullanıcı kararı geçerli — kampüs adları İZİNLİ (tools/kur/ad_kural.py:12-13, kullanıcı 9 Eki "bu isimler genel ad
+// her kurum her şahıs sahip olabilir"). kampusSay sayım için durur (tanı), kapı değildir. Yasak kalan: araç adları ve kaynak tarafı şahıs/kurum
+// adları → tools/kur/ad_kapi.py (ad_kural "kaynak" + "arac" kuralları canlı sayfada 0 değişiklik). Eski "kampüs adı 0" kapısı: ESLEME.md.
+const adKapi = (kod) => { const r = spawnSync('python3', ['-c', `import sys, json; sys.path.insert(0, 'tools/kur'); import ad_kapi as a\n${kod}`], { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 }); assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout.trim().split('\n').pop()); };
+test('B63 · görünür ad: kampüs adı izinli; araç adı ve kaynak şahıs/kurum adı 0 (ad_kural kaynak + arac · ad_kapi.py)', () => {
+  console.log(`görünür kampüs adı (izinli, tanı): ${kampusSay().length}`);
+  const r = spawnSync('python3', ['tools/kur/ad_kapi.py', '--json'], { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 });
+  const o = JSON.parse(r.stdout);
+  assert.ok(o.sayfa >= 100, `taranan sayfa ${o.sayfa}`);
+  assert.deepEqual(o.sorun, []);
+  assert.equal(r.status, 0);
+});
+test('B63 · kırmızı: araç adı ve kaynak kurum adresi yakalanır; kampüs adı yakalanmaz', () => {
+  const o = adKapi(`h = open('index.html').read()
+ek = lambda x: h.replace('</main>', '<p>' + x + '</p></main>', 1)
+print(json.dumps([a.sorun('index.html', ek("Search Console'daki ölçüm")) is not None, a.sorun('index.html', ek('ibm.com/think/topics/ai-agents')) is not None,
+  a.sorun('index.html', ek('Strategic Marketing ve AI Automation')) is None, a.sorun('index.html', h) is None]))`);
+  assert.deepEqual(o, [true, true, true, true]);
 });
 test('B63 · kırmızı: metin, nitelik, sözlük, balon adı, /app etiketi ve adım adı yakalanır; firma adı, alıntı ve betik kodu sayılmaz', () => {
   const sahte = {
