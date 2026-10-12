@@ -100,9 +100,9 @@ print(c.musteri_adimi())`, { RECLA_HEDEF: t });
   const yesil = kopya(null);
   assert.equal(yesil.status, 0, yesil.stdout + yesil.stderr);
   assert.doesNotMatch(yesil.stdout + yesil.stderr, /BASILMADI/);
-  for (const f of ['hakkimizda.html', 'randevu.html']) {
+  for (const f of ['hakkimizda/index.html', 'randevu.html']) {   // KA22: /hakkimizda kökte hakkimizda/index.html (eski sayfa old/)
     const r = kopya(f);
     assert.notEqual(r.status, 0, `${f}: kapı durmadı`);
-    assert.match(r.stdout + r.stderr, new RegExp(`${f.replace('.', '\\.')} içinde tablo dışı 'müşteri' kaldı.*BASILMADI`));
+    assert.match(r.stdout + r.stderr, new RegExp(`${f.replace(/[./]/g, '\\$&')} içinde tablo dışı 'müşteri' kaldı.*BASILMADI`));
   }
 });
