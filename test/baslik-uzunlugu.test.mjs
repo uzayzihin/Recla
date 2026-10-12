@@ -6,7 +6,7 @@
 //   "Keep title/description within typical length (title ~50-60 chars, description - 150-160)."
 // Ölçü HTML kaçışı çözülmüş metindir: "&amp;" 5 değil 1 karakter, "&#x27;" 1 karakter.
 // Üreticide aynı eşik: tools/kur/kur_ortak.py uzunluk_kapisi() (kur_r · kur_log · kur_cerceve randevu_meta).
-// Bilinen istisna: /robots/hareket (başlık 34). Dosya PR #71'in sahipli dosyası; bu dal ona dokunmaz. Sahibi basınca
+// Bilinen istisna: yok (KA22, 12 Eki: /robots/hareket başlığı 34 → 59). Eski not: /robots/hareket (başlık 34). Dosya PR #71'in sahipli dosyası; bu dal ona dokunmaz. Sahibi basınca
 // istisna gereksiz kalır; o durumda aşağıdaki "istisna hâlâ gerekli mi" sınaması bunu tanı satırıyla söyler.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ import { eski, yeni } from './_ka22.mjs';
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASLIK = [50, 60];
 const ACIKLAMA = [150, 160];
-const ISTISNA = { 'robots/hareket/index.html': 'PR #71 sahipli dosya (kur_hareket.py); bu dal dokunmaz' };
+const ISTISNA = {};   // KA22 (12 Eki): /robots/hareket başlığı 59 (ka22-meta.tsv) → istisna kalktı
 const EK = ['randevu.html'];   // site haritasında değil (noindex) ama D9 kalemi
 
 const VARLIK = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
