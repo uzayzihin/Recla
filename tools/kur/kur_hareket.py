@@ -37,6 +37,7 @@ HER ŞEY HAREKET (27 Eyl, kullanıcı 16:09 "uretilen hareket ayri · yapian har
   sayı yerine "ölçülemedi ████" (XJUqWH34:15); elle sayı yok. Biçim bozuksa (metin sayı, H1-H26 dışı anahtar) basım DURUR.
 """
 import datetime as dt, html, json, os, pathlib, re, sys
+import ka22_yol as K22   # KA22: taşınan eski sayfa old/ altında
 
 KUR = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(KUR))
@@ -138,7 +139,7 @@ def gunluk_son(depo=None):
         m = re.match(r"^/robots/([a-z-]+)/log$", yol)
         if not m:
             continue
-        f = depo / "robots" / m.group(1) / "log" / "index.html"
+        f = K22.yol(depo, "robots/%s/log/index.html" % m.group(1))   # KA22: eski günlük old/ altında
         zamanlar = re.findall(r'<time datetime="(\d{4}-\d\d-\d\dT\d\d:\d\d)', f.read_text(encoding="utf-8")) if f.is_file() else []
         son[yol] = max(zamanlar) if zamanlar else None
     return son
@@ -1728,7 +1729,7 @@ def bas():
     v = anlik_oku()
     doc = sayfa(v)
     hedef = pathlib.Path(os.environ.get("RECLA_HEDEF", str(KUR.parent.parent)))
-    yol = hedef / "robots" / "hareket" / "index.html"
+    yol = K22.yol(hedef, "robots/hareket/index.html")   # KA22
     yol.parent.mkdir(parents=True, exist_ok=True)
     yol.write_text(doc, encoding="utf-8")
     print("robots/hareket/index.html %d bayt · satır %d · gün %d · çip %d · i18n %d · em dash %d" % (
@@ -1781,7 +1782,7 @@ def hh_ic_iz_yerinde(doc):
 
 def ic_iz_yerinde_bas():
     hedef = pathlib.Path(os.environ.get("RECLA_HEDEF", str(KUR.parent.parent)))
-    yol = hedef / "robots" / "hareket" / "index.html"
+    yol = K22.yol(hedef, "robots/hareket/index.html")   # KA22
     doc = yol.read_text(encoding="utf-8")
     yeni, n = hh_ic_iz_yerinde(doc)
     metin_kapisi(yeni)
@@ -1819,7 +1820,7 @@ IC_TERIM_SAYFA = (("robots/hareket/index.html", 2), ("robots.html", 1))
 def ic_terim_yerinde_bas():
     hedef = pathlib.Path(os.environ.get("RECLA_HEDEF", str(KUR.parent.parent)))
     for ad, beklenen in IC_TERIM_SAYFA:
-        yol = hedef / ad
+        yol = K22.yol(hedef, ad)   # KA22
         doc = yol.read_text(encoding="utf-8")
         yeni, n = ic_terim_kat(doc)
         sarili = sum(yeni.count(y) for _, y in IC_TERIM_CAGRI)

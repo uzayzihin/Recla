@@ -15,6 +15,7 @@ serbest metin (görev, rapor, kanıt, recap, lead) sayfaya ASLA girmez. Kaynak o
 Ders: SJ9l98kf (paper trail) · XJUqWH34 (proof/proxy, yalan yok) · ormd8kWA (denetçi) · RPM72U4M (karne) ·
 UlyZHxIs (erken, acemi değil) · DruFs8PM (kayıt = proof of work) · GsM5Mjkk (ekranda sızan iz = arıza)."""
 import json, re, pathlib, sys, os, html, copy, urllib.parse, hashlib
+import ka22_yol as K22   # KA22: taşınan eski sayfa old/ altında
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_ortak as O
@@ -1184,7 +1185,7 @@ def bas():
         doc, m = sayfa(ad, v)
         hazir.append((ad, v, doc))
     for ad, v, doc in hazir:
-        yol = HEDEF/"robots"/ad/"log"/"index.html"
+        yol = K22.yol(HEDEF, "robots/%s/log/index.html" % ad)   # KA22: old/ altı
         yol.parent.mkdir(parents=True, exist_ok=True)
         yol.write_text(doc, encoding="utf-8")
         sy = v["sayi"]
