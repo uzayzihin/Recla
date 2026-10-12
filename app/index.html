@@ -2080,14 +2080,14 @@ function KarsilaToplu() {
   if (!o.length && !is) return null;
   const hepsi = async () => {
     if (is) return;
-    if (!window.confirm(`${paket} batch onaylansın ve kanal üstünden gönderilsin mi?`)) return;
+    if (!window.confirm(`${paket} taslak onaylansın mı?`)) return;
     haptik(14); setIs(true); const n = o.length;
     let olmadi = 0; for (const x of o) { try { await api.isle({id: x.id, tur: "onay"}); } catch (h) { olmadi++; console.warn("[kabuk] toplu onay: " + h.message); } }
     await Promise.all([q.invalidateQueries({queryKey: ["onay"]}), q.invalidateQueries({queryKey: ["gun"]}), q.invalidateQueries({queryKey: ["kurulum"]})]);
     setIs(false); await bekle(120);
     ui.bildir(olmadi ? `${n - olmadi} taslak onaylandı · ${olmadi} onaylanamadı` : `${n} taslak onaylandı`, {yesil: !olmadi});
   };
-  return h`<button className="dg birincil kd-toplu" disabled=${is} onClick=${hepsi}>${is ? `Gönderiliyor (${paket})…` : `Onayla & gönder (${paket})`}</button>`;
+  return h`<button className="dg birincil kd-toplu" disabled=${is} onClick=${hepsi}>${is ? `Onaylanıyor (${paket})…` : `Onayla (${paket})`}</button>`;
 }
 const trKatla = m => String(m == null ? "" : m).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").toLowerCase();
 const TR_YUMUSAMA = {k: "[kg]", p: "[pb]", t: "[dt]"};
@@ -2427,7 +2427,7 @@ function cizelgeSatir(test) {
   const pk = new Map(); for (const o of [...(db.onay || []), ...onaylanan]) { const p = o.paket || "p0", t = o.olusma || simdi; pk.set(p, Math.min(pk.has(p) ? pk.get(p) : t, t)); }
   const pn = new Map(); for (const o of [...(db.onay || []), ...onaylanan]) { const p = o.paket || "p0"; pn.set(p, (pn.get(p) || 0) + 1); }
   for (const [p, t] of pk) ekle(sb(t), "taslak", "Taslak onaya düştü", pn.get(p) + " taslak");
-  for (const o of onaylanan) ekle(sb(o.olusma || simdi), test ? "onay" : "gonderim", test ? "Onaylandı · test modunda gitmedi" : "Mesaj gitti", null);
+  for (const o of onaylanan) ekle(sb(o.olusma || simdi), "onay", "Onaylandı", null);
   for (const m of db.musteri || []) for (const x of m.mesajlar || []) { if (x.yon === "in") ekle(sb(x.zaman || simdi), "cevap", "Cevap geldi", null); else if (x.yon === "out" && x.durum !== "drafted") ekle(sb(x.zaman || simdi), "gonderim", "Mesaj gitti", null); }
   return [...ham.values()].sort((a, b) => b.an - a.an).slice(0, 60).map(x => ({...x, saat: istSaat(x.an), gun: istEtiket(x.an), ayrinti: [...x.ayr].sort().join(" · ") || null}));
 }
@@ -3390,7 +3390,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
   const [ayar, setAyar] = useState({test: false, bildirim: true});
   const [isler, setIsler] = useState(A.isler);
   const [aktifIs, setAktifIs] = useState(() => { db = VERI[A.aktif].db; return A.aktif; });
-  const [karsilama, setKarsilama] = useState(A.isler.length ? null : A.karsilama || "b"), [gecis, setGecis] = useState(0), [, setSurum] = useState(0), [giris, setGiris] = useState(!A.isler.length && !girisli), [kzAdim, setKzAdim] = useState(0);
+  const [karsilama, setKarsilama] = useState(A.isler.length ? null : A.karsilama), [gecis, setGecis] = useState(0), [, setSurum] = useState(0), [giris, setGiris] = useState(!A.isler.length && !girisli), [kzAdim, setKzAdim] = useState(0);
   const [cekmece, setCekmece] = useState(false), [aktifRobot, setAktifRobot] = useState(null), [sistem, setSistem] = useState((VERI[A.aktif].sistemler[0] || {}).id), [komut, setKomut] = useState(null);
   const robot = useRobot();
   const saat = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
@@ -3448,7 +3448,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
   const akisAc = () => gezinAc();
   const karsilamaAc = () => { setCekmece(false); location.href = "/app/uygulama"; };
   const yolSec = () => { bagliDegil("yolSec"); };
-  const bBitir = f => {
+  const bBitir = f => { if (bagliDegil("bBitir")) return;
     const id = "yeni" + Date.now(), t = Date.now();
     VERI[id] = isKur(id, {ad: f.kisaAd, harf: f.kisaAd[0], renk: "#1F7A3A", tur: f.ad, ozet: f.teklif, kaynak: "", durum: "yeni kuruldu · 1. gün", durumKaynak: "", odeyenKaynak: "", robot: f.robot,
       sistemler: [{id: id + "-s", ad: f.sistem, ozet: f.kime}], yollar: [{id: "yeni-yol", ad: f.para, metin: f.teklif, ders: "örnek fikir · kaynak izi yok · ilk para 2-6 hafta", robot: f.robot}],
@@ -3461,7 +3461,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
     setIsler(l => [...l, id]); setKarsilama(null); isSec(id, true);
     setTimeout(() => { setSekme("onay"); bildir(`${f.kisaAd} kuruldu · 3 taslak Onay'da`, {yesil: true}); }, 400);
   };
-  const cBitir = ({V, ozet}) => {
+  const cBitir = ({V, ozet}) => { if (bagliDegil("cBitir")) return;
     const t = Date.now();
     const taslak = V.taslak.map(([k, kanal, konu, metin], i) => ({id: "oc" + t + i, kime: k, kanal, saat: "şimdi", konu, metin, neden: "örnek: gerçek tarama yok"}));
     const kime = (ozet.find(r => r[0] === "Kime") || [])[1] || "";

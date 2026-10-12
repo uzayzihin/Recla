@@ -42,6 +42,9 @@ export function kabukIz(h) {
   if (!/RC_KABUK\.karar\(o\.id, "approved", o\.muhur\)/.test(h)) s.push('onay rpc/onay_karar\'a gitmiyor');
   if (!/useState\(\{test: false, bildirim: true\}\)/.test(h)) s.push('test kipi varsayılan açık (gerçek gönderimi etkilemeyen iddia)');
   if (!/RC_KABUK\.yukle\(\)[\s\S]{0,400}ciz\(\)/.test(h)) s.push('çizim kayıt okunmadan başlıyor');
+  if (/useState\(A\.isler\.length \? null : A\.karsilama \|\| "b"\)/.test(h)) s.push('kayıtsız girişte örnek iş kuran karşılama açılıyor');
+  if (!/const bBitir = f => \{ if \(bagliDegil\("bBitir"\)\) return;/.test(h) || !/const cBitir = \(\{V, ozet\}\) => \{ if \(bagliDegil\("cBitir"\)\) return;/.test(h)) s.push('örnek iş kurucu (bBitir/cBitir) açık');
+  const gonderim = (g.match(/test \? "Onaylandı · test modunda gitmedi" : "Mesaj gitti"|Gönderiliyor \(|Onayla & gönder|kanal üstünden gönderilsin/g) || []).length; if (gonderim) s.push(`gerçekleşmemiş gönderim iddiası ${gonderim}`);
   return s;
 }
 
@@ -77,7 +80,7 @@ test('kırmızı: #162 ucundaki kabuk (örnekli, kapısız) ve kardeşler yakala
   const k = eski(ORNEKLI, 'app/index.html');
   if (k == null) { t.skip('git geçmişi yok'); return; }
   const iz = kabukIz(k).join(' | ');
-  for (const x of ['gömülü iş tohumu', 'kurucu işletmesi', 'kurucu adı', 'örnek aday üreticisi', 'oturum kapısı yok', 'onay rpc', 'test kipi']) assert.ok(iz.includes(x), `${x} yakalanmadı: ${iz}`);
+  for (const x of ['gömülü iş tohumu', 'kurucu işletmesi', 'kurucu adı', 'örnek aday üreticisi', 'oturum kapısı yok', 'onay rpc', 'test kipi', 'karşılama açılıyor', 'bBitir/cBitir', 'gönderim iddiası']) assert.ok(iz.includes(x), `${x} yakalanmadı: ${iz}`);
   assert.equal(KARDES.flatMap((f) => kapiIz(eski(ORNEKLI, f) || '', f)).length, 5);
   assert.deepEqual(arkaUc("var URL_ = 'https://x.supabase.co'; var ANON = 'y';", oku('app/uygulama/index.html')).length, 2);
   assert.equal(focusIz('<a href="?oturum=recla">Supervise</a>', 'x').length, 3);
