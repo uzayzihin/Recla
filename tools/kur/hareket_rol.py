@@ -21,7 +21,8 @@ ROL (döküm başına TEK):
   denetci      üst döküm; uygulama meta dosyası yok; yolunda "recla-denetci" (başsız denetçinin çalışma dizini)
   basiz_diger  meta yok, yukarıdakiler değil, fiş mesajı da yok (meta'sız dökümde şef sözü sayılmaz: başsız şef yok)
   meta'lı üst döküm: TEMEL rol başlıktan (desenler aşağıda _SEF_BASLIK · _DENETCI_BASLIK · _ISCI_BASLIK · _ROBOT_BASLIK; sıra bu):
-               sef      "ESKİ ŞEF …" · "Reader Claude …" · "<söz>" · "<söz> (fork)" · "<söz> · şef …"
+               sef      "ESKİ ŞEF …" · eski adla açılmış şef başlığı ("<eski ad> Claude …", 28 Eyl ad göçünden önce) · "<söz>" ·
+                        "<söz> (fork)" · "<söz> · şef …"
                denetci  "Denetçi · …" · "DENETİM · …"
                fisli_isci  "[✓ ]<önek> ·" önek ∈ LOCAL · WORKTREE · ÜRETİM · ONARIM · ÖLÇÜM/Ölçüm · BİTTİ · DEVRETTİ · BEKLER · DURDU ·
                         TEK PROTOTİP · PROTOTİP · İşçi · "Defter <harf><sayı>" · "Okuyucu <harf><sayı>" · "S<sayı>" (şefin işçiye
@@ -72,8 +73,10 @@ _ETK_ILETI = re.compile(_SOZ + r"(?!\s*[(\[])", re.I)            # başka oturum
 _FIS = re.compile(r"(?m)^(?:[^\n]{0,160}?\s[—→-]\s*)?Fişi uygula:\s*\S")
 _SR = re.compile(r"^(?:\s*<system-reminder>.*?</system-reminder>)+", re.S)
 _SAR = re.compile(r"^\s*Another Claude session sent a message:\s*<(?:cross-session-message|agent-message)\b[^>]*>", re.S)
-_SEF_BASLIK = re.compile(r"^(?:ESKİ ŞEF\b.*|Reader Claude\b.*|(?:Recla|Reader) Move(?:\s*\(fork\))?\s*|(?:Recla|Reader) Move\s*·\s*şef\b.*)$",
-                         re.S)
+# Eski ad (28 Eyl göçünden önce) yalnız tarihsel oturum başlığını tanımak için, _SOZ gibi küçük harfle: 12 Eki ölçümü 1.087 meta'da
+# 15 başlık ("<eski ad> Claude …" 2 · "<eski ad> Move …" 13) hâlâ eski adla; bu kollar kalkarsa o şef dökümleri insan sayılır.
+_SEF_BASLIK = re.compile(r"^(?:ESKİ ŞEF\b.*|(?i:reader) Claude\b.*|(?:Recla|(?i:reader)) Move(?:\s*\(fork\))?\s*"
+                         r"|(?:Recla|(?i:reader)) Move\s*·\s*şef\b.*)$", re.S)
 _DENETCI_BASLIK = re.compile(r"^(?:Denetçi|DENETİM)\s*·")
 # Şefin işçiye verdiği adlar (oturum adı sonradan değişir: kadro HAFIZA sistem); "İşçi bekle" · "HAZIR · boş işçi" · "Bekle" İNSANIN
 # açtığı bekleyen oturumdur, burada değil (fiş gelirse mesaj dilimi karar verir).

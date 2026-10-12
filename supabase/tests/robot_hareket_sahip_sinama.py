@@ -57,12 +57,25 @@ def yaz(paket, db, on=""):
     return psql(sql, db)
 
 
+TEK_ANLIK = r"""
+import datetime as dt, json, os, sys
+sys.path.insert(0, sys.argv[1])
+import hareket as H
+dis = os.environ.get("RECLA_HAREKET_DIS", "1").strip() != "0"
+paket, _, _ = H.topla(simdi=dt.datetime.now(H.TR_SAAT), sinif=False, dis=dis)
+print(json.dumps({"v1": H.paket_surumu(paket, 1), "v2": H.paket_surumu(paket, 2)}, ensure_ascii=False))
+"""
+
+
 def paketler():
     """(sürüm 1 paketi, sürüm 2 paketi, kaynak açıklaması). Gerçek kuru çıktı; olmazsa sabit küçük paket."""
-    r1 = subprocess.run(PY + ["--kuru", "--json"], capture_output=True, text=True, env=ORTAM)
-    r2 = subprocess.run(PY + ["--kuru", "--json", "--surum", "2"], capture_output=True, text=True, env=ORTAM)
-    if r1.returncode == 0 and r2.returncode == 0:
-        return json.loads(r1.stdout), json.loads(r2.stdout), "gerçek kuru çıktı"
+    # TEK anlık görüntü: iki paket aynı topla() sonucundan basılır. Önceden hareket.py iki ayrı anda koşuyordu; canlı kayda
+    # arada tek satır düşünce sürüm 1 ile sürüm 2'nin hareket satırı ayrışıyor (815 ≠ 816) ve "güncellenen = n1" yanlış kırmızı
+    # oluyordu (denetçi #165 B1). Biçimlendirici aynı (paket_surumu), main()'in --kuru --json yolunun ayarıyla (sinif yok, dis ortamdan).
+    r = subprocess.run([sys.executable, "-c", TEK_ANLIK, os.path.join(REPO, "tools", "kur")], capture_output=True, text=True, env=ORTAM)
+    if r.returncode == 0:
+        p = json.loads(r.stdout)
+        return p["v1"], p["v2"], "gerçek kuru çıktı (tek anlık görüntü)"
     z = "2026-09-25T16:43:00+03:00"
     s = [{"id": "a" * 40, "zaman": z, "robot": "organizasyon", "tur": "denetim", "sonuc": "gecti", "pr": 58, "sure_sn": None,
           "kanit_yolu": "/robots/organizasyon/log", "kaynak": "kayit", "etiket": "denetim_fis", "sahip": "recla", "ozet": None},
