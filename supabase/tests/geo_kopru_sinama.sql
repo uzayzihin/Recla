@@ -121,8 +121,10 @@ insert into _b select 20, 'duraklatılmış işletmenin (C) işi alınmaz', not 
 insert into _b select 21, 'alınan iş calisiyor + kosucu yazılı',
   (select bool_and(status = 'calisiyor' and kosucu = 'sinama-1' and basladi_at is not null) from engine_runs where id in (select run_id from _al)), null;
 set local role service_role;
-insert into _b select 22, 'ikinci koşucu A''nın çalışan işini tekrar alamaz (A''nın 2. işi profil başına tek kural dışı, ayrı profil → alınabilir)',
-  (select count(*) = 1 and bool_and(profil_id::text = pg_temp.d('pa2')) from geo_is_al('sinama-2', 10)), null;
+-- A'nın iki işi aynı işlemde açıldı (created_at eşit): ilk alımda hangisinin geleceği id sırasıdır, sınama ona bağlanmaz.
+insert into _b select 22, 'ikinci koşucu çalışan işi tekrar almaz, yalnız A''nın öteki profilinin işini alır',
+  (select count(*) = 1 and bool_and(g.run_id not in (select run_id from _al)
+                                    and g.profil_id::text in (pg_temp.d('pa'), pg_temp.d('pa2'))) from geo_is_al('sinama-2', 10) g), null;
 insert into _d select 'sa', geo_sonuc_yaz(pg_temp.d('ra')::uuid, 0, 'profil', 'BITTI', '{"sayfa":3}'::jsonb)::text;
 insert into _b select 23, 'geo_sonuc_yaz çalışan işe yazar; aynı adım ikinci kez günceller',
   geo_sonuc_yaz(pg_temp.d('ra')::uuid, 0, 'profil', 'BITTI', '{"sayfa":4}'::jsonb)::text = pg_temp.d('sa'), null;

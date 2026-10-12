@@ -255,7 +255,7 @@ begin
    where engine = 'geo' and status = 'calisiyor' and basladi_at < now() - interval '2 hours';
   return query
   with aday as (
-    select e.id, e.owner_id as eo, row_number() over (partition by e.owner_id order by e.created_at) as sira, e.created_at
+    select e.id, e.owner_id as eo, row_number() over (partition by e.owner_id order by e.created_at, e.id) as sira, e.created_at
       from engine_runs e
       join geo_profiller g on g.id = e.subject_id
       join owners o on o.id = e.owner_id
@@ -265,7 +265,7 @@ begin
   ), secilen as (
     select e.id from engine_runs e join aday a on a.id = e.id
      where a.sira = 1
-     order by a.created_at
+     order by a.created_at, a.id
      limit least(greatest(coalesce(p_azami, 1), 1), 50)
      for update of e skip locked
   ), alinan as (
