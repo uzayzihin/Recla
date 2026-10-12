@@ -49,6 +49,9 @@ export const IZIN = [
   // Aşama 1 (3 Eki): ana sayfanın ilk ekranı COPY-SM taslağı A3 birebir (plan-anlik/20261003-COPY-SM/02-TASLAKLAR.md:21-22):
   // "ilk adım on beş dakikalık ücretsiz teşhis" + düğme "On beş dakikalık ücretsiz teşhisi al". Ücretsiz olan teşhis GÖRÜŞMESİ (21:40
   // hükmüyle aynı anlam); iş ücretli. Yalnız bu iki kalıp, yalnız ana sayfa ve onun özetini taşıyan llms.txt.
+  // KA22 · DKS §Y (12 Eki): magician çağrı düğmesi izinli (çıplak "ücretsiz teşhis" kırmızı örneği aşağıda kalır)
+  [/İşletme profilini aç, ücretsiz teşhisi başlat/i, 'çağrı düğmesi: teşhis görüşmesi ücretsiz, ücretsiz İŞ değil (SM düğme seçimi plan-anlik/20261008-SM-DUGME-TAKVIM-SONUC.md:20 · hafıza ucretsiz-ilk-is-yok · DKS §Y)', []],
+  [/takip programı: ücretsiz mi/i, 'cevap sayfası başlığı: üçüncü taraf takip programlarının ücreti soruluyor, Recla teklifi değil', []],
   [/on beş dakikalık ücretsiz teşhis|free fifteen-minute diagnosis/i, 'teşhis görüşmesi ücretsiz: COPY-SM A3 ilk ekranı ve düğmesi (Aşama 1)', ['index.html', 'llms.txt']],
   [new RegExp(TESHIS.map((c) => c.slice(0, 60).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')), 'teşhis görüşmesinin ücret cümlesi (teshis_metin.py, 21:40 hükmü)', []],
 ];
