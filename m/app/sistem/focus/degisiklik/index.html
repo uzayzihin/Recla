@@ -1,0 +1,65 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style id="kabuk-oturum-css">html[data-oturum="yok"] body{visibility:hidden}</style>
+<script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi();</script>
+<title>Değişiklik taslakları · Recla</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/magician-app.css"><link rel="stylesheet" href="/assets/m-app-focus.css"></head>
+<body class="f-govde"><!-- app/kabuk-gercek · E5 (adım 4 Değişiklik): patronun kendi onay kayıtlarından (approvals dis_eylem:geo_yayin madde başına · dis_eylem:geo_plan maddeler; RLS).
+  Onay/Ret → rpc/onay_karar(p_id, p_karar approved|rejected, p_muhur content_hash). Maliyet satırı YOK (§AE2). Cevap sayfası ve sayfa bilgisi taslağı için kayıt kaynağı yok: bölüm basılmaz. -->
+<div class="f-kabuk"><nav class="f-ray" aria-label="Adımlar"><div class="f-ray-marka">Recla</div><a class="f-ray-geri" href="/m/app/sistem/focus">‹ Yapay zekâda önerilme</a><div class="f-ray-baslik">Adımlar</div>
+<a class="adim bitti" href="/m/app/sistem/focus/kopru#1"><span>1</span>Siteni bağla</a><a class="adim bitti" href="/m/app/sistem/focus/kopru#2"><span>2</span>Profil ve sorular</a><a class="adim bitti" href="/m/app/sistem/focus/kopru#3"><span>3</span>Plan</a><a class="adim acik" href="#"><span>4</span>Değişiklik</a><a class="adim" href="/m/app/sistem/focus/kopru#5"><span>5</span>Yayın</a><a class="adim" href="/m/app/sistem/focus/kopru#6"><span>6</span>Ölçüm</a><a class="adim" href="/m/app/sistem/focus/rapor"><span>7</span>Rapor</a><a class="adim" href="/m/app/sistem/focus/kopru#8"><span>8</span>Her ay</a></nav>
+<div><header class="f-ust"><a class="f-geri-ok" href="/m/app/sistem/focus/kopru#3" aria-label="Geri">‹</a><span class="f-ust-baslik">…</span><span class="f-ust-adim">4/8</span></header>
+<div class="f-seritler" aria-hidden="true"><span class="f-serit bitti"></span><span class="f-serit bitti"></span><span class="f-serit bitti"></span><span class="f-serit simdi"></span><span class="f-serit"></span><span class="f-serit"></span><span class="f-serit"></span><span class="f-serit"></span></div>
+<main class="f-ana">
+<p class="f-ust-etiket">Adım 4 / 8 · Değişiklik</p><span class="f-sinif">PATRON ONAYI</span>
+<h1 class="f-h1">Değişiklik taslakları</h1>
+<p class="f-alt">Taslaklar senin onayını bekliyor. Onaylamadığın hiçbir şey sitene çıkmaz.</p>
+
+<div data-taslaklar><p class="f-alt">Okunuyor…</p></div>
+<p class="f-not" data-sonuc></p>
+</main>
+<nav class="f-alt-cubuk"><a class="geri" href="/m/app/sistem/focus/kopru#3" aria-label="Geri">‹</a><a class="ileri" href="/m/app/sistem/focus/kopru#5">Yayına geç</a></nav>
+</div></div>
+<script src="/assets/m-app-focus-veri.js"></script>
+<script>(function () {
+  'use strict';
+  var F = window.RC_FOCUS, e = F.e, yer = document.querySelector('[data-taslaklar]'), out = document.querySelector('[data-sonuc]'), V = { p: null, onay: [] };
+  var SONUC = { onaylandi: 'Onaylandı.', reddedildi: 'Reddedildi.', suresi_doldu: 'Onayın süresi dolmuş.', karar_verilmis: 'Bu onaya daha önce karar verilmiş.', muhur_uyusmuyor: 'Taslak değişmiş; sayfayı yenile.', giris_yok: 'Bunu yalnız işletme sahibi yapabilir.', bulunamadi: 'Onay bulunamadı.' };
+  var DURUM = { pending: ['Onay bekliyor', 'karar'], approved: ['Onaylandı', 'iyi'], rejected: ['Reddedildi', 'eksik'], expired: ['Süresi doldu', 'eksik'] };
+  function satir(s, a, alt, d) { return '<div class="f-satir"><span class="f-simge" aria-hidden="true">' + e(s) + '</span><span class="f-ad">' + e(a) + '<small>' + e(alt) + '</small></span><span class="f-durum ' + d[1] + '">' + e(d[0]) + '</span></div>'; }
+  function dugmeler(a, onayEtiket) { return a.status !== 'pending' ? '' : '<div class="f-dugmeler"><button class="f-dugme acik" type="button" data-onay="' + e(a.id) + '" data-karar="rejected">Reddet</button><button class="f-dugme koyu" type="button" data-onay="' + e(a.id) + '" data-karar="approved">' + onayEtiket + '</button></div>'; }
+  function ciz() {
+    if (!V.p) { yer.innerHTML = '<h1 class="f-h1">Henüz site yok</h1>'; return; }
+    [].forEach.call(document.querySelectorAll('.f-ust-baslik'), function (x) { x.textContent = V.p.alan_adi; });
+    var yayin = V.onay.filter(function (a) { return a.subject_type === 'dis_eylem:geo_yayin'; });
+    var plan = V.onay.filter(function (a) { return a.subject_type === 'dis_eylem:geo_plan'; })[0];
+    var h = '';
+    if (yayin.length) h += '<p class="f-bolum">Değişiklik taslakları</p>' + yayin.map(function (a) {
+      var m = (a.payload || {}).madde || {}, once = (m.yerler || []).map(function (y) { return e((y.yer || '') + (y.once ? ' · ' + y.once : '')); }).join('<br>');
+      return '<section class="f-kart">' + satir(m.no || '•', m.kural || a.summary || '', (m.yer_sayisi || 0) + ' yer' + (m.kaynak_izi ? ' · Kaynak İzi ' + m.kaynak_izi : ''), DURUM[a.status] || [a.status, '']) +
+        '<div class="f-iki"><div><b>Önce</b>' + (once || '—') + '</div><div><b>Sonra</b>' + e(m.sonra || '—') + '</div></div>' + dugmeler(a, 'Onayla') + '</section>';
+    }).join('');
+    if (plan) {
+      var mad = (plan.payload || {}).maddeler || [];
+      h += '<p class="f-bolum">Plan maddeleri</p><section class="f-kart">' + (mad.length ? mad.map(function (m) { return satir(m.no || '•', m.kural || '', (m.bolum || '') + (m.yer_sayisi ? ' · ' + m.yer_sayisi + ' yer' : ''), DURUM[plan.status] || [plan.status, '']); }).join('') : satir('•', plan.summary || 'Plan', '', DURUM[plan.status] || [plan.status, ''])) + dugmeler(plan, 'Planı onayla') + '</section>';
+    }
+    yer.innerHTML = h || '<div class="f-karar"><b>Taslak yok</b><span>Bekleyen değişiklik taslağı yok.</span></div>';
+  }
+  function yukle() {
+    return F.profiller('id,alan_adi').then(function (liste) {
+      V.p = F.sec(liste); if (!V.p) return;
+      F.baglantilariTasi(V.p);
+      return F.iste('approvals?select=id,subject_type,status,summary,content_hash,payload,created_at&subject_type=in.(dis_eylem:geo_yayin,dis_eylem:geo_plan)&payload->>alan_adi=eq.' + encodeURIComponent(V.p.alan_adi) + '&order=created_at.desc&limit=50')
+        .then(function (r) { V.onay = r || []; });
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-onay]'); if (!b) return;
+    var a = V.onay.filter(function (x) { return x.id === b.getAttribute('data-onay'); })[0]; if (!a) return;
+    [].forEach.call(b.parentNode.querySelectorAll('button'), function (x) { x.disabled = true; });
+    F.iste('rpc/onay_karar', { p_id: a.id, p_karar: b.getAttribute('data-karar'), p_muhur: a.content_hash, p_not: null })
+      .then(function (r) { var v = F.skaler(r, 'onay_karar'); return yukle().then(function () { ciz(); out.textContent = SONUC[v] || 'Kaydedildi.'; }); },
+        function (h) { F.uyar('onay', h); out.textContent = 'Kaydedilemedi. Biraz sonra yeniden dene.'; [].forEach.call(b.parentNode.querySelectorAll('button'), function (x) { x.disabled = false; }); });
+  });
+  yukle().then(function () { ciz(); document.body.setAttribute('data-hazir', '1'); },
+    function (h) { F.uyar('yükleme', h); yer.innerHTML = '<div class="f-karar"><b>Okunamadı</b><span>Kayıtların şu an okunamadı. Biraz sonra yeniden dene.</span></div>'; document.body.setAttribute('data-hazir', 'hata'); });
+})();</script></body></html>

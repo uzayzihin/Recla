@@ -1424,7 +1424,7 @@ addEventListener("unhandledrejection", e => { if (e.reason && e.reason.bagliDegi
 function isGercek(k) {
   const o = k.owner, n = k.onay.length;
   const sabah = [`${o.ad}: onay bekleyen ${n} taslak · ${k.musteri.length} aday · ${k.cevap.length} cevap.`, n ? "Taslaklar Onay'da; sen onaylamadan hiçbiri gitmez." : "Bugün onay bekleyen taslak yok."];
-  const is = isKur("is", {ad: o.ad, harf: o.harf, renk: o.renk, tur: o.tur, ozet: o.ozet, kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah});
+  const is = isKur("is", {ad: o.ad, harf: o.harf, renk: o.renk, tur: o.tur, ozet: o.ozet, kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [{id: "focus", ad: "Focus", ozet: "Site bulunurluk adımları", bag: "/m/app/sistem/focus"}], yollar: GENEL_YOL, sabah});
   is.ciktilar = k.ciktilar.slice(); is.gercek = true;
   Object.assign(is.db, {onay: k.onay, cevap: k.cevap, musteri: k.musteri, gun: k.gun,
     kurulum: [{id: "u1", ad: "İşletme kaydı", tamam: true, oto: true}, {id: "u2", ad: "İlk aday", tamam: k.musteri.length > 0, oto: true}, {id: "u5", ad: "İlk taslağı onayla", tamam: k.ciktilar.some(c => c[2] === "tik"), oto: true}]});
@@ -2519,9 +2519,9 @@ function SistemlerSayfa() {
       ${sek === "sistem" && h`<div className="grup"><div className="grup-bas"><span>Recla sistemleri</span><span>${ANA.length}</span></div>
         <div className="liste" style=${{"--girinti": "58px"}}>${ANA.map(k => h`<button className="satir" key=${k.klasor} onClick=${() => { haptik(); robotAnahtar[k.klasor] ? ui.robotAc(robotAnahtar[k.klasor]) : ui.tabakaAc(h`<${SistemTabaka}/>`, "████ seç"); }}>
           <span className="ikon-kutu" style=${{background: "var(--ikincil, var(--etiket))", color: "var(--ikincil-yazi, var(--bg))"}}><${Ik} ad="sistem"/></span><span className="orta"><span>${k.ad}</span><span className="alt">${kampusSayi(k)}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>
-        <div className="grup-alt">Müfredat: okunan kaynak izi kartı (recla.app'teki sayı). Kayıt: altyazılı eğitim videosu ve çağrı kaydı. Liste kampüs kayıtlarından ölçüldü (${KAMPUS.olcum}).</div></div>
+        <div className="grup-alt">Kayıt: altyazılı eğitim videosu ve çağrı kaydı. Liste kampüs kayıtlarından ölçüldü (${KAMPUS.olcum}).</div></div>
       <div className="grup"><div className="grup-bas"><span>${ui.is.ad} sistemleri</span><span>${ui.is.sistemler.length}</span></div>
-        <div className="liste">${ui.is.sistemler.map(s => h`<button className="satir" key=${s.id} aria-current=${ui.sistem === s.id ? "true" : undefined} onClick=${() => { haptik(); ui.sistemSec(s.id); }}>
+        <div className="liste">${ui.is.sistemler.map(s => h`<button className="satir" key=${s.id} aria-current=${ui.sistem === s.id ? "true" : undefined} onClick=${() => { haptik(); if (s.bag) { location.href = s.bag; return; } ui.sistemSec(s.id); }}>
           <span className="ikon-kutu" style=${{background: ui.sistem === s.id ? "var(--kirmizi)" : "var(--gri)"}}><${Ik} ad="sistem"/></span>
           <span className="orta"><span>${s.ad}</span><span className="alt">${s.ozet}</span></span>${ui.sistem === s.id && h`<${Ik} ad="tik" st=${{color: "var(--kirmizi-metin)", width: 22, height: 22, strokeWidth: 2.6}}/>`}</button>`)}</div></div>
       <div className="liste"><button className="satir" onClick=${() => ui.tabakaAc(h`<${YeniSistemTabaka}/>`, "Yeni sistem")} style=${{color: "var(--kirmizi-metin)"}}><${Ik} ad="arti"/><span className="orta"><span>Yeni sistem kur</span></span></button></div>

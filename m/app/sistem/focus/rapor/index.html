@@ -1,0 +1,40 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style id="kabuk-oturum-css">html[data-oturum="yok"] body{visibility:hidden}</style>
+<script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi();</script>
+<title>Rapor · Recla</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/magician-app.css"><link rel="stylesheet" href="/assets/m-app-focus.css"></head>
+<body class="f-govde"><!-- app/kabuk-gercek · E8/7 (adım 7 Rapor): patronun kendi geo_sonuclar kaydından (RLS) en son işin rapor adımları (10-11).
+  "Ne değişti · neden · sıradaki 3 iş" yorumu ve "Plana al" onayı için kayıt kaynağı yok: basılmaz. Maliyet satırı YOK (§AE2). -->
+<div class="f-kabuk"><nav class="f-ray" aria-label="Adımlar"><div class="f-ray-marka">Recla</div><a class="f-ray-geri" href="/m/app/sistem/focus">‹ Yapay zekâda önerilme</a><div class="f-ray-baslik">Adımlar</div>
+<a class="adim bitti" href="/m/app/sistem/focus/kopru#1"><span>1</span>Siteni bağla</a><a class="adim bitti" href="/m/app/sistem/focus/kopru#2"><span>2</span>Profil ve sorular</a><a class="adim bitti" href="/m/app/sistem/focus/kopru#3"><span>3</span>Plan</a><a class="adim bitti" href="/m/app/sistem/focus/degisiklik"><span>4</span>Değişiklik</a><a class="adim bitti" href="/m/app/sistem/focus/kopru#5"><span>5</span>Yayın</a><a class="adim bitti" href="/m/app/sistem/focus/kopru#6"><span>6</span>Ölçüm</a><a class="adim acik" href="#"><span>7</span>Rapor</a><a class="adim" href="/m/app/sistem/focus/kopru#8"><span>8</span>Her ay</a></nav>
+<div><header class="f-ust"><a class="f-geri-ok" href="/m/app/sistem/focus/kopru#6" aria-label="Geri">‹</a><span class="f-ust-baslik">…</span><span class="f-ust-adim">7/8</span></header>
+<div class="f-seritler" aria-hidden="true"><span class="f-serit bitti"></span><span class="f-serit bitti"></span><span class="f-serit bitti"></span><span class="f-serit bitti"></span><span class="f-serit bitti"></span><span class="f-serit bitti"></span><span class="f-serit simdi"></span><span class="f-serit"></span></div>
+<main class="f-ana">
+<p class="f-ust-etiket">Adım 7 / 8 · Rapor</p>
+<h1 class="f-h1">Rapor</h1>
+<div data-rapor><p class="f-alt">Okunuyor…</p></div>
+</main>
+<nav class="f-alt-cubuk"><a class="geri" href="/m/app/sistem/focus/kopru#6" aria-label="Geri">‹</a><a class="ileri" href="/m/app/sistem/focus/kopru#8">Her aya geç</a></nav>
+</div></div>
+<script src="/assets/m-app-focus-veri.js"></script>
+<script>(function () {
+  'use strict';
+  var F = window.RC_FOCUS, e = F.e, yer = document.querySelector('[data-rapor]');
+  function satir(s, a, d, c) { return '<div class="f-satir"><span class="f-simge" aria-hidden="true">' + e(s) + '</span><span class="f-ad">' + e(a) + '</span><span class="f-durum ' + (c || '') + '">' + e(d) + '</span></div>'; }
+  F.profiller('id,alan_adi').then(function (liste) {
+    var p = F.sec(liste);
+    if (!p) { yer.innerHTML = '<p class="f-alt">Henüz site yok</p>'; return; }
+    F.baglantilariTasi(p);
+    [].forEach.call(document.querySelectorAll('.f-ust-baslik'), function (x) { x.textContent = p.alan_adi; });
+    return Promise.all([F.iste('rpc/geo_islerim', { p_limit: 200 }),
+      F.iste('geo_sonuclar?select=run_id,adim,ad,durum,created_at&profil_id=eq.' + encodeURIComponent(p.id) + '&adim=in.(10,11)&order=created_at.desc&limit=20')])
+      .then(function (r) {
+        var son = ((r[0] || []).filter(function (i) { return i.profil_id === p.id; })[0] || {}).id;
+        var s = (r[1] || []).filter(function (x) { return !son || x.run_id === son; });
+        if (!s.length) s = (r[1] || []).slice(0, 2);
+        yer.innerHTML = s.length ? '<div class="f-kart">' + s.map(function (x) { return satir(String(x.adim), x.ad, x.durum, x.durum === 'BITTI' ? 'iyi' : ''); }).join('') + '</div>'
+          : '<div class="f-karar"><b>Köprüde yok</b><span>Rapor adımları (10-11) henüz koşmadı.</span></div>';
+      });
+  }).then(function () { document.body.setAttribute('data-hazir', '1'); },
+    function (h) { F.uyar('yükleme', h); yer.innerHTML = '<div class="f-karar"><b>Okunamadı</b><span>Kayıtların şu an okunamadı. Biraz sonra yeniden dene.</span></div>'; document.body.setAttribute('data-hazir', 'hata'); });
+})();</script></body></html>

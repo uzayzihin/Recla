@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style id="kabuk-oturum-css">html[data-oturum="yok"] body{visibility:hidden}</style>
+<script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi();</script><script src="/assets/app-kabuk-veri.js"></script>
 <meta name="robots" content="noindex">
 <title>The Run Keyboard · Recla</title>
-<meta name="description" content="Zincir projesinin yürüdüğü ekran: komut, onay kartı, dört site ve beş adım, kaynak izi. Köprü bağlı değil.">
+<meta name="description" content="Zincir projesinin yürüdüğü ekran: komut, onay kartı, kaynak izi. Köprü bağlı değil.">
 <style>
 :root{
   --zemin:#F9F9F7; --kart:#FFFFFF; --cip:#EDEDEC; --cip2:#F0EFEC; --murekkep:#0B0B0B; --soluk:#5B564F; --cizgi:#E6E6E6;
@@ -260,8 +262,6 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
       <a href="/yatirimci">Recla'ya yatırım</a>
       <a href="/zincir">Zincir</a>
       <a href="/zincir/pcssoft" class="alt-bag">PCSsoft</a>
-      <a href="/zincir/cryptohighway" class="alt-bag">CryptoHighway</a>
-      <a href="/zincir/uzayzihin" class="alt-bag">uzayzihin</a>
       <a href="/teshis/takip">Formdan sonra ne olur</a>
     </nav>
   </aside>
@@ -276,7 +276,7 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
 
 <main>
   <h1>Zincir projesi buradan yürür</h1>
-  <p class="alt">Dört site, her birinde beş adım. Her kutu ölçülmüş durumu, kanıtını ve son hareketin saatini gösterir. Komutu buraya yazacaksın. Robotlara giden köprü henüz kurulmadı; sayfa bunu saklamaz.</p>
+  <p class="alt">Komutu buraya yazacaksın. Robotlara giden köprü henüz kurulmadı; sayfa bunu saklamaz.</p>
   <div class="cagri-kutu">
     <a class="cagri" href="/teshis#teshis-formu">On beş dakikalık alıcı kaçağı teşhisini al</a>
     <p class="cagri-not">Ana sayfadaki teşhis formu açılır.</p>
@@ -328,7 +328,7 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
         </div>
       </section>
 
-      <section class="kart" aria-labelledby="t-baslik">
+      <section class="kart" aria-labelledby="t-baslik" hidden>
         <h2 id="t-baslik">Senden beklenenler</h2>
         <p class="ac" id="tusAc"></p>
         <div id="tuslar"></div>
@@ -336,7 +336,7 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
     </div>
 
     <div class="sag">
-      <section class="kart" aria-labelledby="z-baslik">
+      <section class="kart" aria-labelledby="z-baslik" hidden>
         <h2 id="z-baslik">Aktif İşler · zincir</h2>
         <p class="ac">Her site beş adımdan geçer: Kaynak İzi kararı, teklif kartı, yeni site, önizleme, canlı.</p>
         <div class="ozet" id="ozet"></div>
@@ -388,11 +388,9 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
   function kur(v){
     var o = document.getElementById("olgu");
     var ks = el("span", "kopru-satir"); ks.appendChild(el("i", "nokta")); ks.appendChild(document.createTextNode("Köprü: ")); ks.appendChild(el("b", null, "bağlı değil")); o.appendChild(ks);
-    [["Veri ölçüldü", v.uretildi.slice(11) + " · 2 Eki"],
-     ["Canlı siteler ölçüldü", v.canli_olcum.slice(11,16) + " · 2 Eki"]].forEach(function(x){
+    [["Veri ölçüldü", v.uretildi.slice(11) + " · 2 Eki"]].forEach(function(x){
       var s = el("span"); s.appendChild(document.createTextNode(x[0] + ": ")); s.appendChild(el("b", null, x[1])); o.appendChild(s);
     });
-    if (v.runkeyboard_app_ayni) { var s = el("span"); s.appendChild(document.createTextNode(v.canli_olcum.slice(11,16) + " ölçümünde bu adres: ")); s.appendChild(el("b", null, "/app'in kopyasıydı")); o.appendChild(s); }
 
     // türler
     var tk = document.getElementById("turler"), secili = null;
@@ -433,58 +431,6 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
     }
     document.getElementById("onayla").addEventListener("click", function(){ bitir("Gönderilmedi: köprü bağlı değil. Robota giden komut 0, kayıt 0."); });
     document.getElementById("reddet").addEventListener("click", function(){ bitir("Reddedildi. Köprü bağlı olmadığı için kayıt tutulmadı."); });
-
-    // zincir
-    var say = v.sayim, top = say.tam + say.kismen + say.yok;
-    var oz = document.getElementById("ozet");
-    oz.appendChild(el("b", null, top + " adımın " + say.tam + "'si tam"));
-    ["tam","kismen","yok"].forEach(function(d){ var s = isaret(d); s.appendChild(document.createTextNode(" " + say[d])); oz.appendChild(s); });
-    var cb = document.getElementById("cubuk");
-    ["tam","kismen","yok"].forEach(function(d){ var i = el("i", "d-" + d); i.style.width = (100 * say[d] / top) + "%"; cb.appendChild(i); });
-    var bs = document.getElementById("basSatir");
-    v.halkalar.forEach(function(h){ var d = el("div"); d.appendChild(el("b", null, h.etiket)); d.appendChild(document.createTextNode(h.aciklama)); bs.appendChild(d); });
-    var tb = document.getElementById("tablo"), ilkYok = null;
-    v.siteler.forEach(function(s){
-      var kutuS = el("article", "site"), bas = el("div", "site-bas");
-      var n = 0; v.halkalar.forEach(function(h){ if (v.zincir[s.ad][h.ad].durum === "tam") n++; });
-      bas.appendChild(el("b", null, s.etiket)); bas.appendChild(el("span", null, n + " / " + v.halkalar.length + " tam"));
-      kutuS.appendChild(bas);
-      var hk = el("div", "halkalar");
-      v.halkalar.forEach(function(h){
-        var c = v.zincir[s.ad][h.ad], d = el("div", "hucre");
-        if (!ilkYok && c.durum === "yok") ilkYok = s.etiket + " · " + h.etiket;
-        var ad = el("div", "h-ad"); ad.appendChild(el("span", null, h.etiket)); ad.appendChild(isaret(c.durum)); d.appendChild(ad);
-        d.appendChild(el("p", null, c.ozet));
-        var kn = el("div", "kanitlar");
-        c.kanit.forEach(function(k){ kn.appendChild(kanitOge(k)); });
-        d.appendChild(kn);
-        var son = el("div", "son"); son.appendChild(document.createTextNode("Son hareket " + saatKisa(c.son.saat) + " · " + c.son.tur)); d.appendChild(son);
-        hk.appendChild(d);
-      });
-      kutuS.appendChild(hk); tb.appendChild(kutuS);
-    });
-    // bir sonraki değeri hatırlat (veriden; ilk "yok" adım)
-    if (ilkYok) { var zs = document.getElementById("zSiradaki"); zs.appendChild(el("b", null, "Sıradaki: ")); zs.appendChild(document.createTextNode("ilk boş adım " + ilkYok + ". Köprü kurulunca bunu buradan «zincir» komutuyla başlatırsın.")); zs.hidden = false; }
-
-    // tuşlar
-    var t = v.tuslar, ta = document.getElementById("tusAc");
-    ta.textContent = "Önizleme sayfasında cevabını bekleyen " + t.toplam + " soru. Cevabı bugün oradan veriyorsun; köprü kurulunca bu sayfa cevabı robota iletecek.";
-    var ETIKET = {}; v.siteler.forEach(function(s){ ETIKET[s.ad] = s.etiket; });
-    var kap = document.getElementById("tuslar"), ilk = true;
-    Object.keys(t.sayim).forEach(function(site){
-      var qs = t.sorular.filter(function(q){ return q.site === site; });
-      var det = el("details", "grup"); if (ilk) det.open = true; ilk = false;
-      var sm = el("summary"); sm.appendChild(document.createTextNode(ETIKET[site] || site));
-      var parca = Object.keys(t.sayim[site]).map(function(k){ return t.sayim[site][k] + " " + k.toLowerCase(); }).join(" · ");
-      sm.appendChild(el("span", null, qs.length + " soru · " + parca));
-      det.appendChild(sm);
-      var ol = el("ol", "sorular");
-      qs.forEach(function(q){ var li = el("li"); li.appendChild(el("span", "tt", q.tur)); li.appendChild(document.createTextNode(q.metin)); ol.appendChild(li); });
-      det.appendChild(ol);
-      if (t.adres) { var a = el("a", "ac-bag", "Önizleme sayfasını aç"); a.href = t.adres + "#" + site; var p = el("p"); p.style.margin = "0 0 12px"; p.style.fontSize = "14px"; p.appendChild(a); det.appendChild(p); }
-      else det.appendChild(el("p", "mac-not", "Önizleme sayfası henüz yayında değil."));
-      kap.appendChild(det);
-    });
 
     // Kaynak İzi: bu sayfanın düzenini veren kararlar (kampüs · kaynağın adı · karar)
     var iz = document.getElementById("iz");

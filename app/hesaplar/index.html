@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style id="kabuk-oturum-css">html[data-oturum="yok"] body{visibility:hidden}</style>
+<script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi();</script><script src="/assets/app-kabuk-veri.js"></script>
 <title>Recla · Hesaplar ve roller</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Recla /app: işletmeler ve iki rol (yönetici · işletme sahibi). Örnek kayıtlar; canlı veri okunmaz.">
@@ -164,26 +166,26 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
 
 <script>
 const ISLETMELER=[
-  {id:'ch',ad:'CryptoHighway',not:'deneme işi',uyeler:['deneme'],durum:'aktif'},
-  {id:'pcs',ad:'PCS Yazılım',not:'',uyeler:[],durum:'aktif'},
-  {id:'uz',ad:'Uzay Zihin',not:'',uyeler:[],durum:'aktif'},
-  {id:'recla',ad:'Recla',not:'',uyeler:[],durum:'aktif'}
+  {id:'a',ad:'Örnek İşletme A',not:'deneme işi',uyeler:['deneme'],durum:'aktif'},
+  {id:'b',ad:'Örnek İşletme B',not:'',uyeler:[],durum:'aktif'},
+  {id:'c',ad:'Örnek İşletme C',not:'',uyeler:[],durum:'aktif'},
+  {id:'d',ad:'Örnek İşletme D',not:'',uyeler:[],durum:'aktif'}
 ];
 const KISILER=[
-  {id:'yusuf',ad:'Yusuf',rol:'yonetici',durum:'aktif',isletmeler:[]},
-  {id:'deneme',ad:'Deneme hesabı',rol:'isletme_sahibi',durum:'aktif',isletmeler:['ch']},
+  {id:'yonetici',ad:'Örnek yönetici',rol:'yonetici',durum:'aktif',isletmeler:[]},
+  {id:'deneme',ad:'Deneme hesabı',rol:'isletme_sahibi',durum:'aktif',isletmeler:['a']},
   {id:'yeni',ad:'Yeni hesap',rol:'isletme_sahibi',durum:'aktif',isletmeler:[]},
-  {id:'askida',ad:'Askıdaki hesap',rol:'isletme_sahibi',durum:'askida',isletmeler:['pcs']}
+  {id:'askida',ad:'Askıdaki hesap',rol:'isletme_sahibi',durum:'askida',isletmeler:['b']}
 ];
 const ISLER=[
-  {id:'ch-101',isl:'ch',ad:'Aday listesi temizliği',durum:'suruyor',robot:'Satış robotu'},
-  {id:'ch-102',isl:'ch',ad:'Teklif taslağı',durum:'bitti',robot:'Teklif robotu'},
-  {id:'ch-103',isl:'ch',ad:'Site ölçümü',durum:'durdu',robot:'Site robotu'},
-  {id:'pcs-901',isl:'pcs',ad:'Ödeme kaydı kontrolü',durum:'suruyor',robot:'Kayıt robotu'}
+  {id:'a-101',isl:'a',ad:'Aday listesi temizliği',durum:'suruyor',robot:'Satış robotu'},
+  {id:'a-102',isl:'a',ad:'Teklif taslağı',durum:'bitti',robot:'Teklif robotu'},
+  {id:'a-103',isl:'a',ad:'Site ölçümü',durum:'durdu',robot:'Site robotu'},
+  {id:'b-901',isl:'b',ad:'Ödeme kaydı kontrolü',durum:'suruyor',robot:'Kayıt robotu'}
 ];
 const ONAYLAR=[
-  {id:'o-1',isl:'ch',kaynak:'toplu mesaj',ozet:'12 adaya ilk ileti',durum:'bekliyor'},
-  {id:'o-2',isl:'ch',kaynak:'dış aksiyon kartı',ozet:'Sitede tek sayfa yayını',durum:'bekliyor'}
+  {id:'o-1',isl:'a',kaynak:'toplu mesaj',ozet:'12 adaya ilk ileti',durum:'bekliyor'},
+  {id:'o-2',isl:'a',kaynak:'dış aksiyon kartı',ozet:'Sitede tek sayfa yayını',durum:'bekliyor'}
 ];
 const ODEME={};
 ISLETMELER.forEach(i=>ODEME[i.id]='kayit_yok');
@@ -220,8 +222,8 @@ $('#perde').addEventListener('click',e=>{if(e.target.id==='perde')pencereKapa()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){pencereKapa();menu(false)}});
 function giris(){
   const roller=[
-    ['yusuf','Yönetici olarak gir','Yusuf · bütün işletmeleri okur'],
-    ['deneme','İşletme sahibi olarak gir','Deneme hesabı · CryptoHighway'],
+    ['yonetici','Yönetici olarak gir','Örnek yönetici · bütün işletmeleri okur'],
+    ['deneme','İşletme sahibi olarak gir','Deneme hesabı · Örnek İşletme A'],
     ['yeni','Yeni hesap olarak gir','İşletme kartı henüz kurulmadı'],
     ['askida','Askıdaki hesap olarak gir','Yönetici askıya almış']
   ];
@@ -232,7 +234,7 @@ function giris(){
     el('input',{class:'alan',placeholder:'E-posta',disabled:true,'aria-label':'E-posta (bu sayfada kapalı)'}),
     el('input',{class:'alan',placeholder:'Parola',disabled:true,type:'password','aria-label':'Parola (bu sayfada kapalı)'}),
     el('div',{class:'ayrac'}),
-    el('div',{class:'liste'},roller.map(([id,b,a])=>el('button',{class:'satir',on:{click:()=>{OTURUM=id;SECILI=null;git(id==='yusuf'?'#/app/runkeyboard':'#/app')}}},
+    el('div',{class:'liste'},roller.map(([id,b,a])=>el('button',{class:'satir',on:{click:()=>{OTURUM=id;SECILI=null;git(id==='yonetici'?'#/app/runkeyboard':'#/app')}}},
       el('div',{class:'orta'},el('div',{class:'ad'},b),el('div',{class:'ac'},a)),el('span',{class:'ok'},'›')))),
     gezinme(),
     el('p',{class:'bant'},'Örnek kayıtlar · canlı veri okunmaz')))
@@ -302,7 +304,7 @@ function aktifIsler(){
       el('span',{class:'etiket '+c},el('span',{class:'nokta'}),d),el('span',{class:'ok'},'›'))})),
     yoneticiMi()?null:el('div',{class:'kart'},el('div',{style:'font-weight:600'},'Sızıntı denemesi'),
       el('p',{class:'alt',style:'margin:4px 0 10px'},'Başka bir işletmenin işini adresiyle açmayı dene. Veritabanı satırı vermez.'),
-      el('a',{class:'dugme ikincil',href:'#/app/is/pcs-901'},'/app/is/pcs-901 aç'))];
+      el('a',{class:'dugme ikincil',href:'#/app/is/b-901'},'/app/is/b-901 aç'))];
 }
 function isAyrinti(id){
   const i=gorunur(ISLER).find(x=>x.id===id);
