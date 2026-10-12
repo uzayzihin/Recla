@@ -551,7 +551,7 @@ test('8 · H2 working-robots: "0 sürüyor" yok · son hareket kutusu gizli baş
   assert.match(bolum('recla'), /Recla’nın konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve iş ortakları için yapılan iş/);
   assert.match(bolum('recla'), /yazılı ad izni kayıtlı değilse yazmaz; o satırda "iş ortağı için" yazar/);
   assert.match(bolum('supervise'), /bu işe ait hareketi ve Recla'nın kendi işini gösterir/);
-  assert.match(bolum('supervise'), /Başka bir iş ortağına ait hareket burada yok\./);
+  assert.match(bolum('supervise'), /Başka bir müşteriye ait hareket burada yok\./);   // DKS §AH: üretici (kur_musteri, #161 kaynağı) metni; 'iş ortağına' düzeltmesi COPY-BEKLEYEN C7
   for (const s of ['recla', 'supervise']) {
     assert.match(bolum(s), /<div class="kosu m-akis" data-hk-ajan hidden>/, `${s}: ajan listesi basılı hâlde gizli değil`);
     assert.match(bolum(s), /<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşularının kaydı ve her birinin adım adım logu: <a href="\/robots\/hareket#ajanlar">robotların hareket defteri<\/a>\. <code class="k">XJUqWH34<\/code><\/p>/);
