@@ -91,7 +91,7 @@ const PY4 = `
 import json, sys, pathlib, tempfile, re
 sys.path.insert(0, "tools/kur")
 import kur_log
-html = pathlib.Path("robots.html").read_text(encoding="utf-8")
+html = pathlib.Path("old/robots.html").read_text(encoding="utf-8")   # KA22: kayıt bölgeli eski /robots arşivde
 assert len(kur_log.kayit_bolgeleri(html)) == 2, "kayıt bölgesi sayısı"
 def enjekte(h, metin):
     i = h.index('id="kalici"'); j = h.index("</section>", i)
