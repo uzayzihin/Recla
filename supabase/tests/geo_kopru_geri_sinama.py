@@ -70,7 +70,7 @@ def main():
     goc = sorted((f for f in os.listdir(GOC) if f.endswith(".sql")),
                  key=lambda f: [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", f)])
     for f in goc:
-        if f.startswith("0105"):
+        if int(f[:4]) >= 105:          # 0105 ve sonrası (0106 0105'e dayanır; 0104 şemasına uygulanamaz — denetçi #165 K1)
             continue
         uygula(os.path.join(GOC, f), False)
     a = dok()
