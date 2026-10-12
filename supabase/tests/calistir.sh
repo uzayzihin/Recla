@@ -165,6 +165,13 @@ echo "▸ PCS MONEY IN sınaması (0101: abonelik · ödeme ayrı tablo; patron 
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/pcs_abonelik_odeme_sinama.py" "$DB" | tail -70
 ab_kod=${PIPESTATUS[0]}
 
+echo "▸ recla-geo köprü sınaması (0105: kiracı yalnız kendi sitesi · onaysız 6/9 RET · koşucu RPC yalnız service_role · çift iş 0; yalıtılmış DB + ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/geo_kopru_sinama.py" "$DB" | tail -45
+gk_kod=${PIPESTATUS[0]}
+echo "▸ 0105 ters göç sınaması (0104 → 0105 → geri → 0105: pg_dump fark 0 · veri geri_0105'te; PG_DUMP ortamdan)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/geo_kopru_geri_sinama.py" "$DB" | tail -12
+gg_kod=${PIPESTATUS[0]}
+
 echo
 echo "▸ uyum ve motor davranış testleri"
 $PSQL -d "$DB" -f "$BURASI/uyum_testleri.sql" 2>&1 | sed -n '/RECLA — UYUM/,/TOPLAM/p'
@@ -180,7 +187,7 @@ $PSQL -d "$DB" -tAc "
   union all select '  fonksiyon: '||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public';"
 
 echo
-if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "$tk_kod" -eq 0 ] && [ "$ab_kod" -eq 0 ] && [ "$ai_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
+if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "$tk_kod" -eq 0 ] && [ "$ab_kod" -eq 0 ] && [ "$gk_kod" -eq 0 ] && [ "$gg_kod" -eq 0 ] && [ "$ai_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
   echo "════ TÜM YIĞIN YEŞİL ════  (motor dahil: $MOTOR_SAY parça · $MOTOR_KAPI kapı)"
   exit 0
 else
