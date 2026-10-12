@@ -70,7 +70,7 @@ test('iç bağlantılar gerçek dosyaya gider, çıkmaz 0', () => {
       || (y === "/app/moduller" && cpa.startsWith("/") && oku(dosya).includes(`href="#${cpa}"`)));
     if (cpa) assert.ok(rota || oku(dosya).includes(`id="${cpa}"`), 'çapa yok: ' + h);
   }
-  assert.ok(hrefs.filter((h) => h === '/#teshis-formu').length >= 3, 'tek birincil çağrı üç yerde (madde 3, K751)');
+  assert.ok(hrefs.filter((h) => h === '/teshis#teshis-formu').length >= 3, 'tek birincil çağrı üç yerde (madde 3, K751; KA22: form /teshis sayfasında)');
 });
 
 test('yasak söz · iç unvan · ders tabiri · seçici · izin dışı renk 0 (ve denetleyici kırmızı örneği yakalar)', (t) => {
