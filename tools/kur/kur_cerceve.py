@@ -800,7 +800,7 @@ def _loc_dosya(kok, loc):
         return None
     y = u.path.strip("/")
     for rel in ([y + ".html", y + "/index.html"] if y else ["index.html"]):
-        if (K22.yol(kok, rel)).is_file():
+        if (kok/rel).is_file():   # KA22: canlı (kök) dosya; old/ değil
             return rel
     return None
 def _sitemap_loclari(xml):
