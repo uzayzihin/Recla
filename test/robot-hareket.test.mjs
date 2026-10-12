@@ -92,11 +92,17 @@ const tmpSina = (kok) => readdirSync(kok).filter((x) => x.startsWith('hareket-si
 const YAZIM_KANCA = `import sys, os, json, atexit, runpy
 TMP = os.path.realpath(os.environ["TMPDIR"]); YW = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
 dis, ic = set(), [0]
-def yol(p):
+def taban(dfd):
+    try:
+        import fcntl; return os.fsdecode(fcntl.fcntl(dfd, fcntl.F_GETPATH, bytes(1024)).rstrip(b"\\0"))   # macOS
+    except (ImportError, AttributeError): return os.readlink("/proc/self/fd/%d" % dfd)                   # Linux
+def yol(p, dfd=None):
     if isinstance(p, int) or p is None: return None
-    return os.path.realpath(os.path.abspath(os.fsdecode(p)))
-def say(p):
-    p = yol(p)
+    p = os.fsdecode(p)
+    if dfd is not None and not os.path.isabs(p): p = os.path.join(taban(dfd), p)    # shutil.rmtree göreli ad + dir_fd ile siler
+    return os.path.realpath(os.path.abspath(p))
+def say(p, dfd=None):
+    p = yol(p, dfd)
     if p is None: return
     if p == TMP or p.startswith(TMP + os.sep): ic[0] += 1
     else: dis.add(p)
@@ -104,9 +110,13 @@ def kanca(olay, a):
     if olay == "open":
         if isinstance(a[2], int) and a[2] & YW: say(a[0])
         elif isinstance(a[1], str) and any(c in a[1] for c in "wax+"): say(a[0])
-    elif olay in ("os.rename", "os.link", "os.symlink"): say(a[0]); say(a[1])
-    elif olay in ("os.remove", "os.rmdir", "os.mkdir", "os.truncate", "os.chmod", "os.utime", "shutil.rmtree", "shutil.copyfile"):
-        say(a[0] if olay != "shutil.copyfile" else a[1])
+    elif olay in ("os.rename", "os.link"): say(a[0], a[2]); say(a[1], a[3])
+    elif olay == "os.symlink": say(a[1], a[2])
+    elif olay in ("os.remove", "os.rmdir"): say(a[0], a[1])
+    elif olay in ("os.mkdir", "os.chmod"): say(a[0], a[2])
+    elif olay == "os.utime": say(a[0], a[3])
+    elif olay in ("os.truncate", "shutil.rmtree"): say(a[0])
+    elif olay == "shutil.copyfile": say(a[1])
 atexit.register(lambda: sys.stderr.write("\\nYAZIM_KANCA ic %d dis %s\\n" % (ic[0], json.dumps(sorted(dis), ensure_ascii=False))))
 sys.addaudithook(kanca)
 sys.argv = sys.argv[1:]
@@ -172,11 +182,14 @@ test('2 · yazım kancası: koşu sırasında başka sürecin depo yazımı say�
   git('-c', 'user.name=sina', '-c', 'user.email=sina@ornek.invalid', 'commit', '-qm', 'ilk');
   const durum = () => git('status', '--porcelain', '--untracked-files=all').stdout;
   const bayrak = path.join(tmp, 'bayrak');
-  writeFileSync(path.join(tmp, 'yavas.py'), `import os, sys, time, tempfile, pathlib
-pathlib.Path(tempfile.mkdtemp(), "ic.txt").write_text("ic")
+  // shutil.rmtree alt öğeleri göreli ad + dir_fd ile siler (13 Eki ilk onarım bunları çalışma klasörüne çözüp "dış yazım" sanmıştı)
+  writeFileSync(path.join(tmp, 'yavas.py'), `import os, sys, time, tempfile, pathlib, shutil
+def agac(kok):
+    a = pathlib.Path(kok, "agac"); (a / "alt").mkdir(parents=True); (a / "alt" / "x.txt").write_text("x"); shutil.rmtree(str(a))
+d = tempfile.mkdtemp(); pathlib.Path(d, "ic.txt").write_text("ic"); agac(d)
 son = time.time() + 20
 while not os.path.exists(${JSON.stringify(bayrak)}) and time.time() < son: time.sleep(0.05)
-if len(sys.argv) > 1: pathlib.Path(sys.argv[1], "sizinti.txt").write_text("x")
+if len(sys.argv) > 1: pathlib.Path(sys.argv[1], "sizinti.txt").write_text("x"); agac(sys.argv[1])
 `);
   const kos = (...a) => spawn('python3', ['-B', '-c', YAZIM_KANCA, path.join(tmp, 'yavas.py'), ...a], { cwd: KOK,
     env: { ...process.env, TMPDIR: tmp }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -195,7 +208,9 @@ if len(sys.argv) > 1: pathlib.Path(sys.argv[1], "sizinti.txt").write_text("x")
   const c2 = kos(G); let hata2 = ''; c2.stderr.on('data', (x) => { hata2 += x; });
   writeFileSync(bayrak, '1');
   assert.equal(await kapandi(c2), 0, hata2);
-  assert.deepEqual(yazim({ stderr: hata2 }).dis, [realpathSync(path.join(G, 'sizinti.txt'))], 'betiğin dış yazımı kaçtı');
+  const g = realpathSync(G);
+  assert.deepEqual(yazim({ stderr: hata2 }).dis, ['agac', 'agac/alt', 'agac/alt/x.txt', 'sizinti.txt'].map((x) => path.join(g, x)),
+    'betiğin dış yazımı kaçtı ya da göreli silme yanlış yere çözüldü');
 });
 
 test('2 · geçici klasör yarışı: başka sürecin hareket-sina-* klasörü bu testin sayımını değiştirmez', (t) => {
