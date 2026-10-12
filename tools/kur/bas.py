@@ -1,6 +1,7 @@
 # Sayfaları üreticiden dal dizinine basar. Tek yol sabiti: HEDEF (ortam değişkeni RECLA_HEDEF ile değişir).
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 bas.py
 import os, pathlib, sys, re
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi, terim_kapisi, adim_sayisi, k51_kapisi
 from kur_landing import landing
@@ -180,7 +181,7 @@ def bas(uretenler=None, hedef=None):
             d = son_isle_yatirimci(d, ad); css_kapisi(d, ad); hareket_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad); terim_kapisi(d, ad); k51_kapisi(d, ad)
         basim.append((ad, d, olu_once))
     for ad, d, olu_once in basim:
-        (hedef/ad).write_text(d,encoding="utf-8")
+        _y = K22.yol(hedef, ad); _y.parent.mkdir(parents=True, exist_ok=True); _y.write_text(d,encoding="utf-8")   # KA22: eski ana sayfa + yatırımcı old/'a (kökteki yeni sayfa ezilmez)
         kaynak=len(re.findall(r'(?i)kampüs|TRW|Real World|Dojo|cheatsheet|puzzle', d.split("</style>",1)[1]))
         print("%-15s %7d bayt · çip %3d · i18n %3d · ld+json %d · sızıntı %d · ölü CSS sınıfı %d → 0" % (
           ad, len(d), d.count('<code class="k"'), d.count('data-i18n='),

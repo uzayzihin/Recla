@@ -17,10 +17,10 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // RECLA_SINA_KOK: başka bir basım kökünü (robots.html · robots/kadro/index.html · tools/kur/envanter-son.json) denetle
 // (test/kadro-saat-kapisi: ölçüm anı 00:06 · 06:36 · 23:56 ile kur_r basımı). Yoksa depo kökü.
 const VERI = process.env.RECLA_SINA_KOK || KOK;
-const SAYFA = readFileSync(path.join(VERI, 'robots.html'), 'utf8');
+const SAYFA = readFileSync(path.join(VERI, k22Eski('robots.html')), 'utf8');
 // Ad ad listeler (27 Eyl, #78 hız): 1256 robot satırı ve 2071 araç satırı /robots'tan /robots/kadro'ya TAŞINDI (silinmedi). /robots
 // sayıları ve öbek özetini taşır + düz bağlantı; satır sayısı = envanter iddiası aynen, bu kez alt sayfada (kur_kadro.KADRO_YOL).
-const KADRO = readFileSync(path.join(VERI, 'robots/kadro/index.html'), 'utf8');
+const KADRO = readFileSync(path.join(VERI, k22Eski('robots/kadro/index.html')), 'utf8');
 const ENV = JSON.parse(readFileSync(path.join(VERI, 'tools/kur/envanter-son.json'), 'utf8'));
 const GUNLUK = ['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'];
 const BOLUM = ['kadro', 'robotlar', 'robot-listesi', 'isci-asistan', 'kayitlar', 'sistemler', 'araclar', 'numarali', 'kaynaklar', 'ek'];

@@ -31,7 +31,7 @@ const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, '').replace(
 
 function yukle(kok) {
   const d = {};
-  for (const f of [...SAYFA, ...GUNLUK.map(gunlukYolu)]) d[f] = readFileSync(path.join(kok, f), 'utf8');
+  for (const f of [...SAYFA, ...GUNLUK.map(gunlukYolu)]) d[f] = readFileSync(path.join(kok, k22Eski(f)), 'utf8');   // KA22: sayı eşliği eski üretici sayfalarında (old/)
   return d;
 }
 

@@ -27,3 +27,7 @@ Yardımcılar: `test/_ka22.mjs` (`k22Eski` → `old/` arşiv sayfası · `k22Yen
 | iddia-esle · kısaltma kuralı (eski cevap sözlüğü) | `old/cevap/*.html` satır içi sözlük | arşiv sayfası |
 | sayfa-tarihi · kırmızı "öz-denetim 7. tur" | sorun sayısı yerine "yalnız bozulan 4 sayfa" şartı (yeni sayfada her sayfa iki beyan taşır) | uyarlama |
 | kadro-saat · envanter ad süzgeci | `recla-geo` herkese açık site yolu serbest (12 Eki iç dosya adı RECLA-GEO-SONUC çakıştı; main'de de) | onarım |
+| robots-envanter · sayi-esligi | eski robots/ana/yatırımcı sayfaları `old/` (kur_r · bas.py basar) · bas.py yazımı ka22_yol (kökteki yeni ana sayfa ezilmez) | arşiv sayfası |
+| kaynak-adi · kadro sayfasında iş ortağı adı | `old/robots/kadro` · yayın taraması `palet/ pb/` hariç (.vercelignore) · sızıntı 2 kaldırıldı (magician.js yorumu · hareket günlüğü) | uyarlama + onarım |
+| kur-log-kisa-ad · kayıt bölgesi | `old/robots.html` | arşiv sayfası |
+| robots-son-hareket · robots-tanim-sinif | envanter birleşik ağaçta yeniden ölçüldü (`envanter.py --yaz`), eski robots sayfaları yeniden basıldı | onarım |

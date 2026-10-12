@@ -54,7 +54,7 @@
     if (devam && liste) devam.addEventListener("toggle", function () { liste.classList.toggle("m-n-tum", devam.open); });
   }
 
-  /* sohbet düğmesi (kullanıcı 28 Eyl "cobrate sayfasi gibi sonradan ciksin hemen belirmesin" · şef 8 Eki): cobratate.com ölçümü (WebKit 375,
+  /* sohbet düğmesi (kullanıcı 28 Eyl "cobrate sayfasi gibi sonradan ciksin hemen belirmesin" · şef 8 Eki): dış örnek sitenin ölçümü (WebKit 375,
    3 tekrar) — düğme load'dan 4.720 / 4.777 / 5.022 ms sonra, kaydırmadan bağımsız, animasyonsuz bir anda belirir → load + 4.800 ms.
    Menü açıkken CSS ile gizli (html.m-kilit). */
   (function () { var sb = d.getElementById("sohbet-dugmesi"); if (!sb) return;
