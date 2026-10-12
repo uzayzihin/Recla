@@ -302,24 +302,27 @@ ASLA = ["her soruya cevap", "Soruya cevap", "Yayımlanan sayfa", "üst köşe si
 SABIT = ["Gmail Sent klasörü", "Sent items", "Logistics Operator Dashboard", "Simgesi değişti"]
 asla = {x: len(kur_log.ad_araliklari(x, ad)) for x in ASLA + M7}
 asla.update({"sabit: " + x: len(kur_log.ad_araliklari(x, ad, kayit=False)) for x in SABIT})
-# M10b: kur_cevap gerçek basımı, llms.txt'ye elle eklenmiş küçük harfli ad satırı → DURMALI, dosya değişmemeli
-import kur_cevap
-d = pathlib.Path(tempfile.mkdtemp(prefix="recla-llms-kapi-"))
-for rel in [*kur_cevap.SITE_KAYNAK, "sitemap.xml", "vaka/danismanlik-gorunurluk/index.html", "kvkk.html", "iletisim.html", "robots.txt",
-            "robots/organizasyon/log/index.html", "robots/site/log/index.html", "robots/kurulum/log/index.html", "hakkimizda.html",
-            "kosullar.html", "vaka/zincir/index.html",
-            # tek-son R4 ortak menüsü cevap sayfalarına bu adreslere bağ verir (kur_cevap.baglanti_kapisi geçici dizinde arar)
-            "app/index.html", "cevaplar.html", "geo/index.html", "gizlilik.html", "vaka/index.html", "yatirimci.html"]:
-    (d / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(rel, d / rel)
+# M10b (KA22 · DKS §V V1): llms.txt'nin tek üreticisi site_harita (kur_cevap emekli). Elle eklenmiş küçük harfli ad satırı --uygula'da
+# DURUR, hiçbir dosya yazılmaz: okuma llms.txt için bellekteki kopyayı verir, yazma yalnız kaydedilir (depoya yazma 0).
+import site_harita
 f2 = next(f for f in ifade if len(f.split()) == 2)
-lt = d / "llms.txt"; lt.write_text(lt.read_text(encoding="utf-8").rstrip("\\n") + "\\n- %s'a teklif hazırlandı\\n" % f2, encoding="utf-8")
-once, dosya = lt.read_bytes(), set(d.rglob("*"))
+lt = pathlib.Path("llms.txt"); once = lt.read_bytes()
+llms_ad = lt.read_text(encoding="utf-8").rstrip("\\n") + "\\n- %s'a teklif hazırlandı\\n" % f2
+yazilan = []
+_rt, _wt = pathlib.Path.read_text, pathlib.Path.write_text
+def _oku(self, *a, **k):
+    return llms_ad if self.name == "llms.txt" and self.resolve().parent == site_harita.KOK.resolve() else _rt(self, *a, **k)
+def _yaz(self, *a, **k):
+    yazilan.append(str(self)); return 0
+pathlib.Path.read_text, pathlib.Path.write_text = _oku, _yaz
+_argv = sys.argv; sys.argv = ["site_harita.py", "--uygula"]
 try:
-    with contextlib.redirect_stdout(io.StringIO()):
-        kur_cevap.uret(d, sessiz=True)
-    cevap = "durmadı"
-except SystemExit as e:
-    cevap = str(e.code)
+    o = io.StringIO()
+    with contextlib.redirect_stdout(o):
+        kod = site_harita.main()
+finally:
+    pathlib.Path.read_text, pathlib.Path.write_text = _rt, _wt; sys.argv = _argv
+cevap = o.getvalue() if kod else "durmadı"
 class M:
     en = {}
     def s(self, tr, en): return tr
@@ -343,7 +346,7 @@ def kosu(baslik):
     return h.split("<summary>", 1)[1].split("</summary>", 1)[0], say.get("igne", 0)
 print(json.dumps({"n": len(ifade), "kucuk": len(kucuk), "ekli": len(ekli), "buyuk": len(buyuk), "alan": len(alan), "gercek": gercek,
                   "llms": llms, "asla": asla, "cevap": cevap, "llms_ayni": lt.read_bytes() == once,
-                  "yazilan": len(set(d.rglob("*")) - dosya), "bolge": bolge,
+                  "yazilan": len(yazilan), "bolge": bolge,
                   "kosu_sirada": kosu("önizleme Üretim Lead lead taraması"), "kosu_ad": kosu("%s'a teklif gitti" % f2)}, ensure_ascii=False))
 `;
 const p7 = spawnSync('python3', ['-c', PY7], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -367,9 +370,9 @@ test('7 · yanlış isabet 0: gerçek yayın alanları (kalici.topla) · llms.tx
   for (const [x, n] of Object.entries(O7.asla)) assert.equal(n, 0, `asla örneği maskelendi (${n}): ${x.replace(/[a-zçğıöşü]{4,}/gi, (w) => w[0] + '…')}`);
 });
 
-test('7 · M10b kırmızısı: kur_cevap llms.txt\'ye elle eklenmiş küçük harfli adla DURUR, llms.txt değişmez, sayfa yazılmaz', (t) => {
+test('7 · M10b kırmızısı: site_harita (eski kur_cevap) llms.txt\'ye elle eklenmiş küçük harfli adla DURUR, llms.txt değişmez, sayfa yazılmaz', (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
-  assert.ok(O7.cevap.includes('llms.txt: gizli değer'), `kur_cevap: ${O7.cevap}`);
+  assert.ok(O7.cevap.includes('llms.txt: gizli değer'), `site_harita: ${O7.cevap}`);
   assert.equal(O7.llms_ayni, true);
   assert.equal(O7.yazilan, 0, 'kapı yazımdan önce değil');
 });

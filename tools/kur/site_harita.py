@@ -140,6 +140,8 @@ def denetle(xml, llms):
             if gun != (lm.group(1) if lm else None): s.append("tarih: %s %s %s ↔ lastmod %s" % (rel, alan, gun or "tanınmayan biçim", lm.group(1) if lm else "yok"))
     for loc in locs:
         if "/cevap/" in loc and "](%s)" % loc not in llms: s.append("llms: %s yok" % loc)
+    import kur_log   # M10b (eski kur_cevap kapısı, DKS §V V1 ile buraya): llms.txt'de gizli ad (AD KURALI) varsa yazılmaz
+    s += ["llms.txt: %s" % x for x in kur_log.ad_metin_sorunlari(llms)]
     for loc in set(re.findall(r"\((https://recla\.app/[^)\s#]*)", llms)):
         u = loc[len(SITE):].strip("/")
         if u and not any((KOK / r).is_file() for r in (u + "/index.html", u + ".html", u)) and u not in ("app",):

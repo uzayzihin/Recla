@@ -43,3 +43,6 @@ Yardımcılar: `test/_ka22.mjs` (`k22Eski` → `old/` arşiv sayfası · `k22Yen
 | supervise-prototip · `basılı sayfalar taze basıma` | **arşiv** `supervise-prototip-taze-basim.test.mjs` — 6 sayfanın görünür metni taze basımla EŞİT (pb2 katmanı; X'te de kırmızı) | arşiv |
 | portal-uretici · `basılı portallar taze basıma` | **AÇIK** (arşiv değil): fark içerik — sayfalarda X'te elle gelen "iş ortağı" + /bekirzade "Site kurtarma" bölümü, `kur_portal.py` hâlâ "müşteri kaydı" basıyor (X'te de kırmızı) → üretici veriye hizalanmalı | açık |
 | hukuk-isleyenler · `kur_hukuk` işaretli bölgeler (O25, yalnız X'te) | `kur_hukuk` `old/kvkk.html` · `old/gizlilik.html` okur/basar (ka22_yol) · canlı /kvkk /gizlilik = main hukuk metni birebir (DKS §AD hukuk) · O25 işleyen listesinin canlıya çıkışı avukat kararı (E34) | uyarlama |
+| kur-log-kisa-ad · kamu metni (iğne ayırımı) | `kur_log.KAMU_HARIC` taşınan günlük sayfalarını `old/robots/*/log` · `old/robots/hareket` altında da kayıt metni sayar (önce kamu sayılıp "sent" iğnesini düşürüyordu) | onarım |
+| kur-log-kisa-ad · M10b (llms.txt'ye elle ad) | **yeni kapı** `site_harita.denetle` → `kur_log.ad_metin_sorunlari(llms)`; --uygula'da DURUR, yazılan 0 (kur_cevap emekli) | yeni kapı |
+| kur-log-kisa-ad · M10b kaynak kopyası | geçici kopya `ka22_yol` ile (kaynak ve hedef old/ eşlemeli) | uyarlama |
