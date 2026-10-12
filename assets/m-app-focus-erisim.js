@@ -19,7 +19,7 @@
       var acik = !!d || k.getAttribute('data-kayit') === 'Açık';   /* kayıt yok = kayıttaki durum (0106: kayıt yok = verildi) */
       var kaldirildi = d && d.durum === 'kaldirildi';
       if (d) { cip.textContent = kaldirildi ? 'Kaldırıldı' : 'Verildi'; cip.className = 'f-durum ' + (kaldirildi ? 'eksik' : 'iyi');
-        k.querySelector('[data-zaman]').textContent = (kaldirildi ? 'Kaldırıldı: ' : 'Verildi: ') + String(d.zaman).slice(0, 16).replace('T', ' ') + ' (sen bildirdin)'; }
+        k.querySelector('[data-zaman]').textContent = (kaldirildi ? 'Kaldırıldı: ' : 'Verildi: ') + new Date(d.zaman).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }) + ' (sen bildirdin)'; }
       k.querySelector('[data-eylemler]').hidden = false;
       k.querySelector('[data-ilk]').hidden = acik;                       /* hiç verilmemiş → yalnız "Verdim" */
       k.querySelector('[data-bildir="kaldirildi"]').hidden = !acik || kaldirildi;
