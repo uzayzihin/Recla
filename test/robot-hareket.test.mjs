@@ -18,8 +18,8 @@
 //       sayfalı), görünürlük kuralı (portal metni + sahip etiketi), iki yeni okuma yolu, ajan betiğinin mantığı
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, chmodSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, chmodSync, realpathSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
@@ -84,16 +84,46 @@ test('1 · kırmızı: kümeye 0078\'de olmayan değer eklenirse eşlik kapısı
 // sayılıyordu: aynı anda koşan başka bir takımın hareket-sina-* klasörü bu testi kırmızıya çeviriyordu (#71 denetçisi, 27 Eyl).
 const yeniTmp = (t) => { const d = mkdtempSync(path.join(os.tmpdir(), 'recla-hareket-')); t.after(() => rmSync(d, { recursive: true, force: true })); return d; };
 const tmpSina = (kok) => readdirSync(kok).filter((x) => x.startsWith('hareket-sina-')).sort();
-const pyTmp = (tmp, ...a) => spawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '', TMPDIR: tmp } });
-const gitDurum = () => spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: KOK, encoding: 'utf8' }).stdout;
+// Yazım kancası (13 Eki oynak onarımı): "sınamada yazılan dosya 0" önceden bütün deponun `git status`'u önce/sonra kıyaslanarak
+// ölçülüyordu. Aynı çalışma kopyasında başka bir süreç (öteki oturum, editör, commit) 200 sn'lik koşu sırasında dosya
+// değiştirince test hareket.py'yi suçluyordu (12 Eki 21:12 app-kabuk koşusu: koşu sırasında 21:13:16 Write + 21:13:24 commit →
+// kırmızı; arada yazım olmayan 21:26 koşusu yeşil). Şimdi hareket.py Python denetim kancasıyla (sys.addaudithook) koşar ve
+// YALNIZ KENDİ yazımları sayılır: TMPDIR dışına her yazım (depo, ev dizini, her yer) yakalanır, başka sürecin yazımı görünmez.
+const YAZIM_KANCA = `import sys, os, json, atexit, runpy
+TMP = os.path.realpath(os.environ["TMPDIR"]); YW = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
+dis, ic = set(), [0]
+def yol(p):
+    if isinstance(p, int) or p is None: return None
+    return os.path.realpath(os.path.abspath(os.fsdecode(p)))
+def say(p):
+    p = yol(p)
+    if p is None: return
+    if p == TMP or p.startswith(TMP + os.sep): ic[0] += 1
+    else: dis.add(p)
+def kanca(olay, a):
+    if olay == "open":
+        if isinstance(a[2], int) and a[2] & YW: say(a[0])
+        elif isinstance(a[1], str) and any(c in a[1] for c in "wax+"): say(a[0])
+    elif olay in ("os.rename", "os.link", "os.symlink"): say(a[0]); say(a[1])
+    elif olay in ("os.remove", "os.rmdir", "os.mkdir", "os.truncate", "os.chmod", "os.utime", "shutil.rmtree", "shutil.copyfile"):
+        say(a[0] if olay != "shutil.copyfile" else a[1])
+atexit.register(lambda: sys.stderr.write("\\nYAZIM_KANCA ic %d dis %s\\n" % (ic[0], json.dumps(sorted(dis), ensure_ascii=False))))
+sys.addaudithook(kanca)
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")`;
+const kancali = (tmp, betik, ...a) => spawnSync('python3', ['-B', '-c', YAZIM_KANCA, betik, ...a], { cwd: KOK, encoding: 'utf8',
+  env: { ...process.env, N8N_API_KEY: '', TMPDIR: tmp } });
+const yazim = (r) => { const m = r.stderr.match(/\nYAZIM_KANCA ic (\d+) dis (\[.*\])\n/); assert.ok(m, 'yazım kancası satırı yok:\n' + r.stderr.slice(-500)); return { ic: Number(m[1]), dis: JSON.parse(m[2]) }; };
 
 test('2 · toplayıcı --sina: sahte müşteri adı · e-posta · jeton · yol · dal · sha → çıktıda 0; satıra sızan iz kapıda durur', (t) => {
   const tmp = yeniTmp(t);
-  const once = gitDurum();
-  const r = pyTmp(tmp, 'tools/kur/hareket.py', '--sina');
+  const r = kancali(tmp, 'tools/kur/hareket.py', '--sina');
   assert.equal(r.status, 0, r.stderr + r.stdout);
-  // H1: sınamada yazılan dosya 0 (depoda değişiklik yok, geçici klasör de kalmadı: bu testin kendi geçici kökü boş)
-  assert.equal(gitDurum(), once, 'hareket.py --sina depoya dosya yazdı');
+  // H1: sınamada yazılan dosya 0: hareket.py'nin KENDİ yazımları geçici kökün dışına 0 (depo · ev dizini · her yer); kanca boş
+  // değil (sahte kayıt dizinleri geçici köke yazıldı); geçici klasör de kalmadı (bu testin kendi geçici kökü boş)
+  const y = yazim(r);
+  assert.deepEqual(y.dis, [], 'hareket.py --sina geçici kök dışına yazdı');
+  assert.ok(y.ic > 20, 'yazım kancası çalışmadı (geçici köke yazım ' + y.ic + ')');
   assert.deepEqual(readdirSync(tmp), [], 'hareket.py --sina geçici klasör bıraktı');
   assert.match(r.stdout, /çıktıda sır 0\/10/);
   const m = r.stdout.match(/KIRMIZI 2 kapı (\d+)\/(\d+) durdu/);
@@ -128,6 +158,44 @@ test('2 · toplayıcı --sina: sahte müşteri adı · e-posta · jeton · yol �
   assert.ok(s7 && Number(s7[1]) >= 15 && Number(s7[2]) > 50, 'sınıf paketinde komut/yol/mesaj/çıktı/model adı 0');
   const s8 = r.stdout.match(/S8 kırmızı (\d+)\/(\d+) kapıda durdu · yazılan dosya 0/);
   assert.ok(s8 && s8[1] === s8[2] && Number(s8[1]) >= 10, r.stdout);
+});
+
+// Kırmızı örnek (13 Eki oynaklığı yeniden üretilir): betik koşarken BAŞKA süreç (burada testin kendisi) sahte depoya yazar.
+// Eski ölçüm (git status önce/sonra) bunu betiğe yazar ve testi düşürür; kanca betiğin kendi yazımını sayar → 0. Betik kendisi
+// geçici kök dışına yazınca kanca yakalar (kapı boş değil).
+const kapandi = (c) => new Promise((ok) => c.on('close', (kod) => ok(kod)));
+test('2 · yazım kancası: koşu sırasında başka sürecin depo yazımı sayılmaz · betiğin kendi dış yazımı yakalanır', async (t) => {
+  const tmp = yeniTmp(t);
+  const G = mkdtempSync(path.join(os.tmpdir(), 'recla-hareket-depo-')); t.after(() => rmSync(G, { recursive: true, force: true }));
+  const git = (...a) => spawnSync('git', ['-C', G, ...a], { encoding: 'utf8' });
+  git('init', '-q'); writeFileSync(path.join(G, 'a.txt'), 'a\n'); git('add', 'a.txt');
+  git('-c', 'user.name=sina', '-c', 'user.email=sina@ornek.invalid', 'commit', '-qm', 'ilk');
+  const durum = () => git('status', '--porcelain', '--untracked-files=all').stdout;
+  const bayrak = path.join(tmp, 'bayrak');
+  writeFileSync(path.join(tmp, 'yavas.py'), `import os, sys, time, tempfile, pathlib
+pathlib.Path(tempfile.mkdtemp(), "ic.txt").write_text("ic")
+son = time.time() + 20
+while not os.path.exists(${JSON.stringify(bayrak)}) and time.time() < son: time.sleep(0.05)
+if len(sys.argv) > 1: pathlib.Path(sys.argv[1], "sizinti.txt").write_text("x")
+`);
+  const kos = (...a) => spawn('python3', ['-B', '-c', YAZIM_KANCA, path.join(tmp, 'yavas.py'), ...a], { cwd: KOK,
+    env: { ...process.env, TMPDIR: tmp }, stdio: ['ignore', 'pipe', 'pipe'] });
+  // 1 · başka süreç koşu sırasında depoya yazar
+  const once = durum();
+  const c = kos(); let hata = ''; c.stderr.on('data', (x) => { hata += x; });
+  writeFileSync(path.join(G, 'baska-surec.txt'), 'öteki oturum\n');           // koşu sürerken: öteki oturumun yazımı
+  writeFileSync(bayrak, '1');
+  assert.equal(await kapandi(c), 0, hata);
+  assert.notEqual(durum(), once, 'kırmızı kurulmadı: eski ölçüm farkı görmeli');   // eski ölçüm burada düşerdi (oynaklık)
+  const y = yazim({ stderr: hata });
+  assert.deepEqual(y.dis, [], 'başka sürecin yazımı betiğe yazıldı');
+  assert.ok(y.ic >= 1, 'kanca geçici köke yazımı görmedi');
+  // 2 · betiğin kendisi depoya yazar → yakalanır
+  rmSync(bayrak);
+  const c2 = kos(G); let hata2 = ''; c2.stderr.on('data', (x) => { hata2 += x; });
+  writeFileSync(bayrak, '1');
+  assert.equal(await kapandi(c2), 0, hata2);
+  assert.deepEqual(yazim({ stderr: hata2 }).dis, [realpathSync(path.join(G, 'sizinti.txt'))], 'betiğin dış yazımı kaçtı');
 });
 
 test('2 · geçici klasör yarışı: başka sürecin hareket-sina-* klasörü bu testin sayımını değiştirmez', (t) => {
