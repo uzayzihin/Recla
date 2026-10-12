@@ -24,11 +24,14 @@ const ONCE = '067d902d';   // §AS öncesi dal ucu (kırmızı örnek)
 const ORNEKLI = '7b17ef55'; // #162 ucu: kabuk kurucunun örnek verisini taşıyordu (kırmızı örnek)
 const KAPI = /<script src="\/assets\/app-oturum\.js"><\/script><script>RC_OTURUM\.kapi\(\);<\/script>/;
 
+export const KARDES = ['runkeyboard', 'moduller', 'hesaplar', 'mentor', 'ekip'];
 export function yonlendirme(vercel) {
   const v = JSON.parse(vercel), s = [];
   const rw = (v.rewrites || []).find((r) => r.source === '/app');
   if (!rw || rw.destination !== '/app/index.html') s.push(`/app → ${rw && rw.destination} (girişli kabuk değil)`);
   if (!(v.redirects || []).some((r) => r.source === '/app/index.html' && r.destination === '/app')) s.push('/app/index.html (kurucu prototipi) doğrudan sunuluyor');
+  // DKS §AT → app/kabuk-gercek: beş kardeş sayfa kendi oturum kapısını taşır (girişsiz → giriş ekranı); yayın rotası test/app-yayin-rota
+  for (const ad of KARDES) if (!kapiVar(oku(`app/${ad}/index.html`))) s.push(`/app/${ad} oturum kapısı yok`);
   return { s, hedef: rw && rw.destination.replace(/^\//, '') };
 }
 
@@ -49,6 +52,7 @@ export function girissizIz(h0, ad) {
 const logoIz = (svg) => (svg.match(/<text\b|KPnYjr42/g) || []).length;
 const beyinIz = (js) => ({ kod: (js.match(/t\.veriYok \+ " \(" \+/g) || []).length, log: (js.match(/console\.warn\("\[beyin\]/g) || []).length });
 
+const kapiVar = (h) => KAPI.test(h);
 export function kapiIz(h) {
   const k = h.search(KAPI), b = h.search(/<body[\s>]/);
   return k >= 0 && (b < 0 || k < b) && /function kapi\(\)[\s\S]*location\.replace\(GIRIS\)/.test(oku('assets/app-oturum.js')) ? [] : ['oturum kapısı <body> öncesinde yok'];
