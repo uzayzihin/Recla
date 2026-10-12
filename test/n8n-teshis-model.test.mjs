@@ -10,7 +10,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import vm from 'node:vm';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -38,8 +37,11 @@ const dugum = (akis, ad) => {
 const WEBHOOK = 'Webhook POST /isletme-tanisi';
 const KS = 'Kill switch: teşhis açık mı?';
 const LOG = 'events: teşhis koşusu';
+// Code düğümünün JS'i vm bağlamı yerine Function ile derlenir: tam yığında (paralel test süreçleri) vm bağlamı açmak Node 24'te
+// süreci seyrek SIGSEGV ile düşürüyordu (yük altında vm'li 16/2.640 koşu çöktü · vm'siz 0/1.280; ölçüm plan-anlik/20261012-OYNAK-TEST/SONUC.md).
+// Düğüm kodu yalnız parametrelerini kullanır; ortak alan ($json, $, …) parametre olarak verilir, sonuç JSON ile kopyalanır (aşağıda).
 function kos(js, ctx) {
-  const f = vm.runInNewContext('(function ($json, $, $getWorkflowStaticData, $execution, Date) {\n' + js + '\n})');
+  const f = new Function('return (function ($json, $, $getWorkflowStaticData, $execution, Date) {\n' + js + '\n})')();
   const statik = ctx.$getWorkflowStaticData || (() => ({}));
   return JSON.parse(JSON.stringify(f(ctx.$json, ctx.$, statik, ctx.$execution || { id: 'e1' }, ctx.Date || Date)));
 }
