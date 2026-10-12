@@ -59,7 +59,8 @@ def isle(kok=KOK, k=None, yaz=True):
     k = k or kaynak()
     sapan, degisen = [], []
     for ad, kural in kurallar(k).items():
-        p = K22.yol(pathlib.Path(kok), ad); s = p.read_text(encoding="utf-8"); yeni = s   # KA22: taşınan eski sayfa old/
+        p = K22.yol(pathlib.Path(kok), ad) if pathlib.Path(kok).resolve() == pathlib.Path(KOK).resolve() else pathlib.Path(kok)/ad   # KA22: depo kökünde taşınan sayfa old/
+        s = p.read_text(encoding="utf-8"); yeni = s
         for desen, hedef, beklenen in kural:
             bul = list(re.finditer(desen, yeni))
             if len(bul) != beklenen:
