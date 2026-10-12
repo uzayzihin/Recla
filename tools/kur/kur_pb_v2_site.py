@@ -333,7 +333,7 @@ def blok():
 def sayfalar():
     for p in sorted(K.rglob('*.html')):
         r = p.relative_to(K).as_posix()
-        if r in HARIC or r.startswith(('tools/', 'node_modules/', '.git/', 'old/')):   # KA22 · DKS §AO3: old/ (site haritası dışı arşiv) basılmaz
+        if r in HARIC or r.startswith(('tools/', 'node_modules/', '.git/', 'old/', 'zincir/')):   # KA22 · DKS §AO3: old/ (site haritası dışı arşiv) ve zincir/ (ayrık dal, kendi bloğu) basılmaz
             continue
         s = p.read_text()
         if s.count(SON) == 1:
