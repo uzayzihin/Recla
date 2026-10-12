@@ -4,16 +4,16 @@
    teşekkür sayfası kalır jmTJB6AG ASR:4081-4084 · çift sayım 0 jIrinAUP R:900/:907.
    MÜKERRER 0: aynı dönüşüm ikinci kez sayılmaz.
      form    → teşhis formu doğru doldurulunca sitenin kendi oturum anahtarı rc-teshis-prototip yazılır (m/_js üreticisi · magician-app.js).
-               Teşekkür sayfası (/m/tesekkur/) ya da /m/app "alındı" adımı o değerin KISA ÖZETİNİ (djb2, kişisel veri değil) rc-donusum-form'a
+               Teşekkür sayfası (/tesekkur) ya da /m/app "alındı" adımı o değerin KISA ÖZETİNİ (djb2, kişisel veri değil) rc-donusum-form'a
                yazar; özet aynıysa olay yok → yeniden yükleme · geri gelme · iki yüzeyde görme = 1 olay.
      randevu → takvim gömüsünün bookingSuccessful olayı; rezervasyon kimliği (yoksa başlangıç saati) özeti rc-donusum-randevu listesinde.
      odeme   → sayfada [data-donusum="odeme"][data-donusum-kimlik] varsa kimlik başına bir kez (bugün ödeme sayfası yok: ████).
    KVKK: çerez 0 · localStorage 0 · sessionStorage yalnız yukarıdaki iki anahtar (özet, ham veri değil) · alan değeri gönderilmez.
-   Prototip: /m/teshis formu gönderim YAPMAZ (m/_js fetch kilidi aynen); bu dosya yalnız hedefi /m/tesekkur/'a çevirir (birleşim notu SONUC'ta). */
+   Prototip: /teshis formu gönderim YAPMAZ (m/_js fetch kilidi aynen); bu dosya yalnız hedefi /tesekkur'a çevirir (birleşim notu SONUC'ta). */
 (function () {
   var d = document, w = window;
   if (w.__rcDonusum) return; w.__rcDonusum = 1;
-  var FORM = "rc-teshis-prototip", OZ_FORM = "rc-donusum-form", OZ_RANDEVU = "rc-donusum-randevu", TESEKKUR = "/m/tesekkur/";
+  var FORM = "rc-teshis-prototip", OZ_FORM = "rc-donusum-form", OZ_RANDEVU = "rc-donusum-randevu", TESEKKUR = "/tesekkur";
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
   function ozet(s) { var h = 5381, i; s = String(s); for (i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
   function yol() { return location.pathname; }
@@ -73,7 +73,7 @@
   }
 
   function basla() {
-    if (d.querySelector("[data-tesekkur]")) formDonusum();   // /m/tesekkur/
+    if (d.querySelector("[data-tesekkur]")) formDonusum();   // /tesekkur
     odeme();
     if (d.querySelector("[data-akis-adim]") && "MutationObserver" in w) {
       appBak();

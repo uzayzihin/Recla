@@ -1,4 +1,4 @@
-/* Grup F · şirket sayfaları (/m/misyon · /m/hakkimizda · /m/yatirimci) · FAZ 1-F, 11 Eki
+/* Grup F · şirket sayfaları (/misyon · /hakkimizda · /yatirimci) · FAZ 1-F, 11 Eki
    Sahibi yalnız F grubu. Ortak dosyalara (recla-ortak.css · magician.css · m-kalip-*.css) dokunmaz; onların üstüne
    main.r-sirket kapsamında yazar. Hedef: anthropic /company + haber sayfası (TOKEN-TABLOSU): tek sütun 640 · tek sol eksen ·
    tek yazı ölçeği (h1 32/52 · h2 23/32 · h3 20/25 · giriş 19/20 · gövde 17 · küçük 15 · etiket 14 · mikro 12) · BÜYÜK HARF 0 · rozet rengi 0. */
@@ -57,7 +57,7 @@ main.r-sirket table { font-size: var(--r-kucuk); line-height: var(--r-kucuk-lh);
 /* 8 · Şema ve görseller sütuna sığar, sola hizalı */
 main.r-sirket svg.sema, main.r-sirket figure, main.r-sirket img { max-width: 100%; height: auto; margin-inline: 0; }
 
-/* 9 · /m/yatirimci "onbeş saniye" bloğu: etiket üstte (14/500 ikincil), metin altta; masaüstünde de tek sol eksen */
+/* 9 · /yatirimci "onbeş saniye" bloğu: etiket üstte (14/500 ikincil), metin altta; masaüstünde de tek sol eksen */
 main.r-sirket .onbes { display: block; margin: var(--r-s5) 0 0; }
 main.r-sirket .onbes .p { display: block; margin: 0 0 var(--r-s5); }
 main.r-sirket .onbes .p > span { display: block; padding: 0; margin: 0 0 var(--r-s1); font-size: var(--r-etiket); line-height: var(--r-etiket-lh); font-weight: var(--r-w-orta); letter-spacing: 0; color: var(--r-metin-2); }
@@ -76,11 +76,11 @@ main.r-sirket .m-ek-kap :is(p, div)[style*="margin-top"] { margin-top: 0 !import
 main.r-sirket .m-liste-bas { margin: 0; }
 main.r-sirket .m-liste-bas h1 { margin-bottom: var(--r-s5); }
 
-/* 13 · /m/yatirimci bölüm gövdesi: kalıbın 16 px kuralını ezer (tek gövde boyu 17) */
+/* 13 · /yatirimci bölüm gövdesi: kalıbın 16 px kuralını ezer (tek gövde boyu 17) */
 main.r-sirket.m-ek-sirket section.bolum p.gorunen, main.r-sirket.m-ek-sirket section p.robot { font-size: var(--r-govde); line-height: var(--r-govde-lh); letter-spacing: 0; }
 main.r-sirket.m-ek-sirket section.m-yat-yeni > h2 + p.gorunen { font-size: var(--r-giris); line-height: var(--r-giris-lh); }
 
-/* 14 · /m/yatirimci renkli rozet 0: ölçüm rozeti (.rozetli) ve hüküm etiketi (.hukum) nötr çerçeve + ikincil metin, 12 → etiket 14 */
+/* 14 · /yatirimci renkli rozet 0: ölçüm rozeti (.rozetli) ve hüküm etiketi (.hukum) nötr çerçeve + ikincil metin, 12 → etiket 14 */
 main.r-sirket.m-ek-canli :is(.rozetli, .hukum) { color: var(--r-metin-2); background: transparent; border: 1px solid var(--r-cizgi); border-radius: 6px; box-shadow: none;
   font-size: var(--r-etiket); line-height: var(--r-etiket-lh); font-weight: var(--r-w-normal); letter-spacing: 0; font-style: normal; }
 main.r-sirket.m-ek-canli :is(.rozetli, .hukum) * { color: inherit; font: inherit; letter-spacing: inherit; }
@@ -101,13 +101,13 @@ main.r-sirket .kayit-bag a, main.r-sirket .kayit-bag a * { font-weight: var(--r-
 /* 17 · Şema doğal ölçüsünde (360 geniş), sütunun sol ekseninde; masaüstünde 640'a büyüyüp iri görünmez */
 main.r-sirket svg.sema { display: block; width: 100%; max-width: 360px; margin: var(--r-s6) 0; }
 
-/* 18 · /m/yatirimci açılır satır içi (.tik .ic, 18 px iç dolgu): metin ve tablo ana sütunun sol ekseninde (bağımsız denetçi: 50/338 → 32/320) */
+/* 18 · /yatirimci açılır satır içi (.tik .ic, 18 px iç dolgu): metin ve tablo ana sütunun sol ekseninde (bağımsız denetçi: 50/338 → 32/320) */
 :root:root main.r-sirket details.tik .ic { padding-inline: 0; }
 :root:root main.r-sirket details.tik .tablo-kutu { margin-inline: 0; padding-inline: 0; }
 :root:root main.r-sirket details.tik summary { padding-inline: 0; font-size: var(--r-govde); font-weight: var(--r-w-yari); }
 :root:root main.r-sirket details.tik td:first-child, :root:root main.r-sirket details.tik th:first-child { padding-left: 0; }
 
-/* 19 · /m/yatirimci çağrı düğmeleri (şef ek, FAZ 0 şerhi "görüşme düğmesi başlığa bitişik": a93ba5a9'de h1 → düğme −2 px)
+/* 19 · /yatirimci çağrı düğmeleri (şef ek, FAZ 0 şerhi "görüşme düğmesi başlığa bitişik": a93ba5a9'de h1 → düğme −2 px)
    başlık ile düğme arası tek token boşluğu 32; sayfa sonu çağrısı (.m-yazi-alt-kap, .m-ek-kap dışında) aynı sütun ve sol eksende, üstünde 64 */
 :root:root main.r-sirket .hero h1 { margin-bottom: 0; }
 :root:root main.r-sirket .hero .m-yat-cagri { margin: var(--r-s6) 0 var(--r-s6); }

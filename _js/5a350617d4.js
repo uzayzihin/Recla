@@ -151,7 +151,7 @@ requestAnimationFrame(function () { bekle = false; if (window.innerWidth === son
 /* Magician bütünleşmesi (11 Eki): uzun içerik sayfalarında bölüm girişi ışığı (her h2 bir kez) · her sayfada Kaynak İzi çipine dokununca ışık darbesi.
    Hareket azaltmada CSS animasyonu yok; ekran dışında gözcü çalışmaz. */
 (function () { var d = document;
-  if (/^\/m\/(vaka|geo|cevap|misyon|hakkimizda|yatirimci)(\/|$)/.test(location.pathname) && "IntersectionObserver" in window) {
+  if (/^\/(vaka|geo|cevap|misyon|hakkimizda|yatirimci)(\/|$)/.test(location.pathname) && "IntersectionObserver" in window) {
     d.documentElement.classList.add("r-isikli");
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("r-isik"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -20% 0px" });
     [].forEach.call(d.querySelectorAll("main h2"), function (h) { io.observe(h); });

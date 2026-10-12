@@ -1,5 +1,5 @@
 /* ==========================================================================
-   recla-ortak.css · /m/ ORTAK KATMAN · FAZ 0 (11 Eki 2026, işçi prototip · şef 6a2e1638)
+   recla-ortak.css · / ORTAK KATMAN · FAZ 0 (11 Eki 2026, işçi prototip · şef 6a2e1638)
    Taslak: plan-anlik/20261011-TASARIM-SISTEMI/recla-ortak.css (işçi "tasarim"); FAZ 0 farkları ONARIM-FAZ0/recla-ortak.css
    Kaynak: anthropic.com iç sayfa sistemi (Next.js; /news · /news/<haber> ·
    /company · /careers · /legal/privacy) 375 · 390 · 1280 ölçümü.
@@ -437,7 +437,7 @@ small a, small span, small code { font-size: inherit; }
 :root:root:root:root:root:root:root code.k .k-balon :is(b, i, u) { color: inherit; }
 
 /* ---------- Magician bütünleşmesi (11 Eki, fiş 20261011-2308) · sahne bileşeni ----------
-   Sahne = tembel iframe (/m/sahne/beyin · /m/sahne/fabrika, ?gom=1): JS yalnız sahne olan sayfada iner; iframe içi
+   Sahne = tembel iframe (/sahne/beyin · /sahne/fabrika, ?gom=1): JS yalnız sahne olan sayfada iner; iframe içi
    IntersectionObserver + visibilitychange ekran dışında duraklatır; reduced-motion'da sahne kendi tek karesini çizer. */
 .r-sahne { margin: var(--r-s6) 0 0; border-radius: var(--r-rad-lg); overflow: hidden; background: #04060c; aspect-ratio: 4 / 5; }
 .r-sahne-fabrika { background: #0d0d0c; }

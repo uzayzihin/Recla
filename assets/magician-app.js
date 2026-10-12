@@ -310,7 +310,7 @@
       ul.appendChild(li);
     }
     var ul = el("ul", "a-pl-liste"); k.appendChild(ul);
-    // kullanıcı 8 Eki 08:4x: girişten sonra ilk adım ücretsiz teşhis → bulgu → proje (metin: /m/teshis birebir)
+    // kullanıcı 8 Eki 08:4x: girişten sonra ilk adım ücretsiz teşhis → bulgu → proje (metin: /teshis birebir)
     // E3 TEK TEKLİF (üretim planı §E, kullanıcı onayı 9 Eki 00:4x; 01M3Z345:28) · metin SM (20261009-SM-APP-E/K7.json T1a-T4, birebir):
     // teklif sabit bir hizmet değil — teşhis öncesi tek kart "Önce ücretsiz teşhis"; teşhis sonrası "Teşhisin önerdiği proje: {hizmet adı}"
     // (prototipte teşhis sonucu yok → ad yuvası açık gri, Başlat pasif; sahte 0). 24 hizmet + projeler ikincil "Bütün hizmetler" bağının altında (silme 0).
@@ -606,7 +606,7 @@
   d.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; [].forEach.call(d.querySelectorAll("[data-kutu-pencere]:not([hidden])"), function (w) { w.hidden = true; }); });
 
   /* ── Akış (kullanıcı 8 Eki 08:4x "ücretsiz olsun ama üye olmaları istenilsin önce · … teşhis ile onları recla.app/app motoruna bağlarız …
-     recla komple akıcı olmalı"): üye ol (canlı kapı "Google ile devam et") → ücretsiz teşhis formu (site /m/teshis alanları, aynı doğrulama,
+     recla komple akıcı olmalı"): üye ol (canlı kapı "Google ile devam et") → ücretsiz teşhis formu (site /teshis alanları, aynı doğrulama,
      aynı oturum anahtarı rc-teshis-prototip: sitede doldurulan form burada sürer) → "Teşhis isteğin alındı." (teshis/tesekkur birebir)
      → bulgu (veri yok → canlı boş durum; sahte bulgu 0) → Projeler → proje → Başlat. Prototipte giriş ve gönderim yok ("Örnek."). ── */
   var AKIS = "rc-teshis-prototip", AKIS_UYE = "rc-akis-uye", AKIS_BAS = "rc-akis-baslat";

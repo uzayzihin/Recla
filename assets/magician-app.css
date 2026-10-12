@@ -512,7 +512,7 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-eylem-balon{align-self:flex-end;margin-top:-18px}   /* kap boşluğu 24 → balonla 6 px (C21) */
 /* F22b: Bitti = mavi hap (C51 "1 task finished"; mavi = Robot seç ✓ rengi) */
 .a-cip.a-hap-bitti,.a-h-durumlar .a-cip.a-hap-bitti{background:rgba(42,120,214,.12);color:#2a78d6}
-/* #3 (a) KVKK aydınlatma bağı (/m/teshis birebir): not satırında, altı çizili, notla aynı renk */
+/* #3 (a) KVKK aydınlatma bağı (/teshis birebir): not satırında, altı çizili, notla aynı renk */
 .a-kapi-not a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .a-akis-kvkk{margin-top:10px}
 /* #3(d) yuvaları SM metniyle doldu (K7.json 3.1–3.6); yer tutucu kuralları kalktı */

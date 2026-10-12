@@ -83,7 +83,7 @@
   /* ── bağın türü: hedefe (href) göre, sınıfa göre değil (derin denetim §9) ── */
   function tur(a) {
     var h = a.getAttribute("href") || "";
-    if (/[?&]teshis=1(&|$)/.test(h) || /^\/m\/teshis\/?(#|$)/.test(h) || /^#teshis-formu$/.test(h) || /\/m\/teshis\/#teshis-formu$/.test(h)) return "teshis";
+    if (/[?&]teshis=1(&|$)/.test(h) || /^\/teshis\/?(#|$)/.test(h) || /^#teshis-formu$/.test(h) || /\/teshis\/?#teshis-formu$/.test(h)) return "teshis";
     if (/^https:\/\/cal\.com\//.test(h)) return "cal";
     if (/^tel:/.test(h)) return "tel";
     if (/^mailto:/.test(h)) return "eposta";
@@ -154,7 +154,7 @@
      (analytics granted · ad denied). Reddet → yükleme 0 (yüklüyse clarity("consent", false) çerezi siler). Şerit metni SM yazarından (METIN,
      birebir); sayfa <template data-olcum-serit> verirse o kullanılır. Şerit iki eşit düğmesiz kurulmaz. */
   var clarityYuklendi = false, CLARITY = ((bet && bet.getAttribute("data-clarity")) || "").toLowerCase(), ONAY = "rc-olcum-onay";
-  var METIN = /^en/i.test(d.documentElement.lang || "")   // SM yazarı 8 Eki (copy değiştirilmez; aydınlatma /m/kvkk/)
+  var METIN = /^en/i.test(d.documentElement.lang || "")   // SM yazarı 8 Eki (copy değiştirilmez; aydınlatma /kvkk)
     ? { cumle: "If you allow it, Microsoft Clarity records clicks, scrolling and sessions; if not, it stays off.", bag: "Privacy notice", kabul: "Allow", ret: "Don't allow" }
     : { cumle: "İzin verirsen Microsoft Clarity tıklama, kaydırma ve oturum kaydı tutar; vermezsen açılmaz.", bag: "Aydınlatma metni", kabul: "İzin ver", ret: "İzin verme" };
   var clarityAcik = /^[a-z0-9]{6,16}$/.test(CLARITY) && !sina && !n.webdriver && !/^\/(ret|supervise|app\/onay)(\/|$)/.test(location.pathname);
@@ -178,7 +178,7 @@
     if (tp) s.appendChild(tp.content.cloneNode(true));
     else if (METIN) {
       var p = d.createElement("p"); p.textContent = METIN.cumle + " ";
-      var a = d.createElement("a"); a.href = "/m/kvkk/"; a.textContent = METIN.bag; p.appendChild(a); s.appendChild(p);
+      var a = d.createElement("a"); a.href = "/kvkk"; a.textContent = METIN.bag; p.appendChild(a); s.appendChild(p);
       [["evet", METIN.kabul], ["hayir", METIN.ret]].forEach(function (x) { var b = d.createElement("button"); b.type = "button"; b.setAttribute("data-olcum-onay", x[0]); b.textContent = x[1]; s.appendChild(b); });
     } else return;
     if (!s.querySelector('[data-olcum-onay="evet"]') || !s.querySelector('[data-olcum-onay="hayir"]')) return;   // iki düğme eşit şart

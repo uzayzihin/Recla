@@ -1,5 +1,5 @@
 {
- "_not": "TEK KAYNAK: /api/mcp (tools/list), m/_js/webmcp.js (registerTool) ve /m/developers araç tablosu bu dosyadan okur. Araç değişirse üçü aynı değişiklikte (01M2JG0G kareler-ocr.jsonl:6709 'Update this page in the same change as any tool edit'). Açıklamalar ajan içindir, teknik; görünür pazarlama metni değildir.",
+ "_not": "TEK KAYNAK: /api/mcp (tools/list), m/_js/webmcp.js (registerTool) ve /developers araç tablosu bu dosyadan okur. Araç değişirse üçü aynı değişiklikte (01M2JG0G kareler-ocr.jsonl:6709 'Update this page in the same change as any tool edit'). Açıklamalar ajan içindir, teknik; görünür pazarlama metni değildir.",
  "araclar": [
   {"name": "recla_robot_canli", "description": "Read today's live counters of Recla's robots (runs, checks, rejections). Read-only, public, no personal data.", "yol": "/robots/canli.json", "kova": "public-read", "kimlik": "none"},
   {"name": "recla_robot_hareket", "description": "Read the latest public robot movement records (what ran, which robot, result). Read-only, public, no personal data.", "yol": "/robots/hareket.json", "kova": "public-read", "kimlik": "none"},

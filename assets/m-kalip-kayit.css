@@ -212,7 +212,7 @@
 :root:root .m-ek-bolumler details.kkosu>summary b{font-weight:600}
 :root:root .m-ek-bolumler details.kkosu>summary time{font:400 var(--r-etiket)/21px var(--m-sans);color:var(--h-soluk);white-space:nowrap}
 
-/* eski assets/magician-robots.css (5 /m/robots alt sayfası) buraya katlandı */
+/* eski assets/magician-robots.css (5 /robots alt sayfası) buraya katlandı */
 /* üretildi: kur_magician.py · canlı /robots stil bloğu .m-robots-alt altına kapsamlandı (D2c) */
 .m-robots-alt{color-scheme:light dark}
 .m-robots-alt,.m-robots-alt{margin:0}
