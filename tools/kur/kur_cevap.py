@@ -41,6 +41,7 @@ python3 tools/kur/kur_cevap.py --ikiz-en    # basılı sayfaya: alt satır fiyat
 python3 tools/kur/kur_cevap.py --ikiz-en-sina   # kırmızı/yeşil (geçici dizinde; depoya yazmaz)
 """
 import os, sys, re, json, html, copy, pathlib, tempfile, shutil, datetime
+import ka22_yol as K22   # KA22: taşınan eski sayfa old/ altında
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_ortak as O
 from kur_ortak import (KURUM, KASE, JS_ISARET, KIM, HAREKET, ust, giris, kunye, css_kapisi, hareket_kapisi, cip_kapisi,
@@ -160,7 +161,7 @@ def _hucre_durum(h, motor, no):
 
 def _o3():
     d = KAYIT/OLCUM_DIZIN["o3"]
-    md = _oku(d/"ozet.md"); px = _oku(d/"perplexity-ozet.md")
+    md = _oku(K22.yol(d, "ozet.md")); px = _oku(K22.yol(d, "perplexity-ozet.md"))
     b = re.search(r"^# GEO · recla\.app · (\d+) sorgu × 3 motor · (\d+) Eyl (\d{4}) (\d\d:\d\d)–(\d\d:\d\d) \(\+03\)", md, re.M)
     pb = re.search(r"^## Ek · Perplexity ölçüldü \(24 Eyl (\d\d:\d\d)–(\d\d:\d\d),", md, re.M)
     if not (b and pb):
@@ -239,7 +240,7 @@ def _hucre4(h, motor, no):
 
 def _o4():
     d = KAYIT/OLCUM_DIZIN["o4"]
-    md = _oku(d/"ozet.md")
+    md = _oku(K22.yol(d, "ozet.md"))
     b = re.search(r"^# Ölçüm robotu .*? · (\d+) sorgu · .*? · (\d+) Eyl (\d{4}) (\d\d:\d\d)–(\d\d:\d\d) \(\+03\)", md, re.M)
     T = _tablolar(md)
     sorgu = next((t for t in T if t[0][:5] == ["#", "Sorgu", "Gemini web", "Google AI Mode", "Google AI Overview"]), None)
@@ -305,10 +306,10 @@ def _claude4(o3, o4):
 
 def _otorite():
     d = KAYIT/OTORITE_DIZIN
-    md = _oku(d/"varlik.md")
+    md = _oku(K22.yol(d, "varlik.md"))
     h = re.search(r"\*\*Vurulacak kaynak (\d+) alan:\*\*", md)
     try:
-        durum = json.loads(_oku(d/"durum.json"))
+        durum = json.loads(_oku(K22.yol(d, "durum.json")))
     except ValueError:
         dur("otorite durum.json okunamadı")
     if not h or not isinstance(durum, dict):
@@ -404,7 +405,7 @@ def ordu_kapisi():
     """Vaka ordu satırı: 25 Eyl ölçümünü Ölçüm robotu yaptı; önceki ölçümler ordu kurulmadan GEO Robotu'nun yeteneğiyle
     (skills/geo). Kaynak her ölçümün koşu kaydının başı; biri tutmazsa cümle yanlışlaşır → DUR."""
     for k, d in OLCUM_DIZIN.items():
-        bas = "\n".join(_oku(KAYIT/d/"kosu.txt").split("\n")[:5])
+        bas = "\n".join(_oku(KAYIT/K22.yol(d, "kosu.txt")).split("\n")[:5])
         olcum_robotu = "Ölçüm robotu" in bas.split("\n", 1)[0]
         if olcum_robotu != (k == "o4") or (k != "o4" and "skills/geo/" not in bas):
             dur("ordu satırı: %s koşu kaydının başı cümleyle tutmuyor (Ölçüm robotu yalnız 25 Eyl)" % d)
@@ -436,7 +437,7 @@ def _c100():
     rakip tablosu (yazımları birleştirilmiş). Rakip sayısı satırlardan yeniden sayılır; robotun tablosuyla tutmazsa DUR."""
     kok = KAYIT/C100_DIZIN
     try:
-        o, g = json.loads(_oku(kok/"olcum.json")), json.loads(_oku(kok/"genisletme.json"))
+        o, g = json.loads(_oku(K22.yol(kok, "olcum.json"))), json.loads(_oku(K22.yol(kok, "genisletme.json")))
     except ValueError as e:
         dur("%s: JSON okunamadı (%s)" % (kok, e))
     S = sorted(o["sonuclar"], key=lambda r: r["no"])
@@ -752,7 +753,7 @@ def ikiz_en_yerinde(hedef=None, yaz=True, metinler=None):
         if tur not in (None, "abonelik"):
             continue
         rel = sayfa_rel(s)
-        yol = hedef/rel
+        yol = K22.yol(hedef, rel)
         if not yol.exists():
             dur(rel + ": basılı sayfa yok")
         h0 = yol.read_text(encoding="utf-8")
@@ -796,16 +797,16 @@ def ikiz_en_sina():
     def kopya():
         d = pathlib.Path(tempfile.mkdtemp(prefix="kur_cevap_ikiz_en_"))
         for r in sayfalar:
-            (d/r).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(HEDEF/r, d/r)
+            (K22.yol(d, r)).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(K22.yol(HEDEF, r), K22.yol(d, r))
         return d
     def anlik(d):
-        return {r: (d/r).read_bytes() for r in sayfalar}
+        return {r: (K22.yol(d, r)).read_bytes() for r in sayfalar}
     F, Y = sorted(temel)
     def m(f):
         x = copy.deepcopy(temel); f(x); return x
     def sayfa_boz(rel, eski, yeni):
         def f(d):
-            p = d/rel; t = p.read_text(encoding="utf-8")
+            p = K22.yol(d, rel); t = p.read_text(encoding="utf-8")
             assert eski in t, eski
             p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
         return f
@@ -840,7 +841,7 @@ def ikiz_en_sina():
     ikinci = ikiz_en_yerinde(d)
     n1, n2 = sum(ilk.values()), sum(ikinci.values())
     ok = n2 == 0 and set(ilk) == set(sayfalar)
-    eski = [r for r in sayfalar if CTA_ESKI.search((d/r).read_text(encoding="utf-8"))]
+    eski = [r for r in sayfalar if CTA_ESKI.search((K22.yol(d, r)).read_text(encoding="utf-8"))]
     ok = ok and not eski
     print("  %s yeşil: %d sayfa, ilk koşu %d değişti, ikinci koşu %d, eski alt satır kalan %d" % ("✓" if ok else "✗", len(ilk), n1, n2, len(eski)))
     hata += 0 if ok else 1
@@ -1569,7 +1570,7 @@ def site_metni(hedef):
     """Sitenin kendi cümleleri: SITE_KAYNAK dosyalarının görünen metni + TR/EN sözlükleri (etiketsiz, boşluk tekleşmiş)."""
     parca = []
     for rel in SITE_KAYNAK:
-        p = hedef/rel
+        p = K22.yol(hedef, rel)
         if not p.is_file():
             dur("site cümlesi kaynağı yok: %s" % rel)
         t = p.read_text(encoding="utf-8")
@@ -1719,7 +1720,7 @@ def baglanti_kapisi(ad, doc, hedef, yeni, ek=()):
         if y == "":
             continue
         adaylar = [y + ".html", y + "/index.html", y]
-        if not any((hedef/a).is_file() for a in adaylar) and y not in yeni:
+        if not any((K22.yol(hedef, a)).is_file() for a in adaylar) and y not in yeni:
             dur("%s: iç bağlantı ölü: %s" % (ad, h))
 
 def kisi_musteri_kapisi(ad, doc, maske):
@@ -1774,7 +1775,7 @@ def dayanak_dogrula(masters=MASTERS, sessiz=False):
         if "/_" in "/" + DC.goreli(d, masters):
             kotu.append("%s: '_' ile başlayan kopya klasör" % i); continue
         for a in e["alinti"]:
-            p = d/a["dosya"]
+            p = K22.yol(d, a)["dosya"]
             if not p.is_file():
                 kotu.append("%s: %s yok" % (i, a["dosya"])); continue
             t = p.read_text(encoding="utf-8", errors="replace")
@@ -1914,7 +1915,7 @@ K51_MUAF_DOSYA = pathlib.Path("tools")/"kur"/"cevap-k51-muaf.json"
 LLMS_BOLUM = []                                            # yer_tutucular() llms.txt'ten okur; k51_muaf llms_bolum'a yazar
 def k51_muaf(M, c_veri, Y):
     """K51 "ajan" muafiyeti (şef kararı (i), 27 Eyl), METNİN TÜRÜYLE: hangi alanı bastığını üretici bilir.
-      soru   · ölçülmüş hedef/ek sorunun kendi metni ölçüldüğü dilde (s["soru"][dil]) + sorgu parçaları + başlığın soru başı
+      soru   · ölçülmüş K22.yol(hedef, ek) sorunun kendi metni ölçüldüğü dilde (s["soru"][dil]) + sorgu parçaları + başlığın soru başı
                (kendi_sayfasi kuralı: ilk '|'/':' öncesi, sorunun başıyla aynıysa)
       slug   · sayfa adresi (JSON-LD url, bağlantı)
       olcum  · vaka ölçüm satırları: 3. ölçümün sorguları + Claude 100 sorunun sorgu, alıntı ve firma adları (kamusal_kapisi ile aynı)
@@ -2206,7 +2207,7 @@ def uret(hedef=None, sessiz=False):
         son.append((ad, doc, S))
         harita.append((bilgi["url"], gun.isoformat(), cf, pr))
     # site haritası + llms.txt (yalnız bu sayfaların satırları)
-    sm = hedef/"sitemap.xml"; lt = hedef/"llms.txt"
+    sm = K22.yol(hedef, "sitemap.xml"); lt = K22.yol(hedef, "llms.txt")
     xml = sitemap_yaz(sm.read_text(encoding="utf-8"), harita)
     satir = ["- [%s](%s): %s" % (CM.DIZIN["baslik"].replace(" · Recla", ""), SITE + "/cevaplar", CM.DIZIN["aciklama"])]
     for s in tum():
@@ -2227,7 +2228,7 @@ def uret(hedef=None, sessiz=False):
         dur("llms.txt: %s" % _ad[0])
     # hepsi kapılardan geçti: yazım en sonda
     for ad, doc, S in son:
-        p = hedef/ad
+        p = K22.yol(hedef, ad)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(doc, encoding="utf-8")
     sm.write_text(xml, encoding="utf-8")
@@ -2261,8 +2262,8 @@ def sina():
     def hazirla():
         d = pathlib.Path(tempfile.mkdtemp(dir=kok))
         for rel in kaynak:
-            (d/rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(DEPO/rel, d/rel)
+            (K22.yol(d, rel)).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(K22.yol(DEPO, rel), K22.yol(d, rel))
         return d
     def yazilan(d):
         return [p for p in d.rglob("*.html") if p.relative_to(d).as_posix() not in kaynak]
@@ -2395,14 +2396,14 @@ def sina():
         except (SystemExit, KeyError, StopIteration) as e:
             durdu, mesaj = True, "%s: %s" % (type(e).__name__, str(getattr(e, "code", e) or e))
         w = yazilan(d)
-        ok = durdu and not w and (d/"sitemap.xml").read_bytes() == (DEPO/"sitemap.xml").read_bytes() \
-             and (d/"llms.txt").read_bytes() == (DEPO/"llms.txt").read_bytes() and (not bek or bek[0] in mesaj)
+        ok = durdu and not w and (K22.yol(d, "sitemap.xml")).read_bytes() == (K22.yol(DEPO, "sitemap.xml")).read_bytes() \
+             and (K22.yol(d, "llms.txt")).read_bytes() == (K22.yol(DEPO, "llms.txt")).read_bytes() and (not bek or bek[0] in mesaj)
         kalan += not ok
         print("  KIRMIZI %-40s %s · yazılan %d · %s" % (etiket, "DURDU" if durdu else "DURMADI", len(w), mesaj.replace("kur_cevap: ", "")[:120]))
     # ölçüm dosyası yoksa: ölçüm kökü boş bir dizine çevrilir
     geri()
     global KAYIT
-    eski = KAYIT; KAYIT = kok/"yok"; d = hazirla()
+    eski = KAYIT; KAYIT = K22.yol(kok, "yok"); d = hazirla()
     try:
         uret(d, sessiz=True); durdu = False
     except SystemExit:
@@ -2519,7 +2520,7 @@ if __name__ == "__main__":
         for _rel in [*SITE_KAYNAK, "sitemap.xml", "vaka/danismanlik-gorunurluk/index.html", "kvkk.html", "iletisim.html", "robots.txt",
                      "robots/organizasyon/log/index.html", "robots/site/log/index.html", "robots/kurulum/log/index.html", "hakkimizda.html",
                      "kosullar.html", "vaka/zincir/index.html"]:
-            (_d/_rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(HEDEF/_rel, _d/_rel)
+            (_d/_rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(K22.yol(HEDEF, _rel), _d/_rel)
         uret(_d, sessiz=True)
         print("sayfa\tkova\tçip · iz · gerekçe\tparagraf")
         for x in KOVA_KAYIT:
