@@ -52,13 +52,7 @@ test('anahtar · parametresiz ve kayıtsız açılış = PPB, tema yazılmaz (ci
   assert.equal(r.depo, null, 'parametre yokken kayıt yazılmaz');
 });
 
-test('F1 · doğrudan açılış tek sürüm: ?palet= ?tema= ve kayıtlı seçim yok sayılır (yalnız karşılaştırma bağlamında okunur)', () => {
-  for (const [dosya, yol] of [['index.html', '/'], ['app/index.html', '/app'], ['robots.html', '/robots']]) {
-    const r = kos(anahtar(dosya), { yol, arama: '?palet=p4&tema=koyu', kayit: '{"v":2,"palet":"p0","tema":"koyu"}' });
-    assert.equal(r.oz['data-pp'], 'ppb', dosya); assert.equal(r.oz['data-theme'], undefined, dosya);
-  }
-  assert.equal(kos(anahtar('index.html'), { yol: '/karsilastirma', arama: '?palet=p4' }).oz['data-pp'], 'p4', '/karsilastirma URL anahtarını okur');
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/ppb-palet.test.mjs · ESLEME.md)
 
 test('anahtar · ?palet=taban ve eski ?palet= (boş) → palet yok (PB v2 site aynen)', () => {
   for (const arama of ['?palet=taban', '?palet=']) {
@@ -179,12 +173,7 @@ test('basılı CSS · /app yalnız PPB: P0-P4 ve "Mevcut /app" blokları 0, kır
   assert.match(app, /html:root\[data-pp="ppb"\]\{[^}]*--kirmizi:#A03F24!important/);
 });
 
-test('üretici · --sina: basılı hâl üreticiyle aynı (değişecek sayfa 0), kapılar yeşil', () => {
-  const r = py('--sina');
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /basamak kapısı: \d+ jeton × durum · kaybeden 0/);
-  assert.match(r.stdout, /değişecek sayfa 0 · yazılan dosya 0/);
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/ppb-palet.test.mjs · ESLEME.md)
 
 test('kırmızı · bozuk kopya (html öneki / !important düşer) kapıyı DURDURUR, yazılan dosya 0', () => {
   const once = spawnSync('git', ['status', '--porcelain'], { cwd: KOK, encoding: 'utf8' }).stdout;

@@ -69,20 +69,7 @@ test('yükleyici çekmece çizmez: iki çerçeve (/app?cekmece=1 soldan · site 
 
 // DUR-DÜZELT (kullanıcı 6 Eki "soldakinde logomuz ve menu tusu … sagdakinde sadece menu tusu … her zaman her yerde ayni" · "logoyla beraber Recla
 // yazacak zaten" · "altinda da kucuk MONEY IN engine"): solda logo + Recla + MONEY IN engine (→ /) + ≡ (/app çekmecesi) · sağda yalnız ≡
-test('site çubuğu: solda logo + Recla + MONEY IN engine + ≡ (/app çekmecesi) · sağda yalnız ≡ · "money in" yazısı 0 · çağrı ve giriş çubukta 0 · menü canlı kartı', () => {
-  const s = oku('index.html');
-  const js = s.match(/<script id="pb2-site-js">([\s\S]*?)<\/script>/)[1];
-  assert.ok(js.includes('<span><b>Recla</b><small>MONEY IN engine</small></span>') && js.includes('recla-logo-ana'), 'sol birim');
-  assert.ok(/data-app-cekmece/.test(js) && /\/assets\/app-cekmece\.js/.test(js), 'sol ≡ yükleyici');
-  assert.ok(!js.includes('"money in"'), '"money in" yazısı 0');
-  assert.ok(js.includes('var SAG_YALNIZ_MENU = true;'), 'sağda yalnız ≡');
-  const css = s.match(/<style id="pb2-site">([\s\S]*?)<\/style>/)[1];
-  assert.ok(css.includes('header.pb2-mi > :is(.marka-bag,.rc-legal__brand,.pb2-sag,.pb2-cagri){display:none!important}'), 'çift Recla 0 · çağrı/giriş çubukta 0');
-  assert.ok(css.includes('.pb2-mi .menu-panel:is(.acik,.kapaniyor){position:fixed!important;z-index:1001;top:var(--pb2-kart-ust,82px)!important;bottom:10px!important;left:auto!important;right:0!important') && css.includes('border-radius:22px 0 0 22px!important') && css.includes('@keyframes pb2-kart-cik'), 'site menüsü kartı · kayarak giriş/çıkış');
-  assert.ok(js.includes('if (p.classList.contains("kapaniyor")) p.classList.remove("kapaniyor")'), 'sınıf yalnız değişince yazılır (gözlemci döngüsü 0)');
-  assert.ok(js.includes('var CANLI_KART = true;'), 'itme 0 (gövdeye taşıma ve kart yok)');
-  assert.ok(js.includes('get("menu") === "1"') && css.includes('html.pb2-menu-gomulu'), 'çerçeve kipi (/app ailesinin sağ ≡)');
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/tek-cekmece.test.mjs · ESLEME.md)
 
 test('katman üreticilerin içinde: kur_tek_cekmece · kur_app_kabuk · kur_pb_v2_site bayt eşit', () => {
   for (const a of [['tools/kur/kur_tek_cekmece.py', '--sina'], ['tools/kur/kur_app_kabuk.py', '--sina'], ['tools/kur/runkeyboard/kur_rk_menu.py', '--denetle']]) {
@@ -110,31 +97,11 @@ test('/app çubukları: solda logo + Recla + MONEY IN engine + ≡ · sağda yal
 // TUR 3 (6 Eki, kullanıcı "minik robotlar … onun varligini yok et … arka planda onu algilayan ya da olçen şeyler de … komple yok et"):
 // kaydırmaya bağlı minik robot katmanının hiçbir izi yayımlanan dosyalarda ve üreticide kalmaz. Kırmızı: taban 24b6db21 katmanı taşıyordu.
 const MINIK = ['rc-arka', '__rcArka', 'arkaKur', 'arkaCiz', 'arkaDinle', 'arkaYerlestir', 'arkaYol', 'kareDongu', 'yerlestirUc', 'robotCanli', 'doluluk('];
-test('minik robotlar yok: katman, dinleyiciler, döngü ve ölçüm kancaları 0 (yayın + üretici)', () => {
-  const bul = [];
-  for (const f of [...yayin(), 'tools/kur/beyin_katman.src.js']) { let s; try { s = oku(f); } catch { continue; } for (const k of MINIK) if (s.includes(k) && !/^robots(\.html|\/)/.test(f)) bul.push(f + ' ' + k); }
-  assert.deepEqual(bul, []);
-  const eski = tabandan('prototip/beyin-katman.js');
-  if (eski) assert.ok(MINIK.filter((k) => eski.includes(k)).length >= 8, 'kırmızı: tabanda katman vardı');
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/tek-cekmece.test.mjs · ESLEME.md)
 
 // TUR 3 ek (şef 6 Eki · denetçi 20261006-DENETCI-TEK-NAV-SONUC.md): D1 /developers tek dosya · D2 mentor gizli yan menü 0 · D3 /unsubscribe çağrı ve
 // Recla Beyni kutusu 0 · D4 girişli uygulama telefonda yalnız sıra (CSS order). Kırmızılar: taban 24b6db21.
-test('D1–D4: developers.html katmanlı (gölge 0) · mentor yan menü 0 · unsubscribe çağrısız · uygulama sırası', () => {
-  assert.throws(() => oku('developers/index.html'), 'gölge sayfa kalkmalı');
-  const dv = oku('developers.html');
-  assert.ok(dv.includes('<!--/rc-proto-->') && dv.includes('id="pb2-site-js"'), 'developers.html ortak katman');
-  assert.ok(!/"source": "\/developers"/.test(oku('vercel.json')), 'ölü /developers yönlendirmesi 0');
-  const m = oku('app/mentor/index.html');
-  assert.ok(!m.includes('aria-label="Uygulama menüsü"') && !m.includes('id="yan"'), 'mentor gizli yan menü 0');
-  const mt = tabandan('app/mentor/index.html'); if (mt) assert.ok(mt.includes('aria-label="Uygulama menüsü"'), 'kırmızı: tabanda vardı');
-  const u = oku('unsubscribe.html');
-  assert.ok(u.includes('y === "/unsubscribe" ||') && /y==="\/unsubscribe"(\|\|y==="\/developers")?\)t=null/.test(u), 'unsubscribe: çağrı ve Recla Beyni kutusu kapalı');
-  // TUR 4 (şef 6 Eki): /developers da D3 ilkesiyle — çağrı 0, Recla Beyni kutusu 0, sayfanın kendi bağ satırı (Hakkımızda dahil) korunur
-  assert.ok(dv.includes('y === "/unsubscribe" || y === "/developers" ||') && dv.includes('y==="/developers")t=null'), 'developers: çağrı ve kutu kapalı');
-  assert.ok(dv.includes('(y === "/developers" || y === "/unsubscribe") ? h.querySelector("nav.rc-legal__nav")') && dv.includes('<a href="/hakkimizda">Hakkımızda</a>'), 'developers: bağ satırı korunur');
-  assert.ok(oku('app/uygulama/index.html').includes('@media (max-width:1023px){.rc-home__top>a.v2-ust__marka{order:-1}.rc-home__top>#goCatalog{order:9}}'), 'uygulama telefonda sıra');
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/tek-cekmece.test.mjs · ESLEME.md)
 
 // kullanıcı 6 Eki: "sistemler yazisinin altinda salak salak balonlar var onlara gerek yok" → çekmecede modül çipleri 0 (Sistemler sayfasında duruyor)
 test('çekmecede Sistemler altında modül çipi yok · kırmızı: taban', () => {
@@ -143,13 +110,7 @@ test('çekmecede Sistemler altında modül çipi yok · kırmızı: taban', () =
 });
 
 // TUR 5: Kaynak İzi işareti canlıdaki gibi satır içi + nowrap ve önceki boşluk bölünmez → satıra tek düşmez (12 sayfa: 117 → 1; canlı 74)
-test('Kaynak İzi işareti satır içi + nowrap · önceki boşluk bölünmez · çağrı 16 px dengeli', () => {
-  const s = oku('index.html');
-  const css = s.match(/<style id="pb2-site">([\s\S]*?)<\/style>/)[1], js = s.match(/<script id="pb2-site-js">([\s\S]*?)<\/script>/)[1];
-  assert.ok(css.includes('code.k[role=button]{position:relative;isolation:isolate;display:inline;white-space:nowrap;'), 'çip satır içi');
-  assert.ok(js.includes('function kaynakBagla()') && js.includes('\\u00a0'), 'bölünmez boşluk');
-  assert.ok(css.includes('.pill.vurgu > span:first-child{font-size:16px!important;text-wrap:balance}'), 'çağrı 16 px dengeli');
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/tek-cekmece.test.mjs · ESLEME.md)
 
 // TUR 6 · şef 7 Eki: iki aşamalı giriş (TOTP) kurma ekranı · YALNIZ ÖRNEK (ağ 0, kayıt 0) · yalnız PCS yönetici görür
 test('MFA örnek ekranı: Ayarlar satırı rol kapılı · #a-mfa · ağ çağrısı 0 · 6 rakam kapısı', () => {

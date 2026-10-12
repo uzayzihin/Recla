@@ -33,3 +33,6 @@ Yardımcılar: `test/_ka22.mjs` (`k22Eski` → `old/` arşiv sayfası · `k22Yen
 | robots-son-hareket · robots-tanim-sinif | envanter birleşik ağaçta yeniden ölçüldü (`envanter.py --yaz`), eski robots sayfaları yeniden basıldı | onarım |
 | vaka-askida · `/teshis/` zinciri | `308 /teshis → 200 teshis/index.html` (plan :3514 h2-ii: /teshis gerçek sayfa) | yeni kapı |
 | app-kaynak-izi · tablo sözlüğü | main'den gelen 9 tablo /app sözlüğünde (ad göç açıklamalarından) | onarım |
+| tek-cekmece · D1–D4 · Kaynak İzi işareti · minik robotlar · site çubuğu (4) | **arşiv** `tek-cekmece.test.mjs` — eski çubuk/çekmece katmanı (pb2) bayt ve düzen sınaması; yeni sayfalar magician çubuğunu taşır (DKS §AD) | arşiv |
+| ppb-palet · F1 doğrudan açılış · üretici --sina (2) | **arşiv** `ppb-palet.test.mjs` — eski palet/tema katmanı (DKS §AD) | arşiv |
+| tek-kars · 5 fark kapandı (1) | **arşiv** `tek-kars.test.mjs` — eski pb2 site bloğu düzeni (DKS §AD) | arşiv |
