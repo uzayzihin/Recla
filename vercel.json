@@ -4,6 +4,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.recla.app" }], "destination": "https://recla.app/:path*", "permanent": true },
     { "source": "/ret.html/:token", "destination": "/ret/:token", "permanent": true },
     { "source": "/vaka/supervise-geo", "destination": "/vaka/danismanlik-gorunurluk", "permanent": false },
     { "source": "/vaka/supervise-geo/:yol*", "destination": "/vaka/danismanlik-gorunurluk", "permanent": false },
