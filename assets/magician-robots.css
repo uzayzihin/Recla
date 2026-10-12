@@ -1,4 +1,3 @@
-/* üretildi: kur_magician.py · canlı /robots stil bloğu .m-robots-alt altına kapsamlandı (D2c) */
 .m-robots-alt{color-scheme:light dark}
 .m-robots-alt,.m-robots-alt{margin:0}
 .m-robots-alt img{max-width:100%}
@@ -180,6 +179,5 @@
 /* /m ailesi: açık tema sabit, zemin /news kalıbının (sayfa kabuğu) */
 .m-robots-alt{color-scheme:light;background:transparent}
 /* /news 'Daha fazla' düğmesi kuralı (.m-haber details.tik>summary) canlının özet satırına binmesin: çerçeve/zemin/kenar/renk sıfır */
-/* denetçi 3. ölçüm: kayıt bağları inline-block (44 px) iken uzun bağ satırı kaplıyor, aradaki '·' tek başına satıra düşüyordu → satır içi */
 .m-robots-alt .kayit-bag a{display:inline;padding:0;min-height:0}
 .m-robots-alt details.tik>summary{min-height:0;margin:0;border:0;border-radius:0;background:none;color:inherit;justify-content:flex-start;font-family:inherit;line-height:1.3}

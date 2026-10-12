@@ -1,8 +1,3 @@
-/* Magician K5 · anthropic.com ana sayfa davranışı (ayrıntı: tools/kur/kur_magician.py başı).
-   Menü: referans ölçüsü (WebKit 7 Eki, wk/menu/ref-390.json) — panel clip-path ile yukarıdan aşağı 400 ms ease-in-out açılır, aynı sürede yukarı kapanır; açıkken gövde kilidi; Esc kapatır.
-   Vitrin: referansın beluga-cta betiği — metin belirmesi (başlık 0,8 sn sine.inOut · alt yazı +0,3 · düğme +0,6),
-   kaydırmaya bağlı genişleme (ScrollTrigger scrub 0,8; başlangıç = bölüm ortası − 0,7 görünüm, en az 200; uzunluk 0,3 görünüm;
-   power2.out; zemin maxWidth→%100, borderRadius→0; iç kap margin 2rem (≤479) / 4rem). GSAP yoksa son hâl, hareket azaltmada hareket 0. */
 (function () {
   var d = document, k = d.documentElement;
 
@@ -54,12 +49,7 @@
     if (devam && liste) devam.addEventListener("toggle", function () { liste.classList.toggle("m-n-tum", devam.open); });
   }
 
-  /* sohbet düğmesi (kullanıcı 28 Eyl "cobrate sayfasi gibi sonradan ciksin hemen belirmesin" · şef 8 Eki): dış örnek sitenin ölçümü (WebKit 375,
-   3 tekrar) — düğme load'dan 4.720 / 4.777 / 5.022 ms sonra, kaydırmadan bağımsız, animasyonsuz bir anda belirir → load + 4.800 ms.
-   Menü açıkken CSS ile gizli (html.m-kilit). */
   (function () { var sb = d.getElementById("sohbet-dugmesi"); if (!sb) return;
-    /* FAZ 2 (şef 6a2e1638, 11 Eki): düğme KALIR (Anayasa S13/S15) ama gövde metnine binmez: 4,8 sn sonra ve yalnız alt bilgi
-       düğmenin altına geldiğinde görünür (alt bilgi üstü < pencere altı − düğme alanı). Ölçü: 75 sayfa 375/390 gövde metnine binme 0. */
     var zaman = false, alt = d.querySelector("footer.r-alt"), bekle = false;
     var bak = function () { bekle = false; var ok = zaman && (!alt || alt.getBoundingClientRect().top <= window.innerHeight - (sb.offsetHeight + 28)); sb.classList.toggle("m-sohbet-hazir", ok); };
     var iste = function () { if (!bekle) { bekle = true; requestAnimationFrame(bak); } };
@@ -68,21 +58,18 @@
     if (d.readyState === "complete") goster(); else window.addEventListener("load", goster); })();
 
 
-  /* kod ve kodumsu yazı SF Mono (kullanıcı 8 Eki 05:0x · şef): TEK DESEN = sayfadaki window.RC_KOD_KAYNAK (kur_magician.KOD_KAYNAK;
-     sunucu aynı dizgiyle sarar). Lookbehind yok (eski iOS Safari); "/yol" öncesi grup 1, parça grup 2. Dil değişince (<html lang>)
-     i18n betiği textContent yazdığı için <main> yeniden sarılır. Sınama: tools/kur/kod_sina.py */
   (function () {
     if (!window.RC_KOD_KAYNAK) return;
     var KOD = new RegExp(window.RC_KOD_KAYNAK, "g"), ATLA = /^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|TITLE|SVG)$/;
     function kodParcala(m) { var out = [], i = 0, x; KOD.lastIndex = 0; while ((x = KOD.exec(m))) { if (!x[0]) { KOD.lastIndex++; continue; } var k = x[0], bas = x.index; if (x[2] != null) { k = x[2]; bas += x[1].length; } if (bas > i) out.push([0, m.slice(i, bas)]); out.push([1, k]); i = KOD.lastIndex; } if (i < m.length) out.push([0, m.slice(i)]); return out; }
-    function sar() { [d.querySelector("main"), d.querySelector("footer.r-alt")].forEach(function (m) { if (m) sarB(m); }); }   // alt bilgi de (son tur bulgu 13)
+    function sar() { [d.querySelector("main"), d.querySelector("footer.r-alt")].forEach(function (m) { if (m) sarB(m); }); }
     function sarB(m) { var w = d.createTreeWalker(m, NodeFilter.SHOW_TEXT), l = [];
       for (var t; (t = w.nextNode());) { var a = t.parentElement, gec = false; while (a && a !== m) { if (ATLA.test(a.tagName.toUpperCase())) { gec = true; break; } a = a.parentElement; } if (!gec && t.nodeValue.trim()) l.push(t); }
       l.forEach(function (t) { var p = kodParcala(t.nodeValue); if (!p.some(function (x) { return x[0]; })) return; var f = d.createDocumentFragment();
         p.forEach(function (x) { if (x[0]) { var c = d.createElement("code"); c.className = "m-kod"; c.textContent = x[1]; f.appendChild(c); } else f.appendChild(d.createTextNode(x[1])); });
         t.parentNode.replaceChild(f, t); }); }
     if ("MutationObserver" in window) new MutationObserver(sar).observe(k, { attributes: true, attributeFilter: ["lang"] });
-    window.__mKodSar = sar; window.__mKodParcala = kodParcala;   // ölçüm kancası (kod_sina.py)
+    window.__mKodSar = sar; window.__mKodParcala = kodParcala;
   })();
 
   /* ── vitrin ── */
@@ -100,7 +87,6 @@
     var o = oyn.disabled && !oyn.hidden;   // veri yokken düğme gizli + kapalı: oynatma değil
     bolum.classList.toggle("m-oynuyor", o);
     cekil.forEach(function (el) { el.style.opacity = o ? "0" : "1"; el.style.visibility = o ? "hidden" : ""; });
-    // oynarken sahne yalnız anlatım + düğmenin ÜSTÜNDEKİ alanda çizilir: anlatım satırı tuval etiketlerine/robota binmez (simülatör 2. tur)
     var sh = bolum.querySelector(".m-vitrin-sahne"), zm = bolum.querySelector('[data-scroll="bg"]'), ak = bolum.querySelector(".m-vitrin-alt-kap");
     if (sh && zm && ak) {
       sh.style.bottom = o ? Math.max(0, Math.round(zm.getBoundingClientRect().bottom - ak.getBoundingClientRect().top + 8)) + "px" : "";
@@ -157,8 +143,6 @@
     }, 1400);
   });
 })();
-/* Kaynak İzi (11 Eki, canlıdaki gibi): çip cümlenin yanında kalır; numara + sayfa sonu listesi kalktı. Dokun → balon, bir daha dokun → kaynak cümlesi (sayfa içi RC_KIMLIK betiği). */
-/* Çalışma anında basılan çip (sss veri kartı, dil değişimi) son kelimeden kopmasın: önündeki boşluk bölünmez olur (statik çiplerde HTML'de zaten öyle) */
 (function () { var d = document;
   function yapistir() { [].forEach.call(d.querySelectorAll("main code.k"), function (c) { var o = c.previousSibling, ata = c.parentElement; if (!o || o.nodeType !== 3 || !/\S\s+$/.test(o.nodeValue)) return; if (ata && /flex|grid/.test(getComputedStyle(ata).display)) return; o.nodeValue = o.nodeValue.replace(/\s+$/, "\u00a0"); }); }
   window.__rNumarala = yapistir;
@@ -166,15 +150,12 @@
   window.addEventListener("load", function () { setTimeout(yapistir, 0); });
   if ("MutationObserver" in window) new MutationObserver(function () { setTimeout(yapistir, 0); }).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] }); })();
 
-/* FAZ 2: <main>'e sonradan basılan gizli parça (████, veri robotundan) ortak .m-maske görünümüne sarılır; çip numaralandırıcı da aynı gözcüyle koşar */
 (function () { var d = document, main = d.querySelector("main"); if (!main || !("MutationObserver" in window)) return;
   function maskele() { var w = d.createTreeWalker(main, NodeFilter.SHOW_TEXT), l = [];
     for (var t; (t = w.nextNode());) { if (t.nodeValue.indexOf("\u2588") >= 0 && !(t.parentElement && t.parentElement.closest(".m-maske,script,style"))) l.push(t); }
     l.forEach(function (t) { var f = d.createDocumentFragment(); t.nodeValue.split(/(\u2588+)/).forEach(function (p) { if (!p) return; if (p.charAt(0) === "\u2588") { var s = d.createElement("span"); s.className = "m-maske"; s.setAttribute("aria-label", "gizli"); s.textContent = p; f.appendChild(s); } else f.appendChild(d.createTextNode(p)); }); t.parentNode.replaceChild(f, t); }); }
   var bekle = false; function koş() { bekle = false; maskele(); if (window.__rNumarala) window.__rNumarala(); }
   maskele(); new MutationObserver(function () { if (!bekle) { bekle = true; setTimeout(koş, 50); } }).observe(main, { childList: true, subtree: true }); })();
-/* Magician bütünleşmesi (11 Eki): uzun içerik sayfalarında bölüm girişi ışığı (her h2 bir kez) · her sayfada Kaynak İzi çipine dokununca ışık darbesi.
-   Hareket azaltmada CSS animasyonu yok; ekran dışında gözcü çalışmaz. */
 (function () { var d = document;
   if (/^\/(vaka|geo|cevap|misyon|hakkimizda|yatirimci)(\/|$)/.test(location.pathname) && "IntersectionObserver" in window) {
     d.documentElement.classList.add("r-isikli");

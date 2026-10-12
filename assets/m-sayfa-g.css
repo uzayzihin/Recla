@@ -1,8 +1,3 @@
-/* m-sayfa-g.css · Onarım FAZ 1-G · 11 Eki 2026 (şef 6a2e1638)
-   Kapsam: yalnız grup G sayfaları (body.m-g): vaka/ · vaka/recla-geo · vaka/zincir ·
-   vaka/danismanlik-gorunurluk · beyin · geo · teshis · calisan · sss · cevaplar.
-   Kaynak: Bilinc/orkestra/plan-anlik/20261011-TASARIM-SISTEMI/TOKEN-TABLOSU.md (anthropic.com iç sayfa ölçümü).
-   Paylaşılan dosyalara (m-kalip-*.css · magician.css · recla-ortak.css) dokunulmaz; her kural body.m-g altında. */
 
 /* 1 · Zemin: tek zemin (anthropic iç sayfa body #faf9f5); a_duzeni sayfaları #f0eee6 idi */
 :root:root:root:root body.m-g { background: var(--r-zemin); }
@@ -49,8 +44,6 @@
 :root:root:root:root body.m-g main details:is(.tik, .rc-devam) > summary { padding-inline: 0; }
 /* Ayraç çizgisinden sonra başlık nefes alır (vaka dizini: h2 çizgiye yapışıktı) */
 :root:root:root:root body.m-g main .m-n-cizgi + h2 { margin-top: var(--r-s5); }
-/* beyin sahnesi: FAZ 0 sayfa değişkenlerini sökünce --sahne tanımsız kaldı → koyu zemin saydam, beyin.js açık mürekkebi açık zemine bastı (kart soluk).
-   Değerler d73a0fd1 canli-kapsam (--sahne #1B1A17 · yazı #F6F4EF · soluk #A9A69C) → en yakın token */
 :root:root:root:root body.m-g-beyin { --sahne: var(--r-ters-zemin); --sahne-yazi: var(--r-ters-metin); --sahne-soluk: var(--r-soluk); }
 :root:root:root:root body.m-g-beyin main .m-ek-sahne section.sahne { border-radius: var(--r-rad-lg); }
 /* Kart iç boşluğu tek değer: 24 (anthropic --card-padding-md); calisan .uc/.kart 28.05, beyin .adim 14 · .kutu 16 idi */

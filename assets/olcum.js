@@ -1,20 +1,3 @@
-/* Ölçüm iskeleti (derin denetim #9 · 8 Eki): kaydırma derinliği · teşhis düğmesi görüldü/tıklandı (sayfa + yer) · cal.com tıklaması ·
-   iletişim tıklaması · /m/app teşhis adımları. Kaynak İzi: D3O2L41m (öğr.) 02-ALTYAZI-ASR-SES.txt:2609-2616 (büyük düşüşün hemen üstü kırıktır).
-   KVKK: çerez 0 · localStorage 0 · sessionStorage yalnız Clarity onay düğmesine basınca tek anahtar · form alanı değeri, bağ metni, sorgu dizesi, # 0. Alanlar izin listesinden
-   (sayfa · yer · derinlik · adim · giris · tur), değerler sabit biçimde; yoldaki belirteç/kimlik "*" olur (/ret/* · /supervise/* · /app/onay/*).
-   Do Not Track / Global Privacy Control açıksa hiçbir şey kaydedilmez; otomasyonlu tarayıcı (navigator.webdriver) gönderilmez.
-   Uç, betik etiketinden seçilir (hesap/ayar bu dosyada yok):
-     <script defer src="/assets/olcum.js"></script>                  → gönderim 0; olaylar yalnız window.__rcOlcum'a (önizleme/sınama)
-     <script defer src="/assets/olcum.js" data-uc="vercel"></script> → Vercel Web Analytics özel olayı + beforeSend ile adres süzgeci
-     <script defer src="/assets/olcum.js" data-uc="/api/olcum"></script> → aynı kökene sendBeacon (başka köken reddedilir)
-   ?olcum=sina → gönderim 0, her olay konsola + window.__rcOlcum (webdriver altında da çalışır).
-   Öznitelikler (magician ekler; hiçbiri zorunlu değil, bağlar hedefinden kendiliğinden tanınır):
-     data-olay="ad"         tıklanınca "ad" olayı (ad: a-z ile başlar, a-z 0-9 _, en çok 40)
-     data-olay-gorunce="ad" öğe ilk kez yarısı görününce "ad" olayı (ör. teşhis günü penceresi)
-     data-clarity="<kimlik>" (betik etiketinde) Microsoft Clarity yalnız onay şeridinde Kabul sonrası; aşağıda
-     data-olcum-tercih      tıklanınca onay şeridi yeniden açılır (tercihi değiştirme bağı)
-     data-olay-yer="yer"    öğenin ya da atasının yer adı (yoksa: balon · menu · ust_cubuk · hero · alt_bilgi · app · govde_<yüzde>)
-   Elle: window.rcOlcum("app_adim", { adim: "gun" }). Vercel özel olayında Pro planda en çok 2 özellik → her olay en çok 2 alan. */
 (function () {
   var d = document, w = window, n = navigator;
   if (w.rcOlcum) return;
@@ -154,7 +137,7 @@
      (analytics granted · ad denied). Reddet → yükleme 0 (yüklüyse clarity("consent", false) çerezi siler). Şerit metni SM yazarından (METIN,
      birebir); sayfa <template data-olcum-serit> verirse o kullanılır. Şerit iki eşit düğmesiz kurulmaz. */
   var clarityYuklendi = false, CLARITY = ((bet && bet.getAttribute("data-clarity")) || "").toLowerCase(), ONAY = "rc-olcum-onay";
-  var METIN = /^en/i.test(d.documentElement.lang || "")   // SM yazarı 8 Eki (copy değiştirilmez; aydınlatma /kvkk)
+  var METIN = /^en/i.test(d.documentElement.lang || "")
     ? { cumle: "If you allow it, Microsoft Clarity records clicks, scrolling and sessions; if not, it stays off.", bag: "Privacy notice", kabul: "Allow", ret: "Don't allow" }
     : { cumle: "İzin verirsen Microsoft Clarity tıklama, kaydırma ve oturum kaydı tutar; vermezsen açılmaz.", bag: "Aydınlatma metni", kabul: "İzin ver", ret: "İzin verme" };
   var clarityAcik = /^[a-z0-9]{6,16}$/.test(CLARITY) && !sina && !n.webdriver && !/^\/(ret|supervise|app\/onay)(\/|$)/.test(location.pathname);
@@ -189,10 +172,8 @@
       "#olcum-serit [data-olcum-onay]{flex:1 1 0;min-height:44px;padding:0 14px;border:1px solid var(--m-murekkep,#141413);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}" +
       "@media (min-width:640px){#olcum-serit p{flex:1 1 auto}#olcum-serit [data-olcum-onay]{flex:0 0 auto}}";
     s.appendChild(st); d.body.appendChild(s);
-    d.body.style.paddingBottom = s.offsetHeight + "px";   // şef 9 Eki (c): şerit açıkken sayfanın sonu şeridin altında kalmasın (kapanınca geri)
+    d.body.style.paddingBottom = s.offsetHeight + "px";
   }
-  /* şef kararı 9 Eki (i): şerit ilk ekranda teşhis düğmesini örtmesin (derin denetim #1) → ilk kaydırmadan sonra; kaydırma yoksa
-     sohbet düğmesiyle aynı an (load + 4.800 ms, assets/magician.js:58-62). Onaydan önce Clarity 0 kuralı değişmez. */
   function seritZamanla() {
     var bitti = false, sure = null;
     function ac() { if (bitti) return; bitti = true; clearTimeout(sure); w.removeEventListener("scroll", kay); if (onayOku() === null) seritKur(); }

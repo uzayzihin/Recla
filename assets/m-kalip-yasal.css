@@ -1,7 +1,3 @@
-/* m-kalip-yasal.css · FAZ 1-E (yasal + iletişim: gizlilik · kosullar · kvkk · iletisim) · şablon `20261011-TASARIM-SISTEMI/sablonlar/yasal.html`.
-   Yapı: article.r-yasal > header.r-yasal-bas (h1 + p.r-yasal-meta) > div.r-yazi. Ortak katman recla-ortak.css; bu dosya yalnız token kullanır.
-   Ölçü kaynağı TOKEN-TABLOSU (anthropic /legal/privacy): h1 36/1 ortalı (≥992 64/1, alt boşluk 48) · meta 16/600 + 1px koyu çizgi ·
-   h2 23/1.2 mt64 mb32 · h3 20/1.2 mt32 mb16 · gövde 17/1.55 p mb16 · liste girinti 21 · sütun 640 · kenar 32 (≥992 64). FAZ 0 iskeletinin önceki hâli git geçmişinde (a93ba5a9). */
 
 /* 1 · kap ve sol eksen: tek sütun, sol kenar = --r-kenar (390'da x 32, 1280'de x 320) */
 :root:root .m-ek-hukuk{background:transparent;color:var(--r-metin);font-family:var(--r-font);max-width:none;margin:0;padding:0}

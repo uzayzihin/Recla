@@ -93,7 +93,6 @@
   function se(x,y){ return Math.pow(Math.abs(x-50)/40.23,5) + Math.pow(Math.abs(y-50)/40.23,5); }
 
   function duzenKur(){
-    // dikey (telefon): üstte başlık şeridi (RECLA BEYNİ + sayı satırı ≤ 2 satır; kullanıcı 8 Eki "mobil başlık görünecek"), sahne şeridin altında
     var W = tuval.clientWidth, yatay = W >= 640, UST = yatay ? 0 : 76, H = Math.round(yatay ? W*0.5 : W*1.3 + UST);
     var d = window.devicePixelRatio || 1;
     tuval.width = Math.round(W*d); tuval.height = Math.round(H*d); tuval.style.height = H + "px";
@@ -145,7 +144,6 @@
   //   Durgun veri: logo .5 saydam; MONEY IN ödülü: logonun çevresinde yeşil ışık (arka katmanla aynı dil).
   var LOGO = "/prototip/recla-logo-ana.svg", LOGO_ACIK = "/prototip/recla-logo-ana-acik.svg", logolar = {koyu:null, acik:null};
   (function logoYukle(){
-    // SVG boyutsuz (yalnız viewBox) → tarayıcı küçük bitmap üretip büyütüyordu (bulanık; son tur KÜÇÜK): aynı dosya 1024 px iç boyutla, küçültülerek çizilir
     function img(u){ var i = new Image(); i.decoding = "async"; i.onload = function(){ ciz(); };
       fetch(u).then(function(r){ return r.text(); }).then(function(x){
         if (!/<svg[^>]*\swidth=/.test(x)) x = x.replace("<svg", '<svg width="1024" height="1024"');
@@ -161,7 +159,6 @@
   function logoCiz(canli, odulVar){
     var g = logoAcikMi() ? logolar.acik : logolar.koyu, L = duzen;
     if (!g || !g.complete || !g.naturalWidth) return;
-    // kafa biçimi (süperelips n=5) önce temizlenir: %50 saydam kafanın içinden ızgara ve orta çizgi görünmesin (son tur ORTA: çizgi kafanın arkasında)
     c.save(); c.beginPath();
     for (var a = 0; a <= 360; a += 3){ var r = a*Math.PI/180, cs = Math.cos(r), sn = Math.sin(r),
       e = k2e(50 + 40.23*(cs < 0 ? -1 : 1)*Math.pow(Math.abs(cs), .4), 50 + 40.23*(sn < 0 ? -1 : 1)*Math.pow(Math.abs(sn), .4)); a ? c.lineTo(e.x, e.y) : c.moveTo(e.x, e.y); }
@@ -177,7 +174,6 @@
       var e = [{x:L.cikti.x, y:L.cikti.y+14}, {x:L.cikti.x, y:L.H*0.97}, {x:agiz.x, y:L.H*0.99}, {x:agiz.x, y:Math.min(L.oy + L.S + L.lf + 18, L.H*0.95)}];
       e.son = {x:agiz.x, y:alt.y+2}; return e;
     }
-    // dikey: eğri ÇIKTI yazısının bittiği yerden başlar (son tur ORTA: ucu Ç'ye değiyordu)
     var f0 = c.font; c.font = "600 12px " + renk("--mono"); var bas = L.cikti.x + 12 + c.measureText(T().cikti).width + 8; c.font = f0;
     return [{x:bas, y:L.cikti.y}, {x:L.W*0.97, y:L.cikti.y}, {x:L.W*0.97, y:agiz.y}, {x:sag.x+2, y:agiz.y}];
   }
@@ -220,7 +216,6 @@
     var L = duzen, t = T(), mono = renk("--mono"), sahne = getComputedStyle(tuval.parentNode).backgroundColor || "#1B1A17";
     if (!sahne || sahne === "transparent" || /rgba\(0, 0, 0, 0\)/.test(sahne)) sahne = acikZemin() ? "rgba(11,11,11,.82)" : (getComputedStyle(document.body).backgroundColor || "#151515");  // açık zeminde oyuk yazı beyaz kafada görünmez → mürekkep
     var canli = veri && !durdu(), odulVar = odul && odul.satir > 0;
-    // dikey sahnede orta çizgi yazının içinden geçmesin (kullanıcı 8 Eki): yazının arkasına sahne renginde dar maske (yatay sahnede çizgi yazıya değmez → yok)
     function maske(m, x, y){ if (L.yatay) return; var w = c.measureText(m).width, fs = parseFloat((c.font.match(/(\d+(?:\.\d+)?)px/) || [0,12])[1]),
       x0 = c.textAlign === "center" ? x - w/2 : c.textAlign === "right" ? x - w : x,
       y0 = c.textBaseline === "top" ? y : c.textBaseline === "middle" ? y - fs/2 : c.textBaseline === "bottom" ? y - fs : y - fs*0.8, f = c.fillStyle;

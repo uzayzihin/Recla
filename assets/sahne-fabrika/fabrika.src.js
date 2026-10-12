@@ -51,7 +51,6 @@ async function jsonAl(yollar, canli = true) {
 }
 
 // ---------------- veri ----------------
-// hat verisi sayfaya gömülü (_kur/hat_bas.py basar); yoksa dosyadan
 const hatP = (() => { try { const g = document.getElementById('hat-veri'); if (g && g.textContent.trim()) return Promise.resolve(JSON.parse(g.textContent)); } catch (_) { /* dosyaya düş */ } return jsonAl(['/assets/sahne-fabrika/hat.json'], false); })();
 const anlikP = jsonAl(['/robots/anlik.json', 'https://recla.app/robots/anlik.json']);
 const sayacP = jsonAl(['/robots/sayac.json', 'https://recla.app/robots/sayac.json']);
@@ -296,7 +295,6 @@ function kur(hat, logo) {
   hale.userData.hale = true;
   DUNYA.hale = hale;
 
-  // yürütme işareti (D1-11 durum.json): koşan ya da kaydı olan kalemin tabanında beyaz halka; bugün kaç tane ise o kadar
   const yuruyen = kalem.filter((k) => k.yur !== 'bekliyor');
   if (yuruyen.length) {
     const yh = ornek(new THREE.TorusGeometry(1.15, 0.06, 6, 40), DUZ, yuruyen.length);
@@ -654,7 +652,6 @@ function ozetYaz(hat) {
   $('#s-var').textContent = sayi(say[0]);
   $('#s-yarim').textContent = sayi(say[1]);
   $('#s-yok').textContent = sayi(say[2]);
-  // yürütme özeti (D1-11 durum.json, kayıtlı olanlar): bekliyor dışındakiler
   if (hat.yurutme) {
     const ys = {}; for (const k of hat.kalem) if (k[7]) ys[hat.yurutme[k[7]]] = (ys[hat.yurutme[k[7]]] || 0) + 1;
     const p = Object.entries(ys).map(([d, n]) => `${sayi(n)} ${YUR_TR[d] || d}`);

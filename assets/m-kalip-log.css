@@ -1,7 +1,3 @@
-/* m-kalip-log.css · Onarım FAZ 1-B · yalnız /robots/<robot>/log/ (21 sayfa, main.m-ek-log)
-   Kaynak: Bilinc/orkestra/plan-anlik/20261011-TASARIM-SISTEMI/TOKEN-TABLOSU.md + sablonlar/kayit.html
-   Sahip: grup B (envanter §4.2). m-kalip-kayit.css (C/G ile ortak) DEĞİŞMEZ; bu dosya ondan sonra, recla-ortak.css'ten sonra yüklenir.
-   Kural: yeni cümle 0, yalnız yapı/stil. Değerler token; seçici önü html:root:root:root main.m-ek-log (magician.css'in en güçlü katmanını geçer). */
 
 /* 1 · Sol eksen: üst çubuk ve Kaynak İzi ile aynı kap (.r-kap: max 1400, kenar 32 mobil · 64 ≥992) */
 html:root:root:root main.m-ek-log .m-haber-kap { max-width: var(--r-kap-max); padding-inline: var(--r-kenar); }
@@ -73,5 +69,4 @@ html:root:root:root main.m-ek-log a.r-dugme { box-shadow: none; }
 html:root:root:root main.m-ek-log p :is(a:not(.r-dugme):not(.r-iz-no)) { color: inherit; text-decoration: underline; text-underline-offset: 3.06px; text-decoration-thickness: 1.36px; }
 /* 12 · Satır içi kanıt bağı (kurulum "anonim vaka"): 24 → 44 dokunma, görünen yazı aynı */
 html:root:root:root main.m-ek-log .log-liste .ek a { display: inline-flex; align-items: center; min-height: 44px; line-height: var(--r-etiket-lh); color: var(--r-metin); font-weight: var(--r-w-orta); text-decoration: underline; text-underline-offset: 3.06px; text-decoration-thickness: 1.36px; }
-/* 13 · Sayfa düğmesi dokunma alanı: ortak ::after (-2px) elementFromPoint ile ≈42 ölçüldü (denetçi) → yalnız log sayfalarında -3px (görünen 40, dokunma 46) */
 html:root:root:root main.m-ek-log a.r-dugme::after { inset: -3px 0; }

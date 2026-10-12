@@ -82,8 +82,6 @@
 :root:root .m-ek-yazi .m-yazi-hero section.giris h1{font:700 var(--r-h1)/1.1 var(--m-sans);text-align:center}
 :root:root .m-ek-yazi .m-yazi-hero section.giris .durum{justify-content:center}
 
-/* 3 · Onarım D · 11 Eki (şef 6a2e1638 fişi 20261011-1736): cevap şablonu (TASARIM-SISTEMI/sablonlar/cevap.html) · anthropic iç sayfa token'ları.
-   Tek sol eksen (--r-kenar; ≥992 640'lık sütun) · tek yazı ölçeği (--r-*) · kart/gölge/hap 0 · dokunma hedefi ≥44 · metin değişmez. */
 :root:root main.m-ek-yazi{padding-top:var(--r-s9)}
 :root:root main.m-ek-yazi .m-yazi-hero :is(.hero,section.giris){text-align:left;gap:var(--r-s4)}
 :root:root main.m-ek-yazi .m-yazi-hero .hero p.eksen{font:var(--r-w-orta) var(--r-etiket)/16.8px var(--r-font);letter-spacing:.15px;color:var(--r-metin-2);text-align:left}

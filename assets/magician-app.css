@@ -1,12 +1,5 @@
-/* Magician K5 · ADIM 4 · /m/app/ = claude.ai mobil web kabuğu (giriş sonrası) — üretici tools/kur/kur_app.py
-   Ölçü kaynağı: plan-anlik/20261007-MAGICIAN-K5/adim0/oturumlu/*.json (390×844) · renk: claude.ai CSS jetonları WebKit'te çözüldü
-   (açık: page #fcfcfb · sidebar mix(#f9f9f7,#fcfcfb) · seçili #edece8 · hover #f0efec · metin #0b0b0b/#52514e/#898781 · çizgi %10;
-    koyu: page #151515 · sidebar #111 · seçili beyaz %15 · hover %7,5 · metin #f0efec/#c3c2b7/#898781 · yüzey #1a1a19).
-   Yazı: sistem fontu, iOS sabit boyları (Title2 22/28 · Headline/Body 17/22 · Callout 16/21 · Subheadline 15/20 · Footnote 13/18 · Caption1 12/16).
-   Referans boyu → iOS: satır 14/21 → 15/20 · grup başlığı 13/16 → 13/18 · selam serif 24/28,8 → 22/28 · editör 16/22 → 17/22 (≥16, iOS yakınlaştırma yok)
-   · alt araç 13/19 → 13/18 · yanıt 15/22 → 15/20 · balon 15/20 · sayfa satırı 15/22 → 15/20 · Projects 24/32 → 22/28. */
 :root{
-  --a-sans:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;   /* kullanıcı 8 Eki 05:0x: tek iPhone sistem fontu */
+  --a-sans:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   --a-mono:ui-monospace,"SF Mono",SFMono-Regular,monospace;   /* kod ve kodumsu yazılar: SF Mono */
   --a-zemin:#fcfcfb; --a-cekmece:#fafaf9; --a-yuzey:#fff; --a-metin:#0b0b0b; --a-ikincil:#52514e; --a-soluk:#898781;
   --a-cizgi:rgba(11,11,11,.1); --a-alfa1:rgba(11,11,11,.05); --a-alfa3:rgba(11,11,11,.2); --a-secili:#edece8; --a-ustune:#f0efec;
@@ -47,7 +40,6 @@ ul{padding:0;list-style:none}
 .a-ust-bosluk{flex:1}
 .a-ikon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:8px;color:var(--a-ikincil)}
 button.a-ikon:active,.a-satir:active,.a-son-oge:active,.a-sayfa-satir:active{background:var(--a-ustune)}
-/* dokunma vurgusu (şef 8 Eki, site birebir: magician.css body -webkit-tap-highlight-color:transparent): ≡ div role=button (12dff289) button kuralının dışında kalıyordu */
 [data-cekmece-ac],[data-cekmece-x]{-webkit-tap-highlight-color:transparent}
 .a-ust-baslik{flex:1;min-width:0;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 8px;border-radius:8px;font:600 15px/20px var(--a-sans);color:var(--a-metin)}
 .a-ust-baslik span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -124,7 +116,6 @@ button.a-ikon:active,.a-satir:active,.a-son-oge:active,.a-sayfa-satir:active{bac
 .a-zaman{font:400 13px/18px var(--a-sans);color:var(--a-soluk)}
 .a-uyari{flex:none;padding:0 16px 8px;text-align:center;font:400 13px/18px var(--a-sans);color:var(--a-soluk)}
 
-/* projeler: h1 x20 y56 · "New project" koyu r8 32 · kart 1px r16 */
 .a-proje-ust{flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 20px 0}
 .a-proje-h1{font:600 22px/28px var(--a-sans)}
 .a-proje-arac{display:inline-flex;align-items:center;gap:4px}
@@ -156,7 +147,6 @@ button.a-ikon:active,.a-satir:active,.a-son-oge:active,.a-sayfa-satir:active{bac
 
 @media (prefers-reduced-motion:reduce){.a-cekmece,.a-sayfa-kutu{transition:none}}
 
-/* masaüstü (≥40rem, referans telefon dalı dışı): çekmece kalıcı 288 px kenar çubuğu, içerik ortalı sütun */
 @media (min-width:40rem){
   .a-cerceve{display:flex}
   .a-cekmece{position:relative;inset:auto;flex:none;width:288px;transform:none;visibility:visible;transition:none;border-right:1px solid var(--a-cizgi)}
@@ -171,8 +161,6 @@ button.a-ikon:active,.a-satir:active,.a-son-oge:active,.a-sayfa-satir:active{bac
 :root[data-tema="koyu"] .a-logo-acik{display:none}:root[data-tema="koyu"] .a-logo-koyu{display:block}
 /* ana ekran yer tutucusu iki satır (metin kesilmesin; referans kutusu çok satırlı) */
 .a-ekran-yeni .a-yazi{min-height:44px}
-/* oturumlu ölçüye hizalama (wk_app_olc.mjs, 390): çekmece kapat (8,6) · arama y52 · ilk satır y104 · selam metni y159 / simge y163 · liste x24 w342, satır 55
-   · kutu altı araç satırından sonra 4 px · projeler ilk kart y140 */
 .a-cekmece-ust{margin-top:0}
 .a-yeni-orta{padding-top:111px}
 .a-son-bas{margin-top:34px;padding:0 16px 4px}
@@ -180,13 +168,10 @@ button.a-ikon:active,.a-satir:active,.a-son-oge:active,.a-sayfa-satir:active{bac
 .a-son-metin{gap:3px}
 .a-kutu-kap{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
 .a-proje-liste{padding-top:52px}
-/* soğuk göz 6. tur: yer tutucu tek satır, kesik görünmez (referans tek satır) · tarih grubu başlığı */
 .a-ekran-yeni .a-yazi{min-height:22px}
 .a-yazi::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .a-tarih{margin-top:12px}
 .a-eylem .a-zaman[data-kopya-durum]{margin-right:4px}
-/* denetçi 6. tur: ① yanıt 15/22 (referans system-ui 15/22, sistem fontu → istisna yok) · ③ sohbet: + ve mikrofon alt satırda
-   · ④ grup etiketi metni x36, simge kutusunda gölge yok · çekmece satır metni x46, grup başlığı dolgu 4 · ⑤ editör 16 (claude.ai; iOS yakınlaştırma eşiği) */
 .a-yanit{line-height:22px}   /* balon referansta 15/20 kalır */
 .a-alt-sol{display:inline-flex;align-items:center;gap:4px}
 .a-kutu-tek .a-kutu-arac{gap:0}
@@ -233,7 +218,6 @@ html.a-kok,html.a-kok body{height:100%;overflow:hidden}
 .a-son-bos{padding:4px 16px 0 28px;font:400 13px/18px var(--a-sans);color:var(--a-soluk)}
 .a-son-bos b{font-weight:600}
 @media (min-width:40rem){.a-liste-govde{width:100%;max-width:768px;margin-inline:auto}}
-/* K6 · iki menü: /app kök ekran çubuğu — sol ≡ (çekmece) + logo + Recla / MONEY IN engine (siteye) · sağ ≡ (site menüsü) */
 .a-ust-marka{display:inline-flex;align-items:center;gap:8px;min-width:0;height:44px;padding:0 6px;color:var(--a-metin);text-decoration:none;-webkit-tap-highlight-color:transparent}
 .a-ust-marka .a-logo{width:24px;height:24px}
 .a-ust-marka-yazi{display:flex;flex-direction:column;line-height:1}
@@ -241,7 +225,6 @@ html.a-kok,html.a-kok body{height:100%;overflow:hidden}
 .a-ust-marka-yazi small{font:600 9px/11px var(--a-sans);letter-spacing:.08em;color:var(--a-soluk);white-space:nowrap}
 .a-ikon:focus:not(:focus-visible){outline:none}
 .a-ust .a-ust-marka{padding-left:8px}
-/* K6 denetçi: hızlı art arda dokunuşta iOS çift dokunma yakınlaştırması (N3) · sürüklerken satır basılı görünmesin (N5) */
 .a-cekmece.a-surukle .a-satir:active,.a-cekmece.a-surukle .a-satir{background:transparent}
 .a-cekmece,.a-cekmece *{-webkit-tap-highlight-color:transparent}
 .a-cekmece.a-hareket .a-satir:active,.a-cekmece.a-surukle .a-satir:active{background:transparent}
@@ -250,18 +233,14 @@ html.a-kok,html.a-kok body{height:100%;overflow:hidden}
 .a-ust-marka .a-logo{width:28px;height:28px}
 .a-ust-marka-yazi>span{font:700 20px/22px var(--a-sans)}
 .a-ust{padding-right:29px}   /* sağ ≡ merkezi site çubuğundakiyle aynı (x 348) */
-/* G2 (denetçi): /app sağ ≡ = site ≡ (m-hamburger: 24/24/16 px, 1 px, aralık 6,4) · çubuk zemini site çubuğuyla aynı */
 .a-ham{display:flex;flex-direction:column;justify-content:center;gap:6.4px;width:24px}
 .a-ham i{display:block;width:24px;height:1px;background:currentColor;border-radius:1600px}
 .a-ham i.a-ham-kisa{width:16px}
 .a-ekran-yeni>.a-ust,.a-ekran-projeler>.a-ust,.a-ekran-liste>.a-ust{background:#f0eee6}
-/* G2 (denetçi 44fddd60): /app çubuk = site çubuğu — ikon rengi yazı rengi (site 20; önce ikincil 82) · çubuk 58 px · renkli zemin durum çubuğu alanını da kaplar */
 .a-ekran-yeni,.a-ekran-projeler,.a-ekran-liste{background:linear-gradient(#f0eee6,#f0eee6) top/100% calc(env(safe-area-inset-top,0px) + 58px) no-repeat,var(--a-zemin)}
 .a-ekran-yeni>.a-ust,.a-ekran-projeler>.a-ust,.a-ekran-liste>.a-ust{height:58px;color:#141413}
 .a-ekran-yeni>.a-ust .a-ikon,.a-ekran-projeler>.a-ust .a-ikon,.a-ekran-liste>.a-ust .a-ikon{color:#141413}
 .a-yeni-orta{padding-top:101px}   /* çubuk 48 → 58: selam aynı yerde kalsın */
-/* ── K7 · hizmet + proje (anlaşma 20261008-APP-HIZMET-ANLASMA): Projeler = proje kartları + Hizmetler listesi · proje başlatma ekranı
-   · hizmet ekranı · robot kartı alttan sayfa (fabrika alanları) · onay öncesi/sonrası. Kalıp: claude.ai liste/kart dili, yeni renk yok ── */
 .a-h-govde{padding-top:20px}
 .a-h-proje-liste{display:flex;flex-direction:column;gap:12px}
 .a-h-proje-liste .a-proje-ic{min-height:0;padding:16px}
@@ -335,7 +314,6 @@ button.a-evre-satir{width:100%;text-align:left}
 .a-cekmece-x .a-cizgi:nth-child(2){opacity:0}
 .a-cekmece-x .a-cizgi:nth-child(3){transform:translateY(-4.75px) rotate(-45deg);width:15px}
 @media (max-width:39.99rem){.a-cekmece-ust>[data-cekmece-kapat]{display:none}}
-/* ── K7 tur 4 · bağımsız denetim (20261008-K7-BAGIMSIZ-DENETIM.md) ── */
 /* md. 5 koyu tema: üst çubuk açık bej sabitti → "Recla" 1,01 kontrast. Koyuda çubuk sayfa zemininde, yazı/ikon metin renginde (claude.ai koyu) */
 @media (prefers-color-scheme:dark){:root:not([data-tema="acik"]) .a-ekran-yeni,:root:not([data-tema="acik"]) .a-ekran-projeler,:root:not([data-tema="acik"]) .a-ekran-liste{background:var(--a-zemin)}
   :root:not([data-tema="acik"]) .a-ekran-yeni>.a-ust,:root:not([data-tema="acik"]) .a-ekran-projeler>.a-ust,:root:not([data-tema="acik"]) .a-ekran-liste>.a-ust{background:var(--a-zemin);color:var(--a-metin)}
@@ -357,19 +335,14 @@ button.a-evre-satir{width:100%;text-align:left}
 .a-h-pano-bos{aspect-ratio:4/3}
 .a-h-onay+.a-kapi-not{margin-top:12px}
 .a-h-is+.a-h-bos{margin-top:12px}
-/* ── tek yazı tipi (kullanıcı 8 Eki 05:0x "tum sayfalar ve /app de tek bir yazi tipi … iphone sistem fontu · … kod ve kodumsu yazilarda SF MONO"):
-   iki aile — sistem fontu (--a-sans) + SF Mono (--a-mono). Kaynak İzi çip/balon bloğunun --sans/--mono'su da bu ikiliye bağlanır (daha özgül seçici) ── */
 html:root{--sans:var(--a-sans);--mono:var(--a-mono)}
 .a-h-kod{font:400 12px/16px var(--a-mono)}
 /* site ile aynı: code.m-kod (assets/magician.css:724) — yalnız yazı tipi; aile /app ikilisinden (--a-mono) */
 code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color:inherit;background:none;padding:0;border:0;border-radius:0;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
-/* bağımsız 2. tur: Onay açıklama cümlesi panoların ÜSTÜNDE (ilk ekranda görünür), panolar daha kısa */
 [data-ekran="onay"] .a-kapi-not{margin-top:0}
 .a-h-onay{margin-top:4px}
 .a-h-pano-bos{aspect-ratio:16/10}
 .a-h-pano-bos{aspect-ratio:2/1}
-/* ── Kabuk turu · claude.ai Code (katalog C01–C09, 375 öykünme ölçüleri) ── */
-/* C01 Sistemler ana: üstte yalnız yan menü simgesi 32×32 (8,8) · selam y≈67 (22/28, simge 24, metin x≈53) · haplar + yazı kutusu altta, yan 24 */
 .a-ekran-sistem{background:var(--a-zemin)}
 .a-ekran-sistem>.a-ust,.a-ekran-oturum>.a-ust{height:48px;padding:0 8px}
 .a-sistem-orta{flex:1;min-height:0;padding:5px 8px 0}
@@ -385,56 +358,42 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-sistem-alt{margin-top:6px;padding:0}
 .a-alt-sag{display:inline-flex;align-items:center;gap:2px}
 .a-halka{display:inline-block;width:12px;height:12px;margin:0 10px 0 6px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--a-alfa3)}
-/* C02 çekmece Sistemler kipi: satırlar aynı 44 px; More gri; oturum satırı solda durum noktası (boş halka = çalışmıyor) */
 .a-satir-soluk{color:var(--a-soluk)}
 .a-oturum-satir{gap:14px;padding-left:10px}
 .a-oturum-nokta{flex:none;width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.25px var(--a-soluk)}
 .a-cekmece-bos{padding:0 6px}
-/* C03 / C09 alttan sayfa: arka plan karartılır (katalog), satır gri kutu */
 .a-ortu-karart{background:rgba(0,0,0,.25);opacity:0;transition:opacity .3s}
 .a-sayfa.a-acik .a-ortu-karart{opacity:1}
 .a-sayfa-satir-kutu{background:var(--a-alfa1)}
-/* C05 oturum üst çubuğu: dizüstü simgesi + ad (kısaltılmış) + ⌄ · sağda üç simge */
 .a-oturum-baslik{gap:6px;font-weight:500}
 .a-oturum-baslik>svg:first-child{flex:none;color:var(--a-ikincil)}
-/* F15a: yerinde ad düzenleme, mavi çerçeve (C22b; mavi = Robot seç ✓ rengi) */
 [data-oturum-baslik]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
 .a-baslik-duzen{box-sizing:border-box;width:100%;min-width:0;margin:0;padding:2px 6px;font:inherit;font-size:16px;/* iOS: 16 px altı odakta sayfayı yakınlaştırır */ color:var(--a-metin);background:var(--a-zemin);border:1px solid #2a78d6;border-radius:6px;outline:none}
-/* C06/C08 arka plan paneli: sağdan, 254 × (ekran − 16), r12, ince çerçeve; sol tarafta sohbet görünür kalır */
 .a-panel{position:absolute;z-index:30;top:calc(8px + env(safe-area-inset-top,0px));right:8px;bottom:8px;width:254px;display:flex;flex-direction:column;gap:12px;padding:6px 8px 12px;border-radius:12px;background:var(--a-zemin);box-shadow:0 0 0 1px var(--a-cizgi),var(--a-golge-pop);transform:translateX(calc(100% + 16px));transition:transform .3s cubic-bezier(.165,.84,.44,1)}
 .a-panel.a-acik{transform:none}
-/* F24 (katalog B kum havuzu: claude.ai mobilde 254 px panel sohbeti ~104 px kırpıyor = kusur, kopyalanmaz; şef onayı 8 Eki): telefonda panel tam ekran */
-@media (max-width:39.99rem){.a-panel{top:0;right:0;bottom:0;left:0;width:auto;padding-top:calc(6px + env(safe-area-inset-top,0px));border-radius:0;box-shadow:none}.a-panel-genislet{display:none}}   /* denetçi notu (şef 8 Eki): tam ekranda ⤢ işlevsiz → telefonda gizli */
+@media (max-width:39.99rem){.a-panel{top:0;right:0;bottom:0;left:0;width:auto;padding-top:calc(6px + env(safe-area-inset-top,0px));border-radius:0;box-shadow:none}.a-panel-genislet{display:none}}
 .a-panel-ust{display:flex;align-items:center;gap:2px;height:32px}
 .a-panel-baslik{flex:1;min-width:0;padding-left:4px;font:400 14px/20px var(--a-sans);color:var(--a-ikincil)}
 .a-panel-bos{margin:0;padding:0 4px}
 @media (prefers-reduced-motion:reduce){.a-panel,.a-ortu-karart{transition:none}}
 .a-hap{height:22px;padding:0 8px;font-size:13px;line-height:18px}.a-sistem-haplar{gap:10px;margin-bottom:14px}
 .a-sistem-alt .a-model{max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:32px}
-@media (max-width:39.99rem){.a-cekmece-ust>[data-cekmece-kapat]{display:inline-flex;visibility:hidden}}   /* kabuk turu: ✕ yuvası korunur, başlık yuvadan sonra (C02); görünür KAPAT = ≡ yerindeki [data-cekmece-x] */
-/* ── Kabuk turu parça 2 (katalog C10–C17 + denetçi fark listesi F2–F12) ── */
-/* F2: kök ekran üst çubuğu = claude.ai (yalnız sol 32×32 yan menü simgesi; site çubuğu, marka yazısı ve sağ ≡ yok) */
+@media (max-width:39.99rem){.a-cekmece-ust>[data-cekmece-kapat]{display:inline-flex;visibility:hidden}}
 .a-ekran-yeni,.a-ekran-projeler,.a-ekran-liste{background:var(--a-zemin)}
 .a-ekran-yeni>.a-ust,.a-ekran-projeler>.a-ust,.a-ekran-liste>.a-ust{height:48px;padding:0 8px;background:transparent;color:var(--a-ikincil)}
 .a-ekran-yeni>.a-ust .a-ikon,.a-ekran-projeler>.a-ust .a-ikon,.a-ekran-liste>.a-ust .a-ikon{color:var(--a-ikincil)}
 @media (prefers-color-scheme:dark){:root:not([data-tema="acik"]) .a-ekran-yeni>.a-ust,:root:not([data-tema="acik"]) .a-ekran-projeler>.a-ust,:root:not([data-tema="acik"]) .a-ekran-liste>.a-ust,:root:not([data-tema="acik"]) .a-ekran-yeni>.a-ust .a-ikon,:root:not([data-tema="acik"]) .a-ekran-projeler>.a-ust .a-ikon,:root:not([data-tema="acik"]) .a-ekran-liste>.a-ust .a-ikon{background:transparent;color:var(--a-ikincil)}}
 :root[data-tema="koyu"] .a-ekran-yeni>.a-ust,:root[data-tema="koyu"] .a-ekran-projeler>.a-ust,:root[data-tema="koyu"] .a-ekran-liste>.a-ust,:root[data-tema="koyu"] .a-ekran-yeni>.a-ust .a-ikon,:root[data-tema="koyu"] .a-ekran-projeler>.a-ust .a-ikon,:root[data-tema="koyu"] .a-ekran-liste>.a-ust .a-ikon{background:transparent;color:var(--a-ikincil)}
-/* F3: selam y≈53, önünde simge (logo) */
 .a-ekran-yeni .a-yeni-orta{padding-top:5px}
 .a-ekran-yeni .a-selam{gap:5px;padding:0 16px}
-/* F4: çekmece satırı 14/21 · F5: anahtar düğmesi 34×26 */
 .a-satir{font-size:14px;line-height:21px}
 .a-kip-dugme{width:34px;height:26px}
-/* F10: yazı kutusu kabı köşe 20 + gölge 0 4px 20px siyah %3,5 (+ ince halka) */
 .a-kutu{border-radius:20px;box-shadow:0 0 0 .5px var(--a-cizgi),0 4px 20px rgba(0,0,0,.035)}
 .a-kutu-sistem{border-radius:20px}
 .a-arac{color:var(--a-ikincil)}
-/* F12: alt satır 13/19 */
 .a-alt-dugme{line-height:19px}
-/* C10 Robot seç: seçili satırda mavi ✓, son satır ("More models" karşılığı ████) gri zemin */
 .a-robot-tik{color:#2a78d6}
 [data-sayfa="robot"] .a-sayfa-grup:last-child .a-sayfa-satir:last-child{background:var(--a-alfa1)}
-/* C12 Çalışana ver: ortada kutu 343×330, beyaz, r12 */
 .a-orta-kutu{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 .a-orta-ortu{position:absolute;inset:0;background:rgba(0,0,0,.35)}
 .a-orta-ic{position:relative;width:343px;max-width:100%;min-height:330px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:12px;background:var(--a-yuzey);box-shadow:var(--a-golge-pop)}
@@ -445,7 +404,6 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-radyo small{font-size:13px;color:var(--a-soluk)}
 .a-orta-arac{margin-top:auto;display:flex;justify-content:flex-end}
 .a-orta-dugme{height:32px;padding:0 14px;border-radius:8px;box-shadow:0 0 0 1px var(--a-cizgi);font:500 14px/20px var(--a-sans);color:var(--a-metin)}
-/* C17 Projeler = claude.ai Projects liste satırı (şef 8 Eki): başlık 14/500 · açıklama 13 gri · sağda ⋯ 32×32 · satırlar arası ince çizgi */
 .a-pl-liste{display:flex;flex-direction:column;margin:0 -4px}
 .a-pl{position:relative;display:flex;align-items:center;gap:4px;border-radius:8px}
 .a-pl+.a-pl{box-shadow:0 -.5px 0 var(--a-cizgi)}
@@ -454,20 +412,16 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-pl-bas{font:500 14px/20px var(--a-sans);color:var(--a-metin);overflow-wrap:anywhere}
 .a-pl-alt{font:400 13px/18px var(--a-sans);color:var(--a-ikincil)}
 .a-pl-uc{flex:none;color:var(--a-soluk)}
-/* C14 Raporlar = claude.ai Artifacts düzeni: başlık 24/32 500 (sistem fontu, tek-font kuralı) · sekmeler 14/500 (seçili metin rengi, diğerleri gri) + sağda 3 simge 32×32 */
 .a-art-h1{font:500 24px/32px var(--a-sans);color:var(--a-metin)}
 .a-art-sekme{flex:none;display:flex;align-items:center;gap:16px;padding:12px 20px 0}
 .a-art-sek{font:500 14px/20px var(--a-sans);color:var(--a-soluk)}
 .a-art-secili{color:var(--a-metin)}
 .a-art-sekme .a-ust-bosluk{flex:1}
 .a-art-sekme .a-ikon{margin-left:-12px}
-/* görünür ████ = 0 (şef 8 Eki): "copy bekliyor" / maskeli değer = açık gri yer tutucu çizgi (claude.ai boş durum biçimi), kara blok yok */
 .a-yer{display:inline-block;width:64px;max-width:100%;height:8px;border-radius:4px;background:var(--a-alfa1);vertical-align:middle;box-shadow:inset 0 0 0 .5px var(--a-cizgi)}
 .a-cip .a-yer{width:40px}
 .a-yer-satir{width:2.4em;height:.6em;margin:0 .15em;vertical-align:.05em}
-/* son bağımsız tur: Çalışana ver kutusu 343×330 korunur, içerik dikeyde dengeli (başlık üstte · cümle ortada · Kapat altta) */
 .a-orta-ic>.a-kapi-not{display:block;margin:auto 0;text-align:left}
-/* son bağımsız tur: oturum / Sistemler alt satırında seçili robot adı kesilmez (claude.ai'de model adı tam: "Opus 5.5") */
 .a-sistem-alt .a-model{max-width:170px}
 .a-orta-ic>.a-orta-arac{margin-top:0}
 /* tekrar denetimi: Kaynak izi kaynağa göre gruplu (başlık bir kez) · alıntı + satır no */
@@ -480,7 +434,6 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-h-kz-liste li{display:flex;flex-direction:column;gap:2px}
 .a-h-kz-liste .a-h-q{margin:0}
 .a-h-satir{font:400 11px/14px var(--a-sans);color:var(--a-soluk)}
-/* Akış: üye ol → teşhis → bulgu → proje (kullanıcı 8 Eki 08:4x) · claude.ai sohbet gövdesi içinde kartlar */
 .a-teshis-govde{gap:16px}
 .a-akis-dugmeler{display:flex;align-items:center;gap:10px}
 .a-akis-form{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:14px;background:var(--a-yuzey);box-shadow:0 0 0 1px var(--a-cizgi)}
@@ -494,28 +447,22 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-akis-sira span{color:var(--a-ikincil);font-size:13px;line-height:18px}
 .a-akis-ileri{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:36px;padding:0 14px;border-radius:8px;background:var(--a-koyu-dugme);color:var(--a-koyu-dugme-yazi);font:600 14px/20px var(--a-sans)}
 .a-yanit .a-grup-bas{margin:4px 0 0;padding:0}
-/* F16 tabaka iç sayfası (C24): ← geri + başlık, satırlar Robot seç düzeninde, seçili satırda mavi ✓ */
 .a-ic-ust{display:flex;align-items:center;gap:4px;height:44px;padding:0 4px}
 .a-ic-baslik{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/20px var(--a-sans);color:var(--a-metin)}
 .a-ic-liste .a-sayfa-grup+.a-sayfa-grup{margin-top:8px}
 .a-ic-liste .a-robot-ad{overflow-wrap:anywhere}
-/* F16 + F27 (kırpma 0): iç sayfadan seçilen uzun robot adı alt satırda kesilmez, taşmaz; satır metinle büyür (kısa adda 32 px aynı) */
 .a-alt-arac{height:auto;min-height:32px}
 .a-alt-dugme{height:auto;min-height:32px;padding-top:6px;padding-bottom:6px;box-sizing:border-box}
 .a-model{min-width:0;overflow-wrap:anywhere}
 .a-sistem-alt .a-model{max-width:170px;white-space:normal;overflow:visible;text-overflow:clip;display:inline-flex;line-height:19px}
-/* F22a durum hapları (C27 sürerken turuncu ••• + gri metin · girdi bekleyen turuncu hap): yalnız Çalışıyor · Onayında; nokta durağan (sahte canlılık 0) */
-.a-cip.a-hap-calisiyor,.a-h-durumlar .a-cip.a-hap-calisiyor{background:transparent;padding:0 4px 0 0}   /* C27/C49 birebir: sürerken hapsız düz satır (••• + gri metin) */
+.a-cip.a-hap-calisiyor,.a-h-durumlar .a-cip.a-hap-calisiyor{background:transparent;padding:0 4px 0 0}
 .a-cip.a-hap-calisiyor::before{content:"";flex:none;width:14px;height:6px;margin-right:6px;background:radial-gradient(circle,var(--a-kil-koyu) 1.6px,transparent 2.1px) 0 50%/5px 6px repeat-x}
 .a-cip.a-hap-onay,.a-h-durumlar .a-cip.a-hap-onay{background:rgba(217,119,87,.14);color:var(--a-kil-koyu)}
-/* F31a (C21): kullanıcı balonu altında saat · kopya, sağa yaslı */
-.a-eylem-balon{align-self:flex-end;margin-top:-18px}   /* kap boşluğu 24 → balonla 6 px (C21) */
-/* F22b: Bitti = mavi hap (C51 "1 task finished"; mavi = Robot seç ✓ rengi) */
+.a-eylem-balon{align-self:flex-end;margin-top:-18px}
 .a-cip.a-hap-bitti,.a-h-durumlar .a-cip.a-hap-bitti{background:rgba(42,120,214,.12);color:#2a78d6}
 /* #3 (a) KVKK aydınlatma bağı (/teshis birebir): not satırında, altı çizili, notla aynı renk */
 .a-kapi-not a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .a-akis-kvkk{margin-top:10px}
-/* #3(d) yuvaları SM metniyle doldu (K7.json 3.1–3.6); yer tutucu kuralları kalktı */
 /* Takvim adımı: cal.com satır içi gömme (canlı /randevu ile aynı etkinlik); yedek = randevu.html birebir */
 .a-akis-takvim{margin-top:16px}
 .a-takvim-kutu{min-height:0;width:100%;overflow:hidden;border-radius:12px}
@@ -527,14 +474,12 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-h-ayrinti>summary::-webkit-details-marker{display:none}
 .a-h-ayrinti>summary::after{content:"";width:7px;height:7px;margin-right:6px;border-right:1.5px solid var(--a-ikincil);border-bottom:1.5px solid var(--a-ikincil);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
 .a-h-ayrinti[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
-/* E6 onay: yorum · revize · onayla (claude.ai plan onay kartı F19 kalıbı: çerçeveli + siyah dolu); metin yuvaları açık gri */
 .a-acik-dugme{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 12px;border-radius:8px;background:var(--a-zemin);box-shadow:inset 0 0 0 1px var(--a-cizgi);font:600 15px/20px var(--a-sans);color:var(--a-metin)}
 .a-acik-dugme:disabled{opacity:.45;cursor:default}
 .a-acik-dugme .a-yer{width:44px}
 .a-h-onay-arac{gap:8px;flex-wrap:wrap}
 .a-h-yuva{margin:0 0 10px}.a-h-yuva .a-yer{width:70%;height:10px}
 .a-h-onay-arac+.a-h-yuva{margin:10px 0 0}
-/* E3 tek teklif kartı (SM K7.json T1a-T4): çerçeveli kart, başlık · alt cümle · tek eylem; altında ikincil metin bağı "Bütün hizmetler" */
 .a-teklif{margin:8px 0 0;padding:16px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--a-cizgi);background:var(--a-zemin)}
 .a-teklif-bas{margin:0;font:600 16px/22px var(--a-sans);color:var(--a-metin)}
 .a-teklif-bas .a-yer{width:120px;height:10px}
@@ -542,7 +487,6 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-teklif-dugme{margin:0;height:40px}.a-teklif-dugme:disabled{opacity:.45;cursor:default}
 .a-teklif-bag{display:inline-block;margin:16px 0 4px;padding:6px 0;background:none;font:400 14px/20px var(--a-sans);color:var(--a-ikincil);text-decoration:underline;text-underline-offset:2px}
 .a-h-onay-sonra{margin:10px 0 0;font:500 14px/20px var(--a-sans);color:var(--a-metin)}
-/* E2 erişim verme: üst cümle · ücretsiz aşama notu · erişim satırları (canlı Bağlantılar listesinden ayrık) */
 .a-erisim-ust{margin:0 0 12px}
 .a-erisim-bos{margin:0 0 16px}
 .a-erisim-liste{margin:0 0 16px}
@@ -550,13 +494,8 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-dil-sec{display:inline-flex;gap:2px;margin:4px 8px;padding:2px;border-radius:9px;background:var(--a-alfa1)}
 .a-dil-sec button{min-width:44px;height:30px;padding:0 10px;border-radius:7px;font:600 13px/18px var(--a-sans);color:var(--a-ikincil)}
 .a-dil-sec button[aria-pressed="true"]{background:var(--a-zemin);color:var(--a-metin);box-shadow:0 0 0 .5px var(--a-cizgi)}
-/* K76: araç adı geçen alıntının yerine tırnaksız özet (alıntı biçimi değil; .a-h-q tırnak koyar, bu koymaz) */
 .a-h-kz-liste .a-h-ozet{display:block;margin:0;font:400 13px/18px var(--a-sans);color:var(--a-ikincil)}
 .a-h-kz-liste .a-h-satir{overflow-wrap:anywhere}
-/* ══ Onarım H (11 Eki · fiş 20261011-1730) · tek yazı tipi + tek geometri ══
-   Kullanıcı 11 Eki: "uyum ahenk yok tip olarak çok kötü geometrik olarak kötü" · "tek bir yazi tipi … iphone sistem font".
-   İki eksen: KABUK 16 (üst çubuk simgesi, çekmece, alttan sayfalar) · İÇERİK 28 (ekran metni; kutu/kart kenarı 16 + iç dolgu 12).
-   Dokunma hedefi ≥44: görünen 32'lik düğme aynı yerde kalır (44 kutu · 6 dolgu · −6 kenar payı · zemin içerik kutusunda). */
 :root{--a-mono:var(--a-sans)}   /* mono 0: kod/kimlik çipleri de sistem fontu */
 /* dokunma 44 */
 .a-ikon{width:44px;height:44px;padding:6px;margin:-6px;border-radius:14px;background-clip:content-box}
@@ -624,7 +563,6 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-kip-dugme{outline-offset:-7px}
 .a-h-pano figcaption{padding-left:12px}
 .a-dil-sec button{outline-offset:-7px}
-/* denetçi (Onarım H): yazı alanının 44'lük kutusu araç satırının 44'lük düğmeleriyle çakışmasın — alan alttan pay almaz, araç satırıyla 6 px ara */
 .a-ekran-yeni .a-yazi{margin:-8px 0 0}
 .a-ekran-yeni .a-kutu{gap:6px}
 .a-kutu-sistem .a-kutu-arac,.a-kutu-tek .a-kutu-arac{padding-left:6px}

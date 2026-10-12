@@ -58,14 +58,14 @@ if (d.readyState === "complete") goster(); else window.addEventListener("load", 
 if (!window.RC_KOD_KAYNAK) return;
 var KOD = new RegExp(window.RC_KOD_KAYNAK, "g"), ATLA = /^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|TITLE|SVG)$/;
 function kodParcala(m) { var out = [], i = 0, x; KOD.lastIndex = 0; while ((x = KOD.exec(m))) { if (!x[0]) { KOD.lastIndex++; continue; } var k = x[0], bas = x.index; if (x[2] != null) { k = x[2]; bas += x[1].length; } if (bas > i) out.push([0, m.slice(i, bas)]); out.push([1, k]); i = KOD.lastIndex; } if (i < m.length) out.push([0, m.slice(i)]); return out; }
-function sar() { [d.querySelector("main"), d.querySelector("footer.r-alt")].forEach(function (m) { if (m) sarB(m); }); }   // alt bilgi de (son tur bulgu 13)
+function sar() { [d.querySelector("main"), d.querySelector("footer.r-alt")].forEach(function (m) { if (m) sarB(m); }); }
 function sarB(m) { var w = d.createTreeWalker(m, NodeFilter.SHOW_TEXT), l = [];
 for (var t; (t = w.nextNode());) { var a = t.parentElement, gec = false; while (a && a !== m) { if (ATLA.test(a.tagName.toUpperCase())) { gec = true; break; } a = a.parentElement; } if (!gec && t.nodeValue.trim()) l.push(t); }
 l.forEach(function (t) { var p = kodParcala(t.nodeValue); if (!p.some(function (x) { return x[0]; })) return; var f = d.createDocumentFragment();
 p.forEach(function (x) { if (x[0]) { var c = d.createElement("code"); c.className = "m-kod"; c.textContent = x[1]; f.appendChild(c); } else f.appendChild(d.createTextNode(x[1])); });
 t.parentNode.replaceChild(f, t); }); }
 if ("MutationObserver" in window) new MutationObserver(sar).observe(k, { attributes: true, attributeFilter: ["lang"] });
-window.__mKodSar = sar; window.__mKodParcala = kodParcala;   // ölçüm kancası (kod_sina.py)
+window.__mKodSar = sar; window.__mKodParcala = kodParcala;
 })();
 
 var bolum = d.querySelector("[data-m-vitrin]");
@@ -132,8 +132,6 @@ requestAnimationFrame(function () { bekle = false; if (window.innerWidth === son
 }, 1400);
 });
 })();
-/* Kaynak İzi (11 Eki, canlıdaki gibi): çip cümlenin yanında kalır; numara + sayfa sonu listesi kalktı. Dokun → balon, bir daha dokun → kaynak cümlesi (sayfa içi RC_KIMLIK betiği). */
-/* Çalışma anında basılan çip (sss veri kartı, dil değişimi) son kelimeden kopmasın: önündeki boşluk bölünmez olur (statik çiplerde HTML'de zaten öyle) */
 (function () { var d = document;
   function yapistir() { [].forEach.call(d.querySelectorAll("main code.k"), function (c) { var o = c.previousSibling, ata = c.parentElement; if (!o || o.nodeType !== 3 || !/\S\s+$/.test(o.nodeValue)) return; if (ata && /flex|grid/.test(getComputedStyle(ata).display)) return; o.nodeValue = o.nodeValue.replace(/\s+$/, "\u00a0"); }); }
   window.__rNumarala = yapistir;
@@ -141,15 +139,12 @@ requestAnimationFrame(function () { bekle = false; if (window.innerWidth === son
   window.addEventListener("load", function () { setTimeout(yapistir, 0); });
   if ("MutationObserver" in window) new MutationObserver(function () { setTimeout(yapistir, 0); }).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] }); })();
 
-/* FAZ 2: <main>'e sonradan basılan gizli parça (████, veri robotundan) ortak .m-maske görünümüne sarılır; çip numaralandırıcı da aynı gözcüyle koşar */
 (function () { var d = document, main = d.querySelector("main"); if (!main || !("MutationObserver" in window)) return;
   function maskele() { var w = d.createTreeWalker(main, NodeFilter.SHOW_TEXT), l = [];
     for (var t; (t = w.nextNode());) { if (t.nodeValue.indexOf("\u2588") >= 0 && !(t.parentElement && t.parentElement.closest(".m-maske,script,style"))) l.push(t); }
     l.forEach(function (t) { var f = d.createDocumentFragment(); t.nodeValue.split(/(\u2588+)/).forEach(function (p) { if (!p) return; if (p.charAt(0) === "\u2588") { var s = d.createElement("span"); s.className = "m-maske"; s.setAttribute("aria-label", "gizli"); s.textContent = p; f.appendChild(s); } else f.appendChild(d.createTextNode(p)); }); t.parentNode.replaceChild(f, t); }); }
   var bekle = false; function koş() { bekle = false; maskele(); if (window.__rNumarala) window.__rNumarala(); }
   maskele(); new MutationObserver(function () { if (!bekle) { bekle = true; setTimeout(koş, 50); } }).observe(main, { childList: true, subtree: true }); })();
-/* Magician bütünleşmesi (11 Eki): uzun içerik sayfalarında bölüm girişi ışığı (her h2 bir kez) · her sayfada Kaynak İzi çipine dokununca ışık darbesi.
-   Hareket azaltmada CSS animasyonu yok; ekran dışında gözcü çalışmaz. */
 (function () { var d = document;
   if (/^\/(vaka|geo|cevap|misyon|hakkimizda|yatirimci)(\/|$)/.test(location.pathname) && "IntersectionObserver" in window) {
     d.documentElement.classList.add("r-isikli");

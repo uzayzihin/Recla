@@ -1,4 +1,3 @@
-/* Magician K5 · h1 kelime belirmesi — üretici bu dosyayı gövde sonuna SATIR İÇİ basar (referans: betik altbilgide hemen koşar, ertelenmiş dosyaları beklemez). */
 (function () {
   var d = document, k = d.documentElement;
   /* ── h1 kelime belirmesi · referans ölçüsü: her kelime satır içi, 100–500 ms rastgele gecikme, 800 ms opaklık + 24 px yükselme

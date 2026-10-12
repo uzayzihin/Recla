@@ -1,15 +1,3 @@
-/* Dönüşüm olayı etiketi (m1 a0 Ölçüm satırı · K93 · EK-6; Sprint 0 fişi 11 Eki 20:54). olcum.js'in YANINA yüklenir, onun rcOlcum'unu kullanır:
-   tek olay adı "donusum", alan "tur" = form · randevu · odeme (+ "sayfa"). olcum.js yoksa ya da DNT/GPC açıksa hiçbir şey kaydedilmez (rcOlcum boş).
-   Kaynak İzi: "every prospect goes into a tracker." reNTvFS0 E:45 · "the analytics status is now active and working," LjQsq9C8 E:229 ·
-   teşekkür sayfası kalır jmTJB6AG ASR:4081-4084 · çift sayım 0 jIrinAUP R:900/:907.
-   MÜKERRER 0: aynı dönüşüm ikinci kez sayılmaz.
-     form    → teşhis formu doğru doldurulunca sitenin kendi oturum anahtarı rc-teshis-prototip yazılır (m/_js üreticisi · magician-app.js).
-               Teşekkür sayfası (/tesekkur) ya da /m/app "alındı" adımı o değerin KISA ÖZETİNİ (djb2, kişisel veri değil) rc-donusum-form'a
-               yazar; özet aynıysa olay yok → yeniden yükleme · geri gelme · iki yüzeyde görme = 1 olay.
-     randevu → takvim gömüsünün bookingSuccessful olayı; rezervasyon kimliği (yoksa başlangıç saati) özeti rc-donusum-randevu listesinde.
-     odeme   → sayfada [data-donusum="odeme"][data-donusum-kimlik] varsa kimlik başına bir kez (bugün ödeme sayfası yok: ████).
-   KVKK: çerez 0 · localStorage 0 · sessionStorage yalnız yukarıdaki iki anahtar (özet, ham veri değil) · alan değeri gönderilmez.
-   Prototip: /teshis formu gönderim YAPMAZ (m/_js fetch kilidi aynen); bu dosya yalnız hedefi /tesekkur'a çevirir (birleşim notu SONUC'ta). */
 (function () {
   var d = document, w = window;
   if (w.__rcDonusum) return; w.__rcDonusum = 1;

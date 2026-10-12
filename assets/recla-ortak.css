@@ -1,22 +1,8 @@
-/* ==========================================================================
-   recla-ortak.css · / ORTAK KATMAN · FAZ 0 (11 Eki 2026, işçi prototip · şef 6a2e1638)
-   Taslak: plan-anlik/20261011-TASARIM-SISTEMI/recla-ortak.css (işçi "tasarim"); FAZ 0 farkları ONARIM-FAZ0/recla-ortak.css
-   Kaynak: anthropic.com iç sayfa sistemi (Next.js; /news · /news/<haber> ·
-   /company · /careers · /legal/privacy) 375 · 390 · 1280 ölçümü.
-   Ham ölçüm: olcum-anthropic.json · olcum-anthropic-2.json · ekran/*.png
-   Her değerin kanıtı TOKEN-TABLOSU.md'de (sayfa:öğe).
-   Değişen YALNIZ: yazı tipi (Anthropic Sans/Serif/Mono → iPhone sistem
-   fontu, tek aile, mono 0) ve logo/ad/metin. Ölçü, renk, boşluk aynı.
-   Ön ek: r-  (eski m- sınıflarıyla çakışmasın diye)
-   ========================================================================== */
 
 /* ---------- 1 · Token ---------------------------------------------------- */
 :root {
-  /* Yazı tipi: TEK aile (kullanıcı 23-VIZYON :7745 "tek bir yazi tipi … iphone sistem font") */
   --r-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
             "Helvetica Neue", Helvetica, Arial, sans-serif;
-  /* Kod ve kodumsu yazı (Kaynak İzi kimliği, adres, dosya adı): SF Mono. Kullanıcı 23-VIZYON :7747 "istisnai kod ve kodumsu
-     yazilarda SF MONO" (8 Eki · magician.js :65). Gövde metni tek aile (--r-font); mono yalnız <code>. */
   --r-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
 
   /* Renk (anthropic :root --color-slate-* · ölçülen computed değerler) */
@@ -94,7 +80,7 @@
   --m-sans: var(--r-font); --sans: var(--r-font); --serif: var(--r-font); --mono: var(--r-mono); --m-mono: var(--r-mono);
   --zemin: var(--r-zemin); --kart: var(--r-kart); --cip: var(--r-zemin-2); --cip2: var(--r-zemin-3);
   --murekkep: var(--r-metin); --soluk: var(--r-metin-2); --cizgi: rgba(20,20,19,.12);
-  --vurgu: var(--r-vurgu); --vurgu-metin: var(--r-metin-2); --vurgu-acik: var(--r-zemin-2); --iyi: var(--r-metin);   /* FAZ 3: eski sitenin doymuş yeşil/pas yazısı → token (anthropic gövdede doymuş renk 0; K19) */
+  --vurgu: var(--r-vurgu); --vurgu-metin: var(--r-metin-2); --vurgu-acik: var(--r-zemin-2); --iyi: var(--r-metin);
   --pill: var(--r-metin); --pill-yazi: var(--r-ters-metin);
   --golge: 0 2px 14px rgba(0,0,0,.07); --golge-buyuk: 0 6px 20px rgba(0,0,0,.14);
 }
@@ -142,7 +128,6 @@ h4, .r-h4 { font-size: var(--r-h4); line-height: var(--r-h4-lh); font-weight: va
 .r-sutun-orta { max-width: var(--r-sutun-max); margin-inline: auto; }
 .r-bolum   { padding-block: var(--r-bolum); }
 .r-bolum-k { padding-block: var(--r-bolum-k); }
-/* main üst boşluğu sayfa kalıbında (FAZ 1) */
 
 /* ---------- 4 · Üst çubuk (sticky, 64; logo solda 32, menü düğmesi sağda 24×24) */
 .r-ust {
@@ -170,8 +155,6 @@ h4, .r-h4 { font-size: var(--r-h4); line-height: var(--r-h4-lh); font-weight: va
   .r-ust-baglar .r-dugme { color: var(--r-ters-metin); }
 }
 
-/* Mobil menü: çubuğun altında tam ekran katman (anthropic /news: tek karede açılır, data-m-anlik); satır 76 px, 23/600, alt çizgi;
-   en üstte Giriş · recla.app/app (Anayasa S15), altta tek dolgulu düğme (kenar 16). Aç/kapa: magician.js (hidden + aria-expanded). */
 .r-menu {
   position: fixed; left: 0; right: 0; top: var(--r-nav-h); bottom: 0; z-index: 49;
   background: var(--r-zemin);
@@ -379,19 +362,14 @@ small a, small span, small code { font-size: inherit; }
 .vaka-tablo td.uzun::before{display:block;padding:0 0 2px}
 }.vaka-tablo small{color:var(--soluk);font-size:var(--r-mikro)}
 
-/* ---------- FAZ 2 ortak son geçiş (11 Eki, şef 6a2e1638 · ONARIM-FAZ2-ORTAK-NOTLAR) ---------- */
 /* [E][F][C] ≥992 üst çubuk bağları ve düğmesi dokunma ≥44 */
 @media (min-width: 992px) {
   .r-ust-baglar a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
 }
 /* [A] kapalı menüde "Menü/Kapat" gizli metni düğmenin dışına uzanıyordu (x 371-415): erişilebilir ad aria-label="Menü" */
 .r-menu-dugme .r-gizli { display: none; }
-/* [denetçi FAZ 2] ≥992 kayıt sayfalarında (robots · kadro) kap kenarı 32 kalıyordu → token kenar (64), h1 x=64 öteki iç sayfalarla aynı */
 @media (min-width: 992px) { :root:root .m-haber-kap { padding-inline: var(--r-kenar); max-width: calc(var(--r-kap-max) + 2 * var(--r-kenar)); } }
-/* [denetçi FAZ 2] bileşen katmanının düğmesi (m-dugme: ana sayfa "İşletme profili…", "Vakayı gör") 40 → dokunma 44 */
 .m-dugme { min-height: 44px; }
-/* [FAZ 2] Kaynak İzi çipi TEK biçim (ölçü: 375'te 32 → 3 biçimdi): görünen hap 12 px · zemin-2 · metin-2 · r6 (::before, Sprint 0 ana sayfa yöntemi),
-   dokunma kutusu 44 (öğenin kendisi; satır yüksekliği bozulmaz). Gruplardaki sayfaya özel çip kuralları bunun altında kalır. */
 :root:root:root:root:root:root .r-kaynak li code.k { position: relative; z-index: 0; display: inline-block; font: 400 var(--r-mikro)/15px var(--r-mono); letter-spacing: .02em;
   color: var(--r-metin-2); background: none; border: 0; border-radius: 0; padding: 14.5px 6px; margin: -14.5px 0; box-shadow: none; cursor: help; }
 :root:root:root:root:root:root .r-kaynak li code.k::before { content: ""; position: absolute; left: 0; right: 0; top: 14.5px; bottom: 14.5px; z-index: -1; border-radius: 6px; background: var(--r-zemin-2); }
@@ -403,17 +381,14 @@ small a, small span, small code { font-size: inherit; }
 :root:root:root .m-ek-canli .liste > li { padding-left: 0; }
 :root:root:root .m-ek-canli .liste > li::before { content: none; }
 :root:root:root .m-ek-canli .liste > li::marker { color: var(--r-metin); }
-/* [şef gözü] öne çıkan liste öğesi (a.m-n-icerik: robots · vaka) başlık→meta sırasındaydı, yan öğeler meta→başlık → tek düzen: meta üstte (yalnız görsel sıra; HTML ve metin aynı) */
 @media (max-width: 991px) { a.m-n-icerik > .m-n-meta { order: -1; } }   /* ≥992 öne çıkan öğe kendi ızgarasında (görsel · başlık sol · meta sağ) */
-/* Kaynak İzi olay yerinde (11 Eki 2026, kullanıcı: "kaynak izleri canlıdaki gibi olay yerinde de olmalı"): canlı recla.app çipi = cümlenin yanında SF Mono kod hapı; dokun → balon "Kaynak İzi · KİMLİK", bir daha dokun → kaynak cümlesi. TEK biçim: her yerde aynı kural; eski numara/liste ve kart içi inline-block varyantı ezilir. Dokunma alanı ≥44 ::after ile, satır yüksekliği değişmez. */
 :root:root:root:root:root:root:root code.k { display: inline; position: relative; isolation: auto; font: 400 var(--r-mikro)/1 var(--r-mono); letter-spacing: .02em; color: var(--r-metin-2); background: var(--r-zemin-2); border: 0; border-radius: 6px; padding: 2px 6px; margin: 0; white-space: nowrap; vertical-align: middle; cursor: help; text-decoration: none; animation: none; }
 :root:root:root:root:root:root:root code.k::before { content: none; }
-:root:root:root:root:root:root:root code.k::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); z-index: 1; }   /* z-index: sonraki konumlu blok (cevap sayfası li) dokunma alanının alt yarısını örtüyordu (denetçi 20/606) */
+:root:root:root:root:root:root:root code.k::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); z-index: 1; }
 :root:root:root:root:root:root:root code.k:hover, :root:root:root:root:root:root:root code.k:focus-visible, :root:root:root:root:root:root:root code.k.acik { color: var(--r-metin); background: var(--r-cizgi); outline: none; }
 :root:root:root:root:root:root:root code.k.soz { color: var(--r-metin); background: var(--r-cizgi); }
 :root:root:root:root:root:root:root code.k .k-balon { font-family: var(--r-font); letter-spacing: 0; }
 :root:root:root:root:root:root:root code.k.nabiz { animation: k-nabiz 1.3s ease-out 1; }   /* canlıdaki gibi: bölümün son çipi görünür olunca bir kez nabız (hareket azaltmada betik sınıfı eklemez) */
-/* Kaynak İzi hedefe geçiş (11 Eki, şef eki): balonda "Kaynak İzi sayfası →" bağı (44 dokunma) · çip açıkken ince ışık halkası · hedefe varışta (:target) bir kez ışık. Abartı yok, hareket azaltmada animasyon yok. */
 :root:root:root:root:root:root:root code.k { transition: background-color .15s ease, box-shadow .15s ease; }
 :root:root:root:root:root:root:root code.k.acik { box-shadow: 0 0 0 2px var(--r-vurgu-acik); }
 :root:root:root:root:root:root:root code.k .k-balon a.k-git { display: flex; align-items: center; min-height: 44px; margin: 6px 0 -10px; color: var(--r-vurgu-acik); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
@@ -430,15 +405,10 @@ small a, small span, small code { font-size: inherit; }
 .r-iz-dizin .r-iz-yer li { padding-block: 6px; line-height: 1.5; }
 .r-iz-dizin .r-iz-yer a { display: inline; padding-block: 10px; }   /* satır içi: madde imi ilk satırda, ×n bağın yanında; dikey dolgu dokunma alanını 44'e taşır, yerleşimi değiştirmez */
 .r-iz-dizin .r-iz-sayi { color: var(--r-metin-2); font-variant-numeric: tabular-nums; }
-/* Görünür son güncelleme (D1-05 A207 · TBhS34km ASR:30 "a visible last updated … date"): main sonunda tek satır, sayfa sütununda, ikincil renk */
 :root:root:root:root main > p.r-guncel { box-sizing: border-box; max-width: calc(var(--r-sutun-max) + 2 * var(--r-kenar)); margin: var(--r-s8, 32px) auto 0; padding: 0 var(--r-kenar) var(--r-s8, 32px); font-size: var(--r-kucuk); line-height: 1.5; color: var(--r-metin-2); }
-/* balon rengi her kalıpta aynı: şirket kalıbının 'main.r-sirket p span {color:inherit}' kuralı balonu çip rengine (koyu) çekiyordu → koyu üstüne koyu (hakkımızda · yasal · dizin) */
 :root:root:root:root:root:root:root code.k .k-balon { color: var(--pill-yazi, #faf9f5); }
 :root:root:root:root:root:root:root code.k .k-balon :is(b, i, u) { color: inherit; }
 
-/* ---------- Magician bütünleşmesi (11 Eki, fiş 20261011-2308) · sahne bileşeni ----------
-   Sahne = tembel iframe (/sahne/beyin · /sahne/fabrika, ?gom=1): JS yalnız sahne olan sayfada iner; iframe içi
-   IntersectionObserver + visibilitychange ekran dışında duraklatır; reduced-motion'da sahne kendi tek karesini çizer. */
 .r-sahne { margin: var(--r-s6) 0 0; border-radius: var(--r-rad-lg); overflow: hidden; background: #04060c; aspect-ratio: 4 / 5; }
 .r-sahne-fabrika { background: #0d0d0c; }
 .r-sahne iframe { display: block; width: 100%; height: 100%; border: 0; }
@@ -464,7 +434,6 @@ small a, small span, small code { font-size: inherit; }
 .m-n-ust > .r-sahne { width: calc(100% - 2 * var(--r-kenar)); max-width: var(--r-kap-max); margin-inline: auto; }
 @media (max-width: 991px) { .r-sahne-kisa { aspect-ratio: 4 / 5; } }
 .r-sahne-tam ~ .sahne-alt { display: none; }   /* eski tuvalin oynat denetimi, gizli tuvale bağlıydı */
-/* [denetçi 5] mobil hero: sahne ilk ekranda → sıra h1 · sahne şeridi (4/3) · açıklama · CTA (≥992 düzen aynı) */
 @media (max-width: 991px) {
   html.m-kok.m-sayfa-ana header.m-hero { display: flex; flex-direction: column; }
   html.m-kok.m-sayfa-ana header.m-hero .m-hero-izgara { display: contents; }
@@ -480,13 +449,11 @@ small a, small span, small code { font-size: inherit; }
 @media (max-width: 991px) { html.m-kok.m-sayfa-ana header.m-hero .m-hero-alt { margin-top: var(--r-s5); } }
 .r-sahne-tam { margin-bottom: var(--r-s5); }
 
-/* vaka dizini ≥992: öne çıkan vakanın boş 16:9 yer tutucusu (K15b) yerine canlı Fabrika (sahne kesiti §6 "vaka"); mobilde gizli = iframe yüklenmez */
 .r-sahne-vaka { display: none; }
 @media (min-width: 992px) {
   html.m-sayfa-haber .m-n-one-oge .r-sahne-vaka { display: block; aspect-ratio: 16 / 9; margin: 0 0 24px; }
   html.m-sayfa-haber .m-n-one-oge:has(.r-sahne-vaka) .m-n-icerik::before { display: none; }
 }
-/* [denetçi 5 tur 3] /m/beyin: eski sahne kutusunun koyu zemini/dolgusu yeni sahnenin altında 55 px şerit bırakıyordu · mobilde kare oran (beyin büyür) */
 section.sahne:has(> .r-sahne-tam) { background: none; padding: 0; min-height: 0; height: auto; border: 0; box-shadow: none; }
 @media (max-width: 991px) { .r-sahne-tam { aspect-ratio: 1 / 1; } }
 /* Beyin ön karesi (Fast 3G'de sahne zinciri ~4 sn): gerçek sahnenin durağan karesi kutunun zemini; canlı tuval ilk karesinde üstüne gelir (sayı/yazı yok) */

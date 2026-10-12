@@ -1,9 +1,3 @@
-/* Recla Beyni · sahne (prototip/sahne-beyin)
- * Recla'nın kendi kodu. Dış kütüphane 0, dış CDN 0. Çizici: WebGPU (varsa) → WebGL2 (yedek) → metin.
- * Kural: her nokta canlı kayıttaki bir satır; her ışık gerçek bir dakika sayımı; satır yoksa hiçbir şey kıpırdamaz.
- * Veri: /robots/hareket.json (7 gün sınıf sayımı · son 30 satır · son yazım) · /robots/anlik.json (son 60 dk dakika sayımı)
- *       /robots/hareket-tam.json (robot başına son hareket; tembel) · kadro.json + odul.json (kur.py üretir).
- */
 (function () {
   "use strict";
 
@@ -532,7 +526,6 @@
       li.appendChild(b); ul.appendChild(li);
     });
     $("#sb-liste-b").textContent = T.liste + " · " + S.dugumler.length;
-    // ?rol=<rol>: site sayfasına gömülünce o robotun düğümü/kartı açık gelir (log sayfaları; magician bütünleşmesi 11 Eki)
     if (Q.get("rol") && !rolAcildi) { var rd = S.dugumler.filter(function (x) { return x.k === Q.get("rol"); })[0]; if (rd) { rolAcildi = true; document.documentElement.classList.add("rol"); kartAc(rd); } }
     // kaynaklar
     var kz = $("#sb-kaynak"); kz.textContent = "";
@@ -732,7 +725,7 @@
       if (!ilkCizim) { ilkCizim = true; document.documentElement.classList.add("cizildi"); }   // gömülü kip: ön kare (üst sayfa) bu karede yerini canlı tuvale bırakır
       olcum.is = { darbe: darbeler.length, kuyruk: canliKuyruk.length, giris: giris, tekrar: tekrarBas >= 0, parilti: Math.max.apply(null, parilti), kamera: Math.abs(hedefYaw - yaw) + Math.abs(hedefPitch - pitch) + Math.abs(hedefUzak - uzak), nabiz: S.dugumler.reduce(function (m, d) { return Math.max(m, d.nabiz); }, 0), kapi: kapiNabiz };
       if (is && gorunur) requestAnimationFrame(kare);
-      else if (giris < 1) { girisBas = -1e9; requestAnimationFrame(kare); }   // görünmez olunca giriş yarıda kalmaz: son hâli bir karede tamamlanır (gömülü iframe'de ilk gözlem "görünmüyor" diyebiliyor; 11-12 Eki şef bulgusu 2.098/146.589)
+      else if (giris < 1) { girisBas = -1e9; requestAnimationFrame(kare); }
       else { calisiyor = false; olcum.dinlenme = (olcum.dinlenme || 0) + 1; }
     }
 
