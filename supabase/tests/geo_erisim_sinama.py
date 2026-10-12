@@ -63,7 +63,7 @@ def main():
     psql(["-c", VARSAYILAN])
     goc = sorted((f for f in os.listdir(GOC) if f.endswith(".sql")), key=lambda f: [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", f)])
     for f in goc:
-        if not f.startswith("0106"):
+        if int(f[:4]) < 106:            # 0106 sonrası göçler bu sınamanın kapsamı dışı (kendi sınamalarında)
             uygula(os.path.join(GOC, f), False)
     a = dok()
     for tur in (1, 2):

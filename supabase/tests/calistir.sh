@@ -171,6 +171,9 @@ gk_kod=${PIPESTATUS[0]}
 echo "▸ 0105 ters göç sınaması (0104 → 0105 → geri → 0105: pg_dump fark 0 · veri geri_0105'te; PG_DUMP ortamdan)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/geo_kopru_geri_sinama.py" "$DB" | tail -12
 gg_kod=${PIPESTATUS[0]}
+echo "▸ 0106 erişim durumu sınaması (patron/koşucu erişim yazımı · geo_is_al erişimleri döndürür · ters göç pg_dump fark 0; PG_DUMP ortamdan)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/geo_erisim_sinama.py" "$DB" | tail -12
+ge_kod=${PIPESTATUS[0]}
 
 echo
 echo "▸ uyum ve motor davranış testleri"
@@ -187,7 +190,7 @@ $PSQL -d "$DB" -tAc "
   union all select '  fonksiyon: '||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public';"
 
 echo
-if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "$tk_kod" -eq 0 ] && [ "$ab_kod" -eq 0 ] && [ "$gk_kod" -eq 0 ] && [ "$gg_kod" -eq 0 ] && [ "$ai_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
+if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "$tk_kod" -eq 0 ] && [ "$ab_kod" -eq 0 ] && [ "$gk_kod" -eq 0 ] && [ "$gg_kod" -eq 0 ] && [ "$ge_kod" -eq 0 ] && [ "$ai_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
   echo "════ TÜM YIĞIN YEŞİL ════  (motor dahil: $MOTOR_SAY parça · $MOTOR_KAPI kapı)"
   exit 0
 else
