@@ -7,18 +7,22 @@
 // /robots/kadro basımı); test/robots-envanter.test.mjs aynı kuralı JS'te (adYeri). Gerçek basım yolu: kur_r geçici köke
 // (RECLA_SINA_KOK ile robots-envanter de o kökü denetler). Testin kendi mkdtemp kökleri after() ile kaldırılır (yalnız o tam yollar).
 //   node --test test/kadro-saat-kapisi.test.mjs
+// Fikstür (12 Eki, KAPI-163): Python alt süreçleri envanter.ic_govdeler()'i canlı diskten (~/Documents/$/Bilinc + Robotlar)
+// değil depo içi test/fikstur/envanter-kok'tan okur (RECLA_ENVANTER_KOK); başka oturumun dosyası testi kıramaz. Ölçüt aynı.
 // =============================================================================
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FIKSTUR = path.join(KOK, 'test', 'fikstur', 'envanter-kok');
+const ORTAM = (ek = {}) => ({ ...process.env, RECLA_ENVANTER_KOK: FIKSTUR, ...ek });
 const py = (kod) => {
-  const r = spawnSync('python3', ['-c', kod], { cwd: KOK, encoding: 'utf8' });
+  const r = spawnSync('python3', ['-c', kod], { cwd: KOK, encoding: 'utf8', env: ORTAM() });
   assert.equal(r.status, 0, r.stderr);
   return JSON.parse(r.stdout.trim());
 };
@@ -104,7 +108,7 @@ for (const saat of ['00:06', '06:36', '23:56']) {
   test(`gerçek basım yolu ${saat}: kur_r /robots + /robots/kadro basar, robots-envanter o basımda yeşil`, () => {
     const kok = mkdtempSync(path.join(os.tmpdir(), `kadro-saat-${saat.replace(':', '')}-`));
     GECICI.push(kok);
-    const r = spawnSync('python3', ['-c', KUR_R, kok, saat], { cwd: KOK, encoding: 'utf8' });
+    const r = spawnSync('python3', ['-c', KUR_R, kok, saat], { cwd: KOK, encoding: 'utf8', env: ORTAM() });
     assert.equal(r.status, 0, (r.stderr || '').split('\n').slice(-3).join('\n'));
     // /robots'ta sahte alarmı doğuran cümle ("saat 06:36. Robotların"), /robots/kadro'da ölçüm saati basılı
     for (const [d, iz] of [['robots.html', `saat ${saat}. Robot`], ['robots/kadro/index.html', `saat ${saat}`]]) {
@@ -120,3 +124,55 @@ for (const saat of ['00:06', '06:36', '23:56']) {
     assert.equal(t.status, 0);
   });
 }
+
+// Fikstür (KAPI-163): tarayıcı yalnız depo içi kökü görür; HOME boş bir köke çevrilse de sonuç aynı (canlı disk okuması 0).
+test('fikstür: ic_govdeler yalnız depo içi kökten · kural dalları (sayılan 3 · sayılmayan 4) · HOME boşken aynı', () => {
+  const bos = mkdtempSync(path.join(os.tmpdir(), 'kadro-home-')); GECICI.push(bos);
+  const kod = `import sys, json; sys.path.insert(0, 'tools/kur'); import envanter as E
+print(json.dumps({"kok": str(E.KOK), "govde": sorted(E.ic_govdeler())}))`;
+  const r = spawnSync('python3', ['-c', kod], { cwd: KOK, encoding: 'utf8', env: ORTAM({ HOME: bos }) });
+  assert.equal(r.status, 0, r.stderr);
+  const v = JSON.parse(r.stdout.trim());
+  assert.equal(v.kok, FIKSTUR);
+  assert.deepEqual(v.govde, ['12-ornek-standardi', 'ornek-plan-sonuc', 'ornek-robot-notu']);
+});
+
+// Kırmızı (KAPI-163'ün kendisi): fikstüre envanterdeki bir görev adının iç dosyası düşerse ad süzgeçte ████ olur ve
+// robots-envanter basımı kırmızıya döner; aynı basım temiz fikstürle yeşil (yukarıdaki üç saat testi).
+test('kırmızı: fikstürde iç ad sızıntısı (görev adıyla aynı iç dosya) → süzgeç gizler, robots-envanter KALDI', () => {
+  const kirli = mkdtempSync(path.join(os.tmpdir(), 'kadro-fikstur-kirli-')); GECICI.push(kirli);
+  const ad = `import sys, json, re; sys.path.insert(0, 'tools/kur'); import envanter as E
+v = json.load(open('tools/kur/envanter-son.json', encoding='utf-8'))
+for g in v.get('gorev_robotlari') or []:
+    a = g.get('ad') if isinstance(g, dict) else g
+    for w in (a or '').replace(':', ' ').replace('(', ' ').replace(')', ' ').replace(',', ' ').replace(';', ' ').split():
+        if '-' in w and len(E.katla(w)) >= 6 and not E._DOSYA_ADI.fullmatch(w) and E.katla(w) not in E._IC_GOVDE_SERBEST:
+            print(json.dumps({"ad": a, "parca": w})); raise SystemExit
+`;
+  const a = spawnSync('python3', ['-c', ad], { cwd: KOK, encoding: 'utf8', env: ORTAM() });
+  assert.equal(a.status, 0, a.stderr);
+  const { ad: gorev, parca } = JSON.parse(a.stdout.trim());
+  // iç dosya adı kuralına uyan biçim: BÜYÜK harfle (≥3) ve aynı tireli gövde
+  const dosya = parca.toUpperCase().replace(/[^A-Z0-9-]/g, (c) => ({ 'Ş': 'S', 'Ç': 'C', 'Ğ': 'G', 'Ü': 'U', 'Ö': 'O', 'İ': 'I', 'I': 'I' }[c] || 'X'));
+  spawnSync('cp', ['-R', FIKSTUR + '/.', kirli]);
+  writeFileSync(path.join(kirli, 'Bilinc', 'orkestra', dosya + '.md'), '');
+  const s = spawnSync('python3', ['-c', `import sys, json; sys.path.insert(0, 'tools/kur'); import envanter as E
+print(json.dumps([E.suz(${JSON.stringify(gorev)})[0], E.suz(${JSON.stringify(gorev)}, govde=E.ic_govdeler(__import__('pathlib').Path(${JSON.stringify(FIKSTUR)})))[0]]))`],
+    { cwd: KOK, encoding: 'utf8', env: ORTAM({ RECLA_ENVANTER_KOK: kirli }) });
+  assert.equal(s.status, 0, s.stderr);
+  const [kirliSonuc, temizSonuc] = JSON.parse(s.stdout.trim());
+  assert.ok(kirliSonuc.includes('████'), `kirli fikstür gizlemedi: ${kirliSonuc}`);
+  assert.ok((kirliSonuc.match(/████/g) || []).length > (temizSonuc.match(/████/g) || []).length, `kirli fikstür temizden fazla gizlemeli: ${temizSonuc} → ${kirliSonuc}`);
+  // uçtan uca: kirli kökle basılan /robots + /robots/kadro, robots-envanter'de kırmızı
+  const kok = mkdtempSync(path.join(os.tmpdir(), 'kadro-saat-kirli-')); GECICI.push(kok);
+  const r = spawnSync('python3', ['-c', KUR_R, kok, '23:56'], { cwd: KOK, encoding: 'utf8', env: ORTAM({ RECLA_ENVANTER_KOK: kirli }) });
+  if (r.status === 0) {
+    const { NODE_TEST_CONTEXT, ...ortam } = process.env;
+    const t = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'test/robots-envanter.test.mjs'],
+      { cwd: KOK, encoding: 'utf8', env: { ...ortam, RECLA_SINA_KOK: kok } });
+    assert.match(t.stdout, /^not ok /m, 'kirli fikstürle basım robots-envanter\'de yeşil kaldı (kapı sızıntıyı görmedi)');
+  } else {
+    // basım daha erken durur: kur_kadro ad kapısı süzülmemiş adı görür ("ad kapısı … BASILMADI")
+    assert.match(r.stderr || '', /ad kapısı: yayındaki ad süzülmemiş[\s\S]*BASILMADI/, 'kirli fikstürle basım beklenmeyen biçimde düştü: ' + (r.stderr || '').slice(-300));
+  }
+});
