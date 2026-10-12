@@ -1775,7 +1775,7 @@ def dayanak_dogrula(masters=MASTERS, sessiz=False):
         if "/_" in "/" + DC.goreli(d, masters):
             kotu.append("%s: '_' ile başlayan kopya klasör" % i); continue
         for a in e["alinti"]:
-            p = K22.yol(d, a)["dosya"]
+            p = d/a["dosya"]
             if not p.is_file():
                 kotu.append("%s: %s yok" % (i, a["dosya"])); continue
             t = p.read_text(encoding="utf-8", errors="replace")

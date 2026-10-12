@@ -927,7 +927,7 @@ def sitemap_ek_sina():
     def kur(t, app_satiri=False, basliksiz=True):
         shutil.copy2(gercek/"sitemap.xml", t/"sitemap.xml"); shutil.copy2(gercek/"vercel.json", t/"vercel.json")
         for _, rel, _, _ in SITEMAP_EK:
-            (t/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(gercek/rel, t/rel)
+            (K22.yol(t, rel)).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(K22.yol(gercek, rel), K22.yol(t, rel))
         x = re.sub(r"  <url>\n    <loc>https://recla\.app/app</loc>.*?</url>\n", "", (t/"sitemap.xml").read_text(encoding="utf-8"), flags=re.S)
         if app_satiri:                   # 04de497'nin bastığı satır (canlıda 70. satır)
             x = x.replace("</urlset>", "  <url>\n    <loc>https://recla.app/app</loc>\n    <lastmod>2026-09-28</lastmod>\n"
@@ -1215,7 +1215,7 @@ def sahneli_bas(gercek=None, sessiz=False):
         sahne = pathlib.Path(t)
         kume = _sahne_dosyalari(gercek)
         for rel in kume:
-            (sahne/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(gercek/rel, sahne/rel)
+            (K22.yol(sahne, rel)).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(K22.yol(gercek, rel), K22.yol(sahne, rel))
         HEDEF = sahne
         try:
             if sessiz:
@@ -1235,8 +1235,8 @@ def sahneli_bas(gercek=None, sessiz=False):
             if not getattr(_kk, "_toplandi", False):
                 _kk.sorgu_topla(); _kk._toplandi = True
             for rel in kume:
-                if rel.endswith(".html") and rel not in _kk.HARIC and (sahne/rel).read_bytes() != (gercek/rel).read_bytes():
-                    (sahne/rel).write_text(_kk.donustur((sahne/rel).read_text(encoding="utf-8"), rel)[0], encoding="utf-8")
+                if rel.endswith(".html") and rel not in _kk.HARIC and (K22.yol(sahne, rel)).read_bytes() != (K22.yol(gercek, rel)).read_bytes():
+                    (K22.yol(sahne, rel)).write_text(_kk.donustur((K22.yol(sahne, rel)).read_text(encoding="utf-8"), rel)[0], encoding="utf-8")
         # B9 EN katmanı (tools/kur/kur_en.py, zincirde kelimeden sonra): yasal sayfalar EN metnini data-tr/data-en ile taşır;
         #   sahnede yeniden basılan sayfa da aynı katmandan geçer, yoksa basım EN niteliklerini siler (tarih sınaması yeşil adımı).
         try:
@@ -1246,27 +1246,27 @@ def sahneli_bas(gercek=None, sessiz=False):
             _ke, _en = None, {}
         if _ke is not None:
             for rel in kume:
-                if rel in _en and rel not in _ke.HARIC and (sahne/rel).exists():
+                if rel in _en and rel not in _ke.HARIC and (K22.yol(sahne, rel)).exists():
                     m = {_ke.N(k): v for k, v in _en[rel].items()}
-                    (sahne/rel).write_text(_ke.uygula((sahne/rel).read_text(encoding="utf-8"), m)[0], encoding="utf-8")
+                    (K22.yol(sahne, rel)).write_text(_ke.uygula((K22.yol(sahne, rel)).read_text(encoding="utf-8"), m)[0], encoding="utf-8")
         yeni = sorted(set(_sahne_dosyalari(sahne)) - set(kume))
         if yeni:
             raise SystemExit("kur_cerceve: sahnede beklenmeyen yeni dosya: %s. BASILMADI (yazılan dosya 0)" % yeni)
-        degisen = [rel for rel in kume if (sahne/rel).read_bytes() != (gercek/rel).read_bytes()]
+        degisen = [rel for rel in kume if (K22.yol(sahne, rel)).read_bytes() != (K22.yol(gercek, rel)).read_bytes()]
         kapili = sorted(set(TERIM_SAYFA + ELLE_SAYFA) | {r for r in degisen if r.endswith(".html")})
         for rel in kapili:
-            if (sahne/rel).exists():
+            if (K22.yol(sahne, rel)).exists():
                 try:
-                    terim_kapisi((sahne/rel).read_text(encoding="utf-8"), rel)
+                    terim_kapisi((K22.yol(sahne, rel)).read_text(encoding="utf-8"), rel)
                 except IzDurdu as e:
                     raise IzDurdu("kur_cerceve: %s (yazılan dosya 0)" % e)
                 # K51 (ders kararı 27 Eyl): /hakkimizda müşteri sayfası; türü olmayan sayfada kapı koşmaz (k51.tur()).
                 try:
-                    k51_kapisi((sahne/rel).read_text(encoding="utf-8"), rel)
+                    k51_kapisi((K22.yol(sahne, rel)).read_text(encoding="utf-8"), rel)
                 except K51Durdu as e:
                     raise K51Durdu("kur_cerceve: %s (yazılan dosya 0)" % e)
         for rel in degisen:
-            shutil.copy2(sahne/rel, gercek/rel)
+            shutil.copy2(K22.yol(sahne, rel), K22.yol(gercek, rel))
         if not sessiz:
             print("  terim kapısı: %d sayfa geçti (%s) · yazılan dosya %d%s"
                   % (len(kapili), ", ".join(kapili), len(degisen), (": " + ", ".join(degisen)) if degisen else ""))
