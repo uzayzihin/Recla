@@ -12,6 +12,7 @@ kosular.json · /robots/kadro 5); ad küçük harfle yazıldığı için büyük
   python3 tools/kur/kaynak_adi_test.py
 """
 import json
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22
 import pathlib
 import re
 import subprocess
@@ -127,7 +128,7 @@ class C_Envanter(unittest.TestCase):
 
 class D_Yayin(unittest.TestCase):
     """Basılı (yayına çıkan) dosyalarda kaynak adı 0: üretici yeniden basınca geri gelirse burada KIRMIZI."""
-    DISARI = re.compile(r"^(?:tools|test|docs|supabase|n8n[^/]*|infra|api|design_[^/]*|\.github)/")   # n8n-workflows: .vercelignore, canlıda 404
+    DISARI = re.compile(r"^(?:tools|test|docs|supabase|n8n[^/]*|infra|api|design_[^/]*|\.github|palet|pb)/")   # KA22: palet/ pb/ .vercelignore ile yayın dışı (yayin-ic-iz DISARI ile aynı)   # n8n-workflows: .vercelignore, canlıda 404
 
     def test_yayinda_kaynak_adi_yok(self):
         dosyalar = subprocess.run(["git", "ls-files"], cwd=DEPO, capture_output=True, text=True, check=True).stdout.split("\n")
@@ -142,7 +143,7 @@ class D_Yayin(unittest.TestCase):
         self.assertEqual(kalan, [])
 
     def test_is_ortagi_yayinda_kalir(self):
-        log = (DEPO / "robots" / "kadro" / "index.html").read_text(encoding="utf-8")
+        log = K22.yol(DEPO, "robots/kadro/index.html").read_text(encoding="utf-8")   # KA22: kur_r kadro sayfası arşivde (old/)
         self.assertIn(IS_ORTAGI, log.lower())
 
 

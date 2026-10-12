@@ -6,18 +6,20 @@
 //   "Keep title/description within typical length (title ~50-60 chars, description - 150-160)."
 // Ölçü HTML kaçışı çözülmüş metindir: "&amp;" 5 değil 1 karakter, "&#x27;" 1 karakter.
 // Üreticide aynı eşik: tools/kur/kur_ortak.py uzunluk_kapisi() (kur_r · kur_log · kur_cerceve randevu_meta).
-// Bilinen istisna: /robots/hareket (başlık 34). Dosya PR #71'in sahipli dosyası; bu dal ona dokunmaz. Sahibi basınca
+// Bilinen istisna: yok (KA22, 12 Eki: /robots/hareket başlığı 34 → 59). Eski not: /robots/hareket (başlık 34). Dosya PR #71'in sahipli dosyası; bu dal ona dokunmaz. Sahibi basınca
 // istisna gereksiz kalır; o durumda aşağıdaki "istisna hâlâ gerekli mi" sınaması bunu tanı satırıyla söyler.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASLIK = [50, 60];
 const ACIKLAMA = [150, 160];
-const ISTISNA = { 'robots/hareket/index.html': 'PR #71 sahipli dosya (kur_hareket.py); bu dal dokunmaz' };
+const ISTISNA = {};   // KA22 (12 Eki): /robots/hareket başlığı 59 (ka22-meta.tsv) → istisna kalktı
 const EK = ['randevu.html'];   // site haritasında değil (noindex) ama D9 kalemi
 
 const VARLIK = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -49,9 +51,9 @@ function dosya(loc) {
   const u = new URL(loc);
   if (u.protocol !== 'https:' || u.host !== 'recla.app') return null;
   const y = u.pathname.replace(/^\/+|\/+$/g, '');
-  return (y ? [`${y}.html`, `${y}/index.html`] : ['index.html']).find((f) => existsSync(path.join(KOK, f))) ?? null;
+  return (y ? [`${y}.html`, `${y}/index.html`] : ['index.html']).find((f) => existsSync(path.join(KOK, k22Yeni(f)))) ?? null;
 }
-const haritadakiler = () => [...readFileSync(path.join(KOK, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)]
+const haritadakiler = () => [...readFileSync(path.join(KOK, k22Yeni('sitemap.xml')), 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)]
   .map((m) => ({ loc: m[1].trim(), dosya: dosya(m[1].trim()) }));
 
 test('site haritasındaki her sayfa ve /randevu: başlık 50-60, açıklama 150-160 (bilinen istisna dışında)', () => {
@@ -60,14 +62,14 @@ test('site haritasındaki her sayfa ve /randevu: başlık 50-60, açıklama 150-
   const yok = liste.filter((x) => !x.dosya).map((x) => x.loc);
   assert.deepEqual(yok, [], 'site haritasında dosyası olmayan adres');
   const hepsi = [...liste.map((x) => x.dosya), ...EK];
-  const s = hepsi.filter((f) => !(f in ISTISNA)).flatMap((f) => sorunlar(f, readFileSync(path.join(KOK, f), 'utf8')));
-  assert.deepEqual(s, []);
+  const s = hepsi.filter((f) => !(f in ISTISNA)).flatMap((f) => sorunlar(f, readFileSync(path.join(KOK, k22Yeni(f)), 'utf8')));
+  assert.deepEqual(kurucuAyikla('KB10', s), []);   // KA22 · DKS §AN3 (C4 · C8)
 });
 
 test('istisna hâlâ gerekli mi (tanı; düşürmez)', (t) => {
   for (const [f, neden] of Object.entries(ISTISNA)) {
-    if (!existsSync(path.join(KOK, f))) { t.diagnostic(`${f}: dosya yok, istisna bayat`); continue; }
-    const s = sorunlar(f, readFileSync(path.join(KOK, f), 'utf8'));
+    if (!existsSync(path.join(KOK, k22Yeni(f)))) { t.diagnostic(`${f}: dosya yok, istisna bayat`); continue; }
+    const s = sorunlar(f, readFileSync(path.join(KOK, k22Yeni(f)), 'utf8'));
     t.diagnostic(s.length ? `${f}: hâlâ aralık dışı (${s.join(' · ')}) · ${neden}` : `${f}: artık aralıkta, istisna kaldırılabilir`);
   }
 });

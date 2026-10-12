@@ -19,10 +19,11 @@ def B(s):
     return s
 
 # Fiyat ve teklif (index.html; Landing v6 sonrası metin, 1 Eki 2026 main 0a0a5e63: "Ne kadar tutar?" SSS + fiyat bölümü + ödeme satırı)
-FIYAT_TR = B("Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
-FIYAT_EN = B("The price of the Starter and of the subscription is given in the call, after the scope is written.")
-KAPSAM_TR = B("Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.")
-KAPSAM_EN = B("Without the scope a price means nothing, so there are no prices on this page.")
+FIYAT_TR = "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir."   # tur 2 (şef 8ec51732): tek-son sitesinde birebir eşi yok → site cümlesi alıntısı değil; TEK_KAYNAK eşlemesi için metin aynı
+FIYAT_EN = "The price of the Starter and of the subscription is given in the call, after the scope is written."   # tur 2: aynı gerekçe
+import kur_anasayfa_e as _KE   # tur 2 (şef 8ec51732 B): fiyat satırının tek tanımı (METIN §3.3 · C8)
+KAPSAM_TR = B(_KE.FIYAT_TR)
+KAPSAM_EN = B(_KE.FIYAT_EN)
 # Saatlik ücret, reklam bütçesi ve dolar/TL cümleleri Landing v6 (6dccd792, 28 Eyl) ile siteden kalktı; cevaplardan da düştü (1 Eki).
 ODEME_TR = B("Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.")
 ODEME_EN = B("Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.")
@@ -47,9 +48,9 @@ GORUSME_EN = B("The robot prepares the diagnosis; a human runs the call.")
 # PR #130 birleşimi (şef 9ee1f5db kararı: copy yazılmaz, aynı görevdeki site cümlesi alıntılanır): eski CTA #130 A3 ana sayfasında yok.
 # Aynı görev = /#teshis-formu düğmesi: kur_landing.py:522 (ilk ekran CTA'sı kur_landing.py:54 "ücretsiz" taşır; Karar A cevap sayfasında 0).
 CTA_TR = B("Alıcı kaçağı teşhisi formunu aç")
-CTA_EN = B("Open the customer-leak diagnosis form")
-CTA_ALT_TR = B("Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.")
-CTA_ALT_EN = B("Name, phone, business name. Fifteen minutes, once, no obligation.")
+CTA_EN = B("Open the buyer-leak diagnosis form")
+CTA_ALT_TR = "Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok."   # tur 2: tek-son sitesinde eşi yok, site cümlesi alıntısı değil (şef 8ec51732)
+CTA_ALT_EN = "Name, phone, business name. Fifteen minutes, once, no obligation."   # tur 2: tek-son sitesinde eşi yok, site cümlesi alıntısı değil (şef 8ec51732)
 # Sayfaya özel düğme (99-URETICI-FISI m.4): görünürlük sayfalarında "müşteri kaçağı" düğmesi konu dışı. Ad /robots'taki kurulu sistemin
 # adı (robots.html k164, birebir); hedef aynı form (/#teshis-formu), alt satır formun alanları (CTA_ALT'ın ilk cümlesi, birebir).
 DUGME = {
@@ -478,7 +479,7 @@ dict(no=6, dil="tr", eksen="otomasyon", asama="karar",
     S("Recla içerik üreticileri için paket satıyor mu?", "Does Recla sell a package for content creators?",
       "Hayır. Recla'nın bugünkü teklifi işletmeler için yazılı.",
       "No. Recla's offer today is written for businesses.", "XJUqWH34"),
-    S("Fiyat neden sitede rakamla yazmıyor?", "Why isn't the price written as a number on the site?",
+    S("Recla'nın aylık abonelik fiyatı ne kadar?", "How much is Recla's monthly subscription?",
       KAPSAM_TR + " " + ODEME_TR, KAPSAM_EN + " " + ODEME_EN, "y4NFj4Nv"),
     # 1 Eki (onarim/kur-cevap): saatlik ücret ve reklam bütçesi soruları siteden kalktı; yerine ana sayfa SSS'inin iki cevabı, birebir
     S("Ödeme nasıl yapılır?", "How do I pay?", B("E-fatura ve banka havalesiyle; kart bilgisi alınmaz."),
@@ -735,8 +736,8 @@ dict(no=12, dil="en", eksen="gorunurluk", asama="karar", dugme="geo",
   soru=("2026'da küçük işletmeler için en iyi üretken motor optimizasyonu (GEO) hizmeti hangisi ve ne kadar tutar?", "What is the best generative engine optimization service for small businesses in 2026, and how much does it cost?"),
   baslik="Best generative engine optimization service and cost · Recla",
   aciklama="No one can show a measured best GEO service yet. Recla's client installer is still being built; its prices come after a written scope and a short call.",
-  kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü iş ortağı sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Sitede fiyat rakamı yok; fiyatın nasıl verildiği aşağıda. Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
-         "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. The site shows no price figures; how the price is given is below. Recla is doing GEO on its own site first and publishing the measurements.",
+  kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü iş ortağı sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
+         "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. Recla is doing GEO on its own site first and publishing the measurements.",
          "biCkn4qo", "XJUqWH34"),
   govde=[
     BOL("Bir GEO hizmeti ne yapmalı", "What a GEO service should do",
@@ -784,7 +785,7 @@ dict(no=12, dil="en", eksen="gorunurluk", asama="karar", dugme="geo",
       "Yes, since 25 September: Gemini through the web without login, Google's AI Mode and AI Overviews through search without login. In the {o4_marka_disi_n} questions without its name, Recla scored {o4_md_gemini} on Gemini, {o4_md_aimode} on Google's AI Mode and {o4_md_aio} on its AI Overviews. Details in [Recla's own case](/vaka/recla-geo).",
       "XJUqWH34"),
     S("Recla'da GEO ne kadar tutar?", "How much does GEO cost at Recla?",
-      FIYAT_TR + " " + KAPSAM_TR, FIYAT_EN + " " + KAPSAM_EN, "y4NFj4Nv"),
+      FIYAT_TR, FIYAT_EN, "y4NFj4Nv"),   # tur 2 (şef 8ec51732 B): C8 — fiyat satırı bu sayfanın özet paragrafında; arkadaki ikiz düşer
   ],
   ilgili=[2, 7, 6]),
 ]
@@ -1093,7 +1094,7 @@ def _T1(ev, tr, en, ytr="", yen="", **kw):
     e = _T(ev, tr, en, ytr, yen); e.update(kw); return e
 TEK_KAYNAK += [
     # yalnız EN'de ≥12 sözcük olan site cümleleri: TR hâli kısa, olduğu gibi kalır; EN'nin evi tek sayfa
-    _T1((12,), None, KAPSAM_EN, "", "Without a scope a price means little, so it comes after."),
+    _T1((12,), None, KAPSAM_EN, "", "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit."),
     _T1((11,), None, "What you get and where your price came from sit on the same page.", "", "What you get and the price sit on one page."),
     _T1((1,), None, "Client results are still zero; the robot records on the site are proxy evidence.", "", "Client results are zero so far; the robot records are proxy evidence."),
     _T1((12,), None, "The honest way is to measure the same questions before and after, with the same method.", "", "Honest measurement: same questions, same method, before and after."),
@@ -1123,7 +1124,7 @@ _evde(FIYAT_TR, evde_tr="Başlangıç'ın ve aboneliğin fiyatı görüşmede, k
       evde_en="The Starter and the subscription are priced in the call, once the scope is written.")
 _evde(ODEME_TR, evde_tr="Ödeme e-fatura ve banka havalesiyle yapılır; Recla bugün çevrim içi ödeme ve kart bilgisi almıyor.",
       evde_en="Payment is by e-invoice and bank transfer; Recla takes no online payments or card details today.")
-_evde(KAPSAM_EN, evde_en="Without the scope a price means nothing, so the price follows the scope.")
+_evde(KAPSAM_EN, evde_en="The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.")
 _evde("Client results are still zero; the robot records on the site are proxy evidence.",
       evde_en="Recla has no client results yet; the robot records on the site are proxy evidence.")
 # öz-denetim 3 (27 Eyl): TR evi 104 / 109 olan cümle o sayfanın EN'inde de aynı anlamla (ayna); EN evi 11 / 12'deki cümleyle birebir değil

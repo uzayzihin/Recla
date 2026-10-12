@@ -16,10 +16,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const APP = 'app/index.html';
-const KOK_SAYFA = 'index.html';
+const APP = 'app/uygulama/index.html';
+const KOK_SAYFA = 'teshis/index.html';   // KA22: formu taşıyan sayfa
 // "$0" · "$19" · "$79" ve boşluklu biçimi. Ardından rakam ya da ondalık/binlik ayracı + rakam gelmez ("~$0.04" WhatsApp
 // mesaj maliyeti, "$10.000" müşteri eşiği, "$190" ayrı sayı, "$19,99" başka tutar); cümle sonu noktası engel değil
 // ("Pro $19." yakalanır; ilk sürüm onu kaçırıyordu, o günkü kırmızı "muaf PR-ödeme satırına fiyat eklenir" gösterdi).
@@ -27,7 +28,7 @@ const FIYAT = /\$\s?(?:0|19|79)(?!\d|[.,]\d)/g;
 // Eski PR-ödeme satırlarının birebir işaretleri (b13d4d3 :11227 · :11228 · :9303); muafiyet yok, yalnız kırmızı örnek.
 // Kaynaktaki uzun tire \u2014 kaçışıyla yazıldı (bu dosyada em dash yok).
 const ODEME_ISARET = ["{ what: 'Payment Link \u2014 Pro plan (", "{ what: 'Payment Link \u2014 Business plan (", 'Settings → Plan → "Aboneliği yönet (Stripe portal)"'];
-const TESHIS = '/#teshis-formu';
+const TESHIS = '/teshis#teshis-formu';   // KA22: teşhis formu kökteki yeni ana sayfada değil /teshis'te
 
 function denetle(app, kok) {
   const sorun = [];
@@ -70,8 +71,8 @@ function denetle(app, kok) {
   return sorun;
 }
 
-const app = readFileSync(path.join(KOK, APP), 'utf8');
-const kok = readFileSync(path.join(KOK, KOK_SAYFA), 'utf8');
+const app = readFileSync(path.join(KOK, k22Yeni(APP)), 'utf8');
+const kok = readFileSync(path.join(KOK, k22Yeni(KOK_SAYFA)), 'utf8');
 
 test('yeşil: depodaki /app kaynağı fiyat kapısından geçer', () => {
   assert.deepEqual(denetle(app, kok), []);
@@ -91,7 +92,7 @@ const KIRMIZI = [
   ['cümle sonunda "$79."', (s) => s.replace('</body>', '<p>Business $79.</p></body>')],
   ['JSON-LD Offer geri gelir', (s) => s.replace('"publisher": { "@id": "https://recla.app/#kurum" }', '"publisher": { "@id": "https://recla.app/#kurum" }, "offers": [{ "@type": "Offer", "name": "Pro", "price": "19", "priceCurrency": "USD" }]')],
   ['og:url ana sayfaya döner', (s) => s.replace('<meta property="og:url" content="https://recla.app/app" />', '<meta property="og:url" content="https://recla.app/" />')],
-  ['#/pricing yeniden fiyat ekranını açar', (s) => s.replace('if(location.hash === "#/pricing") location.replace("/#teshis-formu");', 'if(location.hash === "#/pricing") showScreen("pricing");')],
+  ['#/pricing yeniden fiyat ekranını açar', (s) => s.replace('if(location.hash === "#/pricing") location.replace("/teshis#teshis-formu");', 'if(location.hash === "#/pricing") showScreen("pricing");')],
   ['fiyat ekranı bölümü geri gelir', (s) => s.replace('</body>', '<section class="screen" data-screen="pricing"></section></body>')],
   ['kanal kilidi penceresine price alanı döner', (s) => s.replace('name: "Pro",      channels:', 'name: "Pro",      price: "Pro", channels:')],
   ['yeni bir "Stripe" satırı fiyat taşır (muaf değil)', (s) => s.replace('</body>', '<p>Stripe Payment Link: $79</p></body>')],

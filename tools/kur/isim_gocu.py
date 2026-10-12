@@ -146,7 +146,7 @@ def kalan(metin, koru=None):
 
 
 # kullanıcı sözü alıntısı (tarihsel, c sınıfı): satırda "birebir" ya da bilinen alıntı imi varsa satır korunur
-KORU_IM = ("sözü: “", "words: “", "birebir", "satir_no(", "_YOL = re.compile(", "dan hemen sonra One Key Robotu gelir", "Kullanıcı (", "kullanıcı 2", "hiyerarsi de", "Reader Asistanlari", "TEPE_SOZ")
+KORU_IM = ("sözü: “", "words: “", "birebir", "«…I was Web Reader I have Become The Reader…»", "satir_no(", "_YOL = re.compile(", "dan hemen sonra One Key Robotu gelir", "Kullanıcı (", "kullanıcı 2", "hiyerarsi de", "Reader Asistanlari", "TEPE_SOZ")
 def koru_alinti(satir):
     return any(i in satir for i in KORU_IM)
 

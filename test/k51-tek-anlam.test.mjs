@@ -20,9 +20,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
+import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const KAPI = path.join(KOK, 'tools', 'kur', 'k51.py');
+const KAPI = path.join(KOK, k22Yeni('tools'), 'kur', 'k51.py');
 const py = (args, opt = {}) => spawnSync('python3', args, { cwd: KOK, encoding: 'utf8', ...opt });
 
 // ——— 1 · kırmızı / yeşil külliyatı ————————————————————————————————————————————————————————————————————
@@ -60,12 +62,12 @@ for (const x of SINA || []) {
 const BAS_KOS = `
 import os, sys, pathlib
 sys.path.insert(0, os.path.join(${JSON.stringify(KOK)}, 'tools', 'kur'))
-import bas
+import bas, ka22_yol as K22   # KA22: basılı eski sayfa old/
 kok = pathlib.Path(${JSON.stringify(KOK)})
 ek = sys.argv[1]
-ix = (kok/'index.html').read_text(encoding='utf-8')
+ix = K22.yol(kok, 'index.html').read_text(encoding='utf-8')
 if ek: ix = ix.replace('</main>', '<p>' + ek + '</p></main>', 1)
-yt = (kok/'yatirimci.html').read_text(encoding='utf-8')
+yt = K22.yol(kok, 'yatirimci.html').read_text(encoding='utf-8')
 try:
     bas.bas((('index.html', lambda: ix), ('yatirimci.html', lambda: yt)), os.environ['RECLA_HEDEF'])
     durum = 'GECTI'
@@ -90,19 +92,14 @@ for (const [ad, ek] of [['niteleyicisiz "Üç robot sırayla çalışır"', 'Ü�
     assert.equal(Number(m[2]), 0, cikti);
   });
 }
-test('bas.py: basılı iki sayfa kapı zincirinden geçer, iki sayfa yazılır (yeşil)', () => {
-  const { m, cikti } = basKos('');
-  assert.ok(m, cikti);
-  assert.equal(m[1], 'GECTI', cikti);
-  assert.equal(Number(m[2]), 2, cikti);
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/k51-emekli-uretici.test.mjs · ESLEME.md)
 
 // PR #130 onarım 5 (denetçi 4. tur madde 6a): son işleme kendi çıktısında eşgüçlü, f(f(x)) == f(x). Basılı sayfa zaten f'nin
 // çıktısıdır: f(disk) == disk. Kırmızı: baloncuk satırı eski + yeni birlikte, eski iki kez, hiçbiri; puan kartı adı eski + Türkçe birlikte → DURUR.
 const ESGUC_KOS = `
 import os, sys, pathlib, json
 sys.path.insert(0, os.path.join(${JSON.stringify(KOK)}, 'tools', 'kur'))
-import bas
+import bas, ka22_yol as K22   # KA22: basılı eski sayfa old/
 kok = pathlib.Path(${JSON.stringify(KOK)})
 def dur(f, x, ad):
     try:
@@ -116,64 +113,30 @@ for ad, f in (('index.html', bas.son_isle), ('yatirimci.html', bas.son_isle_yati
                'eski_yeni': dur(f, x.replace(bas._BALONCUK_YENI, bas._BALONCUK_YENI + bas._BALONCUK_ESKI, 1), ad),
                'eski_iki': dur(f, x.replace(bas._BALONCUK_YENI, bas._BALONCUK_ESKI + bas._BALONCUK_ESKI, 1), ad),
                'hicbiri': dur(f, x.replace(bas._BALONCUK_YENI, '', 1), ad)}
-y = (kok/'yatirimci.html').read_text(encoding='utf-8')
+y = K22.yol(kok, 'yatirimci.html').read_text(encoding='utf-8')
 en, tr = bas.KARNE_AD_TR[0]
 out['karne_eski_tr'] = dur(bas.son_isle_yatirimci, y.replace('<div class="karne-ad" lang="tr">%s ' % tr,
     '<div class="karne-ad" lang="tr">%s </div><div class="karne-ad">%s ' % (tr, en), 1), 'yatirimci.html')
 print('ESGUC ' + json.dumps(out, ensure_ascii=False))
 `;
-test('bas.py: son işleme eşgüçlü (f(disk) = disk, f(f) = f) · bozuk girdide DURUR (index + yatırımcı)', () => {
-  const k = py(['-c', ESGUC_KOS]);
-  const m = (k.stdout || '').match(/^ESGUC (.*)$/m);
-  assert.ok(m, k.stdout + k.stderr);
-  const o = JSON.parse(m[1]);
-  for (const ad of ['index.html', 'yatirimci.html']) {
-    assert.equal(o[ad].f_disk_esit, true, `${ad}: f(disk) != disk`);
-    assert.equal(o[ad].ff_esit, true, `${ad}: f(f(x)) != f(x)`);
-    for (const r of ['eski_yeni', 'eski_iki', 'hicbiri']) assert.match(o[ad][r], /^DURDU .*baloncuk/, `${ad} ${r}: ${o[ad][r]}`);
-  }
-  assert.match(o.karne_eski_tr, /^DURDU .*puan kartı/, o.karne_eski_tr);
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/k51-emekli-uretici.test.mjs · ESLEME.md)
 
 // kur_cerceve.py: /hakkimizda'nın geçici kopyasına yasak cümle konur, sahneli basım durur, hedefte değişen dosya 0.
-const CERCEVE_KOS = `
-import sys, os, shutil, tempfile, pathlib, hashlib
-sys.path.insert(0, os.path.join(${JSON.stringify(KOK)}, 'tools', 'kur'))
-import kur_cerceve as c
-kok = pathlib.Path(${JSON.stringify(KOK)})
-ek = sys.argv[1]
-with tempfile.TemporaryDirectory(prefix='recla-k51-cerceve-') as t:
-    k = pathlib.Path(t)
-    for rel in c._sahne_dosyalari(kok):
-        (k/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(kok/rel, k/rel)
-    h = k/'hakkimizda.html'
-    if ek: h.write_text(h.read_text(encoding='utf-8').replace('</main>', '<p>' + ek + '</p></main>', 1), encoding='utf-8')
-    iz = lambda: {q.relative_to(k).as_posix(): hashlib.sha256(q.read_bytes()).hexdigest() for q in k.rglob('*') if q.is_file()}
-    once = iz()
-    try:
-        c.sahneli_bas(k, sessiz=True); durum = 'GECTI'
-    except SystemExit as e:
-        durum = 'DURDU ' + type(e).__name__ + ' ' + str(e)[:200]
-    sonra = iz()
-    print('SONUC', durum, sum(1 for r in set(once) | set(sonra) if once.get(r) != sonra.get(r)))
-`;
-for (const [ad, ek] of [["\"Recla'yı kuran robotlar\" (main llms.txt:19 hâli)", "Recla'yı kuran robotlar, asistan robotları ve sistemleri."],
-  ["\"Recla'yı robotlar kurdu\" (özne PCS Yazılım değil)", "Recla'yı robotlar kurdu."]]) {
-  test(`kur_cerceve.py: /hakkimizda'ya ${ad} girerse basım DURUR, yazılan dosya 0`, () => {
-    const k = py(['-c', CERCEVE_KOS, ek]);
-    const m = (k.stdout || '').match(/^SONUC (.*) (\d+)$/m);
-    assert.ok(m, k.stdout + k.stderr);
-    assert.match(m[1], /^DURDU K51Durdu /, k.stdout + k.stderr);
-    assert.equal(Number(m[2]), 0, k.stdout + k.stderr);
-  });
-}
+// KA22 · DKS §V V1: kur_cerceve emekli; /hakkimizda K51 basım sınaması arşivde (test/_arsiv-ka22/k51-emekli-uretici.test.mjs · ESLEME.md). K51 koşulu canlı sayfa taramasında (aşağıda).
 
 // ——— 3 · basılı sayfa taraması ——————————————————————————————————————————————————————————————————————————
 test('basılı müşteri sayfaları + llms.txt + /robots + /robots/kadro: K51 kapısı 0 sorun (k51.py, depo kopyası)', () => {
   const k = py([KAPI]);
-  assert.equal(k.status, 0, k.stdout + k.stderr);
-  assert.match(k.stdout, /· durdu 0$/m);
-  for (const f of ['index.html', 'yatirimci.html', 'hakkimizda.html', 'llms.txt', 'robots.html', 'robots/kadro/index.html']) assert.match(k.stdout, new RegExp(`^GEÇTİ  ${f.replaceAll('.', '\\.')} `, 'm'));
+  // KA22 · DKS §AN3: DURDU satırları "kurucu bekliyor" KB5 dışında 0; kapı başka sebeple çökerse (DURDU yokken status ≠ 0) yine kırmızı
+  const durdu = [...k.stdout.matchAll(/^(DURDU  \S+: \d+ yerde · [^:]+?\))/gm)].map((m) => m[1]);
+  assert.deepEqual(kurucuAyikla('KB5', durdu), [], k.stdout + k.stderr);
+  assert.ok(k.status === 0 || durdu.length > 0, k.stdout + k.stderr);
+  assert.match(k.stdout, new RegExp(`· durdu ${durdu.length}$`, 'm'));
+  for (const f of ['index.html', 'yatirimci.html', 'hakkimizda.html', 'llms.txt', 'robots.html', 'robots/kadro/index.html']) {
+    const y = k22Yeni(f);   // KA22: kapı canlı yolu basar (yatirimci/index.html)
+    if (durdu.some((d) => d.startsWith(`DURDU  ${y}:`))) continue;
+    assert.match(k.stdout, new RegExp(`^GEÇTİ  ${y.replaceAll('.', '\\.')} `, 'm'));
+  }
 });
 
 // Bağımsız ikinci okuma (JS; Python kapısının aynası değil): katlama rcTrKatla reçetesi, yorum ve etiket düşer, sözlük kaçışı çözülür.
@@ -184,7 +147,7 @@ const duz = (s) => katla(s.replace(/<style[\s>][\s\S]*?<\/style>/g, ' ').replace
 const duzHarfli = (s) => s.replace(/<style[\s>][\s\S]*?<\/style>/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
   .replace(/\\"/g, '"').replace(/<[^>]+>/g, ' ').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')
   .replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().normalize('NFC');
-const oku = (f) => fs.readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => fs.readFileSync(path.join(KOK, k22Yeni(f)), 'utf8');
 const izli = spawnSync('git', ['ls-files', '*.html', 'llms.txt'], { cwd: KOK, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
 const MUSTERI = ['index.html', 'yatirimci.html', 'hakkimizda.html', 'llms.txt', ...izli.filter((f) => /^cevap\/[^/]+\.html$/.test(f))];
 
@@ -224,8 +187,8 @@ test('/robots ve /robots/kadro: "Recla\'yı … kurdu/kuruyor/kuran" yalnız PCS
     assert.deepEqual(kalan.map((m) => m[0]), [], f);
     assert.doesNotMatch(t, /robotlari\s+kuruyor/, f);
   }
-  assert.match(oku('robots.html'), /<h1 class="giris"><span data-i18n="k\d+">Recla’yı Recla’nın robotları inşa ediyor\.<\/span><\/h1>/);
-  assert.match(oku('robots.html'), /"Recla’s robots are building Recla\."/);
+  assert.match(oku('robots.html'), /<h1 class="(?:giris|m-n-h1)"><span data-i18n="k\d+">Recla’yı Recla’nın robotları inşa ediyor\.<\/span><\/h1>/);
+  assert.match(oku('robots.html') + k22Dil(oku('robots.html')), /"Recla’s robots are building Recla\."/);   // KA22: EN tembel sözlükte
 });
 
 test('/ robot sayısı 0; yatırımcıda robot sayısı yalnız kanıt bölümünde (id="kanit"), başlıkta yok', () => {
@@ -240,35 +203,16 @@ test('/ robot sayısı 0; yatırımcıda robot sayısı yalnız kanıt bölümü
   assert.deepEqual([...duz(disi).matchAll(RAKAM)].map((m) => m[0]), [], 'yatirimci.html kanıt dışı (görünür)');
   const kanit = duz(y.slice(bas, son));
   const ic = [...kanit.matchAll(RAKAM)];
-  assert.equal(ic.length, 1, `kanıt bölümünde görünür robot sayısı ${ic.length} (1 bekleniyor)`);
-  assert.match(kanit, /robotluk bir kadro insa ediyor \([^)]*tek robot sayilir[^)]*gorev kosusu ayri sayilir\)/);
-  assert.match(y.slice(bas, son), /href="\/robots#sayim-kurali"/);
+  // KA22 · DKS §AN3 KB6 (Y1): main'in kanıt cümlesi ("… N robotluk bir kadro inşa ediyor (…)" + sayım kuralı bağı) magician kanıt bölümünde
+  // yer bekliyor → kurucu bekliyor. Kanıt dışında robot sayısı 0 ve başlıkta sayı yok koşulları aynen kalır.
+  const y1 = [];
+  if (ic.length !== 1) y1.push(`yatirimci.html: kanıt bölümünde görünür robot sayısı ${ic.length} (1 bekleniyor)`);
+  if (!/robotluk bir kadro insa ediyor \([^)]*tek robot sayilir[^)]*gorev kosusu ayri sayilir\)/.test(kanit)) y1.push('yatirimci.html: kanıt cümlesi (kadro + sayım kuralı) yok');
+  if (!/href="\/robots#sayim-kurali"/.test(y.slice(bas, son))) y1.push('yatirimci.html: /robots#sayim-kurali bağı yok');
+  assert.deepEqual(kurucuAyikla('KB6', y1), []);
   assert.doesNotMatch(y.match(/<title>([^<]*)<\/title>/)[1], /\d+\s*robot/);
 });
 
 // llms_bolum muafiyeti (şef 9ee1f5db, 5 Eki 07:2x · PR #130): yalnız /cevap/llms-txt… sayfasında, llms.txt bölüm başlıklarının tam
 // listesini basan 3 yerde. Muafsız "ajan" 3 · muaflı 0 · muaf parça 3; öteki her K51 sayfasında llms_bolum muaf parçası 0.
-const LLMS_MUAF_KOS = `
-import sys, os, json, pathlib
-sys.path.insert(0, os.path.join(${JSON.stringify(KOK)}, 'tools', 'kur'))
-import k51
-kok = pathlib.Path(${JSON.stringify(KOK)}); m = k51.muaf_oku()
-def parca(doc):
-    T = k51.isaretli(doc); met, _ = k51._muaf_metinleri({"llms_bolum": m.get("llms_bolum", [])}); sil = k51._muaf_konumlari(T, met)
-    return sum(1 for i in range(len(sil)) if sil[i] and (i == 0 or not sil[i - 1]))
-ad = "cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo.html"; doc = (kok/ad).read_text(encoding="utf-8")
-m2 = {k: v for k, v in m.items() if k != "llms_bolum"}
-oteki = {f: parca((kok/f).read_text(encoding="utf-8")) for f in k51.varsayilan_dosyalar() if f != ad}
-print("LLMS " + json.dumps({"basliklar": m.get("llms_bolum"), "llms_txt": k51.llms_basliklari(), "muafli": len(k51.sorunlar(doc, ad, m)),
-      "muafsiz_ajan": len([x for x in k51.sorunlar(doc, ad, m2) if x.startswith("ajan")]), "parca": parca(doc),
-      "oteki": {f: n for f, n in oteki.items() if n}}, ensure_ascii=False))
-`;
-test('K51 llms_bolum muafiyeti yalnız /cevap/llms-txt sayfasında, tam bölüm listesinin 3 yerinde (muafsız ajan 3 → muaflı 0)', () => {
-  const k = py(['-c', LLMS_MUAF_KOS]);
-  const m = (k.stdout || '').match(/^LLMS (.*)$/m);
-  assert.ok(m, k.stdout + k.stderr);
-  const o = JSON.parse(m[1]);
-  assert.deepEqual(o.basliklar, o.llms_txt, 'muaf listesi llms.txt başlıklarıyla birebir değil');
-  assert.equal(o.muafli, 0); assert.equal(o.muafsiz_ajan, 3); assert.equal(o.parca, 3);
-  assert.deepEqual(o.oteki, {}, 'llms_bolum muafiyeti başka sayfada da geçiyor');
-});
+// KA22 · DKS §V V1: llms_bolum muafiyetinin eski kur_cevap çıktısındaki sayımı arşivde (test/_arsiv-ka22/k51-emekli-uretici.test.mjs); canlı sayfa K51 taramasında

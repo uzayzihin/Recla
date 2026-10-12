@@ -1,9 +1,10 @@
 # Sayfaları üreticiden dal dizinine basar. Tek yol sabiti: HEDEF (ortam değişkeni RECLA_HEDEF ile değişir).
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 bas.py
 import os, pathlib, sys, re
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from kur_ortak import ld, KURUM, KASE, css_kapisi, hareket_kapisi, meta, cip_kapisi, karne_sayfa_kapisi, sayfa_ayikla, kunye_kapisi, terim_kapisi, adim_sayisi, k51_kapisi
-from kur_landing import landing, H1_TR, ALT_TR
+from kur_landing import landing
 from kur_ortak import KNOWS_ABOUT_ANA, sayfa_tarihi, tarih_yaz, uzunluk_kapisi, _AY
 from kur_y import yatirimci
 
@@ -19,9 +20,9 @@ SAYFA = {
    # Aşama 1 (3 Eki, 1.5): title = H1 = hedef sorgu (kETG9fgX SM-A.md:364 "you want the title to equal the keyword that you're
    # going after"). Başlık ve açıklama COPY-SM A3'ün kendi cümleleri (02-TASLAKLAR.md:20-21), kendi cümle 0.
    url="https://recla.app/", robots="index,follow",
-   title=H1_TR.rstrip(".") + " · on beş dakika · Recla",          # eski kalıp "… On beş dakika · Recla" (50-60 karakter)
-   desc=ALT_TR,
-   ogt=H1_TR.rstrip(".") + " · Recla"),
+   title="Adın yapay zekâ cevaplarında var mı? Ücretsiz teşhis · Recla",
+   desc="Biri yapay zekâya senin gibi bir işletme sorduğunda adın cevapta geçiyor mu? Recla ölçer ve önünde duranı sırasıyla gösterir. İlk adım ücretsiz teşhis.",
+   ogt="Adın yapay zekâ cevaplarında var mı? · Recla"),
  "yatirimci.html": dict(
    url="https://recla.app/yatirimci", robots="noindex,nofollow",
    # K51 (ders kararı 27 Eyl): başlıkta robot sayısı yok; kalıp "Yatırımcı sayfası · üç adım, ölçülen sayılar" (adım sayısı ROL'den).
@@ -180,7 +181,7 @@ def bas(uretenler=None, hedef=None):
             d = son_isle_yatirimci(d, ad); css_kapisi(d, ad); hareket_kapisi(d, ad); karne_sayfa_kapisi(d, ad); kunye_kapisi(d, ad); terim_kapisi(d, ad); k51_kapisi(d, ad)
         basim.append((ad, d, olu_once))
     for ad, d, olu_once in basim:
-        (hedef/ad).write_text(d,encoding="utf-8")
+        _y = K22.yol(hedef, ad); _y.parent.mkdir(parents=True, exist_ok=True); _y.write_text(d,encoding="utf-8")   # KA22: eski ana sayfa + yatırımcı old/'a (kökteki yeni sayfa ezilmez)
         kaynak=len(re.findall(r'(?i)kampüs|TRW|Real World|Dojo|cheatsheet|puzzle', d.split("</style>",1)[1]))
         print("%-15s %7d bayt · çip %3d · i18n %3d · ld+json %d · sızıntı %d · ölü CSS sınıfı %d → 0" % (
           ad, len(d), d.count('<code class="k"'), d.count('data-i18n='),

@@ -11,9 +11,10 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (y) => readFileSync(path.join(KOK, y), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Yeni(y)), 'utf8');
 const DOSYA = 'timeturk/index.html';
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
 const KAYIT = path.join(OLCUM_KOK, 'Bilinc', 'recla', 'musteriler', 'timeturk.md');
@@ -55,7 +56,7 @@ function coz(cfg, dosyalar, yol) {
       else if ((m = y.match(/^\/(.*)\.html\/?$/))) s = { durum: 308, konum: '/' + m[1] };
     }
     if (!s && cfg.trailingSlash === false) { const m = y.match(/^\/(.*)\/$/); if (m) s = { durum: 308, konum: '/' + m[1] }; }
-    if (!s) for (const r of cfg.redirects || []) { const p = eslestir(r.source, y); if (p) { s = { durum: durumu(r), konum: doldur(r.destination, p) }; break; } }
+    if (!s) for (const r of cfg.redirects || []) { if (r.has && !r.has.every((h) => h.type === 'host' && h.value === 'recla.app')) continue; /* KA22 V4: www → kök kuralı recla.app'e uygulanmaz */ const p = eslestir(r.source, y); if (p) { s = { durum: durumu(r), konum: doldur(r.destination, p) }; break; } }
     if (!s) { const d = dosya(dosyalar, y); if (d) return { durum: 200, dosya: d }; }
     if (!s) for (const r of cfg.rewrites || []) { const p = eslestir(r.source, y); if (p) { const d2 = dosya(dosyalar, doldur(r.destination, p)); if (d2) return { durum: 200, dosya: d2 }; } }
     if (!s) return { durum: 404 };
@@ -66,7 +67,7 @@ function coz(cfg, dosyalar, yol) {
 function yayin() {
   const out = new Set();
   const gez = (rel) => {
-    const tam = path.join(KOK, rel);
+    const tam = path.join(KOK, k22Yeni(rel));
     if (statSync(tam).isDirectory()) { for (const a of readdirSync(tam)) gez(path.join(rel, a)); return; }
     out.add(rel.split(path.sep).join('/'));
   };
@@ -93,7 +94,7 @@ function sorunlar({ cfg, dosyalar, metin }) {
   if ((h.match(/<h1[\s>]/g) || []).length !== 1) s.push('h1 sayısı');
   const govde = h.split('</head>')[1] || '';
   const hrefler = [...govde.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
-  const cta = [...govde.matchAll(/class="cta"/g)].length;
+  const cta = [...govde.matchAll(/class="pill"/g)].length - [...govde.matchAll(/class="cta"/g)].length; // S12-2: tek düğme ortak .pill, .cta 0
   if (cta !== 1 || hrefler.length !== 1 || !hrefler[0].startsWith('mailto:hello@recla.app?')) s.push(`tek CTA (cta ${cta}, bağlantı ${hrefler.length})`);
   const g = katla(gorunen(govde) + ' ' + decodeURIComponent(hrefler.join(' ')));
   if (FIYAT.test(g)) s.push(`fiyat sözü: ${g.match(FIYAT)[0]}`);
@@ -115,7 +116,7 @@ const depo = () => {
 
 test('yeşil: /timeturk 200 · noindex,nofollow · tek h1 · tek CTA · fiyat · e-posta · telefon · em dash · iç yol 0 · bağlantısız', () => {
   const d = depo();
-  assert.ok(d.dosyalar.size > 50 && d.dosyalar.has('robots.html'), `yayın taraması tutmadı (${d.dosyalar.size})`);
+  assert.ok(d.dosyalar.size > 50 && d.dosyalar.has('robots/index.html'), `yayın taraması tutmadı (${d.dosyalar.size})`);
   assert.deepEqual(sorunlar(d), []);
 });
 
@@ -157,16 +158,9 @@ test('müşteri kaydındaki kişi adı ve telefon sayfada 0 (kural: karar verici
 });
 
 test('üretici: kur_timeturk --sina kırmızı/yeşil geçer', { skip: !GIRDI_VAR && 'ölçüm kaydı yok' }, () => {
-  const r = spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'kur_timeturk.py'), '--sina'], { encoding: 'utf8' });
+  const r = spawnSync('python3', [path.join(KOK, k22Eski('tools'), 'kur', 'kur_timeturk.py'), '--sina'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /kırmızı (\d+)\/\1 yakalandı · yeşil 0 hata/);
 });
 
-test('/timeturk taze basıma bayt eşit', { skip: !GIRDI_VAR && 'ölçüm kaydı yok' }, () => {
-  const t = mkdtempSync(path.join(os.tmpdir(), 'timeturk-'));
-  try {
-    const r = spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'kur_timeturk.py')], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.equal(readFileSync(path.join(t, DOSYA), 'utf8'), oku(DOSYA));
-  } finally { rmSync(t, { recursive: true, force: true }); }
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/timeturk-taze-basim.test.mjs · ESLEME.md)

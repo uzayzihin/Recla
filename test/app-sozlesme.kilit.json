@@ -7,6 +7,7 @@
     "chat_messages",
     "chat_sessions",
     "daily_counters",
+    "events",
     "leads",
     "messages",
     "offers",
@@ -14,6 +15,8 @@
     "upgrade_requests"
   ],
   "rpc": [
+    "app_robot_hareket_oku",
+    "kaynak_izi_oku",
     "motor_kurallari",
     "onay_ayari_oku",
     "onay_ayari_yaz",
@@ -70,6 +73,7 @@
     "recla-convos-panel",
     "recla-inbound-",
     "recla-inflight-",
+    "recla-kaynak-izi",
     "recla-msgs"
   ]
 }

@@ -1,0 +1,36 @@
+/* PB v2 (fiş 20260928-2234) · /pb uygulama katmanı · YALNIZ PROTOTİP
+   Düz zemin: uygulama değişkenleri site ile AYNI ölçülmüş token setine bağlanır (pb2_katman.src.css başındaki ölçüm).
+   PB vurgusu korunur: ana eylem yeşil ışık · onay kapısı turuncu çizgi · MONEY IN kesik ödül yolu. Palet anahtarı ezmesin diye !important. */
+:root[data-pb][data-zemin="duz"]{--bg:#F9F9F7!important;--kart:#FFFFFF!important;--kart2:#F0EFEC!important;--balon:#F0EFEC!important;--etiket:#0B0B0B!important;--etiket2:#6E6D68!important;--etiket3:rgba(11,11,11,.42)!important;--ayrac:#E6E6E6!important;--dolgu:#F0EFEC!important;--dolgu2:#EDEDEC!important;--bar:rgba(249,249,247,.86)!important;--basili:rgba(11,11,11,.06)!important;--sahne:#F9F9F7!important;--kirmizi:#34C759!important;--vurgu:#34C759!important;--yesil:#34C759!important;--cta-yazi:#0B0B0A!important;--kirmizi-metin:#0B0B0B!important;--kirmizi-ton:rgba(52,199,89,.14)!important;--kirmizi-golge:rgba(52,199,89,.28)!important;--avatar-ust:#F0EFEC!important;--ikincil:#F0EFEC!important;--ikincil-yazi:#0B0B0B!important;--ikincil-metin:#0B0B0B!important;--pb-kapi:#E07A57;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-pb][data-zemin="duz"]:not([data-theme="light"]){--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#97958D!important;--etiket3:rgba(240,239,236,.4)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#434343!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#151515!important;--kirmizi-metin:#F0EFEC!important;--avatar-ust:#323232!important;--ikincil:#323232!important;--ikincil-yazi:#F0EFEC!important;--ikincil-metin:#F0EFEC!important;color-scheme:dark}}
+:root[data-pb][data-zemin="duz"][data-theme="dark"]{--bg:#151515!important;--kart:#20201F!important;--kart2:#262626!important;--balon:#323232!important;--etiket:#F0EFEC!important;--etiket2:#97958D!important;--etiket3:rgba(240,239,236,.4)!important;--ayrac:#363635!important;--dolgu:#323232!important;--dolgu2:#434343!important;--bar:rgba(21,21,21,.86)!important;--basili:rgba(240,239,236,.08)!important;--sahne:#151515!important;--kirmizi-metin:#F0EFEC!important;--avatar-ust:#323232!important;--ikincil:#323232!important;--ikincil-yazi:#F0EFEC!important;--ikincil-metin:#F0EFEC!important;color-scheme:dark}
+:root[data-pb][data-zemin="duz"] body{background:var(--bg)}
+:root[data-pb][data-zemin="duz"] .gonder2,:root[data-pb][data-zemin="duz"] .gonder.hazir,:root[data-pb][data-zemin="duz"] .dg.birincil{color:var(--cta-yazi)!important}
+/* Claude iPhone yazma kutusu biçimi: büyük yuvarlak kutu, gölgesiz, yuvarlak düğmeler */
+:root[data-pb][data-zemin="duz"] .ana-yazim .kutu{border-radius:26px;box-shadow:none;border:1px solid var(--ayrac)}
+:root[data-pb] .taslak,:root[data-pb] .eylem-kart{box-shadow:inset 3px 0 0 var(--pb-kapi,#E07A57)}
+:root[data-pb] .para{outline:1.5px dashed rgba(52,199,89,.55);outline-offset:-1.5px}
+/* + · sistem hapı · (kilit alt satıra) · mikrofon · gönder */
+:root[data-pb] .ana-yazim .alt-sat{display:grid;grid-template-columns:44px minmax(0,max-content) 1fr 44px 44px;column-gap:8px;row-gap:6px}
+:root[data-pb] .ana-yazim .alt-sat>:first-child{grid-column:1;grid-row:1}
+:root[data-pb] .ana-yazim .alt-sat .pb2-hap{grid-column:2;grid-row:1}
+:root[data-pb] .ana-yazim .alt-sat .kilit{grid-column:1/-1;grid-row:2}
+:root[data-pb] .ana-yazim .alt-sat .yuvarlak[aria-label="Sesle yaz"]{grid-column:4;grid-row:1}
+:root[data-pb] .ana-yazim .alt-sat .gonder2{grid-column:5;grid-row:1}
+.pb2-hap{min-width:0;max-width:100%;height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--dolgu);color:var(--etiket);font:inherit;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.pb2-iz{margin:0;font-size:13px;line-height:1.35;color:var(--etiket2);overflow-wrap:anywhere}
+.pb2-iz b{color:var(--etiket);font-weight:600}
+.pb2-iz code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;font-size:12px}
+.konusma .pb2-iz{padding:4px 16px 0}
+.pb2-tabaka .liste{border-radius:18px;flex:none}
+:root[data-pb][data-zemin="duz"] .tabaka{background:var(--bg)}
+.pb2-sis .orta span:first-child{font-size:17px}
+.pb2-tik{width:22px;height:22px;flex:none;color:var(--etiket);stroke-width:2.4}
+.pb2-tik-yer{width:22px;flex:none}
+.pb2-ik{width:24px;height:24px;flex:none;stroke-width:1.8}
+.pb2-seridi{display:flex;gap:10px}
+.pb2-kare{width:104px;height:104px;border-radius:18px;background:var(--kart);border:1px solid var(--ayrac);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--etiket);font:inherit;font-size:15px;flex:none}
+.pb2-kare .i{width:26px;height:26px;stroke-width:1.8}
+.pb2-bos{flex:1;width:auto;border-style:dashed;color:var(--etiket2);text-align:center;padding:8px}
+.pb2-bos small{font-size:12px}
+@media (prefers-reduced-motion:reduce){:root[data-pb] *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}

@@ -11,9 +11,9 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, k22Eski(f)), 'utf8');
 const require = createRequire(import.meta.url);
-const C = require(path.join(KOK, 'tools/robot/canli/canli.js'));
+const C = require(path.join(KOK, k22Eski('tools/robot/canli/canli.js')));
 const SAYFA = oku('robots.html');
 const KALICI = JSON.parse(oku('robots/kalici.json'));
 const PANO = JSON.parse(oku('robots/pano.json'));
@@ -28,8 +28,11 @@ const bolum = () => {
 // Denetçi #119 E1: gövde + her ek ("şefinin" dahil); şeffaf · şefkat · şeftali hariç
 const SEF = /(?<![\p{L}\p{N}_])[Şş](?:ef|EF)(?![fFkKtT])[\p{L}]*/u;
 
+// K10 (onarım 2): yayından çekilen robot günlükleri (kur_pb_v2_site.YAYINDAN_CEKILEN'deki /robots/<yol>/log)
+const CEKILEN = new Set(['olcum']);
+
 test('sayfa_test.py: kırmızı örnekler (sahte canlılık · maskesiz alan · kaynaksız sayı · kart kümesi · günlük beyaz listesi)', () => {
-  const r = spawnSync('python3', [path.join(KOK, 'tools/robot/sayfa_test.py')], { cwd: KOK, encoding: 'utf8' });
+  const r = spawnSync('python3', [path.join(KOK, k22Eski('tools/robot/sayfa_test.py'))], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
@@ -51,7 +54,9 @@ test('18 kart × 6 alan; kart kümesi = kalici.json; her alanın kaynağı yanı
       ['ne_yapar', 'kaynak_izi', 'ne_olctu', 'ne_ogrendi', 'sonraki_adim', 'log'], yol);
     const dd = [...a.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((x) => x[1]);
     for (const d of dd.slice(0, 5)) assert.match(d, /<small>/, `${yol}: alanın ölçüm/kaynak satırı yok`);
-    assert.match(dd[5], new RegExp(`href="/robots/${yol}/log"`), `${yol}: log bağlantısı`);
+    // K10 (onarım 2 · fabrika 4 Eki): yayından çekilen günlüğe (0 koşu) bağ yok; metin kalır
+    if (CEKILEN.has(yol)) assert.doesNotMatch(dd[5], new RegExp(`href="/robots/${yol}/log"`), `${yol}: çekilen günlüğe bağ`);
+    else assert.match(dd[5], new RegExp(`href="/robots/${yol}/log"`), `${yol}: log bağlantısı`);
   }
 });
 
@@ -59,13 +64,16 @@ test('/robots/<rol>/log 18/18: dosya var, sitemap\'te, tek h1; site ve satış g
   const sm = oku('sitemap.xml');
   for (const r of KALICI.robotlar) {
     const f = `robots/${r.yol}/log/index.html`;
-    assert.ok(existsSync(path.join(KOK, f)), f);
-    assert.ok(sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap: ${f}`);
+    assert.ok(existsSync(path.join(KOK, k22Eski(f))), f);
     const d = oku(f);
+    if (CEKILEN.has(r.yol)) {   // K10: dosya kalır, sitemap'te yok, noindex
+      assert.ok(!sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap'te çekilen: ${f}`);
+      assert.ok(d.includes('<meta name="robots" content="noindex">'), `${f}: noindex yok`);
+    } else assert.ok(sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap: ${f}`);
     assert.equal((d.match(/<h1/g) || []).length, 1, f);
     assert.ok(d.includes('id="kalici-kosular"'), `${f}: kalıcı koşu bölümü yok`);
     assert.equal((d.match(/<details class="kkosu"/g) || []).length, r.kosu.toplam, `${f}: koşu sayısı`);
-    assert.ok(existsSync(path.join(KOK, `robots/${r.yol}/kosular.json`)), `${r.yol}/kosular.json`);
+    assert.ok(existsSync(path.join(KOK, k22Eski(`robots/${r.yol}/kosular.json`))), `${r.yol}/kosular.json`);
   }
 });
 
@@ -78,7 +86,8 @@ test('tepe pano: her sayının kutusunda ölçüm anı (ISO) + kaynak kodu + gö
     const o = oz.match(/data-olcum="(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d)"/);
     assert.ok(o && /data-kaynak="[a-z_]+"/.test(oz), `kaynaksız sayı: ${oz}`);
     assert.ok(ic.includes(`<time datetime="${o[1]}"`), 'görünür ölçüm saati yok');
-    assert.match(ic, /<b[^>]*>(████|[\d.]+)<\/b>/);
+    // onarım 1 B29 (METIN-SONUC §5 c-10): ölçülemeyen değer okura maske değil «ölçülmedi» (eski basım ████ da tanınır)
+    assert.match(ic, /<b[^>]*>(████|[\d.]+|<span[^>]*>ölçülmedi<\/span>)<\/b>/);
   }
   // sayılar basılı JSON'la birebir
   const ks = PANO.nabiz.kosan.sayim;
@@ -194,6 +203,7 @@ test('ücretsiz ilk iş yok (kullanıcı 29 Eyl 19:1x): /robots ücretsiz keşif
 // Kullanıcı 29 Eyl 20:4x: "Bak 0 ajan diyor, ajanı gectim robotlar var sistemler var araclar var oturumlar var backgroud tasklar var
 // molyarlarca hareket geceklestiriyor recla, ama 0 yaziyor orda." Dakikalık canlı satır (/robots/anlik.json) sahte DOM'da koşar.
 import vm from 'node:vm';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 // Onarım O3 (fiş 20260930-0804): oturum ve asistan sınıfları bu satırda sayılmaz; /robots'ta pano kutusuna işaret, /robots/hareket'te
 // aynı uçtan (/robots/canli.json, tanım 2) tek tanımın sayısı.
 const CANLI = () => ({ kosan: { olcum: Date.now() - 5000, tanim: 2, sayim: { lider: 1, cip: 0, diger: 0, is_akisi: 2, alt_ajan: 0, onay: 1 } } });
@@ -228,7 +238,7 @@ test('canlı satır: iş akışı koşarken "yok" demez; taze ölçüm "şu an",
       : /^Şu an koşan \(ölçüm 40 sn önce\): 3 oturum ve asistan robotu \(tek tanım, \/robots panosu, ölçüm \d+ sn önce\) · 15 açık otomasyon akışı · 2 zamanlı iş · 5 sağlıklı servis ucu · 54 süreç/, f);
     assert.ok(!/\d+ oturum · \d+ iş akışı ajanı/.test(taze), `${f}: KIRMIZI: ikinci 'koşan' tanımı (anlik.json oturum sayısı) geri geldi`);
     assert.ok(!/yok/.test(taze.split(' · ölçülen 0')[0]), `${f}: KIRMIZI: koşan varken "yok" dendi`);
-    assert.match(taze, /ölçülen 0: masaüstü oturumu, başsız robot, denetçi · ölçülemedi \(████\): açık sekme/);
+    assert.match(taze, /ölçülen 0: masaüstü oturumu, kendi başına çalışan robot, denetçi · ölçülemedi \(████\): açık sekme/);
     assert.match(taze, /ondan önceki 60 sn: 14 araç çağrısı, 11 model yanıtı, 1,44 milyon jeton\./);
     const bayat = await anlikSatiri(f, anlik(1800));
     assert.match(bayat, /^Koşanların son ölçümü \(30 dk önce\)/, `${f}: KIRMIZI: 30 dk eski ölçüm "şu an" dendi`);

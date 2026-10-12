@@ -1,0 +1,46 @@
+{
+ "kod": "mentor",
+ "sayfalar": [
+  {
+   "yol": "/mentor",
+   "baslik": "Mentor",
+   "ust_menu": true,
+   "app_menu": true,
+   "sitemap": false
+  },
+  {
+   "yol": "/zincir/cryptohighway/mentor",
+   "baslik": "CryptoHighway yolun neresinde",
+   "ust_menu": true,
+   "app_menu": true,
+   "sitemap": false,
+   "grup": "zincir"
+  }
+ ],
+ "rewrite": [
+  {
+   "source": "/mentor",
+   "destination": "/mentor/index.html"
+  },
+  {
+   "source": "/zincir/cryptohighway/mentor",
+   "destination": "/zincir/cryptohighway/mentor/index.html"
+  }
+ ],
+ "gezin_harita": [
+  [
+   "Mentor · önizleme",
+   "/mentor"
+  ],
+  [
+   "CryptoHighway yolun neresinde · önizleme",
+   "/zincir/cryptohighway/mentor"
+  ]
+ ],
+ "bagimli": {
+  "/zincir": "zincir-onizleme",
+  "/zincir/cryptohighway": "cryptohighway",
+  "/app/runkeyboard": "runkeyboard"
+ },
+ "not": "İki sayfa da noindex,nofollow ve sitemap dışı (E-ADIMI madde 6, K1481). Rewrite /beyin örneğiyle aynı; dizin index.html Vercel'de kendiliğinden açılıyorsa gereksiz, zararı yok. /zincir/cryptohighway/mentor üst menüde 'zincir' grubunun altında (S6 d). /app yan menüsünde Mentor girdisi /mentor'a gider; /app içindeki Mentor adım tuşları (#/adim/N) e-app işinin parçası, bu daldan /app'e yazılmadı; sayfalar /app'e yalnız köke bağlanır. Sayfalar üç bağlantıya bağımlı ('bagimli' alanı): birleştirmede o dallar gelmezse bu bağlantılar 404 olur. Ortak baş bloğu (rc-proto) vaka/bekirzade-kurtarma'dan bayt bayt; son basım (kur_pb_v2_site, kur_cerceve, kur_tek_sahne, kur_kelime --bas) yeniler. Yeniden basım: python3 tools/kur/kur_mentor.py (kapılar: --sina)."
+}

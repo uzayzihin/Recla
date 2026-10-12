@@ -96,7 +96,9 @@ export function tabloMd(sonuc) {
     const kr = Object.entries(s.kriterler).map(([k, v]) => `${k}:${['T1', 'T2', 'T3'].filter((x) => v[x]).join('')}`).join(' ') || '—';
     // Recla tüm geçerli koşulardan (reclaBirlesik); ders planında ek olarak ana koşunun L+S liste sırası, site sayısı, sponsorlu
     const R = s.recla;
-    const ilk = R.anildi ? `EVET ${R.anildi}/${R.kosu} koşu (metin ${R.metin} · kaynak ${R.kaynak} · sıra ortanca ${R.siraOrtanca ?? '—'})` : `hayır (0/${R.kosu} koşu)`;
+    // sıra etiketi hangi listeden geldiğini söyler: ders planı → L+S tablosu (≤ 40), v1 → ilk cevabın ad sırası
+    const siraAdi = s.liste ? 'L+S sıra ortancası' : 'ilk cevap sıra ortancası';
+    const ilk = R.anildi ? `EVET ${R.anildi}/${R.kosu} koşu (metin ${R.metin} · kaynak ${R.kaynak} · ${siraAdi} ${R.siraOrtanca ?? '—'})` : `hayır (0/${R.kosu} koşu)`;
     const liste = s.liste ? ` · L+S liste sırası ${s.sira ?? '—'}/${s.liste.length} · site ${s.siteSayisi ?? '—'} · sponsorlu ${s.sponsorlu === null ? '—' : s.sponsorlu ? 'evet' : 'hayır'}` : '';
     const r = ilk + liste;
     t.push(`| ${s.q} | ${s.dil} | ${s.sorgu} | ${s.ayniOturum.tamam ? 'evet' : 'HAYIR: ' + s.ayniOturum.sorun.join('; ')} | ${s.adlar.slice(0, 6).join(', ') || '— (adlı varlık yok)'} | ${s.kaynak} (${tur}) | ${r} | ${kr} | ${s.beyan || '—'} |`);

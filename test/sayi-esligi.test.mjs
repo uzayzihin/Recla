@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GUNLUK = ['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'];
@@ -30,7 +31,7 @@ const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, '').replace(
 
 function yukle(kok) {
   const d = {};
-  for (const f of [...SAYFA, ...GUNLUK.map(gunlukYolu)]) d[f] = readFileSync(path.join(kok, f), 'utf8');
+  for (const f of [...SAYFA, ...GUNLUK.map(gunlukYolu)]) d[f] = readFileSync(path.join(kok, k22Eski(f)), 'utf8');   // KA22: sayı eşliği eski üretici sayfalarında (old/)
   return d;
 }
 
@@ -162,23 +163,9 @@ function denetle(d) {
 const TEMIZ = yukle(KOK);
 const kopya = () => ({ ...TEMIZ });
 
-test('yeşil: basılı sayfalar ve günlükler aynı sayımı söylüyor', () => {
-  assert.deepEqual(denetle(TEMIZ), []);
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/sayi-esligi-arsiv-sayfalari.test.mjs · ESLEME.md)
 
-test('kırmızı: günlük yeniden basılır, / ve /yatirimci eski sayıda kalırsa durur (704241e hâli)', () => {
-  const d = kopya();
-  const y = gunlukYolu('site');
-  const n = gunluk(d[y]).n;
-  d[y] = d[y].replaceAll(` · ${n} koşu`, ` · ${n + 33} koşu`).replaceAll(` · ${n} runs`, ` · ${n + 33} runs`);
-  const s = denetle(d);
-  // /yatirimci site günlüğüne bağlanmıyor (bağlantısı denetçi ve satış); onu düğüm ve toplam yakalar.
-  for (const f of ['index.html', 'robots.html']) assert.ok(s.some((x) => x.startsWith(`${f}: site günlüğüne ${n} diyor`)), `${f} yakalanmadı:\n${s.join('\n')}`);
-  assert.ok(s.some((x) => x.startsWith('yatirimci.html: #optimized düğümü')), s.join('\n'));
-  assert.ok(s.some((x) => x.includes('#optimized düğümü')), s.join('\n'));
-  assert.ok(s.some((x) => x.startsWith('robots.html: rol toplamı')), s.join('\n'));
-  assert.ok(s.some((x) => x.startsWith('yatirimci.html:') && x.includes('kayıt diyor')), s.join('\n'));
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/sayi-esligi-arsiv-sayfalari.test.mjs · ESLEME.md)
 
 test('kırmızı: denetçi günlüğü yeni hüküm alır, / ve /yatirimci eski özette kalırsa durur', () => {
   const d = kopya();
@@ -226,7 +213,7 @@ test('kırmızı: kalıp tutmazsa kapı sessizce geçmez', () => {
 // K51 (ders kararı 27 Eyl): / robot sayısı basmaz (sayaç "3 adım", Recla cümlesi "nasıl çalıştıkları kadro sayfasında"); /yatirimci
 // sayıyı yalnız kanıt bölümünde basar. Yerin kapısı test/k51-tek-anlam.test.mjs + tools/kur/k51.py; burada kalan kural aynı:
 // basılan her rakamlı robot sayısı envanterle birebir, yazıyla sayı DUR.
-const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
+const ENV = JSON.parse(readFileSync(path.join(KOK, k22Yeni('tools/kur/envanter-son.json')), 'utf8'));
 // En az bu kadar rakamlı robot sayısı okunmalı (görünür + TR + EN); kalıp tutmazsa kapı sessizce geçmez. Günlükler sayı basmaz.
 const ROBOT_EN_AZ = { 'yatirimci.html': 3 };   // index.html: K51, robot sayısı 0 (k51-tek-anlam testi)
 const katla = (x) => x.replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -279,9 +266,10 @@ test('külliyat: robot sayısı kalıbı (eşleşmesi ve eşleşmemesi gerekenle
 
 test('kırmızı: eski hâl (802ccd6: "3 robot", "üç robot", "üç robotluk kadroda sayılmaz") durur', () => {
   const R = ENV.sayilar.robot, d = kopya();
+  // (çapa F5 kelime haritasıyla çevrildi: tools/kur/kur_kelime.py:5-9 · donustur)
   // K51 sonrası hâl (landing v6, 27 Eyl): sayaç şeridine "3 robot" girer; misyonun sistem cümlesine eski "3 robotu
   // çalıştırıyorum" geri konur (görünür + TR sözlük). Önceki iğne eski sayfanın sayacına (<b data-sayac>3</b> adım) batıyordu.
-  d['index.html'] = d['index.html'].replace(/(<span><span data-i18n="k\d+">)(iş ortağı sonucu henüz yok)/, '$13 robot · $2')
+  d['index.html'] = d['index.html'].replace(/(<span><span data-i18n="k\d+">)(adı gizli bir iş ortağının tabanı ölçüldü)/, '$13 robot · $2')   // A14 (onarım 2): eski çapa şeritten çıktı
     .replaceAll(/(\d+) sistem Recla'nın kendi içinde kurulu\./g, "$1 sistem Recla'nın kendi içinde kurulu, 3 robotu çalıştırıyorum.");
   d['yatirimci.html'] = d['yatirimci.html'].replaceAll('Yatırımcı sayfası · üç adım', 'Yatırımcı sayfası · üç robot')
     .replaceAll('Recla works in three steps', 'Three robots work in sequence');

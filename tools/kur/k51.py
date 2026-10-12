@@ -85,17 +85,30 @@ def _yorumsuz(doc):
     return re.sub(r"(?s)/\*.*?\*/", " ", doc)
 
 _OZNITELIK = re.compile(r"""\s(?:content|aria-label|title|alt|placeholder)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+def _tembel(doc):
+    """KA22: sayfanın tembel sözlüğü (/_dil/<özet>.js = [TR, EN]); dil düğmesi metni oradan basar, kapı da oradan okur."""
+    tr, en = {}, {}
+    for oz in dict.fromkeys(re.findall(r"/_dil/([0-9a-f]{10})\.js", doc)):
+        f = KOK/"_dil"/("%s.js" % oz)
+        if f.exists():
+            t = f.read_text(encoding="utf-8")
+            a, b = json.loads(t[t.index("=[") + 1:t.rindex("]") + 1])
+            tr.update(a); en.update(b)
+    return tr, en
+
 def metin(doc):
     """Kapının taradığı katlanmış metin: yorumsuz kaynak, etiketler boşluk, sözlük kaçışı (\\") çözülür; ziyaretçiye basılan
-    öznitelikler (meta content, aria-label, title, alt, placeholder) eklenir."""
+    öznitelikler (meta content, aria-label, title, alt, placeholder) eklenir · KA22: tembel sözlüğün TR/EN değerleri de."""
     y = _yorumsuz(doc)
     oz = [a or b for a, b in _OZNITELIK.findall(y)]
-    return katla(re.sub(r"<[^>]+>", " ", y.replace('\\"', '"')) + " \n " + " \n ".join(oz))
+    tr, en = _tembel(doc)
+    soz = [v for v in list(tr.values()) + list(en.values()) if isinstance(v, str)]
+    return katla(re.sub(r"<[^>]+>", " ", y.replace('\\"', '"') + " \n " + " \n ".join(soz)) + " \n " + " \n ".join(oz))
 
 def _sozluk(doc):
     m = re.search(r"var TR=(\{.*?\}), EN=(\{.*?\});", doc, re.S)
     if not m:
-        return {}, {}
+        return _tembel(doc)
     try:
         return json.loads(m.group(1)), json.loads(m.group(2))
     except ValueError:
@@ -575,9 +588,10 @@ def sina():
     return out
 
 def varsayilan_dosyalar():
-    kume = ["index.html", "yatirimci.html", "hakkimizda.html", "llms.txt", "robots.html", "robots/kadro/index.html"]
-    kume += sorted(p.relative_to(KOK).as_posix() for p in (KOK/"cevap").glob("*.html"))
-    kume += ["cevaplar.html", "vaka/recla-geo/index.html"]
+    # KA22: canlı (magician) sayfa yolları; eski adlar old/ arşivinde (yayında noindex) ve bu kapının kapsamı dışında
+    kume = ["index.html", "yatirimci/index.html", "hakkimizda/index.html", "llms.txt", "robots/index.html", "robots/kadro/index.html"]
+    kume += sorted(p.relative_to(KOK).as_posix() for p in (KOK/"cevap").glob("*/index.html"))
+    kume += ["cevaplar/index.html", "vaka/recla-geo/index.html"]
     return [k for k in kume if (KOK/k).exists()]
 
 if __name__ == "__main__":

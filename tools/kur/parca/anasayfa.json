@@ -1,0 +1,44 @@
+{
+ "kod": "anasayfa",
+ "sayfalar": [
+  {
+   "yol": "/",
+   "baslik": "Adın yapay zekâ cevaplarında var mı? Ücretsiz teşhis · Recla",
+   "ust_menu": false,
+   "app_menu": false,
+   "sitemap": true
+  }
+ ],
+ "rewrite": [],
+ "istek": [
+  {
+   "ne": "üst menü çekmecesine tek birincil çağrı",
+   "metin_tr": "On beş dakikalık alıcı kaçağı teşhisini al",
+   "metin_en": "Get the fifteen-minute buyer-leak diagnosis",
+   "hedef": "/#teshis-formu",
+   "yer": "çekmecede 3. öğe (S15 sırası korunur: 1 Giriş recla.app/app · 2 GEO robotu)",
+   "neden": "E-ADIMI madde 3: aynı çağrı üst menüde, ilk ekranda ve sayfa sonunda (Strategic Marketing · rJ8kjd5C ASR:211 · AI Automation · qfuuvKcC ASR:88 · oPSArTDh vtt:65)"
+  },
+  {
+   "ne": "son basım sırası",
+   "metin_tr": "python3 tools/kur/kur_anasayfa_e.py EN SON adım (kur_kelime --bas'tan sonra); ardından --sina",
+   "neden": "ortak katmanlar (pb2-site-js, ipucu, görsel katman) index.html'e yorumlu blok basar; GİZLİLİK süzgeci en son koşmalı. Yama tekrar koşturulabilir (ikinci koşu değişen 0)"
+  },
+  {
+   "ne": "ortak üst çubuk renkleri PPB dışı",
+   "metin_tr": "tools/kur/pb2_site.src.css: koyu --pb2-yuvarlak #303030 · --pb2-yuvarlak-kenar #3A3A39 · --pb2-golge rgba(0,0,0,a) → izin kümesinde değil (menü tuşu, hesap yuvarlağı); bütün site sayfalarında aynı",
+   "neden": "PARALEL-E kural 5; ana sayfa sahibi değiştirmez (ortak dosya)"
+  },
+  {
+   "ne": "GİZLİLİK süzgeci ortak üreticilere",
+   "metin_tr": "pb2_site.src.js iki iç not yorumu ana sayfada da kalıyor (kimlikli blok, kur_ppb --sina bayt eşitliği yüzünden ana sayfa süzmez): '// C2 onarım 1 · Y4: … (28 Eyl 04:55)' · '// ONARIM 2 · S15: …'. Kaynakta silinmeli; kur_anasayfa_e.py --sina bunları 'ortak blok iç notu' diye listeler",
+   "neden": "şef 18:1x GİZLİLİK kuralı"
+  },
+  {
+   "ne": "/geo ücret cümlesi ana sayfayla eşit (pzt-sayfalar testi)",
+   "metin_tr": "tools/kur/kur_vaka.py (geo_html) ana sayfanın SSS cümlesini birebir alıntılar: eski 'Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.' → yeni 'Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.' (kur_anasayfa_e.SSS_TR[1]); geo/index.html yeniden basım + test/pzt-sayfalar.test.mjs:144 sabiti aynı cümle. Test '/$/ sayısı' eşitliği de yeni cümleyle sayılır",
+   "neden": "kullanıcı 29 Eyl 'ucretsiz yok artik' + 30 Eyl '5.000 dolar aylık' + şef EK; /geo ana sayfanın sahibinde değil → bu tek yeni kırık bilinçli bağımlılık"
+  }
+ ],
+ "not": "Ana sayfa yalnız E-ADIMI 1 · 2 · 3 · 4 · 17 + şef EK (SSS fiyat cümlesi: kârın %10-20'si, en az 5.000 $/ay) + 29 Eyl 'ücretsiz ilk iş yok' kararı. Üst menü / sitemap / vercel.json'a dokunulmadı. Ayrıntı: SONUC 20261002-E-ANASAYFA-SONUC.md"
+}

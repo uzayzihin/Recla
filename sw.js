@@ -3,23 +3,51 @@
 // freshest shell (no "Cmd+Shift+R / private window" dance after a
 // deploy). Static assets (icons, fonts, manifest) stay cache-first so
 // offline launch still works. Bump CACHE when SHELL contents change.
-// v396: kök (`/`) artık kullanıcı sayfası, uygulama `/app/`e taşındı. Sürüm atlanmazsa
-// eski ziyaretçide v395 önbelleğindeki ESKİ uygulama kabuğu `/` anahtarıyla kalır;
 // activate sırasında eski anahtarlar siliniyor, yeni kök taze gelir.
-// v397: manifest start_url `/app` (SHELL'deki manifest değişti; `/app/` → 308 idi) +
 // güncelleme mesajı yalnız gerçek güncellemede (ilk kurulumda yollanınca Safari'de
 // ilk ziyaret sayfayı kendiliğinden yeniliyordu).
-// v398: SHELL'deki iki dosya değişti: `/icon.svg` "Rc" yazısından harfsiz üçgen işarete
 // döndü (saydam zemin, marka rengi #E93957); manifest'e 192/512 PNG ikonları eklendi, zemin
 // ve tema rengi site zeminine (#F6F4EF) eşitlendi. Sürüm atlanmazsa önbellekten
 // (cache-first) eski ikon sunulmaya devam eder.
-// v399: `/icon.svg` rengi #E93957 → #C85A3A (site vurgusu, başlık üçgeniyle aynı; kullanıcı
-// 28 Eyl 00:0x "logo = yatay üçgen", renk 25 Eyl 19:39 "site vurgusuna dokunma"). Sürüm
 // atlanmazsa önbellekten (cache-first) eski renkli simge sunulur.
-// v400: Onay sistemi (0095): push + notificationclick işleyicileri eklendi (dosya sonu) ve /api/
 // istekleri önbellek dışı (push-anahtar yanıtı cache-first'te donmasın). Sürüm atlanmazsa eski SW push'u işlemez.
-const CACHE = 'recla-shell-v400';
+const CACHE = 'recla-shell-v402';   // KA22 · DKS §AS: beyin-katman.js (hata yalnız loga) eski kopyası geri dönen ziyaretçide kalmasın
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
+// Canlı veri (aynı kökenden .json: /robots/hareket.json, /robots/hareket-tam.json, /beyin/odul.json,
+// /<ad>/hareket.json …) NETWORK-FIRST. Ağ cevabı varsa o döner ve önbellek tazelenir; ağ düşer ya da
+// AG_SURE_MS içinde cevap gelmezse önbellekteki son kopya döner ve ONBELLEK_BASLIK o kopyanın önbelleğe
+// yazıldığı anı (ISO) taşır. Sayfa bu başlığı görünce veriyi canlı saymaz ("çevrimdışı · son okuma …").
+const AG_SURE_MS = 4000;
+const ONBELLEK_BASLIK = 'X-Recla-Onbellek';
+
+function canliVeriMi(url) {
+  return url.origin === self.location.origin && url.pathname.endsWith('.json');
+}
+
+async function onbellegeYaz(req, resp) {
+  const govde = await resp.arrayBuffer();
+  const basliklar = new Headers(resp.headers);
+  basliklar.set(ONBELLEK_BASLIK, new Date().toISOString());
+  const cache = await caches.open(CACHE);
+  await cache.put(req, new Response(govde, { status: resp.status, statusText: resp.statusText, headers: basliklar }));
+}
+
+async function canliVeri(event) {
+  const req = event.request;
+  const ag = fetch(req).then((resp) => {
+    if (resp.ok) event.waitUntil(onbellegeYaz(req, resp.clone()).catch(() => {}));
+    return resp;
+  });
+  let saat;
+  const sure = new Promise((coz) => { saat = setTimeout(coz, AG_SURE_MS, null); });
+  let cevap = null;
+  try { cevap = await Promise.race([ag, sure]); } catch (_) { cevap = null; }
+  clearTimeout(saat);
+  if (cevap) return cevap;
+  const eski = await caches.match(req);
+  if (eski) return eski;
+  return ag;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -109,6 +137,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Canlı veri — network-first, önbellek yalnız ağ yokken (başlıkla işaretli).
+  if (canliVeriMi(url)) {
+    event.respondWith(canliVeri(event));
+    return;
+  }
+
   // Other same-origin shell assets — cache first, network fallback (fast launches).
   event.respondWith(
     caches.match(req).then((cached) => cached || fetch(req).then((resp) => {
@@ -121,9 +155,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// ── Onay sistemi (0095) · v400 ────────────────────────────────────────────
 // Robot dış eylemden önce onay ister; telefona Web Push gelir. Push içeriği bilerek küçük:
-// {id, baslik, govde}; alıcı/metin burada yok, /app/onay/<id> girişten sonra okur (tasarım D12).
 // iOS: her push'ta bildirim GÖSTERİLİR (userVisibleOnly); göstermeyen SW'nin aboneliği iptal edilir
 // (WebKit "Meet Web Push"). Çözülemeyen içerikte bile genel bir bildirim basılır.
 const ONAY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

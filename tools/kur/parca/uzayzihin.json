@@ -1,0 +1,43 @@
+{
+  "kod": "uzayzihin",
+  "sayfalar": [
+    {
+      "yol": "/zincir/uzayzihin",
+      "baslik": "uzayzihin · Yusuf İslam Aydın · The Reader",
+      "ust_menu": true,
+      "app_menu": true,
+      "sitemap": false,
+      "menu_grubu": "Zincir"
+    },
+    {
+      "yol": "/zincir/uzayzihin/hikaye",
+      "baslik": "uzayzihin · Hikâyem",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false,
+      "menu_grubu": "Zincir"
+    },
+    {
+      "yol": "/zincir/uzayzihin/marka/",
+      "baslik": "uzayzihin · marka rengi (ikinci seçenek)",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false,
+      "menu_grubu": "Zincir"
+    }
+  ],
+  "rewrite": [],
+  "bagimli_yollar": [
+    "/zincir",
+    "/zincir/pcssoft",
+    "/zincir/cryptohighway"
+  ],
+  "not": "Klasör + index.html: vercel cleanUrls ile /zincir/uzayzihin · /zincir/uzayzihin/hikaye · /zincir/uzayzihin/marka/ rewrite istemez. Üç sayfa noindex,nofollow; sitemap'e girmez (E-ADIMI madde 6 · K1481). Mevcut /uzayzihin (Recla görünürlük sayfası) değişmedi; ad çakışması yok (madde 9). Şeritteki /zincir · /zincir/pcssoft · /zincir/cryptohighway bağları e-zincir-onizleme · e-pcssoft · e-cryptohighway dallarından gelir; bu dalda yerelde 404 (birleştirmeden sonra ölçülmeli). Renk: varsayılan PPB (A24 · S16); uzayzihin marka rengi (#B01B38 + #202452, ZINCIR-RENK-KARARI · AI Automation · K1832) ikinci seçenek /zincir/uzayzihin/marka/ (seçici yok, ayrı yol). /karsilastirma bloğunu birleştirici 'karsilastirma' alanından basar (şef Onarım 1: karsilastirma/index.html ve tek_kars.src.html'e bu dal yazmaz). Hikâye görünür (şef Onarım 1, kural 7). Gizlilik kapısı: test/zincir-uzayzihin-gizlilik.test.mjs (3 sayfa temiz, kırmızı 12/12). Üst menü: Recla menüsünde 'Zincir' grubu altında (E9 kabul d).",
+  "karsilastirma": {
+    "baslik": "uzayzihin rengi · PPB ↔ marka",
+    "sol": "/zincir/uzayzihin",
+    "sag": "/zincir/uzayzihin/marka/",
+    "soz": "A24 birebir",
+    "ders": "K1832"
+  }
+}

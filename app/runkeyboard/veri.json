@@ -1,0 +1,637 @@
+{
+ "uretildi": "2026-10-02 07:06",
+ "canli_olcum": "2026-10-02 06:59:49",
+ "runkeyboard_app_ayni": true,
+ "kopru": {
+  "bagli": false,
+  "mac_programi_var": false
+ },
+ "turler": [
+  {
+   "ad": "durum",
+   "ne": "koşan iş, bugünkü hareket, harcama göstergesi",
+   "onay": "yok"
+  },
+  {
+   "ad": "dur",
+   "ne": "yeni iş alınmaz; yeniden açmak yalnız bilgisayardan",
+   "onay": "yok"
+  },
+  {
+   "ad": "iş",
+   "ne": "serbest metinli iş isteği, Recla'ya gider",
+   "onay": "dış aksiyon çıkarsa kart"
+  },
+  {
+   "ad": "zincir",
+   "ne": "zincirin hazır işlerinden biri (Z1-Z5)",
+   "onay": "dış aksiyon çıkarsa kart"
+  },
+  {
+   "ad": "onay",
+   "ne": "bekleyen karta karar",
+   "onay": "iki adımlı doğrulama"
+  }
+ ],
+ "siteler": [
+  {
+   "ad": "pcssoft",
+   "etiket": "pcssoft.org"
+  },
+  {
+   "ad": "cryptohighway",
+   "etiket": "cryptohighway.app"
+  },
+  {
+   "ad": "uzayzihin",
+   "etiket": "uzayzihin.com"
+  },
+  {
+   "ad": "recla",
+   "etiket": "recla.app"
+  }
+ ],
+ "halkalar": [
+  {
+   "ad": "sm",
+   "etiket": "Kaynak İzi kararı",
+   "aciklama": "Kaynak İzi: site için verilen kararlar"
+  },
+  {
+   "ad": "c2",
+   "etiket": "Teklif kartı",
+   "aciklama": "işletmenin teklifi, Kaynak İzi'ne göre"
+  },
+  {
+   "ad": "c3",
+   "etiket": "Yeni site",
+   "aciklama": "yeni site, yalnız bu bilgisayarda"
+  },
+  {
+   "ad": "oniz",
+   "etiket": "Önizleme",
+   "aciklama": "herkesin açabildiği deneme adresi"
+  },
+  {
+   "ad": "canli",
+   "etiket": "Canlı",
+   "aciklama": "bugün internette görünen site"
+  }
+ ],
+ "zincir": {
+  "pcssoft": {
+   "sm": {
+    "durum": "tam",
+    "ozet": "kararlar yazıldı, denetçi onayladı",
+    "kanit": [
+     {
+      "ad": "Kararlar",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 03:07",
+     "tur": "sonuç"
+    }
+   },
+   "c2": {
+    "durum": "tam",
+    "ozet": "kart kabul edildi",
+    "kanit": [
+     {
+      "ad": "Teklif kartı",
+      "adres": null
+     },
+     {
+      "ad": "Denetçi hükmü",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 04:00",
+     "tur": "denetim"
+    }
+   },
+   "c3": {
+    "durum": "tam",
+    "ozet": "sayfa kabul edildi; zincir bağları eklendi, yeniden denetimde",
+    "kanit": [
+     {
+      "ad": "Yeni sayfa",
+      "adres": "/zincir/pcssoft"
+     },
+     {
+      "ad": "Denetçi hükmü",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 07:05",
+     "tur": "karar"
+    }
+   },
+   "oniz": {
+    "durum": "yok",
+    "ozet": "açık adres yok; yerel önizleme sayfası hazır ve onaylı",
+    "kanit": [
+     {
+      "ad": "Önizleme sayfası",
+      "adres": "/zincir"
+     },
+     {
+      "ad": "Denetçi hükmü",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 06:34",
+     "tur": "karar"
+    }
+   },
+   "canli": {
+    "durum": "kismen",
+    "ozet": "200 · açılıyor (06:59 ölçümü) · eski sayfa; yeni sayfa yayında değil",
+    "kanit": [
+     {
+      "ad": "Ölçüm kaydı",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 06:59",
+     "tur": "ölçüm"
+    }
+   }
+  },
+  "cryptohighway": {
+   "sm": {
+    "durum": "tam",
+    "ozet": "kararlar yazıldı, denetçi onayladı",
+    "kanit": [
+     {
+      "ad": "Kararlar",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 03:03",
+     "tur": "sonuç"
+    }
+   },
+   "c2": {
+    "durum": "tam",
+    "ozet": "kart kabul edildi",
+    "kanit": [
+     {
+      "ad": "Teklif kartı",
+      "adres": null
+     },
+     {
+      "ad": "Denetçi hükmü",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 04:03",
+     "tur": "denetim"
+    }
+   },
+   "c3": {
+    "durum": "tam",
+    "ozet": "sayfa kabul edildi; zincir bağları eklendi, yeniden denetimde",
+    "kanit": [
+     {
+      "ad": "Yeni sayfa",
+      "adres": "/zincir/cryptohighway"
+     },
+     {
+      "ad": "Denetçi hükmü",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 07:05",
+     "tur": "karar"
+    }
+   },
+   "oniz": {
+    "durum": "yok",
+    "ozet": "açık adres yok; yerel önizleme sayfası hazır ve onaylı",
+    "kanit": [
+     {
+      "ad": "Önizleme sayfası",
+      "adres": "/zincir"
+     },
+     {
+      "ad": "Denetçi hükmü",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 06:34",
+     "tur": "karar"
+    }
+   },
+   "canli": {
+    "durum": "kismen",
+    "ozet": "200 · açılıyor (06:59 ölçümü) · eski sayfa; yeni sayfa yayında değil",
+    "kanit": [
+     {
+      "ad": "Ölçüm kaydı",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 06:59",
+     "tur": "ölçüm"
+    }
+   }
+  },
+  "uzayzihin": {
+   "sm": {
+    "durum": "tam",
+    "ozet": "kararlar yazıldı, denetçi onayladı",
+    "kanit": [
+     {
+      "ad": "Kararlar",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 03:05",
+     "tur": "sonuç"
+    }
+   },
+   "c2": {
+    "durum": "tam",
+    "ozet": "kart kabul edildi",
+    "kanit": [
+     {
+      "ad": "Teklif kartı",
+      "adres": null
+     },
+     {
+      "ad": "Denetçi hükmü",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 05:14",
+     "tur": "karar"
+    }
+   },
+   "c3": {
+    "durum": "tam",
+    "ozet": "sayfa kabul edildi; zincir bağları eklendi, yeniden denetimde",
+    "kanit": [
+     {
+      "ad": "Yeni sayfa",
+      "adres": "/zincir/uzayzihin"
+     },
+     {
+      "ad": "Hikâye sayfası",
+      "adres": "/zincir/uzayzihin/hikaye"
+     },
+     {
+      "ad": "Denetçi hükmü",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 07:05",
+     "tur": "karar"
+    }
+   },
+   "oniz": {
+    "durum": "yok",
+    "ozet": "açık adres yok; yerel önizleme sayfası hazır ve onaylı",
+    "kanit": [
+     {
+      "ad": "Önizleme sayfası",
+      "adres": "/zincir"
+     },
+     {
+      "ad": "Denetçi hükmü",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 06:34",
+     "tur": "karar"
+    }
+   },
+   "canli": {
+    "durum": "yok",
+    "ozet": "200 · açılıyor (06:59 ölçümü) · GoDaddy «Yakında Başlatılacak» sayfası (9 geçiş)",
+    "kanit": [
+     {
+      "ad": "Ölçüm kaydı",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 06:59",
+     "tur": "ölçüm"
+    }
+   }
+  },
+  "recla": {
+   "sm": {
+    "durum": "tam",
+    "ozet": "kararlar yazıldı, denetçi onayladı",
+    "kanit": [
+     {
+      "ad": "Kararlar",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 03:07",
+     "tur": "ölçüm"
+    }
+   },
+   "c2": {
+    "durum": "tam",
+    "ozet": "kart kabul edildi",
+    "kanit": [
+     {
+      "ad": "Teklif kartı",
+      "adres": null
+     },
+     {
+      "ad": "Denetçi hükmü",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 04:03",
+     "tur": "denetim"
+    }
+   },
+   "c3": {
+    "durum": "kismen",
+    "ozet": "yeni site sürüyor; site sayfaları denetimde",
+    "kanit": [
+     {
+      "ad": "Site sayfaları sonucu",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 06:36",
+     "tur": "karar"
+    }
+   },
+   "oniz": {
+    "durum": "kismen",
+    "ozet": "açık adres açılıyor ama 1 Eki 22:44 sürümü; yeni işler dalda",
+    "kanit": [
+     {
+      "ad": "Ölçüm kaydı",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 06:59",
+     "tur": "ölçüm"
+    }
+   },
+   "canli": {
+    "durum": "tam",
+    "ozet": "200 · açılıyor (06:59 ölçümü) · site açık; /app eski sürüm",
+    "kanit": [
+     {
+      "ad": "Ölçüm kaydı",
+      "adres": null
+     }
+    ],
+    "son": {
+     "saat": "2 Eki 06:59",
+     "tur": "ölçüm"
+    }
+   }
+  }
+ },
+ "sayim": {
+  "tam": 12,
+  "kismen": 4,
+  "yok": 4
+ },
+ "tuslar": {
+  "toplam": 24,
+  "sayim": {
+   "pcssoft": {
+    "Evet / hayır": 6,
+    "Kısa bilgi": 2
+   },
+   "cryptohighway": {
+    "Evet / hayır": 5,
+    "Kısa bilgi": 3
+   },
+   "uzayzihin": {
+    "Evet / hayır": 5,
+    "Kısa bilgi": 3
+   }
+  },
+  "adres": "/zincir",
+  "sorular": [
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "Bu yeni sayfa pcssoft.org'a konulsun mu?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Kısa bilgi",
+    "metin": "Sitenin kodu hangi klasörde ve hangi dalda?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Kısa bilgi",
+    "metin": "PCS'nin bugüne kadar en çok ödeyen ve işten en çok fayda gören alıcıları hangi sektörden?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "Sayfadaki iletişim adresi hello@recla.app olarak kalsın mı?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "«Sabit bütçe, sonradan gizli fatura yok» sözünü PCS her projede gerçekten tutuyor mu?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "«Sıfır hata», «ciroya dönüşür», «0,5 saniye» ve «7/24 destek» sözleri canlı siteden de kalksın mı?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "Sayfadaki beş projeden adını yazmamıza izin verdiğin, gerçekten teslim edilmiş bir iş var mı?"
+   },
+   {
+    "site": "pcssoft",
+    "tur": "Evet / hayır",
+    "metin": "PCS'den daha önce iş almış kişilerle kısa bir görüşme yapabilir miyiz?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Evet / hayır",
+    "metin": "Bu yeni sayfa cryptohighway.app'e konulsun mu?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Kısa bilgi",
+    "metin": "Site kodu hangi klasörde ve hangi dalda?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Evet / hayır",
+    "metin": "Kurucu koltuğu bundan sonra yalnız uygulamayı indirene mi verilsin?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Evet / hayır",
+    "metin": "ChatGPT gibi yapay zekâ araçlarının oyunu doğru tanıması için hazırlanan site düzeltmesi yayına alınsın mı?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Evet / hayır",
+    "metin": "Oyunun içindeki satın almalar (Gold, abonelik) sayfada öne çıksın mı?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Evet / hayır",
+    "metin": "İlk kurucularla «oyunu nasıl buldun» diye kısa bir görüşme yapmamıza evet der misin?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Kısa bilgi",
+    "metin": "Gold paketlerinin fiyatı ne, abonelikler aylık mı?"
+   },
+   {
+    "site": "cryptohighway",
+    "tur": "Kısa bilgi",
+    "metin": "«İlk 10.000 kurucu» sınırının gerçek sebebi ne?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Evet / hayır",
+    "metin": "Bu iki sayfa uzayzihin.com'daki «Yakında Başlatılacak» sayfasının yerine konulsun mu?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Kısa bilgi",
+    "metin": "uzayzihin.com için bir kod klasörü var mı; varsa hangi klasörde ve hangi dalda?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Kısa bilgi",
+    "metin": "Hikâyenin eksik bilgileri neler?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Kısa bilgi",
+    "metin": "Seni başkalarından ayıran tek cümle ne?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Evet / hayır",
+    "metin": "Instagram, X ve YouTube profilindeki bağlantıyı uzayzihin.com olarak değiştirir misin?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Evet / hayır",
+    "metin": "Bültene katılana karşılığında ücretsiz bir mini ders verilsin mi?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Evet / hayır",
+    "metin": "«I am The Reader of True Mind Education.» cümlesi ilk ekranda yer alsın mı?"
+   },
+   {
+    "site": "uzayzihin",
+    "tur": "Evet / hayır",
+    "metin": "«3 yıldır her gün video atıyorum» sözü (31 Temmuz 2026) YouTube kanalından mı sayılıyor?"
+   }
+  ]
+ },
+ "kaynak_izi": [
+  {
+   "kampus": "Strategic Marketing",
+   "ad": "LIVE BEGINNER LESSON #15 - GET THEM TO TAKE ACTION NOW",
+   "karar": "Reklam, web sayfası ya da satış sayfasında genelde tek CTA olur; birden fazla seçenek kararsızlık yaratır, dönüşüm düşer."
+  },
+  {
+   "kampus": "Strategic Marketing",
+   "ad": "LIVE BEGINNER LESSON #15 - GET THEM TO TAKE ACTION NOW",
+   "karar": "Aynı CTA sayfa boyunca birkaç kez tekrarlanır: üstte hemen ikna olan için, aşağıda daha çok ikna isteyen için."
+  },
+  {
+   "kampus": "AI Automation",
+   "ad": "Speed To Lead",
+   "karar": "Sitede çağrı (CTA) hem üst menüde hem ilk ekranda var; hangisine basılırsa aynı forma gelinir."
+  },
+  {
+   "kampus": "AI Automation",
+   "ad": "v0 implementation",
+   "karar": "Kurulan iskelet: başlıklı ilk ekran ve birincil çağrı, aynı çağrıyı taşıyan menü, güven bölümü, başarı hikâyesi, ardından ikinci çağrı."
+  },
+  {
+   "kampus": "Strategic Marketing",
+   "ad": "FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)",
+   "karar": "Düğmeye basınca tam olarak ne olacağı söylenir (elden tutarak kapanış)."
+  },
+  {
+   "kampus": "AI Automation",
+   "ad": "AI Inspector That Roasts Any Page",
+   "karar": "'Submit' gibi edilgen düğme metni tıklatmaz; 'Ücretsiz site denetimini şimdi al' gibi bedava değer vaat eden düğme hemen tıklatır."
+  },
+  {
+   "kampus": "AI Automation",
+   "ad": "Proof Stack or Proof Proxy",
+   "karar": "Örnek kurulum yalan söylemez: \"bu kurulu\" değil, \"sizin için kuracağım bu, işte böyle görünür\" denir."
+  },
+  {
+   "kampus": "AI Automation",
+   "ad": "Proof Stack or Proof Proxy",
+   "karar": "Sahte vaka çalışması önerilmez; kurulmamış bir şey kurulmuş gibi gösterilmez."
+  },
+  {
+   "kampus": "AI Automation",
+   "ad": "Deploy Your Subagents Army",
+   "karar": "Uydurma istatistik, yorum, ödül, ortak ya da alıcı markası gösterilmez."
+  },
+  {
+   "kampus": "AI Automation",
+   "ad": "Voice to Invoice Creator",
+   "karar": "Yapay zekânın eklediği demo etiketleri kaldırılır; sahaya satmaya gidilecekse MVP gerçek bir ürün gibi görünmeli ve hissettirmelidir."
+  },
+  {
+   "kampus": "AI Automation",
+   "ad": "Robots & Sitemap",
+   "karar": "Üzerinde çalışılan sayfa hazır değilse site haritasına konmaz; yalnız bulunmasını istediğin çalışan sayfalar."
+  },
+  {
+   "kampus": "Strategic Marketing",
+   "ad": "Drafting and Review",
+   "karar": "Yayından önce yazım hatalarını, bütün bağlantıların çalıştığını ve görselleri denetle."
+  },
+  {
+   "kampus": "AI Automation",
+   "ad": "The Offer",
+   "karar": "Alıcılar baştan kurmak değil yükseltme ister; ekleme gibi hissedilince korku düşer."
+  },
+  {
+   "kampus": "Strategic Marketing",
+   "ad": "Drafting and Review",
+   "karar": "Metni sıkılmış, dikkati dağınık bir yabancı gibi oku; 17 kelimelik başlık fazladır, yediye indir; sıkıcı, kafa karıştırıcı, zor olanı sadeleştir."
+  },
+  {
+   "kampus": "Strategic Marketing",
+   "ad": "LIVE BEGINNER CALL #14 - INSPIRE BELIEF",
+   "karar": "Çoğu zaman inanç için 1-2 satırlık, 10 yaşındakinin anlayacağı basit bir açıklama yeter; karmaşık veriden daha çok inandırır."
+  }
+ ]
+}

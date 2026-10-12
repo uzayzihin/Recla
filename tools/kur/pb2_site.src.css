@@ -1,0 +1,455 @@
+/* PB v2 site tipi (fiş 20260929-0057) · Claude iPhone dili · YALNIZ PROTOTİP
+   Z = :root[data-zemin="duz"] (varsayılan). Kareli zeminde eski tip birebir kalır (karşılaştırma).
+   A = Z + ana sayfa (data-pb2s="ana"). Renkler referans/1-13'ten damla.py ile ölçüldü.
+   Tek prototip ADIM 2 (29 Eyl): eski sabit terracotta yerleri (başlık üçgeni · gönder yuvarlağı · ok) --pp-* jetonuna bağlı; jeton yoksa geri dönüş
+   mürekkep (F3, 2 Eki: kaynağı olmayan renk 0; her rengin kaynağı kur_pb_v2_site.RENK_KAYNAK). */
+
+/* ── tokenlar ── */
+Z{--golge-rgb:18,17,16;--pb2-bar:rgba(249,249,247,.86);--pb2-yuvarlak:#FFFFFF;--pb2-yuvarlak-kenar:#E6E6E6;--pb2-golge:0 1px 3px rgba(var(--golge-rgb),.06),0 4px 14px rgba(var(--golge-rgb),.05);--pb2-cekmece:#F3F3F0;--pb2-hap:#242423;--pb2-hap-yazi:#FFFFFF;--pb2-kutu-yaz:#FAFAF9;--pb2-hap2:#F0EFEC;--pb2-kod:#284E90;--pb2-kod-zemin:#EDEDEC;--pb2-perde:rgba(var(--golge-rgb),.18);--pb2-anahtar-acik:#C6613F;--pb2-secili:#E7E6E1;--pb2-cw:min(77vw,380px)}
+@media (prefers-color-scheme:dark){Z:not([data-theme="light"]){--pb2-bar:rgba(21,21,21,.86);--pb2-yuvarlak:var(--cip2);--pb2-yuvarlak-kenar:var(--cizgi);--pb2-golge:0 1px 3px rgba(var(--golge-rgb),.4);--pb2-cekmece:#111111;--pb2-hap:#F9F9F8;--pb2-hap-yazi:#111111;--pb2-kutu-yaz:#323232;--pb2-hap2:#434343;--pb2-kod:#7AA5E6;--pb2-kod-zemin:#262626;--pb2-perde:rgba(var(--golge-rgb),.5);--pb2-secili:#262625}}
+Z[data-theme="dark"]{--pb2-bar:rgba(21,21,21,.86);--pb2-yuvarlak:var(--cip2);--pb2-yuvarlak-kenar:var(--cizgi);--pb2-golge:0 1px 3px rgba(var(--golge-rgb),.4);--pb2-cekmece:#111111;--pb2-hap:#F9F9F8;--pb2-hap-yazi:#111111;--pb2-kutu-yaz:#323232;--pb2-hap2:#434343;--pb2-kod:#7AA5E6;--pb2-kod-zemin:#262626;--pb2-perde:rgba(var(--golge-rgb),.5);--pb2-secili:#262625}
+
+/* ── ortak baş: Claude iPhone üst çubuğu (yuvarlak menü · ortada ad + alt satır · yuvarlak giriş) ── */
+Z header.ust-menu{position:sticky;top:var(--rc-h,0px);z-index:40;display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;column-gap:12px;min-height:72px;padding:12px 0!important;margin:0 calc(50% - min(580px, 50vw - 16px)) 28px!important;width:min(1160px, calc(100vw - 32px))!important;max-width:none!important;align-self:auto!important;box-sizing:border-box;isolation:isolate;flex-wrap:nowrap;border:0!important}
+Z header.ust-menu::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--pb2-bar);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid var(--cizgi)}
+Z header.ust-menu > .ucu{grid-column:1;grid-row:1;margin:0!important;justify-self:start}
+Z header.ust-menu > .marka-bag,Z header.ust-menu > .rc-legal__brand{grid-column:2;grid-row:1;justify-self:center;display:flex;align-items:center;gap:0;min-width:0;min-height:48px;text-align:center;color:var(--murekkep);text-decoration:none}
+Z header.ust-menu > .marka-bag > svg,Z header.ust-menu > .rc-legal__brand > svg{display:none}
+Z header.ust-menu > .marka-bag > div,Z header.ust-menu > .rc-legal__brand > span{display:flex;flex-direction:column;align-items:center;min-width:0}
+Z header.ust-menu .marka,Z header.ust-menu .rc-legal__brand b{display:flex;align-items:center;gap:6px;font:600 17px/1.25 var(--yazi)!important;letter-spacing:-.01em!important;color:var(--murekkep)}
+Z .pb2-cekmece-bas b::before,Z .pb2-isaret{content:"";display:inline-block;width:15px;height:12px;flex:none;background:var(--pp-isaret,var(--murekkep));clip-path:polygon(40% 25%,40% 100%,100% 100%)}
+/* C2 ek (şef 2 Eki): logo = sayfanın svg üçgeni (fill #C85A3A, Recla Beyni --vurgu; kullanıcı 24 Eyl 02:15 "o da turuncu ucgen logo olacak"), adın solunda,
+   çekmece başında aynı renk. Logo dışındaki işaret (.pb2-isaret) paletten. */
+Z header.ust-menu .marka > svg.pb2-logo,Z header.ust-menu .rc-legal__brand b > svg.pb2-logo{display:block;width:15px;height:12px;flex:none}
+Z header.ust-menu svg.pb2-logo polygon{fill:var(--pp-logo,#C85A3A)}
+Z svg.rc-mark polygon{fill:var(--pp-logo,#C85A3A)}
+Z .pb2-cekmece-bas b::before{background:var(--pp-logo,#C85A3A)}
+Z header.ust-menu .alt,Z header.ust-menu .rc-legal__brand small{font:400 15px/1.3 var(--yazi)!important;color:var(--soluk)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+Z .menu-dugme.simge,Z .pb2-sag,Z .menu-panel .menu-kapat{width:48px!important;height:48px;min-height:48px;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;background:var(--pb2-yuvarlak)!important;border:1px solid var(--pb2-yuvarlak-kenar)!important;box-shadow:var(--pb2-golge);color:var(--murekkep)!important;cursor:pointer;text-decoration:none}
+Z .menu-dugme.simge svg{width:22px;height:22px}
+Z .pb2-sag{grid-column:3;grid-row:1;justify-self:end}
+Z .pb2-sag svg,Z .menu-panel .menu-kapat svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+Z :is(.menu-dugme.simge,.pb2-sag,.menu-kapat):focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
+/* üst çubuğun tek birincil çağrısı (pb2_site.src.js CAGRI): sağ yuvarlağın solunda koyu hap; ad ortada kalır (geniş ekranda iki yan eşit) */
+Z header.ust-menu.pb2-cagrili{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+Z header.pb2-cagrili > .ucu{grid-column:1}
+Z .pb2-cagri{grid-column:3;grid-row:1;justify-self:end;margin-right:56px;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--pb2-hap);color:var(--pb2-hap-yazi)!important;font:600 15px/1 var(--yazi);letter-spacing:-.005em;white-space:nowrap;text-decoration:none!important}
+Z .pb2-cagri:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
+@media (max-width:560px){Z header.ust-menu.pb2-cagrili{grid-template-columns:48px minmax(0,1fr) auto 48px}Z header.pb2-cagrili > .pb2-sag{grid-column:4}Z .pb2-cagri{margin-right:0;padding:0 14px}}
+/* Tek /app çekmecesi (6 Eki 14:2x · kullanıcı "recla.app deyken sol üstte money in yazıyor … recla.app menüsünü sağ tarafa koyacaksın"):
+   solda "money in" (/app'in kendi çekmecesini açar, assets/app-cekmece.js) · ortada ad · sağda Teşhis al · giriş · ≡ (ortak menü sağdan açılır).
+   Sağ öğeler aynı hücrede uçtan kayar (mevcut .pb2-cagri margin-right düzeniyle aynı yöntem). 560 altında giriş yuvarlağı menüde (Giriş) kalır. */
+/* DUR-DÜZELT (kullanıcı 6 Eki "soldakinde logomuz ve menu tusu … sagdakinde sadece menu tusu … her zaman her yerde ayni"): solda logo + Recla +
+   MONEY IN engine (→ /) ve ≡ (/app çekmecesi) · sağda yalnız ≡ (bu menü). Ortadaki marka, giriş yuvarlağı ve Teşhis al çubukta yok (çift Recla 0). */
+Z header.ust-menu.pb2-mi,Z header.ust-menu.pb2-mi.pb2-cagrili{grid-template-columns:minmax(0,1fr) auto!important}
+Z header.pb2-mi > .pb2-sol{grid-column:1;grid-row:1;justify-self:start;display:flex;align-items:center;gap:10px;min-width:0}
+Z header.pb2-mi > :is(.marka-bag,.rc-legal__brand,.pb2-sag,.pb2-cagri){display:none!important}
+Z header.pb2-mi > .ucu{grid-column:2;grid-row:1;justify-self:end}
+Z .pb2-sol-marka{display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;color:var(--murekkep)!important;text-decoration:none!important}
+Z .pb2-sol-marka .pb2-logo,Z .pb2-sol-marka .pb2-logo img{display:block;width:28px;height:28px;flex:none}
+Z .pb2-sol-marka > span{display:flex;flex-direction:column;min-width:0}
+Z .pb2-sol-marka b{font:600 17px/1.15 var(--yazi)!important;letter-spacing:-.01em;color:var(--murekkep);white-space:nowrap}
+Z .pb2-sol-marka small{font:500 11px/1.25 var(--yazi)!important;letter-spacing:.02em;color:var(--soluk)!important;white-space:nowrap}
+Z .pb2-sol .pb2-app-menu{flex:none}
+/* TUR 6 (şef 7 Eki, kullanıcı birebir: "recla.app/app icindeyken side navigator solda olacak" · "recla.app menüsünü sağ tarafa koyacaksın"):
+   site menüsü SAĞ KENARA yaslı yan panel (sol köşeler 22) · çubuğun 10 px altından ekranın 10 px üstüne · genişlik min(380px, 100vw − 56px).
+   Açılış ve kapanış 0,26 sn aynı eğriyle sağ kenardan (.kapaniyor). İtme 0 · perde 0 · yatay taşma 0. /app paneli (assets/app-cekmece.js) aynısı, sol kenarda. */
+Z.pb2-mi .menu-panel:is(.acik,.kapaniyor){position:fixed!important;z-index:1001;top:var(--pb2-kart-ust,82px)!important;bottom:10px!important;left:auto!important;right:0!important;
+  width:min(380px,calc(100vw - 56px))!important;height:auto!important;max-height:none!important;display:flex!important;flex-direction:column;overflow-y:auto;
+  padding:10px 14px!important;border-radius:22px 0 0 22px!important;background:#FCFBF8!important;box-shadow:0 2px 14px rgba(17,17,17,.07)!important;transform:none;
+  animation:pb2-kart-gir .26s cubic-bezier(.32,.72,.33,1)!important}
+Z.pb2-mi .menu-panel.kapaniyor{animation:pb2-kart-cik .26s cubic-bezier(.32,.72,.33,1) forwards!important;pointer-events:none}
+@keyframes pb2-kart-gir{from{transform:translateX(100%)}to{transform:none}}
+@keyframes pb2-kart-cik{from{transform:none}to{transform:translateX(100%)}}
+@media (prefers-color-scheme:dark){Z.pb2-mi:not([data-theme="light"]) .menu-panel:is(.acik,.kapaniyor){background:#232220!important;box-shadow:0 2px 14px rgba(17,17,17,.35)!important}}
+Z.pb2-mi[data-theme="dark"] .menu-panel:is(.acik,.kapaniyor){background:#232220!important;box-shadow:0 2px 14px rgba(17,17,17,.35)!important}
+@media (prefers-reduced-motion:reduce){Z.pb2-mi .menu-panel:is(.acik,.kapaniyor){animation:none!important}}
+Z.pb2-mi .menu-panel .pb2-alt{position:static;background:none;margin-top:8px}
+/* canlı menüde satır simgesi yok: simgeli/simgesiz karışıklığı yerine hepsi simgesiz, tek sütun */
+Z.pb2-mi .menu-panel a .pb2-ik{display:none!important}
+Z.pb2-mi .menu-panel a,Z.pb2-mi .menu-panel a.silik{grid-template-columns:minmax(0,1fr)!important}
+Z.pb2-mi .menu-panel a > *{grid-column:1 / -1!important}
+/* site menüsü çerçevede (?menu=1, /app ailesinin sağ ≡'si): yalnız açık menü görünür, itme ve kart yok */
+html.pb2-menu-gomulu,html.pb2-menu-gomulu body{background:transparent!important;overflow:hidden!important}
+html.pb2-menu-gomulu body{visibility:hidden}
+html.pb2-menu-gomulu .menu-panel.acik,Z.pb2-menu-gomulu.pb2-mi .menu-panel.acik.acik{visibility:visible;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:auto!important;animation:none!important;transform:none!important;max-height:none!important;box-shadow:none!important;border-radius:0!important}
+html.pb2-menu-gomulu .pb2-kart{display:none!important}
+html.pb2-menu-gomulu.pb2-it body > *{transform:none!important;animation:none!important}
+@keyframes pb2-cek-sag{from{transform:translateX(100%)}to{transform:none}}
+@media (max-width:360px){Z .pb2-sol{gap:6px}Z .pb2-sol-marka{gap:6px}Z header.ust-menu.pb2-mi{column-gap:6px}}
+
+/* TUR 4 (6 Eki): /developers · /unsubscribe sayfa bağ satırı çubuğun altında, sayfanın kendi sütununda */
+Z .pb2-sayfa-bag{display:flex;flex-wrap:wrap;gap:6px 18px;width:auto!important;max-width:100%;margin:-12px 0 20px!important;box-sizing:border-box;font:400 15px/1.4 var(--yazi)}
+Z .pb2-sayfa-bag a{color:var(--soluk);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+Z .pb2-sayfa-bag a:hover{color:var(--murekkep)}
+/* ── ortak menü: Claude iPhone çekmecesi (soldan · ikonlu satırlar · altta hesap yuvarlağı + dar koyu hap) ──
+   Tek prototip ADIM 4: 5 fark kapandı. Referans 28-0647-k1 (açık) · 28-2233-k3 (koyu): çekmece köşesiz ve gölgesiz, sayfa sağda
+   yuvarlak kart olarak durur (karartma yok) · başlık serif · sağda arama yuvarlağı (X yok) · ilk satır seçili zeminli (#E7E6E1, damla) ·
+   altta solda hesap yuvarlağı, sağda dar koyu hap. Seçili satır koyu tonu #262625: referans 9-yazma-kutusu ve 5-menu-acik'ta piksel olarak var (F3 kaynak tablosu). */
+Z .menu-dugme.simge svg.pb2-uc{width:22px;height:22px}
+Z .menu-dugme.simge svg.pb2-uc path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;transform:none!important;opacity:1!important}
+Z .menu-panel{flex-basis:auto}
+Z .menu-panel.acik{position:fixed!important;z-index:1001;top:var(--rc-h,0px)!important;bottom:0;left:0!important;right:auto!important;width:var(--pb2-cw)!important;display:flex!important;flex-direction:column;gap:0;margin:0;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px)) 14px!important;background:var(--pb2-cekmece)!important;border-radius:0!important;box-shadow:none!important;overflow-y:auto;overscroll-behavior:contain;animation:pb2-cek .26s cubic-bezier(.32,.72,.33,1)}
+@keyframes pb2-cek{from{transform:translateX(-100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){Z .menu-panel.acik{animation:none}}
+Z .pb2-cekmece-bas{order:-2;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px 8px}
+Z .pb2-cekmece-bas b{display:flex;align-items:center;gap:10px;font:500 32px/1.1 ui-serif,"New York",Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:var(--murekkep)}
+Z .pb2-cekmece-bas b::before{width:24px;height:19px}
+Z .pb2-ara{flex:none;width:48px;height:48px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--pb2-yuvarlak);border:1px solid var(--pb2-yuvarlak-kenar);box-shadow:var(--pb2-golge);color:var(--murekkep);cursor:pointer}
+/* S15-2 (1 Eki): arama yuvarlağı DOM'da bağlantılardan sonra; görsel yeri başlık satırının sağı (panel dolgusu 14 + (56-48)/2 = 18 px; ölçüldü önce/sonra aynı) */
+Z .menu-panel > .pb2-ara{position:absolute;top:18px;right:14px}
+Z .pb2-ara svg,Z .pb2-alt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* Kapat × fareyle görünmez (kullanıcı 7 Eki: "zaten panelden baska yere tıklayınca kendisi kapanıyor"); yalnız klavye odağında görünür,
+   aramanın solunda 44 px hap. Dışarı tıklama ve Esc kapatır. */
+Z .menu-panel .menu-kapat{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:-1px!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0!important}
+Z .menu-panel .menu-kapat:focus-visible{top:20px;right:70px;z-index:2;display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:44px!important;min-height:44px!important;min-width:44px!important;
+  margin:0!important;padding:0 14px!important;clip:auto;overflow:visible;border-radius:22px;background:var(--pb2-yuvarlak)!important;border:1px solid var(--pb2-yuvarlak-kenar)!important;box-shadow:var(--pb2-golge);color:inherit;font:500 15px/1 var(--sans);outline:2px solid currentColor;outline-offset:2px}
+Z .menu-panel .menu-kapat svg{display:none!important}
+Z .menu-panel a{display:grid!important;grid-template-columns:26px minmax(0,1fr);align-items:center;column-gap:18px;row-gap:0;min-height:56px;padding:6px 12px!important;border:0!important;border-radius:16px;font:400 17px/1.3 var(--yazi)!important;color:var(--murekkep)!important;text-decoration:none}
+Z .menu-panel a:hover{background:var(--cip)}
+Z .menu-panel a:active,Z .pb2-ara:active,Z .pb2-alt a:active{transform:scale(.97);transition:transform .08s}
+Z .menu-panel a .pb2-ik{grid-row:1 / span 2;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+Z .menu-panel a:not(:has(small)) .pb2-ik{grid-row:1}
+Z .menu-panel a small{grid-column:2;display:block;font:400 14px/1.3 var(--yazi)!important;color:var(--soluk)!important;margin-top:2px}
+Z .menu-panel a.giris{order:-1;background:var(--pb2-secili)!important;font-weight:400!important;margin-bottom:4px}
+Z .menu-panel a.giris small{font-family:var(--yazi)!important}
+Z .menu-panel a.silik{margin-top:22px;color:var(--soluk)!important;font-size:15px!important}
+Z .menu-panel a.silik{grid-template-columns:22px minmax(0,1fr)}
+Z .menu-panel a.silik .pb2-ik{width:22px;height:22px}
+Z .menu-panel .dil{order:9;margin:18px 0 12px 12px!important}
+Z .menu-panel a[aria-current]{font-weight:600!important}
+Z .pb2-alt{order:20;margin-top:auto;position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 0 4px;background:linear-gradient(to top,var(--pb2-cekmece) 72%,transparent)}
+Z .menu-panel .pb2-alt a{display:inline-flex!important;align-items:center;justify-content:center;min-height:52px;border-radius:999px;padding:0!important}
+Z .menu-panel .pb2-alt a.pb2-hesap{width:52px;height:52px;background:var(--pb2-yuvarlak)!important;border:1px solid var(--pb2-yuvarlak-kenar)!important;box-shadow:var(--pb2-golge)}
+Z .menu-panel .pb2-alt a.pb2-yeni{gap:10px;min-height:56px;padding:0 24px 0 20px!important;background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;font:600 17px/1 var(--yazi)!important}
+/* açılış: sayfa sağa itilir, yuvarlak kart (dışı çekmece renginde; karartma yok) · kart = dokununca kapatır */
+Z.pb2-it,Z.pb2-it body{overflow:hidden;overflow:clip}
+Z.pb2-it body > :not(#menu-panel):not(#rc-serit):not(#rc-harita):not(#rc-gorunum):not(.pb2-kart):not(script):not(style){transform:translateX(var(--pb2-cw));animation:pb2-itil .26s cubic-bezier(.32,.72,.33,1)}
+@keyframes pb2-itil{from{transform:none}}
+Z .pb2-kart{position:fixed;z-index:1000;top:var(--rc-h,0px);bottom:0;left:var(--pb2-cw);width:calc(100vw + 40px);margin:0;padding:0;border:0;background:transparent;border-radius:28px;box-shadow:0 0 0 100vmax var(--pb2-cekmece),inset 0 0 0 1px var(--cizgi),inset 14px 0 24px -14px rgba(var(--golge-rgb),.10);cursor:pointer;animation:pb2-kart .26s cubic-bezier(.32,.72,.33,1)}
+@keyframes pb2-kart{from{transform:translateX(calc(-1 * var(--pb2-cw)))}}
+/* 6 Eki · menü sağda (.pb2-mi): aynı açılış aynalanır; sayfa sola itilir, kart çekmecenin solunda */
+Z.pb2-mi.pb2-it body > :not(#menu-panel):not(#rc-serit):not(#rc-harita):not(#rc-gorunum):not(.pb2-kart):not(script):not(style){transform:translateX(calc(-1 * var(--pb2-cw)))}
+Z.pb2-mi .pb2-kart{left:auto;right:var(--pb2-cw);box-shadow:0 0 0 100vmax var(--pb2-cekmece),inset 0 0 0 1px var(--cizgi),inset -14px 0 24px -14px rgba(var(--golge-rgb),.10);animation-name:pb2-kart-sag}
+@keyframes pb2-kart-sag{from{transform:translateX(var(--pb2-cw))}}
+@media (prefers-reduced-motion:reduce){Z.pb2-it body > *,Z .pb2-kart{animation:none!important}}
+
+/* ── ana sayfa: tek sütun, sohbet dökümü gibi okunur ── */
+A .sayfa{max-width:720px!important;padding-top:0!important}
+A body{font-size:17px;line-height:1.6}
+A :is(h1,h2,h3,.ust-satir,.soru){font-family:var(--yazi)!important}
+A .ust-menu:has(+ .hero-v6),A .ust-menu:has(+ .beyin-bolum){margin-inline:0}
+A .bolum{padding-block:36px;border-top:0}
+A .bolum p + p{margin-top:14px}
+A h2.bas,A .kimlik-kutu{font:700 24px/1.25 var(--yazi)!important;letter-spacing:-.015em!important;margin-bottom:6px}
+A .kimlik-kutu{display:flex;align-items:center;gap:10px}
+A .kimlik-kutu svg{width:20px;height:16px}
+A .ust-satir{font:400 15px/1.4 var(--yazi)!important;color:var(--soluk)!important;margin-bottom:8px}
+A :is(.duz,.gorunen,.soru,.aciklama,.alt-etiket,.tarih-satiri,.sema-alt){font-size:17px;line-height:1.6}
+A .gorunen{font-weight:600}
+A .soru{font-size:19px!important;font-weight:600!important}
+A :is(.aciklama,.alt-etiket,.tarih-satiri,.sema-alt){color:var(--soluk);font-size:15px}
+/* kaynak izi = Claude satır içi kod çipi */
+A code,A code.k{font:500 .82em/1.5 var(--mono)!important;color:var(--pb2-kod)!important;background:var(--pb2-kod-zemin)!important;border:1px solid var(--cizgi);border-radius:7px;padding:1px 6px;white-space:nowrap}
+/* bağlantı: Claude mavisi değil, mürekkep + ince alt çizgi (vurgu değişmez) */
+A main section a:not(.pill){color:var(--murekkep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+
+/* C2 · F2 (2 Eki; 28 Eyl 17:11 "bu mevcutu landing page de kullanalim direkt en ustte"): en üstte Recla Beyni sahnesi (/beyin ile aynı betik,
+   gerçek kayıt) görünür; üst satır = durum (tek satır: son yazım ya da okunamama nedeni) · robotlar · sistemler · araçlar · Recla Beyni → */
+A .beyin-bolum{width:auto!important;margin:0 0 20px!important;padding:0}
+A .beyin-ust{font:500 13.5px/1.4 var(--mono);margin-bottom:8px;justify-content:space-between}
+A .beyin-ust .bb-uclu{order:2}
+A .beyin-ust > a{order:3}
+@media (max-width:420px){A .beyin-ust a{font-size:12px;white-space:nowrap}A .beyin-ust .beyin-durum{flex-basis:100%}}
+A .bb.bb-ana[hidden]{display:none!important}
+/* ONARIM 1 · S5: robotlar · sistemler · araçlar bağlantıları */
+.bb-uclu{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
+.bb-uclu a{display:inline-flex;align-items:center;min-height:44px;color:var(--murekkep);text-underline-offset:3px}
+A .serit-robot{position:relative}
+A .serit-robot .pb2-satir-bag{position:absolute;inset:0;z-index:1;border-radius:12px}
+A .serit-robot .pb2-satir-bag:hover{background:var(--cip);opacity:.35}
+A .serit-robot .pb2-satir-bag:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
+
+/* karşılama: Claude boş sohbet ekranı gibi ortada işaret + büyük soru */
+A .hero-v6{display:block!important;margin-inline:0!important;text-align:center;padding:40px 0 20px}
+/* ONARIM 1 (S11): marka üçgeni küçük işaret olarak kalır (büyük vurgu dolgusu 0; en eski tipte vurgu yalnız küçük işaretlerde) */
+A .hero-v6 > .pb2-isaret{display:block;width:24px;height:19px;margin:0 auto 18px}
+A .hero-v6 .ust-satir{margin-bottom:12px}
+A .hero-v6 h1{font-weight:700!important;font-size:clamp(30px,7.6vw,40px)!important;line-height:1.14!important;letter-spacing:-.025em!important;max-width:18em;margin:0 auto 14px!important;font-family:var(--yazi)!important}
+A .hero-v6 .alt{color:var(--soluk);margin:0 auto;max-width:34em}
+A .hero-v6 .eylem{justify-items:stretch!important;margin-top:28px!important;text-align:left}
+/* ana eylem: ONARIM 1 (S11 · kullanıcı 28 Eyl 04:26 "tuslarin rengi degismis"): en eski tip gibi mürekkep hap, köşede ok (vurgu dolgusu yok);
+   Claude iPhone biçimi korunur (yuvarlak hap, sağda yuvarlak ok) */
+A .eylem .pill.vurgu,A .alt-cubuk .pill.vurgu{display:flex!important;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:56px;padding:8px 8px 8px 22px!important;border-radius:999px!important;background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;border:0!important;box-shadow:none!important;font:600 17px/1.35 var(--yazi)!important;text-align:left;text-decoration:none!important}
+A .pill.vurgu > span:first-child{align-self:center}
+/* TUR 5 (canlıya göre gerileme, anatomik 6 Eki): çağrı yazısı canlıdaki gibi 16 px; dar ekranda satırlar dengeli bölünür, son kelime tek kalmaz */
+A .pill.vurgu > span:first-child{font-size:16px!important;text-wrap:balance}
+/* TUR 6 · anatomik (#80 · #37/38): başlıkta son satıra tek kelime düşmez */
+Z :is(h1,h2,h3,a.pill,button.pill,.pill > span,.dugme,button[type=submit]){text-wrap:balance}
+/* TUR 6 · şef madde 6 (…teşhisi al · "al" tek): formdaki çağrı düğmesi form genişliğinde */
+Z form.teshis button.pill{width:100%}
+/* TUR 6 · tasarım sistemi (şef 7 Eki): aynı bileşen tek dolgu, çoğunluk değeri (denetçi ölçümü 390): adım kutusu 16/18 (20 sayfa; /beyin 14) · rozet 4/10 (3; 3/10 · 6/10) · yasal alt bilgi üstü 24 (2; /ret 18) */
+Z div.adim{padding:16px 18px}Z span.rozet{padding:4px 10px}Z footer.rc-legal__foot{padding-top:24px}
+/* TUR 6 · anatomik #27: telefonda tablo hücresi uzun sözcükte sayfayı yana taşımaz (canlı 0 · /kvkk 430 +11 px) */
+@media (max-width:767px){Z main table :is(td,th){overflow-wrap:anywhere}}
+A .eylem .pill.vurgu,A .alt-cubuk .pill.vurgu{gap:10px}
+A .pill.vurgu .tus{flex:none;width:40px;height:40px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px currentColor;opacity:1!important;font-size:0!important;display:inline-block;-webkit-mask:none}
+A .pill.vurgu .tus::before{content:"";display:block;width:100%;height:100%;background:currentColor;clip-path:polygon(50% 26%,72% 48%,66% 54%,54% 42%,54% 74%,46% 74%,46% 42%,34% 54%,28% 48%)}
+A .eylem .pill.vurgu:hover{opacity:.9}
+A .bolum .eylem{margin-top:22px!important}
+A .bolum .eylem .pill.vurgu{min-height:0;align-items:center;padding:10px 10px 10px 20px!important}
+A .bolum .eylem .pill.vurgu > span:first-child{align-self:center}
+/* alt çubuk: sayfanın altına sabit yazma kutusu */
+A .alt-cubuk{background:linear-gradient(to top,var(--zemin) 62%,transparent)!important}
+A .alt-cubuk .pill.vurgu{max-width:720px;min-height:0;align-items:center;padding:10px 10px 10px 20px!important}
+A .alt-cubuk .pill.vurgu > span:first-child{align-self:center}
+A .alt-cubuk .pill.vurgu .tus,A .bolum .eylem .pill.vurgu .tus{width:40px;height:40px}
+/* "Ölçümü gör" = Claude "Running ›" satırı */
+A details.pencere summary{justify-content:flex-start;gap:8px;color:var(--soluk);text-decoration:none!important;font-size:17px}
+A details.pencere .ic,A .taban,A .kart,A .akis-uc .uc:not(.iz),A .iceride .kart{background:var(--kart)!important;border:1px solid var(--cizgi);border-radius:22px!important;box-shadow:none!important}
+A details.pencere .ic{font-size:17px;padding:16px 20px}
+
+/* ölçüm tablosu = Claude ayar kartı: üstte soluk bölüm adı, satırlar ince ayırıcıyla */
+A .taban{margin-top:30px!important;padding:6px 20px 12px!important;text-align:left}
+A .taban .etiket{font:400 15px/1.3 var(--yazi)!important;letter-spacing:0!important;text-transform:none!important;color:var(--soluk)!important;margin:10px 0 6px!important}
+A .taban table{font-size:17px}
+A .taban td{padding:13px 0;border-top:1px solid var(--cizgi)}
+A .taban tr:first-child td{border-top:0}
+A .taban td + td{font:600 17px var(--mono);width:1%}
+A .taban .sonra{font-size:15px}
+
+/* çalışan düzen: robotlar zeminde satır satır (kutu yok) */
+A .akis-uc{grid-template-columns:1fr!important;gap:12px!important}
+A .akis-uc .uc:not(.iz){padding:16px 20px}
+A .akis-uc .iz{flex-direction:row!important;padding:0 20px!important}
+A .akis-uc .hat{width:2px!important;height:28px!important}
+A .akis-uc .etiket{font:400 15px/1.3 var(--yazi)!important;letter-spacing:0!important;text-transform:none!important}
+A .akis-uc .buyuk{font-family:var(--yazi)!important;font-size:19px}
+A .akis-uc .robotlar{background:transparent!important;border:0!important;padding:4px 0!important}
+A .serit-robot{padding:12px 0;border-top:1px solid var(--cizgi)}
+A .serit-robot .ad{font-size:17px}
+A .serit-robot .nokta{width:10px;height:10px}
+A .calisan-durum{font-size:15px;color:var(--soluk)}
+
+/* kayıt listesi = Claude madde işaretli döküm */
+A ul.kayit{list-style:none;padding:0;margin-top:14px;display:grid;gap:14px}
+A ul.kayit > li{position:relative;padding-left:26px;font-size:17px;line-height:1.6;border:0!important;background:none!important}
+A ul.kayit > li::before{content:"";position:absolute;left:8px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--murekkep)}
+A ol.madde{padding-left:26px}
+A ol.madde li{font-size:17px;line-height:1.6;margin-top:10px}
+A .serit{border-radius:18px;background:var(--cip)!important;color:var(--murekkep);padding:14px 18px!important;display:grid!important;gap:6px;font-size:15px}
+A .serit > span{padding:0!important;margin:0!important}
+A .olcum-sifir{background:var(--kart)!important;border:1px solid var(--cizgi)!important;border-radius:22px!important;color:var(--murekkep)!important;padding:16px 20px!important;font-size:17px;line-height:1.6}
+
+/* teklif kartları = ayar kartları */
+A .kartlar{gap:14px}
+A .kart{padding:18px 20px!important}
+A .kart .no{font:400 15px/1.3 var(--yazi)!important;color:var(--soluk)!important}
+A .kart h3{font:700 19px/1.3 var(--yazi)!important}
+A .kart p{font-size:17px!important;line-height:1.6}
+A .kart.onerilen{outline:0!important;border-color:var(--murekkep)!important}
+A .rozet-one{display:inline-block;font:600 13px/1 var(--yazi);padding:6px 10px;border-radius:999px;background:var(--pb2-hap2);color:var(--murekkep)}
+
+/* SSS = gruplanmış ayar satırları, sağda ok */
+A .sss details{background:var(--kart);border:1px solid var(--cizgi)!important;border-radius:0;padding:0 20px!important;margin-top:-1px}
+A .sss details:first-of-type{border-radius:22px 22px 0 0;margin-top:14px}
+A .sss details:last-of-type{border-radius:0 0 22px 22px}
+A .sss summary{font:400 17px/1.35 var(--yazi)!important;min-height:56px;padding:14px 0!important;justify-content:space-between}
+A .sss summary::before{display:none!important}
+A .sss summary::after{content:"";flex:none;width:8px;height:8px;border-right:1.6px solid var(--soluk);border-bottom:1.6px solid var(--soluk);transform:rotate(-45deg);transition:transform .2s}
+A .sss details[open] summary::after{transform:rotate(45deg)}
+A .sss .cevap{padding:0 0 16px!important;font-size:17px!important}
+
+/* teşhis formu = Claude ayar kartı + iOS anahtarı + koyu hap */
+A .form{gap:0!important;background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;padding:8px 20px 20px;margin-top:18px}
+A .form label:not(.kutu){font:400 15px/1.3 var(--yazi)!important;color:var(--soluk);padding-top:14px}
+A .form input:not([type=checkbox]){border:0!important;border-bottom:1px solid var(--cizgi)!important;border-radius:0!important;background:transparent!important;padding:8px 0 12px!important;font:400 17px var(--yazi)!important}
+A .form input:not([type=checkbox]):focus{outline:0;border-bottom-color:var(--murekkep)!important}
+A .form .kvkk{margin-top:14px}
+A .teshis .kutu{align-items:center!important;justify-content:space-between;gap:14px!important;font-size:15px!important;padding:14px 0;flex-direction:row-reverse}
+A .teshis .kutu input{-webkit-appearance:none;appearance:none;width:51px!important;height:31px!important;margin:0!important;border-radius:999px;background:var(--pb2-anahtar,#C5C5C7);position:relative;cursor:pointer;transition:background .2s}
+A .teshis .kutu input::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(var(--golge-rgb),.18);transition:transform .2s}
+A .teshis .kutu input:checked{background:var(--pb2-anahtar-acik)}
+A .teshis .kutu input:checked::before{transform:translateX(20px)}
+A .teshis .kutu input:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
+A .teshis button.pill,A .onay .pill,A .sohbet-pencere .pill{background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;box-shadow:none!important;min-height:56px;font:600 17px/1 var(--yazi)!important;border-radius:999px!important}
+A .teshis small{display:block;margin-top:12px;font-size:14px;color:var(--soluk)}
+
+/* alt bilgi: çekmecedeki "Recents" gibi soluk grup adları */
+/* ONARIM 2 · S15 (05:49 "en alt kismi protipteki gibi istiyorum"): alt bilgi ve şirket damgası R1 (9684132) tipinde kalır (ortalı, 13 px,
+   kendi grup başlıkları); PB v2'nin türettiği sola hizalı 15 px yeniden biçimleme kalktı (kural 7: türetme kullanıcının açık sözünü ezmez).
+   Renkler palet jetonundan (PPB/P0); P0'da R1 ile piksel karşılaştırması /karsilastirma notunda. Genişlik de R1'deki gibi okuma sütunu (720). */
+A footer.alt-bilgi{margin-inline:4px!important;width:auto!important}
+@media (min-width:1100px){A footer.alt-bilgi{margin-inline:-16px!important}}
+/* S15-1 (1 Eki) · S15 05:49 "en alt kismi protipteki gibi" ↔ R4 07:17 gezinme (kural 6-7): Site haritası satırındaki R4 ek bağlantıları
+   (Giriş · GEO robotu · Vakalar · Cevaplar) varsayılanda gizli → alt kısım R1 (9684132) birebir; ikinci hâl ?alt=ek (data-alt="ek"), şerit Aa › Alt kısım. */
+html:not([data-alt="ek"]) footer .r4-ek{display:none}
+
+/* ── ONARIM 1 (29 Eyl) · ortak katman her sayfada ──
+   S6+S12 (17:06 "menu tusu ekranin ortasinda kaliyor ... pc de var"): çubuk sayfa sütunundan bağımsız, ekran boyu 1160 px'e kadar
+   (1280: x=60-1220; 375: x=16-359) → menü tuşu her sayfada aynı yerde. margin formülü kur_birlesik.CERCEVE ile aynı ölçü.
+   S3 ↔ S12 çelişkisi anahtarla (kural 6): varsayılan Claude iPhone (ad ortada, S3 · kullanıcının son sözü 22:32) ·
+   ?baslik=tip = /robots tipi (ad solda x=60, menü sağda; S12 04:55). Anahtar: şeritte Görünüm (Aa) › Başlık. */
+Z[data-baslik="tip"] header.ust-menu{grid-template-columns:minmax(0,1fr) 48px 48px}
+Z[data-baslik="tip"] header.ust-menu > .ucu{grid-column:3}
+Z[data-baslik="tip"] header.ust-menu > :is(.marka-bag,.rc-legal__brand){grid-column:1;justify-self:start}
+Z[data-baslik="tip"] header.ust-menu > .marka-bag > div,Z[data-baslik="tip"] header.ust-menu > .rc-legal__brand > span{align-items:flex-start;text-align:left}
+Z[data-baslik="tip"] .pb2-sag{grid-column:2}
+Z[data-baslik="tip"] header.ust-menu.pb2-cagrili{grid-template-columns:minmax(0,1fr) auto 48px 48px}
+Z[data-baslik="tip"] header.pb2-cagrili > .ucu{grid-column:4}
+Z[data-baslik="tip"] header.pb2-cagrili > .pb2-sag{grid-column:3}
+Z[data-baslik="tip"] .pb2-cagri{grid-column:2;margin-right:0}
+/* başlığı olmayan / menüsü olmayan sayfaya kurulan çubuk (pb2_site.src.js cubukKur): kapalı çekmece gizli · TR · EN sade */
+Z header.pb2-ek .menu-panel:not(.acik){display:none!important}
+Z header.pb2-ek .marka-bag{text-decoration:none}
+Z .menu-panel .dil-min{display:flex;align-items:center;gap:0;background:none;border:0;padding:0;box-shadow:none}
+Z .menu-panel .dil-min button{min-width:44px;min-height:44px;padding:0 4px;background:none;border:0;border-radius:0;color:var(--soluk);font:500 13px/1 var(--yazi);letter-spacing:.04em;cursor:pointer}
+Z .menu-panel .dil-min button[aria-pressed="true"]{color:var(--murekkep);font-weight:700}
+Z .menu-panel .dil-min button[aria-disabled="true"]{opacity:.45;cursor:default}
+Z .menu-panel .dil-min .ayir{color:var(--soluk);opacity:.6}
+/* S1 + S16: eski tipte kalan sayfalar (yasal 5 · /ret · /palet) aynı zemin, aynı mürekkep, aynı 17 px gövde; değerler PPB/Claude jetonundan */
+Z{--bg:var(--zemin)!important;--surface:var(--kart)!important;--ink:var(--murekkep)!important;--muted:var(--soluk)!important;--hairline:var(--cizgi)!important;--hairline-2:var(--cizgi)!important}
+Z.pb2-yasal{--z:var(--zemin)!important;--k:var(--kart)!important;--m:var(--murekkep)!important;--s:var(--soluk)!important;--c:var(--cizgi)!important;--kagit:var(--zemin)!important}
+Z.pb2-yasal,Z.pb2-yasal body{background:var(--zemin)!important;color:var(--murekkep)!important}
+Z.pb2-yasal body{font-size:17px!important;line-height:1.6!important}
+Z.pb2-yasal code.k{color:var(--murekkep)!important}
+/* S3 "görsel feedbackli": her dokunulabilir öğe basılınca yanıt verir (Claude iPhone gibi hafif solma) */
+Z :is(a,button,summary,select,[role=button],label.kutu,.pill):active{opacity:.62}
+Z :is(.menu-dugme,.pb2-sag,.pb2-ara,.pill,button):active{transform:scale(.97)}
+/* S3 dokunma hedefi ≥44 px: blok denetimler en az 44 · satır içi bağlantı ve kaynak izi çipinde yalnız dokunma alanı büyür (dizilim aynı) */
+/* TUR 5 (canlıya göre gerileme): kaynak izi çipi canlıdaki gibi satır içi + nowrap (inline-block önünde bölünmez boşluğa rağmen kırılıyor, çip satıra tek düşüyordu); dikey dolgu dokunma alanını büyütür, dizilimi değiştirmez */
+Z :is(button,select,summary,input:not([type=checkbox]):not([type=radio]):not([type=hidden])):not(#rc-serit *,#rc-harita *,#rc-gorunum *,.pb2-kart){min-height:44px;min-width:44px}
+Z summary:not(#rc-serit *){min-height:45px}
+:where(Z ) :where(p,li,td,dd,small,span,h1,h2,h3,h4,figcaption,label,.alt-bilgi .grup) > :where(a){padding-block:calc(22px - .55em)}
+:where(Z ) :where(footer,.alt-bilgi,.dip) :where(a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding-block:0}
+Z code.k[role=button]{position:relative;isolation:isolate;display:inline;white-space:nowrap;padding-block:calc(22px - .55em)!important;margin-block:calc(.55em - 22px)!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+Z code.k[role=button]::before{content:"";position:absolute;z-index:-1;inset:calc(22px - .55em) 0;background:var(--pb2-kod-zemin);border:1px solid var(--cizgi);border-radius:7px;pointer-events:none}
+A .teshis .kutu input{box-sizing:border-box;height:44px!important;padding-block:6.5px!important;background-clip:content-box!important}
+A .teshis .kutu input::before{top:8.5px!important}
+/* F9 (fark listesi 2 Eki · şef): 28 Eyl 05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin" ESKİ; 28 Eyl 18:42 "tum site recla beyni
+   gibi olsun ama her yer" + 22:32 "sitenin arka plani claude iphone gibi" YENİ → /yatirimci tek dilde (zemin ve renk jetonları öteki sayfalarla
+   aynı), tipi (yerleşim, başlık, düğme) korunur (28 Eyl 04:55 "vibe i ve tipini koru"). Ayrı koyu zemin (#1B1A17) ve ?yatirimci= anahtarı kalktı. */
+/* S12: /timeturk'ün ayrı düğme sınıfı (a.cta) ortak tipte: mürekkep hap */
+/* ONARIM 2 · S12: /timeturk bölüm başlıkları /yatirimci tipindeki h2 ölçüsünde (25 px idi; /robots-/yatirimci-/cevap: 27 px/700) */
+Z[data-sayfa="timeturk"] main h2{font-size:clamp(22px,5vw,27px);line-height:1.25}
+Z :is(a.cta,a.pb2-cta){display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--pb2-hap)!important;color:var(--pb2-hap-yazi)!important;border:0!important;font:600 17px/1.2 var(--yazi);text-decoration:none!important;box-shadow:none!important}
+/* S12: ortak sade alt satır (alt bilgisi olmayan sayfalar; öteki sayfaların alt bilgi dili: soluk, sola hizalı, ince çizgi) */
+Z .pb2-dip{margin:48px calc(50% - min(580px, 50vw - 16px)) 0;padding:18px 0 calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--cizgi);font:400 15px/1.4 var(--yazi);color:var(--soluk);text-align:left}
+Z .pb2-dip-ic{display:flex;flex-wrap:wrap;gap:0 16px}
+Z .pb2-alt-ek{font-size:.85em;opacity:.85}Z :not(.pb2-dip-ic)>.pb2-alt-ek{display:inline-block;margin:0 0 0 12px}
+Z .pb2-dip a{display:inline-flex;align-items:center;min-height:44px;color:var(--murekkep);text-decoration:none}
+Z .pb2-dip-imza{margin:6px 0 0;font-size:13px;color:var(--soluk)}
+
+/* ── ONARIM 2 (29 Eyl) · ikinci doğrulama turu ──
+   S3 "görsel feedbackli" (06:29): basma geri bildirimi zemin anahtarından bağımsız (kareli de) · yazı alanları dahil */
+:root :is(a,button,summary,select,[role=button],label.kutu,.pill,input:not([type=hidden]),textarea):active{opacity:.62}
+:root :is(.menu-dugme,.pb2-sag,.pb2-ara,.pill,button):active{transform:scale(.97)}
+/* S1/S15 tek dil (04:26 "sag ustteki TR EN anahtarini oradan sokup yok et menu tusunun icine koy"): sayfanın kendi TR/EN hapı kalkar,
+   dil menünün içinde (menüdeki düğme sayfanınkini çağırır; gizli düğme de tıklanır) */
+html body .dil:not(.menu-panel .dil):not(.pb2-dil){display:none!important}
+/* S3/S6 düzen: logo yanı ızgara hücresinden taşmaz (375'te yuvarlak düğmelerin altına girmiyor) */
+Z header.ust-menu > .marka-bag,Z header.ust-menu > .rc-legal__brand{max-width:100%;overflow:hidden}
+/* K59a: /randevu'nun eski logo bağlantısı (a.ust) ortak çubukla ikinci logo olmasın */
+Z[data-sayfa="randevu"] main > a.ust[href="/"]{display:none!important}
+/* S3 "ana soru" ölçüsü: Claude iPhone başlık ölçeği her sayfada 30 px (375) → 40 px (1280) · ölçek anahtarı (Aa) bunu da büyütür */
+Z body h1{font-size:clamp(30px,7.6vw,40px)!important;line-height:1.14!important;letter-spacing:-.02em}
+/* S3 "düzenli": satır içi bağlantı dokunma dolgusu eşit eksi kenar boşluğuyla (satır içi blok bağlantıda dizilim aynı; kırıntı yolu kaymaz) */
+:where(Z ) :where(p,li,td,dd,small,span,h1,h2,h3,h4,figcaption,label,.alt-bilgi .grup) > :where(a){margin-block:calc(.55em - 22px)}
+:where(Z ) :where(nav.iz) :where(ol){align-items:center}
+:where(Z ) :where(footer,.alt-bilgi,.dip) :where(a){margin-block:0}
+/* S3 "düzenli": yasal sayfaların bağlantı alt çizgisi dolgunun altına inmez (kenar çizgisi yerine metin alt çizgisi, aynı renk) */
+Z.pb2-yasal main a{border-bottom:0!important;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold-metin) 30%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+Z.pb2-yasal main a:hover{text-decoration-color:var(--gold-metin)}
+/* S16 palet anahtarı yasal kutulara da ulaşır: kaynak izi kutusu · bilgi kutusu · tablo başı (canlıda sabit kiremit tonu) */
+Z.pb2-yasal{--gold-soft:var(--pp-kutu,var(--cip2))!important;--gold:var(--vurgu)!important;--gold-metin:var(--vurgu-metin)!important}
+/* S16 AA: giriş kutularının yer tutucusu paletin ikincil metni (tarayıcının #757575'i koyu zeminde 3,45-3,54 idi) */
+:root[data-pp] ::placeholder{color:var(--soluk)!important;opacity:1}
+/* S16 AA: /robots/hareket sınama satırları saydamlıkla solmaz (canlıdan devralınan .62: saat 2,52); ayrım satırın "sınama" etiketiyle */
+Z .hk-sinama{opacity:1!important}
+/* S16 AA: /ret "BAĞLANTI GEÇERSİZ" rozeti palete bağlı (koyu temada 2,44 idi) · kırmızı yalnız sol çizgide */
+Z .rozet--stop{background:var(--cip)!important;color:var(--murekkep)!important;box-shadow:inset 3px 0 0 var(--bekle,#E8B45A)}
+Z .rozet--ok{background:var(--cip)!important;color:var(--murekkep)!important;box-shadow:inset 3px 0 0 var(--iyi,#1F7A3A)}
+/* S5: ilk ekranlarda çalışan sistem ve araçların adları (bandın altında) */
+.pb2-adlar{margin:-8px 0 20px;font:400 15px/1.35 var(--yazi,system-ui);color:var(--soluk)}
+@media (min-width:1100px){.pb2-adlar{margin-inline:calc(50% - min(580px, 50vw - 32px))}}
+.pb2-adlar p{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0}
+.pb2-adlar-bas{flex:0 0 auto;min-width:9.5em;color:var(--soluk)}
+@media (max-width:600px){.pb2-adlar-bas{flex-basis:100%;margin-top:6px}}
+.pb2-adlar a{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--murekkep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--cizgi)}
+/* nokta durgun gri: adlar basım anında /robots durumundan (kurulu), canlı kayda bağlı değil → ışık yok (kural 12) */
+.pb2-adlar a i{flex:none;box-sizing:border-box;width:7px;height:7px;border-radius:50%;background:transparent;border:1.5px solid var(--soluk)}
+.pb2-adlar a.hep{color:var(--soluk)}
+.pb2-hedef{outline:2px solid var(--murekkep);outline-offset:4px;border-radius:12px}
+
+/* ── C · site sayfaları (2 Eki · prototip/tek-site · şef Recla Move onayı: yalnız ortak katman) ──
+   S3-1 (S3 "Claude iPhone", 28 Eyl 22:32): asıl okunan metin her sayfada 17 px. Aa (17 → 19,125 → 21,25) bu kuralları da betikle ölçekler.
+   Kapsam: sınıfsız gövde öğeleri + sayfaların asıl metin sınıfları. Dışı: başlık · kod/kayıt (mono) · ikincil etiket (small · figcaption ·
+   footer · nav · header · label · düğme · summary · menü · time · rozet · çip · th) · prototip şeridi. Satır içi sınıfsız çocuk ebeveynini izler.
+   C2 · B9 (denetçi 2 Eki; kullanıcı 28 Eyl 04:55 "renkleri degistirirken vibe i ve tipini koru", tip referansı /robots + /yatirimci): /yatirimci
+   kendi tipinde kalır (asıl metin 15 px · 1,55; taban 872de128 ölçümü %55), 17 px ve ×1,6 kuralları ona uygulanmaz.
+   C2 onarım 1 · Y4 (denetçi): aynı söz /robots'u da sayar («recla.app/robots … vibe i ve tipini koru») → /robots da taban tipinde (14,5 px · 1,5). */
+Z:not([data-sayfa="yatirimci"]):not([data-sayfa="robots"]) :is(main,article,.sayfa) :is(p,li,dd,dt,td,blockquote):not([class]):not(:is(small,figcaption,footer,nav,header,label,button,summary,.menu-panel,.alt-bilgi,.imza,time,.rozet,.cip,th,h1,h2,h3,h4,h5,h6,code,pre,#rc-serit,#rc-harita,#rc-gorunum,[data-proto]) *){font-size:17px!important;line-height:1.6}
+/* asıl metin sınıfları (ölçülen, 2 Eki): /robots açıklama · ad · sayaç · düz paragraf · cevap · /robots/hareket satırı · /randevu giriş ve dürüstlük
+   paragrafı · /isletme-test bandı · /vaka kartı. İkincil etiketler (kaynak satırı · lejant · alt satır · kanıt çipi · durum rozeti) kendi ölçüsünde kalır. */
+Z:not([data-sayfa="yatirimci"]):not([data-sayfa="robots"]) :is(main,article,.sayfa) :is(div.not,div.ad,p.duz,p.sayac,div.cevap,span.hk-is,p.giris,p.durust,div.bant,a.vk-kart){font-size:17px!important;line-height:1.6!important}
+Z :is(p,li,dd,dt,td,blockquote,div.not,div.ad,p.duz,p.sayac,div.cevap,span.hk-is,p.giris,p.durust,div.bant,a.vk-kart):not([class*=" "]) > :is(span,q,b,strong,em,i,a,cite,mark,u,s):not([class]){font-size:inherit!important}
+/* S12-1: sınıfsız bölüm başlığı (h2) her sayfada /robots-/yatirimci tipinde: 22 px (375) → 27 px (1280) · 700 · -.02em · 1.25 (yatirimci.html h2) */
+Z h2:not([class]):not(:is(#rc-serit,#rc-harita,#rc-gorunum,[data-proto]) *){font-family:var(--yazi)!important;font-weight:700!important;font-size:clamp(22px,5vw,27px)!important;line-height:1.25!important;letter-spacing:-.02em!important;text-transform:none!important}
+/* S3-2: kod ve kayıt yazısı genel "monospace" değil, Claude kod yığını (ui-monospace · SF Mono · SFMono-Regular · Menlo …) */
+Z :is(code,pre,kbd,samp,tt){font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace!important}
+/* C2 · B8b (kullanıcı 28 Eyl 22:32 "claude iphone gibi yazi karakteri ve olceklendirmesi istiyorum. / ustune wrap ozelligi"; referans
+   1-ayarlar-yazi-boyutu-font-wrap.png › Code appearance › "Wrap long lines"): sitede uzun kod/kayıt satırı sarılır, yatay kaydırma yok.
+   Aç/kapa anahtarı Claude'da Ayarlar ekranında → /app Ayarlar (A, F4); sitede seçici yok (F1). */
+Z pre{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+Z :is(code,kbd,samp,tt){overflow-wrap:anywhere!important}
+/* F3: logo işareti her sayfada mürekkep (/robots ile aynı); /ret'in kendi stilindeki eski terracotta (--gold) görünmez */
+Z .rc-mark{color:var(--murekkep)!important}
+/* F16 (28 Eyl 22:32 "claude iphone gibi … yazi karakteri ve olceklendirmesi"): ölçek Claude iPhone referansından (20260928-PB-CLAUDE-IPHONE/referans,
+   1260×2736 = iPhone Air 420×912 nokta, 3 px = 1 nokta; CSS 1 px = 1 nokta). Ölçülen: gövde 17 nokta · satır aralığı 27,3 nokta (×1,6) ·
+   metnin yan boşluğu 16,7 nokta · çekmece satırları 50 nokta arayla · çekmece başlığı serif ≈22 nokta (mürekkep yüksekliği 16,3 nokta). */
+Z:not([data-sayfa="yatirimci"]):not([data-sayfa="robots"]) body{line-height:1.6}
+Z .sayfa{padding-inline:16px!important}
+Z.pb2-yasal body{padding-inline:16px!important}
+Z .menu-panel a{min-height:50px}
+Z .pb2-cekmece-bas b{font-size:22px!important}
+Z .pb2-cekmece-bas b::before{width:17px;height:13px}
+/* F15 ↔ F16: ana sayfanın alt kısmı (28 Eyl 05:49 "en alt kismi protipteki gibi") R1 genişliğinde kalır: sayfa boşluğu 20 → 16 olunca
+   yukarıdaki A footer.alt-bilgi kenar boşluğu 0 → 4 px (telefon) ve -20 → -16 px (≥1100) oldu. */
+/* Birleştirme (A F1 kapısı · C F2): / 375'te sahne tuvali yüksekliğini beyin.js sonradan veriyordu (H = W·1,3 · W ≥ 640'ta W·0,5) → CLS 0,17.
+   Tuval baştan aynı oranda yer ayırır; beyin.js'in yazdığı yükseklik bununla eşit, kayma yok. Renk yok. */
+.beyin-bolum .beyin-sahne canvas{aspect-ratio:10/13}
+@media (min-width:672px){.beyin-bolum .beyin-sahne canvas{aspect-ratio:2/1}}  /* tuval = görünüm − 32 px (en çok 688; ölçüldü 375/660/672/700/1280) → tuval ≥ 640 ⇔ görünüm ≥ 672 */
+/* B8 · E9 (birleştirici 2 Eki): menüye eklenen E dalgası girdileri; alt satır küçük, renk yalnız jeton (--soluk · --murekkep) */
+.menu-panel .pb2-menu-ek{display:block}
+.menu-panel .pb2-menu-alt{margin:0 0 6px;font-size:13px;line-height:1.5;color:var(--soluk)}
+.menu-panel .pb2-menu-alt a{display:inline;min-height:0;font-size:13px;color:var(--soluk);text-underline-offset:3px}
+/* TUR 4 ek (6 Eki · kullanıcı "menu de the run keyboard 3 kelime alt alta yaziyor … canlida boyle buglar yok"): canlı menüde her satır tek satır.
+   (1) simgesiz satırın metni 26 px simge sütununa düşüyordu → metin sütununa · (2) .pb2-t küçültmesi (katman :is(.sayi small,.pb2-t)) menü satırında
+   yazıyı 13,8 px'e indiriyordu → satır boyu · (3) Zincir alt bağları ortak satır kuralıyla (grid · 56 px · !important) alt alta dağılıyordu → satır içi
+   (4) alt satırlı öğe yüksekliği içeriğe göre: panel dikey flex, öğeler küçülüp (flex-shrink 1) alt satır sonraki öğenin üstüne biniyordu */
+Z .menu-panel a:not(:has(> svg)) > *{grid-column:1 / -1}
+Z .menu-panel a .pb2-t{font-size:inherit!important}
+Z .menu-panel .pb2-menu-alt a{display:inline!important;min-height:0!important;padding:0!important;border-radius:0;font:400 13px/1.5 var(--yazi)!important;color:var(--soluk)!important}
+Z .menu-panel .pb2-menu-alt{padding:0 12px 0 56px}
+Z .menu-panel a{height:auto!important}
+Z .menu-panel > *,Z .menu-panel .pb2-menu-ek > *{flex-shrink:0}
+.menu-panel .pb2-menu-giris>a{font-size:13px;color:var(--soluk)}
+
+/* B4 (birleştirici 2 Eki): ortak kabuk gölgeleri rgba(var(--golge-rgb),a) · koyu tema yuvarlak --cip2 / kenar --cizgi (PPB jetonu); #000 ve #303030/#3A3A39 0 */
+/* Erişim: satır içi bağlantı kaynak izi çipinin dokunma alanının üstünde · esnek satırlarda dokunma alanları üst üste binmez · odak sabit alt çubuğun altında kalmaz */
+Z .kayit-bag{margin-top:16px}
+Z .pb2-adlar a,A .beyin-ust > a{margin-block:0!important}
+A .serit-robot .pb2-satir-bag{padding:0!important;margin:0!important}
+Z:has(.alt-cubuk){scroll-padding-bottom:120px}
+Z{scroll-padding-top:88px}
+Z code.k:focus-visible{outline:2px solid var(--murekkep)!important;outline-offset:2px}
+/* TUR 6 · anatomik #10: yalnız işaret dizili kümede dokunma kutusu satır yerini kaplar (eksi kenar boşluğu 0) → alt satırla üst üste binme 0 */
+Z span.kaynak{row-gap:0}Z span.kaynak > code.k[role=button]{margin-block:0!important}
+/* TUR 6 · anatomik #20/21: satırdan geniş işaret (k-uzun, betik ölçer) kendi kutusunda bölünür; öbürleri satır içi, bölünmez */
+Z code.k.k-uzun{display:inline-block;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;vertical-align:top}
+/* TUR 6 · anatomik #1: küçük yazılı kaynak satırında kaydırılan bağlantıların 44 px alanı alt satırdaki bağlantıyı örtmez */
+Z p.pp-kay{line-height:44px}
+Z [data-kaydir]:focus-visible{outline:2px solid var(--murekkep);outline-offset:2px}
+Z .kayit-bag a{margin-block:0!important}
+Z .kayit-bag{position:relative;z-index:1}
+Z .bag-satiri{line-height:2.7}

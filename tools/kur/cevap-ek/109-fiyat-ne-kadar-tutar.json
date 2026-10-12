@@ -19,8 +19,8 @@
   "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu iş ortağı sitesine kuran robot henüz hazır değil.",
   "kisa": {
    "tur": "p",
-   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez; kendi sitesinde bir tutar da yazmıyor. [recla.app ana sayfasında](/) yazan model şu: ilk adım on beş dakikalık teşhis; fiyat, kapsam yazıldıktan sonra görüşmede verilir. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu iş ortağı sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
-   "en": "Recla hasn't measured market prices, so it can't give you a market figure; its own site shows no amount. The model written on [the recla.app home page](/) is: the first step is a fifteen-minute diagnosis; the price follows in the call, once the scope is written. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
+   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu iş ortağı sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
+   "en": "Recla hasn't measured market prices, so it can't give you a market figure. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
    "iz": [
     "y4NFj4Nv",
     "XJUqWH34"
@@ -90,14 +90,6 @@
      {
       "tur": "liste",
       "maddeler": [
-       {
-        "tur": "p",
-        "tr": "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
-        "en": "Without the scope a price means nothing, so there are no prices on this page.",
-        "iz": [
-         "y4NFj4Nv"
-        ]
-       },
        {
         "tur": "p",
         "tr": "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
@@ -279,12 +271,11 @@
   ]
  },
  "birebir": [
-  "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-  "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
+  "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.",
   "Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.",
   "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
   "Bir firma için bir kez; yükümlülük yok.",
-  "Fiyat kapsam yazıldıktan sonra görüşmede verilir.",
   "tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
   "Sıfırdan yeni bir proje tipi ayrı bir Başlangıç'tır.",
   "Ay-be-ay, yıllık kilit yok.",
@@ -292,18 +283,18 @@
   "İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
   "Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
   "Alıcı kaçağı teşhisi: on beş dakikalık görüşme.",
-  "Customer-leak diagnosis: a fifteen-minute call.",
+  "Buyer-leak diagnosis: a fifteen-minute call.",
   "Once for one firm; no obligation.",
   "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
   "A brand-new project type is a separate Starter.",
-  "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer.",
+  "Abonelikte teşhis, kurulum ve aday bulma ay ay sürer.",
   "In the subscription, diagnosis, setup and customer finding continue month by month.",
   "Month to month, no annual lock-in.",
   "Which one fits you is picked together in the diagnosis.",
-  "Without the scope a price means nothing, so there are no prices on this page.",
+  "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.",
   "Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.",
-  "The price of the Starter and of the subscription is given in the call, after the scope is written."
- ],
+  "The Starter's price is given in the call, after the scope is written."
+],
  "sayi_kaynak": {
   "2023": "GEO makalesinin yılı (arxiv.org/abs/2311.09735: arXiv kimliği 2311 = Kasım 2023)"
  }

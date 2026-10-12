@@ -1,0 +1,15 @@
+{
+  "kod": "sigma",
+  "sayfalar": [
+    {
+      "yol": "/p/sigma-center",
+      "baslik": "Sigma Center · Osmangazi",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false,
+      "gezin_haritasi": {"grup": "site", "girdi": ["Sigma Center · Osmangazi", "/p/sigma-center"], "yer": "\"/p/recla\" girdisinin ardından, öteki /p prototipleriyle aynı grupta"}
+    }
+  ],
+  "rewrite": [],
+  "not": "Yeni rewrite gerekmez: vercel.json'daki { \"source\": \"/p/:slug\", \"destination\": \"/p/:slug/index.html\" } kuralı /p/sigma-center'ı karşılar (yerelde 200, gerçek sayfa). Üst menü ve /app menüsü YOK: /p sayfaları aday için hazırlanmış prototiptir; öteki dört /p sayfası (kirlangic-nakliyat · liman-dis · pusula-klima · recla) da yalnız prototip/serit.js Gezin haritasının 'site' grubunda duruyor. Birleştiricinin tek işi: serit.js (kaynak tools/kur/serit.src.js verisi) 'site' grubuna bu girdiyi eklemek. Sitemap'e GİRMEZ (E-ADIMI madde 6, K1481 scUvUjUp ASR:44; sayfa noindex,nofollow). Sayfanın <!--rc-proto--> bloğu p/pusula-klima'dan birebir (sha1 2de774282d); son basımda kur_* araçları blok sonunu yeniden basabilir."
+}

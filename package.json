@@ -1,0 +1,11 @@
+{
+  "name": "recla-site",
+  "private": true,
+  "description": "Yalnız test betikleri. Bağımlılık yok. \"type\" bilerek yok: api/*.js CommonJS. Vercel'e gitmez (.vercelignore).",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:ci": "node test/ci-kos.mjs",
+    "test:ayrik": "node test/ci-kos.mjs --ayrik"
+  }
+}

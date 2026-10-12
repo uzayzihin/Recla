@@ -17,6 +17,10 @@ import isim_gocu as _ig
 import k59_metin
 
 SON = KUR/"envanter-son.json"
+# Son hareket basılı saat taşımaz: canlı hareket betiği (kur_hareket.JS · sonHareket) /robots/hareket.json'un en yeni satırından doldurur,
+# okunamazsa nedenini yazar. Betiksiz hâl yalnız "okunuyor" der.
+SON_HAREKET = ('<span data-son-hareket>son hareket: canlı listeden okunuyor</span>',
+               '<span data-son-hareket>last activity: reading the live list</span>')
 AY = {1: "Oca", 2: "Şub", 3: "Mar", 4: "Nis", 5: "May", 6: "Haz", 7: "Tem", 8: "Ağu", 9: "Eyl", 10: "Eki", 11: "Kas", 12: "Ara"}
 AY_EN = {1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun", 7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec"}
 AY_UZUN = {1: "Ocak", 2: "Şubat", 3: "Mart", 4: "Nisan", 5: "Mayıs", 6: "Haziran", 7: "Temmuz", 8: "Ağustos", 9: "Eylül", 10: "Ekim",
@@ -212,9 +216,9 @@ def kadro(m, v, k, kim):
     b_kosu = s["asistan_kosu"] - r_kosu - i_kosu            # başsız robot koşularının açtığı asistan robotlar (robotun kendisi ya da kayıtta yok)
     p = ['<section class="bolum" id="kadro"><h2 class="gozetim">' + m.s("Kadro: kim çalışıyor, kaç kez çalıştı", "The crew: who works and how often") + "</h2>"
          '<p class="duz">' + m.s(
-            "%d robot (tepede %d · adlı %d · ordu %d · görev adıyla %d · numaralı %d; hem tepede hem adlı robotlarda duran robot bir kez sayılır%s) · %d asistan robot rolünde %d koşu (Recla'nın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d araç. Kadro tepeden aşağı dizili; en üstteki dört kartın sırası değişmez. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanımı ya da görev adı kayıtlı işçidir; koşu, onun bir çalışmasıdır."
+            "%d robot (tepede %d · adlı %d · GEO ekibi %d · görev adıyla %d · numaralı %d; hem tepede hem adlı robotlarda duran robot bir kez sayılır%s) · %d asistan robot rolünde %d koşu (Recla'nın %d, işçi oturumlarının %d, başsız robot koşularının %d) · %d sistem · %d araç. Kadro tepeden aşağı dizili; en üstteki dört kartın sırası değişmez. Robot sayısı ile koşu sayısı ayrı tutulur: robot, tanımı ya da görev adı kayıtlı işçidir; koşu, onun bir çalışmasıdır."
             % (s["robot"], s["tepe_robot"], s["adli_robot"], s["ordu_robot"], s["gorev_robot"], s["numarali_robot"], kur_tr, s["asistan_rol"], s["asistan_kosu"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_tam"]),
-            "%d robots (%d at the top · %d named · %d in the army · %d named by their task · %d numbered; a robot that stands both at the top and among the named robots is counted once%s) · %d runs in %d assistant robot roles (Recla's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a worker with a recorded definition or task name; a run is one of its jobs."
+            "%d robots (%d at the top · %d named · %d in the GEO team · %d named by their task · %d numbered; a robot that stands both at the top and among the named robots is counted once%s) · %d runs in %d assistant robot roles (Recla's %d, the worker sessions' %d, the headless robot runs' %d) · %d systems · %d tools. The crew is listed from the top down; the order of the top four cards never changes. Robots and runs are counted apart: a robot is a worker with a recorded definition or task name; a run is one of its jobs."
             % (s["robot"], s["tepe_robot"], s["adli_robot"], s["ordu_robot"], s["gorev_robot"], s["numarali_robot"], kur_en, s["asistan_kosu"], s["asistan_rol"], r_kosu, i_kosu, b_kosu, s["sistem"], s["arac_tam"])) + "</p>" + _iz(k, kim, ["XJUqWH34", "a0GjG6td"]) +
          '<p class="aciklama">' + m.s(
             "Ölçüm: %s. Robotların tanım dosyaları, kayıt klasörleri, oturum dökümleri ve ajan kayıtları diskten sayıldı; ajanın açıklaması, görev metni, kişi ve iş ortağı adı buraya basılmaz, yalnız rolü ve sayısı. Kurulmamış olan 0 diye değil “kurulmadı” diye yazar. ████ işareti iki yerde durur: kayıtta henüz olmayan bir bilginin yeri (tahminle doldurulmaz) ya da kayıtta olup yayına çıkmayan bir parça (yol, sır, iç dosya adı, iş ortağı adı)."
@@ -243,11 +247,11 @@ def kadro(m, v, k, kim):
     p.append('<div class="rol" data-tepe="2"><h3>' + m.s(TEPE_RECLA, "Recla · lead robot") + "</h3><p>" +
              m.s(*E.ROBOT_METIN["reader-claude"][2:]) + "</p>" + _iz(k, kim, sef["iz"] if sef else []) +
              '<p class="sayac">' + m.s(
-                "%d lider robot oturumu (%s tarihinden beri) · %d iş akışı · asistan robotları: %d rol, %d koşu · son hareket %s"
-                % (rr["sef_oturumu"], gun(rr["ilk"]), rr["is_akisi"], r_rol, r_kosu, tarih(rr["son"])),
-                "%s (since %s) · %s · assistant robots: %s, %s · last activity %s"
+                "%d lider robot oturumu (%s tarihinden beri) · %d iş akışı · asistan robotları: %d rol, %d koşu · %s"
+                % (rr["sef_oturumu"], gun(rr["ilk"]), rr["is_akisi"], r_rol, r_kosu, SON_HAREKET[0]),
+                "%s (since %s) · %s · assistant robots: %s, %s · %s"
                 % (_say_en(rr["sef_oturumu"], "lead robot sessions"), gun(rr["ilk"], True), _say_en(rr["is_akisi"], "workflows"),
-                   _say_en(r_rol, "roles"), _say_en(r_kosu, "runs"), tarih(rr["son"], True))) + "</p>" +
+                   _say_en(r_rol, "roles"), _say_en(r_kosu, "runs"), SON_HAREKET[1])) + "</p>" +
              '<p class="sayac">' + m.s(
                 "Recla'nın açtığı işçi oturumu: %d; onların asistan robotları: %d rol, %d koşu." % (s["isci_oturumu"], i_rol, i_kosu),
                 "Worker sessions Recla opened: %d; their assistant robots: %s, %s." % (s["isci_oturumu"], _say_en(i_rol, "roles"), _say_en(i_kosu, "runs"))) + "</p></div>")
@@ -305,7 +309,7 @@ def robotlar(m, v, k, kim):
         notlar = [(ne_tr, ne_en)]
         if r.get("not"):
             notlar.append((_bas(r["not"][0]) + ".", _bas(r["not"][1], False) + "."))
-        kos = ("%d %s" % (r["kosu"], _BIRIM_TR.get(r["birim"][0], r["birim"][0])), _say_en(r["kosu"], _BIRIM_EN.get(r["birim"][1], r["birim"][1]))) if r["kosu"] is not None else ("koşu sayısı kayıtta yok", "run count not in the record")
+        kos = ("%d %s" % (r["kosu"], r["birim"][0]), _say_en(r["kosu"], _BIRIM_EN.get(r["birim"][1], r["birim"][1]))) if r["kosu"] is not None else ("koşu sayısı kayıtta yok", "run count not in the record")
         notlar.append(("Son kayıt: %s · %s" % (tarih(r["son"]), kos[0]), "Last record: %s · %s" % (tarih(r["son"], True), kos[1])))
         notlar.append(("Ne ölçtü: %s · Ne öğrendi: %s · Sonraki adım: %s" % (r["olctu"][0], r["ogrendi"][0], r["sonraki"][0]),
                        "What it measured: %s · What it learned: %s · Next step: %s" % (r["olctu"][1], r["ogrendi"][1], r["sonraki"][1])))
@@ -700,9 +704,9 @@ def robot_listesi(m, v, k, kim, bag=None):
     if yok and not bag:                               # "burada görev adıyla robotu çıkmayan": listenin yanında anlamlı (öz-denetim 1 C3)
         _rol_ad = lambda i: tuple(x.split(" · ")[0] for x in E.ROBOT_METIN[i][:2])
         p.append('<p class="aciklama">' + m.s(
-            "Başsız oturumu olup burada görev adıyla robotu çıkmayan robotlar (başsız oturum sayısıyla): %s. Bu robotların kayıt klasörleri görev dosyası taşımıyor; koşuları kendi adlı robot satırında sayılır."
+            "Kendi başına koşusu olup burada görev adıyla robotu çıkmayan robotlar (kendi başına koşu sayısıyla): %s. Bu robotların kayıt klasörleri görev dosyası taşımıyor; koşuları kendi adlı robot satırında sayılır."
             % " · ".join("%s %d" % (_rol_ad(r)[0], n) for r, n in yok),
-            "Robots with headless sessions but no task-named robot here (with their headless session count): %s. Their record folders hold no task file; their runs are counted on their own named-robot row."
+            "Robots with self-running sessions but no task-named robot here (with their self-running session count): %s. Their record folders hold no task file; their runs are counted on their own named-robot row."
             % " · ".join("%s %d" % (_rol_ad(r)[1], n) for r, n in yok)) + "</p>")
     # görev robotları, sahibine göre öbek (özet kipinde de aynı öbekleme: sayılar tam listeyle birebir)
     oncelik = {"reader": 0, "isci": 1}
@@ -717,11 +721,11 @@ def robot_listesi(m, v, k, kim, bag=None):
         return ("Başsız koşu görevleri · %s" % ad[0], "Headless run tasks · %s" % ad[1])
     sira = sorted(obek, key=lambda z: (oncelik.get(z, 2), -len(obek[z]), z))
     if bag:
-        ozet = ['<tr data-o><td>%s</td><td>%d</td></tr>' % (m.s("GEO ordusu", "The GEO army"), len(ordu))]
+        ozet = ['<tr data-o><td>%s</td><td>%d</td></tr>' % (m.s("GEO ekibi", "The GEO robot team"), len(ordu))]
         ozet += ['<tr data-o><td>%s</td><td>%d</td></tr>' % (m.s(*_etiket(sh)), len(obek[sh])) for sh in sira]
         p.append(_tablo(m, [("Öbek", "Group"), ("Robot", "Robots")], ozet) +
-                 _liste_bag(m, bag, "Tam sayım, ad ad: görev adıyla robotların ve GEO ordusunun adı, koşusu ve tarihi ayrı sayfada",
-                            "Full count, by name: the name, runs and dates of every task-named robot and of the GEO army are on a separate page"))
+                 _liste_bag(m, bag, "Tam sayım, ad ad: görev adıyla robotların ve GEO ekibinin adı, koşusu ve tarihi ayrı sayfada",
+                            "Full count, by name: the name, runs and dates of every task-named robot and of the GEO robot team are on a separate page"))
         _okunamayan(m, ok, p)
         p.append("</section>")
         return "".join(p)
@@ -733,14 +737,15 @@ def robot_listesi(m, v, k, kim, bag=None):
         tr, en = re.sub(r"Robotu$", "robotu", tr), re.sub(r"Robot$", "robot", en)
         durum = ("%d koşu" % x["kosu"], _say_en(x["kosu"], "runs")) if x["kosu"] else ("planlı · 0 koşu", "planned · 0 runs")
         satir.append('<tr data-r="ordu"><td>%s <small>%s</small></td><td>%d</td><td>%s</td></tr>' % (m.s(_e(tr), _e(en)), m.s(*durum), x["kosu"], _aralik(x)))
-    p.append('<details class="tik"><summary>' + m.s("GEO ordusu", "The GEO army") + '<span class="rozet">' +
+    p.append('<details class="tik"><summary>' + m.s("GEO ekibi", "The GEO robot team") + '<span class="rozet">' +
              m.s("%d robot" % len(ordu), _say_en(len(ordu), "robots")) + "</span></summary><div class=\"ic\">" +
-             '<p class="aciklama">' + m.s("Komutan ölçer, kurar, sokar ve yeniden ölçer. Koşusu olmayan robot “planlı · 0 koşu” yazar; uydurma koşu yok.",
-                                        "The commander measures, builds, places and measures again. A robot with no run says “planned · 0 runs”; no invented runs.") + "</p>" +
+             '<p class="aciklama">' + m.s("Lider robot ölçer, kurar, sokar ve yeniden ölçer. Koşusu olmayan robot “planlı · 0 koşu” yazar; uydurma koşu yok.",
+                                        "The lead robot measures, builds, places and measures again. A robot with no run says “planned · 0 runs”; no invented runs.") + "</p>" +
              _tablo(m, bas, satir) + "</div></details>")
     # Süzgeç iki ayrı görevi aynı görünen ada indirirse (ör. talimat kuyruğu atılınca) "sıra/toplam" eklenir: aynı görünen ayrı görevleri
     # ayırma kuralı envanterdekiyle aynı (adın sonundaki · i/n). Satır ve sayı değişmez.
-    gorunen = {id(x): k59_metin.oturum_oneksiz(_robot_ad(x["ad"])) for x in gr}   # oturum başlığı öneki görünür metinde 0 (5 Eki)
+    import kur_kelime                                  # görev adındaki iç terim (fiş · başsız) sade Türkçe
+    gorunen = {id(x): kur_kelime.ic_terim(k59_metin.oturum_oneksiz(_robot_ad(x["ad"]))) for x in gr}   # oturum başlığı öneki görünür metinde 0 (5 Eki)
     esler = collections.defaultdict(list)
     for x in gr:
         esler[E.katla(gorunen[id(x)])].append(x)

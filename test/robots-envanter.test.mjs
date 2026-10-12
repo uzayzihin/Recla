@@ -8,24 +8,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // RECLA_SINA_KOK: başka bir basım kökünü (robots.html · robots/kadro/index.html · tools/kur/envanter-son.json) denetle
 // (test/kadro-saat-kapisi: ölçüm anı 00:06 · 06:36 · 23:56 ile kur_r basımı). Yoksa depo kökü.
 const VERI = process.env.RECLA_SINA_KOK || KOK;
-const SAYFA = readFileSync(path.join(VERI, 'robots.html'), 'utf8');
+const SAYFA = readFileSync(path.join(VERI, k22Eski('robots.html')), 'utf8');
 // Ad ad listeler (27 Eyl, #78 hız): 1256 robot satırı ve 2071 araç satırı /robots'tan /robots/kadro'ya TAŞINDI (silinmedi). /robots
 // sayıları ve öbek özetini taşır + düz bağlantı; satır sayısı = envanter iddiası aynen, bu kez alt sayfada (kur_kadro.KADRO_YOL).
-const KADRO = readFileSync(path.join(VERI, 'robots/kadro/index.html'), 'utf8');
+const KADRO = readFileSync(path.join(VERI, k22Eski('robots/kadro/index.html')), 'utf8');
 const ENV = JSON.parse(readFileSync(path.join(VERI, 'tools/kur/envanter-son.json'), 'utf8'));
 const GUNLUK = ['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'];
 const BOLUM = ['kadro', 'robotlar', 'robot-listesi', 'isci-asistan', 'kayitlar', 'sistemler', 'araclar', 'numarali', 'kaynaklar', 'ek'];
 // Kadro sırası (kullanıcı 25 Eyl 23:0x-23:2x, birebir): "hiyerarsi de The Reader - The Run Keyboard - Reader Robot - One Key - Reader
 // Asistanlari bunlardan once hicbir zaman bir baska robot once gelemez" · The Reader + The Run Keyboard tek robot · "Recla dan
 // hemen sonra One Key Robotu gelir bunlarin arasina da hic bir sey giremez" · 6. Robot ve 1-5 araçlardan sonra, kaynak alanlarından önce.
-const TEPE_AD = ['The Reader', 'The Run Keyboard', 'Recla · lider robot', 'One Key'];   // K59 (29 Eyl): unvan yerine tanım
+const TEPE_AD = ['The Reader', 'The Run Keyboard', 'Recla; PCS Yazılım', 'One Key'];   // K59 (29 Eyl): unvan yerine tanım · iç unvan katmanı (kur_kelime UNVAN): tepe 2 başlığı 'Recla', çapa açıklamanın başı (tek 'Recla' sayfanın başında da geçer)
 const SIRA = ['kadro', 'robotlar', 'robot-listesi', 'isci-asistan', 'sistemler', 'araclar', 'numarali', 'kaynaklar', 'ek'];
 const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const AY_UZUN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -54,11 +56,14 @@ function bolum(s, id) {
   return g.slice(i, j < 0 ? g.length : j);
 }
 
+// Basılı sayfa basımın sonunda kelime katmanından (kur_kelime IC_TERIM: iç terim → sade Türkçe) geçer; beklenen cümle de aynı tablodan.
+const _KT = JSON.parse(execFileSync('python3', ['-c', 'import sys,json;sys.path.insert(0,"tools/kur");import kur_kelime as k;print(json.dumps([k.IC_TERIM,k.IC_TERIM_SAYI.pattern]))'], { cwd: KOK, encoding: 'utf8' }));
+const katman = (m) => _KT[0].reduce((t, [e, y]) => t.split(e).join(y), m).replace(new RegExp(_KT[1], 'g'), '$1 yazılı görev');
 function denetle(s, v, a = KADRO) {
   const sorun = [];
   const S = v.sayilar;
   const d = duz(s);
-  const var_ = (metin, ne) => { if (!d.includes(metin)) sorun.push(`${ne}: "${metin}" sayfada yok`); };
+  const var_ = (metin, ne) => { metin = katman(metin); if (!d.includes(metin)) sorun.push(`${ne}: "${metin}" sayfada yok`); };
   // 1 · hero sayaçları (görünür <b data-sayac>N</b><span …>etiket</span>)
   for (const [n, etiket] of [[S.robot, 'robot'], [S.asistan_rol, 'asistan robot rolü'], [S.asistan_kosu, 'asistan robot koşusu'], [S.arac_tam, 'araç']]) {
     if (!new RegExp(`<b data-sayac>${n}</b><span><span data-i18n="k\\d+">${etiket}</span>`).test(s)) sorun.push(`hero sayacı: ${n} ${etiket} yok`);
@@ -77,9 +82,11 @@ function denetle(s, v, a = KADRO) {
   var_(`Ölçüm: ${uzun(v.an)}.`, 'ölçüm saati');
   var_(`${uzun(v.an)} envanterinden`, 'sayfa altı ölçüm saati');
   // 3 · kadro: toplam cümlesi, The Reader, Recla
+  // K59b (kullanıcı 29 Eyl 02:44 form cevabı "Müşteri sayfasından çıksın"; 20260929-K59-ISIM-METINLERI-KARAR.md K59b): iç imge müşteri sayfasında
+  //   "ordu/şef" değil "GEO ekibi/lider robot" (tek prototip ONARIM 2); sayılar yine envanterden
   const [rr, rk] = toplam(v.asistan.reader || []);
   const [ir, ik] = toplam(v.asistan.isci || []);
-  var_(`${S.robot} robot (tepede ${S.tepe_robot} · adlı ${S.adli_robot} · ordu ${S.ordu_robot} · görev adıyla ${S.gorev_robot} · numaralı ${S.numarali_robot}; hem tepede hem adlı robotlarda duran robot bir kez sayılır${S.robot_kurulmadi ? `, kurulmamış ${S.robot_kurulmadi} adlı robot sayıya girmez` : ''}) · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Recla’nın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_tam} araç.`, 'kadro cümlesi');
+  var_(`${S.robot} robot (tepede ${S.tepe_robot} · adlı ${S.adli_robot} · GEO ekibi ${S.ordu_robot} · görev adıyla ${S.gorev_robot} · numaralı ${S.numarali_robot}; hem tepede hem adlı robotlarda duran robot bir kez sayılır${S.robot_kurulmadi ? `, kurulmamış ${S.robot_kurulmadi} adlı robot sayıya girmez` : ''}) · ${S.asistan_rol} asistan robot rolünde ${S.asistan_kosu} koşu (Recla’nın ${rk}, işçi oturumlarının ${ik}, başsız robot koşularının ${S.asistan_kosu - rk - ik}) · ${S.sistem} sistem · ${S.arac_tam} araç.`, 'kadro cümlesi');
   // 3a · katman 0'da yalnız The Reader (insan 1) · numaralı robotlar robot sayısına girer, açıklanmamış yer girmez
   var_(`İnsan sayısı ayrıca tutulur: ${S.insan}, yalnız The Reader;`, 'katman 0 sayısı');
   if (S.insan !== 1 || (v.insanlar || []).map((x) => x.id).join() !== 'the-reader') sorun.push(`katman 0: ${JSON.stringify((v.insanlar || []).map((x) => x.id))}`);
@@ -127,10 +134,8 @@ function denetle(s, v, a = KADRO) {
   var_(`${S.sistem} sistem, ${(v.sistem_tam || []).length} sınıf:`, 'sistem sınıfları cümlesi');
   // The Run Keyboard beş madde · büyük söz gizli
   const rkb = v.run_keyboard || { tetik: {}, bugun: {} };
-  // İ09 (fiş 20260929-1836): "bugün" envanterin ölçüm günüydü (donmuş); cümle ölçüm gününü söyler.
-  // Onarım O10 (fiş 20260930-0804): 'ölçüm günü' tam gün değildi (27 Eyl 00:00-01:28, 88 dk); cümle aralığı yazar.
-  var_(`Enter sayımı, ${gun(v.an)} 00:00–${v.an.slice(11, 16)} arası (envanterin ölçüm anına dek): ${rkb.bugun.tus} tuş → ${rkb.bugun.arac_cagrisi} araç çağrısı.`, 'Enter sayımı');
-  var_(`Tetik etiketi (son 7 gün): kullanıcı isteği ${rkb.tetik.kullanici} · lider robot fişi ${rkb.tetik.sef_fisi} · zamanlayıcı ${rkb.tetik.zamanlayici} ·`, 'tetik etiketi');
+  var_(`Enter sayımı, ${gun(v.an)} 00:00–${v.an.slice(11, 16)} arası (envanterin ölçüm anına dek): ${rkb.bugun.tus} tuş → ${rkb.bugun.arac_cagrisi} araç çağrısı.`, 'Enter sayımı');   // canlı (kur_kadro Onarım O10) biçimi
+  var_(`Tetik etiketi (son 7 gün): kullanıcı isteği ${rkb.tetik.kullanici} · Recla fişi ${rkb.tetik.sef_fisi} · zamanlayıcı ${rkb.tetik.zamanlayici} ·`, 'tetik etiketi');
   if (/empire|imparatorluk/.test(katla(duz(s)))) sorun.push('büyük söz (empire) sayfada');
   for (const x of v.numarali || []) if (x.katki) var_(`İlk katkısı (${tarih(x.katki)} kaydı):`, `numaralı ${x.id}`);
   const acik = (d.match(/1–5\. Robot · zamanla açıklanacak\. Robot sayısına girmez\./g) || []).length;
@@ -139,7 +144,7 @@ function denetle(s, v, a = KADRO) {
   var_(`Son ${h.gun} günde: ${h.mesaj} mesaj · ${h.oturum} oturum · ${h.etkin_gun} etkin gün · mesaj gönderdiği ${h.etkin_saat} ayrı saat · ilk ${tarih(h.ilk)} · son ${tarih(h.son)}`, 'The Reader');
   var_(`Tek tuşla başlayan işçi oturumu: ${v.reader.tek_tus} `, 'tek tuş');
   var_(`toplam ${v.reader.toplam.mesaj} mesaj, ${v.reader.toplam.oturum} oturum`, 'The Reader toplamı');
-  var_(`${v.reader_robot.sef_oturumu} lider robot oturumu (${gun(v.reader_robot.ilk)} tarihinden beri) · ${v.reader_robot.is_akisi} iş akışı · asistan robotları: ${rr} rol, ${rk} koşu`, 'Recla');
+  var_(`${v.reader_robot.sef_oturumu} Recla oturumu (${gun(v.reader_robot.ilk)} tarihinden beri) · ${v.reader_robot.is_akisi} iş akışı · asistan robotları: ${rr} rol, ${rk} koşu`, 'Recla');
   var_(`Recla’nın açtığı işçi oturumu: ${S.isci_oturumu}; onların asistan robotları: ${ir} rol, ${ik} koşu.`, 'işçi oturumları');
   var_(`Recla’nın asistan robotları${rr} rol · ${rk} koşu`, 'asistan robotları başlığı');
   // 4 · rol satırları: "<Rol> · Recla’nın asistan robotu" + "N koşu: B bitti · D durduruldu · S sürüyor · ilk … · son …"
@@ -167,7 +172,8 @@ function denetle(s, v, a = KADRO) {
   // 6 · sistemler, araçlar, kaynak alanları
   if (!d.includes(`${S.sistem_durumlu} sistem: `)) sorun.push(`sistemler: "${S.sistem_durumlu} sistem:" yok`);
   var_(`Dış servislerden kullanılan ${S.arac} araç, ${S.arac_sahip} sahip.`, 'araçlar');
-  const ad = { 'strategic-marketing': 'Strategic Marketing', 'ai-automation': 'AI Automation', 'business-mastery': 'Business Mastery', 'profit-systems': 'Profit Systems' };
+  // B63: kaynak alanı görünür metinde adsız, sırayla numaralı (kampüs adı 0)
+  const ad = { 'strategic-marketing': '1. alan', 'ai-automation': '2. alan', 'business-mastery': '3. alan', 'profit-systems': '4. alan' };
   for (const x of v.kaynak_alanlari) if (!s.includes(`<b>${x.kayit}</b><span>${ad[x.id]}</span>`)) sorun.push(`kaynak alanı ${x.id} ${x.kayit} yok`);
   var_(`Toplam ${S.kaynak_kayit} kaynak kaydı`, 'kaynak toplamı');
   // 7 · kayıtlar: canlı hareket + beş günlük, sayfanın başında
@@ -395,7 +401,7 @@ test('kırmızı: büyük söz (empire) sayfaya düşerse durur', () => {
 
 // Sözlükteki düz kesme (denetçi 20260926-195327-pr73: EN'de hizmet bölümleri ve rol dökümü 31 yerde düz ' taşıyordu, görünür
 // metin taramasına görünmüyordu: dizgeler data-i18n ile JS'ten basılıyor). Tek istisna kilitli ipucu cümlesi (ipucu.py IZ_NASIL_*).
-const IPUCU = readFileSync(path.join(KOK, 'tools/kur/ipucu.py'), 'utf8');
+const IPUCU = readFileSync(path.join(KOK, k22Eski('tools/kur/ipucu.py')), 'utf8');
 const IZ_NASIL = ['IZ_NASIL_TR', 'IZ_NASIL_EN'].map((ad) => {
   const m = IPUCU.match(new RegExp(`^${ad} = "([^"]*)" % (IPUCU_\\w+)`, 'm'));
   const ip = IPUCU.match(new RegExp(`^${m[2]} = "([^"]*)"`, 'm'));

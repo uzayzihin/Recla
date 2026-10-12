@@ -4,11 +4,11 @@
 
 Recla bir ürün ve markadır; şirketi PCS Yazılım Organizasyon Limited Şirketidir (Zaim Teknopark, İstanbul). Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.
 
-Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen alıcıyı takip eder. Üst rollerde Recla kaynak kayıtlarını okuyup sistemleri yazar; lider robot işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi.
+Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen alıcıyı takip eder. Üst rollerde Recla kaynak kayıtlarını okuyup sistemleri yazar; Recla işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.
 
 Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı yazılı talimatın kimliği. Koda dokununca kaydın adı açılır; talimatın metni sayfada olan izlerde ikinci dokunuş talimatın kendisini açar.
 
-Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, telefon, işletme adı yeter.
+Sonraki adım: https://recla.app/teshis#teshis-formu adresindeki formla teşhis. Ad, telefon, işletme adı yeter.
 
 ## Teşhis
 
@@ -40,27 +40,32 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 - [GEO nedir? Yapay zekâ cevaplarında görünür olmak ve AEO'dan farkı](https://recla.app/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki): GEO, generative engine optimization: işletmenin ChatGPT, Claude, Gemini ve Perplexity cevaplarında anılması için yapılan iş. AEO ve SEO farkı, Recla'nın ölçümü.
 - [ChatGPT, Claude, Gemini ve Perplexity'de işletmem nasıl görünür olur?](https://recla.app/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum): ChatGPT, Claude, Gemini ve Perplexity'de görünmek için üç iş: siteyi okuyan robotlara izin, soruya doğrudan cevap veren sayfa ve başka yerlerde gerçek anılma.
 - [llms.txt nasıl oluşturulur? Schema, SSS ve tarayıcı erişimiyle teknik GEO](https://recla.app/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo): Teknik GEO dört iş: tarayıcı erişimi, soru-cevap bölümü, JSON-LD schema ve isteğe bağlı llms.txt. Google llms.txt kullanmıyor; öbür motorlar için örnek dosya.
-- [Recla nedir, kim kurdu, nasıl çalışır?](https://recla.app/cevap/recla-nedir-kim-kurdu-nasil-calisir): Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: alıcı kaçağını görüşmede teşhis eder, tek projeyi kurar. Kurucusu, adresi, nasıl çalıştığı ve sınırları.
-- [GEO hizmeti ve otomasyon kurulumu ne kadar tutar?](https://recla.app/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar): Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu iş ortağı sitesine kuran robot henüz hazır değil.
+- [Recla nedir, kim kurdu, nasıl çalışır?](https://recla.app/cevap/recla-nedir-kim-kurdu-nasil-calisir): Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: alıcı kaçağını teşhis eder, tek projeyi kurar. Kurucusu, adresi, nasıl çalıştığı ve sınırları.
+- [GEO hizmeti ve otomasyon kurulumu ne kadar tutar?](https://recla.app/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar): Recla piyasa fiyatını ölçmedi; kendi fiyatı kapsamdan çıkar. Teşhis on beş dakika, abonelik en az 5.000 $/ay; GEO'yu iş ortağına kuran robot henüz hazır değil.
 - [İstanbul'da yapay zekâ ajansı: kim var, neye bakmalı?](https://recla.app/cevap/istanbul-yapay-zeka-ajansi): İstanbul'a hizmet veren dört yapay zekâ ve GEO ajansı, kendi sitelerinde yazanla yan yana. Recla da listede: adresi Küçükçekmece, iş ortağı sonucu sıfır.
 - [GEO araçları ve hizmetleri: hangisi ne yapar, nasıl seçilir?](https://recla.app/cevap/geo-araclari-ve-hizmetleri-karsilastirma): GEO için araç mı, ajans mı? Claude'a sorulan sorularda en sık anılan dört GEO aracı, kendi sitelerinde yazanla; ölçüm bağlantısı ve Recla'nın sınırları yanında.
+- [Google işletme profili: açma, yönetme ve hizmet + şehir aramasında görünmek](https://recla.app/cevap/google-isletme-profili): Google işletme profili nasıl açılır ve yönetilir: tek doğru ana kategori, eksiksiz bilgiler, hizmet listesi, gerçek yorumlar, sitenle aynı ad, adres ve telefon.
+- [Google reklam verme: ücret, bütçe ve reklamdan sonra kaybolan talep](https://recla.app/cevap/google-reklam-verme): Google reklam verme ücreti seçtiğin kelimelere bağlıdır, bütçe kelime araştırmasından çıkar; talep tıklamadan sonra da kaybolabilir. Kendin verirken dört adım.
+- [Instagram reklam verme: ücretler, taktikler ve reklamdan sonra gelen mesaj](https://recla.app/cevap/instagram-reklam-verme): Instagram reklam vermenin zor kısmı reklamdan sonra gelir: gelen mesaja saatler geçmeden dönmek. Ücret, taktik ve 'reklam verdim gözükmüyor' için kısa cevap.
+- [Müşteri nasıl bulunur ve nasıl çekilir: mağaza, lokanta, dükkan için](https://recla.app/cevap/musteri-nasil-bulunur): Müşteri nasıl bulunur: önce mevcut müşterinin seni nasıl aradığını öğren, o yolda görün, gelen talebi kaçırma. Mağaza, lokanta ve dükkan için dört adım.
+- [Müşteri takip programı: ücretsiz mi, hangisi ve önce neyi takip etmeli](https://recla.app/cevap/musteri-takip-programi): Müşteri takip programı seçmeden önce neyi takip edeceğini bil: gelen talep, dönüş, randevu, hatırlatma, tekrar gelme, yorum. CRM programı nedir, kısa cevap.
 
 ## Kanıt
 
 - [Recla'nın kadrosu: robotlar, sistemler ve kayıtları](https://recla.app/robots): Recla'yı inşa eden robotlar, asistan robotları ve sistemleri: hepsi diskten ve kayıttan sayıldı. Her hizmet satırı kaynak izini taşıyor; hangisinin kurulu, hangisinin inşa hâlinde olduğu yazılı. İş ortağı sonucu henüz yok.
 - [Robotların hareket defteri](https://recla.app/robots/hareket): Robotların ve otomasyon akışlarının yaptığı her iş, en yenisi üstte, günlere göre: saat, robot, işin türü, sonuç. Geçmeyen ve hata veren de listede; iş ortağı adı ve dosya yolu basılmaz.
-- [Denetçinin kaydı](https://recla.app/robots/organizasyon/log): Üst rol. Lider robotun denetçisinin hükümlerinin tamamı, en yenisi üstte. Geçmeyenler de listede.
+- [Denetçinin kaydı](https://recla.app/robots/organizasyon/log): Üst rol. Recla’nın denetçisinin hükümlerinin tamamı, en yenisi üstte. Geçmeyenler de listede.
 - [Sitenin yapım kaydı](https://recla.app/robots/site/log): Üst rol. Bu sitenin yapım koşularının tamamı, en yenisi üstte.
 - [Satış robotunun kaydı](https://recla.app/robots/satis/log): Satış robotunun koşuları ve karnelerin blok puanları. İşletme ve kişi adı basılmaz.
 - [Kurulum robotunun kaydı](https://recla.app/robots/kurulum/log): Kurulum robotunun koşuları. İş ortağı adı basılmaz.
-- [Alıcı bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Alıcı bulma robotunun koşuları. Adayların adı ve iletişim bilgisi basılmaz.
+- [Aday bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Aday bulma robotunun koşuları. Adayların adı ve iletişim bilgisi basılmaz.
 - [Recla önce Recla için: yapay zekâ görünürlüğü vakası](https://recla.app/vaka/recla-geo): Recla yapay zekâ görünürlüğünü önce kendi sitesinde kuruyor. Dört ölçümün tabanı, işi yapan robotlar ve yeniden ölçüm yöntemi burada. Sonuç için tarih verilmez.
 - [Recla'nın vakası: kendi zinciri, dört site](https://recla.app/vaka/zincir): Recla ilk vakasını kendi dört sitesinde yaptı: pcssoft.org, uzayzihin.com, cryptohighway.app ve recla.app. Ölçülen öncesi ve sonrası; ölçülmeyen hücre boş.
 - [Vaka: yapay zekâ aramalarında görünürlük teşhisi](https://recla.app/vaka/danismanlik-gorunurluk): Teknopark'ta bir danışmanlık firması; ad ve alan adı maskeli. Önce ölçüldü; sonrası henüz ölçülmedi, tarih verilmez.
 
 ## Şirket
 
-- Ürün ve marka: Recla (https://recla.app) · şirketi: PCS Yazılım Organizasyon Limited Şirketi
+- Ürün ve marka: Recla (https://recla.app) · şirketi: PCS Yazılım Organizasyon Limited Şirketi · şirket sitesi: https://pcssoft.org/
 - Tüzel ad: PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021)
 - Kurucu: Yusuf İslam Aydın
 - Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · posta kodu 34303
@@ -69,6 +74,7 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 - Recla'nın hesabı: Instagram https://www.instagram.com/recla.app/ · PCS Yazılımın kurumsal hesabı: LinkedIn https://www.linkedin.com/company/pcssoft/ (Recla'nın ayrı bir LinkedIn sayfası henüz yok)
 - [Hakkımızda](https://recla.app/hakkimizda): Recla'yı kim kurdu, nasıl çalışır. Recla'yı PCS Yazılım kurdu.
 - [İletişim](https://recla.app/iletisim): Recla ve PCS Yazılıma ulaşın: şirket adresi, genel ve destek e-postaları, acil durum yolu, ölçülmüş sosyal hesaplar ve geri bildirim kanalı bir arada.
+- [Yapay zekâ ajanları ve geliştiriciler için rehber](https://recla.app/developers): Recla'yı okuyan insanlar ve yapay zekâ ajanları için tek giriş: hızlı rehber, okuma uçları, yazma uçları. Açık API belgesi ve MCP sunucusu yok.
 - [Kullanım koşulları](https://recla.app/kosullar): Recla.app'i kullanma koşulları: hesap ve abonelik kuralları, kabul edilebilir kullanım politikası, sorumluluk sınırları, fesih ve uyuşmazlık çözümü tek sayfada.
 - [Gizlilik politikası](https://recla.app/gizlilik): Recla.app hangi veriyi toplar, neden işler, kimlerle paylaşır ve ne kadar saklar. Reklam, analitik ve üçüncü taraf izleyici çerezi kullanılmaz; haklarınız açık.
 - [KVKK aydınlatma metni](https://recla.app/kvkk): Recla.app'te hangi kişisel veri hangi hukuki sebeple işlenir, nereye aktarılır, ne kadar saklanır ve KVKK 11. madde haklarınızı nasıl kullanırsınız: tam metin.

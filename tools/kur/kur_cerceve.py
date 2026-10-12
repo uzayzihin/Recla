@@ -3,7 +3,19 @@
 # Hukuk sayfaları ve satin-al altın (#B8893A) ve karanlık modsuzdu; ret.html zaten terracottaydı.
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 kur_cerceve.py
 import os, pathlib, re, sys, json
+import ka22_yol as K22   # KA22: taşınan eski sayfa old/ altında
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+# B15 (birleştirici 2 Eki): yayın kopyası ortak yorum süzgecinden geçer (zincirin son adımı). Bu üreticinin yazdığı .html/.css/.js de
+#   aynı süzgeçten geçer; yoksa depo kopyasıyla basım farklı çıkar (kur_cerceve --tarih-sina "yeşil" sınaması kalan 6).
+import kur_yorum_suz as _yorum_suz  # noqa: E402
+if not getattr(pathlib.Path.write_text, "_yorum_suz", False):
+    _asil_yaz = pathlib.Path.write_text
+    def _suzerek_yaz(self, data, *a, **k):
+        if isinstance(data, str) and self.suffix in (".html", ".css", ".js"):
+            data = _yorum_suz.suz(self.name, data)
+        return _asil_yaz(self, data, *a, **k)
+    _suzerek_yaz._yorum_suz = True
+    pathlib.Path.write_text = _suzerek_yaz
 # Künye TEK kaynaktan (F7b): kaşe OLGULAR.md'den kur_ortak.KASE'ye okunur; altbilgi, hukuk metinlerindeki şirket bloğu ve
 # JSON-LD kurum düğümü aynı dizgeyi basar (kETG9fgX NAP birebir).
 from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayrilma_eki, terim_kapisi, IzDurdu, k51_kapisi, K51Durdu
@@ -21,8 +33,10 @@ ALT_METIN = _ko.LOGO_ALT
 ALT_ESKI = "Strategic Marketing · The First Systemized"
 
 # Her sayfada AYNI gezinme; bulunduğun sayfa aria-current ile işaretli.
-NAV = [("/", "Ana sayfa"), ("/hakkimizda", "Hakkımızda"), ("/#teshis-formu", "Teşhis"), ("/iletisim", "İletişim")]
-ALT_BAG = [("/kvkk","KVKK"),("/gizlilik","Gizlilik"),("/kosullar","Koşullar"),("/iletisim","İletişim")]
+# R4: listeler kur_ortak.SITE_HARITA'dan (tek kaynak). Üstte ana sayfa + menü grubu, altta haritanın tamamı.
+from kur_ortak import SITE_HARITA as _SH
+NAV = [("/", "Ana sayfa")] + [(y, tr) for y, tr, en, g in _SH if g == "menu"]
+ALT_BAG = [(y, tr) for y, tr, en, g in _SH if g != "menu"] + [(y, tr) for y, tr, en, g in _SH if g == "menu"]
 
 SAYFALAR = {   # dosya: (kendi yolu, gezinme var mı)
  "hakkimizda.html":("/hakkimizda",True), "iletisim.html":("/iletisim",True),
@@ -33,52 +47,118 @@ SAYFALAR = {   # dosya: (kendi yolu, gezinme var mı)
  "ret.html":("/ret",False),        # işlemsel sayfa: marka var, gezinme YOK (kişiye özel jeton taşır)
 }
 
+# R4 (şef 28 Eyl 15:2x: "50 sayfanın hepsinde ortak menü"): yasal sayfalar da ana sayfanın açılır menüsünü taşır (aynı simge,
+# aynı panel, aynı sıra: kur_ortak.MENU_CSS · MENU_JS · MENU_SIMGE · SITE_HARITA). Stil ve betik başlığın İÇİNDE: yama()
+# başlığı regex'le değiştirdiği için her basımda bütünüyle yenilenir (artık blok kalmaz). legal.css değişken adları → menü adları.
+from kur_ortak import MENU_CSS as _MCSS, MENU_JS as _MJS, MENU_SIMGE as _MSIMGE
+_LEGAL_MENU_CSS = (".rc-legal__top{--kart:var(--surface);--cizgi:var(--hairline);--murekkep:var(--ink);--soluk:var(--muted);"
+    "--vurgu:var(--gold);--vurgu-metin:var(--gold-metin);--golge:0 2px 14px rgba(0,0,0,.07);--golge-buyuk:0 6px 20px rgba(0,0,0,.14);"
+    "--sans:inherit;--mono:ui-monospace,Menlo,monospace}\n"
+    ".rc-legal__top.ust-menu{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center}\n"
+    ".rc-legal__top.ust-menu .rc-legal__brand{flex:0 1 auto}\n" + _MCSS.strip() + "\n"
+    ".rc-legal__top .menu-panel a{color:var(--ink)}\n.rc-legal__top .menu-panel a.silik{color:var(--muted)}\n"
+    ".rc-legal__top .menu-panel a[aria-current]{color:var(--gold-metin)}\n")
 def ust(kendi, nav=True):
-    g=""
-    if nav:
-        g='<nav class="rc-legal__nav">'+"".join(
-          '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in NAV)+'</nav>'
-    return ('<header class="rc-legal__top">'
-      '<a class="rc-legal__brand" href="/">'+ISARET+
-      '<span class="rc-legal__brand-text"><b>Recla</b><small>'+ALT_METIN+'</small></span></a>'+g+'</header>')
+    marka = ('<a class="rc-legal__brand" href="/" aria-label="Recla · ana sayfa">'+ISARET+
+      '<span class="rc-legal__brand-text"><b>Recla</b><small>'+ALT_METIN+'</small></span></a>')
+    if not nav:
+        return '<header class="rc-legal__top">'+marka+'</header>'
+    bag = "".join('<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in NAV if y != "/")
+    bag += '<a class="silik" href="/yatirimci"%s>Recla\'ya yatırım</a>' % (' aria-current="page"' if kendi == "/yatirimci" else "")
+    return ('<header class="rc-legal__top ust-menu"><style>'+_LEGAL_MENU_CSS+'</style>'
+      '<script>document.documentElement.classList.add("js")</script>'+marka+
+      '<div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" aria-label="Menü">'+_MSIMGE+'</button></div>'
+      '<nav id="menu-panel" class="menu-panel" aria-label="Ana menü"><button type="button" class="menu-kapat" data-menu-kapat>Kapat <span aria-hidden="true">×</span></button>'
+      +bag+'</nav><script>'+_MJS+'</script></header>')
+
+# S12-3 (2 Eki · prototip/tek-site · şef izni: yalnız çerçeve işlevleri, tarih işlevleri madde 6'nın): beş yasal sayfa /robots
+# tipinde. Alt kısım /robots'un ortak alt bilgi tipi (kur_ortak.ALT_CSS · footer.alt-bilgi.site-alt), METNİ ve satır düzeni aynı
+# (kural 11: görünür metin değişmez); legal.css ayrı dosya olarak yüklenmez, içeriği sayfanın <style id="rc-legal">'ına gömülür
+# (rc-legal__foot kuralları atılır); işaret /robots'taki gibi mürekkep. /ret işlemsel sayfa: eski alt kısmı kalır (kapsam dışı).
+YASAL_C = ("hakkimizda.html", "iletisim.html", "kvkk.html", "kosullar.html", "gizlilik.html")
+_YASAL_YOL = {SAYFALAR[d][0] for d in YASAL_C}
+YASAL_ALT_CSS = (_ko.ALT_CSS.replace("var(--cizgi)", "var(--cizgi,var(--hairline))").replace("var(--soluk)", "var(--soluk,var(--muted))")
+                 .replace("var(--murekkep)", "var(--murekkep,var(--ink))").replace("var(--vurgu-metin)", "var(--vurgu-metin,var(--gold-metin))") + """
+.alt-bilgi a{text-decoration:underline}
+.alt-bilgi .yasal-marka{display:flex;align-items:center;justify-content:center;gap:10px}
+.alt-bilgi .yasal-marka > span{display:flex;flex-direction:column;line-height:1.2;font-weight:700;color:var(--murekkep,var(--ink))}
+.alt-bilgi .yasal-marka small{font-weight:400;font-size:12px;color:var(--soluk,var(--muted))}
+.alt-bilgi .yasal-bag{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px}
+.rc-mark{color:var(--murekkep,var(--ink))}
+""")
+LEGAL_BAG = '<link rel="stylesheet" href="/assets/legal.css">'
+LEGAL_GOMULU = re.compile(r'<style id="rc-legal">.*?</style>', re.S)
+
+
+def legal_css_gomulu():
+    """assets/legal.css (tek kaynak) yorumsuz, rc-legal__foot kuralları atılmış + /robots alt bilgi tipi."""
+    css = re.sub(r"/\*.*?\*/", "", (K22.yol(HEDEF, "assets/legal.css")).read_text(encoding="utf-8"), flags=re.S)
+    css = re.sub(r"[^{}]*rc-legal__foot[^{}]*\{[^{}]*\}\s*", "", css)
+    css = re.sub(r"@media[^{]*\{\s*\}\s*", "", css)
+    css = re.sub(r"\s*\n\s*", "\n", css).strip()
+    assert "rc-legal__foot" not in css and "</" not in css, "legal.css gömme kapısı"
+    return '<style id="rc-legal">' + css + "\n" + YASAL_ALT_CSS.strip() + "</style>"
+
+
+def legal_gom(dosya):
+    """S12-3: sayfa legal.css'i ayrı dosya olarak yüklemez; bağlantı (ya da önceki gömülü blok) gömülü blokla değişir."""
+    p = K22.yol(HEDEF, dosya)
+    s = p.read_text(encoding="utf-8")
+    n = s.count(LEGAL_BAG) + len(LEGAL_GOMULU.findall(s))
+    if n != 1:
+        raise SystemExit("%s: legal.css bağlantısı/gömülü blok %d (1 beklenir). BASILMADI" % (dosya, n))
+    blok = legal_css_gomulu()
+    s = LEGAL_GOMULU.sub(lambda m: blok, s.replace(LEGAL_BAG, blok))
+    p.write_text(s, encoding="utf-8")
+    return s.count("assets/legal.css"), s.count('class="rc-legal__foot')
+
 
 def alt(kendi):
+    if kendi in _YASAL_YOL:
+        return ('<footer class="alt-bilgi site-alt">'
+          '<div class="grup yasal-marka">'+ISARET+'<span>Recla<small>'+KASE["unvan"]+'</small></span></div>'
+          '<div class="grup yasal-bag">'+"".join(
+            '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in ALT_BAG)+'</div>'
+          '<div class="grup">© 2026 '+kunye()+' · '
+          '<a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>')
     return ('<footer class="rc-legal__foot">'
       '<div class="rc-legal__foot-brand">'+ISARET+'<span>Recla<small>'+KASE["unvan"]+'</small></span></div>'
       '<div class="rc-legal__foot-links">'+"".join(
         '<a href="%s"%s>%s</a>'%(y," aria-current=\"page\"" if y==kendi else "",a) for y,a in ALT_BAG)+'</div>'
-      '<div class="rc-legal__foot-copy">© 2026 '+kunye()+' · '
+      '<div class="rc-legal__foot-copy">'+_ko.pcs_bag(lambda tr, en: tr)+' · © 2026 '+kunye()+' · '
       '<a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>')
 
 # --- Palet: landing ile birebir, karanlık mod dahil (legal.css'in değişken ADLARI korunur) ---
+# C2 (2 Eki · F3 düzeltme 05:3x, şef fc9292): vurgu = Recla Beyni --vurgu/--vurgu-metin (eeab1bc3 :17 · :24); --gold-soft Claude iPhone hap
+#   (#F0EFEC · #262626); çizgi = RB mürekkep #1E1D1A saydamı (eeab1bc3 rgba(30,29,26,.10)). Önceki "vurgu = yeşil" türetmesi geri alındı.
 PALET = """/* recla-palet-v1 · landing ile birebir, karanlık mod dahil */
 :root {
   --gold: #C85A3A;
   --gold-metin: #A03F24;
-  --gold-dark: #A8482C;
-  --gold-soft: #F3DCD3;
+  --gold-dark: #A03F24;
+  --gold-soft: #F0EFEC;
   --bg: #F6F4EF;
   --surface: #FCFBF8;
   --ink: #1E1D1A;
   --muted: #5B564F;
-  --hairline: rgba(30,23,20,0.10);
-  --hairline-2: rgba(30,23,20,0.06);
+  --hairline: rgba(30,29,26,0.10);
+  --hairline-2: rgba(30,29,26,0.06);
   --green: #1F7A3A;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #262626;
   --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
   --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 } }
 :root[data-theme="dark"] {
-  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #262626;
   --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
   --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 }"""
 
 CERCEVE_CSS = """
 /* --- Ortak çerçeve: marka işareti + wordmark. Landing ile aynı işaret ve alt metin. --- */
-.rc-mark { width: 16px; height: 23px; flex: none; color: var(--gold); }
+.rc-mark { width: 16px; height: 23px; flex: none; color: var(--ink); }
 .rc-legal__brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
 .rc-legal__brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .rc-legal__brand-text b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
@@ -130,15 +210,16 @@ IZ = ('<section class="rc-iz">'
   # kayıt sayısıdır (AI Automation pazarlama değil), dayanağı kart sayımı (kur_ortak KAPI 1: envanter kaydı).
   '<p><b>Kaynak izi:</b> cümlenin yanındaki küçük kod, dayandığı yazılı talimatın kimliği. Recla iki alanın '
   'müfredatındaki %d kaydın hepsini okuyup karta döktü; izler o kartlara gider. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
-  # Canlı doğruluk İ03 (29 Eyl): "Müşteri sonucu henüz sıfır … Bu yüzden ilk proje ücretsiz, yalnız ilk vaka için." paragrafı kutudan
-  # çıktı; "ilk proje" ana sayfada ücretli Başlangıç'ın adı. Aynı söz gövdenin "Henüz erken" bölümünde (HAK_GOVDE), ilk vaka adıyla.
+  '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '+cip("UlyZHxIs","oriy7qVC")+' '
+  # ücretsiz iş yok: yalnız teşhis ücretsiz; fiyat cümlesi ana sayfanın "Ne kadar tutar?" cevabıyla birebir
+  'Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %%10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %%10 performans payı. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.</p>'
   '<p class="aciklama">%s Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % (__import__("kur_ortak").OLCUM["kart"],
                                                                         __import__("kur_ortak").IZ_NASIL_TR)
 
 # Baloncuk betiğinin kaynağı. Sınama (terim_sina) eski ipuculu bir kopyayı buraya bağlayıp basımın durduğunu ölçer.
 KIMLIK_JS = pathlib.Path(__file__).parent/"kimlikler3.js"
 def iz_ekle(dosya="hakkimizda.html"):
-    p = HEDEF/dosya; s = p.read_text(encoding="utf-8")
+    p = K22.yol(HEDEF, dosya); s = p.read_text(encoding="utf-8")
     kim = KIMLIK_JS.read_text(encoding="utf-8")
     if "rc-iz" in s:
         # Bölüm varsa sayısı TAZELENİR (önce "zaten var" deyip dokunmuyordu: ölçüm değişse sayfa bayat kalırdı).
@@ -168,10 +249,10 @@ def iz_ekle(dosya="hakkimizda.html"):
 # D9 (25 Eyl, GEO Teknik robotu): başlık 58, açıklama 157 karakter (TBhS34km 50-60 · 150-160); ikisi de sayfanın kendi
 # cümleleri (önceki meta açıklaması + giriş paragrafı + h1). randevu.html'in <title>, meta, og ve WebPage düğümü bu ikisiyle aynı.
 RANDEVU_BASLIK = "On beş dakikalık müşteri kaçağı teşhisi · saat seç · Recla"
-RANDEVU_ACIKLAMA = ("On beş dakikalık görüşme. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. "
-                    "Bir kez, yükümlülük yok. Kendine bir saat seç.")
+RANDEVU_ACIKLAMA = ("On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. "
+                    "Teşhis ücretsiz, yükümlülük yok. Kendine bir saat seç.")
 def randevu_yama():
-    p = HEDEF/"randevu.html"
+    p = K22.yol(HEDEF, "randevu.html")
     if not p.exists(): return "dosya yok"
     s = p.read_text(encoding="utf-8")
     d = 0
@@ -206,7 +287,7 @@ def randevu_meta():
     Tekrar koşturulabilir (ikinci koşuda değişiklik 0). Uzunluk aralık dışıysa MetaDurdu: sayfa yazılmaz."""
     from kur_ortak import uzunluk_kapisi
     uzunluk_kapisi(RANDEVU_BASLIK, RANDEVU_ACIKLAMA, "randevu.html")
-    p = HEDEF/"randevu.html"
+    p = K22.yol(HEDEF, "randevu.html")
     if not p.exists(): return "dosya yok"
     s = eski = p.read_text(encoding="utf-8")
     import html as _h
@@ -233,7 +314,7 @@ def randevu_meta():
 # görüyordu (standart satır 1). Hem statik gövde hem JS temizlenir; artı ölü .marka/.nokta CSS'i.
 RET_ESKI_MARKA = '<div class="marka"><span class="nokta"></span><b>Recla</b></div>'
 def ret_tek_marka():
-    p = HEDEF/"ret.html"
+    p = K22.yol(HEDEF, "ret.html")
     if not p.exists(): return "dosya yok"
     s = p.read_text(encoding="utf-8"); d = 0
     # 1) statik gövdedeki kopya
@@ -255,7 +336,7 @@ def ret_tek_marka():
 # Sayfa noindex,follow ama müşteri yüzeyi ve bağlantısı forma cevap olarak gönderiliyor.
 def randevu_jsonld():
     import json
-    p = HEDEF/"randevu.html"
+    p = K22.yol(HEDEF, "randevu.html")
     if not p.exists(): return "dosya yok"
     s = p.read_text(encoding="utf-8")
     if "application/ld+json" in s: return "zaten var"
@@ -281,15 +362,19 @@ def randevu_jsonld():
 # kaynak değişse sayfa eski sözü taşırdı).
 DURUST = ('<p class="durust">Açık söylemek gerekirse: Recla’nın iş ortağı sonucu henüz sıfır. '   # KA23: iş ortağı (O)
           'Recla’nın vakası kendi zinciri: PCS Yazılım’ın ve kurucusunun dört sitesi, ölçülen öncesi ve sonrasıyla '
-          '<a href="/vaka/zincir">vaka sayfasında</a>. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. ' + TESHIS_TR + '</p>')
+          '<a href="/vaka/zincir">vaka sayfasında</a>. '
+          'Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. '
+          'Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. ' + TESHIS_TR + '</p>')   # KA22 birleşim: main KA23 + prototip fiyat cümleleri
+GIRIS_ESKI, GIRIS_YENI = "Ücretsiz, bir kez, yükümlülük yok. Görüşmeden", "Teşhis ücretsiz, yükümlülük yok. Görüşmeden"
 def randevu_durustluk():
-    p = HEDEF/"randevu.html"
+    p = K22.yol(HEDEF, "randevu.html")
     if not p.exists(): return "dosya yok"
-    s = p.read_text(encoding="utf-8")
+    s0 = p.read_text(encoding="utf-8")
+    s = s0.replace(GIRIS_ESKI, GIRIS_YENI)   # giriş paragrafı: ücretsiz olan yalnız teşhis
     if '<p class="durust">' in s:
         yeni_s, n = re.subn(r'<p class="durust">.*?</p>', lambda _: DURUST, s, count=1, flags=re.S)
         if n != 1: raise SystemExit("kur_cerceve: randevu dürüstlük paragrafı okunamadı. BASILMADI")
-        if yeni_s == s: return "güncel"
+        if yeni_s == s0: return "güncel"
         p.write_text(yeni_s, encoding="utf-8"); return "tazelendi"
     if "müşteri sonucu" in s: return "zaten var"
     yeni = 'açık kaynaklardan bakılır.</p>\n  ' + DURUST
@@ -304,7 +389,7 @@ def randevu_durustluk():
 # ücretli/ücretsiz iddiası yazılmaz. Tekrar koşturulabilir (ikinci koşuda "güncel").
 RANDEVU_UCRET = [("önerilir. Ücretsiz, bir kez, yükümlülük yok. Görüşmeden önce", "önerilir. Bir kez, yükümlülük yok. Görüşmeden önce")]
 def randevu_ucret():
-    p = HEDEF/"randevu.html"
+    p = K22.yol(HEDEF, "randevu.html")
     if not p.exists(): return "dosya yok"
     s = eski = p.read_text(encoding="utf-8")
     for a, b in RANDEVU_UCRET: s = s.replace(a, b)
@@ -398,7 +483,7 @@ HAK_DEGIS = [
   '<li><b>Veritabanı:</b> Supabase Postgres (AWS eu-central-1 · Frankfurt / Almanya)</li>'),
 ]
 def hakkimizda_metin():
-    p = HEDEF/"hakkimizda.html"
+    p = K22.yol(HEDEF, "hakkimizda.html")
     if not p.exists(): return "dosya yok"
     s = p.read_text(encoding="utf-8"); d = 0
     for a, b in HAK_DEGIS:
@@ -457,14 +542,23 @@ def hak_govde():
       '    <li><b>Web sayfaları ve formlar:</b> Vercel (sayfalar global CDN\'de; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li>\n'
       '    <li><b>Sunucu:</b> Amazon Web Services (AWS EC2 · Frankfurt / Almanya; n8n self-host)</li>\n'
       '    <li><b>Veritabanı:</b> Supabase Postgres (AWS eu-central-1 · Frankfurt / Almanya)</li>\n'
-      '    <li><b>AI:</b> Anthropic Claude API (Recla’nın beyni)</li>\n'
+      # Şef K2 (3 Eki 23:4x): canlıda uygulamanın yapay zekâsı yalnız Gemini ücretsiz kota (ANTHROPIC_FALLBACK_ENABLED yok); siteyi ve
+      # kodu yazan robotlar Claude (IDDIA-KANIT #4: 30/30 commit Claude ortak yazarlı). Söz 20261003-COPY-IKI-SOZ SM çıktısından türedi.
+      '    <li><b>Yapay zekâ:</b> Google Gemini (Recla uygulaması, bugün ücretsiz kota) · Anthropic Claude (siteyi ve kodu yazan robotlar; uygulamada yalnız yedek yol, bugün kapalı). Ayrıntısı <a href="/gizlilik">gizlilik metninde</a>.</li>\n'
       '    <li><b>E-posta:</b> Resend altyapı</li>\n'
       '  </ul>\n\n'
-      '  <p>Altyapı trafiği hiçbir kişisel hesabın üzerinden geçmez. Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.</p>\n\n'
+      # İddia #5 çürüdü (plan-anlik/20261003-IDDIA-KANIT-SONUC.md:40): kod kişisel GitHub hesabında (type=User), Vercel takımı
+      # kullanıcı adlı, Gemini anahtarı kodda "kişisel hesap" (claude-proxy index.ts:116); yalnız Supabase kuruluşu şirket adlı.
+      # Yeni söz yalnız ölçüleni söyler (20261003-COPY-IKI-SOZ/01-PAZAR-WWP-TASLAK.md §0 O1-O4 · XJUqWH34 :80 "Lying is never allowed.").
+      # Sağlayıcı adı bu paragrafta yok: üstteki liste adlandırır; Supabase/Vercel anan blok yer ister (test/hukuk-altyapi OLGU).
+      # Soğuk okur 2. tur (3/5): "yalnız" AWS ve Resend hesaplarını da kişisel ima ediyordu; o ikisinin sahipliği ölçülmedi (████) →
+      # yalnız ölçülen dört hesap yazılır.
+      '  <p>Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır. Hesapların bugünkü durumu: veritabanı şirketin hesabında; '
+      'sitenin kodu (GitHub), sitenin yayını ve uygulamanın yapay zekâ hizmeti (Google Gemini) kurucunun kişisel hesaplarında.</p>\n\n'
       '  <p><a href="/#teshis-formu">On beş dakikalık müşteri kaçağı teşhisini al</a></p>\n\n')
-_HAK_GOVDE_RE = re.compile(r'(<h1>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2>İletişim</h2>)', re.S)
+_HAK_GOVDE_RE = re.compile(r'(<h1[^>]*>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2[^>]*>İletişim</h2>)', re.S)  # tek tam: EN katmanlı başlık (data-tr) da
 def hakkimizda_govde():
-    p = HEDEF/"hakkimizda.html"
+    p = K22.yol(HEDEF, "hakkimizda.html")
     if not p.exists(): return "dosya yok"
     s = p.read_text(encoding="utf-8")
     yeni, n = _HAK_GOVDE_RE.subn(lambda m_: m_.group(1) + hak_govde(), s, count=1)
@@ -499,9 +593,66 @@ KOS_DEGIS = [
  ('<li>AI yanıtları her zaman onayınıza tabidir: Onay Kuyruğu sistemi şeffaflık sağlar</li>',
   '<li>Yapay zekânın yazdığı her taslak onayınıza tabidir; onayınız olmadan dışarı gönderilmez</li>'),
  (KOS_117, KOS_1),
+ # İddia #15 çürüdü (plan-anlik/20261003-IDDIA-KANIT-SONUC.md:50): "no training modu" diye bir Anthropic kipi yok; uygulama önce
+ # Gemini ücretsiz anahtarını kullanır (claude-proxy index.ts:111-119, :913, :3327) ve canlıda ANTHROPIC_FALLBACK_ENABLED yok (K41 kapalı).
+ # Gemini API koşulları ücretsiz kotada içeriği ürün geliştirmede kullanır, insan inceleyici okur, gizli/kişisel bilgi istemez
+ # (20261003-COPY-IKI-SOZ/ham/gemini-terms.txt). Madde yalnız bugünkü olguyu söyler; hukuki taahhüt eklemez.
+ # Şef K4 (4 Eki 00:0x): §6 ve §7 sağlayıcı satırları aynı olgu (uygulamada Gemini; Anthropic yalnız kapalı yedek yol).
+ # §7'deki "yedek planlarımız var" sözüne DOKUNULMADI (şef kararı; iddia #14 çürüdü, ayrı iş: IDDIA-KANIT-SONUC.md:49).
+ ('<li>Recla, Anthropic\'in Claude API\'sini kullanır</li>',
+  '<li>Recla uygulamasındaki yapay zekâ bugün Google Gemini\'yle çalışır; Anthropic Claude uygulamada yalnız yedek yoldur ve bugün kapalıdır</li>'),
+ ('<li>3. taraf servis kesintilerinden (Anthropic, Resend, Meta) sorumlu değiliz, ama yedek planlarımız var</li>',
+  '<li>3. taraf servis kesintilerinden (Google, Anthropic, Resend, Meta) sorumlu değiliz, ama yedek planlarımız var</li>'),
+ ('<li>Recla\'nın AI eğitimi için verileriniz kullanılmaz (Anthropic "no training" modunda)</li>',
+  '<li>Recla uygulamasındaki yapay zekâ bugün Google Gemini\'nin ücretsiz kotasıyla çalışır. Google\'ın koşullarına göre bu kotada '
+  'gönderilen içerik Google\'ın ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir; Google bu kotaya '
+  'gizli ya da kişisel bilgi gönderilmemesini ister.</li>'),
 ]
+# --- /gizlilik · şef K3 (3 Eki 23:4x): "no training" sözü kullanıcının 23:2x kararının aynı sözü. Aydınlatma metninde veri işleyen
+# ölçülen olguyla birebir: uygulamanın yapay zekâsı Gemini ücretsiz kota (claude-proxy index.ts:913, :3327), ücretli Anthropic düşüşü
+# canlıda kapalı (ANTHROPIC_FALLBACK_ENABLED yok, K41). Google koşulu birebir: 20261003-COPY-IKI-SOZ/ham/gemini-terms.txt. Sayfa elle
+# yazılmış; düzeltme burada tutulur ki yeniden basımda kaybolmasın. Hukuki taahhüt eklenmez.
+GIZ_DEGIS = [
+ ('<li><b>Recla beyni eğitmek:</b> HAYIR. Verileriniz Anthropic Claude\'a giderek model eğitiminde kullanılmaz. Anthropic API "no training" modunda çağrılır</li>',
+  '<li><b>Yapay zekâ:</b> Recla uygulamasındaki yapay zekâ bugün Google Gemini\'nin ücretsiz kotasıyla çalışır. Google\'ın koşullarına göre '
+  'bu kotada gönderilen içerik Google\'ın ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir; '
+  'Google bu kotaya gizli ya da kişisel bilgi gönderilmemesini ister.</li>'),
+ ('<li><b>Anthropic</b> (Recla AI, "no training" modu)</li>',
+  '<li><b>Google</b> (Gemini: Recla uygulamasının yapay zekâsı, ücretsiz kota)</li>\n'
+  '    <li><b>Anthropic</b> (Claude: uygulamada yalnız yedek yol, bugün kapalı)</li>'),
+]
+def gizlilik_metin():
+    p = K22.yol(HEDEF, "gizlilik.html")
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8"); d = 0
+    for a, b in GIZ_DEGIS:
+        if a in s: s = s.replace(a, b, 1); d += 1
+    if "no training" in s: raise SystemExit("kur_cerceve: /gizlilik'te 'no training' kaldı (GIZ_DEGIS eski metni bulamadı). BASILMADI")
+    if d: p.write_text(s, encoding="utf-8")
+    return "%d değişiklik" % d
+
+# --- /kvkk · şef K4 (4 Eki 00:0x): aydınlatma metninin veri işleyen tablosunda Google Gemini satırı yoktu, Anthropic "Recla (Claude API)
+# için AI işlemleri" diyordu; ölçülen olgu: uygulamanın yapay zekâsı Gemini ücretsiz kota, Anthropic yalnız kapalı yedek yol (K41).
+# Gemini yer olgusu Google koşulundan birebir (ham/gemini-terms.txt): "may be stored transiently or cached in any country in which
+# Google or its agents maintain facilities". Sayfa elle yazılmış; düzeltme burada tutulur. Hukuki taahhüt eklenmez.
+KVKK_DEGIS = [
+ ('<tr><td>Anthropic</td><td>Recla (Claude API) için AI işlemleri</td><td>AWS</td></tr>',
+  '<tr><td>Google (Gemini API)</td><td>Recla uygulamasının yapay zekâsı (ücretsiz kota: Google\'ın koşullarına göre içerik Google\'ın ürünlerini '
+  'geliştirmek için kullanılabilir ve insan inceleyiciler tarafından okunabilir)</td><td>Global · Google\'ın tesis bulundurduğu ülkeler</td></tr>\n'
+  '      <tr><td>Anthropic</td><td>Claude: uygulamada yalnız yedek yol, bugün kapalı</td><td>AWS</td></tr>'),
+]
+def kvkk_metin():
+    p = K22.yol(HEDEF, "kvkk.html")
+    if not p.exists(): return "dosya yok"
+    s = p.read_text(encoding="utf-8"); d = 0
+    for a, b in KVKK_DEGIS:
+        if a in s: s = s.replace(a, b, 1); d += 1
+    if "Google (Gemini API)" not in s: raise SystemExit("kur_cerceve: /kvkk işleyen tablosunda Gemini satırı yok (KVKK_DEGIS eski metni bulamadı). BASILMADI")
+    if d: p.write_text(s, encoding="utf-8")
+    return "%d değişiklik" % d
+
 def kosullar_metin():
-    p = HEDEF/"kosullar.html"
+    p = K22.yol(HEDEF, "kosullar.html")
     if not p.exists(): return "dosya yok"
     s = p.read_text(encoding="utf-8"); d = 0
     for a, b in KOS_DEGIS:
@@ -547,7 +698,7 @@ def em_dash_say(dosya, ayrinti=False):
     they DRAW ATTENTION." Bu tire Recla'nın nesri değil, dersin cümlesidir.
     """
     import re as _re
-    p = HEDEF/dosya
+    p = K22.yol(HEDEF, dosya)
     if not p.exists(): return None
     s = p.read_text(encoding="utf-8")
     KACIS = "\\" + "u2014"
@@ -575,7 +726,7 @@ def em_dash_say(dosya, ayrinti=False):
 def em_dash_temizle():
     sonuc = []
     for ad in ("satin-al.html","kosullar.html","gizlilik.html","iletisim.html","kvkk.html","hakkimizda.html","ret.html","randevu.html"):
-        p = HEDEF/ad
+        p = K22.yol(HEDEF, ad)
         if not p.exists(): continue
         s = p.read_text(encoding="utf-8")
         for a,b in EM_DEGIS:
@@ -613,7 +764,7 @@ OLU_CSS = ["footer.foot", ".foot-inner", ".foot-col", ".foot-col h4", ".foot-col
            ".foot-desc", ".foot-bottom", ".foot-copy"]
 def satin_al_temizle():
     import re as _re
-    p = HEDEF/"satin-al.html"
+    p = K22.yol(HEDEF, "satin-al.html")
     if not p.exists(): return "dosya yok"
     s = p.read_text(encoding="utf-8"); d = 0
     for a,b in SATIN_DEGIS:
@@ -649,7 +800,7 @@ def _loc_dosya(kok, loc):
         return None
     y = u.path.strip("/")
     for rel in ([y + ".html", y + "/index.html"] if y else ["index.html"]):
-        if (kok/rel).is_file():
+        if (kok/rel).is_file():   # KA22: canlı (kök) dosya; old/ değil
             return rel
     return None
 def _sitemap_loclari(xml):
@@ -670,7 +821,7 @@ def son_guncelleme():
             p.write_text(y, encoding="utf-8"); d.append("%s %s" % (p.name, tarih_uzun(g)))
     return "%d sayfa değişti%s" % (len(d), (": " + " · ".join(d)) if d else "")
 def sitemap_lastmod():
-    p = HEDEF/"sitemap.xml"
+    p = K22.yol(HEDEF, "sitemap.xml")
     if not p.exists(): return "dosya yok"
     s = p.read_text(encoding="utf-8")
     s = s.replace(*SITEMAP_NOT)
@@ -683,7 +834,7 @@ def sitemap_lastmod():
         rel = _loc_dosya(HEDEF, loc[0])
         if rel is None:
             raise TarihDurdu("sitemap.xml: %s için sayfa dosyası yok. BASILMADI" % loc[0])
-        metin = (HEDEF/rel).read_text(encoding="utf-8")
+        metin = (K22.yol(HEDEF, rel)).read_text(encoding="utf-8")
         g = sayfa_tarihi(rel, metin)
         for alan, b in tarih_beyanlari(metin):
             if b != g:
@@ -713,7 +864,7 @@ def sitemap_lastmod():
 # /app üye paneli, noindex KALIR → sitemap'ten çıkar. vercel.json okunamazsa DURUR ("başlık yok = index" sayılmaz).
 # Aşama 1 (3 Eki): /developers (1.18, 01M2JG0G AA-C.md:395 tek iniş noktası) ve /unsubscribe (1.23, eYc0AuQE AA-B.md:875);
 # üreticisi tools/kur/kur_kucuk.py, satırı sitemap'e buradan girer (canonical + noindex ölçüsüyle).
-SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"), ("/developers", "developers.html", "monthly", "0.5"),
+SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"), ("/developers", "developers/index.html", "monthly", "0.5"),
               ("/unsubscribe", "unsubscribe.html", "yearly", "0.2"))
 def _robots_meta(metin):
     return [c for m in re.findall(r"<meta\b[^>]*>", metin, re.I) if re.search(r"""name=["']robots["']""", m, re.I)
@@ -732,19 +883,19 @@ def _vercel_kaynak_re(kaynak):
 def _vercel_robots(kok, yol):
     """vercel.json headers'ın `yol`a koyduğu X-Robots-Tag değerleri (büyük/küçük harf duyarsız anahtar)."""
     import json
-    v = kok/"vercel.json"
+    v = K22.yol(kok, "vercel.json")
     if not v.is_file():
         raise TarihDurdu("sitemap: vercel.json yok, X-Robots-Tag ölçülemedi. BASILMADI")
     return [h["value"] for k in json.loads(v.read_text(encoding="utf-8")).get("headers", [])
             if _vercel_kaynak_re(k["source"]).match(yol)
             for h in k.get("headers", []) if h.get("key", "").lower() == "x-robots-tag"]
 def sitemap_ek():
-    p = HEDEF/"sitemap.xml"
+    p = K22.yol(HEDEF, "sitemap.xml")
     if not p.exists(): return "dosya yok"
     import kur_cevap as _C              # yerel: kur_cevap ağır, yalnız bu adımda gerekir
     s = p.read_text(encoding="utf-8"); d = []
     for url, rel, cf, pr in SITEMAP_EK:
-        f, loc = HEDEF/rel, _C.SITE + url
+        f, loc = K22.yol(HEDEF, rel), _C.SITE + url
         if not f.is_file():
             raise TarihDurdu("sitemap: %s dosyası yok. BASILMADI" % rel)
         metin = f.read_text(encoding="utf-8")
@@ -776,7 +927,7 @@ def sitemap_ek_sina():
     def kur(t, app_satiri=False, basliksiz=True):
         shutil.copy2(gercek/"sitemap.xml", t/"sitemap.xml"); shutil.copy2(gercek/"vercel.json", t/"vercel.json")
         for _, rel, _, _ in SITEMAP_EK:
-            (t/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(gercek/rel, t/rel)
+            (K22.yol(t, rel)).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(K22.yol(gercek, rel), K22.yol(t, rel))
         x = re.sub(r"  <url>\n    <loc>https://recla\.app/app</loc>.*?</url>\n", "", (t/"sitemap.xml").read_text(encoding="utf-8"), flags=re.S)
         if app_satiri:                   # 04de497'nin bastığı satır (canlıda 70. satır)
             x = x.replace("</urlset>", "  <url>\n    <loc>https://recla.app/app</loc>\n    <lastmod>2026-09-28</lastmod>\n"
@@ -846,7 +997,7 @@ def aa_karsitlik():
     import re as _r
     sonuc = []
     for ad in ("satin-al.html", "randevu.html", "ret.html"):
-        p = HEDEF/ad
+        p = K22.yol(HEDEF, ad)
         if not p.exists(): continue
         s = p.read_text(encoding="utf-8"); d = 0
         for a, b in AA_DEGIS:
@@ -896,7 +1047,7 @@ def _ld_tazele(s):
 def kunye_hizala():
     yeni, d = {}, 0
     for ad in KUNYE_SAYFA:
-        p = HEDEF/ad
+        p = K22.yol(HEDEF, ad)
         if not p.exists(): continue
         s = eski = p.read_text(encoding="utf-8")
         s = re.sub(r"Halkalı Merkez Mah\. Halkalı Cad\. No: 281/24 İç Kapı No: 53<br>\s*Küçükçekmece / İstanbul 34303<br>",
@@ -914,11 +1065,11 @@ def kunye_hizala():
         kunye_kapisi(s, ad, org_sart=ad not in JSONLD_YOK)     # geçmezse KunyeDurdu: hiçbir sayfa yazılmaz
         yeni[ad] = s; d += s != eski
     for ad, s in yeni.items():
-        (HEDEF/ad).write_text(s, encoding="utf-8")
+        (K22.yol(HEDEF, ad)).write_text(s, encoding="utf-8")
     return "%d sayfa künye kapısından geçti · %d sayfa değişti" % (len(yeni), d)
 
 def yama(dosya):
-    p = HEDEF/dosya
+    p = K22.yol(HEDEF, dosya)
     s = p.read_text(encoding="utf-8")
     kendi, nav = SAYFALAR[dosya]
     n_h = len(re.findall(r'<header[\s>]', s))
@@ -962,7 +1113,7 @@ def musteri_adimi():
     d = []
     # KA23: kur_cerceve'nin kendi bastığı sitemap dışı sayfalar da kapıdan geçer (randevu "müşteri sonucu" kapı dışında kalmıştı;
     # #161 denetçisi bulgu A). Portallar (supervise, iş ortağı klasörleri) kendi üreticilerinde (iz_ad.site_dosyalari notu).
-    ek = [HEDEF/a for a in ("randevu.html", "ret.html") if (HEDEF/a).is_file()]
+    ek = [K22.yol(HEDEF, a) for a in ("randevu.html", "ret.html") if (K22.yol(HEDEF, a)).is_file()]
     for p in iz_ad.site_dosyalari(HEDEF) + [q for q in ek if q not in iz_ad.site_dosyalari(HEDEF)]:
         rel = p.relative_to(HEDEF).as_posix()
         s = p.read_text(encoding="utf-8"); y, n = musteri_metin.cevir(s, rel)
@@ -977,21 +1128,21 @@ def _sahne_dosyalari(kok):
     """Sahneye kopyalanan küme: kökteki bütün HTML + assets/*.css + sitemap.xml. Kümeyi dar tutmak ('dokunulan liste')
     sessiz kayıp doğurur: listede olmayan sayfanın adımı sahnede 'dosya yok' der ve geçer."""
     # sitemap'in işaret ettiği alt dizin sayfaları da (günlükler, vakalar): lastmod'ları sahnede ölçülür (24 Eyl, 7. tur engel 2).
-    sm = kok/"sitemap.xml"
+    sm = K22.yol(kok, "sitemap.xml")
     alt = [r for r in (_loc_dosya(kok, l) for l in (_sitemap_loclari(sm.read_text(encoding="utf-8")) if sm.exists() else [])) if r]
-    ek = [rel for _, rel, _, _ in SITEMAP_EK if (kok/rel).is_file()]   # sitemap_ek robots meta'sını sahnede okur
-    ek += ["vercel.json"] if (kok/"vercel.json").is_file() else []       # … ve X-Robots-Tag başlığını (yalnız okur)
+    ek = [rel for _, rel, _, _ in SITEMAP_EK if (K22.yol(kok, rel)).is_file()]   # sitemap_ek robots meta'sını sahnede okur
+    ek += ["vercel.json"] if (K22.yol(kok, "vercel.json")).is_file() else []       # … ve X-Robots-Tag başlığını (yalnız okur)
     return sorted({q.relative_to(kok).as_posix() for q in list(kok.glob("*.html")) + list(kok.glob("assets/*.css"))
                    + list(kok.glob("sitemap.xml"))} | set(alt) | set(ek))
 def adimlar():
     # 1) legal.css: palet + çerçeve stilleri
-    c = HEDEF/"assets/legal.css"; x = c.read_text(encoding="utf-8")
+    c = K22.yol(HEDEF, "assets/legal.css"); x = c.read_text(encoding="utf-8")
     if "recla-palet-v1" not in x: x = re.sub(r':root \{.*?\n\}', PALET, x, count=1, flags=re.S)
     if "rc-legal__foot-copy" not in x: x = x.rstrip()+"\n"+CERCEVE_CSS
     c.write_text(x, encoding="utf-8"); print("assets/legal.css · palet terracotta + karanlık mod + çerçeve stilleri")
 
     # 2) satin-al kendi stilini taşıyor: aynı palet + çerçeve stilleri gövdesine
-    sp = HEDEF/"satin-al.html"
+    sp = K22.yol(HEDEF, "satin-al.html")
     sx = sp.read_text(encoding="utf-8") if sp.exists() else None     # 5.5: arşivde; yoksa adım atlanır
     if sx is not None and "recla-palet-v1" not in sx: sx = re.sub(r':root \{.*?\n\}', PALET, sx, count=1, flags=re.S)
     if sx is not None and "rc-legal__foot-copy" not in sx:
@@ -1007,7 +1158,7 @@ def adimlar():
         sp.write_text(sx, encoding="utf-8"); print("satin-al.html · palet + çerçeve stilleri")
 
     # 3) ret.html kendi paletini taşıyor ve zaten terracotta; yalnız marka adlarını hizala
-    rp = HEDEF/"ret.html"; rx = rp.read_text(encoding="utf-8")
+    rp = K22.yol(HEDEF, "ret.html"); rx = rp.read_text(encoding="utf-8")
     if "rc-legal__foot-copy" not in rx:
         # ret.html'in body'si YATAY flex (kartı ortalayan kap). Başlık ve altbilgi kardeş olarak
         # eklenince yan yana diziliyordu (375'te düzen kırıldı). Sütuna çevir, üçünü de kart
@@ -1028,6 +1179,8 @@ body{flex-direction:column}
     for d in SAYFALAR:
         h,f = yama(d)
         print("  %-16s başlık %s · altbilgi %s" % (d, "değişti" if h else "EKLENDİ", "değişti" if f else "EKLENDİ"))
+    for d in YASAL_C:
+        print("  %-16s S12-3 legal.css bağlantısı %d · rc-legal__foot %d" % ((d,) + legal_gom(d)))
     print("  hakkimizda kanıt izi:", iz_ekle())
     print("  randevu.html:", randevu_yama())
     print("  randevu JSON-LD:", randevu_jsonld())
@@ -1038,6 +1191,8 @@ body{flex-direction:column}
     print("  hakkimizda metin:", hakkimizda_metin())
     print("  hakkimizda gövde:", hakkimizda_govde())
     print("  kosullar metin:", kosullar_metin())
+    print("  gizlilik metin:", gizlilik_metin())
+    print("  kvkk metin:", kvkk_metin())
     print("  em dash:", em_dash_temizle())
     print("  satin-al:", satin_al_temizle())
     print("  AA karşıtlık:", aa_karsitlik())
@@ -1060,7 +1215,7 @@ def sahneli_bas(gercek=None, sessiz=False):
         sahne = pathlib.Path(t)
         kume = _sahne_dosyalari(gercek)
         for rel in kume:
-            (sahne/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(gercek/rel, sahne/rel)
+            (K22.yol(sahne, rel)).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(K22.yol(gercek, rel), K22.yol(sahne, rel))
         HEDEF = sahne
         try:
             if sessiz:
@@ -1069,24 +1224,49 @@ def sahneli_bas(gercek=None, sessiz=False):
                 adimlar()
         finally:
             HEDEF = gercek
+        # F5 kelime katmanı (tools/kur/kur_kelime.py) EN SON metin adımıdır: sahnede yeniden basılıp değişen sayfa da aynı katmandan
+        #   geçer; yoksa çerçeve basımı yasal sayfalardaki çevrilmiş kelimeyi üreticinin eski kelimesine geri yazar (birleştirme 2 Eki:
+        #   tarih sınamasının yeşil adımı temiz depoda 6 sayfa yazıyordu).
+        try:
+            import kur_kelime as _kk
+        except ImportError:
+            _kk = None
+        if _kk is not None:
+            if not getattr(_kk, "_toplandi", False):
+                _kk.sorgu_topla(); _kk._toplandi = True
+            for rel in kume:
+                if rel.endswith(".html") and rel not in _kk.HARIC and (K22.yol(sahne, rel)).read_bytes() != (K22.yol(gercek, rel)).read_bytes():
+                    (K22.yol(sahne, rel)).write_text(_kk.donustur((K22.yol(sahne, rel)).read_text(encoding="utf-8"), rel)[0], encoding="utf-8")
+        # B9 EN katmanı (tools/kur/kur_en.py, zincirde kelimeden sonra): yasal sayfalar EN metnini data-tr/data-en ile taşır;
+        #   sahnede yeniden basılan sayfa da aynı katmandan geçer, yoksa basım EN niteliklerini siler (tarih sınaması yeşil adımı).
+        try:
+            import kur_en as _ke
+            _en_yol = pathlib.Path(__file__).resolve().parent / "parca/en-ceviri.json"; _en = json.loads(_en_yol.read_text(encoding="utf-8")) if _en_yol.exists() else {}
+        except ImportError:
+            _ke, _en = None, {}
+        if _ke is not None:
+            for rel in kume:
+                if rel in _en and rel not in _ke.HARIC and (K22.yol(sahne, rel)).exists():
+                    m = {_ke.N(k): v for k, v in _en[rel].items()}
+                    (K22.yol(sahne, rel)).write_text(_ke.uygula((K22.yol(sahne, rel)).read_text(encoding="utf-8"), m)[0], encoding="utf-8")
         yeni = sorted(set(_sahne_dosyalari(sahne)) - set(kume))
         if yeni:
             raise SystemExit("kur_cerceve: sahnede beklenmeyen yeni dosya: %s. BASILMADI (yazılan dosya 0)" % yeni)
-        degisen = [rel for rel in kume if (sahne/rel).read_bytes() != (gercek/rel).read_bytes()]
+        degisen = [rel for rel in kume if (K22.yol(sahne, rel)).read_bytes() != (K22.yol(gercek, rel)).read_bytes()]
         kapili = sorted(set(TERIM_SAYFA + ELLE_SAYFA) | {r for r in degisen if r.endswith(".html")})
         for rel in kapili:
-            if (sahne/rel).exists():
+            if (K22.yol(sahne, rel)).exists():
                 try:
-                    terim_kapisi((sahne/rel).read_text(encoding="utf-8"), rel)
+                    terim_kapisi((K22.yol(sahne, rel)).read_text(encoding="utf-8"), rel)
                 except IzDurdu as e:
                     raise IzDurdu("kur_cerceve: %s (yazılan dosya 0)" % e)
                 # K51 (ders kararı 27 Eyl): /hakkimizda müşteri sayfası; türü olmayan sayfada kapı koşmaz (k51.tur()).
                 try:
-                    k51_kapisi((sahne/rel).read_text(encoding="utf-8"), rel)
+                    k51_kapisi((K22.yol(sahne, rel)).read_text(encoding="utf-8"), rel)
                 except K51Durdu as e:
                     raise K51Durdu("kur_cerceve: %s (yazılan dosya 0)" % e)
         for rel in degisen:
-            shutil.copy2(sahne/rel, gercek/rel)
+            shutil.copy2(K22.yol(sahne, rel), K22.yol(gercek, rel))
         if not sessiz:
             print("  terim kapısı: %d sayfa geçti (%s) · yazılan dosya %d%s"
                   % (len(kapili), ", ".join(kapili), len(degisen), (": " + ", ".join(degisen)) if degisen else ""))
@@ -1120,11 +1300,11 @@ def terim_sina():
         with tempfile.TemporaryDirectory(prefix="cerceve-sina-") as t:
             k = pathlib.Path(t)
             for rel in _sahne_dosyalari(kok):
-                (k/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(kok/rel, k/rel)
+                (K22.yol(k, rel)).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(K22.yol(kok, rel), K22.yol(k, rel))
             # Üretici kaynağı (kimlikler3.js) ise kopyası sahne DIŞINDA ayrı bir geçici dizine yazılır: hedefte sayılmaz.
             kaynak_mi = dosya == KIMLIK_JS.name
             js = tempfile.TemporaryDirectory(prefix="cerceve-sina-js-") if kaynak_mi else None
-            hedef_dosya = (pathlib.Path(js.name)/dosya) if kaynak_mi else k/dosya
+            hedef_dosya = (K22.yol(js.name, dosya)) if kaynak_mi else K22.yol(k, dosya)
             if kaynak_mi: shutil.copy2(KIMLIK_JS, hedef_dosya)
             s = hedef_dosya.read_text(encoding="utf-8")
             if cap not in s:
@@ -1148,7 +1328,7 @@ def terim_sina():
     with tempfile.TemporaryDirectory(prefix="cerceve-sina-") as t:
         k = pathlib.Path(t)
         for rel in _sahne_dosyalari(kok):
-            (k/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(kok/rel, k/rel)
+            (K22.yol(k, rel)).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(K22.yol(kok, rel), K22.yol(k, rel))
         try:
             yaz = sahneli_bas(k, sessiz=True)
             print("GEÇTİ  (yeşil)   depo sayfalarının kopyası · yazılan dosya %d%s" % (len(yaz), (": " + ", ".join(yaz)) if yaz else ""))
@@ -1163,9 +1343,9 @@ def tarih_denetle(kok=None, sessiz=False):
     sayfa_tarihi() aynı günü mü söylüyor. Sitemap dışındaki kök sayfaların beyanları da ölçülür. Dönüş: sorun listesi."""
     kok = pathlib.Path(kok or HEDEF)
     sorun, gorulen = [], set()
-    xml = (kok/"sitemap.xml").read_text(encoding="utf-8")
+    xml = (K22.yol(kok, "sitemap.xml")).read_text(encoding="utf-8")
     def olc(rel, lm, sitemapte):
-        metin = (kok/rel).read_text(encoding="utf-8")
+        metin = (K22.yol(kok, rel)).read_text(encoding="utf-8")
         g = sayfa_tarihi(rel, metin)
         beyan = tarih_beyanlari(metin)
         if sitemapte and lm != g.isoformat():
@@ -1195,16 +1375,16 @@ def tarih_denetle(kok=None, sessiz=False):
 # tarih dışında bayt değişirse DURUR. Normal basımda kapalı; kapı (kırmızı "robots.html gövdesi elle değişti") korunur.
 TARIH_GOC = False
 def tarih_goc():
-    d, xml = [], (HEDEF/"sitemap.xml").read_text(encoding="utf-8")
+    d, xml = [], (K22.yol(HEDEF, "sitemap.xml")).read_text(encoding="utf-8")
     rels = [_loc_dosya(HEDEF, l[0]) for l in (_sitemap_loclari(b) for b in re.findall(r"<url>.*?</url>", xml, re.S)) if len(l) == 1]
     for rel in sorted({r for r in rels if r} | {q.name for q in HEDEF.glob("*.html")}):
-        s = (HEDEF/rel).read_text(encoding="utf-8")
+        s = (K22.yol(HEDEF, rel)).read_text(encoding="utf-8")
         if not tarih_beyanlari(s): continue
         g = sayfa_tarihi(rel, s); y, _ = tarih_yaz(s, g)
         if y != s:
             if _ko.tarih_maskele(y) != _ko.tarih_maskele(s):
                 raise TarihDurdu("tarih göçü: %s tarih dışında da değişti. BASILMADI" % rel)
-            (HEDEF/rel).write_text(y, encoding="utf-8"); d.append("%s %s" % (rel, g.isoformat()))
+            (K22.yol(HEDEF, rel)).write_text(y, encoding="utf-8"); d.append("%s %s" % (rel, g.isoformat()))
     return "%d sayfa%s" % (len(d), (": " + " · ".join(d)) if d else "")
 
 def tarih_sina():
@@ -1214,41 +1394,41 @@ def tarih_sina():
     import shutil, tempfile, hashlib, datetime as _dtm
     kok = pathlib.Path(HEDEF)
     GUN = _dtm.date(2027, 1, 15)
-    bek = {rel: sayfa_tarihi(rel, (kok/rel).read_text(encoding="utf-8"))
+    bek = {rel: sayfa_tarihi(rel, (K22.yol(kok, rel)).read_text(encoding="utf-8"))
            for rel in ("robots.html", "kvkk.html", "gizlilik.html", "kosullar.html", "hakkimizda.html")}
     def iz(d):
         return {q.relative_to(d).as_posix(): hashlib.sha256(q.read_bytes()).hexdigest() for q in sorted(d.rglob("*")) if q.is_file()}
     def lastmod(k, rel):
-        for blok in re.findall(r"<url>.*?</url>", (k/"sitemap.xml").read_text(encoding="utf-8"), re.S):
+        for blok in re.findall(r"<url>.*?</url>", (K22.yol(k, "sitemap.xml")).read_text(encoding="utf-8"), re.S):
             loc = _sitemap_loclari(blok)
             if loc and _loc_dosya(k, loc[0]) == rel:
                 m = re.search(r"<lastmod>([^<]*)</lastmod>", blok)
                 return m.group(1) if m else None
     def son(k, ad):
-        m = re.search(r"Son güncelleme: ([^<]*)<", (k/ad).read_text(encoding="utf-8"))
+        m = re.search(r"Son güncelleme: ([^<]*)<", (K22.yol(k, ad)).read_text(encoding="utf-8"))
         return m.group(1) if m else None
     def degistir(k, ad, a, b, n=1):
-        q = k/ad; x = q.read_text(encoding="utf-8")
+        q = K22.yol(k, ad); x = q.read_text(encoding="utf-8")
         if x.count(a) < 1:
             raise AssertionError("sınama kurulamadı: %s içinde %r yok" % (ad, a[:60]))
         q.write_text(x.replace(a, b, n), encoding="utf-8")
     def lastmod_yap(k, rel, deger):      # deger None: lastmod satırını sil
-        x = (k/"sitemap.xml").read_text(encoding="utf-8")
+        x = (K22.yol(k, "sitemap.xml")).read_text(encoding="utf-8")
         def f(m):
             loc = _sitemap_loclari(m.group(0))
             if not loc or _loc_dosya(k, loc[0]) != rel: return m.group(0)
             if deger is None: return re.sub(r"\n\s*<lastmod>[^<]*</lastmod>", "", m.group(0))
             return re.sub(r"<lastmod>[^<]*</lastmod>", "<lastmod>%s</lastmod>" % deger, m.group(0))
-        (k/"sitemap.xml").write_text(re.sub(r"<url>.*?</url>", f, x, flags=re.S), encoding="utf-8")
+        (K22.yol(k, "sitemap.xml")).write_text(re.sub(r"<url>.*?</url>", f, x, flags=re.S), encoding="utf-8")
         if lastmod(k, rel) != deger: raise AssertionError("sınama kurulamadı: sitemap %s" % rel)
-    SON = lambda k, ad: re.sub(r"Son güncelleme: [^<]*<", "Son güncelleme: 26 Mayıs 2026<", (k/ad).read_text(encoding="utf-8"))
+    SON = lambda k, ad: re.sub(r"Son güncelleme: [^<]*<", "Son güncelleme: 26 Mayıs 2026<", (K22.yol(k, ad)).read_text(encoding="utf-8"))
     ORNEK = [
      # (ad, tür, kur, bekle) · tür: "düzelt" = basım geçer ve tarihi DÜZELTİR · "dur" = basım DURUR, yazılan dosya 0
      ("7.2 kırmızısı: var olan lastmod bayat (/robots 2026-09-23 ↔ dateModified; /kvkk 2026-01-01)", "düzelt",
       lambda k: (lastmod_yap(k, "robots.html", "2026-09-23"), lastmod_yap(k, "kvkk.html", "2026-01-01")),
       lambda k: lastmod(k, "robots.html") == bek["robots.html"].isoformat() and lastmod(k, "kvkk.html") == bek["kvkk.html"].isoformat()),
      ("7.1 kırmızısı: 'Son güncelleme' elle eski (26 Mayıs 2026) kvkk + gizlilik", "düzelt",
-      lambda k: [(k/a).write_text(SON(k, a), encoding="utf-8") for a in ("kvkk.html", "gizlilik.html")],
+      lambda k: [(K22.yol(k, a)).write_text(SON(k, a), encoding="utf-8") for a in ("kvkk.html", "gizlilik.html")],
       lambda k: son(k, "kvkk.html") == tarih_uzun(bek["kvkk.html"]) and son(k, "gizlilik.html") == tarih_uzun(bek["gizlilik.html"])),
      ("kvkk metni değişti: yalnız kvkk sınama gününü alır, gizlilik/kosullar/robots gününü korur", "düzelt",
       lambda k: degistir(k, "kvkk.html", "</main>", "<p>Sınama maddesi.</p></main>"),
@@ -1276,12 +1456,12 @@ def tarih_sina():
       lambda k: degistir(k, "robots.html", "</main>", "<p>elle</p></main>"), None),
      ("kural değişimi göçü (--tarih-goc): robots.html dateModified eski kuralla kaldı (2026-09-20) → içeriğin gününe yazılır", "göç",
       lambda k: degistir(k, "robots.html", '"dateModified": "%s"' % bek["robots.html"].isoformat(), '"dateModified": "2026-09-20"'),
-      lambda k: re.search(r'"dateModified"\s*:\s*"%s"' % bek["robots.html"].isoformat(), (k/"robots.html").read_text(encoding="utf-8"))
+      lambda k: re.search(r'"dateModified"\s*:\s*"%s"' % bek["robots.html"].isoformat(), (K22.yol(k, "robots.html")).read_text(encoding="utf-8"))
                 and lastmod(k, "robots.html") == bek["robots.html"].isoformat()),
      ("sitemap'te dosyası olmayan adres", "dur",
       lambda k: degistir(k, "sitemap.xml", "</urlset>", "  <url>\n    <loc>https://recla.app/olmayan-sayfa</loc>\n    <lastmod>2026-09-23</lastmod>\n  </url>\n</urlset>"), None),
      ("'Son güncelleme' biçimi tanınmıyor ('Mayıs 2026')", "dur",
-      lambda k: (k/"kvkk.html").write_text(re.sub(r"Son güncelleme: [^<]*<", "Son güncelleme: Mayıs 2026<", (k/"kvkk.html").read_text(encoding="utf-8")), encoding="utf-8"), None),
+      lambda k: (K22.yol(k, "kvkk.html")).write_text(re.sub(r"Son güncelleme: [^<]*<", "Son güncelleme: Mayıs 2026<", (K22.yol(k, "kvkk.html")).read_text(encoding="utf-8")), encoding="utf-8"), None),
     ]
     kalan = 0
     for ad, tur, kur, bekle in ORNEK + [("depo kopyası, sınama günü 2027-01-15", "yeşil", None, None),
@@ -1289,7 +1469,7 @@ def tarih_sina():
         with tempfile.TemporaryDirectory(prefix="cerceve-tarih-") as t:
             k = pathlib.Path(t)
             for rel in _sahne_dosyalari(kok):
-                (k/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(kok/rel, k/rel)
+                (K22.yol(k, rel)).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(K22.yol(kok, rel), K22.yol(k, rel))
             if kur: kur(k)
             once = iz(k)
             _ko.BUGUN = None if tur == "yeşil-bugün" else GUN
@@ -1319,7 +1499,55 @@ def tarih_sina():
     print("kur_cerceve tarih sınaması: kırmızı %d · yeşil 2 · kalan %d" % (len(ORNEK), kalan))
     return kalan
 
+def yasal_sina():
+    """S12-3 çerçeve sınaması (yan etkisiz, geçici kopyada). Yeşil: beş sayfanın alt kısmı /robots tipi, gömülü blokta rc-legal__foot 0,
+    /ret eski alt kısmında kalır, gömme tekrar koşunca aynı. Kırmızı: bağlantısız sayfa · iki bağlantılı sayfa → BASILMAZ."""
+    import tempfile, shutil
+    global HEDEF
+    eski_h, k = HEDEF, 0
+    with tempfile.TemporaryDirectory() as t:
+        T = pathlib.Path(t); (T / "assets").mkdir()
+        shutil.copy(eski_h / "assets/legal.css", T / "assets/legal.css")
+        HEDEF = T
+        try:
+            g = legal_css_gomulu(); a1 = alt("/kvkk"); a2 = alt("/ret")
+            import kur_pb_v2_site as _pv
+            yesil = ["rc-legal__foot" not in g and ".alt-bilgi{" in g and not _pv.renk_kapi(g), 'class="alt-bilgi site-alt"' in a1 and "rc-legal__foot" not in a1,
+                     'class="rc-legal__foot"' in a2]
+            (T / "y.html").write_text("<head>" + LEGAL_BAG + "</head><body></body>", encoding="utf-8")
+            legal_gom("y.html"); ilk = (T / "y.html").read_text(encoding="utf-8"); legal_gom("y.html")
+            yesil.append(ilk == (T / "y.html").read_text(encoding="utf-8") and "assets/legal.css" not in ilk)
+            for ad, html_ in (("bağlantısız", "<head></head>"), ("iki bağlantı", "<head>" + LEGAL_BAG * 2 + "</head>")):
+                (T / "k.html").write_text(html_, encoding="utf-8")
+                try:
+                    legal_gom("k.html")
+                except SystemExit:
+                    k += 1
+        finally:
+            HEDEF = eski_h
+    print("kur_cerceve yasal sınaması (S12-3): yeşil %d/4 · kırmızı %d/2 durdu" % (sum(yesil), k))
+    return sum(yesil) == 4 and k == 2
+
+
 if __name__ == "__main__":
+    # EMEKLİ (KA22 · DKS §V V1, 12 Eki 2026): canlı sitemap.xml / llms.txt yalnız tools/kur/site_harita.py'den; bu üretici artık arşiv
+    # (old/) sayfalarını basar. Gerçek depo köküne yazan kip DURUR; salt okur kipler ve geçici köke (RECLA_HEDEF) basım serbest.
+    _OKUR = ("--sitemap-ek-sina", "--tarih-denetle", "--tarih-sina", "--terim-sina", "--yasal-sina")
+    _KOK = pathlib.Path(__file__).resolve().parents[2]
+    if not any(a in sys.argv for a in _OKUR) and pathlib.Path(os.environ.get("RECLA_HEDEF", str(_KOK))).resolve() == _KOK.resolve():
+        sys.exit("EMEKLİ: kur_cerceve.py canlı köke basmaz (KA22 · DKS §V V1). Canlı sitemap/llms: python3 tools/kur/site_harita.py --uygula")
+    if "--yasal-sina" in sys.argv:
+        sys.exit(0 if yasal_sina() else 1)
+    if "--yasal-bas" in sys.argv:
+        # S12-3 son basım (C en son, A→B→D birleştikten sonra): YALNIZ beş yasal sayfanın çerçevesi (başlık · alt kısım · gömülü legal.css).
+        # Tarih adımları (sayfa_tarihi · sitemap) bu yolda koşmaz: madde 6 basımdan sonra tarih kapısını tazeler.
+        if not yasal_sina():
+            sys.exit("yasal sınama kaldı. BASILMADI")
+        for d in YASAL_C:
+            h, f = yama(d); n_bag, n_alt = legal_gom(d)
+            terim_kapisi((K22.yol(HEDEF, d)).read_text(encoding="utf-8"), d)
+            print("  %-16s çerçeve basıldı · legal.css bağlantısı %d · rc-legal__foot %d · terim kapısı geçti" % (d, n_bag, n_alt))
+        sys.exit(0)
     if "--terim-sina" in sys.argv:
         sys.exit(1 if terim_sina() else 0)
     if "--sitemap-ek-sina" in sys.argv:

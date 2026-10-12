@@ -15,6 +15,7 @@ serbest metin (görev, rapor, kanıt, recap, lead) sayfaya ASLA girmez. Kaynak o
 Ders: SJ9l98kf (paper trail) · XJUqWH34 (proof/proxy, yalan yok) · ormd8kWA (denetçi) · RPM72U4M (karne) ·
 UlyZHxIs (erken, acemi değil) · DruFs8PM (kayıt = proof of work) · GsM5Mjkk (ekranda sızan iz = arıza)."""
 import json, re, pathlib, sys, os, html, copy, urllib.parse, hashlib
+import ka22_yol as K22   # KA22: taşınan eski sayfa old/ altında
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_ortak as O
@@ -38,6 +39,9 @@ import kur_vaka
 VAKA_SLUG = dict(kur_vaka.SLUG)
 VAKA_DEPO = O.DEPO                                     # vaka sayfasının basılı olup olmadığı burada ölçülür (--sina geçici dizin koyar)
 IC_BAG = {"/", "/robots", "/kvkk", "/iletisim"} | {"/vaka/" + s for s in VAKA_SLUG.values()}
+# R4: ortak başlık ve alt bilginin yolları (kur_ortak.SITE_HARITA) iç bağlantıdır
+from kur_ortak import SITE_HARITA as _SH
+IC_BAG |= {y for y, *_ in _SH}
 # Parça iğnesinden çıkarılan GENEL kelimeler: sayfanın kendi sözlüğünde geçerler, ad değildirler.
 # "kosu": bir dizin adında ("…-kosu") · "kisi": gerçek lead kaydının kişi alanında açıklama kelimesi olarak ·
 # "isletme": bir örnek girdinin unvanında. TAM ad iğnesi ve adın öteki kelimeleri yine taranır.
@@ -188,8 +192,8 @@ def _dizinler(ad):
 
 # Kamu metni = sitenin yayındaki sayfalarının görünür metni. Günlük ve hareket sayfaları HARİÇ: onlar kayıttan basılır,
 # bir sızıntı kendi basıldığı sayfayla "kamu kelimesi" olup kendini aklayamaz. Yayın dışı klasörler (.vercelignore) de hariç.
-KAMU_HARIC = re.compile(r"^(?:node_modules|\.git|test|tools|supabase|docs|outputs|infra|n8n|geo/system-builder|robots/[^/]+/log"
-                        r"|robots/hareket)(?:/|$)")
+KAMU_HARIC = re.compile(r"^(?:node_modules|\.git|test|tools|supabase|docs|outputs|infra|n8n|geo/system-builder|(?:old/)?robots/[^/]+/log"
+                        r"|(?:old/)?robots/hareket)(?:/|$)")   # KA22: taşınan günlük sayfaları old/ altında da kayıt metnidir, kamu değil
 _KAMU = None
 # 5 Eki (#139 denetçi ✗, şef da92227b): aynı ilke sayfa İÇİNDEKİ kayıt bölgelerine de uygulanır. /robots'un kalıcı koşular bölümü
 # (sayfa.py KOK_ID "kalici") ve hareket bölümü (kur_hareket, id "hareket") kayıttan basılır: bir koşu özeti ("H9 EN etiketi 'sent'
@@ -394,7 +398,7 @@ class KelimeIgne(str):
 IGNE_ISTISNA = {
     "821119d79af8b9fc": ("satış günlüğü EN sözlüğünün iki sabit cümlesi (kaynak izi tabiri + baloncuk ipucu). 2 Eki teklif toplu koşusundaki "
            "bir aday işletme adının 4 harfli parçası bu sıradan kelimenin başında; tam kelime 0 (ölçüm: PR #126 SONUC 'Şef kararı 2').",
-           ("tools/kur/kur_ortak.py:747", "tools/kur/ipucu.py:47")),
+           ("tools/kur/kur_ortak.py:887", "tools/kur/ipucu.py:47")),
 }
 
 
@@ -1018,7 +1022,7 @@ def _sayilar(ad, m, v):
     if ad == "organizasyon":
         d = sy["dagilim"]
         _kadroda(ad)
-        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil lider robotun ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar. Denetçi de kadroda adlı robot olarak sayılır; üst rol olarak lider robota bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
+        ne = S("Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil lider robotun ayrı denetçisi verilen görevle karşılaştırır ve sonucunu yazar. Denetçi de kadroda adlı robot olarak sayılır; üst rol olarak lider robota bağlıdır. Bu sayfa o hükümlerin tamamı, en yenisi üstte.",
                "At Recla, every change a robot makes is checked against its brief by the lead robot's separate auditor, not by the robot that did the work, and the verdict is written down. The auditor is counted in the crew as a named robot too; it is a role above and reports to the lead robot. This page lists all of those verdicts, newest first.") + " " + k("ormd8kWA", "SJ9l98kf")
         sayi = (rozet(m, "%d hükümden %d'%s geçti%s" % (n, d["aligned"], ek(d["aligned"]), an_tr),
                       "%d of %d verdicts passed%s" % (d["aligned"], n, an_en), olcum=True)
@@ -1028,7 +1032,7 @@ def _sayilar(ad, m, v):
                    ("The verdicts that did not pass are here too; none were filtered out. " + vekil[1]), ("XJUqWH34", "UlyZHxIs", "DruFs8PM")),
                   ("Kayıttaki dal adları, dosya yolları, kanıt metinleri ve kullanılan araç adı bu sayfaya basılmaz; yalnız saat, değişiklik numarası ve hüküm basılır.",
                    "Branch names, file paths, evidence text and the tool used are in the record but are not printed here; only the time, the change number and the verdict are.", ("GsM5Mjkk",))]
-        desc = ("Lider robotun ayrı denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. İşi yapan robot hüküm yazmaz; geçmeyenler de listede." % n)
+        desc = ("Recla'nın ayrı denetçisinin %d hükmünün tamamı, en yenisi üstte: saat, değişiklik numarası, hüküm. İşi yapan robot hüküm yazmaz; geçmeyenler de listede." % n)
     elif ad == "site":
         hk, t = sy["hukum"], sy["tur"]
         _kadroda(ad)
@@ -1038,6 +1042,8 @@ def _sayilar(ad, m, v):
         turler = sorted(t.items(), key=lambda x: -x[1])
         sayi = (rozet(m, "%d raporda açık hüküm: %d geçti · %d kaldı%s" % (acik, hk["gecti"], hk["kaldi"], an_tr),
                       "explicit verdict in %d reports: %d passed · %d failed%s" % (acik, hk["gecti"], hk["kaldi"], an_en), olcum=True)
+                # B48 (onarım 2): yeşil çerçeve "iyi" der; kalan geçenden çoksa rozet yeşil basılmaz (aria-label ölçüm olarak kalır)
+                .replace('class="rozetli olcum"', 'class="rozetli"' if hk["kaldi"] > hk["gecti"] else 'class="rozetli olcum"', 1)
                 + "<span>" + S(" · ".join("%d %s" % (c, tt[0]) for tt, c in turler),
                                " · ".join("%d %s" % (c, tt[1]) for tt, c in turler)) + "</span>"
                 + "<span>" + S("%d raporda hüküm biçimsiz · %d raporda hüküm yok" % (hk["bicimsiz"], hk["yok"]),
@@ -1179,7 +1185,7 @@ def bas():
         doc, m = sayfa(ad, v)
         hazir.append((ad, v, doc))
     for ad, v, doc in hazir:
-        yol = HEDEF/"robots"/ad/"log"/"index.html"
+        yol = K22.yol(HEDEF, "robots/%s/log/index.html" % ad)   # KA22: old/ altı
         yol.parent.mkdir(parents=True, exist_ok=True)
         yol.write_text(doc, encoding="utf-8")
         sy = v["sayi"]

@@ -36,7 +36,7 @@ test('2 · göç: yazıcı yalnız service_role, okuyucu anon; satır silinmez/d
 });
 
 test('3 · sayfalar: bölüm tek ve üreticiyle birebir (defter_yerlestir --sina; kırmızı örnek durur)', () => {
-  for (const [y, kip] of [['robots/hareket/index.html', 'tam'], ['robots.html', 'ozet']]) {
+  for (const [y, kip] of [['robots/hareket/index.html', 'tam'], ['robots/index.html', 'ozet']]) {   // KA22 · DKS §AD: canlı sayfalar
     const d = oku(y);
     assert.equal(d.split('id="defter"').length - 1, 1, y);
     assert.ok(d.includes(`data-hd="${kip}"`), y);
@@ -66,6 +66,7 @@ test('5 · kırmızı: betik açıklamasız satırda adım türünü bir kez yaz
 
 // 6 · canlılık DAVRANIŞI (denetçi 3. tur: önceki testler yalnız metin eşliyordu). Betik node:vm içinde sahte DOM'la koşar.
 import vm from 'node:vm';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 function durumKos({ sonTurDk, istemciKaymaSa = 0, baglanti = true }) {
   const el = {};
   const yap = (sel) => (el[sel] ||= { innerHTML: '', hidden: false, querySelectorAll: () => [], setAttribute() {}, getAttribute: () => null });

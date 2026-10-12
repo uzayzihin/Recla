@@ -24,9 +24,10 @@ import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, k22Eski(f)), 'utf8');
 // RECLA_HAREKET_DIS=0: sınıf sayacının ağ isteyen kaynakları (gh) sınamada okunmaz (0088)
 const py = (...a) => spawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '', RECLA_HAREKET_DIS: '0' } });
 const SOZ = JSON.parse(py('tools/kur/hareket.py', '--sozluk-json').stdout);
@@ -290,7 +291,7 @@ test('3 · okuma yolu: rewrite yalnız anon anahtarla ve yalnız okuma RPC\'sine
     assert.equal(j.role, 'anon', 'service_role anahtarı vercel.json\'a giremez');
     assert.equal(j.ref, 'ksbxeauuxzcwsccfjgpc');
     // rewrite dosya yoksa uygulanır: portal klasöründe aynı adda dosya olmamalı
-    assert.ok(!existsSync(path.join(KOK, kaynak)), `${kaynak} depoda dosya olarak var; rewrite gölgelenir`);
+    assert.ok(!existsSync(path.join(KOK, k22Eski(kaynak))), `${kaynak} depoda dosya olarak var; rewrite gölgelenir`);
   }
   assert.equal(rw['/robots/hareket'], '/robots/hareket/index.html');
   // 0083: ajan listesi (sayfalı) ve koşu logu: yol parametreleri yalnız rakam ve 12 haneli onaltılık; parametre adı okuyucunun
@@ -319,7 +320,8 @@ test('3 · CSP: /robots ve /robots/hareket connect-src yalnız \'self\' (dış k
   const v = JSON.parse(oku('vercel.json'));
   const csp = (src) => v.headers.find((h) => h.source === src).headers.find((x) => x.key === 'Content-Security-Policy').value;
   for (const src of ['/:sayfa(robots|hakkimizda|iletisim|kosullar|gizlilik|kvkk|yatirimci|isletme-test)', '/robots/hareket']) {
-    assert.match(csp(src), /connect-src 'self';/);
+    // KA22 (a): tek dış köken Clarity (olcum.js onaydan sonra yükler); başka köken açılmaz
+    assert.match(csp(src), /connect-src 'self' https:\/\/\*\.clarity\.ms https:\/\/c\.bing\.com;/);
   }
 });
 
@@ -353,7 +355,9 @@ test('3 · JS yorumları: iç dosya adı · okuyucu/yazıcı işlev adı · migr
       const dizgesiz = m[0].replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
       return [...dizgesiz.matchAll(/\/\*[\s\S]*?\*\//g)].map((y) => y[0]);
     });
-    assert.ok(yorumlar.some((y) => y.includes('Canlı hareket')), `${f}: canlı hareket betiğinin açıklama yorumu bulunamadı`);
+    // B15 (birleştirici 2 Eki · şef kararı): yayına giden kopyada yorumlar ortak süzgeçle kırpılır (tools/kur/kur_yorum_suz.py); açıklama yorumu
+    //   artık beklenmez, betiğin kendisi beklenir. Kalan yorum varsa (üretici çapası) yasak ad taşımaz.
+    assert.ok(/\/robots\/hareket(-tam)?\.json/.test(s), `${f}: canlı hareket betiği bulunamadı`);
     for (const y of yorumlar) assert.ok(!YASAK.test(y), `${f}: JS yorumu iç ad ya da yasak ad taşıyor: ${y.slice(0, 140).replace(/\s+/g, ' ')}`);
   }
 });
@@ -372,12 +376,15 @@ test('4 · /robots bölümü: anlık dosyanın sayıları · 10 + 20 satır · "
   // isler birer hareket çeşidi evet ama tek hareket çeşidi değil": 24 saatin hareketi BİRİM BİRİM (jeton · araç çağrısı · model yanıtı ·
   // tamamlanan iş kaydı); iş kaydı sayısı gerçek iş (D1), tek başına "hareket" diye yazılmaz.
   const duz = b.replace(/<[^>]+>/g, '');
-  assert.ok(duz.includes('Recla 7/24 çalışıyor · son 24 saatte '), 'başlık yok');
+  // Onarım 1 B25 (4 Eki, METIN-SONUC §5 c-8): "son 24 saatte" günler sonra da şimdi gibi okunuyordu → iki cümle: kullanıcının sözü
+  // «Recla 7/24 çalışıyor.» + ölçüm anına bağlı 24 saat («30 Eylül 2026’da, 18:07’ye kadarki 24 saatte robotlar …»).
+  assert.ok(duz.includes('Recla 7/24 çalışıyor.') && / \d{4}’d[ae], \d\d:\d\d’y?[ae] kadarki 24 saatte robotlar /.test(duz), 'başlık yok');
+  assert.ok(!duz.includes('Recla 7/24 çalışıyor · son 24 saatte '), 'bayat "son 24 saatte" başlığı döndü (B25)');
   assert.ok(duz.includes(`${sy.s24} tamamlanan iş kaydı`), 'iş kaydı sayısı gerçek iş değil');
   assert.ok(!duz.includes(`son 24 saatte ${sy.s24} hareket`), 'eski tek birimli başlık döndü (kullanıcı 29 Eyl 20:4x)');
   // Onarım O6 (fiş 20260930-0804): basılı üç birim kendi ölçüm anıyla bir cümlede, canlı listeden gelen iş kaydı ayrı cümlede kendi
   // yazım anıyla (eskiden 11 saatlik basılı sayı ile canlı sayı aynı cümlede yan yana okunuyordu).
-  assert.match(duz, /son 24 saatte (?:\(\d+ \S+ \d\d:\d\d ölçümü\))?: (?:[\d,]+ (?:milyar|milyon)|[\d.]+|████) jeton işlendi · (?:[\d.]+|████) araç çağrısı · (?:[\d.]+|████) model yanıtı/);
+  assert.match(duz, /kadarki 24 saatte robotlar (?:[\d,]+ (?:milyar|milyon)|[\d.]+|████) jeton işledi \(jeton: [^)]+\) · (?:[\d.]+|████) araç çağrısı · (?:[\d.]+|████) model yanıtı/);  // onarım 1 B25
   assert.ok(!/model yanıtı · [\d.]+ tamamlanan iş kaydı/.test(duz), 'basılı birimler ile canlı iş kaydı aynı cümlede (O6)');
   assert.match(b, /<b data-hk-sayac="s24">\d+<\/b> <span data-i18n="k\d+">tamamlanan iş kaydı<\/span> <span data-hk-sayac-an="[^"]+">/, 'iş kaydının kendi damgası yok (O6)');
   const liste = b.split('data-hk-liste>')[1].split('</ol>')[0];
@@ -540,10 +547,11 @@ test('8 · H2 working-robots: "0 sürüyor" yok · son hareket kutusu gizli baş
   // izinli olmayan müşteri "müşteri için". Ajan listesi basılı hâlde gizli (veri yoksa gösterilmez).
   const bolum = (s) => gorunur(oku(`${s}/working-robots.html`)).split('data-hk-portal')[1].split('</section>')[0];
   assert.match(bolum('recla'), /bütün hareketi gösterir: Recla'nın kendi işi/);
-  assert.match(bolum('recla'), /şefin konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve müşteriler için yapılan iş/);
-  assert.match(bolum('recla'), /yazılı ad izni kayıtlı değilse yazmaz; o satırda "müşteri için" yazar/);
+  // K59b (29 Eyl 02:44 "Müşteri sayfasından çıksın"): "şef" iç unvanı müşteri portalında "lider robot" (tek prototip ONARIM 2)
+  assert.match(bolum('recla'), /Recla’nın konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve iş ortakları için yapılan iş/);
+  assert.match(bolum('recla'), /yazılı ad izni kayıtlı değilse yazmaz; o satırda "iş ortağı için" yazar/);
   assert.match(bolum('supervise'), /bu işe ait hareketi ve Recla'nın kendi işini gösterir/);
-  assert.match(bolum('supervise'), /Başka bir müşteriye ait hareket burada yok\./);
+  assert.match(bolum('supervise'), /Başka bir müşteriye ait hareket burada yok\./);   // DKS §AH: üretici (kur_musteri, #161 kaynağı) metni; 'iş ortağına' düzeltmesi COPY-BEKLEYEN C7
   for (const s of ['recla', 'supervise']) {
     assert.match(bolum(s), /<div class="kosu m-akis" data-hk-ajan hidden>/, `${s}: ajan listesi basılı hâlde gizli değil`);
     assert.match(bolum(s), /<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşularının kaydı ve her birinin adım adım logu: <a href="\/robots\/hareket#ajanlar">robotların hareket defteri<\/a>\. <code class="k">XJUqWH34<\/code><\/p>/);
@@ -617,8 +625,8 @@ test('8 · H2 portal sözlükleri = toplayıcı kümeleri (robot · sonuç · ka
 test('8 · 0083 portal mantığı: sahip etiketi görünürlük kuralıyla · ajan satırı doğrulaması', () => {
   const C = portalYukle('recla/working-robots.html');
   // /recla: müşterinin satırı adsız "müşteri için"; ad izni kayıtlıysa adıyla · müşteri portalı: Recla'nın satırı "Recla'nın işi"
-  assert.equal(C.etiket({ sahip: 'musteri' }, { sahip: 'recla' }), ' · müşteri için');
-  assert.equal(C.etiket({ sahip: 'supervise' }, { sahip: 'recla', musteri_adlari: {} }), ' · müşteri için');
+  assert.equal(C.etiket({ sahip: 'musteri' }, { sahip: 'recla' }), ' · iş ortağı için');  // F5 kelime haritası
+  assert.equal(C.etiket({ sahip: 'supervise' }, { sahip: 'recla', musteri_adlari: {} }), ' · iş ortağı için');
   assert.equal(C.etiket({ sahip: 'supervise' }, { sahip: 'recla', musteri_adlari: { supervise: 'Supervise' } }), ' · Supervise için');
   assert.equal(C.etiket({ sahip: 'recla' }, { sahip: 'recla' }), '');
   assert.equal(C.etiket({ sahip: 'recla' }, { sahip: 'supervise' }), " · Recla'nın işi");
@@ -790,7 +798,8 @@ test('5 · canlı damga (O6): "tamamlanan iş kaydı" damgası canlı veriyle T�
   const v = { surum: 1, simdi: simdi.toISOString(), son_yazim: yazim, sayac: { s24: 48, g7: 60, sonuc: {}, tur: {} },
     son: [{ zaman: yazim, robot: SOZ.robot[0], sonuc: SOZ.sonuc[0], tur: 'kosu', tr: 'bir görevi koştu', en: 'ran a task', kanit_yolu: null, pr: null }] };
   const cevap = () => Promise.resolve({ ok: true, json: () => Promise.resolve(v) });
-  const TR = '(canlı listenin son yazımı 6 dk önce)', EN = '(live list, last written 6 min ago)';
+  // B26 (tek prototip onarım 2 · METIN c-9): Türkçe sayfada tek saat → parantezli ikinci saat yok; İngilizce aynen (eşlemede EN yok)
+  const TR = '', EN = '(live list, last written 6 min ago)';
   for (const dosya of ['robots.html', 'robots/hareket/index.html']) {
     const tr = hareketCanli(dosya, cevap, 'tr'); await bekle(); await bekle();
     assert.equal(tr.damga.textContent, TR, `${dosya}: Türkçe sayfada canlı damga`);
@@ -831,7 +840,7 @@ test('5 · canlı hareket okunamazsa: durum satırında okunur hata + konsola iz
     // yeşil: veri gelir → canlı; sonraki yenileme düşerse veri korunur, konsola iz düşer
     let sira = [cevap(gecerliCevap)];
     const y = hareketCanli(dosya, () => sira.shift()()); await bekle(); await bekle();
-    assert.match(y.yazi.textContent, /^Canlı · son güncelleme /, dosya);
+    assert.match(y.yazi.textContent, /^Hareket listesinin son kaydı: \d{1,2} \S+ \d{4}, \d\d:\d\d/, dosya);   // B26 · METIN c-9: «Hareket listesinin son kaydı: <tarih saat>»; canlı = kutunun sınıfı
     assert.ok(y.kutu.classList.has('hk-canli') && !('data-hk-hata' in y.kutu.nit));
     assert.equal(y.hatalar.length, 0);
     const onceki = y.yazi.textContent;

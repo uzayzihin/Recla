@@ -1,0 +1,165 @@
+{
+ "is": "CryptoHighway",
+ "kayit_saati": "2026-10-02 07:08",
+ "durumlar": {
+  "yapildi": "Yapıldı",
+  "plan": "Plan yazıldı",
+  "kismen": "Kısmen",
+  "baslamadi": "Başlamadı"
+ },
+ "sayim": {
+  "yapildi": 0,
+  "plan": 8,
+  "kismen": 1,
+  "baslamadi": 3
+ },
+ "adimlar": [
+  {
+   "no": 1,
+   "durum": "plan",
+   "ozet": "Hedef kitle için aday niş yazıldı; ölçümle onaylanacak.",
+   "kanit": [
+    {
+     "ad": "Karar dosyası, bölüm 2.2",
+     "kimlik": "k3a3e3491",
+     "satir": 58
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "durum": "plan",
+   "ozet": "Beş kutunun karşılığı yazıldı; oyuncunun kendi kelimeleri henüz yok.",
+   "kanit": [
+    {
+     "ad": "Karar dosyası, bölüm 2.4",
+     "kimlik": "k3a3e3491",
+     "satir": 100
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "durum": "plan",
+   "ozet": "Rakip yorumlarını okuma yöntemi yazıldı; okuma yapılmadı.",
+   "kanit": [
+    {
+     "ad": "Karar dosyası, rakip yorumları kararı",
+     "kimlik": "k3a3e3491",
+     "satir": 76
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "durum": "plan",
+   "ozet": "İlk kurucu hesaplarla görüşme planlandı; görüşme 0.",
+   "kanit": [
+    {
+     "ad": "Karar dosyası, içeriden görüşme kararı",
+     "kimlik": "k3a3e3491",
+     "satir": 84
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "durum": "plan",
+   "ozet": "Sayfa beş sorunun sırasıyla kurulacak; beş soru yazıldı.",
+   "kanit": [
+    {
+     "ad": "Karar dosyası, bölüm 2.1",
+     "kimlik": "k3a3e3491",
+     "satir": 45
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "durum": "plan",
+   "ozet": "Farkındalık ve dikkat türüne göre iki yol yazıldı: arama ve akışta araya girme.",
+   "kanit": [
+    {
+     "ad": "Karar dosyası, bölüm 2.3",
+     "kimlik": "k3a3e3491",
+     "satir": 87
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "durum": "plan",
+   "ozet": "Üç eşik kol kol yazıldı (değer, inanç, güven); bedel düşük, asıl iş güvende. Eşik sayıları ölçülmedi.",
+   "kanit": [
+    {
+     "ad": "Karar dosyası, üç eşik kararı",
+     "kimlik": "k3a3e3491",
+     "satir": 115
+    },
+    {
+     "ad": "Karar dosyası, bedel ve güven kararı",
+     "kimlik": "k3a3e3491",
+     "satir": 118
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "durum": "plan",
+   "ozet": "Zihin adımı ile sayfa bölümü eşlemesi yazıldı.",
+   "kanit": [
+    {
+     "ad": "Karar dosyası, bölüm 2.8",
+     "kimlik": "k3a3e3491",
+     "satir": 156
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "durum": "kismen",
+   "ozet": "Prototip sayfa var; metni oyuncunun kendi kelimeleriyle yazılmadı.",
+   "kanit": [
+    {
+     "ad": "CryptoHighway prototip sayfası",
+     "kimlik": "k6fe4a151",
+     "satir": null
+    },
+    {
+     "ad": "Karar dosyası, yazım sırası kararı",
+     "kimlik": "k3a3e3491",
+     "satir": 55
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "durum": "baslamadi",
+   "ozet": "Üç tarama kaydı yok.",
+   "kanit": []
+  },
+  {
+   "no": 11,
+   "durum": "baslamadi",
+   "ozet": "İçeriden inceleme kaydı yok; içerideki kişiyle görüşme 0.",
+   "kanit": []
+  },
+  {
+   "no": 12,
+   "durum": "baslamadi",
+   "ozet": "Yayın yok, okunacak sayı yok.",
+   "kanit": []
+  }
+ ],
+ "sirada": {
+  "no": 3,
+  "neden": "1. ve 2. adımın kararları yazıldı ama ikisi de ölçümle onaylanmayı bekliyor; o ölçüm 3. adımın işi: rakip uygulamaların yorumlarını okumak. Karar dosyası da ilk işi ölçüm diye yazıyor.",
+  "kanit": {
+   "ad": "Karar dosyası, özet madde 8",
+   "kimlik": "k3a3e3491",
+   "satir": 17
+  }
+ },
+ "mentor_kaydi": 0,
+ "uretildi": "2026-10-02 10:08"
+}

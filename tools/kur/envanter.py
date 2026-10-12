@@ -700,7 +700,7 @@ def robotlar(kok=KOK, oturum_listesi=(), ajan_listesi=(), an=None, gunluk=True, 
     son_sef = max((o["son"] for o in sef if o["son"]), default=None)
     son24 = sum(1 for a in ajan_listesi if a["sahip"] == "reader" and a["zaman"] and (an - a["zaman"]).total_seconds() < 86400)
     ekle("reader-claude", kok/"Bilinc/orkestra/00-SEF.md", r"Orkestra Şefi", "calisiyor" if yakin(son_sef) else "kurulu",
-         kosu=len(sef), birim=("lider robot oturumu", "lead robot sessions"), son=son_sef,
+         kosu=len(sef), birim=("Recla oturumu", "Recla sessions"), son=son_sef,
          olctu=("son 24 saatte %d asistan robot koşusu başlattı" % son24, "started %d assistant robot runs in the last 24 hours" % son24),
          ogrendi=SERBEST, sonraki=SERBEST)
 
@@ -1241,7 +1241,7 @@ _DESEN = {}
 # yayındaydı; _DOSYA_ADI uzantı ister). Gövde listesi diskten: Bilinc ve Robotlar altındaki dosyaların (kayıt klasörü hariç) tireli
 # ve büyük harf öbeği ya da numara öneki taşıyan adları. Adda sözcüğün tamamı ya da tire sınırında başı böyle bir ada denkse ████.
 # "ÖZ-DENETİM" görev türünün adıdır, aynı adlı dosya olsa da serbest.
-_IC_GOVDE_SERBEST = {"oz-denetim"}
+_IC_GOVDE_SERBEST = {"oz-denetim", "recla-geo"}   # recla-geo: herkese açık site yolu (/vaka/recla-geo); 12 Eki bir iç dosya adı (RECLA-GEO-SONUC) onu iç ad yaptı
 _IC_GOVDE = {}
 
 def ic_govdeler(kok=KOK):
@@ -1287,7 +1287,7 @@ def _desenler():
                       terim=_kaynaktan_desen("kur_ortak.py", "TERIM_TR"))
     return _DESEN
 
-_UNVANLI_AD2 = re.compile(r"(?:[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}\s+){1,2}(?:Hanım|Hanim|Bey|Hoca)")
+_UNVANLI_AD2 = re.compile(r"(?:[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}\s+){1,2}(?:Hanım|Hanim|Bey|Hoca)(?![a-zçğıöşüA-ZÇĞİÖŞÜ])")   # "Recla Beyni" unvan değil (5 Eki)
 # 28 Eyl (#99): "pcssoft" eklendi. Bilinc/recla/musteriler/pcssoft.md (28 Eyl 01:01, "kendi-işi" defteri) Recla'nın sahibi
 # şirketi müşteri adı listesine soktu; ad künyede, JSON-LD parentOrganization'da (pcssoft.org) ve OLGULAR'da herkese açık,
 # sır değil ("recla" ile aynı gerekçe). Envanterdeki "yap:pcssoft" görev adı bütün basımları durduruyordu (ad kapısı).
@@ -2009,7 +2009,7 @@ EK_METIN = {
   "talimat": ("Talimatlar", "Instructions"), "referans": ("Referanslar", "References"), "karar": ("Kararlar", "Decisions"),
   "kanit": ("Kanıtlar", "Evidence"), "tablo": ("Veritabanı tabloları", "Database tables"), "sayfa": ("Yayındaki sayfalar", "Published pages"),
   "uc": ("Uçlar", "Endpoints"), "hesap": ("Hesaplar (yalnız ad)", "Accounts (names only)"), "sir": ("Sırlar (yalnız sayı)", "Secrets (count only)"),
-  "oturum": ("Oturumlar", "Sessions"), "musteri": ("İş ortakları ve portallar (yalnız sayı)", "Clients and portals (count only)"),
+  "oturum": ("Oturumlar", "Sessions"), "musteri": ("İş ortakları ve portallar (yalnız sayı)", "Business partners and portals (count only)"),
   "tuzak": ("Tuzaklar", "Pitfalls"),
 }
 # Kartın büyük sayısı parçaların toplamıdır; birimleri ayrı olan kartta o kartın ana parçası (müşteri kartında "8" müşteri sanılıyordu:
@@ -2022,11 +2022,11 @@ EK_PARCA = {  # parça kimliği → (TR, EN[, EN tekil])
   "kayit": ("robot kayıt klasörü", "robot record folders"), "rapor": ("rapor", "reports"), "hukum": ("denetçi hükmü", "auditor verdicts"),
   "tablo": ("tablo", "tables"), "sitemap": ("site haritasındaki adres", "addresses in the sitemap"), "rewrite": ("yönlendirme", "rewrites"),
   "webhook": ("akış giriş ucu", "flow webhooks"), "api": ("sunucu işlevi", "server functions"), "cli": ("komut satırı hesabı", "command-line accounts"),
-  "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("lider robot oturumu", "lead robot sessions"), "isci": ("işçi oturumu", "worker sessions"),
-  "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("iş ortağı kaydı", "client records", "client record"),
+  "kasa": ("kasadaki sır adı", "secret names in the vault"), "sef": ("Recla oturumu", "Recla sessions"), "isci": ("işçi oturumu", "worker sessions"),
+  "robot": ("başsız robot oturumu", "headless robot sessions"), "musteri_kaydi": ("iş ortağı kaydı", "business partner records", "business partner record"),
 
-  "portal": ("iş ortağı portalı", "client portals", "client portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
-  "odeyen": ("ödeyen iş ortağı", "paying clients", "paying client"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
+  "portal": ("iş ortağı portalı", "business partner portals", "business partner portal"), "ornek_portal": ("örnek portal", "sample portals", "sample portal"),
+  "odeyen": ("ödeyen iş ortağı", "paying business partners", "paying business partner"), "vaka": ("vaka sayfası", "case pages", "case page"), "konusma": ("konuşma dökümünden çıkan tuzak", "pitfalls from conversation transcripts"),
   "hafiza_tuzak": ("hafızadaki tuzak maddesi", "pitfall items in memory"),
 }
 
@@ -2256,7 +2256,7 @@ def _sozluk_metinleri():
         s |= set(t)
     return s
 
-_UNVANLI_AD = re.compile(r"([A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,})\s+(?:Hanım|Hanim|Bey|Hoca)")
+_UNVANLI_AD = re.compile(r"([A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,})\s+(?:Hanım|Hanim|Bey|Hoca)(?![a-zçğıöşüA-ZÇĞİÖŞÜ])")   # "Recla Beyni" → ad "Recla" sanılıp her JSON duruyordu
 def _gizli_metinler(dokum):
     """Ajan açıklamaları: JSON'da hiçbirinin geçmemesi gerekir (kişi/müşteri adı taşıyabilirler). İki biçimde aranır: açıklamanın
     tamamı (en az iki sözcük, 10 harf; tek sözcüklü iş akışı etiketi "kurulum" gibi sözlük kimliğiyle çakışır) ve açıklamadaki

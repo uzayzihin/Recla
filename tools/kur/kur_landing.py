@@ -29,29 +29,18 @@
 #     denetçi satırı önce denetçinin ne yaptığını söyler. Fiyat rakamı 0 kararı v6'nın (FIYAT-YENIDEN K1), değişmedi.
 import json, pathlib, re
 from kur_ortak import *
-from kur_ortak import _OLCUM_KOK, _AY, OlcumDurdu
+from kur_ortak import _OLCUM_KOK, _AY, OlcumDurdu, _iki
 import kur_k
+import denetci_sayi
 from kur_k import FORM_CSS, FORM_JS, teshis_formu
-# Teşhis görüşmesinin ücret cümlesi TEK KAYNAK (teshis_metin.py; 29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24).
-from teshis_metin import TESHIS_TR, TESHIS_EN, DERS as TESHIS_DERS
+# E dalgası · anasayfa (2 Eki, E-ADIMI 1 · 3 · 4 · 17): ilk ekran metni ve CSS'i tek kaynaktan; basılı sayfaya cerrahi yama aynı sabitleri kullanır.
+from kur_anasayfa_e import H1_TR, H1_EN, NE_TR, NE_EN, CSS as ILK_CSS, SSS_TR, SSS_EN
 
 KUR = pathlib.Path(__file__).resolve().parent
 ENVANTER = KUR / "envanter-son.json"
 VAKALAR = _OLCUM_KOK / "Bilinc" / "recla" / "vakalar"
 GEO_OZET = _OLCUM_KOK / "Robotlar" / "kurulum" / "kayit" / "20260924-0515-geo-recla-12sorgu" / "ozet.md"
-# Aşama 1 (3 Eki 2026, fiş 20261003-1837): ilk ekran ve düğme metni COPY-SM taslağı A3 BİREBİR
-# (Bilinc/orkestra/plan-anlik/20261003-COPY-SM/02-TASLAKLAR.md:19-22). Seçim ölçütü: soğuk okurun tıklama sırası A3 > A1 > A2
-# (20261003-COPY-SM-SONUC.md "Tıklama sırası"). title = H1 = hedef sorgu (kETG9fgX SM-A.md:364 "you want the title to equal the
-# keyword"); bas.py başlığı H1_TR'den kurar. "müşteri" yerine taslağın kelimesi "alıcı" (02-TASLAKLAR.md:10-11; hafıza
-# musteri-kelimesi-yok); Recla'nın kendi müşterisi için "iş ortağı" (20261003-COPY-SM-SONUC.md bulgu 3). EN metinler çeviri.
-# Düğmedeki ⏎ kalıntısı (1.3) kalktı: düğme değer söyler, tuş simgesi değil (YctmS3iZ AA-C.md:507).
-H1_TR, H1_EN = "Reklamı büyütmeden daha çok alıcı.", "More buyers without growing your ads."
-ALT_TR = ("Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. "
-          "Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.")
-ALT_EN = ("Recla finds where the demand coming to your business gets lost, closes that gap and gets back to each request. "
-          "Month-to-month subscription; the first step is a free fifteen-minute diagnosis.")
-MIKRO_TR, MIKRO_EN = "Ad, telefon, işletme adı. Bir kez aranırsın. Yükümlülük yok.", "Name, phone, business name. You're called once. No obligation."
-CTA_TR, CTA_EN = "On beş dakikalık ücretsiz teşhisi al", "Get the free fifteen-minute diagnosis"
+CTA_TR, CTA_EN = "On beş dakikalık müşteri kaçağı teşhisini al", "Get the fifteen-minute buyer-leak diagnosis"
 HEDEF = "#teshis-formu"
 # Ay adının bulunma eki (sayfada tek biçim: "24 Eylül'de").
 _AY_DE = {"Ocak": "ta", "Şubat": "ta", "Mart": "ta", "Nisan": "da", "Mayıs": "ta", "Haziran": "da", "Temmuz": "da",
@@ -147,9 +136,9 @@ LANDING_CSS = """
 .hero-v6 h1{margin-bottom:14px}
 .hero-v6 .alt{font-size:17px;color:var(--soluk);max-width:36em}
 .hero-v6 .eylem{margin-top:22px;display:grid;gap:12px;justify-items:start}
-.hero-v6 .mikro{font-size:14.5px;color:var(--soluk)}
-.k[data-k]{padding:2px 6px}
-.k[data-k]::before{content:"";display:inline-block;width:7px;height:9px;background:currentColor;clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
+.pill .tus{font-size:14px;opacity:.8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.vurgu{color:#1B1A17}}
+:root[data-theme="dark"] .pill.vurgu{color:#1B1A17}
 .taban{margin-top:20px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:14px 18px}
 .taban .etiket{font:600 12px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu-metin);margin-bottom:8px}
 .taban table{width:100%;border-collapse:collapse;font-size:15px}
@@ -186,26 +175,203 @@ details.pencere .ic{background:var(--kart);border-radius:22px;box-shadow:var(--g
 .sss summary{cursor:pointer;padding:14px 0;font-weight:600;min-height:44px}
 .sss .cevap{padding-bottom:14px}
 .son-v6 h2{margin-bottom:6px}
-.alt-bilgi{margin-top:40px;padding-top:24px;border-top:1px solid var(--cizgi);display:grid;gap:14px;font-size:14.5px;color:var(--soluk)}
-.alt-bilgi a{color:var(--murekkep);text-underline-offset:3px;display:inline-block;padding:6px 0}
-.alt-bilgi .grup b{display:block;color:var(--murekkep);font-weight:600;margin-bottom:2px}
-.alt-bilgi .silik{color:var(--soluk)}
-.alt-bilgi .kunye{display:flex;gap:10px;align-items:flex-start}
-.alt-bilgi .kunye svg{width:16px;height:22px;flex:none;margin-top:2px}
-.sohbet-dugmesi{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;width:56px;height:56px;border-radius:50%;border:0;background:var(--pill);box-shadow:var(--golge-buyuk);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.sohbet-dugmesi svg{width:22px;height:28px}
+.bolum h2.bas{margin-bottom:4px}
+.sohbet-dugmesi{position:fixed;right:calc(@@SAG@@px + env(safe-area-inset-right,0px));bottom:calc(@@ALT@@px + env(safe-area-inset-bottom,0px));z-index:30;width:@@CAP@@px;height:@@CAP@@px;border-radius:50%;border:0;background:var(--pill);box-shadow:var(--golge-buyuk);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform @@HOVER@@ms cubic-bezier(.33,0,0,1)}
+.sohbet-dugmesi:hover{transform:scale(1.1)}
+.alt-cubuk{padding-right:calc(@@SAG@@px + @@CAP@@px + 12px + env(safe-area-inset-right,0px))}
+@media (min-width:1100px){.alt-cubuk{display:none}}
+.sohbet-dugmesi :is(svg,img){width:@@SIMGE@@px;height:@@SIMGE@@px;display:block;flex:none;max-width:none}
+html.js .sohbet-dugmesi:not(.cikti){opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){.sohbet-dugmesi{transition:none}}
 .sohbet-dugmesi:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
-.sohbet-pencere{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:30;width:min(360px,calc(100vw - 28px));background:var(--kart);border-radius:22px;box-shadow:var(--golge-buyuk);padding:16px 18px;display:grid;gap:10px;font-size:15.5px}
+.sohbet-pencere{position:fixed;right:calc(@@SAG@@px + env(safe-area-inset-right,0px));bottom:calc(@@PENCERE@@px + env(safe-area-inset-bottom,0px));z-index:30;width:min(360px,calc(100vw - 28px));background:var(--kart);border-radius:22px;box-shadow:var(--golge-buyuk);padding:16px 18px;display:grid;gap:10px;font-size:15.5px}
 .sohbet-pencere .kapat{justify-self:end;border:0;background:transparent;color:var(--soluk);font:600 14px/1 var(--sans);min-height:44px;min-width:44px;cursor:pointer}
-@media (min-width:1100px){.sayfa{max-width:760px}}
+@media (min-width:1100px){.sayfa{max-width:760px}
+  /* R3 · 1280 ilk ekran: cobratate 1280'de iki sütun, okuma bloğu 535–742 px (Bilinc/recla/prototip-genislik/cobratate/olcum-bolum.json).
+     Hero 1160 px kapsayıcıda iki sütun (metin ~620 · taban tablosu 420); başlık aynı hizaya; alttaki bölümler 720 px okuma sütununda kalır. */
+  .hero-v6{display:grid;grid-template-columns:minmax(0,1fr) 420px;column-gap:64px;align-items:start;margin-inline:calc(50% - min(580px, 50vw - 32px))}
+  .hero-v6 > *{grid-column:1}
+  .hero-v6 > .taban{grid-column:2;grid-row:1 / span 4;margin-top:6px}
+  .hero-v6 h1{font-size:46px;line-height:1.08}
+  .ust-menu:has(+ .hero-v6),.ust-menu:has(+ .beyin-bolum){margin-inline:calc(50% - min(580px, 50vw - 32px))}
+}
+/* Recla Beyni (28 Eyl, kullanıcı: "landing page de kullanalım direkt en üstte"): /beyin ile aynı betik (beyin/beyin.js).
+   Sahne sayfa sütunundan geniş (en çok 1040 px); kenar payı 24 px, kaydırma çubuğu olan masaüstünde de taşmaz. */
+.beyin-bolum{width:min(1040px,max(100%,calc(100vw - 48px)));margin-left:calc((100% - min(1040px,max(100%,calc(100vw - 48px))))/2);margin-bottom:28px}
+.beyin-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin-bottom:10px;font-family:var(--mono);font-size:13.5px}
+.beyin-durum{display:inline-flex;align-items:center;gap:8px}
+.beyin-nokta{width:10px;height:10px;border-radius:50%;background:var(--iyi);flex:none}
+.beyin-durum[data-durdu] .beyin-nokta{background:transparent;border:2px solid var(--soluk)}
+.beyin-ust a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+.beyin-sahne{background:#1B1A17;color:#F6F4EF;border-radius:18px;overflow:hidden}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .beyin-sahne{background:#121110}}
+:root[data-theme="dark"] .beyin-sahne{background:#121110}
+.beyin-sahne canvas{display:block;width:100%}
+.beyin-alt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px 14px;border-top:1px solid rgba(246,244,239,.10);font-family:var(--mono);font-size:13px;color:#A9A69C}
+.beyin-simdi{flex:1 1 260px;color:#F6F4EF;min-height:1.5em}
+.beyin-dugme{font:inherit;font-family:var(--mono);font-size:13px;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(246,244,239,.22);background:transparent;color:#F6F4EF;cursor:pointer}
+.beyin-dugme:focus-visible{outline:2px solid #34C759;outline-offset:2px}
+.beyin-dugme[disabled]{opacity:.45;cursor:default}
 """
 
 SOHBET_JS = """(function(){var b=document.querySelector("[data-sohbet]"),p=document.getElementById("sohbet-penceresi");if(!b||!p)return;
+setTimeout(function(){b.classList.add("cikti");},@@GECIKME@@);
+(function(){var c=document.querySelector("[data-alt-cubuk]"),h=document.querySelector(".ilk-ekran .pill"),s=document.getElementById("son");if(!c||!h||!s||!("IntersectionObserver" in window))return;
+var hg=true,sg=false;function g(){c.hidden=hg||sg;}
+new IntersectionObserver(function(es){es.forEach(function(x){hg=x.isIntersecting;});g();}).observe(h);
+var ig={};var io=new IntersectionObserver(function(es){es.forEach(function(x){ig[x.target.id||"alt"]=x.isIntersecting;});sg=!!(ig.son||ig.alt);g();},{threshold:0.05});
+io.observe(s);var f=document.querySelector(".alt-bilgi");if(f)io.observe(f);})();
 function ac(x){p.hidden=!x;b.setAttribute("aria-expanded",x?"true":"false");if(x){var f=p.querySelector("a,button");if(f)f.focus();}}
 b.addEventListener("click",function(){ac(p.hidden);});
 p.querySelector("[data-kapat]").addEventListener("click",function(){ac(false);b.focus();});
 p.querySelector("a").addEventListener("click",function(){ac(false);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){ac(false);b.focus();}});})();"""
+
+# R2 sohbet düğmesi (kullanıcı 28 Eyl 05:4x: "chat bot butonu da biraz daha gucuk olsun sayfada cobrate sayfasi gibi sonradan
+# ciksin hemen belirmesin ... sembolunde bizim yesil pilli 2 gozlu kaynak kodlu robot olsun"). Değerler cobratate ölçümünden
+# (plan-anlik/20260928-TIP-PROTOTIPI-R2/cobratate.md). JS kapalıyken düğme hep görünür (gizleme yalnız html.js altında).
+# Ölçüm (cobratate.com, 28 Eyl, başsız Chromium 3 tur): Intercom düğmesi zamanla çıkar (setTimeout 5000 + yükleme): 1280'de
+# 6496 ms, 375'te 6758-7306 ms · kaydırma tetik değil · geçişsiz anında belirir · 48×48 · sağ/alt 20 px · hover 250 ms %110.
+# Şimdiki düğme 56 px → 48 px. R3: simge 30 → 40 px (ana logonun kafası kutunun ~%60'ı; 30 px'te kafa ~18 px kalıyordu). Ders S279IbBN bu konuyu kapsamıyor (altyazı + OCR'da chat/pop up/appear/delay 0).
+SOHBET = dict(CAP=48, SIMGE=40, SAG=20, ALT=20, HOVER=250, GECIKME=6500)
+SOHBET["PENCERE"] = SOHBET["ALT"] + SOHBET["CAP"] + 10
+def sohbet_doldur(s):
+    for k_, v_ in SOHBET.items():
+        s = s.replace("@@%s@@" % k_, str(v_))
+    return s
+# Simge: Bilinc/recla/marka/logo-ana/recla-logo-ana.svg (ana logo, KPnYjr42 kafada oyuk). Satır içi: <style> sınıfları
+# dolguya çevrildi (sayfaya sızmaz), mask kimliklerine "sb" öneki. Kafa dosyadaki gibi sabit #FFFFFF, gözler #34C759 (P13 · kullanıcı 3 Eki
+# "nft gibi dusun Recla bir ve tek tane her zaman her yerde ayni sey": zemine göre değişen kafa rengi varyanttı; koyu temada kafa koyulaşıyordu).
+# TUR 6 (şef 7 Eki #147 · kullanıcı 3 Eki "Recla bir ve tek tane her zaman her yerde ayni sey"): satır içi kopya yerine onaylı dosya;
+#   açık/koyu zemine göre recla-logo-ana / -acik seçimi prototip/robot-mod.js (asistan.js yükler)
+ROBOT_SIMGE = '<img data-rc-robot src="/prototip/recla-logo-ana.svg" alt="" width="40" height="40">'
+
+# ——— R4 · ÇALIŞAN DÜZEN (kullanıcı 28 Eyl 07:1x: "landing pagede muhtesem bir robotlar sistemler toolar calisiyor vibe i vermeliyiz
+# animasyon efektli" · "bir insturction ile reference li ve pararlel halde vibe vermeliyiz"). Akış: talimat → kaynak izi → paralel
+# robotlar. SAHTE CANLILIK YOK (XJUqWH34 :15 kurulmamışı kurulu gösterme · Bilinc/recla/marka/ROBOT-HALLERI.md §2 kural 7): şerit
+# yalnız gerçek satırla oynar; basımda tools/kur/hareket-son.json (tarihiyle yazılır), tarayıcıda /robots/hareket.json (aynı köken).
+# Son yazım 60 dk'dan eskiyse "akış durdu" (ROBOT-HALLERI #5, kur_hareket DURDU_DK). Robot adı + fiil: ROBOT-HALLERI §1 Robotlar.
+# Metin sözlüğe anahtar olarak girmez (data-tr/data-en): mevcut 198 anahtar kaymaz. Hareket azaltmada hiçbir şey oynamaz.
+CALISAN_ROBOT = {   # anahtar: (TR ad, EN ad, TR fiil, EN fiil)
+    "site": ("Site robotu", "Site robot", "ölçer", "measures"),
+    "satis": ("Satış robotu", "Sales robot", "hazırlar", "prepares"),
+    "kurulum": ("Kurulum robotu", "Build robot", "kurar", "builds"),
+    "organizasyon": ("Organizasyon robotu", "Organization robot", "yönetir", "manages"),
+    "birlestirme": ("Birleştirme robotu", "Merge robot", "birleştirir", "merges"),
+    "yayin": ("Yayın robotu", "Release robot", "yayınlar", "releases"),
+    "akis": ("Akış robotu", "Flow robot", "işler", "runs flows"),
+    "insan": ("İnsan", "Human", "onaylar", "approves"),
+    "musteri-bulma": ("Müşteri bulma robotu", "Lead-finding robot", "bulur", "finds"),
+}
+CALISAN_SERIT = 6
+def calisan_bolumu(env):
+    import datetime as _dt
+    try:
+        h = json.loads((KUR / "hareket-son.json").read_text(encoding="utf-8"))
+        say = h["sayac"]["robot"]; g7 = int(h["sayac"]["g7"]); son = h["son"]; yaz = h["son_yazim"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise OlcumDurdu("landing: hareket-son.json okunamadı (%s). Sayfa BASILMADI" % e)
+    an = _dt.datetime.fromisoformat(yaz)
+    an_tr = "%d %s %02d:%02d" % (an.day, {9: "Eyl", 10: "Eki"}.get(an.month, str(an.month)), an.hour, an.minute)
+    sirali = sorted(CALISAN_ROBOT, key=lambda k_: -int(say.get(k_, 0)))[:CALISAN_SERIT]
+    en_cok = max(1, max(int(say.get(k_, 0)) for k_ in sirali))
+    def serit(k_):
+        tr, en, ftr, fen = CALISAN_ROBOT[k_]; n = int(say.get(k_, 0))
+        return ('<li class="serit-robot" data-robot="%s"><span class="nokta" aria-hidden="true"></span>'
+                '<span class="ad">%s <small>%s</small></span>'
+                '<span class="cubuk" aria-hidden="true"><i style="--y:%d%%"></i></span>'
+                '<span class="sayi"><b data-sayi>%d</b> <small>%s</small></span>'
+                '<span class="serit-son" data-son></span></li>'
+                % (k_, _iki(tr, en), _iki(ftr, fen), round(100 * n / en_cok), n, _iki("7 günde", "in 7 days")))
+    return ('<section class="bolum calisan" id="calisan" data-calisan aria-labelledby="calisan-baslik">'
+      '<h2 class="bas" id="calisan-baslik">' + _iki("Çalışan düzen", "The system at work") + '</h2>'
+      '<p class="duz calisan-alt">' + _iki("Talimat → kaynak izi → paralel robotlar. Sayılar robotların açık kaydından; oynayan şeylerin hepsi gerçek bir satır.",
+                                          "Instruction → source trail → robots in parallel. The numbers come from the robots' open log; all that moves is a real row.") + '</p>'
+      '<div class="akis-uc">'
+      '<div class="uc talimat"><p class="etiket">' + _iki("Talimat", "Instruction") + '</p>'
+      '<p class="buyuk"><b>%d</b> %s</p><p class="kucuk">%s</p></div>' % (env["biten"], _iki("kaynak kaydı", "source records"),
+          _iki("İş, yazılı bir talimattan başlar.", "A job starts from a written instruction."))
+      + '<div class="uc iz" aria-hidden="true"><span class="hat"><i></i></span><p class="etiket">' + _iki("kaynak izi", "source trail") + '</p><code>XJUqWH34</code></div>'
+      '<div class="uc robotlar"><p class="etiket">' + _iki("Paralel robotlar", "Robots in parallel") + '</p>'
+      '<ul class="serit-liste">' + "".join(serit(k_) for k_ in sirali) + '</ul></div></div>'
+      '<p class="calisan-durum" data-durum><span class="isik" aria-hidden="true"></span>'
+      '<span data-durum-yazi>' + _iki("Basım anı: %s · 7 günde %d satır" % (an_tr, g7), "Printed at: %s · %d rows in 7 days" % (an_tr, g7)) + '</span> · '
+      '<a href="/robots/hareket">' + _iki("hareket akışının tamamı →", "the full activity feed →") + '</a></p>'
+      '</section>')
+
+# Şerit son satırı sınıfı "serit-son": "son" iken sayfa sonu bölümünün genel .son kuralı (padding-block 36px, ortalı) sızıyordu;
+# 1280/375 çekimde her şerit ~100 px boş yer tutuyordu (plan-anlik/20260928-TIP-PROTOTIPI-R4, 28 Eyl).
+CALISAN_CSS = """
+.calisan-alt{margin-top:4px;color:var(--soluk)}
+.akis-uc{margin-top:18px;display:grid;gap:12px}
+.akis-uc .uc{background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:14px 18px}
+.akis-uc .etiket{font:600 12px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:6px}
+.akis-uc .buyuk{font-family:var(--serif);font-size:20px}.akis-uc .buyuk b{font-size:28px;letter-spacing:-.02em}
+.akis-uc .kucuk{font-size:14px;color:var(--soluk);margin-top:2px}
+.akis-uc .iz{background:none;box-shadow:none;padding:0 18px;display:flex;align-items:center;gap:10px}
+.akis-uc .iz code{font:12px var(--mono);background:var(--cip);border-radius:6px;padding:2px 6px}
+.akis-uc .hat{position:relative;display:block;width:2px;height:34px;background:var(--cizgi);border-radius:2px;overflow:hidden;flex:none}
+.akis-uc .hat i{position:absolute;left:-2px;top:0;width:6px;height:6px;border-radius:50%;background:var(--vurgu);opacity:0}
+.serit-liste{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.serit-robot{display:grid;grid-template-columns:10px minmax(0,1fr) 64px auto;grid-template-areas:"n a c s" ". o o o";column-gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--cizgi)}
+.serit-robot:first-child{border-top:0}
+.serit-robot .nokta{grid-area:n;width:8px;height:8px;border-radius:50%;background:var(--cizgi)}
+.serit-robot.son24 .nokta{background:var(--vurgu)}
+.serit-robot .ad{grid-area:a;font-size:15px;font-weight:600}.serit-robot .ad small{font-weight:400;color:var(--soluk)}
+.serit-robot .cubuk{grid-area:c;height:6px;border-radius:99px;background:var(--cip);overflow:hidden}
+.serit-robot .cubuk i{display:block;height:100%;width:var(--y);border-radius:99px;background:var(--murekkep);opacity:.55}
+.serit-robot .sayi{grid-area:s;font:13px var(--mono);color:var(--soluk);white-space:nowrap}.serit-robot .sayi b{color:var(--murekkep)}
+.serit-robot .serit-son{grid-area:o;font-size:12.5px;color:var(--soluk);min-height:0}
+.calisan-durum{margin-top:12px;font-size:13.5px;color:var(--soluk);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.calisan-durum .isik{width:8px;height:8px;border-radius:50%;background:var(--cizgi)}
+.calisan-durum.canli .isik{background:var(--iyi)}
+.calisan-durum.durdu .isik{background:transparent;border:1.5px solid var(--soluk)}
+.calisan-durum a{color:var(--soluk);text-underline-offset:3px;min-height:24px;line-height:24px;display:inline-block}
+@media (min-width:760px){
+  .akis-uc{grid-template-columns:minmax(0,.9fr) 96px minmax(0,1.6fr);align-items:center;gap:0}
+  .akis-uc .iz{flex-direction:column;padding:0}
+  .akis-uc .hat{width:100%;height:2px}
+  .akis-uc .hat i{top:-2px;left:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  html.js .calisan:not(.akti) .serit-robot{opacity:0;transform:translateX(-6px)}
+  html.js .calisan:not(.akti) .serit-robot .cubuk i{width:0}
+  .calisan .serit-robot{transition:opacity .45s ease,transform .45s cubic-bezier(.32,.72,.33,1);transition-delay:calc(var(--s,0)*110ms + 380ms)}
+  .calisan .serit-robot .cubuk i{transition:width .8s cubic-bezier(.32,.72,.33,1);transition-delay:calc(var(--s,0)*110ms + 480ms)}
+  .calisan.akti .hat i{animation:iz-ak .9s cubic-bezier(.45,0,.2,1) 1 both}
+  @keyframes iz-ak{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
+  .serit-robot.nabiz .nokta{animation:serit-nabiz 1.2s ease-out 1}
+  @keyframes serit-nabiz{0%{box-shadow:0 0 0 0 var(--vurgu)}100%{box-shadow:0 0 0 9px transparent}}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:760px){
+  @keyframes iz-ak{0%{opacity:0;transform:translateX(0)}15%{opacity:1}100%{opacity:0;transform:translateX(90px)}}
+}
+"""
+
+CALISAN_JS = """(function(){var s=document.querySelector("[data-calisan]");if(!s)return;
+s.querySelectorAll(".serit-robot").forEach(function(li,i){li.style.setProperty("--s",i);});
+var ADLAR=@@ADLAR@@,gor=false,sonAn={};
+function en(){return document.documentElement.lang==="en";}
+function once(z){var dk=Math.max(0,Math.round((Date.now()-new Date(z).getTime())/60000));
+ if(dk<60)return en()?dk+" min ago":dk+" dk önce";var sa=Math.round(dk/60);if(sa<48)return en()?sa+" h ago":sa+" sa önce";var g=Math.round(sa/24);return en()?g+" days ago":g+" gün önce";}
+function uygula(d){if(!d||!d.sayac||!d.son)return;var r=d.sayac.robot||{},enc=1;
+ s.querySelectorAll(".serit-robot").forEach(function(li){var k=li.getAttribute("data-robot");enc=Math.max(enc,+(r[k]||0));});
+ s.querySelectorAll(".serit-robot").forEach(function(li){var k=li.getAttribute("data-robot"),n=+(r[k]||0);
+  li.querySelector("[data-sayi]").textContent=n;li.querySelector(".cubuk i").style.setProperty("--y",Math.round(100*n/enc)+"%");
+  var sat=null;for(var i=0;i<d.son.length;i++){if(d.son[i].robot===k){sat=d.son[i];break;}}
+  var el=li.querySelector("[data-son]");
+  if(sat){el.textContent=once(sat.zaman)+" · "+(en()?sat.en:sat.tr);var yeni=Date.now()-new Date(sat.zaman).getTime()<864e5;li.classList.toggle("son24",yeni);
+   if(sonAn[k]&&sonAn[k]!==sat.zaman){li.classList.remove("nabiz");void li.offsetWidth;li.classList.add("nabiz");}sonAn[k]=sat.zaman;}
+  else{el.textContent="";li.classList.remove("son24");}});
+ var dur=s.querySelector("[data-durum]"),y=s.querySelector("[data-durum-yazi]"),dk=(Date.now()-new Date(d.son_yazim).getTime())/60000;
+ dur.classList.toggle("canli",dk<=60);dur.classList.toggle("durdu",dk>60);
+ var zs=0;(d.son||[]).forEach(function(r){var t=Date.parse(r&&r.zaman);if(t>zs)zs=t;});var zk=new Date(zs||d.son_yazim);y.textContent=(en()?(dk<=60?"live · last write ":"last record ")+once(d.son_yazim):"Son kayıt: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(zk)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(zk))+" · "+(en()?d.sayac.g7+" rows in 7 days":"7 günde "+d.sayac.g7+" satır");
+ if(!gor){gor=true;requestAnimationFrame(function(){s.classList.add("akti");});}}
+function cek(){fetch("/robots/hareket.json",{headers:{Accept:"application/json"}}).then(function(x){return x.ok?x.json():null;}).then(uygula).catch(function(){s.classList.add("akti");});}
+function basla(){cek();setInterval(function(){if(!document.hidden)cek();},300000);}
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){io.disconnect();basla();}},{rootMargin:"0px 0px -10% 0px"});io.observe(s);}else basla();
+setTimeout(function(){s.classList.add("akti");},4000);
+var eski=window.RC_CANLI_YENILE;window.RC_CANLI_YENILE=function(){if(eski)eski();cek();};})();"""
 
 UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg>'
 
@@ -261,12 +427,30 @@ def landing(takvim=""):
 
     b = [JS_ISARET, '<main class="sayfa">', ortak_baslik(m)]
 
+    # 2.2b · RECLA BEYNİ (en üstte; veri /robots/hareket.json, betik /beyin/beyin.js). Durum ve satır yazıları betikten,
+    # iki dilde (<html lang>); statik metin burada. Sahte canlılık yok: veri yoksa "akış durdu". (prototip/recla-beyni 1b81a81)
+    b.append('<section class="beyin-bolum" id="beyin" aria-label="Recla Beyni">'
+      '<p class="beyin-ust"><span class="beyin-durum" data-b="durum" role="status" aria-live="polite"><span class="beyin-nokta" aria-hidden="true"></span>'
+      '<span data-b="durum-yazi">' + S("veri okunuyor…", "reading data…") + '</span></span>'
+      '<a href="/beyin">' + S("Recla Beyni: ışıklar gerçek kayıttan →", "Recla Brain: lights come from real records →") + '</a></p>'
+      '<div class="beyin-sahne"><canvas data-b="tuval" role="img" aria-label="Recla Beyni: robot kümeleri, onay kapısı ve ödül yolu"></canvas>'
+      '<div class="beyin-alt"><span class="beyin-simdi" data-b="simdi" aria-live="polite"></span>'
+      '<button class="beyin-dugme" data-b="oynat" type="button">▶</button></div></div>'
+      # E · ilk ekran: sahnenin hemen altında kısa h1 + TEK birincil çağrı + çağrının ne yaptığı (hareket yok)
+      '<div class="ilk-ekran"><h1>' + S(H1_TR, H1_EN) + '</h1><div class="eylem">' + dugme()
+      + '<p class="ne-olur">' + S(NE_TR, NE_EN) + '</p></div></div>'
+      '<script src="/beyin/beyin.js" defer></script></section>')
+
     # 2.3 · HERO
     b.append('<section class="hero hero-v6" id="hero">'
       '<p class="ust-satir" data-giris="1">' + S("Recla'nın sorusu: Paran neden girmiyor?", "Recla's question: Why isn't your money coming in?") + '</p>'
-      '<h1 data-giris="2">' + S(H1_TR, H1_EN) + '</h1>'
-      '<p class="alt" data-giris="3">' + S(ALT_TR, ALT_EN) + '</p>'
-      '<div class="eylem" data-giris="4">' + dugme() + '<p class="aciklama mikro">' + S(MIKRO_TR, MIKRO_EN) + '</p>'
+      '<p class="giris-cumle" data-giris="2">' + S("Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.",
+                               "To get your name into AI answers, I measure what's missing and, with your approval, set it up in order.")
+      + '</p>'
+      '<p class="alt" data-giris="3">' + S("Sitesi olan ve müşterisi beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisi.",
+                                        "For businesses with a website whose customers aren't coming in as expected. The first step is a free fifteen-minute buyer-leak diagnosis.")
+      + '</p>'
+      '<div class="eylem" data-giris="4">'   # E: çağrı ilk ekranda (aynı ekranda ikinci çağrı yok)
       + '<details class="pencere"><summary>' + S("Ölçümü gör →", "See the measurement →") + '</summary><div class="ic"><p>'
       + S("Bir danışmanlık firmasının alanında, firma adının geçmediği %d soru bir yapay zekâ modeline soruldu: firma %d kez anıldı. Cevaplar hazırlanırken dönen %d kaynak sayfanın %d tanesi firmanın sayfasıydı. Adıyla arandığında sitesi %d. sırada; yani adıyla bulunuyor, alanındaki sorularda anılmıyor. Sonrası henüz ölçülmedi."
           % (v["soru"], v["anilma"], v["kaynak"], v["musteri"], v["sira"]),
@@ -275,20 +459,18 @@ def landing(takvim=""):
       + '</p></div></details></div>'
       + taban_tablo() + '</section>')
 
+    b.append(calisan_bolumu(env))   # R4 · çalışan düzen (anahtarsız, basım + canlı)
     # 2.4 · KANIT (2.4a kayıt · 2.4b içeriden görünen · 2.4c sayaç şeridi)
     b.append('<section class="bolum" id="kanit">'
       '<p class="ust-satir">' + S("Sırada ne olacak, merak ediyor musun?", "Want to know what happens next?") + '</p>'
-      '<h2>' + S("Robotların kaydını oku", "Read the robots' log") + '</h2>'
-      '<p class="tarih-satiri">' + S("Sayılar, kayıtların %s durumunu gösterir." % kanit_ani()[0], "The numbers show the logs as of %s." % kanit_ani()[1]) + '</p>'
+      '<h2 class="bas">' + S("Robotların kaydını oku", "Read the robots' log") + '</h2>'
+      '<p class="tarih-satiri">' + S("Sayıların ölçüm günü: %s" % OLCUM["tarih_tr_uzun"], "Numbers measured on: %s" % OLCUM["tarih_en_uzun"]) + '</p>'
       '<ul class="kayit">'
       '<li>' + S("Recla'yı Recla'nın robotları inşa ediyor ve çalıştırıyor: site robotunun %d koşusu açık kayıtta." % site_kosu,
                  "Recla is built and run by Recla's own robots: the site robot's %d runs are in the open log." % site_kosu) + ' ' + k("XJUqWH34") + kayit_bag(m, "site") + '</li>'
       '<li>' + S("İş ortağı sonucum henüz yok.", "My client result: none yet.") + ' ' + k("UlyZHxIs") + '</li>'
       '<li>' + S("Onayın olmadan dışarı hiçbir mesaj gitmez.", "No message goes out without your yes.") + ' ' + k("ormd8kWA") + kayit_bag(m, "satis") + '</li>'
-      '<li>' + S("Robotların işini ayrı bir denetçi kontrol eder. Kaydı, geçmeyenler dahil: %d hükümden %d'%s geçti, %d saptı, %d eksik. "
-                   "Geçti: iş, fişinde isteneni yaptı · saptı: fişin dışına çıktı · eksik: isteneni tam yapmadı." % (kv["toplam"], d["aligned"], sayi_iyelik(d["aligned"]), d["drifted"], d["incomplete"]),
-                 "A separate auditor checks the robots' work. Its log, failures included: %d of %d verdicts passed, %d drifted, %d incomplete. "
-                 "Passed: did what its brief asked · drifted: went outside the brief · incomplete: left part of it undone." % (d["aligned"], kv["toplam"], d["drifted"], d["incomplete"]))
+      '<li>' + S(*denetci_sayi.metin(denetci_sayi.kaynak())["giris"])
       + ' ' + k("SJ9l98kf") + kayit_bag(m, "organizasyon") + '</li>'
       '<li>' + S("Ölçülmeyen şey vaka dosyamda boş durur, tahminle doldurulmaz.", "What isn't measured stays blank in my case file. No guesses.") + ' ' + k("NYO8E9eD") + '</li>'
       '<li>' + S("Tek tuş, tek eylem: robotların koşuları açık kayda basılır.", "One key, one action: the robots' runs are printed to an open log.") + '</li>'
@@ -299,7 +481,7 @@ def landing(takvim=""):
           "On %d %s, %s named Recla %d times in %d questions that didn't include its name. Asked by name, %s of the %s engines found it."
           % (g["gun"], geo_ay_en, motor_en, g["anilma"], g["soru"], sayi_yazi(g["adiyla_bulan"], True), sayi_yazi(n_motor, True)))
       + ' ' + k("NYO8E9eD") + ' <a href="/vaka/recla-geo">' + S("Recla'nın kendi ölçümü →", "Recla's own measurement →") + '</a></p>'
-      '<p class="bag-satiri">' + S("Robotların koşu kayıtları:", "The robots' run logs:") + ' '
+      '<p class="bag-satiri">' + S("The Run Keyboard:", "The Run Keyboard:") + ' '
       + ' · '.join('<a href="%s">%s</a>' % (h, S(tr, en)) for h, tr, en in (
           ("/robots/hareket", "hareket akışı", "activity feed"), (kayit_yolu("site"), "site", "site"),
           (kayit_yolu("satis"), "satış", "sales"), (kayit_yolu("organizasyon"), "denetçi", "auditor"),
@@ -324,8 +506,8 @@ def landing(takvim=""):
       '</section>')
 
     # 2.5 · PROBLEM
-    b.append('<section class="bolum" id="problem"><h2>' + S("Alıcıların seni nerede arıyor?", "Where are your customers looking for you?") + '</h2>'
-      '<p class="gorunen" style="margin-top:12px">' + S("Bir alıcı yapay zekâya hangi işletmeyi seçeceğini sorarsa, cevapta senin adın var mı?",
+    b.append('<section class="bolum" id="problem"><h2 class="bas">' + S("Müşterilerin seni nerede arıyor?", "Where are your customers looking for you?") + '</h2>'
+      '<p class="gorunen" style="margin-top:12px">' + S("Bir müşteri yapay zekâya hangi işletmeyi seçeceğini sorarsa, cevapta senin adın var mı?",
                                                       "If a customer asks an AI which business to choose, is your name in the answer?") + ' ' + k("zwJyUuIr", "Fmh06z0L") + '</p>'
       '<p class="gorunen">' + S("Reklam çalışabilir, site güzel olabilir. Ama soruyu soran kişi cevapta seni görmüyorsa, seni aramaz.",
                                 "Your ads may work and your site may look good. But if the person asking doesn't see you in the answer, they won't look for you.") + ' ' + k("kpOkVpSC", "NYO8E9eD") + '</p>'
@@ -358,8 +540,8 @@ def landing(takvim=""):
              ("Robotların ne yaptığı, ne öğrendiği ve sırada ne olduğu üç satırlık raporla gelir.", "What the robots did, what they learned and what comes next arrives as a three-line report."))
     b.append('<section class="bolum" id="fayda">'
       '<p class="ust-satir">' + S("Bulunmayı hak ediyorsun:", "You deserve to be found:") + '</p>'
-      '<h2>' + S("Para getiren işini güçlendir.", "Upgrade the work that brings your money in.") + '</h2>'
-      '<p class="duz" style="margin-top:12px">' + S("Para getiren iş = trafik + o trafiğin alıcıya dönmesi. İşe kaçağı ölçerek başlarım.",
+      '<h2 class="bas">' + S("Para getiren işini güçlendir.", "Upgrade the work that brings your money in.") + '</h2>'
+      '<p class="duz" style="margin-top:12px">' + S("Para getiren iş = trafik + o trafiğin müşteriye dönmesi. İşe kaçağı ölçerek başlarım.",
                                                   "Money in = traffic + a way for that traffic to convert. I start by measuring where it leaks.") + ' ' + k("e5bkcnDJ") + '</p>'
       '<p class="duz" style="margin-top:12px"><b>' + S("GEO işini seçersen aboneliğinde kuracağım şey bu:", "If you pick the GEO work, this is what I'd set up in your subscription:") + '</b></p>'
       '<ol class="madde">' + "".join('<li>' + S(a, b_) + '</li>' for a, b_ in fayda) + '</ol>'
@@ -367,7 +549,7 @@ def landing(takvim=""):
       '<div class="eylem" style="margin-top:16px">' + dugme() + '</div></section>')
 
     # 2.8 · MİSYON · nasıl çalışır (K51: "üç adım", robot sayısı yok)
-    b.append('<section class="bolum" id="misyon"><h2>' + S("Recla'nın misyonu", "Recla's mission") + '</h2>'
+    b.append('<section class="bolum" id="misyon"><h2 class="bas">' + S("Recla'nın misyonu", "Recla's mission") + '</h2>'
       '<p class="gorunen" style="margin-top:12px">' + S("Recla, bir işletmeye yapay zekânın onun hakkında neyi okuduğunu ve neyi okumadığını göstermek için var.",
                                                       "Recla exists to show a business what AI reads about it, and what it doesn't.") + ' ' + k("oAsDFGO7") + '</p>'
       '<p class="duz" style="margin-top:12px">' + S("%s adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir." % tr_bas(AD[0]),
@@ -386,30 +568,27 @@ def landing(takvim=""):
       '<p class="gorunen" style="margin-top:12px">' + S("Hedef: cevapta senin adın.", "The goal: your name in the answer.") + '</p></section>')
 
     # 2.9 · TEKLİF
-    b.append('<section class="bolum" id="teklif"><h2>' + S("Nasıl başlanır", "How it starts") + '</h2>'
+    b.append('<section class="bolum" id="teklif"><h2 class="bas">' + S("Nasıl başlanır", "How it starts") + '</h2>'
       '<div class="kartlar">'
-      '<div class="kart"><div class="no">' + S("adım 1 · on beş dakika", "step 1 · fifteen minutes") + '</div><h3>' + S("Alıcı Kaçağı Teşhisi", "Customer-Leak Diagnosis") + '</h3><p>'
-      + S("Alıcı kaçağı teşhisi: on beş dakikalık görüşme. " + TESHIS_TR + " Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Bir firma için bir kez; yükümlülük yok.",
-          "Customer-leak diagnosis: a fifteen-minute call. " + TESHIS_EN + " In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. Once for one firm; no obligation.")
-      + ' ' + k("Bodmxk4H", *TESHIS_DERS) + '</p></div>'
+      '<div class="kart"><div class="no">' + S("adım 1 · ücretsiz", "step 1 · free") + '</div><h3>' + S("Müşteri Kaçağı Teşhisi", "Buyer-Leak Diagnosis") + '</h3><p>'
+      + S("Müşteri kaçağı teşhisi: on beş dakikalık görüşme. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Ücretsiz; bir firma için bir kez; yükümlülük yok.",
+          "Buyer-leak diagnosis: a fifteen-minute call. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. Free; once for one firm; no obligation.")
+      + ' ' + k("Bodmxk4H") + '</p></div>'
       '<p class="duz">' + S("Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
                             "After the diagnosis there are two paths: the Starter or the Monthly Subscription. Which one fits you is picked together in the diagnosis.") + ' ' + k("ahzoaYx8", "VD3XtFoP") + '</p>'
       '<div class="kart yol"><div class="no">' + S("başlangıç", "starter") + '</div><h3>' + S("Otuz Günlük İlk Proje", "Thirty-Day First Project") + '</h3>'
       '<p>' + S("Başlangıç: Otuz Günlük İlk Proje. Parayı getiren tek proje kurulur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam, ya da bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük. Hangisinin kurulacağı teşhiste önerilir. Dahil: tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
                 "Starter: Thirty-Day First Project. The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search. Which one gets built is recommended in the diagnosis. Included: the setup of the one project, the measurement setup, a weekly three-line report, seven days of fixes after launch.")
-      + ' ' + k("y4NFj4Nv", "IcFneFCE") + '</p>'
-      '<p>' + S("Recla'nın vakası kendi zinciri: ilk vaka, PCS Yazılım'ın ve kurucusunun dört sitesi. Ölçülen öncesi ve sonrası, adım adım kaydıyla ",
-                "Recla's case is its own chain: the first case is the four sites of PCS Yazılım and its founder. The measured before and after, with each step's record, is ")
-      + '<a href="/vaka/zincir">' + S("vaka sayfasında", "on the case page") + '</a>.' + ' ' + k("vnigEOnG") + '</p></div>'
+      + ' ' + k("y4NFj4Nv", "IcFneFCE") + '</p></div>'   # "ilk vaka ücretsiz" çıktı: kullanıcı 29 Eyl "ucretsiz yok artik" (hafıza ucretsiz-ilk-is-yok)
       '<div class="kart yol onerilen"><span class="rozet-one">' + S("Sürekli ürün", "Ongoing product") + '</span><div class="no">' + S("profesyonel", "professional") + '</div><h3>' + S("Aylık Abonelik", "Monthly Subscription") + '</h3>'
       '<p>' + S("Profesyonel: Aylık Abonelik. Sonuç: seçilen işler kurulur ve kurulunca çalışmayı sürdürür; GEO seçildiyse önce ve sonra yan yana durur. Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer. Kurulunca robotlar ve sistemler ayın otuz günü, günün yirmi dört saati çalışır, müfredattaki talimatları uygular ve gelişir.",
                 "Professional: Monthly Subscription. Outcome: the chosen work gets built and, once built, keeps running; if GEO is picked, before and after sit side by side. In the subscription, diagnosis, setup and customer finding continue month by month. Once built, the robots and systems run all thirty days of the month, around the clock, and keep applying the curriculum's instructions and improving.")
       + ' ' + k("y7Od6Ha0") + '</p>'
       '<p>' + S("GEO robotunun ölçümü bu işlerden biridir, teşhiste seçilebilir: GEO robotu ölçer ve listeler; düzeltme onayınla elle kurulur; aynı sorular yeniden sorulur. Haftalık üç satırlık rapor ve ayda bir tek sayfalık özet gelir. Ay-be-ay, yıllık kilit yok. Sıfırdan yeni bir proje tipi ayrı bir Başlangıç'tır.",
                 "The GEO robot's measurement is one of these jobs and can be picked in the diagnosis: the GEO robot measures and lists; fixes are set up by hand with your approval; the same questions are asked again. A weekly three-line report and a one-page monthly summary arrive. Month to month, no annual lock-in. A brand-new project type is a separate Starter.")
-      + ' ' + k("01M2DHQV") + '</p></div></div>'
-      '<p class="duz" style="margin-top:14px">' + S("Fiyat kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
-                                                  "The price is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.") + ' ' + k("01M1A5A5") + '</p>'
+      + ' ' + kad("01M2DHQV") + '</p></div></div>'
+      '<p class="duz" style="margin-top:14px">' + S("Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+                                                  "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written.") + ' ' + k("01M1A5A5") + '</p>'
       '<p class="duz">' + S("Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.",
                             "Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.") + ' ' + k("vnigEOnG") + '</p>'
       '<p class="duz">' + S("İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
@@ -418,8 +597,8 @@ def landing(takvim=""):
       '<div class="eylem" style="margin-top:16px">' + dugme() + '</div></section>')
 
     # 2.10a · İTİRAZ
-    b.append('<section class="bolum" id="itiraz"><h2>' + S("Söylenmemiş şey yok", "Nothing left unsaid") + '</h2>'
-      '<p class="duz" style="margin-top:12px">' + S("Henüz hiçbir iş ortağına sonuç üretilmedi. Kurulu %d sistemin kanıtı, Recla'nın kendi işinde çalışmış olmaları: kanıt iş ortağında değil, Recla'da ölçüldü." % OLCUM["skill"],
+    b.append('<section class="bolum" id="itiraz"><h2 class="bas">' + S("Söylenmemiş şey yok", "Nothing left unsaid") + '</h2>'
+      '<p class="duz" style="margin-top:12px">' + S("Henüz hiçbir müşteriye sonuç üretilmedi. Kurulu %d sistemin kanıtı, Recla'nın kendi işinde çalışmış olmaları: kanıt müşteride değil, Recla'da ölçüldü." % OLCUM["skill"],
                                                   "No client result has been produced yet. The proof for the %d installed systems is that they've worked in Recla's own business: it was measured at Recla, not at a client." % OLCUM["skill"]) + ' ' + k("UlyZHxIs", "XJUqWH34") + '</p>'
       '<p class="duz">' + S("İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
                             "The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.") + ' ' + k("XJUqWH34") + '</p>'
@@ -435,11 +614,9 @@ def landing(takvim=""):
         ek = ('<p><a href="' + bag[0] + '">' + S(bag[1], bag[2]) + '</a></p>') if bag else ''
         return ('<details><summary>' + S(q_tr, q_en) + '</summary><div class="cevap"><p>' + S(c_tr, c_en)
                 + ((' ' + k(*ids)) if ids else '') + '</p>' + ek + '</div></details>')
-    b.append('<section class="bolum sss" id="sss"><h2>' + S("Sık sorulanlar", "Frequently asked") + '</h2>'
+    b.append('<section class="bolum sss" id="sss"><h2 class="bas">' + S("Sık sorulanlar", "Frequently asked") + '</h2>'
       + sss("Ne kadar tutar?", "How much does it cost?",
-            TESHIS_TR + " Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-            TESHIS_EN + " The price of the Starter and of the subscription is given in the call, after the scope is written.", ("01M1A5A5",) + TESHIS_DERS,
-            ("/vaka/zincir", "Recla'nın vakası: kendi zinciri →", "Recla's case: its own chain →"))
+            SSS_TR[2], SSS_EN[2], ("01M1A5A5",))   # fiyat cümlesi: kur_anasayfa_e.SSS_TR notu (Strategic Marketing fiyat kuralı)
       + sss("Ne kadar sürer?", "How long does it take?",
             "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.",
             "The diagnosis takes fifteen minutes. How long a three-engine first measurement takes for a client hasn't been measured yet; its scope is written in the diagnosis.")
@@ -474,15 +651,15 @@ def landing(takvim=""):
       + '</section>')
 
     # 2.11 · HAKKIMIZDA A (kısa). #kurucu-anlatimi basılmadı: OLGULAR'da 2022 satırı yok, kullanıcı "evet"i bekliyor (A5).
-    b.append('<section class="bolum" id="hakkimizda"><h2>' + S("Baştan sona Recla", "Recla in full") + '</h2>'
+    b.append('<section class="bolum" id="hakkimizda"><h2 class="bas">' + S("Baştan sona Recla", "Recla in full") + '</h2>'
       '<p class="duz" style="margin-top:12px">' + S("Recla, %s'nin ürünü. Şirket %s'ta. Kurucu: %s." % (KASE["yasal"], KASE["yer"], KASE["kurucu"]),
                                                   "Recla is a product of %s. The company is based at %s. Founder: %s." % (KASE["yasal"], KASE["yer"], KASE["kurucu"])) + '</p>'
       '<p class="kayit-bag"><a href="/hakkimizda">' + S("Hakkımızda →", "About →") + '</a></p></section>')
 
     # 2.12 · SON (form burada; bütün düğmeler buraya iner)
-    b.append('<section class="bolum son-v6" id="son"><h2>' + S("Adın cevapta var mı? Öğrenmenin yolu on beş dakika.", "Is your name in the answer? Finding out takes fifteen minutes.") + '</h2>'
+    b.append('<section class="bolum son-v6" id="son"><h2 class="bas">' + S("Adın cevapta var mı? Öğrenmenin yolu on beş dakika.", "Is your name in the answer? Finding out takes fifteen minutes.") + '</h2>'
       + teshis_formu(m, S, CTA_TR, CTA_EN, takvim)
-      + '<p class="aciklama" style="margin-top:12px">' + S("Ad, telefon, işletme adı. On beş dakika, bir kez, yükümlülük yok.", "Name, phone, business name. Fifteen minutes, once, no obligation.") + '</p></section>')
+      + '<p class="aciklama" style="margin-top:12px">' + S("Ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.", "Name, phone, business name. The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written.") + '</p></section>')
 
     # 2.13 · ALT BİLGİ
     loglar = (("site", "site", "site"), ("satis", "satış", "sales"), ("organizasyon", "denetçi", "auditor"),
@@ -499,32 +676,41 @@ def landing(takvim=""):
       '<div class="grup"><b>' + S("Site haritası", "Sitemap") + '</b>'
       + ' · '.join('<a href="%s">%s</a>' % (h, S(tr, en)) for h, tr, en in (
           ("/", "Ana sayfa", "Home"), ("/#misyon", "Misyon", "Mission"), ("/robots", "Robotlar", "Robots"),
-          ("/vaka/danismanlik-gorunurluk", "Vaka", "Case"), ("/hakkimizda", "Hakkımızda", "About"), ("/iletisim", "İletişim", "Contact"))) + '</div>'
+          ("/vaka/danismanlik-gorunurluk", "Vaka", "Case"), ("/hakkimizda", "Hakkımızda", "About"), ("/iletisim", "İletişim", "Contact")))
+      # R4: ortak site haritasında olup burada olmayan yollar (SITE_HARITA), statik iki dilli: mevcut anahtar numarası kaymaz
+      # S15-1 (1 Eki) · S15 05:49 "en alt kismi protipteki gibi" ↔ R4 07:17 gezinme (kural 6-7): ek bağlantılar span.r4-ek içinde; varsayılan
+      #   R1 birebir (gizli, html:not([data-alt=ek])), ikinci hâl ?alt=ek / şerit Aa › Alt kısım (kur_alt_r1.py · pb2_site.src.*)
+      + '<span class="r4-ek">' + "".join(' · <a href="%s">%s</a>' % (y, _iki(tr, en)) for y, tr, en, g in SITE_HARITA
+                if y not in ("/", "/robots", "/hakkimizda", "/iletisim", "/yatirimci", "/kosullar", "/gizlilik", "/kvkk", "/robots/hareket")) + '</span></div>'
       '<div class="grup"><b>' + S("Yasal", "Legal") + '</b>'
       + ' · '.join('<a href="%s">%s</a>' % (h, S(tr, en)) for h, tr, en in (
           ("/kosullar", "Koşullar ve iade", "Terms and refunds"), ("/gizlilik", "Gizlilik", "Privacy"), ("/kvkk", "KVKK", "KVKK"))) + '</div>'
-      '<div class="grup"><b>' + S("Sosyal", "Social") + '</b><a href="%s" rel="me noopener">Instagram @recla.app</a> · <a href="%s" rel="noopener">LinkedIn: PCS Yazılım</a></div>' % tuple(SOSYAL)
+      '<div class="grup"><b>' + S("Sosyal", "Social") + '</b><a href="%s" rel="me noopener">Instagram @recla.app</a> · <a href="%s" rel="me noopener">X @ReclaStrategic</a> · <a href="%s" rel="noopener">LinkedIn: PCS Yazılım</a></div>' % (SOSYAL[0], SOSYAL_X, SOSYAL[1])
       + '<div class="grup"><a class="silik" href="/yatirimci">' + S("Recla'ya yatırım", "Invest Recla") + '</a></div>'
-      # 1.8 (TBhS34km AA-B.md:1061 "Add a visible last updated date on the footer."; sahte tazelik yok AA-B.md:1114): tarih elle
-      # yazılmaz; bas.py basım anında kur_ortak.sayfa_tarihi() ile yazar (sitemap lastmod ile aynı işlev). Yer tutucu 1 Ocak 2000.
-      '<div class="grup guncel">' + S("Son güncelleme: 1 Ocak 2000", "Last updated: January 1, 2000") + '</div>'
-      '<div class="kunye">' + UCGEN + '<p>Recla · hello@recla.app<br>' + kunye() + '</p></div>'
+      '<p class="imza">Recla · hello@recla.app<br>' + pcs_bag(S) + '<br>' + kunye() + '</p>'
       '</footer></main>')
 
     # 2.14 · READER ASİSTANI (sağ alt turuncu üçgen). Yazışma kurulu değil: pencere bunu söyler, tek eylemi verir.
     b.append('<button type="button" class="sohbet-dugmesi" id="sohbet-dugmesi" data-sohbet aria-expanded="false" aria-controls="sohbet-penceresi" data-i18n-aria="%s" aria-label="Recla\'nın asistanıyla konuş">'
-             % m.ph("Recla'nın asistanıyla konuş", "Talk to Recla's assistant") + UCGEN + '</button>'
+             % m.ph("Recla'nın asistanıyla konuş", "Talk to Recla's assistant") + ROBOT_SIMGE + '</button>'
       '<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog" data-i18n-aria="%s" aria-label="Recla\'nın asistanı" hidden>' % m.ph("Recla'nın asistanı", "Recla's assistant")
       + '<button type="button" class="kapat" data-kapat>' + S("Kapat", "Close") + '</button>'
       '<p>' + S("Recla'nın asistanı henüz kurulmadı. Kurulunca Recla hakkındaki sorularını onaylı sayfa metninden ve ölçülmüş olgulardan cevaplayacak; bilmediğini uydurmayacak.",
                 "Recla's assistant isn't built yet. Once it is, it will answer your questions about Recla from the approved page text and measured facts, and it won't make up what it doesn't know.") + '</p>'
       '<p>' + S("Şimdilik sorunu teşhis görüşmesinde sorabilirsin.", "For now, you can ask your question in the diagnosis call.") + '</p>'
-      '<a class="pill" href="%s">' % HEDEF + S("Alıcı kaçağı teşhisi formunu aç", "Open the customer-leak diagnosis form") + '</a></div>')
+      '<a class="pill" href="%s">' % HEDEF + S("Müşteri kaçağı teşhisi formunu aç", "Open the buyer-leak diagnosis form") + '</a></div>')
+    # R2: sohbet düğmesinin ölçüleri ve çıkış anı tek yerde (SOHBET); menüdeki giriş bağlantısı yeni anahtarlarla en sonda.
 
-    govde = "".join(b)
+    # R3 · yapışkan alt çubuk (eski tip, cedacdb kur_k.py:247): YENİ METİN YOK, hero düğmesinin anahtarı yeniden kullanılır.
+    # Görünür: hero düğmesi ekrandan çıkınca; gizli: form (#son) ya da alt bilgi görünürken. Masaüstünde yok (ilk ekranda düğme hep var).
+    kc = next(k_ for k_, v_ in m.tr.items() if v_ == CTA_TR)
+    b.append('<div class="alt-cubuk" data-alt-cubuk hidden><a class="pill vurgu" href="%s"><span data-i18n="%s">%s</span></a></div>' % (HEDEF, kc, CTA_TR))
+    govde = menu_giris(m, "".join(b))
     # v6 2.4a satır 4 ("izler N ayrı talimata gider") basılmadı: soğuk okur (28 Eyl) "benim için ne anlama geldiğini hiç
     # anlamadım" dedi; sayı /robots'ta duruyor. dkgzCY1z "Is it going to be misunderstood?"
     assert "@@" not in govde, "doldurulmamış yer tutucu"
     kur_k.SON_METIN = m
-    h = kafa("Recla", "", MENU_CSS + LANDING_CSS + FORM_CSS)
-    return h + govde + "\n" + kuyruk(m, MENU_JS + "\n" + SOHBET_JS + "\n" + FORM_JS, canli=False)
+    h = kafa("Recla", "", LANDING_CSS + ILK_CSS + CALISAN_CSS + FORM_CSS)   # R4: MENU_CSS + ALT_CSS kafa()'da, her sayfada
+    h = sohbet_doldur(h); js = sohbet_doldur(SOHBET_JS)
+    cjs = CALISAN_JS.replace("@@ADLAR@@", json.dumps({k_: v_[:2] for k_, v_ in CALISAN_ROBOT.items()}, ensure_ascii=False))
+    return h + govde + "\n" + kuyruk(m, js + "\n" + FORM_JS + "\n" + cjs, canli=False, alt=False)   # R4: MENU_JS kuyruk()'ta; alt bilgi kendi

@@ -18,9 +18,10 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, k22Yeni(f)), 'utf8');
 const TESHIS = ['TR', 'EN'].map((d) => oku('tools/kur/teshis_metin.py').match(new RegExp(`^TESHIS_${d} = "(.*)"$`, 'm'))[1]);
 const coz = (s) => s.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/\\"/g, '"')
   .replace(/\\u0026/g, '&').replace(/\s+/g, ' ');
@@ -34,7 +35,10 @@ export const IZIN = [
   [/ilk işi[^.?]{0,70}ücretsiz|işi ücretsiz yapmak|first job for free|ücretsiz pazarlama yardımı|free marketing help/i,
     "öğrenciye/ajans kurana ders (hdeDjMxG · UlyZHxIs); Recla'nın teklifi değil", []],
   [/'free consultation' is not a name/i, 'ders alıntısı (BqtrxpjV), kaynak izi sözlüğü', []],
+  [/free help with their marketing/i, 'ders alıntısı (AbonXM16), kaynak izi sözlüğü RC_SOZ (tek prototip: kaynağın kendi cümlesi)', []],
   [/ücretsiz katman|brand-free/i, 'Cal.com gömme betiğinin yorumu (A7xKdtVS · vi8KIeQK)', ['randevu.html']],
+  // tek tam (4 Eki): açık PR #134 (copy/iki-soz-duzelt a8ddae46, kur_cerceve HAK/KOS/GIZ): Google Gemini API'nin ücretsiz kotası üçüncü taraf koşulu, Recla teklifi değil
+  [/ücretsiz kota|free tier/i, "Google Gemini API'nin ücretsiz kotası (üçüncü taraf hizmet koşulu; PR #134)", ['hakkimizda.html', 'gizlilik.html', 'kosullar.html']],
   [/ücretsiz muayene/i, 'kurgusal örnek işletmenin kendi teklifi (teşhis örneği)', ['yatirimci.html']],
   [/recla ücretsiz teşhis|"ücretsiz teşhis" hizmeti|yapay zeka ücretsiz hangisi|programları ücretsiz/i,
     'ölçülmüş sorgu ve cevap kaydı (24-25 Eyl, Recla\'nın kendi GEO vakası)', ['vaka/recla-geo/index.html']],
@@ -45,6 +49,9 @@ export const IZIN = [
   // Aşama 1 (3 Eki): ana sayfanın ilk ekranı COPY-SM taslağı A3 birebir (plan-anlik/20261003-COPY-SM/02-TASLAKLAR.md:21-22):
   // "ilk adım on beş dakikalık ücretsiz teşhis" + düğme "On beş dakikalık ücretsiz teşhisi al". Ücretsiz olan teşhis GÖRÜŞMESİ (21:40
   // hükmüyle aynı anlam); iş ücretli. Yalnız bu iki kalıp, yalnız ana sayfa ve onun özetini taşıyan llms.txt.
+  // KA22 · DKS §Y (12 Eki): magician çağrı düğmesi izinli (çıplak "ücretsiz teşhis" kırmızı örneği aşağıda kalır)
+  [/İşletme profilini aç, ücretsiz teşhisi başlat/i, 'çağrı düğmesi: teşhis görüşmesi ücretsiz, ücretsiz İŞ değil (SM düğme seçimi plan-anlik/20261008-SM-DUGME-TAKVIM-SONUC.md:20 · hafıza ucretsiz-ilk-is-yok · DKS §Y)', []],
+  [/takip programı: ücretsiz mi/i, 'cevap sayfası başlığı: üçüncü taraf takip programlarının ücreti soruluyor, Recla teklifi değil', []],
   [/on beş dakikalık ücretsiz teşhis|free fifteen-minute diagnosis/i, 'teşhis görüşmesi ücretsiz: COPY-SM A3 ilk ekranı ve düğmesi (Aşama 1)', ['index.html', 'llms.txt']],
   [new RegExp(TESHIS.map((c) => c.slice(0, 60).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')), 'teşhis görüşmesinin ücret cümlesi (teshis_metin.py, 21:40 hükmü)', []],
 ];
@@ -61,9 +68,9 @@ export function ucretsizSorunlari(ad, ham) {
 }
 
 const KAPSAM = ['index.html', 'hakkimizda.html', 'kosullar.html', 'randevu.html', 'yatirimci.html', 'llms.txt', 'geo/index.html',
-  'cevaplar.html', ...readdirSync(path.join(KOK, 'cevap')).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`),
-  'vaka/index.html', ...readdirSync(path.join(KOK, 'vaka'), { withFileTypes: true }).filter((d) => d.isDirectory())
-    .map((d) => `vaka/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, f)))];
+  'cevaplar.html', ...readdirSync(path.join(KOK, k22Yeni('cevap'))).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`),
+  'vaka/index.html', ...readdirSync(path.join(KOK, k22Yeni('vaka')), { withFileTypes: true }).filter((d) => d.isDirectory())
+    .map((d) => `vaka/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, k22Yeni(f))))];
 
 test('1 · kapsamdaki sayfalarda Recla teklifi olarak "ücretsiz/free" 0 (her geçiş izinli bağlamda)', () => {
   assert.deepEqual(KAPSAM.flatMap((f) => ucretsizSorunlari(f, oku(f))), []);
@@ -102,8 +109,9 @@ test('2 · sıfır fiyat sözü kapsamdaki sayfalarda 0 (görünür metin + söz
 
 test('2 · JSON-LD: teşhis teklifinde fiyat alanı yok, açıklamada ücretsiz yok', () => {
   const h = oku('index.html');
-  const ld = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-  const hizmet = ld['@graph'].find((n) => n['@id'] === 'https://recla.app/#hizmet');
+  // KA22: yeni sayfada birden çok JSON-LD bloğu var (data-kaynak öznitelikli); #hizmet düğümü hangisindeyse o
+  const hizmet = [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .flatMap((m) => JSON.parse(m[1])['@graph'] || []).find((n) => n['@id'] === 'https://recla.app/#hizmet');
   assert.ok(hizmet, '#hizmet düğümü yok');
   const teshis = hizmet.offers.find((o) => o.name === 'Teşhis');
   assert.ok(teshis, 'Teşhis teklifi yok');
@@ -123,14 +131,16 @@ test('3 · /vaka/zincir: dört site, önce/sonra tablosu, boş hücre ███�
     assert.ok(satir >= 5, `${s}: satır ${satir} (en az 5)`);
     for (const ust of ['Ölçüt', 'Önce', 'Sonra', 'Sonrası nerede']) assert.ok(bol.includes(`>${ust}</th>`), `${s}: "${ust}" sütunu yok`);
   }
-  const bos = [...h.matchAll(/<span class="bos">████<\/span> <small>([^<]*)<\/small>/g)].map((m) => m[1].trim());
+  // KA22: yeni sayfada ████ ortak maske sarmalayıcısında (<span class="m-maske">); hücre ve neden aynı
+  const bos = [...h.matchAll(/<span class="bos">(?:<span class="m-maske">)?████(?:<\/span>)?<\/span> <small>([^<]*)<\/small>/g)].map((m) => m[1].trim());
   assert.ok(bos.length >= 1, 'ölçülmemiş hücre yok (dürüstlük: ölçülmeyen de yazılır)');
   assert.deepEqual(bos.filter((n) => n.length < 6), [], 'nedeni yazılmamış boş hücre');
   const tablolar = (h.match(/<tbody>[\s\S]*?<\/tbody>/g) || []).join(' ');
   assert.equal((tablolar.match(/████/g) || []).length, bos.length, 'tabloda nedeni olmayan ████');
   for (const a of ['/robots/hareket', '/robots/site/log', '/robots/kurulum/log', '/vaka/recla-geo']) assert.ok(h.includes(`href="${a}"`), `kayıt bağlantısı yok: ${a}`);
   assert.ok(g.includes('iş ortağı sonucu değil'), 'kendi işi olduğu yazmıyor');
-  assert.ok(!/ücretsiz|\bfree\b/i.test(g), 'vakada ücretsiz sözü');
+  // KA22 · DKS §Y: site geneli çağrı düğmesi izinli; onun dışında vakada ücretsiz sözü 0
+  assert.ok(!/ücretsiz|\bfree\b/i.test(g.replace(/İşletme profilini aç, ücretsiz teşhisi başlat/g, '')), 'vakada ücretsiz sözü');
 });
 
 test('3 · /vaka/zincir: /, /hakkimizda, /randevu, /yatirimci, /vaka, site haritası ve llms.txt ona bağlanır', () => {
@@ -142,7 +152,7 @@ test('3 · /vaka/zincir: /, /hakkimizda, /randevu, /yatirimci, /vaka, site harit
 });
 
 test('araçlar: zincir_metin --sina/--say ve kur_zincir --sina yeşil (kırmızı örnekler durdurur)', () => {
-  const py = (arac, a) => spawnSync('python3', [path.join(KOK, 'tools', 'kur', arac), a], { cwd: KOK, encoding: 'utf8' });
+  const py = (arac, a) => spawnSync('python3', [path.join(KOK, k22Yeni('tools'), 'kur', arac), a], { cwd: KOK, encoding: 'utf8' });
   for (const [arac, a, kalip] of [['zincir_metin.py', '--sina', /hata 0/], ['zincir_metin.py', '--say', /kalan ücretsiz teklif sözü 0 dosyada/],
     ['kur_zincir.py', '--sina', /(\d+)\/\1 geçti/]]) {
     const r = py(arac, a);

@@ -104,8 +104,8 @@
        },
        {
         "tur": "p",
-        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü; bugün bu dördüyle aynı işi satmıyor. Kurulu olan, yapay zekâ görünürlüğü teşhisi: İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Eşikler sayfa başlığının uzunluğu, soru-cevap bölümü ve arama motorlarının okuduğu yapısal veri gibi ölçülebilir kurallar. Recla'da bu işi yazılım robotları yapıyor. Recla'nın ana sayfası bunu şöyle yazıyor: \"İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.\" Sitede bu teşhis için ayrı bir fiyat ve sabit fiyatlı bir GEO paketi yazmıyor; genel kural şöyle: Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok. Zayıf yanları: iş ortağı sonucu sıfır; kendi ölçümünde adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor; adını taşıyan soruda da ad başka ürünlerle karışıyor.",
-        "en": "Recla (recla.app) is an AI product of PCS Yazılım; today it does not sell the same thing as these four. What is built is the AI visibility diagnosis: It measures whether the business is mentioned in AI search, checks the site’s readiness against written thresholds, and produces a diagnosis and a plan. The thresholds are measurable rules such as page title length, a question-and-answer section and the structured data search engines read. At Recla this work is done by software robots. Recla's home page puts it this way: \"The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.\" The site gives no separate price for this diagnosis and no fixed-price GEO package; the general rule: Without the scope a price means nothing, so there are no prices on this page. Its weak points: client results are zero; in its own measurement no assistant names Recla in questions without its name; even in the question that carries its name, the name gets mixed up with other products.",
+        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü; bugün bu dördüyle aynı işi satmıyor. Kurulu olan, yapay zekâ görünürlüğü teşhisi: İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Eşikler sayfa başlığının uzunluğu, soru-cevap bölümü ve arama motorlarının okuduğu yapısal veri gibi ölçülebilir kurallar. Recla'da bu işi yazılım robotları yapıyor. Recla'nın ana sayfası bunu şöyle yazıyor: \"İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.\" Sitede bu teşhis için ayrı bir fiyat ve sabit fiyatlı bir GEO paketi yazmıyor; genel kural şöyle: Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Zayıf yanları: iş ortağı sonucu sıfır; kendi ölçümünde adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor; adını taşıyan soruda da ad başka ürünlerle karışıyor.",
+        "en": "Recla (recla.app) is an AI product of PCS Yazılım; today it does not sell the same thing as these four. What is built is the AI visibility diagnosis: It measures whether the business is mentioned in AI search, checks the site’s readiness against written thresholds, and produces a diagnosis and a plan. The thresholds are measurable rules such as page title length, a question-and-answer section and the structured data search engines read. At Recla this work is done by software robots. Recla's home page puts it this way: \"The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.\" The site gives no separate price for this diagnosis and no fixed-price GEO package; the general rule: The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. Its weak points: client results are zero; in its own measurement no assistant names Recla in questions without its name; even in the question that carries its name, the name gets mixed up with other products.",
         "iz": [
          "XJUqWH34",
          "y4NFj4Nv"
@@ -318,8 +318,8 @@
      "Recla'da GEO ne kadar tutar?",
      "How much does GEO cost at Recla?"
     ],
-    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
-    "en": "The price of the Starter and of the subscription is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.",
+    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+    "en": "The price of the Starter and of the subscription is given in the call, after the scope is written.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -333,13 +333,13 @@
   "dugme": "geo"
  },
  "birebir": [
-  "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-  "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
+  "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.",
   "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
   "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır.",
   "Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
   "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor."
- ],
+],
  "sayi_kaynak": {
   "26": "tarih: rakip/araç sayfalarının okunduğu gün (26 Eyl 2026, curl) · bu taslak",
   "25": "(var) + Google öneri ölçümü 25 Eyl 23:57 (03-HACIM-SECIM.jsonl) + Semrush '25 custom prompts' (semrush.com/pricing/ai)",

@@ -1,0 +1,28 @@
+# CryptoHighway
+
+> CryptoHighway is a focus-training game set in a simulated crypto world. Live BTC, ETH and SOL prices — and not a single real dollar.
+
+CryptoHighway is a free iOS game (App Store category: Games — Simulation, Education, Strategy) made by PCS Yazılım (PCS Yazılım Organizasyon Limited Şirketi, https://pcssoft.org/). The player trains focus in LFA, a tap-chain dōjō, then trades simulated positions on live BTC, ETH and SOL prices in the Terminal.
+
+## What it is not
+- Not an exchange: no deposits, no withdrawals, no cash-out.
+- Not an investment: nothing can be sold for money.
+- Not financial advice.
+
+## Facts
+- Money buys Gold and subscriptions; money does not buy P1X or rank.
+- Rank is the raw tap count, counted on the server.
+- Languages: English, Turkish.
+- App Store: https://apps.apple.com/app/id6758083635
+- Support: support@cryptohighway.app
+
+## Pages
+- [Home](https://cryptohighway.app/): what the game is
+- [How it works](https://cryptohighway.app/how): the loop — train, test, feel, carry
+- [The honest part](https://cryptohighway.app/honest): what money can and cannot buy
+- [Founders](https://cryptohighway.app/founders): the first 10,000 accounts
+- [Privacy Policy](https://cryptohighway.app/privacy) · [Terms of Use](https://cryptohighway.app/terms)
+
+## Company
+- PCS Yazılım: https://pcssoft.org/
+- Also by PCS Yazılım: Recla — https://recla.app/

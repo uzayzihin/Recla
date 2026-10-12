@@ -297,7 +297,8 @@ test('kırmızı · kill switch kapalı → işletme anahtarıyla Gemini isteği
 
 test('aiAcikMi fail-closed: hata · satır yok · ağ yok · "true" metni → false; yalnız value === true açık', async () => {
   const js = stripTypeScriptTypes(islev('async function aiAcikMi('));
-  const kur = (cevap, bozuk = null) => new Function('createClient', 'SUPABASE_URL', 'SERVICE_KEY', 'console', 'geminiKayitBozuk', `${js}\nreturn aiAcikMi;`)(
+  // KA22 (#162 · DKS §AO1): G20 istemcisi E3 yardımcısıyla (yoneticiIstemci = createClient + iz başlığı); sınamada aynı enjekte istemciye gider
+  const kur = (cevap, bozuk = null) => new Function('createClient', 'SUPABASE_URL', 'SERVICE_KEY', 'console', 'geminiKayitBozuk', `const yoneticiIstemci = () => createClient(SUPABASE_URL, SERVICE_KEY);\n${js}\nreturn aiAcikMi;`)(
     () => ({ from: (t) => ({ select: () => ({ eq: (k, v) => ({ maybeSingle: async () => {
       assert.deepEqual([t, k, v], ['platform_flags', 'key', 'ai_harcama_enabled']);
       if (cevap === 'atar') throw new Error('ağ yok');
@@ -552,7 +553,7 @@ test('0102 işletme tavanı: yalnız patron RPC (aal2 yok), tablo doğrudan yaz�
 });
 
 test('R5 (2. tur kaçış): Gemini koşu kaydı yazılamazsa sonraki yapay zekâ çağrısı durur (aiAcikMi false)', async () => {
-  const kod = 'let geminiKayitBozuk = null;\n' + stripTypeScriptTypes(islev('async function aiAcikMi(') + '\n' + islev('async function geminiKaydet('));
+  const kod = 'let geminiKayitBozuk = null;\nconst yoneticiIstemci = () => createClient(SUPABASE_URL, SERVICE_KEY);\n' + stripTypeScriptTypes(islev('async function aiAcikMi(') + '\n' + islev('async function geminiKaydet('));
   const kur = (rpcHata) => new Function('createClient', 'SUPABASE_URL', 'SERVICE_KEY', 'console', 'geminiJetonlar',
     `${kod}\nreturn { aiAcikMi, geminiKaydet };`)(
     () => ({

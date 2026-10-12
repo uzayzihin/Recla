@@ -1,0 +1,91 @@
+{
+ "saat": "2026-10-02T15:57:08.765Z",
+ "kaynak": {
+  "pcssoft": {
+   "yol": "cikti/20261002-c3v2-pcssoft/pcssoft/index.html",
+   "bayt": 32264
+  },
+  "cryptohighway": {
+   "yol": "cikti/20261002-c3v2-cryptohighway/cryptohighway/index.html",
+   "bayt": 29526
+  },
+  "uzayzihin": {
+   "yol": "cikti/20261002-c3v2-uzayzihin/uzayzihin/index.html",
+   "bayt": 11026
+  }
+ },
+ "gorsel": {
+  "prototip-pcssoft-375.jpg": {
+   "boy": [
+    375,
+    3435
+   ],
+   "gizleme": {
+    "metin": 3,
+    "cite_tarih": 0,
+    "gizli_bolum": 0
+   },
+   "engellenen_dis_istek": 0
+  },
+  "prototip-pcssoft-1280.png": {
+   "boy": [
+    1280,
+    2898
+   ],
+   "gizleme": {
+    "metin": 3,
+    "cite_tarih": 0,
+    "gizli_bolum": 0
+   },
+   "engellenen_dis_istek": 0
+  },
+  "prototip-cryptohighway-375.jpg": {
+   "boy": [
+    375,
+    3200
+   ],
+   "gizleme": {
+    "metin": 2,
+    "cite_tarih": 0,
+    "gizli_bolum": 0
+   },
+   "engellenen_dis_istek": 0
+  },
+  "prototip-cryptohighway-1280.png": {
+   "boy": [
+    1280,
+    2713
+   ],
+   "gizleme": {
+    "metin": 2,
+    "cite_tarih": 0,
+    "gizli_bolum": 0
+   },
+   "engellenen_dis_istek": 0
+  },
+  "prototip-uzayzihin-375.png": {
+   "boy": [
+    375,
+    4132
+   ],
+   "gizleme": {
+    "metin": 14,
+    "cite_tarih": 1,
+    "gizli_bolum": 1
+   },
+   "engellenen_dis_istek": 0
+  },
+  "prototip-uzayzihin-1280.png": {
+   "boy": [
+    1280,
+    3425
+   ],
+   "gizleme": {
+    "metin": 14,
+    "cite_tarih": 1,
+    "gizli_bolum": 1
+   },
+   "engellenen_dis_istek": 0
+  }
+ }
+}

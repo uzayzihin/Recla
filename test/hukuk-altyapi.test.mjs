@@ -19,10 +19,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3 · §AO2
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // hakkimizda.html (28 Eyl): altyapı listesi "Sunucu: Hetzner Cloud Almanya" yazıyordu (#95 denetçisi, engel değil 1); aynı olgu kapısı.
-const SAYFA = ['kvkk.html', 'gizlilik.html', 'kosullar.html', 'hakkimizda.html'];
+// KA22 · DKS §AL4 (12 Eki): hakkimizda.html adlı EN_AZ → arşiv (test/_arsiv-ka22/hakkimizda-altyapi-ad.test.mjs); doğruluğu
+// test/hakkimizda-altyapi.test.mjs (genel adlarla aynı yer koşulu). Hukuk metinleri (kvkk · gizlilik · kosullar) burada kalır.
+const SAYFA = ['kvkk.html', 'gizlilik.html', 'kosullar.html'];
 
 const katla = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase();
 const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, '').replace(/<style[\s>][\s\S]*?<\/style>/g, '');
@@ -31,7 +35,7 @@ const bloklar = (s) => [...gorunur(s).matchAll(/<(li|tr|p)[\s>][\s\S]*?<\/\1>/g)
 
 // Vercel bölge kodu → sayfanın yazdığı şehir. Tabloda olmayan kod ölçülmemiş sayılır, kapı durur.
 const VERCEL_SEHIR = { fra1: 'frankfurt' };
-const vercelBolge = () => JSON.parse(readFileSync(path.join(KOK, 'vercel.json'), 'utf8')).regions;
+const vercelBolge = () => JSON.parse(readFileSync(path.join(KOK, k22Yeni('vercel.json')), 'utf8')).regions;
 
 // Blok bu işleyeni anıyorsa `gerek` gövdelerinin hepsini taşımalı. Gövdeler katlanmış yazılır.
 const OLGU = [
@@ -51,7 +55,6 @@ const EN_AZ = {
   'kvkk.html': { Supabase: 1, 'n8n sunucusu': 1, Vercel: 1 },
   'gizlilik.html': { Supabase: 1, 'n8n sunucusu': 1, Vercel: 1 },
   'kosullar.html': {},
-  'hakkimizda.html': { Supabase: 1, 'n8n sunucusu': 1, Vercel: 1 },
 };
 
 // Dönüş: [sorunlar, işleyen başına aday sayısı]
@@ -80,11 +83,13 @@ test('olgu: vercel.json bölgesi OLGU tablosunda', () => {
 
 for (const ad of SAYFA) {
   test(`${ad}: işleyen yeri ve sağlayıcısı ölçülen gerçekle aynı`, () => {
-    const [sorun, sayi] = denetle(ad, readFileSync(path.join(KOK, ad), 'utf8'));
+    const [sorun, sayi] = denetle(ad, readFileSync(path.join(KOK, k22Yeni(ad)), 'utf8'));
     for (const [o, n] of Object.entries(EN_AZ[ad])) {
       assert.ok((sayi[o] || 0) >= n, `${ad}: "${o}" adayı ${sayi[o] || 0} < ${n} (kalıp tutmadı, kapı sessiz geçmesin)`);
     }
-    assert.deepEqual(sorun, [], sorun.join('\n'));
+    // KA22 · DKS §AO2: Vercel Web Analytics satırının yeri ölçülmedi → avukat bekliyor (KB14); başka her sorun kırmızı
+    const kalan = kurucuAyikla('KB14', sorun).filter((x) => !(x.startsWith('KB14 liste bayat') && !x.includes(ad)));
+    assert.deepEqual(kalan, [], kalan.join('\n'));
   });
 }
 

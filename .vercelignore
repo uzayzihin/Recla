@@ -23,6 +23,8 @@ CLAUDE.md
 
 # 23 Eyl 2026 ölçümü: https://recla.app/CNAME → 200 (GitHub Pages alan adı dosyası, Vercel kullanmaz).
 CNAME
+# Yalnız test betikleri (npm test); api/*.js CommonJS kalsın diye derlemeye girmez.
+package.json
 
 .github/
 n8n/
@@ -43,3 +45,18 @@ tools/*
 !tools/kur
 tools/kur/*
 !tools/kur/kimlikler3.js
+
+# tek-son (2 Eki 19:2x, şef ara yayın; birleştiricide B16/B23 ile tutarlı): eski prototip ve palet karşılaştırma sayfaları yayına girmez
+# (#FF0033 taşırlar; "sanki onaylanmış ve canlıya almışız gibi" görünümde başka prototip yok).
+palet/
+pb/
+
+# KA22 · DKS §AS/§AT + denetçi #162 r4 (13 Eki 2026): /app kabuk prototipi ve kardeşleri (örnek veri: kurucu/iş ortağı adı, ders başlıkları)
+# yayın dışı. Vercel dosya sistemini rewrite'tan ÖNCE işler: app/index.html dağıtımda durdukça /app onu sunuyordu (önizleme recla-r5g62ai5w
+# ölçümü). Dosyalar depoda kalır (silme 0); kabuk kararı kullanıcıda, 757a293e gerçek girişe bağlayıp ayrı PR'da geri getirir.
+app/index.html
+app/runkeyboard/
+app/moduller/
+app/hesaplar/
+app/mentor/
+app/ekip/

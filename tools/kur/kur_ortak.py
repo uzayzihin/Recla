@@ -206,7 +206,35 @@ def _ilk_gorunus(rel):
     return _ILK_GORUNUS[rel]
 def sayfa_tarihi(rel, metin):
     """rel: depo köküne göre sayfa yolu ('kvkk.html', 'robots/site/log/index.html'); metin: BASILACAK içerik. Dönüş date."""
-    return _ilk_gorunus(rel).get(tarih_anahtari(metin)) or BUGUN or datetime.date.today()
+    return ilk_tarih(rel, metin) or BUGUN or datetime.date.today()
+def ilk_tarih(rel, metin):
+    """sayfa_tarihi'nin bugüne düşmeyen hâli: bu görünür içeriğin rel'in git geçmişinde ilk görüldüğü gün; yoksa None (KA22 · denetçi #162 r5)."""
+    ilk = _ilk_gorunus(rel)
+    # tek tam: #130 dffe987f görünür metin anahtarı (tarih_anahtari) + prototip katman araması (kelime · EN)
+    g = ilk.get(tarih_anahtari(metin))
+    if g is None and metin:
+        # F5 kelime katmanı (kur_kelime) EN SON metin adımıdır: depoda çevrilmiş metin durur, üretici çevrilmemiş metni sorar.
+        #   Çevrilmiş hâli de aranır; yoksa içerik değişmediği hâlde sayfa "bugün değişti" sayılır (birleştirme 2 Eki, tarih-sina).
+        try:
+            import kur_kelime as _kk
+            if not getattr(_kk, "_toplandi", False):
+                _kk.sorgu_topla(); _kk._toplandi = True
+            cevrik = _kk.donustur(metin, rel)[0]
+            g = ilk.get(tarih_anahtari(cevrik))
+        except Exception:
+            cevrik, g = metin, None
+        if g is None:
+            # B9 EN katmanı (kur_en, kelimeden sonra): depodaki sayfa data-tr/data-en taşır; aynı katmandan geçmiş hâli de aranır.
+            try:
+                import json as _json, kur_en as _ke
+                _yol = pathlib.Path(__file__).resolve().parent / "parca/en-ceviri.json"
+                _en = _json.loads(_yol.read_text(encoding="utf-8")) if _yol.exists() else {}
+                if rel in _en and rel not in _ke.HARIC:
+                    m = {_ke.N(k): v for k, v in _en[rel].items()}
+                    g = ilk.get(tarih_anahtari(_ke.uygula(cevrik, m)[0]))
+            except Exception:
+                g = None
+    return g
     commitler = list(zip(log[0::2], log[1::2]))
     kontrol = _git("cat-file", "--batch-check", girdi=("\n".join("%s:%s" % (h, rel) for h, _ in commitler) + "\n").encode())
     satir = kontrol.split(b"\n")[:len(commitler)]
@@ -578,6 +606,12 @@ class KutuDurdu(SystemExit):
 # bu çiftler çevrilir, model yargısına dokunulmaz. Ağsız eşdeğerlik ölçüldü (23 Eyl 05:1x): kayıttaki model yargısı yeni
 # dogrula.js'ten geçince çıktı yalnız bu metinde ayrışıyor (liman-dis `proje.kabul_sarti.metin`, öteki ikisi 0 fark).
 # KAPI: yeni metin dogrula.js'te yoksa ya da eskisi hâlâ oradaysa örnek BASILMAZ (tablo ile eşleme ayrışmasın).
+# Şef kararı 2 Eki (Ö1 · "ücretsiz ilk iş yok"): kayıtlı örnek teşhis paketindeki "ilk vaka ücretsiz" sözü yayında nötr cümleye döner;
+#   canlı akışın düzeltmesi ayrı iş. Değer hem düz hem &quot;-kaçışlı JSON içinde aynı kalır (tırnak içermez).
+ORNEK_PAKET_NOTR = (("ücretsiz, yalnız ilk vaka için; karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi",
+                     "örnek · teşhis ücretsiz; iş aylık abonelikle, en az 5.000 $/ay"),
+                    ("Sonrası ücretli; fiyat kapsam yazıldıktan sonra görüşmede verilir.",
+                     "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."))
 ORNEK_TABLO_TAZE = (("eşik dersin kendi vakasında", "eşik kaynağın kendi vakasında"),
                     ("eşik dersin vakasında", "eşik kaynağın vakasında"))
 def _tablo_tazele(metin):
@@ -585,6 +619,8 @@ def _tablo_tazele(metin):
     for eski, yeni in ORNEK_TABLO_TAZE:
         if yeni not in kaynak or eski in kaynak:
             raise KutuDurdu("örnek tablo eşlemesi dogrula.js ile tutmuyor: %r → %r" % (eski, yeni))
+        metin = metin.replace(eski, yeni)
+    for eski, yeni in ORNEK_PAKET_NOTR:  # dogrula.js'e bağlı değil: kayıtlı çıktının yayın görünümü (ücretsiz ilk iş yok)
         metin = metin.replace(eski, yeni)
     return metin
 def ornek_teshisler():
@@ -667,16 +703,90 @@ class Metin:
     def ph(self,tr,en):
         self.n+=1; key="k%d"%self.n; self.tr[key]=tr; self.en[key]=en; return key
 def k(*ids): return " ".join('<code class="k">%s</code>'%i for i in ids)
+# B53-3 (D9 · S15): kimliğin yanında dersin okunur adı. Ad kimlikler3.js RC_KIMLIK'ten (kartın başlığından basılır, kimlik_ekle.ad_bul);
+#   ilk parça = ders adı. Ad yoksa DURUR (uydurma yok).
+def _rc_kimlik():
+    t = (pathlib.Path(__file__).resolve().parent / "kimlikler3.js").read_text(encoding="utf-8")
+    return json.loads(re.search(r"window\.RC_KIMLIK = (\{.*?\});\n", t).group(1))
+def kad(*ids):
+    import html as _h
+    M = _rc_kimlik(); out = []
+    for i in ids:
+        if i not in M: raise SystemExit("kimliğin okunur adı yok: %s" % i)
+        out.append('<code class="k">%s</code> <span class="k-ad" style="font-size:13px;font-weight:400;letter-spacing:0;white-space:nowrap;color:var(--soluk)">%s</span>' % (i, _h.escape(M[i].split(" · ")[0])))
+    return " ".join(out)
 def rozet(m,tr,en,olcum=False):
     # Rozet kısaltma taşır ("ölçüldü", "kaynak izli çıpa"). Ekran okuyucuya ne olduğu söylenir.
     ad = "Recla'nın kendi ölçümü" if olcum else "kaynak etiketi"
     return '<span class="rozetli%s" role="note" aria-label="%s">%s</span>'%(" olcum" if olcum else "", ad, m.s(tr,en))
-def dil_ui(): return '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>'
 # K59a (29 Eyl, ders kararı Bilinc/orkestra/plan-anlik/20260929-K59-ISIM-METINLERI-KARAR.md:42): logo yanı ne sattığını söyler,
 # unvan değil. fpFlApB7 HL:202-205 "what we do for them as soon as possible." · WBR:165-173 ad + tanım. Kullanıcı 29 Eyl 02:43:
 # iç unvanlar "Müşteri sayfasından çıksın". Her üretici bu sabiti basar (kur_r · kur_robotla · kur_insider · kur_cerceve · landing).
 LOGO_ALT = "satış robotu"
-def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">'+LOGO_ALT+'</div></div></header>'
+def dil_ui(): return ''   # R4: TR/EN her sayfada menünün içinde (dil_ui_min, ust()); sağ üstte sabit anahtar yok
+# /yatirimci DOKUNULMAZ (kullanıcı 28 Eyl 05:4x "simdiki yatirimci sayfasi siyah oyle kalsin"; fiş 20260928-0740): main'deki
+# başlık ve dil anahtarı birebir. kur_y bunları çağırır; sayfa main ile aynı kalır (kuyruk alt=False, menu_js=False).
+def dil_ui_eski(): return '<div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div>'
+def ust_eski(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">Recla</div><div class="alt">'+LOGO_ALT+'</div></div></header>'
+# ——— R4 · SİTENİN ORTAK GEZİNME ANATOMİSİ (prototip; kullanıcı 28 Eyl 07:1x: "bu sitenin icinde navigasyon sorunu var bir yere
+# gidince her yere ulasamiyorsun"). TEK KAYNAK: SITE_HARITA. Buradan: her sayfanın üst menüsü (ust), alt bilgisi (ortak_alt),
+# yasal sayfaların listeleri (kur_cerceve NAV · ALT_BAG) ve ana sayfanın menüsü (MENU). Ölçüm: plan-anlik/20260928-NAVIGASYON.
+# Menü ve alt bilgi metni sayfanın i18n sözlüğüne ANAHTAR olarak girmez (data-tr/data-en; TOGGLE çevirir): hiçbir sayfanın
+# anahtar numarası kaymaz. Müşteri portalları (/supervise · /timeturk · /<işletme>) haritada yok: noindex, bilerek bağlantısız.
+SITE_HARITA = (   # (yol, TR, EN, grup) · grup: menu · site · sirket · yasal
+    ("/app", "Giriş", "Sign in", "menu"),
+    ("/geo", "GEO robotu", "The GEO robot", "menu"),
+    ("/robots/hareket", "Robot hareketleri", "Robot activity", "menu"),
+    ("/hakkimizda", "Hakkımızda", "About", "menu"),
+    ("/iletisim", "İletişim", "Contact", "menu"),
+    ("/", "Ana sayfa", "Home", "site"),
+    ("/robots", "Robotlar", "Robots", "site"),
+    ("/vaka", "Vakalar", "Cases", "site"),
+    ("/cevaplar", "Cevaplar", "Answers", "site"),
+    ("/yatirimci", "Recla'ya yatırım", "Invest Recla", "sirket"),
+    ("/kosullar", "Koşullar ve iade", "Terms and refunds", "yasal"),
+    ("/gizlilik", "Gizlilik", "Privacy", "yasal"),
+    ("/kvkk", "KVKK", "KVKK", "yasal"),
+)
+def _iki(tr, en, dil=None):
+    if dil == "en": return '<span data-tr="%s" data-en="%s">%s</span>' % (tr, en, en)
+    return '<span data-tr="%s" data-en="%s">%s</span>' % (tr, en, tr)
+def ust(m, menu=True, dil=None, kendi=None, tr_en=True):
+    """Ortak başlık: logo = ana sayfaya dönüş; menü (Giriş · GEO robotu · Robot hareketleri · Hakkımızda · İletişim · yatırım · TR·EN).
+    m None ise sayfanın sözlüğü yok (cevap · portal): TR/EN anahtarı basılmaz, dil= sayfanın dili."""
+    logo = ('<a class="marka-bag" href="/" aria-label="Recla · ana sayfa">' + ISARET
+            + '<div><div class="marka">Recla</div><div class="alt">' + LOGO_ALT + '</div></div></a>')
+    if not menu:
+        return '<header class="ust ust-menu giris">' + logo + '</header>'
+    cur = lambda y: ' aria-current="page"' if y == kendi else ''
+    bag = "".join('<a href="%s"%s%s>%s</a>' % (y, ' class="giris"' if y == "/app" else '', cur(y), _iki(tr, en, dil)
+                  + ('<small>recla.app/app</small>' if y == "/app" else '')) for y, tr, en, g in SITE_HARITA if g == "menu")
+    bag += '<a class="silik" href="/yatirimci"%s>%s</a>' % (cur("/yatirimci"), _iki("Recla'ya yatırım", "Invest Recla", dil))
+    return ('<header class="ust ust-menu giris">' + logo
+            + '<div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" aria-label="Menü">'
+            + MENU_SIMGE + '</button></div>'
+            + '<nav id="menu-panel" class="menu-panel" aria-label="Ana menü"><button type="button" class="menu-kapat" data-menu-kapat>'
+            + _iki("Kapat", "Close", dil) + ' <span aria-hidden="true">×</span></button>' + bag
+            + (dil_ui_min() if (m is not None and tr_en) else '') + '</nav></header>')
+def ortak_alt(dil=None, kendi=None):
+    """Ortak alt bilgi: site haritasının tamamı, her sayfada aynı sıra. Künye sayfanın kendi imzasında kalır."""
+    ad = {"menu": ("Recla", "Recla"), "site": ("Site", "Site"), "sirket": ("Şirket", "Company"), "yasal": ("Yasal", "Legal")}
+    grup = []
+    for g in ("site", "menu", "sirket", "yasal"):
+        bag = " · ".join('<a href="%s"%s>%s</a>' % (y, ' aria-current="page"' if y == kendi else '', _iki(tr, en, dil))
+                         for y, tr, en, gg in SITE_HARITA if gg == g)
+        grup.append('<div class="grup"><b>%s</b>%s</div>' % (_iki(ad[g][0], ad[g][1], dil), bag))
+    return '<footer class="alt-bilgi site-alt">' + "".join(grup) + '</footer>'
+ALT_CSS = """
+.alt-bilgi{margin-top:36px;padding-top:24px;border-top:1px solid var(--cizgi);display:grid;gap:14px;font-size:13px;line-height:1.6;color:var(--soluk);text-align:center}
+.alt-bilgi a{color:var(--soluk);text-underline-offset:3px;display:inline-block;min-height:24px;line-height:24px}
+.alt-bilgi a[aria-current]{color:var(--murekkep);font-weight:600}
+.alt-bilgi .grup b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:2px}
+.alt-bilgi .imza{margin-top:14px}
+.site-alt{max-width:680px;margin:0 auto;padding:24px 20px calc(120px + env(safe-area-inset-bottom,0px))}
+.sayfa:has(+ .site-alt){padding-bottom:0}
+.menu-panel a[aria-current]{color:var(--vurgu-metin)}
+"""
 # ——— Ortak başlık · menü barı (landing v6, 27 Eyl) ——————————————————————————————————————
 # Kaynak: 02-METIN-v6.md 2.2 (IMG_4031: kullanıcının el yazısı menüsü, 23-VIZYON-VE-TALEPLER.md:948 "(menü)IMG_4031 sağ
 # üstteki menü bara tıklayınca açılan yeri gör diye attım"). Menü kararı: kullanıcının kendi görseli > 25-CANLI-PLAN S12
@@ -690,8 +800,8 @@ def ust(m): return '<header class="ust giris">'+ISARET+'<div><div class="marka">
 # Kullanıcı 27 Eyl 23:4x "/app'e mi gidecek?" diye sordu; K57 ders kararı (plan-anlik/20260927-ders-kararlari-12.md, 28 Eyl):
 # hedef /robots/hareket, değişmez; /app menü hedefi olmaz (ayrı sessiz "Giriş" bağlantısı /app yeniden inşa edilince).
 RUN_KEYBOARD_HEDEF = "/robots/hareket"
-MENU = (("/#geo", "GEO robotu", "THE GEO ROBOT", None),
-        (RUN_KEYBOARD_HEDEF, "Koşu klavyesi", "THE RUN KEYBOARD",
+MENU = (("/geo", "GEO robotu", "THE GEO ROBOT", None),
+        (RUN_KEYBOARD_HEDEF, "Robot hareketleri", "ROBOT ACTIVITY",  # şef kararı 2 Eki: The Run Keyboard adı yalnız /app/runkeyboard
          ("Robotların hareketleri saatiyle açık kayıtta.", "The robots' moves, with their times, in the open log.")),
         ("/hakkimizda", "Hakkımızda", "ABOUT", None),
         ("/iletisim", "İletişim", "CONTACT", None))
@@ -700,7 +810,20 @@ MENU_CSS = """
 .ust-menu{flex-wrap:wrap;row-gap:10px;margin-bottom:28px}
 .ust-menu .marka-bag{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
 .ust-menu .ucu{margin-left:auto;display:flex;align-items:center;gap:8px}
-.ust-menu .dil{position:static}
+.menu-dugme.simge{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent;background:transparent}
+.menu-dugme.simge svg{width:22px;height:22px;display:block;overflow:visible}
+.menu-dugme.simge path{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none;transform-box:view-box;transform-origin:11px 11px;transition:transform .2s cubic-bezier(.32,.72,.33,1)}
+.menu-dugme.simge[aria-expanded="true"] .c1{transform:translateY(3px) rotate(45deg)}
+.menu-dugme.simge[aria-expanded="true"] .c2{transform:translateY(-3px) rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){.menu-dugme.simge path{transition:none}}
+.ust-menu{position:relative}
+@media (min-width:1100px){.ust-menu .menu-panel{position:absolute;right:0;top:calc(100% - 18px);width:340px;z-index:25;box-shadow:var(--golge-buyuk)}}
+.menu-panel a.giris small{font-family:var(--mono);font-size:12.5px}
+.menu-panel .dil-min{position:static;justify-self:start;display:flex;align-items:center;gap:0;background:none;border:0;border-radius:0;padding:0;margin:6px 0 2px;box-shadow:none}
+.menu-panel .dil-min:hover,.menu-panel .dil-min:focus-within{box-shadow:none}
+.dil-min button{background:none;border:0;border-radius:0;min-width:36px;min-height:44px;padding:0 4px;color:var(--soluk);font:500 13px/1 var(--sans);letter-spacing:.04em;cursor:pointer}
+.dil-min button[aria-pressed="true"]{background:none;color:var(--murekkep);font-weight:700}
+.dil-min .ayir{color:var(--soluk);font-size:13px;opacity:.6}
 .menu-dugme{border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);font:600 14px/1 var(--sans);border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer}
 .menu-dugme:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
 .menu-panel{flex-basis:100%;display:grid;gap:2px;background:var(--kart);border-radius:22px;box-shadow:var(--golge);padding:10px 14px}
@@ -717,6 +840,23 @@ function ac(x){p.classList.toggle("acik",x);b.setAttribute("aria-expanded",x?"tr
 b.addEventListener("click",function(){ac(!p.classList.contains("acik"));});
 p.addEventListener("click",function(e){if(e.target.closest("a"))ac(false);if(e.target.closest("[data-menu-kapat]")){ac(false);b.focus();}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList.contains("acik")){ac(false);b.focus();}});})();"""
+# R2 (kullanıcı 28 Eyl 05:4x): "menu tusunun acilmamis halinde menu yazmasin" · "acilan menunun en ustunde recla.app/app
+# girisi olsun, altinda GEO Robot olsun" · TR/EN "inanilmaz bir sekilde minmalistlestir". K57 (28 Eyl ders kararı: /app menü
+# hedefi olmaz) ile çelişir; kullanıcının 05:4x birebir sözü sonradır. Giriş bağlantısının metni YENİ anahtardır ve sayfanın
+# sonunda doldurulur (menu_giris): mevcut anahtarların numarası kaymaz, metin karşılaştırması anahtar anahtar yapılır.
+# R3: simge TR · EN ile aynı dilde: 1.5 çizgi (13 px yazının gövde kalınlığı), iki çizgi açılınca ×'e döner (aria-expanded).
+MENU_SIMGE = ('<svg viewBox="0 0 22 22" aria-hidden="true"><path class="c1" d="M4 8h14"/><path class="c2" d="M4 14h14"/></svg>')
+MENU_GIRIS_YER = "@@MENU_GIRIS@@"
+def menu_giris(m, govde):
+    S = m.s
+    bag = '<a class="giris" href="/app">' + S("Giriş", "Sign in") + '<small>' + S("recla.app/app", "recla.app/app") + '</small></a>'
+    assert govde.count(MENU_GIRIS_YER) == 1, "menü giriş yeri yok"
+    return govde.replace(MENU_GIRIS_YER, bag)
+# TR/EN varyant A (kullanıcı seçimi 28 Eyl, R2 karşılaştırmasından): "TR · EN", seçili kalın koyu, öteki soluk, çerçeve/dolgu yok.
+# B (ayraçsız, alt çizgi) ve C (küçük harf mono "tr / en") yalnız karşılaştırmada gösterildi, üreticiye girmedi.
+def dil_ui_min():
+    return ('<div class="dil dil-min" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button>'
+            '<span class="ayir" aria-hidden="true">·</span><button type="button" data-dil="en" aria-pressed="false">EN</button></div>')
 def ortak_baslik(m):
     """Menü barlı ortak başlık (dil anahtarı içinde). Çağıran sayfa MENU_CSS'i ve MENU_JS'i de basar."""
     S = m.s
@@ -725,11 +865,11 @@ def ortak_baslik(m):
     bag += '<a class="silik" href="%s">%s</a>' % (MENU_SILIK[0], S(MENU_SILIK[1], MENU_SILIK[2]))
     return ('<header class="ust ust-menu giris"><a class="marka-bag" href="/" aria-label="Recla">' + ISARET
             + '<div><div class="marka">Recla</div><div class="alt">' + LOGO_ALT + '</div></div></a>'
-            + '<div class="ucu"><button type="button" class="menu-dugme" data-menu aria-expanded="false" aria-controls="menu-panel">'
-            + S("Menü", "Menu") + '</button>' + dil_ui() + '</div>'
+            + '<div class="ucu"><button type="button" class="menu-dugme simge" data-menu aria-expanded="false" aria-controls="menu-panel" data-i18n-aria="%s" aria-label="Menü">' % m.ph("Menü", "Menu")
+            + MENU_SIMGE + '</button></div>'
             + '<nav id="menu-panel" class="menu-panel" data-i18n-aria="%s" aria-label="Ana menü">' % m.ph("Ana menü", "Main menu")
             + '<button type="button" class="menu-kapat" data-menu-kapat>' + S("Kapat", "Close") + ' <span aria-hidden="true">×</span></button>'
-            + bag + '</nav></header>')
+            + MENU_GIRIS_YER + bag + dil_ui_min() + '</nav></header>')
 # Kaynak izi lejantı (MEKANIZMA-ADI §3.2). "Her satırın bir kaynağı var" cümlesi çıktı: "her" yalnız kapısı ölçülmüş yüzeyde
 # yazılır (§3), / ve /yatirimci'de cümle başına çip kapısı yok. Çip "taşır" fiiliyle anılır; "kaynak izine dayanır" pürüzlü (§6.3).
 # Çipin davranışı TEK cümlede (#45 denetimi 23 Eyl 06:19): "bir daha dokun, talimatı oku" her çipte doğru değildi. Tarayıcıda
@@ -760,11 +900,26 @@ def canli_alan(m,ph_is,ph_sehir,metin_tr,metin_en,buton_tr,buton_en,kaynaklar):
 # --- Sosyal hesaplar: 22 Eyl 2026 ölçüldü (Instagram profili tarayıcıda görüldü, LinkedIn 200 + sahte şirket 404 ile alet sınandı).
 # Ölçülmeyen hesap buraya YAZILMAZ (uydurma yok).
 SOSYAL=["https://www.instagram.com/recla.app/","https://www.linkedin.com/company/pcssoft/"]
+# 29 Eyl 2026 (Bağlantı robotu, fiş 20260929-0124): X @ReclaStrategic tarayıcıda ölçüldü (profil "Recla", bio recla.app/robots;
+# kırmızı örnek: youtube @yok-kanal 404). Hesap haritası "site bağlantısı eksik" bulgusu. Marka hesabıdır (şirketin değil).
+SOSYAL_X="https://x.com/ReclaStrategic"
 # Hangi hesap kimin (25 Eyl, GEO Teknik robotu · D6): /iletisim'in kendi cümlesi ayırır: "Recla: Instagram: @recla.app" ·
 # "PCS Yazılım kurumsal: LinkedIn" · "Recla’nın ayrı bir LinkedIn sayfası henüz yok". Marka hesabı Brand düğümüne, şirket
 # hesabı Organization düğümüne yazılır; ikisi karışırsa yapay zekâ Recla'yı şirket, PCS Yazılım'ı ürün sanar.
-SOSYAL_MARKA=[SOSYAL[0]]
-SOSYAL_KURUM=[SOSYAL[1]]
+# KA22 · DKS §AK3 (12 Eki): X ayrı salt okur ölçümle (7bfa4419 · plan-anlik/20261012-KA22-PR/RECLASTRATEGIC-OLCUM.md) GEÇTİ: sayfa açılıyor,
+# ad "Recla", bağlantı https://recla.app/robots → markanın (Brand #marka) sameAs'inde; şirkete (#kurum) yazılmaz.
+SOSYAL_MARKA=[SOSYAL[0],SOSYAL_X]
+# 28 Eyl (zincir bağları, şef fişi 20260928-2120 · KARAR 2 plan-anlik/20260928-ders-kararlari-moneyin-oncesi.md): recla.app → pcssoft.org.
+# Şirketin kendi sitesi ölçüldü 28 Eyl 21:2x: pcssoft.org 307 → www.pcssoft.org/tr 200, canonical "https://pcssoft.org/tr", sayfa
+# "Şirketin ürünü: Recla" diyor. Şirket düzeyi olduğu için #kurum sameAs'ına yazılır, marka düğümüne DEĞİL (D6 ayrımı). Görünür satır
+# pcs_bag(): "Recla, PCS Yazılım'ın ürünü". Ders: bwbpBZiR vtt:6129 "this is the lowest part in this value ladder." (değer merdiveni:
+# ürün kapısı ↔ şirket kapısı) · 01KYKP0G2DG2M3GR8YGQ5XM41D vtt:181 "send traffic" (trafik devri).
+PCS_SITE="https://pcssoft.org/"
+SOSYAL_KURUM=[SOSYAL[1], PCS_SITE]
+def pcs_bag(S):
+    """Görünür zincir bağı (alt bilgi): Recla ürün, PCS Yazılım şirket; bağlantı şirketin sitesine."""
+    a = '<a href="%s" rel="noopener">PCS Yazılım</a>' % PCS_SITE
+    return S("Recla, %s'ın ürünü" % a, "Recla is a product of %s" % a)
 
 # ——— KAŞE KÜNYESİ (F7b) · tek kaynak `Bilinc/recla/OLGULAR.md` (şefin dosyası; kullanıcı 23 Eyl 00:2x kaşeden verdi) ———
 # Şirket olgusu yalnız oradan basılır (12-MAGICIAN §3, 15:56). Önce adres burada elle yazılıydı ve kaşeyle birebir
@@ -902,12 +1057,15 @@ def _jsonyaz(veri):
 #   Yapay zekâ görünürlüğü teşhisi ......... /robots "Yapay zekâ görünürlüğü teşhisi · kurulu · İşletmenin yapay zekâ
 #                                            aramalarında anılıp anılmadığını ölçer" (skill: kurulum/skills/geo; satır kurulu
 #                                            olduğu için girdi). "Yapay zekâya kaynak olmak" satırı inşa ediliyor: GİRMEZ.
-KNOWS_ABOUT = ["Alıcı kaçağı teşhisi", "Tek proje kurulumu", "Alıcı bulma",
+# KA22 · DKS §AK1 (12 Eki): değer değer, magician sayfada GÖRÜNEN onaylı terim: / "Müşteri Kaçağı Teşhisi" · / "Otuz Günlük İlk Proje" ·
+# /robots/kadro "Müşteri bulma robotu kurulu" · /robots/sistemler "Lead makinesi kurulu …" · "Yapay zekâ görünürlüğü teşhisi kurulu …"
+# (test/kurum-jsonld.test.mjs KAYNAK; araç tools/kur/ka22_kurum.py). Görünür karşılığı olmayan değer girmez.
+KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Otuz günlük ilk proje", "Müşteri bulma",
                "Lead makinesi: doğrulanmış karar verici listesi", "Yapay zekâ görünürlüğü teşhisi"]
 # Aşama 1 (3 Eki): ana sayfa "müşteri" demiyor (hafıza musteri-kelimesi-yok; COPY-SM 02-TASLAKLAR.md:10-11 "alıcı"); ana sayfanın
 # kurum düğümü kendi görünür adlarını taşır. Kaynak cümleler (ana sayfa): "Alıcı kaçağı teşhisi: on beş dakikalık görüşme." ·
 # "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer." Öteki sayfalar KNOWS_ABOUT'u basmayı sürdürür (adları orada görünür).
-KNOWS_ABOUT_ANA = ["Alıcı kaçağı teşhisi", "Tek proje kurulumu", "Alıcı bulma"] + KNOWS_ABOUT[3:]
+KNOWS_ABOUT_ANA = list(KNOWS_ABOUT)   # §AK1: ana sayfa da aynı görünür terimler
 # D6 · PCS Yazılım ↔ Recla (kullanıcı 25 Eyl: şirket PCS Yazılım Organizasyon Limited Şirketi; Recla onun ürünü ve markası).
 # Kurum düğümü (#kurum) ŞİRKETİ anlatır: tüzel ad, posta adresi, VKN, kuruluş, kurucu, şirket hesabı. Recla bir Brand düğümüdür
 # (#marka): ad, web adresi, logo, marka hesabı. Brand kurum düğümünün İÇİNDE durur, böylece #kurum'u basan her üretici (bas.py ·
@@ -986,6 +1144,7 @@ TOGGLE="""
     document.querySelectorAll("[data-i18n]").forEach(function(e){ var kk=e.getAttribute("data-i18n"); if(d[kk]!=null) e.innerHTML=d[kk]; });
     document.querySelectorAll("[data-i18n-ph]").forEach(function(e){ var kk=e.getAttribute("data-i18n-ph"); if(d[kk]!=null) e.setAttribute("placeholder",d[kk]); });
     document.querySelectorAll("[data-i18n-aria]").forEach(function(e){ var kk=e.getAttribute("data-i18n-aria"); if(d[kk]!=null) e.setAttribute("aria-label",d[kk]); });
+    document.querySelectorAll("[data-tr]").forEach(function(e){ e.textContent=e.getAttribute(l==="en"?"data-en":"data-tr"); });
     document.documentElement.lang=l;
     document.querySelectorAll("[data-dil]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-dil")===l?"true":"false"); });
     try{ localStorage.setItem("rc-dil",l); }catch(e){}
@@ -1024,14 +1183,14 @@ def css_kapisi(doc, ad="sayfa"):
                           % (ad, len(kotu), "\n  ".join(kotu[:3])))
     return len(kotu)
 
-def kafa(title,desc,ek_css="",kutu=False):
+def kafa(title,desc,ek_css="",kutu=False,menu=True):   # menu=False: ortak menü/alt bilgi CSS'i basılmaz (müşteri portalı · /yatirimci)
     # kutu=False iken "İşletmeni yaz" CSS'i BASILMAZ. 22 Eyl ölçümü: kutusuz sayfaya kutunun CSS'i basılıyordu
     # (KARAR-gorsel-katman §1/4 "büyü ölü bölgede"); ölü CSS = ölü bölge işareti.
     return ('<title>'+title+'</title>\n<meta name="description" content="'+desc+'">\n'
-      '<style>\n'+CSS+EK_CSS+(KUTU_CSS if kutu else "")+ek_css+'</style>\n')
-def kuyruk(m,ek_js="",canli=True,kutu=False):
+      '<style>\n'+CSS+EK_CSS+((MENU_CSS+ALT_CSS) if menu else "")+(KUTU_CSS if kutu else "")+ek_css+'</style>\n')
+def kuyruk(m,ek_js="",canli=True,kutu=False,alt=True,kendi=None,menu_js=True):
     # hareket.js en sonda: DOM hazır, ve JS düşerse sayfa yine tam görünür (fail-safe CSS'te değil, gizleme `html.js` altında)
-    return ('<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI.replace('@@KART@@', str(OLCUM['kart']))+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+(('<script>\n'+KUTU_JS+'\n</script>\n') if kutu else '')+'<script>\n'+HAREKET+'\n</script>\n')
+    return ((ortak_alt(kendi=kendi) if alt else '')+(('<script>\n'+MENU_JS+'\n</script>\n') if menu_js else '')+'<script>\n'+KIM+'\n</script>\n'+(('<script>\n'+CANLI.replace('@@KART@@', str(OLCUM['kart']))+'\n</script>\n') if canli else '')+'<script>\n'+TOGGLE.replace("__TR__",json.dumps(m.tr,ensure_ascii=False)).replace("__EN__",json.dumps(m.en,ensure_ascii=False))+'\n</script>\n'+('<script>\n'+ek_js+'\n</script>\n' if ek_js else '')+(('<script>\n'+KUTU_JS+'\n</script>\n') if kutu else '')+'<script>\n'+HAREKET+'\n</script>\n')
 def yaz(html,ad):
     out=pathlib.Path(_os.environ.get("RECLA_ARTIFACT", _OLCUM_KOK/"Bilinc"/"recla"))/ad
     eski=out.parent/"_eski"; eski.mkdir(parents=True, exist_ok=True)
@@ -1247,7 +1406,7 @@ def terim_metni(doc):
 # harfine yazımı artık duruyor; 1. turda kaçıyorlardı. Geçmezse IzDurdu: sayfa BASILMAZ.
 IPUCU_TR, IPUCU_EN, ESKI_IPUCU = _ipucu.IPUCU_TR, _ipucu.IPUCU_EN, _ipucu.ESKI_IPUCU
 def ipucu_kapisi(doc, ad="sayfa"):
-    s = _ipucu.sorunlar(doc, ek_css=_ipucu.bagli_css(doc, _ipucu.KOK))      # katı: karşıtlığı ölçülemeyen ipucu da durur
+    s = _ipucu.sorunlar(doc, ek_css=_ipucu.bagli_css(doc, _ipucu.KOK), sozluk=_ipucu.bagli_sozluk(doc, _ipucu.KOK), diller=_ipucu.sozluk_dilleri(doc, _ipucu.KOK))      # katı: karşıtlığı ölçülemeyen ipucu da durur · KA22: tembel sözlük sayfanın metni
     if s:
         raise IzDurdu("%s: %s. Yeni: '%s' · '%s'. BASILMADI" % (ad, " · ".join(s), IPUCU_TR, IPUCU_EN))
     return 0
@@ -1432,7 +1591,9 @@ def kayit_yolu(robot):
     """Robot günlüğünün adresi tek yerde (öz-denetim 5. tur K3). F7b: elle yazılı dört adres de buraya bağlandı (6. tur Y3)."""
     return "/robots/%s/log" % robot
 # Her günlüğün BİRİMİ tek yerde (öz-denetim 8. tur c2): denetçinin kaydı hüküm sayar (her koşusu bir hukum.json yazar,
-# günlük sayfasının başlığı "… · N hüküm"), ötekiler koşu. Önce /robots'ta aynı kayıt tek ekranda "46 hüküm" ve "46 koşu" idi.
+# günlük sayfasının başlığı "… · N kontrol"; görünür metinde "hüküm" yerine "kontrol"), ötekiler koşu. Önce /robots'ta aynı kayıt tek ekranda "46 hüküm" ve "46 koşu" idi.
+# Tur 2 main birleşimi (5 Eki): basılı tek-son günlüğü (f2dca9e6) ve main "hüküm" basıyordu; ec52cac6'nın "kontrol"ü sayfaya hiç çıkmamıştı
+#   (sayi-esligi kapısı "hüküm|koşu" okur). Üretici basılı metne eşitlendi.
 KAYIT_BIRIM = {"organizasyon": ("hüküm", "verdicts")}
 def kayit_birimi(robot):
     return KAYIT_BIRIM.get(robot, ("koşu", "runs"))
@@ -1534,7 +1695,7 @@ TERIM_KIRMIZI = [
     ("okunamayan RC_KIMLIK sözlüğü (taranamayan = geçmez)", '<script>window.RC_KIMLIK = {bozuk: 1};</script>'),
     ("betikte setAttribute('aria-label','Lesson 3')", "<script>el.setAttribute('aria-label','Lesson 3');</script>"),
     ("fiil listesinde olmayan 'derse' (isim, yönelme hâli)", "<p>Bu derse göre fiyat yükselir.</p>"),
-    # Baloncuk ipucu (kullanıcı kararı 23 Eyl 09:2x). Eski ipucu geri konursa sayfa DURUR; tabir kapısı "ders/lesson/profesör"
+    # Baloncuk ipucu. Eski ipucu geri konursa sayfa DURUR; tabir kapısı "ders/lesson/profesör"
     # içermeyen eski ipucuları ("izin götürdüğü talimat", "the rule the trail leads to") görmüyordu.
     ("eski ipucu TR 'izin götürdüğü talimat' (kimlikler3.js 09:2x öncesi)",
      _SINA_BALON.replace("@EN", "tap again: Source Trail").replace("@TR", "bir daha dokun: izin götürdüğü talimat")),

@@ -132,6 +132,38 @@ async function retVerdiMi(admin: any, email: string | null, ownerId: string): Pr
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+// ── KİM yaptı: iz satırının aktörü (göç 0090 §0b · §0c) ─────────────────────
+// Bu sunucu veritabanına service_role ile yazar; veritabanı oturum sahibini göremez. Sahibin "Onayla & gönder"i ile
+// zamanlı işin yazımı bu yüzden izde aynı satırı bırakıyordu (29 Eyl denetimi, 30 Eyl yerel ölçüm). Her yönetici
+// istemcisi yazanı BİLDİRİR; veritabanı bildirimi yalnız service_role isteğinde okur:
+//   x-recla-uc     uç adı (approve-batch · owner/manual-send · scheduled/followup-scan …)
+//   x-recla-aktor  owner  = hesap sahibinin /app'te kendi bastığı düğmenin yazdırdığı kayıt (oturumu doğrulandı)
+//                  model  = sohbette Recla'nın kendi seçtiği aracın yazdığı kayıt
+//                  cron   = zamanlı iş
+//                  engine = gelen mesaj · ödeme bildirimi · sunucunun kendi kararı
+//                  (yok)  = bildirilmedi: izde aktör boş kalır, uydurulmaz
+//   x-recla-uid    oturumu auth.getUser ile doğrulanan hesap sahibinin giriş kimliği. İzde 'owner' yalnız bu kimlik
+//                  satırın sahibine aitse yazılır (veritabanı denetler); kimlik ize kopyalanmaz.
+// Başlıklar yalnız bu sunucudan Supabase'e gider. service_role anahtarı hiçbir başlığa, cevaba ya da ize yazılmaz.
+type IzAktor = "owner" | "model" | "cron" | "engine";
+const IZ_UC_BICIM = /^[a-z0-9][a-z0-9/_-]{0,47}$/;
+const IZ_UID_BICIM = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function izBasliklari(uc: string, aktor: IzAktor | null, uid?: string | null): Record<string, string> {
+  const h: Record<string, string> = {};
+  if (IZ_UC_BICIM.test(uc)) h["x-recla-uc"] = uc;
+  if (aktor) h["x-recla-aktor"] = aktor;
+  if (uid && IZ_UID_BICIM.test(uid)) h["x-recla-uid"] = uid;
+  return h;
+}
+function yoneticiIstemci(uc: string, aktor: IzAktor | null, uid?: string | null) {
+  return createClient(SUPABASE_URL, SERVICE_KEY, { global: { headers: izBasliklari(uc, aktor, uid) } });
+}
+// Onaylayan: batches.approved_by (0048) yalnız oturumu doğrulanmış hesap sahibinin onay ve elle gönderim uçlarında yazılır.
+function onayAlani(uid?: string | null): Record<string, string> {
+  return uid && IZ_UID_BICIM.test(uid) ? { approved_by: uid } : {};
+}
+
 // Gemini: ortak ücretsiz "master" anahtar KALDIRILDI (5 Eki 2026). Ücretsiz katmanda içerik Google
 // eğitimine gider ve insan inceleyici okuyabilir; Türkiye istisna bölgede değil [RESMİ] (model-rol.js).
 // Kalan tek yol işletmenin kendi anahtarı (owners.meta.api_keys.gemini) — ownerGeminiKey.
@@ -187,8 +219,9 @@ const anthropicKapiHam = anthropicKapisiKur({ olustur: (apiKey) => new Anthropic
 // yolun bugünkü koşusu tavanda, işletme/platform günlük $ dolu ya da karar okunamıyorsa istemci yok (null) →
 // çağıran mevcut ANTHROPIC_KAPALI_YANIT yoluna düşer. Her istek sonrası maliyet events'e (ai.istek).
 // a0GjG6td ASR:5427-5432 "boundaries hard limits … audit everything … kill switch" · lX9YlG3M ASR:394-395 "cost per run".
+// KA22 (#162 · DKS §AO1): G20 istemcileri E3 AKTÖR kuralıyla yazanı bildirir (uç ai-kapi · aktör engine); davranış aynı, iz başlığı eklenir.
 const harcamaKapisi = harcamaKapisiKur({
-  rpc: (ad: string, p: any) => createClient(SUPABASE_URL, SERVICE_KEY).rpc(ad, p) as any,
+  rpc: (ad: string, p: any) => yoneticiIstemci("ai-kapi", "engine").rpc(ad, p) as any,
 });
 async function anthropicKapi(
   yol: string,
@@ -205,7 +238,7 @@ async function anthropicKapi(
 async function aiAcikMi(): Promise<boolean> {
   if (geminiKayitBozuk) { console.warn(`[ai-kill] Gemini koşu kaydı yazılamamıştı → kapalı: ${geminiKayitBozuk}`); return false; }
   try {
-    const { data, error } = await createClient(SUPABASE_URL, SERVICE_KEY)
+    const { data, error } = await yoneticiIstemci("ai-kapi", "engine")
       .from("platform_flags").select("value").eq("key", "ai_harcama_enabled").maybeSingle();
     if (error) { console.warn(`[ai-kill] bayrak okunamadı → kapalı: ${error.message}`); return false; }
     return (data as any)?.value === true;
@@ -222,7 +255,7 @@ let geminiKayitBozuk: string | null = null;
 async function geminiKaydet(k: { owner?: any; yol: string } | undefined, model: string, usage: any, sonuc: string, t0: number) {
   try {
     if (!k?.yol) throw new Error("kayıt bağlamı yok ({ owner, yol })");
-    const { error } = await createClient(SUPABASE_URL, SERVICE_KEY).rpc("ai_isletme_kosu_kaydet", {
+    const { error } = await yoneticiIstemci("ai-kapi", "engine").rpc("ai_isletme_kosu_kaydet", {
       p_owner_id: k.owner?.id ?? null, p_yol: k.yol, p_model: model, p_jeton: geminiJetonlar(usage),
       p_sonuc: sonuc, p_sure_ms: Math.max(0, Date.now() - t0),
     });
@@ -239,7 +272,7 @@ async function geminiKaydet(k: { owner?: any; yol: string } | undefined, model: 
 // Karar okunamazsa KAPALI (fail-closed).
 async function geminiTavanIzin(k?: { owner?: any; yol: string }): Promise<boolean> {
   try {
-    const { data, error } = await createClient(SUPABASE_URL, SERVICE_KEY).rpc("ai_isletme_kosu_izin", {
+    const { data, error } = await yoneticiIstemci("ai-kapi", "engine").rpc("ai_isletme_kosu_izin", {
       p_owner_id: k?.owner?.id ?? null, p_yol: k?.yol ?? null,
       p_varsayilan_cagri: ISLETME_GEMINI_GUNLUK_VARSAYILAN.cagri, p_varsayilan_jeton: ISLETME_GEMINI_GUNLUK_VARSAYILAN.jeton,
     });
@@ -517,7 +550,7 @@ function err(message: string, status = 400) {
   return json({ error: message }, { status });
 }
 
-async function getOwnerAndLead(authHeader: string | null, leadId: string) {
+async function getOwnerAndLead(authHeader: string | null, leadId: string, uc: string) {
   if (!authHeader) throw new Error("missing auth");
   const token = authHeader.replace(/^Bearer\s+/i, "");
 
@@ -527,7 +560,7 @@ async function getOwnerAndLead(authHeader: string | null, leadId: string) {
   const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
   if (userErr || !user) throw new Error("invalid auth");
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const admin = yoneticiIstemci(uc, "owner", user.id);
   const { data: owner } = await admin
     .from("owners")
     .select("id, business_name, icp, package_summary, tone, city, language, plan")
@@ -3215,7 +3248,9 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
   const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
   if (userErr || !user) return err("invalid auth");
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const admin = yoneticiIstemci("chat", "owner", user.id);
+  // Sohbette Recla'nın kendi seçtiği aracın yazdığı kayıt: izde aktör model (sahibin doğrulanmış oturumunda).
+  const aracIstemci = yoneticiIstemci("chat/arac", "model", user.id);
   const { data: owner } = await admin
     .from("owners")
     .select("id, business_name, icp, package_summary, tone, city, language, plan, product_photo_url, product_name, meta, channels(type, status, active)")
@@ -3440,7 +3475,7 @@ async function handleChat(req: Request, body: any, authHeader: string | null): P
           );
           try {
             return await Promise.race([
-              executeReclaTool(name, input, { admin, owner, n8nBase, lookupCounters }),
+              executeReclaTool(name, input, { admin: aracIstemci, owner, n8nBase, lookupCounters }),
               timeoutPromise,
             ]);
           } catch (e) {
@@ -3857,12 +3892,12 @@ async function handleSessionsRoute(
   if (!authHeader) return err("missing auth", 401);
   const token = authHeader.replace(/^Bearer\s+/i, "");
   if (!token) return err("missing auth", 401);
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
     global: { headers: { Authorization: `Bearer ${token}` } },
   });
   const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
   if (userErr || !user) return err("invalid auth", 401);
+  const admin = yoneticiIstemci("chat/sessions", "owner", user.id);
   const { data: owner } = await admin
     .from("owners").select("id").eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found", 404);
@@ -4111,7 +4146,7 @@ async function handleOnboard(req: Request, body: any, authHeader: string | null)
   const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
   if (userErr || !user) return err("invalid auth", 401);
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const admin = yoneticiIstemci("onboard", "owner", user.id);
   const { data: owner } = await admin
     .from("owners").select("id, business_name, plan").eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found", 404);
@@ -4449,7 +4484,7 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
   const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
   if (userErr || !user) return err("invalid auth", 401);
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const admin = yoneticiIstemci("onboard/approve", "owner", user.id);
   const { data: owner } = await admin
     .from("owners").select("id").eq("auth_user_id", user.id).single();
   if (!owner) return err("owner not found", 404);
@@ -4549,12 +4584,12 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
 //   instagram → not implemented yet (clear error)
 // Legacy batches without channel_id default to the WhatsApp/n8n path.
 // -----------------------------------------------------------------------
-async function dispatchWhatsAppBatch(batch: any, n8nBase: string | null) {
+async function dispatchWhatsAppBatch(admin: any, batch: any, n8nBase: string | null) {
   // Öncelik: baileys worker (sahip kendi WA'sından gönderir) > n8n.
   const workerUrl = Deno.env.get("WA_WORKER_URL");
   const workerSecret = Deno.env.get("WA_WORKER_SECRET");
   if (workerUrl && workerSecret) {
-    return dispatchWhatsAppBaileys(batch, workerUrl, workerSecret);
+    return dispatchWhatsAppBaileys(admin, batch, workerUrl, workerSecret);
   }
   if (!n8nBase) {
     return { batch_id: batch.id, channel: "whatsapp", sent: 0, errors: ["WA outbound henüz aktif değil — baileys worker (Fly.io) veya n8n bağlanmalı."] };
@@ -4573,8 +4608,7 @@ async function dispatchWhatsAppBatch(batch: any, n8nBase: string | null) {
 // Baileys worker üzerinden WA batch dispatch. Reach cap kontrol Edge'de,
 // her mesaj worker'a POST /sessions/:id/send ile iletilir (worker
 // içeride 45-90sn anti-spam delay yapar).
-async function dispatchWhatsAppBaileys(batch: any, workerUrl: string, workerSecret: string) {
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+async function dispatchWhatsAppBaileys(admin: any, batch: any, workerUrl: string, workerSecret: string) {
   // owner_id batch'ten al
   const { data: ownerRow } = await admin.from("owners")
     .select("id, business_name").eq("id", batch.owner_id).maybeSingle();
@@ -4967,9 +5001,10 @@ async function dispatchInstagramBatch(admin: any, batch: any, channel: any, owne
   return { batch_id: batch.id, channel: "instagram", sent, errors, cap: dailyCap };
 }
 
-async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: string | null) {
+// onaylayan: oturumu doğrulanmış hesap sahibinin giriş kimliği (yalnız onay ve elle gönderim uçları verir).
+async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: string | null, onaylayan: string | null = null) {
   await admin.from("batches")
-    .update({ status: "approved", approved_at: new Date().toISOString() })
+    .update({ status: "approved", approved_at: new Date().toISOString(), ...onayAlani(onaylayan) })
     .eq("id", batch.id);
 
   let channel: any = null;
@@ -4980,10 +5015,10 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
     channel = data;
   }
 
-  if (!channel) return dispatchWhatsAppBatch(batch, n8nBase);
+  if (!channel) return dispatchWhatsAppBatch(admin, batch, n8nBase);
   if (channel.type === "email") return dispatchEmailBatch(admin, batch, channel, owner);
   if (channel.type === "instagram") return dispatchInstagramBatch(admin, batch, channel, owner);
-  if (channel.type === "whatsapp") return dispatchWhatsAppBatch(batch, n8nBase);
+  if (channel.type === "whatsapp") return dispatchWhatsAppBatch(admin, batch, n8nBase);
   return { batch_id: batch.id, channel: channel.type, sent: 0, errors: [`${channel.type} dispatch henüz wired değil`] };
 }
 
@@ -5007,7 +5042,8 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
   const kapi = inboundSirKontrol(req.headers.get(INBOUND_SIR_BASLIK));
   if (!kapi.ok) return err(kapi.mesaj, kapi.durum);
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  // İz bildirimi (göç 0090 §0c): gelen mesajı Recla'nın sunucusu kendi kaydeder.
+  const admin = yoneticiIstemci(`inbound/${channelKind}`, "engine");
 
   // Normalize payloads from each provider into { contact, text, ownerKey?, providerMsgId? }.
   // ownerKey identifies which owner the message belongs to: phone number
@@ -5083,6 +5119,9 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
   //    chat handler'ına ilet, cevabı WA'dan geri at.
   // ---------------------------------------------------------------
   if (channelType === "whatsapp") {
+    // Sahip tarafı (bağlama kodu · sahibin WhatsApp komutu): yazan numara eşleşmesiyle tanınır, oturum doğrulanmaz.
+    // İzde aktör bildirilmez (boş kalır), approved_by yazılmaz; uç adı izde.
+    const admin = yoneticiIstemci("inbound/wa-sahip", null);
     const senderClean = "+" + contact.replace(/\D/g, "");
     const trimmedText = (text || "").trim();
     const codeMatch = /^RECLA-[A-Z0-9]{4,8}$/i.exec(trimmedText);
@@ -5696,7 +5735,8 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
   const email = (user.email || "").toLowerCase();
   if (!SUPER_ADMIN_EMAILS.has(email)) return err("not an admin", 403);
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  // Yönetici işlemi: yazan hesap sahibi değil, Recla kendiliğinden de değil → aktör bildirilmez, uç adı izde.
+  const admin = yoneticiIstemci(`admin/${sub[0] ?? ""}`, null);
   const resource = sub[0];
 
   // G20 · YAPAY ZEKÂ KILL SWITCH — #147 teshis_anahtari deseni (0102): girişli PCS yönetici VE iki aşamalı
@@ -5949,7 +5989,7 @@ async function handleStripeWebhook(req: Request): Promise<Response> {
   let event: any;
   try { event = JSON.parse(body); } catch { return err("invalid json", 400); }
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const admin = yoneticiIstemci("stripe-webhook", "engine");
   const type: string = event?.type || "";
   const obj: any = event?.data?.object || {};
 
@@ -6047,7 +6087,7 @@ async function handleBillingLinks(req: Request, authHeader: string | null): Prom
   const { data: { user }, error: uerr } = await userClient.auth.getUser(token);
   if (uerr || !user) return err("invalid auth", 401);
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const admin = yoneticiIstemci("billing-links", "owner", user.id);
   const { data: owner } = await admin.from("owners").select("id").eq("auth_user_id", user.id).maybeSingle();
   if (!owner) return err("owner not found", 404);
 
@@ -6078,7 +6118,7 @@ async function handleBillingPortal(req: Request, authHeader: string | null): Pro
   const { data: { user }, error: uerr } = await userClient.auth.getUser(token);
   if (uerr || !user) return err("invalid auth", 401);
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+  const admin = yoneticiIstemci("billing-portal", "owner", user.id);
   const { data: owner } = await admin
     .from("owners").select("id, stripe_customer_id").eq("auth_user_id", user.id).maybeSingle();
   if (!owner) return err("owner not found", 404);
@@ -6111,12 +6151,14 @@ async function handleApproveBatch(req: Request, body: any, authHeader: string | 
   const token = authHeader.replace(/^Bearer\s+/i, "");
   if (!token) return err("missing auth", 401);
 
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
     global: { headers: { Authorization: `Bearer ${token}` } },
   });
   const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
   if (userErr || !user) return err("invalid auth", 401);
+  // İz bildirimi (göç 0090 §0c): onay ve gönderim hesap sahibinin; boş partiyi iptal sunucunun kendi kararı.
+  const admin = yoneticiIstemci("approve-batch", "owner", user.id);
+  const kendiKarari = yoneticiIstemci("approve-batch", "engine", user.id);
 
   const { data: owner } = await admin
     .from("owners").select("id, plan, product_photo_url, meta").eq("auth_user_id", user.id).single();
@@ -6154,7 +6196,7 @@ async function handleApproveBatch(req: Request, body: any, authHeader: string | 
       .select("id", { count: "exact", head: true })
       .eq("batch_id", batch.id).eq("direction", "out");
     if (!msgCount || msgCount === 0) {
-      await admin.from("batches").update({
+      await kendiKarari.from("batches").update({
         status: "cancelled",
         note: "v387 auto-cancelled: 0 mesaj, approve denendi",
       }).eq("id", batch.id);
@@ -6194,7 +6236,11 @@ async function handleApproveBatch(req: Request, body: any, authHeader: string | 
           meta: newMeta,
         }).eq("id", m.id);
       }
-      await admin.from("batches").update({ status: "sent" }).eq("id", batch.id);
+      await admin.from("batches").update({
+        status: "sent",
+        approved_at: new Date().toISOString(),
+        ...onayAlani(user.id),
+      }).eq("id", batch.id);
       sandboxResults.push({
         batch_id: batch.id,
         name: batch.name,
@@ -6209,7 +6255,7 @@ async function handleApproveBatch(req: Request, body: any, authHeader: string | 
   const n8nBase: string | null = Deno.env.get("N8N_WEBHOOK_BASE") ?? null;
   const results: any[] = [];
   for (const batch of targetBatches) {
-    results.push(await dispatchBatchById(admin, owner, batch, n8nBase));
+    results.push(await dispatchBatchById(admin, owner, batch, n8nBase, user.id));
   }
   return json({ batches: results });
 }
@@ -6257,7 +6303,7 @@ Deno.serve(async (req) => {
       });
       const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
       if (userErr || !user) return err("invalid auth", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("owner/followup-now", "owner", user.id);
       const { data: o } = await admin
         .from("owners")
         .select("id, business_name, plan, product_name, icp, tone, meta, settings, channels(id, type, status, active)")
@@ -6370,7 +6416,7 @@ Deno.serve(async (req) => {
       });
       const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
       if (userErr || !user) return err("invalid auth", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("owner/wa-outbound-start", "owner", user.id);
       const { data: o } = await admin.from("owners").select("id, meta").eq("auth_user_id", user.id).single();
       if (!o) return err("owner not found", 404);
       const workerUrl = Deno.env.get("WA_WORKER_URL");
@@ -6405,7 +6451,7 @@ Deno.serve(async (req) => {
       });
       const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
       if (userErr || !user) return err("invalid auth", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("owner/wa-outbound-status", "owner", user.id);
       const { data: o } = await admin.from("owners").select("id").eq("auth_user_id", user.id).single();
       if (!o) return err("owner not found", 404);
       const { data: session } = await admin.from("wa_sessions")
@@ -6434,7 +6480,7 @@ Deno.serve(async (req) => {
       });
       const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
       if (userErr || !user) return err("invalid auth", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("owner/reach", "owner", user.id);
       const { data: o } = await admin.from("owners")
         .select("id, meta, channels(id, type, status, active, created_at)")
         .eq("auth_user_id", user.id).single();
@@ -6552,7 +6598,7 @@ Deno.serve(async (req) => {
       });
       const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
       if (userErr || !user) return err("invalid auth", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("owner/usage-today", "owner", user.id);
       const { data: o } = await admin.from("owners").select("id, plan").eq("auth_user_id", user.id).single();
       if (!o) return err("owner not found", 404);
       // Tier-aware cap (Yusuf 2026-06-05 2. düzeltme): tüm tier'lar Recla
@@ -6675,7 +6721,7 @@ Deno.serve(async (req) => {
       });
       const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
       if (userErr || !user) return err("invalid auth", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("owner/manual-send", "owner", user.id);
       const { data: o } = await admin.from("owners")
         .select("id, business_name, product_photo_url, meta")
         .eq("auth_user_id", user.id).single();
@@ -6737,11 +6783,12 @@ Deno.serve(async (req) => {
       let dispatchResult: any;
       if (reqChannel === "email") dispatchResult = await dispatchEmailBatch(admin, batch, channel, o);
       else if (reqChannel === "instagram") dispatchResult = await dispatchInstagramBatch(admin, batch, channel, o);
-      else if (reqChannel === "whatsapp") dispatchResult = await dispatchBatchById(admin, o, { ...batch, channel_id: channel.id }, null);
+      else if (reqChannel === "whatsapp") dispatchResult = await dispatchBatchById(admin, o, { ...batch, channel_id: channel.id }, null, user.id);
       else dispatchResult = { sent: 0, errors: ["dispatcher yok"] };
       await admin.from("batches").update({
         status: "approved",
         approved_at: new Date().toISOString(),
+        ...onayAlani(user.id),
       }).eq("id", batch.id);
 
       if (dispatchResult.errors?.length > 0 && dispatchResult.sent === 0) {
@@ -6767,7 +6814,7 @@ Deno.serve(async (req) => {
       });
       const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
       if (userErr || !user) return err("invalid auth", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("owner/wa-link-code", "owner", user.id);
       const { data: o } = await admin
         .from("owners").select("id, whatsapp_phone")
         .eq("auth_user_id", user.id).single();
@@ -6811,7 +6858,7 @@ Deno.serve(async (req) => {
       const provided = req.headers.get("x-cron-secret");
       if (!cronSecret) return err("CRON_SECRET env not configured", 503);
       if (provided !== cronSecret) return err("invalid cron secret", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("scheduled/wa-morning-brief", "cron");
       const dayAgo = new Date(Date.now() - 86400 * 1000).toISOString();
       const { data: owners } = await admin.from("owners")
         .select("id, whatsapp_phone, business_name, meta, settings")
@@ -6872,7 +6919,7 @@ Deno.serve(async (req) => {
       const provided = req.headers.get("x-cron-secret");
       if (!cronSecret) return err("CRON_SECRET env not configured", 503);
       if (provided !== cronSecret) return err("invalid cron secret", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("scheduled/wa-inbound-ping", "cron");
       // Son 1 saat içinde gelen + henüz WA ping atılmamış inbound mesajlar
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
       const { data: newInbound } = await admin.from("messages")
@@ -6929,7 +6976,7 @@ Deno.serve(async (req) => {
       const provided = req.headers.get("x-cron-secret");
       if (!cronSecret) return err("CRON_SECRET env not configured", 503);
       if (provided !== cronSecret) return err("invalid cron secret", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("scheduled/queued-retry", "cron");
 
       // 7 gün öncesinden bugüne queued mesajları topla (max 7 gün retry, ondan
       // sonrası vazgeçilir → failed)
@@ -7032,7 +7079,7 @@ Deno.serve(async (req) => {
       if (!cronSecret) return err("CRON_SECRET env not configured", 503);
       if (provided !== cronSecret) return err("invalid cron secret", 401);
       const live = !!body?.live; // body.live=true → gerçek draft oluştur
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("scheduled/followup-scan", "cron");
       const thirtyDaysAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
       const sevenDaysAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
       const { data: owners } = await admin
@@ -7175,7 +7222,7 @@ Deno.serve(async (req) => {
       const provided = req.headers.get("x-cron-secret");
       if (!cronSecret) return err("CRON_SECRET env not configured", 503);
       if (provided !== cronSecret) return err("invalid cron secret", 401);
-      const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+      const admin = yoneticiIstemci("scheduled/gmail-poll", "cron");
       const thirtyDaysAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
       // Aktif Gmail kanalı + refresh_token olan tüm owner'lar
       const { data: gmailChans } = await admin
@@ -7360,7 +7407,7 @@ Deno.serve(async (req) => {
     if (path === "lead-tip") {
       const lead_id = body?.lead_id || segments[1];
       if (!lead_id) return err("lead_id required");
-      const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id);
+      const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id, "lead-tip");
       // Cache: lead.reader_claud_tip varsa + lead.updated_at <= tip_at ise dön
       const { data: existing } = await admin
         .from("leads")
@@ -7427,7 +7474,7 @@ Deno.serve(async (req) => {
     if (path === "draft") {
       const { lead_id, tone } = body;
       if (!lead_id) return err("lead_id required");
-      const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id);
+      const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id, "draft");
       // ⛔ v-audit KAPI: taze denetim kaydı yoksa burada denetle; kapıdan
       // geçmeyen siteye draft ÜRETİLMEZ (RECLA-KABUL-TESTI madde 1-2).
       const { data: draftAuditRow } = await admin
@@ -7475,7 +7522,7 @@ Deno.serve(async (req) => {
     if (path === "score") {
       const { lead_id } = body;
       if (!lead_id) return err("lead_id required");
-      const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id);
+      const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id, "score");
       const userPrompt = `Lead: ${JSON.stringify(lead)}`;
       const raw = await callClaude({
         // Scoring küçük JSON çıktısı (max 256 token) — rol siniflama (Haiku 4.5).
@@ -7511,7 +7558,7 @@ Deno.serve(async (req) => {
     if (path === "reply") {
       const { lead_id, incoming_text } = body;
       if (!lead_id || !incoming_text) return err("lead_id + incoming_text required");
-      const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id);
+      const { admin, owner, lead } = await getOwnerAndLead(authHeader, lead_id, "reply");
 
       const { data: history } = await admin
         .from("messages")

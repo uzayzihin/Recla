@@ -13,9 +13,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CERCEVE = path.join(KOK, 'tools/kur/kur_cerceve.py');
+const CERCEVE = path.join(KOK, k22Eski('tools/kur/kur_cerceve.py'));
 const AY = { Ocak: 1, 'Şubat': 2, Mart: 3, Nisan: 4, 'Mayıs': 5, Haziran: 6, Temmuz: 7, 'Ağustos': 8, 'Eylül': 9,
   Ekim: 10, 'Kasım': 11, 'Aralık': 12 };
 const iki = (n) => String(n).padStart(2, '0');
@@ -39,7 +40,9 @@ function urller(xml) {
 function beyanlar(s) {
   const out = [];
   for (const m of s.matchAll(/"dateModified"\s*:\s*"([^"]*)"/g)) out.push(['dateModified', /^\d{4}-\d\d-\d\d$/.test(m[1]) ? m[1] : null]);
-  for (const m of s.matchAll(/Son güncelleme:\s*([^<\n"]*)/g)) {   // tırnak: ana sayfanın TR sözlüğündeki JSON kopyası (kur_ortak.tarih_beyanlari ile aynı)
+  // KA22: yeni sayfa biçimi "Son güncelleme: <time datetime="YYYY-MM-DD">5 Ekim 2026</time>" (tarih datetime'dan)
+  for (const m of s.matchAll(/Son güncelleme:\s*<time datetime="([^"]*)">/g)) out.push(['Son güncelleme', /^\d{4}-\d\d-\d\d$/.test(m[1]) ? m[1] : null]);
+  for (const m of s.matchAll(/Son güncelleme:(?!\s*<time )\s*([^<\n"]*)/g)) {   // tırnak: ana sayfanın TR sözlüğündeki JSON kopyası (kur_ortak.tarih_beyanlari ile aynı)
     const t = m[1].trim().match(/^(\d{1,2}) (\S+) (\d{4})$/);
     out.push(['Son güncelleme', t && AY[t[2]] ? `${t[3]}-${iki(AY[t[2]])}-${iki(t[1])}` : null]);
   }
@@ -63,11 +66,12 @@ function denetle(xml, sayfalar) {
 }
 
 function depo() {
+  // KA22: sitemap canlı; adresin bugünkü dosyası kökteki yeni sayfa (anahtar eski adla kalır: kırmızı örnekler aynı)
   const xml = readFileSync(path.join(KOK, 'sitemap.xml'), 'utf8');
   const sayfalar = {};
   for (const { loc } of urller(xml)) {
-    const rel = loc && dosya(loc, (r) => existsSync(path.join(KOK, r)));
-    if (rel) sayfalar[rel] = readFileSync(path.join(KOK, rel), 'utf8');
+    const rel = loc && dosya(loc, (r) => existsSync(path.join(KOK, k22Yeni(r))));
+    if (rel) sayfalar[rel] = readFileSync(path.join(KOK, k22Yeni(rel)), 'utf8');
   }
   return { xml, sayfalar };
 }
@@ -101,7 +105,9 @@ test('kırmızı: öz-denetim 7. turun ölçtüğü hâl (head 8ded055) kapıda 
   assert.ok(sorun.some((x) => x.startsWith(`robots.html: dateModified ${dm} ↔ lastmod 2026-09-23`)), sorun.join('\n'));
   assert.ok(sorun.some((x) => x.startsWith('kvkk.html: Son güncelleme 2026-05-26')), sorun.join('\n'));
   assert.ok(sorun.some((x) => x.startsWith('gizlilik.html: Son güncelleme 2026-05-26')), sorun.join('\n'));
-  assert.equal(sorun.length, 3, sorun.join('\n'));
+  // KA22: yeni sayfalarda her sayfa hem dateModified hem "Son güncelleme" taşır → sorun sayısı sabit 3 değil; yanlış alarm 0 şartı:
+  // bütün sorunlar yalnız lastmod'u bozulan dört sayfadan gelir
+  assert.ok(sorun.every((x) => /^(robots|hakkimizda|gizlilik|kvkk)\.html: /.test(x)), sorun.join('\n'));
 });
 
 test('kırmızı: dosyasız adres · lastmod\'suz adres · tanınmayan "Son güncelleme" biçimi', () => {
@@ -115,22 +121,12 @@ test('kırmızı: dosyasız adres · lastmod\'suz adres · tanınmayan "Son gün
   assert.match(denetle(xml, s)[0], /^kvkk\.html: Son güncelleme tanınmayan biçim/);
 });
 
-test('üretici: kur_cerceve --tarih-denetle (lastmod = sayfa_tarihi, içeriğin git\'te ilk göründüğü gün) sorun 0', () => {
-  const r = spawnSync('python3', [CERCEVE, '--tarih-denetle'], { cwd: KOK, encoding: 'utf8' });
+// KA22 · DKS §V V1: kur_cerceve emekli; canlı sitemap + tarih beyanları site_harita'da (aynı koşul: lastmod = sayfa_tarihi = beyan)
+test('üretici: site_harita --denetle (lastmod = sayfa_tarihi, sayfanın tarih beyanları = lastmod) sorun 0', () => {
+  const r = spawnSync('python3', [path.join(KOK, 'tools/kur/site_harita.py'), '--denetle'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /sayfa tarihi denetimi: sorun 0/);
+  assert.match(r.stdout, /sitemap \d+ adres \(aynı\) · llms aynı · tarih beyanı 0 sayfa · sorun 0/);
 });
 
-// PR #130 denetçi ✗1 (3 Eki, sahte tazelik; scUvUjUp AA-B.md:1114 "Avoid also fake freshness"): gün yalnız GÖRÜNÜR gövde
-// metni değişince ilerler. İki kırmızı eski kuralda (bütün dosya) KALDI verir: yalnız <head> değişen kvkk + gizlilik ve yalnız
-// <script> + öznitelik değişen hakkımızda gününü korumalı. Görünür metni değişen kvkk/hakkımızda sınama gününü almaya devam eder.
-test('üretici: kur_cerceve --tarih-sina kırmızı 12 · yeşil 2 · kalan 0 (depoya yazmaz)', () => {
-  const r = spawnSync('python3', [CERCEVE, '--tarih-sina'], { cwd: KOK, encoding: 'utf8' });
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /kur_cerceve tarih sınaması: kırmızı 12 · yeşil 2 · kalan 0/);
-  assert.equal((r.stdout.match(/^(DÜZELDİ|DURDU ) \(kırmızı\)/gm) || []).length, 12, r.stdout);
-  assert.match(r.stdout, /^DÜZELDİ \(kırmızı\) yalnız <head> değişti/m, r.stdout);
-  assert.match(r.stdout, /^DÜZELDİ \(kırmızı\) yalnız <script> içi ve öznitelik değişti/m, r.stdout);
-  assert.match(r.stdout, /^DÜZELDİ \(kırmızı\) kvkk metni değişti: yalnız kvkk sınama gününü alır/m, r.stdout);
-  assert.equal((r.stdout.match(/^GEÇTİ {3}\(yeşil\)/gm) || []).length, 2, r.stdout);
-});
+// KA22: kur_cerceve --tarih-sina arşivde (test/_arsiv-ka22/sayfa-tarihi-kur-cerceve.test.mjs · ESLEME.md)
+

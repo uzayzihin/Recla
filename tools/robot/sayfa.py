@@ -17,6 +17,7 @@ Kurallar (kapılar ölçer; biri düşerse BASILMAZ):
     jeton) varsa DURUR; yayın sözcüğü ("ders", para sözcükleri: kadro_kapisi) ████ olur, sebebiyle sayılır.
 """
 import html
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parents[1] / "kur")); import ka22_yol as K22   # KA22
 import json
 import os
 import pathlib
@@ -159,6 +160,10 @@ def yayin(metin):
     return re.sub(r"(?:████\s*){2,}", GIZLI + " ", s).strip(), n
 
 
+AY_KATLI = {"ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik",
+            "oca", "sub", "mar", "nis", "may", "haz", "tem", "agu", "eyl", "eki", "kas", "ara"}
+
+
 def igne_maske(metin, igneler):
     """Sayfanın kendi gizli iğneleri (kur_log: kayıttaki dizin · slug · dal · ad parçaları) metinde geçiyorsa o sözcük ████ olur.
     Katlanmış metinde aranır, konumlar özgün metne uygulanır. Dönüş (metin, gizlenen sayısı)."""
@@ -180,6 +185,8 @@ def igne_maske(metin, igneler):
         while b < len(s) and s[b].isalnum():
             b += 1
         if GIZLI in s[a:b]:
+            continue
+        if E.katla(s[a:b]) in AY_KATLI:   # B52 (onarım 2): ay adı sır değil; iğne ayın içinde geçince tarih yutuluyordu ("26 ████ 2026")
             continue
         s, n = s[:a] + GIZLI + s[b:], n + 1
     return s, n
@@ -259,7 +266,7 @@ def pano(m, v):
         _kutu(m, _canli_b("sayim-onay", str(ks["onay"])), ("onayını bekleyen", "awaiting your approval"), ko["olcum"], "dokum", "kosan-olcum"),
         _kutu(m, _canli_b("bosta", str(ko["bosta"]) if ko["bosta"] is not None else GIZLI),
               ("boşta: açık claude süreci", "idle: open claude processes"), ko["olcum"], "surec", "kosan-olcum", tanim=m.s(*TANIM_BOSTA)),
-        _kutu(m, "<b>%s</b>" % GIZLI, ("öteki hesabın işi: dökümü okunamaz (izin), yalnız süreci sayılır", "the other account's work: its transcripts cannot be read (permission), only its processes are counted"),
+        _kutu(m, "<b>%s</b>" % m.s("ölçülmedi", "not measured"), ("öteki hesabın işi: dökümü okunamaz (izin), yalnız süreci sayılır", "the other account's work: its transcripts cannot be read (permission), only its processes are counted"),
               ko["olcum"], "surec", "kosan-olcum", ek='<span class="pt-ek">' + m.s("süreç: ", "processes: ") + '<span data-canli="oteki-hesap">%s</span></span>'
               % (str(oh) if oh is not None else GIZLI)),
         _kutu(m, _canli_b("arac-bugun", sayi(nb["arac_bugun"])), None, nb["gonderim"], "dokum_bugun", "arac-olcum",
@@ -366,7 +373,9 @@ def kart(m, r, olcum, sebep_say, igneler=()):
           + m.s("%d iş fişi · %d döküm · %d sonuç raporu · defterde %d satır" % (ki["fis"], ki["dokum"], ki["sonuc"], ki["defter"]),
                 "%d work orders · %d transcripts · %d result reports · %d ledger lines" % (ki["fis"], ki["dokum"], ki["sonuc"], ki["defter"]))
           + "<small>" + m.s("ölçüm %s" % saat(olcum), "measured %s" % saat(olcum, True)) + "</small>")
-    log = ('<a href="%s">' % r["log"] + m.s("koşu günlüğü · %d koşu" % ko["toplam"], "run log · %d runs" % ko["toplam"]) + "</a> · "
+    gunluk = m.s("koşu günlüğü · %d koşu" % ko["toplam"], "run log · %d runs" % ko["toplam"])
+    # X K10 (fabrika 4 Eki, kur_pb_v2_site.YAYINDAN_CEKILEN): yayından çekilen günlüğe bağ verilmez, metin kalır
+    log = ((gunluk if r["log"].rstrip("/") in _cekilen() else '<a href="%s">' % r["log"] + gunluk + "</a>") + " · "
            '<a href="%s">' % r["kosular"] + m.s("ham kayıt (JSON)", "raw record (JSON)") + "</a>")
     # Sonraki adım, "ne ölçtü"nün geçmiş satırında adı geçen sonuç raporundan gelir (kalici.py topla: gson → siradaki).
     olc_k = r["ne_olctu"].get("kaynak") or {}
@@ -386,6 +395,15 @@ def _n(x):
     return str(x) if isinstance(x, int) else GIZLI
 
 
+# Onarım 1 B29 (4 Eki, METIN-SONUC §5 c-10): basılı görüntü "Şu an" demez; başlık ölçüm anını söyler, "şu an" ancak canlı nabızla (canli.js).
+AY_TAM = [None, "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+AY_EN_TAM = [None, "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+def olcum_basligi(ms, robot_sayisi):
+    t = dt.datetime.fromtimestamp(ms / 1000, dt.timezone(dt.timedelta(hours=3)))
+    return ("%d %s %d, %s ölçümü: o an koşan işler ve %d kalıcı robot" % (t.day, AY_TAM[t.month], t.year, t.strftime("%H:%M"), robot_sayisi),
+            "%s %d, %d, %s measurement: jobs running at that moment and %d permanent robots" % (AY_EN_TAM[t.month], t.day, t.year, t.strftime("%H:%M"), robot_sayisi))
+
+
 def bolum(m, v, k, kim, igneler=()):
     """/robots bölümü (kadro tepesinin hemen altında): canlı pano + 18 kalıcı robot kartı. Kapılardan geçmezse SayfaDurdu."""
     kl = v["kalici"]
@@ -393,8 +411,7 @@ def bolum(m, v, k, kim, igneler=()):
     kartlar = "".join(kart(m, r, kl["olcum"], sebep, igneler) for r in kl["robotlar"])
     iz = [i for i in IZ if i in kim]
     h = ('<section class="bolum" id="%s" data-canli-durum="basili">' % KOK_ID   # canli.js bu özniteliği kök öğede tazeler
-         + '<h2 class="gozetim">' + m.s("Şu an: koşan işler ve %d kalıcı robot" % kl["robot_sayisi"],
-                                         "Right now: running jobs and %d permanent robots" % kl["robot_sayisi"]) + "</h2>"
+         + '<h2 class="gozetim">' + m.s(*olcum_basligi(v["pano"]["nabiz"]["gonderim"], kl["robot_sayisi"])) + "</h2>"
          + '<p class="duz">' + m.s(
              "Bu bölümün her sayısının yanında ne zaman ölçüldüğü ve nereden sayıldığı yazar. Sayfa basıldığı anın görüntüsünü taşır; "
              "tarayıcıda canlı akış bağlanırsa sayılar 1 sn'de bir tazelenir ve gecikme ölçülerek yazılır. Akış bağlı değilse “canlı” "
@@ -573,6 +590,25 @@ def robot_sayisi_maske(metin):
     return metin, len(aralik)
 
 
+# İş ortağı/işletme SAYISI da günlükte yalnız kaynaklı basılır (sayi_iddia_kapisi: "<sayı> müşteri|işletme|client|customer|business"
+# kaynaksızsa RET). Fiş başlığı kaynak değildir: "11 müşterinin her biri…" (28-OLAY O96, 2 Eki) /robots/moneyin/log'da RET 1 verdi.
+# Sayı + niteleyici + ad birlikte ████ olur (cümle sayısız kalır; "müşteri" sözcüğü de gider: hafıza musteri-kelimesi-yok).
+_ORTAK_SAYI = re.compile(r"(?<![\w.,/:#§-])(?:\d{1,3}(?:[.,]\d{3})+|\d+|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|two|three|four|five|"
+                         r"six|seven|eight|nine|ten)[ \t\xa0]+(?:(?:dis|aktif|odeyen|gercek|yeni|farkli|is)[ \t\xa0]+)?"
+                         r"(?:musteri|isletme|ortag|client|customer|business)\w*")
+
+
+def ortak_sayisi_maske(metin):
+    """Başlıktaki rakamlı ya da yazıyla iş ortağı/işletme sayısı ("11 müşterinin", "iki müşteri", "9 iş ortağı") → ████.
+    Katlanmış metinde aranır (E.katla uzunluk korur), konumlar özgün metne uygulanır. "Business Mastery" gibi ad sayısız: dokunulmaz."""
+    if not metin:
+        return metin, 0
+    aralik = [x.span() for x in _ORTAK_SAYI.finditer(_hizali(metin))]
+    for a, b in sorted(aralik, reverse=True):
+        metin = metin[:a] + GIZLI + metin[b:]
+    return metin, len(aralik)
+
+
 def kosu_html(m, x, sebep_say, igneler=(), gomulu=False):
     baslik, n = yayin(x["baslik"]) if x.get("baslik") else (None, 0)
     # 5 Eki (#139 4. tur ◐, şef da92227b): başlıkta alt dize maskesi (igne_maske + günlüğün bütün iğneleri) 8/8 sıradan kelimeyi
@@ -583,6 +619,8 @@ def kosu_html(m, x, sebep_say, igneler=(), gomulu=False):
     else:
         n2 = 0
     baslik, n3 = robot_sayisi_maske(baslik)
+    baslik, n4 = ortak_sayisi_maske(baslik)
+    sebep_say["ortak_sayisi"] = sebep_say.get("ortak_sayisi", 0) + n4
     sebep_say["robot_sayisi"] = sebep_say.get("robot_sayisi", 0) + n3
     sebep_say["yayin"] = sebep_say.get("yayin", 0) + n
     sebep_say["igne"] = sebep_say.get("igne", 0) + n2
@@ -675,7 +713,8 @@ def _log_metin_kapisi(ad, doc, m):
     if "—" in metin:
         raise SayfaDurdu("kalici günlük %s: em dash. BASILMADI" % ad)
     govde = doc.split('<main class="sayfa">', 1)[-1].split("</main>", 1)[0]
-    izinli = {"/", "/robots", "/kvkk", "/iletisim", "/robots/%s/kosular.json" % ad, "/robots#robot-%s" % ad}
+    govde = re.sub(r"<header\b.*?</header>", "", govde, flags=re.S)   # tek tam: ortak site menüsü (R2 · GEO · The Run Keyboard) sayfa metni değil
+    izinli = {"/", "/app", "/robots", "/kvkk", "/iletisim", "/robots/%s/kosular.json" % ad, "/robots#robot-%s" % ad}   # /app: R2 menü girişi (kur_ortak giris)
     dis = [h for h in re.findall(r'href="([^"]*)"', govde) if h not in izinli]
     if dis:
         raise SayfaDurdu("kalici günlük %s: izinsiz bağlantı: %s. BASILMADI" % (ad, dis[0][:40]))
@@ -723,7 +762,7 @@ def log_sayfasi(v, rob):
         {"@type": "ListItem", "position": 1, "name": "Recla", "item": SITE_KOK + "/"},
         {"@type": "ListItem", "position": 2, "name": "Robotlar", "item": SITE_KOK + "/robots"},
         {"@type": "ListItem", "position": 3, "name": rob["ad"], "item": url}]}
-    doc = (O.meta(url, "index,follow", esc(title), esc(desc), esc(title)) + O.kafa(esc(title), esc(desc), L.LOG_CSS + LOG_EK_CSS)
+    doc = (O.meta(url, "noindex" if "/robots/%s/log" % ad in _cekilen() else "index,follow", esc(title), esc(desc), esc(title)) + O.kafa(esc(title), esc(desc), L.LOG_CSS + LOG_EK_CSS)
            + O.ld(sayfa=sayfa_dugumu, ekstra=[iz_ld]) + "</head><body>" + O.JS_ISARET + O.dil_ui()
            + '<main class="sayfa">' + O.ust(m) + iz + govde + "</main>"
            + O.kuyruk(m, "", canli=False, kutu=False) + "</body></html>")
@@ -734,6 +773,13 @@ def log_sayfasi(v, rob):
     if doc.count("<h1") != 1:
         raise SayfaDurdu("kalici günlük %s: h1 sayısı %d. BASILMADI" % (ad, doc.count("<h1")))
     return doc
+
+
+def _cekilen():
+    """X K10 yayından çekilen adresler (tek kaynak: tools/kur/kur_pb_v2_site.py YAYINDAN_CEKILEN)."""
+    sys.path.insert(0, str(DEPO / "tools" / "kur"))
+    import kur_pb_v2_site as _p
+    return _p.YAYINDAN_CEKILEN
 
 
 def kur_log_adlari():
@@ -749,7 +795,9 @@ def bas_loglar(depo=None, yaz=True):
     hazir = [(r["yol"], log_sayfasi(v, r)) for r in v["kalici"]["robotlar"] if r["yol"] not in ortak]
     if yaz:
         for ad, doc in hazir:
-            y = pathlib.Path(v["depo"]) / "robots" / ad / "log" / "index.html"
+            rel = "robots/%s/log/index.html" % ad
+            # KA22: depo kökünde eski günlük sayfası old/ (canlı magician sayfası site_log.py ile bu basımdan beslenir; ezilmez)
+            y = K22.yol(pathlib.Path(v["depo"]), rel) if pathlib.Path(v["depo"]).resolve() == pathlib.Path(DEPO).resolve() else pathlib.Path(v["depo"]) / rel
             y.parent.mkdir(parents=True, exist_ok=True)
             y.write_text(doc, encoding="utf-8")
             print("%-36s %8d bayt · koşu %3d" % ("robots/%s/log/index.html" % ad, len(doc), doc.count('<details class="kkosu"')))

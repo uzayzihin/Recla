@@ -1,0 +1,27 @@
+{
+  "kod": "zincir-onizleme",
+  "sayfalar": [
+    {
+      "yol": "/zincir",
+      "baslik": "Zincir · üç site, bugün ve yeni hâli",
+      "ust_menu": true,
+      "app_menu": true,
+      "sitemap": false,
+      "menu_adi": "Zincir",
+      "menu_alti": [
+        "/zincir/pcssoft",
+        "/zincir/cryptohighway",
+        "/zincir/uzayzihin"
+      ]
+    }
+  ],
+  "rewrite": [],
+  "baglar": {
+    "/zincir/pcssoft": "e-pcssoft işçisi üretir; bu sayfa 'Yeni hâlini aç' ve alt gezinmede bağlar",
+    "/zincir/cryptohighway": "e-cryptohighway işçisi üretir; aynı",
+    "/zincir/uzayzihin": "e-uzayzihin işçisi üretir; aynı",
+    "/zincir/uzayzihin/hikaye": "e-uzayzihin işçisi üretir (beklenen yol; hikâye sayfası başka yolda olursa birleştirici bu bağı düzeltir)"
+  },
+  "not": "Statik dosya: zincir/index.html + zincir/gorsel/*.jpg|png (cleanUrls ile /zincir açılır; rewrite gerekmez). Bekleyen sayfa: sitemap'e girmez (E-ADIMI madde 6, K1481), sayfada noindex. Üst menüde ve /app yan menüsünde 'Zincir' altında üç site (E9 d). Sayfanın kendi başlığında yalnız ana sayfa + /app bağı var; ortak üst menü birleştiricide.",
+  "ortak_katman": "Sayfa ortak blokları taşımıyor: kur_beyin_her_yer.py / kur_birlesik.sayfalar() bütün *.html'yi gezdiği için birleştirici basımında <head>'e rc-proto bloğu (PPB, şerit betiği, Recla Beyni katmanı) kendiliğinden girer. Sayfa <html data-zemin=\"duz\"> ve pb2 jeton adlarını (--zemin --kart --murekkep --soluk --cizgi --cip) kullanıyor; basımdan sonra 375/1280 açık/koyu renk ve taşma yeniden ölçülmeli (test/kanit/zincir-onizleme/olc.mjs)."
+}

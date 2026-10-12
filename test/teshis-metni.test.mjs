@@ -18,9 +18,10 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ucretsizSorunlari } from './zincir-vaka.test.mjs';
+import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, k22Yeni(f)), 'utf8');
 const KAYNAK = oku('tools/kur/teshis_metin.py');
 const TR = KAYNAK.match(/^TESHIS_TR = "(.*)"$/m)[1];
 const EN = KAYNAK.match(/^TESHIS_EN = "(.*)"$/m)[1];
@@ -42,7 +43,8 @@ function taranan(f) {
 
 // Teşhisin anlatıldığı ve ücret sözünün geçtiği sayfalar: [dosya, görünür TR en az, sözlükte EN var mı]
 export const SAYFALAR = [
-  ['index.html', 2, true],                                   // adım 1 kartı + SSS "Ne kadar tutar?"
+  ['index.html', 1, true],                                   // KA22: "Müşteri Kaçağı Teşhisi" kartı (eski adım 1 kartı)
+  ['sss/index.html', 1, true],                               // KA22: ana sayfanın SSS'i /sss'e taşındı ("Ne kadar tutar?")
   ['randevu.html', 1, false],                                // dürüstlük satırı (sayfa yalnız TR)
   ['hakkimizda.html', 1, false],                             // "Ne satıyor"
   ['yatirimci.html', 1, true],                               // gelir modeli · Teşhis satırı
@@ -65,12 +67,12 @@ export function yasakSozler(ad, ham) {
     .map((m) => `${ad}: ${m[0]}`);
 }
 const KAPSAM = [...new Set([...SAYFALAR.map(([f]) => f), 'llms.txt', 'cevaplar.html', 'kosullar.html', 'isletme-test.html',
-  ...readdirSync(path.join(KOK, 'cevap')).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`),
-  'vaka/index.html', ...readdirSync(path.join(KOK, 'vaka'), { withFileTypes: true }).filter((d) => d.isDirectory())
-    .map((d) => `vaka/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, f))),
+  ...readdirSync(path.join(KOK, k22Yeni('cevap'))).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`),
+  'vaka/index.html', ...readdirSync(path.join(KOK, k22Yeni('vaka')), { withFileTypes: true }).filter((d) => d.isDirectory())
+    .map((d) => `vaka/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, k22Yeni(f)))),
   // Denetçi #122 E1 (29 Eyl 22:4x): /p/recla "ilk proje bu yüzden ücretsiz" taşıyordu, kapsamda değildi.
-  ...readdirSync(path.join(KOK, 'p'), { withFileTypes: true }).filter((d) => d.isDirectory())
-    .map((d) => `p/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, f))),
+  ...readdirSync(path.join(KOK, k22Yeni('p')), { withFileTypes: true }).filter((d) => d.isDirectory())
+    .map((d) => `p/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, k22Yeni(f)))),
   'n8n-workflows/isletme-tanisi.json', 'n8n-workflows/teshis-formu.json', 'tools/kur/kutu.js', 'tools/kur/canli2.js'])];
 
 export function cumleSorunlari(ad, ham, enAz, en) {
@@ -78,7 +80,7 @@ export function cumleSorunlari(ad, ham, enAz, en) {
   const g = gorunur(ham);
   const n = g.split(TR).length - 1;
   if (n < enAz) s.push(`${ad}: görünür metinde teşhis cümlesi ${n} (en az ${enAz})`);
-  if (en && !coz(ham).includes(EN)) s.push(`${ad}: EN sözlükte teşhis cümlesi yok`);
+  if (en && !coz(ham + '\n' + k22Dil(ham)).includes(EN)) s.push(`${ad}: EN sözlükte teşhis cümlesi yok`);   // KA22: sözlük /_dil/ dosyasında
   return s;
 }
 
@@ -106,7 +108,8 @@ test('1 · teşhis aracı (n8n Doğrula düğümü + /yatirimci örnekleri) cüm
   assert.equal(ctx.PAKET.ad, 'On beş dakika');
   assert.ok(!/\$/.test(JSON.stringify(ctx.PAKET)), 'pakette rakam');
   assert.deepEqual(yasakSozler('n8n Doğrula PAKET', JSON.stringify(ctx.PAKET) + ctx.CITA_GEREKCE.metin), []);
-  const ornek = JSON.parse(coz(oku('yatirimci.html').match(/data-ornek="([^"]*)"/)[1]));
+  // KA22: teşhis örnek bileşeni (data-ornek) yalnız eski /yatirimci'de (arşiv old/yatirimci.html); yeni sayfada bu bileşen yok → eşleme tablosu
+  const ornek = JSON.parse(coz(readFileSync(path.join(KOK, k22Eski('yatirimci.html')), 'utf8').match(/data-ornek="([^"]*)"/)[1]));
   assert.equal(ornek.length, 3);
   for (const o of ornek) assert.equal(o.paket.ucret + '.', TR, `/yatirimci örneği ${o.isletme}: paket teşhis cümlesi değil`);
 });
@@ -148,9 +151,9 @@ test('2 · kırmızı örnekler: yasak söz, eksik cümle, eski paket geri gelir
   assert.equal(yasakSozler('index.html', `<p>${TR}</p><p>${EN}</p>`).length, 0);
   // eksik ya da değişmiş cümle
   const index = oku('index.html');
-  assert.deepEqual(cumleSorunlari('index.html', index, 2, true), []);
-  assert.equal(cumleSorunlari('index.html', index.replaceAll(TR, TR.replace('Başlangıç ya da ', '')), 2, true).length, 1);
-  assert.equal(cumleSorunlari('randevu.html', oku('randevu.html').replace(TR, ''), 1, false).length, 1);
+  assert.deepEqual(cumleSorunlari('index.html', index, 1, true), []);   // KA22: ana sayfada 1 (SSS /sss'te)
+  assert.equal(cumleSorunlari('index.html', index.replaceAll(TR, TR.replace('Başlangıç ya da ', '')), 1, true).length, 1);
+  assert.equal(cumleSorunlari('randevu.html', oku('randevu.html').replaceAll(TR, ''), 1, false).length, 1);   // tek tam: EN katmanı cümleyi data-tr niteliğinde de taşır
   // zincir-vaka kapısı eski paketi artık istisna saymıyor (#120 SONUC K1 satırı kalktı)
   assert.equal(ucretsizSorunlari('yatirimci.html', '{"paket": {"ad": "Pilot", "ucret": "ücretsiz, yalnız ilk vaka için; karşılığı vaka izni"}}').length, 1);
   assert.equal(ucretsizSorunlari('randevu.html', `<p>${TR}</p>`).length, 0);
@@ -158,7 +161,7 @@ test('2 · kırmızı örnekler: yasak söz, eksik cümle, eski paket geri gelir
 });
 
 test('araç: teshis_metin --sina yeşil, --say sorun 0 (cevap kaynağı ve basılı sayfa)', () => {
-  const py = (a) => spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'teshis_metin.py'), a], { cwd: KOK, encoding: 'utf8' });
+  const py = (a) => spawnSync('python3', [path.join(KOK, k22Yeni('tools'), 'kur', 'teshis_metin.py'), a], { cwd: KOK, encoding: 'utf8' });
   const s = py('--sina');
   assert.equal(s.status, 0, s.stdout + s.stderr);
   assert.match(s.stdout, /hata 0/);

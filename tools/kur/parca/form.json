@@ -1,0 +1,24 @@
+{
+ "kod": "form",
+ "sayfalar": [
+  {"yol": "/teshis/takip", "baslik": "Formdan sonra ne olur", "ust_menu": true, "app_menu": true, "sitemap": false},
+  {"yol": "/teshis/tesekkur", "baslik": "Teşhis isteğin alındı", "ust_menu": false, "app_menu": false, "sitemap": false}
+ ],
+ "rewrite": [
+  {"source": "/teshis/tesekkur", "destination": "/teshis/tesekkur/index.html"},
+  {"source": "/teshis/takip", "destination": "/teshis/takip/index.html"}
+ ],
+ "ana_sayfa_betigi": {
+  "dosya": "index.html",
+  "ekle": "<script src=\"/teshis/prototip-form.js\" defer></script>",
+  "yer": "</body> öncesi",
+  "neden": "prototipte teşhis formu gönderim YAPMAZ (fetch /api/teshis kilitli, istek 0); geçerli gönderim /teshis/tesekkur'a geçer. Ölçüm: Robotlar/site/cikti/20261002-e-form/olcum.json akis"
+ },
+ "canliya_gecis": [
+  "teshis/prototip-form.js ana sayfadan ÇIKARILIR",
+  "index.html form betiği: /api/teshis success → sessionStorage 'rc-teshis-prototip' = {ad, isletme, tel (görünen biçim), eposta: bool} → location.assign('/teshis/tesekkur') (bugünkü satır içi [data-onay] yerine)",
+  "iki sayfadaki [data-prototip-notu] paragrafı kaldırılır (kur_form.py NOT)",
+  "canlı n8n Teşhis Formu 0SgKbBZQaEXdBNl9 onay e-postası metninde 'müşterinin' → 'alıcının' (kelime kararı; /teshis/takip örneği 'alıcı' yazıyor)"
+ ],
+ "not": "Teşekkür sayfası menüye girmez (formdan sonra açılır); menüdeki /teshis/takip sayfasından 'Teşekkür ekranı →' ile 1 tıkta açılır. İki sayfa noindex, sitemap'e girmez (E-ADIMI madde 6, K1481). vercel.json /teshis ve /teshis/ yönlendirmeleri alt yolları etkilemez (yalnız tam eşleşme). Ortak başlık katmanının 5 pb2 jetonu (menü düğmesi #303030/#3A3A39, saf siyah gölge, perde, seçili) ve .pb2-kart iç gölgesi bu iki sayfada PPB'ye bağlandı; aynı izin dışı renkler /iletisim'de de ölçüldü, ortak katman onarımı birleştiricinin."
+}
