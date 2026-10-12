@@ -3,7 +3,7 @@
 //   1 · vercel.json: /app → gerçek uygulama (app/uygulama/index.html, giriş ekranı + girişli kabuk); prototipin doğrudan adresi /app'e döner
 //   2 · /app'e sunulan dosyada iş ortağı adı (CryptoHighway) · iç kimlik (KPnYjr42) · ders sayısı (müfredat) 0; kurucu adı yalnız ayarlar
 //       ekranındaki imza örneğinde (placeholder, girişli); "MONEY IN engine" kurucu bekliyor KB17
-//   3 · logo iç kimliği: şef sorusunda (kullanıcı 3 Eki tek logo kararı) — aşağıdaki nota bak
+//   3 · logo iç kimliği kalır (şef 12 Eki · kullanıcı 3 Eki tek logo kararı)
 //   4 · Recla Beyni katmanı veri okunamazsa ekrana hata kodu ("kayıt okunamadı (404)") basmaz; hata konsola (console.warn) gider
 // Girişsiz görünüm 390 px yerel tarayıcıda ölçüldü (plan-anlik/20261012-KA22-PR/gorsel/AS-*). Girişli görüntü ████ (gerçek giriş gerekir).
 //   node --test test/app-girissiz.test.mjs
@@ -54,8 +54,8 @@ test('2 · /app\'e sunulan dosyada iş ortağı adı · iç kimlik · ders sayı
   assert.deepEqual(kurucuAyikla('KB17', girissizIz(oku(hedef), hedef)), []);
 });
 
-// 3 · logodaki "KPnYjr42": DKS §AS3 "kalkar" ↔ kullanıcı 3 Eki tek logo kararı (test/app-v2.test.mjs:77-81, marka/logo-ana bayt eşit) → şefe soruldu;
-//     hüküm gelene kadar logo değişmez (kampüs adları §AP emsali). logoIz kırmızı örnekte durur.
+// 3 · logodaki "KPnYjr42" KALIR (şef 12 Eki: kullanıcının 3 Eki tek logo kararının parçası, §AP emsali; test/app-v2.test.mjs:77-81).
+//     §AS3 yalnız prototipteki "müfredat 191 · 1.203 kayıt" satırı içindi: o ekran /app'e artık sunulmaz (madde 1-2).
 
 test('4 · Recla Beyni katmanı hata kodunu ekrana basmaz, konsola yazar (kaynak + basılı)', () => {
   for (const f of ['tools/kur/beyin_katman.src.js', 'prototip/beyin-katman.js']) assert.deepEqual(beyinIz(oku(f)), { kod: 0, log: 2 }, f);

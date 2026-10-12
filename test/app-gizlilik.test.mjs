@@ -3,21 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdtempSync, statSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const K = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SAYFA = ['app/index.html', 'app/moduller/index.html', 'app/hesaplar/index.html', 'app/mentor/index.html'];
-// Rakamsız kaynak kimlikleri (gizlilik.py --kirmizi örnekleri) ders haritasından gelir; gizlilik.py haritayı kendi klasörünün
-// üstlerinde arar. Depo dışında duran harita ayrık kopyada yoksa o sınama atlanır (nedeniyle), varsa aynen koşar.
-const HARITA_ALT = join('Bilinc', 'orkestra', 'ders-haritasi');
-const haritaBul = () => {
-  for (let d = realpathSync(join(K, 'tools', 'kur')); ; d = dirname(d)) {
-    try { if (statSync(join(d, HARITA_ALT)).isDirectory()) return join(d, HARITA_ALT); } catch { /* bu klasörde yok */ }
-    if (dirname(d) === d) return null;
-  }
-};
+// KA22 · denetçi #162 B6: rakamsız ders kimlikleri depoda (tools/kur/gizlilik-rakamsiz-kimlik.json, B1) → kırmızı örnek her kopyada koşar, atlama yok
 const sina = (...f) => spawnSync('python3', [join(K, 'tools/kur/gizlilik.py'), '--sina', ...f], { cwd: K, encoding: 'utf8' });
 
 test('yeşil: yayına giden /app sayfalarında iz 0', () => {
@@ -26,8 +18,7 @@ test('yeşil: yayına giden /app sayfalarında iz 0', () => {
   assert.match(r.stdout, /kalan iz 0/);
 });
 
-test('kırmızı: her desen yakalanır ve süzgeç kodu bozmadan yalnız yorumu siler', (t) => {
-  if (!haritaBul()) { t.skip(`ders haritası bu kopyada yok: ${join(realpathSync(K), HARITA_ALT)} (ve üst klasörlerde ${HARITA_ALT})`); return; }
+test('kırmızı: her desen yakalanır ve süzgeç kodu bozmadan yalnız yorumu siler', () => {
   const out = execFileSync('python3', [join(K, 'tools/kur/gizlilik.py'), '--kirmizi'], { cwd: K, encoding: 'utf8' });
   assert.doesNotMatch(out, /KAÇTI|^✗/m);
 });
