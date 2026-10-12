@@ -68,7 +68,7 @@ def ld(h, loc, lm):
     t = html.unescape(re.search(r"<title>([^<]*)</title>", h).group(1))
     lang = re.search(r'<html[^>]*\blang="(tr|en)"', h).group(1)
     sayfa = {"@type": "WebPage", "@id": loc + "#sayfa", "url": loc, "name": t, "description": _meta(h, "description") or "",
-             "inLanguage": lang, "isPartOf": {"@id": SITE + "/#site"}, "about": {"@id": SITE + "/#kurum"}, "dateModified": lm}
+             "inLanguage": lang, "isPartOf": {"@id": SITE + "/#site"}, "about": {"@id": SITE + "/#marka"}, "dateModified": lm}
     g = {"@context": "https://schema.org", "@graph": _ortak() + [sayfa]}
     j = json.dumps(g, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     i = h.index("</head>")
