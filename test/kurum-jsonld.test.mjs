@@ -28,13 +28,13 @@ const SAYFALAR = ['index.html', 'yatirimci.html', 'robots.html', 'hakkimizda.htm
 const ISTISNA = {};
 // knowsAbout → [sayfa, sitede görünen cümle]. Değer yalnız cümlesi görünür metinde varsa geçer.
 const KAYNAK = {
-  // F5 kelime haritası (tools/kur/kur_kelime.py:5-9, AD-TABLOSU-SONUC): müşteri → alıcı/aday; anahtar ve cümle kur_kelime.donustur ile çevrildi
-  'Alıcı kaçağı teşhisi': ['index.html', 'Alıcı kaçağı teşhisi: on beş dakikalık görüşme.'],   // tek tam: CTA #130 'ücretsiz teşhisi al' oldu; aynı hizmetin görünür cümlesi
-  'Tek proje kurulumu': ['index.html', 'Parayı getiren tek proje kurulur'],
-  'Aday bulma': ['index.html', 'Abonelikte teşhis, kurulum ve aday bulma ay ay sürer.'],
-  'Alıcı bulma': ['robots.html', 'Alıcı bulma robotu'],   // tek tam: kur_ortak.KNOWS_ABOUT 'Alıcı bulma' (canlı tabanlı /robots kartı)
-  'Lead makinesi: doğrulanmış karar verici listesi': ['robots.html', 'Lead makinesi kurulu Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir.'],
-  'Yapay zekâ görünürlüğü teşhisi': ['robots.html', 'Yapay zekâ görünürlüğü teşhisi kurulu İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer'],
+  // KA22 · DKS §AK1 (12 Eki): değer değer, magician sayfada GÖRÜNEN onaylı terim (tools/kur/ka22_kurum.py ESLE · kur_ortak.KNOWS_ABOUT).
+  // Kural aynı (kaynak cümle görünür metinde birebir), kaynak yeni sayfa: main'in /robots kartları magician'da /robots/sistemler ve /robots/kadro'da.
+  'Müşteri kaçağı teşhisi': ['index.html', 'Müşteri Kaçağı Teşhisi'],   // ana sayfa "Nasıl başlanır" kartı başlığı
+  'Otuz günlük ilk proje': ['index.html', 'Otuz Günlük İlk Proje Parayı getiren tek proje'],   // ana sayfa kartı (önceki "Tek proje kurulumu")
+  'Müşteri bulma': ['robots/kadro.html', 'Müşteri bulma robotu kurulu'],   // önceki "Alıcı bulma"
+  'Lead makinesi: doğrulanmış karar verici listesi': ['robots/sistemler.html', 'Lead makinesi kurulu Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir.'],
+  'Yapay zekâ görünürlüğü teşhisi': ['robots/sistemler.html', 'Yapay zekâ görünürlüğü teşhisi kurulu İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer'],
 };
 
 const VARLIK = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -84,10 +84,12 @@ export function sorunlar(ad, html, gorunen = {}) {
   if (ig(o.sameAs)) s.push(`${ad}: Recla'nın Instagram hesabı şirkete yazılmış`);
   if (!li(o.sameAs)) s.push(`${ad}: şirketin LinkedIn hesabı #kurum'da yok`);
   if (b && (li(b.sameAs) || !ig(b.sameAs))) s.push(`${ad}: marka hesabı yanlış (Instagram markanın, LinkedIn şirketin)`);
-  // 29 Eyl (Bağlantı robotu): X @ReclaStrategic markanın hesabıdır; şirkete yazılmaz, markada eksik olmaz.
+  // 29 Eyl (Bağlantı robotu): X @ReclaStrategic markanın hesabıdır; şirkete yazılmaz. KA22 · DKS §AK3 (12 Eki): #marka sameAs'e ancak
+  // ayrı salt okur ölçüm (7bfa4419) geçerse girer; o zamana dek "markada eksik olmaz" koşulu yok (main d80dbc77 testi ile aynı).
   const xh = (x) => (x || []).some((u) => /x\.com\/ReclaStrategic/.test(u));
   if (xh(o.sameAs)) s.push(`${ad}: Recla'nın X hesabı şirkete yazılmış`);
-  if (b && !xh(b.sameAs)) s.push(`${ad}: markanın X hesabı (@ReclaStrategic) #marka sameAs'te yok`);
+  // AK2: sayfada tek kurum beyanı; #marka yalnız #kurum içindeki Brand.
+  if (dugum.some((n) => n['@id'] === MARKA && n['@type'] !== 'Brand')) s.push(`${ad}: #marka Brand değil (ayrı kurum beyanı)`);
   if (dugum.some((n) => n['@type'] === 'Organization' && n.name === 'Recla')) s.push(`${ad}: "Recla" adlı Organization düğümü var`);
   for (const k of o.knowsAbout || []) {
     const kaynak = KAYNAK[k];
@@ -109,8 +111,7 @@ export function sorunlar(ad, html, gorunen = {}) {
 }
 
 const oku = (f) => readFileSync(path.join(KOK, k22Yeni(f)), 'utf8');
-const GORUNEN = { 'index.html': gorunur(oku('index.html')), 'robots.html': gorunur(oku('robots.html')),
-  'cevap/musteri-kacagi-teshisi.html': gorunur(oku('cevap/musteri-kacagi-teshisi.html')) };
+const GORUNEN = Object.fromEntries([...new Set(Object.values(KAYNAK).map((k) => k[0]))].map((f) => [f, gorunur(oku(f))]));
 
 test('her sayfada #kurum = PCS Yazılım (Organization), içinde #marka = Recla (Brand); başvurular çözülür', () => {
   const eksik = SAYFALAR.filter((f) => !existsSync(path.join(KOK, k22Yeni(f))));
@@ -160,12 +161,15 @@ test('kırmızı: #kurum logosuz durur (C6 · nbjnnQSi :11 "name, URL, and logo"
   assert.deepEqual(sorunlar('logosuz', sar(ld), GORUNEN), ['logosuz: #kurum logo yok (şirketin kendi logosu https://recla.app/public/pcs-yazilim-logo-150.jpg olmalı)']);
 });
 
-test('kırmızı: X hesabı markadan düşer ya da şirkete yazılırsa durur', () => {
+test('kırmızı: X hesabı şirkete yazılırsa durur', () => {
   const ld = temiz(); const o = kurumu(ld);
-  o.brand.sameAs = o.brand.sameAs.filter((u) => !u.includes('x.com'));
   o.sameAs = [...o.sameAs, 'https://x.com/ReclaStrategic'];
-  const s = sorunlar('x', sar(ld), GORUNEN).join(' | ');
-  for (const beklenen of ['X hesabı şirkete', '#marka sameAs\'te yok']) assert.ok(s.includes(beklenen), `"${beklenen}" yakalanmadı: ${s}`);
+  assert.deepEqual(sorunlar('x', sar(ld), GORUNEN), ["x: Recla'nın X hesabı şirkete yazılmış"]);
+});
+
+test('kırmızı (AK2): ana sayfaya ayrı Organization #marka bloğu (X kalıbı) eklenirse durur', () => {
+  const ayri = { '@context': 'https://schema.org', '@type': 'Organization', '@id': MARKA, name: 'Recla', url: 'https://recla.app/' };
+  assert.deepEqual(sorunlar('iki', sar(ayri) + sar(temiz()), GORUNEN), ['iki: #marka Brand değil (ayrı kurum beyanı)', 'iki: "Recla" adlı Organization düğümü var']);
 });
 
 test('kırmızı: görünür kaynağı olmayan knowsAbout ("Pazarlama teşhisi ve dijital pazarlama kurulumu") durur', () => {
@@ -174,8 +178,8 @@ test('kırmızı: görünür kaynağı olmayan knowsAbout ("Pazarlama teşhisi v
 });
 
 test('kırmızı: kaynak cümlesi görünür metinden düşen knowsAbout durur', () => {
-  const g = { ...GORUNEN, 'robots.html': GORUNEN['robots.html'].replace('Lead makinesi kurulu', 'Lead makinesi inşa ediliyor') };
-  assert.deepEqual(sorunlar('kd', sar(temiz()), g), ['kd: knowsAbout "Lead makinesi: doğrulanmış karar verici listesi" kaynağı robots.html görünür metninde yok']);
+  const g = { ...GORUNEN, 'robots/sistemler.html': GORUNEN['robots/sistemler.html'].replace('Lead makinesi kurulu', 'Lead makinesi inşa ediliyor') };
+  assert.deepEqual(sorunlar('kd', sar(temiz()), g), ['kd: knowsAbout "Lead makinesi: doğrulanmış karar verici listesi" kaynağı robots/sistemler.html görünür metninde yok']);
 });
 
 test('kırmızı: sayfada tanımlı olmayan düğüme başvuru ve bozuk JSON-LD durur', () => {

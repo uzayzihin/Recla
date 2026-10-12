@@ -903,7 +903,8 @@ SOSYAL_X="https://x.com/ReclaStrategic"
 # Hangi hesap kimin (25 Eyl, GEO Teknik robotu · D6): /iletisim'in kendi cümlesi ayırır: "Recla: Instagram: @recla.app" ·
 # "PCS Yazılım kurumsal: LinkedIn" · "Recla’nın ayrı bir LinkedIn sayfası henüz yok". Marka hesabı Brand düğümüne, şirket
 # hesabı Organization düğümüne yazılır; ikisi karışırsa yapay zekâ Recla'yı şirket, PCS Yazılım'ı ürün sanar.
-SOSYAL_MARKA=[SOSYAL[0],SOSYAL_X]
+# KA22 · DKS §AK3 (12 Eki): X sameAs'e ölçüm (7bfa4419) geçene kadar girmez; main d80dbc77 ile aynı. Görünür bağ (SOSYAL_X) ayrı.
+SOSYAL_MARKA=[SOSYAL[0]]
 # 28 Eyl (zincir bağları, şef fişi 20260928-2120 · KARAR 2 plan-anlik/20260928-ders-kararlari-moneyin-oncesi.md): recla.app → pcssoft.org.
 # Şirketin kendi sitesi ölçüldü 28 Eyl 21:2x: pcssoft.org 307 → www.pcssoft.org/tr 200, canonical "https://pcssoft.org/tr", sayfa
 # "Şirketin ürünü: Recla" diyor. Şirket düzeyi olduğu için #kurum sameAs'ına yazılır, marka düğümüne DEĞİL (D6 ayrımı). Görünür satır
@@ -1052,12 +1053,15 @@ def _jsonyaz(veri):
 #   Yapay zekâ görünürlüğü teşhisi ......... /robots "Yapay zekâ görünürlüğü teşhisi · kurulu · İşletmenin yapay zekâ
 #                                            aramalarında anılıp anılmadığını ölçer" (skill: kurulum/skills/geo; satır kurulu
 #                                            olduğu için girdi). "Yapay zekâya kaynak olmak" satırı inşa ediliyor: GİRMEZ.
-KNOWS_ABOUT = ["Alıcı kaçağı teşhisi", "Tek proje kurulumu", "Alıcı bulma",
+# KA22 · DKS §AK1 (12 Eki): değer değer, magician sayfada GÖRÜNEN onaylı terim: / "Müşteri Kaçağı Teşhisi" · / "Otuz Günlük İlk Proje" ·
+# /robots/kadro "Müşteri bulma robotu kurulu" · /robots/sistemler "Lead makinesi kurulu …" · "Yapay zekâ görünürlüğü teşhisi kurulu …"
+# (test/kurum-jsonld.test.mjs KAYNAK; araç tools/kur/ka22_kurum.py). Görünür karşılığı olmayan değer girmez.
+KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Otuz günlük ilk proje", "Müşteri bulma",
                "Lead makinesi: doğrulanmış karar verici listesi", "Yapay zekâ görünürlüğü teşhisi"]
 # Aşama 1 (3 Eki): ana sayfa "müşteri" demiyor (hafıza musteri-kelimesi-yok; COPY-SM 02-TASLAKLAR.md:10-11 "alıcı"); ana sayfanın
 # kurum düğümü kendi görünür adlarını taşır. Kaynak cümleler (ana sayfa): "Alıcı kaçağı teşhisi: on beş dakikalık görüşme." ·
 # "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer." Öteki sayfalar KNOWS_ABOUT'u basmayı sürdürür (adları orada görünür).
-KNOWS_ABOUT_ANA = ["Alıcı kaçağı teşhisi", "Tek proje kurulumu", "Alıcı bulma"] + KNOWS_ABOUT[3:]
+KNOWS_ABOUT_ANA = list(KNOWS_ABOUT)   # §AK1: ana sayfa da aynı görünür terimler
 # D6 · PCS Yazılım ↔ Recla (kullanıcı 25 Eyl: şirket PCS Yazılım Organizasyon Limited Şirketi; Recla onun ürünü ve markası).
 # Kurum düğümü (#kurum) ŞİRKETİ anlatır: tüzel ad, posta adresi, VKN, kuruluş, kurucu, şirket hesabı. Recla bir Brand düğümüdür
 # (#marka): ad, web adresi, logo, marka hesabı. Brand kurum düğümünün İÇİNDE durur, böylece #kurum'u basan her üretici (bas.py ·

@@ -23,7 +23,9 @@ import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // hakkimizda.html (28 Eyl): altyapı listesi "Sunucu: Hetzner Cloud Almanya" yazıyordu (#95 denetçisi, engel değil 1); aynı olgu kapısı.
-const SAYFA = ['kvkk.html', 'gizlilik.html', 'kosullar.html', 'hakkimizda.html'];
+// KA22 · DKS §AL4 (12 Eki): hakkimizda.html adlı EN_AZ → arşiv (test/_arsiv-ka22/hakkimizda-altyapi-ad.test.mjs); doğruluğu
+// test/hakkimizda-altyapi.test.mjs (genel adlarla aynı yer koşulu). Hukuk metinleri (kvkk · gizlilik · kosullar) burada kalır.
+const SAYFA = ['kvkk.html', 'gizlilik.html', 'kosullar.html'];
 
 const katla = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase();
 const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, '').replace(/<style[\s>][\s\S]*?<\/style>/g, '');
@@ -52,7 +54,6 @@ const EN_AZ = {
   'kvkk.html': { Supabase: 1, 'n8n sunucusu': 1, Vercel: 1 },
   'gizlilik.html': { Supabase: 1, 'n8n sunucusu': 1, Vercel: 1 },
   'kosullar.html': {},
-  'hakkimizda.html': { Supabase: 1, 'n8n sunucusu': 1, Vercel: 1 },
 };
 
 // Dönüş: [sorunlar, işleyen başına aday sayısı]

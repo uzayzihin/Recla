@@ -78,11 +78,9 @@ test('/app: vercel.json X-Robots-Tag noindex (K56 üye paneli) → sitemap\'te 0
   assert.ok(!oku('sitemap.xml').includes('<loc>https://recla.app/app</loc>'));
 });
 
-test('hakkimizda: görünür metinde "Hetzner" 0', () => {
-  const k = katla(gorunur(oku('hakkimizda.html')));
-  assert.equal((k.match(/hetzner/g) || []).length, 0);
-  assert.ok(k.includes('aws ec2') && k.includes('frankfurt'), 'sunucu satırı ölçülen yeri (AWS EC2 · Frankfurt) demiyor');
-});
+// KA22 · DKS §AL4 (12 Eki): /hakkimizda ad testi (AWS EC2 · Frankfurt) → test/_arsiv-ka22/hakkimizda-altyapi-ad.test.mjs;
+// doğruluk koşulu test/hakkimizda-altyapi.test.mjs (ESLEME.md).
+
 
 test('kırmızı örnek: eksik adres ve noindex sayfa yakalanır', () => {
   const tam = oku('sitemap.xml');
