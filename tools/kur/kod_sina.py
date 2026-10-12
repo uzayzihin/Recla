@@ -62,10 +62,14 @@ def parcala(desen, m):
 
 def site_metinleri():
     s = set()
-    for f in sorted(glob.glob(str(KOK / "m" / "**" / "index.html"), recursive=True)):
-        if "/m/app/" in f:
+    # KA22 (12 Eki): /m/ sayfaları köke taşındı; site sayfası = ortak katmanı (assets/recla-ortak.css) bağlayan kök sayfa (old/ · m/app hariç)
+    for f in sorted(glob.glob(str(KOK / "**" / "index.html"), recursive=True)):
+        r = Path(f).relative_to(KOK).as_posix()
+        if r.startswith(("old/", "m/app/", "_arsiv/", "node_modules/")):
             continue
         h = Path(f).read_text(encoding="utf-8")
+        if "assets/recla-ortak.css" not in h:
+            continue
         i, j = h.find("<main"), h.rfind("</main>")
         if i < 0:
             continue

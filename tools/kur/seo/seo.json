@@ -38,11 +38,11 @@
    "cevap-yeni (SM · şef 9 Eki)": 5
   },
   "musteri_isareti": [
-   "/m/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/ (en)",
-   "/m/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost/ (en)",
-   "/m/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients/ (en)",
-   "/m/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum/ (tr)",
-   "/m/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises/ (en)"
+   "/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses (en)",
+   "/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost (en)",
+   "/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients (en)",
+   "/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum (tr)",
+   "/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises (en)"
   ],
   "lang_en": 6,
   "title_h1_ortak_yok": [
@@ -94,7 +94,7 @@
    "not": "Meta = kullanıcının kanonik cümlesi birebir (31-RECLA-NEDIR.md:76; döküm 9ee1f5db.jsonl:1052); sayfada geçmiyor ve ağır Türkçe (çürütme N4) → arama sonucunda bu mu sade hali mi, kullanıcıya sorulur. Giriş arkası ekran: noindex kalır [TÜRETİLDİ]. Title↔H1 ortak kelime yok (H1 'Bugün ne yapalım?' uygulama selamı; K1 uygulanmadı)."
   },
   "m/beyin/index.html": {
-   "url": "/m/beyin/",
+   "url": "/beyin",
    "dosya": "m/beyin/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -132,7 +132,7 @@
    "not": ""
   },
   "m/calisan/index.html": {
-   "url": "/m/calisan/",
+   "url": "/calisan",
    "dosya": "m/calisan/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -181,7 +181,7 @@
    "not": "H1 = sayfanın ilk h2'si (sayfanın ortasında, 'Recla'nın sorusu: Paran neden girmiyor?' bloğundan sonra; çürütme Y10). Meta sayfanın üç cümlesi birebir; sayı yok."
   },
   "m/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers/index.html": {
-   "url": "/m/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers/",
+   "url": "/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
    "dosya": "m/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers/index.html",
    "lang": "en",
    "grup": "cevap",
@@ -212,8 +212,8 @@
    "robots": "index",
    "canonical": "https://recla.app/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
    "hreflang": {
-    "en": "/m/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
-    "tr": "/m/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir"
+    "en": "/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
+    "tr": "/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir"
    },
    "uretici": "tools/kur/kur_magician_ek.py",
    "og": {
@@ -228,7 +228,7 @@
    "not": ""
   },
   "m/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/index.html": {
-   "url": "/m/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/",
+   "url": "/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses",
    "dosya": "m/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/index.html",
    "lang": "en",
    "grup": "cevap",
@@ -271,7 +271,7 @@
    "not": ""
   },
   "m/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost/index.html": {
-   "url": "/m/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost/",
+   "url": "/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost",
    "dosya": "m/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost/index.html",
    "lang": "en",
    "grup": "cevap",
@@ -312,7 +312,7 @@
    "not": ""
   },
   "m/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum/index.html": {
-   "url": "/m/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum/",
+   "url": "/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum",
    "dosya": "m/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -355,7 +355,7 @@
    "title_onceki": "ChatGPT'de nasıl görünürüm? Dört yapay zekâ motoru · Recla"
   },
   "m/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim/index.html": {
-   "url": "/m/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim/",
+   "url": "/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim",
    "dosya": "m/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -398,7 +398,7 @@
    "title_onceki": "ChatGPT'de işletmem çıkmıyor, ne yapmalıyım? · Recla"
   },
   "m/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir/index.html": {
-   "url": "/m/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir/",
+   "url": "/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir",
    "dosya": "m/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -429,8 +429,8 @@
    "robots": "index",
    "canonical": "https://recla.app/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir",
    "hreflang": {
-    "en": "/m/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
-    "tr": "/m/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir"
+    "en": "/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
+    "tr": "/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir"
    },
    "uretici": "tools/kur/kur_magician_ek.py",
    "og": {
@@ -445,7 +445,7 @@
    "not": ""
   },
   "m/cevap/geo-araclari-ve-hizmetleri-karsilastirma/index.html": {
-   "url": "/m/cevap/geo-araclari-ve-hizmetleri-karsilastirma/",
+   "url": "/cevap/geo-araclari-ve-hizmetleri-karsilastirma",
    "dosya": "m/cevap/geo-araclari-ve-hizmetleri-karsilastirma/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -487,7 +487,7 @@
    "not": ""
   },
   "m/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar/index.html": {
-   "url": "/m/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar/",
+   "url": "/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar",
    "dosya": "m/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -527,7 +527,7 @@
    "not": ""
   },
   "m/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki/index.html": {
-   "url": "/m/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki/",
+   "url": "/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki",
    "dosya": "m/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -569,7 +569,7 @@
    "not": ""
   },
   "m/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun/index.html": {
-   "url": "/m/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun/",
+   "url": "/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun",
    "dosya": "m/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -610,7 +610,7 @@
    "not": ""
   },
   "m/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients/index.html": {
-   "url": "/m/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients/",
+   "url": "/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients",
    "dosya": "m/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients/index.html",
    "lang": "en",
    "grup": "cevap",
@@ -653,7 +653,7 @@
    "not": ""
   },
   "m/cevap/istanbul-yapay-zeka-ajansi/index.html": {
-   "url": "/m/cevap/istanbul-yapay-zeka-ajansi/",
+   "url": "/cevap/istanbul-yapay-zeka-ajansi",
    "dosya": "m/cevap/istanbul-yapay-zeka-ajansi/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -694,7 +694,7 @@
    "title_onceki": "İstanbul yapay zekâ ajansı: kim var, neye bakmalı · Recla"
   },
   "m/cevap/kucuk-isletmeler-icin-yapay-zeka/index.html": {
-   "url": "/m/cevap/kucuk-isletmeler-icin-yapay-zeka/",
+   "url": "/cevap/kucuk-isletmeler-icin-yapay-zeka",
    "dosya": "m/cevap/kucuk-isletmeler-icin-yapay-zeka/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -735,7 +735,7 @@
    "title_onceki": "Küçük işletmeler için yapay zekâ: nereden başlanır · Recla"
   },
   "m/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo/index.html": {
-   "url": "/m/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo/",
+   "url": "/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo",
    "dosya": "m/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -778,7 +778,7 @@
    "title_onceki": "llms.txt nasıl oluşturulur? Schema, SSS, teknik GEO · Recla"
   },
   "m/cevap/musteri-kacagi-teshisi/index.html": {
-   "url": "/m/cevap/musteri-kacagi-teshisi/",
+   "url": "/cevap/musteri-kacagi-teshisi",
    "dosya": "m/cevap/musteri-kacagi-teshisi/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -819,7 +819,7 @@
    "title_onceki": "Alıcı kaçağı teşhisi: tıklama var, satış yok · Recla"
   },
   "m/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum/index.html": {
-   "url": "/m/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum/",
+   "url": "/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum",
    "dosya": "m/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -865,7 +865,7 @@
    }
   },
   "m/cevap/recla-nedir-kim-kurdu-nasil-calisir/index.html": {
-   "url": "/m/cevap/recla-nedir-kim-kurdu-nasil-calisir/",
+   "url": "/cevap/recla-nedir-kim-kurdu-nasil-calisir",
    "dosya": "m/cevap/recla-nedir-kim-kurdu-nasil-calisir/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -907,7 +907,7 @@
    "not": ""
   },
   "m/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir/index.html": {
-   "url": "/m/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir/",
+   "url": "/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir",
    "dosya": "m/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -949,7 +949,7 @@
    "not": ""
   },
   "m/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend/index.html": {
-   "url": "/m/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend/",
+   "url": "/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend",
    "dosya": "m/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend/index.html",
    "lang": "en",
    "grup": "cevap",
@@ -991,7 +991,7 @@
    "not": ""
   },
   "m/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises/index.html": {
-   "url": "/m/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises/",
+   "url": "/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
    "dosya": "m/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises/index.html",
    "lang": "en",
    "grup": "cevap",
@@ -1020,8 +1020,8 @@
    "robots": "index",
    "canonical": "https://recla.app/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
    "hreflang": {
-    "en": "/m/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
-    "tr": "/m/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi"
+    "en": "/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
+    "tr": "/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi"
    },
    "uretici": "tools/kur/kur_magician_ek.py",
    "og": {
@@ -1036,7 +1036,7 @@
    "not": ""
   },
   "m/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur/index.html": {
-   "url": "/m/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur/",
+   "url": "/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur",
    "dosya": "m/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -1079,7 +1079,7 @@
    "title_onceki": "Yapay zekâ ile satış otomasyonu nasıl kurulur? · Recla"
   },
   "m/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur/index.html": {
-   "url": "/m/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur/",
+   "url": "/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur",
    "dosya": "m/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -1122,7 +1122,7 @@
    "title_onceki": "Yapay zekâ otomasyon ajansı nedir, nasıl kurulur? · Recla"
   },
   "m/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi/index.html": {
-   "url": "/m/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi/",
+   "url": "/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi",
    "dosya": "m/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -1152,8 +1152,8 @@
    "robots": "index",
    "canonical": "https://recla.app/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi",
    "hreflang": {
-    "en": "/m/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
-    "tr": "/m/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi"
+    "en": "/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
+    "tr": "/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi"
    },
    "uretici": "tools/kur/kur_magician_ek.py",
    "og": {
@@ -1168,7 +1168,7 @@
    "not": ""
   },
   "m/cevaplar/index.html": {
-   "url": "/m/cevaplar/",
+   "url": "/cevaplar",
    "dosya": "m/cevaplar/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -1208,7 +1208,7 @@
    "not": ""
   },
   "m/geo/index.html": {
-   "url": "/m/geo/",
+   "url": "/geo",
    "dosya": "m/geo/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -1258,7 +1258,7 @@
    "not": "Sürüm 1'deki canlı meta ('hâlâ inşa ediliyor') ve canlı H1 bu sayfada yok (çürütme S6 · Y9) → H1 sayfanın ilk h2'si, title H1 + sayfanın 'GEO robotu' başlığı, meta sayfanın iki cümlesi birebir. Anahtar kelime 'GEO' title'da; görsel başlık H1'de (K4·K5, öğr.)."
   },
   "m/gizlilik/index.html": {
-   "url": "/m/gizlilik/",
+   "url": "/gizlilik",
    "dosya": "m/gizlilik/index.html",
    "lang": "tr",
    "grup": "hukuk",
@@ -1298,7 +1298,7 @@
    "not": ""
   },
   "m/hakkimizda/index.html": {
-   "url": "/m/hakkimizda/",
+   "url": "/hakkimizda",
    "dosya": "m/hakkimizda/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -1336,7 +1336,7 @@
    "not": ""
   },
   "m/iletisim/index.html": {
-   "url": "/m/iletisim/",
+   "url": "/iletisim",
    "dosya": "m/iletisim/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -1375,7 +1375,7 @@
    "not": "Canlı meta 'şirket adresi' ve 'ölçülmüş sosyal hesaplar' diyordu; prototipte gövdeden adres satırları alt bilgiye taşınmış (f22cc0bc Y2) → sayfanın başlıklarından."
   },
   "m/index.html": {
-   "url": "/m/",
+   "url": "/",
    "dosya": "m/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -1418,7 +1418,7 @@
    "meta_onceki": "Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. İşletme profilini aç, ücretsiz teşhisi başlat."
   },
   "m/kosullar/index.html": {
-   "url": "/m/kosullar/",
+   "url": "/kosullar",
    "dosya": "m/kosullar/index.html",
    "lang": "tr",
    "grup": "hukuk",
@@ -1457,7 +1457,7 @@
    "not": "Canlı meta 'fesih ve uyuşmazlık çözümü' diyordu; prototip sayfada bu başlıklar yok → meta sayfanın 12 başlığından."
   },
   "m/kvkk/index.html": {
-   "url": "/m/kvkk/",
+   "url": "/kvkk",
    "dosya": "m/kvkk/index.html",
    "lang": "tr",
    "grup": "hukuk",
@@ -1496,7 +1496,7 @@
    "not": "Canlı meta 'hukuki sebep' diyordu; prototip sayfada yok → meta sayfanın başlıklarından."
   },
   "m/misyon/index.html": {
-   "url": "/m/misyon/",
+   "url": "/misyon",
    "dosya": "m/misyon/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -1535,7 +1535,7 @@
    "not": "Meta sayfanın cümlesi birebir. Misyon cümlesi kullanıcı kararı bekliyor (NİŞAN-DERİN §7 #8)."
   },
   "m/robots/altyapi/log/index.html": {
-   "url": "/m/robots/altyapi/log/",
+   "url": "/robots/altyapi/log",
    "dosya": "m/robots/altyapi/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -1575,7 +1575,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Altyapı Robotu · 34 koşu, her adımı kayıtlı · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 51 kr, bir hane büyürse 52."
   },
   "m/robots/app/log/index.html": {
-   "url": "/m/robots/app/log/",
+   "url": "/robots/app/log",
    "dosya": "m/robots/app/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -1615,7 +1615,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı '/app Robotu · 30 koşu, koşuları ve adımları · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 51 kr, bir hane büyürse 52."
   },
   "m/robots/araclar-listesi/index.html": {
-   "url": "/m/robots/araclar-listesi/",
+   "url": "/robots/araclar-listesi",
    "dosya": "m/robots/araclar-listesi/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -1651,10 +1651,10 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST]",
-   "not": "Canlı /robots/kadro prototipte ikiye bölünmüş; canlının H1'i ('Robotlar ve araçlar ad ad') bu sayfada → canlı title/meta buraya (tekil kalsın diye /m/robots/kadro yeni metin alır). 'kadro' kelimesi üç sayfada (çürütme Y15): sınır kabul."
+   "not": "Canlı /robots/kadro prototipte ikiye bölünmüş; canlının H1'i ('Robotlar ve araçlar ad ad') bu sayfada → canlı title/meta buraya (tekil kalsın diye /robots/kadro yeni metin alır). 'kadro' kelimesi üç sayfada (çürütme Y15): sınır kabul."
   },
   "m/robots/araclar/index.html": {
-   "url": "/m/robots/araclar/",
+   "url": "/robots/araclar",
    "dosya": "m/robots/araclar/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -1703,7 +1703,7 @@
    "not": "H1 = ilk görünür h2. Sürüm 1 'adı gizli ayrı satırda' diyordu; sayfa 'listede satırı yok, yalnız bu sayıya girer' diyor (çürütme S2) → düzeltildi."
   },
   "m/robots/denetci/log/index.html": {
-   "url": "/m/robots/denetci/log/",
+   "url": "/robots/denetci/log",
    "dosya": "m/robots/denetci/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -1743,7 +1743,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Bağımsız Denetçi · 109 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 52 kr, bir hane büyürse 53."
   },
   "m/robots/devir/log/index.html": {
-   "url": "/m/robots/devir/log/",
+   "url": "/robots/devir/log",
    "dosya": "m/robots/devir/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -1785,7 +1785,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Gündoğumu-Günbatımı Robotu · 8 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 60 kr, bir hane büyürse 61."
   },
   "m/robots/geo/log/index.html": {
-   "url": "/m/robots/geo/log/",
+   "url": "/robots/geo/log",
    "dosya": "m/robots/geo/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -1825,7 +1825,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'GEO/SEO Robotu · 12 koşu, her adımı kayıtlı · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 51 kr, bir hane büyürse 52."
   },
   "m/robots/hareket/index.html": {
-   "url": "/m/robots/hareket/",
+   "url": "/robots/hareket",
    "dosya": "m/robots/hareket/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -1864,7 +1864,7 @@
    "not": "Sayfanın ilk iki cümlesinden birleştirildi."
   },
   "m/robots/hesap/log/index.html": {
-   "url": "/m/robots/hesap/log/",
+   "url": "/robots/hesap/log",
    "dosya": "m/robots/hesap/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -1904,7 +1904,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Hesap ve Giriş Robotu · 10 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 56 kr, bir hane büyürse 57."
   },
   "m/robots/icerik/log/index.html": {
-   "url": "/m/robots/icerik/log/",
+   "url": "/robots/icerik/log",
    "dosya": "m/robots/icerik/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -1944,7 +1944,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'İçerik Robotu · 15 koşu, her adımı kayıtlı · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 50 kr, bir hane büyürse 51."
   },
   "m/robots/index.html": {
-   "url": "/m/robots/",
+   "url": "/robots",
    "dosya": "m/robots/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -1984,7 +1984,7 @@
    "not": "Canlı meta bölünmemiş /robots'tan; iddiaları (diskten sayıldı · kaynak izi · iş ortağı sonucu) artık alt sayfalarda (çürütme S5) → sayfanın H1'i + ilk satırı + h2'si. Sayı yazılmadı (yalnız başlangıç tarihi)."
   },
   "m/robots/kadro/index.html": {
-   "url": "/m/robots/kadro/",
+   "url": "/robots/kadro",
    "dosya": "m/robots/kadro/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -2034,7 +2034,7 @@
    "not": "H1 = ilk görünür h2. Meta sayfanın ilk paragrafından, sayılar çıkarılarak."
   },
   "m/robots/kayit/log/index.html": {
-   "url": "/m/robots/kayit/log/",
+   "url": "/robots/kayit/log",
    "dosya": "m/robots/kayit/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2074,7 +2074,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Kayıt Robotu · 25 koşu, koşuları ve adımları · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 52 kr, bir hane büyürse 53."
   },
   "m/robots/kayitlar/index.html": {
-   "url": "/m/robots/kayitlar/",
+   "url": "/robots/kayitlar",
    "dosya": "m/robots/kayitlar/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -2123,7 +2123,7 @@
    "not": "H1 = ilk görünür h2. Meta'nın ikinci cümlesi sayfanın ilk cümlesi birebir."
   },
   "m/robots/kaynak-izi/log/index.html": {
-   "url": "/m/robots/kaynak-izi/log/",
+   "url": "/robots/kaynak-izi/log",
    "dosya": "m/robots/kaynak-izi/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2163,7 +2163,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Kaynak İzi Robotu · 82 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 52 kr, bir hane büyürse 53."
   },
   "m/robots/kontrol/log/index.html": {
-   "url": "/m/robots/kontrol/log/",
+   "url": "/robots/kontrol/log",
    "dosya": "m/robots/kontrol/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2203,7 +2203,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Kontrol Robotu · 32 koşu, her adımı kayıtlı · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 51 kr, bir hane büyürse 52."
   },
   "m/robots/kurulum/log/index.html": {
-   "url": "/m/robots/kurulum/log/",
+   "url": "/robots/kurulum/log",
    "dosya": "m/robots/kurulum/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2242,7 +2242,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Kurulum robotunun kaydı · 110 koşu, en yenisi üstte · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 59 kr, bir hane büyürse 60."
   },
   "m/robots/moneyin/log/index.html": {
-   "url": "/m/robots/moneyin/log/",
+   "url": "/robots/moneyin/log",
    "dosya": "m/robots/moneyin/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2282,7 +2282,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'MONEY IN Robotu · 12 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 50 kr, bir hane büyürse 51."
   },
   "m/robots/musteri-bulma/log/index.html": {
-   "url": "/m/robots/musteri-bulma/log/",
+   "url": "/robots/musteri-bulma/log",
    "dosya": "m/robots/musteri-bulma/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2321,7 +2321,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Alıcı bulma robotunun kaydı · 4 koşu, tamamı · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 52 kr, bir hane büyürse 53."
   },
   "m/robots/musteri/log/index.html": {
-   "url": "/m/robots/musteri/log/",
+   "url": "/robots/musteri/log",
    "dosya": "m/robots/musteri/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2361,7 +2361,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'İş ortağı Teslim Robotu · 7 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 57 kr, bir hane büyürse 58."
   },
   "m/robots/olcum/log/index.html": {
-   "url": "/m/robots/olcum/log/",
+   "url": "/robots/olcum/log",
    "dosya": "m/robots/olcum/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2401,7 +2401,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Ölçüm Robotu · 25 koşu, koşuları ve adımları · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 52 kr, bir hane büyürse 53."
   },
   "m/robots/organizasyon/log/index.html": {
-   "url": "/m/robots/organizasyon/log/",
+   "url": "/robots/organizasyon/log",
    "dosya": "m/robots/organizasyon/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2440,7 +2440,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Denetçinin kaydı · 205 hüküm, geçmeyen de listede · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 57 kr, bir hane büyürse 58."
   },
   "m/robots/portal/log/index.html": {
-   "url": "/m/robots/portal/log/",
+   "url": "/robots/portal/log",
    "dosya": "m/robots/portal/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2480,7 +2480,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Portal ve Vaka Robotu · 8 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 55 kr, bir hane büyürse 56."
   },
   "m/robots/prototip/log/index.html": {
-   "url": "/m/robots/prototip/log/",
+   "url": "/robots/prototip/log",
    "dosya": "m/robots/prototip/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2520,7 +2520,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Örnek Sayfa Robotu · 63 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 50 kr, bir hane büyürse 51."
   },
   "m/robots/satis/log/index.html": {
-   "url": "/m/robots/satis/log/",
+   "url": "/robots/satis/log",
    "dosya": "m/robots/satis/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2559,7 +2559,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Satış robotunun kaydı · 32 koşu, karneleriyle · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 53 kr, bir hane büyürse 54."
   },
   "m/robots/sistem/log/index.html": {
-   "url": "/m/robots/sistem/log/",
+   "url": "/robots/sistem/log",
    "dosya": "m/robots/sistem/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2599,7 +2599,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Sistem İnşa Robotu · 41 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 53 kr, bir hane büyürse 54."
   },
   "m/robots/sistemler/index.html": {
-   "url": "/m/robots/sistemler/",
+   "url": "/robots/sistemler",
    "dosya": "m/robots/sistemler/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -2648,7 +2648,7 @@
    "not": "H1 = ilk görünür h2 ('Sistemler'); title H1 kelimesiyle başlar (K1, öğr.)."
   },
   "m/robots/site/log/index.html": {
-   "url": "/m/robots/site/log/",
+   "url": "/robots/site/log",
    "dosya": "m/robots/site/log/index.html",
    "lang": "tr",
    "grup": "log",
@@ -2687,7 +2687,7 @@
    "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Sitenin yapım kaydı · 362 koşu, en yenisi üstte · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 55 kr, bir hane büyürse 56."
   },
   "m/robots/sss/index.html": {
-   "url": "/m/robots/sss/",
+   "url": "/robots/sss",
    "dosya": "m/robots/sss/index.html",
    "lang": "tr",
    "grup": "sss",
@@ -2737,7 +2737,7 @@
    "not": "H1 = ilk görünür h2; title H1 ile başlar (çürütme Y1: 'sınırlar' sayfada yok, kalktı). Meta'nın ilk cümlesi sayfanın ilk cümlesi birebir."
   },
   "m/sss/index.html": {
-   "url": "/m/sss/",
+   "url": "/sss",
    "dosya": "m/sss/index.html",
    "lang": "tr",
    "grup": "sss",
@@ -2787,7 +2787,7 @@
    "not": "H1 = ilk görünür h2. Title/meta sayfadaki soruların kendi kelimeleri; 'Ne kadar tutar?' alınmadı (fiyat rakamı 0)."
   },
   "m/teshis/index.html": {
-   "url": "/m/teshis/",
+   "url": "/teshis",
    "dosya": "m/teshis/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -2836,7 +2836,7 @@
    "not": "Sürüm 1 'yapay zekâ cevabında' ekliyordu, sayfada yok (çürütme S7) → title/meta sayfanın kendi cümleleri birebir. 'Cevapta' neyin cevabı, soğuk okur için belirsiz: sayfa metnini değiştirmek kullanıcı kararı. Sayfa yetim (71 sayfadan bağ 0; teşhis bağları /m/app?teshis=1'e iner) → canlıya çıkacaksa noindex mi canonical mı kararı magician/K7 [TÜRETİLDİ]."
   },
   "m/vaka/danismanlik-gorunurluk/index.html": {
-   "url": "/m/vaka/danismanlik-gorunurluk/",
+   "url": "/vaka/danismanlik-gorunurluk",
    "dosya": "m/vaka/danismanlik-gorunurluk/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -2875,7 +2875,7 @@
    "not": "Prototipte title genel ('Recla · vaka · magician prototipi'); canlı title/meta sayfada doğrulandı → taşınır."
   },
   "m/vaka/index.html": {
-   "url": "/m/vaka/",
+   "url": "/vaka",
    "dosya": "m/vaka/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -2914,7 +2914,7 @@
    "not": "Sayfanın H1'i + iki cümlesi birebir (canlı meta 'işletmelerde' diyordu, sayfada yok)."
   },
   "m/vaka/recla-geo/index.html": {
-   "url": "/m/vaka/recla-geo/",
+   "url": "/vaka/recla-geo",
    "dosya": "m/vaka/recla-geo/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -2954,7 +2954,7 @@
    "not": ""
   },
   "m/vaka/zincir/index.html": {
-   "url": "/m/vaka/zincir/",
+   "url": "/vaka/zincir",
    "dosya": "m/vaka/zincir/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -2992,7 +2992,7 @@
    "not": ""
   },
   "m/yatirimci/index.html": {
-   "url": "/m/yatirimci/",
+   "url": "/yatirimci",
    "dosya": "m/yatirimci/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -3035,7 +3035,7 @@
    "not": "Canlı meta yanlış kitle (Zaim Teknopark/ASKON; kullanıcı 8 Eki: yatırımcı = Recla'ya ortak olacak/satın alacak yatırımcı) → taşınmaz. Title: alt bilginin bağ metni 'Recla'ya yatırım' + onaylı H1 birebir (sondaki nokta dahil). Meta: sayfanın 'Mekanizma' cümlesi + onaylı düğme metni birebir. Yatırımcıya satış Kaynak İzi kapsamıyor → [TÜRETİLDİ]."
   },
   "m/cevap/google-reklam-verme/index.html": {
-   "url": "/m/cevap/google-reklam-verme/",
+   "url": "/cevap/google-reklam-verme",
    "dosya": "m/cevap/google-reklam-verme/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -3055,7 +3055,7 @@
    "not": "yeni cevap sayfası no 113 (ek işçisi 0d05ecc7)"
   },
   "m/cevap/instagram-reklam-verme/index.html": {
-   "url": "/m/cevap/instagram-reklam-verme/",
+   "url": "/cevap/instagram-reklam-verme",
    "dosya": "m/cevap/instagram-reklam-verme/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -3075,7 +3075,7 @@
    "not": "yeni cevap sayfası no 114 (ek işçisi 0d05ecc7)"
   },
   "m/cevap/google-isletme-profili/index.html": {
-   "url": "/m/cevap/google-isletme-profili/",
+   "url": "/cevap/google-isletme-profili",
    "dosya": "m/cevap/google-isletme-profili/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -3095,7 +3095,7 @@
    "not": "yeni cevap sayfası no 115 (ek işçisi 0d05ecc7)"
   },
   "m/cevap/musteri-nasil-bulunur/index.html": {
-   "url": "/m/cevap/musteri-nasil-bulunur/",
+   "url": "/cevap/musteri-nasil-bulunur",
    "dosya": "m/cevap/musteri-nasil-bulunur/index.html",
    "lang": "tr",
    "grup": "cevap",
@@ -3115,7 +3115,7 @@
    "not": "yeni cevap sayfası no 116 (ek işçisi 0d05ecc7)"
   },
   "m/cevap/musteri-takip-programi/index.html": {
-   "url": "/m/cevap/musteri-takip-programi/",
+   "url": "/cevap/musteri-takip-programi",
    "dosya": "m/cevap/musteri-takip-programi/index.html",
    "lang": "tr",
    "grup": "cevap",

@@ -41,7 +41,7 @@
  },
  "sayfalar": [
   {
-   "sayfa": "/m/robots/altyapi/log/",
+   "sayfa": "/robots/altyapi/log",
    "sablon": "A",
    "h1": "Altyapı Robotu · koşu günlüğü",
    "olculen": {
@@ -64,7 +64,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/app/log/",
+   "sayfa": "/robots/app/log",
    "sablon": "A",
    "h1": "/app Robotu · koşu günlüğü",
    "olculen": {
@@ -91,7 +91,7 @@
    }
   },
   {
-   "sayfa": "/m/robots/denetci/log/",
+   "sayfa": "/robots/denetci/log",
    "sablon": "A",
    "h1": "Bağımsız Denetçi · koşu günlüğü",
    "olculen": {
@@ -114,11 +114,11 @@
    "kopru_bag": {
     "yer": "üst",
     "metin": "Denetçinin hükümleri (204)",
-    "hedef": "/m/robots/organizasyon/log/"
+    "hedef": "/robots/organizasyon/log"
    }
   },
   {
-   "sayfa": "/m/robots/devir/log/",
+   "sayfa": "/robots/devir/log",
    "sablon": "A",
    "h1": "Gündoğumu-Günbatımı Robotu · koşu günlüğü",
    "olculen": {
@@ -141,7 +141,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/geo/log/",
+   "sayfa": "/robots/geo/log",
    "sablon": "A",
    "h1": "GEO/SEO Robotu · koşu günlüğü",
    "olculen": {
@@ -164,11 +164,11 @@
    "kopru_bag": {
     "yer": "üst",
     "metin": "Recla'nın GEO vakası · Dört site zinciri",
-    "hedef": "/m/vaka/recla-geo/ · /m/vaka/zincir/"
+    "hedef": "/vaka/recla-geo · /vaka/zincir"
    }
   },
   {
-   "sayfa": "/m/robots/hesap/log/",
+   "sayfa": "/robots/hesap/log",
    "sablon": "A",
    "h1": "Hesap ve Giriş Robotu · koşu günlüğü",
    "olculen": {
@@ -191,7 +191,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/icerik/log/",
+   "sayfa": "/robots/icerik/log",
    "sablon": "A",
    "h1": "İçerik Robotu · koşu günlüğü",
    "olculen": {
@@ -214,7 +214,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/kayit/log/",
+   "sayfa": "/robots/kayit/log",
    "sablon": "A",
    "h1": "Kayıt Robotu · koşu günlüğü",
    "olculen": {
@@ -237,7 +237,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/kaynak-izi/log/",
+   "sayfa": "/robots/kaynak-izi/log",
    "sablon": "A",
    "h1": "Kaynak İzi Robotu · koşu günlüğü",
    "olculen": {
@@ -264,7 +264,7 @@
    }
   },
   {
-   "sayfa": "/m/robots/kontrol/log/",
+   "sayfa": "/robots/kontrol/log",
    "sablon": "A",
    "h1": "Kontrol Robotu · koşu günlüğü",
    "olculen": {
@@ -287,7 +287,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/moneyin/log/",
+   "sayfa": "/robots/moneyin/log",
    "sablon": "A",
    "h1": "MONEY IN Robotu · koşu günlüğü",
    "olculen": {
@@ -306,11 +306,11 @@
     "ust": null,
     "son": "sayfa sonu kapanış: «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi (onaylı metin) + «Vaka» bağı"
    },
-   "not": "ödeyen iş ortağı 0: /m/robots/kadro «ödeyen iş ortağı: 0» (5 Eki 08:53 kesiti; NISAN-DERIN 03-C satır 60)",
+   "not": "ödeyen iş ortağı 0: /robots/kadro «ödeyen iş ortağı: 0» (5 Eki 08:53 kesiti; NISAN-DERIN 03-C satır 60)",
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/musteri/log/",
+   "sayfa": "/robots/musteri/log",
    "sablon": "A",
    "h1": "İş ortağı Teslim Robotu · koşu günlüğü",
    "olculen": {
@@ -333,7 +333,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/olcum/log/",
+   "sayfa": "/robots/olcum/log",
    "sablon": "A",
    "h1": "Ölçüm Robotu · koşu günlüğü",
    "olculen": {
@@ -356,7 +356,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/portal/log/",
+   "sayfa": "/robots/portal/log",
    "sablon": "A",
    "h1": "Portal ve Vaka Robotu · koşu günlüğü",
    "olculen": {
@@ -379,11 +379,11 @@
    "kopru_bag": {
     "yer": "üst",
     "metin": "Vaka dizini · Dört site zinciri",
-    "hedef": "/m/vaka/ · /m/vaka/zincir/"
+    "hedef": "/vaka · /vaka/zincir"
    }
   },
   {
-   "sayfa": "/m/robots/prototip/log/",
+   "sayfa": "/robots/prototip/log",
    "sablon": "A",
    "h1": "Prototip Robotu · koşu günlüğü",
    "olculen": {
@@ -406,7 +406,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/sistem/log/",
+   "sayfa": "/robots/sistem/log",
    "sablon": "A",
    "h1": "Sistem İnşa Robotu · koşu günlüğü",
    "olculen": {
@@ -429,7 +429,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/kurulum/log/",
+   "sayfa": "/robots/kurulum/log",
    "sablon": "B",
    "h1": "Kurulum robotunun kaydı · 110 koşu",
    "olculen": {
@@ -448,15 +448,15 @@
     "ust": "ilk ekranda 'ne kanıtlar' bloğunun hemen altında «İşletme profilini aç, ücretsiz teşhisi başlat» düğmesi",
     "son": "sayfa sonunda aynı düğme (tekrar) + «Vaka dizini» bağı"
    },
-   "not": "8 · 3 · 1 sayfanın kendi sayacından; ödeyen 0: /m/robots/kadro ve /m/robots/araclar «0 ödeyen iş ortağı»",
+   "not": "8 · 3 · 1 sayfanın kendi sayacından; ödeyen 0: /robots/kadro ve /robots/araclar «0 ödeyen iş ortağı»",
    "kopru_bag": {
     "yer": "üst",
     "metin": "Adı çıkarılmış vaka",
-    "hedef": "/m/vaka/danismanlik-gorunurluk/"
+    "hedef": "/vaka/danismanlik-gorunurluk"
    }
   },
   {
-   "sayfa": "/m/robots/musteri-bulma/log/",
+   "sayfa": "/robots/musteri-bulma/log",
    "sablon": "B",
    "h1": "Alıcı bulma robotunun kaydı · 4 koşu",
    "olculen": {
@@ -479,7 +479,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/organizasyon/log/",
+   "sayfa": "/robots/organizasyon/log",
    "sablon": "B",
    "h1": "Denetçinin kaydı · 204 hüküm",
    "olculen": {
@@ -502,7 +502,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/satis/log/",
+   "sayfa": "/robots/satis/log",
    "sablon": "B",
    "h1": "Satış robotunun kaydı · 32 koşu",
    "olculen": {
@@ -525,7 +525,7 @@
    "kopru_bag": null
   },
   {
-   "sayfa": "/m/robots/site/log/",
+   "sayfa": "/robots/site/log",
    "sablon": "B",
    "h1": "Sitenin yapım kaydı · 361 koşu",
    "olculen": {
