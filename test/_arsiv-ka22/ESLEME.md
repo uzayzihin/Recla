@@ -31,3 +31,5 @@ Yardımcılar: `test/_ka22.mjs` (`k22Eski` → `old/` arşiv sayfası · `k22Yen
 | kaynak-adi · kadro sayfasında iş ortağı adı | `old/robots/kadro` · yayın taraması `palet/ pb/` hariç (.vercelignore) · sızıntı 2 kaldırıldı (magician.js yorumu · hareket günlüğü) | uyarlama + onarım |
 | kur-log-kisa-ad · kayıt bölgesi | `old/robots.html` | arşiv sayfası |
 | robots-son-hareket · robots-tanim-sinif | envanter birleşik ağaçta yeniden ölçüldü (`envanter.py --yaz`), eski robots sayfaları yeniden basıldı | onarım |
+| vaka-askida · `/teshis/` zinciri | `308 /teshis → 200 teshis/index.html` (plan :3514 h2-ii: /teshis gerçek sayfa) | yeni kapı |
+| app-kaynak-izi · tablo sözlüğü | main'den gelen 9 tablo /app sözlüğünde (ad göç açıklamalarından) | onarım |

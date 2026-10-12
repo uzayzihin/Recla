@@ -58,7 +58,7 @@ def _metin(doc):
 def kos(yaz=True, bolum=None):
     out = {}
     for yer, kip in (("robots/hareket/index.html", "tam"), ("robots.html", "ozet")):
-        yol = DEPO / yer
+        yol = K22.yol(DEPO, yer)   # KA22: eski sayfa old/
         eski = yol.read_text(encoding="utf-8")
         yeni = yerlestir(eski, kip, bolum)
         if yeni != eski:                      # tarih beyanı tek kaynaktan: içeriğin git'te ilk göründüğü gün (kur_ortak.sayfa_tarihi)
@@ -76,7 +76,7 @@ def sina():
     hata = []
     kos(yaz=False)
     for yer, kip in (("robots/hareket/index.html", "tam"), ("robots.html", "ozet")):
-        yeni = yerlestir((DEPO / yer).read_text(encoding="utf-8"), kip)
+        yeni = yerlestir((K22.yol(DEPO, yer)).read_text(encoding="utf-8"), kip)
         if BOLUM.search(yeni).group(0) != K.defter_html(kip):
             hata.append("%s: basılan bölüm üreticinin çıktısıyla aynı değil" % yer)
     tekrar = yerlestir(yerlestir((K22.yol(DEPO, "robots.html")).read_text(encoding="utf-8"), "ozet"), "ozet")
