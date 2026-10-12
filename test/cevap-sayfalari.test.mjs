@@ -31,7 +31,9 @@ import os from 'node:os';
 import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
 const DUGME_TR = 'İşletme profilini aç, ücretsiz teşhisi başlat';   // DKS §Y izinli düğme (SM-DUGME-TAKVIM :20)
 const DUGME_EN = 'Get the free fifteen-minute diagnosis';
-const DUGME_EN_M = 'Open business profile, start free diagnosis';   // aynı izinli düğmenin magician çerçevesindeki EN karşılığı   // tools/kur/ka22_metin.py DUGME_EN (aynı tek kaynak)
+const DUGME_EN_M = 'Open business profile, start free diagnosis';
+// tools/kur/ad_kural.py FIRMA: harf → ad kalıbı (tek kaynak)
+const FIRMA = (() => { const r = spawnSync('python3', ['-c', "import sys, json; sys.path.insert(0, 'tools/kur'); import ad_kural as a; print(json.dumps({h: d for d, h in a.FIRMA}))"], { cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), encoding: 'utf8' }); return r.status === 0 ? JSON.parse(r.stdout) : {}; })();   // aynı izinli düğmenin magician çerçevesindeki EN karşılığı   // tools/kur/ka22_metin.py DUGME_EN (aynı tek kaynak)
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
@@ -360,13 +362,20 @@ test('vaka ad karışıklığı tablosu ham cevaplarla aynı · sayı tablodan �
     const motor = parcaMetin(m).trim(); const gun = parcaMetin(g).trim();
     const alinti = cozVarlik(q.match(/<q lang="(?:tr|en)">([\s\S]*?)<\/q>/)[1]);
     const cevap = duz(ham(gun, motor));
-    assert.ok(cevap.includes(duz(alinti)), `${motor} ${gun}: alıntı ham cevapta birebir yok: ${alinti.slice(0, 50)}`);
+    // görünür ad kuralı: alıntıdaki "Firma X"/"Firm X" ham cevapta gerçek addır (ad_kural.FIRMA); geri kalan birebir
+    const kalip = new RegExp(duz(alinti).split(/(Firma? [A-Z])(?![\w])/).map((p, i) => (i % 2 ? `(?:${FIRMA[p.slice(-1)] || p})` : p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join(''), 'i');
+    assert.ok(kalip.test(cevap), `${motor} ${gun}: alıntı ham cevapta birebir yok: ${alinti.slice(0, 50)}`);
     const adlar = parcaMetin(a).replace(/\([^)]*\)\s*$/, '').trim();
     if (adlar.startsWith('yok')) {
       assert.ok(!/reclaim|rekla|reclaw/i.test(cevap), `${motor}: "yok" denmiş ama cevapta başka ad var`);
       karismayan.add(motor);
     } else {
-      for (const ad of adlar.split(' · ')) assert.ok(katla(cevap).includes(katla(ad.trim())), `${motor} ${gun}: ${ad} cevapta yok`);
+      for (const ad0 of adlar.split(' · ')) {
+        const ad = ad0.replace(/\s*\(adı Recla'ya benzer\)\s*$/, '').trim();
+        const harf = ad.match(/^Firma? ([A-Z])$/);   // görünür ad kuralı (9 Eki, tools/kur/ad_kural.py FIRMA): rakip adı harfle; ham cevapta gerçek ad aranır
+        if (harf) assert.ok(FIRMA[harf[1]] && new RegExp(FIRMA[harf[1]], 'i').test(cevap), `${motor} ${gun}: ${ad0} (${FIRMA[harf[1]]}) cevapta yok`);
+        else assert.ok(katla(cevap).includes(katla(ad)), `${motor} ${gun}: ${ad0} cevapta yok`);
+      }
       karisan.add(motor);
     }
   }
@@ -432,7 +441,7 @@ test('vaka: Claude 100 soru tablosu ölçüm kaydıyla birebir · 112 ve /cevapl
   const h = oku('vaka/recla-geo/index.html');
   const tablo = h.match(/<table class="vaka-tablo genis" aria-labelledby="claude-100">([\s\S]*?)<\/table>/);
   assert.ok(tablo && /<h2 id="claude-100">/.test(h), 'vakada Claude 100 soru bölümü yok');
-  const satir = [...tablo[1].split('<tbody>')[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td[^>]*><span>([\s\S]*?)<\/span><\/td>/g)].map((x) => parcaMetin(x[1]).trim()));
+  const satir = [...tablo[1].split('<tbody>')[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td[^>]*><span>([\s\S]*?)<\/span><\/td>/g)].map((x) => parcaMetin(x[1]).replace(/\s+/g, ' ').trim()));   // KA22: code.m-kod çift boşluk bırakmasın
   assert.equal(satir.length, o.sonuclar.length);
   const evet = (b) => (b ? 'evet' : 'hayır');
   for (const r of o.sonuclar) {
@@ -443,7 +452,7 @@ test('vaka: Claude 100 soru tablosu ölçüm kaydıyla birebir · 112 ve /cevapl
       const q = s[2].split(/\s+·\s+/).slice(1).join(' · ').trim().replace(/…$/, '');
       assert.ok(q.length > 20 && r.cevap.replace(/\*\*/g, '').includes(q), `satır ${r.no}: markalı "evet" ham cevaptan alıntısız`);
     }
-    assert.equal(s[4], r.firmalar.length ? r.firmalar.join(', ') : 'firma yok', `satır ${r.no} firmalar`);
+    assert.equal(s[4], r.firmalar.length ? `${r.firmalar.length} firma` : 'firma yok', `satır ${r.no} firmalar`);   // görünür ad kuralı (ad_kural._firma_hucre): adsız sayı
   }
   for (const rel of ['cevap/geo-araclari-ve-hizmetleri-karsilastirma.html', 'cevaplar.html']) {
     assert.ok(oku(rel).includes('href="/vaka/recla-geo#claude-100"'), `${rel}: ölçüm tablosuna bağlantı yok`);
