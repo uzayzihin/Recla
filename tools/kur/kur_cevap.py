@@ -2506,6 +2506,12 @@ def sina():
 
 
 if __name__ == "__main__":
+    # EMEKLİ (KA22 · DKS §V V1, 12 Eki 2026): canlı sitemap.xml / llms.txt yalnız tools/kur/site_harita.py'den; bu üretici artık arşiv
+    # (old/) sayfalarını basar. Gerçek depo köküne yazan kip DURUR; salt okur kipler ve geçici köke (RECLA_HEDEF) basım serbest.
+    _OKUR = ("--dayanak", "--ikiz-en-sina", "--kova", "--sina")
+    _KOK = pathlib.Path(__file__).resolve().parents[2]
+    if not any(a in sys.argv for a in _OKUR) and pathlib.Path(os.environ.get("RECLA_HEDEF", str(_KOK))).resolve() == _KOK.resolve():
+        sys.exit("EMEKLİ: kur_cevap.py canlı köke basmaz (KA22 · DKS §V V1). Canlı sitemap/llms: python3 tools/kur/site_harita.py --uygula")
     if "--ikiz-en-sina" in sys.argv:
         ikiz_en_sina()
     elif "--ikiz-en" in sys.argv:                  # basılı sayfaya uygular (tam basım gerekmez)

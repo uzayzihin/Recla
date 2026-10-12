@@ -1530,6 +1530,12 @@ def yasal_sina():
 
 
 if __name__ == "__main__":
+    # EMEKLİ (KA22 · DKS §V V1, 12 Eki 2026): canlı sitemap.xml / llms.txt yalnız tools/kur/site_harita.py'den; bu üretici artık arşiv
+    # (old/) sayfalarını basar. Gerçek depo köküne yazan kip DURUR; salt okur kipler ve geçici köke (RECLA_HEDEF) basım serbest.
+    _OKUR = ("--sitemap-ek-sina", "--tarih-denetle", "--tarih-sina", "--terim-sina", "--yasal-sina")
+    _KOK = pathlib.Path(__file__).resolve().parents[2]
+    if not any(a in sys.argv for a in _OKUR) and pathlib.Path(os.environ.get("RECLA_HEDEF", str(_KOK))).resolve() == _KOK.resolve():
+        sys.exit("EMEKLİ: kur_cerceve.py canlı köke basmaz (KA22 · DKS §V V1). Canlı sitemap/llms: python3 tools/kur/site_harita.py --uygula")
     if "--yasal-sina" in sys.argv:
         sys.exit(0 if yasal_sina() else 1)
     if "--yasal-bas" in sys.argv:

@@ -8,7 +8,7 @@ Recla'yı robotları inşa ediyor ve çalıştırıyor. Recla üç adımda çal�
 
 Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı yazılı talimatın kimliği. Koda dokununca kaydın adı açılır; talimatın metni sayfada olan izlerde ikinci dokunuş talimatın kendisini açar.
 
-Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, telefon, işletme adı yeter.
+Sonraki adım: https://recla.app/teshis#teshis-formu adresindeki formla teşhis. Ad, telefon, işletme adı yeter.
 
 ## Teşhis
 
@@ -44,6 +44,11 @@ Sonraki adım: https://recla.app/#teshis-formu adresindeki formla teşhis. Ad, t
 - [GEO hizmeti ve otomasyon kurulumu ne kadar tutar?](https://recla.app/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar): Recla piyasa fiyatını ölçmedi; kendi fiyatı kapsamdan çıkar. Teşhis on beş dakika, abonelik en az 5.000 $/ay; GEO'yu iş ortağına kuran robot henüz hazır değil.
 - [İstanbul'da yapay zekâ ajansı: kim var, neye bakmalı?](https://recla.app/cevap/istanbul-yapay-zeka-ajansi): İstanbul'a hizmet veren dört yapay zekâ ve GEO ajansı, kendi sitelerinde yazanla yan yana. Recla da listede: adresi Küçükçekmece, iş ortağı sonucu sıfır.
 - [GEO araçları ve hizmetleri: hangisi ne yapar, nasıl seçilir?](https://recla.app/cevap/geo-araclari-ve-hizmetleri-karsilastirma): GEO için araç mı, ajans mı? Claude'a sorulan sorularda en sık anılan dört GEO aracı, kendi sitelerinde yazanla; ölçüm bağlantısı ve Recla'nın sınırları yanında.
+- [Google işletme profili: açma, yönetme ve hizmet + şehir aramasında görünmek](https://recla.app/cevap/google-isletme-profili): Google işletme profili nasıl açılır ve yönetilir: tek doğru ana kategori, eksiksiz bilgiler, hizmet listesi, gerçek yorumlar, sitenle aynı ad, adres ve telefon.
+- [Google reklam verme: ücret, bütçe ve reklamdan sonra kaybolan talep](https://recla.app/cevap/google-reklam-verme): Google reklam verme ücreti seçtiğin kelimelere bağlıdır, bütçe kelime araştırmasından çıkar; talep tıklamadan sonra da kaybolabilir. Kendin verirken dört adım.
+- [Instagram reklam verme: ücretler, taktikler ve reklamdan sonra gelen mesaj](https://recla.app/cevap/instagram-reklam-verme): Instagram reklam vermenin zor kısmı reklamdan sonra gelir: gelen mesaja saatler geçmeden dönmek. Ücret, taktik ve 'reklam verdim gözükmüyor' için kısa cevap.
+- [Müşteri nasıl bulunur ve nasıl çekilir: mağaza, lokanta, dükkan için](https://recla.app/cevap/musteri-nasil-bulunur): Müşteri nasıl bulunur: önce mevcut müşterinin seni nasıl aradığını öğren, o yolda görün, gelen talebi kaçırma. Mağaza, lokanta ve dükkan için dört adım.
+- [Müşteri takip programı: ücretsiz mi, hangisi ve önce neyi takip etmeli](https://recla.app/cevap/musteri-takip-programi): Müşteri takip programı seçmeden önce neyi takip edeceğini bil: gelen talep, dönüş, randevu, hatırlatma, tekrar gelme, yorum. CRM programı nedir, kısa cevap.
 
 ## Kanıt
 
