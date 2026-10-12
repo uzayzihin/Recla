@@ -65,8 +65,12 @@
         var bugunOnay = kararlar.filter(function (k) { return k.status === 'approved' && k.decided_at >= b; }).length;
         var kazanilan = musteri.filter(function (m) { return m.durum === 'kazanildi'; }).length;
         var ad = o.business_name || 'İşletmen';
+        /* Son hareket: patronun kayıtlarındaki en yeni zaman (aday · onay · karar · cevap · sohbet), İstanbul günü (durum satırındaki canlı nokta) */
+        var zamanlar = [].concat(x[0].map(function (r) { return r.created_at; }), kararlar.map(function (r) { return r.decided_at; }), x[2].map(function (r) { return r.updated_at || r.created_at; }),
+          x[3].map(function (r) { return r.created_at; }), x[4].map(function (r) { return r.updated_at; })).filter(Boolean).map(function (t) { return new Date(t).getTime(); });
+        var sonHareket = zamanlar.length ? new Date(Math.max.apply(null, zamanlar)).toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }) : null;
         return {
-          oturum: oturum, kisi: ilkAd(o, oturum), hatalar: hatalar,
+          oturum: oturum, kisi: ilkAd(o, oturum), hatalar: hatalar, sonHareket: sonHareket,
           owner: { id: o.id, ad: ad, harf: ad.charAt(0).toLocaleUpperCase('tr-TR'), renk: o.brand_color || '#20201F', tur: o.icp || '', ozet: o.package_summary || '', sehir: o.city || '' },
           onay: onay, musteri: musteri, cevap: cevap,
           sohbet: x[4].map(function (s) { return { id: s.id, ad: s.title || 'Sohbet', onizleme: '', saat: gun(s.updated_at), okunmamis: 0, gercek: true }; }),

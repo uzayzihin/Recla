@@ -1,0 +1,84 @@
+// /app kabuğu gerçek giriş + patronun kendi verisi (app/kabuk-gercek · şef e4f37a21 fişi 12 Eki · DKS §AS §AT). Ölçülenler:
+//   1 · ortak oturum katmanı (assets/app-oturum.js) gerçek uygulamanın açık arka uç değerleriyle birebir (window.CONFIG.BACKEND)
+//   2 · kabukta gömülü örnek iş/kişi yok: İŞ TOHUMU yalnız "işletme yok" kalıbı; kurucu adı / işletmesi / örnek aday üreticisi 0
+//   3 · ekranlar RC_KABUK'tan (owners · leads · approvals · messages · chat); onay → rpc/onay_karar (mühürlü); test kipi iddiası kapalı
+//   4 · kardeş sayfalar (runkeyboard · moduller · hesaplar · mentor · ekip) ve focus ekranları aynı oturum kapısını taşır; focus'ta kimlik taklidi 0
+//   5 · gerçek uygulama girişten sonra kabuğa döner (recla.kabuk_don)
+// Uçtan uca (yerel PG + RLS, A/B/C patron, 390 px): Bilinc/orkestra/plan-anlik/20261012-APP-KABUK/uctan-uca.js · olcum.json
+//   node --test test/app-kabuk-gercek.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const eski = (ref, f) => { try { return execSync(`git -C "${KOK}" show ${ref}:${f}`, { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { return null; } };
+const ORNEKLI = '7b17ef55';   // #162 ucu: kabuk kurucunun örnek verisiyle, kapısız (kırmızı örnek)
+const KARDES = ['runkeyboard', 'moduller', 'hesaplar', 'mentor', 'ekip'].map((d) => `app/${d}/index.html`);
+const FOCUS = ['', 'bagla/', 'kopru/', 'erisim/', 'degisiklik/', 'rapor/'].map((d) => `m/app/sistem/focus/${d}index.html`);
+const KAPI = '<script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi();</script>';
+const gorunur = (h) => h.replace(/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g, ' ').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, ' ');
+
+export function arkaUc(oturumJs, uygulama) {
+  const u = (uygulama.match(/SUPABASE_URL:\s*"([^"]+)"/) || [])[1], k = (uygulama.match(/SUPABASE_ANON_KEY:\s*"([^"]+)"/) || [])[1];
+  const s = [];
+  if (!u || !oturumJs.includes(`var URL_ = '${u}';`)) s.push('URL gerçek uygulamayla aynı değil');
+  if (!k || !oturumJs.includes(`var ANON = '${k}';`)) s.push('anon anahtar gerçek uygulamayla aynı değil');
+  return s;
+}
+
+export function kabukIz(h) {
+  const s = [], g = gorunur(h);
+  const tohum = (h.match(/const IS_TOHUM = \{([\s\S]*?)\n\};/) || [])[1] || '';
+  const isler = [...tohum.matchAll(/^\s{2}([a-z]+): \{/gm)].map((m) => m[1]);
+  if (isler.join() !== 'bos') s.push(`gömülü iş tohumu: ${isler.join(',')}`);
+  for (const [ad, rx] of [['kurucu işletmesi', /CryptoHighway|Satoshi/g], ['kurucu adı', /Yusuf/g], ['örnek aday üreticisi', /ORNEK_ADAY|yolUygula\(/g], ['iç sayaç', /müfredat/gi]]) {
+    const n = (g.match(rx) || []).length; if (n) s.push(`${ad} ${n}`);
+  }
+  if (!h.includes(KAPI)) s.push('oturum kapısı yok');
+  if (!/RC_KABUK\.karar\(o\.id, "approved", o\.muhur\)/.test(h)) s.push('onay rpc/onay_karar\'a gitmiyor');
+  if (!/useState\(\{test: false, bildirim: true\}\)/.test(h)) s.push('test kipi varsayılan açık (gerçek gönderimi etkilemeyen iddia)');
+  if (!/RC_KABUK\.yukle\(\)[\s\S]{0,400}ciz\(\)/.test(h)) s.push('çizim kayıt okunmadan başlıyor');
+  return s;
+}
+
+export function kapiIz(h, ad) { return h.includes(KAPI) ? [] : [`${ad}: oturum kapısı yok`]; }
+export function focusIz(h, ad) {
+  const s = kapiIz(h, ad);
+  for (const [k, rx] of [['kimlik taklidi', /\?oturum=|'yerel:'|"yerel:"/g], ['başka işletme', /Supervise|CryptoHighway|Yusuf/g]]) { const n = (gorunur(h).match(rx) || []).length; if (n) s.push(`${ad}: ${k} ${n}`); }
+  return s;
+}
+
+test('1 · oturum katmanı gerçek uygulamanın arka ucuyla aynı (oturum paylaşılır)', () => {
+  assert.deepEqual(arkaUc(oku('assets/app-oturum.js'), oku('app/uygulama/index.html')), []);
+  assert.match(oku('assets/app-oturum.js'), /sb-ksbxeauuxzcwsccfjgpc-auth-token/);
+});
+
+test('2-3 · kabukta örnek veri yok; kapı, gerçek onay, kayıt önce', () => {
+  assert.deepEqual(kabukIz(oku('app/index.html')), []);
+  const v = oku('assets/app-kabuk-veri.js');
+  for (const t of ['owners?', 'leads?', 'approvals?', 'messages?', 'chat_sessions?', 'chat_messages?', 'daily_counters?', 'rpc/onay_karar']) assert.ok(v.includes(t), t);
+});
+
+test('4 · kardeş sayfalar ve focus ekranları aynı kapıda; focus\'ta kimlik taklidi ve başka işletme verisi 0', () => {
+  assert.deepEqual(KARDES.flatMap((f) => kapiIz(oku(f), f)), []);
+  assert.deepEqual(FOCUS.flatMap((f) => focusIz(oku(f), f)), []);
+});
+
+test('5 · gerçek uygulama girişten sonra kabuğa döner (yalnız /app altı, tek sefer)', () => {
+  const u = oku('app/uygulama/index.html');
+  assert.match(u, /localStorage\.getItem\('recla\.kabuk_don'\)[\s\S]{0,200}removeItem\('recla\.kabuk_don'\)[\s\S]{0,200}location\.replace\(don\)/);
+});
+
+test('kırmızı: #162 ucundaki kabuk (örnekli, kapısız) ve kardeşler yakalanır', (t) => {
+  const k = eski(ORNEKLI, 'app/index.html');
+  if (k == null) { t.skip('git geçmişi yok'); return; }
+  const iz = kabukIz(k).join(' | ');
+  for (const x of ['gömülü iş tohumu', 'kurucu işletmesi', 'kurucu adı', 'örnek aday üreticisi', 'oturum kapısı yok', 'onay rpc', 'test kipi']) assert.ok(iz.includes(x), `${x} yakalanmadı: ${iz}`);
+  assert.equal(KARDES.flatMap((f) => kapiIz(eski(ORNEKLI, f) || '', f)).length, 5);
+  assert.deepEqual(arkaUc("var URL_ = 'https://x.supabase.co'; var ANON = 'y';", oku('app/uygulama/index.html')).length, 2);
+  assert.equal(focusIz('<a href="?oturum=recla">Supervise</a>', 'x').length, 3);
+});

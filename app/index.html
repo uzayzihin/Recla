@@ -1425,7 +1425,8 @@ function isGercek(k) {
   const o = k.owner, n = k.onay.length;
   const sabah = [`${o.ad}: onay bekleyen ${n} taslak · ${k.musteri.length} aday · ${k.cevap.length} cevap.`, n ? "Taslaklar Onay'da; sen onaylamadan hiçbiri gitmez." : "Bugün onay bekleyen taslak yok."];
   const is = isKur("is", {ad: o.ad, harf: o.harf, renk: o.renk, tur: o.tur, ozet: o.ozet, kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [{id: "focus", ad: "Focus", ozet: "Site bulunurluk adımları", bag: "/m/app/sistem/focus"}], yollar: GENEL_YOL, sabah});
-  is.ciktilar = k.ciktilar.slice(); is.gercek = true;
+  is.ciktilar = k.ciktilar.slice(); is.gercek = true; is.son_hareket = k.sonHareket; is.odeyen = k.gun.kazanilan;
+  is.durum = `${k.musteri.length} aday · ${k.cevap.length} cevap`;
   Object.assign(is.db, {onay: k.onay, cevap: k.cevap, musteri: k.musteri, gun: k.gun,
     kurulum: [{id: "u1", ad: "İşletme kaydı", tamam: true, oto: true}, {id: "u2", ad: "İlk aday", tamam: k.musteri.length > 0, oto: true}, {id: "u5", ad: "İlk taslağı onayla", tamam: k.ciktilar.some(c => c[2] === "tik"), oto: true}]});
   is.db.sohbet = [...is.db.sohbet, ...k.sohbet];
@@ -3170,8 +3171,8 @@ Object.assign(YOL, {
 });
 const SIS_ANAHTAR = "rc-pb2-sistem", DERIN_AD = [["kisa", "Kısa"], ["orta", "Orta"], ["derin", "Derin"]];
 const kampusBul = id => KAMPUS.kampus.find(k => k.klasor === id) || KAMPUS.kampus[0];
-const kampusSayi = k => `${k.ders.toLocaleString("tr-TR")} kayıt`;
-const kampusAlt = k => `${kampusSayi(k)}${k.ust.length ? " · " + k.ust.join(" · ") : ""}`;
+const kampusSayi = () => "";   /* §AS3: görünür yüzeyde iç sayaç yok (kampüs adı kalır) */
+const kampusAlt = k => k.ust.join(" · ");
 function sisOku() { try { const x = JSON.parse(localStorage.getItem(SIS_ANAHTAR) || "{}") || {}; return {k: KAMPUS.kampus.some(y => y.klasor === x.k) ? x.k : KAMPUS.ana[0], d: DERIN_AD.some(y => y[0] === x.d) ? x.d : "orta"}; } catch (e) { return {k: KAMPUS.ana[0], d: "orta"}; } }
 function useSistem() {
   const [s, setS] = useState(sisOku);
@@ -3185,7 +3186,7 @@ function SistemHap() {
 }
 function KaynakIz() {
   const [s] = useSistem(); const k = kampusBul(s.k);
-  return h`<p className="pb2-iz"><span>Kaynak izi alanı</span> <b>${k.ad}</b> · ${kampusSayi(k)}</p>`;
+  return h`<p className="pb2-iz"><span>Kaynak izi alanı</span> <b>${k.ad}</b></p>`;
 }
 function SistemSatir({k, secili, sec}) {
   return h`<button className="satir pb2-sis" role="radio" aria-checked=${String(secili)} onClick=${() => sec(k.klasor)}><span className="orta"><span>${k.ad}</span><span className="alt">${kampusAlt(k)}</span></span>${secili ? h`<${Ik} ad="tik" s="pb2-tik"/>` : h`<span className="pb2-tik-yer"></span>`}</button>`;
