@@ -5,6 +5,7 @@
 # Kareli zeminde (?zemin=kareli) eski tip birebir kalır: CSS yalnız :root[data-zemin="duz"] altında.
 # python3 tools/kur/kur_pb_v2_site.py [--sina]
 import pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 SON = '<!--/rc-proto-->'
@@ -32,7 +33,7 @@ def css():
 #   EN adı sayfanın kendi EN sözlüğünden. /robots yoksa ya da ad bulunamazsa boş liste (bağlantı basılmaz).
 def adlar():
     import json
-    y = K / 'robots.html'
+    y = K22.yol(K, 'robots.html')
     if not y.exists(): return {'sistem': [], 'arac': []}
     s = y.read_text(); b = s[s.index('<body'):]
     i = s.find('var TR='); j = s.find(', EN=', i)

@@ -7,6 +7,7 @@
 # Çıktı: tools/kur/metin-farki.json (kur_tek_kars.py /karsilastirma › Metin farkı'na basar)
 # python3 tools/kur/tek_metin_farki.py [--sayfa /robots]
 import difflib, html.parser, json, pathlib, re, sys, time, urllib.request
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 from datetime import datetime, timedelta, timezone
 
 K = pathlib.Path(__file__).resolve().parents[2]
@@ -59,7 +60,7 @@ def satirlar(h):
 
 def dosya(yol):
     y = yol.strip('/')
-    for aday in ([K / 'index.html'] if not y else [K / (y + '.html'), K / y / 'index.html', K / y]):
+    for aday in ([K22.yol(K, 'index.html')] if not y else [K / (y + '.html'), K / y / 'index.html', K / y]):
         if aday.is_file(): return aday
     return None
 

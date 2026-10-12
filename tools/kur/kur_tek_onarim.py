@@ -9,6 +9,7 @@
 # Tekrar koşturulabilir: her yama ya yeni hâli bulur (geçer) ya eskisini bir kez bulur (uygular); başka sayı = DURUR.
 # python3 tools/kur/kur_tek_onarim.py [--surum SHA "29 Eyl 10:00"]
 import json, pathlib, re, subprocess, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(K / 'tools/kur'))
@@ -162,7 +163,7 @@ def k59b():
 def yatirimci_alt():
     # S15 (05:49 "suan simdiki yatirimci sayfasi siyah oyle kalsin" · 16:47 yalnız menü eklendi): canlıda alt bilgi yok; prototipte R4'ün
     #   eklediği ortak alt bilgi (SİTE · RECLA · ŞİRKET · YASAL) çıkar. Sayım kapısı: 1 bulunur ya da 0 (zaten çıkmış)
-    p = K / 'yatirimci.html'; s = p.read_text()
+    p = K22.yol(K, 'yatirimci.html'); s = p.read_text()
     m = re.findall(r'<footer class="alt-bilgi site-alt">.*?</footer>', s, re.S)
     if not m: return 0
     if len(m) != 1: sys.exit(f'DURDU · yatirimci alt bilgi {len(m)}')

@@ -10,6 +10,7 @@ dosya YAZILMAZ.
   python3 tools/kur/defter_yerlestir.py --sina     yazma 0; yerleştirme + kapılar + kırmızı örnek (yasak iz taşıyan bölüm durur)
 """
 import pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 KUR = pathlib.Path(__file__).resolve().parent
 DEPO = KUR.parent.parent
@@ -78,7 +79,7 @@ def sina():
         yeni = yerlestir((DEPO / yer).read_text(encoding="utf-8"), kip)
         if BOLUM.search(yeni).group(0) != K.defter_html(kip):
             hata.append("%s: basılan bölüm üreticinin çıktısıyla aynı değil" % yer)
-    tekrar = yerlestir(yerlestir((DEPO / "robots.html").read_text(encoding="utf-8"), "ozet"), "ozet")
+    tekrar = yerlestir(yerlestir((K22.yol(DEPO, "robots.html")).read_text(encoding="utf-8"), "ozet"), "ozet")
     if tekrar.count('id="defter"') != 1:
         hata.append("iki kez koşunca bölüm %d kez" % tekrar.count('id="defter"'))
     kirmizi = K.defter_html("ozet").replace("Her hareket, tek tek", "Her hareket session token")

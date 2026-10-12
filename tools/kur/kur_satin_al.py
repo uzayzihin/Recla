@@ -9,10 +9,11 @@ hakkimizda.html okunur. Birleştirici kur_birlesik.py / kur_pb_v2_site.py koştu
   python3 tools/kur/kur_satin_al.py --sina   # yazmaz; iki sayfada blok kaynakla aynı mı (çıkış 0/1)
 """
 import pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
-KAYNAK = K / 'hakkimizda.html'
+KAYNAK = K22.yol(K, 'hakkimizda.html')
 SAYFALAR = (K / 'satin-al/index.html', K / 'satin-al/sirada/index.html')
 DESEN = re.compile(re.escape(BAS) + '.*?' + re.escape(SON), re.S)
 

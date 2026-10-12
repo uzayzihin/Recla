@@ -12,6 +12,7 @@ Kullanım:  python3 tools/kur/kur_magician.py            # m/index.html yazar
            python3 tools/kur/kur_magician.py --sina     # yazmadan farkı söyler (çıkış 1 = değişecek)
 """
 import json
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 import os
 import re
 import html as html_mod
@@ -22,7 +23,7 @@ KOK = Path(__file__).resolve().parents[2]
 # ana sayfa metni = canlı recla.app (main 4b5f27f8 index.html; canlıyla md5 eşit, 7 Eki) · şef kararı B (7 Eki): metin + Kaynak İzi canlıyla eşit (54)
 KAYNAK = KOK / "tools" / "kur" / "kaynak" / "index-main-4b5f27f8.html"
 # vitrin (#beyin) ve #calisan canlıda yok → prototip eki, fiş tabanı tek-son-nav 9cab8d81 index.html'den; /robots ve vaka da oradan
-KAYNAK_DAL = KOK / "index.html"
+KAYNAK_DAL = K22.yol(KOK, "index.html")
 # /robots ve vaka da canlıdan (main 4b5f27f8; canlıyla md5 eşit, 7 Eki)
 KAYNAK_ESKI = KOK / "tools" / "kur" / "kaynak" / "index-eski-7f5866b4.html"   # üçgenden önceki canlı (5 Eki 11:34; git show 7f5866b4:index.html ile bayt bayt aynı) — kod yazılı çip + parıltı
 KAYNAK_ROBOTS = KOK / "tools" / "kur" / "kaynak" / "robots-main-4b5f27f8.html"

@@ -7,6 +7,7 @@
 # Vurgunun yandığı yerler bütün paletlerde aynı: küçük noktalar + tek CTA (#teshis-formu / .dg.birincil).
 # python3 tools/kur/kur_palet.py <app-prototip-4.html>   → index.html, palet/app.html, palet/paletler.json
 import json, pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 
@@ -355,7 +356,7 @@ def aa():
 
 if __name__ == '__main__':
     app_kaynak = pathlib.Path(sys.argv[1])
-    bas(K / 'index.html', False)
+    bas(K22.yol(K, 'index.html'), False)
     (K / 'palet').mkdir(exist_ok=True)
     (K / 'palet/app.html').write_text(app_kaynak.read_text()); bas(K / 'palet/app.html', True)
     (K / 'palet/paletler.json').write_text(json.dumps({'paletler': P, 'aa': aa()}, ensure_ascii=False, indent=1))

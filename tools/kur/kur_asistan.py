@@ -17,6 +17,7 @@ Basım üç iş yapar:
   python3 tools/kur/kur_asistan.py --gizlilik F…   # verilen dosyalarda gizlilik bulgusu (varsa çıkış 1) · kırmızı örnek sınaması için
 """
 import json, pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 JS_SRC, CSS_SRC = K / "tools/kur/asistan.src.js", K / "tools/kur/asistan.src.css"
@@ -43,7 +44,7 @@ def gizlilik(metin):
 def robot_svg():
     # TUR 6 (şef 7 Eki #147): ana sayfa sohbet düğmesi artık onaylı logo DOSYASINI taşır (img[data-rc-robot]); asistan aynısını birebir alır.
     #   Zemine göre recla-logo-ana / -acik seçimi prototip/robot-mod.js'te (asistan.js sayfada yoksa yükler). Satır içi svg kopyası 0.
-    t = (K / "index.html").read_text(encoding="utf-8")
+    t = (K22.yol(K, "index.html")).read_text(encoding="utf-8")
     m = re.search(r'<button[^>]*\bdata-sohbet\b[^>]*>(<img data-rc-robot [^>]*>)</button>', t)
     if not m:
         sys.exit("DUR: index.html'de [data-sohbet] düğmesinde onaylı logo dosyası (img[data-rc-robot]) yok; robot simgesi elle çizilmez")

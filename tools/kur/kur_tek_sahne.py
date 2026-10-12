@@ -8,6 +8,7 @@
 # /app ve /karsilastirma sonra kendi üreticileriyle (kur_tek_app · serit.js) basılır.
 # python3 tools/kur/kur_tek_sahne.py [--sina]
 import pathlib, re, subprocess, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(K / 'tools/kur'))
@@ -90,7 +91,7 @@ def palet(sina=False):
 
 def sina():
     ok = []
-    t = (K / 'index.html').read_text()
+    t = (K22.yol(K, 'index.html')).read_text()
     ok.append(('baş betiği sahne anahtarı (varsayılan beyin)', 'sh = al("sahne", ["beyin", "duz"])' in t and 'k.setAttribute("data-sahne", sh)' in t))
     ok.append(('saydam sahne kuralları yalnız sahne≠beyin', ':root[data-zemin="duz"] .bb{' not in t and ':root[data-zemin="duz"]:not([data-sahne="beyin"]) .bb{' in t))
     ok.append(('bant betiği sahne anahtarını okur', 'kok.getAttribute("data-sahne") !== "beyin"' in (K / 'prototip/beyin-katman.js').read_text()))

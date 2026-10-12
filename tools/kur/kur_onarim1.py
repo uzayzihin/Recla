@@ -8,6 +8,7 @@ Tekrar koşturulabilir: yama uygulanmışsa atlanır; ne eski ne yeni metin bulu
   python3 tools/kur/kur_onarim1.py --sina   → yazmadan say (eski kalan 0 olmalı)
 """
 import datetime, json, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 from pathlib import Path
 
 K = Path(__file__).resolve().parents[2]
@@ -33,7 +34,7 @@ def kart_durumu():
 
 def alt_bilgi_stili():
     """A34: iletisim.html rc-legal bloğundaki alt bilgi kuralları (seçicide alt-bilgi · site-alt · yasal-marka), sırası ve @media'sıyla."""
-    b = re.search(r'<style id="rc-legal">(.*?)</style>', (K / 'iletisim.html').read_text(), re.S).group(1)
+    b = re.search(r'<style id="rc-legal">(.*?)</style>', (K22.yol(K, 'iletisim.html')).read_text(), re.S).group(1)
     out = []
     for m in re.finditer(r'(@media[^{]+\{)?([^{}@]+)\{([^{}]*)\}', b):
         if re.search(r'alt-bilgi|site-alt|yasal-marka', m.group(2)):
@@ -50,7 +51,7 @@ def yamalar():
     # A11 · / "Kurulu 16 sistemin kanıtı" eski basım; kaynak KAYITLI_SKILL (diskten türetilir, #138)
     # main birleşimi (5 Eki): basılı sayı main basımının anındaki diskten gelir (17), KAYITLI_SKILL bugünkü diskten (19) → eski sayı
     #   sabit 16 değil, sayfadaki sayıdır (yoksa 16); yeni sayı yine tek kaynaktan
-    _ix = (K / 'index.html').read_text(encoding='utf-8') if (K / 'index.html').exists() else ''
+    _ix = (K22.yol(K, 'index.html')).read_text(encoding='utf-8') if (K22.yol(K, 'index.html')).exists() else ''
     _e = re.search(r'Kurulu (\d+) sistemin kanıtı', _ix); _e = _e.group(1) if _e else '16'
     _ee = re.search(r'the (\d+) installed systems', _ix); _ee = _ee.group(1) if _ee else '16'
     Y += [('A11', 'index.html', f'Kurulu {_e} sistemin kanıtı', f'Kurulu {n} sistemin kanıtı'),
@@ -75,7 +76,7 @@ def yamalar():
           ('A6', 'robots.html', 'cards, still being read', f'cards · reading stopped (last card {AY_EN[son.month - 1]} {son.day}, {son.year})')]
     # K10 robots.html bağı: anahtar ve koşu sayısı basımla değişir (main birleşimi 5 Eki: k463 · 0 koşu → k468 · 23 koşu); bağ sayfadaki
     #   hâliyle bulunur, yoksa eski sabit dize (ne eski ne yeni → DURUR davranışı korunur)
-    _rh = (K / 'robots.html').read_text(encoding='utf-8') if (K / 'robots.html').exists() else ''
+    _rh = (K22.yol(K, 'robots.html')).read_text(encoding='utf-8') if (K22.yol(K, 'robots.html')).exists() else ''
     _m = re.search(r'<a href="/robots/olcum/log">(<span data-i18n="k\d+">koşu günlüğü · \d+ koşu</span>)</a>', _rh)
     _y = re.search(r'(?<!log">)<span data-i18n="k\d+">koşu günlüğü · \d+ koşu</span>', _rh)   # bağı zaten sökülmüş hâl
     _k10_eski, _k10_yeni = ((_m.group(0), _m.group(1)) if _m else
@@ -227,7 +228,7 @@ def kvkk_telefon(sina):
     sp = K / 'tools/kur/parca/en-ceviri.json'
     st = sp.read_text()
     d = json.loads(st)
-    p = K / 'kvkk.html'
+    p = K22.yol(K, 'kvkk.html')
     s = p.read_text()
     eski = f'<li data-tr="{TEL_ESKI[0]}" data-en="{TEL_ESKI[1]}">{TEL_ESKI[0]}</li>'
     yeni = f'<li data-tr="{TEL_YENI[0]}" data-en="{TEL_YENI[1]}">{TEL_YENI[0]}</li>'
@@ -237,7 +238,7 @@ def kvkk_telefon(sina):
         d['kvkk.html'] = {(TEL_YENI[0] if k == TEL_ESKI[0] else k): (TEL_YENI[1] if k == TEL_ESKI[0] else v) for k, v in d['kvkk.html'].items()}
     elif yeni not in s:
         raise SystemExit('DURDU: A53 kvkk telefon satırı yok')
-    g = K / 'gizlilik.html'
+    g = K22.yol(K, 'gizlilik.html')
     t = g.read_text()
     li = f'<li data-tr="{TESHIS_TR}" data-en="{TESHIS_EN}">{TESHIS_TR}</li>'
     kayit = f'<li data-tr="{GIZ_KAYIT}"'
@@ -306,7 +307,7 @@ def robots_kalici(sina):
     pano = json.loads((K / 'robots/pano.json').read_text())
     kl = json.loads((K / 'robots/kalici.json').read_text())
     tr, en = S.olcum_basligi(pano['nabiz']['gonderim'], kl['robot_sayisi'])
-    p = K / 'robots.html'
+    p = K22.yol(K, 'robots.html')
     s = p.read_text()
     n = 0
     for eski, yeni in ((f'"Şu an: koşan işler ve {kl["robot_sayisi"]} kalıcı robot"', f'"{tr}"'),
@@ -425,7 +426,7 @@ def vaka_sayisi(sina):
     Sayı kur_vaka.yayindaki_vakalar()'dan (index,follow taşıyan vaka sayfası); sayfadaki kart sayısıyla tutmazsa DURUR.
     Dizin üreticisi (kur_vaka --dizin) ana sayfa cümlesi değiştiği için bugün basmıyor; bu yama o güne kadar köprü."""
     import kur_vaka as kv
-    p = K / 'vaka/index.html'
+    p = K22.yol(K, 'vaka/index.html')
     s = p.read_text()
     n = len(kv.yayindaki_vakalar(K))
     kart = s.count('<a class="vk-kart"')
@@ -519,7 +520,7 @@ def cevap_en_dugme(sina):
 def hareket_bag(sina):
     """B26 (METIN c-9 «29 Eylül 2026 günü · 139 kayıt»): /robots/hareket gün bağı neyi açtığını söyler; gün ve sayı sayfanın kendisinden
     (görünen metin + sayfa içi TR sözlüğü). Üretici: kur_hareket (hh-kisa)."""
-    p = K / 'robots/hareket/index.html'
+    p = K22.yol(K, 'robots/hareket/index.html')
     s = p.read_text()
     rx = re.compile(r'Her hareket · (\d{1,2} \S+ \d{4}) · (\d+) kayıt \(iş kaydı \d+ satır\) ↓')
     n = len(rx.findall(s))

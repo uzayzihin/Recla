@@ -18,9 +18,10 @@ Metin kaynağı (uydurma yok):
   python3 tools/kur/kur_form.py --denetle  # basmadan karşılaştırır (fark varsa çıkış 1)
 """
 import json, pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
-KALIP = K / "iletisim.html"
+KALIP = K22.yol(K, "iletisim.html")
 CIKTI = {"tesekkur": K / "teshis/tesekkur/index.html", "takip": K / "teshis/takip/index.html"}
 
 TEL_GOSTER, TEL_E164, EPOSTA = "0535 207 26 06", "+905352072606", "hello@recla.app"

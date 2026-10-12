@@ -6,6 +6,7 @@
 # Basılı index.html'e cerrahi yama (sayım kapılı; tekrar koşturulabilir). Üretici kaynak: tools/kur/kur_landing.py (aynı sarmalayıcı).
 # python3 tools/kur/kur_alt_r1.py [--sina] [--kirmizi]
 import pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
 EK = ('<a href="/app"><span data-tr="Giriş" data-en="Sign in">Giriş</span></a> · <a href="/geo"><span data-tr="GEO robotu" data-en="The GEO robot">GEO robotu</span></a>'
@@ -31,7 +32,7 @@ def kapi(s):
 
 def main():
     a = sys.argv[1:]
-    p = K / 'index.html'; s = p.read_text()
+    p = K22.yol(K, 'index.html'); s = p.read_text()
     if '--kirmizi' in a:  # kapı yamasız hâli yakalamalı: ESKI'yi bulur (değişecek 1); yazılan dosya 0
         _, n = yama(s.replace(YENI, ESKI)); print(f'kırmızı · yamasız kopyada değişecek {n} (1 beklenir) · yazılan dosya 0'); sys.exit(0 if n == 1 else 1)
     y, n = yama(s)
