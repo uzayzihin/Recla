@@ -34,6 +34,7 @@ export function yasaklar(ad, html) {
   const liste = [...ILK_PROJE, ...ZINCIR, ...(ad === 'index.html' || ad.startsWith('cevap/') ? BES_DAKIKA : []),
     ...(ad === 'hakkimizda.html' || ad === 'kosullar.html' ? BASKA_URUN : [])];
   html = html.replace(/<!--rc-proto-->[\s\S]*?<!--\/rc-proto-->/g, '');   // tek tam: ortak menü bloğu (Zincir › CryptoHighway) sayfanın kendi metni değil
+  html = html.replace(/<script(?![^>]*application\/ld\+json)[\s>][\s\S]*?<\/script>/g, ' ');   // KA22: magician betik kalıpları (kod_sar ad listesi) söz değil; JSON-LD kalır
   return liste.filter((y) => html.includes(y)).map((y) => `${ad}: ${y} ×${say(html, y)}`);
 }
 // Ana sayfa #kanit: tek damga + tanımlar + vekil cümlesi; form: sayısız cümle, görünür "CS Triage" çipi yok.
