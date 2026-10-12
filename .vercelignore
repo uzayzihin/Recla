@@ -50,3 +50,13 @@ tools/kur/*
 # (#FF0033 taşırlar; "sanki onaylanmış ve canlıya almışız gibi" görünümde başka prototip yok).
 palet/
 pb/
+
+# KA22 · DKS §AS/§AT + denetçi #162 r4 (13 Eki 2026): /app kabuk prototipi ve kardeşleri (örnek veri: kurucu/iş ortağı adı, ders başlıkları)
+# yayın dışı. Vercel dosya sistemini rewrite'tan ÖNCE işler: app/index.html dağıtımda durdukça /app onu sunuyordu (önizleme recla-r5g62ai5w
+# ölçümü). Dosyalar depoda kalır (silme 0); kabuk kararı kullanıcıda, 757a293e gerçek girişe bağlayıp ayrı PR'da geri getirir.
+app/index.html
+app/runkeyboard/
+app/moduller/
+app/hesaplar/
+app/mentor/
+app/ekip/

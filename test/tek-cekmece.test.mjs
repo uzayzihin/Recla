@@ -31,10 +31,14 @@ function yayin() {
   return sh('git ls-files -co --exclude-standard').filter((f) => !disari.has(f) && /\.(html|js|mjs|json|txt|xml|css)$/.test(f));
 }
 
-test('çekmece işaretlemesi yayımlanan kümede tek yerde: app/index.html', () => {
-  const bulunan = [];
-  for (const f of yayin()) { let s; try { s = oku(f); } catch { continue; } if (imza(s).length) bulunan.push(f); }
-  assert.deepEqual(bulunan, ['app/index.html']);
+// KA22 · DKS §AS/§AT + denetçi #162 r4 (13 Eki): /app kabuk prototipi (app/index.html) ve kardeşleri .vercelignore ile yayın dışı (kullanıcı kabuk
+// kararına dek). Tek kopya kuralı aynı: depoda çekmece işaretlemesi yalnız app/index.html'de; yayımlanan kümede 0 (prototip sunulmaz).
+test('çekmece işaretlemesi depoda tek yerde (app/index.html) · yayımlanan kümede 0 (prototip yayın dışı)', () => {
+  const bul = (liste) => liste.filter((f) => { let s; try { s = oku(f); } catch { return false; } return imza(s).length > 0; });
+  const Y = yayin();
+  assert.deepEqual(bul(Y), []);
+  const depo = execSync('git ls-files -co --exclude-standard', { cwd: K, maxBuffer: 1 << 28 }).toString().split('\n').filter((f) => /\.(html|js|mjs|json|txt|xml|css)$/.test(f) && (/^app\//.test(f) || Y.includes(f)));   // yayın ∪ §AT ile yayın dışı app/ prototipleri
+  assert.deepEqual(bul(depo), ['app/index.html']);
 });
 
 test('kırmızı: ikinci kopya (bellekte) ve taban alt sayfaları imzaya düşer', (t) => {
