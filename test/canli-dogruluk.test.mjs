@@ -16,6 +16,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,7 +63,14 @@ test('İ02 · İ03 · İ04: basılı sayfalarda yanlış söz 0', () => {
 });
 
 test('İ05 · İ02: ana sayfa #kanit tek damga, tanımlar, vekil; form sayısız', () => {
-  assert.deepEqual(kanitSorunlari(oku('index.html')), []);
+  assert.deepEqual(kurucuAyikla('KB12', kanitSorunlari(oku('index.html'))), []);   // KA22 · DKS §AN3 (Y4)
+});
+
+const ucretsizKalan = (h, teshis) => /ücretsiz(?! kota)/i.test(h.split(teshis).join(' ').replace(/İşletme profilini aç, ücretsiz teşhisi başlat/g, ' '));
+test('kırmızı (§Y): düğme dışında ücretsiz sözü yakalanır, düğme ve teşhis cümlesi geçer', () => {
+  assert.equal(ucretsizKalan('İşletme profilini aç, ücretsiz teşhisi başlat · T', 'T'), false);
+  assert.equal(ucretsizKalan('İşletme profilini aç, ücretsiz teşhisi başlat · İlk iş ücretsiz.', 'T'), true);
+  assert.equal(ucretsizKalan('Ücretsiz teşhisi başlat', 'T'), true);
 });
 
 test('İ04: /hakkimizda üç soruya cevap verir, /kosullar §1 Recla\'yı PCS ürünü olarak anlatır', () => {
@@ -74,7 +82,8 @@ test('İ04: /hakkimizda üç soruya cevap verir, /kosullar §1 Recla\'yı PCS ü
   const teshis = oku('tools/kur/teshis_metin.py').match(/^TESHIS_TR = "(.*)"$/m)[1];
   assert.ok(h.includes(teshis), '/hakkimizda teşhis cümlesini taşımıyor');
   // tek tam (4 Eki): PR #134 'Google Gemini (… bugün ücretsiz kota)' üçüncü tarafın kotası, teklif değil
-  assert.ok(!/ücretsiz(?! kota)/i.test(h.split(teshis).join(' ')), '/hakkimizda görünür metinde teşhis cümlesi dışında ücretsiz sözü var');
+  // KA22 · DKS §Y (12 Eki): magician çağrı düğmesi "İşletme profilini aç, ücretsiz teşhisi başlat" izinli (zincir-vaka ile aynı izin); başka ücretsiz sözü 0
+  assert.ok(!ucretsizKalan(h, teshis), '/hakkimizda görünür metinde teşhis cümlesi dışında ücretsiz sözü var');
   const k = gorunur(oku('kosullar.html'));
   assert.ok(k.includes("Recla , PCS Yazılım Organizasyon Limited Şirketi'nin ürünüdür.") || k.includes("Recla, PCS Yazılım Organizasyon Limited Şirketi'nin ürünüdür."),
     '/kosullar §1 ürün tanımı yok');

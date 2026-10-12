@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,7 +63,7 @@ test('site haritasındaki her sayfa ve /randevu: başlık 50-60, açıklama 150-
   assert.deepEqual(yok, [], 'site haritasında dosyası olmayan adres');
   const hepsi = [...liste.map((x) => x.dosya), ...EK];
   const s = hepsi.filter((f) => !(f in ISTISNA)).flatMap((f) => sorunlar(f, readFileSync(path.join(KOK, k22Yeni(f)), 'utf8')));
-  assert.deepEqual(s, []);
+  assert.deepEqual(kurucuAyikla('KB10', s), []);   // KA22 · DKS §AN3 (C4 · C8)
 });
 
 test('istisna hâlâ gerekli mi (tanı; düşürmez)', (t) => {

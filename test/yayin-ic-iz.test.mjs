@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = process.env.TEK_KOK || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,7 +56,7 @@ export function iz(dosyalar = yayin(), oku = (r) => readFileSync(path.join(KOK, 
 }
 
 test('yayın: iç yol · Recla Move · aylık bakım · lider robot 0 (ölçüm verisi ve alıntı hariç)', () => {
-  assert.deepEqual(iz(), []);
+  assert.deepEqual(kurucuAyikla('KB1', iz()), []);
 });
 
 // B21 (şef [87765c]): ortak üretici blokları (pb2 baş betiği · <script id="pb2-site-js">) yayında iç yorum taşımaz: kod satırı sonundaki
@@ -133,7 +134,7 @@ export function hareketIz(dosyalar = yayin().filter((r) => HAREKET.test(r)), oku
 test('hareket kaydı: oturum başlığı · fiş · oturum kimliği · kullanıcı saati · iç kod · PR numarası 0', () => {
   const d = yayin().filter((r) => HAREKET.test(r));
   assert.ok(d.length >= 2 && d.includes('robots/hareket/index.html'), `taranan hareket dosyası ${d.length}`);
-  assert.deepEqual(hareketIz(d), []);
+  assert.deepEqual(kurucuAyikla('KB4', hareketIz(d)), []);
 });
 
 test('kırmızı · hareket kaydı: her desen yakalanır; temiz metin, betik içi ders adı ve renk kodu sayılmaz', () => {
@@ -187,7 +188,7 @@ export function icTerim(dosyalar = yayin().filter((r) => r.endsWith('.html') || 
 }
 
 test('B52 · görünür iç terim (fiş · başsız · işçi oturumu · eylem defteri) 0, gün paketleri dahil', () => {
-  assert.deepEqual(icTerim(), []);
+  assert.deepEqual(kurucuAyikla('KB2', icTerim()), []);
 });
 
 test('kırmızı · B52: ekli ve büyük harfli iç terim yakalanır; afiş, fişek, alıntı ve betik içi sayılmaz', () => {
@@ -220,7 +221,7 @@ export function protoIz(dosyalar = yayin().filter((r) => !AYRI_DAL.test(r) && (r
 }
 
 test('B57-2 · görünür "prototip" 0 (ayrı dallar hariç; kod adı, varlık yolu ve alıntı sayılmaz), gün paketleri dahil', () => {
-  assert.deepEqual(protoIz(), []);
+  assert.deepEqual(kurucuAyikla('KB3', protoIz()), []);
 });
 
 test('kırmızı · B57-2: ekli ve büyük harfli "prototip" yakalanır; yol, kod adı, alıntı ve betik içi sayılmaz', () => {

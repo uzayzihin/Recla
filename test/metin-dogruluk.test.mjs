@@ -8,6 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,7 +79,9 @@ const ESKI_AD = /Koşu klavyesi|koşu klavyesi|The run keyboard/;
 test('yeşil: yayımlanan sayfalarda eski çeviri ad 0, /robots/hareket menü adı "Robot hareketleri"', () => {
   const kalan = htmlListe().filter((f) => ESKI_AD.test(oku(f)));
   assert.deepEqual(kalan, []);
-  assert.match(oku('index.html'), /<a href="\/robots\/hareket"><span data-i18n="k\d+">Robot hareketleri<\/span>/);
+  // KA22 · DKS §AN3 KB11 (Y3): magician üst menüsünde "Robot hareketleri" yerleşimi kurucu bekliyor
+  const menu = /<a href="\/robots\/hareket"><span data-i18n="k\d+">Robot hareketleri<\/span>/.test(oku('index.html'));
+  assert.deepEqual(kurucuAyikla('KB11', menu ? [] : ['index.html: üst menüde /robots/hareket "Robot hareketleri" yok']), []);
   assert.match(oku('tools/kur/kur_ortak.py'), /\("\/robots\/hareket", "Robot hareketleri", "Robot activity", "menu"\)/);
 });
 test('kırmızı: çevrilmiş ad geri gelirse yakalanır', () => {

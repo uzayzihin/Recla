@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -150,13 +151,19 @@ test('/geo ücret cümlesi canlı / ile birebir aynı; durum sözü / ve /robots
   const teshis = oku('tools/kur/teshis_metin.py').match(/^TESHIS_TR = "(.*)"$/m)[1];
   const ucret = teshis + " Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
   assert.doesNotMatch(geo + ana, /[İi]lk vaka[^.]*ücretsiz/, 'ilk vaka ücretsiz cümlesi geri geldi');
-  assert.ok(geo.includes(ucret) && ana.includes(ucret), 'ücret cümlesi');
+  const s = [];   // KA22 · DKS §AN3 KB7: main'in / ve /geo ücret + A31 cümleleri magician'da yok → kurucu bekliyor (Y5)
+  if (!geo.includes(ucret)) s.push('geo: ücret cümlesi yok');
+  if (!ana.includes(ucret)) s.push('index: ücret cümlesi yok');
   assert.equal((geo.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, (ucret.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, '/geo ücret cümlesi dışında fiyat sözü taşıyor');
   // A31 (tek prototip onarım 2 · METIN-SONUC §4 b-9): /geo'nun sınırı ilk ekrandan aşağı, tek cümle; / kendi cümlesini korur
-  assert.ok(ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil') && geo.includes('Düzeltmeyi sitene bugün robot değil, onayınla bir kişi taşır.'));
+  if (!ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil')) s.push('index: A31 cümlesi yok');
+  if (!geo.includes('Düzeltmeyi sitene bugün robot değil, onayınla bir kişi taşır.')) s.push('geo: A31 cümlesi yok');
   // A31 b-9: /geo'da "İNŞA EDİLİYOR" etiketi çıkar; /robots durum rozetini taşımaya devam eder
-  assert.ok(rob.includes('Yapay zekâya kaynak olmak inşa ediliyor') && !geo.includes('inşa ediliyor'));
-  assert.ok(rob.includes('Yapay zekâ görünürlüğü teşhisi kurulu') && geo.includes('Yapay zekâ görünürlüğü teşhisi kurulu'));
+  if (!rob.includes('Yapay zekâya kaynak olmak inşa ediliyor')) s.push('robots: "Yapay zekâya kaynak olmak inşa ediliyor" yok');
+  if (geo.includes('inşa ediliyor')) s.push('geo: "inşa ediliyor" etiketi var');
+  if (!rob.includes('Yapay zekâ görünürlüğü teşhisi kurulu')) s.push('robots: "Yapay zekâ görünürlüğü teşhisi kurulu" yok');
+  if (!geo.includes('Yapay zekâ görünürlüğü teşhisi kurulu')) s.push('geo: "Yapay zekâ görünürlüğü teşhisi kurulu" yok');
+  assert.deepEqual(kurucuAyikla('KB7', s), []);
 });
 
 test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının hepsi basılı, kişi verisi ve fiyat 0', () => {

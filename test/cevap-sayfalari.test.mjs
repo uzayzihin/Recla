@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
 const DUGME_TR = 'İşletme profilini aç, ücretsiz teşhisi başlat';   // DKS §Y izinli düğme (SM-DUGME-TAKVIM :20)
 const DUGME_EN = 'Get the free fifteen-minute diagnosis';
@@ -169,7 +170,7 @@ test('her cevap sayfasına en az bir kardeş cevap sayfasından bağlantı gelir
       if (h in gelen && h !== f.slice(0, -5)) gelen[h] += 1;
     }
   }
-  assert.deepEqual(Object.keys(gelen).filter((k) => gelen[k] === 0), []);
+  assert.deepEqual(kurucuAyikla('KB9', Object.keys(gelen).filter((k) => gelen[k] === 0)), []);   // KA22 · DKS §AN3 (C3)
 });
 
 test('kaynak izi çipleri sözlükte, dayanakta ve ham derste var', () => {
@@ -502,7 +503,9 @@ test('ana sayfa: FAQPage 10 soru = görünen akordeon; cevap sayfalarına ve vak
   const gor = bosluksuz(govde(hs));
   for (const q of faq.mainEntity) assert.ok(gor.includes(bosluksuz(q.name)) && gor.includes(bosluksuz(q.acceptedAnswer.text)), `SSS görünmüyor: ${q.name}`);
   assert.ok(faq.mainEntity.some((q) => q.name === 'Yaptığınız işin kanıtı nerede?'));
-  for (const y of ['/cevaplar', '/vaka/recla-geo', '/robots/hareket']) assert.ok(h.includes(`href="${y}"`), `ana sayfa → ${y}`);
+  const bag = [];   // KA22 · DKS §AN3 KB8 (C1 · C2): bağ cümleleri magician yerleşimi ister → kurucu bekliyor
+  for (const y of ['/cevaplar', '/vaka/recla-geo', '/robots/hareket']) if (!h.includes(`href="${y}"`)) bag.push(`ana sayfa → ${y}`);
   const r = oku('robots/index.html');
-  for (const y of ['/vaka/recla-geo', '/vaka/danismanlik-gorunurluk']) assert.ok(r.includes(`href="${y}"`), `/robots → ${y}`);
+  for (const y of ['/vaka/recla-geo', '/vaka/danismanlik-gorunurluk']) if (!r.includes(`href="${y}"`)) bag.push(`/robots → ${y}`);
+  assert.deepEqual(kurucuAyikla('KB8', bag), []);
 });

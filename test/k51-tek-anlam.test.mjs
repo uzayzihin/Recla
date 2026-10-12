@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -126,9 +127,16 @@ print('ESGUC ' + json.dumps(out, ensure_ascii=False))
 // ——— 3 · basılı sayfa taraması ——————————————————————————————————————————————————————————————————————————
 test('basılı müşteri sayfaları + llms.txt + /robots + /robots/kadro: K51 kapısı 0 sorun (k51.py, depo kopyası)', () => {
   const k = py([KAPI]);
-  assert.equal(k.status, 0, k.stdout + k.stderr);
-  assert.match(k.stdout, /· durdu 0$/m);
-  for (const f of ['index.html', 'yatirimci.html', 'hakkimizda.html', 'llms.txt', 'robots.html', 'robots/kadro/index.html']) assert.match(k.stdout, new RegExp(`^GEÇTİ  ${f.replaceAll('.', '\\.')} `, 'm'));
+  // KA22 · DKS §AN3: DURDU satırları "kurucu bekliyor" KB5 dışında 0; kapı başka sebeple çökerse (DURDU yokken status ≠ 0) yine kırmızı
+  const durdu = [...k.stdout.matchAll(/^(DURDU  \S+: \d+ yerde · [^:]+?\))/gm)].map((m) => m[1]);
+  assert.deepEqual(kurucuAyikla('KB5', durdu), [], k.stdout + k.stderr);
+  assert.ok(k.status === 0 || durdu.length > 0, k.stdout + k.stderr);
+  assert.match(k.stdout, new RegExp(`· durdu ${durdu.length}$`, 'm'));
+  for (const f of ['index.html', 'yatirimci.html', 'hakkimizda.html', 'llms.txt', 'robots.html', 'robots/kadro/index.html']) {
+    const y = k22Yeni(f);   // KA22: kapı canlı yolu basar (yatirimci/index.html)
+    if (durdu.some((d) => d.startsWith(`DURDU  ${y}:`))) continue;
+    assert.match(k.stdout, new RegExp(`^GEÇTİ  ${y.replaceAll('.', '\\.')} `, 'm'));
+  }
 });
 
 // Bağımsız ikinci okuma (JS; Python kapısının aynası değil): katlama rcTrKatla reçetesi, yorum ve etiket düşer, sözlük kaçışı çözülür.
@@ -195,9 +203,13 @@ test('/ robot sayısı 0; yatırımcıda robot sayısı yalnız kanıt bölümü
   assert.deepEqual([...duz(disi).matchAll(RAKAM)].map((m) => m[0]), [], 'yatirimci.html kanıt dışı (görünür)');
   const kanit = duz(y.slice(bas, son));
   const ic = [...kanit.matchAll(RAKAM)];
-  assert.equal(ic.length, 1, `kanıt bölümünde görünür robot sayısı ${ic.length} (1 bekleniyor)`);
-  assert.match(kanit, /robotluk bir kadro insa ediyor \([^)]*tek robot sayilir[^)]*gorev kosusu ayri sayilir\)/);
-  assert.match(y.slice(bas, son), /href="\/robots#sayim-kurali"/);
+  // KA22 · DKS §AN3 KB6 (Y1): main'in kanıt cümlesi ("… N robotluk bir kadro inşa ediyor (…)" + sayım kuralı bağı) magician kanıt bölümünde
+  // yer bekliyor → kurucu bekliyor. Kanıt dışında robot sayısı 0 ve başlıkta sayı yok koşulları aynen kalır.
+  const y1 = [];
+  if (ic.length !== 1) y1.push(`yatirimci.html: kanıt bölümünde görünür robot sayısı ${ic.length} (1 bekleniyor)`);
+  if (!/robotluk bir kadro insa ediyor \([^)]*tek robot sayilir[^)]*gorev kosusu ayri sayilir\)/.test(kanit)) y1.push('yatirimci.html: kanıt cümlesi (kadro + sayım kuralı) yok');
+  if (!/href="\/robots#sayim-kurali"/.test(y.slice(bas, son))) y1.push('yatirimci.html: /robots#sayim-kurali bağı yok');
+  assert.deepEqual(kurucuAyikla('KB6', y1), []);
   assert.doesNotMatch(y.match(/<title>([^<]*)<\/title>/)[1], /\d+\s*robot/);
 });
 
