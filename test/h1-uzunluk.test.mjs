@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const KOK = process.env.H1_KOK || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SINIR = 12;
-const MUAF = [/^cevap\//, /^app\//, /^pb\//, /^test\//, /^tools\//, /^outputs\//, /^node_modules\//, /onceki/, /_arsiv/];
+const MUAF = [/^cevap\//, /^old\/cevap\//, /^app\//, /^pb\//, /^test\//, /^tools\//, /^outputs\//, /^node_modules\//, /onceki/, /_arsiv/];
 // Girdisi bu depoda olmayan sayfa: düzeltme girdinin sahibinde. Düzelince bu satır silinmeli (aşağıdaki sınama hatırlatır).
 const BILINEN = { 'p/recla/index.html|en': 'girdi depo dışında (prototip girdisi recla.json)' };
 
