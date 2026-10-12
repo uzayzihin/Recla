@@ -19,6 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3 · §AO2
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,7 +87,9 @@ for (const ad of SAYFA) {
     for (const [o, n] of Object.entries(EN_AZ[ad])) {
       assert.ok((sayi[o] || 0) >= n, `${ad}: "${o}" adayı ${sayi[o] || 0} < ${n} (kalıp tutmadı, kapı sessiz geçmesin)`);
     }
-    assert.deepEqual(sorun, [], sorun.join('\n'));
+    // KA22 · DKS §AO2: Vercel Web Analytics satırının yeri ölçülmedi → avukat bekliyor (KB14); başka her sorun kırmızı
+    const kalan = kurucuAyikla('KB14', sorun).filter((x) => !(x.startsWith('KB14 liste bayat') && !x.includes(ad)));
+    assert.deepEqual(kalan, [], kalan.join('\n'));
   });
 }
 

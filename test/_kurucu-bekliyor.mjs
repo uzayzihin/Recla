@@ -173,6 +173,17 @@ export const KURUCU_BEKLIYOR = [
    "sayfada adı olmayan uç: ai-kapi"
   ]
  }
+,
+ {
+  "no": "KB14",
+  "test": "hukuk-altyapi · kvkk.html + gizlilik.html: işleyen yeri ve sağlayıcısı ölçülen gerçekle aynı",
+  "terim": "Vercel Web Analytics satırında yer: bölge ölçülmedi (vercel.json regions yalnız fonksiyonları kapsar) → \"Frankfurt\" yazılmaz; AVUKAT bekliyor (E34). Rıza bandı 12 Eki ölçüldü: çalışıyor (DKS §AO2)",
+  "copy": "A1 (avukat)",
+  "sorun": [
+   "kvkk.html: Vercel \"frankfurt\" demiyor · Vercel Web Analytics",
+   "gizlilik.html: Vercel \"frankfurt\" demiyor · Vercel Web Analytics"
+  ]
+ }
 ];
 
 /** sorunlar: testin bulgu listesi (string). Döner: listede olmayan bulgular + bayat satır uyarıları (boş = geçer). */
