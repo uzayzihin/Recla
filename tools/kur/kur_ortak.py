@@ -206,6 +206,9 @@ def _ilk_gorunus(rel):
     return _ILK_GORUNUS[rel]
 def sayfa_tarihi(rel, metin):
     """rel: depo köküne göre sayfa yolu ('kvkk.html', 'robots/site/log/index.html'); metin: BASILACAK içerik. Dönüş date."""
+    return ilk_tarih(rel, metin) or BUGUN or datetime.date.today()
+def ilk_tarih(rel, metin):
+    """sayfa_tarihi'nin bugüne düşmeyen hâli: bu görünür içeriğin rel'in git geçmişinde ilk görüldüğü gün; yoksa None (KA22 · denetçi #162 r5)."""
     ilk = _ilk_gorunus(rel)
     # tek tam: #130 dffe987f görünür metin anahtarı (tarih_anahtari) + prototip katman araması (kelime · EN)
     g = ilk.get(tarih_anahtari(metin))
@@ -231,7 +234,7 @@ def sayfa_tarihi(rel, metin):
                     g = ilk.get(tarih_anahtari(_ke.uygula(cevrik, m)[0]))
             except Exception:
                 g = None
-    return g or BUGUN or datetime.date.today()
+    return g
     commitler = list(zip(log[0::2], log[1::2]))
     kontrol = _git("cat-file", "--batch-check", girdi=("\n".join("%s:%s" % (h, rel) for h, _ in commitler) + "\n").encode())
     satir = kontrol.split(b"\n")[:len(commitler)]

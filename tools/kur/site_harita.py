@@ -1,7 +1,7 @@
 """Canlı site haritası + llms.txt üreticisi (KA22 · DKS §V V1, 12 Eki 2026). Eski üreticiler (kur_cevap · kur_cerceve) emekli: canlı
 sitemap.xml ve llms.txt yalnız buradan basılır; kaynak = kökteki CANLI (magician) sayfalar. Yeni metin yazılmaz:
   sitemap  adres = kanonik adresi kendisi olan, noindex taşımayan (meta + vercel.json X-Robots-Tag) kök sayfa · HARIC listesi gerekçeli ·
-           lastmod = sayfa_tarihi (köke taşınan sayfada m/ geçmişi, kur_ortak) · changefreq/priority var olan satırdan, yoksa varsayılan
+           lastmod = içeriğin git'te ilk görüldüğü gün (kök ∪ m/ geçmişi, kur_ortak.ilk_tarih; yedek son commit / X tabanı, bugün ASLA) · changefreq/priority var olan satırdan, yoksa varsayılan
   llms     main'in onaylı satırları AYNEN kalır; "## Cevaplar" bölümünde canlı cevap sayfası eksikse sayfanın kendi H1'i + meta açıklaması
            ile eklenir · taşınan adrese giden bağ (ör. /#teshis-formu) canlı karşılığına çevrilir
 Kalite kapısı (--denetle; eski kur_cevap/kur_cerceve sitemap kapılarının koşulları): her adresin dosyası var · kanonik = adres ·
@@ -30,12 +30,26 @@ def _noindex(h, yol):
     return any("noindex" in x.lower() for x in meta + KC._vercel_robots(KOK, yol))
 
 
+# Dürüst tarih (KA22 · denetçi #162 r5, 13 Eki): sayfanın BU görünür içeriğinin (tarih alanları maskeli) ilk görüldüğü gün — kökteki
+#   yolun ve (köke taşınan sayfada) m/ yolunun git geçmişinde, ikisinin erkeni. Bulunamazsa sayfa dosyasının son commit günü; o da yoksa
+#   X tabanının (fce2d5b9) commit günü. BUGÜN ASLA: eskiden m/ geçmişinde kökteki içerik bulunamayınca date.today() dönüyordu → 76 sayfanın
+#   75'inde her gün sahte tazelik, gün dönünce sitemap ↔ sayfa beyanı kırmızı.
+X_TABAN = "fce2d5b9"
+_SON = {}
+def _git_gun(*a):
+    r = subprocess.run(["git", "-C", str(KOK), *a], capture_output=True, text=True).stdout.strip()
+    return r.splitlines()[0] if r else None
 def _tarih(rel, h):
-    import kur_ortak as O
-    tasinan = (KOK / "tools/kur/ka22-tasima.json")
-    yeni = set(json.loads(tasinan.read_text(encoding="utf-8"))["yeni"].values())
-    m_var = subprocess.run(["git", "-C", str(KOK), "cat-file", "-e", "fce2d5b9:m/" + rel], capture_output=True).returncode == 0
-    return O.sayfa_tarihi(("m/" + rel) if m_var else rel, h).isoformat()
+    import datetime, kur_ortak as O
+    aday = [O.ilk_tarih(rel, h)]
+    if subprocess.run(["git", "-C", str(KOK), "cat-file", "-e", X_TABAN + ":m/" + rel], capture_output=True).returncode == 0:
+        aday.append(O.ilk_tarih("m/" + rel, h))
+    g = min([x for x in aday if x], default=None)
+    if g is None:
+        if rel not in _SON:
+            _SON[rel] = _git_gun("log", "-1", "--format=%cs", "--", rel) or _git_gun("show", "-s", "--format=%cs", X_TABAN)
+        g = datetime.date.fromisoformat(_SON[rel])
+    return g.isoformat()
 
 
 _TIME = re.compile(r'(Son güncelleme:\s*<time datetime=")(\d{4}-\d\d-\d\d)(">)([^<]*)(</time>)')
