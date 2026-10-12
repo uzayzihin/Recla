@@ -161,7 +161,8 @@ def ucgen_pikselleri(yol, alan, hex_, zemin_bekle, ad=None):
 
 
 def site_html(kok):
-    atla = {"outputs", "docs", "node_modules", "test", ".git", "app"}  # /app ayrı dalda (R·M robotu)
+    # /app ayrı dalda (R·M robotu) · KA22 · DKS §AO3 yayın kapsamı: old/ (site haritası dışı arşiv) · pb/ (/pb → /app) · tools/ (.vercelignore)
+    atla = {"outputs", "docs", "node_modules", "test", ".git", "app", "old", "pb", "tools"}
     for d, alt, dosyalar in os.walk(kok):
         alt[:] = [a for a in alt if not (d == kok and a in atla)]
         for f in dosyalar:
@@ -178,6 +179,22 @@ def sirket_logosu(s, konum, lg):
         return False
     on = s[max(0, konum - 200):konum]
     return bool(re.search(r'"@id"\s*:\s*"https://recla\.app/#kurum"', on)) and "#marka" not in on
+def kurucu_bekliyor(no, kok=KOK):
+    """KA22 · DKS §AN3: test/_kurucu-bekliyor.mjs kaydındaki satırın bulgu önekleri (tek kaynak; test ile aynı kural)."""
+    import json
+    t = open(os.path.join(kok, "test/_kurucu-bekliyor.mjs"), encoding="utf-8").read()
+    t = t[t.index("KURUCU_BEKLIYOR = ") + len("KURUCU_BEKLIYOR = "):]
+    t = t[:t.index("];\n") + 1]
+    return next(r["sorun"] for r in json.loads(t) if r["no"] == no)
+
+
+def kurucu_ayikla(no, hata, kok=KOK):
+    """Yalnız kayıttaki önekle başlayan bulgu muaf; kayıttaki bulgu artık yoksa "liste bayat" (test/_kurucu-bekliyor.mjs ile aynı)."""
+    on = kurucu_bekliyor(no, kok)
+    tut = lambda h: any(h == e or h.startswith(e + " ") for e in on)
+    return [h for h in hata if not tut(h)] + [no + " liste bayat: " + e for e in on if not any(h == e or h.startswith(e + " ") for h in hata)]
+
+
 def denetle(kok=KOK, sessiz=False):
     hata = []
     try:
@@ -250,6 +267,7 @@ def denetle(kok=KOK, sessiz=False):
                 hata.append(r + ": JSON-LD logo → " + lg)
         if ROBOT_IZI.search(head):
             hata.append(r + ": head'de robot başı izi (" + ROBOT_IZI.search(head).group(0) + ")")
+    hata = kurucu_ayikla("KB16", hata, kok)   # KA22 · DKS §AO3: sahne/zincir tasarım jetonu kurucu bekliyor (test/_kurucu-bekliyor.mjs)
     if not sessiz:
         print(("GEÇTİ" if not hata else "DURDU") + " · " + str(len(hata)) + " hata")
         for h in hata:
@@ -312,8 +330,8 @@ def sina():
           open(os.path.join(k, "index.html"), encoding="utf-8").read().replace('"logo":"https://recla.app/icon.svg"', '"logo":"https://recla.app/icon-robot.png"', 1)))
     ornek("PCS logosu marka düğümünde (C6 muafiyeti yalnız #kurum)", lambda k: yaz(k, "index.html",
           open(os.path.join(k, "index.html"), encoding="utf-8").read().replace('"@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg"', '"@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/public/pcs-yazilim-logo-150.jpg"', 1)))
-    ornek("head'e og-recla robot kartı", lambda k: yaz(k, "hakkimizda.html",
-          open(os.path.join(k, "hakkimizda.html"), encoding="utf-8").read().replace("</head>", '<meta property="og:image" content="https://recla.app/public/og-recla.png"></head>', 1)))
+    ornek("head'e og-recla robot kartı", lambda k: yaz(k, "hakkimizda/index.html",   # KA22: canlı yol
+          open(os.path.join(k, "hakkimizda/index.html"), encoding="utf-8").read().replace("</head>", '<meta property="og:image" content="https://recla.app/public/og-recla.png"></head>', 1)))
     ornek("temiz kopya", lambda k: None, "GEÇER")
 
     sonuc = []

@@ -5,7 +5,7 @@
    mürekkep (F3, 2 Eki: kaynağı olmayan renk 0; her rengin kaynağı kur_pb_v2_site.RENK_KAYNAK). */
 
 /* ── tokenlar ── */
-Z{--golge-rgb:18,17,16;--pb2-bar:rgba(249,249,247,.86);--pb2-yuvarlak:#FFFFFF;--pb2-yuvarlak-kenar:#E6E6E6;--pb2-golge:0 1px 3px rgba(var(--golge-rgb),.06),0 4px 14px rgba(var(--golge-rgb),.05);--pb2-cekmece:#F3F3F0;--pb2-hap:#242423;--pb2-hap-yazi:#FFFFFF;--pb2-kutu-yaz:#FAFAF9;--pb2-hap2:#F0EFEC;--pb2-kod:#284E90;--pb2-kod-zemin:#EDEDEC;--pb2-perde:rgba(var(--golge-rgb),.18);--pb2-anahtar-acik:#34C759;--pb2-secili:#E7E6E1;--pb2-cw:min(77vw,380px)}
+Z{--golge-rgb:18,17,16;--pb2-bar:rgba(249,249,247,.86);--pb2-yuvarlak:#FFFFFF;--pb2-yuvarlak-kenar:#E6E6E6;--pb2-golge:0 1px 3px rgba(var(--golge-rgb),.06),0 4px 14px rgba(var(--golge-rgb),.05);--pb2-cekmece:#F3F3F0;--pb2-hap:#242423;--pb2-hap-yazi:#FFFFFF;--pb2-kutu-yaz:#FAFAF9;--pb2-hap2:#F0EFEC;--pb2-kod:#284E90;--pb2-kod-zemin:#EDEDEC;--pb2-perde:rgba(var(--golge-rgb),.18);--pb2-anahtar-acik:#C6613F;--pb2-secili:#E7E6E1;--pb2-cw:min(77vw,380px)}
 @media (prefers-color-scheme:dark){Z:not([data-theme="light"]){--pb2-bar:rgba(21,21,21,.86);--pb2-yuvarlak:var(--cip2);--pb2-yuvarlak-kenar:var(--cizgi);--pb2-golge:0 1px 3px rgba(var(--golge-rgb),.4);--pb2-cekmece:#111111;--pb2-hap:#F9F9F8;--pb2-hap-yazi:#111111;--pb2-kutu-yaz:#323232;--pb2-hap2:#434343;--pb2-kod:#7AA5E6;--pb2-kod-zemin:#262626;--pb2-perde:rgba(var(--golge-rgb),.5);--pb2-secili:#262625}}
 Z[data-theme="dark"]{--pb2-bar:rgba(21,21,21,.86);--pb2-yuvarlak:var(--cip2);--pb2-yuvarlak-kenar:var(--cizgi);--pb2-golge:0 1px 3px rgba(var(--golge-rgb),.4);--pb2-cekmece:#111111;--pb2-hap:#F9F9F8;--pb2-hap-yazi:#111111;--pb2-kutu-yaz:#323232;--pb2-hap2:#434343;--pb2-kod:#7AA5E6;--pb2-kod-zemin:#262626;--pb2-perde:rgba(var(--golge-rgb),.5);--pb2-secili:#262625}
 
@@ -46,7 +46,7 @@ Z header.pb2-mi > .pb2-sol{grid-column:1;grid-row:1;justify-self:start;display:f
 Z header.pb2-mi > :is(.marka-bag,.rc-legal__brand,.pb2-sag,.pb2-cagri){display:none!important}
 Z header.pb2-mi > .ucu{grid-column:2;grid-row:1;justify-self:end}
 Z .pb2-sol-marka{display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;color:var(--murekkep)!important;text-decoration:none!important}
-Z .pb2-sol-marka .pb2-logo-ana,Z .pb2-sol-marka .pb2-logo-ana img{display:block;width:28px;height:28px;flex:none}
+Z .pb2-sol-marka .pb2-logo,Z .pb2-sol-marka .pb2-logo img{display:block;width:28px;height:28px;flex:none}
 Z .pb2-sol-marka > span{display:flex;flex-direction:column;min-width:0}
 Z .pb2-sol-marka b{font:600 17px/1.15 var(--yazi)!important;letter-spacing:-.01em;color:var(--murekkep);white-space:nowrap}
 Z .pb2-sol-marka small{font:500 11px/1.25 var(--yazi)!important;letter-spacing:.02em;color:var(--soluk)!important;white-space:nowrap}

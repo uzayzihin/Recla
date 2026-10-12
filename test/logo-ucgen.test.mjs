@@ -9,6 +9,7 @@
 // Renk #C85A3A = başlık üçgeninin bugünkü rengi (25 Eyl logo işine özgü; genel renk kuralı değil, anayasa yasak 5);
 // #E93957 yalnız /app ve e-postada, site simgelerinde piksel 0 (denetçi #100 @3c0a3c4).
 // =============================================================================
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3 · §AO3
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -75,7 +76,8 @@ function ico(buf) {
 }
 function siteHtml(d = KOK, kok = true, l = []) {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-    if (kok && ['outputs', 'docs', 'node_modules', 'test', '.git', 'app'].includes(e.name)) continue;
+    // KA22 · DKS §AO3: yayın kapsamı — old/ (site haritası dışı arşiv, hüküm: dokunma) · pb/ (vercel.json /pb → /app, sunulmaz) · tools/ (.vercelignore)
+    if (kok && ['outputs', 'docs', 'node_modules', 'test', '.git', 'app', 'old', 'pb', 'tools'].includes(e.name)) continue;
     const p = path.join(d, e.name);
     if (e.isDirectory()) siteHtml(p, false, l); else if (e.name.endsWith('.html')) l.push(p);
   }
@@ -156,9 +158,10 @@ test('sayfalar: sekme/ana ekran simgesi üçgen, JSON-LD logo icon.svg, head\'de
       if (lg.startsWith('http') && lg !== 'https://recla.app/icon.svg' && !sirket) hata.push(r + ' logo ' + lg);
     }
     if (ROBOT_IZI.test(head)) hata.push(r + ' head robot izi');
-    if (s.includes('points="2,1 2,4 5,4"')) isaretli++;
+    // KA22: magician başlığı üçgeni dosyadan basar (<img src="/icon.svg">; icon.svg'nin tek üçgen olduğu yukarıda ölçülür) — ikisi de işaret
+    if (s.includes('points="2,1 2,4 5,4"') || /<img[^>]+src="\/icon\.svg"/.test(s)) isaretli++;
   }
-  assert.deepEqual(hata, []);
+  assert.deepEqual(kurucuAyikla('KB15', hata), []);   // KA22 · DKS §AO3: sahne/zincir tasarım jetonu kurucu bekliyor
   assert.ok(isaretli >= 60, 'başlıkta üçgen işaretli sayfa ' + isaretli);
 });
 

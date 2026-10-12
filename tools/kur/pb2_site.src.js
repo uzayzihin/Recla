@@ -135,8 +135,8 @@
     var CAGRI = {yol: "/#teshis-formu", tr: "Teşhis al", en: "Get the diagnosis"};
     var SAG_YALNIZ_MENU = true;
     var CANLI_KART = true;
-    // tek logo dosyası (hafıza recla-ana-logo: onaylı logo her yerde aynen; açık zeminde açık hâli, koyuda ana dosya)
-    var LOGO = '<picture class="pb2-logo-ana"><source media="(prefers-color-scheme: dark)" srcset="/prototip/recla-logo-ana.svg"><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"></picture>';
+    // KA22 · DKS §AO3 (12 Eki): site logosu üçgen (/icon.svg); yeşil pil robot yalnız /app ve sohbet düğmesinde (hafıza recla-ana-logo · 28 Eyl)
+    var LOGO = '<span class="pb2-logo"><img src="/icon.svg" alt="" width="28" height="28"></span>';
     function cagriYok() { return ana || y === "/yatirimci" || /^\/(p|teshis)(\/|$)/.test(y) || y === "/unsubscribe" || y === "/developers" || !!d.querySelector('[data-alt-cubuk] a[href$="#teshis-formu"]'); }
     function svg(ic, c) { return '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>'; }
     function bas() {
@@ -276,7 +276,8 @@
       }
       if (bu && !bu.querySelector(".bb-uclu")) {
         var s = bol;
-        bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots#sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots#araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
+        // KA22 (8452d3e2 çapa eşlemesi kaynakta): /robots#sistemler → /robots/sistemler · #araclar → /robots/araclar
+        bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots/sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots/araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
         // ONARIM 2 · S5: ilk iki ekranda çalışan sistem ve araçlar GERÇEK ADIYLA (yalnız sayı değil); adlar /robots'tan basım anında okunur
         //   (kur_pb_v2_site.adlar: durumu "açık/kullanıldı" olan ilk 3 sistem · farklı sağlayıcıdan ilk 3 araç), her ad /robots'ta kendi satırına gider
         if (ADLAR && ADLAR.sistem && ADLAR.sistem.length) {

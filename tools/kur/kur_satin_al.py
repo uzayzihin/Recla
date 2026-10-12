@@ -13,7 +13,7 @@ import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__)
 
 K = pathlib.Path(__file__).resolve().parents[2]
 BAS, SON = '<!--rc-proto-->', '<!--/rc-proto-->'
-KAYNAK = K22.yol(K, 'hakkimizda.html')
+KAYNAK = K / 'randevu.html'   # KA22 · DKS §AO3: old/ arşivi artık basılmıyor; ortak blok canlıda 25 sayfada bayt eşit, kaynak canlı sayfa
 SAYFALAR = (K / 'satin-al/index.html', K / 'satin-al/sirada/index.html')
 DESEN = re.compile(re.escape(BAS) + '.*?' + re.escape(SON), re.S)
 

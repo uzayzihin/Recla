@@ -144,6 +144,7 @@ C_KURAL = {
 # (Bilinc/orkestra/plan-anlik/20260928-PB-CLAUDE-IPHONE/referans/<ekran>.png'de birebir piksel, ≥20 px) · Bey = Recla Beyni beyin/index.html @eeab1bc3.
 # Kaynağı olmayan renk (kırmızı #E0002E/#FF0033/#E5484D, kaynaksız turuncu #D67554, iOS sistem renkleri) basılmaz. #C85A3A/#E07A57 RB --vurgu (F3 düzeltme 05:3x).
 RENK_KAYNAK = {
+    "#C6613F": "magician --m-kil (claude.ai dili; KA22 DKS §AN5 · §AO3: site katmanında #34C759 robot rengi yerine)",
     "#FFFFFF": "iP 13-select-model · 1-ayarlar kart", "#FFF": "iP 13-select-model · 1-ayarlar kart", "#F9F9F8": "iP 4-menu-koyu · 5-menu-acik hap",
     "#FAFAF9": "iP 2-sohbet-acik yazma kutusu", "#F3F3F0": "iP 5-menu-acik çekmece", "#F0EFEC": "iP 2-sohbet-acik hap · 6-ayarlar-koyu metin",
     "#EDEDEC": "iP 2-sohbet-acik kod zemini", "#E7E6E1": "iP 9-yazma-kutusu seçili satır", "#E6E6E6": "iP 1-ayarlar ayırıcı",
@@ -332,7 +333,7 @@ def blok():
 def sayfalar():
     for p in sorted(K.rglob('*.html')):
         r = p.relative_to(K).as_posix()
-        if r in HARIC or r.startswith(('tools/', 'node_modules/', '.git/')):
+        if r in HARIC or r.startswith(('tools/', 'node_modules/', '.git/', 'old/')):   # KA22 · DKS §AO3: old/ (site haritası dışı arşiv) basılmaz
             continue
         s = p.read_text()
         if s.count(SON) == 1:

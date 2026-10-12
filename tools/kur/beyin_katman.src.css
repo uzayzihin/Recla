@@ -12,7 +12,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bb-tuval{display:block;width:100%;height:220px}
 .bb-alt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:52px;padding:4px 14px 6px;border-top:1px solid rgba(246,244,239,.10);color:#A9A69C}
 .bb-durum{flex:1 1 240px;display:flex;align-items:center;gap:8px;min-width:0}
-.bb-durum i{flex:none;width:10px;height:10px;border-radius:50%;background:#34C759}
+.bb-durum i{flex:none;width:10px;height:10px;border-radius:50%;background:#C6613F}
 .bb[data-durdu] .bb-durum i{background:transparent;border:2px solid #A9A69C}
 .bb-durum span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 @media (max-width:639px){.bb-durum{height:54px;align-items:flex-start}.bb-durum i{margin-top:4px}.bb-durum span{-webkit-line-clamp:3;line-clamp:3}}
@@ -20,7 +20,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bb-alt a,.bb-alt button{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#F6F4EF;font:inherit;text-underline-offset:3px}
 .bb-alt button{padding:0 12px;border-radius:10px;border:1px solid rgba(246,244,239,.28);background:transparent;cursor:pointer}
 .bb-alt button[disabled]{opacity:.5;cursor:default}
-.bb :focus-visible{outline:2px solid #34C759;outline-offset:2px}
+.bb :focus-visible{outline:2px solid #C6613F;outline-offset:2px}
 .bb :is(a,button):active{opacity:.62}
 @media (min-width:640px){.bb-tuval{height:200px}}
 @media (min-width:1100px){.bb:not(.bb-app):not(.bb-yan){margin-inline:calc(50% - min(580px, 50vw - 32px))}}
