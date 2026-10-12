@@ -20,7 +20,7 @@
 
 
 <script type="application/ld+json" data-kaynak="main-jsonld">{"@context":"https://schema.org","@type":"Organization","@id":"https://recla.app/#kurum","name":"PCS Yazılım","legalName":"PCS Yazılım Organizasyon Limited Şirketi","url":"https://recla.app/","logo":"https://recla.app/public/pcs-yazilim-logo-150.jpg","email":"hello@recla.app","telephone":"+90 535 207 26 06","sameAs":["https://www.linkedin.com/company/pcssoft/"],"address":{"@type":"PostalAddress","name":"Zaim Teknopark","streetAddress":"Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53","addressLocality":"Küçükçekmece","addressRegion":"İstanbul","postalCode":"34303","addressCountry":"TR"},"taxID":"7230822097","foundingDate":"2021","founder":{"@type":"Person","name":"Yusuf İslam Aydın","alumniOf":{"@type":"CollegeOrUniversity","name":"Özyeğin Üniversitesi","department":{"@type":"Organization","name":"Endüstri Mühendisliği"}}},"brand":{"@type":"Brand","@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg","image":"https://recla.app/public/og-cover.png","sameAs":["https://www.instagram.com/recla.app/"]},"knowsAbout":["Alıcı kaçağı teşhisi","Tek proje kurulumu","Alıcı bulma","Lead makinesi: doğrulanmış karar verici listesi","Yapay zekâ görünürlüğü teşhisi"],"areaServed":{"@type":"Country","name":"Türkiye"},"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"hello@recla.app","telephone":"+90 535 207 26 06","availableLanguage":["tr","en"]}]}</script>
-<script type="application/ld+json" data-kaynak="main-jsonld">{"@context":"https://schema.org","@type":"WebPage","name":"Recla’nın kadrosu: robotlar, sistemler ve kayıtları","url":"https://recla.app/robots","description":"Recla’yı inşa eden robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı. Her hizmet satırı kaynak izini taşıyor. İş ortağı sonucu henüz yok.","inLanguage":["tr","en"],"isPartOf":{"@type":"WebSite","name":"Recla","url":"https://recla.app/"},"dateModified":"2026-10-09"}</script>
+<script type="application/ld+json" data-kaynak="main-jsonld">{"@context":"https://schema.org","@type":"WebPage","name":"Recla’nın kadrosu: robotlar, sistemler ve kayıtları","url":"https://recla.app/robots","description":"Recla’yı inşa eden robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı. Her hizmet satırı kaynak izini taşıyor. İş ortağı sonucu henüz yok.","inLanguage":["tr","en"],"isPartOf":{"@type":"WebSite","name":"Recla","url":"https://recla.app/"},"dateModified":"2026-10-12"}</script>
 <meta property="og:url" content="https://recla.app/robots">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://recla.app/public/og-cover.png">
@@ -69,7 +69,7 @@
     <ul class="m-n-liste m-n-alt-liste"><li><a class="m-n-satir" href="/robots/kadro"><span class="m-n-satir-bas"><span data-i18n="k15">Kadro: kim çalışıyor, kaç kez çalıştı</span></span></a></li><li><a class="m-n-satir" href="/robots/kayitlar"><span class="m-n-satir-bas"><span data-i18n="k762">Kayıtlar: robotlar ne yaptı</span></span></a></li><li><a class="m-n-satir" href="/robots/sistemler"><span class="m-n-satir-bas"><span data-i18n="k868">Sistemler</span></span></a></li><li><a class="m-n-satir" href="/robots/araclar"><span class="m-n-satir-bas"><span data-i18n="k1340">Araçlar ve sahipleri</span></span></a></li><li><a class="m-n-satir" href="/robots/sss"><span class="m-n-satir-bas"><span data-i18n="k1474">Söylemediğimiz şey yok</span></span></a></li></ul>
   </div>
 </section>
-<p class="r-guncel">Son güncelleme: <time datetime="2026-10-09">9 Ekim 2026</time></p>
+<p class="r-guncel">Son güncelleme: <time datetime="2026-10-12">12 Ekim 2026</time></p>
 </main>
 <footer class="r-alt"><div class="r-kap">
   <a class="r-alt-logo" href="/" aria-label="Recla"><img src="/icon.svg" alt="" width="44" height="44"></a>
@@ -134,16 +134,11 @@ document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener(
 
 </script>
 <script>
-/* Canlı hareket. Veri aynı kökenden (/robots/hareket.json; sunucu tarafında yeniden yazılır, dış köken yok).
-   Cevap yoksa ya da biçimi tanınmazsa basılı son durum olduğu gibi kalır. Metin yalnız textContent ile yazılır.
-   Ölü CSS ayıklaması betiğin sınıflarını buradan okur: class="hk-s hk-sinama hk-gun hk-is hk-r hk-kanit hk-sonuc s-iyi s-kotu s-orta s-notr hk-canli hk-durdu bolum gozetim hk-liste"
-   D1 sınama satırı soluk ve sayılara girmez · D4 bağlantı adı günlüğün son satırı · D5 hareket listesi boşsa "canlı" denmez. */
 (function(){
   var K=document.querySelector("[data-hk]"); if(!K) return;
   var TAM=K.getAttribute("data-hk-kip")==="tam", URL=K.getAttribute("data-hk-kaynak");
   var ROBOT={"organizasyon": ["denetçi", "auditor"], "site": ["Recla · site", "Recla · site"], "satis": ["satış robotu", "sales robot"], "kurulum": ["kurulum robotu", "setup robot"], "musteri-bulma": ["alıcı bulma robotu", "customer-finding robot"], "birlestirme": ["birleştirme robotu", "merge robot"], "yayin": ["yayın bekçisi", "release watcher"], "akis": ["otomasyon akışı", "automation flow"], "insan": ["insan onayı", "human approval"], "sef": ["Recla · lider robot", "Recla · lead robot"]}, SONUC={"gecti": ["geçti", "passed", "s-iyi"], "basarili": ["başarılı", "succeeded", "s-iyi"], "kaldi": ["kaldı", "failed", "s-kotu"], "sapti": ["saptı", "drifted", "s-kotu"], "hata": ["hata", "error", "s-kotu"], "eksik": ["eksik", "incomplete", "s-orta"], "yarim": ["yarım kaldı", "unfinished", "s-orta"], "bekliyor": ["bekliyor", "pending", "s-notr"], "kaydedildi": ["kaydedildi", "recorded", "s-notr"]}, KANIT=["/robots", "/robots/hareket", "/robots/organizasyon/log", "/robots/site/log", "/robots/satis/log", "/robots/kurulum/log", "/robots/musteri-bulma/log"], GECMEYEN=["kaldi", "sapti", "hata", "eksik", "yarim"], DURDU=60, GORUNUR=10;
   var KANIT_AD={"/robots": ["sayfa", "page"], "/robots/hareket": ["sayfa", "page"], "/robots/organizasyon/log": ["günlük · son satırı 5 Eki 16:25", "log · last entry Oct 5, 16:25"], "/robots/site/log": ["günlük · son satırı 27 Eyl 01:32", "log · last entry Sep 27, 01:32"], "/robots/satis/log": ["günlük · son satırı 2 Eki 11:46", "log · last entry Oct 2, 11:46"], "/robots/kurulum/log": ["günlük · son satırı 3 Eki 22:42", "log · last entry Oct 3, 22:42"], "/robots/musteri-bulma/log": ["günlük · tarihsiz", "log · undated"]}, SINAMA="sinama", KONUSMA="konusma";
-  /* S9-2 · K59b: canlı satırdaki iç dil gösterilirken maskelenir (kaynağa yazılmaz); sözlük kur_hareket.IC_SOZ'den basılır. */
   var IC_SOZ=[["m\u00fc\u015fterilerinki", "i\u015f ortaklar\u0131n\u0131nki"], ["m\u00fc\u015fterilerinizi", "i\u015f ortaklar\u0131n\u0131z\u0131"], ["m\u00fc\u015fterilerimiz", "i\u015f ortaklar\u0131m\u0131z"], ["m\u00fc\u015fterileriniz", "i\u015f ortaklar\u0131n\u0131z"], ["m\u00fc\u015fterilerinin", "i\u015f ortaklar\u0131n\u0131n"], ["m\u00fc\u015fterileriyle", "i\u015f ortaklar\u0131yla"], ["m\u00fc\u015fterilerinde", "i\u015f ortaklar\u0131nda"], ["m\u00fc\u015fterisinden", "i\u015f orta\u011f\u0131ndan"], ["m\u00fc\u015fterilerden", "i\u015f ortaklar\u0131ndan"], ["m\u00fc\u015fterilerimi", "i\u015f ortaklar\u0131m\u0131"], ["m\u00fc\u015fterilerine", "i\u015f ortaklar\u0131na"], ["m\u00fc\u015fterilerini", "i\u015f ortaklar\u0131n\u0131"], ["m\u00fc\u015fterisinin", "i\u015f orta\u011f\u0131n\u0131n"], ["m\u00fc\u015fterisinde", "i\u015f orta\u011f\u0131nda"], ["m\u00fc\u015fterisiyle", "i\u015f orta\u011f\u0131yla"], ["m\u00fc\u015fterilerin", "i\u015f ortaklar\u0131n\u0131n"], ["m\u00fc\u015fterilerde", "i\u015f ortaklar\u0131nda"], ["m\u00fc\u015fterilerle", "i\u015f ortaklar\u0131yla"], ["m\u00fc\u015fterilerim", "i\u015f ortaklar\u0131m"], ["m\u00fc\u015fterisini", "i\u015f orta\u011f\u0131n\u0131"], ["m\u00fc\u015fterisine", "i\u015f orta\u011f\u0131na"], ["m\u00fc\u015fterimizi", "i\u015f orta\u011f\u0131m\u0131z\u0131"], ["m\u00fc\u015fterinizi", "i\u015f orta\u011f\u0131n\u0131z\u0131"], ["m\u00fc\u015fterinize", "i\u015f orta\u011f\u0131n\u0131za"], ["m\u00fc\u015fterileri", "i\u015f ortaklar\u0131"], ["m\u00fc\u015fterilere", "i\u015f ortaklar\u0131na"], ["m\u00fc\u015fterinin", "i\u015f orta\u011f\u0131n\u0131n"], ["m\u00fc\u015fteriden", "i\u015f orta\u011f\u0131ndan"], ["m\u00fc\u015fteriyle", "i\u015f orta\u011f\u0131yla"], ["m\u00fc\u015fteridir", "i\u015f orta\u011f\u0131d\u0131r"], ["m\u00fc\u015fterimin", "i\u015f orta\u011f\u0131m\u0131n"], ["m\u00fc\u015fterimde", "i\u015f orta\u011f\u0131mda"], ["m\u00fc\u015fterinde", "i\u015f orta\u011f\u0131nda"], ["m\u00fc\u015fterinle", "i\u015f orta\u011f\u0131nla"], ["m\u00fc\u015fterimiz", "i\u015f orta\u011f\u0131m\u0131z"], ["m\u00fc\u015fteriniz", "i\u015f orta\u011f\u0131n\u0131z"], ["m\u00fc\u015fteriler", "i\u015f ortaklar\u0131"], ["m\u00fc\u015fteriyi", "i\u015f orta\u011f\u0131n\u0131"], ["m\u00fc\u015fteriye", "i\u015f orta\u011f\u0131na"], ["m\u00fc\u015fteride", "i\u015f orta\u011f\u0131nda"], ["m\u00fc\u015fterisi", "i\u015f orta\u011f\u0131"], ["m\u00fc\u015fterimi", "i\u015f orta\u011f\u0131m\u0131"], ["m\u00fc\u015fterime", "i\u015f orta\u011f\u0131ma"], ["m\u00fc\u015fterini", "i\u015f orta\u011f\u0131n\u0131"], ["m\u00fc\u015fterine", "i\u015f orta\u011f\u0131na"], ["m\u00fc\u015fterim", "i\u015f orta\u011f\u0131m"], ["m\u00fc\u015fterin", "i\u015f orta\u011f\u0131n"], ["m\u00fc\u015fteri", "i\u015f orta\u011f\u0131"], ["komutan\\ ve\\ asistan\\ robotlardan\\ olu\u015fan\\ bir\\ ordu", "lider ve asistan robotlardan olu\u015fan bir ekip"], ["ordusunun", "ekibinin"], ["ordular\u0131", "ekipleri"], ["ordular", "ekipler"], ["ordusu", "ekibi"], ["orduyu", "ekibi"], ["orduya", "ekibe"], ["ordunun", "ekibin"], ["orduda", "ekipte"], ["ordudan", "ekipten"], ["ordu", "ekip"], ["komutanlar", "liderler"], ["komutan\u0131", "lideri"], ["komutan", "lider"], ["armies", "teams"], ["army", "team"], ["commanders", "leads"], ["commander", "lead"], ["\u015fefi", "lider robotu"], ["\u015fefin", "lider robotun"], ["\u015fef", "lider robot"]], HARF="a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ", IC_KOK=new RegExp("(^|[^"+HARF+"])(?:ordu|komutan|arm(?:y|ies)|commander|\u015fef(?!f)|m\u00fc\u015fter)","i");
   function icMaske(s){ if(!s) return s;
     IC_SOZ.forEach(function(p){ s=s.replace(new RegExp("(^|[^"+HARF+"])("+p[0]+")(?![" +HARF+"])","gi"),function(m,on,w){ var b=p[1]; return on+(w.charAt(0)!==w.charAt(0).toLocaleLowerCase("tr")?b.charAt(0).toLocaleUpperCase("tr")+b.slice(1):b); }); });
@@ -165,7 +160,7 @@ document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener(
     var g=Math.floor(s/24); return l==="en"?g+" days ago":g+" gün önce";
   }
   function gecerli(v){
-    if(!v||v.surum!==1||!Array.isArray(v.son)||!v.son.length||!v.sayac||!v.son_yazim||!v.simdi) return false;   /* D5: boş liste = cevap yok */
+    if(!v||v.surum!==1||!Array.isArray(v.son)||!v.son.length||!v.sayac||!v.son_yazim||!v.simdi) return false;
     if(isNaN(Date.parse(v.son_yazim))||isNaN(Date.parse(v.simdi))) return false;
     for(var i=0;i<v.son.length;i++){ var r=v.son[i];
       if(!r||!ROBOT[r.robot]||!SONUC[r.sonuc]||typeof r.tr!=="string"||typeof r.en!=="string"||isNaN(Date.parse(r.zaman))) return false;
@@ -228,7 +223,6 @@ document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener(
     var sy=v.sayac, gec=0; GECMEYEN.forEach(function(x){ gec+=(sy.sonuc&&sy.sonuc[x])||0; });
     var deger={s24:sy.s24,g7:sy.g7,gecmeyen7:gec,birlesme7:(sy.tur&&sy.tur.birlesme)||0,sinama24:sy.sinama24,sinama7:sy.sinama7};
     [].forEach.call(K.querySelectorAll("[data-hk-sayac]"),function(b){ var x=deger[b.getAttribute("data-hk-sayac")]; if(typeof x==="number") b.textContent=String(x); });
-    /* Onarım O6: canlı yazılan "tamamlanan iş kaydı" kendi damgasıyla (değer ile damga birlikte) */
     var sa=K.querySelector("[data-hk-sayac-an]");
     if(sa&&v.son_yazim){ sa.setAttribute("data-hk-sayac-an",v.son_yazim); sa.textContent=l==="en"?"(live list, last written "+once(d.dk,l)+")":""; }
     cizSinif(v,l);
@@ -275,8 +269,6 @@ document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener(
   }
   function yenile(){
     if(document.hidden||!window.fetch) return;
-    /* Hata sessiz yutulmaz: konsola iz + veri hiç gelmediyse durum satırında okunur hata. Önceki veri varsa o kalır.
-       Geçerli ama boş liste (D5) hata değildir: basılı son durum kalır, konsola yalnız not düşer. */
     function hata(neden){ HATA=true; if(window.console) console.error("canlı hareket okunamadı", neden); if(!VERI) cizHata(); }
     /* Service worker ağ yokken önbellek kopyasını X-Recla-Onbellek (önbelleğe yazılış anı) başlığıyla verir: o veri canlı sayılmaz. */
     var ob=null;
@@ -291,11 +283,6 @@ document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener(
   yenile(); setInterval(function(){ if(VERI&&!document.hidden) ciz(); },60000); setInterval(yenile,300000);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) yenile(); });
 })();
-/* Asla azalmayan sayaç (0089 · /robots/sayac.json, aynı köken). Yalnız sayı ve ölçüm zamanı yazılır (textContent). Canlı değer basılı
-   değerden KÜÇÜKSE yazılmaz: sayaç asla azalmaz. Cevap yoksa ya da biçimi tanınmazsa (0089 uygulanmadan 404) basılı son durum kalır.
-   K74·2 (0104): robot sayısı yalnız rol alanından okunur; kaynak nesnesi HİÇ okunmaz (kaynak.robot yanlış kovadan 0'dı). Rol
-   ölçülmemişse ("rol": {}) ya da kümesi eksikse sayı yazılmaz, 0 uydurulmaz; robot kırılımı toplamı rol.robot'u tutmazsa (çift sayım) rol hiç
-   okunmaz. Rol görüntüdür, sayaç değil: yeniden sınıflamada bir kova küçülebilir. */
 (function(){
   var K=document.querySelector("[data-hk-toplam]"); if(!K) return;
   var URL=K.getAttribute("data-hk-toplam-kaynak"), AY={tr:["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],en:["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]}, VERI=null;
@@ -335,14 +322,12 @@ document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener(
       var bas=z.getAttribute("data-hk-toplam-an"); if(bas&&Date.parse(yeni)<Date.parse(bas)) yeni=bas;
       var yazi=an(yeni,l); if(yazi){ z.setAttribute("data-hk-toplam-an",yeni); z.textContent=M[l].olcum+yazi+"."; }
     }
-    /* K74·2: rol sayısı (data-hk-rol-sayi="robot.cagri") yalnız rolOku'dan; ölçülmemişse basılı hâl kalır. */
     var RO=rolOku(v);
     [].forEach.call(document.querySelectorAll("[data-hk-rol-sayi]"),function(b){
       var p=(b.getAttribute("data-hk-rol-sayi")||"").split(".");
       if(!RO||p.length!==2||KOVA.indexOf(p[0])<0||ROL_BIRIM.indexOf(p[1])<0) return;
       var n=RO.rol[p[0]][p[1]]; b.removeAttribute("data-i18n"); b.setAttribute("data-hk-rol-deger",String(n)); b.textContent=ayrac(n,l);
     });
-    /* Onarım O5: /robots panosunun "toplam hareket" kutusu aynı uçtan; değer ile damgası birlikte, asla azalmaz. */
     [].forEach.call(document.querySelectorAll("[data-sayac-kutu]"),function(b){
       var x=b.getAttribute("data-sayac-kutu"), n=v.birim[x], eski=+b.getAttribute("data-sayac-kutu-deger"), iso=v.olcum_zamani;
       if(!tamsayi(n)||n<eski||typeof iso!=="string"||isNaN(Date.parse(iso))) return;
@@ -403,7 +388,6 @@ document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener(
     var bas=yas<=120?(l?"Running now (measured "+once(yas,l)+"): ":"Şu an koşan (ölçüm "+once(yas,l)+"): ")
            :yas<=TAZE_SN?(l?"Running at the last measurement ("+once(yas,l)+"): ":"Son ölçümde koşan ("+once(yas,l)+"): ")
            :(l?"Last measurement of what was running ("+once(yas,l)+"): ":"Koşanların son ölçümü ("+once(yas,l)+"): ");
-    /* Oturum ve asistan robotu tek tanımla panodan (onarım O3): /robots'ta kutuya işaret, /robots/hareket'te aynı uçtan sayı */
     var pano=document.querySelector('[data-canli="kosan-toplam"]'), ot;
     if(pano) ot=l?"sessions and assistant robots: the 'running jobs' box above (one definition)":"oturum ve asistan robotu: üstteki 'koşan iş' kutusu (tek tanım)";
     else if(KC) ot=bic(KC.n,l)+(l?" sessions and assistant robots (one definition, /robots panel, measured "+once(Math.max(0,Math.round((Date.now()-KC.olcum)/1000)),l)+")":" oturum ve asistan robotu (tek tanım, /robots panosu, ölçüm "+once(Math.max(0,Math.round((Date.now()-KC.olcum)/1000)),l)+")");

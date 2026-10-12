@@ -1,0 +1,26 @@
+# KA22 test eşleme tablosu (DKS §V V1 · §Y · 12 Eki 2026)
+
+Kural: kalite koşulu yeni kapıya taşınır; yalnız eski düzeni ya da bayt eşitliğini sınayan test arşive gider. Assert silme / skip 0.
+Arşivdeki dosyalar varsayılan koşuda (`node --test test/*.test.mjs`) taranmaz; elle koşulabilir.
+Yardımcılar: `test/_ka22.mjs` (`k22Eski` → `old/` arşiv sayfası · `k22Yeni` → kökteki canlı sayfa · `k22Dil` → sayfanın `/_dil/` sözlüğü), `tools/kur/ka22_yol.py` (`yol` · `yeni_yol`).
+
+| Eski test (dosya · alt test) | Yeni kapı / karşılık | Tür |
+|---|---|---|
+| sayfa-tarihi · `kur_cerceve --tarih-denetle` | `site_harita.py --denetle` (lastmod = sayfa_tarihi, sayfa beyanı = lastmod) | yeni kapı |
+| sayfa-tarihi · `kur_cerceve --tarih-sina` (sahte tazelik kırmızı/yeşil) | **arşiv** `sayfa-tarihi-kur-cerceve.test.mjs` · kural `kur_ortak.sayfa_tarihi` site_harita'da yaşar | arşiv |
+| sayfa-tarihi · sitemap ↔ sayfa beyanı + 2 kırmızı | aynı test, canlı sayfa (`k22Yeni`) · `<time datetime>` biçimi tanınır · kırmızıda "yanlış alarm 0" şartı | uyarlama |
+| ust-cagri-sss · `/sss → /#sss` + ana sayfada `#sss` (2 test) | `/sss` gerçek sayfa, yönlendirme 0, SSS görünür + FAQPage (plan :3514 h2-ii) | yeni kapı |
+| ust-cagri-sss · çağrı kırmızısı | `old/robots.html` ortak katmanı (pb2) | arşiv sayfası |
+| zincir-vaka · ücretsiz izin tablosu | + izinli düğme (SM-DUGME-TAKVIM :20 · DKS §Y) + takip programı soru başlığı · çıplak "ücretsiz teşhis" kırmızısı KALIR | izin |
+| zincir-vaka · JSON-LD #hizmet · ████ hücre · vakada ücretsiz | birden çok blok · maske sarmalayıcısı · §Y düğmesi dışında 0 | uyarlama |
+| teshis-metni · sayfa listesi | ana sayfa 1 + `/sss` 1 (SSS taşındı) · EN `/_dil/`'de · /yatirimci teşhis örnek bileşeni `old/yatirimci.html` | uyarlama |
+| odeme-cumlesi-esligi · /yatirimci TR sözlüğü + kırmızı 2-3 | sözlük `/_dil/` dosyasında; mutasyon oraya | uyarlama |
+| app-fiyat · teşhis formu çapası | `/teshis#teshis-formu` (form `/teshis`'te) | uyarlama |
+| runkeyboard · e-mentor-rk · birincil çağrı | `/teshis#teshis-formu` | uyarlama |
+| robot-hareket · CSP connect-src | `'self'` + yalnız Clarity (`*.clarity.ms`, `c.bing.com`) — (a) ölçüm satırı | uyarlama |
+| baslik-uzunlugu · `/robots/hareket` istisnası | istisna 0 (başlık 59) | sıkılaştırma |
+| ka23-musteri-kaynak · kapı kırmızısı | `hakkimizda/index.html` | uyarlama |
+| vercel-ret-bolge · vaka-askida · yönlendirme benzetimi | `has` host koşulu (www → kök kuralı recla.app'e uygulanmaz) | uyarlama |
+| yatirimci-koyu | `old/yatirimci.html` + `kur_yatirimci_koyu` old/'a basar | arşiv sayfası |
+| landing-v6 | `old/index.html` (v6 ana sayfa arşivde) | arşiv sayfası |
+| cevap-sayfalari | canlı cevap sayfaları (eski 23'ün hepsi canlıda şartı + yeni 5) | uyarlama |

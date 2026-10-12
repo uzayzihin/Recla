@@ -5,7 +5,7 @@ sitemap.xml ve llms.txt yalnız buradan basılır; kaynak = kökteki CANLI (magi
   llms     main'in onaylı satırları AYNEN kalır; "## Cevaplar" bölümünde canlı cevap sayfası eksikse sayfanın kendi H1'i + meta açıklaması
            ile eklenir · taşınan adrese giden bağ (ör. /#teshis-formu) canlı karşılığına çevrilir
 Kalite kapısı (--denetle; eski kur_cevap/kur_cerceve sitemap kapılarının koşulları): her adresin dosyası var · kanonik = adres ·
-noindex 0 · her satır lastmod · adres tekil · sitemap'teki her /cevap/ adresi llms.txt'de · llms.txt'deki her recla.app iç bağı canlı.
+noindex 0 · her satır lastmod · adres tekil · sayfanın tarih beyanları (dateModified · Son güncelleme) = lastmod · sitemap'teki her\n/cevap/ adresi llms.txt'de · llms.txt'deki her recla.app iç bağı canlı. Tarih beyanları --uygula'da lastmod'a yazılır (eski kur_cerceve adımı).
   python3 tools/kur/site_harita.py --uygula | --denetle"""
 import html, json, pathlib, re, subprocess, sys
 
@@ -36,6 +36,30 @@ def _tarih(rel, h):
     yeni = set(json.loads(tasinan.read_text(encoding="utf-8"))["yeni"].values())
     m_var = subprocess.run(["git", "-C", str(KOK), "cat-file", "-e", "fce2d5b9:m/" + rel], capture_output=True).returncode == 0
     return O.sayfa_tarihi(("m/" + rel) if m_var else rel, h).isoformat()
+
+
+_TIME = re.compile(r'(Son güncelleme:\s*<time datetime=")(\d{4}-\d\d-\d\d)(">)([^<]*)(</time>)')
+_DUZ = re.compile(r"(Son güncelleme:\s*)(\d{1,2} \S+ \d{4})(?=[<\n\"])")
+_DM = re.compile(r'("dateModified"\s*:\s*")(\d{4}-\d\d-\d\d)(")')
+
+
+def beyanlar(h):
+    """Sayfanın kendi tarih beyanları: [(alan, 'YYYY-MM-DD' | None)] — dateModified · <time datetime> · düz 'Son güncelleme: 5 Ekim 2026'."""
+    import kur_ortak as O
+    out = [("dateModified", m.group(2)) for m in _DM.finditer(h)]
+    out += [("Son güncelleme", m.group(2)) for m in _TIME.finditer(h)]
+    for m in _DUZ.finditer(h):
+        g = O.tarih_coz(m.group(2)); out.append(("Son güncelleme", g.isoformat() if g else None))
+    return out
+
+
+def tarih_yaz(h, gun):
+    """Bütün tarih beyanlarını gun ('YYYY-MM-DD') yapar (görünen metin kur_ortak.tarih_uzun biçiminde)."""
+    import datetime, kur_ortak as O
+    g = datetime.date.fromisoformat(gun); uzun = O.tarih_uzun(g)
+    h = _DM.sub(lambda m: m.group(1) + gun + m.group(3), h)
+    h = _TIME.sub(lambda m: m.group(1) + gun + m.group(3) + uzun + m.group(5), h)
+    return _DUZ.sub(lambda m: m.group(1) + uzun, h)
 
 
 def adresler():
@@ -111,6 +135,9 @@ def denetle(xml, llms):
         h = (KOK / rel).read_text(encoding="utf-8")
         if _kanonik(h) != loc: s.append("sitemap: %s kanonik %s" % (loc, _kanonik(h)))
         if _noindex(h, loc[len(SITE):] or "/"): s.append("sitemap: %s noindex" % loc)
+        lm = re.search(r"<loc>%s</loc>\s*<lastmod>([^<]+)</lastmod>" % re.escape(loc), xml)
+        for alan, gun in beyanlar(h):
+            if gun != (lm.group(1) if lm else None): s.append("tarih: %s %s %s ↔ lastmod %s" % (rel, alan, gun or "tanınmayan biçim", lm.group(1) if lm else "yok"))
     for loc in locs:
         if "/cevap/" in loc and "](%s)" % loc not in llms: s.append("llms: %s yok" % loc)
     for loc in set(re.findall(r"\((https://recla\.app/[^)\s#]*)", llms)):
@@ -124,12 +151,28 @@ def main():
     uygula = "--uygula" in sys.argv
     xml0 = (KOK / "sitemap.xml").read_text(encoding="utf-8"); llms0 = (KOK / "llms.txt").read_text(encoding="utf-8")
     xml = sitemap_bas(xml0); llms = llms_bas(llms0, xml)
+    tarihli = {}
+    for loc, lm in re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", xml):
+        u = loc[len(SITE):].strip("/")
+        rel = next((r for r in ([u + "/index.html", u + ".html"] if u else ["index.html"]) if (KOK / r).is_file()), None)
+        if rel:
+            h0 = (KOK / rel).read_text(encoding="utf-8"); h1 = tarih_yaz(h0, lm)
+            if h1 != h0: tarihli[rel] = h1
+    _oku = pathlib.Path.read_text
+    if not uygula and tarihli:   # denetle: yazılacak tarih beyanları sanki yazılmış gibi ölç (yazma 0)
+        def _sanal(self, *a, **k):
+            r = str(self.resolve().relative_to(KOK)) if str(self.resolve()).startswith(str(KOK)) else None
+            return tarihli[r] if r in tarihli else _oku(self, *a, **k)
+        pathlib.Path.read_text = _sanal
+    if uygula:
+        for r, h1 in tarihli.items(): (KOK / r).write_text(h1, encoding="utf-8")
     sorun = denetle(xml, llms)
+    pathlib.Path.read_text = _oku
     if uygula and not sorun:
         if xml != xml0: (KOK / "sitemap.xml").write_text(xml, encoding="utf-8")
         if llms != llms0: (KOK / "llms.txt").write_text(llms, encoding="utf-8")
-    print("site_harita: sitemap %d adres (%s) · llms %s · sorun %d%s" % (xml.count("<url>"), "değişti" if xml != xml0 else "aynı",
-          "değişti" if llms != llms0 else "aynı", len(sorun), "" if uygula else " (yazılmadı)"))
+    print("site_harita: sitemap %d adres (%s) · llms %s · tarih beyanı %d sayfa · sorun %d%s" % (xml.count("<url>"), "değişti" if xml != xml0 else "aynı",
+          "değişti" if llms != llms0 else "aynı", len(tarihli), len(sorun), "" if uygula else " (yazılmadı)"))
     for x in sorun: print("  " + x)
     return 1 if sorun else 0
 
