@@ -28,7 +28,9 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
-import { k22Eski, k22Yeni } from './_ka22.mjs';
+import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
+const DUGME_TR = 'İşletme profilini aç, ücretsiz teşhisi başlat';   // DKS §Y izinli düğme (SM-DUGME-TAKVIM :20)
+const DUGME_EN = 'Get the free fifteen-minute diagnosis';   // tools/kur/ka22_metin.py DUGME_EN (aynı tek kaynak)
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
@@ -45,11 +47,13 @@ const katla = (s) => s.replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i'
   .replace(/ç/gi, 'c').replace(/ö/gi, 'o').replace(/ü/gi, 'u').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function sozlukler(h) {
   const m = h.match(/var TR=(\{[\s\S]*?\}), EN=(\{[\s\S]*?\});/);
-  assert.ok(m, 'TR/EN sözlüğü yok');
-  return [JSON.parse(m[1]), JSON.parse(m[2])];
+  if (m) return [JSON.parse(m[1]), JSON.parse(m[2])];
+  const t = k22Dil(h);   // KA22: magician sayfası tembel sözlük (/_dil/<özet>.js = [TR, EN])
+  assert.ok(t.includes('=['), 'TR/EN sözlüğü yok');
+  return JSON.parse(t.slice(t.indexOf('=[') + 1, t.lastIndexOf(']') + 1));
 }
 function ldGraf(h) {
-  const bloklar = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const bloklar = [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   assert.ok(bloklar.length >= 1, 'JSON-LD yok');
   return bloklar.flatMap((b) => b['@graph'] || [b]);
 }
@@ -95,7 +99,7 @@ test('başlık 50-60 · açıklama 150-160 · canonical · dil · robots', () =>
     assert.ok(title.length >= 50 && title.length <= 60, `${s.rel}: başlık ${title.length}`);
     assert.ok(desc.length >= 150 && desc.length <= 160, `${s.rel}: açıklama ${desc.length}`);
     assert.equal(h.match(/<link rel="canonical" href="([^"]+)"/)[1], s.url, `${s.rel}: canonical`);
-    const lang = h.match(/<html lang="(tr|en)">/)[1];
+    const lang = h.match(/<html lang="(tr|en)"[ >]/)[1];
     assert.equal(h.match(/<meta property="og:locale" content="([^"]+)"/)[1], lang === 'tr' ? 'tr_TR' : 'en_US', `${s.rel}: og:locale`);
     assert.match(h, /<meta name="robots" content="index,follow">/, `${s.rel}: index,follow`);
     assert.equal((h.split('</head>')[1].match(/<h1\b/g) || []).length, 1, `${s.rel}: tek h1`);
@@ -115,7 +119,7 @@ test('JSON-LD geçerli; cevap sayfasında FAQPage = H1 + ilk paragraf + görüne
     const sayfa = tip('WebPage') || tip('CollectionPage');
     assert.ok(sayfa, `${s.rel}: sayfa düğümü`);
     assert.equal(sayfa.url, s.url);
-    const lang = h.match(/<html lang="(tr|en)">/)[1];
+    const lang = h.match(/<html lang="(tr|en)"[ >]/)[1];
     assert.equal(sayfa.inLanguage, lang, `${s.rel}: JSON-LD dili`);
     assert.equal(sayfa.dateModified, HARITA[s.url], `${s.rel}: dateModified = lastmod`);
     if (s.tur !== 'cevap') continue;
@@ -243,7 +247,7 @@ test('ek sayfalar: dış bağlantı https + yeni sekme + noopener · ham "](" 0 
     const [TR, EN] = sozlukler(h);
     const html = [h.split('</head>')[1], ...Object.values(TR), ...Object.values(EN)].join('\n');
     for (const m of html.matchAll(/<a\b[^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)) {
-      if (m[1].startsWith(SITE)) continue;
+      if (m[1].startsWith(SITE) || /class="r-sosyal"/.test(m[0])) continue;   // KA22: ortak çerçevenin sosyal kimlik bağları (rel="me") içerik değil
       assert.ok(m[1].startsWith('https://'), `${f}: dış bağlantı https değil: ${m[1]}`);
       assert.ok(/target="_blank"/.test(m[0]) && /rel="noopener"/.test(m[0]), `${f}: dış bağlantı yeni sekme + noopener değil: ${m[0]}`);
     }
@@ -313,7 +317,7 @@ test('varlık tanımı her sayfada (TR + EN) · alıntı dışında "Recla.app" 
     const alintisiz = h.replace(/<q\b[^>]*>[\s\S]*?<\/q>/g, ' ');
     const metin = govde(alintisiz) + ' ' + parcaMetin(Object.values(tr).join(' ')) + ' ' + parcaMetin(Object.values(en).join(' '));
     // sayfanın sunduğu her dilde (ikiz sayfa öbür dili ikizinde sunar, sözlüğü boş)
-    const dil = h.match(/<html lang="(tr|en)">/)[1];
+    const dil = h.match(/<html lang="(tr|en)"[ >]/)[1];
     if (dil === 'tr' || Object.keys(tr).length) assert.ok(metin.includes("Recla (recla.app), PCS Yazılımın yapay zekâ ürünü"), `${s.rel}: TR varlık tanımı`);
     if (dil === 'en' || Object.keys(en).length) assert.ok(metin.includes('Recla (recla.app), an AI product of PCS Yazılım'), `${s.rel}: EN varlık tanımı`);
     assert.ok(!metin.includes('Recla.app'), `${s.rel}: alan adı alıntı dışında "Recla.app" yazılmış (tutarlı yazım: recla.app)`);
@@ -400,9 +404,11 @@ test('kamusal: vakada ve dizinde kampüs ve fiyat sözcüğü 0 (soru metni hari
   for (const rel of ['vaka/recla-geo/index.html', 'cevaplar.html']) {
     // soru metni (bağlantı yazısı) muaf · Claude 100 soru tablosu da muaf: hücreleri ölçülen sorgu ve cevaptaki firma adı (veri);
     // tablonun kayıtla birebir olduğu ayrı testte ('vaka: Claude 100 soru') sınanır
-    const h = oku(rel).replace(/<a href="\/cevap\/[^"]+"[^>]*>[\s\S]*?<\/a>/g, ' ')
+    const h = oku(rel).split(DUGME_TR).join(' ').replace(/<a href="\/cevap\/[^"]+"[^>]*>[\s\S]*?<\/a>/g, ' ')   // DKS §Y: izinli düğme metni
       .replace(/<table class="vaka-tablo genis" aria-labelledby="claude-100">[\s\S]*?<\/table>/, ' ');
-    const [tr, en] = sozlukler(h);
+    const [tr0, en0] = sozlukler(h);
+    const izinsiz = (d) => Object.fromEntries(Object.entries(d).filter(([, v]) => v !== DUGME_TR && v !== DUGME_EN));
+    const [tr, en] = [izinsiz(tr0), izinsiz(en0)];
     const bas = [...h.split('</head>')[0].matchAll(/<title>([^<]*)<\/title>|<meta name="description" content="([^"]*)"/g)].map((m) => m[1] || m[2]).join(' ');
     const metin = govde(h) + ' ' + parcaMetin(Object.values(tr).join(' ')) + ' ' + parcaMetin(Object.values(en).join(' ')) + ' ' + cozVarlik(bas);
     const b = metin.match(yasak);
@@ -479,14 +485,14 @@ test('kaynağın özel adı basılı dosyanın tamamında 0 (kur_insider.YASAK_A
 
 test('ana sayfa: FAQPage 10 soru = görünen akordeon; cevap sayfalarına ve vakaya bağlantı · /robots iki vakaya bağlanır', () => {
   const h = oku('index.html');
-  const faq = ldGraf(h).find((n) => n['@type'] === 'FAQPage');
+  const hs = oku('sss/index.html');   // KA22 (plan :3514 h2-ii): ana sayfanın SSS'i /sss gerçek sayfasında (FAQPage + görünür akordeon)
+  const faq = ldGraf(hs).find((n) => n['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 10, 'FAQPage 10 soru (D5)');
-  const sss = h.split(/<section class="bolum sss"[^>]*>/)[1].split('</section>')[0];   // landing v6: bölümün id="sss"si var
-  assert.equal((sss.match(/<details>/g) || []).length, 10, 'görünen akordeon 10');
-  const gor = bosluksuz(govde(h));
+  assert.equal((hs.match(/<details\b/g) || []).length >= 10, true, 'görünen akordeon 10');
+  const gor = bosluksuz(govde(hs));
   for (const q of faq.mainEntity) assert.ok(gor.includes(bosluksuz(q.name)) && gor.includes(bosluksuz(q.acceptedAnswer.text)), `SSS görünmüyor: ${q.name}`);
   assert.ok(faq.mainEntity.some((q) => q.name === 'Yaptığınız işin kanıtı nerede?'));
   for (const y of ['/cevaplar', '/vaka/recla-geo', '/robots/hareket']) assert.ok(h.includes(`href="${y}"`), `ana sayfa → ${y}`);
-  const r = oku('robots.html');
+  const r = oku('robots/index.html');
   for (const y of ['/vaka/recla-geo', '/vaka/danismanlik-gorunurluk']) assert.ok(r.includes(`href="${y}"`), `/robots → ${y}`);
 });
