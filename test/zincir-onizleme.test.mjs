@@ -45,7 +45,7 @@ test('gizlilik kırmızı örnek: her kalıp kendi sızıntısını yakalar', ()
 // RENK: yalnız PPB (Recla Beyni beyin/index.html ∪ Claude iPhone pb2_katman.src.css); #FF0033 / #E0002E hiçbir yerde yok
 const hexler = t => [...t.matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)].map(m => { let h = m[1].toUpperCase(); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return h; });
 const gorunur = t => t.replace(/<(mask|clipPath|defs|symbol)\b[\s\S]*?<\/\1>/g, '');
-const IZIN = new Set([...hexler(gorunur(readFileSync(join(K, 'beyin/index.html'), 'utf8'))), ...hexler(readFileSync(join(K, 'tools/kur/pb2_katman.src.css'), 'utf8')), 'F3F3F0', '111111', '6E6D68']);
+const IZIN = new Set([...hexler(gorunur(readFileSync(join(K, k22Eski('beyin/index.html')), 'utf8'))), ...hexler(readFileSync(join(K, 'tools/kur/pb2_katman.src.css'), 'utf8')), 'F3F3F0', '111111', '6E6D68']);
 const izinDisi = h => [...new Set(hexler(h))].filter(x => !IZIN.has(x));
 
 test('renk: sayfadaki her hex PPB kümesinde; #FF0033 ve #E0002E yok', () => {
