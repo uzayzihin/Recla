@@ -70,3 +70,4 @@
 .f-site-eylem{margin-top:8px;font-size:15px;font-weight:500;color:var(--a-kil-koyu)}
 .f-site-yeni{box-shadow:inset 0 0 0 1px var(--a-cizgi);background:transparent;margin-bottom:8px}
 @media (min-width:992px){.f-siteler{grid-template-columns:repeat(3,1fr)}}
+.f-alt-cubuk .f-dugme{flex:1;min-height:48px;border-radius:14px}.f-alt-cubuk .ileri{flex:0 0 auto;min-width:48px;background:var(--a-ustune);color:var(--a-metin)}
