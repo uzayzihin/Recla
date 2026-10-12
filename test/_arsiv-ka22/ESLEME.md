@@ -46,3 +46,5 @@ Yardımcılar: `test/_ka22.mjs` (`k22Eski` → `old/` arşiv sayfası · `k22Yen
 | kur-log-kisa-ad · kamu metni (iğne ayırımı) | `kur_log.KAMU_HARIC` taşınan günlük sayfalarını `old/robots/*/log` · `old/robots/hareket` altında da kayıt metni sayar (önce kamu sayılıp "sent" iğnesini düşürüyordu) | onarım |
 | kur-log-kisa-ad · M10b (llms.txt'ye elle ad) | **yeni kapı** `site_harita.denetle` → `kur_log.ad_metin_sorunlari(llms)`; --uygula'da DURUR, yazılan 0 (kur_cevap emekli) | yeni kapı |
 | kur-log-kisa-ad · M10b kaynak kopyası | geçici kopya `ka22_yol` ile (kaynak ve hedef old/ eşlemeli) | uyarlama |
+| envanter-kapisi · kalıplar | tek kaynak `tools/kur/kadro_kalip.mjs` (kapı + üretici aynı kalıp) · taşınan sayfa `old/<ad>` anahtarıyla, kırmızı örnekler çözücüyle (`A()`) | uyarlama |
+| envanter-kapisi · sayfa sayıları (magician sayfaları elle tutuluyordu) | **yeni üretici** `tools/kur/site_sayi.mjs` (--uygula / kuru koşu, idempotent): cümle · kutu · kurulu · EN · kadro alt sayıları (kur_kadro formülü) · gömülü kopya · tembel sözlükler (özet yeniden adlandırma, eski dosya silinmez) · sınama `test/site-sayi.test.mjs` | yeni üretici |
