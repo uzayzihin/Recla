@@ -9,6 +9,11 @@
 //   node --test test/kadro-saat-kapisi.test.mjs
 // Fikstür (12 Eki, KAPI-163): Python alt süreçleri envanter.ic_govdeler()'i canlı diskten (~/Documents/$/Bilinc + Robotlar)
 // değil depo içi test/fikstur/envanter-kok'tan okur (RECLA_ENVANTER_KOK); başka oturumun dosyası testi kıramaz. Ölçüt aynı.
+// CANLI ÖLÇÜM TESTLERİ (12 Eki, DKS §AQ, #167 denetçi): "gerçek basım yolu" 3 testi + kırmızı testin basım kısmı kur_r'ı koşar;
+// kur_r, kur_ortak.olcum()/kur_log/kur_karne ile RECLA_OLCUM_KOK (~/Documents/$) altındaki Robotlar kayıtlarını, kartları ve
+// OLGULAR.md'yi CANLI okur (asgari fikstür taşımıyor: ~63 bin kayıt dosyası). Bu 4 test yalnız RECLA_CANLI_BASIM=1 iken koşar;
+// varsayılan koşu "atlandı: 4, sebep: …" satırını basar (sessiz atlama yok). Zorunlu koşu: github_araci yol tetikli kapı
+// (tools/kur/** · ölçüm/basım/sızıntı dosyaları) + gece takvimi. Öbür 6 test hermetik (canlı disk okuması 0).
 // =============================================================================
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,6 +26,9 @@ import { fileURLToPath } from 'node:url';
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FIKSTUR = path.join(KOK, 'test', 'fikstur', 'envanter-kok');
 const ORTAM = (ek = {}) => ({ ...process.env, RECLA_ENVANTER_KOK: FIKSTUR, ...ek });
+const CANLI = process.env.RECLA_CANLI_BASIM === '1';
+const CANLI_SEBEP = 'canlı ölçüm testi: kur_r basımı RECLA_OLCUM_KOK (~/Documents/$) altındaki Robotlar kayıtlarını, kartları ve OLGULAR.md\'yi okur; RECLA_CANLI_BASIM=1 ile koşar (github_araci yol tetikli kapı + gece takvimi)';
+if (!CANLI) console.log(`atlandı: 4, sebep: ${CANLI_SEBEP}`);
 const py = (kod) => {
   const r = spawnSync('python3', ['-c', kod], { cwd: KOK, encoding: 'utf8', env: ORTAM() });
   assert.equal(r.status, 0, r.stderr);
@@ -105,7 +113,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     runpy.run_path("tools/kur/kur_r.py", run_name="__main__")
 `;
 for (const saat of ['00:06', '06:36', '23:56']) {
-  test(`gerçek basım yolu ${saat}: kur_r /robots + /robots/kadro basar, robots-envanter o basımda yeşil`, () => {
+  test(`gerçek basım yolu ${saat}: kur_r /robots + /robots/kadro basar, robots-envanter o basımda yeşil`, { skip: CANLI ? false : CANLI_SEBEP }, () => {
     const kok = mkdtempSync(path.join(os.tmpdir(), `kadro-saat-${saat.replace(':', '')}-`));
     GECICI.push(kok);
     const r = spawnSync('python3', ['-c', KUR_R, kok, saat], { cwd: KOK, encoding: 'utf8', env: ORTAM() });
@@ -137,11 +145,8 @@ print(json.dumps({"kok": str(E.KOK), "govde": sorted(E.ic_govdeler())}))`;
   assert.deepEqual(v.govde, ['12-ornek-standardi', 'ornek-plan-sonuc', 'ornek-robot-notu']);
 });
 
-// Kırmızı (KAPI-163'ün kendisi): fikstüre envanterdeki bir görev adının iç dosyası düşerse ad süzgeçte ████ olur ve
-// robots-envanter basımı kırmızıya döner; aynı basım temiz fikstürle yeşil (yukarıdaki üç saat testi).
-test('kırmızı: fikstürde iç ad sızıntısı (görev adıyla aynı iç dosya) → süzgeç gizler, robots-envanter KALDI', () => {
-  const kirli = mkdtempSync(path.join(os.tmpdir(), 'kadro-fikstur-kirli-')); GECICI.push(kirli);
-  const ad = `import sys, json, re; sys.path.insert(0, 'tools/kur'); import envanter as E
+// Kırmızı örnek yardımcıları: envanterdeki ilk tireli görev adı parçası ve onu iç dosya adı kuralına uyduran biçim
+const KIRLI_AD = `import sys, json, re; sys.path.insert(0, 'tools/kur'); import envanter as E
 v = json.load(open('tools/kur/envanter-son.json', encoding='utf-8'))
 for g in v.get('gorev_robotlari') or []:
     a = g.get('ad') if isinstance(g, dict) else g
@@ -149,11 +154,18 @@ for g in v.get('gorev_robotlari') or []:
         if '-' in w and len(E.katla(w)) >= 6 and not E._DOSYA_ADI.fullmatch(w) and E.katla(w) not in E._IC_GOVDE_SERBEST:
             print(json.dumps({"ad": a, "parca": w})); raise SystemExit
 `;
+const ICDOSYA = (parca) => parca.toUpperCase().replace(/[^A-Z0-9-]/g, (c) => ({ 'Ş': 'S', 'Ç': 'C', 'Ğ': 'G', 'Ü': 'U', 'Ö': 'O', 'İ': 'I', 'I': 'I' }[c] || 'X'));
+
+// Kırmızı (KAPI-163'ün kendisi): fikstüre envanterdeki bir görev adının iç dosyası düşerse ad süzgeçte ████ olur (hermetik test);
+// aynı kirli kökle kur_r basımı ad kapısında durur (canlı basım testi, RECLA_CANLI_BASIM=1). Temiz kökle basım yeşil (üç saat testi).
+test('kırmızı: fikstürde iç ad sızıntısı (görev adıyla aynı iç dosya) → süzgeç gizler (hermetik)', () => {
+  const kirli = mkdtempSync(path.join(os.tmpdir(), 'kadro-fikstur-kirli-')); GECICI.push(kirli);
+  const ad = KIRLI_AD;
   const a = spawnSync('python3', ['-c', ad], { cwd: KOK, encoding: 'utf8', env: ORTAM() });
   assert.equal(a.status, 0, a.stderr);
   const { ad: gorev, parca } = JSON.parse(a.stdout.trim());
   // iç dosya adı kuralına uyan biçim: BÜYÜK harfle (≥3) ve aynı tireli gövde
-  const dosya = parca.toUpperCase().replace(/[^A-Z0-9-]/g, (c) => ({ 'Ş': 'S', 'Ç': 'C', 'Ğ': 'G', 'Ü': 'U', 'Ö': 'O', 'İ': 'I', 'I': 'I' }[c] || 'X'));
+  const dosya = ICDOSYA(parca);
   spawnSync('cp', ['-R', FIKSTUR + '/.', kirli]);
   writeFileSync(path.join(kirli, 'Bilinc', 'orkestra', dosya + '.md'), '');
   const s = spawnSync('python3', ['-c', `import sys, json; sys.path.insert(0, 'tools/kur'); import envanter as E
@@ -163,6 +175,14 @@ print(json.dumps([E.suz(${JSON.stringify(gorev)})[0], E.suz(${JSON.stringify(gor
   const [kirliSonuc, temizSonuc] = JSON.parse(s.stdout.trim());
   assert.ok(kirliSonuc.includes('████'), `kirli fikstür gizlemedi: ${kirliSonuc}`);
   assert.ok((kirliSonuc.match(/████/g) || []).length > (temizSonuc.match(/████/g) || []).length, `kirli fikstür temizden fazla gizlemeli: ${temizSonuc} → ${kirliSonuc}`);
+});
+
+test('kırmızı (canlı basım): kirli fikstürle kur_r basımı ad kapısında durur', { skip: CANLI ? false : CANLI_SEBEP }, () => {
+  const kirli = mkdtempSync(path.join(os.tmpdir(), 'kadro-fikstur-kirli-b-')); GECICI.push(kirli);
+  spawnSync('cp', ['-R', FIKSTUR + '/.', kirli]);
+  const ad = spawnSync('python3', ['-c', KIRLI_AD], { cwd: KOK, encoding: 'utf8', env: ORTAM() });
+  assert.equal(ad.status, 0, ad.stderr);
+  writeFileSync(path.join(kirli, 'Bilinc', 'orkestra', ICDOSYA(JSON.parse(ad.stdout.trim()).parca) + '.md'), '');
   // uçtan uca: kirli kökle basılan /robots + /robots/kadro, robots-envanter'de kırmızı
   const kok = mkdtempSync(path.join(os.tmpdir(), 'kadro-saat-kirli-')); GECICI.push(kok);
   const r = spawnSync('python3', ['-c', KUR_R, kok, '23:56'], { cwd: KOK, encoding: 'utf8', env: ORTAM({ RECLA_ENVANTER_KOK: kirli }) });
