@@ -5,6 +5,16 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/app/index.html", "destination": "/app", "permanent": false },
+    { "source": "/app/runkeyboard", "destination": "/app", "permanent": false },
+    { "source": "/app/runkeyboard/index.html", "destination": "/app", "permanent": false },
+    { "source": "/app/moduller", "destination": "/app", "permanent": false },
+    { "source": "/app/moduller/index.html", "destination": "/app", "permanent": false },
+    { "source": "/app/hesaplar", "destination": "/app", "permanent": false },
+    { "source": "/app/hesaplar/index.html", "destination": "/app", "permanent": false },
+    { "source": "/app/mentor", "destination": "/app", "permanent": false },
+    { "source": "/app/mentor/index.html", "destination": "/app", "permanent": false },
+    { "source": "/app/ekip", "destination": "/app", "permanent": false },
+    { "source": "/app/ekip/index.html", "destination": "/app", "permanent": false },
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.recla.app" }], "destination": "https://recla.app/:path*", "permanent": true },
     { "source": "/ret.html/:token", "destination": "/ret/:token", "permanent": true },
     { "source": "/vaka/supervise-geo", "destination": "/vaka/danismanlik-gorunurluk", "permanent": false },
@@ -49,10 +59,6 @@
     { "source": "/teshis/takip", "destination": "/teshis/takip/index.html" },
     { "source": "/satin-al", "destination": "/satin-al/index.html" },
     { "source": "/satin-al/sirada", "destination": "/satin-al/sirada/index.html" },
-    { "source": "/app/runkeyboard", "destination": "/app/runkeyboard/index.html" },
-    { "source": "/app/moduller", "destination": "/app/moduller/index.html" },
-    { "source": "/app/hesaplar", "destination": "/app/hesaplar/index.html" },
-    { "source": "/app/mentor", "destination": "/app/mentor/index.html" },
     { "source": "/app/:yol", "destination": "/app/uygulama" }
   ],
   "headers": [

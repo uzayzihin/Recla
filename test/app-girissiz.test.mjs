@@ -1,6 +1,7 @@
 // /app girişsiz ziyaretçi (KA22 · DKS §AS, 12 Eki 2026 · denetçi #162 B4): girişsiz /app main'deki gibi giriş ekranını gösterir; kurucu
 // örnek kabuğu ("Yusuf, CryptoHighway" · tek prototip app/index.html) girişsize sunulmaz. Ölçülenler:
-//   1 · vercel.json: /app → gerçek uygulama (app/uygulama/index.html, giriş ekranı + girişli kabuk); prototipin doğrudan adresi /app'e döner
+//   1 · vercel.json: /app → gerçek uygulama (app/uygulama/index.html, giriş ekranı + girişli kabuk); prototipin doğrudan adresi ve §AT'nin
+//       beş kardeş prototipi (/app/runkeyboard · moduller · hesaplar · mentor · ekip) /app'e döner
 //   2 · /app'e sunulan dosyada iş ortağı adı (CryptoHighway) · iç kimlik (KPnYjr42) · ders sayısı (müfredat) 0; kurucu adı yalnız ayarlar
 //       ekranındaki imza örneğinde (placeholder, girişli); "MONEY IN engine" kurucu bekliyor KB17
 //   3 · logo iç kimliği kalır (şef 12 Eki · kullanıcı 3 Eki tek logo kararı)
@@ -20,11 +21,16 @@ const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 const eski = (ref, f) => { try { return execSync(`git -C "${KOK}" show ${ref}:${f}`, { maxBuffer: 1 << 26 }).toString(); } catch { return null; } };
 const ONCE = '067d902d';   // §AS öncesi dal ucu (kırmızı örnek)
 
+export const KARDES = ['runkeyboard', 'moduller', 'hesaplar', 'mentor', 'ekip'];
 export function yonlendirme(vercel) {
   const v = JSON.parse(vercel), s = [];
   const rw = (v.rewrites || []).find((r) => r.source === '/app');
   if (!rw || rw.destination !== '/app/uygulama/index.html') s.push(`/app → ${rw && rw.destination} (gerçek uygulama değil)`);
   if (!(v.redirects || []).some((r) => r.source === '/app/index.html' && r.destination === '/app')) s.push('/app/index.html (kurucu prototipi) doğrudan sunuluyor');
+  // DKS §AT (12 Eki): beş kardeş prototip sayfa kullanıcı kabuk kararına dek girişsizde yayında değil → giriş ekranına (/app); dosyalar dalda kalır
+  for (const ad of KARDES) for (const y of [`/app/${ad}`, `/app/${ad}/index.html`]) {
+    if (!(v.redirects || []).some((r) => r.source === y && r.destination === '/app')) s.push(`${y} prototipi sunuluyor (giriş ekranına yönlenmiyor)`);
+  }
   return { s, hedef: rw && rw.destination.replace(/^\//, '') };
 }
 
@@ -45,7 +51,7 @@ export function girissizIz(h, ad) {
 const logoIz = (svg) => (svg.match(/<text\b|KPnYjr42/g) || []).length;
 const beyinIz = (js) => ({ kod: (js.match(/t\.veriYok \+ " \(" \+/g) || []).length, log: (js.match(/console\.warn\("\[beyin\]/g) || []).length });
 
-test('1 · /app → gerçek uygulama (giriş ekranı); kurucu prototipi /app/index.html doğrudan sunulmaz', () => {
+test('1 · /app → gerçek uygulama (giriş ekranı); kurucu prototipi ve beş kardeş prototip (§AT) girişsize sunulmaz', () => {
   assert.deepEqual(yonlendirme(oku('vercel.json')).s, []);
 });
 
@@ -64,7 +70,7 @@ test('4 · Recla Beyni katmanı hata kodunu ekrana basmaz, konsola yazar (kaynak
 test('kırmızı: §AS öncesi hâl yakalanır (yönlendirme prototipe · prototipte iş ortağı/kimlik/müfredat · logoda kimlik · ekranda hata kodu)', (t) => {
   const v = eski(ONCE, 'vercel.json');
   if (v == null) { t.skip('git geçmişi yok'); return; }
-  assert.equal(yonlendirme(v).s.length, 2);
+  assert.equal(yonlendirme(v).s.length, 2 + 2 * KARDES.length);   // §AS öncesi: /app prototipe · /app/index.html açık · beş kardeş × iki adres açık
   const p = girissizIz(oku('app/index.html'), 'app/index.html').join(' | ');
   for (const k of ['iş ortağı adı', 'iç kimlik', 'ders sayısı', 'kurucu adı']) assert.ok(p.includes(k), `${k} yakalanmadı: ${p}`);
   assert.ok(logoIz(eski(ONCE, 'prototip/recla-logo-ana.svg')) > 0 && logoIz('<svg><path/></svg>') === 0);
