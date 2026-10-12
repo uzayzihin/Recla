@@ -44,10 +44,17 @@ export function kabukIz(h) {
   if (!/RC_KABUK\.yukle\(\)[\s\S]{0,400}ciz\(\)/.test(h)) s.push('çizim kayıt okunmadan başlıyor');
   if (/useState\(A\.isler\.length \? null : A\.karsilama \|\| "b"\)/.test(h)) s.push('kayıtsız girişte örnek iş kuran karşılama açılıyor');
   if (!/const bBitir = f => \{ if \(bagliDegil\("bBitir"\)\) return;/.test(h) || !/const cBitir = \(\{V, ozet\}\) => \{ if \(bagliDegil\("cBitir"\)\) return;/.test(h)) s.push('örnek iş kurucu (bBitir/cBitir) açık');
+  if (!/const paraHedef = is => \{ if \(is && is\.gercek\) return null;/.test(h)) s.push('iç MONEY IN hedefi patron ekranında');
   const gonderim = (g.match(/test \? "Onaylandı · test modunda gitmedi" : "Mesaj gitti"|Gönderiliyor \(|Onayla & gönder|kanal üstünden gönderilsin/g) || []).length; if (gonderim) s.push(`gerçekleşmemiş gönderim iddiası ${gonderim}`);
   return s;
 }
 
+export function hesaplarIz(h) {
+  const s = [], g = gorunur(h);
+  for (const [k, rx] of [['rol seçici', /olarak gir/g], ['örnek işletme/kişi', /Örnek İşletme|Örnek yönetici/g], ['örnek karar', /\(örnek, gönderim yok\)/g]]) { const n = (g.match(rx) || []).length; if (n) s.push(`hesaplar: ${k} ${n}`); }
+  if (!/RC_KABUK\.karar\(o\.id,/.test(h)) s.push('hesaplar: onay gerçek RPC\'ye gitmiyor');
+  return s;
+}
 export function kapiIz(h, ad) { return h.includes(KAPI) ? [] : [`${ad}: oturum kapısı yok`]; }
 export function focusIz(h, ad) {
   const s = kapiIz(h, ad);
@@ -69,6 +76,7 @@ test('2-3 · kabukta örnek veri yok; kapı, gerçek onay, kayıt önce', () => 
 test('4 · kardeş sayfalar ve focus ekranları aynı kapıda; focus\'ta kimlik taklidi ve başka işletme verisi 0', () => {
   assert.deepEqual(KARDES.flatMap((f) => kapiIz(oku(f), f)), []);
   assert.deepEqual(FOCUS.flatMap((f) => focusIz(oku(f), f)), []);
+  assert.deepEqual(hesaplarIz(oku('app/hesaplar/index.html')), []);
 });
 
 test('5 · gerçek uygulama girişten sonra kabuğa döner (yalnız /app altı, tek sefer)', () => {
@@ -80,8 +88,9 @@ test('kırmızı: #162 ucundaki kabuk (örnekli, kapısız) ve kardeşler yakala
   const k = eski(ORNEKLI, 'app/index.html');
   if (k == null) { t.skip('git geçmişi yok'); return; }
   const iz = kabukIz(k).join(' | ');
-  for (const x of ['gömülü iş tohumu', 'kurucu işletmesi', 'kurucu adı', 'örnek aday üreticisi', 'oturum kapısı yok', 'onay rpc', 'test kipi', 'karşılama açılıyor', 'bBitir/cBitir', 'gönderim iddiası']) assert.ok(iz.includes(x), `${x} yakalanmadı: ${iz}`);
+  for (const x of ['gömülü iş tohumu', 'kurucu işletmesi', 'kurucu adı', 'örnek aday üreticisi', 'oturum kapısı yok', 'onay rpc', 'test kipi', 'karşılama açılıyor', 'bBitir/cBitir', 'gönderim iddiası', 'iç MONEY IN hedefi']) assert.ok(iz.includes(x), `${x} yakalanmadı: ${iz}`);
   assert.equal(KARDES.flatMap((f) => kapiIz(eski(ORNEKLI, f) || '', f)).length, 5);
   assert.deepEqual(arkaUc("var URL_ = 'https://x.supabase.co'; var ANON = 'y';", oku('app/uygulama/index.html')).length, 2);
   assert.equal(focusIz('<a href="?oturum=recla">Supervise</a>', 'x').length, 3);
+  assert.equal(hesaplarIz(eski('414bc5b7', 'app/hesaplar/index.html') || '').length, 4);
 });

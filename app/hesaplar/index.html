@@ -165,30 +165,10 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
 <div class="perde" id="perde" role="dialog" aria-modal="true"><div class="pencere" id="pencere"></div></div>
 
 <script>
-const ISLETMELER=[
-  {id:'a',ad:'Örnek İşletme A',not:'deneme işi',uyeler:['deneme'],durum:'aktif'},
-  {id:'b',ad:'Örnek İşletme B',not:'',uyeler:[],durum:'aktif'},
-  {id:'c',ad:'Örnek İşletme C',not:'',uyeler:[],durum:'aktif'},
-  {id:'d',ad:'Örnek İşletme D',not:'',uyeler:[],durum:'aktif'}
-];
-const KISILER=[
-  {id:'yonetici',ad:'Örnek yönetici',rol:'yonetici',durum:'aktif',isletmeler:[]},
-  {id:'deneme',ad:'Deneme hesabı',rol:'isletme_sahibi',durum:'aktif',isletmeler:['a']},
-  {id:'yeni',ad:'Yeni hesap',rol:'isletme_sahibi',durum:'aktif',isletmeler:[]},
-  {id:'askida',ad:'Askıdaki hesap',rol:'isletme_sahibi',durum:'askida',isletmeler:['b']}
-];
-const ISLER=[
-  {id:'a-101',isl:'a',ad:'Aday listesi temizliği',durum:'suruyor',robot:'Satış robotu'},
-  {id:'a-102',isl:'a',ad:'Teklif taslağı',durum:'bitti',robot:'Teklif robotu'},
-  {id:'a-103',isl:'a',ad:'Site ölçümü',durum:'durdu',robot:'Site robotu'},
-  {id:'b-901',isl:'b',ad:'Ödeme kaydı kontrolü',durum:'suruyor',robot:'Kayıt robotu'}
-];
-const ONAYLAR=[
-  {id:'o-1',isl:'a',kaynak:'toplu mesaj',ozet:'12 adaya ilk ileti',durum:'bekliyor'},
-  {id:'o-2',isl:'a',kaynak:'dış aksiyon kartı',ozet:'Sitede tek sayfa yayını',durum:'bekliyor'}
-];
+/* Örnek işletmeler / kişiler / rol seçici kalktı (denetçi 13 Eki): sayfa yalnız girişli patronun KENDİ kaydını gösterir (RC_KABUK.yukle · RLS).
+   Çok hesap / üyelik / yönetici rolü göçü (app-d1) ana dalda yok → yönetici sayfaları bu oturumda kapalı kalır. */
+let ISLETMELER=[], KISILER=[], ISLER=[], ONAYLAR=[];
 const ODEME={};
-ISLETMELER.forEach(i=>ODEME[i.id]='kayit_yok');
 const OLAYLAR=[];
 const ODEME_AD={kayit_yok:'Kayıt yok',bekliyor:'Bekliyor',odendi:'Ödendi'};
 const DURUM_AD={suruyor:['Sürüyor','iyi'],bitti:['Bitti',''],durdu:['Akış durdu','kotu']};
@@ -221,23 +201,11 @@ function menu(ac){const k=$('.kabuk');if(!k)return;ac=ac==null?!k.classList.cont
 $('#perde').addEventListener('click',e=>{if(e.target.id==='perde')pencereKapa()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){pencereKapa();menu(false)}});
 function giris(){
-  const roller=[
-    ['yonetici','Yönetici olarak gir','Örnek yönetici · bütün işletmeleri okur'],
-    ['deneme','İşletme sahibi olarak gir','Deneme hesabı · Örnek İşletme A'],
-    ['yeni','Yeni hesap olarak gir','İşletme kartı henüz kurulmadı'],
-    ['askida','Askıdaki hesap olarak gir','Yönetici askıya almış']
-  ];
   return el('div',{class:'giris'},el('div',{class:'kutu'},
     el('a',{class:'marka',href:'/'},logo(),el('span',{},'Recla')),
-    el('h1',{class:'buyuk'},'Giriş'),
-    el('p',{class:'alt'},'Örnek hesaplar: giriş yapılmaz, parola istenmez. Aşağıdan bir hesap seç.'),
-    el('input',{class:'alan',placeholder:'E-posta',disabled:true,'aria-label':'E-posta (bu sayfada kapalı)'}),
-    el('input',{class:'alan',placeholder:'Parola',disabled:true,type:'password','aria-label':'Parola (bu sayfada kapalı)'}),
-    el('div',{class:'ayrac'}),
-    el('div',{class:'liste'},roller.map(([id,b,a])=>el('button',{class:'satir',on:{click:()=>{OTURUM=id;SECILI=null;git(id==='yonetici'?'#/app/runkeyboard':'#/app')}}},
-      el('div',{class:'orta'},el('div',{class:'ad'},b),el('div',{class:'ac'},a)),el('span',{class:'ok'},'›')))),
-    gezinme(),
-    el('p',{class:'bant'},'Örnek kayıtlar · canlı veri okunmaz')))
+    el('h1',{class:'buyuk'},'Hesap'),
+    el('p',{class:'alt'},'Hesap kaydın okunamadı.'),
+    gezinme()))
 }
 function yanMenu(yol){
   const k=kisi();const a=(h,t)=>el('a',{class:'oge',href:h,'aria-current':yol===h.slice(1)?'page':false},t);
@@ -257,7 +225,7 @@ function yanMenu(yol){
   const menudeki=new Set(ogeler.map(o=>o.getAttribute&&o.getAttribute('href')).filter(Boolean));
   ogeler.push(el('div',{class:'baslik'},'Recla /app'),...SAYFALAR.filter(([h])=>!menudeki.has(h)).map(([h,t])=>el('a',{class:'oge',href:h,'aria-current':burada===h?'page':false},t)));
   ogeler.push(el('div',{style:'flex:1'}),a('#/app/hesap','Hesap'),
-    el('button',{class:'oge',on:{click:()=>{OTURUM=null;git('#/giris')}}},'Çıkış'));
+    el('button',{class:'oge',on:{click:()=>RC_OTURUM.cikis()}},'Çıkış'));
   return el('nav',{class:'yan',id:'yan','aria-label':'Ana menü'},el('a',{class:'marka',href:'/'},logo(),'Recla'),...ogeler);
 }
 function isSecici(){
@@ -301,10 +269,7 @@ function aktifIsler(){
     el('p',{class:'alt'},yoneticiMi()?'Bütün işletmeler · yalnız okuma':isl(etkinIsletme()).ad+' · yalnız bu işletme'),
     el('div',{class:'liste'},l.map(i=>{const[d,c]=DURUM_AD[i.durum];return el('a',{class:'satir',href:'#/app/is/'+i.id},
       el('div',{class:'orta'},el('div',{class:'ad'},i.ad),el('div',{class:'ac'},i.robot+(yoneticiMi()?' · '+isl(i.isl).ad:''))),
-      el('span',{class:'etiket '+c},el('span',{class:'nokta'}),d),el('span',{class:'ok'},'›'))})),
-    yoneticiMi()?null:el('div',{class:'kart'},el('div',{style:'font-weight:600'},'Sızıntı denemesi'),
-      el('p',{class:'alt',style:'margin:4px 0 10px'},'Başka bir işletmenin işini adresiyle açmayı dene. Veritabanı satırı vermez.'),
-      el('a',{class:'dugme ikincil',href:'#/app/is/b-901'},'/app/is/b-901 aç'))];
+      el('span',{class:'etiket '+c},el('span',{class:'nokta'}),d),el('span',{class:'ok'},'›'))}))];
 }
 function isAyrinti(id){
   const i=gorunur(ISLER).find(x=>x.id===id);
@@ -327,7 +292,7 @@ function onay(){
       el('span',{class:'ok'},'›'))):el('div',{class:'satir'},'Bekleyen onay yok'))];
 }
 function onayPenceresi(o){
-  const karar=d=>{o.durum=d;pencereKapa();bildir(d==='onaylandi'?'Onaylandı (örnek, gönderim yok).':'Reddedildi.');ciz()};
+  const karar=d=>{pencereKapa();RC_KABUK.karar(o.id,d==='onaylandi'?'approved':'rejected',o.muhur).then(s=>{if(s===d){o.durum=d;bildir(d==='onaylandi'?'Onaylandı.':'Reddedildi.')}else bildir('Kaydedilemedi: '+s);ciz()},h=>{console.warn('[hesaplar] onay_karar: '+h.message);bildir('Kaydedilemedi.')})};
   const yon=yoneticiMi();
   pencereAc(el('h2',{},o.ozet),el('p',{class:'alt'},'Kaynak: '+o.kaynak+' · '+isl(o.isl).ad),
     yon?el('p',{class:'not'},'Yönetici bu karar düğmelerini görmez: karar işletmenindir.'):null,
@@ -342,7 +307,7 @@ function onayAyrinti(id){
   if(!o)return [el('div',{class:'buyuk'},'Bu kayıt yok'),el('p',{class:'alt'},'Veritabanı 0 satır döndürdü.')];
   return [el('a',{href:'#/app/onay',class:'geri'},'‹ Onay'),el('div',{class:'buyuk'},o.ozet),
     el('p',{class:'alt'},'Kaynak: '+o.kaynak+' · '+isl(o.isl).ad+' · /app/onay/'+o.id),
-    el('div',{class:'kart'},'Karar geçmişi (kim, ne zaman) burada okunur. Bu örnekte: '+({bekliyor:'karar yok',onaylandi:'onaylandı',reddedildi:'reddedildi'}[o.durum])+'.')];
+    el('div',{class:'kart'},'Durum: '+({bekliyor:'karar yok',onaylandi:'onaylandı',reddedildi:'reddedildi'}[o.durum])+'.')];
 }
 function hesap(){
   const k=kisi();const e=etkinIsletme();
@@ -351,11 +316,7 @@ function hesap(){
     el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ac'},'Rol'),el('div',{class:'ad'},k.rol==='yonetici'?'Yönetici':'İşletme sahibi'))),
     el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ac'},'Durum'),el('div',{class:'ad'},k.durum==='aktif'?'Aktif':'Askıda'))),
     k.rol==='yonetici'?null:el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ac'},'İşletme'),el('div',{class:'ad'},e?isl(e).ad:'Kurulum bekliyor')))),
-    k.rol==='yonetici'?null:el('p',{class:'not'},'Ödeme durumu bu ekranda görünmez; onu yalnız yönetici görür ve günceller.'),
-    k.rol==='yonetici'?null:el('div',{class:'kart'},el('div',{style:'font-weight:600'},'Yetki denemesi'),
-      el('p',{class:'alt',style:'margin:4px 0 10px'},'Yönetici sayfalarını açmayı dene. Yetkisiz hesap boş sayfa görür.'),
-      el('div',{class:'dugmeler',style:'display:flex;gap:8px;flex-wrap:wrap'},el('a',{class:'dugme ikincil',href:'#/app/runkeyboard'},'/app/runkeyboard'),
-        el('a',{class:'dugme ikincil',href:'#/app/yonetici/isletmeler'},'/app/yonetici')))];
+    k.rol==='yonetici'?null:el('p',{class:'not'},'Ödeme durumu bu ekranda görünmez; onu yalnız yönetici görür ve günceller.')];
 }
 const APP_YOL={Sistemler:'/app/moduller',Robot:'/app#a-robotlar','İşler':'/app#a-isler','Yeni iş':'/app#a-konusma'};
 function dokunulmaz(ad){return [el('div',{class:'buyuk'},ad),el('p',{class:'alt'},'Bu ekran Recla /app içinde açılır.'),el('a',{class:'dugme',href:APP_YOL[ad]||'/app'},ad+' ekranına git')]}
@@ -454,14 +415,24 @@ function ciz(){
   const ust=el('header',{class:'ust'},
     el('div',{class:'sol'},el('button',{class:'menu-dugme yuvarlak','aria-label':'Menüyü aç','aria-controls':'yan','aria-expanded':'false',on:{click:e=>{e.stopPropagation();menu()}}},ikon(IK.menu))),
     el('h1',{},el('span',{},baslik),el('small',{},(k.rol==='yonetici'?'Yönetici':'İşletme sahibi')+' · '+k.ad)),
-    el('div',{class:'sag'},el('button',{class:'yuvarlak','aria-label':'Başka hesapla gir',title:'Başka hesapla gir',on:{click:()=>{OTURUM=null;git('#/giris')}}},ikon(IK.kisi))));
-  const icerik=el('main',{class:'icerik'},...govde.filter(Boolean),el('p',{class:'bant'},'Örnek kayıtlar · canlı veri okunmaz'));
+    el('div',{class:'sag'},el('button',{class:'yuvarlak','aria-label':'Çıkış',title:'Çıkış',on:{click:()=>RC_OTURUM.cikis()}},ikon(IK.kisi))));
+  const icerik=el('main',{class:'icerik'},...govde.filter(Boolean),el('p',{class:'bant'},'Senin kayıtların'));
   const ana=el('div',{class:'ana'},ust,icerik);
   ana.addEventListener('click',e=>{if($('.kabuk.acik')){e.preventDefault();e.stopPropagation();menu(false)}},true);
   kok.replaceChildren(el('div',{class:'kabuk'},yanMenu(yol),ana));
   document.title=BASLIK+' · '+baslik;window.scrollTo(0,0);
 }
-addEventListener('hashchange',ciz);ciz();
+addEventListener('hashchange',ciz);
+/* Açılış: patronun kendi kaydı (RLS). Onaylar 0095 onay sistemi (rpc/onay_karar, mühürlü); iş listesi kaynağı yok → boş. */
+(window.RC_KABUK?RC_KABUK.yukle():Promise.resolve(null)).then(k=>k,h=>{console.warn('[hesaplar] kayıt okunamadı: '+(h&&h.message));return null}).then(k=>{
+  if(k&&k.owner){
+    ISLETMELER=[{id:'kendi',ad:k.owner.ad,not:'',uyeler:['kendi'],durum:'aktif'}];ODEME.kendi='kayit_yok';
+    KISILER=[{id:'kendi',ad:k.kisi||k.oturum.eposta,rol:'isletme_sahibi',durum:'aktif',isletmeler:['kendi']}];
+    ONAYLAR=k.onay.map(o=>({id:o.id,isl:'kendi',kaynak:o.kanal,ozet:o.konu||o.neden,durum:'bekliyor',muhur:o.muhur}));
+    OTURUM='kendi';if(!location.hash||location.hash==='#/giris')location.hash='#/app/hesap';
+  }
+  ciz();
+});
 </script>
 </body>
 </html>

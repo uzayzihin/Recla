@@ -21,9 +21,8 @@
   }
   function ilkAd(o, oturum) {
     var ad = String((oturum && oturum.ad) || '').trim().split(/\s+/)[0];
-    if (ad) return ad;
-    var e = String((oturum && oturum.eposta) || '').split('@')[0];
-    return e ? e.charAt(0).toLocaleUpperCase('tr-TR') + e.slice(1) : null;
+    /* owners'ta kişi adı sütunu yok (göç 0001…0106 ölçüldü); gerçek uygulama gibi yalnız oturumdaki ad (Google full_name ilk sözcük), yoksa ad basılmaz */
+    return ad || null;
   }
 
   function onayaCevir(r) {

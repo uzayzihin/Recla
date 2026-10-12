@@ -1425,7 +1425,7 @@ function isGercek(k) {
   const o = k.owner, n = k.onay.length;
   const sabah = [`${o.ad}: onay bekleyen ${n} taslak · ${k.musteri.length} aday · ${k.cevap.length} cevap.`, n ? "Taslaklar Onay'da; sen onaylamadan hiçbiri gitmez." : "Bugün onay bekleyen taslak yok."];
   const is = isKur("is", {ad: o.ad, harf: o.harf, renk: o.renk, tur: o.tur, ozet: o.ozet, kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [{id: "focus", ad: "Focus", ozet: "Site bulunurluk adımları", bag: "/m/app/sistem/focus"}], yollar: GENEL_YOL, sabah});
-  is.ciktilar = k.ciktilar.slice(); is.gercek = true; is.son_hareket = k.sonHareket; is.odeyen = k.gun.kazanilan;
+  is.db.mesaj.k0 = is.db.mesaj.k0.filter(m => !m.kart); is.ciktilar = k.ciktilar.slice(); is.gercek = true; is.son_hareket = k.sonHareket; is.odeyen = k.gun.kazanilan;
   is.durum = `${k.musteri.length} aday · ${k.cevap.length} cevap`;
   Object.assign(is.db, {onay: k.onay, cevap: k.cevap, musteri: k.musteri, gun: k.gun,
     kurulum: [{id: "u1", ad: "İşletme kaydı", tamam: true, oto: true}, {id: "u2", ad: "İlk aday", tamam: k.musteri.length > 0, oto: true}, {id: "u5", ad: "İlk taslağı onayla", tamam: k.ciktilar.some(c => c[2] === "tik"), oto: true}]});
@@ -1433,6 +1433,7 @@ function isGercek(k) {
   return is;
 }
 function veriSifirla() { for (const k of Object.keys(VERI)) delete VERI[k]; for (const [k, t] of Object.entries(IS_TOHUM)) VERI[k] = isKur(k, JSON.parse(JSON.stringify(t)));
+  VERI.bos.gercek = true;   /* kabuk yalnız girişli: kayıtsız da olsa örnek akış/iç hedef yok */
   if (KAYIT && KAYIT.owner) VERI.is = isGercek(KAYIT); db = (VERI.is || VERI.bos).db; }
 veriSifirla();
 const KANAL = {wa: "WhatsApp", posta: "E-posta", site: "Site", magaza: "App Store"};
@@ -1520,7 +1521,7 @@ function BugunKart() {
   }, [g && g.onay]);
   if (!g) return h`<div className="iskelet"><i style=${{width: "40%"}}></i><i></i><i style=${{width: "70%"}}></i></div>`;
   if (!g.hedef) return h`<section className="bugun bugun-bos" aria-label="Bugün">
-    <div className="bugun-metin"><b>Bugün onay bekleyen taslak yok</b><span>${ui.is.yol ? "Robot yeni taslak yazınca burada sayılır." : "MONEY IN yolunu seçince robot ilk taslakları yazar."}</span></div>
+    <div className="bugun-metin"><b>Bugün onay bekleyen taslak yok</b><span>${ui.is.yol || ui.is.gercek ? "Robot yeni taslak yazınca burada sayılır." : "MONEY IN yolunu seçince robot ilk taslakları yazar."}</span></div>
     <div className="kpi"><span>Bu ay iş ortağına dönen</span><b>${g.kazanilan}</b></div>
   </section>`;
   const oran = Math.min(1, g.onay / g.hedef), cevre = 2 * Math.PI * 34, seri = g.onay >= g.hedef ? g.seri + 1 : g.seri;
@@ -1649,7 +1650,7 @@ function OnayEkrani() {
         ${isLoading ? [0, 1].map(i => h`<div className="iskelet" key=${i}><i style=${{width: "45%"}}></i><i></i><i></i><i style=${{width: "60%"}}></i></div>`)
           : data.length ? h`<div style=${{display: "flex", flexDirection: "column", gap: 10}}>${data.map(o => h`<${TaslakKart} key=${o.id} o=${o}/>`)}</div>
                           <div className="ipucu">Sağa kaydır: onayla · sola kaydır: atla · aşağı çek: yenile</div>`
-          : ui.is.yol ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Hepsi temiz</b><span>Yeni taslak gelince burada göreceksin. Şimdi Recla'ya yeni bir iş ver.</span><button className="hap dolu-hap" onClick=${() => ui.git("sohbet")}>Sohbete git</button></div>`
+          : ui.is.yol || ui.is.gercek ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Hepsi temiz</b><span>Yeni taslak gelince burada göreceksin. Şimdi Recla'ya yeni bir iş ver.</span><button className="hap dolu-hap" onClick=${() => ui.git("sohbet")}>Sohbete git</button></div>`
           : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Önce MONEY IN yolu</b><span>${ui.is.ad} için ilk paranın nereden geleceğini seç; taslakları ben yazarım.</span><button className="hap dolu-hap" onClick=${() => ui.paraAc()}>Yolları gör</button></div>`}
       </div>
     </div>
@@ -1732,7 +1733,7 @@ function MusteriEkrani() {
             <span className="mini-asama" aria-label=${`${m.asama + 1}/5 aşama`}>${ASAMA.map((_, i) => h`<i key=${i} className=${i <= m.asama ? "d" : ""}></i>`)}</span></span>
           <${Ik} ad="ok" s="ok"/>
         </button>`)}</div></div>`)
-        : data && !data.length ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Henüz aday yok</b><span>${ui.is.ad} kaydında aday yok. MONEY IN yolunu seç; adayları robot çıkarsın.</span><button className="hap dolu-hap" onClick=${() => ui.paraAc()}>Yolları gör</button></div>`
+        : data && !data.length ? h`<div className="bos"><img src=${ui.robot} alt=""/><b>Henüz aday yok</b><span>${ui.is.ad} kaydında aday yok.${ui.is.gercek ? "" : " MONEY IN yolunu seç; adayları robot çıkarsın."}</span>${!ui.is.gercek && h`<button className="hap dolu-hap" onClick=${() => ui.paraAc()}>Yolları gör</button>`}</div>`
         : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Sonuç yok</b><span>Aramayı değiştir ya da Recla'dan yeni aday iste.</span></div>`}
     </div>
   <//>`;
@@ -1873,7 +1874,7 @@ function Konusma({id, ilk}) {
     } else if (ey === "takvim") ui.bildir("Takvim bağlı değil: randevu eklenmedi", {yesil: true});
   };
   const liste = data ? (db.mesaj[id] || []) : [];
-  const oneriler = ["MONEY IN yolunu göster", "Onay'da ne var?", "Dünkü cevapları özetle", "Bugün kimi takip edelim?"];
+  const oneriler = ui.is.gercek ? ["Onay'da ne var?", "Dünkü cevapları özetle", "Bugün kimi takip edelim?"] : ["MONEY IN yolunu göster", "Onay'da ne var?", "Dünkü cevapları özetle", "Bugün kimi takip edelim?"];
   const bas = h`<div className=${"robot-bas uyum hal-" + hal}><img src=${ui.robot} alt=""/><b>${k ? k.ad : "Recla"}</b><span className="uyum-ayrac"> · </span><small className=${hal !== "bosta" ? "canli" : ""}>${HAL_YAZI[hal]}</small></div>`;
   return h`<div ref=${kref} style=${{position: "absolute", inset: 0}}>
     <${Sayfa} baslik=${bas} kucuk=${true} sinif="konusma" sol=${h`<${GeriDugme} etiket="Sohbet"/>`} altKisim=${h`<div className="konusma-alt"><button type="button" className="yeni-mesaj" hidden=${!asagi} aria-label="En aşağı kay" onClick=${() => { const el = kref.current && kref.current.querySelector(".kaydir"); if (el) el.scrollTop = el.scrollHeight; setAsagi(false); }}>↓ Yeni mesaj</button><div className="oneriler">${oneriler.map(o => h`<button className="hap" key=${o} onClick=${() => gonder(o)}>${o}</button>`)}</div>
@@ -2499,8 +2500,9 @@ function RobotlarSayfa() {
     </div>
   <//>`;
 }
-const paraHedef = is => { if (!is || !is.yollar) return "ilk ödeyen iş ortağı"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen iş ortağı") + " · şimdi " + (is.odeyen == null ? YOK : is.odeyen) + " ödeyen"; };
-const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b><span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span></div>`;
+const paraHedef = is => { if (is && is.gercek) return null; if (!is || !is.yollar) return "ilk ödeyen iş ortağı"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y ? y.ad : "ilk ödeyen iş ortağı") + " · şimdi " + (is.odeyen == null ? YOK : is.odeyen) + " ödeyen"; };
+/* Gerçek kayıtta (is.gercek) MONEY IN hedefi Recla'nın iç hedefidir, patron ekranında basılmaz: yalnız iş adı (şef 13 Eki) */
+const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b>${hedef && h`<span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span>`}</div>`;
 const SISTEM_ROBOT = {
   reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
   ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "var(--kirmizi)", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN.", adimlar: []},
@@ -2621,7 +2623,7 @@ function E_AktifRapor() {
     <ol className="e-rapor3">
       <li><b>Ne yaptık</b><span>${cik.length ? cik[0][0] : "Henüz bir şey çıkmadı."}</span></li>
       <li><b>Ne öğrendik</b><span>${c ? c + " cevap geldi." : "Henüz cevap yok."}</span></li>
-      <li><b>Sonraki hamle</b>${o ? h`<button onClick=${() => ui.git("onay")}>${o} taslak onayını bekliyor →</button>` : ui.is.yol ? h`<span>Yeni taslak gelince Onay'a düşer.</span>` : h`<button onClick=${() => ui.paraAc()}>MONEY IN yolunu seç →</button>`}</li>
+      <li><b>Sonraki hamle</b>${o ? h`<button onClick=${() => ui.git("onay")}>${o} taslak onayını bekliyor →</button>` : ui.is.yol || ui.is.gercek ? h`<span>Yeni taslak gelince Onay'a düşer.</span>` : h`<button onClick=${() => ui.paraAc()}>MONEY IN yolunu seç →</button>`}</li>
     </ol>
   </section>`;
 }
@@ -2664,7 +2666,7 @@ function IslerSayfa() {
   const ui = useUI(); const ISLER = ui.is.ciktilar;
   return h`<${Sayfa} baslik=${ETIKET.ciktilar} sol=${h`<${GeriDugme} etiket="Geri"/>`}>
     <div className="icerik"><div className="liste"><button className="satir" onClick=${() => ui.git("musteri")}><span className="orta"><span>Adaylar</span><span className="alt">Robotların bulduğu adaylar ve iş ortakları</span></span><${Ik} ad="ok" s="ok"/></button></div><div className="grup"><div className="grup-alt">Robotların ürettiği her şey: listeler, teklifler, raporlar.</div>
-      ${!ISLER.length && h`<div className="bos"><img src=${ui.robot} alt=""/><b>Henüz çıktı yok</b><span>MONEY IN yolu seçilince listeler ve taslaklar burada birikir.</span></div>`}
+      ${!ISLER.length && h`<div className="bos"><img src=${ui.robot} alt=""/><b>Henüz çıktı yok</b><span>${ui.is.gercek ? "Onayladığın ve reddettiğin taslaklar burada birikir." : "MONEY IN yolu seçilince listeler ve taslaklar burada birikir."}</span></div>`}
       ${ISLER.length > 0 && h`<div className="liste" style=${{"--girinti": "58px"}}>${ISLER.map(([ad, alt, ik], i) => h`<button className="satir" key=${ad} onClick=${() => ui.push({tur: "cikti", i})}><span className="ikon-kutu" style=${{background: "var(--kirmizi)"}}><${Ik} ad=${ik}/></span><span className="orta"><span>${ad}</span><span className="alt">${alt}</span></span><${Ik} ad="ok" s="ok"/></button>`)}</div>`}</div>
       <div className="ornek">${ui.is.ad} · robot çıktıları</div></div>
   <//>`;
@@ -2885,7 +2887,7 @@ function YonetSayfa() {
   <//>`;
 }
 function ParaKart() {
-  const ui = useUI(); const is = ui.is; const yol = is.yol && is.yollar.find(y => y.id === is.yol);
+  const ui = useUI(); const is = ui.is; if (is.gercek) return null;   /* MONEY IN (ödeyen iş ortağı) Recla'nın iç metriği: patron ekranında yok */ const yol = is.yol && is.yollar.find(y => y.id === is.yol);
   return h`<section className="para" aria-label="MONEY IN">
     <div className="para-ust"><${Ik} ad="para" st=${{color: "var(--kirmizi-metin)"}}/><span className="et">MONEY IN</span>${is.odeyenKaynak && h`<span className="kaynak">${is.odeyenKaynak}</span>`}</div>
     <div className="para-sayi"><b>${is.odeyen}</b><span>ödeyen iş ortağı · ${is.ad}</span></div>
@@ -3146,7 +3148,7 @@ function CiktiDetay({i}) {
       <div className="liste" style=${{"--girinti": "58px"}}>
         <button className="satir" onClick=${() => ui.git("onay")}><span className="ikon-kutu" style=${{background: "var(--kirmizi)"}}><${Ik} ad="onay"/></span><span className="orta"><span>Taslaklar</span><span className="alt">${db.onay.length} onay bekliyor</span></span><${Ik} ad="ok" s="ok"/></button>
         <button className="satir" onClick=${() => ui.git("musteri")}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad="musteri"/></span><span className="orta"><span>Adaylar</span><span className="alt">${db.musteri.length} aday</span></span><${Ik} ad="ok" s="ok"/></button>
-        <button className="satir" onClick=${() => ui.paraAc()}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad="hedef"/></span><span className="orta"><span>MONEY IN yolu</span><span className="alt">${yol ? yol.ad : "seçilmedi"}</span></span><${Ik} ad="ok" s="ok"/></button>
+        ${!ui.is.gercek && h`<button className="satir" onClick=${() => ui.paraAc()}><span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad="hedef"/></span><span className="orta"><span>MONEY IN yolu</span><span className="alt">${yol ? yol.ad : "seçilmedi"}</span></span><${Ik} ad="ok" s="ok"/></button>`}
       </div>
     </div>
   <//>`;
