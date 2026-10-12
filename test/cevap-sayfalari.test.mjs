@@ -40,7 +40,7 @@ const SITE = 'https://recla.app';
 const cozVarlik = (s) => s.replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<')
   .replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 // Görünen metin: betik ve kaynak izi çipi (kimlik kodu, cümlenin parçası değil) düşer, etiket boşluğa iner.
-const parcaMetin = (x) => cozVarlik(x.replace(/<script\b[\s\S]*?<\/script>/g, ' ').replace(/<code class="k">[^<]*<\/code>/g, ' ').replace(/<[^>]+>/g, ' '));
+const parcaMetin = (x) => cozVarlik(x.replace(/<script\b[\s\S]*?<\/script>/g, ' ').replace(/<code class="k"[^>]*>[^<]*<\/code>/g, ' ').replace(/<[^>]+>/g, ' '));
 const govde = (h) => parcaMetin(h.split('</head>')[1]);
 const bosluksuz = (s) => s.replace(/\s+/g, '');
 const katla = (s) => s.replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i').replace(/ş/gi, 's').replace(/ğ/gi, 'g')
@@ -125,7 +125,7 @@ test('JSON-LD geçerli; cevap sayfasında FAQPage = H1 + ilk paragraf + görüne
     if (s.tur !== 'cevap') continue;
     const faq = tip('FAQPage');
     assert.ok(faq && faq.mainEntity.length >= 5, `${s.rel}: FAQPage en az 5 soru`);
-    const h1 = parcaMetin(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[0]).trim();
+    const h1 = parcaMetin(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[0]).replace(/\s+/g, ' ').trim();   // KA22: H1 içi satır etiketi (code.m-kod) çift boşluk bırakmasın
     assert.equal(faq.mainEntity[0].name, h1, `${s.rel}: FAQPage ilk sorusu H1`);
     const ilk = parcaMetin(h.match(/<p class="kisa"[^>]*>([\s\S]*?)<\/p>/)[0]);
     assert.equal(bosluksuz(ilk), bosluksuz(faq.mainEntity[0].acceptedAnswer.text),
