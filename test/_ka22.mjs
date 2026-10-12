@@ -15,3 +15,6 @@ export const TASINAN = [...ESKI];
 // testlerde yerel 'eski'/'yeni' adları çok: çağrılar bu adlarla yapılır
 export const k22Eski = eski;
 export const k22Yeni = yeni;
+// yeni (magician) sayfalarda EN/TR sözlüğü sayfanın içinde değil, bağladığı tembel dosyada: /_dil/<özet>.js
+export const k22Dil = (ham) => [...new Set([...ham.matchAll(/\/_dil\/([0-9a-f]{10})\.js/g)].map((m) => m[1]))]
+  .map((oz) => { try { return readFileSync(path.join(KOK, '_dil', `${oz}.js`), 'utf8'); } catch { return ''; } }).join('\n');

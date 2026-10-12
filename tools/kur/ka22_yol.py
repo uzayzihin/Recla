@@ -18,3 +18,9 @@ def rel(r):
 def yol(kok, r):
     """kok altında eski sayfanın gerçek yolu (taşındıysa old/ altı)."""
     return pathlib.Path(kok) / rel(r)
+
+
+def yeni_yol(kok, r):
+    """Eski adın bugünkü CANLI dosyası (kökteki magician sayfa): taşınan eski sayfa → eşleme tablosundaki yeni dosya; değilse r."""
+    r = str(r).lstrip("/")
+    return pathlib.Path(kok) / YENI.get(r, r)
