@@ -7,8 +7,10 @@
 .b-secim[aria-pressed="true"] .f-durum{background:var(--a-koyu-dugme);color:var(--a-koyu-dugme-yazi)}
 .b-aday{display:inline-block;margin:0 16px 6px;font-size:11px;letter-spacing:.02em;color:var(--a-ikincil)}
 .b-yol[hidden]{display:none}
+/* alt çubuk: geri küçük + açık, eylem geniş (ortak CSS dc956efe .ileri kuralını köprü sayfasına taşıdı; bu sayfa yerel tutar) */
+.f-alt-cubuk .f-dugme{flex:1;min-height:48px;border-radius:14px}.f-alt-cubuk .ileri{flex:0 0 auto;min-width:48px;background:var(--a-ustune);color:var(--a-metin)}
 </style></head>
-<body class="f-govde"><!-- PROTOTİP · prototip/app-geo · "Siteni bağla" ayrıntı akışı (DKS §Z #1 · §N2 sıra · §N3 yollar). Ağ isteği 0, veri kaydı 0. Görünür metinler ADAY (SM yazım süreci + kurucu son el; COPY-BEKLEYEN). -->
+<body class="f-govde"><!-- PROTOTİP · prototip/app-geo · "Siteni bağla" ayrıntı akışı (DKS §Z #1 · §N2 sıra · §N3 yollar · §AF3 Bing iş ortağının hesabında). Ağ isteği 0, veri kaydı 0. Görünür metinler ADAY (SM yazım süreci + kurucu son el; COPY-BEKLEYEN). -->
 <div class="f-kabuk"><nav class="f-ray" aria-label="Adımlar"><div class="f-ray-marka">Recla</div><a class="f-ray-geri" href="/m/app/sistem/focus">‹ Yapay zekâda önerilme</a><div class="f-ray-baslik">Siteni bağla</div><a class="adim" href="#1"><span>1</span>Siten nerede</a><a class="adim" href="#2"><span>2</span>Alan adı doğrulama</a><a class="adim" href="#3"><span>3</span>Bing</a><a class="adim" href="#4"><span>4</span>Değişiklik yolu</a><a class="adim" href="#5"><span>5</span>Sorular ve rakipler</a></nav>
 <div><header class="f-ust"><a class="f-geri-ok" href="/m/app/sistem/focus" aria-label="Siteler">‹</a><span class="f-ust-baslik">Siteni bağla</span><span class="f-ust-adim" data-adim-yazi>1/5</span></header>
 <div class="f-seritler" aria-hidden="true"><span class="f-serit"></span><span class="f-serit"></span><span class="f-serit"></span><span class="f-serit"></span><span class="f-serit"></span></div>
@@ -34,9 +36,10 @@
 <span class="f-iz">Kaynak İzi · TD5WeDXC ASR:38</span> </section>
 
 <section class="f-ekran" id="e3" data-eylem="Onayla" aria-label="Bing"><p class="f-ust-etiket">Adım 3 / 5 · Bing</p><span class="f-sinif">PATRON ONAYI</span><h1 class="f-h1">Bing'i Google'dan içe aktar</h1>
-<p class="f-alt">Ayrı bir erişim gerekmez. Search Console'daki siteni Bing Webmaster'a bir kez aktarırız; ChatGPT gibi yapay zekâlar Bing'den de okur.</p>
+<p class="f-alt">Bing kaydını kendi hesabında açarsın: Google'daki kaydını bir kez içe aktarır, Recla'yı kullanıcı olarak eklersin. ChatGPT gibi yapay zekâlar Bing'den de okur.</p>
 <span class="b-aday">ADAY METİN</span>
-<div class="f-kart"><div class="f-satir"><span class="f-simge" aria-hidden="true">B</span><span class="f-ad">Bing Webmaster<small>Google Search Console'dan içe aktarma</small></span><span class="f-durum">Ek erişim yok</span></div></div>
+<div class="f-kart"><div class="f-satir"><span class="f-simge" aria-hidden="true">B</span><span class="f-ad">Kendi Bing hesabında içe aktar<small>Bing Webmaster'da Google Search Console kaydını bir kez içe aktar</small></span><span class="f-durum">Senin hesabın</span></div>
+<div class="f-satir"><span class="f-simge" aria-hidden="true">+</span><span class="f-ad">Recla'yı kullanıcı olarak ekle<small>Kayıt senin hesabında kalır; Recla yalnız kullanıcıdır</small></span><span class="f-durum">Kullanıcı</span></div></div>
 <span class="f-iz">Kaynak İzi · mKtyYa7N ASR:4</span> </section>
 
 <section class="f-ekran" id="e4" data-eylem="Onayla" aria-label="Değişiklik yolu"><p class="f-ust-etiket">Adım 4 / 5 · Değişiklik yolu</p><span class="f-sinif">PATRON ONAYI</span><h1 class="f-h1">Değişiklikler sitene nasıl girer</h1>
