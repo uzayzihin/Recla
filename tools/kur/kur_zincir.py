@@ -21,6 +21,7 @@ Kullanım: python3 tools/kur/kur_zincir.py            (vaka/zincir/index.html + 
           python3 tools/kur/kur_zincir.py --sina     (kırmızı örnekler durdurur, yeşil basar; geçici dizinde)
 """
 import json, os, pathlib, re, sys, tempfile
+import ka22_yol as K22   # KA22: eski ad → canlı dosya
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_vaka as V
 from kur_ortak import k, giris, LEJANT_TR, IZ_NASIL_TR, KURUM, _OLCUM_KOK, DEPO
@@ -157,7 +158,7 @@ def dur(m):
 
 # --- KANIT ------------------------------------------------------------------------------------------------------------
 def _dosya(yol, kok, depo):
-    return (pathlib.Path(depo) / yol[5:]) if yol.startswith("depo:") else (pathlib.Path(kok) / yol)
+    return K22.yeni_yol(depo, yol[5:]) if yol.startswith("depo:") else (pathlib.Path(kok) / yol)   # KA22: depodaki kanıt = canlı sayfa
 
 def hucre_dogrula(ad, taraf, h, kok, depo):
     if "bos" in h:

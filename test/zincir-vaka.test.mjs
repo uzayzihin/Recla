@@ -109,8 +109,9 @@ test('2 · sıfır fiyat sözü kapsamdaki sayfalarda 0 (görünür metin + söz
 
 test('2 · JSON-LD: teşhis teklifinde fiyat alanı yok, açıklamada ücretsiz yok', () => {
   const h = oku('index.html');
-  const ld = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-  const hizmet = ld['@graph'].find((n) => n['@id'] === 'https://recla.app/#hizmet');
+  // KA22: yeni sayfada birden çok JSON-LD bloğu var (data-kaynak öznitelikli); #hizmet düğümü hangisindeyse o
+  const hizmet = [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .flatMap((m) => JSON.parse(m[1])['@graph'] || []).find((n) => n['@id'] === 'https://recla.app/#hizmet');
   assert.ok(hizmet, '#hizmet düğümü yok');
   const teshis = hizmet.offers.find((o) => o.name === 'Teşhis');
   assert.ok(teshis, 'Teşhis teklifi yok');
@@ -130,14 +131,16 @@ test('3 · /vaka/zincir: dört site, önce/sonra tablosu, boş hücre ███�
     assert.ok(satir >= 5, `${s}: satır ${satir} (en az 5)`);
     for (const ust of ['Ölçüt', 'Önce', 'Sonra', 'Sonrası nerede']) assert.ok(bol.includes(`>${ust}</th>`), `${s}: "${ust}" sütunu yok`);
   }
-  const bos = [...h.matchAll(/<span class="bos">████<\/span> <small>([^<]*)<\/small>/g)].map((m) => m[1].trim());
+  // KA22: yeni sayfada ████ ortak maske sarmalayıcısında (<span class="m-maske">); hücre ve neden aynı
+  const bos = [...h.matchAll(/<span class="bos">(?:<span class="m-maske">)?████(?:<\/span>)?<\/span> <small>([^<]*)<\/small>/g)].map((m) => m[1].trim());
   assert.ok(bos.length >= 1, 'ölçülmemiş hücre yok (dürüstlük: ölçülmeyen de yazılır)');
   assert.deepEqual(bos.filter((n) => n.length < 6), [], 'nedeni yazılmamış boş hücre');
   const tablolar = (h.match(/<tbody>[\s\S]*?<\/tbody>/g) || []).join(' ');
   assert.equal((tablolar.match(/████/g) || []).length, bos.length, 'tabloda nedeni olmayan ████');
   for (const a of ['/robots/hareket', '/robots/site/log', '/robots/kurulum/log', '/vaka/recla-geo']) assert.ok(h.includes(`href="${a}"`), `kayıt bağlantısı yok: ${a}`);
   assert.ok(g.includes('iş ortağı sonucu değil'), 'kendi işi olduğu yazmıyor');
-  assert.ok(!/ücretsiz|\bfree\b/i.test(g), 'vakada ücretsiz sözü');
+  // KA22 · DKS §Y: site geneli çağrı düğmesi izinli; onun dışında vakada ücretsiz sözü 0
+  assert.ok(!/ücretsiz|\bfree\b/i.test(g.replace(/İşletme profilini aç, ücretsiz teşhisi başlat/g, '')), 'vakada ücretsiz sözü');
 });
 
 test('3 · /vaka/zincir: /, /hakkimizda, /randevu, /yatirimci, /vaka, site haritası ve llms.txt ona bağlanır', () => {
