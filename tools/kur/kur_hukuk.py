@@ -21,6 +21,7 @@ import json
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: işaretli bölgeler arşiv sayfasında (old/); canlı kvkk/gizlilik main hukuk metni
 
 KOK = Path(__file__).resolve().parents[2]
 VERI = KOK / 'tools' / 'kur' / 'isleyenler.json'
@@ -96,7 +97,7 @@ def yeni_metin(sayfa_adi, metin, d):
 
 
 def sayfalar(kok=KOK):
-    return {s: (Path(kok) / s).read_text(encoding='utf-8') for s in BOLGE}
+    return {s: K22.yol(Path(kok), s).read_text(encoding='utf-8') for s in BOLGE}
 
 
 def denetle(metinler=None, d=None):
@@ -120,7 +121,7 @@ def bas(kok=KOK, d=None):
     for s, eski in sayfalar(kok).items():
         yeni = yeni_metin(s, eski, d)
         if yeni != eski:
-            (Path(kok) / s).write_text(yeni, encoding='utf-8')
+            K22.yol(Path(kok), s).write_text(yeni, encoding='utf-8')
             print(f'basıldı: {s}')
         else:
             print(f'aynı: {s}')
