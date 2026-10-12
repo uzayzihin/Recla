@@ -13,7 +13,14 @@ import json, re, sys
 import pathlib
 _HARITA = next((u / 'Bilinc/orkestra/ders-haritasi' for u in pathlib.Path(__file__).resolve().parents
                 if (u / 'Bilinc/orkestra/ders-haritasi').is_dir()), pathlib.Path('/yok'))  # ana depo ve worktree derinliği farklı
+# KA22 · denetçi #162 B1 (12 Eki): süzgeç konumdan bağımsız — liste depoya göreli dosyadan okunur (depo $ dışında açılsa da aynı sonuç);
+#   harita yalnız tazeleme kaynağı: python3 tools/kur/gizlilik.py --kimlik-yaz (haritadan yeniden yazar; harita yoksa DURUR).
+_KIMLIK_DOSYA = pathlib.Path(__file__).resolve().parent / 'gizlilik-rakamsiz-kimlik.json'
 def _rakamsiz_kimlik():
+    if _KIMLIK_DOSYA.is_file():
+        return json.loads(_KIMLIK_DOSYA.read_text(encoding='utf-8'))
+    return _haritadan()
+def _haritadan():
     k = set()
     for f in sorted(_HARITA.glob('*.jsonl')) if _HARITA.is_dir() else []:
         for l in f.read_text(encoding='utf-8').splitlines():
@@ -273,6 +280,10 @@ def kirmizi():
 
 if __name__ == '__main__':
     a = sys.argv[1:]
+    if '--kimlik-yaz' in a:
+        if not _HARITA.is_dir(): sys.exit('DURDU: ders haritası yok (' + str(_HARITA) + '); liste yazılmadı')
+        L = _haritadan(); _KIMLIK_DOSYA.write_text(json.dumps(L, ensure_ascii=False) + '\n', encoding='utf-8')
+        print('yazıldı', _KIMLIK_DOSYA.name, len(L), 'kimlik'); sys.exit(0)
     if '--kirmizi' in a: sys.exit(0 if kirmizi() else 1)
     if '--sina' in a:
         top = 0
