@@ -9,6 +9,9 @@
     ['Rapor', 'Raporu gör', 'OTOMATİK'], ['Her ay', 'Sıklığı onayla', 'PATRON ONAYI']];
   var KURAL = { K0: 'Tek asıl adres', K1: 'llms.txt', K2: 'Kurum bilgisi (yapılandırılmış veri)', K3: 'Başlık ve açıklama', K4: 'Site haritası', K5: 'robots.txt', K6: 'www adresi tek adrese yönlensin',
     K7: 'Başlık/açıklama uzunluğu', K8: 'Tek ana başlık', K9: 'Sayfa dili', K10: 'Paylaşım görseli', K11: 'robots CSS/JS engeli', K12: 'Site haritasında dürüst tarih', K13: 'Görsel alt metni', K14: 'İletişim bilgisi tutarlı', K15: 'SSS işareti' };
+  var DUZ = { 'JSON-LD Organization': 'Kurum bilgisi (yapılandırılmış veri) yok', 'açıklama 150-160': 'Açıklama 150-160 karakter değil', 'başlık 50-60': 'Başlık 50-60 karakter değil', 'canonical yok': 'Asıl adres etiketi yok',
+    'og:image yok': 'Paylaşım görseli yok', 'dil işareti': 'Sayfa dili işareti', 'tek h1': 'Sayfada birden çok ana başlık', "tek adres (https, www'suz)": 'www adresi tek adrese yönlenmiyor',
+    'robots.txt site haritasını tek adresle göstermeli': 'robots.txt site haritasını göstermiyor', 'site haritası yalnız tek adres': 'Site haritasında www adresleri', 'sayfa site haritasında yok': 'Sayfa site haritasında yok' };
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function iste(yol, govde) {
     return fetch('/rest/v1/' + yol, { method: govde ? 'POST' : 'GET', headers: { 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }, body: govde ? JSON.stringify(govde) : undefined })
@@ -47,7 +50,7 @@
         var md = ((plan && plan.payload && plan.payload.plan_md) || '').split('\n').filter(function (l) { return /^- \[ \]/.test(l); });
         var ust = Object.keys(k).length ? 'Teknik denetim: ' + (Object.keys(k).length - kal.length) + '/' + Object.keys(k).length + ' kapı geçti.' : 'Plan metninden ' + md.length + ' değişiklik maddesi.';
         var gov = kal.length ? kal.map(function (x) { return satir(x, KURAL[x] || x, k[x][1], 'Önce', 'eksik'); }).join('')
-          : md.length ? md.slice(0, 6).map(function (l, i) { var t = l.replace(/^- \[ \]\s*/, '').split(' · '), m = t[0].match(/^(K\d+)\s+(.*)$/), baslik = m ? (KURAL[m[1]] || m[2]) + ': ' + m[2] : t[0], iz = (t.filter(function (x) { return /^ders /.test(x); })[0] || '').replace(/^ders\s+/, '').split(' «')[0]; return satir(String(i + 1), baslik, (t[1] || '') + (iz ? ' · Kaynak İzi ' + iz : ''), 'Önce', 'eksik'); }).join('') + (md.length > 6 ? satir('+', (md.length - 6) + ' madde daha', 'plan metninde', '') : '')
+          : md.length ? md.slice(0, 6).map(function (l, i) { var t = l.replace(/^- \[ \]\s*/, '').split(' · '), m = t[0].match(/^(K\d+)\s+(.*)$/), baslik = DUZ[m ? m[2] : t[0]] || (m ? m[2] : t[0]), iz = (t.filter(function (x) { return /^ders /.test(x); })[0] || '').replace(/^ders\s+/, '').split(' «')[0]; return satir(String(i + 1), baslik, (t[1] || '') + (iz ? ' · Kaynak İzi ' + iz : ''), 'Önce', 'eksik'); }).join('') + (md.length > 6 ? satir('+', (md.length - 6) + ' madde daha', 'plan metninde', '') : '')
           : satir('✓', 'Kalan madde yok', '', '—');
         return '<h1 class="f-h1">Değişikliği onayla</h1><p class="f-alt">' + ust + '</p><div class="f-kart">' + gov + '</div>' +
           kapi('Madde başına önce/sonra onayı (geo_yayin) koşucuda açılmıyor; düğme pasif.') + uc('GET geo_sonuclar adim 3-5 ozet.teknik') + uc('GET approvals geo_plan payload.plan_md');
