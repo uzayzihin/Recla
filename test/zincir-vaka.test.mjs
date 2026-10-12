@@ -18,9 +18,10 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, yeni(f)), 'utf8');
 const TESHIS = ['TR', 'EN'].map((d) => oku('tools/kur/teshis_metin.py').match(new RegExp(`^TESHIS_${d} = "(.*)"$`, 'm'))[1]);
 const coz = (s) => s.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/\\"/g, '"')
   .replace(/\\u0026/g, '&').replace(/\s+/g, ' ');
@@ -64,9 +65,9 @@ export function ucretsizSorunlari(ad, ham) {
 }
 
 const KAPSAM = ['index.html', 'hakkimizda.html', 'kosullar.html', 'randevu.html', 'yatirimci.html', 'llms.txt', 'geo/index.html',
-  'cevaplar.html', ...readdirSync(path.join(KOK, 'cevap')).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`),
-  'vaka/index.html', ...readdirSync(path.join(KOK, 'vaka'), { withFileTypes: true }).filter((d) => d.isDirectory())
-    .map((d) => `vaka/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, f)))];
+  'cevaplar.html', ...readdirSync(path.join(KOK, yeni('cevap'))).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`),
+  'vaka/index.html', ...readdirSync(path.join(KOK, yeni('vaka')), { withFileTypes: true }).filter((d) => d.isDirectory())
+    .map((d) => `vaka/${d.name}/index.html`).filter((f) => existsSync(path.join(KOK, yeni(f))))];
 
 test('1 · kapsamdaki sayfalarda Recla teklifi olarak "ücretsiz/free" 0 (her geçiş izinli bağlamda)', () => {
   assert.deepEqual(KAPSAM.flatMap((f) => ucretsizSorunlari(f, oku(f))), []);
@@ -145,7 +146,7 @@ test('3 · /vaka/zincir: /, /hakkimizda, /randevu, /yatirimci, /vaka, site harit
 });
 
 test('araçlar: zincir_metin --sina/--say ve kur_zincir --sina yeşil (kırmızı örnekler durdurur)', () => {
-  const py = (arac, a) => spawnSync('python3', [path.join(KOK, 'tools', 'kur', arac), a], { cwd: KOK, encoding: 'utf8' });
+  const py = (arac, a) => spawnSync('python3', [path.join(KOK, yeni('tools'), 'kur', arac), a], { cwd: KOK, encoding: 'utf8' });
   for (const [arac, a, kalip] of [['zincir_metin.py', '--sina', /hata 0/], ['zincir_metin.py', '--say', /kalan ücretsiz teklif sözü 0 dosyada/],
     ['kur_zincir.py', '--sina', /(\d+)\/\1 geçti/]]) {
     const r = py(arac, a);

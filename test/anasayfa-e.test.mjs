@@ -9,9 +9,10 @@ import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BETIK = path.join(KOK, 'tools/kur/kur_anasayfa_e.py');
+const BETIK = path.join(KOK, eski('tools/kur/kur_anasayfa_e.py'));
 const kos = (...a) => spawnSync('python3', [BETIK, ...a], { encoding: 'utf8' });
 
 test('yeşil: basılı ana sayfa E ölçütlerini taşıyor, kırmızı örneklerin hepsi düşüyor, süzgeç kör değil', () => {
@@ -23,7 +24,7 @@ test('yeşil: basılı ana sayfa E ölçütlerini taşıyor, kırmızı örnekle
 test('tekrar koşturulabilir: uygulanmış sayfada değişen 0 (dosya yazılmaz)', () => {
   const d = mkdtempSync(path.join(tmpdir(), 'anasayfa-e-'));
   const y = path.join(d, 'index.html');
-  const s = readFileSync(path.join(KOK, 'index.html'), 'utf8');
+  const s = readFileSync(path.join(KOK, eski('index.html')), 'utf8');
   writeFileSync(y, s);
   const r = kos('--yol', y);
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -34,7 +35,7 @@ test('tekrar koşturulabilir: uygulanmış sayfada değişen 0 (dosya yazılmaz)
 test('kırmızı: sızıntılı sayfa (iç yol yorumu + görünür commit) --sina ile durur', () => {
   const d = mkdtempSync(path.join(tmpdir(), 'anasayfa-e-'));
   const y = path.join(d, 'index.html');
-  const s = readFileSync(path.join(KOK, 'index.html'), 'utf8')
+  const s = readFileSync(path.join(KOK, eski('index.html')), 'utf8')
     .replace('</style>', '/* bkz Bilinc/orkestra/plan-anlik/x.md:3 */</style>')
     .replace('Sık sorulanlar</span>', 'Sık sorulanlar 7e51674d</span>');
   writeFileSync(y, s);
@@ -46,7 +47,7 @@ test('kırmızı: sızıntılı sayfa (iç yol yorumu + görünür commit) --sin
 test('süzgeç: sızıntılı yorum yama koşusunda çıkar; görünür metindeki commit kalırsa yazmadan DURUR', () => {
   const d = mkdtempSync(path.join(tmpdir(), 'anasayfa-e-'));
   const y = path.join(d, 'index.html');
-  const temiz = readFileSync(path.join(KOK, 'index.html'), 'utf8');
+  const temiz = readFileSync(path.join(KOK, eski('index.html')), 'utf8');
   writeFileSync(y, temiz.replace('</style>', '/* kullanıcı 06:5x istedi · LOCAL · fiş */</style>'));
   let r = kos('--yol', y);
   assert.equal(r.status, 0, r.stdout + r.stderr);

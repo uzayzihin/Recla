@@ -16,9 +16,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, yeni(f)), 'utf8');
 const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace(/<style[\s>][\s\S]*?<\/style>/g, ' ')
   .replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const say = (s, alt) => s.split(alt).length - 1;
@@ -52,7 +53,7 @@ export function kanitSorunlari(html) {
 }
 
 const SAYFALAR = ['index.html', 'hakkimizda.html', 'kosullar.html', 'randevu.html', 'yatirimci.html', 'llms.txt',
-  ...readdirSync(path.join(KOK, 'cevap')).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`)];
+  ...readdirSync(path.join(KOK, yeni('cevap'))).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`)];
 
 test('İ02 · İ03 · İ04: basılı sayfalarda yanlış söz 0', () => {
   const bulunan = SAYFALAR.flatMap((f) => yasaklar(f, oku(f)));
@@ -95,7 +96,7 @@ test('kırmızı örnek: kapı eski sözleri yakalar, yeşil örneğe dokunmaz',
 });
 
 test('dogruluk_metin --sina ve --say: tablo tutarlı, kaynakta ve basılıda eski söz 0', () => {
-  const arac = path.join(KOK, 'tools', 'kur', 'dogruluk_metin.py');
+  const arac = path.join(KOK, yeni('tools'), 'kur', 'dogruluk_metin.py');
   const s = spawnSync('python3', [arac, '--sina'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(s.status, 0, s.stdout + s.stderr);
   const k = spawnSync('python3', [arac, '--say'], { cwd: KOK, encoding: 'utf8' });

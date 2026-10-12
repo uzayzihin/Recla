@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execSync, spawnSync } from 'node:child_process';
+import { eski, yeni } from './_ka22.mjs';
 
 const K = new URL('..', import.meta.url).pathname;
 const oku = (f) => readFileSync(K + f, 'utf8');

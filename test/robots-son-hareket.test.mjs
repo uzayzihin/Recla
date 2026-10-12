@@ -10,9 +10,10 @@ import vm from 'node:vm';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, eski(f)), 'utf8');
 
 // ——— 1 · son hareket ———————————————————————————————————————————————————————————————————————————————
 const SABIT_SAAT = /son hareket \d{1,2} [A-ZÇĞİÖŞÜa-zçğıöşü]{3} \d\d:\d\d|last activity [A-Z][a-z]{2} \d{1,2}, \d\d:\d\d/;
@@ -107,7 +108,7 @@ function portalSorunu(html, olcum) {
 const DEFTER = path.join(process.env.RECLA_ENVANTER_KOK || path.join(os.homedir(), 'Documents', '$'), 'Robotlar/motor/musteri_defteri.py');
 const olcumAl = () => {
   const r = spawnSync('python3', ['-c', 'import json,envanter as E; print(json.dumps([n for _, n in E.musteri_parcalari()]))'],
-    { cwd: path.join(KOK, 'tools/kur'), encoding: 'utf8', timeout: 300000 });
+    { cwd: path.join(KOK, eski('tools/kur')), encoding: 'utf8', timeout: 300000 });
   assert.equal(r.status, 0, r.stderr.slice(-800));
   return JSON.parse(r.stdout.trim().split('\n').pop());
 };

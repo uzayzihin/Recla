@@ -8,9 +8,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SW = readFileSync(path.join(KOK, 'sw.js'), 'utf8');
+const SW = readFileSync(path.join(KOK, eski('sw.js')), 'utf8');
 const KOKEN = 'https://recla.app';
 
 // Sahte önbellek: URL -> Response
@@ -140,7 +141,7 @@ test('sw.js CACHE sürümü v400 ya da üstü (eski cache-first JSON kopyaları 
 
 // ---------- sayfa tarafı: beyin katmanı önbellek başlığını okur ----------
 // Yayındaki prototip/beyin-katman.js'ten veri okuma parçaları (sonKayit · onbellek · durdu · al) kesilir, sahte fetch ile koşturulur.
-const KATMAN = readFileSync(path.join(KOK, 'prototip', 'beyin-katman.js'), 'utf8');
+const KATMAN = readFileSync(path.join(KOK, eski('prototip'), 'beyin-katman.js'), 'utf8');
 function katmanParca() {
   const bas = KATMAN.indexOf('  function sonKayit(v)');
   const son = KATMAN.indexOf('\n', KATMAN.indexOf('  function al(u)'));
@@ -184,7 +185,7 @@ test('beyin katmanı: durum satırı ve tuval "çevrimdışı · son okuma" etik
 });
 
 // ---------- sayfa tarafı: /robots canlı hareket betiği ----------
-const ROBOTS = readFileSync(path.join(KOK, 'robots.html'), 'utf8');
+const ROBOTS = readFileSync(path.join(KOK, eski('robots.html')), 'utf8');
 const ROBOTS_BETIK = [...ROBOTS.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((b) => b.includes('RC_HAREKET={'));
 function robotsKos(betik, basliklar) {
   const el = () => ({ textContent: '', a: {}, sinif: new Set(), classList: null, removeAttribute(k) { delete this.a[k]; }, setAttribute(k, v) { this.a[k] = v; } });
@@ -195,7 +196,7 @@ function robotsKos(betik, basliklar) {
   const document = { hidden: false, documentElement: { lang: 'tr' }, addEventListener() {},
     querySelector: (q) => (q === '[data-hk]' ? K : null), querySelectorAll: () => [], createElement: () => el() };
   const simdi = new Date().toISOString();
-  const anlik = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/hareket-son.json'), 'utf8'));
+  const anlik = JSON.parse(readFileSync(path.join(KOK, eski('tools/kur/hareket-son.json')), 'utf8'));
   const cevap = { surum: 1, simdi, son_yazim: simdi, son: anlik.son.filter((r) => r.kaynak !== 'konusma').slice(0, 30), sayac: anlik.sayac };
   let bitti; const tamam = new Promise((r) => { bitti = r; });
   const ctx = { document, console: { error() {}, info() {} }, Intl, Date, Math, JSON, String, Object, isNaN, Array, Number, setInterval() {},
@@ -227,8 +228,8 @@ test('kırmızı: başlığı okumayan /robots betiği önbellek kopyasını "Ca
 });
 
 test('/robots/hareket sayfası ve üretici aynı başlık okumasını taşır', () => {
-  const tam = readFileSync(path.join(KOK, 'robots/hareket/index.html'), 'utf8');
-  const uretici = readFileSync(path.join(KOK, 'tools/kur/kur_hareket.py'), 'utf8');
+  const tam = readFileSync(path.join(KOK, eski('robots/hareket/index.html')), 'utf8');
+  const uretici = readFileSync(path.join(KOK, eski('tools/kur/kur_hareket.py')), 'utf8');
   for (const [ad, s] of [['robots/hareket/index.html', tam], ['kur_hareket.py', uretici], ['robots.html', ROBOTS]]) {
     assert.ok(s.includes('r.headers.get("X-Recla-Onbellek")'), `${ad}: başlık okunmuyor`);
     assert.ok(s.includes('if(ONBELLEK&&d.kip!=="basili") d={kip:"cevrimdisi",dk:d.dk};'), `${ad}: çevrimdışı kipi yok`);

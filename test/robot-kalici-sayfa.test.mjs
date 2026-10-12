@@ -11,9 +11,9 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, eski(f)), 'utf8');
 const require = createRequire(import.meta.url);
-const C = require(path.join(KOK, 'tools/robot/canli/canli.js'));
+const C = require(path.join(KOK, eski('tools/robot/canli/canli.js')));
 const SAYFA = oku('robots.html');
 const KALICI = JSON.parse(oku('robots/kalici.json'));
 const PANO = JSON.parse(oku('robots/pano.json'));
@@ -32,7 +32,7 @@ const SEF = /(?<![\p{L}\p{N}_])[Şş](?:ef|EF)(?![fFkKtT])[\p{L}]*/u;
 const CEKILEN = new Set(['olcum']);
 
 test('sayfa_test.py: kırmızı örnekler (sahte canlılık · maskesiz alan · kaynaksız sayı · kart kümesi · günlük beyaz listesi)', () => {
-  const r = spawnSync('python3', [path.join(KOK, 'tools/robot/sayfa_test.py')], { cwd: KOK, encoding: 'utf8' });
+  const r = spawnSync('python3', [path.join(KOK, eski('tools/robot/sayfa_test.py'))], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
@@ -64,7 +64,7 @@ test('/robots/<rol>/log 18/18: dosya var, sitemap\'te, tek h1; site ve satış g
   const sm = oku('sitemap.xml');
   for (const r of KALICI.robotlar) {
     const f = `robots/${r.yol}/log/index.html`;
-    assert.ok(existsSync(path.join(KOK, f)), f);
+    assert.ok(existsSync(path.join(KOK, eski(f))), f);
     const d = oku(f);
     if (CEKILEN.has(r.yol)) {   // K10: dosya kalır, sitemap'te yok, noindex
       assert.ok(!sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap'te çekilen: ${f}`);
@@ -73,7 +73,7 @@ test('/robots/<rol>/log 18/18: dosya var, sitemap\'te, tek h1; site ve satış g
     assert.equal((d.match(/<h1/g) || []).length, 1, f);
     assert.ok(d.includes('id="kalici-kosular"'), `${f}: kalıcı koşu bölümü yok`);
     assert.equal((d.match(/<details class="kkosu"/g) || []).length, r.kosu.toplam, `${f}: koşu sayısı`);
-    assert.ok(existsSync(path.join(KOK, `robots/${r.yol}/kosular.json`)), `${r.yol}/kosular.json`);
+    assert.ok(existsSync(path.join(KOK, eski(`robots/${r.yol}/kosular.json`))), `${r.yol}/kosular.json`);
   }
 });
 
@@ -203,6 +203,7 @@ test('ücretsiz ilk iş yok (kullanıcı 29 Eyl 19:1x): /robots ücretsiz keşif
 // Kullanıcı 29 Eyl 20:4x: "Bak 0 ajan diyor, ajanı gectim robotlar var sistemler var araclar var oturumlar var backgroud tasklar var
 // molyarlarca hareket geceklestiriyor recla, ama 0 yaziyor orda." Dakikalık canlı satır (/robots/anlik.json) sahte DOM'da koşar.
 import vm from 'node:vm';
+import { eski, yeni } from './_ka22.mjs';
 // Onarım O3 (fiş 20260930-0804): oturum ve asistan sınıfları bu satırda sayılmaz; /robots'ta pano kutusuna işaret, /robots/hareket'te
 // aynı uçtan (/robots/canli.json, tanım 2) tek tanımın sayısı.
 const CANLI = () => ({ kosan: { olcum: Date.now() - 5000, tanim: 2, sayim: { lider: 1, cip: 0, diger: 0, is_akisi: 2, alt_ajan: 0, onay: 1 } } });

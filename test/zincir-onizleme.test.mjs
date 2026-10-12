@@ -7,6 +7,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { eski, yeni } from './_ka22.mjs';
 
 const K = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SAYFA = readFileSync(join(K, 'zincir/index.html'), 'utf8');

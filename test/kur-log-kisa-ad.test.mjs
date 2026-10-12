@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { eski, yeni } from './_ka22.mjs';
 
 const DEPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IZ = ['Sent Demiryolu Lojistik', 'Sent', "Sent'e teklif gitti", 'Sent A.Ş.', 'sent demiryolu'];
@@ -54,7 +55,7 @@ test('1 · hiçbir hareket sınıfı etiketi (TR/EN) bir günlüğün gizli iğn
 });
 
 test('1 · H9 EN etiketi "dispatched"; "sent" etiket olarak yok', () => {
-  const t = readFileSync(path.join(DEPO, 'tools/kur/hareket_sinif.py'), 'utf8');
+  const t = readFileSync(path.join(DEPO, eski('tools/kur/hareket_sinif.py')), 'utf8');
   assert.match(t, /"H9": \("iletilen", "dispatched"\)/);
   assert.doesNotMatch(t, /"H9": \("iletilen", "sent"\)/);
 });
@@ -73,7 +74,7 @@ test('3 · kırmızı: GENEL_KELIME\'ye "sent" geri konursa kısa ad TR/EN katma
 });
 
 test('3 · kaynakta "sent" ne GENEL_KELIME\'de ne IGNE_ISTISNA\'da', () => {
-  const t = readFileSync(path.join(DEPO, 'tools/kur/kur_log.py'), 'utf8');
+  const t = readFileSync(path.join(DEPO, eski('tools/kur/kur_log.py')), 'utf8');
   const genel = (t.match(/^GENEL_KELIME = \{([^}]*)\}/m) || [])[1] || '';
   assert.ok(genel.length > 0, 'GENEL_KELIME okunamadı');
   assert.doesNotMatch(genel, /"sent"/);
@@ -137,7 +138,7 @@ test('4 · kırmızı: koşu metnine "Sent A.Ş." girerse kayıt bölgesi kapıs
 });
 
 test('4 · kur_r /robots\'u yazmadan önce kayıt bölgesi kapısını çağırır', () => {
-  const t = readFileSync(path.join(DEPO, 'tools/kur/kur_r.py'), 'utf8');
+  const t = readFileSync(path.join(DEPO, eski('tools/kur/kur_r.py')), 'utf8');
   const i = t.indexOf('_KL.kayit_bolge_sorunlari(doc, _AD_IGNE)'), j = t.indexOf('CIKTI.write_text(doc');
   assert.match(t, /_kd\(_KS\.bolum, KALICI, k, set\(KIM\), _AD_IGNE\)/, 'kalıcı bölüm ad iğneleriyle maskelenmiyor');
   assert.ok(i > 0 && j > i, 'kapı çağrısı yazımdan önce değil');
@@ -269,8 +270,8 @@ test('6 · basılmış depoda yayımlanan JSON/TXT\'de ad 0 (kalici · pano · k
 });
 
 test('6 · çağrı yerleri: kur_r (JSON, yazımdan önce) · kur_cevap (llms.txt, yazımdan önce) · kalici.py basım yolu', () => {
-  const r = readFileSync(path.join(DEPO, 'tools/kur/kur_r.py'), 'utf8'), k = readFileSync(path.join(DEPO, 'tools/robot/kalici.py'), 'utf8');
-  const c = readFileSync(path.join(DEPO, 'tools/kur/kur_cevap.py'), 'utf8');
+  const r = readFileSync(path.join(DEPO, eski('tools/kur/kur_r.py')), 'utf8'), k = readFileSync(path.join(DEPO, eski('tools/robot/kalici.py')), 'utf8');
+  const c = readFileSync(path.join(DEPO, eski('tools/kur/kur_cevap.py')), 'utf8');
   assert.ok(r.indexOf('_KL.yayin_dosya_sorunlari(') > 0 && r.indexOf('_KL.yayin_dosya_sorunlari(') < r.indexOf('CIKTI.write_text(doc'));
   assert.ok(c.indexOf('_KL.ad_metin_sorunlari(llms)') > 0 && c.indexOf('_KL.ad_metin_sorunlari(llms)') < c.indexOf('# hepsi kapılardan geçti: yazım en sonda'));
   assert.match(k, /kalici, kd = uret\(igneler=ad_igneleri\(\)\)/);
@@ -383,7 +384,7 @@ test('7 · günlük sayfası koşu başlığı: sıradan kelime ("önizleme" · 
   const [h1, n1] = O7.kosu_sirada, [h2, n2] = O7.kosu_ad;
   assert.ok(n1 === 0 && h1.includes('önizleme Üretim Lead lead') && !h1.includes('████'), h1);
   assert.ok(n2 === 2 && (h2.match(/████/g) || []).length === 2, h2);
-  const k = readFileSync(path.join(DEPO, 'tools/kur/kur_log.py'), 'utf8'), s = readFileSync(path.join(DEPO, 'tools/robot/sayfa.py'), 'utf8');
+  const k = readFileSync(path.join(DEPO, eski('tools/kur/kur_log.py')), 'utf8'), s = readFileSync(path.join(DEPO, eski('tools/robot/sayfa.py')), 'utf8');
   assert.match(k, /KS\.log_bolumu\(m, KS\.kosular\(v\["depo"\], ad\), rob, ad_kumesi\(\), gomulu=True\)/, 'günlük bölümü ad kümesiyle basılmıyor');
   const kh = s.slice(s.indexOf('def kosu_html('), s.indexOf('def log_bolumu('));
   assert.ok(kh.includes('kur_log.ad_maske(baslik, igneler, GIZLI)') && !kh.includes('igne_maske('), 'kosu_html alt dize maskesi');

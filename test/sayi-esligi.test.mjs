@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GUNLUK = ['organizasyon', 'site', 'satis', 'kurulum', 'musteri-bulma'];
@@ -30,7 +31,7 @@ const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, '').replace(
 
 function yukle(kok) {
   const d = {};
-  for (const f of [...SAYFA, ...GUNLUK.map(gunlukYolu)]) d[f] = readFileSync(path.join(kok, f), 'utf8');
+  for (const f of [...SAYFA, ...GUNLUK.map(gunlukYolu)]) d[f] = readFileSync(path.join(kok, yeni(f)), 'utf8');
   return d;
 }
 
@@ -226,7 +227,7 @@ test('kırmızı: kalıp tutmazsa kapı sessizce geçmez', () => {
 // K51 (ders kararı 27 Eyl): / robot sayısı basmaz (sayaç "3 adım", Recla cümlesi "nasıl çalıştıkları kadro sayfasında"); /yatirimci
 // sayıyı yalnız kanıt bölümünde basar. Yerin kapısı test/k51-tek-anlam.test.mjs + tools/kur/k51.py; burada kalan kural aynı:
 // basılan her rakamlı robot sayısı envanterle birebir, yazıyla sayı DUR.
-const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
+const ENV = JSON.parse(readFileSync(path.join(KOK, yeni('tools/kur/envanter-son.json')), 'utf8'));
 // En az bu kadar rakamlı robot sayısı okunmalı (görünür + TR + EN); kalıp tutmazsa kapı sessizce geçmez. Günlükler sayı basmaz.
 const ROBOT_EN_AZ = { 'yatirimci.html': 3 };   // index.html: K51, robot sayısı 0 (k51-tek-anlam testi)
 const katla = (x) => x.replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');

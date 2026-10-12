@@ -15,6 +15,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const py = (kod) => {
@@ -108,7 +109,7 @@ for (const saat of ['00:06', '06:36', '23:56']) {
     assert.equal(r.status, 0, (r.stderr || '').split('\n').slice(-3).join('\n'));
     // /robots'ta sahte alarmı doğuran cümle ("saat 06:36. Robotların"), /robots/kadro'da ölçüm saati basılı
     for (const [d, iz] of [['robots.html', `saat ${saat}. Robot`], ['robots/kadro/index.html', `saat ${saat}`]]) {
-      assert.ok(readFileSync(path.join(kok, d), 'utf8').includes(iz), `${d}: "${iz}" basılı değil`);
+      assert.ok(readFileSync(path.join(kok, eski(d)), 'utf8').includes(iz), `${d}: "${iz}" basılı değil`);
     }
     // NODE_TEST_CONTEXT üst koşucudan miras kalırsa alt `node --test` TAP basmaz ve kırığı bildirmez (mutant M8 yeşil kalıyordu).
     const { NODE_TEST_CONTEXT, ...ortam } = process.env;

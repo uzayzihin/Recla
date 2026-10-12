@@ -13,9 +13,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CERCEVE = path.join(KOK, 'tools/kur/kur_cerceve.py');
+const CERCEVE = path.join(KOK, eski('tools/kur/kur_cerceve.py'));
 const AY = { Ocak: 1, 'Şubat': 2, Mart: 3, Nisan: 4, 'Mayıs': 5, Haziran: 6, Temmuz: 7, 'Ağustos': 8, 'Eylül': 9,
   Ekim: 10, 'Kasım': 11, 'Aralık': 12 };
 const iki = (n) => String(n).padStart(2, '0');
@@ -63,11 +64,11 @@ function denetle(xml, sayfalar) {
 }
 
 function depo() {
-  const xml = readFileSync(path.join(KOK, 'sitemap.xml'), 'utf8');
+  const xml = readFileSync(path.join(KOK, eski('sitemap.xml')), 'utf8');
   const sayfalar = {};
   for (const { loc } of urller(xml)) {
-    const rel = loc && dosya(loc, (r) => existsSync(path.join(KOK, r)));
-    if (rel) sayfalar[rel] = readFileSync(path.join(KOK, rel), 'utf8');
+    const rel = loc && dosya(loc, (r) => existsSync(path.join(KOK, eski(r))));
+    if (rel) sayfalar[rel] = readFileSync(path.join(KOK, eski(rel)), 'utf8');
   }
   return { xml, sayfalar };
 }

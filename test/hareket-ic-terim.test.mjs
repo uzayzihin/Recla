@@ -8,9 +8,10 @@ import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = process.env.TEK_KOK || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, yeni(f)), 'utf8');
 const betikler = (f) => [...oku(f).matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 // Görünür iç terim: ekten bağımsız gövde (kur_kelime.IC_TERIM_GOVDE) + "prototip" (yayin-ic-iz PROTO); Türkçe harf duyarlı, \b yok.
 const GOVDE = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:[Ff]iş(?!ek|e?k[a-zçğıöşü])|FİŞ|[Bb]aşsız)|[İi]şçi oturum|[Ee]ylem defter/gu;

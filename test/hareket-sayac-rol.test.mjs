@@ -13,9 +13,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, eski(f)), 'utf8');
 const ADAY = JSON.parse(oku('supabase/tests/robot_hareket_sayac_rol_aday.json'));
 const SAYFALAR = ['robots.html', 'robots/hareket/index.html'];
 const betikAl = (doc) => doc.match(/\/\* Asla azalmayan sayaç \(0089[\s\S]*?\}\)\(\);/)[0];

@@ -29,9 +29,10 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const oku = (f) => readFileSync(path.join(KOK, eski(f)), 'utf8');
 const ortam = { ...process.env, N8N_API_KEY: '', RECLA_HAREKET_DIS: '0' };
 const py = (...a) => spawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: ortam });
 const SOZ = JSON.parse(py('tools/kur/hareket_sayac.py', '--sozluk-json').stdout);

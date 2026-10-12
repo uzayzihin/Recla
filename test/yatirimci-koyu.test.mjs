@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { eski, yeni } from './_ka22.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const IZIN = new Set(['323232', '363635', '262626', 'F9F9F7', 'F0EFEC']);
