@@ -24,3 +24,6 @@ Yardımcılar: `test/_ka22.mjs` (`k22Eski` → `old/` arşiv sayfası · `k22Yen
 | yatirimci-koyu | `old/yatirimci.html` + `kur_yatirimci_koyu` old/'a basar | arşiv sayfası |
 | landing-v6 | `old/index.html` (v6 ana sayfa arşivde) | arşiv sayfası |
 | cevap-sayfalari | canlı cevap sayfaları (eski 23'ün hepsi canlıda şartı + yeni 5) | uyarlama |
+| iddia-esle · kısaltma kuralı (eski cevap sözlüğü) | `old/cevap/*.html` satır içi sözlük | arşiv sayfası |
+| sayfa-tarihi · kırmızı "öz-denetim 7. tur" | sorun sayısı yerine "yalnız bozulan 4 sayfa" şartı (yeni sayfada her sayfa iki beyan taşır) | uyarlama |
+| kadro-saat · envanter ad süzgeci | `recla-geo` herkese açık site yolu serbest (12 Eki iç dosya adı RECLA-GEO-SONUC çakıştı; main'de de) | onarım |
