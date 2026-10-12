@@ -57,7 +57,8 @@
         guvenli('aday', O.iste('leads?select=*&order=created_at.desc&limit=200'), [], hatalar),
         guvenli('cevap', O.iste('messages?select=id,lead_id,content,created_at,read_at,leads!lead_id(business_name)&direction=eq.in&order=created_at.desc&limit=50'), [], hatalar),
         guvenli('sohbet', O.iste('chat_sessions?select=id,title,updated_at&order=updated_at.desc&limit=50'), [], hatalar),
-        guvenli('sayac', O.iste('daily_counters?select=today_reached,today_replies'), [], hatalar)
+        guvenli('sayac', O.iste('daily_counters?select=today_reached,today_replies'), [], hatalar),
+        guvenli('kanal', O.iste('channels?select=type,status,active'), [], hatalar)
       ]).then(function (x) {
         var onay = x[0].filter(function (r) { return !r.expires_at || new Date(r.expires_at).getTime() > Date.now(); }).map(onayaCevir);
         var kararlar = x[1], musteri = x[2].map(adayaCevir), cevap = x[3].map(cevabaCevir), say = x[5][0] || {};
@@ -70,6 +71,8 @@
         var sonHareket = zamanlar.length ? new Date(Math.max.apply(null, zamanlar)).toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }) : null;
         return {
           oturum: oturum, kisi: ilkAd(o, oturum), hatalar: hatalar, sonHareket: sonHareket,
+          /* Gmail: gerçek uygulamanın e-posta kanalı (channels.type='email', status 'connected', active) */
+          eposta: x[6].some(function (c) { return c.type === 'email' && c.status === 'connected' && c.active !== false; }),
           owner: { id: o.id, ad: ad, harf: ad.charAt(0).toLocaleUpperCase('tr-TR'), renk: o.brand_color || '#20201F', tur: o.icp || '', ozet: o.package_summary || '', sehir: o.city || '' },
           onay: onay, musteri: musteri, cevap: cevap,
           sohbet: x[4].map(function (s) { return { id: s.id, ad: s.title || 'Sohbet', onizleme: '', saat: gun(s.updated_at), okunmamis: 0, gercek: true }; }),

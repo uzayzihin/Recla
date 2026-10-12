@@ -1947,7 +1947,7 @@ const ilkArama = is => {
 };
 const SUNU_DENE = is => [["Bekleyenleri göster", "Bekleyen lead'leri göster"], ["Yeni aday ara", icpKisa(is) ? `${icpKisa(is).replace(/"/g, "'")} segmentinde 10 yeni lead ara` : "Yeni lead ara"],
   ["Bugünün özeti", "Bugün ne oldu? Sayıları ve bekleyen işleri özetle."], ["En sıcak 3 adaya e-posta taslağı", "En sıcak 3 lead'e email taslağı çıkar, onaya bırak."]];
-const aracBagli = ad => !!(ARACLAR.find(a => a[1] === ad) || [])[3];
+const aracBagli = ad => ad === "Gmail" && KAYIT && KAYIT.owner ? !!KAYIT.eposta : !!(ARACLAR.find(a => a[1] === ad) || [])[3];
 const DURUM_ASAMA = {yeni: 0, kuyruk: 0, ulasildi: 1, cevap: 2, gorusuyor: 3, randevu: 3, kazanildi: 4};
 YOL.uyari = '<path d="M12 4.2 2.9 19.5h18.2Z"/><path d="M12 10v4.4M12 16.9v.2"/>';
 function KarsilaDurum() {
@@ -2000,7 +2000,7 @@ function KarsilaMailKapi() {
   if (aracBagli("Gmail") || !(mus || []).length) return null;
   return h`<div className="kd-kapi" role="note"><b><${Ik} ad="posta"/>Lead'lerin hazır, göndermek için Gmail'i bağla</b>
     <span>Aramayı ve yazmayı Gmail olmadan yaptım. Sıra <b>göndermeye</b> geldi; onun için Gmail izni gerekiyor. Giden her mesajı yine <b>sen onaylarsın</b> ve mailler <b>senin Sent klasöründe</b> durur.</span>
-    <button className="dg birincil kd-kapi-dg" onClick=${() => { haptik(6); ui.acSayfa({tur: "araclar"}); }}>Gmail ile bağla (5 saniye)</button></div>`;
+    <button className="dg birincil kd-kapi-dg" onClick=${() => { haptik(6); if (ui.is.gercek) { location.href = "/app/uygulama#/ayarlar"; return; } ui.acSayfa({tur: "araclar"}); }}>Gmail ile bağla (5 saniye)</button></div>`;
 }
 function KarsilaOzet() {
   const ui = useUI(); const {data: mus} = useMusteriler(); const {data: onay} = useOnaylar();
