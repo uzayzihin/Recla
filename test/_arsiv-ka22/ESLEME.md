@@ -66,3 +66,4 @@ Yardımcılar: `test/_ka22.mjs` (`k22Eski` → `old/` arşiv sayfası · `k22Yen
 | k51-tek-anlam · bas.py / kur_cerceve / kur_cevap üretici sınamaları (4) | **arşiv** `k51-emekli-uretici.test.mjs` (V1 emekli üreticiler); K51 koşulu canlı sayfa taramasında | arşiv |
 | canli-dogruluk · başka ürün adı | betik içi kalıp listesi (magician kod_sar ad istisnaları) söz değil; JSON-LD kalır | uyarlama |
 | metin-dogruluk · /iletisim emekli panel | canlı sayfada X'in canlı doğruluk düzeltmesi: "WhatsApp'tan Recla'yla konuşma henüz açık değil." (fce2d5b9) | onarım |
+| sayi-esligi (canlı karşılığı) | `site_log` günlük bağı adımı: canlı sayfalarda "(tamamı): N" · "koşu günlüğü · N koşu" · "son satırı …" · denetçi rozeti günlükten (kesit bağı dokunulmaz) · sınama `test/site-log.test.mjs` (3/3) | yeni kapı |

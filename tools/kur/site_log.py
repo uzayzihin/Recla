@@ -273,6 +273,80 @@ def meta_satir(metin, rol, harita):
     return "\n".join(sayi_uygula(x, harita, True) if x.startswith(yol) else x for x in metin.split("\n"))
 
 
+AY_TR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+AY_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+BAG = re.compile(r'<a\b[^>]*href="/robots/([a-z-]+)/log"[^>]*>(.*?)</a>', re.S)
+
+
+def gunluk_olcu(sayfalar):
+    """{rol: (h1 sayısı ya da None, kalıcı koşu sayısı, son satır (TR, EN) ya da None)} · rozet (TR, EN) · canlı günlük sayfalarından."""
+    o, rozet = {}, None
+    for rol, h in sayfalar.items():
+        h1 = re.sub(r"<[^>]+>", "", re.search(r'<h1 class="m-n-h1">(.*?)</h1>', h, re.S).group(1))
+        n = re.search(r"· (\d+) (?:koşu|hüküm)", h1)
+        a, b, c, _ = bolge(h)
+        t = re.search(r'<time datetime="(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)', h[b:c])
+        son = ("%d %s %s" % (int(t.group(3)), AY_TR[int(t.group(2)) - 1], t.group(4)), "%s %d, %s" % (AY_EN[int(t.group(2)) - 1], int(t.group(3)), t.group(4))) if t else None
+        o[rol] = (int(n.group(1)) if n else None, len(re.findall(r'<details class="kkosu"', h)), son)
+        if rol == "organizasyon":
+            r = re.search(r'class="rozetli[^"]*"[^>]*><span data-i18n="([^"]+)">([^<]+)</span>', h)
+            if r:
+                tr, en = M._oku(re.findall(r"/_dil/([0-9a-f]{10})\.js", h)[0])
+                rozet = (r.group(2), en.get(r.group(1)))
+    return o, rozet
+
+
+def bag_metni(t, rol, o):
+    """günlük bağının metnindeki sayı ve son satır anı (TR + EN) · yalnız bağın gösterdiği günlükten."""
+    n, kalici, son = o.get(rol, (None, None, None))
+    if n is not None:
+        t = re.sub(r"(\((?:tamamı|all of it)\): )\d+( (?:koşu|hüküm|runs?|verdicts?))", lambda m: m.group(1) + str(n) + m.group(2), t)
+    if kalici:
+        t = re.sub(r"(koşu günlüğü · )\d+( koşu)", lambda m: m.group(1) + str(kalici) + m.group(2), t)
+        t = re.sub(r"(run log · )\d+( runs?)", lambda m: m.group(1) + str(kalici) + (" runs" if kalici != 1 else " run"), t)
+    if son:
+        t = re.sub(r"(günlük · son satırı )\d{1,2} \S+ \d\d:\d\d", lambda m: m.group(1) + son[0], t)
+        t = re.sub(r"(log · last entry )[A-Z][a-z]{2} \d{1,2}, \d\d:\d\d", lambda m: m.group(1) + son[1], t)
+    return t
+
+
+ROZET_TR = re.compile(r"\d+ hükümden \d+['’]\S+ geçti(?: \(\d{1,2} \S+ \d\d:\d\d\))?")
+ROZET_EN = re.compile(r"\d+ of \d+ verdicts passed(?: \([A-Z][a-z]{2} \d{1,2}, \d\d:\d\d\))?")
+
+
+def rozet_metni(t, rozet, dil):
+    if not rozet or not rozet[0]:
+        return t
+    tam = rozet[0] if dil == "tr" else rozet[1]
+    if not tam:
+        return t
+    kisa = re.sub(r" \([^)]*\)$", "", tam)
+    return (ROZET_TR if dil == "tr" else ROZET_EN).sub(lambda m: tam if "(" in m.group(0) else kisa, t)
+
+
+def baglar(h, o, rozet):
+    """canlı (günlük dışı) sayfa: günlük bağlarının sayısı/anı ve denetçi rozeti · sözlük dahil · (yeni html, eski özet, yeni özet, gövde)"""
+    anahtar = {}
+    def r(m):
+        ic = bag_metni(m.group(2), m.group(1), o)
+        for k in re.findall(r'data-i18n="([^"]+)"', m.group(2)):
+            anahtar[k] = m.group(1)
+        return m.group(0).replace(m.group(2), ic, 1)
+    y = BAG.sub(r, h)
+    y = re.sub(r"(<[^>]*>)|([^<]+)", lambda m: m.group(1) or rozet_metni(m.group(2), rozet, "tr"), y)
+    ozler = re.findall(r"/_dil/([0-9a-f]{10})\.js", y)
+    if not ozler:
+        return y, None, None, None
+    oz = ozler[0]
+    tr, en = M._oku(oz)
+    tr2 = {k: rozet_metni(bag_metni(v, anahtar[k], o) if k in anahtar else v, rozet, "tr") if isinstance(v, str) else v for k, v in tr.items()}
+    en2 = {k: rozet_metni(bag_metni(v, anahtar[k], o) if k in anahtar else v, rozet, "en") if isinstance(v, str) else v for k, v in en.items()}
+    if tr2 == tr and en2 == en:
+        return y, None, None, None
+    yoz, govde = M._yaz(tr2, en2)
+    return y.replace(oz, yoz), oz, yoz, govde
+
+
 def roller():
     return sorted(p.parent.parent.name for p in (KOK / "robots").glob("*/log/index.html") if (KOK / "old" / "robots" / p.parent.parent.name / "log" / "index.html").is_file())
 
@@ -292,6 +366,24 @@ def main():
             degisen.append((rel, yeni, harita))
             if yoz != oz:
                 sozluk[yoz] = govde
+    # günlük bağları: canlı (günlük dışı) sayfalardaki "(tamamı): N" · "koşu günlüğü · N koşu" · "son satırı" · denetçi rozeti
+    son_hal = {rel.split("/")[1]: y for rel, y, _ in degisen}
+    for rol in roller():
+        son_hal.setdefault(rol, (KOK / ("robots/%s/log/index.html" % rol)).read_text(encoding="utf-8"))
+    o, rozet = gunluk_olcu(son_hal)
+    bag_sayfa = 0
+    for p in sorted(KOK.glob("**/*.html")):
+        rel = p.relative_to(KOK).as_posix()
+        if rel.startswith(("old/", "node_modules/", "docs/", "test/", "tools/", "m/app/")) or re.match(r"robots/[^/]+/log/", rel):
+            continue
+        h = p.read_text(encoding="utf-8")
+        if "/robots/" not in h and "hükümden" not in h:
+            continue
+        y, oz, yoz, govde = baglar(h, o, rozet)
+        if y != h:
+            degisen.append((rel, y, {})); bag_sayfa += 1
+            if yoz:
+                sozluk[yoz] = govde
     if uygula and not sorun:
         for yoz, govde in sozluk.items():
             (KOK / "_dil" / ("%s.js" % yoz)).write_text(govde, encoding="utf-8")
@@ -299,8 +391,8 @@ def main():
             (KOK / rel).write_text(yeni, encoding="utf-8")
         if meta != meta0:
             META.write_text(meta, encoding="utf-8")
-    print("site_log: günlük %d · %s %d sayfa · sözlük %d · meta %s · sorun %d" % (
-        len(roller()), "yazılan" if uygula else "değişecek", len(degisen), len(sozluk), "değişti" if meta != meta0 else "aynı", len(sorun)))
+    print("site_log: günlük %d · %s %d sayfa (günlük bağı %d) · sözlük %d · meta %s · sorun %d" % (
+        len(roller()), "yazılan" if uygula else "değişecek", len(degisen), bag_sayfa, len(sozluk), "değişti" if meta != meta0 else "aynı", len(sorun)))
     for rel, _, harita in degisen:
         print("  %s: %s" % (rel, " · ".join("%d→%d" % kv for kv in sorted(harita.items()) if kv[0] != kv[1])[:200]))
     for x in sorun:
