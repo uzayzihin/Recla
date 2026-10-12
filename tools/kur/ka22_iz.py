@@ -22,7 +22,7 @@ ANAHTAR = "kka22iz"
 def onar(rel, h):
     """(yeni sayfa, yeni sözlük gövdesi ya da None, durum) · durum None = dokunulmadı"""
     k = KOK.resolve()
-    if not any("açıklama cümlesi yok" in x for x in I.sorunlar(h, ek_css=I.bagli_css(h, k), sozluk=I.bagli_sozluk(h, k))):
+    if not any("açıklama cümlesi yok" in x for x in I.sorunlar(h, ek_css=I.bagli_css(h, k), sozluk=I.bagli_sozluk(h, k), diller=I.sozluk_dilleri(h, k))):
         return h, None, None
     oz = _dil(h)
     if not oz:

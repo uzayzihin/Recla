@@ -30,7 +30,8 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
 const DUGME_TR = 'İşletme profilini aç, ücretsiz teşhisi başlat';   // DKS §Y izinli düğme (SM-DUGME-TAKVIM :20)
-const DUGME_EN = 'Get the free fifteen-minute diagnosis';   // tools/kur/ka22_metin.py DUGME_EN (aynı tek kaynak)
+const DUGME_EN = 'Get the free fifteen-minute diagnosis';
+const DUGME_EN_M = 'Open business profile, start free diagnosis';   // aynı izinli düğmenin magician çerçevesindeki EN karşılığı   // tools/kur/ka22_metin.py DUGME_EN (aynı tek kaynak)
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
@@ -47,10 +48,10 @@ const katla = (s) => s.replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i'
   .replace(/ç/gi, 'c').replace(/ö/gi, 'o').replace(/ü/gi, 'u').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function sozlukler(h) {
   const m = h.match(/var TR=(\{[\s\S]*?\}), EN=(\{[\s\S]*?\});/);
-  if (m) return [JSON.parse(m[1]), JSON.parse(m[2])];
+  const ic = m ? [JSON.parse(m[1]), JSON.parse(m[2])] : [{}, {}];
   const t = k22Dil(h);   // KA22: magician sayfası tembel sözlük (/_dil/<özet>.js = [TR, EN])
-  assert.ok(t.includes('=['), 'TR/EN sözlüğü yok');
-  return JSON.parse(t.slice(t.indexOf('=[') + 1, t.lastIndexOf(']') + 1));
+  if (!t.includes('=[')) { assert.ok(m, 'TR/EN sözlüğü yok'); return ic; }
+  return JSON.parse(t.slice(t.indexOf('=[') + 1, t.lastIndexOf(']') + 1));   // içerik sözlüğü tembel olandır; satır içi yalnız çerçeve menüsü
 }
 function ldGraf(h) {
   const bloklar = [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
@@ -174,7 +175,7 @@ test('kaynak izi çipleri sözlükte, dayanakta ve ham derste var', () => {
   assert.ok(existsSync(masters), `ham ders kökü yok: ${masters} (RECLA_OLCUM_KOK)`);
   const kullanilan = new Set();
   for (const s of SAYFALAR) {
-    for (const m of oku(s.rel).split('</head>')[1].matchAll(/<code class="k">([^<]+)<\/code>/g)) kullanilan.add(m[1]);
+    for (const m of oku(s.rel).split('</head>')[1].matchAll(/<code class="k"[^>]*>([^<]+)<\/code>/g)) kullanilan.add(m[1]);
   }
   assert.ok(kullanilan.size >= 10, 'çip sayısı');
   let alinti = 0;
@@ -404,10 +405,10 @@ test('kamusal: vakada ve dizinde kampüs ve fiyat sözcüğü 0 (soru metni hari
   for (const rel of ['vaka/recla-geo/index.html', 'cevaplar.html']) {
     // soru metni (bağlantı yazısı) muaf · Claude 100 soru tablosu da muaf: hücreleri ölçülen sorgu ve cevaptaki firma adı (veri);
     // tablonun kayıtla birebir olduğu ayrı testte ('vaka: Claude 100 soru') sınanır
-    const h = oku(rel).split(DUGME_TR).join(' ').replace(/<a href="\/cevap\/[^"]+"[^>]*>[\s\S]*?<\/a>/g, ' ')   // DKS §Y: izinli düğme metni
+    const h = oku(rel).split(DUGME_TR).join(' ').split(DUGME_EN_M).join(' ').replace(/<a href="\/cevap\/[^"]+"[^>]*>[\s\S]*?<\/a>/g, ' ')   // DKS §Y: izinli düğme metni
       .replace(/<table class="vaka-tablo genis" aria-labelledby="claude-100">[\s\S]*?<\/table>/, ' ');
     const [tr0, en0] = sozlukler(h);
-    const izinsiz = (d) => Object.fromEntries(Object.entries(d).filter(([, v]) => v !== DUGME_TR && v !== DUGME_EN));
+    const izinsiz = (d) => Object.fromEntries(Object.entries(d).filter(([, v]) => ![DUGME_TR, DUGME_EN, DUGME_EN_M].includes(v)));
     const [tr, en] = [izinsiz(tr0), izinsiz(en0)];
     const bas = [...h.split('</head>')[0].matchAll(/<title>([^<]*)<\/title>|<meta name="description" content="([^"]*)"/g)].map((m) => m[1] || m[2]).join(' ');
     const metin = govde(h) + ' ' + parcaMetin(Object.values(tr).join(' ')) + ' ' + parcaMetin(Object.values(en).join(' ')) + ' ' + cozVarlik(bas);

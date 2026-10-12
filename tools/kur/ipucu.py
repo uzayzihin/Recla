@@ -225,7 +225,7 @@ def hitap_sorunlari(doc, portal, gor=None, isaret=None):
     return s
 
 
-def sorunlar(doc, js=False, ek_css=None, portal=None, sozluk=""):
+def sorunlar(doc, js=False, ek_css=None, portal=None, sozluk="", diller=None):
     """Kapının bulduğu her sorun, okunur cümleyle. Boş liste = geçti. ek_css verilirse (depo taraması: sayfanın bağladığı yerel
     stil dosyaları) karşıtlık ölçülemeyen ipucu kuralı da durur; üretici yolunda (ek_css None) ölçülemeyen atlanır. portal:
     üretici sayfanın ne olduğunu biliyorsa söyler (kur_musteri → True); None = işaretlerden tanı (depo taraması)."""
@@ -254,6 +254,10 @@ def sorunlar(doc, js=False, ek_css=None, portal=None, sozluk=""):
             'id="m-ana"' not in doc or re.search(r"/_dil/[0-9a-f]{10}\.js", doc) or re.search(r"\bEN\s*=\s*\{", doc))   # yalnız çerçeveli (m-ana) sayfa
         _ikiz_en = _en and not re.search(r"""data-dil\s*=\s*["']tr["']""", doc) and re.search(r'class="dil-ikiz"[^>]*hreflang="tr"', doc)
         _tr = portal or not _ikiz_en                     # EN ikiz sayfa: TR'si ayrı adreste (dil-ikiz bağlantısı), TR cümlesi orada
+        if 'id="m-ana"' in doc and diller is not None:   # KA22: çerçeve düğmesi her sayfada; gövde dili = sözlükte dolu dil + sayfanın kendi dili
+            ana = (re.search(r'<html\b[^>]*\blang="(tr|en)"', doc) or [None, "tr"])[1]
+            _tr = _tr and (ana == "tr" or "tr" in diller)
+            _en = _en and (ana == "en" or "en" in diller)
         lazim = ([IZ_NASIL_TR_SIZ if portal else IZ_NASIL_TR] if _tr else []) + ([IZ_NASIL_EN] if _en else [])
         eksik = [x for x in lazim if x not in cozuk and x not in sozluk]   # KA22: TR/EN sayfanın tembel sözlüğünde (/_dil/<özet>.js) de olabilir
         if eksik:
@@ -433,12 +437,29 @@ def bagli_sozluk(doc, kok):
     return "\n".join(out)
 
 
+def sozluk_dilleri(doc, kok):
+    """KA22: tembel sözlükte dolu dil kümesi ({'tr','en'} alt kümesi); sözlük yoksa None."""
+    import json
+    ozler = list(dict.fromkeys(re.findall(r"/_dil/([0-9a-f]{10})\.js", doc)))
+    if not ozler:
+        return None
+    var = set()
+    for oz in ozler:
+        f = kok / "_dil" / ("%s.js" % oz)
+        if f.is_file():
+            t = f.read_text(encoding="utf-8")
+            tr, en = json.loads(t[t.index("=[") + 1:t.rindex("]") + 1])
+            if tr: var.add("tr")
+            if en: var.add("en")
+    return var
+
+
 def tara(yollar, kok=None):
     kok = kok or KOK
     kalan = 0
     for p in yollar:
         doc = pathlib.Path(p).read_text(encoding="utf-8")
-        s = sorunlar(doc, js=str(p).endswith(".js"), ek_css=bagli_css(doc, kok), sozluk=bagli_sozluk(doc, kok))
+        s = sorunlar(doc, js=str(p).endswith(".js"), ek_css=bagli_css(doc, kok), sozluk=bagli_sozluk(doc, kok), diller=sozluk_dilleri(doc, kok))
         if s:
             kalan += 1
             print("DURDU  %s: %s" % (p, " · ".join(s)))

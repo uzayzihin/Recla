@@ -1398,7 +1398,7 @@ def terim_metni(doc):
 # harfine yazımı artık duruyor; 1. turda kaçıyorlardı. Geçmezse IzDurdu: sayfa BASILMAZ.
 IPUCU_TR, IPUCU_EN, ESKI_IPUCU = _ipucu.IPUCU_TR, _ipucu.IPUCU_EN, _ipucu.ESKI_IPUCU
 def ipucu_kapisi(doc, ad="sayfa"):
-    s = _ipucu.sorunlar(doc, ek_css=_ipucu.bagli_css(doc, _ipucu.KOK), sozluk=_ipucu.bagli_sozluk(doc, _ipucu.KOK))      # katı: karşıtlığı ölçülemeyen ipucu da durur · KA22: tembel sözlük sayfanın metni
+    s = _ipucu.sorunlar(doc, ek_css=_ipucu.bagli_css(doc, _ipucu.KOK), sozluk=_ipucu.bagli_sozluk(doc, _ipucu.KOK), diller=_ipucu.sozluk_dilleri(doc, _ipucu.KOK))      # katı: karşıtlığı ölçülemeyen ipucu da durur · KA22: tembel sözlük sayfanın metni
     if s:
         raise IzDurdu("%s: %s. Yeni: '%s' · '%s'. BASILMADI" % (ad, " · ".join(s), IPUCU_TR, IPUCU_EN))
     return 0
