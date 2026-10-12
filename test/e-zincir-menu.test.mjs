@@ -216,17 +216,7 @@ function agac(fn) {
 const kos = (w, arg) => spawnSync('python3', arg, { cwd: w, encoding: 'utf8', maxBuffer: 1 << 26 });
 const degisen = (w) => spawnSync('git', ['-C', w, 'status', '--porcelain', '--', ...HEDEF], { encoding: 'utf8' }).stdout.trim();
 
-test('üretici: yeniden basım bayt eşit (/zincir 7 menülü sayfa + hub + iki mentor) · zincir adımları sonra değişen 0', (t) => {
-  const r = agac((w) => {
-    for (const u of URETICILER) { const k = kos(w, u); if (k.status !== 0) return 'DURDU ' + u.join(' ') + ': ' + (k.stdout + k.stderr).slice(-400); }
-    const z = ['zincir/index.html', ...execFileSync('git', ['-C', w, 'ls-files', 'zincir'], { encoding: 'utf8' }).split('\n').filter((x) => x.endsWith('.html')), 'mentor/index.html'];
-    const k1 = kos(w, ['tools/kur/kur_kelime.py', '--bas', ...new Set(z)]); if (k1.status !== 0) return 'kur_kelime: ' + k1.stderr.slice(-300);
-    for (const u of ZINCIR_ADIM) { const k = kos(w, u); if (k.status !== 0) return 'DURDU ' + u.join(' ') + ': ' + k.stdout.slice(-300); }
-    return degisen(w);
-  });
-  if (r == null) { t.skip('geçici çalışma ağacı açılamadı'); return; }
-  assert.equal(r, '', 'yeniden basımda değişen dosya:\n' + r);
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/e-zincir-menu-basim.test.mjs · ESLEME.md)
 
 test(`üretici: kırmızı örnek · taban ${URETICI_TABAN} üreticileri aynı sayfaları farklı basar (menü 0 · eski fiyat)`, (t) => {
   const r = agac((w) => {

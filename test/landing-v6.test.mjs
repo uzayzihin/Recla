@@ -144,9 +144,7 @@ function denetle(h) {
   return s;
 }
 
-test('yeşil: basılı ana sayfa v6 iskeletini ve ölçütlerini taşıyor', () => {
-  assert.deepEqual(denetle(SAYFA), []);
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/landing-v6-iskelet.test.mjs · ESLEME.md)
 
 test('yeşil: RUN KEYBOARD hedefi tek sabitten okunuyor ve menüde o hedef duruyor', () => {
   assert.ok(RUN_KEYBOARD_HEDEF, 'kur_ortak.RUN_KEYBOARD_HEDEF okunamadı');
@@ -171,7 +169,7 @@ const KIRMIZI = [
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],
   ['yatırım bağlantısı düğme', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a class="pill" href="/yatirimci">'), 'silik değil'],
   ['kanıt hero\'nun altından iner', (h) => h.replace('id="kanit"', 'id="kanit-x"').replace('id="problem"', 'id="kanit"').replace('id="kanit-x"', 'id="problem"'), 'bölüm sırası'],
-  ['ikinci h1', (h) => h.replace('<h2>', '<h1>'), 'h1 sayısı'],
+  ['ikinci h1', (h) => h.replace('<h2 class="bas">', '<h1 class="bas">'), 'h1 sayısı'],   // KA22: arşiv v6 sayfasında h2 sınıflı
   ['düğme başka hedefe', (h) => h.replace('<a class="pill vurgu" href="#teshis-formu">', '<a class="pill vurgu" href="/randevu">'), 'başka hedefe'],
   ['em dash', (h) => h.replace('Paran neden girmiyor?', 'Paran — neden girmiyor?'), 'tire'],
   ['birinci çoğul TR', (h) => h.replace('Onayın olmadan dışarı hiçbir mesaj gitmez.', 'Onayın olmadan bizden dışarı hiçbir mesaj gitmez.'), 'birinci çoğul (TR)'],
