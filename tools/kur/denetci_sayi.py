@@ -5,6 +5,7 @@ Kullanım:  python3 tools/kur/denetci_sayi.py          → üç sayfaya basar (a
            python3 tools/kur/denetci_sayi.py --sina   → yalnız denetler; sapan satır varsa 1 ile çıkar
            --kok DİZİN                                 → sayfaları o dizinden okur (sınama kopyası)"""
 import json, pathlib, re, sys
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22
 KUR = pathlib.Path(__file__).resolve().parent
 KOK = KUR.parent.parent
 AY_TR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
@@ -58,7 +59,7 @@ def isle(kok=KOK, k=None, yaz=True):
     k = k or kaynak()
     sapan, degisen = [], []
     for ad, kural in kurallar(k).items():
-        p = pathlib.Path(kok)/ad; s = p.read_text(encoding="utf-8"); yeni = s
+        p = K22.yol(pathlib.Path(kok), ad); s = p.read_text(encoding="utf-8"); yeni = s   # KA22: taşınan eski sayfa old/
         for desen, hedef, beklenen in kural:
             bul = list(re.finditer(desen, yeni))
             if len(bul) != beklenen:
