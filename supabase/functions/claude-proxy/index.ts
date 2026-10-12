@@ -219,8 +219,9 @@ const anthropicKapiHam = anthropicKapisiKur({ olustur: (apiKey) => new Anthropic
 // yolun bugünkü koşusu tavanda, işletme/platform günlük $ dolu ya da karar okunamıyorsa istemci yok (null) →
 // çağıran mevcut ANTHROPIC_KAPALI_YANIT yoluna düşer. Her istek sonrası maliyet events'e (ai.istek).
 // a0GjG6td ASR:5427-5432 "boundaries hard limits … audit everything … kill switch" · lX9YlG3M ASR:394-395 "cost per run".
+// KA22 (#162 · DKS §AO1): G20 istemcileri E3 AKTÖR kuralıyla yazanı bildirir (uç ai-kapi · aktör engine); davranış aynı, iz başlığı eklenir.
 const harcamaKapisi = harcamaKapisiKur({
-  rpc: (ad: string, p: any) => createClient(SUPABASE_URL, SERVICE_KEY).rpc(ad, p) as any,
+  rpc: (ad: string, p: any) => yoneticiIstemci("ai-kapi", "engine").rpc(ad, p) as any,
 });
 async function anthropicKapi(
   yol: string,
@@ -237,7 +238,7 @@ async function anthropicKapi(
 async function aiAcikMi(): Promise<boolean> {
   if (geminiKayitBozuk) { console.warn(`[ai-kill] Gemini koşu kaydı yazılamamıştı → kapalı: ${geminiKayitBozuk}`); return false; }
   try {
-    const { data, error } = await createClient(SUPABASE_URL, SERVICE_KEY)
+    const { data, error } = await yoneticiIstemci("ai-kapi", "engine")
       .from("platform_flags").select("value").eq("key", "ai_harcama_enabled").maybeSingle();
     if (error) { console.warn(`[ai-kill] bayrak okunamadı → kapalı: ${error.message}`); return false; }
     return (data as any)?.value === true;
@@ -254,7 +255,7 @@ let geminiKayitBozuk: string | null = null;
 async function geminiKaydet(k: { owner?: any; yol: string } | undefined, model: string, usage: any, sonuc: string, t0: number) {
   try {
     if (!k?.yol) throw new Error("kayıt bağlamı yok ({ owner, yol })");
-    const { error } = await createClient(SUPABASE_URL, SERVICE_KEY).rpc("ai_isletme_kosu_kaydet", {
+    const { error } = await yoneticiIstemci("ai-kapi", "engine").rpc("ai_isletme_kosu_kaydet", {
       p_owner_id: k.owner?.id ?? null, p_yol: k.yol, p_model: model, p_jeton: geminiJetonlar(usage),
       p_sonuc: sonuc, p_sure_ms: Math.max(0, Date.now() - t0),
     });
@@ -271,7 +272,7 @@ async function geminiKaydet(k: { owner?: any; yol: string } | undefined, model: 
 // Karar okunamazsa KAPALI (fail-closed).
 async function geminiTavanIzin(k?: { owner?: any; yol: string }): Promise<boolean> {
   try {
-    const { data, error } = await createClient(SUPABASE_URL, SERVICE_KEY).rpc("ai_isletme_kosu_izin", {
+    const { data, error } = await yoneticiIstemci("ai-kapi", "engine").rpc("ai_isletme_kosu_izin", {
       p_owner_id: k?.owner?.id ?? null, p_yol: k?.yol ?? null,
       p_varsayilan_cagri: ISLETME_GEMINI_GUNLUK_VARSAYILAN.cagri, p_varsayilan_jeton: ISLETME_GEMINI_GUNLUK_VARSAYILAN.jeton,
     });

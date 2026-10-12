@@ -163,6 +163,16 @@ export const KURUCU_BEKLIYOR = [
    "#kanit bölümü yok"
   ]
  }
+,
+ {
+  "no": "KB13",
+  "test": "app-kaynak-izi · E3 AKTÖR · sayfada adı olmayan uç",
+  "terim": "/app Kaynak İzi uç sözlüğünde \"ai-kapi\" (G20 harcama kapısı) Türkçe adı",
+  "copy": "C9",
+  "sorun": [
+   "sayfada adı olmayan uç: ai-kapi"
+  ]
+ }
 ];
 
 /** sorunlar: testin bulgu listesi (string). Döner: listede olmayan bulgular + bayat satır uyarıları (boş = geçer). */

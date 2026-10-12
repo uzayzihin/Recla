@@ -7,6 +7,7 @@
 // Her kırmızı örnek bu dosyanın İÇİNDE mutasyonla sınanır: aynı denetim mutasyonlu kopyada KALDI demek zorunda, yoksa denetim
 // hiçbir şeyi yakalamıyordur. Göç denetimleri (K2 · K5) yerel PostgreSQL ister (initdb/pg_ctl/psql); yoksa o bölüm "atlandı"
 // diye görünür, sessizce geçmez.
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
@@ -865,13 +866,15 @@ test('E3 AKTÖR · sunucu kodu: her yönetici istemcisi yazanı bildirir · sahi
   assert.deepEqual(proxyDenetim(PROXY), []);
   const b = ucBildirimleri(PROXY);
   assert.deepEqual(b.filter((x) => x.aktor === null).map((x) => x.uc).sort(), ['admin/${sub[0] ?? ""}', 'inbound/wa-sahip'], 'aktörsüz bildirim yalnız yönetici ve WhatsApp sahip dalında');
-  assert.deepEqual(b.filter((x) => x.aktor === 'engine').map((x) => x.uc).sort(), ['approve-batch', 'inbound/${channelKind}', 'stripe-webhook']);
+  // KA22 (#162 · DKS §AO1): main'in G20 harcama kapısı (0102) dört istemcisi "ai-kapi" ucuyla, motor (engine) olarak bildirir
+  assert.deepEqual(b.filter((x) => x.aktor === 'engine').map((x) => x.uc).sort(), ['ai-kapi', 'ai-kapi', 'ai-kapi', 'ai-kapi', 'approve-batch', 'inbound/${channelKind}', 'stripe-webhook']);
   assert.deepEqual(b.filter((x) => x.aktor === 'model').map((x) => x.uc), ['chat/arac']);
   // Sayfa sözlüğü: sunucunun bildirdiği her ucun Türkçe adı var (yoksa ekranda ████ görünür).
   const sozluk = MODUL.match(/var UC = \{([\s\S]*?)\};/)[1];
   const adli = new Set([...sozluk.matchAll(/(?:^|[\s,{])'?([a-z0-9/_-]+)'?\s*:\s*'/g)].map((m) => m[1]));
   const adsiz = ucAdlari(PROXY).filter((u) => !adli.has(u) && !u.startsWith('admin/'));
-  assert.deepEqual(adsiz, [], 'sayfada adı olmayan uç');
+  // KA22 · DKS §AO1 + §AN3 KB13: "ai-kapi" ucunun /app sayfasındaki Türkçe adı yeni metin → kurucu bekliyor (o sürece ekranda ████)
+  assert.deepEqual(kurucuAyikla('KB13', adsiz.map((u) => 'sayfada adı olmayan uç: ' + u)), [], 'sayfada adı olmayan uç');
   assert.ok(ucAdlari(PROXY).length >= 30, 'uç sayısı ' + ucAdlari(PROXY).length);
   // Kırmızı örnekler: her gerileme kendi ihlalini üretir.
   const kirmizi = [
@@ -1790,12 +1793,19 @@ test('E1′ sıra: canlıda olmayan sonraki göçler (0092) 0090\'dan sonra temi
   psql('postgres', 'create database aki_sonra template aki_taban;', true);
   psql('aki_sonra', GOC, true, '0090');
   for (const f of SONRA_GOC) psql('aki_sonra', oku('supabase/migrations/' + f), true, f);
+  // KA22 (#162 · DKS §AO1): main'in 0101'i (denetçi 152 ✗2) abonelikler · odemeler · pcs_money_in_izi'de 0090 iz tetiğini BİLEREK düşürür
+  // (events üyelere açık; çalışan ödeme olayını görmesin) ve kendi izini pcs_money_in_izi'ye yazar. İstisna yalnız bu üç tablo;
+  // karşılığında: sunucu_% tetiği 0 · abonelikler/odemeler'de kendi iz tetiği var · iz tablosu değişmez.
+  const PCS = ['abonelikler', 'odemeler', 'pcs_money_in_izi'];
   const izsiz = sorgu('aki_sonra', `select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
-     where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition and c.relname not in ('events', 'app_robot_eslesme')
+     where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition and c.relname not in ('events', 'app_robot_eslesme', ${PCS.map((t) => `'${t}'`).join(', ')})
        and not exists (select 1 from pg_trigger g where g.tgrelid = c.oid and g.tgname = 'sunucu_yazim_izi_trg')`);
+  const pcs = sorgu('aki_sonra', `select (select count(*) from pg_trigger g join pg_class c on c.oid = g.tgrelid where c.relname in (${PCS.map((t) => `'${t}'`).join(', ')}) and g.tgname like 'sunucu\\_%')
+     || ' ' || (select count(*) from pg_trigger g where g.tgname in ('abonelikler_iz_trg', 'odemeler_iz_trg', 'pcs_money_in_izi_degismez_trg'))`);
   const outreach = sorgu('aki_sonra', "select count(*) from pg_trigger g join pg_class c on c.oid = g.tgrelid where c.relname like 'outreach\\_%' and g.tgname in ('sunucu_yazim_izi_trg', 'sunucu_bosaltma_izi_trg')");
   psql('postgres', 'drop database aki_sonra;');
   assert.equal(izsiz, '0', 'izsiz tablo kaldı');
+  assert.equal(pcs, '0 3', '0101 istisnası: üç PCS tablosunda sunucu_% tetiği 0, kendi iz tetikleri 3 olmalı');
   assert.equal(outreach, '6', '0092\'nin 3 tablosuna 2\'şer iz tetiği kurulmadı');
 });
 
