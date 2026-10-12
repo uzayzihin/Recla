@@ -70,7 +70,7 @@ def ld(h, loc, lm):
     sayfa = {"@type": "WebPage", "@id": loc + "#sayfa", "url": loc, "name": t, "description": _meta(h, "description") or "",
              "inLanguage": lang, "isPartOf": {"@id": SITE + "/#site"}, "about": {"@id": SITE + "/#kurum"}, "dateModified": lm}
     g = {"@context": "https://schema.org", "@graph": _ortak() + [sayfa]}
-    j = json.dumps(g, ensure_ascii=False).replace("<", "\\u003c")
+    j = json.dumps(g, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     i = h.index("</head>")
     return h[:i] + '<script type="application/ld+json" data-kaynak="ka22-seo">' + j + "</script>\n" + h[i:], 1
 
@@ -126,8 +126,8 @@ def _yaz_blok(h, m, g):
             bas = h.rfind("<script", 0, m.start(1)); son = h.index("</script>", m.end(1)) + len("</script>")
             return h[:bas] + h[son:].lstrip("\n")
         d = dict(g["@graph"][0]); d = {"@context": g["@context"], **d}
-        return h[:m.start(1)] + json.dumps(d, ensure_ascii=False).replace("<", "\\u003c") + h[m.end(1):]
-    return h[:m.start(1)] + json.dumps(g, ensure_ascii=False).replace("<", "\\u003c") + h[m.end(1):]
+        return h[:m.start(1)] + json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + h[m.end(1):]
+    return h[:m.start(1)] + json.dumps(g, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + h[m.end(1):]
 
 
 def sss(sayfalar):
