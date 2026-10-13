@@ -79,6 +79,7 @@ a{color:inherit}
 #sb-cizici{font-size:12px;color:rgba(226,232,244,.45);margin-top:20px}
 /* landing: aynı kurallar, yeni yuvalar (sahne.js'in yazdığı kimlikler gizli tutucuda) */
 .lp-tut{display:none}
+.sb-bas h1.lp-birim{margin:2px 0 0;font-size:15px;font-weight:600;letter-spacing:normal;text-transform:none;color:var(--yazi);line-height:normal}
 .lp-ust{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
 .lp-baslik{display:block;margin:6px 0 0;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.03em;text-shadow:0 0 28px rgba(92,158,255,.35)}
 .lp-birim{display:block;font-size:15px;font-weight:600;margin-top:2px}
@@ -166,6 +167,6 @@ a{color:inherit}
 </section>
 </main>
 <script src="/assets/sahne-beyin/sahne.js" defer></script>
-<script>(function(){var a=document.getElementById("sb-sayi"),b=document.getElementById("sb-bag"),h=document.getElementById("lp-bag");function y(){var n=(a.textContent||"").trim();if(!n||n==="—")return;h.textContent="Recla Beyni · "+n+" hareket · son 7 gün"+(b.textContent.trim()?" · "+b.textContent.trim():"");}new MutationObserver(y).observe(a,{childList:true,characterData:true,subtree:true});new MutationObserver(y).observe(b,{childList:true,characterData:true,subtree:true});})();</script>
+<script>(function(){var a=document.getElementById("sb-sayi"),b=document.getElementById("sb-bag"),h=document.getElementById("lp-bag");function y(){var n=(a.textContent||"").trim();if(!n||n==="—")return;h.textContent="Recla Beyni · "+n+" hareket · son 7 gün";}new MutationObserver(y).observe(a,{childList:true,characterData:true,subtree:true});new MutationObserver(y).observe(b,{childList:true,characterData:true,subtree:true});})();</script>
 </body>
 </html>
