@@ -68,7 +68,7 @@ const KURALLAR = {
     'fiyat satırı (B56) TR + EN + iki Kaynak İzi': s => { const p = (s.match(/<p class="sa-fiyat-not"><span data-tr="Aylık abonelik ücreti[\s\S]*?<\/p>/) || [''])[0];
       const h = []; if (!p.includes(`>${FIYAT_TR}</span>`)) h.push('TR cümle yok'); if (!p.includes(`data-en="${FIYAT_EN}"`)) h.push('EN yok');
       if (!/>Bodmxk4H · Pricing</.test(p) || !/>vnigEOnG · GET PAID NOW</.test(p)) h.push('Kaynak İzi çipi');   // B63: çip kimlik · başlık
-      if (!/<div class="sa-fiyat"><small data-tr="en az"[^>]*>en az<\/small> 5\.000 \$/.test(s)) h.push('büyük rakamda "en az" yok'); return h; },
+      if (/<div class="sa-fiyat">|5[.,]000 ?\$/.test(s)) h.push('büyük fiyat rakamı duruyor (DKS §BU6/§BV1: fiyat sayısı yüzeyde yazılmaz)'); return h; },
   },
 };
 // iki sayfada ortak: görünür kod çipinde kimlik varsa yanında okunur ad (kimlik · Başlık; B63 kampüs adı yok)
