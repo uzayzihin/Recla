@@ -136,6 +136,12 @@ IFADE = [
     # landing standartı (13 Eki 2026, şef "landing page standartini etkinlestir"): ana sayfa üst satırı "Müşterin seni arıyor" — patronun KENDİ
     #   müşterisi (metin aday B2, DKS §BH geçici; plan-anlik/20261013-LANDING-KANCA/03-TASLAK.md).
     ("müşterin seni arıyor", "A"),
+    # DKS §AV (13 Eki 2026): F5 "alıcı" dalı kapandı, basılı "alıcı" artığı geri (tools/kur/alici_geri.py) — patronun müşterisi, A:
+    ("müşteri yorumu", "A"), ("Müşteri derdini", "A"), ("Müşteri şu an", "A"), ("müşteriye hatırlatma", "A"),
+    ("Müşteri gelmiyor", "A"), ("müşteri gelmedi", "A"), ("müşteriyi riske", "A"), ("müşteri bulan şirket", "A"),
+    ("müşterinin dili", "A"), ("Müşteri nerede", "A"), ("müşteri kaçırdığına", "A"), ("müşterisi beklediği", "A"),
+    ("müşterinizi temsil", "A"), ("müşterilerin sektörü", "A"), ("müşteriye doğrudan", "A"), ("müşteriyi kaçırmamak", "A"),
+    ("müşteri başına", "A"), ('"Müşteri bul"', "A"),   # /app/mentor SM Bölüm 9 adı (patronun müşterisini bulmak)
     # akış şemasının (SVG, /misyon · /yatirimci) son düğümü "Müşteri" + "geri döner" iki ayrı <text> öğesinde
     ('Müşteri</text><text x="110" y="450" class="not"', "A"),
 ]

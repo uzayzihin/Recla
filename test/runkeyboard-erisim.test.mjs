@@ -70,7 +70,7 @@ test('S6 · üretici yeniden basımı bayt eşit (--denetle) · tabandan aynı s
   const tb = taban('app/runkeyboard/index.html');
   if (tb == null) { t.skip('taban nesnesi yok'); return; }
   const py = `import sys, json\nsys.path.insert(0, ${JSON.stringify(path.join(KOK, 'tools/kur/runkeyboard'))})\nimport kur_rk_menu as k\n` +
-    `t = sys.stdin.read()\nsys.stdout.write(json.dumps([k.kur(t), k.sok(k.kur(t)) == t, k.sok(t) == t]))`;
+    `import alici_geri\nt = sys.stdin.read()\nsys.stdout.write(json.dumps([k.kur(t), k.sok(k.kur(t)) == alici_geri.cevir(t)[0], k.sok(t) == t]))`;   // DKS §AV: sökme, tabanın F5 kelime katmanından geçmiş hâline döner
   const [basim, sokuluyor, tabanTemiz] = JSON.parse(spawnSync('python3', ['-c', py], { input: tb, maxBuffer: 1 << 26, cwd: KOK, encoding: 'utf8' }).stdout);
   assert.equal(basim, oku('app/runkeyboard/index.html'), 'tabandan basım yayındaki dosyayla bayt eşit');
   assert.ok(sokuluyor && tabanTemiz);

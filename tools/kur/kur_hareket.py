@@ -53,7 +53,7 @@ DESC_UST, TITLE_UST = 160, 60   # E2: arama sonucu ve bağlantı önizlemesi 160
 ROBOT_AD = {
     "organizasyon": ("denetçi", "auditor"), "site": ("Recla · site", "Recla · site"),
     "satis": ("satış robotu", "sales robot"), "kurulum": ("kurulum robotu", "setup robot"),
-    "musteri-bulma": ("alıcı bulma robotu", "customer-finding robot"), "birlestirme": ("birleştirme robotu", "merge robot"),
+    "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot"), "birlestirme": ("birleştirme robotu", "merge robot"),
     "yayin": ("yayın bekçisi", "release watcher"), "akis": ("otomasyon akışı", "automation flow"),
     "insan": ("insan onayı", "human approval"), "sef": ("Recla · lider robot", "Recla · lead robot"),
 }

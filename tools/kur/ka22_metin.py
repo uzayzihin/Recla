@@ -1,6 +1,7 @@
 """KA22 · DKS §Y (12 Eki 2026): main'in "ücretsiz" kuralına uyum (zincir-vaka testi, 29 Eyl 21:40 Kaynak İzi hükmü). Yeni metin yazılmaz;
 her hedef metin ya main'in onaylı metni ya da izinli düğme metnidir:
-  çubuk "Ücretsiz teşhis" (kcubuk)              → izinli düğme "İşletme profilini aç, ücretsiz teşhisi başlat" (EN aynı düğmenin EN'i)
+  çubuk "Ücretsiz teşhis" (kcubuk)              → main'in onaylı A3 düğmesi "On beş dakikalık ücretsiz teşhisi al" (DKS §AX3, 13 Eki; §Y'nin
+                                                  "İşletme profilini aç, …" izni düştü, ka22_teshis.py çevirir)
   ana sayfa düğmesi "…, teşhis ücretsiz" (k13)   → izinli düğme (FAZ 4-M öncesi metin; FAZ 4-M metni COPY-BEKLEYEN'de)
   ana sayfa kartı "Ücretsiz görüşmede…" (k107)  → onaylı cümle (teshis_metin.TESHIS_TR / TESHIS_EN); ka22_cumle'nin kart eki kalkar
 HTML görünür metin + sayfanın tembel sözlüğü (_dil/<özet>.js, TR+EN) birlikte; sözlük yeniden adlandırılır, kök sayfalardaki bütün
@@ -11,7 +12,7 @@ KOK = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kur"))
 import teshis_metin as T
 
-DUGME_TR, DUGME_EN = "İşletme profilini aç, ücretsiz teşhisi başlat", "Get the free fifteen-minute diagnosis"
+DUGME_TR, DUGME_EN = "Ücretsiz teşhisi başlat", "Start the free diagnosis"   # DKS §AX-düzeltme (13 Eki): §Y'nin "İşletme profilini aç" kısmı düştü
 HTML = [  # (dosya kalıbı: None = bütün kök sayfalar, eski, yeni)
     (None, re.compile(r'(data-i18n(?:-ana)?="kcubuk">)Ücretsiz teşhis(<)'), r"\g<1>" + DUGME_TR + r"\2"),
     ("index.html", re.compile(r'(data-i18n="k13">)İşletme profilini aç, teşhis ücretsiz(<)'), r"\g<1>" + DUGME_TR + r"\2"),

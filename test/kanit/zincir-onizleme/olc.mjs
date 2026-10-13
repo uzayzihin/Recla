@@ -1,6 +1,8 @@
 import { chromium, sunucu, K } from 'file:///Users/thereader/Documents/$/Recla-wt/e-zincir-onizleme/tools/kur/tek_fark/srv.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 const OUT = process.argv[2];
+// çıktı klasörü zorunlu: argümansız koşu depo kökünde "undefined/" klasörüne yazıyordu (13 Eki ölçümü)
+if (!OUT) { console.error('kullanım: node test/kanit/zincir-onizleme/olc.mjs <çıktı-klasörü>'); process.exit(2); }
 const hexler = t => [...t.matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)].map(m => { let h = m[1].toUpperCase(); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return h; });
 const gorunur = t => t.replace(/<(mask|clipPath|defs|symbol)\b[\s\S]*?<\/\1>/g, '');
 const rb = gorunur(readFileSync(K + '/beyin/index.html', 'utf8')), ci = gorunur(readFileSync(K + '/tools/kur/pb2_katman.src.css', 'utf8'));

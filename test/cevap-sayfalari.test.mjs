@@ -30,8 +30,8 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
-const DUGME_TR = 'İşletme profilini aç, ücretsiz teşhisi başlat';   // DKS §Y izinli düğme (SM-DUGME-TAKVIM :20)
-const DUGME_EN = 'Get the free fifteen-minute diagnosis';
+const DUGME_TR = 'Ücretsiz teşhisi başlat';   // DKS §AX-düzeltme (13 Eki): sitedeki tek izinli teşhis düğmesi (→ /teshis)
+const DUGME_EN = 'Start the free diagnosis';
 const DUGME_EN_M = 'Open business profile, start free diagnosis';
 // tools/kur/ad_kural.py FIRMA: harf → ad kalıbı (tek kaynak)
 const FIRMA = (() => { const r = spawnSync('python3', ['-c', "import sys, json; sys.path.insert(0, 'tools/kur'); import ad_kural as a; print(json.dumps({h: d for d, h in a.FIRMA}))"], { cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), encoding: 'utf8' }); return r.status === 0 ? JSON.parse(r.stdout) : {}; })();   // aynı izinli düğmenin magician çerçevesindeki EN karşılığı   // tools/kur/ka22_metin.py DUGME_EN (aynı tek kaynak)

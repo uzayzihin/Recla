@@ -49,11 +49,9 @@ export const IZIN = [
   // Aşama 1 (3 Eki): ana sayfanın ilk ekranı COPY-SM taslağı A3 birebir (plan-anlik/20261003-COPY-SM/02-TASLAKLAR.md:21-22):
   // "ilk adım on beş dakikalık ücretsiz teşhis" + düğme "On beş dakikalık ücretsiz teşhisi al". Ücretsiz olan teşhis GÖRÜŞMESİ (21:40
   // hükmüyle aynı anlam); iş ücretli. Yalnız bu iki kalıp, yalnız ana sayfa ve onun özetini taşıyan llms.txt.
-  // KA22 · DKS §Y (12 Eki): magician çağrı düğmesi izinli (çıplak "ücretsiz teşhis" kırmızı örneği aşağıda kalır)
-  [/İşletme profilini aç, ücretsiz teşhisi başlat/i, 'çağrı düğmesi: teşhis görüşmesi ücretsiz, ücretsiz İŞ değil (SM düğme seçimi plan-anlik/20261008-SM-DUGME-TAKVIM-SONUC.md:20 · hafıza ucretsiz-ilk-is-yok · DKS §Y)', []],
-  // Landing standartı (13 Eki, şef "landing page standartini etkinlestir"): tuş "Ücretsiz teşhisi başlat" SABİT, DKS onaylı
-  // (Bilinc/orkestra/plan-anlik/20261013-LANDING-KANCA/03-TASLAK.md:18 · :313 · §AX1). Ücretsiz olan teşhis GÖRÜŞMESİ; yalnız ana sayfa.
-  [/Ücretsiz teşhisi başlat/, 'landing tuşu: teşhis görüşmesi ücretsiz, ücretsiz İŞ değil (LANDING-KANCA 03-TASLAK:18 · :313 · DKS §AX1)', ['index.html']],
+  // KA22 · DKS §AX-düzeltme (13 Eki, şef e4f37a21; §Y'nin "İşletme profilini aç" kısmı ve §AX3'ün A3 metni düştü): sitedeki teşhis çağrı düğmesi
+  // "Ücretsiz teşhisi başlat" → /teshis (hesapsız form, K81·3). YALNIZ düğmenin birebir metni her sayfada izinli; çıplak "ücretsiz teşhis" kırmızısı kalır
+  [/Ücretsiz teşhisi başlat|Start the free diagnosis/, 'çağrı düğmesi: teşhis görüşmesi ücretsiz, ücretsiz İŞ değil (DKS §AX-düzeltme · K81·3)', []],
   [/takip programı: ücretsiz mi/i, 'cevap sayfası başlığı: üçüncü taraf takip programlarının ücreti soruluyor, Recla teklifi değil', []],
   [/on beş dakikalık ücretsiz teşhis|free fifteen-minute diagnosis/i, 'teşhis görüşmesi ücretsiz: COPY-SM A3 ilk ekranı ve düğmesi (Aşama 1)', ['index.html', 'llms.txt']],
   [new RegExp(TESHIS.map((c) => c.slice(0, 60).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')), 'teşhis görüşmesinin ücret cümlesi (teshis_metin.py, 21:40 hükmü)', []],
@@ -142,8 +140,8 @@ test('3 · /vaka/zincir: dört site, önce/sonra tablosu, boş hücre ███�
   assert.equal((tablolar.match(/████/g) || []).length, bos.length, 'tabloda nedeni olmayan ████');
   for (const a of ['/robots/hareket', '/robots/site/log', '/robots/kurulum/log', '/vaka/recla-geo']) assert.ok(h.includes(`href="${a}"`), `kayıt bağlantısı yok: ${a}`);
   assert.ok(g.includes('iş ortağı sonucu değil'), 'kendi işi olduğu yazmıyor');
-  // KA22 · DKS §Y: site geneli çağrı düğmesi izinli; onun dışında vakada ücretsiz sözü 0
-  assert.ok(!/ücretsiz|\bfree\b/i.test(g.replace(/İşletme profilini aç, ücretsiz teşhisi başlat/g, '')), 'vakada ücretsiz sözü');
+  // KA22 · DKS §AX-düzeltme: site geneli çağrı düğmesi izinli; onun dışında vakada ücretsiz sözü 0
+  assert.ok(!/ücretsiz|\bfree\b/i.test(g.replace(/Ücretsiz teşhisi başlat/g, '')), 'vakada ücretsiz sözü');
 });
 
 test('3 · /vaka/zincir: /, /hakkimizda, /randevu, /yatirimci, /vaka, site haritası ve llms.txt ona bağlanır', () => {
