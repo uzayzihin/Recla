@@ -84,9 +84,6 @@ a{color:inherit}
 .sb-sahne:has(.sb-kart:not([hidden])) .sb-alt-blok{visibility:hidden}
 /* landing: beynin tekrar çubuğu burada açıklamasız ve "Süre" satırının altında yanıltıcıydı; gizli (sahne.js yine yazar) */
 .sb-cubuk{display:none}
-/* tuşun solu: tek satır */
-.sb-tekrar-s .sb-tekrar{white-space:nowrap;font-size:12px;min-width:0}
-@media (max-width:380px){.lp-cta{padding:0 13px}}
 .lp-durum-bag{position:relative;text-decoration:none;color:var(--soluk)}
 .lp-durum-bag::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .lp-durum-bag{gap:6px;padding-right:10px}
@@ -154,6 +151,10 @@ body.lp-menu-acik{overflow:hidden}
   .sb-kart{left:auto;right:40px;bottom:32px;width:400px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* tuşun solu: tek satır; çok dar ekranda "Google · ChatGPT / · Gemini" diye bölünür */
+.lp-yerler{white-space:nowrap;font-size:12px;min-width:0}
+@media (max-width:380px){.lp-cta{padding:0 12px}.lp-yerler{font-size:11px}}
+@media (max-width:369px){.lp-yerler{white-space:normal}}
 </style>
 <script>(function(){if(/[?&]gom=1/.test(location.search)){document.documentElement.classList.add("gom");if(/[?&]kip=serit/.test(location.search))document.documentElement.classList.add("serit");var b=document.createElement("base");b.target="_top";document.head.appendChild(b);}})();</script>
 <style>/* gömme kipi (site sayfalarında iframe): yalnız sahne + sayaçlar; bağlar üst pencerede açılır */html.gom,html.gom body{background:#04060c}html.gom .sb-oku,html.gom .sb-marka,html.gom .sb-ipucu,html.gom .sb-tekrar-s,html.gom .sb-cubuk{display:none!important}html.gom .sb-sahne{height:100vh;min-height:0}@media (max-width:640px){html.gom #sb-alt,html.gom #sb-bag{display:none!important}html.gom #sb-sayi{font-size:44px!important;line-height:1!important}html.gom .sb-hud{padding:14px!important}html.gom .sb-satirlar{font-size:12px!important;line-height:1.35!important}html.gom .sb-durum{font-size:12px!important}}html.gom .sb-kart{top:auto!important;bottom:10px!important;left:10px!important;right:10px!important;width:auto!important;max-height:52%!important;overflow:auto!important;padding:12px 14px!important;font-size:13px!important}html.gom .sb-kart h2{font-size:17px!important}/* rol kipi (log sayfası): genel sayaçlar gizli, beyin + o robotun kartı */html.gom.rol .sb-satirlar,html.gom.rol .sb-bas{display:none!important}/* ön kare: ilk canlı kare çizilene dek iframe saydam, üst sayfadaki gerçek sahne karesi görünür */html.gom:not(.cizildi),html.gom:not(.cizildi) body,html.gom:not(.cizildi) .sb-sahne{background:transparent!important}html.gom:not(.cizildi) #sb-tuval{opacity:0}html.gom .sb-kart{background:rgba(10,12,20,.96)!important}html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-alt-blok,html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-satirlar,html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-bas{visibility:hidden!important}html.gom .sb-durum{white-space:normal!important;max-width:100%!important}/* şerit kipi (ana sayfa mobil hero): yalnız durum (üst) + sayı·birim (alt, tek satır); beyin ortada */@media (max-width:640px){html.gom.serit .sb-alt-blok,html.gom.serit #sb-alt,html.gom.serit #sb-bag,html.gom.serit .sb-bas h1{display:none!important}html.gom.serit .sb-bas{position:absolute!important;left:14px;bottom:10px;display:flex!important;align-items:baseline;gap:6px;margin:0!important}html.gom.serit #sb-sayi{font-size:22px!important;line-height:1!important}html.gom.serit #sb-birim{font-size:12px!important}}html.gom.rol .sb-kart{max-height:46%!important;background:rgba(10,12,20,.94)!important}html.gom.rol #sb-kart-kosu-son{display:none!important}</style>
@@ -180,7 +181,7 @@ body.lp-menu-acik{overflow:hidden}
     </div>
     <div class="sb-alt-blok">
       <div>
-        <div class="sb-tekrar-s"><div class="sb-tekrar">Google · ChatGPT · Gemini</div><a class="lp-cta" href="/app?teshis=1">Ücretsiz teşhisi başlat</a></div>
+        <div class="sb-tekrar-s"><div class="sb-tekrar lp-yerler">Google&nbsp;·&nbsp;ChatGPT ·&nbsp;Gemini</div><a class="lp-cta" href="/app?teshis=1">Ücretsiz teşhisi başlat</a></div>
         <div class="lp-tut"><div id="sb-tekrar-y"></div><button type="button" id="sb-tekrar-d" hidden></button></div>
         <div class="sb-cubuk"><div id="sb-tekrar-c"></div></div>
       </div>
