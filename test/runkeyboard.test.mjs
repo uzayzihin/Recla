@@ -4,6 +4,7 @@
 //   renk yalnız Recla Beyni (@eeab1bc3) ∪ Claude iPhone (pb2_katman.src.css) · tema/palet seçici 0 · sitemap'te yok.
 //   node --test test/runkeyboard.test.mjs
 // =============================================================================
+import { tabloDisiMusteri } from './_musteri.mjs';   // DKS §AV: KA23 tablosu dışı "müşteri" (patronun müşterisi izinli)
 import { test } from 'node:test';
 import { diskYok, MUTLAK_KOK } from './_ortam.mjs';
 import assert from 'node:assert/strict';
@@ -23,7 +24,8 @@ const metin = (html) => html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<
 export function denetle(html, izin) {
   const b = [];
   const m = metin(html);
-  for (const [ad, re] of [['müşteri', /müşteri|musteri/i], ['uzun tire', /—/], ['iç unvan', /Recla Move|Orkestra Şefi|Savaş Lordu|Lider robot|(?<!\p{L})şef/iu],
+  if (tabloDisiMusteri(m.replace(/<[^>]+>/g, ' ')).length || /musteri(?![-_/.])/i.test(m.replace(/[\w/-]*musteri[\w/-]*/gi, (x) => (/[-_/]/.test(x) ? '' : x)))) b.push('müşteri');   // DKS §AV: KA23 tablo dışı
+  for (const [ad, re] of [['uzun tire', /—/], ['iç unvan', /Recla Move|Orkestra Şefi|Savaş Lordu|Lider robot|(?<!\p{L})şef/iu],
     ['ders tabiri', /(?<!\p{L})ders/iu], ['tema/palet seçici', /localStorage|data-palet|rc-pal|Senaryo [ABC]/], ['saf siyah gölge', /rgba\(0,\s*0,\s*0/]]) if (re.test(m) || (ad === 'saf siyah gölge' && re.test(html))) b.push(ad);
   for (const h of hexler(html)) if (!izin.has(h)) b.push('izin dışı renk #' + h);
   if (/#FF0033|#E0002E/i.test(html)) b.push('#FF0033 ailesi');
@@ -96,7 +98,8 @@ test('veri: sayım hücrelerle tutar, kanıt adresi yalnız depoda varsa, yasak 
   assert.equal(v.tuslar.sorular.length, v.tuslar.toplam);
   assert.ok(kanit > 0);
   const js = JSON.stringify(v);
-  assert.doesNotMatch(js, /müşteri|—/i);
+  assert.doesNotMatch(js, /—/);
+  assert.deepEqual(tabloDisiMusteri(js), []);   // DKS §AV: iş ortağına "müşteri" 0, patronun müşterisi izinli
   assert.equal(v.halkalar[0].etiket, 'Kaynak İzi kararı');   // B63: adım adında kampüs adı yok
 });
 

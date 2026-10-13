@@ -138,7 +138,7 @@ IFADE = [
     ("Müşteri gelmiyor", "A"), ("müşteri gelmedi", "A"), ("müşteriyi riske", "A"), ("müşteri bulan şirket", "A"),
     ("müşterinin dili", "A"), ("Müşteri nerede", "A"), ("müşteri kaçırdığına", "A"), ("müşterisi beklediği", "A"),
     ("müşterinizi temsil", "A"), ("müşterilerin sektörü", "A"), ("müşteriye doğrudan", "A"), ("müşteriyi kaçırmamak", "A"),
-    ("müşteri başına", "A"),
+    ("müşteri başına", "A"), ('"Müşteri bul"', "A"),   # /app/mentor SM Bölüm 9 adı (patronun müşterisini bulmak)
     # akış şemasının (SVG, /misyon · /yatirimci) son düğümü "Müşteri" + "geri döner" iki ayrı <text> öğesinde
     ('Müşteri</text><text x="110" y="450" class="not"', "A"),
 ]

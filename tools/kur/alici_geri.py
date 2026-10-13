@@ -22,7 +22,8 @@ KAYIT = re.compile(r"^robots/.*\.json$|^robots/[^/]+/log/|^robots/hareket/gun/|^
 KORUNAN = [
     "§2.1 alıcı testi", "Alıcı testi: §2.1 hukuk kapısı", "Alıcı tüketiciyse", "tacir/esnaf alıcıyla",
     "her alıcıya özel", "(alıcıya özel)", "0–5.000 alıcı bandında", "Alıcı (${alicilar.length})", "Bu alıcılar veritabanında",
-    "alıcı eksik", "Biri eksikse o alıcı değildir", "Biri eksikse bu kişi alıcı değil", "Acı: tek cümle, alıcının kendi diliyle",
+    "alıcı eksik", "gerçek alıcıya gitmez",   # test modu: ileti gerçek alıcısına gitmez (#169 /app kabuğu)
+    "Biri eksikse o alıcı değildir", "Biri eksikse bu kişi alıcı değil", "Acı: tek cümle, alıcının kendi diliyle",
     "Bu iş alıcıya ne yapıyor?", "alıcı  ${E(kayit.buyer_role)}",
     # denetçi (13 Eki): PCS'ye ödeyen taraf PCS'nin iş ortağı (patronun müşterisi değil) → belirsiz, değişmez (liste)
     "PCS'ye en çok ödeyen ve işten en çok fayda gören alıcıların", "PCS&#x27;ye en çok ödeyen ve işten en çok fayda gören alıcıların",

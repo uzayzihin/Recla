@@ -698,7 +698,8 @@ def mentor(s):
     s = yama(s, '<link rel="stylesheet" href="/ortak.css">', '<style>\n' + css + '</style>', 1, 'M ortak.css göm')
     s = yama(s, '<script src="/ortak.js"></script>', '<script>\n' + js + '</script>', 1, 'M ortak.js göm')
     # E mentor-rk: /app'in Claude iPhone dili, gizlilik süzgecinden SONRA (süzgeç idempotent; bas() yine süzer)
-    return kampus_sil(mentor_claude(gizlilik.gizle(s)))   # B63
+    import alici_geri   # DKS §AV (13 Eki): kaynak prototipteki "alıcı" (patronun müşterisi) son katmanda "müşteri"
+    return alici_geri.cevir(kampus_sil(mentor_claude(gizlilik.gizle(s))))[0]   # B63
 
 
 # ─────────── E mentor-rk · /app/mentor'u /app'in Claude iPhone diline taşır (TEKD-IPHONE #25) ───────────
