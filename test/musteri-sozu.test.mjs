@@ -23,7 +23,8 @@ export function anaSorun(h) {
   const s = [];
   const h1 = (h.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/) || [])[1]?.replace(/<[^>]+>/g, '') || '';
   const soz = /daha çok (müşteri|alıcı)/.exec(h1)?.[1];
-  if (soz !== 'müşteri') s.push(`h1 sözü ${soz}`);
+  // Landing standartı (13 Eki): h1 "daha çok …" kalıbını taşımayabilir (metin aday B2); taşıyorsa "müşteri" olmalı, "alıcı" hiç olmamalı.
+  if ((soz && soz !== 'müşteri') || /[Aa]lıcı/.test(h1)) s.push(`h1 sözü ${soz || 'alıcı'}`);
   for (const [ad, rx] of [['title', /<title>([^<]*)<\/title>/], ['og:title', /property="og:title" content="([^"]*)"/], ['JSON-LD sayfa adı', /"@id":"https:\/\/recla\.app\/#sayfa","url":"https:\/\/recla\.app\/","name":"([^"]*)"/]]) {
     const v = (h.match(rx) || [])[1] || '';
     if (!v.includes('daha çok müşteri')) s.push(`${ad}: "${v}" (h1 ile aynı söz değil)`);

@@ -112,10 +112,11 @@ export const KURUCU_BEKLIYOR = [
  {
   "no": "KB8",
   "test": "cevap-sayfalari · ana sayfa → /cevaplar · /vaka/recla-geo · /robots iki vakaya",
-  "terim": "ana sayfa ve /robots vaka/cevaplar bağ cümleleri",
+  "terim": "ana sayfa ve /robots vaka/cevaplar bağ cümleleri · landing standartı (13 Eki) ana sayfasında /robots/hareket bağı yok (tasarım değişmez, DKS §BH (5))",
   "copy": "C1 · C2",
   "sorun": [
    "ana sayfa → /cevaplar",
+   "ana sayfa → /robots/hareket",
    "ana sayfa → /vaka/recla-geo",
    "/robots → /vaka/recla-geo"
   ]
@@ -180,9 +181,10 @@ export const KURUCU_BEKLIYOR = [
  {
   "no": "KB15",
   "test": "logo-ucgen · sayfalar: sekme/ana ekran simgesi üçgen, head'de robot izi 0",
-  "terim": "Recla Beyni/Fabrika sahnesi (sahne/*) ve zincir sayfalarında head renk jetonu #34C759 + Fabrika maskot önyüklemesi (logo değil, onaylı sahne tasarımı) · zincir/cryptohighway simgesi CryptoHighway markası → tasarım kararı kurucuda (DKS §AO3 yalnız logoyu kaldırdı)",
+  "terim": "Recla Beyni/Fabrika sahnesi (sahne/* · 13 Eki landing standartı ana sayfası aynı sahne CSS'iyle) ve zincir sayfalarında head renk jetonu #34C759 + Fabrika maskot önyüklemesi (logo değil, onaylı sahne tasarımı) · zincir/cryptohighway simgesi CryptoHighway markası → tasarım kararı kurucuda (DKS §AO3 yalnız logoyu kaldırdı)",
   "copy": "D1 (tasarım)",
   "sorun": [
+   "index.html head robot izi",
    "sahne/fabrika/index.html head robot izi",
    "sahne/beyin/index.html head robot izi",
    "zincir/index.html head robot izi",
@@ -196,6 +198,7 @@ export const KURUCU_BEKLIYOR = [
   "terim": "KB15 ile aynı kalemler",
   "copy": "D1 (tasarım)",
   "sorun": [
+   "index.html: head'de robot başı izi",
    "sahne/fabrika/index.html: head'de robot başı izi",
    "sahne/beyin/index.html: head'de robot başı izi",
    "zincir/index.html: head'de robot başı izi",

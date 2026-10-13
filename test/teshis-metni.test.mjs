@@ -43,7 +43,7 @@ function taranan(f) {
 
 // Teşhisin anlatıldığı ve ücret sözünün geçtiği sayfalar: [dosya, görünür TR en az, sözlükte EN var mı]
 export const SAYFALAR = [
-  ['index.html', 1, true],                                   // KA22: "Müşteri Kaçağı Teşhisi" kartı (eski adım 1 kartı)
+  ['index.html', 1, false],                                  // landing standartı (13 Eki): cümle menüde birebir; sayfada dil düğmesi yok, EN metin bekliyor
   ['sss/index.html', 1, true],                               // KA22: ana sayfanın SSS'i /sss'e taşındı ("Ne kadar tutar?")
   ['randevu.html', 1, false],                                // dürüstlük satırı (sayfa yalnız TR)
   ['hakkimizda.html', 1, false],                             // "Ne satıyor"
