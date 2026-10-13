@@ -31,8 +31,9 @@ export const PG_ESLEME = {
   "cal-booking.json :: Lead eşle + durum + olay": [
     ["$json.email || ''", "kar:leads.email · kosul"],
     ["$json.phone_digits || ''", "kar:leads.phone · kosul"],
-    ["$json.durum", "kosul · ~col:leads.status · ~fn:log_event.p_type"],
-    ["JSON.stringify($json.cal)", "json:cal · json:cal_booking · ~col:leads.notes · ~col:leads.raw · ~fn:log_event.p_payload"],
+    // 13 Eki S3 huni onarımı: E6 canlı sürümü (tekrar kapısı events.payload->cal->uid) + 0107 talep satırına randevu/durum
+    ["$json.durum", "ifade · kosul · ~col:leads.status · ~col:teshis_talepleri.durum · ~col:teshis_talepleri.randevu_zamani · ~fn:log_event.p_type"],
+    ["JSON.stringify($json.cal)", "json:cal · json:cal_booking · kosul · ~col:leads.notes · ~col:leads.raw · ~col:teshis_talepleri.randevu_zamani · ~fn:log_event.p_payload · ~kar:events.payload->>cal->>uid"],
     ["$json.event", "json:event · ~col:leads.notes · ~fn:log_event.p_payload"],
   ],
   "channel-connect.json :: Channels upsert (Gmail)": [
@@ -267,13 +268,14 @@ export const PG_ESLEME = {
     ["JSON.stringify($json.body)", "fn:robot_hareket_yaz.p_paket"],
   ],
   "teshis-formu.json :: Recla owner + lead + rıza + olay": [
-    ["$json.ad", "col:leads.contact_name"],
+    ["$json.tam_ad || $json.ad", "col:leads.contact_name"],   // 13 Eki: form sürüm 2'de ad + soyad
     ["$json.telefon", "col:iys_consents.address · col:leads.phone · ~kar:leads.phone"],
     ["$json.isletme", "col:leads.business_name"],
     ["$json.eposta || ''", "col:iys_consents.address · col:leads.email · kosul"],
     ["$json.iys_eposta === true", "json:iys_email_optin · kosul · ~fn:log_event.p_payload"],
     ["JSON.stringify($json.raw)", "~col:leads.raw · ~json:teshis_formu"],
     ["$json.kaynak_url", "col:iys_consents.evidence_url"],
+    ["JSON.stringify($json.talep || null)", "as:t · kosul · ~col:leads.website"],   // 13 Eki: 0107 teshis_talepleri satırı (sürüm 1'de "null")
   ],
   "teshis-formu.json :: messages.out (notice, queued)": [
     ["$json.owner_id", "col:messages.owner_id"],
