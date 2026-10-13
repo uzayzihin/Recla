@@ -3,6 +3,7 @@
 // şef kararı B34 (seçici/başka prototip 0; canlı geçiş yok; durağan). Her kapının kırmızı örneği bu dosyada.
 //   node --test --test-timeout=300000 test/kars-duragan.test.mjs
 import { test } from 'node:test';
+import { tarayiciYok } from './_ortam.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, cpSync, mkdirSync, renameSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -136,7 +137,7 @@ test('kırmızı: üretici kapıları bozulmuş kopyada KALDI verir (betik · pa
 
 // RENK: sayfanın görünen her rengi (zemin · yazı · kenar) Recla Beyni ∪ Claude iPhone kümesinde (tek_fark/fr.mjs --izin).
 //   İstisna yalnız renk ÖRNEĞİ kutuları (.ornek-renk: ölçülen eski/mevcut renkler belge olarak) ve ekran görüntüleri (img).
-test('renk: görünen renkler izinli kümede (375/1280 × açık/koyu), örnek kutuları ve görseller hariç', () => {
+test('renk: görünen renkler izinli kümede (375/1280 × açık/koyu), örnek kutuları ve görseller hariç', { skip: tarayiciYok() }, () => {
   const r = spawnSync('node', ['--input-type=module', '-e', `
 import { chromium, sunucu } from ${JSON.stringify(join(K, 'tools/kur/tek_fark/srv.mjs'))};
 import { execFileSync } from 'node:child_process';

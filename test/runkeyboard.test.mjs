@@ -5,6 +5,7 @@
 //   node --test test/runkeyboard.test.mjs
 // =============================================================================
 import { test } from 'node:test';
+import { diskYok, MUTLAK_KOK } from './_ortam.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { execSync, spawnSync } from 'node:child_process';
@@ -97,6 +98,10 @@ test('veri: sayım hücrelerle tutar, kanıt adresi yalnız depoda varsa, yasak 
   const js = JSON.stringify(v);
   assert.doesNotMatch(js, /müşteri|—/i);
   assert.equal(v.halkalar[0].etiket, 'Kaynak İzi kararı');   // B63: adım adında kampüs adı yok
+});
+
+// --denetle B6 prototipinin ölçülmüş verisini (kur_runkeyboard.py KAYNAK, Mac'teki depo dışı dosya) okur: CI'da sebebiyle atlanır
+test('veri: --denetle depodaki veri.json ile kaynak ölçümü tutar', { skip: diskYok(MUTLAK_KOK + '/Robotlar/site/cikti/20261002-runkeyboard/site/app/runkeyboard/veri.json') }, () => {
   const r = spawnSync('python3', [path.join(KOK, 'tools/kur/runkeyboard/kur_runkeyboard.py'), '--denetle'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
 });

@@ -8,6 +8,9 @@
 //   Menü kapıları (menuBlok · yalitim · menuYeri) yerine kabukYok; sınıf kur_birlestirici.ORTAK_KABUKSUZ. Kırmızı: tur 1 ucu 0e1a51cd (menülü).
 // Kırmızı örnek: tabandaki eski sayfalar (git show TABAN, varsayılan f484e6bd = prototip/tek ucu); git yoksa gömülü örnek.
 import { test } from 'node:test';
+import { diskYok, MUTLAK_KOK } from './_ortam.mjs';
+// Taban üreticileri (kur_zincir_cryptohighway · kur_zincir_uzayzihin) Mac'teki depo dışı prototip çıktısını okur: CI'da sebebiyle atlanır
+const PROTOTIP_YOK = diskYok(MUTLAK_KOK + '/Robotlar/site/cikti/20261002-zincir-bulunabilirlik', MUTLAK_KOK + '/Robotlar/site/cikti/20261002-c3v2-cryptohighway');
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -219,7 +222,7 @@ const degisen = (w) => spawnSync('git', ['-C', w, 'status', '--porcelain', '--',
 
 // KA22 · DKS §AD: arşivde (test/_arsiv-ka22/e-zincir-menu-basim.test.mjs · ESLEME.md)
 
-test(`üretici: kırmızı örnek · taban ${URETICI_TABAN} üreticileri aynı sayfaları farklı basar (menü 0 · eski fiyat)`, (t) => {
+test(`üretici: kırmızı örnek · taban ${URETICI_TABAN} üreticileri aynı sayfaları farklı basar (menü 0 · eski fiyat)`, { skip: PROTOTIP_YOK }, (t) => {
   const r = agac((w) => {
     const dosya = ['tools/kur/kur_zincir_cryptohighway.py', 'tools/kur/kur_zincir_uzayzihin.py', 'tools/kur/kur_mentor.py', 'tools/kur/kur_birlestirici.py', 'tools/kur/kur_en.py', 'tools/kur/parca/en-ceviri.json', 'tools/kur/kimlikler3.js'];   // B63: taban kur_mentor ad sözlüğünde kampüs eki bekler
     if (spawnSync('git', ['-C', w, 'checkout', URETICI_TABAN, '--', ...dosya]).status !== 0) return null;

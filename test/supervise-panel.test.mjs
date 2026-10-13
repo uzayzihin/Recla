@@ -6,6 +6,7 @@
 // Sayılar ölçüm anına bağlı (denetçi 30 Eyl E1): kesimden sonra kayda giren hüküm kapıyı kırmaz; yapay hüküm klasörü geçici kayıt
 // kökünde sınanır (gerçek kayda yazılmaz). Kod ve türevi hata iletisine de yazılmaz: kodlu karşılaştırmalar değer basmaz.
 import { test } from 'node:test';
+import { diskYok } from './_ortam.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -105,7 +106,7 @@ test('site haritası, llms.txt ve basılı sayfalar panel yoluna bağlantı verm
   assert.equal(git.stdout.trim(), '');
 });
 
-test('kapı sınaması: kırmızı örneklerin hepsi yakalanır, yeşil 0 hata (kur_pilot_panel --sina)', { skip: KOD ? false : 'kasada kod yok (kapı kodsuz koşmaz)' }, () => {
+test('kapı sınaması: kırmızı örneklerin hepsi yakalanır, yeşil 0 hata (kur_pilot_panel --sina)', { skip: KOD ? diskYok() : 'kasada kod yok (kapı kodsuz koşmaz)' }, () => {
   const r = spawnSync('python3', ['tools/kur/kur_pilot_panel.py', '--sina'], { cwd: KOK, encoding: 'utf8', timeout: 240000 });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /kırmızı (\d+)\/\1 yakalandı · yeşil 0 hata/);
@@ -123,7 +124,7 @@ function tazeBasimAyni(ek = {}) {
   }
 }
 
-test('taze basım bayt aynı (bayat kesit ya da elle düzenleme KIRMIZI)', { skip: KOD ? false : 'kasada kod yok' }, () => {
+test('taze basım bayt aynı (bayat kesit ya da elle düzenleme KIRMIZI)', { skip: KOD ? diskYok() : 'kasada kod yok' }, () => {
   tazeBasimAyni();
 });
 
