@@ -50,7 +50,7 @@ ORTAK_EK = {
 }
 ORTAK_EK.pop("nin_2")
 # Alıcı anlamı (işletmenin kendi alıcısı): sözcüğün önü/arkası. Gerisi iş ortağı (Recla'nın ödeyen tarafı ya da kullanıcının ilk iş ortağı).
-ALICI_ARKA = re.compile(r"^(kaçağ|kaçan|kaçır|kayb|yorum|hizmet|hareket|geçmiş|soru|derd|dert|gelm|gelir|geliyor|gelen|başına|takip|"
+ALICI_ARKA = re.compile(r"^(soracağ|kaçağ|kaçan|kaçır|kayb|yorum|hizmet|hareket|geçmiş|soru|derd|dert|gelm|gelir|geliyor|gelen|başına|takip|"
                         r"deneyim|memnun|sadakat|şikâyet|şikayet|randevu|sipariş|ziyaret|dönüş|dönmes|akış|yolculu|geri|seni|sizi|orada|nerede|"
                         r"nereden|bekledi|alma|alır|alıyor|yapay|farkında|hatırlatma|kop|sohbet|konuş|arayıp|arıyor|arar|getir|kazandır|başı)", re.I)
 ALICI_ARKA3 = re.compile(r"^(yorum|soracağ|cümle|kaç|kayb|kop|nerede|nereden)", re.I)   # üç sözcük ileriye kadar
@@ -66,7 +66,7 @@ ALICI_IYELIK = re.compile(r"^(işletmenin|firmanın|markanın|salonun|kliniğin)
 # Gözle denetlenen özel ifadeler (önce uygulanır; birebir).
 OZEL = (("kısa bir müşteri yorumudur", "kısa bir iş ortağı yorumudur"),     # ilk projenin referans sözü: iş ortağından
         ("Hedef müşteri (lead)", "Hedef aday (lead)"),
-        ("müşterinin soracağı soruları", "alıcının soracağı soruları"))   # işletmenin kendi alıcısı (birleştirme: "iş ortağının" seçilmişti, anlam alıcı)
+        ("müşterinin soracağı soruları", "müşterinin soracağı soruları"))   # işletmenin kendi müşterisi (DKS §AV: "müşteri" kalır; "iş ortağı" seçilmesin diye satır durur)
 # Alıntı: ölçülmüş sorgu kaydı birebir kalır (span.m-ham: "Sorulan 8 soru, birebir") · <q> · <blockquote>.
 ALINTI = re.compile(r'<span class="m-ham">[^<]*</span>|<q[\s>].*?</q>|<blockquote[\s>].*?</blockquote>', re.S)
 # Birleştirme (şef [2480c3] 2 Eki, test cevap-sayfalari: ölçülmüş sorgu tablo/başlık/bağlantıda değişmişti): tipografik tırnaklı alıntı
@@ -317,7 +317,10 @@ def donustur(metin, ad="sayfa"):
         ek = m.group(2)
         a = anlam(metin, m)
         if a == "alici":
-            y = _alici_ek(ek)
+            # DKS §AV (13 Eki 2026, kullanıcı 9 Eki KESİN · hafıza musteri-kelimesi-yok): patronun KENDİ müşterisine "müşteri" denir →
+            #   F5'in "alıcı" dalı kapandı, kelime aynen kalır (iş ortağı ve aday dalları değişmedi). Ünlü uyumu işareti (\x01) konmaz.
+            say[a] += 1
+            return m.group(0)
         elif a == "aday":
             y = ADAY_EK[ek]
         else:
@@ -354,7 +357,9 @@ def kalan(metin):
             metin = metin.replace(sar[0] + q + sar[1], sar[0] + sar[1])
     for d in DIS_AD:
         metin = metin.replace(d, "")
-    return len(re.findall(r"(?i)m[üu]şter[iı]", metin)) + len(re.findall(r"(?i)lider robot|lead robot", metin)) + len(IC_TERIM_GOVDE.findall(metin))
+    # DKS §AV: patronun müşterisi (anlam "alici") kalıntı değildir; yalnız iş ortağı/aday anlamında kalan "müşteri" sayılır
+    musteri = sum(1 for m in SOZ.finditer(metin) if anlam(metin, m) != "alici")
+    return musteri + len(re.findall(r"(?i)lider robot|lead robot", metin)) + len(IC_TERIM_GOVDE.findall(metin))
 
 
 def sayfalar(secili=None):
@@ -448,9 +453,10 @@ def bas(secili=None):
 
 
 def sina():
+    # DKS §AV (13 Eki): patronun müşterisi (A) artık "müşteri" kalır — eski "alıcı" beklentileri girdiyle aynı
     yesil = [
-        ("On beş dakikalık müşteri kaçağı teşhisini al", "On beş dakikalık alıcı kaçağı teşhisini al"),
-        ("Gelen müşteriyi takip eden robot", "Gelen alıcıyı takip eden robot"),
+        ("On beş dakikalık müşteri kaçağı teşhisini al", "On beş dakikalık müşteri kaçağı teşhisini al"),
+        ("Gelen müşteriyi takip eden robot", "Gelen müşteriyi takip eden robot"),
         ("İlk müşterimi nasıl bulurum?", "İlk iş ortağımı nasıl bulurum?"),
         ("Henüz ölçülmüş müşteri sonucu yok.", "Henüz ölçülmüş iş ortağı sonucu yok."),
         ("Müşteri bulma robotu", "Aday bulma robotu"),
@@ -459,19 +465,19 @@ def sina():
         ("ilk müşterimi bulurum", "ilk iş ortağımı bulurum"),
         ("müşteri adaylarınıza yazın", "adaylarınıza yazın"),
         ("bir danışmanlık müşterisi", "bir danışmanlık iş ortağı"),
-        ("sitende müşterinin sorusuna cevap", "sitende alıcının sorusuna cevap"),
+        ("sitende müşterinin sorusuna cevap", "sitende müşterinin sorusuna cevap"),
         ("Wiseback, Müşterimetre, Dashy", "Wiseback, Müşterimetre, Dashy"),
-        ('"k1": "Müşteri kaçağı teşhisi"', '"k1": "Alıcı kaçağı teşhisi"'),
-        ('<a href="/cevap/musteri-kacagi-teshisi">müşteri <b>kaçağı</b></a>', '<a href="/cevap/musteri-kacagi-teshisi">alıcı <b>kaçağı</b></a>'),
+        ('"k1": "Müşteri kaçağı teşhisi"', '"k1": "Müşteri kaçağı teşhisi"'),
+        ('<a href="/cevap/musteri-kacagi-teshisi">müşteri <b>kaçağı</b></a>', '<a href="/cevap/musteri-kacagi-teshisi">müşteri <b>kaçağı</b></a>'),
         ("Recla’nın kendi müşterisini de bulur", "Recla’nın kendi iş ortağını da bulur"),
-        ("işletme gelir, üç adım sırayla işler, müşteri geri döner", "işletme gelir, üç adım sırayla işler, alıcı geri döner"),
-        ("Her müşteriye doğrudan yorum bağlantısı", "Her alıcıya doğrudan yorum bağlantısı"),
-        ("müşterinin ChatGPT'ye soracağı soruları", "alıcının ChatGPT'ye soracağı soruları"),
+        ("işletme gelir, üç adım sırayla işler, müşteri geri döner", "işletme gelir, üç adım sırayla işler, müşteri geri döner"),
+        ("Her müşteriye doğrudan yorum bağlantısı", "Her müşteriye doğrudan yorum bağlantısı"),
+        ("müşterinin ChatGPT'ye soracağı soruları", "müşterinin ChatGPT'ye soracağı soruları"),
         ("adı gizli bir müşterinin tabanı ölçüldü", "adı gizli bir iş ortağının tabanı ölçüldü"),
         ('<span class="m-ham">İstanbul\'daki en iyi 5 yapay zeka ile müşteri bulan şirket</span>', '<span class="m-ham">İstanbul\'daki en iyi 5 yapay zeka ile müşteri bulan şirket</span>'),
         ("Hedef müşteri (lead) aranır", "Hedef aday (lead) aranır"),
-        ("Yapay zekâ asistanı müşterilerimi arayıp randevu verebilir mi", "Yapay zekâ asistanı alıcılarımı arayıp randevu verebilir mi"),
-        ("üye işletmelerinize müşteri getirmek için", "üye işletmelerinize alıcı getirmek için"),
+        ("Yapay zekâ asistanı müşterilerimi arayıp randevu verebilir mi", "Yapay zekâ asistanı müşterilerimi arayıp randevu verebilir mi"),
+        ("üye işletmelerinize müşteri getirmek için", "üye işletmelerinize müşteri getirmek için"),
         ("- [Müşteri bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Müşteri bulma robotunun koşuları.",
          "- [Aday bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Aday bulma robotunun koşuları."),
     ]
@@ -481,7 +487,7 @@ def sina():
         SORGU_OLCUM.add("reklamdan sonra müşteri kaybı")
         yesil += [('<a href="/cevap/x">reklamdan sonra müşteri kaybı</a>', '<a href="/cevap/x">reklamdan sonra müşteri kaybı</a>'),
                   ('"q": "reklamdan sonra müşteri kaybı"', '"q": "reklamdan sonra müşteri kaybı"'),
-                  ("<p>reklamdan sonra müşteri kaybı olur</p>", "<p>reklamdan sonra alıcı kaybı olur</p>"),
+                  ("<p>reklamdan sonra müşteri kaybı olur</p>", "<p>reklamdan sonra müşteri kaybı olur</p>"),
                   ("<p>kullanıcı: “müşterilerime yazdım” dedi</p>", "<p>kullanıcı: “müşterilerime yazdım” dedi</p>")]
     yesil += [("Satırda tuş (Recla’nın fişi mi, iş akışı mı)", "Satırda tuş (Recla’nın iş emri mi, iş akışı mı)"),
               ("<td>GÖREV FİŞİ · satış robotu</td><td>FİŞ · KURULUM robotu</td>", "<td>GÖREV TANIMI · satış robotu</td><td>GÖREV · KURULUM robotu</td>"),

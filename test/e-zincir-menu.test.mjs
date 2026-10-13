@@ -56,7 +56,7 @@ const denetim = (s) => {
     katmanYok: !s.includes(SERIT) && !s.includes('id="bb-css"') && !s.includes('beyin-katman.js'),
     prototip: !kelime('prototip').test(g) && !kelime('önizleme').test(g) && !ORNEK.test(g),
     ders: !kelime('ders').test(g),
-    musteri: !kelime('müşteri').test(g),
+    musteri: tabloDisiMusteri(g).length === 0,   // DKS §AV (13 Eki): iş ortağına "müşteri" 0; patronun müşterisi izinli (KA23)
     noindex: /<meta name="robots" content="noindex(,nofollow)?">/.test(s),
     ff0033: !/#FF0033|#E0002E/i.test(s),
     mutlakRecla: !/<a\s[^>]*href="https?:\/\/(www\.)?recla\.app/i.test(s),
@@ -200,6 +200,7 @@ print('ok')`;
 //   Yeşil: yeni üreticiler + zincir adımları sonrası değişen 0. Kırmızı: taban (URETICI_TABAN) üreticileri aynı sayfaları farklı basar.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { tabloDisiMusteri } from './_musteri.mjs';   // DKS §AV: KA23 tablosu dışı "müşteri" (patronun müşterisi izinli)
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 const URETICI_TABAN = process.env.URETICI_TABAN || '9b576d77';
 const URETICILER = [['tools/kur/kur_zincir_cryptohighway.py'], ['tools/kur/kur_zincir_uzayzihin.py'], ['tools/kur/kur_mentor.py'], ['tools/kur/kur_birlestirici.py', '--zincir-menu']];
