@@ -81,6 +81,8 @@ a{color:inherit}
 .lp-tut{display:none}
 /* kaymaz: sayfa tek ekran; 2. ekranın içeriği sağ üstteki menüde */
 #sb-tuval{touch-action:none}
+/* landing: beynin tekrar çubuğu burada açıklamasız ve "Süre" satırının altında yanıltıcıydı; gizli (sahne.js yine yazar) */
+.sb-cubuk{display:none}
 .lp-durum-bag{position:relative;text-decoration:none;color:var(--soluk)}
 .lp-durum-bag::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .lp-durum-bag b{font-weight:400;color:var(--yazi);margin-left:-2px}
@@ -118,7 +120,7 @@ body.lp-menu-acik{overflow:hidden}
 .lp-baslik{display:block;margin:6px 0 0;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.03em;text-shadow:0 0 28px rgba(92,158,255,.35)}
 .lp-birim{display:block;font-size:15px;font-weight:600;margin-top:2px}
 .lp-bag{display:block;font-size:13px;color:var(--soluk);margin-top:4px;font-variant-numeric:tabular-nums}
-.lp-cta{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;padding:0 16px;border-radius:999px;border:1px solid var(--yazi);background:var(--yazi);color:var(--zemin);position:relative;z-index:1;
+.lp-cta{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 16px;border-radius:999px;border:1px solid var(--yazi);background:var(--yazi);color:var(--zemin);position:relative;z-index:1;
   font:600 15px var(--font);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .lp-satir .sb-i{background:var(--mavi)}
 .sb-ipucu a{color:inherit;display:inline-flex;align-items:center;min-height:44px;margin:-15px 0}
