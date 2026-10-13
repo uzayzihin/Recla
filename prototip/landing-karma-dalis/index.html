@@ -132,7 +132,7 @@ function esc(t){return String(t).replace(/[&<>]/g,function(c){return{"&":"&amp;"
 function uygula(id){var a=null;A.forEach(function(x){if(x.id===id)a=x});
  if(K.dataset.sablon==="fabrika"){var f=a&&a.f;yaz($("header.ust h1"),f?esc(f.h1):null,"h1");
   var s=document.querySelectorAll("header.ust .ozet:not(.yur) > span");for(var i=0;i<s.length;i++){var ic=s[i].querySelector("i");yaz(s[i],f?(ic?ic.outerHTML:"")+bol(esc(f.ozet[i]||"")):null,"oz"+i)}
-  yaz($("header.ust .ozet.yur"),f?esc(f.ozet2):null,"oz2");yaz($(".lp-cta"),f?esc(f.tus)+" →":null,"tus");}
+  yaz($("header.ust .ozet.yur"),f?esc(f.ozet2):null,"ozy");yaz($(".lp-cta"),f?esc(f.tus)+" →":null,"tus");}
  else{var b=a&&a.b;yaz($(".lp-ust"),b?esc(b.ust):null,"ust");yaz($(".lp-baslik"),b?esc(b.buyuk):null,"buyuk");yaz($("h1.lp-birim"),b?esc(b.birim):null,"birim");yaz($("#lp-alt"),b?esc(b.aciklama):null,"acik");yaz($(".lp-cta"),b?esc(b.tus):null,"tus");}
  document.querySelectorAll("[data-aday]").forEach(function(d){d.setAttribute("aria-pressed",d.dataset.aday===(id||"0")?"true":"false")});
  try{var u=new URL(location.href);id?u.searchParams.set("a",id):u.searchParams.delete("a");history.replaceState(null,"",u)}catch(e){}}
