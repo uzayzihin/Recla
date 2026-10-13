@@ -20,6 +20,8 @@
 //   node --test test/envanter-kapisi.test.mjs
 // =============================================================================
 import { test } from 'node:test';
+import { diskYok } from './_ortam.mjs';
+const OLCUM_YOK = diskYok();   // CI'da ölçüm kökü yoksa ölçüme bağlı testler sebebiyle atlanır; yerelde kök yoksa KIRMIZI
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -161,7 +163,7 @@ const A = (f) => (f in ICERIK ? f : `old/${f}`);
 const KAYNAK = Object.fromEntries(readdirSync(path.join(KOK, k22Eski('tools/kur'))).filter((f) => f.endsWith('.py'))
   .map((f) => [`tools/kur/${f}`, oku(`tools/kur/${f}`)]));
 
-test('yeşil: sitedeki her kadro sayısı envanterle birebir, her ölçü en az bir sayfada okunuyor', () => {
+test('yeşil: sitedeki her kadro sayısı envanterle birebir, her ölçü en az bir sayfada okunuyor', { skip: OLCUM_YOK }, () => {
   assert.deepEqual(sayi_sorunlari(ICERIK, ENV), []);
   const say = Object.values(oku_sayilar(ICERIK)).reduce((a, l) => a + l.length, 0);
   assert.ok(say >= 40, `okunan sayı ${say}: kalıplar sayfalarla tutmuyor olabilir`);
@@ -290,7 +292,7 @@ test('kırmızı: BEKLEYEN_SKILL elle sözlüğe dönerse (e4ec8c80 hâli) durur
   assert.deepEqual(sabit_sorunlari({ k: t }), ['k: BEKLEYEN_SKILL = {']);
 });
 
-test('kırmızı: kart sayısı sayfada kayarsa (511 → 512, 508 → 509) ya da envanterde bitmiş alanın kaydı artarsa durur', () => {
+test('kırmızı: kart sayısı sayfada kayarsa (511 → 512, 508 → 509) ya da envanterde bitmiş alanın kaydı artarsa durur', { skip: OLCUM_YOK }, () => {
   const d = bozuk(A('yatirimci.html'), `${B.icerikli}'i içerikli`, `${B.icerikli + 1}'i içerikli`);
   const s = sayi_sorunlari(bozuk(A('index.html'), `${B.kart_bitmis} kaynak kaydı`, `${B.kart_bitmis + 1} kaynak kaydı`), ENV)
     .concat(sayi_sorunlari(d, ENV));

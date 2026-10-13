@@ -5,6 +5,8 @@
 // (3) robot/kalici.py yayın adı + metni · (4) üretici ve sayfalarda musteriYok 0 · (5) kapı: tablo dışı "müşteri" BASILMADI,
 // patronun müşterisi geçer, iş ortağı "iş ortağı"na döner.
 import { test } from 'node:test';
+import { diskYok } from './_ortam.mjs';
+const OLCUM_YOK = diskYok();   // CI'da ölçüm kökü yoksa ölçüme bağlı testler sebebiyle atlanır; yerelde kök yoksa KIRMIZI
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync, mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -84,7 +86,7 @@ print(json.dumps(out, ensure_ascii=False))`);
 // #161 denetçisi bulgu B: kapının kendisi (kur_cerceve.musteri_adimi) kilitli değildi. Kopyada koşar (depoya yazmaz):
 // yeşil kopya BASILMADI 0 · sitemap sayfasına ve randevu.html'e (sitemap dışı, kur_cerceve'nin kendi sayfası) tablo dışı
 // "müşteri" eklenince ikisi de BASILMADI.
-test('6 · kapı (kur_cerceve.musteri_adimi) kopyada: yeşil geçer · tablo dışı "müşteri" BASILMADI (sitemap + randevu)', () => {
+test('6 · kapı (kur_cerceve.musteri_adimi) kopyada: yeşil geçer · tablo dışı "müşteri" BASILMADI (sitemap + randevu)', { skip: OLCUM_YOK }, () => {
   const kopya = (ek) => {
     const t = mkdtempSync(path.join(os.tmpdir(), 'ka23-'));
     const ls = spawnSync('git', ['ls-files', '*.html', 'sitemap.xml'], { cwd: KOK, encoding: 'utf8' }).stdout.split('\n').filter(Boolean)
