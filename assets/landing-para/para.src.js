@@ -100,6 +100,8 @@ kontrol.minDistance = 12;
 kontrol.maxDistance = 420;
 kontrol.enabled = false;
 tuval.style.touchAction = 'pan-y'; // OrbitControls 'none' yazar; dikey kaydırma sayfanındır (dalış çubuğu)
+// tek parmak sayfayı kaydırır (sondayken bile fabrikayı devirmesin: video incelemesinde uçta ek kaydırma kamerayı yatırıyordu); iki parmak yakınlaştır/kaydır
+kontrol.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_PAN };
 
 function dokuYaz(w, h, ciz) {
   const c = document.createElement('canvas');
