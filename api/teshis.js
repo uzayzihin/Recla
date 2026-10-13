@@ -23,7 +23,7 @@
 // =============================================================================
 
 const N8N_ZAMAN_ASIMI_MS = 8000;      // Vercel varsayılan süre 10 sn; pay bırakılır
-const EN_BUYUK_GOVDE = 8 * 1024;      // form 4 alan; 8 KB'ı aşan gövde form değildir
+const EN_BUYUK_GOVDE = 8 * 1024;      // form en çok 13 alan; 8 KB'ı aşan gövde form değildir
 const HIZ_PENCERESI_MS = 10 * 60 * 1000;
 const HIZ_ESIGI = 6;                  // 10 dakikada IP başına en fazla 6 gönderim
 const hizSayaci = new Map();          // örnek (instance) başına, en iyi çaba
@@ -108,6 +108,56 @@ function dogrula(govde) {
   };
 }
 
+// ── Form sürüm 2 (S3 huni iskeleti §2a · onarım fişi 13 Eki: K12 e-posta zorunlu · 3 soru · rıza) ──
+// 4 adımlı teşhis TALEBİ formu: (1) sektör (2) darboğaz (3) ekip (4) ad · soyad · e-posta · telefon ·
+// işletme · şehir · site adresi ya da "Sitem yok" · rıza. Kaynak İzi: FDoOKmmI ASR:124 "Then we need their
+// first and last name and email." · QQgT5OU0 ASR:121 "So they specify the industry, the bottleneck, and the
+// business size." · DKS §AY-ek (site adresi + "Sitem yok"). Sürüm 1 (bugünkü tek adımlı form) DEĞİŞMEDİ:
+// `form_surum` yoksa eski kurallar geçer, böylece yeni form yayına girene dek canlı form kırılmaz.
+// Site adresi alanının adı `site_adresi`: `website` ve `web` BAL KÜPÜ adları (aşağıda), gerçek alan olamaz.
+// siteNormalle: #173'ün tanımı (yukarıda, tek tanım; 22da735c).
+
+function evet(v) { return v === true || v === 'true' || v === 'on' || v === 1; }
+
+function dogrula2(govde) {
+  const g = govde && typeof govde === 'object' ? govde : {};
+  const hatalar = {};
+  const ad = metin(g.ad, 80);
+  const soyad = metin(g.soyad, 80);
+  const eposta = epostaNormalle(g.eposta);
+  const telefon = telefonNormalle(g.telefon);
+  const isletme = metin(g.isletme, 120);
+  const sehir = metin(g.sehir, 80);
+  const sektor = metin(g.sektor, 120);
+  const darbogaz = metin(g.darbogaz, 120);
+  const ekip = metin(g.ekip, 120);
+  const sitem_yok = evet(g.sitem_yok);
+  const site_adresi = sitem_yok ? '' : siteNormalle(g.site_adresi);
+  const riza = evet(g.riza);
+
+  if (ad.length < 2 || !/\p{L}/u.test(ad)) hatalar.ad = 'Adını yaz.';
+  if (soyad.length < 2 || !/\p{L}/u.test(soyad)) hatalar.soyad = 'Soyadını yaz.';
+  if (!eposta) hatalar.eposta = eposta === '' ? 'E-posta adresini yaz.' : 'E-posta adresi tanınmadı.';
+  if (!telefon) hatalar.telefon = 'Telefon numarası tanınmadı. Örnek: 0535 207 26 06';
+  if (isletme.length < 2 || !/[\p{L}\p{N}]/u.test(isletme)) hatalar.isletme = 'İşletmenin adını yaz.';
+  if (sehir.length < 2 || !/\p{L}/u.test(sehir)) hatalar.sehir = 'Şehri yaz.';
+  if (!sektor) hatalar.sektor = 'Sektörü seç.';
+  if (!darbogaz) hatalar.darbogaz = 'Seni en çok tıkayan yeri seç.';
+  if (!ekip) hatalar.ekip = 'Ekip büyüklüğünü seç.';
+  if (site_adresi === null) hatalar.site_adresi = 'Site adresi tanınmadı.';
+  else if (!sitem_yok && !site_adresi) hatalar.site_adresi = 'Site adresini yaz ya da "Sitem yok"u işaretle.';
+  if (!riza) hatalar.riza = 'Devam etmek için onay kutusunu işaretle.';
+
+  return {
+    ok: Object.keys(hatalar).length === 0,
+    hatalar,
+    veri: {
+      form_surum: 2, ad, soyad, eposta: eposta || '', telefon, isletme, sehir, sektor, darbogaz, ekip,
+      site_adresi: site_adresi || '', sitem_yok, iys_eposta: evet(g.iys_eposta) && !!eposta,
+    },
+  };
+}
+
 function yanit(res, kod, govde) {
   res.statusCode = kod;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -177,7 +227,8 @@ async function handler(req, res) {
   const ip = ipAl(req);
   if (hizAsildiMi(ip)) return yanit(res, 429, { ok: false, reason: 'rate' });
 
-  const d = dogrula(govde);
+  const surum2 = govde.form_surum === 2 || govde.form_surum === '2';
+  const d = surum2 ? dogrula2(govde) : dogrula(govde);
   if (!d.ok) return yanit(res, 400, { ok: false, reason: 'validation', hatalar: d.hatalar });
 
   const url = process.env.N8N_WEBHOOK_URL;
@@ -185,6 +236,13 @@ async function handler(req, res) {
   if (!url || !gizli) {
     // Kapalı arıza: yapılandırma yoksa form sessizce "alındı" DEMEZ (CLAUDE.md §3).
     console.error('teshis: yapılandırma eksik', { N8N_WEBHOOK_URL: !!url, TESHIS_WEBHOOK_SECRET: !!gizli });
+    return yanit(res, 500, { ok: false, reason: 'config' });
+  }
+  // Rıza metninin sürüm adı SUNUCU sabitidir, istemciden gelmez (0087 aydinlatma_surumu deseni). Metin
+  // [RESMİ] belge fişinden; sürüm tanımlı değilse sürüm 2 formu kapalı arızayla durur (rızasız kayıt yok).
+  const riza_surumu = metin(process.env.TESHIS_RIZA_SURUMU, 80);
+  if (surum2 && !riza_surumu) {
+    console.error('teshis: TESHIS_RIZA_SURUMU tanımsız; sürüm 2 formu kayıt açmaz');
     return yanit(res, 500, { ok: false, reason: 'config' });
   }
   const booking_url = metin(process.env.CAL_BOOKING_URL, 300) || null;
@@ -200,8 +258,11 @@ async function handler(req, res) {
       // Formun bulunduğu sayfa. F1'den sonra form kökte (`/`), `/teshis` oraya 308 ile döner;
       // üretici `kaynak` alanında gerçek adresi gönderiyor, yoksa kök varsayılır.
       page: metin(govde.kaynak, 300) || 'https://recla.app/',
+      olay_yer: /^[a-z][a-z0-9_]{0,39}$/.test(String(govde.olay_yer || '')) ? govde.olay_yer : '',
     },
   };
+
+  if (surum2) yuk.riza = { verildi: true, zaman: yuk.meta.submitted_at, surum: riza_surumu };
 
   const ctrl = new AbortController();
   const zamanlayici = setTimeout(() => ctrl.abort(), N8N_ZAMAN_ASIMI_MS);
@@ -251,5 +312,6 @@ module.exports = handler;
 module.exports.telefonNormalle = telefonNormalle;
 module.exports.epostaNormalle = epostaNormalle;
 module.exports.dogrula = dogrula;
+module.exports.dogrula2 = dogrula2;
 module.exports.siteNormalle = siteNormalle;
 module.exports.govdeyiOku = govdeyiOku;
