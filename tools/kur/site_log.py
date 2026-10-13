@@ -181,6 +181,32 @@ def cip_numarala(h):
     return h[:i] + govde + h[j:]
 
 
+def ld_esitle(h):
+    """JSON-LD sayfa adı = sayfanın <title>'ı; yol izinin son adı = başlığın ilk bölümü (DKS §AW, 13 Eki). Sayı başlıktan (günlük/envanter)
+    gelir; bas_r'nin sayı eşlemesi data-kaynak öznitelikli bloğu yakalamıyordu → günlüklerin JSON-LD'si bayattı (musteri-bulma "4 koşu" ·
+    site "361" · organizasyon "204"). Blok biçimi korunur (ka22_seo._dok)."""
+    import json as _json, html as _html, ka22_seo as _S
+    t = re.search(r"<title>(.*?)</title>", h, re.S)
+    if not t:
+        return h
+    ad = _html.unescape(t.group(1).strip()); kirinti = ad.split(" · ")[0]
+    def bir(m):
+        try:
+            d = _json.loads(m.group(2))
+        except ValueError:
+            return m.group(0)
+        def gez(x):
+            if isinstance(x, list):
+                for y in x: gez(y)
+            elif isinstance(x, dict):
+                if x.get("@type") == "WebPage" and "name" in x: x["name"] = ad
+                if x.get("@type") == "ListItem" and x.get("position") == 3 and "name" in x: x["name"] = kirinti
+                for v in x.values(): gez(v)
+        gez(d)
+        return m.group(1) + _S._dok(d, m.group(2)) + m.group(3)
+    return re.sub(r'(<script type="application/ld\+json"[^>]*>)(.*?)(</script>)', bir, h, flags=re.S)
+
+
 def sayfa(rol):
     rel = "robots/%s/log/index.html" % rol
     L = (KOK / rel).read_text(encoding="utf-8")
@@ -244,6 +270,7 @@ def sayfa(rol):
         h = re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', lambda m: m.group(1) + sayi_uygula(m.group(2), harita, True) + m.group(3), h, flags=re.S)
         return h
     yeni = bas_r(yeni)
+    yeni = ld_esitle(yeni)
     h1k = re.search(r'<h1 class="m-n-h1">.*?data-i18n="([^"]+)"', yeni, re.S)
     if h1k:
         for d in (tr, en):

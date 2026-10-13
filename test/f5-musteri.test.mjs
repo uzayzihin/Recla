@@ -23,7 +23,7 @@ test('1 · F5: patronun müşterisi "müşteri" kalır; iş ortağı ve aday dal
 print(json.dumps([K.donustur(t)[0] for t in ["On beş dakikalık müşteri kaçağı teşhisini al", "Gelen müşteriyi takip eden robot",
   "Henüz ölçülmüş müşteri sonucu yok.", "İlk müşterimi nasıl bulurum?", "Müşteri bulma robotu", "müşterinin soracağı soruları"]], ensure_ascii=False))`);
   assert.deepEqual(o, ['On beş dakikalık müşteri kaçağı teşhisini al', 'Gelen müşteriyi takip eden robot',
-    'Henüz ölçülmüş iş ortağı sonucu yok.', 'İlk iş ortağımı nasıl bulurum?', 'Aday bulma robotu', 'müşterinin soracağı soruları']);
+    'Henüz ölçülmüş iş ortağı sonucu yok.', 'İlk iş ortağımı nasıl bulurum?', 'Müşteri bulma robotu', 'müşterinin soracağı soruları']);
 });
 
 test('2 · yayındaki dosyalarda "alıcı" artığı 0 (alici_geri --say)', () => {
@@ -47,8 +47,8 @@ test('4 · kur_portal son katmanı (basımsız) · Recla\'nın aday robotu adı 
   const o = py(`import alici_geri as A
 print(json.dumps(A.cevir("<p>kurumsal alıcının dili</p>")[0]))`);
   assert.equal(o, '<p>kurumsal müşterinin dili</p>');
-  for (const f of ['tools/kur/kur_hareket.py', 'tools/kur/kur_ortak.py']) assert.ok(oku(f).includes('"musteri-bulma": ("aday bulma robotu"'), f);
-  assert.ok(!/"musteri-bulma": \["(?:müşteri|alıcı) bulma robotu"/.test(oku('robots/index.html')), 'robots ad sözlüğü aday değil');
+  for (const f of ['tools/kur/kur_hareket.py', 'tools/kur/kur_ortak.py']) assert.ok(oku(f).includes('"musteri-bulma": ("müşteri bulma robotu"'), f);   // DKS §AW: tek ad
+  assert.ok(oku('robots/index.html').includes('"musteri-bulma": ["müşteri bulma robotu"'), 'robots ad sözlüğü tek ad değil');
   const s = py(`import pathlib, ka22_cumle as C
 bad = []
 for p in sorted(pathlib.Path("_dil").glob("*.js")):

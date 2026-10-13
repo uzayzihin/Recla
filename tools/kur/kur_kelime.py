@@ -61,6 +61,7 @@ ALICI_ON = re.compile(r"^(gelen|arayan|bekleyen|kaçan|kaçırılan|dolduran|ilg
 #   ödememişse … aday»). "müşteri bulma/bulan/bulmak…" → "aday bulma…"; "müşteriler bulmak" → "adaylar bulmak". İyelikli biçim ("ilk müşterimi
 #   bulurum") ödeyen ilk iş ortağını anlatır, değişmez.
 ADAY_ARKA = re.compile(r"^bul", re.I)
+ROBOT_AD = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])[Mm]üşteri bulma robot[a-zçğıöşü]*")   # DKS §AW: robotun adı, aday kuralının dışında
 ADAY_EK = {"": "aday", "ler": "adaylar"}
 ALICI_IYELIK = re.compile(r"^(işletmenin|firmanın|markanın|salonun|kliniğin)$", re.I)   # "işletmenin müşterisi" = alıcı ("Recla'nın kendi müşterisi" = iş ortağı)
 # Gözle denetlenen özel ifadeler (önce uygulanır; birebir).
@@ -303,6 +304,8 @@ def donustur(metin, ad="sayfa"):
                 metin = metin.replace(k, sar[0] + "\x00A%d\x00" % (len(alinti) - 1) + sar[1])
     for i, d in enumerate(DIS_AD):
         metin = metin.replace(d, "\x00D%d\x00" % i)
+    # DKS §AW (13 Eki): robotun TEK adı "Müşteri bulma robotu" (patronun müşterisini bulur; KA23 izinli) — ad korunur, aday kuralı yalnız cümlede
+    metin = ROBOT_AD.sub(sakla, metin)
     for e, y in OZEL:
         say["ortak" if "ortağı" in y else "aday"] += metin.count(e)
         metin = metin.replace(e, y)
@@ -459,7 +462,7 @@ def sina():
         ("Gelen müşteriyi takip eden robot", "Gelen müşteriyi takip eden robot"),
         ("İlk müşterimi nasıl bulurum?", "İlk iş ortağımı nasıl bulurum?"),
         ("Henüz ölçülmüş müşteri sonucu yok.", "Henüz ölçülmüş iş ortağı sonucu yok."),
-        ("Müşteri bulma robotu", "Aday bulma robotu"),
+        ("Müşteri bulma robotu", "Müşteri bulma robotu"),   # DKS §AW: robotun tek adı
         ("yapay zeka ile müşteri bulma", "yapay zeka ile aday bulma"),
         ("müşteriler bulmak için", "adaylar bulmak için"),
         ("ilk müşterimi bulurum", "ilk iş ortağımı bulurum"),
@@ -479,7 +482,7 @@ def sina():
         ("Yapay zekâ asistanı müşterilerimi arayıp randevu verebilir mi", "Yapay zekâ asistanı müşterilerimi arayıp randevu verebilir mi"),
         ("üye işletmelerinize müşteri getirmek için", "üye işletmelerinize müşteri getirmek için"),
         ("- [Müşteri bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Müşteri bulma robotunun koşuları.",
-         "- [Aday bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Aday bulma robotunun koşuları."),
+         "- [Müşteri bulma robotunun kaydı](https://recla.app/robots/musteri-bulma/log): Müşteri bulma robotunun koşuları."),
     ]
     SORGU.add("ile müşteri bulan şirket")
     yesil.append(("<td>ile müşteri bulan şirket</td>", "<td>ile müşteri bulan şirket</td>"))

@@ -1084,7 +1084,7 @@ def _sayilar(ad, m, v):
         # #74 × #78 (27 Eyl): #78'in "vakası yazılmış" eki açıklamayı 172 karaktere çıkarıyordu; #74 uzunluk kapısı 150-160.
         desc = ("Recla'nın kurulum robotunun %d koşusunun tamamı, en yenisi üstte: saat ve iş türü. İş ortağı adı basılmaz; vakası yazılan teşhis anonim vakasına bağlanır." % n)
     else:
-        ne = S("Aday bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
+        ne = S("Müşteri bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
                "The customer-finding robot searches for businesses that fit the target description and checks their contact details. This page lists every run.") + " " + k("SJ9l98kf")
         sayi = (rozet(m, "%d koşu" % n, "%d runs" % n, olcum=True)
                 + "<span>" + S("%d koşunun tarihi kayıtta" % sy["zamanli"] if sy["zamanli"] else "koşuların tarihi kayıtta yok",
@@ -1093,7 +1093,7 @@ def _sayilar(ad, m, v):
                    "This robot's records have no date field; the date is not guessed from file times, \"date not in the record\" is written instead. " + vekil[1], ("XJUqWH34", "UlyZHxIs")),
                   ("Bulunan adayların adı, iletişim bilgisi ve listesi bu sayfaya basılmaz; yalnız koşu sayısı basılır.",
                    "The names, contact details and list of prospects found are not printed here; only the number of runs is.", ("GsM5Mjkk",))]
-        desc = ("Recla'nın aday bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular; %d koşusu burada. Adayların adı basılmaz; tarih alanı yok." % n)
+        desc = ("Recla'nın müşteri bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular; %d koşusu burada. Adayların adı basılmaz; tarih alanı yok." % n)
     return h1, ne, sayi, notlar, desc
 
 
