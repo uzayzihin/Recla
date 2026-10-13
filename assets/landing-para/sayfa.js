@@ -30,19 +30,19 @@
   }
   uygula(new URLSearchParams(location.search).get("a")); window.lpAday = uygula;
 
-  // ---- uçlar: 0 beyin · 1 fabrika · 2 MONEY IN (sayfa sonu) ----
+  // ---- uçlar: 0 beyin · 1 MONEY IN halkası · 2 fabrika (sayfa sonu) ----
   var AZ = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function D() { return Math.max(0, document.documentElement.scrollHeight - innerHeight); }
   function hangi() { return Math.round(2 * scrollY / Math.max(1, D())); } // en yakın uç
-  // 2'den 0'a: hat boyunca geri sarmak yerine halkadan sapa, sapın üstünden beyne (para.js window.khDon); yoksa düz kaydırma
-  function git(n) { if (n === 0 && hangi() === 2 && window.khDon && window.khDon()) return; scrollTo({ top: D() * n / 2, behavior: AZ ? "auto" : "smooth" }); }
+  // ters yön de aynı kaydırma yolunu oynatır (fabrika → halka → beyin)
+  function git(n) { scrollTo({ top: D() * n / 2, behavior: AZ ? "auto" : "smooth" }); }
   window.khGit = git;
 
   // ---- menü: tek panel; açılırken bulunulan yanın renklerini alır (beyin → beyin renkleri, fabrika ve MONEY IN → fabrika renkleri) ----
   var m = document.getElementById("kh-menu"), p = document.getElementById("lp-panel"), kap = document.getElementById("kh-kapat");
   var dug = ["kh-menu-b", "kh-menu-f", "kh-menu-p"].map(function (i) { return document.getElementById(i); }), son = null;
   function menu(ac) {
-    if (ac) { var h = hangi(); m.className = h === 0 ? "kh-b" : "kh-f"; son = dug[h]; }
+    if (ac) { var h = hangi(); m.className = h === 0 ? "kh-b" : "kh-f"; son = dug[[0, 2, 1][h]]; }
     p.hidden = !ac; kap.hidden = !ac;
     dug.forEach(function (d) { d.setAttribute("aria-expanded", ac ? "true" : "false"); });
     K.style.overflow = ac ? "hidden" : "";
@@ -55,10 +55,10 @@
     a.addEventListener("click", function (e) { e.preventDefault(); menu(false); git(+a.dataset.uc); });
   });
   window.lpMenu = menu;
-  // ---- Recla logosu: bir sonraki uca (2'den sonra 0); yeni sekme/uzun basma için href="/" kalır ----
+  // ---- Recla logosu: bir sonraki uca (beyin → MONEY IN → fabrika → beyin); yeni sekme/uzun basma için href="/" kalır ----
   function logo(el, n) {
     if (!el) return;
     el.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); git(n); });
   }
-  logo($("#kh-b a.sb-marka"), 1); logo($(".kh-f a.marka"), 2); logo($("#kh-p a.sb-marka"), 0);
+  logo($("#kh-b a.sb-marka"), 1); logo($("#kh-p a.sb-marka"), 2); logo($(".kh-f a.marka"), 0);
 })();

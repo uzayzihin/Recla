@@ -164,7 +164,7 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
   const kamera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.004, 40);
   sahne.add(kamera);
   const U = {
-    olcek: uniform(1), olcekK: uniform(1), dpr: uniform(1), lin: uniform(0), kart: uniform(0), giris: uniform(azHareket ? 1 : 0), uzak: uniform(3.6), soluk: uniform(1), lobG: uniformArray(new Array(19).fill(0), 'float'),
+    olcek: uniform(1), olcekK: uniform(1), nSoluk: uniform(1), dpr: uniform(1), lin: uniform(0), kart: uniform(0), giris: uniform(azHareket ? 1 : 0), uzak: uniform(3.6), soluk: uniform(1), lobG: uniformArray(new Array(19).fill(0), 'float'),
   };
   // (1) beyin + robot nöron noktaları: tek örnekli çizim (Sprite + PointsNodeMaterial, piksel boyu)
   const nR = S.R.length / 3, n = S.N + nR;
@@ -199,7 +199,7 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
   const yakin = smoothstep(0.2, 1.1, derin); // dalış: kameraya yaklaşan noktalar iri leke olmadan söner
   const al = mix(float(0.4).add(g.mul(0.22)), float(1), robotMu);
   const enc = (v) => mix(v, pow(v.max(0), vec3(2.2)), U.lin); // ekran değeri → çıkış (lin=1: sRGB çıkış yolunda doğrusala)
-  mN.colorNode = vec4(enc(atC.xyz.mul(al).mul(sis).mul(float(0.6).add(kNode.mul(0.4))).mul(dus.mul(dus).mul(yakin).mul(U.soluk))), 1);
+  mN.colorNode = vec4(enc(atC.xyz.mul(al).mul(sis).mul(float(0.6).add(kNode.mul(0.4))).mul(dus.mul(dus).mul(yakin).mul(U.soluk).mul(U.nSoluk))), 1);
   mN.opacityNode = float(1);
   const noktalar = new THREE.Sprite(mN); noktalar.count = n; noktalar.frustumCulled = false;
   kok.add(noktalar);
@@ -286,7 +286,9 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
   const uzakTaban = () => (portre() ? 5.0 : 3.2);
   kam.uzak = kam.hUzak = uzakTaban();
   const dalis = { u: 0, goz0: new THREE.Vector3(), bak0: new THREE.Vector3() };
-  const T3 = new THREE.Vector3(), T4 = new THREE.Vector3();
+  const T3 = new THREE.Vector3(), T4 = new THREE.Vector3(), T5 = new THREE.Vector3(), T6 = new THREE.Vector3();
+  const yumu2 = (x) => x * x * (3 - 2 * x);
+  const halka = { hedef: null, a: 1, isikA: 1 }; // hedef: 24 × [ndcX, ndcY, px] (fabrika halkasının izdüşümü)
 
   function boyut(dpr) {
     U.dpr.value = dpr || Math.min(devicePixelRatio || 1, 2);
@@ -362,8 +364,10 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
     }
     while (canliKuyruk.length && canliKuyruk[0].zaman <= simdi) darbe(canliKuyruk.shift().o);
     if (canliKuyruk.length) is = true;
-    let nI = 0; const pp = [0, 0, 0];
-    const koy = (x, y, z, sz, cr, cg, cb, a) => { if (nI >= ISIK) return; const o = nI * 4; ar.iP[o] = x; ar.iP[o + 1] = y; ar.iP[o + 2] = z; ar.iP[o + 3] = sz; ar.iC[o] = cr; ar.iC[o + 1] = cg; ar.iC[o + 2] = cb; ar.iC[o + 3] = a; nI++; };
+    kameraKoy(); kamera.updateMatrixWorld(); // halka biçim değişimi kameranın bu karedeki yerine göre yapılır
+    noktalar.visible = U.nSoluk.value > 0.005; if (cizgi) cizgi.visible = noktalar.visible; // sönmüş 147 bin nokta çizilmez (WebKit'te dolum maliyeti)
+    let nI = 0, ka = halka.isikA; const pp = [0, 0, 0];
+    const koy = (x, y, z, sz, cr, cg, cb, a) => { if (nI >= ISIK) return; const o = nI * 4; ar.iP[o] = x; ar.iP[o + 1] = y; ar.iP[o + 2] = z; ar.iP[o + 3] = sz; ar.iC[o] = cr; ar.iC[o + 1] = cg; ar.iC[o + 2] = cb; ar.iC[o + 3] = a * ka; nI++; };
     for (let i = darbeler.length - 1; i >= 0; i--) {
       const d = darbeler[i], t = (simdi - d.t0) / d.sure;
       if (t < 0) { is = true; continue; }
@@ -387,12 +391,25 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
     });
     if (kapiNabiz > 0.002) { kapiNabiz *= Math.exp(-dt * 1.2); is = true; } else kapiNabiz = 0;
     for (let a = 0; a < 56; a++) { const aa = a / 56 * Math.PI * 2; koy(S.KAPI_P[0] + Math.cos(aa) * 0.3, S.KAPI_P[1], S.KAPI_P[2] + Math.sin(aa) * 0.3, 8 + 8 * kapiNabiz, 1, 0.82, 0.5, 0.6 + 0.4 * kapiNabiz); }
-    if (odulSatir > 0) koy(0, 0.05, 0, 90, ALTIN[0], ALTIN[1], ALTIN[2], 0.9);
-    else for (let b = 0; b < 24; b++) { const bb = b / 24 * Math.PI * 2; koy(Math.cos(bb) * 0.09, 0.05 + Math.sin(bb) * 0.09, 0, 4, ALTIN[0], ALTIN[1], ALTIN[2], 0.22); }
+    // MONEY IN çekirdeği (sahne.js: 24 noktalı halka; satır yoksa sönük 0,22, satır varsa yanar). Dalışta bu halka ekranda
+    // fabrikanın ufuktaki halkasının (aynı 24 nokta) izdüşümüne biçim değiştirir: eşleşmeli kesme
+    ka = 1;
+    const m = halka.hedef && dalis.u > 0 ? yumu2(Math.min(1, Math.max(0, (dalis.u - 0.12) / 0.5))) : 0;
+    if (odulSatir > 0 && m === 0) koy(0, 0.05, 0, 90, ALTIN[0], ALTIN[1], ALTIN[2], 0.9);
+    for (let b = 0; b < 24; b++) {
+      if (odulSatir > 0 && m === 0) break;
+      const bb = b / 24 * Math.PI * 2, hx = Math.cos(bb) * 0.09, hy = 0.05 + Math.sin(bb) * 0.09, al = (odulSatir > 0 ? 1 : 0.22) * halka.a;
+      if (m <= 0) { koy(hx, hy, 0, 4, ALTIN[0], ALTIN[1], ALTIN[2], al); continue; }
+      T5.set(hx, hy, 0); const dn = Math.max(1e-4, -T5.clone().applyMatrix4(kamera.matrixWorldInverse).z); T5.project(kamera);
+      const t = halka.hedef[b], ox = T5.z < 1 ? T5.x : t[0], oy = T5.z < 1 ? T5.y : t[1];
+      const nx = ox + (t[0] - ox) * m, ny = oy + (t[1] - oy) * m;
+      const px0 = 4 * U.olcek.value / dn, px = Math.min(128, px0) + (t[2] - Math.min(128, px0)) * m;
+      T6.set(nx, ny, 0.5).unproject(kamera).sub(kamera.position).normalize().multiplyScalar(0.05).add(kamera.position);
+      koy(T6.x, T6.y, T6.z, -(px * 0.05 / U.olcek.value), ALTIN[0], ALTIN[1], ALTIN[2], al); // eksi: boy tavanı yok (fabrika noktasıyla aynı piksel)
+    }
     isiklar.count = nI; iP.needsUpdate = true; iC.needsUpdate = true;
     iP.clearUpdateRanges(); iP.addUpdateRange(0, nI * 4); iC.clearUpdateRanges(); iC.addUpdateRange(0, nI * 4);
     hatA.value = 0.16 + 0.10 * Math.min(1, darbeler.length / 10);
-    kameraKoy();
     return is;
   }
   function tekrarBaslat() { if (!olaylar.length) return; oi = 0; tekrarBas = performance.now(); }
@@ -428,6 +445,7 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
     sahne, kamera, U, perdeA, dalis, boyut, adim, enYakin, surukle, yeniAnlik, kok, disKoy, disKamera, dinlenik, disMi: () => !!dis,
     odul: (n) => { odulSatir = n | 0; },
     hedefSec: (d) => { S.hedef = d; },
+    halka,
     kartSec: (d) => { kartDugum = d; U.kart.value = d ? 1 : 0; if (d) d.nabiz = 1; },
     girisBitti: () => giris >= 1,
     olcum: () => ({ nokta: n, isik: isiklar.count, darbe: darbeler.length, hedef: S.hedef && S.hedef.ad, toplam: S.toplam, sinif: SINIF_TR }),

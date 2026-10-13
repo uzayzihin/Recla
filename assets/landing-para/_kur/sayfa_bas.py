@@ -82,14 +82,14 @@ fAlt = tek(r'<footer class="alt">.*?</footer>', F)
 fDug = tek(r'<button type="button" class="lp-menu-d" id="lp-menu-d".*?</button>', F).replace('id="lp-menu-d"', 'id="kh-menu-f"')
 fKart = tek(r'<section id="kart".*?</section>', F)
 nav = tek(r'<nav id="lp-panel".*?</nav>', F)
-nav, n4 = re.subn(r'<ul class="lp-git">', '<ul class="lp-git"><li><a href="#beyin" data-uc="0">Recla Beyni</a></li><li><a href="#fabrika" data-uc="1">Recla Fabrikası</a></li><li><a href="#para" data-uc="2">MONEY IN</a></li>', nav)
+nav, n4 = re.subn(r'<ul class="lp-git">', '<ul class="lp-git"><li><a href="#beyin" data-uc="0">Recla Beyni</a></li><li><a href="#para" data-uc="1">MONEY IN</a></li><li><a href="#fabrika" data-uc="2">Recla Fabrikası</a></li>', nav)
 assert n4 == 1
 aday = tek(r'<script id="lp-aday" type="application/json">.*?</script>', F)
 hatVeri = tek(r'<script id="hat-veri" type="application/json">.*?</script>', F)
 meta = tek(r'<meta name="description"[^>]*>', B)
 
 SAYFA = '''<!doctype html>
-<html lang="tr" data-hal="beyin">
+<html lang="tr" data-hal="beyin" data-kip="beyin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -121,6 +121,12 @@ body{margin:0;background:#04060c}
 #kh-kapat{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:16px;z-index:9}
 /* MONEY IN ucu: beyin HUD'unun yapı taşları (sb-ust · sb-alt-blok · sb-satirlar · lp-cta); yeni metin yok */
 #kh-p{visibility:hidden;opacity:0;z-index:2}
+/* yükleme göstergesi: sahne hazır değilken ya da derleme bitmeden geçişe girilince (dönen ince halka, beyin renkleri) */
+#kh-yukle{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(92,158,255,.18);border-top-color:#5c9eff;
+  animation:kh-don 0.9s linear infinite;z-index:4;pointer-events:none;display:none}
+html:not([data-hazir]) #kh-yukle,html:not([data-derlendi]):not([data-kip=beyin])[data-hazir] #kh-yukle{display:block}
+@keyframes kh-don{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#kh-yukle{animation:none;border-color:rgba(92,158,255,.5)}}
 #kh-p .sb-hud{position:fixed}
 #kh-para .sb-i{border:1.5px solid var(--altin);background:transparent}
 #kh-para[data-yandi="1"] .sb-i{background:var(--altin);box-shadow:0 0 12px var(--altin)}
@@ -143,6 +149,7 @@ body{margin:0;background:#04060c}
 <button type="button" class="lp-menu-d" id="kh-kapat" hidden aria-label="Kapat"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
 ''' + nav + '''
 </div>
+<div id="kh-yukle" role="status" aria-label="Yükleniyor"></div>
 <div id="kh-yol" aria-hidden="true"><i class="kh-uc" style="top:0"></i><i class="kh-uc" style="top:150svh"></i><i class="kh-uc" style="top:300svh"></i></div>
 ''' + hatVeri + '\n' + aday + '''
 <script src="/assets/landing-para/sayfa.js"></script>
