@@ -160,6 +160,7 @@ function durumRenk(d, govde = false) {
 // ---------------- kurulum ----------------
 let DUNYA = null;
 const haleler = [];   // {m, i, x, y, z, s}
+const paraNokta = []; // MONEY IN halkası noktaları {x, y, z, s}
 let logoMesh = null, logoKonum = [];
 let nabizMesh = null;
 let secimHalka = null;
@@ -344,9 +345,13 @@ function kur(hat, logo) {
 
   // MONEY IN toplayıcı: gerçek ödeme olayı bağlı değil → ışık sönük (yalnız gerçek olayda yanar)
   const pz = D.para;
-  const kule = tek(new THREE.CylinderGeometry(3.2, 4.2, 5, 40, 1, false), LAMBERT, 0x24221f, pz.x, 2.5, pz.z - 2);
-  DUNYA.paraHalka = tek(new THREE.TorusGeometry(3.3, 0.14, 12, 64), DUZ, new THREE.Color(R.para).multiplyScalar(0.35), pz.x, 5.05, pz.z - 2, Math.PI / 2);
-  DUNYA.paraKule = kule;
+  // MONEY IN = beynin halkası: sahne.js'teki noktalı altın halkanın dili (ALTIN renk, eşit aralıklı nokta), büyük ölçekte; hat ucu halkanın ön kenarına iner
+  const HALKA = { n: 56, r: 7, x: pz.x, y: 0.6, z: pz.z - 3 };
+  const halka = ornek(G.duzlem, new THREE.MeshBasicMaterial({ color: 0xffffff, map: haleDoku, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), HALKA.n + 1);
+  for (let i = 0; i < HALKA.n; i++) { const a = i / HALKA.n * Math.PI * 2; paraNokta.push({ x: HALKA.x + Math.cos(a) * HALKA.r, y: HALKA.y, z: HALKA.z + Math.sin(a) * HALKA.r, s: 1.1 }); }
+  paraNokta.push({ x: HALKA.x, y: HALKA.y + 0.4, z: HALKA.z, s: 0 }); // çekirdek parıltısı: yalnız satır > 0 iken (boy 0 = yok)
+  halka.count = HALKA.n + 1; for (let i = 0; i <= HALKA.n; i++) halka.setColorAt(i, C.setRGB(0, 0, 0));
+  DUNYA.paraHalka = halka; DUNYA.HALKA = HALKA;
   const paraYazi = dokuYaz(512, 96, (g, w, h) => {
     g.fillStyle = 'rgba(232,140,110,.85)'; g.font = '700 64px -apple-system, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
     g.fillText('MONEY IN', w / 2, h / 2);
@@ -470,6 +475,10 @@ function panolar() {
     haleler.forEach((h, i) => { P.set(h.x, h.y, h.z); S.setScalar(h.s * o); M.compose(P, q, S); DUNYA.hale.setMatrixAt(i, M); });
     DUNYA.hale.instanceMatrix.needsUpdate = true;
   }
+  if (DUNYA.paraHalka) {
+    paraNokta.forEach((h, i) => { P.set(h.x, h.y, h.z); S.setScalar(h.s * o); M.compose(P, q, S); DUNYA.paraHalka.setMatrixAt(i, M); });
+    DUNYA.paraHalka.instanceMatrix.needsUpdate = true;
+  }
   if (logoMesh) {
     logoKonum.forEach((l, i) => { P.set(l.x, l.y + 0.24, l.z); S.set(1.5, 1.5, 1.5); M.compose(P, q, S); logoMesh.setMatrixAt(i, M); });
     logoMesh.instanceMatrix.needsUpdate = true;
@@ -531,6 +540,7 @@ function sec(k) {
 }
 
 // ---------------- döngü: kaydırma = dalış çubuğu (0 beyin · 1 fabrika) ----------------
+let ILv = 0; // görünen ilerleme: kaydırmayı yumuşak izler (snap oturması 0,4 sn'de bütün sahneyi atlatmasın)
 let KIP = 'beyin', B = null, BS = null, IL = 0, uygP = -1, isinma = false, PARA_SATIR = null;
 const ZEMIN_B = 0x04060c; // landing-beyin-kaymaz zemini (sahne.js temizleme rengi)
 const ZEMIN_RENK = new THREE.Color().setRGB(4 / 255, 6 / 255, 12 / 255, THREE.LinearSRGBColorSpace); // doğrudan yol: değer aynen
@@ -553,7 +563,7 @@ function fKamTazele() {
 }
 function fabrikaPozu(u) {
   if (AZ_HAREKET) { kamera.position.copy(fKam.son); kamera.lookAt(fKam.bak); DUNYA.parcalar.forEach((m) => { m.scale.y = 1; }); return; }
-  const fu = kenet((u - F_BAS) / (1 - F_BAS)), e = 1 - Math.pow(1 - fu, 3);
+  const fu = kenet((u - F_BAS) / (1 - F_BAS)), e = fu * fu * (3 - 2 * fu);
   kamera.position.lerpVectors(fKam.yakin, fKam.son, e);
   kamera.lookAt(fKam.bak);
   const yuk = kenet((u - F_BAS) / 0.45);
@@ -561,35 +571,64 @@ function fabrikaPozu(u) {
 }
 function hudYaz(u) {
   // ilk yarıda beyin yazıları söner, ikinci yarıda fabrika yazıları belirir (üst üste okunmaz)
-  const ob = 1 - kenet(u / 0.5), of = u <= 1 ? kenet((u - 0.5) / 0.5) : 1 - kenet((u - 1) / 0.5), op = kenet((u - 1.5) / 0.5);
+  // biri sönerken öteki görünür olur (bindirme 0,45–0,55 ve 1,45–1,55); hiçbir ilerlemede ekran yazısız kalmaz
+  // her ilerlemede bir HUD ≥ %50; ikisi yalnız 0,50–0,55 / 1,50–1,55 arasında, en çok %50'de üst üste (okunur kalır)
+  const ob = 1 - kenet((u - 0.45) / 0.1), of = u <= 1 ? kenet((u - 0.5) / 0.1) : 1 - kenet((u - 1.45) / 0.1), op = kenet((u - 1.5) / 0.1);
   hudB.style.opacity = String(ob); hudB.style.visibility = ob > 0 ? 'visible' : 'hidden';
   hudF.style.opacity = String(of); hudF.style.visibility = of > 0 ? 'visible' : 'hidden';
   hudP.style.opacity = String(op); hudP.style.visibility = op > 0 ? 'visible' : 'hidden';
   document.documentElement.dataset.hal = u < 0.5 ? 'beyin' : u < 1.5 ? 'fabrika' : 'para';
 }
-// fabrika → MONEY IN: bakış hattın önünden (SM) AI AUTOMATION'a, oradan ufuktaki toplayıcıya; kamera hattın üstünden alçalarak izler
-const yolK = { egri: null, ofBas: new THREE.Vector3(), ofOrta: new THREE.Vector3(0, 40, 62), ofSon: new THREE.Vector3(0, 9, 26), son: new THREE.Vector3(), bak: new THREE.Vector3() };
+// fabrika → MONEY IN: bakış hattın önünden (SM) AI AUTOMATION'a, oradan ufuktaki halkaya; kamera halkanın üstüne iner, sonra geri çekilir
+// ve beyin (fabrika dünyasında BO kat) halkanın üstünde belirir: sapın ucu halkanın merkezinde. Tek kadraj: beyin → sap → halka ← hat.
+const BO = 8; // beyin ölçeği (beyin birimi → fabrika birimi)
+const SAP_UCU = new THREE.Vector3(0, -1.0, -0.40); // sahne.js beyin sapının alt ucu (beyin birimi)
+const DONUS_Y = -1.32; // beyin, açılış kadrajındaki yandan görünüşüyle fabrika kamerasına döner
+const yolK = { egri: null, ofBas: new THREE.Vector3(), ofOrta: new THREE.Vector3(0, 40, 62), ofYakin: new THREE.Vector3(0, 17, 27), ofSon: new THREE.Vector3(0, 13, 46), halka: new THREE.Vector3(), bakSon: new THREE.Vector3(), simdiBak: null };
+function beyinYeri() {
+  const H = DUNYA.HALKA, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), DONUS_Y);
+  const ofs = SAP_UCU.clone().applyQuaternion(q).multiplyScalar(BO);
+  return { konum: new THREE.Vector3(H.x, H.y, H.z).sub(ofs), donus: DONUS_Y, olcek: BO };
+}
 function yolKur() {
-  const bo = DUNYA.bolge, pz = DUNYA.para;
-  const sm = new THREE.Vector3(0, 1, (bo.SM.zOn + bo.SM.zArka) / 2), aa = new THREE.Vector3(0, 1, (bo.AA.zOn + bo.AA.zArka) / 2), para = new THREE.Vector3(pz.x, 3, pz.z - 2);
-  yolK.egri = new THREE.CatmullRomCurve3([fKam.bak.clone(), sm, aa, para]);
+  const bo = DUNYA.bolge, H = DUNYA.HALKA;
+  const sm = new THREE.Vector3(0, 1, (bo.SM.zOn + bo.SM.zArka) / 2), aa = new THREE.Vector3(0, 1, (bo.AA.zOn + bo.AA.zArka) / 2);
+  yolK.halka.set(H.x, H.y, H.z);
+  yolK.egri = new THREE.CatmullRomCurve3([fKam.bak.clone(), sm, aa, yolK.halka.clone()]);
   yolK.ofBas.subVectors(fKam.son, fKam.bak);
-  yolK.son.copy(para).add(yolK.ofSon); yolK.bak.copy(para);
+  yolK.bakSon.set(H.x, H.y + BO * 0.85, H.z); // tek kadraj: halka altta, beyin üstte
 }
 const Y1 = new THREE.Vector3(), Y2 = new THREE.Vector3();
+const yumu = (x) => x * x * (3 - 2 * x);
 function yolPozu(v) {
   if (!yolK.egri) yolKur();
   if (AZ_HAREKET) v = v < 0.5 ? 0 : 1; // hareket azaltma: kamera uçması yok, yarıda tek kesme
-  const e = v * v * (3 - 2 * v);
-  yolK.egri.getPoint(e, Y1);
-  if (e < 0.5) Y2.lerpVectors(yolK.ofBas, yolK.ofOrta, e * 2); else Y2.lerpVectors(yolK.ofOrta, yolK.ofSon, e * 2 - 1);
+  if (v <= 0.75) { // hat boyunca halkaya
+    const w = v / 0.75, e = yumu(w);
+    yolK.egri.getPointAt(e, Y1);
+    if (e < 0.55) Y2.lerpVectors(yolK.ofBas, yolK.ofOrta, yumu(e / 0.55)); else Y2.lerpVectors(yolK.ofOrta, yolK.ofYakin, yumu((e - 0.55) / 0.45));
+  } else { // halkanın üstünden geri çekil, bakış beyne yükselir
+    const e = yumu((v - 0.75) / 0.25);
+    Y1.lerpVectors(yolK.halka, yolK.bakSon, e); Y2.lerpVectors(yolK.ofYakin, yolK.ofSon, e);
+  }
   kamera.position.copy(Y1).add(Y2); kamera.lookAt(Y1);
   DUNYA.parcalar.forEach((m) => { m.scale.y = 1; });
   yolK.simdiBak = Y1;
 }
+// beyin bu ilerlemeden sonra halkanın üstünde belirir
+const BEYIN_GEL = 1.72;
+function beyinBirlesik(U2) {
+  if (!B) return 0;
+  const a = AZ_HAREKET ? (U2 >= 1.5 ? 1 : 0) : kenet((U2 - BEYIN_GEL) / (2 - BEYIN_GEL));
+  if (a <= 0) { if (B.disMi()) B.disKoy(null); return 0; }
+  if (!B.disMi()) B.disKoy(beyinYeri());
+  B.dalis.u = 0; B.U.soluk.value = a; B.perdeA.value = 0;
+  return a;
+}
 function ilerlemeUygula(U2) {
   hudYaz(U2);
-  if (U2 > 1) { if (B) { B.dalis.u = 1; B.U.soluk.value = 0; B.perdeA.value = 0; } yolPozu(U2 - 1); return; }
+  if (U2 > 1) { if (B) { B.dalis.u = 1; B.U.soluk.value = 0; B.perdeA.value = 0; } yolPozu(U2 - 1); beyinBirlesik(U2); return; }
+  if (B && B.disMi()) B.disKoy(null);
   const u = U2;
   if (!B) return;
   if (AZ_HAREKET) { // hareket azaltma: dalış yok, iki son hâl arasında çapraz geçiş
@@ -599,7 +638,7 @@ function ilerlemeUygula(U2) {
     B.U.soluk.value = 1 - kenet((u - 0.45) / 0.25);
     B.perdeA.value = 1 - kenet((u - F_BAS) / 0.3);
   }
-  if (DUNYA && u > (AZ_HAREKET ? 0 : F_BAS)) fabrikaPozu(u);
+  if (DUNYA) fabrikaPozu(u); // F_BAS öncesi de yakın kadrajda bekler (fabrika belirdiği karede kamera sıçramaz)
 }
 function kipBelirle(u) {
   const yeni = u <= 0.001 ? 'beyin' : u < 0.999 ? 'gecis' : u <= 1.001 ? 'fabrika' : u < 1.999 ? 'yol' : 'para';
@@ -613,7 +652,7 @@ function kipBelirle(u) {
 // kaydırma → ilerleme
 const yol = document.getElementById('kh-yol');
 function olcuP() { const D = Math.max(1, document.documentElement.scrollHeight - innerHeight); return 2 * kenet(scrollY / D); }
-addEventListener('scroll', () => { IL = olcuP(); ciz(); }, { passive: true });
+addEventListener('scroll', () => { if (DONUS.aktif) return; IL = olcuP(); ciz(); }, { passive: true });
 
 // beyin etkileşimi (ilerleme 0): yatay sürükle döndür (dikey kaydırma sayfanındır) · dokun → robot kartı (dalış yok)
 let bSur = null;
@@ -634,6 +673,48 @@ function beyinDokun(e) {
 document.getElementById('sb-kart-kapat').addEventListener('click', () => { if (B) B.kartSec(null); kartKapat(); ciz(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && B) { B.kartSec(null); kartKapat(); ciz(); } });
 
+const DONUS = { aktif: false, olcum: [] };
+function donusBaslat() {
+  if (!B || DONUS.aktif) return false;
+  if (!B.disMi()) B.disKoy(beyinYeri());
+  B.kok.updateMatrixWorld(true);
+  const d = B.dinlenik(), m = B.kok.matrixWorld;
+  const sonGoz = d.goz.clone().applyMatrix4(m), sonBak = d.bak.clone().applyMatrix4(m);
+  const basBak = yolK.simdiBak ? yolK.simdiBak.clone() : yolK.bakSon.clone();
+  // ara nokta: sapın ortası (halka → sap → beyin)
+  const sap = new THREE.Vector3(0, -0.6, -0.33).applyMatrix4(m);
+  DONUS.aktif = true; DONUS.t0 = performance.now(); DONUS.sure = AZ_HAREKET ? 0 : 2200;
+  DONUS.basGoz = kamera.position.clone(); DONUS.basBak = basBak; DONUS.sonGoz = sonGoz; DONUS.sonBak = sonBak; DONUS.sap = sap;
+  DONUS.fov0 = kamera.fov; DONUS.fov1 = d.fov; DONUS.kare = [];
+  if (OLC) console.info('dönüş başladı');
+  ciz(); return true;
+}
+function donusAdim(t) {
+  const u = DONUS.sure ? kenet((t - DONUS.t0) / DONUS.sure) : 1, e = yumu(u);
+  DONUS.kare.push(t);
+  // bakış: halka → sap ortası → beyin merkezi; göz: geri-yukarıdan beynin açılış kadrajına
+  const b1 = new THREE.Vector3().lerpVectors(DONUS.basBak, DONUS.sap, kenet(e / 0.45));
+  const bak = e < 0.45 ? b1 : new THREE.Vector3().lerpVectors(DONUS.sap, DONUS.sonBak, yumu((e - 0.45) / 0.55));
+  const goz = new THREE.Vector3().lerpVectors(DONUS.basGoz, DONUS.sonGoz, e);
+  kamera.position.copy(goz); kamera.fov = DONUS.fov0 + (DONUS.fov1 - DONUS.fov0) * e; kamera.updateProjectionMatrix(); kamera.lookAt(bak);
+  yolK.simdiBak = bak;
+  B.U.soluk.value = 1; B.dalis.u = 0;
+  B.perdeA.value = kenet((u - 0.35) / 0.4); // fabrika ve halka sapın üstüne çıkarken söner
+  hudB.style.opacity = String(kenet((u - 0.6) / 0.4)); hudB.style.visibility = 'visible';
+  hudP.style.opacity = String(1 - kenet(u / 0.3)); hudP.style.visibility = u < 0.3 ? 'visible' : 'hidden';
+  hudF.style.opacity = '0'; hudF.style.visibility = 'hidden';
+  if (u >= 1) {
+    const k = DONUS.kare; let en = 0; for (let i = 1; i < k.length; i++) en = Math.max(en, k[i] - k[i - 1]);
+    DONUS.olcum.push({ sure_ms: Math.round(t - DONUS.t0), kare: k.length, fps: k.length > 1 ? Math.round((k.length - 1) / ((k[k.length - 1] - k[0]) / 1000) * 10) / 10 : 0, en_uzun_kare_ms: Math.round(en) });
+    DONUS.aktif = false;
+    kamera.fov = fovSec(innerWidth, innerHeight); kamera.updateProjectionMatrix();
+    B.disKoy(null); B.perdeA.value = 1;
+    IL = 0; ILv = 0; uygP = -1;
+    scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+window.khDon = () => donusBaslat();
+
 async function dongu() {
   if (!gorunur) { calisiyor = false; return; }
   calisiyor = true;
@@ -641,18 +722,29 @@ async function dongu() {
   const dt = Math.min(0.05, (t - son) / 1000);
   son = t;
   let hareket = false;
-  if (IL !== uygP) { kipBelirle(IL); ilerlemeUygula(IL); uygP = IL; hareket = true; }
+  if (DONUS.aktif) { donusAdim(t); hareket = true; }
+  else {
+    // yumuşak izleme + hız tavanı (saniyede 1,3 bölüm): snap 0,4 sn'de otursa da sahne en az ~0,8 sn'de akar
+    if (Math.abs(IL - ILv) > 0.0005 && !AZ_HAREKET) { const a = (IL - ILv) * (1 - Math.exp(-dt / 0.16)), tavan = 1.3 * Math.max(dt, 1 / 120); ILv += Math.max(-tavan, Math.min(tavan, a)); } else ILv = IL;
+    if (ILv !== uygP) { kipBelirle(ILv); ilerlemeUygula(ILv); uygP = ILv; hareket = true; }
+  }
   const fabrikaKip = KIP === 'fabrika';
   if (fabrikaKip && kontrol.enabled) kontrol.update();
   const akis = (fabrikaKip || KIP === 'yol' || KIP === 'para') && !AZ_HAREKET && !AKIS.durdu; // hat boyunca da yalnız gerçek son 60 dk
   if (akis) akisAdim(dt);
-  const beyinGor = B && (AZ_HAREKET ? IL < 1 : IL < 0.75);
-  const fabrikaGor = DUNYA && (!B || (AZ_HAREKET ? IL > 0 : IL > F_BAS) || isinma);
+  const birlesik = B && B.disMi();
+  const beyinGor = B && (birlesik || (AZ_HAREKET ? ILv < 1 : ILv < 0.75));
+  const fabrikaGor = DUNYA && (!B || (DONUS.aktif ? B.perdeA.value < 1 : (AZ_HAREKET ? ILv > 0 : ILv > F_BAS)) || isinma);
   let beyinIs = false;
-  if (beyinGor) beyinIs = B.adim(t, dt);
+  if (beyinGor) { beyinIs = B.adim(t, dt); if (birlesik) B.disKamera(kamera); }
   if (hareket || akis || ihtiyac || beyinIs) {
+    if (isinma && beyinGor) {
+      // ısınma: beyin sRGB çerçeve hedefine de bir kez çizilir (geçişin ilk karesinde boru hattı derlemesi takılmasın; WebKit'te 393 ms ölçüldü)
+      B.U.lin.value = 1; B.sahne.background = ZEMIN_RENK_S; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.autoClear = true;
+      renderer.render(B.sahne, B.kamera);
+    }
     if (fabrikaGor) {
-      const ku = kamera.position.distanceTo(fabrikaKip ? kontrol.target : IL > 1 && yolK.simdiBak ? yolK.simdiBak : fKam.bak);
+      const ku = kamera.position.distanceTo(fabrikaKip ? kontrol.target : (ILv > 1 || DONUS.aktif) && yolK.simdiBak ? yolK.simdiBak : fKam.bak);
       sahne.fog.near = ku * 0.85; sahne.fog.far = ku * 2.6;
       panolar();
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -663,7 +755,8 @@ async function dongu() {
       // sahne.js gibi: beyin ekran uzayında toplanır (çıkış kodlaması yok) → aynı renk ve yoğunluk
       // dinlenik beyin (ilerleme 0): kodlamasız doğrudan çizim, sahne.js ile aynı ekran uzayı toplamı.
       // geçişte fabrika ile aynı sRGB çerçeve hedefine bindirilir (doğrudan yol çok örnekli tamponu yükler, fabrikayı silerdi)
-      const ustune = fabrikaGor && !isinma, dogrudan = IL <= 0;
+      // doğrudan yol yalnız fabrika çizilmeyen karelerde (0'dan çıkarken parlaklık sıçraması olmasın: yol değişimi fabrika belirdiği karede)
+      const ustune = fabrikaGor && !isinma, dogrudan = !fabrikaGor || isinma;
       B.U.lin.value = dogrudan ? 0 : 1;
       B.sahne.background = ustune ? null : dogrudan ? ZEMIN_RENK : ZEMIN_RENK_S;
       renderer.outputColorSpace = dogrudan ? THREE.LinearSRGBColorSpace : THREE.SRGBColorSpace;
@@ -683,7 +776,7 @@ async function dongu() {
     kareler.push(t); kareSay++;
     if (kareler.length > 240) kareler.shift();
   }
-  if (hareket || akis || ihtiyac || beyinIs || (fabrikaKip && kontrol.enableDamping)) requestAnimationFrame(dongu);
+  if (hareket || akis || ihtiyac || beyinIs || DONUS.aktif || (fabrikaKip && kontrol.enableDamping)) requestAnimationFrame(dongu);
   else calisiyor = false;
 }
 
@@ -706,8 +799,13 @@ window.__sahne = {
   ekran: (id) => { const k = DUNYA.kalem.find((q) => q.id === id); const v = new THREE.Vector3(k.x, k.tepe / 2, k.z).project(kamera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; },
   sec: (id) => sec(DUNYA.kalem.find((k) => k.id === id) || null),
   kip: () => KIP,
-  p: () => IL,
-  para: () => { const c = new THREE.Color(); if (DUNYA && DUNYA.paraHalka) DUNYA.paraHalka.getColorAt(0, c); return { satir: PARA_SATIR, halka: '#' + c.getHexString(), yazi: document.getElementById('kh-para-y').textContent }; },
+  p: () => ILv,
+  hedefP: () => IL,
+  kam: () => kamera.position.toArray().map((x) => Math.round(x * 100) / 100),
+  bkam: () => (B ? B.kamera.position.toArray().map((x) => Math.round(x * 1000) / 1000) : null),
+  donusAktif: () => DONUS.aktif,
+  para: () => { const c = new THREE.Color(); if (DUNYA && DUNYA.paraHalka) DUNYA.paraHalka.getColorAt(0, c); return { satir: PARA_SATIR, halka_nokta: c.toArray().map((x) => Math.round(x * 100) / 100), cekirdek: paraNokta.length ? paraNokta[paraNokta.length - 1].s : null, yazi: document.getElementById('kh-para-y').textContent }; },
+  donus: () => DONUS.olcum,
   dugumEkran: () => (B ? BS.dugumler.map((d) => { const v = new THREE.Vector3(d.p[0], d.p[1], d.p[2]).project(B.kamera); return [d.ad, Math.round((v.x + 1) / 2 * innerWidth), Math.round((1 - v.y) / 2 * innerHeight)]; }) : null),
   aralik: () => OLCUM.aralik,
   aralikSifirla: () => { OLCUM.aralik.length = 0; },
@@ -763,7 +861,7 @@ function ayrintiAl() {
   if (!B) { kamera.position.copy(pozlar.son); kamera.lookAt(pozlar.bak); }
   // fabrika boru hatları beyin dönerken derlenir; bir kez görünmeden çizilir (doku yükleme kaydırmaya kalmasın)
   renderer.compileAsync(sahne, kamera).catch(() => {}).then(() => { IZ.derleme = Math.round(performance.now()); isinma = true; ciz(); });
-  IL = olcuP(); uygP = -1;
+  IL = olcuP(); ILv = IL; uygP = -1;
   son = performance.now();
   dongu();
   akisKur(anlik0); akisYaz(); ciz();
@@ -786,7 +884,13 @@ function paraYaz(od) {
   const el = document.getElementById('kh-para'), y = document.getElementById('kh-para-y');
   if (el) el.setAttribute('data-yandi', n > 0 ? '1' : '0');
   if (y) y.textContent = n == null ? '—' : n > 0 ? sayi(n) + ' satır' : '0 satır · ilk ödeme bekleniyor';
-  if (DUNYA && DUNYA.paraHalka) { DUNYA.paraHalka.setColorAt(0, C.set(R.para).multiplyScalar(n > 0 ? 1.6 : 0.35)); DUNYA.paraHalka.instanceColor.needsUpdate = true; }
+  if (DUNYA && DUNYA.paraHalka) {
+    // sahne.js kuralı: satır yoksa sönük halka (ALTIN × 0,22); satır varsa yanar (ALTIN tam) ve çekirdek parlar
+    const H = DUNYA.HALKA, k = n > 0 ? 1 : 0.22;
+    for (let i = 0; i < H.n; i++) DUNYA.paraHalka.setColorAt(i, C.setRGB(1.0 * k, 0.77 * k, 0.24 * k));
+    paraNokta[H.n].s = n > 0 ? 9 : 0; DUNYA.paraHalka.setColorAt(H.n, C.setRGB(n > 0 ? 0.9 : 0, n > 0 ? 0.69 : 0, n > 0 ? 0.22 : 0));
+    DUNYA.paraHalka.instanceColor.needsUpdate = true;
+  }
 }
 
 function ozetYaz(hat) {

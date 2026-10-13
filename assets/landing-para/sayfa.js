@@ -34,7 +34,8 @@
   var AZ = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function D() { return Math.max(0, document.documentElement.scrollHeight - innerHeight); }
   function hangi() { return Math.round(2 * scrollY / Math.max(1, D())); } // en yakın uç
-  function git(n) { scrollTo({ top: D() * n / 2, behavior: AZ ? "auto" : "smooth" }); }
+  // 2'den 0'a: hat boyunca geri sarmak yerine halkadan sapa, sapın üstünden beyne (para.js window.khDon); yoksa düz kaydırma
+  function git(n) { if (n === 0 && hangi() === 2 && window.khDon && window.khDon()) return; scrollTo({ top: D() * n / 2, behavior: AZ ? "auto" : "smooth" }); }
   window.khGit = git;
 
   // ---- menü: tek panel; açılırken bulunulan yanın renklerini alır (beyin → beyin renkleri, fabrika ve MONEY IN → fabrika renkleri) ----

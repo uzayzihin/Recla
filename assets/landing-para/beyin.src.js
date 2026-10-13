@@ -158,12 +158,13 @@ function egri(a, b, t, out) {
 
 // Sahne + kamera + her kare güncellemesi. Çizim dış döngüde: renderer.render(B.sahne, B.kamera)
 export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
-  let kartDugum = null;
+  let kartDugum = null, dis = null;
+  const kok = new THREE.Group(); // beyin gövdesi (noktalar · bağlar · ışıklar): MONEY IN ucunda fabrika dünyasına taşınır
   const sahne = new THREE.Scene();
   const kamera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.004, 40);
   sahne.add(kamera);
   const U = {
-    olcek: uniform(1), dpr: uniform(1), lin: uniform(0), kart: uniform(0), giris: uniform(azHareket ? 1 : 0), uzak: uniform(3.6), soluk: uniform(1), lobG: uniformArray(new Array(19).fill(0), 'float'),
+    olcek: uniform(1), olcekK: uniform(1), dpr: uniform(1), lin: uniform(0), kart: uniform(0), giris: uniform(azHareket ? 1 : 0), uzak: uniform(3.6), soluk: uniform(1), lobG: uniformArray(new Array(19).fill(0), 'float'),
   };
   // (1) beyin + robot nöron noktaları: tek örnekli çizim (Sprite + PointsNodeMaterial, piksel boyu)
   const nR = S.R.length / 3, n = S.N + nR;
@@ -185,7 +186,8 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
   const atC = instancedBufferAttribute(new THREE.InstancedBufferAttribute(aC, 4));
   const kNode = Fn(() => { const k = clamp(U.giris.sub(atS.w).div(0.5), 0, 1); return k.mul(k).mul(float(3).sub(k.mul(2))); })();
   const konum = mix(atS.xyz, atP.xyz, kNode);
-  const derin = modelViewMatrix.mul(vec4(konum, 1)).z.negate().max(0.001);
+  // olcekK: beyin fabrika dünyasına S kat büyütülüp konunca derinlik beyin birimine çevrilir (nokta boyu, sis, sönüm aynı kalır)
+  const derin = modelViewMatrix.mul(vec4(konum, 1)).z.negate().div(U.olcekK).max(0.001);
   const robotMu = atC.w;
   const g = U.lobG.element(atP.w.max(0).toInt());
   const mN = new THREE.PointsNodeMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: false });
@@ -200,7 +202,7 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
   mN.colorNode = vec4(enc(atC.xyz.mul(al).mul(sis).mul(float(0.6).add(kNode.mul(0.4))).mul(dus.mul(dus).mul(yakin).mul(U.soluk))), 1);
   mN.opacityNode = float(1);
   const noktalar = new THREE.Sprite(mN); noktalar.count = n; noktalar.frustumCulled = false;
-  sahne.add(noktalar);
+  kok.add(noktalar);
 
   // (2) bağ çizgileri: yalnız veride görülmüş düğüm→sınıf çiftleri
   const hv = []; const p = [0, 0, 0], p2 = [0, 0, 0], ADIM = 24;
@@ -222,7 +224,7 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
     mH.colorNode = vec4(enc(vec3(0.36, 0.62, 1.0).mul(THREE.TSL.attribute('aA', 'float').mul(hatA).mul(U.soluk))), 1);
     mH.opacityNode = float(1);
     cizgi = new THREE.LineSegments(gg, mH); cizgi.frustumCulled = false;
-    sahne.add(cizgi);
+    kok.add(cizgi);
   }
 
   // (3) ışıklar: gerçek satır darbeleri + düğüm haleleri + onay kapısı + MONEY IN (her kare CPU'dan)
@@ -232,7 +234,7 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
   const nP = instancedDynamicBufferAttribute(iP), nC = instancedDynamicBufferAttribute(iC);
   const mI = new THREE.PointsNodeMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: false });
   mI.positionNode = nP.xyz;
-  const dI = modelViewMatrix.mul(vec4(nP.xyz, 1)).z.negate().max(0.001);
+  const dI = modelViewMatrix.mul(vec4(nP.xyz, 1)).z.negate().div(U.olcekK).max(0.001);
   // boy < 0: dalış hedefi; tavan yok (kamera yaklaştıkça ekranı doldurur)
   const boyI = nP.w.abs().mul(U.olcek).mul(U.dpr).div(dI);
   mI.sizeNode = select(nP.w.lessThan(0), boyI.min(12000), clamp(boyI, 1, 128)).div(U.dpr);
@@ -240,7 +242,8 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
   mI.colorNode = vec4(enc(nC.xyz.mul(nC.w).mul(fI).mul(select(rr.greaterThan(1), float(0), float(1))).mul(U.soluk)), 1);
   mI.opacityNode = float(1);
   const isiklar = new THREE.Sprite(mI); isiklar.count = 0; isiklar.frustumCulled = false;
-  sahne.add(isiklar);
+  kok.add(isiklar);
+  sahne.add(kok);
 
   // (4) perde: fabrikanın üstüne bindirmede zemin rengi (geçişte fabrika açılırken incelir)
   const perdeA = uniform(1);
@@ -291,12 +294,33 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
     kamera.aspect = asp; kamera.fov = (asp < 0.8 ? 0.95 : 0.7) * 180 / Math.PI; kamera.updateProjectionMatrix();
     // sahne.js gl_PointSize: taban * min(W,H)*dpr/400*(1,9|1,1) / derinlik → three sizeNode piksel × dpr ile çarpar
     U.olcek.value = Math.min(W, H) / 400 * (asp < 0.8 ? 1.9 : 1.1);
-    const yuk = Math.tan(kamera.fov * Math.PI / 360) * 0.01 * 2.2;
-    perde.scale.set(yuk * asp, yuk, 1);
+    perdeKoy();
+  }
+  function perdeKoy() {
+    const d = Math.max(0.01, kamera.near * 1.5), yuk = Math.tan(kamera.fov * Math.PI / 360) * d * 1.1;
+    perde.position.z = -d; perde.scale.set(yuk * kamera.aspect, yuk, 1);
   }
   boyut();
 
+  // dış kamera (MONEY IN ucu): beyin, fabrika kamerasıyla aynı göz ve izdüşümden çizilir
+  function disKoy(d) {
+    dis = d;
+    if (!d) { kok.position.set(0, 0, 0); kok.rotation.set(0, 0, 0); kok.scale.setScalar(1); U.olcekK.value = 1; kamera.near = 0.004; kamera.far = 40; boyut(); return; }
+    kok.position.copy(d.konum); kok.rotation.set(0, d.donus, 0); kok.scale.setScalar(d.olcek); U.olcekK.value = d.olcek;
+  }
+  function disKamera(c) { // c: fabrika kamerası (PerspectiveCamera)
+    kamera.position.copy(c.position); kamera.quaternion.copy(c.quaternion);
+    kamera.fov = c.fov; kamera.aspect = c.aspect; kamera.near = c.near; kamera.far = c.far; kamera.updateProjectionMatrix(); perdeKoy();
+    U.uzak.value = kam.uzak;
+  }
+  // dinlenik açılış kadrajı (dalışsız), beyin yerel biriminde
+  function dinlenik() {
+    const { yaw, pitch, uzak } = kam;
+    return { goz: new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch) * uzak, 0.05 + Math.sin(pitch) * uzak, Math.cos(yaw) * Math.cos(pitch) * uzak),
+      bak: new THREE.Vector3(0, portre() ? 0.06 : -0.12, 0), fov: (innerWidth / Math.max(1, innerHeight) < 0.8 ? 0.95 : 0.7) * 180 / Math.PI };
+  }
   function kameraKoy() {
+    if (dis) return;
     const { yaw, pitch, uzak } = kam;
     const goz = T3.set(Math.sin(yaw) * Math.cos(pitch) * uzak, 0.05 + Math.sin(pitch) * uzak, Math.cos(yaw) * Math.cos(pitch) * uzak);
     const bak = T4.set(0, portre() ? 0.06 : -0.12, 0);
@@ -401,7 +425,7 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
     return true;
   }
   return {
-    sahne, kamera, U, perdeA, dalis, boyut, adim, enYakin, surukle, yeniAnlik,
+    sahne, kamera, U, perdeA, dalis, boyut, adim, enYakin, surukle, yeniAnlik, kok, disKoy, disKamera, dinlenik, disMi: () => !!dis,
     odul: (n) => { odulSatir = n | 0; },
     hedefSec: (d) => { S.hedef = d; },
     kartSec: (d) => { kartDugum = d; U.kart.value = d ? 1 : 0; if (d) d.nabiz = 1; },
