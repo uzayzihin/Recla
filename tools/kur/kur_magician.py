@@ -1237,7 +1237,9 @@ def govde_kunye(h, hedef, alt_html=None):   # alt_html: sayımda canlı tarafa a
 # kullanıcı kararı (8 Eki 08:4x · şef): teşhis ücretsiz ama önce /app üyeliği → sitede teşhise giden HER bağ (düğmeler + metin içi bağlar;
 # şef "teşhis tek kapıdan") K7 akışı /m/app?teshis=1'e (sondaki "/" yok: trailingSlash:false yönlendirmesi olmasın). Bağ metni aynı.
 # /m/teshis sayfası şimdilik kalır (içerik kaybı 0).
-TESHIS_HEDEF = "/m/app?teshis=1"
+# DKS §AX1 (13 Eki 2026, K81·3 · plan :2910 "hesap istenmez"): 8 Eki "önce üyelik" kararı DKS K81·3 ile ezildi → teşhise giden her bağ
+# /teshis opt-in formuna (hesapsız; form /api/teshis → n8n). /m/app?teshis=1 akışının "Google ile devam et" adımı gerçek oturum açmıyordu.
+TESHIS_HEDEF = "/teshis"
 # #6 (kullanıcı onayı 8 Eki "karar ve onerilerin iyi devam et · uzmanlari dinlicez" · SM kalem 6.1-6.2 · XJUqWH34 "credible proxies"):
 # ana sayfa hero altına anonim "önce" örneği (sayılar /m/calisan ölçümüyle birebir) + onaylı düğme; Recla Beyni SİLİNMEZ, bir bölüm aşağı iner.
 ONCE_ETIKET = "Adı gizli bir iş ortağı · önce"
@@ -1572,17 +1574,17 @@ def onayli_metin(h, hedef):
 # (a.m-dugme / a.pill, hedef /m/app?teshis=1) yeni metne. Öteki teşhis bağları ve gövde metinleri DEĞİŞMEZ (copy 0). TR sözlük değeri
 # de yeni metin (anahtar yalnız bu düğmelerde kullanılıyorsa; değilse DUR). EN değeri yazılmaz, eski kalır (kayıtta).
 DUGME_ESKI = "On beş dakikalık ücretsiz teşhisi al"
-DUGME_YENI = "İşletme profilini aç, ücretsiz teşhisi başlat"
+DUGME_YENI = "On beş dakikalık ücretsiz teşhisi al"   # DKS §AX3 (13 Eki): §Y düzeltildi, main'in onaylı A3 metni (8 Eki metni "İşletme profilini aç, …" düştü)
 # şef fişi #2 (kullanıcı 8 Eki ~12:3x "evet ilerle tum dediklerini de gelistir calistir" · 20261008-NISAN-DERIN/05-ILK10.md #2): aynı eylemin
 # tek adı → teşhise giden Türkçe düğme metinlerinin hepsi onaylı metne (7 "görünürlük teşhisi" sayfası dahil; hedef aynı ekran) + yetim
 # /m/teshis formunun gönder düğmesi. İngilizce sayfalardaki iki EN metin ("Open the customer-leak diagnosis form" · "Request the AI
 # visibility diagnosis") DEĞİŞMEZ: yeni metin yazılmaz (EN karşılık yok). Metin içi bağlar (sınıfsız) değişmez.
-DUGME_ESKILER = [DUGME_ESKI, "Alıcı kaçağı teşhisi formunu aç", "Yapay zekâ görünürlüğü teşhisini iste",
+DUGME_ESKILER = [DUGME_ESKI, "İşletme profilini aç, ücretsiz teşhisi başlat", "Alıcı kaçağı teşhisi formunu aç", "Yapay zekâ görünürlüğü teşhisini iste",
                  "On beş dakikalık alıcı kaçağı teşhisini al", "On beş dakikalık teşhis"]
 # kullanıcı onayı (8 Eki, şef aktarımı: "karar ve onerilerin iyi devam et · uzmanlari dinlicez") · SM kalem 8.6: İngilizce sayfalardaki
 # teşhis düğmeleri onaylı EN metne (375 px'te 1 satır, 323 px; SM ölçümü)
-DUGME_EN = "Open business profile, start free diagnosis"
-DUGME_EN_ESKILER = ["Open the customer-leak diagnosis form", "Request the AI visibility diagnosis"]
+DUGME_EN = "Get the free fifteen-minute diagnosis"   # DKS §AX3: A3'ün EN'i (main sözlüğü)
+DUGME_EN_ESKILER = ["Open the customer-leak diagnosis form", "Request the AI visibility diagnosis", "Open business profile, start free diagnosis"]
 
 
 def dugme_metin(h):

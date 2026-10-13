@@ -28,6 +28,9 @@ def teshis_formu(m,S,cta_tr,cta_en,takvim=""):
       '<label for="t-ad">'+S("Adın","Your name")+'</label><input id="t-ad" name="ad" type="text" required autocomplete="name" maxlength="80" enterkeyhint="next">'
       '<label for="t-tel">'+S("Telefonun","Your phone")+'</label><input id="t-tel" name="telefon" type="tel" required autocomplete="tel" inputmode="tel" maxlength="24" placeholder="05xx xxx xx xx" enterkeyhint="next">'
       '<label for="t-is">'+S("İşletmenin adı","Your business name")+'</label><input id="t-is" name="isletme" type="text" required autocomplete="organization" maxlength="120" enterkeyhint="next">'
+      # DKS §AY-ek AYe1 (13 Eki): web sitesi adresi ya da "Sitem yok" (metin DKS'nin birebir metni, aday; ad `web`/`website` bal küpünündür)
+      '<label for="t-site">'+S("Web sitenizin adresi","Your website address")+'</label><input id="t-site" name="site_adresi" type="text" required autocomplete="url" inputmode="url" maxlength="200" pattern="(https?:\\/\\/)?[^\\s\\/@]+\\.[^\\s\\/@]{2,}(\\/\\S*)?" enterkeyhint="next">'
+      '<label class="kutu"><input type="checkbox" name="sitem_yok" value="1"><span>'+S("Sitem yok","I don't have a website")+'</span></label>'
       '<label for="t-ep">'+S("E-posta (isteğe bağlı)","Email (optional)")+'</label><input id="t-ep" name="eposta" type="email" autocomplete="email" inputmode="email" maxlength="120" enterkeyhint="send">'
       '<div class="bal" aria-hidden="true"><label for="t-web">Web</label><input id="t-web" name="web" type="text" tabindex="-1" autocomplete="off"></div>'
       '<p class="aciklama kvkk">'+S("Ad, telefon ve işletme adın yalnız bu teşhis görüşmesi için işlenir; üçüncü kişiye satılmaz.","Your name, phone and business name are processed only for this diagnosis call; nothing is sold to third parties.")+' <a href="/kvkk">'+S("KVKK aydınlatma metni","Privacy notice (KVKK)")+'</a></p>'
@@ -72,7 +75,8 @@ FORM_JS = r"""(function(){
     if(ad.length<2||is.length<2){ mesaj(d.eksik,true); (ad.length<2?f.ad:f.isletme).focus(); return; }
     if(!TEL.test(tel)){ mesaj(d.tel,true); f.telefon.focus(); return; }
     if(ep&&!EP.test(ep)){ mesaj(d.eposta,true); f.eposta.focus(); return; }
-    var veri={ad:ad,telefon:tel,isletme:is,eposta:ep||null,iys_eposta:!!(kutu&&ep),dil:dil(),web:f.web.value,kaynak:location.href.split("#")[0]};
+    var yok=!!(f.sitem_yok&&f.sitem_yok.checked); if(f.site_adresi){ f.site_adresi.required=!yok; f.site_adresi.disabled=yok; if(!yok&&!f.site_adresi.reportValidity()) return; }
+    var veri={ad:ad,telefon:tel,isletme:is,eposta:ep||null,iys_eposta:!!(kutu&&ep),site_adresi:(f.site_adresi&&!yok)?f.site_adresi.value.trim():"",sitem_yok:yok,dil:dil(),web:f.web.value,kaynak:location.href.split("#")[0]};
     btn.disabled=true; mesaj(d.gonder,false);
     var ac=("AbortController" in window)?new AbortController():null; var zam=ac?setTimeout(function(){ ac.abort(); },15000):null;
     fetch("/api/teshis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(veri),signal:ac?ac.signal:undefined})
