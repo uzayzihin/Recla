@@ -51,12 +51,7 @@ tools/kur/*
 palet/
 pb/
 
-# KA22 · DKS §AS/§AT + denetçi #162 r4 (13 Eki 2026): /app kabuk prototipi ve kardeşleri (örnek veri: kurucu/iş ortağı adı, ders başlıkları)
-# yayın dışı. Vercel dosya sistemini rewrite'tan ÖNCE işler: app/index.html dağıtımda durdukça /app onu sunuyordu (önizleme recla-r5g62ai5w
-# ölçümü). Dosyalar depoda kalır (silme 0); kabuk kararı kullanıcıda, 757a293e gerçek girişe bağlayıp ayrı PR'da geri getirir.
-app/index.html
-app/runkeyboard/
-app/moduller/
-app/hesaplar/
-app/mentor/
-app/ekip/
+# KA22 · DKS §AS/§AT + denetçi #162 r4 (13 Eki 2026) → app/kabuk-gercek (13 Eki): /app kabuğu ve beş kardeşi artık GİRİŞLİ ve gerçek veriyle
+# yayında: <head>'de oturum kapısı (assets/app-oturum.js · RC_OTURUM.kapi) girişsizi ilk boyamadan önce /app/uygulama#/connect giriş ekranına
+# yollar; gömülü örnek veri 0 (test/app-kabuk-gercek · app-girissiz · app-yayin-rota). Prototip veri dosyası yayın dışı kalır (kurucunun site verisi).
+app/runkeyboard/veri.json

@@ -1,0 +1,38 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style id="kabuk-oturum-css">html[data-oturum="yok"] body{visibility:hidden}</style>
+<script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi();</script>
+<title>Yapay zekâda önerilme · Sistemler · Recla</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/magician-app.css"><link rel="stylesheet" href="/assets/m-app-focus.css"></head>
+<body class="f-govde"><!-- app/kabuk-gercek · site listesi patronun kendi geo_profiller kaydından (RLS) · rpc/geo_islerim · approvals geo_plan -->
+<div class="f-kabuk"><nav class="f-ray" aria-label="Sistemler"><div class="f-ray-marka">Recla</div><a class="f-ray-geri" href="/app#sistemler">‹ Sistemler</a><div class="f-ray-baslik">Kurulu sistemler</div><a class="adim acik" href="/m/app/sistem/focus"><span>◎</span>Yapay zekâda önerilme</a></nav>
+<div><header class="f-ust"><a class="f-geri-ok" href="/app#sistemler" aria-label="Sistemler">‹</a><span class="f-ust-baslik">Yapay zekâda önerilme</span><span class="f-ust-adim"></span></header>
+<main class="f-ana"><p class="f-ust-etiket">Sistemler</p><h1 class="f-h1">Yapay zekâda önerilme</h1>
+<p class="f-alt">Sitende her şeyi robotlar yapar; sen her adımda tek düğmeyle onay verirsin. Sitelerin:</p>
+<div class="f-siteler" data-siteler><p class="f-alt">Okunuyor…</p></div>
+<a class="f-site f-site-yeni" href="/m/app/sistem/focus/bagla"><span class="f-site-ad">+ Site ekle</span><span class="f-site-alt">alan adını yaz, robot siteni okusun</span></a>
+<p class="f-bolum">Kim ne yapar</p><div class="f-kart"><div class="f-satir"><span class="f-simge" aria-hidden="true">⚙</span><span class="f-ad">Otomatik<small>bağlantı sınama · teknik denetim · plan · Claude ölçümü · rapor</small></span><span class="f-durum ">Robot</span></div><div class="f-satir"><span class="f-simge" aria-hidden="true">✓</span><span class="f-ad">Senin onayın<small>profil · sorular · plan maddeleri · her yayın · sıklık</small></span><span class="f-durum ">Sen</span></div><div class="f-satir"><span class="f-simge" aria-hidden="true">✎</span><span class="f-ad">Recla ekibi<small>metnin son eli · elle ölçüm · görüşme</small></span><span class="f-durum ">Recla</span></div></div>
+<span class="f-iz">Kaynak İzi · XWobK9US :141</span></main></div></div>
+<script src="/assets/m-app-focus-veri.js"></script>
+<script>(function () {
+  'use strict';
+  var F = window.RC_FOCUS, e = F.e, yer = document.querySelector('[data-siteler]');
+  function bos() { yer.innerHTML = '<p class="f-alt">Henüz site yok</p>'; }
+  F.profiller('id,alan_adi,durum,dur').then(function (liste) {
+    if (!liste || !liste.length) { bos(); document.body.setAttribute('data-hazir', '1'); return; }
+    return Promise.all([
+      F.iste('rpc/geo_islerim', { p_limit: 200 }).catch(function (h) { F.uyar('işler', h); return []; }),
+      F.iste('approvals?select=alan:payload->>alan_adi&subject_type=eq.dis_eylem:geo_plan&status=eq.pending').catch(function (h) { F.uyar('onaylar', h); return []; })
+    ]).then(function (r) {
+      var son = {}, plan = {};
+      (r[0] || []).forEach(function (i) { if (!son[i.profil_id]) son[i.profil_id] = i; });
+      (r[1] || []).forEach(function (a) { if (a && a.alan) plan[a.alan] = 1; });
+      yer.innerHTML = liste.map(function (p) {
+        var is0 = son[p.id], durdu = p.dur || p.durum === 'durduruldu', bagli = p.durum === 'aktif' && !durdu;
+        var cip = durdu ? ['Durdu', 'eksik'] : bagli ? ['Bağlı', 'iyi'] : ['Bağlantı bekliyor', 'eksik'];
+        var kare = plan[p.alan_adi] ? '#3' : '#1', eylem = plan[p.alan_adi] ? 'Planı onayla ›' : bagli ? 'Adımlar ›' : 'Bağla ›';
+        return '<a class="f-site" href="' + e(F.adres('/kopru', p, kare)) + '"><span class="f-site-ust"><span class="f-site-ad">' + e(p.alan_adi) + '</span><span class="f-durum ' + cip[1] + '">' + cip[0] + '</span></span>' +
+          '<span class="f-site-alt">profil ' + e(p.durum) + ' · son tarama ' + e(is0 ? is0.durum : 'yok') + '</span><span class="f-site-eylem">' + eylem + '</span></a>';
+      }).join('');
+      document.body.setAttribute('data-hazir', '1');
+    });
+  }).catch(function (h) { F.uyar('yükleme', h); yer.innerHTML = '<div class="f-karar"><b>Okunamadı</b><span>Kayıtların şu an okunamadı. Biraz sonra yeniden dene.</span></div>'; document.body.setAttribute('data-hazir', 'hata'); });
+})();</script></body></html>

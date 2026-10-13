@@ -60,7 +60,7 @@ def yer(kimlik):
 def jetonlar():
     """PPB renk jetonları /app/hesaplar'dan (tek kaynak): :root (açık) · koyu medya · data-theme=dark üç blok."""
     s = (K / 'app/hesaplar/index.html').read_text(encoding='utf-8')
-    st = re.search(r'<style[^>]*>(.*?)</style>', s, re.S).group(1)
+    st = re.search(r'<style(?! id="kabuk-oturum-css")[^>]*>(.*?)</style>', s, re.S).group(1)   # app/kabuk-gercek: ilk blok oturum kapısının stili, atlanır
     m = re.search(r':root\{\n  --golge-rgb.*?\n:root\[data-theme="dark"\]\{.*?color-scheme:dark\}\n', st, re.S)
     if not m:
         sys.exit('kur_app_d1: DURDU · /app/hesaplar PPB jetonları bulunamadı')

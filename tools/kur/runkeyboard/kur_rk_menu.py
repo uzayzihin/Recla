@@ -50,7 +50,8 @@ def site_menu():
             out[i + 1:i + 1] = satir
         else:
             out += satir
-    return out
+    # app/kabuk-gercek (13 Eki): /app girişli patron yüzeyi; kurucunun zincir siteleri (iş ortağı adları) patronun menüsünde yok (DKS §AS · test/app-yayin-rota 2)
+    return [x for x in out if x[0] not in ('/zincir/cryptohighway', '/zincir/uzayzihin')]   # PCS (şirket) kalır: görünür ad kuralı
 
 
 def app_menu():
