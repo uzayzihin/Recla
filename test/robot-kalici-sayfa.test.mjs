@@ -60,7 +60,7 @@ test('18 kart × 6 alan; kart kümesi = kalici.json; her alanın kaynağı yanı
   }
 });
 
-test('/robots/<rol>/log 18/18: dosya var, sitemap\'te, tek h1; site ve satış günlüğünde kalıcı koşu bölümü', () => {
+test('/robots/<rol>/log 18/18: dosya var, sitemap\'te YOK (SWP K1), tek h1; site ve satış günlüğünde kalıcı koşu bölümü', () => {
   const sm = oku('sitemap.xml');
   for (const r of KALICI.robotlar) {
     const f = `robots/${r.yol}/log/index.html`;
@@ -69,7 +69,7 @@ test('/robots/<rol>/log 18/18: dosya var, sitemap\'te, tek h1; site ve satış g
     if (CEKILEN.has(r.yol)) {   // K10: dosya kalır, sitemap'te yok, noindex
       assert.ok(!sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap'te çekilen: ${f}`);
       assert.ok(d.includes('<meta name="robots" content="noindex">'), `${f}: noindex yok`);
-    } else assert.ok(sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap: ${f}`);
+    } else assert.ok(!sm.includes(`<loc>https://recla.app/robots/${r.yol}/log</loc>`), `sitemap'te log (SWP K1: log sayfaları sitemap'ten çıkar, scUvUjUp ASR:43): ${f}`);
     assert.equal((d.match(/<h1/g) || []).length, 1, f);
     assert.ok(d.includes('id="kalici-kosular"'), `${f}: kalıcı koşu bölümü yok`);
     assert.equal((d.match(/<details class="kkosu"/g) || []).length, r.kosu.toplam, `${f}: koşu sayısı`);

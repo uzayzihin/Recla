@@ -55,6 +55,11 @@ def _tarih(rel, h):
 _TIME = re.compile(r'(Son güncelleme:\s*<time datetime=")(\d{4}-\d\d-\d\d)(">)([^<]*)(</time>)')
 _DUZ = re.compile(r"(Son güncelleme:\s*)(\d{1,2} \S+ \d{4})(?=[<\n\"])")
 _DM = re.compile(r'("dateModified"\s*:\s*")(\d{4}-\d\d-\d\d)(")')
+# SWP #7 (13 Eki): EN sayfaların görünür tarihi de beyandır. Önce yalnız TR "Son güncelleme" sayılıyordu: 6 EN /cevap/ sayfasında
+#   "Last updated" ↔ dateModified ayrık kalıyor, kapı görmüyordu (kör yeşil).
+_TIME_EN = re.compile(r'(Last updated:\s*<time datetime=")(\d{4}-\d\d-\d\d)(">)([^<]*)(</time>)')
+# K1 (SWP 00-BIRLESIK-PLAN:203, scUvUjUp ASR:43 «And only mention here the pages you actually want to be discovered.»): robot günlükleri sitemap dışı.
+LOG_HARIC = re.compile(r"^robots/[^/]+/log/index\.html$")
 
 
 def beyanlar(h):
@@ -62,6 +67,7 @@ def beyanlar(h):
     import kur_ortak as O
     out = [("dateModified", m.group(2)) for m in _DM.finditer(h)]
     out += [("Son güncelleme", m.group(2)) for m in _TIME.finditer(h)]
+    out += [("Last updated", m.group(2)) for m in _TIME_EN.finditer(h)]
     for m in _DUZ.finditer(h):
         g = O.tarih_coz(m.group(2)); out.append(("Son güncelleme", g.isoformat() if g else None))
     return out
@@ -73,13 +79,31 @@ def tarih_yaz(h, gun):
     g = datetime.date.fromisoformat(gun); uzun = O.tarih_uzun(g)
     h = _DM.sub(lambda m: m.group(1) + gun + m.group(3), h)
     h = _TIME.sub(lambda m: m.group(1) + gun + m.group(3) + uzun + m.group(5), h)
+    h = _TIME_EN.sub(lambda m: m.group(1) + gun + m.group(3) + tarih_uzun_en(g) + m.group(5), h)
     return _DUZ.sub(lambda m: m.group(1) + uzun, h)
+
+
+def tarih_uzun_en(g):
+    import kur_ortak as O
+    return "%s %d, %d" % (O._AY_EN[g.month], g.day, g.year)
+
+
+def gorunur_tarih_ekle(rel, h, gun):
+    """SWP #7 (TBhS34km ASR:30, görünür son güncelleme): /cevap/ sayfasında görünür tarih yoksa </main> önüne tek satır eklenir.
+    Gün = sitemap lastmod (tek kaynak _tarih). Satır içerik sayılmaz (kur_ortak._TARIH_SATIR maskesi) → eklemek günü ilerletmez."""
+    import datetime, kur_ortak as O
+    if not rel.startswith("cevap/") or _TIME.search(h) or _TIME_EN.search(h) or _DUZ.search(h) or h.count("</main>") != 1:
+        return h
+    g = datetime.date.fromisoformat(gun)
+    en = bool(re.search(r'<html[^>]*\blang="en"', h))
+    satir = '<p class="r-guncel">%s: <time datetime="%s">%s</time></p>\n' % ("Last updated" if en else "Son güncelleme", gun, tarih_uzun_en(g) if en else O.tarih_uzun(g))
+    return h.replace("</main>", satir + "</main>", 1)
 
 
 def adresler():
     out = []
     for rel in subprocess.check_output(["git", "-C", str(KOK), "ls-files", "*.html"], text=True).split():
-        if rel.startswith(HARIC_DIZIN) or rel in HARIC or not (KOK / rel).is_file():
+        if rel.startswith(HARIC_DIZIN) or rel in HARIC or LOG_HARIC.match(rel) or not (KOK / rel).is_file():
             continue
         h = (KOK / rel).read_text(encoding="utf-8")
         loc = _kanonik(h)
@@ -172,7 +196,7 @@ def main():
         u = loc[len(SITE):].strip("/")
         rel = next((r for r in ([u + "/index.html", u + ".html"] if u else ["index.html"]) if (KOK / r).is_file()), None)
         if rel:
-            h0 = (KOK / rel).read_text(encoding="utf-8"); h1 = tarih_yaz(h0, lm)
+            h0 = (KOK / rel).read_text(encoding="utf-8"); h1 = tarih_yaz(gorunur_tarih_ekle(rel, h0, lm), lm)
             if h1 != h0: tarihli[rel] = h1
     _oku = pathlib.Path.read_text
     if not uygula and tarihli:   # denetle: yazılacak tarih beyanları sanki yazılmış gibi ölç (yazma 0)

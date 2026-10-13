@@ -134,14 +134,9 @@ export const KURUCU_BEKLIYOR = [
  {
   "no": "KB10",
   "test": "baslik-uzunlugu · başlık 50-60 · açıklama 150-160",
-  "terim": "/kaynak-izi açıklaması 131 · beş yeni robot günlüğü açıklaması 161-165",
+  "terim": "/kaynak-izi açıklaması 131 (beş robot günlüğü SWP K1 ile sitemap dışı, 13 Eki: listeden çıktı)",
   "copy": "C4 · C8",
   "sorun": [
-   "robots/kayit/log.html: açıklama",
-   "robots/kontrol/log.html: açıklama",
-   "robots/devir/log.html: açıklama",
-   "robots/musteri/log.html: açıklama",
-   "robots/altyapi/log.html: açıklama",
    "kaynak-izi.html: açıklama"
   ]
  },
