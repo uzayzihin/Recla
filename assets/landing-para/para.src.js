@@ -827,9 +827,9 @@ function ayrintiAl() {
   for (const m of DUNYA.parcalar) m.scale.y = AZ_HAREKET ? 1 : 0.02;
   if (!B) { kamera.position.copy(pozlar.son); kamera.lookAt(pozlar.bak); }
   // fabrika boru hatları beyin dönerken derlenir; bir kez görünmeden çizilir (doku yükleme kaydırmaya kalmasın)
-  renderer.compileAsync(sahne, kamera).catch(() => {}).then(() => { IZ.derleme = Math.round(performance.now()); isinma = true; ciz(); });
-  // WebKit'te compileAsync 3,5 sn'de dönmedi (ölçüldü): ısınma ilk kareden 300 ms sonra yine de çizilir
-  setTimeout(() => { if (!document.documentElement.dataset.derlendi) { isinma = true; ciz(); } }, 300);
+  // ısınma İLK karede, yükleme göstergesi görünürken: bütün boru hatları burada derlenir (compileAsync Chromium'da beyin dönerken
+  // 2,4 sn'lik donma yaptı, WebKit'te hiç dönmedi — ölçüldü). Beyin ilk kez göründüğünde artık hiçbir derleme beklemez.
+  isinma = true;
   IL = olcuP(); ILv = IL; uygP = -1;
   son = performance.now();
   dongu();
