@@ -3,7 +3,7 @@
 -- ============================================================================
 -- Karar: S3 huni iskeleti (Bilinc/orkestra/plan-anlik/20261011-S3-HUNI-ISKELETI.md) §2a alan listesi +
 -- §2b kayıt satırı · onarım fişi 13 Eki (K4 form → webhook → tablo · K12 e-posta zorunlu) · DKS §AY-ek
--- (site adresi + "Sitem yok").
+-- (site adresi + "Sitem yok") · DKS §BU4 (14 Eki): web sitesi yeni teklifte ZORUNLU DEĞİL (ikisi de boş olabilir).
 -- Kaynak İzi: tyFjpIeg ASR:84 "save that in our table so that we can track the contact requests" ·
 --   reNTvFS0 E:45 "every prospect goes into a tracker." · FDoOKmmI ASR:124 (ad + soyad + e-posta) ·
 --   QQgT5OU0 ASR:121 (sektör · darboğaz · ekip).
@@ -54,7 +54,6 @@ create table if not exists teshis_talepleri (
   arama_ozeti         text,                         -- huni adım 6b
   created_at          timestamptz not null default now(),
   updated_at          timestamptz not null default now(),
-  constraint site_ya_da_yok check (sitem_yok or site_adresi is not null),
   constraint sitem_yoksa_adres_yok check (not sitem_yok or site_adresi is null)
 );
 

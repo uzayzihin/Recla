@@ -59,8 +59,9 @@ test('3 · zorunlu alanlar: her biri tek tek eksikken yalnız o alan hata verir 
   }
 });
 
-test('4 · site adresi YA DA "Sitem yok": ikisi de yoksa hata, "Sitem yok" adresi yok sayar, bozuk adres hata', () => {
-  assert.deepEqual(Object.keys(dogrula2({ ...TAM, site_adresi: '' }).hatalar), ['site_adresi']);
+test('4 · site adresi isteğe bağlı (DKS §BU4): ikisi de boş geçer, "Sitem yok" adresi yok sayar, bozuk adres hata', () => {
+  const bos = dogrula2({ ...TAM, site_adresi: '' });
+  assert.equal(bos.ok, true, JSON.stringify(bos.hatalar)); assert.equal(bos.veri.site_adresi, ''); assert.equal(bos.veri.sitem_yok, false);
   const y = dogrula2({ ...TAM, site_adresi: '', sitem_yok: true });
   assert.equal(y.ok, true); assert.equal(y.veri.sitem_yok, true); assert.equal(y.veri.site_adresi, '');
   const iki = dogrula2({ ...TAM, site_adresi: 'ornek.com', sitem_yok: 'on' });

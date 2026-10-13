@@ -2,7 +2,7 @@
 // ve node'da koşar (n8n gerekmez). SQL tarafı supabase/tests/teshis_talep_sinama.py'de gerçek satırlarla sınanır.
 //   1 · sürüm 1 gövdesi aynen geçer, talep null
 //   2 · sürüm 2 tam gövde geçer, talep alanları + tam ad
-//   3 · sürüm 2: e-postasız (K12) · soyadsız · 3 sorudan biri eksik · site/sitem yok ikisi de yok · rızasız → 400
+//   3 · sürüm 2: e-postasız (K12) · soyadsız · 3 sorudan biri eksik · bozuk site adresi · rızasız → 400 (boş site geçer, DKS §BU4)
 //   4 · Postgres düğümüne 8 parametre: $1 tam ad · $8 talep JSON (sürüm 1'de "null")
 //   5 · Metinler: Cal.com bağlantısı yoksa e-postada recla.app/randevu (takvim bağlantısı her zaman) · kişisel veri bağlantıda yok
 //   6 · $env okuması 0 (E6: canlıda $env kapalı)
@@ -41,12 +41,14 @@ test('2 · sürüm 2 tam gövde geçer; talep alanları birebir', () => {
     ['Yılmaz', 'İzmir', 'Güzellik', 'Randevu', '2-5', 'https://yilmazkuafor.com', 'riza-test-1', 'hero', 'https://recla.app/teshis']);
   const y = kapi({ ...V2, site_adresi: '', sitem_yok: true });
   assert.equal(y.ok, true); assert.equal(y.talep.site_adresi, null); assert.equal(y.talep.sitem_yok, true);
+  const bos = kapi({ ...V2, site_adresi: '' });   // DKS §BU4: web sitesi zorunlu değil
+  assert.equal(bos.ok, true); assert.equal(bos.talep.site_adresi, null); assert.equal(bos.talep.sitem_yok, false);
 });
 
-test('3 · sürüm 2 eksikler 400: e-posta (K12) · soyad · şehir · 3 soru · site/sitem yok · rıza', () => {
+test('3 · sürüm 2 eksikler 400: e-posta (K12) · soyad · şehir · 3 soru · bozuk site · rıza', () => {
   const BOZUK = {
     eposta: { eposta: '' }, soyad: { soyad: '' }, sehir: { sehir: '' }, sektor: { sektor: '' }, darbogaz: { darbogaz: '' }, ekip: { ekip: '' },
-    site: { site_adresi: '' }, site_bozuk: { site_adresi: 'yok' }, riza_yok: { riza: {} }, riza_surumsuz: { riza: { verildi: true, zaman: 'x', surum: '' } },
+    site_bozuk: { site_adresi: 'yok' }, riza_yok: { riza: {} }, riza_surumsuz: { riza: { verildi: true, zaman: 'x', surum: '' } },
   };
   for (const [ad, deg] of Object.entries(BOZUK)) {
     const j = kapi({ ...V2, ...deg });

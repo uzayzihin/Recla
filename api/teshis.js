@@ -144,8 +144,7 @@ function dogrula2(govde) {
   if (!sektor) hatalar.sektor = 'Sektörü seç.';
   if (!darbogaz) hatalar.darbogaz = 'Seni en çok tıkayan yeri seç.';
   if (!ekip) hatalar.ekip = 'Ekip büyüklüğünü seç.';
-  if (site_adresi === null) hatalar.site_adresi = 'Site adresi tanınmadı.';
-  else if (!sitem_yok && !site_adresi) hatalar.site_adresi = 'Site adresini yaz ya da "Sitem yok"u işaretle.';
+  if (site_adresi === null) hatalar.site_adresi = 'Site adresi tanınmadı.';   // DKS §BU4: boş adres geçer; yazılmışsa tanınmalı
   if (!riza) hatalar.riza = 'Devam etmek için onay kutusunu işaretle.';
 
   return {

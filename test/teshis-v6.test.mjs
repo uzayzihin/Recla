@@ -185,6 +185,13 @@ test('3 · gövde dogrula2\'den geçer · soyad/e-posta/rıza eksikken 400 alanl
   for (const [k, v] of Object.entries(DOLU)) yok.f[k].value = v; yok.gonder(); yok.$('tf-sitem-yok').click(); yok.f.riza.checked = true;
   for (let n = 5; n <= 8; n++) yok.gonder(); await bekle();
   assert.equal(yok.w.istekler[0].govde.sitem_yok, true); assert.equal(yok.w.istekler[0].govde.site_adresi, ''); assert.equal(dogrula2(yok.w.istekler[0].govde).ok, true);
+  // DKS §BU4: site boş + "Sitem yok" işaretsiz → adım 5 geçer, istek gider; yazılmış ama tanınmayan adres adım 5'te kalır
+  const bos = kur(); await doldurGonder(bos, { eksik: ['site_adresi'] });
+  assert.equal(bos.w.istekler.length, 1, 'boş site adım 5\'te kaldı'); assert.equal(bos.w.istekler[0].govde.site_adresi, ''); assert.equal(bos.w.istekler[0].govde.sitem_yok, false);
+  assert.equal(dogrula2(bos.w.istekler[0].govde).ok, true);
+  const bz = kur(); bz.cip(0); bz.gonder(); bz.cip(0); bz.gonder(); bz.cip(0); bz.gonder();
+  for (const [k, v] of Object.entries(DOLU)) bz.f[k].value = v; bz.f.site_adresi.value = 'yok'; bz.gonder(); bz.gonder();
+  assert.equal(bz.$('tf-sayac').textContent, '5/8'); assert.equal(bz.f.querySelector('[data-h="site_adresi"]').textContent, 'Site adresi tanınmadı.');
 });
 
 async function sonuc(yanit, betik) {

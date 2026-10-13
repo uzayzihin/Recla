@@ -88,7 +88,7 @@
 
   var KURAL = {
     4: function (h) { if (v("isletme").length < 2) h.isletme = "İşletmenin adını yaz."; if (v("sehir").length < 2) h.sehir = "Şehri yaz."; },
-    5: function (h) { if (!sitemYok && !/^(https?:\/\/)?([\p{L}\p{N}-]+\.)+[\p{L}-]{2,}(\/\S*)?$/u.test(v("site_adresi"))) h.site_adresi = 'Site adresini yaz ya da "Sitem yok"u işaretle.'; },
+    5: function (h) { if (!sitemYok && v("site_adresi") && !/^(https?:\/\/)?([\p{L}\p{N}-]+\.)+[\p{L}-]{2,}(\/\S*)?$/u.test(v("site_adresi"))) h.site_adresi = "Site adresi tanınmadı."; },   // DKS §BU4: boş geçer
     6: function (h) { if (v("ad").length < 2) h.ad = "Adını yaz."; if (v("soyad").length < 2) h.soyad = "Soyadını yaz."; },
     7: function (h) { if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("eposta"))) h.eposta = v("eposta") ? "E-posta adresi tanınmadı." : "E-posta adresini yaz."; if (v("telefon").replace(/\D/g, "").length < 10) h.telefon = "Telefon numarası eksik."; },
     8: function (h) { if (!f.riza.checked) h.riza = "Devam etmek için onay kutusunu işaretle."; }
@@ -188,7 +188,7 @@
       if (n === 2) tik(2); if (n === 3) tik(0);
       if (m[1]) {   // o adımın EN UZUN hata hâli
         if (n === 4) { f.isletme.value = ""; f.sehir.value = ""; }
-        if (n === 5) f.site_adresi.value = "";
+        if (n === 5) f.site_adresi.value = "yok";   // §BU4: boş artık hata değil; hata hâli = tanınmayan adres
         if (n === 6) { f.ad.value = ""; f.soyad.value = ""; }
         if (n === 7) { f.eposta.value = "ayse@"; f.telefon.value = "0530"; }
         if (n === 8) f.riza.checked = false;

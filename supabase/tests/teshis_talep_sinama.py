@@ -6,7 +6,7 @@ PREPARE/EXECUTE ile gerçek satırlarla, BEGIN … ROLLBACK içinde koşar (yan 
   1 · form sürüm 1 (bugünkü tek adımlı form) → lead 1, talep satırı 0 (eski davranış aynen)
   2 · form sürüm 2 → aynı telefon: lead yine 1 (tekilleşme) · talep satırı 1 · alanlar birebir · lead.website dolu
   3 · aynı kişi ikinci kez sürüm 2 → talep satırı 2 (her gönderim bir satır), lead 1
-  4 · "Sitem yok" → site_adresi null · ikisi birden verilirse CHECK reddeder
+  4 · "Sitem yok" → site_adresi null · ikisi birden verilirse CHECK reddeder · ikisi de yoksa kabul (DKS §BU4)
   5 · Cal.com BOOKING_CREATED → EN SON talep: durum 'randevu' + randevu_zamani · ilk talep değişmez
   6 · aynı uid ikinci teslim → talep yeniden güncellenmez (tekrar kapısı)
   7 · BOOKING_CANCELLED → randevu_zamani null, durum 'talep'
@@ -65,7 +65,7 @@ BEKLENEN = {
     "s2_lead": "1", "s2_talep": "1", "s2_alanlar": "Yılmaz|İzmir|Güzellik|Randevu|2-5|https://ornek.invalid|riza-test-1|talep",
     "s2_website": "https://ornek.invalid", "s2_contact": "Ayşe Yılmaz",
     "s3_talep": "2", "s3_lead": "1",
-    "s4_sitem_yok": "true|NULL", "s4_check": "23514",
+    "s4_sitem_yok": "true|NULL", "s4_check": "23514", "s4_bos": "false|NULL",
     "s5_son": "randevu|2026-10-20 09:00:00+00", "s5_ilk": "talep|NULL",
     "s6_olay": "1", "s6_son_zaman": "2026-10-20 09:00:00+00",
     "s7_son": "talep|NULL",
@@ -102,6 +102,10 @@ insert into teshis_talepleri (owner_id, ad, soyad, eposta, telefon, isletme, seh
 \\set ON_ERROR_STOP on
 rollback to savepoint s4;
 select 's4_check=' || :'s4h';
+-- DKS §BU4 (14 Eki): web sitesi zorunlu değil → adres yok + "Sitem yok" işaretsiz satır kabul edilir
+insert into teshis_talepleri (owner_id, ad, soyad, eposta, telefon, isletme, sehir, sektor, darbogaz, ekip, sitem_yok, riza_zamani, riza_metni_surumu)
+  select id, 'Can', 'Su', 'c@b.co', '+905550001110', 'Su İş', 'Bursa', 'a', 'b', 'c', false, now(), 'r' from owners limit 1;
+{olc('s4_bos', "select sitem_yok::text || '|' || coalesce(site_adresi, 'NULL') from teshis_talepleri where telefon='+905550001110'")}
 {cal('booked', 'BOOKING_CREATED', 'uid-s3-1', '2026-10-20T09:00:00Z')}
 {olc('s5_son', "select durum || '|' || coalesce(randevu_zamani::text, 'NULL') from teshis_talepleri where telefon='+905550001107' order by created_at desc limit 1")}
 {olc('s5_ilk', "select durum || '|' || coalesce(randevu_zamani::text, 'NULL') from teshis_talepleri where telefon='+905550001107' order by created_at asc limit 1")}
