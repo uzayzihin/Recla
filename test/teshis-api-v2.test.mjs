@@ -1,7 +1,7 @@
 // =============================================================================
 // /api/teshis · form sürüm 2 (S3 huni iskeleti §2a · onarım fişi 13 Eki)
 //   K12 e-posta zorunlu · ad + soyad ayrı · 3 soru (sektör · darboğaz · ekip) · işletme · şehir ·
-//   site adresi YA DA "Sitem yok" (DKS §AY-ek) · rıza zorunlu, sürümü sunucudan.
+//   site adresi isteğe bağlı (DKS §BU4; yazılmışsa tanınmalı) · rıza zorunlu, sürümü sunucudan.
 //   Sürüm 1 (bugünkü tek adımlı form) değişmez: test/teshis-api.test.mjs aynen geçer + aşağıda 6.
 //   node --test test/teshis-api-v2.test.mjs   (ağ yok: fetch sahte)
 // Kaynak İzi: FDoOKmmI ASR:124 «Then we need their first and last name and email.» ·

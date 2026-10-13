@@ -110,7 +110,7 @@ function dogrula(govde) {
 
 // ── Form sürüm 2 (S3 huni iskeleti §2a · onarım fişi 13 Eki: K12 e-posta zorunlu · 3 soru · rıza) ──
 // 4 adımlı teşhis TALEBİ formu: (1) sektör (2) darboğaz (3) ekip (4) ad · soyad · e-posta · telefon ·
-// işletme · şehir · site adresi ya da "Sitem yok" · rıza. Kaynak İzi: FDoOKmmI ASR:124 "Then we need their
+// işletme · şehir · site adresi isteğe bağlı (DKS §BU4; "Sitem yok" adresi düşürür) · rıza. Kaynak İzi: FDoOKmmI ASR:124 "Then we need their
 // first and last name and email." · QQgT5OU0 ASR:121 "So they specify the industry, the bottleneck, and the
 // business size." · DKS §AY-ek (site adresi + "Sitem yok"). Sürüm 1 (bugünkü tek adımlı form) DEĞİŞMEDİ:
 // `form_surum` yoksa eski kurallar geçer, böylece yeni form yayına girene dek canlı form kırılmaz.

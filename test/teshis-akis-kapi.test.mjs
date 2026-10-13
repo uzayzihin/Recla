@@ -76,6 +76,11 @@ test('5 · Metinler: takvim bağlantısı her zaman (Cal.com yoksa recla.app/ran
   assert.equal(j.bildirim_payload.to[0], 'hello@recla.app');
   const cal = new Function('$', '$json', METIN)(() => ({ first: () => ({ json: { ...g, booking_url: 'https://cal.com/recla/teshis-15dk' } }) }), d)[0].json;
   assert.equal(cal.booking_url, 'https://cal.com/recla/teshis-15dk');
+  // DKS §BU4: site boş + "Sitem yok" işaretsiz → bildirimde "Site: —" (null değil); "Sitem yok" → "Site: sitem yok"
+  const bos = new Function('$', '$json', METIN)(() => ({ first: () => ({ json: kapi({ ...V2, site_adresi: '' }) }) }), d)[0].json.bildirim_payload.text;
+  assert.ok(bos.includes('Site: —') && !/Site: (null|undefined)/.test(bos), bos);
+  const yok = new Function('$', '$json', METIN)(() => ({ first: () => ({ json: kapi({ ...V2, site_adresi: '', sitem_yok: true }) }) }), d)[0].json.bildirim_payload.text;
+  assert.ok(yok.includes('Site: sitem yok'), yok);
 });
 
 test('6 · akışta $env okuması 0 (canlıda $env kapalı, E6)', () => {
