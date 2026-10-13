@@ -363,7 +363,7 @@ def randevu_jsonld():
 DURUST = ('<p class="durust">Açık söylemek gerekirse: Recla’nın iş ortağı sonucu henüz sıfır. '   # KA23: iş ortağı (O)
           'Recla’nın vakası kendi zinciri: PCS Yazılım’ın ve kurucusunun dört sitesi, ölçülen öncesi ve sonrasıyla '
           '<a href="/vaka/zincir">vaka sayfasında</a>. '
-          'Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si. Ölçülen yeni kârdan %10 performans payı. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. '
+          'Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. '
           'Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. ' + TESHIS_TR + '</p>')   # KA22 birleşim: main KA23 + prototip fiyat cümleleri
 GIRIS_ESKI, GIRIS_YENI = "Ücretsiz, bir kez, yükümlülük yok. Görüşmeden", "Teşhis ücretsiz, yükümlülük yok. Görüşmeden"
 def randevu_durustluk():
