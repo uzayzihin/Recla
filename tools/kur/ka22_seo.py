@@ -2,7 +2,9 @@
 og:image · kur_cevap JSON-LD) hiç geçmedi → main'de 14/16 olan SEO kapısı #162'de 10/16'ya düştü. Bu adım sitemap'teki kök sayfalara:
   og     og:image (+ boyut, twitter:card, og:type, og:url) yoksa ekler · görsel = sitenin tek kapağı /public/og-cover.png (main'deki aynı)
   ld     JSON-LD bloğu hiç yoksa: #kurum + #site düğümleri (sitedeki birebir) + WebPage (sayfanın kendi başlık · açıklama · kanonik · dil;
-         dateModified = sitemap lastmod). Yazar/kişi düğümü EKLENMEZ (uydurma yazar yok).
+         dateModified = sitemap lastmod). Kişi (Person) düğümü EKLENMEZ (uydurma yazar yok).
+  yazar  DKS §O (12 Eki): /cevap/ sayfası görünür metinde «Yazan: Recla'nın cevap robotu» / «Written by Recla's answer robot» diyorsa
+         WebPage.author = #kurum (kurum, kişi değil; XJUqWH34 ASR:80). Beyan yoksa author yazılmaz, --denetle'de sayfa adıyla görünür.
   sss    FAQPage'de yalnız sorusu sayfada GÖRÜNEN girdi kalır; cevap birebir görünmüyorsa sayfanın kendi görünen cevabı yazılır (Google: işaretleme görünür içerik olmalı); JSON-LD 'alıcı',
          sayfa 'müşteri' diyorsa görünen biçim alınır (patronun müşterisi, 9 Eki kuralı). Ana sayfanın SSS'si /sss'e taşındığı için
          ana sayfanın FAQPage'i /sss'te görünür girdilerle /sss'e geçer.
@@ -69,10 +71,38 @@ def ld(h, loc, lm):
     lang = re.search(r'<html[^>]*\blang="(tr|en)"', h).group(1)
     sayfa = {"@type": "WebPage", "@id": loc + "#sayfa", "url": loc, "name": t, "description": _meta(h, "description") or "",
              "inLanguage": lang, "isPartOf": {"@id": SITE + "/#site"}, "about": {"@id": SITE + "/#marka"}, "dateModified": lm}
+    if robot_yazar(h):
+        sayfa["author"] = {"@id": SITE + "/#kurum"}
     g = {"@context": "https://schema.org", "@graph": _ortak() + [sayfa]}
     j = json.dumps(g, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     i = h.index("</head>")
     return h[:i] + '<script type="application/ld+json" data-kaynak="ka22-seo">' + j + "</script>\n" + h[i:], 1
+
+
+YAZAR_ROBOT = re.compile(r"(?:Yazan|Written by)\s*:?\s*(?:Recla'nın cevap robotu|Recla's answer robot)")
+
+
+def robot_yazar(h):
+    return bool(YAZAR_ROBOT.search(" ".join(html.unescape(re.sub(r"<[^>]+>", " ", h)).split())))
+
+
+def yazar(h, r):
+    """→ (h, eklenen 0/1, eksik 0/1). Yalnız /cevap/; WebPage'de author yoksa ve görünür robot beyanı varsa #kurum yazılır."""
+    if not r.startswith("cevap/"):
+        return h, 0, 0
+    eklenen = eksik = 0
+    def f(m):
+        nonlocal eklenen, eksik
+        j = json.loads(m.group(2)); g = j.get("@graph") if isinstance(j, dict) else None
+        for n in (g if g is not None else [j]):
+            if isinstance(n, dict) and n.get("@type") == "WebPage" and not n.get("author"):
+                if robot_yazar(h):
+                    n["author"] = {"@id": SITE + "/#kurum"}; eklenen += 1
+                else:
+                    eksik += 1
+        return m.group(1) + json.dumps(j, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + m.group(3)
+    h2 = re.sub(r'(<script type="application/ld\+json"[^>]*>)(.*?)(</script>)', f, h, flags=re.S)
+    return (h2 if eklenen else h), eklenen, eksik
 
 
 def _metin(parca):
@@ -194,17 +224,22 @@ def main():
     uygula = "--uygula" in sys.argv
     sm = sitemap()
     sayfalar = {r: (KOK / r).read_text(encoding="utf-8") for r, _, _ in sm}
-    son, sayac = dict(sayfalar), {"og": 0, "ld": 0}
+    son, sayac = dict(sayfalar), {"og": 0, "ld": 0, "yazar": 0}
+    yazarsiz = []
     for r, loc, lm in sm:
-        h, a = og(son[r], loc); h, b = ld(h, loc, lm); son[r] = h; sayac["og"] += a; sayac["ld"] += b
+        h, a = og(son[r], loc); h, b = ld(h, loc, lm); h, c, e = yazar(h, r); son[r] = h
+        sayac["og"] += a; sayac["ld"] += b; sayac["yazar"] += c
+        if e: yazarsiz.append(r)
     y, s2 = sss(son); son.update(y)
     deg = [r for r in son if son[r] != sayfalar[r]]
     for r in son: [json.loads(x) for x in LD_RE.findall(son[r])]   # geçerli JSON değilse burada patlar
     if uygula:
         for r in deg: (KOK / r).write_text(son[r], encoding="utf-8")
-    print("ka22_seo: sayfa %d · og +%d · JSON-LD +%d · SSS kalan %d · düşen %d · /sss'e taşınan %d · değişecek %d%s"
-          % (len(sm), sayac["og"], sayac["ld"], s2["kalan"], s2["dusen"], s2["tasinan"], len(deg), "" if uygula else " (yazılmadı)"))
-    return 0
+    print("ka22_seo: sayfa %d · og +%d · JSON-LD +%d · yazar +%d · SSS kalan %d · düşen %d · /sss'e taşınan %d · değişecek %d%s"
+          % (len(sm), sayac["og"], sayac["ld"], sayac["yazar"], s2["kalan"], s2["dusen"], s2["tasinan"], len(deg), "" if uygula else " (yazılmadı)"))
+    for r in yazarsiz:
+        print("  yazar beyanı yok, author yazılmadı: %s" % r)
+    return 1 if yazarsiz else 0
 
 
 if __name__ == "__main__":
