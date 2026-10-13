@@ -135,10 +135,12 @@ export const KURUCU_BEKLIYOR = [
  {
   "no": "KB10",
   "test": "baslik-uzunlugu · başlık 50-60 · açıklama 150-160",
-  "terim": "/kaynak-izi açıklaması 131 (beş robot günlüğü SWP K1 ile sitemap dışı, 13 Eki: listeden çıktı)",
+  "terim": "/kaynak-izi açıklaması 131 (beş robot günlüğü SWP K1 ile sitemap dışı, 13 Eki: listeden çıktı) · /sahne/fabrika başlık 34 · açıklama 105 (PR #178 (a), 13 Eki: ana sayfadan bağlı sayfa site haritasına girdi; yeni copy yazılmadı, metin kurucuda)",
   "copy": "C4 · C8",
   "sorun": [
-   "kaynak-izi.html: açıklama"
+   "kaynak-izi.html: açıklama",
+   "sahne/fabrika.html: başlık",
+   "sahne/fabrika.html: açıklama"
   ]
  },
  {
