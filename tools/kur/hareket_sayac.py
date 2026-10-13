@@ -1943,12 +1943,15 @@ def dokum_imzasi():
 
 def defter_imzasi():
     """Defter + WAL (boyut, mtime_ns): 900 sn turu (ya da elle bir tur) defteri değiştirince --izle de yeni sayıyı gönderir."""
+    # 13 Eki (fix/ci-hermetik): boş (0 bayt) WAL ile hiç olmayan WAL aynı imza: bekleyen değişiklik yok. Linux SQLite'ında salt-okur
+    # bir bağlantı (ör. okuyucu, sınamanın tur sayımı) kapanırken 0 baytlık -wal bırakabiliyor; mtime'ı imzaya girince defter
+    # değişmeden "defter değişti" turu koşuyordu (CI run 38323194495 · K24). macOS'te WAL kalıcı olduğu için yerelde görünmüyordu.
     y = str(defter_yolu())
     out = []
     for yol in (y, y + "-wal"):
         try:
             st = os.stat(yol)
-            out.append((st.st_size, st.st_mtime_ns))
+            out.append(None if yol.endswith("-wal") and st.st_size == 0 else (st.st_size, st.st_mtime_ns))
         except OSError:
             out.append(None)
     return tuple(out)
@@ -2528,6 +2531,11 @@ def sina():
             finally:
                 c.close()
         n_tur = tur_sayisi()
+        # Linux benzetimi (13 Eki · CI K24): salt-okur bağlantı kapanırken 0 baytlık, yeni tarihli -wal bırakır; defter DEĞİŞMEDİ sayılmalı
+        wal = pathlib.Path(os.environ["RECLA_SAYAC_DEFTER"] + "-wal")
+        if not wal.exists() or wal.stat().st_size == 0:
+            wal.touch()
+            os.utime(str(wal), ns=(time.time_ns() + 10 ** 9,) * 2)
         r1c = adim(125)
         kontrol("K24 · değişim yokken yoklama defter turu da koşmaz (tur satırı aynı: %d)" % n_tur, r1c is None and tur_sayisi() == n_tur,
                 (r1c, tur_sayisi(), n_tur))

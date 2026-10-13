@@ -5,8 +5,12 @@
 //   Siyah #000000 svg dolgusu ayrıca sayılır (C4: boyalı siyah dolgu jetona/currentColor'a bağlanır → 0).
 // Kırmızı örnek: TEK_KOK=<2580a33a> → #2B2A28 · #8E8E93 · #1C1C1E · #636366 · #555555 · #3B3B3B bulunmalı (--kirmizi);
 //   C6: TEK_KOK=<9aacc462> → görünen siyah #000000 (ada · rgba(0,0,0,a) gölge/perde) > 0 bulunmalı (--kirmizi-siyah).
-import { chromium, sunucu, K } from './srv.mjs';
 import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+// 13 Eki (fix/ci-hermetik): --izin tarayıcı istemez; srv.mjs (playwright) yalnız ölçüm yolunda yüklenir. Önce statik içe aktarmaydı →
+// playwright'sız makinede (CI) izin kümesi de basılamıyordu (run 38323194495: kars-duragan · tek-kars · e-kucuk-sayfa). K, srv.mjs ile aynı.
+const K = process.env.TEK_KOK || join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 import { execSync } from 'node:child_process';
 const hexler = t => [...t.matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)].map(m => { let h = m[1].toUpperCase(); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return h; });
 let rb; try { rb = execSync(`git -C "${K}" show eeab1bc3:beyin/index.html`, { maxBuffer: 1 << 26 }).toString(); } catch { rb = execSync('git -C "/Users/thereader/Documents/$/Recla-wt/tek-prototip" show eeab1bc3:beyin/index.html', { maxBuffer: 1 << 26 }).toString(); }
@@ -18,6 +22,7 @@ const ci = gorunur(readFileSync(K + '/tools/kur/pb2_katman.src.css', 'utf8'));
 const IZIN = new Set([...hexler(rb), ...hexler(ci), 'F3F3F0', '111111', '6E6D68'].map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(',')));
 const KIRMIZI6 = ['2B2A28', '8E8E93', '1C1C1E', '636366', '555555', '3B3B3B'];
 if (process.argv.includes('--izin')) { console.log([...IZIN].map(k => '#' + k.split(',').map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase()).sort().join(' ')); process.exit(0); }
+const { chromium, sunucu } = await import('./srv.mjs');
 const ser = readFileSync(K + '/prototip/serit.js', 'utf8');
 // B43 (birleştirici): --yol /yatirimci → o sayfa tek ekran, görünüm sayfa boyuna uzatılır (bütün sayfa ölçülür); izin kümesi aynı
 const YOL = process.argv.includes('--yol') ? process.argv[process.argv.indexOf('--yol') + 1] : '';
