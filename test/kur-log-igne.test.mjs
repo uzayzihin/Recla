@@ -4,6 +4,8 @@
 // Sınama sentetik adla koşar (gerçek kayıttan türetilmez, gerçek değer basılmaz); listenin her satırının kaynak dosya:satırında
 // kelimenin tam kelime olarak durduğunu da ölçer (bayat liste = kırmızı).
 import { test } from 'node:test';
+import { diskYok } from './_ortam.mjs';
+const OLCUM_YOK = diskYok();   // CI'da ölçüm kökü yoksa ölçüme bağlı testler sebebiyle atlanır; yerelde kök yoksa KIRMIZI
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -14,14 +16,14 @@ const r = spawnSync('python3', ['tools/kur/kur_log.py', '--igne-sina'], { cwd: K
 const cikti = (r.stdout || '') + (r.stderr || '');
 const satir = (ad) => cikti.split('\n').find((x) => x.slice(2).startsWith(ad)) || '';
 
-test('kur_log --igne-sina: bütün ön koşullar ve örnekler geçer (çıkış 0, N/N)', () => {
+test('kur_log --igne-sina: bütün ön koşullar ve örnekler geçer (çıkış 0, N/N)', { skip: OLCUM_YOK }, () => {
   const m = cikti.match(/iğne sınaması: (\d+)\/(\d+)/);
   assert.ok(m, cikti.slice(-2000));
   assert.equal(m[1], m[2], cikti.slice(-2000));
   assert.equal(r.status, 0, cikti.slice(-2000));
 });
 
-test('şef kararı 4: ad parçası türevleri DURUR, listedeki kamu kelimesi GEÇER, listede olmayan DURUR', () => {
+test('şef kararı 4: ad parçası türevleri DURUR, listedeki kamu kelimesi GEÇER, listede olmayan DURUR', { skip: OLCUM_YOK }, () => {
   const beklenen = {
     'Ş1 ad kelimesi tek başına': 'KALDI', 'Ş3 jeton türü iğne başka kelimenin içinde': 'KALDI',
     'Ş4 ad kelimesi kesme işaretli Türkçe ekle': 'KALDI', 'Ş5a kesme işaretsiz ek (-s)': 'KALDI',
@@ -36,7 +38,7 @@ test('şef kararı 4: ad parçası türevleri DURUR, listedeki kamu kelimesi GE�
   }
 });
 
-test('istisna listesi bayat değil: her satırın kaynağında kelime tam kelime olarak duruyor', () => {
+test('istisna listesi bayat değil: her satırın kaynağında kelime tam kelime olarak duruyor', { skip: OLCUM_YOK }, () => {
   const ist = cikti.split('\n').filter((x) => x.includes('kaynağında tam kelime'));
   assert.ok(ist.length >= 1, cikti.slice(-2000));
   for (const x of ist) assert.ok(x.startsWith('✓ '), x);
