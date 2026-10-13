@@ -14,7 +14,7 @@ KURAL = [  # (desen, yerine) · sıra önemli: uzun önce
     (re.compile(r'; at least \$5,000/month(?=\.)'), ''),
 ]
 KALAN = re.compile(r'5\.000 \$|\$5,000')
-HARIC = ("old/", "docs/", "_arsiv/", "test/", "supabase/", "outputs/", "tools/kur/_eski/", "tools/kur/kaynak/", "robots/hareket", "n8n-workflows/")
+HARIC = ("docs/", "_arsiv/", "test/", "supabase/", "outputs/", "tools/kur/_eski/", "tools/kur/kaynak/", "robots/hareket", "n8n-workflows/")
 UZANTI = (".html", ".js", ".txt", ".json", ".py", ".mjs", ".md")
 
 
