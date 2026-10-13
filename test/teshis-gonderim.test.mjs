@@ -64,7 +64,7 @@ test('2 · {ok:true} → teşekkür; 502 / ok\'suz 200 → teşekkür yok, gör�
   const b = oku('teshis/prototip-form.js');
   const iyi = await kostur(b);
   assert.equal(iyi.istekler.length, 1); assert.equal(iyi.istekler[0].u, '/api/teshis');
-  assert.deepEqual(Object.keys(iyi.istekler[0].govde).sort(), ['ad', 'dil', 'eposta', 'isletme', 'iys_eposta', 'kaynak', 'telefon']);
+  assert.deepEqual(Object.keys(iyi.istekler[0].govde).sort(), ['ad', 'dil', 'eposta', 'isletme', 'iys_eposta', 'kaynak', 'site_adresi', 'sitem_yok', 'telefon']);   // #173 DKS §AY-ek: + site alanları
   assert.equal(iyi.istekler[0].govde.telefon, '+905300000000');
   assert.equal(iyi.gidilen, '/tesekkur');
   for (const yanit of [{ status: 502, body: { ok: false, reason: 'upstream' } }, { status: 200, body: {} }]) {
