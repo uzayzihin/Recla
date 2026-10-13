@@ -112,11 +112,10 @@ export const KURUCU_BEKLIYOR = [
  {
   "no": "KB8",
   "test": "cevap-sayfalari · ana sayfa → /cevaplar · /vaka/recla-geo · /robots iki vakaya",
-  "terim": "ana sayfa ve /robots vaka/cevaplar bağ cümleleri · landing standartı (13 Eki) ana sayfasında /robots/hareket bağı yok (tasarım değişmez, DKS §BH (5))",
+  "terim": "ana sayfa ve /robots vaka/cevaplar bağ cümleleri",
   "copy": "C1 · C2",
   "sorun": [
    "ana sayfa → /cevaplar",
-   "ana sayfa → /robots/hareket",
    "ana sayfa → /vaka/recla-geo",
    "/robots → /vaka/recla-geo"
   ]
